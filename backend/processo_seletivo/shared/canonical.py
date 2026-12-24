@@ -216,7 +216,13 @@ from uuid import UUID
 # `provesPriorityGroup` em cada item de `stages`, `true` ou `false`, sempre presentes. O acervo se
 # lê `[]`, `false` e `false`: nenhum Edital anterior declarou grupos, e todo marco dele ordena só
 # pela nota.
-SCHEMA_VERSION = 31
+#
+# **O degrau 32 são o lugar da publicação e a forma de atender a convocação** (217, FR-12000):
+# `callVenue` (`null`, `GPS` ou `OTHER`) e `callVenueAddress` na raiz; `callAttendance` (`null` ou
+# uma das cinco respostas) e `callAttendanceEventId` em cada Perfil. O acervo se lê `null`, que é
+# "não declarado": os documentos dele continuam indo pela área do candidato, como o documento
+# oficial dele diz.
+SCHEMA_VERSION = 32
 
 
 def _default(value):

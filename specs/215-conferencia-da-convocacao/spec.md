@@ -284,6 +284,9 @@ item.
 - **FR-11910**: Na forma por publicação e sem resposta vigente, a página MUST perguntar onde o Edital manda
   publicar, com duas opções e nenhuma marcada: na página desta seleção, no GPS; ou em outro lugar. A escolha
   MUST NOT estar no botão que convoca.
+  *(Emendada em 2026-12-23 pela [`217`](../217-comunicacao-e-atendimento-da-convocacao/spec.md), que vigora
+  com a implementação dela; o texto acima é a redação anterior.)* A pergunta só existe quando o Edital não
+  declara o lugar (FR-12039).
 - **FR-11911**: Os campos MUST ser só os da opção escolhida: no GPS, o item do Edital e quem assina; em outro
   lugar, nenhum. A opção não escolhida MUST NOT impedir a confirmação da outra.
 - **FR-11912**: Há **resposta vigente** quando a convocação por publicação mais recente do Edital, em qualquer
@@ -296,6 +299,9 @@ item.
 - **FR-11914**: Quando o Edital publicado disser o lugar, ele MUST prevalecer sobre qualquer resposta anterior,
   e alterar MUST NOT ser oferecido. Vale a partir da entrega que puser esse dado no Edital; até lá, este
   requisito só reserva o lugar.
+  *(Emendada em 2026-12-23 pela [`217`](../217-comunicacao-e-atendimento-da-convocacao/spec.md), que vigora
+  com a implementação dela; o texto acima é a redação anterior.)* Cumprida: o Edital declara o lugar desde a
+  `217` (FR-12006, FR-12039).
 - **FR-11915**: Com uma Retificação posterior à resposta, a página MUST perguntar de novo, sem opção marcada, e
   dizer que o Edital mudou desde a última resposta.
 - **FR-11916**: A confirmação MUST levar o lugar, o item e a autoridade que a página mostrou, e o ato MUST

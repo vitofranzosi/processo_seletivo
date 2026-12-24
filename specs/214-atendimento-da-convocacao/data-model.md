@@ -1,6 +1,6 @@
 # Data Model: Atendimento da convocação
 
-Entrega A: **nada**. Entrega B: uma origem de aviso e uma coluna. Entrega C: uma tabela e uma coluna.
+Entregas A e A2: **nada**. Entrega B: uma origem de aviso e uma coluna. Entrega C: uma tabela e uma coluna.
 
 ## Entrega B — A origem `CONVOCACAO` no aviso (`avisos`)
 
@@ -39,7 +39,8 @@ Só `FALHOU` é falha. A ausência de aviso, sozinha, não quer dizer nada: há 
 | `id` | UUID | |
 | `edital` | FK, `PROTECT` | |
 | `perfil_id` | UUID | identidade publicada |
-| `o_que_fazer` | texto, até 500 | obrigatório |
+| `tipo` | `PRESENCIAL`, `OUTRO_CANAL` ou `NADA_A_FAZER` | obrigatório; `NADA_A_FAZER` exige os demais campos vazios |
+| `o_que_fazer` | texto, até 120 | o título do próximo passo; exigido em `OUTRO_CANAL` |
 | `local` | texto, até 255 | o tamanho do local do Evento |
 | `inicio` | instante, nulo | não posterior ao vencimento do ato; conferido no comando |
 | `horario` | texto, até 255 | |
@@ -49,7 +50,8 @@ Só `FALHOU` é falha. A ausência de aviso, sozinha, não quer dizer nada: há 
 | `versao` | FK para a versão consolidada | a que o ato citou |
 | `criado_por`, `criado_em` | | |
 
-**Restrição no banco:** `o_que_fazer` não vazio. **Gatilho** que recusa `UPDATE` e `DELETE`, e entrada em
+**Restrições no banco:** tipo conhecido; `OUTRO_CANAL` com `o_que_fazer`; `NADA_A_FAZER` sem campo nenhum *(emenda de
+23/12/2026: eram só `o_que_fazer` não vazio, com até 500 caracteres)*. **Gatilho** que recusa `UPDATE` e `DELETE`, e entrada em
 `TABELAS_APPEND_ONLY` (`seguranca/papeis.py`): o total protegido sobe um, e o `AGENTS.md` registra.
 
 **`Convocacao.orientacao`**: FK nula, `PROTECT`. Gravada no `INSERT`. Nula nas anteriores e em quem não a usa.
@@ -80,7 +82,8 @@ A primeira linha que vale.
 | 3 | `FECHADA` | Processo em estado final |
 | 4 | `VENCIDA` | vencimento decorrido |
 | 5 | `TAREFA_NO_GPS` | há documento a corrigir ou enviar, ou Requerimento pedido na convocação e não enviado |
-| 6 | `ORIENTADA` | há orientação do ato |
+| 6 | `ORIENTADA` | há orientação do ato, de tipo `PRESENCIAL` ou `OUTRO_CANAL` |
+| 3a | `NADA_A_FAZER` | orientação desse tipo, **antes** de `VENCIDA`: não havia prazo a cumprir. Os passos são os de `PARTE_FEITA`, e o segundo diz *Nada pedido* |
 | 7 | `SO_NO_EDITAL` | nada foi pedido pelo GPS |
 | 8 | `PARTE_FEITA` | o resto: nada obrigatório pendente do que foi pedido pelo GPS |
 
@@ -124,7 +127,11 @@ um ato que o sistema recusa.
 
 A providência conta as linhas *não saiu* e *não se sabe*.
 
+**Os nomes dos passos** (A2): o segundo é a ação do título; o terceiro, *Análise pela comissão*. A matriz acima não muda.
+
 ## A leitura da resposta (`211`)
+
+*(Emenda de 23/12/2026)* Com `NADA_A_FAZER`, a situação é `NADA_A_ATENDER`, nova, que recusa o não atendimento. A `217` a reusa.
 
 Onde a derivação concluiria `SEM_RESPOSTA`, e só ali, a convocação com orientação resulta `INDETERMINADA`. As outras situações
 não mudam. A que mais importa é `ATENDIDA`: ela recusa o não atendimento, e trocá-la por `INDETERMINADA` tiraria a proteção.

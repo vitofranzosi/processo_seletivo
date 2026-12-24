@@ -6,6 +6,7 @@ from tests.fixtures.edital import actor_headers, complete_draft
 from tests.fixtures.publicacao import SIGNATORY
 
 
+@pytest.mark.usefixtures("de_antes_da_217")
 @pytest.mark.django_db(transaction=True)
 @pytest.mark.acceptance
 def test_us4_complete_publication_flow(api_client, manager_headers, process_payload):

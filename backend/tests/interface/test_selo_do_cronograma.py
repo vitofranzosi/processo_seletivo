@@ -109,6 +109,7 @@ def test_os_outros_oito_selos_nao_mudam_de_criterio(client, seletor_ligado, comp
     assert mudaram == {"cronograma"}
 
 
+@pytest.mark.usefixtures("de_antes_da_217")
 def test_pendente_nao_impede_avancar_entre_etapas_nem_submeter(client, seletor_ligado, composto):
     """FR-362. Pendente **orienta** quem retoma o trabalho; ele não fecha porta.
 

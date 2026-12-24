@@ -168,7 +168,9 @@ CEFOR = "Centro de Referência em Formação e em Educação a Distância"
 
 def convocados():
     from processo_seletivo.convocacao.domain import publicacao as dominio
+    from processo_seletivo.convocacao.domain.orientacao import para_o_publico
     from processo_seletivo.convocacao.infrastructure.documento import render_convocados_pdf
+    from tests.fixtures.jornada_do_convocado import PRESENCIAL
 
     vencimento = datetime(2026, 11, 20, 23, 59, tzinfo=UTC)
     linhas = [
@@ -184,6 +186,8 @@ def convocados():
             "nome": nome,
             "protocolo": protocolo,
             "corrige": None,
+            # Como atender, com quebra de linha e endereço (214).
+            "orientacao": para_o_publico(PRESENCIAL),
         }
         for nome, protocolo in PESSOAS_CONVOCADAS
     ]

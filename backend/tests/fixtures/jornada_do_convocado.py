@@ -20,6 +20,7 @@ from unittest import mock
 from django.utils import timezone
 
 from processo_seletivo.convocacao.domain import nomes
+from processo_seletivo.convocacao.domain.orientacao import Orientacao
 from tests.fixtures import documentos_da_convocacao as cenarios
 from tests.fixtures.documentos_da_convocacao import (
     CERTIDAO,
@@ -137,9 +138,8 @@ def certame(fx, *, prefixo, documentos=None, requerimento=False, documentos_da_i
     )
 
 
-def convocar(cenario, gestor, *, letra, vencimento_em=CINCO_DIAS, comunicar=True):
+def convocar(cenario, gestor, *, letra, vencimento_em=CINCO_DIAS, comunicar=True, **kwargs):
     edital = cenario[0]
-    kwargs = {}
     if vencimento_em is not None:
         kwargs["vencimento"] = timezone.now() + vencimento_em
     pessoa, convocacao = cenarios.convocar_primeira(
@@ -453,7 +453,7 @@ def _publicar_com_secoes(api_client, manager_headers, process_payload, *, draft=
     )
 
 
-def _externo(fx, *, letra="externo", vencimento_em=CINCO_DIAS):
+def _externo(fx, *, letra="externo", vencimento_em=CINCO_DIAS, **kwargs):
     """Nada pedido pelo GPS, com o Edital dizendo como atender (M-01 da `214`)."""
     from tests.fixtures.convocacao import montar_cenario_da_convocacao
 
@@ -465,7 +465,7 @@ def _externo(fx, *, letra="externo", vencimento_em=CINCO_DIAS):
         prefixo=f"j214-{letra[:9]}",
         publicar=_publicar_com_secoes,
     )
-    pessoa, conv = convocar(c, fx.gestor, letra=letra, vencimento_em=vencimento_em)
+    pessoa, conv = convocar(c, fx.gestor, letra=letra, vencimento_em=vencimento_em, **kwargs)
     return Cenario(letra, c[0], pessoa, conv)
 
 
@@ -487,6 +487,49 @@ def _externo_aceito(fx):
         cenario.edital, fx.gestor, cenario.convocacao, nomes.ACEITE, chave="desf-externo-214"
     )
     return cenario
+
+
+# --- Com a orientação da comissão (214, Entrega C) ---------------------------------------------
+
+PRESENCIAL = Orientacao(
+    tipo="PRESENCIAL",
+    o_que_fazer="Entregar os documentos na Secretaria Acadêmica",
+    local="Secretaria Acadêmica do Cefor, R. Barão de Mauá, 30, Vitória",
+    horario="das 9h às 12h",
+    o_que_levar="Documento com foto.\nHistórico escolar original.",
+    outras_instrucoes="O mapa está em https://www.ifes.edu.br/cefor.",
+)
+
+
+def _orientada(fx):
+    """Nada pedido por aqui, e a comissão disse aonde ir (M-04)."""
+    return _externo(fx, letra="orientada", orientacao=PRESENCIAL)
+
+
+def _orientada_vencida(fx):
+    cenario = _externo(fx, letra="orientada-v", vencimento_em=UM_MINUTO, orientacao=PRESENCIAL)
+    cenario.adiantar = DEPOIS_DO_PRAZO
+    return cenario
+
+
+def _nada_a_fazer(fx):
+    """A comissão disse que não há nada a fazer (M-24)."""
+    return _externo(fx, letra="nada", orientacao=Orientacao(tipo="NADA_A_FAZER"))
+
+
+def _nada_a_fazer_vencida(fx):
+    cenario = _externo(
+        fx, letra="nada-v", vencimento_em=UM_MINUTO, orientacao=Orientacao(tipo="NADA_A_FAZER")
+    )
+    cenario.adiantar = DEPOIS_DO_PRAZO
+    return cenario
+
+
+def _orientada_com_documentos(fx):
+    """Documentos por aqui **e** algo por outro meio (M-15)."""
+    c = certame(fx, prefixo="j214-docs", documentos=cenarios.documentos_do_aluno())
+    pessoa, conv = convocar(c, fx.gestor, letra="orientada-docs", orientacao=PRESENCIAL)
+    return Cenario("orientada-docs", c[0], pessoa, conv)
 
 
 # --- Os cenários da `154`: a convocação depois do envio ---------------------------------------
@@ -577,6 +620,11 @@ CENARIOS = {
     "externo-vencido": _externo_vencido,
     "externo-encerrado": _externo_encerrado,
     "externo-aceito": _externo_aceito,
+    "orientada": _orientada,
+    "orientada-vencida": _orientada_vencida,
+    "orientada-docs": _orientada_com_documentos,
+    "nada-a-fazer": _nada_a_fazer,
+    "nada-a-fazer-vencida": _nada_a_fazer_vencida,
 }
 
 

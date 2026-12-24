@@ -110,7 +110,7 @@ def _o_que_fazer_na_primeira_tela(tela, pagina, cenario):
     chamada = pagina.locator(".chamada-da-convocacao")
     expect(chamada).to_be_visible()
     linha = pagina.evaluate("parseFloat(getComputedStyle(document.body).lineHeight)")
-    resumo = chamada.locator(".resumo-da-chamada").bounding_box()
+    resumo = chamada.locator("#o-que-fazer-titulo").bounding_box()
     acao = chamada.locator(".acao-da-chamada a").bounding_box()
     assert resumo["y"] + resumo["height"] <= CELULAR["height"], resumo
     assert acao["y"] + acao["height"] + linha <= CELULAR["height"], (acao, linha)

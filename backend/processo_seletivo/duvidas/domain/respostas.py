@@ -881,6 +881,7 @@ def _p10(contexto, parametros, pergunta, canal):
                 rotulos.em_palavras(rotulos.FORMA_DE_CONVOCACAO, forma),
             )
         )
+    _onde_e_como_se_atende(rascunho, conteudo, perfil)
     requerimento = conteudo.get("matriculationRequest") or {}
     if requerimento:
         rascunho.referencias.append(
@@ -918,7 +919,55 @@ def _p10(contexto, parametros, pergunta, canal):
     else:
         rascunho.tipo = NAO_INFORMA
         rascunho.explicacao = explicacao.nao_informa("convocação deste Perfil", canal)
+    if forma and not perfil.get("callAttendance"):
+        # O silêncio do Edital é dito, e nada se deduz do texto dele (217, FR-12001, FR-12025).
+        rascunho.explicacao += " O Edital não declara como a pessoa convocada atende."
     return rascunho
+
+
+def _onde_e_como_se_atende(rascunho, conteudo, perfil):
+    """O lugar da publicação e a forma de atender, só quando o Edital os declara (217, FR-12025)."""
+    base, onde = leitura.caminho_do_perfil(perfil), leitura.onde_perfil(perfil)
+    lugar = conteudo.get("callVenue")
+    if perfil.get("callForm") == "PUBLICATION" and lugar:
+        endereco = conteudo.get("callVenueAddress")
+        rascunho.referencias.append(
+            leitura.dado(
+                "Edital — Convocação",
+                "/callVenueAddress" if endereco else "/callVenue",
+                "Onde a convocação é publicada",
+                endereco or rotulos.em_palavras(rotulos.LUGAR_DA_CONVOCACAO, lugar),
+            )
+        )
+    atende = perfil.get("callAttendance")
+    if atende:
+        rascunho.referencias.append(
+            leitura.dado(
+                onde,
+                f"{base}/callAttendance",
+                "Como a pessoa convocada atende",
+                rotulos.em_palavras(rotulos.FORMA_DE_ATENDER, atende),
+            )
+        )
+    apontado = str(perfil.get("callAttendanceEventId") or "")
+    evento = next(
+        (
+            item
+            for item in conteudo.get("schedule") or []
+            if str(item.get("id")) == apontado and item.get("status") != "CANCELADO"
+        ),
+        None,
+    )
+    if evento is not None and atende in ("IN_PERSON", "OTHER_CHANNEL"):
+        nome = evento.get("description") or evento.get("type") or ""
+        rascunho.referencias.append(
+            leitura.dado(
+                onde,
+                f"{base}/callAttendanceEventId",
+                "Evento em que se atende",
+                f"{nome}, em {evento['location']}" if evento.get("location") else nome,
+            )
+        )
 
 
 def _p11(contexto, parametros, pergunta, canal):

@@ -66,50 +66,66 @@ espera o merge da `211` (FR-11895). Testes são exigidos pela Constituição (Pr
 
 **Ponto de verificação**: a Entrega A vai sozinha.
 
+## Fase 2b — O próximo passo (US1 e US4, P1) — Entrega A2 *(emenda de 23/12/2026)*
+
+**Objetivo**: o título do bloco é a ação da pessoa. **Teste independente**: a matriz, lendo só título, passos e *o que vem depois*.
+
+- [x] T025 [P] [US1] `tests/unit/portal/test_atendimento.py`: o título, *o que vem depois* e o nome dos passos em cada situação, os
+  só condicionais, e sem informação com e sem canal e com e sem prazo correndo (FR-11816 a FR-11820, SC-5610).
+- [x] T026 [US1] `ps/convocacao/domain/o_que_fazer.py`: os títulos do contrato, puros, na forma longa e na curta, para página,
+  acompanhamento e e-mail (FR-11816, FR-11819).
+- [x] T027 [US1] `ps/portal/atendimento.py`, `_o_que_fazer.html`, `_onde_voce_esta.html` e `portal.css`: rótulo, título, *o que vem
+  depois*, com quem está cada passo (FR-11817, FR-11818, FR-11820, UX-3409).
+- [x] T028 [US1] `ps/portal/situacao.py` e a lista: o mesmo título (FR-11821); emendas da `121` e da `154`.
+- [x] T029 [US1] `tests/navegador/test_jornada_do_atendimento.py`: a matriz de novo, a 320, 375, 768 e 1280 px; situação, ordem e
+  envio sem mudança (FR-11822).
+
+**Ponto de verificação**: a Entrega A2 vai sozinha.
+
 ## Fase 3 — O aviso automático (US2, P1) — PR 2, Entrega B
 
 **Objetivo**: um e-mail por convocado, sem gesto a mais. **Teste independente**: publicar, despachar e contar; repetir e
 contar.
 
-- [ ] T030 [US2] Medir o que muda na suíte com avisos nascendo em toda publicação, e desligar a chave só nos casos que contam
+- [x] T030 [US2] Medir o que muda na suíte com avisos nascendo em toda publicação, e desligar a chave só nos casos que contam
   correio ou avisos por outro motivo.
-- [ ] T031 [P] [US2] `tests/unit/avisos/test_texto_da_convocacao.py`: os textos do contrato; o proibido ausente; texto puro
+- [x] T031 [P] [US2] `tests/unit/avisos/test_texto_da_convocacao.py`: os textos do contrato; o proibido ausente; texto puro
   igual ao HTML; sem *contado de* (FR-11837 a FR-11840, CA-C6, CA-C7, CA-C9).
-- [ ] T032 [P] [US2] `ps/avisos/domain/convocacao.py`: assunto e corpo, com `o_que_fazer`; o bloco do prazo em
+- [x] T032 [P] [US2] `ps/avisos/domain/convocacao.py`: assunto e corpo, com `o_que_fazer`; o bloco do prazo em
   `ps/shared/correio.py` e `shared/templates/correio/aviso.html`.
-- [ ] T033 [US2] `ps/avisos/domain/nomes.py`, `models.py` e a migration da origem `CONVOCACAO`, com os `CHECK` refeitos sobre o
+- [x] T033 [US2] `ps/avisos/domain/nomes.py`, `models.py` e a migration da origem `CONVOCACAO`, com os `CHECK` refeitos sobre o
   que estiver na `main` (data-model); `ps/avisos/application/comando.py` e `confirmar.py`: a porta e a recusa do reenvio geral,
   com teste em `tests/authorization/` de que a permissão geral de avisos não interrompe nem reenvia (FR-11843, CA-C11).
-- [ ] T034 [US2] `tests/integration/avisos/test_aviso_da_convocacao.py`: os casos CA-C1 a CA-C5, as duas listas, a publicação
+- [x] T034 [US2] `tests/integration/avisos/test_aviso_da_convocacao.py`: os casos CA-C1 a CA-C5, as duas listas, a publicação
   registrada duas vezes, a chamada antiga, a chave desligada e religada, e duas confirmações simultâneas (FR-11830 a FR-11835,
   FR-11845, SC-5601, SC-5605).
-- [ ] T035 ◆ [US2] `ps/convocacao/application/avisar.py`: preparar e gravar, com o ponto de salvamento (D-005, D-006, D-007);
+- [x] T035 ◆ [US2] `ps/convocacao/application/avisar.py`: preparar e gravar, com o ponto de salvamento (D-005, D-006, D-007);
   a coluna `aviso_ao_candidato` em `ps/convocacao/models.py`, com a migration (FR-11848).
-- [ ] T036 ◆ [US2] Chamá-la em `publicar.py` (`gravar_publicacao`) e em `comunicar.py`, na forma por publicação; levar
+- [x] T036 ◆ [US2] Chamá-la em `publicar.py` (`gravar_publicacao`) e em `comunicar.py`, na forma por publicação; levar
   `endereco_do_portal` aos quatro caminhos do contrato; os números na resposta e na trilha (FR-11830, FR-11832, FR-11894).
-- [ ] T037 [US2] `ps/avisos/application/despacho.py`: a releitura da origem nova e os motivos de interrupção; a data da revisão
+- [x] T037 [US2] `ps/avisos/application/despacho.py`: a releitura da origem nova e os motivos de interrupção; a data da revisão
   da FR-084 (FR-11836, FR-11847, CA-C8).
-- [ ] T038 ◆ [US2] A contagem na conferência, na página de publicação e no registro externo: `fluxo.py`, `publicar.py`,
+- [x] T038 ◆ [US2] A contagem na conferência, na página de publicação e no registro externo: `fluxo.py`, `publicar.py`,
   `views.py`, `convocacao_conferir.html`, `publicacao_de_convocados.html`, `convocacao.html` (FR-11831, UX-3406, CA-C5).
 - [ ] T039 ◆ [US2] A frase da conferência na regularização por publicação (FR-11892).
-- [ ] T040 [US2] A mensagem individual: `ps/convocacao/templates/convocacao/mensagem/*` com `o_que_fazer` e a ressalva;
+- [x] T040 [US2] A mensagem individual: `ps/convocacao/templates/convocacao/mensagem/*` com `o_que_fazer` e a ressalva;
   `tests/unit/convocacao/test_mensagem.py` e `tests/integration/convocacao/test_mensagem_da_convocacao.py` (FR-11841).
-- [ ] T041 [US2] O aviso manual: `ps/interface/avisos.py` reconhece a chamada já avisada pela origem nova e pede justificativa
+- [x] T041 [US2] O aviso manual: `ps/interface/avisos.py` reconhece a chamada já avisada pela origem nova e pede justificativa
   (FR-11846).
-- [ ] T042 [US2] Teste de equivalência: o mesmo certame com todo correio aceito e com todo recusado dá os mesmos prazo,
+- [x] T042 [US2] Teste de equivalência: o mesmo certame com todo correio aceito e com todo recusado dá os mesmos prazo,
   publicação, ocupação e situação (FR-11833, FR-11890, SC-5602, CA-F8).
 - [ ] T043 [US2] E2E-1, E2E-5, E2E-6 e E2E-9.
 
 ## Fase 4 — A falha tratável (US5, P2) — PR 2
 
-- [ ] T050 [P] [US5] `tests/interface/test_avisos_na_convocacao.py`: cartão, total, sem endereço, não criado, reenvio e recusa
+- [x] T050 [P] [US5] `tests/interface/test_avisos_na_convocacao.py`: cartão, total, sem endereço, não criado, reenvio e recusa
   do já aceito de indeterminado com justificativa, fila parada, e os casos legítimos sem aviso fora da contagem (FR-11842,
   FR-11843, FR-11848, CA-C10).
-- [ ] T051 ◆ [US5] `ps/interface/conducao_da_convocacao.py` e `convocacao.html`: a situação por cartão e o total, em consultas
+- [x] T051 ◆ [US5] `ps/interface/conducao_da_convocacao.py` e `convocacao.html`: a situação por cartão e o total, em consultas
   fixas (FR-11842, SC-5606).
-- [ ] T052 [US5] `ps/convocacao/application/avisar.py`: `reenviar_aviso_da_convocacao`; a rota e a view; o inventário de
+- [x] T052 [US5] `ps/convocacao/application/avisar.py`: `reenviar_aviso_da_convocacao`; a rota e a view; o inventário de
   negativas (FR-11843).
-- [ ] T053 ◆ [US5] `ps/interface/andamento.py` e `cobertura.py`, com a linha na matriz da `196`: a providência, só na falha
+- [x] T053 ◆ [US5] `ps/interface/andamento.py` e `cobertura.py`, com a linha na matriz da `196`: a providência, só na falha
   (FR-11844, SC-5608).
 - [ ] T054 [US5] E2E-7.
 
@@ -120,30 +136,36 @@ contar.
 **Objetivo**: o que é fora do GPS, dito uma vez e lido em quatro lugares. **Teste independente**: um Evento com local, um
 campo digitado, quatro textos iguais.
 
-- [ ] T060 [P] [US3] `tests/integration/convocacao/test_orientacao.py`: gravação por ato, imutabilidade pelo ORM e pelo banco,
+- [x] T060 [P] [US3] `tests/integration/convocacao/test_orientacao.py`: gravação por ato, imutabilidade pelo ORM e pelo banco,
   recusas, limites, tudo em branco (FR-11871, FR-11874, FR-11875, FR-11880, CA-F3, CA-F5, CA-F6).
-- [ ] T061 ◆ [US3] `ps/convocacao/models.py` e migration: a tabela com gatilho e a coluna; `ps/seguranca/papeis.py`; a contagem
+- [x] T061 ◆ [US3] `ps/convocacao/models.py` e migration: a tabela com gatilho e a coluna; `ps/seguranca/papeis.py`; a contagem
   no `AGENTS.md` (data-model).
-- [ ] T062 ◆ [US3] `convocar.py` e `fluxo.py`: o parâmetro nos três gestos, a carga da idempotência, a gravação antes das
+- [x] T062 ◆ [US3] `convocar.py` e `fluxo.py`: o parâmetro nos três gestos, a carga da idempotência, a gravação antes das
   convocações e a trilha (FR-11874, FR-11894).
-- [ ] T063 ◆ [US3] Os valores de partida: do Evento escolhido, da orientação anterior do Perfil sem as datas, e da vigente na
+- [x] T063 ◆ [US3] Os valores de partida: do Evento escolhido, da orientação anterior do Perfil sem as datas, e da vigente na
   correção; o aviso de que diferem do Cronograma (FR-11872 a FR-11874, CA-F4).
-- [ ] T064 ◆ [US3] `ps/interface/templates/interface/_orientacao_do_atendimento.html` nos quatro formulários, a prévia do que o
+- [x] T064 ◆ [US3] `ps/interface/templates/interface/_orientacao_do_atendimento.html` nos quatro formulários, a prévia do que o
   candidato lerá na conferência e o resumo do texto conferido (FR-11877, FR-11878, UX-3407, CA-U8, SC-5604).
-- [ ] T065 [US3] `ps/convocacao/domain/publicacao.py` (versão 2 e o grupo), `infrastructure/documento.py`, `convocados.html` e o
+- [x] T065 [US3] `ps/convocacao/domain/publicacao.py` (versão 2 e o grupo), `infrastructure/documento.py`, `convocados.html` e o
   exemplar em `tests/pdfa/exemplares.py`; a versão 1 continua igual, byte a byte (FR-11876, FR-11891, D-010).
-- [ ] T066 [US3] A orientação na página, no aviso e na mensagem: ligar o que T005, T016 e T032 já preveem; link só de `http` e
+- [x] T066 [US3] *(o aviso por e-mail da convocação publicada é da B)* A orientação na página, no aviso e na mensagem: ligar o que T005, T016 e T032 já preveem; link só de `http` e
   `https` (FR-11802, FR-11876, FR-11880).
-- [ ] T067 [US3] Teste que compara o texto na página, na relação, no PDF e no e-mail (SC-5603).
-- [ ] T068 ◆ [US3] `ps/convocacao/domain/resposta.py`: a condição da orientação; os testes da `211` continuam verdes e ganham o
+- [x] T067 [US3] *(página, relação, PDF e mensagem individual)* Teste que compara o texto na página, na relação, no PDF e no e-mail (SC-5603).
+- [x] T068 ◆ [US3] `ps/convocacao/domain/resposta.py`: a condição da orientação; os testes da `211` continuam verdes e ganham o
   caso, com *já satisfez tudo* preservado (FR-11879, CA-F7, SC-5609, D-011).
+- [x] T073 ◆ [US3] O tipo: coluna, restrições e recusas em `ps/convocacao/models.py` e `convocar.py`; o parcial do formulário com
+  o tipo sem marca, e *Nada a fazer* ausente quando algo é pedido; `tests/integration/convocacao/test_orientacao.py` (FR-11871,
+  FR-11881, FR-11883, FR-11884, CA-F9, CA-F10).
+- [x] T074 ◆ [US3] `ps/convocacao/domain/resposta.py` e `desfechos_cabiveis.py`: a situação *nada a atender*, fora do lote e
+  recusada um a um (FR-11882, CA-F9).
+- [x] T075 [US3] *Nada a fazer* na página, no acompanhamento, no e-mail e na relação; M-24 a M-30 (FR-11881, SC-5610).
 - [ ] T069 [US3] E2E-2, E2E-4 e E2E-10; as células M-04 a M-06 e M-15 a M-18.
 
 ## Fase 6 — A correção inteira (US6, P2)
 
-- [ ] T070 [US6] O texto do aviso de correção em `ps/avisos/domain/convocacao.py`: qual publicação corrige qual, o prazo
+- [x] T070 [US6] O texto do aviso de correção em `ps/avisos/domain/convocacao.py`: qual publicação corrige qual, o prazo
   anterior e o que continua valendo. Vai no PR 2 (FR-11840).
-- [ ] T071 ◆ [US6] A correção só da orientação, com o prazo mantido ou sem vencimento, pela conferência, em `convocar.py` e no formulário da `120`. Vai no PR 3
+- [x] T071 ◆ [US6] A correção só da orientação, com o prazo mantido ou sem vencimento, pela conferência, em `convocar.py` e no formulário da `120`. Vai no PR 3
   (FR-11874).
 - [ ] T072 [US6] E2E-8, em duas partes: o prazo no PR 2, o local no PR 3.
 
@@ -164,6 +186,10 @@ campo digitado, quatro textos iguais.
 - [ ] T086 A SC-5607, com cinco pessoas. É do usuário.
 
 ## Dependências
+
+*(Emenda de 23/12/2026)* A `211` está na `main`: a T002 é o primeiro passo, e o que tem ◆ está liberado depois dela. A Fase 2b vem
+antes da 3: `T026 → T027 → T028 → T029`, e a T032 usa a T026. Na Fase 5, `T061 → T073 → T074 → T075`. A FR-11885 não tem tarefa
+aqui: quem a cumpre é a `217`.
 
 ```text
 T001 → T004 → T005 → Fase 2 → PR 1

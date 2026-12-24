@@ -16,6 +16,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
+from processo_seletivo.convocacao.domain import orientacao as da_orientacao
 from processo_seletivo.publicacoes.domain.vocabulario_da_regra import (
     FORMA_POR_MENSAGEM_INDIVIDUAL,
     FORMA_POR_PUBLICACAO,
@@ -28,7 +29,8 @@ DIVULGA = "DIVULGA"
 
 #: A versão do formato de `conteudo_publico`. Lida pela página e pelo documento, para que uma
 #: mudança futura do formato não reinterprete em silêncio os bytes de um ato já praticado.
-VERSAO_DO_CONTEUDO = 1
+#: A 2 traz, por grupo, como atender (214, D-010); a 1 não tem a chave, e se lê sem ela.
+VERSAO_DO_CONTEUDO = 2
 
 # --- Por que uma convocação fica fora ----------------------------------------------------------
 # As causas do `comunicar`, ditas em frase de quem conduz, e com o caminho de cada correção
@@ -141,15 +143,14 @@ def referencia_nativa(numero, instante):
     """
     local = _local(instante)
     return (
-        f"página pública da seleção no GPS, {local:%d/%m/%Y} às {local:%H}h{local:%M} — "
-        f"{titulo(numero)}"
+        f"página pública da seleção, {local:%d/%m/%Y} às {local:%H}h{local:%M} — {titulo(numero)}"
     )
 
 
 def canal_da_divulgacao(forma, referencia):
     """Como a convocação oficial foi feita, na frase que a relação informativa diz (FR-5705)."""
     if forma == FORMA_POR_PUBLICACAO:
-        return f"publicada em {referencia}" if referencia else "publicada fora do GPS"
+        return f"publicada em {referencia}" if referencia else "publicada em outro lugar"
     if forma == FORMA_POR_MENSAGEM_INDIVIDUAL:
         return "por mensagem individual"
     return "comunicada por outro caminho"
@@ -167,18 +168,23 @@ def compor_grupos(linhas):
     e `corrige` (o número da publicação anterior, ou `None`). **Só o que é público entra** (FR-5712,
     D-008): nenhum identificador, nenhuma espécie, nenhum fundamento.
 
+    `orientacao` é como a pessoa atende (214), na forma pública, ou ausente: atos diferentes do
+    mesmo recorte podem mandar a lugares diferentes, e cada grupo diz um só.
+
     Um grupo por recorte **e** efeito: um recorte pode ter, na mesma publicação, quem ela convoca e
     quem ela só divulga (a publicação externa registrada antes), e o grupo diz uma coisa só.
     """
     grupos, por_chave = [], {}
     for linha in sorted(linhas, key=lambda item: (item["ordem"], item["efeito"] != CONVOCA)):
-        chave = (linha["chave"], linha["efeito"])
+        orientacao = linha.get("orientacao")
+        chave = (linha["chave"], linha["efeito"], repr(orientacao))
         if chave not in por_chave:
             por_chave[chave] = {
                 "perfil": linha["perfil"],
                 "lista": linha["lista"],
                 "marco": linha["marco"],
                 "efeito": linha["efeito"],
+                "orientacao": orientacao,
                 "pessoas": [],
             }
             grupos.append(por_chave[chave])
@@ -210,7 +216,8 @@ def _distinguir_rotulos_repetidos(grupos):
     for grupo in grupos:
         vistos.setdefault((grupo["perfil"], grupo["lista"], grupo["efeito"]), []).append(grupo)
     for repetidos in vistos.values():
-        if len(repetidos) == 1:
+        # Do mesmo marco, a diferença é a orientação, que o grupo já diz (214).
+        if len({grupo["marco"] for grupo in repetidos}) == 1:
             for grupo in repetidos:
                 grupo["marco"] = ""
 
@@ -269,6 +276,31 @@ def nota_do_grupo(grupo):
 
 
 SEM_VENCIMENTO = "o estabelecido no Edital"
+NADA_A_FAZER = "As pessoas abaixo não precisam fazer nada. A comissão registra o resultado."
+
+
+def como_atender(grupo):
+    """`{"nada", "titulo", "linhas"}`, para a página, a prévia e o documento, ou `None` (214).
+
+    O fim do período é o prazo do grupo, e só quando ele é um: com prazos diferentes, cada linha diz
+    o seu.
+    """
+    orientacao = da_orientacao.do_publico(grupo.get("orientacao"))
+    if orientacao is None:
+        return None
+    if orientacao.tipo == da_orientacao.NADA_A_FAZER:
+        return {"nada": True, "titulo": NADA_A_FAZER, "linhas": ()}
+    from django.conf import settings
+
+    return {
+        "nada": False,
+        "titulo": da_orientacao.titulo(orientacao),
+        "linhas": da_orientacao.linhas(
+            orientacao,
+            vencimento=instante(grupo["vencimento"]) if grupo["vencimentoUnico"] else None,
+            fuso=ZoneInfo(settings.TIME_ZONE),
+        ),
+    }
 
 
 def orientacoes(*, requerimento_na_convocacao):
@@ -305,6 +337,7 @@ __all__ = [
     "assinatura",
     "avaliar",
     "canal_da_divulgacao",
+    "como_atender",
     "compor_grupos",
     "conteudo",
     "instante",

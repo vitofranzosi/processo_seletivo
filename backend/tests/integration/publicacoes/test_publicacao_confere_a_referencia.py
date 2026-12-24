@@ -24,7 +24,12 @@ from tests.fixtures.edital import (
     identificador,
 )
 
-pytestmark = [pytest.mark.django_db, pytest.mark.integration]
+# O que se prova aqui não é como a pessoa convocada atende (217): a falta da resposta é perdoada.
+pytestmark = [
+    pytest.mark.django_db,
+    pytest.mark.integration,
+    pytest.mark.usefixtures("de_antes_da_217"),
+]
 
 LF = "Loteria Federal"
 

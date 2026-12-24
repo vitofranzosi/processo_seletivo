@@ -19,6 +19,7 @@ from processo_seletivo.convocacao.domain.mensagem import (
     INICIAL,
     NENHUM,
     SO_DOCUMENTO,
+    SO_OPCIONAL,
     SO_REQUERIMENTO,
     escolha_da_mensagem,
     identificacao_do_modelo,
@@ -140,10 +141,11 @@ class TestAVariante:
             ([], False, NENHUM),
             # Só facultativo: a chamada não pede documento (D-007).
             ([item("FACULTATIVO")], True, SO_REQUERIMENTO),
-            ([item("FACULTATIVO"), item("NAO_SE_APLICA")], False, NENHUM),
+            ([item("FACULTATIVO"), item("NAO_SE_APLICA")], False, SO_OPCIONAL),
+            ([item("NAO_SE_APLICA")], False, NENHUM),
         ],
     )
-    def test_as_quatro_variantes(self, itens, requerimento, variante):
+    def test_as_cinco_variantes(self, itens, requerimento, variante):
         assert escolher([], itens=itens, requerimento=requerimento).variante == variante
 
     def test_a_mesma_variante_na_correcao(self):

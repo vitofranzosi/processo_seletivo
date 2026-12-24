@@ -28,7 +28,10 @@ from django.utils import timezone
 from processo_seletivo.avaliacoes.application.trilha import auditar
 from processo_seletivo.comissoes.application import comando_de_comissao
 from processo_seletivo.comissoes.application.comissao import identificador
+from processo_seletivo.convocacao.application.avisar import avisar, frase_da_trilha
 from processo_seletivo.convocacao.domain import nomes, prazo, vocabulario_do_canal
+from processo_seletivo.convocacao.domain import orientacao as da_orientacao
+from processo_seletivo.convocacao.domain.forma_de_atender import ENTREGAR, ENTREGAR_SE_FOR_O_CASO
 from processo_seletivo.convocacao.domain.mensagem import (
     CORRECAO,
     INICIAL,
@@ -247,6 +250,20 @@ def comunicar(
             # **De novo, sob a trava do Processo**: outra pessoa pode ter publicado no GPS entre a
             # conferência lá em cima e aqui. Só na publicação: na mensagem, ela já saiu.
             _recusar_publicada_no_gps(convocacao)
+        avisos, contagens_dos_avisos = {}, None
+        if forma == FORMA_POR_PUBLICACAO:
+            # **O registro da publicação externa avisa a pessoa** (214, FR-11830), pela mesma porta
+            # da publicação no GPS. A mensagem individual é a própria convocação, e não ganha aviso.
+            avisos, contagens_dos_avisos = avisar(
+                [convocacao],
+                edital=convocacao.edital,
+                referencia=referencia,
+                endereco_do_portal=endereco_do_portal,
+                agora=agora,
+                actor=actor,
+                idempotency_key=idempotency_key,
+                correlation_id=correlation_id,
+            )
         emitida = ComunicacaoEmitida(
             convocacao=convocacao,
             forma=forma,
@@ -261,9 +278,17 @@ def comunicar(
             # — também na falha, que diz qual texto se tentou enviar (121, FR-3889). Vazia na
             # publicação, que não tem modelo.
             modelo_da_mensagem=modelo,
+            aviso_ao_candidato=avisos.get(convocacao.id, ""),
         )
         emitida.save()
-        return _concluir(ctx, emitida, actor, correlation_id, idempotency_key)
+        return _concluir(
+            ctx,
+            emitida,
+            actor,
+            correlation_id,
+            idempotency_key,
+            contagens_dos_avisos=contagens_dos_avisos,
+        )
 
 
 def _reservar_a_chave(*, actor, key, payload):
@@ -299,7 +324,7 @@ def _convocacao_do_processo_id(processo_id, convocacao_id, *, actor):
         Convocacao.objects.filter(
             id=identificador(convocacao_id), edital__processo_id=identificador(processo_id)
         )
-        .select_related("edital", "versao", "inscricao")
+        .select_related("edital", "versao", "inscricao", "orientacao")
         .first()
     )
     if convocacao is None:
@@ -398,8 +423,11 @@ def escolha_de(convocacao, *, instante):
     itens = ItemDaListaDaConvocacao.objects.filter(chamada_id=raiz_id).only(
         "situacao", "gravada_em"
     )
+    from processo_seletivo.convocacao.application.documentos import recebe_arquivo
+
     return escolha_da_mensagem(
-        itens=list(itens),
+        # O que não se envia pelo portal não é pedido de envio (217, FR-12057).
+        itens=(list(itens) if recebe_arquivo(convocacao.versao, convocacao.perfil_id) else []),
         instante=instante,
         requerimento_na_chamada=(
             momento_declarado(convocacao.versao.content) == requerimento_nomes.NA_CONVOCACAO
@@ -429,7 +457,11 @@ def _enviar(convocacao, *, destinatario, endereco_do_portal, agora=None, escolha
         # A unidade do Edital assina e diz por onde falar (109, FR-3209, FR-3212). Uma leitura por
         # envio, e o envio é de uma pessoa: a convocação por mensagem individual não sai em lote.
         unidade = identificacao.da_unidade(convocacao.edital.institution_scope)
+        from processo_seletivo.convocacao.application.documentos import leitura_da_chamada
+        from processo_seletivo.convocacao.application.forma_de_atender import da_convocacao
+
         conteudo = convocacao.versao.content or {}
+        orientacao = da_convocacao(convocacao, leitura=leitura_da_chamada(convocacao)).a_dizer
     except Exception as erro:
         # **A chave já está reservada** quando se chega aqui: uma exceção que subisse deixaria a
         # reserva sem registro, e toda nova tentativa com ela diria "estado indeterminado" por uma
@@ -446,11 +478,14 @@ def _enviar(convocacao, *, destinatario, endereco_do_portal, agora=None, escolha
             enviado_em=agora,
             link=link_da_convocacao(endereco_do_portal, convocacao.inscricao_id),
             escolha=escolha,
+            orientacao=orientacao,
         ),
     )
 
 
-def _dados_da_mensagem(*, edital, conteudo, unidade, vencimento, enviado_em, link, escolha):
+def _dados_da_mensagem(
+    *, edital, conteudo, unidade, vencimento, enviado_em, link, escolha, orientacao=None
+):
     """O que o modelo recebe, montado num lugar só para o envio e para a conferência (140)."""
     return {
         "edital": f"Edital {edital.number}/{edital.year}",
@@ -463,6 +498,27 @@ def _dados_da_mensagem(*, edital, conteudo, unidade, vencimento, enviado_em, lin
         "atendimento": unidade.canal("a comissão do certame"),
         "assinatura": unidade.rotulo,
         "unidade": unidade.sigla,
+        "orientacao": orientacao,
+    }
+
+
+def _orientacao_na_mensagem(orientacao, *, vencimento, fuso):
+    """O que fazer, onde e quando; o resto fica na página (214, FR-11876)."""
+    if orientacao is None:
+        return None
+    linhas = da_orientacao.linhas(orientacao, vencimento=vencimento, fuso=fuso)
+    curtas = [par for par in linhas if par[0] in ("Quando", "Onde")]
+    return {
+        "nada": orientacao.tipo == da_orientacao.NADA_A_FAZER,
+        "titulo": da_orientacao.titulo(orientacao).rstrip("."),
+        # *"Os documentos vão só pela sua área"* seria falso a quem os leva ao balcão (217).
+        "fora": getattr(orientacao, "do_edital", False)
+        and orientacao.tipo != da_orientacao.NADA_A_FAZER,
+        "linhas": curtas,
+        "ha_mais": len(curtas) < len(linhas),
+        # A lista do Edital está na página, e o nome de documento não vai ao e-mail (217).
+        "leva": getattr(orientacao, "do_edital", False)
+        and orientacao.o_que_fazer in (ENTREGAR, ENTREGAR_SE_FOR_O_CASO),
     }
 
 
@@ -483,6 +539,9 @@ def _contexto(dados):
             apresentar(dados["vencimento"], enviado_em, fuso) if dados.get("vencimento") else None
         ),
         "link": dados["link"],
+        "orientacao": _orientacao_na_mensagem(
+            dados.get("orientacao"), vencimento=dados.get("vencimento"), fuso=fuso
+        ),
         "requerimento_exigido": dados.get("requerimento_exigido", False),
         # Chega resolvida, como o canal: quem envia sabe o Edital (109). Exigida, e sem recaída —
         # uma recaída aqui seria um Cefor escrito de novo, ou uma consulta que a função não faz.
@@ -526,7 +585,7 @@ def _renderizar(html_do_modelo, texto_do_modelo, dados):
 LINK_NA_CONFERENCIA = "[o link da convocação de cada pessoa, na área do candidato]"
 
 
-def previa_das_mensagens(*, edital, versao, inscricoes, vencimento, agora):
+def previa_das_mensagens(*, edital, versao, inscricoes, vencimento, agora, orientacao=None):
     """As mensagens que o gesto dos titulares enviaria agora, **sem enviar nada** (140, D-003).
 
     **A variante sai do que o ato gravaria**: a lista da chamada é a aplicabilidade da versão
@@ -538,6 +597,7 @@ def previa_das_mensagens(*, edital, versao, inscricoes, vencimento, agora):
     Devolve um item por mensagem distinta, com quantas pessoas a receberiam e quem são, na ordem em
     que vieram. Nenhuma consulta por pessoa: uma para as inscrições, uma para a unidade.
     """
+    from processo_seletivo.convocacao.application.documentos import recebe_arquivo
     from processo_seletivo.convocacao.domain.mensagem import EscolhaDaMensagem, variante_de
     from processo_seletivo.editais.domain.documentos import NA_CONVOCACAO, aplicabilidade
     from processo_seletivo.inscricoes.models import Inscricao
@@ -561,7 +621,11 @@ def previa_das_mensagens(*, edital, versao, inscricoes, vencimento, agora):
             modality_id=None if linha["modality_id"] is None else str(linha["modality_id"]),
             momento=NA_CONVOCACAO,
         )
-        itens = [SimpleNamespace(situacao=v.situacao, gravada_em=agora) for v in vereditos]
+        itens = (
+            [SimpleNamespace(situacao=v.situacao, gravada_em=agora) for v in vereditos]
+            if recebe_arquivo(versao, linha["profile_id"])
+            else []
+        )
         variante = variante_de(itens=itens, instante=agora, requerimento_na_chamada=requerimento)
         if variante not in grupos:
             _, assunto, corpo = _renderizar(
@@ -574,6 +638,7 @@ def previa_das_mensagens(*, edital, versao, inscricoes, vencimento, agora):
                     enviado_em=agora,
                     link=LINK_NA_CONFERENCIA,
                     escolha=EscolhaDaMensagem(modelo=INICIAL, variante=variante),
+                    orientacao=orientacao,
                 ),
             )
             grupos[variante] = {"assunto": assunto, "corpo": corpo, "inscricoes": []}
@@ -644,7 +709,7 @@ def enviar_mensagem_de_convocacao(*, para, dados):
     return Envio("", modelo)
 
 
-def _concluir(ctx, emitida, actor, correlation_id, idempotency_key):
+def _concluir(ctx, emitida, actor, correlation_id, idempotency_key, *, contagens_dos_avisos=None):
     convocacao = emitida.convocacao
     auditar(
         actor=actor,
@@ -661,7 +726,7 @@ def _concluir(ctx, emitida, actor, correlation_id, idempotency_key):
             (
                 f"Publicação da convocação {convocacao.id}, inscrição {convocacao.inscricao_id}, "
                 f"registrada pela comissão: {emitida.referencia_da_publicacao}. Registro em "
-                f"{emitida.enviado_em.isoformat()}."
+                f"{emitida.enviado_em.isoformat()}." + frase_da_trilha(contagens_dos_avisos)
             )
             if emitida.forma == FORMA_POR_PUBLICACAO and emitida.enviado_em
             else (
@@ -685,6 +750,7 @@ def _concluir(ctx, emitida, actor, correlation_id, idempotency_key):
         "enviadaEm": emitida.enviado_em.isoformat() if emitida.enviado_em else None,
         # A referência, para a confirmação dizer onde foi publicada (125, FR-4000).
         "referencia": emitida.referencia_da_publicacao,
+        "avisos": contagens_dos_avisos,
     }
     ctx.concluir_sem_resultado(201, declarado)
     return declarado

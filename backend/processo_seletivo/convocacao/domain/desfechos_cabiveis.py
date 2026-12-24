@@ -87,15 +87,19 @@ def nao_atendimento_prematuro(*, especie, enviado_em, vencimento, agora, canal):
 #: Por que o não atendimento não descreve esta pessoa, e o que a descreve (211, FR-11521).
 _JA_RESPONDEU = {
     respostas.ENVIOU: (
-        "Esta pessoa respondeu à convocação: enviou documento ou requerimento. Não atendimento é a "
-        "falta de resposta. Confira o que chegou e registre o aceite, ou o indeferimento com o "
-        "fundamento."
+        "Esta pessoa respondeu à convocação: enviou ou entregou documento, ou enviou o "
+        "requerimento. Não atendimento é a falta de resposta. Confira o que chegou e registre o "
+        "aceite, ou o indeferimento com o fundamento."
     ),
     respostas.NA_COMISSAO: (
         "Há exigência desta pessoa à espera da comissão: documento por conferir, ou condição por "
         "verificar. Resolva na conferência antes de decidir."
     ),
     respostas.ATENDIDA: "Esta pessoa já satisfez tudo o que foi exigido pelo sistema.",
+    respostas.NADA_A_ATENDER: (
+        "Esta convocação disse à pessoa que ela não precisava fazer nada: não há o que ela tenha "
+        "deixado de atender. Se ela tinha o que fazer, corrija a convocação e diga o quê."
+    ),
 }
 
 

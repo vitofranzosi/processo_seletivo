@@ -79,7 +79,7 @@ dizer de quem ele é.
 </div>
 <p class="oculto" role="status" aria-live="polite" data-anuncio></p>
 
-<p class="volta-da-conferencia"><a href="{% url 'interface:convocacao' edital.id marco_id %}{% if lista_id %}?lista={{ lista_id }}{% endif %}">Voltar à convocação</a> · <a href="{{ url_da_convocacao }}#convocacao-{{ convocacao.id }}">Esta pessoa na convocação</a>{% if vizinhas.proxima_a_conferir %} · <a href="{% url 'interface:documentos-da-convocacao' edital.id marco_id vizinhas.proxima_a_conferir.convocacao.id %}{% if lista_id %}?lista={{ lista_id }}{% endif %}">Próxima com documento a conferir</a>{% endif %}</p>
+<p class="volta-da-conferencia"><a href="{{ url_da_relacao }}">Voltar à convocação</a> · <a href="{{ url_da_pessoa }}">Esta pessoa na convocação</a>{% if vizinhas.proxima_a_conferir %} · <a href="{{ vizinhas.url_da_proxima_a_conferir }}">Próxima com documento a conferir</a>{% endif %}</p>
 {% load static %}<script src="{% static 'interface/htmx.min.js' %}" defer></script>
 <script src="{% static 'interface/visualizador.js' %}" defer></script>
 {% endblock %}

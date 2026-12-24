@@ -1,0 +1,20 @@
+/* Só o que falta à folha do portal (portal.css) para a proposta. Todo o resto é classe que a 214 já entregou. */
+.faixa-do-prototipo{background:var(--azul-fundo);color:var(--azul);font-size:.8125rem;padding:.35rem 1rem;
+  border-bottom:1px solid var(--azul)}
+.rotulo-do-passo{margin:0 0 .1rem!important;font-size:.875rem;font-weight:600;color:var(--texto-fraco)}
+.o-que-fazer.proximo-passo h2{font-size:1.35rem;line-height:1.25;margin:0 0 .6rem}
+.orientacao{display:grid;gap:.1rem 1.25rem;margin:0 0 .75rem;grid-template-columns:minmax(0,1fr)}
+.orientacao dt{font-weight:600}
+.orientacao dd{margin:0 0 .5rem;overflow-wrap:anywhere}
+@media (min-width:40rem){.orientacao{grid-template-columns:max-content minmax(0,1fr);gap:.4rem 1.25rem}.orientacao dd{margin:0}}
+.depois-disso{border-top:1px solid var(--borda);padding-top:.6rem;margin-top:.75rem}
+.depois-disso h3{margin:0 0 .2rem;font-size:1rem}
+.origem{font-size:.875rem;color:var(--texto-fraco)}
+.lista-do-que-levar{margin:0 0 1rem;padding:0;list-style:none;display:grid;gap:0;max-width:56rem;background:var(--branco);
+  border:1px solid var(--borda);border-radius:var(--raio)}
+.lista-do-que-levar li{overflow-wrap:anywhere;min-width:0;padding:.65rem 1rem;border-bottom:1px solid var(--borda)}
+.lista-do-que-levar li:last-child{border-bottom:0}
+.lista-do-que-levar strong{display:block}
+.lista-do-que-levar span{display:block;font-size:.9375rem;color:var(--texto-fraco)}
+.lista-do-que-levar details{font-size:.9375rem}
+.lista-do-que-levar summary{cursor:pointer;color:var(--verde-texto);min-height:44px;padding:.55rem 0;width:fit-content}

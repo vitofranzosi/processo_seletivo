@@ -252,8 +252,13 @@ def _juntar(primeira, outra):
     # **A mesma tela é o caminho sem a lista e sem o fragmento** (139, FR-4766): cada lista leva ao
     # seu recorte, e comparar o endereço inteiro mandaria "Congelar — Ampla e PPP" para a condução
     # do marco. Juntadas, chegam à seção que reúne os recortes, e não ao primeiro deles.
+    # **Pessoas convocadas de duas listas** (216, FR-12150): cada lista tem a sua tela, e a linha
+    # leva à primeira, com a relação já aberta. Sem isso, "Registrar a renúncia à vaga" em duas
+    # tinha dois endereços de pessoa, e caía na condução do marco.
     url = primeira.url
-    if outra.url and _sem_lista(outra.url) != _sem_lista(primeira.url):
+    if _de_convocadas(primeira.url) and _de_convocadas(outra.url):
+        pass
+    elif outra.url and _sem_lista(outra.url) != _sem_lista(primeira.url):
         url = primeira.url_do_marco or primeira.url
     elif outra.url and outra.url != primeira.url:
         url = a.com_ancora(
@@ -272,6 +277,11 @@ def _juntar(primeira, outra):
         lugar="; ".join(lugares),
         onde=primeira.onde if len(lugares) == 1 else "; ".join(lugares),
     )
+
+
+def _de_convocadas(url):
+    """Se o endereço é o de uma relação do quadro, ou o da página de uma pessoa dela."""
+    return re.search(r"/convocacao(/[0-9a-f-]{36})?\?(.*&)?(grupo|passo)=", url or "") is not None
 
 
 def _sem_lista(url):

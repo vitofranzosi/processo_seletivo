@@ -40,10 +40,15 @@ Edital publica."*
 | documentos e Requerimento | *Ela pede documentos e o Requerimento de Matrícula, que você envia pela sua área do candidato.* |
 | só documentos | *Ela pede documentos, que você envia pela sua área do candidato.* |
 | só Requerimento | *Ela pede o Requerimento de Matrícula, que você preenche pela sua área do candidato.* |
-| orientação do ato | *‹o que fazer›* · *Quando: ‹…›* · *Onde: ‹…›*, uma linha cada. Depois dos anteriores, se houver, com *"Fora do GPS:"*. Havendo mais: *O que levar e outras instruções estão na sua convocação.* |
+| orientação do ato | *‹o que fazer›* · *Quando: ‹…›* · *Onde: ‹…›*, uma linha cada. Depois dos anteriores, se houver, com *"Por outro meio:"*. Havendo mais: *O que levar e outras instruções estão na sua convocação.* |
 | só documento opcional | *Ela só pede documento opcional, que você pode enviar pela sua área do candidato.* |
-| o que se pedia já veio da inscrição, ou já foi enviado | *O que ela pede pelo GPS você já enviou. A comissão ainda vai concluir a análise.* |
-| nada | *Ela não pede envio pelo GPS. Veja na sua convocação o que o Edital diz.* |
+| o que se pedia já veio da inscrição, ou já foi enviado | *O que ela pede pelo portal você já enviou. A comissão ainda vai concluir a análise.* |
+| nada | *Ela não pede envio pelo portal. Veja na sua convocação o que o Edital diz.* |
+
+*(Emenda de 23/12/2026)* Antes da linha da tabela, o e-mail diz ***Seu próximo passo: ‹título›***, o mesmo da página, sem as contagens do
+dia: *enviar documentos*, *preencher e enviar o Requerimento de Matrícula*. Na linha *nada*, com o tipo *Nada a fazer*: *Você não precisa
+fazer nada. A comissão registra o resultado, que aparece na sua convocação*, e o assunto não traz prazo. Sem ninguém ter dito:
+*Pergunte à equipe de seleção como atender: ‹contato›.*
 
 ## 2. O aviso da correção
 

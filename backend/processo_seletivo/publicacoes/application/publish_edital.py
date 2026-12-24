@@ -349,6 +349,13 @@ def edital_snapshot(edital: Edital) -> dict:
                 # existe porque a decisão da `016` previa parâmetros do gatilho. Aqui há um valor
                 # entre dois, e um envelope com uma chave só seria forma sem conteúdo.
                 "callForm": profile.forma_de_convocacao or None,
+                # Como a pessoa convocada atende, e em que Evento (217, FR-12002, FR-12004). Campos
+                # soltos, como a forma acima: sempre presentes, a Retificação os alcança sem ter de
+                # criar objeto.
+                "callAttendance": profile.atendimento_da_convocacao or None,
+                "callAttendanceEventId": (
+                    str(profile.evento_do_atendimento) if profile.evento_do_atendimento else None
+                ),
                 # A sequência de convocação (184, FR-8628), ou `None`. Objeto, pela razão de
                 # `vacancyReversion`: é onde a regra de prevalência da D-007 entrará, se a decisão
                 # institucional a puser no Edital, sem um segundo degrau.
@@ -439,6 +446,10 @@ def edital_snapshot(edital: Edital) -> dict:
         # presente**, também com "não": a ausência só existe no que foi publicado antes, e é a
         # elevação que a lê como "não". Quem decide onde se pergunta é `editais/domain/residencia`.
         "requestsResidenceMunicipality": edital.solicita_municipio,
+        # Onde a convocação é publicada (217, FR-12006). Sempre presentes; o endereço é `""` quando
+        # o lugar é a página do GPS, ou quando nada foi declarado.
+        "callVenue": edital.lugar_da_convocacao or None,
+        "callVenueAddress": edital.endereco_da_convocacao,
         # Os grupos de prioridade (204, FR-10805), na ordem de prioridade. **Sempre presente**, e
         # vazia no Edital que não os declara: é o que dá à Retificação onde escrever.
         "priorityGroups": [

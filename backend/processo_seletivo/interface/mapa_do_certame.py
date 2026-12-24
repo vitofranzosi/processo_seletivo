@@ -393,12 +393,22 @@ def _ponto_da_inscricao(snapshot):
 def _ponto_da_conducao(perfil, marcos):
     ultimo = marcos[-1] if marcos else None
     from processo_seletivo.publicacoes.domain.vocabulario_da_regra import (
+        ATENDE_PESSOALMENTE,
+        ATENDE_POR_OUTRO_CANAL,
         FORMA_DE_CONVOCACAO_POR_REDACAO,
+        NADA_A_FAZER,
         REDACAO_2,
     )
 
     # A forma de comunicação como o documento a escreve (149): o veículo é do ato, e não do Edital.
     forma = FORMA_DE_CONVOCACAO_POR_REDACAO[REDACAO_2].get(perfil.get("callForm") or "", "")
+    # E o que a pessoa faz ali, pelo que o Edital declara (217): sem declaração, os documentos vão
+    # por aqui.
+    na_area = {
+        ATENDE_PESSOALMENTE: "vê onde e o que levar",
+        ATENDE_POR_OUTRO_CANAL: "vê como atender",
+        NADA_A_FAZER: "lê que não precisa fazer nada",
+    }.get(perfil.get("callAttendance"), "envia os documentos")
     return Ponto(
         tipo="conducao",
         categoria="Condução",
@@ -410,9 +420,7 @@ def _ponto_da_conducao(perfil, marcos):
             else "a classificação ainda não foi declarada."
         ),
         prossegue=["quem entrega os documentos e assume a vaga."],
-        candidato_ve=(
-            f"a convocação{(' ' + forma) if forma else ''}, e na área dele; envia os documentos."
-        ),
+        candidato_ve=(f"a convocação{(' ' + forma) if forma else ''}, e na área dele; {na_area}."),
         publicacoes=[_publicacao("convocacao_vagas", "relação de convocados", NO_ATO)],
     )
 

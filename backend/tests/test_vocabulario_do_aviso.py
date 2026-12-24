@@ -25,11 +25,16 @@ DA_066 = [
     TEMPLATES / "avisos_do_edital.html",
     TEMPLATES / "modelos_de_aviso.html",
     TEMPLATES / "modelo_de_aviso.html",
+    # O aviso da convocação publicada, no cartão da pessoa e depois do ato (214).
+    TEMPLATES / "_aviso_da_convocacao.html",
+    TEMPLATES / "_avisos_criados.html",
     RAIZ / "avisos/domain/nomes.py",
     RAIZ / "avisos/domain/mensagem.py",
     RAIZ / "avisos/domain/modelos_iniciais.py",
     # O texto do aviso de pendência documental (134): a mesma regra, para a quinta situação.
     RAIZ / "avisos/domain/pendencia.py",
+    # E o da convocação publicada (214).
+    RAIZ / "avisos/domain/convocacao.py",
 ]
 
 #: O que nenhuma superfície dos avisos afirma. Por palavra inteira: "lida" não pode casar com

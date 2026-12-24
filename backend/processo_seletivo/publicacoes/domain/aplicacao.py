@@ -39,6 +39,9 @@ from processo_seletivo.classificacao.domain import faixa
 from processo_seletivo.editais.domain import aplicacao as regra
 from processo_seletivo.editais.domain import mutabilidade
 from processo_seletivo.editais.domain.perfis import listas_reservadas
+from processo_seletivo.publicacoes.domain.vocabulario_da_regra import (
+    ATENDEM_FORA_DO_PORTAL,
+)
 
 NASCE, SUBSTITUI, SEM_MUDANCA, FORA = regra.NASCE, regra.SUBSTITUI, regra.SEM_MUDANCA, regra.FORA
 APLICAVEIS = regra.APLICAVEIS
@@ -48,12 +51,19 @@ CORTE = "corte"
 CRITERIOS = "criterios"
 CAMPOS_DO_MARCO = "campos_do_marco"
 FORMA_DE_CONVOCACAO = "callForm"
+FORMA_DE_ATENDER = "callAttendance"
+EVENTO_DO_ATENDIMENTO = "callAttendanceEventId"
 REVERSAO = "vacancyReversion"
 MODALIDADE = "modalidade"
 
 #: As unidades da `FR-938`, pelo cartão em que o gesto nasce (R-012).
 UNIDADES_DO_MARCO = (JANELA, CORTE, CRITERIOS, CAMPOS_DO_MARCO)
-UNIDADES_DO_PERFIL = (FORMA_DE_CONVOCACAO, REVERSAO)
+UNIDADES_DO_PERFIL = (
+    FORMA_DE_CONVOCACAO,
+    FORMA_DE_ATENDER,
+    EVENTO_DO_ATENDIMENTO,
+    REVERSAO,
+)
 UNIDADES = (*UNIDADES_DO_MARCO, *UNIDADES_DO_PERFIL, MODALIDADE)
 
 #: O que cada unidade é numa frase — o botão, a conferência, a trilha e as recusas.
@@ -63,6 +73,8 @@ NOME_DA_UNIDADE = {
     CRITERIOS: "os critérios de desempate",
     CAMPOS_DO_MARCO: "a forma da ordem, a combinação e o arredondamento",
     FORMA_DE_CONVOCACAO: "a forma de convocação",
+    FORMA_DE_ATENDER: "a forma de atender a convocação",
+    EVENTO_DO_ATENDIMENTO: "o Evento em que se atende a convocação",
     REVERSAO: "a reversão de vaga reservada",
     MODALIDADE: "a Modalidade",
 }
@@ -508,6 +520,13 @@ def _campo_do_perfil(campo):
         territorio = (f"{base}/{campo}",)
         if campo == REVERSAO and not listas_reservadas(destino):
             return _fora("não declara lista reservada, e a reversão só existe onde há uma")
+        if (
+            campo == EVENTO_DO_ATENDIMENTO
+            and destino.get(FORMA_DE_ATENDER) not in ATENDEM_FORA_DO_PORTAL
+        ):
+            return _fora(
+                "não atende pessoalmente nem por outro canal, e o Evento só serve a essas respostas"
+            )
         antes = regra.valor_do_campo(destino, campo)
         if antes == valor:
             return _Resultado(efeito=SEM_MUDANCA, territorio=territorio)
@@ -651,6 +670,8 @@ _UNIDADE = {
     CRITERIOS: _criterios,
     CAMPOS_DO_MARCO: _campos_do_marco,
     FORMA_DE_CONVOCACAO: _campo_do_perfil(FORMA_DE_CONVOCACAO),
+    FORMA_DE_ATENDER: _campo_do_perfil(FORMA_DE_ATENDER),
+    EVENTO_DO_ATENDIMENTO: _campo_do_perfil(EVENTO_DO_ATENDIMENTO),
     REVERSAO: _campo_do_perfil(REVERSAO),
     MODALIDADE: _modalidade,
 }

@@ -54,6 +54,7 @@ vazia. A ordem do documento não muda: é a do leitor de tela e do Tab — a gra
 {% include "portal/_chamada_da_convocacao.html" %}
 {% include "portal/_onde_voce_esta.html" %}
 {% if obrigacoes %}{% include "portal/_obrigacoes_da_convocacao.html" %}{% endif %}
+{% if a_levar %}{% include "portal/_o_que_levar.html" %}{% endif %}
 {% include "portal/_sobre_esta_convocacao.html" %}
 {% include "portal/_oferta_da_renuncia.html" %}
 <p class="volta-da-convocacao"><a href="{% url 'portal:acompanhamento' inscricao.id %}">Voltar ao acompanhamento</a></p>

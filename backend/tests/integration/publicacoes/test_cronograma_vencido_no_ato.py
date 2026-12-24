@@ -25,7 +25,12 @@ from tests.fixtures.publicacao import (
 )
 from tests.fixtures.selecao import rascunho_de_selecao
 
-pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.integration]
+# O que se prova aqui não é como a pessoa convocada atende (217): a falta da resposta é perdoada.
+pytestmark = [
+    pytest.mark.django_db(transaction=True),
+    pytest.mark.integration,
+    pytest.mark.usefixtures("de_antes_da_217"),
+]
 
 
 def rascunho(*, inicio, fim):

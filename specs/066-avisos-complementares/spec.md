@@ -483,11 +483,19 @@ matriz de rastreabilidade.
   existente e vigente de uma destas origens: (a) publicações vigentes de resultado de um marco, com a
   mesma natureza; (b) chamada comunicada por publicação, identificada pela referência declarada na
   comunicação. NÃO DEVE existir aviso sem ato citado.
+
+  **Acréscimo da `214` (2026-12-23, Entrega B).** Mais uma origem: a convocação comunicada por publicação, com um aviso por pessoa, ligado à
+  convocação dela.
+
 - **FR-1242**: O aviso NÃO DEVE produzir efeito: não inicia, não suspende nem altera prazo; não
   altera classificação, situação da inscrição, convocação, desfecho nem direito; e NÃO DEVE gravar
   nem alterar `ComunicacaoEmitida` (`D-001`).
 - **FR-1243**: Publicar resultado, retificá-lo ou comunicar convocação NÃO DEVE disparar aviso. O
   aviso existe só pelo gesto de uma pessoa autorizada.
+
+  **Acréscimo da `214` (2026-12-23, Entrega B).** Publicar ou retificar **resultado** continua sem disparar aviso. Comunicar **convocação** por publicação cria o aviso
+  da `214`: a confirmação que declarou o alcance é o gesto.
+
 - **FR-1244**: O aviso DEVE ser recusado quando o Processo do Edital estiver em estado final, pela
   regra que já recusa alteração nos seus Editais.
 - **FR-1245**: No Perfil cujo Edital declara convocação por mensagem individual, o aviso sobre chamada
@@ -526,6 +534,9 @@ matriz de rastreabilidade.
 
 - **FR-1254**: O aviso DEVE ter assunto e corpo em texto simples, escritos pela seleção, com no
   máximo 150 caracteres no assunto e 5.000 no corpo.
+
+  **Acréscimo da `214` (2026-12-23, Entrega B).** No aviso da convocação publicada, o texto é do sistema, com a orientação de atendimento do ato quando houver.
+
 - **FR-1255**: As únicas variáveis admitidas DEVEM ser: `{nome_do_candidato}`, `{edital}`,
   `{processo_seletivo}`, `{perfil}`, `{etapa}`, `{natureza_do_resultado}`, `{data_da_publicacao}`,
   `{link_da_publicacao}`, `{pagina_do_processo_seletivo}`, `{referencia_da_publicacao}` e
@@ -552,6 +563,10 @@ matriz de rastreabilidade.
   que o aviso não a substitui; informa o canal de atendimento; e diz que a mensagem é automática.
   Na chamada, o rodapé DEVE dizer também que o prazo corre conforme o Edital, e não do recebimento do
   aviso.
+
+  **Acréscimo da `214` (2026-12-23, Entrega B).** No aviso da convocação publicada, o rodapé cita a publicação ou a referência, diz que o aviso não a substitui e que o
+  prazo é o da convocação, conforme o Edital, e não muda com o recebimento do e-mail.
+
 - **FR-1258**: O editor DEVE mostrar, junto do assunto, uma orientação fixa: o assunto aparece na
   notificação do celular e na lista da caixa de entrada, e não deve nomear modalidade, lista ou
   procedimento de reserva de vagas. O sistema NÃO DEVE varrer o texto em busca de termos sensíveis
@@ -634,6 +649,10 @@ matriz de rastreabilidade.
 - **FR-1274**: A autorização DEVE seguir a origem (`D-004`). Resultado: capacidade `aviso:enviar`, ou
   presidência ativa da comissão do Processo. Chamada: base de gestão da comissão do Processo.
   Modelos: `aviso:enviar` por papel. Histórico: quem pode enviar, ou `auditoria:consultar`.
+
+  **Acréscimo da `214` (2026-12-23, Entrega B).** O aviso da convocação publicada se lê, se interrompe e se reenvia com a base de gestão da comissão, e não com a permissão
+  geral de avisos.
+
 - **FR-1275**: A capacidade `aviso:enviar` DEVE ser concedida de início aos papéis publicador e
   gestor, e NÃO DEVE conceder nenhuma outra capacidade. Quem só tem `aviso:enviar` NÃO DEVE poder
   publicar resultado, praticar convocação nem registrar desfecho.

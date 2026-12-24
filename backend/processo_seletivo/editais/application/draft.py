@@ -33,6 +33,7 @@ from processo_seletivo.editais.models.perfis import (
 from processo_seletivo.editais.models.secoes import SecaoEdital
 from processo_seletivo.processos.domain.finalizacao import ensure_processo_accepts_changes
 from processo_seletivo.processos.models import Edital
+from processo_seletivo.publicacoes.domain.vocabulario_da_regra import LUGAR_OUTRO
 from processo_seletivo.resultados.domain import deliberacao, efeito
 from processo_seletivo.seguranca.application.authorization import require_permission
 from processo_seletivo.shared.api.problems import DomainError
@@ -231,6 +232,7 @@ def replace_draft(
     sections=None,
     document_requirements=None,
     draw_method=None,
+    call_venue=None,
     area="",
 ):
     require_permission(actor, "edital:elaborar")
@@ -367,6 +369,8 @@ def replace_draft(
                 # Campo solto no conteúdo publicado, e por isso lido direto (019, R-007). Vazio
                 # quando ausente, pela mesma razão da linha acima.
                 forma_de_convocacao=(payload.get("callForm") or ""),
+                atendimento_da_convocacao=(payload.get("callAttendance") or ""),
+                evento_do_atendimento=payload.get("callAttendanceEventId") or None,
                 # A sequência de convocação (184), na forma em que será publicada.
                 sequencia_de_convocacao=payload.get("convocationSequence") or None,
                 locality=payload.get("locality", ""),
@@ -619,6 +623,14 @@ def replace_draft(
         atualizacao = {"last_edited_by": actor.subject}
         if draw_method is not None:
             atualizacao["metodo_de_sorteio_comum"] = draw_method or {}
+        # Onde a convocação é publicada (217), com a mesma distinção: `None` é "este envio não fala
+        # disso", e as outras etapas do assistente não o apagam.
+        if call_venue is not None:
+            lugar = call_venue.get("callVenue") or ""
+            atualizacao["lugar_da_convocacao"] = lugar
+            atualizacao["endereco_da_convocacao"] = (
+                (call_venue.get("callVenueAddress") or "").strip() if lugar == LUGAR_OUTRO else ""
+            )
         compare_and_swap(
             Edital.objects,
             pk=edital.pk,

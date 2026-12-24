@@ -9,6 +9,12 @@ Recebe: `lugar` (de `_lugar_da_publicacao`), `escolha`, `autoridade_escolhida`, 
 `recusa_do_campo`.
 {% endcomment %}
 <div class="onde-sera-publicada">
+  {% if lugar.vigente.do_edital %}
+  {% comment %} O Edital respondeu (217, FR-12039). A opção segue marcada e oculta: é ela que a folha lê para mostrar o que acontece, e o servidor confere com a do Edital. {% endcomment %}
+  <p class="lugar-dito"><strong>{% if lugar.vigente.no_gps %}Na página desta seleção, no GPS{% else %}{{ lugar.vigente.endereco }}{% endif %}</strong> {% if lugar.vigente.no_gps %}É o ato oficial de convocação.{% else %}Você publica lá e registra aqui depois.{% endif %}<span class="origem">Definido no Edital: {{ lugar.vigente.item }}. Para mudar, retifique o Edital.</span></p>
+  {% if recusa_do_campo.campo == "veiculo" %}<p class="recusa">{{ recusa_do_campo.detalhe }}</p>{% endif %}
+  <input type="radio" name="veiculo" value="{{ lugar.vigente.lugar }}" checked hidden>
+  {% else %}
   {% if lugar.mudou %}<p class="aviso">O Edital mudou desde a última convocação. Diga de novo onde ele manda publicar.</p>{% endif %}
   {% if lugar.reaproveitado and recusa_do_campo.campo != "declaracao_do_veiculo" %}
   {% with vigente=lugar.vigente %}
@@ -19,6 +25,7 @@ Recebe: `lugar` (de `_lugar_da_publicacao`), `escolha`, `autoridade_escolhida`, 
   </details>
   {% else %}
   {% include "interface/_opcoes_do_lugar.html" %}
+  {% endif %}
   {% endif %}
   <div class="so-no-gps">{% if recusa_do_campo.campo == "autoridade" %}{% include "interface/_quem_assina.html" with recusada=True %}{% else %}{% include "interface/_quem_assina.html" %}{% endif %}</div>
   <p class="aviso so-fora">Até você registrar onde e quando publicou, o prazo não conta e a pessoa não vê a convocação.</p>

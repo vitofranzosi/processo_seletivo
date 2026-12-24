@@ -135,6 +135,7 @@ def test_a_leitura_do_andamento_e_uma_so(client, s1, monkeypatch):
 # ---------------------------------------------------------------------------------------------
 
 
+@pytest.mark.usefixtures("de_antes_da_217")
 def test_os_sete_atos_do_edital_mostram_o_retorno_onde_chegam(
     client, seletor_ligado, api_client, manager_headers, process_payload
 ):

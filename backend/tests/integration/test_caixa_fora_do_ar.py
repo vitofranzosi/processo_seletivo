@@ -151,6 +151,7 @@ def _submeter(api_client, edital):
     )
 
 
+@pytest.mark.usefixtures("de_antes_da_217")
 @pytest.mark.django_db
 @pytest.mark.parametrize("falha", FALHAS)
 def test_a_submissao_conclui_com_a_advertencia(
@@ -174,6 +175,7 @@ def test_a_submissao_conclui_com_a_advertencia(
     _sem_resposta_crua(advertencia["message"], repr(registro))
 
 
+@pytest.mark.usefixtures("de_antes_da_217")
 @pytest.mark.django_db
 @pytest.mark.parametrize("falha", FALHAS)
 def test_a_publicacao_conclui_com_a_advertencia(

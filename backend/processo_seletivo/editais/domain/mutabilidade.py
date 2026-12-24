@@ -243,6 +243,9 @@ CONTRATO: dict[tuple[str, str], Mutabilidade] = {
         "desligá-la no meio do prazo deixaria parte dos inscritos com a resposta e parte sem, e "
         "mudaria o que o Edital disse que faria com o dado de quem já respondeu."
     ),
+    # Onde a convocação é publicada (217, FR-12023), pela razão da forma de atender, no Perfil.
+    (RAIZ, "callVenue"): retificavel(),
+    (RAIZ, "callVenueAddress"): retificavel(),
     # ---- priorityGroups (204, FR-10806) -------------------------------------------------------
     # **Todos retificáveis, menos a identidade.** Nome e definição se corrigem a qualquer tempo. A
     # lista — acrescentar, retirar e reordenar — se corrige até a primeira inscrição enviada, e quem
@@ -312,6 +315,11 @@ CONTRATO: dict[tuple[str, str], Mutabilidade] = {
     ("profiles", "generalCompetitionModalityId"): retificavel(),
     ("profiles", "vacancyReversion/kind"): retificavel(),
     ("profiles", "callForm"): retificavel(),
+    # Como a pessoa convocada atende, e o Evento em que atende (217, FR-12023). Retificáveis: é o
+    # caminho do Edital que não declarou. A Retificação não alcança a chamada já feita, que lê a
+    # versão que citou.
+    ("profiles", "callAttendance"): retificavel(),
+    ("profiles", "callAttendanceEventId"): retificavel(),
     # **A sequência de convocação não se retifica nesta entrega** (184, T-013, pelo precedente da
     # `182`). A Retificação de uma lista posicional pede um campo novo na tela da Retificação —
     # códigos na tela, identidades no conteúdo —, e a posição já consumida não pode mudar de recorte

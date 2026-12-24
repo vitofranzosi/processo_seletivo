@@ -87,6 +87,7 @@ def test_a_submissao_com_conflito_e_recusada_nomeando_secao_e_paragrafos(api_cli
     assert edital.status == Edital.Status.EM_ELABORACAO
 
 
+@pytest.mark.usefixtures("de_antes_da_217")
 def test_a_submissao_so_com_aviso_e_aceita_e_o_aviso_volta_na_resposta(api_client, edital):
     textos = {**COERENTE, "informacoes-gerais": "Vale o disposto no item 7.3."}
     resposta = _gravar_e_submeter(api_client, edital, _rascunho(**textos))

@@ -18,7 +18,6 @@ from unittest import mock
 
 import pytest
 from django.db import transaction
-from django.urls import reverse
 from django.utils import timezone
 
 from processo_seletivo.convocacao.application import selectors
@@ -28,6 +27,7 @@ from processo_seletivo.convocacao.domain import nomes
 from processo_seletivo.convocacao.models import Convocacao
 from processo_seletivo.shared.api.problems import DomainError
 from tests.fixtures import documentos_da_convocacao as cenarios
+from tests.fixtures.atendimento import endereco_da_pessoa
 from tests.fixtures.convocacao import apurar, convocar, montar_cenario_da_convocacao
 from tests.fixtures.corte import MARCO, regra
 from tests.fixtures.documentos_da_convocacao import comunicar
@@ -99,7 +99,7 @@ def _atestar(edital, gestor, inscricao, chave):
 def _cartao(client, edital, convocacao, *, depois=None):
     """O cartão da chamada, como texto, lido agora ou `depois` do vencimento."""
     identificar(client, "carlos", ["gestor"])
-    url = reverse("interface:convocacao", args=[edital.id, MARCO])
+    url = endereco_da_pessoa(convocacao)
     with mock.patch(
         "django.utils.timezone.now", return_value=timezone.now() + (depois or timedelta(0))
     ):

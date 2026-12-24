@@ -2,6 +2,8 @@
   "anexos_esperados": [],
   "conteudo": {
     "attachments": [],
+    "callVenue": "GPS",
+    "callVenueAddress": "",
     "coincidentCpfRule": null,
     "documentRequirements": [],
     "matriculationRequest": null,
@@ -28,6 +30,8 @@
     ],
     "profiles": [
       {
+        "callAttendance": "NOTHING",
+        "callAttendanceEventId": null,
         "callForm": "PUBLICATION",
         "callInformation": {},
         "classificationInformation": {},

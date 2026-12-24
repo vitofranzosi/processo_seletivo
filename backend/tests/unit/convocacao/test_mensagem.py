@@ -20,7 +20,19 @@ import pytest
 from django.core import mail
 
 from processo_seletivo.convocacao.application.comunicar import enviar_mensagem_de_convocacao
-from processo_seletivo.convocacao.domain.mensagem import INICIAL, SO_DOCUMENTO, EscolhaDaMensagem
+from processo_seletivo.convocacao.domain.mensagem import (
+    INICIAL,
+    NENHUM,
+    SO_DOCUMENTO,
+    SO_OPCIONAL,
+    EscolhaDaMensagem,
+)
+from processo_seletivo.convocacao.domain.orientacao import Orientacao
+
+PESSOALMENTE = Orientacao(
+    tipo="PRESENCIAL", local="Secretaria", horario="das 9h às 12h", o_que_levar="RG"
+)
+NADA = Orientacao(tipo="NADA_A_FAZER")
 
 VENCIMENTO = datetime(2026, 9, 20, 17, 0, tzinfo=UTC)
 ENVIO = datetime(2026, 9, 13, 12, 0, tzinfo=UTC)
@@ -230,3 +242,39 @@ def test_o_retorno_zero_do_correio_e_falha(settings):
 
     assert envio.detalhe, "zero mensagens entregues é falha, e não sucesso"
     assert "candidata@exemplo.test" not in envio.detalhe
+
+
+class TestComoAtender:
+    """214, FR-11841 e FR-11876: a mensagem diz o que a página diz."""
+
+    def enviar(self, caixa, variante, **overrides):
+        return enviar(caixa, escolha=EscolhaDaMensagem(INICIAL, variante), **overrides)
+
+    @pytest.mark.parametrize(
+        "variante, orientacao, frase",
+        [
+            (NENHUM, None, "Esta convocação não pede envio pelo portal."),
+            (SO_OPCIONAL, None, "Esta convocação só pede documento opcional"),
+            (NENHUM, PESSOALMENTE, "O que você precisa fazer: Comparecer pessoalmente."),
+            (SO_DOCUMENTO, PESSOALMENTE, "Além do envio pelo portal: Comparecer pessoalmente."),
+            (NENHUM, NADA, "Você não precisa fazer nada."),
+        ],
+    )
+    def test_cada_caso_diz_o_que_fazer_nas_duas_partes(self, caixa, variante, orientacao, frase):
+        mensagem = self.enviar(caixa, variante, orientacao=orientacao)
+        [(html, _)] = mensagem.alternatives
+        assert frase in mensagem.body and frase in html
+        assert "Siga as instruções" not in mensagem.body
+        confere = "a comissão confere o que você enviar" in mensagem.body
+        assert confere == (variante in (SO_DOCUMENTO, SO_OPCIONAL)), "só a quem pode enviar algo"
+
+    def test_onde_e_quando_vao_e_o_resto_fica_na_pagina(self, caixa):
+        mensagem = self.enviar(caixa, NENHUM, orientacao=PESSOALMENTE)
+        assert "Onde: Secretaria" in mensagem.body and "RG" not in mensagem.body
+        assert "Atendimento: das 9h às 12h." in mensagem.body
+        assert "estão na sua convocação" in mensagem.body
+
+    def test_nada_a_fazer_nao_fala_de_prazo(self, caixa):
+        mensagem = self.enviar(caixa, NENHUM, orientacao=NADA)
+        [(html, _)] = mensagem.alternatives
+        assert "20/09" not in mensagem.subject + mensagem.body + html

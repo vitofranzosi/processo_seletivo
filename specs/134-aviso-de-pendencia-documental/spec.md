@@ -282,6 +282,9 @@ concorrência"*, e não o nome do laudo, nem o motivo, nem o nome da pessoa.
   lista. O item exigido por modalidade (recorte por `modalityId` ou `modalityCode`) MUST aparecer
   como *"um documento da sua modalidade de concorrência"*, e dois ou mais como *"N documentos da sua
   modalidade de concorrência"*, numa linha só.
+  *(Emendada em 2026-12-23 pela [`217`](../217-comunicacao-e-atendimento-da-convocacao/spec.md), que vigora
+  com a implementação dela; o texto acima é a redação anterior.)* Na entrega pessoal, o corpo diz que os itens
+  faltam levar, com o local, e não manda enviar pelo portal (FR-12057).
 - **FR-4615**: O corpo MUST dizer que o prazo continua até o vencimento da convocação vigente, com o
   dia da semana, a data e a hora no fuso da instalação (FR-3873 da `121`), e MUST trazer o link da
   convocação, o mesmo da mensagem da convocação (FR-3883 da `121`).

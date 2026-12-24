@@ -26,7 +26,12 @@ from processo_seletivo.publicacoes.models import DocumentoPublicado, Publicacao
 from processo_seletivo.publicacoes.models_retificacao import VersaoConsolidada
 from processo_seletivo.shared.canonical import canonical_bytes, canonical_sha256
 from tests.fixtures.autoridades import COLUNAS_DO_CEFOR
-from tests.fixtures.edital import actor_headers, com_o_recurso_respondido, complete_draft
+from tests.fixtures.edital import (
+    actor_headers,
+    com_o_recurso_respondido,
+    complete_draft,
+    de_antes_da_pergunta_do_atendimento,
+)
 from tests.fixtures.publicacao import SIGNATORY
 
 VERSAO_ANTERIOR = 4
@@ -73,6 +78,7 @@ def rebaixar(conteudo, *, para=VERSAO_ANTERIOR):
     }
 
 
+@de_antes_da_pergunta_do_atendimento()
 def publicar_na_versao_anterior(
     api_client, manager_headers, process_payload, *, draft=None, versao=VERSAO_ANTERIOR
 ):
@@ -139,6 +145,7 @@ def publicar_na_versao_anterior(
     return Edital.objects.get(pk=edital.pk)
 
 
+@de_antes_da_pergunta_do_atendimento()
 def publicar_sem_aferir(
     api_client, manager_headers, process_payload, *, draft, degradar=None, versao=VERSAO_ANTERIOR
 ):

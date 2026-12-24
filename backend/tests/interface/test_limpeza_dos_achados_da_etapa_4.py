@@ -122,6 +122,7 @@ def test_no_edital_publicado_os_atos_terminais_sao_anunciados_como_irreversiveis
     confere_a_marca(cartao(corpo, "acoes-titulo"), ["Encerrar", "Cancelar"])
 
 
+@pytest.mark.usefixtures("de_antes_da_217")
 def test_no_edital_homologado_publicar_e_anunciado_como_irreversivel(
     client, api_client, manager_headers, process_payload
 ):

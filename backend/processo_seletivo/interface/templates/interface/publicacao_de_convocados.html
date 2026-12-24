@@ -69,7 +69,8 @@ grupo é dito na prévia como será dito na página pública (FR-5728).
   <section aria-labelledby="efeito-titulo" class="consequencias irreversivel">
     <h3 id="efeito-titulo">O que acontece ao publicar</h3>
     <ul>
-      {% if previa.convoca %}<li><strong>{{ previa.convoca }} {{ previa.convoca|plural:"convocação será publicada,convocações serão publicadas" }} como ato oficial.</strong> O prazo {{ previa.convoca|plural:"dela,de cada uma" }} começa a correr no instante da publicação, e {{ previa.convoca|plural:"o candidato passa,cada candidato passa" }} a ver a convocação na área do candidato.</li>{% endif %}
+      {% if previa.convoca %}<li><strong>{{ previa.convoca }} {{ previa.convoca|plural:"convocação será publicada,convocações serão publicadas" }} como ato oficial.</strong> O prazo {{ previa.convoca|plural:"dela,de cada uma" }} começa a correr no instante da publicação, e {{ previa.convoca|plural:"o candidato passa,cada candidato passa" }} a ver a convocação na área do candidato.</li>
+      <li>{% include "interface/_quem_sera_avisado.html" with previsao=previsao_dos_avisos %}</li>{% endif %}
       {% if previa.divulga %}<li><strong>{{ previa.divulga }} {{ previa.divulga|plural:"convocação já comunicada será divulgada,convocações já comunicadas serão divulgadas" }}</strong> como relação informativa: nenhum prazo muda, e nenhuma mensagem sai.</li>{% endif %}
       <li>A relação abaixo vai para a página pública da seleção, sem identificação de quem consulta, e o documento oficial é gerado uma vez. <strong>A publicação não se desfaz</strong>: corrigir uma convocação depois é sucedê-la, e a correção sai na publicação seguinte.</li>
     </ul>
@@ -82,7 +83,8 @@ grupo é dito na prévia como será dito na página pública (FR-5728).
     <div class="grupo-da-previa">
       <h4>{{ grupo.perfil }} — {{ grupo.lista }}{% if grupo.marco %} ({{ grupo.marco }}){% endif %}</h4>
       <p class="nota">{% if grupo.efeito == "CONVOCA" %}<span class="efeito-convoca">Ato oficial</span>{% else %}<span class="efeito-divulga">Informativa</span>{% endif %} {{ grupo.nota }}</p>
-      {% if grupo.vencimentoUnico %}<p class="nota">Prazo para atender: {% if grupo.prazo %}até {{ grupo.prazo|date:"d/m/Y" }} às {{ grupo.prazo|date:"H\hi" }}{% else %}o estabelecido no Edital{% endif %}.</p>{% endif %}
+      {% if grupo.como_atender %}<p class="nota"><strong>Como atender:</strong> {{ grupo.como_atender.titulo }}{% for rotulo, texto in grupo.como_atender.linhas %}<br>{{ rotulo }}: {{ texto|linebreaksbr }}{% endfor %}</p>{% endif %}
+      {% if grupo.vencimentoUnico and not grupo.como_atender.nada %}<p class="nota">Prazo para atender: {% if grupo.prazo %}até {{ grupo.prazo|date:"d/m/Y" }} às {{ grupo.prazo|date:"H\hi" }}{% else %}o estabelecido no Edital{% endif %}.</p>{% endif %}
       <ul class="pessoas-da-previa">
         {% for pessoa in grupo.pessoas %}<li><strong>{{ pessoa.nome }}</strong> <span class="nota">{{ pessoa.protocolo }}{% if not grupo.vencimentoUnico %} · prazo {% if pessoa.prazo %}até {{ pessoa.prazo|date:"d/m/Y H\hi" }}{% else %}do Edital{% endif %}{% endif %}{% if not grupo.canalUnico and pessoa.canal %} · convocação oficial {{ pessoa.canal }}{% endif %}{% if pessoa.corrige %} · corrige a convocação divulgada na {{ pessoa.corrige }}ª publicação{% endif %}</span></li>{% endfor %}
       </ul>
@@ -99,7 +101,9 @@ grupo é dito na prévia como será dito na página pública (FR-5728).
     {% for recorte in previa.recortes %}{% if recorte.escolhido %}<input type="hidden" name="recorte" value="{{ recorte.chave }}">
     {% endif %}{% endfor %}
     {% include "interface/_quem_assina.html" with escolha=escolha_da_autoridade sufixo="da-publicacao" obrigatoria=True %}
-    {% if previa.convoca %}
+    {% if previa.convoca and lugar_do_edital %}
+    <p class="nota"><strong>Veículo da convocação:</strong> {% if lugar_do_edital.no_gps %}a página desta seleção, no GPS{% else %}{{ lugar_do_edital.endereco }}. Publique lá e registre a publicação na tela da convocação{% endif %}. Definido no Edital: {{ lugar_do_edital.item }}.</p>
+    {% elif previa.convoca %}
     <p class="campo largo">
       <label for="declaracao_do_veiculo">Onde o Edital admite a página pública do GPS como veículo da convocação <span class="obrigatorio" aria-hidden="true">*</span></label>
       <input type="text" id="declaracao_do_veiculo" name="declaracao_do_veiculo" value="{{ declaracao }}" required aria-required="true" aria-describedby="ajuda-declaracao-do-veiculo" placeholder="por exemplo, item 7.2 do Edital">

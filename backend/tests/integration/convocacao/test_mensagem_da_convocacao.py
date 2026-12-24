@@ -200,8 +200,8 @@ class TestAsVariantes:
             (
                 "sem-documento-nem-requerimento",
                 ": prazo até ",
-                "Siga as instruções do Edital dentro do prazo. As instruções estão na sua área do "
-                "candidato.",
+                "Esta convocação não pede envio pelo portal. Veja na sua convocação o que o "
+                "Edital diz.",
             ),
         ],
     )
@@ -470,9 +470,10 @@ def test_o_envio_da_convocacao_continua_em_comunicar():
         modulos_que_enviam,
     )
 
-    # Dez desde a `208` (o recibo da renúncia e o aviso dela sem efeito), oito desde a `190` (o
+    # Onze desde a `214` (o aviso da convocação publicada, que sai pelo despacho da `066`), dez
+    # desde a `208` (o recibo da renúncia e o aviso dela sem efeito), oito desde a `190` (o
     # cancelamento pela titular), sete desde a `182` (a abertura do caso de CPF coincidente), e seis
     # antes; a da `156` ainda não tem código.
-    assert len(SITUACOES) == 10
+    assert len(SITUACOES) == 11
     assert modulos_que_enviam() <= MODULOS_DAS_SITUACOES
     assert modulo_do_envio.__name__.endswith("convocacao.application.comunicar")

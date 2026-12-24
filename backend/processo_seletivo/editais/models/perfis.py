@@ -94,6 +94,24 @@ class PerfilVaga(models.Model):
             ("INDIVIDUAL_MESSAGE", "Por mensagem individual à pessoa convocada"),
         ],
     )
+    # **Como a pessoa convocada atende** (217, FR-12002), ao lado de como ela é chamada: são duas
+    # perguntas, e nenhuma se deduz da outra. Vazio é "não declarado".
+    atendimento_da_convocacao = models.CharField(
+        max_length=32,
+        blank=True,
+        default="",
+        choices=[
+            ("VIA_GPS", "Pelo GPS"),
+            ("IN_PERSON", "Pessoalmente"),
+            ("OTHER_CHANNEL", "Por outro canal"),
+            ("NOTHING", "Nada a fazer"),
+            ("STATED_IN_CALL", "A comissão diz em cada convocação"),
+        ],
+    )
+    # O Evento do Cronograma em que se atende (217, FR-12004). **Identidade, e não chave**, como a
+    # ampla concorrência acima: a gravação do rascunho apaga e recria Perfis e Eventos, e o Evento
+    # removido precisa aparecer na conferência, com o que fazer, em vez de sumir do Perfil.
+    evento_do_atendimento = models.UUIDField(null=True, blank=True)
     # **A sequência de convocação das vagas que surgirem depois da publicação** (184, FR-8627).
     # `None` é "não declara"; declarada, é o objeto publicado — `{"positions": [...], "endRule":
     # ...}`, cada posição a identidade de uma Modalidade com linha no quadro, ou `None` para a

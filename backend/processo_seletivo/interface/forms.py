@@ -31,6 +31,9 @@ from processo_seletivo.editais.domain.etapas import (
 from processo_seletivo.editais.domain.marcos import POR_SORTEIO
 from processo_seletivo.editais.domain.perfis import identidade_da_linha_geral, listas_reservadas
 from processo_seletivo.editais.models.cronograma import EventoCronograma
+from processo_seletivo.publicacoes.domain.vocabulario_da_regra import (
+    ATENDEM_FORA_DO_PORTAL,
+)
 from processo_seletivo.publicacoes.infrastructure import pdf
 from processo_seletivo.resultados.domain import deliberacao, efeito
 from processo_seletivo.shared.api.problems import DomainError
@@ -865,6 +868,14 @@ def ler_perfis(dados):
                 # **não declarou forma** — e não que convoca por publicação: as duas formas da
                 # amostra são normais, e a `019` recusa convocar sem declaração em vez de escolher.
                 "callForm": _texto(dados, f"{base}-callForm") or None,
+                # Como a pessoa convocada atende (217). O Evento só acompanha as duas respostas que
+                # atendem fora do portal: escolhida outra, o campo some da tela e o valor não fica.
+                "callAttendance": _texto(dados, f"{base}-callAttendance") or None,
+                "callAttendanceEventId": (
+                    _texto(dados, f"{base}-callAttendanceEventId") or None
+                    if _texto(dados, f"{base}-callAttendance") in ATENDEM_FORA_DO_PORTAL
+                    else None
+                ),
                 "reserveType": reserva,
                 # **O número não se lê do formulário** (162, FR-6931): o limitado o tira do corte
                 # do marco que convoca. Um campo antigo em cache que ainda o envie não grava nada.
@@ -1913,6 +1924,9 @@ def perfis_do_edital(edital):
             # qualquer passo seguinte, o formulário voltaria sem ela e a gravação a apagaria — um
             # Edital publicado sem declarar como convoca, sem que ninguém tenha desfeito nada.
             "callForm": perfil.forma_de_convocacao,
+            # Travessia 3, pela mesma razão (217).
+            "callAttendance": perfil.atendimento_da_convocacao,
+            "callAttendanceEventId": str(perfil.evento_do_atendimento or ""),
             "modalidades": [
                 _modalidade_para_o_formulario(m) for m in perfil.modalidades.order_by("code")
             ],
@@ -2181,6 +2195,11 @@ def perfis_persistidos(edital):
             # no passo dos Perfis e gravar qualquer etapa seguinte publicaria um Edital que não a
             # declara — e a `019` recusaria convocar nele, sem que nada explicasse por quê.
             "callForm": perfil.forma_de_convocacao or None,
+            # Travessia 2, pela mesma razão (217).
+            "callAttendance": perfil.atendimento_da_convocacao or None,
+            "callAttendanceEventId": (
+                str(perfil.evento_do_atendimento) if perfil.evento_do_atendimento else None
+            ),
             "locality": perfil.locality,
             "duties": perfil.duties,
             "workload": perfil.workload,
@@ -2258,6 +2277,8 @@ def _o_que_o_cartao_mostra(perfil):
                 "duties",
                 "generalCompetitionModalityId",
                 "callForm",
+                "callAttendance",
+                "callAttendanceEventId",
             )
         ),
         tuple(linha.strip() for linha in perfil.get("requirements") or [] if linha.strip()),
@@ -2693,6 +2714,39 @@ def etapas_persistidas(edital):
         }
         for etapa in edital.etapas.order_by("order").prefetch_related("criterios")
     ]
+
+
+def eventos_do_atendimento(edital):
+    """`((id, rótulo), …)`: os Eventos em que se pode atender à convocação (217, FR-12004).
+
+    O rótulo traz o período e o local, porque é por eles que se escolhe: a página da pessoa
+    convocada vai mostrar os dois.
+    """
+    if edital is None:
+        return ()
+    return tuple(
+        (evento["id"], _rotulo_do_atendimento(evento))
+        for evento in eventos_do_edital(edital)
+        if not evento["cancelado"]
+    )
+
+
+def _rotulo_do_atendimento(evento):
+    partes = [evento["description"] or evento["type"], evento["rotulo"].split(" · ")[-1]]
+    return " — ".join([*partes, evento["location"] or "sem local"])
+
+
+def lugar_da_convocacao(dados):
+    """`{callVenue, callVenueAddress}` do envio da etapa Perfis (217, FR-12006), ou `None`.
+
+    `None` é "este envio não fala do lugar": a tela sem o campo não o apaga.
+    """
+    if "edital-callVenue" not in dados:
+        return None
+    return {
+        "callVenue": _texto(dados, "edital-callVenue"),
+        "callVenueAddress": _texto(dados, "edital-callVenueAddress"),
+    }
 
 
 def eventos_persistidos(edital):

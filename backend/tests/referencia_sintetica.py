@@ -134,10 +134,14 @@ def _perfil(identidade, codigo, nome, vagas, modalidade, marco):
         "generalCompetitionModalityId": modalidade,
         "classificationMilestones": [marco],
         "callForm": "PUBLICATION",
+        # O Edital diz como a pessoa convocada atende (217): o modelo que calasse geraria derivados
+        # que não publicam. Aqui a matrícula sai da inscrição.
+        "callAttendance": "NOTHING",
     }
 
 
 RASCUNHO = {
+    "callVenue": "GPS",
     "profiles": [
         _perfil(
             PERFIL_SORTEIO,
@@ -296,8 +300,8 @@ METADADOS = {
 VERSAO = VersaoDeReferencia(
     numero=1,
     lancada_em=date(2026, 12, 21),
-    resumo_do_conteudo="17393e510ed4de73db923e20a843ffa710ef328ed5cbca7ed04b12c8b33eb1d1",
-    resumo_do_arquivo="e5203e4b594e3f7e8cdaa6a107324d027ed87dba95763f432e73b57b5ea125fa",
+    resumo_do_conteudo="cc0f11d6fd368628063c1a0a065d66839367229767c86e8482bb2672156e179d",
+    resumo_do_arquivo="2cc248140cc73674d2e316e7e8eec011c35894abf130cb93887e419a5b5afc59",
     revisao_de_dominio=RevisaoDeDominio(
         quem="ninguém — modelo sintético de teste",
         papel="suíte de testes",
@@ -381,6 +385,7 @@ def _com_prioridade(marco):
 
 
 RASCUNHO_COM_GRUPOS = {
+    "callVenue": "GPS",
     "profiles": [
         {
             **_perfil(
@@ -525,8 +530,8 @@ MODELO_COM_GRUPOS = ModeloDeReferencia(
         VersaoDeReferencia(
             numero=1,
             lancada_em=date(2026, 12, 22),
-            resumo_do_conteudo="999e4bafb0f08ff16fdd9c227f73f405d303667f92ff1b0b3a51ff07f12c598f",
-            resumo_do_arquivo="ac7ef3e1230e620dc06914751a6fcecc153a68c666666b86e300680015a6160d",
+            resumo_do_conteudo="c79ec5c726fc089dabc84ac84cd7573233070a40e8cd609cf5cb0201f41c6344",
+            resumo_do_arquivo="c36b9d928a67b37b96944efa6d1f02dff73f3e6cc37ac313dc5de889d08ba68d",
             revisao_de_dominio=VERSAO.revisao_de_dominio,
             conferencia=VERSAO.conferencia,
         ),

@@ -3,7 +3,12 @@
 from processo_seletivo.processos.models import Edital
 from processo_seletivo.publicacoes.models_retificacao import Retificacao, VersaoConsolidada
 from tests.fixtures.autoridades import AUTORIDADE_DA_SUITE
-from tests.fixtures.edital import actor_headers, com_o_recurso_respondido, complete_draft
+from tests.fixtures.edital import (
+    actor_headers,
+    com_o_recurso_respondido,
+    complete_draft,
+    de_antes_da_pergunta_do_atendimento,
+)
 
 # Só o identificador desde a 060: nome, cargo e ato de nomeação vêm do registro de autoridades. É
 # a `AUTORIDADE_DA_SUITE`, que a fixture `autouse` garante no Cefor com o nome e o cargo que este
@@ -76,6 +81,33 @@ def levar_a_publicacao(
     (A-10): o `PUT` regravaria o rascunho mínimo por cima do que a cópia trouxe, e o teste passaria
     publicando outro Edital.
     """
+    # O rascunho que não responde às perguntas da `217` se publica como o de antes dela.
+    with de_antes_da_pergunta_do_atendimento(draft):
+        return _levar_a_publicacao(
+            api_client,
+            edital,
+            draft=draft,
+            anexos=anexos,
+            antes_de_submeter=antes_de_submeter,
+            chave=chave,
+            signatory=signatory,
+            escopo=escopo,
+            regravar_rascunho=regravar_rascunho,
+        )
+
+
+def _levar_a_publicacao(
+    api_client,
+    edital,
+    *,
+    draft,
+    anexos,
+    antes_de_submeter,
+    chave,
+    signatory,
+    escopo,
+    regravar_rascunho,
+):
     preparer = actor_headers(
         "preparador", ["edital:elaborar", "edital:submeter"], key=chave, escopo=escopo
     )

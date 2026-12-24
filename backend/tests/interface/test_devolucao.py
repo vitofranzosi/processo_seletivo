@@ -18,7 +18,12 @@ from processo_seletivo.publicacoes.models import RevisaoEdital
 from tests.interface.conftest import compor_rascunho, identificar
 from tests.interface.test_fluxo import EVENTOS, MARCOS, PERFIS, praticar
 
-pytestmark = [pytest.mark.django_db, pytest.mark.integration]
+# O que se prova aqui não é como a pessoa convocada atende (217): a falta da resposta é perdoada.
+pytestmark = [
+    pytest.mark.django_db,
+    pytest.mark.integration,
+    pytest.mark.usefixtures("de_antes_da_217"),
+]
 
 MOTIVO = "O Cronograma não confere com a portaria: corrija as datas da prova."
 

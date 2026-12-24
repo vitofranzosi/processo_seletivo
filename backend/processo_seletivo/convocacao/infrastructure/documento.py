@@ -97,13 +97,16 @@ def _grupo(composicao, grupo):
         justificar=True,
         junto=True,
     )
-    if grupo["vencimentoUnico"]:
+    atender = dominio.como_atender(grupo)
+    if grupo["vencimentoUnico"] and not (atender and atender["nada"]):
         composicao.escrever(
             f"Prazo para atender: {_prazo(grupo['vencimento'])}.",
             tamanho=CORPO_TEXTO,
             antes=ANTES_DE_LINHA,
             junto=True,
         )
+    if atender:
+        _como_atender(composicao, atender)
     colunas = ["Nome", "Protocolo"]
     if not grupo["vencimentoUnico"]:
         colunas.append("Prazo")
@@ -123,6 +126,17 @@ def _grupo(composicao, grupo):
             linha.append(_correcao(pessoa["corrige"]))
         linhas.append(linha)
     _tabela(composicao, colunas, linhas, recuo=0.0, alinhamentos=[ESQUERDA] * len(colunas))
+
+
+def _como_atender(composicao, atender):
+    """O mesmo texto da página, com as mesmas quebras de linha (214, FR-11876)."""
+    titulo = atender["titulo"]
+    linhas = [titulo if atender["nada"] else f"Como atender: {titulo}"]
+    for rotulo, texto in atender["linhas"]:
+        primeira, *demais = [linha for linha in texto.split("\n") if linha.strip()]
+        linhas += [f"{rotulo}: {primeira}", *demais]
+    for linha in linhas:
+        composicao.escrever(linha, tamanho=CORPO_TEXTO, antes=ANTES_DE_LINHA, junto=True)
 
 
 def _correcao(numero):

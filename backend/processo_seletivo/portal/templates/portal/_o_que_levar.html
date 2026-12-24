@@ -1,0 +1,27 @@
+{% comment %}
+O que levar, ou ter em mãos, na convocação que se atende fora do portal (217, FR-12052). A lista é a do
+Edital, com a instrução publicada; não há campo de arquivo, formato nem limite. As frases vêm de
+`portal/a_levar.py`.
+{% endcomment %}
+<section class="bloco-da-convocacao" id="o-que-levar" aria-labelledby="bloco-a-levar" tabindex="-1">
+  <h2 id="bloco-a-levar">{{ a_levar.titulo_da_lista }}</h2>
+  {% if a_levar.pendentes %}
+  <h3 class="subtitulo-do-bloco">O que falta</h3>
+  <ul class="requisitos-lista">{% for documento in a_levar.pendentes %}{% include "portal/_documento_a_levar.html" %}{% endfor %}</ul>
+  {% endif %}
+  {% if a_levar.de_todos %}
+  <ul class="requisitos-lista">{% for documento in a_levar.de_todos %}{% include "portal/_documento_a_levar.html" %}{% endfor %}</ul>
+  {% endif %}
+  {% if a_levar.se_for_o_caso %}
+  <h3 class="subtitulo-do-bloco">Só se for o seu caso</h3>
+  <ul class="requisitos-lista">{% for documento in a_levar.se_for_o_caso %}{% include "portal/_documento_a_levar.html" %}{% endfor %}</ul>
+  {% endif %}
+  {% if a_levar.opcionais %}
+  <h3 class="subtitulo-do-bloco">Opcional</h3>
+  <ul class="requisitos-lista">{% for documento in a_levar.opcionais %}{% include "portal/_documento_a_levar.html" %}{% endfor %}</ul>
+  {% endif %}
+  {% if a_levar.ja_recebidos %}
+  {% if a_levar.ha_o_que_levar %}<h3 class="subtitulo-do-bloco">O que já recebemos</h3>{% endif %}
+  <ul class="requisitos-lista">{% for documento in a_levar.ja_recebidos %}{% include "portal/_documento_a_levar.html" %}{% endfor %}</ul>
+  {% endif %}
+</section>

@@ -28,7 +28,8 @@ from tests.fixtures.autoridades import (
 from tests.fixtures.publicacao import create_retification, publish_original
 from tests.interface.conftest import identificar
 
-pytestmark = pytest.mark.django_db(transaction=True)
+# O que se prova aqui não é como a pessoa convocada atende (217): a falta da resposta é perdoada.
+pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.usefixtures("de_antes_da_217")]
 
 
 def _hoje():

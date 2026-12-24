@@ -481,7 +481,9 @@ def test_a_leitura_pega_a_frase_que_alcancasse_outro_perfil(monkeypatch):
     monkeypatch.setattr(
         pdf,
         "_frases_da_convocacao",
-        lambda perfis, redacao=None: (pdf.FraseConsolidada(cenarios.CONVOCACAO_PUBLICACAO),),
+        lambda perfis, redacao=None, snapshot=None: (
+            pdf.FraseConsolidada(cenarios.CONVOCACAO_PUBLICACAO),
+        ),
     )
     with pytest.raises(AssertionError, match="sobram"):
         _comparar(cenarios.cenario_a(**{"INF-VAL": {"convocacao": None}}))

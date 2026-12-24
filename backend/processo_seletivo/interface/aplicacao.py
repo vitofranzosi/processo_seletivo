@@ -16,6 +16,7 @@ from dataclasses import dataclass
 from processo_seletivo.editais.domain import aplicacao as regra
 from processo_seletivo.interface import forms, revisao
 from processo_seletivo.publicacoes.domain.vocabulario_da_regra import (
+    forma_de_atender_por_extenso,
     forma_de_convocacao_por_extenso,
 )
 
@@ -31,6 +32,8 @@ NOME_DA_UNIDADE = {
     "marco": "o marco",
     "modalidade": "a Modalidade",
     "callForm": "a forma de convocação",
+    "callAttendance": "a forma de atender a convocação",
+    "callAttendanceEventId": "o Evento em que se atende a convocação",
     "vacancyReversion": "a reversão de vaga reservada",
 }
 
@@ -265,9 +268,13 @@ def _mudancas_da_modalidade(efeito):
     return mudancas
 
 
-def _valor_do_campo_em_palavras(campo, valor):
+def _valor_do_campo_em_palavras(campo, valor, eventos=()):
     if campo == "callForm":
         return forma_de_convocacao_por_extenso(valor or None)
+    if campo == "callAttendance":
+        return forma_de_atender_por_extenso(valor)
+    if campo == "callAttendanceEventId":
+        return dict(eventos).get(str(valor), "nenhum") if valor else "nenhum"
     return revisao.REVERSAO.get(valor, "não reverte") if valor else "não reverte"
 
 
@@ -283,6 +290,9 @@ def previa(item, efeitos_calculados, perfis, *, edital, dados, recusa="", valor=
         or {},
     }
     por_id = {str(perfil.get("id")): perfil for perfil in perfis}
+    eventos = (
+        forms.eventos_do_atendimento(edital) if item.unidade == "callAttendanceEventId" else ()
+    )
     linhas = []
     for efeito in efeitos_calculados:
         if item.unidade == "marco":
@@ -298,8 +308,8 @@ def previa(item, efeitos_calculados, perfis, *, edital, dados, recusa="", valor=
                 [
                     (
                         revisao.ROTULO_DO_CAMPO_DO_PERFIL[item.unidade],
-                        _valor_do_campo_em_palavras(item.unidade, efeito.antes),
-                        _valor_do_campo_em_palavras(item.unidade, efeito.depois),
+                        _valor_do_campo_em_palavras(item.unidade, efeito.antes, eventos),
+                        _valor_do_campo_em_palavras(item.unidade, efeito.depois, eventos),
                     )
                 ]
                 if efeito.efeito in regra.APLICAVEIS
@@ -362,6 +372,8 @@ def quantos_destinos(perfis_na_tela):
 #: O rótulo de cada controle do Edital, para o resumo da recusa — o mesmo do `<label>` da tela.
 ROTULO_DO_CONTROLE = {
     "callForm": "Como a convocação é comunicada",
+    "callAttendance": "Como a pessoa convocada atende",
+    "callAttendanceEventId": "Evento do Cronograma em que se atende",
     "vacancyReversion": "Reverter vaga reservada não preenchida para a ampla concorrência",
 }
 

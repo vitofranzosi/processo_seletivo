@@ -518,12 +518,18 @@ todas as listas, e recém-enviada —, cada uma com o seu topo.
   > jornada final, decisão do usuário de 11/11/2026).
   >
   > **Redação anterior à `118`:** a mesma, sem este acréscimo.
-- **FR-1178** *(revisada pela `118` em 2026-11-04; revista pela `154` em 2026-11-11, que vigora com a implementação dela — as redações anteriores estão ao fim desta alínea)*:
-  "Nada por enquanto" DEVE ser a ação quando nenhum ato pede algo da pessoa. Na convocação com
-  documento pedido e nada a fazer, ela DEVE vir seguida da frase de conclusão da FR-3728 da `118`,
-  que diz que a comissão ainda vai concluir a análise, ou, com todos os obrigatórios conferidos e
-  sem desfecho, da frase da conferência terminada (FR-6205 da `154`).
+- **FR-1178** *(revisada pela `118` em 2026-11-04, pela `154` em 2026-11-11 e pela `214` em 2026-12-23, na Entrega A2, que vigoram com a implementação delas — as redações anteriores estão ao fim desta alínea)*:
+  "Nada por enquanto" DEVE ser a ação quando nenhum ato pede algo da pessoa. **Na convocação em aberto**, a ação DEVE ser o
+  título da página dela (FR-11821 da `214`): *"Aguardar a análise da comissão"* diz de quem é a vez, e "nada por enquanto" não
+  dizia. Com documento pedido e nada a fazer, ela DEVE vir seguida da frase de conclusão da FR-3728 da `118`, ou, com todos os
+  obrigatórios conferidos e sem desfecho, da frase da conferência terminada (FR-6205 da `154`).
 
+  > **Redação anterior à `214`, preservada:**
+  > "Nada por enquanto" DEVE ser a ação quando nenhum ato pede algo da pessoa. Na convocação com
+  > documento pedido e nada a fazer, ela DEVE vir seguida da frase de conclusão da FR-3728 da `118`,
+  > que diz que a comissão ainda vai concluir a análise, ou, com todos os obrigatórios conferidos e
+  > sem desfecho, da frase da conferência terminada (FR-6205 da `154`).
+  >
   > **Redação anterior à `154`, preservada:** a mesma, terminando em "seguida da frase de conclusão
   > da FR-3728 da `118`, que diz que a comissão ainda vai concluir a análise."
   >

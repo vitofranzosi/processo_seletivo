@@ -1,0 +1,10 @@
+<li class="requisito">
+  <div class="cabeca-do-documento"><h3>{{ documento.nome }}</h3></div>
+  {% if documento.recebido %}<p>{{ documento.recebido }}</p>
+  {% else %}
+  {% if documento.motivo %}<p><strong>Falta:</strong> {{ documento.motivo }}</p>{% endif %}
+  {% if documento.condicao %}<p>Obrigatório {{ documento.condicao }}.</p>{% endif %}
+  {% if documento.instrucao|length > 160 %}<details class="trecho-do-edital"><summary>Como deve ser o documento</summary><p class="instrucao">{{ documento.instrucao|linebreaksbr }}</p></details>{% elif documento.instrucao %}<p class="instrucao">{{ documento.instrucao|linebreaksbr }}</p>{% endif %}
+  {% if documento.modelo %}<p class="instrucao"><a class="documento secundaria" href="{% url 'public-anexo' documento.modelo.artefato_id %}">Baixar o modelo: {{ documento.modelo.rotulo }}</a></p>{% endif %}
+  {% endif %}
+</li>

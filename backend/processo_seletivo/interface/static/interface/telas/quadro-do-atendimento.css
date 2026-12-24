@@ -1,0 +1,104 @@
+/* O quadro do atendimento à convocação (216). Lida pela tela da convocação, pela página da pessoa e pela
+   conferência do lote: os grupos, os passos, as relações e os sinais dos itens. */
+
+/* Os cinco grupos, em partes iguais, na largura da coluna. */
+.grupos-do-quadro{list-style:none;margin:.5rem 0 1rem;padding:0;display:grid;gap:.6rem;
+  grid-template-columns:repeat(5,minmax(0,1fr))}
+.grupos-do-quadro a{display:block;height:100%;padding:.6rem .85rem;border:1px solid var(--borda);
+  border-radius:6px;background:var(--branco);color:var(--texto);text-decoration:none}
+.grupos-do-quadro a:hover{border-color:var(--verde)}
+.grupos-do-quadro a[aria-current]{border:2px solid var(--verde);background:var(--verde-claro);
+  padding:calc(.6rem - 1px) calc(.85rem - 1px)}
+.grupos-do-quadro strong{display:block;font-size:1.5rem;line-height:1.2}
+.titulo-do-grupo{display:block;font-weight:600;font-size:.9375rem}
+.frase-do-grupo{display:block;font-size:.8125rem;color:var(--texto-fraco)}
+.grupos-do-quadro .grupo-vazio strong,.grupos-do-quadro .grupo-vazio .titulo-do-grupo{font-weight:400;
+  color:var(--texto-fraco)}
+.titulo-da-relacao{margin:1rem 0 .5rem}
+.passos-do-quadro{list-style:none;margin:0 0 .75rem;padding:0;display:flex;flex-wrap:wrap;gap:.4rem}
+.passos-do-quadro a{display:inline-block;padding:.35rem .7rem;border:1px solid var(--borda);
+  border-radius:4px;background:var(--branco);font-size:.875rem;text-decoration:none}
+.passos-do-quadro a:hover{border-color:var(--verde)}
+.passos-do-quadro a[aria-current]{background:var(--cinza-fundo);color:var(--texto);font-weight:600}
+
+/* Os filtros numa linha no largo; cada campo ocupa a sua parte. */
+.filtros-do-quadro{display:grid;gap:.6rem;align-items:end;margin:0 0 .75rem;
+  grid-template-columns:repeat(auto-fit,minmax(11rem,1fr))}
+.filtros-do-quadro .campo,.filtros-do-quadro .acoes{margin:0}
+.filtros-do-quadro label{display:block;font-size:.8125rem;font-weight:600}
+.filtros-do-quadro input[type=search],.filtros-do-quadro select{width:100%;min-width:0}
+.contagem-da-relacao{margin:.25rem 0 .5rem;font-size:.875rem;color:var(--texto-fraco)}
+
+/* **A moldura não rola no largo**, para o cabeçalho fixo valer contra a janela, como na matriz da
+   distribuição. */
+.moldura-do-quadro{background:var(--branco);border:1px solid var(--borda);border-radius:6px}
+.relacao{border-collapse:separate;border-spacing:0;font-size:.875rem}
+.relacao thead th{position:sticky;top:0;z-index:1;background:var(--branco);text-transform:none;
+  letter-spacing:normal;font-size:.8125rem;line-height:1.25;color:var(--texto);vertical-align:bottom;
+  border-bottom:2px solid var(--borda)}
+.relacao th,.relacao td{padding:.4rem .5rem;vertical-align:middle;font-size:.875rem}
+.relacao tbody th{font-weight:600;min-width:10.5rem}
+.relacao tbody tr:hover>*{background:var(--fundo)}
+.relacao tbody th a{text-decoration-color:var(--borda)}
+.protocolo{display:block;font-weight:400;font-size:.75rem;color:var(--texto-fraco)}
+.contagem-da-coluna{display:block;margin-top:.2rem;font-weight:400;font-size:.75rem;
+  color:var(--texto-fraco)}
+.caso-da-linha{display:block;margin-top:.15rem;font-size:.75rem;color:var(--texto-fraco)}
+.matriz-do-atendimento thead th:first-child{width:14rem}
+.matriz-do-atendimento thead th{font-size:.75rem;hyphens:auto;overflow-wrap:break-word}
+.item-da-matriz{border-left:1px solid var(--fundo)}
+.item-da-matriz .sinal{font-size:.75rem}
+.so-no-estreito{display:none}
+.faltas{margin:0;padding-left:1.1rem}
+.mais-faltas>summary{cursor:pointer;color:var(--verde-texto);font-weight:600;font-size:.8125rem}
+.pendentes-da-linha{margin:.25rem 0 0;color:var(--amarelo);font-weight:600}
+.sem-envio .numero{width:2.5rem}
+.sem-envio tbody th,.sem-envio tbody td{padding-top:.35rem;padding-bottom:.35rem}
+.sem-envio .protocolo{display:inline;margin-left:.4rem;white-space:nowrap}
+
+/* Os sinais: forma, cor e palavra (UX-3700). O verde cheio é só de "conforme". */
+.sinal{display:inline-flex;align-items:center;gap:.35rem;line-height:1.15;font-size:.8125rem;
+  color:var(--texto-fraco)}
+.sinal i{flex:none;width:1.15rem;height:1.15rem;border:1.5px solid currentColor;border-radius:50%;
+  display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;
+  font-size:.75rem;line-height:1}
+.sinal-conforme{color:var(--verde-texto)}
+.sinal-conforme i{background:var(--verde-texto);border-color:var(--verde-texto);color:var(--branco)}
+.sinal-enviado,.sinal-reenviado,.sinal-aproveitado{color:var(--azul)}
+.sinal-enviado i,.sinal-reenviado i,.sinal-aproveitado i{background:var(--azul-fundo)}
+.sinal-pendente{color:var(--amarelo);font-weight:600}
+.sinal-pendente i{border-radius:4px;background:var(--amarelo-fundo)}
+.sinal-comecado{color:var(--amarelo)}
+.sinal-comecado i,.sinal-nao_enviado i{border-style:dashed}
+.sinal-nao_enviado{color:var(--vermelho);font-weight:600}
+.sinal-facultativo i,.sinal-a_verificar i{border-color:var(--borda)}
+.sinal-nao_se_aplica i,.sinal-nao_exigido i,.sinal-sem_registro i,.sinal-fora_do_portal i{border-color:transparent}
+.legenda-dos-sinais{list-style:none;margin:0 0 .6rem;padding:0;display:flex;flex-wrap:wrap;
+  gap:.35rem 1.1rem;font-size:.8125rem;color:var(--texto-fraco)}
+
+@media (max-width:64rem){
+  .grupos-do-quadro{grid-template-columns:repeat(auto-fit,minmax(11rem,1fr))}
+}
+/* No estreito, a linha vira bloco, e só fica o que falta ou está pendente (UX-3705). A mesma marcação. */
+@media (max-width:60rem){
+  .relacao,.relacao tbody,.relacao tr{display:block}
+  .relacao thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .relacao tr{padding:.6rem .75rem;border-bottom:1px solid var(--borda)}
+  .relacao tr:last-child{border-bottom:0}
+  .relacao tbody th,.relacao tbody td{display:block;border:0;padding:.1rem 0;min-width:0}
+  .relacao tbody td.item-da-matriz{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5rem;
+    align-items:center}
+  .relacao tbody td.nao-falta{display:none}
+  .so-no-estreito{display:inline}
+  .relacao th .so-no-estreito{display:block;font-weight:400;font-size:.8125rem}
+  .sem-envio tr{display:grid;grid-template-columns:1.75rem minmax(0,1fr) auto;column-gap:.25rem}
+  .sem-envio .protocolo{display:block;margin:0}
+  .sem-envio td.numero{text-align:left}
+  .sem-envio td:nth-child(n+4){grid-column:2/4}
+}
+@media (max-width:40rem){
+  .grupos-do-quadro{grid-template-columns:1fr}
+  .grupos-do-quadro a{display:grid;grid-template-columns:3rem minmax(0,1fr);column-gap:.5rem;
+    align-items:center}
+  .grupos-do-quadro strong{grid-row:1/3}
+}

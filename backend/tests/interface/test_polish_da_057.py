@@ -115,6 +115,7 @@ def test_o_detalhe_desenha_as_terminais_por_ultimo_e_so_contornadas():
         assert regra(seletor) is None, f"{seletor} é desta tela, e não da folha comum"
 
 
+@pytest.mark.usefixtures("de_antes_da_217")
 @pytest.mark.django_db(transaction=True)
 @pytest.mark.integration
 def test_o_homologado_tem_publicar_como_unica_cheia(

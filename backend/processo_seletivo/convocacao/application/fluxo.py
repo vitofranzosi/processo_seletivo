@@ -37,6 +37,7 @@ from processo_seletivo.comissoes.application import comando_de_comissao, exigir_
 from processo_seletivo.comissoes.application.comissao import identificador
 from processo_seletivo.convocacao.application import grupos as grupos_da_convocacao
 from processo_seletivo.convocacao.application import lugar, resposta, selectors
+from processo_seletivo.convocacao.application.avisar import previsao
 from processo_seletivo.convocacao.application.comunicar import (
     SEM_FORMA_DECLARADA,
     comunicar,
@@ -65,6 +66,7 @@ from processo_seletivo.convocacao.domain import (
     vocabulario_do_canal,
 )
 from processo_seletivo.convocacao.domain import especie as especie_da_posicao
+from processo_seletivo.convocacao.domain import orientacao as da_orientacao
 from processo_seletivo.convocacao.domain.prazo_apresentado import apresentar, curto, tempo_ate
 from processo_seletivo.convocacao.models import Convocacao
 from processo_seletivo.editais.domain.recortes import recortes_do_perfil, rotulo_do_recorte
@@ -92,6 +94,19 @@ ORIGEM_INFORMADA = "informado neste ato"
 #: veículo informado, o gesto se comporta como antes, fora do GPS, aguardando o registro.
 VEICULO_GPS = lugar.GPS
 VEICULO_EXTERNO = lugar.EXTERNO
+
+
+def _lugar_do_ato(versao, forma, veiculo, declaracao):
+    """O lugar e o item do ato: os que o Edital declara, quando declara (217, FR-12039).
+
+    **Só quando alguém disse onde**: sem veículo nenhum, quem chama é a integração que convoca e
+    registra a publicação depois, como sempre pôde.
+    """
+    if forma != FORMA_POR_PUBLICACAO or not veiculo:
+        return veiculo, declaracao
+    from processo_seletivo.convocacao.application.lugar import conferir_com_o_edital
+
+    return conferir_com_o_edital(versao, veiculo=veiculo, declaracao=declaracao)
 
 
 def _no_gps(forma, veiculo):
@@ -156,6 +171,7 @@ def _publicada_no_gps(declarado, quantas):
         "porPublicacao": True,
         "noGps": True,
         "referencia": publicacao.get("titulo", ""),
+        "avisos": publicacao.get("avisos"),
         "publicacao": publicacao,
     }
 
@@ -209,7 +225,8 @@ def eventos_do_cronograma(versao, *, agora=None):
         eventos.append(
             {
                 "id": str(evento.get("id")),
-                "rotulo": evento.get("type") or evento.get("description") or "Evento",
+                # O nome que o Cronograma mostra, e o mesmo do Evento do atendimento (217).
+                "rotulo": evento.get("description") or evento.get("type") or "Evento",
                 "fim": fim,
             }
         )
@@ -461,6 +478,7 @@ def conferencia_dos_titulares(
     evento_id="",
     complemento="",
     agora=None,
+    orientar=None,
 ):
     """O que a confirmação do gesto praticaria agora, **sem praticar nada** (140, FR-4800 a 4811).
 
@@ -500,6 +518,18 @@ def conferencia_dos_titulares(
     canal = vocabulario_do_canal.canal(forma)
     pessoas = previa["pessoas"]
     nome_de = {str(pessoa["id"]): f"{pessoa['protocolo']} — {pessoa['nome']}" for pessoa in pessoas}
+    # Como atender, antes das mensagens, que o repetem (214, FR-11876). `orientar` é da tela, que
+    # sabe o que foi digitado; o resto desta conferência não depende dele.
+    orientacao = (
+        orientar(
+            versao=previa["versao"],
+            inscricoes=[pessoa["id"] for pessoa in pessoas],
+            vencimento=instante,
+            regulariza=False,
+        )
+        if orientar is not None
+        else None
+    )
     mensagens = []
     if forma == FORMA_POR_MENSAGEM_INDIVIDUAL:
         mensagens = [
@@ -510,6 +540,7 @@ def conferencia_dos_titulares(
                 inscricoes=[pessoa["id"] for pessoa in pessoas],
                 vencimento=instante,
                 agora=agora,
+                orientacao=orientacao["efetiva"] if orientacao else None,
             )
         ]
     return {
@@ -519,7 +550,9 @@ def conferencia_dos_titulares(
         "publicacao": canal.publicacao,
         "canal": canal,
         "fundamento": fundamento.com_complemento(previa["fundamento"], complemento),
+        "orientacao": orientacao,
         "mensagens": mensagens,
+        "avisos": previsao([pessoa["id"] for pessoa in pessoas]) if canal.publicacao else None,
         "prazo": _prazo_da_conferencia(instante, origem, agora),
         "eventos": previa["eventos"],
         "por_que": {
@@ -588,7 +621,11 @@ def _prazo_da_conferencia(instante, origem, agora):
     conferência voltaria a cada minuto que passasse.
     """
     if instante is None:
-        return {"informado": False, "frase": "O que o Edital publica", "curto": False}
+        return {
+            "informado": False,
+            "frase": "O que o Edital publica",
+            "curto": False,
+        }
     lido = apresentar(instante, agora, ZoneInfo(settings.TIME_ZONE))
     return {
         "informado": True,
@@ -709,6 +746,7 @@ def conferencia_da_chamada(
     complemento="",
     justifica_precedencia=False,
     agora=None,
+    orientar=None,
 ):
     """O que a chamada individual praticaria agora, **sem praticar nada** (152, FR-5810 a FR-5817).
 
@@ -769,6 +807,18 @@ def conferencia_da_chamada(
         for chave, identidade in selectors.identidades_de({inscricao, *anteriores}).items()
     }
     pessoa = identificadas[chave_da_inscricao(inscricao)]
+    # Como atender, antes das mensagens, que o repetem (214, FR-11876). `orientar` é da tela, que
+    # sabe o que foi digitado; o resto desta conferência não depende dele.
+    orientacao = (
+        orientar(
+            versao=verificada.versao,
+            inscricoes=[inscricao],
+            vencimento=instante,
+            regulariza=regularizar,
+        )
+        if orientar is not None
+        else None
+    )
     mensagens = []
     if forma == FORMA_POR_MENSAGEM_INDIVIDUAL:
         mensagens = [
@@ -779,6 +829,7 @@ def conferencia_da_chamada(
                 inscricoes=[inscricao],
                 vencimento=instante,
                 agora=agora,
+                orientacao=orientacao["efetiva"] if orientacao else None,
             )
         ]
     return {
@@ -803,7 +854,9 @@ def conferencia_da_chamada(
             ),
             verificada.razao_do_grupo,
         ),
+        "orientacao": orientacao,
         "mensagens": mensagens,
+        "avisos": previsao([inscricao]) if canal.publicacao else None,
         "prazo": _prazo_da_conferencia(instante, origem, agora),
         "eventos": eventos_do_cronograma(verificada.versao, agora=agora),
         "por_que": _por_que(especie, len(anteriores) + 1, verificada.apuracao),
@@ -856,6 +909,7 @@ def convocar_titulares(
     veiculo="",
     autoridade=None,
     declaracao_do_veiculo="",
+    orientacao=None,
 ):
     """Convoca os titulares da prévia confirmada, comunica cada um e publica (`FR-860`; 159).
 
@@ -875,6 +929,9 @@ def convocar_titulares(
         "veiculo": veiculo or "",
         "autoridade": str(autoridade or ""),
         "declaracao": (declaracao_do_veiculo or "").strip(),
+        # Só quando há: sem ela, a carga é a de antes da `214`, e a repetição de um pedido antigo
+        # continua reconhecida.
+        **({"orientacao": da_orientacao.texto_assinado(orientacao)} if orientacao else {}),
     }
     correlacao = correlacao_do_gesto(idempotency_key)
     with comando_de_comissao(
@@ -900,6 +957,9 @@ def convocar_titulares(
                 evento_id=evento_id,
                 agora=ctx.now,
             )
+            veiculo, declaracao_do_veiculo = _lugar_do_ato(
+                previa["versao"], previa["forma"], veiculo, declaracao_do_veiculo
+            )
             no_gps = _no_gps(previa["forma"], veiculo)
             _conferir_autoridade(edital, autoridade, ctx.now)
             praticadas = convocar_em_sequencia(
@@ -914,6 +974,7 @@ def convocar_titulares(
                 vencimento=instante,
                 correlation_id=correlacao,
                 razao_adicional=_razao_do_vencimento(instante, origem),
+                orientacao=orientacao,
             )
             declarado = {
                 "convocadas": [declarado_da_convocacao(c) for c in praticadas],
@@ -933,6 +994,7 @@ def convocar_titulares(
                     declaracao=declaracao_do_veiculo,
                     correlation_id=correlacao,
                     idempotency_key=idempotency_key,
+                    endereco_do_portal=endereco_do_portal,
                 )
                 declarado["noGps"] = True
             ctx.concluir_sem_resultado(201, declarado)
@@ -997,7 +1059,7 @@ def comunicar_cada(
             "porPublicacao": True,
             "referencia": "",
         }
-    enviadas, falhas, recusas = 0, 0, {}
+    enviadas, falhas, recusas, avisos = 0, 0, {}, None
     for convocacao_id in convocacoes:
         try:
             emitida = comunicar(
@@ -1016,6 +1078,7 @@ def comunicar_cada(
             anterior = recusas.get(recusa.code) or {"quantas": 0, "detalhe": recusa.detail}
             recusas[recusa.code] = {**anterior, "quantas": anterior["quantas"] + 1}
             continue
+        avisos = _somar(avisos, emitida.get("avisos"))
         if emitida.get("resultado") == "ENVIADA":
             enviadas += 1
         else:
@@ -1029,7 +1092,15 @@ def comunicar_cada(
         "recusas": recusas,
         "porPublicacao": por_publicacao,
         "referencia": (referencia or "").strip() if por_publicacao else "",
+        "avisos": avisos,
     }
+
+
+def _somar(total, parcela):
+    """As contagens dos avisos de cada registro, numa só (214); `None` onde não há aviso."""
+    if parcela is None:
+        return total
+    return {chave: valor + (total or {}).get(chave, 0) for chave, valor in parcela.items()}
 
 
 # --- A correção da convocação pela tela (120) ---------------------------------------------------
@@ -1074,8 +1145,8 @@ def previa_das_correcoes(leitura, *, versao, perfil_id, fundamentos, grupos=None
     **Em memória, da leitura que a tela já fez** (`FR-3855`): a espécie pela mesma função que o
     comando usa (`R-004`), o fundamento do dicionário que a chamada individual já calculou — com a
     frase do grupo de prioridade desta pessoa, quando `grupos` vem (204) —, e a
-    assinatura do que é mostrado (`FR-3857`). Só a chamada em aberto e com vencimento se corrige
-    pela tela (`D-004`).
+    assinatura do que é mostrado (`FR-3857`). Só a chamada em aberto se corrige pela tela (`D-004`);
+    a sem vencimento, só na orientação (214, FR-11874).
     """
     apuracao = leitura["apuracao"]
     forma = forma_vigente(versao, perfil_id)
@@ -1086,7 +1157,7 @@ def previa_das_correcoes(leitura, *, versao, perfil_id, fundamentos, grupos=None
     na_fila = [pessoa["id"] for pessoa in leitura["fila"]]
     for linha in leitura["linhas"]:
         convocacao = linha["convocacao"]
-        if linha["desfecho"] is not None or convocacao.vencimento is None:
+        if linha["desfecho"] is not None:
             continue
         especie = especie_da_posicao.especie_da_sucessora(
             convocacao.inscricao_id,
@@ -1121,7 +1192,12 @@ def previa_das_correcoes(leitura, *, versao, perfil_id, fundamentos, grupos=None
             "forma": forma,
             "fraseDaComunicacao": _FRASE_DA_COMUNICACAO.get(forma, _FRASE_DA_COMUNICACAO[None]),
             "venceu": linha["estado"] == nomes.CONVOCADO_VENCIMENTO_DECORRIDO,
-            "vencimentoAtual": timezone.localtime(convocacao.vencimento).strftime(FORMATO_DO_CAMPO),
+            # Sem prazo, só a orientação se corrige (214, FR-11874).
+            "vencimentoAtual": (
+                timezone.localtime(convocacao.vencimento).strftime(FORMATO_DO_CAMPO)
+                if convocacao.vencimento
+                else ""
+            ),
             "assinatura": alcance.assinatura_da_correcao(
                 convocacao_id=convocacao.id,
                 apuracao_id=apuracao.id,
@@ -1188,6 +1264,7 @@ def convocar_e_comunicar(
     veiculo="",
     autoridade=None,
     declaracao_do_veiculo="",
+    orientacao=None,
 ):
     """A chamada individual da `050`: espécie e fundamento derivados, e a comunicação no mesmo ato.
 
@@ -1207,7 +1284,7 @@ def convocar_e_comunicar(
     instante, origem = resolver_vencimento(
         versao=versao, vencimento=vencimento, evento_id=evento_id
     )
-    if correcao is not None and instante is None:
+    if correcao is not None and instante is None and not _sem_prazo_a_corrigir(edital, correcao):
         # **Na correção, vazio não quer dizer "o Edital não publica prazo"** (120, `D-004`): a tela
         # só oferece a correção em chamada com vencimento, e é o prazo que ela existe para corrigir.
         raise DomainError(
@@ -1218,6 +1295,7 @@ def convocar_e_comunicar(
         )
     _recusar_vencimento_passado(instante, timezone.now())
     forma = forma_vigente(versao, identificador(perfil_id))
+    veiculo, declaracao_do_veiculo = _lugar_do_ato(versao, forma, veiculo, declaracao_do_veiculo)
     no_gps = _no_gps(forma, veiculo)
     _conferir_autoridade(edital, autoridade, timezone.now())
     para_o_fundamento = nomes_do_fundamento(
@@ -1252,9 +1330,16 @@ def convocar_e_comunicar(
         correlation_id=correlation_id,
         razao_adicional=_razao_do_vencimento(instante, origem),
         correcao=correcao,
+        orientacao=orientacao,
         ao_gravar=(
             _publicar_com_a_convocacao(
-                actor, edital, autoridade, declaracao_do_veiculo, correlation_id, idempotency_key
+                actor,
+                edital,
+                autoridade,
+                declaracao_do_veiculo,
+                correlation_id,
+                idempotency_key,
+                endereco_do_portal,
             )
             if no_gps
             else None
@@ -1289,7 +1374,16 @@ def convocar_e_comunicar(
     return resultado
 
 
-def _publicar_com_a_convocacao(actor, edital, autoridade, declaracao, correlacao, chave):
+def _sem_prazo_a_corrigir(edital, correcao):
+    """Se a corrigida nunca teve vencimento: ali, vazio é o certo (214, FR-11874)."""
+    return Convocacao.objects.filter(
+        edital=edital, id=correcao["convocacao_id"], vencimento__isnull=True
+    ).exists()
+
+
+def _publicar_com_a_convocacao(
+    actor, edital, autoridade, declaracao, correlacao, chave, endereco_do_portal
+):
     """O gancho que publica no GPS dentro da transação da chamada individual (159, D-004)."""
     from processo_seletivo.convocacao.application.publicar import publicar_na_transacao
 
@@ -1303,6 +1397,7 @@ def _publicar_com_a_convocacao(actor, edital, autoridade, declaracao, correlacao
             declaracao=declaracao,
             correlation_id=correlacao,
             idempotency_key=chave,
+            endereco_do_portal=endereco_do_portal,
         )
 
     return publicar

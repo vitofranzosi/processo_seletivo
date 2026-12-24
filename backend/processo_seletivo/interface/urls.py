@@ -858,6 +858,24 @@ urlpatterns = [
         views.avisar_pendencias_view,
         name="avisar-pendencias",
     ),
+    # O reenvio do aviso da convocação publicada que não saiu (214), pessoa a pessoa.
+    path(
+        "editais/<uuid:edital_id>/marcos/<uuid:marco_id>/convocacao/<uuid:convocacao_id>/"
+        "reenviar-aviso",
+        views.reenviar_aviso_da_convocacao_view,
+        name="reenviar-aviso-da-convocacao",
+    ),
+    path(
+        "editais/<uuid:edital_id>/marcos/<uuid:marco_id>/convocacao/<uuid:convocacao_id>/"
+        "recebimento",
+        views.registrar_recebimento_view,
+        name="registrar-recebimento",
+    ),
+    path(
+        "editais/<uuid:edital_id>/marcos/<uuid:marco_id>/convocacao/<uuid:convocacao_id>",
+        views.convocacao_da_pessoa,
+        name="convocacao-da-pessoa",
+    ),
     path(
         "editais/<uuid:edital_id>/marcos/<uuid:marco_id>/convocacao/historico",
         views.convocacao_historico,

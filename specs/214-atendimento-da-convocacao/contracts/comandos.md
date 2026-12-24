@@ -4,11 +4,13 @@ Nenhuma permissão nova: cada gesto continua com a base de comissão que já exi
 
 ## Convocar (`convocar_titulares`, `convocar_e_comunicar`, correção)
 
-Parâmetro novo, opcional: `orientacao`, com os seis valores. Entra na carga da idempotência e no resumo do texto conferido.
+Parâmetro novo, opcional: `orientacao`, com o tipo e os seis valores. Entra na carga da idempotência e no resumo do texto conferido.
 
 | Recusa | Quando | Código |
 |---|---|---|
-| 422, campo `o_que_fazer` | outro campo preenchido sem ele | `orientacao_sem_o_que_fazer` |
+| 422, campo `o_que_fazer` | *Por outro canal* sem ele | `orientacao_sem_o_que_fazer` |
+| 422, campo `tipo` | campo preenchido sem tipo, ou com *Nada a fazer* | `orientacao_sem_tipo` |
+| 422, campo `tipo` | *Nada a fazer* com pedido pelo GPS ou para regularizar | `nada_a_fazer_com_pedido` |
 | 422, campo `inicio` | início depois do vencimento | `orientacao_inicio_depois_do_prazo` |
 | 422, no campo | texto acima do limite | `orientacao_longa_demais` |
 | 409 | o texto mudou desde a conferência | a de hoje |
@@ -16,6 +18,10 @@ Parâmetro novo, opcional: `orientacao`, com os seis valores. Entra na carga da 
 Tudo em branco é sem orientação, e não recusa. A gravação acontece na transação do ato, antes das convocações.
 
 ## Publicar e registrar
+
+*(Como ficou, em 23/12/2026.)* Uma função só, `avisar`, em `convocacao/application/avisar.py`: grava os avisos num ponto de salvamento **antes**
+da comunicação, e devolve a situação de cada um, que a comunicação guarda. O aviso cita a convocação, e não a comunicação, e por isso pode nascer
+primeiro; assim, uma falha ao gravá-lo também fica dita. O texto abaixo é o do plano.
 
 `gravar_publicacao` e `comunicar`, na forma por publicação, preparam os avisos antes de gravar a comunicação e os gravam
 depois dela.

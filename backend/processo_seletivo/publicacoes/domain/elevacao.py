@@ -119,6 +119,10 @@ DEGRAUS_DE_PERFIL = {
     # **O degrau 27 é a sequência de convocação** (184, FR-8628). `None` diz "este Edital não a
     # publicou", e é verdade sobre todos eles. A ocupação continua aceitando a transcrita para eles.
     27: {"convocationSequence": None},
+    # **O degrau 32 é a forma de atender a convocação** (217, FR-12024). `None` diz "este Edital não
+    # declarou", e não "pelo GPS", ainda que os documentos dele continuem indo por lá: nada se
+    # infere do texto, que muitas vezes manda comparecer.
+    32: {"callAttendance": None, "callAttendanceEventId": None},
 }
 
 DEGRAUS_DA_RAIZ = {
@@ -153,6 +157,9 @@ DEGRAUS_DA_RAIZ = {
     # não nulo: "este Edital não tem grupos" é verdade sobre todo Edital anterior, ainda que o texto
     # de algum deles os descreva — o sistema nunca os leu de lá, e não passa a ler.
     31: {"priorityGroups": []},
+    # **O degrau 32 é o lugar em que a convocação é publicada** (217, FR-12024). `null` diz "não
+    # declarado", e quem convoca continua respondendo onde, como na `215`.
+    32: {"callVenue": None, "callVenueAddress": ""},
 }
 
 # **O degrau 9 é o quarto nível**, e o primeiro dentro de `documentRequirements`. `attachmentId`

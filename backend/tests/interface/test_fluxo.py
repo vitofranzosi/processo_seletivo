@@ -27,6 +27,9 @@ from tests.interface.conftest import (
     marco_de_sorteio_no_formulario,
 )
 
+# O que se prova aqui não é como a pessoa convocada atende (217): a falta da resposta é perdoada.
+pytestmark = pytest.mark.usefixtures("de_antes_da_217")
+
 TEXTO_PDF = re.compile(rb"\((.*?)\) Tj", re.DOTALL)
 # Só os fluxos de conteúdo das páginas. Desde que o documento embute o brasão, varrer o arquivo
 # inteiro alcançaria os bytes da imagem — que não são texto e não decodificam como tal.

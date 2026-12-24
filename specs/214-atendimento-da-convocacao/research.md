@@ -169,6 +169,23 @@ Emendar agora geraria conflito em texto normativo.
 avisa, com o texto da A; a C acrescenta o que o GPS não sabe. A auditoria sugeria três specs; o usuário pediu a
 especificação consolidada.
 
+## D-015 — O tipo de atendimento é perguntado, porque passou a mudar a tela
+
+**Decisão, de 23/12/2026.** A orientação ganha um tipo: *Pessoalmente*, *Por outro canal* ou *Nada a fazer*. Revê a D-004, que não o
+perguntava, e completa a D-003: a orientação continua do ato, e a forma de atender passa a poder ser do Edital, pela `217`.
+
+**Por quê.** A D-004 dizia que nada dependia da resposta. Agora dependem o título do próximo passo, o nome do passo, a consequência
+de não atender e o não atendimento. E *nada a fazer* não cabia em campo nenhum: a ausência de orientação quer dizer *ninguém disse*.
+
+**O limite.** O PDF do Edital afirma que os documentos da convocação são apresentados na área do candidato. Por isso o ato não
+transforma envio em entrega pessoal (FR-11883); quem faz isso é a declaração do Edital.
+
+## D-016 — A Entrega A2 é um PR próprio, antes da B
+
+**Decisão.** O bloco e os passos mudam primeiro, só com o que o GPS já sabe.
+
+**Por quê.** Não tem migration, melhora já as convocações pelo GPS, e a B reusa o título no assunto e no corpo do e-mail.
+
 ## Riscos
 
 | Risco | O que o contém |

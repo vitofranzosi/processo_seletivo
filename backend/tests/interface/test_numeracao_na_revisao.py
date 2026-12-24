@@ -115,6 +115,7 @@ def test_remissoes_repetidas_se_dobram_e_o_conflito_nunca(client, composto):
     assert html.count("Conflito de numeração") == 1
 
 
+@pytest.mark.usefixtures("de_antes_da_217")
 def test_a_submissao_e_recusada_e_corrigir_libera(client, seletor_ligado, edital):
     """User Story 3 pela interface: a recusa traz a mesma mensagem, e o número certo submete."""
     identificar(client, "ana.elaboradora", ["elaborador"])

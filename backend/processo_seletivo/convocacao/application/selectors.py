@@ -237,7 +237,8 @@ def vigentes_por_inscricao(inscricao_ids):
         # substituída"* dos dados do ato as lê, e lidas por item quebrariam a contagem fixa que a
         # `118` mede. A anterior entra pelo `JOIN`; as comunicações dela custam uma consulta só
         # quando há alguma anterior, e nenhuma quando nenhuma vigente corrige outra.
-        .select_related("convocacao_anterior")
+        # A orientação do ato também pelo `JOIN` (214, FR-11876): as duas telas a leem.
+        .select_related("convocacao_anterior", "orientacao")
         # O atestado do desfecho vem junto, pelo `JOIN` (156, R-002): a frase simples do
         # cancelamento por inércia diz o fato atestado, e lê-lo por item — ou numa consulta a mais
         # — quebraria a mesma contagem fixa.

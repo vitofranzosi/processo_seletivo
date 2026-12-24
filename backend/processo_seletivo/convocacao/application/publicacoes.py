@@ -91,6 +91,7 @@ def publicacao_publica(publicacao_id):
                 "pessoas": pessoas,
                 "prazo": dominio.instante(grupo["vencimento"]),
                 "nota": dominio.nota_do_grupo(grupo),
+                "como_atender": dominio.como_atender(grupo),
                 "com_correcao": any(p["corrige"] for p in pessoas),
             }
         )

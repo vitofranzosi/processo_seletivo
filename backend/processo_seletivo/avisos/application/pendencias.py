@@ -312,10 +312,11 @@ def motivo_para_nao_enviar(destinatario, *, agora):
     return ""
 
 
-def compor_texto(pessoa, *, edital, unidade, endereco_do_portal, agora):
+def compor_texto(pessoa, *, edital, unidade, endereco_do_portal, agora, atendimento):
     """O assunto e o corpo de uma pessoa (FR-4613 a FR-4617), com a unidade do Edital assinando.
 
-    `unidade` vem de quem chama, lida uma vez para o gesto inteiro, e não uma vez por pessoa.
+    `unidade` vem de quem chama, lida uma vez para o gesto inteiro, e não uma vez por pessoa; e
+    `atendimento`, o da chamada (217): quem entrega no local leva o que falta, e não o envia.
     """
     from processo_seletivo.convocacao.application.comunicar import link_da_convocacao
     from processo_seletivo.convocacao.domain.prazo_apresentado import apresentar
@@ -331,6 +332,8 @@ def compor_texto(pessoa, *, edital, unidade, endereco_do_portal, agora):
         link=link_da_convocacao(endereco_do_portal, pessoa.inscricao.id),
         atendimento=unidade.canal("a comissão do certame"),
         assinatura=unidade.rotulo,
+        a_levar=atendimento.presencial,
+        local=(atendimento.orientacao.local if atendimento.presencial else "").rstrip("."),
     )
 
 
@@ -391,6 +394,7 @@ def avisar_pendencias(
     from processo_seletivo.avaliacoes.application.trilha import auditar
     from processo_seletivo.avisos.models import Aviso, DestinatarioDoAviso
     from processo_seletivo.comissoes.domain.autorizacao import pode_conferir_documentos
+    from processo_seletivo.convocacao.application.forma_de_atender import das_convocacoes
     from processo_seletivo.processos.models import Edital, ProcessoSeletivo
     from processo_seletivo.shared.application.commands import command_context
     from processo_seletivo.shared.idempotency import finish_batch, reservar
@@ -454,6 +458,10 @@ def avisar_pendencias(
                 409,
             )
         unidade = identificacao.da_unidade(edital.institution_scope)
+        atendimentos = das_convocacoes(
+            [pessoa.convocacao for pessoa in alcancadas],
+            raizes={pessoa.convocacao.id: pessoa.raiz for pessoa in alcancadas},
+        )
         avisos = []
         for pessoa in alcancadas:
             assunto, corpo = compor_texto(
@@ -462,6 +470,7 @@ def avisar_pendencias(
                 unidade=unidade,
                 endereco_do_portal=endereco_do_portal,
                 agora=agora,
+                atendimento=atendimentos[pessoa.convocacao.id],
             )
             aviso = Aviso(
                 edital=edital,

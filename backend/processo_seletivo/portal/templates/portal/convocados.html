@@ -1,4 +1,5 @@
 {% extends "portal/base.html" %}
+{% load prazo_da_convocacao %}
 {% block titulo %}{{ cabecalho.titulo|capfirst }} — {{ cabecalho.edital }}{% endblock %}
 {% block conteudo %}
 {% comment %}
@@ -41,7 +42,11 @@ procura o nome. No celular, a ordem é a do documento — a orientação primeir
 <section class="grupo-de-convocados" aria-labelledby="grupo-{{ forloop.counter }}">
   <h2 id="grupo-{{ forloop.counter }}">{{ grupo.perfil }} <span class="lista-do-grupo">— {{ grupo.lista }}{% if grupo.marco %} ({{ grupo.marco }}){% endif %}</span></h2>
   <p class="nota-do-grupo">{{ grupo.nota }}</p>
-  {% if grupo.vencimentoUnico %}<p class="prazo-do-grupo"><strong>Prazo para atender:</strong> {% if grupo.prazo %}até {{ grupo.prazo|date:"d/m/Y" }} às {{ grupo.prazo|date:"H\hi" }}{% else %}o estabelecido no Edital{% endif %}.</p>{% endif %}
+  {% if grupo.vencimentoUnico and not grupo.como_atender.nada %}<p class="prazo-do-grupo"><strong>Prazo para atender:</strong> {% if grupo.prazo %}até {{ grupo.prazo|date:"d/m/Y" }} às {{ grupo.prazo|date:"H\hi" }}{% else %}o estabelecido no Edital{% endif %}.</p>{% endif %}
+  {% if grupo.como_atender %}
+  <p class="prazo-do-grupo">{% if grupo.como_atender.nada %}{{ grupo.como_atender.titulo }}{% else %}<strong>Como atender:</strong> {{ grupo.como_atender.titulo }}{% endif %}</p>
+  {% include "portal/_por_outro_meio.html" with meio=grupo.como_atender %}
+  {% endif %}
   <ul class="convocados">
     {% for pessoa in grupo.pessoas %}
     <li>

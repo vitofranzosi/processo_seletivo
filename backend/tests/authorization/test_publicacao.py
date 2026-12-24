@@ -4,6 +4,9 @@ from processo_seletivo.processos.models import Edital
 from tests.fixtures.edital import actor_headers, complete_draft
 from tests.fixtures.publicacao import SIGNATORY
 
+# O que se prova aqui não é como a pessoa convocada atende (217): a falta da resposta é perdoada.
+pytestmark = pytest.mark.usefixtures("de_antes_da_217")
+
 
 @pytest.mark.django_db(transaction=True)
 @pytest.mark.authorization

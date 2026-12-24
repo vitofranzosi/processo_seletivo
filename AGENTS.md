@@ -37,7 +37,7 @@ ficou anos sem efeito nenhum.
 novo. Não é redundância — a segunda passada é a que concede privilégio sobre as tabelas que as
 migrations acabaram de criar. O comando informa quantas protegeu, no formato `N de M`; se o
 primeiro número vier `0`, a segunda passada não rodou. O `M` cresce a cada tabela append-only nova
-— eram 18, depois 34, depois 40 com os avisos da `066`, eram **41** com as vagas acrescidas da `097`, eram **44** com a identidade institucional da `106`, eram **46** com a suspensão de pessoa da `107`, eram **49** com os documentos da convocação da `115`, eram **53** com a entrega documental à formalização da `117`, eram **55** com a publicação das inscrições da `148`, eram **58** com a publicação de convocados da `149`, eram **59** com a vaga não preenchida da `155`, eram **61** com os pareceres da deliberação e a exposição ao parecer da `165`, eram **65** com o vídeo, a abertura, o encaminhamento e a eliminação da verificação por vídeo da `166`, eram **66** com os atos de habilitação do assistente da `170`, eram **69** com o ato, o horário publicado e o documento da agenda da `167`, eram **78** com os nove atos append-only da coincidência de CPF da `182`, eram **81** com a sequência de convocação, a história externa e a chamada externa da `184`, eram **83** com a publicação do resultado da Etapa e os desfechos publicados da `185`, eram **85** com o início e as prorrogações da validade do processo seletivo da `187`, eram **86** com o cancelamento da inscrição da `190`, eram **87** com os comunicados do Edital da `192`, eram **89** com a suspensão e a retomada das inscrições da `194`, eram **91** com a renúncia à vaga e a decisão que a torna sem efeito da `208`, são **97** com as seis da integração com o ifes-ads da `210` — e é por isso que a armadilha é o zero,
+— eram 18, depois 34, depois 40 com os avisos da `066`, eram **41** com as vagas acrescidas da `097`, eram **44** com a identidade institucional da `106`, eram **46** com a suspensão de pessoa da `107`, eram **49** com os documentos da convocação da `115`, eram **53** com a entrega documental à formalização da `117`, eram **55** com a publicação das inscrições da `148`, eram **58** com a publicação de convocados da `149`, eram **59** com a vaga não preenchida da `155`, eram **61** com os pareceres da deliberação e a exposição ao parecer da `165`, eram **65** com o vídeo, a abertura, o encaminhamento e a eliminação da verificação por vídeo da `166`, eram **66** com os atos de habilitação do assistente da `170`, eram **69** com o ato, o horário publicado e o documento da agenda da `167`, eram **78** com os nove atos append-only da coincidência de CPF da `182`, eram **81** com a sequência de convocação, a história externa e a chamada externa da `184`, eram **83** com a publicação do resultado da Etapa e os desfechos publicados da `185`, eram **85** com o início e as prorrogações da validade do processo seletivo da `187`, eram **86** com o cancelamento da inscrição da `190`, eram **87** com os comunicados do Edital da `192`, eram **89** com a suspensão e a retomada das inscrições da `194`, eram **91** com a renúncia à vaga e a decisão que a torna sem efeito da `208`, eram **97** com as seis da integração com o ifes-ads da `210`, são **98** com a orientação de atendimento da `214` — e é por isso que a armadilha é o zero,
 e não o total.
 
 **Depois dos três, o `make preparar` semeia as Unidades** de
@@ -212,7 +212,7 @@ terminal **do comando**, e não no do `runserver`. A chave `AVISOS_AOS_CANDIDATO
 por padrão em todo ambiente** desde 15/11, por decisão do usuário
 ([doc/decisao-avisos-ligados-por-padrao-2026-11-15.md](doc/decisao-avisos-ligados-por-padrao-2026-11-15.md));
 antes, produção a herdava desligada à espera da validação de LGPD. Ela vale para todas as origens —
-resultado, chamada, pendência e agenda —, e quem precisa desligá-la num ambiente sem correio pronto
+resultado, chamada, pendência, agenda e, desde a `214`, a convocação publicada, que avisa sozinha cada convocado —, e quem precisa desligá-la num ambiente sem correio pronto
 põe `AVISOS_AOS_CANDIDATOS=false`.
 
 **Os comunicados do Edital (192) e a suspensão e a retomada das inscrições (194) estão ligados em
@@ -267,6 +267,15 @@ pede pelo sistema, e ali o lote alcança **zero** — teste do lote precisa de `
 convocação; não atendimento registrado nesse cenário leva `outros_canais=True`; e quem quer só fechar a
 chamada num Edital com requerimento usa o indeferimento, e não o aceite. `manage.py
 inventariar_desfechos_sem_lastro` lista, sem gravar, os desfechos anteriores que a regra não deixaria nascer.
+
+**O Edital que convoca diz onde publica e como a pessoa atende, ou não publica (217).** São três perguntas que não se deduzem umas das
+outras: como se comunica (`callForm`), onde se publica (`callVenue`) e como se atende (`callAttendance`), no degrau 32. **Exigir documento
+não é pedir envio**: quem lê a lista da convocação pergunta antes a `LeituraDocumental.recebe_arquivo`, e a forma de uma chamada sai de
+`convocacao/domain/forma_de_atender.py`, nunca de outra leitura. Quatro armadilhas: a forma é a da versão que a chamada citou, e o local, o da
+convocação vigente; `do_edital` na orientação quer dizer que o texto veio do Edital, e não da comissão; o recebimento presencial é uma
+conferência **sem arquivo**, com a marca `recebido_pessoalmente`, e ninguém é cobrado por ele; e, na suíte, `levar_a_publicacao` perdoa o
+rascunho que **não traz as chaves**, como o acervo — quem submete por outro caminho e prova outra coisa usa a fixture `de_antes_da_217`,
+que não é *autouse*, porque o modelo do GPS, a semente e o treinamento têm de declarar.
 
 **O marco que não diz se cabe recurso não publica (209), e a leitura não o perdoa.** O cartão do
 marco tem duas respostas — cabe, em N dias corridos; não cabe pelo sistema —, nenhuma marcada, e a

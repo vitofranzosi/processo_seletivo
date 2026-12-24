@@ -18,7 +18,15 @@ MODALIDADE_PPI = "00000000-0000-4000-8000-000000000473"
 
 
 def rascunho_com_quadro(
-    *, geral=3, ppi=None, reversao=None, cut=None, forma=None, reserva=None, documentos=None
+    *,
+    geral=3,
+    ppi=None,
+    reversao=None,
+    cut=None,
+    forma=None,
+    reserva=None,
+    documentos=None,
+    atendimento=None,
 ):
     """O rascunho do corte com quadro de vagas publicado.
 
@@ -69,6 +77,9 @@ def rascunho_com_quadro(
     # os declarar antes de o snapshot congelar, como a declaração do Requerimento.
     if documentos is not None:
         base["documentRequirements"] = documentos
+    # Como a pessoa convocada atende, em que Evento e onde se publica (217).
+    if atendimento is not None:
+        atendimento.no_rascunho(base)
     return base, pontuada
 
 

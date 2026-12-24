@@ -179,7 +179,6 @@ SELECAO_NAO_CONTINUA = "Com o Edital cancelado, esta seleção não continua."
 A_SELECAO_CONTINUA = "Isso ainda não é a classificação: a seleção continua conforme o Edital."
 MAIS_DE_UMA_LISTA = "Você concorre em mais de uma lista, e cada lista tem a sua classificação."
 PRELIMINAR_PODE_MUDAR = "Este resultado é preliminar e pode mudar no resultado definitivo."
-PREENCHER_REQUERIMENTO = "Preencher o Requerimento de Matrícula."
 # **Uma frase só para o prazo que não começou** (118, FR-3749), a mesma nas duas telas.
 PRAZO_NAO_INICIADO = obrigacoes_da_convocacao.PRAZO_NAO_INICIADO
 
@@ -191,6 +190,7 @@ VER_E_CORRIGIR = "Ver e corrigir os documentos pendentes"
 VER_O_QUE_FALTA = "Ver o que falta na convocação"
 VER_A_CONVOCACAO = "Ver a convocação"
 VER_COMO_ATENDER = "Ver como atender"
+VER_O_TRECHO = "Ver o que o Edital diz"
 VER_A_RENUNCIA = "Ver a renúncia e o comprovante"
 CONFERIR_O_ENVIADO = da_pagina.CONFERIR_O_REQUERIMENTO
 
@@ -557,7 +557,7 @@ def _pela_precedencia(
                 *em_analise,
             ),
             acao=(
-                _acao_das_obrigacoes(inscricao, convocacao, obrigacoes, recurso)
+                _acao_das_obrigacoes(inscricao, convocacao, obrigacoes, atendimento, recurso)
                 if obrigacoes is not None
                 else _acao_da_convocacao(inscricao, convocacao, estado, atendimento, recurso)
             ),
@@ -983,8 +983,11 @@ def _secundaria(obrigacoes, conferir):
     }
 
 
-def _acao_das_obrigacoes(inscricao, convocacao, obrigacoes, recurso):
+def _acao_das_obrigacoes(inscricao, convocacao, obrigacoes, atendimento, recurso):
     """A ação da chamada que pede documento: a tabela da FR-3730 da `118`.
+
+    **O que se lê primeiro é o título da página** (214, FR-11821): a pessoa vem daqui para lá, e a
+    ação com outro nome pareceria outra ação.
 
     **O link principal leva sempre à convocação**, mesmo com o Requerimento enviado ou a preencher
     (D-008): é lá que estão todas as obrigações, e o Requerimento enviado como ação principal era o
@@ -998,7 +1001,8 @@ def _acao_das_obrigacoes(inscricao, convocacao, obrigacoes, recurso):
     secundaria = _secundaria(obrigacoes, reverse("portal:requerimento", args=[inscricao.id]))
     if obrigacoes.encerrada:
         return Acao(
-            obrigacoes.frase_de_estado,
+            atendimento.titulo_do_bloco,
+            conclusao=obrigacoes.frase_de_estado,
             link=destino,
             link_rotulo=VER_COMO_FICOU,
             recurso=recurso,
@@ -1011,22 +1015,23 @@ def _acao_das_obrigacoes(inscricao, convocacao, obrigacoes, recurso):
         prazo = convocacao.vencimento
         # **Só com providência pendente** (154, FR-6209): quem já fez tudo o que a chamada pede não
         # tem o que deixar de atender, e a advertência assustava justamente essa pessoa (achado 20
-        # do estudo da jornada final). O prazo fica (FR-6208).
-        if obrigacoes.providencia_pendente:
+        # do estudo da jornada final). O prazo fica (FR-6208). A condição é a da página, que também
+        # olha o condicional e a orientação (214, FR-11819).
+        if atendimento.cabe_a_consequencia:
             consequencia = NAO_ATENDIMENTO_PODE_SER_REGISTRADO
     if obrigacoes.tarefas:
         rotulo = VER_E_CORRIGIR if obrigacoes.totais["a_corrigir"] else VER_O_QUE_FALTA
     else:
         rotulo = VER_A_CONVOCACAO
     return Acao(
-        obrigacoes.frase_de_estado,
+        atendimento.titulo_do_bloco,
         link=destino,
         link_rotulo=rotulo,
         prazo=prazo,
         aviso_de_prazo=aviso,
         consequencia=consequencia,
         recurso=recurso,
-        conclusao=obrigacoes.frase_de_conclusao,
+        conclusao=obrigacoes.frase_de_conclusao or " ".join(atendimento.frases),
         opcional=obrigacoes.frase_do_opcional,
         **secundaria,
     )
@@ -1046,7 +1051,7 @@ def _acao_da_convocacao(inscricao, convocacao, estado, atendimento, recurso):
     """
     destino = reverse("portal:convocacao", args=[inscricao.id])
     prazo, aviso = None, ""
-    if atendimento.aberta:
+    if atendimento.aberta and atendimento.situacao != da_pagina.NADA_A_FAZER:
         if estado == convocacao_nomes.CONVOCADO_PRAZO_NAO_INICIADO:
             from processo_seletivo.convocacao.application.selectors import canal_de
 
@@ -1073,14 +1078,18 @@ def _acao_da_convocacao(inscricao, convocacao, estado, atendimento, recurso):
         }
     if atendimento.situacao == da_pagina.TAREFA_NO_GPS:
         return Acao(
-            PREENCHER_REQUERIMENTO,
+            atendimento.titulo_do_bloco,
             link=atendimento.acao.destino,
             link_rotulo=atendimento.acao.rotulo,
             **comum,
         )
-    if atendimento.situacao == da_pagina.PARTE_FEITA:
+    if atendimento.situacao in (
+        da_pagina.PARTE_FEITA,
+        da_pagina.NADA_A_FAZER,
+        da_pagina.RECEBIDA,
+    ):
         return Acao(
-            NADA_POR_ENQUANTO,
+            atendimento.titulo_do_bloco,
             link=destino,
             link_rotulo=VER_A_CONVOCACAO,
             conclusao=" ".join(atendimento.frases),
@@ -1089,11 +1098,20 @@ def _acao_da_convocacao(inscricao, convocacao, estado, atendimento, recurso):
     # O endereço está na página; aqui, com quem falar, como na chamada com documento (FR-3748).
     contato = "" if atendimento.aberta else f"{atendimento.contato} o atendimento."
     return Acao(
-        " ".join((*atendimento.frases, *((contato,) if contato else ()))),
+        atendimento.titulo_do_bloco,
+        conclusao=" ".join((*atendimento.frases, *((contato,) if contato else ()))),
         link=destino,
-        link_rotulo=VER_COMO_ATENDER if atendimento.aberta else VER_COMO_FICOU,
+        link_rotulo=_rotulo_do_caminho(atendimento),
         **comum,
     )
+
+
+def _rotulo_do_caminho(atendimento):
+    if not atendimento.aberta:
+        return VER_COMO_FICOU
+    # O trecho está só na página, e *"ver como atender"* suporia que há o que fazer (214, FR-11820).
+    so_o_edital = atendimento.situacao == da_pagina.SO_NO_EDITAL and atendimento.trechos
+    return VER_O_TRECHO if so_o_edital else VER_COMO_ATENDER
 
 
 def _linha_da_convocacao(convocacao, perfil, cartoes):

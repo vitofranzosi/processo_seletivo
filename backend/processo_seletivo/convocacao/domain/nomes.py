@@ -255,6 +255,14 @@ CONVOCACAO_DESFECHADA = "convocacao_desfechada"
 # A publicação do GPS que convocou é o ato, e o prazo corre dela: outro registro a trocaria.
 CONVOCACAO_PUBLICADA_NO_GPS = "convocacao_publicada_no_gps"
 
+# --- O que houve com o aviso por e-mail da convocação publicada (214, FR-11848) ------------------
+# Gravado com a comunicação: a ausência do aviso não diz por quê, e há três ausências legítimas.
+AVISO_CRIADO = "CRIADO"
+AVISO_FALHOU = "FALHOU"
+AVISO_DISPENSADO = "DISPENSADO"
+AVISO_DESLIGADO = "DESLIGADO"
+SITUACOES_DO_AVISO = (AVISO_CRIADO, AVISO_FALHOU, AVISO_DISPENSADO, AVISO_DESLIGADO)
+
 # **Por que a apuração seguinte não saiu junto com o desfecho** (`D-005` da `050`). Não são recusas:
 # o desfecho está gravado, e o que se diz é por que o número novo continua sendo ato da ocupação.
 OUTRA_CAUSA_DE_OBSOLESCENCIA = "outra_causa_de_obsolescencia"
@@ -284,9 +292,14 @@ DOCUMENTOS_PARA_CONFERIR = "PARA_CONFERIR"
 DOCUMENTOS_COM_PENDENCIA = "COM_PENDENCIA"
 DOCUMENTOS_AGUARDANDO = "AGUARDANDO_DOCUMENTACAO"
 DOCUMENTOS_PRONTA = "PRONTA_PARA_DECIDIR"
+# Os documentos são apresentados fora do portal, e o sistema não os acompanha (217, FR-12057).
+DOCUMENTOS_FORA_DO_PORTAL = "FORA_DO_PORTAL"
 
 # Recusas.
 DOCUMENTOS_NAO_CONFERIDOS = "documentos_nao_conferidos"
+DOCUMENTO_NAO_E_ENVIADO_PELO_PORTAL = "documento_nao_e_enviado_pelo_portal"
+RECEBIMENTO_FORA_DA_ENTREGA_PESSOAL = "recebimento_fora_da_entrega_pessoal"
+NADA_A_RECEBER = "recebimento_sem_documento"
 # A lista da chamada não tem o que a versão dela pede à pessoa — defeito do registro, e não
 # pendência de quem foi convocado.
 LISTA_DA_CONVOCACAO_INCOMPLETA = "lista_da_convocacao_incompleta"

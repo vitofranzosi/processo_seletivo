@@ -18,8 +18,9 @@ Funções puras: quem lê o banco é `convocacao/application/resposta.py`.
 from dataclasses import dataclass
 
 from processo_seletivo.convocacao.domain import nomes
+from processo_seletivo.convocacao.domain import orientacao as da_orientacao
 
-# --- As seis situações, na ordem em que se decidem (data-model) ----------------------------------
+# --- As sete situações, na ordem em que se decidem (data-model) ----------------------------------
 
 ENVIOU = "ENVIOU"
 NA_COMISSAO = "NA_COMISSAO"
@@ -27,12 +28,16 @@ INDETERMINADA = "INDETERMINADA"
 SEM_RESPOSTA = "SEM_RESPOSTA"
 ATENDIDA = "ATENDIDA"
 SEM_EXIGENCIA = "SEM_EXIGENCIA"
+# A comissão disse, ao convocar, que não havia nada a fazer (214, FR-11882).
+NADA_A_ATENDER = "NADA_A_ATENDER"
 
 #: As que recusam o não atendimento registrado um a um: a pessoa respondeu, ou é a comissão que deve
 #: algo (FR-11520). Nenhuma ciência dispensa — foi a decisão do usuário na aprovação da `211`.
-RECUSAM_O_NAO_ATENDIMENTO = (ENVIOU, NA_COMISSAO, ATENDIDA)
+RECUSAM_O_NAO_ATENDIMENTO = (ENVIOU, NA_COMISSAO, ATENDIDA, NADA_A_ATENDER)
 #: As em que o GPS não tem o que olhar: o registro depende do que se verificou fora dele (FR-11522).
 PEDEM_OS_OUTROS_CANAIS = (INDETERMINADA, SEM_EXIGENCIA)
+#: As orientações que mandam a pessoa atender fora daqui (214, FR-11879).
+POR_OUTRO_MEIO = (da_orientacao.PRESENCIAL, da_orientacao.OUTRO_CANAL)
 
 # --- O requerimento, como a comissão o vê (FR-11536) ---------------------------------------------
 
@@ -86,6 +91,15 @@ class Resposta:
     situacao: str
     documentos: object
     requerimento: Requerimento = SEM_REQUERIMENTO
+    #: O tipo da orientação do ato (`domain/orientacao.py`), vazio sem ela (214).
+    orientacao: str = ""
+    #: Como se atende a esta chamada (217, `domain/forma_de_atender.py`).
+    atendimento: object = None
+
+    @property
+    def atende_por_outro_meio(self):
+        """Indeterminada porque a comissão mandou atender fora daqui, e não por falha na lista."""
+        return self.situacao == INDETERMINADA and self.orientacao in POR_OUTRO_MEIO
 
     @property
     def entra_no_lote(self):
@@ -98,6 +112,9 @@ class Resposta:
     @property
     def por_apresentar(self):
         """Os obrigatórios que não chegaram e de que se sabe que eram devidos."""
+        if not getattr(self.documentos, "recebe_arquivo", True):
+            # O que se entrega fora do portal não "falta": o sistema não o acompanha (217).
+            return []
         return [
             lido
             for lido in self.documentos.pedidos
@@ -128,7 +145,8 @@ class Resposta:
         Só quando nada mais falta: havendo item sabidamente devido, o caso já tem nome.
         """
         return (
-            not self.por_apresentar
+            getattr(self.documentos, "recebe_arquivo", True)
+            and not self.por_apresentar
             and not self.desconformes
             and not self.requerimento.falta_na_chamada
             and any(
@@ -180,16 +198,34 @@ def _devido(lido):
     return lido.estado == nomes.ITEM_A_APRESENTAR and not lido.condicional
 
 
-def derivar(documentos, requerimento=SEM_REQUERIMENTO, *, lista_completa=True):
+def derivar(
+    documentos,
+    requerimento=SEM_REQUERIMENTO,
+    *,
+    lista_completa=True,
+    orientacao="",
+    atendimento=None,
+):
     """A situação da resposta, pela primeira condição que vale (data-model)."""
     return Resposta(
-        situacao=_situacao(documentos, requerimento, lista_completa=lista_completa),
+        situacao=_situacao(
+            documentos, requerimento, lista_completa=lista_completa, orientacao=orientacao
+        ),
         documentos=documentos,
         requerimento=requerimento,
+        orientacao=orientacao,
+        atendimento=atendimento,
     )
 
 
-def _situacao(documentos, requerimento, *, lista_completa):
+def _situacao(documentos, requerimento, *, lista_completa, orientacao):
+    recebimento = getattr(documentos, "recebimento", None)
+    if recebimento is not None:
+        # A comissão registrou a entrega (217, FR-12066): houve resposta, e nada cabe ao lote.
+        com_pendencia = any(lido.estado == nomes.ITEM_PENDENTE for lido in documentos.pedidos)
+        if com_pendencia or requerimento.falta_na_chamada:
+            return ENVIOU
+        return NA_COMISSAO if documentos.aguardando_conferencia else ATENDIDA
     if documentos.houve_apresentacao or requerimento.nesta_chamada:
         return ENVIOU
     if documentos.aguardando_conferencia:
@@ -198,15 +234,21 @@ def _situacao(documentos, requerimento, *, lista_completa):
         return NA_COMISSAO
     if not lista_completa:
         return INDETERMINADA
+    if not getattr(documentos, "recebe_arquivo", True):
+        # **O sistema não vê a entrega** (217, FR-12054), nem com o Requerimento por enviar: quem
+        # levou os documentos ao balcão atendeu, e o lote tiraria a vaga dessa pessoa.
+        return INDETERMINADA
     if requerimento.falta_na_chamada or any(_devido(lido) for lido in documentos.pedidos):
-        return SEM_RESPOSTA
+        # **Quem foi mandado a outro lugar pode ter ido** (214, FR-11879): o que falta aqui não
+        # prova que não atendeu. Só isto muda; o que protege a pessoa continua na frente.
+        return INDETERMINADA if orientacao in POR_OUTRO_MEIO else SEM_RESPOSTA
     if documentos.pendencias_para_incluir:
         # O que sobra em aberto é da comissão: o condicional que ninguém disse se é devido, e o
         # "não se aplica" registrado sem condição publicada (131, FR-4470), que ela precisa refazer.
         return NA_COMISSAO
     if requerimento.pedido_na_chamada or any(lido.obrigatorio for lido in documentos.pedidos):
         return ATENDIDA
-    return SEM_EXIGENCIA
+    return NADA_A_ATENDER if orientacao == da_orientacao.NADA_A_FAZER else SEM_EXIGENCIA
 
 
 __all__ = [
@@ -215,6 +257,7 @@ __all__ = [
     "ENVIADO",
     "ENVIOU",
     "INDETERMINADA",
+    "NADA_A_ATENDER",
     "NAO_COMECADO",
     "NA_COMISSAO",
     "PEDEM_OS_OUTROS_CANAIS",

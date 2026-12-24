@@ -470,7 +470,7 @@ class TestConvocacaoAberta:
         lido = texto(bloco)
 
         assert "Convocado" in lido
-        assert situacao.PREENCHER_REQUERIMENTO in lido
+        assert o_que_fazer.PREENCHER_E_ENVIAR in lido
         destino = reverse("portal:requerimento", args=[pessoa.id])
         assert f'href="{destino}">Preencher o Requerimento de Matrícula</a>' in bloco
         assert f"Prazo desta convocação: até {vencimento.strftime('%d/%m/%Y')}" in lido
@@ -542,7 +542,7 @@ class TestConvocacaoAberta:
 
         lido = texto(topo(acompanhamento(client, pessoa)))
 
-        assert o_que_fazer.SEM_PEDIDO_NO_GPS_NEM_PRAZO.rstrip(".") in lido
+        assert o_que_fazer.SEM_PEDIDO.rstrip(".") in lido
         assert "atrícula" not in lido
         assert "ontrata" not in lido
 

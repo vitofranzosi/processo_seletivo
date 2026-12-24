@@ -292,6 +292,9 @@ Cada caso abaixo é requisito, e entra na verificação como os `FR-`.
   exemplo, *"item 7.2 do Edital"*). Sem ela, a confirmação MUST ser recusada (`veiculo_nao_declarado`)
   sem gravar nada. A declaração MUST ser gravada no ato e na trilha, e MUST NOT ser pedida nem gravada
   quando nenhuma pessoa tiver efeito *convoca* (1ª decisão).
+  *(Emendada em 2026-12-23 pela [`217`](../217-comunicacao-e-atendimento-da-convocacao/spec.md), que vigora
+  com a implementação dela; o texto acima é a redação anterior.)* A declaração do veículo é escrita pelo
+  sistema, com a seção e a versão, quando o Edital declara o lugar (FR-12039).
 - **FR-5704**: MUST NOT entrar como *convoca* a convocação: com desfecho; com emissão em estado
   indeterminado; cuja forma citada não seja a publicação; ou cujo vencimento preceda o instante da
   publicação. A prévia MUST dizer quantas ficaram fora e por quê, com o caminho de cada correção.
@@ -331,6 +334,10 @@ Cada caso abaixo é requisito, e entra na verificação como os `FR-`.
   documental (3ª decisão). A página e o documento MUST ler os mesmos campos. *(Acréscimo de
   2026-12-22)* O nome MUST ser gravado no conteúdo do ato em maiúsculas, com a acentuação preservada,
   como a FR-018 da `017`; o ato publicado antes continua como saiu (`doc/decisao-nomes-em-maiusculas-nas-publicacoes-2026-12-22.md`).
+
+  **Acréscimo da `214` (2026-12-23, Entrega C).** Por grupo, o conteúdo público traz também **como atender**, a orientação de atendimento do ato (FR-11876 da
+  `214`), quando há uma. É a versão 2 do conteúdo; a versão 1 continua lida sem ela, com os mesmos bytes.
+
 - **FR-5713**: O cabeçalho MUST identificar a unidade (o cabeçalho do ato, como estava no dia), o
   Edital por número e ano, o título do Processo, o número da publicação, a data e a hora, e a
   autoridade signatária.
@@ -339,6 +346,9 @@ Cada caso abaixo é requisito, e entra na verificação como os `FR-`.
   protocolo desempatando. *(Explicitada em 12/11/2026, depois da demonstração no cenário C10.)* As
   convocadas num mesmo gesto nascem no mesmo instante, e a ordem entre elas é a da fila — a posição
   na classificação que a convocação citou —, antes do protocolo.
+
+  **Acréscimo da `214` (2026-12-23, Entrega C).** No mesmo recorte, orientações de atendimento diferentes formam grupos diferentes, na ordem dos atos.
+
 - **FR-5715**: O vencimento MUST ser dito uma vez no grupo quando for o mesmo para todos, e na linha de
   cada pessoa quando não for. Sem vencimento, MUST dizer que o prazo é o estabelecido no Edital, sem
   data.
@@ -346,6 +356,10 @@ Cada caso abaixo é requisito, e entra na verificação como os `FR-`.
   texto livre da comissão: as providências — documentos, envio e acompanhamento — estão na Área do
   candidato; estar na relação não significa documentação aceita nem matrícula concluída; e, quando o
   Edital pede o Requerimento de Matrícula na convocação, que ele também está lá.
+
+  **Acréscimo da `214` (2026-12-23, Entrega C).** A orientação de atendimento é texto da comissão, e não orientação geral: MUST ser dita à parte, uma vez por
+  grupo, depois de conferida como sairá (FR-11877 da `214`).
+
 - **FR-5717**: A convocação que corrige outra já divulgada numa publicação anterior MUST vir marcada
   *"corrige a convocação divulgada na ‹N›ª publicação"*, sem o motivo da correção.
 

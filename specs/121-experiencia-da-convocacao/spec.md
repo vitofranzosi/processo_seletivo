@@ -407,8 +407,14 @@ Cada caso abaixo é requisito, e entra na verificação como os `FR-`.
   comunicação não enviada, o cartão diz só a frase da FR-3749 da `118`; sem vencimento, só a frase da
   FR-3737 da `118` para esse caso. A correção é dita no próprio cartão (FR-3869). O cartão MUST NOT
   encolher a tipografia em tela estreita: a primeira tela cabe pela ordem, e não pelo tamanho (D-006).
-- **FR-3862**: O **resumo do que falta** MUST ser a frase da linha 4 da FR-3730 da `118` (*"Você ainda
-  precisa ‹tarefas›."*, na ordem da FR-3726); sem tarefa, a frase de conclusão da FR-3728 da `118`.
+- **FR-3862** *(revista pela `214` em 2026-12-23, na Entrega A2, que vigora com a implementação dela — a redação anterior está ao fim desta alínea)*:
+  O que falta MUST ser o **título** do bloco *o que fazer*, na ordem da FR-3726 da `118`: *"Corrigir 1 documento e
+  enviar 2 documentos"* (FR-11816 da `214`). MUST NOT haver frase que o repita. Sem tarefa, a frase de conclusão da
+  FR-3728 da `118` vem abaixo do título.
+
+  > **Redação anterior à `214`, preservada:**
+  > O **resumo do que falta** MUST ser a frase da linha 4 da FR-3730 da `118` (*"Você ainda precisa ‹tarefas›."*, na
+  > ordem da FR-3726); sem tarefa, a frase de conclusão da FR-3728 da `118`.
 - **FR-3863**: Com tarefa, a **ação principal** MUST ser **um** link, *"Ver o que preciso fazer"*,
   que leva à **primeira tarefa na ordem da FR-3726 da `118`** — a pendente antes da que falta, e o
   Requerimento quando ele for a única. Ela MUST ser o primeiro controle do conteúdo da página depois
@@ -622,6 +628,12 @@ Cada caso abaixo é requisito, e entra na verificação como os `FR-`.
 
   Os primeiros caracteres do assunto MUST trazer a instituição, a palavra "Convocação" e o Edital,
   nessa ordem.
+
+  **Acréscimo da `214` (2026-12-23, Entrega C).** Sem documento nem Requerimento pedido, a frase é *"Esta convocação não pede envio pelo portal. Veja na sua convocação o que o
+  Edital diz."*, e não mais *"Siga as instruções do Edital"*. Só com documento opcional, a mensagem o diz. Com orientação de atendimento, a
+  mensagem traz o que fazer, onde e quando, e remete à página para o resto; com *Nada a fazer*, nem o assunto nem o corpo falam de prazo. Sem
+  nada pedido, a ressalva é *"Esta convocação ainda não é o resultado: a comissão o registra depois."* (FR-11841 e FR-11876 da `214`).
+
 - **FR-3885**: Quando a convocação comunicada sucede outra, e alguma convocação da cadeia de
   correções dela teve mensagem **enviada com sucesso**, a mensagem MUST ser a **da correção**, modelo
   próprio:
@@ -643,6 +655,9 @@ Cada caso abaixo é requisito, e entra na verificação como os `FR-`.
   pendência, modalidade de reserva, anexo, imagem, fonte ou folha externa, pixel de rastreio,
   parâmetro de campanha, nem endereço que não seja o da convocação e o do canal de atendimento
   (6ª decisão do estudo). O identificador da inscrição só vai no link (FR-1102 da `059`).
+
+  **Acréscimo da `214` (2026-12-23, Entrega C).** A lista vale para o texto do sistema. A orientação de atendimento é da comissão, já é pública, e entra como foi escrita.
+
 - **FR-3887**: A identificação institucional MUST sair da identidade da unidade que já se resolve
   para a mensagem (a da `109` e da `110`): o nome da instituição por extenso e, abaixo, a unidade. Ela
   MUST NOT ser escrita no modelo: uma unidade sem sigla se identifica só pela instituição, como a
@@ -652,6 +667,9 @@ Cada caso abaixo é requisito, e entra na verificação como os `FR-`.
   contado do envio gravado, e não do texto (FR-269a da `019`); a contagem do retorno do envio; e a
   convocação **por publicação** sem e-mail nenhum. A FR-084 da `010` MUST continuar com quatro
   situações, e o guardião delas MUST NOT mudar.
+
+  **Acréscimo da `214` (2026-12-23, Entrega B).** A convocação por publicação continua sem **mensagem de convocação**. Ela tem o aviso complementar da `214`.
+
 - **FR-3889** *(revista em 2026-11-05, pela decisão do usuário sobre a D-009 — a redação anterior está
   ao fim desta alínea)*: A escolha entre a mensagem inicial e a da correção, e a variante de obrigação,
   MUST ser **função só de dados já gravados** no instante do envio: a lista da chamada, a política do

@@ -23,6 +23,7 @@ from django.db import models
 from django.db.models import F, Q
 
 from processo_seletivo.convocacao.domain import nomes
+from processo_seletivo.convocacao.domain import orientacao as da_orientacao
 from processo_seletivo.inscricoes.models import Inscricao
 from processo_seletivo.inscricoes.storage import ArmazenamentoPrivado
 from processo_seletivo.processos.models import Edital
@@ -80,6 +81,69 @@ class AtestadoDeFatoExterno(models.Model):
 
     def delete(self, *args, **kwargs):
         raise TypeError("AtestadoDeFatoExterno é append-only")
+
+
+class OrientacaoDeAtendimento(models.Model):
+    """Como a pessoa atende à convocação por outro meio, ou que não há nada a fazer (214, D-010).
+
+    **É do ato, e não da pessoa** (FR-11874): uma linha, citada por todas as convocações dele, e o
+    texto é público. Mudar é corrigir a convocação. **Sem linha, ninguém disse nada**, e é diferente
+    de *Nada a fazer*, que afirma (FR-11881).
+    """
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    edital = models.ForeignKey(Edital, on_delete=models.PROTECT, related_name="orientacoes")
+    perfil_id = models.UUIDField()
+    tipo = models.CharField(max_length=16, choices=list(da_orientacao.ROTULO_DO_TIPO.items()))
+    o_que_fazer = models.CharField(
+        max_length=da_orientacao.LIMITES["o_que_fazer"], blank=True, default=""
+    )
+    local = models.CharField(max_length=da_orientacao.LIMITES["local"], blank=True, default="")
+    inicio = models.DateTimeField(null=True, blank=True)
+    horario = models.CharField(max_length=da_orientacao.LIMITES["horario"], blank=True, default="")
+    o_que_levar = models.TextField(blank=True, default="")
+    outras_instrucoes = models.TextField(blank=True, default="")
+    # O Evento do prazo, de onde o local e o início podem ter vindo. Identidade publicada, sem FK.
+    evento_id = models.UUIDField(null=True, blank=True)
+    versao = models.ForeignKey(
+        VersaoConsolidada, on_delete=models.PROTECT, related_name="orientacoes"
+    )
+    criado_por = models.CharField(max_length=255)
+    criado_em = models.DateTimeField()
+
+    class Meta:
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(tipo__in=da_orientacao.TIPOS_GRAVADOS), name="ck_orientacao_tipo"
+            ),
+            models.CheckConstraint(
+                condition=~Q(tipo=da_orientacao.OUTRO_CANAL) | ~Q(o_que_fazer=""),
+                name="ck_orientacao_outro_canal_diz_o_que",
+            ),
+            models.CheckConstraint(
+                condition=~Q(tipo=da_orientacao.NADA_A_FAZER)
+                | Q(
+                    o_que_fazer="",
+                    local="",
+                    inicio__isnull=True,
+                    horario="",
+                    o_que_levar="",
+                    outras_instrucoes="",
+                ),
+                name="ck_orientacao_nada_sem_campo",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.tipo} — Perfil {self.perfil_id}"
+
+    def save(self, *args, **kwargs):
+        if not self._state.adding:
+            raise TypeError("OrientacaoDeAtendimento é append-only")
+        return super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise TypeError("OrientacaoDeAtendimento é append-only")
 
 
 class Convocacao(models.Model):
@@ -147,6 +211,15 @@ class Convocacao(models.Model):
     # aplicação a impõe. O que o banco garante é que duas chamadas da mesma pessoa no mesmo recorte
     # são chamadas **distintas**, e não uma duplicata.
     chamada = models.PositiveIntegerField(default=1)
+    # Como atender por outro meio, dito no ato (214, FR-11874). Nula em quem não a informou e em
+    # tudo o que é anterior à `214`. A sucessora cita a sua: outra linha, mesmo com o texto igual.
+    orientacao = models.ForeignKey(
+        "OrientacaoDeAtendimento",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="convocacoes",
+    )
     criado_por = models.CharField(max_length=255)
     criado_em = models.DateTimeField()
 
@@ -411,6 +484,11 @@ class ComunicacaoEmitida(models.Model):
     # versão
     # atribuída depois. Sem `CheckConstraint` de formato — ela recusaria o vazio das publicações, e
     # a forma é garantida pela função que calcula o valor e pelo teste.
+    # O que houve com o aviso por e-mail desta publicação (214, FR-11848). Vazio na mensagem
+    # individual, na chamada antiga da `184` e em tudo o que é anterior à `214`.
+    aviso_ao_candidato = models.CharField(
+        max_length=12, choices=[(s, s) for s in nomes.SITUACOES_DO_AVISO], blank=True, default=""
+    )
     modelo_da_mensagem = models.CharField(max_length=100, blank=True, default="")
 
     class Meta:
@@ -782,6 +860,9 @@ class ConferenciaDeDocumento(_AppendOnly):
         related_name="conferencias",
     )
     hash_conferido = models.CharField(max_length=64, blank=True)
+    # **Recebido no local, sem arquivo** (217, FR-12062): quem recebeu olhou o documento. A marca
+    # separa este "conforme" do que julgou um arquivo, e as duas restrições abaixo a sustentam.
+    recebido_pessoalmente = models.BooleanField(default=False)
     resultado = models.CharField(max_length=16, choices=Resultado.choices)
     motivo = models.TextField(blank=True)
     conferencia_anterior = models.ForeignKey(
@@ -804,8 +885,14 @@ class ConferenciaDeDocumento(_AppendOnly):
                 name="ck_conferencia_motivo",
             ),
             models.CheckConstraint(
-                condition=~Q(resultado="CONFORME") | Q(apresentacao__isnull=False),
+                condition=~Q(resultado="CONFORME")
+                | Q(apresentacao__isnull=False)
+                | Q(recebido_pessoalmente=True),
                 name="ck_conferencia_conforme_com_apresentacao",
+            ),
+            models.CheckConstraint(
+                condition=Q(recebido_pessoalmente=False) | Q(apresentacao__isnull=True),
+                name="ck_conferencia_pessoal_sem_arquivo",
             ),
             models.CheckConstraint(
                 condition=Q(apresentacao__isnull=True) | ~Q(hash_conferido=""),

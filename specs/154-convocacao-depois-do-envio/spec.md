@@ -270,6 +270,10 @@ Cada caso abaixo é requisito, e entra na verificação como os `FR-`.
   documento obrigatório *a corrigir*, documento obrigatório *a enviar* ou Requerimento de Matrícula
   *a preencher*. Opcional a enviar, facultativo pendente, item com a comissão e item conferido MUST
   NOT contar como providência pendente. Ela é **derivada** a cada leitura, e nunca gravada (D-001).
+
+  **Acréscimo da `214` (2026-12-23, Entrega C).** A orientação de atendimento do ato também é providência da pessoa, até o vencimento ou o desfecho, mesmo com
+  tudo enviado pelo portal (FR-11802 da `214`). *Nada a fazer* não é.
+
 - **FR-6201** *(revista pela `214` em 2026-12-23, que vigora com a implementação dela — a redação anterior está ao fim desta alínea)*:
   Na chamada vigente que **não pede documento** pelo portal (D-006):
   - **só com o Requerimento de Matrícula**: a providência pendente MUST ser o Requerimento ainda não enviado.
@@ -306,6 +310,10 @@ Cada caso abaixo é requisito, e entra na verificação como os `FR-`.
   última tarefa leva, na volta da confirmação (FR-3870 da `121`), ao título *"Acompanhe sua
   convocação"*; a pendência nova num obrigatório leva de volta a *"Você tem uma convocação!"*.
 
+  **Acréscimo da `214` (2026-12-23, Entrega C).** Com orientação de atendimento, o título continua *"Você tem uma convocação!"* depois do último envio. Com *Nada a
+  fazer*, é *"Acompanhe sua convocação"* desde o começo.
+
+
 #### C. A frase de conclusão e o próximo passo
 
 - **FR-6204**: Na chamada que pede documento, sem providência pendente e fora do caso da FR-6205 —
@@ -340,6 +348,12 @@ Cada caso abaixo é requisito, e entra na verificação como os `FR-`.
   o prazo não encerrado **e** providência pendente do candidato (FR-6200 e FR-6201). Sem providência
   pendente, nenhuma frase de consequência MUST aparecer, nem na convocação nem no acompanhamento. É
   a FR-1177 da `063`, revista.
+
+  **Acréscimo da `214` (2026-12-23, Entrega A2).** Também MUST NOT aparecer quando toda a providência pendente é documento
+  condicional ainda não apresentado (FR-11819 da `214`): o não atendimento dessa pessoa é recusado pela `211`.
+
+  **Acréscimo da `214` (2026-12-23, Entrega C).** A consequência aparece com orientação de atendimento, porque há o que atender, e nunca com *Nada a fazer* (FR-11881).
+
 - **FR-6210**: A ressalva da FR-3864 da `121` (*"Esta convocação ainda não é a matrícula…"* ou
   *"…ainda não é o resultado…"*) MUST continuar em todo estado aberto, com ou sem providência
   pendente: ela não é frase de consequência.

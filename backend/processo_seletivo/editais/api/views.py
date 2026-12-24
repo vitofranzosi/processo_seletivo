@@ -23,6 +23,15 @@ class EditalDraftView(APIView):
             # `None` quando a chave não veio, e é o que preserva o que já estava: a ausência
             # significa "este envio não fala do método comum", e não "apague-o" (030, FR-429).
             draw_method=serializer.validated_data.get("drawMethod"),
+            # Pela mesma distinção: sem a chave, o lugar da publicação fica como estava (217).
+            call_venue=(
+                {
+                    "callVenue": serializer.validated_data["callVenue"],
+                    "callVenueAddress": serializer.validated_data.get("callVenueAddress"),
+                }
+                if "callVenue" in serializer.validated_data
+                else None
+            ),
             correlation_id=request.correlation_id,
         )
         response = Response(EditalResponseSerializer(edital).data)

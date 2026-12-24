@@ -308,6 +308,9 @@ as linhas, a contagem e que nada foi gravado.
   ela, obrigatório ou facultativo, em qualquer versão e com qualquer conferência, ou um Requerimento de
   Matrícula **enviado** depois de a chamada ser praticada, inclusive a atualização dele e o que um
   rascunho sucedeu depois.
+  *(Emendada em 2026-12-23 pela [`217`](../217-comunicacao-e-atendimento-da-convocacao/spec.md), que vigora
+  com a implementação dela; o texto acima é a redação anterior.)* Conta também como resposta o recebimento
+  presencial registrado (FR-12066).
 - **FR-11502**: MUST NOT contar como envio nesta chamada: o documento aproveitado da inscrição ou de
   outra chamada; o requerimento em rascunho; e a consulta à página.
 - **FR-11503**: A pessoa *devia* algo quando há, nesta chamada, ao menos um: documento obrigatório sem
@@ -323,6 +326,11 @@ as linhas, a contagem e que nada foi gravado.
   houver documento **aproveitado** ainda sem conferência, mesmo que ela deva outro item; ou se o único item
   em aberto for documento **condicional** ainda não conferido, ou "não se aplica" registrado sem condição
   publicada (FR-4470 da `131`), que é conferência a refazer.
+
+  **Acréscimo da `214` (2026-12-23, Entrega C).** Onde a derivação concluiria que a pessoa *não respondeu*, a convocação com orientação de atender por outro meio resulta
+  *não dá para saber*, fora do lote (FR-11879 da `214`). As outras situações não mudam. Com *Nada a fazer*, a situação é nova, **nada a
+  atender** (FR-11882).
+
 - **FR-11508**: Quando a pessoa nada enviou nesta chamada, nada está em aberto e ao menos uma exigência
   obrigatória foi satisfeita, por aproveitamento ou por requerimento já enviado, a situação MUST ser
   *exigências já atendidas*. Sem exigência obrigatória nenhuma, *nada exigido pelo sistema*.
@@ -340,6 +348,13 @@ as linhas, a contagem e que nada foi gravado.
   começado e não enviado.
 - **FR-11513**: As pessoas vencidas que ficaram de fora MUST ser alcançáveis a partir da seção, cada uma
   no próprio cartão. Sem ninguém alcançado e com alguém de fora, a seção MUST aparecer sem o botão.
+
+  > **Emendado pela `216` (FR-12103, FR-12141, 23/12/2026; vigora com a implementação
+  > dela):** as vencidas que ficam de fora estão no grupo
+  > *decidir uma a uma*, cada uma com a página dela, e a conferência do lote leva a elas por razão. Sem
+  > ninguém alcançado, o grupo *sem nenhum envio* diz isso, sem botão. A
+  > redação acima fica preservada, e é a que vale até lá.
+
 - **FR-11514**: A confirmação MUST recalcular a situação de cada pessoa sob as mesmas travas que o envio
   de documento e o envio do requerimento tomam. Divergência entre o alcance confirmado e o recalculado
   MUST recusar o gesto inteiro sem gravar nada.
@@ -358,16 +373,30 @@ as linhas, a contagem e que nada foi gravado.
   clique gravava; na cópia do cenário dos 100, foram 15 desfechos irreversíveis. É a regra que a `140` deu ao
   gesto dos titulares (FR-4800).
 
+  > **Emendado pela `216` (FR-12140 a FR-12149, 23/12/2026; vigora com a implementação
+  > dela):** a conferência passa a página própria, com a lista
+  > inteira ao lado do botão, e abri-la não guarda nada, nem na sessão. A garantia é a mesma. A
+  > redação acima fica preservada, e é a que vale até lá.
+
 ### C. A decisão individual de quem está fora do lote
 
 - **FR-11520**: O não atendimento individual MUST ser recusado, sem gravar nada, quando a situação é
   *enviou algo*, *à espera da comissão* ou *exigências já atendidas*. Nenhuma ciência, confirmação ou texto
   MUST dispensar a recusa (D-005; Q-4). Vale para o desfecho raiz e para o que sucede outro.
+
+  **Acréscimo da `214` (2026-12-23, Entrega C).** A situação *nada a atender* também recusa o não atendimento, em lote e um a um.
+  *(Emendada em 2026-12-23 pela [`217`](../217-comunicacao-e-atendimento-da-convocacao/spec.md), que vigora
+  com a implementação dela; o texto acima é a redação anterior.)* Recusa também em *nada a atender*, a
+  situação do Edital que declara *Nada a fazer* (FR-12055).
+
 - **FR-11521**: A recusa, e a nota do seletor, MUST dizer o que a pessoa fez e qual decisão descreve o
   caso: conferir, aceitar ou indeferir.
 - **FR-11522**: O não atendimento individual de convocação em *nada exigido pelo sistema* ou *não dá para
   saber* MUST exigir, além do fundamento, a declaração de que os outros canais foram verificados, numa
   marca que nasce desmarcada. A situação MUST ser relida sob a trava do ato.
+  *(Emendada em 2026-12-23 pela [`217`](../217-comunicacao-e-atendimento-da-convocacao/spec.md), que vigora
+  com a implementação dela; o texto acima é a redação anterior.)* *Não dá para saber* inclui a entrega pessoal
+  e o outro canal sem registro (FR-12054).
 - **FR-11523**: A situação da resposta, e a declaração quando houver, MUST ficar na trilha do não
   atendimento e do indeferimento.
 - **FR-11524**: O indeferimento pelas pendências (FR-5800) MUST tratar o Requerimento pedido na convocação

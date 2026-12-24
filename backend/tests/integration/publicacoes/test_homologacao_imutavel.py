@@ -13,10 +13,12 @@ from processo_seletivo.publicacoes.models import Homologacao
 from tests.fixtures.edital import actor_headers, complete_draft
 from tests.fixtures.papel_de_producao import como_producao  # noqa: F401
 
+# O que se prova aqui não é como a pessoa convocada atende (217): a falta da resposta é perdoada.
 pytestmark = [
     pytest.mark.django_db,
     pytest.mark.integration,
     pytest.mark.skipif(connection.vendor != "postgresql", reason="os gatilhos são do PostgreSQL"),
+    pytest.mark.usefixtures("de_antes_da_217"),
 ]
 
 IMUTAVEL = "homologations are immutable"

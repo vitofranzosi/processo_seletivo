@@ -14,6 +14,10 @@ que impede o aviso de ser lido como o ato (FR-1257 da 066). A assinatura é a do
 {% for bloco in blocos %}{% if bloco.tipo == "lista" %}<ul class="lista">
 {% for linha in bloco.linhas %}<li class="item">{{ linha }}</li>
 {% endfor %}</ul>
+{% elif bloco.tipo == "prazo" %}<table role="presentation" cellpadding="0" cellspacing="0" border="0" class="quadro">
+<tr><td class="destaque-prazo" bgcolor="#fdf5e5"><p class="rotulo">{{ bloco.rotulo }}</p>
+<p class="prazo"><strong>{{ bloco.linhas.0 }}</strong></p></td></tr>
+</table>
 {% elif bloco.tipo == "acao" %}{% for linha in bloco.linhas %}<p class="texto">{{ linha }}</p>
 {% endfor %}{% include "correio/_botao.html" with endereco=bloco.endereco rotulo=bloco.rotulo %}
 {% else %}<p class="texto">{% for linha in bloco.linhas %}{{ linha|urlize }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</p>

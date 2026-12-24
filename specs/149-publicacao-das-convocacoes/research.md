@@ -59,7 +59,7 @@ Retificação e texto no Edital, e duplicaria a regra do prazo e da visibilidade
 `veiculo` em `ComunicacaoEmitida`: tabela append-only compartilhada, e a informação já está no
 vínculo com o ato (`ConvocacaoPublicada.comunicacao`).
 
-**A referência gravada na nativa** é a frase *"página pública da seleção no GPS, ‹data› às ‹hora› —
+**A referência gravada na nativa** *(sem "no GPS" desde a `214`, FR-11823)* é a frase *"página pública da seleção no GPS, ‹data› às ‹hora› —
 ‹N›ª publicação de convocados"*. Ela satisfaz a constraint, lê-se bem depois de *"Publicada em"* no
 portal (FR-3998 da `125`), e é o que agrupa a chamada publicada nos avisos da `066` (FR-5735).
 

@@ -41,6 +41,9 @@ FORA_SESSAO = "entrada, saída e escolha de unidade da sessão"
 FORA_ASSISTENTE = "conversa com o assistente, que não é ato do certame"
 FORA_RASCUNHO = "grava rascunho, e não ato publicado"
 
+#: A tela da convocação e a página da pessoa (216): cada ato volta para onde foi praticado.
+DA_CONVOCACAO = ("interface/convocacao.html", "interface/convocacao_pessoa.html")
+
 #: rota → (forma, modelos da resposta) ou (FORA, motivo).
 INVENTARIO = {
     # Voltam à página do Edital, onde o Centro responde ao resto (FR-10007).
@@ -70,17 +73,35 @@ INVENTARIO = {
     "chamada-externa": (MARCO, ("interface/ocupacao.html",)),
     "declarar-nao-preenchida": (MARCO, ("interface/ocupacao.html",)),
     "desfazer-nao-preenchida": (MARCO, ("interface/ocupacao.html",)),
-    "convocar": (MARCO, ("interface/convocacao.html",)),
+    "convocar": (MARCO, DA_CONVOCACAO),
     "convocar-titulares": (MARCO, ("interface/convocacao.html",)),
     "nao-atendimento-dos-vencidos": (MARCO, ("interface/convocacao.html",)),
     "emitir-pendentes": (MARCO, ("interface/convocacao.html",)),
     "avisar-pendencias": (MARCO, ("interface/convocacao.html",)),
-    "desfechar": (MARCO, ("interface/convocacao.html",)),
+    "desfechar": (MARCO, DA_CONVOCACAO),
     # O registro da renúncia feita no portal, e a decisão que a torna sem efeito (208).
-    "registrar-renuncia": (MARCO, ("interface/convocacao.html",)),
-    "tornar-renuncia-sem-efeito": (MARCO, ("interface/convocacao.html",)),
-    "comunicar-convocacao": (MARCO, ("interface/convocacao.html",)),
-    "atestar": (MARCO, ("interface/convocacao.html",)),
+    "registrar-renuncia": (
+        MARCO,
+        ("interface/convocacao.html", "interface/convocacao_pessoa.html"),
+    ),
+    "tornar-renuncia-sem-efeito": (
+        MARCO,
+        ("interface/convocacao.html", "interface/convocacao_pessoa.html"),
+    ),
+    "comunicar-convocacao": (
+        MARCO,
+        ("interface/convocacao.html", "interface/convocacao_pessoa.html"),
+    ),
+    # O aviso que não saiu, reenviado na página da pessoa (214).
+    "reenviar-aviso-da-convocacao": (
+        MARCO,
+        ("interface/convocacao.html", "interface/convocacao_pessoa.html"),
+    ),
+    "registrar-recebimento": (
+        MARCO,
+        ("interface/convocacao.html", "interface/convocacao_pessoa.html"),
+    ),
+    "atestar": (MARCO, DA_CONVOCACAO),
     # O ato deixa trabalho na mesma tela: a frase, o "Em seguida" e a volta (FR-10002, FR-10013).
     "distribuicao": (BLOCO, ("interface/distribuicao.html",)),
     "distribuicao-remover": (BLOCO, ("interface/distribuicao.html",)),
@@ -236,7 +257,10 @@ def rotas_com_post():
 
 
 def _texto_do_modelo(nome):
-    return Path(get_template(nome).origin.name).read_text(encoding="utf-8")
+    texto = Path(get_template(nome).origin.name).read_text(encoding="utf-8")
+    # A convocação e a página da pessoa dizem o resultado do ato pelo mesmo parcial (216).
+    comum = "interface/_resultado_do_ato.html"
+    return texto + _texto_do_modelo(comum) if comum in texto else texto
 
 
 def test_toda_rota_que_aceita_post_esta_no_inventario():

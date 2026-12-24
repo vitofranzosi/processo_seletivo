@@ -21,6 +21,7 @@ from django.db.models import Max
 
 from processo_seletivo.convocacao.domain import documentos as dominio
 from processo_seletivo.convocacao.domain import nomes, prazo
+from processo_seletivo.convocacao.domain.forma_de_atender import forma_declarada
 from processo_seletivo.convocacao.models import (
     ApresentacaoDeDocumento,
     ConferenciaDeDocumento,
@@ -32,6 +33,9 @@ from processo_seletivo.editais.domain.documentos import (
     aplicabilidade,
     condicao_de,
     modelo_do_requisito,
+)
+from processo_seletivo.publicacoes.domain.vocabulario_da_regra import (
+    ATENDEM_FORA_DO_PORTAL,
 )
 from processo_seletivo.shared.api.problems import DomainError
 
@@ -319,6 +323,11 @@ class ItemLido:
         return self.item.situacao == dominio.OBRIGATORIO
 
     @property
+    def recebido_no_local(self):
+        """Conforme por quem o recebeu em mãos, sem arquivo (217, FR-12062)."""
+        return self.estado == nomes.ITEM_CONFORME and self.conferencia.recebido_pessoalmente
+
+    @property
     def condicao(self):
         """A condição de exigência publicada na versão da lista, ou `None` (131, FR-4459).
 
@@ -383,13 +392,67 @@ class LeituraDocumental:
     itens: list = field(default_factory=list)
     estado: str = nomes.DOCUMENTOS_SEM_EXIGENCIA
     chamada_id: object = None
+    #: O portal recebe os documentos desta chamada (217, FR-12051). **Exigir não é receber
+    #: arquivo**: a lista é a mesma, e quem a lê pergunta aqui antes de dizer *"falta enviar"*.
+    recebe_arquivo: bool = True
 
     @property
     def pedidos(self):
         return [lido for lido in self.itens if lido.item.situacao != dominio.NAO_SE_APLICA]
 
     @property
+    def recebimento(self):
+        """A última conferência do recebimento pessoal, ou `None` sem registro (217, FR-12062)."""
+        registros = [
+            lido.conferencia
+            for lido in self.pedidos
+            if lido.conferencia is not None and lido.conferencia.recebido_pessoalmente
+        ]
+        return max(registros, key=lambda c: (c.conferido_em, str(c.id))) if registros else None
+
+    @property
+    def falta_receber(self):
+        """Os exigidos de todos que ninguém registrou."""
+        return [
+            lido
+            for lido in self.pedidos
+            if lido.obrigatorio and not lido.condicional and lido.estado == nomes.ITEM_A_APRESENTAR
+        ]
+
+    @property
+    def entrega_registrada(self):
+        """A comissão registrou tudo o que é de todos, e nada ficou por levar (217, FR-12065)."""
+        return (
+            self.recebimento is not None
+            and not self.falta_receber
+            and not any(lido.estado == nomes.ITEM_PENDENTE for lido in self.pedidos)
+        )
+
+    @property
+    def a_receber(self):
+        """O que se entrega no local: o que o formulário lista (217, FR-12060).
+
+        O aproveitado da inscrição se confere pelo arquivo (FR-12058) e fica fora — **menos o que a
+        comissão recusou**: a pessoa leva outro, e só por aqui dá para dizer que ele chegou.
+        """
+        return [
+            lido
+            for lido in self.pedidos
+            if not lido.apresentacoes
+            or lido.estado == nomes.ITEM_PENDENTE
+            or lido.recebido_no_local
+        ]
+
+    @property
     def pendencias_para_incluir(self):
+        if not self.recebe_arquivo:
+            # O que se entrega fora do portal não espera conferência (217, FR-12053): só impede o
+            # que alguém registrou que faltou.
+            return [
+                lido
+                for lido in self.pedidos
+                if lido.obrigatorio and lido.estado == nomes.ITEM_PENDENTE
+            ]
         return [
             lido
             for lido in self.pedidos
@@ -477,7 +540,8 @@ class LeituraDocumental:
         """
         if respondeu is None:
             respondeu = self.houve_apresentacao
-        apresentou = prazo_decorrido and respondeu
+        # Fora do portal, "não apresentado" seria falso: ninguém viu a entrega (217, FR-12057).
+        apresentou = prazo_decorrido and respondeu and self.recebe_arquivo
         return [
             lido
             for lido in self.pedidos
@@ -514,6 +578,11 @@ class LeituraDocumental:
             for lido in self.pendencias_para_incluir
         ]
         return dominio.fundamento_das_pendencias(pendentes)
+
+
+def recebe_arquivo(versao, perfil_id):
+    """Se o portal recebe os documentos da convocação deste Perfil, nesta versão (217, FR-12051)."""
+    return forma_declarada(versao.content, perfil_id) not in ATENDEM_FORA_DO_PORTAL
 
 
 def leituras_por_chamada(raizes, *, decididas=frozenset()):
@@ -565,6 +634,11 @@ def leituras_por_chamada(raizes, *, decididas=frozenset()):
                 modelo=modelo_do_requisito(item.versao.content, requisito),
             )
         )
+    # A forma de atender sai da versão que os itens já trouxeram: sem item, não há o que receber.
+    recebe = {raiz.id: True for raiz in raizes}
+    perfis = {raiz.id: raiz.perfil_id for raiz in raizes}
+    for item in itens:
+        recebe[item.chamada_id] = recebe_arquivo(item.versao, perfis[item.chamada_id])
     leituras = {}
     for raiz in raizes:
         lidos = sorted(por_chamada[raiz.id], key=lambda lido: lido.requisito.get("order", 0))
@@ -576,8 +650,18 @@ def leituras_por_chamada(raizes, *, decididas=frozenset()):
                 for lido in lidos
             ],
             decidida=raiz.id in decididas,
+            recebe_arquivo=recebe[raiz.id],
         )
-        leituras[raiz.id] = LeituraDocumental(itens=lidos, estado=estado, chamada_id=raiz.id)
+        leituras[raiz.id] = LeituraDocumental(
+            itens=lidos, estado=estado, chamada_id=raiz.id, recebe_arquivo=recebe[raiz.id]
+        )
+        if (
+            estado == nomes.DOCUMENTOS_FORA_DO_PORTAL
+            and leituras[raiz.id].recebimento is not None
+            and not leituras[raiz.id].falta_receber
+        ):
+            # Recebido o que é de todos: o condicional que ninguém marcou não é espera de ninguém.
+            leituras[raiz.id].estado = nomes.DOCUMENTOS_PRONTA
     return leituras
 
 
@@ -665,6 +749,15 @@ def apresentar(*, identidade, inscricao_id, item_id, arquivo, nome_original, cor
         from processo_seletivo.convocacao.application.renuncia import recusar_envio
 
         recusar_envio(inscricao.id)
+        # **O que se entrega fora daqui não se recebe aqui** (217, FR-12051): a tela não oferece o
+        # envio, e isto é para a requisição antiga e para o endereço digitado.
+        if not recebe_arquivo(item.versao, item.chamada.perfil_id):
+            raise DomainError(
+                nomes.DOCUMENTO_NAO_E_ENVIADO_PELO_PORTAL,
+                "Este documento não é enviado pelo portal. Veja na sua convocação onde e até "
+                "quando apresentá-lo.",
+                409,
+            )
         julgado = dominio.estado_do_item(
             list(item.apresentacoes.order_by("numero")),
             list(item.conferencias.order_by("conferido_em", "id")),
@@ -874,6 +967,14 @@ def conferir(
             )
         apresentacoes = list(item.apresentacoes.order_by("numero"))
         atual = apresentacoes[-1] if apresentacoes else None
+        if atual is None and not recebe_arquivo(item.versao, item.chamada.perfil_id):
+            # **Só o aproveitado da inscrição se confere por aqui** (217, FR-12058): o que se
+            # entrega no balcão não tem arquivo a julgar.
+            raise DomainError(
+                nomes.DOCUMENTO_NAO_E_ENVIADO_PELO_PORTAL,
+                "Este documento é apresentado fora do portal, e não há arquivo a conferir.",
+                409,
+            )
         # **Sem versão indicada, a julgada é a vigente**: uma pendência sem apresentação, sobre um
         # item que tem arquivo, faria o estado derivado ler "complementado" sem que nada tivesse
         # chegado depois dela.

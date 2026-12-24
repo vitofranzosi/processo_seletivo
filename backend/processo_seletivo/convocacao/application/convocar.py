@@ -25,9 +25,11 @@ from processo_seletivo.comissoes.application import comando_de_comissao
 from processo_seletivo.comissoes.application.comissao import identificador
 from processo_seletivo.convocacao.application import grupos as grupos_da_convocacao
 from processo_seletivo.convocacao.application import selectors
+from processo_seletivo.convocacao.application.orientacao import gravar as gravar_orientacao
 from processo_seletivo.convocacao.domain import especie as especie_da_posicao
 from processo_seletivo.convocacao.domain import fila, nomes
 from processo_seletivo.convocacao.domain import fundamento as fundamentar
+from processo_seletivo.convocacao.domain import orientacao as da_orientacao
 from processo_seletivo.convocacao.models import Convocacao
 from processo_seletivo.ocupacao.domain.apuracao import chave_da_inscricao
 from processo_seletivo.processos.models import Edital
@@ -62,6 +64,7 @@ def convocar(
     ao_gravar=None,
     instante_do_provimento=None,
     marca_do_pedido=None,
+    orientacao=None,
 ):
     """Pratica a convocação e devolve o que ela declarou. Recusa antes de gravar qualquer coisa.
 
@@ -97,6 +100,8 @@ def convocar(
         # recebe `idempotency_conflict`, como em todo comando.
         payload["corrige"] = str(correcao["convocacao_id"])
         payload["previa"] = correcao["assinatura"]
+    if orientacao is not None:
+        payload["orientacao"] = da_orientacao.texto_assinado(orientacao)
     with comando_de_comissao(
         actor=actor,
         processo_id=processo_id,
@@ -155,12 +160,18 @@ def convocar(
             motivo=motivo,
             justifica_precedencia=justifica_precedencia,
             correcao=correcao,
+            vencimento=vencimento,
+            orientacao=orientacao,
         )
         especie = verificada.especie
         contexto = verificada.contexto
         apuracao = verificada.apuracao
         anterior = verificada.anterior
         texto_do_motivo = verificada.motivo
+        if orientacao is None and anterior is not None:
+            # **Quem corrige sem falar da orientação a mantém** (214, FR-11874). Apagá-la é
+            # dizer isso, com ela em branco; `None` é não ter dito nada.
+            orientacao = da_orientacao.de_registro(anterior.orientacao)
         if fundamento_por_especie is not None:
             texto_do_fundamento = fundamento_por_especie(especie, apuracao)
         if marca_do_pedido is None:
@@ -176,6 +187,10 @@ def convocar(
             if anterior is not None
             else _proxima_chamada(contexto, inscricao=inscricao)
         )
+        from processo_seletivo.convocacao.application.documentos import raiz_da_chamada
+
+        # A forma de atender é a da raiz da chamada, na versão e na espécie dela (217, FR-12037).
+        raiz = raiz_da_chamada(anterior) if anterior is not None else None
         convocacao = Convocacao(
             edital=edital,
             perfil_id=perfil,
@@ -192,6 +207,19 @@ def convocar(
             convocacao_anterior=anterior,
             motivo_da_sucessao=texto_do_motivo if anterior is not None else "",
             chamada=chamada,
+            orientacao=gravar_orientacao(
+                orientacao,
+                edital=edital,
+                perfil_id=perfil,
+                versao=verificada.versao,
+                vencimento=vencimento,
+                inscricoes=[inscricao],
+                regulariza=(raiz.especie if raiz is not None else especie)
+                == nomes.PARA_REGULARIZAR,
+                actor=actor,
+                agora=ctx.now,
+                conteudo_da_raiz=raiz.versao.content if raiz is not None else None,
+            ),
             criado_por=str(getattr(actor, "subject", actor)),
             criado_em=ctx.now,
         )
@@ -245,6 +273,8 @@ def verificar_chamada(
     motivo="",
     justifica_precedencia=False,
     correcao=None,
+    vencimento=None,
+    orientacao=None,
 ):
     """As recusas da chamada individual pela leitura do recorte, na ordem do comando (152, R-004).
 
@@ -320,6 +350,8 @@ def verificar_chamada(
             inscricao=inscricao,
             anterior=anterior,
             nomeada_id=correcao["convocacao_id"],
+            vencimento=vencimento,
+            orientacao=orientacao,
         )
         if not texto_do_motivo:
             raise DomainError(
@@ -539,7 +571,9 @@ def _quando(instante):
     return timezone.localtime(instante).strftime("%d/%m/%Y às %Hh%M")
 
 
-def _conferir_a_nomeada(contexto, *, inscricao, anterior, nomeada_id):
+def _conferir_a_nomeada(
+    contexto, *, inscricao, anterior, nomeada_id, vencimento=None, orientacao=None
+):
     """A convocação que o formulário corrige ainda é a que está em aberto (120, `FR-3843`).
 
     **Sem esta conferência, o formulário velho praticaria outro ato.** O comando corrige a
@@ -585,11 +619,18 @@ def _conferir_a_nomeada(contexto, *, inscricao, anterior, nomeada_id):
             else "Esta convocação não está mais em aberto. Nada foi gravado.",
             409,
         )
-    if nomeada.vencimento is None:
+    # **Sem prazo, só a orientação se corrige** (214, FR-11874): o Edital não publica prazo, e a
+    # correção não pode criar um.
+    so_a_orientacao = (
+        vencimento is None
+        and orientacao is not None
+        and da_orientacao.mudou(nomeada.orientacao, orientacao)
+    )
+    if nomeada.vencimento is None and not so_a_orientacao:
         raise DomainError(
             nomes.CORRECAO_SEM_VENCIMENTO,
             "Esta convocação não tem vencimento, porque o Edital não publica prazo: não há prazo a "
-            "corrigir nela.",
+            "corrigir nela. O que se pode corrigir é como a pessoa atende.",
             409,
         )
 
@@ -893,6 +934,12 @@ def _auditar(
                 if precedencia_justificada
                 else ""
             )
+            + (
+                f" Orientação de atendimento: {convocacao.orientacao.get_tipo_display()} "
+                f"({convocacao.orientacao_id})."
+                if convocacao.orientacao_id
+                else ""
+            )
             + (f" {razao_adicional}" if razao_adicional else "")
         ),
         idempotency_key=idempotency_key,
@@ -924,6 +971,7 @@ def convocar_em_sequencia(
     vencimento,
     correlation_id,
     razao_adicional="",
+    orientacao=None,
 ):
     """Pratica N convocações, na ordem, **dentro da transação de quem chama** (050, `FR-860`).
 
@@ -985,6 +1033,17 @@ def convocar_em_sequencia(
     )
     praticadas = []
     _recusar_renuncia_a_espera(list(inscricoes))
+    gravada = gravar_orientacao(
+        orientacao,
+        edital=edital,
+        perfil_id=perfil_id,
+        versao=versao,
+        vencimento=vencimento,
+        inscricoes=inscricoes,
+        regulariza=False,
+        actor=actor,
+        agora=ctx.now,
+    )
     for inscricao in inscricoes:
         _recusar_quem_desistiu(contexto, inscricao)
         if _em_aberto_da_pessoa(contexto, inscricao) is not None:
@@ -1025,6 +1084,7 @@ def convocar_em_sequencia(
             corte_id=contexto["corte"].id if contexto["corte"] is not None else None,
             versao=versao,
             chamada=_proxima_chamada(contexto, inscricao=inscricao),
+            orientacao=gravada,
             criado_por=str(getattr(actor, "subject", actor)),
             criado_em=ctx.now,
         )

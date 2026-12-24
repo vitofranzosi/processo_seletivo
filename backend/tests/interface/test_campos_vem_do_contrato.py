@@ -126,10 +126,11 @@ def test_a_conta_fecha_com_a_matriz():
     porque a regra não governa mais nada (FR-9504).
     107 com a `204`: o nome, a definição e a posição do grupo de prioridade, a prioridade do marco
     e a Etapa que comprova o grupo (FR-10806).
-
+    111 com a `217`: onde a convocação é publicada e o endereço, como a pessoa convocada atende e o
+    Evento em que se atende (FR-12023).
 
     Escrito como asserção porque é a promessa que a feature faz: não "quase todos", não "os que
     importam" — todos.
     """
-    assert len(_retificaveis()) == 107
+    assert len(_retificaveis()) == 111
     assert _retificaveis() <= _oferecidos()

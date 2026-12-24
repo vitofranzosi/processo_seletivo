@@ -1,0 +1,9 @@
+/* Etapa Perfis: o que a resposta da convocação pede ou dispensa (217).
+   Só mostra e esconde: quem confere é o servidor. Sem `:has`, tudo fica à vista, com a condição no
+   rótulo de cada campo. */
+.campo:has(.como-atende option:is([value=""], [value="VIA_GPS"], [value="NOTHING"], [value="STATED_IN_CALL"]):checked) + .evento-em-que-se-atende { display: none; }
+.campo:has(#edital-callVenue option:not([value="OTHER"]):checked) + .endereco-da-convocacao { display: none; }
+form:not(:has([name$="-callForm"] option[value="PUBLICATION"]:checked)) #lugar-da-convocacao { display: none; }
+.evento-em-que-se-atende select, .como-atende { max-width: 100%; }
+/* Respiro depois do botão "Acrescentar Perfil", que não o traz. */
+#lugar-da-convocacao { margin-top: 1rem; }

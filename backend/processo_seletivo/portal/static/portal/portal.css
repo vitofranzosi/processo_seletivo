@@ -1174,7 +1174,6 @@ ul.anexos-publicados .formato{font-weight:400;opacity:.75}
 .o-que-fazer-agora>h3{margin:1rem 0 .35rem;font-size:.9375rem}
 .tarefas,.resumo-da-convocacao{margin:.25rem 0 .75rem;padding-left:1.1rem;display:grid;gap:.3rem}
 .tarefas .motivo{color:var(--texto-fraco);overflow-wrap:anywhere}
-.conclusao{font-weight:400}
 .subtitulo-do-bloco{margin:1rem 0 .5rem;font-size:.9375rem}
 .requerimento-nas-obrigacoes{margin:.75rem 0 0;overflow-wrap:anywhere}
 /* A linha do Requerimento não enviado, sem link (118, D-019) e a linha secundária do enviado
@@ -1213,7 +1212,6 @@ ul.anexos-publicados .formato{font-weight:400;opacity:.75}
 .prazo-corrigido{font-weight:600;color:var(--amarelo)}
 .data-do-prazo{font-size:1.375rem;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
 .contagem-do-prazo{color:var(--texto)}
-.resumo-da-chamada{font-weight:600;margin:0 0 .75rem}
 .acao-da-chamada{margin:0 0 .75rem}
 .ressalva{margin:0 0 .5rem}
 .titulo-do-resumo{margin:1rem 0 .35rem;font-size:1rem}
@@ -1228,14 +1226,21 @@ ul.anexos-publicados .formato{font-weight:400;opacity:.75}
    verde quando não, neutro quando se encerrou. A palavra do título diz tudo; a cor acompanha. */
 .o-que-fazer{background:var(--amarelo-fundo);border:1px solid var(--amarelo);border-left:4px solid var(--amarelo);
   border-radius:0 8px 8px 0;padding:.9rem 1rem;margin:0 0 .75rem;overflow-wrap:anywhere}
-.o-que-fazer h2{margin:0 0 .35rem;font-size:1.05rem}
+.o-que-fazer h2{margin:0 0 .6rem;font-size:1.35rem;line-height:1.25}
 .o-que-fazer p{margin:0 0 .6rem}
+/* A ação é o maior texto do bloco, e o rótulo vem acima dela, menor (214, UX-3409). */
+.o-que-fazer .rotulo-do-passo{margin:0 0 .1rem;font-size:.875rem;font-weight:600;color:var(--texto-fraco)}
+.o-que-vem-depois{margin:.75rem 0 .2rem;padding-top:.6rem;border-top:1px solid var(--borda);font-size:1rem}
 .o-que-fazer>p:last-child{margin-bottom:0}
 /* O caminho sem botão: não há o que fazer, e a pessoa só consulta. Alvo de 44 px. */
 .o-que-fazer .link-secundario{margin:0}
 .link-secundario a{display:inline-block;padding:.6rem 0;min-height:44px}
 .o-que-fazer.nada-a-fazer{background:var(--sucesso-fundo);border-color:var(--sucesso)}
 .o-que-fazer.encerrado{background:var(--branco);border-color:var(--borda);border-left-color:var(--texto-fraco)}
+/* Quando, onde e o que levar (214, FR-11876): o rótulo em cima do valor, que pode ser longo. */
+.como-atender{margin:0 0 .6rem}
+.como-atender dt{font-size:.875rem;font-weight:600;color:var(--texto-fraco)}
+.como-atender dd{margin:0 0 .5rem;max-width:var(--leitura)}
 .trecho-do-edital{margin:.5rem 0 0;border-top:1px solid var(--borda);padding-top:.25rem}
 .trecho-do-edital summary{cursor:pointer;font-weight:600;color:var(--verde-texto);padding:.6rem 0;
   min-height:44px;width:fit-content}

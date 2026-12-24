@@ -61,6 +61,7 @@ def praticar(client, acao, **campos):
     assert resposta.status_code in (200, 302), resposta.content
 
 
+@pytest.mark.usefixtures("de_antes_da_217")
 def test_a1_a5_a_quantidade_declarada_uma_vez_governa_o_documento_e_a_apuracao(
     client, seletor_ligado, edital
 ):

@@ -2,8 +2,8 @@
   <h2 id="titulo-da-situacao">Situação desta convocação</h2>
   <p class="passo-da-chamada"><span class="rotulo-do-passo">{% if linha.passo.tom == "feito" %}Situação{% else %}Próximo passo{% endif %}</span> {{ linha.passo.frase }}
     {% if linha.passo.acao == "conferir" and pode_conferir and primeiro_a_conferir %}<a class="acao acao-do-passo" href="#item-{{ primeiro_a_conferir.item.id }}">Ir ao primeiro documento a conferir</a>
-    {% elif linha.passo.acao == "desfecho" and pode_emitir %}<a class="acao acao-do-passo" href="{{ url_da_convocacao }}#convocacao-{{ convocacao.id }}">Registrar o desfecho desta convocação</a>
-    {% elif linha.passo.acao == "desfecho" or linha.passo.acao == "emitir" %}<span class="ajuda">É ato de quem conduz a convocação{% if pode_emitir %}: <a href="{{ url_da_convocacao }}#convocacao-{{ convocacao.id }}">abrir esta pessoa na convocação</a>{% endif %}.</span>{% endif %}</p>
+    {% elif linha.passo.acao == "desfecho" and pode_emitir %}<a class="acao acao-do-passo" href="{{ url_da_pessoa }}">Registrar o desfecho desta convocação</a>
+    {% elif linha.passo.acao == "desfecho" or linha.passo.acao == "emitir" %}<span class="ajuda">É ato de quem conduz a convocação{% if pode_emitir %}: <a href="{{ url_da_pessoa }}">abrir esta pessoa na convocação</a>{% endif %}.</span>{% endif %}</p>
   {% if linha.aviso %}<p class="aviso-da-pendencia">{{ linha.aviso.frase_da_pendencia }} {{ linha.aviso.frase_do_aviso }}{% if linha.aviso.oferece_o_aviso %} <a href="{{ url_da_convocacao }}#avisar-pendencias">Ir ao aviso das pessoas com documento pendente</a> <span class="ajuda">— o gesto alcança todas as pessoas com pendência deste recorte, no máximo um aviso por pessoa por dia.</span>{% endif %}</p>{% endif %}
   {% include "interface/_requerimento_da_chamada.html" with resposta=linha.resposta %}
   {% with c=leitura.contagens %}
@@ -16,6 +16,7 @@
     {% if c.nao_se_aplica %}<li><strong>{{ c.nao_se_aplica }}</strong>Não se aplica após análise</li>{% endif %}
   </ul>
   {% endwith %}
+{% if not leitura.recebe_arquivo %}<p class="nota">O Edital manda apresentar estes documentos {% if linha.resposta.atendimento.presencial %}pessoalmente{% else %}por outro canal{% endif %}. O portal não os recebe, e o aceite não depende de conferência. Só se confere aqui o que veio da inscrição.</p>{% endif %}
 <p class="aviso" role="status"><strong>{{ rotulo_documental }}</strong>{% if desfecho %} — {{ desfecho.get_especie_display }}, registrado em {{ desfecho.registrado_em|date:"d/m/Y H:i" }}{% endif %}</p>
 {% if leitura.pendencias_para_incluir and not desfecho %}
 <p class="nota">Aceite e regularização ainda não podem ser registrados: falta conferir como conforme, ou como não se aplica quando o Edital publicou a condição — {% for lido in leitura.pendencias_para_incluir %}{{ lido.nome }}{% if not forloop.last %}, {% endif %}{% endfor %}.</p>

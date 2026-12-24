@@ -287,8 +287,14 @@ Cada caso abaixo é requisito, e entra na verificação como os `FR-`.
   tela. São os campos de: complemento do fundamento na convocação dos titulares, na convocação
   individual, na convocação para regularizar e na correção da convocação; complemento do fundamento no
   não atendimento dos vencidos; fundamento do desfecho; fundamento do indeferimento pelas pendências.
+
+  **Acréscimo da `214` (2026-12-23, Entrega C).** Valem também os campos da orientação de atendimento: o que fazer, onde, horário, o que levar e outras instruções.
+
 - **FR-3992**: O aviso MUST NOT ficar só na ajuda dos leitores de tela, nem dentro de bloco recolhível:
   ele é visível ao lado do campo, sempre. É aviso de consequência, e não ajuda de preenchimento.
+
+  **Acréscimo da `214` (2026-12-23, Entrega C).** Os campos da orientação ficam num bloco que se recolhe **inteiro**: some o campo junto com a frase, e nunca só a frase.
+
 - **FR-3993** *(revista pela `156` em 2026-11-11, que vigora com a implementação dela — a redação anterior está ao fim desta alínea)*:
   Com texto digitado em algum desses campos, o formulário MUST mostrar, **antes** do botão
   que pratica o ato, a **prévia** do texto como o candidato o verá, nas duas camadas da `156`
@@ -328,6 +334,10 @@ Cada caso abaixo é requisito, e entra na verificação como os `FR-`.
 
   > *Redação aceita antes da implementação:* "Na correção da convocação, a prévia de texto MUST entrar
   > na prévia que a `120` já mostra (FR-3844 da `120`), e MUST NOT criar um segundo passo."
+
+  **Acréscimo da `214` (2026-12-23, Entrega C).** A correção que muda como a pessoa atende passa pela mesma conferência, com ou sem
+  complemento digitado.
+
 
 #### C. A palavra da comunicação é a do canal
 

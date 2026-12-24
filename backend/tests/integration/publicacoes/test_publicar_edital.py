@@ -9,6 +9,9 @@ from processo_seletivo.publicacoes.models import DocumentoPublicado, Publicacao
 from tests.fixtures.edital import actor_headers, complete_draft
 from tests.fixtures.publicacao import SIGNATORY
 
+# O que se prova aqui não é como a pessoa convocada atende (217): a falta da resposta é perdoada.
+pytestmark = pytest.mark.usefixtures("de_antes_da_217")
+
 
 def prepare_homologated(api_client, manager_headers, process_payload):
     api_client.post("/api/v1/admin/processos", process_payload, format="json", **manager_headers)

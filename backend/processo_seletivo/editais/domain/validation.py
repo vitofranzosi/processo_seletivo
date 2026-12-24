@@ -44,6 +44,7 @@ from processo_seletivo.editais.domain.calendario import (
     vencido,
 )
 from processo_seletivo.editais.domain.documentos import (
+    documentos_da_convocacao_do_perfil,
     perfis_que_o_documento_publicado_alcanca,
     problemas_da_condicao,
     problemas_do_momento,
@@ -184,6 +185,10 @@ PERFIL_PUBLICADO = (
     # da `016` previa parâmetros do gatilho. Aqui há um valor entre dois, e um objeto com uma chave
     # só seria forma sem conteúdo — mais um caminho a endereçar na Retificação, sem nada dentro.
     Campo("callForm", str, admite_nulo=True),
+    # Como a pessoa convocada atende, e o Evento (217): textos anuláveis, sempre presentes depois do
+    # degrau 32, pela mesma razão da forma de comunicar.
+    Campo("callAttendance", str, admite_nulo=True),
+    Campo("callAttendanceEventId", str, formato="uuid", admite_nulo=True),
 )
 
 # **A forma de dentro da linha É declarada**, ao contrário da de `competitionModalities`, que é a
@@ -2594,6 +2599,8 @@ def validate_for_publication(
     findings.extend(_perfil_sem_marco(snapshot, ato=ato))
     findings.extend(_perfil_sem_corte(snapshot, ato=ato))
     findings.extend(_perfil_que_corta_sem_forma_de_convocacao(snapshot, ato=ato))
+    findings.extend(_onde_a_convocacao_e_publicada(snapshot, ato=ato))
+    findings.extend(_como_a_pessoa_convocada_atende(snapshot, ato=ato))
     findings.extend(_etapa_sem_resultado(snapshot, ato=ato))
     findings.extend(_marco_sem_regra_de_corte(snapshot, ato=ato))
     findings.extend(_metodo_do_sorteio_publicavel(snapshot, ato=ato))
@@ -3304,6 +3311,152 @@ def _perfil_que_corta_sem_forma_de_convocacao(snapshot, *, ato):
                 path=f"/profiles/id={perfil.get('id', '')}/callForm",
             )
         )
+    return findings
+
+
+def _onde_a_convocacao_e_publicada(snapshot, *, ato):
+    """O lugar da publicação, quando algum Perfil convoca por publicação (217, FR-12006, FR-12011).
+
+    **A falta só impede a publicação**, pela regra da forma de comunicar: o acervo que não o diz
+    continua retificável, e quem convoca responde onde, como na `215`. O endereço que falta impede
+    as duas: declarar "outro endereço" sem dizer qual é declarar nada.
+    """
+    from processo_seletivo.publicacoes.domain.vocabulario_da_regra import (
+        FORMA_POR_PUBLICACAO,
+        LUGAR_OUTRO,
+        LUGARES_DA_CONVOCACAO,
+    )
+
+    lugar, endereco = snapshot.get("callVenue"), snapshot.get("callVenueAddress")
+    if lugar is not None and lugar not in LUGARES_DA_CONVOCACAO:
+        return [
+            _impeditivo(
+                "call_venue_unknown",
+                f"O lugar da publicação da convocação '{lugar}' não é um dos declaráveis.",
+                "/callVenue",
+            )
+        ]
+    if lugar == LUGAR_OUTRO and not str(endereco or "").strip():
+        return [
+            _impeditivo(
+                "call_venue_address_missing",
+                "Este Edital publica a convocação em outro endereço e não diz qual. Informe o "
+                "endereço oficial.",
+                "/callVenueAddress",
+            )
+        ]
+    if lugar is not None or ato != ATO_DE_PUBLICACAO:
+        return []
+    convoca_por_publicacao = any(
+        perfil.get("callForm") == FORMA_POR_PUBLICACAO and not _nenhum_marco_corta(perfil)
+        for perfil in _perfis_bem_formados(snapshot)
+    )
+    if not convoca_por_publicacao:
+        return []
+    return [
+        _impeditivo(
+            "call_venue_missing",
+            "Este Edital convoca por publicação e não diz onde. Responda na etapa Perfis de Vaga, "
+            "em Onde a convocação é publicada.",
+            "/callVenue",
+        )
+    ]
+
+
+def _como_a_pessoa_convocada_atende(snapshot, *, ato):
+    """A forma de atender, e a coerência dela com o que se pede na convocação (217, FR-12010 a 016).
+
+    **É aqui que a contradição para.** Um Edital que diz "nada a fazer" e pede um documento, ou que
+    diz "pelo GPS" e não pede nada, publicaria uma norma que a página do candidato desmente, e só
+    outra Retificação a corrigiria. A falta da resposta impede só a publicação; a contradição,
+    também a Retificação que a produziria (FR-12015).
+
+    Só no Perfil que convoca: o que não corta não chama ninguém.
+    """
+    from processo_seletivo.publicacoes.domain import vocabulario_da_regra as vocabulario
+    from processo_seletivo.requerimentos.domain import nomes as nomes_do_requerimento
+
+    findings = []
+    eventos = snapshot.get("schedule") or []
+    requerimento = (snapshot.get("matriculationRequest") or {}).get("moment")
+    pede_requerimento = requerimento == nomes_do_requerimento.NA_CONVOCACAO
+    for perfil in _perfis_bem_formados(snapshot):
+        rotulo = perfil.get("code") or perfil.get("name") or ""
+        base = f"/profiles/id={perfil.get('id', '')}"
+        caminho = f"{base}/callAttendance"
+        forma = perfil.get("callAttendance")
+        if forma is not None and forma not in vocabulario.FORMAS_DE_ATENDER:
+            findings.append(
+                _impeditivo(
+                    "call_attendance_unknown",
+                    f"A forma de atender '{forma}', no Perfil '{rotulo}', não é uma das "
+                    "declaráveis.",
+                    caminho,
+                )
+            )
+            continue
+        if _nenhum_marco_corta(perfil):
+            continue
+        if forma is None:
+            if ato == ATO_DE_PUBLICACAO:
+                findings.append(
+                    _impeditivo(
+                        "profile_cuts_without_call_attendance",
+                        f"O Perfil '{rotulo}' convoca e não diz como a pessoa convocada atende. "
+                        "Responda na etapa Perfis de Vaga — uma vez para todos os Perfis, no "
+                        "controle do Edital.",
+                        caminho,
+                    )
+                )
+            continue
+        pedidos = [
+            requisito.get("name") or ""
+            for requisito in documentos_da_convocacao_do_perfil(snapshot, perfil)
+        ]
+        if pede_requerimento:
+            pedidos.append("Requerimento de Matrícula")
+        if forma == vocabulario.ATENDE_PELO_GPS and not pedidos:
+            findings.append(
+                _impeditivo(
+                    "call_via_gps_without_request",
+                    f"O Perfil '{rotulo}' diz que a pessoa convocada atende pelo GPS, e nada é "
+                    "pedido na convocação. Peça um documento ou o Requerimento de Matrícula na "
+                    "convocação, na etapa Inscrição, ou mude a resposta.",
+                    caminho,
+                )
+            )
+        if forma == vocabulario.NADA_A_FAZER and pedidos:
+            findings.append(
+                _impeditivo(
+                    "call_nothing_with_request",
+                    f"O Perfil '{rotulo}' diz que a pessoa convocada não tem nada a fazer, e a "
+                    f"convocação pede: {'; '.join(pedidos)}. Tire o pedido, na etapa Inscrição, "
+                    "ou mude a resposta.",
+                    caminho,
+                )
+            )
+        if forma not in vocabulario.ATENDEM_FORA_DO_PORTAL:
+            continue
+        evento = vocabulario.evento_do_atendimento(perfil, eventos)
+        if perfil.get("callAttendanceEventId") and evento is None:
+            findings.append(
+                _impeditivo(
+                    "call_event_missing",
+                    f"O Evento em que se atende a convocação, no Perfil '{rotulo}', não está no "
+                    "Cronograma ou foi cancelado. Escolha outro, ou nenhum.",
+                    f"{base}/callAttendanceEventId",
+                )
+            )
+        elif forma == vocabulario.ATENDE_PESSOALMENTE and not (evento or {}).get("location"):
+            findings.append(
+                ValidationFinding(
+                    Severity.WARNING,
+                    "call_in_person_without_place",
+                    f"O Perfil '{rotulo}' manda atender pessoalmente e não aponta Evento com "
+                    "local. A comissão terá de informar o local em cada convocação.",
+                    f"{base}/callAttendanceEventId",
+                )
+            )
     return findings
 
 
@@ -5041,6 +5194,8 @@ def _textos_impressos(snapshot: dict):
     """
     for campo, lugar in (
         ("title", "no título do Edital"),
+        # O documento o imprime na frase da convocação (217).
+        ("callVenueAddress", "no endereço em que a convocação é publicada"),
         ("number", "no número do Edital"),
         ("description", "na descrição do Edital"),
         ("processoTitle", "no título do Processo Seletivo"),
