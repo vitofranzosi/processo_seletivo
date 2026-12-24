@@ -6,6 +6,7 @@ from django.http import QueryDict
 from processo_seletivo.convocacao.domain import atendimento as a
 from processo_seletivo.convocacao.domain import documentos as dominio
 from processo_seletivo.convocacao.domain import nomes
+from processo_seletivo.convocacao.domain import orientacao as o
 from processo_seletivo.convocacao.domain import resposta as r
 from processo_seletivo.interface import quadro_da_convocacao as q
 from tests.fixtures import atendimento as f
@@ -179,6 +180,15 @@ def test_a_lista_incompleta_se_diz_no_lugar_dos_sinais():
     assert quadro.colunas[0].sem_enviar == 0
 
 
+def test_quem_atende_por_outro_meio_nao_tem_a_lista_incompleta():
+    """214, FR-11879: a resposta é indeterminada pela orientação, e não por falha do registro."""
+    linhas = [completa(), f.linha(f.VENCIDA, f.item("outro"), orientacao=o.PRESENCIAL)]
+
+    quadro = q.montar(linhas, q.Consulta())
+
+    assert q.SEM_REGISTRO not in {c["sinal"].codigo for c in quadro.linhas[1]["celulas"]}
+
+
 # --- Os grupos e os filtros -----------------------------------------------------------------------
 
 
@@ -341,9 +351,28 @@ def test_a_decidida_continua_listando_o_requerimento_pedido():
             f.linha(f.VENCIDA, f.item("x", f.CONFORME), f.item("y")),
             "entrega incompleta",
         ),
+        (
+            f.linha(f.VENCIDA, f.item("x"), orientacao=o.OUTRO_CANAL),
+            "atendimento por outro meio, por verificar",
+        ),
     ],
 )
 def test_decidir_diz_sempre_por_que(linha, caso):
     q.classificar([linha])
     acao = q.acao(linha, pode_emitir=True, confere=True, da_pessoa="p", dos_documentos="d")
     assert (acao["rotulo"], acao["caso"]) == ("Decidir", caso)
+
+
+@pytest.mark.parametrize("estado", [f.EM_CURSO, f.VENCIDA])
+def test_nada_a_fazer_leva_ao_registro_do_resultado(estado):
+    """214, FR-11882: ninguém espera nada da pessoa, antes ou depois do prazo."""
+    linha = f.linha(estado, orientacao=o.NADA_A_FAZER)
+    q.montar([linha], q.Consulta())
+
+    acao = q.acao(linha, pode_emitir=True, confere=True, da_pessoa="p", dos_documentos="d")
+
+    assert (acao["rotulo"], acao["caso"]) == (
+        "Registrar desfecho",
+        "nada a fazer, pela convocação",
+    )
+    assert linha["passo_do_quadro"] == "Registrar o resultado"
