@@ -1,0 +1,14 @@
+[
+  {
+    "elemento": "sections/key=informacoes-gerais/content",
+    "de": "1200 horas (quadro no edital, páginas 3 e 4).",
+    "para": "1200 horas.",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem; as páginas são as do 69/2026"
+  },
+  {
+    "elemento": "sections/key=convocacao/content",
+    "de": "conforme o critério descrito no item 4.1",
+    "para": "conforme o critério descrito na seção “Como será a seleção?”",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  }
+]

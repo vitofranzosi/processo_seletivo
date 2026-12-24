@@ -22,5 +22,131 @@
     "de": "A convocação de que trata o item 10.2 será publicada",
     "para": "Essa convocação será publicada",
     "motivo": "o item é o do edital de referência, e o documento do GPS numera de outro modo; o parágrafo anterior já diz qual é a convocação"
+  },
+  {
+    "elemento": "documentRequirements/key=diploma-de-graduacao-ou-declaracao-de-conclusao-da-graduacao/instructions",
+    "de": "o início do curso (5.14).",
+    "para": "o início do curso.",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "documentRequirements/key=diploma-de-graduacao-ou-declaracao-de-conclusao-da-graduacao/instructions",
+    "de": "tradução juramentada (5.5).",
+    "para": "tradução juramentada.",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "schedule/order=8/description",
+    "de": "e dos suplentes, conforme item 9.13) (AMPLA",
+    "para": "e dos suplentes (AMPLA",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem; o 28/2026 também não tem o item 9.13"
+  },
+  {
+    "elemento": "sections/key=apresentacao/content",
+    "de": "conforme o número de vagas relacionadas no item 4.1 deste Edital",
+    "para": "conforme as vagas relacionadas na seção “Quantas vagas há, e onde?” deste Edital",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=informacoes-gerais/content",
+    "de": "à reserva de vagas previstas no subitem 4.2 farão",
+    "para": "à reserva de vagas farão",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=informacoes-gerais/content",
+    "de": "conforme o quadro 2 do item 4.5",
+    "para": "conforme a seção “Quantas vagas há, e onde?”",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "conforme quadro 2 do item 4.4",
+    "para": "conforme a seção “Quantas vagas há, e onde?”",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "Os candidatos deverão enviar os documentos abaixo relacionados, em arquivo pdf",
+    "para": "Os candidatos deverão enviar os documentos relacionados na seção “Quais documentos enviar?”, em arquivo pdf",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem; a lista não vem abaixo: o GPS a publica em seção própria"
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "(a digitalização deve ser a partir do documento original):",
+    "para": "(a digitalização deve ser a partir do documento original).",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem; os dois-pontos anunciavam a lista que não vem ali"
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "O documento constante na alínea “e” do item 5.4, bem como outros diplomas, deverão",
+    "para": "O Diploma de Graduação, ou a declaração que o substitui, bem como outros diplomas, deverão",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "se os documentos solicitados no item 5.4 estiverem",
+    "para": "se os documentos solicitados na seção “Quais documentos enviar?” estiverem",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "O candidato inscrito na condição do item 5.14, deverá enviar",
+    "para": "O candidato que se inscrever com essa declaração deverá enviar",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=classificacao/content",
+    "de": "análise da documentação exigida no item 5.4 deste edital",
+    "para": "análise da documentação exigida na seção “Quais documentos enviar?”",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=classificacao/content",
+    "de": "documentação anexada conforme previsto no item 5.4 deste edital",
+    "para": "a documentação anexada, conforme a seção “Quais documentos enviar?”",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=classificacao/content",
+    "de": "ao disposto no item 5.4. Caso",
+    "para": "ao disposto na seção “Quais documentos enviar?”. Caso",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=classificacao/content",
+    "de": "não será efetivada e, conforme item 8.3 deste edital, ficando",
+    "para": "não será efetivada, ficando",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=verificacao-autodeclaracao/content",
+    "de": "por motivos mencionados no item 6.9.9, deverá",
+    "para": "pelos motivos do parágrafo anterior deverá",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=verificacao-autodeclaracao/content",
+    "de": "o “print” da tela, conforme solicitado no item 6.9.8.",
+    "para": "o “print” da tela que comprova a falha.",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=verificacao-autodeclaracao/content",
+    "de": "justificar sua ausência conforme solicitado no item 6.9.10.",
+    "para": "justificar sua ausência na forma e no prazo do parágrafo anterior.",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=verificacao-autodeclaracao/content",
+    "de": "deverão entregar toda a documentação prevista nos itens 5.2 e 6 no momento da inscrição.",
+    "para": "deverão entregar, no momento da inscrição, além dos documentos da seção “Quais documentos enviar?”:\n\nI. Declaração de sua respectiva comunidade sobre sua condição de pertencimento étnico, assinada pelo Cacique ou Vice-cacique e outras duas lideranças reconhecidas, que deverá conter contatos/endereços para possíveis verificações;\n\nII. Declaração da Fundação Nacional do Índio (Funai) de que o estudante indígena reside em comunidade indígena, ou comprovante de residência em comunidade indígena.",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem; sem os nomes, o candidato era indeferido por documento que o edital não dizia qual"
+  },
+  {
+    "elemento": "sections/key=verificacao-autodeclaracao/content",
+    "de": "II. Não apresentar os documentos exigidos conforme item 5.4, alínea “i”;",
+    "para": "II. Não apresentar os documentos relacionados acima;",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
   }
 ]

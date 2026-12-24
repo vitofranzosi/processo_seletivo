@@ -1,0 +1,56 @@
+[
+  {
+    "elemento": "sections/key=informacoes-gerais/content",
+    "de": "cursos mencionados no item\n\nno momento",
+    "para": "cursos mencionados acima no momento",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem; o número tinha caído na cópia, e a frase estava partida"
+  },
+  {
+    "elemento": "sections/key=informacoes-gerais/content",
+    "de": "apresentado n quadro de Perfis",
+    "para": "apresentado no quadro de Perfis",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem; faltava uma letra"
+  },
+  {
+    "elemento": "sections/key=publico-alvo/content",
+    "de": "previstas nos incisos deste item não",
+    "para": "previstas nos incisos acima não",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=publico-alvo/content",
+    "de": "atenderá ao disposto no item 7.3 e\n",
+    "para": "atenderá à reserva de vagas descrita acima e à ordem da seção “Como será a convocação?”.\n",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem; a segunda remissão, 12.2, tinha caído na cópia"
+  },
+  {
+    "elemento": "sections/key=publico-alvo/content",
+    "de": "à reserva de vagas previstas no item 7.3 farão",
+    "para": "à reserva de vagas farão",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=verificacao-autodeclaracao/content",
+    "de": "Na hipótese prevista no item 4.6, o candidato",
+    "para": "Na hipótese de impossibilidade de conexão ao início da entrevista, o candidato",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=verificacao-autodeclaracao/content",
+    "de": "conforme alínea \"d\" do item 4.10, concorrerá",
+    "para": "pelo motivo da alínea “d” da lista acima concorrerá",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=recursos/content",
+    "de": "daquela prevista no item 9.1 deste edital",
+    "para": "do formulário eletrônico de recursos",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=convocacao/content",
+    "de": "conforme tabela apresentada no item 12.2",
+    "para": "apresentada abaixo",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  }
+]

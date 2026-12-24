@@ -10,5 +10,181 @@
     "de": "A convocação de que trata o item 8.2 será publicada",
     "para": "Essa convocação será publicada",
     "motivo": "o item é o do edital de referência, e o documento do GPS numera de outro modo; o parágrafo anterior já diz qual é a convocação"
+  },
+  {
+    "elemento": "documentRequirements/key=documento-de-identificacao-frente-e-verso/instructions",
+    "de": "do documento original (item 5.4).",
+    "para": "do documento original.",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "documentRequirements/key=cadastro-de-pessoas-fisicas-cpf-ou-comprovante-de-situacao-cadastral/instructions",
+    "de": "do documento original (item 5.4).",
+    "para": "do documento original.",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "documentRequirements/key=comprovante-de-votacao-das-eleicoes-de-2024-ou-certidao-de-quitacao-eleitoral/instructions",
+    "de": "do documento original (item 5.4).",
+    "para": "do documento original.",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "documentRequirements/key=certidao-de-nascimento-ou-casamento-ou-certidao-de-averbacao/instructions",
+    "de": "do documento original (item 5.4).",
+    "para": "do documento original.",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "documentRequirements/key=diploma-de-graduacao-ou-declaracao-de-conclusao-da-graduacao/instructions",
+    "de": "do documento original (item 5.4).",
+    "para": "do documento original.",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "documentRequirements/key=diploma-de-graduacao-ou-declaracao-de-conclusao-da-graduacao/instructions",
+    "de": "tradução juramentada (item 5.5).",
+    "para": "tradução juramentada.",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "documentRequirements/key=diploma-de-graduacao-ou-declaracao-de-conclusao-da-graduacao/instructions",
+    "de": "do histórico final, conforme o item 5.13, emitidos",
+    "para": "do histórico final, emitidos",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "documentRequirements/key=certificado-de-pos-graduacao-ou-declaracao-de-conclusao-da-pos-graduacao/instructions",
+    "de": "do documento original (item 5.4).",
+    "para": "do documento original.",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "documentRequirements/key=certificado-de-pos-graduacao-ou-declaracao-de-conclusao-da-pos-graduacao/instructions",
+    "de": "tradução juramentada (item 5.5).",
+    "para": "tradução juramentada.",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "documentRequirements/key=requerimento-de-matricula-anexo-ii/instructions",
+    "de": "do documento original (item 5.4).",
+    "para": "do documento original.",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "profiles/code=010/requirements",
+    "de": [
+      "Possuir graduação completa, em qualquer área do conhecimento, devidamente reconhecida pelo MEC (itens 2.1 e 3, alínea b).",
+      "Ter acesso a computador com internet.",
+      "Ter habilidade no uso do computador."
+    ],
+    "valor": [
+      "Possuir graduação completa, em qualquer área do conhecimento, devidamente reconhecida pelo MEC.",
+      "Ter acesso a computador com internet.",
+      "Ter habilidade no uso do computador."
+    ],
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "profiles/code=011/requirements",
+    "de": [
+      "Possuir graduação completa, em qualquer área do conhecimento, devidamente reconhecida pelo MEC (itens 2.1 e 3, alínea b).",
+      "Possuir Pós-graduação Lato ou Stricto Sensu completa (para o curso Formação para Orientação de Trabalhos Acadêmicos Finais na EaD) (item 3, alínea c).",
+      "Ter acesso a computador com internet.",
+      "Ter habilidade no uso do computador."
+    ],
+    "valor": [
+      "Possuir graduação completa, em qualquer área do conhecimento, devidamente reconhecida pelo MEC.",
+      "Possuir Pós-graduação Lato ou Stricto Sensu completa (para o curso Formação para Orientação de Trabalhos Acadêmicos Finais na EaD).",
+      "Ter acesso a computador com internet.",
+      "Ter habilidade no uso do computador."
+    ],
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "profiles/code=012/requirements",
+    "de": [
+      "Possuir graduação completa, em qualquer área do conhecimento, devidamente reconhecida pelo MEC (itens 2.1 e 3, alínea b).",
+      "Ter acesso a computador com internet.",
+      "Ter habilidade no uso do computador."
+    ],
+    "valor": [
+      "Possuir graduação completa, em qualquer área do conhecimento, devidamente reconhecida pelo MEC.",
+      "Ter acesso a computador com internet.",
+      "Ter habilidade no uso do computador."
+    ],
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "conforme o quadro 3 do item 4.1",
+    "para": "conforme a seção “Quantas vagas há, e onde?”",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "o envio dos documentos solicitados no item 5.4.",
+    "para": "o envio dos documentos solicitados na seção “Quais documentos enviar?”.",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "Os candidatos deverão enviar os documentos abaixo relacionados, em arquivo pdf",
+    "para": "Os candidatos deverão enviar os documentos relacionados na seção “Quais documentos enviar?”, em arquivo pdf",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem; a lista não vem abaixo: o GPS a publica em seção própria"
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "(a digitalização deve ser a partir do documento original):",
+    "para": "(a digitalização deve ser a partir do documento original).",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem; os dois-pontos anunciavam a lista que não vem ali"
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "Os documentos que constam nas alíneas “e” e “f”, bem como",
+    "para": "O Diploma de Graduação e o Certificado de Pós-Graduação, ou as declarações que os substituem, bem como",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "se os documentos solicitados no item 5.4 estiverem",
+    "para": "se os documentos solicitados na seção “Quais documentos enviar?” estiverem",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "O candidato inscrito na condição do item 5.14, deverá enviar",
+    "para": "O candidato que se inscrever com essa declaração deverá enviar",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=classificacao/content",
+    "de": "análise da documentação exigida no item 5.4 deste edital",
+    "para": "análise da documentação exigida na seção “Quais documentos enviar?”",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=classificacao/content",
+    "de": "documentação anexada conforme previsto no item 5. 4 deste edital",
+    "para": "a documentação anexada, conforme a seção “Quais documentos enviar?”",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=classificacao/content",
+    "de": "ao disposto no item 5.4. Caso",
+    "para": "ao disposto na seção “Quais documentos enviar?”. Caso",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=classificacao/content",
+    "de": "indeferida, conforme item 6.3 deste edital, ficando",
+    "para": "indeferida, ficando",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=certificado/content",
+    "de": "no e-mail indicado no item 9.3",
+    "para": "no e-mail indicado em “Acesso ao curso”",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
   }
 ]

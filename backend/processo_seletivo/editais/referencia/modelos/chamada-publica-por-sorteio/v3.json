@@ -1,0 +1,636 @@
+{
+  "anexos_esperados": [
+    {
+      "conteudo": "Procuração simples, para a entrega dos documentos por terceiro",
+      "por_que_nao_vem": "é formulário da Unidade, que nomeia o local e quem recebe; nenhum formulário é distribuído nesta entrega (Q-MR-5)",
+      "rotulo": "ANEXO II"
+    }
+  ],
+  "conteudo": {
+    "attachments": [],
+    "callVenue": "GPS",
+    "callVenueAddress": "",
+    "coincidentCpfRule": null,
+    "documentRequirements": [
+      {
+        "attachmentId": null,
+        "id": "7495d435-3c6f-4dca-9828-9ef8f6957511",
+        "identityEvidenceKind": null,
+        "instructions": "Serão considerados, para efeito de inscrição, os seguintes documentos de identificação: Carteira de Identidade; Carteira de Trabalho (frente e verso da folha de identificação); Carteira Nacional de Habilitação (modelo novo); carteiras expedidas pela Diretoria-geral da Polícia Civil, pelas Forças Armadas ou pela Polícia Militar; bem como as carteiras expedidas por ordens ou conselhos que, por lei federal, são consideradas documentos de identidade e que contenham foto e impressão digital; Carteira de Identidade para estrangeiros permanentes, conforme o caso.",
+        "key": "documento-de-identificacao-frente-e-verso",
+        "modalityCode": null,
+        "modalityId": null,
+        "moment": "AT_CALL",
+        "name": "Documento de Identificação (frente e verso)",
+        "order": 1,
+        "profileId": "55486565-fbe0-4144-98d5-35fafd82e461",
+        "required": true,
+        "requiredWhen": null,
+        "reusesRequirementId": null
+      },
+      {
+        "attachmentId": null,
+        "id": "6a9cbfef-7058-4fec-a83a-1e48b025b426",
+        "identityEvidenceKind": null,
+        "instructions": "Comprovante obtido no site da Receita Federal pelo link https://servicos.receita.fazenda.gov.br/Servicos/CPF/ConsultaSituacao/ConsultaPublica.asp",
+        "key": "cadastro-de-pessoas-fisicas-cpf-ou-comprovante-de-situacao-cadastral",
+        "modalityCode": null,
+        "modalityId": null,
+        "moment": "AT_CALL",
+        "name": "Cadastro de Pessoas Físicas – CPF ou comprovante de situação cadastral",
+        "order": 2,
+        "profileId": "55486565-fbe0-4144-98d5-35fafd82e461",
+        "required": true,
+        "requiredWhen": null,
+        "reusesRequirementId": null
+      },
+      {
+        "attachmentId": null,
+        "id": "c0392870-832f-4edd-b941-a7efb86ac052",
+        "identityEvidenceKind": null,
+        "instructions": "Título de eleitor (frente e verso) e comprovante da última votação (1º e 2º turno, se houver) OU Título de eleitor (frente e verso) e certidão de quitação com as obrigações eleitorais (pode ser emitida no site do TSE). Poderá ser enviado o “print” da tela do e-Título do candidato, para fins de comprovação do Título de eleitor.",
+        "key": "titulo-de-eleitor-e-comprovante-da-ultima-votacao-ou-certidao-de-quitacao-eleitoral",
+        "modalityCode": null,
+        "modalityId": null,
+        "moment": "AT_CALL",
+        "name": "Título de eleitor e comprovante da última votação ou certidão de quitação eleitoral",
+        "order": 3,
+        "profileId": "55486565-fbe0-4144-98d5-35fafd82e461",
+        "required": true,
+        "requiredWhen": null,
+        "reusesRequirementId": null
+      },
+      {
+        "attachmentId": null,
+        "id": "a778a8f7-409b-42b6-8ae6-347f9329c474",
+        "identityEvidenceKind": null,
+        "instructions": "Declaração de União Estável registrada em cartório.",
+        "key": "certidao-de-nascimento-ou-casamento-ou-certidao-de-averbacao-ou-declaracao-de-uniao-estavel",
+        "modalityCode": null,
+        "modalityId": null,
+        "moment": "AT_CALL",
+        "name": "Certidão de Nascimento ou Casamento ou Certidão de Averbação ou Declaração de União Estável",
+        "order": 4,
+        "profileId": "55486565-fbe0-4144-98d5-35fafd82e461",
+        "required": true,
+        "requiredWhen": null,
+        "reusesRequirementId": null
+      },
+      {
+        "attachmentId": null,
+        "id": "b8702d02-473d-4c46-a4f4-8f89f41306e0",
+        "identityEvidenceKind": null,
+        "instructions": "Certificado de Alistamento Militar, no caso de candidatos do sexo masculino, maiores de 17 anos e que estão nos últimos seis meses do ano em que completam 18 anos de idade OU Certificado de Reservista, Dispensa ou Isenção, no caso de candidatos do sexo masculino, maiores de 18 anos, OU, no caso de candidato militar, documento que comprove ser militar da ativa.",
+        "key": "certificado-de-alistamento-militar-certificado-de-reservista-dispensa-ou-isencao-ou-documento-de-mil",
+        "modalityCode": null,
+        "modalityId": null,
+        "moment": "AT_CALL",
+        "name": "Certificado de Alistamento Militar, Certificado de Reservista, Dispensa ou Isenção, ou documento de militar da ativa",
+        "order": 5,
+        "profileId": "55486565-fbe0-4144-98d5-35fafd82e461",
+        "required": true,
+        "requiredWhen": "candidatos do sexo masculino maiores de 17 anos, nos últimos seis meses do ano em que completam 18 (alistamento); do sexo masculino maiores de 18 anos (reservista, dispensa ou isenção); ou candidato militar (militar da ativa)",
+        "reusesRequirementId": null
+      },
+      {
+        "attachmentId": null,
+        "id": "75db0b21-4c8d-4f7b-abc0-bed3124df4bc",
+        "identityEvidenceKind": null,
+        "instructions": "Original e cópia.",
+        "key": "historico-escolar-do-ensino-medio-ou-certificacao-do-ensino-medio-enem-ou-encceja",
+        "modalityCode": null,
+        "modalityId": null,
+        "moment": "AT_CALL",
+        "name": "Histórico Escolar do Ensino Médio ou Certificação do Ensino Médio (Enem ou Encceja)",
+        "order": 6,
+        "profileId": "55486565-fbe0-4144-98d5-35fafd82e461",
+        "required": true,
+        "requiredWhen": null,
+        "reusesRequirementId": null
+      },
+      {
+        "attachmentId": null,
+        "id": "63646f78-f7ce-49ce-806a-345e248b847b",
+        "identityEvidenceKind": null,
+        "instructions": "Com tradução feita por tradutor juramentado.",
+        "key": "declaracao-de-equivalencia-de-estudos-feitos-no-exterior",
+        "modalityCode": null,
+        "modalityId": null,
+        "moment": "AT_CALL",
+        "name": "Declaração de equivalência de estudos feitos no exterior",
+        "order": 7,
+        "profileId": "55486565-fbe0-4144-98d5-35fafd82e461",
+        "required": true,
+        "requiredWhen": "quando for o caso",
+        "reusesRequirementId": null
+      },
+      {
+        "attachmentId": null,
+        "id": "9b001fc1-8215-4144-bc85-507a71019bf2",
+        "identityEvidenceKind": null,
+        "instructions": "",
+        "key": "comprovacao-de-residencia-atualizado",
+        "modalityCode": null,
+        "modalityId": null,
+        "moment": "AT_CALL",
+        "name": "Comprovação de residência atualizado",
+        "order": 8,
+        "profileId": "55486565-fbe0-4144-98d5-35fafd82e461",
+        "required": true,
+        "requiredWhen": null,
+        "reusesRequirementId": null
+      },
+      {
+        "attachmentId": null,
+        "id": "2571ef6c-cd7e-413c-8179-5d7326b3966c",
+        "identityEvidenceKind": null,
+        "instructions": "Emitida pelas Salas de Vacinação das unidades de saúde municipais. Caso o aluno não esteja de posse da referida declaração até a data da matrícula, a situação deverá ser regularizada em até 30 (trinta) dias, sob pena de comunicação imediata ao Conselho Tutelar para adoção das ações cabíveis, no caso de alunos menores de 18 anos.",
+        "key": "declaracao-de-atualizacao-vacinal",
+        "modalityCode": null,
+        "modalityId": null,
+        "moment": "AT_CALL",
+        "name": "Declaração de Atualização Vacinal",
+        "order": 9,
+        "profileId": "55486565-fbe0-4144-98d5-35fafd82e461",
+        "required": true,
+        "requiredWhen": "Para todos os candidatos menores de 18 anos",
+        "reusesRequirementId": null
+      }
+    ],
+    "drawMethod": {
+      "algorithm": "IFES-SORTEIO-SHA256-v1",
+      "derivation": "A primeira extração da Loteria Federal, de quarta-feira ou sábado, posterior ao encerramento das inscrições.",
+      "normalization": {
+        "rule": "DIGITOS_EM_SEQUENCIA",
+        "text": "Os cinco números sorteados, na ordem dos prêmios."
+      },
+      "source": "Loteria Federal",
+      "substitutionRule": {
+        "rule": "OCORRENCIA_SEGUINTE_DA_MESMA_FONTE",
+        "text": "Não havendo extração na data prevista, vale a extração seguinte da mesma fonte."
+      }
+    },
+    "matriculationRequest": null,
+    "maxInscricoesPorCandidato": null,
+    "priorityGroups": [],
+    "profiles": [
+      {
+        "callAttendance": "IN_PERSON",
+        "callAttendanceEventId": "65bb271c-b671-4031-bf9e-0a50af9cad27",
+        "callForm": "PUBLICATION",
+        "callInformation": {},
+        "classificationInformation": {},
+        "classificationMilestones": [
+          {
+            "appealWindow": {
+              "admits": false,
+              "durationDays": null,
+              "unit": "DIAS_CORRIDOS"
+            },
+            "code": "SORTEIO-P01",
+            "cutRule": {
+              "continuation": "ALLOWED",
+              "governedStage": "NONE",
+              "surplusCount": 0,
+              "targetCount": 6,
+              "targetKind": "FIXED",
+              "tieOutcome": "STRICT"
+            },
+            "drawMethod": null,
+            "groupPriority": false,
+            "id": "4d239315-3f1f-4b4a-9934-ecc2ff1c2e61",
+            "name": "Sorteio para classificação do cadastro",
+            "normalization": "NENHUMA",
+            "operation": "SOMA_PONDERADA",
+            "orderProduction": "POR_SORTEIO",
+            "rounding": {
+              "mode": "MEIO_PARA_CIMA",
+              "scale": 2
+            },
+            "stages": [],
+            "tiebreakers": []
+          }
+        ],
+        "code": "P01",
+        "compensation": "",
+        "competitionModalities": [],
+        "convocationSequence": null,
+        "declaredFacts": [],
+        "description": "Vagas remanescentes do Edital Multicampi Nº 20/2026, para ingresso no segundo semestre do ano letivo de 2026.",
+        "duties": "",
+        "generalCompetitionModalityId": null,
+        "id": "55486565-fbe0-4144-98d5-35fafd82e461",
+        "immediateVacancies": 6,
+        "locality": "Cefor, Vitória/ES",
+        "name": "Curso Técnico Subsequente em Multimeios Didáticos",
+        "requirements": [
+          "Ler atentamente este edital.",
+          "Acesso a computador com internet.",
+          "Ter concluído o Ensino Médio.",
+          "Ter disponibilidade para participar do curso, inclusive dos momentos presenciais, podendo ocorrer de segunda a sexta-feira, preferencialmente, no turno noturno, de uma a duas vezes por semana, e eventualmente aos sábados pela manhã, garantido a oferta de, no mínimo, 20% da carga horária do curso em atividades presenciais."
+        ],
+        "reserveLimit": null,
+        "reserveType": "UNLIMITED",
+        "vacancyReversion": null,
+        "vacancyTable": [
+          {
+            "id": "8ee1b215-61e2-5bbf-bfc5-c00adb46b412",
+            "immediateVacancies": 6,
+            "modalityId": null
+          }
+        ],
+        "workload": "1200 horas"
+      }
+    ],
+    "requestsResidenceMunicipality": false,
+    "schedule": [
+      {
+        "description": "Publicação do edital",
+        "endAt": null,
+        "id": "56547666-5ecc-4c1e-bc91-e17c647464fd",
+        "isRegistrationPeriod": false,
+        "location": "Página deste processo seletivo.",
+        "order": 1,
+        "shownInPdf": true,
+        "stageResult": null,
+        "startAt": "2027-07-02T03:00:00+00:00",
+        "status": "PLANEJADO",
+        "type": "PUBLICACAO"
+      },
+      {
+        "description": "Período de Inscrição",
+        "endAt": "2027-07-20T02:59:00+00:00",
+        "id": "1b627410-3020-431a-8fce-c3b966063ae0",
+        "isRegistrationPeriod": true,
+        "location": "Link disponibilizado na página do processo seletivo",
+        "order": 2,
+        "shownInPdf": true,
+        "stageResult": null,
+        "startAt": "2027-07-02T03:00:00+00:00",
+        "status": "PLANEJADO",
+        "type": "INSCRICAO"
+      },
+      {
+        "description": "Publicação da relação dos inscritos e habilitados para o sorteio",
+        "endAt": null,
+        "id": "0cbd2c1f-fc24-4935-b7c3-b8e77e4b980c",
+        "isRegistrationPeriod": false,
+        "location": "Página da chamada pública.",
+        "order": 3,
+        "shownInPdf": true,
+        "stageResult": null,
+        "startAt": "2027-07-20T03:00:00+00:00",
+        "status": "PLANEJADO",
+        "type": "PUBLICACAO"
+      },
+      {
+        "description": "Sorteio para classificação do cadastro de reserva",
+        "endAt": null,
+        "id": "61440099-776e-4da1-baca-9c677e912af6",
+        "isRegistrationPeriod": false,
+        "location": "Página deste processo seletivo.",
+        "order": 4,
+        "shownInPdf": true,
+        "stageResult": null,
+        "startAt": "2027-07-24T13:00:00+00:00",
+        "status": "PLANEJADO",
+        "type": "SORTEIO"
+      },
+      {
+        "description": "Publicação do Resultado do Sorteio",
+        "endAt": null,
+        "id": "2f4b96de-5b85-4f57-a586-7494d2d8906d",
+        "isRegistrationPeriod": false,
+        "location": "Página deste processo seletivo.",
+        "order": 5,
+        "shownInPdf": true,
+        "stageResult": null,
+        "startAt": "2027-07-25T03:00:00+00:00",
+        "status": "PLANEJADO",
+        "type": "RESULTADO"
+      },
+      {
+        "description": "Publicação da convocação para entrega de documentos",
+        "endAt": null,
+        "id": "99a12706-2260-4dd6-a4ab-c64eaf48b618",
+        "isRegistrationPeriod": false,
+        "location": "Página da chamada pública.",
+        "order": 6,
+        "shownInPdf": true,
+        "stageResult": null,
+        "startAt": "2027-07-25T03:00:00+00:00",
+        "status": "PLANEJADO",
+        "type": "PUBLICACAO"
+      },
+      {
+        "description": "Período para entrega de documentos",
+        "endAt": "2027-07-30T21:00:00+00:00",
+        "id": "65bb271c-b671-4031-bf9e-0a50af9cad27",
+        "isRegistrationPeriod": false,
+        "location": "Secretaria Acadêmica do Cefor. R. Barão de Mauá, 30 – Jucutuquara, Vitória – ES, Cep. 29.040-860. Tel.: (27) 3198-0903",
+        "order": 7,
+        "shownInPdf": true,
+        "stageResult": null,
+        "startAt": "2027-07-26T10:00:00+00:00",
+        "status": "PLANEJADO",
+        "type": "MATRICULA"
+      }
+    ],
+    "schemaVersion": 32,
+    "sections": [
+      {
+        "content": "A Direção-Geral desta Unidade do Instituto Federal do Espírito Santo (Ifes), no uso de suas atribuições legais e de acordo com as disposições da legislação pertinente, faz saber que estarão abertas as inscrições para chamada pública de cadastro de reserva para preenchimento de 06 (seis) vagas remanescentes do curso Técnico Subsequente em Multimeios Didáticos, para ingresso no segundo semestre do ano letivo de 2026.\n\nO processo seletivo visa o preenchimento das vagas não preenchidas pelo Edital Multicampi Nº 20/2026, seguindo as condições apresentadas neste edital.",
+        "id": "2418a8a9-7473-5fa0-b730-fdb5bb729354",
+        "key": "apresentacao",
+        "order": 1,
+        "title": "Apresentação",
+        "type": "TEXT"
+      },
+      {
+        "content": "",
+        "id": "0eb4d6e3-fb5b-5485-b36b-d24df430909e",
+        "key": "disposicoes-preliminares",
+        "order": 2,
+        "title": "Disposições preliminares",
+        "type": "TEXT"
+      },
+      {
+        "content": "O curso tem como principal objetivo:\n\nO objetivo deste curso é formar Técnicos em Multimeios Didáticos, que possam atuar em atividades relacionadas ao planejamento, execução, controle e avaliação de funções de apoio tecnológico e educacional, junto à comunidade escolar e a espaços educativos não formais, quanto à utilização de multimeios didáticos e tecnologias.\n\nO curso tem duração de 18 (dezoito) meses, acontece na modalidade a distância, com atividades letivas presenciais previamente agendadas. As atividades letivas presenciais acontecerão na Unidade, podendo ocorrer de segunda a sexta-feira, preferencialmente, no turno noturno, de uma a duas vezes por semana, e eventualmente aos sábados pela manhã, garantido a oferta de, no mínimo, 20% da carga horária do curso em atividades presenciais.\n\nMatriz Curricular: Curso Técnico em Multimeios Didáticos, regime semestral, 19 componentes curriculares em 3 períodos, total de 1200 horas.\n\nO curso terá carga horária de 1200 horas, na modalidade a distância, com momentos presenciais previamente agendados. As atividades pedagógicas a distância serão realizadas utilizando o ambiente virtual de aprendizagem – Moodle.\n\nSerá ELIMINADO, sem prejuízo das sanções penais cabíveis, o candidato que, a qualquer tempo:\n\nI. Não atender aos pré-requisitos estabelecidos para o curso de interesse.\n\nII. Cometer falsidade ideológica com prova documental, conforme previsto no Art. 299 do Código Penal.\n\nIII. Utilizar ou tentar utilizar meios fraudulentos ou ilegais para obter classificação própria ou de terceiros.\n\nIV. Burlar ou tentar burlar quaisquer normas definidas neste Edital e/ou em outros instrumentos normativos relativos desta Chamada Pública.\n\nV. Comprovada existência de dolo, irregularidade, má-fé ou fraude, apurada em procedimento que lhe assegure o contraditório e a ampla defesa.",
+        "id": "3e2ee61f-0b29-5b7c-9a85-944fa6232b11",
+        "key": "informacoes-gerais",
+        "order": 3,
+        "title": "Informações gerais",
+        "type": "TEXT"
+      },
+      {
+        "content": "",
+        "id": "14293580-ba31-5a97-ba63-5c3e950e5637",
+        "key": "publico-alvo",
+        "order": 4,
+        "title": "Público-alvo",
+        "type": "TEXT"
+      },
+      {
+        "content": "Para participar deste Edital o candidato deverá atender aos seguintes requisitos:\n\na) Ler atentamente este edital;\n\nb) Acesso a computador com internet;\n\nc) Ter concluído o Ensino Médio;\n\nd) Ter disponibilidade para participar do curso, inclusive dos momentos presenciais, podendo ocorrer de segunda a sexta-feira, preferencialmente, no turno noturno, de uma a duas vezes por semana, e eventualmente aos sábados pela manhã, garantido a oferta de, no mínimo, 20% da carga horária do curso em atividades presenciais.",
+        "id": "77c99a7a-8243-56b9-b342-ce6ef060701e",
+        "key": "requisitos-gerais",
+        "order": 5,
+        "title": "Requisitos gerais",
+        "type": "TEXT"
+      },
+      {
+        "id": "4b2b997a-f188-5497-a565-ac321a06a372",
+        "key": "perfis",
+        "order": 6,
+        "source": "profiles",
+        "title": "Quantas vagas há, e onde?",
+        "type": "GENERATED"
+      },
+      {
+        "id": "7c1062d6-f8f0-5bd8-86fa-b95ea7a0f524",
+        "key": "cronograma",
+        "order": 7,
+        "source": "schedule",
+        "title": "Cronograma",
+        "type": "GENERATED"
+      },
+      {
+        "content": "A inscrição implica a aceitação das condições estabelecidas pelo Ifes neste Edital, das quais o candidato ou seu representante legal não poderá, em hipótese alguma, alegar desconhecimento.",
+        "id": "9c299e7b-75df-577a-9de5-f3ecf5963591",
+        "key": "inscricao",
+        "order": 8,
+        "title": "Como se inscrever?",
+        "type": "TEXT"
+      },
+      {
+        "content": "",
+        "id": "82e80f22-4002-53f0-aad4-516febe68511",
+        "key": "atendimento-pcd",
+        "order": 9,
+        "title": "Atendimento à pessoa com deficiência",
+        "type": "TEXT"
+      },
+      {
+        "id": "7e323f1c-d1e3-587e-bbca-f82ea4f5f1d2",
+        "key": "documentos-exigidos",
+        "order": 10,
+        "source": "documentRequirements",
+        "title": "Quais documentos enviar?",
+        "type": "GENERATED"
+      },
+      {
+        "content": "Para efeito de classificação será realizado sorteio eletrônico.\n\nO sorteio segue o método publicado neste Edital: a semente é a extração da Loteria Federal nele indicada, posterior ao encerramento das inscrições, e qualquer pessoa pode refazer o sorteio a partir dela e conferir o resultado. O sorteio será realizado na data e no horário previstos no Cronograma, e o resultado será publicado na página deste processo seletivo.",
+        "id": "63bf92fd-ea7b-541b-85ab-743da6a57266",
+        "key": "classificacao",
+        "order": 11,
+        "title": "Como será a seleção?",
+        "type": "TEXT"
+      },
+      {
+        "id": "cb8d4c7c-1d1a-571a-92a2-4c9048ee8c12",
+        "key": "etapas",
+        "order": 12,
+        "source": "stages",
+        "title": "Etapas de avaliação",
+        "type": "GENERATED"
+      },
+      {
+        "content": "",
+        "id": "964eeaff-b3ee-59c1-9fb5-00a17ea68b24",
+        "key": "verificacao-autodeclaracao",
+        "order": 13,
+        "title": "Verificação da autodeclaração",
+        "type": "TEXT"
+      },
+      {
+        "content": "",
+        "id": "8b37a87b-4675-5e2f-83bf-6ff9e10e59eb",
+        "key": "recursos",
+        "order": 14,
+        "title": "Como recorrer?",
+        "type": "TEXT"
+      },
+      {
+        "content": "O critério de preenchimento das vagas seguirá rigorosamente a ordem de classificação do candidato, conforme o critério descrito na seção “Como será a seleção?”.\n\nEm caso de vagas não ocupadas, os candidatos suplentes serão convocados por meio de publicação na página deste processo seletivo, respeitando o prazo máximo permitido no calendário acadêmico do campus.\n\nA Unidade reserva-se o direito de estabelecer contato individual com cada candidato convocado em chamada de suplentes. No entanto, a Unidade não se responsabilizará pelo não contato devido a problemas técnicos com o telefone ou e-mail informado, à falta do número ou endereço de contato, ou ainda, a erros sobre essas informações.",
+        "id": "f2612737-01ce-5b93-a732-82628c2ced63",
+        "key": "convocacao",
+        "order": 15,
+        "title": "Como será a convocação?",
+        "type": "TEXT"
+      },
+      {
+        "content": "Os candidatos convocados para realização da entrega de documentos deverão comparecer pessoalmente ao local indicado no Cronograma, na data indicada no ato da convocação, para apresentação dos documentos de matrícula exigidos na convocação. O Requerimento de matrícula e o Termo de Consentimento de Tratamento de Dados serão fornecidos no ato da matrícula presencial, para preenchimento no local.\n\nA entrega de documentos dos candidatos classificados poderá ser realizada pelo próprio candidato, caso seja maior de idade, ou pelo responsável legal, se menor de idade. Também será aceita a entrega por terceiro, desde que apresente uma procuração simples (ANEXO II), acompanhada de toda a documentação exigida e cópia da carteira de identidade do procurador.\n\nO candidato classificado que não realizar a entrega de documentos na data estabelecida no Cronograma será RECLASSIFICADO e poderá ser convocado novamente após o esgotamento da lista de suplentes.",
+        "id": "7cc5e79c-fce0-5040-b4ea-13eb849f0904",
+        "key": "matricula",
+        "order": 16,
+        "title": "Como será a matrícula?",
+        "type": "TEXT"
+      },
+      {
+        "content": "",
+        "id": "1d0b2b5a-fe84-5b04-9561-cb75cb614085",
+        "key": "acesso-ao-curso",
+        "order": 17,
+        "title": "Acesso ao curso",
+        "type": "TEXT"
+      },
+      {
+        "content": "",
+        "id": "e28aed82-b7d5-56f9-96ce-24ec6743aba0",
+        "key": "homologacao-matricula",
+        "order": 18,
+        "title": "Homologação da matrícula",
+        "type": "TEXT"
+      },
+      {
+        "content": "",
+        "id": "171f130a-5858-5538-b698-317b16f51017",
+        "key": "certificado",
+        "order": 19,
+        "title": "Certificado",
+        "type": "TEXT"
+      },
+      {
+        "content": "",
+        "id": "a5a5f191-3e4f-56ee-acea-3ee43113f0d7",
+        "key": "prazo-de-validade",
+        "order": 20,
+        "title": "Prazo de validade",
+        "type": "TEXT"
+      },
+      {
+        "id": "b1da2226-d8b5-5e49-8ef1-040820a4e38b",
+        "key": "anexos",
+        "order": 21,
+        "source": "attachments",
+        "title": "Anexos",
+        "type": "GENERATED"
+      },
+      {
+        "content": "A constatação de qualquer tipo de fraude na realização do processo sujeita a pessoa envolvida à perda da vaga e às penalidades da lei, em qualquer época, mesmo após a matrícula.\n\nQualquer cidadão é parte legítima para impugnar este Edital por irregularidade na aplicação da legislação pertinente, devendo protocolar o pedido nos campi onde estão sendo oferecidos os cursos, até 05 (cinco) dias úteis após sua publicação.\n\nSempre que necessário, serão divulgadas normas complementares e avisos oficiais na página deste processo seletivo.\n\nA inscrição nesta chamada pública implicará conhecimento e tácita aceitação das condições estabelecidas no presente Edital.\n\nOs candidatos que tiverem a matrícula confirmada estarão sujeitos ao Regimento Interno do campus.\n\nÉ de responsabilidade exclusiva do candidato e seu responsável legal, quando menor de idade, informar-se acerca de Editais e Normas Complementares, avisos e chamadas oficiais desta chamada pública e de todas as etapas de confirmação de vaga e matrícula.\n\nO transporte dos alunos para a Unidade, para fins de estudo, será de responsabilidade dos pais/responsáveis legais ou do próprio aluno.\n\nEm observância à Portaria Normativa nº 18, de 11 de outubro de 2012 - MEC, os documentos relativos a esta Chamada Pública NÃO SERÃO DEVOLVIDOS aos candidatos que não forem classificados ou aprovados nas vagas disponíveis, ou que tiverem sua matrícula cancelada durante o período de vigência deste processo. Esses documentos passarão a compor o acervo da Instituição e permanecerão arquivados por um período de 05 (cinco) anos. Transcorrido este prazo o Ifes adotará procedimentos de eliminação da documentação.\n\nOs casos omissos serão resolvidos pelo setor responsável pela seleção, em conjunto com o setor responsável pelo ensino da Unidade.\n\nO candidato que já se encontre matriculado em um dos cursos de técnico de nível médio de quaisquer Campi do Ifes será automaticamente desligado do curso que esteja frequentando caso opte pela matrícula do novo curso (Portaria nº 1.466 de 15/12/2011 e Resolução CS 59/2011).",
+        "id": "3e110727-bdf3-582f-8a83-1e5705966868",
+        "key": "disposicoes-finais",
+        "order": 22,
+        "title": "Disposições finais",
+        "type": "TEXT"
+      }
+    ],
+    "stages": [],
+    "validity": null
+  },
+  "origem_das_secoes": {
+    "apresentacao": "Adaptado do Edital 69/2026 do Cefor/Ifes, preâmbulo",
+    "classificacao": "Adaptado do Edital 69/2026 do Cefor/Ifes, itens 4",
+    "convocacao": "Adaptado do Edital 69/2026 do Cefor/Ifes, itens 7",
+    "disposicoes-finais": "Adaptado do Edital 69/2026 do Cefor/Ifes, itens 8",
+    "informacoes-gerais": "Adaptado do Edital 69/2026 do Cefor/Ifes, itens 1 e 5",
+    "inscricao": "Adaptado do Edital 69/2026 do Cefor/Ifes, itens 3",
+    "matricula": "Adaptado do Edital 69/2026 do Cefor/Ifes, itens 6",
+    "requisitos-gerais": "Adaptado do Edital 69/2026 do Cefor/Ifes, itens 2"
+  },
+  "trechos": [
+    {
+      "elemento": "profiles/code=P01/name",
+      "especie": "substituir",
+      "motivo": "curso do Cefor com vagas remanescentes no edital de referência",
+      "texto": "Curso Técnico Subsequente em Multimeios Didáticos"
+    },
+    {
+      "elemento": "profiles/code=P01/description",
+      "especie": "substituir",
+      "motivo": "o edital de onde vieram as vagas remanescentes no Cefor",
+      "texto": "Edital Multicampi Nº 20/2026"
+    },
+    {
+      "elemento": "profiles/code=P01/description",
+      "especie": "substituir",
+      "motivo": "semestre de ingresso do edital de referência",
+      "texto": "segundo semestre do ano letivo de 2026"
+    },
+    {
+      "elemento": "profiles/code=P01/locality",
+      "especie": "substituir",
+      "motivo": "local do curso no Cefor",
+      "texto": "Cefor, Vitória/ES"
+    },
+    {
+      "elemento": "sections/key=apresentacao/content",
+      "especie": "substituir",
+      "motivo": "curso do Cefor citado na abertura",
+      "texto": "Técnico Subsequente em Multimeios Didáticos"
+    },
+    {
+      "elemento": "sections/key=apresentacao/content",
+      "especie": "substituir",
+      "motivo": "o número de vagas do edital de referência, escrito no texto",
+      "texto": "06 (seis) vagas remanescentes"
+    },
+    {
+      "elemento": "sections/key=apresentacao/content",
+      "especie": "substituir",
+      "motivo": "semestre de ingresso do edital de referência",
+      "texto": "segundo semestre do ano letivo de 2026"
+    },
+    {
+      "elemento": "sections/key=apresentacao/content",
+      "especie": "substituir",
+      "motivo": "o edital de onde vieram as vagas remanescentes",
+      "texto": "Edital Multicampi Nº 20/2026"
+    },
+    {
+      "elemento": "sections/key=informacoes-gerais/content",
+      "especie": "substituir",
+      "motivo": "objetivo, duração e matriz do curso do Cefor",
+      "texto": "Técnicos em Multimeios Didáticos"
+    },
+    {
+      "elemento": "sections/key=informacoes-gerais/content",
+      "especie": "substituir",
+      "motivo": "o ambiente virtual que o Cefor usa",
+      "texto": "Moodle"
+    },
+    {
+      "elemento": "schedule/order=7/location",
+      "especie": "substituir",
+      "motivo": "endereço e telefone da Secretaria Acadêmica do Cefor, onde os documentos são entregues",
+      "texto": "Secretaria Acadêmica do Cefor. R. Barão de Mauá, 30 – Jucutuquara, Vitória – ES, Cep. 29.040-860. Tel.: (27) 3198-0903"
+    },
+    {
+      "elemento": "sections/key=disposicoes-finais/content",
+      "especie": "instituicao",
+      "motivo": "norma do MEC sobre a guarda dos documentos, que alcança toda Unidade",
+      "texto": "Portaria Normativa nº 18, de 11 de outubro de 2012 - MEC"
+    },
+    {
+      "elemento": "sections/key=disposicoes-finais/content",
+      "especie": "instituicao",
+      "motivo": "resolução do Conselho Superior do Ifes sobre matrícula simultânea, que alcança toda Unidade",
+      "texto": "Resolução CS 59/2011"
+    }
+  ],
+  "verificacao": {
+    "impedimentos_esperados": [
+      "common_draw_method_invalid"
+    ],
+    "perfis": {
+      "P01": {
+        "alvo": 6,
+        "cadastro": "UNLIMITED",
+        "clausula": "itens 4.1 e 7.1 a 7.3 do Edital 69/2026",
+        "convocacao": "PUBLICATION",
+        "corte": {
+          "continuacao": "ALLOWED",
+          "governa": "NONE",
+          "tipo": "FIXED"
+        },
+        "efeito": "ordem pelo sorteio; dentro do corte as 6 vagas, sem excedente; nenhuma Etapa; as vagas não ocupadas vão aos suplentes, pela mesma ordem e sem número máximo",
+        "excedente": 0,
+        "forma": "SORTEIO",
+        "recurso": {
+          "admite": false,
+          "dias": null
+        }
+      }
+    }
+  }
+}

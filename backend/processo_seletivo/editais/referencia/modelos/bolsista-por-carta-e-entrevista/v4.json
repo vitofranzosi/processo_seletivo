@@ -1,0 +1,642 @@
+{
+  "anexos_esperados": [
+    {
+      "conteudo": "Declaração de anuência da chefia imediata, para o candidato que é servidor do Ifes",
+      "por_que_nao_vem": "é formulário da Unidade, assinado pela chefia do servidor; nenhum formulário é distribuído nesta entrega (Q-MR-5)",
+      "rotulo": "ANEXO III"
+    }
+  ],
+  "conteudo": {
+    "attachments": [],
+    "callVenue": "GPS",
+    "callVenueAddress": "",
+    "coincidentCpfRule": null,
+    "documentRequirements": [
+      {
+        "attachmentId": null,
+        "id": "f3de2171-9a7d-4f82-8bba-6661649cfcb4",
+        "identityEvidenceKind": null,
+        "instructions": "Máximo de 500 palavras, informando formação, experiência e por que tem interesse em participar do projeto. Anexada em campo específico do formulário de inscrição, em formato .pdf, tamanho máximo de 10 MB. O nome do arquivo deve conter a descrição “INTERESSE NA VAGA “BOLSISTA DE INICIAÇÃO À EXTENSÃO”_ EDITAL 47/2025”.",
+        "key": "carta-de-apresentacao",
+        "modalityCode": null,
+        "modalityId": null,
+        "moment": "AT_ENROLLMENT",
+        "name": "Carta de apresentação",
+        "order": 1,
+        "profileId": null,
+        "required": true,
+        "requiredWhen": null,
+        "reusesRequirementId": null
+      },
+      {
+        "attachmentId": null,
+        "id": "cac5f99b-15d4-458d-a21b-a5602deb019e",
+        "identityEvidenceKind": null,
+        "instructions": "Enviados em campo específico do formulário, em formato .pdf, tamanho máximo de 10 MB.",
+        "key": "documentos-escaneados-que-comprovem-as-exigencias-do-requisito-do-bolsista",
+        "modalityCode": null,
+        "modalityId": null,
+        "moment": "AT_ENROLLMENT",
+        "name": "Documentos escaneados que comprovem os requisitos do bolsista",
+        "order": 2,
+        "profileId": "17421f44-50ed-4bd6-8da9-27e5f3e24948",
+        "required": true,
+        "requiredWhen": null,
+        "reusesRequirementId": null
+      }
+    ],
+    "matriculationRequest": null,
+    "maxInscricoesPorCandidato": null,
+    "priorityGroups": [],
+    "profiles": [
+      {
+        "callAttendance": "STATED_IN_CALL",
+        "callAttendanceEventId": null,
+        "callForm": "PUBLICATION",
+        "callInformation": {},
+        "classificationInformation": {},
+        "classificationMilestones": [
+          {
+            "appealWindow": {
+              "admits": false,
+              "durationDays": null,
+              "unit": "DIAS_CORRIDOS"
+            },
+            "code": "ENTREVISTA-P01",
+            "cutRule": {
+              "continuation": "ALLOWED",
+              "governedStage": "NONE",
+              "surplusCount": 0,
+              "targetCount": 1,
+              "targetKind": "FIXED",
+              "tieOutcome": "STRICT"
+            },
+            "drawMethod": null,
+            "groupPriority": false,
+            "id": "44fd6b94-eb2a-4030-ad88-557c331338a3",
+            "name": "Classificação pela entrevista",
+            "normalization": "NENHUMA",
+            "operation": "SOMA_PONDERADA",
+            "orderProduction": "POR_PONTUACAO",
+            "rounding": {
+              "mode": "MEIO_PARA_CIMA",
+              "scale": 2
+            },
+            "stages": [
+              "1a558127-2a4f-4531-8cae-2c64a2d1be89"
+            ],
+            "tiebreakers": [
+              {
+                "id": "0c200371-33f0-4439-b853-977c4209ca77",
+                "order": 1,
+                "parameters": {
+                  "factId": "e3865128-851c-4d3c-9769-cb7b039b135a"
+                },
+                "type": "MAIOR_VALOR_DE_FATO",
+                "whenMissing": "ULTIMO_NO_CRITERIO"
+              },
+              {
+                "id": "2d500d93-6e3a-40b8-ac75-b1260357545b",
+                "order": 2,
+                "parameters": {
+                  "factId": "b4a679b6-fd24-4d7c-935a-f3ed13e0320a"
+                },
+                "type": "MAIOR_VALOR_DE_FATO",
+                "whenMissing": "ULTIMO_NO_CRITERIO"
+              },
+              {
+                "id": "41c672e3-137b-4a21-9d2b-b042fc129c25",
+                "order": 3,
+                "parameters": {
+                  "factId": "151f75b8-8111-4b95-93da-8291ea858187"
+                },
+                "type": "MENOR_VALOR_DE_FATO",
+                "whenMissing": "ULTIMO_NO_CRITERIO"
+              }
+            ]
+          }
+        ],
+        "code": "P01",
+        "compensation": "R$700,00",
+        "competitionModalities": [],
+        "convocationSequence": null,
+        "declaredFacts": [
+          {
+            "code": "EXPERIENCIA_NA_AREA",
+            "id": "b4a679b6-fd24-4d7c-935a-f3ed13e0320a",
+            "label": "Experiência em programação, em meses",
+            "type": "INTEIRO"
+          },
+          {
+            "code": "EXPERIENCIA_NO_PROJETO",
+            "id": "e3865128-851c-4d3c-9769-cb7b039b135a",
+            "label": "Experiência no projeto, em meses",
+            "type": "INTEIRO"
+          },
+          {
+            "code": "NASCIMENTO",
+            "id": "151f75b8-8111-4b95-93da-8291ea858187",
+            "label": "Data de nascimento",
+            "type": "DATA"
+          }
+        ],
+        "description": "Bolsa de iniciação à extensão no projeto PROEXT-PG - Oficinas de formação Tecnológica 4.0 na perspectiva da Educação 5.0. Período de atuação: 01/04/2025 a 31/03/2026, 12 horas semanais. Observação do edital: não havendo turmas presenciais para atuação do bolsista, este deverá atuar em turmas remotas de ensino de Pensamento Computacional e Programação.",
+        "duties": "Formação inicial online para ingresso no projeto; participação em tutoria das oficinas de Pensamento Computacional, Programação e Robótica para coleta de dados nas oficinas de iniciação tecnológica (produto: diário de bordo das oficinas); organização de dados de avaliação das oficinas para fins de pesquisa e certificação de alunos; participação em tutoria online; entrega pontual de relatórios de bolsista.",
+        "generalCompetitionModalityId": null,
+        "id": "17421f44-50ed-4bd6-8da9-27e5f3e24948",
+        "immediateVacancies": 1,
+        "locality": "Alegre, Conceição da Barra, Iúna ou Vargem Alta (atuação presencial) ou turmas remotas",
+        "name": "Bolsista de Iniciação à Extensão para atuar como tutor presencial ou online do Programa Corte de Lovelace",
+        "requirements": [
+          "Ser aluno de graduação do Ifes.",
+          "Estar cursando graduação nas áreas das ciências exatas de Informática, Engenharia, Física ou Matemática OU Ter formação em Programação de Computadores.",
+          "Ter disponibilidade para atuar presencialmente em pelo menos um dos municípios a seguir: Alegre, Conceição da Barra, Iúna ou Vargem Alta.",
+          "Ter disponibilidade para participar de formações online oferecidas pelo Programa Corte de Lovelace."
+        ],
+        "reserveLimit": null,
+        "reserveType": "UNLIMITED",
+        "vacancyReversion": null,
+        "vacancyTable": [
+          {
+            "id": "960c8234-62e3-538d-a4f0-6a8ff64e58bf",
+            "immediateVacancies": 1,
+            "modalityId": null
+          }
+        ],
+        "workload": "12 horas semanais"
+      }
+    ],
+    "requestsResidenceMunicipality": false,
+    "schedule": [
+      {
+        "description": "Publicação da chamada pública",
+        "endAt": null,
+        "id": "7852d3d7-6ab1-486c-a0d5-dc643f293f97",
+        "isRegistrationPeriod": false,
+        "location": "",
+        "order": 1,
+        "shownInPdf": true,
+        "stageResult": null,
+        "startAt": "2027-03-24T03:00:00+00:00",
+        "status": "PLANEJADO",
+        "type": "PUBLICACAO"
+      },
+      {
+        "description": "Inscrição com envio dos documentos",
+        "endAt": "2027-04-08T02:59:00+00:00",
+        "id": "6fde5fc2-dabb-4fdf-962e-ad1a171a55b4",
+        "isRegistrationPeriod": true,
+        "location": "",
+        "order": 2,
+        "shownInPdf": true,
+        "stageResult": null,
+        "startAt": "2027-03-24T03:00:00+00:00",
+        "status": "PLANEJADO",
+        "type": "INSCRICAO"
+      },
+      {
+        "description": "Publicação dos candidatos inscritos e convocação para entrevista",
+        "endAt": null,
+        "id": "4e631c30-9851-4851-b648-4b2a569a57d5",
+        "isRegistrationPeriod": false,
+        "location": "",
+        "order": 3,
+        "shownInPdf": true,
+        "stageResult": null,
+        "startAt": "2027-04-08T03:00:00+00:00",
+        "status": "PLANEJADO",
+        "type": "PUBLICACAO"
+      },
+      {
+        "description": "Realização das entrevistas",
+        "endAt": null,
+        "id": "26c42587-1650-488b-9b81-8ac715b3673f",
+        "isRegistrationPeriod": false,
+        "location": "",
+        "order": 4,
+        "shownInPdf": true,
+        "stageResult": null,
+        "startAt": "2027-04-13T03:00:00+00:00",
+        "status": "PLANEJADO",
+        "type": "AVALIACAO"
+      },
+      {
+        "description": "Publicação do Resultado Final",
+        "endAt": null,
+        "id": "e4ce2fd7-efe5-4f82-a98b-ff6c971f0edb",
+        "isRegistrationPeriod": false,
+        "location": "",
+        "order": 5,
+        "shownInPdf": true,
+        "stageResult": null,
+        "startAt": "2027-04-15T21:00:00+00:00",
+        "status": "PLANEJADO",
+        "type": "RESULTADO"
+      }
+    ],
+    "schemaVersion": 32,
+    "sections": [
+      {
+        "content": "O setor responsável pela pesquisa e extensão desta Unidade do Instituto Federal do Espírito Santo (Ifes), em parceria com o Programa de Extensão da Educação Superior na Pós-graduação (PROEXT-PG), abre processo seletivo para bolsista de iniciação à extensão para atuarem no projeto PROEXT-PG - Oficinas de formação Tecnológica 4.0 na perspectiva da Educação 5.0, no Programa Corte de Lovelace, coordenado por docente da Unidade. Para este projeto é oferecida bolsa com período de vigência conforme as especificações e os planos de trabalho a seguir.",
+        "id": "0f86d921-5fed-5435-b3d1-d43246c65525",
+        "key": "apresentacao",
+        "order": 1,
+        "title": "Apresentação",
+        "type": "TEXT"
+      },
+      {
+        "content": "O presente Edital rege o processo de seleção para bolsista de iniciação à extensão para atuarem no projeto PROEXT-PG - Oficinas de formação Tecnológica 4.0 na perspectiva da Educação 5.0, no Programa Corte de Lovelace, em caráter temporário e na condição de bolsista do PROEXT-PG.\n\nA atuação como bolsista não originará qualquer vínculo empregatício com o Ifes.\n\nA participação de servidor público do Ifes como candidato no presente edital não implicará na redução da carga horária e/ou das atividades normalmente desempenhadas em seu campus de atuação. Para participar do processo seletivo, o candidato deverá apresentar a declaração de anuência assinada pela chefia imediata, conforme o ANEXO III – DECLARAÇÃO DE ANUÊNCIA DA CHEFIA IMEDIATA deste edital.",
+        "id": "19771c1e-9e59-5589-8fa3-3ea178988842",
+        "key": "disposicoes-preliminares",
+        "order": 2,
+        "title": "Disposições preliminares",
+        "type": "TEXT"
+      },
+      {
+        "content": "O projeto reúne as ações de extensão de dois programas de Pós-graduação do Ifes que visam levar o conhecimento multidisciplinar em tecnologias digitais e empreendedorismo inovador até os alunos da educação pública básica e infantil por meio de oficinas presenciais, explorando a metodologia baseada em projetos aplicados na solução de problemas do mundo real, e de cursos híbridos baseados em Moocs na perspectiva da Educação 5.0.\n\nO objetivo do projeto é de oferecer uma bolsa de iniciação à extensão para atuação como tutor no Programa de Extensão Corte de Lovelace do Ifes.\n\nDas atividades do bolsista:\n\n- Formação inicial online para ingresso no projeto;\n\n- Participação em tutoria das oficinas de Pensamento Computacional, Programação e Robótica para coleta de dados nas oficinas de iniciação tecnológica. Produto: Diário de bordo das oficinas;\n\n- Organização de dados de avaliação das oficinas para fins de pesquisa e certificação de alunos;\n\n- Participação em tutoria online;\n\n- Entrega pontual de relatórios de bolsista.\n\nDas obrigações dos bolsistas de graduação:\n\nOs bolsistas de graduação deverão seguir as obrigações listadas no art. 13 da Portaria Conjunta CAPES/SESu nº 1, de 2023 e cumprir as obrigações descritas pela Portaria CAPES nº 76, de 7 de março de 2024:\n\n- Os bolsistas deverão dedicar-se às atividades de extensão definidas no projeto em consonância com a pós-graduação, observando a carga horária mínima de 12 horas semanais;\n\n- Atuar no apoio às ações de extensão apresentadas na proposta, promovendo a interlocução entre a pós-graduação e os diferentes atores envolvidos no processo, tanto de setores públicos como privados, como também organizações e movimentos sociais;\n\n- Realizar a prestação de contas referente à bolsa do PROEXT-PG nos termos do art. 29;\n\n- Participar das atividades definidas no âmbito do projeto;\n\n- Dedicar-se no período de vinculação ao projeto sem prejuízo do cumprimento de seus compromissos regulares como discente, observando a carga horária definida em edital;\n\n- Informar imediatamente ao coordenador de área qualquer irregularidade no recebimento de sua bolsa;\n\n- Registrar e sistematizar as ações desenvolvidas durante sua participação no projeto;\n\n- Apresentar formalmente os resultados parciais e finais de seu trabalho, divulgando-os em eventos acadêmico-científicos;\n\n- Possuir bom desempenho acadêmico, evidenciado pelo histórico escolar, consoante às normas da IES;\n\n- Participar das atividades de acompanhamento e avaliação definidas pela Capes; e\n\n- Firmar termo de compromisso por meio de sistema eletrônico próprio da Capes, atestando o atendimento aos requisitos de participação e o aceite das condições para o recebimento da bolsa.\n\nParágrafo único: Seguindo a Portaria CAPES nº 76, de 7 de março de 2024, no artigo 17, o bolsista não poderá alegar desconhecimento das normas do edital para justificar a realização de atividades não autorizadas e não condizentes com os objetivos do programa estratégico.",
+        "id": "5f711df6-b22a-56f3-991c-81747328f489",
+        "key": "informacoes-gerais",
+        "order": 3,
+        "title": "Informações gerais",
+        "type": "TEXT"
+      },
+      {
+        "content": "",
+        "id": "c0ffe976-898a-5680-918a-572623f4f86f",
+        "key": "publico-alvo",
+        "order": 4,
+        "title": "Público-alvo",
+        "type": "TEXT"
+      },
+      {
+        "content": "",
+        "id": "b1c461c4-d2d6-5ec4-b89a-1e90df23a245",
+        "key": "requisitos-gerais",
+        "order": 5,
+        "title": "Requisitos gerais",
+        "type": "TEXT"
+      },
+      {
+        "id": "664031e3-e847-5a5d-a774-29946a808ee2",
+        "key": "perfis",
+        "order": 6,
+        "source": "profiles",
+        "title": "Quantas vagas há, e onde?",
+        "type": "GENERATED"
+      },
+      {
+        "id": "e340e77f-aab9-5229-a9d5-e2330acb82a8",
+        "key": "cronograma",
+        "order": 7,
+        "source": "schedule",
+        "title": "Cronograma",
+        "type": "GENERATED"
+      },
+      {
+        "content": "Somente serão admitidas inscrições pela internet via formulário eletrônico pelo link disponível na página do processo seletivo, enviados no período previsto no Cronograma.\n\nOs candidatos deverão escrever uma carta de apresentação (máximo 500 palavras) informando sua formação, experiência e porquê tem interesse em participar do projeto. A carta deverá ser anexada em um campo específico do Formulário de inscrição, em formato .pdf, tamanho máximo de 10 MB.\n\nOs candidatos às vagas devem enviar, em um campo específico do formulário, os documentos escaneados que comprovem os requisitos da seção “Quem pode se inscrever?”, em formato .pdf, tamanho máximo de 10 MB.\n\nSomente serão admitidas inscrições solicitadas no período previsto no Cronograma, até o horário de término nele indicado (horário de Brasília).\n\nOs prazos para a execução da chamada estão previstos no Cronograma deste processo seletivo.\n\nOs candidatos inscritos serão entrevistados e classificados em ordem decrescente. A nota será atribuída de acordo com os critérios da Entrevista publicados neste Edital.",
+        "id": "feb72e21-fc7b-5c97-b86d-0362e204243f",
+        "key": "inscricao",
+        "order": 8,
+        "title": "Como se inscrever?",
+        "type": "TEXT"
+      },
+      {
+        "content": "",
+        "id": "050cf5ad-e51e-536d-b943-b48742076366",
+        "key": "atendimento-pcd",
+        "order": 9,
+        "title": "Atendimento à pessoa com deficiência",
+        "type": "TEXT"
+      },
+      {
+        "id": "349a656d-f274-5a40-a287-55fe8db6cda0",
+        "key": "documentos-exigidos",
+        "order": 10,
+        "source": "documentRequirements",
+        "title": "Quais documentos enviar?",
+        "type": "GENERATED"
+      },
+      {
+        "content": "A classificação do Processo Seletivo obedecerá à ordem decrescente do total de pontos obtidos na entrevista.\n\nCritérios de desempate:\n\na) Candidato com maior experiência no Projeto Corte de Lovelace;\n\nb) Candidato com maior experiência em Programação;\n\nc) Candidato mais idoso, conforme Art. 27 do Estatuto do Idoso (Lei Federal nº 10.741/2003).\n\nO resultado final será divulgado conforme o Cronograma, na página deste processo seletivo.",
+        "id": "264bee88-43df-5ee0-b06b-a5a948bf3662",
+        "key": "classificacao",
+        "order": 11,
+        "title": "Como será a seleção?",
+        "type": "TEXT"
+      },
+      {
+        "id": "71e1e114-bc08-5fb7-9359-bdfa815e76cc",
+        "key": "etapas",
+        "order": 12,
+        "source": "stages",
+        "title": "Etapas de avaliação",
+        "type": "GENERATED"
+      },
+      {
+        "content": "",
+        "id": "5cc91188-76ec-562f-8fab-f90a360ee2da",
+        "key": "verificacao-autodeclaracao",
+        "order": 13,
+        "title": "Verificação da autodeclaração",
+        "type": "TEXT"
+      },
+      {
+        "content": "",
+        "id": "0cd10a7d-a400-5300-a360-6743351a48ae",
+        "key": "recursos",
+        "order": 14,
+        "title": "Como recorrer?",
+        "type": "TEXT"
+      },
+      {
+        "content": "O candidato aprovado no processo seletivo deverá participar de todas formações e reuniões, presenciais ou a distância, assim que convocado, sob pena de desvinculação do projeto.\n\nApós a divulgação do resultado final e posterior convocação de atuação, o bolsista receberá as orientações para envio de documentação e recebimento da bolsa.",
+        "id": "5614ded0-3d4e-5dee-894d-c817ec6053b1",
+        "key": "convocacao",
+        "order": 15,
+        "title": "Como será a convocação?",
+        "type": "TEXT"
+      },
+      {
+        "content": "",
+        "id": "1c977a64-a598-5e61-bf4c-9d50bd18fa58",
+        "key": "matricula",
+        "order": 16,
+        "title": "Como será a matrícula?",
+        "type": "TEXT"
+      },
+      {
+        "content": "",
+        "id": "cda84bc7-1007-5c08-9ae7-120afcfd95c7",
+        "key": "acesso-ao-curso",
+        "order": 17,
+        "title": "Acesso ao curso",
+        "type": "TEXT"
+      },
+      {
+        "content": "",
+        "id": "ff322dcc-aaf6-5469-9898-9a819f1ed656",
+        "key": "homologacao-matricula",
+        "order": 18,
+        "title": "Homologação da matrícula",
+        "type": "TEXT"
+      },
+      {
+        "content": "",
+        "id": "e4d95a93-e98f-5b52-98c5-2e0f829b4327",
+        "key": "certificado",
+        "order": 19,
+        "title": "Certificado",
+        "type": "TEXT"
+      },
+      {
+        "content": "Este edital terá validade de 1 (um) ano, a contar da data de publicação da homologação do resultado final na página deste processo seletivo, conforme o Cronograma.",
+        "id": "19e92bc6-b835-55d3-a738-be6c8a0a7e03",
+        "key": "prazo-de-validade",
+        "order": 20,
+        "title": "Prazo de validade",
+        "type": "TEXT"
+      },
+      {
+        "id": "ba3af4e0-6813-5733-88f1-b903056bdce9",
+        "key": "anexos",
+        "order": 21,
+        "source": "attachments",
+        "title": "Anexos",
+        "type": "GENERATED"
+      },
+      {
+        "content": "Este edital é regido conforme o Cronograma, devendo o candidato atender aos prazos e exigências, sob pena de desclassificação.\n\nO candidato selecionado neste processo seletivo está vinculado à cessão de imagem e voz para fins educacionais nas redes de ensino público, com a autorização da utilização da imagem e voz, captadas por meio de fotografias, gravações de áudios e/ou filmagens, videoconferências, entrevistas, ou outras ações, em caráter total, não – exclusivo, definitivo e gratuito, não podendo reclamar direitos conexos.\n\nO Ifes, por meio do setor responsável pela pesquisa e extensão da Unidade, poderá, a qualquer momento, determinar a desvinculação do bolsista e o fim da percepção de bolsas.\n\nA convocação do candidato aprovado apenas ocorrerá diante da necessidade institucional e da existência de bolsas para pagamento.\n\nO setor responsável pela pesquisa e extensão da Unidade reserva-se o direito de cancelar, anular ou adiar o Edital por motivo de conveniência e oportunidade, dando ampla divulgação de seus atos e eventuais providências a serem tomadas.\n\nContatos e informações adicionais relacionadas ao processo seletivo serão obtidas, exclusivamente, pelo e-mail: selecaoextensao.cefor@ifes.edu.br\n\nOs casos omissos serão resolvidos pela comissão de avaliação deste Edital.",
+        "id": "d784b19f-6224-5cf3-b5ea-41bcbfb205df",
+        "key": "disposicoes-finais",
+        "order": 22,
+        "title": "Disposições finais",
+        "type": "TEXT"
+      }
+    ],
+    "stages": [
+      {
+        "absenceEffect": null,
+        "classificatory": true,
+        "criteria": [
+          {
+            "description": "O candidato conhece conceitos básicos de informática; demonstra ter conhecimentos básicos em como aplicar esses conceitos ao ensino/educação? Faixas: Fracos de 0 a 10 pontos; Bons de 10 a 20 pontos; Ótimos de 20 a 30 pontos.",
+            "documentRequirementId": null,
+            "id": "2de8f3a1-98a2-425b-a2a3-cc73a5402ea5",
+            "maximumScore": "30.0000",
+            "name": "Conhecimentos em Informática",
+            "pointsPerUnit": null,
+            "unitLabel": null
+          },
+          {
+            "description": "O candidato apresenta conhecimento em programação? Faixas: Fracos de 0 a 10 pontos; Bons de 10 a 20 pontos; Ótimos de 20 a 30 pontos.",
+            "documentRequirementId": null,
+            "id": "aad4899a-7550-4926-939a-b28a5f3249a1",
+            "maximumScore": "30.0000",
+            "name": "Conhecimento em programação",
+            "pointsPerUnit": null,
+            "unitLabel": null
+          },
+          {
+            "description": "O candidato demonstra ter experiência em metodologias e processos envolvidos nas Tecnologias da Informação e da Comunicação na área da educação/ensino? Faixas: Fracos de 0 a 6 pontos; Bons de 7 a 14 pontos; Ótimos de 15 a 20 pontos.",
+            "documentRequirementId": null,
+            "id": "ea46fd9b-f885-4c7d-aa7e-6544dd14e4c6",
+            "maximumScore": "20.0000",
+            "name": "Vivência em tutoria na área de ensino ou dentro do Projeto Corte de Lovelace",
+            "pointsPerUnit": null,
+            "unitLabel": null
+          },
+          {
+            "description": "O candidato tem flexibilidade de horário para atuação presencial ou remota e/ou disponibilidade para viajar? Faixas: Fraca de 0 a 6 pontos; Boa de 7 a 14 pontos; Ótima de 15 a 20 pontos.",
+            "documentRequirementId": null,
+            "id": "e7f4c956-ce8a-4bbb-878f-61ac55735944",
+            "maximumScore": "20.0000",
+            "name": "Flexibilidade de horário e disponibilidade para viajar",
+            "pointsPerUnit": null,
+            "unitLabel": null
+          }
+        ],
+        "deliberationRule": null,
+        "eliminatory": false,
+        "evaluationsPerRegistration": null,
+        "forma": "PONTUADA",
+        "id": "1a558127-2a4f-4531-8cae-2c64a2d1be89",
+        "maximumScore": "100.0000",
+        "minimumScore": null,
+        "modalityCodes": null,
+        "name": "Entrevista",
+        "order": 1,
+        "ownResultPublication": false,
+        "provesPriorityGroup": false,
+        "rotuloDesfavoravel": null,
+        "rotuloFavoravel": null,
+        "scheduleEventId": "26c42587-1650-488b-9b81-8ac715b3673f",
+        "unfavorableOutcomeEffect": null,
+        "videoOption": false,
+        "weight": "1.0000"
+      }
+    ],
+    "validity": {
+      "anchor": "FINAL_RESULT_HOMOLOGATION",
+      "duration": {
+        "amount": 1,
+        "unit": "YEARS"
+      },
+      "extension": "NONE"
+    }
+  },
+  "origem_das_secoes": {
+    "apresentacao": "Adaptado do Edital 47/2025 do Cefor/Ifes, preâmbulo",
+    "classificacao": "Adaptado do Edital 47/2025 do Cefor/Ifes, itens 4",
+    "convocacao": "Adaptado do Edital 47/2025 do Cefor/Ifes, itens 5",
+    "disposicoes-finais": "Adaptado do Edital 47/2025 do Cefor/Ifes, itens 7",
+    "disposicoes-preliminares": "Adaptado do Edital 47/2025 do Cefor/Ifes, itens 1",
+    "informacoes-gerais": "Adaptado do Edital 47/2025 do Cefor/Ifes, itens 2",
+    "inscricao": "Adaptado do Edital 47/2025 do Cefor/Ifes, itens 3",
+    "prazo-de-validade": "Adaptado do Edital 47/2025 do Cefor/Ifes, itens 6.1"
+  },
+  "trechos": [
+    {
+      "elemento": "profiles/code=P01/name",
+      "especie": "substituir",
+      "motivo": "o programa de extensão do Cefor em que o bolsista atua",
+      "texto": "Programa Corte de Lovelace"
+    },
+    {
+      "elemento": "profiles/code=P01/description",
+      "especie": "substituir",
+      "motivo": "o projeto PROEXT-PG do Cefor",
+      "texto": "Oficinas de formação Tecnológica 4.0 na perspectiva da Educação 5.0"
+    },
+    {
+      "elemento": "profiles/code=P01/description",
+      "especie": "substituir",
+      "motivo": "período de atuação do edital de referência, escrito no texto",
+      "texto": "01/04/2025 a 31/03/2026"
+    },
+    {
+      "elemento": "profiles/code=P01/locality",
+      "especie": "substituir",
+      "motivo": "os municípios em que o projeto do Cefor atua",
+      "texto": "Alegre, Conceição da Barra, Iúna ou Vargem Alta"
+    },
+    {
+      "elemento": "profiles/code=P01/compensation",
+      "especie": "substituir",
+      "motivo": "o valor da bolsa do PROEXT-PG no edital de referência",
+      "texto": "R$700,00"
+    },
+    {
+      "elemento": "sections/key=apresentacao/content",
+      "especie": "substituir",
+      "motivo": "o projeto PROEXT-PG do Cefor",
+      "texto": "Oficinas de formação Tecnológica 4.0 na perspectiva da Educação 5.0"
+    },
+    {
+      "elemento": "sections/key=apresentacao/content",
+      "especie": "substituir",
+      "motivo": "o programa de extensão do Cefor",
+      "texto": "Programa Corte de Lovelace"
+    },
+    {
+      "elemento": "sections/key=disposicoes-preliminares/content",
+      "especie": "substituir",
+      "motivo": "o projeto PROEXT-PG do Cefor",
+      "texto": "Oficinas de formação Tecnológica 4.0 na perspectiva da Educação 5.0"
+    },
+    {
+      "elemento": "sections/key=informacoes-gerais/content",
+      "especie": "substituir",
+      "motivo": "objetivo, atividades e obrigações do bolsista no projeto do Cefor",
+      "texto": "Programa de Extensão Corte de Lovelace"
+    },
+    {
+      "elemento": "sections/key=informacoes-gerais/content",
+      "especie": "instituicao",
+      "motivo": "norma da CAPES para as bolsas do PROEXT-PG, que vale para toda Unidade que receba o programa",
+      "texto": "Portaria CAPES nº 76, de 7 de março de 2024"
+    },
+    {
+      "elemento": "sections/key=classificacao/content",
+      "especie": "substituir",
+      "motivo": "o primeiro critério de desempate nomeia o projeto do Cefor",
+      "texto": "Projeto Corte de Lovelace"
+    },
+    {
+      "elemento": "sections/key=disposicoes-finais/content",
+      "especie": "substituir",
+      "motivo": "e-mail do setor de seleção do Cefor",
+      "texto": "selecaoextensao.cefor@ifes.edu.br"
+    }
+  ],
+  "verificacao": {
+    "etapas": {
+      "Entrevista": {
+        "classificatoria": true,
+        "eliminatoria": false
+      }
+    },
+    "impedimentos_esperados": [],
+    "perfis": {
+      "P01": {
+        "cadastro": "UNLIMITED",
+        "clausula": "itens 4.1, 4.2 e 7.4 do Edital 47/2025",
+        "convocacao": "PUBLICATION",
+        "corte": {
+          "continuacao": "ALLOWED",
+          "governa": "NONE",
+          "tipo": "FIXED"
+        },
+        "dentro_do_corte": [
+          "duda"
+        ],
+        "efeito": "ordem decrescente da nota da Entrevista; no empate, 1º a maior experiência no projeto, 2º a maior experiência em programação, 3º o mais idoso; dentro do corte, a 1 vaga; a convocação continua pela ordem, sem cadastro limitado",
+        "fatos": {
+          "ana": {
+            "EXPERIENCIA_NA_AREA": 10,
+            "EXPERIENCIA_NO_PROJETO": 6,
+            "NASCIMENTO": "1999-01-01"
+          },
+          "bia": {
+            "EXPERIENCIA_NA_AREA": 12,
+            "EXPERIENCIA_NO_PROJETO": 6,
+            "NASCIMENTO": "2001-01-01"
+          },
+          "caio": {
+            "EXPERIENCIA_NA_AREA": 12,
+            "EXPERIENCIA_NO_PROJETO": 6,
+            "NASCIMENTO": "1995-05-05"
+          },
+          "duda": {
+            "EXPERIENCIA_NA_AREA": 0,
+            "EXPERIENCIA_NO_PROJETO": 8,
+            "NASCIMENTO": "2003-01-01"
+          },
+          "eva": {
+            "EXPERIENCIA_NA_AREA": 24,
+            "EXPERIENCIA_NO_PROJETO": 24,
+            "NASCIMENTO": "1960-01-01"
+          }
+        },
+        "forma": "PONTUACAO",
+        "notas": {
+          "ana": "85.00",
+          "bia": "85.00",
+          "caio": "85.00",
+          "duda": "85.00",
+          "eva": "70.00"
+        },
+        "ordem_esperada": [
+          "duda",
+          "caio",
+          "bia",
+          "ana",
+          "eva"
+        ],
+        "recurso": {
+          "admite": false,
+          "dias": null
+        }
+      }
+    }
+  }
+}

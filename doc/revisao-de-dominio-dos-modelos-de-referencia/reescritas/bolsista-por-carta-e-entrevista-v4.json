@@ -1,0 +1,32 @@
+[
+  {
+    "elemento": "documentRequirements/key=documentos-escaneados-que-comprovem-as-exigencias-do-requisito-do-bolsista/instructions",
+    "de": ", conforme o item 1.4 Quadro de especificações. O edital não lista quais documentos comprovam cada requisito.",
+    "para": ".",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem; a segunda frase era nota da extração, e não texto de edital"
+  },
+  {
+    "elemento": "documentRequirements/key=documentos-escaneados-que-comprovem-as-exigencias-do-requisito-do-bolsista/name",
+    "de": "as exigências do REQUISITO DO BOLSISTA",
+    "para": "os requisitos do bolsista",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem; era o título de uma coluna do quadro"
+  },
+  {
+    "elemento": "schedule/order=2/description",
+    "de": "dos documentos conforme item 3.",
+    "para": "dos documentos",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "que comprovem as exigências da coluna de “REQUISITO DO BOLSISTA”",
+    "para": "que comprovem os requisitos da seção “Quem pode se inscrever?”",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "10 MB, conforme o item 1.4 Quadro de especificações.",
+    "para": "10 MB.",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  }
+]

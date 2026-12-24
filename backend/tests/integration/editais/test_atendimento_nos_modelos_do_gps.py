@@ -5,6 +5,7 @@ Que o derivado submete sem impedimento desta spec é da verificação de todo mo
 """
 
 import json
+import re
 
 import pytest
 
@@ -93,12 +94,23 @@ def test_o_comprovante_da_graduacao_tem_para_onde_ir(chave):
     assert "documentos via e-mail" not in texto
 
 
-@pytest.mark.parametrize("chave", [SORTEIO, SORTEIO_COM_RESERVA])
-def test_a_convocacao_para_regularizar_nao_cita_item_do_edital_de_referencia(chave):
-    """AT-10: o número era o do edital de origem, e o documento do GPS numera de outro modo."""
-    corrido = json.dumps(conteudo(chave)["sections"], ensure_ascii=False)
-    assert "A convocação de que trata o item" not in corrido
-    assert "Essa convocação será publicada" in corrido
+#: A remissão pela numeração do edital de referência: "item 5.4", "itens 5.2 e 6", "(5.14)".
+REMISSAO_DE_FORA = re.compile(r"\b(?:sub)?ite(?:m|ns)\s+\d|\(\d{1,2}\.\d{1,2}\)", re.IGNORECASE)
+
+
+@pytest.mark.parametrize("chave", MAPA)
+def test_nenhum_modelo_cita_item_do_edital_de_referencia(chave):
+    """AT-10: o documento do GPS numera de outro modo, e o número muda com cada Edital derivado."""
+    corrido = json.dumps(conteudo(chave), ensure_ascii=False)
+    assert REMISSAO_DE_FORA.findall(corrido) == []
+
+
+@pytest.mark.parametrize("chave", [SORTEIO_COM_RESERVA, TITULOS])
+def test_o_candidato_indigena_le_quais_documentos_entrega(chave):
+    """AT-11: não entregá-los indefere a autodeclaração, e o texto não dizia quais eram."""
+    (secao,) = [s for s in conteudo(chave)["sections"] if s["key"] == "verificacao-autodeclaracao"]
+    assert "I. Declaração de sua respectiva comunidade" in secao["content"]
+    assert "II. Declaração da Fundação Nacional do Índio (Funai)" in secao["content"]
 
 
 def test_o_certificado_do_cadastro_aproveita_o_da_inscricao():
@@ -122,6 +134,7 @@ def test_a_versao_anterior_fica_e_so_muda_o_que_o_registro_diz():
         assert {c for c in antes if antes[c] != atual[c]} <= {
             "callVenue",
             "profiles",
+            "schedule",
             "documentRequirements",
             "sections",
         }
@@ -129,4 +142,5 @@ def test_a_versao_anterior_fica_e_so_muda_o_que_o_registro_diz():
             assert {c for c in velho if velho[c] != novo[c]} <= {
                 "callAttendance",
                 "callAttendanceEventId",
+                "requirements",
             }

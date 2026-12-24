@@ -2,7 +2,7 @@
 
 > **Status: proposta pelo agente em 23/12/2026 e aprovada pelo usuário em 24/12/2026**, no merge do PR que trouxe os modelos da spec
 > [`217`](../../specs/217-comunicacao-e-atendimento-da-convocacao/spec.md). No mesmo dia a revisão achou textos a corrigir, e o
-> usuário mandou corrigi-los: são as [versões 3 dos três modelos de ingresso](#as-versões-3-dos-modelos-de-ingresso), **à espera da
+> usuário mandou corrigi-los: são as [versões de 24/12 dos seis modelos](#as-versões-de-2412), **à espera da
 > aprovação do usuário**, no merge do PR que as traz.
 
 As outras respostas de cada modelo são as dos registros de 21 e 22/12/2026, e não foram reabertas. A versão anterior de cada um fica, no
@@ -53,13 +53,16 @@ respostas ele não publica, e nenhuma versão anterior as tinha.
 
 - *"O bolsista receberá as orientações para envio de documentação"*: quem convoca passa a ser obrigado a dizê-las.
 
-## As versões 3 dos modelos de ingresso
+## As versões de 24/12
 
 | | Modelo | Versão | O que corrige | Prévia |
 |---|---|---|---|---|
-| **AT-7 e AT-10** | Ingresso por sorteio, sem reserva | 3 | A exceção de quem regulariza e a remissão | [PDF](previas/previa-ingresso-por-sorteio-sem-reserva-v3.pdf) |
-| **AT-7, AT-8 e AT-10** | Ingresso por sorteio, com reserva | 3 | A exceção, o destino do comprovante e a remissão | [PDF](previas/previa-ingresso-por-sorteio-com-reserva-v3.pdf) |
-| **AT-9** | Ingresso por títulos, com reserva | 3 | A proibição do envio por e-mail | [PDF](previas/previa-ingresso-por-titulos-com-reserva-v3.pdf) |
+| **AT-7 e AT-10** | Ingresso por sorteio, sem reserva | 3 | A exceção de quem regulariza e as citações | [PDF](previas/previa-ingresso-por-sorteio-sem-reserva-v3.pdf) |
+| **AT-7, AT-8, AT-10 e AT-11** | Ingresso por sorteio, com reserva | 3 | A exceção, o comprovante, as citações e os documentos do indígena | [PDF](previas/previa-ingresso-por-sorteio-com-reserva-v3.pdf) |
+| **AT-9, AT-10 e AT-11** | Ingresso por títulos, com reserva | 3 | O envio por e-mail, as citações e os documentos do indígena | [PDF](previas/previa-ingresso-por-titulos-com-reserva-v3.pdf) |
+| **AT-10** | Cadastro de reserva por títulos | 3 | As citações | [PDF](previas/previa-cadastro-de-reserva-por-titulos-com-reserva-de-vagas-v3.pdf) |
+| **AT-10** | Chamada pública por sorteio | 3 | As citações | [PDF](previas/previa-chamada-publica-por-sorteio-v3.pdf) |
+| **AT-10** | Bolsista por carta e entrevista | 4 | As citações | [PDF](previas/previa-bolsista-por-carta-e-entrevista-v4.pdf) |
 
 ### AT-7 — A exceção de quem é chamado a regularizar
 
@@ -85,14 +88,35 @@ No modelo com reserva, o prazo está na seção seguinte, e a frase termina em *
 O modelo de títulos manda enviar o comprovante da graduação para `sa.cefor@ifes.edu.br` e, na mesma seção, dizia que não se aceita
 *"apresentação dos documentos via e-mail"*. A proibição passa a dizer *"para fins de inscrição"*, como no AT-8.
 
-### AT-10 — A convocação para regularizar, sem número de item
+### AT-10 — As citações a itens que o documento não tem
 
-O parágrafo do prazo citava *"o item 8.2"*, no modelo sem reserva, e *"o item 10.2"*, no com reserva. São os números do edital de
-referência: no documento do GPS, o 8.2 não existe e o 10.2 é outro assunto. Passa a dizer *"Essa convocação será publicada…"*, porque o
-parágrafo anterior já diz qual é.
+Os textos vieram dos editais de referência com as remissões deles (*"item 5.4"*, *"quadro 2 do item 4.5"*, *"alínea “e”"*). O documento do
+GPS numera de outro modo, e o número muda com cada Edital derivado: a citação levava ao lugar errado ou a lugar nenhum.
 
-**O que fica em aberto:** os modelos trazem outras remissões a itens com a numeração do edital de referência (5.4, 5.14, 9.13, 11.1 e
-outras). Elas não foram conferidas nem mudadas aqui.
+**A regra da correção:** a remissão nomeia a seção (*"na seção “Quais documentos enviar?”"*) ou diz a coisa citada. Onde o item citado é o
+parágrafo de cima, diz *"parágrafo anterior"*; onde a remissão nada acrescentava, sai. O sentido de cada uma foi conferido no item original.
+Cada troca está, com o motivo, no arquivo da versão em [`reescritas/`](reescritas/).
+
+**O que não é só remissão**, e merece leitura:
+
+- **Listas que não vêm abaixo.** *"Os documentos abaixo relacionados"* e *"os quadros abaixo"* não tinham lista nem quadro: o GPS os publica
+  em seção própria.
+- **Cadastro de reserva.** *"atenderá ao disposto no item 7.3 e"* estava cortado; o original diz *"7.3 e 12.2"*, a reserva de vagas e a
+  ordem de convocação. *"mencionados no item … no momento da convocação"* também: o original diz 11.1, o parágrafo de cima.
+- **Com reserva por sorteio.** O Cronograma citava o item 9.13, que nem o 28/2026 tem.
+- **Bolsista.** Sai a frase *"O edital não lista quais documentos comprovam cada requisito"*, que era nota da extração.
+
+A suíte passa a recusar modelo oferecido que cite item por número.
+
+### AT-11 — Os documentos do candidato indígena
+
+Os dois modelos com reserva indeferem a autodeclaração de quem *"não apresentar os documentos exigidos conforme item 5.4, alínea “i”"*, e o
+documento não dizia quais são: a M3-8 os deixou fora da lista de documentos, porque o GPS não pede na inscrição documento só de alguns
+da mesma Modalidade. Passam a ser nomeados no texto da verificação, como nos editais de referência: a declaração da comunidade, e a da
+Funai ou o comprovante de residência em comunidade indígena.
+
+- No modelo de títulos, a declaração vem sem quem a assina: a extração do 154/2025 não guarda essa parte.
+- **Fica em aberto:** o formulário de inscrição continua sem campo próprio para os dois. Quem conduz precisa dizer por onde recebê-los.
 
 ## Se a resposta for outra
 
@@ -107,4 +131,4 @@ outras). Elas não foram conferidas nem mudadas aqui.
 - `tests/integration/editais/test_atendimento_nos_modelos_do_gps.py` confere a resposta, a página de cada modelo e que nada além do dito
   mudou. A verificação de todo modelo — aplicar, submeter e classificar — passou com os seis.
 - [x] **A aprovação do usuário** às versões da `217`, em 24/12/2026.
-- [ ] **A aprovação do usuário** às versões 3 dos modelos de ingresso, no merge.
+- [ ] **A aprovação do usuário** às versões de 24/12, no merge.
