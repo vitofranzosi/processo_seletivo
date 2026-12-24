@@ -133,11 +133,12 @@ def inscrever(edital, numero, *, nome=None, tamanho=None, documentos=DA_INSCRICA
     return inscricao
 
 
-def convocar_direto(edital, inscricao):
+def convocar_direto(edital, inscricao, *, perfil_id=PROFILE_ID):
+    """A convocação gravada direto; `perfil_id` põe a pessoa noutro Perfil (218)."""
     apuracao = apuracao_vigente(edital=edital, perfil_id=PROFILE_ID, marco_id=MARCO, lista_id=None)
     convocacao = Convocacao.objects.create(
         edital=edital,
-        perfil_id=PROFILE_ID,
+        perfil_id=perfil_id,
         marco_id=MARCO,
         lista_id=None,
         inscricao=inscricao,

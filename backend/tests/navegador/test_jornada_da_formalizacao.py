@@ -20,6 +20,10 @@ import pytest
 expect = pytest.importorskip("playwright.sync_api", reason="sem o grupo opcional navegador").expect
 
 from processo_seletivo.formalizacao.application import definir  # noqa: E402
+from processo_seletivo.formalizacao.infrastructure.pacote import (  # noqa: E402
+    CONFERENCIA,
+    RELACAO,
+)
 from processo_seletivo.formalizacao.models import ExportacaoDeFormalizacao  # noqa: E402
 from tests.fixtures.documentos_da_convocacao import CERTIDAO, HISTORICO, IDENTIDADE  # noqa: E402
 from tests.fixtures.formalizacao import (  # noqa: E402
@@ -144,8 +148,8 @@ def test_cenario_a_define_verifica_completo_e_baixa(tela, certame, tmp_path):
     assert caminho.name.startswith("formalizacao-") and not caminho.name.endswith("-parcial.zip")
     with zipfile.ZipFile(caminho) as pacote:
         entradas = pacote.namelist()
-    assert "manifesto.csv" in entradas
-    assert len([e for e in entradas if e != "manifesto.csv"]) == 20
+    assert {RELACAO, CONFERENCIA} <= set(entradas)
+    assert len([e for e in entradas if e.endswith(".pdf")]) == 20
     assert ExportacaoDeFormalizacao.objects.get().resultado == "COMPLETO"
 
     rui.goto(_url(tela, "interface:formalizacao-edital", edital.id))
