@@ -131,4 +131,4 @@ def test_c12(client, cenario):
     assert conferir, [i.p.ato for i in itens]
     corpo = _chega_ao_alvo(client, conferir[0].p.url)
     assert conferir[0].p.url.endswith("#chamadas")
-    assert "Chamadas praticadas" in corpo
+    assert "Atendimento à convocação" in corpo

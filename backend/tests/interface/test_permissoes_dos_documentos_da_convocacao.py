@@ -11,6 +11,7 @@ from django.urls import reverse
 from processo_seletivo.auditoria.models import RegistroAuditoria
 from processo_seletivo.convocacao.domain import nomes
 from tests.fixtures import documentos_da_convocacao as cenarios
+from tests.fixtures.atendimento import endereco_da_pessoa
 from tests.fixtures.comissao import abrir_arquivo
 from tests.fixtures.corte import MARCO
 from tests.fixtures.documentos_da_convocacao import CERTIDAO, apresentar, item
@@ -48,6 +49,7 @@ def chamada(db, gestor, api_client, manager_headers, process_payload, raiz_de_ar
             args=[edital.id, MARCO, convocacao.id, item(convocacao, CERTIDAO).id],
         ),
         "conducao": reverse("interface:convocacao", args=[edital.id, MARCO]),
+        "pessoa": endereco_da_pessoa(convocacao),
         "desfecho": reverse("interface:desfechar", args=[edital.id, MARCO, convocacao.id]),
         "apresentacao": feita,
     }
@@ -79,6 +81,7 @@ def _respostas(client, chamada):
             {"resultado": "PENDENTE", "motivo": "Ilegível.", "chave": "matriz"},
         ).status_code,
         "conducao": client.get(chamada["conducao"]).status_code,
+        "pessoa": client.get(chamada["pessoa"]).status_code,
     }
 
 
@@ -90,6 +93,7 @@ def test_o_gestor_e_a_presidencia_abrem_conferem_e_conduzem(chamada, client):
             "arquivo": 200,
             "conferir": 302,
             "conducao": 200,
+            "pessoa": 200,
         }, subject
 
 
@@ -102,12 +106,13 @@ def test_o_membro_alocado_confere_e_nao_desfecha(chamada, client, gestor):
         "arquivo": 200,
         "conferir": 302,
         "conducao": 200,
+        "pessoa": 200,
     }
     desfecho = client.post(
         chamada["desfecho"], {"especie": nomes.INDEFERIMENTO, "fundamento": "Sem base."}
     )
     assert desfecho.status_code == 403
-    assert "Registrar desfecho" not in client.get(chamada["conducao"]).content.decode()
+    assert "Registrar desfecho" not in client.get(chamada["pessoa"]).content.decode()
 
 
 def test_o_membro_alocado_a_outro_perfil_recebe_inexistente(chamada, client, gestor):
@@ -121,6 +126,7 @@ def test_o_membro_alocado_a_outro_perfil_recebe_inexistente(chamada, client, ges
         "arquivo": 404,
         "conferir": 404,
         "conducao": 404,
+        "pessoa": 404,
     }
 
 
@@ -140,6 +146,8 @@ def test_quem_nao_confere_nao_abre_o_arquivo(chamada, client, subject, papeis, c
         "arquivo": 403,
         "conferir": 403,
         "conducao": conducao,
+        # A mesma porta da condução: a auditoria lê a pessoa, e não abre arquivo (216, FR-12135).
+        "pessoa": conducao,
     }
 
 
@@ -151,6 +159,7 @@ def test_de_outra_unidade_tudo_e_inexistente(chamada, client):
         "arquivo": 404,
         "conferir": 404,
         "conducao": 404,
+        "pessoa": 404,
     }
 
 
@@ -184,7 +193,7 @@ def test_abrir_o_dossie_da_inscricao_deixa_rastro(chamada, client):
 def test_a_conducao_mostra_o_resumo_e_o_caminho_dos_documentos(chamada, client):
     identificar(client, "carlos", ["gestor"])
 
-    corpo = client.get(chamada["conducao"]).content.decode()
+    corpo = client.get(chamada["pessoa"]).content.decode()
 
     assert "Documentos para conferir" in corpo
     assert "1 para conferir" in corpo

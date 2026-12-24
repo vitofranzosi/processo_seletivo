@@ -348,6 +348,13 @@ as linhas, a contagem e que nada foi gravado.
   começado e não enviado.
 - **FR-11513**: As pessoas vencidas que ficaram de fora MUST ser alcançáveis a partir da seção, cada uma
   no próprio cartão. Sem ninguém alcançado e com alguém de fora, a seção MUST aparecer sem o botão.
+
+  > **Emendado pela `216` (FR-12103, FR-12141, 23/12/2026; vigora com a implementação
+  > dela):** as vencidas que ficam de fora estão no grupo
+  > *decidir uma a uma*, cada uma com a página dela, e a conferência do lote leva a elas por razão. Sem
+  > ninguém alcançado, o grupo *sem nenhum envio* diz isso, sem botão. A
+  > redação acima fica preservada, e é a que vale até lá.
+
 - **FR-11514**: A confirmação MUST recalcular a situação de cada pessoa sob as mesmas travas que o envio
   de documento e o envio do requerimento tomam. Divergência entre o alcance confirmado e o recalculado
   MUST recusar o gesto inteiro sem gravar nada.
@@ -365,6 +372,11 @@ as linhas, a contagem e que nada foi gravado.
   botão que registra. Pedi-la MUST NOT gravar desfecho, efeito nem trilha. *Por que:* sem complemento, o primeiro
   clique gravava; na cópia do cenário dos 100, foram 15 desfechos irreversíveis. É a regra que a `140` deu ao
   gesto dos titulares (FR-4800).
+
+  > **Emendado pela `216` (FR-12140 a FR-12149, 23/12/2026; vigora com a implementação
+  > dela):** a conferência passa a página própria, com a lista
+  > inteira ao lado do botão, e abri-la não guarda nada, nem na sessão. A garantia é a mesma. A
+  > redação acima fica preservada, e é a que vale até lá.
 
 ### C. A decisão individual de quem está fora do lote
 

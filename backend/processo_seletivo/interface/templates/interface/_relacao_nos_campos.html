@@ -1,0 +1,4 @@
+{% comment %}
+De onde a pessoa veio (216, FR-12132, R-004): o ato volta à página dela, com a mesma relação e a próxima
+que ela mostrava. O servidor relê os três e remonta o endereço. Fora da página da pessoa, nada.
+{% endcomment %}{% if relacao is not None and linha %}<input type="hidden" name="pessoa" value="{{ linha.convocacao.id }}"><input type="hidden" name="relacao" value="{{ relacao }}"><input type="hidden" name="proxima" value="{{ proxima_da_relacao }}">{% endif %}

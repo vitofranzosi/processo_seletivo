@@ -872,6 +872,11 @@ urlpatterns = [
         name="registrar-recebimento",
     ),
     path(
+        "editais/<uuid:edital_id>/marcos/<uuid:marco_id>/convocacao/<uuid:convocacao_id>",
+        views.convocacao_da_pessoa,
+        name="convocacao-da-pessoa",
+    ),
+    path(
         "editais/<uuid:edital_id>/marcos/<uuid:marco_id>/convocacao/historico",
         views.convocacao_historico,
         name="convocacao-historico",

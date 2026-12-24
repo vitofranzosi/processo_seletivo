@@ -408,8 +408,8 @@ emitidas, ninguém convocado.
 
 **Seu desafio:**
 
-1. Como `treino.presidencia`, abra a convocação do Edital `SIM11/2026` e, em cada convocado,
-   **Documentos**. O 02 mostra o diploma **Pendente** e a residência **A apresentar**.
+1. Como `treino.presidencia`, abra a convocação do Edital `SIM11/2026`. Em **Atendimento à
+   convocação**, cada linha diz o que a pessoa enviou; o nome abre a página dela. O 02 mostra o diploma **Pendente** e a residência **A apresentar**.
 2. Como candidato 02 (código no mailpit), leia a pendência e envie o diploma de novo.
 3. Como `treino.presidencia`, confira os documentos do 03.
 
@@ -432,13 +432,13 @@ conferência dos documentos deste Edital.
 
 1. Entre como `treino.avaliacao2` (grupo **Comissões**). Em **Minhas atividades**, *Requerem sua
    ação* diz **Conferir os documentos de 3 convocações**, Edital SIM12/2026, **pela alocação**.
-   Siga o link.
-2. Abra os documentos do primeiro convocado e **abra cada arquivo** — o GPS só aceita "conforme"
+   Siga o link: ele abre a relação das três pessoas.
+2. Acione **Conferir** na primeira linha e **abra cada arquivo** — o GPS só aceita "conforme"
    de quem abriu o documento.
 3. Marque um item como **conforme** e outro como **pendente**, com o motivo. O desfecho da
    convocação não é seu: quem é alocado só confere, e o GPS recusa o desfecho a quem não preside.
 4. Entre como `treino.presidencia` e faça o mesmo nos outros convocados; registre o desfecho de
-   quem tiver tudo conforme.
+   quem tiver tudo conforme, na página da pessoa. **Próxima** leva à seguinte da mesma relação.
 
 **Resultado esperado:** conferências registradas — umas pela alocação, outras pela presidência — e
 desfecho das convocações.
@@ -846,9 +846,9 @@ convocados com diploma e comprovante de residência a entregar:
 1. Como candidato 01 (código no mailpit), leia a convocação. Diga **onde**, **quando** e **o que
    levar**. Repare que não há onde enviar arquivo.
 2. Como candidatos 02 e 03, compare: um lê que não falta nada; o outro, o que falta e por quê.
-3. Como `treino.presidencia`, abra a convocação do Edital `SIM24/2026` e, no cartão do 01, use
-   **Registrar recebimento**. Desmarque um documento e escreva o que faltou.
-4. No cartão do 03, use **Mudar o recebimento**: ele trouxe o que faltava.
+3. Como `treino.presidencia`, abra a convocação do Edital `SIM24/2026` e, na relação, a página
+   do 01. Use **Registrar recebimento**: desmarque um documento e escreva o que faltou.
+4. Na página do 03, use **Mudar o recebimento**: ele trouxe o que faltava.
 5. Registre o aceite do 02.
 
 **Resultado esperado:** a página de cada um muda com o registro, e o aceite passa sem arquivo nenhum.

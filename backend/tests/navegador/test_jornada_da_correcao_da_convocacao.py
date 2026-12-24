@@ -37,6 +37,7 @@ from processo_seletivo.convocacao.models import (  # noqa: E402
 )
 from tests.fixtures import documentos_da_convocacao as cenarios  # noqa: E402
 from tests.fixtures import jornada_do_convocado as jornada  # noqa: E402
+from tests.fixtures.atendimento import endereco_da_pessoa  # noqa: E402
 from tests.fixtures.corte import MARCO  # noqa: E402
 from tests.fixtures.documentos_da_convocacao import HISTORICO  # noqa: E402
 from tests.navegador.test_jornada_dos_documentos_da_convocacao import (  # noqa: E402
@@ -129,7 +130,7 @@ def test_corrigida_na_gestao_o_convocado_complementa_e_envia(tela, fx, pdfs):
     tela.capturar(candidata, "portal-antes")
 
     # 2. A comissão corrige pelo cartão, lendo a prévia antes do botão.
-    comissao.goto(tela.servidor.url + reverse("interface:convocacao", args=[edital.id, MARCO]))
+    comissao.goto(tela.servidor.url + endereco_da_pessoa(raiz))
     expect(comissao.get_by_text("Vencimento decorrido").first).to_be_visible()
     comissao.locator("summary", has_text="Corrigir esta convocação").first.click()
     formulario = comissao.locator("form[data-correcao]").first
@@ -200,7 +201,7 @@ def test_com_a_apuracao_superada_nenhum_cartao_oferece_formulario(tela, fx):
 
     certame = jornada.certame(fx, prefixo="nav-120-superada")
     edital = certame[0]
-    cenarios.convocar_primeira(
+    _, raiz = cenarios.convocar_primeira(
         certame, fx.gestor, chave="nav-120-s", vencimento=timezone.now() + timedelta(days=3)
     )
     registrar_efeito(
@@ -218,7 +219,7 @@ def test_com_a_apuracao_superada_nenhum_cartao_oferece_formulario(tela, fx):
     )
     comissao = tela.gestao("carlos", ["gestor"], viewport=DESKTOP)
 
-    comissao.goto(tela.servidor.url + reverse("interface:convocacao", args=[edital.id, MARCO]))
+    comissao.goto(tela.servidor.url + endereco_da_pessoa(raiz))
     comissao.locator("summary", has_text="Corrigir esta convocação").first.click()
 
     expect(comissao.get_by_text("A correção está impedida.").first).to_be_visible()
@@ -240,8 +241,8 @@ def test_corrige_pela_tela_nos_outros_estados_em_aberto(tela, fx, comunicada):
     comissao = tela.gestao("carlos", ["gestor"], viewport=DESKTOP)
     situacao = "Prazo em curso" if comunicada else "Sem mensagem de convocação enviada"
 
-    comissao.goto(tela.servidor.url + reverse("interface:convocacao", args=[edital.id, MARCO]))
-    expect(comissao.locator("h3", has_text=situacao).first).to_be_visible()
+    comissao.goto(tela.servidor.url + endereco_da_pessoa(raiz))
+    expect(comissao.locator("h2", has_text=situacao).first).to_be_visible()
     comissao.locator("summary", has_text="Corrigir esta convocação").first.click()
     formulario = comissao.locator("form[data-correcao]").first
     expect(formulario.get_by_text("O que reabre")).to_have_count(0)

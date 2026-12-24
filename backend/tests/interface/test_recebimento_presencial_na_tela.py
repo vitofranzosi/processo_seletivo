@@ -1,4 +1,4 @@
-"""O recebimento presencial: o cartão da comissão, a página da pessoa e o aviso (217, US6)."""
+"""O recebimento presencial: a tela da comissão, a página da pessoa e o aviso (217, US6)."""
 
 import re
 
@@ -116,11 +116,17 @@ def test_o_aviso_diz_que_falta_levar_e_onde(fx):
     assert "Histórico escolar" in aviso.corpo and "envi" not in aviso.corpo.split("http")[0]
 
 
-# --- O cartão da comissão -------------------------------------------------------------------------
+# --- A página da pessoa, para a comissão ----------------------------------------------------------
 
 
 def tela(client, cenario):
-    return client.get(reverse("interface:convocacao", args=[cenario.edital.id, MARCO]))
+    return client.get(da_pessoa(cenario))
+
+
+def da_pessoa(cenario):
+    return reverse(
+        "interface:convocacao-da-pessoa", args=[cenario.edital.id, MARCO, cenario.convocacao.id]
+    )
 
 
 def registrar(client, cenario, *, desmarcar=(), **campos):
@@ -145,14 +151,14 @@ def test_o_formulario_vem_marcado_e_um_clique_basta(client, fx):
     assert "Nenhum recebimento registrado. O registro é opcional" in antes
     resposta = registrar(client, cenario)
     assert resposta.status_code == 302
-    assert resposta.url.endswith(f"#convocacao-{cenario.convocacao.id}")
+    assert resposta.url == da_pessoa(cenario)
     depois = texto(tela(client, cenario).content.decode())
     assert "Recebimento registrado. Recebidos: " in depois and "Nada ficou pendente." in depois
     assert "Mudar o recebimento" in depois
     assert "os documentos obrigatórios foram recebidos" in depois
 
 
-def test_sem_motivo_a_recusa_volta_ao_cartao_com_o_que_foi_marcado(client, fx):
+def test_sem_motivo_a_recusa_volta_a_pagina_com_o_que_foi_marcado(client, fx):
     cenario = balcao(fx, "t2")
     identificar(client, "carlos", ["gestor"])
     historico = item(cenario, d.HISTORICO)
@@ -223,7 +229,7 @@ def test_o_condicional_se_registra_e_se_desfaz(client, fx):
     assert (ultima.resultado, ultima.motivo) == ("PENDENTE", "Traga a certidão.")
 
 
-def test_o_cartao_nao_se_contradiz_depois_do_registro(client, fx):
+def test_a_pagina_nao_se_contradiz_depois_do_registro(client, fx):
     cenario = balcao(fx, "t6")
     identificar(client, "carlos", ["gestor"])
     assert "O sistema não acompanha" in texto(tela(client, cenario).content.decode())

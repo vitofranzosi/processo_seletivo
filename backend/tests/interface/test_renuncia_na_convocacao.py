@@ -11,6 +11,7 @@ from processo_seletivo.convocacao.models import (
     DesfechoDaConvocacao,
     RenunciaSemEfeito,
 )
+from tests.fixtures.atendimento import pagina_da_pessoa
 from tests.fixtures.duas_listas import montar_duas_listas
 from tests.fixtures.jornada_do_convocado import encerrar_o_processo
 from tests.fixtures.renuncia import renuncia_de
@@ -44,9 +45,14 @@ def abrir(client, cenario, lista=LISTA_PPI):
     return client.get(destino, {"lista": lista} if lista else {}).content.decode()
 
 
-def cartao(pagina, cenario, lista=LISTA_PPI):
+def cartao(client, cenario, lista=LISTA_PPI):
+    """Os atos da convocação, na página da pessoa (216)."""
     convocacao = Convocacao.objects.get(inscricao_id=cenario.pessoa, lista_id=lista)
-    return pagina.split(f'id="convocacao-{convocacao.id}"')[1].split("</article>")[0]
+    return (
+        pagina_da_pessoa(client, convocacao)
+        .split(f'id="convocacao-{convocacao.id}"')[1]
+        .split("</article>")[0]
+    )
 
 
 def formulario(trecho, rota):
@@ -61,7 +67,7 @@ def rota(cenario, nome, renuncia):
 
 class TestOCartao:
     def test_a_renuncia_e_o_proximo_passo_e_o_unico_ato(self, carlos, cenario, renuncia):
-        trecho = cartao(abrir(carlos, cenario), cenario)
+        trecho = cartao(carlos, cenario)
 
         assert "Renúncia à espera de registro" in trecho
         assert renuncia.protocolo in trecho
@@ -78,7 +84,7 @@ class TestOCartao:
     def test_quem_so_consulta_le_e_nao_registra(self, client, cenario, renuncia, seletor_ligado):
         identificar(client, "alba", ["auditor"])
 
-        trecho = cartao(abrir(client, cenario), cenario)
+        trecho = cartao(client, cenario)
 
         assert renuncia.protocolo in trecho
         assert "<form" not in trecho
@@ -95,7 +101,7 @@ class TestOCartao:
 
 class TestORegistro:
     def test_da_conferencia_ao_historico(self, carlos, cenario, renuncia):
-        acao, campos = formulario(cartao(abrir(carlos, cenario), cenario), "registrar")
+        acao, campos = formulario(cartao(carlos, cenario), "registrar")
 
         pagina = _seguir(carlos, carlos.post(acao, campos))
 
@@ -128,7 +134,7 @@ class TestORegistro:
     def test_o_complemento_escrito_na_conferencia_pede_nova_leitura(
         self, carlos, cenario, renuncia
     ):
-        acao, campos = formulario(cartao(abrir(carlos, cenario), cenario), "registrar")
+        acao, campos = formulario(cartao(carlos, cenario), "registrar")
         acao, campos = _campos_da_conferencia(_seguir(carlos, carlos.post(acao, campos)))
 
         com_texto = {**campos, "complemento": "Confirmado por telefone.", "etapa": "confirmar"}
@@ -144,7 +150,7 @@ class TestORegistro:
     def test_registrada_por_outra_aba_a_tela_diz_o_que_aconteceu(self, carlos, cenario, renuncia):
         from tests.fixtures.renuncia import registrar_a_renuncia
 
-        acao, campos = formulario(cartao(abrir(carlos, cenario), cenario), "registrar")
+        acao, campos = formulario(cartao(carlos, cenario), "registrar")
         registrar_a_renuncia(cenario.gestor, renuncia)
 
         pagina = _seguir(carlos, carlos.post(acao, campos))
@@ -154,7 +160,7 @@ class TestORegistro:
 
 class TestSemEfeito:
     def decidir(self, client, cenario, **mudado):
-        acao, campos = formulario(cartao(abrir(client, cenario), cenario), "sem-efeito")
+        acao, campos = formulario(cartao(client, cenario), "sem-efeito")
         campos = {
             **campos,
             "hipotese": "NAO_RECONHECIDA",
@@ -177,7 +183,7 @@ class TestSemEfeito:
         [aviso] = mail.outbox
         assert aviso.subject.startswith("A sua convocação voltou a valer")
         assert "Não reconhece o pedido." not in aviso.body
-        trecho = cartao(abrir(carlos, cenario), cenario)
+        trecho = cartao(carlos, cenario)
         assert "Registrar desfecho" in trecho
 
     def test_sem_hipotese_nada_se_decide(self, carlos, cenario, renuncia):

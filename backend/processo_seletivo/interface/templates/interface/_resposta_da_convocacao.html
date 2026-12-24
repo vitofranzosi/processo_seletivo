@@ -20,5 +20,5 @@ envios. Nunca "recebida" nem "entregue" (UX-039): o sistema sabe que enviou.
     <li>{% include "interface/_avisos_criados.html" with avisos=resultado.avisos %}</li>
     {% endif %}
   </ul>
-  {% if resposta.quantas == 1 %}<p class="acoes"><a class="acao" href="#convocacao-{{ resposta.convocacao }}">Ver esta convocação</a></p>{% endif %}
+  {% if resposta.quantas == 1 %}<p class="acoes"><a class="acao" href="{% url 'interface:convocacao-da-pessoa' edital.id marco_id resposta.convocacao %}{% if lista_id %}?lista={{ lista_id }}{% endif %}">Ver esta convocação</a></p>{% endif %}
 </div>

@@ -18,6 +18,7 @@ from django.utils import timezone
 
 from processo_seletivo.convocacao.domain import nomes
 from processo_seletivo.convocacao.models import Convocacao
+from tests.fixtures.atendimento import pagina_da_unica
 from tests.fixtures.convocacao import apurar, convocar, montar_cenario_da_convocacao
 from tests.fixtures.corte import MARCO
 from tests.fixtures.edital import PROFILE_ID
@@ -68,7 +69,13 @@ def chamar(edital, gestor, *, chave="raiz", vencimento="padrao", comunicar=True)
 
 
 def abrir(client, edital):
-    return client.get(reverse("interface:convocacao", args=[edital.id, MARCO])).content.decode()
+    """A página da única pessoa convocada: a correção mora nela desde a 216."""
+    return pagina_da_unica(client, edital)
+
+
+def seguir(client, resposta):
+    """Até o fim: a corrigida leva à vigente (216, FR-12130)."""
+    return client.get(resposta["Location"], follow=True).content.decode()
 
 
 def formulario_de(pagina, convocacao):
@@ -92,6 +99,8 @@ def postar(client, edital, convocacao, *, assinatura, chave="tela-corrigir", **c
         "chave": chave,
         "inscricao": str(convocacao.inscricao_id),
         "corrige": str(convocacao.id),
+        # O ato volta à página da pessoa, e não à tela do recorte (216, FR-12133).
+        "pessoa": str(convocacao.id),
         "previa": assinatura,
         "motivo": MOTIVO,
         "vencimento": campo(timezone.now() + 2 * TRES_DIAS),
@@ -105,7 +114,7 @@ def corrigir_pela_tela(client, edital, convocacao, **campos):
     assert formulario, "o cartão oferece a correção"
     resposta = postar(client, edital, convocacao, assinatura=assinatura_em(formulario), **campos)
     assert resposta.status_code == 302, resposta.content
-    return client.get(resposta["Location"]).content.decode()
+    return seguir(client, resposta)
 
 
 def sucessora_de(convocacao):
@@ -209,10 +218,7 @@ class TestAAcao:
         chamar(edital, gestor)
         identificar(client, "auditora", ["auditor"])
 
-        resposta = client.get(reverse("interface:convocacao", args=[edital.id, MARCO]))
-
-        assert resposta.status_code == 200
-        assert ACAO not in resposta.content.decode()
+        assert ACAO not in abrir(client, edital)
 
     def test_a_sucedida_nao_tem_cartao(self, client, cenario, gestor):
         edital, _, _ = cenario
@@ -425,9 +431,10 @@ class TestOAto:
         raiz = chamar(edital, gestor)
         identificar(client, "carlos", ["gestor"])
 
-        pagina = corrigir_pela_tela(client, edital, raiz)
+        corrigir_pela_tela(client, edital, raiz)
+        tela = client.get(reverse("interface:convocacao", args=[edital.id, MARCO]))
 
-        assert f'<option value="{raiz.inscricao_id}"' not in pagina
+        assert f'<option value="{raiz.inscricao_id}"' not in tela.content.decode()
 
     def test_a_pendente_da_corrigida_sai_das_comunicacoes_que_nao_sairam(
         self, client, cenario, gestor
@@ -479,7 +486,9 @@ class TestAsRecusas:
         assert "A correção está impedida." in pagina
         assert "um desfecho de convocação mudou quem ocupa vaga neste recorte depois dela" in pagina
         ocupacao = reverse("interface:ocupacao", args=[edital.id, MARCO])
-        assert pagina.count(f'href="{ocupacao}">Emitir a apuração seguinte') >= 2
+        tela = client.get(reverse("interface:convocacao", args=[edital.id, MARCO]))
+        for corpo in (pagina, tela.content.decode()):
+            assert f'href="{ocupacao}">Emitir a apuração seguinte' in corpo
 
     def test_motivo_vazio_volta_ao_cartao_com_o_vencimento(self, client, cenario, gestor):
         edital, _, _ = cenario
@@ -496,7 +505,7 @@ class TestAsRecusas:
             motivo="  ",
             vencimento=vencimento,
         )
-        pagina = client.get(resposta["Location"]).content.decode()
+        pagina = seguir(client, resposta)
         de_novo = formulario_de(pagina, raiz)
 
         assert sucessora_de(raiz) is None
@@ -520,7 +529,7 @@ class TestAsRecusas:
             assinatura=assinatura_em(formulario),
             vencimento=campo(timezone.now() - timedelta(hours=2)),
         )
-        de_novo = formulario_de(client.get(resposta["Location"]).content.decode(), raiz)
+        de_novo = formulario_de(seguir(client, resposta), raiz)
 
         assert "O vencimento informado já passou" in de_novo
         assert f">{MOTIVO}</textarea>" in de_novo
@@ -540,7 +549,7 @@ class TestAsRecusas:
             vencimento="",
             complemento="Ofício 12/2026.",
         )
-        de_novo = formulario_de(client.get(resposta["Location"]).content.decode(), raiz)
+        de_novo = formulario_de(seguir(client, resposta), raiz)
 
         assert "Informe o vencimento novo" in de_novo
         assert f">{MOTIVO}</textarea>" in de_novo
@@ -554,7 +563,7 @@ class TestAsRecusas:
         apurar(edital, gestor, chave="seguinte-no-intervalo", motivo="Conferência.")
 
         resposta = postar(client, edital, raiz, assinatura=velha)
-        de_novo = formulario_de(client.get(resposta["Location"]).content.decode(), raiz)
+        de_novo = formulario_de(seguir(client, resposta), raiz)
 
         assert sucessora_de(raiz) is None
         assert "A prévia mudou desde que você abriu este formulário" in de_novo
@@ -569,7 +578,7 @@ class TestAsRecusas:
         _deixar_a_apuracao_para_tras(edital)
 
         resposta = postar(client, edital, raiz, assinatura=assinatura)
-        pagina = client.get(resposta["Location"]).content.decode()
+        pagina = seguir(client, resposta)
 
         assert sucessora_de(raiz) is None
         assert "A correção não foi feita." in pagina
@@ -584,7 +593,7 @@ class TestAsRecusas:
         corrigir_pela_tela(client, edital, raiz, chave="outra-aba", motivo="Corrigida antes.")
 
         resposta = postar(client, edital, raiz, assinatura=velha, chave="aba-velha")
-        pagina = client.get(resposta["Location"]).content.decode()
+        pagina = seguir(client, resposta)
 
         assert "já foi corrigida em" in pagina
         assert f'<blockquote class="nota">{MOTIVO}</blockquote>' in pagina
@@ -605,7 +614,7 @@ class TestAsRecusas:
             apurar(edital, gestor, chave="em-dia-120", motivo="Depois do aceite.")
 
         resposta = postar(client, edital, raiz, assinatura=velha)
-        pagina = client.get(resposta["Location"]).content.decode()
+        pagina = seguir(client, resposta)
 
         assert "teve desfecho em" in pagina
         assert f'<blockquote class="nota">{MOTIVO}</blockquote>' in pagina
@@ -657,7 +666,7 @@ def test_o_duplo_post_corrige_uma_vez(client, cenario, gestor):
 
     primeira = postar(client, edital, raiz, assinatura=assinatura, chave="duplo-clique")
     segunda = postar(client, edital, raiz, assinatura=assinatura, chave="duplo-clique")
-    pagina = client.get(segunda["Location"]).content.decode()
+    pagina = seguir(client, segunda)
 
     assert primeira.status_code == segunda.status_code == 302
     assert Convocacao.objects.filter(convocacao_anterior=raiz).count() == 1

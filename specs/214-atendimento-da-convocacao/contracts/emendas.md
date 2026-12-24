@@ -59,3 +59,7 @@ As quatro já estão nas specs de origem. Fica para a Entrega C a FR-3864 da `12
 
 **Ponto compartilhado com a `211`.** A regra da FR-11879 acrescenta uma condição à situação da resposta dela. A emenda se
 escreve na spec da `211`, já mergeada, na mesma tarefa.
+
+**O cartão da pessoa virou a página da pessoa** (`216`, FR-12130), que entrou na `main` antes desta entrega. Onde esta spec diz
+"cartão" na tela da convocação, leia essa página: a situação do aviso e o reenvio (FR-11842, FR-11843) moram nela, e o quadro tem a relação de quem
+não foi avisado (FR-11844).

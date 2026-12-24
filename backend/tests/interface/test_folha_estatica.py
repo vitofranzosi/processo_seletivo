@@ -291,6 +291,7 @@ QUEM_CARREGA = {
     # página de publicação da `149`.
     "interface/grupos/lugar-da-publicacao.css": {
         "convocacao.html",
+        "convocacao_pessoa.html",
         "convocacao_conferir.html",
         "publicacao_de_convocados.html",
     },
@@ -298,6 +299,9 @@ QUEM_CARREGA = {
     # A coluna das três telas que conduzem um recorte (polimento de 11/11).
     "interface/grupos/conducao-do-recorte.css": {
         "convocacao.html",
+        # A página da pessoa e a conferência do lote (216), na mesma coluna.
+        "convocacao_pessoa.html",
+        "nao_atendimento_conferir.html",
         "ordenacao.html",
         "ordenacao_confirmar.html",
     },
@@ -411,8 +415,8 @@ QUEM_CARREGA = {
             # A seção Barema do cartão da Etapa (146).
             "compor-etapas",
             "compor-revisao",
-            # Os documentos de uma convocação (115).
-            "convocacao-documentos",
+            # A conferência do não atendimento em lote (216).
+            "nao-atendimento-conferir",
             "duvidas",
             "inscricao-detalhe",
             # O kit de divulgação (111).
@@ -435,7 +439,23 @@ QUEM_CARREGA = {
     "interface/telas/conferencia-da-convocacao.css": {"convocacao_conferir.html"},
     # A convocação pelas perguntas de quem conduz (143): o passo da chamada e o aviso da pendência
     # são os mesmos na convocação e nos documentos de uma convocação, e a folha também.
-    "interface/telas/convocacao.css": {"convocacao.html", "convocacao_documentos.html"},
+    "interface/telas/convocacao.css": {
+        "convocacao.html",
+        "convocacao_documentos.html",
+        "convocacao_pessoa.html",
+        "nao_atendimento_conferir.html",
+    },
+    # Os documentos de uma convocação (115), que a página da pessoa também mostra (216).
+    "interface/telas/convocacao-documentos.css": {
+        "convocacao_documentos.html",
+        "convocacao_pessoa.html",
+    },
+    # O quadro do atendimento (216): os grupos, as relações e os sinais dos itens.
+    "interface/telas/quadro-do-atendimento.css": {
+        "convocacao.html",
+        "convocacao_pessoa.html",
+        "nao_atendimento_conferir.html",
+    },
     # A etapa Perfis (217): o cartão das duas perguntas sobre a convocação.
     "interface/telas/compor-perfis.css": {"compor_perfis.html"},
     # O corte e a progressão numa coluna só (polish da 014); a conferência do corte (152) é a mesma

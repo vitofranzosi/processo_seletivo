@@ -18,3 +18,7 @@ Levadas às specs de origem em 23/12/2026, com a redação anterior preservada n
 | `215` | FR-11914 | Cumprida: o Edital declara o lugar desde a `217`. |
 | `159` | FR-6803 | A declaração do lugar é a do Edital, quando ele a tem. |
 | `149` | FR-5703 | A declaração do veículo é escrita pelo sistema, com seção e versão, quando o Edital declara o lugar. |
+
+**O cartão da pessoa virou a página da pessoa** (`216`, FR-12130), que entrou na `main` antes desta entrega. Onde esta spec diz
+"cartão" na tela da convocação, leia essa página: a frase da entrega pessoal e o registro do recebimento (FR-12057, FR-12060) moram nela. No quadro, o
+documento que não se entrega pelo portal aparece como *Fora do portal*, e não como *Não enviado*.

@@ -398,6 +398,13 @@ Estes casos são requisitos. Cada um tem linha na matriz de rastreabilidade.
 - **FR-879**: Antes da confirmação, a tela MUST declarar cada convocação alcançada — pessoa, envio,
   vencimento — e o fundamento derivado; a confirmação MUST carregar a identidade do alcance, e a
   divergência MUST recusar o gesto sem gravar nada (`FR-863`).
+
+  > **Emendado pela `216` (FR-12140 a FR-12144, 23/12/2026; vigora com a implementação
+  > dela):** a declaração sai da tela da convocação e passa a
+  > uma página própria. O que é igual para todas é dito uma vez, no resumo; o que difere, na linha de cada
+  > pessoa. A
+  > redação acima fica preservada, e é a que vale até lá.
+
 - **FR-880**: Cada desfecho do gesto MUST ser indistinguível, em forma e em garantia, do registrado um a
   um: mesma tabela, mesmas recusas, mesmo efeito, e uma linha própria na trilha. A trilha MUST permitir
   reconstruir quais desfechos nasceram do mesmo gesto.

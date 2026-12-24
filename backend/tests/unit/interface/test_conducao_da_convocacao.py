@@ -35,7 +35,15 @@ def documentos(estado, *, houve_apresentacao=True, **contagens):
     return SimpleNamespace(
         estado=estado,
         contagens={**base, **contagens},
-        pedidos=[],
+        # O item pendente, que é o que o filtro de pendência do quadro procura (216, R-002).
+        pedidos=[
+            SimpleNamespace(
+                estado=nomes.ITEM_PENDENTE,
+                item=SimpleNamespace(chave="doc", situacao="OBRIGATORIO"),
+            )
+        ]
+        if contagens.get("pendentes")
+        else [],
         houve_apresentacao=houve_apresentacao,
         recebe_arquivo=True,
         recebimento=None,
@@ -412,6 +420,9 @@ def _linha(
     lida=None,
 ):
     """Uma linha já anotada (`anotar`): o índice lê a pendência e o aviso do cartão."""
+    if desfecho_ is None:
+        lida = lida or resposta()
+        lida.documentos = docs or documentos(nomes.DOCUMENTOS_SEM_EXIGENCIA)
     return {
         "convocacao": SimpleNamespace(id=f"c{n}", vencimento=vencimento),
         "estado": estado,
@@ -419,7 +430,7 @@ def _linha(
         "documentos": docs,
         "apto": apto,
         "aviso": aviso,
-        "resposta": (lida or resposta()) if desfecho_ is None else None,
+        "resposta": lida if desfecho_ is None else None,
     }
 
 
@@ -455,12 +466,12 @@ def _indice(leitura, **opcoes):
         "sem_inscrito": False,
         "marco_intermediario": None,
         "secao_dos_pendentes": False,
-        "secao_dos_vencidos": False,
+        "destino": lambda consulta, pessoas: [x["convocacao"].id for x in pessoas],
     }
     return {p.chave: p for p in c.indice(leitura=leitura, **{**padrao, **opcoes})}
 
 
-def test_o_indice_leva_a_primeira_chamada_de_cada_pergunta():
+def test_o_indice_leva_as_pessoas_que_conta():
     linhas = [
         _linha(
             nomes.CONVOCADO_PRAZO_EM_CURSO,
@@ -483,9 +494,10 @@ def test_o_indice_leva_a_primeira_chamada_de_cada_pergunta():
     ]
     perguntas = _indice(_leitura(linhas), titulares={"pessoas": []})
 
-    assert perguntas["a_conferir"].ancora == "convocacao-c3"
+    assert perguntas["a_conferir"].url == ["c3"]
     assert perguntas["a_conferir"].trabalho
-    assert perguntas["pendencia"].ancora == "convocacao-c2"
+    assert perguntas["pendencia"].url == ["c2"]
+    assert all(len(p.url) == p.quantas for p in perguntas.values() if p.url)
     assert perguntas["pendencia"].detalhe == "1 pode ser avisada agora"
     assert perguntas["pendencia"].detalhe_ancora == "avisar-pendencias"
     assert perguntas["pendencia"].trabalho  # o aviso é de quem confere
@@ -525,7 +537,6 @@ def _opcoes(**extra):
         "sem_inscrito": False,
         "marco_intermediario": None,
         "secao_dos_pendentes": True,
-        "secao_dos_vencidos": True,
         **extra,
     }
 
@@ -722,12 +733,12 @@ def test_as_vencidas_se_separam_e_nenhuma_aguarda_o_candidato():
             lida=resposta(respostas.ENVIOU),
         ),
     ]
-    perguntas = _indice(_leitura(linhas), secao_dos_vencidos=True)
+    perguntas = _indice(_leitura(linhas))
 
-    assert (perguntas["vencidas"].quantas, perguntas["vencidas"].ancora) == (1, "vencidos")
+    assert (perguntas["vencidas"].quantas, perguntas["vencidas"].url) == (1, ["c1"])
     assert perguntas["vencidas"].texto == "vencida sem nenhum envio"
     a_decidir = perguntas["vencidas_a_decidir"]
-    assert (a_decidir.quantas, a_decidir.ancora) == (2, "vencidas-uma-a-uma")
+    assert (a_decidir.quantas, a_decidir.url) == (2, ["c2", "c3"])
     assert a_decidir.detalhe == "1 tem documento a conferir"
     assert perguntas["pendencia"].quantas == 0
     assert "aguardando_documentos" not in perguntas

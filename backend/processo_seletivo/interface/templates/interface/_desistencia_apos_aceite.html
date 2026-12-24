@@ -8,6 +8,7 @@ da sucessão sai do próprio fato, e a conferência do texto mostra o que se enc
   <form method="post" action="{% url 'interface:desfechar' edital.id marco_id linha.convocacao.id %}" class="confirmar">
     {% csrf_token %}
     <input type="hidden" name="lista" value="{{ lista_id|default_if_none:'' }}">
+    {% include "interface/_relacao_nos_campos.html" %}
     <input type="hidden" name="chave" value="{{ chave_idempotencia }}-desistencia-{{ n }}">
     <input type="hidden" name="especie" value="DESISTENCIA_EXPRESSA">
     <input type="hidden" name="depois_do_aceite" value="1">
