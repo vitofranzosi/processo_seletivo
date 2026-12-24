@@ -46,3 +46,25 @@ release: ele vem do repositório do modelo, e não do projeto.
   O relatório da L4 da `071` é que diz.
 - Se for rodar, quem mantém o `tokenizer.json` do modelo em produção, e como ele é trocado quando o
   modelo muda?
+
+## Atualização de 24/12/2026 — a `222` encarece a opção C
+
+Registro, e não decisão: a escolha entre A, B e C continua sendo do usuário.
+
+A `222` versionou os scripts de operação em `implantacao/`, e o `ps-ativar` passou a instalar, a
+cada ativação, os scripts da release que ativa. **A opção C dependia de uma edição local do
+`ps-construir`**, a linha do `uv sync` com `--extra assistente`. Essa edição agora **some na
+ativação seguinte**, sem aviso: a release construída depois sai sem a biblioteca, e toda pergunta
+ao assistente termina em "falta o tokenizer do modelo".
+
+O que a `222` fez, e só isso: o passo 1 da §10.4 do guia diz que a edição precisa ser refeita depois
+de cada ativação, e o `implantacao/LEIAME.md` aponta para cá. **O `ps-construir` não ganhou
+variável nem grupo novo.**
+
+O que muda na tabela acima:
+
+- **C** deixou de ser "ler o passo 1 uma vez": é refazer a edição a cada ativação, ou perder o
+  assistente em silêncio na release seguinte.
+- **B** ficou mais barata do que era: o `ps-construir` já é arquivo versionado, e ler um arquivo de
+  `/etc/processoseletivo/` é o mesmo mecanismo que o `ps-backup` passou a usar para a retenção.
+- **A** não mudou.

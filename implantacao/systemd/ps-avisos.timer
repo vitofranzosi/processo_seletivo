@@ -1,0 +1,7 @@
+[Unit]
+Description=Despacho dos avisos aos candidatos, a cada minuto
+[Timer]
+OnCalendar=*-*-* *:*:00
+AccuracySec=5s
+[Install]
+WantedBy=timers.target

@@ -55,6 +55,14 @@ outro. O prazo da execução inteira é conferido entre uma verificação e a se
 **Por quê.** Thread por verificação obrigaria a abrir uma conexão de banco por thread e a decidir o
 que fazer com a que não volta. Sinal não funciona nos workers da aplicação.
 
+**O resultado atrasado.** Só o positivo é anulado (FR-12411, revisada). A falha que chega depois do
+tempo continua sendo falha, e a conexão do correio usa meio segundo a menos que o limite, para a
+queda por tempo esgotado ser dita pela própria sonda.
+
+**Dentro de uma transação de quem chamou**, cada sonda roda num ponto de salvamento: sem ele, um
+erro de banco numa verificação abortaria a transação e derrubaria as seguintes. Achado da revisão
+de código.
+
 **Limite conhecido.** Uma leitura de disco que trave no sistema de arquivos não é interrompida. No
 servidor do manual o disco é local, e o caso é o do volume com defeito, que a verificação local do
 servidor já cobre por outro caminho.
@@ -174,6 +182,10 @@ casos: o desfecho é lido só pelo diagnóstico.
 `limpar_reservas_de_entrada`. Ele roda as quatro partes — sessões, pedidos de código, reservas de
 entrada e execuções antigas do diagnóstico —, cada uma no seu `try`, e grava um registro de
 execução que diz qual falhou. Sai com erro se alguma falhou.
+
+**Achado na implementação.** A exclusão das execuções antigas mora em `diagnostico.rotinas`, e não
+no comando: o guardião de dependência recusou o comando que importava o modelo do diagnóstico, e
+com razão — o módulo que os comandos podem importar é um só (D-002).
 
 **Por quê.** Hoje a unidade do manual encadeia três comandos: se o primeiro falha, os outros não
 rodam (`L-11`), e um deles é uma função chamada por `shell -c`. A app `diagnostico` não é o lugar:

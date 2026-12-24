@@ -44,6 +44,8 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import connection, transaction
 from django.utils import timezone
 
+from processo_seletivo.diagnostico import rotinas
+from processo_seletivo.diagnostico.domain.nomes import ROTINA_CEP
 from processo_seletivo.requerimentos.domain.endereco import normalizar
 from processo_seletivo.requerimentos.models import CargaDeCep, ReferenciaDeCep
 
@@ -69,6 +71,23 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **opcoes):
+        # O registro de execução (222, FR-12434): a carga sem novidade — o caso de todo mês em que
+        # ninguém repôs o arquivo — não deixava rastro nenhum, e "rodou e não havia o que fazer"
+        # era indistinguível de "o temporizador parou".
+        iniciada_em = timezone.now()
+        try:
+            feito = self._executar(opcoes)
+        except Exception as erro:
+            rotinas.registrar(
+                ROTINA_CEP,
+                iniciada_em=iniciada_em,
+                sucesso=False,
+                resumo=f"carga não concluída ({type(erro).__name__})",
+            )
+            raise
+        rotinas.registrar(ROTINA_CEP, iniciada_em=iniciada_em, sucesso=True, resumo=feito)
+
+    def _executar(self, opcoes):
         origem = Path(opcoes["origem"])
         if not origem.exists():
             raise CommandError(f"Origem não encontrada: {origem}")
@@ -76,7 +95,7 @@ class Command(BaseCommand):
         vigente = CargaDeCep.objects.filter(vigente=True).first()
         if opcoes["se_mudou"] and vigente is not None and vigente.checksum == resumo:
             self.stdout.write(f"A geração {vigente.geracao} já tem este resumo. Nada a fazer.")
-            return
+            return "arquivo sem mudança"
         if not self._travar():
             # **Recusa, e não espera.** Um job mensal que fica bloqueado atrás de outro só descobre
             # o problema no tempo limite; recusar na hora é o que faz o alerta disparar cedo.
@@ -85,6 +104,7 @@ class Command(BaseCommand):
             self._carregar(origem, resumo, opcoes)
         finally:
             self._destravar()
+        return "nova geração carregada"
 
     def _carregar(self, origem, resumo, opcoes):
         anterior = CargaDeCep.objects.filter(vigente=True).first()

@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Provisionar, migrar, provisionar de novo — a ordem de seguranca/papeis.py —, e as Unidades (060).
+# Uso: sudo ps-migrar [--so-provisionar] [DIR_DA_RELEASE]   (padrão: a release ativa)
+set -euo pipefail
+[ "$(id -u)" -eq 0 ] || { echo "execute com sudo" >&2; exit 1; }
+SO_PROVISIONAR=0
+[ "${1:-}" = --so-provisionar ] && { SO_PROVISIONAR=1; shift; }
+RELEASE="${1:-/opt/processoseletivo/current}"
+
+provisionar() {
+  (
+    set -a; . /etc/processoseletivo/app.env; . /etc/processoseletivo/migracao.env; set +a
+    alvo_runtime="$DB_RUNTIME_USER"; alvo_migracao="$DB_MIGRATION_USER"
+    # A CONEXÃO é a do superusuário, por peer no socket; os PAPÉIS criados são os do ambiente.
+    export DJANGO_SETTINGS_MODULE=config.settings.base DB_ROLE=runtime \
+           DB_HOST=/var/run/postgresql DB_RUNTIME_USER=postgres \
+           HOME=/var/lib/postgresql PYTHONDONTWRITEBYTECODE=1
+    cd "$RELEASE/backend"
+    setpriv --reuid=postgres --regid=postgres --init-groups -- \
+      "$RELEASE/venv/bin/python" manage.py provisionar_papeis \
+        --migration-role "$alvo_migracao" --runtime-role "$alvo_runtime"
+  )
+}
+
+if [ "$SO_PROVISIONAR" = 1 ]; then provisionar; exit 0; fi
+echo "== provisionar (1/2)"; provisionar
+echo "== migrate";           /usr/local/sbin/ps-manage --release "$RELEASE" --migracao migrate --noinput
+echo "== provisionar (2/2)"; saida=$(provisionar); echo "$saida"
+# "N de M": o N diferente do M significa tabela append-only sem a trava do privilégio.
+read -r n m <<<"$(echo "$saida" | sed -nE 's/.* ([0-9]+) de ([0-9]+) tabelas append-only.*/\1 \2/p')"
+if [ -z "${n:-}" ] || [ "$n" != "$m" ]; then
+  echo "FALHA: a segunda passada trancou ${n:-?} de ${m:-?} tabelas append-only." >&2; exit 1
+fi
+# Dado, e não esquema: com a role de runtime e depois da segunda passada. Idempotente.
+echo "== unidades";          /usr/local/sbin/ps-manage --release "$RELEASE" semear_unidades

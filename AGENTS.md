@@ -259,6 +259,24 @@ reinício. Ligada sem URL, segredo ou marco, produção recusa subir. Em desenvo
 `tests/integration/integracao_ifes_ads/` sobem um servidor do contrato em `127.0.0.1`, com a
 assinatura e a janela do ifes-ads (`servidor.py`).
 
+**O diagnóstico do ambiente (222) também é um app que ninguém importa, e toda rotina agendada passa a
+ter de dizer que rodou.** `diagnostico` lê as outras apps e roda vinte e seis verificações só de
+leitura, consolidadas num veredito e em oito capacidades do GPS; quem as chama é
+`manage.py diagnosticar_ambiente [--completo] [--json]`, e o monitor externo lê só o veredito em
+`/diagnostico`. Quatro armadilhas: **comando de rotina novo que não chama `diagnostico.rotinas.registrar`
+aparece como rotina parada** — "nunca registrou execução" é "não verificado", e sem trabalho a fazer
+também se registra; **`diagnostico.rotinas` é o único módulo do app que outro pode importar, e só a
+partir de `management/commands/`** (`tests/test_diagnostico_e_ponta.py`), de modo que o que um
+comando precisa do diagnóstico entra ali, e não por import do modelo; **nenhum log do app usa
+`logger.exception`**, porque a mensagem de uma exceção repete o que o correio ou o diretório
+respondeu — use `domain/erro.sem_mensagem`; e **a suíte conecta como superusuário**, que pode alterar
+toda tabela, de modo que a verificação dos registros imutáveis dá falha e o veredito dá
+"comprometido" fora de `como_producao()`. As tolerâncias, os limites e a dependência das capacidades
+são constantes do código, conferidas contra `specs/222-diagnostico-do-ambiente/contracts/verificacoes.md`:
+a tabela e o código mudam no mesmo commit. As duas tabelas do app **não** são append-only e não
+contam no `M`. Os scripts `ps-*` e as unidades do systemd moram em `implantacao/`, e o manual aponta
+para eles: mudou um, mude o outro.
+
 **O vencimento não prova que a pessoa deixou de atender (211).** O lote do não atendimento só alcança
 quem devia algo **pelo GPS** nesta chamada e nada enviou; o registro um a um é recusado a quem respondeu,
 sem marca que dispense, e o aceite, a quem não enviou o Requerimento que o Edital exige. Três armadilhas da

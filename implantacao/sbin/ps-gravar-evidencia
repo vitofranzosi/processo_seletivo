@@ -1,0 +1,118 @@
+#!/usr/bin/env bash
+# Grava uma evidência da infraestrutura no formato que o diagnóstico do ambiente lê (222, FR-12468).
+# Uso: ps-gravar-evidencia <backup|restauracao|certificado|verificacao-externa> [chave=valor ...]
+#
+# O formato é contrato com a aplicação (contracts/evidencias-da-infraestrutura.md, na spec 222): uma
+# `chave=valor` por linha, sem aspas, até 4 KiB. Os três que gravam — ps-backup, ps-verificar e
+# ps-registrar-restauracao — passam por aqui, para o formato ter um dono só: evidência fora do
+# formato não quebra nada no servidor, só aparece na tela como "não verificado", dias depois.
+#
+# Sem `obtida_em`, o instante é o de agora. Sem `responsavel`, é o setor declarado em
+# /etc/processoseletivo/evidencias.env — um setor ou uma função, e nunca o nome de uma pessoa.
+set -euo pipefail
+
+DIR="${PS_EVIDENCIAS_DIR:-/var/lib/processoseletivo/evidencias}"
+AMBIENTE="${PS_EVIDENCIAS_ENV:-/etc/processoseletivo/evidencias.env}"
+GRUPO=processoseletivo
+TAMANHO_MAXIMO=4096
+RESUMO_MAXIMO=200
+
+recusar() { echo "ps-gravar-evidencia: $1" >&2; exit 2; }
+
+NOME="${1:-}"
+case "$NOME" in
+  backup|restauracao|certificado|verificacao-externa) shift ;;
+  *) recusar "evidência desconhecida: '${NOME}'. Use backup, restauracao, certificado ou verificacao-externa." ;;
+esac
+
+# Data sem fuso é recusada pela aplicação. O formato é o de `date --iso-8601=seconds`.
+COM_FUSO='^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(Z|[+-][0-9]{2}:[0-9]{2})$'
+
+# Caracteres, e não bytes: tira os bytes de continuação do UTF-8 antes de contar. `${#v}` contaria
+# bytes sob LC_ALL=C, que é o que uma unidade do systemd costuma ter, e recusaria uma frase com
+# acento que cabe no limite.
+caracteres() { printf '%s' "$1" | LC_ALL=C tr -d '\200-\277' | wc -c | tr -d ' '; }
+
+# Em subshell: o arquivo de ambiente não deve mudar nenhuma variável deste script.
+responsavel_padrao() {
+  (
+    # shellcheck source=/dev/null
+    if [ -r "$AMBIENTE" ]; then . "$AMBIENTE"; fi
+    if [ "$NOME" = verificacao-externa ]; then
+      echo "${RESPONSAVEL_MONITORAMENTO:-Infraestrutura}"
+    else
+      echo "${RESPONSAVEL_INFRAESTRUTURA:-Infraestrutura}"
+    fi
+  )
+}
+
+obtida_em=""
+responsavel=""
+vistas=" "
+linhas=()
+for par in "$@"; do
+  chave="${par%%=*}"
+  valor="${par#*=}"
+  [ "$par" != "$chave" ] || recusar "esperava chave=valor, e veio '$par'."
+  case "$chave" in
+    obtida_em|responsavel|resumo|valida_ate|registrada_por) ;;
+    *) recusar "chave fora do contrato: '$chave'." ;;
+  esac
+  case "$vistas" in *" $chave "*) recusar "chave repetida: '$chave'." ;; esac
+  vistas="$vistas$chave "
+  case "$valor" in
+    *$'\n'*|*$'\r'*) recusar "o valor de '$chave' tem quebra de linha." ;;
+    "") recusar "o valor de '$chave' está vazio." ;;
+  esac
+  case "$chave" in
+    obtida_em|valida_ate)
+      [[ "$valor" =~ $COM_FUSO ]] || recusar "'$chave' precisa ser ISO 8601 com fuso, como 2026-12-24T08:00:03-03:00."
+      ;;
+    resumo)
+      [ "$(caracteres "$valor")" -le "$RESUMO_MAXIMO" ] || recusar "o resumo passa de $RESUMO_MAXIMO caracteres."
+      ;;
+  esac
+  case "$chave" in
+    obtida_em) obtida_em="$valor" ;;
+    responsavel) responsavel="$valor" ;;
+    *) linhas+=("$chave=$valor") ;;
+  esac
+done
+
+case "$vistas" in
+  *" valida_ate "*) [ "$NOME" = certificado ] || recusar "'valida_ate' só existe em certificado." ;;
+  *) [ "$NOME" != certificado ] || recusar "certificado exige 'valida_ate'." ;;
+esac
+case "$vistas" in
+  *" registrada_por "*) [ "$NOME" = restauracao ] || recusar "'registrada_por' só existe em restauracao." ;;
+  *) [ "$NOME" != restauracao ] || recusar "restauracao exige 'registrada_por'." ;;
+esac
+
+[ -n "$obtida_em" ] || obtida_em=$(date +%Y-%m-%dT%H:%M:%S%z | sed -E 's/([0-9]{2})$/:\1/')
+[ -n "$responsavel" ] || responsavel=$(responsavel_padrao)
+case "$responsavel" in *$'\n'*|*$'\r'*|"") recusar "o responsável declarado em $AMBIENTE está vazio ou tem quebra de linha." ;; esac
+
+# O diretório não é criado aqui: dono, grupo e modo dele são parte do contrato, e é a implantação
+# que os dá (manual, §10.2). Criado por este script num lugar errado, a aplicação recusaria a
+# evidência como "local que a aplicação pode gravar", e o motivo estaria longe daqui.
+[ -d "$DIR" ] || { echo "ps-gravar-evidencia: o diretório das evidências não existe: $DIR" >&2; exit 1; }
+[ ! -d "$DIR/$NOME" ] || { echo "ps-gravar-evidencia: $DIR/$NOME é um diretório." >&2; exit 1; }
+
+# No mesmo diretório, para o `mv` ser uma troca de nome: a aplicação lê a evidência anterior ou a
+# nova, e nunca um arquivo pela metade.
+temporario=$(mktemp "$DIR/.$NOME.XXXXXX")
+trap 'rm -f "$temporario"' EXIT
+{
+  printf '# %s\n' "$NOME"
+  printf 'obtida_em=%s\n' "$obtida_em"
+  printf 'responsavel=%s\n' "$responsavel"
+  # A expansão com `+` é para o bash anterior ao 4.4, em que lista vazia sob `set -u` é erro.
+  for linha in ${linhas[@]+"${linhas[@]}"}; do printf '%s\n' "$linha"; done
+} > "$temporario"
+[ "$(wc -c < "$temporario" | tr -d ' ')" -le "$TAMANHO_MAXIMO" ] || recusar "a evidência passa de $TAMANHO_MAXIMO bytes."
+
+# O dono só se acerta como root, que é como os scripts rodam no servidor. Sem root — a suíte, com
+# PS_EVIDENCIAS_DIR num diretório temporário — o arquivo fica com quem rodou.
+if [ "$(id -u)" -eq 0 ]; then chown "root:$GRUPO" "$temporario"; fi
+chmod 0640 "$temporario"
+mv -f "$temporario" "$DIR/$NOME"

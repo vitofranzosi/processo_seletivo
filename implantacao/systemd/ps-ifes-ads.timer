@@ -1,0 +1,7 @@
+[Unit]
+Description=Envio dos eventos de conversão ao ifes-ads, a cada minuto
+[Timer]
+OnCalendar=*-*-* *:*:00
+AccuracySec=5s
+[Install]
+WantedBy=timers.target

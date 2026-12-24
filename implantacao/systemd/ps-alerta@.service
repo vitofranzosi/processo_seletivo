@@ -1,0 +1,5 @@
+[Unit]
+Description=Processo Seletivo — alerta de falha em %i
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/ps-alerta %i

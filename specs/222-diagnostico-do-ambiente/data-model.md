@@ -56,6 +56,7 @@ Uma linha por rotina agendada, atualizada no lugar (FR-12434).
 | `desfecho` | texto | `sucesso` ou `falha`, da execução mais recente |
 | `resumo` | texto, até 200 | Quantidades e classes de erro. Sem dado pessoal e sem segredo |
 | `ultimo_sucesso_em` | instante, opcional | não muda quando a execução falha |
+| `registrada_desde` | instante | o primeiro registro da rotina; não muda depois. É a referência da rotina que roda e nunca teve sucesso |
 
 **Os códigos de rotina**, com o comando que grava:
 
@@ -63,7 +64,7 @@ Uma linha por rotina agendada, atualizada no lugar (FR-12434).
 |---|---|---|
 | `despacho-dos-avisos` | `despachar_avisos` | avisos desligados |
 | `eventos-de-conversao` | `enviar_eventos_ao_ifes_ads` | integração desligada |
-| `limpeza` | `limpar_registros_expirados` | nunca |
+| `limpeza` | `limpar_registros_expirados`, na app `seguranca` | nunca |
 | `base-de-cep` | `carregar_ceps` | nenhuma base carregada |
 
 A verificação contínua não tem linha aqui: o registro dela é a `ExecucaoDoDiagnostico` mais
@@ -88,7 +89,8 @@ recente do conjunto `continua`.
 | `ultimo_sucesso_em` dentro da tolerância de atenção, e `desfecho = sucesso` | operacional |
 | `ultimo_sucesso_em` dentro da tolerância de atenção, e `desfecho = falha` | atenção |
 | `ultimo_sucesso_em` além da tolerância de atenção | atenção |
-| `ultimo_sucesso_em` além da tolerância de falha, ou nulo com linha existente há mais que ela | falha |
+| `ultimo_sucesso_em` além da tolerância de falha | falha |
+| `ultimo_sucesso_em` nulo: vale a idade de `registrada_desde`, pelas mesmas tolerâncias | atenção ou falha |
 
 ## 3. `DesafioDeAcesso.envio` (app `identidade`)
 

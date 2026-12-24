@@ -3,7 +3,7 @@
 ## 1. O comando
 
 ```
-manage.py diagnosticar_ambiente [--completo] [--json]
+manage.py diagnosticar_ambiente [--completo] [--json] [--origem comando|rotina]
 ```
 
 | Opção | Efeito |
@@ -11,6 +11,7 @@ manage.py diagnosticar_ambiente [--completo] [--json]
 | (nenhuma) | Verificação contínua, saída legível |
 | `--completo` | Verificação completa (FR-12415) |
 | `--json` | A mesma informação, estruturada (FR-12458) |
+| `--origem` | Quem pediu, para o registro da execução (FR-12453). O padrão é `comando`; a verificação local do servidor passa `rotina` |
 
 No servidor, pelo roteiro do manual: `sudo ps-manage diagnosticar_ambiente --completo`.
 
@@ -25,6 +26,14 @@ No servidor, pelo roteiro do manual: `sudo ps-manage diagnosticar_ambiente --com
 
 Um `3` isolado pode ser só a verificação completa que alguém pediu no mesmo instante. Por isso a
 verificação local do servidor alerta nele quando se repete (D-015).
+
+**Os números `1` e `2` colidem com os do interpretador**: `1` é também a saída de um processo que
+quebrou antes de o comando começar, e `2`, a de um argumento errado. Duas defesas, achadas na
+implementação:
+
+- dentro do comando, toda exceção inesperada sai com `3`;
+- fora dele, a verificação local só aceita um `1` ou um `2` quando a saída traz a linha
+  `VEREDITO:`. Sem ela, o comando não concluiu, e o código é lido como `3`.
 
 ### 1.2 A saída legível (FR-12457, FR-12460)
 

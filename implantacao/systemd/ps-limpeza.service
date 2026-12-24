@@ -1,0 +1,8 @@
+[Unit]
+Description=Processo Seletivo — sessões expiradas, desafios terminais e reservas de entrada
+OnFailure=ps-alerta@%n.service
+[Service]
+Type=oneshot
+# Um comando só (222, FR-12439). Eram três ExecStart encadeados, e a falha do primeiro impedia os
+# outros dois; o comando faz as três limpezas, cada uma por si, e registra a execução.
+ExecStart=/usr/local/sbin/ps-manage limpar_registros_expirados --banco processo_seletivo

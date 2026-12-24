@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Constrói uma release a partir de um commit ou tag, SEM ativá-la.
+# Uso: sudo ps-construir <sha-ou-tag>      Imprime o diretório criado.
+set -euo pipefail
+umask 022
+BASE=/opt/processoseletivo
+# Fora do uv.lock: o projeto não declara servidor WSGI (gap I-2). Versão fixa aqui até isso mudar.
+GUNICORN_VERSAO=26.2.0
+REF="${1:?informe o SHA completo ou a tag a implantar}"
+
+export UV_PYTHON_INSTALL_DIR="$BASE/python" UV_PYTHON_DOWNLOADS=never \
+       UV_CACHE_DIR=/var/cache/processoseletivo/uv UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy
+
+git -C "$BASE/repo.git" fetch --prune --tags origin
+SHA=$(git -C "$BASE/repo.git" rev-parse --verify "${REF}^{commit}")
+if ! git -C "$BASE/repo.git" merge-base --is-ancestor "$SHA" refs/heads/main; then
+  echo "RECUSADO: $SHA não está na main." >&2
+  exit 1
+fi
+
+DEST="$BASE/releases/$(date +%Y%m%d-%H%M%S)-${SHA:0:12}"
+mkdir "$DEST"
+# backend/ é o que roda; implantacao/ são os scripts e as unidades DESTA versão, que o ps-ativar
+# instala ao ativar (222, FR-12467). doc/ e specs/ não têm lugar no servidor. O commit anterior à
+# pasta continua construível: é o que um rollback de código pode pedir.
+CAMINHOS=(backend)
+if git -C "$BASE/repo.git" cat-file -e "$SHA:implantacao" 2>/dev/null; then CAMINHOS+=(implantacao); fi
+git -C "$BASE/repo.git" archive --format=tar "$SHA" "${CAMINHOS[@]}" | tar -x -C "$DEST"
+cd "$DEST/backend"
+UV_PROJECT_ENVIRONMENT="$DEST/venv" uv sync --locked --python 3.13
+uv pip install --python "$DEST/venv/bin/python" "gunicorn==$GUNICORN_VERSAO"
+"$DEST/venv/bin/python" -m compileall -q "$DEST/backend/config" "$DEST/backend/processo_seletivo"
+uv pip freeze --python "$DEST/venv/bin/python" > "$DEST/PACOTES"
+{
+  echo "commit=$SHA"
+  echo "ref=$REF"
+  echo "construida_em=$(date --iso-8601=seconds)"
+  echo "construida_por=${SUDO_USER:-root}"
+  echo "gunicorn=$GUNICORN_VERSAO"
+} > "$DEST/REVISION"
+chmod -R a+rX,go-w "$DEST"
+echo "$DEST"

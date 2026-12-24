@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# Backup: banco primeiro, depois documentos e configuração, para o restic fora da VM.
+set -euo pipefail
+umask 077
+DIR=/var/backups/processoseletivo
+ARQ="$DIR/banco/processo_seletivo-$(date +%Y%m%d-%H%M%S).dump"
+
+runuser -u postgres -- pg_dump --format=custom processo_seletivo > "$ARQ.parcial"
+pg_restore --list "$ARQ.parcial" > /dev/null          # o dump é legível?
+mv "$ARQ.parcial" "$ARQ"
+# Resumo com o nome relativo, para conferir com `sha256sum -c` em qualquer diretório da restauração.
+( cd "$DIR/banco" && sha256sum "$(basename "$ARQ")" > "$(basename "$ARQ").sha256" )
+
+set -a; . /etc/processoseletivo/restic.env; set +a
+restic backup --host processoseletivo --tag diario \
+  "$ARQ" "$ARQ.sha256" \
+  /var/lib/processoseletivo/arquivos \
+  /var/lib/processoseletivo/implantacoes.log \
+  /etc/processoseletivo/gunicorn.conf.py /etc/processoseletivo/alerta.env \
+  /etc/systemd/system/processoseletivo.service /etc/systemd/system/ps-*.service /etc/systemd/system/ps-*.timer \
+  /etc/nginx/sites-available/processoseletivo /etc/nginx/snippets/processoseletivo-proxy.conf \
+  /etc/nginx/conf.d/processoseletivo.conf /etc/postgresql/18/main/conf.d/processoseletivo.conf \
+  /etc/postgresql/18/main/pg_hba.conf /usr/local/sbin
+
+# Retenção remota. Com destino append-only quem a faz é o servidor de backup: declare
+# PS_BACKUP_SEM_RETENCAO=1 no restic.env. Era "remova as duas linhas", e deixou de servir desde que
+# o ps-ativar reinstala este arquivo a cada ativação (222): a edição sumiria sem aviso.
+if [ "${PS_BACKUP_SEM_RETENCAO:-0}" != 1 ]; then
+  restic forget --host processoseletivo --keep-daily 14 --keep-weekly 8 --keep-monthly 12
+  if [ "$(date +%u)" = 7 ]; then restic prune; restic check; fi
+fi
+
+find "$DIR/banco" -type f \( -name 'processo_seletivo-*.dump*' -o -name 'pre-deploy-*.dump' \) -mtime +7 -delete
+date --iso-8601=seconds > "$DIR/ultimo-sucesso"
+
+# A evidência que o diagnóstico do ambiente lê (222, FR-12468). Só aqui, na última linha: o que ela
+# atesta é o backup enviado ao destino externo, e não o dump local. Se a gravação falhar, a unidade
+# falha e alerta — melhor do que um backup em dia que a aplicação mostra como vencido.
+/usr/local/sbin/ps-gravar-evidencia backup \
+  "resumo=banco, documentos e configuração enviados ao destino externo"

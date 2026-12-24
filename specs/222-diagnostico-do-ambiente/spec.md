@@ -4,7 +4,8 @@
 
 **Created**: 2026-12-24
 
-**Status**: Especificada a partir da
+**Status**: **Implementada em 24/12/2026**, com validação operacional pendente (quickstart C e D, num
+servidor de homologação). Especificada a partir da
 [auditoria de prontidão para produção](../../doc/auditoria-prontidao-para-producao-2026-12-24.md) e do
 [parecer do usuário](../../doc/decisao-diagnostico-do-ambiente-2026-12-24.md), os dois de 24/12/2026.
 As tolerâncias, os limites e os nomes do veredito foram confirmados pelo usuário em 24/12/2026. A
@@ -341,17 +342,24 @@ automática antes de chegar ao servidor.
   e nenhuma saída o afirma.
 - **FR-12410**: A evidência DEVE dizer o que foi feito e, quando houver um degrau seguinte que ela
   não alcança, o que ela não prova.
-- **FR-12411**: Uma verificação que não executou, que esgotou o tempo, que quebrou por erro
-  inesperado ou cujo resultado venceu DEVE estar como "não verificado", com o motivo. Ela NUNCA é
-  mostrada como operacional.
+- **FR-12411** *(revisada em 2026-12-24, na revisão de código)*: Uma verificação que não executou,
+  que quebrou por erro inesperado, cujo resultado venceu, ou que concluiu **depois do tempo-limite
+  que o componente funciona**, DEVE estar como "não verificado", com o motivo. Ela NUNCA é mostrada
+  como operacional. A falha que a verificação constatou vale mesmo quando chega depois do tempo: o
+  serviço que não responde é constatado justamente por tempo esgotado. *A redação anterior anulava
+  todo resultado atrasado, e com isso um correio que descarta pacotes saía como "não verificado",
+  e não como falha.*
 - **FR-12412**: "Falha" é reservada ao caso em que a verificação concluiu que o componente não
   funciona. "Não configurado" é reservada ao componente obrigatório sem os parâmetros para
   funcionar.
 
 #### Limites de execução
 
-- **FR-12413**: Cada verificação tem tempo-limite de 5 segundos, e a execução inteira, de 30
-  segundos. Esgotado o tempo da execução, as verificações restantes ficam como "não verificado".
+- **FR-12413** *(revisada em 2026-12-24, na implementação)*: Cada verificação tem tempo-limite de
+  5 segundos, salvo a amostra de integridade, que tem o teto próprio da `FR-12424`. A execução
+  inteira tem 30 segundos. Esgotado o tempo da execução, as verificações restantes ficam como "não
+  verificado". *A redação anterior dava 5 segundos a toda verificação, e contradizia os 10 segundos
+  da amostra na tabela de limites.*
 - **FR-12414**: Só uma execução acontece por vez em todo o sistema. A que não obtém a vez termina
   sem esperar e sem gravar resultado.
 - **FR-12415**: Há dois conjuntos. A **verificação contínua** reúne o que pode rodar de poucos em
@@ -426,9 +434,11 @@ automática antes de chegar ao servidor.
   execução mais recente falhou, a situação é, no mínimo, atenção.
 - **FR-12438**: Uma rotina desligada por configuração é "não se aplica". Uma rotina que nunca
   registrou execução é "não verificado".
-- **FR-12439**: A limpeza DEVE ter comando próprio, que apaga as sessões expiradas, os pedidos de
-  código encerrados e as reservas de entrada vencidas. A falha de uma das três partes NÃO PODE
-  impedir as outras duas, e o registro diz qual falhou.
+- **FR-12439** *(revisada em 2026-12-24, na implementação)*: A limpeza DEVE ter comando próprio,
+  que apaga as sessões expiradas, os pedidos de código encerrados, as reservas de entrada vencidas
+  e as execuções antigas do diagnóstico (`FR-12454`). A falha de uma parte NÃO PODE impedir as
+  outras, e o registro diz qual falhou. *A redação anterior falava em três partes e esquecia a
+  quarta, que a `FR-12454` já mandava a limpeza fazer.*
 
 #### Evidências da infraestrutura
 
