@@ -257,7 +257,8 @@ como nome acessível. A sigla sozinha não diz o que é a quem chega pela primei
 ## Assumptions
 
 - O símbolo do produto na página de acesso é um marcador de lugar; a marca oficial do Ifes depende
-  do manual de identidade visual da Rede Federal e fica fora desta feature.
+  do manual de identidade visual da Rede Federal e fica fora desta feature. *(Desde 24/12/2026 o lugar
+  é da marca do GPS, aprovada pelo usuário: `doc/marca-do-gps.md`. A do Ifes continua fora.)*
 - A autenticação institucional (LDAP, escolhido em 28/08) virá como outro método na mesma lista; o
   desenho da área de acesso comporta tanto um botão quanto um formulário de duas linhas.
 - O shell da gestão (barra lateral) é a etapa 2 do estudo, em feature própria.

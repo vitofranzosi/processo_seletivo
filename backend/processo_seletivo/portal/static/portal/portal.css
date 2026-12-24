@@ -22,38 +22,40 @@ a{color:var(--verde-texto)}
 .pular:focus{left:0}
 *:focus-visible{outline:3px solid var(--verde);outline-offset:2px}
 main:focus{outline:none}
-header.topo{background:var(--verde-escuro);color:var(--branco);padding:.85rem 1rem;
+/* Branco, com o fio verde embaixo, desde a marca do GPS (24/12/2026): o ponto vermelho dela não se
+   distingue sobre o verde que o topo tinha. */
+header.topo{background:var(--branco);border-bottom:1px solid var(--verde);padding:.75rem 1rem;
   display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap}
 .quem-esta{display:flex;align-items:center;gap:.6rem;font-size:.875rem;min-width:0}
 /* Cortado com reticências, e não quebrado letra a letra. `overflow-wrap:anywhere` resolvia o
    transbordo de um nome longo empilhando caracteres numa coluna de um caractere — em 375px, com
    um e-mail no lugar do nome, o cabeçalho virava seis linhas. Cortar diz a mesma coisa: quem
    está aqui reconhece o começo do próprio endereço. */
-.quem-esta .nome{opacity:.9;min-width:0;max-width:14rem;overflow:hidden;
+.quem-esta .nome{color:var(--texto-fraco);min-width:0;max-width:14rem;overflow:hidden;
   text-overflow:ellipsis;white-space:nowrap}
 .quem-esta form{margin:0}
-a.no-topo{color:var(--branco);white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
-button.sair{background:transparent;color:var(--branco);border:1px solid rgba(255,255,255,.6);
+a.no-topo{font-weight:600;white-space:nowrap}
+button.sair{background:transparent;color:var(--texto);border:1px solid var(--borda);
   border-radius:4px;padding:.3rem .7rem;font:inherit;font-size:.875rem;cursor:pointer}
-button.sair:hover{background:rgba(255,255,255,.15)}
-header.topo a{color:var(--branco);text-decoration:none}
-header.topo .marca{font-weight:600;letter-spacing:.02em;font-size:1rem}
-header.topo .marca span{font-weight:300;opacity:.85}
-/* O nome do produto (075, `FR-1700`, `D-006`): por extenso, e a sigla só onde ele não cabe. No
-   celular o nome inteiro fica para quem ouve a tela — escondido da vista, e não da leitura —, e a
-   sigla, que não diz nada a quem chega pela primeira vez, fica só para os olhos. */
-header.topo .marca .nome-por-extenso{font-weight:600;opacity:1}
-header.topo .marca .sigla{display:none;font-weight:600;opacity:1}
+button.sair:hover{background:var(--fundo)}
+header.topo a{color:var(--verde-texto);text-decoration:none}
+header.topo a.no-topo:hover{text-decoration:underline;text-underline-offset:3px}
+header.topo a.marca{display:flex;align-items:center;gap:.75rem;min-width:0;color:var(--texto);line-height:1.3}
+.logo-do-gps{flex:none;display:block;height:1.75rem;width:auto}
+/* Onde se está e de quem é, ao lado da logo. O nome do produto (075, `FR-1700`, `D-006`) vai por
+   extenso onde cabe; no celular ele fica só para quem ouve a tela, e a sigla está na logo. */
+.area-do-portal{min-width:0;padding-left:.75rem;border-left:1px solid var(--borda)}
+.area-do-portal strong{display:block;font-size:.9375rem;font-weight:600}
+.de-quem-e{display:block;font-size:.75rem;color:var(--texto-fraco)}
 /* As duas portas (075, `FR-1699`): a do candidato primeiro e mais forte, a da gestão depois de um
    filete e mais quieta — quem abre a raiz quase sempre procura vaga. */
 .acessos{display:flex;align-items:center;gap:.5rem 1rem;flex-wrap:wrap;min-width:0}
-header.topo a.porta-da-gestao{opacity:.86;font-size:.875rem;white-space:nowrap;padding-left:1rem;
-  border-left:1px solid rgba(255,255,255,.35)}
-header.topo a.porta-da-gestao:hover{opacity:1;text-decoration:underline;text-underline-offset:3px}
+header.topo a.porta-da-gestao{color:var(--texto-fraco);font-size:.875rem;white-space:nowrap;padding-left:1rem;
+  border-left:1px solid var(--borda)}
+header.topo a.porta-da-gestao:hover{color:var(--texto);text-decoration:underline;text-underline-offset:3px}
 @media (max-width:30rem){
-  header.topo .marca .nome-por-extenso{position:absolute;width:1px;height:1px;overflow:hidden;
+  .de-quem-e .nome-por-extenso{position:absolute;width:1px;height:1px;overflow:hidden;
     clip-path:inset(50%);white-space:nowrap}
-  header.topo .marca .sigla{display:inline}
 }
 /* A mesma divisão da base administrativa: a página serve à estrutura, o texto tem medida própria.
    Aqui isso vale sobretudo pela vitrine, que empilhava cinco seleções em 1,8 tela com 346 px

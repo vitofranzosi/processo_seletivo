@@ -13,7 +13,7 @@ arquivo novo do manual só aparece depois de alguém o acrescentar aqui — o gu
 **Os bytes vão na resposta, e não um `FileResponse`** (`D-003`). O `serve` do Django devolvia o
 arquivo aberto, e quem lê a resposta sem consumi-la — a suíte, que confere os destinos da barra —
 deixava o descritor para o coletor de lixo: `ResourceWarning`, que o `pyproject.toml` promove a
-erro. São cinco arquivos, o maior com ~1 MB.
+erro. São sete arquivos, o maior com ~1 MB.
 """
 
 from django.conf import settings
@@ -32,6 +32,8 @@ ARQUIVOS = {
     "assets/app.js": "text/javascript; charset=utf-8",
     "assets/iniciar.js": "text/javascript; charset=utf-8",
     "assets/icone.svg": "image/svg+xml",
+    "assets/gps.svg": "image/svg+xml",
+    "assets/gps-escuro.svg": "image/svg+xml",
 }
 
 
