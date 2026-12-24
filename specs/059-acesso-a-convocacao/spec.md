@@ -191,7 +191,8 @@ de uma inscrição inexistente.
 - **Convocação corrigida por sucessão.** Lista, acompanhamento e tela da convocação mostram a
   sucessora — a mesma regra de vigência em todos os lugares.
 - **Prazo decorrido sem desfecho.** A convocação continua aberta: o vencimento não decide nada
-  sozinho (`019`), e a lista continua levando à tela, que diz que o prazo informado passou.
+  sozinho (`019`), e a lista continua levando à tela, que diz que o prazo informado passou. Desde
+  23/12/2026 a lista também o diz (FR-1089).
 - **Comunicação ainda não enviada.** A convocação já é indicada, e a tela diz que o prazo não começou.
 - **Requerimento em rascunho e convocação desfechada antes do envio.** A política da `029` responde
   "ainda indisponível", e nenhum chamado aparece; o que a política decide não é reescrito aqui.
@@ -211,6 +212,11 @@ de uma inscrição inexistente.
   Item de inscrição com convocação **em aberto** — vigente, sem desfecho e visível ao candidato
   (FR-3981 da `125`), em qualquer dos estados de prazo — MUST dizer, por texto e por símbolo, que há
   convocação aberta.
+
+  **Exceção de 23/12/2026** (pedido do usuário, AC-07 da auditoria consolidada da fase final). Com o
+  **vencimento decorrido** e sem desfecho, o item MUST dizer *"Prazo da convocação encerrado"*, em selo
+  neutro, e não "Convocação aberta". O vencimento continua não decidindo nada: a convocação segue em
+  aberto, e a ação principal continua "Ver convocação" (FR-1090).
 
   > **Redação anterior à `125`, preservada:** Item de inscrição com convocação **em aberto** — vigente
   > e sem desfecho, em qualquer dos estados de prazo — MUST dizer, por texto e por símbolo, que há
