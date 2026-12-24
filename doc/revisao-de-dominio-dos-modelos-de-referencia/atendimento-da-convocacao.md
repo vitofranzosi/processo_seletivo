@@ -1,7 +1,7 @@
 # Revisão de domínio — onde se publica a convocação e como a pessoa a atende
 
-> **Status: proposta pelo agente em 23/12/2026, à espera da aprovação do usuário.** A aprovação é o merge do PR que traz os modelos da
-> spec [`217`](../../specs/217-comunicacao-e-atendimento-da-convocacao/spec.md). Sem ele, estas versões não chegam ao catálogo.
+> **Status: proposta pelo agente em 23/12/2026 e aprovada pelo usuário em 24/12/2026**, com o merge do #726, que traz os modelos da
+> spec [`217`](../../specs/217-comunicacao-e-atendimento-da-convocacao/spec.md).
 
 As outras respostas de cada modelo são as dos registros de 21 e 22/12/2026, e não foram reabertas. A versão anterior de cada um fica, no
 disco e no registro. Os Editais que saíram dela não mudam.
@@ -63,4 +63,4 @@ respostas ele não publica, e nenhuma versão anterior as tinha.
   `backend/scripts/versao_seguinte_do_modelo_de_referencia.py`, que preserva todo o resto.
 - `tests/integration/editais/test_atendimento_nos_modelos_do_gps.py` confere a resposta, a página de cada modelo e que nada além do dito
   mudou. A verificação de todo modelo — aplicar, submeter e classificar — passou com os seis.
-- [ ] **A aprovação do usuário**, no merge.
+- [x] **A aprovação do usuário**, no merge do #726, em 24/12/2026.
