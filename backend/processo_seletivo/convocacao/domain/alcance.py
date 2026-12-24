@@ -14,7 +14,7 @@ Puro: recebe o que a leitura do recorte já produziu, e não consulta nada.
 
 from dataclasses import dataclass, field
 
-from processo_seletivo.convocacao.domain import nomes, resposta
+from processo_seletivo.convocacao.domain import atendimento, nomes, resposta
 from processo_seletivo.ocupacao.domain.apuracao import chave_da_inscricao
 from processo_seletivo.shared.canonical import canonical_sha256
 
@@ -99,7 +99,8 @@ def vencidas(linhas):
             continue
         estado = linha["estado"]
         if estado == nomes.CONVOCADO_VENCIMENTO_DECORRIDO:
-            if linha["resposta"].entra_no_lote:
+            # A mesma condição do grupo "sem nenhum envio" do quadro (216, FR-12102).
+            if atendimento.o_lote_alcanca(linha):
                 alcancadas.append(linha)
                 continue
             individuais.append(linha)

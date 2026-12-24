@@ -409,6 +409,12 @@ da seleção e o relatório mostram as duas, com os quatro dados, sem documento 
 - **FR-6303**: Quando um ato desta spec não é oferecido, a tela MUST dizer a razão — qual impedimento,
   com a data em que ele pode acabar quando houver — e de quem é o próximo passo.
 
+  > **Emendado pela `216` (FR-12154, FR-12155, 23/12/2026; vigora com a implementação
+  > dela):** com pessoas chamadas para a vaga, a razão diz
+  > quantas são e em que situação está o prazo de cada uma, e só nomeia até três; acima disso, leva ao quadro
+  > da convocação. A data é a de quem ainda pode responder. O que impede a declaração não muda. A
+  > redação acima fica preservada, e é a que vale até lá.
+
 **A condição de cada gatilho e os impedimentos**
 
 - **FR-6304**: Na reversão **por esgotamento**, a condição MUST ser não haver, na ordem vigente da
