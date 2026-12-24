@@ -21,10 +21,15 @@ PRESENCIAL = "PRESENCIAL"
 OUTRO_CANAL = "OUTRO_CANAL"
 NADA_A_FAZER = "NADA_A_FAZER"
 TIPOS = (PRESENCIAL, OUTRO_CANAL, NADA_A_FAZER)
+#: O tipo gravado quando a forma é a do Edital (217): a linha guarda só o acréscimo da comissão,
+#: e quem a escolheu foi a norma. Não é opção de tela.
+DO_EDITAL = "DO_EDITAL"
+TIPOS_GRAVADOS = (*TIPOS, DO_EDITAL)
 ROTULO_DO_TIPO = {
     PRESENCIAL: "Pessoalmente",
     OUTRO_CANAL: "Por outro meio",
     NADA_A_FAZER: "Nada a fazer",
+    DO_EDITAL: "Como o Edital define",
 }
 
 #: Os textos e o tamanho de cada um. O local tem o do local do Evento, de onde pode vir.
@@ -49,15 +54,34 @@ SEM_TIPO = "orientacao_sem_tipo"
 NADA_COM_PEDIDO = "nada_a_fazer_com_pedido"
 INICIO_DEPOIS_DO_PRAZO = "orientacao_inicio_depois_do_prazo"
 LONGA_DEMAIS = "orientacao_longa_demais"
-RECUSAS = (SEM_O_QUE_FAZER, SEM_TIPO, NADA_COM_PEDIDO, INICIO_DEPOIS_DO_PRAZO, LONGA_DEMAIS)
+#: As da forma que o Edital declara (217).
+A_COMISSAO_NAO_DISSE = "atendimento_sem_o_que_fazer"
+DEFINIDO_NO_EDITAL = "atendimento_definido_no_edital"
+SEM_COMPLEMENTO = "atendimento_sem_complemento"
+RECUSAS = (
+    SEM_O_QUE_FAZER,
+    SEM_TIPO,
+    NADA_COM_PEDIDO,
+    INICIO_DEPOIS_DO_PRAZO,
+    LONGA_DEMAIS,
+    A_COMISSAO_NAO_DISSE,
+    DEFINIDO_NO_EDITAL,
+    SEM_COMPLEMENTO,
+)
 
 # --- O que o candidato lê ------------------------------------------------------------------------
 COMPARECER = "Comparecer pessoalmente"
+POR_OUTRO_CANAL = "Atender por outro canal"
 NAO_PRECISA_FAZER_NADA = "Você não precisa fazer nada"
 POR_QUE_NADA = (
     "A comissão informou que esta convocação não pede nenhuma providência sua: nem documento, nem "
     "comparecimento, nem confirmação."
 )
+
+
+CONFIRA_O_HORARIO = "Confira o horário de atendimento antes de ir."
+SEM_LOCAL = "Ainda não informado. Fale com a equipe de seleção antes de ir."
+SEM_CANAL = "Ainda não informado. Fale com a equipe de seleção."
 
 
 @dataclass(frozen=True)
@@ -72,6 +96,8 @@ class Orientacao:
     o_que_levar: str = ""
     outras_instrucoes: str = ""
     evento_id: str = ""
+    #: A forma veio do Edital (217): muda o que se diz do que levar, do local e do horário.
+    do_edital: bool = False
 
     @property
     def tem_campo(self):
@@ -89,7 +115,32 @@ def _limpa(orientacao):
         },
         inicio=orientacao.inicio,
         evento_id=str(orientacao.evento_id or ""),
+        do_edital=getattr(orientacao, "do_edital", False),
     )
+
+
+def conferir_os_campos(orientacao, *, vencimento):
+    """O tamanho dos textos e o início dentro do prazo, seja de quem for a forma."""
+    for campo, limite in LIMITES.items():
+        if len(getattr(orientacao, campo)) > limite:
+            raise DomainError(
+                LONGA_DEMAIS,
+                f"«{ROTULOS[campo]}» tem mais de {limite} caracteres.",
+                422,
+                campo=f"orientacao_{campo}",
+            )
+    if orientacao.inicio and vencimento and orientacao.inicio > vencimento:
+        raise DomainError(
+            INICIO_DEPOIS_DO_PRAZO,
+            "O início do atendimento é depois do prazo para atender.",
+            422,
+            campo="orientacao_inicio",
+        )
+    return orientacao
+
+
+def limpa(orientacao):
+    return _limpa(orientacao)
 
 
 def conferir(orientacao, *, vencimento, pede_por_aqui, regulariza):
@@ -118,27 +169,13 @@ def conferir(orientacao, *, vencimento, pede_por_aqui, regulariza):
         # **Os campos do outro tipo não seguem**: ficaram na página, escondidos, de uma escolha que
         # a pessoa desfez.
         return Orientacao(tipo=NADA_A_FAZER)
-    for campo, limite in LIMITES.items():
-        if len(getattr(orientacao, campo)) > limite:
-            raise DomainError(
-                LONGA_DEMAIS,
-                f"«{ROTULOS[campo]}» tem mais de {limite} caracteres.",
-                422,
-                campo=f"orientacao_{campo}",
-            )
+    conferir_os_campos(orientacao, vencimento=vencimento)
     if orientacao.tipo == OUTRO_CANAL and not orientacao.o_que_fazer:
         raise DomainError(
             SEM_O_QUE_FAZER,
             "Diga o que a pessoa precisa fazer: é o que ela lê em destaque.",
             422,
             campo="orientacao_o_que_fazer",
-        )
-    if orientacao.inicio and vencimento and orientacao.inicio > vencimento:
-        raise DomainError(
-            INICIO_DEPOIS_DO_PRAZO,
-            "O início do atendimento é depois do prazo para atender.",
-            422,
-            campo="orientacao_inicio",
         )
     return orientacao
 
@@ -165,7 +202,27 @@ def quando(orientacao, *, vencimento, fuso):
         texto = f"A partir de {inicio}." if inicio else ""
     if orientacao.horario:
         texto = f"{texto} Atendimento: {orientacao.horario.rstrip('.')}.".strip()
+    elif _presencial_do_edital(orientacao):
+        # **O período não é horário** (217, FR-12075): "até as 23h59" no Cronograma não quer dizer
+        # que o balcão atende à noite.
+        texto = f"{texto} {CONFIRA_O_HORARIO}".strip()
     return texto
+
+
+def _sem_onde(orientacao):
+    """O que dizer quando o Edital manda atender fora daqui e ninguém disse onde (217, P-06, P-12).
+
+    Por outro canal, o texto da comissão pode ser o próprio endereço: só cala quem não disse nada.
+    """
+    if _presencial_do_edital(orientacao):
+        return SEM_LOCAL
+    dito = orientacao.o_que_fazer != POR_OUTRO_CANAL or orientacao.outras_instrucoes
+    do_edital = getattr(orientacao, "do_edital", False) and orientacao.tipo == OUTRO_CANAL
+    return SEM_CANAL if do_edital and not dito else ""
+
+
+def _presencial_do_edital(orientacao):
+    return orientacao.tipo == PRESENCIAL and getattr(orientacao, "do_edital", False)
 
 
 def linhas(orientacao, *, vencimento, fuso):
@@ -175,11 +232,13 @@ def linhas(orientacao, *, vencimento, fuso):
     """
     if orientacao.tipo == NADA_A_FAZER:
         return ()
-    ha_quando = orientacao.inicio is not None or orientacao.horario
+    presencial_do_edital = _presencial_do_edital(orientacao)
+    ha_quando = orientacao.inicio is not None or orientacao.horario or presencial_do_edital
     pares = (
         ("Quando", quando(orientacao, vencimento=vencimento, fuso=fuso) if ha_quando else ""),
-        ("Onde", orientacao.local),
-        ("O que levar", orientacao.o_que_levar),
+        ("Onde", orientacao.local or _sem_onde(orientacao)),
+        # A lista dos documentos é a do Edital, e o texto da comissão vem além dela.
+        ("Leve também" if presencial_do_edital else "O que levar", orientacao.o_que_levar),
         ("Outras instruções", orientacao.outras_instrucoes),
     )
     return tuple((rotulo, texto) for rotulo, texto in pares if texto)
@@ -197,6 +256,8 @@ def para_o_publico(orientacao):
     if orientacao is None:
         return None
     return {
+        # Só quando é: o que foi publicado sem a chave continua se lendo como era.
+        **({"doEdital": True} if getattr(orientacao, "do_edital", False) else {}),
         "tipo": orientacao.tipo,
         "oQueFazer": orientacao.o_que_fazer,
         "local": orientacao.local,
@@ -219,6 +280,7 @@ def do_publico(conteudo):
         horario=conteudo["horario"],
         o_que_levar=conteudo["oQueLevar"],
         outras_instrucoes=conteudo["outrasInstrucoes"],
+        do_edital=conteudo.get("doEdital", False),
     )
 
 
@@ -239,7 +301,7 @@ def de_registro(orientacao):
 
 def mudou(antes, depois):
     """Se a correção muda o que a pessoa lê. `depois` sem conteúdo é a orientação apagada."""
-    apagada = depois is None or not (depois.tipo or depois.tem_campo)
+    apagada = depois is None or not (depois.tipo not in ("", DO_EDITAL) or depois.tem_campo)
     return texto_assinado(antes) != ("" if apagada else texto_assinado(depois))
 
 
@@ -258,6 +320,7 @@ def sem_as_datas(orientacao):
 
 __all__ = [
     "COMPARECER",
+    "DO_EDITAL",
     "LIMITES",
     "NADA_A_FAZER",
     "NAO_PRECISA_FAZER_NADA",
@@ -269,9 +332,12 @@ __all__ = [
     "ROTULOS",
     "ROTULO_DO_TIPO",
     "TIPOS",
+    "TIPOS_GRAVADOS",
     "conferir",
+    "conferir_os_campos",
     "de_registro",
     "do_publico",
+    "limpa",
     "linhas",
     "mudou",
     "para_o_publico",

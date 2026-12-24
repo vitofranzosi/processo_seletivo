@@ -34,6 +34,7 @@ from processo_seletivo.publicacoes.domain.vocabulario_da_regra import (
     REDACAO_2,
     REDACAO_VIGENTE,
     frase_da_convocacao,
+    frase_do_atendimento,
     inicial_minuscula,
     por_identificador,
 )
@@ -191,7 +192,11 @@ def _lugar_presente(snapshot, lugar):
     if lugar == secoes.RECURSO_DOS_MARCOS:
         return any(composicao_pdf.frase_do_recurso(marco) for _, marco in _marcos(snapshot))
     if lugar == secoes.FORMA_DE_CONVOCACAO:
-        return any(frase_da_convocacao(perfil.get("callForm")) for perfil in perfis)
+        return any(
+            frase_da_convocacao(perfil.get("callForm"))
+            or frase_do_atendimento(perfil, snapshot.get("schedule"))
+            for perfil in perfis
+        )
     if lugar == secoes.REQUERIMENTO:
         return bool(composicao_pdf.requerimento_de_matricula(snapshot))
     if lugar == secoes.VALIDADE:
@@ -1381,8 +1386,13 @@ def _recurso_dos_marcos(composicao, snapshot, plano_, tabelas):
 
 
 def _forma_de_convocacao(composicao, snapshot, plano_, tabelas):
+    perfis = _perfis(snapshot)
     composicao_pdf._frases_consolidadas(
-        composicao, composicao_pdf._frases_da_convocacao(_perfis(snapshot), _redacao(composicao))
+        composicao,
+        (
+            *composicao_pdf._frases_da_convocacao(perfis, _redacao(composicao), snapshot),
+            *composicao_pdf.frases_do_atendimento(perfis, snapshot),
+        ),
     )
 
 

@@ -21,7 +21,8 @@ from tests.fixtures.publicacao import _gravar_rascunho, levar_a_publicacao
 from tests.importacao.conftest import importar
 from tests.unit.editais.importacao.base import arquivo_minimo, documento, em_bytes, etapa
 
-pytestmark = pytest.mark.django_db
+# O que se prova aqui não é como a pessoa convocada atende (217): a falta da resposta é perdoada.
+pytestmark = [pytest.mark.django_db, pytest.mark.usefixtures("de_antes_da_217")]
 ZONA = ZoneInfo("America/Sao_Paulo")
 
 

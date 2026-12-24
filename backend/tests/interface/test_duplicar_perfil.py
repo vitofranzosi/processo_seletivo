@@ -238,6 +238,8 @@ CATEGORIAS = {
             "reserveLimit",
             "vacancyReversion",
             "callForm",
+            "callAttendance",
+            "callAttendanceEventId",
             "duties",
             "workload",
             "compensation",

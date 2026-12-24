@@ -1022,6 +1022,9 @@ DESTINO_DA_PENDENCIA = {
     "matriculationRequest/declarationText": ("inscricao", "#inscricao-requerimento", True),
     # A pergunta sobre o município (205): campo de raiz, na seção própria da etapa Inscrição.
     "requestsResidenceMunicipality": ("inscricao", "#inscricao-municipio", True),
+    # Onde a convocação é publicada (217): campo de raiz, composto na etapa Perfis.
+    "callVenue": ("perfis", "#lugar-da-convocacao", True),
+    "callVenueAddress": ("perfis", "#lugar-da-convocacao", True),
     # A regra de validade (187): campo de raiz composto na seção "Prazo de validade" da etapa
     # Conteúdo, que é onde ela se corrige.
     "validity": ("conteudo", "#validade-do-processo-seletivo", True),
@@ -2160,6 +2163,9 @@ def compor_etapa(request, edital_id, etapa):
             # O que os Perfis concordam em declarar, para o controle do Edital na etapa Perfis
             # (051, FR-926). Depois de um envio, o que foi escolhido no controle.
             "comuns": _comuns(perfis, controle_do_edital) if etapa == "perfis" else {},
+            # Onde se publica e os Eventos em que se atende (217): o digitado depois de uma recusa,
+            # e o gravado fora disso.
+            **(_da_convocacao_na_tela(request, edital) if etapa == "perfis" else {}),
             # A escolha do controle que a prévia ainda teria o que fazer: o aviso junto dele diz
             # que ela não foi aplicada, e *Salvar* a recusa (051, FR-916).
             "pendentes": (
@@ -2912,6 +2918,18 @@ def _linhas_gerais_rederivadas(etapa, digitados):
     return reafirmadas
 
 
+def _da_convocacao_na_tela(request, edital):
+    enviado = forms.lugar_da_convocacao(request.POST) if request.method == "POST" else None
+    return {
+        "lugar_da_convocacao": enviado
+        or {
+            "callVenue": edital.lugar_da_convocacao,
+            "callVenueAddress": edital.endereco_da_convocacao,
+        },
+        "eventos_do_atendimento": forms.eventos_do_atendimento(edital),
+    }
+
+
 def _comuns(perfis, dados):
     """Os valores do controle do Edital: o escolhido neste envio, senão o que os Perfis concordam.
 
@@ -3234,6 +3252,8 @@ def _gravar_conteudo(gravar, request, ator, edital, etapa, conteudo):
             if etapa == "classificacao"
             else None
         ),
+        # Onde a convocação é publicada, só na etapa que o pergunta (217, FR-12006).
+        call_venue=forms.lugar_da_convocacao(request.POST) if etapa == "perfis" else None,
         correlation_id=request.correlation_id,
         # O rótulo da etapa, como quem elabora a vê no assistente (FR-042).
         area=dict((chave, rotulo) for chave, rotulo, _ in ETAPAS_COMPOSICAO).get(etapa, ""),
@@ -3412,11 +3432,14 @@ def fragmento_perfil(request):
     # declara uma vez, e o Perfil novo não precisa que ela seja declarada de novo. Divergindo, nada:
     # escolher uma das formas seria decidir pelo operador. A reversão não vem junto — o Perfil
     # novo não tem lista reservada, e ela só existe onde há uma.
-    forma_comum = (
-        regra_da_aplicacao.valor_comum(forms.perfis_do_edital(edital), "callForm")
-        if edital is not None and edital.perfis.exists()
-        else ""
+    # A forma de atender e o Evento dela, pela mesma regra (217).
+    gravados = (
+        forms.perfis_do_edital(edital) if edital is not None and edital.perfis.exists() else []
     )
+    comuns = {
+        campo: regra_da_aplicacao.valor_comum(gravados, campo) if gravados else ""
+        for campo in ("callForm", "callAttendance", "callAttendanceEventId")
+    }
     return render(
         request,
         "interface/_perfil.html",
@@ -3424,12 +3447,13 @@ def fragmento_perfil(request):
             "perfil": {
                 "id": identidade_nova,
                 "reserveType": "NONE",
-                "callForm": forma_comum,
+                **comuns,
                 "quadro": forms.quadro_do_formulario({"id": identidade_nova}),
                 "tem_lista_reservada": False,
             },
             "indice": _indice_de_linha(request),
             "reservas": forms.RESERVA,
+            "eventos_do_atendimento": forms.eventos_do_atendimento(edital),
             "edital": edital,
             "editavel": edital is not None and pode_compor(edital, ator),
         },
@@ -3564,6 +3588,7 @@ def fragmento_perfil_duplicado(request, indice):
             "indice": _indice_de_linha(request),
             "reservas": forms.RESERVA,
             "edital": edital,
+            "eventos_do_atendimento": forms.eventos_do_atendimento(edital),
             "editavel": True,
             "duplicado": {
                 "origem": origem.get("code") or "",
@@ -9985,6 +10010,7 @@ def _documentos_por_linha(linhas, *, ordem="", agora=None):
     for linha in linhas:
         leitura = leituras.get(raizes[linha["convocacao"].id].id)
         linha["documentos"] = leitura if leitura is not None and leitura.pedidos else None
+        linha["atende_no_edital"] = _como_atende_no_cartao(linha["resposta"])
         linha["rotulo_documental"] = (
             ROTULO_DOCUMENTAL.get(leitura.estado, "") if linha["documentos"] else ""
         )
@@ -10035,6 +10061,23 @@ def _documentos_por_linha(linhas, *, ordem="", agora=None):
 
         linhas.sort(key=chave)
     return raizes, leituras
+
+
+def _como_atende_no_cartao(resposta):
+    """A frase do cartão no lugar da situação dos documentos, ou `""` (217, FR-12057).
+
+    Só quando o Edital declara que não se atende pelo portal: nas outras, a linha é a de sempre.
+    """
+    from processo_seletivo.publicacoes.domain import vocabulario_da_regra as vocabulario
+
+    atendimento = getattr(resposta, "atendimento", None)
+    return {
+        vocabulario.ATENDE_PESSOALMENTE: (
+            "Entrega pessoal. O sistema não acompanha o que é entregue no local."
+        ),
+        vocabulario.ATENDE_POR_OUTRO_CANAL: ("Atende por outro canal. O sistema não acompanha."),
+        vocabulario.NADA_A_FAZER: "Nada é pedido a esta pessoa.",
+    }.get(getattr(atendimento, "forma", ""), "")
 
 
 def _desfechos_por_linha(linhas, *, ocupando, agora):
@@ -10365,6 +10408,19 @@ def _contexto_da_conducao(request, ator, edital, marco_id, lista_id, perfil_id, 
         previa_do_aviso=pendencias_a_avisar,
         agora=agora,
     )
+    # O que o Edital vigente diz de como atender e de onde publicar (217, FR-12038, FR-12039).
+    from processo_seletivo.convocacao.application.lugar import do_edital as lugar_do_edital_da
+
+    versao_vigente = effective_version(edital_id=edital.id, at=agora)
+    atendimento_retificado = conducao_da_convocacao.retificadas_depois(
+        leitura["linhas"], versao_vigente
+    )
+    for motivo, pessoas in (atendimento_retificado or {}).items():
+        for linha in pessoas:
+            linha["retificado_depois"] = motivo
+            linha["url_da_pessoa"] = _url_da_pessoa(
+                edital.id, marco_id, linha["convocacao"].id, lista_id
+            )
     sem_inscrito = (str(lista_id) if lista_id else None) in _recortes_sem_inscrito(edital, marco_id)
     pode_convocar = pode_emitir and intermediario is None
     acao = request.session.pop("acao_da_convocacao", None)
@@ -10428,6 +10484,8 @@ def _contexto_da_conducao(request, ator, edital, marco_id, lista_id, perfil_id, 
             for linha in leitura["linhas"]
             if linha["enviadaEm"] and linha["convocacao"].id not in publicadas_no_gps
         ),
+        "atendimento_retificado": atendimento_retificado,
+        "lugar_do_edital": lugar_do_edital_da(versao_vigente),
         # O lugar do recorte, no alto (143, FR-5000), e o índice (FR-5001 a FR-5004).
         "contexto_do_recorte": contexto_do_recorte,
         "continuacao_admitida": contexto_do_recorte["continuacao_admitida"],
@@ -10627,6 +10685,8 @@ ROTULO_DOCUMENTAL = {
     "COM_PENDENCIA": "Documentos com pendência",
     "PRONTA_PARA_DECIDIR": "Pronta para decidir",
     "DECIDIDA": "Decidida",
+    # Apresentados no local ou por outro canal: ninguém espera arquivo (217, FR-12057).
+    "FORA_DO_PORTAL": "Documentos fora do portal",
 }
 
 #: A ordem da fila de conferência: o que pede trabalho primeiro (FR-3607).
@@ -10634,6 +10694,7 @@ ORDEM_DOCUMENTAL = (
     "PARA_CONFERIR",
     "COM_PENDENCIA",
     "AGUARDANDO_DOCUMENTACAO",
+    "FORA_DO_PORTAL",
     "PRONTA_PARA_DECIDIR",
     "SEM_EXIGENCIA",
     "DECIDIDA",
@@ -11631,9 +11692,20 @@ def _atendimento_da_correcao(request, edital, corrige):
         )
     except DomainError:
         return ()  # a recusa do prazo é a do comando
+    from processo_seletivo.convocacao.application import forma_de_atender as atendimento
+
+    # Como a página a dirá, com o que vem do Edital (217, FR-12040).
+    lida = atendimento.da_correcao(
+        corrigida,
+        effective_version(edital_id=edital.id),
+        vencimento=vencimento,
+        orientacao=nova,
+    ).orientacao
+    if lida is None:
+        return ()
     return (
-        ("O que fazer", da_orientacao.titulo(nova)),
-        *da_orientacao.linhas(nova, vencimento=vencimento, fuso=ZoneInfo(settings.TIME_ZONE)),
+        ("O que fazer", da_orientacao.titulo(lida)),
+        *da_orientacao.linhas(lida, vencimento=vencimento, fuso=ZoneInfo(settings.TIME_ZONE)),
     )
 
 
@@ -11707,6 +11779,8 @@ _RECUSAS_DA_CONFERENCIA = {
     nomes_das_unidades.AUTORIDADE_INDISPONIVEL: "autoridade",
     nomes_das_unidades.AUTORIDADE_FORA_DE_VIGENCIA: "autoridade",
     LUGAR_NAO_INFORMADO: "veiculo",
+    # A página de antes de uma Retificação que declarou o lugar (217, FR-12039).
+    "lugar_definido_no_edital": "veiculo",
 }
 
 #: As do prazo, que a conferência também edita (215, FR-11934, R-006).
@@ -12050,6 +12124,7 @@ def _correcoes_por_linha(fluxo, recorte, leitura, recusa):
             if recusa and str(linha["convocacao"].inscricao_id) == recusa.get("inscricao")
             else None,
             pede=requerimento_na_convocacao or bool(documentos and documentos.pedidos),
+            atendimento=getattr(linha.get("resposta"), "atendimento", None),
         )
         if recusa and str(linha["convocacao"].inscricao_id) == recusa.get("inscricao"):
             linha["recusaDaCorrecao"] = recusa
@@ -12655,6 +12730,7 @@ def publicacao_de_convocados(request, edital_id):
     """
     from processo_seletivo.convocacao.application import publicacoes
     from processo_seletivo.convocacao.application.avisar import previsao
+    from processo_seletivo.convocacao.application.lugar import do_edital as lugar_do_edital_da
     from processo_seletivo.convocacao.application.lugar import lugar_vigente
     from processo_seletivo.convocacao.application.publicar import (
         previa_da_publicacao,
@@ -12704,6 +12780,7 @@ def publicacao_de_convocados(request, edital_id):
         # O item da última convocação deste Edital, editável (215, FR-11961).
         vigente = lugar_vigente(edital=edital, versao=effective_version(edital_id=edital.id))
         declaracao = vigente.item if vigente is not None else ""
+    lugar_do_edital = lugar_do_edital_da(effective_version(edital_id=edital.id))
     feitas = publicacoes.publicacoes_da_selecao(edital.id)
     # Os grupos como a página pública os dirá: a mesma frase de efeito e o prazo como instante.
     # Uma cópia, e não os grupos da prévia, que são o que a confirmação congela.
@@ -12743,6 +12820,7 @@ def publicacao_de_convocados(request, edital_id):
                 "pode_emitir": pode_emitir,
                 "erro": erro,
                 "declaracao": declaracao,
+                "lugar_do_edital": lugar_do_edital,
                 "autoridade_escolhida": autoridade,
                 "escolha_da_autoridade": _escolha_da_autoridade(edital) if pode_emitir else None,
                 "chave": request.POST.get("chave") or f"ui-{uuid4().hex}",
@@ -12806,6 +12884,8 @@ def _lugar_da_publicacao(edital, versao, *, marcado="", item=""):
     from processo_seletivo.convocacao.application import lugar
 
     vigente = lugar.lugar_vigente(edital=edital, versao=versao)
+    if vigente is not None and vigente.do_edital:
+        marcado, item = vigente.lugar, vigente.item
     if not marcado and vigente is not None:
         marcado, item = vigente.lugar, vigente.item
     return {

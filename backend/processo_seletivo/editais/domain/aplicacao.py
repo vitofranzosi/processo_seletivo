@@ -29,6 +29,9 @@ from decimal import Decimal, InvalidOperation
 
 from processo_seletivo.editais.domain import marcos as regras_do_marco
 from processo_seletivo.editais.domain.perfis import listas_reservadas
+from processo_seletivo.publicacoes.domain.vocabulario_da_regra import (
+    ATENDEM_FORA_DO_PORTAL,
+)
 
 NASCE = "NASCE"
 SUBSTITUI = "SUBSTITUI"
@@ -583,7 +586,7 @@ def aplicar_modalidades(perfis, efeitos, incluidos):
 
 
 #: Os valores do Perfil que o controle do Edital aplica (FR-926), e como cada um se lê.
-CAMPOS_DO_PERFIL = ("callForm", "vacancyReversion")
+CAMPOS_DO_PERFIL = ("callForm", "callAttendance", "callAttendanceEventId", "vacancyReversion")
 
 
 def valor_do_campo(perfil, campo):
@@ -619,6 +622,20 @@ def efeitos_do_campo_do_perfil(perfis, *, campo, valor):
                 )
             )
             continue
+        if (
+            campo == "callAttendanceEventId"
+            and valor
+            and perfil.get("callAttendance") not in ATENDEM_FORA_DO_PORTAL
+        ):
+            efeitos.append(
+                Efeito(
+                    **comum,
+                    efeito=FORA,
+                    motivo="não atende pessoalmente nem por outro canal, e o Evento só serve a "
+                    "essas respostas",
+                )
+            )
+            continue
         if antes == valor:
             efeito = SEM_MUDANCA
         elif not antes:
@@ -648,7 +665,11 @@ def aplicar_campo_do_perfil(perfis, efeitos, incluidos, *, campo, valor):
             novo_valor = {"kind": valor} if valor else None
         else:
             novo_valor = valor or None
-        resultado.append({**perfil, campo: novo_valor})
+        novo = {**perfil, campo: novo_valor}
+        if campo == "callAttendance" and valor not in ATENDEM_FORA_DO_PORTAL:
+            # O Evento era da resposta que saiu (217).
+            novo["callAttendanceEventId"] = None
+        resultado.append(novo)
     return resultado
 
 

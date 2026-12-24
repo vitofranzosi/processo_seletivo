@@ -78,6 +78,7 @@ def test_a_decisao_sem_resposta_recusa_a_submissao(api_client, edital):
     assert edital.status == Edital.Status.EM_ELABORACAO
 
 
+@pytest.mark.usefixtures("de_antes_da_217")
 def test_confirmada_a_mesma_etapa_submete(api_client, edital):
     _contexto(edital, {"eliminatory": "PONTUADA"})
     resposta = _submeter(api_client, edital, "modelo-199-submeter-2")

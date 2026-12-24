@@ -109,6 +109,21 @@ O_QUE_SE_FEZ = {
     (True, False): "Enviar os documentos",
     (False, True): "Preencher e enviar o Requerimento",
 }
+#: Com a forma declarada no Edital (217): o passo tem o nome do que se faz lá fora.
+ENTREGA_PESSOAL = "Entrega pessoal dos documentos"
+DOCUMENTOS_DA_INSCRICAO = "Documentos da inscrição"
+JA_ENVIADOS = "Já enviados"
+A_ENTREGA_NAO_APARECE = "A entrega não aparece aqui."
+VER_O_QUE_LEVAR = "Ver o que levar"
+VER_O_QUE_TER_EM_MAOS = "Ver o que ter em mãos"
+SE_NENHUM_FOR_O_CASO = "Se nenhum for o seu caso, você não precisa fazer nada."
+DEPOIS_DA_ENTREGA = (
+    "A comissão confere os documentos e registra o resultado, que aparece nesta página.",
+    "A entrega pessoal não aparece aqui: se receber um comprovante, guarde.",
+)
+MATRICULA_COM_OS_DA_INSCRICAO = "Sua matrícula usa os documentos que você enviou na inscrição."
+VALEM_OS_DA_INSCRICAO = "Valem os documentos que você enviou na inscrição."
+NAO_PRECISA_IR = "Não é preciso comparecer nem enviar de novo."
 O_QUE_SE_PEDIU = {
     (True, True): "Envio dos documentos e do Requerimento",
     (True, False): "Envio dos documentos",
@@ -253,6 +268,8 @@ def do_candidato(
     canal="",
     orientacao=None,
     fuso=None,
+    a_levar=None,
+    agora=None,
 ):
     """O atendimento da convocação vigente.
 
@@ -260,7 +277,9 @@ def do_candidato(
     `Disponibilidade` do Requerimento; `requerimento`, o chamado dele na tela (`"preencher"`,
     `"conferir"` ou vazio), que já não oferece o que o comando recusaria (FR-1098 da `059`).
     `canal` é o atendimento da unidade: sem ele, não há a quem perguntar (FR-11820). `orientacao` é
-    a do ato, ou `None`, e `fuso`, o da instalação, em que o início dela se lê.
+    a do ato, ou `None`, e `fuso`, o da instalação, em que o início dela se lê: com a forma
+    declarada no Edital, ela já vem composta (217, `convocacao/domain/forma_de_atender.py`).
+    `a_levar` é a lista do que se apresenta fora do portal, e `agora`, o instante da requisição.
     """
     lido = _Lido(
         inscricao=inscricao,
@@ -276,6 +295,8 @@ def do_candidato(
         canal=canal,
         orientacao=orientacao,
         fuso=fuso,
+        a_levar=a_levar,
+        agora=agora,
     )
     situacao = _situacao(lido)
     campos = {
@@ -295,6 +316,7 @@ def do_candidato(
             and lido.prazo_correndo
             # Com orientação, há o que atender mesmo a quem o condicional não alcança.
             and (lido.orientada or not lido.so_condicional)
+            and not lido.so_se_for_o_caso
         ),
         ressalva=_ressalva(lido, situacao),
         passos=_passos(lido, situacao),
@@ -317,6 +339,26 @@ class _Lido:
     canal: str
     orientacao: object = None
     fuso: object = None
+    a_levar: object = None
+    agora: object = None
+
+    @property
+    def do_edital(self):
+        """A forma de atender é a que o Edital declara (217)."""
+        return getattr(self.orientacao, "do_edital", False)
+
+    @property
+    def entrega_pessoal(self):
+        return self.do_edital and self.orientacao.tipo == da_orientacao.PRESENCIAL
+
+    @property
+    def so_se_for_o_caso(self):
+        """Só documento condicional a levar, e nada pelo portal: quem não está no caso não deve."""
+        return (
+            self.a_levar is not None
+            and self.a_levar.so_se_for_o_caso
+            and not self.requerimento_na_chamada
+        )
 
     @property
     def orientada(self):
@@ -468,8 +510,9 @@ def _orientada(lido):
     return {
         "titulo_do_bloco": da_orientacao.titulo(lido.orientacao),
         "por_outro_meio": PorOutroMeio(linhas=lido.linhas_da_orientacao),
-        "frases": _sem_vazias(recebido),
-        "depois": DEPOIS_DE_ATENDER,
+        "frases": _sem_vazias(recebido, SE_NENHUM_FOR_O_CASO if lido.so_se_for_o_caso else ""),
+        "acao": _acao_de_quem_atende_fora(lido),
+        "depois": DEPOIS_DA_ENTREGA if lido.entrega_pessoal else DEPOIS_DE_ATENDER,
         "contato": DUVIDA if lido.canal else "",
         "secundarios": (*lido.conferir_o_requerimento, Elo(VER_O_EDITAL, lido.edital)),
         "trechos": lido.trechos,
@@ -477,10 +520,33 @@ def _orientada(lido):
     }
 
 
+def _acao_de_quem_atende_fora(lido):
+    """A lista do que levar, ou o endereço em que se atende: a única ação que a página tem a dar."""
+    local = lido.orientacao.local or ""
+    if not lido.entrega_pessoal and lido.do_edital and local.startswith(("https://", "http://")):
+        if " " not in local.strip():
+            return Elo(f"Abrir {local.split('//', 1)[1].split('/', 1)[0]}", local.strip())
+    if lido.a_levar is not None and lido.a_levar.ha_o_que_levar:
+        rotulo = VER_O_QUE_LEVAR if lido.entrega_pessoal else VER_O_QUE_TER_EM_MAOS
+        return Elo(rotulo, "#o-que-levar")
+    return None
+
+
 def _nada_a_fazer(lido):
+    if lido.do_edital:
+        # Quem disse foi o Edital, e a razão é a dele (217, FR-12072).
+        porque = (
+            MATRICULA_COM_OS_DA_INSCRICAO
+            if lido.conteudo.get("matriculationRequest")
+            or _titulo_da_secao(lido.conteudo, "matricula")
+            else VALEM_OS_DA_INSCRICAO
+        )
+        frases = (f"{porque} {NAO_PRECISA_IR}",)
+    else:
+        frases = (da_orientacao.POR_QUE_NADA,)
     return {
         "titulo_do_bloco": da_orientacao.NAO_PRECISA_FAZER_NADA,
-        "frases": (da_orientacao.POR_QUE_NADA,),
+        "frases": frases,
         "depois": A_COMISSAO_REGISTRA,
         "contato": DUVIDA if lido.canal else "",
         "secundarios": (Elo(VER_O_EDITAL, lido.edital),),
@@ -716,6 +782,10 @@ def _nome_da_acao(lido, situacao):
         return PERGUNTAR_COMO_ATENDER if lido.so_resta_perguntar else o_que_fazer.VER_NO_EDITAL
     if situacao == ORIENTADA:
         return da_orientacao.titulo(lido.orientacao)
+    if lido.do_edital and lido.nada_a_fazer:
+        return DOCUMENTOS_DA_INSCRICAO
+    if lido.entrega_pessoal and not lido.requerimento_na_chamada:
+        return ENTREGA_PESSOAL
     documentos = o is not None and o.pede_documento_obrigatorio
     pedido = (documentos, lido.requerimento_na_chamada)
     if situacao == PARTE_FEITA:
@@ -728,8 +798,15 @@ def _sua_parte(lido, situacao):
     if situacao == TAREFA_NO_GPS:
         # O Requerimento que falta já está no nome do passo.
         return Passo(nome, AGORA + COM_VOCE, "agora", _contagens(lido, "A corrigir", "A enviar"))
+    if situacao == ORIENTADA and (a_partir := _antes_do_inicio(lido)):
+        # Ainda não começou: *"agora"* mandaria a pessoa ao local antes da hora (217).
+        return Passo(nome, a_partir + COM_VOCE, "agora")
     if situacao in (ORIENTADA, SO_NO_EDITAL):
         return Passo(nome, AGORA + COM_VOCE, "agora")
+    if lido.do_edital and lido.nada_a_fazer:
+        return Passo(nome, JA_ENVIADOS, "feito")
+    if lido.entrega_pessoal and situacao == VENCIDA and not lido.requerimento_na_chamada:
+        return Passo(nome, PRAZO_ENCERRADO, "encerrado", A_ENTREGA_NAO_APARECE)
     if lido.pede_obrigatorio:
         # Com orientação, *"feito"* afirmaria o que o sistema não viu (FR-11805).
         if lido.obrigatorio_todo_recebido and not lido.orientada:
@@ -742,6 +819,13 @@ def _sua_parte(lido, situacao):
         return Passo(nome, NADA_PEDIDO, "encerrado")
     so_opcional = lido.pede_algo and not lido.orientada
     return Passo(nome, NADA_OBRIGATORIO if so_opcional else SEM_REGISTRO, "encerrado")
+
+
+def _antes_do_inicio(lido):
+    inicio = lido.orientacao.inicio
+    if inicio is None or lido.agora is None or lido.agora >= inicio:
+        return ""
+    return f"A partir de {da_convocacao.data_e_hora(inicio)}"
 
 
 def _com_a_comissao(lido, situacao):
@@ -766,7 +850,11 @@ def _com_a_comissao(lido, situacao):
             "agora",
             AINDA_VAI_REGISTRAR if lido.pede_algo else FORA_DO_GPS_NAO_APARECE,
         )
-    terminou = lido.obrigacoes is not None and lido.obrigacoes.conferencia_terminada
+    terminou = (
+        (lido.obrigacoes is not None and lido.obrigacoes.conferencia_terminada)
+        # Sem nada pedido, não há o que analisar (217).
+        or (situacao == NADA_A_FAZER and lido.do_edital)
+    )
     detalhe = AINDA_VAI_REGISTRAR if terminou else A_ANALISE_NAO_TERMINOU
     return Passo(nome, AGORA + COM_A_COMISSAO, "agora", " ".join(_sem_vazias(contagens, detalhe)))
 

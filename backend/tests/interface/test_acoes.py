@@ -203,6 +203,7 @@ def test_a_desabilitacao_nao_substitui_a_recusa_do_dominio(client, seletor_ligad
     assert edital.status == Edital.Status.EM_ELABORACAO, resposta.content
 
 
+@pytest.mark.usefixtures("de_antes_da_217")
 def test_ato_sem_impedimento_permanece_disponivel(
     client, seletor_ligado, api_client, manager_headers, process_payload
 ):
@@ -303,6 +304,7 @@ def _submetido(api_client, manager_headers, process_payload):
     return Edital.objects.get(pk=edital.pk)
 
 
+@pytest.mark.usefixtures("de_antes_da_217")
 @pytest.mark.parametrize(
     ("situacao", "papel", "ato"),
     [

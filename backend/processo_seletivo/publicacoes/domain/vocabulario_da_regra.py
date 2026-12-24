@@ -127,17 +127,120 @@ def forma_de_convocacao_por_extenso(forma, *, redacao=REDACAO_VIGENTE):
     return FORMA_DE_CONVOCACAO_POR_REDACAO[redacao].get(forma) or FORMA_DE_CONVOCACAO_NAO_DECLARADA
 
 
-def frase_da_convocacao(forma, *, redacao=REDACAO_VIGENTE):
+def frase_da_convocacao(forma, *, redacao=REDACAO_VIGENTE, lugar="", endereco=""):
     """A frase que o documento imprime para a forma declarada, ou `""` sem declaração (V4, V5).
 
     Sem declaração, nada — nem "não declarou": é a disciplina da `025` e da `016` (019, D-009).
+
+    `lugar` e `endereco` são os da `217`: só existem em conteúdo que os declara, e sem eles a frase
+    é a de sempre, letra por letra (FR-12022).
     """
+    if forma == FORMA_POR_PUBLICACAO and lugar == LUGAR_GPS:
+        return (
+            "A convocação das pessoas classificadas será feita por publicação, na página deste "
+            "processo seletivo."
+        )
+    if forma == FORMA_POR_PUBLICACAO and lugar == LUGAR_OUTRO and endereco:
+        return (
+            "A convocação das pessoas classificadas será feita por publicação em "
+            f"{endereco.strip().rstrip('.')}."
+        )
     if redacao == REDACAO_1:
         extenso = FORMA_DE_CONVOCACAO_POR_REDACAO[REDACAO_1].get(forma)
         return f"A convocação dos classificados será feita {extenso}." if extenso else ""
     if redacao == REDACAO_2:
         return FRASE_DA_CONVOCACAO_2.get(forma, "")
     return FRASE_DA_CONVOCACAO_3.get(forma, "")
+
+
+# --- Onde a convocação é publicada, e como a pessoa convocada atende (217) -----------------------
+# **Três declarações, e nenhuma se deduz de outra** (FR-12000): como se comunica, onde se publica e
+# como se atende. O sistema supunha a terceira: documento pedido na convocação virava envio pelo
+# portal, e o Edital que mandava entregar no balcão era contrariado por ele.
+#
+# **Nulo é "não declarado"**, e não uma das respostas (FR-12024): é o que todo Edital anterior diz.
+LUGAR_GPS = "GPS"
+LUGAR_OUTRO = "OTHER"
+LUGARES_DA_CONVOCACAO = (LUGAR_GPS, LUGAR_OUTRO)
+ROTULO_DO_LUGAR = {
+    LUGAR_GPS: "Na página desta seleção, no GPS",
+    LUGAR_OUTRO: "Em outro endereço oficial",
+}
+
+ATENDE_PELO_GPS = "VIA_GPS"
+ATENDE_PESSOALMENTE = "IN_PERSON"
+ATENDE_POR_OUTRO_CANAL = "OTHER_CHANNEL"
+NADA_A_FAZER = "NOTHING"
+A_COMISSAO_DIZ = "STATED_IN_CALL"
+FORMAS_DE_ATENDER = (
+    ATENDE_PELO_GPS,
+    ATENDE_PESSOALMENTE,
+    ATENDE_POR_OUTRO_CANAL,
+    NADA_A_FAZER,
+    A_COMISSAO_DIZ,
+)
+#: As respostas em que os documentos não vão pelo portal (FR-12051), e que podem apontar o Evento do
+#: Cronograma em que se atende (FR-12004). São as mesmas duas: o que se faz fora daqui tem lugar.
+ATENDEM_FORA_DO_PORTAL = (ATENDE_PESSOALMENTE, ATENDE_POR_OUTRO_CANAL)
+ROTULO_DA_FORMA_DE_ATENDER = {
+    ATENDE_PELO_GPS: "Pelo GPS",
+    ATENDE_PESSOALMENTE: "Pessoalmente",
+    ATENDE_POR_OUTRO_CANAL: "Por outro canal",
+    NADA_A_FAZER: "Nada a fazer",
+    A_COMISSAO_DIZ: "A comissão diz em cada convocação",
+}
+FORMA_DE_ATENDER_NAO_DECLARADA = "não declarado neste Edital"
+
+
+def forma_de_atender_por_extenso(forma):
+    return ROTULO_DA_FORMA_DE_ATENDER.get(forma or "") or FORMA_DE_ATENDER_NAO_DECLARADA
+
+
+def evento_do_atendimento(perfil, eventos):
+    """O Evento em que se atende, ou `None`: sem apontamento, sem o Evento, ou com ele cancelado.
+
+    Só nas duas respostas que atendem fora do portal: mudada a resposta, o apontamento que ficou
+    não diz nada.
+    """
+    if (perfil or {}).get("callAttendance") not in ATENDEM_FORA_DO_PORTAL:
+        return None
+    apontado = str(perfil.get("callAttendanceEventId") or "")
+    for evento in eventos or []:
+        if isinstance(evento, dict) and apontado and str(evento.get("id")) == apontado:
+            return evento if evento.get("status") != "CANCELADO" else None
+    return None
+
+
+def frase_do_atendimento(perfil, eventos):
+    """O que o documento oficial diz de como se atende, ou `""` sem declaração (217, FR-12020).
+
+    O local e o período não se copiam: a frase nomeia o Evento, e o Cronograma os diz.
+    """
+    forma = (perfil or {}).get("callAttendance")
+    evento = evento_do_atendimento(perfil, eventos)
+    nome = (evento or {}).get("description") or (evento or {}).get("type") or ""
+    if forma == ATENDE_PELO_GPS:
+        return "A pessoa convocada atende pela área do candidato, dentro do prazo da convocação."
+    if forma == ATENDE_PESSOALMENTE:
+        if nome:
+            return (
+                f"A pessoa convocada atende pessoalmente, no local indicado no Cronograma para "
+                f"“{nome}”, dentro do prazo da convocação."
+            )
+        return (
+            "A pessoa convocada atende pessoalmente, no local e no prazo indicados na convocação."
+        )
+    if forma == ATENDE_POR_OUTRO_CANAL:
+        onde = f"no Cronograma para “{nome}”" if nome else "na convocação"
+        return f"A pessoa convocada atende pelo canal indicado {onde}, dentro do prazo dela."
+    if forma == NADA_A_FAZER:
+        return (
+            "A pessoa convocada não precisa tomar nenhuma providência: valem os documentos "
+            "apresentados na inscrição."
+        )
+    if forma == A_COMISSAO_DIZ:
+        return "O que a pessoa convocada deve fazer será dito em cada convocação."
+    return ""
 
 
 def por_identificador(itens):
@@ -244,24 +347,40 @@ def criterio_com_a_ausencia(criterio, etapas, fatos, *, redacao=REDACAO_VIGENTE)
 
 
 __all__ = [
+    "ATENDEM_FORA_DO_PORTAL",
+    "ATENDE_PELO_GPS",
+    "ATENDE_PESSOALMENTE",
+    "ATENDE_POR_OUTRO_CANAL",
+    "A_COMISSAO_DIZ",
     "CRITERIO_DE_DESEMPATE",
     "ETAPA_NAO_IDENTIFICADA",
     "FATO_NAO_IDENTIFICADO",
+    "FORMAS_DE_ATENDER",
     "FORMAS_DE_CONVOCACAO",
+    "FORMA_DE_ATENDER_NAO_DECLARADA",
     "FORMA_DE_CONVOCACAO_NAO_DECLARADA",
     "FORMA_DE_CONVOCACAO_POR_EXTENSO",
     "FORMA_DE_CONVOCACAO_POR_REDACAO",
     "FORMA_POR_MENSAGEM_INDIVIDUAL",
     "FORMA_POR_PUBLICACAO",
+    "LUGARES_DA_CONVOCACAO",
+    "LUGAR_GPS",
+    "LUGAR_OUTRO",
+    "NADA_A_FAZER",
     "QUANDO_AUSENTE",
     "REDACAO_1",
     "REDACAO_2",
     "REDACAO_VIGENTE",
+    "ROTULO_DA_FORMA_DE_ATENDER",
+    "ROTULO_DO_LUGAR",
     "alvo_do_criterio",
     "criterio_com_a_ausencia",
     "criterio_por_extenso",
+    "evento_do_atendimento",
+    "forma_de_atender_por_extenso",
     "forma_de_convocacao_por_extenso",
     "frase_da_convocacao",
+    "frase_do_atendimento",
     "inicial_minuscula",
     "por_identificador",
 ]

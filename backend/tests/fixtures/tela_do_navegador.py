@@ -25,8 +25,8 @@ class Tela:
         self._contextos = []
         self.violacoes = []
 
-    def _nova(self, viewport):
-        contexto = self._navegador.new_context(viewport=viewport)
+    def _nova(self, viewport, **opcoes):
+        contexto = self._navegador.new_context(viewport=viewport, **opcoes)
         self._contextos.append(contexto)
         pagina = contexto.new_page()
         pagina.set_default_timeout(10_000)
@@ -66,7 +66,7 @@ class Tela:
         )
         return pagina
 
-    def candidato(self, inscricao, viewport=CELULAR):
+    def candidato(self, inscricao, viewport=CELULAR, **opcoes):
         from django.contrib.sessions.backends.db import SessionStore
         from django.utils import timezone
 
@@ -79,7 +79,7 @@ class Tela:
         sessao = SessionStore()
         sessao[CHAVE_SESSAO] = str(registro.pk)
         sessao.save()
-        pagina = self._nova(viewport)
+        pagina = self._nova(viewport, **opcoes)
         pagina.context.add_cookies(
             [{"name": "sessionid", "value": sessao.session_key, "url": self.servidor.url}]
         )

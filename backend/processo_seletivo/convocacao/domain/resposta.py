@@ -93,6 +93,8 @@ class Resposta:
     requerimento: Requerimento = SEM_REQUERIMENTO
     #: O tipo da orientação do ato (`domain/orientacao.py`), vazio sem ela (214).
     orientacao: str = ""
+    #: Como se atende a esta chamada (217, `domain/forma_de_atender.py`).
+    atendimento: object = None
 
     @property
     def atende_por_outro_meio(self):
@@ -110,6 +112,9 @@ class Resposta:
     @property
     def por_apresentar(self):
         """Os obrigatórios que não chegaram e de que se sabe que eram devidos."""
+        if not getattr(self.documentos, "recebe_arquivo", True):
+            # O que se entrega fora do portal não "falta": o sistema não o acompanha (217).
+            return []
         return [
             lido
             for lido in self.documentos.pedidos
@@ -140,7 +145,8 @@ class Resposta:
         Só quando nada mais falta: havendo item sabidamente devido, o caso já tem nome.
         """
         return (
-            not self.por_apresentar
+            getattr(self.documentos, "recebe_arquivo", True)
+            and not self.por_apresentar
             and not self.desconformes
             and not self.requerimento.falta_na_chamada
             and any(
@@ -192,7 +198,14 @@ def _devido(lido):
     return lido.estado == nomes.ITEM_A_APRESENTAR and not lido.condicional
 
 
-def derivar(documentos, requerimento=SEM_REQUERIMENTO, *, lista_completa=True, orientacao=""):
+def derivar(
+    documentos,
+    requerimento=SEM_REQUERIMENTO,
+    *,
+    lista_completa=True,
+    orientacao="",
+    atendimento=None,
+):
     """A situação da resposta, pela primeira condição que vale (data-model)."""
     return Resposta(
         situacao=_situacao(
@@ -201,6 +214,7 @@ def derivar(documentos, requerimento=SEM_REQUERIMENTO, *, lista_completa=True, o
         documentos=documentos,
         requerimento=requerimento,
         orientacao=orientacao,
+        atendimento=atendimento,
     )
 
 
@@ -212,6 +226,10 @@ def _situacao(documentos, requerimento, *, lista_completa, orientacao):
         # comissão sobre esta pessoa, e encerrá-la antes dele seria o defeito que a `211` fecha.
         return NA_COMISSAO
     if not lista_completa:
+        return INDETERMINADA
+    if not getattr(documentos, "recebe_arquivo", True):
+        # **O sistema não vê a entrega** (217, FR-12054), nem com o Requerimento por enviar: quem
+        # levou os documentos ao balcão atendeu, e o lote tiraria a vaga dessa pessoa.
         return INDETERMINADA
     if requerimento.falta_na_chamada or any(_devido(lido) for lido in documentos.pedidos):
         # **Quem foi mandado a outro lugar pode ter ido** (214, FR-11879): o que falta aqui não

@@ -79,7 +79,7 @@ def test_o_edital_anterior_eleva_sem_inventar_quantidade():
     # **Os degraus seguintes também escrevem no Perfil**, e por isso a comparação descarta o que
     # eles acrescentam: o 13 trouxe `generalCompetitionModalityId` (014, D-014), o 14 trouxe
     # `vacancyReversion` (016, D-007), o 15 trouxe `callForm` (019, D-009) e o 27 trouxe
-    # `convocationSequence` (184). O que este teste
+    # `convocationSequence` (184), e o 32, a forma de atender e o Evento (217). O que este teste
     # protege é que o degrau 12 não reescreve **o resto**, e isso continua valendo.
     acrescentados = {
         "vacancyTable",
@@ -87,6 +87,8 @@ def test_o_edital_anterior_eleva_sem_inventar_quantidade():
         "vacancyReversion",
         "callForm",
         "convocationSequence",
+        "callAttendance",
+        "callAttendanceEventId",
     }
     assert {
         chave: valor for chave, valor in convertido.items() if chave not in acrescentados

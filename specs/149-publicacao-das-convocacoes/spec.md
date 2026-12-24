@@ -292,6 +292,9 @@ Cada caso abaixo é requisito, e entra na verificação como os `FR-`.
   exemplo, *"item 7.2 do Edital"*). Sem ela, a confirmação MUST ser recusada (`veiculo_nao_declarado`)
   sem gravar nada. A declaração MUST ser gravada no ato e na trilha, e MUST NOT ser pedida nem gravada
   quando nenhuma pessoa tiver efeito *convoca* (1ª decisão).
+  *(Emendada em 2026-12-23 pela [`217`](../217-comunicacao-e-atendimento-da-convocacao/spec.md), que vigora
+  com a implementação dela; o texto acima é a redação anterior.)* A declaração do veículo é escrita pelo
+  sistema, com a seção e a versão, quando o Edital declara o lugar (FR-12039).
 - **FR-5704**: MUST NOT entrar como *convoca* a convocação: com desfecho; com emissão em estado
   indeterminado; cuja forma citada não seja a publicação; ou cujo vencimento preceda o instante da
   publicação. A prévia MUST dizer quantas ficaram fora e por quê, com o caminho de cada correção.

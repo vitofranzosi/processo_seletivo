@@ -33,7 +33,8 @@ Você envia tudo pela sua área do candidato.{% elif variante == "so_documento" 
 {% if orientacao and not orientacao.nada %}
 {% if variante != "nenhum" %}Além do envio pelo portal: {{ orientacao.titulo }}.
 {% endif %}{% for rotulo, texto in orientacao.linhas %}{{ rotulo }}: {{ texto }}
-{% endfor %}{% if orientacao.ha_mais %}O que levar e as outras instruções estão na sua convocação.
+{% endfor %}{% if orientacao.leva %}A lista dos documentos e as instruções estão na sua convocação.
+{% elif orientacao.ha_mais %}O que levar e as outras instruções estão na sua convocação.
 {% endif %}{% endif %}
 
 {% if orientacao.nada %}{% elif prazo %}Prazo válido para atender: até {{ prazo.por_extenso }}.{% else %}O prazo para atender é o que o Edital publica.{% endif %}
@@ -49,7 +50,7 @@ Em caso de dúvida, fale com {{ atendimento }}.
 
 Para a sua segurança
 - O {{ instituicao }} não pede senha, pagamento nem documentos por e-mail.
-- Os documentos vão só pela sua área do candidato.
+- {% if orientacao.fora %}Não mande documentos em resposta a esta mensagem.{% else %}Os documentos vão só pela sua área do candidato.{% endif %}
 - O código de acesso só chega quando você o pede. Não o repasse a ninguém.
 
 {{ assinatura }} — Seleções

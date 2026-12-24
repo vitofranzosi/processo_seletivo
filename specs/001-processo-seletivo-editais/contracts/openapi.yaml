@@ -612,6 +612,10 @@ components:
         profiles: { type: array, minItems: 1, items: { $ref: '#/components/schemas/PerfilInput' } }
         schedule: { type: array, items: { $ref: '#/components/schemas/EventoInput' } }
         stages: { type: array, items: { $ref: '#/components/schemas/EtapaInput' } }
+        # Onde a convocação é publicada (217): GPS, OTHER com o endereço, ou null. Chave ausente é
+        # "este envio não fala disso", e preserva o que já estava.
+        callVenue: { type: [string, 'null'], enum: [GPS, OTHER, null] }
+        callVenueAddress: { type: [string, 'null'], maxLength: 500 }
         sections: { type: array, items: { $ref: '#/components/schemas/SecaoInput' } }
       additionalProperties: false
     PerfilInput:
@@ -671,6 +675,21 @@ components:
             não declarou como convoca"** — nunca "convoca por publicação": as duas formas da
             amostra são normais, e escolher uma por omissão decidiria norma no lugar do Edital. Sem
             declaração a convocação é recusada com forma_de_comunicacao_nao_declarada.
+        callAttendance:
+          type: [string, 'null']
+          enum: [VIA_GPS, IN_PERSON, OTHER_CHANNEL, NOTHING, STATED_IN_CALL, null]
+          description: >-
+            Como a pessoa convocada atende (217): pelo portal, pessoalmente, por outro canal, nada a
+            fazer, ou a comissão diz em cada convocação. **Opcional no rascunho, e nulo significa
+            "não declarado"** — a publicação do Perfil que convoca responde
+            profile_cuts_without_call_attendance. A resposta que contradiz o que se pede na
+            convocação responde call_via_gps_without_request ou call_nothing_with_request.
+        callAttendanceEventId:
+          type: [string, 'null']
+          format: uuid
+          description: >-
+            O Evento do Cronograma em que se atende (217), de onde saem o local e o período. Só vale
+            com IN_PERSON e OTHER_CHANNEL; apontado e fora do Cronograma responde call_event_missing.
     LinhaDoQuadroInput:
       type: object
       description: >-
@@ -838,7 +857,8 @@ components:
         [id, code, name, description, requirements, immediateVacancies, reserveType, reserveLimit,
          locality, duties, workload, compensation, classificationInformation, callInformation,
          competitionModalities, declaredFacts, classificationMilestones, vacancyTable,
-         generalCompetitionModalityId, vacancyReversion, callForm, convocationSequence]
+         generalCompetitionModalityId, vacancyReversion, callForm, convocationSequence,
+         callAttendance, callAttendanceEventId]
       properties:
         id: { $ref: '#/components/schemas/Id' }
         code: { type: string }
@@ -963,6 +983,18 @@ components:
             com o prazo contado do recebimento. Sem declaração o sistema recusa convocar, com
             forma_de_comunicacao_nao_declarada, em vez de escolher uma das duas. Grafia fora das
             duas declaráveis responde 422 call_form_unknown.
+        callAttendance:
+          type: [string, 'null']
+          description: >-
+            Como a pessoa convocada atende (217, degrau 32). Obrigatório aqui e opcional no input:
+            **null é a declaração de que este Edital não disse**, e é a forma que todo conteúdo
+            elevado da versão 31 recebe. Nele, os documentos da convocação continuam indo pela área
+            do candidato. Grafia desconhecida responde 422 call_attendance_unknown.
+        callAttendanceEventId:
+          type: [string, 'null']
+          format: uuid
+          description: >-
+            O Evento do Cronograma em que se atende (217), ou null.
     LinhaDoQuadroPublicada:
       type: object
       description: >-

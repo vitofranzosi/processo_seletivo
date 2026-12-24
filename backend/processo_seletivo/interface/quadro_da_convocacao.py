@@ -48,6 +48,7 @@ A_VERIFICAR = "a_verificar"
 NAO_SE_APLICA = "nao_se_aplica"
 NAO_EXIGIDO = "nao_exigido"
 SEM_REGISTRO = "sem_registro"
+FORA_DO_PORTAL = "fora_do_portal"
 
 
 @dataclass(frozen=True)
@@ -76,15 +77,28 @@ SINAIS = {
         Sinal(NAO_SE_APLICA, "—", "Não se aplica", "por conferência da comissão"),
         Sinal(NAO_EXIGIDO, "—", "Não exigido", "o Edital não o pede a esta pessoa"),
         Sinal(SEM_REGISTRO, "—", "Lista incompleta", "por falha do registro da convocação"),
+        Sinal(FORA_DO_PORTAL, "↗", "Fora do portal", "o Edital manda entregar em outro lugar"),
     )
 }
 
 
-def sinal_do_item(lido):
-    """O sinal de um item da lista da pessoa, ou *não exigido* quando ele não está nela."""
+def recebe_arquivo(linha):
+    """Se o que se pede a esta pessoa chega pelo portal (217). Sem documentos, nada muda."""
+    documentos = _documentos(linha)
+    return documentos is None or getattr(documentos, "recebe_arquivo", True)
+
+
+def sinal_do_item(lido, *, recebe=True):
+    """O sinal de um item da lista da pessoa, ou *não exigido* quando ele não está nela.
+
+    **"Não enviado" é falso onde o portal não recebe** (217, FR-12057): quem levou o documento ao
+    balcão atendeu, e o sistema não o viu.
+    """
     if lido is None or lido.item.situacao == dominio_dos_documentos.NAO_SE_APLICA:
         return SINAIS[NAO_EXIGIDO]
     if lido.estado == nomes.ITEM_A_APRESENTAR:
+        if not recebe:
+            return SINAIS[FORA_DO_PORTAL]
         if not lido.obrigatorio:
             return SINAIS[FACULTATIVO]
         return SINAIS[A_VERIFICAR if lido.condicional else NAO_ENVIADO]
@@ -110,10 +124,10 @@ def sinal_do_requerimento(requerimento):
     return SINAIS[COMECADO if requerimento.comecado else NAO_ENVIADO]
 
 
-def nao_chegou(lido):
+def nao_chegou(lido, *, recebe=True):
     """O item devido que a pessoa não enviou — também o que a comissão deu por pendente sem
     arquivo nenhum."""
-    if lido is None:
+    if lido is None or not recebe:
         return False
     if sinal_do_item(lido).codigo == NAO_ENVIADO:
         return True
@@ -232,6 +246,9 @@ class Coluna:
     sem_enviar: int = 0
     pendentes: int = 0
 
+    #: Se ninguém do grupo o entrega pelo portal (217): "ninguém devendo" seria afirmar demais.
+    fora_do_portal: bool = False
+
     @property
     def requerimento(self):
         return not self.chave
@@ -292,9 +309,13 @@ def classificar(linhas):
 def _itens(linha):
     """Os itens pedidos. Quem renunciou ou tem desfecho não tem resposta a derivar, e continua tendo
     a lista e o que enviou: sem ela, a matriz dizia "Não exigido" de documento já conforme."""
-    resposta = linha.get("resposta")
-    documentos = resposta.documentos if resposta is not None else linha.get("documentos")
+    documentos = _documentos(linha)
     return {chave_do_item(lido): lido for lido in documentos.pedidos} if documentos else {}
+
+
+def _documentos(linha):
+    resposta = linha.get("resposta")
+    return resposta.documentos if resposta is not None else linha.get("documentos")
 
 
 def _ainda_deve(linha):
@@ -326,7 +347,8 @@ def _requerimento(linha):
 
 
 def enviou_tudo(linha):
-    return not any(nao_chegou(lido) for lido in _itens(linha).values()) and not (
+    recebe = recebe_arquivo(linha)
+    return not any(nao_chegou(x, recebe=recebe) for x in _itens(linha).values()) and not (
         _requerimento(linha).falta_na_chamada
     )
 
@@ -336,25 +358,28 @@ def colunas(linhas):
     lidos = {}
     for linha in linhas:
         for chave, lido in _itens(linha).items():
-            lidos.setdefault(chave, []).append((lido, _ainda_deve(linha)))
+            lidos.setdefault(chave, []).append((lido, _ainda_deve(linha), recebe_arquivo(linha)))
     # O nome e a posição são os da versão mais nova entre as pessoas do grupo.
     novos = {
         chave: max(
-            (lido for lido, _ in varios),
+            (lido for lido, *_ in varios),
             key=lambda lido: str(getattr(lido.item, "gravada_em", "") or ""),
         )
         for chave, varios in lidos.items()
     }
     saida = []
     for chave in sorted(novos, key=lambda c: (novos[c].requisito.get("order") or 0, c)):
-        do_documento = [lido for lido, deve in lidos[chave] if deve]
+        do_documento = [(lido, recebe) for lido, deve, recebe in lidos[chave] if deve]
         mais_novo = novos[chave]
         saida.append(
             Coluna(
                 chave,
                 mais_novo.nome,
-                sem_enviar=sum(1 for lido in do_documento if nao_chegou(lido)),
-                pendentes=sum(1 for x in do_documento if x.estado == nomes.ITEM_PENDENTE),
+                sem_enviar=sum(
+                    1 for lido, recebe in do_documento if nao_chegou(lido, recebe=recebe)
+                ),
+                pendentes=sum(1 for x, _ in do_documento if x.estado == nomes.ITEM_PENDENTE),
+                fora_do_portal=not any(recebe for *_, recebe in lidos[chave]),
             )
         )
     pedidos = [
@@ -385,7 +410,7 @@ def _cabe(linha, consulta):
     cobra = consulta.falta or consulta.pendente or consulta.requerimento in (NAO_ENVIADO, COMECADO)
     if cobra and not _ainda_deve(linha):
         return False
-    if consulta.falta and not nao_chegou(itens.get(consulta.falta)):
+    if consulta.falta and not nao_chegou(itens.get(consulta.falta), recebe=recebe_arquivo(linha)):
         return False
     if consulta.pendente:
         pendentes = {c for c, lido in itens.items() if lido.estado == nomes.ITEM_PENDENTE}
@@ -576,7 +601,7 @@ def _desenhar(linha, do_grupo, presentes):
         elif incompleta and coluna.chave not in itens:
             sinal = SINAIS[SEM_REGISTRO]
         else:
-            sinal = sinal_do_item(itens.get(coluna.chave))
+            sinal = sinal_do_item(itens.get(coluna.chave), recebe=recebe_arquivo(linha))
         presentes.add(sinal.codigo)
         linha["celulas"].append({"coluna": coluna, "sinal": sinal, "falta": _se_ve(sinal)})
     linha["entrega"] = entrega(linha)
@@ -597,16 +622,18 @@ def entrega(linha):
     Devido é o obrigatório de que se sabe que a pessoa o deve, e o Requerimento, quando pedido na
     convocação. O facultativo e o que está sob condição não contam de lado nenhum.
     """
+    recebe = recebe_arquivo(linha)
     lidos = [
         lido
         for lido in _itens(linha).values()
-        if lido.obrigatorio and sinal_do_item(lido).codigo != A_VERIFICAR
+        if lido.obrigatorio
+        and sinal_do_item(lido, recebe=recebe).codigo not in (A_VERIFICAR, FORA_DO_PORTAL)
     ]
-    faltam = [lido.nome for lido in lidos if nao_chegou(lido)]
+    faltam = [lido.nome for lido in lidos if nao_chegou(lido, recebe=recebe)]
     pendentes = [
         lido.nome
         for lido in _itens(linha).values()
-        if lido.estado == nomes.ITEM_PENDENTE and not nao_chegou(lido)
+        if lido.estado == nomes.ITEM_PENDENTE and not nao_chegou(lido, recebe=recebe)
     ]
     requerimento = _requerimento(linha)
     devidos = len(lidos) + (1 if requerimento.pedido_na_chamada else 0)
@@ -616,6 +643,11 @@ def entrega(linha):
         )
     return {
         "documentos": len(lidos),
+        # O que falta vir por outro lugar, que nenhuma conta daqui alcança (217).
+        "fora_do_portal": any(
+            sinal_do_item(lido, recebe=recebe).codigo == FORA_DO_PORTAL
+            for lido in _itens(linha).values()
+        ),
         "enviados": devidos - len(faltam),
         "devidos": devidos,
         "faltam": faltam[:NOMES_A_VISTA],
@@ -762,12 +794,11 @@ def pedidos_em_comum(linhas):
 
 def itens_da_pessoa(linha):
     """Os itens pedidos, com o sinal e o motivo da pendência, para a página da pessoa (FR-12131)."""
-    resposta = linha.get("resposta")
-    documentos = resposta.documentos if resposta is not None else linha.get("documentos")
+    documentos = _documentos(linha)
     itens = [
         {
             "nome": lido.nome,
-            "sinal": sinal_do_item(lido),
+            "sinal": sinal_do_item(lido, recebe=recebe_arquivo(linha)),
             "motivo": lido.conferencia.motivo
             if lido.estado == nomes.ITEM_PENDENTE and lido.conferencia is not None
             else "",
@@ -844,6 +875,7 @@ __all__ = [
     "montar",
     "nao_chegou",
     "pedidos_em_comum",
+    "recebe_arquivo",
     "rotulo_do_passo",
     "sinal_do_item",
     "sinal_do_requerimento",

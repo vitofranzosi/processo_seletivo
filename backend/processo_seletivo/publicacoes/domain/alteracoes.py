@@ -99,6 +99,8 @@ CAMPOS = {
         "compensation": "Remuneração",
         "generalCompetitionModalityId": "Modalidade que é a ampla concorrência",
         "callForm": "Forma de comunicar a convocação",
+        "callAttendance": "Como a pessoa convocada atende",
+        "callAttendanceEventId": "Evento em que se atende a convocação",
         "vacancyReversion/kind": "Gatilho da reversão de vaga reservada",
         # O objeto que nasce por Retificação (016, D-007): `REPLACE` sobre o `null` publicado.
         "vacancyReversion": "Reversão de vaga reservada",
@@ -240,6 +242,8 @@ CAMPOS_DO_EDITAL = {
     "maxInscricoesPorCandidato": "Teto de inscrições por candidato",
     "matriculationRequest/declarationText": "Declaração do Requerimento de Matrícula",
     "requestsResidenceMunicipality": "Município e estado do candidato",
+    "callVenue": "Onde a convocação é publicada",
+    "callVenueAddress": "Endereço em que a convocação é publicada",
     "coincidentCpfRule/institutionalEmail": "E-mail institucional para manifestação",
     "coincidentCpfRule/instructions": "Orientações sobre CPF coincidente",
     # A regra de validade (187): o objeto, quando nasce no Edital legado, e os quatro campos.

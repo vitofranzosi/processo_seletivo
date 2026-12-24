@@ -55,7 +55,7 @@ do texto puro. Mudou uma frase aqui? Mude lá também.
 <p class="texto">Você envia tudo pela sua área do candidato.</p>{% elif variante == "so_documento" %}<p class="texto">Esta convocação pede documentos, que você envia pela sua área do candidato.</p>{% elif variante == "so_requerimento" %}<p class="texto">Esta convocação pede o Requerimento de Matrícula, que você preenche pela sua área do candidato.</p>{% elif variante == "so_opcional" %}<p class="texto">Esta convocação só pede documento opcional, que você pode enviar pela sua área do candidato.</p>{% elif orientacao %}<p class="texto">O que você precisa fazer: {{ orientacao.titulo }}.</p>{% else %}<p class="texto">Esta convocação não pede envio pelo portal. Veja na sua convocação o que o Edital diz.</p>{% endif %}
 {% if orientacao and not orientacao.nada %}{% if variante != "nenhum" %}<p class="texto">Além do envio pelo portal: {{ orientacao.titulo }}.</p>{% endif %}
 {% for rotulo, texto in orientacao.linhas %}<p class="texto">{{ rotulo }}: {{ texto }}</p>
-{% endfor %}{% if orientacao.ha_mais %}<p class="texto">O que levar e as outras instruções estão na sua convocação.</p>{% endif %}{% endif %}
+{% endfor %}{% if orientacao.leva %}<p class="texto">A lista dos documentos e as instruções estão na sua convocação.</p>{% elif orientacao.ha_mais %}<p class="texto">O que levar e as outras instruções estão na sua convocação.</p>{% endif %}{% endif %}
 
 {% if not orientacao.nada %}<table role="presentation" cellpadding="0" cellspacing="0" border="0" class="quadro">
 <tr><td class="destaque-prazo" bgcolor="#fdf5e5">{% if prazo %}<p class="rotulo">Prazo válido para atender:</p>
@@ -80,7 +80,7 @@ do texto puro. Mudou uma frase aqui? Mude lá também.
 <p class="rotulo">Para a sua segurança</p>
 <ul class="seguranca-lista">
 <li class="item">O {{ instituicao }} não pede senha, pagamento nem documentos por e-mail.</li>
-<li class="item">Os documentos vão só pela sua área do candidato.</li>
+<li class="item">{% if orientacao.fora %}Não mande documentos em resposta a esta mensagem.{% else %}Os documentos vão só pela sua área do candidato.{% endif %}</li>
 <li class="item">O código de acesso só chega quando você o pede. Não o repasse a ninguém.</li>
 </ul>
 </td></tr>

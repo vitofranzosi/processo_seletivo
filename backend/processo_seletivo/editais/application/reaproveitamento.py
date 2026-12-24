@@ -87,6 +87,7 @@ def rascunho_vazio(edital) -> bool:
             edital.max_inscricoes_por_candidato is not None,
             bool(edital.requerimento_momento),
             edital.solicita_municipio,
+            bool(edital.lugar_da_convocacao),
             # A regra de validade (187): declarada no destino, a cópia a trocaria sem perguntar.
             edital.validade is not None,
             # Os grupos de prioridade (204), pela mesma razão.
@@ -346,6 +347,8 @@ def copiar_conteudo(*, actor, edital, conteudo, expected_revision, correlation_i
         requerimento_momento=momento,
         requerimento_declaracao=declaracao,
         solicita_municipio=inscricao["solicita_municipio"],
+        lugar_da_convocacao=inscricao["lugar_da_convocacao"],
+        endereco_da_convocacao=inscricao["endereco_da_convocacao"],
         validade=validade,
     )
     mapa = mapa_de_identidades(conteudo)

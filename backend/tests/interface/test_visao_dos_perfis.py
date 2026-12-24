@@ -203,6 +203,7 @@ def test_so_a_pendencia_que_nomeia_um_perfil_vai_para_a_linha():
     assert _pendencias_por_perfil(pendencias) == {P1: 2, P2: 1}
 
 
+@pytest.mark.usefixtures("de_antes_da_217")
 def test_o_cartao_diz_quantas_pendencias_da_etapa_o_tem_por_objeto(client, tres_perfis):
     modalidade = str(uuid.uuid4())
     # Os três cortam: sem forma de convocação, cada um teria a pendência da `FR-943`. Declarada a

@@ -219,6 +219,7 @@ def test_d_a_lista_nao_oferece_submeter_que_a_validacao_pode_recusar(
     assert [o.ato for o in faixa_de(resposta).objetos] == ["Continuar a elaboração"]
 
 
+@pytest.mark.usefixtures("de_antes_da_217")
 def test_d_quem_submeteu_e_homologou_nao_ve_publicar_como_acao(
     api_client, manager_headers, process_payload
 ):
@@ -454,6 +455,7 @@ def test_a_etapa_com_inscricoes_a_avaliar_e_um_item_e_conta_o_que_falta(
     assert not faixa(joao)
 
 
+@pytest.mark.usefixtures("de_antes_da_217")
 def test_o_edital_em_revisao_e_homologar_o_edital_e_some_depois(
     api_client, manager_headers, process_payload
 ):

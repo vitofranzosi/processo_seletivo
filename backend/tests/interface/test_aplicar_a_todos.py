@@ -484,7 +484,7 @@ def test_confirmar_uma_escolha_nao_apaga_a_outra(client, tres_perfis):
 def test_o_botao_do_controle_diz_que_confere(client, tres_perfis):
     corpo = _texto(client.get(_url(tres_perfis, "perfis")))
 
-    assert corpo.count("Conferir aplicação a todos os Perfis") == 2
+    assert corpo.count("Conferir aplicação a todos os Perfis") == 4
     assert "Aplicar a todos os Perfis" not in corpo
     assert AVISO_PENDENTE not in corpo
 

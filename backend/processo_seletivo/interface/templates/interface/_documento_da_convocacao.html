@@ -73,7 +73,7 @@ Lê `lido` (a leitura do item) e o contexto de `_contexto_do_cartao` na vista.
   </details>
   {% endif %}
 
-  {% if pode_conferir %}
+  {% if pode_conferir and lido.vigente or pode_conferir and leitura.recebe_arquivo %}
   {% comment %}
   Aberto só quando há versão esperando conferência: nos itens já julgados, o formulário recolhido
   é a revisão, e não o trabalho do dia. E aberto quando a última conferência deste item foi

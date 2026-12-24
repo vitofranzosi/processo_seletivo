@@ -8,6 +8,8 @@
   ],
   "conteudo": {
     "attachments": [],
+    "callVenue": "GPS",
+    "callVenueAddress": "",
     "coincidentCpfRule": null,
     "documentRequirements": [
       {
@@ -44,6 +46,8 @@
     "maxInscricoesPorCandidato": null,
     "profiles": [
       {
+        "callAttendance": "NOTHING",
+        "callAttendanceEventId": null,
         "callForm": "PUBLICATION",
         "callInformation": {},
         "classificationInformation": {},
@@ -113,6 +117,8 @@
         "workload": ""
       },
       {
+        "callAttendance": "NOTHING",
+        "callAttendanceEventId": null,
         "callForm": "PUBLICATION",
         "callInformation": {},
         "classificationInformation": {},

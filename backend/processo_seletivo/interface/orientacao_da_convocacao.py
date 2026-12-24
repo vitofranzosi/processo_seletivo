@@ -5,12 +5,16 @@ mesma conferência desde a `215`; a correção tem o formulário do cartão. Nos
 (FR-11871), e o que se confirma é o que se leu (FR-11877).
 """
 
+from dataclasses import replace
+
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 
+from processo_seletivo.convocacao.application import forma_de_atender as atendimento
 from processo_seletivo.convocacao.application import orientacao as aplicacao
 from processo_seletivo.convocacao.domain import o_que_fazer
 from processo_seletivo.convocacao.domain import orientacao as dominio
+from processo_seletivo.publicacoes.domain.vocabulario_da_regra import ATENDE_PELO_GPS
 from processo_seletivo.shared.api.problems import DomainError
 
 PREFIXO = "orientacao_"
@@ -48,14 +52,26 @@ def compor(
     A primeira vez parte da última convocação do Perfil e do Evento do prazo; depois, do que a
     página trouxe. **`assinado` entra no resumo do que se conferiu**, e vazio não o muda.
     """
+    # O que o Edital declara vem antes de qualquer pergunta (217, FR-12030).
+    do_edital = atendimento.do_ato(
+        versao, perfil_id=perfil_id, regulariza=regulariza, vencimento=vencimento
+    )
     partida, anterior, evento = aplicacao.de_partida(
         edital=edital, versao=versao, perfil_id=perfil_id, evento_id=evento_id
     )
+    if do_edital.definido_no_edital:
+        partida = (
+            replace(partida, tipo=dominio.DO_EDITAL)
+            if do_edital.admite_complemento
+            else dominio.Orientacao()
+        )
     pede = aplicacao.pede_por_aqui(versao, inscricoes)
     digitada = do_formulario(dados)
     if digitada is None:
         valores = partida
-        if valores.tipo == dominio.NADA_A_FAZER and (pede or regulariza):
+        if valores.tipo == dominio.NADA_A_FAZER and (
+            pede or regulariza or do_edital.a_comissao_diz
+        ):
             # A resposta da outra vez não cabe nesta: a página não a oferece, e não a recusa.
             valores, anterior = aplicacao.com_o_evento(dominio.Orientacao(), evento), None
     else:
@@ -67,28 +83,53 @@ def compor(
         # **Com o mesmo Evento, o campo apagado fica apagado**: preenchê-lo de novo faria a página
         # assinar um texto, e o ato, que lê o formulário, gravar outro (FR-11877).
         anterior = None
-    recusa, conferida = None, None
+    recusa, conferida, falta_dizer = None, None, ""
     try:
-        conferida = dominio.conferir(
+        conferida = aplicacao.conferir(
             valores if valores.tipo or digitada is not None and digitada.tem_campo else None,
+            perfil_id=perfil_id,
+            versao=versao,
             vencimento=vencimento,
-            pede_por_aqui=pede,
+            inscricoes=inscricoes,
             regulariza=regulariza,
         )
     except DomainError as erro:
         recusa = erro
+        if digitada is None and erro.code == dominio.A_COMISSAO_NAO_DISSE:
+            # **Ninguém respondeu ainda**: a página pergunta, com o bloco aberto, e não abre em
+            # erro (217, FR-12034). Quem confirma sem dizer recebe a recusa.
+            recusa, falta_dizer = None, erro.detail
+    efetiva = atendimento.do_ato(
+        versao,
+        perfil_id=perfil_id,
+        regulariza=regulariza,
+        vencimento=vencimento,
+        orientacao=conferida,
+    )
     return {
+        "atendimento": efetiva,
+        "efetiva": efetiva.orientacao,
+        "falta_dizer": falta_dizer,
         "valores": valores,
         "evento_id": evento_id or "",
-        "opcoes": opcoes(admite_nada=not pede and not regulariza),
+        "opcoes": opcoes(admite_nada=not pede and not regulariza and not do_edital.a_comissao_diz),
         "pede": pede,
         "anterior": anterior,
         "evento": evento if valores.tipo != dominio.NADA_A_FAZER else None,
-        "difere": aplicacao.difere_do_evento(conferida, evento),
+        "difere": (
+            [] if do_edital.definido_no_edital else aplicacao.difere_do_evento(conferida, evento)
+        ),
         "recusa": recusa,
         "conferida": conferida,
-        "assinado": dominio.texto_assinado(conferida),
-        "leitura": leitura(conferida, vencimento=vencimento, fuso=fuso, pede=pede),
+        # O que a pessoa lerá, com o que veio do Edital: mudou lá, confere-se de novo.
+        "assinado": dominio.texto_assinado(efetiva.orientacao),
+        "leitura": leitura(
+            efetiva.orientacao,
+            vencimento=vencimento,
+            fuso=fuso,
+            pede=pede,
+            do_portal=efetiva.forma == ATENDE_PELO_GPS,
+        ),
     }
 
 
@@ -105,13 +146,13 @@ def opcoes(*, admite_nada):
     ]
 
 
-def leitura(orientacao, *, vencimento, fuso, pede):
+def leitura(orientacao, *, vencimento, fuso, pede, do_portal=False):
     """O que o candidato lerá, com e sem orientação (FR-11877, FR-11878)."""
     if orientacao is None:
         return {
-            "titulo": "" if pede else o_que_fazer.VER_NO_EDITAL,
+            "titulo": "" if pede or do_portal else o_que_fazer.VER_NO_EDITAL,
             "linhas": (),
-            "sem_resposta": not pede,
+            "sem_resposta": not pede and not do_portal,
         }
     return {
         "titulo": dominio.titulo(orientacao),
@@ -120,12 +161,20 @@ def leitura(orientacao, *, vencimento, fuso, pede):
     }
 
 
-def da_correcao(convocacao, recusa, *, pede):
-    """A pergunta no cartão: a orientação vigente preenchida, ou o digitado depois de uma recusa."""
+def da_correcao(convocacao, recusa, *, pede, atendimento=None):
+    """A pergunta no cartão: a orientação vigente preenchida, ou o digitado depois de uma recusa.
+
+    `atendimento` é o da chamada (217): com a forma do Edital, o cartão só oferece o complemento.
+    """
     digitada = do_formulario(recusa["campos"]) if recusa else None
     return {
         "valores": digitada or dominio.de_registro(convocacao.orientacao) or dominio.Orientacao(),
-        "opcoes": opcoes(admite_nada=not pede and convocacao.especie != "PARA_REGULARIZAR"),
+        "atendimento": atendimento,
+        "opcoes": opcoes(
+            admite_nada=not pede
+            and convocacao.especie != "PARA_REGULARIZAR"
+            and not (atendimento is not None and atendimento.a_comissao_diz)
+        ),
         "evento_id": str(getattr(convocacao.orientacao, "evento_id", None) or ""),
         "pede": pede,
         "corrige": True,

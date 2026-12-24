@@ -348,6 +348,8 @@ def test_o_teto_e_o_requerimento_viajam_fora_do_rascunho():
         "requerimento_momento": "AT_CALL",
         "requerimento_declaracao": "Declaro.",
         "solicita_municipio": False,
+        "lugar_da_convocacao": "",
+        "endereco_da_convocacao": "",
     }
 
 
@@ -360,6 +362,8 @@ def test_a_ausencia_do_teto_e_do_requerimento_viaja_como_ausencia():
         "requerimento_momento": "",
         "requerimento_declaracao": "",
         "solicita_municipio": False,
+        "lugar_da_convocacao": "",
+        "endereco_da_convocacao": "",
     }
 
 

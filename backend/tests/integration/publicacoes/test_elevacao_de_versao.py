@@ -527,11 +527,15 @@ def test_a_publicacao_na_versao_6_continua_servindo_o_conteudo_literal(legado_v6
 # e
 #: os dois `false`, no marco e na Etapa. É verdade sobre todo Edital publicado antes dela: a ordem
 #: nunca observou grupo nenhum (204, FR-10805).
+#:
+#: **E muda com a `217`, também de propósito**: o degrau 32 escreve a ausência do lugar da
+#: publicação na raiz e da forma de atender em cada Perfil. É verdade sobre todo Edital publicado
+#: antes dela: nenhum tinha onde declará-los (217, FR-12024).
 CENSO_DOS_DEGRAUS_ANTES_DA_032 = {
-    "SCHEMA_VERSION": 31,
+    "SCHEMA_VERSION": 32,
     "DEGRAUS": (5, 6, 21, 22, 23, 24, 25, 28, 31),
-    "DEGRAUS_DE_PERFIL": (7, 12, 13, 14, 15, 27),
-    "DEGRAUS_DA_RAIZ": (7, 9, 16, 26, 29, 30, 31),
+    "DEGRAUS_DE_PERFIL": (7, 12, 13, 14, 15, 27, 32),
+    "DEGRAUS_DA_RAIZ": (7, 9, 16, 26, 29, 30, 31, 32),
     "DEGRAUS_DE_MARCO": (8, 10, 13, 31),
     "DEGRAUS_DE_EVENTO": (11, 20, 28),
     "DEGRAUS_DE_DOCUMENTO": (9, 17, 18, 19, 26),

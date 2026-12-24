@@ -57,6 +57,7 @@ def _corrido(publicacao):
     return " ".join(texto_de(bytes(publicacao.documento.bytes)).split())
 
 
+@pytest.mark.usefixtures("de_antes_da_217")
 def test_a_submissao_devolve_o_aviso_e_o_edital_publica(api_client, edital):
     preparador = actor_headers("preparador", ["edital:elaborar", "edital:submeter"])
     gravado = api_client.put(

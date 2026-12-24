@@ -166,6 +166,12 @@ class ProfileSerializer(serializers.Serializer):
     # das duas formas. A grafia desconhecida é recusada pela conferência de publicação, e não aqui:
     # é lá que a recusa nomeia o Perfil.
     callForm = serializers.CharField(required=False, allow_null=True, allow_blank=True)
+    # Como a pessoa convocada atende, e o Evento (217). A forma desconhecida é recusada na
+    # publicação, com código próprio, como a forma de comunicar.
+    callAttendance = serializers.CharField(
+        required=False, allow_null=True, allow_blank=True, max_length=32
+    )
+    callAttendanceEventId = serializers.UUIDField(required=False, allow_null=True)
     # A sequência de convocação (184, FR-8627). Objeto anulável, como a reversão: a forma é
     # conferida na publicação, que nomeia o Perfil e a posição.
     convocationSequence = serializers.DictField(required=False, allow_null=True)
@@ -417,6 +423,13 @@ class EditalDraftSerializer(serializers.Serializer):
     # comando preserva o que já estava; `{}` apaga. A distinção existe porque as demais etapas do
     # assistente gravam o rascunho sem desenhar este campo.
     drawMethod = serializers.JSONField(required=False, allow_null=True)
+    # Onde a convocação é publicada (217, FR-12006). Grafia desconhecida é recusada na publicação.
+    callVenue = serializers.CharField(
+        required=False, allow_null=True, allow_blank=True, max_length=16
+    )
+    callVenueAddress = serializers.CharField(
+        required=False, allow_null=True, allow_blank=True, max_length=500
+    )
     stages = StageSerializer(many=True, required=False)
     sections = SectionSerializer(many=True, required=False)
     documentRequirements = DocumentRequirementSerializer(many=True, required=False)

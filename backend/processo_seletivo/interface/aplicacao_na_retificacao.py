@@ -267,6 +267,8 @@ def _apresentacao(conteudo):
         "cutRule/continuation": tela.POLITICAS_DE_CONTINUACAO,
         "cutRule/governedStage": (tela.SEM_ETAPA_GOVERNADA, *etapas),
         "callForm": tela.FORMAS_DE_CONVOCACAO,
+        "callAttendance": tela.FORMAS_DE_ATENDER,
+        "callAttendanceEventId": tela.opcoes_de_evento(conteudo),
         "vacancyReversion/kind": tela.ESPECIES_DE_REVERSAO,
         "vacancyReversion": tela.ESPECIES_DE_REVERSAO,
     }

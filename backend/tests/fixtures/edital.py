@@ -90,11 +90,15 @@ def publicando_em_silencio():
     """
     from unittest import mock
 
+    validacao = "processo_seletivo.editais.domain.validation."
     _EM_SILENCIO[0] += 1
     try:
-        with mock.patch(
-            "processo_seletivo.editais.domain.validation._coerencia_da_janela_recursal",
-            return_value=[],
+        with (
+            mock.patch(f"{validacao}_coerencia_da_janela_recursal", return_value=[]),
+            # As duas perguntas da `217` também não existiam: o acervo cala sobre onde publica e
+            # sobre como se atende, e é assim que se lê (FR-12024).
+            mock.patch(f"{validacao}_onde_a_convocacao_e_publicada", return_value=[]),
+            mock.patch(f"{validacao}_como_a_pessoa_convocada_atende", return_value=[]),
         ):
             yield
     finally:
@@ -119,6 +123,51 @@ def com_o_recurso_respondido(rascunho):
             if isinstance(marco, dict):
                 marco.setdefault("appealWindow", dict(NAO_CABE_RECURSO))
     return rascunho
+
+
+@contextmanager
+def de_antes_da_pergunta_do_atendimento(rascunho=None):
+    """Publica o Edital que **não traz a chave** como o de antes da `217` (FR-12010, FR-12011).
+
+    A mesma razão de `com_o_recurso_respondido`, com outra saída: dezenas de testes publicam um
+    Perfil que convoca para provar outra coisa, e nenhuma resposta serviria a todos — declarar *nada
+    a fazer* ou *pelo GPS* mudaria a convocação que eles leem. O silêncio é o que o acervo diz, e o
+    comportamento dele continua sendo o de sempre (FR-12022, FR-12024).
+
+    **Só a falta é perdoada.** A contradição continua recusada, e a chave presente, ainda que com
+    `None`, é do teste que quer a recusa.
+    """
+    from unittest import mock
+
+    from processo_seletivo.editais.domain import validation
+
+    declara = rascunho is not None and (
+        "callVenue" in rascunho
+        or any("callAttendance" in p for p in rascunho.get("profiles") or [] if isinstance(p, dict))
+    )
+    if declara or _EM_SILENCIO[0]:
+        yield
+        return
+    faltas = {"profile_cuts_without_call_attendance", "call_venue_missing"}
+
+    def sem_a_falta(original):
+        return lambda *args, **kwargs: [
+            achado for achado in original(*args, **kwargs) if achado.code not in faltas
+        ]
+
+    with (
+        mock.patch.object(
+            validation,
+            "_onde_a_convocacao_e_publicada",
+            sem_a_falta(validation._onde_a_convocacao_e_publicada),
+        ),
+        mock.patch.object(
+            validation,
+            "_como_a_pessoa_convocada_atende",
+            sem_a_falta(validation._como_a_pessoa_convocada_atende),
+        ),
+    ):
+        yield
 
 
 def marco_minimo(identidade, *, codigo="M1", nome="Sorteio público"):

@@ -8,39 +8,47 @@ dele (FR-11883).
 
 Recebe: `orientacao` (de `interface/orientacao_da_convocacao.py`), `sufixo` e `recusa_do_campo`.
 {% endcomment %}
-{% with o=orientacao.valores campo=recusa_do_campo.campo %}
+{% load interface_extras %}{% with o=orientacao.valores campo=recusa_do_campo.campo %}
 <input type="hidden" name="orientacao_perguntada" value="1">
 <input type="hidden" name="orientacao_evento" value="{{ orientacao.evento_id }}">
+{% if orientacao.atendimento.definido_no_edital %}
+{% comment %} A forma é a do Edital (217, FR-12030): não se escolhe aqui, e o que cabe é o complemento. {% endcomment %}
+<p class="lugar-dito"><strong>{{ orientacao.atendimento.forma|forma_de_atender }}</strong> Definido no Edital. Para mudar, retifique o Edital.</p>
+{% if campo == "orientacao_tipo" %}<p class="recusa">{{ recusa_do_campo.detalhe }}</p>{% endif %}
+<input type="hidden" name="orientacao_tipo" value="{% if orientacao.atendimento.admite_complemento %}DO_EDITAL{% endif %}">
+{% else %}
 <fieldset class="opcoes opcoes-do-lugar"{% if campo == "orientacao_tipo" %} aria-describedby="recusa-atendimento-{{ sufixo }}"{% endif %}>
-  <legend>{% if orientacao.pede %}Além do envio pelo portal, a pessoa atende{% else %}A pessoa atende{% endif %} <span class="opcional">(opcional)</span></legend>
+  <legend>{% if orientacao.atendimento.a_comissao_diz %}O Edital deixa para a comissão dizer. A pessoa atende <span class="obrigatorio" aria-hidden="true">*</span>{% elif orientacao.pede %}Além do envio pelo portal, a pessoa atende{% else %}A pessoa atende{% endif %}{% if not orientacao.atendimento.a_comissao_diz %} <span class="opcional">(opcional)</span>{% endif %}</legend>
   {% if campo == "orientacao_tipo" %}<p class="recusa" id="recusa-atendimento-{{ sufixo }}">{{ recusa_do_campo.detalhe }}</p>{% endif %}
   {% for opcao in orientacao.opcoes %}
   <p class="opcao"><input type="radio" id="atendimento-{{ opcao.valor }}-{{ sufixo }}" name="orientacao_tipo" value="{{ opcao.valor }}"{% if o.tipo == opcao.valor %} checked{% endif %}>
     <label for="atendimento-{{ opcao.valor }}-{{ sufixo }}"><strong>{{ opcao.rotulo }}</strong> <span>{{ opcao.ajuda }}</span></label></p>
   {% endfor %}
-  <p class="opcao"><input type="radio" id="atendimento-vazio-{{ sufixo }}" name="orientacao_tipo" value=""{% if not o.tipo %} checked{% endif %}>
-    <label for="atendimento-vazio-{{ sufixo }}"><strong>Não informar</strong> <span>{% if orientacao.pede %}A página diz só o que enviar.{% else %}A página mostra o que o Edital diz.{% endif %}</span></label></p>
+  {% if not orientacao.atendimento.a_comissao_diz %}<p class="opcao"><input type="radio" id="atendimento-vazio-{{ sufixo }}" name="orientacao_tipo" value=""{% if not o.tipo %} checked{% endif %}>
+    <label for="atendimento-vazio-{{ sufixo }}"><strong>Não informar</strong> <span>{% if orientacao.pede %}A página diz só o que enviar.{% else %}A página mostra o que o Edital diz.{% endif %}</span></label></p>{% endif %}
 </fieldset>
+{% endif %}
+{% if not orientacao.atendimento.definido_no_edital or orientacao.atendimento.admite_complemento %}
 <div class="campos-do-atendimento">
   <p class="nota">Estes textos ficam públicos e vão a todas as pessoas do ato. Não ponha dado de ninguém.</p>
-  <p class="campo">
+  {% if not orientacao.atendimento.presencial %}<p class="campo">
     <label for="o-que-fazer-{{ sufixo }}">O que a pessoa precisa fazer</label>
     <input type="text" id="o-que-fazer-{{ sufixo }}" name="orientacao_o_que_fazer" value="{{ o.o_que_fazer }}" maxlength="120" aria-describedby="ajuda-o-que-fazer-{{ sufixo }}"{% if campo == "orientacao_o_que_fazer" %} aria-invalid="true"{% endif %}>
     {% if campo == "orientacao_o_que_fazer" %}<span class="recusa">{{ recusa_do_campo.detalhe }}</span>{% endif %}
     <span class="ajuda" id="ajuda-o-que-fazer-{{ sufixo }}"><strong>Este texto será mostrado ao candidato</strong>, em destaque. Por exemplo: “Entregar os documentos na Secretaria”. Em branco, no atendimento pessoal, vira “Comparecer pessoalmente”.</span>
-  </p>
-  <p class="campo">
+  </p>{% endif %}
+  {% if orientacao.atendimento.local_do_edital %}<p class="nota"><strong>Onde:</strong> {{ orientacao.atendimento.orientacao.local }}. Do Edital, no Evento «{{ orientacao.atendimento.evento }}».</p>{% else %}<p class="campo">
     <label for="onde-atende-{{ sufixo }}">Onde</label>
     <input type="text" id="onde-atende-{{ sufixo }}" name="orientacao_local" value="{{ o.local }}" maxlength="255" aria-describedby="ajuda-onde-{{ sufixo }}"{% if campo == "orientacao_local" %} aria-invalid="true"{% endif %}>
     {% if campo == "orientacao_local" %}<span class="recusa">{{ recusa_do_campo.detalhe }}</span>{% endif %}
     <span class="ajuda" id="ajuda-onde-{{ sufixo }}"><strong>Este texto será mostrado ao candidato.</strong>{% if orientacao.evento.local %} Vem do Evento «{{ orientacao.evento.rotulo }}» do Cronograma.{% endif %}</span>
-  </p>
-  <p class="campo">
+  </p>{% endif %}
+  {% if orientacao.atendimento.periodo_do_edital %}<p class="nota"><strong>A partir de</strong> {{ orientacao.atendimento.orientacao.inicio|date:"d/m/Y H:i" }}. Do Edital, no Evento «{{ orientacao.atendimento.evento }}».</p>{% else %}<p class="campo">
     <label for="a-partir-de-{{ sufixo }}">A partir de</label>
     <input type="datetime-local" id="a-partir-de-{{ sufixo }}" name="orientacao_inicio" value="{{ o.inicio|date:'Y-m-d\TH:i' }}" aria-describedby="ajuda-a-partir-de-{{ sufixo }}"{% if campo == "orientacao_inicio" %} aria-invalid="true"{% endif %}>
     {% if campo == "orientacao_inicio" %}<span class="recusa">{{ recusa_do_campo.detalhe }}</span>{% endif %}
     <span class="ajuda" id="ajuda-a-partir-de-{{ sufixo }}">{% if orientacao.evento.inicio %}Vem do Evento «{{ orientacao.evento.rotulo }}» do Cronograma. {% endif %}O fim é o prazo da convocação.</span>
-  </p>
+  </p>{% endif %}
   <p class="campo">
     <label for="horario-{{ sufixo }}">Horário de atendimento</label>
     <input type="text" id="horario-{{ sufixo }}" name="orientacao_horario" value="{{ o.horario }}" maxlength="255" aria-describedby="ajuda-horario-{{ sufixo }}"{% if campo == "orientacao_horario" %} aria-invalid="true"{% endif %}>
@@ -48,7 +56,7 @@ Recebe: `orientacao` (de `interface/orientacao_da_convocacao.py`), `sufixo` e `r
     <span class="ajuda" id="ajuda-horario-{{ sufixo }}"><strong>Este texto será mostrado ao candidato.</strong> Por exemplo: “das 9h às 12h, em dias úteis”.</span>
   </p>
   <p class="campo">
-    <label for="o-que-levar-{{ sufixo }}">O que levar</label>
+    <label for="o-que-levar-{{ sufixo }}">O que levar{% if orientacao.atendimento.presencial and orientacao.atendimento.definido_no_edital %}, além dos documentos do Edital{% endif %}</label>
     <textarea id="o-que-levar-{{ sufixo }}" name="orientacao_o_que_levar" rows="3" aria-describedby="ajuda-o-que-levar-{{ sufixo }}"{% if campo == "orientacao_o_que_levar" %} aria-invalid="true"{% endif %}>{{ o.o_que_levar }}</textarea>
     {% if campo == "orientacao_o_que_levar" %}<span class="recusa">{{ recusa_do_campo.detalhe }}</span>{% endif %}
     <span class="ajuda" id="ajuda-o-que-levar-{{ sufixo }}"><strong>Este texto será mostrado ao candidato.</strong> Diga também onde conseguir cada formulário.</span>
@@ -60,4 +68,5 @@ Recebe: `orientacao` (de `interface/orientacao_da_convocacao.py`), `sufixo` e `r
     <span class="ajuda" id="ajuda-outras-instrucoes-{{ sufixo }}"><strong>Este texto será mostrado ao candidato.</strong> Por exemplo, como se identificar na chegada.</span>
   </p>
 </div>
+{% endif %}
 {% endwith %}

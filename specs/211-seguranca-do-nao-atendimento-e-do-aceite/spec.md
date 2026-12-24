@@ -308,6 +308,9 @@ as linhas, a contagem e que nada foi gravado.
   ela, obrigatório ou facultativo, em qualquer versão e com qualquer conferência, ou um Requerimento de
   Matrícula **enviado** depois de a chamada ser praticada, inclusive a atualização dele e o que um
   rascunho sucedeu depois.
+  *(Emendada em 2026-12-23 pela [`217`](../217-comunicacao-e-atendimento-da-convocacao/spec.md), que vigora
+  com a implementação dela; o texto acima é a redação anterior.)* Conta também como resposta o recebimento
+  presencial registrado (FR-12066).
 - **FR-11502**: MUST NOT contar como envio nesta chamada: o documento aproveitado da inscrição ou de
   outra chamada; o requerimento em rascunho; e a consulta à página.
 - **FR-11503**: A pessoa *devia* algo quando há, nesta chamada, ao menos um: documento obrigatório sem
@@ -382,12 +385,18 @@ as linhas, a contagem e que nada foi gravado.
   MUST dispensar a recusa (D-005; Q-4). Vale para o desfecho raiz e para o que sucede outro.
 
   **Acréscimo da `214` (2026-12-23, Entrega C).** A situação *nada a atender* também recusa o não atendimento, em lote e um a um.
+  *(Emendada em 2026-12-23 pela [`217`](../217-comunicacao-e-atendimento-da-convocacao/spec.md), que vigora
+  com a implementação dela; o texto acima é a redação anterior.)* Recusa também em *nada a atender*, a
+  situação do Edital que declara *Nada a fazer* (FR-12055).
 
 - **FR-11521**: A recusa, e a nota do seletor, MUST dizer o que a pessoa fez e qual decisão descreve o
   caso: conferir, aceitar ou indeferir.
 - **FR-11522**: O não atendimento individual de convocação em *nada exigido pelo sistema* ou *não dá para
   saber* MUST exigir, além do fundamento, a declaração de que os outros canais foram verificados, numa
   marca que nasce desmarcada. A situação MUST ser relida sob a trava do ato.
+  *(Emendada em 2026-12-23 pela [`217`](../217-comunicacao-e-atendimento-da-convocacao/spec.md), que vigora
+  com a implementação dela; o texto acima é a redação anterior.)* *Não dá para saber* inclui a entrega pessoal
+  e o outro canal sem registro (FR-12054).
 - **FR-11523**: A situação da resposta, e a declaração quando houver, MUST ficar na trilha do não
   atendimento e do indeferimento.
 - **FR-11524**: O indeferimento pelas pendências (FR-5800) MUST tratar o Requerimento pedido na convocação

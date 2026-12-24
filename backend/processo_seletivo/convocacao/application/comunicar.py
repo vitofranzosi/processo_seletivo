@@ -31,6 +31,7 @@ from processo_seletivo.comissoes.application.comissao import identificador
 from processo_seletivo.convocacao.application.avisar import avisar, frase_da_trilha
 from processo_seletivo.convocacao.domain import nomes, prazo, vocabulario_do_canal
 from processo_seletivo.convocacao.domain import orientacao as da_orientacao
+from processo_seletivo.convocacao.domain.forma_de_atender import ENTREGAR, ENTREGAR_SE_FOR_O_CASO
 from processo_seletivo.convocacao.domain.mensagem import (
     CORRECAO,
     INICIAL,
@@ -422,8 +423,11 @@ def escolha_de(convocacao, *, instante):
     itens = ItemDaListaDaConvocacao.objects.filter(chamada_id=raiz_id).only(
         "situacao", "gravada_em"
     )
+    from processo_seletivo.convocacao.application.documentos import recebe_arquivo
+
     return escolha_da_mensagem(
-        itens=list(itens),
+        # O que não se envia pelo portal não é pedido de envio (217, FR-12057).
+        itens=(list(itens) if recebe_arquivo(convocacao.versao, convocacao.perfil_id) else []),
         instante=instante,
         requerimento_na_chamada=(
             momento_declarado(convocacao.versao.content) == requerimento_nomes.NA_CONVOCACAO
@@ -453,7 +457,11 @@ def _enviar(convocacao, *, destinatario, endereco_do_portal, agora=None, escolha
         # A unidade do Edital assina e diz por onde falar (109, FR-3209, FR-3212). Uma leitura por
         # envio, e o envio é de uma pessoa: a convocação por mensagem individual não sai em lote.
         unidade = identificacao.da_unidade(convocacao.edital.institution_scope)
+        from processo_seletivo.convocacao.application.documentos import leitura_da_chamada
+        from processo_seletivo.convocacao.application.forma_de_atender import da_convocacao
+
         conteudo = convocacao.versao.content or {}
+        orientacao = da_convocacao(convocacao, leitura=leitura_da_chamada(convocacao)).orientacao
     except Exception as erro:
         # **A chave já está reservada** quando se chega aqui: uma exceção que subisse deixaria a
         # reserva sem registro, e toda nova tentativa com ela diria "estado indeterminado" por uma
@@ -470,7 +478,7 @@ def _enviar(convocacao, *, destinatario, endereco_do_portal, agora=None, escolha
             enviado_em=agora,
             link=link_da_convocacao(endereco_do_portal, convocacao.inscricao_id),
             escolha=escolha,
-            orientacao=convocacao.orientacao,
+            orientacao=orientacao,
         ),
     )
 
@@ -503,8 +511,14 @@ def _orientacao_na_mensagem(orientacao, *, vencimento, fuso):
     return {
         "nada": orientacao.tipo == da_orientacao.NADA_A_FAZER,
         "titulo": da_orientacao.titulo(orientacao).rstrip("."),
+        # *"Os documentos vão só pela sua área"* seria falso a quem os leva ao balcão (217).
+        "fora": getattr(orientacao, "do_edital", False)
+        and orientacao.tipo != da_orientacao.NADA_A_FAZER,
         "linhas": curtas,
         "ha_mais": len(curtas) < len(linhas),
+        # A lista do Edital está na página, e o nome de documento não vai ao e-mail (217).
+        "leva": getattr(orientacao, "do_edital", False)
+        and orientacao.o_que_fazer in (ENTREGAR, ENTREGAR_SE_FOR_O_CASO),
     }
 
 
@@ -583,6 +597,7 @@ def previa_das_mensagens(*, edital, versao, inscricoes, vencimento, agora, orien
     Devolve um item por mensagem distinta, com quantas pessoas a receberiam e quem são, na ordem em
     que vieram. Nenhuma consulta por pessoa: uma para as inscrições, uma para a unidade.
     """
+    from processo_seletivo.convocacao.application.documentos import recebe_arquivo
     from processo_seletivo.convocacao.domain.mensagem import EscolhaDaMensagem, variante_de
     from processo_seletivo.editais.domain.documentos import NA_CONVOCACAO, aplicabilidade
     from processo_seletivo.inscricoes.models import Inscricao
@@ -606,7 +621,11 @@ def previa_das_mensagens(*, edital, versao, inscricoes, vencimento, agora, orien
             modality_id=None if linha["modality_id"] is None else str(linha["modality_id"]),
             momento=NA_CONVOCACAO,
         )
-        itens = [SimpleNamespace(situacao=v.situacao, gravada_em=agora) for v in vereditos]
+        itens = (
+            [SimpleNamespace(situacao=v.situacao, gravada_em=agora) for v in vereditos]
+            if recebe_arquivo(versao, linha["profile_id"])
+            else []
+        )
         variante = variante_de(itens=itens, instante=agora, requerimento_na_chamada=requerimento)
         if variante not in grupos:
             _, assunto, corpo = _renderizar(

@@ -50,6 +50,9 @@ def duplicar_perfil(
     conteudo = {"profiles": [origem]}
     mapa = mapa_de_identidades(conteudo, nova=nova)
     mapa.update({str(etapa): str(etapa) for etapa in etapas_do_edital})
+    if evento := origem.get("callAttendanceEventId"):
+        # O Evento em que se atende (217) também é do mesmo Edital, e fica.
+        mapa[str(evento)] = str(evento)
     copia = remapear(conteudo, mapa)["profiles"][0]
 
     # A linha geral é projeção do Perfil, e a identidade dela também (027): o que o mapa lhe deu é

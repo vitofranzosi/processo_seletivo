@@ -90,12 +90,12 @@ def da_linha_do_quadro(quantidade, modalidade, perfil):
     return ""
 
 
-def da_forma_de_convocacao(perfil, perfis):
+def da_forma_de_convocacao(perfil, perfis, campo="callForm"):
     """A mesma forma em todos os Perfis é o que o Perfil novo herda ao nascer (FR-926)."""
     if (
         len(perfis) > 1
-        and perfil.get("callForm")
-        and (regra_da_aplicacao.valor_comum(perfis, "callForm") == perfil.get("callForm"))
+        and perfil.get(campo)
+        and (regra_da_aplicacao.valor_comum(perfis, campo) == perfil.get(campo))
     ):
         return "a mesma em todos os Perfis"
     return ""

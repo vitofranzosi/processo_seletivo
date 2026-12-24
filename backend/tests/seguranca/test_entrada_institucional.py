@@ -216,6 +216,7 @@ def test_pessoa_desativada_perde_a_sessao(client, provedor):
 # --- Teste 8: a segregação usa a identidade estável -----------------------------------------------
 
 
+@pytest.mark.usefixtures("de_antes_da_217")
 @pytest.mark.django_db(transaction=True)
 def test_a_segregacao_reconhece_a_pessoa_em_outra_sessao(
     client, provedor, api_client, manager_headers, process_payload

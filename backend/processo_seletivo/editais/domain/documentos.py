@@ -460,6 +460,31 @@ def aplicaveis(
     ]
 
 
+def documentos_da_convocacao_do_perfil(conteudo: dict, perfil: dict) -> list[dict]:
+    """O que a convocação pede a **alguma** pessoa deste Perfil, seja qual for a Modalidade (217).
+
+    Quem declara é o Perfil, e quem é chamado tem uma Modalidade: basta um documento a uma delas
+    para que "nada a fazer" seja falso para alguém.
+    """
+    if not isinstance(conteudo.get("documentRequirements") or [], list):
+        return []  # a forma é assunto da declaração, que já a recusa
+    modalidades = [None] + [
+        modalidade.get("id")
+        for modalidade in perfil.get("competitionModalities") or []
+        if isinstance(modalidade, dict)
+    ]
+    vistos = {}
+    for modalidade in modalidades:
+        for requisito in aplicaveis(
+            conteudo,
+            profile_id=str(perfil.get("id")),
+            modality_id=None if modalidade is None else str(modalidade),
+            momento=NA_CONVOCACAO,
+        ):
+            vistos.setdefault(str(requisito.get("id")), requisito)
+    return list(vistos.values())
+
+
 def vale_para_toda_inscricao(requisito: dict) -> bool:
     """Se o documento é pedido a **toda** inscrição: da inscrição, sem recorte e sem condição (146).
 

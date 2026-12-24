@@ -309,8 +309,16 @@ def test_4_o_aviso_assina_e_aponta_o_atendimento_da_unidade_do_edital(settings):
 
 
 @pytest.mark.django_db
-def test_4_a_convocacao_e_o_comprovante_assinam_pela_unidade(settings):
+def test_4_a_convocacao_e_o_comprovante_assinam_pela_unidade(settings, monkeypatch):
     """Cenário 4; FR-3209, FR-3212."""
+    # O cenário não tem convocação gravada, e o que ela manda fazer não é o que se prova (217).
+    from processo_seletivo.convocacao.application import documentos
+    from processo_seletivo.convocacao.application import forma_de_atender as atendimento
+
+    monkeypatch.setattr(documentos, "leitura_da_chamada", lambda convocacao: None)
+    monkeypatch.setattr(
+        atendimento, "da_convocacao", lambda *_, **__: SimpleNamespace(orientacao=None)
+    )
     settings.PORTAL_ATENDIMENTO = CANAL_INSTITUCIONAL
     _campus()
     mail.outbox = []

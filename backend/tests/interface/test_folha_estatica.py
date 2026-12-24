@@ -456,6 +456,8 @@ QUEM_CARREGA = {
         "convocacao_pessoa.html",
         "nao_atendimento_conferir.html",
     },
+    # A etapa Perfis (217): o cartão das duas perguntas sobre a convocação.
+    "interface/telas/compor-perfis.css": {"compor_perfis.html"},
     # O corte e a progressão numa coluna só (polish da 014); a conferência do corte (152) é a mesma
     # coluna, com a mesma faixa em números.
     "interface/telas/corte.css": {"corte.html", "corte_confirmar.html"},

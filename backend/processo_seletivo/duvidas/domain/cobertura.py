@@ -21,7 +21,7 @@ decide o que a resposta mostra sem ser mostrado; e `EXCLUIDO`, com o motivo.
 from __future__ import annotations
 
 #: A versão do conteúdo publicado que esta tabela classifica (`shared/canonical.py`).
-VERSAO_DO_ESQUEMA = 31
+VERSAO_DO_ESQUEMA = 32
 
 LOCALIZACAO = "LOCALIZACAO"
 #: O campo decide **o que** a resposta mostra, sem ser mostrado: a aplicabilidade do documento, o
@@ -70,6 +70,9 @@ COBERTURA = {
     # A pergunta sobre o município (205): nenhuma pergunta fixa trata dela. Chega ao modelo pela
     # frase que o documento publica, na fonte da pergunta livre (`fontes.py`), como a validade.
     "/requestsResidenceMunicipality": SEM_PERGUNTA,
+    # Onde a convocação é publicada (217, FR-12025), na resposta sobre a convocação.
+    "/callVenue": ("P-10",),
+    "/callVenueAddress": ("P-10",),
     # Os grupos de prioridade (204): nenhuma pergunta fixa trata deles. Chegam ao modelo pela
     # cláusula que o documento publica, na fonte da pergunta livre (`fontes.py`).
     "/priorityGroups": SEM_PERGUNTA,
@@ -104,6 +107,8 @@ COBERTURA = {
     "/profiles/*/callInformation": OPACO,
     "/profiles/*/callInformation/**": OPACO,
     "/profiles/*/callForm": ("P-10",),
+    "/profiles/*/callAttendance": ("P-10",),
+    "/profiles/*/callAttendanceEventId": ("P-10",),
     "/profiles/*/vacancyReversion": ("P-03",),
     "/profiles/*/vacancyReversion/kind": ("P-03",),
     # A sequência de convocação (184): regra de execução do cadastro de reserva, que nenhuma das

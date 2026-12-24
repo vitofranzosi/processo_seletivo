@@ -114,7 +114,7 @@ class OrientacaoDeAtendimento(models.Model):
     class Meta:
         constraints = [
             models.CheckConstraint(
-                condition=Q(tipo__in=da_orientacao.TIPOS), name="ck_orientacao_tipo"
+                condition=Q(tipo__in=da_orientacao.TIPOS_GRAVADOS), name="ck_orientacao_tipo"
             ),
             models.CheckConstraint(
                 condition=~Q(tipo=da_orientacao.OUTRO_CANAL) | ~Q(o_que_fazer=""),

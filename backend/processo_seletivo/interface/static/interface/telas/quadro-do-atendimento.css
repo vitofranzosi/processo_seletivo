@@ -72,7 +72,7 @@
 .sinal-comecado i,.sinal-nao_enviado i{border-style:dashed}
 .sinal-nao_enviado{color:var(--vermelho);font-weight:600}
 .sinal-facultativo i,.sinal-a_verificar i{border-color:var(--borda)}
-.sinal-nao_se_aplica i,.sinal-nao_exigido i,.sinal-sem_registro i{border-color:transparent}
+.sinal-nao_se_aplica i,.sinal-nao_exigido i,.sinal-sem_registro i,.sinal-fora_do_portal i{border-color:transparent}
 .legenda-dos-sinais{list-style:none;margin:0 0 .6rem;padding:0;display:flex;flex-wrap:wrap;
   gap:.35rem 1.1rem;font-size:.8125rem;color:var(--texto-fraco)}
 

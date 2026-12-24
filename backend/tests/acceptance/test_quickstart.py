@@ -119,6 +119,7 @@ def test_quickstart_s3_draft_cannot_reuse_identifiers_from_another_edital(
     assert EventoCronograma.objects.filter(cronograma__edital=primeiro).count() == 1
 
 
+@pytest.mark.usefixtures("de_antes_da_217")
 @pytest.mark.django_db(transaction=True)
 @pytest.mark.acceptance
 def test_quickstart_s4_revoked_homologation_returns_the_edital_to_review(

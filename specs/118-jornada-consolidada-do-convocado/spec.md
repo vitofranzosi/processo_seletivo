@@ -448,6 +448,9 @@ Cada caso aponta o requisito que o rege. Os casos com letra são cenários da va
 
   A categoria não muda com o momento. O que muda é o texto (FR-3746) e se há convite: **só com a
   chamada aberta** as categorias em negrito são tarefas e o opcional pode ser enviado.
+  *(Emendada em 2026-12-23 pela [`217`](../217-comunicacao-e-atendimento-da-convocacao/spec.md), que vigora
+  com a implementação dela; o texto acima é a redação anterior.)* Documento que não se envia pelo portal não é
+  item *a enviar* nem *a corrigir* da projeção: aparece na lista do que levar ou ter em mãos (FR-12052).
 - **FR-3723**: O **facultativo** MUST NOT contar como pendência, nem entrar no total do que falta,
   nem impedir a frase de conclusão (FR-3728). A pendência registrada num facultativo MUST mostrar o
   motivo e dizer que o documento é opcional. Com a chamada aberta, o opcional a enviar MUST

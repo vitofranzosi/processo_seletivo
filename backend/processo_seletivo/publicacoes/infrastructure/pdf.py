@@ -36,12 +36,16 @@ from processo_seletivo.editais.domain.perfis import CAMPOS_DO_METODO
 from processo_seletivo.editais.domain.secoes import GERADA
 from processo_seletivo.publicacoes.domain import grafia
 from processo_seletivo.publicacoes.domain.vocabulario_da_regra import (
+    ATENDE_PESSOALMENTE,
+    ATENDE_POR_OUTRO_CANAL,
+    ATENDEM_FORA_DO_PORTAL,
     ETAPA_NAO_IDENTIFICADA,
     REDACAO_1,
     REDACAO_2,
     REDACAO_VIGENTE,
     criterio_com_a_ausencia,
     frase_da_convocacao,
+    frase_do_atendimento,
     inicial_minuscula,
     por_identificador,
 )
@@ -3325,7 +3329,7 @@ def _sequencia_de_convocacao_publicada(composicao, perfil):
         composicao.escrever(frase, antes=4.0, justificar=True)
 
 
-def _forma_de_convocacao_declarada(composicao, perfil):
+def _forma_de_convocacao_declarada(composicao, perfil, snapshot):
     """Como este Perfil comunica a convocação (019, D-009, R-007).
 
     **Fora de `_quadro_de_vagas_do_perfil`, e não dentro dele.** A reversão mora lá porque é regra
@@ -3342,11 +3346,25 @@ def _forma_de_convocacao_declarada(composicao, perfil):
     em módulos diferentes é como uma delas fica para trás — e aqui a renomeação seria uma
     Retificação, que o outro lado nem veria.
     """
-    frase = frase_da_convocacao(perfil.get("callForm"), redacao=composicao.redacao)
-    if not frase:
-        return
-    with composicao.bloco():
-        composicao.escrever(frase, antes=4.0, justificar=True)
+    for frase in (
+        frase_da_convocacao(
+            perfil.get("callForm"), redacao=composicao.redacao, **lugar_da_convocacao(snapshot)
+        ),
+        # Como a pessoa atende, logo depois de como ela é chamada (217, FR-12020).
+        frase_do_atendimento(perfil, snapshot.get("schedule")),
+    ):
+        if not frase:
+            continue
+        with composicao.bloco():
+            composicao.escrever(frase, antes=4.0, justificar=True)
+
+
+def lugar_da_convocacao(snapshot):
+    """Os dois campos do lugar, como `frase_da_convocacao` os recebe (217)."""
+    return {
+        "lugar": snapshot.get("callVenue") or "",
+        "endereco": snapshot.get("callVenueAddress") or "",
+    }
 
 
 def _modalidades(composicao, perfil, tabelas, nomear_perfil=False):
@@ -3576,7 +3594,7 @@ def _perfil_unico(composicao, snapshot, perfil, secao, tabelas):
         _fatos_declarados(composicao, perfil)
         _quadro_de_vagas_do_perfil(composicao, perfil, tabelas, False)
         _sequencia_de_convocacao_publicada(composicao, perfil)
-        _forma_de_convocacao_declarada(composicao, perfil)
+        _forma_de_convocacao_declarada(composicao, perfil, snapshot)
         _modalidades(composicao, perfil, tabelas, False)
         _marcos(composicao, snapshot, perfil, False)
 
@@ -3820,7 +3838,10 @@ def plano_de_consolidacao(snapshot, secao=0, *, metrica=HELVETICA, redacao=REDAC
         vagas=_plano_da_tabela_de_vagas(perfis, listas, metrica),
         modalidades=_grupos_de_modalidades(perfis, listas),
         reversoes=_frases_da_reversao(perfis, redacao),
-        convocacoes=_frases_da_convocacao(perfis, redacao),
+        convocacoes=(
+            *_frases_da_convocacao(perfis, redacao, snapshot),
+            *frases_do_atendimento(perfis, snapshot),
+        ),
         metodo_remetido=_metodo_remetido(snapshot, perfis, secao, subsecoes, remissoes),
         sequencias=_frases_por_alcance(
             [(perfil, frase_da_sequencia_de_convocacao(perfil) or None) for perfil in perfis],
@@ -4028,12 +4049,20 @@ def _frases_da_reversao(perfis, redacao=REDACAO_VIGENTE):
     return _frases_por_alcance(pares, com_vaga)
 
 
-def _frases_da_convocacao(perfis, redacao=REDACAO_VIGENTE):
+def _frases_da_convocacao(perfis, redacao=REDACAO_VIGENTE, snapshot=None):
     """A convocação é regra do Perfil inteiro, com quadro ou sem ele (FR-1351)."""
+    lugar = lugar_da_convocacao(snapshot or {})
     pares = [
-        (perfil, frase_da_convocacao(perfil.get("callForm"), redacao=redacao) or None)
+        (perfil, frase_da_convocacao(perfil.get("callForm"), redacao=redacao, **lugar) or None)
         for perfil in perfis
     ]
+    return _frases_por_alcance(pares, perfis)
+
+
+def frases_do_atendimento(perfis, snapshot):
+    """Como a pessoa convocada atende, uma frase por resposta (217, FR-12020)."""
+    eventos = snapshot.get("schedule")
+    pares = [(perfil, frase_do_atendimento(perfil, eventos) or None) for perfil in perfis]
     return _frases_por_alcance(pares, perfis)
 
 
@@ -4861,26 +4890,87 @@ def _documentos_exigidos(composicao, snapshot, secao=0, tabelas=None):
     _grupos_de_documentos(composicao, snapshot, da_inscricao)
     if not da_convocacao:
         return
-    with composicao.bloco():
-        composicao.escrever(
-            TITULO_DOS_DOCUMENTOS_NA_CONVOCACAO,
-            tamanho=CORPO_TEXTO,
-            fonte=NEGRITO,
-            antes=ANTES_DE_BLOCO,
-            junto=True,
+    # Uma frase por forma de atender (217, FR-12021): o Edital que manda entregar no balcão dizia
+    # aqui que os mesmos documentos iam pela área do candidato.
+    for ordem, (como, documentos) in enumerate(_documentos_por_forma(snapshot, da_convocacao)):
+        with composicao.bloco():
+            if ordem == 0:
+                composicao.escrever(
+                    TITULO_DOS_DOCUMENTOS_NA_CONVOCACAO,
+                    tamanho=CORPO_TEXTO,
+                    fonte=NEGRITO,
+                    antes=ANTES_DE_BLOCO,
+                    junto=True,
+                )
+            composicao.escrever(
+                _como_se_apresentam(como, composicao.redacao),
+                tamanho=CORPO_TEXTO,
+                antes=ANTES_DE_LINHA if ordem == 0 else ANTES_DE_BLOCO,
+            )
+        _grupos_de_documentos(
+            composicao,
+            snapshot,
+            documentos,
+            nomes_por_id=_nomes(requisitos),
+            verbo="enviá-lo" if como == NA_AREA_DO_CANDIDATO else "apresentá-lo",
         )
-        composicao.escrever(
-            (
-                "Estes documentos são pedidos só na convocação, e são apresentados na área do "
-                "candidato dentro do prazo dela."
-                if _sem_genero(composicao.redacao)
-                else "Estes documentos são pedidos só a quem for convocado, e são apresentados na "
-                "área do candidato dentro do prazo da convocação."
-            ),
-            tamanho=CORPO_TEXTO,
-            antes=ANTES_DE_LINHA,
+
+
+NA_AREA_DO_CANDIDATO = "na área do candidato"
+CADA_PERFIL_DIZ = "cada Perfil diz"
+
+
+def _documentos_por_forma(snapshot, documentos):
+    """`[(forma, documentos)]`, na ordem em que cada forma aparece (217, FR-12021).
+
+    O documento sem Perfil vale para todos eles: com respostas diferentes, quem diz como se
+    apresenta é a frase de cada Perfil.
+    """
+    formas = {
+        str(perfil.get("id")): (
+            perfil["callAttendance"]
+            if perfil.get("callAttendance") in ATENDEM_FORA_DO_PORTAL
+            else NA_AREA_DO_CANDIDATO
         )
-    _grupos_de_documentos(composicao, snapshot, da_convocacao, nomes_por_id=_nomes(requisitos))
+        for perfil in snapshot.get("profiles") or []
+    }
+    grupos = {}
+    for documento in documentos:
+        perfil = documento.get("profileId")
+        if perfil:
+            como = formas.get(str(perfil), NA_AREA_DO_CANDIDATO)
+        else:
+            distintas = set(formas.values()) or {NA_AREA_DO_CANDIDATO}
+            como = next(iter(distintas)) if len(distintas) == 1 else CADA_PERFIL_DIZ
+        grupos.setdefault(como, []).append(documento)
+    return list(grupos.items())
+
+
+def _como_se_apresentam(como, redacao):
+    if como == ATENDE_PESSOALMENTE:
+        return (
+            "Estes documentos são pedidos só na convocação, e são entregues pessoalmente dentro do "
+            "prazo dela."
+        )
+    if como == ATENDE_POR_OUTRO_CANAL:
+        return (
+            "Estes documentos são pedidos só na convocação, e são apresentados pelo canal "
+            "indicado, dentro do prazo dela."
+        )
+    if como == CADA_PERFIL_DIZ:
+        return (
+            "Estes documentos são pedidos só na convocação, e são apresentados do modo dito para "
+            "cada Perfil, dentro do prazo dela."
+        )
+    if _sem_genero(redacao):
+        return (
+            "Estes documentos são pedidos só na convocação, e são apresentados na área do "
+            "candidato dentro do prazo dela."
+        )
+    return (
+        "Estes documentos são pedidos só a quem for convocado, e são apresentados na área do "
+        "candidato dentro do prazo da convocação."
+    )
 
 
 TITULO_DOS_DOCUMENTOS_NA_CONVOCACAO = "Documentos exigidos na convocação"
@@ -4890,27 +4980,27 @@ def _nomes(requisitos):
     return {str(r.get("id")): r.get("name", "") for r in requisitos if r.get("id")}
 
 
-def frase_do_aproveitamento(documento, nomes_por_id):
+def frase_do_aproveitamento(documento, nomes_por_id, verbo="enviá-lo"):
     """Quem já enviou o documento aproveitado na inscrição não o envia de novo (115, FR-3569)."""
     aproveitado = nomes_por_id.get(str(documento.get("reusesRequirementId") or ""))
     if not aproveitado:
         return ""
-    return f"Quem enviou {aproveitado} na inscrição não precisa enviá-lo de novo."
+    return f"Quem enviou {aproveitado} na inscrição não precisa {verbo} de novo."
 
 
-def com_o_aproveitamento(texto, documento, nomes_por_id):
+def com_o_aproveitamento(texto, documento, nomes_por_id, verbo="enviá-lo"):
     """O texto do documento seguido da frase do aproveitamento, com um ponto só entre os dois.
 
     A instrução costuma terminar em ponto ("em arquivo único."), e juntar ". " a ela imprimia ".."
     no ato oficial.
     """
-    aproveitamento = frase_do_aproveitamento(documento, nomes_por_id or {})
+    aproveitamento = frase_do_aproveitamento(documento, nomes_por_id or {}, verbo)
     if not aproveitamento:
         return texto
     return f"{texto.rstrip().rstrip('.')}. {aproveitamento}"
 
 
-def _grupos_de_documentos(composicao, snapshot, requisitos, *, nomes_por_id=None):
+def _grupos_de_documentos(composicao, snapshot, requisitos, *, nomes_por_id=None, verbo="enviá-lo"):
     if not requisitos:
         return
     perfis, modalidades = _nomes_do_alcance(snapshot)
@@ -4943,7 +5033,7 @@ def _grupos_de_documentos(composicao, snapshot, requisitos, *, nomes_por_id=None
                 # D5, em alíneas com o recuo pendente (ED-16).
                 for indice, documento in enumerate(documentos):
                     texto = com_o_aproveitamento(
-                        texto_do_documento(documento), documento, nomes_por_id
+                        texto_do_documento(documento), documento, nomes_por_id, verbo
                     )
                     _item(composicao, _alinea(indice), texto, recuo=18.0)
                 continue
@@ -4953,7 +5043,7 @@ def _grupos_de_documentos(composicao, snapshot, requisitos, *, nomes_por_id=None
                     texto += f" — {documento['instructions']}"
                 if not documento.get("required", True):
                     texto += " (facultativo)"
-                texto = com_o_aproveitamento(texto, documento, nomes_por_id)
+                texto = com_o_aproveitamento(texto, documento, nomes_por_id, verbo)
                 composicao.escrever(texto, tamanho=CORPO_TEXTO, recuo=18.0, antes=ANTES_DE_LINHA)
 
 
