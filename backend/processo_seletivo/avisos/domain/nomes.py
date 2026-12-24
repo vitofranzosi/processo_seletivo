@@ -157,7 +157,7 @@ AVISO_NAO_ENCONTRADO = "aviso_nao_encontrado"
 AVISO_SEM_PENDENCIA_A_AVISAR = "aviso_sem_pendencia_a_avisar"
 AVISO_DE_PENDENCIA_SEM_REENVIO = "aviso_de_pendencia_sem_reenvio"
 AVISO_DE_AGENDA_SEM_REENVIO = "aviso_de_agenda_sem_reenvio"
-# 214: reenvia-se no cartão da convocação, com a convocação relida.
+# 214: reenvia-se na página da pessoa, com a convocação relida.
 AVISO_DE_CONVOCACAO_SEM_REENVIO = "aviso_de_convocacao_sem_reenvio"
 MODELO_NAO_ENCONTRADO = "modelo_de_aviso_nao_encontrado"
 MODELO_COM_NOME_REPETIDO = "modelo_de_aviso_com_nome_repetido"

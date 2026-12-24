@@ -31,6 +31,7 @@ from processo_seletivo.convocacao.models import ConferenciaDeDocumento, Convocac
 from processo_seletivo.seguranca.domain import Actor
 from processo_seletivo.shared.api.problems import DomainError
 from tests.fixtures import documentos_da_convocacao as cenarios
+from tests.fixtures.atendimento import endereco_da_pessoa
 from tests.fixtures.corte import MARCO, regra
 from tests.fixtures.documentos_da_convocacao import (
     CERTIDAO,
@@ -562,7 +563,7 @@ def _rotas(cenario, convocacao):
         "pagina": reverse(
             "interface:documentos-da-convocacao", args=[edital.id, MARCO, convocacao.id]
         ),
-        "conducao": reverse("interface:convocacao", args=[edital.id, MARCO]),
+        "conducao": endereco_da_pessoa(convocacao),
         "desfecho": reverse("interface:desfechar", args=[edital.id, MARCO, convocacao.id]),
     }
 

@@ -108,18 +108,22 @@ def test_registrar_o_recebimento_em_dois_cliques_e_o_motivo_so_aparece_quando_fa
     cenario = montar(fx, "presencial")
     pagina = tela.gestao("carlos", ["gestor"])
     pagina.goto(
-        tela.servidor.url + reverse("interface:convocacao", args=[cenario.edital.id, MARCO])
+        tela.servidor.url
+        + reverse(
+            "interface:convocacao-da-pessoa",
+            args=[cenario.edital.id, MARCO, cenario.convocacao.id],
+        )
     )
-    cartao = pagina.locator(f"#convocacao-{cenario.convocacao.id}")
-    cartao.locator("summary", has_text="Registrar recebimento").click()
-    motivo = cartao.locator(f"#motivo-{d.item(cenario.convocacao, d.HISTORICO).id}")
+    atos = pagina.locator(f"#convocacao-{cenario.convocacao.id}")
+    atos.locator("summary", has_text="Registrar recebimento").click()
+    motivo = atos.locator(f"#motivo-{d.item(cenario.convocacao, d.HISTORICO).id}")
     expect(motivo).to_be_hidden()
-    marca = cartao.get_by_label("Histórico escolar do ensino médio")
+    marca = atos.get_by_label("Histórico escolar do ensino médio")
     marca.uncheck()
     expect(motivo).to_be_visible()
     guardar(pagina, "recebimento-1280")
     marca.check()
     expect(motivo).to_be_hidden()
     sem_rolagem_horizontal(pagina)
-    cartao.get_by_role("button", name="Registrar recebimento").click()
+    atos.get_by_role("button", name="Registrar recebimento").click()
     expect(pagina.get_by_text("Nada ficou pendente.")).to_be_visible()

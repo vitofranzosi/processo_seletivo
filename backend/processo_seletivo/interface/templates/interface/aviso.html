@@ -26,7 +26,7 @@
   {% elif aviso.origem == "PENDENCIA" %}
   <p>Pendência documental da convocação, avisada pela tela de condução. O aviso não é a convocação e não altera o prazo.</p>
   {% elif aviso.origem == "CONVOCACAO" %}
-  <p>Convocação publicada em <strong>{{ aviso.referencia_da_publicacao }}</strong>. O aviso não é a convocação e não altera o prazo. O reenvio é feito na tela da convocação, no cartão da pessoa.</p>
+  <p>Convocação publicada em <strong>{{ aviso.referencia_da_publicacao }}</strong>. O aviso não é a convocação e não altera o prazo. O reenvio é feito na tela da convocação, na página da pessoa.</p>
   {% elif aviso.origem == "AGENDA" %}
   <p>{{ aviso.referencia_da_publicacao }}. O aviso não é a agenda: o que vale é o horário publicado. O reenvio é feito na agenda publicada da Etapa.</p>
   {% else %}

@@ -7,6 +7,8 @@ de antes. Aqui, as regras sem banco; nos cenários da `134`, em
 `tests/integration/treinamento/test_chegada_e_volta_nos_cenarios.py`.
 """
 
+from uuid import uuid4
+
 import pytest
 
 from processo_seletivo.interface import andamento as a
@@ -45,8 +47,6 @@ def test_sem_endereco_o_fragmento_nao_cria_link():
         ("recorte-ampla", f"recorte-{LISTA}", "titulo-recortes"),
         # A terceira lista de um marco com cotas se junta a uma juntada que já leva aos recortes.
         ("titulo-recortes", f"recorte-{LISTA}", "titulo-recortes"),
-        ("chamada-1", "chamada-4", "chamadas"),
-        ("chamadas", "chamada-2", "chamadas"),
         ("titulares", "pendentes", ""),
         ("recorte-ampla", "titulo-ocorrencia", ""),
         ("", "chamadas", ""),
@@ -92,6 +92,23 @@ def test_telas_diferentes_continuam_indo_a_conducao_do_marco():
     assert p.Nivel1(itens).itens[0].url == "/m"
 
 
+def test_a_mesma_pessoa_ou_relacao_em_duas_listas_leva_a_primeira():
+    """216, FR-12150: "Registrar a renúncia à vaga" em duas listas são duas páginas de pessoa, e a
+    linha juntada caía na condução do marco. O ato com número não se junta."""
+    ampla, ppi = str(uuid4()), str(uuid4())
+    itens = [
+        prov("Registrar", sua=True, lista="Ampla", url=f"/m/convocacao/{ampla}?passo=renuncia"),
+        prov(
+            "Registrar",
+            sua=True,
+            lista="PPI",
+            url=f"/m/convocacao/{ppi}?lista=2&passo=renuncia",
+            url_do_marco="/m",
+        ),
+    ]
+    assert p.Nivel1(itens).itens[0].url == f"/m/convocacao/{ampla}?passo=renuncia"
+
+
 def test_a_mesma_secao_em_duas_listas_se_mantem():
     itens = [
         prov("Conferir", sua=True, lista="Ampla", url="/c#chamadas"),
@@ -104,7 +121,15 @@ def test_a_mesma_secao_em_duas_listas_se_mantem():
 
 
 def convocacao(**fatos):
-    base = {"apuracao": a.Celula(a.FEITO), "url": "/convocacao?lista=1"}
+    """As relações vêm prontas do leitor (216): aqui, uma por contagem, com o nome dela."""
+    base = {
+        "apuracao": a.Celula(a.FEITO),
+        "url": "/convocacao?lista=1",
+        "relacoes": {
+            chave: f"/convocacao?lista=1&{chave}"
+            for chave in ("renuncias", "conferir", "decidir", "individuais", "vencidos", "em_curso")
+        },
+    }
     base.update(fatos)
     return a.situacoes_da_convocacao(base)
 
@@ -118,9 +143,7 @@ def test_cada_providencia_da_convocacao_leva_a_secao_do_seu_ato():
         pendentes=1,
         vencidos=1,
         decidir=2,
-        primeira_pronta=3,
         conferir=1,
-        url_da_conferencia="/convocacao?lista=1",
         titulares=2,
         em_curso=1,
         individuais=2,
@@ -128,19 +151,14 @@ def test_cada_providencia_da_convocacao_leva_a_secao_do_seu_ato():
     assert _urls(providencias) == {
         "Enviar 1 mensagem de convocação": "/convocacao?lista=1#pendentes",
         "Registrar o não atendimento de 1 convocação vencida sem nenhum envio": (
-            "/convocacao?lista=1#vencidos"
+            "/convocacao?lista=1&vencidos"
         ),
-        "Registrar o desfecho de 2 convocações prontas": "/convocacao?lista=1#chamada-3",
-        "Conferir os documentos de 1 convocação": "/convocacao?lista=1#chamadas",
-        "Decidir, uma a uma, 2 convocações vencidas": "/convocacao?lista=1#vencidas-uma-a-uma",
+        "Registrar o desfecho de 2 convocações prontas": "/convocacao?lista=1&decidir",
+        "Conferir os documentos de 1 convocação": "/convocacao?lista=1&conferir",
+        "Decidir, uma a uma, 2 convocações vencidas": "/convocacao?lista=1&individuais",
         "Convocar 2 titulares": "/convocacao?lista=1#titulares",
-        "Resposta de 1 convocação": "/convocacao?lista=1#chamadas",
+        "Resposta de 1 convocação": "/convocacao?lista=1&em_curso",
     }
-
-
-def test_o_desfecho_sem_a_posicao_da_pronta_leva_as_chamadas():
-    _, [desfecho] = convocacao(decidir=1)
-    assert desfecho.url == "/convocacao?lista=1#chamadas"
 
 
 def test_chamar_da_fila_leva_a_fila():
@@ -150,17 +168,24 @@ def test_chamar_da_fila_leva_a_fila():
 
 def test_sem_consulta_nenhuma_providencia_ganha_endereco():
     """Quem não tem consulta continua sem link: o fragmento não cria um."""
-    _, providencias = convocacao(url="", pendentes=1, decidir=1, primeira_pronta=1, titulares=1)
+    _, providencias = convocacao(url="", relacoes={}, pendentes=1, decidir=1, titulares=1)
     assert {c.url for c in providencias} == {""}
 
 
 def test_o_fragmento_nao_muda_situacao_ato_responsavel_nem_ordem():
     """FR-4767: tirado o fragmento, as providências são as de um endereço sem ele."""
-    fatos = {"pendentes": 1, "vencidos": 2, "decidir": 1, "primeira_pronta": 2, "titulares": 1}
+    fatos = {"pendentes": 1, "vencidos": 2, "decidir": 1, "titulares": 1}
     resumo, providencias = convocacao(**fatos)
 
     def sem_fragmento(c):
-        return (c.situacao, c.ato, c.responsavel, c.razao, c.contagem, c.url.split("#")[0])
+        return (
+            c.situacao,
+            c.ato,
+            c.responsavel,
+            c.razao,
+            c.contagem,
+            c.url.split("#")[0].split("&")[0],
+        )
 
     assert [sem_fragmento(c) for c in providencias] == [
         (

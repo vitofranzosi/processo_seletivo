@@ -26,6 +26,15 @@ def tela(client, edital):
     return client.get(reverse("interface:convocacao", args=[edital.id, MARCO]))
 
 
+def da_pessoa(client, edital, convocacao):
+    """A página dela, onde a situação do aviso e o reenvio moram desde a 216."""
+    return client.get(_endereco(edital, convocacao))
+
+
+def _endereco(edital, convocacao):
+    return reverse("interface:convocacao-da-pessoa", args=[edital.id, MARCO, convocacao.id])
+
+
 def publicada(client, edital):
     confirmar(client, edital, abrir(client, edital), **NO_GPS)
     return Convocacao.objects.get()
@@ -33,7 +42,7 @@ def publicada(client, edital):
 
 def reenviar(client, edital, convocacao, **dados):
     rota = reverse("interface:reenviar-aviso-da-convocacao", args=[edital.id, MARCO, convocacao.id])
-    return client.post(rota, {"chave": "r1", **dados})
+    return client.post(rota, {"chave": "r1", "pessoa": str(convocacao.id), **dados})
 
 
 def test_a_conferencia_diz_quem_nao_tem_endereco(client, montar, monkeypatch):  # noqa: F811
@@ -55,20 +64,25 @@ def test_desligados_a_conferencia_o_diz(client, montar, settings):  # noqa: F811
     assert "Nenhum e-mail sairá: o envio de avisos está desligado nesta instalação." in pagina
 
 
-def test_o_cartao_diz_a_situacao_e_so_oferece_reenviar_na_falha(client, montar):  # noqa: F811
+def test_a_pagina_da_pessoa_diz_a_situacao_e_so_oferece_reenviar_na_falha(client, montar):  # noqa: F811
     """FR-11842, FR-11843, CA-C10."""
     edital = montar()
     convocacao = publicada(client, edital)
-    na_fila = texto(tela(client, edital))
+    na_fila = texto(da_pessoa(client, edital, convocacao))
     assert "Aviso por e-mail: na fila de envio." in na_fila and "Reenviar o aviso" not in na_fila
-    assert "Avisos por e-mail desta convocação: 1 na fila." in na_fila
+    quadro = texto(tela(client, edital))
+    assert "Avisos por e-mail desta convocação: 1 na fila." in quadro
+    assert "Ver quem não foi avisado" not in quadro
 
     responder(convocacao, avisos.FALHA_DEFINITIVA)
-    falhou = texto(tela(client, edital))
+    falhou = texto(da_pessoa(client, edital, convocacao))
     assert "não saiu: o servidor de correio recusou a mensagem." in falhou
     assert "Reenviar o aviso" in falhou
+    assert "Ver quem não foi avisado" in texto(tela(client, edital))
 
-    volta = client.get(reenviar(client, edital, convocacao)["Location"])
+    destino = reenviar(client, edital, convocacao)["Location"]
+    assert destino.startswith(_endereco(edital, convocacao)), "volta aonde o ato foi praticado"
+    volta = client.get(destino)
     assert "Aviso na fila de envio." in texto(volta)
     assert Aviso.objects.filter(origem=avisos.CONVOCACAO).count() == 2
 
@@ -77,7 +91,7 @@ def test_o_incerto_pede_por_que(client, montar):  # noqa: F811
     edital = montar()
     convocacao = publicada(client, edital)
     responder(convocacao, avisos.INDETERMINADA)
-    pagina = tela(client, edital).content.decode()
+    pagina = da_pessoa(client, edital, convocacao).content.decode()
     assert "não se sabe se saiu." in pagina and 'name="justificativa"' in pagina
     volta = client.get(reenviar(client, edital, convocacao)["Location"])
     assert "Diga por que enviar de novo." in texto(volta)
@@ -86,9 +100,9 @@ def test_o_incerto_pede_por_que(client, montar):  # noqa: F811
 def test_o_parado_na_fila_e_dito(client, montar, settings):  # noqa: F811
     """O temporizador desligado não dispara alarme nenhum: é esta frase que o revela."""
     edital = montar()
-    publicada(client, edital)
+    convocacao = publicada(client, edital)
     settings.AVISOS_ALERTA_DE_PENDENTE_MIN = -1
-    assert "parado na fila desde" in texto(tela(client, edital))
+    assert "parado na fila desde" in texto(da_pessoa(client, edital, convocacao))
 
 
 def test_a_providencia_so_existe_na_falha(client, montar):  # noqa: F811
@@ -101,7 +115,18 @@ def test_a_providencia_so_existe_na_falha(client, montar):  # noqa: F811
     responder(convocacao, avisos.FALHA_DEFINITIVA)
     pagina = client.get(centro, follow=True)
     assert frase in texto(pagina)
-    assert f"#convocacao-{convocacao.id}" in pagina.content.decode()
+    assert _endereco(edital, convocacao) in pagina.content.decode(), "uma só: a página dela"
+
+
+def test_a_relacao_dos_que_nao_foram_avisados(client, montar):  # noqa: F811
+    """A contagem e a relação são a mesma consulta (FR-11844 sobre a FR-12150)."""
+    edital = montar()
+    convocacao = publicada(client, edital)
+    rota = reverse("interface:convocacao", args=[edital.id, MARCO]) + "?aviso=nao_saiu"
+    assert client.get(rota).context["quadro"].linhas == []
+    responder(convocacao, avisos.FALHA_DEFINITIVA)
+    linhas = client.get(rota).context["quadro"].linhas
+    assert [linha["convocacao"].id for linha in linhas] == [convocacao.id]
 
 
 def test_quem_nao_conduz_nao_reenvia(client, montar):  # noqa: F811

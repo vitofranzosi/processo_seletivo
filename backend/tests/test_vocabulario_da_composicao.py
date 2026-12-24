@@ -47,6 +47,9 @@ TELAS = (
     "sorteio.html",
     "convocacao.html",
     "convocacao_historico.html",
+    # A página da pessoa e a conferência do lote (216). A segunda diz "recorte" uma vez.
+    "convocacao_pessoa.html",
+    "nao_atendimento_conferir.html",
     # A tela da exportação de matrículas (031). **Entra na lista no mesmo commit em que nasce**: a
     # lista é literal e não `glob`, por decisão escrita acima, e sem esta linha a tela escaparia da
     # regra em silêncio — ninguém veria falha nenhuma.

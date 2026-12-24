@@ -22,6 +22,8 @@ destinação por ato próprio ficou para a próxima (branch `claude/155-destinac
 não oferece ato que não existe nem o que o comando recusaria (FR-6302): diz a regra que vale.
 """
 
+from django.utils import timezone
+
 from processo_seletivo.ocupacao.domain import destinacao as conta
 from processo_seletivo.ocupacao.domain import nomes
 
@@ -114,7 +116,9 @@ class Composicao:
                 if vigente is not None
                 else None
             )
-            chamadas, chamados = _chamadas_em_curso(edital, perfil_id, marco_id, lista_id)
+            chamadas, chamados = _chamadas_em_curso(
+                edital, perfil_id, marco_id, lista_id, at=self.at
+            )
             self._da_lista[chave] = {
                 "natureza": vigente.natureza if vigente is not None else None,
                 "prazo": prazo,
@@ -193,13 +197,14 @@ def _marco_publicado(edital, perfil_id, marco_id, at):
     return {}
 
 
-def _chamadas_em_curso(edital, perfil_id, marco_id, lista_id):
+def _chamadas_em_curso(edital, perfil_id, marco_id, lista_id, *, at=None):
     """As pessoas da lista chamadas para a vaga e sem desfecho — `([{rotulo, ate}], [inscrição])`.
 
     **Uma consulta para o recorte**, com os desfechos e as sucessoras em `prefetch`, e uma para os
     nomes. A sucedida foi corrigida, e só a vigente responde pela vaga.
     """
     from processo_seletivo.convocacao.application import selectors as conducao
+    from processo_seletivo.interface import quadro_da_convocacao as quadro
 
     abertas = [
         c
@@ -212,6 +217,7 @@ def _chamadas_em_curso(edital, perfil_id, marco_id, lista_id):
     ]
     if not abertas:
         return [], []
+    agora = at or timezone.now()
     identidades = conducao.identidades_de({c.inscricao_id for c in abertas})
     chamadas = [
         {
@@ -224,6 +230,9 @@ def _chamadas_em_curso(edital, perfil_id, marco_id, lista_id):
                 if parte
             ),
             "ate": c.vencimento,
+            "prazo": quadro.PRAZO_DA_CHAMADA.get(
+                conducao.estado_de(c, agora=agora), conta.CORRENDO
+            ),
         }
         for c in abertas
     ]
@@ -242,6 +251,7 @@ def situacao_do_recorte(
     ocupe (D-014) e a reserva cuja reversão o Edital declara e a apuração ainda não aplicou — esta,
     sem ato nenhum: a frase diz a regra e o próximo passo.
     """
+    from processo_seletivo.interface import quadro_da_convocacao as quadro
     from processo_seletivo.ocupacao.application.destinacao import leitura_da_vaga
 
     leitura = leitura_da_vaga(
@@ -266,6 +276,10 @@ def situacao_do_recorte(
             for i in situacao["impedimentos"]
         ],
         "declarada": leitura["frase"],
+        # Onde a frase só diz quantas, o quadro diz quem (216, FR-12154).
+        "quadro": quadro.url_das_sem_desfecho(edital, marco_id, lista_id)
+        if any(i.codigo == conta.CHAMADA_EM_CURSO for i in situacao["impedimentos"])
+        else "",
         # **O ato que a vaga pede, pelo nome da tela** (UX-602): um ato por caminho, e nenhum onde
         # a reversão é da apuração.
         "ato": "" if reversao else DECLARAR,
