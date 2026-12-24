@@ -26,6 +26,8 @@ candidato**.
 from dataclasses import dataclass
 from hashlib import sha256
 
+from django.utils import timezone
+
 from processo_seletivo.convocacao.application.renuncia import travar_e_ler_a_espera
 from processo_seletivo.convocacao.models import Convocacao
 from processo_seletivo.divulgacao.models import PublicacaoResultado
@@ -59,6 +61,15 @@ class Composicao:
     @property
     def quantidade(self) -> int:
         return len(self.linhas)
+
+    @property
+    def de_fora_por_razao(self) -> list:
+        return populacao_da_geracao.por_razao(self.de_fora)
+
+    @property
+    def sem_decisao(self) -> int:
+        """Quantas convocações ainda esperam a comissão (219, UX-3740)."""
+        return sum(razao == nomes.SEM_DECISAO for _, razao in self.de_fora)
 
     @property
     def nomeia_pessoas(self) -> bool:
@@ -203,9 +214,12 @@ def compor(*, ator, edital, especie: str, referencia: str) -> Composicao:
     # exportar de ninguém, e a recusa diz isso em vez de listar pessoas (§9, *Edge Cases*).
     populacao_da_geracao.exigir_requerimento_declarado(edital)
     escolhida = populacao_da_geracao.escolher(edital, especie, referencia)
-    alcancados = populacao_da_geracao.alcancados_de(edital, escolhida)
+    reparticao = populacao_da_geracao.repartir(edital, escolhida)
+    alcancados = reparticao.alcancados
     declaracoes = populacao_da_geracao.declaracoes_de(alcancados)
-    populacao_da_geracao.exigir_completude(escolhida, alcancados, declaracoes)
+    populacao_da_geracao.exigir_completude(
+        escolhida, alcancados, declaracoes, de_fora=reparticao.de_fora
+    )
 
     conteudos = _conteudos_por_versao(alcancados)
     identidades = _identidades(alcancados)
@@ -249,7 +263,7 @@ def compor(*, ator, edital, especie: str, referencia: str) -> Composicao:
         versao_do_resultado=_versao_do_resultado(edital, escolhida),
         assinatura=assinatura_da_composicao(linhas, requerimentos),
         inscricoes=tuple(str(alcancado.inscricao.id) for alcancado in alcancados),
-        de_fora=tuple(populacao_da_geracao.quem_ficou_de_fora(edital, escolhida)),
+        de_fora=reparticao.de_fora,
     )
 
 
@@ -261,6 +275,21 @@ class Arquivo:
     nome: str
     composicao: Composicao
     geracao: object
+
+
+def _rotulo_do_registro(composicao) -> str:
+    """O rótulo da população, com quantas pessoas ficaram de fora — e nunca quais (219, FR-12266).
+
+    **No rótulo, e não numa coluna** (219, D-003): ele existe para quem lê o registro meses depois
+    saber que conjunto foi exportado, e nenhum código o lê de volta. Corta-se o nome, e não a
+    contagem, quando os dois não cabem na coluna.
+    """
+    rotulo = composicao.populacao.rotulo
+    contagem = f" (fora do arquivo: {len(composicao.de_fora)})" if composicao.de_fora else ""
+    limite = GeracaoDeArquivo._meta.get_field("populacao_rotulo").max_length - len(contagem)
+    if len(rotulo) > limite:
+        rotulo = f"{rotulo[: limite - 1]}…"
+    return f"{rotulo}{contagem}"
 
 
 def _resumo_nao_conferido():
@@ -301,7 +330,7 @@ def gerar(*, ator, edital, especie: str, referencia: str, confirmacao_do_resumo:
             edital=edital,
             populacao_especie=composicao.populacao.especie,
             populacao_referencia=composicao.populacao.referencia,
-            populacao_rotulo=composicao.populacao.rotulo,
+            populacao_rotulo=_rotulo_do_registro(composicao),
             quantidade_de_linhas=composicao.quantidade,
             versao_do_resultado=composicao.versao_do_resultado,
             versao_dos_mapeamentos=colunas.VERSAO_DOS_MAPEAMENTOS,
@@ -309,9 +338,11 @@ def gerar(*, ator, edital, especie: str, referencia: str, confirmacao_do_resumo:
             gerado_por=ator.subject,
             gerado_em=agora,
         )
+    # A hora do relógio da parede, e não a de UTC, que é a que o banco guarda (219, FR-12268).
+    gerado_em = timezone.localtime(agora)
     return Arquivo(
         conteudo=conteudo,
-        nome=f"matriculas-{edital.number}-{edital.year}-{agora:%Y%m%d-%H%M}.xlsx",
+        nome=f"matriculas-{edital.number}-{edital.year}-{gerado_em:%Y%m%d-%H%M}.xlsx",
         composicao=composicao,
         geracao=geracao,
     )

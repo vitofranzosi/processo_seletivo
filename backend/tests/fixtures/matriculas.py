@@ -4,8 +4,8 @@
 `tests/fixtures/corte.py` registra e que a `029` já seguiu.
 
 O cenário é o da convocação da `019` — Edital publicado com quadro, ordem, corte, Resultados e
-apuração —, mais **as chamadas praticadas** e **os requerimentos enviados**. Sem os dois últimos não
-há o que exportar: a população é quem foi chamado, e só entra quem declarou.
+apuração —, mais **as chamadas praticadas**, **os requerimentos enviados** e **os aceites**.
+Sem os três não há o que exportar: a população é quem foi aceito (219), e só entra quem declarou.
 
 **Os requerimentos são gravados direto no modelo**, e não pelo comando `enviar` da `029`. A razão é
 a que o `conftest` daquela feature já escreve: uma fixture que atravessa comando alheio passa a
@@ -15,15 +15,27 @@ exercitam é a **exportação** — o envio tem os testes dele.
 **Nenhum valor daqui vem da linha `2` da planilha de amostra** (`D-006`).
 """
 
+from dataclasses import dataclass
 from datetime import date
+from unittest import mock
 
 from django.utils import timezone
 
+from processo_seletivo.convocacao.domain import desfechos_cabiveis
+from processo_seletivo.convocacao.domain import nomes as convocacao_nomes
 from processo_seletivo.publicacoes.application.selectors import effective_version
 from processo_seletivo.requerimentos.domain import nomes as requerimento_nomes
 from processo_seletivo.requerimentos.models import RequerimentoDeMatricula
 from tests.fixtures.convocacao import convocar, montar_cenario_da_convocacao
 from tests.fixtures.corte import regra
+from tests.fixtures.documentos_da_convocacao import (
+    CERTIDAO,
+    apresentar,
+    conferir,
+    desfechar,
+    documentos_do_aluno,
+)
+from tests.fixtures.formalizacao import convocar_direto
 from tests.fixtures.publicacao import publish_original
 from tests.fixtures.requerimento import declarar as declarar_no_edital
 
@@ -104,8 +116,10 @@ def montar_cenario_da_exportacao(
     publicar=None,
     # Repassado pela mesma razão: a Modalidade entra no envio da inscrição (A-03).
     modalidades=None,
+    # Desligado por quem exercita a convocação em aberto, que não vai no arquivo (219).
+    aceitar=True,
 ):
-    """Edital publicado, `quantos` convocados e o requerimento enviado de cada um.
+    """Edital publicado, `quantos` convocados, o requerimento enviado e o aceite de cada um.
 
     Três vagas na linha geral e faixa de três — alvo 2 mais um excedente —, porque é o recorte em
     que há déficit para chamar mais de uma pessoa. Com o quadro padrão a segunda chamada é recusada
@@ -129,7 +143,72 @@ def montar_cenario_da_exportacao(
     for ordem, inscricao in enumerate(convocadas):
         convocar(edital, gestor, inscricao, idempotency_key=f"{prefixo}-convocar-{ordem}")
         declarar(edital, inscricao, **variacoes[ordem])
+        if aceitar:
+            aceitar_a_chamada(edital, gestor, inscricao, chave=f"{prefixo}-aceitar-{ordem}")
     return edital, convocadas
+
+
+def aceitar_a_chamada(edital, gestor, inscricao, *, chave):
+    """O aceite da convocação da pessoa, pelo comando — é ele que a põe na planilha (219)."""
+    return desfechar(edital, gestor, inscricao.convocacoes.get(), convocacao_nomes.ACEITE, chave)
+
+
+def aceitar_sem_requerimento(edital, gestor, inscricao, *, chave):
+    """O aceite de quem não enviou o requerimento, como o acervo anterior à `211` o tem.
+
+    O comando o recusa desde ela, e só essa guarda é desligada. É o que mantém alcançável a recusa
+    da `FR-435`.
+    """
+    with mock.patch.object(desfechos_cabiveis, "inclusao_sem_requerimento", return_value=None):
+        return aceitar_a_chamada(edital, gestor, inscricao, chave=chave)
+
+
+@dataclass
+class TurmaMista:
+    """Uma aceita, uma com documento pendente e uma sem decisão, as três com requerimento (219)."""
+
+    edital: object
+    aceita: object
+    pendente: object
+    sem_decisao: object
+
+
+def conferir_e_aceitar(edital, gestor, inscricao, *, chave):
+    """O caminho inteiro de quem foi convocado com documento: apresentar, conferir e aceitar."""
+    convocacao = inscricao.convocacoes.get()
+    apresentar(inscricao, convocacao, CERTIDAO)
+    conferir(gestor, convocacao, CERTIDAO, "CONFORME", chave=f"{chave}-conferir")
+    return aceitar_a_chamada(edital, gestor, inscricao, chave=chave)
+
+
+def montar_turma_mista(
+    gestor, api_client, manager_headers, process_payload, *, prefixo="turma-219"
+):
+    """O caso da auditoria de 24/12: o pacote só tinha quem foi aceito, e a planilha, todos.
+
+    As convocações são gravadas direto, como na fixture da formalização: o recorte tem uma vaga
+    faltante, e o que se exercita é a leitura de três pessoas, e não a fila.
+    """
+    edital, _, inscricoes = montar_cenario_da_convocacao(
+        gestor,
+        api_client,
+        manager_headers,
+        process_payload,
+        prefixo=prefixo,
+        documentos=documentos_do_aluno()[:2],
+        publicar=publicar_coletando_requerimento,
+    )
+    turma = TurmaMista(edital, *inscricoes[:3])
+    for pessoa in inscricoes[:3]:
+        convocar_direto(edital, pessoa)
+        declarar(edital, pessoa)
+    pendente = turma.pendente.convocacoes.get()
+    apresentar(turma.pendente, pendente, CERTIDAO)
+    conferir(
+        gestor, pendente, CERTIDAO, "PENDENTE", chave=f"{prefixo}-pende", motivo="Falta o verso."
+    )
+    conferir_e_aceitar(edital, gestor, turma.aceita, chave=f"{prefixo}-aceite")
+    return turma
 
 
 def campos_declarados(**sobrescritas):

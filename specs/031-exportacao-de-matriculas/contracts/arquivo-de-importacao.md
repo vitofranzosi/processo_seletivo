@@ -39,8 +39,11 @@ A população é escolhida (`FR-433`), e **nem todo conjunto serve para matricul
 
 | Espécie | Quem entra | Quem não entra |
 |---|---|---|
-| Convocados de um marco | quem foi chamado e não teve a chamada desfeita | quem desistiu, foi indeferido, não atendeu ou foi reclassificado |
+| Convocados de um marco | quem foi **aceito ou regularizado**, na chamada mais recente | quem está **sem decisão**; quem renunciou e espera o registro; quem desistiu, foi indeferido, não atendeu ou foi reclassificado |
 | Resultado divulgado | quem o ato **classificou**, num resultado **definitivo e vigente** | `SEM_POSICAO`; resultado preliminar; publicação já sucedida |
+
+*A linha dos convocados mudou em 24/12/2026, pela [`219`](../../219-planilha-de-matricula-so-com-aceitos/spec.md). Antes, entrava "quem foi chamado e não teve a chamada
+desfeita", inclusive quem ainda não tinha sido aceito.*
 
 **Preliminar não entra porque ele existe para ser contestado**: o julgamento de um recurso pode
 reordenar quem está dentro, e a matrícula não se desfaz por reordenação.

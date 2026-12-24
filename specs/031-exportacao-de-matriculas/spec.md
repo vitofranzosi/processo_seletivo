@@ -328,10 +328,20 @@ ninguém sabe qual foi importado.
   um resultado sai quem desistiu da vaga no curso depois da publicação, e a tela diz quem saiu, pelo
   protocolo, antes do download. O resultado publicado não muda.*
 
+  *Emendado em 24/12/2026 pela [`219`](../219-planilha-de-matricula-so-com-aceitos/spec.md) (FR-12260 a FR-12263 dela). "Os convocados de uma chamada" não dizia se a
+  convocação em aberto contava, e o código contava: ia no arquivo quem ainda não tinha sido aceito. Da população dos
+  convocados vai no arquivo **só quem foi aceito ou regularizado**, o mesmo conjunto dos aptos para formalização. Quem
+  está em aberto fica de fora, e a tela diz quem é, pelo protocolo e com a razão. A escolha explícita e a falta de
+  padrão continuam.*
+
 - **FR-434**: A geração MUST incluir **apenas** requerimentos com status *enviado*, e MUST NOT
   incluir rascunho: rascunho não é declaração.
 - **FR-435**: Quando alguém da população não tem requerimento enviado, a geração MUST ser recusada,
   nomeando quem falta — e MUST NOT gerar o arquivo com a linha faltando.
+
+  *Emendado em 24/12/2026 pela [`219`](../219-planilha-de-matricula-so-com-aceitos/spec.md) (FR-12261, FR-12262 e FR-12265 dela). A recusa vale para quem vai no arquivo:
+  os aceitos. A convocação em aberto sem requerimento deixou de recusar a turma. Quando ninguém foi aceito, a recusa diz
+  quem está sem decisão.*
 
 ### 10.2 O formato físico
 
@@ -391,6 +401,9 @@ ninguém sabe qual foi importado.
 - **FR-447**: Toda geração MUST registrar Edital, população, quantidade de linhas, autor, instante,
   a versão do resultado de que saiu e a **versão dos mapeamentos** — e o registro MUST ser
   append-only, como os demais atos.
+
+  *Emendado em 24/12/2026 pela [`219`](../219-planilha-de-matricula-so-com-aceitos/spec.md) (FR-12266 dela). O registro diz também quantas pessoas ficaram de fora, no
+  texto que nomeia a população, e nunca quais.*
 - **FR-454**: A **versão dos mapeamentos** MUST ser uma constante declarada em
   `matriculas/domain/colunas.py`, e MUST ser alterada por quem mudar qualquer serializador — do mesmo
   modo que `SCHEMA_VERSION` é alterada à mão, e pela mesma razão: o número precisa dizer *"esta
