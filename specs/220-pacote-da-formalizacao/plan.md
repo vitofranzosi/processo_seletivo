@@ -65,14 +65,17 @@ pacote e entregue a `_ler_pessoa`.
 
 ### Os dois índices (FR-12294 a FR-12299)
 
-Uma passada pelas pessoas monta as duas tabelas, para que linha e ordem não divirjam. A ordem da relação ignora acento
+As duas tabelas saem da mesma lista ordenada de pessoas. A relação é uma matriz (D-007): `_colunas_da_relacao` junta os
+documentos que se aplicam a alguém, pelo nome, e `_celulas` dá a cada pessoa o que dizer em cada um. O ✓ depende de o
+documento ter caminho no pacote, e não da situação: assim nenhuma célula o mostra para arquivo que ficou de fora. A ordem da
+relação ignora acento
 (FR-12296): o seletor da `117` ordena por caixa, e *Álvaro* cairia depois de *Zélia*. O seletor e a página são da `218` e
 não mudam aqui.
 
 ### Onde a `221` entra (FR-12302)
 
 `arquivos_da_pessoa` recebe pares *(identificador, nome do documento)*; `Pacote.acrescentar` recebe caminho, conteúdo, data
-e tamanho; as linhas dos índices saem de `pessoa.documentos`. Um PDF gerado entra com um par, um arquivo em memória e uma
+e tamanho; as linhas da conferência e as colunas da relação saem de `pessoa.documentos`. Um PDF gerado entra com um par, um arquivo em memória e uma
 linha. A data da entrada precisa vir do dado, e não do relógio, para manter a FR-12301.
 
 ## Riscos

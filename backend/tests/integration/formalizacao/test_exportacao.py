@@ -101,11 +101,11 @@ def test_completo_mostra_o_resultado_e_o_zip_tem_o_verificado(pronto, client):
     pacote = abrir_zip(download)
     assert len(pastas(pacote)) == 5
     assert len(documentos_do(pacote)) == 20
-    for ler in (relacao, conferencia):
+    for ler, quantas in ((relacao, 5), (conferencia, 20)):
         cabecalho, colunas, linhas = ler(pacote)
         assert cabecalho["Resultado"] == "Pacote completo: 5 de 5 pessoas incluídas"
         assert "CPF" not in colunas
-        assert len(linhas) == 20
+        assert len(linhas) == quantas
     registro = ExportacaoDeFormalizacao.objects.get()
     assert registro.resultado == nomes.COMPLETO
     assert registro.alcance == nomes.RECORTE
@@ -193,17 +193,29 @@ def test_parcial_nomeia_os_excluidos_antes_do_download(pronto, client):
     assert len(pastas(pacote)) == 3
     assert not any(ausente.protocolo in nome for nome in pacote.namelist())
     # Os dois arquivos da raiz trazem quem ficou de fora, sem arquivo e com o motivo.
-    for ler, onde in ((relacao, "Arquivo"), (conferencia, "Caminho no pacote")):
-        cabecalho, colunas, linhas = ler(pacote)
-        assert cabecalho["Resultado"] == "Pacote parcial: 3 de 5 pessoas incluídas"
-        situacao, caminho = colunas.index("Situação"), colunas.index(onde)
-        protocolo = colunas.index("Protocolo")
-        do_ausente = [linha for linha in linhas if linha[protocolo] == ausente.protocolo]
-        assert len(do_ausente) == 4
-        assert {linha[caminho] for linha in do_ausente} == {""}
-        assert "arquivo indisponível" in {linha[situacao] for linha in do_ausente}
-        do_divergente = [linha for linha in linhas if linha[protocolo] == divergente.protocolo]
-        assert "arquivo diferente do conferido" in {linha[situacao] for linha in do_divergente}
+    cabecalho, colunas, linhas = conferencia(pacote)
+    assert cabecalho["Resultado"] == "Pacote parcial: 3 de 5 pessoas incluídas"
+    situacao, caminho = colunas.index("Situação"), colunas.index("Caminho no pacote")
+    protocolo = colunas.index("Protocolo")
+    do_ausente = [linha for linha in linhas if linha[protocolo] == ausente.protocolo]
+    assert len(do_ausente) == 4
+    assert {linha[caminho] for linha in do_ausente} == {""}
+    assert "arquivo indisponível" in {linha[situacao] for linha in do_ausente}
+    do_divergente = [linha for linha in linhas if linha[protocolo] == divergente.protocolo]
+    assert "arquivo diferente do conferido" in {linha[situacao] for linha in do_divergente}
+    # Na relação, uma linha por pessoa, sem ✓ em quem não entrou (220, FR-12303).
+    cabecalho, colunas, linhas = relacao(pacote)
+    assert cabecalho["Resultado"] == "Pacote parcial: 3 de 5 pessoas incluídas"
+    por_protocolo = {linha[2]: linha for linha in linhas}
+    assert len(linhas) == len(por_protocolo) == 5
+    assert sorted(linha[3] for linha in linhas) == ["não", "não", "sim", "sim", "sim"]
+    for inscricao, motivo in (
+        (ausente, "arquivo indisponível"),
+        (divergente, "arquivo diferente do conferido"),
+    ):
+        linha = por_protocolo[inscricao.protocolo]
+        assert linha[3] == "não"
+        assert sorted(linha[4:]) == sorted([motivo] + ["pessoa não incluída"] * 3)
 
     registro = ExportacaoDeFormalizacao.objects.get()
     assert registro.resultado == nomes.PARCIAL
@@ -348,37 +360,69 @@ def test_a_pessoa_unica_sai_na_mesma_pasta_do_pacote_de_todos(com_dois_perfis, c
 
 
 def test_a_relacao_e_para_trabalhar(com_dois_perfis, client):
-    """FR-12295, FR-12296 e FR-12298: colunas de trabalho, ordem alfabética e nenhuma fórmula."""
+    """FR-12295, FR-12296 e FR-12303: uma linha por pessoa, em ordem alfabética, sem fórmula."""
     edital, _ = com_dois_perfis
     pacote = _pacote_de_todos(client, edital)
     cabecalho, colunas, linhas = relacao(pacote)
 
-    assert list(cabecalho) == ["Edital", "Resultado", "Alcance", "Gerado em", "Gerado por"]
+    assert list(cabecalho) == [
+        "Edital",
+        "Resultado",
+        "Alcance",
+        "Gerado em",
+        "Gerado por",
+        "✓",
+        "✓ sem conferência",
+    ]
     assert colunas == [
         "Perfil",
         "Nome",
         "Protocolo",
-        "Documento",
-        "Situação",
-        "Enviado em",
-        "Conferido em",
-        "Arquivo",
+        "No pacote",
+        "Documento de identificação",
+        "Certificado do curso",
+        "Certidão de nascimento",
+        "Histórico escolar",
     ]
-    em_ordem = list(dict.fromkeys((linha[0], linha[1]) for linha in linhas))
-    assert em_ordem == [
-        ("Perfil", "'=1+1"),
-        ("Perfil", "Álvaro Reis"),
-        ("Perfil", "Zélia Prado"),
-        ("Logística", "Heitor Lima"),
+    da_inscricao, da_convocacao = ["✓ sem conferência"] * 2, ["✓"] * 2
+    assert linhas == [
+        [perfil, nome, protocolo, "sim", *da_inscricao, *da_convocacao]
+        for perfil, nome, protocolo in (
+            ("Perfil", "'=1+1", "INS-2026-F0003"),
+            ("Perfil", "Álvaro Reis", "INS-2026-F0002"),
+            ("Perfil", "Zélia Prado", "INS-2026-F0001"),
+            ("Logística", "Heitor Lima", "INS-2026-F0004"),
+        )
     ]
-    assert not any(celula.startswith(("=", "+", "-", "@")) for linha in linhas for celula in linha)
-    # O nome do arquivo, e não o caminho; e nada do que é da conferência técnica.
-    entradas = {nome.rpartition("/")[2] for nome in documentos_do(pacote)}
-    assert {linha[-1] for linha in linhas} <= entradas | {f"'{nome}" for nome in entradas}
     texto = pacote.read(RELACAO).decode()
-    assert not re.search(r"[0-9a-f]{64}|[0-9a-f]{8}-[0-9a-f]{4}-", texto)
+    assert not re.search(r"[0-9a-f]{64}|[0-9a-f]{8}-[0-9a-f]{4}-|\.pdf", texto)
+    # As pessoas saem na mesma ordem nos dois arquivos.
     _, _, da_conferencia = conferencia(pacote)
-    assert [linha[2] for linha in linhas] == [linha[0] for linha in da_conferencia]
+    assert [linha[2] for linha in linhas] == list(
+        dict.fromkeys(linha[0] for linha in da_conferencia)
+    )
+
+
+def test_a_relacao_escreve_o_que_falta(pronto, client, gestor):
+    """FR-12303: quem não enviou o documento facultativo tem a falta escrita, e não um vazio."""
+    sem_certificado = inscrever(pronto.edital, 901, documentos=(IDENTIDADE,))
+    tornar_apta(
+        pronto.edital,
+        gestor,
+        sem_certificado,
+        convocar_direto(pronto.edital, sem_certificado),
+        numero=901,
+    )
+    _, colunas, linhas = relacao(_pacote_de_todos(client, pronto.edital))
+
+    linha = next(linha for linha in linhas if linha[2] == sem_certificado.protocolo)
+    assert dict(zip(colunas[3:], linha[3:], strict=True)) == {
+        "No pacote": "sim",
+        "Documento de identificação": "✓ sem conferência",
+        "Certificado do curso": "não apresentado",
+        "Certidão de nascimento": "✓",
+        "Histórico escolar": "✓",
+    }
 
 
 def test_nenhum_dos_dois_arquivos_traz_cpf_contato_ou_nome_original(com_dois_perfis, client):

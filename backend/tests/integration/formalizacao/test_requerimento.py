@@ -193,10 +193,16 @@ def test_o_pacote_o_traz_com_as_duas_relacoes_e_o_resumo(setor, cenario, gestor)
     dele = [n for n in documentos_do(pacote) if n.endswith(" - Requerimento de Matrícula.pdf")]
     assert len(dele) == 2
 
-    _, colunas, linhas = relacao(pacote)
-    linha = next(x for x in linhas if "Alice Souza" in x and nomes.NOME_DO_REQUERIMENTO in x)
-    assert nomes.DECLARADO in linha
+    # Ninguém o confere: nem o ✓ da comissão na relação, nem uma data na conferência técnica.
+    cabecalho, colunas, linhas = relacao(pacote)
+    assert cabecalho["✓ declarado"] == "arquivo no pacote, declarado pela pessoa e sem conferência"
+    alice = next(x for x in linhas if "Alice Souza" in x)
+    assert alice[colunas.index(nomes.NOME_DO_REQUERIMENTO)] == "✓ declarado"
     _, colunas, linhas = conferencia(pacote)
+    dos_requerimentos = [
+        x for x in linhas if nomes.REQUERIMENTO in x and x[colunas.index("SHA-256")]
+    ]
+    assert {x[colunas.index("Conferência")] for x in dos_requerimentos} == {nomes.DECLARADO}
     resumos = {x[colunas.index("SHA-256")] for x in linhas if nomes.REQUERIMENTO in x}
     assert resumos == {sha(pacote.read(n)) for n in dele}
     registro = ExportacaoDeFormalizacao.objects.get()

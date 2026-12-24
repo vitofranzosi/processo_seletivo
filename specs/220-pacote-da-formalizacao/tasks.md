@@ -28,6 +28,11 @@ são exigidos pela Constituição (V). `[P]` pode correr em paralelo.
 - [x] T022 [US2] [US3] Atualizar `tests/integration/formalizacao/apoio.py` e `test_exportacao.py`: colunas, ordem sem acento,
   parcial, SHA-256 pelo caminho, nada de CPF (SC-5952)
 
+- [x] T023 [US2] Trocar a relação por uma linha por pessoa e uma coluna por documento, em
+  `pkg/formalizacao/application/exportar.py` (FR-12295, FR-12303, FR-12304; UX-3745, UX-3747; D-007)
+- [x] T024 [US2] Provar em `test_exportacao.py` a matriz, o parcial, o que falta por extenso, os requisitos de mesmo nome e o
+  arquivo aproveitado (FR-12303, FR-12304)
+
 ## Fase 4 — O nome do pacote (US4, P2)
 
 - [x] T030 [US4] `nome_do_pacote` com o identificador da exportação, e o teste de dois pacotes no mesmo minuto (FR-12300;
@@ -40,5 +45,6 @@ são exigidos pela Constituição (V). `[P]` pode correr em paralelo.
 - [x] T042 [P] Escrever `rastreabilidade.md` e atualizar a da `117`
 - [x] T043 `make lint check` e os diretórios tocados no PostgreSQL
 - [x] T044 Gerar um pacote real, extrair, abrir a relação no Excel e registrar em `verificacao.md` (SC-5950 a SC-5952)
+- [x] T045 Gerar o pacote de novo com a relação em matriz, abrir no Excel e atualizar `verificacao.md` e `exemplos/` (SC-5951)
 
 **Dependências**: T011 antes de T012, T013, T021 e T030; T020 antes de T021. A SC-5955 é com pessoas e fica aberta (P-1).

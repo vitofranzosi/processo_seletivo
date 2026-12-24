@@ -17,7 +17,8 @@
    Relação de pessoas e documentos.csv
    ```
 
-4. Abra a relação com dois cliques, no Excel em português: cada campo na sua coluna. Selecione uma célula da tabela e
+4. Abra a relação com dois cliques, no Excel em português: uma linha por pessoa e uma coluna por documento, com ✓ no que está no
+   pacote e a situação por extenso no que falta. Selecione uma célula da tabela e
    acione *Filtro*: ele pega só a tabela, porque há uma linha em branco depois do cabeçalho.
 5. Calcule o SHA-256 de qualquer PDF e compare com a conferência técnica, pelo caminho.
 6. Exporte uma pessoa só: ela sai na mesma pasta de Perfil.

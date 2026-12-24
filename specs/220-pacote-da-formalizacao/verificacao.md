@@ -10,6 +10,8 @@ Em 24/12/2026, na branch da feature, sobre a `main` em `2e4eab76a`.
   cenário de treinamento, as renúncias que passam pelo pacote e a varredura de citações.
 - Numa segunda rodada, com os vizinhos (portas, responsáveis, atividades, arquivo indisponível, papel da formalização, cenários de
   treinamento) e de novo a formalização inteira: **477 passaram**.
+- Depois da relação em matriz (D-007): `make lint check` verde; `tests/unit/formalizacao`, `tests/integration/formalizacao`, a
+  jornada no navegador e a varredura de citações, **218 casos**. Os vizinhos não foram rodados de novo: nenhum lê a relação.
 - **A suíte inteira não foi rodada**: havia outras sessões no mesmo cluster. Fica para o CI.
 
 ## Um pacote real
@@ -18,7 +20,7 @@ Sobre uma cópia do banco da auditoria (Edital fictício SIM77/2026, dois cursos
 [exemplos](exemplos/). Cinco pessoas, 21 documentos.
 
 ```text
-formalizacao-SIM77-2026-20261224-0821-bd9f10.zip
+formalizacao-SIM77-2026-20261224-0950-a19a45.zip
 ├── Conferência técnica.csv
 ├── Relação de pessoas e documentos.csv
 ├── Técnico em Informática para Internet — Noturno/
@@ -38,12 +40,15 @@ formalizacao-SIM77-2026-20261224-0821-bd9f10.zip
 |---|---|
 | SHA-256 de cada PDF contra a conferência técnica | 21 de 21 |
 | Caminho interno mais longo | 160 caracteres, o limite; o corte apareceu em 6 dos 21 arquivos |
-| Dois pacotes no mesmo minuto | `…-0821-bd9f10.zip` e `…-0821-d3e005.zip` |
+| Dois pacotes no mesmo minuto | `…-0950-a19a45.zip` e `…-0950-49f4c8.zip` |
+| Relação do pacote de todos | cinco linhas, uma por pessoa, e seis colunas de documento |
+| Pacote parcial, com um arquivo da Isadora apagado na cópia | 4 de 5; a linha dela diz *não* em *No pacote*, *arquivo indisponível* no CPF e nenhum ✓ |
 | Heitor exportado sozinho | na mesma pasta `Técnico em Logística — Vespertino/` |
 | Extração com a ferramenta do macOS | acentos, travessão e `…` certos |
-| [A relação no Excel para Mac em português](capturas/relacao-no-excel.jpg) | cada campo na sua coluna |
+| [A relação no Excel para Mac em português](capturas/relacao-no-excel.jpg) | cada campo na sua coluna, e o ✓ desenhado |
 
-**O que se viu e fica assim:** o CSV não guarda largura de coluna, e as datas aparecem como `####` até alguém alargá-la.
+**O que se viu e fica assim:** o CSV não guarda largura de coluna. Os nomes dos documentos, no título das colunas, aparecem cortados,
+e as datas, como `####`, até alguém alargá-las.
 
 ## Não verificado
 
