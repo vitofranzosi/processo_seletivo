@@ -14,6 +14,7 @@ from processo_seletivo.portal import obrigacoes
 
 O_QUE_LEVAR = "O que levar"
 O_QUE_TER_EM_MAOS = "O que ter em mãos"
+O_QUE_JA_RECEBEMOS = "O que já recebemos"
 ANCORA = "o-que-levar"
 
 
@@ -25,31 +26,55 @@ class Documento:
     modelo: dict | None = None
     #: *"Já recebido na inscrição, em 02/12/2026."*, vazio no que ainda se leva.
     recebido: str = ""
+    #: O que a comissão escreveu do que faltou (217, FR-12065, FR-12067): só a própria pessoa lê.
+    motivo: str = ""
 
 
 @dataclass(frozen=True)
 class ALevar:
+    #: O do que falta; `titulo_da_lista` é o que a página mostra.
     titulo: str
     de_todos: tuple = ()
     se_for_o_caso: tuple = ()
     opcionais: tuple = ()
     ja_recebidos: tuple = ()
+    #: O que alguém registrou que faltou, e o instante do último registro.
+    pendentes: tuple = ()
+    registrado_em: object = None
+    #: Algo que veio da inscrição ainda espera a comissão.
+    em_analise: bool = False
+
+    @property
+    def recebida(self):
+        """A comissão registrou a entrega, e nada ficou pendente."""
+        return self.registrado_em is not None and not self.pendentes and not self.de_todos
+
+    @property
+    def titulo_da_lista(self):
+        """*"O que levar"* no alto de uma lista toda recebida mandaria levar de novo."""
+        return self.titulo if self.ha_o_que_levar else O_QUE_JA_RECEBEMOS
 
     @property
     def ha_o_que_levar(self):
-        return bool(self.de_todos or self.se_for_o_caso or self.opcionais)
+        return bool(self.pendentes or self.de_todos or self.se_for_o_caso or self.opcionais)
 
     @property
     def so_se_for_o_caso(self):
         """Quem não está em nenhum caso não precisa fazer nada, e a página o diz."""
-        return self.ha_o_que_levar and not self.de_todos
+        return self.ha_o_que_levar and not (self.de_todos or self.pendentes)
 
 
 def da_leitura(leitura, *, presencial):
     """A lista de uma chamada que atende fora do portal, ou `None` sem documento pedido."""
     if leitura is None or not leitura.pedidos:
         return None
-    grupos = {"de_todos": [], "se_for_o_caso": [], "opcionais": [], "ja_recebidos": []}
+    grupos = {
+        "de_todos": [],
+        "se_for_o_caso": [],
+        "opcionais": [],
+        "ja_recebidos": [],
+        "pendentes": [],
+    }
     for lido in leitura.pedidos:
         if lido.estado == nomes.ITEM_NAO_SE_APLICA:
             continue
@@ -59,8 +84,11 @@ def da_leitura(leitura, *, presencial):
             condicao=lido.condicao or "",
             modelo=lido.modelo,
             recebido=_recebido(lido),
+            motivo=lido.conferencia.motivo if lido.estado == nomes.ITEM_PENDENTE else "",
         )
-        if documento.recebido:
+        if lido.estado == nomes.ITEM_PENDENTE:
+            grupos["pendentes"].append(documento)
+        elif documento.recebido:
             grupos["ja_recebidos"].append(documento)
         elif not lido.obrigatorio:
             grupos["opcionais"].append(documento)
@@ -70,11 +98,15 @@ def da_leitura(leitura, *, presencial):
             grupos["de_todos"].append(documento)
     return ALevar(
         titulo=O_QUE_LEVAR if presencial else O_QUE_TER_EM_MAOS,
+        registrado_em=getattr(leitura.recebimento, "conferido_em", None),
+        em_analise=bool(leitura.aguardando_conferencia),
         **{nome: tuple(documentos) for nome, documentos in grupos.items()},
     )
 
 
 def _recebido(lido):
+    if lido.recebido_no_local:
+        return f"Recebido no local, em {obrigacoes.data(lido.conferencia.conferido_em)}."
     aproveitada = lido.aproveitada
     if aproveitada is None or lido.estado == nomes.ITEM_PENDENTE:
         return ""

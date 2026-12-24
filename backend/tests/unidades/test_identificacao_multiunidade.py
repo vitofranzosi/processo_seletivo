@@ -317,7 +317,7 @@ def test_4_a_convocacao_e_o_comprovante_assinam_pela_unidade(settings, monkeypat
 
     monkeypatch.setattr(documentos, "leitura_da_chamada", lambda convocacao: None)
     monkeypatch.setattr(
-        atendimento, "da_convocacao", lambda *_, **__: SimpleNamespace(orientacao=None)
+        atendimento, "da_convocacao", lambda *_, **__: SimpleNamespace(a_dizer=None)
     )
     settings.PORTAL_ATENDIMENTO = CANAL_INSTITUCIONAL
     _campus()

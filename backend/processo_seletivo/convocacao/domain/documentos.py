@@ -35,6 +35,12 @@ def estado_do_item(apresentacoes, conferencias):
         # que este documento não é pedido a esta pessoa, e uma nova versão não o torna pedido.
         if apresentacao is None or conferencia.apresentacao_id in (None, apresentacao.id):
             return nomes.ITEM_NAO_SE_APLICA
+    if conferencia is not None and getattr(conferencia, "recebido_pessoalmente", False):
+        # **O que se viu no local vem depois do arquivo** (217, FR-12062): quem levou outro no lugar
+        # do que foi recusado na inscrição entregou, ainda que o arquivo antigo continue ali.
+        return (
+            nomes.ITEM_CONFORME if conferencia.resultado == nomes.CONFORME else nomes.ITEM_PENDENTE
+        )
     if apresentacao is None:
         # A pendência registrada sobre o que nem chegou é pendência, e o motivo dela é o que a
         # pessoa precisa ler (FR-3585): dizer só "a apresentar" o esconderia.

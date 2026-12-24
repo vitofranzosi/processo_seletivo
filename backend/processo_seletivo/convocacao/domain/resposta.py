@@ -219,6 +219,13 @@ def derivar(
 
 
 def _situacao(documentos, requerimento, *, lista_completa, orientacao):
+    recebimento = getattr(documentos, "recebimento", None)
+    if recebimento is not None:
+        # A comissão registrou a entrega (217, FR-12066): houve resposta, e nada cabe ao lote.
+        com_pendencia = any(lido.estado == nomes.ITEM_PENDENTE for lido in documentos.pedidos)
+        if com_pendencia or requerimento.falta_na_chamada:
+            return ENVIOU
+        return NA_COMISSAO if documentos.aguardando_conferencia else ATENDIDA
     if documentos.houve_apresentacao or requerimento.nesta_chamada:
         return ENVIOU
     if documentos.aguardando_conferencia:

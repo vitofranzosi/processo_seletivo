@@ -34,9 +34,12 @@ ORIENTADA = "ORIENTADA"
 NADA_A_FAZER = "NADA_A_FAZER"
 SO_NO_EDITAL = "SO_NO_EDITAL"
 PARTE_FEITA = "PARTE_FEITA"
+#: Entregue no local, com o registro da comissão: tudo, ou com algo a levar (217, Entrega 2).
+RECEBIDA = "RECEBIDA"
+A_LEVAR = "A_LEVAR"
 #: As situações em que ainda se espera algo da pessoa, ou não se sabe se há.
-A_FAZER = frozenset({TAREFA_NO_GPS, ORIENTADA, SO_NO_EDITAL})
-ABERTAS = A_FAZER | {PARTE_FEITA, NADA_A_FAZER}
+A_FAZER = frozenset({TAREFA_NO_GPS, ORIENTADA, SO_NO_EDITAL, A_LEVAR})
+ABERTAS = A_FAZER | {PARTE_FEITA, NADA_A_FAZER, RECEBIDA}
 
 TITULOS = {
     TAREFA_NO_GPS: da_convocacao.TITULO_ABERTA,
@@ -44,6 +47,8 @@ TITULOS = {
     SO_NO_EDITAL: da_convocacao.TITULO_ABERTA,
     NADA_A_FAZER: da_convocacao.TITULO_SEM_PROVIDENCIA,
     PARTE_FEITA: da_convocacao.TITULO_SEM_PROVIDENCIA,
+    RECEBIDA: da_convocacao.TITULO_SEM_PROVIDENCIA,
+    A_LEVAR: da_convocacao.TITULO_ABERTA,
     VENCIDA: da_convocacao.TITULO_ENCERRADA_PELO_PRAZO,
     FECHADA: da_convocacao.TITULO_ENCERRADA_PELO_PROCESSO,
     RESULTADO: da_convocacao.TITULO_DECIDIDA,
@@ -58,6 +63,8 @@ ROTULOS_DO_BLOCO = {
     SO_NO_EDITAL: SEU_PROXIMO_PASSO,
     NADA_A_FAZER: SEU_PROXIMO_PASSO,
     PARTE_FEITA: SEU_PROXIMO_PASSO,
+    RECEBIDA: SEU_PROXIMO_PASSO,
+    A_LEVAR: SEU_PROXIMO_PASSO,
     VENCIDA: E_AGORA,
     FECHADA: E_AGORA,
     RESULTADO: "",
@@ -115,6 +122,11 @@ DOCUMENTOS_DA_INSCRICAO = "Documentos da inscrição"
 JA_ENVIADOS = "Já enviados"
 A_ENTREGA_NAO_APARECE = "A entrega não aparece aqui."
 VER_O_QUE_LEVAR = "Ver o que levar"
+LEVAR_O_QUE_FALTA = "Levar o que falta"
+#: Por outro canal não se leva nada: é o que veio da inscrição e a comissão recusou.
+APRESENTAR_O_QUE_FALTA = "Apresentar o que falta"
+O_MOTIVO_ESTA_NA_LISTA = "O motivo está na lista abaixo."
+NAO_FALTA_NADA_SEU = "Não falta nada seu."
 VER_O_QUE_TER_EM_MAOS = "Ver o que ter em mãos"
 SE_NENHUM_FOR_O_CASO = "Se nenhum for o seu caso, você não precisa fazer nada."
 DEPOIS_DA_ENTREGA = (
@@ -205,7 +217,8 @@ class Atendimento:
     #: Com a orientação da comissão, o Edital é conferência, e o trecho vem recolhido (D-009).
     trechos_abertos: bool = True
     por_outro_meio: PorOutroMeio | None = None
-    #: O convite a ler o trecho, **só da página que o mostra**: o acompanhamento lê `frases`, e ali
+    #: O convite a ler o trecho, ou a lista, **só da página que os mostra**: o acompanhamento lê
+    #: `frases`, e ali
     #: *"abaixo"* não teria o que apontar.
     convite_ao_trecho: str = ""
     contato: str = ""
@@ -308,6 +321,8 @@ def do_candidato(
         ORIENTADA: _orientada,
         SO_NO_EDITAL: _so_no_edital,
         PARTE_FEITA: _parte_feita,
+        RECEBIDA: _recebida,
+        A_LEVAR: _levar_o_que_falta,
     }[situacao](lido)
     return Atendimento(
         situacao=situacao,
@@ -358,6 +373,15 @@ class _Lido:
             self.a_levar is not None
             and self.a_levar.so_se_for_o_caso
             and not self.requerimento_na_chamada
+        )
+
+    @property
+    def recebida(self):
+        """A comissão registrou tudo o que se leva, e o portal não espera mais nada."""
+        return (
+            self.a_levar is not None
+            and self.a_levar.recebida
+            and not (self.requerimento_na_chamada and not self.requerimento_enviado)
         )
 
     @property
@@ -457,10 +481,15 @@ def _situacao(lido):
     # Antes do prazo vencido: não havia prazo a cumprir (FR-11881).
     if lido.nada_a_fazer:
         return NADA_A_FAZER
+    # Também antes do prazo vencido: a parte da pessoa está feita, e nada mais a vence (217).
+    if lido.recebida:
+        return RECEBIDA
     if lido.estado == convocacao_nomes.CONVOCADO_VENCIMENTO_DECORRIDO:
         return VENCIDA
     if (lido.obrigacoes is not None and lido.obrigacoes.tarefas) or lido.requerimento_a_preencher:
         return TAREFA_NO_GPS
+    if lido.a_levar is not None and lido.a_levar.pendentes:
+        return A_LEVAR
     if lido.orientada:
         return ORIENTADA
     # O Requerimento pedido, não enviado e que a política não deixa preencher agora também cai no
@@ -520,6 +549,49 @@ def _orientada(lido):
     }
 
 
+def _recebida(lido):
+    em = da_convocacao.data_e_hora(lido.a_levar.registrado_em)
+    return {
+        "titulo_do_bloco": (
+            o_que_fazer.AGUARDAR_A_ANALISE
+            if lido.a_levar.em_analise
+            else o_que_fazer.AGUARDAR_O_RESULTADO
+        ),
+        "frases": (f"Recebemos os seus documentos. Registrado em {em}.", NAO_FALTA_NADA_SEU),
+        "depois": O_RESULTADO_APARECE,
+        "secundarios": (*lido.conferir_o_requerimento, Elo(VER_O_EDITAL, lido.edital)),
+    }
+
+
+def _levar_o_que_falta(lido):
+    """O que faltou, com o motivo na lista, e o local e o prazo de novo (217, P-09)."""
+    n = len(lido.a_levar.pendentes)
+    return {
+        "titulo_do_bloco": _titulo_do_que_falta(lido),
+        "frases": (
+            f"A comissão registrou que {'falta' if n == 1 else 'faltam'} "
+            f"{o_que_fazer.documentos(n)}.",
+        ),
+        "convite_ao_trecho": O_MOTIVO_ESTA_NA_LISTA,
+        "por_outro_meio": PorOutroMeio(linhas=lido.linhas_da_orientacao),
+        "acao": Elo(
+            VER_O_QUE_LEVAR if lido.entrega_pessoal else VER_O_QUE_TER_EM_MAOS, "#o-que-levar"
+        ),
+        # Sem *"a entrega não aparece aqui"*: a lista abaixo mostra o que já se registrou.
+        "depois": DEPOIS_DA_ENTREGA[:1] if lido.entrega_pessoal else DEPOIS_DE_ATENDER,
+        "contato": DUVIDA if lido.canal else "",
+        "secundarios": (Elo(VER_O_EDITAL, lido.edital),),
+    }
+
+
+def _titulo_do_que_falta(lido):
+    return LEVAR_O_QUE_FALTA if lido.entrega_pessoal else APRESENTAR_O_QUE_FALTA
+
+
+def _ver_a_lista(lido):
+    return VER_O_QUE_LEVAR if lido.entrega_pessoal else VER_O_QUE_TER_EM_MAOS
+
+
 def _acao_de_quem_atende_fora(lido):
     """A lista do que levar, ou o endereço em que se atende: a única ação que a página tem a dar."""
     local = lido.orientacao.local or ""
@@ -527,8 +599,7 @@ def _acao_de_quem_atende_fora(lido):
         if " " not in local.strip():
             return Elo(f"Abrir {local.split('//', 1)[1].split('/', 1)[0]}", local.strip())
     if lido.a_levar is not None and lido.a_levar.ha_o_que_levar:
-        rotulo = VER_O_QUE_LEVAR if lido.entrega_pessoal else VER_O_QUE_TER_EM_MAOS
-        return Elo(rotulo, "#o-que-levar")
+        return Elo(_ver_a_lista(lido), "#o-que-levar")
     return None
 
 
@@ -646,6 +717,14 @@ def _depois_do_prazo(lido):
             "secundarios": (Elo(VER_O_EDITAL, lido.edital),),
         }
     decorrido = da_convocacao.frase_do_prazo_decorrido(lido.vencimento)
+    if lido.a_levar is not None and lido.a_levar.pendentes:
+        # O que faltou, sem mandar levar: o prazo passou (217).
+        faltou = o_que_fazer.juntar(documento.nome for documento in lido.a_levar.pendentes)
+        return {
+            "frases": (decorrido, f"Faltou: {faltou}."),
+            "contato": NAO_CONSEGUIU,
+            "secundarios": secundarios,
+        }
     if lido.pede_algo:
         return {
             "frases": (
@@ -798,6 +877,10 @@ def _sua_parte(lido, situacao):
     if situacao == TAREFA_NO_GPS:
         # O Requerimento que falta já está no nome do passo.
         return Passo(nome, AGORA + COM_VOCE, "agora", _contagens(lido, "A corrigir", "A enviar"))
+    if situacao == RECEBIDA:
+        return Passo(ENTREGA_PESSOAL, FEITO, "feito")
+    if situacao == A_LEVAR:
+        return Passo(_titulo_do_que_falta(lido), AGORA + COM_VOCE, "agora")
     if situacao == ORIENTADA and (a_partir := _antes_do_inicio(lido)):
         # Ainda não começou: *"agora"* mandaria a pessoa ao local antes da hora (217).
         return Passo(nome, a_partir + COM_VOCE, "agora")
@@ -841,6 +924,8 @@ def _com_a_comissao(lido, situacao):
         if contagens or lido.requerimento_enviado:
             return Passo(nome, EM_PARALELO + COM_A_COMISSAO, "", contagens)
         return Passo(nome, DEPOIS + COM_A_COMISSAO)
+    if situacao == A_LEVAR:
+        return Passo(nome, DEPOIS + COM_A_COMISSAO)
     if situacao in (ORIENTADA, SO_NO_EDITAL):
         return Passo(nome, DEPOIS + COM_A_COMISSAO, "", FORA_DO_GPS_NAO_APARECE)
     if situacao == VENCIDA:
@@ -852,7 +937,8 @@ def _com_a_comissao(lido, situacao):
         )
     terminou = (
         (lido.obrigacoes is not None and lido.obrigacoes.conferencia_terminada)
-        # Sem nada pedido, não há o que analisar (217).
+        # Recebido no local, já se conferiu; sem nada pedido, não há o que analisar (217).
+        or (situacao == RECEBIDA and not lido.a_levar.em_analise)
         or (situacao == NADA_A_FAZER and lido.do_edital)
     )
     detalhe = AINDA_VAI_REGISTRAR if terminou else A_ANALISE_NAO_TERMINOU

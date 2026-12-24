@@ -461,7 +461,7 @@ def _enviar(convocacao, *, destinatario, endereco_do_portal, agora=None, escolha
         from processo_seletivo.convocacao.application.forma_de_atender import da_convocacao
 
         conteudo = convocacao.versao.content or {}
-        orientacao = da_convocacao(convocacao, leitura=leitura_da_chamada(convocacao)).orientacao
+        orientacao = da_convocacao(convocacao, leitura=leitura_da_chamada(convocacao)).a_dizer
     except Exception as erro:
         # **A chave já está reservada** quando se chega aqui: uma exceção que subisse deixaria a
         # reserva sem registro, e toda nova tentativa com ela diria "estado indeterminado" por uma

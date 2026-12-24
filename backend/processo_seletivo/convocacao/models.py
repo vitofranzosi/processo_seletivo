@@ -860,6 +860,9 @@ class ConferenciaDeDocumento(_AppendOnly):
         related_name="conferencias",
     )
     hash_conferido = models.CharField(max_length=64, blank=True)
+    # **Recebido no local, sem arquivo** (217, FR-12062): quem recebeu olhou o documento. A marca
+    # separa este "conforme" do que julgou um arquivo, e as duas restrições abaixo a sustentam.
+    recebido_pessoalmente = models.BooleanField(default=False)
     resultado = models.CharField(max_length=16, choices=Resultado.choices)
     motivo = models.TextField(blank=True)
     conferencia_anterior = models.ForeignKey(
@@ -882,8 +885,14 @@ class ConferenciaDeDocumento(_AppendOnly):
                 name="ck_conferencia_motivo",
             ),
             models.CheckConstraint(
-                condition=~Q(resultado="CONFORME") | Q(apresentacao__isnull=False),
+                condition=~Q(resultado="CONFORME")
+                | Q(apresentacao__isnull=False)
+                | Q(recebido_pessoalmente=True),
                 name="ck_conferencia_conforme_com_apresentacao",
+            ),
+            models.CheckConstraint(
+                condition=Q(recebido_pessoalmente=False) | Q(apresentacao__isnull=True),
+                name="ck_conferencia_pessoal_sem_arquivo",
             ),
             models.CheckConstraint(
                 condition=Q(apresentacao__isnull=True) | ~Q(hash_conferido=""),

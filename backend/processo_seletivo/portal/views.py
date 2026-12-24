@@ -3471,7 +3471,7 @@ def _como_se_atende(chamada, documentos):
     leitura = documentos.get("documentos_da_convocacao")
     lido = da_chamada.da_convocacao(chamada, leitura=leitura)
     return {
-        "orientacao": lido.orientacao,
+        "orientacao": lido.a_dizer,
         "a_levar": (
             None if lido.recebe_arquivo else a_levar.da_leitura(leitura, presencial=lido.presencial)
         ),

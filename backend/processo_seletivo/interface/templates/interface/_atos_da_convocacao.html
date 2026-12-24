@@ -49,6 +49,7 @@ formulários, e a fotografia em `tests/interface/test_atos_da_chamada.py` prova 
   antes. "Apto para formalização" é o que o desfecho que inclui afirma, e nada além (D-005).
   {% endcomment %}
   {% if linha.atende_no_edital %}<p class="nota"><strong>{{ linha.atende_no_edital }}</strong> Definido no Edital.{% if linha.documentos and confere and linha.resposta.espera_a_comissao %} <a href="{{ url_dos_documentos }}">Conferir o que veio da inscrição</a>{% endif %}</p>
+  {% if linha.itensDoRecebimento %}{% include "interface/_recebimento_pessoal.html" %}{% endif %}
   {% if linha.retificado_depois == "local" %}<p class="nota">O Edital mudou o local ou o período de atendimento depois desta convocação, que continua mostrando o anterior. Para atualizar, corrija a convocação.</p>{% endif %}
   {% elif linha.documentos %}
   {% comment %}

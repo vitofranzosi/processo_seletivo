@@ -1,0 +1,43 @@
+{% load interface_extras %}{% comment %}
+O recebimento presencial, opcional (217, FR-12060 a FR-12066, UX-3603). Um gesto: o que é de todos vem
+marcado, e só se desmarca o que faltou. O condicional e o facultativo vêm desmarcados, porque quem
+recebe não sabe se eram devidos.
+
+**Nada aqui cobra o registro** (FR-12061): sem ele, o aceite passa, e a página não ganha cor nem contagem.
+
+O campo do motivo aparece por CSS com o item desmarcado; quem o exige é o servidor. Recebe: `linha`, `n`,
+`recusa_do_recebimento`.
+{% endcomment %}{% with leitura=linha.documentos registro=linha.documentos.recebimento recusa=linha.recusaDoRecebimento %}
+{% if registro %}<p class="nota"><strong>Recebido em {{ registro.conferido_em|date:"d/m/Y H:i" }}, por {% nome_de_pessoa registro.conferido_por %}.</strong> {% if linha.documentos.pendencias_para_incluir %}Faltou: {% for lido in linha.documentos.pendencias_para_incluir %}{{ lido.nome }}{% if not forloop.last %}; {% endif %}{% endfor %}.{% else %}Nada ficou pendente.{% endif %}</p>
+{% else %}<p class="nota">Nenhum recebimento registrado. O registro é opcional: serve para a pessoa ver que os documentos chegaram.</p>{% endif %}
+{% if confere and not linha.desfecho and not linha.renuncia and not correcao_fechada %}
+<details class="como-preencher recebimento-pessoal"{% if recusa %} open{% endif %}>
+  <summary>{% if registro %}Mudar o recebimento{% else %}Registrar recebimento{% endif %}</summary>
+  <form method="post" action="{% url 'interface:registrar-recebimento' edital.id marco_id linha.convocacao.id %}" class="confirmar">
+    {% csrf_token %}
+    {% include "interface/_enter_nao_pratica.html" %}
+    <input type="hidden" name="lista" value="{{ lista_id|default_if_none:'' }}">
+    {% include "interface/_relacao_nos_campos.html" %}
+    <input type="hidden" name="chave" value="{{ chave_idempotencia }}-receber-{{ linha.convocacao.id }}">
+    {% if recusa %}<p class="erro" role="alert" tabindex="-1" autofocus><strong>O recebimento não foi registrado.</strong> {{ recusa.detalhe }}</p>{% endif %}
+    {% if linha.itensDoRecebimento.de_todos %}
+    <fieldset class="itens-recebidos">
+      <legend>Desmarque o que faltou</legend>
+      {% for item in linha.itensDoRecebimento.de_todos %}{% include "interface/_item_do_recebimento.html" %}{% endfor %}
+    </fieldset>
+    {% endif %}
+    {% if linha.itensDoRecebimento.se_for_o_caso %}
+    <fieldset class="itens-recebidos">
+      <legend>Só em alguns casos: marque se a pessoa entregou</legend>
+      {% for item in linha.itensDoRecebimento.se_for_o_caso %}{% include "interface/_item_do_recebimento.html" %}{% endfor %}
+    </fieldset>
+    {% endif %}
+    {% if registro %}<p class="campo"><label for="mudar-recebimento-{{ n }}">Por que mudar o registro</label>
+      <textarea id="mudar-recebimento-{{ n }}" name="motivo_da_substituicao" rows="2"{% if recusa.campo == "motivo_da_substituicao" %} aria-invalid="true"{% endif %}>{{ recusa.campos.motivo_da_substituicao }}</textarea>
+      <span class="ajuda">Fica no registro, e não vai à pessoa.</span></p>{% endif %}
+    <p class="nota">Registre só o que você conferiu. O registro não muda o prazo nem o resultado.</p>
+    <p class="acoes"><button type="submit" class="botao">Registrar recebimento</button></p>
+  </form>
+</details>
+{% endif %}
+{% endwith %}
