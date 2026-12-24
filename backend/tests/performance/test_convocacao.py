@@ -20,6 +20,11 @@ from django.utils import timezone
 from processo_seletivo.convocacao.application import selectors
 from processo_seletivo.convocacao.models import Convocacao
 from processo_seletivo.ocupacao.application.selectors import apuracao_vigente
+from tests.fixtures.atendimento import (
+    documentos_na_convocacao,
+    endereco_da_pessoa,
+    semear_comunicadas,
+)
 from tests.fixtures.convocacao import montar_cenario_da_convocacao
 from tests.fixtures.corte import MARCO
 from tests.fixtures.edital import PROFILE_ID
@@ -206,15 +211,69 @@ def test_a_correcao_nao_custa_consulta_por_cartao(cenario, client, settings):
     endereco = reverse("interface:convocacao", args=[edital.id, MARCO])
     vencimento = timezone.now() + timedelta(days=3)
 
-    def custo():
+    # Desde a `216` o formulário mora na página da pessoa, e as duas telas leem o recorte inteiro.
+    def custo(url):
         with CaptureQueriesContext(connection) as consultas:
-            pagina = client.get(endereco).content.decode()
+            pagina = client.get(url).content.decode()
         return len(consultas), pagina.count("data-correcao ")
 
     semear(edital, 1, vencimento=vencimento)
-    com_um, formularios_com_um = custo()
+    da_pessoa = endereco_da_pessoa(Convocacao.objects.get(edital=edital))
+    com_um = [custo(url) for url in (endereco, da_pessoa)]
     semear(edital, 19, desde=1, vencimento=vencimento)
-    com_vinte, formularios_com_vinte = custo()
+    com_vinte = [custo(url) for url in (endereco, da_pessoa)]
 
-    assert (formularios_com_um, formularios_com_vinte) == (1, 20)
-    assert com_vinte <= com_um + 2, (com_um, com_vinte)
+    assert [formularios for _, formularios in com_um + com_vinte] == [0, 1, 0, 1]
+    for (poucas, _), (muitas, _) in zip(com_um, com_vinte, strict=True):
+        assert muitas <= poucas + 2, (com_um, com_vinte)
+
+
+def test_o_atendimento_custa_o_mesmo_com_tres_e_com_cem(
+    gestor, api_client, manager_headers, process_payload, raiz_de_arquivos, client, settings
+):
+    """FR-12171, SC-5907: o quadro, a página da pessoa e a conferência do lote, com documentos."""
+    from datetime import timedelta
+    from unittest import mock
+
+    from django.urls import reverse
+
+    from tests.fixtures import documentos_da_convocacao as d
+    from tests.interface.conftest import identificar
+
+    settings.INTERFACE_SELETOR_IDENTIDADE = True
+    edital, _, _ = d.montar(
+        gestor,
+        api_client,
+        manager_headers,
+        process_payload,
+        documentos=documentos_na_convocacao(4),
+        prefixo="perf-216",
+    )
+    identificar(client, "carlos", ["gestor"])
+    vencimento = timezone.now() + timedelta(days=3)
+    primeira = semear_comunicadas(edital, 3, vencimento=vencimento)[0]
+    quadro = reverse("interface:convocacao", args=[edital.id, MARCO])
+    enderecos = (
+        quadro + "?grupo=sem_envio",
+        endereco_da_pessoa(primeira, "?grupo=sem_envio"),
+        reverse("interface:nao-atendimento-dos-vencidos", args=[edital.id, MARCO]),
+    )
+
+    def custos():
+        saida = []
+        with mock.patch(
+            "django.utils.timezone.now", return_value=timezone.now() + timedelta(days=9)
+        ):
+            for url in enderecos:
+                with CaptureQueriesContext(connection) as consultas:
+                    assert client.get(url).status_code == 200
+                saida.append(len(consultas))
+        return saida
+
+    custos()
+    com_tres = custos()
+    semear_comunicadas(edital, 97, desde=3, vencimento=vencimento)
+    com_cem = custos()
+
+    for poucas, muitas in zip(com_tres, com_cem, strict=True):
+        assert muitas <= poucas + 2, (com_tres, com_cem)

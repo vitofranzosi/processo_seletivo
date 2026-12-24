@@ -16,11 +16,11 @@ from html import unescape
 from unittest import mock
 
 import pytest
-from django.urls import reverse
 from django.utils import timezone
 
+from processo_seletivo.convocacao.models import Convocacao
 from tests.fixtures import documentos_da_convocacao as cenarios
-from tests.fixtures.corte import MARCO
+from tests.fixtures.atendimento import endereco_da_pessoa
 from tests.fixtures.documentos_da_convocacao import (
     CERTIDAO,
     CERTIFICADO,
@@ -75,7 +75,7 @@ def _convocar(cenario, gestor, *, vencimento):
 def _cartao(client, edital, *, depois=None):
     """O cartão da única chamada do recorte, como texto, lido agora ou `depois` do vencimento."""
     identificar(client, "carlos", ["gestor"])
-    url = reverse("interface:convocacao", args=[edital.id, MARCO])
+    url = endereco_da_pessoa(Convocacao.objects.get(edital=edital, sucessoras__isnull=True))
     if depois is None:
         resposta = client.get(url)
     else:

@@ -43,6 +43,7 @@ O que este parcial decide, e por quê:
     {% csrf_token %}
     {% include "interface/_enter_nao_pratica.html" %}
     <input type="hidden" name="lista" value="{{ lista_id|default_if_none:'' }}">
+    {% include "interface/_relacao_nos_campos.html" %}
     <input type="hidden" name="chave" value="{{ chave_idempotencia }}-corrigir-{{ convocacao.id }}">
     <input type="hidden" name="inscricao" value="{{ convocacao.inscricao_id }}">
     <input type="hidden" name="corrige" value="{{ convocacao.id }}">

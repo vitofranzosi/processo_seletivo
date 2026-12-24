@@ -15,6 +15,24 @@
 # ---- dezembro de 2026 ----------------------------------------------------------------------------
 
 [[nota]]
+id = "quem-enviou-o-que-na-convocacao"
+data = 2026-12-23
+categoria = "novidade"
+relevancia = "transformadora"
+titulo = "Veja de uma vez quem enviou o quê na convocação"
+resumo = """
+Uma tabela mostra, pessoa por pessoa, os documentos que chegaram, os que faltam e o que você precisa
+fazer. Cada convocado tem a página dele, e você passa de um para o próximo sem voltar à lista.
+"""
+exemplo = """
+Você convocou 100 pessoas no Edital 42/2026. Na coluna do histórico escolar, clica em "15 sem enviar" e
+vê só essas 15. Depois abre a Ana, confere o que ela mandou e segue para o próximo com um clique.
+"""
+documentacao = "quadro-do-atendimento"
+prs = [719]
+specs = ["216"]
+
+[[nota]]
 id = "convocar-com-uma-decisao"
 data = 2026-12-23
 categoria = "melhoria"

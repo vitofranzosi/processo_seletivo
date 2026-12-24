@@ -274,6 +274,12 @@ formulário de chamar uma pessoa da fila continua o mesmo.
 - **FR-5002**: Cada linha do índice com número diferente de zero MUST levar ao lugar do ato: a
   seção que a tela já tem, ou o cartão da primeira chamada naquele estado. Linha de que a pessoa
   não pode praticar o ato leva à leitura (as chamadas), e não ao formulário.
+
+  > **Emendado pela `216` (FR-12151, 23/12/2026; vigora com a implementação
+  > dela):** a linha sobre pessoas convocadas leva à relação de quem ela
+  > conta, ou à página da pessoa quando é uma só, para todos os que leem. A
+  > redação acima fica preservada, e é a que vale até lá.
+
 - **FR-5003**: O índice MUST NOT ordenar, priorizar nem escolher providências: a ordem das linhas é
   fixa, e a prioridade continua sendo a do andamento, mostrada depois de um ato pelo bloco do
   próximo passo da `127` e da `139`.
@@ -302,10 +308,20 @@ formulário de chamar uma pessoa da fila continua o mesmo.
   `pendentes`, `vencidos`, `fila`, `regularizar`, `avisar-pendencias`, `chamadas`, `chamada-N` na
   ordem padrão) MUST continuar existindo e levando às mesmas seções.
 
+  > **Emendado pela `216` (FR-12152, FR-12153, 23/12/2026; vigora com a implementação
+  > dela):** `vencidos` e `chamadas` levam ao quadro, e
+  > `chamada-N` deixa de existir com o cartão. As demais ficam. A
+  > redação acima fica preservada, e é a que vale até lá.
+
 **O cartão da chamada**
 
 - **FR-5010**: Cada chamada MUST ter um identificador estável, derivado da convocação vigente, que
   não depende da ordem da tela.
+
+  > **Emendado pela `216` (FR-12130, 23/12/2026; vigora com a implementação
+  > dela):** o identificador passa a ser o endereço da página da pessoa. A
+  > redação acima fica preservada, e é a que vale até lá.
+
 - **FR-5011** *(revista pela `154` em 2026-11-11, que vigora com a implementação dela — a redação anterior está ao fim desta alínea)*:
   Cada chamada MUST começar pelo passo dela, lido do estado do prazo e do estado
   documental já derivados: desfecho registrado; comunicação a emitir; vencimento decorrido sem
@@ -330,6 +346,12 @@ formulário de chamar uma pessoa da fila continua o mesmo.
 - **FR-5014**: As ações excepcionais da chamada — indeferir pelas pendências, atestar fato externo,
   emitir a comunicação de novo, corrigir — MUST continuar no cartão, com o mesmo formulário e o
   mesmo comando, com peso visual menor que a ação do passo.
+
+  > **Emendado pela `216` (FR-12130, 23/12/2026; vigora com a implementação
+  > dela):** o cartão inteiro, com o passo (FR-5011), a ação dele
+  > (FR-5012), o formulário do desfecho (FR-5013) e estas ações, passa à página da pessoa. O que cada um
+  > oferece, a quem e com que conferência não muda. A
+  > redação acima fica preservada, e é a que vale até lá.
 
 **O aviso da pendência**
 

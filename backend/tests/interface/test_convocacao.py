@@ -14,6 +14,7 @@ from django.urls import reverse
 
 from processo_seletivo.convocacao.application import selectors
 from processo_seletivo.convocacao.domain import nomes
+from tests.fixtures.atendimento import pagina_da_unica
 from tests.fixtures.convocacao import convocar, montar_cenario_da_convocacao
 from tests.fixtures.corte import MARCO
 from tests.fixtures.edital import PROFILE_ID
@@ -111,7 +112,7 @@ class TestOsEstadosDistintos:
         convocar(edital, gestor, proximo(edital), idempotency_key="tela-sem-envio")
         identificar(client, "carlos", ["gestor"])
 
-        pagina = abrir(client, edital).content.decode()
+        pagina = pagina_da_unica(client, edital)
 
         assert "prazo não iniciado" in pagina
 
@@ -138,7 +139,7 @@ class TestOsEstadosDistintos:
         )
         identificar(client, "carlos", ["gestor"])
 
-        pagina = abrir(client, edital).content.decode()
+        pagina = pagina_da_unica(client, edital)
 
         assert vencimento.strftime("%d/%m/%Y %H:%M") in pagina
         assert "contado do envio da mensagem de convocação" in pagina
@@ -192,7 +193,7 @@ class TestAConfirmacaoAntesDoAtoIrreversivel:
         convocar(edital, gestor, proximo(edital), idempotency_key="tela-desfecho")
         identificar(client, "carlos", ["gestor"])
 
-        pagina = abrir(client, edital).content.decode()
+        pagina = pagina_da_unica(client, edital)
 
         assert "Registrar o desfecho é irreversível" in pagina
 
@@ -235,9 +236,9 @@ class TestOVocabularioDaTela:
         convocar(edital, gestor, proximo(edital), idempotency_key="tela-vocab")
         identificar(client, "carlos", ["gestor"])
 
-        pagina = abrir(client, edital).content.decode().lower()
-
-        assert proibida.lower() not in pagina
+        # A tela e a página da pessoa, onde o que era do cartão passou a morar (216).
+        for pagina in (abrir(client, edital).content.decode(), pagina_da_unica(client, edital)):
+            assert proibida.lower() not in pagina.lower()
 
     def test_a_tela_diz_enviada_em_e_nao_recebida_em(
         self, client, seletor_ligado, cenario_da_tela, gestor, settings
@@ -257,7 +258,7 @@ class TestOVocabularioDaTela:
         )
         identificar(client, "carlos", ["gestor"])
 
-        pagina = abrir(client, edital).content.decode()
+        pagina = pagina_da_unica(client, edital)
 
         assert "Enviada em" in pagina
 

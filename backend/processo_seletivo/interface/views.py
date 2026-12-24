@@ -21,7 +21,7 @@ from django.core.exceptions import ValidationError
 from django.core.serializers.json import DjangoJSONEncoder
 from django.db import transaction
 from django.db.models import Exists, OuterRef, Q
-from django.http import Http404, HttpResponse
+from django.http import Http404, HttpResponse, QueryDict
 from django.shortcuts import redirect, render
 from django.template.loader import render_to_string
 from django.urls import reverse
@@ -109,6 +109,7 @@ from processo_seletivo.comissoes.domain.etapas import (
     evento_vigente,
 )
 from processo_seletivo.comissoes.models import Funcao
+from processo_seletivo.convocacao.domain import atendimento as atendimento_da_convocacao
 from processo_seletivo.convocacao.domain import orientacao as da_orientacao
 from processo_seletivo.convocacao.domain import vocabulario_dos_documentos
 from processo_seletivo.divulgacao.application import validade as validade_app
@@ -226,6 +227,7 @@ from processo_seletivo.interface import (
     origens,
     pagina_do_processo,
     providencias,
+    quadro_da_convocacao,
     relatorio_do_edital,
     revisao,
 )
@@ -9927,6 +9929,32 @@ def _exigir_alcance_da_conferencia(ator, edital, perfil_id, pode_emitir):
         raise Http404
 
 
+def _requerimento_das_encerradas(linhas, *, raizes, leituras):
+    """O Requerimento de quem já tem desfecho ou renunciou, como estava ali (216, FR-12131).
+
+    Sem ele, a página da pessoa listava seis itens pedidos antes do aceite e cinco depois. Uma
+    leitura para todas, e nenhuma quando não há encerrada.
+    """
+    from processo_seletivo.convocacao.application import resposta as resposta_app
+
+    encerradas = [linha for linha in linhas if linha["resposta"] is None]
+    if not encerradas:
+        return
+    respostas = resposta_app.respostas_das(
+        [linha["convocacao"] for linha in encerradas],
+        raizes=raizes,
+        leituras=leituras,
+        ate={
+            linha["convocacao"].id: linha["renuncia"].confirmada_em
+            if linha["renuncia"] is not None
+            else linha["desfecho"].registrado_em
+            for linha in encerradas
+        },
+    )
+    for linha in encerradas:
+        linha["requerimento"] = respostas[linha["convocacao"].id].requerimento
+
+
 def _documentos_por_linha(linhas, *, ordem="", agora=None):
     """O estado documental e as contagens de cada linha da condução (115, FR-3607, FR-3610).
 
@@ -9953,6 +9981,7 @@ def _documentos_por_linha(linhas, *, ordem="", agora=None):
     # O que cada pessoa fez diante do que lhe foi pedido (211): o passo, o seletor, o índice e a
     # prévia dos vencidos leem daqui, e não cada um por si.
     resposta_app.anotar(linhas, raizes=raizes, leituras=leituras)
+    _requerimento_das_encerradas(linhas, raizes=raizes, leituras=leituras)
     for linha in linhas:
         leitura = leituras.get(raizes[linha["convocacao"].id].id)
         linha["documentos"] = leitura if leitura is not None and leitura.pedidos else None
@@ -10064,13 +10093,10 @@ def convocacao(request, edital_id, marco_id):
     **Abrir a tela não convoca ninguém, e não apura nada.** É o mesmo desenho da ordem, do corte e
     da apuração — e pela mesma razão: um ato praticado por abrir uma página é um ato que ninguém
     decidiu praticar.
-    """
-    from processo_seletivo.comissoes.domain.autorizacao import pode_conferir_documentos
-    from processo_seletivo.convocacao.application import fluxo, liberacao
-    from processo_seletivo.convocacao.application.publicar import chave_do_recorte
-    from processo_seletivo.convocacao.application.selectors import leitura_do_recorte
-    from processo_seletivo.convocacao.models import RenunciaSemEfeito
 
+    **O quadro no lugar dos cartões** (216): cada pessoa está num grupo só, e os atos sobre ela
+    moram na página dela (`convocacao_da_pessoa`).
+    """
     ator, edital, pode_emitir = _edital_para_classificar(
         request, edital_id, admite_conferencia=True
     )
@@ -10084,6 +10110,185 @@ def convocacao(request, edital_id, marco_id):
     # 404, e não a tela vazia de um recorte que "ainda não começou"; e a Modalidade apontada como
     # ampla é a ampla, e não um recorte à parte, sem apuração, onde convocar é recusado.
     lista_id = _recorte_pedido(edital, marco_id, request.GET.get("lista"))
+    contexto = _contexto_da_conducao(
+        request, ator, edital, marco_id, lista_id, perfil_id, pode_emitir=pode_emitir
+    )
+    consulta, avisos = quadro_da_convocacao.ler(request.GET)
+    # Quem confere a ampla e passa à reservada continua no mesmo grupo e passo (216, FR-12150).
+    base = reverse("interface:convocacao", args=[edital.id, marco_id])
+    mesma_vista = quadro_da_convocacao.Consulta(grupo=consulta.grupo, passos=consulta.passos)
+    for recorte in contexto["recortes"]:
+        recorte["href"] = quadro_da_convocacao.endereco(base, recorte["lista_id"], mesma_vista)
+    return marcar_como_privada(
+        render(
+            request,
+            "interface/convocacao.html",
+            {
+                **contexto,
+                "quadro": _quadro_do_atendimento(
+                    contexto["leitura"]["linhas"],
+                    consulta,
+                    avisos,
+                    edital=edital,
+                    marco_id=marco_id,
+                    lista_id=lista_id,
+                    pode_emitir=pode_emitir,
+                    confere=contexto["confere"],
+                ),
+            },
+        )
+    )
+
+
+def _quadro_do_atendimento(
+    linhas, consulta, avisos, *, edital, marco_id, lista_id, pode_emitir, confere
+):
+    """O quadro com os endereços e a ação de cada linha, para quem a pratica (216, FR-12110)."""
+    from processo_seletivo.convocacao.application import fluxo
+
+    base = reverse("interface:convocacao", args=[edital.id, marco_id])
+    quadro = quadro_da_convocacao.montar(linhas, consulta, avisos)
+    # A emissão que reservou a chave e não registrou o que aconteceu: a linha diz por que o prazo
+    # não corre, e reenviar sem conferir entregaria a mensagem duas vezes. Uma consulta, só aqui.
+    indeterminadas = (
+        fluxo._com_emissao_indeterminada([x["convocacao"].id for x in quadro.linhas])
+        if quadro.consulta.grupo == atendimento_da_convocacao.NAO_INICIADO
+        else ()
+    )
+    for linha in quadro.linhas:
+        linha["emissao_indeterminada"] = linha["convocacao"].id in indeterminadas
+        identidade_da_linha = [edital.id, marco_id, linha["convocacao"].id]
+        da_pessoa = quadro_da_convocacao.endereco(
+            reverse("interface:convocacao-da-pessoa", args=identidade_da_linha),
+            lista_id,
+            quadro.consulta,
+        )
+        linha["url_da_pessoa"] = da_pessoa
+        linha["acao_do_quadro"] = quadro_da_convocacao.acao(
+            linha,
+            pode_emitir=pode_emitir,
+            confere=confere,
+            da_pessoa=da_pessoa,
+            dos_documentos=quadro_da_convocacao.endereco(
+                reverse("interface:documentos-da-convocacao", args=identidade_da_linha),
+                lista_id,
+                quadro.consulta,
+            ),
+        )
+    return quadro_da_convocacao.enderecar(quadro, base, lista_id)
+
+
+@require_http_methods(["GET"])
+def convocacao_da_pessoa(request, edital_id, marco_id, convocacao_id):
+    """Uma convocação, com tudo o que se sabe e se faz dela (216, FR-12130 a FR-12135).
+
+    **A porta é a da condução**, e não a dos documentos: a auditoria lê, e não confere. A lista é a
+    da convocação, e não a do endereço. A corrigida leva à vigente da mesma chamada: o endereço de
+    ontem continua achando a pessoa.
+    """
+    from processo_seletivo.convocacao.application import documentos as documentos_app
+    from processo_seletivo.convocacao.models import Convocacao
+
+    ator, edital, pode_emitir = _edital_para_classificar(
+        request, edital_id, admite_conferencia=True
+    )
+    if ator is None:
+        return identidade.pedir_identificacao(request)
+    chamada = Convocacao.objects.filter(pk=convocacao_id, edital=edital, marco_id=marco_id).first()
+    if chamada is None:
+        raise Http404
+    _exigir_alcance_da_conferencia(ator, edital, chamada.perfil_id, pode_emitir)
+    consulta, _ = quadro_da_convocacao.ler(request.GET)
+    proxima = _identidade_ou_404(request.GET.get("proxima"))
+    lista_id = str(chamada.lista_id) if chamada.lista_id else None
+    vigente = documentos_app.vigente_da_chamada(chamada)
+    if vigente.id != chamada.id:
+        return redirect(
+            _url_da_pessoa(edital.id, marco_id, vigente.id, lista_id, consulta, proxima=proxima)
+        )
+    contexto = _contexto_da_conducao(
+        request, ator, edital, marco_id, lista_id, chamada.perfil_id, pode_emitir=pode_emitir
+    )
+    linhas = contexto["leitura"]["linhas"]
+    linha = next((x for x in linhas if x["convocacao"].id == chamada.id), None)
+    if linha is None:
+        raise Http404
+    vizinhas = quadro_da_convocacao.vizinhas(linhas, consulta, chamada.id, proxima_id=proxima)
+    seguinte = vizinhas["seguinte"]
+    itens = quadro_da_convocacao.itens_da_pessoa(linha)
+    return marcar_como_privada(
+        render(
+            request,
+            "interface/convocacao_pessoa.html",
+            {
+                **contexto,
+                "linha": linha,
+                "itens": itens,
+                "tem_motivo": any(item["motivo"] for item in itens),
+                "vizinhas": {
+                    **vizinhas,
+                    **{
+                        f"url_da_{qual}": _url_da_pessoa(
+                            edital.id, marco_id, vizinhas[qual]["convocacao"].id, lista_id, consulta
+                        )
+                        for qual in ("anterior", "seguinte")
+                        if vizinhas[qual] is not None
+                    },
+                },
+                "url_da_relacao": quadro_da_convocacao.endereco(
+                    reverse("interface:convocacao", args=[edital.id, marco_id]), lista_id, consulta
+                )
+                + "#chamadas",
+                "titulo_da_relacao": quadro_da_convocacao.titulo(consulta),
+                "url_dos_documentos": quadro_da_convocacao.endereco(
+                    reverse(
+                        "interface:documentos-da-convocacao", args=[edital.id, marco_id, chamada.id]
+                    ),
+                    lista_id,
+                    consulta,
+                ),
+                # O que cada formulário leva para voltar aqui (R-004): a relação é relida pelo mesmo
+                # analisador, e a próxima é a que esta página mostra.
+                "relacao": urlencode(consulta.pares()),
+                "proxima_da_relacao": seguinte["convocacao"].id if seguinte is not None else "",
+            },
+        )
+    )
+
+
+def _destino_da_relacao(edital_id, marco_id, lista_id, consulta, pessoas):
+    """A relação no quadro, ou a página da pessoa quando ela é uma só (216, FR-12151)."""
+    if len(pessoas) == 1:
+        return _url_da_pessoa(edital_id, marco_id, pessoas[0]["convocacao"].id, lista_id, consulta)
+    base = reverse("interface:convocacao", args=[edital_id, marco_id])
+    return quadro_da_convocacao.endereco(base, lista_id, consulta) + "#chamadas"
+
+
+def _url_da_pessoa(edital_id, marco_id, convocacao_id, lista_id, consulta=None, *, proxima=None):
+    return quadro_da_convocacao.endereco(
+        reverse("interface:convocacao-da-pessoa", args=[edital_id, marco_id, convocacao_id]),
+        lista_id,
+        consulta,
+        proxima=proxima,
+    )
+
+
+def _contexto_da_conducao(request, ator, edital, marco_id, lista_id, perfil_id, *, pode_emitir):
+    """O que a tela da convocação e a página da pessoa leem do recorte (216, R-003).
+
+    **Uma leitura para as duas**, em número fixo de consultas. A página de uma pessoa poderia ler só
+    a dela, e seria mais uma derivação do passo a divergir: a página dos documentos já montou a sua,
+    e a `211` precisou corrigi-la.
+
+    Consome da sessão o resultado do ato, a recusa e a conferência do texto: quem mostra é a tela
+    para onde o ato voltou.
+    """
+    from processo_seletivo.comissoes.domain.autorizacao import pode_conferir_documentos
+    from processo_seletivo.convocacao.application import fluxo, liberacao
+    from processo_seletivo.convocacao.application.publicar import chave_do_recorte
+    from processo_seletivo.convocacao.application.selectors import leitura_do_recorte
+    from processo_seletivo.convocacao.models import RenunciaSemEfeito
+
     # **O marco intermediário não convoca** (133, FR-4538): some o que cria convocação — titulares,
     # chamada da fila, regularização, correção —, e o que encerra uma convocação legada continua.
     intermediario = _marco_intermediario(edital, marco_id, "interface:convocacao")
@@ -10163,130 +10368,116 @@ def convocacao(request, edital_id, marco_id):
         sem_inscrito=sem_inscrito,
         marco_intermediario=intermediario,
         secao_dos_pendentes=bool(pode_emitir and (previas.get("pendentes") or {}).get("linhas")),
-        secao_dos_vencidos=bool(
-            pode_emitir
-            and (
-                (previas.get("vencidos") or {}).get("linhas")
-                or (previas.get("vencidos") or {}).get("individuais")
-            )
+        destino=lambda consulta, pessoas: _destino_da_relacao(
+            edital.id, marco_id, lista_id, consulta, pessoas
         ),
     )
-    return marcar_como_privada(
-        render(
-            request,
-            "interface/convocacao.html",
-            {
-                "processo": edital.processo,
-                "edital": edital,
-                "marco_id": marco_id,
-                "lista_id": lista_id,
-                "nota_do_cadastro": _nota_do_cadastro(edital, perfil_id),
-                **_navegacao_do_recorte(
-                    edital, marco_id, rota="interface:convocacao", atual=lista_id
-                ),
-                "leitura": leitura,
-                # **Só para quem pode praticar os gestos**: as seções que as leem não aparecem para
-                # quem só consulta, e calculá-las ali seria trabalho sem leitor.
-                **previas,
-                # A publicação no GPS (149, FR-5731): o caminho com este recorte escolhido, e a
-                # publicação de cada chamada que saiu numa — uma consulta para o recorte inteiro.
-                "publicar_no_gps": (
-                    reverse("interface:publicacao-de-convocados", args=[edital.id])
-                    + "?"
-                    + urlencode(
-                        {
-                            "escolha": "1",
-                            "recorte": chave_do_recorte(perfil_id, marco_id, lista_id),
-                        }
-                    )
-                ),
-                "publicadas_no_gps": publicadas_no_gps,
-                # **As comunicadas que ainda não estão na página pública**, em qualquer forma
-                # (149, FR-5737). Sem isto, o Perfil que convoca por mensagem não tinha caminho
-                # nenhum até a publicação: o "Publicar no GPS" mora nas pendentes por publicação,
-                # e a mensagem enviada não deixa pendência. Contadas da mesma leitura, sem consulta.
-                "a_divulgar_no_gps": sum(
-                    1
-                    for linha in leitura["linhas"]
-                    if linha["enviadaEm"] and linha["convocacao"].id not in publicadas_no_gps
-                ),
-                # O lugar do recorte, no alto (143, FR-5000), e o índice (FR-5001 a FR-5004).
-                "contexto_do_recorte": contexto_do_recorte,
-                "continuacao_admitida": contexto_do_recorte["continuacao_admitida"],
-                "perguntas": perguntas,
-                "sem_providencia": conducao_da_convocacao.sem_providencia(perguntas),
-                # **Sem vaga a ocupar, a frase é essa**, e não a da faixa esgotada, que soava como
-                # problema com as vagas cheias (problema novo N-04 da reavaliação de 12/11/2026).
-                "vagas_sem_chamada": conducao_da_convocacao.vagas_sem_chamada(leitura),
-                "confere": confere,
-                # A desistência vale para o curso inteiro (208), e o formulário diz isso antes.
-                "desistencia_no_curso": liberacao.ligada(),
-                "aptas": sum(1 for linha in leitura["linhas"] if linha.get("apto")),
-                # A conferência do texto pendente, consumida aqui (125, FR-3993).
-                "hipoteses_sem_efeito": RenunciaSemEfeito.Hipotese.choices,
-                "conferencia": (conferencia_do_texto.da_sessao(request) if pode_emitir else None),
-                **(
-                    _correcoes_por_linha(fluxo, recorte, leitura, recusa_da_correcao)
-                    if pode_emitir
-                    else {}
-                ),
-                # **A lista que ninguém declarou não tem convocação** (126, FR-4024). A tela mandava
-                # apurar a ocupação e, logo abaixo, pedir a faixa seguinte — dois caminhos que só
-                # terminam em recusa, para um recorte que nunca terá ordem.
-                "sem_inscrito": sem_inscrito,
-                # **Se a fila esgotou porque o Edital não declarou quantidade** (027, FR-332).
-                # "Não há mais quem chamar dentro da faixa que o corte alcançou" é verdadeiro e
-                # manda a pessoa à Ocupação pedir a faixa seguinte — que responde "não há
-                # quantidade declarada a apurar". Dois becos em sequência, e a causa em nenhum dos
-                # dois. Dizer aqui qual é ela poupa a viagem.
-                "sem_quadro_publicado": linha_do_quadro(
-                    effective_version(edital_id=edital.id).content,
-                    perfil_id=perfil_id,
-                    lista_id=lista_id,
-                )
-                is None,
-                "pode_retificar": ator.can("retificacao:elaborar"),
-                # A chave nasce no GET pela razão que o corte e a ocupação já registram: gerada a
-                # cada POST, um duplo clique praticaria dois atos sem que ninguém pedisse.
-                "chave_idempotencia": uuid4().hex,
-                "pode_emitir": pode_emitir,
-                "pode_convocar": pode_convocar,
-                "marco_intermediario": intermediario,
-                # O aviso complementar das chamadas comunicadas por publicação (066, `UX-174`): a
-                # mesma porta da comunicação, e nada para quem convoca por mensagem individual.
-                "chamadas_publicadas": avisos_da_interface.chamadas_publicadas(
-                    ator, edital, marco_id, lista_id
-                )
-                if pode_emitir
-                else {"itens": []},
-                "pendencias_a_avisar": pendencias_a_avisar,
-                # **Qual ato aconteceu, e não só que algo deu certo** (`UX-036`). Foi o defeito
-                # `E2E16-004` da `016`: três ações voltavam para a mesma tela com um aviso único, e
-                # quem acabara de desfechar lia "Apuração emitida".
-                "acao": acao,
-                "resultado": resultado,
-                "resposta": _resposta_da_convocacao(
-                    resultado,
-                    acao,
-                    leitura=leitura,
-                    aviso_da_chamada=lambda comunicacao: (
-                        reverse("interface:aviso-da-chamada", args=[edital.id, marco_id])
-                        + "?"
-                        + urlencode(
-                            {
-                                "comunicacao": comunicacao,
-                                **({"lista": lista_id} if lista_id else {}),
-                            }
-                        )
-                    ),
-                ),
-                "proximo_nesta_lista": _proximo_nesta_lista(edital, ator, marco_id, lista_id),
-                "erro": request.session.pop("erro_da_convocacao", None),
-                # A recusa por validade leva ao lugar que resolve (187, UX-1103).
-                "caminho_da_validade": _caminho_da_validade(request, edital),
-            },
+    return {
+        "processo": edital.processo,
+        "edital": edital,
+        "marco_id": marco_id,
+        "lista_id": lista_id,
+        "nota_do_cadastro": _nota_do_cadastro(edital, perfil_id),
+        **_navegacao_do_recorte(edital, marco_id, rota="interface:convocacao", atual=lista_id),
+        "leitura": leitura,
+        # **Só para quem pode praticar os gestos**: as seções que as leem não aparecem para
+        # quem só consulta, e calculá-las ali seria trabalho sem leitor.
+        **previas,
+        # A publicação no GPS (149, FR-5731): o caminho com este recorte escolhido, e a
+        # publicação de cada chamada que saiu numa — uma consulta para o recorte inteiro.
+        "publicar_no_gps": (
+            reverse("interface:publicacao-de-convocados", args=[edital.id])
+            + "?"
+            + urlencode(
+                {
+                    "escolha": "1",
+                    "recorte": chave_do_recorte(perfil_id, marco_id, lista_id),
+                }
+            )
+        ),
+        "publicadas_no_gps": publicadas_no_gps,
+        # **As comunicadas que ainda não estão na página pública**, em qualquer forma
+        # (149, FR-5737). Sem isto, o Perfil que convoca por mensagem não tinha caminho
+        # nenhum até a publicação: o "Publicar no GPS" mora nas pendentes por publicação,
+        # e a mensagem enviada não deixa pendência. Contadas da mesma leitura, sem consulta.
+        "a_divulgar_no_gps": sum(
+            1
+            for linha in leitura["linhas"]
+            if linha["enviadaEm"] and linha["convocacao"].id not in publicadas_no_gps
+        ),
+        # O lugar do recorte, no alto (143, FR-5000), e o índice (FR-5001 a FR-5004).
+        "contexto_do_recorte": contexto_do_recorte,
+        "continuacao_admitida": contexto_do_recorte["continuacao_admitida"],
+        "perguntas": perguntas,
+        "sem_providencia": conducao_da_convocacao.sem_providencia(perguntas),
+        # **Sem vaga a ocupar, a frase é essa**, e não a da faixa esgotada, que soava como
+        # problema com as vagas cheias (problema novo N-04 da reavaliação de 12/11/2026).
+        "vagas_sem_chamada": conducao_da_convocacao.vagas_sem_chamada(leitura),
+        "confere": confere,
+        # A desistência vale para o curso inteiro (208), e o formulário diz isso antes.
+        "desistencia_no_curso": liberacao.ligada(),
+        "aptas": sum(1 for linha in leitura["linhas"] if linha.get("apto")),
+        # A conferência do texto pendente, consumida aqui (125, FR-3993).
+        "hipoteses_sem_efeito": RenunciaSemEfeito.Hipotese.choices,
+        "conferencia": (conferencia_do_texto.da_sessao(request) if pode_emitir else None),
+        **(
+            _correcoes_por_linha(fluxo, recorte, leitura, recusa_da_correcao) if pode_emitir else {}
+        ),
+        # **A lista que ninguém declarou não tem convocação** (126, FR-4024). A tela mandava
+        # apurar a ocupação e, logo abaixo, pedir a faixa seguinte — dois caminhos que só
+        # terminam em recusa, para um recorte que nunca terá ordem.
+        "sem_inscrito": sem_inscrito,
+        # **Se a fila esgotou porque o Edital não declarou quantidade** (027, FR-332).
+        # "Não há mais quem chamar dentro da faixa que o corte alcançou" é verdadeiro e
+        # manda a pessoa à Ocupação pedir a faixa seguinte — que responde "não há
+        # quantidade declarada a apurar". Dois becos em sequência, e a causa em nenhum dos
+        # dois. Dizer aqui qual é ela poupa a viagem.
+        "sem_quadro_publicado": linha_do_quadro(
+            effective_version(edital_id=edital.id).content,
+            perfil_id=perfil_id,
+            lista_id=lista_id,
         )
-    )
+        is None,
+        "pode_retificar": ator.can("retificacao:elaborar"),
+        # A chave nasce no GET pela razão que o corte e a ocupação já registram: gerada a
+        # cada POST, um duplo clique praticaria dois atos sem que ninguém pedisse.
+        "chave_idempotencia": uuid4().hex,
+        "pode_emitir": pode_emitir,
+        "pode_convocar": pode_convocar,
+        "marco_intermediario": intermediario,
+        # O aviso complementar das chamadas comunicadas por publicação (066, `UX-174`): a
+        # mesma porta da comunicação, e nada para quem convoca por mensagem individual.
+        "chamadas_publicadas": avisos_da_interface.chamadas_publicadas(
+            ator, edital, marco_id, lista_id
+        )
+        if pode_emitir
+        else {"itens": []},
+        "pendencias_a_avisar": pendencias_a_avisar,
+        # **Qual ato aconteceu, e não só que algo deu certo** (`UX-036`). Foi o defeito
+        # `E2E16-004` da `016`: três ações voltavam para a mesma tela com um aviso único, e
+        # quem acabara de desfechar lia "Apuração emitida".
+        "acao": acao,
+        "resultado": resultado,
+        "resposta": _resposta_da_convocacao(
+            resultado,
+            acao,
+            leitura=leitura,
+            aviso_da_chamada=lambda comunicacao: (
+                reverse("interface:aviso-da-chamada", args=[edital.id, marco_id])
+                + "?"
+                + urlencode(
+                    {
+                        "comunicacao": comunicacao,
+                        **({"lista": lista_id} if lista_id else {}),
+                    }
+                )
+            ),
+        ),
+        "proximo_nesta_lista": _proximo_nesta_lista(edital, ator, marco_id, lista_id),
+        "erro": request.session.pop("erro_da_convocacao", None),
+        # A recusa por validade leva ao lugar que resolve (187, UX-1103).
+        "caminho_da_validade": _caminho_da_validade(request, edital),
+    }
 
 
 @require_http_methods(["GET"])
@@ -10523,6 +10714,93 @@ def documentos_da_convocacao(request, edital_id, marco_id, convocacao_id):
     )
 
 
+def _consulta_do_formulario(request, lista):
+    """A lista e a relação que o formulário trouxe, relidas e remontadas (216, FR-12134)."""
+    consulta, _ = quadro_da_convocacao.ler(QueryDict(request.POST.get("relacao") or ""))
+    return quadro_da_convocacao.endereco("", lista, consulta)
+
+
+def _relacao_dos_documentos(request, edital, marco_id, vigente, vizinhas):
+    """A relação de onde a pessoa veio, na página dos documentos (216, FR-12134).
+
+    Com relação no endereço, as vizinhas e a próxima a conferir são as dela; sem, continuam as do
+    recorte, e a leitura não paga nada a mais.
+    """
+    pares = request.GET if "relacao" not in request.POST else QueryDict(request.POST["relacao"])
+    consulta, _ = quadro_da_convocacao.ler(pares)
+    lista_id = str(vigente.lista_id) if vigente.lista_id else None
+    outra_no_recorte = bool(vizinhas["proxima_a_conferir"])
+    if not consulta.vazia:
+        vizinhas = {**vizinhas, **_vizinhas_da_consulta(edital, vigente, consulta)}
+
+    def documentos_de(pessoa):
+        return quadro_da_convocacao.endereco(
+            reverse(
+                "interface:documentos-da-convocacao",
+                args=[edital.id, marco_id, pessoa["convocacao"].id],
+            ),
+            lista_id,
+            consulta,
+        )
+
+    return {
+        "vizinhas": {
+            **vizinhas,
+            **{
+                f"url_da_{qual}": documentos_de(vizinhas[qual])
+                for qual in ("anterior", "seguinte", "proxima_a_conferir")
+                if vizinhas.get(qual)
+            },
+        },
+        "url_da_pessoa": _url_da_pessoa(edital.id, marco_id, vigente.id, lista_id, consulta),
+        "url_da_relacao": quadro_da_convocacao.endereco(
+            reverse("interface:convocacao", args=[edital.id, marco_id]), lista_id, consulta
+        )
+        + "#chamadas",
+        "titulo_da_relacao": quadro_da_convocacao.titulo(consulta),
+        "relacao": urlencode(consulta.pares()),
+        # O cartão se recarrega sozinho depois de uma abertura: sem a relação no endereço dele, o
+        # formulário novo a perdia.
+        "consulta_do_cartao": quadro_da_convocacao.endereco("", lista_id, consulta),
+        "outra_no_recorte": outra_no_recorte,
+    }
+
+
+def _vizinhas_da_consulta(edital, vigente, consulta):
+    """As vizinhas na relação, na forma que a página dos documentos já lê."""
+    from processo_seletivo.convocacao.application.selectors import leitura_do_recorte
+
+    linhas = leitura_do_recorte(
+        edital=edital,
+        perfil_id=vigente.perfil_id,
+        marco_id=vigente.marco_id,
+        lista_id=vigente.lista_id,
+    )["linhas"]
+    _documentos_por_linha(linhas, ordem=consulta.ordem)
+    achadas = quadro_da_convocacao.vizinhas(linhas, consulta, vigente.id)
+
+    def pessoa(linha):
+        return {"convocacao": linha["convocacao"], **linha["inscricao"]} if linha else None
+
+    # A próxima **depois** desta, e depois as de antes: quem confere segue adiante.
+    a_conferir = [
+        linha
+        for linha in quadro_da_convocacao.filtrar(linhas, consulta)
+        if atendimento_da_convocacao.CONFERIR in linha["atendimento"].filtros
+        and linha["convocacao"].id != vigente.id
+    ]
+    posicao = {linha["convocacao"].id: n for n, linha in enumerate(linhas)}
+    aqui = posicao.get(vigente.id, 0)
+    a_conferir.sort(key=lambda linha: posicao[linha["convocacao"].id] < aqui)
+    return {
+        "anterior": pessoa(achadas["anterior"]),
+        "seguinte": pessoa(achadas["seguinte"]),
+        "proxima_a_conferir": pessoa(a_conferir[0] if a_conferir else None),
+        "posicao": achadas["posicao"],
+        "total": achadas["total"],
+    }
+
+
 def _contexto_dos_documentos(request, ator, edital, marco_id, convocacao):
     """O que a página dos documentos mostra — e os fragmentos dela trocam (157, FR-6514).
 
@@ -10609,7 +10887,6 @@ def _contexto_dos_documentos(request, ator, edital, marco_id, convocacao):
         ),
         "linha": linha,
         "enviada_em": envio_de(vigente),
-        "vizinhas": vizinhas,
         "primeiro_a_conferir": next(
             (
                 lido
@@ -10621,6 +10898,7 @@ def _contexto_dos_documentos(request, ator, edital, marco_id, convocacao):
         # O desfecho é da gestão (D-005): o link ao cartão da chamada, só para quem conduz.
         "pode_emitir": pode_gerir_comissao(ator, edital.processo) is not None,
         "url_da_convocacao": _volta_para_convocacao(edital.id, marco_id, lista_id),
+        **_relacao_dos_documentos(request, edital, marco_id, vigente, vizinhas),
         "raiz": raiz,
         "desfecho": desfecho,
         "inscricao": inscricao,
@@ -10942,7 +11220,7 @@ def conferir_documento_view(request, edital_id, marco_id, convocacao_id, item_id
     lista = request.POST.get("lista")
     destino = reverse(
         "interface:documentos-da-convocacao", args=[edital.id, marco_id, convocacao.id]
-    ) + (f"?{urlencode({'lista': lista})}" if lista else "")
+    ) + _consulta_do_formulario(request, lista)
     raiz = documentos_app.raiz_da_chamada(convocacao)
     if not raiz.itens_da_lista.filter(pk=item_id).exists():
         raise Http404
@@ -11155,7 +11433,7 @@ def pedir_aviso_de_pendencia_view(request, edital_id, marco_id, convocacao_id):
         lista = request.POST.get("lista")
         return redirect(
             reverse("interface:documentos-da-convocacao", args=[edital.id, marco_id, convocacao.id])
-            + (f"?{urlencode({'lista': lista})}" if lista else "")
+            + _consulta_do_formulario(request, lista)
             + "#situacao-da-convocacao"
         )
     contexto = _contexto_dos_documentos(request, ator, edital, marco_id, convocacao)
@@ -11219,7 +11497,7 @@ def convocar_view(request, edital_id, marco_id):
     # Normalizado também aqui, e não só na tela: o formulário antigo, ou forjado, chega ao comando
     # sem passar por ela — o mesmo cuidado da emissão da ordem (034, FR-499).
     lista_id = _recorte_pedido(edital, marco_id, request.POST.get("lista"))
-    destino = _volta_para_convocacao(edital_id, marco_id, lista_id)
+    destino = _volta_do_ato(request, edital_id, marco_id, lista_id)
     # **A correção pela tela (120)** chega pela mesma porta, com a convocação que corrige e a
     # assinatura da prévia que mostrou (`FR-3843`, `FR-3857`). É o mesmo ato, com a mesma
     # autorização: o ramo existe só para o portador da recusa e para o resultado (`R-005`).
@@ -11805,9 +12083,7 @@ def _serializavel(valor):
     return json.loads(json.dumps(valor, cls=DjangoJSONEncoder))
 
 
-def _gesto_da_convocacao(
-    request, edital_id, marco_id, *, acao, praticar, compor=None, ao_recusar=None, sempre=False
-):
+def _gesto_da_convocacao(request, edital_id, marco_id, *, acao, praticar, ao_recusar=None):
     """O esqueleto comum dos três gestos da `050`: autorizar, praticar, e voltar ao recorte.
 
     **`alcance_mudou` volta à tela, e a tela recalcula a prévia** (`UX-104`): quem confirmou vê o
@@ -11815,8 +12091,6 @@ def _gesto_da_convocacao(
 
     `ao_recusar(erro)` é de quem tem página própria para a recusa: devolve-a, ou `None` quando a
     recusa é a do recorte, como sempre.
-
-    `sempre` pede a conferência também sem texto digitado (211, FR-11518).
     """
     ator, edital, _ = _edital_para_classificar(request, edital_id, somente_gestao=True)
     if ator is None:
@@ -11833,22 +12107,6 @@ def _gesto_da_convocacao(
         "alcance_confirmado": request.POST.get("alcance") or "",
         "idempotency_key": request.POST.get("chave") or uuid4().hex,
     }
-    # A conferência do texto, antes do ato e depois da autorização (125, FR-3993, FR-3996).
-    if compor is not None:
-        conferencia = conferencia_do_texto.exigir(
-            request,
-            acao=acao,
-            compor=lambda: compor(
-                edital=edital,
-                perfil_id=comum["perfil_id"],
-                marco_id=marco_id,
-                lista_id=lista_id,
-            ),
-            destino=destino,
-            sempre=sempre,
-        )
-        if conferencia is not None:
-            return conferencia
     try:
         request.session["resultado_da_convocacao"] = _serializavel(praticar(**comum))
         request.session["acao_da_convocacao"] = acao
@@ -12079,54 +12337,223 @@ def _pagina_da_conferencia(
     )
 
 
-@require_http_methods(["POST"])
+@require_http_methods(["GET", "POST"])
 def nao_atendimento_dos_vencidos_view(request, edital_id, marco_id):
-    """Registra o não atendimento das convocações vencidas sem envio (050, `FR-877`, `DP-16`).
+    """A conferência do registro em lote, e o registro (050, `FR-877`; 211, FR-11518; 216, R-008).
 
-    **O primeiro clique confere, e nunca grava** (211, FR-11518), com ou sem complemento.
+    **Ler não grava nada, nem na sessão.** A página é a resposta do pedido: até a `216` ela era
+    recomposta no alto da tela da convocação, longe da lista, e deixava na sessão o nome de todas as
+    pessoas do lote. Grava só o envio com `etapa=confirmar`, com o alcance e o texto que a página
+    mostrou; e o comando reconfere o alcance sob a trava (FR-11514).
+
+    **A chave concluída vai primeiro** (FR-12147): depois do registro o grupo está vazio, e recompor
+    a conferência recusaria o duplo clique sobre um ato que aconteceu.
     """
-    from processo_seletivo.convocacao.application.fluxo import (
-        registrar_nao_atendimento_dos_vencidos,
+    from processo_seletivo.convocacao.application import fluxo
+    from processo_seletivo.processos.domain.finalizacao import ensure_processo_accepts_changes
+
+    ator, edital, _ = _edital_para_classificar(request, edital_id, somente_gestao=True)
+    if ator is None:
+        return identidade.pedir_identificacao(request)
+    dados = request.POST if request.method == "POST" else request.GET
+    lista_id = _recorte_pedido(edital, marco_id, dados.get("lista"))
+    chave = request.POST.get("chave") or uuid4().hex
+    complemento = (request.POST.get("complemento") or "").strip()
+    confirmar = request.POST.get("etapa") == "confirmar"
+
+    def registrar():
+        request.session["resultado_da_convocacao"] = _serializavel(
+            fluxo.registrar_nao_atendimento_dos_vencidos(
+                actor=ator,
+                processo_id=edital.processo_id,
+                edital_id=edital.id,
+                perfil_id=_perfil_do_marco(edital, marco_id),
+                marco_id=marco_id,
+                lista_id=lista_id,
+                alcance_confirmado=request.POST.get("alcance") or "",
+                idempotency_key=chave,
+                complemento=complemento,
+            )
+        )
+        request.session["acao_da_convocacao"] = "vencidos"
+        return redirect(_grupo_do_quadro(edital.id, marco_id, lista_id, "decidida"))
+
+    if confirmar and fluxo.gesto_ja_concluido(
+        actor=ator, chave=chave, operation=fluxo.GESTO_VENCIDOS
+    ):
+        return registrar()
+    try:
+        ensure_processo_accepts_changes(edital.processo)
+    except DomainError as erro:
+        return _pagina_do_lote(request, edital, marco_id, lista_id, None, recusa=erro)
+    lote = _conferencia_do_lote(edital, marco_id, lista_id, complemento)
+    if not lote["pessoas"]:
+        request.session["erro_da_convocacao"] = (
+            "Não há convocação vencida sem nenhum envio neste recorte."
+        )
+        return redirect(_grupo_do_quadro(edital.id, marco_id, lista_id, ""))
+    recusa, texto_mudou = None, False
+    if confirmar:
+        texto_mudou = request.POST.get("texto_conferido") != lote["resumo"]
+        # O alcance que mudou quem recusa é o comando, com a razão; o texto, a página.
+        if not texto_mudou or request.POST.get("alcance") != lote["alcance"]:
+            try:
+                return registrar()
+            except DomainError as erro:
+                recusa, texto_mudou = erro, False
+                lote = _conferencia_do_lote(edital, marco_id, lista_id, complemento)
+    return _pagina_do_lote(
+        request,
+        edital,
+        marco_id,
+        lista_id,
+        lote,
+        recusa=recusa,
+        texto_mudou=texto_mudou,
+        chave=chave,
+        complemento=complemento,
     )
 
-    def praticar(**comum):
-        return registrar_nao_atendimento_dos_vencidos(
-            **comum, complemento=request.POST.get("complemento") or ""
+
+def _grupo_do_quadro(edital_id, marco_id, lista_id, grupo):
+    return quadro_da_convocacao.endereco(
+        reverse("interface:convocacao", args=[edital_id, marco_id]),
+        lista_id,
+        quadro_da_convocacao.Consulta(grupo=grupo),
+    )
+
+
+def _conferencia_do_lote(edital, marco_id, lista_id, complemento):
+    """O que a página do lote mostra, do alcance de agora (216, FR-12141 a FR-12146).
+
+    **O que é igual para todas sobe ao resumo; o que difere fica na linha** (FR-12143): vencimento,
+    comunicação e itens pedidos, cada um pela própria conta.
+    """
+    from processo_seletivo.convocacao.application import fluxo
+    from processo_seletivo.convocacao.domain import fundamento
+    from processo_seletivo.convocacao.domain.nomes import NAO_ATENDIMENTO
+
+    previa = fluxo.previa_dos_vencidos(
+        edital=edital,
+        perfil_id=_perfil_do_marco(edital, marco_id),
+        marco_id=marco_id,
+        lista_id=lista_id,
+    )
+    pessoas = previa["linhas"]
+    texto = _texto_do_desfecho(
+        NAO_ATENDIMENTO, fundamento.com_complemento(previa["fundamento"], complemento)
+    )
+    comuns = quadro_da_convocacao.pedidos_em_comum(pessoas)
+    vencimentos = sorted({linha["convocacao"].vencimento for linha in pessoas})
+    fora = previa["fora"]
+    # Por que cada vencida não entra (211, FR-11511): "83 se decidem uma a uma" não distinguia quem
+    # enviou de quem o sistema não tem como saber.
+    casos = "; ".join(
+        f"{fora[razao]} {uma if fora[razao] == 1 else varias}"
+        for razao, uma, varias in (
+            ("enviou", "enviou algo", "enviaram algo"),
+            ("naComissao", "está à espera da comissão", "estão à espera da comissão"),
+            ("atendida", "já atendeu ao que foi pedido", "já atenderam ao que foi pedido"),
+            ("semExigencia", "nada tinha a enviar pelo GPS", "nada tinham a enviar pelo GPS"),
+            # O que a comissão disse ao convocar (214, FR-11879, FR-11882).
+            (
+                "outroMeio",
+                "foi mandada atender por outro meio",
+                "foram mandadas atender por outro meio",
+            ),
+            ("nadaAFazer", "não tinha nada a fazer", "não tinham nada a fazer"),
+            ("listaIncompleta", "tem a lista incompleta", "têm a lista incompleta"),
         )
+        if fora.get(razao)
+    )
+    frases = [
+        (len(previa["individuais"]), "se decide uma a uma", "se decidem uma a uma", "individual"),
+        (
+            fora.get("renunciaAguardando", 0),
+            "tem renúncia a registrar",
+            "têm renúncia a registrar",
+            "individual",
+        ),
+        (fora["emCurso"], "está com o prazo em curso", "estão com o prazo em curso", "em_curso"),
+        (fora["semVencimento"], "não tem vencimento", "não têm vencimento", "em_curso"),
+        (
+            fora["naoIniciado"],
+            "está com o prazo não iniciado",
+            "estão com o prazo não iniciado",
+            "nao_iniciado",
+        ),
+    ]
+    return {
+        "pessoas": pessoas,
+        "alcance": previa["assinatura"],
+        "texto": texto,
+        "resumo": conferencia_do_texto.resumo(texto, len(pessoas)),
+        "varia_o_vencimento": len(vencimentos) > 1,
+        "primeiro_vencimento": vencimentos[0] if vencimentos else None,
+        "ultimo_vencimento": vencimentos[-1] if vencimentos else None,
+        # Ao minuto, que é o que a tela diz: a chamada em lote envia uma mensagem por vez.
+        "varia_o_envio": len({x["enviadaEm"].strftime("%Y%m%d%H%M") for x in pessoas}) > 1,
+        "enviada_em": pessoas[0]["enviadaEm"] if pessoas else None,
+        **comuns,
+        "comecados": sum(1 for linha in pessoas if linha["entrega"]["comecado"]),
+        "de_fora": sum(quantas for quantas, *_ in frases),
+        "razoes_de_fora": [
+            {
+                "texto": f"{quantas} {uma if quantas == 1 else varias}",
+                "casos": casos if uma == "se decide uma a uma" else "",
+                "url": _grupo_do_quadro(edital.id, marco_id, lista_id, grupo) + "#chamadas",
+            }
+            for quantas, uma, varias, grupo in frases
+            if quantas
+        ],
+    }
 
-    def compor(**recorte):
-        from processo_seletivo.convocacao.application.fluxo import previa_dos_vencidos
-        from processo_seletivo.convocacao.domain import fundamento
-        from processo_seletivo.convocacao.domain.nomes import NAO_ATENDIMENTO
 
-        previa = previa_dos_vencidos(**recorte)
-        # **O alcance que mudou não se confere** (211, FR-11514, FR-11518): a conferência levaria a
-        # assinatura antiga, e o botão dela falharia sempre. Sem conferência, quem recusa é o
-        # comando, com a razão, e a tela volta com a relação de agora.
-        if previa["assinatura"] != (request.POST.get("alcance") or ""):
-            return None
-        pessoas = len(previa["linhas"])
-        if not pessoas:
-            return None
-        texto = _texto_do_desfecho(
-            NAO_ATENDIMENTO,
-            fundamento.com_complemento(previa["fundamento"], request.POST.get("complemento") or ""),
+def _pagina_do_lote(
+    request,
+    edital,
+    marco_id,
+    lista_id,
+    lote,
+    *,
+    recusa=None,
+    texto_mudou=False,
+    chave="",
+    complemento="",
+):
+    cancelar = _grupo_do_quadro(edital.id, marco_id, lista_id, "sem_envio")
+    for linha in (lote or {}).get("pessoas", ()):
+        linha["url_da_pessoa"] = _url_da_pessoa(
+            edital.id,
+            marco_id,
+            linha["convocacao"].id,
+            lista_id,
+            quadro_da_convocacao.Consulta(grupo="sem_envio"),
         )
-        botao = f"Registrar o não atendimento {'da' if pessoas == 1 else 'das'} {pessoas}"
-        quem = [
-            f"{linha['inscricao']['protocolo']} — {linha['inscricao']['nome']}"
-            for linha in previa["linhas"]
-        ]
-        return texto, pessoas, "Resultado registrado", botao, quem
-
-    return _gesto_da_convocacao(
-        request,
-        edital_id,
-        marco_id,
-        acao="vencidos",
-        praticar=praticar,
-        compor=compor,
-        sempre=True,
+    return marcar_como_privada(
+        render(
+            request,
+            "interface/nao_atendimento_conferir.html",
+            {
+                "processo": edital.processo,
+                "edital": edital,
+                "marco_id": marco_id,
+                "lista_id": lista_id,
+                "contexto_do_recorte": conducao_da_convocacao.contexto_do_recorte(
+                    edital, marco_id, lista_id
+                ),
+                "aqui": reverse(
+                    "interface:nao-atendimento-dos-vencidos", args=[edital.id, marco_id]
+                ),
+                "cancelar": cancelar,
+                **(lote or {"pessoas": []}),
+                "recusa": recusa.detail if recusa is not None else "",
+                "texto_mudou": texto_mudou,
+                "chave": chave,
+                "complemento": complemento,
+            },
+            status=recusa.status if recusa is not None else 422 if texto_mudou else 200,
+        )
     )
 
 
@@ -12407,7 +12834,7 @@ def desfechar_view(request, edital_id, marco_id, convocacao_id):
     if ator is None:
         return identidade.pedir_identificacao(request)
     lista_id = _identidade_ou_404(request.POST.get("lista"))
-    destino = _volta_para_convocacao(edital_id, marco_id, lista_id)
+    destino = _volta_do_ato(request, edital_id, marco_id, lista_id)
     especie = request.POST.get("especie") or ""
     # O fundamento do desfecho chega ao candidato (125, FR-3993): a conferência sempre, porque ele é
     # obrigatório. Sem espécie escolhida, a recusa é a do comando.
@@ -12511,8 +12938,8 @@ def registrar_renuncia_view(request, edital_id, marco_id, renuncia_id):
     ator, edital, _ = _edital_para_classificar(request, edital_id, somente_gestao=True)
     if ator is None:
         return identidade.pedir_identificacao(request)
-    destino = _volta_para_convocacao(
-        edital_id, marco_id, _identidade_ou_404(request.POST.get("lista"))
+    destino = _volta_do_ato(
+        request, edital_id, marco_id, _identidade_ou_404(request.POST.get("lista"))
     )
     complemento = request.POST.get("complemento") or ""
     renuncia = _renuncia_do_edital(edital, renuncia_id)
@@ -12571,8 +12998,8 @@ def tornar_renuncia_sem_efeito_view(request, edital_id, marco_id, renuncia_id):
     ator, edital, _ = _edital_para_classificar(request, edital_id, somente_gestao=True)
     if ator is None:
         return identidade.pedir_identificacao(request)
-    destino = _volta_para_convocacao(
-        edital_id, marco_id, _identidade_ou_404(request.POST.get("lista"))
+    destino = _volta_do_ato(
+        request, edital_id, marco_id, _identidade_ou_404(request.POST.get("lista"))
     )
     motivo = request.POST.get("motivo") or ""
     conferencia = conferencia_do_texto.exigir(
@@ -12623,7 +13050,7 @@ def comunicar_view(request, edital_id, marco_id, convocacao_id):
     if ator is None:
         return identidade.pedir_identificacao(request)
     lista_id = _identidade_ou_404(request.POST.get("lista"))
-    destino = _volta_para_convocacao(edital_id, marco_id, lista_id)
+    destino = _volta_do_ato(request, edital_id, marco_id, lista_id)
     try:
         request.session["resultado_da_convocacao"] = comunicar(
             actor=ator,
@@ -12706,6 +13133,28 @@ def _volta_para_convocacao(edital_id, marco_id, lista_id):
     """
     destino = reverse("interface:convocacao", args=[edital_id, marco_id])
     return f"{destino}?lista={lista_id}" if lista_id else destino
+
+
+def _volta_do_ato(request, edital_id, marco_id, lista_id):
+    """De volta à página da pessoa, quando o ato foi praticado nela; senão, à tela (216, FR-12133).
+
+    **O endereço é remontado, e nunca seguido** (R-004): o formulário leva a convocação, a relação e
+    a próxima pessoa, e as três são relidas aqui. Identidade que não existe responde 404 na página.
+    """
+    # Na correção, a recusa mora na página da pessoa: sem o campo, como numa aba antiga,
+    # a tela recarregaria sem dizer que nada foi corrigido.
+    pessoa = _identidade_ou_404(request.POST.get("pessoa") or request.POST.get("corrige"))
+    if pessoa is None:
+        return _volta_para_convocacao(edital_id, marco_id, lista_id)
+    consulta, _ = quadro_da_convocacao.ler(QueryDict(request.POST.get("relacao") or ""))
+    return _url_da_pessoa(
+        edital_id,
+        marco_id,
+        pessoa,
+        lista_id,
+        consulta,
+        proxima=_identidade_ou_404(request.POST.get("proxima")),
+    )
 
 
 def _instante_ou_none(valor):
