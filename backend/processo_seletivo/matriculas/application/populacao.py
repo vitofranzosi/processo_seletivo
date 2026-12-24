@@ -5,8 +5,8 @@ alguém escolheu e nomeou. Uma população padrão implícita faria a tela entre
 distraído, o dado pessoal de todo mundo que já passou pelo Edital.
 
 **Duas espécies, e as duas são atos que já existem no domínio**: os convocados de um marco de
-classificação, e o conjunto de um resultado divulgado. Nenhuma das duas é inventada aqui — a
-exportação **lê** (`FR-449`).
+classificação que foram aceitos (219), e o conjunto de um resultado divulgado. Nenhuma das duas é
+inventada aqui — a exportação **lê** (`FR-449`).
 
 **Cada pessoa vem com a versão do Edital sob a qual o ato que a alcançou foi praticado.** Não é
 detalhe de implementação: é o Princípio II — *"regras atuais NÃO PODEM substituir regras
@@ -22,6 +22,8 @@ arquivo: ele parece completo.
 
 from dataclasses import dataclass
 
+from django.utils import timezone
+
 from processo_seletivo.convocacao.application.renuncia import a_espera
 from processo_seletivo.convocacao.application.selectors import desfecho_de, vigentes
 from processo_seletivo.convocacao.domain import nomes as convocacao_nomes
@@ -31,9 +33,9 @@ from processo_seletivo.divulgacao.models import (
     PublicacaoResultado,
     SituacaoDivulgada,
 )
+from processo_seletivo.formalizacao.application.conjunto import aptos
 from processo_seletivo.matriculas.domain import nomes
 from processo_seletivo.ocupacao.application.efeitos import inscricoes_fora_do_perfil
-from processo_seletivo.ocupacao.domain import nomes as ocupacao_nomes
 from processo_seletivo.publicacoes.application.selectors import effective_version
 from processo_seletivo.requerimentos.application.exigencia import vigente_de
 from processo_seletivo.requerimentos.domain import disponibilidade
@@ -167,7 +169,10 @@ def _resultados_divulgados(edital) -> list:
         Populacao(
             nomes.RESULTADO,
             str(publicacao.id),
-            f"Resultado definitivo divulgado em {publicacao.publicado_em.strftime('%d/%m/%Y')}",
+            # O dia do relógio da parede: em UTC, o divulgado depois das 21h sairia com a data do
+            # dia seguinte (219, FR-12268).
+            "Resultado definitivo divulgado em "
+            f"{timezone.localtime(publicacao.publicado_em):%d/%m/%Y}",
         )
         for publicacao in PublicacaoResultado.objects.filter(
             edital=edital, natureza=Natureza.DEFINITIVA
@@ -202,112 +207,133 @@ def escolher(edital, especie: str, referencia: str) -> Populacao:
     )
 
 
-def _convocados(edital, marco_id) -> list:
-    """Quem foi chamado naquele marco e continua a caminho da matrícula.
+@dataclass(frozen=True)
+class Reparticao:
+    """A população escolhida, repartida entre quem vai no arquivo e quem não vai.
 
-    **Quem saiu não entra**, e essa é a diferença entre um recorte útil e um beco: desistência,
-    indeferimento, não atendimento, inércia e reclassificação **excluem** a pessoa do conjunto de
-    ocupantes — e quem saiu nunca vai enviar requerimento, de modo que incluí-la recusaria a geração
-    para sempre, por uma ausência que é o desfecho funcionando.
+    **Os dois lados saem da mesma leitura** (219, D-006): lidos em separado, um desfecho registrado
+    no intervalo deixaria a pessoa nos dois, ou em nenhum.
+    """
 
-    **Quem ainda não respondeu entra.** A chamada está em aberto, a pessoa ainda pode declarar, e é
-    justamente sobre ela que a `FR-435` fala: a recusa a nomeia, e quem conduz decide se espera ou
-    se registra o desfecho.
+    #: `[Alcancado]`, por protocolo.
+    alcancados: tuple
+    #: `[(protocolo, razão)]`, por protocolo.
+    de_fora: tuple
+
+
+def repartir(edital, populacao: Populacao) -> Reparticao:
+    """Quem vai no arquivo, com a versão do ato que alcançou cada um, e quem fica de fora.
+
+    A ordem daqui **não** é a do arquivo — essa é decidida em `exportar.py` (`FR-446`) —, mas ela
+    precisa ser estável para que a recusa nomeie quem falta sempre na mesma ordem.
+    """
+    if populacao.especie == nomes.CONVOCACAO:
+        alcancados, de_fora = _repartir_convocados(edital, populacao.referencia)
+    else:
+        alcancados, de_fora = _repartir_classificados(edital, populacao)
+    return Reparticao(
+        tuple(sorted(alcancados, key=lambda alcancado: alcancado.inscricao.protocolo)),
+        tuple(sorted(de_fora)),
+    )
+
+
+def _repartir_convocados(edital, marco_id):
+    """Só quem foi **aceito**, pela mesma leitura que decide o pacote de documentos (219, FR-12260).
+
+    **A regra não se repete aqui, e é de propósito** (219, D-001): `aptos` é o seletor da
+    formalização, e chamá-lo é o que impede a planilha e o pacote do mesmo certame de levarem
+    pessoas diferentes. Esta função já teve uma definição própria, em que quem ainda não havia
+    respondido entrava; ela é anterior à conferência de documentos, e mandava ao Registro Acadêmico
+    gente que ninguém tinha aceitado.
+
+    **Quem está em aberto não entra, e também não recusa a geração** (FR-12261): a `FR-435` cobra o
+    requerimento de quem vai no arquivo.
+
+    **Quem saiu do certame não é listado** entre os de fora: a desistência, o indeferimento e o não
+    atendimento são desfechos funcionando, e não algo que falte a quem exporta resolver.
 
     **Só as vigentes**: correção é sucessão, e a convocação sucedida continua legível no histórico
     sem entrar duas vezes no arquivo.
     """
-    convocacoes = Convocacao.objects.filter(edital=edital, marco_id=marco_id).prefetch_related(
-        "desfechos", "sucessoras"
-    )
-    conjunto = {}
-    for convocacao in vigentes(convocacoes):
-        desfecho = desfecho_de(convocacao)
-        if desfecho is not None:
-            efeito = convocacao_nomes.EFEITO_POR_DESFECHO.get(desfecho.especie)
-            if efeito == ocupacao_nomes.EFEITO_EXCLUSAO:
-                continue
-        conjunto[convocacao.inscricao_id] = convocacao
-    return list(conjunto.values())
-
-
-def alcancados_de(edital, populacao: Populacao) -> list:
-    """As pessoas da população, cada uma com a versão do ato que a alcançou.
-
-    A ordem daqui **não** é a do arquivo — essa é decidida em `exportar.py` (`FR-446`) —, mas ela
-    precisa ser estável para que a recusa nomeie quem falta sempre na mesma ordem.
-
-    **Do resultado entra quem foi classificado.** `SEM_POSICAO` é a situação de quem o ato
-    considerou e **não** posicionou: ele está na publicação porque tem direito de ler a própria
-    situação, e não porque vai se matricular. Exportá-lo mandaria ao Registro Acadêmico gente que
-    o certame não selecionou.
-
-    **E sai quem desistiu do curso depois da publicação** (208, FR-11263). O resultado não olha
-    desfecho, e a classificação dele não muda; mas o arquivo é para matricular, e quem desistiu não
-    vai. O mesmo com quem renunciou no portal e a comissão ainda não registrou (FR-11236).
-    `quem_ficou_de_fora` diz quem são, para a tela não encolher o conjunto em silêncio.
-    """
-    if populacao.especie == nomes.CONVOCACAO:
-        convocados = _convocados(edital, populacao.referencia)
-        renunciaram = a_espera([convocacao.inscricao_id for convocacao in convocados])
-        alcancados = [
+    do_marco = {}
+    for convocacao in vigentes(
+        Convocacao.objects.filter(edital=edital, marco_id=marco_id)
+        .select_related("inscricao")
+        .prefetch_related("desfechos", "sucessoras")
+    ):
+        do_marco.setdefault(convocacao.inscricao_id, []).append(convocacao)
+    # Sem definição de documentos, `aptos` devolve as pessoas e não lê documento nenhum.
+    valem = {
+        pessoa.convocacao_id
+        for pessoa in aptos(
+            edital, definicao=None, inscricoes=list(do_marco), com_exportacoes=False
+        )
+    }
+    renunciaram = a_espera(list(do_marco))
+    alcancados, de_fora = [], []
+    for inscricao_id, convocacoes in do_marco.items():
+        aceita = next((c for c in convocacoes if str(c.id) in valem), None)
+        if aceita is not None:
             # A versão que **aquela chamada** citou. Duas convocações do mesmo marco podem citar
             # versões diferentes, quando uma Retificação acontece entre elas — e cada pessoa é
             # exportada sob a norma que a alcançou.
-            Alcancado(convocacao.inscricao, str(convocacao.versao_id))
-            for convocacao in convocados
-            if convocacao.inscricao_id not in renunciaram
-        ]
-    else:
-        publicacao = PublicacaoResultado.objects.select_related("ato").get(pk=populacao.referencia)
-        # A versão do **ato de ordenação** que a publicação divulgou: é a norma sob a qual a ordem
-        # foi constituída, e é ela que diz o que cada Perfil e cada Modalidade eram naquele dia.
-        versao_id = str(publicacao.ato.versao_id)
-        classificadas = _classificadas(populacao)
-        fora = inscricoes_fora_do_perfil(edital=edital)
-        renunciaram = a_espera([inscricao.id for inscricao in classificadas])
-        alcancados = [
-            Alcancado(inscricao, versao_id)
-            for inscricao in classificadas
-            if inscricao.id not in fora and inscricao.id not in renunciaram
-        ]
-    return sorted(alcancados, key=lambda alcancado: alcancado.inscricao.protocolo)
+            alcancados.append(Alcancado(aceita.inscricao, str(aceita.versao_id)))
+            continue
+        especies = [getattr(desfecho_de(c), "especie", None) for c in convocacoes]
+        aberta = None in especies
+        if not aberta and not set(especies) & set(convocacao_nomes.DESFECHOS_QUE_INCLUEM):
+            continue
+        if inscricao_id in renunciaram:
+            razao = nomes.RENUNCIA_A_ESPERA
+        elif aberta:
+            razao = nomes.SEM_DECISAO
+        else:
+            razao = nomes.ACEITE_SUPERADO
+        de_fora.append((convocacoes[0].inscricao.protocolo, razao))
+    return alcancados, de_fora
 
 
-def _classificadas(populacao):
-    return [
+def _repartir_classificados(edital, populacao):
+    """Quem o resultado **classificou**, menos quem desistiu depois dele (208, FR-11263).
+
+    `SEM_POSICAO` é a situação de quem o ato considerou e **não** posicionou: ele está na publicação
+    porque tem direito de ler a própria situação, e não porque vai se matricular. Exportá-lo
+    mandaria ao Registro Acadêmico gente que o certame não selecionou.
+
+    O resultado não olha desfecho, e a classificação dele não muda; mas o arquivo é para matricular,
+    e quem desistiu não vai. O mesmo com quem renunciou no portal e a comissão ainda não registrou
+    (FR-11236). A `219` não muda esta população (FR-12267 dela).
+    """
+    publicacao = PublicacaoResultado.objects.select_related("ato").get(pk=populacao.referencia)
+    # A versão do **ato de ordenação** que a publicação divulgou: é a norma sob a qual a ordem foi
+    # constituída, e é ela que diz o que cada Perfil e cada Modalidade eram naquele dia.
+    versao_id = str(publicacao.ato.versao_id)
+    classificadas = [
         situacao.inscricao
         for situacao in SituacaoDivulgada.objects.filter(
             publicacao_id=populacao.referencia,
             situacao=SituacaoDivulgada.Situacao.CLASSIFICADA,
         ).select_related("inscricao")
     ]
+    desistiram = inscricoes_fora_do_perfil(edital=edital)
+    renunciaram = a_espera([inscricao.id for inscricao in classificadas])
+    alcancados, de_fora = [], []
+    for inscricao in classificadas:
+        if inscricao.id in desistiram:
+            de_fora.append((inscricao.protocolo, nomes.DESISTENCIA))
+        elif inscricao.id in renunciaram:
+            de_fora.append((inscricao.protocolo, nomes.RENUNCIA_A_ESPERA))
+        else:
+            alcancados.append(Alcancado(inscricao, versao_id))
+    return alcancados, de_fora
 
 
-def quem_ficou_de_fora(edital, populacao: Populacao) -> list:
-    """`[(protocolo, razão)]` de quem a população tem e o arquivo não leva (208, FR-11263).
-
-    A desistência só se diz na do **resultado**, que é publicada e fixa: a dos convocados já se
-    define por quem continua a caminho da matrícula. A renúncia à espera se diz nas duas, porque
-    falta um ato da comissão para ela virar desistência.
-    """
-    if populacao.especie == nomes.CONVOCACAO:
-        inscricoes = [c.inscricao for c in _convocados(edital, populacao.referencia)]
-        fora = {}
-    else:
-        inscricoes = _classificadas(populacao)
-        fora = inscricoes_fora_do_perfil(edital=edital)
-    renunciaram = a_espera([inscricao.id for inscricao in inscricoes])
-    return sorted(
-        (
-            inscricao.protocolo,
-            "desistiu da vaga neste curso"
-            if inscricao.id in fora
-            else "renúncia à vaga à espera de registro",
-        )
-        for inscricao in inscricoes
-        if inscricao.id in fora or inscricao.id in renunciaram
-    )
+def por_razao(de_fora) -> list:
+    """`[(razão, [protocolos])]`: a tela agrupa, porque há certames com dezenas em aberto."""
+    grupos = {}
+    for protocolo, razao in de_fora:
+        grupos.setdefault(razao, []).append(protocolo)
+    return sorted(grupos.items())
 
 
 @dataclass(frozen=True)
@@ -336,7 +362,9 @@ def declaracoes_de(alcancados) -> Declaracoes:
     return Declaracoes(por_inscricao, tuple(faltando))
 
 
-def exigir_completude(populacao: Populacao, alcancados, declaracoes: Declaracoes) -> None:
+def exigir_completude(
+    populacao: Populacao, alcancados, declaracoes: Declaracoes, de_fora=()
+) -> None:
     """Recusa a geração quando falta gente ou falta declaração (`FR-435`, `UX-061`).
 
     **A recusa diz o que falta e de quem**, nunca *"não foi possível gerar"*: quem conduz precisa
@@ -344,7 +372,19 @@ def exigir_completude(populacao: Populacao, alcancados, declaracoes: Declaracoes
 
     **População vazia recusa em vez de gerar um arquivo de zero linhas** (§9, *Edge Cases*). Um
     arquivo vazio parece um arquivo pronto, e alguém o importaria antes de perceber.
+
+    **Vazia porque ninguém foi aceito ainda é outra coisa** (219, FR-12265): há gente, e o que falta
+    é a decisão. A recusa diz quem está de fora e por quê.
     """
+    if not alcancados and de_fora:
+        grupos = "; ".join(
+            f"{', '.join(protocolos)} ({razao})" for razao, protocolos in por_razao(de_fora)
+        )
+        raise DomainError(
+            nomes.POPULACAO_VAZIA,
+            f"Ninguém de «{populacao.rotulo}» pode ir no arquivo agora. Ficaram de fora: {grupos}.",
+            422,
+        )
     if not alcancados:
         raise DomainError(
             nomes.POPULACAO_VAZIA,

@@ -63,6 +63,8 @@ amostra (`D-006`) — com `COD_CURSO`, `COD_TURNO` e `COD_POLO` vazias.
    que **declara o Requerimento de Matrícula**: num certame de servidores ou bolsistas ela não
    existe (`029`, `D-002`).
 2. Escolher a população — os convocados de um marco, ou um resultado **definitivo e vigente**.
+   Dos convocados, só quem foi **aceito** vai no arquivo (`219`): na demonstração, registre antes o
+   aceite da convocada, na página da convocação.
    **Não há padrão implícito**: sem escolher, o botão não gera. Preliminar e publicação já
    corrigida não aparecem na lista.
 3. Baixar.
@@ -72,7 +74,7 @@ amostra (`D-006`) — com `COD_CURSO`, `COD_TURNO` e `COD_POLO` vazias.
 - uma aba só, chamada `Import_ModeloCefor`
 - 34 cabeçalhos em `A1:AH1`, com `ENDEREÇO` e `NÚMERO` **acentuados**
 - dados a partir da linha 2, **sem** linha de exemplo
-- uma linha por convocado, e nenhuma linha artificial
+- uma linha por convocado **aceito**, e nenhuma linha artificial
 
 ---
 
@@ -111,8 +113,9 @@ o que impede o número de viajar sem etiqueta.
 
 | Tentativa | Esperado |
 |---|---|
-| População com alguém **sem requerimento enviado** | recusa, **nomeando quem falta** |
-| População com um **rascunho** | ele não entra; a recusa diz que ninguém declarou aquilo |
+| População com alguém **aceito** e **sem requerimento enviado** | recusa, **nomeando quem falta** |
+| População em que **ninguém foi aceito** ainda | recusa, dizendo quem está sem decisão (`219`) |
+| População com um aceito que só tem **rascunho** | ele não entra; a recusa diz que ninguém declarou aquilo |
 | Edital que **não exige** requerimento | a opção não aparece no menu; pelo endereço, recusa dizendo que o certame não pede requerimento |
 | Modalidade com `code` desconhecido | recusa, nomeando **o código e o Edital**; a grafia publicada não é reescrita |
 | Resultado **preliminar** escolhido | não é oferecido, e colar o identificador também é recusado |

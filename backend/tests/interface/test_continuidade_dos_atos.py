@@ -167,6 +167,10 @@ INVENTARIO = {
     "relatorio-consolidado-pdf": (FORA, FORA_ARQUIVO),
     "kit-de-divulgacao-exportar": (FORA, FORA_ARQUIVO),
     "exportar-matriculas": (FORA, FORA_ARQUIVO),
+    "formalizacao-edital": (
+        FORA,
+        "a busca do setor, por POST para o nome não ir ao endereço (218); não é ato, e nada grava",
+    ),
     "formalizacao-verificar": (FORA, FORA_ARQUIVO),
     "formalizacao-baixar": (FORA, FORA_ARQUIVO),
     "formalizacao-exportar-pessoa": (FORA, FORA_ARQUIVO),

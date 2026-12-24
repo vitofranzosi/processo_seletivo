@@ -32,8 +32,10 @@ from tests.fixtures.formalizacao import (
     convocar_direto,
     definir_documentos,
     designar_direto,
+    gerar_pacote,
     inscrever,
     montar_cenario_da_formalizacao,
+    tirar_a_aptidao,
     tornar_apta,
 )
 from tests.interface.conftest import identificar
@@ -84,14 +86,28 @@ def test_a_pagina_e_a_verificacao_nao_consultam_por_pessoa(
     def verificar():
         exportar.verificar(RUI, edital_id=cenario.edital.id, alcance=nomes.RECORTE)
 
+    # A da pessoa lê o alcance inteiro para a vizinhança (218, FR-12259, SC-5928).
+    da_pessoa = reverse(
+        "interface:formalizacao-pessoa",
+        args=[cenario.edital.id, cenario.inscricoes_aptas[0].id],
+    )
+
+    def ler_a_pessoa():
+        assert client.get(da_pessoa).status_code == 200
+
+    # Uma pessoa já exportada e outra que deixou de ser apta: as duas leituras a mais da `218`.
+    primeira, segunda = cenario.aptas[:2]
+    gerar_pacote(cenario.edital, primeira[0], segunda[0])
+    tirar_a_aptidao(cenario.edital, gestor, segunda[1])
+
     ler_a_pagina()
-    poucas = (_consultas(ler_a_pagina), _consultas(verificar))
+    medidas = {"a página": ler_a_pagina, "a verificação": verificar, "a da pessoa": ler_a_pessoa}
+    poucas = {nome: _consultas(medir) for nome, medir in medidas.items()}
 
     _mais_aptas(cenario, gestor, 40, desde=100)
-    muitas = (_consultas(ler_a_pagina), _consultas(verificar))
-
-    assert muitas[0] <= poucas[0] + 2, f"a página foi de {poucas[0]} a {muitas[0]} consultas"
-    assert muitas[1] <= poucas[1] + 2, f"a verificação foi de {poucas[1]} a {muitas[1]} consultas"
+    for nome, medir in medidas.items():
+        muitas = _consultas(medir)
+        assert muitas <= poucas[nome] + 2, f"{nome} foi de {poucas[nome]} a {muitas} consultas"
 
 
 def test_o_cenario_a_verifica_e_monta_em_menos_de_30_segundos_cada(

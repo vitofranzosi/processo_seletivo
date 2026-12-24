@@ -834,10 +834,14 @@ def identificar(request):
             identidade.identificar(request, subject=subject, papeis=papeis)
             # O destino pedido antes da identificação, se for da gestão (`FR-1696`); senão, o
             # lugar de sempre.
-            return redirect(
-                proximo
-                or (reverse("interface:lista") if papeis else reverse("interface:minhas-etapas"))
-            )
+            if proximo is None:
+                from processo_seletivo.interface.views_formalizacao import destino_da_entrada
+
+                proximo = destino_da_entrada(
+                    identidade.ator_da_sessao(request),
+                    reverse("interface:lista") if papeis else reverse("interface:minhas-etapas"),
+                )
+            return redirect(proximo)
         return _escolha_de_identidade(request, proximo=proximo, erro=True, status=422)
     ator = identidade.ator_da_sessao(request)
     nome = identidade.nome_do_ator(request, ator) if ator else ""
@@ -956,7 +960,12 @@ def retorno_institucional(request):
                 403,
             )
         raise _recusa_da_entrada()
-    return redirect(ida.get("proximo") or reverse("interface:lista"))
+    from processo_seletivo.interface.views_formalizacao import destino_da_entrada
+
+    return redirect(
+        ida.get("proximo")
+        or destino_da_entrada(identidade.ator_da_sessao(request), reverse("interface:lista"))
+    )
 
 
 def _suspensa(autenticada):
@@ -10134,7 +10143,7 @@ def _como_atende_no_cartao(resposta):
     }.get(getattr(atendimento, "forma", ""), "")
 
 
-def _desfechos_por_linha(linhas, *, ocupando, agora):
+def _desfechos_por_linha(linhas, *, ocupando, agora, noutra_lista=None):
     """O que o seletor do desfecho oferece e o que a nota diz, por linha (152, FR-5835 a FR-5840).
 
     **A verificação é a do comando** (FR-5838): os predicados de `desfechos_cabiveis`, que as
@@ -10153,6 +10162,7 @@ def _desfechos_por_linha(linhas, *, ocupando, agora):
     rotulos = dict(DesfechoDaConvocacao._meta.get_field("especie").choices)
     for linha in linhas:
         convocacao = linha["convocacao"]
+        noutra = (noutra_lista or {}).get(chave_da_inscricao(convocacao.inscricao_id))
         cabem, ainda_nao = desfechos_cabiveis.cabiveis(
             especie_da_chamada=convocacao.especie,
             enviado_em=linha["enviadaEm"],
@@ -10163,6 +10173,7 @@ def _desfechos_por_linha(linhas, *, ocupando, agora):
             tem_atestado=bool(linha["atestados"]),
             pendentes=(linha["documentos"].pendencias_para_incluir if linha["documentos"] else []),
             resposta=linha["resposta"],
+            noutra=noutra if noutra is not None and noutra.aceita else None,
         )
         linha["desfechos"] = {
             "cabem": [(especie, rotulos[especie]) for especie in cabem],
@@ -10408,7 +10419,12 @@ def _contexto_da_conducao(request, ator, edital, marco_id, lista_id, perfil_id, 
     _com_a_recusa_do_recebimento(
         leitura["linhas"], request.session.pop("recusa_do_recebimento", None)
     )
-    _desfechos_por_linha(leitura["linhas"], ocupando=leitura["ocupando"], agora=agora)
+    _desfechos_por_linha(
+        leitura["linhas"],
+        ocupando=leitura["ocupando"],
+        agora=agora,
+        noutra_lista=leitura["noutraLista"],
+    )
     recusa_da_correcao = request.session.pop("recusa_da_correcao", None)
     # **As prévias dos gestos da `050` saem da mesma leitura**, e não de três: o que a tela mostra
     # e o que cada gesto alcançaria são a mesma fotografia do recorte (`FR-888`).
@@ -12236,7 +12252,16 @@ def _fila_com_especie(leitura):
         }
         for pessoa in leitura["fila"]
     ]
-    return {"fila_rotulada": fila, "especies_na_fila": {pessoa["especie"] for pessoa in fila}}
+    # Quem outra lista do curso já chamou fica na fila, e fora do seletor (223, UX-3801).
+    chamaveis = [pessoa for pessoa in fila if not pessoa["noutra_lista"]]
+    return {
+        "fila_rotulada": fila,
+        "fila_chamavel": chamaveis,
+        "especies_na_fila": {pessoa["especie"] for pessoa in chamaveis},
+        "regularizaveis_chamaveis": [
+            pessoa for pessoa in leitura["regularizaveis"] if not pessoa["noutra_lista"]
+        ],
+    }
 
 
 def _serializavel(valor):

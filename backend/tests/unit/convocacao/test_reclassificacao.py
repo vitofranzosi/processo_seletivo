@@ -87,13 +87,18 @@ class TestARecusaAntesDoEsgotamento:
     compareceu passaria à frente de quem estava esperando, e ela viraria vantagem.
     """
 
-    def recusar(self, *, inscricao, fila_atual, reclassificados):
+    def recusar(self, *, inscricao, fila_atual, reclassificados, noutra_lista=()):
         from processo_seletivo.convocacao.application.convocar import (
             _recusar_reclassificado_antes_do_esgotamento,
         )
 
         _recusar_reclassificado_antes_do_esgotamento(
-            {"fila": fila_atual, "reclassificados": reclassificados}, inscricao=inscricao
+            {
+                "fila": fila_atual,
+                "reclassificados": reclassificados,
+                "noutraLista": dict.fromkeys(noutra_lista),
+            },
+            inscricao=inscricao,
         )
 
     def test_com_gente_ainda_nao_chamada_a_recusa_dispara(self):
@@ -107,6 +112,12 @@ class TestARecusaAntesDoEsgotamento:
 
     def test_esgotados_os_demais_ele_passa(self):
         self.recusar(inscricao="p1", fila_atual=["p1"], reclassificados={"p1"})
+
+    def test_quem_outra_lista_ja_chamou_nao_prende_a_vez(self):
+        """Ela não pode ser chamada por esta lista, e esperá-la prenderia a vaga (223)."""
+        self.recusar(
+            inscricao="p1", fila_atual=["p2", "p1"], reclassificados={"p1"}, noutra_lista={"p2"}
+        )
 
     def test_quem_nao_foi_reclassificado_nao_passa_por_esta_recusa(self):
         self.recusar(inscricao="p2", fila_atual=["p2", "p3", "p1"], reclassificados={"p1"})

@@ -78,12 +78,6 @@
       "texto": "https://mooc.cefor.ifes.edu.br/moodle/enrol/index.php?id=548",
       "especie": "substituir",
       "motivo": "endereço do MOOC do Cefor"
-    },
-    {
-      "elemento": "sections/key=classificacao/content",
-      "texto": "Moodle 4 para Educadores",
-      "especie": "substituir",
-      "motivo": "curso do Cefor citado no terceiro critério de desempate do texto, que o GPS não representa"
     }
   ],
   "anexos_esperados": [

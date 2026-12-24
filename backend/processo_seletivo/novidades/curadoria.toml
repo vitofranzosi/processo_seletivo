@@ -140,8 +140,8 @@ motivo = "O Guia do GPS entrou com o catálogo vazio: a página e o passo a pass
 prs = [671]
 
 [[sem_nota]]
-motivo = "Só testes: nada muda para quem usa."
-prs = [674, 680]
+motivo = "Só testes, ou um estudo com o teste que o reproduz: nada muda para quem usa."
+prs = [674, 680, 731]
 
 [[sem_nota]]
 motivo = "Registro de uma decisão sobre a suspensão das inscrições, com comentários e testes: o comportamento é o que já valia."
@@ -149,7 +149,7 @@ prs = [678]
 
 [[sem_nota]]
 motivo = "A Visão do Sistema e as notas das próprias Novidades: a nota de cada capacidade cita o PR do código, e a página já diz o que mudou."
-prs = [681, 683]
+prs = [681, 683, 698, 699, 703, 707, 715, 716, 718, 720, 728]
 
 [[sem_nota]]
 motivo = "Operação do servidor: a verificação de prontidão acusa a falta do volume de arquivos, e o manual de implantação foi corrigido. Quem opera o GPS não vê diferença."

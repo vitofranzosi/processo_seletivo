@@ -5,6 +5,7 @@ Que o derivado submete sem impedimento desta spec é da verificação de todo mo
 """
 
 import json
+import re
 
 import pytest
 
@@ -19,12 +20,13 @@ from processo_seletivo.publicacoes.domain.vocabulario_da_regra import (
 
 SORTEIO = "ingresso-por-sorteio-sem-reserva"
 SORTEIO_COM_RESERVA = "ingresso-por-sorteio-com-reserva"
+TITULOS = "ingresso-por-titulos-com-reserva"
 CHAMADA = "chamada-publica-por-sorteio"
 CADASTRO = "cadastro-de-reserva-por-titulos-com-reserva-de-vagas"
 
 MAPA = {
     CHAMADA: (ATENDE_PESSOALMENTE, "Entregar os documentos pessoalmente."),
-    "ingresso-por-titulos-com-reserva": (NADA_A_FAZER, "Você não precisa fazer nada."),
+    TITULOS: (NADA_A_FAZER, "Você não precisa fazer nada."),
     SORTEIO: (NADA_A_FAZER, "Você não precisa fazer nada."),
     SORTEIO_COM_RESERVA: (NADA_A_FAZER, "Você não precisa fazer nada."),
     CADASTRO: (A_COMISSAO_DIZ, "O que a comissão escrever"),
@@ -70,6 +72,63 @@ def test_a_regularizacao_se_conta_da_publicacao(chave):
     assert "recebimento do e-mail" not in corrido
 
 
+@pytest.mark.parametrize(
+    ("chave", "onde"),
+    [(SORTEIO, "nesta seção"), (SORTEIO_COM_RESERVA, "na seção sobre a matrícula")],
+)
+def test_quem_regulariza_e_a_excecao_do_nada_a_fazer(chave, onde):
+    """AT-7: o documento diz *nenhuma providência*, e a exceção vem na frase seguinte."""
+    (convocacao,) = [s for s in conteudo(chave)["sections"] if s["key"] == "convocacao"]
+    assert convocacao["content"].startswith(
+        "A exceção é quem for convocado para regularizar a matrícula indeferida"
+    )
+    assert f"no prazo indicado {onde}." in convocacao["content"]
+
+
+@pytest.mark.parametrize("chave", [SORTEIO, SORTEIO_COM_RESERVA, TITULOS])
+def test_o_comprovante_da_graduacao_tem_para_onde_ir(chave):
+    """AT-8 e AT-9: o destino do comprovante, sem a frase que proibia todo envio por e-mail."""
+    (inscricao,) = [s for s in conteudo(chave)["sections"] if s["key"] == "inscricao"]
+    texto = inscricao["content"]
+    assert "após o início do curso, para a Secretaria Acadêmica, pelo e-mail" in texto
+    assert "documentos via e-mail" not in texto
+
+
+#: A remissão pela numeração do edital de referência: "item 5.4", "itens 5.2 e 6", "(5.14)".
+REMISSAO_DE_FORA = re.compile(r"\b(?:sub)?ite(?:m|ns)\s+\d|\(\d{1,2}\.\d{1,2}\)", re.IGNORECASE)
+
+
+@pytest.mark.parametrize("chave", MAPA)
+def test_nenhum_modelo_cita_item_do_edital_de_referencia(chave):
+    """AT-10: o documento do GPS numera de outro modo, e o número muda com cada Edital derivado."""
+    corrido = json.dumps(conteudo(chave), ensure_ascii=False)
+    assert REMISSAO_DE_FORA.findall(corrido) == []
+
+
+@pytest.mark.parametrize("chave", [SORTEIO_COM_RESERVA, TITULOS])
+def test_o_candidato_indigena_le_quais_documentos_entrega(chave):
+    """AT-11: não entregá-los indefere a autodeclaração, e o texto não dizia quais eram."""
+    (secao,) = [s for s in conteudo(chave)["sections"] if s["key"] == "verificacao-autodeclaracao"]
+    assert "I. Declaração de sua respectiva comunidade" in secao["content"]
+    assert "II. Declaração da Fundação Nacional dos Povos Indígenas (Funai)" in secao["content"]
+
+
+@pytest.mark.parametrize("chave", MAPA)
+def test_nenhum_modelo_contradiz_como_o_portal_recebe_a_inscricao(chave):
+    """AT-13: um campo por documento, entrada por código, e nome de arquivo que ninguém confere."""
+    lido = conteudo(chave)
+    corrido = json.dumps([lido["sections"], lido["documentRequirements"]], ensure_ascii=False)
+    for dito in ("Gov.Br", "único arquivo", "arquivo único", "nome do arquivo", "mesmo arquivo"):
+        assert dito not in corrido, dito
+
+
+def test_o_limite_de_especializacoes_simultaneas_e_um_so():
+    """AT-13: a alínea e o inciso davam limites diferentes; vale um curso (usuário, 24/12)."""
+    corrido = json.dumps(conteudo(SORTEIO_COM_RESERVA)["sections"], ensure_ascii=False)
+    assert corrido.count("em mais de um curso de pós-graduação do tipo especialização") == 2
+    assert "mais de dois cursos de pós-graduação" not in corrido
+
+
 def test_o_certificado_do_cadastro_aproveita_o_da_inscricao():
     pedidos = documentos(CADASTRO)
     da_inscricao = pedidos["certificado-da-formacao-de-mediadores-na-inscricao"]
@@ -91,6 +150,7 @@ def test_a_versao_anterior_fica_e_so_muda_o_que_o_registro_diz():
         assert {c for c in antes if antes[c] != atual[c]} <= {
             "callVenue",
             "profiles",
+            "schedule",
             "documentRequirements",
             "sections",
         }
@@ -98,4 +158,5 @@ def test_a_versao_anterior_fica_e_so_muda_o_que_o_registro_diz():
             assert {c for c in velho if velho[c] != novo[c]} <= {
                 "callAttendance",
                 "callAttendanceEventId",
+                "requirements",
             }

@@ -15,7 +15,13 @@ URL, e as URLs levam só identificadores opacos (FR-3703).
 
 **Visualizar é a ação primária** (FR-3677): `inline`, sem cache, com a cópia verificada da `009`.
 Baixar é secundária e individual, com o nome `‹protocolo›-‹requisito›.pdf`, nunca o nome enviado.
+
+**Desde a `218`, a página é um quadro**: o que falta exportar, o que já saiu e quem deixou de ser
+apto depois de exportado. A situação de cada pessoa vem de `formalizacao/application/situacao.py`, e
+o desenho, de `quadro_da_formalizacao.py`. Cada pessoa tem página própria, com o leitor ao lado.
 """
+
+import re
 
 from django.db import transaction
 from django.http import FileResponse, Http404
@@ -28,7 +34,16 @@ from processo_seletivo.comissoes.domain.autorizacao import (
     BASES_DA_GESTAO_DA_COMISSAO,
     pode_gerir_comissao,
 )
-from processo_seletivo.formalizacao.application import conjunto, definir, designar, exportar
+from processo_seletivo.comissoes.domain.funcoes import Funcao
+from processo_seletivo.comissoes.models import MembroComissao
+from processo_seletivo.formalizacao.application import (
+    conjunto,
+    definir,
+    designar,
+    disponibilizar,
+    exportar,
+    situacao,
+)
 from processo_seletivo.formalizacao.domain import caminhos, nomes
 from processo_seletivo.formalizacao.domain.autorizacao import (
     designacoes_vigentes,
@@ -36,8 +51,13 @@ from processo_seletivo.formalizacao.domain.autorizacao import (
     pode_acessar,
     pode_designar,
 )
+from processo_seletivo.formalizacao.models import (
+    DesignacaoParaFormalizacao,
+    ExportacaoDeFormalizacao,
+)
 from processo_seletivo.inscricoes.models import Inscricao
 from processo_seletivo.interface import continuidade, identidade
+from processo_seletivo.interface import quadro_da_formalizacao as quadros
 from processo_seletivo.portal.arquivos import ArquivoIndisponivel, copia_verificada
 from processo_seletivo.processos.models import Edital
 from processo_seletivo.seguranca.application.authorization import (
@@ -67,33 +87,110 @@ def _correlacao(request, sufixo):
 # ---------------------------------------------------------------------------
 
 
-@require_http_methods(["GET"])
-def lista(request):
-    """Os Editais com designação vigente do ator, e só eles (FR-3675)."""
-    ator = _ator(request)
-    if ator is None:
-        return identidade.pedir_identificacao(request)
-    exigir_o_papel(ator)
-    designacoes = list(
+def _designacoes_do_ator(ator):
+    return list(
         designacoes_vigentes(pessoa=ator.subject)
         .filter(edital__institution_scope=ator.institution_scope)
         .select_related("edital")
         .order_by("-edital__year", "edital__number")
     )
+
+
+def _leitura_da_designacao(designacao, **kwargs):
+    """A situação das pessoas que esta designação alcança, e de nenhuma outra (FR-12206)."""
+    return situacao.ler(
+        designacao.edital,
+        definicao=definir.vigente(designacao.edital),
+        perfis=list(designacao.perfis) or None,
+        **kwargs,
+    )
+
+
+def _ultima_revogacao(ator):
+    """Quando a última designação desta pessoa foi revogada, ou `None` (FR-12255)."""
+    return (
+        DesignacaoParaFormalizacao.objects.filter(
+            pessoa=ator.subject,
+            edital__institution_scope=ator.institution_scope,
+            revogacao__isnull=False,
+        )
+        .order_by("-revogacao__revogado_em")
+        .values_list("revogacao__revogado_em", flat=True)
+        .first()
+    )
+
+
+@require_http_methods(["GET"])
+def lista(request):
+    """Os Editais com designação vigente do ator, e quanto há a exportar em cada um (FR-12243)."""
+    ator = _ator(request)
+    if ator is None:
+        return identidade.pedir_identificacao(request)
+    exigir_o_papel(ator)
+    designacoes = _designacoes_do_ator(ator)
     # As versões de todos os Editais numa consulta só, e não uma por linha.
     definir.guardar_conteudos([designacao.edital for designacao in designacoes])
     linhas = []
     for designacao in designacoes:
         perfis = {p.id: p.nome for p in definir.perfis_do_edital(designacao.edital)}
+        leitura = _leitura_da_designacao(designacao, com_autores=False)
         linhas.append(
             {
                 "edital": designacao.edital,
                 "perfis": [perfis.get(str(p), "Perfil") for p in designacao.perfis],
+                "a_exportar": leitura.quantas(situacao.A_EXPORTAR),
+                "deixaram": leitura.quantas(situacao.DEIXARAM),
+                "url": quadros.endereco(designacao.edital),
+                "url_de_quem_saiu": quadros.endereco(
+                    designacao.edital, grupo=situacao.DEIXARAM, ancora="#relacao"
+                ),
             }
         )
     return marcar_como_privada(
-        render(request, "interface/formalizacao_lista.html", {"linhas": linhas})
+        render(
+            request,
+            "interface/formalizacao_lista.html",
+            {
+                "linhas": linhas,
+                "revogada_em": None if linhas else _ultima_revogacao(ator),
+            },
+        )
     )
+
+
+def tem_trabalho_do_setor(ator):
+    """Se há atividade desta pessoa na formalização: alguém a exportar, ou que saiu há pouco.
+
+    **Só nos Editais que "Minhas atividades" lê**: é para lá que se manda quem tem trabalho, e um
+    Edital que ela não mostra levaria a pessoa a uma página que diz não haver nada.
+    """
+    from processo_seletivo.interface.prefiltros import editais_designados
+
+    if ator is None or not ator.can(nomes.CAPACIDADE):
+        return False
+    agora = timezone.now()
+    mostrados = {edital.id for edital in editais_designados(ator)}
+    for designacao in _designacoes_do_ator(ator):
+        if designacao.edital_id not in mostrados:
+            continue
+        leitura = _leitura_da_designacao(designacao, com_autores=False)
+        if leitura.quantas(situacao.A_EXPORTAR) or any(
+            saida.recente(agora) for saida in leitura.saidas
+        ):
+            return True
+    return False
+
+
+def destino_da_entrada(ator, padrao):
+    """Onde cai quem entrou sem destino pedido (218, FR-12244, D-011).
+
+    O setor caía na lista de Processos, que não diz nada do trabalho dele. **Pelo trabalho, e não
+    pelo papel**: quem acumula papéis e nada tem a exportar continua caindo onde caía. Sem a
+    capacidade do papel, nenhuma consulta.
+    """
+    if tem_trabalho_do_setor(ator):
+        return reverse("interface:minhas-etapas")
+    return padrao
 
 
 def _perfis_no_alcance(acesso):
@@ -102,63 +199,124 @@ def _perfis_no_alcance(acesso):
 
 
 def _historico_de_exportacoes(edital, *, perfis=None, exportacoes=None):
-    """As exportações do Edital, com as pessoas pelo protocolo e nome (FR-3679).
+    """`(linhas, ha_de_outros)`: as exportações do Edital, com as pessoas pelo protocolo e nome.
 
-    `perfis`, quando dado, restringe ao alcance de quem lê: só as exportações cujas pessoas estão
-    todas nos Perfis dele. Uma consulta pelas exportações e uma pelas pessoas citadas.
+    `perfis`, quando dado, restringe ao alcance de quem lê (FR-3679 da `117`, FR-12220): o pacote
+    com alguém do alcance aparece **só com as pessoas do alcance**, e diz que há outras; o que não
+    tem ninguém dele só acende `ha_de_outros`. Antes, o pacote misto sumia inteiro, e a página dizia
+    "Nenhum pacote foi gerado" ao lado de "Última exportação: por Renata".
+
+    Uma consulta pelas exportações, uma pelas convocações e uma pelas pessoas citadas.
     """
     from processo_seletivo.seguranca.application.acessos import nomes_dos_autores
 
     if exportacoes is None:
         exportacoes = conjunto.exportacoes_do_edital(edital)
-    ids = {pessoa["inscricao"] for e in exportacoes for pessoa in e.pessoas}
-    inscricoes = {
-        str(i.id): i
-        for i in Inscricao.objects.filter(id__in=list(ids)).only("id", "protocolo", "nome")
-    }
     perfil_de = {}
     if perfis is not None:
         from processo_seletivo.convocacao.models import Convocacao
 
-        perfil_de = dict(
-            Convocacao.objects.filter(
+        perfil_de = {
+            str(convocacao): str(perfil)
+            for convocacao, perfil in Convocacao.objects.filter(
                 id__in={p["convocacao"] for e in exportacoes for p in e.pessoas}
             ).values_list("id", "perfil_id")
-        )
-    autores = nomes_dos_autores({e.exportado_por for e in exportacoes})
+        }
+
+    def do_alcance(pessoas):
+        if perfis is None:
+            return pessoas
+        return [p for p in pessoas if perfil_de.get(str(p["convocacao"])) in perfis]
+
+    visiveis = [(e, do_alcance(e.incluidas), do_alcance(e.nao_incluidas)) for e in exportacoes]
+    mostradas = [linha for linha in visiveis if linha[1] or linha[2]]
+    inscricoes = {
+        str(i.id): i
+        for i in Inscricao.objects.filter(
+            id__in={p["inscricao"] for _, dentro, fora in mostradas for p in (*dentro, *fora)}
+        ).only("id", "protocolo", "nome")
+    }
+    autores = nomes_dos_autores({e.exportado_por for e, _, _ in mostradas})
     perfis_do = {p.id: p.nome for p in definir.perfis_do_edital(edital)}
+
+    def legivel(pessoa):
+        registro = inscricoes.get(pessoa["inscricao"])
+        return {
+            "protocolo": registro.protocolo if registro else pessoa["inscricao"],
+            "nome": registro.nome if registro else "",
+            "motivo": nomes.ROTULO_DA_SITUACAO.get(pessoa.get("motivo", ""), ""),
+        }
+
     linhas = []
-    for exportacao in exportacoes:
-        if perfis is not None and any(
-            str(perfil_de.get(_uuid(p["convocacao"]))) not in perfis for p in exportacao.pessoas
-        ):
-            continue
-
-        def legivel(pessoa):
-            registro = inscricoes.get(pessoa["inscricao"])
-            return {
-                "protocolo": registro.protocolo if registro else pessoa["inscricao"],
-                "nome": registro.nome if registro else "",
-                "motivo": nomes.ROTULO_DA_SITUACAO.get(pessoa.get("motivo", ""), ""),
-            }
-
+    for exportacao, incluidas, nao_incluidas in mostradas:
         alcance = nomes.ROTULO_DO_ALCANCE[exportacao.alcance]
         if exportacao.perfil_id:
             alcance += f" do Perfil {perfis_do.get(str(exportacao.perfil_id), '')}"
+        ha_outras = len(incluidas) + len(nao_incluidas) < len(exportacao.pessoas)
         linhas.append(
             {
                 "exportacao": exportacao,
                 "autor": autores.get(exportacao.exportado_por, exportacao.exportado_por),
                 "alcance": alcance,
+                # O total e o tamanho são do pacote inteiro: com gente de fora, diriam quantas são.
+                "ha_outras": ha_outras,
                 "resultado": exportar.frase_do_resultado(
                     exportacao.resultado, len(exportacao.incluidas), len(exportacao.pessoas)
                 ),
-                "incluidas": [legivel(p) for p in exportacao.incluidas],
-                "nao_incluidas": [legivel(p) for p in exportacao.nao_incluidas],
+                "incluidas": [legivel(p) for p in incluidas],
+                "nao_incluidas": [legivel(p) for p in nao_incluidas],
                 "tamanho": conjunto.tamanho_legivel(exportacao.tamanho),
             }
         )
-    return linhas
+    return linhas, len(mostradas) < len(visiveis)
+
+
+def _presidencia(edital):
+    """Quem preside a comissão do Processo, pelo nome: com quem o setor fala (FR-12251)."""
+    from processo_seletivo.seguranca.application.acessos import nomes_dos_autores
+
+    membros = list(
+        MembroComissao.objects.filter(
+            processo_id=edital.processo_id, ativo=True, funcao=Funcao.PRESIDENTE
+        ).order_by("criado_em")
+    )
+    legiveis = nomes_dos_autores({m.identity_subject for m in membros}) if membros else {}
+    # Sem pessoa registrada, o nome legível é o identificador; o rótulo da comissão diz mais.
+    return [
+        m.display_label
+        if m.display_label and legiveis[m.identity_subject] == m.identity_subject
+        else legiveis[m.identity_subject]
+        for m in membros
+    ]
+
+
+def _perfil_pedido(valor, no_alcance):
+    """O Perfil do recorte, ou a recusa: fora da designação, ele não existe para quem pede."""
+    perfil = valor or ""
+    if perfil and perfil not in {p.id for p in no_alcance}:
+        raise Http404
+    return perfil
+
+
+def _confirmacao(request, ator, edital):
+    """O pacote que esta pessoa acabou de gerar neste Edital, ou `None` (FR-12225, FR-12226).
+
+    O identificador vem do endereço e não autoriza nada: o de outra pessoa, de outro Edital ou o
+    adulterado não confirmam coisa nenhuma.
+    """
+    identificador = _uuid(request.GET.get("pacote"))
+    if identificador is None:
+        return None
+    exportacao = ExportacaoDeFormalizacao.objects.filter(
+        pk=identificador, edital=edital, exportado_por=ator.subject
+    ).first()
+    if exportacao is None:
+        return None
+    return {
+        "em": exportacao.exportado_em,
+        "pessoas": len(exportacao.incluidas),
+        "fora": len(exportacao.nao_incluidas),
+    }
 
 
 def _uuid(valor):
@@ -170,65 +328,123 @@ def _uuid(valor):
         return None
 
 
-def _agrupar(pessoas):
-    grupos = []
-    for pessoa in pessoas:
-        if not grupos or grupos[-1]["perfil_id"] != pessoa.perfil_id:
-            grupos.append(
-                {"perfil_id": pessoa.perfil_id, "nome": pessoa.perfil_nome, "pessoas": []}
-            )
-        grupos[-1]["pessoas"].append(pessoa)
-    return grupos
-
-
-@require_http_methods(["GET"])
-def edital(request, edital_id):
-    """Os aptos do alcance, por Perfil, com os documentos definidos e o histórico (FR-3676)."""
-    ator = _ator(request)
-    if ator is None:
-        return identidade.pedir_identificacao(request)
-    acesso = pode_acessar(ator, edital_id)
+def _pagina_do_edital(request, ator, acesso, *, dados, busca="", erro="", status=200):
+    """O quadro do setor (FR-12200 a FR-12220). `dados` traz o grupo e o Perfil do recorte."""
     no_alcance = _perfis_no_alcance(acesso)
-    # Um controle de recorte só, o Perfil, e só com mais de um no alcance (FR-3681).
-    perfil = request.GET.get("perfil") or ""
-    if perfil and perfil not in {p.id for p in no_alcance}:
-        raise Http404
-    perfis = [perfil] if perfil else (list(acesso.designacao.perfis) or None)
-    definicao = definir.vigente(acesso.edital)
-    # Uma leitura dos registros de exportação, para a "última exportação" e para o histórico.
+    perfil = _perfil_pedido(dados.get("perfil"), no_alcance)
+    # Uma leitura dos registros de exportação, para a situação de cada um e para o histórico.
     exportacoes = conjunto.exportacoes_do_edital(acesso.edital)
-    renunciaram = []
-    pessoas = conjunto.aptos(
+    leitura = situacao.ler(
         acesso.edital,
-        definicao=definicao,
-        perfis=perfis,
+        definicao=definir.vigente(acesso.edital),
+        perfis=[perfil] if perfil else (list(acesso.designacao.perfis) or None),
         exportacoes=exportacoes,
-        de_fora=renunciaram,
     )
-    com_documento = any(pessoa.incluiveis for pessoa in pessoas)
+    historico, ha_de_outros = _historico_de_exportacoes(
+        acesso.edital,
+        exportacoes=exportacoes,
+        perfis=({str(p) for p in acesso.designacao.perfis} if acesso.designacao.perfis else None),
+    )
     return marcar_como_privada(
         render(
             request,
             "interface/formalizacao_edital.html",
             {
                 "edital": acesso.edital,
-                "grupos": _agrupar(pessoas),
-                "total": len(pessoas),
-                "renunciaram": renunciaram,
-                "definicao": definicao,
-                "com_documento": com_documento,
-                "perfis_no_alcance": no_alcance if len(no_alcance) > 1 else [],
-                "perfil": perfil,
-                "historico": _historico_de_exportacoes(
-                    acesso.edital,
-                    exportacoes=exportacoes,
-                    perfis=(
-                        {str(p) for p in acesso.designacao.perfis}
-                        if acesso.designacao.perfis
-                        else None
-                    ),
+                "leitura": leitura,
+                "quadro": quadros.montar(
+                    leitura, grupo=dados.get("grupo") or "", perfil=perfil, busca=busca
                 ),
-                "nomes": nomes,
+                "url_de_quem_saiu": quadros.endereco(
+                    acesso.edital, grupo=situacao.DEIXARAM, perfil=perfil, ancora="#relacao"
+                ),
+                "url_sem_busca": quadros.endereco(acesso.edital, perfil=perfil),
+                "confirmacao": _confirmacao(request, ator, acesso.edital),
+                "erro": erro,
+                "perfis_no_alcance": no_alcance if len(no_alcance) > 1 else [],
+                "presidencia": _presidencia(acesso.edital),
+                "requerimento_por_fora": definir.requerimento_por_fora(
+                    acesso.edital, leitura.definicao
+                ),
+                "historico": historico,
+                "ha_de_outros": ha_de_outros,
+            },
+            status=status,
+        )
+    )
+
+
+@require_http_methods(["GET", "POST"])
+def edital(request, edital_id):
+    """A página do setor. O `POST` é a busca, e nada grava: o nome procurado não vai ao endereço
+    nem ao registro do servidor (FR-12214, D-004)."""
+    ator = _ator(request)
+    if ator is None:
+        return identidade.pedir_identificacao(request)
+    acesso = pode_acessar(ator, edital_id)
+    if request.method == "POST":
+        busca = request.POST.get("q", "").strip()[:100]
+        if busca:
+            return _pagina_do_edital(request, ator, acesso, dados=request.POST, busca=busca)
+        # Só o Perfil: ele é opaco, e vai ao endereço, que se recarrega e se guarda.
+        perfil = _perfil_pedido(request.POST.get("perfil"), _perfis_no_alcance(acesso))
+        grupo = request.POST.get("grupo", "")
+        return redirect(
+            quadros.endereco(
+                acesso.edital,
+                grupo=grupo if grupo in situacao.SITUACOES else "",
+                perfil=perfil,
+                ancora="#relacao",
+            )
+        )
+    return _pagina_do_edital(request, ator, acesso, dados=request.GET)
+
+
+@require_http_methods(["GET"])
+def pessoa(request, edital_id, inscricao_id):
+    """Uma pessoa apta, com os documentos dela e o leitor ao lado (FR-12230 a FR-12234)."""
+    ator = _ator(request)
+    if ator is None:
+        return identidade.pedir_identificacao(request)
+    acesso = pode_acessar(ator, edital_id)
+    perfil = _perfil_pedido(request.GET.get("perfil"), _perfis_no_alcance(acesso))
+    # O alcance inteiro, e não só a pessoa: a vizinhança é a da relação de onde se veio, e o custo
+    # em consultas é o mesmo da página do Edital.
+    leitura = situacao.ler(
+        acesso.edital,
+        definicao=definir.vigente(acesso.edital),
+        perfis=[perfil] if perfil else (list(acesso.designacao.perfis) or None),
+        com_saidas=False,
+    )
+    alvo = next((p for p in leitura.pessoas if p.inscricao_id == str(inscricao_id)), None)
+    if alvo is None:
+        raise Http404
+    grupo = request.GET.get("grupo") or ""
+    return marcar_como_privada(
+        render(
+            request,
+            "interface/formalizacao_pessoa.html",
+            {
+                "edital": acesso.edital,
+                "pessoa": alvo,
+                "situacao": quadros.TITULOS[leitura.situacoes[alvo.inscricao_id]],
+                "falta": leitura.faltas.get(alvo.inscricao_id, []),
+                "documentos": [
+                    {"documento": d, "sinal": quadros.sinal(d)} for d in alvo.documentos
+                ],
+                "vizinhas": quadros.vizinhas(
+                    leitura, alvo.inscricao_id, grupo=grupo, perfil=perfil
+                ),
+                "url_da_pessoa": quadros.endereco_da_pessoa(
+                    acesso.edital,
+                    alvo.inscricao_id,
+                    grupo=grupo if grupo in situacao.DAS_APTAS else "",
+                    perfil=perfil,
+                ),
+                "confirmacao": _confirmacao(request, ator, acesso.edital),
+                "requerimento_por_fora": definir.requerimento_por_fora(
+                    acesso.edital, leitura.definicao
+                ),
             },
         )
     )
@@ -252,7 +468,10 @@ def _evento_do_documento(ator, operacao, documento, request):
 
 @require_http_methods(["GET"])
 def documento(request, edital_id, inscricao_id, origem, objeto_id):
-    """Um documento definido de uma pessoa apta do alcance, conferido antes de sair um byte."""
+    """Um documento definido de uma pessoa apta do alcance, conferido antes de sair um byte.
+
+    `?painel=1` muda só a forma da recusa, para o leitor ao lado (218, FR-12232).
+    """
     ator = _ator(request)
     if ator is None:
         return identidade.pedir_identificacao(request)
@@ -278,24 +497,41 @@ def documento(request, edital_id, inscricao_id, origem, objeto_id):
     if alvo is None:
         raise Http404
     pessoa, item = alvo
+    no_painel = bool(request.GET.get("painel"))
     try:
         copia, calculado = copia_verificada(item.fonte)
-    except ArquivoIndisponivel:
+    except ArquivoIndisponivel as recusa:
         _evento_do_documento(ator, nomes.ARQUIVO_INDISPONIVEL, item, request)
+        if no_painel:
+            return _recusa_no_painel(request, recusa)
         raise
-    if calculado != item.hash_esperado:
+    if not item.gerado and calculado != item.hash_esperado:
         copia.close()
         _evento_do_documento(ator, "INTEGRIDADE", item, request)
-        raise DomainError("document_integrity_failed", INTEGRIDADE, 409)
+        recusa = DomainError("document_integrity_failed", INTEGRIDADE, 409)
+        if no_painel:
+            return _recusa_no_painel(request, recusa)
+        raise recusa
     baixar = bool(request.GET.get("baixar"))
     _evento_do_documento(ator, nomes.DOWNLOAD if baixar else nomes.VISUALIZAR, item, request)
     resposta = FileResponse(
         copia,
         content_type="application/pdf",
         as_attachment=baixar,
-        filename=caminhos.nome_do_download_individual(pessoa.protocolo, item.chave),
+        filename=caminhos.nome_do_download_individual(pessoa.nome, item.nome),
     )
+    if not baixar:
+        # Emoldurável só pela própria origem: o arquivo abre ao lado da lista, como na conferência
+        # (157), e o resto do sistema continua recusando moldura (FR-12232).
+        resposta["X-Frame-Options"] = "SAMEORIGIN"
     return marcar_como_privada(resposta)
+
+
+def _recusa_no_painel(request, recusa):
+    """A recusa da entrega, legível dentro do painel: a mesma da conferência (157, FR-6510)."""
+    from processo_seletivo.interface.views import _recusa_no_painel as da_conferencia
+
+    return da_conferencia(request, recusa)
 
 
 # ---------------------------------------------------------------------------
@@ -344,13 +580,34 @@ CODIGOS_DA_EXPORTACAO = {
 }
 
 
-def _servir(gerado):
+#: O cookie que diz à página que o pacote dela começou a chegar (FR-12225, D-007).
+COOKIE_DO_PACOTE = "gps_pacote"
+
+
+def _servir(request, gerado):
+    """O pacote como anexo, com o sinal de que ele começou a chegar.
+
+    **A resposta é o arquivo, e o navegador não sai da página** nem lhe avisa nada. O cookie chega
+    com os cabeçalhos dele: `volta-do-pacote.js` o reconhece pela vez que ele mesmo mandou — duas
+    abas não se confundem — e volta à lista. Leva só o identificador do pacote, que é opaco e que a
+    página de volta confere de novo; vale um minuto, e só nas telas do setor.
+    """
     resposta = FileResponse(
         gerado.arquivo,
         content_type="application/zip",
         as_attachment=True,
         filename=gerado.nome,
     )
+    vez = re.sub(r"[^0-9a-z]", "", request.POST.get("vez", ""))[:24]
+    if vez:
+        resposta.set_cookie(
+            COOKIE_DO_PACOTE,
+            f"{vez}.{gerado.exportacao.id}",
+            max_age=60,
+            path=reverse("interface:formalizacao"),
+            secure=request.is_secure(),
+            samesite="Lax",
+        )
     return marcar_como_privada(resposta)
 
 
@@ -363,21 +620,71 @@ def _exportando(request, edital_id, fazer):
         raise
 
 
+#: O envio do quadro que pede o grupo inteiro (FR-12217). Não é alcance do registro: vira um.
+DO_GRUPO = "grupo"
+NINGUEM_MARCADO = "Ninguém foi marcado. Marque ao menos uma pessoa na relação abaixo."
+NINGUEM_NO_GRUPO = "Não há mais ninguém a exportar neste grupo. A relação abaixo está atualizada."
+
+
+def _do_grupo(acesso, grupo, perfil):
+    """`(alcance, pessoas)` do grupo **neste instante** (FR-12217, D-006).
+
+    Os alcances que o registro admite são três, e o banco os confere. O grupo segue como seleção;
+    quando é a população inteira que se pode exportar, segue como o recorte, e o histórico continua
+    dizendo "todos os aptos".
+    """
+    leitura = situacao.ler(
+        acesso.edital,
+        definicao=definir.vigente(acesso.edital),
+        perfis=[perfil] if perfil else (list(acesso.designacao.perfis) or None),
+        com_autores=False,
+        com_saidas=False,
+    )
+    com_documento = {p.inscricao_id for p in leitura.pessoas if p.incluiveis}
+    do_grupo = [
+        p.inscricao_id
+        for p in (leitura.das(grupo) if grupo in quadros.EXPORTAVEIS else [])
+        if p.inscricao_id in com_documento
+    ]
+    if do_grupo and len(do_grupo) == len(com_documento):
+        return nomes.RECORTE, []
+    return nomes.SELECAO, do_grupo
+
+
 @require_http_methods(["POST"])
 def verificar(request, edital_id):
     """A verificação: lê e confere tudo, e mostra o resultado antes do download (FR-3684)."""
     ator = _ator(request)
     if ator is None:
         return identidade.pedir_identificacao(request)
-    todos = request.POST.get("alcance") == "todos"
+    acesso = pode_acessar(ator, edital_id)
+    pedido = request.POST.get("alcance")
+    perfil = _perfil_pedido(request.POST.get("perfil"), _perfis_no_alcance(acesso))
+    if pedido == DO_GRUPO:
+        alcance, pessoas = _do_grupo(acesso, request.POST.get("grupo", ""), perfil)
+    elif pedido == "todos":
+        alcance, pessoas = nomes.RECORTE, []
+    else:
+        alcance, pessoas = nomes.SELECAO, request.POST.getlist("pessoa")
+    if alcance == nomes.SELECAO and not pessoas:
+        # No lugar, e não numa página à parte: quem esqueceu de marcar está a um clique (FR-12218).
+        return _pagina_do_edital(
+            request,
+            ator,
+            acesso,
+            dados=request.POST,
+            busca=request.POST.get("q", "").strip()[:100],
+            erro=NINGUEM_NO_GRUPO if pedido == DO_GRUPO else NINGUEM_MARCADO,
+            status=422,
+        )
 
     def fazer():
         verificacao, comprovante = exportar.verificar(
             ator,
             edital_id=edital_id,
-            alcance=nomes.RECORTE if todos else nomes.SELECAO,
-            perfil_id=request.POST.get("perfil", "") if todos else "",
-            pessoas=[] if todos else request.POST.getlist("pessoa"),
+            alcance=alcance,
+            perfil_id=perfil if alcance == nomes.RECORTE else "",
+            pessoas=pessoas,
             correlation_id=_correlacao(request, "verificar"),
         )
         perfis = {p.id: p.nome for p in definir.perfis_do_edital(verificacao.edital)}
@@ -396,6 +703,10 @@ def verificar(request, edital_id):
                     ),
                     "alcance": nomes.ROTULO_DO_ALCANCE[verificacao.alcance],
                     "perfil_do_recorte": perfis.get(verificacao.perfil_id, ""),
+                    "url_da_lista": quadros.endereco(verificacao.edital, perfil=perfil),
+                    "requerimento_por_fora": definir.requerimento_por_fora(
+                        verificacao.edital, verificacao.definicao
+                    ),
                     "nomes": nomes,
                 },
             )
@@ -414,12 +725,13 @@ def baixar(request, edital_id):
         request,
         edital_id,
         lambda: _servir(
+            request,
             exportar.baixar(
                 ator,
                 edital_id=edital_id,
                 token=request.POST.get("comprovante", ""),
                 correlation_id=_correlacao(request, "baixar"),
-            )
+            ),
         ),
     )
 
@@ -434,12 +746,13 @@ def exportar_pessoa(request, edital_id, inscricao_id):
         request,
         edital_id,
         lambda: _servir(
+            request,
             exportar.exportar_pessoa(
                 ator,
                 edital_id=edital_id,
                 inscricao_id=inscricao_id,
                 correlation_id=_correlacao(request, "pessoa"),
-            )
+            ),
         ),
     )
 
@@ -513,9 +826,47 @@ def _quem_designa(ator, edital):
     }
 
 
+def _gravar_a_definicao(request, ator, edital_da_tela, *, requisitos, motivo):
+    """Só a definição, ou as duas partes num envio, quando se escolheu quem recebe (FR-12245).
+
+    Devolve a frase do que foi gravado. As recusas são as dos comandos, e nenhuma deixa metade.
+    """
+    escolhida = request.POST.get("pessoa", "")
+    if not escolhida:
+        definir.definir(
+            actor=ator,
+            edital_id=edital_da_tela.id,
+            requisitos=requisitos,
+            motivo=motivo,
+            correlation_id=_correlacao(request, "definir"),
+        )
+        return "Definição gravada. Ela vale para as próximas consultas e exportações do setor."
+    # A base de designar vem antes de procurar a pessoa, como em `designar_na_definicao`.
+    designar.edital_da_unidade(ator, edital_da_tela.id)
+    disponibilizar.disponibilizar(
+        ator,
+        edital_id=edital_da_tela.id,
+        requisitos=requisitos,
+        pessoa=designar.pessoa_da_lista(ator, escolhida, edital=edital_da_tela),
+        perfis=request.POST.getlist("perfil"),
+        motivo=motivo,
+        now=timezone.now(),
+        correlation_id=_correlacao(request, "disponibilizar"),
+    )
+    return (
+        "Definição e designação gravadas. O setor já alcança os documentos das pessoas aptas. "
+        "Daqui em diante, cada parte se muda em separado."
+    )
+
+
 @require_http_methods(["GET", "POST"])
 def definicao(request, edital_id):
-    """A definição dos documentos para a formalização, o histórico e quem os acessa (US1)."""
+    """A definição dos documentos para a formalização, o histórico e quem os acessa (US1).
+
+    **Na primeira vez, as duas partes num envio só** (218, FR-12245): com nada definido e ninguém
+    designado, quem pode as duas coisas as grava com um motivo. Depois, cada parte se muda em
+    separado. O atalho marca os documentos pedidos na convocação e devolve a tela, sem gravar.
+    """
     ator = _ator(request)
     if ator is None:
         return identidade.pedir_identificacao(request)
@@ -523,34 +874,47 @@ def definicao(request, edital_id):
     requisitos = definir.requisitos_do_edital(edital_da_tela)
     vigente = definir.vigente(edital_da_tela)
     marcados = {str(r) for r in (vigente.requisitos if vigente else [])}
-    erro = ""
-    motivo = ""
+    # O Requerimento fica fora do atalho: ele junta CPF, filiação e endereço, e pede escolha própria
+    # (221, D-005).
+    do_atalho = {r.id for r in requisitos if not (r.da_inscricao or r.por_modalidade or r.gerado)}
+    erro = motivo = pelo_atalho = ""
     if request.method == "POST":
         if not pode_gravar:
             require_authorization_base(False, bases=BASES_DA_GESTAO_DA_COMISSAO)
         marcados = set(request.POST.getlist("requisito"))
         motivo = request.POST.get("motivo", "")
-        try:
-            definir.definir(
-                actor=ator,
-                edital_id=edital_da_tela.id,
-                requisitos=sorted(marcados),
-                motivo=motivo,
-                correlation_id=_correlacao(request, "definir"),
-            )
-        except DomainError as recusa:
-            if recusa.status not in (409, 422):
-                raise
-            erro = recusa.detail
+        if request.POST.get("atalho") == "convocacao":
+            marcados |= do_atalho
+            pelo_atalho = "Marcados os documentos pedidos na convocação. Nada foi gravado ainda."
         else:
-            request.session["aviso_da_definicao"] = (
-                "Definição gravada. Ela vale para as próximas consultas e exportações do setor."
-            )
-            return redirect(reverse("interface:formalizacao-definicao", args=[edital_da_tela.id]))
+            try:
+                gravado = _gravar_a_definicao(
+                    request, ator, edital_da_tela, requisitos=sorted(marcados), motivo=motivo
+                )
+            except DomainError as recusa:
+                if not _recusa_de_negocio(recusa):
+                    raise
+                erro = recusa.detail
+            else:
+                request.session["aviso_da_definicao"] = gravado
+                return redirect(
+                    reverse("interface:formalizacao-definicao", args=[edital_da_tela.id])
+                )
     from processo_seletivo.interface.navegacao import declarar_secao
 
     declarar_secao(request, "interface:lista")
     quem_designa = _quem_designa(ator, edital_da_tela)
+    designacoes = _designacoes_para_leitura(edital_da_tela, ator, pode=quem_designa is not None)
+    # As duas partes num envio: só enquanto nenhuma existe, e a quem pode as duas (D-008).
+    num_gesto = bool(
+        pode_gravar
+        and requisitos
+        and vigente is None
+        and not designacoes
+        and quem_designa
+        and quem_designa["designavel"]
+        and quem_designa["pessoas"]
+    )
     return marcar_como_privada(
         render(
             request,
@@ -562,15 +926,18 @@ def definicao(request, edital_id):
                 "marcados": marcados,
                 "pode_gravar": pode_gravar,
                 "historico": definir.historico(edital_da_tela, requisitos),
-                "designacoes": _designacoes_para_leitura(
-                    edital_da_tela, ator, pode=quem_designa is not None
-                ),
+                "designacoes": designacoes,
                 "quem_designa": quem_designa,
+                "num_gesto": num_gesto,
+                "tem_atalho": bool(do_atalho),
+                "pelo_atalho": pelo_atalho,
+                "pessoa_escolhida": request.POST.get("pessoa", ""),
+                "perfis_escolhidos": request.POST.getlist("perfil"),
                 "designacao_feita": (
                     designacao := request.session.pop("aviso_da_designacao", None)
                 ),
                 "erro_da_designacao": request.session.pop("erro_da_designacao_na_definicao", ""),
-                "exportacoes": _historico_de_exportacoes(edital_da_tela),
+                "exportacoes": _historico_de_exportacoes(edital_da_tela)[0],
                 "erro": erro,
                 "motivo": motivo,
                 "aviso": (aviso := request.session.pop("aviso_da_definicao", None)),

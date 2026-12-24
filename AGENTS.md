@@ -307,6 +307,13 @@ convocação; não atendimento registrado nesse cenário leva `outros_canais=Tru
 chamada num Edital com requerimento usa o indeferimento, e não o aceite. `manage.py
 inventariar_desfechos_sem_lastro` lista, sem gravar, os desfechos anteriores que a regra não deixaria nascer.
 
+**Ninguém é chamado por duas listas do mesmo curso (223).** Quem tem convocação em aberto ou aceite por uma lista do Perfil não recebe
+convocação nova por outra, e o segundo aceite do par antigo é recusado. A regra mora em `convocacao/application/noutra_lista.py`, e o
+contexto do recorte a traz em `noutraLista`. Três armadilhas: a pessoa impedida **continua na fila**, e quem vem depois só é chamado com a
+precedência declarada — o GPS não a pula, porque pular decidiria em que lista ela fica, e isso espera a instituição —; o par de chamadas
+em aberto não nasce mais pelo comando, e o teste que precisa dele o monta dentro de `antes_da_223()`, em `tests/fixtures/duas_listas.py`;
+e a trava **não** alcança a contagem: a vaga que reverte para a ampla ainda pode contar ali quem já ocupa a reservada.
+
 **O Edital que convoca diz onde publica e como a pessoa atende, ou não publica (217).** São três perguntas que não se deduzem umas das
 outras: como se comunica (`callForm`), onde se publica (`callVenue`) e como se atende (`callAttendance`), no degrau 32. **Exigir documento
 não é pedir envio**: quem lê a lista da convocação pergunta antes a `LeituraDocumental.recebe_arquivo`, e a forma de uma chamada sai de
@@ -360,7 +367,7 @@ migrations da `167`, da `168` e da `170` — não o migre, restaure a cópia com
 roteiro diz como regerar o dump).
 
 **Os documentos que o GPS compõe são PDF/A desde a `178`, e o veraPDF os confere só no CI.** O job
-`pdfa` grava um exemplar de cada um dos dezesseis tipos (`tests/pdfa/exemplares.py`; os últimos foram o resultado da Etapa da `185` e a prorrogação da `187`, em 22/12, e o comprovante da renúncia da `208`), roda o veraPDF uma vez
+`pdfa` grava um exemplar de cada um dos dezessete tipos (`tests/pdfa/exemplares.py`; os últimos foram o resultado da Etapa da `185` e a prorrogação da `187`, em 22/12, o comprovante da renúncia da `208` e o Requerimento de Matrícula do setor, da `221`), roda o veraPDF uma vez
 sobre o lote e compara o relatório com o nível esperado (`scripts/conferir_o_verapdf.py`). Localmente,
 o módulo do lote **pula** sem `PDFA_EXEMPLARES=<pasta>` — **um pulado a mais em toda configuração**, como
 os dois do piloto da `172` —, e `tests/unit/publicacoes/test_conformidade_pdfa.py` confere os

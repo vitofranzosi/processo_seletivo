@@ -38,12 +38,18 @@ from django.db import connection, transaction
 from django.utils import timezone
 
 from processo_seletivo.auditoria.application import record_event
+from processo_seletivo.editais.domain.grupos import normalizar_nome
 from processo_seletivo.formalizacao.application import comprovante
 from processo_seletivo.formalizacao.application.conjunto import aptos, tamanho_legivel
 from processo_seletivo.formalizacao.application.definir import perfis_do_edital, vigente
 from processo_seletivo.formalizacao.domain import caminhos, nomes
 from processo_seletivo.formalizacao.domain.autorizacao import inexistente, pode_acessar
-from processo_seletivo.formalizacao.infrastructure.pacote import Pacote, manifesto
+from processo_seletivo.formalizacao.infrastructure.pacote import (
+    CONFERENCIA,
+    RELACAO,
+    Pacote,
+    indice,
+)
 from processo_seletivo.formalizacao.models import ExportacaoDeFormalizacao
 from processo_seletivo.portal.arquivos import LIMITE_EM_MEMORIA
 from processo_seletivo.shared.api.problems import DomainError
@@ -200,12 +206,14 @@ class Verificacao:
         return comprovante.resumo_canonico(self.conteudo())
 
 
-def _ler_pessoa(pessoa, pacote, falhas):
+def _ler_pessoa(pessoa, pacote, falhas, pastas=None):
     """Lê cada arquivo incluível uma vez, conferindo o hash na mesma leitura (FR-3690).
 
     Com `pacote`, copia para temporários e, se a pessoa estiver inteira, a acrescenta ao ZIP. Os
     arquivos depois da primeira falha ainda se leem — cada divergência tem o seu evento (FR-3696) —,
     mas não se copiam: a pessoa já está fora (FR-3694).
+
+    `pastas` é a pasta de cada Perfil no pacote, vazia quando o Edital só tem um (FR-12281).
     """
     leitura = Leitura(pessoa=pessoa)
     copias = []
@@ -235,6 +243,10 @@ def _ler_pessoa(pessoa, pacote, falhas):
                 continue
             calculado = resumo.hexdigest()
             leitura.lidos[documento.objeto_id] = calculado
+            if documento.gerado:
+                # Não há resumo gravado com que comparar (221, D-003): o que entra na verificação,
+                # no registro e na conferência técnica é o do arquivo que acabou de ser gerado.
+                documento.hash_esperado, documento.tamanho = calculado, tamanho
             if calculado != documento.hash_esperado:
                 if copia is not None:
                     copia.close()
@@ -247,9 +259,14 @@ def _ler_pessoa(pessoa, pacote, falhas):
                 copia.seek(0)
                 copias.append((documento, copia, tamanho))
         if pacote is not None and leitura.incluida and copias:
-            pasta = caminhos.pasta_da_pessoa(pessoa.protocolo, pessoa.nome)
+            pasta = caminhos.caminho(
+                (pastas or {}).get(pessoa.perfil_id, ""),
+                caminhos.pasta_da_pessoa(pessoa.nome, pessoa.protocolo),
+            )
             arquivos = caminhos.arquivos_da_pessoa(
-                [(documento.requisito_id, documento.chave) for documento, _, _ in copias]
+                pessoa.nome,
+                [(documento.requisito_id, documento.nome) for documento, _, _ in copias],
+                pasta=pasta,
             )
             for documento, copia, tamanho in copias:
                 caminho = caminhos.caminho(pasta, arquivos[documento.requisito_id])
@@ -261,8 +278,8 @@ def _ler_pessoa(pessoa, pacote, falhas):
     return leitura
 
 
-def _ler(pessoas, pacote, falhas):
-    return [_ler_pessoa(pessoa, pacote, falhas) for pessoa in pessoas]
+def _ler(pessoas, pacote, falhas, pastas=None):
+    return [_ler_pessoa(pessoa, pacote, falhas, pastas) for pessoa in pessoas]
 
 
 # ---------------------------------------------------------------------------
@@ -543,7 +560,11 @@ def _montar(
             _trancar(actor)
             definicao, pessoas = compor()
             pacote = Pacote()
-            leituras = _ler(pessoas, pacote, falhas)
+            pastas = caminhos.pastas_dos_perfis(
+                [(perfil.id, perfil.nome) for perfil in perfis_do_edital(acesso.edital)],
+                da_raiz=(RELACAO, CONFERENCIA),
+            )
+            leituras = _ler(pessoas, pacote, falhas, pastas)
             verificacao = Verificacao(
                 edital=acesso.edital,
                 designacao=acesso.designacao,
@@ -557,9 +578,8 @@ def _montar(
             _conferir_as_renuncias(pessoas)
             agora = timezone.now()
             identificador = uuid.uuid4()
-            pacote.acrescentar_manifesto(
-                _manifesto(actor, verificacao, identificador, agora), instante=agora
-            )
+            for nome, dados in _indices(actor, verificacao, identificador, agora):
+                pacote.acrescentar_indice(nome, dados, instante=agora)
             quantidade = pacote.quantidade
             arquivo, tamanho, hash_do_pacote = pacote.fechar()
             exportacao = ExportacaoDeFormalizacao.objects.create(
@@ -616,6 +636,7 @@ def _montar(
     nome = caminhos.nome_do_pacote(
         f"{acesso.edital.number}/{acesso.edital.year}",
         timezone.localtime(exportacao.exportado_em),
+        exportacao.id,
         parcial=exportacao.resultado == nomes.PARCIAL,
     )
     return Gerado(arquivo=arquivo, nome=nome, exportacao=exportacao)
@@ -732,13 +753,29 @@ def exportar_pessoa(actor, *, edital_id, inscricao_id, correlation_id=""):
 
 
 # ---------------------------------------------------------------------------
-# O manifesto
+# A relação e a conferência técnica
 # ---------------------------------------------------------------------------
 
-COLUNAS = (
+#: O que serve a quem trabalha com as pessoas; depois destas, uma coluna por documento (FR-12295).
+COLUNAS = ("Perfil", "Nome", "Protocolo", "No pacote")
+#: O ✓ sozinho é só do que a comissão conferiu, como na tela do setor (UX-3747).
+CONFERIDO = "✓"
+SEM_CONFERENCIA = "✓ sem conferência"
+#: O Requerimento de Matrícula, que ninguém confere: o ✓ sozinho diria o contrário (221, FR-12332).
+DECLARADO = "✓ declarado"
+#: O que cada um quer dizer, no alto da relação: quem a recebe não tem a tela ao lado.
+LEGENDA = (
+    (CONFERIDO, "arquivo no pacote, conferido pela comissão"),
+    (SEM_CONFERENCIA, "arquivo no pacote, enviado na inscrição e não conferido na convocação"),
+)
+#: Só quando a relação a usa: a maioria dos Editais não manda o Requerimento ao setor.
+LEGENDA_DO_DECLARADO = (
+    DECLARADO,
+    "arquivo no pacote, declarado pela pessoa e sem conferência",
+)
+#: O que serve para provar que o arquivo é o que o GPS entregou, e achá-lo na trilha (FR-12297).
+COLUNAS_DA_CONFERENCIA = (
     "Protocolo",
-    "Nome",
-    "Perfil",
     "Chamada",
     "Requisito",
     "Momento",
@@ -747,6 +784,8 @@ COLUNAS = (
     "SHA-256",
     "Envio",
     "Conferência",
+    "Identificador do requisito",
+    "Identificador do documento",
 )
 
 
@@ -755,61 +794,171 @@ def _instante(valor):
 
 
 def frase_do_resultado(resultado, incluidas, total):
-    if resultado == nomes.COMPLETO:
-        return f"Pacote completo: {incluidas} de {total} pessoas incluídas"
-    return f"Pacote parcial: {incluidas} de {total} pessoas incluídas"
+    """O resultado numa frase, no número do total (218, FR-12256): "1 de 1 pessoa incluída"."""
+    pessoas = "pessoa incluída" if total == 1 else "pessoas incluídas"
+    pacote = "completo" if resultado == nomes.COMPLETO else "parcial"
+    return f"Pacote {pacote}: {incluidas} de {total} {pessoas}"
 
 
-def _manifesto(actor, verificacao, identificador, agora):
+def _em_ordem(leituras, perfis):
+    """Por Perfil, na ordem do Edital, e em ordem alfabética, sem que o acento conte (FR-12296)."""
+    posicao = {perfil.id: numero for numero, perfil in enumerate(perfis)}
+    return sorted(
+        leituras,
+        key=lambda leitura: (
+            posicao.get(leitura.pessoa.perfil_id, len(posicao)),
+            normalizar_nome(leitura.pessoa.nome),
+            leitura.pessoa.protocolo,
+        ),
+    )
+
+
+def _situacao(leitura, documento):
+    if documento.objeto_id in leitura.falhas:
+        return nomes.ROTULO_DA_SITUACAO[leitura.falhas[documento.objeto_id]]
+    if documento.incluivel and not leitura.incluida:
+        return "pessoa não incluída"
+    return documento.rotulo
+
+
+def _colunas_da_relacao(leituras):
+    """`{nome do documento: requisitos com esse nome}`, na ordem do Edital (FR-12304).
+
+    Só os que se aplicam a alguém da relação. **Pelo nome, e não pelo requisito**: um Edital pode
+    pedir o mesmo documento em dois requisitos, um por curso, e duas colunas de mesmo título
+    deixariam metade das pessoas com "não se aplica" no documento que elas entregaram.
+    """
+    documentos = {
+        documento.requisito_id: documento
+        for leitura in leituras
+        for documento in leitura.pessoa.documentos
+        if documento.situacao != nomes.NAO_SE_APLICA
+    }
+    colunas = {}
+    for documento in sorted(
+        documentos.values(), key=lambda d: (not d.da_inscricao, d.ordem, d.nome, d.requisito_id)
+    ):
+        colunas.setdefault(documento.nome, set()).add(documento.requisito_id)
+    return colunas
+
+
+def _celula(leitura, documento):
+    """✓ só para o arquivo que está no pacote; o resto, por extenso (FR-12303)."""
+    if documento.objeto_id not in leitura.caminhos:
+        return _situacao(leitura, documento)
+    if documento.gerado:
+        return DECLARADO
+    return SEM_CONFERENCIA if documento.sem_conferencia else CONFERIDO
+
+
+def _celulas(leitura, colunas):
+    """O que a linha da pessoa diz em cada coluna de documento."""
+    documentos = [d for d in leitura.pessoa.documentos if d.situacao != nomes.NAO_SE_APLICA]
+    celulas = []
+    for nome, requisitos in colunas.items():
+        ditos = [_celula(leitura, d) for d in documentos if d.nome == nome]
+        if not ditos:
+            # O arquivo da inscrição que um item da convocação aproveitou sai uma vez, pelo item, e
+            # a pessoa não tem linha para o requisito da inscrição: a coluna dele aponta o item.
+            ditos = [
+                f"{_celula(leitura, d)} em “{d.nome}”"
+                if d.objeto_id in leitura.caminhos
+                else _celula(leitura, d)
+                for d in documentos
+                if str(getattr(d.fonte, "requirement_id", "")) in requisitos
+            ]
+        celulas.append(
+            "; ".join(dict.fromkeys(ditos)) or nomes.ROTULO_DA_SITUACAO[nomes.NAO_SE_APLICA]
+        )
+    return celulas
+
+
+def _indices(actor, verificacao, identificador, agora):
+    """`[(nome, conteúdo)]` dos dois arquivos da raiz, com as mesmas pessoas na mesma ordem.
+
+    A relação tem uma linha por pessoa e uma coluna por documento; a conferência técnica, uma linha
+    por documento. As duas trazem quem ficou de fora (FR-12295, FR-12297).
+    """
     from processo_seletivo.seguranca.application.acessos import nomes_dos_autores
 
     edital = verificacao.edital
-    perfis = {perfil.id: perfil.nome for perfil in perfis_do_edital(edital)}
+    perfis = perfis_do_edital(edital)
     alcance = nomes.ROTULO_DO_ALCANCE[verificacao.alcance]
     if verificacao.perfil_id:
-        alcance += f" do Perfil {perfis.get(verificacao.perfil_id, verificacao.perfil_id)}"
-    cabecalho = [
-        ("Edital", f"{edital.number}/{edital.year} — {edital.title}"),
-        ("Alcance", alcance),
-        ("Versão da definição", str(verificacao.definicao.id)),
-        ("Instante", _instante(agora)),
-        ("Autor", nomes_dos_autores({actor.subject})[actor.subject]),
-        ("Exportação", str(identificador)),
-        (
-            "Resultado",
-            frase_do_resultado(
-                verificacao.resultado, len(verificacao.incluidas), len(verificacao.pessoas)
-            ),
+        do_recorte = {perfil.id: perfil.nome for perfil in perfis}
+        alcance += f" do Perfil {do_recorte.get(verificacao.perfil_id, verificacao.perfil_id)}"
+    do_edital = ("Edital", f"{edital.number}/{edital.year} — {edital.title}")
+    autor = nomes_dos_autores({actor.subject})[actor.subject]
+    resultado = (
+        "Resultado",
+        frase_do_resultado(
+            verificacao.resultado, len(verificacao.incluidas), len(verificacao.pessoas)
         ),
-    ]
-    linhas = [list(COLUNAS)]
-    for leitura in verificacao.pessoas:
+    )
+    leituras = _em_ordem(verificacao.pessoas, perfis)
+    colunas = _colunas_da_relacao(leituras)
+    ha_declarado = any(
+        documento.gerado and documento.objeto_id in leitura.caminhos
+        for leitura in leituras
+        for documento in leitura.pessoa.documentos
+    )
+    relacao, conferencia = [[*COLUNAS, *colunas]], [list(COLUNAS_DA_CONFERENCIA)]
+    for leitura in leituras:
         pessoa = leitura.pessoa
+        relacao.append(
+            [
+                pessoa.perfil_nome,
+                pessoa.nome,
+                pessoa.protocolo,
+                "sim" if leitura.incluida else "não",
+                *_celulas(leitura, colunas),
+            ]
+        )
         for documento in pessoa.documentos:
-            if documento.objeto_id in leitura.falhas:
-                situacao = nomes.ROTULO_DA_SITUACAO[leitura.falhas[documento.objeto_id]]
-            elif documento.incluivel and not leitura.incluida:
-                situacao = "pessoa não incluída"
-            else:
-                situacao = documento.rotulo
-            conferencia = (
-                nomes.SEM_CONFERENCIA_NA_CONVOCACAO
-                if documento.sem_conferencia
-                else _instante(documento.conferido_em)
-            )
-            linhas.append(
+            conferencia.append(
                 [
                     pessoa.protocolo,
-                    pessoa.nome,
-                    pessoa.perfil_nome,
                     pessoa.chamada,
                     documento.nome,
                     documento.momento,
-                    situacao,
+                    _situacao(leitura, documento),
                     leitura.caminhos.get(documento.objeto_id, ""),
                     documento.hash_esperado,
                     _instante(documento.enviado_em),
-                    conferencia,
+                    documento.sem_quem_confira or _instante(documento.conferido_em),
+                    documento.requisito_id,
+                    documento.objeto_id,
                 ]
             )
-    return manifesto(cabecalho, linhas)
+    return [
+        (
+            RELACAO,
+            indice(
+                [
+                    do_edital,
+                    resultado,
+                    ("Alcance", alcance),
+                    ("Gerado em", _instante(agora)),
+                    ("Gerado por", autor),
+                    *LEGENDA,
+                    *([LEGENDA_DO_DECLARADO] if ha_declarado else []),
+                ],
+                relacao,
+            ),
+        ),
+        (
+            CONFERENCIA,
+            indice(
+                [
+                    do_edital,
+                    ("Alcance", alcance),
+                    ("Versão da definição", str(verificacao.definicao.id)),
+                    ("Instante", _instante(agora)),
+                    ("Autor", autor),
+                    ("Exportação", str(identificador)),
+                    resultado,
+                ],
+                conferencia,
+            ),
+        ),
+    ]

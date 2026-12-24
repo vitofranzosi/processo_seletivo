@@ -120,7 +120,10 @@ def test_renunciar_e_convocar_outra_pessoa_nao_se_atrapalham(cenario):
 def test_renunciar_e_ser_convocada_por_outra_lista(
     gestor, api_client, manager_headers, process_payload
 ):
-    """A chamada nova chega antes, e a pessoa relê; ou chega depois, e é recusada."""
+    """A chamada pela outra lista é recusada nas duas ordens, e a renúncia vale (223).
+
+    Até a `223` ela podia chegar antes, e a pessoa relia o que ia declarar.
+    """
     cenario = montar_duas_listas(gestor, api_client, manager_headers, process_payload)
     cenario.vagar_a_ampla()
     cenario.publicar(cenario.chamar(LISTA_PPI, cenario.pessoa, chave="208-ppi"))
@@ -130,14 +133,11 @@ def test_renunciar_e_ser_convocada_por_outra_lista(
         lambda: cenario.chamar(None, cenario.pessoa, chave="208-ampla", justifica_precedencia=True),
     )
 
-    if renuncia == "ok":
-        # A chamada que coube antes também é da renúncia: o registro a encerra com as outras.
-        assert chamada in {"ok", nomes.RENUNCIA_AGUARDANDO_REGISTRO}
-        registrar_a_renuncia(gestor, nucleo.valida(cenario.pessoa))
-        em_aberto = Convocacao.objects.filter(inscricao_id=cenario.pessoa, desfechos__isnull=True)
-        assert not em_aberto.exists()
-    else:
-        assert (renuncia, chamada) == (nomes.RENUNCIA_SITUACAO_MUDOU, "ok")
+    assert renuncia == "ok"
+    assert chamada in {nomes.CHAMADA_EM_OUTRO_RECORTE, nomes.RENUNCIA_AGUARDANDO_REGISTRO}
+    registrar_a_renuncia(gestor, nucleo.valida(cenario.pessoa))
+    em_aberto = Convocacao.objects.filter(inscricao_id=cenario.pessoa, desfechos__isnull=True)
+    assert not em_aberto.exists()
 
 
 def test_registrar_e_tornar_sem_efeito_so_um_vale(cenario, gestor):

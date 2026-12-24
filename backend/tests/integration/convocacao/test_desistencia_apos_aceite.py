@@ -239,9 +239,7 @@ class TestOArquivoDeMatricula:
         return montar_cenario_da_exportacao(gestor, api_client, manager_headers, process_payload)
 
     def desistir(self, gestor, edital, inscricao, **extra):
-        return registrar(
-            gestor, edital, inscricao.convocacoes.get(), depois_do_aceite=False, **extra
-        )
+        return registrar(gestor, edital, inscricao.convocacoes.get(), **extra)
 
     def test_a_geracao_conta_como_saida_e_a_pessoa_sai_da_seguinte(self, convocadas, gestor):
         edital, [desistente, _] = convocadas
@@ -254,7 +252,7 @@ class TestOArquivoDeMatricula:
         self.desistir(gestor, edital, desistente, ciencia_da_saida=True, chave="208-c")
 
         [marco] = [o for o in populacao.opcoes(edital) if o.especie == "CONVOCACAO"]
-        alcancadas = {a.inscricao.id for a in populacao.alcancados_de(edital, marco)}
+        alcancadas = {a.inscricao.id for a in populacao.repartir(edital, marco).alcancados}
         assert desistente.id not in alcancadas
 
     def test_do_resultado_definitivo_ela_sai_e_a_tela_diz_quem_saiu(
@@ -270,12 +268,12 @@ class TestOArquivoDeMatricula:
         [resultado] = [
             o for o in populacao.opcoes(edital) if o.especie == nomes_das_matriculas.RESULTADO
         ]
-        antes = {a.inscricao.id for a in populacao.alcancados_de(edital, resultado)}
+        antes = {a.inscricao.id for a in populacao.repartir(edital, resultado).alcancados}
         assert desistente.id in antes
 
         self.desistir(gestor, edital, desistente)
 
-        alcancados = populacao.alcancados_de(edital, resultado)
+        alcancados = populacao.repartir(edital, resultado).alcancados
         assert {a.inscricao.id for a in alcancados} == antes - {desistente.id}
         for alcancado in alcancados:
             if not alcancado.inscricao.requerimentos.exists():

@@ -12,8 +12,10 @@ indisponível aparece onde já aparece: na verificação, a quem exporta.
 
 **Cada pessoa numa situação só** (FR-6106, D-004). A ordem importa:
 
-1. **disponibilizada**: incluída em algum pacote do Edital, em qualquer versão da definição e em
-   qualquer chamada (P-2, respondida em 11/11/2026);
+1. **disponibilizada**: incluída em algum pacote do Edital, e sem documento disponível que não
+   tenha saído (P-2 da `153`, revista pela FR-12207 da `218`: até 24/12/2026 bastava um pacote, em
+   qualquer versão da definição e em qualquer chamada). Quem decide é `situacao.py`, que a página e
+   as atividades do setor também leem;
 2. **sem definição**: a definição nunca foi gravada;
 3. **sem documento**: definição gravada, e nenhum documento incluído no conjunto. Não há o que
    disponibilizar, e o pacote exige arquivo (`ck_exportacao_formalizacao_com_arquivo`);
@@ -52,6 +54,8 @@ class Passagem:
     #: Quantas pessoas da unidade têm o papel Formalização vigente (FR-6113).
     com_o_papel: int
     ultimo_pacote_em: datetime | None
+    #: Das pendentes *a exportar*, quantas já saíram antes e têm documento novo (218, FR-12207).
+    com_documento_novo: int = 0
 
     @property
     def definida(self):
@@ -74,19 +78,30 @@ class Passagem:
 
 def da_passagem(edital):
     """A `Passagem` do Edital, ou `None` fora de publicado ou encerrado, ou sem pessoa apta."""
-    from processo_seletivo.formalizacao.application import conjunto, definir, treino
+    return da_leitura(edital, ler(edital))
+
+
+def ler(edital, *, com_saidas=False):
+    """A `Leitura` do Edital inteiro, ou `None` fora de publicado ou encerrado (FR-6100)."""
+    from processo_seletivo.formalizacao.application import definir, situacao
+
+    if edital.status not in ESTADOS:
+        return None
+    return situacao.ler(
+        edital, definicao=definir.vigente(edital), com_autores=False, com_saidas=com_saidas
+    )
+
+
+def da_leitura(edital, leitura):
+    """As contagens de uma `Leitura` já feita: quem lê a situação não a lê de novo para contar."""
+    from processo_seletivo.formalizacao.application import situacao, treino
     from processo_seletivo.formalizacao.domain import nomes
     from processo_seletivo.formalizacao.domain.autorizacao import designacoes_vigentes
     from processo_seletivo.seguranca.application import acessos
 
-    if edital.status not in ESTADOS:
+    if leitura is None or not leitura.pessoas:
         return None
-    definicao = definir.vigente(edital)
-    pessoas = conjunto.aptos(edital, definicao=definicao, com_exportacoes=False)
-    if not pessoas:
-        return None
-    exportacoes = conjunto.exportacoes_do_edital(edital)
-    incluidas = {str(p["inscricao"]) for e in exportacoes for p in e.incluidas}
+    definicao = leitura.definicao
     # As identidades do treinamento só contam no Edital de treinamento (134, FR-6730): o vínculo
     # delas é da unidade, e num banco partilhado o Centro de todo Edital real contaria a pessoa
     # fictícia como alguém que pode receber.
@@ -98,21 +113,24 @@ def da_passagem(edital):
     )
     efetivas = [d for d in designacoes_vigentes(edital=edital) if d.pessoa in com_o_papel]
 
-    disponibilizadas = sem_documento = 0
+    disponibilizadas = sem_documento = com_documento_novo = 0
     pendentes = dict.fromkeys(CAUSAS, 0)
-    for pessoa in pessoas:
-        if pessoa.inscricao_id in incluidas:
+    for pessoa in leitura.pessoas:
+        atual = leitura.situacoes[pessoa.inscricao_id]
+        if atual == situacao.JA_EXPORTADAS:
             disponibilizadas += 1
         elif definicao is None:
             pendentes[SEM_DEFINICAO] += 1
-        elif not pessoa.incluiveis:
+        elif atual == situacao.SEM_DOCUMENTO:
             sem_documento += 1
         elif not any(d.cobre(pessoa.perfil_id) for d in efetivas):
             pendentes[SEM_QUEM_RECEBA] += 1
         else:
             pendentes[A_EXPORTAR] += 1
+            com_documento_novo += pessoa.inscricao_id in leitura.faltas
+    exportacoes = leitura.exportacoes
     return Passagem(
-        aptas=len(pessoas),
+        aptas=len(leitura.pessoas),
         disponibilizadas=disponibilizadas,
         sem_documento=sem_documento,
         pendentes=pendentes,
@@ -121,4 +139,5 @@ def da_passagem(edital):
         designadas=len({d.pessoa for d in efetivas}),
         com_o_papel=len(com_o_papel),
         ultimo_pacote_em=exportacoes[0].exportado_em if exportacoes else None,
+        com_documento_novo=com_documento_novo,
     )

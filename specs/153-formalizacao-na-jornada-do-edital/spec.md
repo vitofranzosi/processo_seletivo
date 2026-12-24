@@ -335,6 +335,9 @@ sem designação e tudo disponibilizado) e conferir o bloco.
 - **FR-6102**: **Pessoa disponibilizada** MUST ser a pessoa apta que figura como *incluída* em ao menos
   um registro de exportação do Edital (FR-3700 da `117`). A leitura segue a P-2, cuja recomendação
   adotada é esta.
+
+  *Revista pela FR-12207 da `218` em 24/12/2026:* **e** que não tem documento disponível fora dos pacotes
+  que a incluíram. Quem tem volta a ser pendente, na causa da FR-6106. A redação acima fica preservada.
 - **FR-6103**: **Definição gravada** MUST significar que existe ao menos uma versão da definição do
   Edital (FR-3655 da `117`), **inclusive uma versão sem nenhum documento**. Gravar sem documento, com
   motivo, é a decisão da condução de que o setor não precisa de documento deste Edital (D-003).
@@ -386,7 +389,9 @@ sem designação e tudo disponibilizado) e conferir o bloco.
   - **designar**: o predicado de designar da `117` (FR-6700): `acesso:gerir` na unidade do Edital, com
     o link da tela de acessos, ou a presidência do Processo, com o link da seção "Quem acessa os
     documentos" da tela da definição;
-  - **exportar**: designação efetiva do ator no Edital.
+  - **exportar**: designação efetiva do ator no Edital. *Revista pela FR-12240 da `218` em 24/12/2026:* que
+    cubra o Perfil de ao menos uma pessoa a exportar; a contagem dela é a dos Perfis que cobre, e as demais
+    ficam numa segunda providência do setor, sem link, de modo que a soma continue a do Edital.
   
   Só então ela leva o link da tela do ato (FR-4084 da `127`, FR-4706 e FR-4707 da `136`). Para os
   demais, ela MUST nomear o papel e não ter link.
@@ -433,6 +438,9 @@ sem designação e tudo disponibilizado) e conferir o bloco.
   neste Edital, por decisão de DD/MM/AAAA."*
 - **FR-6122**: O andamento da fase Conclusão MUST continuar o da FR-4714 da `136` (D-005). O bloco
   e as providências não mudam se a fase está *Ainda não começou*, *Em curso* ou *Concluída*.
+
+  *Revista pela FR-12253 da `218` em 24/12/2026:* com pessoa apta e o Edital não encerrado, a fase está *Em
+  curso*. O bloco e as providências continuam sem depender dela.
 - **FR-6123**: Nenhum texto desta spec MUST usar "encaminhado", "entregue", "recebido", "obtido" ou
   "concluído" para dizer o que aconteceu com os documentos. O GPS afirma só o que ele fez: definiu,
   designou, gerou e disponibilizou (a decisão de terminologia da `117`).
@@ -609,6 +617,10 @@ formalização sobrevive a ele. Fazer o andamento depender da exportação faria
 Edital encerrado voltar a *Em curso* quando uma pessoa ficasse apta depois. O bloco e as providências
 dizem o que falta sem mexer no andamento.
 
+**Revista pela `218` em 24/12/2026** (a decisão dela sobre quando a Conclusão começa). O receio acima continua
+atendido: o Edital encerrado continua *Concluída*. O que mudou foi o Edital publicado com gente apta, que dizia
+*Ainda não começou* ao lado de uma ação da própria presidência.
+
 ### D-006 — Independente da proposta de a presidência designar
 
 *Proposta.* A providência de designar é de quem pode designar, pelo predicado da tela real (FR-6111).
@@ -664,6 +676,10 @@ como foram perguntadas, para a leitura do porquê.
   
   As alternativas 2 e 3 são mais exatas, e mais ruidosas: cada nova versão da definição reabriria
   todas as pessoas.
+
+  **Revista pela `218` em 24/12/2026**, a partir da auditoria da formalização, aprovada pelo usuário. A resposta de
+  11/11 era a recomendada acima, e fica preservada. O ruído vinha de comparar versões; comparando **documentos**, só
+  volta quem tem um que o setor ainda não tem (FR-12201 e FR-12207 da `218`).
 - **P-3 — No Edital encerrado, as providências continuam?** Recomendação: **sim**. A exportação
   continua possível (FR-3710 da `117`), e o "Seleção concluída. Nada em aberto." seria falso. A
   alternativa é silenciá-las no encerrado e confiar no relatório.

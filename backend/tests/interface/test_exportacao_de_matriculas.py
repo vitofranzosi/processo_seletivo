@@ -14,7 +14,11 @@ from openpyxl import load_workbook
 
 from processo_seletivo.matriculas.domain import colunas
 from processo_seletivo.matriculas.models import GeracaoDeArquivo
-from tests.fixtures.matriculas import montar_cenario_da_exportacao
+from tests.fixtures.matriculas import (
+    aceitar_sem_requerimento,
+    montar_cenario_da_exportacao,
+    montar_turma_mista,
+)
 from tests.interface.conftest import identificar
 
 pytestmark = pytest.mark.django_db
@@ -273,6 +277,7 @@ def test_a_recusa_diz_o_que_falta_e_de_quem_sem_sair_da_tela(
         .first()
     )
     convocar(edital, gestor, sem_declarar, idempotency_key="031-tela-recusa-extra")
+    aceitar_sem_requerimento(edital, gestor, sem_declarar, chave="031-tela-recusa-aceite")
 
     entrar(client)
     resposta = client.post(tela(edital), _formulario_da_previa(client, edital))
@@ -282,6 +287,50 @@ def test_a_recusa_diz_o_que_falta_e_de_quem_sem_sair_da_tela(
     assert sem_declarar.protocolo in corpo
     assert "Quem entra no arquivo" in corpo
     assert not GeracaoDeArquivo.objects.exists()
+
+
+def test_a_previa_diz_quem_nao_vai_e_nao_pede_confirmacao(
+    client,
+    seletor_ligado,
+    db,
+    gestor,
+    api_client,
+    manager_headers,
+    process_payload,
+    raiz_de_arquivos,
+):
+    """219, FR-12263, FR-12264, UX-3740 a UX-3742: a frase, os protocolos juntos, e o botão."""
+    turma = montar_turma_mista(gestor, api_client, manager_headers, process_payload)
+    entrar(client)
+
+    corpo = " ".join(
+        client.get(tela(turma.edital, populacao=_primeira(turma.edital))).content.decode().split()
+    )
+
+    assert "2 convocações ainda sem decisão não vão neste arquivo." in corpo
+    assert "todos os aceitos, inclusive os que já estão neste" in corpo
+    juntos = ", ".join(sorted([turma.pendente.protocolo, turma.sem_decisao.protocolo]))
+    assert f"<li>{juntos}: convocação ainda sem decisão.</li>" in corpo
+    assert 'type="checkbox"' not in corpo
+    assert "Baixar o arquivo" in corpo
+
+
+def test_sem_ninguem_de_fora_a_previa_nao_fala_disso(client, seletor_ligado, cenario):
+    edital, _ = cenario
+    entrar(client)
+    corpo = client.get(tela(edital, populacao=_primeira(edital))).content.decode()
+    assert "sem decisão" not in corpo
+    assert "Não entram no arquivo" not in corpo
+
+
+def test_a_tela_diz_por_onde_saem_os_documentos_sem_atalho(client, seletor_ligado, cenario):
+    """219, FR-12269: o atalho terminaria em recusa para quem não foi designado."""
+    edital, _ = cenario
+    entrar(client)
+    corpo = client.get(tela(edital)).content.decode()
+    assert "não traz os documentos" in corpo
+    assert "Documentos para formalização" in corpo
+    assert reverse("interface:formalizacao-edital", args=[edital.id]) not in corpo
 
 
 def _formulario_da_previa(client, edital):

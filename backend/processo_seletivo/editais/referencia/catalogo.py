@@ -125,6 +125,15 @@ _PROPOSTA_DA_217 = (
 _PAPEL_DA_217 = "revisão de domínio do atendimento da convocação, com a prévia do derivado"
 _REGISTRO_DA_217 = f"{_REGISTROS}/atendimento-da-convocacao.md"
 
+# **As versões de 24/12** corrigem o texto das da `217`, já lançadas: a exceção de quem é chamado a
+# regularizar, o destino do comprovante da graduação, os documentos do candidato indígena e as
+# citações a itens que só o edital de referência tem. O agente os achou na revisão, e o usuário
+# mandou corrigir; a aprovação do texto é dele, no merge do PR.
+_PROPOSTA_DE_24_12 = (
+    "Claude (agente), a pedido do usuário, em 24/12/2026; a aprovação do texto é do usuário, no "
+    "merge do PR que traz estas versões"
+)
+
 INGRESSO_POR_SORTEIO_SEM_RESERVA = ModeloDeReferencia(
     chave="ingresso-por-sorteio-sem-reserva",
     nome="Ingresso em curso por sorteio, sem reserva de vagas",
@@ -147,7 +156,7 @@ INGRESSO_POR_SORTEIO_SEM_RESERVA = ModeloDeReferencia(
     ancora="af276bda-543f-46b8-9a79-444b8d754c3a",
     pergunta_da_ancora="Quando abrem as inscrições?",
     da_ancora="do início das inscrições",
-    atual=2,
+    atual=3,
     versoes=(
         VersaoDeReferencia(
             numero=1,
@@ -183,6 +192,23 @@ INGRESSO_POR_SORTEIO_SEM_RESERVA = ModeloDeReferencia(
                 ("Requerimento de Matrícula como documento exigido", _CONFIRMADA),
             ),
         ),
+        VersaoDeReferencia(
+            numero=3,
+            lancada_em=date(2026, 12, 24),
+            resumo_do_conteudo="c1181b6a866b1fd99fd7289da4dd720e28b919eb7f09c0dfe25deee4ea40d9d1",
+            resumo_do_arquivo="9e749bc4d3558f98331d29f4f2f3d06fccd825dafc1e0111fc67640ea98117e6",
+            revisao_de_dominio=RevisaoDeDominio(
+                quem=_PROPOSTA_DE_24_12,
+                papel=_PAPEL_DA_217,
+                quando=date(2026, 12, 24),
+                o_que=f"{_REGISTRO_DA_217} (AT-7, AT-10 e AT-12)",
+            ),
+            conferencia=(
+                ("alistamento militar só de candidatos do sexo masculino", _CONFIRMADA),
+                ("turmas de um mesmo curso", _CONFIRMADA),
+                ("Requerimento de Matrícula como documento exigido", _CONFIRMADA),
+            ),
+        ),
     ),
 )
 
@@ -204,7 +230,7 @@ CHAMADA_PUBLICA_POR_SORTEIO = ModeloDeReferencia(
     ancora="1b627410-3020-431a-8fce-c3b966063ae0",
     pergunta_da_ancora="Quando abrem as inscrições?",
     da_ancora="do início das inscrições",
-    atual=2,
+    atual=3,
     versoes=(
         VersaoDeReferencia(
             numero=1,
@@ -248,6 +274,29 @@ CHAMADA_PUBLICA_POR_SORTEIO = ModeloDeReferencia(
                 ),
             ),
         ),
+        VersaoDeReferencia(
+            numero=3,
+            lancada_em=date(2026, 12, 24),
+            resumo_do_conteudo="f07b4113a96e273eafc430e2fa14ffab3b2250dbb98d8a30f40daa0a2a5977bd",
+            resumo_do_arquivo="4933d0dd7dbf98defacd7cf7446e140783431fa91d196d0c1695d0d917c1ee25",
+            revisao_de_dominio=RevisaoDeDominio(
+                quem=_PROPOSTA_DE_24_12,
+                papel=_PAPEL_DA_217,
+                quando=date(2026, 12, 24),
+                o_que=f"{_REGISTRO_DA_217} (AT-10 e AT-12)",
+            ),
+            conferencia=(
+                (
+                    "reclassificação de quem perde o prazo de entrega (item 6.3)",
+                    "resolvida pela 019, antes de 16/12: é o ato «Reclassificar» da convocação",
+                ),
+                (
+                    "entrega presencial e por procurador",
+                    "resolvida pela 217: o Edital declara a entrega pessoal, e o portal não pede "
+                    "envio",
+                ),
+            ),
+        ),
     ),
 )
 
@@ -277,7 +326,7 @@ INGRESSO_POR_SORTEIO_COM_RESERVA = ModeloDeReferencia(
     ancora="07e1f19f-91d8-426d-82d7-e3a863374fba",
     pergunta_da_ancora="Quando abrem as inscrições?",
     da_ancora="do início das inscrições",
-    atual=2,
+    atual=3,
     versoes=(
         VersaoDeReferencia(
             numero=1,
@@ -316,6 +365,25 @@ INGRESSO_POR_SORTEIO_COM_RESERVA = ModeloDeReferencia(
                 ("comprovante de colação de grau depois do início", "mudou: saiu da convocação"),
             ),
         ),
+        VersaoDeReferencia(
+            numero=3,
+            lancada_em=date(2026, 12, 24),
+            resumo_do_conteudo="9d6718fe0da56b1bc63e32eb1b6e6f74de289b1c099341729ea878aa3d748248",
+            resumo_do_arquivo="b717f84e1b5f36318a4ff21bc8aeb84a79f8f8f44c7177dab1b155c02f06f905",
+            revisao_de_dominio=RevisaoDeDominio(
+                quem=_PROPOSTA_DE_24_12,
+                papel=_PAPEL_DA_217,
+                quando=date(2026, 12, 24),
+                o_que=f"{_REGISTRO_DA_217} (AT-7, AT-8 e AT-10 a AT-13)",
+            ),
+            conferencia=(
+                ("alistamento militar e documentos só de indígenas", _CONFIRMADA),
+                ("unanimidade da comissão de verificação", _CONFIRMADA),
+                ("ampla concorrência sem lista com nome", _CONFIRMADA),
+                ("sequência de convocação não declarada", _CONFIRMADA),
+                ("comprovante de colação de grau depois do início", _CONFIRMADA),
+            ),
+        ),
     ),
 )
 
@@ -346,7 +414,7 @@ BOLSISTA_POR_CARTA_E_ENTREVISTA = ModeloDeReferencia(
     # registro da revisão dizia em prosa, "sem fase de recurso", o arquivo não dizia —, e todo
     # derivado dela oferecia recurso sem prazo. A publicação passou a recusar o marco que cala, e
     # a 2 declara que não cabe. A 1 fica, intocada: versão lançada não se edita.
-    atual=3,
+    atual=4,
     versoes=(
         VersaoDeReferencia(
             numero=1,
@@ -407,6 +475,24 @@ BOLSISTA_POR_CARTA_E_ENTREVISTA = ModeloDeReferencia(
                 ("faixas qualitativas na descrição do critério", _CONFIRMADA),
             ),
         ),
+        VersaoDeReferencia(
+            numero=4,
+            lancada_em=date(2026, 12, 24),
+            resumo_do_conteudo="babf604e6ed69ea9eccb6b35e5d84c52191489a62669816181efb17ec9da4c2c",
+            resumo_do_arquivo="452baa117a52db4c6266e55711965f9893e33f840562e26784e7343a96893470",
+            revisao_de_dominio=RevisaoDeDominio(
+                quem=_PROPOSTA_DE_24_12,
+                papel=_PAPEL_DA_217,
+                quando=date(2026, 12, 24),
+                o_que=f"{_REGISTRO_DA_217} (AT-10, AT-12 e AT-13)",
+            ),
+            conferencia=(
+                ("carta de apresentação não pontuada", _CONFIRMADA),
+                ("declaração da chefia imediata só de servidor", _CONFIRMADA),
+                ("comprovantes dos requisitos num documento genérico", _CONFIRMADA),
+                ("faixas qualitativas na descrição do critério", _CONFIRMADA),
+            ),
+        ),
     ),
 )
 
@@ -433,7 +519,7 @@ INGRESSO_POR_TITULOS_COM_RESERVA = ModeloDeReferencia(
     ancora="97c04eb0-9bcb-470a-b367-0ef5f68f5460",
     pergunta_da_ancora="Quando abrem as inscrições?",
     da_ancora="do início das inscrições",
-    atual=2,
+    atual=3,
     versoes=(
         VersaoDeReferencia(
             numero=1,
@@ -483,6 +569,30 @@ INGRESSO_POR_TITULOS_COM_RESERVA = ModeloDeReferencia(
                 ("comprovante de colação de grau depois do início", _CONFIRMADA),
             ),
         ),
+        VersaoDeReferencia(
+            numero=3,
+            lancada_em=date(2026, 12, 24),
+            resumo_do_conteudo="f8b5bc16876ed3ff580f28e97087ad0c4fdd7cabb5a07e8a8e475dd184cd6360",
+            resumo_do_arquivo="ac3bb729c29477f7cbb4f598a1126367f22ad2c2a368a55df7a30c1ab5802b6a",
+            revisao_de_dominio=RevisaoDeDominio(
+                quem=_PROPOSTA_DE_24_12,
+                papel=_PAPEL_DA_217,
+                quando=date(2026, 12, 24),
+                o_que=f"{_REGISTRO_DA_217} (AT-9 a AT-13)",
+            ),
+            conferencia=(
+                (
+                    "reserva a professores da SECTI dentro de cada polo",
+                    "mudou: decisão do usuário de 21/12 — o quadro é o do público geral",
+                ),
+                (
+                    "quadro PcD acima do percentual publicado",
+                    "resolvida pela mesma decisão: 2 PcD em 36 vagas batem com os 5%",
+                ),
+                ("documentos com condição", _CONFIRMADA),
+                ("comprovante de colação de grau depois do início", _CONFIRMADA),
+            ),
+        ),
     ),
 )
 
@@ -512,7 +622,7 @@ CADASTRO_DE_RESERVA_POR_TITULOS_COM_RESERVA_DE_VAGAS = ModeloDeReferencia(
     ancora="5c63bd29-88f1-42b5-bc3e-6ff7421ac2f8",
     pergunta_da_ancora="Quando abrem as inscrições?",
     da_ancora="do início das inscrições",
-    atual=2,
+    atual=3,
     versoes=(
         VersaoDeReferencia(
             numero=1,
@@ -558,6 +668,37 @@ CADASTRO_DE_RESERVA_POR_TITULOS_COM_RESERVA_DE_VAGAS = ModeloDeReferencia(
                 papel=_PAPEL_DA_217,
                 quando=date(2026, 12, 23),
                 o_que=f"{_REGISTRO_DA_217} (AT-5)",
+            ),
+            conferencia=(
+                (
+                    "submodalidades da PPIQ numa lista só",
+                    "mudou: decisão do usuário de 21/12 — PPIQ única, e o texto diz PPIQ",
+                ),
+                (
+                    "o que acontece depois da 50ª posição",
+                    "resolvida: recomeça da 1ª, pela resposta institucional registrada na spec "
+                    "184 (decisão 9, item 4)",
+                ),
+                (
+                    "a vaga reservada sem candidato (item 7.6)",
+                    "mudou: decisão do usuário de 21/12 — o Perfil declara a reversão por "
+                    "esgotamento, que o texto escreve",
+                ),
+                ("PTT sem Regra Normativa", _CONFIRMADA),
+                ("documentos com condição", _CONFIRMADA),
+                ("limite de três convocados para a entrevista", _CONFIRMADA),
+            ),
+        ),
+        VersaoDeReferencia(
+            numero=3,
+            lancada_em=date(2026, 12, 24),
+            resumo_do_conteudo="456322a2e12572ac8a56cf0644d1874c486ae6f5228871f02b8a992b880078c9",
+            resumo_do_arquivo="f01700c334ba6ab1386696ad119ef0b609764104afb9e6b3700ad113f32d4037",
+            revisao_de_dominio=RevisaoDeDominio(
+                quem=_PROPOSTA_DE_24_12,
+                papel=_PAPEL_DA_217,
+                quando=date(2026, 12, 24),
+                o_que=f"{_REGISTRO_DA_217} (AT-10, AT-12 e AT-13)",
             ),
             conferencia=(
                 (

@@ -3900,13 +3900,20 @@ class _Leitor:
         **Designar segue `pode_designar`** (FR-6708 da `117`, como a D-006 da `153` previa), e o
         link vai à tela de cada base: a de acessos para `acesso:gerir`, a da definição para a
         presidência.
+
+        **Exportar se parte pela designação** (218, FR-12240, FR-12241). A contagem era a do Edital,
+        e quem atende um Perfil recebia a atividade das pessoas de outro. Agora a da pessoa conta só
+        os Perfis dela, com o link, e as demais ficam numa segunda providência do setor, sem link:
+        as duas somam a causa, e o Centro continua dizendo o mesmo total.
         """
         from processo_seletivo.formalizacao.application import passagem as pa
-        from processo_seletivo.formalizacao.domain import nomes as nomes_da_formalizacao
-        from processo_seletivo.formalizacao.domain.autorizacao import designacoes_vigentes
-        from processo_seletivo.interface.providencias import Providencia
+        from processo_seletivo.formalizacao.application import situacao
 
-        passagem = pa.da_passagem(self.edital)
+        designacao = self._designacao_do_setor()
+        leitura = pa.ler(self.edital, com_saidas=designacao is not None)
+        minha = leitura.no_alcance(designacao) if leitura and designacao else None
+        self._quem_deixou_de_ser_apto(minha)
+        passagem = pa.da_leitura(self.edital, leitura)
         if passagem is None:
             return None
         edital_id = self.edital.id
@@ -3924,26 +3931,102 @@ class _Leitor:
                 sua, url = _onde_designar(self.ator, self.edital)
             else:
                 responsavel = SETOR
-                sua = (
-                    self.ator.can(nomes_da_formalizacao.CAPACIDADE)
-                    and designacoes_vigentes(pessoa=self.ator.subject, edital=self.edital).exists()
-                )
                 url = reverse("interface:formalizacao-edital", args=[edital_id])
-            self.providencias.append(
-                Providencia(
-                    natureza=FORMALIZACAO,
-                    chave=(FORMALIZACAO, causa),
-                    onde=razao_da_passagem(causa, quantas, passagem),
-                    lugar=razao_da_passagem(causa, quantas, passagem),
-                    ato=ATOS_DA_PASSAGEM[causa],
-                    situacao=PENDENTE,
-                    responsavel=responsavel,
-                    sua=sua,
-                    url=url if (pode if pode is not None else sua) else "",
-                    contagem=quantas,
-                )
+                novas = passagem.com_documento_novo
+                minhas = minha.quantas(situacao.A_EXPORTAR) if minha else 0
+                if minhas and minhas < quantas:
+                    self._da_formalizacao(
+                        causa,
+                        minhas,
+                        onde=razao_de_exportar(
+                            minhas, len(minha.faltas), quais=" nos Perfis que você atende"
+                        ),
+                        responsavel=responsavel,
+                        sua=True,
+                        url=url,
+                    )
+                    quantas -= minhas
+                    self._da_formalizacao(
+                        causa,
+                        quantas,
+                        onde=razao_de_exportar(
+                            quantas, novas - len(minha.faltas), quais=" noutros Perfis"
+                        ),
+                        responsavel=responsavel,
+                        sua=False,
+                        url="",
+                        chave="a_exportar_noutros_perfis",
+                    )
+                    continue
+                sua = bool(minhas)
+            self._da_formalizacao(
+                causa,
+                quantas,
+                onde=razao_da_passagem(causa, quantas, passagem),
+                responsavel=responsavel,
+                sua=sua,
+                url=url if (pode if pode is not None else sua) else "",
             )
         return passagem
+
+    def _designacao_do_setor(self):
+        """A designação vigente do ator neste Edital, se ele tem o papel; senão, `None`."""
+        from processo_seletivo.formalizacao.domain import nomes as nomes_da_formalizacao
+        from processo_seletivo.formalizacao.domain.autorizacao import designacoes_vigentes
+
+        if self.ator is None or not self.ator.can(nomes_da_formalizacao.CAPACIDADE):
+            return None
+        return (
+            designacoes_vigentes(pessoa=self.ator.subject, edital=self.edital)
+            .order_by("-designado_em", "-id")
+            .first()
+        )
+
+    def _quem_deixou_de_ser_apto(self, minha):
+        """A atividade de ver quem deixou de ser apto depois de exportado (218, FR-12242, D-003).
+
+        Só para a pessoa designada, só com as pessoas dos Perfis dela, e por sessenta dias a partir
+        do que tirou a aptidão: nada se grava, e sem prazo a linha não sairia nunca. A página não
+        tem prazo. **Existe mesmo sem ninguém apto**: é quando todos desistiram que ela mais serve.
+        """
+        from processo_seletivo.formalizacao.application import situacao
+        from processo_seletivo.interface import quadro_da_formalizacao
+
+        agora = self.agora
+        recentes = [saida for saida in minha.saidas if saida.recente(agora)] if minha else []
+        if not recentes:
+            return
+        self._da_formalizacao(
+            situacao.DEIXARAM,
+            len(recentes),
+            onde=(
+                f"{_n(len(recentes), 'pessoa deixou de ser apta', 'pessoas deixaram de ser aptas')}"
+                f"; a última, em {_data(max(saida.em for saida in recentes))}"
+            ),
+            responsavel=SETOR,
+            sua=True,
+            url=quadro_da_formalizacao.endereco(
+                self.edital, grupo=situacao.DEIXARAM, ancora="#relacao"
+            ),
+        )
+
+    def _da_formalizacao(self, causa, quantas, *, onde, responsavel, sua, url, chave=""):
+        from processo_seletivo.interface.providencias import Providencia
+
+        self.providencias.append(
+            Providencia(
+                natureza=FORMALIZACAO,
+                chave=(FORMALIZACAO, chave or causa),
+                onde=onde,
+                lugar=onde,
+                ato=ATOS_DA_PASSAGEM[causa],
+                situacao=PENDENTE,
+                responsavel=responsavel,
+                sua=sua,
+                url=url,
+                contagem=quantas,
+            )
+        )
 
     # --- a providência ---------------------------------------------------------------------
 
@@ -4032,7 +4115,19 @@ ATOS_DA_PASSAGEM = {
     "sem_definicao": "Definir os documentos que vão ao setor",
     "sem_quem_receba": "Designar quem recebe os documentos",
     "a_exportar": "Exportar os documentos das pessoas aptas",
+    # Quem já saiu num pacote e não está mais apto (218, FR-12242).
+    "deixaram": "Ver quem deixou de ser apto depois de exportado",
 }
+
+
+def razao_de_exportar(quantas, com_documento_novo, *, quais=""):
+    """Quantas pessoas falta exportar. Se alguma já saiu e tem documento novo, a frase não diz que
+    ela está sem documento nenhum (218, FR-12207)."""
+    todos = "todos os " if com_documento_novo else ""
+    return (
+        f"{_n(quantas, 'pessoa apta', 'pessoas aptas')}{quais} ainda sem {todos}documentos "
+        "disponibilizados"
+    )
 
 
 def razao_da_passagem(causa, quantas, passagem):
@@ -4048,7 +4143,7 @@ def razao_da_passagem(causa, quantas, passagem):
         if not passagem.com_o_papel:
             frase += ". Antes, é preciso conceder o papel Formalização a alguém do setor"
         return frase
-    return f"{pessoas} ainda sem documentos disponibilizados"
+    return razao_de_exportar(quantas, passagem.com_documento_novo)
 
 
 # ---------------------------------------------------------------------------------------------

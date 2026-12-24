@@ -8,7 +8,7 @@ from django.utils.html import escape
 
 from processo_seletivo.convocacao.domain import nomes
 from processo_seletivo.convocacao.models import DesfechoDaConvocacao
-from tests.fixtures.duas_listas import montar_duas_listas
+from tests.fixtures.duas_listas import antes_da_223, montar_duas_listas
 from tests.fixtures.sorteio import LISTA_PPI, MARCO
 from tests.interface.conftest import identificar
 from tests.interface.test_conferencia_do_texto import _campos_da_conferencia, _seguir
@@ -76,7 +76,8 @@ def test_convocacao_nova_entre_a_previa_e_o_clique_volta_a_conferir(client, sele
     na_ppi = curso.chamar(LISTA_PPI, curso.pessoa, chave="208-ppi")
     identificar(client, "carlos", ["gestor"])
     acao, campos = _campos_da_conferencia(pedir_desistencia(client, curso, na_ppi))
-    curso.chamar(None, curso.pessoa, chave="208-entre", justifica_precedencia=True)
+    with antes_da_223():
+        curso.chamar(None, curso.pessoa, chave="208-entre", justifica_precedencia=True)
 
     pagina = _seguir(client, client.post(acao, {**campos, "etapa": "confirmar"}))
 

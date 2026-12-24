@@ -371,6 +371,9 @@ PARALELA = (
 RETIFICACAO_EM_CURSO = "Retificação em curso — ela pode mudar datas, vagas ou regras."
 CONCLUSAO_PRONTA = "Listas concluídas — o encerramento é do Gestor"
 CONCLUSAO_DEPOIS = "Depois das convocações"
+#: Com a primeira pessoa apta, a passagem ao setor começou (218, FR-12253): a fase dizia "Ainda não
+#: começou" ao lado de uma ação da própria presidência.
+CONCLUSAO_COM_APTAS = "Há pessoas aptas para formalização"
 MATRICULA_FORA = "A matrícula acontece fora do GPS."
 #: O limite da responsabilidade do GPS na passagem ao setor (153, FR-6120). Sem "encaminhado",
 #: "entregue" nem "recebido": o GPS afirma só o que ele fez (a decisão de terminologia da `117`).
