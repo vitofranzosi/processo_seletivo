@@ -368,8 +368,8 @@ INGRESSO_POR_SORTEIO_COM_RESERVA = ModeloDeReferencia(
         VersaoDeReferencia(
             numero=3,
             lancada_em=date(2026, 12, 24),
-            resumo_do_conteudo="8fd4f499136f6b6acf1fc7590adfa0b762c6734dd40af5d526570703e9864eaa",
-            resumo_do_arquivo="fb1998351b5bb4b5dae709a7cb5939e69fb843548d609320a0c14658ff0927e4",
+            resumo_do_conteudo="9d6718fe0da56b1bc63e32eb1b6e6f74de289b1c099341729ea878aa3d748248",
+            resumo_do_arquivo="b717f84e1b5f36318a4ff21bc8aeb84a79f8f8f44c7177dab1b155c02f06f905",
             revisao_de_dominio=RevisaoDeDominio(
                 quem=_PROPOSTA_DE_24_12,
                 papel=_PAPEL_DA_217,

@@ -122,6 +122,13 @@ def test_nenhum_modelo_contradiz_como_o_portal_recebe_a_inscricao(chave):
         assert dito not in corrido, dito
 
 
+def test_o_limite_de_especializacoes_simultaneas_e_um_so():
+    """AT-13: a alínea e o inciso davam limites diferentes; vale um curso (usuário, 24/12)."""
+    corrido = json.dumps(conteudo(SORTEIO_COM_RESERVA)["sections"], ensure_ascii=False)
+    assert corrido.count("em mais de um curso de pós-graduação do tipo especialização") == 2
+    assert "mais de dois cursos de pós-graduação" not in corrido
+
+
 def test_o_certificado_do_cadastro_aproveita_o_da_inscricao():
     pedidos = documentos(CADASTRO)
     da_inscricao = pedidos["certificado-da-formacao-de-mediadores-na-inscricao"]

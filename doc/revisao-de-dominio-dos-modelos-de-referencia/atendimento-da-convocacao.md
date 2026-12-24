@@ -141,10 +141,13 @@ quebra de linha, parágrafo repetido, tabela achatada (as três matrizes do mode
 | Cadastro | Duas listas de desempate diferentes | Só a primeira | É a que o GPS aplica (M6-4) |
 | Bolsista | Nome do arquivo com *"EDITAL 47/2025"*, na instrução da carta | Sai | A decisão de 21/12 o tirou da seção; a instrução tinha ficado |
 
-**O que se viu e não se mudou, porque é regra e não redação** — os dois no modelo com reserva por sorteio:
+**Duas dúvidas de regra do modelo com reserva por sorteio, resolvidas em 24/12:**
 
-- **Matrícula simultânea em especialização:** a alínea *f* proíbe *"mais de dois"* cursos, e o inciso II, *"mais de um"*. Os dois são do 28/2026.
-- **Desistência na vaga reservada:** cita o *"§3º do artigo 10"* da Resolução CS nº 10/2017, e as outras remissões são ao artigo 1º.
+- **Matrícula simultânea em especialização: só uma, por decisão do usuário.** A alínea *f* proibia *"mais de dois cursos"*, e o inciso II, *"mais
+  de um"*. Os dois dizem *"mais de um"*. O limite geral, de dois cursos, não muda.
+- **Desistência na vaga reservada: § 3º do artigo 1º.** O texto citava o *"artigo 10"* da
+  [Resolução CS nº 10/2017](https://posgraduacao.ifes.edu.br/images/stories/Arquivos_PRPPG/CPAA-POS/res_cs10_2017.pdf). Conferida: a regra é a
+  do artigo 1º, e o artigo 10 dá prazo para os cursos se adequarem.
 
 ## Se a resposta for outra
 

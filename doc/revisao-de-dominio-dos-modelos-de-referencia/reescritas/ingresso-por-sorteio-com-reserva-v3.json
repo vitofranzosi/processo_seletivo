@@ -226,5 +226,17 @@
     "de": "ou de Formação Inicial Continuada",
     "para": "ou de Formação Inicial e Continuada",
     "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=matricula/content",
+    "de": "f) Não será permitida a matrícula simultânea em mais de dois cursos de pós-graduação do tipo especialização",
+    "para": "f) Não será permitida a matrícula simultânea em mais de um curso de pós-graduação do tipo especialização",
+    "motivo": "regra: o inciso II da mesma seção diz «mais de um»; decidido pelo usuário em 24/12"
+  },
+  {
+    "elemento": "sections/key=classificacao/content",
+    "de": "conforme §3º do artigo 10 da Resolução CS Nº10/2017",
+    "para": "conforme §3º do artigo 1º da Resolução CS Nº10/2017",
+    "motivo": "redação: a desistência na vaga reservada é o § 3º do artigo 1º da resolução, conferida em 24/12; o «1º» virou «10» na cópia"
   }
 ]
