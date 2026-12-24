@@ -1,0 +1,284 @@
+[
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "Não serão aceitas inscrições e apresentação dos documentos via e-mail.",
+    "para": "Não serão aceitas inscrições e apresentação dos documentos para fins de inscrição via e-mail.",
+    "motivo": "a mesma seção manda enviar por e-mail o comprovante da graduação; a redação é a do 58/2026"
+  },
+  {
+    "elemento": "documentRequirements/key=diploma-de-graduacao-ou-declaracao-de-conclusao-com-historico-final-ou-declaracao-da-data-de-colacao/instructions",
+    "de": "reconhecida pelo MEC, conforme item 5.14.",
+    "para": "reconhecida pelo MEC.",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "documentRequirements/key=anexo-vi-ficha-de-avaliacao-com-a-documentacao-comprobatoria-dos-titulos/instructions",
+    "de": "Comprovação do vínculo e da experiência conforme item 6.3.",
+    "para": "Os documentos que comprovam o vínculo e a experiência estão na seção “Como será a seleção?”.",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "documentRequirements/key=comprovante-de-residencia-no-estado-do-espirito-santo-em-nome-do-candidato/instructions",
+    "de": "descritos no item 6.5",
+    "para": "descritos na seção “Como se inscrever?”",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=apresentacao/content",
+    "de": "conforme o número de vagas relacionadas no item 4.1 deste Edital",
+    "para": "conforme as vagas relacionadas na seção “Quantas vagas há, e onde?” deste Edital",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=informacoes-gerais/content",
+    "de": "à reserva de vagas previstas no subitem 4.2 farão",
+    "para": "à reserva de vagas farão",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=informacoes-gerais/content",
+    "de": "conforme os quadros do item 4.4",
+    "para": "conforme a seção “Quantas vagas há, e onde?”",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=informacoes-gerais/content",
+    "de": "As vagas serão distribuídas conforme os quadros abaixo:",
+    "para": "As vagas estão distribuídas na seção “Quantas vagas há, e onde?”.",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem; os quadros não vêm abaixo: o GPS os publica em seção própria"
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "conforme apresentado no quadro 2 do item 4.4",
+    "para": "conforme a seção “Quantas vagas há, e onde?”",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "Os candidatos deverão enviar os documentos abaixo relacionados, em arquivo pdf",
+    "para": "Os candidatos deverão enviar os documentos relacionados na seção “Quais documentos enviar?”, em arquivo pdf",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem; a lista não vem abaixo: o GPS a publica em seção própria"
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "(a digitalização deve ser a partir do documento original):",
+    "para": "(a digitalização deve ser a partir do documento original).",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem; os dois-pontos anunciavam a lista que não vem ali"
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "O documento constante na alínea “e” do item 5.4, bem como outros diplomas, deverá estar revalidado quando oriundo de países estrangeiros e devidamente acompanhado",
+    "para": "O Diploma de Graduação, ou a declaração que o substitui, bem como outros diplomas, deverá estar revalidado quando oriundo de países estrangeiros e devidamente acompanhado",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "se os documentos solicitados no item 5.4 estiverem",
+    "para": "se os documentos solicitados na seção “Quais documentos enviar?” estiverem",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "O candidato inscrito na condição do item 5.14, deverá enviar",
+    "para": "O candidato que se inscrever com essa declaração deverá enviar",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=classificacao/content",
+    "de": "que contém a documentação exigida no item 5.4.",
+    "para": "que contém a documentação exigida na seção “Quais documentos enviar?”.",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=classificacao/content",
+    "de": "conforme o quadro 3, a ser",
+    "para": "conforme o barema da Prova de Títulos, a ser",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=acesso-ao-curso/content",
+    "de": "conforme o prazo informado no item 11.1, deverá",
+    "para": "no prazo informado nesta seção, deverá",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=verificacao-autodeclaracao/content",
+    "de": "por motivos mencionados no item 7.9.9, deverá",
+    "para": "pelos motivos do parágrafo anterior deverá",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=verificacao-autodeclaracao/content",
+    "de": "o “print” da tela, conforme solicitado no item 7.9.8.",
+    "para": "o “print” da tela que comprova a falha.",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=verificacao-autodeclaracao/content",
+    "de": "justificar sua ausência conforme solicitado no item 7.9.10.",
+    "para": "justificar sua ausência na forma e no prazo do parágrafo anterior.",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=verificacao-autodeclaracao/content",
+    "de": "deverão entregar toda a documentação prevista nos itens 5.2 e 6 no momento da inscrição.",
+    "para": "deverão entregar, no momento da inscrição, além dos documentos da seção “Quais documentos enviar?”:\n\nI. Declaração de sua respectiva comunidade sobre sua condição de pertencimento étnico;\n\nII. Declaração da Fundação Nacional dos Povos Indígenas (Funai) de que o estudante indígena reside em comunidade indígena, ou comprovante de residência em comunidade indígena.",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem; sem os nomes, o candidato era indeferido por documento que o edital não dizia qual"
+  },
+  {
+    "elemento": "sections/key=verificacao-autodeclaracao/content",
+    "de": "II. Não apresentar os documentos exigidos conforme item 5.4, alínea “i”;",
+    "para": "II. Não apresentar os documentos relacionados acima;",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=apresentacao/content",
+    "de": "do Sistema UniversidadES, oferecidos na",
+    "para": "do Sistema UniversidadES, oferecido na",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=informacoes-gerais/content",
+    "de": "no Curso Pós-graduação Especialização",
+    "para": "no Curso de Pós-graduação Especialização",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=informacoes-gerais/content",
+    "de": "Sistema UniversidadeES",
+    "para": "Sistema UniversidadES",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=informacoes-gerais/content",
+    "de": "A modalidade de ensino no qual",
+    "para": "A modalidade de ensino na qual",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=informacoes-gerais/content",
+    "de": "Para este edital será oferecido um total de 200 (duzentas) vagas, distribuídas em 5 (cinco) polos,",
+    "para": "As vagas deste edital são distribuídas em 5 (cinco) polos,",
+    "motivo": "contradiz: o quadro do modelo soma 180 vagas desde que a reserva da SECTI saiu (M4-1, decidida em 21/12); o total quem dá é a tabela de vagas"
+  },
+  {
+    "elemento": "sections/key=informacoes-gerais/content",
+    "de": "Pós- Graduação",
+    "para": "Pós-Graduação",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=informacoes-gerais/content",
+    "de": "de reserva de vagas a que pretende concorrer",
+    "para": "de reserva de vagas a que pretendem concorrer",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=requisitos-gerais/content",
+    "de": "no estado do Espírito Santo\n",
+    "para": "no estado do Espírito Santo.\n",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "No ato de inscrição, após realizar o preenchimento do formulário de inscrição e anexado os documentos obrigatórios, o candidato deverá clicar em confirmar inscrição, localizado no final do formulário, para efetivar sua inscrição.\n\nApós clicar em “confirmar inscrição”, o candidato deverá clicar em “imprimir comprovante de inscrição”, depois clicar em imprimir e salvar o comprovante em seu computador.",
+    "para": "No ato de inscrição, depois de preencher o formulário e anexar os documentos no campo específico de cada um, o candidato deverá enviar a inscrição para efetivá-la, e poderá então salvar o comprovante de inscrição.",
+    "motivo": "contradiz: no GPS a pessoa entra com um código enviado ao e-mail, põe cada documento no campo dele e envia a inscrição; a redação é a do modelo sem reserva, aprovada em 21/12"
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "incorreto e/ou incompletos dos dados",
+    "para": "incorreto e/ou incompleto dos dados",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "ao preenchimento do requerimento;",
+    "para": "ao preenchimento do requerimento.",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "Poderão ser aceitos, para",
+    "para": "Poderá ser aceita, para",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=atendimento-pcd/content",
+    "de": "apresentando se sob",
+    "para": "apresentando-se sob",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=atendimento-pcd/content",
+    "de": "menor que 60o;",
+    "para": "menor que 60°;",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=classificacao/content",
+    "de": "no mesmo arquivo que contém a documentação exigida na seção “Quais documentos enviar?”.",
+    "para": "no campo da Ficha de Avaliação.",
+    "motivo": "contradiz: no GPS cada documento vai no campo dele, e a ficha com os comprovantes tem o seu"
+  },
+  {
+    "elemento": "sections/key=classificacao/content",
+    "de": "atuação na função pleiteada;\n",
+    "para": "atuação na função pleiteada.\n",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=classificacao/content",
+    "de": "à Lei 10741/2003",
+    "para": "à Lei nº 10.741/2003",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=verificacao-autodeclaracao/content",
+    "de": "\n\ndos candidatos autodeclarados pretos ou pardos",
+    "para": "\n\nDos candidatos autodeclarados pretos ou pardos",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=verificacao-autodeclaracao/content",
+    "de": "habilitá- la",
+    "para": "habilitá-la",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=verificacao-autodeclaracao/content",
+    "de": "da ocorrência, ficando evidenciado",
+    "para": "da ocorrência. Ficando evidenciado",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=acesso-ao-curso/content",
+    "de": "Será enviado email com",
+    "para": "Será enviado e-mail com",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=acesso-ao-curso/content",
+    "de": "até 1(um) dia",
+    "para": "até 1 (um) dia",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=acesso-ao-curso/content",
+    "de": "04 (cinco) dias",
+    "para": "05 (cinco) dias",
+    "motivo": "redação: o número e o extenso divergiam; vale o extenso, que é também o prazo do 28/2026"
+  },
+  {
+    "elemento": "sections/key=acesso-ao-curso/content",
+    "de": "o e- mail com",
+    "para": "o e-mail com",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "documentRequirements/key=certidao-de-nascimento-ou-casamento-ou-certidao-de-averbacao/instructions",
+    "de": "fica obrigatório a apresentação",
+    "para": "fica obrigatória a apresentação",
+    "motivo": "redação: erro de digitação ou de cópia"
+  }
+]

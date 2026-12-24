@@ -91,8 +91,20 @@
     return link.getAttribute("data-rotulo") || link.getAttribute("data-documento") || "Documento";
   }
 
+  // O painel divide a tela com o formulário, e a barra de miniaturas do leitor de PDF tomava uns 40%
+  // dele: o documento abre sem ela, e o botão do próprio leitor a mostra. `navpanes` é do Chrome e do
+  // Edge; `pagemode`, do Firefox. Quem não conhece o pedido o ignora.
+  var SEM_MINIATURAS = "#navpanes=0&pagemode=none";
+  var aberturas = 0;
+
+  // O número da abertura muda o endereço a cada clique. Com o fragmento, repetir o mesmo endereço é
+  // navegar dentro do documento: nada é pedido, `load` não dispara, e quem reabrisse o documento já
+  // aberto ficaria com "Carregando o documento…" para sempre.
   function noPainel(url) {
-    return url + (url.indexOf("?") >= 0 ? "&" : "?") + "painel=1";
+    aberturas += 1;
+    return (
+      url + (url.indexOf("?") >= 0 ? "&" : "?") + "painel=1&abertura=" + aberturas + SEM_MINIATURAS
+    );
   }
 
   function mostraPdf() {
