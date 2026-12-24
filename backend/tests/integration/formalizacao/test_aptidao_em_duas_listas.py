@@ -4,13 +4,19 @@
 do Edital, e por isso quem foi aceito na lista chamada primeiro some do pacote, embora continue
 ocupando a vaga. As alternativas estão em `doc/estudo-aptidao-por-lista-2026-12-24.md`. Decidida
 a regra, mudam aqui as asserções sobre `aptas`. As de vaga ficam: são o fato que a decisão pesa.
+
+**O par não nasce mais pelo comando desde a `223`**, que recusa a segunda chamada e o segundo
+aceite. O que já foi gravado antes dela continua assim, e é esse acervo que os casos montam.
 """
+
+from unittest.mock import patch
 
 import pytest
 
+from processo_seletivo.convocacao.application import noutra_lista
 from processo_seletivo.convocacao.domain import nomes
 from processo_seletivo.formalizacao.application import conjunto
-from tests.fixtures.duas_listas import montar_duas_listas
+from tests.fixtures.duas_listas import antes_da_223, montar_duas_listas
 from tests.fixtures.sorteio import LISTA_PPI
 
 pytestmark = [pytest.mark.django_db, pytest.mark.integration]
@@ -28,10 +34,11 @@ def curso(gestor, api_client, manager_headers, process_payload):
 
 def chamar(curso, *listas):
     """`{lista: ato}`, com as chamadas praticadas e publicadas nesta ordem."""
-    atos = {
-        lista: curso.chamar(lista, curso.pessoa, chave=f"apt-{n}", justifica_precedencia=True)
-        for n, lista in enumerate(listas)
-    }
+    with antes_da_223():
+        atos = {
+            lista: curso.chamar(lista, curso.pessoa, chave=f"apt-{n}", justifica_precedencia=True)
+            for n, lista in enumerate(listas)
+        }
     curso.publicar(*atos.values())
     return atos
 
@@ -71,7 +78,8 @@ def test_a_chamada_para_a_ampla_tira_do_pacote_quem_ja_tinha_aceitado_a_reserva(
     curso.desfechar(na_ppi["id"], nomes.ACEITE, chave="apt-aceite")
     assert curso.pessoa in aptas(curso)
 
-    curso.chamar(AMPLA, curso.pessoa, chave="apt-depois", justifica_precedencia=True)
+    with antes_da_223():
+        curso.chamar(AMPLA, curso.pessoa, chave="apt-depois", justifica_precedencia=True)
 
     assert curso.pessoa in curso.ocupando(LISTA_PPI)
     assert curso.pessoa not in aptas(curso)
@@ -105,8 +113,10 @@ def test_com_a_renuncia_desligada_a_desistencia_so_vale_na_lista_dela(curso, set
 
 def test_aceita_nas_duas_ela_ocupa_as_duas_vagas_e_vai_uma_vez(curso):
     atos = chamar(curso, LISTA_PPI, AMPLA)
-    for lista, ato in atos.items():
-        curso.desfechar(ato["id"], nomes.ACEITE, chave=f"apt-aceite-{lista}")
+    # O segundo aceite também é recusado desde a `223`, e `antes_da_223` só suspende a chamada.
+    with patch.object(noutra_lista, "do_aceite", lambda *_, **__: None):
+        for lista, ato in atos.items():
+            curso.desfechar(ato["id"], nomes.ACEITE, chave=f"apt-aceite-{lista}")
 
     assert curso.pessoa in curso.ocupando(AMPLA) & curso.ocupando(LISTA_PPI)
     [pessoa] = [p for p in conjunto.aptos(curso.edital, definicao=None)]

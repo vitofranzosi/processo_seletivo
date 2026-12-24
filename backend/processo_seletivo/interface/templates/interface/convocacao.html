@@ -183,7 +183,7 @@ próxima da fila é suplente — mora agora na fila, que é onde a pessoa vai pr
     {% endfor %}
   </ol>
   {% if titulares.parada %}
-  <p class="nota">Fica de fora {{ titulares.parada.protocolo }} — {{ titulares.parada.nome }}: {% if titulares.parada.motivo == "reabilitado" %}a decisão de recurso a pôs à frente, e ela não está entre as vagas da apuração; o gesto para nela, e chamá-la é a chamada individual.{% else %}é suplente. O gesto convoca só titulares; chamar a vaga que vagou é a chamada individual, abaixo.{% endif %}</p>
+  <p class="nota">Fica de fora {{ titulares.parada.protocolo }} — {{ titulares.parada.nome }}: {% if titulares.parada.motivo == "outra_lista" %}o gesto para nela. {{ titulares.parada.detalhe }}{% elif titulares.parada.motivo == "reabilitado" %}a decisão de recurso a pôs à frente, e ela não está entre as vagas da apuração; o gesto para nela, e chamá-la é a chamada individual.{% else %}é suplente. O gesto convoca só titulares; chamar a vaga que vagou é a chamada individual, abaixo.{% endif %}</p>
   {% endif %}
   <form method="post" action="{% url 'interface:convocar-titulares' edital.id marco_id %}" class="confirmar">
     {% csrf_token %}
@@ -386,17 +386,21 @@ praticadas". {% endcomment %}
   {% endif %}
   {% else %}
   {% if pode_emitir and not titulares.impedimento and not titulares.pessoas %}
-  <p class="nota">Nenhum titular ainda não chamado neste recorte.{% if titulares.parada %} A próxima da fila, {{ titulares.parada.protocolo }} — {{ titulares.parada.nome }}, {% if titulares.parada.motivo == "reabilitado" %}foi posta à frente por decisão de recurso e não está entre as vagas da apuração: chamá-la é a chamada individual.{% else %}é suplente: chamar a vaga que vagou é a chamada individual.{% endif %}{% endif %}</p>
+  <p class="nota">{% if titulares.parada.motivo == "outra_lista" %}Nenhum titular a convocar num ato só.{% else %}Nenhum titular ainda não chamado neste recorte.{% endif %}{% if titulares.parada and titulares.parada.motivo != "outra_lista" %} A próxima da fila, {{ titulares.parada.protocolo }} — {{ titulares.parada.nome }}, {% if titulares.parada.motivo == "reabilitado" %}foi posta à frente por decisão de recurso e não está entre as vagas da apuração: chamá-la é a chamada individual.{% else %}é suplente: chamar a vaga que vagou é a chamada individual.{% endif %}{% endif %}</p>
   {% else %}
   <p class="nota">A fila, na ordem de chamada. Chamar um a um é o caminho do suplente e das exceções.</p>
   {% endif %}
+  {% comment %} Quem segura a vez e não pode ser chamado por aqui (223, UX-3802): o GPS não a pula. {% endcomment %}
+  {% with a_frente=leitura.fila.0 %}{% if a_frente.noutra_lista %}
+  <p class="aviso" role="status">{{ a_frente.noutra_lista.motivo }}{% if pode_convocar %}{% if not a_frente.noutra_lista.aceita %} Registre antes o desfecho daquela convocação.{% elif fila_chamavel %} Para chamar quem vem depois, escolha a pessoa no formulário abaixo, marque “Convocar à frente de quem ainda não foi chamado” e escreva o fundamento no complemento, sem citar outra pessoa: quem for chamado lê esse texto.{% endif %}{% if not fila_chamavel %} Não há outra pessoa a chamar nesta fila.{% endif %}{% endif %}</p>
+  {% endif %}{% endwith %}
   <ol class="consequencias">
     {% for inscricao in fila_rotulada|default:leitura.fila %}
-    <li>{{ inscricao.protocolo }} — {{ inscricao.nome }}{% if inscricao.especie == "VAGA_INICIAL" %} · para vaga inicial{% elif inscricao.especie == "SUPLENCIA" %} · para vaga que vagou{% endif %}{% if forloop.first %} · <strong>próxima da fila</strong>{% endif %}</li>
+    <li>{{ inscricao.protocolo }} — {{ inscricao.nome }}{% if inscricao.especie == "VAGA_INICIAL" %} · para vaga inicial{% elif inscricao.especie == "SUPLENCIA" %} · para vaga que vagou{% endif %}{% if inscricao.noutra_lista %} · <strong>{{ inscricao.noutra_lista.situacao }}</strong>{% elif forloop.first %} · <strong>próxima da fila</strong>{% endif %}</li>
     {% endfor %}
   </ol>
 
-  {% if pode_convocar %}
+  {% if pode_convocar and fila_chamavel %}
   <details class="como-preencher"{% if not titulares.pessoas %} open{% endif %}>
     <summary>Chamar uma pessoa da fila</summary>
   <form method="post" action="{% url 'interface:convocar' edital.id marco_id %}" class="confirmar">
@@ -412,8 +416,8 @@ praticadas". {% endcomment %}
     <p class="campo">
       <label for="inscricao">Inscrição a convocar</label>
       <select id="inscricao" name="inscricao" required>
-        {% for inscricao in fila_rotulada %}
-        <option value="{{ inscricao.id }}">{{ inscricao.protocolo }} — {{ inscricao.nome }} · {% if inscricao.especie == "VAGA_INICIAL" %}para vaga inicial{% else %}para vaga que vagou{% endif %}{% if forloop.first %} (próxima da fila){% endif %}</option>
+        {% for inscricao in fila_chamavel %}
+        <option value="{{ inscricao.id }}">{{ inscricao.protocolo }} — {{ inscricao.nome }} · {% if inscricao.especie == "VAGA_INICIAL" %}para vaga inicial{% else %}para vaga que vagou{% endif %}{% if forloop.first and not leitura.fila.0.noutra_lista %} (próxima da fila){% endif %}</option>
         {% endfor %}
       </select>
       <span class="ajuda">A espécie ao lado do nome vem da posição na fila: quem está entre as vagas da apuração é chamado para vaga inicial; os demais, para vaga que vagou.</span>
@@ -460,11 +464,11 @@ classificado antes do primeiro.
   <p class="nota">Inscrições que a faixa alcançou e cujo Resultado está indeferido. Convocar para regularizar não ocupa vaga: o que ocupa é a regularização, quando ela acontece.</p>
   <ol class="consequencias">
     {% for inscricao in leitura.regularizaveis %}
-    <li>{{ inscricao.protocolo }} — {{ inscricao.nome }}{% if forloop.first %} · próxima na ordem{% endif %}</li>
+    <li>{{ inscricao.protocolo }} — {{ inscricao.nome }}{% if inscricao.noutra_lista %} · <strong>{{ inscricao.noutra_lista.situacao }}</strong>{% elif forloop.first %} · próxima na ordem{% endif %}</li>
     {% endfor %}
   </ol>
 
-  {% if pode_convocar %}
+  {% if pode_convocar and regularizaveis_chamaveis %}
   <details class="como-preencher">
     <summary>Chamar para regularizar</summary>
   <form method="post" action="{% url 'interface:convocar' edital.id marco_id %}" class="confirmar">
@@ -476,8 +480,8 @@ classificado antes do primeiro.
     <p class="campo">
       <label for="inscricao-regularizar">Inscrição a convocar para regularizar</label>
       <select id="inscricao-regularizar" name="inscricao" required>
-        {% for inscricao in leitura.regularizaveis %}
-        <option value="{{ inscricao.id }}">{{ inscricao.protocolo }} — {{ inscricao.nome }}{% if forloop.first %} (próxima na ordem){% endif %}</option>
+        {% for inscricao in regularizaveis_chamaveis %}
+        <option value="{{ inscricao.id }}">{{ inscricao.protocolo }} — {{ inscricao.nome }}{% if forloop.first and not leitura.regularizaveis.0.noutra_lista %} (próxima na ordem){% endif %}</option>
         {% endfor %}
       </select>
     </p>

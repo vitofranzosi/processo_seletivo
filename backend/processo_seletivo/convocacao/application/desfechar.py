@@ -25,7 +25,7 @@ from django.utils import timezone
 from processo_seletivo.avaliacoes.application.trilha import auditar
 from processo_seletivo.comissoes.application import comando_de_comissao
 from processo_seletivo.comissoes.application.comissao import identificador
-from processo_seletivo.convocacao.application import liberacao, selectors
+from processo_seletivo.convocacao.application import liberacao, noutra_lista, selectors
 from processo_seletivo.convocacao.domain import desfechos_cabiveis, nomes, prazo
 from processo_seletivo.convocacao.models import (
     AtestadoDeFatoExterno,
@@ -335,6 +335,7 @@ def registrar(
         especie=especie, resposta=resposta, outros_canais=outros_canais
     )
     _recusar_inercia_sem_ocupacao(convocacao, especie=especie, agora=ctx.now)
+    _recusar_segundo_aceite(convocacao, especie=especie, agora=ctx.now)
     cientes = _recusar_inclusao_sem_documentos(
         convocacao, especie=especie, ciencia=ciencia, resposta=resposta, agora=ctx.now
     )
@@ -429,6 +430,22 @@ def _recusar_nao_atendimento_de_quem_respondeu(*, especie, resposta, outros_cana
         "outros canais.",
         409,
         campo="outros_canais",
+    )
+
+
+def _recusar_segundo_aceite(convocacao, *, especie, agora):
+    """Uma vaga por pessoa no curso (223, FR-12510), sob a trava do Processo.
+
+    Os dois aceites confirmados no mesmo instante passam aqui um depois do outro, e o segundo já lê
+    o primeiro. Vale também para o aceite que sucede outro desfecho (FR-12511).
+    """
+    if especie not in nomes.DESFECHOS_QUE_INCLUEM:
+        return
+    _recusar(
+        desfechos_cabiveis.segundo_aceite(
+            especie=especie, noutra=noutra_lista.do_aceite(convocacao, at=agora)
+        ),
+        409,
     )
 
 
