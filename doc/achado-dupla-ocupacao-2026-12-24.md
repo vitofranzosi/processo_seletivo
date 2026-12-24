@@ -7,8 +7,12 @@ ocupar **uma vaga em cada lista**. As duas apurações a contam, e nenhuma fica 
 
 ## Quem perde
 
-A próxima pessoa da reserva nunca é chamada, porque a vaga consta como ocupada. Num curso com uma vaga em cada lista, a
-turma fecha com uma pessoa a menos do que o quadro diz.
+A próxima pessoa da reserva, conforme a tela que a comissão ler. Depois do segundo aceite, a apuração da reservada diz "0 a
+ocupar", e quem para aí fecha a turma com uma pessoa a menos do que o quadro. A fila, porém, já oferece a próxima como
+titular, e o GPS deixa chamá-la. Se ela aceitar, a reservada fica com **dois aceites para uma vaga** e continua contando uma.
+
+*Corrigido em 24/12/2026: a primeira versão dizia que a próxima nunca é chamada. A medição da sessão que trata deste achado
+mostrou o contrário, e a conferência aqui, nas duas ordens de chamada, confirmou.*
 
 ## A norma
 
