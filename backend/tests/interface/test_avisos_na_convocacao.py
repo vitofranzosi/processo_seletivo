@@ -1,5 +1,7 @@
 """Quem será avisado, a situação de cada aviso e o reenvio, na tela (214, US2 e US5)."""
 
+import re
+
 import pytest
 from django.urls import reverse
 from django.utils import timezone
@@ -145,6 +147,9 @@ def test_a_publicacao_do_edital_diz_quantas_serao_avisadas(client, montar):  # n
     pagina = client.get(reverse("interface:publicacao-de-convocados", args=[edital.id]))
     assert "1 pessoa será avisada por e-mail." in texto(pagina)
     assert "1 pessoa será avisada por e-mail." in texto(tela(client, edital)), "e no registro"
+    individual = da_pessoa(client, edital, Convocacao.objects.get()).content.decode()
+    (registro,) = re.findall(r'<form[^>]*/comunicar".*?</form>', individual, re.S)
+    assert "1 pessoa será avisada por e-mail." in registro, "e no registro de uma só"
 
 
 def test_o_prazo_vencido_nao_se_reenvia(client, montar, monkeypatch):  # noqa: F811

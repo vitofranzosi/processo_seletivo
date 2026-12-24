@@ -281,6 +281,7 @@ formulários, e a fotografia em `tests/interface/test_atos_da_chamada.py` prova 
       <input type="text" id="publicacao-{{ n }}" name="referencia_da_publicacao" required aria-describedby="ajuda-pub-{{ n }}">
       <span class="ajuda" id="ajuda-pub-{{ n }}">O endereço e a data da publicação, como o Edital manda — por exemplo, “site do Cefor, 13/09/2026”. O prazo corre a partir dela.</span>
     </p>
+    {% if linha.previsao_do_aviso and not linha.enviadaEm %}<p class="nota">{% include "interface/_quem_sera_avisado.html" with previsao=linha.previsao_do_aviso %}</p>{% endif %}
     {% endif %}
     <p class="acoes">{% if linha.enviadaEm %}<button type="submit" class="acao">{{ linha.canal.emitir_de_novo }}</button>{% else %}<button type="submit" class="botao">{{ linha.canal.emitir }}</button>{% endif %}</p>
   </form>
