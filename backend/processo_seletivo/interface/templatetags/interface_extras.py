@@ -95,35 +95,6 @@ def nao_chegaram(resposta):
 
 
 @register.filter
-def caso_da_vencida(resposta):
-    """O nome do caso de quem fica fora do lote, na lista das que se decidem uma a uma (211)."""
-    from processo_seletivo.convocacao.domain import resposta as dominio
-
-    if resposta.espera_a_comissao:
-        quantos = len(resposta.documentos.aguardando_conferencia)
-        return f"{quantos} documento{'s' if quantos > 1 else ''} a conferir"
-    if resposta.pronta:
-        return "pronta para o desfecho"
-    casos = [
-        nome
-        for nome, vale in (
-            ("entrega incompleta", resposta.entrega_incompleta),
-            ("documentação desconforme", resposta.documentacao_desconforme),
-        )
-        if vale
-    ]
-    if casos:
-        return " e ".join(casos)
-    if resposta.situacao == dominio.SEM_EXIGENCIA:
-        return "nada exigido pelo sistema"
-    if resposta.situacao == dominio.INDETERMINADA:
-        return "lista de documentos incompleta"
-    if resposta.condicao_a_verificar:
-        return "exigência sob condição, por verificar"
-    return "a decidir"
-
-
-@register.filter
 def inicial_minuscula(texto):
     """ "Consolidar a Prova Prática" → "consolidar a Prova Prática", no meio de uma frase (136).
 

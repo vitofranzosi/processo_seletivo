@@ -8,7 +8,7 @@ sem ato nenhum: a frase diz a regra e o proximo passo.
 O ato aparece so onde o comando o aceitaria (FR-6302), e so para quem apura; quem le e nao apura
 recebe a frase de quem pratica o ato, e nao um botao que terminaria numa recusa.
 {% endcomment %}{% if recorte.vaga %}
-<p class="aviso" role="status">{{ recorte.vaga.frase }}</p>
+<p class="aviso" role="status">{{ recorte.vaga.frase }}{% if recorte.vaga.quadro %} <a href="{{ recorte.vaga.quadro }}">Ver quem foi chamado</a>{% endif %}</p>
 {% if recorte.vaga.naoPreenchidas %}
 {% comment %}
 A vaga declarada nao preenchida aparece como tal (155, FR-6326), com o fundamento, e o

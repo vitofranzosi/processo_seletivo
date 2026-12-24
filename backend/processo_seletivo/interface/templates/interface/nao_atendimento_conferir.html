@@ -1,0 +1,72 @@
+{% extends "interface/base.html" %}{% load interface_extras estaticos %}
+{% block titulo %}Registrar o não atendimento{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/grupos/conducao-do-recorte.css' %}">
+<link rel="stylesheet" href="{% estatico 'interface/telas/convocacao.css' %}">
+<link rel="stylesheet" href="{% estatico 'interface/telas/quadro-do-atendimento.css' %}">
+<link rel="stylesheet" href="{% estatico 'interface/telas/nao-atendimento-conferir.css' %}">{% endblock %}
+{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} {% include "interface/_ate_o_edital_na_trilha.html" %} <a href="{{ cancelar }}">Convocação</a> › <span aria-current="page">Não atendimento</span></nav>{% endblock %}
+{% block conteudo %}
+{% comment %}
+**O registro em lote, conferido antes** (211, FR-11518; 216, FR-12140 a FR-12149). A lista e o botão ficam
+juntos: na tela da convocação, eles estavam a 1.461 pixels um do outro com 15 pessoas, e a 5.626 com 100.
+
+**Esta página não grava nada, nem na sessão**: ela é a resposta do pedido. Só o botão do painel registra, e o
+comando reconfere o alcance sob a trava (FR-11514 da `211`). A lista vem inteira, sem página: quem confirma um
+ato irreversível precisa poder ler todos os que ele alcança (D-005).
+
+O painel não aparece quando não há o que registrar: um botão que sempre recusa ensina a desconfiar da tela.
+{% endcomment %}
+<h1>{% if pessoas %}Registrar o não atendimento de {{ pessoas|length }} {{ pessoas|length|plural:"pessoa,pessoas" }}{% else %}Registrar o não atendimento{% endif %}</h1>
+{% with lugar=contexto_do_recorte %}<p class="contexto-do-recorte">{{ lugar.edital }}{% if lugar.perfil %} · Perfil <strong>{{ lugar.perfil }}</strong>{% endif %}{% if lugar.marco %} · {{ lugar.marco }}{% endif %}{% if lugar.lista %} · Lista <strong>{{ lugar.lista }}</strong>{% endif %}</p>{% endwith %}
+{% if recusa %}<p class="erro" role="alert" tabindex="-1" autofocus><strong>Nada foi registrado.</strong> {{ recusa }}</p>{% endif %}
+{% if texto_mudou %}<p class="aviso" role="alert" tabindex="-1" autofocus>O texto mudou. Confira-o antes de confirmar.</p>{% endif %}
+{% if pessoas %}
+{% if not recusa %}<p class="sub">Confira e confirme. Nada foi gravado até aqui.</p>{% endif %}
+<div class="conferencia-do-lote">
+<div>
+<dl class="resumo-do-lote">
+  <div><dt>Quem entra</dt><dd><strong>{{ pessoas|length }} {{ pessoas|length|plural:"pessoa,pessoas" }}</strong> {{ pessoas|length|plural:"Não enviou,Não enviaram" }} nada nesta convocação.</dd></div>
+  <div><dt>Prazo{% if not varia_o_vencimento and pessoas|length > 1 %}, igual para todas{% endif %}</dt><dd>{% if varia_o_vencimento %}<strong>Prazos diferentes</strong> De {{ primeiro_vencimento|date:"d/m/Y" }} a {{ ultimo_vencimento|date:"d/m/Y" }}. O de cada pessoa está na lista.{% else %}<strong>Venceu em {{ primeiro_vencimento|date:"d/m/Y" }}, às {{ primeiro_vencimento|date:"H\hi" }}</strong>{% if not varia_o_envio %} Comunicada em {{ enviada_em|date:"d/m/Y" }}, às {{ enviada_em|date:"H\hi" }}.{% endif %}{% endif %}</dd></div>
+  <div><dt>O que foi pedido{% if com_mais %} a todas{% endif %}</dt><dd><strong>{% if pedidos_a_todas %}{{ pedidos_a_todas|length }} {{ pedidos_a_todas|length|plural:"documento,documentos" }}{% endif %}{% if requerimento_a_todas %}{% if pedidos_a_todas %} e o {% endif %}Requerimento{% endif %}{% if not pedidos_a_todas and not requerimento_a_todas %}Nada em comum{% endif %}</strong>{% if com_mais %} {{ com_mais }} {{ com_mais|plural:"pessoa devia,pessoas deviam" }} também outros, ditos na lista.{% endif %}{% if pedidos_a_todas %}<details><summary>Ver quais</summary>{{ pedidos_a_todas|join:"; " }}{% if requerimento_a_todas %}; Requerimento de Matrícula{% endif %}.</details>{% endif %}</dd></div>
+  <div><dt>Quem fica de fora</dt><dd>{% if de_fora %}<strong>{{ de_fora }} {{ de_fora|plural:"pessoa,pessoas" }}</strong> {% for razao in razoes_de_fora %}{% if razao.url %}<a href="{{ razao.url }}">{{ razao.texto }}</a>{% if razao.casos %} ({{ razao.casos }}){% endif %}{% else %}{{ razao.texto }}{% endif %}{% if not forloop.last %}; {% else %}.{% endif %}{% endfor %}{% else %}<strong>Ninguém</strong> Todas as convocações em aberto entram.{% endif %}</dd></div>
+</dl>
+<section aria-labelledby="quem-sera-alcancado">
+  <h2 id="quem-sera-alcancado">Quem será alcançado</h2>
+  {% if comecados %}<p class="aviso"><strong>{{ comecados }} {{ comecados|plural:"pessoa começou,pessoas começaram" }} o Requerimento e não o {{ comecados|plural:"enviou,enviaram" }}.</strong> Rascunho não é envio, e {{ comecados|plural:"ela continua,elas continuam" }} no lote.</p>{% endif %}
+  {% include "interface/_linhas_sem_envio.html" with linhas=pessoas inicio=0 %}
+</section>
+</div>
+<form method="post" action="{{ aqui }}" class="painel-do-lote" aria-label="Confirmação">
+  {% csrf_token %}
+  <input type="hidden" name="lista" value="{{ lista_id|default_if_none:'' }}">
+  <input type="hidden" name="chave" value="{{ chave }}">
+  <input type="hidden" name="alcance" value="{{ alcance }}">
+  <input type="hidden" name="texto_conferido" value="{{ resumo }}">
+  <section aria-labelledby="o-que-vai-ler">
+    <h2 id="o-que-vai-ler">O que cada pessoa vai ler</h2>
+    <blockquote>{{ texto }}</blockquote>
+    <details{% if complemento %} open{% endif %}>
+      <summary>Acrescentar uma frase (opcional)</summary>
+      <p class="campo"><label for="complemento-do-lote">Complemento do fundamento</label>
+        <textarea id="complemento-do-lote" name="complemento" rows="2" aria-describedby="ajuda-do-complemento">{{ complemento }}</textarea>
+        <span class="ajuda" id="ajuda-do-complemento">Igual para todas, e mostrado ao candidato. Não cite o nome de ninguém.</span></p>
+      <p class="acoes"><button type="submit" class="acao" name="etapa" value="conferir">Atualizar o texto</button></p>
+    </details>
+  </section>
+  <section aria-labelledby="ao-confirmar">
+    <h2 id="ao-confirmar">Ao confirmar <span class="marca-irreversivel">Irreversível</span></h2>
+    <ol>
+      <li>Cada pessoa recebe um desfecho de não atendimento, com o seu nome como autor. Não há como desfazer pela tela.</li>
+      <li>{{ pessoas|length|plural:"Ela deixa,Elas deixam" }} de ocupar vaga, e {{ pessoas|length|plural:"a vaga volta,as vagas voltam" }} à fila.</li>
+      <li>A apuração seguinte sai no mesmo ato, se nada mais mudou nesta lista.</li>
+      <li>Ninguém é convocado, e nenhum e-mail sai: o resultado aparece no portal.</li>
+    </ol>
+  </section>
+  <p class="aviso"><strong>O GPS só sabe do que foi enviado por ele.</strong> Se o Edital também recebe documentos em papel ou por outro canal, confira essas entregas antes de registrar.</p>
+  <p class="acoes"><button type="submit" class="botao perigoso" name="etapa" value="confirmar">Registrar o não atendimento {{ pessoas|length|plural:"da,das" }} {{ pessoas|length }}</button> <a class="botao secundario" href="{{ cancelar }}">Cancelar</a></p>
+</form>
+</div>
+{% else %}
+<p class="acoes"><a class="acao" href="{{ cancelar }}">Voltar à convocação</a></p>
+{% endif %}
+{% endblock %}

@@ -209,11 +209,27 @@ Centro; no C12, depois de conferir um documento, o bloco tem o retorno ao Centro
   da convocação.
 - **FR-4764**: O endereço da providência do desfecho leva à primeira chamada pronta para o desfecho,
   na ordem padrão da tela da convocação; sem como determiná-la, às chamadas praticadas.
+
+  > **Emendado pela `216` (FR-12150, 23/12/2026; vigora com a implementação
+  > dela):** leva à relação das prontas para o desfecho, ou à página da
+  > pessoa quando é uma só. A
+  > redação acima fica preservada, e é a que vale até lá.
 - **FR-4765**: Os endereços das providências de convocar os titulares, emitir as comunicações ou
   registrar a publicação, registrar o não atendimento das vencidas e chamar a próxima da fila levam à
   seção que a tela da convocação já tem para cada um; o da resposta que se aguarda, às chamadas.
+
+  > **Emendado pela `216` (FR-12150, 23/12/2026; vigora com a implementação
+  > dela):** o do não atendimento leva ao grupo *sem nenhum envio*, e o
+  > da resposta que se aguarda, ao de *prazo em curso*. Os demais ficam. A
+  > redação acima fica preservada, e é a que vale até lá.
 - **FR-4766**: Duas providências da mesma tela juntadas numa só (o caminho comum da `127`) levam à
   seção que reúne as âncoras de ambas; sem seção comum, à tela sem fragmento.
+
+  > **Emendado pela `216` (FR-12150, 23/12/2026; vigora com a implementação
+  > dela):** quando as duas são sobre pessoas convocadas de listas
+  > diferentes, levam à relação da primeira lista. A
+  > redação acima fica preservada, e é a que vale até lá.
+
 - **FR-4767**: A situação, o ato, o responsável, a razão e a ordem de toda providência continuam os
   mesmos; muda só o fragmento do endereço.
 

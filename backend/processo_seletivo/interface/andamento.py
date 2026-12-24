@@ -269,7 +269,6 @@ _SECAO_DAS_ANCORAS = {
     # A execução de cada lista tem lugar próprio desde a `142` (D-002 dela): o sorteio saiu do
     # cartão da lista, que ficou no passo de fixar os participantes.
     "sorteio-": "titulo-execucao",
-    "chamada-": "chamadas",
 }
 
 
@@ -1621,6 +1620,11 @@ def _situacao_do_resultado(f, divulgado):
     )
 
 
+def _relacao(fatos, chave):
+    """O endereço das pessoas que a providência conta, ou nenhum para quem não as lê (216)."""
+    return (fatos.get("relacoes") or {}).get(chave, "")
+
+
 def situacoes_da_convocacao(f):
     """`(resumo, providencias)` da convocação de uma lista (FR-4073 a FR-4076).
 
@@ -1630,12 +1634,13 @@ def situacoes_da_convocacao(f):
     próximo delas), `faltando` (a ocupar), `fila` (quantos chamáveis), `esgotou`, `corte_vigente`,
     `com_quadro`, `conferir` e `decidir` (chamadas com documento a conferir, e prontas para o
     desfecho), `individuais` (vencidas fora do não atendimento em conjunto que não estão em nenhuma
-    das duas), `primeira_pronta` (a posição dela na tela, ou `None`), `aguardando_documentos`,
+    das duas), `relacoes` (o endereço das pessoas de cada contagem), `aguardando_documentos`,
     `convocadas`, `desfechadas`, `url`, `url_da_ocupacao`; e da `208`, `renuncias` (à espera de
-    registro), `renuncia_desde` (a mais antiga) e `primeira_renuncia` (a âncora do cartão dela).
+    registro) e `renuncia_desde` (a mais antiga).
 
-    **Cada providência leva à seção do seu ato** (139, FR-4763 a FR-4765), pelos ids que a tela da
-    convocação já tem. O impedimento e o *Feito* ficam sem fragmento: não há ato a alcançar.
+    **Cada providência leva à seção do seu ato** (139, FR-4765), pelos ids que a tela da convocação
+    já tem; a que conta pessoas convocadas, à relação delas no quadro (216, FR-12150). O impedimento
+    e o *Feito* ficam sem fragmento: não há ato a alcançar.
     """
     from processo_seletivo.convocacao.domain import nomes
 
@@ -1702,7 +1707,7 @@ def situacoes_da_convocacao(f):
                 else f"Registrar {renuncias} renúncias à vaga",
                 responsavel=CONDUZ,
                 razao=f"à espera desde {_data_e_hora(f['renuncia_desde'])}",
-                url=com_ancora(url, f.get("primeira_renuncia") or "chamadas"),
+                url=_relacao(f, "renuncias"),
                 contagem=renuncias,
             )
         )
@@ -1718,7 +1723,7 @@ def situacoes_da_convocacao(f):
                 natureza=CONFERIR,
                 ato=f"Conferir os documentos de {_n(conferir, 'convocação', 'convocações')}",
                 responsavel=CONFERE,
-                url=com_ancora(f.get("url_da_conferencia") or url, "chamadas"),
+                url=_relacao(f, "conferir"),
                 contagem=conferir,
             )
         )
@@ -1732,11 +1737,7 @@ def situacoes_da_convocacao(f):
                 + _n(decidir, "convocação pronta", "convocações prontas"),
                 responsavel=CONDUZ,
                 razao="o que foi pedido pelo sistema está recebido e conferido",
-                # O formulário do desfecho está na chamada, e não no alto das chamadas.
-                url=com_ancora(
-                    url,
-                    f"chamada-{f['primeira_pronta']}" if f.get("primeira_pronta") else "chamadas",
-                ),
+                url=_relacao(f, "decidir"),
                 contagem=decidir,
             )
         )
@@ -1757,7 +1758,7 @@ def situacoes_da_convocacao(f):
                 else "enviaram parte do que foi pedido, ou o sistema não tem como saber se "
                 "atenderam",
                 responsavel=CONDUZ,
-                url=com_ancora(url, "vencidas-uma-a-uma"),
+                url=_relacao(f, "individuais"),
                 contagem=individuais,
             )
         )
@@ -1778,7 +1779,7 @@ def situacoes_da_convocacao(f):
                 nota="o prazo passou, e nada do que foi pedido chegou; registrar o não atendimento "
                 "encerra a chamada, e a vaga volta à fila",
                 responsavel=CONDUZ,
-                url=com_ancora(url, "vencidos"),
+                url=_relacao(f, "vencidos"),
                 contagem=vencidos,
             )
         )
@@ -1857,7 +1858,7 @@ def situacoes_da_convocacao(f):
                     if f.get("ate")
                     else "o prazo do candidato está correndo"
                 ),
-                url=com_ancora(url, "chamadas"),
+                url=_relacao(f, "em_curso"),
                 ate=f.get("ate"),
                 origem=ORIGEM_PRAZO_DO_CANDIDATO,
                 contagem=em_curso,
@@ -3376,7 +3377,6 @@ class _Leitor:
         try:
             leitura = convocacao.leitura_do_recorte(**recorte)
             titulares = fluxo.previa_dos_titulares(**recorte, leitura=leitura)
-            vencidos = fluxo.previa_dos_vencidos(**recorte, leitura=leitura)
             pendentes = fluxo.previa_das_pendentes(**recorte, leitura=leitura)
         except DomainError as recusa:
             celula = _c(IMPEDIDO, natureza=CONVOCACAO, razao=_frase(recusa.detail), url=url)
@@ -3390,6 +3390,7 @@ class _Leitor:
             if lin["estado"] == nomes.CONVOCADO_PRAZO_EM_CURSO and not lin.get("renuncia")
         ]
         documentos = self._documentos(linhas)
+        destinos = self._destinos_da_convocacao(marco_id, lista, linhas)
         confere = self.alcance.conduz or self._confere(perfil)
         fatos = {
             "apuracao": apuracao,
@@ -3397,14 +3398,9 @@ class _Leitor:
             "titulares": len(titulares.get("pessoas") or []),
             "pendentes": len(pendentes.get("linhas") or []),
             "por_publicacao": bool(pendentes.get("porPublicacao")),
-            "renuncias": len(com_renuncia),
             "renuncia_desde": min(
                 (lin["renuncia"].confirmada_em for lin in com_renuncia), default=None
             ),
-            "primeira_renuncia": (
-                f"convocacao-{com_renuncia[0]['convocacao'].id}" if com_renuncia else ""
-            ),
-            "vencidos": len(vencidos.get("linhas") or []),
             "em_curso": len(em_curso),
             "ate": min(
                 (lin["convocacao"].vencimento for lin in em_curso if lin["convocacao"].vencimento),
@@ -3425,18 +3421,19 @@ class _Leitor:
             "continuacao_admitida": faixa.admite_continuacao(marco.get("cutRule")),
             "com_quadro": linha_do_quadro(self.conteudo, perfil_id=perfil.get("id"), lista_id=lista)
             is not None,
-            "conferir": documentos["conferir"],
-            "decidir": documentos["decidir"],
-            "individuais": documentos["individuais"],
-            "primeira_pronta": documentos["primeira_pronta"],
+            # **O número é o da relação para onde a providência leva** (216, FR-12150).
+            **{chave: quantas for chave, (quantas, _) in destinos.items()},
+            "relacoes": {
+                # Quem só confere abre a convocação do Perfil dele (115, FR-3595), e não o resto.
+                chave: endereco
+                if self.alcance.consulta or (chave == "conferir" and confere)
+                else ""
+                for chave, (_, endereco) in destinos.items()
+            },
             "aguardando_documentos": documentos["aguardando"],
             "convocadas": leitura.get("convocadas") or 0,
             "desfechadas": leitura.get("respondidas") or 0,
             "url": url,
-            # Quem só confere abre a convocação do Perfil dele (115, FR-3595), e não as outras.
-            "url_da_conferencia": (f"{base}?lista={lista}" if lista else base)
-            if (self.alcance.consulta or confere)
-            else "",
             "url_da_ocupacao": reverse("interface:ocupacao", args=[self.edital.id, marco_id])
             if self.alcance.consulta
             else "",
@@ -3490,44 +3487,60 @@ class _Leitor:
         )
         return vaga
 
-    def _documentos(self, linhas):
-        """Em que providência conta cada chamada sem desfecho (211, FR-11553, FR-11554).
+    def _destinos_da_convocacao(self, marco_id, lista, linhas):
+        """`{chave: (quantas, endereço)}` das providências sobre pessoas convocadas.
 
-        **Cada uma, uma vez**: a conferir; pronta para o desfecho; vencida a decidir uma a uma. A
-        vencida sem nenhum envio é a do gesto, contada pela prévia dele, e nunca cai nas duas
-        primeiras — documento à espera de conferência a tira do lote. A espera pelo candidato é só
-        de quem ainda pode enviar.
+        **A contagem e o destino saem da mesma consulta** (216, FR-12150): a classificação é a do
+        domínio, a mesma que o lote e o quadro usam, e cada convocação vencida conta uma vez (211,
+        FR-11553). Contando uma só, o destino é a página dela.
+        """
+        from processo_seletivo.convocacao.domain import atendimento
+        from processo_seletivo.interface import quadro_da_convocacao as quadro
+
+        consultas = {
+            "renuncias": quadro.Consulta(passos=(atendimento.RENUNCIA,)),
+            "conferir": quadro.Consulta(passos=(atendimento.CONFERIR,)),
+            "decidir": quadro.Consulta(passos=(atendimento.PRONTA,)),
+            "individuais": quadro.Consulta(passos=(atendimento.DECIDIR,)),
+            "vencidos": quadro.Consulta(grupo=atendimento.SEM_ENVIO),
+            "em_curso": quadro.Consulta(grupo=atendimento.EM_CURSO),
+        }
+        saida = {}
+        for chave, consulta in consultas.items():
+            achadas = quadro.filtrar(linhas, consulta)
+            if len(achadas) == 1:
+                endereco = quadro.endereco(
+                    reverse(
+                        "interface:convocacao-da-pessoa",
+                        args=[self.edital.id, marco_id, achadas[0]["convocacao"].id],
+                    ),
+                    lista,
+                    consulta,
+                )
+            else:
+                base = reverse("interface:convocacao", args=[self.edital.id, marco_id])
+                endereco = quadro.endereco(base, lista, consulta) + "#chamadas"
+            saida[chave] = (len(achadas), endereco)
+        return saida
+
+    def _documentos(self, linhas):
+        """Quantas ainda esperam documento da pessoa (211, FR-11554): só de quem pode enviar.
 
         Lê a situação que a prévia dos vencidos já anotou nas linhas, sem consulta nova.
         """
         from processo_seletivo.convocacao.application import resposta as resposta_app
         from processo_seletivo.convocacao.domain import nomes
 
-        contagem = {
-            "conferir": 0,
-            "decidir": 0,
-            "individuais": 0,
-            "aguardando": 0,
-            "primeira_pronta": None,
-        }
+        contagem = {"aguardando": 0}
         resposta_app.anotar(linhas)
-        # **A posição conta todas as linhas**, e não só as abertas: é o `forloop.counter` com que a
-        # tela da convocação numera `#chamada-N`, na ordem da leitura do recorte (139, FR-4764).
-        for posicao, linha in enumerate(linhas, start=1):
+        for linha in linhas:
             resposta = linha["resposta"]
             if resposta is None:
                 continue
             documentos = resposta.documentos.estado
-            if documentos == nomes.DOCUMENTOS_PARA_CONFERIR:
-                contagem["conferir"] += 1
-            elif resposta.pronta:
-                contagem["decidir"] += 1
-                if contagem["primeira_pronta"] is None:
-                    contagem["primeira_pronta"] = posicao
-            elif linha["estado"] == nomes.CONVOCADO_VENCIMENTO_DECORRIDO:
-                if not resposta.entra_no_lote:
-                    contagem["individuais"] += 1
-            elif documentos in (nomes.DOCUMENTOS_AGUARDANDO, nomes.DOCUMENTOS_COM_PENDENCIA):
+            if resposta.pronta or linha["estado"] == nomes.CONVOCADO_VENCIMENTO_DECORRIDO:
+                continue
+            if documentos in (nomes.DOCUMENTOS_AGUARDANDO, nomes.DOCUMENTOS_COM_PENDENCIA):
                 # **Com pendência é o candidato que age** (item 3 da revisão): a conferência já
                 # marcou o item, e ele complementa; não há o que conferir.
                 contagem["aguardando"] += 1

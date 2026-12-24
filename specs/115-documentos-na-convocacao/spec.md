@@ -856,6 +856,12 @@ Cada caso-limite aponta o requisito que o rege, e entra na rastreabilidade como 
   `131`). *Revista pela `154` em 11/11/2026, que vigora com a implementação dela:* a contagem e a
   ordem dizem *reenviados* e *reenviado* (FR-6212 da `154`); a redação anterior dizia
   *complementados* e *complementado*.
+
+  > **Emendado pela `216` (FR-12111 a FR-12118, FR-12130, 23/12/2026; vigora com a implementação
+  > dela):** a linha da tela passa a dizer a situação de
+  > cada documento, ou o que falta, e as contagens por pessoa ficam na página dela. A ordem por vencimento
+  > continua. A
+  > redação acima fica preservada, e é a que vale até lá.
 - **FR-3608**: A página **Documentos da convocação**, filha da condução, MUST listar:
   - os itens, com o estado;
   - por item, as apresentações, com versão e instante;
