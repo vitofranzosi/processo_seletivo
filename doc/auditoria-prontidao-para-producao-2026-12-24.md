@@ -495,8 +495,14 @@ Como nas páginas vizinhas, a sessão de demonstração é recusada: a página �
 
 ### 8.2 A tela
 
-[Protótipo](auditoria-prontidao-para-producao-2026-12-24/prototipo/diagnostico-do-ambiente.html),
+[Protótipo](auditoria-prontidao-para-producao-2026-12-24/prototipo/diagnostico-do-ambiente-v1.html),
 com dados ilustrativos sobre componentes reais.
+
+> **Revisto em 24/12/2026, depois do parecer do usuário.** O texto e as capturas desta seção são da
+> primeira versão. A [versão revista](auditoria-prontidao-para-producao-2026-12-24/prototipo/diagnostico-do-ambiente.html)
+> traz a visão por capacidade no topo, o veredito que não dilui a falha crítica, as evidências da
+> infraestrutura e a tolerância de cada rotina, como a spec `222` os define. O que mudou e por quê
+> está em [decisao-diagnostico-do-ambiente-2026-12-24.md](decisao-diagnostico-do-ambiente-2026-12-24.md).
 
 ![Topo da página](auditoria-prontidao-para-producao-2026-12-24/capturas/01-topo.jpg)
 
@@ -596,7 +602,7 @@ homologação e produção rodam a mesma versão**, que é a L-04.
 ### Logo depois da implantação
 
 1. `ps-manage diagnosticar` no terminal: todas as sondas passivas e de conexão. Substitui a maior
-   parte da §17.1 e os passos 3 a 6 da §10.4.
+   parte da §17.1 e os passos 3 e 4 da §10.4, os do correio.
 2. Conferir, na saída, que a versão é a que foi homologada.
 3. Entrar na gestão pelo LDAP e abrir o Diagnóstico do ambiente. Abrir a página já prova a entrada
    institucional de ponta a ponta.

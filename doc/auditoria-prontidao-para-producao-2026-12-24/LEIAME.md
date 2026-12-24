@@ -7,7 +7,12 @@ Nada desta pasta é código de produção, e nada dela é importado pelo sistema
 
 Duas páginas estáticas, para abrir no navegador:
 
-- [`diagnostico-do-ambiente.html`](prototipo/diagnostico-do-ambiente.html) — a página proposta;
+- [`diagnostico-do-ambiente.html`](prototipo/diagnostico-do-ambiente.html) — a página proposta,
+  **revista em 24/12/2026 depois do parecer do usuário**: capacidades no topo, veredito que não
+  dilui a falha crítica, evidências da infraestrutura e tolerância por rotina, como a spec `222`
+  define;
+- [`diagnostico-do-ambiente-v1.html`](prototipo/diagnostico-do-ambiente-v1.html) — a primeira
+  versão, a que o relatório descreve;
 - [`mensagem-de-teste.html`](prototipo/mensagem-de-teste.html) — a confirmação do único teste ativo.
 
 **A moldura é a real.** O HTML da barra lateral e do cabeçalho foi capturado da página de Unidades,
@@ -36,4 +41,4 @@ A saída das duas execuções acima, no banco descartável `ps_diag_1eda42`.
 
 ## `capturas/`
 
-Cinco capturas do protótipo, a 1440 px.
+Oito capturas do protótipo, a 1440 px: `01` a `05` da primeira versão, `06` a `08` da revista.

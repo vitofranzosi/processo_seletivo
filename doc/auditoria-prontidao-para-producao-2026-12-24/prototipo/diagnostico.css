@@ -30,3 +30,31 @@
 /* Só do protótipo: o selo que diz que os dados são ilustrativos. */
 .selo-do-prototipo{font-size:.75rem;font-weight:600;color:var(--amarelo);background:var(--amarelo-fundo);
   padding:.2rem .6rem;border-radius:var(--raio-pilula)}
+
+/* --- Revisão de 24/12/2026, depois do parecer --------------------------------------------------
+   As capacidades no topo: oito cartões em grade igual, como os indicadores da gestão, com o nome e
+   a situação. A cor é a da situação; a palavra vai sempre escrita. */
+.capacidades{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--e-3);
+  margin:0 0 .75rem;padding:0;list-style:none}
+.capacidades li{background:var(--branco);border:1px solid var(--linha);border-radius:var(--raio);
+  padding:var(--e-3) var(--e-4);box-shadow:var(--sombra-1);min-width:0;display:flex;flex-direction:column;
+  align-items:flex-start;gap:.35rem}
+.capacidades li.pede-acao{border-color:var(--vermelho)}
+.nome-da-capacidade{font-weight:600}
+.capacidades .detalhe{color:var(--texto-fraco);font-size:.875rem}
+
+/* A criticidade só aparece quando é crítica: é a marca que diz por que uma linha só muda o veredito. */
+.criticidade{display:block;width:fit-content;margin:.25rem 0 0;font-size:.6875rem;font-weight:600;
+  text-transform:uppercase;letter-spacing:.04em;color:var(--tinta-3);border:1px solid var(--linha-forte);
+  border-radius:var(--raio-pilula);padding:0 .4rem}
+
+/* O que a infraestrutura forneceu não se confunde com o que o GPS verificou. */
+.aviso-de-origem{background:var(--azul-fundo);border-left:4px solid var(--azul);padding:.7rem 1rem;
+  margin:0 0 1rem}
+.aviso-de-origem strong{color:var(--azul)}
+
+.contagem-do-diagnostico{margin:0 0 1.5rem}
+
+/* Oito cartões: quatro por linha, dois no meio do caminho, um no celular. Sempre linhas cheias. */
+@media (max-width:64rem){.capacidades{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:30rem){.capacidades{grid-template-columns:minmax(0,1fr)}}
