@@ -105,7 +105,7 @@ def test_c17_a_pessoa_so_habilitada_ve_que_nao_foi_designada_e_o_centro_pede_a_d
 
     identificar(client, *SETOR)
     lista = client.get(reverse("interface:formalizacao")).content.decode()
-    assert "Você ainda não foi designado" in lista
+    assert "Você não tem designação vigente em nenhum Edital." in lista
 
     m = retomar(CenarioDeTreinamento.objects.get(codigo="C17"), autoridade=AUTORIDADE)
     pessoa = get_user_model().objects.get(username=k.FORMALIZACAO)

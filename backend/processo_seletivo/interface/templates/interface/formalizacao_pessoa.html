@@ -1,0 +1,70 @@
+{% extends "interface/base.html" %}{% load estaticos interface_extras %}
+{% block titulo %}{{ pessoa.nome }} — documentos para formalização{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/grupos/visualizador.css' %}">
+<link rel="stylesheet" href="{% estatico 'interface/telas/quadro-do-atendimento.css' %}">
+<link rel="stylesheet" href="{% estatico 'interface/telas/formalizacao.css' %}">{% endblock %}
+{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} <a href="{% url 'interface:formalizacao' %}">Formalização</a> › <a href="{{ vizinhas.volta }}">{{ edital }}</a> › <span aria-current="page">{{ pessoa.nome }}</span></nav>{% endblock %}
+{% block conteudo %}
+{% comment %}
+**Os documentos de uma pessoa numa página só** (218, FR-12230 a FR-12234). Eram uma aba por arquivo. O leitor ao
+lado é o da conferência (`157`): nada carrega sozinho, cada abertura vai para a trilha, e em tela estreita ou sem
+script o link abre o arquivo fora da página, como antes.
+
+A relação de onde se veio viaja no endereço, só com o grupo e o Perfil. Não mostra CPF, contato, modalidade, nota
+nem classificação.
+{% endcomment %}
+<nav class="vizinhas-do-setor" aria-label="Relação de onde se veio">
+  <a href="{{ vizinhas.volta }}">← Voltar a “{{ vizinhas.titulo }}”</a>
+  {% if vizinhas.posicao %}<span class="posicao">Pessoa {{ vizinhas.posicao }} de {{ vizinhas.total }}</span>{% endif %}
+  {% if vizinhas.anterior %}<a href="{{ vizinhas.anterior.url }}">Anterior: {{ vizinhas.anterior.nome }}</a>{% endif %}
+  {% if vizinhas.proxima %}<a class="acao" href="{{ vizinhas.proxima.url }}">Próxima: {{ vizinhas.proxima.nome }} →</a>{% else %}<span class="nota">Não há outra pessoa adiante nesta relação.</span>{% endif %}
+</nav>
+<h1>{{ pessoa.nome }}</h1>
+<p class="sub">{{ pessoa.protocolo }} · {{ edital }} · {{ pessoa.perfil_nome }}{% if pessoa.perfil_localidade %} · {{ pessoa.perfil_localidade }}{% endif %}</p>
+<p>Convocada em {{ pessoa.convocada_em|date:"d/m/Y" }} · {{ pessoa.desfecho.get_especie_display }} em {{ pessoa.desfecho.registrado_em|date:"d/m/Y" }} · {% if pessoa.ultima_exportacao %}Última exportação: {{ pessoa.ultima_exportacao.em|date:"d/m/Y" }}, por {{ pessoa.ultima_exportacao.por }}{% else %}Ainda não exportada{% endif %}</p>
+{% include "interface/_formalizacao_confirmacao.html" %}
+{% if falta %}<p class="aviso" role="status">{% include "interface/_formalizacao_falta.html" %}.</p>{% endif %}
+
+<div class="trabalho-com-documento" data-visualizador data-foco-ao-fechar=".documentos-do-setor [data-abrir-documento]" data-prefixo-do-retorno="Voltar a: " data-retorno-ao-documento>
+<aside class="painel-documento" id="painel-documento" hidden data-painel aria-labelledby="painel-documento-titulo">
+  <div class="barra-do-painel">
+    <h2 id="painel-documento-titulo" tabindex="-1" data-titulo-do-painel>Documento</h2>
+    <p class="identificacao-do-documento" data-identificacao>{{ pessoa.nome }} · {{ pessoa.protocolo }}</p>
+  </div>
+  <p class="texto-do-painel" data-texto-do-painel></p>
+  <iframe id="painel-documento-quadro" data-quadro title="Documento" src="about:blank"></iframe>
+</aside>
+<section class="documentos-do-setor" id="documentos-da-pessoa" aria-labelledby="documentos">
+  <h2 id="documentos">Documentos</h2>
+  <p class="retorno-ao-ponto" data-retorno></p>
+  {% if documentos %}
+  <ul class="documentos-da-formalizacao">
+    {% for item in documentos %}{% with documento=item.documento %}
+    <li>
+      <span class="nome-do-documento">{{ documento.nome }}
+        <span class="nota">{% if documento.sem_conferencia %}enviado na inscrição; sem conferência na convocação{% elif documento.incluivel %}conferido em {{ documento.conferido_em|date:"d/m/Y" }}{% else %}pedido na {{ documento.momento }}{% endif %}</span></span>
+      {% include "interface/_sinal_do_item.html" with sinal=item.sinal %}
+      {% if documento.incluivel %}{% url 'interface:formalizacao-documento' edital.id pessoa.inscricao_id documento.origem documento.objeto_id as url_do_arquivo %}
+      <span class="acoes-do-documento"><a class="acao" href="{{ url_do_arquivo }}" target="_blank" rel="noopener" data-abrir-documento data-alvo="documentos-da-pessoa" data-rotulo="{{ documento.nome }}" data-baixar="{{ url_do_arquivo }}?baixar=1">Ver<span class="oculto">: {{ documento.nome }}</span></a>
+      <a class="acao secundaria" href="{{ url_do_arquivo }}?baixar=1">Baixar<span class="oculto">: {{ documento.nome }}</span></a></span>
+      {% endif %}
+    </li>
+    {% endwith %}{% endfor %}
+  </ul>
+  {% else %}
+  <p class="nenhuma">Nenhum documento definido se aplica a esta pessoa.</p>
+  {% endif %}
+  {% include "interface/_formalizacao_requerimento.html" %}
+  {% if pessoa.incluiveis %}
+  <form method="post" action="{% url 'interface:formalizacao-exportar-pessoa' edital.id pessoa.inscricao_id %}" data-volta-do-pacote="{{ url_da_pessoa }}">
+    {% csrf_token %}
+    <p class="acoes"><button type="submit" class="botao">Exportar esta pessoa</button></p>
+    <p class="nota">Um pacote com {{ pessoa.incluiveis|length|contagem:"arquivo,arquivos" }}, {{ pessoa.tamanho_legivel }}.</p>
+  </form>
+  {% endif %}
+</section>
+</div>
+<p class="oculto" role="status" aria-live="polite" data-anuncio></p>
+<script src="{% estatico 'interface/visualizador.js' %}" defer></script>
+<script src="{% estatico 'interface/volta-do-pacote.js' %}" defer></script>
+{% endblock %}

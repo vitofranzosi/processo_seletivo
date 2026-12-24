@@ -6,6 +6,8 @@ designação); as **ações** só no navegador; as **verificações** na tela, n
 - **Cenário A** — a presidência define os documentos; o setor verifica todos os aptos, lê *completo*
   e baixa o pacote.
 - **Cenário E** — o controle de acesso pelas URLs: fora do Perfil, sem designação, outra base.
+- **O quadro do setor** (218) — quarenta pessoas numa página, com o botão acima da relação; o
+  documento ao lado; a segunda leva e quem deixou de ser apto; só com o teclado.
 - **Cenário F** — a verificação **parcial antes do download**: o arquivo ausente e o divergente são
   nomeados na tela, e o ZIP baixado é o `-parcial` com as três pessoas verificadas.
 
@@ -78,7 +80,7 @@ def _nas_duas_larguras(tela, subject, papeis, url, rotulo):
 
 
 def _verificar_todos(pagina):
-    pagina.get_by_role("button", name="Verificar e exportar todos os aptos").click()
+    pagina.get_by_role("button", name="Verificar e exportar as 5 pessoas a exportar").click()
     pagina.wait_for_load_state()
     expect(pagina.get_by_role("heading", name="Verificação da exportação")).to_be_visible()
 
@@ -124,10 +126,9 @@ def test_cenario_a_define_verifica_completo_e_baixa(tela, certame, tmp_path):
     rui.get_by_role("link", name="Formalização").first.click()
     rui.get_by_role("link", name=str(edital)).click()
     expect(rui.get_by_role("heading", name="Documentos para formalização")).to_be_visible()
-    assert rui.locator("article.pessoa-da-formalizacao").count() == 5
-    expect(
-        rui.get_by_text("enviado na inscrição; sem conferência na convocação").first
-    ).to_be_visible()
+    assert rui.locator(".relacao-do-setor input[name=pessoa]").count() == 5
+    assert rui.locator(".relacao-do-setor input:checked").count() == 0
+    expect(rui.get_by_text("enviado na inscrição; a comissão não o conferiu")).to_be_visible()
     tela.capturar(rui, "pagina-do-edital-1280")
     _nas_duas_larguras(
         tela,
@@ -148,7 +149,10 @@ def test_cenario_a_define_verifica_completo_e_baixa(tela, certame, tmp_path):
     assert len([e for e in entradas if e != "manifesto.csv"]) == 20
     assert ExportacaoDeFormalizacao.objects.get().resultado == "COMPLETO"
 
-    rui.goto(_url(tela, "interface:formalizacao-edital", edital.id))
+    # A tela volta sozinha à lista atualizada, com a confirmação (218, FR-12225).
+    expect(rui.get_by_text("Pacote gerado e disponibilizado para download em")).to_be_visible()
+    expect(rui.locator(".grupos-do-setor a[aria-current]")).to_contain_text("5 Já exportadas")
+    rui.locator("details.historico-da-formalizacao > summary").click()
     expect(rui.get_by_text("Pacote completo: 5 de 5 pessoas incluídas")).to_be_visible()
     tela.capturar(rui, "historico-1280")
 
@@ -213,6 +217,7 @@ def test_cenario_f_a_verificacao_parcial_vem_antes_do_download(tela, certame, ge
     tela.capturar(estreita, "verificacao-parcial-375")
 
     caminho = _baixar(rui, "Baixar pacote parcial (3 pessoas)", tmp_path)
+    expect(rui.get_by_text("(2 pessoas ficaram fora)")).to_be_visible()
     assert caminho.name.endswith("-parcial.zip")
     with zipfile.ZipFile(caminho) as pacote:
         pastas = {e.split("/")[0] for e in pacote.namelist() if "/" in e}
@@ -235,3 +240,122 @@ def test_cenario_f_a_verificacao_parcial_vem_antes_do_download(tela, certame, ge
     assert resposta.status == 409
     expect(rui.get_by_text("Arquivo indisponível").first).to_be_visible()
     tela.capturar(rui, "arquivo-indisponivel-1280")
+
+
+def _repetir_ate_quarenta(pagina):
+    """Quarenta linhas a partir das cinco reais: mede-se a altura da relação, e não o banco."""
+    pagina.evaluate(
+        """() => {
+          const corpo = document.querySelector(".relacao-do-setor tbody");
+          const linhas = [...corpo.querySelectorAll("tr:not(.perfil-na-relacao)")];
+          for (let n = linhas.length; n < 40; n += 1) {
+            corpo.appendChild(linhas[n % linhas.length].cloneNode(true));
+          }
+        }"""
+    )
+
+
+def test_quarenta_pessoas_cabem_com_o_botao_acima(tela, certame, gestor):
+    """218, SC-5922 e SC-5927: eram 16.246 px, com o botão no fim."""
+    from tests.fixtures.documentos_da_convocacao import CERTIFICADO_DO_MEDIO, RESIDENCIA
+
+    edital = certame.edital
+    cinco = [IDENTIDADE, CERTIDAO, HISTORICO, CERTIFICADO_DO_MEDIO, RESIDENCIA]
+    definir_documentos(edital, gestor, requisitos=cinco)
+    designar_direto(edital, "rui")
+    pagina = tela.gestao("rui", ["formalizacao"], viewport={"width": 1280, "height": 900})
+    pagina.goto(_url(tela, "interface:formalizacao-edital", edital.id))
+    _repetir_ate_quarenta(pagina)
+    assert pagina.locator(".relacao-do-setor input[name=pessoa]").count() == 40
+    altura = pagina.evaluate("document.documentElement.scrollHeight")
+    assert altura < 4000, f"{altura} px"
+    botao = pagina.get_by_role("button", name="Verificar e exportar as 5 pessoas a exportar")
+    assert botao.bounding_box()["y"] < 900
+    sem_rolagem_horizontal(pagina)
+    tela.capturar(pagina, "quarenta-pessoas-1280")
+
+    estreita = tela.gestao("rui", ["formalizacao"], viewport=CELULAR)
+    estreita.goto(_url(tela, "interface:formalizacao-edital", edital.id))
+    sem_rolagem_horizontal(estreita)
+
+
+def test_os_documentos_de_uma_pessoa_se_leem_na_pagina_dela(tela, certame, gestor):
+    """218, US3; SC-5924: o arquivo abre ao lado, só com o teclado, e a volta é ao mesmo grupo."""
+    from processo_seletivo.auditoria.models import RegistroAuditoria
+    from processo_seletivo.formalizacao.domain import nomes
+
+    edital = certame.edital
+    definir_documentos(edital, gestor)
+    designar_direto(edital, "rui")
+    rui = tela.gestao("rui", ["formalizacao"], viewport={"width": 1280, "height": 900})
+    rui.goto(_url(tela, "interface:formalizacao-edital", edital.id))
+    primeira, segunda = certame.inscricoes_aptas[:2]
+    rui.locator(".relacao-do-setor").get_by_role("link", name=primeira.nome).first.click()
+    expect(rui.get_by_role("heading", name=primeira.nome, level=1)).to_be_visible()
+
+    ver = rui.locator("[data-abrir-documento]").first
+    ver.focus()
+    rui.keyboard.press("Enter")
+    painel = rui.locator("#painel-documento")
+    expect(painel).to_be_visible()
+    expect(painel).to_contain_text(primeira.nome)
+    assert rui.url.split("?")[0].endswith(str(primeira.id)), "o arquivo abriu fora da página"
+    tela.capturar(rui, "documento-ao-lado-1280")
+    painel.get_by_role("button", name="Fechar").click()
+    expect(painel).to_be_hidden()
+
+    rui.get_by_role("link", name=f"Próxima: {segunda.nome}").click()
+    expect(rui.get_by_text("Pessoa 2 de 5")).to_be_visible()
+    with rui.expect_download() as baixado:
+        rui.get_by_role("button", name="Exportar esta pessoa").click()
+    assert baixado.value.suggested_filename.endswith(".zip")
+    expect(rui.get_by_text("Pacote gerado e disponibilizado para download em")).to_be_visible()
+    # Ela saiu do grupo, e a próxima continua sendo a seguinte da ordem.
+    expect(
+        rui.get_by_role("link", name=f"Próxima: {certame.inscricoes_aptas[2].nome}")
+    ).to_be_visible()
+    rui.get_by_role("link", name="Voltar a “A exportar”").click()
+    assert rui.locator(".relacao-do-setor input[name=pessoa]").count() == 4
+    assert RegistroAuditoria.objects.filter(operation=nomes.EXPORTAR).count() == 1
+
+    estreita = tela.gestao("rui", ["formalizacao"], viewport=CELULAR)
+    estreita.goto(_url(tela, "interface:formalizacao-pessoa", edital.id, primeira.id))
+    sem_rolagem_horizontal(estreita)
+    tela.capturar(estreita, "pessoa-375")
+
+
+def test_a_segunda_leva_e_quem_deixou_de_ser_apto(tela, certame, gestor, tmp_path):
+    """218, US1 e US2; SC-5923: três acionamentos, sem marcar ninguém."""
+    from tests.fixtures.formalizacao import gerar_pacote, tirar_a_aptidao
+
+    edital = certame.edital
+    definir_documentos(edital, gestor)
+    designar_direto(edital, "rui")
+    gerar_pacote(edital, *certame.inscricoes_aptas[:4])
+    alice, convocacao = certame.aptas[0]
+    tirar_a_aptidao(edital, gestor, convocacao)
+    nova = certame.inscricoes_aptas[4]
+
+    rui = tela.gestao("rui", ["formalizacao"])
+    rui.goto(_url(tela, "interface:formalizacao-edital", edital.id))
+    aviso = rui.locator("section.aviso-de-saida")
+    expect(aviso).to_contain_text(alice.nome)
+    expect(aviso).to_contain_text("desistência expressa")
+    tela.capturar(rui, "segunda-leva-1280")
+    # Ninguém marcado: o aviso vem junto da relação, e não numa página à parte.
+    rui.get_by_role("button", name="Verificar e exportar as marcadas").click()
+    expect(rui.get_by_role("alert")).to_contain_text("Ninguém foi marcado.")
+    expect(rui.locator(".relacao-do-setor")).to_contain_text(nova.nome)
+
+    rui.get_by_role("button", name="Verificar e exportar a 1 pessoa a exportar").click()
+    expect(rui.get_by_text("Pacote completo: 1 de 1 pessoa incluída")).to_be_visible()
+    caminho = _baixar(rui, "Baixar pacote (1 pessoa)", tmp_path)
+    with zipfile.ZipFile(caminho) as pacote:
+        assert len({e.split("/")[0] for e in pacote.namelist() if "/" in e}) == 1
+    expect(rui.locator(".grupos-do-setor a[aria-current]")).to_contain_text("4 Já exportadas")
+    expect(aviso).to_contain_text(alice.nome)
+
+    estreita = tela.gestao("rui", ["formalizacao"], viewport=CELULAR)
+    estreita.goto(_url(tela, "interface:formalizacao-edital", edital.id))
+    sem_rolagem_horizontal(estreita)
+    tela.capturar(estreita, "segunda-leva-375")

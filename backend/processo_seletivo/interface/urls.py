@@ -77,6 +77,12 @@ urlpatterns = [
         views_formalizacao.edital,
         name="formalizacao-edital",
     ),
+    # A pessoa apta, com os documentos e o leitor ao lado (218, FR-12230).
+    path(
+        "formalizacao/editais/<uuid:edital_id>/pessoas/<uuid:inscricao_id>",
+        views_formalizacao.pessoa,
+        name="formalizacao-pessoa",
+    ),
     path(
         "formalizacao/editais/<uuid:edital_id>/pessoas/<uuid:inscricao_id>/documentos/"
         "<str:origem>/<uuid:objeto_id>",

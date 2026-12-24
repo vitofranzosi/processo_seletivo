@@ -12,12 +12,16 @@ publicado, o PDF nem a obrigação do candidato, e não pede Retificação.
 
 Os dois avisos saem do que o Edital já diz: o recorte por modalidade e o momento da inscrição. Eles
 não impedem a gravação. O auditor lê a tela e o histórico; o setor não a alcança.
+
+Desde a `218`, a primeira gravação leva também quem recebe, com um motivo só, e um atalho marca os documentos
+pedidos na convocação.
 {% endcomment %}
 <h1>Documentos para a formalização</h1>
 <p class="sub">{{ edital }} — {{ edital.title }}</p>
 <p>Marque os documentos que o setor responsável pela formalização precisa receber. Só eles ficam
   disponíveis ao setor, e só das pessoas aptas para formalização. A definição não muda o Edital
   publicado nem o que o candidato precisa apresentar.</p>
+{% include "interface/_formalizacao_requerimento.html" %}
 
 {% if aviso %}<p class="sucesso" role="status">{{ aviso }}</p>
 {% include "interface/_em_seguida.html" %}{% endif %}
@@ -28,6 +32,9 @@ não impedem a gravação. O auditor lê a tela e o histórico; o setor não a a
 {% elif pode_gravar %}
 <form id="documentos-definidos" method="post" action="{% url 'interface:formalizacao-definicao' edital.id %}" class="definicao-da-formalizacao">
   {% csrf_token %}
+  {% comment %} O atalho devolve a tela com as marcas, o motivo e a pessoa, e nada grava (218, FR-12248). {% endcomment %}
+  {% if tem_atalho %}<p class="acoes"><button type="submit" class="acao" name="atalho" value="convocacao" formnovalidate>Marcar os pedidos na convocação</button> <span class="nota">menos os que só uma modalidade de reserva entrega</span></p>{% endif %}
+  {% if pelo_atalho %}<p class="nota" role="status">{{ pelo_atalho }}</p>{% endif %}
   <fieldset class="opcoes">
     <legend>Documentos do Edital</legend>
     {% for requisito in requisitos %}
@@ -38,9 +45,26 @@ não impedem a gravação. O auditor lê a tela e o histórico; o setor não a a
     </div>
     {% endfor %}
   </fieldset>
-  <p class="campo"><label for="motivo-da-definicao">Motivo <span class="opcional">(obrigatório; fica no histórico, que o auditor lê)</span></label>
+  {% if num_gesto %}
+  {% comment %} Na primeira vez, quem recebe vai no mesmo envio (218, FR-12245 a FR-12247). {% endcomment %}
+  <p class="campo"><label for="quem-recebe">Quem recebe <span class="opcional">(entre quem tem o papel {{ quem_designa.papel }} nesta unidade)</span></label>
+    <select id="quem-recebe" name="pessoa">
+      <option value="">Designar depois</option>
+      {% for pessoa in quem_designa.pessoas %}<option value="{{ pessoa.identificador }}"{% if pessoa.identificador == pessoa_escolhida %} selected{% endif %}>{{ pessoa.nome }}</option>{% endfor %}
+    </select></p>
+  {% if quem_designa.perfis|length > 1 %}
+  <fieldset class="opcoes">
+    <legend>Perfis atendidos por quem recebe <span class="opcional">(nenhum marcado: todos)</span></legend>
+    {% for perfil in quem_designa.perfis %}
+    <p class="opcao"><input type="checkbox" id="perfil-recebe-{{ forloop.counter }}" name="perfil" value="{{ perfil.id }}"{% if perfil.id in perfis_escolhidos %} checked{% endif %}>
+      <label for="perfil-recebe-{{ forloop.counter }}">{{ perfil.nome }}{% if perfil.localidade %} · {{ perfil.localidade }}{% endif %}</label></p>
+    {% endfor %}
+  </fieldset>
+  {% endif %}
+  {% endif %}
+  <p class="campo"><label for="motivo-da-definicao">Motivo <span class="opcional">(obrigatório; fica no histórico, que o auditor lê{% if num_gesto %}, e vale para os documentos e para quem recebe{% endif %})</span></label>
     <textarea id="motivo-da-definicao" name="motivo" rows="2">{{ motivo }}</textarea></p>
-  <p class="acoes"><button type="submit" class="botao">Gravar a definição</button></p>
+  <p class="acoes"><button type="submit" class="botao">{% if num_gesto %}Disponibilizar ao setor{% else %}Gravar a definição{% endif %}</button></p>
 </form>
 {% else %}
 <section aria-labelledby="definicao-vigente">
@@ -82,7 +106,7 @@ não impedem a gravação. O auditor lê a tela e o histórico; o setor não a a
   <p class="nenhuma">Ninguém está designado para este Edital.</p>
   {% endif %}
   {% if quem_designa and quem_designa.designavel %}
-  <h3 id="designar">Designar</h3>
+  {% if num_gesto %}<details class="designar-em-separado"><summary>Designar sem definir os documentos agora</summary>{% else %}<h3 id="designar">Designar</h3>{% endif %}
   {% if quem_designa.todas_designadas %}
   <p class="nenhuma">Todas as pessoas desta unidade com o papel {{ quem_designa.papel }} já estão designadas para este Edital.</p>
   {% elif not quem_designa.pessoas %}
@@ -105,9 +129,10 @@ não impedem a gravação. O auditor lê a tela e o histórico; o setor não a a
     {% endif %}
     <p class="campo"><label for="motivo-designar">Motivo <span class="opcional">(obrigatório; fica nas trilhas do Edital e da unidade)</span></label>
       <textarea id="motivo-designar" name="motivo" rows="2" required></textarea></p>
-    <p class="acoes"><button type="submit" class="botao">Designar para o {{ edital }}</button></p>
+    <p class="acoes"><button type="submit" class="botao{% if num_gesto %} secundario{% endif %}">Designar para o {{ edital }}</button></p>
   </form>
   {% endif %}
+  {% if num_gesto %}</details>{% endif %}
   {% endif %}
 </section>
 

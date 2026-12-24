@@ -95,7 +95,9 @@ def test_completo_mostra_o_resultado_e_o_zip_tem_o_verificado(pronto, client):
     historico = client.get(
         reverse("interface:formalizacao-edital", args=[pronto.edital.id])
     ).content.decode()
-    assert re.search(r"20 arquivos · pacote de \d+ (KB|MB), com o manifesto", historico)
+    assert re.search(
+        r"20 arquivos · pacote de \d+ (KB|MB), com a relação dos documentos", historico
+    )
 
 
 def test_o_sha256_de_cada_arquivo_e_do_pacote_confere(pronto, client):
