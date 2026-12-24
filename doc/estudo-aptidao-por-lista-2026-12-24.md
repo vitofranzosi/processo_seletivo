@@ -14,6 +14,9 @@ conferir as normas, distinguir o indeferimento pela causa, separar por tipo de s
 reserva e depois alcançado pela ampla. **A alternativa B, como estava, não atende à segunda**: ela preservava o aceite
 diante de qualquer indeferimento. A recomendação passou a ser a **B com o alcance declarado**, descrita adiante.
 
+**Decidido pelo usuário em 24/12/2026:** quem registra o indeferimento de quem tem aceite noutra lista declara se ele vale só
+para aquela lista ou para o curso.
+
 | Ponto | Resultado da conferência |
 |---|---|
 | 1. Duas listas não são duas vagas | **Confirmado no texto.** O GPS descumpre isso no caso sucessivo |
@@ -180,6 +183,9 @@ apuração, antes de ser chamado, e seria preciso cruzar com o aceite de qualque
   indeferimento**, e por isso ela não basta sozinha.
 
 ## A recomendação revista: B com o alcance declarado
+
+**O item 2 está decidido** (24/12/2026), sobre o item 1, com que o usuário já concordara. Os itens 3 a 5 são proposta, e a
+especificação os leva para confirmação.
 
 1. **Um aceite vale até que um ato o alcance.** Em cada lista decide a chamada mais recente daquela lista, e basta uma
    delas incluir. A chamada em aberto noutra lista não alcança o aceite.
