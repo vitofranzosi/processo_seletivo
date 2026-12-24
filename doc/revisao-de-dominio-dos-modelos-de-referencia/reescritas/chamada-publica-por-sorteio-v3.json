@@ -1,0 +1,66 @@
+[
+  {
+    "elemento": "sections/key=informacoes-gerais/content",
+    "de": "1200 horas (quadro no edital, páginas 3 e 4).",
+    "para": "1200 horas.",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem; as páginas são as do 69/2026"
+  },
+  {
+    "elemento": "sections/key=convocacao/content",
+    "de": "conforme o critério descrito no item 4.1",
+    "para": "conforme o critério descrito na seção “Como será a seleção?”",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=informacoes-gerais/content",
+    "de": "O curso tem como principal objetivo:\n\n",
+    "para": "",
+    "motivo": "redação: repetia o que o mesmo trecho já diz"
+  },
+  {
+    "elemento": "sections/key=informacoes-gerais/content",
+    "de": "garantido a oferta",
+    "para": "garantida a oferta",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=informacoes-gerais/content",
+    "de": "relativos desta Chamada",
+    "para": "relativos a esta Chamada",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=requisitos-gerais/content",
+    "de": "garantido a oferta",
+    "para": "garantida a oferta",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=disposicoes-finais/content",
+    "de": "cursos de técnico de nível",
+    "para": "cursos técnicos de nível",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "documentRequirements/key=comprovacao-de-residencia-atualizado/name",
+    "de": "residência atualizado",
+    "para": "residência atualizada",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "profiles/code=P01/requirements",
+    "de": [
+      "Ler atentamente este edital.",
+      "Acesso a computador com internet.",
+      "Ter concluído o Ensino Médio.",
+      "Ter disponibilidade para participar do curso, inclusive dos momentos presenciais, podendo ocorrer de segunda a sexta-feira, preferencialmente, no turno noturno, de uma a duas vezes por semana, e eventualmente aos sábados pela manhã, garantido a oferta de, no mínimo, 20% da carga horária do curso em atividades presenciais."
+    ],
+    "valor": [
+      "Ler atentamente este edital.",
+      "Acesso a computador com internet.",
+      "Ter concluído o Ensino Médio.",
+      "Ter disponibilidade para participar do curso, inclusive dos momentos presenciais, podendo ocorrer de segunda a sexta-feira, preferencialmente, no turno noturno, de uma a duas vezes por semana, e eventualmente aos sábados pela manhã, garantida a oferta de, no mínimo, 20% da carga horária do curso em atividades presenciais."
+    ],
+    "motivo": "redação: erro de digitação ou de cópia"
+  }
+]

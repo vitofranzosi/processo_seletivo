@@ -1,0 +1,274 @@
+[
+  {
+    "elemento": "sections/key=convocacao/content",
+    "de": "Caso haja candidatos desistentes antes ou após a publicação do Resultado Final, haverá chamada de suplentes",
+    "para": "A exceção é quem for convocado para regularizar a matrícula indeferida: essa pessoa precisa regularizar a situação no prazo indicado nesta seção.\n\nCaso haja candidatos desistentes antes ou após a publicação do Resultado Final, haverá chamada de suplentes",
+    "motivo": "a frase da convocação diz que ninguém precisa fazer nada, e quem é chamado a regularizar precisa"
+  },
+  {
+    "elemento": "sections/key=convocacao/content",
+    "de": "A convocação de que trata o item 8.2 será publicada",
+    "para": "Essa convocação será publicada",
+    "motivo": "o item é o do edital de referência, e o documento do GPS numera de outro modo; o parágrafo anterior já diz qual é a convocação"
+  },
+  {
+    "elemento": "documentRequirements/key=documento-de-identificacao-frente-e-verso/instructions",
+    "de": "do documento original (item 5.4).",
+    "para": "do documento original.",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "documentRequirements/key=cadastro-de-pessoas-fisicas-cpf-ou-comprovante-de-situacao-cadastral/instructions",
+    "de": "do documento original (item 5.4).",
+    "para": "do documento original.",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "documentRequirements/key=comprovante-de-votacao-das-eleicoes-de-2024-ou-certidao-de-quitacao-eleitoral/instructions",
+    "de": "do documento original (item 5.4).",
+    "para": "do documento original.",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "documentRequirements/key=certidao-de-nascimento-ou-casamento-ou-certidao-de-averbacao/instructions",
+    "de": "do documento original (item 5.4).",
+    "para": "do documento original.",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "documentRequirements/key=diploma-de-graduacao-ou-declaracao-de-conclusao-da-graduacao/instructions",
+    "de": "do documento original (item 5.4).",
+    "para": "do documento original.",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "documentRequirements/key=diploma-de-graduacao-ou-declaracao-de-conclusao-da-graduacao/instructions",
+    "de": "tradução juramentada (item 5.5).",
+    "para": "tradução juramentada.",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "documentRequirements/key=diploma-de-graduacao-ou-declaracao-de-conclusao-da-graduacao/instructions",
+    "de": "do histórico final, conforme o item 5.13, emitidos",
+    "para": "do histórico final, emitidos",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "documentRequirements/key=certificado-de-pos-graduacao-ou-declaracao-de-conclusao-da-pos-graduacao/instructions",
+    "de": "do documento original (item 5.4).",
+    "para": "do documento original.",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "documentRequirements/key=certificado-de-pos-graduacao-ou-declaracao-de-conclusao-da-pos-graduacao/instructions",
+    "de": "tradução juramentada (item 5.5).",
+    "para": "tradução juramentada.",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "documentRequirements/key=requerimento-de-matricula-anexo-ii/instructions",
+    "de": "do documento original (item 5.4).",
+    "para": "do documento original.",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "profiles/code=010/requirements",
+    "de": [
+      "Possuir graduação completa, em qualquer área do conhecimento, devidamente reconhecida pelo MEC (itens 2.1 e 3, alínea b).",
+      "Ter acesso a computador com internet.",
+      "Ter habilidade no uso do computador."
+    ],
+    "valor": [
+      "Possuir graduação completa, em qualquer área do conhecimento, devidamente reconhecida pelo MEC.",
+      "Ter acesso a computador com internet.",
+      "Ter habilidade no uso do computador."
+    ],
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "profiles/code=011/requirements",
+    "de": [
+      "Possuir graduação completa, em qualquer área do conhecimento, devidamente reconhecida pelo MEC (itens 2.1 e 3, alínea b).",
+      "Possuir Pós-graduação Lato ou Stricto Sensu completa (para o curso Formação para Orientação de Trabalhos Acadêmicos Finais na EaD) (item 3, alínea c).",
+      "Ter acesso a computador com internet.",
+      "Ter habilidade no uso do computador."
+    ],
+    "valor": [
+      "Possuir graduação completa, em qualquer área do conhecimento, devidamente reconhecida pelo MEC.",
+      "Possuir Pós-graduação Lato ou Stricto Sensu completa (para o curso Formação para Orientação de Trabalhos Acadêmicos Finais na EaD).",
+      "Ter acesso a computador com internet.",
+      "Ter habilidade no uso do computador."
+    ],
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "profiles/code=012/requirements",
+    "de": [
+      "Possuir graduação completa, em qualquer área do conhecimento, devidamente reconhecida pelo MEC (itens 2.1 e 3, alínea b).",
+      "Ter acesso a computador com internet.",
+      "Ter habilidade no uso do computador."
+    ],
+    "valor": [
+      "Possuir graduação completa, em qualquer área do conhecimento, devidamente reconhecida pelo MEC.",
+      "Ter acesso a computador com internet.",
+      "Ter habilidade no uso do computador."
+    ],
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "conforme o quadro 3 do item 4.1",
+    "para": "conforme a seção “Quantas vagas há, e onde?”",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "o envio dos documentos solicitados no item 5.4.",
+    "para": "o envio dos documentos solicitados na seção “Quais documentos enviar?”.",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "Os candidatos deverão enviar os documentos abaixo relacionados, em arquivo pdf",
+    "para": "Os candidatos deverão enviar os documentos relacionados na seção “Quais documentos enviar?”, em arquivo pdf",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem; a lista não vem abaixo: o GPS a publica em seção própria"
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "(a digitalização deve ser a partir do documento original):",
+    "para": "(a digitalização deve ser a partir do documento original).",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem; os dois-pontos anunciavam a lista que não vem ali"
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "Os documentos que constam nas alíneas “e” e “f”, bem como",
+    "para": "O Diploma de Graduação e o Certificado de Pós-Graduação, ou as declarações que os substituem, bem como",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "se os documentos solicitados no item 5.4 estiverem",
+    "para": "se os documentos solicitados na seção “Quais documentos enviar?” estiverem",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "O candidato inscrito na condição do item 5.14, deverá enviar",
+    "para": "O candidato que se inscrever com essa declaração deverá enviar",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=classificacao/content",
+    "de": "análise da documentação exigida no item 5.4 deste edital",
+    "para": "análise da documentação exigida na seção “Quais documentos enviar?”",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=classificacao/content",
+    "de": "documentação anexada conforme previsto no item 5. 4 deste edital",
+    "para": "a documentação anexada, conforme a seção “Quais documentos enviar?”",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=classificacao/content",
+    "de": "ao disposto no item 5.4. Caso",
+    "para": "ao disposto na seção “Quais documentos enviar?”. Caso",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=classificacao/content",
+    "de": "indeferida, conforme item 6.3 deste edital, ficando",
+    "para": "indeferida, ficando",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=certificado/content",
+    "de": "no e-mail indicado no item 9.3",
+    "para": "no e-mail indicado em “Acesso ao curso”",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=informacoes-gerais/content",
+    "de": "Curso FIC “Formação de Mediadores Pedagógicos em EaD” O curso",
+    "para": "Curso FIC “Formação de Mediadores Pedagógicos em EaD”\n\nO curso",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=informacoes-gerais/content",
+    "de": "Quadro 1: Matriz Curricular (Disciplina única) CONTEÚDOS CARGA HORÁRIA Ambiente Virtual de Aprendizagem - Moodle; docência coletiva na Educação a Distância e o papel da mediação pedagógica; formas de comunicação síncrona e assíncrona, interação e afetividade; 60h competências do professor mediador; avaliação, acompanhamento e feedback em EaD.",
+    "para": "Quadro 1 – Matriz Curricular (disciplina única, 60 horas): Ambiente Virtual de Aprendizagem - Moodle; docência coletiva na Educação a Distância e o papel da mediação pedagógica; formas de comunicação síncrona e assíncrona, interação e afetividade; competências do professor mediador; avaliação, acompanhamento e feedback em EaD.",
+    "motivo": "redação: a tabela da matriz veio achatada, com a carga horária no meio dos conteúdos"
+  },
+  {
+    "elemento": "sections/key=informacoes-gerais/content",
+    "de": "Acadêmicos Finais na EaD” O Curso de",
+    "para": "Acadêmicos Finais na EaD”\n\nO Curso de",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=informacoes-gerais/content",
+    "de": "Quadro 2: Matriz Curricular (Disciplina única) CONTEÚDOS CARGA HORÁRIA\n\n",
+    "para": "Quadro 2 – Matriz Curricular (disciplina única, 60 horas):\n\n",
+    "motivo": "redação: a tabela da matriz veio achatada, com a carga horária no meio dos conteúdos"
+  },
+  {
+    "elemento": "sections/key=informacoes-gerais/content",
+    "de": "Licenças de uso; 60",
+    "para": "Licenças de uso;",
+    "motivo": "redação: a tabela da matriz veio achatada, com a carga horária no meio dos conteúdos"
+  },
+  {
+    "elemento": "sections/key=informacoes-gerais/content",
+    "de": "Curso FIC Acessibilização Pedagógica e Metodológica O Curso de",
+    "para": "Curso FIC “Acessibilização Pedagógica e Metodológica”\n\nO Curso de",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=informacoes-gerais/content",
+    "de": "é ofertado modalidade a distância",
+    "para": "é ofertado na modalidade a distância",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=informacoes-gerais/content",
+    "de": "Quadro 2: Matriz Curricular (Disciplina única) CONTEÚDOS CARGA HORÁRIA Adequações curriculares e metodológicas para o público da Educação Especial 60 Desenho Universal para a Aprendizagem: por onde começar Acessibilização curricular e metodológica",
+    "para": "Quadro 3 – Matriz Curricular (disciplina única, 60 horas): Adequações curriculares e metodológicas para o público da Educação Especial; Desenho Universal para a Aprendizagem: por onde começar; Acessibilização curricular e metodológica.",
+    "motivo": "redação: a tabela da matriz veio achatada, com a carga horária no meio dos conteúdos"
+  },
+  {
+    "elemento": "sections/key=requisitos-gerais/content",
+    "de": "Stricto Sensu completa; (para o curso Formação para Orientação de Trabalhos Acadêmicos Finais na EaD)",
+    "para": "Stricto Sensu completa (para o curso Formação para Orientação de Trabalhos Acadêmicos Finais na EaD);",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "que não o pdf., “cortados”",
+    "para": "que não o PDF, “cortados”",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=classificacao/content",
+    "de": "que essa atente ao disposto",
+    "para": "que essa atende ao disposto",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=prazo-de-validade/content",
+    "de": "06 (seis) meses, contado a",
+    "para": "06 (seis) meses, contados a",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=disposicoes-finais/content",
+    "de": "por e- mail",
+    "para": "por e-mail",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "schedule/order=7/description",
+    "de": "(após análise documentação dos",
+    "para": "(após análise da documentação dos",
+    "motivo": "redação: erro de digitação ou de cópia"
+  }
+]
