@@ -1,9 +1,9 @@
 # Revisão de domínio — onde se publica a convocação e como a pessoa a atende
 
-> **Status: proposta pelo agente em 23/12/2026 e aprovada pelo usuário em 24/12/2026**, no merge do PR que trouxe os modelos da spec
-> [`217`](../../specs/217-comunicacao-e-atendimento-da-convocacao/spec.md). No mesmo dia a revisão achou textos a corrigir, e o
-> usuário mandou corrigi-los: são as [versões de 24/12 dos seis modelos](#as-versões-de-2412), **à espera da
-> aprovação do usuário**, no merge do PR que as traz.
+> **Status: proposta pelo agente em 23/12/2026 e aprovada pelo usuário em 24/12/2026**, com o merge do #726, que trouxe os modelos da
+> spec [`217`](../../specs/217-comunicacao-e-atendimento-da-convocacao/spec.md). No mesmo dia a revisão achou textos a corrigir, e o
+> usuário mandou corrigi-los: são as [versões de 24/12 dos seis modelos](#as-versões-de-2412), aprovadas com o merge do #729,
+> que as traz.
 
 As outras respostas de cada modelo são as dos registros de 21 e 22/12/2026, e não foram reabertas. A versão anterior de cada um fica, no
 disco e no registro. Os Editais que saíram dela não mudam.
@@ -161,5 +161,5 @@ quebra de linha, parágrafo repetido, tabela achatada (as três matrizes do mode
   `backend/scripts/versao_seguinte_do_modelo_de_referencia.py`, que preserva todo o resto.
 - `tests/integration/editais/test_atendimento_nos_modelos_do_gps.py` confere a resposta, a página de cada modelo e que nada além do dito
   mudou. A verificação de todo modelo — aplicar, submeter e classificar — passou com os seis.
-- [x] **A aprovação do usuário** às versões da `217`, em 24/12/2026.
-- [ ] **A aprovação do usuário** às versões de 24/12, no merge.
+- [x] **A aprovação do usuário** às versões da `217`, no merge do #726, em 24/12/2026.
+- [x] **A aprovação do usuário** às versões de 24/12, no merge do #729.
