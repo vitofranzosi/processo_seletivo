@@ -1655,14 +1655,16 @@ dl.dados-do-ato-da-convocacao dd{margin:0}
   .palco-da-gravacao *{transition:none !important;animation:none !important}
 }
 /* O comprovante abre pela confirmação (174, FR-7882): o que a pessoa procura é saber que deu certo.
-   Os dados para conferência vão para o fim, visíveis e em texto menor (D-009), e saem na impressão. */
-.confirmacao-do-envio{display:grid;grid-template-columns:auto 1fr;gap:.2rem 1rem;align-items:center;
+   Os dados para conferência vão para o fim, visíveis e em texto menor (D-009), e saem na impressão.
+   A classe é só do vídeo: até 23/12/2026 ela era `.confirmacao-do-envio`, a da confirmação dos
+   documentos da convocação (121), e a grade daqui espremia a lista de lá a uma letra por linha. */
+.confirmacao-do-video{display:grid;grid-template-columns:auto 1fr;gap:.2rem 1rem;align-items:center;
   margin:0 0 1.5rem;padding:1.25rem;border:1px solid var(--verde);border-left:4px solid var(--verde);
   border-radius:10px;background:var(--verde-claro)}
-.confirmacao-do-envio .icone{grid-row:span 2;width:2.5rem;height:2.5rem;color:var(--verde-texto)}
-.confirmacao-do-envio h2{margin:0;font-size:1.375rem}
-.confirmacao-do-envio p{margin:0}
-.confirmacao-do-envio .aviso{grid-column:1/-1;margin-top:.75rem}
+.confirmacao-do-video .icone{grid-row:span 2;width:2.5rem;height:2.5rem;color:var(--verde-texto)}
+.confirmacao-do-video h2{margin:0;font-size:1.375rem}
+.confirmacao-do-video p{margin:0}
+.confirmacao-do-video .aviso{grid-column:1/-1;margin-top:.75rem}
 .dados-do-video{display:grid;grid-template-columns:minmax(0,1fr);gap:.1rem 1rem;margin:.5rem 0 0;
   font-size:.875rem;color:var(--texto-fraco)}
 .dados-do-video dt{font-weight:600;margin-top:.5rem}

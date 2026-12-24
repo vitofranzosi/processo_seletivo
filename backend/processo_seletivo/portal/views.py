@@ -1714,6 +1714,8 @@ def _item_da_lista(
     item, como link — sem ele, quem foi chamado perderia o caminho para o resultado e o recurso.
     Concluída, a convocação vira nota e a ação volta a ser "Acompanhar" (`D-004`).
     """
+    from processo_seletivo.convocacao.domain.nomes import CONVOCADO_VENCIMENTO_DECORRIDO
+
     enviada = registro.status == Inscricao.Status.SUBMETIDA
     # **A cancelada continua na lista** (190, FR-9228): é um ato da pessoa, com comprovante, e
     # sumir com ela faria quem cancelou duvidar de que cancelou. Não é rascunho: não tem prazo nem
@@ -1770,6 +1772,9 @@ def _item_da_lista(
         # prometia um envio que o domínio já recusava, e a pessoa só o descobria pela recusa.
         "fechada": fechada,
         "convocacao_aberta": aberta,
+        # Aberta e com o prazo vencido: a ação é a mesma, e a frase não pode ser a de quem ainda tem
+        # prazo (059, FR-1089, revista em 23/12/2026). O estado já foi lido, sem consulta.
+        "convocacao_vencida": aberta and chamada["estado"] == CONVOCADO_VENCIMENTO_DECORRIDO,
         "renuncia": renuncia.rotulo if renuncia is not None else "",
         "passo_pendente": passo.etapa if passo else "",
         "identificacao": identificacao,

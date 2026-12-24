@@ -170,8 +170,12 @@ class TestMinhasInscricoes:
         assert "Convocação aberta" in item
         assert acao_principal(item)[1] == "Ver convocação"
 
-    def test_com_o_vencimento_decorrido_sem_desfecho_continua_aberta(self, client, certame, gestor):
-        """O vencimento não decide nada sozinho (`FR-274`): a pessoa ainda pode ter atendido."""
+    def test_com_o_vencimento_decorrido_diz_o_prazo_e_mantem_a_acao(self, client, certame, gestor):
+        """O vencimento não decide nada sozinho (`FR-274`): a ação é a mesma, e só a frase muda.
+
+        "Convocação aberta" chamava a pessoa para o que ela já não podia fazer (FR-1089, revista em
+        23/12/2026).
+        """
         edital, _, _ = certame
         pessoa, declarado = convocada(
             certame,
@@ -188,7 +192,12 @@ class TestMinhasInscricoes:
         with mock.patch("django.utils.timezone.now", return_value=depois):
             item = item_da_lista(client, pessoa)
 
-        assert "Convocação aberta" in item
+        assert "Prazo da convocação encerrado" in item
+        assert "Convocação aberta" not in item
+        assert acao_principal(item) == (
+            reverse("portal:convocacao", args=[pessoa.id]),
+            "Ver convocação",
+        )
 
     def test_sem_convocacao_o_item_fica_como_estava(self, client, certame):
         _, _, inscricoes = certame

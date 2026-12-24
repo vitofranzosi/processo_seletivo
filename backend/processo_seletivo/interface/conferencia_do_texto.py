@@ -76,7 +76,16 @@ def resumo(texto, pessoas):
 
 
 def exigir(
-    request, *, acao, compor, destino, alcance=None, sempre=False, declaracao=None, atendimento=()
+    request,
+    *,
+    acao,
+    compor,
+    destino,
+    alcance=None,
+    sempre=False,
+    declaracao=None,
+    atendimento=(),
+    quem=None,
 ):
     """A resposta da conferência, ou `None` quando o ato pode ser praticado agora.
 
@@ -98,6 +107,11 @@ def exigir(
 
     `atendimento` são os pares do que a correção passa a dizer sobre como atender (214, FR-11877),
     vazio quando ela não o muda. Entra no resumo, e a correção que só muda isso passa por aqui.
+
+    `quem` é a pessoa de um ato individual (125, FR-3994, acrescida em 23/12/2026): `{"titulo",
+    "nome", "protocolo", "prazo", "efeito"}`, em texto, ou `None`. A conferência dizia "será
+    mostrado a 1 pessoa" sem dizer qual, no alto de uma tela com todas elas. Entra no resumo: se o
+    prazo venceu entre a prévia e o clique, o que se leu mudou.
     """
     campo = campo_de(acao)
     digitado = (request.POST.get(campo) or "").strip()
@@ -122,7 +136,8 @@ def exigir(
             else texto
             + (f"\n{declaracao['quadro']}" if declaracao else "")
             + "".join(f"\n{rotulo}: {dito}" for rotulo, dito in atendimento)
-        ),
+        )
+        + ("\n" + "\n".join(quem.values()) if quem else ""),
         pessoas,
     )
     etapa = request.POST.get("etapa") or ""
@@ -143,6 +158,7 @@ def exigir(
         "pessoas": pessoas,
         "alcance": alcance,
         "declaracao": declaracao,
+        "quem": quem,
         "atendimento": [list(par) for par in atendimento],
         "opcional": sempre or bool(atendimento),
         "resumo": assinado,
