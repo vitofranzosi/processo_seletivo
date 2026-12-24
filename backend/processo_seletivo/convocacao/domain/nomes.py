@@ -204,6 +204,11 @@ DESISTENCIA_NAO_SE_SUCEDE = "desistencia_nao_se_sucede"
 CIENCIA_DO_ACEITE_OBRIGATORIA = "ciencia_do_aceite_obrigatoria"
 CIENCIA_DA_PASSAGEM_OBRIGATORIA = "ciencia_da_passagem_obrigatoria"
 
+# --- Uma vaga por pessoa no curso (223) ---------------------------------------------------------
+# O primeiro nasceu na chamada feita fora do sistema (184), e passou a valer para toda chamada.
+CHAMADA_EM_OUTRO_RECORTE = "chamada_em_outro_recorte"
+ACEITE_EM_OUTRA_LISTA = "aceite_em_outra_lista"
+
 # --- A renúncia da própria pessoa (208) ---------------------------------------------------------
 RENUNCIA_NAO_ADMITIDA = "renuncia_nao_admitida"
 RENUNCIA_SITUACAO_MUDOU = "renuncia_situacao_mudou"

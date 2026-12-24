@@ -36,7 +36,7 @@ from processo_seletivo.classificacao.domain.universo import por_identidade
 from processo_seletivo.comissoes.application import comando_de_comissao, exigir_base_de_comissao
 from processo_seletivo.comissoes.application.comissao import identificador
 from processo_seletivo.convocacao.application import grupos as grupos_da_convocacao
-from processo_seletivo.convocacao.application import lugar, resposta, selectors
+from processo_seletivo.convocacao.application import lugar, noutra_lista, resposta, selectors
 from processo_seletivo.convocacao.application.avisar import previsao
 from processo_seletivo.convocacao.application.comunicar import (
     SEM_FORMA_DECLARADA,
@@ -357,6 +357,7 @@ def previa_dos_titulares(*, edital, perfil_id, marco_id, lista_id=None, at=None,
         [pessoa["id"] for pessoa in leitura["fila"]],
         ocupando=leitura["ocupando"],
         reabilitados=leitura["reabilitados"],
+        noutra_lista=leitura["noutraLista"],
     )
     identificadas = leitura["identificadas"]
     apuracao = leitura["apuracao"]
@@ -388,7 +389,19 @@ def previa_dos_titulares(*, edital, perfil_id, marco_id, lista_id=None, at=None,
             for posicao, inscricao in enumerate(titulares.pessoas, start=1)
         ],
         "parada": (
-            {**identificadas[titulares.parada], "motivo": titulares.motivo_da_parada}
+            {
+                **identificadas[titulares.parada],
+                "motivo": titulares.motivo_da_parada,
+                # A frase da recusa que a chamada dela receberia (223, FR-12506).
+                "detalhe": (
+                    noutra_lista.frase_da_chamada(
+                        identificadas[titulares.parada]["nome"],
+                        leitura["noutraLista"][chave_da_inscricao(titulares.parada)],
+                    )
+                    if titulares.motivo_da_parada == alcance.PARADA_OUTRA_LISTA
+                    else ""
+                ),
+            }
             if titulares.parada is not None
             else None
         ),
@@ -678,6 +691,8 @@ def _fora_do_gesto(previa, leitura):
                 "a decisão de recurso a pôs à frente, e ela não está entre as vagas. Este ato para "
                 "nela; chame-a sozinha, na tela da convocação."
             )
+        elif parada["motivo"] == alcance.PARADA_OUTRA_LISTA:
+            razao = f"este ato para nela. {parada['detalhe']}"
         else:
             razao = (
                 "é suplente. Este ato chama só titulares; quando houver vaga, chame-a sozinha, na "

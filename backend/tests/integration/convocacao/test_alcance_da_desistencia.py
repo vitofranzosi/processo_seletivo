@@ -292,7 +292,7 @@ def _ao_mesmo_tempo(*atos):
 
 class TestAtosSimultaneos:
     def test_desistir_e_convocar_por_outra_lista_nunca_deixam_chamada_aberta(self, curso):
-        """Qualquer que chegue primeiro: ou a chamada é recusada, ou a desistência a encerra."""
+        """A chamada é recusada nas duas ordens: pela PPI em aberto (223), ou pela desistência."""
         curso.vagar_a_ampla()
         na_ppi = curso.chamar(LISTA_PPI, curso.pessoa, chave="208-ppi")
 
@@ -302,7 +302,7 @@ class TestAtosSimultaneos:
         )
 
         assert desistir == "ok"
-        assert chamar in {"ok", nomes.DESISTENCIA_NO_PERFIL}
+        assert chamar in {nomes.CHAMADA_EM_OUTRO_RECORTE, nomes.DESISTENCIA_NO_PERFIL}
         em_aberto = Convocacao.objects.filter(inscricao_id=curso.pessoa, desfechos__isnull=True)
         assert not em_aberto.exists()
         assert all(curso.pessoa not in curso.ocupando(lista) for lista in RECORTES)
