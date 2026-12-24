@@ -48,6 +48,7 @@ from processo_seletivo.formalizacao.application.definir import (
 from processo_seletivo.formalizacao.domain import nomes
 from processo_seletivo.formalizacao.models import ExportacaoDeFormalizacao
 from processo_seletivo.inscricoes.models import DocumentoSubmetido, Inscricao
+from processo_seletivo.shared.texto import dobrar
 
 
 @dataclass
@@ -104,6 +105,11 @@ class Pessoa:
     desfecho: object
     documentos: list = field(default_factory=list)
     ultima_exportacao: dict | None = None
+    #: Quando a chamada mais recente foi praticada (218, FR-12250). O número da chamada conta as
+    #: **desta pessoa**, e na tela lia-se como a rodada do certame.
+    convocada_em: object = None
+    #: A localidade do Perfil, que é o campus ou o polo do curso (218, FR-12251).
+    perfil_localidade: str = ""
 
     @property
     def incluiveis(self):
@@ -317,6 +323,7 @@ def aptos(
 
     `perfis` vazio ou `None` é todos os Perfis; `inscricoes`, quando dado, restringe a leitura a
     elas. A ordem é Perfil, nome e protocolo — a mesma da página, do manifesto e do ZIP (SC-1108).
+    O nome se ordena sem acento: "Álvaro" vinha depois de "Zélia" (218, FR-12213).
 
     **Quem renunciou à vaga não é apto, mesmo antes do registro** (208, FR-11236): mandar ao setor
     os documentos de quem renunciou a título definitivo seria tratamento sem finalidade. A lista
@@ -428,7 +435,9 @@ def aptos(
                 desfecho=desfecho,
                 documentos=documentos,
                 ultima_exportacao=ultimas.get(str(inscricao_id)),
+                convocada_em=raiz.criado_em,
+                perfil_localidade=perfil.localidade if perfil else "",
             )
         )
-    pessoas.sort(key=lambda p: (p.perfil_ordem, p.perfil_nome, p.nome.casefold(), p.protocolo))
+    pessoas.sort(key=lambda p: (p.perfil_ordem, p.perfil_nome, dobrar(p.nome), p.protocolo))
     return pessoas
