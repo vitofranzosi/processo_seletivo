@@ -149,15 +149,21 @@ def test_o_lugar_trocado_a_mao_e_recusado(client, montar):
     assert "O Edital já define onde a convocação é publicada" in texto(trocado)
 
 
-def test_o_cartao_diz_que_a_entrega_e_pessoal(client, montar, gestor):
+def test_a_pagina_da_pessoa_diz_que_a_entrega_e_pessoal(client, montar, gestor):
     """FR-12057, CA-11: nenhum "aguardando", e nenhum "a apresentar"."""
     declaracao = a.do_balcao()
     edital = montar(declaracao)
     confirmar(client, edital, abrir(client, edital, declaracao))
-    tela = texto(client.get(reverse("interface:convocacao", args=[edital.id, MARCO])))
-    assert "Entrega pessoal. O sistema não acompanha" in tela
-    assert "a apresentar" not in tela and "Aguardando documentação" not in tela
     convocacao = Convocacao.objects.get()
+    endereco = reverse("interface:convocacao-da-pessoa", args=[edital.id, MARCO, convocacao.id])
+    da_pessoa = texto(client.get(endereco))
+    assert "Entrega pessoal. O sistema não acompanha" in da_pessoa
+    quadro = texto(client.get(reverse("interface:convocacao", args=[edital.id, MARCO])))
+    assert "entrega fora do portal" in quadro and "ninguém devendo" not in quadro
+    for tela in (da_pessoa, quadro):
+        assert "Fora do portal" in tela
+        assert "a apresentar" not in tela and "Aguardando documentação" not in tela
+        assert "Não enviado" not in tela and "sem enviar" not in tela
     pagina = texto(
         client.get(
             reverse("interface:documentos-da-convocacao", args=[edital.id, MARCO, convocacao.id])
@@ -187,8 +193,14 @@ def test_a_retificacao_do_local_avisa_e_nao_muda_a_chamada(client, montar, api_c
     edital = montar(declaracao)
     confirmar(client, edital, abrir(client, edital, declaracao))
     retificar(api_client, edital, (f"/schedule/id={a.BALCAO}/location", "Sala 3 do bloco B"))
-    tela = texto(client.get(reverse("interface:convocacao", args=[edital.id, MARCO])))
+    resposta = client.get(reverse("interface:convocacao", args=[edital.id, MARCO]))
+    tela = texto(resposta)
     assert "O Edital mudou o local ou o período de atendimento" in tela
+    endereco = reverse(
+        "interface:convocacao-da-pessoa", args=[edital.id, MARCO, Convocacao.objects.get().id]
+    )
+    assert f'<li><a href="{endereco}' in resposta.content.decode()
+    assert "Para atualizar, corrija a convocação." in texto(client.get(endereco))
     assert "corrija cada uma" in tela and "como se atende" not in tela
     from processo_seletivo.convocacao.application.forma_de_atender import da_convocacao
 

@@ -43,6 +43,19 @@ RECURSO_PENDENTE = "recurso_pendente"
 PRAZO_DA_ELIMINACAO_ABERTO = "prazo_da_eliminacao_aberto"
 RECURSO_DA_ELIMINACAO_PENDENTE = "recurso_da_eliminacao_pendente"
 CHAMADA_EM_CURSO = "chamada_em_curso"
+
+# A situação do prazo de quem foi chamado para a vaga, e como a frase a diz (216, FR-12154).
+CORRENDO = "correndo"
+VENCIDO = "vencido"
+NAO_COMUNICADA = "nao_comunicada"
+# **O prazo em curso vem por último**: a data do impedimento é a dele, e a frase a põe no fim.
+_DITO = {
+    VENCIDO: "com prazo vencido e sem desfecho",
+    NAO_COMUNICADA: "ainda não comunicada",
+    CORRENDO: "com prazo em curso",
+}
+#: Até quantas pessoas a frase nomeia.
+NOMEADAS = 3
 OCUPACAO_PELA_AMPLA_PODE_MUDAR = "ocupacao_pela_ampla_pode_mudar"
 APURACAO_OBSOLETA = "apuracao_obsoleta"
 
@@ -145,7 +158,7 @@ def impedimentos(fatos):
     - `prazo_da_eliminacao_ate` e `recursos_da_eliminacao`: o mesmo, sobre a eliminação de alguém da
       ordem da reserva na Etapa que o corte governa — só pesam quando há eliminado nela;
     - `chamadas_em_curso`: as pessoas da reserva chamadas para a vaga e ainda sem desfecho, como
-      `[{"rotulo", "ate"}]`;
+      `[{"rotulo", "ate", "prazo"}]`, com `prazo` em `CORRENDO`, `VENCIDO` ou `NAO_COMUNICADA`;
     - `ocupam_a_ampla_sem_confirmacao`: quantas pessoas da reserva ocupam a ampla sem a ocupação
       confirmada;
     - `apuracao_obsoleta`: se a apuração vigente da reserva tem causa de obsolescência.
@@ -200,15 +213,15 @@ def impedimentos(fatos):
         )
     chamadas = list(fatos.get("chamadas_em_curso") or [])
     if chamadas:
-        # **Diz qual chamada impede** (US1.4), e não só que há uma: a pessoa que lê precisa saber
-        # quem está respondendo pela vaga, e até quando.
-        rotulos = "; ".join(c.get("rotulo") or "" for c in chamadas if c.get("rotulo"))
-        ate = min((c["ate"] for c in chamadas if c.get("ate")), default=None)
+        # **A data é a de quem ainda pode responder** (216, FR-12154): com o menor vencimento de
+        # todas, a frase anunciava como limite uma data que já passou.
+        ate = min(
+            (c["ate"] for c in chamadas if c.get("ate") and _prazo(c) == CORRENDO), default=None
+        )
         achados.append(
             Impedimento(
                 CHAMADA_EM_CURSO,
-                f"há {_contagem(len(chamadas), 'pessoa chamada', 'pessoas chamadas')} para esta "
-                "vaga, com prazo em curso" + (f": {rotulos}" if rotulos else ""),
+                _frase_das_chamadas(chamadas),
                 ate,
             )
         )
@@ -233,6 +246,33 @@ def impedimentos(fatos):
             )
         )
     return achados
+
+
+def _prazo(chamada):
+    return chamada.get("prazo") or CORRENDO
+
+
+def _frase_das_chamadas(chamadas):
+    """Quem responde pela vaga (155, FR-6303; 216, FR-12154).
+
+    **Até três, pelo nome** (US1.4 da `155`): quem lê precisa saber de quem se espera. Acima disso,
+    só quantas: depois de um lote, a frase listava 85 pessoas e fazia o topo da tela da convocação
+    ter 2.900 pixels. E o prazo que venceu não é dito em curso.
+    """
+    abertura = f"há {_contagem(len(chamadas), 'pessoa chamada', 'pessoas chamadas')} para esta vaga"
+    por_prazo = {prazo: [c for c in chamadas if _prazo(c) == prazo] for prazo in _DITO}
+    if len(chamadas) == len(por_prazo[CORRENDO]) and len(chamadas) <= NOMEADAS:
+        rotulos = "; ".join(c["rotulo"] for c in chamadas if c.get("rotulo"))
+        return f"{abertura}, com prazo em curso" + (f": {rotulos}" if rotulos else "")
+    if len(chamadas) <= NOMEADAS:
+        partes = [
+            (f"{c['rotulo']}, " if c.get("rotulo") else "") + _DITO[prazo]
+            for prazo, dela in por_prazo.items()
+            for c in dela
+        ]
+        return f"{abertura}: {'; '.join(partes)}"
+    partes = [f"{len(dela)} {_DITO[prazo]}" for prazo, dela in por_prazo.items() if dela]
+    return f"{abertura}: {', '.join(partes[:-1]) + ' e ' if partes[1:] else ''}{partes[-1]}"
 
 
 def situacao(

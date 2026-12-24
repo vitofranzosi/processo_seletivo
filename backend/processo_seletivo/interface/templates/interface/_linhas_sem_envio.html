@@ -1,0 +1,12 @@
+{% comment %} Quem nada enviou, em uma linha por pessoa (216, FR-12116): só o que a distingue. O que é igual para todas está dito acima da tabela. {% endcomment %}<div class="moldura-do-quadro"><table class="relacao sem-envio">
+  <caption class="oculto">Quem não enviou nada</caption>
+  <thead><tr><th scope="col" class="numero">Nº</th><th scope="col">Candidato</th><th scope="col">Documentos</th><th scope="col">Requerimento</th>{% if varia_o_vencimento %}<th scope="col">Vencimento</th>{% endif %}{% if varia_o_envio %}<th scope="col">Comunicada em</th>{% endif %}</tr></thead>
+  <tbody>
+  {% for linha in linhas %}
+  <tr><td class="numero">{{ forloop.counter|add:inicio }}</td><th scope="row">{% include "interface/_quem_na_linha.html" %}</th>
+    <td>0 de {{ linha.entrega.documentos }}<span class="so-no-estreito"> documentos</span>{% for nome in linha.a_mais %} <span class="caso-da-linha">+ {{ nome }}</span>{% endfor %}</td>
+    <td{% if not linha.entrega.comecado %} class="nao-falta"{% endif %}>{% if linha.entrega.comecado %}<span class="sinal sinal-comecado"><i aria-hidden="true">…</i>Só começado</span>{% elif linha.entrega.requerimento %}Não começado{% else %}Não exigido{% endif %}</td>
+    {% if varia_o_vencimento %}<td>{{ linha.convocacao.vencimento|date:"d/m/Y H:i" }}</td>{% endif %}{% if varia_o_envio %}<td>{{ linha.enviadaEm|date:"d/m/Y H:i" }}</td>{% endif %}</tr>
+  {% endfor %}
+  </tbody>
+</table></div>

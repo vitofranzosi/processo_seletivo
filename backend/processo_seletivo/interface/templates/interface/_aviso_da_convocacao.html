@@ -8,6 +8,7 @@ isso pede por quê. Recebe `envio`, de `convocacao/application/situacao_dos_avis
 <form method="post" action="{% url 'interface:reenviar-aviso-da-convocacao' edital.id marco_id linha.convocacao.id %}">
   {% csrf_token %}
   <input type="hidden" name="lista" value="{{ lista_id|default_if_none:'' }}">
+  {% include "interface/_relacao_nos_campos.html" %}
   <input type="hidden" name="chave" value="{{ chave_idempotencia }}-aviso-{{ linha.convocacao.id }}">
   {% if envio.indeterminado %}<p class="campo">
     <label for="por-que-reenviar-{{ linha.convocacao.id }}">Por que enviar de novo</label>

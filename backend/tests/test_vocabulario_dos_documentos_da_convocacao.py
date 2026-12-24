@@ -22,7 +22,7 @@ from pathlib import Path
 
 import pytest
 
-from tests.test_vocabulario_da_convocacao import visivel
+from tests.test_vocabulario_da_convocacao import DA_216, visivel
 
 RAIZ = Path(__file__).resolve().parents[1] / "processo_seletivo"
 TEMPLATES = RAIZ / "interface/templates/interface"
@@ -55,6 +55,8 @@ DA_115 = [
     RAIZ / "convocacao/templates/convocacao/mensagem/inicial.txt",
     RAIZ / "convocacao/templates/convocacao/mensagem/correcao.html",
     RAIZ / "convocacao/templates/convocacao/mensagem/correcao.txt",
+    # A `216`: os sinais de cada documento e a situação de cada pessoa.
+    *DA_216,
 ]
 
 PROIBIDOS = {
@@ -81,6 +83,7 @@ DA_GESTAO = {
     TEMPLATES / "convocacao_documentos.html",
     TEMPLATES / "convocacao.html",
     TEMPLATES / "alocacoes.html",
+    *DA_216,
 }
 
 
@@ -98,7 +101,7 @@ def test_nenhuma_tela_dos_documentos_afirma_vinculo_nem_autenticidade(caminho):
 
 def test_a_conducao_diz_apto_para_formalizacao():
     """A ausência não basta: a frase certa precisa estar lá (D-005)."""
-    assert "apto para formalização" in visivel(TEMPLATES / "convocacao.html").lower()
+    assert "apto para formalização" in visivel(TEMPLATES / "_atos_da_convocacao.html").lower()
 
 
 def test_a_conferencia_diz_conforme_ao_exigido():

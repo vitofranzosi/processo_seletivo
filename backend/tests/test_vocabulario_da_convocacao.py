@@ -33,6 +33,32 @@ RAIZ = Path(__file__).resolve().parents[1] / "processo_seletivo"
 TEMPLATES = RAIZ / "interface/templates/interface"
 PORTAL = RAIZ / "portal/templates/portal"
 
+#: O quadro do atendimento, a página da pessoa e a conferência do lote (216). O que era do cartão
+#: saiu de `convocacao.html`, e escaparia daqui em silêncio. Lida também pela varredura da `115`.
+DA_216 = [
+    *(
+        TEMPLATES / f"{nome}.html"
+        for nome in (
+            "_atos_da_convocacao",
+            "_resultado_do_ato",
+            "convocacao_pessoa",
+            "_vizinhas_da_relacao",
+            "_quadro_do_atendimento",
+            "_matriz_do_atendimento",
+            "_o_que_falta",
+            "_situacao_de_cada_um",
+            "_sem_nenhum_envio",
+            "_linhas_sem_envio",
+            "_quem_na_linha",
+            "_acao_da_linha",
+            "_sinal_do_item",
+            "nao_atendimento_conferir",
+        )
+    ),
+    RAIZ / "interface/quadro_da_convocacao.py",
+    RAIZ / "convocacao/domain/atendimento.py",
+]
+
 # As telas da feature e os módulos que produzem o que elas e as mensagens dizem.
 DA_019 = [
     TEMPLATES / "convocacao.html",
@@ -117,6 +143,8 @@ DA_019 = [
     # também levanta: sem estas duas linhas, o que a tela diz ali escaparia da varredura.
     RAIZ / "convocacao/models.py",
     RAIZ / "convocacao/domain/desfechos_cabiveis.py",
+    # A `216`: o quadro, a página da pessoa e a conferência do lote.
+    *DA_216,
 ]
 
 # Cada termo com o que ele afirmaria indevidamente. A mensagem entra na falha, para que quem a
@@ -186,7 +214,7 @@ def test_a_019_nomeia_o_envio_positivamente():
     """
     from processo_seletivo.convocacao.domain import vocabulario_do_canal as canal
 
-    gestao = visivel(TEMPLATES / "convocacao.html")
+    gestao = visivel(TEMPLATES / "_atos_da_convocacao.html")
     portal = visivel(PORTAL / "_comunicacao_da_convocacao.html")
 
     assert "linha.canal.rotulo_do_registro" in gestao

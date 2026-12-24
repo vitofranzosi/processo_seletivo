@@ -31,6 +31,7 @@ from processo_seletivo.convocacao.models import (  # noqa: E402
     DesfechoDaConvocacao,
     RenunciaAVaga,
 )
+from tests.fixtures.atendimento import endereco_da_pessoa  # noqa: E402
 from tests.fixtures.candidato import identificar as identificar_candidato  # noqa: E402
 from tests.fixtures.duas_listas import montar_duas_listas  # noqa: E402
 from tests.fixtures.renuncia import identidade_de, renuncia_de  # noqa: E402
@@ -118,6 +119,11 @@ def _endereco(live_server, nome, cenario):
     return live_server.url + reverse(f"portal:{nome}", args=[cenario.pessoa])
 
 
+def _na_ppi(cenario):
+    """A convocação cuja página tem os atos da comissão (216)."""
+    return Convocacao.objects.get(inscricao_id=cenario.pessoa, lista_id=LISTA_PPI)
+
+
 def _abrir_a_oferta(pagina):
     """O bloco vem recolhido (UX-2900): a ação só existe para quem o abre."""
     expect(pagina.get_by_role("link", name="Desistir desta vaga")).to_be_hidden()
@@ -180,8 +186,7 @@ def test_da_pessoa_a_comissao(navegador, live_server, cenario):
 
     comissao = _da_comissao(navegador, live_server)
     convocacoes = Convocacao.objects.count()
-    destino = reverse("interface:convocacao", args=[cenario.edital.id, MARCO])
-    comissao.goto(f"{live_server.url}{destino}?lista={LISTA_PPI}")
+    comissao.goto(live_server.url + endereco_da_pessoa(_na_ppi(cenario)))
     expect(comissao.get_by_text("Renúncia à espera de registro").first).to_be_visible()
     _capturar(comissao, "09-gestao-cartao")
     comissao.get_by_role("button", name="Registrar a renúncia").click()
@@ -261,8 +266,7 @@ def test_a_375_pixels_nada_rola_para_o_lado(navegador, live_server, cenario):
     _capturar(pessoa, "26-celular-convocacao-depois")
 
     comissao = _da_comissao(navegador, live_server, largura=375, altura=812)
-    destino = reverse("interface:convocacao", args=[cenario.edital.id, MARCO])
-    comissao.goto(f"{live_server.url}{destino}?lista={LISTA_PPI}")
+    comissao.goto(live_server.url + endereco_da_pessoa(_na_ppi(cenario)))
     _cabe_na_largura(comissao)
     comissao.get_by_text("Tornar sem efeito", exact=True).click()
     _cabe_na_largura(comissao)
@@ -324,8 +328,7 @@ def test_quem_ja_aceitou_le_que_deixa_a_vaga_aceita(
     conferir("3-renuncia")
 
     comissao = _da_comissao(navegador, live_server, largura=max(largura, 375), altura=altura)
-    destino = reverse("interface:convocacao", args=[cenario.edital.id, MARCO])
-    comissao.goto(f"{live_server.url}{destino}?lista={LISTA_PPI}")
+    comissao.goto(live_server.url + endereco_da_pessoa(_na_ppi(cenario)))
     # O pacote já não a leva (FR-11236): dizer "apta" aqui contradiria a tela da formalização.
     expect(comissao.get_by_text("Apto para formalização")).to_have_count(0)
     comissao.get_by_role("button", name="Registrar a renúncia").click()

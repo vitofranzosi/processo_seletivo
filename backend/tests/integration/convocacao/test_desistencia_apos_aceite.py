@@ -22,6 +22,7 @@ from processo_seletivo.matriculas.application import populacao
 from processo_seletivo.matriculas.domain import nomes as nomes_das_matriculas
 from processo_seletivo.shared.api.problems import DomainError
 from tests.conftest import ator_institucional
+from tests.fixtures.atendimento import pagina_da_pessoa
 from tests.fixtures.divulgacao import publicar_o_ato
 from tests.fixtures.formalizacao import (
     definir_documentos,
@@ -178,8 +179,7 @@ class TestOsDadosJaSairam:
 class TestATela:
     def abrir(self, client, edital, convocacao):
         identificar(client, "carlos", ["gestor"])
-        url = reverse("interface:convocacao", args=[edital.id, convocacao.marco_id])
-        return client.get(url).content.decode()
+        return pagina_da_pessoa(client, convocacao)
 
     def formulario(self, pagina, convocacao):
         """O formulário próprio, no cartão desta convocação."""
