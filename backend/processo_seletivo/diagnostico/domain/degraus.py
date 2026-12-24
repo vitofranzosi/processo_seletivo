@@ -1,10 +1,10 @@
-"""A situação dos degraus três e quatro da comunicação (223, FR-12535, FR-12546).
+"""A situação dos degraus três e quatro da comunicação (224, FR-12635, FR-12646).
 
 Os cinco degraus do parecer de 24/12/2026 são: configurado; conexão e autenticação; mensagem aceita
 pelo servidor; recebimento confirmado; e entrada do candidato concluída. O primeiro, o segundo e o
 quinto são verificações da `222`. **O terceiro e o quarto são a mensagem de teste, e moram aqui**:
 dependem de um gesto de pessoa, e por isso não entram no catálogo, no veredito nem nas capacidades
-(FR-12536, `Q-PAG-1`).
+(FR-12636, `Q-PAG-1`).
 
 **Vale a mensagem mais recente, e não a melhor.** Um teste aceito na segunda e um recusado na
 quarta dão falha: é o estado de agora.
@@ -66,14 +66,14 @@ _SITUACAO_DO_RECEBIMENTO = {
     NAO_CHEGOU: nomes.FALHA,
 }
 
-# --- Os nomes dos cinco degraus (FR-12532) ------------------------------------------------------
+# --- Os nomes dos cinco degraus (FR-12632) ------------------------------------------------------
 CONFIGURADO = "Configurado"
 CONEXAO_E_AUTENTICACAO = "Conexão e autenticação"
 MENSAGEM_ACEITA = "Mensagem aceita pelo servidor"
 RECEBIMENTO_CONFIRMADO = "Recebimento confirmado"
 ENTRADA_CONCLUIDA = "Entrada do candidato concluída"
 
-#: O que cada um dos dois degraus de pessoa **não** prova (FR-12549).
+#: O que cada um dos dois degraus de pessoa **não** prova (FR-12649).
 LIMITE_DO_TERCEIRO = "Aceita pelo servidor não é entregue."
 LIMITE_DO_QUARTO = "A caixa institucional não prova a entrega a outros provedores."
 
@@ -97,7 +97,7 @@ class Degrau:
 
 
 def vale(teste: Teste, agora: datetime) -> bool:
-    """Um teste vale por sete dias a contar do pedido (FR-12546)."""
+    """Um teste vale por sete dias a contar do pedido (FR-12646)."""
     return agora - teste.pedida_em <= limites.VALIDADE_DO_TESTE
 
 

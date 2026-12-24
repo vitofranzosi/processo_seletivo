@@ -55,16 +55,16 @@ correio do próprio Django; a trilha, `auditoria`.
 **Project Type**: serviço web com interface renderizada no servidor.
 
 **Performance Goals**: a página abre com a leitura de duas execuções, uma mensagem e a consulta do
-histórico; a verificação pedida responde em até 35 segundos em 95% dos casos (SC-6108).
+histórico; a verificação pedida responde em até 35 segundos em 95% dos casos (SC-6208).
 
 **Constraints**:
 
-- abrir a página não executa, não envia e não grava (FR-12506);
-- nenhuma conta refeita fora da `222` (FR-12507);
-- a mensagem só vai a quem pediu (FR-12537), no máximo três por hora (FR-12540);
-- nenhum segredo e nenhum dado de candidato em saída alguma (FR-12563);
-- estilo só em arquivo, e nenhum script (UX-3811, D-009);
-- a 375 px, sem rolagem horizontal da página (UX-3810).
+- abrir a página não executa, não envia e não grava (FR-12606);
+- nenhuma conta refeita fora da `222` (FR-12607);
+- a mensagem só vai a quem pediu (FR-12637), no máximo três por hora (FR-12640);
+- nenhum segredo e nenhum dado de candidato em saída alguma (FR-12663);
+- estilo só em arquivo, e nenhum script (UX-3911, D-009);
+- a 375 px, sem rolagem horizontal da página (UX-3910).
 
 **Scale/Scope**: uma ou duas pessoas com o papel. Uma página, uma confirmação, quatro rotas e
 três operações novas na trilha.
@@ -73,12 +73,12 @@ três operações novas na trilha.
 
 | Princípio | Como a feature cumpre |
 |---|---|
-| I. Linguagem ubíqua | As palavras são as da `222`, sem sinônimo. As seis situações, os quatro vereditos e as oito capacidades aparecem com o mesmo nome na tela e no comando (SC-6102) |
-| II. Publicação é ato imutável; nada é excluído | Nenhuma operação toca dado normativo (FR-12562). A tabela nova é operacional, e a exclusão por idade é declarada (FR-12560, D-016) |
+| I. Linguagem ubíqua | As palavras são as da `222`, sem sinônimo. As seis situações, os quatro vereditos e as oito capacidades aparecem com o mesmo nome na tela e no comando (SC-6202) |
+| II. Publicação é ato imutável; nada é excluído | Nenhuma operação toca dado normativo (FR-12662). A tabela nova é operacional, e a exclusão por idade é declarada (FR-12660, D-016) |
 | II. Proteção em duas camadas | Nenhuma tabela append-only nova. Os eventos vão para a trilha, que já tem as duas camadas |
-| III. Negar por padrão | Permissão distinta, conferida com o escopo no caso de uso, e a demonstração recusada antes de qualquer leitura (FR-12500 a FR-12505). A ampliação do papel pede autorização expressa (FR-12501) |
-| III. Segurança e proteção de dados | Segredo só como presença; endereço só como servidor e porta; a mensagem não leva link nem dado de ninguém; o registro não guarda o endereço de destino (FR-12508, FR-12543, FR-12550, FR-12563) |
-| III. Auditoria | Todo gesto com efeito grava evento, com autor: verificação pedida, mensagem e recebimento (FR-12529, FR-12545, FR-12548) |
+| III. Negar por padrão | Permissão distinta, conferida com o escopo no caso de uso, e a demonstração recusada antes de qualquer leitura (FR-12600 a FR-12605). A ampliação do papel pede autorização expressa (FR-12601) |
+| III. Segurança e proteção de dados | Segredo só como presença; endereço só como servidor e porta; a mensagem não leva link nem dado de ninguém; o registro não guarda o endereço de destino (FR-12608, FR-12643, FR-12650, FR-12663) |
+| III. Auditoria | Todo gesto com efeito grava evento, com autor: verificação pedida, mensagem e recebimento (FR-12629, FR-12645, FR-12648) |
 | IV. Regras explícitas no backend | A recusa é do caso de uso, e a tela é a segunda barreira. O limite e o intervalo são contados no banco, sob trava (D-008). A situação dos degraus é função pura, com teste por caso |
 | V. Simplicidade | Sem fila, sem script, sem dependência, sem variável de ambiente. A verificação roda dentro do pedido (D-009) |
 | V. Rastreabilidade | Matriz requisito → tarefa no `tasks.md`; a `rastreabilidade.md` nasce na implementação, com o nome real dos testes |
@@ -98,7 +98,7 @@ três operações novas na trilha.
 ### Documentation (this feature)
 
 ```text
-specs/223-pagina-do-diagnostico-do-ambiente/
+specs/224-pagina-do-diagnostico-do-ambiente/
 ├── spec.md
 ├── plan.md
 ├── research.md                      # D-001 a D-019
@@ -208,6 +208,6 @@ merge**: fica registrado em `verificacao.md`, com data.
 
 ## Verificação
 
-`cd backend && make lint check`, e `make test-pg DB_NAME=ps_223` rodando só os diretórios do
+`cd backend && make lint check`, e `make test-pg DB_NAME=ps_224` rodando só os diretórios do
 quickstart A durante a implementação. A suíte inteira roda uma vez, no fim, ou fica com o CI. O
 teste de citações cobre os identificadores novos, e o do `README.md`, a linha da spec.

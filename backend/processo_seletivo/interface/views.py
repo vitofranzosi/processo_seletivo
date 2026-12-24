@@ -6457,7 +6457,7 @@ OPERACOES = {
     # Edital, na trilha da unidade dele.
     "HABILITAR_ASSISTENTE": "Habilitação do assistente do Edital",
     "DESABILITAR_ASSISTENTE": "Desabilitação do assistente do Edital",
-    # O diagnóstico do ambiente (223), no escopo institucional: os três gestos da página. As chaves
+    # O diagnóstico do ambiente (224), no escopo institucional: os três gestos da página. As chaves
     # são as do app `diagnostico`, escritas por extenso — este módulo não o importa, porque o
     # diagnóstico é ponta (`tests/test_diagnostico_e_ponta.py`).
     "ambiente.verificacao_pedida": "Verificação completa do ambiente, pedida pela página",

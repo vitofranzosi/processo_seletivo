@@ -10,7 +10,7 @@ Duas páginas estáticas, para abrir no navegador:
 - [`diagnostico-do-ambiente.html`](prototipo/diagnostico-do-ambiente.html) — a página proposta,
   **revista em 24/12/2026 depois do parecer do usuário**: capacidades no topo, veredito que não
   dilui a falha crítica, evidências da infraestrutura e tolerância por rotina, como a spec `222`
-  define; **e de novo no mesmo dia, com a spec `223`**: os grupos na ordem da saída do comando, e o
+  define; **e de novo no mesmo dia, com a spec `224`**: os grupos na ordem da saída do comando, e o
   correio lido pelos cinco degraus da comunicação, em que a mensagem de teste é o terceiro e o
   quarto;
 - [`diagnostico-do-ambiente-v1.html`](prototipo/diagnostico-do-ambiente-v1.html) — a primeira
@@ -43,4 +43,4 @@ A saída das duas execuções acima, no banco descartável `ps_diag_1eda42`.
 
 ## `capturas/`
 
-Dez capturas do protótipo: `01` a `05` da primeira versão e `06` a `08` da revista, a 1440 px; `09` e `10` dos cinco degraus da spec `223`, a 1440 px e a 375 px.
+Dez capturas do protótipo: `01` a `05` da primeira versão e `06` a `08` da revista, a 1440 px; `09` e `10` dos cinco degraus da spec `224`, a 1440 px e a 375 px.

@@ -1,6 +1,6 @@
-"""A situação dos degraus três e quatro, linha a linha da tabela (223, FR-12535, FR-12546).
+"""A situação dos degraus três e quatro, linha a linha da tabela (224, FR-12635, FR-12646).
 
-A tabela é a do data-model da `223`, §2. Função pura: nada aqui toca banco.
+A tabela é a do data-model da `224`, §2. Função pura: nada aqui toca banco.
 """
 
 from datetime import UTC, datetime, timedelta
@@ -24,7 +24,7 @@ def _situacoes(teste, *, entrega=True):
 
 
 def test_o_correio_que_nao_entrega_deixa_o_terceiro_como_nao_configurado():
-    """FR-12539: não há o que testar, e isso não é o mesmo que "ninguém testou"."""
+    """FR-12639: não há o que testar, e isso não é o mesmo que "ninguém testou"."""
     assert _situacoes(None, entrega=False) == (nomes.NAO_CONFIGURADO, nomes.NAO_VERIFICADO)
     # Nem um teste antigo e aceito muda isso: o ambiente de agora não entrega.
     assert _situacoes(_teste(), entrega=False) == (nomes.NAO_CONFIGURADO, nomes.NAO_VERIFICADO)
@@ -35,7 +35,7 @@ def test_sem_teste_nenhum_os_dois_sao_nao_verificado():
 
 
 def test_o_teste_vencido_por_um_segundo_volta_a_nao_verificado_com_a_data():
-    """FR-12546: sete dias a contar do pedido, e nem um segundo a mais."""
+    """FR-12646: sete dias a contar do pedido, e nem um segundo a mais."""
     no_limite = _teste(pedida_em=AGORA - limites.VALIDADE_DO_TESTE)
     assert _situacoes(no_limite) == (nomes.OPERACIONAL, nomes.NAO_VERIFICADO)
 
@@ -75,7 +75,7 @@ def test_aceita_e_sem_recebimento_aguarda_quem_pediu():
     ],
 )
 def test_as_tres_respostas_do_recebimento(resposta, situacao):
-    """FR-12535: só a caixa de entrada é operacional; lixo eletrônico é atenção."""
+    """FR-12635: só a caixa de entrada é operacional; lixo eletrônico é atenção."""
     teste = _teste(recebimento=resposta, recebimento_em=AGORA - timedelta(minutes=5))
     terceiro, quarto = degraus.dos_testes(teste, agora=AGORA, correio_entrega=True)
 

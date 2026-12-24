@@ -1,6 +1,6 @@
 # Contrato — a mensagem de teste
 
-O único gesto desta feature com efeito fora do sistema (FR-12537 a FR-12550). O insumo visual é a
+O único gesto desta feature com efeito fora do sistema (FR-12637 a FR-12650). O insumo visual é a
 [tela de confirmação do protótipo](../../../doc/auditoria-prontidao-para-producao-2026-12-24/prototipo/mensagem-de-teste.html).
 
 ## 1. A confirmação
@@ -9,7 +9,7 @@ O único gesto desta feature com efeito fora do sistema (FR-12537 a FR-12550). O
 "Uma mensagem sai pelo correio do sistema para a sua caixa institucional. Ela prova que o servidor
 de correio aceita o envio."
 
-Seção "O que vai acontecer", com a consequência **antes** do botão (FR-12541, UX-3807):
+Seção "O que vai acontecer", com a consequência **antes** do botão (FR-12641, UX-3907):
 
 | Rótulo | Valor |
 |---|---|
@@ -29,7 +29,7 @@ E a lista:
 
 Os gestos: o botão "Enviar a mensagem de teste" e a ligação "Voltar sem enviar".
 
-**Não há campo.** O formulário leva só a proteção contra requisição forjada (FR-12537, D-007).
+**Não há campo.** O formulário leva só a proteção contra requisição forjada (FR-12637, D-007).
 
 **Quando o envio não pode acontecer**, a confirmação aparece sem o botão, com o motivo:
 
@@ -49,16 +49,16 @@ Os gestos: o botão "Enviar a mensagem de teste" e a ligação "Voltar sem envia
 4. sob a trava do limite: contar a última hora; no limite, a recusa; abaixo dele, **gravar a
    tentativa** (D-008);
 5. enviar, por conexão própria, com tempo-limite de 10 segundos, a um destinatário, sem cópia
-   (FR-12542, D-006);
-6. atualizar a tentativa com o desfecho (FR-12544);
-7. gravar o evento na trilha, aceito ou não (FR-12545);
+   (FR-12642, D-006);
+6. atualizar a tentativa com o desfecho (FR-12644);
+7. gravar o evento na trilha, aceito ou não (FR-12645);
 8. redirecionar para a página, com a resposta do gesto.
 
 A falha em qualquer passo depois do quarto deixa a tentativa contada e "não aceita". Nenhuma falha
 desfaz nem altera outra coisa.
 
 **O que o envio nunca faz:** passar pela fila dos avisos; enviar a mais de um endereço; repetir a
-tentativa sozinho; escrever em tabela do certame (FR-12562).
+tentativa sozinho; escrever em tabela do certame (FR-12662).
 
 ## 3. A mensagem
 
@@ -85,7 +85,7 @@ não dá acesso a nada, e não pede resposta.
 
 | A mensagem traz | A mensagem não traz |
 |---|---|
-| o sistema e o ambiente | link, de qualquer espécie (FR-12543) |
+| o sistema e o ambiente | link, de qualquer espécie (FR-12643) |
 | o instante do pedido | o veredito, o nome de uma verificação ou o endereço de um servidor |
 | a referência, que a página também mostra | segredo |
 | o que fazer depois | dado de candidato, de Edital ou de outra pessoa da equipe |
@@ -107,7 +107,7 @@ pessoa reconhecer qual teste é, e não confirma nada sozinha.
 
 A resposta crua do servidor de correio **não é guardada nem escrita em lugar nenhum**: o log
 recebe a classe do erro, o ponto do código em que ele nasceu e, quando há, o código numérico da
-resposta (FR-12563).
+resposta (FR-12663).
 
 *Revisto na implementação, em 24/12/2026.* A primeira redação mandava a resposta crua ao log, sem a
 senha. A `222` fixou, depois, que nenhum log do diagnóstico leva a mensagem de uma exceção, porque
@@ -125,7 +125,7 @@ valores fechados.
 | "Chegou ao lixo eletrônico" | `lixo-eletronico` | atenção |
 | "Não chegou" | `nao-chegou` | falha |
 
-Regras (FR-12547, FR-12548):
+Regras (FR-12647, FR-12648):
 
 - só quem pediu a mensagem;
 - só mensagem `aceita`;
@@ -136,7 +136,7 @@ Regras (FR-12547, FR-12548):
 
 ## 6. A validade
 
-Um teste vale por 7 dias a contar do pedido (FR-12546). Depois disso:
+Um teste vale por 7 dias a contar do pedido (FR-12646). Depois disso:
 
 - os degraus três e quatro voltam a "não verificado", com "O último teste foi em DD/MM/AAAA.";
 - o recebimento não pode mais ser informado;
@@ -144,7 +144,7 @@ Um teste vale por 7 dias a contar do pedido (FR-12546). Depois disso:
 
 ## 7. A norma
 
-A mensagem de teste é a décima terceira situação da `FR-084` da `010` (FR-12561, D-017). O módulo
+A mensagem de teste é a décima terceira situação da `FR-084` da `010` (FR-12661, D-017). O módulo
 que a envia declara a data da revisão, e o guardião das situações de mensagem ganha:
 
 - o par do módulo e da situação, na lista declarada;

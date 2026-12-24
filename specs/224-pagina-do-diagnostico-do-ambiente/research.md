@@ -70,7 +70,7 @@ usuário, e não desta spec.
 
 **Se a resposta for (b).** A `222` ganha as verificações `mensagem-de-teste` e, se o usuário
 quiser, `recebimento-da-mensagem`, de criticidade importante, que leem o registro desta feature. A
-tabela da `FR-12535` passa ao contrato da `222`, a `FR-12536` cai, e a página deixa de ter situação
+tabela da `FR-12635` passa ao contrato da `222`, a `FR-12636` cai, e a página deixa de ter situação
 própria: mostra o resultado, como nos outros degraus.
 
 ## D-005 — A mensagem de teste é um caso de uso de `diagnostico`, num módulo que as verificações não importam

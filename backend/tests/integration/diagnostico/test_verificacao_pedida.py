@@ -1,6 +1,6 @@
-""" "Verificar tudo agora": a verificação completa pedida por uma pessoa (223, FR-12525 a FR-12531).
+""" "Verificar tudo agora": a verificação completa pedida por uma pessoa (224, FR-12625 a FR-12631).
 
-A execução é a da `222`, de verdade: as 26 sondas rodam. O que estes casos provam é o que a `223`
+A execução é a da `222`, de verdade: as 26 sondas rodam. O que estes casos provam é o que a `224`
 acrescentou — quem pediu, o intervalo, a recusa sem gravar, o evento na trilha — e que nada do
 certame é tocado.
 """
@@ -49,7 +49,7 @@ def _contagem_do_resto():
 def test_a_execucao_e_a_da_222_com_origem_pessoa_e_a_pessoa_como_autora(
     ator, ines, raiz_de_arquivos
 ):
-    """FR-12525, FR-12529: a mesma execução do comando, e exatamente um evento na trilha."""
+    """FR-12625, FR-12629: a mesma execução do comando, e exatamente um evento na trilha."""
     registro = verificacao_pedida.pedir(ator, correlation_id="pedido-1")
 
     assert ExecucaoDoDiagnostico.objects.get() == registro
@@ -77,7 +77,7 @@ def test_a_execucao_e_a_da_222_com_origem_pessoa_e_a_pessoa_como_autora(
 
 
 def test_o_pedido_dentro_do_intervalo_nao_executa_e_nao_grava_evento(ator, ines):
-    """FR-12527, FR-12529: cinco minutos entre dois pedidos, para o sistema inteiro."""
+    """FR-12627, FR-12629: cinco minutos entre dois pedidos, para o sistema inteiro."""
     ha_dois_minutos = timezone.now() - timedelta(minutes=2)
     gravar_execucao(origem=nomes.DE_PESSOA, autor=ines, quando=ha_dois_minutos)
 
@@ -98,7 +98,7 @@ def test_o_pedido_dentro_do_intervalo_nao_executa_e_nao_grava_evento(ator, ines)
 def test_o_intervalo_e_do_sistema_inteiro_e_so_conta_o_pedido_de_pessoa(
     ator, ines, raiz_de_arquivos
 ):
-    """FR-12527: o pedido de outra pessoa conta; a rotina e o comando, não."""
+    """FR-12627: o pedido de outra pessoa conta; a rotina e o comando, não."""
     bia = administradora("bia", nome="Bia Institucional", email="bia@exemplo.test")
     ha_um_minuto = timezone.now() - timedelta(minutes=1)
     gravar_execucao(origem=nomes.DO_COMANDO, quando=ha_um_minuto)
@@ -126,7 +126,7 @@ def test_passado_o_intervalo_o_pedido_executa_de_novo(ator, ines, raiz_de_arquiv
 
 
 def test_com_outro_pedido_em_curso_nao_executa_nem_espera(ator, monkeypatch):
-    """FR-12528, UX-3809: o segundo clique não obtém a trava e recebe a resposta na hora."""
+    """FR-12628, UX-3909: o segundo clique não obtém a trava e recebe a resposta na hora."""
     monkeypatch.setattr(verificacao_pedida, "_obter_a_trava", lambda: False)
     monkeypatch.setattr(
         executar, "executar", lambda **_: pytest.fail("não podia chegar à execução")
@@ -142,7 +142,7 @@ def test_com_outro_pedido_em_curso_nao_executa_nem_espera(ator, monkeypatch):
 
 
 def test_com_a_rotina_rodando_o_pedido_diz_que_ha_uma_verificacao_em_curso(ator, monkeypatch):
-    """FR-12528: a trava de execução única da 222 está com a rotina de cinco minutos."""
+    """FR-12628: a trava de execução única da 222 está com a rotina de cinco minutos."""
 
     def em_curso(**_):
         raise executar.EmCurso("Há outra verificação em curso.")
@@ -157,7 +157,7 @@ def test_com_a_rotina_rodando_o_pedido_diz_que_ha_uma_verificacao_em_curso(ator,
 
 
 def test_a_execucao_que_nao_pode_rodar_e_dita_como_tal_e_nao_grava(ator, monkeypatch):
-    """FR-12530: o resultado anterior nunca é apresentado como novo."""
+    """FR-12630: o resultado anterior nunca é apresentado como novo."""
 
     def impossivel(**_):
         raise executar.Impossivel("OperationalError")
@@ -169,14 +169,14 @@ def test_a_execucao_que_nao_pode_rodar_e_dita_como_tal_e_nao_grava(ator, monkeyp
 
     assert (recusa.value.code, recusa.value.status) == (verificacao_pedida.IMPOSSIVEL, 503)
     assert "não um resultado novo" in recusa.value.detail
-    # A mensagem não repete o que o banco respondeu (FR-12563).
+    # A mensagem não repete o que o banco respondeu (FR-12663).
     assert "OperationalError" not in recusa.value.detail
     assert not ExecucaoDoDiagnostico.objects.exists()
     assert not RegistroAuditoria.objects.exists()
 
 
 def test_a_verificacao_pedida_nao_toca_o_certame_nem_envia_mensagem(ator, raiz_de_arquivos):
-    """FR-12562, SC-6108, SC-6109: só nascem a execução e o evento dela; o resto fica."""
+    """FR-12662, SC-6208, SC-6209: só nascem a execução e o evento dela; o resto fica."""
     antes = _contagem_do_resto()
 
     verificacao_pedida.pedir(ator)

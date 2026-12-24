@@ -73,7 +73,7 @@ def _criticas_sem_evidencia(aplicaveis) -> list:
 
 
 def encobertas(itens) -> tuple:
-    """As críticas sem evidência que um veredito "comprometido" deixa de nomear (223, FR-12512).
+    """As críticas sem evidência que um veredito "comprometido" deixa de nomear (224, FR-12612).
 
     Com uma crítica em falha, o veredito é "comprometido" e `pesam` traz só as falhas: é o que o
     determina. Mas quem corrige a falha precisa saber o que vem depois dela — o ambiente passaria a

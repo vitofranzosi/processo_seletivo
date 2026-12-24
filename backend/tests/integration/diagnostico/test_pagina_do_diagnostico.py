@@ -1,4 +1,4 @@
-"""A leitura da página "Diagnóstico do ambiente" (223, FR-12506 a FR-12524, FR-12532 a FR-12536).
+"""A leitura da página "Diagnóstico do ambiente" (224, FR-12606 a FR-12624, FR-12632 a FR-12636).
 
 O caso de uso `pagina.ler`, chamado sem tela: só lê, mostra o que a `222` consolidou sem refazer a
 conta, traz o catálogo inteiro e diz o que pesa. Os estados são gravados como a `222` os gravaria
@@ -59,7 +59,7 @@ def _codigos_da_pagina(dados):
 
 
 def test_cem_aberturas_nao_executam_nao_enviam_e_nao_gravam(ator, ines):
-    """FR-12506, SC-6101: nem execução, nem mensagem, nem trilha, nem tabela do certame."""
+    """FR-12606, SC-6201: nem execução, nem mensagem, nem trilha, nem tabela do certame."""
     gravar_execucao({"rotina-despacho-dos-avisos": FALHA_DO_DESPACHO})
     gravar_mensagem(ines)
     antes = _contagem_de_tudo()
@@ -91,7 +91,7 @@ CASOS_DE_CONSOLIDACAO = {
 
 @pytest.mark.parametrize("caso", sorted(CASOS_DE_CONSOLIDACAO))
 def test_o_veredito_e_as_capacidades_da_pagina_sao_os_do_registro(ator, caso):
-    """FR-12507, SC-6102: a página e a saída do comando dizem a mesma coisa, caso a caso."""
+    """FR-12607, SC-6202: a página e a saída do comando dizem a mesma coisa, caso a caso."""
     execucao = gravar_execucao(CASOS_DE_CONSOLIDACAO[caso])
 
     dados = pagina.ler(ator)
@@ -111,7 +111,7 @@ def test_o_veredito_e_as_capacidades_da_pagina_sao_os_do_registro(ator, caso):
 
 
 def test_o_comprometido_nomeia_as_falhas_e_depois_as_criticas_sem_evidencia(ator):
-    """FR-12512, FR-12513: o que pesa é nomeado, e o que está bom não muda o resultado."""
+    """FR-12612, FR-12613: o que pesa é nomeado, e o que está bom não muda o resultado."""
     gravar_execucao(
         {
             "evidencia-restauracao": SEM_RESTAURACAO,
@@ -152,7 +152,7 @@ def test_cada_veredito_tem_o_titulo_dele_e_o_que_pesa(ator):
 
 
 def test_sem_execucao_o_veredito_e_nao_comprovado_e_as_oito_capacidades_aparecem(ator):
-    """FR-12514, FR-12515, UX-3813: nada foi verificado, e a página diz qual é o primeiro passo."""
+    """FR-12614, FR-12615, UX-3913: nada foi verificado, e a página diz qual é o primeiro passo."""
     dados = pagina.ler(ator)
 
     assert dados["veredito"]["codigo"] == nomes.NAO_COMPROVADO
@@ -170,7 +170,7 @@ def test_sem_execucao_o_veredito_e_nao_comprovado_e_as_oito_capacidades_aparecem
 
 
 def test_nenhuma_verificacao_do_catalogo_e_omitida(ator):
-    """FR-12518: as 26, nem a que "não se aplica" fica de fora, e cada uma aparece uma vez só."""
+    """FR-12618: as 26, nem a que "não se aplica" fica de fora, e cada uma aparece uma vez só."""
     gravar_execucao({"rotina-eventos-de-conversao": nomes.NAO_SE_APLICA})
 
     dados = pagina.ler(ator)
@@ -185,7 +185,7 @@ def test_nenhuma_verificacao_do_catalogo_e_omitida(ator):
 
 
 def test_antes_da_primeira_completa_o_que_nunca_rodou_e_nao_verificado_e_pesa(ator):
-    """FR-12518, e a mudança que a 223 pediu à leitura da 222: a contínua não roda as três
+    """FR-12618, e a mudança que a 224 pediu à leitura da 222: a contínua não roda as três
     verificações pesadas, e sem resultado elas não pesavam — a leitura dizia "pronto" de um
     ambiente em que a integridade dos documentos, que é crítica, nunca tinha sido conferida."""
     gravar_execucao(conjunto=nomes.CONTINUA, origem=nomes.DA_ROTINA)
@@ -205,7 +205,7 @@ def test_antes_da_primeira_completa_o_que_nunca_rodou_e_nao_verificado_e_pesa(at
 
 
 def test_dentro_do_grupo_a_ordem_e_a_do_comando(ator):
-    """FR-12518: primeiro o que pede ação, depois o que não tem evidência, depois o resto."""
+    """FR-12618: primeiro o que pede ação, depois o que não tem evidência, depois o resto."""
     gravar_execucao(
         {
             "rotina-limpeza": nomes.ATENCAO,
@@ -228,7 +228,7 @@ def test_dentro_do_grupo_a_ordem_e_a_do_comando(ator):
 
 
 def test_o_que_depende_o_que_fazer_e_quem_responde_so_onde_ha_o_que_fazer(ator):
-    """FR-12519, FR-12520: os textos do catálogo da 222, e a criticidade só quando crítica."""
+    """FR-12619, FR-12620: os textos do catálogo da 222, e a criticidade só quando crítica."""
     gravar_execucao({"data-e-hora": nomes.ATENCAO, "base-de-cep": nomes.NAO_SE_APLICA})
 
     por_codigo = {
@@ -248,7 +248,7 @@ def test_o_que_depende_o_que_fazer_e_quem_responde_so_onde_ha_o_que_fazer(ator):
 
 
 def test_o_resultado_vencido_e_nao_verificado_com_a_data_do_ultimo(ator):
-    """FR-12521: o que venceu não é verde, e a coluna diz de quando é o último resultado."""
+    """FR-12621: o que venceu não é verde, e a coluna diz de quando é o último resultado."""
     ha_dois_dias = timezone.now() - timedelta(days=2)
     gravar_execucao(quando=ha_dois_dias)
 
@@ -270,7 +270,7 @@ def test_o_resultado_vencido_e_nao_verificado_com_a_data_do_ultimo(ator):
 
 
 def test_a_identificacao_diz_o_ambiente_a_versao_e_quem_originou_a_completa(ator, ines):
-    """FR-12509, UX-3812: o nome quando foi uma pessoa; "servidor" e "comando" nos outros casos."""
+    """FR-12609, UX-3912: o nome quando foi uma pessoa; "servidor" e "comando" nos outros casos."""
     gravar_execucao(conjunto=nomes.CONTINUA, origem=nomes.DA_ROTINA)
     gravar_execucao(
         {"versao": (nomes.OPERACIONAL, "Versão 1a2b3c4d5e6f, construída em 2026-12-22T14:10.")},
@@ -292,7 +292,7 @@ def test_a_identificacao_diz_o_ambiente_a_versao_e_quem_originou_a_completa(ator
 
 
 def test_a_versao_nao_verificada_e_dita_e_nao_deduzida(ator):
-    """FR-12511: o registro tem um commit, e a página não o usa no lugar da verificação."""
+    """FR-12611: o registro tem um commit, e a página não o usa no lugar da verificação."""
     motivo = "O arquivo de versão da release não foi encontrado."
     gravar_execucao({"versao": (nomes.NAO_VERIFICADO, motivo)}, versao="deadbeef0000")
 
@@ -304,7 +304,7 @@ def test_a_versao_nao_verificada_e_dita_e_nao_deduzida(ator):
 
 
 def test_fora_de_producao_o_veredito_nao_vale_como_prontidao(ator):
-    """FR-12510."""
+    """FR-12610."""
     gravar_execucao(ambiente=nomes.DESENVOLVIMENTO)
     dados = pagina.ler(ator)
     assert dados["fora_de_producao"] is True
@@ -318,7 +318,7 @@ def test_fora_de_producao_o_veredito_nao_vale_como_prontidao(ator):
 
 
 def test_os_degraus_um_dois_e_cinco_sao_os_resultados_da_222_e_nao_se_repetem(ator):
-    """FR-12532, FR-12534: os três não aparecem de novo na tabela do grupo; a fila é linha."""
+    """FR-12632, FR-12634: os três não aparecem de novo na tabela do grupo; a fila é linha."""
     gravar_execucao(
         {
             "correio-conexao": (nomes.FALHA, "Não conectou a smtp.exemplo.test:587."),
@@ -346,7 +346,7 @@ def test_os_degraus_um_dois_e_cinco_sao_os_resultados_da_222_e_nao_se_repetem(at
 def test_os_degraus_tres_e_quatro_nao_mudam_o_veredito_e_a_falha_e_dita_junto_dele(
     ator, ines, settings
 ):
-    """FR-12536: a mensagem recusada não entra na conta da 222, e a página o diz como ressalva."""
+    """FR-12636: a mensagem recusada não entra na conta da 222, e a página o diz como ressalva."""
     settings.EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
     gravar_execucao()
     gravar_mensagem(ines, envio=degraus.NAO_ACEITA, recusa=degraus.AUTENTICACAO)
@@ -362,7 +362,7 @@ def test_os_degraus_tres_e_quatro_nao_mudam_o_veredito_e_a_falha_e_dita_junto_de
 
 
 def test_as_respostas_do_recebimento_sao_so_de_quem_pediu(ator, ines, settings):
-    """FR-12547: quem não pediu a mensagem vê que ela aguarda quem pediu."""
+    """FR-12647: quem não pediu a mensagem vê que ela aguarda quem pediu."""
     settings.EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
     gravar_mensagem(ines)
     outra = ator_de(administradora("bia", nome="Bia Institucional", email="bia@exemplo.test"))
@@ -378,7 +378,7 @@ def test_as_respostas_do_recebimento_sao_so_de_quem_pediu(ator, ines, settings):
 
 
 def test_onde_o_correio_nao_entrega_o_teste_nao_e_oferecido(ator):
-    """FR-12539: o correio da suíte guarda a mensagem na memória e não a entrega a ninguém."""
+    """FR-12639: o correio da suíte guarda a mensagem na memória e não a entrega a ninguém."""
     degraus_da_pagina = pagina.ler(ator)["degraus"]
 
     assert degraus_da_pagina["oferece_o_teste"] is False
@@ -389,7 +389,7 @@ def test_onde_o_correio_nao_entrega_o_teste_nao_e_oferecido(ator):
 
 
 def test_as_evidencias_da_infraestrutura_ficam_a_parte_com_quem_responde(ator):
-    """FR-12523, FR-12524: em seção própria, e "não verificado" com quem deve fornecê-la."""
+    """FR-12623, FR-12624: em seção própria, e "não verificado" com quem deve fornecê-la."""
     gravar_execucao({"evidencia-restauracao": SEM_RESTAURACAO})
 
     dados = pagina.ler(ator)

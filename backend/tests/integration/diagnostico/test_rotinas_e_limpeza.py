@@ -135,7 +135,7 @@ def banco(settings):
 
 
 def test_a_limpeza_roda_as_cinco_partes_e_registra(banco):
-    """FR-12439; a quinta é a das mensagens de teste da 223 (FR-12560)."""
+    """FR-12439; a quinta é a das mensagens de teste da 224 (FR-12660)."""
     saida_padrao = StringIO()
     call_command("limpar_registros_expirados", "--banco", banco, stdout=saida_padrao)
     registro = _registro(nomes.ROTINA_LIMPEZA)
@@ -231,7 +231,7 @@ def test_a_limpeza_apaga_os_diagnosticos_antigos_e_preserva_os_dois_mais_recente
 
 
 def test_a_limpeza_apaga_as_mensagens_de_teste_antigas_e_deixa_a_trilha(banco):
-    """223, FR-12560: 90 dias, como o registro das execuções; os eventos da trilha ficam."""
+    """224, FR-12660: 90 dias, como o registro das execuções; os eventos da trilha ficam."""
     from processo_seletivo.auditoria.models import RegistroAuditoria
     from processo_seletivo.diagnostico.application import mensagem_de_teste
     from processo_seletivo.diagnostico.domain import degraus

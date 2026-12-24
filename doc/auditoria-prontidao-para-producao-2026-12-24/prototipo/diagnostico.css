@@ -59,7 +59,7 @@
 @media (max-width:64rem){.capacidades{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:30rem){.capacidades{grid-template-columns:minmax(0,1fr)}}
 
-/* --- Spec 223, de 24/12/2026: os cinco degraus da comunicação --------------------------------
+/* --- Spec 224, de 24/12/2026: os cinco degraus da comunicação --------------------------------
    Uma lista numerada, e não uma tabela: é uma sequência, e a 375 px cada degrau empilha em vez de
    rolar. O número é um contador, porque o item em grade perde o marcador da lista. Os dois degraus
    que dependem de gesto de pessoa levam a borda tracejada, a mesma do "não verificado": não entram

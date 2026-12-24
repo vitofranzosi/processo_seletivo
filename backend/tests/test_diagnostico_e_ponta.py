@@ -12,12 +12,12 @@ uma view — reprova.
 **E nenhuma verificação envia mensagem** (`FR-12402`): a única conversa com o correio é abrir e
 fechar a conexão.
 
-**A `223` acrescentou a segunda exceção, e ela também é de ponta de entrada** (`D-001` da 223). A
+**A `224` acrescentou a segunda exceção, e ela também é de ponta de entrada** (`D-001` da 224). A
 página "Diagnóstico do ambiente" mora em `interface`, e a view dela é o único módulo que importa
 `diagnostico` de fora de um comando. Uma view é
 ponta como um comando: nenhum ato do certame a importa. A lista continua fechada.
 
-**E a `223` trouxe o único módulo da app que envia** (`D-005` da 223): a mensagem de teste, que é
+**E a `224` trouxe o único módulo da app que envia** (`D-005` da 224): a mensagem de teste, que é
 gesto de pessoa, com confirmação, limite e trilha, e não verificação. O que este arquivo garante é
 que o catálogo, as sondas, a execução e as rotinas **não o importam**: a `FR-12402` continua valendo
 para tudo o que roda sozinho.
@@ -34,9 +34,9 @@ ADMITIDO = f"processo_seletivo.{APP}.rotinas"
 # O vocabulário das rotinas mora no domínio da app, e vem junto com `rotinas`.
 ADMITIDOS = {ADMITIDO, f"processo_seletivo.{APP}", f"processo_seletivo.{APP}.domain.nomes"}
 
-# A ponta de entrada da página (223): o único módulo de `interface` que pode importar a app.
+# A ponta de entrada da página (224): o único módulo de `interface` que pode importar a app.
 PAGINA_DO_DIAGNOSTICO = {"interface/diagnostico_do_ambiente.py"}
-# O único módulo da app que envia mensagem (223, D-005), e quem pode importá-lo: a leitura da
+# O único módulo da app que envia mensagem (224, D-005), e quem pode importá-lo: a leitura da
 # página, que mostra o estado do último teste, e mais ninguém dentro da app.
 MODULO_QUE_ENVIA = "application/mensagem_de_teste.py"
 PODEM_IMPORTAR_O_ENVIO = {"application/pagina.py"}
@@ -93,7 +93,7 @@ def test_nenhum_ato_importa_o_diagnostico(app):
 
 
 def test_a_ponta_da_pagina_existe_e_ninguem_a_importa():
-    """A exceção da página só se sustenta se a página for ponta: nenhum módulo a importa (223).
+    """A exceção da página só se sustenta se a página for ponta: nenhum módulo a importa (224).
 
     `urls.py` é a tabela de rotas; fora ela, um módulo que importasse a página traria o diagnóstico
     para dentro do que ele faz.
@@ -134,7 +134,7 @@ def test_o_registro_das_rotinas_e_importado_pelos_comandos_que_devem():
 def test_nenhuma_verificacao_envia_mensagem():
     """FR-12402: nada em `diagnostico` chama o envio — nem `send`, nem `send_mail`, nem a fila.
 
-    Fora o módulo da mensagem de teste da `223`, que não é verificação e que nenhuma verificação
+    Fora o módulo da mensagem de teste da `224`, que não é verificação e que nenhuma verificação
     importa — é o caso seguinte que o prova.
     """
     proibidos = ("send_mail", "send_messages", "EmailMessage", "EmailMultiAlternatives", ".send(")
@@ -147,7 +147,7 @@ def test_nenhuma_verificacao_envia_mensagem():
 
 
 def test_nenhuma_verificacao_importa_o_modulo_que_envia():
-    """223, D-005, FR-12562: o catálogo, as sondas, a execução e as rotinas não chegam ao envio.
+    """224, D-005, FR-12662: o catálogo, as sondas, a execução e as rotinas não chegam ao envio.
 
     Se uma sonda importasse o módulo, "nenhuma verificação envia mensagem" passaria a depender da
     disciplina de quem escreve a sonda, e não da forma do código.

@@ -1,4 +1,4 @@
-"""A jornada do diagnóstico do ambiente, num navegador de verdade (223, SC-6107, UX-3810, UX-3811).
+"""A jornada do diagnóstico do ambiente, num navegador de verdade (224, SC-6207, UX-3910, UX-3911).
 
 O que só o navegador prova:
 
@@ -116,7 +116,7 @@ def test_do_item_na_barra_ao_recebimento_informado(jornada, correio_falso, raiz_
 
 
 def test_a_375_px_a_pagina_nao_rola_na_horizontal_em_cinco_estados(jornada, correio_falso):
-    """UX-3810, e o caso-limite "texto longo de evidência": as tabelas rolam dentro da caixa."""
+    """UX-3910, e o caso-limite "texto longo de evidência": as tabelas rolam dentro da caixa."""
     correio_falso()
     pessoa = estado.administradora(**INES)
     celular = jornada.pessoa()

@@ -1,4 +1,4 @@
-"""O estado de partida dos testes da página do diagnóstico (223).
+"""O estado de partida dos testes da página do diagnóstico (224).
 
 **As execuções são gravadas, e não executadas.** A página lê o que a `222` gravou, e o que se quer
 provar nela é como cada estado é dito — "comprometido" com uma crítica em falha, "pronto com

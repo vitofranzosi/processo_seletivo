@@ -1,15 +1,15 @@
-"""A página "Diagnóstico do ambiente" da administração institucional (223, contracts/tela.md).
+"""A página "Diagnóstico do ambiente" da administração institucional (224, contracts/tela.md).
 
 **No molde de "Assistente do Edital"** (D-001): o ator do nível institucional com a permissão,
 depois a recusa da sessão de demonstração, as duas antes de ler qualquer coisa. A regra mora nos
 casos de uso de `diagnostico/application/`, que conferem tudo de novo: a tela é a segunda barreira,
-e não a primeira (FR-12502).
+e não a primeira (FR-12602).
 
-**A página só lê** (FR-12506). Os três gestos — pedir a verificação completa, enviar a mensagem de
+**A página só lê** (FR-12606). Os três gestos — pedir a verificação completa, enviar a mensagem de
 teste e informar o recebimento — são POST, com proteção contra requisição forjada, e cada um grava
-na trilha. Abrir, recarregar ou voltar não repete nenhum (FR-12531).
+na trilha. Abrir, recarregar ou voltar não repete nenhum (FR-12631).
 
-**Nada de campo** (FR-12508, FR-12537): nenhum endereço, nenhum motivo, nenhum filtro. O
+**Nada de campo** (FR-12608, FR-12637): nenhum endereço, nenhum motivo, nenhum filtro. O
 destinatário da mensagem de teste é lido da pessoa, e um endereço que chegue na requisição não é
 lido por ninguém.
 
@@ -92,7 +92,7 @@ def verificar(request):
     except DomainError as recusa:
         if recusa.status in (403, 404):
             raise
-        # FR-12530: a página volta com o motivo, e o resultado que ela mostra é o anterior.
+        # FR-12630: a página volta com o motivo, e o resultado que ela mostra é o anterior.
         return _desenhar(request, ator, recusa=recusa, status=recusa.status)
     return _feito("verificado")
 
@@ -107,7 +107,7 @@ def mensagem(request):
     erro, status = None, 200
     if request.method == "POST":
         try:
-            # Nenhum campo é lido: o destinatário é o da pessoa (FR-12537).
+            # Nenhum campo é lido: o destinatário é o da pessoa (FR-12637).
             mensagem_de_teste.enviar(
                 ator, endereco_publico=endereco, correlation_id=_correlacao(request)
             )
@@ -118,7 +118,7 @@ def mensagem(request):
         else:
             return _feito("mensagem")
     conferida = mensagem_de_teste.conferir(ator, endereco_publico=endereco)
-    # A confirmação só oferece o botão quando nada recusa; senão, diz por quê (FR-12538 a 12540).
+    # A confirmação só oferece o botão quando nada recusa; senão, diz por quê (FR-12638 a FR-12640).
     if conferida["recusa"] is not None:
         erro, status = conferida["recusa"], conferida["recusa"].status
     return render(

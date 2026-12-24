@@ -9,7 +9,7 @@ from django.utils import timezone
 from processo_seletivo.diagnostico.domain import nomes
 from processo_seletivo.diagnostico.sondas.base import Contexto
 
-# O servidor de correio de mentira, que a tela da `223` também usa.
+# O servidor de correio de mentira, que a tela da `224` também usa.
 from tests.fixtures.correio_falso import correio_falso  # noqa: F401
 
 # A fixture que troca para o papel de runtime, vista por todos os casos deste diretório.

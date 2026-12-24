@@ -1,6 +1,6 @@
-""" "Verificar tudo agora": a verificação completa pedida por uma pessoa (223, FR-12525 a FR-12531).
+""" "Verificar tudo agora": a verificação completa pedida por uma pessoa (224, FR-12625 a FR-12631).
 
-**A execução é a da `222`, a mesma do comando** (FR-12525): este módulo só decide se ela pode
+**A execução é a da `222`, a mesma do comando** (FR-12625): este módulo só decide se ela pode
 começar, quem a pediu, e a põe na trilha. Nenhuma regra de verificação mora aqui.
 
 **Dentro do pedido da página, sem fila** (D-009). A execução tem teto de 30 segundos, e o sistema
@@ -8,8 +8,8 @@ não tem fila de tarefas: criar uma para um gesto de meio minuto seria a maior p
 
 **Uma transação só, com trava consultiva** (D-008). O intervalo é lido, a execução roda e o evento
 da trilha é gravado sob a mesma trava: o segundo clique durante a espera não obtém a trava e
-recebe "há uma verificação em curso", sem executar e sem esperar (FR-12528, UX-3809). E a execução
-pedida por pessoa nunca fica sem o evento dela: ou ficam os dois, ou nenhum (FR-12529).
+recebe "há uma verificação em curso", sem executar e sem esperar (FR-12628, UX-3909). E a execução
+pedida por pessoa nunca fica sem o evento dela: ou ficam os dois, ou nenhum (FR-12629).
 
 **O pedido recusado não grava nada** — nem execução, nem evento.
 """
@@ -51,7 +51,7 @@ def _obter_a_trava() -> bool:
 
 
 def ultima_pedida():
-    """A execução mais recente pedida por uma pessoa — a referência do intervalo (FR-12527)."""
+    """A execução mais recente pedida por uma pessoa — a referência do intervalo (FR-12627)."""
     from processo_seletivo.diagnostico.models import ExecucaoDoDiagnostico
 
     return (

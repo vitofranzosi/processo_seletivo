@@ -178,7 +178,7 @@ urlpatterns = [
         habilitacao_do_assistente.pagina_publica,
         name="administracao-do-assistente-edital",
     ),
-    # O diagnóstico do ambiente (223), do Administrador institucional, ao lado de Unidades e do
+    # O diagnóstico do ambiente (224), do Administrador institucional, ao lado de Unidades e do
     # Assistente do Edital. A página só lê; os três gestos são POST, e cada um grava na trilha.
     path(
         "administracao-do-ambiente",

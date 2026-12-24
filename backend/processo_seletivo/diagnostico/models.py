@@ -1,4 +1,4 @@
-"""Os registros operacionais do diagnóstico (222 e 223, data-model).
+"""Os registros operacionais do diagnóstico (222 e 224, data-model).
 
 **Nenhum é append-only, e nenhum entra em `TABELAS_APPEND_ONLY`** (D-006). Não são ato do certame
 nem dado normativo: a regra "nada é excluído" é sobre esse dado, e a Constituição faz a mesma
@@ -37,7 +37,7 @@ class ExecucaoDoDiagnostico(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     conjunto = models.CharField(max_length=12, choices=_escolhas(nomes.CONJUNTOS))
     origem = models.CharField(max_length=12, choices=_escolhas(nomes.ORIGENS_DA_EXECUCAO))
-    # Só quando alguém pediu pela página (223, FR-12525): o comando e a rotina não têm autor.
+    # Só quando alguém pediu pela página (224, FR-12625): o comando e a rotina não têm autor.
     autor = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         null=True,
@@ -123,13 +123,13 @@ def _referencia():
 
 
 class MensagemDeTeste(models.Model):
-    """Uma mensagem de teste pedida pela página do diagnóstico (223, FR-12544, FR-12547).
+    """Uma mensagem de teste pedida pela página do diagnóstico (224, FR-12644, FR-12647).
 
-    **Não guarda o endereço de destino** (FR-12550): guarda quem pediu, e o destinatário é, sempre
+    **Não guarda o endereço de destino** (FR-12650): guarda quem pediu, e o destinatário é, sempre
     e só, o e-mail da entrada institucional dessa pessoa. Também não guarda o texto da mensagem nem
     a resposta do servidor de correio, que pode citar a conta técnica.
 
-    **Não é append-only** (D-016 da 223): o recebimento atualiza a linha no lugar, e a limpeza a
+    **Não é append-only** (D-016 da 224): o recebimento atualiza a linha no lugar, e a limpeza a
     apaga depois de 90 dias. O que fica para sempre é o evento na trilha de auditoria.
 
     **A linha nasce antes do envio**, como "não aceita": o processo que morrer no meio deixa uma

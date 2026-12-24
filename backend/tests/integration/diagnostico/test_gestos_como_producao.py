@@ -1,4 +1,4 @@
-"""Os gestos da página, com os privilégios da role de produção (223).
+"""Os gestos da página, com os privilégios da role de produção (224).
 
 A suíte conecta como superusuário, e o superusuário passa por cima de toda negação de privilégio.
 Aqui cada gesto roda inteiro com `SET ROLE` para a role de runtime — a trava consultiva, a

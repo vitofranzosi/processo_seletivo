@@ -1,4 +1,4 @@
-"""O histórico curto da página (223, FR-12557 a FR-12559).
+"""O histórico curto da página (224, FR-12657 a FR-12659).
 
 Quatro espécies de fato: a verificação completa, a mudança de veredito da contínua, a mensagem de
 teste e o recebimento informado. Uma linha por mudança, e não por execução.
@@ -23,12 +23,12 @@ def _ha(**intervalo):
 
 
 def test_sem_nada_o_historico_e_vazio():
-    """UX-3813: é a tela que diz o que falta; aqui não há linha inventada."""
+    """UX-3913: é a tela que diz o que falta; aqui não há linha inventada."""
     assert historico.ler() == []
 
 
 def test_a_verificacao_completa_diz_quem_a_originou():
-    """FR-12558: o nome da pessoa, "comando" para quem implanta, "servidor" para a rotina."""
+    """FR-12658: o nome da pessoa, "comando" para quem implanta, "servidor" para a rotina."""
     ines = administradora()
     gravar_execucao(origem=nomes.DO_COMANDO, quando=_ha(hours=3))
     gravar_execucao(EM_FALHA, origem=nomes.DE_PESSOA, autor=ines, quando=_ha(hours=2))
@@ -44,7 +44,7 @@ def test_a_verificacao_completa_diz_quem_a_originou():
 
 
 def test_a_continua_so_entra_quando_o_veredito_muda():
-    """FR-12557: horas de contínua com o mesmo veredito não dão linha; a mudança dá uma."""
+    """FR-12657: horas de contínua com o mesmo veredito não dão linha; a mudança dá uma."""
     for minutos in range(300, 60, -5):
         gravar_execucao(
             conjunto=nomes.CONTINUA, origem=nomes.DA_ROTINA, quando=_ha(minutes=minutos)
@@ -90,7 +90,7 @@ def test_o_envio_e_o_recebimento_sao_fatos_separados():
 
 
 def test_sao_os_vinte_mais_recentes_e_nada_alem_de_noventa_dias():
-    """FR-12557: o corte em vinte, e o limite da retenção."""
+    """FR-12657: o corte em vinte, e o limite da retenção."""
     ines = administradora()
     gravar_execucao(origem=nomes.DO_COMANDO, quando=_ha(days=91))
     gravar_mensagem(ines, ha=timedelta(days=95))

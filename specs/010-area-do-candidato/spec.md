@@ -577,7 +577,7 @@ remover o antigo e corrigir o nome.
 - **FR-084** *(revisada pela `019` em 2026-09-12, pela `066` em 2026-10-09,
   pela `134` em 2026-11-08, pela `156` em 2026-11-11, pela `167` em 2026-11-14, pela `182` em
   2026-11-26, pela `190` em 2026-12-15, pela `208` em 2026-12-22, pela `214` em 2026-12-23 e
-  pela `223` em 2026-12-24, com vigência na implementação de
+  pela `224` em 2026-12-24, com vigência na implementação de
   cada uma — as redações anteriores estão ao fim desta alínea)*: Além do desafio, o sistema envia mensagem em exatamente
   **treze** situações, todas nominais: a
   confirmação do envio da inscrição, endereçada à credencial que praticou o ato; o aviso de que um
@@ -597,7 +597,7 @@ remover o antigo e corrigir o nome.
   toda credencial da conta da titular que renunciou; o **aviso de renúncia sem efeito** (`208`), às
   mesmas credenciais, quando a comissão decide que a renúncia não vale; o **aviso da convocação
   publicada** (`214`), a cada pessoa convocada por publicação, criado pela confirmação da publicação ou
-  do registro dela; e a **mensagem de teste do ambiente** (`223`), que quem administra a instituição
+  do registro dela; e a **mensagem de teste do ambiente** (`224`), que quem administra a instituição
   pede pela página de diagnóstico e que vai só à caixa institucional de quem a pediu. O canal passar
   a existir não torna comunicação
   transacional escopo implícito: lembrete, campanha, aviso que nenhum ato oficial fundamente e aviso
@@ -612,7 +612,7 @@ remover o antigo e corrigir o nome.
   24/12/2026 sobre a auditoria de prontidão para produção: conectar e autenticar no correio não prova
   que uma mensagem é aceita, e o correio é o único fator de entrada do candidato. Ela não passa pelo
   despacho da `066`, e a falha dela não altera ato nenhum. As regras de conteúdo, de quem recebe e de
-  limite são da `223` (FR-12537 a FR-12550).
+  limite são da `224` (FR-12637 a FR-12650).
 
   **A décima segunda não é a convocação.** Quem convoca é a publicação, e o aviso o diz: não inicia nem
   altera prazo, e não sai se a convocação deixou de estar em curso. A decisão humana que o fundamenta é a

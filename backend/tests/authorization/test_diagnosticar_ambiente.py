@@ -1,7 +1,7 @@
-"""Quem alcança o diagnóstico do ambiente: o Administrador institucional, e só ele (223).
+"""Quem alcança o diagnóstico do ambiente: o Administrador institucional, e só ele (224).
 
-A matriz de quem **não** pode, em cada caso de uso, chamado sem tela (FR-12502, SC-6105): a recusa
-é da aplicação, e a tela é a segunda barreira. E a permissão não abre nada além disto (FR-12500).
+A matriz de quem **não** pode, em cada caso de uso, chamado sem tela (FR-12602, SC-6205): a recusa
+é da aplicação, e a tela é a segunda barreira. E a permissão não abre nada além disto (FR-12600).
 """
 
 import uuid
@@ -69,7 +69,7 @@ CASOS = {
 @pytest.mark.parametrize("papel", sorted(ATORES))
 @pytest.mark.parametrize("caso", sorted(CASOS))
 def test_cada_caso_de_uso_recusa_sem_a_permissao(papel, caso):
-    """FR-12502, SC-6105: recusa explicada (403), antes de ler, executar, enviar ou gravar."""
+    """FR-12602, SC-6205: recusa explicada (403), antes de ler, executar, enviar ou gravar."""
     with pytest.raises(DomainError) as recusa:
         CASOS[caso](ATORES[papel])
 
@@ -85,7 +85,7 @@ GESTOS = sorted(set(CASOS) - {"ler", "resposta_do_gesto"})
 
 @pytest.mark.parametrize("caso", GESTOS)
 def test_o_ator_sem_pessoa_nao_pratica_gesto_nenhum(caso):
-    """FR-12503: a permissão e o escopo não bastam — os gestos são de uma pessoa da entrada
+    """FR-12603: a permissão e o escopo não bastam — os gestos são de uma pessoa da entrada
     institucional. O ator da demonstração, que não é ninguém no registro, é recusado no caso de
     uso, com a explicação, e não só na view."""
     de_demonstracao = Actor("ana.gestora", ESCOPO_INSTITUCIONAL, frozenset({acesso.PERMISSAO}))
@@ -111,7 +111,7 @@ def test_a_grafia_da_permissao_e_a_mesma():
 
 
 def test_nenhum_outro_papel_tem_a_permissao():
-    """FR-12500: nem papel de unidade, nem papel do seletor de demonstração, e nenhum papel novo."""
+    """FR-12600: nem papel de unidade, nem papel do seletor de demonstração, e nenhum papel novo."""
     com_a_permissao = [
         papel for papel, (_, permissoes) in catalogo().items() if acesso.PERMISSAO in permissoes
     ]
@@ -120,7 +120,7 @@ def test_nenhum_outro_papel_tem_a_permissao():
 
 
 def test_a_permissao_nao_conduz_certame():
-    """FR-12562: diagnosticar não é operar — nada de Processo, Edital, inscrição ou resultado."""
+    """FR-12662: diagnosticar não é operar — nada de Processo, Edital, inscrição ou resultado."""
     assert acesso.PERMISSAO.split(":")[0] == "ambiente"
     operacionais = {"processo", "edital", "resultado", "inscricao", "convocacao", "publicacao"}
     permissoes = PAPEIS_INSTITUCIONAIS[ADMINISTRADOR_INSTITUCIONAL][1]

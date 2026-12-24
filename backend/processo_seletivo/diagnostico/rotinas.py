@@ -101,7 +101,7 @@ def apagar_diagnosticos_antigos() -> int:
 
 
 def apagar_mensagens_de_teste_antigas() -> int:
-    """Apaga as mensagens de teste com mais de 90 dias, e devolve quantas (223, FR-12560).
+    """Apaga as mensagens de teste com mais de 90 dias, e devolve quantas (224, FR-12660).
 
     Mora aqui pela mesma razão da função acima, e **não** em `application/mensagem_de_teste.py`:
     aquele é o módulo que envia, e um comando de rotina não tem por que carregá-lo.

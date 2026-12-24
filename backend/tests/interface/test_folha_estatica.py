@@ -362,7 +362,7 @@ QUEM_CARREGA = {
         "formalizacao_recusa.html",
         "formalizacao_definicao.html",
     },
-    # O diagnóstico do ambiente (223): a página e a confirmação da mensagem de teste.
+    # O diagnóstico do ambiente (224): a página e a confirmação da mensagem de teste.
     "interface/telas/diagnostico-do-ambiente.css": {
         "diagnostico_do_ambiente.html",
         "diagnostico_do_ambiente_mensagem.html",

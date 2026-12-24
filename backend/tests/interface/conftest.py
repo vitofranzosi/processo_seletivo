@@ -12,7 +12,7 @@ import re
 import pytest
 from django.urls import reverse
 
-# O servidor de correio de mentira, para a tela da mensagem de teste do diagnóstico (223).
+# O servidor de correio de mentira, para a tela da mensagem de teste do diagnóstico (224).
 from tests.fixtures.correio_falso import correio_falso  # noqa: F401
 
 # Os falsos do piloto do assistente (071), para a tela dele.

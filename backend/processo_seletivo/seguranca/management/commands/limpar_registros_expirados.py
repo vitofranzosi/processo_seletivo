@@ -11,7 +11,7 @@ outras, e o registro de execução diz qual falhou.
 | pedidos de código | os encerrados há mais de uma hora, que guardam e-mail de candidato |
 | reservas de entrada | as tentativas de entrada pelo diretório que já perderam a finalidade |
 | diagnósticos | as execuções do diagnóstico com mais de 90 dias |
-| mensagens de teste | as mensagens de teste do diagnóstico com mais de 90 dias (223) |
+| mensagens de teste | as mensagens de teste do diagnóstico com mais de 90 dias (224) |
 
 **Nada daqui é dado do certame.** O que se apaga é registro operacional com prazo declarado; os
 atos, as publicações e a trilha não são tocados por este comando.

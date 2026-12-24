@@ -1,20 +1,20 @@
-"""A mensagem de teste: o único gesto do diagnóstico com efeito fora do sistema (223, FR-12537).
+"""A mensagem de teste: o único gesto do diagnóstico com efeito fora do sistema (224, FR-12637).
 
 **É o único módulo desta app que envia mensagem** (D-005), e nenhuma verificação o importa: o
 catálogo, as sondas e a execução da `222` continuam sem enviar nada (`FR-12402` da `222`), e
 `tests/test_diagnostico_e_ponta.py` recusa o import. A mensagem de teste não é verificação: é um
 gesto de pessoa, com confirmação, limite contado e trilha.
 
-**O destinatário não é parâmetro** (FR-12537, D-007). É o e-mail da pessoa da entrada
+**O destinatário não é parâmetro** (FR-12637, D-007). É o e-mail da pessoa da entrada
 institucional que pede, lido do registro dela. Nenhuma função daqui recebe endereço: um parâmetro
 ignorado é mais fraco do que um parâmetro que não existe, e é isso que torna o teste inútil para
 quem quisesse usar o correio da instituição para escrever a terceiros.
 
-**Fora da fila dos avisos** (FR-12542, D-006). O que o teste prova é o terceiro degrau — o servidor
+**Fora da fila dos avisos** (FR-12642, D-006). O que o teste prova é o terceiro degrau — o servidor
 aceita. Passar pela fila provaria a fila, que tem verificação própria, e mostraria "pendente" em
 vez de uma resposta.
 
-**A classe da recusa, e nunca a resposta do servidor** (FR-12544, FR-12563). A resposta de um
+**A classe da recusa, e nunca a resposta do servidor** (FR-12644, FR-12663). A resposta de um
 servidor de correio repete a conta que ele recusou e o endereço de quem ia receber. O registro, a
 tela e o log guardam a classe do erro e o lugar em que ele nasceu, pelo mesmo `sem_mensagem` da
 `222` — e, quando há, o código numérico da resposta, que não identifica ninguém.
@@ -45,11 +45,11 @@ from processo_seletivo.shared.api.problems import DomainError
 
 logger = logging.getLogger("processo_seletivo.diagnostico")
 
-#: A data da revisão da `FR-084` da `010` que admite a décima terceira situação (223, FR-12561).
+#: A data da revisão da `FR-084` da `010` que admite a décima terceira situação (224, FR-12661).
 #: Constante, e não leitura de `specs/` ao enviar, pela razão escrita em
 #: `convocacao/application/comunicar.py`: o contêiner de produção não carrega a árvore de
 #: documentação. Quem confere as duas é `tests/test_situacoes_de_mensagem.py`.
-REVISAO_DA_FR_084_PELA_223 = "2026-12-24"
+REVISAO_DA_FR_084_PELA_224 = "2026-12-24"
 
 #: A trava do limite por hora: duas confirmações simultâneas não contam ao mesmo tempo.
 TRAVA_DO_LIMITE = (
@@ -74,7 +74,7 @@ _SO_SERVIDOR = re.compile(r"^[A-Za-z0-9.\-]+(:\d{1,5})?$")
 
 
 def correio_entrega() -> bool:
-    """O mecanismo de envio deste ambiente entrega mensagem a alguém? (FR-12539)"""
+    """O mecanismo de envio deste ambiente entrega mensagem a alguém? (FR-12639)"""
     return settings.EMAIL_BACKEND not in NAO_ENTREGAM
 
 
@@ -95,7 +95,7 @@ def assunto(endereco_publico="") -> str:
 
 
 def corpo(mensagem, endereco_publico="") -> str:
-    """O texto da mensagem (FR-12543): sem link, sem veredito, sem dado de ninguém."""
+    """O texto da mensagem (FR-12643): sem link, sem veredito, sem dado de ninguém."""
     quando = timezone.localtime(mensagem.pedida_em)
     return (
         "Esta é uma mensagem de teste do GPS, o sistema de processos seletivos.\n"
@@ -160,7 +160,7 @@ def _recusa_previa(pessoa):
 
 
 def conferir(ator, *, endereco_publico="", agora=None):
-    """O que a confirmação mostra antes do botão (FR-12541). Não grava e não envia."""
+    """O que a confirmação mostra antes do botão (FR-12641). Não grava e não envia."""
     pessoa = acesso.exigir_pessoa(ator)
     agora = agora or timezone.now()
     enviadas = _na_janela(agora).count()
@@ -220,7 +220,7 @@ def _despachar(mensagem, destinatario, endereco_publico) -> str:
             subject=assunto(endereco_publico),
             body=corpo(mensagem, endereco_publico),
             from_email=settings.DEFAULT_FROM_EMAIL,
-            # Um destinatário, sem cópia e sem cópia oculta (FR-12542).
+            # Um destinatário, sem cópia e sem cópia oculta (FR-12642).
             to=[destinatario],
             connection=canal,
         ).send(fail_silently=False)
@@ -293,7 +293,7 @@ def enviar(ator, *, endereco_publico="", correlation_id=""):
 
 
 def informar_recebimento(ator, mensagem_id, resposta, *, correlation_id=""):
-    """O segundo gesto: quem pediu diz se a mensagem chegou, e onde (FR-12547, FR-12548)."""
+    """O segundo gesto: quem pediu diz se a mensagem chegou, e onde (FR-12647, FR-12648)."""
     from processo_seletivo.diagnostico.models import MensagemDeTeste
 
     pessoa = acesso.exigir_pessoa(ator)
@@ -355,7 +355,7 @@ def mais_recente():
 
 
 __all__ = [
-    "REVISAO_DA_FR_084_PELA_223",
+    "REVISAO_DA_FR_084_PELA_224",
     "assunto",
     "conferir",
     "corpo",

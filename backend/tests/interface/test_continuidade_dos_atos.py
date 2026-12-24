@@ -196,7 +196,7 @@ INVENTARIO = {
     "administracao-de-acessos-suspender": (FORA, FORA_ADMINISTRACAO),
     "administracao-do-assistente-edital": (FORA, FORA_ADMINISTRACAO),
     "administracao-do-assistente-piloto": (FORA, FORA_ADMINISTRACAO),
-    # O diagnóstico do ambiente (223): do nível institucional, sem Edital. Os gestos voltam à
+    # O diagnóstico do ambiente (224): do nível institucional, sem Edital. Os gestos voltam à
     # própria página.
     "diagnostico-do-ambiente-verificar": (FORA, FORA_ADMINISTRACAO),
     "diagnostico-do-ambiente-mensagem": (FORA, FORA_ADMINISTRACAO),

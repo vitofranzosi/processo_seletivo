@@ -1,4 +1,4 @@
-"""A página "Diagnóstico do ambiente", pela entrada institucional (223, contracts/tela.md).
+"""A página "Diagnóstico do ambiente", pela entrada institucional (224, contracts/tela.md).
 
 A Administradora institucional entra pelo provedor simulado da `106`, como entraria pelo SSO; a
 demonstração e os papéis de unidade são recusados em cada rota. Os casos percorrem o que só a tela
@@ -113,7 +113,7 @@ def test_sem_sessao_cada_rota_pede_a_identificacao(client, provedor):
 
 
 def test_a_demonstracao_e_recusada_em_cada_rota_e_nao_ve_o_item(client, settings):
-    """FR-12503, FR-12504: o seletor continua, e não alcança a página."""
+    """FR-12603, FR-12604: o seletor continua, e não alcança a página."""
     settings.INTERFACE_SELETOR_IDENTIDADE = True
     identificar(client, "ana.gestora", ["gestor"])
 
@@ -128,7 +128,7 @@ def test_a_demonstracao_e_recusada_em_cada_rota_e_nao_ve_o_item(client, settings
 def test_a_demonstracao_com_a_permissao_ouve_que_a_pagina_e_da_entrada_institucional(
     client, settings, monkeypatch
 ):
-    """FR-12503: mesmo que um papel da demonstração ganhasse a permissão, a recusa vem antes de
+    """FR-12603: mesmo que um papel da demonstração ganhasse a permissão, a recusa vem antes de
     qualquer leitura, com a explicação — é a segunda linha de defesa, na view."""
     settings.INTERFACE_SELETOR_IDENTIDADE = True
     rotulo, permissoes = identidade.PAPEIS["gestor"]
@@ -143,7 +143,7 @@ def test_a_demonstracao_com_a_permissao_ouve_que_a_pagina_e_da_entrada_instituci
         assert resposta.status_code == 403, rota
         pagina = _limpo(_texto(resposta))
         assert "a demonstração não o alcança" in pagina, rota
-        # Sem veredito, sem nome de verificação e sem endereço de serviço (FR-12505).
+        # Sem veredito, sem nome de verificação e sem endereço de serviço (FR-12605).
         assert "Ambiente comprometido" not in pagina
         assert "Despacho dos avisos" not in pagina
     assert ExecucaoDoDiagnostico.objects.count() == 1
@@ -151,7 +151,7 @@ def test_a_demonstracao_com_a_permissao_ouve_que_a_pagina_e_da_entrada_instituci
 
 
 def test_o_papel_de_unidade_recebe_a_recusa_das_vizinhas_sem_conteudo(client, provedor):
-    """FR-12505, SC-6105: nem o item, nem o veredito, nem gesto por envio montado à mão."""
+    """FR-12605, SC-6205: nem o item, nem o veredito, nem gesto por envio montado à mão."""
     vincular(pessoa("bia"), "cefor", ADMINISTRADOR_DE_ACESSOS)
     entrar(client, "bia")
     estado.gravar_execucao({"rotina-despacho-dos-avisos": FALHA_DO_DESPACHO})
@@ -167,7 +167,7 @@ def test_o_papel_de_unidade_recebe_a_recusa_das_vizinhas_sem_conteudo(client, pr
 
 
 def test_a_administradora_ve_o_item_depois_de_assistente_do_edital(administradora):
-    """FR-12504: ao lado de "Unidades" e de "Assistente do Edital", para quem tem a permissão."""
+    """FR-12604: ao lado de "Unidades" e de "Assistente do Edital", para quem tem a permissão."""
     barra = _texto(administradora.get(PAGINA))
 
     assistente = barra.index(reverse("interface:administracao-do-assistente"))
@@ -179,7 +179,7 @@ def test_a_administradora_ve_o_item_depois_de_assistente_do_edital(administrador
 
 
 def test_o_veredito_e_a_primeira_coisa_depois_do_titulo_com_o_que_pesa_nomeado(administradora):
-    """FR-12512, FR-12513, UX-3800: em palavras, com ligação para a linha de cada verificação."""
+    """FR-12612, FR-12613, UX-3900: em palavras, com ligação para a linha de cada verificação."""
     estado.gravar_execucao(
         {
             "rotina-despacho-dos-avisos": FALHA_DO_DESPACHO,
@@ -231,7 +231,7 @@ def test_os_quatro_vereditos_pelo_nome(administradora, situacoes, titulo, classe
 
 
 def test_sem_execucao_a_pagina_diz_o_que_falta_e_qual_e_o_primeiro_passo(administradora):
-    """FR-12514, UX-3813: nada de tabela vazia."""
+    """FR-12614, UX-3913: nada de tabela vazia."""
     html = _texto(administradora.get(PAGINA))
     pagina = _limpo(html)
 
@@ -249,7 +249,7 @@ def test_sem_execucao_a_pagina_diz_o_que_falta_e_qual_e_o_primeiro_passo(adminis
 
 
 def test_fora_de_producao_a_pagina_diz_que_o_veredito_nao_vale_como_prontidao(administradora):
-    """FR-12510."""
+    """FR-12610."""
     estado.gravar_execucao(ambiente=nomes.DESENVOLVIMENTO)
     aviso = "Este ambiente não é de produção. O veredito não vale como prontidão de produção."
     assert aviso in _limpo(_texto(administradora.get(PAGINA)))
@@ -262,7 +262,7 @@ def test_fora_de_producao_a_pagina_diz_que_o_veredito_nao_vale_como_prontidao(ad
 
 
 def test_a_identificacao_vem_antes_dos_numeros_na_hora_de_brasilia(administradora, ines):
-    """FR-12509, UX-3812: ambiente com o endereço, versão, e as duas verificações com a origem."""
+    """FR-12609, UX-3912: ambiente com o endereço, versão, e as duas verificações com a origem."""
     ha_pouco = timezone.now() - timedelta(minutes=3)
     estado.gravar_execucao(conjunto=nomes.CONTINUA, origem=nomes.DA_ROTINA, quando=ha_pouco)
     estado.gravar_execucao(
@@ -287,7 +287,7 @@ def test_a_identificacao_vem_antes_dos_numeros_na_hora_de_brasilia(administrador
 
 
 def test_a_versao_nao_verificada_e_dita(administradora):
-    """FR-12511."""
+    """FR-12611."""
     motivo = "O arquivo de versão da release não foi encontrado."
     estado.gravar_execucao({"versao": (nomes.NAO_VERIFICADO, motivo)}, versao="deadbeef0000")
 
@@ -301,7 +301,7 @@ def test_a_versao_nao_verificada_e_dita(administradora):
 
 
 def test_as_oito_capacidades_vem_antes_do_detalhe_com_a_declaracao(administradora):
-    """FR-12515 a FR-12517, UX-3802: uma lista de oito cartões, e a ligação para a linha."""
+    """FR-12615 a FR-12617, UX-3902: uma lista de oito cartões, e a ligação para a linha."""
     estado.gravar_execucao({"rotina-despacho-dos-avisos": FALHA_DO_DESPACHO})
 
     html = _texto(administradora.get(PAGINA))
@@ -341,7 +341,7 @@ def test_as_oito_capacidades_vem_antes_do_detalhe_com_a_declaracao(administrador
 def test_o_detalhe_traz_os_grupos_na_ordem_do_comando_com_as_seis_situacoes_escritas(
     administradora,
 ):
-    """FR-12518 a FR-12521, UX-3801, UX-3803, UX-3804, UX-3814."""
+    """FR-12618 a FR-12621, UX-3901, UX-3903, UX-3904, UX-3914."""
     estado.gravar_execucao(
         {
             "data-e-hora": (nomes.ATENCAO, "Aplicação e banco diferem em 4,20 s."),
@@ -393,7 +393,7 @@ def test_o_detalhe_traz_os_grupos_na_ordem_do_comando_com_as_seis_situacoes_escr
 
 
 def test_o_resultado_vencido_aparece_como_nao_verificado_com_a_data_do_ultimo(administradora):
-    """FR-12521, e o caso-limite "a verificação contínua parou"."""
+    """FR-12621, e o caso-limite "a verificação contínua parou"."""
     ha_dois_dias = timezone.now() - timedelta(days=2)
     estado.gravar_execucao(quando=ha_dois_dias)
 
@@ -410,7 +410,7 @@ def test_o_resultado_vencido_aparece_como_nao_verificado_com_a_data_do_ultimo(ad
 
 
 def test_os_cinco_degraus_sao_uma_lista_numerada_com_a_frase_antes(administradora, ines, settings):
-    """FR-12532, FR-12533, FR-12536, FR-12549, UX-3806."""
+    """FR-12632, FR-12633, FR-12636, FR-12649, UX-3906."""
     settings.EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
     estado.gravar_execucao(
         {"correio-conexao": (nomes.OPERACIONAL, "Conectou a smtp.exemplo.test:587.")}
@@ -447,7 +447,7 @@ def test_os_cinco_degraus_sao_uma_lista_numerada_com_a_frase_antes(administrador
 def test_as_tres_respostas_do_recebimento_so_para_quem_pediu(
     administradora, ines, settings, provedor
 ):
-    """FR-12547: três botões num formulário de envio; para os outros, "aguarda quem pediu"."""
+    """FR-12647: três botões num formulário de envio; para os outros, "aguarda quem pediu"."""
     settings.EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
     mensagem = estado.gravar_mensagem(ines)
 
@@ -471,7 +471,7 @@ def test_as_tres_respostas_do_recebimento_so_para_quem_pediu(
 
 
 def test_a_falha_do_degrau_de_pessoa_e_dita_junto_do_veredito(administradora, ines, settings):
-    """FR-12536, UX-3813: a ressalva que o veredito não considera."""
+    """FR-12636, UX-3913: a ressalva que o veredito não considera."""
     settings.EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
     estado.gravar_execucao()
     estado.gravar_mensagem(ines, envio=degraus.NAO_ACEITA, recusa=degraus.REMETENTE)
@@ -494,7 +494,7 @@ def test_a_falha_do_degrau_de_pessoa_e_dita_junto_do_veredito(administradora, in
 
 
 def test_a_infraestrutura_fica_em_secao_propria_com_o_aviso_de_origem(administradora):
-    """FR-12522, FR-12523, FR-12524, UX-3805: nenhuma ação é oferecida."""
+    """FR-12622, FR-12623, FR-12624, UX-3905: nenhuma ação é oferecida."""
     estado.gravar_execucao({"evidencia-restauracao": SEM_RESTAURACAO})
 
     html = _texto(administradora.get(PAGINA))
@@ -525,7 +525,7 @@ def test_a_infraestrutura_fica_em_secao_propria_com_o_aviso_de_origem(administra
 
 
 def test_a_nota_do_pedido_diz_o_que_a_verificacao_faz_e_quanto_demora(administradora):
-    """FR-12526, UX-3809: antes do clique."""
+    """FR-12626, UX-3909: antes do clique."""
     html = _texto(administradora.get(PAGINA))
 
     assert f'<form method="post" action="{VERIFICAR}">' in html
@@ -540,7 +540,7 @@ def test_a_nota_do_pedido_diz_o_que_a_verificacao_faz_e_quanto_demora(administra
 def test_a_verificacao_so_acontece_por_gesto_e_o_resultado_novo_e_anunciado(
     administradora, ines, raiz_de_arquivos
 ):
-    """FR-12525, FR-12530, FR-12531, UX-3808: POST, redirecionamento, e a resposta na página."""
+    """FR-12625, FR-12630, FR-12631, UX-3908: POST, redirecionamento, e a resposta na página."""
     assert administradora.get(VERIFICAR).status_code == 405
     assert not ExecucaoDoDiagnostico.objects.exists()
 
@@ -568,7 +568,7 @@ def test_a_verificacao_so_acontece_por_gesto_e_o_resultado_novo_e_anunciado(
 def test_o_segundo_pedido_dentro_do_intervalo_volta_a_pagina_com_a_hora_do_proximo(
     administradora, ines
 ):
-    """FR-12527, UX-3808: a recusa é anunciada, e nada é executado nem gravado."""
+    """FR-12627, UX-3908: a recusa é anunciada, e nada é executado nem gravado."""
     ha_dois_minutos = timezone.now() - timedelta(minutes=2)
     estado.gravar_execucao(origem=nomes.DE_PESSOA, autor=ines, quando=ha_dois_minutos)
 
@@ -589,7 +589,7 @@ def test_o_segundo_pedido_dentro_do_intervalo_volta_a_pagina_com_a_hora_do_proxi
 
 
 def test_em_curso_e_impossivel_sao_ditos_como_tal(administradora, monkeypatch):
-    """FR-12528, FR-12530: o resultado anterior nunca é apresentado como novo."""
+    """FR-12628, FR-12630: o resultado anterior nunca é apresentado como novo."""
     estado.gravar_execucao()
     monkeypatch.setattr(verificacao_pedida, "_obter_a_trava", lambda: False)
 
@@ -615,7 +615,7 @@ def test_em_curso_e_impossivel_sao_ditos_como_tal(administradora, monkeypatch):
 
 
 def test_o_endereco_forjado_nao_faz_a_pagina_anunciar_o_que_nao_houve(administradora, ines):
-    """UX-3808: a frase do gesto é montada do registro, e não do parâmetro."""
+    """UX-3908: a frase do gesto é montada do registro, e não do parâmetro."""
     estado.gravar_execucao(origem=nomes.DO_COMANDO)
 
     for feito in ("verificado", "mensagem", "recebimento", "qualquer"):
@@ -631,7 +631,7 @@ def test_o_endereco_forjado_nao_faz_a_pagina_anunciar_o_que_nao_houve(administra
 def test_a_confirmacao_mostra_a_consequencia_antes_do_botao_e_nao_tem_campo(
     administradora, correio_falso
 ):
-    """FR-12537, FR-12541, UX-3807."""
+    """FR-12637, FR-12641, UX-3907."""
     correio_falso()
 
     resposta = administradora.get(MENSAGEM)
@@ -664,7 +664,7 @@ def test_a_confirmacao_mostra_a_consequencia_antes_do_botao_e_nao_tem_campo(
 def test_o_envio_ignora_endereco_que_chegue_na_requisicao_e_anuncia_o_desfecho(
     administradora, ines, correio_falso
 ):
-    """FR-12537, FR-12544, SC-6104: a requisição adulterada não muda o destinatário."""
+    """FR-12637, FR-12644, SC-6204: a requisição adulterada não muda o destinatário."""
     servidor = correio_falso()
 
     resposta = administradora.post(
@@ -686,7 +686,7 @@ def test_o_envio_ignora_endereco_que_chegue_na_requisicao_e_anuncia_o_desfecho(
 
 
 def test_a_mensagem_nao_aceita_e_anunciada_com_a_classe_da_recusa(administradora, correio_falso):
-    """FR-12544, UX-3808: o desfecho é mostrado na hora, sem a resposta do servidor."""
+    """FR-12644, UX-3908: o desfecho é mostrado na hora, sem a resposta do servidor."""
     correio_falso(aceita_o_remetente=False)
 
     resposta = administradora.post(MENSAGEM)
@@ -702,7 +702,7 @@ def test_a_mensagem_nao_aceita_e_anunciada_com_a_classe_da_recusa(administradora
 def test_as_tres_recusas_da_confirmacao_nao_oferecem_o_botao(
     administradora, ines, correio_falso, settings
 ):
-    """FR-12538 a FR-12540: sem e-mail, sem correio que entregue, e no limite da hora."""
+    """FR-12638 a FR-12640: sem e-mail, sem correio que entregue, e no limite da hora."""
     # O correio da suíte não entrega mensagem a ninguém.
     sem_correio = administradora.get(MENSAGEM)
     assert sem_correio.status_code == 409
@@ -733,7 +733,7 @@ def test_as_tres_recusas_da_confirmacao_nao_oferecem_o_botao(
 
 
 def test_quem_pediu_informa_o_recebimento_e_a_pagina_anuncia(administradora, ines, settings):
-    """FR-12547, FR-12548, UX-3808."""
+    """FR-12647, FR-12648, UX-3908."""
     settings.EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
     mensagem = estado.gravar_mensagem(ines, ha=timedelta(hours=1))
 
@@ -751,7 +751,7 @@ def test_quem_pediu_informa_o_recebimento_e_a_pagina_anuncia(administradora, ine
 
 
 def test_as_recusas_do_recebimento(administradora, ines, provedor):
-    """FR-12547: de outra pessoa é 403; a que não existe é 404; valor fora dos três, a página."""
+    """FR-12647: de outra pessoa é 403; a que não existe é 404; valor fora dos três, a página."""
     mensagem = estado.gravar_mensagem(ines)
 
     invalido = administradora.post(_recebimento(mensagem.id), {"recebimento": "talvez"})
@@ -776,7 +776,7 @@ def test_as_recusas_do_recebimento(administradora, ines, provedor):
 
 
 def test_o_historico_diz_quando_o_que_quem_e_o_resultado(administradora, ines):
-    """FR-12557, FR-12558, FR-12559: uma tabela curta, sem filtro nem exportação."""
+    """FR-12657, FR-12658, FR-12659: uma tabela curta, sem filtro nem exportação."""
     estado.gravar_execucao(origem=nomes.DO_COMANDO, quando=timezone.now() - timedelta(hours=3))
     estado.gravar_execucao(
         {"banco": nomes.FALHA},
@@ -809,7 +809,7 @@ def test_o_historico_diz_quando_o_que_quem_e_o_resultado(administradora, ines):
 
 
 def test_nada_de_estilo_nem_script_embutido_e_a_folha_e_a_da_tela(administradora, ines, settings):
-    """UX-3811: a política de conteúdo recusa em silêncio o que vier embutido."""
+    """UX-3911: a política de conteúdo recusa em silêncio o que vier embutido."""
     settings.EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
     estado.gravar_execucao({"rotina-despacho-dos-avisos": FALHA_DO_DESPACHO})
     estado.gravar_mensagem(ines)

@@ -80,7 +80,7 @@ def pode_habilitar_assistente(ator):
 
 
 def pode_diagnosticar_ambiente(ator):
-    # O diagnóstico do ambiente (223): como Unidades e o Assistente, a permissão só existe no
+    # O diagnóstico do ambiente (224): como Unidades e o Assistente, a permissão só existe no
     # escopo institucional, e o item aparece ao lado deles, do mesmo papel.
     return ator.can("ambiente:diagnosticar")
 

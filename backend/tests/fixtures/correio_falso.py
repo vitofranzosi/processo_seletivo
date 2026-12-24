@@ -1,7 +1,7 @@
-"""Um servidor de correio de mentira, local e de vida curta (222 e 223).
+"""Um servidor de correio de mentira, local e de vida curta (222 e 224).
 
 Mora aqui, e não num `conftest.py`, porque dois diretórios o usam: as verificações da `222`, que
-abrem e fecham a conexão sem enviar nada, e a mensagem de teste da `223`, que envia — pela
+abrem e fecham a conexão sem enviar nada, e a mensagem de teste da `224`, que envia — pela
 integração e pela tela. Cada `conftest.py` o importa, para que a fixture tenha um dono só.
 """
 
@@ -31,7 +31,7 @@ class _CorreioFalso(socketserver.ThreadingTCPServer):
         aceita_o_destinatario=True,
     ):
         self.ouvidos = []
-        # O que a mensagem de teste da `223` precisa ver: o envelope e o conteúdo de cada envio.
+        # O que a mensagem de teste da `224` precisa ver: o envelope e o conteúdo de cada envio.
         self.mensagens = []
         self.aceita_a_conta = aceita_a_conta
         self.apresenta_se = apresenta_se

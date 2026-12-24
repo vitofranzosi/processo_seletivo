@@ -1,7 +1,7 @@
-"""O que pesa no veredito sai da consolidação, e não de uma conta da tela (223, FR-12507, FR-12512).
+"""O que pesa no veredito sai da consolidação, e não de uma conta da tela (224, FR-12607, FR-12612).
 
 A página nomeia as verificações que determinam o veredito e cada capacidade. A lista é devolvida
-pela função da `222` (`Conclusao.pesam`), e a `223` acrescentou uma leitura a ela: as críticas sem
+pela função da `222` (`Conclusao.pesam`), e a `224` acrescentou uma leitura a ela: as críticas sem
 evidência que um veredito "comprometido" deixa de nomear (`encobertas`). Função pura, por tabela.
 """
 
@@ -27,7 +27,7 @@ def test_uma_critica_em_falha_entre_trinta_operacionais_e_a_unica_que_pesa():
 
 
 def test_no_comprometido_as_criticas_sem_evidencia_vem_depois_das_falhas():
-    """FR-12512: quem corrige a falha precisa saber o que vem depois dela."""
+    """FR-12612: quem corrige a falha precisa saber o que vem depois dela."""
     itens = [
         ("restauracao", C, NV),
         ("despacho", C, FALHA),
@@ -65,7 +65,7 @@ def test_o_que_nao_se_aplica_nao_fica_encoberto():
 
 
 def test_cada_capacidade_traz_as_verificacoes_que_a_determinam():
-    """FR-12517: é desta lista que o cartão tira a ligação para a linha de cada verificação."""
+    """FR-12617: é desta lista que o cartão tira a ligação para a linha de cada verificação."""
     itens = [("banco", C, OK), ("correio", C, FALHA), ("fila", IMP, ATENCAO), ("volumes", C, OK)]
     dependencias = (
         ("inscricao", ("banco", "correio", "fila")),

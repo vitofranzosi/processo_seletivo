@@ -1,10 +1,10 @@
-"""O que a página "Diagnóstico do ambiente" mostra (223, FR-12506 a FR-12524, FR-12532 a FR-12536).
+"""O que a página "Diagnóstico do ambiente" mostra (224, FR-12606 a FR-12624, FR-12632 a FR-12636).
 
-**Só lê** (FR-12506). Abrir a página não executa verificação, não envia mensagem, não grava
+**Só lê** (FR-12606). Abrir a página não executa verificação, não envia mensagem, não grava
 registro e não grava evento na trilha: tudo aqui é leitura do que a `222` já gravou e do registro
 das mensagens de teste.
 
-**Nada daqui calcula o veredito nem as capacidades** (FR-12507, `FR-12452` da `222`). Os dois
+**Nada daqui calcula o veredito nem as capacidades** (FR-12607, `FR-12452` da `222`). Os dois
 chegam prontos da leitura consolidada, com a lista das verificações que os determinam. O que este
 módulo faz é dar nome a essa lista, pôr as verificações na ordem da saída do comando e escrever as
 frases da tela. O template não filtra por criticidade nem por situação (D-003).
@@ -40,7 +40,7 @@ CLASSE_DO_VEREDITO = {
     nomes.NAO_COMPROVADO: "sem-evidencia",
     nomes.COMPROMETIDO: "invalido",
 }
-# O que pesa no veredito, dito pela espécie (FR-12512).
+# O que pesa no veredito, dito pela espécie (FR-12612).
 EM_FALHA = "Crítica em falha"
 SEM_EVIDENCIA = "Crítica sem evidência"
 RESSALVA = "Ressalva"
@@ -53,7 +53,7 @@ NOTA_DO_PEDIDO = (
     "e os documentos guardados, e leva até "
     f"{tolerancias.TEMPO_DA_EXECUCAO.total_seconds():.0f} segundos."
 )
-#: O que a página não verifica (FR-12522).
+#: O que a página não verifica (FR-12622).
 NAO_VERIFICA = (
     "A entrega de e-mail a todo provedor, e não ao lixo eletrônico.",
     "O comportamento no último dia de inscrições, com muita gente ao mesmo tempo.",
@@ -61,7 +61,7 @@ NAO_VERIFICA = (
     "Um certame inteiro, que se ensaia em homologação, com a mesma versão.",
 )
 
-# As três verificações da `222` que são os degraus um, dois e cinco (FR-12534). Na tabela do grupo
+# As três verificações da `222` que são os degraus um, dois e cinco (FR-12634). Na tabela do grupo
 # do correio elas não aparecem de novo: dizer a mesma coisa duas vezes é o jeito de as duas
 # divergirem na tela (D-015).
 DEGRAU_UM = "correio-configuracao"
@@ -103,19 +103,19 @@ def _linha(resultado, agora):
         "situacao": situacao,
         "rotulo": nomes.ROTULO_DA_SITUACAO[situacao].capitalize(),
         "evidencia": resultado["evidencia"],
-        # FR-12520: o que depende, o que fazer e quem responde, só onde há o que fazer.
+        # FR-12620: o que depende, o que fazer e quem responde, só onde há o que fazer.
         "pede_acao": situacao not in saida.SEM_ACAO,
         "depende": resultado["depende"],
         "o_que_fazer": resultado["o_que_fazer"],
         "responsavel": catalogo.ROTULO_DO_RESPONSAVEL.get(resultado["responsavel"], ""),
         "quando": quando,
-        # FR-12521: o vencido é "não verificado", e a coluna diz de quando é o último resultado.
+        # FR-12621: o vencido é "não verificado", e a coluna diz de quando é o último resultado.
         "vencido": (situacao != nomes.NAO_SE_APLICA and vale_ate is not None and vale_ate < agora),
     }
 
 
 def _contagem(linhas) -> str:
-    """A linha de texto abaixo do veredito (FR-12513). É informação, e nunca a conclusão."""
+    """A linha de texto abaixo do veredito (FR-12613). É informação, e nunca a conclusão."""
     total = len(linhas)
     partes = []
     for situacao, singular, plural in _CONTAGEM:
@@ -140,7 +140,7 @@ def _veredito(lido, por_codigo, linhas, fora_do_veredito):
             nomes.PRONTO_COM_RESSALVAS: RESSALVA,
         }.get(codigo, "")
         pesam = [{**por_codigo[c], "especie": especie} for c in lido["pesam"] if c in por_codigo]
-        # FR-12512: no "comprometido", depois das falhas, as críticas sem evidência. A lista vem
+        # FR-12612: no "comprometido", depois das falhas, as críticas sem evidência. A lista vem
         # da consolidação, com o predicado da regra, e não de um filtro daqui.
         itens = [(v["codigo"], v["criticidade"], v["situacao"]) for v in lido["verificacoes"]]
         encobertas = [
@@ -155,14 +155,14 @@ def _veredito(lido, por_codigo, linhas, fora_do_veredito):
         "classe": CLASSE_DO_VEREDITO[codigo],
         "pesam": [*pesam, *encobertas],
         "sem_execucao": lido is None,
-        # FR-12513: com falha crítica, a página diz que o que está bom não muda o resultado.
+        # FR-12613: com falha crítica, a página diz que o que está bom não muda o resultado.
         "operacionais": operacionais if codigo == nomes.COMPROMETIDO else 0,
         "fora_do_veredito": fora_do_veredito,
     }
 
 
 def _capacidades(lido, por_codigo):
-    """Sempre as oito, na ordem da `222` (FR-12515). Sem execução, nenhuma está comprovada."""
+    """Sempre as oito, na ordem da `222` (FR-12615). Sem execução, nenhuma está comprovada."""
     if lido is None:
         return [
             {
@@ -185,7 +185,7 @@ def _capacidades(lido, por_codigo):
                 "situacao": _CLASSE_DA_CAPACIDADE[capacidade["situacao"]],
                 "rotulo": nomes.ROTULO_DA_CAPACIDADE[capacidade["situacao"]].capitalize(),
                 "pede_acao": capacidade["situacao"] == nomes.CAPACIDADE_COMPROMETIDA,
-                # FR-12517: as verificações que a determinam, com a ligação para a linha de cada.
+                # FR-12617: as verificações que a determinam, com a ligação para a linha de cada.
                 "determinam": determinam,
             }
         )
@@ -201,7 +201,7 @@ def _identificacao(lido, por_codigo, agora, endereco_publico):
     return {
         "producao": producao,
         "ambiente": f"{nome} — {endereco_publico}" if endereco_publico else nome,
-        # FR-12511: a versão é a que a verificação leu. "Não verificada" é dita como tal, com o
+        # FR-12611: a versão é a que a verificação leu. "Não verificada" é dita como tal, com o
         # motivo, e a página não a deduz de outra fonte.
         "versao_verificada": versao is not None and versao["situacao"] == nomes.OPERACIONAL,
         "versao": versao["evidencia"] if versao is not None else "",
@@ -246,7 +246,7 @@ def _degrau_de_pessoa(numero, nome, degrau, limite):
         "vencido": False,
         "pede_acao": False,
         "de_pessoa": True,
-        # FR-12549: o que este degrau não prova, dito junto dele.
+        # FR-12649: o que este degrau não prova, dito junto dele.
         "limite": limite,
     }
 
@@ -266,7 +266,7 @@ def _teste(mensagem):
 
 
 def _degraus(por_codigo, agora, pessoa):
-    """Os cinco degraus, na ordem (FR-12532). Três são da `222`; dois, da mensagem de teste."""
+    """Os cinco degraus, na ordem (FR-12632). Três são da `222`; dois, da mensagem de teste."""
     mensagem = mensagem_de_teste.mais_recente()
     teste = _teste(mensagem)
     entrega = mensagem_de_teste.correio_entrega()
@@ -280,7 +280,7 @@ def _degraus(por_codigo, agora, pessoa):
         _degrau_de_pessoa(4, degraus.RECEBIMENTO_CONFIRMADO, quarto, degraus.LIMITE_DO_QUARTO),
         _degrau_da_222(5, degraus.ENTRADA_CONCLUIDA, por_codigo.get(DEGRAU_CINCO)),
     ]
-    # FR-12536: a falha de um degrau de pessoa é dita junto do veredito, como ressalva que ele não
+    # FR-12636: a falha de um degrau de pessoa é dita junto do veredito, como ressalva que ele não
     # considera.
     fora_do_veredito = [
         f"{degrau['nome']}: {degrau['evidencia']}"
@@ -290,11 +290,11 @@ def _degraus(por_codigo, agora, pessoa):
     return {
         "lista": lista,
         "fora_do_veredito": fora_do_veredito,
-        # FR-12539: onde o correio não entrega, o teste não é oferecido.
+        # FR-12639: onde o correio não entrega, o teste não é oferecido.
         "oferece_o_teste": entrega,
         "mensagem": mensagem if valida else None,
         "referencia": mensagem.referencia if valida else "",
-        # FR-12547: as três respostas, só para quem pediu, só de mensagem aceita e válida.
+        # FR-12647: as três respostas, só para quem pediu, só de mensagem aceita e válida.
         "pode_informar": bool(aceita and pessoa is not None and mensagem.autor_id == pessoa.id),
         "aguarda_quem_pediu": bool(aceita and not mensagem.recebimento),
         "quem_pediu": nome_legivel(mensagem.autor) if valida else "",
@@ -305,7 +305,7 @@ def _degraus(por_codigo, agora, pessoa):
 
 
 def _grupos(linhas):
-    """Os grupos do GPS, na ordem da saída do comando (FR-12518). A infraestrutura fica à parte."""
+    """Os grupos do GPS, na ordem da saída do comando (FR-12618). A infraestrutura fica à parte."""
     grupos = []
     for grupo in catalogo.GRUPOS:
         if grupo == catalogo.G_INFRA:
@@ -357,7 +357,7 @@ def ler(ator, *, endereco_publico="", agora=None) -> dict:
 
 
 def resposta_do_gesto(ator, feito):
-    """`(frase, deu_certo)` de quando a página chega de um gesto, ou `None` (UX-3808).
+    """`(frase, deu_certo)` de quando a página chega de um gesto, ou `None` (UX-3908).
 
     O parâmetro vem do endereço, e por isso a frase é sempre montada **do registro**: um endereço
     forjado só consegue fazer a página repetir o que de fato aconteceu por último com aquela pessoa.

@@ -2129,7 +2129,7 @@ que o comando sair com `0` e o `/diagnostico` responder 200. Antes disso o monit
 o primeiro minuto, por falta de evidência, e ensinaria a operação a ignorá-lo. O `/health` continua
 sendo o endereço de disponibilidade, e é para ele que o monitor aponta desde o primeiro dia.
 
-**A página "Diagnóstico do ambiente"** (`223`) mostra o mesmo diagnóstico a quem administra a
+**A página "Diagnóstico do ambiente"** (`224`) mostra o mesmo diagnóstico a quem administra a
 instituição, sem terminal: o veredito, as oito capacidades, cada verificação com o que depende
 dela, e as evidências da infraestrutura à parte. Ela fica na gestão, ao lado de "Unidades" e de
 "Assistente do Edital", só para o papel Administrador institucional e só pela entrada

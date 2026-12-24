@@ -1,4 +1,4 @@
-# Verificação — 223
+# Verificação — 224
 
 O que foi de fato executado em 24/12/2026, com o resultado como saiu, e o que **não** foi. A
 implementação seguiu as alternativas marcadas como proposta na spec, e o usuário as confirmou no
@@ -10,7 +10,7 @@ registram o que foi executado quando ele ainda existia; a verificação depois d
 ## 1. O que foi executado
 
 Tudo na worktree, sobre a `222` em `4fbc0fa3b`, contra o PostgreSQL 16 local, com banco próprio
-(`DB_NAME=ps_223_pagina`) e com os grupos `dev` e `navegador` instalados.
+(`DB_NAME=ps_224_pagina`) e com os grupos `dev` e `navegador` instalados.
 
 | O quê | Comando | Resultado |
 |---|---|---|
@@ -20,7 +20,7 @@ Tudo na worktree, sobre a `222` em `4fbc0fa3b`, contra o PostgreSQL 16 local, co
 | Migrations | `manage.py makemigrations --check --dry-run` | `No changes detected` |
 | Migrations aplicadas | `manage.py migrate --check`, no banco da demonstração | saiu com `0` |
 | A suíte da feature | os 16 arquivos da tabela de apelidos de `rastreabilidade.md`, `-n 4 --dist worksteal` | `313 passed in 19.49s` |
-| A suíte inteira, uma vez | `TEST_DB_ENGINE=postgresql DB_RUNTIME_USER=… DB_NAME=ps_223_pagina uv run pytest -n 4 --dist worksteal -q -rfEs` | primeira execução: `6 failed, 29047 passed, 33 skipped, 1 xfailed in 1423.49s (0:23:43)`; segunda, depois das correções: `29053 passed, 33 skipped, 1 xfailed in 1026.75s (0:17:06)` |
+| A suíte inteira, uma vez | `TEST_DB_ENGINE=postgresql DB_RUNTIME_USER=… DB_NAME=ps_224_pagina uv run pytest -n 4 --dist worksteal -q -rfEs` | primeira execução: `6 failed, 29047 passed, 33 skipped, 1 xfailed in 1423.49s (0:23:43)`; segunda, depois das correções: `29053 passed, 33 skipped, 1 xfailed in 1026.75s (0:17:06)` |
 
 **As seis falhas da primeira execução eram os guardiões do repositório pedindo a declaração da
 tela nova**, e nenhuma era defeito de comportamento:
@@ -54,7 +54,7 @@ sem espaço para quebrar, a confirmação da mensagem e a recusa por intervalo. 
 política de conteúdo no console, em nenhum dos dois. As capturas da jornada estão em
 [capturas/](capturas/): `01` a `04` a 1280 px, e `05` a 375 px.
 
-**À mão, no navegador do aplicativo**, com o servidor local da entrada `diagnostico-223` do
+**À mão, no navegador do aplicativo**, com o servidor local da entrada `diagnostico-224` do
 `.claude/launch.json` (seletor de identidade desligado, provedor de homologação, e um servidor de
 correio de mentira em `127.0.0.1:8225`), percorri o roteiro B do quickstart:
 
@@ -82,7 +82,7 @@ força para provar a segunda linha de defesa.
 
 | Tarefa | O que mudou | Por quê |
 |---|---|---|
-| T002 | `Conclusao.pesam` já vinha da `222`. Acrescentei `consolidacao.encobertas`, e não mudei `concluir` | No "comprometido", `pesam` traz só as falhas. A `FR-12512` pede também as críticas sem evidência, depois delas. Uma função ao lado, com o mesmo predicado, não muda a saída do comando |
+| T002 | `Conclusao.pesam` já vinha da `222`. Acrescentei `consolidacao.encobertas`, e não mudei `concluir` | No "comprometido", `pesam` traz só as falhas. A `FR-12612` pede também as críticas sem evidência, depois delas. Uma função ao lado, com o mesmo predicado, não muda a saída do comando |
 | T003, T004 | sem mudança de código | a `222` já aceitava a origem "pessoa" e o autor, com a restrição de banco e o teste dela |
 | T013, T021 a T026, T041, T057, T092 | um arquivo de teste de tela, com 32 funções de teste (35 casos) | as tarefas já os punham no mesmo arquivo; os de acessibilidade ficaram junto dos blocos que conferem |
 | T020, T027 | no arquivo `pag`, e não em dois arquivos | são a mesma leitura; a consistência com o comando é contra o registro que a `222` grava, caso a caso |
@@ -100,12 +100,12 @@ Nenhuma mudança na spec dela. No código e nos testes:
 
 | Onde | O quê | Por quê |
 |---|---|---|
-| `diagnostico/application/leitura.py` | **A leitura consolidada passou a trazer o catálogo inteiro.** A verificação sem resultado em execução nenhuma entra como "não verificado" e passa pela consolidação | A `FR-12518` manda a página trazer todas as verificações. Sem isto, antes da primeira completa, a leitura dizia "pronto" de um ambiente em que a integridade dos documentos guardados, que é crítica, nunca tinha sido conferida. **Consequência dita:** com só a contínua executada, a página diz "não comprovado" e o `/diagnostico`, que lê só a contínua, pode dizer "pronto". Os testes da `222` passam sem alteração |
-| `diagnostico/domain/consolidacao.py` | `encobertas`, e o predicado das críticas sem evidência extraído para as duas funções | `FR-12512`; nenhuma mudança no que `concluir` devolve |
+| `diagnostico/application/leitura.py` | **A leitura consolidada passou a trazer o catálogo inteiro.** A verificação sem resultado em execução nenhuma entra como "não verificado" e passa pela consolidação | A `FR-12618` manda a página trazer todas as verificações. Sem isto, antes da primeira completa, a leitura dizia "pronto" de um ambiente em que a integridade dos documentos guardados, que é crítica, nunca tinha sido conferida. **Consequência dita:** com só a contínua executada, a página diz "não comprovado" e o `/diagnostico`, que lê só a contínua, pode dizer "pronto". Os testes da `222` passam sem alteração |
+| `diagnostico/domain/consolidacao.py` | `encobertas`, e o predicado das críticas sem evidência extraído para as duas funções | `FR-12612`; nenhuma mudança no que `concluir` devolve |
 | `diagnostico/application/saida.py` | dois nomes públicos, `ORDEM_DA_APRESENTACAO` e `SEM_ACAO`, para a ordem e o critério que eram privados | a página e o relatório apresentam na mesma ordem do comando sem copiar a tabela |
-| `diagnostico/models.py`, `migrations/0002` | `MensagemDeTeste` | a tabela da `223` mora na app da `222`, como o data-model previa |
-| `diagnostico/rotinas.py`, `limpar_registros_expirados` | a quinta parte da limpeza | `FR-12560` |
-| `tests/test_diagnostico_e_ponta.py` | admite os dois módulos da página; `test_nenhuma_verificacao_envia_mensagem` excetua o módulo da mensagem de teste; dois casos novos | `D-001` e `D-005` da `223`: a lista continua fechada, e o guardião passa a provar que nenhuma verificação importa o módulo que envia |
+| `diagnostico/models.py`, `migrations/0002` | `MensagemDeTeste` | a tabela da `224` mora na app da `222`, como o data-model previa |
+| `diagnostico/rotinas.py`, `limpar_registros_expirados` | a quinta parte da limpeza | `FR-12660` |
+| `tests/test_diagnostico_e_ponta.py` | admite os dois módulos da página; `test_nenhuma_verificacao_envia_mensagem` excetua o módulo da mensagem de teste; dois casos novos | `D-001` e `D-005` da `224`: a lista continua fechada, e o guardião passa a provar que nenhuma verificação importa o módulo que envia |
 | `tests/integration/diagnostico/conftest.py` | o correio falso saiu para `tests/fixtures/` | reuso |
 | `tests/integration/diagnostico/test_rotinas_e_limpeza.py` | "quatro partes" virou "cinco" | a parte nova |
 
@@ -113,7 +113,7 @@ Nenhuma mudança na spec dela. No código e nos testes:
 
 `/code-review` no nível alto, sobre o diff não commitado, em duas passadas. **Um achado de
 correção, corrigido:** o relatório podia imprimir o endereço de e-mail de quem o gerou, quando a
-entrada institucional não trazia nome (`FR-12553`; o contrato diz "endereço de e-mail de pessoa:
+entrada institucional não trazia nome (`FR-12653`; o contrato diz "endereço de e-mail de pessoa:
 nenhum"). Passou a `relatorio.quem_gerou`, com o caso
 `rel::test_quem_nao_tem_nome_nao_aparece_pelo_email`.
 
@@ -144,9 +144,9 @@ saída.
 
 ## 7. O que não pôde ser verificado fora de um servidor
 
-- **O roteiro C** (T099, `SC-6100`, a parte de pessoa do `SC-6108`): em homologação, com quem exerce
+- **O roteiro C** (T099, `SC-6200`, a parte de pessoa do `SC-6208`): em homologação, com quem exerce
   o papel. Não fecha com o merge.
-- **O roteiro D** (T100, `FR-12501`): a autorização expressa da ampliação do papel, antes do deploy
+- **O roteiro D** (T100, `FR-12601`): a autorização expressa da ampliação do papel, antes do deploy
   de cada ambiente.
 - **Um servidor de correio de verdade.** Todo envio destes testes foi a um servidor de mentira em
   `127.0.0.1`. A classificação das recusas foi conferida contra as respostas que ele dá; a de um
@@ -182,7 +182,7 @@ envia a mensagem de teste. Em um minuto sabe se os candidatos vão receber o có
 destino = "interface:diagnostico-do-ambiente"
 para_capacidade = "ambiente:diagnosticar"
 prs = []                     # o PR desta entrega
-specs = ["223"]
+specs = ["224"]
 ```
 
 ## 9. Depois do corte do relatório

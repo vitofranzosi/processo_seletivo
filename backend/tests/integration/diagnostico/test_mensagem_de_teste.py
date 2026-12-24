@@ -1,4 +1,4 @@
-"""A mensagem de teste, e o recebimento (223, FR-12537 a FR-12550).
+"""A mensagem de teste, e o recebimento (224, FR-12637 a FR-12650).
 
 **O correio é um servidor de verdade**, local e de vida curta (`correio_falso`): o que se confere é
 a conversa — o envelope, um destinatário, nenhum envio a mais — e a resposta que o servidor dá. O
@@ -44,7 +44,7 @@ def ator(ines):
 
 
 def test_a_mensagem_vai_a_caixa_de_quem_pediu_e_a_mais_ninguem(ator, ines, correio_falso):
-    """FR-12537, FR-12542, SC-6104: um destinatário, sem cópia, fora da fila dos avisos."""
+    """FR-12637, FR-12642, SC-6204: um destinatário, sem cópia, fora da fila dos avisos."""
     servidor = correio_falso()
 
     mensagem = mensagem_de_teste.enviar(ator, endereco_publico=ENDERECO, correlation_id="teste-1")
@@ -64,7 +64,7 @@ def test_a_mensagem_vai_a_caixa_de_quem_pediu_e_a_mais_ninguem(ator, ines, corre
 
 
 def test_o_endereco_que_chega_na_requisicao_nao_tem_por_onde_entrar(ator):
-    """FR-12537, D-007: nenhum caso de uso da mensagem tem parâmetro de endereço de destino."""
+    """FR-12637, D-007: nenhum caso de uso da mensagem tem parâmetro de endereço de destino."""
     import inspect
 
     for funcao in (mensagem_de_teste.enviar, mensagem_de_teste.conferir):
@@ -73,7 +73,7 @@ def test_o_endereco_que_chega_na_requisicao_nao_tem_por_onde_entrar(ator):
 
 
 def test_o_texto_identifica_o_teste_e_nao_traz_link_nem_resultado(ator, correio_falso):
-    """FR-12543: o sistema, o ambiente, o instante e a referência; nada que autentique ou vaze."""
+    """FR-12643: o sistema, o ambiente, o instante e a referência; nada que autentique ou vaze."""
     servidor = correio_falso()
 
     mensagem = mensagem_de_teste.enviar(ator, endereco_publico=ENDERECO)
@@ -90,7 +90,7 @@ def test_o_texto_identifica_o_teste_e_nao_traz_link_nem_resultado(ator, correio_
     for proibido in ("http://", "https://", "www.", "veredito", "comprometido", SENHA, "smtp"):
         assert proibido not in corpo.lower(), proibido
     assert "ines@exemplo.test" not in corpo
-    # O que o servidor recebeu é esse texto, e o registro não guarda o endereço (FR-12550).
+    # O que o servidor recebeu é esse texto, e o registro não guarda o endereço (FR-12650).
     assert mensagem.referencia in servidor.mensagens[0]["conteudo"]
     campos = {campo.name for campo in MensagemDeTeste._meta.get_fields()}
     assert campos == {
@@ -113,7 +113,7 @@ def test_o_endereco_publico_que_nao_e_nome_de_servidor_nao_vai_ao_assunto():
 
 
 def test_cada_mensagem_grava_um_evento_na_trilha_aceita_ou_nao(ator, ines, correio_falso):
-    """FR-12544, FR-12545: o desfecho e a classe, sem endereço e sem resposta do servidor."""
+    """FR-12644, FR-12645: o desfecho e a classe, sem endereço e sem resposta do servidor."""
     correio_falso()
     aceita = mensagem_de_teste.enviar(ator, correlation_id="c-1")
     correio_falso(aceita_o_remetente=False)
@@ -132,7 +132,7 @@ def test_cada_mensagem_grava_um_evento_na_trilha_aceita_ou_nao(ator, ines, corre
 
 
 def test_sem_email_na_entrada_institucional_nao_ha_teste(correio_falso):
-    """FR-12538: a página diz por quê, e não oferece digitar um endereço."""
+    """FR-12638: a página diz por quê, e não oferece digitar um endereço."""
     correio_falso()
     sem_email = ator_de(administradora("caio", nome="Caio Institucional", email=""))
 
@@ -149,7 +149,7 @@ def test_sem_email_na_entrada_institucional_nao_ha_teste(correio_falso):
 
 
 def test_onde_o_correio_nao_entrega_o_teste_nao_e_enviado(ator):
-    """FR-12539: o mecanismo da suíte guarda a mensagem na memória e não a entrega a ninguém."""
+    """FR-12639: o mecanismo da suíte guarda a mensagem na memória e não a entrega a ninguém."""
     assert mensagem_de_teste.correio_entrega() is False
     assert mensagem_de_teste.conferir(ator)["recusa"].code == mensagem_de_teste.CORREIO_NAO_ENTREGA
 
@@ -165,7 +165,7 @@ def test_onde_o_correio_nao_entrega_o_teste_nao_e_enviado(ator):
 
 
 def test_a_quarta_da_hora_e_recusada_e_diz_quando_a_proxima_pode_sair(ator, ines, correio_falso):
-    """FR-12540, SC-6110: três por hora, para o sistema inteiro, aceitas ou não."""
+    """FR-12640, SC-6210: três por hora, para o sistema inteiro, aceitas ou não."""
     servidor = correio_falso()
     bia = administradora("bia", nome="Bia Institucional", email="bia@exemplo.test")
     mais_antiga = gravar_mensagem(bia, ha=timedelta(minutes=50))
@@ -219,7 +219,7 @@ def test_a_tentativa_e_gravada_antes_do_envio_como_nao_aceita(ator, correio_fals
 @so_no_postgresql
 @pytest.mark.django_db(transaction=True)
 def test_duas_confirmacoes_simultaneas_nao_furam_o_limite(correio_falso):
-    """D-008, FR-12540: com duas já contadas, de duas simultâneas só uma sai."""
+    """D-008, FR-12640: com duas já contadas, de duas simultâneas só uma sai."""
     correio_falso()
     ines = administradora()
     ator = ator_de(ines)
@@ -262,7 +262,7 @@ def test_duas_confirmacoes_simultaneas_nao_furam_o_limite(correio_falso):
     ],
 )
 def test_a_recusa_do_servidor_e_guardada_pela_classe(ator, correio_falso, logs, opcoes, classe):
-    """FR-12544, FR-12563: a classe na tela e no registro; nada do que o servidor respondeu."""
+    """FR-12644, FR-12663: a classe na tela e no registro; nada do que o servidor respondeu."""
     correio_falso(**opcoes)
 
     mensagem = mensagem_de_teste.enviar(ator)
@@ -299,7 +299,7 @@ def test_a_porta_fechada_e_o_tempo_esgotado_tem_classe_propria(
 def test_o_tempo_limite_do_envio_e_o_do_teste_e_nao_o_dos_avisos(
     ator, correio_falso, settings, monkeypatch
 ):
-    """FR-12542, D-006: dez segundos, e não os vinte do envio aos candidatos."""
+    """FR-12642, D-006: dez segundos, e não os vinte do envio aos candidatos."""
     correio_falso()
     settings.EMAIL_TIMEOUT = 20
     original = mensagem_de_teste.get_connection
@@ -319,7 +319,7 @@ def test_o_tempo_limite_do_envio_e_o_do_teste_e_nao_o_dos_avisos(
 
 
 def test_quem_pediu_informa_o_recebimento_e_pode_informar_de_novo(ator, ines):
-    """FR-12547, FR-12548: vale o último, e cada registro grava um evento na trilha."""
+    """FR-12647, FR-12648: vale o último, e cada registro grava um evento na trilha."""
     mensagem = gravar_mensagem(ines, ha=timedelta(hours=2))
 
     mensagem_de_teste.informar_recebimento(ator, mensagem.id, degraus.NAO_CHEGOU)
@@ -342,7 +342,7 @@ def test_quem_pediu_informa_o_recebimento_e_pode_informar_de_novo(ator, ines):
 
 
 def test_so_quem_pediu_informa(ines):
-    """FR-12547: a outra Administradora institucional tem a permissão, e não tem a mensagem."""
+    """FR-12647: a outra Administradora institucional tem a permissão, e não tem a mensagem."""
     mensagem = gravar_mensagem(ines)
     bia = ator_de(administradora("bia", nome="Bia Institucional", email="bia@exemplo.test"))
 
@@ -356,7 +356,7 @@ def test_so_quem_pediu_informa(ines):
 
 
 def test_so_de_mensagem_aceita_e_so_enquanto_o_teste_vale(ator, ines):
-    """FR-12546, FR-12547: a mensagem demorou mais de sete dias — o teste não vale mais."""
+    """FR-12646, FR-12647: a mensagem demorou mais de sete dias — o teste não vale mais."""
     recusada = gravar_mensagem(ines, envio=degraus.NAO_ACEITA, recusa=degraus.CONEXAO)
     vencida = gravar_mensagem(ines, ha=limites.VALIDADE_DO_TESTE + timedelta(minutes=1))
 

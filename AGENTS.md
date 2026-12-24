@@ -277,7 +277,7 @@ a tabela e o código mudam no mesmo commit. As duas tabelas do app **não** são
 contam no `M`. Os scripts `ps-*` e as unidades do systemd moram em `implantacao/`, e o manual aponta
 para eles: mudou um, mude o outro.
 
-**A página do diagnóstico (223) só abre na entrada institucional, e a mensagem de teste é a décima
+**A página do diagnóstico (224) só abre na entrada institucional, e a mensagem de teste é a décima
 terceira situação de envio.** "Diagnóstico do ambiente" fica na gestão, ao lado de Unidades e do
 Assistente do Edital, com a permissão `ambiente:diagnosticar` do Administrador institucional; com o
 seletor de identidade a página recusa, e o caso de uso recusa de novo — os gestos pedem uma pessoa

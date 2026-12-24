@@ -34,7 +34,7 @@ def _vencido(resultado, agora):
 
 
 def _nunca_executada(verificacao):
-    """A verificação do catálogo sem resultado em execução nenhuma (223, FR-12518).
+    """A verificação do catálogo sem resultado em execução nenhuma (224, FR-12618).
 
     Só acontece antes da primeira verificação completa: a contínua não roda as três verificações
     pesadas. **Ausente, ela não pesava no veredito** — e a leitura dizia "pronto" de um ambiente

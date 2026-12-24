@@ -8,12 +8,12 @@ que a `222` grava.
 
 ## 1. `MensagemDeTeste`
 
-Uma linha por mensagem de teste pedida (FR-12544, FR-12547).
+Uma linha por mensagem de teste pedida (FR-12644, FR-12647).
 
 | Campo | Tipo | Regra |
 |---|---|---|
 | `id` | UUID | chave |
-| `autor` | referência a pessoa | quem pediu. É também o único destinatário (FR-12537) |
+| `autor` | referência a pessoa | quem pediu. É também o único destinatário (FR-12637) |
 | `pedida_em` | instante | índice, decrescente. É a data do envio e o início da validade |
 | `referencia` | texto, 8 caracteres | o que a mensagem e a página mostram, para a pessoa reconhecer o teste. Não é segredo |
 | `envio` | texto | `aceita` ou `nao-aceita` |
@@ -27,7 +27,7 @@ Uma linha por mensagem de teste pedida (FR-12544, FR-12547).
 - `recusa` preenchida exige `envio = nao-aceita`, e o contrário.
 - `recebimento` preenchido exige `envio = aceita` e `recebimento_em` preenchido.
 
-**O que a tabela não guarda:** o endereço de destino (FR-12550), o texto da mensagem, a resposta
+**O que a tabela não guarda:** o endereço de destino (FR-12650), o texto da mensagem, a resposta
 crua do servidor de correio (D-006).
 
 **Regras de gravação.**
@@ -35,13 +35,13 @@ crua do servidor de correio (D-006).
 - A linha é gravada **antes** do envio, sob a trava do limite, com `envio = nao-aceita` e a recusa
   `outra`, e atualizada com o desfecho real depois da resposta do servidor (D-008). Um processo que
   morra no meio deixa uma tentativa contada e não aceita, que é o lado seguro.
-- O recebimento atualiza a linha no lugar. Cada registro grava um evento na trilha (FR-12548).
+- O recebimento atualiza a linha no lugar. Cada registro grava um evento na trilha (FR-12648).
 
-**Retenção.** A limpeza da `222` apaga as linhas com `pedida_em` anterior a 90 dias (FR-12560).
+**Retenção.** A limpeza da `222` apaga as linhas com `pedida_em` anterior a 90 dias (FR-12660).
 
 ## 2. A situação dos degraus três e quatro
 
-Derivada da **mensagem mais recente dentro da validade** de 7 dias (FR-12535, FR-12546). Não é
+Derivada da **mensagem mais recente dentro da validade** de 7 dias (FR-12635, FR-12646). Não é
 guardada.
 
 | Estado | Degrau 3 — aceita pelo servidor | Degrau 4 — recebimento confirmado |
@@ -61,8 +61,8 @@ falha: é o estado de agora.
 
 | Regra | Consulta | Valor |
 |---|---|---|
-| Limite de mensagens de teste (FR-12540) | linhas de `MensagemDeTeste` com `pedida_em` na última hora, de qualquer autor, aceitas ou não | 3 |
-| Intervalo entre verificações pedidas (FR-12527) | a `ExecucaoDoDiagnostico` mais recente com `origem = pessoa` | 5 minutos |
+| Limite de mensagens de teste (FR-12640) | linhas de `MensagemDeTeste` com `pedida_em` na última hora, de qualquer autor, aceitas ou não | 3 |
+| Intervalo entre verificações pedidas (FR-12627) | a `ExecucaoDoDiagnostico` mais recente com `origem = pessoa` | 5 minutos |
 
 As duas contagens são feitas sob trava consultiva de transação (D-008). Os valores são constantes
 do código, ao lado das tolerâncias da `222`.
@@ -96,9 +96,9 @@ Nenhum detalhe leva endereço de e-mail, evidência de verificação nem endere�
 |---|---|---|---|
 | `ambiente:diagnosticar` | Administrador institucional | institucional | `seguranca/acessos.py`, na lista do papel |
 
-Nenhum papel novo, nenhuma tabela de acesso nova (FR-12500).
+Nenhum papel novo, nenhuma tabela de acesso nova (FR-12600).
 
 ## 7. Configuração nova
 
 Nenhuma variável de ambiente. A página não tem chave que a ligue ou desligue: quem a abre é quem tem
-a permissão, e a permissão só chega com a autorização expressa (FR-12501).
+a permissão, e a permissão só chega com a autorização expressa (FR-12601).

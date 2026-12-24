@@ -4,6 +4,12 @@
 
 **Created**: 2026-12-24
 
+**Renumerada em 24/12/2026, de `223` para `224`.** Nasceu como `223`, numa branch que não via a
+`main`; no mesmo dia a `main` recebeu a `223` da vaga única por pessoa no curso (#733), com os
+mesmos identificadores. Esta, que chegou depois, mudou: o número da pasta e as três faixas, cada uma
+cem adiante (`FR-126xx`, `SC-62xx`, `UX-39xx`). Nenhum requisito mudou de texto. Os commits
+anteriores à renumeração dizem `223` no título.
+
 **Status**: Especificada a partir do
 [parecer do usuário](../../doc/decisao-diagnostico-do-ambiente-2026-12-24.md) sobre a
 [auditoria de prontidão para produção](../../doc/auditoria-prontidao-para-producao-2026-12-24.md), os
@@ -20,10 +26,10 @@ monitoramento. Esta é a página que o Administrador institucional abre. Ela **l
 calcula, e acrescenta três gestos de pessoa: pedir a verificação completa, enviar uma mensagem de
 teste à própria caixa e informar se ela chegou.
 
-> **Faixa de identificadores.** Esta spec abre em **FR-12500**, **SC-6100** e **UX-3800**. O teto
+> **Faixa de identificadores.** Esta spec abre em **FR-12600**, **SC-6200** e **UX-3900**. O teto
 > medido em 24/12/2026, em todas as worktrees da máquina e em todas as branches, era o último
 > requisito e o último critério da `222` e a diretriz três mil setecentos e cinquenta e dois, de uma
-> spec ainda sem merge. A faixa abre na centena seguinte. O número `223` é o primeiro livre: as
+> spec ainda sem merge. A faixa abre na centena seguinte. O número `224` é o primeiro livre: as
 > pastas `218` a `221` existem em outras worktrees, e a `222` é a base desta.
 >
 > **Como esta spec cita outras.** Um requisito de outra feature é citado pelo identificador e pela
@@ -299,225 +305,225 @@ certo, e limitada.
 
 #### Quem acessa
 
-- **FR-12500**: O acesso a tudo desta feature DEVE depender de uma permissão nova e distinta,
+- **FR-12600**: O acesso a tudo desta feature DEVE depender de uma permissão nova e distinta,
   `ambiente:diagnosticar`, acrescentada ao papel Administrador institucional. Nenhum papel novo é
   criado, e a permissão não é dada a nenhum outro papel.
-- **FR-12501**: A ampliação do papel NÃO PODE chegar em silêncio a quem já o exerce. Antes do
+- **FR-12601**: A ampliação do papel NÃO PODE chegar em silêncio a quem já o exerce. Antes do
   deploy, a implantação identifica quem tem o papel e registra a autorização expressa do usuário,
   como na `110`, na `170` e na `188`.
-- **FR-12502**: Toda operação desta feature DEVE conferir, no caso de uso, a permissão **e** o
+- **FR-12602**: Toda operação desta feature DEVE conferir, no caso de uso, a permissão **e** o
   escopo institucional. A tela é a segunda barreira, e não a primeira.
-- **FR-12503**: A sessão de demonstração DEVE ser recusada antes de qualquer leitura, em todas as
+- **FR-12603**: A sessão de demonstração DEVE ser recusada antes de qualquer leitura, em todas as
   rotas, com a explicação de que a página é da entrada institucional.
-- **FR-12504**: O item "Diagnóstico do ambiente" DEVE aparecer na barra da gestão ao lado de
+- **FR-12604**: O item "Diagnóstico do ambiente" DEVE aparecer na barra da gestão ao lado de
   "Unidades" e de "Assistente do Edital", e só para quem tem a permissão.
-- **FR-12505**: Quem não tem a permissão DEVE receber a mesma recusa das páginas vizinhas, sem
+- **FR-12605**: Quem não tem a permissão DEVE receber a mesma recusa das páginas vizinhas, sem
   veredito, sem nome de verificação e sem endereço de serviço. Nenhuma outra tela do GPS PODE expor
   o resultado do diagnóstico.
 
 #### A página só lê
 
-- **FR-12506**: Abrir a página NÃO PODE executar verificação, enviar mensagem, gravar registro nem
+- **FR-12606**: Abrir a página NÃO PODE executar verificação, enviar mensagem, gravar registro nem
   gravar evento na trilha.
-- **FR-12507**: A página DEVE mostrar a leitura consolidada da `222`. Ela NÃO refaz o veredito nem a
+- **FR-12607**: A página DEVE mostrar a leitura consolidada da `222`. Ela NÃO refaz o veredito nem a
   situação das capacidades (`FR-12452` da `222`). O que pesa no veredito e o que determina cada
   capacidade saem da mesma consolidação, e não de uma conta da tela.
-- **FR-12508**: Nenhum valor de configuração PODE ser editado por esta feature. Segredo aparece só
+- **FR-12608**: Nenhum valor de configuração PODE ser editado por esta feature. Segredo aparece só
   como presente ou ausente, e endereço de serviço, só como servidor e porta (`FR-12403` e `FR-12405`
   da `222`).
 
 #### A identificação
 
-- **FR-12509**: A página DEVE identificar, antes de qualquer número: o ambiente, com o endereço
+- **FR-12609**: A página DEVE identificar, antes de qualquer número: o ambiente, com o endereço
   público do sistema; a versão implantada
   e quando foi construída; o instante da última verificação contínua; e o instante da última
   verificação completa, com quem a originou. Quando foi uma pessoa, o nome dela.
-- **FR-12510**: Num ambiente que não é de produção, a página DEVE dizer, junto do veredito, que ele
+- **FR-12610**: Num ambiente que não é de produção, a página DEVE dizer, junto do veredito, que ele
   não vale como prontidão de produção.
-- **FR-12511**: Quando a versão implantada está como "não verificado", a página DEVE dizer isso. Ela
+- **FR-12611**: Quando a versão implantada está como "não verificado", a página DEVE dizer isso. Ela
   não deduz a versão de outra fonte.
 
 #### O veredito
 
-- **FR-12512**: A página DEVE mostrar o veredito pelo nome e nomear o que pesa nele: cada
+- **FR-12612**: A página DEVE mostrar o veredito pelo nome e nomear o que pesa nele: cada
   verificação crítica em falha; cada verificação crítica sem evidência; e, em "pronto com
   ressalvas", cada ressalva.
-- **FR-12513**: A quantidade de verificações em cada situação PODE aparecer, como informação, abaixo
+- **FR-12613**: A quantidade de verificações em cada situação PODE aparecer, como informação, abaixo
   do veredito. Ela NUNCA é apresentada como a conclusão. Com uma falha crítica, a página DEVE dizer
   que as verificações operacionais não mudam o resultado.
-- **FR-12514**: Sem nenhuma execução registrada, o veredito mostrado é "não comprovado", e a página
+- **FR-12614**: Sem nenhuma execução registrada, o veredito mostrado é "não comprovado", e a página
   DEVE dizer que nada foi verificado ainda.
 
 #### As oito capacidades
 
-- **FR-12515**: A página DEVE mostrar as oito capacidades da `222` antes do detalhe técnico, sempre
+- **FR-12615**: A página DEVE mostrar as oito capacidades da `222` antes do detalhe técnico, sempre
   as oito, na mesma ordem, cada uma com a situação.
-- **FR-12516**: A declaração da `FR-12451` da `222` DEVE acompanhar as capacidades: a situação
+- **FR-12616**: A declaração da `FR-12451` da `222` DEVE acompanhar as capacidades: a situação
   representa a evidência técnica disponível, e não a certificação de um fluxo funcional completo.
-- **FR-12517**: Cada capacidade fora de "operacional" DEVE dizer quais verificações a determinam e
+- **FR-12617**: Cada capacidade fora de "operacional" DEVE dizer quais verificações a determinam e
   levar à linha de cada uma.
 
 #### O detalhe técnico
 
-- **FR-12518**: Abaixo das capacidades, a página DEVE trazer todas as verificações do catálogo da
+- **FR-12618**: Abaixo das capacidades, a página DEVE trazer todas as verificações do catálogo da
   `222`, por grupo, na ordem da saída do comando. Nenhuma é omitida, nem a que "não se aplica".
-- **FR-12519**: Cada linha DEVE trazer o nome, a situação, a evidência e o instante do resultado. A
+- **FR-12619**: Cada linha DEVE trazer o nome, a situação, a evidência e o instante do resultado. A
   criticidade aparece na linha quando é crítica.
-- **FR-12520**: Cada linha fora de "operacional" e de "não se aplica" DEVE dizer o que depende
+- **FR-12620**: Cada linha fora de "operacional" e de "não se aplica" DEVE dizer o que depende
   dela, o que fazer e quem responde, com os textos do catálogo da `222`.
-- **FR-12521**: A situação DEVE ser uma das seis da `222`, com a palavra sempre escrita. O resultado
+- **FR-12621**: A situação DEVE ser uma das seis da `222`, com a palavra sempre escrita. O resultado
   vencido aparece como "não verificado", com a data do último resultado.
-- **FR-12522**: A página DEVE declarar o que ela não verifica: a entrega de e-mail a todo provedor,
+- **FR-12622**: A página DEVE declarar o que ela não verifica: a entrega de e-mail a todo provedor,
   o comportamento sob carga, o limite de envio do servidor web e o certame inteiro, que se ensaia em
   homologação.
 
 #### As evidências da infraestrutura
 
-- **FR-12523**: As evidências da infraestrutura DEVEM ficar em seção própria, marcada como
+- **FR-12623**: As evidências da infraestrutura DEVEM ficar em seção própria, marcada como
   fornecidas pela infraestrutura, separada do que o GPS verificou, com a coluna de quem responde.
-- **FR-12524**: Sem evidência confiável, a linha DEVE estar como "não verificado", com o motivo e
+- **FR-12624**: Sem evidência confiável, a linha DEVE estar como "não verificado", com o motivo e
   com quem deve fornecê-la. A página NÃO oferece registrar evidência, executar backup nem restaurar.
 
 #### Verificar tudo agora
 
-- **FR-12525**: Quem tem a permissão DEVE poder pedir a verificação completa pela página. A execução
+- **FR-12625**: Quem tem a permissão DEVE poder pedir a verificação completa pela página. A execução
   é a da `222`, a mesma do comando, registrada com origem "pessoa" e com a pessoa como autora.
-- **FR-12526**: Junto do pedido, a página DEVE dizer o que a verificação faz, o que não faz e quanto
+- **FR-12626**: Junto do pedido, a página DEVE dizer o que a verificação faz, o que não faz e quanto
   demora: não envia mensagem, não grava dado de certame e leva até 30 segundos.
-- **FR-12527**: Entre duas execuções pedidas pela página DEVE haver um intervalo mínimo de 5
+- **FR-12627**: Entre duas execuções pedidas pela página DEVE haver um intervalo mínimo de 5
   minutos, para o sistema inteiro, contado no registro das execuções. O pedido dentro do intervalo
   não executa, e a página diz quando poderá ser feito.
-- **FR-12528**: Com outra execução em curso, o pedido NÃO executa nem espera. A página diz que há
+- **FR-12628**: Com outra execução em curso, o pedido NÃO executa nem espera. A página diz que há
   uma verificação em curso.
-- **FR-12529**: Cada execução pedida por pessoa DEVE gravar um evento na trilha de auditoria, com a
+- **FR-12629**: Cada execução pedida por pessoa DEVE gravar um evento na trilha de auditoria, com a
   autora, o instante e o veredito. O pedido recusado não grava evento.
-- **FR-12530**: Depois da execução, a página DEVE mostrar o resultado novo. A execução que não pôde
+- **FR-12630**: Depois da execução, a página DEVE mostrar o resultado novo. A execução que não pôde
   rodar é dita como tal, com o motivo, e o resultado anterior NUNCA é apresentado como novo.
-- **FR-12531**: A verificação só acontece por gesto explícito. Abrir, recarregar ou voltar à página
+- **FR-12631**: A verificação só acontece por gesto explícito. Abrir, recarregar ou voltar à página
   NÃO PODE repeti-la.
 
 #### Os cinco degraus da comunicação
 
-- **FR-12532**: A página DEVE apresentar a comunicação por e-mail em cinco degraus, nesta ordem:
+- **FR-12632**: A página DEVE apresentar a comunicação por e-mail em cinco degraus, nesta ordem:
   **configurado**; **conexão e autenticação**; **mensagem aceita pelo servidor**; **recebimento
   confirmado**; e **entrada do candidato concluída**.
-- **FR-12533**: Cada degrau DEVE trazer a situação, a evidência e o instante, e a página DEVE dizer
+- **FR-12633**: Cada degrau DEVE trazer a situação, a evidência e o instante, e a página DEVE dizer
   que um degrau não prova o seguinte.
-- **FR-12534**: O primeiro, o segundo e o quinto degraus são os resultados da `222`: a configuração
+- **FR-12634**: O primeiro, o segundo e o quinto degraus são os resultados da `222`: a configuração
   do correio, a conexão e a conta, e a entrada dos candidatos, com os números de pedidos, de aceitos
   pelo servidor e de entradas concluídas. A página os mostra sem copiar regra nem refazer conta.
-- **FR-12535**: O terceiro e o quarto degraus são a mensagem de teste, e a situação deles é:
+- **FR-12635**: O terceiro e o quarto degraus são a mensagem de teste, e a situação deles é:
 
   | Degrau | Operacional | Atenção | Falha | Não configurado | Não verificado |
   |---|---|---|---|---|---|
   | Mensagem aceita pelo servidor | o último teste válido foi aceito | — | o último teste válido não foi aceito | o correio do ambiente não entrega mensagem | nenhum teste válido |
   | Recebimento confirmado | quem pediu informou que chegou à caixa de entrada | informou que chegou ao lixo eletrônico | informou que não chegou | — | nenhum teste aceito e válido, ou aceito e sem recebimento informado |
 
-- **FR-12536**: O terceiro e o quarto degraus NÃO entram no veredito nem nas capacidades. A página
+- **FR-12636**: O terceiro e o quarto degraus NÃO entram no veredito nem nas capacidades. A página
   DEVE dizer isso junto deles. Quando um dos dois está em falha, a página DEVE dizê-lo também junto
   do veredito, como ressalva que o veredito não considera.
 
 #### A mensagem de teste
 
-- **FR-12537**: O destinatário da mensagem de teste é, sempre e só, o e-mail da entrada
+- **FR-12637**: O destinatário da mensagem de teste é, sempre e só, o e-mail da entrada
   institucional de quem a pede. Não há campo para digitar endereço, e um endereço que chegue na
   requisição é ignorado.
-- **FR-12538**: Sem e-mail na entrada institucional de quem pede, a mensagem NÃO é enviada, e a
+- **FR-12638**: Sem e-mail na entrada institucional de quem pede, a mensagem NÃO é enviada, e a
   página diz por quê.
-- **FR-12539**: Quando o correio do ambiente não entrega mensagem, o teste NÃO é oferecido, e o
+- **FR-12639**: Quando o correio do ambiente não entrega mensagem, o teste NÃO é oferecido, e o
   terceiro degrau fica como "não configurado".
-- **FR-12540**: O limite é de 3 mensagens de teste por hora, para o sistema inteiro, contado no
+- **FR-12640**: O limite é de 3 mensagens de teste por hora, para o sistema inteiro, contado no
   banco. A recusa por limite diz quando a próxima poderá sair.
-- **FR-12541**: Antes do envio, uma confirmação DEVE mostrar o destinatário, o remetente, o assunto,
+- **FR-12641**: Antes do envio, uma confirmação DEVE mostrar o destinatário, o remetente, o assunto,
   o limite e quantas restam, e o que vai e o que não vai acontecer. O envio só acontece depois dela.
-- **FR-12542**: A mensagem de teste DEVE ser enviada diretamente, fora da fila dos avisos, a um
+- **FR-12642**: A mensagem de teste DEVE ser enviada diretamente, fora da fila dos avisos, a um
   único destinatário, sem cópia, com tempo-limite. Ela NUNCA vai a candidato.
-- **FR-12543**: A mensagem DEVE identificar o sistema e o ambiente, dizer que é um teste pedido pela
+- **FR-12643**: A mensagem DEVE identificar o sistema e o ambiente, dizer que é um teste pedido pela
   própria pessoa, trazer o instante e uma referência que a página também mostra, e pedir que ela
   volte e informe o recebimento. Ela NÃO PODE conter link que autentica, segredo, dado de candidato
   nem o resultado do diagnóstico.
-- **FR-12544**: O desfecho do envio DEVE ficar registrado e ser mostrado na hora: aceita pelo
+- **FR-12644**: O desfecho do envio DEVE ficar registrado e ser mostrado na hora: aceita pelo
   servidor, ou não aceita, com a classe da recusa e sem segredo.
-- **FR-12545**: Cada mensagem de teste DEVE gravar um evento na trilha de auditoria, com a autora, o
+- **FR-12645**: Cada mensagem de teste DEVE gravar um evento na trilha de auditoria, com a autora, o
   instante e o desfecho, aceita ou não.
-- **FR-12546**: Um teste vale por 7 dias a contar do envio. Vencido, o terceiro e o quarto degraus
+- **FR-12646**: Um teste vale por 7 dias a contar do envio. Vencido, o terceiro e o quarto degraus
   voltam a "não verificado", com a data do último teste.
-- **FR-12547**: O recebimento só pode ser informado por quem pediu a mensagem, só de mensagem aceita
+- **FR-12647**: O recebimento só pode ser informado por quem pediu a mensagem, só de mensagem aceita
   e só enquanto o teste vale. As respostas são três: chegou à caixa de entrada; chegou ao lixo
   eletrônico; não chegou.
-- **FR-12548**: O recebimento PODE ser informado de novo enquanto o teste vale. Vale o último, e
+- **FR-12648**: O recebimento PODE ser informado de novo enquanto o teste vale. Vale o último, e
   cada registro grava um evento na trilha.
-- **FR-12549**: A página DEVE dizer, junto do terceiro degrau, que aceita não é entregue; e, junto
+- **FR-12649**: A página DEVE dizer, junto do terceiro degrau, que aceita não é entregue; e, junto
   do quarto, que a caixa institucional não prova a entrega a outros provedores.
-- **FR-12550**: O registro da mensagem de teste NÃO guarda o endereço de destino. Guarda quem pediu.
+- **FR-12650**: O registro da mensagem de teste NÃO guarda o endereço de destino. Guarda quem pediu.
 
 #### O relatório
 
-- **FR-12551**: *Retirado em 24/12/2026, com o relatório em PDF (`Q-PAG-4`). O número fica reservado.*
-- **FR-12552**: *Retirado em 24/12/2026, com o relatório em PDF (`Q-PAG-4`). O número fica reservado.*
-- **FR-12553**: *Retirado em 24/12/2026, com o relatório em PDF (`Q-PAG-4`). O número fica reservado.*
-- **FR-12554**: *Retirado em 24/12/2026, com o relatório em PDF (`Q-PAG-4`). O número fica reservado.*
-- **FR-12555**: *Retirado em 24/12/2026, com o relatório em PDF (`Q-PAG-4`). O número fica reservado.*
-- **FR-12556**: *Retirado em 24/12/2026, com o relatório em PDF (`Q-PAG-4`). O número fica reservado.*
+- **FR-12651**: *Retirado em 24/12/2026, com o relatório em PDF (`Q-PAG-4`). O número fica reservado.*
+- **FR-12652**: *Retirado em 24/12/2026, com o relatório em PDF (`Q-PAG-4`). O número fica reservado.*
+- **FR-12653**: *Retirado em 24/12/2026, com o relatório em PDF (`Q-PAG-4`). O número fica reservado.*
+- **FR-12654**: *Retirado em 24/12/2026, com o relatório em PDF (`Q-PAG-4`). O número fica reservado.*
+- **FR-12655**: *Retirado em 24/12/2026, com o relatório em PDF (`Q-PAG-4`). O número fica reservado.*
+- **FR-12656**: *Retirado em 24/12/2026, com o relatório em PDF (`Q-PAG-4`). O número fica reservado.*
 
 #### O histórico
 
-- **FR-12557**: A página DEVE trazer um histórico com os 20 fatos mais recentes dos últimos 90 dias,
+- **FR-12657**: A página DEVE trazer um histórico com os 20 fatos mais recentes dos últimos 90 dias,
   de quatro espécies: verificação completa; mudança de veredito da verificação contínua; mensagem de
   teste; e recebimento informado.
-- **FR-12558**: Cada linha DEVE dizer quando, o quê, quem e o resultado. "Quem" é o nome da pessoa,
+- **FR-12658**: Cada linha DEVE dizer quando, o quê, quem e o resultado. "Quem" é o nome da pessoa,
   quando foi uma pessoa; "servidor", quando foi a rotina; e "comando", quando foi quem implanta.
-- **FR-12559**: O histórico NÃO é série histórica: não tem gráfico, filtro nem exportação própria.
+- **FR-12659**: O histórico NÃO é série histórica: não tem gráfico, filtro nem exportação própria.
 
 #### Registro, retenção e a norma das mensagens
 
-- **FR-12560**: O registro das mensagens de teste é dado operacional, como o das execuções da `222`:
+- **FR-12660**: O registro das mensagens de teste é dado operacional, como o das execuções da `222`:
   é guardado por 90 dias e apagado pela mesma limpeza. Os eventos da trilha de auditoria ficam.
-- **FR-12561**: A mensagem de teste é a **décima terceira** situação da `FR-084` da `010`, revisada
+- **FR-12661**: A mensagem de teste é a **décima terceira** situação da `FR-084` da `010`, revisada
   por esta feature em 2026-12-24, com vigência na implementação. A lista conferida pela suíte DEVE
   ganhar a situação no mesmo commit do código que envia.
 
 #### Isolamento
 
-- **FR-12562**: Nenhuma operação desta feature PODE criar, alterar ou excluir Processo, Edital,
+- **FR-12662**: Nenhuma operação desta feature PODE criar, alterar ou excluir Processo, Edital,
   inscrição, documento, publicação, convocação ou aviso, nem entrar em indicador, painel ou
   relatório de certame. Nenhum candidato recebe mensagem por ela.
-- **FR-12563**: Nenhuma tela, mensagem, evento de trilha ou log desta feature PODE conter
+- **FR-12663**: Nenhuma tela, mensagem, evento de trilha ou log desta feature PODE conter
   senha, credencial, chave ou o conteúdo de arquivo de segredo, nem dado pessoal de candidato.
 
 ### Diretrizes de interface
 
-- **UX-3800**: O veredito DEVE ser a primeira coisa depois do título, em palavras, com o que pesa
+- **UX-3900**: O veredito DEVE ser a primeira coisa depois do título, em palavras, com o que pesa
   nomeado. A contagem por situação é uma linha de texto, abaixo.
-- **UX-3801**: A situação DEVE vir sempre escrita. A cor nunca é o único sinal. "Não verificado" e
+- **UX-3901**: A situação DEVE vir sempre escrita. A cor nunca é o único sinal. "Não verificado" e
   "não se aplica" são neutros: verde só para o que foi verificado e está operacional.
-- **UX-3802**: As oito capacidades DEVEM vir antes do detalhe, em cartões iguais, com a declaração
+- **UX-3902**: As oito capacidades DEVEM vir antes do detalhe, em cartões iguais, com a declaração
   logo abaixo: quatro por linha na tela larga, dois na média e um no celular, sempre em linhas
   cheias.
-- **UX-3803**: A criticidade DEVE aparecer na linha só quando é crítica: é a marca que explica por
+- **UX-3903**: A criticidade DEVE aparecer na linha só quando é crítica: é a marca que explica por
   que uma linha sozinha muda o veredito.
-- **UX-3804**: "O que depende disso" DEVE estar em palavras da operação do GPS, e não do
+- **UX-3904**: "O que depende disso" DEVE estar em palavras da operação do GPS, e não do
   componente. Comando de servidor só aparece dentro de "o que fazer", marcado como código.
-- **UX-3805**: A seção da infraestrutura DEVE se distinguir à vista das verificações do GPS, com o
+- **UX-3905**: A seção da infraestrutura DEVE se distinguir à vista das verificações do GPS, com o
   aviso de origem antes da tabela.
-- **UX-3806**: Os cinco degraus DEVEM ser lidos como uma sequência numerada, de cima para baixo, com
+- **UX-3906**: Os cinco degraus DEVEM ser lidos como uma sequência numerada, de cima para baixo, com
   a frase de que um degrau não prova o seguinte antes do primeiro.
-- **UX-3807**: A confirmação da mensagem de teste DEVE mostrar a consequência antes do botão, e
+- **UX-3907**: A confirmação da mensagem de teste DEVE mostrar a consequência antes do botão, e
   oferecer o caminho de volta sem enviar, como a confirmação da `110`.
-- **UX-3808**: Todo gesto DEVE ter resposta visível e anunciada: verificação concluída, verificação
+- **UX-3908**: Todo gesto DEVE ter resposta visível e anunciada: verificação concluída, verificação
   recusada e por quê, mensagem aceita ou não, recebimento registrado.
-- **UX-3809**: O pedido da verificação completa DEVE dizer, antes do clique, quanto demora, e um
+- **UX-3909**: O pedido da verificação completa DEVE dizer, antes do clique, quanto demora, e um
   segundo clique durante a espera NÃO PODE produzir segunda execução nem erro confuso.
-- **UX-3810**: A 375 px a página NÃO rola na horizontal. O veredito, a identificação, as
+- **UX-3910**: A 375 px a página NÃO rola na horizontal. O veredito, a identificação, as
   capacidades, os degraus e as confirmações se leem sem rolagem lateral; as tabelas de detalhe rolam
   dentro da própria caixa, como as demais da gestão.
-- **UX-3811**: Todo estilo e todo script DEVEM estar em arquivo. Nada embutido na página, que a
+- **UX-3911**: Todo estilo e todo script DEVEM estar em arquivo. Nada embutido na página, que a
   política de conteúdo recusa em silêncio.
-- **UX-3812**: Os instantes DEVEM estar na hora de Brasília, com a data. A idade ("há 42 minutos")
+- **UX-3912**: Os instantes DEVEM estar na hora de Brasília, com a data. A idade ("há 42 minutos")
   acompanha, quando é ela que decide a situação.
-- **UX-3813**: Sem execução registrada, sem histórico e sem teste, a página DEVE dizer o que falta e
+- **UX-3913**: Sem execução registrada, sem histórico e sem teste, a página DEVE dizer o que falta e
   qual é o primeiro passo, em vez de mostrar tabela vazia.
-- **UX-3814**: As tabelas DEVEM ter nome acessível e cabeçalho de linha e de coluna; os cartões das
+- **UX-3914**: As tabelas DEVEM ter nome acessível e cabeçalho de linha e de coluna; os cartões das
   capacidades e os degraus DEVEM ser listas; e toda ação DEVE ser alcançável pelo teclado.
 
 ### Limites desta spec
@@ -549,29 +555,29 @@ certo, e limitada.
 
 ### Measurable Outcomes
 
-- **SC-6100**: Diante de um ambiente comprometido, quem exerce o papel chega em menos de um minuto,
+- **SC-6200**: Diante de um ambiente comprometido, quem exerce o papel chega em menos de um minuto,
   só pela página, a qual capacidade está comprometida, o que fazer e quem responde.
-- **SC-6101**: Depois de cem aberturas da página, não há execução nova, mensagem enviada nem evento
+- **SC-6201**: Depois de cem aberturas da página, não há execução nova, mensagem enviada nem evento
   na trilha, e as tabelas do certame são idênticas às de antes.
-- **SC-6102**: Em 100% das combinações da tabela de casos da consolidação da `222`, o veredito e as
+- **SC-6202**: Em 100% das combinações da tabela de casos da consolidação da `222`, o veredito e as
   oito capacidades mostrados na página são os que o comando mostra para a mesma
   leitura.
-- **SC-6103**: Um teste com valores-sentinela de senha, credencial, chave, CPF, nome e e-mail de
+- **SC-6203**: Um teste com valores-sentinela de senha, credencial, chave, CPF, nome e e-mail de
   candidato não os encontra em nenhuma tela, mensagem de teste, evento de trilha ou log
   desta feature.
-- **SC-6104**: 100% das mensagens de teste vão só ao e-mail institucional de quem pediu, inclusive
+- **SC-6204**: 100% das mensagens de teste vão só ao e-mail institucional de quem pediu, inclusive
   com a requisição adulterada; e a quarta mensagem na mesma hora é recusada em 100% dos casos.
-- **SC-6105**: Na matriz de todos os papéis contra todas as rotas da feature, com e sem sessão de
+- **SC-6205**: Na matriz de todos os papéis contra todas as rotas da feature, com e sem sessão de
   demonstração, 100% dos pedidos sem a permissão ou fora da entrada institucional são recusados sem
   conteúdo.
-- **SC-6106**: *Retirado em 24/12/2026, com o relatório em PDF (`Q-PAG-4`). O número fica reservado.*
-- **SC-6107**: A 375 px, a página não rola na horizontal em nenhum de cinco estados: pronto,
+- **SC-6206**: *Retirado em 24/12/2026, com o relatório em PDF (`Q-PAG-4`). O número fica reservado.*
+- **SC-6207**: A 375 px, a página não rola na horizontal em nenhum de cinco estados: pronto,
   comprometido, sem execução registrada, confirmação da mensagem de teste e recusa.
-- **SC-6108**: A verificação pedida pela página mostra o resultado em até 35 segundos em 95% dos
+- **SC-6208**: A verificação pedida pela página mostra o resultado em até 35 segundos em 95% dos
   casos, e o pedido repetido dentro do intervalo é recusado, sem execução, em 100% deles.
-- **SC-6109**: Cada verificação pedida, cada mensagem de teste e cada recebimento informado
+- **SC-6209**: Cada verificação pedida, cada mensagem de teste e cada recebimento informado
   tem exatamente um evento na trilha de auditoria, com a autora.
-- **SC-6110**: Com o correio conectando, autenticando e recusando a mensagem, o primeiro e o segundo
+- **SC-6210**: Com o correio conectando, autenticando e recusando a mensagem, o primeiro e o segundo
   degraus estão operacionais e o terceiro em falha; e em nenhuma combinação a página mostra o quarto
   ou o quinto como comprovados por causa dos anteriores.
 
@@ -582,14 +588,14 @@ certo, e limitada.
 - **Dado pessoal novo:** a referência a quem pediu a verificação e a mensagem de teste.
   É integrante da equipe, no exercício do papel, e é o que a trilha de auditoria já guarda de todo
   ato. Nenhum dado de candidato.
-- **Minimização:** o registro da mensagem de teste não guarda o endereço de destino (`FR-12550`). As
+- **Minimização:** o registro da mensagem de teste não guarda o endereço de destino (`FR-12650`). As
   verificações sobre pessoas continuam trazendo só
   quantidades, como na `222`.
 - **Finalidade da mensagem:** vai a quem a pediu, na caixa que a instituição lhe deu, e não leva
-  dado de terceiro (`FR-12537`, `FR-12543`).
-- **Segurança:** negar por padrão, com permissão distinta e recusa da demonstração (`FR-12500` a
-  `FR-12505`); nenhum segredo em saída (`FR-12563`).
-- **Retenção:** o registro das mensagens de teste é guardado por 90 dias (`FR-12560`). A trilha de
+  dado de terceiro (`FR-12637`, `FR-12643`).
+- **Segurança:** negar por padrão, com permissão distinta e recusa da demonstração (`FR-12600` a
+  `FR-12605`); nenhum segredo em saída (`FR-12663`).
+- **Retenção:** o registro das mensagens de teste é guardado por 90 dias (`FR-12660`). A trilha de
   auditoria segue a regra dela.
 
 ---
@@ -612,7 +618,7 @@ certo, e limitada.
    prova e o que ela não verifica. Ela entra nas **Novidades do GPS**, com uma nota dirigida a quem
    tem a permissão. Confirmado na `Q-PAG-2`.
 5. **Pede procedimento novo?** Sim, dois, registrados no quickstart e no manual de implantação:
-   - registrar a autorização expressa da permissão nova antes do deploy (`FR-12501`);
+   - registrar a autorização expressa da permissão nova antes do deploy (`FR-12601`);
    - depois de cada ativação, abrir a página, pedir a verificação completa, enviar a mensagem de
      teste e informar o recebimento.
 
@@ -645,7 +651,7 @@ saídas ficam registradas, com o custo de cada uma.
 - **`Q-PAG-1` — A mensagem de teste pesa no veredito?**
   - **(a) Não pesa — confirmada.** Os degraus três e quatro aparecem na página, com a
     frase de que o veredito não os considera, e uma falha deles aparece junto do veredito
-    (`FR-12536`). A `222` não muda. O custo: um correio que conecta e recusa mensagem pode conviver
+    (`FR-12636`). A `222` não muda. O custo: um correio que conecta e recusa mensagem pode conviver
     com o veredito "pronto" até haver pedido de código real.
   - **(b) Entra no catálogo da `222`, como verificação importante.** O veredito passa a ser, no
     máximo, "pronto com ressalvas" sempre que o último teste tiver mais de 7 dias. Pede emendar a
@@ -687,5 +693,5 @@ saídas ficam registradas, com o custo de cada uma.
   ganha uma parte. Não é dado normativo, e a trilha guarda o fato.
 - **Em homologação com configuração de produção, a página diz "produção".** O que distingue os dois
   ambientes na tela é o endereço público do sistema, que acompanha a identificação.
-- **O GPS ainda não está em produção.** Não há quem migrar, e a autorização expressa da `FR-12501` é
+- **O GPS ainda não está em produção.** Não há quem migrar, e a autorização expressa da `FR-12601` é
   o registro de quem tem o papel em homologação.

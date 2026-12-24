@@ -1,10 +1,10 @@
-"""A página, a mensagem, a trilha e o log não dizem segredo nem dado pessoal (223).
+"""A página, a mensagem, a trilha e o log não dizem segredo nem dado pessoal (224).
 
 O mesmo cenário de sentinelas da `222` — segredos plantados no ambiente, dado pessoal plantado no
 banco, com o ambiente bom e com o ambiente quebrado —, agora percorrido **pela tela**: a
 Administradora institucional pede a verificação completa, envia a mensagem de teste e abre a
 página. Nada do que ela vê, recebe ou deixa registrado traz um valor-sentinela
-(FR-12508, FR-12563, SC-6103).
+(FR-12608, FR-12663, SC-6203).
 """
 
 import json
@@ -38,7 +38,7 @@ MENSAGEM = reverse("interface:diagnostico-do-ambiente-mensagem")
 def test_nada_do_que_a_pagina_mostra_envia_ou_registra_traz_sentinela(
     quebrado, settings, tmp_path, client, correio_falso, inscricao_de_maria, logs
 ):
-    """SC-6103: na página, na confirmação, na mensagem, na trilha e no log."""
+    """SC-6203: na página, na confirmação, na mensagem, na trilha e no log."""
     from tests.fixtures.comissao import anexar
 
     documento = anexar(inscricao_de_maria, uuid.uuid4())
@@ -99,10 +99,10 @@ def test_nada_do_que_a_pagina_mostra_envia_ou_registra_traz_sentinela(
         if rotulo == "senha do banco":
             continue  # plantada só como lembrete: a suíte conecta sem senha
         assert valor not in escrito, f"{rotulo} apareceu no que a página escreveu"
-    # O segredo só como presença, e o endereço de serviço só como servidor e porta (FR-12508).
+    # O segredo só como presença, e o endereço de serviço só como servidor e porta (FR-12608).
     assert "senha presente" in pagina.content.decode()
     assert f"127.0.0.1:{servidor.porta}" in pagina.content.decode()
-    # O registro da mensagem e a trilha não guardam o endereço de destino (FR-12550).
+    # O registro da mensagem e a trilha não guardam o endereço de destino (FR-12650).
     assert "ines@exemplo.test" not in json.dumps(
         [eventos, list(MensagemDeTeste.objects.values())], default=str
     )

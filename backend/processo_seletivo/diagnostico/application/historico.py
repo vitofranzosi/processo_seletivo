@@ -1,4 +1,4 @@
-"""O histórico curto da página do diagnóstico (223, FR-12557 a FR-12559, D-012).
+"""O histórico curto da página do diagnóstico (224, FR-12657 a FR-12659, D-012).
 
 Quatro espécies de fato, das três fontes que o diagnóstico tem: as verificações completas; as
 verificações contínuas **cujo veredito difere do da contínua anterior**; e as mensagens de teste,
@@ -9,7 +9,7 @@ uma linha para cada uma encheria o histórico em uma hora e meia, e o que a pess
 quando o veredito mudou. A comparação com a execução anterior é uma função de janela, sobre o
 índice que a `222` já criou.
 
-**Não é série histórica** (FR-12559): vinte fatos, dos últimos 90 dias, sem gráfico, filtro nem
+**Não é série histórica** (FR-12659): vinte fatos, dos últimos 90 dias, sem gráfico, filtro nem
 exportação. O que é mais antigo está na trilha de auditoria.
 
 **Só lê.** Nada daqui grava.
@@ -43,7 +43,7 @@ class Fato:
 
 
 def quem_originou(origem, autor) -> str:
-    """O nome da pessoa, "servidor" para a rotina e "comando" para quem implanta (FR-12558)."""
+    """O nome da pessoa, "servidor" para a rotina e "comando" para quem implanta (FR-12658)."""
     if origem == nomes.DE_PESSOA:
         return nome_legivel(autor)
     return SERVIDOR if origem == nomes.DA_ROTINA else COMANDO

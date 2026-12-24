@@ -15,7 +15,7 @@ Ifes. O roteiro C é onde isso acontece.
 
 ```bash
 cd backend && make lint check
-make test-pg DB_NAME=ps_223
+make test-pg DB_NAME=ps_224
 ```
 
 Durante a implementação, só o que a feature toca: `tests/authorization/test_diagnosticar_ambiente.py`,
@@ -26,15 +26,15 @@ O que a suíte prova, e onde olhar se falhar:
 
 | O quê | Critério |
 |---|---|
-| Abrir a página cem vezes não executa, não envia e não grava | SC-6101 |
-| A página mostra o veredito e as capacidades do comando, na tabela de casos da `222` | SC-6102 |
-| Os valores-sentinela não aparecem em tela, mensagem, trilha nem log | SC-6103 |
-| A mensagem vai só ao e-mail de quem pediu, com a requisição adulterada; a quarta é recusada | SC-6104 |
-| A matriz de papéis contra as rotas, com e sem demonstração | SC-6105 |
-| Cada gesto tem exatamente um evento na trilha | SC-6109 |
-| O correio que conecta e recusa a mensagem: degraus um e dois operacionais, três em falha | SC-6110 |
+| Abrir a página cem vezes não executa, não envia e não grava | SC-6201 |
+| A página mostra o veredito e as capacidades do comando, na tabela de casos da `222` | SC-6202 |
+| Os valores-sentinela não aparecem em tela, mensagem, trilha nem log | SC-6203 |
+| A mensagem vai só ao e-mail de quem pediu, com a requisição adulterada; a quarta é recusada | SC-6204 |
+| A matriz de papéis contra as rotas, com e sem demonstração | SC-6205 |
+| Cada gesto tem exatamente um evento na trilha | SC-6209 |
+| O correio que conecta e recusa a mensagem: degraus um e dois operacionais, três em falha | SC-6210 |
 
-A jornada no navegador, a 1440 px e a 375 px, pede o grupo `navegador` e cobre o `SC-6107`.
+A jornada no navegador, a 1440 px e a 375 px, pede o grupo `navegador` e cobre o `SC-6207`.
 
 ## B — A demonstração local
 
@@ -43,7 +43,7 @@ identidade **desligado**, e o provedor de homologação. Com o seletor ligado, a
 comportamento certo, e é o primeiro passo do roteiro.
 
 ```bash
-cd backend && make preparar DB_NAME=ps_223_demo POSTGRES_DB=ps_223_demo
+cd backend && make preparar DB_NAME=ps_224_demo POSTGRES_DB=ps_224_demo
 ```
 
 1. **A demonstração é recusada.** Com o seletor ligado, entre como Administrador institucional e
@@ -85,11 +85,11 @@ ao telefone. **Onde:** o servidor de homologação, com a mesma release que irá
 roteiro C da `222`.
 
 1. **A leitura, sem ajuda.** A pessoa abre a página e diz, em voz alta, se o ambiente está pronto, o
-   que impede e a quem pedir. É o `SC-6100`: menos de um minuto, sem terminal. Registrar onde ela
+   que impede e a quem pedir. É o `SC-6200`: menos de um minuto, sem terminal. Registrar onde ela
    hesitou.
 2. **A mesma leitura dos dois lados.** A infraestrutura roda o comando da `222`; a pessoa lê a
    página. O veredito, as capacidades e a ordem dos grupos são os mesmos.
-3. **A verificação completa**, pedida pela página. Registrar quanto demorou (`SC-6108`).
+3. **A verificação completa**, pedida pela página. Registrar quanto demorou (`SC-6208`).
 4. **A mensagem de teste, no correio real.** Enviar, achar na caixa institucional, informar o
    recebimento. **Registrar onde ela chegou**: se foi ao lixo eletrônico, é achado para o setor de
    correio antes da entrada em produção.
@@ -109,7 +109,7 @@ com o merge.**
 1. Liste os vínculos vigentes do papel Administrador institucional.
 2. Se houver algum, o usuário autoriza expressamente que essas pessoas passem a ver o diagnóstico
    do ambiente, a pedir a verificação e a enviar a mensagem de teste — ou a
-   implantação retira o papel antes do deploy (`FR-12501`).
+   implantação retira o papel antes do deploy (`FR-12601`).
 3. Registre a autorização, com a data e os nomes, no registro de implantação do ambiente.
 4. Rode a migração e confira a linha de provisionamento: o `M` **não muda** com esta feature, e o
    `N` não é zero.

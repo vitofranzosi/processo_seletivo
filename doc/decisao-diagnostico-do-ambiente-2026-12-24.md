@@ -178,7 +178,12 @@ A tela é insumo da spec da interface, e não parte da `222`.
 
 ## 8. A spec da interface, e o que ela propôs além do parecer
 
-A segunda spec é a [`223`](../specs/223-pagina-do-diagnostico-do-ambiente/spec.md), especificada,
+**A spec da interface é a `224`, e não a `223` em que nasceu.** Foi renumerada em 24/12/2026, antes
+do PR, porque a `main` recebeu no mesmo dia outra `223` (a vaga única por pessoa no curso, #733),
+com as mesmas faixas de identificadores. O número da pasta e as faixas mudaram (`FR-126xx`,
+`SC-62xx`, `UX-39xx`); o texto dos requisitos, não.
+
+A segunda spec é a [`224`](../specs/224-pagina-do-diagnostico-do-ambiente/spec.md), especificada,
 planejada, com tarefas e implementada no mesmo dia. Ela lê o que a `222` calcula e acrescenta três
 gestos: pedir a verificação completa, enviar a mensagem de teste e informar o recebimento. A `FR-084`
 da `010` foi revisada com ela, para a décima terceira situação de mensagem.
@@ -206,8 +211,8 @@ excesso de engenharia. O parecer o tinha aprovado; o anexo do checklist passa a 
 - a ordem dos grupos igual à da saída do comando, e o correio lido pelos cinco degraus, o que
   mudou o protótipo:
 
-![Os cinco degraus](auditoria-prontidao-para-producao-2026-12-24/capturas/09-spec-223-cinco-degraus.jpg)
+![Os cinco degraus](auditoria-prontidao-para-producao-2026-12-24/capturas/09-spec-224-cinco-degraus.jpg)
 
-**O que a `223` pede à `222`**, sem mudar a spec dela: que a consolidação devolva as verificações
+**O que a `224` pede à `222`**, sem mudar a spec dela: que a consolidação devolva as verificações
 que determinam o veredito e cada capacidade, que a execução aceite a origem "pessoa" com autor, e
 que o guardião de dependência admita o módulo da página.

@@ -952,7 +952,7 @@ def menos(valor, outro):
 
 @register.filter
 def com_codigo(texto):
-    """O trecho entre crases vira código; o resto é escapado como qualquer texto (223, UX-3804).
+    """O trecho entre crases vira código; o resto é escapado como qualquer texto (224, UX-3904).
 
     Os textos de "o que fazer" do catálogo do diagnóstico citam comando de servidor entre crases
     (`timedatectl`). Na tela ele precisa se distinguir da prosa, e o template não pode confiar no
