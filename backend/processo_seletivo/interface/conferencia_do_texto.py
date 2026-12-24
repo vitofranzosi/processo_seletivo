@@ -78,7 +78,9 @@ def resumo(texto, pessoas):
     return hashlib.sha256(f"{pessoas}\n{texto}".encode()).hexdigest()[:32]
 
 
-def exigir(request, *, acao, compor, destino, alcance=None, sempre=False, declaracao=None):
+def exigir(
+    request, *, acao, compor, destino, alcance=None, sempre=False, declaracao=None, quem=None
+):
     """A resposta da conferência, ou `None` quando o ato pode ser praticado agora.
 
     `compor()` devolve `(texto, pessoas, rotulo_da_previa, rotulo_do_botao)`: o texto **como o
@@ -98,6 +100,11 @@ def exigir(request, *, acao, compor, destino, alcance=None, sempre=False, declar
     `declaracao` é o quadro do não atendimento onde o GPS nada exigiu (211, FR-11522):
     `{"quadro", "frase"}`, ou `None`. Entra no resumo pela mesma razão do alcance — se algo chegou
     entre a prévia e o clique, o quadro já não vale.
+
+    `quem` é a pessoa de um ato individual (125, FR-3994, acrescida em 23/12/2026): `{"titulo",
+    "nome", "protocolo", "prazo", "efeito"}`, em texto, ou `None`. A conferência dizia "será
+    mostrado a 1 pessoa" sem dizer qual, no alto de uma tela com todas elas. Entra no resumo: se o
+    prazo venceu entre a prévia e o clique, o que se leu mudou.
     """
     campo = campo_de(acao)
     digitado = (request.POST.get(campo) or "").strip()
@@ -120,7 +127,8 @@ def exigir(request, *, acao, compor, destino, alcance=None, sempre=False, declar
             )
             if alcance
             else texto + (f"\n{declaracao['quadro']}" if declaracao else "")
-        ),
+        )
+        + ("\n" + "\n".join(quem.values()) if quem else ""),
         pessoas,
     )
     etapa = request.POST.get("etapa") or ""
@@ -142,6 +150,7 @@ def exigir(request, *, acao, compor, destino, alcance=None, sempre=False, declar
         "alcancadas": alcancadas[0] if alcancadas else [],
         "alcance": alcance,
         "declaracao": declaracao,
+        "quem": quem,
         "opcional": sempre,
         "resumo": assinado,
         "rotuloDoBotao": rotulo_do_botao,

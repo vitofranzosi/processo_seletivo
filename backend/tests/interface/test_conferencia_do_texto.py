@@ -12,6 +12,7 @@ import re
 
 import pytest
 from django.urls import reverse
+from django.utils import timezone
 
 from processo_seletivo.convocacao.models import Convocacao, DesfechoDaConvocacao
 from tests.fixtures.convocacao import montar_cenario_da_convocacao
@@ -188,6 +189,134 @@ def test_o_desfecho_passa_sempre_pela_previa(client, seletor_ligado, cenario_da_
     acao, campos = _campos_da_conferencia(pagina)
     client.post(acao, {**campos, "etapa": "confirmar"})
     assert DesfechoDaConvocacao.objects.get().fundamento == "Desistiu por escrito."
+
+
+def _conferir_o_desfecho(client, edital, convocada, especie, **extra):
+    return _seguir(
+        client,
+        client.post(
+            reverse("interface:desfechar", args=[edital.id, MARCO, convocada]),
+            {"especie": especie, "fundamento": "Fundamento digitado.", "chave": "q", **extra},
+        ),
+    )
+
+
+def _bloco(pagina):
+    bloco = pagina.split('id="conferir-o-texto"', 1)[1].split("</section>", 1)[0]
+    return " ".join(html.unescape(re.sub(r"<[^>]+>", " ", bloco)).split())
+
+
+@pytest.mark.parametrize(
+    ("especie", "titulo", "efeito"),
+    [
+        ("ACEITE", "Conferir o aceite de ", "Fica apta para formalização"),
+        ("INDEFERIMENTO", "Conferir o indeferimento de ", "a vaga volta à fila."),
+        ("RECLASSIFICACAO", "Conferir a reclassificação de ", "passa a ser a última a chamar."),
+    ],
+)
+def test_a_conferencia_do_desfecho_diz_de_quem_e(
+    client, seletor_ligado, cenario_da_tela, gestor, especie, titulo, efeito
+):
+    """FR-3994, acrescida em 23/12/2026: nome, protocolo, prazo e efeito, no próprio bloco.
+
+    Dizia "será mostrado a 1 pessoa", sem dizer qual, no alto de uma tela com todas elas.
+    """
+    from tests.fixtures.convocacao import convocar
+    from tests.interface.test_portal_caminho_da_convocacao import comunicar
+
+    edital, _, _ = cenario_da_tela
+    pessoa, outra = previa(edital)["pessoas"][:2]
+    convocada = convocar(
+        edital,
+        gestor,
+        pessoa["id"],
+        idempotency_key="q1",
+        vencimento=timezone.now() + timezone.timedelta(days=5),
+    )
+    convocar(edital, gestor, outra["id"], idempotency_key="q2")
+    identificar(client, "carlos", ["gestor"])
+
+    lido = _bloco(_conferir_o_desfecho(client, edital, convocada["id"], especie))
+
+    assert f"{titulo}{pessoa['nome']}" in lido
+    assert f"{pessoa['nome']} · {pessoa['protocolo']}" in lido
+    assert outra["nome"] not in lido
+    assert "Ainda não começou" in lido
+    assert efeito in lido
+    assert "Nada foi gravado até aqui." in lido
+    comunicar(edital, gestor, convocada["id"], "q-com")
+    assert "ela ainda está no prazo." in _bloco(
+        _conferir_o_desfecho(client, edital, convocada["id"], especie)
+    )
+
+
+def test_o_prazo_que_vence_entre_a_previa_e_o_clique_volta_a_previa(
+    client, seletor_ligado, cenario_da_tela, gestor
+):
+    """FR-3994: o que a conferência disse da pessoa também é assinado."""
+    from unittest import mock
+
+    from tests.fixtures.convocacao import convocar
+    from tests.interface.test_portal_caminho_da_convocacao import comunicar
+
+    edital, _, _ = cenario_da_tela
+    convocada = convocar(
+        edital,
+        gestor,
+        previa(edital)["pessoas"][0]["id"],
+        idempotency_key="v1",
+        vencimento=timezone.now() + timezone.timedelta(minutes=5),
+    )
+    comunicar(edital, gestor, convocada["id"], "v-com")
+    identificar(client, "carlos", ["gestor"])
+    acao, campos = _campos_da_conferencia(
+        _conferir_o_desfecho(client, edital, convocada["id"], "INDEFERIMENTO")
+    )
+    depois = timezone.now() + timezone.timedelta(minutes=10)
+
+    with mock.patch("django.utils.timezone.now", return_value=depois):
+        pagina = _seguir(client, client.post(acao, {**campos, "etapa": "confirmar"}))
+
+    assert not DesfechoDaConvocacao.objects.exists()
+    assert "Venceu em " in _bloco(pagina)
+
+
+def test_os_documentos_seguem_a_ordem_dos_cartoes(
+    client, seletor_ligado, cenario_da_tela, monkeypatch
+):
+    """FR-5024 da 143: o protocolo não desempata antes da classificação, em nenhuma das duas telas.
+
+    Os protocolos vão invertidos de propósito: na ordem natural, as duas contas coincidiam.
+    """
+    from processo_seletivo.convocacao.application import selectors
+    from processo_seletivo.interface import conducao_da_convocacao
+
+    edital, _, _ = cenario_da_tela
+    identificar(client, "carlos", ["gestor"])
+    p = previa(edital)
+    na_fila = [str(pessoa["id"]) for pessoa in p["pessoas"]]
+    postar_titulares(client, edital, p["assinatura"])
+    originais = selectors.identidades_de
+
+    def invertidos(inscricoes):
+        lidas = originais(inscricoes)
+        return {
+            chave: {**dados, "protocolo": f"INS-{99 - na_fila.index(str(chave)):02d}"}
+            if str(chave) in na_fila
+            else dados
+            for chave, dados in lidas.items()
+        }
+
+    monkeypatch.setattr(selectors, "identidades_de", invertidos)
+    leitura = selectors.leitura_do_recorte(edital=edital, perfil_id=_perfil(), marco_id=MARCO)
+    cartoes = [linha["convocacao"] for linha in leitura["linhas"]]
+    assert [str(c.inscricao_id) for c in cartoes] == na_fila
+
+    posicoes = [
+        conducao_da_convocacao.pessoas_do_recorte(edital=edital, vigente=c)["posicao"]
+        for c in cartoes
+    ]
+    assert posicoes == [1, 2]
 
 
 def test_a_chamada_individual_com_complemento_confere_na_conferencia_da_chamada(

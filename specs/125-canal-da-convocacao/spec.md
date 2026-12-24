@@ -310,6 +310,12 @@ Cada caso abaixo é requisito, e entra na verificação como os `FR-`.
 - **FR-3994**: A prévia MUST dizer a **quantas pessoas** o mesmo texto será mostrado: *"Este texto será
   mostrado a N pessoas."*, com N igual ao número de convocações ou desfechos que a confirmação
   praticará. Com uma pessoa, *"Este texto será mostrado a 1 pessoa."*
+
+  **Acréscimo de 23/12/2026** (pedido do usuário, AC-02 da auditoria consolidada da fase final). No ato
+  sobre **uma** pessoa — desfecho, renúncia e correção da convocação —, a prévia MUST dizer no título e no
+  corpo **quem** é, com nome e protocolo. No desfecho, MUST dizer também a situação do prazo dela e o que o
+  ato muda na vaga; na desistência e na renúncia, o que muda é o quadro da `208`. A mudança de qualquer um
+  desses dados entre a prévia e a confirmação MUST voltar à prévia, como a do texto.
 - **FR-3995**: A prévia MUST funcionar sem script (a CSP da `091` e da `092`), e MUST preservar o que o
   operador preencheu ao voltar para corrigir.
 - **FR-3996**: A confirmação a partir da prévia MUST manter as garantias de hoje: a chave de

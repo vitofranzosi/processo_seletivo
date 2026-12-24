@@ -887,8 +887,7 @@ def contexto_do_recorte(edital, marco_id, lista_id):
 
 def pessoas_do_recorte(*, edital, vigente):
     """A chamada entre as outras do recorte: a anterior, a seguinte e a próxima com documento a
-    conferir, na ordem da tela da convocação (`leitura_do_recorte`: chamada, e o protocolo
-    desempata).
+    conferir, na ordem da tela da convocação (`na_ordem_das_chamadas`, a mesma dos cartões).
 
     **Em consultas de número fixo**, para o recorte inteiro: as convocações com desfechos e
     sucessoras em `prefetch`, as identidades, e a leitura documental de todas as chamadas. Devolve
@@ -899,6 +898,7 @@ def pessoas_do_recorte(*, edital, vigente):
         convocacoes_do_recorte,
         desfecho_de,
         identidades_de,
+        na_ordem_das_chamadas,
         vigentes,
     )
 
@@ -910,7 +910,7 @@ def pessoas_do_recorte(*, edital, vigente):
     )
     em_vigor = vigentes(todas)
     identidades = identidades_de({c.inscricao_id for c in em_vigor})
-    em_vigor.sort(key=lambda c: (c.criado_em, identidades[c.inscricao_id]["protocolo"]))
+    em_vigor = na_ordem_das_chamadas(em_vigor, identidades)
     raizes = documentos_app.raizes_das(em_vigor)
     decididas = {raizes[c.id].id for c in em_vigor if desfecho_de(c) is not None}
     leituras = documentos_app.leituras_por_chamada(set(raizes.values()), decididas=decididas)

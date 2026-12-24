@@ -222,6 +222,7 @@ from processo_seletivo.interface import (
     navegacao,
     origens,
     pagina_do_processo,
+    pessoa_da_conferencia,
     providencias,
     relatorio_do_edital,
     revisao,
@@ -11243,6 +11244,7 @@ def convocar_view(request, edital_id, marco_id):
             acao="correcao",
             compor=lambda: _texto_da_correcao(request, edital, marco_id, lista_id, corrige),
             destino=destino,
+            quem=pessoa_da_conferencia.da_correcao(edital, correcao["convocacao_id"]),
         )
         if conferencia is not None:
             return conferencia
@@ -12315,6 +12317,7 @@ def desfechar_view(request, edital_id, marco_id, convocacao_id):
     lista_id = _identidade_ou_404(request.POST.get("lista"))
     destino = _volta_para_convocacao(edital_id, marco_id, lista_id)
     especie = request.POST.get("especie") or ""
+    alcance = alcance_da_desistencia.da_conferencia(edital, convocacao_id, especie)
     # O fundamento do desfecho chega ao candidato (125, FR-3993): a conferência sempre, porque ele é
     # obrigatório. Sem espécie escolhida, a recusa é a do comando.
     conferencia = conferencia_do_texto.exigir(
@@ -12331,8 +12334,15 @@ def desfechar_view(request, edital_id, marco_id, convocacao_id):
             else None
         ),
         destino=destino,
-        alcance=alcance_da_desistencia.da_conferencia(edital, convocacao_id, especie),
+        alcance=alcance,
         declaracao=_declaracao_dos_outros_canais(edital, convocacao_id, especie),
+        quem=pessoa_da_conferencia.do_desfecho(
+            edital,
+            convocacao_id,
+            especie,
+            depois_do_aceite=request.POST.get("depois_do_aceite") == "1",
+            com_alcance=alcance is not None,
+        ),
     )
     if conferencia is not None:
         return conferencia
@@ -12447,6 +12457,7 @@ def registrar_renuncia_view(request, edital_id, marco_id, renuncia_id):
         destino=destino,
         alcance=alcance_da_desistencia.da_renuncia(renuncia) if a_espera else None,
         sempre=True,
+        quem=pessoa_da_conferencia.da_renuncia(renuncia, "Conferir a renúncia"),
     )
     if conferencia is not None:
         return conferencia
@@ -12486,6 +12497,9 @@ def tornar_renuncia_sem_efeito_view(request, edital_id, marco_id, renuncia_id):
         acao="renuncia_sem_efeito",
         compor=lambda: (motivo.strip(), 1, "Fundamento da decisão", "Tornar a renúncia sem efeito"),
         destino=destino,
+        quem=pessoa_da_conferencia.da_renuncia(
+            _renuncia_do_edital(edital, renuncia_id), "Tornar sem efeito a renúncia"
+        ),
     )
     if conferencia is not None:
         return conferencia

@@ -33,6 +33,7 @@ from processo_seletivo.convocacao.application.selectors import (
     envio_de,
     forma_do_perfil,
     identidades_de,
+    posicoes_na_classificacao,
     vigentes,
 )
 from processo_seletivo.convocacao.domain import publicacao as dominio
@@ -182,7 +183,7 @@ def previa_da_publicacao(*, edital, recortes=None, at, convocacoes=None):
     # gesto nascem no mesmo instante, e o desempate saía pelo identificador interno: a relação do
     # C10 listava Bernardo, Cecília e Alice, embora Alice fosse a primeira da classificação e a
     # primeira chamada. A fila é a classificação, e por isso a posição vem antes do protocolo.
-    posicao = _posicoes_na_classificacao(
+    posicao = posicoes_na_classificacao(
         [x["convocacao"] for r in por_recorte.values() for x in r["linhas"]]
     )
     for recorte in por_recorte.values():
@@ -222,25 +223,6 @@ def previa_da_publicacao(*, edital, recortes=None, at, convocacoes=None):
         "convoca": sum(1 for _, efeito, _ in itens if efeito == dominio.CONVOCA),
         "divulga": sum(1 for _, efeito, _ in itens if efeito == dominio.DIVULGA),
         "assinatura": dominio.assinatura(edital_id=edital.id, numero=numero, itens=itens),
-    }
-
-
-def _posicoes_na_classificacao(convocacoes):
-    """`{(ato, inscrição): posição}` das convocações, numa consulta só (FR-5736).
-
-    A posição é a do ato de ordenação que a convocação citou, e não a da ordem vigente: é a fila
-    que valia quando ela foi chamada.
-    """
-    from processo_seletivo.classificacao.models import PosicaoNaOrdem
-
-    if not convocacoes:
-        return {}
-    return {
-        (linha["ato_id"], linha["inscricao_id"]): linha["posicao"]
-        for linha in PosicaoNaOrdem.objects.filter(
-            ato_id__in={c.ato_de_ordenacao_id for c in convocacoes},
-            inscricao_id__in={c.inscricao_id for c in convocacoes},
-        ).values("ato_id", "inscricao_id", "posicao")
     }
 
 
