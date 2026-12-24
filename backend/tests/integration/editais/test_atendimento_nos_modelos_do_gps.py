@@ -19,12 +19,13 @@ from processo_seletivo.publicacoes.domain.vocabulario_da_regra import (
 
 SORTEIO = "ingresso-por-sorteio-sem-reserva"
 SORTEIO_COM_RESERVA = "ingresso-por-sorteio-com-reserva"
+TITULOS = "ingresso-por-titulos-com-reserva"
 CHAMADA = "chamada-publica-por-sorteio"
 CADASTRO = "cadastro-de-reserva-por-titulos-com-reserva-de-vagas"
 
 MAPA = {
     CHAMADA: (ATENDE_PESSOALMENTE, "Entregar os documentos pessoalmente."),
-    "ingresso-por-titulos-com-reserva": (NADA_A_FAZER, "Você não precisa fazer nada."),
+    TITULOS: (NADA_A_FAZER, "Você não precisa fazer nada."),
     SORTEIO: (NADA_A_FAZER, "Você não precisa fazer nada."),
     SORTEIO_COM_RESERVA: (NADA_A_FAZER, "Você não precisa fazer nada."),
     CADASTRO: (A_COMISSAO_DIZ, "O que a comissão escrever"),
@@ -68,6 +69,36 @@ def test_a_regularizacao_se_conta_da_publicacao(chave):
     corrido = json.dumps(conteudo(chave)["sections"], ensure_ascii=False)
     assert "contado da publicação, para regularizar" in corrido
     assert "recebimento do e-mail" not in corrido
+
+
+@pytest.mark.parametrize(
+    ("chave", "onde"),
+    [(SORTEIO, "nesta seção"), (SORTEIO_COM_RESERVA, "na seção sobre a matrícula")],
+)
+def test_quem_regulariza_e_a_excecao_do_nada_a_fazer(chave, onde):
+    """AT-7: o documento diz *nenhuma providência*, e a exceção vem na frase seguinte."""
+    (convocacao,) = [s for s in conteudo(chave)["sections"] if s["key"] == "convocacao"]
+    assert convocacao["content"].startswith(
+        "A exceção é quem for convocado para regularizar a matrícula indeferida"
+    )
+    assert f"no prazo indicado {onde}." in convocacao["content"]
+
+
+@pytest.mark.parametrize("chave", [SORTEIO, SORTEIO_COM_RESERVA, TITULOS])
+def test_o_comprovante_da_graduacao_tem_para_onde_ir(chave):
+    """AT-8 e AT-9: o destino do comprovante, sem a frase que proibia todo envio por e-mail."""
+    (inscricao,) = [s for s in conteudo(chave)["sections"] if s["key"] == "inscricao"]
+    texto = inscricao["content"]
+    assert "após o início do curso, para a Secretaria Acadêmica, pelo e-mail" in texto
+    assert "documentos via e-mail" not in texto
+
+
+@pytest.mark.parametrize("chave", [SORTEIO, SORTEIO_COM_RESERVA])
+def test_a_convocacao_para_regularizar_nao_cita_item_do_edital_de_referencia(chave):
+    """AT-10: o número era o do edital de origem, e o documento do GPS numera de outro modo."""
+    corrido = json.dumps(conteudo(chave)["sections"], ensure_ascii=False)
+    assert "A convocação de que trata o item" not in corrido
+    assert "Essa convocação será publicada" in corrido
 
 
 def test_o_certificado_do_cadastro_aproveita_o_da_inscricao():

@@ -1,0 +1,827 @@
+PRÉVIA — documento em elaboração, sem valor de publicação
+
+
+
+
+                                     Ministério da Educação
+                               Instituto Federal do Espírito Santo
+                           Unidade de teste da biblioteca de modelos
+                                             (fictícia)
+
+
+  EDITAL Nº 6/2027 — DERIVADO DE PRÉVIA DO MODELO «INGRESSO EM CURSO
+              POR ANÁLISE DE TÍTULOS, COM RESERVA DE VAGAS»
+
+A Direção-Geral desta Unidade do Instituto Federal do Espírito Santo (Ifes), no uso de suas atribuições
+legais e de acordo com as disposições da legislação pertinente faz saber, pelo presente edital, que
+estarão abertas, no período informado no cronograma deste, as inscrições para o Processo Seletivo de
+alunos para o curso de Pós-Graduação Especialização em Docência para Educação Profissional e
+Tecnológica do Programa Universidade Aberta Capixaba (UnAC-Ifes), do Sistema UniversidadES,
+oferecidos na modalidade a distância, com ingresso em fevereiro de 2026, conforme o número de
+vagas relacionadas no item 4.1 deste Edital.
+
+
+  Resumo deste Edital
+  Vagas: 180 vagas, nos Perfis P01 a P05 (item 3).
+  Cadastro de reserva: sem limite (item 3).
+  Inscrições: de 01/06/2027, às 00h, a 12/07/2027, às 23h59 (item 5).
+  Seleção: pontuação em uma etapa classificatória, com uma etapa eliminatória, uma etapa
+           eliminatória e uma etapa eliminatória (item 7).
+  Datas: no Cronograma (item 4).
+  Este resumo repete informações do Edital. As regras completas estão nos itens indicados.
+
+
+
+
+Edital 6/2027                                                                                Página 1 de 17
+PRÉVIA — documento em elaboração, sem valor de publicação
+
+
+
+
+Sumário
+1. Informações gerais . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 2
+2. Quem pode se inscrever? . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .             3
+3. Quantas vagas há, e onde? . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 4
+4. Cronograma . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 4
+5. Como se inscrever? . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 5
+6. Quais documentos enviar? . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .              8
+7. Como será a seleção? . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 8
+8. Como recorrer? . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .       15
+9. Como será a convocação? . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                16
+10. Como será a matrícula? . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 16
+11. Certificado . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .   16
+12. Disposições finais . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .        17
+
+
+1. Informações gerais
+
+Este Edital trata do Processo Seletivo para ingresso de alunos no Curso Pós-graduação
+Especialização em Docência em Educação Profissional e Tecnológica do Programa Universidade
+Aberta Capixaba (UnAC-Ifes), tal programa pertence ao Sistema UniversidadeES criado pelo Governo
+do Estado do Espírito Santo. O Processo Seletivo será conduzido por uma Comissão designada pela
+Direção-Geral da Unidade.
+A modalidade de ensino no qual o curso é ofertado é a distância, por meio do Ambiente Virtual de
+Aprendizagem (AVA), contando com encontros virtuais síncronos realizados por meio de
+webconferência e encontros presenciais para avaliação nos polos, previstos no cronograma de cada
+disciplina.
+Quaisquer dúvidas sobre o Processo Seletivo e sobre este Edital deverão ser esclarecidas
+exclusivamente pelo e-mail: selecaoextensao.cefor@ifes.edu.br ou pelo whatsapp: (27) 3198-0925.
+Todas as publicações deste Processo Seletivo, com as informações pertinentes, estarão disponíveis na
+página deste processo seletivo.
+Dos objetivos do Curso
+O objetivo geral do Curso de Especialização em Docência em Educação Profissional e Tecnológica é
+promover a formação continuada de graduados, bacharéis e/ou tecnólogos que atuam ou pretendem
+atuar na educação profissional e tecnológica, especialmente nos Cursos Técnicos de Nível Médio.
+Para este edital será oferecido um total de 200 (duzentas) vagas, distribuídas em 5 (cinco) polos, para
+o público que atenda aos requisitos do edital.
+Em atendimento à legislação e de acordo com a Resolução do Conselho Superior do Ifes, CS nº
+10/2017, tendo em vista o atendimento da Política de Ações Afirmativas da Pós- Graduação, a
+quantidade de vagas disponibilizadas para cada curso obedece a distribuição de 25% das vagas para
+PPI e 5% das vagas para PcD.
+
+
+
+Edital 6/2027                                                                                                                               Página 2 de 17
+PRÉVIA — documento em elaboração, sem valor de publicação
+
+
+
+As categorias Preto, Pardo e Indígena (PPI) são definidas conforme as classificações utilizadas pelo
+Instituto Brasileiro de Geografia e Estatística (IBGE).
+A categoria Pessoa com Deficiência (PcD) é definida conforme o artigo 2º, da Lei nº 13.146/2015, que
+considera pessoa com deficiência aquela que tem impedimento, de longo prazo, de natureza física,
+intelectual e/ou sensorial a qual, em interação com uma ou mais barreiras, pode obstruir sua
+participação plena e efetiva na sociedade em igualdade de condições com as demais pessoas. As
+categorias são discriminadas no Decreto Federal nº 3.298/1999, em seus artigos 3º e 4º, este último
+com a redação dada pelo Decreto Federal nº 5.296/2004.
+Os candidatos à reserva de vagas previstas no subitem 4.2 farão sua opção no ato da inscrição
+indicando apenas uma das modalidades de reserva de vagas a que pretende concorrer, conforme os
+quadros do item 4.4.
+Na hipótese do não preenchimento total das vagas destinadas às ações afirmativas (PPI e PcD), o
+quantitativo de vagas será destinado para a respectiva ampla concorrência.
+As vagas serão distribuídas conforme os quadros abaixo:
+As informações de endereço e contato dos polos de apoio estão descritas no ANEXO X – Polos de
+Apoio.
+Ao escolher o polo de apoio o candidato deverá escolher, preferencialmente, o polo de apoio do
+Município em que reside ou que seja próximo.
+
+
+2. Quem pode se inscrever?
+
+2.1 Público-alvo
+Graduados, especialmente bacharéis e tecnólogos que atuam ou pretendem atuar na educação
+profissional, com destaque para o magistério nos cursos técnicos de nível médio das redes de
+educação profissional e tecnológica.
+
+2.2 Requisitos gerais
+a) Ler atentamente este edital;
+b) Possuir diploma de graduação em qualquer área do conhecimento, devidamente reconhecido pelo
+MEC;
+c) Ter acesso a computador com internet;
+d) Ter habilidade no uso do computador;
+e) Residir obrigatoriamente no estado do Espírito Santo
+O período de realização do curso está previsto no Cronograma.
+
+2.3 Requisitos dos Perfis
+• Ler atentamente este edital.
+• Possuir diploma de graduação em qualquer área do conhecimento, devidamente reconhecido pelo
+  MEC.
+• Ter acesso a computador com internet.
+
+
+
+Edital 6/2027                                                                            Página 3 de 17
+PRÉVIA — documento em elaboração, sem valor de publicação
+
+
+
+• Ter habilidade no uso do computador.
+• Residir obrigatoriamente no estado do Espírito Santo.
+
+
+3. Quantas vagas há, e onde?
+
+Tabela 1 — Vagas por Perfil e lista de concorrência
+  Código                  Perfil               Localidade         Ampla concorrência        PcD   PPI       Total
+ P01            Polo Alegre                   —                          25                  2     9          36
+ P02            Polo Castelo                  —                          25                  2     9          36
+ P03            Polo Ecoporanga               —                          25                  2     9          36
+ P04            Polo Nova Venécia             —                          25                  2     9          36
+ P05            Polo Santa Leopoldina         —                          25                  2     9          36
+ Total                                                                   125                10     45        180
+
+Em todos os Perfis: carga horária de 450h; cadastro de reserva sem limite de pessoas classificadas.
+
+Tabela 2 — Reserva de vagas
+                 Lista                  Percentual                             Fundamento
+ PcD — Pessoa com Deficiência                5%       Resolução do Conselho Superior do Ifes, CS nº 10/2017
+ PPI — Preto, Pardo e Indígena               25%      Resolução do Conselho Superior do Ifes, CS nº 10/2017
+
+As vagas reservadas de um código que não forem preenchidas passam para a ampla concorrência do
+mesmo código.
+
+
+4. Cronograma
+
+Tabela 3 — Cronograma
+ Nº                                Evento                                               Quando
+  1     Publicação do Edital                                       01/06/2027, às 00h
+  2     Inscrição com envio de documentos                          de 01/06/2027, às 00h, a 12/07/2027, às 23h59
+  3     Publicação da relação de inscritos                         13/07/2027, às 00h
+  4     Resultado Preliminar da Prova de Títulos, da análise de    20/07/2027, às 00h
+        documentos para matrícula e da análise de documentos
+        específicos exigidos aos inscritos nas vagas reservadas
+        (PPI e PcD)
+  5     Período de envio de recursos da análise de títulos, da     de 20/07/2027, às 00h, a 22/07/2027, às 23h59
+        análise dos documentos para matrícula e da análise
+        dos documentos específicos exigidos aos inscritos nas
+        vagas reservadas (PPI e PcD)
+  6     Resultado dos Recursos da análise de títulos, da           24/07/2027, às 00h
+        análise dos documentos para matrícula e da análise
+        dos documentos específicos exigidos aos inscritos nas
+        vagas reservadas (PPI e PcD)
+
+
+
+
+Edital 6/2027                                                                                           Página 4 de 17
+PRÉVIA — documento em elaboração, sem valor de publicação
+
+
+
+ Nº                             Evento                                                Quando
+  7     Convocação para entrevistas de verificação da            24/07/2027, às 00h
+        autodeclaração dos candidatos PPI
+  8     Período de entrevistas de verificação da                 de 27/07/2027, às 00h, a 04/08/2027, às 23h59
+        autodeclaração dos candidatos PPI
+  9     Resultado preliminar das entrevistas de verificação da   05/08/2027, às 00h
+        autodeclaração dos candidatos PPI
+ 10     Período de recursos contra o resultado das entrevistas   de 05/08/2027, às 00h, a 07/08/2027, às 23h59
+        de verificação da autodeclaração dos candidatos PPI
+ 11     Resultado dos recursos contra o resultado das            19/08/2027, às 00h
+        entrevistas de verificação da autodeclaração dos
+        candidatos PPI
+ 12     Resultado Final e matrículas homologadas                 19/08/2027, às 00h
+ 13     Início do curso                                          25/08/2027, às 00h
+
+
+
+5. Como se inscrever?
+
+Para realizar a inscrição, o candidato deverá estar de acordo com este edital e atender as exigências e
+requisitos preconizados por ele.
+O candidato fará sua inscrição pelo formulário disponível na página deste processo seletivo. Somente
+serão admitidas inscrições via internet, solicitadas no período previsto no Cronograma, até o horário de
+término nele indicado (horário de Brasília). Após esse período, o sistema, automaticamente, não
+aceitará novas inscrições.
+O candidato terá que assinalar a que modalidade de vaga está concorrendo, conforme apresentado no
+quadro 2 do item 4.4.
+Os candidatos deverão enviar os documentos abaixo relacionados, em arquivo pdf, com tamanho
+máximo de 7 Megabytes, que será anexado no campo específico de cada documento no formulário de
+inscrição. Os documentos devem estar digitalizados/fotografados sem rasuras ou adulterações, com
+imagem nítida e sem cortes (a digitalização deve ser a partir do documento original):
+O documento constante na alínea “e” do item 5.4, bem como outros diplomas, deverá estar revalidado
+quando oriundo de países estrangeiros e devidamente acompanhado da respectiva tradução
+juramentada.
+Todos os documentos que não foram emitidos no Brasil precisam ser traduzidos por um tradutor
+juramentado.
+No ato de inscrição, após realizar o preenchimento do formulário de inscrição e anexado os
+documentos obrigatórios, o candidato deverá clicar em confirmar inscrição, localizado no final do
+formulário, para efetivar sua inscrição.
+Após clicar em “confirmar inscrição”, o candidato deverá clicar em “imprimir comprovante de inscrição”,
+depois clicar em imprimir e salvar o comprovante em seu computador.
+As inscrições com dados incompletos e/ou com arquivo anexado incorretamente ou com qualquer
+problema técnico que impeça sua visualização ou download serão indeferidas, sem possibilidade de
+recursos.
+
+
+
+Edital 6/2027                                                                                       Página 5 de 17
+PRÉVIA — documento em elaboração, sem valor de publicação
+
+
+
+Não serão aceitos documentos “cortados”, ilegíveis e/ou com a digitalização inadequada.
+A inscrição do candidato será indeferida se os documentos solicitados no item 5.4 estiverem em outro
+formato que não o PDF, incompletos, ilegíveis, rasurados ou fora da data de validade (casos
+específicos).
+As informações prestadas são de inteira responsabilidade do candidato, estando sujeito às punições
+previstas em lei.
+O Ifes não se responsabilizará por eventuais prejuízos causados pelo preenchimento incorreto e/ou
+incompletos dos dados da inscrição, nem pela inscrição não efetivada por motivos de ordem técnica,
+de falhas de comunicação ou de congestionamento de linhas de comunicação, que impossibilitem a
+transferência dos dados.
+O candidato que ainda não colou grau poderá enviar no ato da inscrição uma declaração, emitida por
+instituição reconhecida pelo MEC, constando a data em que irá colar grau. A data da colação de grau
+deverá anteceder a data do início dos cursos de que trata este edital.
+O candidato inscrito na condição do item 5.14, deverá enviar o documento de comprovação do término
+da graduação no prazo máximo de 30 (trinta) dias após o início do curso, para a Secretaria Acadêmica,
+pelo e-mail sa.cefor@ifes.edu.br
+O candidato deverá ler atentamente o Anexo VIII - Termo de Consentimento para Tratamento de
+Dados Pessoais e marcar a opção que deseja na pergunta correspondente no formulário de inscrição.
+Não serão aceitas inscrições e apresentação dos documentos para fins de inscrição via e-mail.
+Para Comprovação de residência no estado do Espírito Santo serão aceitos os seguintes documentos:
+Conta de luz, de água, de gás, de telefone fixo ou móvel, de internet, nota fiscal ou envelope de
+correspondência, desde que emitidos ou expedidos nos 3 (três) meses anteriores ao preenchimento do
+requerimento;
+Poderão ser aceitos, para fins de comprovação de residência, cópia digitalizada do documento, em
+nome do cônjuge, do companheiro ou de parente, seja em linha reta ou por afinidade, até 4º grau,
+mediante prova da relação ou do parentesco, ou, se em nome de terceiro, acompanhada de
+declaração de residência do requerente (ANEXO VII) emitida por este mesmo terceiro.
+Período de inscrições: de 01/06/2027, às 00h, a 12/07/2027, às 23h59 (Cronograma, nº 2).
+Na inscrição, informe também:
+• o número de experiência profissional no perfil, em meses;
+• a data de nascimento.
+Esses dados são usados no desempate (item 7.1).
+
+5.1 Atendimento à pessoa com deficiência
+Serão consideradas pessoas com deficiência aquelas que se enquadrem no artigo 2º da Lei nº
+13.146/2015 e nas categorias discriminadas no artigo 4º do Decreto nº 3.298/1999, com as alterações
+produzidas pelo Decreto 5.296/2004, no §1º do artigo 1º da Lei 12.764/2012 (Transtorno de Espectro
+Autista) e Lei 14.126/2021 (Visão Monocular).
+O procedimento complementar de verificação da autodeclaração para candidatos às vagas reservadas
+para pessoas com deficiência será realizado por equipe multiprofissional e interdisciplinar,
+contemplando as áreas da saúde, educacional e psicossocial da Unidade, a qual deverá verificar a
+
+
+Edital 6/2027                                                                              Página 6 de 17
+PRÉVIA — documento em elaboração, sem valor de publicação
+
+
+
+elegibilidade do candidato à vaga reservada a pessoa com deficiência.
+Serão considerados elegíveis ao sistema de reserva de vagas para pessoas com deficiência os
+seguintes candidatos:
+a) Pessoa com Deficiência Física: Pessoa com alteração completa ou parcial de um ou mais
+segmentos do corpo humano, acarretando o comprometimento da função física, apresentando se sob a
+forma de paraplegia, paraparesia, monoplegia, monoparesia, tetraplegia, tetraparesia, triplegia,
+triparesia, hemiplegia, hemiparesia, ostomia, amputação ou ausência de membro, paralisia cerebral,
+nanismo, membros com deformidade congênita ou adquirida, exceto as deformidades estéticas e as
+que não produzam dificuldades para o desempenho de funções (Decreto nº 5.296/2004, art. 5º, §1º).
+b) Pessoa Surda ou com Deficiência Auditiva: Pessoa com perda bilateral, parcial ou total, de quarenta
+e um decibéis (dB) ou mais, aferida por audiograma nas frequências de 500Hz, 1.000Hz, 2.000Hz e
+3.000Hz; (Decreto nº 5.296/2004, art. 5º,§1º).
+c) Pessoa com Deficiência Visual: Pessoa com cegueira, na qual a acuidade visual é igual ou menor
+que 0,05 no melhor olho, com a melhor correção óptica; a baixa visão, que significa acuidade visual
+entre 0,3 e 0,05 no melhor olho, com a melhor correção óptica; os casos nos quais a somatória da
+medida do campo visual em ambos os olhos for igual ou menor que 60o; ou a ocorrência simultânea de
+quaisquer das condições anteriores; (Decreto nº 5.296/2004, art. 5º, §1º); Visão Monocular – Lei nº
+14.126/2021.
+d) Pessoa com Deficiência Intelectual: Pessoa com funcionamento intelectual significativamente inferior
+à média, com manifestação antes dos dezoito anos e limitações associadas a duas ou mais áreas de
+habilidades adaptativas, tais como comunicação; cuidado pessoal; habilidades sociais; utilização dos
+recursos da comunidade; saúde e segurança; habilidades acadêmicas; lazer; e trabalho; (Decreto nº
+5.296/2004, art. 5º, §1º).
+e) Pessoa com Surdocegueira: Pessoa com deficiência única que apresenta características peculiares
+como graves perdas auditiva e visual, levando quem a possui a ter formas específicas de comunicação
+para ter acesso a lazer, educação, trabalho e vida social. Não há necessariamente uma perda total dos
+dois sentidos. A surdocegueira pode ser identificada como sendo de vários tipos: cegueira congênita e
+surdez adquirida; surdez congênita e cegueira adquirida; cegueira e surdez congênitas; cegueira e
+surdez adquiridas; baixa visão com surdez congênita; baixa visão com surdez adquirida. (Nota Técnica
+MEC/SEESP/GAB/Nº 11/ 2010).
+f) Pessoa com Deficiência Múltipla: Associação de duas ou mais deficiências (Decreto nº 5.296/2004,
+art. 5º, §1º).
+g) Pessoa com Transtorno de Espectro Autista: A pessoa com transtorno do espectro autista é
+considerada pessoa com deficiência, para todos os efeitos legais. (Lei nº 12.764/2012, art. 1º). É
+aquela com síndrome clínica caracterizada na forma seguinte:
+I) deficiência persistente e clinicamente significativa da comunicação e das interações sociais,
+manifestada por deficiência marcada de comunicação verbal e não verbal usada para interação social;
+ausência de reciprocidade social; falência em desenvolver e manter relações apropriadas ao seu nível
+de desenvolvimento;
+II) padrões restritivos e repetitivos de comportamentos, interesses e atividades, manifestados por
+comportamentos motores ou verbais estereotipados ou por comportamentos sensoriais incomuns;
+excessiva aderência a rotinas e padrões de comportamento ritualizados; interesses restritos e fixos.
+
+
+
+Edital 6/2027                                                                               Página 7 de 17
+PRÉVIA — documento em elaboração, sem valor de publicação
+
+
+
+6. Quais documentos enviar?
+
+De quem se inscreve:
+     a) Documento de Identificação (frente e verso)
+     b) CPF ou comprovante de situação cadastral
+     c) Comprovante de votação da última eleição ou certidão de quitação eleitoral
+     d) Certidão de Nascimento ou Casamento ou Certidão de Averbação — caso o candidato envie a
+        declaração de União Estável, fica obrigatório a apresentação da Certidão de Nascimento para
+        efeito de matrícula.
+     e) Diploma de Graduação (ou declaração de conclusão com histórico final, ou declaração da data
+        de colação de grau com histórico final) — emitidos por Instituição reconhecida pelo MEC,
+        conforme item 5.14.
+     f) Requerimento de Matrícula - Anexo II
+     g) ANEXO VI - Ficha de Avaliação, com a documentação comprobatória dos títulos — enviar no ato
+        da inscrição a documentação comprobatória dos títulos junto à ficha de avaliação. Comprovação
+        do vínculo e da experiência conforme item 6.3.
+     h) Comprovante de residência no estado do Espírito Santo em nome do candidato — documentos
+        aceitos descritos no item 6.5 (emitidos nos 3 meses anteriores ao preenchimento do
+        requerimento).
+     i) Anexo IX – Declaração de ciência das atividades presenciais no polo do curso
+
+Também, de quem concorre às vagas para preto, Pardo e Indígena (PPI):
+     a) Autodeclaração Étnico-racial (ANEXO III)
+
+Também, de quem concorre às vagas para pessoa com Deficiência (PcD):
+     a) Laudo Médico de Especialista (com CID, emitido nos últimos 12 meses)
+     b) Autodeclaração para pessoa com deficiência (ANEXO V)
+
+
+7. Como será a seleção?
+
+O modelo de avaliação adotado neste edital, denominado “Histórico Profissional e Acadêmico”,
+considerará aspectos referentes ao desempenho de funções profissionais e participações acadêmicas
+dos candidatos. Isso deverá ser realizado a partir da autodeclaração de notas e comprovação da
+mesma via documentação a ser anexada no ato da inscrição, no mesmo arquivo que contém a
+documentação exigida no item 5.4.
+O modelo de avaliação considerará a pontuação de 0 a 100 pontos, conforme o quadro 3, a ser obtida
+pelos candidatos por meio da autodeclaração de notas e dos documentos comprobatórios, sendo 90
+pontos destinados ao desempenho de funções profissionais e 10 pontos destinados para abrangência
+do programa UnAC.
+Serão aceitos como documentos comprobatórios do vínculo funcional e experiência profissional: página
+de rosto, identificação e contrato de trabalho da Carteira de Trabalho e Previdência Social (CTPS), que
+comprovem a experiência, OU; Documento expedido pelo Poder Público Federal, Estadual ou
+Municipal, conforme o âmbito da prestação da atividade, em papel timbrado, com carimbo do órgão
+
+
+
+Edital 6/2027                                                                               Página 8 de 17
+PRÉVIA — documento em elaboração, sem valor de publicação
+
+
+
+expedidor, datado e assinado pelo Departamento de Pessoal/Recursos Humanos da Secretaria de
+Administração ou Unidades Regionais da Secretaria de Estado do Espírito Santo, especificando
+período compreendido e os cargos ou funções exercidas, comprovando a atuação na função pleiteada,
+OU; Declaração expedida pelo Diretor da escola onde atuou, contendo carimbo da unidade de ensino e
+número da autorização do diretor, especificando período compreendido e os cargos ou funções
+exercidas, comprovando a atuação na função pleiteada, OU; Documento expedido pelo Poder Público
+Federal, Estadual ou Municipal, que declare atuação como Professor
+Pesquisador/Conteudista/Formador em cursos a distância, em papel timbrado, com carimbo do órgão
+expedidor, datado e assinado pelo Departamento de Pessoal/Recursos Humanos da Secretaria de
+Administração ou Unidades Regionais da Secretaria de Estado do Espírito Santo, especificando
+período compreendido e os cargos ou funções exercidas, comprovando a atuação na função pleiteada;
+Em caso de empate na pontuação final da Prova de Títulos entre os candidatos, o desempate se dará
+da seguinte forma:
+a) Maior experiência profissional no perfil do candidato (em mês).
+b) Candidato mais idoso, em atendimento à Lei 10741/2003 – ESTATUTO DO IDOSO;
+
+7.1 Classificação
+A classificação é feita separadamente em cada Perfil: cada Perfil tem a sua própria classificação e o
+seu próprio resultado.
+
+Para o Perfil P01 — Polo Alegre:
+TITULOS-P01 — Classificação pela Prova de Títulos
+• A ordem de classificação segue a nota final.
+• A nota final é a pontuação obtida na Etapa “Prova de Títulos (Histórico Profissional e Acadêmico)”.
+• A nota final é arredondada para 2 casas decimais; a partir da metade, arredonda-se para cima.
+• Passam para a Etapa “Análise da documentação para matrícula e dos documentos específicos das
+  vagas reservadas” as primeiras pessoas classificadas de cada lista de concorrência, em número igual
+  ao das vagas dessa lista.
+• Se houver empate na última posição, esse número não é ultrapassado.
+• Depois, poderão ser chamadas outras pessoas, além dessas, seguindo a mesma ordem.
+Critérios de desempate, nesta ordem:
+    1º maior número de experiência profissional no perfil, em meses, informado na inscrição; quem não
+       o informar fica em último lugar neste critério
+    2º data de nascimento mais antiga, informada na inscrição; quem não a informar fica em último lugar
+       neste critério
+
+Para o Perfil P02 — Polo Castelo:
+TITULOS-P02 — Classificação pela Prova de Títulos
+• A ordem de classificação segue a nota final.
+• A nota final é a pontuação obtida na Etapa “Prova de Títulos (Histórico Profissional e Acadêmico)”.
+• A nota final é arredondada para 2 casas decimais; a partir da metade, arredonda-se para cima.
+
+
+
+
+Edital 6/2027                                                                                Página 9 de 17
+PRÉVIA — documento em elaboração, sem valor de publicação
+
+
+
+• Passam para a Etapa “Análise da documentação para matrícula e dos documentos específicos das
+  vagas reservadas” as primeiras pessoas classificadas de cada lista de concorrência, em número igual
+  ao das vagas dessa lista.
+• Se houver empate na última posição, esse número não é ultrapassado.
+• Depois, poderão ser chamadas outras pessoas, além dessas, seguindo a mesma ordem.
+Critérios de desempate, nesta ordem:
+    1º maior número de experiência profissional no perfil, em meses, informado na inscrição; quem não
+       o informar fica em último lugar neste critério
+    2º data de nascimento mais antiga, informada na inscrição; quem não a informar fica em último lugar
+       neste critério
+
+Para o Perfil P03 — Polo Ecoporanga:
+TITULOS-P03 — Classificação pela Prova de Títulos
+• A ordem de classificação segue a nota final.
+• A nota final é a pontuação obtida na Etapa “Prova de Títulos (Histórico Profissional e Acadêmico)”.
+• A nota final é arredondada para 2 casas decimais; a partir da metade, arredonda-se para cima.
+• Passam para a Etapa “Análise da documentação para matrícula e dos documentos específicos das
+  vagas reservadas” as primeiras pessoas classificadas de cada lista de concorrência, em número igual
+  ao das vagas dessa lista.
+• Se houver empate na última posição, esse número não é ultrapassado.
+• Depois, poderão ser chamadas outras pessoas, além dessas, seguindo a mesma ordem.
+Critérios de desempate, nesta ordem:
+    1º maior número de experiência profissional no perfil, em meses, informado na inscrição; quem não
+       o informar fica em último lugar neste critério
+    2º data de nascimento mais antiga, informada na inscrição; quem não a informar fica em último lugar
+       neste critério
+
+Para o Perfil P04 — Polo Nova Venécia:
+TITULOS-P04 — Classificação pela Prova de Títulos
+• A ordem de classificação segue a nota final.
+• A nota final é a pontuação obtida na Etapa “Prova de Títulos (Histórico Profissional e Acadêmico)”.
+• A nota final é arredondada para 2 casas decimais; a partir da metade, arredonda-se para cima.
+• Passam para a Etapa “Análise da documentação para matrícula e dos documentos específicos das
+  vagas reservadas” as primeiras pessoas classificadas de cada lista de concorrência, em número igual
+  ao das vagas dessa lista.
+• Se houver empate na última posição, esse número não é ultrapassado.
+• Depois, poderão ser chamadas outras pessoas, além dessas, seguindo a mesma ordem.
+
+
+
+
+Edital 6/2027                                                                               Página 10 de 17
+PRÉVIA — documento em elaboração, sem valor de publicação
+
+
+
+Critérios de desempate, nesta ordem:
+    1º maior número de experiência profissional no perfil, em meses, informado na inscrição; quem não
+       o informar fica em último lugar neste critério
+    2º data de nascimento mais antiga, informada na inscrição; quem não a informar fica em último lugar
+       neste critério
+
+Para o Perfil P05 — Polo Santa Leopoldina:
+TITULOS-P05 — Classificação pela Prova de Títulos
+• A ordem de classificação segue a nota final.
+• A nota final é a pontuação obtida na Etapa “Prova de Títulos (Histórico Profissional e Acadêmico)”.
+• A nota final é arredondada para 2 casas decimais; a partir da metade, arredonda-se para cima.
+• Passam para a Etapa “Análise da documentação para matrícula e dos documentos específicos das
+  vagas reservadas” as primeiras pessoas classificadas de cada lista de concorrência, em número igual
+  ao das vagas dessa lista.
+• Se houver empate na última posição, esse número não é ultrapassado.
+• Depois, poderão ser chamadas outras pessoas, além dessas, seguindo a mesma ordem.
+Critérios de desempate, nesta ordem:
+    1º maior número de experiência profissional no perfil, em meses, informado na inscrição; quem não
+       o informar fica em último lugar neste critério
+    2º data de nascimento mais antiga, informada na inscrição; quem não a informar fica em último lugar
+       neste critério
+
+7.2 Prova de Títulos (Histórico Profissional e Acadêmico)
+Etapa classificatória, com pontuação máxima de 100 e peso 1.
+
+Tabela 4 — Barema da Etapa Prova de Títulos (Histórico Profissional e Acadêmico)
+                Critério                        Pontuação         Máxima           Comprovação
+ Residir no Município do Polo       de 0 a 10                       10     Comprovante de residência no
+ de apoio escolhido                                                        estado do Espírito Santo em
+ (Abrangência do Programa                                                  nome do candidato
+ UnAC) — 10 pontos fixos.
+ Vínculo funcional ativo com        de 0 a 10                       10     ANEXO VI - Ficha de
+ instituição de ensino pública ou                                          Avaliação, com a
+ privada — 10 pontos fixos.                                                documentação comprobatória
+                                                                           dos títulos
+ Experiência como docente em        1 ponto por mês completo de     36     ANEXO VI - Ficha de
+ instituições de ensino —           vínculo funcional, até 36              Avaliação, com a
+ Máximo de 36 meses.                                                       documentação comprobatória
+                                                                           dos títulos
+
+
+
+
+Edital 6/2027                                                                                  Página 11 de 17
+PRÉVIA — documento em elaboração, sem valor de publicação
+
+
+
+                Critério                   Pontuação              Máxima           Comprovação
+ Experiência como gestor em      1 ponto por mês completo de        36     ANEXO VI - Ficha de
+ instituições de ensino —        atuação na função, até 36                 Avaliação, com a
+ Máximo de 36 meses.                                                       documentação comprobatória
+                                                                           dos títulos
+ Experiência como outros         0,5 ponto por mês completo de      8      ANEXO VI - Ficha de
+ profissionais da educação em    vínculo funcional, até 8                  Avaliação, com a
+ instituições de ensino —                                                  documentação comprobatória
+ Máximo de 16 meses.                                                       dos títulos
+ Total                                                             100
+
+
+7.3 Análise da documentação para matrícula e dos documentos específicos das vagas
+reservadas
+Etapa eliminatória: o resultado é “Deferido” ou “Indeferido”. Será feita em 20/07/2027, às 00h.
+
+7.4 Verificação da veracidade da autodeclaração dos candidatos PPI
+Etapa eliminatória: o resultado é “Deferido” ou “Indeferido”. Será feita de 27/07/2027, às 00h, a
+04/08/2027, às 23h59.
+Aplica-se somente aos candidatos inscritos na modalidade Preto, Pardo e Indígena (PPI).
+O candidato com resultado desfavorável ou que não comparecer deixa de concorrer pela reserva de
+vagas e continua concorrendo pela ampla concorrência.
+A etapa terá publicação própria de resultado.
+Convocação para a verificação — 24/07/2027 00:00.
+Resultado preliminar — 05/08/2027 00:00.
+Período de recurso — 05/08/2027 00:00 a 07/08/2027 23:59.
+Resultado definitivo — 19/08/2027 00:00.
+
+7.5 Verificação da elegibilidade dos candidatos às vagas reservadas para pessoas com
+deficiência
+Etapa eliminatória: o resultado é “Elegível” ou “Não elegível”.
+Aplica-se somente aos candidatos inscritos na modalidade Pessoa com Deficiência (PcD).
+O candidato com resultado desfavorável ou que não comparecer deixa de concorrer pela reserva de
+vagas e continua concorrendo pela ampla concorrência.
+
+7.6 Verificação da autodeclaração
+O procedimento complementar de verificação da veracidade da autodeclaração é uma etapa
+obrigatória no processo de seleção de candidatos às vagas de ações afirmativas direcionadas para o
+público preto, pardo ou indígena (PPI).
+A verificação da veracidade da autodeclaração é competência exclusiva da Comissão Local de
+Verificação da Veracidade da Autodeclaração (CLVA) do campus, ocorrendo por videoconferência
+(para candidatos pretos e pardos) ou análise documental (para candidatos indígenas).
+
+
+Edital 6/2027                                                                                 Página 12 de 17
+PRÉVIA — documento em elaboração, sem valor de publicação
+
+
+
+As comunicações oficiais da CLVA são realizadas por atos administrativos vinculados ao presente
+edital, sendo competência dessa comissão a disponibilização de uma listagem geral, dentro dos prazos
+previstos no cronograma do edital, contendo os resultados DEFERIDOS e INDEFERIDOS das
+verificações por ela realizadas.
+Os recursos fundamentados interpostos contra os atos de uma CLVA serão analisados pela Comissão
+Permanente de Verificação da Autodeclaração (CPVA) do Ifes. A CPVA é de âmbito institucional e
+considerada instância recursal de toda a etapa de verificação.
+O procedimento complementar de Verificação da Autodeclaração será realizado por videoconferência
+por meio da Plataforma RNP.
+As ações necessárias para a realização da etapa de verificação deverão cumprir rigorosamente os
+protocolos de segurança que estiverem vigentes no Ifes, no período em que forem executadas,
+garantindo assim a segurança dos servidores e candidatos envolvidos.
+O procedimento de verificação complementar da autodeclaração para candidatos às vagas reservadas
+para pretos e pardos, doravante chamado de Heteroidentificação, será feito de acordo com a
+Resolução do Conselho Superior do Ifes nº 61, de 13 de dezembro de 2019 e seus Atos Normativos.
+Candidatos classificados e que efetivarem matrícula em vagas reservadas para PPI (pretos, pardos e
+indígenas), ainda que deferidos na etapa obrigatória de heteroidentificação prevista neste edital,
+poderão a qualquer tempo, havendo suspeita de irregularidade na ocupação dessas cotas, seja por
+motivação de denúncia ou “de Ofício”, ser submetidos novamente ao procedimento de verificação de
+sua autodeclaração, podendo implicar, se confirmada a irregularidade, na perda imediata do vínculo
+com a instituição independente do período em que estiver cursando e sem prejuízo das sanções
+penais cabíveis.
+dos candidatos autodeclarados pretos ou pardos
+Os candidatos inscritos para as vagas de ação afirmativa – autodeclarados pretos e pardos, serão
+convocados para entrevista via videoconferência por meio de listagem divulgada na página deste
+processo seletivo.
+No caso de candidato menor de 18 anos, o responsável legal deverá estar presente à entrevista por
+videoconferência, na condição de observador, acompanhando o candidato.
+Ao candidato que se apresentar na entrevista por videoconferência sem os pais ou responsável legal
+será garantido o direito de ser acompanhado por um servidor indicado pela CLVA.
+Para participar, o candidato deverá apresentar documento de identificação oficial original, com foto,
+que contenha o número do documento de identificação.
+Os candidatos convocados para realização do procedimento complementar de verificação da
+veracidade da autodeclaração por meio de videoconferência deverão observar as orientações
+seguintes:
+a) O candidato deverá possuir computador desktop ou notebook com: sistema operacional Windows 7
+ou superior, Linux ou Mac OS X ou superior; webcam; microfone; caixas de som ou fone de ouvido;
+conexão com velocidade mínima de 512 Kbps; em suas últimas versões, navegadores Google Chrome,
+Opera, Mozilla Firefox, Safari ou Microsoft Edge. O candidato, caso prefira, também poderá utilizar
+aparelho Smartphone.
+b) O candidato deverá estar em ambiente com uma boa iluminação, a fim de não comprometer a
+
+
+
+Edital 6/2027                                                                            Página 13 de 17
+PRÉVIA — documento em elaboração, sem valor de publicação
+
+
+
+visualização do candidato na gravação.
+c) O candidato deverá usar roupas sem estampas, bem como não poderá usar boné, chapéu ou
+qualquer outro acessório que dificulte a verificação fenotípica, prejudicando o procedimento de
+heteroidentificação do candidato.
+d) O candidato não deverá estar maquiado para não causar à comissão algum tipo de dúvida, podendo
+inclusive levar ao indeferimento da verificação.
+Os candidatos deverão acessar a sala de videoconferência com antecedência de até 10 (dez) minutos
+antes do respectivo horário de início da sessão on-line de verificação onde estarão presentes os
+membros da Comissão Local de Verificação da Autodeclaração – CLVA que realizarão o procedimento
+de verificação complementar à autodeclaração.
+Os candidatos deverão certificar-se do dia e horário estabelecido para apresentação no procedimento
+de Verificação da Veracidade da Autodeclaração e seguir os seguintes passos:
+i - Verificar se os dispositivos webcam, microfone e fones de ouvido ou caixa de som, estão em perfeito
+funcionamento; Acessar o link, que será disponibilizado no ato da convocação, no seu computador
+desktop, notebook ou Smartphone; Verificar se o estado atual da conferência está indicado como “em
+andamento!”, com fundo na cor verde. Na coluna “Não tenho uma conta”, preencher o campo “seu
+nome completo” com o número de documento de identificação e clicar no botão entrar.
+ii - Uma vez dentro da sala de reunião, são necessárias algumas configurações para iniciar sua
+participação: será exibida uma tela para selecionar o compartilhamento do microfone, clicando no
+ícone e legenda de “microfone”; é necessário habilitar/ativar o compartilhamento de microfone pelo
+navegador; na barra inferior da tela, há três ícones juntos, clicar no ícone do meio com figura de
+câmera em um círculo com barra para habilitá- la; selecionar a câmera, clicar no botão iniciar
+compartilhamento e habilitar no navegador.
+Fica estabelecido que, havendo impossibilidade de conexão ao início da entrevista, decorrente de falha
+oriunda do equipamento ou da conexão da parte do candidato, a entrevista será cancelada após 03
+(três) tentativas, ficando classificada como pendente. O candidato deverá tirar um “printscreen” da tela
+do computador ou smartphone para comprovar a falha.
+Fica estabelecido que, havendo descontinuidade de conexão ao início da entrevista, ou no seu
+decorrer, que dure mais do que 10 (dez) minutos, a entrevista será cancelada. O setor de informática
+será acionado para diagnosticar os motivos da ocorrência, ficando evidenciado que houve falha em
+estabelecer ou manter contato oriundo dos sistemas, a entrevista será reagendada e informada ao
+candidato por e-mail.
+O candidato que não conseguir participar da entrevista por motivos mencionados no item 7.9.9, deverá
+encaminhar e-mail para a Comissão Local do processo seletivo do campus com a justificativa em um
+prazo máximo de 24 (vinte e quatro) horas após o horário de início marcado para a entrevista no ato da
+convocação, a fim de que a Comissão Local do Campus analise junto à CLVA os encaminhamentos
+necessários. O candidato deverá anexar, no e-mail, o “print” da tela, conforme solicitado no item 7.9.8.
+O candidato só terá direito a uma nova convocação para a entrevista se justificar sua ausência
+conforme solicitado no item 7.9.10.
+Caberá ao campus ofertar as condições necessárias para a participação do candidato na etapa de
+verificação da veracidade da autodeclaração.
+
+
+
+
+Edital 6/2027                                                                               Página 14 de 17
+PRÉVIA — documento em elaboração, sem valor de publicação
+
+
+
+A entrevista será gravada em áudio e vídeo.
+Para a análise, serão considerados, tão somente, os aspectos fenotípicos do candidato e não a
+ascendência.
+O candidato preto ou pardo terá sua autodeclaração INDEFERIDA quando:
+I. Não preencher corretamente o formulário de autodeclaração (ANEXO III);
+II. Não comparecer à entrevista em dia, horário e local determinados, conforme convocação, munido de
+documento oficial de identificação civil com foto;
+III. Recusar-se a seguir as orientações da CLVA;
+IV. Não for constatada, de maneira unânime pela CLVA, a presença das características fenotípicas;
+V. Quando convocado para entrevista e na ocasião desta, recusar-se a ser filmado.
+O(a) Candidato(a) indeferido pela ausência das características fenotípicas será mantido como deferido
+na lista de Ampla Concorrência (AC).
+Dos candidatos autodeclarados indígenas
+O procedimento complementar de verificação da veracidade da autodeclaração de candidatos
+autodeclarados indígenas se dará por meio da análise documental, buscando verificar a sua condição
+de pertencimento étnico.
+Os candidatos autodeclarados indígenas deverão entregar toda a documentação prevista nos itens 5.2
+e 6 no momento da inscrição.
+A análise documental será realizada pela Comissão Local de Verificação da Autodeclaração (CLVA) e
+o resultado da verificação, DEFERIDO ou INDEFERIDO, será disponibilizado em listagem geral, de
+acordo com o cronograma deste Edital.
+O candidato indígena terá sua autodeclaração INDEFERIDA quando:
+I. Não preencher corretamente o formulário de autodeclaração (ANEXO III);
+II. Não apresentar os documentos exigidos conforme item 5.4, alínea “i”;
+III. Utilizar-se de meios fraudulentos que dificultem a verificação da veracidade da autodeclaração.
+
+
+8. Como recorrer?
+Contra o resultado de “Classificação pela Prova de Títulos”: no prazo de 2 (dois) dias corridos,
+contados da divulgação desse resultado.
+
+Caberá recurso somente quanto ao procedimento complementar de verificação da autodeclaração e o
+resultado preliminar da análise da documentação.
+O recurso não garante a alteração do resultado, entretanto, se verificados equívocos, estes serão
+retificados em tempo.
+Os recursos deverão ser realizados por meio do formulário de recurso online, disponível na página
+deste processo seletivo, respeitando os prazos previstos no Cronograma.
+Serão indeferidos os recursos interpostos por via postal, fax, correio eletrônico ou por outras formas e
+meios não estipulados neste Edital, bem como aqueles que não apresentarem fundamentação ou
+embasamento.
+
+
+Edital 6/2027                                                                                Página 15 de 17
+PRÉVIA — documento em elaboração, sem valor de publicação
+
+
+
+Não serão aceitos recursos fora do prazo previsto.
+O resultado do recurso estará disponível na página deste processo seletivo, conforme o Cronograma.
+
+
+9. Como será a convocação?
+
+A convocação das pessoas classificadas será feita por publicação, na página deste processo seletivo.
+A pessoa convocada não precisa tomar nenhuma providência: valem os documentos apresentados na
+inscrição.
+
+
+10. Como será a matrícula?
+
+Considerações sobre a matrícula:
+a) Toda documentação anexada no ato da inscrição é necessária e será utilizada para realizar a
+matrícula do aluno pelo Sistema Acadêmico do Ifes, não sendo necessário o comparecimento do
+selecionado à Unidade para efetivação da matrícula;
+b) Só será aceita a matrícula se a documentação estiver completa e legível;
+c) Será cancelada a matrícula do candidato que utilizar documentação falsa e/ou adulterada para
+inscrição/matrícula, tendo ainda que responder legalmente;
+d) Será cancelada a matrícula do aluno que não participar do procedimento complementar de
+verificação da autodeclaração quando convocado;
+e) As matrículas não aceitas pelo Ifes estarão automaticamente e definitivamente canceladas.
+
+10.1 Acesso ao curso
+Será enviado email com os dados de acesso ao curso (login e senha) até 1(um) dia antes do início do
+curso.
+O aluno devidamente matriculado que não acessar a sala da primeira disciplina do curso no Ambiente
+Virtual de Aprendizagem (AVA) no prazo de 04 (cinco) dias corridos após o início da disciplina será
+considerado desistente e terá sua matrícula cancelada, sendo convocado o próximo suplente.
+É de total responsabilidade do aluno acompanhar seu e-mail (informado no requerimento de matrícula)
+e verificar também sua caixa de Spam. Caso não identifique o e- mail com as informações sobre o
+primeiro dia de aula e sobre o material introdutório do curso, deverá entrar, imediatamente, em contato
+com a coordenadoria do curso.
+O candidato em situação de matrícula homologada que não receber o login e senha de acesso ao
+curso, conforme o prazo informado no item 11.1, deverá entrar, imediatamente, em contato com a
+coordenadoria do curso, no endereço: docentept.unac@ifes.edu.br
+Informações sobre o curso poderão ser obtidas na página do curso, na Unidade.
+
+
+11. Certificado
+
+Somente terão direito ao certificado os alunos que forem aprovados em todos os componentes
+curriculares do curso, inclusive no Trabalho Final de Curso, com nota final igual ou superior a 60
+
+
+
+Edital 6/2027                                                                              Página 16 de 17
+PRÉVIA — documento em elaboração, sem valor de publicação
+
+
+
+(sessenta) pontos na realização das atividades.
+Caso o aluno seja reprovado em algum componente curricular não poderá prosseguir no curso e não
+haverá oferta de dependência. O aluno será desligado (matrícula cancelada) da instituição e somente
+terá direito de retorno ao curso por meio de novo processo seletivo.
+O certificado do curso será confeccionado no prazo máximo de até 180 (cento e oitenta) dias após a
+conclusão do curso. O envio e/ou entrega será definido pela coordenação do curso e secretaria
+acadêmica e informado ao aluno.
+
+
+12. Disposições finais
+
+A inexatidão ou irregularidade de informações, ainda que constatadas posteriormente, eliminará o
+candidato do processo seletivo, declarando-se nulos todos os atos decorrentes de sua inscrição.
+Em casos de denúncia ou suspeita de fraude, em procedimento que assegure o contraditório e a ampla
+defesa, o candidato poderá ser convocado, a qualquer tempo, por comissões especiais do Instituto
+Federal do Espírito Santo (Ifes), para verificação das afirmações apresentadas.
+A constatação de qualquer tipo de fraude na realização do processo sujeita o candidato à perda da
+vaga e às penalidades da lei, em qualquer época, mesmo após a realização da matrícula.
+A inscrição neste Processo Seletivo implica automaticamente o conhecimento e a aceitação das
+condições estabelecidas neste Edital, das quais o candidato não poderá alegar desconhecimento.
+Não haverá encargos financeiros para os alunos no que se refere a mensalidades.
+Os casos omissos e as situações não previstas neste Edital serão avaliados pela Comissão de Seleção
+em conjunto com o setor responsável pelo ensino da Unidade e o Colegiado do Curso.
+Este Edital entra em vigor a partir da data de sua publicação, sendo válido apenas para este Processo
+Seletivo, revogadas as disposições em contrário.
+O aluno devidamente matriculado no curso a que se refere este edital está vinculado à cessão de
+imagem e voz para fins educacionais nas redes de ensino público, com a autorização da utilização da
+imagem e voz, captadas por meio de fotografias, gravações de áudios e/ou filmagens,
+videoconferências, entrevistas, ou outras ações, em caráter total, não-exclusivo, definitivo e gratuito,
+não podendo reclamar direitos conexos.
+A cessão de direitos autorais relativos à imagem e voz do aluno cedente é por prazo indeterminado,
+salvo se houver notificação expressa, com antecedência mínima de 90 (noventa) dias.
+
+
+
+                                      Fecho do ato: local, data, autoridade e verificação, na publicação.
+
+
+
+
+Edital 6/2027                                                                                Página 17 de 17
+

@@ -1,0 +1,26 @@
+[
+  {
+    "elemento": "sections/key=convocacao/content",
+    "de": "",
+    "valor": "A exceção é quem for convocado para regularizar a matrícula indeferida: essa pessoa precisa regularizar a situação no prazo indicado na seção sobre a matrícula.",
+    "motivo": "a frase da convocação diz que ninguém precisa fazer nada, e quem é chamado a regularizar precisa"
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "no prazo máximo de 30 (trinta) dias após o início do curso.",
+    "para": "no prazo máximo de 30 (trinta) dias após o início do curso, para a Secretaria Acadêmica, pelo e-mail sa.cefor@ifes.edu.br.",
+    "motivo": "o edital de referência exige o comprovante e não diz para onde enviá-lo; o endereço é o do 58/2026 e do 154/2025"
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "Não serão aceitas inscrições e apresentação dos documentos via e-mail.",
+    "para": "Não serão aceitas inscrições e apresentação dos documentos para fins de inscrição via e-mail.",
+    "motivo": "o comprovante da graduação passa a ir por e-mail; a redação é a do 58/2026"
+  },
+  {
+    "elemento": "sections/key=matricula/content",
+    "de": "A convocação de que trata o item 10.2 será publicada",
+    "para": "Essa convocação será publicada",
+    "motivo": "o item é o do edital de referência, e o documento do GPS numera de outro modo; o parágrafo anterior já diz qual é a convocação"
+  }
+]

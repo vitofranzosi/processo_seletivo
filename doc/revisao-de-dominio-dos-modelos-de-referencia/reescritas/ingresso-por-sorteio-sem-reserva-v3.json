@@ -1,0 +1,14 @@
+[
+  {
+    "elemento": "sections/key=convocacao/content",
+    "de": "Caso haja candidatos desistentes antes ou após a publicação do Resultado Final, haverá chamada de suplentes",
+    "para": "A exceção é quem for convocado para regularizar a matrícula indeferida: essa pessoa precisa regularizar a situação no prazo indicado nesta seção.\n\nCaso haja candidatos desistentes antes ou após a publicação do Resultado Final, haverá chamada de suplentes",
+    "motivo": "a frase da convocação diz que ninguém precisa fazer nada, e quem é chamado a regularizar precisa"
+  },
+  {
+    "elemento": "sections/key=convocacao/content",
+    "de": "A convocação de que trata o item 8.2 será publicada",
+    "para": "Essa convocação será publicada",
+    "motivo": "o item é o do edital de referência, e o documento do GPS numera de outro modo; o parágrafo anterior já diz qual é a convocação"
+  }
+]

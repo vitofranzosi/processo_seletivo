@@ -198,6 +198,12 @@
       "texto": "Resolução CS 59/2011",
       "especie": "instituicao",
       "motivo": "resolução do Conselho Superior do Ifes sobre matrícula simultânea"
+    },
+    {
+      "elemento": "sections/key=inscricao/content",
+      "texto": "sa.cefor@ifes.edu.br",
+      "especie": "substituir",
+      "motivo": "e-mail da Secretaria Acadêmica do Cefor"
     }
   ],
   "anexos_esperados": [
@@ -441,5 +447,8 @@
         "classificatoria": false
       }
     }
+  },
+  "origem_das_secoes": {
+    "convocacao": "Redigido na revisão de 24/12/2026: o edital de referência não tem este texto"
   }
 }
