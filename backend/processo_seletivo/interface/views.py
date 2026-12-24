@@ -14,6 +14,7 @@ from collections import Counter
 from dataclasses import dataclass
 from datetime import timedelta
 from uuid import UUID, uuid4
+from zoneinfo import ZoneInfo
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -109,6 +110,7 @@ from processo_seletivo.comissoes.domain.etapas import (
 )
 from processo_seletivo.comissoes.models import Funcao
 from processo_seletivo.convocacao.domain import atendimento as atendimento_da_convocacao
+from processo_seletivo.convocacao.domain import orientacao as da_orientacao
 from processo_seletivo.convocacao.domain import vocabulario_dos_documentos
 from processo_seletivo.divulgacao.application import validade as validade_app
 from processo_seletivo.divulgacao.application.publicar import (
@@ -221,6 +223,7 @@ from processo_seletivo.interface import (
     lista_de_processos,
     mapa_do_certame,
     navegacao,
+    orientacao_da_convocacao,
     origens,
     pagina_do_processo,
     providencias,
@@ -11521,6 +11524,7 @@ def convocar_view(request, edital_id, marco_id):
             acao="correcao",
             compor=lambda: _texto_da_correcao(request, edital, marco_id, lista_id, corrige),
             destino=destino,
+            atendimento=_atendimento_da_correcao(request, edital, corrige),
         )
         if conferencia is not None:
             return conferencia
@@ -11555,6 +11559,7 @@ def convocar_view(request, edital_id, marco_id):
                 correlation_id=f"interface-convocacao-{edital_id}",
                 endereco_do_portal=request.build_absolute_uri(reverse("portal:inscricoes")),
                 correcao=correcao,
+                orientacao=orientacao_da_convocacao.do_formulario(request.POST),
             )
         )
         if correcao is not None:
@@ -11578,6 +11583,37 @@ def convocar_view(request, edital_id, marco_id):
     return redirect(destino)
 
 
+def _atendimento_da_correcao(request, edital, corrige):
+    """Os pares que a correção passa a dizer, ou vazio quando ela não muda como atender (214)."""
+    from processo_seletivo.convocacao.application.fluxo import resolver_vencimento
+    from processo_seletivo.convocacao.models import Convocacao
+
+    nova = orientacao_da_convocacao.do_formulario(request.POST)
+    corrigida = (
+        Convocacao.objects.filter(edital=edital, id=_identidade_ou_404(corrige))
+        .select_related("orientacao")
+        .first()
+    )
+    if nova is None or corrigida is None or not da_orientacao.mudou(corrigida.orientacao, nova):
+        return ()
+    if not (nova.tipo or nova.tem_campo):
+        return (("Orientação", "Nenhuma: a página volta a mostrar só o que o Edital diz."),)
+    if not nova.tipo:
+        return ()  # a recusa é a do comando, com o campo nomeado
+    try:
+        vencimento, _ = resolver_vencimento(
+            versao=effective_version(edital_id=edital.id),
+            vencimento=_instante_ou_none(request.POST.get("vencimento")),
+            evento_id=(request.POST.get("evento") or "").strip(),
+        )
+    except DomainError:
+        return ()  # a recusa do prazo é a do comando
+    return (
+        ("O que fazer", da_orientacao.titulo(nova)),
+        *da_orientacao.linhas(nova, vencimento=vencimento, fuso=ZoneInfo(settings.TIME_ZONE)),
+    )
+
+
 def _texto_da_correcao(request, edital, marco_id, lista_id, corrige):
     """O fundamento que a correção gravará, como o candidato o lerá (125, FR-3993).
 
@@ -11590,7 +11626,9 @@ def _texto_da_correcao(request, edital, marco_id, lista_id, corrige):
     from processo_seletivo.convocacao.application.selectors import leitura_do_recorte
     from processo_seletivo.convocacao.domain import fundamento
 
-    if not (request.POST.get("vencimento") or request.POST.get("evento")):
+    if not (request.POST.get("vencimento") or request.POST.get("evento")) and (
+        "vencimento" in request.POST
+    ):
         # A correção sem vencimento novo é recusada pelo comando, com o campo nomeado e o que foi
         # digitado de volta no cartão (120, `FR-3850`): conferir um texto antes dela seria um passo
         # que só leva à recusa.
@@ -11731,13 +11769,17 @@ def _conferir_a_chamada(request, ator, edital, marco_id, lista_id, chave, recusa
             evento_id=evento_id,
             complemento=complemento,
             justifica_precedencia=justifica,
+            orientar=_orientar(request, edital, marco_id, evento_id),
         )
 
     conferencia, prazo, recusa_do_prazo = _conferencia_com_o_prazo(request, compor)
     recusa = recusa or recusa_do_prazo
-    resumo = ""
+    resumo, orientacao = "", conferencia.get("orientacao")
     if conferencia["recusa"] is None:
-        resumo = conferencia_do_texto.resumo(_texto_conferido_da_chamada(conferencia), 1)
+        recusa = recusa or orientacao["recusa"]
+        resumo = conferencia_do_texto.resumo(
+            _com_a_orientacao(_texto_conferido_da_chamada(conferencia), orientacao), 1
+        )
         if recusa is None and _confirma_o_que_viu(request, resumo):
             recusa = _recusa_do_lugar(request, conferencia)
             if recusa is None:
@@ -11766,7 +11808,32 @@ def _conferir_a_chamada(request, ator, edital, marco_id, lista_id, chave, recusa
         complemento=complemento,
         recusa=recusa,
         chamada=True,
+        orientacao=orientacao,
     )
+
+
+def _orientar(request, edital, marco_id, evento_id):
+    """Como a pessoa atende, para a conferência compor junto do prazo e da mensagem (214)."""
+
+    def orientar(*, versao, inscricoes, vencimento, regulariza):
+        return orientacao_da_convocacao.compor(
+            request.POST,
+            edital=edital,
+            versao=versao,
+            perfil_id=_perfil_do_marco(edital, marco_id),
+            inscricoes=inscricoes,
+            regulariza=regulariza,
+            vencimento=vencimento,
+            evento_id=evento_id,
+            fuso=ZoneInfo(settings.TIME_ZONE),
+        )
+
+    return orientar
+
+
+def _com_a_orientacao(texto, orientacao):
+    """O texto que o resumo assina, com a orientação quando há uma (214, FR-11877)."""
+    return f"{texto}\n{orientacao['assinado']}" if orientacao["assinado"] else texto
 
 
 def _recusa_do_lugar(request, conferencia):
@@ -11841,6 +11908,7 @@ def _recusa_da_correcao(request, corrige, erro):
                 "autoridade",
                 "veiculo",
                 "declaracao_do_veiculo",
+                *orientacao_da_convocacao.CAMPOS,
             )
         },
         "cartaoMudou": erro.code in _CARTAO_MUDOU,
@@ -11914,6 +11982,8 @@ def _correcoes_por_linha(fluxo, recorte, leitura, recusa):
     )
     from processo_seletivo.convocacao.application.grupos import do_recorte
     from processo_seletivo.convocacao.domain import nomes as nomes_da_convocacao
+    from processo_seletivo.requerimentos.domain import nomes as requerimento_nomes
+    from processo_seletivo.requerimentos.domain.disponibilidade import momento_declarado
 
     grupos = do_recorte(
         edital=recorte["edital"],
@@ -11937,10 +12007,22 @@ def _correcoes_por_linha(fluxo, recorte, leitura, recusa):
         else None
     )
     sem_cartao = recusa
+    requerimento_na_convocacao = (
+        momento_declarado(versao.content if versao is not None else {})
+        == requerimento_nomes.NA_CONVOCACAO
+    )
     for linha in leitura["linhas"]:
         linha["correcao"] = previas.get(str(linha["convocacao"].id))
         linha["lugar"] = lugar
         linha["recusaDaCorrecao"] = None
+        documentos = linha.get("documentos")
+        linha["orientacaoDaCorrecao"] = orientacao_da_convocacao.da_correcao(
+            linha["convocacao"],
+            recusa
+            if recusa and str(linha["convocacao"].inscricao_id) == recusa.get("inscricao")
+            else None,
+            pede=requerimento_na_convocacao or bool(documentos and documentos.pedidos),
+        )
         if recusa and str(linha["convocacao"].inscricao_id) == recusa.get("inscricao"):
             linha["recusaDaCorrecao"] = recusa
             sem_cartao = None
@@ -12070,6 +12152,7 @@ def convocar_titulares_view(request, edital_id, marco_id):
             evento_id=(request.POST.get("evento") or "").strip(),
             complemento=complemento,
             endereco_do_portal=request.build_absolute_uri(reverse("portal:inscricoes")),
+            orientacao=orientacao_da_convocacao.do_formulario(request.POST),
             **_publicacao_do_formulario(request),
         )
 
@@ -12097,6 +12180,7 @@ def convocar_titulares_view(request, edital_id, marco_id):
             evento_id=evento_id,
             complemento=complemento,
             agora=timezone.now(),
+            orientar=_orientar(request, edital, marco_id, evento_id),
         )
 
     def conferir(recusa=None):
@@ -12106,10 +12190,12 @@ def convocar_titulares_view(request, edital_id, marco_id):
         """
         conferencia, prazo, recusa_do_prazo = _conferencia_com_o_prazo(request, compor)
         recusa = recusa or recusa_do_prazo
-        resumo = ""
+        resumo, orientacao = "", conferencia.get("orientacao")
         if conferencia["recusa"] is None:
+            recusa = recusa or orientacao["recusa"]
             resumo = conferencia_do_texto.resumo(
-                _texto_conferido_dos_titulares(conferencia), len(conferencia["pessoas"])
+                _com_a_orientacao(_texto_conferido_dos_titulares(conferencia), orientacao),
+                len(conferencia["pessoas"]),
             )
             if recusa is None and _confirma_o_que_viu(request, resumo):
                 recusa = _recusa_do_lugar(request, conferencia)
@@ -12130,6 +12216,7 @@ def convocar_titulares_view(request, edital_id, marco_id):
             },
             complemento=complemento,
             recusa=recusa,
+            orientacao=orientacao,
         )
 
     if request.POST.get("etapa") == ETAPA_DE_CONFIRMAR and fluxo.gesto_ja_concluido(
@@ -12165,6 +12252,7 @@ def _pagina_da_conferencia(
     complemento,
     recusa=None,
     chamada=False,
+    orientacao=None,
 ):
     """A conferência do lote dos titulares (140) ou, com `chamada`, a de uma pessoa (152, R-008).
 
@@ -12218,13 +12306,18 @@ def _pagina_da_conferencia(
                 "versao": versao,
                 "prazo": prazo,
                 "campos": campos,
+                "orientacao": orientacao,
                 "complemento": complemento,
                 "texto_mudou": (
                     conferencia_do_texto.TEXTO_MUDOU if confirmou and recusa is None else ""
                 ),
                 "recusa_do_campo": (
                     {
-                        "campo": _RECUSAS_DA_CONFERENCIA.get(recusa.code, "vencimento"),
+                        "campo": (
+                            recusa.campo
+                            if recusa.code in da_orientacao.RECUSAS
+                            else _RECUSAS_DA_CONFERENCIA.get(recusa.code, "vencimento")
+                        ),
                         "detalhe": recusa.detail,
                     }
                     if recusa is not None
@@ -12362,6 +12455,13 @@ def _conferencia_do_lote(edital, marco_id, lista_id, complemento):
             ("naComissao", "está à espera da comissão", "estão à espera da comissão"),
             ("atendida", "já atendeu ao que foi pedido", "já atenderam ao que foi pedido"),
             ("semExigencia", "nada tinha a enviar pelo GPS", "nada tinham a enviar pelo GPS"),
+            # O que a comissão disse ao convocar (214, FR-11879, FR-11882).
+            (
+                "outroMeio",
+                "foi mandada atender por outro meio",
+                "foram mandadas atender por outro meio",
+            ),
+            ("nadaAFazer", "não tinha nada a fazer", "não tinham nada a fazer"),
             ("listaIncompleta", "tem a lista incompleta", "têm a lista incompleta"),
         )
         if fora.get(razao)
@@ -12581,6 +12681,7 @@ def publicacao_de_convocados(request, edital_id):
         {
             **grupo,
             "nota": dominio_da_publicacao.nota_do_grupo(grupo),
+            "como_atender": dominio_da_publicacao.como_atender(grupo),
             "prazo": dominio_da_publicacao.instante(grupo["vencimento"]),
             "pessoas": [
                 {**pessoa, "prazo": dominio_da_publicacao.instante(pessoa["vencimento"])}

@@ -41,3 +41,15 @@ form:has([name=veiculo]:checked) .sem-lugar{display:none}
 @media (max-width:40rem){
   .opcoes-do-lugar .dependentes{margin-left:0}
 }
+
+/* Como a pessoa atende (214, FR-11871), na mesma regra do lugar: os campos estão sempre no HTML, e só
+   aparecem com um atendimento marcado. */
+form:has([name=orientacao_tipo]):not(:has([name=orientacao_tipo][value=PRESENCIAL]:checked,
+  [name=orientacao_tipo][value=OUTRO_CANAL]:checked)) .campos-do-atendimento{display:none}
+.como-a-pessoa-atende{margin:.5rem 0 .25rem;padding-top:.5rem;border-top:1px solid var(--linha)}
+/* O botão de confirmar cabe na primeira tela (215, SC-5700): recolhida, a pergunta não deixa sobra. */
+.como-a-pessoa-atende .lugar-dito{margin-bottom:.25rem}
+.como-a-pessoa-atende>.alterar{margin:0}
+.como-a-pessoa-atende .recusa{display:block;color:var(--vermelho);font-size:.875rem;font-weight:600}
+/* Com a pergunta aberta, a coluna ao lado não se estica vazia até o fim dela. */
+.duas-respostas:has(.como-a-pessoa-atende>.alterar[open]){align-items:start}

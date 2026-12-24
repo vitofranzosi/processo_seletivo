@@ -29,6 +29,7 @@ from processo_seletivo.avaliacoes.application.trilha import auditar
 from processo_seletivo.comissoes.application import comando_de_comissao
 from processo_seletivo.comissoes.application.comissao import identificador
 from processo_seletivo.convocacao.domain import nomes, prazo, vocabulario_do_canal
+from processo_seletivo.convocacao.domain import orientacao as da_orientacao
 from processo_seletivo.convocacao.domain.mensagem import (
     CORRECAO,
     INICIAL,
@@ -299,7 +300,7 @@ def _convocacao_do_processo_id(processo_id, convocacao_id, *, actor):
         Convocacao.objects.filter(
             id=identificador(convocacao_id), edital__processo_id=identificador(processo_id)
         )
-        .select_related("edital", "versao", "inscricao")
+        .select_related("edital", "versao", "inscricao", "orientacao")
         .first()
     )
     if convocacao is None:
@@ -446,11 +447,14 @@ def _enviar(convocacao, *, destinatario, endereco_do_portal, agora=None, escolha
             enviado_em=agora,
             link=link_da_convocacao(endereco_do_portal, convocacao.inscricao_id),
             escolha=escolha,
+            orientacao=convocacao.orientacao,
         ),
     )
 
 
-def _dados_da_mensagem(*, edital, conteudo, unidade, vencimento, enviado_em, link, escolha):
+def _dados_da_mensagem(
+    *, edital, conteudo, unidade, vencimento, enviado_em, link, escolha, orientacao=None
+):
     """O que o modelo recebe, montado num lugar só para o envio e para a conferência (140)."""
     return {
         "edital": f"Edital {edital.number}/{edital.year}",
@@ -463,6 +467,21 @@ def _dados_da_mensagem(*, edital, conteudo, unidade, vencimento, enviado_em, lin
         "atendimento": unidade.canal("a comissão do certame"),
         "assinatura": unidade.rotulo,
         "unidade": unidade.sigla,
+        "orientacao": orientacao,
+    }
+
+
+def _orientacao_na_mensagem(orientacao, *, vencimento, fuso):
+    """O que fazer, onde e quando; o resto fica na página (214, FR-11876)."""
+    if orientacao is None:
+        return None
+    linhas = da_orientacao.linhas(orientacao, vencimento=vencimento, fuso=fuso)
+    curtas = [par for par in linhas if par[0] in ("Quando", "Onde")]
+    return {
+        "nada": orientacao.tipo == da_orientacao.NADA_A_FAZER,
+        "titulo": da_orientacao.titulo(orientacao).rstrip("."),
+        "linhas": curtas,
+        "ha_mais": len(curtas) < len(linhas),
     }
 
 
@@ -483,6 +502,9 @@ def _contexto(dados):
             apresentar(dados["vencimento"], enviado_em, fuso) if dados.get("vencimento") else None
         ),
         "link": dados["link"],
+        "orientacao": _orientacao_na_mensagem(
+            dados.get("orientacao"), vencimento=dados.get("vencimento"), fuso=fuso
+        ),
         "requerimento_exigido": dados.get("requerimento_exigido", False),
         # Chega resolvida, como o canal: quem envia sabe o Edital (109). Exigida, e sem recaída —
         # uma recaída aqui seria um Cefor escrito de novo, ou uma consulta que a função não faz.
@@ -526,7 +548,7 @@ def _renderizar(html_do_modelo, texto_do_modelo, dados):
 LINK_NA_CONFERENCIA = "[o link da convocação de cada pessoa, na área do candidato]"
 
 
-def previa_das_mensagens(*, edital, versao, inscricoes, vencimento, agora):
+def previa_das_mensagens(*, edital, versao, inscricoes, vencimento, agora, orientacao=None):
     """As mensagens que o gesto dos titulares enviaria agora, **sem enviar nada** (140, D-003).
 
     **A variante sai do que o ato gravaria**: a lista da chamada é a aplicabilidade da versão
@@ -574,6 +596,7 @@ def previa_das_mensagens(*, edital, versao, inscricoes, vencimento, agora):
                     enviado_em=agora,
                     link=LINK_NA_CONFERENCIA,
                     escolha=EscolhaDaMensagem(modelo=INICIAL, variante=variante),
+                    orientacao=orientacao,
                 ),
             )
             grupos[variante] = {"assunto": assunto, "corpo": corpo, "inscricoes": []}

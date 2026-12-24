@@ -331,6 +331,10 @@ Cada caso abaixo é requisito, e entra na verificação como os `FR-`.
   documental (3ª decisão). A página e o documento MUST ler os mesmos campos. *(Acréscimo de
   2026-12-22)* O nome MUST ser gravado no conteúdo do ato em maiúsculas, com a acentuação preservada,
   como a FR-018 da `017`; o ato publicado antes continua como saiu (`doc/decisao-nomes-em-maiusculas-nas-publicacoes-2026-12-22.md`).
+
+  **Acréscimo da `214` (2026-12-23, Entrega C).** Por grupo, o conteúdo público traz também **como atender**, a orientação de atendimento do ato (FR-11876 da
+  `214`), quando há uma. É a versão 2 do conteúdo; a versão 1 continua lida sem ela, com os mesmos bytes.
+
 - **FR-5713**: O cabeçalho MUST identificar a unidade (o cabeçalho do ato, como estava no dia), o
   Edital por número e ano, o título do Processo, o número da publicação, a data e a hora, e a
   autoridade signatária.
@@ -339,6 +343,9 @@ Cada caso abaixo é requisito, e entra na verificação como os `FR-`.
   protocolo desempatando. *(Explicitada em 12/11/2026, depois da demonstração no cenário C10.)* As
   convocadas num mesmo gesto nascem no mesmo instante, e a ordem entre elas é a da fila — a posição
   na classificação que a convocação citou —, antes do protocolo.
+
+  **Acréscimo da `214` (2026-12-23, Entrega C).** No mesmo recorte, orientações de atendimento diferentes formam grupos diferentes, na ordem dos atos.
+
 - **FR-5715**: O vencimento MUST ser dito uma vez no grupo quando for o mesmo para todos, e na linha de
   cada pessoa quando não for. Sem vencimento, MUST dizer que o prazo é o estabelecido no Edital, sem
   data.
@@ -346,6 +353,10 @@ Cada caso abaixo é requisito, e entra na verificação como os `FR-`.
   texto livre da comissão: as providências — documentos, envio e acompanhamento — estão na Área do
   candidato; estar na relação não significa documentação aceita nem matrícula concluída; e, quando o
   Edital pede o Requerimento de Matrícula na convocação, que ele também está lá.
+
+  **Acréscimo da `214` (2026-12-23, Entrega C).** A orientação de atendimento é texto da comissão, e não orientação geral: MUST ser dita à parte, uma vez por
+  grupo, depois de conferida como sairá (FR-11877 da `214`).
+
 - **FR-5717**: A convocação que corrige outra já divulgada numa publicação anterior MUST vir marcada
   *"corrige a convocação divulgada na ‹N›ª publicação"*, sem o motivo da correção.
 

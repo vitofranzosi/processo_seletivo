@@ -46,6 +46,7 @@ Os testes são os previstos nas tarefas; os nomes finais entram na T082.
 | FR-11881 | T073, T075 | CA-F9, M-24 a M-26 |
 | FR-11882 | T074 | CA-F9 |
 | FR-11883, FR-11884 | T073 | CA-F10 |
+| FR-11886 | T064, T071 | correção |
 | FR-11885 | nenhuma | cumprida pela `217` |
 | FR-11890 | T042 | CA-F8 |
 | FR-11891 | T065 | versão 1 igual |
@@ -71,6 +72,18 @@ Os testes são os previstos nas tarefas; os nomes finais entram na T082.
 | SC-5608 | T053, T054 | E2E-7 |
 | SC-5609 | T068, T069 | E2E-10 |
 | SC-5610 | T025, T029, T075 | a matriz inteira |
+
+## Os testes da Entrega C
+
+| Arquivo | O que prende |
+|---|---|
+| `tests/unit/convocacao/test_orientacao.py` | FR-11871, FR-11873, FR-11875, FR-11880, FR-11881: as recusas, o campo de cada uma e o texto |
+| `tests/integration/convocacao/test_orientacao.py` | FR-11874, FR-11879, FR-11882, FR-11884, FR-11886: gravação, imutabilidade, correção e não atendimento |
+| `tests/interface/test_como_a_pessoa_atende.py` | FR-11876 a FR-11878, FR-11884: a pergunta, a leitura antes do botão e a página pública |
+| `tests/interface/test_correcao_da_convocacao.py` | FR-11874, FR-11877: a vigente preenchida e a conferência da mudança |
+| `tests/interface/test_portal_atendimento.py` | FR-11802, FR-11876, FR-11880, FR-11881, FR-11883: as telas do candidato, M-04, M-15, M-24 e M-25 |
+| `tests/unit/convocacao/test_mensagem.py` | FR-11841, FR-11876: a mensagem individual |
+| `tests/unit/convocacao/test_publicacao_com_orientacao.py` | FR-11876, FR-11891: a relação, versões 1 e 2 |
 
 ## Os testes da Entrega A2
 

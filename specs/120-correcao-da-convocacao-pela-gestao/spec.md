@@ -310,6 +310,9 @@ os SC-.
 - **FR-3838**: A ação MUST NOT aparecer na chamada com desfecho, em convocação sucedida, em chamada
   sem vencimento (D-004), com o Processo em estado final, nem a quem só lê a condução — o membro
   alocado à conferência e a auditoria.
+
+  **Acréscimo da `214` (2026-12-23, Entrega C).** A ação aparece também em chamada **sem vencimento**: ali se corrige só como a pessoa atende (FR-11874 da `214`).
+
 - **FR-3839**: Quando o recorte tem um impedimento que a leitura da condução já conhece — ordem não
   vigente, apuração ausente, apuração superada —, a ação MUST continuar visível e, no lugar do
   formulário, MUST dizer que a correção está impedida, nomear a causa com as mesmas palavras que a
@@ -324,6 +327,9 @@ os SC-.
 - **FR-3841**: O **vencimento novo** MUST ser obrigatório, informado como na chamada individual —
   digitado, ou o fim de um Evento do Cronograma publicado (FR-866 da `050`) —, e MUST NOT vir
   pré-preenchido. Ele MUST ser posterior ao instante do ato, com a recusa da FR-269b da `019`.
+
+  **Acréscimo da `214` (2026-12-23, Entrega C).** Em chamada sem vencimento, ele MUST continuar vazio, e a correção só cabe quando a orientação de atendimento muda.
+
 - **FR-3842**: O complemento do fundamento MUST ser opcional, e gravado junto do texto derivado, como
   na chamada individual (FR-869 da `050`).
 - **FR-3843**: O formulário MUST nomear a **convocação que corrige**, e não só a inscrição. A

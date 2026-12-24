@@ -4,6 +4,7 @@ import pytest
 
 from processo_seletivo.convocacao.domain import alcance, nomes
 from processo_seletivo.convocacao.domain import atendimento as a
+from processo_seletivo.convocacao.domain import orientacao as o
 from processo_seletivo.convocacao.domain import resposta as r
 from tests.fixtures import atendimento as f
 
@@ -93,6 +94,18 @@ CASOS = [
         a.REQUERIMENTO,
     ),
     ("em-curso-nada-pedido", f.linha(f.EM_CURSO), a.EM_CURSO, a.RESPOSTA),
+    (
+        "em-curso-nada-a-fazer",
+        f.linha(f.EM_CURSO, orientacao=o.NADA_A_FAZER),
+        a.EM_CURSO,
+        a.NADA_A_FAZER,
+    ),
+    (
+        "vencida-por-outro-meio",
+        f.linha(f.VENCIDA, f.item("diploma"), orientacao=o.PRESENCIAL),
+        a.INDIVIDUAL,
+        a.DECIDIR,
+    ),
 ]
 
 
@@ -138,3 +151,15 @@ def test_o_grupo_sem_nenhum_envio_e_o_lote_sao_as_mesmas_pessoas():
 
     assert list(alcance.vencidas(linhas).alcancadas) == do_grupo
     assert len(do_grupo) == 2, "há quem entra, e há quem fica de fora"
+
+
+def test_a_vencida_que_nada_tinha_a_fazer_continua_entre_as_que_se_decidem_uma_a_uma():
+    """214, FR-11882: o passo é registrar o resultado, e a providência das vencidas a conta."""
+    atendimento = a.classificar(f.linha(f.VENCIDA, orientacao=o.NADA_A_FAZER))
+
+    assert (atendimento.grupo, atendimento.passo) == (a.INDIVIDUAL, a.NADA_A_FAZER)
+    assert atendimento.filtros == {a.NADA_A_FAZER, a.DECIDIR}
+
+
+def test_quem_nada_tem_a_fazer_e_trabalho_da_comissao_com_o_prazo_correndo():
+    assert a.classificar(f.linha(f.EM_CURSO, orientacao=o.NADA_A_FAZER)).tem_trabalho

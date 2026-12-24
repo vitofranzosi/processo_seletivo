@@ -167,12 +167,16 @@ class TestAAcao:
 
         assert ACAO not in abrir(client, edital)
 
-    def test_sem_acao_na_chamada_sem_vencimento(self, client, cenario, gestor):
+    def test_sem_vencimento_so_se_corrige_como_a_pessoa_atende(self, client, cenario, gestor):
+        """214, FR-11874: o Edital não publica prazo, e a tela não oferece criar um."""
         edital, _, _ = cenario
-        chamar(edital, gestor, vencimento=None)
+        raiz = chamar(edital, gestor, vencimento=None)
         identificar(client, "carlos", ["gestor"])
 
-        assert ACAO not in abrir(client, edital)
+        formulario = formulario_de(abrir(client, edital), raiz)
+
+        assert 'name="vencimento"' not in formulario
+        assert 'name="orientacao_tipo"' in formulario
 
     def test_sem_acao_com_o_processo_encerrado(self, client, cenario, gestor):
         from tests.fixtures.jornada_do_convocado import encerrar_o_processo
@@ -673,3 +677,66 @@ def test_o_duplo_post_corrige_uma_vez(client, cenario, gestor):
     corrigir_pela_tela(client, edital, sucessora_de(raiz), chave="de-novo", motivo="Outra razão.")
 
     assert Convocacao.objects.filter(inscricao_id=raiz.inscricao_id).count() == 3
+
+
+class TestComoAPessoaAtende:
+    """214, FR-11874 e FR-11877: a correção traz a vigente, e mudá-la passa pela conferência."""
+
+    PRESENCIAL = {
+        "orientacao_perguntada": "1",
+        "orientacao_tipo": "PRESENCIAL",
+        "orientacao_local": "Sala 12",
+    }
+
+    def test_a_vigente_vem_preenchida(self, client, cenario, gestor):
+        from processo_seletivo.convocacao.domain.orientacao import Orientacao
+
+        edital, _, _ = cenario
+        declarado = convocar(
+            edital,
+            gestor,
+            fila(edital)[0],
+            vencimento=timezone.now() + TRES_DIAS,
+            orientacao=Orientacao(tipo="PRESENCIAL", local="Sala 7"),
+        )
+        identificar(client, "carlos", ["gestor"])
+        formulario = formulario_de(
+            abrir(client, edital), Convocacao.objects.get(id=declarado["id"])
+        )
+        assert 'value="Sala 7"' in formulario
+        assert re.search(r'value="PRESENCIAL" checked', formulario)
+
+    def test_mudar_passa_pela_conferencia_e_so_depois_grava(self, client, cenario, gestor):
+        edital, _, _ = cenario
+        raiz = chamar(edital, gestor)
+        identificar(client, "carlos", ["gestor"])
+
+        pagina = corrigir_pela_tela(client, edital, raiz, **self.PRESENCIAL)
+
+        assert Convocacao.objects.count() == 1, "nada foi gravado antes de conferir"
+        quadro = pagina[pagina.index('id="conferir-o-texto"') :].split("</section>")[0]
+        assert "Comparecer pessoalmente" in quadro and "Sala 12" in quadro
+        ocultos = dict(re.findall(r'type="hidden" name="([^"]+)" value="([^"]*)"', quadro))
+        client.post(
+            reverse("interface:convocar", args=[edital.id, MARCO]),
+            {**ocultos, "complemento": "", "etapa": "confirmar"},
+        )
+        sucessora = Convocacao.objects.get(convocacao_anterior=raiz)
+        assert sucessora.orientacao.local == "Sala 12"
+
+    def test_a_recusa_volta_com_o_digitado(self, client, cenario, gestor):
+        edital, _, _ = cenario
+        raiz = chamar(edital, gestor)
+        identificar(client, "carlos", ["gestor"])
+        pagina = corrigir_pela_tela(
+            client,
+            edital,
+            raiz,
+            orientacao_perguntada="1",
+            orientacao_tipo="",
+            orientacao_horario="das 9h às 12h",
+        )
+        assert Convocacao.objects.count() == 1
+        formulario = formulario_de(pagina, raiz)
+        assert "Marque como a pessoa atende." in formulario
+        assert 'value="das 9h às 12h"' in formulario

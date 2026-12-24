@@ -40,6 +40,7 @@ PENDENCIA = "PENDENCIA"
 AGUARDANDO_DOCUMENTOS = "AGUARDANDO_DOCUMENTOS"
 AGUARDANDO_REQUERIMENTO = "AGUARDANDO_REQUERIMENTO"
 PRONTA = "PRONTA"
+NADA_A_ATENDER = "NADA_A_ATENDER"
 AGUARDANDO_RESPOSTA = "AGUARDANDO_RESPOSTA"
 
 #: As ações rotineiras que um passo pode oferecer, e de quem cada uma é.
@@ -124,6 +125,14 @@ def passo_da_chamada(
         )
     if resposta is not None and resposta.pronta:
         return Passo(PRONTA, _frase_da_pronta(resposta), "acao", DESFECHO)
+    if resposta is not None and resposta.situacao == respostas.NADA_A_ATENDER:
+        # Antes do prazo e depois dele: ninguém espera nada desta pessoa (214, FR-11882).
+        return Passo(
+            NADA_A_ATENDER,
+            "Registrar o resultado: a convocação disse à pessoa que ela não precisa fazer nada.",
+            "acao",
+            DESFECHO,
+        )
     if vencida:
         return _passo_da_vencida(resposta, vencimento)
     espera = _espera_do_candidato(documentos, resposta)
@@ -223,6 +232,11 @@ def _passo_da_vencida(resposta, vencimento):
         frase = (
             f"Decidir: o prazo venceu em {quando}, e o Edital nada exigiu desta pessoa pelo "
             "sistema."
+        )
+    elif resposta is not None and resposta.atende_por_outro_meio:
+        frase = (
+            f"Decidir: o prazo venceu em {quando}, e esta convocação mandou atender por outro "
+            "meio. Verifique se a pessoa atendeu."
         )
     elif situacao == respostas.INDETERMINADA:
         frase = (

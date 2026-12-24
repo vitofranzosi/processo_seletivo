@@ -108,7 +108,7 @@ contar.
 - [ ] T038 ◆ [US2] A contagem na conferência, na página de publicação e no registro externo: `fluxo.py`, `publicar.py`,
   `views.py`, `convocacao_conferir.html`, `publicacao_de_convocados.html`, `convocacao.html` (FR-11831, UX-3406, CA-C5).
 - [ ] T039 ◆ [US2] A frase da conferência na regularização por publicação (FR-11892).
-- [ ] T040 [US2] A mensagem individual: `ps/convocacao/templates/convocacao/mensagem/*` com `o_que_fazer` e a ressalva;
+- [x] T040 [US2] A mensagem individual: `ps/convocacao/templates/convocacao/mensagem/*` com `o_que_fazer` e a ressalva;
   `tests/unit/convocacao/test_mensagem.py` e `tests/integration/convocacao/test_mensagem_da_convocacao.py` (FR-11841).
 - [ ] T041 [US2] O aviso manual: `ps/interface/avisos.py` reconhece a chamada já avisada pela origem nova e pede justificativa
   (FR-11846).
@@ -136,36 +136,36 @@ contar.
 **Objetivo**: o que é fora do GPS, dito uma vez e lido em quatro lugares. **Teste independente**: um Evento com local, um
 campo digitado, quatro textos iguais.
 
-- [ ] T060 [P] [US3] `tests/integration/convocacao/test_orientacao.py`: gravação por ato, imutabilidade pelo ORM e pelo banco,
+- [x] T060 [P] [US3] `tests/integration/convocacao/test_orientacao.py`: gravação por ato, imutabilidade pelo ORM e pelo banco,
   recusas, limites, tudo em branco (FR-11871, FR-11874, FR-11875, FR-11880, CA-F3, CA-F5, CA-F6).
-- [ ] T061 ◆ [US3] `ps/convocacao/models.py` e migration: a tabela com gatilho e a coluna; `ps/seguranca/papeis.py`; a contagem
+- [x] T061 ◆ [US3] `ps/convocacao/models.py` e migration: a tabela com gatilho e a coluna; `ps/seguranca/papeis.py`; a contagem
   no `AGENTS.md` (data-model).
-- [ ] T062 ◆ [US3] `convocar.py` e `fluxo.py`: o parâmetro nos três gestos, a carga da idempotência, a gravação antes das
+- [x] T062 ◆ [US3] `convocar.py` e `fluxo.py`: o parâmetro nos três gestos, a carga da idempotência, a gravação antes das
   convocações e a trilha (FR-11874, FR-11894).
-- [ ] T063 ◆ [US3] Os valores de partida: do Evento escolhido, da orientação anterior do Perfil sem as datas, e da vigente na
+- [x] T063 ◆ [US3] Os valores de partida: do Evento escolhido, da orientação anterior do Perfil sem as datas, e da vigente na
   correção; o aviso de que diferem do Cronograma (FR-11872 a FR-11874, CA-F4).
-- [ ] T064 ◆ [US3] `ps/interface/templates/interface/_orientacao_do_atendimento.html` nos quatro formulários, a prévia do que o
+- [x] T064 ◆ [US3] `ps/interface/templates/interface/_orientacao_do_atendimento.html` nos quatro formulários, a prévia do que o
   candidato lerá na conferência e o resumo do texto conferido (FR-11877, FR-11878, UX-3407, CA-U8, SC-5604).
-- [ ] T065 [US3] `ps/convocacao/domain/publicacao.py` (versão 2 e o grupo), `infrastructure/documento.py`, `convocados.html` e o
+- [x] T065 [US3] `ps/convocacao/domain/publicacao.py` (versão 2 e o grupo), `infrastructure/documento.py`, `convocados.html` e o
   exemplar em `tests/pdfa/exemplares.py`; a versão 1 continua igual, byte a byte (FR-11876, FR-11891, D-010).
-- [ ] T066 [US3] A orientação na página, no aviso e na mensagem: ligar o que T005, T016 e T032 já preveem; link só de `http` e
+- [x] T066 [US3] *(o aviso por e-mail da convocação publicada é da B)* A orientação na página, no aviso e na mensagem: ligar o que T005, T016 e T032 já preveem; link só de `http` e
   `https` (FR-11802, FR-11876, FR-11880).
-- [ ] T067 [US3] Teste que compara o texto na página, na relação, no PDF e no e-mail (SC-5603).
-- [ ] T068 ◆ [US3] `ps/convocacao/domain/resposta.py`: a condição da orientação; os testes da `211` continuam verdes e ganham o
+- [x] T067 [US3] *(página, relação, PDF e mensagem individual)* Teste que compara o texto na página, na relação, no PDF e no e-mail (SC-5603).
+- [x] T068 ◆ [US3] `ps/convocacao/domain/resposta.py`: a condição da orientação; os testes da `211` continuam verdes e ganham o
   caso, com *já satisfez tudo* preservado (FR-11879, CA-F7, SC-5609, D-011).
-- [ ] T073 ◆ [US3] O tipo: coluna, restrições e recusas em `ps/convocacao/models.py` e `convocar.py`; o parcial do formulário com
+- [x] T073 ◆ [US3] O tipo: coluna, restrições e recusas em `ps/convocacao/models.py` e `convocar.py`; o parcial do formulário com
   o tipo sem marca, e *Nada a fazer* ausente quando algo é pedido; `tests/integration/convocacao/test_orientacao.py` (FR-11871,
   FR-11881, FR-11883, FR-11884, CA-F9, CA-F10).
-- [ ] T074 ◆ [US3] `ps/convocacao/domain/resposta.py` e `desfechos_cabiveis.py`: a situação *nada a atender*, fora do lote e
+- [x] T074 ◆ [US3] `ps/convocacao/domain/resposta.py` e `desfechos_cabiveis.py`: a situação *nada a atender*, fora do lote e
   recusada um a um (FR-11882, CA-F9).
-- [ ] T075 [US3] *Nada a fazer* na página, no acompanhamento, no e-mail e na relação; M-24 a M-30 (FR-11881, SC-5610).
+- [x] T075 [US3] *Nada a fazer* na página, no acompanhamento, no e-mail e na relação; M-24 a M-30 (FR-11881, SC-5610).
 - [ ] T069 [US3] E2E-2, E2E-4 e E2E-10; as células M-04 a M-06 e M-15 a M-18.
 
 ## Fase 6 — A correção inteira (US6, P2)
 
 - [ ] T070 [US6] O texto do aviso de correção em `ps/avisos/domain/convocacao.py`: qual publicação corrige qual, o prazo
   anterior e o que continua valendo. Vai no PR 2 (FR-11840).
-- [ ] T071 ◆ [US6] A correção só da orientação, com o prazo mantido ou sem vencimento, pela conferência, em `convocar.py` e no formulário da `120`. Vai no PR 3
+- [x] T071 ◆ [US6] A correção só da orientação, com o prazo mantido ou sem vencimento, pela conferência, em `convocar.py` e no formulário da `120`. Vai no PR 3
   (FR-11874).
 - [ ] T072 [US6] E2E-8, em duas partes: o prazo no PR 2, o local no PR 3.
 

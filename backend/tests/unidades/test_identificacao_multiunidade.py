@@ -105,6 +105,7 @@ def _convocacao(edital):
         # Desde a 121, o link é o da convocação da inscrição, e o Processo vem da versão citada.
         inscricao_id=uuid.uuid4(),
         versao=SimpleNamespace(content={"processoTitle": "Processo Seletivo"}),
+        orientacao=None,
     )
 
 

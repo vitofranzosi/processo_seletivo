@@ -68,6 +68,7 @@ def linha(
     renuncia=None,
     nome="Pessoa",
     lista_completa=True,
+    orientacao="",
 ):
     documentos = LeituraDocumental(
         itens=list(itens),
@@ -82,7 +83,9 @@ def linha(
         "desfecho": desfecho,
         "renuncia": renuncia,
         "enviadaEm": None if estado == NAO_INICIADO else "e",
-        "resposta": r.derivar(documentos, pedido, lista_completa=lista_completa)
+        "resposta": r.derivar(
+            documentos, pedido, lista_completa=lista_completa, orientacao=orientacao
+        )
         if aberta
         else None,
     }

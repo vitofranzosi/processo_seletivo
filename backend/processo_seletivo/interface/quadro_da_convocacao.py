@@ -302,7 +302,12 @@ def chave_do_item(lido):
 
 def _incompleta(linha):
     resposta = linha.get("resposta")
-    return resposta is not None and resposta.situacao == respostas.INDETERMINADA
+    # Mandada atender por outro meio, também não se sabe — e a lista dela está inteira (214).
+    return (
+        resposta is not None
+        and resposta.situacao == respostas.INDETERMINADA
+        and not resposta.atende_por_outro_meio
+    )
 
 
 def _requerimento(linha):
@@ -408,6 +413,7 @@ _ROTULO_DO_PASSO = {
     a.CONFERIR: "Conferir documentos",
     a.PRONTA: "Pronta para o desfecho",
     a.DECIDIR: "Decidir o caso",
+    a.NADA_A_FAZER: "Registrar o resultado",
     a.RENUNCIA: "Registrar a renúncia",
     a.REFAZER: "Refazer a conferência",
     a.REGISTRAR: "Registrar o não atendimento",
@@ -621,6 +627,10 @@ def caso_a_decidir(resposta):
         return " e ".join(casos)
     if resposta.situacao == respostas.SEM_EXIGENCIA:
         return "nada exigido pelo sistema"
+    if resposta.situacao == respostas.NADA_A_ATENDER:
+        return "nada a fazer, pela convocação"
+    if resposta.atende_por_outro_meio:
+        return "atendimento por outro meio, por verificar"
     if resposta.situacao == respostas.INDETERMINADA:
         return "lista de documentos incompleta"
     if resposta.condicao_a_verificar:
@@ -647,6 +657,9 @@ def acao(linha, *, pode_emitir, confere, da_pessoa, dos_documentos):
         return {**ver, "rotulo": "Registrar desfecho", "faz": True}
     if passo == a.RENUNCIA:
         return {**ver, "rotulo": "Registrar a renúncia", "faz": True}
+    if passo == a.NADA_A_FAZER:
+        caso = caso_a_decidir(linha["resposta"])
+        return {**ver, "rotulo": "Registrar desfecho", "caso": caso, "faz": True}
     if passo == a.DECIDIR:
         caso = caso_a_decidir(linha["resposta"])
         return {**ver, "rotulo": "Decidir", "caso": caso, "faz": True}

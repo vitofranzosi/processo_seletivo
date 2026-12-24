@@ -23,6 +23,10 @@ nova — o resumo assinado não confere.
   {% if conferencia.alcance.definitivo %}<p>{{ conferencia.alcance.definitivo }}</p>{% endif %}
   {% endif %}
   {% if conferencia.declaracao %}<p>{{ conferencia.declaracao.quadro }}</p>{% endif %}
+  {% if conferencia.atendimento %}
+  <p><strong>Como a pessoa atende.</strong> Ela lerá, e ficará público:</p>
+  <dl class="dados-da-inscricao">{% for rotulo, texto in conferencia.atendimento %}<dt>{{ rotulo }}</dt><dd>{{ texto|linebreaksbr }}</dd>{% endfor %}</dl>
+  {% endif %}
   <form method="post" action="{{ conferencia.url }}" class="confirmar">
     {% csrf_token %}
     {% for chave, valor in conferencia.campos.items %}<input type="hidden" name="{{ chave }}" value="{{ valor }}">

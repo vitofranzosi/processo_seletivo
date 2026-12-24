@@ -11,6 +11,7 @@ recusa.
 from processo_seletivo.convocacao.application import documentos as documentos_app
 from processo_seletivo.convocacao.domain import documentos as dominio_dos_documentos
 from processo_seletivo.convocacao.domain import resposta as dominio
+from processo_seletivo.convocacao.models import OrientacaoDeAtendimento
 from processo_seletivo.editais.domain.documentos import NA_CONVOCACAO, aplicabilidade
 from processo_seletivo.publicacoes.models_retificacao import VersaoConsolidada
 
@@ -52,6 +53,12 @@ def respostas_das(convocacoes, *, raizes=None, leituras=None, ate=None):
         ).values_list("id", "profile_id", "modality_id")
     }
     requerimentos = historico_por_inscricao(inscritos)
+    citadas = {c.orientacao_id for c in convocacoes if c.orientacao_id}
+    tipos = (
+        dict(OrientacaoDeAtendimento.objects.filter(id__in=citadas).values_list("id", "tipo"))
+        if citadas
+        else {}
+    )
     pedidos = {}
     respostas = {}
     for convocacao in convocacoes:
@@ -74,6 +81,8 @@ def respostas_das(convocacoes, *, raizes=None, leituras=None, ate=None):
             ),
             # A mesma pergunta de `documentos.faltas_na_lista` (FR-4401), sem a consulta por linha.
             lista_completa=pedidos[chave] <= gravados,
+            # A da convocação que se pergunta, e não a da raiz: a correção pode tê-la mudado.
+            orientacao=tipos.get(convocacao.orientacao_id, ""),
         )
     return respostas
 

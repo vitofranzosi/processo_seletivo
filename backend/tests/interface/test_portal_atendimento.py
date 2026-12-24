@@ -154,6 +154,60 @@ def test_em_toda_situacao_ha_o_que_fazer_e_os_passos(client, fx, letra):
     assert not re.search(r"\bGPS\b", texto(pagina)), "o candidato não sabe o que é (FR-11823)"
 
 
+def test_orientada_diz_onde_quando_e_o_que_levar(client, fx, settings):
+    """M-04, FR-11876 e FR-11880: o texto da comissão, escapado, com o endereço em link."""
+    settings.PORTAL_ATENDIMENTO = "selecao@exemplo.test"
+    cenario = jornada.montar("orientada", fx)
+    pagina = abrir(client, cenario, "convocacao")
+    fazer = secao(pagina, 'class="o-que-fazer"')
+    assert jornada.PRESENCIAL.o_que_fazer in fazer.split("</h2>")[0]
+    for rotulo in ("Quando", "Onde", "O que levar", "Outras instruções"):
+        assert f"<dt>{rotulo}</dt>" in fazer
+    assert "Atendimento: das 9h às 12h." in fazer and jornada.PRESENCIAL.local in fazer
+    assert '<a href="https://www.ifes.edu.br/cefor" rel="noopener noreferrer">' in fazer
+    assert '<details class="trecho-do-edital">' in fazer, "recolhido: quem responde é a comissão"
+    assert texto(pagina).count(ADVERTENCIA) == 1
+    acompanhamento = texto(abrir(client, cenario, "acompanhamento"))
+    assert jornada.PRESENCIAL.o_que_fazer in acompanhamento
+    assert situacao.VER_COMO_ATENDER in acompanhamento and ADVERTENCIA in acompanhamento
+
+
+def test_o_texto_da_comissao_sai_escapado(client, fx, monkeypatch):
+    from dataclasses import replace
+
+    hostil = '<script>x</script> javascript:alert(1) https://a.test/"onclick="x'
+    monkeypatch.setattr(jornada, "PRESENCIAL", replace(jornada.PRESENCIAL, o_que_levar=hostil))
+    pagina = abrir(client, jornada.montar("orientada", fx), "convocacao")
+    assert "<script>x" not in pagina and "&lt;script&gt;x&lt;/script&gt; javascript:alert" in pagina
+    assert 'href="https://a.test/" rel=' in pagina and 'onclick="' not in pagina
+
+
+def test_com_documentos_a_orientacao_vem_depois_da_tarefa(client, fx):
+    """M-15, FR-11802, FR-11883."""
+    pagina = abrir(client, jornada.montar("orientada-docs", fx), "convocacao")
+    fazer = secao(pagina, 'class="o-que-fazer"')
+    marcas = [
+        "Enviar 4 documentos",
+        'class="principal"',
+        atendimento.ALEM_DO_ENVIO,
+        "<dt>Onde</dt>",
+    ]
+    assert [fazer.index(m) for m in marcas] == sorted(fazer.index(m) for m in marcas)
+
+
+@pytest.mark.parametrize("letra", ["nada-a-fazer", "nada-a-fazer-vencida"])
+def test_nada_a_fazer_nao_pede_nem_adverte(client, fx, letra):
+    """M-24, M-25, FR-11881: sem ação, consequência nem prazo em destaque, nas duas telas."""
+    cenario = jornada.montar(letra, fx)
+    pagina = abrir(client, cenario, "convocacao")
+    fazer = secao(pagina, 'class="o-que-fazer nada-a-fazer"')
+    assert "Você não precisa fazer nada" in fazer and 'class="principal"' not in pagina
+    assert ADVERTENCIA not in pagina and "cartao-do-prazo" not in pagina
+    acompanhamento = texto(abrir(client, cenario, "acompanhamento"))
+    assert "Você não precisa fazer nada" in acompanhamento
+    assert ADVERTENCIA not in acompanhamento and "Prazo desta convocação" not in acompanhamento
+
+
 FECHADOS = {"M", "M0", "externo-encerrado"}
 
 

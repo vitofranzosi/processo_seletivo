@@ -14,6 +14,7 @@ Funções puras, sobre a linha da leitura do recorte com `resposta` já anotada
 from dataclasses import dataclass
 
 from processo_seletivo.convocacao.domain import nomes
+from processo_seletivo.convocacao.domain import resposta as respostas
 
 # --- Os cinco grupos, na ordem em que o quadro os abre (FR-12103) ---------------------------------
 
@@ -31,6 +32,8 @@ RENUNCIA = "renuncia"
 CONFERIR = "conferir"
 PRONTA = "pronta"
 DECIDIR = "decidir"
+#: A convocação disse à pessoa que ela não precisa fazer nada (214, FR-11882): só falta o resultado.
+NADA_A_FAZER = "nada_a_fazer"
 REGISTRAR = "registrar"
 COMUNICAR = "comunicar"
 REFAZER = "refazer"
@@ -44,6 +47,7 @@ PASSOS = (
     CONFERIR,
     PRONTA,
     DECIDIR,
+    NADA_A_FAZER,
     RENUNCIA,
     REFAZER,
     REGISTRAR,
@@ -55,15 +59,16 @@ PASSOS = (
     DECIDIDO,
 )
 #: O que a comissão pode fazer já, com o prazo ainda correndo (FR-12104).
-TRABALHO_DA_COMISSAO = frozenset({CONFERIR, PRONTA, REFAZER})
+TRABALHO_DA_COMISSAO = frozenset({CONFERIR, PRONTA, REFAZER, NADA_A_FAZER})
 
 
 @dataclass(frozen=True)
 class Atendimento:
     """`passo` é o que a tela mostra; `filtros`, os passos por que a pessoa é achada.
 
-    Os dois só diferem em quem ainda não foi comunicado: falta comunicar, e já pode haver documento
-    aproveitado da inscrição a conferir, que a providência de conferir conta.
+    Os dois só diferem em quem ainda não foi comunicado — falta comunicar, e já pode haver documento
+    aproveitado da inscrição a conferir, que a providência de conferir conta — e na vencida que nada
+    tinha a fazer, que a providência das que se decidem uma a uma conta (214).
     """
 
     grupo: str
@@ -104,6 +109,8 @@ def classificar(linha):
     if linha["estado"] == nomes.CONVOCADO_VENCIMENTO_DECORRIDO:
         if o_lote_alcanca(linha):
             return _de(SEM_ENVIO, REGISTRAR)
+        if trabalho == NADA_A_FAZER:
+            return Atendimento(INDIVIDUAL, NADA_A_FAZER, frozenset({NADA_A_FAZER, DECIDIR}))
         # Vencida, nada mais se espera da pessoa: ou há o que conferir, ou se decide.
         return _de(INDIVIDUAL, trabalho if trabalho in (CONFERIR, PRONTA) else DECIDIR)
     return _de(EM_CURSO, trabalho)
@@ -123,6 +130,9 @@ def _trabalho(linha):
         return CONFERIR
     if resposta.pronta:
         return PRONTA
+    if resposta.situacao == respostas.NADA_A_ATENDER:
+        # Passo próprio, e não *pronta*: nada desta pessoa foi recebido nem conferido.
+        return NADA_A_FAZER
     if documentos.estado == nomes.DOCUMENTOS_COM_PENDENCIA:
         # O "não se aplica" sem condição publicada conta como pendência, e quem o refaz é a
         # comissão (131, FR-4470).
@@ -144,6 +154,7 @@ __all__ = [
     "EM_CURSO",
     "GRUPOS",
     "INDIVIDUAL",
+    "NADA_A_FAZER",
     "NAO_INICIADO",
     "PASSOS",
     "PENDENCIA",

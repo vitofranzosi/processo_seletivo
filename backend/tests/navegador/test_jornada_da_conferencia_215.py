@@ -4,7 +4,9 @@ O que aparece conforme a opção marcada é decisão da folha, a altura é do la
 navegador. O que o servidor decide está em `tests/interface/test_conferencia_da_convocacao_215.py`.
 """
 
+import os
 from datetime import timedelta
+from pathlib import Path
 
 import pytest
 
@@ -215,3 +217,32 @@ def test_o_prazo_e_o_texto_se_atualizam_antes_de_escolher_quem_assina(tela, mont
     pagina.get_by_text("Complemento: Ofício 12/2026.").first.wait_for()
 
     assert Convocacao.objects.count() == 0
+
+
+def test_como_a_pessoa_atende_se_diz_na_conferencia_e_cabe_nas_larguras(tela, montar):  # noqa: F811
+    """214, FR-11871, UX-3407: campos só com um atendimento marcado, e a leitura antes do botão."""
+    pagina = tela.gestao("carlos", ["gestor"], viewport=COMPUTADOR)
+    abrir_a_conferencia(tela, pagina, montar(FORMA_POR_MENSAGEM_INDIVIDUAL))
+    local = pagina.locator("input[name=orientacao_local]")
+    pagina.locator("summary", has_text="Dizer como a pessoa atende").click()
+    assert not local.is_visible()
+    pagina.get_by_label("Nada a fazer").check()
+    assert not local.is_visible()
+    pagina.get_by_label("Pessoalmente").check()
+    local.fill("Secretaria do Cefor")
+    capturar(pagina, "gestao-perguntando")
+    pagina.get_by_role("button", name="Atualizar e ver como fica").click()
+    pagina.get_by_text("O que o candidato lerá").wait_for()
+    assert "Comparecer pessoalmente" in a_vista(pagina)
+    capturar(pagina, "gestao-conferida")
+    pagina.locator("summary", has_text="Alterar como a pessoa atende").click()
+    for tamanho in ({"width": 375, "height": 812}, ESTREITA, COMPUTADOR):
+        pagina.set_viewport_size(tamanho)
+        sem_rolagem_horizontal(pagina)
+
+
+def capturar(pagina, nome):
+    pasta = os.getenv("NAVEGADOR_CAPTURAS")
+    if pasta:
+        Path(pasta).mkdir(parents=True, exist_ok=True)
+        pagina.screenshot(path=str(Path(pasta) / f"{nome}.png"), full_page=True)

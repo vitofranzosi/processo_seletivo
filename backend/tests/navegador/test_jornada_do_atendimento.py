@@ -34,6 +34,12 @@ CASOS = {
     "externo-vencido": None,
     "externo-aceito": None,
     "externo-encerrado": None,
+    # A comissão disse como atender (Entrega C).
+    "orientada": None,
+    "orientada-vencida": None,
+    "orientada-docs": "Ver o que preciso fazer",
+    "nada-a-fazer": None,
+    "nada-a-fazer-vencida": None,
     "B": "Preencher o Requerimento de Matrícula",
     "B2": None,
     "F": "Ver o que preciso fazer",

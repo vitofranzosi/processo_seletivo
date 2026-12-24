@@ -35,6 +35,7 @@ from processo_seletivo.convocacao.application.selectors import (
     identidades_de,
     vigentes,
 )
+from processo_seletivo.convocacao.domain import orientacao as da_orientacao
 from processo_seletivo.convocacao.domain import publicacao as dominio
 from processo_seletivo.convocacao.models import (
     ComunicacaoEmitida,
@@ -95,6 +96,7 @@ def previa_da_publicacao(*, edital, recortes=None, at, convocacoes=None):
     do_gesto = None if convocacoes is None else {str(c) for c in convocacoes}
     convocacoes = list(
         Convocacao.objects.filter(edital=edital)
+        .select_related("orientacao")
         .prefetch_related("sucessoras", "desfechos", "comunicacoes")
         .order_by("criado_em", "id")
     )
@@ -174,6 +176,7 @@ def previa_da_publicacao(*, edital, recortes=None, at, convocacoes=None):
                     "nome": pessoa["nome"] or "",
                     "protocolo": pessoa["protocolo"] or "",
                     "corrige": _corrige(convocacao, por_id, numero_de),
+                    "orientacao": da_orientacao.para_o_publico(convocacao.orientacao),
                 },
             }
         )

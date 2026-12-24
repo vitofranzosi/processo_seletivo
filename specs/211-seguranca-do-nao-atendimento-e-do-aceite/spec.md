@@ -323,6 +323,11 @@ as linhas, a contagem e que nada foi gravado.
   houver documento **aproveitado** ainda sem conferência, mesmo que ela deva outro item; ou se o único item
   em aberto for documento **condicional** ainda não conferido, ou "não se aplica" registrado sem condição
   publicada (FR-4470 da `131`), que é conferência a refazer.
+
+  **Acréscimo da `214` (2026-12-23, Entrega C).** Onde a derivação concluiria que a pessoa *não respondeu*, a convocação com orientação de atender por outro meio resulta
+  *não dá para saber*, fora do lote (FR-11879 da `214`). As outras situações não mudam. Com *Nada a fazer*, a situação é nova, **nada a
+  atender** (FR-11882).
+
 - **FR-11508**: Quando a pessoa nada enviou nesta chamada, nada está em aberto e ao menos uma exigência
   obrigatória foi satisfeita, por aproveitamento ou por requerimento já enviado, a situação MUST ser
   *exigências já atendidas*. Sem exigência obrigatória nenhuma, *nada exigido pelo sistema*.
@@ -375,6 +380,9 @@ as linhas, a contagem e que nada foi gravado.
 - **FR-11520**: O não atendimento individual MUST ser recusado, sem gravar nada, quando a situação é
   *enviou algo*, *à espera da comissão* ou *exigências já atendidas*. Nenhuma ciência, confirmação ou texto
   MUST dispensar a recusa (D-005; Q-4). Vale para o desfecho raiz e para o que sucede outro.
+
+  **Acréscimo da `214` (2026-12-23, Entrega C).** A situação *nada a atender* também recusa o não atendimento, em lote e um a um.
+
 - **FR-11521**: A recusa, e a nota do seletor, MUST dizer o que a pessoa fez e qual decisão descreve o
   caso: conferir, aceitar ou indeferir.
 - **FR-11522**: O não atendimento individual de convocação em *nada exigido pelo sistema* ou *não dá para

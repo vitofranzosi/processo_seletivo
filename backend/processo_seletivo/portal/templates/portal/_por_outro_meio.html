@@ -1,0 +1,7 @@
+{% load prazo_da_convocacao %}{% comment %}
+Quando, onde e o que levar, como a comissão escreveu ao convocar (214, FR-11876). Os rótulos e a ordem
+são de `convocacao/domain/orientacao.py`, os mesmos da relação publicada e do documento.
+{% endcomment %}
+{% if meio.linhas %}<dl class="como-atender">
+  {% for rotulo, texto in meio.linhas %}<dt>{{ rotulo }}</dt><dd>{{ texto|texto_da_comissao }}</dd>
+  {% endfor %}</dl>{% endif %}

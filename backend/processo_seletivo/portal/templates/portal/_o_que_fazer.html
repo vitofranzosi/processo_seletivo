@@ -17,9 +17,10 @@ As frases vêm de `portal/atendimento.py`; o template só as coloca no lugar.
   {% include "portal/_fundamento_do_ato.html" with rotulo=rotulo_do_fundamento texto=fundamento_do_registro %}
   {% endif %}
   {% for frase in a.frases %}<p>{{ frase }}</p>{% endfor %}
+  {% if a.por_outro_meio and not a.por_outro_meio.rotulo %}{% include "portal/_por_outro_meio.html" with meio=a.por_outro_meio %}{% endif %}
   {% if a.convite_ao_trecho %}<p>{{ a.convite_ao_trecho }}</p>{% endif %}
   {% for trecho in a.trechos %}
-  <details class="trecho-do-edital" open>
+  <details class="trecho-do-edital"{% if a.trechos_abertos %} open{% endif %}>
     <summary>O que o Edital diz em «{{ trecho.titulo }}»</summary>
     <blockquote>{{ trecho.texto|linebreaks }}</blockquote>
     <p class="ajuda">Trecho do Edital publicado. O que vale é o Edital inteiro.</p>
@@ -39,6 +40,11 @@ As frases vêm de `portal/atendimento.py`; o template só as coloca no lugar.
   {% for elo in a.secundarios %}<p class="link-secundario"><a href="{{ elo.destino }}">{{ elo.rotulo }}</a></p>{% endfor %}
   {% comment %}Sem documento e sem a consequência — a convocação sem prazo, por exemplo —, a alternativa de quem não quer a vaga fica aqui (208, UX-2906). A condição repete a do parcial para não deixar um parágrafo vazio.{% endcomment %}
   {% if not o and not desfecho and not a.cabe_a_consequencia and oferta_da_renuncia.admitida and not oferta_da_renuncia.com_aceite %}<p>{% include "portal/_alternativa_de_desistir.html" %}</p>{% endif %}
+  {% if a.por_outro_meio.rotulo %}
+  <h3 class="o-que-vem-depois">{{ a.por_outro_meio.rotulo }}</h3>
+  <p><strong>{{ a.por_outro_meio.titulo }}</strong></p>
+  {% include "portal/_por_outro_meio.html" with meio=a.por_outro_meio %}
+  {% endif %}
   {% if a.depois %}
   <h3 class="o-que-vem-depois">O que vem depois</h3>
   <p>{% for frase in a.depois %}{{ frase }}{% if not forloop.last %} {% endif %}{% endfor %}</p>

@@ -96,6 +96,10 @@ _JA_RESPONDEU = {
         "verificar. Resolva na conferência antes de decidir."
     ),
     respostas.ATENDIDA: "Esta pessoa já satisfez tudo o que foi exigido pelo sistema.",
+    respostas.NADA_A_ATENDER: (
+        "Esta convocação disse à pessoa que ela não precisava fazer nada: não há o que ela tenha "
+        "deixado de atender. Se ela tinha o que fazer, corrija a convocação e diga o quê."
+    ),
 }
 
 
