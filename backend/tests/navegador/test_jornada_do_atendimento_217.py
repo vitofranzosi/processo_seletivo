@@ -127,3 +127,28 @@ def test_registrar_o_recebimento_em_dois_cliques_e_o_motivo_so_aparece_quando_fa
     sem_rolagem_horizontal(pagina)
     atos.get_by_role("button", name="Registrar recebimento").click()
     expect(pagina.get_by_text("Nada ficou pendente.")).to_be_visible()
+
+
+#: Os endereços que os modelos do GPS trazem nas instruções: sem espaço, mais largos que o celular.
+ENDERECO = (
+    "https://servicos.receita.fazenda.gov.br/Servicos/CPF/ConsultaSituacao/ConsultaPublica.asp"
+)
+
+
+@pytest.mark.parametrize("forma", [a.PESSOALMENTE, a.PELO_PORTAL])
+def test_endereco_longo_na_instrucao_nao_rola_a_pagina(tela, fx, forma):  # noqa: F811
+    """A instrução vem do Edital: um link sem espaço alargava a lista a 674 px numa tela de 375."""
+    documentos = d.documentos_do_aluno()
+    curta, longa = documentos[1], documentos[2]
+    curta["instructions"] = f"Comprovante obtido em {ENDERECO}"
+    longa["instructions"] = f"Todas as páginas, em arquivo único, conforme {ENDERECO}. " * 2
+    cenario = a.montar(fx, a.do_balcao(forma=forma), prefixo="nav-link", documentos=documentos)
+    for largura, medida in LARGURAS.items():
+        pagina = tela.candidato(cenario.pessoa, viewport=medida)
+        pagina.goto(tela.servidor.url + reverse("portal:convocacao", args=[cenario.pessoa.id]))
+        pagina.locator("details").evaluate_all("todos => todos.forEach(e => e.open = true)")
+        expect(pagina.locator(".instrucao", has_text=ENDERECO)).to_have_count(2)
+        larguras = pagina.locator("html").evaluate("e => [e.scrollWidth, e.clientWidth]")
+        assert larguras[0] <= larguras[1], (forma, largura, larguras)
+        if largura == 375:
+            guardar(pagina, f"endereco-longo-{forma}-{largura}")
