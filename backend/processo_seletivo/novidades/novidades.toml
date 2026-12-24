@@ -15,6 +15,89 @@
 # ---- dezembro de 2026 ----------------------------------------------------------------------------
 
 [[nota]]
+id = "setor-ve-quem-falta-formalizar"
+data = 2026-12-24
+categoria = "melhoria"
+relevancia = "transformadora"
+titulo = "Saiba quem falta formalizar, e quem desistiu depois"
+resumo = """
+O setor que recebe os documentos vê quem falta exportar, quem já saiu e quem deixou de ser apto. O pacote
+vem em pastas com o nome de cada pessoa, e a presidência pode incluir nele o Requerimento de Matrícula.
+"""
+exemplo = """
+Você exportou 12 pessoas do Edital 42/2026 na segunda. Na quinta, o GPS diz "3 pessoas a exportar" e
+avisa que a Marta desistiu, com o pacote em que ela saiu. Você baixa só os três novos.
+"""
+beneficio = """
+A planilha de matrícula também mudou: dos convocados, leva só quem já foi aceito, e uma pessoa sem decisão
+não trava mais a turma.
+"""
+destino = "interface:formalizacao"
+documentacao = "tela-do-setor"
+prs = [732]
+specs = ["218", "219", "220", "221"]
+
+[[nota]]
+id = "uma-vaga-por-pessoa-no-curso"
+data = 2026-12-24
+categoria = "correcao"
+relevancia = "relevante"
+titulo = "Resolvido: a mesma pessoa não ocupa mais duas vagas do curso"
+resumo = """
+Quem já foi chamado ou aceito por uma lista não é convocado por outra lista do mesmo curso. O GPS avisa
+antes de você confirmar e mostra como chamar a pessoa seguinte.
+"""
+exemplo = """
+A Ana foi aceita pela reserva no Edital 28/2026 e também está na fila da ampla concorrência. Ao lado do
+nome dela, você lê "com aceite pela lista PPI", e convoca o Bruno, que vem depois, com o motivo.
+"""
+documentacao = "uma-vaga-por-pessoa"
+prs = [733]
+specs = ["223"]
+
+[[nota]]
+id = "modelos-do-gps-com-texto-corrigido"
+data = 2026-12-24
+categoria = "melhoria"
+relevancia = "incremental"
+titulo = "Comece de um modelo do GPS com o texto já revisto"
+resumo = """
+Os seis modelos não citam mais itens que só existiam no edital de origem, e dizem o mesmo que o portal
+faz ao receber a inscrição. Os Editais que você já criou não mudam.
+"""
+documentacao = "modelos-do-gps"
+prs = [729]
+specs = ["217"]
+
+[[nota]]
+id = "documento-sem-miniaturas"
+data = 2026-12-24
+categoria = "melhoria"
+relevancia = "incremental"
+titulo = "Leia o documento do candidato com mais espaço na tela"
+resumo = """
+Ao avaliar ou conferir, o arquivo abre ao lado do formulário sem a barra de miniaturas, que ocupava boa
+parte do espaço. Se quiser vê-la, use o botão do próprio leitor.
+"""
+documentacao = "conferencia-com-o-documento-a-vista"
+prs = [734]
+specs = ["157"]
+
+[[nota]]
+id = "convocacao-cabe-no-celular"
+data = 2026-12-24
+categoria = "correcao"
+relevancia = "incremental"
+titulo = "Resolvido: a convocação cabe na tela do celular"
+resumo = """
+Um endereço de site comprido, na instrução de um documento, fazia a página do convocado rolar para o
+lado. Agora ele quebra de linha, e a pessoa lê tudo sem arrastar a tela.
+"""
+documentacao = "pagina-da-convocacao"
+prs = [730]
+specs = ["214"]
+
+[[nota]]
 id = "modelos-com-a-convocacao-respondida"
 data = 2026-12-24
 categoria = "melhoria"

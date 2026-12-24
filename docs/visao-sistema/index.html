@@ -385,8 +385,8 @@
   <div class="cartoes">
     <a class="cartao" href="#convocacao"><span class="etiqueta">Chamar <span class="selo selo-impl">Implementado</span></span><h4>Convocação em fluxo</h4><p>Titulares num ato conferido, suplência, correção com motivo, vencidos em lote, apuração seguinte automática, publicação das convocações no GPS e, quando o Edital a estrutura, a validade do processo seletivo, que recusa convocação nova depois do término (187).</p></a>
     <a class="cartao" href="#documentos-da-convocacao"><span class="etiqueta">Conferir <span class="selo selo-impl">Implementado</span></span><h4>Documentos da convocação</h4><p>A lista do que cada convocado apresenta, o envio pelo portal ou a entrega no balcão, como o Edital disser (217), e a conferência item a item com o documento à vista.</p></a>
-    <a class="cartao" href="#formalizacao"><span class="etiqueta">Entregar <span class="selo selo-parc">Parcial</span></span><h4>Entrega à formalização</h4><p>O setor designado recebe e exporta os documentos dos aptos de um Edital.</p></a>
-    <a class="cartao" href="#registro-academico"><span class="etiqueta">Matricular <span class="selo selo-parc">Parcial</span></span><h4>Requerimento e exportação</h4><p>O Requerimento de Matrícula no portal e a planilha para o Registro Acadêmico, que diz o que não sabe.</p></a>
+    <a class="cartao" href="#formalizacao"><span class="etiqueta">Entregar <span class="selo selo-parc">Parcial</span></span><h4>Entrega à formalização</h4><p>O setor designado vê quem falta exportar, quem já saiu e quem deixou de ser apto, e baixa os documentos por pessoa ou num pacote.</p></a>
+    <a class="cartao" href="#registro-academico"><span class="etiqueta">Matricular <span class="selo selo-parc">Parcial</span></span><h4>Requerimento e exportação</h4><p>O Requerimento de Matrícula no portal e a planilha de quem foi aceito, para o Registro Acadêmico, que diz o que não sabe.</p></a>
     <a class="cartao" href="#encerramento-seguro"><span class="etiqueta">Encerrar <span class="selo selo-impl">Implementado</span></span><h4>Encerramento seguro</h4><p>Encerrar o Edital e o Processo só quando a conclusão é regular, e advertir o que ainda está em aberto.</p></a>
   </div>
   <h3>Conduzir, acompanhar e comunicar</h3>
@@ -2803,7 +2803,8 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       sucessora espera a Etapa de um reabilitado e a ordem vigente ainda vale (<a href="#sucessora-espera-o-reabilitado">141</a>):
       aí a fase é <em>Em curso</em>. Qualquer outro caso é <em>Em curso</em>. No Edital, uma fase concluída ao lado de
       outra não iniciada é <em>Em curso</em>. A fase <em>Conclusão</em> nunca diz que o Edital “pode ser encerrado”: diz
-      <em>“Listas concluídas — o encerramento é do Gestor”</em>, porque quem decide é a tela do ato. Com pessoas aptas para formalização, a fase Conclusão ganha também o bloco <span class="rotulo-ui">Disponibilizar ao setor</span> e providências próprias (<a href="#passagem-ao-setor">153</a>).
+      <em>“Listas concluídas — o encerramento é do Gestor”</em>, porque quem decide é a tela do ato. Com pessoas aptas para formalização, a fase Conclusão ganha também o bloco <span class="rotulo-ui">Disponibilizar ao setor</span> e providências próprias (<a href="#passagem-ao-setor">153</a>), e, com o Edital ainda não encerrado, fica <em>Em curso</em>:
+      <em>“Há pessoas aptas para formalização”</em> (218). Antes dizia <em>Ainda não começou</em> ao lado de uma ação da presidência.
     </p>
     <p>
       <strong>O destaque obedece a três regras.</strong> (1) Havendo uma só ação da pessoa, contadas as Retificações dela,
@@ -5038,12 +5039,12 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       <table>
         <thead><tr><th>Modelo</th><th>Categoria</th><th>Edital de referência</th><th>O que traz</th></tr></thead>
         <tbody>
-          <tr><td>Ingresso em curso por sorteio, sem reserva de vagas</td><td>Estudantes</td><td>58/2026</td><td>3 Perfis, 1 Etapa, 15 eventos, 7 documentos · versão 2</td></tr>
-          <tr><td>Ingresso em curso por sorteio, com reserva de vagas e heteroidentificação</td><td>Estudantes</td><td>28/2026</td><td>7 Perfis, 3 Etapas, 17 eventos, 9 documentos · versão 2</td></tr>
-          <tr><td>Chamada pública com cadastro por sorteio e documentos na convocação</td><td>Estudantes</td><td>69/2026</td><td>1 Perfil, nenhuma Etapa, 7 eventos, 9 documentos · versão 2</td></tr>
-          <tr><td>Ingresso em curso por análise de títulos, com reserva de vagas</td><td>Estudantes</td><td>154/2025</td><td>5 Perfis, 4 Etapas, 13 eventos, 12 documentos · versão 2</td></tr>
-          <tr><td>Cadastro de reserva por títulos, com reserva de vagas por ordem de convocação</td><td>Tutores</td><td>89/2026</td><td>2 Perfis, 3 Etapas, 13 eventos, 11 documentos · versão 2</td></tr>
-          <tr><td>Seleção de bolsista de pesquisa ou extensão por carta e entrevista</td><td>Bolsistas</td><td>47/2025</td><td>1 Perfil, 1 Etapa, 5 eventos, 2 documentos · versão 3</td></tr>
+          <tr><td>Ingresso em curso por sorteio, sem reserva de vagas</td><td>Estudantes</td><td>58/2026</td><td>3 Perfis, 1 Etapa, 15 eventos, 7 documentos · versão 3</td></tr>
+          <tr><td>Ingresso em curso por sorteio, com reserva de vagas e heteroidentificação</td><td>Estudantes</td><td>28/2026</td><td>7 Perfis, 3 Etapas, 17 eventos, 9 documentos · versão 3</td></tr>
+          <tr><td>Chamada pública com cadastro por sorteio e documentos na convocação</td><td>Estudantes</td><td>69/2026</td><td>1 Perfil, nenhuma Etapa, 7 eventos, 9 documentos · versão 3</td></tr>
+          <tr><td>Ingresso em curso por análise de títulos, com reserva de vagas</td><td>Estudantes</td><td>154/2025</td><td>5 Perfis, 4 Etapas, 13 eventos, 12 documentos · versão 3</td></tr>
+          <tr><td>Cadastro de reserva por títulos, com reserva de vagas por ordem de convocação</td><td>Tutores</td><td>89/2026</td><td>2 Perfis, 3 Etapas, 13 eventos, 11 documentos · versão 3</td></tr>
+          <tr><td>Seleção de bolsista de pesquisa ou extensão por carta e entrevista</td><td>Bolsistas</td><td>47/2025</td><td>1 Perfil, 1 Etapa, 5 eventos, 2 documentos · versão 4</td></tr>
         </tbody>
       </table>
     </div>
@@ -5057,13 +5058,33 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       usuário em 24/12, em <code>doc/revisao-de-dominio-dos-modelos-de-referencia/atendimento-da-convocacao.md</code>. As versões anteriores
       continuam no catálogo, sem alteração, e os Editais que saíram delas não mudam.
     </p>
+    <p id="modelos-com-o-texto-corrigido">
+      <strong>No mesmo dia, os seis ganharam outra versão, com o texto corrigido</strong> (#729): a 3 em cinco deles e a 4 no do
+      bolsista. As respostas do Edital não mudaram; mudou o que o texto dizia.
+    </p>
+    <ul>
+      <li><strong>Citações que não levavam a lugar nenhum.</strong> Os textos citavam itens, quadros e alíneas pelo número do edital
+        de origem. Agora nomeiam a seção ou dizem a coisa citada, e a suíte recusa modelo oferecido que cite item por número.</li>
+      <li><strong>O que contradizia o portal.</strong> Saíram o arquivo único com todos os documentos e o cadastro no Gov.Br: cada
+        documento tem o seu campo, e a inscrição se envia pelo portal.</li>
+      <li><strong>O que se contradizia sozinho.</strong> Nos dois por sorteio, <em>não precisa tomar nenhuma providência</em> passou a
+        dizer a exceção de quem é chamado a regularizar. Nos dois de ingresso com reserva, a proibição do e-mail vale <em>para fins de
+        inscrição</em>. No de títulos, o total de vagas fica só na tabela. No cadastro de reserva, ficou a lista de desempate que o GPS aplica.</li>
+      <li><strong>O destino do comprovante da graduação</strong>, no sorteio com reserva: a Secretaria Acadêmica, por e-mail, marcado
+        como trecho que a unidade substitui.</li>
+      <li><strong>Os documentos do candidato indígena</strong>, nos dois de ingresso com reserva, passaram a ser nomeados. A inscrição continua
+        <strong>sem campo próprio</strong> para eles, por decisão do usuário: quem usa o modelo diz por onde os recebe.</li>
+    </ul>
+    <p>
+      O usuário aprovou os textos com o merge, em 24/12. Cada troca e o motivo dela estão no mesmo registro da revisão, de AT-7 a AT-13.
+    </p>
     <p>
       <strong>O modelo do bolsista já tinha uma versão 2</strong> (209). A versão 1 trazia o marco sem dizer se cabe recurso, e
       desde a 209 um Edital assim não publica (ver <a href="#recurso-do-marco">a resposta do marco</a>). A versão 2 só
       responde a pergunta: <em>não cabe recurso</em>, que é o que o registro da revisão de domínio já dizia em prosa
       (“sem fase de recurso”). O documento do Edital derivado ganha a seção <em>“Como recorrer?”</em>, com
       <em>“Não caberá recurso contra o resultado de “Classificação pela entrevista”.”</em> A versão 1 continua no
-      catálogo, sem um byte alterado; quem usa o modelo recebe a mais nova, hoje a 3. O registro é
+      catálogo, sem um byte alterado; quem usa o modelo recebe a mais nova, hoje a 4. O registro é
       <code>doc/revisao-de-dominio-dos-modelos-de-referencia/bolsista-por-carta-e-entrevista-v2.md</code>.
     </p>
     <p>
@@ -5386,13 +5407,15 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
         <tr><td>Comprovante de cancelamento da inscrição (190)</td><td>2u</td><td>sim</td></tr>
         <tr><td>Resultado da Etapa (185) e prorrogação da validade (187)</td><td>2u</td><td>sim, desde 22/12</td></tr>
         <tr><td>Comunicado do Edital (192), suspensão e retomada das inscrições (194)</td><td>2u</td><td>sim</td></tr>
+        <tr><td>Comprovante da renúncia à vaga (208)</td><td>2u</td><td>sim</td></tr>
+        <tr><td><a href="#requerimento-no-setor">Requerimento de Matrícula para o setor da formalização</a> (221), gerado na hora e não guardado</td><td>2u</td><td>sim</td></tr>
         <tr><td>Relatório do Edital e relatório consolidado da unidade</td><td>2a</td><td>sim</td></tr>
         <tr><td>Prévia do Edital</td><td>não declara (D-003)</td><td>—</td></tr>
       </tbody>
     </table>
     <ul>
       <li><strong>Nada recompõe nem converte documento já gravado.</strong> O Edital publicado continua o ato imutável de sempre. O <strong>comprovante de quem já se inscreveu</strong> mantém o escritor antigo, congelado: a coluna <code>Inscricao.comprovante_em_pdfa</code> (<code>inscricoes/0008</code>) nasce falsa nas linhas existentes, o envio a grava verdadeira, e o resumo que a página já mostrou continua conferindo.</li>
-      <li><strong>Produção não ganha dependência.</strong> O veraPDF só roda no CI: um job novo, <code>pdfa</code>, exigido pelo veredito <code>test</code>, grava um exemplar de cada um dos quinze tipos e o confere contra o nível esperado.</li>
+      <li><strong>Produção não ganha dependência.</strong> O veraPDF só roda no CI: um job novo, <code>pdfa</code>, exigido pelo veredito <code>test</code>, grava um exemplar de cada um dos dezessete tipos e o confere contra o nível esperado.</li>
       <li><strong>Fora do escopo, por decisão:</strong> os documentos que os candidatos enviam — a conversão automática destrói assinatura e produz conformidade falsa —, a conferência periódica de fixidez, a assinatura digital (a FR-037 da 008 continua valendo) e o PDF/UA. A emenda da FR-1383 e do SC-522 da 069 preservou a redação anterior.</li>
     </ul>
 
@@ -9683,7 +9706,8 @@ FILA        = chamáveis
     <p class="miudo">
       Com <span class="rotulo-ui">Não governa Etapa alguma</span>, quem progrediu conta como habilitado.
       Na apuração de uma cota, quem já é titular pela ampla sai da conta — o cotista concorre nas duas
-      listas e ocupa uma vaga só.
+      listas e ocupa uma vaga só. Quando as listas não andam juntas, quem guarda essa regra é a
+      convocação: <a href="#uma-vaga-por-pessoa">ninguém é chamado por duas listas do mesmo curso</a> (223).
     </p>
 
     <div class="aviso aviso-risco">
@@ -9926,7 +9950,8 @@ FILA        = chamáveis
         hoje (ordem, apuração, déficit, idempotência) e grava, na mesma transação, um registro append-only da data
         original e do documento.</li>
       <li>É recusada a chamada com data futura, anterior à publicação do Edital, sem documento, com vencimento
-        antes do ato, ou de quem já tem chamada pendente ou atendida noutra lista do Perfil. Desde a 187, também a
+        antes do ato, ou de quem já tem chamada pendente ou atendida noutra lista do Perfil, regra que a
+        <a href="#uma-vaga-por-pessoa">223</a> estendeu a toda convocação. Desde a 187, também a
         chamada cuja data original cai depois do término da <a href="#validade-provimento">validade</a>: o que se
         confere é a data do ato externo, e não a do registro, e a chamada feita durante a validade entra mesmo
         registrada depois dela. A recusa leva a <span class="rotulo-ui">Ver a validade do processo seletivo</span>.</li>
@@ -12536,7 +12561,7 @@ Em paralelo, se o Edital pede:
       <table>
         <thead><tr><th>O quê</th><th>Como é</th></tr></thead>
         <tbody>
-          <tr><td>O painel</td><td>Em tela larga (a partir de 64 rem), <span class="rotulo-ui">Abrir</span> na linha de cada versão põe o PDF numa moldura à esquerda, com a barra de duas linhas (documento e versão; pessoa e protocolo) e as ações <span class="rotulo-ui">Abrir em aba própria</span>, <span class="rotulo-ui">Baixar</span> e <span class="rotulo-ui">Fechar</span>. Abaixo dessa largura, ou sem script, <span class="rotulo-ui">Abrir</span> continua um link para outra aba; na volta, o visualizador relê o cartão e oferece <span class="rotulo-ui">Voltar à conferência do ‹documento›</span> e restaura o que foi marcado e digitado — <em>“Nada foi registrado ainda.”</em></td></tr>
+          <tr><td>O painel</td><td>Em tela larga (a partir de 64 rem), <span class="rotulo-ui">Abrir</span> na linha de cada versão põe o PDF numa moldura à esquerda, com a barra de duas linhas (documento e versão; pessoa e protocolo) e as ações <span class="rotulo-ui">Abrir em aba própria</span>, <span class="rotulo-ui">Baixar</span> e <span class="rotulo-ui">Fechar</span>. O documento abre <strong>sem a barra de miniaturas</strong> do leitor de PDF, que tomava cerca de 40% da moldura; quem a quiser usa o botão do próprio leitor (#734; Chrome, Edge e Firefox, sem verificação no Safari). Em aba própria vale o padrão do navegador. Abaixo dessa largura, ou sem script, <span class="rotulo-ui">Abrir</span> continua um link para outra aba; na volta, o visualizador relê o cartão e oferece <span class="rotulo-ui">Voltar à conferência do ‹documento›</span> e restaura o que foi marcado e digitado — <em>“Nada foi registrado ainda.”</em></td></tr>
           <tr><td>O que “aberto” quer dizer</td><td>O evento só é gravado <strong>depois do último bloco entregue</strong>: clique, painel aberto e pedido interrompido não gravam; <span class="rotulo-ui">Baixar</span> grava, com <em>“, baixado”</em>. A tela diz <em>“aberto por você”</em> e, no recolhido <span class="rotulo-ui">Sobre a abertura do arquivo</span>, que isso <em>“não comprova que ele foi exibido nem lido”</em></td></tr>
           <tr><td>Antes do clique, e na recusa</td><td>Enquanto a versão vigente não foi aberta: <em>“Você ainda não abriu a versão N. O «conforme» e o «não se aplica» só se registram depois de abri-la.”</em> A opção continua oferecida, e o comando recusa (409). A recusa volta no formulário do item, com foco, resultado e motivo preenchidos e o link <span class="rotulo-ui">Abrir a versão N</span>; o juízo dado a uma versão superada não volta marcado na nova (#473)</td></tr>
           <tr><td>Registrar sem recarregar</td><td><span class="rotulo-ui">Registrar conferência</span> troca o cartão, a situação e as pessoas do recorte no lugar; sem script, o formulário recarrega e volta ao cartão. A confirmação diz <em>“Conferência registrada: ‹doc›, ‹resultado›.”</em> e oferece, sem abrir nem registrar nada, <span class="rotulo-ui">Próximo a conferir</span> (o documento, ou a próxima pessoa com documento a conferir). Não há conferência em lote</td></tr>
@@ -12677,8 +12702,8 @@ Em paralelo, se o Edital pede:
       condição, continua legível como <em>“Não se aplica após análise — registrado sem condição
       publicada”</em>; numa chamada <em>decidida</em> nada muda, e numa chamada <em>aberta</em> ele deixa de atender
       ao aceite, e a recusa o nomeia. <strong>Na formalização</strong>, o documento afastado pela comissão sai
-      como <em>“não se aplica após análise”</em>, com o instante da conferência na coluna que o manifesto já
-      tem, e o excluído pelo recorte continua <em>“não se aplica”</em>; o manifesto segue sem o motivo, e
+      como <em>“não se aplica após análise”</em>, com o instante da conferência na
+      <a href="#pacote-da-formalizacao">conferência técnica</a> do pacote, e o excluído pelo recorte continua <em>“não se aplica”</em>; o pacote segue sem o motivo, e
       nenhuma das duas situações torna a pessoa incompleta. Ver <a href="#formalizacao">Entrega documental</a>.
     </p>
     <div class="aviso aviso-lacuna"><span class="titulo">Pendências da 131</span>
@@ -12686,10 +12711,10 @@ Em paralelo, se o Edital pede:
         <li><strong>SC-1378, validação humana:</strong> um conferente que nunca viu a página dos documentos
           deve dizer, sem ajuda, por que “não se aplica” aparece num item e não nos outros. Não foi feita.
           <span class="selo selo-lacun">Lacuna</span></li>
-        <li><strong>P-3, decisão do usuário:</strong> o manifesto, ao dizer “não se aplica após análise” num
+        <li><strong>P-3, decisão do usuário:</strong> o pacote (desde a 220, a relação e a conferência técnica; antes, o manifesto), ao dizer “não se aplica após análise” num
           documento com condição publicada, permite inferir o fato da pessoa (<em>não é do sexo masculino, ou
           não é maior de 18 anos</em>) — o mesmo grau de inferência que o recorte por modalidade já produz para
-          o laudo. A spec recomenda aceitar o risco; a alternativa é omitir do manifesto essa linha. Enquanto
+          o laudo. A spec recomenda aceitar o risco; a alternativa é omitir dele essa informação. Enquanto
           não decide, o risco <strong>não conta como aceito</strong>.</li>
         <li><strong>P-4:</strong> o fato já comprovado ao Ifes (Lei 14.129/2021, art. 3º, XIII). A recomendação é
           o Edital publicá-lo como condição; a aplicação da lei ao caso é da Procuradoria.</li>
@@ -12958,6 +12983,43 @@ Em paralelo, se o Edital pede:
       <dt>A regra</dt><dd><code>convocacao/domain/resposta.py</code>, lida pela tela, pelo comando, pelo índice e pelo andamento</dd>
       <dt>As recusas</dt><dd><code>convocacao/application/desfechar.py</code> (<code>requerimento_nao_enviado</code>, <code>nao_atendimento_com_resposta</code>, <code>declaracao_dos_outros_canais</code>)</dd>
       <dt>Especificação</dt><dd><code>specs/211-seguranca-do-nao-atendimento-e-do-aceite/</code></dd>
+    </dl></div></details>
+
+    <h3 id="uma-vaga-por-pessoa">Ninguém é chamado por duas listas do mesmo curso (223) <span class="selo selo-parc">Parcial</span></h3>
+    <p class="miudo">Spec 223, mergeada em 24/12/2026 (#733), sem migration. Do <a href="https://github.com/vitofranzosi/processo_seletivo/blob/main/doc/achado-dupla-ocupacao-2026-12-24.md">achado da dupla ocupação</a>, do mesmo dia (#731); entre avisar, recusar o segundo aceite e recusar a segunda chamada, o usuário escolheu a última.</p>
+    <p>
+      Quem se inscreve na reserva concorre também à ampla. Se a comissão a aceitava na reservada e depois a chamava pela ampla, a
+      mesma pessoa ocupava <strong>uma vaga em cada lista</strong>, e nada avisava. Agora o GPS recusa a segunda chamada.
+    </p>
+    <div class="rolagem">
+      <table>
+        <thead><tr><th>Pergunta</th><th>Resposta</th></tr></thead>
+        <tbody>
+          <tr><td>Quando a convocação é recusada?</td><td>Quando a pessoa tem, por outra lista do mesmo curso, uma convocação em aberto ou um aceite: <em>“‹nome› já tem aceite pela lista ‹lista›, de dd/mm/aaaa, e cada pessoa ocupa uma vaga só no curso: não é possível convocar também por esta lista.”</em> A conferência já diz isso, antes do botão.</td></tr>
+          <tr><td>Vale para quais chamadas?</td><td>A individual, a de regularizar, a dos titulares num ato e a <a href="#sequencia-de-convocacao">feita fora do sistema</a>. <strong>Corrigir</strong> uma convocação já registrada continua possível.</td></tr>
+          <tr><td>E se a outra convocação terminou sem aceite?</td><td>Não impede. Indeferimento, desistência, não atendimento, inércia e reclassificação seguem as regras de cada um.</td></tr>
+          <tr><td>Como fica a fila?</td><td>A pessoa <strong>continua nela</strong>, com a situação ao lado do nome: <em>com aceite pela lista ‹lista›</em> ou <em>com convocação em aberto pela lista ‹lista›</em>. Ela não aparece entre quem se pode escolher, e a convocação dos titulares para nela.</td></tr>
+          <tr><td>Como chamar a pessoa seguinte?</td><td>Se a convocação da outra lista está em aberto, registre antes o desfecho dela. Se já há aceite, escolha a seguinte, marque <span class="rotulo-ui">Convocar à frente de quem ainda não foi chamado</span> e escreva o fundamento, sem citar outra pessoa: quem for chamado lê esse texto. O GPS não pula ninguém sozinho, porque pular decidiria em que lista ela fica.</td></tr>
+          <tr><td>E quem já tinha duas chamadas em aberto?</td><td>O primeiro aceite é registrado, e o segundo é recusado. O formulário já não o oferece, e diz por quê.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="aviso aviso-lacuna"><span class="titulo">O que a 223 não resolve</span>
+      <ul>
+        <li><strong>Em qual lista a pessoa fica.</strong> Nenhuma norma lida responde a quem foi aceito na reserva e depois é
+          alcançado pela ampla. É a mesma pergunta da <a href="#sequencia-pendente">D-007 da 184</a>, e espera a instituição. Até lá, ela fica
+          na lista em que foi chamada primeiro.</li>
+        <li><strong>A vaga que reverte da reserva para a ampla</strong> ainda pode contar ali quem já ocupa a reservada. A pessoa não é mais
+          chamada por ela, mas a conta não muda.</li>
+        <li><strong>Se só ela sobrou na fila</strong>, a vaga espera.</li>
+        <li><strong>As duplas ocupações já gravadas</strong> continuam como estão. Nelas, quem foi aceito pela lista chamada primeiro e tem
+          outra chamada mais recente sem aceite <a href="#formalizacao">fica fora do pacote da formalização</a> e da planilha, embora ocupe a vaga. O
+          <a href="https://github.com/vitofranzosi/processo_seletivo/blob/main/doc/estudo-aptidao-por-lista-2026-12-24.md">estudo</a> propõe a regra, e a especificação ainda não existe.</li>
+      </ul>
+    </div>
+    <details class="evidencia"><summary>Onde isso mora no código</summary><div class="evidencia-corpo"><dl>
+      <dt>A regra, uma leitura só</dt><dd><code>convocacao/application/noutra_lista.py</code>, lida pela recusa, pelo gesto dos titulares, pelo aceite e pela tela</dd>
+      <dt>Especificação</dt><dd><code>specs/223-uma-vaga-por-pessoa-no-curso/</code></dd>
     </dl></div></details>
 
     <h3 id="renuncia-a-vaga">A renúncia à vaga pelo portal <span class="selo selo-parc">Parcial</span></h3>
@@ -13713,12 +13775,29 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
       <table>
         <thead><tr><th>População (rótulo)</th><th>Quem entra</th><th>Sob qual norma</th></tr></thead>
         <tbody>
-          <tr><td><span class="rotulo-ui">Convocados — {Perfil} · {marco}</span></td><td>Todas as convocações vigentes do marco, em todos os recortes, <strong>menos</strong> quem teve desfecho de exclusão. Quem ainda não respondeu <strong>entra</strong> — e, sem requerimento, a recusa o nomeia</td><td>A versão do Edital que a convocação citou</td></tr>
-          <tr><td><span class="rotulo-ui">Resultado definitivo divulgado em dd/mm/aaaa</span></td><td>Todas as pessoas com situação <em>classificada</em> numa publicação definitiva não sucedida. Preliminar não entra</td><td>A versão do ato publicado</td></tr>
+          <tr><td><span class="rotulo-ui">Convocados — {Perfil} · {marco}</span></td><td>Só quem foi <strong>aceito</strong> ou regularizado, em todos os recortes: as mesmas pessoas que o <a href="#formalizacao">setor da formalização</a> vê como aptas. Quem está sem decisão <strong>não entra</strong> e não impede o arquivo dos demais (219)</td><td>A versão do Edital que a convocação citou</td></tr>
+          <tr><td><span class="rotulo-ui">Resultado definitivo divulgado em dd/mm/aaaa</span></td><td>Todas as pessoas com situação <em>classificada</em> numa publicação definitiva não sucedida, <strong>menos</strong> quem desistiu da vaga ou renunciou a ela (208). Preliminar não entra</td><td>A versão do ato publicado</td></tr>
         </tbody>
       </table>
     </div>
-    <p>Não existe “exportar tudo”, e a ausência é a minimização em ato. Só entram requerimentos <strong>enviados</strong>; quem falta é <strong>nomeado</strong> na recusa — <em>“Falta o Requerimento de Matrícula enviado de: … Rascunho não é declaração, e o arquivo não é gerado com a linha faltando.”</em> —, porque um arquivo com a linha faltando parece completo. População vazia também é recusada. Cada pessoa sai com o Perfil, a Modalidade e o polo da versão do ato que a alcançou, ainda que uma Retificação depois os tenha mudado.</p>
+    <p>Não existe “exportar tudo”, e a ausência é a minimização em ato. Só entram requerimentos <strong>enviados</strong>; quem falta é <strong>nomeado</strong> na recusa — <em>“Falta o Requerimento de Matrícula enviado de: … Rascunho não é declaração, e o arquivo não é gerado com a linha faltando.”</em> —, porque um arquivo com a linha faltando parece completo. A cobrança vale para quem vai no arquivo. População vazia também é recusada. Cada pessoa sai com o Perfil, a Modalidade e o polo da versão do ato que a alcançou, ainda que uma Retificação depois os tenha mudado.</p>
+
+    <h4 id="planilha-so-com-aceitos">Só quem foi aceito, e quem ficou de fora à vista (219)</h4>
+    <p>
+      Até 24/12 a planilha dos convocados levava também quem ainda não tinha decisão, e uma pessoa em aberto sem Requerimento travava o
+      arquivo da turma inteira. Desde a 219 (#732), a tela diz, antes do download, quem não vai: <em>“2 convocações ainda sem decisão não
+      vão neste arquivo.”</em> Os protocolos vêm agrupados pela razão — <em>convocação ainda sem decisão</em>, <em>renúncia à vaga à espera
+      de registro</em> ou o aceite que não vale mais porque a convocação mais recente é outra —, e não há nada a marcar. Quando a comissão
+      registrar a decisão, gere de novo: <strong>o arquivo seguinte traz todos os aceitos</strong>, inclusive os que já foram.
+    </p>
+    <ul>
+      <li><strong>Sem aceite registrado, a planilha dos convocados é recusada</strong>, dizendo quem ficou de fora. Um Edital que não registra o
+        aceite no GPS deixa de conseguir gerá-la.</li>
+      <li>A planilha <strong>não traz os documentos</strong> das pessoas: a tela diz que eles saem pela página <span class="rotulo-ui">Documentos para formalização</span>, do setor designado.</li>
+      <li>O registro da geração guarda quantas pessoas ficaram de fora, e não quem.</li>
+      <li><strong>Antes de produção, falta perguntar a quem opera:</strong> se alguém exporta hoje sem registrar o aceite (P-1) e se o sistema
+        acadêmico aceita importar a mesma pessoa mais de uma vez (P-2).</li>
+    </ul>
 
     <div class="aviso aviso-lacuna"><span class="titulo">Lacuna: o resultado definitivo leva também os suplentes</span>
       <p>A população de resultado entra inteira — toda pessoa classificada, também quem está além das
@@ -13728,7 +13807,7 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
     </div>
 
     <h3>As 34 colunas, agrupadas</h3>
-    <p>Aba <code>Import_ModeloCefor</code>; todas as células em formato texto (<code>@</code>), inclusive datas, CPF e CEP — sem isso <code>01234567890</code> vira <code>1234567890</code> e <code>12/07/1994</code> vira um número serial. Linhas ordenadas por <code>CLASSIF_CURSO_FINAL</code> (hoje vazia) e, no empate, pelo protocolo. Nome do arquivo: <code>matriculas-{número}-{ano}-{AAAAMMDD-HHMM}.xlsx</code>.</p>
+    <p>Aba <code>Import_ModeloCefor</code>; todas as células em formato texto (<code>@</code>), inclusive datas, CPF e CEP — sem isso <code>01234567890</code> vira <code>1234567890</code> e <code>12/07/1994</code> vira um número serial. Linhas ordenadas por <code>CLASSIF_CURSO_FINAL</code> (hoje vazia) e, no empate, pelo protocolo. Nome do arquivo: <code>matriculas-{número}-{ano}-{AAAAMMDD-HHMM}.xlsx</code>, na hora de Brasília desde a 219.</p>
     <div class="rolagem">
       <table>
         <thead><tr><th>Grupo</th><th>Colunas (ordem no arquivo)</th><th>De onde vem e em que forma</th></tr></thead>
@@ -13777,7 +13856,7 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
     <ul>
       <li><strong>O arquivo não é guardado.</strong> Os bytes vão na resposta e somem: <em>“O arquivo não fica guardado no sistema… Precisar dele de novo é gerá-lo de novo.”</em></li>
       <li>Fica uma linha de <strong>geração</strong>, append-only e sem dado de candidato: quem exportou, quando, de qual população, quantas linhas, sob qual versão do resultado e dos mapeamentos, e os identificadores dos requerimentos usados. Nenhuma tela lista essas gerações.</li>
-      <li>A prévia e o download são amarrados por uma <strong>assinatura</strong>: se alguém corrigiu um requerimento, registrou um desfecho ou convocou mais alguém no intervalo, o download é recusado e o resumo precisa ser lido de novo.</li>
+      <li>A prévia e o download são amarrados por uma <strong>assinatura</strong>: se o conteúdo do arquivo mudou no intervalo — um requerimento corrigido, um aceite registrado ou desfeito —, o download é recusado e o resumo precisa ser lido de novo. A decisão que não muda o arquivo, como indeferir quem já estava de fora, não o impede (219).</li>
       <li>A versão dos mapeamentos é alterada <strong>à mão</strong> por quem mudar um serializador; derivá-la do arquivo a faria mudar quando só um comentário mudasse.</li>
     </ul>
 
@@ -13819,7 +13898,11 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
         <p>No detalhe do Edital, <span class="rotulo-ui">Documentos para a formalização</span>: a presidência ou
           quem tem <code>comissao:gerir</code> marca, entre os documentos publicados de qualquer momento, quais o
           setor precisa receber, com motivo. Cada gravação é uma versão, e a versão vazia é legítima. É uma
-          definição interna: fica fora do snapshot, do PDF e da Retificação. O auditor só lê.</p></li>
+          definição interna: fica fora do snapshot, do PDF e da Retificação. O auditor só lê.</p>
+        <p>Desde a 218, <span class="rotulo-ui">Marcar os pedidos na convocação</span> marca esses documentos de uma vez, menos os que só uma
+          modalidade de reserva entrega, e nada grava. <strong>Na primeira vez, a presidência define e designa num gesto só</strong>:
+          escolhe os documentos e <span class="rotulo-ui">Quem recebe</span>, escreve um motivo e usa <span class="rotulo-ui">Disponibilizar ao setor</span>. Depois disso,
+          cada parte se muda em separado. O <a href="#requerimento-no-setor">Requerimento de Matrícula</a> pode ser incluído aqui (221).</p></li>
       <li><span class="passo">2</span><span class="titulo">Quem administra os acessos, ou a presidência do Processo, designa</span>
         <p>Em <span class="rotulo-ui">Acessos da unidade</span> › <span class="rotulo-ui">Editais da
           formalização</span>, quem tem <code>acesso:gerir</code> designa uma pessoa com o papel
@@ -13837,33 +13920,109 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
           papel corta todas as designações, e a suspensão corta tudo.</p></li>
       <li><span class="passo">3</span><span class="titulo">O setor vê os aptos</span>
         <p>Na seção <span class="rotulo-ui">Formalização</span> da barra, os Editais em que a pessoa está
-          designada; em cada um, os aptos — o desfecho vigente da chamada mais recente é aceite ou regularização,
-          lido na hora —, agrupados por Perfil, com os documentos definidos, <span class="rotulo-ui">Visualizar</span>
-          e <span class="rotulo-ui">Baixar</span>. Sem CPF, contato, modalidade ou nota.</p></li>
+          designada, cada um com quantas pessoas há a exportar e quantas deixaram de ser aptas. Dentro dele, os aptos — o
+          desfecho vigente da chamada mais recente é aceite ou regularização, lido na hora — vêm separados
+          pelo que falta fazer (<a href="#tela-do-setor">a tela do setor</a>). Sem CPF, contato, modalidade ou nota.</p></li>
       <li><span class="passo">4</span><span class="titulo">Verificar, e só então baixar</span>
-        <p>Por pessoa, pelas marcadas ou por <span class="rotulo-ui">Verificar e exportar todos os aptos</span>: a
+        <p>Por pessoa, pelas marcadas ou por <span class="rotulo-ui">Verificar e exportar as N pessoas a exportar</span>: a
           verificação lê cada arquivo, confere o resumo e diz se o pacote é completo ou parcial, quem ficou de
           fora e por quê — <em>“Esta verificação vale por 15 minutos.”</em> O download remonta e reconfere; qualquer
           diferença recusa: <em>“Algo mudou desde a verificação… Nada foi baixado.”</em></p></li>
     </ol>
     <p>
-      O pacote é um <code>.zip</code> sem compressão, montado num temporário sem nome e nunca guardado, com uma pasta
-      por pessoa (protocolo e nome) e um <code>manifesto.csv</code>. Uma exportação por servidor de cada vez, por
+      O pacote é um <code>.zip</code> sem compressão, montado num temporário sem nome e nunca guardado; o que há dentro
+      está em <a href="#pacote-da-formalizacao">O pacote</a>. Uma exportação por servidor de cada vez, por
       trava consultiva do banco; o limite inicial é de 400 MB, ajustável por
       <code>EXPORTACAO_DE_FORMALIZACAO_LIMITE_MB</code>. Só o pacote gerado deixa registro, append-only e sem dado
       pessoal: identificadores e resumos. A designação aparece na trilha da unidade, e a trilha do Edital reúne
       designações e documentos abertos pelo setor.
     </p>
+    <h3 id="tela-do-setor">A tela do setor: quem falta, quem já saiu e quem deixou de ser apto (218) <span class="selo selo-parc">Parcial</span></h3>
+    <p class="miudo">Specs 218 a 221, mergeadas em 24/12/2026 (#732), sem migration. Da <a href="https://github.com/vitofranzosi/processo_seletivo/blob/main/doc/auditoria-formalizacao-2026-12-24.md">auditoria da formalização</a>, do mesmo dia.</p>
+    <p>
+      A primeira leva saía em três cliques. Da segunda em diante, a tela não respondia quem era novo nem quem tinha desistido depois de
+      exportado. Agora cada pessoa está em <strong>um grupo só</strong>, e a página abre no primeiro que tem gente:
+    </p>
+    <div class="rolagem">
+      <table>
+        <thead><tr><th>Grupo</th><th>Quem está nele</th></tr></thead>
+        <tbody>
+          <tr><td><span class="rotulo-ui">A exportar</span></td><td>A pessoa apta com algum documento que ainda não saiu em pacote. Quem já tinha saído e voltou aparece com a razão: <em>“Falta exportar: Certidão de nascimento (entrou na definição em 24/12/2026)”</em></td></tr>
+          <tr><td><span class="rotulo-ui">Já exportadas</span></td><td>A pessoa apta cujos documentos disponíveis já saíram todos</td></tr>
+          <tr><td><span class="rotulo-ui">Sem documento a exportar</span></td><td>A pessoa apta sem nada a levar, porque a condução não definiu os documentos ou nenhum está disponível</td></tr>
+          <tr><td><span class="rotulo-ui">Deixaram de ser aptas</span></td><td>Quem já saiu num pacote e não está mais apto: o que houve, quando, em que pacote saiu e quem o gerou. O aviso fica acima da relação em qualquer grupo, porque o setor já tem os documentos: <em>“Se o vínculo já foi formalizado, reveja-o no sistema do setor.”</em> Quem só foi chamado de novo aparece como situação em aberto, para que ninguém desfaça o vínculo antes do resultado</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li><strong>Um sinal por documento</strong>, como no <a href="#quadro-do-atendimento">quadro do atendimento</a>. O ✓ é só do que a comissão
+        conferiu; o documento da inscrição diz <em>Sem conferência</em>, e o Requerimento, <em>Declarado</em>. Acima de sete documentos, a
+        tabela dá lugar à lista pelo nome.</li>
+      <li><strong>Busca por nome ou protocolo</strong> em todos os grupos. O nome procurado não vai para o endereço da página, e por isso some
+        ao recarregar.</li>
+      <li><strong>A página da pessoa</strong> traz os documentos com <span class="rotulo-ui">Ver</span>, que abre ao lado, e <span class="rotulo-ui">Baixar</span>, o botão <span class="rotulo-ui">Exportar esta pessoa</span> e o caminho para a anterior e a próxima do mesmo grupo.</li>
+      <li><strong>Depois do download, a tela volta sozinha</strong> à lista atualizada: <em>“Pacote gerado e disponibilizado para download”</em>, com a
+        hora e quantas pessoas. O GPS não afirma que o arquivo foi salvo.</li>
+      <li><strong>O histórico de quem atende só alguns Perfis</strong> mostra os pacotes com gente deles, sem as outras pessoas, e diz que há
+        outras. Antes, a tela dizia que nenhum pacote tinha sido gerado.</li>
+      <li><strong>Em <a href="#minhas-atividades">Minhas atividades</a></strong>, a exportação conta só os Perfis da designação, e há uma atividade nova,
+        <span class="rotulo-ui">Ver quem deixou de ser apto depois de exportado</span>, que dura 60 dias. Quem tem uma das duas cai em Minhas atividades ao entrar.</li>
+    </ul>
+    <p class="miudo">
+      <strong>Esperam a confirmação do usuário</strong> cinco escolhas da 218: os 60 dias da atividade; o documento de uma chamada nova devolver a
+      pessoa a <em>A exportar</em>; a busca que some ao recarregar; a lista sem páginas; e o gesto único só na primeira vez. Não foi verificado no
+      Safari nem no Windows, e nenhum setor real usou a tela.
+    </p>
+
+    <h3 id="pacote-da-formalizacao">O pacote: pastas por Perfil e por nome, e uma relação que abre no Excel (220) <span class="selo selo-parc">Parcial</span></h3>
+    <p>O conteúdo é o de sempre: quem entra, quais documentos saem e a verificação antes do download não mudaram. Mudou a organização.</p>
+    <pre class="arte">formalizacao-‹edital›-‹data e hora›-‹exportação›.zip
+├── Relação de pessoas e documentos.csv
+├── Conferência técnica.csv
+└── ‹Perfil›/                      só quando o Edital tem mais de um Perfil
+    └── ‹Nome› (‹protocolo›)/
+        ├── ‹Nome› - Diploma de graduação.pdf
+        └── ‹Nome› - Requerimento de Matrícula.pdf</pre>
+    <ul>
+      <li><strong>Relação de pessoas e documentos</strong>, para o trabalho: uma linha por pessoa, inclusive quem ficou de fora, e uma coluna por
+        documento. <em>✓</em> é o que a comissão conferiu; <em>✓ sem conferência</em>, o da inscrição; <em>✓ declarado</em>, o Requerimento. O que
+        falta vem escrito, e nenhuma célula fica vazia. Abre direto no Excel em português.</li>
+      <li><strong>Conferência técnica</strong>, para a prova: o caminho, o SHA-256, as datas e os identificadores, com uma linha por documento.
+        Os dois arquivos substituem o <code>manifesto.csv</code>.</li>
+      <li><strong>O nome do pacote não se repete</strong>, nem com dois no mesmo minuto, e não traz dado de pessoa. O pacote incompleto termina em
+        <em>parcial</em>.</li>
+      <li><strong>Nomes longos se encurtam</strong> com reticências para caber no limite do Windows; o protocolo sai sempre inteiro.</li>
+    </ul>
+    <p class="miudo"><strong>Falta validar com o Registro Acadêmico</strong> se o formato serve (P-1): ninguém do setor o viu. No Excel, foi testado o do Mac em português, e não o do Windows.</p>
+
+    <h3 id="requerimento-no-setor">O Requerimento de Matrícula para o setor (221) <span class="selo selo-parc">Parcial</span></h3>
+    <p>
+      O setor recebia os documentos e não o <a href="#matricula">Requerimento de Matrícula</a>, que só saía pela planilha, com outro papel. Agora a
+      presidência pode incluí-lo na definição, como mais um item, com motivo. Ele nunca vem marcado, nem pelo atalho, e nenhuma definição
+      anterior passou a incluí-lo.
+    </p>
+    <ul>
+      <li><strong>O que leva:</strong> CPF, filiação, documento de identidade, contato e endereço. <strong>Cor ou raça, necessidade específica e renda
+        não vão</strong>, e o documento diz isso. Quem responde pela LGPD e o Registro Acadêmico ainda precisam confirmar essa escolha.</li>
+      <li><strong>É o que a pessoa declarou.</strong> A tela, a relação e o pacote nunca o mostram como conferido.</li>
+      <li><strong>É gerado na hora</strong>, em <a href="#documentos-em-pdfa">PDF/A</a>, e não fica guardado. Os dados aparecem só no PDF, e não nas telas do
+        setor. Ver e baixar ficam na trilha do Edital.</li>
+      <li><strong>Atualizou, volta.</strong> Se a pessoa atualiza o Requerimento numa chamada nova e é aceita, ela volta a <em>A exportar</em>, com a
+        razão.</li>
+      <li>Enquanto a presidência não o inclui, as telas do setor dizem que ele sai só pela planilha. A <a href="#registro-academico">planilha</a> continua
+        como está, para a importação em lote.</li>
+    </ul>
+
     <h3 id="passagem-ao-setor">A jornada diz a passagem ao setor (153) <span class="selo selo-impl">Implementado</span></h3>
     <p>
       Com pessoas aptas para formalização, nada na jornada guiada falava do setor (achado 05 do estudo da jornada final). Uma <strong>derivação só</strong> — a passagem ao setor — põe cada pessoa apta numa situação:
-      <em>disponibilizada</em>, <em>sem documento</em> (a definição não tem documento aplicável; não é pendência) ou pendente por falta de <em>definição</em>, de <em>quem receba</em> ou de <em>exportação</em>. Quatro telas a leem. Só registros: sem estado novo, sem migration e sem ler arquivo.
+      <em>disponibilizada</em> (desde a 218, só quando todo documento disponível dela já saiu em pacote), <em>sem documento</em> (a definição não tem documento aplicável; não é pendência) ou pendente por falta de <em>definição</em>, de <em>quem receba</em> ou de <em>exportação</em>. Quatro telas a leem. Só registros: sem estado novo, sem migration e sem ler arquivo.
     </p>
     <div class="rolagem">
       <table>
         <thead><tr><th>Onde</th><th>O que diz</th></tr></thead>
         <tbody>
-          <tr><td><span class="rotulo-ui">O que fazer agora</span></td><td>Três providências na fase Conclusão, cada uma do seu papel e com link só para quem pratica o ato: <span class="rotulo-ui">Definir os documentos que vão ao setor</span> (quem conduz), <span class="rotulo-ui">Designar quem recebe os documentos</span> (a presidência ou quem administra os acessos da unidade; se ninguém tem o papel, <em>“Antes, é preciso conceder o papel Formalização a alguém do setor”</em>) e <span class="rotulo-ui">Exportar os documentos das pessoas aptas</span> (o setor, com designação)</td></tr>
+          <tr><td><span class="rotulo-ui">O que fazer agora</span></td><td>Três providências na fase Conclusão, cada uma do seu papel e com link só para quem pratica o ato: <span class="rotulo-ui">Definir os documentos que vão ao setor</span> (quem conduz), <span class="rotulo-ui">Designar quem recebe os documentos</span> (a presidência ou quem administra os acessos da unidade; se ninguém tem o papel, <em>“Antes, é preciso conceder o papel Formalização a alguém do setor”</em>) e <span class="rotulo-ui">Exportar os documentos das pessoas aptas</span> (o setor, com designação). Desde a 218, quem atende só alguns Perfis recebe a contagem deles, e as pessoas dos outros ficam numa linha à parte, sem link</td></tr>
           <tr><td>O Centro de Controle</td><td>O bloco <span class="rotulo-ui">Disponibilizar ao setor</span>, na fase Conclusão: <em>“N pessoas aptas para formalização.”</em> e até três linhas — <em>Documentos que o setor recebe</em>, <em>Quem recebe</em>, <em>Pessoas disponibilizadas</em> (<em>“X de Y; o último pacote em dd/mm”</em>) —, a conclusão e a frase-limite: <em>“O GPS termina ao disponibilizar os documentos ao setor. A matrícula, a bolsa ou o contrato acontecem fora do GPS, e ele não registra o recebimento.”</em> Nenhuma frase diz “encaminhado”, “entregue” ou “recebido”</td></tr>
           <tr><td>O relatório do Edital e o consolidado</td><td>A pendência <em>“N inscrições aptas para formalização ainda sem documentos disponibilizados ao setor (falta definir os documentos | falta designar quem recebe | falta o setor exportar)”</em>, que conta para a espécie do relatório: um Edital encerrado com ela é <em>Relatório de acompanhamento</em>, e não <em>de encerramento</em></td></tr>
           <tr><td>Encerrar o Edital e o Processo</td><td>Uma <strong>advertência</strong>, nunca um impedimento, sob <em>“Continuam depois do encerramento”</em> (Edital) ou <em>“Em aberto nos Editais deste Processo”</em> (Processo), com a frase do relatório e o link ou a quem pedir. A frase <em>“Nenhuma pendência registrada no GPS impede o encerramento.”</em> deixa de aparecer enquanto houver passagem pendente</td></tr>
@@ -13871,14 +14030,14 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
       </table>
     </div>
     <p class="miudo">
-      O GPS não passa a confirmar recebimento, e a passagem não impede encerrar. Faltam ver no navegador a exportação pelo setor e o bloco com tudo disponibilizado (<code>specs/153-formalizacao-na-jornada-do-edital/verificacao.md</code>).
+      O GPS não passa a confirmar recebimento, e a passagem não impede encerrar. Falta ver no navegador o bloco com tudo disponibilizado (<code>specs/153-formalizacao-na-jornada-do-edital/verificacao.md</code>).
     </p>
     <div class="aviso aviso-lacuna"><span class="titulo">Por que Parcial</span>
       <ul>
         <li>A tela de <span class="rotulo-ui">Acessos da unidade</span> só existe na entrada institucional — <em>“A gestão de acessos é da
           entrada institucional; a demonstração não a alcança.”</em> A designação pela presidência, na tela do Edital, a demonstração
           alcança com uma identidade que tenha o vínculo de presidência (o cenário C17 do treinamento é montado para isso); quem não
-          foi designado lê <em>“Você ainda não foi designado para nenhum Edital.”</em> Não verificado: se o seletor de demonstração
+          foi designado lê <em>“Você não tem designação vigente em nenhum Edital.”</em>, com a data da última revogação, se houve, e a quem pedir. Não verificado: se o seletor de demonstração
           oferece a presidência sem os cenários, porque ela vem do vínculo com a comissão e não de um papel do seletor.</li>
         <li>Esperam o usuário: a capacidade na VM (H01 — verificação, montagem e transferência, <code>/tmp</code> e
           nginx com duas exportações), uma exportação real por um servidor do setor (H02) e o aviso de privacidade do
@@ -13890,13 +14049,14 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
       inscrição, da Mesa e da convocação respondem 409, com a página da área — <em>“Arquivo indisponível. O registro do
       documento existe, mas o arquivo não pôde ser lido. Registre a ocorrência à presidência.”</em> — e gravam o evento
       na trilha antes da recusa; o documento instruído no recurso também responde 409, mas sem o evento. Fora do MVP:
-      confirmação de recebimento, geração assíncrona, aviso de quem deixou de estar apto depois de exportado e setor de
-      outra unidade.
+      confirmação de recebimento, geração assíncrona e setor de outra unidade. O aviso de quem deixou de estar apto depois de
+      exportado, que também ficara fora, veio com a <a href="#tela-do-setor">218</a>.
     </p>
     <details class="evidencia"><summary>Onde isso mora no código</summary><div class="evidencia-corpo"><dl>
-      <dt>Definição, designação e exportação</dt><dd><code>formalizacao/application/</code> (<code>definir.py</code>, <code>designar.py</code>, <code>exportar.py</code>, <code>comprovante.py</code>, <code>conjunto.py</code>) · <code>formalizacao/infrastructure/pacote.py</code></dd>
+      <dt>Definição, designação e exportação</dt><dd><code>formalizacao/application/</code> (<code>definir.py</code>, <code>designar.py</code>, <code>exportar.py</code>, <code>comprovante.py</code>, <code>conjunto.py</code>, <code>situacao.py</code>, <code>requerimento.py</code>) · <code>formalizacao/domain/caminhos.py</code> · <code>formalizacao/infrastructure/pacote.py</code></dd>
       <dt>Autorização</dt><dd><code>formalizacao/domain/autorizacao.py</code> (<code>pode_acessar</code>: 404 fora do alcance, 403 sem o papel)</dd>
-      <dt>As telas</dt><dd><code>interface/views_formalizacao.py</code> · <code>acessos.html</code></dd>
+      <dt>As telas</dt><dd><code>interface/views_formalizacao.py</code> · <code>interface/quadro_da_formalizacao.py</code> · <code>acessos.html</code></dd>
+      <dt>Especificação</dt><dd><code>specs/117-entrega-documental-controlada/</code> · <code>specs/218-tela-do-setor-da-formalizacao/</code> a <code>specs/221-requerimento-no-setor-da-formalizacao/</code></dd>
       <dt>Arquivo indisponível</dt><dd><code>portal/arquivos.py</code></dd>
     </dl></div></details>
   </section>
@@ -15080,7 +15240,7 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
           <tr><td><strong>Auditor</strong></td><td><code>auditoria:consultar</code></td><td>Lê a trilha e o que ela sustenta — e consulta, sem agir, o trabalho das Etapas e dos marcos. Desde a 108, lê também a <a href="#trilha-da-unidade">Trilha da unidade</a></td></tr>
           <tr><td><strong>Exportador de matrículas</strong></td><td><code>matricula:exportar</code></td><td>Papel <strong>próprio</strong>: ler um dossiê por vez e baixar o conjunto inteiro são atos distintos. Nenhum outro papel exporta</td></tr>
           <tr><td><strong>Comunicação</strong></td><td><code>material:gerar</code></td><td>Papel <strong>próprio</strong> (111): gera os textos, as peças por família e formato e o pacote do <a href="#kit-de-divulgacao">Kit de divulgação</a> de um Edital publicado, e não concede mais nada. A spec manda <strong>não atribuí-lo</strong> antes de a 112 decidir quem lê o que ainda não foi publicado; o código não impede — o seletor o oferece e a tela de acessos o concede —, e a trava é só de governança</td></tr>
-          <tr><td><strong>Formalização</strong></td><td><code>formalizacao:acessar</code></td><td>Papel <strong>próprio</strong> (117): sem designação para um Edital, não dá nada; com ela, vê os aptos daquele Edital e exporta os documentos definidos (<a href="#formalizacao">ver</a>). Não confere nem registra desfecho. Quem designa é a presidência do Processo ou o Administrador de acessos da unidade</td></tr>
+          <tr><td><strong>Formalização</strong></td><td><code>formalizacao:acessar</code></td><td>Papel <strong>próprio</strong> (117): sem designação para um Edital, não dá nada; com ela, vê os aptos daquele Edital, a página de cada um e quem deixou de ser apto, e exporta os documentos definidos (<a href="#formalizacao">ver</a>). Não confere nem registra desfecho. Quem designa é a presidência do Processo ou o Administrador de acessos da unidade</td></tr>
           <tr><td><strong>Participante do piloto do assistente</strong></td><td><code>assistente:piloto</code></td><td>Papel <strong>próprio</strong> (071): o piloto tem participantes escolhidos, e cada pergunta chama um serviço com custo. Nenhum outro papel conversa com o assistente, e este não concede mais nada. Os registros do piloto não têm tela, e por isso não há segunda permissão. Ver <a href="#assistente-do-edital">o assistente de dúvidas</a></td></tr>
           <tr><td><strong>Presidente da comissão</strong></td><td>— <em>não é papel</em></td><td>É vínculo, na linha do membro. Autoriza gerir a comissão <em>daquele</em> Processo e conduzir o trabalho dele</td></tr>
           <tr><td><strong>Membro da comissão</strong></td><td>— <em>não é papel</em></td><td>Autoriza atuar nas Etapas a que estiver <strong>alocado</strong>, e só nelas</td></tr>
@@ -16424,6 +16584,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
 <tr class="grupo-linha"><td colspan="6">Convocação</td></tr>
 <tr data-marca="impl"><td><a href="#convocacao">Convocar os titulares num ato</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td></td></tr>
 <tr data-marca="impl"><td><a href="#convocacao">Chamar suplente, regularizar, precedência justificada</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td></td></tr>
+<tr data-marca="parc"><td><a href="#uma-vaga-por-pessoa">Recusar a segunda chamada de quem já foi chamado ou aceito por outra lista do curso</a></td><td><span class="selo selo-parc">Parcial</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>E o segundo aceite (223). Em qual lista a pessoa fica espera a instituição.</td></tr>
 <tr data-marca="impl"><td><a href="#convocacao-pelo-link">E-mail de convocação no ato</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Por mensagem individual; por publicação, registra-se onde saiu. Desde a 121, em HTML e texto, com o modelo gravado em cada envio.</td></tr>
 <tr data-marca="impl"><td><a href="#conferencia-do-nao-atendimento">Não atendimento em lote, só de quem não enviou nada</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td></td></tr>
 <tr data-marca="impl"><td><a href="#convocacao">Apuração seguinte emitida pelo desfecho</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Só se não move vaga entre listas.</td></tr>
@@ -16440,8 +16601,11 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
 <tr data-marca="impl"><td><a href="#jornada">Sua situação, no acompanhamento de Edital cancelado ou encerrado</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>O fato da pessoa fica e a promessa sai: <em>“Edital cancelado · Nada a fazer.”</em> onde só se esperava resultado; no encerrado, só onde se esperava resultado, e o preliminar deixa de “poder mudar” (#616). O desfecho só do Processo não muda nada.</td></tr>
 <tr data-marca="lacun"><td><a href="#requerimento-na-jornada">Atualização em rascunho anterior à 189, com a escrita fechada</a></td><td><span class="selo selo-lacun">Lacuna</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td>Diagnóstico somente leitura existe; o tratamento é a Q-1 da 189.</td></tr>
 <tr data-marca="impl"><td><a href="#matricula">Base local de CEP</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td></td></tr>
-<tr data-marca="parc"><td><a href="#registro-academico">Exportação .xlsx de 34 colunas</a></td><td><span class="selo selo-parc">Parcial</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Nunca importada no destino.</td></tr>
+<tr data-marca="parc"><td><a href="#registro-academico">Exportação .xlsx de 34 colunas</a></td><td><span class="selo selo-parc">Parcial</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Nunca importada no destino. Desde a 219, só com quem foi aceito, quando a origem é a convocação.</td></tr>
 <tr data-marca="na"><td><a href="#registro-academico">Registrar matrícula efetivada</a></td><td><span class="selo selo-na">Não se aplica</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td>O sistema declara que não sabe.</td></tr>
+<tr data-marca="parc"><td><a href="#tela-do-setor">Tela do setor da formalização: a exportar, já exportadas e quem deixou de ser apto</a></td><td><span class="selo selo-parc">Parcial</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Com uma página por pessoa (218). Nenhum setor real a usou.</td></tr>
+<tr data-marca="parc"><td><a href="#pacote-da-formalizacao">Pacote da formalização por Perfil e por nome, com a relação para o Excel</a></td><td><span class="selo selo-parc">Parcial</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Falta o Registro Acadêmico validar o formato (220).</td></tr>
+<tr data-marca="parc"><td><a href="#requerimento-no-setor">Requerimento de Matrícula em PDF para o setor da formalização</a></td><td><span class="selo selo-parc">Parcial</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Por escolha da presidência, sem cor ou raça, necessidade específica e renda (221). Falta a confirmação pela LGPD.</td></tr>
 <tr data-marca="lacun"><td><a href="#matricula">Contar requerimentos pendentes</a></td><td><span class="selo selo-lacun">Lacuna</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td></td></tr>
 <tr data-marca="lacun"><td><a href="#auditoria">Autenticação institucional</a></td><td><span class="selo selo-lacun">Lacuna</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td>O real não existe: a gestão está pronta para ele (106), falta o adaptador do provedor do Ifes.</td></tr>
 <tr class="grupo-linha"><td colspan="6">Entrada e navegação da gestão</td></tr>
@@ -16563,7 +16727,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
     <details class="pergunta"><summary>O que transforma classificação em convocação?</summary><div><p>Três atos no meio: o corte (quem está na faixa), a apuração de ocupação (quantas vagas faltam) e a convocação propriamente dita (quem é chamado). <a href="#convocacao">Mais</a></p></div></details>
     <details class="pergunta"><summary>Posso convocar só parte dos classificados?</summary><div><p>Sim, um a um (“Chamar uma pessoa da fila”). O gesto em lote convoca todos os titulares de uma vez. <a href="#convocacao">Mais</a></p></div></details>
     <details class="pergunta"><summary>O que acontece depois da convocação?</summary><div><p>A comissão registra o desfecho: aceite, regularização, indeferimento, desistência, não atendimento, inércia ou reclassificação. Desfechos de exclusão abrem vagas para os suplentes. Se o Edital pede, o convocado preenche o Requerimento de Matrícula. <a href="#convocacao">Mais</a></p></div></details>
-    <details class="pergunta"><summary>Como ocorre a matrícula? O que chega ao Registro Acadêmico?</summary><div><p>A matrícula acontece fora do sistema. O sistema coleta o Requerimento de Matrícula e gera um .xlsx de 34 colunas (dados da inscrição, da identidade, do Requerimento e do certame), com relatório do que sai vazio e por quê. Nunca foi validado no destino. <a href="#registro-academico">Mais</a></p></div></details>
+    <details class="pergunta"><summary>Como ocorre a matrícula? O que chega ao Registro Acadêmico?</summary><div><p>A matrícula acontece fora do sistema. O sistema coleta o Requerimento de Matrícula e gera um .xlsx de 34 colunas (dados da inscrição, da identidade, do Requerimento e do certame), só com quem foi aceito quando a origem é a convocação, com relatório do que sai vazio e por quê. A presidência também pode mandar o Requerimento em PDF ao <a href="#requerimento-no-setor">setor da formalização</a>. Nunca foi validado no destino. <a href="#registro-academico">Mais</a></p></div></details>
     <details class="pergunta"><summary>Quero saber se alterar uma configuração afeta algo já publicado.</summary><div><p>O publicado nunca muda; muda-se por Retificação, a partir da vigência. Atos já emitidos (ordem, corte, apuração) ficam obsoletos e pedem sucessor. <a href="#pg-impacto">Tabela completa</a></p></div></details>
   </section>
 
@@ -17453,19 +17617,19 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
           <tr>
             <td><strong><a href="#convocacao">Convocação e suplência</a></strong></td>
             <td class="centro"><span class="selo selo-impl">Implementado</span></td>
-            <td>3 espécies, 7 desfechos, atestado de fato externo, fila derivada, comunicação append-only. Porta pela página do Edital e pela ocupação; convocar os titulares num ato; registrar de uma vez, com conferência, o não atendimento dos vencidos que não enviaram nada; apuração seguinte emitida pelo desfecho; acompanhar num <a href="#quadro-do-atendimento">quadro</a> quem enviou o quê, com uma página por pessoa (216); <a href="#como-a-pessoa-atende">como a pessoa atende</a> declarado no Edital, com o recebimento no balcão (217), e o <a href="#aviso-da-convocacao">aviso por e-mail</a> a cada convocado por publicação (214); corrigir a convocação em aberto, que é como se dá mais prazo (120). Desde a 187, a <a href="#validade">validade do processo seletivo</a> estruturada recusa chamada nova e acréscimo de vaga depois do término, com o início registrado pela comissão e a prorrogação publicada</td>
+            <td>3 espécies, 7 desfechos, atestado de fato externo, fila derivada, comunicação append-only. Porta pela página do Edital e pela ocupação; convocar os titulares num ato; registrar de uma vez, com conferência, o não atendimento dos vencidos que não enviaram nada; apuração seguinte emitida pelo desfecho; acompanhar num <a href="#quadro-do-atendimento">quadro</a> quem enviou o quê, com uma página por pessoa (216); <a href="#como-a-pessoa-atende">como a pessoa atende</a> declarado no Edital, com o recebimento no balcão (217), e o <a href="#aviso-da-convocacao">aviso por e-mail</a> a cada convocado por publicação (214); recusar a <a href="#uma-vaga-por-pessoa">segunda chamada</a> de quem outra lista já chamou (223); corrigir a convocação em aberto, que é como se dá mais prazo (120). Desde a 187, a <a href="#validade">validade do processo seletivo</a> estruturada recusa chamada nova e acréscimo de vaga depois do término, com o início registrado pela comissão e a prorrogação publicada</td>
             <td>Suceder um desfecho com motivo não tem tela; a chamada sem vencimento não se corrige pela tela. No <a href="#cadastro-de-reserva">cadastro de reserva</a> com cotas, a vaga acrescida segue a <a href="#sequencia-de-convocacao">sequência de convocação</a> (184), mas o acréscimo que faria titular de uma lista quem já tem chamada noutra é recusado (D-007) e a posição saltada por falta de candidato não avança (D-009); a sequência publicada não se retifica. Da validade (187): o sinal na Lista de Processos (FR-8943) e a confirmação jurídica da contagem</td>
           </tr>
           <tr>
             <td><strong><a href="#matricula">Requerimento de Matrícula</a></strong></td>
             <td class="centro"><span class="selo selo-parc">Parcial</span></td>
             <td>Momento declarado, base local de CEP, versionamento, imutabilidade do enviado; a declaração publicada no Edital (054); o portal leva a ele pelo rascunho, pela convocação e pelo acompanhamento (059)</td>
-            <td>Não aparece na condução do Processo, e nada conta os pendentes. Registrar o <em>Aceite</em> antes do envio fecha o requerimento</td>
+            <td>Não aparece na condução do Processo, e nada conta os pendentes</td>
           </tr>
           <tr>
             <td><strong><a href="#registro-academico">Exportação acadêmica</a></strong></td>
             <td class="centro"><span class="selo selo-parc">Parcial</span></td>
-            <td>34 colunas, relatório de lacunas por natureza, população explícita, arquivo não retido</td>
+            <td>34 colunas, relatório de lacunas por natureza, população explícita, arquivo não retido; dos convocados, só quem foi aceito, com quem ficou de fora à vista (219)</td>
             <td><strong>Nunca importada no destino</strong>; enviar sem escolher população recarrega sem dizer nada</td>
           </tr>
           <tr>
@@ -18406,6 +18570,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
       <table>
         <thead><tr><th>Data</th><th>Base</th><th>O que mudou</th></tr></thead>
         <tbody>
+          <tr><td>24/12/2026</td><td><code>main</code> em <code>c4061dfe</code>: a formalização (218 a 221, #732), uma vaga por pessoa (223, #733), o texto dos modelos (#729) e duas correções de tela (#730 e #734)</td><td><a href="#tela-do-setor">A tela do setor</a>, <a href="#pacote-da-formalizacao">o pacote</a>, <a href="#requerimento-no-setor">o Requerimento para o setor</a> e <a href="#uma-vaga-por-pessoa">uma vaga por pessoa no curso</a>, seções novas; <a href="#planilha-so-com-aceitos">a planilha só com quem foi aceito</a>; <a href="#modelos-com-o-texto-corrigido">o texto corrigido dos seis modelos</a>. As Novidades ganharam cinco notas. A Maturidade não foi recontada. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
           <tr><td>24/12/2026</td><td><code>main</code> em <code>2e4eab76</code>: o atendimento à convocação (214 e 217, #721 a #726) e as correções da fase final (#727)</td><td><a href="#como-a-pessoa-atende">Como a pessoa convocada atende</a>, com <a href="#recebimento-presencial">o recebimento no balcão</a>, e <a href="#aviso-da-convocacao">o aviso por e-mail da convocação publicada</a>, seções novas; <a href="#pagina-da-convocacao">a página da convocação</a> com o próximo passo no título; <a href="#modelos-do-gps">os seis modelos do GPS</a> em versão nova; e <a href="#nome-na-conferencia">o nome na conferência</a>. As Novidades ganharam seis notas. A Maturidade não foi recontada. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
           <tr><td>23/12/2026</td><td>Branch da spec 216 (#719), antes do merge</td><td><a href="#quadro-do-atendimento">O quadro do atendimento</a>, seção nova: os cinco grupos, a situação de cada documento e a página de cada pessoa, no lugar do cartão. <a href="#conferencia-do-nao-atendimento">A conferência do não atendimento em lote</a> em página própria, e a razão da vaga sem lista de nomes. As Novidades ganharam uma nota. A Maturidade não foi recontada. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
           <tr><td>23/12/2026</td><td><code>main</code> em <code>adcd4773</code>: a conferência do não atendimento em lote (211, #717)</td><td><a href="#conferencia-do-nao-atendimento">O registro em lote passa sempre por uma conferência</a>, e o primeiro clique não grava. A nota das Novidades da 211 ganhou a frase. A Maturidade não foi recontada. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
