@@ -99,21 +99,29 @@ def situacao(noutra):
     return f"com convocação em aberto pela lista {noutra.lista}"
 
 
-def frase_da_chamada(nome, noutra):
-    """Por que ela não pode ser chamada por esta lista, e o que quem conduz pode fazer."""
+def motivo_do_impedimento(nome, noutra):
+    """Por que ela não pode ser chamada por esta lista."""
     quem = nome or "Esta pessoa"
     dia = f"{timezone.localtime(noutra.desde):%d/%m/%Y}"
     if noutra.aceita:
         return (
             f"{quem} já tem aceite pela lista {noutra.lista}, de {dia}, e cada pessoa ocupa uma "
-            "vaga só no curso: não é possível convocar também por esta lista. Para chamar quem vem "
-            "depois na fila, convoque à frente, com o fundamento."
+            "vaga só no curso: não é possível convocar também por esta lista."
         )
     return (
         f"{quem} tem convocação em aberto pela lista {noutra.lista}, de {dia}, e ninguém é "
-        "convocado por duas listas do curso ao mesmo tempo. Registre antes o desfecho daquela "
-        "convocação."
+        "convocado por duas listas do curso ao mesmo tempo."
     )
+
+
+def frase_da_chamada(nome, noutra):
+    """O motivo, e o que quem conduz pode fazer (FR-12504)."""
+    saida = (
+        "Para chamar quem vem depois na fila, convoque à frente, com o fundamento."
+        if noutra.aceita
+        else "Registre antes o desfecho daquela convocação."
+    )
+    return f"{motivo_do_impedimento(nome, noutra)} {saida}"
 
 
 def na_fila(pessoa, noutras):
@@ -126,7 +134,7 @@ def na_fila(pessoa, noutras):
         "noutra_lista": {
             "aceita": noutra.aceita,
             "situacao": situacao(noutra),
-            "frase": frase_da_chamada(pessoa["nome"], noutra),
+            "motivo": motivo_do_impedimento(pessoa["nome"], noutra),
         },
     }
 
@@ -176,6 +184,7 @@ __all__ = [
     "do_aceite",
     "do_recorte",
     "frase_da_chamada",
+    "motivo_do_impedimento",
     "na_fila",
     "recusar_a_chamada",
     "situacao",

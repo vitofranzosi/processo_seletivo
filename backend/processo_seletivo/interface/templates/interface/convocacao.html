@@ -392,7 +392,7 @@ praticadas". {% endcomment %}
   {% endif %}
   {% comment %} Quem segura a vez e não pode ser chamado por aqui (223, UX-3802): o GPS não a pula. {% endcomment %}
   {% with a_frente=leitura.fila.0 %}{% if a_frente.noutra_lista %}
-  <p class="aviso" role="status">{{ a_frente.noutra_lista.frase }}{% if pode_convocar and a_frente.noutra_lista.aceita and fila_chamavel %} No formulário abaixo, escolha quem chamar, marque “Convocar à frente de quem ainda não foi chamado” e escreva o fundamento no complemento.{% elif pode_convocar and not fila_chamavel %} Não há outra pessoa a chamar nesta fila.{% endif %}</p>
+  <p class="aviso" role="status">{{ a_frente.noutra_lista.motivo }}{% if pode_convocar %}{% if not a_frente.noutra_lista.aceita %} Registre antes o desfecho daquela convocação.{% elif fila_chamavel %} Para chamar quem vem depois, escolha a pessoa no formulário abaixo, marque “Convocar à frente de quem ainda não foi chamado” e escreva o fundamento no complemento, sem citar outra pessoa: quem for chamado lê esse texto.{% endif %}{% if not fila_chamavel %} Não há outra pessoa a chamar nesta fila.{% endif %}{% endif %}</p>
   {% endif %}{% endwith %}
   <ol class="consequencias">
     {% for inscricao in fila_rotulada|default:leitura.fila %}

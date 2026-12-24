@@ -82,6 +82,8 @@ def test_a_frente_a_secao_ensina_a_chamar_a_seguinte(carlos, curso):
     assert "cada pessoa ocupa uma vaga só no curso" in secao
     if sobrou_alguem:
         assert "marque “Convocar à frente de quem ainda não foi chamado”" in secao
+        # O complemento chega a quem for convocado, e o nome de outra pessoa não pode ir nele.
+        assert "sem citar outra pessoa" in secao
         assert "(próxima da fila)" not in secao
     else:
         assert "Não há outra pessoa a chamar nesta fila." in secao
