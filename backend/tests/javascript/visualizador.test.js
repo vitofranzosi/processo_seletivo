@@ -313,7 +313,7 @@ test("em tela larga, Abrir põe o documento no painel, com a versão, a pessoa e
 
   assert.ok(evento.impedido, "em tela larga o clique abre no painel, e não na aba");
   assert.equal(painel.hidden, false);
-  assert.equal(quadro.src, "/doc/a?painel=1");
+  assert.match(quadro.src, /^\/doc\/a\?painel=1&/);
   assert.equal(titulo.textContent, "Diploma de graduação — versão 1, apresentada em 11/11/2026 17:52");
   assert.equal(quadro.getAttribute("title"), `${titulo.textContent} — Alice Treinamento C09-01 · INS-1`);
   assert.equal(texto.textContent, "Carregando o documento (1,2 MB)…");
@@ -322,6 +322,26 @@ test("em tela larga, Abrir põe o documento no painel, com a versão, a pessoa e
   assert.equal(feitos[0].link.getAttribute("aria-current"), "true");
   assert.equal(documento.activeElement, titulo, "o foco vai ao título do painel");
   assert.ok(feitos[0].artigo.rolado, "o cartão do item é levado à vista");
+});
+
+test("o documento abre sem a barra de miniaturas do leitor de PDF", () => {
+  const { documento, quadro, avulso, feitos } = montar();
+  clicar(documento, feitos[0].link);
+
+  const fragmento = quadro.src.split("#")[1];
+  assert.match(fragmento, /navpanes=0/, "Chrome e Edge");
+  assert.match(fragmento, /pagemode=none/, "Firefox");
+  assert.equal(avulso.getAttribute("href"), "/doc/a", "na aba própria há espaço: fica o padrão");
+});
+
+test("reabrir o documento já aberto pede o arquivo de novo", () => {
+  // Só o fragmento igual não recarrega a moldura, e o "Carregando…" não sairia da tela.
+  const { documento, quadro, feitos } = montar();
+  clicar(documento, feitos[0].link);
+  const primeira = quadro.src.split("#")[0];
+  clicar(documento, feitos[0].link);
+
+  assert.notEqual(quadro.src.split("#")[0], primeira);
 });
 
 test("nada é pedido ao servidor sem clique (FR-6501)", () => {

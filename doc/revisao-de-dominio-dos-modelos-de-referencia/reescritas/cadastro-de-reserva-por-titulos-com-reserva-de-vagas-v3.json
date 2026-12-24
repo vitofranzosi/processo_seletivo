@@ -1,0 +1,146 @@
+[
+  {
+    "elemento": "sections/key=informacoes-gerais/content",
+    "de": "cursos mencionados no item\n\nno momento",
+    "para": "cursos mencionados acima no momento",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem; o número tinha caído na cópia, e a frase estava partida"
+  },
+  {
+    "elemento": "sections/key=informacoes-gerais/content",
+    "de": "apresentado n quadro de Perfis",
+    "para": "apresentado no quadro de Perfis",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem; faltava uma letra"
+  },
+  {
+    "elemento": "sections/key=publico-alvo/content",
+    "de": "previstas nos incisos deste item não",
+    "para": "previstas nos incisos acima não",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=publico-alvo/content",
+    "de": "atenderá ao disposto no item 7.3 e\n",
+    "para": "atenderá à reserva de vagas descrita acima e à ordem da seção “Como será a convocação?”.\n",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem; a segunda remissão, 12.2, tinha caído na cópia"
+  },
+  {
+    "elemento": "sections/key=publico-alvo/content",
+    "de": "à reserva de vagas previstas no item 7.3 farão",
+    "para": "à reserva de vagas farão",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=verificacao-autodeclaracao/content",
+    "de": "Na hipótese prevista no item 4.6, o candidato",
+    "para": "Na hipótese de impossibilidade de conexão ao início da entrevista, o candidato",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=verificacao-autodeclaracao/content",
+    "de": "conforme alínea \"d\" do item 4.10, concorrerá",
+    "para": "pelo motivo da alínea “d” da lista acima concorrerá",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=recursos/content",
+    "de": "daquela prevista no item 9.1 deste edital",
+    "para": "do formulário eletrônico de recursos",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=convocacao/content",
+    "de": "conforme tabela apresentada no item 12.2",
+    "para": "apresentada abaixo",
+    "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=apresentacao/content",
+    "de": "alterada pela Portaria nº 83, de 4 de março de 2026; e a",
+    "para": "alterada pela Portaria nº 83/2026; e a",
+    "motivo": "redação: o 89/2026 dá duas datas à mesma Portaria, 4 de março e 6 de fevereiro; o resto do texto a cita só pelo ano"
+  },
+  {
+    "elemento": "sections/key=publico-alvo/content",
+    "de": "Portaria CAPES nº 83, de 6 de fevereiro de 2026,",
+    "para": "Portaria CAPES nº 83/2026,",
+    "motivo": "redação: o 89/2026 dá duas datas à mesma Portaria, 4 de março e 6 de fevereiro; o resto do texto a cita só pelo ano"
+  },
+  {
+    "elemento": "sections/key=informacoes-gerais/content",
+    "de": "● Contribuir com as ações relacionadas ao planejamento e avaliação de aprendizagem das unidades curriculares;\n\n● Orientar e o acompanhar de até 50 (cinquenta) alunos por disciplina, via ambiente\n\nvirtual",
+    "para": "● Orientar e acompanhar até 50 (cinquenta) alunos por disciplina, via ambiente virtual",
+    "motivo": "redação: a primeira função aparecia duas vezes, e a frase estava partida"
+  },
+  {
+    "elemento": "sections/key=publico-alvo/content",
+    "de": "Pretos, Pardos, Indígenas e Quilombola (PPIQ)",
+    "para": "Pretos, Pardos, Indígenas e Quilombolas (PPIQ)",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "Após o preenchimento do formulário eletrônico, o candidato deverá anexar, em arquivo único, todos os documentos exigidos para a função pleiteada, observando os seguintes requisitos:\n\nI – formato PDF;\n\nII – tamanho máximo de 10 MB;\n\nIII – limite de até 50 (cinquenta) páginas no total.\n\n§1º O arquivo deverá ser nomeado conforme o seguinte padrão:\n\nEDITAL 89.2026_CÓDIGO DE INSCRIÇÃO_MODALIDADE_NOME DO CANDIDATO.\n\n§2º Para fins de indicação do nome do arquivo, o candidato deverá observar as seguintes orientações:\n\nI – Substituir a expressão “CÓDIGO DE INSCRIÇÃO” pelo código correspondente à vaga pretendida, conforme o quadro de Perfis deste Edital;\n\nII – Substituir a expressão “MODALIDADE” por uma das seguintes opções:\n\na) AC – Ampla Concorrência;\n\nb) PcD – Pessoa com Deficiência;\n\nc) PPIQ – Pretos, Pardos, Indígenas e Quilombolas;\n\nd) PTT – Pessoa Transgênero e Travesti.\n\nIII – Substituir a expressão “NOME DO CANDIDATO” pelo nome completo do candidato.\n\n§3º O candidato deverá indicar, no formulário de inscrição, o código de inscrição\n\ncorrespondente à área em que deseja atuar, bem como a modalidade de vaga à qual concorrerá.\n\n§4º Exemplo de nomeação do arquivo:\n\nEDITAL 89.2026_ALE01MAT_AC_José da Conceição Souza.\n\nTodos os documentos solicitados devem estar em um único arquivo, não sendo aceitas entregas particionadas em mais de um formulário online.\n\n",
+    "para": "Após o preenchimento do formulário eletrônico, o candidato deverá anexar todos os documentos exigidos para a função pleiteada, cada um no campo próprio, observando os seguintes requisitos:\n\nI – formato PDF;\n\nII – tamanho máximo de 10 MB por arquivo;\n\nIII – limite de até 50 (cinquenta) páginas no total.\n\nO candidato deverá indicar, no formulário de inscrição, o código de inscrição correspondente à área em que deseja atuar, bem como a modalidade de vaga à qual concorrerá.\n\n",
+    "motivo": "contradiz: no GPS cada documento vai no campo dele, e o nome do arquivo levava o número do 89/2026; é a decisão de 21/12 no modelo do bolsista"
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "somando- se",
+    "para": "somando-se",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=classificacao/content",
+    "de": "(Lei Federal nº\n\n10.741/2003);\n\nb) Maior",
+    "para": "(Lei Federal nº 10.741/2003);\n\nb) Maior",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=classificacao/content",
+    "de": "Em caso de empate na pontuação final entre os candidatos, o desempate se dará da seguinte forma:\n\na) Candidato mais idoso, conforme art. 27 do Estatuto do Idoso (Lei Federal nº\n\n10.741/2003);\n\nb)Maior experiência na docência em EaD (em mês);\n\nc) Candidato que tenha realizado o curso “Moodle 4 para Educadores”, ofertado pelo Cefor/Ifes, com carga horária de 60 horas.\n\n",
+    "para": "",
+    "motivo": "contradiz: segunda lista de desempate, diferente da primeira e do que o GPS aplica; o modelo segue o item 6.2.5 (M6-4, aprovada em 21/12)"
+  },
+  {
+    "elemento": "sections/key=verificacao-autodeclaracao/content",
+    "de": "caixas de\n\nsom",
+    "para": "caixas de som",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=verificacao-autodeclaracao/content",
+    "de": "entrevista, e- mail",
+    "para": "entrevista, e-mail",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=convocacao/content",
+    "de": "Ordem de convocação – cadastro utilizado: 1ª AC; 2ª PCD; 3ª PPIQ; 4ª AC; 5ª AC; 6ª PPIQ; 7ª AC; 8ª AC; 9ª PPIQ; 10ª AC; 11ª AC; 12ª PCD; 13ª PPIQ; 14ª AC; 15ª AC; 16ª PPIQ; 17ª AC; 18ª AC; 19ª PPIQ; 20ª AC; 21ª AC; 22ª PCD; 23ª PPIQ; 24ª AC; 25ª AC; 26ª PPIQ; 27ª AC; 28ª AC; 29ª PPIQ; 30ª AC; 31ª AC; 32ª PCD; 33ª PPIQ; 34ª AC; 35ª AC; 36ª PPIQ; 37ª AC; 38ª AC; 39ª PPIQ; 40ª AC; 41ª AC; 42ª PCD; 43ª PPIQ; 44ª AC; 45ª AC; 46ª PPIQ; 47ª AC; 48ª PPIQ; 49ª PPIQ; 50ª PTT. As posições PPIQ alcançam pretos, pardos, indígenas e quilombolas, numa lista só. Depois da 50ª posição, a ordem recomeça da 1ª.",
+    "para": "Ordem de convocação – cadastro utilizado: 1ª AC; 2ª PcD; 3ª PPIQ; 4ª AC; 5ª AC; 6ª PPIQ; 7ª AC; 8ª AC; 9ª PPIQ; 10ª AC; 11ª AC; 12ª PcD; 13ª PPIQ; 14ª AC; 15ª AC; 16ª PPIQ; 17ª AC; 18ª AC; 19ª PPIQ; 20ª AC; 21ª AC; 22ª PcD; 23ª PPIQ; 24ª AC; 25ª AC; 26ª PPIQ; 27ª AC; 28ª AC; 29ª PPIQ; 30ª AC; 31ª AC; 32ª PcD; 33ª PPIQ; 34ª AC; 35ª AC; 36ª PPIQ; 37ª AC; 38ª AC; 39ª PPIQ; 40ª AC; 41ª AC; 42ª PcD; 43ª PPIQ; 44ª AC; 45ª AC; 46ª PPIQ; 47ª AC; 48ª PPIQ; 49ª PPIQ; 50ª PTT. As posições PPIQ alcançam pretos, pardos, indígenas e quilombolas, numa lista só. Depois da 50ª posição, a ordem recomeça da 1ª.",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=convocacao/content",
+    "de": "\n\n12.536/2025.\n\n",
+    "para": "\n\n",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=matricula/content",
+    "de": "de todas formações",
+    "para": "de todas as formações",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=matricula/content",
+    "de": "e da Lei nº 11.502",
+    "para": "e na Lei nº 11.502",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=prazo-de-validade/content",
+    "de": "da homologação\n\ndo resultado",
+    "para": "da homologação do resultado",
+    "motivo": "redação: erro de digitação ou de cópia"
+  }
+]

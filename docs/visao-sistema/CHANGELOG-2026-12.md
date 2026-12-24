@@ -1095,3 +1095,18 @@ Descrita sobre a branch da 216, antes do merge do #719. Não há migration.
 - **As Novidades ganharam uma nota**, a do quadro.
 - **Pendente:** a SC-5909 e a SC-5910, com pessoas. Os números da Maturidade não foram recontados.
 - As telas foram vistas no navegador na verificação da 216, com 100 convocados (`specs/216-quadro-do-atendimento/verificacao.md`).
+
+# Atualização de 24/12/2026 da Visão do Sistema: o atendimento à convocação (214 e 217, #721 a #726) e as correções da fase final (#727)
+
+Descrita sobre a `main` em `2e4eab76`, depois dos sete merges.
+
+- **Seção nova, `#como-a-pessoa-atende`**, depois do quadro da 216: as cinco respostas do Edital, o lugar da publicação, o que impede publicar, o que quem convoca completa e o que não muda no Edital publicado antes. Reúne a orientação da 214 (#722) e a declaração da 217 (#724), com o recebimento no balcão (`#recebimento-presencial`, #725). O selo é *Parcial*: falta o teste com pessoas.
+- **Seção nova, `#aviso-da-convocacao`** (#723): o e-mail que nasce com a publicação, o que ele não leva, o reenvio e o que o despacho relê.
+- **`#pagina-da-convocacao`** (#721): o próximo passo como título, as situações novas da tabela e o fim da lacuna que dizia faltarem duas entregas.
+- **`#modelos-do-gps`** (#726): a versão nova dos seis, com a resposta de cada um e as contagens de documentos.
+- **`#nome-na-conferencia`** (#727): o nome, o prazo e o efeito na vaga, com as correções menores do mesmo PR.
+- **Cenários de treinamento:** são vinte e cinco, com o C24 e o C25.
+- **Corrigidos** os trechos que ficaram falsos: o tutorial, a tabela de configuração, o que impede publicar, as receitas, os exemplos, o Perfil, a conferência da 215, a publicação da 149, a lacuna do papel da 211, os documentos da 115, a tabela dos e-mails, o que dizia que a convocação por publicação não manda mensagem, o catálogo de capacidades e a Maturidade.
+- **As Novidades ganharam seis notas**, e a da página do convocado passou a citar o #721.
+- **Pendente:** as leituras por pessoas da 214 e da 217, o leitor de tela e a conferência do e-mail num servidor real. Os números da Maturidade não foram recontados: as contagens de tabelas e migrations não incluem estes PRs.
+- Rótulos e frases foram conferidos no código da `main`. As telas do produto não foram abertas nesta atualização.

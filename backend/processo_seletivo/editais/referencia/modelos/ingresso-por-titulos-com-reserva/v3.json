@@ -1,0 +1,2057 @@
+{
+  "anexos_esperados": [
+    {
+      "conteudo": "Requerimento de Matrícula",
+      "por_que_nao_vem": "é formulário da Unidade, com os campos do sistema acadêmico dela; nenhum formulário é distribuído nesta entrega (Q-MR-5)",
+      "rotulo": "ANEXO II"
+    },
+    {
+      "conteudo": "Autodeclaração étnico-racial, para quem concorre à reserva PPI",
+      "por_que_nao_vem": "é formulário da Unidade; nenhum formulário é distribuído nesta entrega (Q-MR-5)",
+      "rotulo": "ANEXO III"
+    },
+    {
+      "conteudo": "Autodeclaração para pessoa com deficiência, para quem concorre à reserva PcD",
+      "por_que_nao_vem": "é formulário da Unidade; nenhum formulário é distribuído nesta entrega (Q-MR-5)",
+      "rotulo": "ANEXO V"
+    },
+    {
+      "conteudo": "Ficha de avaliação dos títulos, que o candidato entrega com os comprovantes",
+      "por_que_nao_vem": "é formulário da Unidade, com o barema dela; nenhum formulário é distribuído nesta entrega (Q-MR-5)",
+      "rotulo": "ANEXO VI"
+    },
+    {
+      "conteudo": "Declaração de residência, emitida pelo terceiro em cujo nome está o comprovante",
+      "por_que_nao_vem": "é formulário da Unidade; nenhum formulário é distribuído nesta entrega (Q-MR-5)",
+      "rotulo": "ANEXO VII"
+    },
+    {
+      "conteudo": "Termo de consentimento para tratamento de dados pessoais",
+      "por_que_nao_vem": "nomeia o controlador dos dados, que é a Unidade; nenhum formulário é distribuído nesta entrega (Q-MR-5)",
+      "rotulo": "ANEXO VIII"
+    },
+    {
+      "conteudo": "Declaração de ciência das atividades presenciais no polo do curso",
+      "por_que_nao_vem": "é formulário da Unidade, com os polos dela; nenhum formulário é distribuído nesta entrega (Q-MR-5)",
+      "rotulo": "ANEXO IX"
+    },
+    {
+      "conteudo": "Polos de apoio: endereço e contato de cada polo",
+      "por_que_nao_vem": "os polos são da Unidade",
+      "rotulo": "ANEXO X"
+    }
+  ],
+  "conteudo": {
+    "attachments": [],
+    "callVenue": "GPS",
+    "callVenueAddress": "",
+    "coincidentCpfRule": null,
+    "documentRequirements": [
+      {
+        "attachmentId": null,
+        "id": "a3a43510-4ae1-4342-bbe8-cf102a4b59d7",
+        "identityEvidenceKind": null,
+        "instructions": "",
+        "key": "documento-de-identificacao-frente-e-verso",
+        "modalityCode": null,
+        "modalityId": null,
+        "moment": "AT_ENROLLMENT",
+        "name": "Documento de Identificação (frente e verso)",
+        "order": 1,
+        "profileId": null,
+        "required": true,
+        "requiredWhen": null,
+        "reusesRequirementId": null
+      },
+      {
+        "attachmentId": null,
+        "id": "6b0c4f79-8a57-4a32-8343-793d576d6460",
+        "identityEvidenceKind": null,
+        "instructions": "",
+        "key": "cpf-ou-comprovante-de-situacao-cadastral",
+        "modalityCode": null,
+        "modalityId": null,
+        "moment": "AT_ENROLLMENT",
+        "name": "CPF ou comprovante de situação cadastral",
+        "order": 2,
+        "profileId": null,
+        "required": true,
+        "requiredWhen": null,
+        "reusesRequirementId": null
+      },
+      {
+        "attachmentId": null,
+        "id": "7a23104f-05ba-4caf-8aed-dc85b0c0ae3b",
+        "identityEvidenceKind": null,
+        "instructions": "",
+        "key": "comprovante-da-ultima-votacao-das-eleicoes-de-2024-ou-certidao-de-quitacao-eleitoral",
+        "modalityCode": null,
+        "modalityId": null,
+        "moment": "AT_ENROLLMENT",
+        "name": "Comprovante de votação da última eleição ou certidão de quitação eleitoral",
+        "order": 3,
+        "profileId": null,
+        "required": true,
+        "requiredWhen": null,
+        "reusesRequirementId": null
+      },
+      {
+        "attachmentId": null,
+        "id": "ff4fd156-223b-42ef-9866-a99c5154e3a7",
+        "identityEvidenceKind": null,
+        "instructions": "Caso o candidato envie a declaração de União Estável, fica obrigatória a apresentação da Certidão de Nascimento para efeito de matrícula.",
+        "key": "certidao-de-nascimento-ou-casamento-ou-certidao-de-averbacao",
+        "modalityCode": null,
+        "modalityId": null,
+        "moment": "AT_ENROLLMENT",
+        "name": "Certidão de Nascimento ou Casamento ou Certidão de Averbação",
+        "order": 4,
+        "profileId": null,
+        "required": true,
+        "requiredWhen": null,
+        "reusesRequirementId": null
+      },
+      {
+        "attachmentId": null,
+        "id": "eee0d39d-f508-4c0e-9d7b-9a5fec3b7240",
+        "identityEvidenceKind": null,
+        "instructions": "Emitidos por Instituição reconhecida pelo MEC.",
+        "key": "diploma-de-graduacao-ou-declaracao-de-conclusao-com-historico-final-ou-declaracao-da-data-de-colacao",
+        "modalityCode": null,
+        "modalityId": null,
+        "moment": "AT_ENROLLMENT",
+        "name": "Diploma de Graduação (ou declaração de conclusão com histórico final, ou declaração da data de colação de grau com histórico final)",
+        "order": 5,
+        "profileId": null,
+        "required": true,
+        "requiredWhen": null,
+        "reusesRequirementId": null
+      },
+      {
+        "attachmentId": null,
+        "id": "fb3bd2dc-36c4-4019-bb37-c5449657217b",
+        "identityEvidenceKind": null,
+        "instructions": "",
+        "key": "requerimento-de-matricula-anexo-ii",
+        "modalityCode": null,
+        "modalityId": null,
+        "moment": "AT_ENROLLMENT",
+        "name": "Requerimento de Matrícula - Anexo II",
+        "order": 7,
+        "profileId": null,
+        "required": true,
+        "requiredWhen": null,
+        "reusesRequirementId": null
+      },
+      {
+        "attachmentId": null,
+        "id": "44116417-6a46-49a7-bbed-098d3f547ec4",
+        "identityEvidenceKind": null,
+        "instructions": "Enviar no ato da inscrição a documentação comprobatória dos títulos junto à ficha de avaliação. Os documentos que comprovam o vínculo e a experiência estão na seção “Como será a seleção?”.",
+        "key": "anexo-vi-ficha-de-avaliacao-com-a-documentacao-comprobatoria-dos-titulos",
+        "modalityCode": null,
+        "modalityId": null,
+        "moment": "AT_ENROLLMENT",
+        "name": "ANEXO VI - Ficha de Avaliação, com a documentação comprobatória dos títulos",
+        "order": 8,
+        "profileId": null,
+        "required": true,
+        "requiredWhen": null,
+        "reusesRequirementId": null
+      },
+      {
+        "attachmentId": null,
+        "id": "b10b4b32-329b-4836-b052-1da6b8d22ebf",
+        "identityEvidenceKind": null,
+        "instructions": "",
+        "key": "autodeclaracao-etnico-racial-anexo-iii",
+        "modalityCode": "PPI",
+        "modalityId": null,
+        "moment": "AT_ENROLLMENT",
+        "name": "Autodeclaração Étnico-racial (ANEXO III)",
+        "order": 9,
+        "profileId": null,
+        "required": true,
+        "requiredWhen": null,
+        "reusesRequirementId": null
+      },
+      {
+        "attachmentId": null,
+        "id": "36dfc60b-61bd-49d6-8d3e-7c6ca5919eeb",
+        "identityEvidenceKind": null,
+        "instructions": "",
+        "key": "laudo-medico-de-especialista-com-cid-emitido-nos-ultimos-12-meses",
+        "modalityCode": "PcD",
+        "modalityId": null,
+        "moment": "AT_ENROLLMENT",
+        "name": "Laudo Médico de Especialista (com CID, emitido nos últimos 12 meses)",
+        "order": 12,
+        "profileId": null,
+        "required": true,
+        "requiredWhen": null,
+        "reusesRequirementId": null
+      },
+      {
+        "attachmentId": null,
+        "id": "d6406cde-06ab-4b49-be5b-6f1701e39e92",
+        "identityEvidenceKind": null,
+        "instructions": "",
+        "key": "autodeclaracao-para-pessoa-com-deficiencia-anexo-v",
+        "modalityCode": "PcD",
+        "modalityId": null,
+        "moment": "AT_ENROLLMENT",
+        "name": "Autodeclaração para pessoa com deficiência (ANEXO V)",
+        "order": 13,
+        "profileId": null,
+        "required": true,
+        "requiredWhen": null,
+        "reusesRequirementId": null
+      },
+      {
+        "attachmentId": null,
+        "id": "6076258a-d211-4401-a607-1529dd274ce7",
+        "identityEvidenceKind": null,
+        "instructions": "Documentos aceitos descritos na seção “Como se inscrever?” (emitidos nos 3 meses anteriores ao preenchimento do requerimento).",
+        "key": "comprovante-de-residencia-no-estado-do-espirito-santo-em-nome-do-candidato",
+        "modalityCode": null,
+        "modalityId": null,
+        "moment": "AT_ENROLLMENT",
+        "name": "Comprovante de residência no estado do Espírito Santo em nome do candidato",
+        "order": 14,
+        "profileId": null,
+        "required": true,
+        "requiredWhen": null,
+        "reusesRequirementId": null
+      },
+      {
+        "attachmentId": null,
+        "id": "cff5b6c6-0606-4fad-8ddf-959da73e75e0",
+        "identityEvidenceKind": null,
+        "instructions": "",
+        "key": "anexo-ix-declaracao-de-ciencia-das-atividades-presenciais-no-polo-do-curso",
+        "modalityCode": null,
+        "modalityId": null,
+        "moment": "AT_ENROLLMENT",
+        "name": "Anexo IX – Declaração de ciência das atividades presenciais no polo do curso",
+        "order": 17,
+        "profileId": null,
+        "required": true,
+        "requiredWhen": null,
+        "reusesRequirementId": null
+      }
+    ],
+    "matriculationRequest": null,
+    "maxInscricoesPorCandidato": null,
+    "priorityGroups": [],
+    "profiles": [
+      {
+        "callAttendance": "NOTHING",
+        "callAttendanceEventId": null,
+        "callForm": "PUBLICATION",
+        "callInformation": {},
+        "classificationInformation": {},
+        "classificationMilestones": [
+          {
+            "appealWindow": {
+              "admits": true,
+              "durationDays": 2,
+              "unit": "DIAS_CORRIDOS"
+            },
+            "code": "TITULOS-P01",
+            "cutRule": {
+              "continuation": "ALLOWED",
+              "governedStage": "3fcc2825-c94a-41dd-9b2c-ff3693b83c12",
+              "surplusCount": 0,
+              "targetCount": null,
+              "targetKind": "FROM_VACANCY_TABLE",
+              "tieOutcome": "STRICT"
+            },
+            "drawMethod": null,
+            "groupPriority": false,
+            "id": "c5fbe999-af1e-4148-945c-66df06806f42",
+            "name": "Classificação pela Prova de Títulos",
+            "normalization": "NENHUMA",
+            "operation": "SOMA_PONDERADA",
+            "orderProduction": "POR_PONTUACAO",
+            "rounding": {
+              "mode": "MEIO_PARA_CIMA",
+              "scale": 2
+            },
+            "stages": [
+              "73fdc3c2-d857-4708-86f5-726ceeb54c18"
+            ],
+            "tiebreakers": [
+              {
+                "id": "eee7c4b4-a549-4ed2-a61b-4400ae9094db",
+                "order": 1,
+                "parameters": {
+                  "factId": "fb2a9660-88df-4abb-aadf-37810a44d47c"
+                },
+                "type": "MAIOR_VALOR_DE_FATO",
+                "whenMissing": "ULTIMO_NO_CRITERIO"
+              },
+              {
+                "id": "e4b6fe3f-38f2-4bfe-89ba-2963556d4600",
+                "order": 2,
+                "parameters": {
+                  "factId": "c7abbb27-6edc-4fb1-86d1-9f78cb470dd2"
+                },
+                "type": "MENOR_VALOR_DE_FATO",
+                "whenMissing": "ULTIMO_NO_CRITERIO"
+              }
+            ]
+          }
+        ],
+        "code": "P01",
+        "compensation": "",
+        "competitionModalities": [
+          {
+            "code": "AC",
+            "description": "",
+            "id": "a1542b64-7afe-4487-858e-bdf3d7389991",
+            "name": "Ampla Concorrência",
+            "normativeRule": null
+          },
+          {
+            "code": "PcD",
+            "description": "",
+            "id": "6a196c67-d50b-49da-9a37-176c3ecbbfdc",
+            "name": "Pessoa com Deficiência",
+            "normativeRule": {
+              "calculation": {},
+              "callRules": {},
+              "distribution": {},
+              "effectiveFrom": null,
+              "foundation": "Resolução do Conselho Superior do Ifes, CS nº 10/2017",
+              "id": "39805890-c53a-4164-b854-1fa9e543f5c2",
+              "percentage": "5.0000",
+              "rounding": {},
+              "version": "2017-03-27"
+            }
+          },
+          {
+            "code": "PPI",
+            "description": "",
+            "id": "135c75fc-d4cf-4f1d-988d-d37aa70d20ba",
+            "name": "Preto, Pardo e Indígena",
+            "normativeRule": {
+              "calculation": {},
+              "callRules": {},
+              "distribution": {},
+              "effectiveFrom": null,
+              "foundation": "Resolução do Conselho Superior do Ifes, CS nº 10/2017",
+              "id": "4a37b753-5078-489c-9cc1-1203f554f141",
+              "percentage": "25.0000",
+              "rounding": {},
+              "version": "2017-03-27"
+            }
+          }
+        ],
+        "convocationSequence": null,
+        "declaredFacts": [
+          {
+            "code": "EXPERIENCIA",
+            "id": "fb2a9660-88df-4abb-aadf-37810a44d47c",
+            "label": "Experiência profissional no perfil, em meses",
+            "type": "INTEIRO"
+          },
+          {
+            "code": "NASCIMENTO",
+            "id": "c7abbb27-6edc-4fb1-86d1-9f78cb470dd2",
+            "label": "Data de nascimento",
+            "type": "DATA"
+          }
+        ],
+        "description": "",
+        "duties": "",
+        "generalCompetitionModalityId": "a1542b64-7afe-4487-858e-bdf3d7389991",
+        "id": "8ff6e672-c543-461a-82a2-d513e55f49eb",
+        "immediateVacancies": 36,
+        "locality": "",
+        "name": "Polo Alegre",
+        "requirements": [
+          "Ler atentamente este edital.",
+          "Possuir diploma de graduação em qualquer área do conhecimento, devidamente reconhecido pelo MEC.",
+          "Ter acesso a computador com internet.",
+          "Ter habilidade no uso do computador.",
+          "Residir obrigatoriamente no estado do Espírito Santo."
+        ],
+        "reserveLimit": null,
+        "reserveType": "UNLIMITED",
+        "vacancyReversion": {
+          "kind": "ON_BALANCE"
+        },
+        "vacancyTable": [
+          {
+            "id": "3403a850-ed23-4bca-99db-d98e2c7661fa",
+            "immediateVacancies": 25,
+            "modalityId": null
+          },
+          {
+            "id": "af90ad98-f0f8-48db-8b46-9cf22cc750a8",
+            "immediateVacancies": 2,
+            "modalityId": "6a196c67-d50b-49da-9a37-176c3ecbbfdc"
+          },
+          {
+            "id": "e3a03dbe-4b6a-4ef1-a663-67b8111a3644",
+            "immediateVacancies": 9,
+            "modalityId": "135c75fc-d4cf-4f1d-988d-d37aa70d20ba"
+          }
+        ],
+        "workload": "450h"
+      },
+      {
+        "callAttendance": "NOTHING",
+        "callAttendanceEventId": null,
+        "callForm": "PUBLICATION",
+        "callInformation": {},
+        "classificationInformation": {},
+        "classificationMilestones": [
+          {
+            "appealWindow": {
+              "admits": true,
+              "durationDays": 2,
+              "unit": "DIAS_CORRIDOS"
+            },
+            "code": "TITULOS-P02",
+            "cutRule": {
+              "continuation": "ALLOWED",
+              "governedStage": "3fcc2825-c94a-41dd-9b2c-ff3693b83c12",
+              "surplusCount": 0,
+              "targetCount": null,
+              "targetKind": "FROM_VACANCY_TABLE",
+              "tieOutcome": "STRICT"
+            },
+            "drawMethod": null,
+            "groupPriority": false,
+            "id": "5a75f56b-688c-465c-b48f-8ba9ed9bce13",
+            "name": "Classificação pela Prova de Títulos",
+            "normalization": "NENHUMA",
+            "operation": "SOMA_PONDERADA",
+            "orderProduction": "POR_PONTUACAO",
+            "rounding": {
+              "mode": "MEIO_PARA_CIMA",
+              "scale": 2
+            },
+            "stages": [
+              "73fdc3c2-d857-4708-86f5-726ceeb54c18"
+            ],
+            "tiebreakers": [
+              {
+                "id": "d16bfb49-51b6-4da5-8955-2677f58b2834",
+                "order": 1,
+                "parameters": {
+                  "factId": "2cd7e4ad-7521-4a6b-870b-836c8c0898a3"
+                },
+                "type": "MAIOR_VALOR_DE_FATO",
+                "whenMissing": "ULTIMO_NO_CRITERIO"
+              },
+              {
+                "id": "6a9d34ba-9a3e-435b-9a5e-8f52be49676d",
+                "order": 2,
+                "parameters": {
+                  "factId": "aa26db92-bfbb-4a17-8db4-11aa72e2fdbf"
+                },
+                "type": "MENOR_VALOR_DE_FATO",
+                "whenMissing": "ULTIMO_NO_CRITERIO"
+              }
+            ]
+          }
+        ],
+        "code": "P02",
+        "compensation": "",
+        "competitionModalities": [
+          {
+            "code": "AC",
+            "description": "",
+            "id": "1d068926-ea46-40d7-ac6d-d18951b24671",
+            "name": "Ampla Concorrência",
+            "normativeRule": null
+          },
+          {
+            "code": "PcD",
+            "description": "",
+            "id": "1c8fef86-5176-4df8-af10-2e24b33e16aa",
+            "name": "Pessoa com Deficiência",
+            "normativeRule": {
+              "calculation": {},
+              "callRules": {},
+              "distribution": {},
+              "effectiveFrom": null,
+              "foundation": "Resolução do Conselho Superior do Ifes, CS nº 10/2017",
+              "id": "de8d013d-98b8-4b6b-a4ef-d4b344a2ac73",
+              "percentage": "5.0000",
+              "rounding": {},
+              "version": "2017-03-27"
+            }
+          },
+          {
+            "code": "PPI",
+            "description": "",
+            "id": "ef2f21b0-b9b1-49ab-bab9-eb14b077cc19",
+            "name": "Preto, Pardo e Indígena",
+            "normativeRule": {
+              "calculation": {},
+              "callRules": {},
+              "distribution": {},
+              "effectiveFrom": null,
+              "foundation": "Resolução do Conselho Superior do Ifes, CS nº 10/2017",
+              "id": "aae0509b-4b5c-4bc5-8425-70f72d97ed86",
+              "percentage": "25.0000",
+              "rounding": {},
+              "version": "2017-03-27"
+            }
+          }
+        ],
+        "convocationSequence": null,
+        "declaredFacts": [
+          {
+            "code": "EXPERIENCIA",
+            "id": "2cd7e4ad-7521-4a6b-870b-836c8c0898a3",
+            "label": "Experiência profissional no perfil, em meses",
+            "type": "INTEIRO"
+          },
+          {
+            "code": "NASCIMENTO",
+            "id": "aa26db92-bfbb-4a17-8db4-11aa72e2fdbf",
+            "label": "Data de nascimento",
+            "type": "DATA"
+          }
+        ],
+        "description": "",
+        "duties": "",
+        "generalCompetitionModalityId": "1d068926-ea46-40d7-ac6d-d18951b24671",
+        "id": "317f9d14-3d76-4223-8935-e0f6074a4fbb",
+        "immediateVacancies": 36,
+        "locality": "",
+        "name": "Polo Castelo",
+        "requirements": [
+          "Ler atentamente este edital.",
+          "Possuir diploma de graduação em qualquer área do conhecimento, devidamente reconhecido pelo MEC.",
+          "Ter acesso a computador com internet.",
+          "Ter habilidade no uso do computador.",
+          "Residir obrigatoriamente no estado do Espírito Santo."
+        ],
+        "reserveLimit": null,
+        "reserveType": "UNLIMITED",
+        "vacancyReversion": {
+          "kind": "ON_BALANCE"
+        },
+        "vacancyTable": [
+          {
+            "id": "bafed3bc-424a-4699-8d2c-b373f829436f",
+            "immediateVacancies": 25,
+            "modalityId": null
+          },
+          {
+            "id": "7ffbc9ed-91b5-4c71-988a-8097e2607650",
+            "immediateVacancies": 2,
+            "modalityId": "1c8fef86-5176-4df8-af10-2e24b33e16aa"
+          },
+          {
+            "id": "8fffe054-b475-40cd-a199-079f5974c910",
+            "immediateVacancies": 9,
+            "modalityId": "ef2f21b0-b9b1-49ab-bab9-eb14b077cc19"
+          }
+        ],
+        "workload": "450h"
+      },
+      {
+        "callAttendance": "NOTHING",
+        "callAttendanceEventId": null,
+        "callForm": "PUBLICATION",
+        "callInformation": {},
+        "classificationInformation": {},
+        "classificationMilestones": [
+          {
+            "appealWindow": {
+              "admits": true,
+              "durationDays": 2,
+              "unit": "DIAS_CORRIDOS"
+            },
+            "code": "TITULOS-P03",
+            "cutRule": {
+              "continuation": "ALLOWED",
+              "governedStage": "3fcc2825-c94a-41dd-9b2c-ff3693b83c12",
+              "surplusCount": 0,
+              "targetCount": null,
+              "targetKind": "FROM_VACANCY_TABLE",
+              "tieOutcome": "STRICT"
+            },
+            "drawMethod": null,
+            "groupPriority": false,
+            "id": "b0b676a9-0633-41e8-9659-eb10a5f479c8",
+            "name": "Classificação pela Prova de Títulos",
+            "normalization": "NENHUMA",
+            "operation": "SOMA_PONDERADA",
+            "orderProduction": "POR_PONTUACAO",
+            "rounding": {
+              "mode": "MEIO_PARA_CIMA",
+              "scale": 2
+            },
+            "stages": [
+              "73fdc3c2-d857-4708-86f5-726ceeb54c18"
+            ],
+            "tiebreakers": [
+              {
+                "id": "72ab2de9-e7dc-4af2-86f1-c0d5921f149b",
+                "order": 1,
+                "parameters": {
+                  "factId": "a6a2e887-90d9-4b20-9ccd-d80f496b8865"
+                },
+                "type": "MAIOR_VALOR_DE_FATO",
+                "whenMissing": "ULTIMO_NO_CRITERIO"
+              },
+              {
+                "id": "b981935e-72ea-4fea-845f-ca3c65872141",
+                "order": 2,
+                "parameters": {
+                  "factId": "a9d20f9b-da5b-4e00-8365-41e3fac384d3"
+                },
+                "type": "MENOR_VALOR_DE_FATO",
+                "whenMissing": "ULTIMO_NO_CRITERIO"
+              }
+            ]
+          }
+        ],
+        "code": "P03",
+        "compensation": "",
+        "competitionModalities": [
+          {
+            "code": "AC",
+            "description": "",
+            "id": "f8cf6352-09c5-4cef-bf3a-aeae8f7dc80a",
+            "name": "Ampla Concorrência",
+            "normativeRule": null
+          },
+          {
+            "code": "PcD",
+            "description": "",
+            "id": "4983ef04-732c-4c14-ab05-6d92e555bd07",
+            "name": "Pessoa com Deficiência",
+            "normativeRule": {
+              "calculation": {},
+              "callRules": {},
+              "distribution": {},
+              "effectiveFrom": null,
+              "foundation": "Resolução do Conselho Superior do Ifes, CS nº 10/2017",
+              "id": "ec2b8fe5-a793-4a25-8bfe-740851da4e69",
+              "percentage": "5.0000",
+              "rounding": {},
+              "version": "2017-03-27"
+            }
+          },
+          {
+            "code": "PPI",
+            "description": "",
+            "id": "864d3b5b-2684-42c5-87ef-5b6f27935df3",
+            "name": "Preto, Pardo e Indígena",
+            "normativeRule": {
+              "calculation": {},
+              "callRules": {},
+              "distribution": {},
+              "effectiveFrom": null,
+              "foundation": "Resolução do Conselho Superior do Ifes, CS nº 10/2017",
+              "id": "313bec88-89c9-4792-83f9-bb378bed28a2",
+              "percentage": "25.0000",
+              "rounding": {},
+              "version": "2017-03-27"
+            }
+          }
+        ],
+        "convocationSequence": null,
+        "declaredFacts": [
+          {
+            "code": "EXPERIENCIA",
+            "id": "a6a2e887-90d9-4b20-9ccd-d80f496b8865",
+            "label": "Experiência profissional no perfil, em meses",
+            "type": "INTEIRO"
+          },
+          {
+            "code": "NASCIMENTO",
+            "id": "a9d20f9b-da5b-4e00-8365-41e3fac384d3",
+            "label": "Data de nascimento",
+            "type": "DATA"
+          }
+        ],
+        "description": "",
+        "duties": "",
+        "generalCompetitionModalityId": "f8cf6352-09c5-4cef-bf3a-aeae8f7dc80a",
+        "id": "c446b62f-cd5f-4cd4-9809-25bcbe32d77e",
+        "immediateVacancies": 36,
+        "locality": "",
+        "name": "Polo Ecoporanga",
+        "requirements": [
+          "Ler atentamente este edital.",
+          "Possuir diploma de graduação em qualquer área do conhecimento, devidamente reconhecido pelo MEC.",
+          "Ter acesso a computador com internet.",
+          "Ter habilidade no uso do computador.",
+          "Residir obrigatoriamente no estado do Espírito Santo."
+        ],
+        "reserveLimit": null,
+        "reserveType": "UNLIMITED",
+        "vacancyReversion": {
+          "kind": "ON_BALANCE"
+        },
+        "vacancyTable": [
+          {
+            "id": "ae681669-67de-4784-8854-c7b4e7001538",
+            "immediateVacancies": 25,
+            "modalityId": null
+          },
+          {
+            "id": "72940249-e856-4f58-adb4-68030e0a0d1e",
+            "immediateVacancies": 2,
+            "modalityId": "4983ef04-732c-4c14-ab05-6d92e555bd07"
+          },
+          {
+            "id": "146eef87-f5b3-41c3-a734-a3c76038cba9",
+            "immediateVacancies": 9,
+            "modalityId": "864d3b5b-2684-42c5-87ef-5b6f27935df3"
+          }
+        ],
+        "workload": "450h"
+      },
+      {
+        "callAttendance": "NOTHING",
+        "callAttendanceEventId": null,
+        "callForm": "PUBLICATION",
+        "callInformation": {},
+        "classificationInformation": {},
+        "classificationMilestones": [
+          {
+            "appealWindow": {
+              "admits": true,
+              "durationDays": 2,
+              "unit": "DIAS_CORRIDOS"
+            },
+            "code": "TITULOS-P04",
+            "cutRule": {
+              "continuation": "ALLOWED",
+              "governedStage": "3fcc2825-c94a-41dd-9b2c-ff3693b83c12",
+              "surplusCount": 0,
+              "targetCount": null,
+              "targetKind": "FROM_VACANCY_TABLE",
+              "tieOutcome": "STRICT"
+            },
+            "drawMethod": null,
+            "groupPriority": false,
+            "id": "4d979984-8734-44fb-bc3e-5eeef8e06b2f",
+            "name": "Classificação pela Prova de Títulos",
+            "normalization": "NENHUMA",
+            "operation": "SOMA_PONDERADA",
+            "orderProduction": "POR_PONTUACAO",
+            "rounding": {
+              "mode": "MEIO_PARA_CIMA",
+              "scale": 2
+            },
+            "stages": [
+              "73fdc3c2-d857-4708-86f5-726ceeb54c18"
+            ],
+            "tiebreakers": [
+              {
+                "id": "102e24aa-dd0d-46dc-a20e-1284d22b7c86",
+                "order": 1,
+                "parameters": {
+                  "factId": "1f4de5bf-8060-4e72-ba9d-4ec595c8392d"
+                },
+                "type": "MAIOR_VALOR_DE_FATO",
+                "whenMissing": "ULTIMO_NO_CRITERIO"
+              },
+              {
+                "id": "a2dcefa5-7192-4aba-a0d7-33aeddcb07af",
+                "order": 2,
+                "parameters": {
+                  "factId": "28791308-2228-4051-a336-31de5a4b533f"
+                },
+                "type": "MENOR_VALOR_DE_FATO",
+                "whenMissing": "ULTIMO_NO_CRITERIO"
+              }
+            ]
+          }
+        ],
+        "code": "P04",
+        "compensation": "",
+        "competitionModalities": [
+          {
+            "code": "AC",
+            "description": "",
+            "id": "6032eca4-c697-442a-a4ef-8df85b6a3471",
+            "name": "Ampla Concorrência",
+            "normativeRule": null
+          },
+          {
+            "code": "PcD",
+            "description": "",
+            "id": "b4083b8f-0f17-4f83-89bc-b63666f9d78a",
+            "name": "Pessoa com Deficiência",
+            "normativeRule": {
+              "calculation": {},
+              "callRules": {},
+              "distribution": {},
+              "effectiveFrom": null,
+              "foundation": "Resolução do Conselho Superior do Ifes, CS nº 10/2017",
+              "id": "6c7ff64a-613c-433e-bce4-c4809a2f8100",
+              "percentage": "5.0000",
+              "rounding": {},
+              "version": "2017-03-27"
+            }
+          },
+          {
+            "code": "PPI",
+            "description": "",
+            "id": "4cb73e22-2df6-4396-88fc-1d495896f935",
+            "name": "Preto, Pardo e Indígena",
+            "normativeRule": {
+              "calculation": {},
+              "callRules": {},
+              "distribution": {},
+              "effectiveFrom": null,
+              "foundation": "Resolução do Conselho Superior do Ifes, CS nº 10/2017",
+              "id": "ba4449dd-9230-4150-b5c2-30ad2a8d4d65",
+              "percentage": "25.0000",
+              "rounding": {},
+              "version": "2017-03-27"
+            }
+          }
+        ],
+        "convocationSequence": null,
+        "declaredFacts": [
+          {
+            "code": "EXPERIENCIA",
+            "id": "1f4de5bf-8060-4e72-ba9d-4ec595c8392d",
+            "label": "Experiência profissional no perfil, em meses",
+            "type": "INTEIRO"
+          },
+          {
+            "code": "NASCIMENTO",
+            "id": "28791308-2228-4051-a336-31de5a4b533f",
+            "label": "Data de nascimento",
+            "type": "DATA"
+          }
+        ],
+        "description": "",
+        "duties": "",
+        "generalCompetitionModalityId": "6032eca4-c697-442a-a4ef-8df85b6a3471",
+        "id": "77fbeca8-eb6b-43d6-80f9-8e500cd8815a",
+        "immediateVacancies": 36,
+        "locality": "",
+        "name": "Polo Nova Venécia",
+        "requirements": [
+          "Ler atentamente este edital.",
+          "Possuir diploma de graduação em qualquer área do conhecimento, devidamente reconhecido pelo MEC.",
+          "Ter acesso a computador com internet.",
+          "Ter habilidade no uso do computador.",
+          "Residir obrigatoriamente no estado do Espírito Santo."
+        ],
+        "reserveLimit": null,
+        "reserveType": "UNLIMITED",
+        "vacancyReversion": {
+          "kind": "ON_BALANCE"
+        },
+        "vacancyTable": [
+          {
+            "id": "06dc590f-923b-40f2-9476-3987d1ceb462",
+            "immediateVacancies": 25,
+            "modalityId": null
+          },
+          {
+            "id": "6442d218-2274-4cf5-9282-3d03e60a14ab",
+            "immediateVacancies": 2,
+            "modalityId": "b4083b8f-0f17-4f83-89bc-b63666f9d78a"
+          },
+          {
+            "id": "18b07e7c-e133-4b09-a117-c3e1e5f7334c",
+            "immediateVacancies": 9,
+            "modalityId": "4cb73e22-2df6-4396-88fc-1d495896f935"
+          }
+        ],
+        "workload": "450h"
+      },
+      {
+        "callAttendance": "NOTHING",
+        "callAttendanceEventId": null,
+        "callForm": "PUBLICATION",
+        "callInformation": {},
+        "classificationInformation": {},
+        "classificationMilestones": [
+          {
+            "appealWindow": {
+              "admits": true,
+              "durationDays": 2,
+              "unit": "DIAS_CORRIDOS"
+            },
+            "code": "TITULOS-P05",
+            "cutRule": {
+              "continuation": "ALLOWED",
+              "governedStage": "3fcc2825-c94a-41dd-9b2c-ff3693b83c12",
+              "surplusCount": 0,
+              "targetCount": null,
+              "targetKind": "FROM_VACANCY_TABLE",
+              "tieOutcome": "STRICT"
+            },
+            "drawMethod": null,
+            "groupPriority": false,
+            "id": "c8f7c8cb-05bc-4772-815a-06ef814c3a89",
+            "name": "Classificação pela Prova de Títulos",
+            "normalization": "NENHUMA",
+            "operation": "SOMA_PONDERADA",
+            "orderProduction": "POR_PONTUACAO",
+            "rounding": {
+              "mode": "MEIO_PARA_CIMA",
+              "scale": 2
+            },
+            "stages": [
+              "73fdc3c2-d857-4708-86f5-726ceeb54c18"
+            ],
+            "tiebreakers": [
+              {
+                "id": "3c745cba-4845-4be9-b1a1-8b50a1b47e87",
+                "order": 1,
+                "parameters": {
+                  "factId": "1f498e64-5a98-4650-beeb-5da8bac400cd"
+                },
+                "type": "MAIOR_VALOR_DE_FATO",
+                "whenMissing": "ULTIMO_NO_CRITERIO"
+              },
+              {
+                "id": "6b8b5cb5-3dde-400e-a6fb-a6123a345277",
+                "order": 2,
+                "parameters": {
+                  "factId": "b73b6d36-e4e4-490b-942c-0f6c6eae8d46"
+                },
+                "type": "MENOR_VALOR_DE_FATO",
+                "whenMissing": "ULTIMO_NO_CRITERIO"
+              }
+            ]
+          }
+        ],
+        "code": "P05",
+        "compensation": "",
+        "competitionModalities": [
+          {
+            "code": "AC",
+            "description": "",
+            "id": "e737aaa5-e40e-4a49-af16-2220aae7b151",
+            "name": "Ampla Concorrência",
+            "normativeRule": null
+          },
+          {
+            "code": "PcD",
+            "description": "",
+            "id": "2a35452f-7086-4588-906f-1dcd446d27ff",
+            "name": "Pessoa com Deficiência",
+            "normativeRule": {
+              "calculation": {},
+              "callRules": {},
+              "distribution": {},
+              "effectiveFrom": null,
+              "foundation": "Resolução do Conselho Superior do Ifes, CS nº 10/2017",
+              "id": "b8c14b3d-6f08-4f52-9546-2a8baca53234",
+              "percentage": "5.0000",
+              "rounding": {},
+              "version": "2017-03-27"
+            }
+          },
+          {
+            "code": "PPI",
+            "description": "",
+            "id": "e820e4d7-a910-4161-b0dc-6afa289b7947",
+            "name": "Preto, Pardo e Indígena",
+            "normativeRule": {
+              "calculation": {},
+              "callRules": {},
+              "distribution": {},
+              "effectiveFrom": null,
+              "foundation": "Resolução do Conselho Superior do Ifes, CS nº 10/2017",
+              "id": "69cf6a45-eddf-42de-af66-e678a721cddf",
+              "percentage": "25.0000",
+              "rounding": {},
+              "version": "2017-03-27"
+            }
+          }
+        ],
+        "convocationSequence": null,
+        "declaredFacts": [
+          {
+            "code": "EXPERIENCIA",
+            "id": "1f498e64-5a98-4650-beeb-5da8bac400cd",
+            "label": "Experiência profissional no perfil, em meses",
+            "type": "INTEIRO"
+          },
+          {
+            "code": "NASCIMENTO",
+            "id": "b73b6d36-e4e4-490b-942c-0f6c6eae8d46",
+            "label": "Data de nascimento",
+            "type": "DATA"
+          }
+        ],
+        "description": "",
+        "duties": "",
+        "generalCompetitionModalityId": "e737aaa5-e40e-4a49-af16-2220aae7b151",
+        "id": "88914d92-2831-40b3-9545-c8b05c4bf723",
+        "immediateVacancies": 36,
+        "locality": "",
+        "name": "Polo Santa Leopoldina",
+        "requirements": [
+          "Ler atentamente este edital.",
+          "Possuir diploma de graduação em qualquer área do conhecimento, devidamente reconhecido pelo MEC.",
+          "Ter acesso a computador com internet.",
+          "Ter habilidade no uso do computador.",
+          "Residir obrigatoriamente no estado do Espírito Santo."
+        ],
+        "reserveLimit": null,
+        "reserveType": "UNLIMITED",
+        "vacancyReversion": {
+          "kind": "ON_BALANCE"
+        },
+        "vacancyTable": [
+          {
+            "id": "f745062c-a1f7-4eaf-a5d3-d1ce2f76a248",
+            "immediateVacancies": 25,
+            "modalityId": null
+          },
+          {
+            "id": "b249299d-27e5-4fc5-88a8-8668de8c7538",
+            "immediateVacancies": 2,
+            "modalityId": "2a35452f-7086-4588-906f-1dcd446d27ff"
+          },
+          {
+            "id": "35a819de-fb3e-4a4d-91c8-4b5ca51f1cc3",
+            "immediateVacancies": 9,
+            "modalityId": "e820e4d7-a910-4161-b0dc-6afa289b7947"
+          }
+        ],
+        "workload": "450h"
+      }
+    ],
+    "requestsResidenceMunicipality": false,
+    "schedule": [
+      {
+        "description": "Publicação do Edital",
+        "endAt": null,
+        "id": "82ff2b72-97fd-4c0e-b881-4a83b4af9b2f",
+        "isRegistrationPeriod": false,
+        "location": "",
+        "order": 1,
+        "shownInPdf": true,
+        "stageResult": null,
+        "startAt": "2027-11-29T03:00:00+00:00",
+        "status": "PLANEJADO",
+        "type": "PUBLICACAO"
+      },
+      {
+        "description": "Inscrição com envio de documentos",
+        "endAt": "2028-01-10T02:59:00+00:00",
+        "id": "97c04eb0-9bcb-470a-b367-0ef5f68f5460",
+        "isRegistrationPeriod": true,
+        "location": "",
+        "order": 2,
+        "shownInPdf": true,
+        "stageResult": null,
+        "startAt": "2027-11-29T03:00:00+00:00",
+        "status": "PLANEJADO",
+        "type": "INSCRICAO"
+      },
+      {
+        "description": "Publicação da relação de inscritos",
+        "endAt": null,
+        "id": "06565d2d-9455-460e-b2af-448fb4cf979b",
+        "isRegistrationPeriod": false,
+        "location": "",
+        "order": 3,
+        "shownInPdf": true,
+        "stageResult": null,
+        "startAt": "2028-01-10T03:00:00+00:00",
+        "status": "PLANEJADO",
+        "type": "PUBLICACAO"
+      },
+      {
+        "description": "Resultado Preliminar da Prova de Títulos, da análise de documentos para matrícula e da análise de documentos específicos exigidos aos inscritos nas vagas reservadas (PPI e PcD)",
+        "endAt": null,
+        "id": "3e770252-31f2-46ea-96df-4c90bdc71573",
+        "isRegistrationPeriod": false,
+        "location": "",
+        "order": 4,
+        "shownInPdf": true,
+        "stageResult": null,
+        "startAt": "2028-01-17T03:00:00+00:00",
+        "status": "PLANEJADO",
+        "type": "RESULTADO"
+      },
+      {
+        "description": "Período de envio de recursos da análise de títulos, da análise dos documentos para matrícula e da análise dos documentos específicos exigidos aos inscritos nas vagas reservadas (PPI e PcD)",
+        "endAt": "2028-01-20T02:59:00+00:00",
+        "id": "cc299961-cea7-4bf0-88d6-7d17861f1110",
+        "isRegistrationPeriod": false,
+        "location": "",
+        "order": 5,
+        "shownInPdf": true,
+        "stageResult": null,
+        "startAt": "2028-01-17T03:00:00+00:00",
+        "status": "PLANEJADO",
+        "type": "RECURSO"
+      },
+      {
+        "description": "Resultado dos Recursos da análise de títulos, da análise dos documentos para matrícula e da análise dos documentos específicos exigidos aos inscritos nas vagas reservadas (PPI e PcD)",
+        "endAt": null,
+        "id": "3adfa8b0-bd3c-4def-a9bf-a4ae7299f78a",
+        "isRegistrationPeriod": false,
+        "location": "",
+        "order": 6,
+        "shownInPdf": true,
+        "stageResult": null,
+        "startAt": "2028-01-21T03:00:00+00:00",
+        "status": "PLANEJADO",
+        "type": "RESULTADO"
+      },
+      {
+        "description": "Convocação para entrevistas de verificação da autodeclaração dos candidatos PPI",
+        "endAt": null,
+        "id": "23445582-08ee-4691-91e2-d4392a4e903b",
+        "isRegistrationPeriod": false,
+        "location": "",
+        "order": 7,
+        "shownInPdf": true,
+        "stageResult": {
+          "role": "CONVOCACAO",
+          "stageId": "18fd42c7-dfab-4506-b3b0-c6332fca5120"
+        },
+        "startAt": "2028-01-21T03:00:00+00:00",
+        "status": "PLANEJADO",
+        "type": "PUBLICACAO"
+      },
+      {
+        "description": "Período de entrevistas de verificação da autodeclaração dos candidatos PPI",
+        "endAt": "2028-02-02T02:59:00+00:00",
+        "id": "9b6600e7-c404-42ba-a80c-65f54fca8e84",
+        "isRegistrationPeriod": false,
+        "location": "",
+        "order": 8,
+        "shownInPdf": true,
+        "stageResult": null,
+        "startAt": "2028-01-24T03:00:00+00:00",
+        "status": "PLANEJADO",
+        "type": "AVALIACAO"
+      },
+      {
+        "description": "Resultado preliminar das entrevistas de verificação da autodeclaração dos candidatos PPI",
+        "endAt": null,
+        "id": "5ca8a549-6950-472e-9f93-54378c814738",
+        "isRegistrationPeriod": false,
+        "location": "",
+        "order": 9,
+        "shownInPdf": true,
+        "stageResult": {
+          "role": "PRELIMINAR",
+          "stageId": "18fd42c7-dfab-4506-b3b0-c6332fca5120"
+        },
+        "startAt": "2028-02-02T03:00:00+00:00",
+        "status": "PLANEJADO",
+        "type": "RESULTADO"
+      },
+      {
+        "description": "Período de recursos contra o resultado das entrevistas de verificação da autodeclaração dos candidatos PPI",
+        "endAt": "2028-02-05T02:59:00+00:00",
+        "id": "429e8aec-61ee-4fcd-bb15-3b50b3de197e",
+        "isRegistrationPeriod": false,
+        "location": "",
+        "order": 10,
+        "shownInPdf": true,
+        "stageResult": {
+          "role": "RECURSO",
+          "stageId": "18fd42c7-dfab-4506-b3b0-c6332fca5120"
+        },
+        "startAt": "2028-02-02T03:00:00+00:00",
+        "status": "PLANEJADO",
+        "type": "RECURSO"
+      },
+      {
+        "description": "Resultado dos recursos contra o resultado das entrevistas de verificação da autodeclaração dos candidatos PPI",
+        "endAt": null,
+        "id": "c2681abe-c08f-4d86-822c-8bf8b5fffd57",
+        "isRegistrationPeriod": false,
+        "location": "",
+        "order": 11,
+        "shownInPdf": true,
+        "stageResult": {
+          "role": "DEFINITIVA",
+          "stageId": "18fd42c7-dfab-4506-b3b0-c6332fca5120"
+        },
+        "startAt": "2028-02-16T03:00:00+00:00",
+        "status": "PLANEJADO",
+        "type": "RESULTADO"
+      },
+      {
+        "description": "Resultado Final e matrículas homologadas",
+        "endAt": null,
+        "id": "6d0df2da-157e-4955-ac1a-601f95f00d30",
+        "isRegistrationPeriod": false,
+        "location": "",
+        "order": 12,
+        "shownInPdf": true,
+        "stageResult": null,
+        "startAt": "2028-02-16T03:00:00+00:00",
+        "status": "PLANEJADO",
+        "type": "RESULTADO"
+      },
+      {
+        "description": "Início do curso",
+        "endAt": null,
+        "id": "0cabca46-5c2e-4f32-a347-e5d32c937d8b",
+        "isRegistrationPeriod": false,
+        "location": "",
+        "order": 13,
+        "shownInPdf": true,
+        "stageResult": null,
+        "startAt": "2028-02-22T03:00:00+00:00",
+        "status": "PLANEJADO",
+        "type": "OUTRO"
+      }
+    ],
+    "schemaVersion": 32,
+    "sections": [
+      {
+        "content": "A Direção-Geral desta Unidade do Instituto Federal do Espírito Santo (Ifes), no uso de suas atribuições legais e de acordo com as disposições da legislação pertinente faz saber, pelo presente edital, que estarão abertas, no período informado no cronograma deste, as inscrições para o Processo Seletivo de alunos para o curso de Pós-Graduação Especialização em Docência para Educação Profissional e Tecnológica do Programa Universidade Aberta Capixaba (UnAC-Ifes), do Sistema UniversidadES, oferecido na modalidade a distância, com ingresso em fevereiro de 2026, conforme as vagas relacionadas na seção “Quantas vagas há, e onde?” deste Edital.",
+        "id": "3e55f404-1e61-518a-884c-002dee799ac4",
+        "key": "apresentacao",
+        "order": 1,
+        "title": "Apresentação",
+        "type": "TEXT"
+      },
+      {
+        "content": "",
+        "id": "967ecb97-2763-5a50-a655-6eb0924059d8",
+        "key": "disposicoes-preliminares",
+        "order": 2,
+        "title": "Disposições preliminares",
+        "type": "TEXT"
+      },
+      {
+        "content": "Este Edital trata do Processo Seletivo para ingresso de alunos no Curso de Pós-graduação Especialização em Docência em Educação Profissional e Tecnológica do Programa Universidade Aberta Capixaba (UnAC-Ifes), tal programa pertence ao Sistema UniversidadES criado pelo Governo do Estado do Espírito Santo. O Processo Seletivo será conduzido por uma Comissão designada pela Direção-Geral da Unidade.\n\nA modalidade de ensino na qual o curso é ofertado é a distância, por meio do Ambiente Virtual de Aprendizagem (AVA), contando com encontros virtuais síncronos realizados por meio de webconferência e encontros presenciais para avaliação nos polos, previstos no cronograma de cada disciplina.\n\nQuaisquer dúvidas sobre o Processo Seletivo e sobre este Edital deverão ser esclarecidas exclusivamente pelo e-mail: selecaoextensao.cefor@ifes.edu.br ou pelo whatsapp: (27) 3198-0925.\n\nTodas as publicações deste Processo Seletivo, com as informações pertinentes, estarão disponíveis na página deste processo seletivo.\n\nDos objetivos do Curso\n\nO objetivo geral do Curso de Especialização em Docência em Educação Profissional e Tecnológica é promover a formação continuada de graduados, bacharéis e/ou tecnólogos que atuam ou pretendem atuar na educação profissional e tecnológica, especialmente nos Cursos Técnicos de Nível Médio.\n\nAs vagas deste edital são distribuídas em 5 (cinco) polos, para o público que atenda aos requisitos do edital.\n\nEm atendimento à legislação e de acordo com a Resolução do Conselho Superior do Ifes, CS nº 10/2017, tendo em vista o atendimento da Política de Ações Afirmativas da Pós-Graduação, a quantidade de vagas disponibilizadas para cada curso obedece a distribuição de 25% das vagas para PPI e 5% das vagas para PcD.\n\nAs categorias Preto, Pardo e Indígena (PPI) são definidas conforme as classificações utilizadas pelo Instituto Brasileiro de Geografia e Estatística (IBGE).\n\nA categoria Pessoa com Deficiência (PcD) é definida conforme o artigo 2º, da Lei nº 13.146/2015, que considera pessoa com deficiência aquela que tem impedimento, de longo prazo, de natureza física, intelectual e/ou sensorial a qual, em interação com uma ou mais barreiras, pode obstruir sua participação plena e efetiva na sociedade em igualdade de condições com as demais pessoas. As categorias são discriminadas no Decreto Federal nº 3.298/1999, em seus artigos 3º e 4º, este último com a redação dada pelo Decreto Federal nº 5.296/2004.\n\nOs candidatos à reserva de vagas farão sua opção no ato da inscrição indicando apenas uma das modalidades de reserva de vagas a que pretendem concorrer, conforme a seção “Quantas vagas há, e onde?”.\n\nNa hipótese do não preenchimento total das vagas destinadas às ações afirmativas (PPI e PcD), o quantitativo de vagas será destinado para a respectiva ampla concorrência.\n\nAs vagas estão distribuídas na seção “Quantas vagas há, e onde?”.\n\nAs informações de endereço e contato dos polos de apoio estão descritas no ANEXO X – Polos de Apoio.\n\nAo escolher o polo de apoio o candidato deverá escolher, preferencialmente, o polo de apoio do Município em que reside ou que seja próximo.",
+        "id": "44d9cb5f-9537-5bcc-be92-89b39b93717f",
+        "key": "informacoes-gerais",
+        "order": 3,
+        "title": "Informações gerais",
+        "type": "TEXT"
+      },
+      {
+        "content": "Graduados, especialmente bacharéis e tecnólogos que atuam ou pretendem atuar na educação profissional, com destaque para o magistério nos cursos técnicos de nível médio das redes de educação profissional e tecnológica.",
+        "id": "1ef8028e-9b66-5776-b12e-92527cfa2c1b",
+        "key": "publico-alvo",
+        "order": 4,
+        "title": "Público-alvo",
+        "type": "TEXT"
+      },
+      {
+        "content": "a) Ler atentamente este edital;\n\nb) Possuir diploma de graduação em qualquer área do conhecimento, devidamente reconhecido pelo MEC;\n\nc) Ter acesso a computador com internet;\n\nd) Ter habilidade no uso do computador;\n\ne) Residir obrigatoriamente no estado do Espírito Santo.\n\nO período de realização do curso está previsto no Cronograma.",
+        "id": "f36cbd48-d75d-5cce-abca-8bb8b4cd92db",
+        "key": "requisitos-gerais",
+        "order": 5,
+        "title": "Requisitos gerais",
+        "type": "TEXT"
+      },
+      {
+        "id": "24ff9635-de9f-5e39-bb73-9aae6574608f",
+        "key": "perfis",
+        "order": 6,
+        "source": "profiles",
+        "title": "Quantas vagas há, e onde?",
+        "type": "GENERATED"
+      },
+      {
+        "id": "67994432-4d75-599c-806d-6a45cd862aa9",
+        "key": "cronograma",
+        "order": 7,
+        "source": "schedule",
+        "title": "Cronograma",
+        "type": "GENERATED"
+      },
+      {
+        "content": "Para realizar a inscrição, o candidato deverá estar de acordo com este edital e atender as exigências e requisitos preconizados por ele.\n\nO candidato fará sua inscrição pelo formulário disponível na página deste processo seletivo. Somente serão admitidas inscrições via internet, solicitadas no período previsto no Cronograma, até o horário de término nele indicado (horário de Brasília). Após esse período, o sistema, automaticamente, não aceitará novas inscrições.\n\nO candidato terá que assinalar a que modalidade de vaga está concorrendo, conforme a seção “Quantas vagas há, e onde?”.\n\nOs candidatos deverão enviar os documentos relacionados na seção “Quais documentos enviar?”, em arquivo pdf, com tamanho máximo de 7 Megabytes, que será anexado no campo específico de cada documento no formulário de inscrição. Os documentos devem estar digitalizados/fotografados sem rasuras ou adulterações, com imagem nítida e sem cortes (a digitalização deve ser a partir do documento original).\n\nO Diploma de Graduação, ou a declaração que o substitui, bem como outros diplomas, deverá estar revalidado quando oriundo de países estrangeiros e devidamente acompanhado da respectiva tradução juramentada.\n\nTodos os documentos que não foram emitidos no Brasil precisam ser traduzidos por um tradutor juramentado.\n\nNo ato de inscrição, depois de preencher o formulário e anexar os documentos no campo específico de cada um, o candidato deverá enviar a inscrição para efetivá-la, e poderá então salvar o comprovante de inscrição.\n\nAs inscrições com dados incompletos e/ou com arquivo anexado incorretamente ou com qualquer problema técnico que impeça sua visualização ou download serão indeferidas, sem possibilidade de recursos.\n\nNão serão aceitos documentos “cortados”, ilegíveis e/ou com a digitalização inadequada.\n\nA inscrição do candidato será indeferida se os documentos solicitados na seção “Quais documentos enviar?” estiverem em outro formato que não o PDF, incompletos, ilegíveis, rasurados ou fora da data de validade (casos específicos).\n\nAs informações prestadas são de inteira responsabilidade do candidato, estando sujeito às punições previstas em lei.\n\nO Ifes não se responsabilizará por eventuais prejuízos causados pelo preenchimento incorreto e/ou incompleto dos dados da inscrição, nem pela inscrição não efetivada por motivos de ordem técnica, de falhas de comunicação ou de congestionamento de linhas de comunicação, que impossibilitem a transferência dos dados.\n\nO candidato que ainda não colou grau poderá enviar no ato da inscrição uma declaração, emitida por instituição reconhecida pelo MEC, constando a data em que irá colar grau. A data da colação de grau deverá anteceder a data do início dos cursos de que trata este edital.\n\nO candidato que se inscrever com essa declaração deverá enviar o documento de comprovação do término da graduação no prazo máximo de 30 (trinta) dias após o início do curso, para a Secretaria Acadêmica, pelo e-mail sa.cefor@ifes.edu.br\n\nO candidato deverá ler atentamente o Anexo VIII - Termo de Consentimento para Tratamento de Dados Pessoais e marcar a opção que deseja na pergunta correspondente no formulário de inscrição.\n\nNão serão aceitas inscrições e apresentação dos documentos para fins de inscrição via e-mail.\n\nPara Comprovação de residência no estado do Espírito Santo serão aceitos os seguintes documentos: Conta de luz, de água, de gás, de telefone fixo ou móvel, de internet, nota fiscal ou envelope de correspondência, desde que emitidos ou expedidos nos 3 (três) meses anteriores ao preenchimento do requerimento.\n\nPoderá ser aceita, para fins de comprovação de residência, cópia digitalizada do documento, em nome do cônjuge, do companheiro ou de parente, seja em linha reta ou por afinidade, até 4º grau, mediante prova da relação ou do parentesco, ou, se em nome de terceiro, acompanhada de declaração de residência do requerente (ANEXO VII) emitida por este mesmo terceiro.",
+        "id": "e929ee9d-6b6b-56c3-ad23-95f4637c90e3",
+        "key": "inscricao",
+        "order": 8,
+        "title": "Como se inscrever?",
+        "type": "TEXT"
+      },
+      {
+        "content": "Serão consideradas pessoas com deficiência aquelas que se enquadrem no artigo 2º da Lei nº 13.146/2015 e nas categorias discriminadas no artigo 4º do Decreto nº 3.298/1999, com as alterações produzidas pelo Decreto 5.296/2004, no §1º do artigo 1º da Lei 12.764/2012 (Transtorno de Espectro Autista) e Lei 14.126/2021 (Visão Monocular).\n\nO procedimento complementar de verificação da autodeclaração para candidatos às vagas reservadas para pessoas com deficiência será realizado por equipe multiprofissional e interdisciplinar, contemplando as áreas da saúde, educacional e psicossocial da Unidade, a qual deverá verificar a elegibilidade do candidato à vaga reservada a pessoa com deficiência.\n\nSerão considerados elegíveis ao sistema de reserva de vagas para pessoas com deficiência os seguintes candidatos:\n\na) Pessoa com Deficiência Física: Pessoa com alteração completa ou parcial de um ou mais segmentos do corpo humano, acarretando o comprometimento da função física, apresentando-se sob a forma de paraplegia, paraparesia, monoplegia, monoparesia, tetraplegia, tetraparesia, triplegia, triparesia, hemiplegia, hemiparesia, ostomia, amputação ou ausência de membro, paralisia cerebral, nanismo, membros com deformidade congênita ou adquirida, exceto as deformidades estéticas e as que não produzam dificuldades para o desempenho de funções (Decreto nº 5.296/2004, art. 5º, §1º).\n\nb) Pessoa Surda ou com Deficiência Auditiva: Pessoa com perda bilateral, parcial ou total, de quarenta e um decibéis (dB) ou mais, aferida por audiograma nas frequências de 500Hz, 1.000Hz, 2.000Hz e 3.000Hz; (Decreto nº 5.296/2004, art. 5º,§1º).\n\nc) Pessoa com Deficiência Visual: Pessoa com cegueira, na qual a acuidade visual é igual ou menor que 0,05 no melhor olho, com a melhor correção óptica; a baixa visão, que significa acuidade visual entre 0,3 e 0,05 no melhor olho, com a melhor correção óptica; os casos nos quais a somatória da medida do campo visual em ambos os olhos for igual ou menor que 60°; ou a ocorrência simultânea de quaisquer das condições anteriores; (Decreto nº 5.296/2004, art. 5º, §1º); Visão Monocular – Lei nº 14.126/2021.\n\nd) Pessoa com Deficiência Intelectual: Pessoa com funcionamento intelectual significativamente inferior à média, com manifestação antes dos dezoito anos e limitações associadas a duas ou mais áreas de habilidades adaptativas, tais como comunicação; cuidado pessoal; habilidades sociais; utilização dos recursos da comunidade; saúde e segurança; habilidades acadêmicas; lazer; e trabalho; (Decreto nº 5.296/2004, art. 5º, §1º).\n\ne) Pessoa com Surdocegueira: Pessoa com deficiência única que apresenta características peculiares como graves perdas auditiva e visual, levando quem a possui a ter formas específicas de comunicação para ter acesso a lazer, educação, trabalho e vida social. Não há necessariamente uma perda total dos dois sentidos. A surdocegueira pode ser identificada como sendo de vários tipos: cegueira congênita e surdez adquirida; surdez congênita e cegueira adquirida; cegueira e surdez congênitas; cegueira e surdez adquiridas; baixa visão com surdez congênita; baixa visão com surdez adquirida. (Nota Técnica MEC/SEESP/GAB/Nº 11/ 2010).\n\nf) Pessoa com Deficiência Múltipla: Associação de duas ou mais deficiências (Decreto nº 5.296/2004, art. 5º, §1º).\n\ng) Pessoa com Transtorno de Espectro Autista: A pessoa com transtorno do espectro autista é considerada pessoa com deficiência, para todos os efeitos legais. (Lei nº 12.764/2012, art. 1º). É aquela com síndrome clínica caracterizada na forma seguinte:\n\nI) deficiência persistente e clinicamente significativa da comunicação e das interações sociais, manifestada por deficiência marcada de comunicação verbal e não verbal usada para interação social; ausência de reciprocidade social; falência em desenvolver e manter relações apropriadas ao seu nível de desenvolvimento;\n\nII) padrões restritivos e repetitivos de comportamentos, interesses e atividades, manifestados por comportamentos motores ou verbais estereotipados ou por comportamentos sensoriais incomuns; excessiva aderência a rotinas e padrões de comportamento ritualizados; interesses restritos e fixos.",
+        "id": "26e771b6-c55e-576d-a5cf-8438922a005a",
+        "key": "atendimento-pcd",
+        "order": 9,
+        "title": "Atendimento à pessoa com deficiência",
+        "type": "TEXT"
+      },
+      {
+        "id": "7a8ee2b9-5992-5ebb-b3b5-e517522c6143",
+        "key": "documentos-exigidos",
+        "order": 10,
+        "source": "documentRequirements",
+        "title": "Quais documentos enviar?",
+        "type": "GENERATED"
+      },
+      {
+        "content": "O modelo de avaliação adotado neste edital, denominado “Histórico Profissional e Acadêmico”, considerará aspectos referentes ao desempenho de funções profissionais e participações acadêmicas dos candidatos. Isso deverá ser realizado a partir da autodeclaração de notas e comprovação da mesma via documentação a ser anexada no ato da inscrição, no campo da Ficha de Avaliação.\n\nO modelo de avaliação considerará a pontuação de 0 a 100 pontos, conforme o barema da Prova de Títulos, a ser obtida pelos candidatos por meio da autodeclaração de notas e dos documentos comprobatórios, sendo 90 pontos destinados ao desempenho de funções profissionais e 10 pontos destinados para abrangência do programa UnAC.\n\nSerão aceitos como documentos comprobatórios do vínculo funcional e experiência profissional: página de rosto, identificação e contrato de trabalho da Carteira de Trabalho e Previdência Social (CTPS), que comprovem a experiência, OU; Documento expedido pelo Poder Público Federal, Estadual ou Municipal, conforme o âmbito da prestação da atividade, em papel timbrado, com carimbo do órgão expedidor, datado e assinado pelo Departamento de Pessoal/Recursos Humanos da Secretaria de Administração ou Unidades Regionais da Secretaria de Estado do Espírito Santo, especificando período compreendido e os cargos ou funções exercidas, comprovando a atuação na função pleiteada, OU; Declaração expedida pelo Diretor da escola onde atuou, contendo carimbo da unidade de ensino e número da autorização do diretor, especificando período compreendido e os cargos ou funções exercidas, comprovando a atuação na função pleiteada, OU; Documento expedido pelo Poder Público Federal, Estadual ou Municipal, que declare atuação como Professor Pesquisador/Conteudista/Formador em cursos a distância, em papel timbrado, com carimbo do órgão expedidor, datado e assinado pelo Departamento de Pessoal/Recursos Humanos da Secretaria de Administração ou Unidades Regionais da Secretaria de Estado do Espírito Santo, especificando período compreendido e os cargos ou funções exercidas, comprovando a atuação na função pleiteada.\n\nEm caso de empate na pontuação final da Prova de Títulos entre os candidatos, o desempate se dará da seguinte forma:\n\na) Maior experiência profissional no perfil do candidato (em mês).\n\nb) Candidato mais idoso, em atendimento à Lei nº 10.741/2003 – ESTATUTO DO IDOSO;",
+        "id": "d4e36291-6082-593b-8a4a-e0b41dea3ced",
+        "key": "classificacao",
+        "order": 11,
+        "title": "Como será a seleção?",
+        "type": "TEXT"
+      },
+      {
+        "id": "336f66d1-faca-5a1d-a2a4-a335f8c01b24",
+        "key": "etapas",
+        "order": 12,
+        "source": "stages",
+        "title": "Etapas de avaliação",
+        "type": "GENERATED"
+      },
+      {
+        "content": "O procedimento complementar de verificação da veracidade da autodeclaração é uma etapa obrigatória no processo de seleção de candidatos às vagas de ações afirmativas direcionadas para o público preto, pardo ou indígena (PPI).\n\nA verificação da veracidade da autodeclaração é competência exclusiva da Comissão Local de Verificação da Veracidade da Autodeclaração (CLVA) do campus, ocorrendo por videoconferência (para candidatos pretos e pardos) ou análise documental (para candidatos indígenas).\n\nAs comunicações oficiais da CLVA são realizadas por atos administrativos vinculados ao presente edital, sendo competência dessa comissão a disponibilização de uma listagem geral, dentro dos prazos previstos no cronograma do edital, contendo os resultados DEFERIDOS e INDEFERIDOS das verificações por ela realizadas.\n\nOs recursos fundamentados interpostos contra os atos de uma CLVA serão analisados pela Comissão Permanente de Verificação da Autodeclaração (CPVA) do Ifes. A CPVA é de âmbito institucional e considerada instância recursal de toda a etapa de verificação.\n\nO procedimento complementar de Verificação da Autodeclaração será realizado por videoconferência por meio da Plataforma RNP.\n\nAs ações necessárias para a realização da etapa de verificação deverão cumprir rigorosamente os protocolos de segurança que estiverem vigentes no Ifes, no período em que forem executadas, garantindo assim a segurança dos servidores e candidatos envolvidos.\n\nO procedimento de verificação complementar da autodeclaração para candidatos às vagas reservadas para pretos e pardos, doravante chamado de Heteroidentificação, será feito de acordo com a Resolução do Conselho Superior do Ifes nº 61, de 13 de dezembro de 2019 e seus Atos Normativos.\n\nCandidatos classificados e que efetivarem matrícula em vagas reservadas para PPI (pretos, pardos e indígenas), ainda que deferidos na etapa obrigatória de heteroidentificação prevista neste edital, poderão a qualquer tempo, havendo suspeita de irregularidade na ocupação dessas cotas, seja por motivação de denúncia ou “de Ofício”, ser submetidos novamente ao procedimento de verificação de sua autodeclaração, podendo implicar, se confirmada a irregularidade, na perda imediata do vínculo com a instituição independente do período em que estiver cursando e sem prejuízo das sanções penais cabíveis.\n\nDos candidatos autodeclarados pretos ou pardos\n\nOs candidatos inscritos para as vagas de ação afirmativa – autodeclarados pretos e pardos, serão convocados para entrevista via videoconferência por meio de listagem divulgada na página deste processo seletivo.\n\nNo caso de candidato menor de 18 anos, o responsável legal deverá estar presente à entrevista por videoconferência, na condição de observador, acompanhando o candidato.\n\nAo candidato que se apresentar na entrevista por videoconferência sem os pais ou responsável legal será garantido o direito de ser acompanhado por um servidor indicado pela CLVA.\n\nPara participar, o candidato deverá apresentar documento de identificação oficial original, com foto, que contenha o número do documento de identificação.\n\nOs candidatos convocados para realização do procedimento complementar de verificação da veracidade da autodeclaração por meio de videoconferência deverão observar as orientações seguintes:\n\na) O candidato deverá possuir computador desktop ou notebook com: sistema operacional Windows 7 ou superior, Linux ou Mac OS X ou superior; webcam; microfone; caixas de som ou fone de ouvido; conexão com velocidade mínima de 512 Kbps; em suas últimas versões, navegadores Google Chrome, Opera, Mozilla Firefox, Safari ou Microsoft Edge. O candidato, caso prefira, também poderá utilizar aparelho Smartphone.\n\nb) O candidato deverá estar em ambiente com uma boa iluminação, a fim de não comprometer a visualização do candidato na gravação.\n\nc) O candidato deverá usar roupas sem estampas, bem como não poderá usar boné, chapéu ou qualquer outro acessório que dificulte a verificação fenotípica, prejudicando o procedimento de heteroidentificação do candidato.\n\nd) O candidato não deverá estar maquiado para não causar à comissão algum tipo de dúvida, podendo inclusive levar ao indeferimento da verificação.\n\nOs candidatos deverão acessar a sala de videoconferência com antecedência de até 10 (dez) minutos antes do respectivo horário de início da sessão on-line de verificação onde estarão presentes os membros da Comissão Local de Verificação da Autodeclaração – CLVA que realizarão o procedimento de verificação complementar à autodeclaração.\n\nOs candidatos deverão certificar-se do dia e horário estabelecido para apresentação no procedimento de Verificação da Veracidade da Autodeclaração e seguir os seguintes passos:\n\ni - Verificar se os dispositivos webcam, microfone e fones de ouvido ou caixa de som, estão em perfeito funcionamento; Acessar o link, que será disponibilizado no ato da convocação, no seu computador desktop, notebook ou Smartphone; Verificar se o estado atual da conferência está indicado como “em andamento!”, com fundo na cor verde. Na coluna “Não tenho uma conta”, preencher o campo “seu nome completo” com o número de documento de identificação e clicar no botão entrar.\n\nii - Uma vez dentro da sala de reunião, são necessárias algumas configurações para iniciar sua participação: será exibida uma tela para selecionar o compartilhamento do microfone, clicando no ícone e legenda de “microfone”; é necessário habilitar/ativar o compartilhamento de microfone pelo navegador; na barra inferior da tela, há três ícones juntos, clicar no ícone do meio com figura de câmera em um círculo com barra para habilitá-la; selecionar a câmera, clicar no botão iniciar compartilhamento e habilitar no navegador.\n\nFica estabelecido que, havendo impossibilidade de conexão ao início da entrevista, decorrente de falha oriunda do equipamento ou da conexão da parte do candidato, a entrevista será cancelada após 03 (três) tentativas, ficando classificada como pendente. O candidato deverá tirar um “printscreen” da tela do computador ou smartphone para comprovar a falha.\n\nFica estabelecido que, havendo descontinuidade de conexão ao início da entrevista, ou no seu decorrer, que dure mais do que 10 (dez) minutos, a entrevista será cancelada. O setor de informática será acionado para diagnosticar os motivos da ocorrência. Ficando evidenciado que houve falha em estabelecer ou manter contato oriundo dos sistemas, a entrevista será reagendada e informada ao candidato por e-mail.\n\nO candidato que não conseguir participar da entrevista pelos motivos do parágrafo anterior deverá encaminhar e-mail para a Comissão Local do processo seletivo do campus com a justificativa em um prazo máximo de 24 (vinte e quatro) horas após o horário de início marcado para a entrevista no ato da convocação, a fim de que a Comissão Local do Campus analise junto à CLVA os encaminhamentos necessários. O candidato deverá anexar, no e-mail, o “print” da tela que comprova a falha.\n\nO candidato só terá direito a uma nova convocação para a entrevista se justificar sua ausência na forma e no prazo do parágrafo anterior.\n\nCaberá ao campus ofertar as condições necessárias para a participação do candidato na etapa de verificação da veracidade da autodeclaração.\n\nA entrevista será gravada em áudio e vídeo.\n\nPara a análise, serão considerados, tão somente, os aspectos fenotípicos do candidato e não a ascendência.\n\nO candidato preto ou pardo terá sua autodeclaração INDEFERIDA quando:\n\nI. Não preencher corretamente o formulário de autodeclaração (ANEXO III);\n\nII. Não comparecer à entrevista em dia, horário e local determinados, conforme convocação, munido de documento oficial de identificação civil com foto;\n\nIII. Recusar-se a seguir as orientações da CLVA;\n\nIV. Não for constatada, de maneira unânime pela CLVA, a presença das características fenotípicas;\n\nV. Quando convocado para entrevista e na ocasião desta, recusar-se a ser filmado.\n\nO(a) Candidato(a) indeferido pela ausência das características fenotípicas será mantido como deferido na lista de Ampla Concorrência (AC).\n\nDos candidatos autodeclarados indígenas\n\nO procedimento complementar de verificação da veracidade da autodeclaração de candidatos autodeclarados indígenas se dará por meio da análise documental, buscando verificar a sua condição de pertencimento étnico.\n\nOs candidatos autodeclarados indígenas deverão entregar, no momento da inscrição, além dos documentos da seção “Quais documentos enviar?”:\n\nI. Declaração de sua respectiva comunidade sobre sua condição de pertencimento étnico;\n\nII. Declaração da Fundação Nacional dos Povos Indígenas (Funai) de que o estudante indígena reside em comunidade indígena, ou comprovante de residência em comunidade indígena.\n\nA análise documental será realizada pela Comissão Local de Verificação da Autodeclaração (CLVA) e o resultado da verificação, DEFERIDO ou INDEFERIDO, será disponibilizado em listagem geral, de acordo com o cronograma deste Edital.\n\nO candidato indígena terá sua autodeclaração INDEFERIDA quando:\n\nI. Não preencher corretamente o formulário de autodeclaração (ANEXO III);\n\nII. Não apresentar os documentos relacionados acima;\n\nIII. Utilizar-se de meios fraudulentos que dificultem a verificação da veracidade da autodeclaração.",
+        "id": "371f64bc-83fe-58b2-aa4c-76992f4fcba6",
+        "key": "verificacao-autodeclaracao",
+        "order": 13,
+        "title": "Verificação da autodeclaração",
+        "type": "TEXT"
+      },
+      {
+        "content": "Caberá recurso somente quanto ao procedimento complementar de verificação da autodeclaração e o resultado preliminar da análise da documentação.\n\nO recurso não garante a alteração do resultado, entretanto, se verificados equívocos, estes serão retificados em tempo.\n\nOs recursos deverão ser realizados por meio do formulário de recurso online, disponível na página deste processo seletivo, respeitando os prazos previstos no Cronograma.\n\nSerão indeferidos os recursos interpostos por via postal, fax, correio eletrônico ou por outras formas e meios não estipulados neste Edital, bem como aqueles que não apresentarem fundamentação ou embasamento.\n\nNão serão aceitos recursos fora do prazo previsto.\n\nO resultado do recurso estará disponível na página deste processo seletivo, conforme o Cronograma.",
+        "id": "4a029753-2491-5c1e-8a10-05064c4417eb",
+        "key": "recursos",
+        "order": 14,
+        "title": "Como recorrer?",
+        "type": "TEXT"
+      },
+      {
+        "content": "",
+        "id": "84532e6f-f02d-58cf-811e-4a9eaad742fd",
+        "key": "convocacao",
+        "order": 15,
+        "title": "Como será a convocação?",
+        "type": "TEXT"
+      },
+      {
+        "content": "Considerações sobre a matrícula:\n\na) Toda documentação anexada no ato da inscrição é necessária e será utilizada para realizar a matrícula do aluno pelo Sistema Acadêmico do Ifes, não sendo necessário o comparecimento do selecionado à Unidade para efetivação da matrícula;\n\nb) Só será aceita a matrícula se a documentação estiver completa e legível;\n\nc) Será cancelada a matrícula do candidato que utilizar documentação falsa e/ou adulterada para inscrição/matrícula, tendo ainda que responder legalmente;\n\nd) Será cancelada a matrícula do aluno que não participar do procedimento complementar de verificação da autodeclaração quando convocado;\n\ne) As matrículas não aceitas pelo Ifes estarão automaticamente e definitivamente canceladas.",
+        "id": "76260640-44f2-59f3-b0b6-d98b2300df54",
+        "key": "matricula",
+        "order": 16,
+        "title": "Como será a matrícula?",
+        "type": "TEXT"
+      },
+      {
+        "content": "Será enviado e-mail com os dados de acesso ao curso (login e senha) até 1 (um) dia antes do início do curso.\n\nO aluno devidamente matriculado que não acessar a sala da primeira disciplina do curso no Ambiente Virtual de Aprendizagem (AVA) no prazo de 05 (cinco) dias corridos após o início da disciplina será considerado desistente e terá sua matrícula cancelada, sendo convocado o próximo suplente.\n\nÉ de total responsabilidade do aluno acompanhar seu e-mail (informado no requerimento de matrícula) e verificar também sua caixa de Spam. Caso não identifique o e-mail com as informações sobre o primeiro dia de aula e sobre o material introdutório do curso, deverá entrar, imediatamente, em contato com a coordenadoria do curso.\n\nO candidato em situação de matrícula homologada que não receber o login e senha de acesso ao curso, no prazo informado nesta seção, deverá entrar, imediatamente, em contato com a coordenadoria do curso, no endereço: docentept.unac@ifes.edu.br\n\nInformações sobre o curso poderão ser obtidas na página do curso, na Unidade.",
+        "id": "f4494687-488d-5bdc-b715-1810fc6f3a42",
+        "key": "acesso-ao-curso",
+        "order": 17,
+        "title": "Acesso ao curso",
+        "type": "TEXT"
+      },
+      {
+        "content": "",
+        "id": "51fd5245-e204-5f74-97f2-eedb37442edf",
+        "key": "homologacao-matricula",
+        "order": 18,
+        "title": "Homologação da matrícula",
+        "type": "TEXT"
+      },
+      {
+        "content": "Somente terão direito ao certificado os alunos que forem aprovados em todos os componentes curriculares do curso, inclusive no Trabalho Final de Curso, com nota final igual ou superior a 60 (sessenta) pontos na realização das atividades.\n\nCaso o aluno seja reprovado em algum componente curricular não poderá prosseguir no curso e não haverá oferta de dependência. O aluno será desligado (matrícula cancelada) da instituição e somente terá direito de retorno ao curso por meio de novo processo seletivo.\n\nO certificado do curso será confeccionado no prazo máximo de até 180 (cento e oitenta) dias após a conclusão do curso. O envio e/ou entrega será definido pela coordenação do curso e secretaria acadêmica e informado ao aluno.",
+        "id": "fabf2317-f4cf-5846-b5df-0d045e01b904",
+        "key": "certificado",
+        "order": 19,
+        "title": "Certificado",
+        "type": "TEXT"
+      },
+      {
+        "content": "",
+        "id": "b8f088d5-d1b4-5465-99f2-625ece21eff9",
+        "key": "prazo-de-validade",
+        "order": 20,
+        "title": "Prazo de validade",
+        "type": "TEXT"
+      },
+      {
+        "id": "834909eb-c48b-5841-ad4a-4589e8414d41",
+        "key": "anexos",
+        "order": 21,
+        "source": "attachments",
+        "title": "Anexos",
+        "type": "GENERATED"
+      },
+      {
+        "content": "A inexatidão ou irregularidade de informações, ainda que constatadas posteriormente, eliminará o candidato do processo seletivo, declarando-se nulos todos os atos decorrentes de sua inscrição.\n\nEm casos de denúncia ou suspeita de fraude, em procedimento que assegure o contraditório e a ampla defesa, o candidato poderá ser convocado, a qualquer tempo, por comissões especiais do Instituto Federal do Espírito Santo (Ifes), para verificação das afirmações apresentadas.\n\nA constatação de qualquer tipo de fraude na realização do processo sujeita o candidato à perda da vaga e às penalidades da lei, em qualquer época, mesmo após a realização da matrícula.\n\nA inscrição neste Processo Seletivo implica automaticamente o conhecimento e a aceitação das condições estabelecidas neste Edital, das quais o candidato não poderá alegar desconhecimento.\n\nNão haverá encargos financeiros para os alunos no que se refere a mensalidades.\n\nOs casos omissos e as situações não previstas neste Edital serão avaliados pela Comissão de Seleção em conjunto com o setor responsável pelo ensino da Unidade e o Colegiado do Curso.\n\nEste Edital entra em vigor a partir da data de sua publicação, sendo válido apenas para este Processo Seletivo, revogadas as disposições em contrário.\n\nO aluno devidamente matriculado no curso a que se refere este edital está vinculado à cessão de imagem e voz para fins educacionais nas redes de ensino público, com a autorização da utilização da imagem e voz, captadas por meio de fotografias, gravações de áudios e/ou filmagens, videoconferências, entrevistas, ou outras ações, em caráter total, não-exclusivo, definitivo e gratuito, não podendo reclamar direitos conexos.\n\nA cessão de direitos autorais relativos à imagem e voz do aluno cedente é por prazo indeterminado, salvo se houver notificação expressa, com antecedência mínima de 90 (noventa) dias.",
+        "id": "42a05f1d-99b8-562c-bd7b-79edfa1121ce",
+        "key": "disposicoes-finais",
+        "order": 22,
+        "title": "Disposições finais",
+        "type": "TEXT"
+      }
+    ],
+    "stages": [
+      {
+        "absenceEffect": null,
+        "classificatory": true,
+        "criteria": [
+          {
+            "description": "10 pontos fixos.",
+            "documentRequirementId": "6076258a-d211-4401-a607-1529dd274ce7",
+            "id": "45224117-c216-469b-b504-d6303aecb30a",
+            "maximumScore": "10.0000",
+            "name": "Residir no Município do Polo de apoio escolhido (Abrangência do Programa UnAC)",
+            "pointsPerUnit": null,
+            "unitLabel": null
+          },
+          {
+            "description": "10 pontos fixos.",
+            "documentRequirementId": "44116417-6a46-49a7-bbed-098d3f547ec4",
+            "id": "a4b6d9f6-f733-4ae0-a18f-4465b556bbbe",
+            "maximumScore": "10.0000",
+            "name": "Vínculo funcional ativo com instituição de ensino pública ou privada",
+            "pointsPerUnit": null,
+            "unitLabel": null
+          },
+          {
+            "description": "Máximo de 36 meses.",
+            "documentRequirementId": "44116417-6a46-49a7-bbed-098d3f547ec4",
+            "id": "9b142dee-f46b-4f40-a31e-f33027ea79bd",
+            "maximumScore": "36.0000",
+            "name": "Experiência como docente em instituições de ensino",
+            "pointsPerUnit": "1.0000",
+            "unitLabel": "mês completo de vínculo funcional"
+          },
+          {
+            "description": "Máximo de 36 meses.",
+            "documentRequirementId": "44116417-6a46-49a7-bbed-098d3f547ec4",
+            "id": "ca0de0e7-33dd-4b7d-95e4-1d3d279048ab",
+            "maximumScore": "36.0000",
+            "name": "Experiência como gestor em instituições de ensino",
+            "pointsPerUnit": "1.0000",
+            "unitLabel": "mês completo de atuação na função"
+          },
+          {
+            "description": "Máximo de 16 meses.",
+            "documentRequirementId": "44116417-6a46-49a7-bbed-098d3f547ec4",
+            "id": "db15c10e-0eed-44fa-8ee0-b866f3386aae",
+            "maximumScore": "8.0000",
+            "name": "Experiência como outros profissionais da educação em instituições de ensino",
+            "pointsPerUnit": "0.5000",
+            "unitLabel": "mês completo de vínculo funcional"
+          }
+        ],
+        "deliberationRule": null,
+        "eliminatory": false,
+        "evaluationsPerRegistration": null,
+        "forma": "PONTUADA",
+        "id": "73fdc3c2-d857-4708-86f5-726ceeb54c18",
+        "maximumScore": "100.0000",
+        "minimumScore": null,
+        "modalityCodes": null,
+        "name": "Prova de Títulos (Histórico Profissional e Acadêmico)",
+        "order": 1,
+        "ownResultPublication": false,
+        "provesPriorityGroup": false,
+        "rotuloDesfavoravel": null,
+        "rotuloFavoravel": null,
+        "scheduleEventId": null,
+        "unfavorableOutcomeEffect": null,
+        "videoOption": false,
+        "weight": "1.0000"
+      },
+      {
+        "absenceEffect": null,
+        "classificatory": false,
+        "criteria": [],
+        "deliberationRule": null,
+        "eliminatory": true,
+        "evaluationsPerRegistration": null,
+        "forma": "DECISORIA",
+        "id": "3fcc2825-c94a-41dd-9b2c-ff3693b83c12",
+        "maximumScore": null,
+        "minimumScore": null,
+        "modalityCodes": null,
+        "name": "Análise da documentação para matrícula e dos documentos específicos das vagas reservadas",
+        "order": 2,
+        "ownResultPublication": false,
+        "provesPriorityGroup": false,
+        "rotuloDesfavoravel": "Indeferido",
+        "rotuloFavoravel": "Deferido",
+        "scheduleEventId": "3e770252-31f2-46ea-96df-4c90bdc71573",
+        "unfavorableOutcomeEffect": null,
+        "videoOption": false,
+        "weight": null
+      },
+      {
+        "absenceEffect": "RESERVE_REMOVAL",
+        "classificatory": false,
+        "criteria": [],
+        "deliberationRule": null,
+        "eliminatory": true,
+        "evaluationsPerRegistration": null,
+        "forma": "DECISORIA",
+        "id": "18fd42c7-dfab-4506-b3b0-c6332fca5120",
+        "maximumScore": null,
+        "minimumScore": null,
+        "modalityCodes": [
+          "PPI"
+        ],
+        "name": "Verificação da veracidade da autodeclaração dos candidatos PPI",
+        "order": 3,
+        "ownResultPublication": true,
+        "provesPriorityGroup": false,
+        "rotuloDesfavoravel": "Indeferido",
+        "rotuloFavoravel": "Deferido",
+        "scheduleEventId": "9b6600e7-c404-42ba-a80c-65f54fca8e84",
+        "unfavorableOutcomeEffect": "RESERVE_REMOVAL",
+        "videoOption": false,
+        "weight": null
+      },
+      {
+        "absenceEffect": "RESERVE_REMOVAL",
+        "classificatory": false,
+        "criteria": [],
+        "deliberationRule": null,
+        "eliminatory": true,
+        "evaluationsPerRegistration": null,
+        "forma": "DECISORIA",
+        "id": "a4383351-2116-4709-b947-a0f47850c387",
+        "maximumScore": null,
+        "minimumScore": null,
+        "modalityCodes": [
+          "PcD"
+        ],
+        "name": "Verificação da elegibilidade dos candidatos às vagas reservadas para pessoas com deficiência",
+        "order": 4,
+        "ownResultPublication": false,
+        "provesPriorityGroup": false,
+        "rotuloDesfavoravel": "Não elegível",
+        "rotuloFavoravel": "Elegível",
+        "scheduleEventId": null,
+        "unfavorableOutcomeEffect": "RESERVE_REMOVAL",
+        "videoOption": false,
+        "weight": null
+      }
+    ],
+    "validity": null
+  },
+  "origem_das_secoes": {
+    "acesso-ao-curso": "Adaptado do Edital 154/2025 do Cefor/Ifes, itens 11",
+    "apresentacao": "Adaptado do Edital 154/2025 do Cefor/Ifes, preâmbulo",
+    "atendimento-pcd": "Adaptado do Edital 154/2025 do Cefor/Ifes, itens 8",
+    "certificado": "Adaptado do Edital 154/2025 do Cefor/Ifes, itens 12",
+    "classificacao": "Adaptado do Edital 154/2025 do Cefor/Ifes, itens 6",
+    "disposicoes-finais": "Adaptado do Edital 154/2025 do Cefor/Ifes, itens 13",
+    "informacoes-gerais": "Adaptado do Edital 154/2025 do Cefor/Ifes, itens 1 e 4",
+    "inscricao": "Adaptado do Edital 154/2025 do Cefor/Ifes, itens 5 e 6.5",
+    "matricula": "Adaptado do Edital 154/2025 do Cefor/Ifes, itens 10",
+    "publico-alvo": "Adaptado do Edital 154/2025 do Cefor/Ifes, itens 2",
+    "recursos": "Adaptado do Edital 154/2025 do Cefor/Ifes, itens 9",
+    "requisitos-gerais": "Adaptado do Edital 154/2025 do Cefor/Ifes, itens 3",
+    "verificacao-autodeclaracao": "Adaptado do Edital 154/2025 do Cefor/Ifes, itens 7"
+  },
+  "trechos": [
+    {
+      "elemento": "profiles/code=P01/name",
+      "especie": "substituir",
+      "motivo": "polo de apoio do Cefor no edital de referência; a Unidade põe os dela. Se ela reservar vagas a um público específico — como o Cefor reservou a professores da SECTI —, cada público precisa de um Perfil próprio",
+      "texto": "Polo Alegre"
+    },
+    {
+      "elemento": "profiles/code=P01/requirements",
+      "especie": "substituir",
+      "motivo": "exigência do Programa UnAC, financiado pelo Estado do Espírito Santo; não é regra do Ifes",
+      "texto": "Residir obrigatoriamente no estado do Espírito Santo."
+    },
+    {
+      "elemento": "profiles/code=P01/competitionModalities/code=PcD/normativeRule/foundation",
+      "especie": "instituicao",
+      "motivo": "a Política de Ações Afirmativas da Pós-Graduação é do Conselho Superior do Ifes; a revisão confere se continua vigente",
+      "texto": "Resolução do Conselho Superior do Ifes, CS nº 10/2017"
+    },
+    {
+      "elemento": "profiles/code=P01/competitionModalities/code=PPI/normativeRule/foundation",
+      "especie": "instituicao",
+      "motivo": "a Política de Ações Afirmativas da Pós-Graduação é do Conselho Superior do Ifes; a revisão confere se continua vigente",
+      "texto": "Resolução do Conselho Superior do Ifes, CS nº 10/2017"
+    },
+    {
+      "elemento": "profiles/code=P02/name",
+      "especie": "substituir",
+      "motivo": "polo de apoio do Cefor no edital de referência; a Unidade põe os dela. Se ela reservar vagas a um público específico — como o Cefor reservou a professores da SECTI —, cada público precisa de um Perfil próprio",
+      "texto": "Polo Castelo"
+    },
+    {
+      "elemento": "profiles/code=P02/requirements",
+      "especie": "substituir",
+      "motivo": "exigência do Programa UnAC, financiado pelo Estado do Espírito Santo; não é regra do Ifes",
+      "texto": "Residir obrigatoriamente no estado do Espírito Santo."
+    },
+    {
+      "elemento": "profiles/code=P02/competitionModalities/code=PcD/normativeRule/foundation",
+      "especie": "instituicao",
+      "motivo": "a Política de Ações Afirmativas da Pós-Graduação é do Conselho Superior do Ifes; a revisão confere se continua vigente",
+      "texto": "Resolução do Conselho Superior do Ifes, CS nº 10/2017"
+    },
+    {
+      "elemento": "profiles/code=P02/competitionModalities/code=PPI/normativeRule/foundation",
+      "especie": "instituicao",
+      "motivo": "a Política de Ações Afirmativas da Pós-Graduação é do Conselho Superior do Ifes; a revisão confere se continua vigente",
+      "texto": "Resolução do Conselho Superior do Ifes, CS nº 10/2017"
+    },
+    {
+      "elemento": "profiles/code=P03/name",
+      "especie": "substituir",
+      "motivo": "polo de apoio do Cefor no edital de referência; a Unidade põe os dela. Se ela reservar vagas a um público específico — como o Cefor reservou a professores da SECTI —, cada público precisa de um Perfil próprio",
+      "texto": "Polo Ecoporanga"
+    },
+    {
+      "elemento": "profiles/code=P03/requirements",
+      "especie": "substituir",
+      "motivo": "exigência do Programa UnAC, financiado pelo Estado do Espírito Santo; não é regra do Ifes",
+      "texto": "Residir obrigatoriamente no estado do Espírito Santo."
+    },
+    {
+      "elemento": "profiles/code=P03/competitionModalities/code=PcD/normativeRule/foundation",
+      "especie": "instituicao",
+      "motivo": "a Política de Ações Afirmativas da Pós-Graduação é do Conselho Superior do Ifes; a revisão confere se continua vigente",
+      "texto": "Resolução do Conselho Superior do Ifes, CS nº 10/2017"
+    },
+    {
+      "elemento": "profiles/code=P03/competitionModalities/code=PPI/normativeRule/foundation",
+      "especie": "instituicao",
+      "motivo": "a Política de Ações Afirmativas da Pós-Graduação é do Conselho Superior do Ifes; a revisão confere se continua vigente",
+      "texto": "Resolução do Conselho Superior do Ifes, CS nº 10/2017"
+    },
+    {
+      "elemento": "profiles/code=P04/name",
+      "especie": "substituir",
+      "motivo": "polo de apoio do Cefor no edital de referência; a Unidade põe os dela. Se ela reservar vagas a um público específico — como o Cefor reservou a professores da SECTI —, cada público precisa de um Perfil próprio",
+      "texto": "Polo Nova Venécia"
+    },
+    {
+      "elemento": "profiles/code=P04/requirements",
+      "especie": "substituir",
+      "motivo": "exigência do Programa UnAC, financiado pelo Estado do Espírito Santo; não é regra do Ifes",
+      "texto": "Residir obrigatoriamente no estado do Espírito Santo."
+    },
+    {
+      "elemento": "profiles/code=P04/competitionModalities/code=PcD/normativeRule/foundation",
+      "especie": "instituicao",
+      "motivo": "a Política de Ações Afirmativas da Pós-Graduação é do Conselho Superior do Ifes; a revisão confere se continua vigente",
+      "texto": "Resolução do Conselho Superior do Ifes, CS nº 10/2017"
+    },
+    {
+      "elemento": "profiles/code=P04/competitionModalities/code=PPI/normativeRule/foundation",
+      "especie": "instituicao",
+      "motivo": "a Política de Ações Afirmativas da Pós-Graduação é do Conselho Superior do Ifes; a revisão confere se continua vigente",
+      "texto": "Resolução do Conselho Superior do Ifes, CS nº 10/2017"
+    },
+    {
+      "elemento": "profiles/code=P05/name",
+      "especie": "substituir",
+      "motivo": "polo de apoio do Cefor no edital de referência; a Unidade põe os dela. Se ela reservar vagas a um público específico — como o Cefor reservou a professores da SECTI —, cada público precisa de um Perfil próprio",
+      "texto": "Polo Santa Leopoldina"
+    },
+    {
+      "elemento": "profiles/code=P05/requirements",
+      "especie": "substituir",
+      "motivo": "exigência do Programa UnAC, financiado pelo Estado do Espírito Santo; não é regra do Ifes",
+      "texto": "Residir obrigatoriamente no estado do Espírito Santo."
+    },
+    {
+      "elemento": "profiles/code=P05/competitionModalities/code=PcD/normativeRule/foundation",
+      "especie": "instituicao",
+      "motivo": "a Política de Ações Afirmativas da Pós-Graduação é do Conselho Superior do Ifes; a revisão confere se continua vigente",
+      "texto": "Resolução do Conselho Superior do Ifes, CS nº 10/2017"
+    },
+    {
+      "elemento": "profiles/code=P05/competitionModalities/code=PPI/normativeRule/foundation",
+      "especie": "instituicao",
+      "motivo": "a Política de Ações Afirmativas da Pós-Graduação é do Conselho Superior do Ifes; a revisão confere se continua vigente",
+      "texto": "Resolução do Conselho Superior do Ifes, CS nº 10/2017"
+    },
+    {
+      "elemento": "sections/key=apresentacao/content",
+      "especie": "substituir",
+      "motivo": "curso do Cefor no edital de referência",
+      "texto": "Especialização em Docência para Educação Profissional e Tecnológica"
+    },
+    {
+      "elemento": "sections/key=apresentacao/content",
+      "especie": "substituir",
+      "motivo": "programa estadual que financia a oferta do Cefor",
+      "texto": "Programa Universidade Aberta Capixaba (UnAC-Ifes), do Sistema UniversidadES"
+    },
+    {
+      "elemento": "sections/key=apresentacao/content",
+      "especie": "substituir",
+      "motivo": "mês de ingresso do edital de referência",
+      "texto": "fevereiro de 2026"
+    },
+    {
+      "elemento": "sections/key=informacoes-gerais/content",
+      "especie": "substituir",
+      "motivo": "programa estadual que financia a oferta do Cefor",
+      "texto": "Programa Universidade Aberta Capixaba (UnAC-Ifes)"
+    },
+    {
+      "elemento": "sections/key=informacoes-gerais/content",
+      "especie": "substituir",
+      "motivo": "e-mail do setor de seleção do Cefor",
+      "texto": "selecaoextensao.cefor@ifes.edu.br"
+    },
+    {
+      "elemento": "sections/key=informacoes-gerais/content",
+      "especie": "substituir",
+      "motivo": "WhatsApp do setor de seleção do Cefor",
+      "texto": "(27) 3198-0925"
+    },
+    {
+      "elemento": "sections/key=inscricao/content",
+      "especie": "substituir",
+      "motivo": "e-mail da Secretaria Acadêmica do Cefor",
+      "texto": "sa.cefor@ifes.edu.br"
+    },
+    {
+      "elemento": "sections/key=matricula/content",
+      "especie": "instituicao",
+      "motivo": "o sistema acadêmico é do Ifes, e serve a toda Unidade",
+      "texto": "Sistema Acadêmico do Ifes"
+    },
+    {
+      "elemento": "stages/name=Prova de Títulos (Histórico Profissional e Acadêmico)/criteria/id=45224117-c216-469b-b504-d6303aecb30a/name",
+      "especie": "substituir",
+      "motivo": "critério do barema que vem do Programa UnAC; a Unidade decide se pontua a residência",
+      "texto": "Residir no Município do Polo de apoio escolhido (Abrangência do Programa UnAC)"
+    },
+    {
+      "elemento": "documentRequirements/key=comprovante-de-residencia-no-estado-do-espirito-santo-em-nome-do-candidato/name",
+      "especie": "substituir",
+      "motivo": "exigência do Programa UnAC, que acompanha o requisito de residência",
+      "texto": "Comprovante de residência no estado do Espírito Santo"
+    }
+  ],
+  "verificacao": {
+    "etapas": {
+      "Análise da documentação para matrícula e dos documentos específicos das vagas reservadas": {
+        "classificatoria": false,
+        "eliminatoria": true
+      },
+      "Prova de Títulos (Histórico Profissional e Acadêmico)": {
+        "classificatoria": true,
+        "eliminatoria": false
+      },
+      "Verificação da elegibilidade dos candidatos às vagas reservadas para pessoas com deficiência": {
+        "ausencia": "RESERVE_REMOVAL",
+        "classificatoria": false,
+        "desfavoravel": "RESERVE_REMOVAL",
+        "eliminatoria": true,
+        "modalidades": [
+          "PcD"
+        ]
+      },
+      "Verificação da veracidade da autodeclaração dos candidatos PPI": {
+        "ausencia": "RESERVE_REMOVAL",
+        "classificatoria": false,
+        "desfavoravel": "RESERVE_REMOVAL",
+        "eliminatoria": true,
+        "modalidades": [
+          "PPI"
+        ]
+      }
+    },
+    "impedimentos_esperados": [],
+    "perfis": {
+      "P01": {
+        "cadastro": "UNLIMITED",
+        "clausula": "itens 4.1, 4.3, 6.1 a 6.4 e 11.2 do Edital 154/2025",
+        "convocacao": "PUBLICATION",
+        "corte": {
+          "continuacao": "ALLOWED",
+          "governa": "Análise da documentação para matrícula e dos documentos específicos das vagas reservadas",
+          "tipo": "FROM_VACANCY_TABLE"
+        },
+        "dentro_do_corte": [
+          "caio",
+          "bia",
+          "ana",
+          "duda"
+        ],
+        "efeito": "ordem decrescente da pontuação dos títulos, em cada lista; no empate, 1º a maior experiência profissional no perfil, 2º o mais idoso; o corte pelo quadro (25 de ampla, 2 PcD, 9 PPI) governa a análise documental; vaga reservada não preenchida vai à ampla",
+        "fatos": {
+          "ana": {
+            "EXPERIENCIA": 24,
+            "NASCIMENTO": "1990-03-01"
+          },
+          "bia": {
+            "EXPERIENCIA": 30,
+            "NASCIMENTO": "1995-03-01"
+          },
+          "caio": {
+            "EXPERIENCIA": 30,
+            "NASCIMENTO": "1980-03-01"
+          },
+          "duda": {
+            "EXPERIENCIA": 60,
+            "NASCIMENTO": "1970-03-01"
+          }
+        },
+        "forma": "PONTUACAO",
+        "notas": {
+          "ana": "80.00",
+          "bia": "80.00",
+          "caio": "80.00",
+          "duda": "70.00"
+        },
+        "ordem_esperada": [
+          "caio",
+          "bia",
+          "ana",
+          "duda"
+        ],
+        "quadro": {
+          "AMPLA": 25,
+          "PPI": 9,
+          "PcD": 2
+        },
+        "recurso": {
+          "admite": true,
+          "dias": 2
+        },
+        "reversao": "ON_BALANCE"
+      },
+      "P02": {
+        "cadastro": "UNLIMITED",
+        "clausula": "itens 4.1, 4.3, 6.1 a 6.4 e 11.2 do Edital 154/2025",
+        "convocacao": "PUBLICATION",
+        "corte": {
+          "continuacao": "ALLOWED",
+          "governa": "Análise da documentação para matrícula e dos documentos específicos das vagas reservadas",
+          "tipo": "FROM_VACANCY_TABLE"
+        },
+        "dentro_do_corte": [
+          "caio",
+          "bia",
+          "ana",
+          "duda"
+        ],
+        "efeito": "ordem decrescente da pontuação dos títulos, em cada lista; no empate, 1º a maior experiência profissional no perfil, 2º o mais idoso; o corte pelo quadro (25 de ampla, 2 PcD, 9 PPI) governa a análise documental; vaga reservada não preenchida vai à ampla",
+        "fatos": {
+          "ana": {
+            "EXPERIENCIA": 24,
+            "NASCIMENTO": "1990-03-01"
+          },
+          "bia": {
+            "EXPERIENCIA": 30,
+            "NASCIMENTO": "1995-03-01"
+          },
+          "caio": {
+            "EXPERIENCIA": 30,
+            "NASCIMENTO": "1980-03-01"
+          },
+          "duda": {
+            "EXPERIENCIA": 60,
+            "NASCIMENTO": "1970-03-01"
+          }
+        },
+        "forma": "PONTUACAO",
+        "notas": {
+          "ana": "80.00",
+          "bia": "80.00",
+          "caio": "80.00",
+          "duda": "70.00"
+        },
+        "ordem_esperada": [
+          "caio",
+          "bia",
+          "ana",
+          "duda"
+        ],
+        "quadro": {
+          "AMPLA": 25,
+          "PPI": 9,
+          "PcD": 2
+        },
+        "recurso": {
+          "admite": true,
+          "dias": 2
+        },
+        "reversao": "ON_BALANCE"
+      },
+      "P03": {
+        "cadastro": "UNLIMITED",
+        "clausula": "itens 4.1, 4.3, 6.1 a 6.4 e 11.2 do Edital 154/2025",
+        "convocacao": "PUBLICATION",
+        "corte": {
+          "continuacao": "ALLOWED",
+          "governa": "Análise da documentação para matrícula e dos documentos específicos das vagas reservadas",
+          "tipo": "FROM_VACANCY_TABLE"
+        },
+        "dentro_do_corte": [
+          "caio",
+          "bia",
+          "ana",
+          "duda"
+        ],
+        "efeito": "ordem decrescente da pontuação dos títulos, em cada lista; no empate, 1º a maior experiência profissional no perfil, 2º o mais idoso; o corte pelo quadro (25 de ampla, 2 PcD, 9 PPI) governa a análise documental; vaga reservada não preenchida vai à ampla",
+        "fatos": {
+          "ana": {
+            "EXPERIENCIA": 24,
+            "NASCIMENTO": "1990-03-01"
+          },
+          "bia": {
+            "EXPERIENCIA": 30,
+            "NASCIMENTO": "1995-03-01"
+          },
+          "caio": {
+            "EXPERIENCIA": 30,
+            "NASCIMENTO": "1980-03-01"
+          },
+          "duda": {
+            "EXPERIENCIA": 60,
+            "NASCIMENTO": "1970-03-01"
+          }
+        },
+        "forma": "PONTUACAO",
+        "notas": {
+          "ana": "80.00",
+          "bia": "80.00",
+          "caio": "80.00",
+          "duda": "70.00"
+        },
+        "ordem_esperada": [
+          "caio",
+          "bia",
+          "ana",
+          "duda"
+        ],
+        "quadro": {
+          "AMPLA": 25,
+          "PPI": 9,
+          "PcD": 2
+        },
+        "recurso": {
+          "admite": true,
+          "dias": 2
+        },
+        "reversao": "ON_BALANCE"
+      },
+      "P04": {
+        "cadastro": "UNLIMITED",
+        "clausula": "itens 4.1, 4.3, 6.1 a 6.4 e 11.2 do Edital 154/2025",
+        "convocacao": "PUBLICATION",
+        "corte": {
+          "continuacao": "ALLOWED",
+          "governa": "Análise da documentação para matrícula e dos documentos específicos das vagas reservadas",
+          "tipo": "FROM_VACANCY_TABLE"
+        },
+        "dentro_do_corte": [
+          "caio",
+          "bia",
+          "ana",
+          "duda"
+        ],
+        "efeito": "ordem decrescente da pontuação dos títulos, em cada lista; no empate, 1º a maior experiência profissional no perfil, 2º o mais idoso; o corte pelo quadro (25 de ampla, 2 PcD, 9 PPI) governa a análise documental; vaga reservada não preenchida vai à ampla",
+        "fatos": {
+          "ana": {
+            "EXPERIENCIA": 24,
+            "NASCIMENTO": "1990-03-01"
+          },
+          "bia": {
+            "EXPERIENCIA": 30,
+            "NASCIMENTO": "1995-03-01"
+          },
+          "caio": {
+            "EXPERIENCIA": 30,
+            "NASCIMENTO": "1980-03-01"
+          },
+          "duda": {
+            "EXPERIENCIA": 60,
+            "NASCIMENTO": "1970-03-01"
+          }
+        },
+        "forma": "PONTUACAO",
+        "notas": {
+          "ana": "80.00",
+          "bia": "80.00",
+          "caio": "80.00",
+          "duda": "70.00"
+        },
+        "ordem_esperada": [
+          "caio",
+          "bia",
+          "ana",
+          "duda"
+        ],
+        "quadro": {
+          "AMPLA": 25,
+          "PPI": 9,
+          "PcD": 2
+        },
+        "recurso": {
+          "admite": true,
+          "dias": 2
+        },
+        "reversao": "ON_BALANCE"
+      },
+      "P05": {
+        "cadastro": "UNLIMITED",
+        "clausula": "itens 4.1, 4.3, 6.1 a 6.4 e 11.2 do Edital 154/2025",
+        "convocacao": "PUBLICATION",
+        "corte": {
+          "continuacao": "ALLOWED",
+          "governa": "Análise da documentação para matrícula e dos documentos específicos das vagas reservadas",
+          "tipo": "FROM_VACANCY_TABLE"
+        },
+        "dentro_do_corte": [
+          "caio",
+          "bia",
+          "ana",
+          "duda"
+        ],
+        "efeito": "ordem decrescente da pontuação dos títulos, em cada lista; no empate, 1º a maior experiência profissional no perfil, 2º o mais idoso; o corte pelo quadro (25 de ampla, 2 PcD, 9 PPI) governa a análise documental; vaga reservada não preenchida vai à ampla",
+        "fatos": {
+          "ana": {
+            "EXPERIENCIA": 24,
+            "NASCIMENTO": "1990-03-01"
+          },
+          "bia": {
+            "EXPERIENCIA": 30,
+            "NASCIMENTO": "1995-03-01"
+          },
+          "caio": {
+            "EXPERIENCIA": 30,
+            "NASCIMENTO": "1980-03-01"
+          },
+          "duda": {
+            "EXPERIENCIA": 60,
+            "NASCIMENTO": "1970-03-01"
+          }
+        },
+        "forma": "PONTUACAO",
+        "notas": {
+          "ana": "80.00",
+          "bia": "80.00",
+          "caio": "80.00",
+          "duda": "70.00"
+        },
+        "ordem_esperada": [
+          "caio",
+          "bia",
+          "ana",
+          "duda"
+        ],
+        "quadro": {
+          "AMPLA": 25,
+          "PPI": 9,
+          "PcD": 2
+        },
+        "recurso": {
+          "admite": true,
+          "dias": 2
+        },
+        "reversao": "ON_BALANCE"
+      }
+    }
+  }
+}
