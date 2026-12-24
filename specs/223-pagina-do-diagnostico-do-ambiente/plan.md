@@ -7,8 +7,8 @@
 [`222`](../222-diagnostico-do-ambiente/spec.md) e o
 [protótipo revisto](../../doc/auditoria-prontidao-para-producao-2026-12-24/prototipo/diagnostico-do-ambiente.html).
 
-**Este plano não foi executado.** A proposta é apresentada ao usuário antes de qualquer código, e
-depende da `222`, que também espera aprovação.
+**Executado em 24/12/2026**, sobre a `222` implementada. O que saiu diferente está em
+[verificacao.md](verificacao.md).
 
 ## Summary
 
@@ -213,7 +213,6 @@ merge**: fica registrado em `verificacao.md`, com data.
 | Risco | O que acontece | Como se reduz |
 |---|---|---|
 | A `222` muda antes de ser implementada | os nomes do veredito e das situações, ou o catálogo, mudam | esta feature não repete nenhum deles: lê. O que cita é por nome de coisa, e a tabela de casos é a da `222` |
-| A resposta da `Q-PAG-1` é (b) | os degraus três e quatro passam ao catálogo | D-004 diz o que muda: a tabela dos degraus vai ao contrato da `222`, e um requisito cai |
 | A mensagem institucional cai no lixo eletrônico | o quarto degrau fica em atenção em toda instalação | é achado legítimo, para o setor de correio; o roteiro C o registra |
 | O pedido de 30 segundos encontra um proxy com limite menor | a página dá erro, e a execução termina sozinha | o manual já fixa 130 s no proxy; o roteiro C mede; a execução fica registrada e aparece ao recarregar |
 | A contagem do lote de PDF/A conflita no merge | o texto que diz "dezesseis" fica errado | D-010: o número se acerta no merge, e não na spec |

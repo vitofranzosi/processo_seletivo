@@ -9,8 +9,9 @@
 [auditoria de prontidão para produção](../../doc/auditoria-prontidao-para-producao-2026-12-24.md), os
 dois de 24/12/2026, e do
 [protótipo revisto](../../doc/auditoria-prontidao-para-producao-2026-12-24/prototipo/diagnostico-do-ambiente.html).
-**Nada foi implementado.** O que esta spec fixou além do parecer está na seção "Assumptions", marcado
-como proposta, e o que só o usuário responde está em "Perguntas ao usuário".
+**Implementada em 24/12/2026.** As quatro perguntas de "Perguntas ao usuário" e os números de "Limites
+desta spec" foram confirmados pelo usuário no mesmo dia, depois da implementação. O que mais a spec
+fixou além do parecer está na seção "Assumptions".
 
 **Input**: a segunda das duas specs aprovadas em 24/12/2026. A primeira, a
 [`222`](../222-diagnostico-do-ambiente/spec.md), é o núcleo: verificações só de leitura, veredito,
@@ -89,6 +90,11 @@ Decisões do usuário no parecer sobre a auditoria, no que toca esta spec:
 - **Sem Edital fictício em produção.** O certame inteiro se ensaia só em homologação.
 - **Lugar no roteiro.** A interface pertence à preparação para a entrada em produção. O núcleo vem
   antes por dependência técnica, e não por prioridade.
+
+Depois da implementação, no mesmo dia, o usuário confirmou:
+
+- **As alternativas (a) da `Q-PAG-1` à `Q-PAG-4`**, como foram implementadas.
+- **Os números de "Limites desta spec"**.
 
 ---
 
@@ -551,14 +557,14 @@ certo, e limitada.
 
 ### Limites desta spec
 
-**Proposta, à espera de confirmação.** O parecer aprovou os mecanismos; os números são desta spec.
+**Confirmados pelo usuário em 24/12/2026.** O parecer aprovou os mecanismos; os números são desta spec.
 
-| O quê | Valor proposto | De onde vem |
+| O quê | Valor | De onde vem |
 |---|---|---|
 | Intervalo mínimo entre verificações pedidas pela página | 5 minutos, para o sistema inteiro | o ritmo da verificação contínua da `222` |
 | Limite de mensagens de teste | 3 por hora, para o sistema inteiro | a auditoria, §8.3 |
 | Validade de um teste | 7 dias | a auditoria, §8.3, e o pedido desta spec |
-| Tempo-limite do envio da mensagem de teste | 10 segundos | o dobro do limite de uma verificação da `222` |
+| Tempo-limite do envio da mensagem de teste | 10 segundos, por resposta do servidor de correio | o dobro do limite de uma verificação da `222` |
 | Tamanho do histórico | 20 fatos, dos últimos 90 dias | a retenção do registro da `222` |
 | Retenção do registro das mensagens de teste | 90 dias | a retenção do registro da `222` |
 
@@ -636,14 +642,14 @@ certo, e limitada.
 2. **Gera pendência para Minhas atividades?** Não. O ambiente comprometido chega à operação pelo
    monitor externo, que é da `222`, e quem o resolve não é usuário do GPS. A mensagem de teste sem
    recebimento informado aparece na própria página, e não vira cobrança. Nenhuma linha entra na
-   matriz de cobertura. É proposta: ver `Q-PAG-3`.
+   matriz de cobertura. Confirmado na `Q-PAG-3`.
 3. **Altera um fluxo existente?** Sim, um. A barra de quem é Administrador institucional ganha o
    item "Diagnóstico do ambiente", ao lado de "Unidades" e de "Assistente do Edital". Nenhuma outra
    tela muda, e nenhum outro papel nota diferença.
 4. **Muda tutorial ou ajuda contextual?** Não. O Guia do GPS não traz tutorial das páginas do
    Administrador institucional, e esta não entra nele: a página diz, nela mesma, o que cada coisa
    prova e o que ela não verifica. Ela entra nas **Novidades do GPS**, com uma nota dirigida a quem
-   tem a permissão. É proposta: ver `Q-PAG-2`.
+   tem a permissão. Confirmado na `Q-PAG-2`.
 5. **Pede procedimento novo?** Sim, três, registrados no quickstart e no manual de implantação:
    - registrar a autorização expressa da permissão nova antes do deploy (`FR-12501`);
    - depois de cada ativação, abrir a página, pedir a verificação completa, enviar a mensagem de
@@ -673,11 +679,11 @@ certo, e limitada.
 
 ## Perguntas ao usuário
 
-São as que mudam o desenho. As saídas possíveis estão em cada uma; a spec segue a marcada como
-proposta até a resposta.
+**Respondidas em 24/12/2026: a alternativa (a) nas quatro.** São as que mudavam o desenho; as outras
+saídas ficam registradas, com o custo de cada uma.
 
 - **`Q-PAG-1` — A mensagem de teste pesa no veredito?**
-  - **(a) Não pesa — proposta.** Os degraus três e quatro aparecem na página e no relatório, com a
+  - **(a) Não pesa — confirmada.** Os degraus três e quatro aparecem na página e no relatório, com a
     frase de que o veredito não os considera, e uma falha deles aparece junto do veredito
     (`FR-12536`). A `222` não muda. O custo: um correio que conecta e recusa mensagem pode conviver
     com o veredito "pronto" até haver pedido de código real.
@@ -688,15 +694,15 @@ proposta até a resposta.
   - **(c) Entra como crítica.** Sem teste semanal, o veredito é "não comprovado" e o endereço de
     monitoramento passa a alertar. Não se recomenda.
 - **`Q-PAG-2` — A página entra no Guia do GPS?**
-  - **(a) Não, e ganha nota nas Novidades — proposta.** É como estão "Unidades" e "Assistente do
+  - **(a) Não, e ganha nota nas Novidades — confirmada.** É como estão "Unidades" e "Assistente do
     Edital".
   - **(b) Ganha um tutorial**, o primeiro do papel Administrador institucional.
 - **`Q-PAG-3` — O ambiente comprometido vira pendência em Minhas atividades?**
-  - **(a) Não — proposta.** O alerta é do monitor externo, e quem resolve é a infraestrutura.
+  - **(a) Não — confirmada.** O alerta é do monitor externo, e quem resolve é a infraestrutura.
   - **(b) Sim, para o Administrador institucional.** Pede natureza nova na derivação e linha na
     matriz de cobertura, e faz a página inicial depender da leitura do diagnóstico.
 - **`Q-PAG-4` — O relatório nomeia quem o gerou?**
-  - **(a) Sim, e só essa pessoa — proposta.** Um anexo de checklist diz quem o emitiu. Quem pediu
+  - **(a) Sim, e só essa pessoa — confirmada.** Um anexo de checklist diz quem o emitiu. Quem pediu
     cada verificação e quem informou o recebimento constam como "pessoa", sem nome.
   - **(b) Ninguém é nomeado.** O relatório fica sem dado pessoal algum, e a autoria se lê na trilha.
 
@@ -704,10 +710,9 @@ proposta até a resposta.
 
 ## Assumptions
 
-- **Os números da seção "Limites desta spec" são proposta.**
 - **A `222` é implementada antes.** Esta feature não tem como existir sem a leitura consolidada, a
   execução com origem e autor e o catálogo com os textos. Os nomes do veredito e das situações são
-  os da `222`, que ainda esperam confirmação: se mudarem lá, mudam aqui sem outra decisão.
+  os da `222`: se mudarem lá, mudam aqui sem outra decisão.
 - **A ordem dos grupos é a da saída do comando da `222`**, e não a do protótipo, que punha as
   rotinas e o correio antes. Quem está com a página aberta e fala com quem está no terminal lê as
   duas na mesma ordem. O que pede ação já está no alto, no veredito e nas capacidades.

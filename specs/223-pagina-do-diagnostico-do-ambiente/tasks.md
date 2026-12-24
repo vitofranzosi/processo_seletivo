@@ -59,7 +59,7 @@ que são de pessoa.
   (FR-12504).
 - [x] T016 `app/domain/limites.py`: o intervalo de 5 minutos, o limite de 3 por hora, a validade de
   7 dias, o tempo-limite de 10 segundos, os 20 fatos e os 90 dias, como constantes, com o
-  comentário de que são proposta até a confirmação (FR-12527, FR-12540, FR-12546, FR-12557).
+  comentário de que foram confirmados pelo usuário (FR-12527, FR-12540, FR-12546, FR-12557).
 
 ## Fase 3 — História 1: a leitura (P1)
 

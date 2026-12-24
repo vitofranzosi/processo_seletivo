@@ -4,9 +4,8 @@
 variável de ambiente é o limite que alguém afrouxa quando ele incomoda. O ajuste que a operação
 pedir entra por mudança revisada, e a tabela da spec muda no mesmo commit.
 
-**São proposta, à espera de confirmação.** O parecer de 24/12/2026 aprovou os mecanismos — o
-intervalo, o limite contado, a validade —, e os números são da spec da `223`. Os da `222` foram
-confirmados; estes, ainda não.
+**Confirmados pelo usuário em 24/12/2026.** O parecer de 24/12/2026 aprovou os mecanismos — o
+intervalo, o limite contado, a validade —, e os números são da spec da `223`.
 """
 
 from datetime import timedelta

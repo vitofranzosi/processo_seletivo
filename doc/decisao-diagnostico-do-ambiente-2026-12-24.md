@@ -179,11 +179,12 @@ A tela é insumo da spec da interface, e não parte da `222`.
 ## 8. A spec da interface, e o que ela propôs além do parecer
 
 A segunda spec é a [`223`](../specs/223-pagina-do-diagnostico-do-ambiente/spec.md), especificada,
-planejada e com tarefas no mesmo dia, sem código. Ela lê o que a `222` calcula e acrescenta três
+planejada, com tarefas e implementada no mesmo dia. Ela lê o que a `222` calcula e acrescenta três
 gestos: pedir a verificação completa, enviar a mensagem de teste e baixar o relatório. A `FR-084`
 da `010` foi revisada com ela, para a décima terceira situação de mensagem.
 
-**Quatro perguntas esperam o usuário**, com as saídas na seção "Perguntas ao usuário" da spec:
+**Quatro perguntas, e o usuário confirmou a proposta de cada uma em 24/12/2026**, com os limites
+da spec. As saídas estão na seção "Perguntas ao usuário" da spec:
 
 - `Q-PAG-1` — a mensagem de teste pesa no veredito? A proposta é que não, e a resposta contrária
   mexe no catálogo da `222`;

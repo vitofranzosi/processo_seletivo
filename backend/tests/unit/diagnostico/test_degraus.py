@@ -109,7 +109,7 @@ def test_os_valores_fechados_sao_os_do_contrato():
 
 
 def test_os_limites_sao_os_da_spec():
-    """A tabela "Limites desta spec": proposta, à espera de confirmação — e é o que o código usa."""
+    """A tabela "Limites desta spec", confirmada pelo usuário em 24/12/2026."""
     assert limites.INTERVALO_ENTRE_VERIFICACOES == timedelta(minutes=5)
     assert (limites.MENSAGENS_POR_JANELA, limites.JANELA_DAS_MENSAGENS) == (3, timedelta(hours=1))
     assert limites.VALIDADE_DO_TESTE == timedelta(days=7)

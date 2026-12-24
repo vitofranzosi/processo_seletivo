@@ -1,8 +1,8 @@
 # Verificação — 223
 
 O que foi de fato executado em 24/12/2026, com o resultado como saiu, e o que **não** foi. A
-implementação seguiu as alternativas marcadas como proposta na spec: as respostas às `Q-PAG-1` a
-`Q-PAG-4` e os números de "Limites desta spec" continuam à espera do usuário.
+implementação seguiu as alternativas marcadas como proposta na spec, e o usuário as confirmou no
+mesmo dia, com os números de "Limites desta spec".
 
 ## 1. O que foi executado
 
@@ -122,7 +122,7 @@ Durante a implementação, antes da revisão, os testes acusaram um defeito que 
 servidor recusando a conta, o envio deixava a conexão aberta. `_despachar` passou a fechá-la em toda
 saída.
 
-## 6. O que ficou como proposta, sem resposta do usuário
+## 6. O que o usuário confirmou depois, e o que segue sem resposta
 
 | O quê | O que foi implementado |
 |---|---|
@@ -131,11 +131,13 @@ saída.
 | `Q-PAG-3` — ambiente comprometido vira pendência em Minhas atividades? | **não** (alternativa a) |
 | `Q-PAG-4` — o relatório nomeia quem o gerou? | **sim, e só essa pessoa** |
 | Os números de "Limites desta spec" | 5 minutos entre pedidos; 3 mensagens por hora; 7 dias de validade; 10 segundos por resposta do servidor de correio; 20 fatos em 90 dias; retenção de 90 dias — em `diagnostico/domain/limites.py` |
+
+**Confirmado em 24/12/2026** tudo o que está acima. Seguem sem resposta:
+
+| O quê | Estado |
+|---|---|
 | O sétimo critério de GO-LIVE — quem responde por cada evidência | sem resposta; o manual e o checklist o pedem em branco |
 | A dependência das capacidades (T098 da `222`) | segue a proposta da `222` |
-
-**Se a `Q-PAG-1` for respondida com a alternativa (b)**, o que muda está em `research.md`, D-004: a
-tabela da `FR-12535` passa ao catálogo da `222`, e `pagina._degraus` deixa de ter situação própria.
 
 ## 7. O que não pôde ser verificado fora de um servidor
 

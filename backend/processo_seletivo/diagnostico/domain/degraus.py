@@ -4,7 +4,7 @@ Os cinco degraus do parecer de 24/12/2026 são: configurado; conexão e autentic
 pelo servidor; recebimento confirmado; e entrada do candidato concluída. O primeiro, o segundo e o
 quinto são verificações da `222`. **O terceiro e o quarto são a mensagem de teste, e moram aqui**:
 dependem de um gesto de pessoa, e por isso não entram no catálogo, no veredito nem nas capacidades
-(FR-12536; é a alternativa proposta da `Q-PAG-1`).
+(FR-12536, `Q-PAG-1`).
 
 **Vale a mensagem mais recente, e não a melhor.** Um teste aceito na segunda e um recusado na
 quarta dão falha: é o estado de agora.

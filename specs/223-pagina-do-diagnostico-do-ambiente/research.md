@@ -57,7 +57,8 @@ dela, com teste por tabela de casos.
 
 **Decisão.** A mensagem de teste e o recebimento não são verificações do catálogo da `222`. Eles
 aparecem nos degraus, com situação própria, e não entram no veredito nem nas capacidades. A página
-o diz, e mostra a falha deles junto do veredito. **É a alternativa (a) da `Q-PAG-1`, e é proposta.**
+o diz, e mostra a falha deles junto do veredito. **É a alternativa (a) da `Q-PAG-1`, confirmada em
+24/12/2026.**
 
 **Por quê.** O veredito é lido pelo monitor externo de cinco em cinco minutos. Uma evidência que
 depende de gesto de pessoa e vence em sete dias faria o veredito oscilar pelo calendário de quem
@@ -251,7 +252,8 @@ da confirmação, e tem limite contado. Nenhum ato do certame a dispara.
 
 **Decisão.** A página não ganha tutorial no Guia do GPS nem natureza em Minhas atividades. Ganha
 uma nota nas Novidades, dirigida a quem tem a permissão, escrita na implementação pela curadoria do
-projeto. **São as alternativas (a) da `Q-PAG-2` e da `Q-PAG-3`, e são proposta.**
+projeto. **São as alternativas (a) da `Q-PAG-2` e da `Q-PAG-3`, confirmadas em
+24/12/2026.**
 
 **Por quê.** O Guia não traz tutorial das páginas vizinhas do mesmo papel. Uma pendência em Minhas
 atividades faria a página inicial de uma pessoa depender da leitura do diagnóstico, e é o monitor

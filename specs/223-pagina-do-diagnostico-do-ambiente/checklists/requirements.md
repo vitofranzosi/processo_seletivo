@@ -32,7 +32,7 @@
 
 ## Notes
 
-- **Nenhum marcador de esclarecimento, e quatro perguntas abertas.** O parecer de 24/12/2026 decidiu
+- **Nenhum marcador de esclarecimento, e quatro perguntas, respondidas em 24/12/2026.** O parecer de 24/12/2026 decidiu
   o que a página é. O que ele não disse e muda o desenho está na seção "Perguntas ao usuário", com
   as saídas e a proposta que a spec segue até a resposta. A mais importante é a `Q-PAG-1`: se a
   mensagem de teste pesa no veredito, o que mexeria na `222`.

@@ -296,7 +296,7 @@ verificação que só roda na completa e nunca rodou entra como "não verificado
 página, que por isso pode ser "não comprovado" com a contínua dizendo "pronto" no `/diagnostico`. O
 relatório em PDF/A é o **décimo sétimo** exemplar do lote do veraPDF. Os números da página (5 minutos
 entre pedidos, 3 mensagens por hora, 7 dias de validade) e as respostas às `Q-PAG-1` a `Q-PAG-4` são
-proposta à espera do usuário (`diagnostico/domain/limites.py`).
+confirmados pelo usuário em 24/12/2026 (`diagnostico/domain/limites.py`).
 
 **O vencimento não prova que a pessoa deixou de atender (211).** O lote do não atendimento só alcança
 quem devia algo **pelo GPS** nesta chamada e nada enviou; o registro um a um é recusado a quem respondeu,
