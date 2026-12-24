@@ -122,7 +122,7 @@
   {
     "elemento": "sections/key=verificacao-autodeclaracao/content",
     "de": "deverão entregar toda a documentação prevista nos itens 5.2 e 6 no momento da inscrição.",
-    "para": "deverão entregar, no momento da inscrição, além dos documentos da seção “Quais documentos enviar?”:\n\nI. Declaração de sua respectiva comunidade sobre sua condição de pertencimento étnico;\n\nII. Declaração da Fundação Nacional do Índio (Funai) de que o estudante indígena reside em comunidade indígena, ou comprovante de residência em comunidade indígena.",
+    "para": "deverão entregar, no momento da inscrição, além dos documentos da seção “Quais documentos enviar?”:\n\nI. Declaração de sua respectiva comunidade sobre sua condição de pertencimento étnico;\n\nII. Declaração da Fundação Nacional dos Povos Indígenas (Funai) de que o estudante indígena reside em comunidade indígena, ou comprovante de residência em comunidade indígena.",
     "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem; sem os nomes, o candidato era indeferido por documento que o edital não dizia qual"
   },
   {
@@ -130,5 +130,155 @@
     "de": "II. Não apresentar os documentos exigidos conforme item 5.4, alínea “i”;",
     "para": "II. Não apresentar os documentos relacionados acima;",
     "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=apresentacao/content",
+    "de": "do Sistema UniversidadES, oferecidos na",
+    "para": "do Sistema UniversidadES, oferecido na",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=informacoes-gerais/content",
+    "de": "no Curso Pós-graduação Especialização",
+    "para": "no Curso de Pós-graduação Especialização",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=informacoes-gerais/content",
+    "de": "Sistema UniversidadeES",
+    "para": "Sistema UniversidadES",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=informacoes-gerais/content",
+    "de": "A modalidade de ensino no qual",
+    "para": "A modalidade de ensino na qual",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=informacoes-gerais/content",
+    "de": "Para este edital será oferecido um total de 200 (duzentas) vagas, distribuídas em 5 (cinco) polos,",
+    "para": "As vagas deste edital são distribuídas em 5 (cinco) polos,",
+    "motivo": "contradiz: o quadro do modelo soma 180 vagas desde que a reserva da SECTI saiu (M4-1, decidida em 21/12); o total quem dá é a tabela de vagas"
+  },
+  {
+    "elemento": "sections/key=informacoes-gerais/content",
+    "de": "Pós- Graduação",
+    "para": "Pós-Graduação",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=informacoes-gerais/content",
+    "de": "de reserva de vagas a que pretende concorrer",
+    "para": "de reserva de vagas a que pretendem concorrer",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=requisitos-gerais/content",
+    "de": "no estado do Espírito Santo\n",
+    "para": "no estado do Espírito Santo.\n",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "No ato de inscrição, após realizar o preenchimento do formulário de inscrição e anexado os documentos obrigatórios, o candidato deverá clicar em confirmar inscrição, localizado no final do formulário, para efetivar sua inscrição.\n\nApós clicar em “confirmar inscrição”, o candidato deverá clicar em “imprimir comprovante de inscrição”, depois clicar em imprimir e salvar o comprovante em seu computador.",
+    "para": "No ato de inscrição, depois de preencher o formulário e anexar os documentos no campo específico de cada um, o candidato deverá enviar a inscrição para efetivá-la, e poderá então salvar o comprovante de inscrição.",
+    "motivo": "contradiz: no GPS a pessoa entra com um código enviado ao e-mail, põe cada documento no campo dele e envia a inscrição; a redação é a do modelo sem reserva, aprovada em 21/12"
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "incorreto e/ou incompletos dos dados",
+    "para": "incorreto e/ou incompleto dos dados",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "ao preenchimento do requerimento;",
+    "para": "ao preenchimento do requerimento.",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "Poderão ser aceitos, para",
+    "para": "Poderá ser aceita, para",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=atendimento-pcd/content",
+    "de": "apresentando se sob",
+    "para": "apresentando-se sob",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=atendimento-pcd/content",
+    "de": "menor que 60o;",
+    "para": "menor que 60°;",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=classificacao/content",
+    "de": "no mesmo arquivo que contém a documentação exigida na seção “Quais documentos enviar?”.",
+    "para": "no campo da Ficha de Avaliação.",
+    "motivo": "contradiz: no GPS cada documento vai no campo dele, e a ficha com os comprovantes tem o seu"
+  },
+  {
+    "elemento": "sections/key=classificacao/content",
+    "de": "atuação na função pleiteada;\n",
+    "para": "atuação na função pleiteada.\n",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=classificacao/content",
+    "de": "à Lei 10741/2003",
+    "para": "à Lei nº 10.741/2003",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=verificacao-autodeclaracao/content",
+    "de": "\n\ndos candidatos autodeclarados pretos ou pardos",
+    "para": "\n\nDos candidatos autodeclarados pretos ou pardos",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=verificacao-autodeclaracao/content",
+    "de": "habilitá- la",
+    "para": "habilitá-la",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=verificacao-autodeclaracao/content",
+    "de": "da ocorrência, ficando evidenciado",
+    "para": "da ocorrência. Ficando evidenciado",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=acesso-ao-curso/content",
+    "de": "Será enviado email com",
+    "para": "Será enviado e-mail com",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=acesso-ao-curso/content",
+    "de": "até 1(um) dia",
+    "para": "até 1 (um) dia",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=acesso-ao-curso/content",
+    "de": "04 (cinco) dias",
+    "para": "05 (cinco) dias",
+    "motivo": "redação: o número e o extenso divergiam; vale o extenso, que é também o prazo do 28/2026"
+  },
+  {
+    "elemento": "sections/key=acesso-ao-curso/content",
+    "de": "o e- mail com",
+    "para": "o e-mail com",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "documentRequirements/key=certidao-de-nascimento-ou-casamento-ou-certidao-de-averbacao/instructions",
+    "de": "fica obrigatório a apresentação",
+    "para": "fica obrigatória a apresentação",
+    "motivo": "redação: erro de digitação ou de cópia"
   }
 ]

@@ -195,13 +195,13 @@ INGRESSO_POR_SORTEIO_SEM_RESERVA = ModeloDeReferencia(
         VersaoDeReferencia(
             numero=3,
             lancada_em=date(2026, 12, 24),
-            resumo_do_conteudo="d057037a1e228aae645f1e185b7e729bf5c5cff7392401d40969f706a529d075",
-            resumo_do_arquivo="547c832e507a0de63e0de397728d3bbe75e3650506933dff6f75aa38a3d4e59c",
+            resumo_do_conteudo="c1181b6a866b1fd99fd7289da4dd720e28b919eb7f09c0dfe25deee4ea40d9d1",
+            resumo_do_arquivo="9e749bc4d3558f98331d29f4f2f3d06fccd825dafc1e0111fc67640ea98117e6",
             revisao_de_dominio=RevisaoDeDominio(
                 quem=_PROPOSTA_DE_24_12,
                 papel=_PAPEL_DA_217,
                 quando=date(2026, 12, 24),
-                o_que=f"{_REGISTRO_DA_217} (AT-7 e AT-10)",
+                o_que=f"{_REGISTRO_DA_217} (AT-7, AT-10 e AT-12)",
             ),
             conferencia=(
                 ("alistamento militar só de candidatos do sexo masculino", _CONFIRMADA),
@@ -277,13 +277,13 @@ CHAMADA_PUBLICA_POR_SORTEIO = ModeloDeReferencia(
         VersaoDeReferencia(
             numero=3,
             lancada_em=date(2026, 12, 24),
-            resumo_do_conteudo="fa09c95fb9055cf92e41e15fb34ac82d0e8e87ee54a8bb1de0d207a7d268909e",
-            resumo_do_arquivo="a6d3878395f00062a8d5a51fc3dbcb5a169f5aaee1139c46d6d5042bedddd1c1",
+            resumo_do_conteudo="f07b4113a96e273eafc430e2fa14ffab3b2250dbb98d8a30f40daa0a2a5977bd",
+            resumo_do_arquivo="4933d0dd7dbf98defacd7cf7446e140783431fa91d196d0c1695d0d917c1ee25",
             revisao_de_dominio=RevisaoDeDominio(
                 quem=_PROPOSTA_DE_24_12,
                 papel=_PAPEL_DA_217,
                 quando=date(2026, 12, 24),
-                o_que=f"{_REGISTRO_DA_217} (AT-10)",
+                o_que=f"{_REGISTRO_DA_217} (AT-10 e AT-12)",
             ),
             conferencia=(
                 (
@@ -368,13 +368,13 @@ INGRESSO_POR_SORTEIO_COM_RESERVA = ModeloDeReferencia(
         VersaoDeReferencia(
             numero=3,
             lancada_em=date(2026, 12, 24),
-            resumo_do_conteudo="efc2ae526a1927584c7cf233bf523f7d8dce5769874a3926fd700ec1ab469a4e",
-            resumo_do_arquivo="1f9c38902f7cc41e6988cb2e2f47115824be2f58f146a17e007f0bd35254ddab",
+            resumo_do_conteudo="8fd4f499136f6b6acf1fc7590adfa0b762c6734dd40af5d526570703e9864eaa",
+            resumo_do_arquivo="fb1998351b5bb4b5dae709a7cb5939e69fb843548d609320a0c14658ff0927e4",
             revisao_de_dominio=RevisaoDeDominio(
                 quem=_PROPOSTA_DE_24_12,
                 papel=_PAPEL_DA_217,
                 quando=date(2026, 12, 24),
-                o_que=f"{_REGISTRO_DA_217} (AT-7, AT-8, AT-10 e AT-11)",
+                o_que=f"{_REGISTRO_DA_217} (AT-7, AT-8 e AT-10 a AT-13)",
             ),
             conferencia=(
                 ("alistamento militar e documentos só de indígenas", _CONFIRMADA),
@@ -478,13 +478,13 @@ BOLSISTA_POR_CARTA_E_ENTREVISTA = ModeloDeReferencia(
         VersaoDeReferencia(
             numero=4,
             lancada_em=date(2026, 12, 24),
-            resumo_do_conteudo="0503c1d5d4b018a141cde1dbd360422376f8f161b60edb4528144ac803c35027",
-            resumo_do_arquivo="7ca466bfc83fd95f998079e1547369258c162098e95b9795037ea456119a5d2d",
+            resumo_do_conteudo="babf604e6ed69ea9eccb6b35e5d84c52191489a62669816181efb17ec9da4c2c",
+            resumo_do_arquivo="452baa117a52db4c6266e55711965f9893e33f840562e26784e7343a96893470",
             revisao_de_dominio=RevisaoDeDominio(
                 quem=_PROPOSTA_DE_24_12,
                 papel=_PAPEL_DA_217,
                 quando=date(2026, 12, 24),
-                o_que=f"{_REGISTRO_DA_217} (AT-10)",
+                o_que=f"{_REGISTRO_DA_217} (AT-10, AT-12 e AT-13)",
             ),
             conferencia=(
                 ("carta de apresentação não pontuada", _CONFIRMADA),
@@ -572,13 +572,13 @@ INGRESSO_POR_TITULOS_COM_RESERVA = ModeloDeReferencia(
         VersaoDeReferencia(
             numero=3,
             lancada_em=date(2026, 12, 24),
-            resumo_do_conteudo="eefc2b5b9745afd064e875baa4fd91278da3686140f9e7b0f9c370e68c444770",
-            resumo_do_arquivo="c2029d765058c7011984a8ace6a5b5806ab5f2f0dda2b6c54d505515055100e4",
+            resumo_do_conteudo="f8b5bc16876ed3ff580f28e97087ad0c4fdd7cabb5a07e8a8e475dd184cd6360",
+            resumo_do_arquivo="ac3bb729c29477f7cbb4f598a1126367f22ad2c2a368a55df7a30c1ab5802b6a",
             revisao_de_dominio=RevisaoDeDominio(
                 quem=_PROPOSTA_DE_24_12,
                 papel=_PAPEL_DA_217,
                 quando=date(2026, 12, 24),
-                o_que=f"{_REGISTRO_DA_217} (AT-9 a AT-11)",
+                o_que=f"{_REGISTRO_DA_217} (AT-9 a AT-13)",
             ),
             conferencia=(
                 (
@@ -692,13 +692,13 @@ CADASTRO_DE_RESERVA_POR_TITULOS_COM_RESERVA_DE_VAGAS = ModeloDeReferencia(
         VersaoDeReferencia(
             numero=3,
             lancada_em=date(2026, 12, 24),
-            resumo_do_conteudo="f25affb5a84600da748974fac31395c4f1300eec91e6d1797c377f81b6f2bef5",
-            resumo_do_arquivo="5ff65ed8c9044da5a785d844d3153c4521491c9d0db07208c8137bcec7b3dd59",
+            resumo_do_conteudo="456322a2e12572ac8a56cf0644d1874c486ae6f5228871f02b8a992b880078c9",
+            resumo_do_arquivo="f01700c334ba6ab1386696ad119ef0b609764104afb9e6b3700ad113f32d4037",
             revisao_de_dominio=RevisaoDeDominio(
                 quem=_PROPOSTA_DE_24_12,
                 papel=_PAPEL_DA_217,
                 quando=date(2026, 12, 24),
-                o_que=f"{_REGISTRO_DA_217} (AT-10)",
+                o_que=f"{_REGISTRO_DA_217} (AT-10, AT-12 e AT-13)",
             ),
             conferencia=(
                 (

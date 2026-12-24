@@ -18,9 +18,9 @@ legais e de acordo com as disposições da legislação pertinente, em parceria 
 Aberta do Brasil (UAB), faz saber, pelo presente edital, as normas do processo de seleção de cadastro
 reserva de Mediadores Pedagógicos para os cursos nos formatos a distância e semipresencial da
 Unidade.
-Em conformidade com a Portaria nº 309, de 27 de setembro de 2024, alterada pela Portaria nº 83, de 4
-de março de 2026; e a Portaria nº 124, de 20 de março de 2026 da Coordenação de Aperfeiçoamento
-de Pessoal de Nível Superior (CAPES), torna-se público, por meio deste edital, que estão abertas as
+Em conformidade com a Portaria nº 309, de 27 de setembro de 2024, alterada pela Portaria nº
+83/2026; e a Portaria nº 124, de 20 de março de 2026 da Coordenação de Aperfeiçoamento de
+Pessoal de Nível Superior (CAPES), torna-se público, por meio deste edital, que estão abertas as
 inscrições para os candidatos a Mediador Pedagógico para cursos nos formatos a distância e
 semipresencial da Unidade.
 
@@ -37,7 +37,7 @@ semipresencial da Unidade.
 
 
 
-Edital 8/2027                                                                                Página 1 de 18
+Edital 8/2027                                                                                Página 1 de 17
 PRÉVIA — documento em elaboração, sem valor de publicação
 
 
@@ -50,13 +50,13 @@ Sumário
 4. Quantas vagas há, e onde? . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 5
 5. Cronograma . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 7
 6. Como se inscrever? . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 7
-7. Quais documentos enviar? . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .           10
-8. Como será a seleção? . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 11
-9. Como recorrer? . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .   16
-10. Como será a convocação? . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .             16
-11. Como será a matrícula? . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 17
-12. Prazo de validade . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     17
-13. Disposições finais . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .    18
+7. Quais documentos enviar? . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .          9
+8. Como será a seleção? . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 10
+9. Como recorrer? . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .   15
+10. Como será a convocação? . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .             15
+11. Como será a matrícula? . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 16
+12. Prazo de validade . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .     16
+13. Disposições finais . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .    17
 
 
 1. Disposições preliminares
@@ -87,7 +87,7 @@ São funções do Mediador Pedagógico:
 
 
 
-Edital 8/2027                                                                                                                           Página 2 de 18
+Edital 8/2027                                                                                                                           Página 2 de 17
 PRÉVIA — documento em elaboração, sem valor de publicação
 
 
@@ -98,10 +98,8 @@ curriculares;
 mediadas por meio das plataformas digitais e outros recursos tecnológicos;
 • Esclarecer dúvidas dos estudantes a respeito do Projeto Pedagógico do Curso, da ementa, das
 metodologias e dos conteúdos das unidades curriculares, sob supervisão do professor regente;
-• Contribuir com as ações relacionadas ao planejamento e avaliação de aprendizagem das unidades
-curriculares;
-• Orientar e o acompanhar de até 50 (cinquenta) alunos por disciplina, via ambiente
-virtual de aprendizagem, salvo no interesse da administração e para atendimento de demanda social;
+• Orientar e acompanhar até 50 (cinquenta) alunos por disciplina, via ambiente virtual de
+aprendizagem, salvo no interesse da administração e para atendimento de demanda social;
 • Realizar atendimentos presenciais aos estudantes na IPES e nos Polos UAB, conforme organização
 e planejamento da IPES e do professor regente;
 • Acompanhar atividades presenciais e de educação a distância dos estudantes, inclusive em
@@ -133,15 +131,16 @@ convocação, será desclassificado do processo seletivo.
 3.1 Público-alvo
 O presente Edital destina-se à seleção de cadastro reserva de Mediador Pedagógico para atuarem nos
 cursos do programa UAB, ofertados pelo Ifes e serão convocados, no caso de demandas de vagas,
+conforme interesse da Administração, no decorrer do prazo de validade deste Edital, para atuação
+junto aos cursos nos formatos a distância e semipresencial da Unidade.
 
 
-Edital 8/2027                                                                               Página 3 de 18
+
+Edital 8/2027                                                                               Página 3 de 17
 PRÉVIA — documento em elaboração, sem valor de publicação
 
 
 
-conforme interesse da Administração, no decorrer do prazo de validade deste Edital, para atuação
-junto aos cursos nos formatos a distância e semipresencial da Unidade.
 Cabe ao candidato escolher o código de inscrição conforme o quadro de Perfis deste Edital.
 A reserva de vagas prevista neste processo seletivo observará a legislação federal vigente, os
 normativos institucionais aplicáveis e as normas da CAPES relacionadas ao Sistema Universidade
@@ -154,10 +153,10 @@ II – Em conformidade com a Lei nº 15.142, de 3 de junho de 2025, e com o Decr
 de junho de 2025, será assegurada a reserva mínima de 30% (trinta por cento) das vagas para
 candidatos autodeclarados pretos, pardos, indígenas e quilombolas (PPIQ);
 III – Nos termos da Portaria CAPES nº 309, de 27 de setembro de 2024, alterada pela Portaria CAPES
-nº 83, de 6 de fevereiro de 2026, será assegurada a reserva mínima de 25% (vinte e cinco por cento)
-das vagas para candidatos pretos, pardos, indígenas, pessoas com deficiência, pessoas transgênero e
-travestis, observados os critérios de autodeclaração, heteroidentificação e demais procedimentos de
-aferição previstos neste edital e na regulamentação aplicável.
+nº 83/2026, será assegurada a reserva mínima de 25% (vinte e cinco por cento) das vagas para
+candidatos pretos, pardos, indígenas, pessoas com deficiência, pessoas transgênero e travestis,
+observados os critérios de autodeclaração, heteroidentificação e demais procedimentos de aferição
+previstos neste edital e na regulamentação aplicável.
 Parágrafo único. As reservas de vagas previstas nos incisos acima não serão aplicadas de forma
 cumulativa sobre a mesma vaga, devendo o candidato optar, no ato da inscrição, pela modalidade de
 concorrência à qual deseja concorrer, observadas as regras deste edital.
@@ -168,7 +167,7 @@ candidatos optantes por essa modalidade.
 A convocação para atuação dos candidatos classificados atenderá à reserva de vagas descrita acima e
 à ordem da seção “Como será a convocação?”.
 O candidato deverá indicar, no formulário de inscrição, qual modalidade de vaga deseja concorrer:
-Ampla Concorrência (AC), Pretos, Pardos, Indígenas e Quilombola (PPIQ), Pessoas com Deficiência
+Ampla Concorrência (AC), Pretos, Pardos, Indígenas e Quilombolas (PPIQ), Pessoas com Deficiência
 (PcD) ou Pessoa Transgênero e Travesti (PTT).
 Na falta de candidatos PcD, PPIQ e PTT serão convocados os candidatos de Ampla Concorrência,
 conforme classificação.
@@ -180,17 +179,16 @@ Pretos e Pardos (PP) é ato obrigatório, pessoal e intransferível, e será rea
 Avaliação, conforme o Cronograma.
 A avaliação realizada pela Comissão considerará exclusivamente as características fenotípicas do
 candidato, sendo vedada a utilização de critérios relacionados à ascendência.
+O não cumprimento da etapa de verificação Étnico-Racial para o candidato PP ou o não
+comparecimento nas datas estipuladas pelo Edital, implicará em desclassificação do certame.
 
 
 
 
-Edital 8/2027                                                                                Página 4 de 18
+Edital 8/2027                                                                                Página 4 de 17
 PRÉVIA — documento em elaboração, sem valor de publicação
 
 
-
-O não cumprimento da etapa de verificação Étnico-Racial para o candidato PP ou o não
-comparecimento nas datas estipuladas pelo Edital, implicará em desclassificação do certame.
 
 3.2 Requisitos gerais
 Ser brasileiro nato ou naturalizado;
@@ -227,21 +225,21 @@ Para o Perfil ADS - EDU — Mediador Pedagógico – TADS – Educação:
 
 Não há vagas imediatas.
 
+Tabela 1 — Perfis
+   Código                              Perfil                           Localidade      Vagas imediatas
+ ADS - CCO      Mediador Pedagógico – TADS – Ciência da             Campus de Alegre           CR
+                Computação
+ ADS - EDU      Mediador Pedagógico – TADS – Educação               Campus de Alegre           CR
+CR: cadastro de reserva.
 
 
 
-Edital 8/2027                                                                                  Página 5 de 18
+
+Edital 8/2027                                                                                  Página 5 de 17
 PRÉVIA — documento em elaboração, sem valor de publicação
 
 
 
-
-Tabela 1 — Perfis
-   Código                              Perfil                            Localidade         Vagas imediatas
- ADS - CCO      Mediador Pedagógico – TADS – Ciência da               Campus de Alegre            CR
-                Computação
- ADS - EDU      Mediador Pedagógico – TADS – Educação                 Campus de Alegre            CR
-CR: cadastro de reserva.
 
 Tabela 2 — Características dos Perfis
    Código                                                Descrição
@@ -283,7 +281,7 @@ sequência recomeça da 1ª.
 
 
 
-Edital 8/2027                                                                                     Página 6 de 18
+Edital 8/2027                                                                                     Página 6 de 17
 PRÉVIA — documento em elaboração, sem valor de publicação
 
 
@@ -337,7 +335,7 @@ Não serão aceitas inscrições realizadas por e-mail, via Correios ou por qual
 
 
 
-Edital 8/2027                                                                                       Página 7 de 18
+Edital 8/2027                                                                                       Página 7 de 17
 PRÉVIA — documento em elaboração, sem valor de publicação
 
 
@@ -345,31 +343,16 @@ Edital 8/2027                                                                   
 distinta daquela prevista neste edital.
 O candidato deverá realizar a inscrição preenchendo os dados solicitados no formulário online,
 disponível na página do Processo Seletivo.
-Após o preenchimento do formulário eletrônico, o candidato deverá anexar, em arquivo único, todos os
-documentos exigidos para a função pleiteada, observando os seguintes requisitos:
+Após o preenchimento do formulário eletrônico, o candidato deverá anexar todos os documentos
+exigidos para a função pleiteada, cada um no campo próprio, observando os seguintes requisitos:
 I – formato PDF;
-II – tamanho máximo de 10 MB;
+II – tamanho máximo de 10 MB por arquivo;
 III – limite de até 50 (cinquenta) páginas no total.
-§1º O arquivo deverá ser nomeado conforme o seguinte padrão:
-EDITAL 89.2026_CÓDIGO DE INSCRIÇÃO_MODALIDADE_NOME DO CANDIDATO.
-§2º Para fins de indicação do nome do arquivo, o candidato deverá observar as seguintes orientações:
-I – Substituir a expressão “CÓDIGO DE INSCRIÇÃO” pelo código correspondente à vaga pretendida,
-conforme o quadro de Perfis deste Edital;
-II – Substituir a expressão “MODALIDADE” por uma das seguintes opções:
-a) AC – Ampla Concorrência;
-b) PcD – Pessoa com Deficiência;
-c) PPIQ – Pretos, Pardos, Indígenas e Quilombolas;
-d) PTT – Pessoa Transgênero e Travesti.
-III – Substituir a expressão “NOME DO CANDIDATO” pelo nome completo do candidato.
-§3º O candidato deverá indicar, no formulário de inscrição, o código de inscrição
-correspondente à área em que deseja atuar, bem como a modalidade de vaga à qual concorrerá.
-§4º Exemplo de nomeação do arquivo:
-EDITAL 89.2026_ALE01MAT_AC_José da Conceição Souza.
-Todos os documentos solicitados devem estar em um único arquivo, não sendo aceitas entregas
-particionadas em mais de um formulário online.
+O candidato deverá indicar, no formulário de inscrição, o código de inscrição correspondente à área em
+que deseja atuar, bem como a modalidade de vaga à qual concorrerá.
 Não haverá conferência de documentação no momento da inscrição e a responsabilidade em relação à
 juntada dos documentos é exclusiva do candidato.
-A documentação enviada pelo candidato deverá possuir no máximo 50 páginas, somando- se os
+A documentação enviada pelo candidato deverá possuir no máximo 50 páginas, somando-se os
 documentos obrigatórios e os documentos passíveis de pontuação descritos no ANEXO IV – FICHA
 DE AVALIAÇÃO. O candidato que enviar documentação com quantidade de páginas superior terá a
 inscrição indeferida, sem possibilidade de interposição de recursos.
@@ -379,14 +362,6 @@ A inscrição do candidato será indeferida se for constatada alguma irregularid
 documentação, tornando o candidato eliminado deste processo seletivo. Exemplo: arquivos
 corrompidos, ilegíveis, incompletos.
 Não será aceito estágio em mestrado e doutorado como experiência em docência no Ensino Superior.
-
-
-
-Edital 8/2027                                                                             Página 8 de 18
-PRÉVIA — documento em elaboração, sem valor de publicação
-
-
-
 Será admitida apenas 1 (uma) inscrição por candidato neste edital, limitada a um único código de
 inscrição. Na hipótese de envio de mais de um formulário, será considerada válida apenas a última
 inscrição realizada.
@@ -404,18 +379,19 @@ decorrentes dessas vinculações.
 Diplomas, declarações e certificados expedidos no exterior deverão estar devidamente revalidados,
 quando aplicável, e acompanhados da respectiva tradução juramentada.
 Período de inscrições: de 01/06/2027, às 00h, a 19/06/2027, às 23h59 (Cronograma, nº 2).
+
+
+
+Edital 8/2027                                                                              Página 8 de 17
+PRÉVIA — documento em elaboração, sem valor de publicação
+
+
+
 Na inscrição, informe também:
 • o número de experiência em mediação pedagógica em EaD, em meses;
 • a data de nascimento.
 Esses dados são usados no desempate (item 8.1).
 Cada pessoa pode enviar apenas 1 (uma) inscrição neste Edital.
-
-
-
-
-Edital 8/2027                                                                              Página 9 de 18
-PRÉVIA — documento em elaboração, sem valor de publicação
-
 
 
 7. Quais documentos enviar?
@@ -454,18 +430,20 @@ Documentos exigidos na convocação
 Estes documentos são pedidos só na convocação, e são apresentados na área do candidato dentro do
 prazo dela.
 
+
+
+
+Edital 8/2027                                                                                 Página 9 de 17
+PRÉVIA — documento em elaboração, sem valor de publicação
+
+
+
+
 De quem se inscreve:
      a) Certificado do curso de Formação de Mediadores Pedagógicos em EaD ou do MOOC Mediação
         pedagógica no Moodle. Quem enviou Certificado do curso de Formação de Mediadores
         Pedagógicos em EaD ou do MOOC Mediação pedagógica no Moodle na inscrição não precisa
         enviá-lo de novo.
-
-
-
-
-Edital 8/2027                                                                                Página 10 de 18
-PRÉVIA — documento em elaboração, sem valor de publicação
-
 
 
 8. Como será a seleção?
@@ -490,8 +468,7 @@ A classificação será apresentada em ordem decrescente de pontuação de acord
 inscrição.
 Em caso de empate na pontuação da Prova de Títulos entre os candidatos, o desempate se dará da
 seguinte forma:
-a) Candidato mais idoso, conforme art. 27 do Estatuto do Idoso (Lei Federal nº
-10.741/2003);
+a) Candidato mais idoso, conforme art. 27 do Estatuto do Idoso (Lei Federal nº 10.741/2003);
 b) Maior experiência na mediação pedagógica (Tutoria) em EaD (em mês);
 c) Candidato que tenha realizado curso de Formação Inicial e Continuada “Formação de Mediadores
 Pedagógicos em EaD" OU curso MOOC “Mediação pedagógica no Moodle”, ambos ofertados pelo
@@ -500,23 +477,16 @@ O resultado da etapa da Prova de Títulos seguirá o Cronograma deste edital e e
 página deste processo seletivo.
 A nota final do candidato, após a fase de recurso, será apresentada em ordem decrescente da
 pontuação obtida na Prova de Títulos.
-Em caso de empate na pontuação final entre os candidatos, o desempate se dará da seguinte forma:
-a) Candidato mais idoso, conforme art. 27 do Estatuto do Idoso (Lei Federal nº
-10.741/2003);
-b)Maior experiência na docência em EaD (em mês);
-c) Candidato que tenha realizado o curso “Moodle 4 para Educadores”, ofertado pelo Cefor/Ifes, com
-carga horária de 60 horas.
+A classificação final dos candidatos, após a fase de recurso, será apresentada em ordem decrescente
+da pontuação obtida na Prova de títulos, conforme o código de inscrição, segundo o Cronograma, na
 
 
 
-
-Edital 8/2027                                                                           Página 11 de 18
+Edital 8/2027                                                                             Página 10 de 17
 PRÉVIA — documento em elaboração, sem valor de publicação
 
 
 
-A classificação final dos candidatos, após a fase de recurso, será apresentada em ordem decrescente
-da pontuação obtida na Prova de títulos, conforme o código de inscrição, segundo o Cronograma, na
 página deste processo seletivo.
 O resultado final será divulgado conforme o Cronograma, após as 16 h.
 
@@ -555,16 +525,16 @@ Critérios de desempate, nesta ordem:
 8.2 Análise documental
 Etapa eliminatória: o resultado é “Deferido” ou “Indeferido”.
 
+8.3 Prova de Títulos
+Etapa classificatória, com pontuação máxima de 100 e peso 1.
 
 
 
-Edital 8/2027                                                                              Página 12 de 18
+
+Edital 8/2027                                                                              Página 11 de 17
 PRÉVIA — documento em elaboração, sem valor de publicação
 
 
-
-8.3 Prova de Títulos
-Etapa classificatória, com pontuação máxima de 100 e peso 1.
 
 Tabela 5 — Barema da Etapa Prova de Títulos
                 Critério                       Pontuação              Máxima           Comprovação
@@ -605,7 +575,7 @@ Tabela 5 — Barema da Etapa Prova de Títulos
 
 
 
-Edital 8/2027                                                                                      Página 13 de 18
+Edital 8/2027                                                                                      Página 12 de 17
 PRÉVIA — documento em elaboração, sem valor de publicação
 
 
@@ -650,18 +620,19 @@ Os candidatos convocados para realização do procedimento complementar de verif
 veracidade da autodeclaração por meio de videoconferência deverão observar as orientações
 seguintes:
 a) O candidato deverá possuir computador desktop ou notebook com: sistema operacional Windows 7
-ou superior, Linux ou Mac OS X ou superior; webcam; microfone; caixas de
-som ou fone de ouvido; conexão com velocidade mínima de 512 Kbps; em suas últimas versões,
+ou superior, Linux ou Mac OS X ou superior; webcam; microfone; caixas de som ou fone de ouvido;
+conexão com velocidade mínima de 512 Kbps; em suas últimas versões, navegadores Google Chrome,
 
 
 
-Edital 8/2027                                                                            Página 14 de 18
+
+Edital 8/2027                                                                            Página 13 de 17
 PRÉVIA — documento em elaboração, sem valor de publicação
 
 
 
-navegadores Google Chrome, Opera, Mozilla Firefox, Safari ou Microsoft Edge. O candidato, caso
-prefira, também poderá utilizar aparelho Smartphone;
+Opera, Mozilla Firefox, Safari ou Microsoft Edge. O candidato, caso prefira, também poderá utilizar
+aparelho Smartphone;
 b) O candidato deverá estar em ambiente com uma boa iluminação, a fim de não comprometer a
 visualização do candidato na gravação;
 c) O candidato deverá usar roupas sem estampas, bem como não poderá usar boné, chapéu ou
@@ -697,7 +668,7 @@ dos sistemas institucionais utilizados para a realização da entrevista, será 
 com comunicação ao candidato por e-mail.
 Na hipótese de impossibilidade de conexão ao início da entrevista, o candidato poderá solicitar apenas
 um reagendamento da entrevista, devendo encaminhar, no mesmo dia da tentativa de realização da
-entrevista, e- mail para selecaouab@ifes.edu.br, contendo em anexo imagem do tipo “printscreen” que
+entrevista, e-mail para selecaouab@ifes.edu.br, contendo em anexo imagem do tipo “printscreen” que
 comprove a falha ocorrida.
 A entrevista será gravada em áudio e vídeo. Para a análise, serão considerados, tão somente, os
 aspectos fenotípicos do candidato e não a ascendência.
@@ -705,7 +676,7 @@ aspectos fenotípicos do candidato e não a ascendência.
 
 
 
-Edital 8/2027                                                                                Página 15 de 18
+Edital 8/2027                                                                                Página 14 de 17
 PRÉVIA — documento em elaboração, sem valor de publicação
 
 
@@ -751,25 +722,24 @@ etapas, respeitando a ordem apresentada abaixo.
 Serão convocados, na ordem abaixo listada, os candidatos inscritos conforme a disposição em Ampla
 Concorrência (AC), Pessoa Preta, Parda, Indígena e Quilombola (PPIQ), Pessoa com Deficiência
 (PcD) e Pessoa Transgênero e Travesti (PTT), de acordo com interesse da Administração, a saber:
-Ordem de convocação – cadastro utilizado: 1ª AC; 2ª PCD; 3ª PPIQ; 4ª AC; 5ª AC; 6ª PPIQ; 7ª AC; 8ª
+Ordem de convocação – cadastro utilizado: 1ª AC; 2ª PcD; 3ª PPIQ; 4ª AC; 5ª AC; 6ª PPIQ; 7ª AC; 8ª
 
 
 
 
-Edital 8/2027                                                                              Página 16 de 18
+Edital 8/2027                                                                              Página 15 de 17
 PRÉVIA — documento em elaboração, sem valor de publicação
 
 
 
-AC; 9ª PPIQ; 10ª AC; 11ª AC; 12ª PCD; 13ª PPIQ; 14ª AC; 15ª AC; 16ª PPIQ; 17ª AC; 18ª AC; 19ª
-PPIQ; 20ª AC; 21ª AC; 22ª PCD; 23ª PPIQ; 24ª AC; 25ª AC; 26ª PPIQ; 27ª AC; 28ª AC; 29ª PPIQ; 30ª
-AC; 31ª AC; 32ª PCD; 33ª PPIQ; 34ª AC; 35ª AC; 36ª PPIQ; 37ª AC; 38ª AC; 39ª PPIQ; 40ª AC; 41ª
-AC; 42ª PCD; 43ª PPIQ; 44ª AC; 45ª AC; 46ª PPIQ; 47ª AC; 48ª PPIQ; 49ª PPIQ; 50ª PTT. As posições
+AC; 9ª PPIQ; 10ª AC; 11ª AC; 12ª PcD; 13ª PPIQ; 14ª AC; 15ª AC; 16ª PPIQ; 17ª AC; 18ª AC; 19ª
+PPIQ; 20ª AC; 21ª AC; 22ª PcD; 23ª PPIQ; 24ª AC; 25ª AC; 26ª PPIQ; 27ª AC; 28ª AC; 29ª PPIQ; 30ª
+AC; 31ª AC; 32ª PcD; 33ª PPIQ; 34ª AC; 35ª AC; 36ª PPIQ; 37ª AC; 38ª AC; 39ª PPIQ; 40ª AC; 41ª AC;
+42ª PcD; 43ª PPIQ; 44ª AC; 45ª AC; 46ª PPIQ; 47ª AC; 48ª PPIQ; 49ª PPIQ; 50ª PTT. As posições
 PPIQ alcançam pretos, pardos, indígenas e quilombolas, numa lista só. Depois da 50ª posição, a
 ordem recomeça da 1ª.
 Na hipótese de inexistência de candidatos habilitados na modalidade PPIQ, as vagas serão revertidas
 à Ampla Concorrência, conforme previsto no Decreto nº 12.536/2025.
-12.536/2025.
 O candidato que concorrer às vagas reservadas de PPIQ, PcD e PTT participará, simultaneamente, da
 classificação geral de Ampla Concorrência, sem prejuízo da reserva legal.
 A convocação será publicada na página deste processo seletivo.
@@ -778,10 +748,10 @@ A convocação será publicada na página deste processo seletivo.
 
 11. Como será a matrícula?
 
-O candidato aprovado no processo seletivo deverá participar de todas formações e reuniões,
+O candidato aprovado no processo seletivo deverá participar de todas as formações e reuniões,
 presenciais ou a distância, assim que convocado, sob pena de desvinculação da UAB.
 Atendidos os itens anteriores, caberá ao candidato aprovado no processo seletivo comprovar os
-demais requisitos previstos na Lei nº 11.273, de 06/02/2006 e da Lei nº 11.502, de 11/07/2007, para
+demais requisitos previstos na Lei nº 11.273, de 06/02/2006 e na Lei nº 11.502, de 11/07/2007, para
 que haja sua efetiva vinculação.
 O candidato aprovado no processo seletivo, a ser vinculado à Universidade Aberta do Brasil (UAB),
 deverá preencher e assinar a Ficha de Cadastramento/Termo de Compromisso do Bolsista, a qual será
@@ -803,18 +773,16 @@ instância julgadora.
 O prazo de validade deste processo seletivo é de 2 (dois) anos, contado a partir da data da publicação
 da homologação do resultado final, podendo ser prorrogado uma única vez, por igual período.
 
-Este edital terá validade de 2 (dois) anos, a contar da data de publicação da homologação
+Este edital terá validade de 2 (dois) anos, a contar da data de publicação da homologação do resultado
+final na página do certame, podendo ser prorrogado uma única vez, por igual período, conforme art. 14
+da Portaria Capes nº 309/2024, alterada pela Portaria nº 83/2026.
 
 
 
-
-Edital 8/2027                                                                               Página 17 de 18
+Edital 8/2027                                                                             Página 16 de 17
 PRÉVIA — documento em elaboração, sem valor de publicação
 
 
-
-do resultado final na página do certame, podendo ser prorrogado uma única vez, por igual período,
-conforme art. 14 da Portaria Capes nº 309/2024, alterada pela Portaria nº 83/2026.
 
 
 13. Disposições finais
@@ -841,5 +809,5 @@ Os casos omissos serão resolvidos pela comissão de avaliação deste Edital.
 
 
 
-Edital 8/2027                                                                               Página 18 de 18
+Edital 8/2027                                                                               Página 17 de 17
 

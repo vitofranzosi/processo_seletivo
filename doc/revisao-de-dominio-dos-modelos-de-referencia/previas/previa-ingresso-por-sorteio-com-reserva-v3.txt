@@ -44,11 +44,11 @@ Sumário
 3. Quantas vagas há, e onde? . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 4
 4. Cronograma . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 4
 5. Como se inscrever? . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 5
-6. Quais documentos enviar? . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .              9
+6. Quais documentos enviar? . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .              8
 7. Como será a seleção? . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 9
 8. Como recorrer? . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .       16
 9. Como será a convocação? . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .                16
-10. Como será a matrícula? . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 17
+10. Como será a matrícula? . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . 16
 11. Certificado . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .   18
 12. Disposições finais . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .        19
 
@@ -91,7 +91,7 @@ página deste processo seletivo.
 Dos objetivos do Curso:
 O Curso de Pós-graduação Lato Sensu em Informática na Educação tem por objetivo capacitar
 profissionais/professores quanto ao uso de tecnologias no processo de ensino aprendizagem, de forma
-interdisciplinar. A carga horária do curso é de 480 horas.
+interdisciplinar.
 A carga horária do curso é de 480 horas e terá duração de 18 meses. Mais informações sobre o curso
 poderão ser acessadas na página do curso, na Unidade.
 Em atendimento à legislação e de acordo com a Resolução do Conselho Superior do Ifes, CS nº
@@ -107,12 +107,12 @@ participação plena e efetiva na sociedade em igualdade de condições com as d
 categorias são discriminadas no Decreto Federal nº 3.298/1999, em seus artigos 3º e 4º, este último
 com a redação dada pelo Decreto Federal nº 5.296/2004.
 Os candidatos à reserva de vagas farão sua opção no ato da inscrição indicando apenas uma das
-modalidades (código de vaga) de reserva de vagas à qual pretende concorrer, conforme a seção
+modalidades (código de vaga) de reserva de vagas à qual pretendem concorrer, conforme a seção
 “Quantas vagas há, e onde?”.
 Em cada polo, havendo ausência de candidatos aprovados na reserva de vagas destinadas às ações
 afirmativas (PPI e PcD), o quantitativo de vagas será destinado para a respectiva vaga de ampla
 concorrência.
-Os candidatos inscritos nas vagas reservadas (PPI e PCD) concorrem concomitantemente nas
+Os candidatos inscritos nas vagas reservadas (PPI e PcD) concorrem concomitantemente nas
 respectivas vagas reservadas e às vagas destinadas à ampla concorrência.
 
 
@@ -126,7 +126,7 @@ reconhecidos pelo MEC.
 2.2 Requisitos gerais
 a) Ler atentamente este edital;
 b) Possuir diploma de Bacharel, Tecnólogo ou Licenciado em qualquer área do conhecimento;
-c) Ter acesso à computador com internet;
+c) Ter acesso a computador com internet;
 d) Conhecimentos intermediários de Informática;
 
 
@@ -229,12 +229,12 @@ Edital 4/2027                                                                   
 
 Para realizar a inscrição, o candidato deverá estar de acordo com este edital e atender as exigências e
 requisitos preconizados por ele.
-Para realizar a inscrição, o candidato será direcionado para o site do Gov.Br, onde deverá realizar o
-cadastro (caso não tenha conta) ou atualizar suas informações de cadastro.
-O candidato deverá verificar se o e-mail informado em seu cadastro no site do Gov.Br está digitado
-todo em caixa baixa (letra minúscula). Caso não esteja digitado em caixa baixa, o e-mail deverá ser
-atualizado em caixa baixa, caso contrário, não será possível realizar a inscrição neste processo
-seletivo.
+O candidato fará sua inscrição pelo formulário disponível na página deste processo seletivo. Somente
+serão admitidas inscrições via internet, solicitadas no período previsto no Cronograma, até o horário de
+término nele indicado (horário de Brasília). Após esse período, o sistema, automaticamente, não
+aceitará novas inscrições.
+O candidato terá que assinalar a qual curso e a qual modalidade de vaga concorrerá, conforme a
+seção “Quantas vagas há, e onde?”.
 
 
 
@@ -243,12 +243,6 @@ Edital 4/2027                                                                   
 
 
 
-O candidato fará sua inscrição pelo formulário disponível na página deste processo seletivo. Somente
-serão admitidas inscrições via internet, solicitadas no período previsto no Cronograma, até o horário de
-término nele indicado (horário de Brasília). Após esse período, o sistema, automaticamente, não
-aceitará novas inscrições.
-O candidato terá que assinalar a qual curso e a qual modalidade de vaga concorrerá, conforme a
-seção “Quantas vagas há, e onde?”.
 Os candidatos deverão enviar os documentos relacionados na seção “Quais documentos enviar?”, em
 arquivo pdf, com tamanho máximo de 7 Megabytes, que será anexado no campo específico de cada
 documento no formulário de inscrição. Os documentos devem estar digitalizados/fotografados sem
@@ -259,11 +253,9 @@ revalidados quando oriundos de países estrangeiros e devidamente acompanhados d
 tradução juramentada.
 Todos os documentos que não foram emitidos no Brasil precisam ser devidamente acompanhados da
 respectiva tradução juramentada.
-No ato de inscrição, após realizar o preenchimento e anexado os documentos (em um único arquivo
-pdf), o candidato deverá clicar em confirmar inscrição, localizado no final do formulário, para efetivar
-sua inscrição.
-No ato de inscrição, após realizar o preenchimento e anexar os documentos, o candidato deverá clicar
-em confirmar inscrição, localizado no final do formulário, para efetivar sua inscrição.
+No ato de inscrição, depois de preencher o formulário e anexar os documentos no campo específico de
+cada um, o candidato deverá enviar a inscrição para efetivá-la, e poderá então salvar o comprovante
+de inscrição.
 As inscrições com dados incompletos e/ou com arquivo anexado incorretamente ou com qualquer
 problema técnico que impeça sua visualização ou download serão indeferidas, sem possibilidade de
 recursos.
@@ -274,8 +266,8 @@ ou fora da data de validade (casos específicos).
 As informações prestadas são de inteira responsabilidade do candidato, estando sujeito às punições
 previstas em lei.
 O Ifes não se responsabilizará por eventuais prejuízos causados pelo preenchimento incorreto e/ou
-incompletos dos dados da inscrição, nem pela inscrição não efetivada por motivos de ordem técnica,
-de falhas de comunicação ou de congestionamento de linhas de comunicação, que impossibilitem a
+incompleto dos dados da inscrição, nem pela inscrição não efetivada por motivos de ordem técnica, de
+falhas de comunicação ou de congestionamento de linhas de comunicação, que impossibilitem a
 transferência dos dados.
 O candidato(a) que ainda não colou grau poderá enviar no ato da inscrição uma declaração, emitida
 por instituição reconhecida pelo MEC, constando a data em que irá colar grau. A data da colação de
@@ -284,14 +276,6 @@ O candidato que se inscrever com essa declaração deverá enviar o documento de
 término da graduação no prazo máximo de 30 (trinta) dias após o início do curso, para a Secretaria
 Acadêmica, pelo e-mail sa.cefor@ifes.edu.br.
 O candidato deverá ler atentamente o Anexo VI - Termo de Consentimento para Tratamento de Dados
-
-
-
-Edital 4/2027                                                                                Página 6 de 19
-PRÉVIA — documento em elaboração, sem valor de publicação
-
-
-
 Pessoais e marcar a opção que deseja na pergunta correspondente no formulário de inscrição.
 Não serão aceitas inscrições e apresentação dos documentos para fins de inscrição via e-mail.
 Período de inscrições: de 01/06/2027, às 00h, a 30/06/2027, às 23h59 (Cronograma, nº 2).
@@ -300,6 +284,14 @@ Período de inscrições: de 01/06/2027, às 00h, a 30/06/2027, às 23h59 (Crono
 Serão consideradas pessoas com deficiência aquelas que se enquadrem no artigo 2º da Lei nº
 13.146/2015 e nas categorias discriminadas no artigo 4º do Decreto nº 3.298/1999, com as alterações
 produzidas pelo Decreto 5.296/2004, no §1º do artigo 1º da Lei 12.764/2012 (Transtorno de Espectro
+
+
+
+Edital 4/2027                                                                              Página 6 de 19
+PRÉVIA — documento em elaboração, sem valor de publicação
+
+
+
 Autista), Lei 14.126/2021 (Visão Monocular) e Lei nº 14.768, de 22 de dezembro de 2023 (deficiência
 auditiva unilateral).
 O procedimento complementar de verificação da autodeclaração para candidatos(as) às vagas
@@ -309,8 +301,8 @@ elegibilidade do candidato à vaga reservada a pessoa com deficiência.
 Serão considerados elegíveis ao sistema de reserva de vagas para pessoas com deficiência os
 seguintes candidatos:
 a) Pessoa com Deficiência Física: Pessoa com alteração completa ou parcial de um ou mais
-segmentos do corpo humano, acarretando o comprometimento da função física, apresentando se sob a
-forma de paraplegia, paraparesia, monoplegia, monoparesia, tetraplegia, tetraparesia, triplegia,
+segmentos do corpo humano, acarretando o comprometimento da função física, apresentando-se sob
+a forma de paraplegia, paraparesia, monoplegia, monoparesia, tetraplegia, tetraparesia, triplegia,
 triparesia, hemiplegia, hemiparesia, ostomia, amputação ou ausência de membro, paralisia cerebral,
 nanismo, membros com deformidade congênita ou adquirida, exceto as deformidades estéticas e as
 que não produzam dificuldades para o desempenho de funções (Decreto nº 5.296/2004, art. 5º, §1º).
@@ -321,7 +313,7 @@ auditiva unilateral).
 c) Pessoa com Deficiência Visual: Pessoa com cegueira, na qual a acuidade visual é igual ou menor
 que 0,05 no melhor olho, com a melhor correção óptica; a baixa visão, que significa acuidade visual
 entre 0,3 e 0,05 no melhor olho, com a melhor correção óptica; os casos nos quais a somatória da
-medida do campo visual em ambos os olhos for igual ou menor que 60o; ou a ocorrência simultânea de
+medida do campo visual em ambos os olhos for igual ou menor que 60°; ou a ocorrência simultânea de
 quaisquer das condições anteriores; (Decreto nº 5.296/2004, art. 5º, §1º); Visão Monocular – Lei nº
 14.126/2021.
 d) Pessoa com Deficiência Intelectual: Pessoa com funcionamento intelectual significativamente inferior
@@ -334,14 +326,6 @@ como graves perdas auditiva e visual, levando quem a possui a ter formas especí
 para ter acesso a lazer, educação, trabalho e vida social. Não há necessariamente uma perda total dos
 dois sentidos. A surdocegueira pode ser identificada como sendo de vários tipos: cegueira congênita e
 surdez adquirida; surdez congênita e cegueira adquirida; cegueira e surdez congênitas; cegueira e
-
-
-
-Edital 4/2027                                                                               Página 7 de 19
-PRÉVIA — documento em elaboração, sem valor de publicação
-
-
-
 surdez adquiridas; baixa visão com surdez congênita; baixa visão com surdez adquirida. (Nota Técnica
 MEC/SEESP/GAB/Nº 11/ 2010).
 f) Pessoa com Deficiência Múltipla: Associação de duas ou mais deficiências (Decreto nº 5.296/2004,
@@ -350,6 +334,14 @@ g) Pessoa com Transtorno de Espectro Autista: A pessoa com transtorno do espectr
 considerada pessoa com deficiência, para todos os efeitos legais. (Lei nº 12.764/2012, art. 1º). É
 aquela com síndrome clínica caracterizada na forma seguinte:
 I) deficiência persistente e clinicamente significativa da comunicação e das interações sociais,
+
+
+
+Edital 4/2027                                                                                 Página 7 de 19
+PRÉVIA — documento em elaboração, sem valor de publicação
+
+
+
 manifestada por deficiência marcada de comunicação verbal e não verbal usada para interação social;
 ausência de reciprocidade social; falência em desenvolver e manter relações apropriadas ao seu nível
 de desenvolvimento;
@@ -364,13 +356,6 @@ curso, e o Napne entrará em contato com o candidato para realizar o agendamento
 Caso o candidato não responda ao e-mail enviado pelo Napne, terá a responsabilidade de entrar em
 contato com o Napne, por meio do endereço eletrônico: napne.cefor@ifes.edu.br, para realizar o
 agendamento da entrevista.
-
-
-
-
-Edital 4/2027                                                                               Página 8 de 19
-PRÉVIA — documento em elaboração, sem valor de publicação
-
 
 
 6. Quais documentos enviar?
@@ -397,6 +382,15 @@ De quem se inscreve:
 Também, de quem concorre às vagas para pretos, Pardos e Indígenas (PPI):
      a) Autodeclaração Étnico-racial (Anexo III)
 
+
+
+
+Edital 4/2027                                                                                Página 8 de 19
+PRÉVIA — documento em elaboração, sem valor de publicação
+
+
+
+
 Também, de quem concorre às vagas para pessoa com Deficiência (PcD):
      a) Laudo Médico de Especialista (com CID) — emitido nos últimos 12 meses que antecedem o
         processo seletivo; com descrição da espécie e do grau ou nível da deficiência, comprometimento
@@ -417,14 +411,6 @@ sorteio a partir dela e conferir o resultado.
 Será realizado sorteio a fim de determinar a ordem de classificação dos candidatos. Após o sorteio,
 serão analisadas as documentações dos primeiros candidatos sorteados até o número limite de vagas
 ofertadas por este edital. O deferimento da inscrição de cada candidato sorteado se dará após a
-
-
-
-Edital 4/2027                                                                                Página 9 de 19
-PRÉVIA — documento em elaboração, sem valor de publicação
-
-
-
 análise da documentação exigida na seção “Quais documentos enviar?”. Caso o candidato não tenha
 enviado a documentação completa e correta, o mesmo terá sua inscrição indeferida, sendo que, neste
 caso, haverá a análise da documentação do próximo candidato classificado, respeitando-se a ordem
@@ -444,10 +430,17 @@ candidato habilitado.
 O sorteio será realizado de forma que todos os candidatos (inclusive os cotistas) participem do sorteio
 da ampla concorrência e em sequência haverá o sorteio das reservas de vaga, assim o candidato
 autodeclarado concorrerá, concomitantemente, às vagas reservadas e às vagas destinadas à ampla
-concorrência conforme determina o §1º e do artigo 1º da Resolução CS Nº10/2017 do Ifes.
+concorrência conforme determina o §1º do artigo 1º da Resolução CS Nº10/2017 do Ifes.
 Caso um candidato autodeclarado seja sorteado dentro do número de vagas nas duas listas (Ampla
 concorrência e PPI ou PcD), ele será classificado na lista de ampla concorrência, conforme §2º do
 artigo 1º da Resolução CS Nº10/2017 do Ifes. Caso um candidato sorteado em vaga reservada desista
+
+
+Edital 4/2027                                                                                Página 9 de 19
+PRÉVIA — documento em elaboração, sem valor de publicação
+
+
+
 de realizar o curso, a vaga será preenchida pelo candidato autodeclarado sorteado e classificado
 imediatamente após este, conforme §3º do artigo 10 da Resolução CS Nº10/2017.
 Os candidatos autodeclarados negros e indígenas sorteados dentro do número de vagas oferecido
@@ -467,14 +460,6 @@ documentação indeferida poderá entrar com recurso no prazo previsto no cronog
 
 7.1 Sorteio
 A classificação é feita separadamente em cada Perfil: cada Perfil tem a sua própria classificação e o
-
-
-
-Edital 4/2027                                                                              Página 10 de 19
-PRÉVIA — documento em elaboração, sem valor de publicação
-
-
-
 seu próprio resultado.
 
 Para o Perfil P01 — Polo Bom Jesus do Norte:
@@ -497,6 +482,14 @@ SORTEIO-P02 — Sorteio eletrônico
   vagas que não forem preenchidas pelas primeiras pessoas classificadas.
 • Depois, poderão ser chamadas outras pessoas, além dessas, seguindo a mesma ordem.
 
+
+
+
+Edital 4/2027                                                                            Página 10 de 19
+PRÉVIA — documento em elaboração, sem valor de publicação
+
+
+
 Para o Perfil P03 — Polo Montanha:
 SORTEIO-P03 — Sorteio eletrônico
 • Participam do sorteio todas as inscrições enviadas.
@@ -517,14 +510,6 @@ SORTEIO-P04 — Sorteio eletrônico
   vagas que não forem preenchidas pelas primeiras pessoas classificadas.
 • Depois, poderão ser chamadas outras pessoas, além dessas, seguindo a mesma ordem.
 
-
-
-
-Edital 4/2027                                                                           Página 11 de 19
-PRÉVIA — documento em elaboração, sem valor de publicação
-
-
-
 Para o Perfil P05 — Polo Santa Leopoldina:
 SORTEIO-P05 — Sorteio eletrônico
 • Participam do sorteio todas as inscrições enviadas.
@@ -544,6 +529,14 @@ SORTEIO-P06 — Sorteio eletrônico
 • As pessoas suplentes formam o cadastro de reserva deste Perfil e são chamadas, na ordem, para as
   vagas que não forem preenchidas pelas primeiras pessoas classificadas.
 • Depois, poderão ser chamadas outras pessoas, além dessas, seguindo a mesma ordem.
+
+
+
+
+Edital 4/2027                                                                           Página 11 de 19
+PRÉVIA — documento em elaboração, sem valor de publicação
+
+
 
 Para o Perfil P07 — Polo Vargem Alta:
 SORTEIO-P07 — Sorteio eletrônico
@@ -569,13 +562,6 @@ SORTEIO-P07 — Sorteio eletrônico
 7.3 Análise da documentação dos candidatos sorteados
 Etapa eliminatória: o resultado é “Deferida” ou “Indeferida”. Será feita em 02/08/2027, às 00h.
 
-
-
-Edital 4/2027                                                                                Página 12 de 19
-PRÉVIA — documento em elaboração, sem valor de publicação
-
-
-
 7.4 Verificação da veracidade da autodeclaração (PPI): heteroidentificação e análise
 documental
 Etapa eliminatória: o resultado é “Deferido” ou “Indeferido”. Será feita de 09/08/2027, às 00h, a
@@ -593,6 +579,14 @@ Resultado definitivo — 06/09/2027 00:00.
 Etapa eliminatória: o resultado é “Elegível” ou “Não elegível”.
 Aplica-se somente aos candidatos inscritos na modalidade Pessoa com Deficiência (PcD).
 O candidato com resultado desfavorável ou que não comparecer deixa de concorrer pela reserva de
+
+
+
+Edital 4/2027                                                                                Página 12 de 19
+PRÉVIA — documento em elaboração, sem valor de publicação
+
+
+
 vagas e continua concorrendo pela ampla concorrência.
 
 7.6 Verificação da autodeclaração
@@ -609,21 +603,11 @@ verificações por ela realizadas.
 Os recursos fundamentados interpostos contra os atos de uma CLVA serão analisados pela Comissão
 Permanente de Verificação da Autodeclaração (CPVA) do Ifes. A CPVA é de âmbito institucional e
 considerada instância recursal de toda a etapa de verificação.
-Mediante a situação de emergência de saúde pública de importância internacional decorrente do
-coronavírus que caracteriza a pandemia vivenciada, esse procedimento será realizado por
-videoconferência por meio da Plataforma RNP.
+O procedimento complementar de Verificação da Autodeclaração será realizado por videoconferência
+por meio da Plataforma RNP.
 As ações necessárias para a realização da etapa de verificação deverão cumprir rigorosamente os
 protocolos de segurança que estiverem vigentes no Ifes, no período em que forem executadas,
 garantindo assim a segurança dos servidores e candidatos envolvidos.
-
-
-
-
-Edital 4/2027                                                                            Página 13 de 19
-PRÉVIA — documento em elaboração, sem valor de publicação
-
-
-
 O procedimento de verificação complementar da autodeclaração para candidatos às vagas reservadas
 para pretos e pardos, doravante chamado de Heteroidentificação, será feito de acordo com a
 Resolução do Conselho Superior do Ifes nº 61, de 13 de dezembro de 2019 e seus Atos Normativos.
@@ -644,6 +628,14 @@ Ao candidato que se apresentar na entrevista por videoconferência sem os pais o
 será garantido o direito de ser acompanhado por um servidor indicado pela CLVA.
 Para participar, o candidato deverá apresentar documento de identificação oficial original, com foto,
 que contenha o número do documento de identificação.
+
+
+
+Edital 4/2027                                                                            Página 13 de 19
+PRÉVIA — documento em elaboração, sem valor de publicação
+
+
+
 Os candidatos convocados para realização do procedimento complementar de verificação da
 veracidade da autodeclaração por meio de videoconferência deverão observar as orientações
 seguintes:
@@ -665,14 +657,6 @@ os membros da Comissão Local de Verificação da Autodeclaração – CLVA que 
 procedimento de verificação complementar à autodeclaração.
 Os candidatos deverão certificar-se do dia e horário estabelecido para apresentação no procedimento
 de Verificação da Veracidade da Autodeclaração e seguir os seguintes passos:
-
-
-
-Edital 4/2027                                                                            Página 14 de 19
-PRÉVIA — documento em elaboração, sem valor de publicação
-
-
-
 I - Verificar se os dispositivos webcam, microfone e fones de ouvido ou caixa de som, estão em perfeito
 funcionamento; Acessar o link, que será disponibilizado no ato da convocação, no seu computador
 desktop, notebook ou Smartphone; Verificar se o estado atual da conferência está indicado como “em
@@ -694,6 +678,14 @@ será acionado para diagnosticar os motivos da ocorrência. Ficando evidenciado 
 estabelecer ou manter contato oriundo dos sistemas, a entrevista será reagendada e informada ao
 candidato por e-mail.
 O candidato que não conseguir participar da entrevista pelos motivos do parágrafo anterior deverá
+
+
+
+Edital 4/2027                                                                               Página 14 de 19
+PRÉVIA — documento em elaboração, sem valor de publicação
+
+
+
 encaminhar e-mail para a Comissão Local do processo seletivo do campus com a justificativa em um
 prazo máximo de 24 (vinte e quatro) horas após o horário de início marcado para a entrevista no ato da
 convocação, a fim de que a Comissão Local do Campus analise junto à CLVA os encaminhamentos
@@ -713,15 +705,6 @@ V. Quando convocado para entrevista e na ocasião desta, recusar-se a ser filmad
 O(a) Candidato(a) indeferido pela ausência das características fenotípicas será mantido como deferido
 na lista de Ampla Concorrência (AC).
 Dos candidatos autodeclarados indígenas
-
-
-
-
-Edital 4/2027                                                                               Página 15 de 19
-PRÉVIA — documento em elaboração, sem valor de publicação
-
-
-
 O procedimento complementar de verificação da veracidade da autodeclaração de candidatos
 autodeclarados indígenas se dará por meio da análise documental, buscando verificar a sua condição
 de pertencimento étnico.
@@ -730,8 +713,8 @@ documentos da seção “Quais documentos enviar?”:
 I. Declaração de sua respectiva comunidade sobre sua condição de pertencimento étnico, assinada
 pelo Cacique ou Vice-cacique e outras duas lideranças reconhecidas, que deverá conter
 contatos/endereços para possíveis verificações;
-II. Declaração da Fundação Nacional do Índio (Funai) de que o estudante indígena reside em
-comunidade indígena, ou comprovante de residência em comunidade indígena.
+II. Declaração da Fundação Nacional dos Povos Indígenas (Funai) de que o estudante indígena reside
+em comunidade indígena, ou comprovante de residência em comunidade indígena.
 A análise documental será realizada pela Comissão Local de Verificação da Autodeclaração (CLVA) e
 o resultado da verificação, DEFERIDO ou INDEFERIDO, será disponibilizado em listagem geral, de
 acordo com o cronograma deste Edital.
@@ -739,6 +722,13 @@ O candidato indígena terá sua autodeclaração INDEFERIDA quando:
 I. Não preencher corretamente o formulário de autodeclaração (ANEXO III);
 II. Não apresentar os documentos relacionados acima;
 III. Utilizar-se de meios fraudulentos que dificultem a verificação da veracidade da autodeclaração.
+
+
+
+
+Edital 4/2027                                                                                Página 15 de 19
+PRÉVIA — documento em elaboração, sem valor de publicação
+
 
 
 8. Como recorrer?
@@ -764,14 +754,6 @@ A convocação das pessoas classificadas será feita por publicação, na págin
 A pessoa convocada não precisa tomar nenhuma providência: valem os documentos apresentados na
 inscrição.
 
-
-
-
-Edital 4/2027                                                                                Página 16 de 19
-PRÉVIA — documento em elaboração, sem valor de publicação
-
-
-
 A exceção é quem for convocado para regularizar a matrícula indeferida: essa pessoa precisa
 regularizar a situação no prazo indicado na seção sobre a matrícula.
 
@@ -790,8 +772,16 @@ d) Será cancelada a matrícula do aluno que não participar do procedimento com
 verificação da autodeclaração quando convocado;
 e) As matrículas não aceitas pelo Ifes estarão automaticamente e definitivamente canceladas.
 f) Não será permitida a matrícula simultânea em mais de dois cursos de pós-graduação do tipo
-especialização, conforme Conforme Portaria nº. 1.466 de 15/12/2011 e resolução CS 59/2011, alterada
-pela resolução CS 32/2015, em seu Art. 1° parágrafo único.
+especialização, conforme a Portaria nº 1.466 de 15/12/2011 e a resolução CS 59/2011, alterada pela
+resolução CS 32/2015, em seu art. 1º, parágrafo único.
+
+
+
+Edital 4/2027                                                                               Página 16 de 19
+PRÉVIA — documento em elaboração, sem valor de publicação
+
+
+
 No interesse da Administração, o setor responsável pela seleção poderá, caso o número total de
 solicitações de matrículas deferidas seja inferior ao número total de vagas ofertadas no processo
 seletivo, convocar os candidatos que tiveram a solicitação de matrícula indeferida, respeitando-se a
@@ -810,16 +800,9 @@ II - em mais de um curso de pós-graduação do tipo especialização;
 III - em mais de um curso de graduação;
 IV - em mais de um curso técnico de nível médio.
 Não será permitida a matrícula simultânea em mais de dois cursos, exceto quando se tratar de cursos
-de Extensão, de pós-graduação do tipo Aperfeiçoamento ou de Formação Inicial Continuada.
+de Extensão, de pós-graduação do tipo Aperfeiçoamento ou de Formação Inicial e Continuada.
 O candidato aprovado que estiver regularmente matriculado em um curso de Pós-graduação stricto
 sensu ou lato sensu do tipo Especialização do Ifes, deverá optar por qual curso deseja realizar.
-
-
-
-Edital 4/2027                                                                             Página 17 de 19
-PRÉVIA — documento em elaboração, sem valor de publicação
-
-
 
 10.1 Acesso ao curso
 Será enviado e-mail com os dados de acesso ao curso (login e senha) até 1 (um) dia antes do início do
@@ -839,6 +822,15 @@ conforme a natureza da solicitação.
 Questões relacionadas a perda de senha, solicitações de certificação, declaração, ou outros
 documentos deverão ser encaminhadas diretamente à coordenação do curso ou à secretaria
 acadêmica, de acordo com as diretrizes institucionais.
+
+
+
+
+Edital 4/2027                                                                             Página 17 de 19
+PRÉVIA — documento em elaboração, sem valor de publicação
+
+
+
 Os alunos que necessitarem de declaração de matrícula, frequência ou conclusão deverão solicitar
 diretamente à coordenação do curso ou à secretaria acadêmica, conforme os procedimentos internos
 estabelecidos pela instituição. O prazo para emissão da declaração poderá variar de acordo com a
@@ -863,6 +855,10 @@ conclusão do curso. O envio e/ou entrega será definido pela secretaria acadêm
 aluno.
 Para dúvidas relacionadas ao certificado ou solicitação de 2ª via, o aluno deverá entrar em contato com
 a secretaria acadêmica, que fornecerá as orientações necessárias sobre os procedimentos.
+Os alunos que necessitarem de declaração de matrícula, frequência ou conclusão deverão solicitar
+diretamente à secretaria acadêmica, conforme os procedimentos internos estabelecidos pela
+instituição. O prazo para emissão da declaração poderá variar de acordo com a demanda e será
+informado ao aluno pelo setor responsável.
 
 
 
@@ -871,11 +867,6 @@ Edital 4/2027                                                                   
 PRÉVIA — documento em elaboração, sem valor de publicação
 
 
-
-Os alunos que necessitarem de declaração de matrícula, frequência ou conclusão deverão solicitar
-diretamente à secretaria acadêmica, conforme os procedimentos internos estabelecidos pela
-instituição. O prazo para emissão da declaração poderá variar de acordo com a demanda e será
-informado ao aluno pelo setor responsável.
 
 
 12. Disposições finais

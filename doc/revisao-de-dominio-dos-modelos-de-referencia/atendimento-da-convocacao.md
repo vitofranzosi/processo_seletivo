@@ -57,12 +57,12 @@ respostas ele não publica, e nenhuma versão anterior as tinha.
 
 | | Modelo | Versão | O que corrige | Prévia |
 |---|---|---|---|---|
-| **AT-7 e AT-10** | Ingresso por sorteio, sem reserva | 3 | A exceção de quem regulariza e as citações | [PDF](previas/previa-ingresso-por-sorteio-sem-reserva-v3.pdf) |
-| **AT-7, AT-8, AT-10 e AT-11** | Ingresso por sorteio, com reserva | 3 | A exceção, o comprovante, as citações e os documentos do indígena | [PDF](previas/previa-ingresso-por-sorteio-com-reserva-v3.pdf) |
-| **AT-9, AT-10 e AT-11** | Ingresso por títulos, com reserva | 3 | O envio por e-mail, as citações e os documentos do indígena | [PDF](previas/previa-ingresso-por-titulos-com-reserva-v3.pdf) |
-| **AT-10** | Cadastro de reserva por títulos | 3 | As citações | [PDF](previas/previa-cadastro-de-reserva-por-titulos-com-reserva-de-vagas-v3.pdf) |
-| **AT-10** | Chamada pública por sorteio | 3 | As citações | [PDF](previas/previa-chamada-publica-por-sorteio-v3.pdf) |
-| **AT-10** | Bolsista por carta e entrevista | 4 | As citações | [PDF](previas/previa-bolsista-por-carta-e-entrevista-v4.pdf) |
+| **AT-7, AT-10 e AT-12** | Ingresso por sorteio, sem reserva | 3 | A exceção de quem regulariza, as citações e a redação | [PDF](previas/previa-ingresso-por-sorteio-sem-reserva-v3.pdf) |
+| **AT-7, AT-8 e AT-10 a AT-13** | Ingresso por sorteio, com reserva | 3 | A exceção, o comprovante, as citações, os documentos do indígena e a redação | [PDF](previas/previa-ingresso-por-sorteio-com-reserva-v3.pdf) |
+| **AT-9 a AT-13** | Ingresso por títulos, com reserva | 3 | O envio por e-mail, as citações, os documentos do indígena e a redação | [PDF](previas/previa-ingresso-por-titulos-com-reserva-v3.pdf) |
+| **AT-10, AT-12 e AT-13** | Cadastro de reserva por títulos | 3 | As citações, o envio dos documentos, o desempate e a redação | [PDF](previas/previa-cadastro-de-reserva-por-titulos-com-reserva-de-vagas-v3.pdf) |
+| **AT-10 e AT-12** | Chamada pública por sorteio | 3 | As citações e a redação | [PDF](previas/previa-chamada-publica-por-sorteio-v3.pdf) |
+| **AT-10, AT-12 e AT-13** | Bolsista por carta e entrevista | 4 | As citações, o nome do arquivo e a redação | [PDF](previas/previa-bolsista-por-carta-e-entrevista-v4.pdf) |
 
 ### AT-7 — A exceção de quem é chamado a regularizar
 
@@ -118,6 +118,33 @@ Funai ou o comprovante de residência em comunidade indígena.
 - No modelo de títulos, a declaração vem sem quem a assina: a extração do 154/2025 não guarda essa parte.
 - **Decisão do usuário, em 24/12/2026: o formulário de inscrição fica sem campo próprio para os dois.** A alternativa recusada era um
   documento opcional da Modalidade PPI, com a instrução de que é exigido do candidato indígena. Quem usa o modelo diz por onde os recebe.
+
+### AT-12 — A redação
+
+Os seis textos foram relidos por inteiro em 24/12. Saem os erros de digitação e de cópia: palavra trocada, concordância, frase partida por
+quebra de linha, parágrafo repetido, tabela achatada (as três matrizes do modelo sem reserva). Três merecem leitura:
+
+- **Prazo de acesso ao curso, no modelo de títulos.** Dizia *"04 (cinco) dias"*. Fica **05 (cinco)**: vale o extenso, e é o prazo do 28/2026.
+- **Portaria CAPES nº 83/2026, no cadastro de reserva.** O 89/2026 lhe dá duas datas, 4 de março e 6 de fevereiro. Fica só o ano, como no resto
+  do texto.
+- **Pandemia, no modelo com reserva.** A videoconferência era justificada pela emergência do coronavírus. Fica a frase do 154/2025.
+
+### AT-13 — O que contradizia o GPS ou uma decisão anterior
+
+| Modelo | O que dizia | O que fica | Por quê |
+|---|---|---|---|
+| Com reserva | Cadastro no Gov.Br antes da inscrição | Sai | No GPS a pessoa entra com um código enviado ao e-mail |
+| Com reserva | Documentos *"em um único arquivo pdf"*, e o mesmo parágrafo de novo sem isso | A frase do modelo sem reserva, aprovada em 21/12 | Cada documento vai no campo dele |
+| Títulos | *"imprimir comprovante de inscrição"*, *"no mesmo arquivo"* | A mesma frase, e o campo da Ficha de Avaliação | Idem |
+| Títulos | *"200 (duzentas) vagas"* | *"distribuídas em 5 (cinco) polos"* | O quadro soma 180 desde que a reserva da SECTI saiu (M4-1) |
+| Cadastro | Um arquivo só, com nome iniciado por *"EDITAL 89.2026"* | Um campo por documento, 10 MB por arquivo e as 50 páginas no total | A decisão de 21/12 no modelo do bolsista |
+| Cadastro | Duas listas de desempate diferentes | Só a primeira | É a que o GPS aplica (M6-4) |
+| Bolsista | Nome do arquivo com *"EDITAL 47/2025"*, na instrução da carta | Sai | A decisão de 21/12 o tirou da seção; a instrução tinha ficado |
+
+**O que se viu e não se mudou, porque é regra e não redação** — os dois no modelo com reserva por sorteio:
+
+- **Matrícula simultânea em especialização:** a alínea *f* proíbe *"mais de dois"* cursos, e o inciso II, *"mais de um"*. Os dois são do 28/2026.
+- **Desistência na vaga reservada:** cita o *"§3º do artigo 10"* da Resolução CS nº 10/2017, e as outras remissões são ao artigo 1º.
 
 ## Se a resposta for outra
 

@@ -28,5 +28,41 @@
     "de": "10 MB, conforme o item 1.4 Quadro de especificações.",
     "para": "10 MB.",
     "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=apresentacao/content",
+    "de": "iniciação à extensão para atuarem no",
+    "para": "iniciação à extensão para atuar no",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=disposicoes-preliminares/content",
+    "de": "iniciação à extensão para atuarem no",
+    "para": "iniciação à extensão para atuar no",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "experiência e porquê tem",
+    "para": "experiência e por que têm",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=convocacao/content",
+    "de": "de todas formações",
+    "para": "de todas as formações",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=disposicoes-finais/content",
+    "de": "não – exclusivo",
+    "para": "não exclusivo",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "documentRequirements/key=carta-de-apresentacao/instructions",
+    "de": " O nome do arquivo deve conter a descrição “INTERESSE NA VAGA “BOLSISTA DE INICIAÇÃO À EXTENSÃO”_ EDITAL 47/2025”.",
+    "para": "",
+    "motivo": "contradiz: pedia o número do 47/2025 no nome do arquivo; a decisão de 21/12 o tirou da seção, e a instrução tinha ficado"
   }
 ]

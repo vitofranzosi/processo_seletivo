@@ -55,29 +55,28 @@ Sumário
 
 1. Informações gerais
 
-Curso FIC “Formação de Mediadores Pedagógicos em EaD” O curso “Formação de Mediadores
-Pedagógicos em EaD” será realizado totalmente na modalidade a distância, utilizando o Ambiente
-Virtual de Aprendizagem (AVA). O curso tem por objetivo oportunizar aos participantes uma formação
-continuada a fim de que possam atuar como professores mediadores em cursos da EaD,
-proporcionando-lhes o desenvolvimento das habilidades associadas à função de mediar o processo de
-ensino e aprendizagem, por meio do Ambiente Virtual de Aprendizagem Moodle, conhecendo seus
-recursos e atividades, bem como as formas de interagir, acompanhar e avaliar os alunos durante a
-realização de um curso na modalidade a distância, levando em conta tanto os aspectos pedagógicos
-quanto tecnológicos pertinentes a essa função.
-Quadro 1: Matriz Curricular (Disciplina única) CONTEÚDOS CARGA HORÁRIA Ambiente Virtual de
-Aprendizagem - Moodle; docência coletiva na Educação a Distância e o papel da mediação
-pedagógica; formas de comunicação síncrona e assíncrona, interação e afetividade; 60h competências
-do professor mediador; avaliação, acompanhamento e feedback em EaD.
-Curso FIC “Formação para Orientação de Trabalhos Acadêmicos Finais na EaD” O Curso de
-Formação para Orientação de Trabalhos Acadêmicos Finais na EaD é ofertado na modalidade a
-distância pelo Ambiente Virtual de Aprendizagem. Está organizado em uma única disciplina. Objetiva a
-formação continuada para a atuação como orientador de Trabalhos Acadêmicos Finais, no
-acompanhamento efetivo de pesquisadores iniciantes nas etapas de produção de um trabalho
-científico em um curso realizado na modalidade a distância. A carga horária do curso é de 60
+Curso FIC “Formação de Mediadores Pedagógicos em EaD”
+O curso “Formação de Mediadores Pedagógicos em EaD” será realizado totalmente na modalidade a
+distância, utilizando o Ambiente Virtual de Aprendizagem (AVA). O curso tem por objetivo oportunizar
+aos participantes uma formação continuada a fim de que possam atuar como professores mediadores
+em cursos da EaD, proporcionando-lhes o desenvolvimento das habilidades associadas à função de
+mediar o processo de ensino e aprendizagem, por meio do Ambiente Virtual de Aprendizagem Moodle,
+conhecendo seus recursos e atividades, bem como as formas de interagir, acompanhar e avaliar os
+alunos durante a realização de um curso na modalidade a distância, levando em conta tanto os
+aspectos pedagógicos quanto tecnológicos pertinentes a essa função.
+Quadro 1 – Matriz Curricular (disciplina única, 60 horas): Ambiente Virtual de Aprendizagem - Moodle;
+docência coletiva na Educação a Distância e o papel da mediação pedagógica; formas de
+comunicação síncrona e assíncrona, interação e afetividade; competências do professor mediador;
+avaliação, acompanhamento e feedback em EaD.
+Curso FIC “Formação para Orientação de Trabalhos Acadêmicos Finais na EaD”
+O Curso de Formação para Orientação de Trabalhos Acadêmicos Finais na EaD é ofertado na
+modalidade a distância pelo Ambiente Virtual de Aprendizagem. Está organizado em uma única
+disciplina. Objetiva a formação continuada para a atuação como orientador de Trabalhos Acadêmicos
+Finais, no acompanhamento efetivo de pesquisadores iniciantes nas etapas de produção de um
+trabalho científico em um curso realizado na modalidade a distância. A carga horária do curso é de 60
 (sessenta) horas, com duração de 8 (oito) semanas, com início previsto no Cronograma.
-Quadro 2: Matriz Curricular (Disciplina única) CONTEÚDOS CARGA HORÁRIA
+Quadro 2 – Matriz Curricular (disciplina única, 60 horas):
 1. Aspectos gerais da EaD/ Orientação na EaD e competências interpessoais;
-
 
 
 
@@ -90,23 +89,23 @@ Edital 2/2027                                                                   
 métodos;
 3. Etapas de desenvolvimento de orientação do Trabalho Acadêmico Final: processos pedagógicos e
 administrativos da orientação até o depósito institucional;
-4. Pesquisa de fontes e referências. Bibliotecas virtuais. Periódicos da Capes. Licenças de uso; 60
+4. Pesquisa de fontes e referências. Bibliotecas virtuais. Periódicos da Capes. Licenças de uso;
 5. Redação técnica e normalização ABNT;
 6. Mediação na Orientação: planejamento, controle e cronograma; recursos de interação e
 comunicação; ferramentas de escrita colaborativa;
 7. Ferramentas de identificação de similaridade. Ética na pesquisa. Autoria. Pesquisa com seres
 humanos. CEP/Conep. Plataforma Brasil;
 8. Revisão e avaliação do trabalho científico
-Curso FIC Acessibilização Pedagógica e Metodológica O Curso de Acessibilização Pedagógica e
-Metodológica é ofertado modalidade a distância e tem o objetivo de formar professores da educação
-básica, professores do Atendimento Educacional Especializado, gestores, coordenadores pedagógicos
-e outros interessados na área para o desenvolvimento de práticas de acessibilização curricular e
-metodológica, a partir da compreensão das políticas públicas de inclusão, dos princípios do Desenho
-Universal para a Aprendizagem e das abordagens colaborativas e policêntricas de apoio à
-aprendizagem.
-Quadro 2: Matriz Curricular (Disciplina única) CONTEÚDOS CARGA HORÁRIA Adequações
-curriculares e metodológicas para o público da Educação Especial 60 Desenho Universal para a
-Aprendizagem: por onde começar Acessibilização curricular e metodológica
+Curso FIC “Acessibilização Pedagógica e Metodológica”
+O Curso de Acessibilização Pedagógica e Metodológica é ofertado na modalidade a distância e tem o
+objetivo de formar professores da educação básica, professores do Atendimento Educacional
+Especializado, gestores, coordenadores pedagógicos e outros interessados na área para o
+desenvolvimento de práticas de acessibilização curricular e metodológica, a partir da compreensão das
+políticas públicas de inclusão, dos princípios do Desenho Universal para a Aprendizagem e das
+abordagens colaborativas e policêntricas de apoio à aprendizagem.
+Quadro 3 – Matriz Curricular (disciplina única, 60 horas): Adequações curriculares e metodológicas
+para o público da Educação Especial; Desenho Universal para a Aprendizagem: por onde começar;
+Acessibilização curricular e metodológica.
 Para os cursos presentes neste edital não haverá encontros presenciais, mas sim encontros síncronos,
 via webconferência (alguns avaliativos). O calendário desses momentos será divulgado após o início
 do curso.
@@ -135,8 +134,8 @@ Edital 2/2027                                                                   
 
 
 
-c) Possuir Pós-graduação Lato ou Stricto Sensu completa; (para o curso Formação para Orientação de
-Trabalhos Acadêmicos Finais na EaD)
+c) Possuir Pós-graduação Lato ou Stricto Sensu completa (para o curso Formação para Orientação de
+Trabalhos Acadêmicos Finais na EaD);
 d) Ter acesso a computador com internet;
 e) Ter habilidade no uso do computador.
 
@@ -198,8 +197,8 @@ Tabela 3 — Cronograma
         será transmitido.
   5     Realização do sorteio das vagas.                           22/06/2027, às 10h
   6     Classificação Preliminar (resultado do sorteio).           22/06/2027, às 00h
-  7     Resultado Preliminar (após análise documentação dos        12/07/2027, às 00h
-        candidatos classificados via sorteio).
+  7     Resultado Preliminar (após análise da documentação         12/07/2027, às 00h
+        dos candidatos classificados via sorteio).
   8     Período de recursos do resultado preliminar.               de 12/07/2027, às 00h, a 15/07/2027, às 23h59
   9     Resultado dos recursos do resultado preliminar.            18/07/2027, às 00h
  10     Resultado Final e homologação das matrículas.              18/07/2027, às 00h
@@ -259,7 +258,7 @@ As inscrições com dados incompletos e/ou arquivos anexados incorretamente ou c
 problema técnico (externo ao Ifes) que impeça sua visualização ou download serão indeferidas, sem
 possibilidade de recursos.
 A documentação do candidato será indeferida se os documentos solicitados na seção “Quais
-documentos enviar?” estiverem em outro formato que não o pdf., “cortados”, incompletos, ilegíveis,
+documentos enviar?” estiverem em outro formato que não o PDF, “cortados”, incompletos, ilegíveis,
 com digitalização inadequada, rasurados e/ou fora da data de validade.
 As informações prestadas são de inteira responsabilidade do candidato, estando sujeito às punições
 previstas em lei.
@@ -364,7 +363,7 @@ número para o sorteio, a ser publicado na referente listagem.
 O sorteio será realizado na data e no horário previstos no Cronograma (horário de Brasília), e o
 resultado será publicado na página deste processo seletivo. A presença do candidato não é obrigatória.
 Após a realização do sorteio, a homologação da classificação ocorrerá somente se, após a análise da
-documentação enviada pelo candidato, verificar-se que essa atente ao disposto na seção “Quais
+documentação enviada pelo candidato, verificar-se que essa atende ao disposto na seção “Quais
 documentos enviar?”. Caso o conteúdo dos documentos do candidato esteja incompleto, incorreto ou
 ilegível, o candidato terá sua inscrição indeferida, ficando a vaga disponível para o próximo candidato
 habilitado.
@@ -525,7 +524,7 @@ processo seletivo.
 O prazo de validade deste processo seletivo é de 6 (seis) meses, contado a partir da data da
 publicação do resultado final, prorrogável por igual período.
 
-A validade deste processo seletivo será de 06 (seis) meses, contado a partir da data de publicação do
+A validade deste processo seletivo será de 06 (seis) meses, contados a partir da data de publicação do
 resultado final, prorrogável por igual período. Caso haja uma nova oferta para este curso dentro desse
 prazo, os candidatos suplentes poderão ser convocados para compor a nova turma. Essa convocação,
 se houver, será publicada na página deste processo seletivo, e cabe ao candidato acompanhar as
@@ -566,7 +565,7 @@ estabelecidas neste edital, incluindo seus anexos, partes integrantes das normas
 presente edital, das quais não poderá alegar desconhecimento em nenhuma hipótese.
 Este edital é regido conforme o cronograma, devendo o candidato atender aos prazos, sob pena de
 desclassificação.
-Informações a respeito das inscrições e seleção serão fornecidas exclusivamente por e- mail, no
+Informações a respeito das inscrições e seleção serão fornecidas exclusivamente por e-mail, no
 endereço: selecaoextensao.cefor@ifes.edu.br
 
 

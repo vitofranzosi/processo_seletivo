@@ -110,7 +110,16 @@ def test_o_candidato_indigena_le_quais_documentos_entrega(chave):
     """AT-11: não entregá-los indefere a autodeclaração, e o texto não dizia quais eram."""
     (secao,) = [s for s in conteudo(chave)["sections"] if s["key"] == "verificacao-autodeclaracao"]
     assert "I. Declaração de sua respectiva comunidade" in secao["content"]
-    assert "II. Declaração da Fundação Nacional do Índio (Funai)" in secao["content"]
+    assert "II. Declaração da Fundação Nacional dos Povos Indígenas (Funai)" in secao["content"]
+
+
+@pytest.mark.parametrize("chave", MAPA)
+def test_nenhum_modelo_contradiz_como_o_portal_recebe_a_inscricao(chave):
+    """AT-13: um campo por documento, entrada por código, e nome de arquivo que ninguém confere."""
+    lido = conteudo(chave)
+    corrido = json.dumps([lido["sections"], lido["documentRequirements"]], ensure_ascii=False)
+    for dito in ("Gov.Br", "único arquivo", "arquivo único", "nome do arquivo", "mesmo arquivo"):
+        assert dito not in corrido, dito
 
 
 def test_o_certificado_do_cadastro_aproveita_o_da_inscricao():

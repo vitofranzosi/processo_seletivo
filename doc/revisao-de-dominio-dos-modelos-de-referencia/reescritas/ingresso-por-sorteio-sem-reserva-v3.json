@@ -186,5 +186,89 @@
     "de": "no e-mail indicado no item 9.3",
     "para": "no e-mail indicado em “Acesso ao curso”",
     "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=informacoes-gerais/content",
+    "de": "Curso FIC “Formação de Mediadores Pedagógicos em EaD” O curso",
+    "para": "Curso FIC “Formação de Mediadores Pedagógicos em EaD”\n\nO curso",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=informacoes-gerais/content",
+    "de": "Quadro 1: Matriz Curricular (Disciplina única) CONTEÚDOS CARGA HORÁRIA Ambiente Virtual de Aprendizagem - Moodle; docência coletiva na Educação a Distância e o papel da mediação pedagógica; formas de comunicação síncrona e assíncrona, interação e afetividade; 60h competências do professor mediador; avaliação, acompanhamento e feedback em EaD.",
+    "para": "Quadro 1 – Matriz Curricular (disciplina única, 60 horas): Ambiente Virtual de Aprendizagem - Moodle; docência coletiva na Educação a Distância e o papel da mediação pedagógica; formas de comunicação síncrona e assíncrona, interação e afetividade; competências do professor mediador; avaliação, acompanhamento e feedback em EaD.",
+    "motivo": "redação: a tabela da matriz veio achatada, com a carga horária no meio dos conteúdos"
+  },
+  {
+    "elemento": "sections/key=informacoes-gerais/content",
+    "de": "Acadêmicos Finais na EaD” O Curso de",
+    "para": "Acadêmicos Finais na EaD”\n\nO Curso de",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=informacoes-gerais/content",
+    "de": "Quadro 2: Matriz Curricular (Disciplina única) CONTEÚDOS CARGA HORÁRIA\n\n",
+    "para": "Quadro 2 – Matriz Curricular (disciplina única, 60 horas):\n\n",
+    "motivo": "redação: a tabela da matriz veio achatada, com a carga horária no meio dos conteúdos"
+  },
+  {
+    "elemento": "sections/key=informacoes-gerais/content",
+    "de": "Licenças de uso; 60",
+    "para": "Licenças de uso;",
+    "motivo": "redação: a tabela da matriz veio achatada, com a carga horária no meio dos conteúdos"
+  },
+  {
+    "elemento": "sections/key=informacoes-gerais/content",
+    "de": "Curso FIC Acessibilização Pedagógica e Metodológica O Curso de",
+    "para": "Curso FIC “Acessibilização Pedagógica e Metodológica”\n\nO Curso de",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=informacoes-gerais/content",
+    "de": "é ofertado modalidade a distância",
+    "para": "é ofertado na modalidade a distância",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=informacoes-gerais/content",
+    "de": "Quadro 2: Matriz Curricular (Disciplina única) CONTEÚDOS CARGA HORÁRIA Adequações curriculares e metodológicas para o público da Educação Especial 60 Desenho Universal para a Aprendizagem: por onde começar Acessibilização curricular e metodológica",
+    "para": "Quadro 3 – Matriz Curricular (disciplina única, 60 horas): Adequações curriculares e metodológicas para o público da Educação Especial; Desenho Universal para a Aprendizagem: por onde começar; Acessibilização curricular e metodológica.",
+    "motivo": "redação: a tabela da matriz veio achatada, com a carga horária no meio dos conteúdos"
+  },
+  {
+    "elemento": "sections/key=requisitos-gerais/content",
+    "de": "Stricto Sensu completa; (para o curso Formação para Orientação de Trabalhos Acadêmicos Finais na EaD)",
+    "para": "Stricto Sensu completa (para o curso Formação para Orientação de Trabalhos Acadêmicos Finais na EaD);",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "que não o pdf., “cortados”",
+    "para": "que não o PDF, “cortados”",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=classificacao/content",
+    "de": "que essa atente ao disposto",
+    "para": "que essa atende ao disposto",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=prazo-de-validade/content",
+    "de": "06 (seis) meses, contado a",
+    "para": "06 (seis) meses, contados a",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=disposicoes-finais/content",
+    "de": "por e- mail",
+    "para": "por e-mail",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "schedule/order=7/description",
+    "de": "(após análise documentação dos",
+    "para": "(após análise da documentação dos",
+    "motivo": "redação: erro de digitação ou de cópia"
   }
 ]

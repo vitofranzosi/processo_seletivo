@@ -14,7 +14,7 @@ PRÉVIA — documento em elaboração, sem valor de publicação
 
 O setor responsável pela pesquisa e extensão desta Unidade do Instituto Federal do Espírito Santo
 (Ifes), em parceria com o Programa de Extensão da Educação Superior na Pós-graduação
-(PROEXT-PG), abre processo seletivo para bolsista de iniciação à extensão para atuarem no projeto
+(PROEXT-PG), abre processo seletivo para bolsista de iniciação à extensão para atuar no projeto
 PROEXT-PG - Oficinas de formação Tecnológica 4.0 na perspectiva da Educação 5.0, no Programa
 Corte de Lovelace, coordenado por docente da Unidade. Para este projeto é oferecida bolsa com
 período de vigência conforme as especificações e os planos de trabalho a seguir.
@@ -55,7 +55,7 @@ Sumário
 
 1. Disposições preliminares
 
-O presente Edital rege o processo de seleção para bolsista de iniciação à extensão para atuarem no
+O presente Edital rege o processo de seleção para bolsista de iniciação à extensão para atuar no
 projeto PROEXT-PG - Oficinas de formação Tecnológica 4.0 na perspectiva da Educação 5.0, no
 Programa Corte de Lovelace, em caráter temporário e na condição de bolsista do PROEXT-PG.
 A atuação como bolsista não originará qualquer vínculo empregatício com o Ifes.
@@ -176,7 +176,7 @@ Tabela 2 — Cronograma
 Somente serão admitidas inscrições pela internet via formulário eletrônico pelo link disponível na
 página do processo seletivo, enviados no período previsto no Cronograma.
 Os candidatos deverão escrever uma carta de apresentação (máximo 500 palavras) informando sua
-formação, experiência e porquê tem interesse em participar do projeto. A carta deverá ser anexada em
+formação, experiência e por que têm interesse em participar do projeto. A carta deverá ser anexada em
 um campo específico do Formulário de inscrição, em formato .pdf, tamanho máximo de 10 MB.
 Os candidatos às vagas devem enviar, em um campo específico do formulário, os documentos
 escaneados que comprovem os requisitos da seção “Quem pode se inscrever?”, em formato .pdf,
@@ -207,8 +207,7 @@ Esses dados são usados no desempate (item 8.1).
 De quem se inscreve:
      a) Carta de apresentação — máximo de 500 palavras, informando formação, experiência e por que
         tem interesse em participar do projeto. Anexada em campo específico do formulário de inscrição,
-        em formato .pdf, tamanho máximo de 10 MB. O nome do arquivo deve conter a descrição
-        “INTERESSE NA VAGA “BOLSISTA DE INICIAÇÃO À EXTENSÃO”_ EDITAL 47/2025”.
+        em formato .pdf, tamanho máximo de 10 MB.
 
 Também, de quem concorre ao Perfil P01 — Bolsista de Iniciação à Extensão para atuar como
 tutor presencial ou online do Programa Corte de Lovelace:
@@ -295,7 +294,7 @@ Edital 12/2027                                                                  
 
 O que a pessoa convocada deve fazer será dito em cada convocação.
 
-O candidato aprovado no processo seletivo deverá participar de todas formações e reuniões,
+O candidato aprovado no processo seletivo deverá participar de todas as formações e reuniões,
 presenciais ou a distância, assim que convocado, sob pena de desvinculação do projeto.
 Após a divulgação do resultado final e posterior convocação de atuação, o bolsista receberá as
 orientações para envio de documentação e recebimento da bolsa.
@@ -316,7 +315,7 @@ sob pena de desclassificação.
 O candidato selecionado neste processo seletivo está vinculado à cessão de imagem e voz para fins
 educacionais nas redes de ensino público, com a autorização da utilização da imagem e voz, captadas
 por meio de fotografias, gravações de áudios e/ou filmagens, videoconferências, entrevistas, ou outras
-ações, em caráter total, não – exclusivo, definitivo e gratuito, não podendo reclamar direitos conexos.
+ações, em caráter total, não exclusivo, definitivo e gratuito, não podendo reclamar direitos conexos.
 O Ifes, por meio do setor responsável pela pesquisa e extensão da Unidade, poderá, a qualquer
 momento, determinar a desvinculação do bolsista e o fim da percepção de bolsas.
 A convocação do candidato aprovado apenas ocorrerá diante da necessidade institucional e da

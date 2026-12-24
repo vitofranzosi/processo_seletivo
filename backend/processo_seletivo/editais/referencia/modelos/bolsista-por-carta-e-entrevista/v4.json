@@ -16,7 +16,7 @@
         "attachmentId": null,
         "id": "f3de2171-9a7d-4f82-8bba-6661649cfcb4",
         "identityEvidenceKind": null,
-        "instructions": "Máximo de 500 palavras, informando formação, experiência e por que tem interesse em participar do projeto. Anexada em campo específico do formulário de inscrição, em formato .pdf, tamanho máximo de 10 MB. O nome do arquivo deve conter a descrição “INTERESSE NA VAGA “BOLSISTA DE INICIAÇÃO À EXTENSÃO”_ EDITAL 47/2025”.",
+        "instructions": "Máximo de 500 palavras, informando formação, experiência e por que tem interesse em participar do projeto. Anexada em campo específico do formulário de inscrição, em formato .pdf, tamanho máximo de 10 MB.",
         "key": "carta-de-apresentacao",
         "modalityCode": null,
         "modalityId": null,
@@ -237,7 +237,7 @@
     "schemaVersion": 32,
     "sections": [
       {
-        "content": "O setor responsável pela pesquisa e extensão desta Unidade do Instituto Federal do Espírito Santo (Ifes), em parceria com o Programa de Extensão da Educação Superior na Pós-graduação (PROEXT-PG), abre processo seletivo para bolsista de iniciação à extensão para atuarem no projeto PROEXT-PG - Oficinas de formação Tecnológica 4.0 na perspectiva da Educação 5.0, no Programa Corte de Lovelace, coordenado por docente da Unidade. Para este projeto é oferecida bolsa com período de vigência conforme as especificações e os planos de trabalho a seguir.",
+        "content": "O setor responsável pela pesquisa e extensão desta Unidade do Instituto Federal do Espírito Santo (Ifes), em parceria com o Programa de Extensão da Educação Superior na Pós-graduação (PROEXT-PG), abre processo seletivo para bolsista de iniciação à extensão para atuar no projeto PROEXT-PG - Oficinas de formação Tecnológica 4.0 na perspectiva da Educação 5.0, no Programa Corte de Lovelace, coordenado por docente da Unidade. Para este projeto é oferecida bolsa com período de vigência conforme as especificações e os planos de trabalho a seguir.",
         "id": "0f86d921-5fed-5435-b3d1-d43246c65525",
         "key": "apresentacao",
         "order": 1,
@@ -245,7 +245,7 @@
         "type": "TEXT"
       },
       {
-        "content": "O presente Edital rege o processo de seleção para bolsista de iniciação à extensão para atuarem no projeto PROEXT-PG - Oficinas de formação Tecnológica 4.0 na perspectiva da Educação 5.0, no Programa Corte de Lovelace, em caráter temporário e na condição de bolsista do PROEXT-PG.\n\nA atuação como bolsista não originará qualquer vínculo empregatício com o Ifes.\n\nA participação de servidor público do Ifes como candidato no presente edital não implicará na redução da carga horária e/ou das atividades normalmente desempenhadas em seu campus de atuação. Para participar do processo seletivo, o candidato deverá apresentar a declaração de anuência assinada pela chefia imediata, conforme o ANEXO III – DECLARAÇÃO DE ANUÊNCIA DA CHEFIA IMEDIATA deste edital.",
+        "content": "O presente Edital rege o processo de seleção para bolsista de iniciação à extensão para atuar no projeto PROEXT-PG - Oficinas de formação Tecnológica 4.0 na perspectiva da Educação 5.0, no Programa Corte de Lovelace, em caráter temporário e na condição de bolsista do PROEXT-PG.\n\nA atuação como bolsista não originará qualquer vínculo empregatício com o Ifes.\n\nA participação de servidor público do Ifes como candidato no presente edital não implicará na redução da carga horária e/ou das atividades normalmente desempenhadas em seu campus de atuação. Para participar do processo seletivo, o candidato deverá apresentar a declaração de anuência assinada pela chefia imediata, conforme o ANEXO III – DECLARAÇÃO DE ANUÊNCIA DA CHEFIA IMEDIATA deste edital.",
         "id": "19771c1e-9e59-5589-8fa3-3ea178988842",
         "key": "disposicoes-preliminares",
         "order": 2,
@@ -293,7 +293,7 @@
         "type": "GENERATED"
       },
       {
-        "content": "Somente serão admitidas inscrições pela internet via formulário eletrônico pelo link disponível na página do processo seletivo, enviados no período previsto no Cronograma.\n\nOs candidatos deverão escrever uma carta de apresentação (máximo 500 palavras) informando sua formação, experiência e porquê tem interesse em participar do projeto. A carta deverá ser anexada em um campo específico do Formulário de inscrição, em formato .pdf, tamanho máximo de 10 MB.\n\nOs candidatos às vagas devem enviar, em um campo específico do formulário, os documentos escaneados que comprovem os requisitos da seção “Quem pode se inscrever?”, em formato .pdf, tamanho máximo de 10 MB.\n\nSomente serão admitidas inscrições solicitadas no período previsto no Cronograma, até o horário de término nele indicado (horário de Brasília).\n\nOs prazos para a execução da chamada estão previstos no Cronograma deste processo seletivo.\n\nOs candidatos inscritos serão entrevistados e classificados em ordem decrescente. A nota será atribuída de acordo com os critérios da Entrevista publicados neste Edital.",
+        "content": "Somente serão admitidas inscrições pela internet via formulário eletrônico pelo link disponível na página do processo seletivo, enviados no período previsto no Cronograma.\n\nOs candidatos deverão escrever uma carta de apresentação (máximo 500 palavras) informando sua formação, experiência e por que têm interesse em participar do projeto. A carta deverá ser anexada em um campo específico do Formulário de inscrição, em formato .pdf, tamanho máximo de 10 MB.\n\nOs candidatos às vagas devem enviar, em um campo específico do formulário, os documentos escaneados que comprovem os requisitos da seção “Quem pode se inscrever?”, em formato .pdf, tamanho máximo de 10 MB.\n\nSomente serão admitidas inscrições solicitadas no período previsto no Cronograma, até o horário de término nele indicado (horário de Brasília).\n\nOs prazos para a execução da chamada estão previstos no Cronograma deste processo seletivo.\n\nOs candidatos inscritos serão entrevistados e classificados em ordem decrescente. A nota será atribuída de acordo com os critérios da Entrevista publicados neste Edital.",
         "id": "feb72e21-fc7b-5c97-b86d-0362e204243f",
         "key": "inscricao",
         "order": 8,
@@ -349,7 +349,7 @@
         "type": "TEXT"
       },
       {
-        "content": "O candidato aprovado no processo seletivo deverá participar de todas formações e reuniões, presenciais ou a distância, assim que convocado, sob pena de desvinculação do projeto.\n\nApós a divulgação do resultado final e posterior convocação de atuação, o bolsista receberá as orientações para envio de documentação e recebimento da bolsa.",
+        "content": "O candidato aprovado no processo seletivo deverá participar de todas as formações e reuniões, presenciais ou a distância, assim que convocado, sob pena de desvinculação do projeto.\n\nApós a divulgação do resultado final e posterior convocação de atuação, o bolsista receberá as orientações para envio de documentação e recebimento da bolsa.",
         "id": "5614ded0-3d4e-5dee-894d-c817ec6053b1",
         "key": "convocacao",
         "order": 15,
@@ -405,7 +405,7 @@
         "type": "GENERATED"
       },
       {
-        "content": "Este edital é regido conforme o Cronograma, devendo o candidato atender aos prazos e exigências, sob pena de desclassificação.\n\nO candidato selecionado neste processo seletivo está vinculado à cessão de imagem e voz para fins educacionais nas redes de ensino público, com a autorização da utilização da imagem e voz, captadas por meio de fotografias, gravações de áudios e/ou filmagens, videoconferências, entrevistas, ou outras ações, em caráter total, não – exclusivo, definitivo e gratuito, não podendo reclamar direitos conexos.\n\nO Ifes, por meio do setor responsável pela pesquisa e extensão da Unidade, poderá, a qualquer momento, determinar a desvinculação do bolsista e o fim da percepção de bolsas.\n\nA convocação do candidato aprovado apenas ocorrerá diante da necessidade institucional e da existência de bolsas para pagamento.\n\nO setor responsável pela pesquisa e extensão da Unidade reserva-se o direito de cancelar, anular ou adiar o Edital por motivo de conveniência e oportunidade, dando ampla divulgação de seus atos e eventuais providências a serem tomadas.\n\nContatos e informações adicionais relacionadas ao processo seletivo serão obtidas, exclusivamente, pelo e-mail: selecaoextensao.cefor@ifes.edu.br\n\nOs casos omissos serão resolvidos pela comissão de avaliação deste Edital.",
+        "content": "Este edital é regido conforme o Cronograma, devendo o candidato atender aos prazos e exigências, sob pena de desclassificação.\n\nO candidato selecionado neste processo seletivo está vinculado à cessão de imagem e voz para fins educacionais nas redes de ensino público, com a autorização da utilização da imagem e voz, captadas por meio de fotografias, gravações de áudios e/ou filmagens, videoconferências, entrevistas, ou outras ações, em caráter total, não exclusivo, definitivo e gratuito, não podendo reclamar direitos conexos.\n\nO Ifes, por meio do setor responsável pela pesquisa e extensão da Unidade, poderá, a qualquer momento, determinar a desvinculação do bolsista e o fim da percepção de bolsas.\n\nA convocação do candidato aprovado apenas ocorrerá diante da necessidade institucional e da existência de bolsas para pagamento.\n\nO setor responsável pela pesquisa e extensão da Unidade reserva-se o direito de cancelar, anular ou adiar o Edital por motivo de conveniência e oportunidade, dando ampla divulgação de seus atos e eventuais providências a serem tomadas.\n\nContatos e informações adicionais relacionadas ao processo seletivo serão obtidas, exclusivamente, pelo e-mail: selecaoextensao.cefor@ifes.edu.br\n\nOs casos omissos serão resolvidos pela comissão de avaliação deste Edital.",
         "id": "d784b19f-6224-5cf3-b5ea-41bcbfb205df",
         "key": "disposicoes-finais",
         "order": 22,

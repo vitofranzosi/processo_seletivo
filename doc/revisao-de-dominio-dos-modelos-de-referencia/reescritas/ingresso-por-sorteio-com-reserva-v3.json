@@ -140,7 +140,7 @@
   {
     "elemento": "sections/key=verificacao-autodeclaracao/content",
     "de": "deverão entregar toda a documentação prevista nos itens 5.2 e 6 no momento da inscrição.",
-    "para": "deverão entregar, no momento da inscrição, além dos documentos da seção “Quais documentos enviar?”:\n\nI. Declaração de sua respectiva comunidade sobre sua condição de pertencimento étnico, assinada pelo Cacique ou Vice-cacique e outras duas lideranças reconhecidas, que deverá conter contatos/endereços para possíveis verificações;\n\nII. Declaração da Fundação Nacional do Índio (Funai) de que o estudante indígena reside em comunidade indígena, ou comprovante de residência em comunidade indígena.",
+    "para": "deverão entregar, no momento da inscrição, além dos documentos da seção “Quais documentos enviar?”:\n\nI. Declaração de sua respectiva comunidade sobre sua condição de pertencimento étnico, assinada pelo Cacique ou Vice-cacique e outras duas lideranças reconhecidas, que deverá conter contatos/endereços para possíveis verificações;\n\nII. Declaração da Fundação Nacional dos Povos Indígenas (Funai) de que o estudante indígena reside em comunidade indígena, ou comprovante de residência em comunidade indígena.",
     "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem; sem os nomes, o candidato era indeferido por documento que o edital não dizia qual"
   },
   {
@@ -148,5 +148,83 @@
     "de": "II. Não apresentar os documentos exigidos conforme item 5.4, alínea “i”;",
     "para": "II. Não apresentar os documentos relacionados acima;",
     "motivo": "cita item pelo número do edital de referência, que o documento do GPS não tem"
+  },
+  {
+    "elemento": "sections/key=informacoes-gerais/content",
+    "de": " de forma interdisciplinar. A carga horária do curso é de 480 horas.",
+    "para": " de forma interdisciplinar.",
+    "motivo": "redação: repetia o que o mesmo trecho já diz"
+  },
+  {
+    "elemento": "sections/key=informacoes-gerais/content",
+    "de": "de reserva de vagas à qual pretende concorrer",
+    "para": "de reserva de vagas à qual pretendem concorrer",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=informacoes-gerais/content",
+    "de": "(PPI e PCD) concorrem",
+    "para": "(PPI e PcD) concorrem",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=requisitos-gerais/content",
+    "de": "Ter acesso à computador",
+    "para": "Ter acesso a computador",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "Para realizar a inscrição, o candidato será direcionado para o site do Gov.Br, onde deverá realizar o cadastro (caso não tenha conta) ou atualizar suas informações de cadastro.\n\nO candidato deverá verificar se o e-mail informado em seu cadastro no site do Gov.Br está digitado todo em caixa baixa (letra minúscula). Caso não esteja digitado em caixa baixa, o e-mail deverá ser atualizado em caixa baixa, caso contrário, não será possível realizar a inscrição neste processo seletivo.\n\n",
+    "para": "",
+    "motivo": "contradiz: no GPS a pessoa entra com um código enviado ao e-mail, põe cada documento no campo dele e envia a inscrição; a redação é a do modelo sem reserva, aprovada em 21/12"
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "No ato de inscrição, após realizar o preenchimento e anexado os documentos (em um único arquivo pdf), o candidato deverá clicar em confirmar inscrição, localizado no final do formulário, para efetivar sua inscrição.\n\nNo ato de inscrição, após realizar o preenchimento e anexar os documentos, o candidato deverá clicar em confirmar inscrição, localizado no final do formulário, para efetivar sua inscrição.",
+    "para": "No ato de inscrição, depois de preencher o formulário e anexar os documentos no campo específico de cada um, o candidato deverá enviar a inscrição para efetivá-la, e poderá então salvar o comprovante de inscrição.",
+    "motivo": "contradiz: no GPS a pessoa entra com um código enviado ao e-mail, põe cada documento no campo dele e envia a inscrição; a redação é a do modelo sem reserva, aprovada em 21/12"
+  },
+  {
+    "elemento": "sections/key=inscricao/content",
+    "de": "incorreto e/ou incompletos dos dados",
+    "para": "incorreto e/ou incompleto dos dados",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=atendimento-pcd/content",
+    "de": "apresentando se sob",
+    "para": "apresentando-se sob",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=atendimento-pcd/content",
+    "de": "menor que 60o;",
+    "para": "menor que 60°;",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=classificacao/content",
+    "de": "o §1º e do artigo 1º",
+    "para": "o §1º do artigo 1º",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=verificacao-autodeclaracao/content",
+    "de": "Mediante a situação de emergência de saúde pública de importância internacional decorrente do coronavírus que caracteriza a pandemia vivenciada, esse procedimento será realizado por videoconferência por meio da Plataforma RNP.",
+    "para": "O procedimento complementar de Verificação da Autodeclaração será realizado por videoconferência por meio da Plataforma RNP.",
+    "motivo": "redação: justificava a videoconferência pela pandemia, que acabou; a frase é a do 154/2025"
+  },
+  {
+    "elemento": "sections/key=matricula/content",
+    "de": "conforme Conforme Portaria nº. 1.466 de 15/12/2011 e resolução CS 59/2011, alterada pela resolução CS 32/2015, em seu Art. 1° parágrafo único.",
+    "para": "conforme a Portaria nº 1.466 de 15/12/2011 e a resolução CS 59/2011, alterada pela resolução CS 32/2015, em seu art. 1º, parágrafo único.",
+    "motivo": "redação: erro de digitação ou de cópia"
+  },
+  {
+    "elemento": "sections/key=matricula/content",
+    "de": "ou de Formação Inicial Continuada",
+    "para": "ou de Formação Inicial e Continuada",
+    "motivo": "redação: erro de digitação ou de cópia"
   }
 ]
