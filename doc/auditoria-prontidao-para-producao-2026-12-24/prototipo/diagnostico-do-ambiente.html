@@ -156,92 +156,22 @@
 
 <p class="meta contagem-do-diagnostico">24 verificações: 16 operacionais, 3 de atenção, 1 em falha, 2 não verificadas e 2 que não se aplicam.</p>
 
-<section aria-labelledby="g-rotinas">
-  <h2 id="g-rotinas">Rotinas agendadas</h2>
+<section aria-labelledby="g-ambiente">
+  <h2 id="g-ambiente">Ambiente</h2>
   <div class="tabela-rolavel">
-  <table class="diagnostico" aria-label="Verificações das rotinas agendadas">
-    <thead><tr><th scope="col">Verificação</th><th scope="col">Situação</th><th scope="col">O que foi verificado</th><th scope="col">Quando</th></tr></thead>
-    <tbody>
-      <tr class="pede-acao">
-        <th scope="row">Despacho dos avisos<span class="criticidade">crítica</span><span class="detalhe">A cada minuto</span></th>
-        <td><span class="situacao d-falha">Falha</span></td>
-        <td>Sem execução bem-sucedida há 42 minutos. A tolerância é de 15.<span class="detalhe"><strong>O que depende disso:</strong> os avisos de resultado, de chamada e da convocação publicada não saem.</span><span class="detalhe"><strong>O que fazer:</strong> no servidor, confira <code>systemctl status ps-avisos.timer</code>. Quem responde: infraestrutura.</span></td>
-        <td>hoje, 08:00</td>
-      </tr>
-      <tr class="pede-acao">
-        <th scope="row">Limpeza<span class="detalhe">Todo dia, às 03:30</span></th>
-        <td><span class="situacao d-atencao">Atenção</span></td>
-        <td>Última execução bem-sucedida há 31 horas. Atenção a partir de 26 horas; falha a partir de 74.<span class="detalhe"><strong>O que depende disso:</strong> sessões vencidas e pedidos de código antigos, com e-mail de candidato, deixam de ser apagados.</span><span class="detalhe"><strong>O que fazer:</strong> no servidor, confira <code>systemctl status ps-limpeza.timer</code>.</span></td>
-        <td>hoje, 08:00</td>
-      </tr>
-      <tr>
-        <th scope="row">Base de CEP<span class="detalhe">Todo mês</span></th>
-        <td><span class="situacao d-operacional">Operacional</span></td>
-        <td>Base carregada há 23 dias, com 1.412.000 endereços.</td>
-        <td>hoje, 08:00</td>
-      </tr>
-      <tr>
-        <th scope="row">Envio dos eventos de conversão</th>
-        <td><span class="situacao d-nao-se-aplica">Não se aplica</span></td>
-        <td>A integração está desligada neste ambiente.</td>
-        <td>hoje, 08:00</td>
-      </tr>
-    </tbody>
-  </table>
-  </div>
-</section>
-
-<section aria-labelledby="g-correio">
-  <h2 id="g-correio">Correio</h2>
-  <div class="tabela-rolavel">
-  <table class="diagnostico" aria-label="Verificações do correio">
+  <table class="diagnostico" aria-label="Verificações do ambiente">
     <thead><tr><th scope="col">Verificação</th><th scope="col">Situação</th><th scope="col">O que foi verificado</th><th scope="col">Quando</th></tr></thead>
     <tbody>
       <tr>
-        <th scope="row">Configuração<span class="criticidade">crítica</span></th>
+        <th scope="row">Modo do ambiente</th>
         <td><span class="situacao d-operacional">Operacional</span></td>
-        <td>Servidor <code>smtp.exemplo.ifes.edu.br</code>, porta 587, com STARTTLS; remetente <code>selecao@exemplo.ifes.edu.br</code>; senha presente.</td>
+        <td>Produção, com a depuração desligada e nenhum recurso de demonstração ligado.<span class="detalhe">Ligados: avisos aos candidatos, comunicados, suspensão das inscrições. Desligados: renúncia à vaga, assistente, eventos de conversão.</span></td>
         <td>hoje, 08:00</td>
       </tr>
       <tr>
-        <th scope="row">Conexão e conta<span class="criticidade">crítica</span></th>
+        <th scope="row">Data e hora</th>
         <td><span class="situacao d-operacional">Operacional</span></td>
-        <td>Conectou, negociou a segurança e autenticou. Nenhuma mensagem foi enviada.<span class="detalhe">Não prova que uma mensagem é aceita nem entregue.</span></td>
-        <td>hoje, 08:00</td>
-      </tr>
-      <tr class="pede-acao">
-        <th scope="row">Entrada dos candidatos<span class="detalhe">Última hora</span></th>
-        <td><span class="situacao d-atencao">Atenção</span></td>
-        <td>42 códigos pedidos: 41 aceitos pelo servidor de correio, 1 não enviado. 37 entradas concluídas.<span class="detalhe">Aceito pelo servidor não é entregue, e código entregue não é entrada concluída: os três números são evidências diferentes.</span></td>
-        <td>hoje, 08:00</td>
-      </tr>
-      <tr class="pede-acao">
-        <th scope="row">Fila dos avisos</th>
-        <td><span class="situacao d-atencao">Atenção</span></td>
-        <td>17 avisos pendentes há mais de 10 minutos. Últimas 24 horas: 312 aceitos, 2 em nova tentativa.<span class="detalhe"><strong>O que fazer:</strong> ver o despacho dos avisos, em Rotinas agendadas.</span></td>
-        <td>hoje, 08:00</td>
-      </tr>
-      <tr>
-        <th scope="row">Mensagem de teste<span class="detalhe">Para a sua caixa institucional</span></th>
-        <td><span class="situacao d-nao-verificado">Não verificado</span></td>
-        <td>O último teste tem 22 dias: aceito pelo servidor em 02/12/2026, com o recebimento confirmado por Inês Institucional.<span class="detalhe">Um teste vale por 7 dias.</span></td>
-        <td>02/12/2026<a class="acao" href="mensagem-de-teste.html">Enviar mensagem de teste</a></td>
-      </tr>
-    </tbody>
-  </table>
-  </div>
-</section>
-
-<section aria-labelledby="g-entrada">
-  <h2 id="g-entrada">Entrada da equipe</h2>
-  <div class="tabela-rolavel">
-  <table class="diagnostico" aria-label="Verificações da entrada da equipe">
-    <thead><tr><th scope="col">Verificação</th><th scope="col">Situação</th><th scope="col">O que foi verificado</th><th scope="col">Quando</th></tr></thead>
-    <tbody>
-      <tr>
-        <th scope="row">Diretório institucional<span class="criticidade">crítica</span></th>
-        <td><span class="situacao d-operacional">Operacional</span></td>
-        <td>Certificado válido, conta técnica aceita e base acessível nos 2 endereços.<span class="detalhe">Não prova a entrada de uma pessoa: isso é a própria entrada.</span></td>
+        <td>Fuso de Brasília. Aplicação e banco marcam a mesma hora, com 0,01 s de diferença.<span class="detalhe">Não prova a sincronia com a hora oficial: essa é conferida pelo servidor.</span></td>
         <td>hoje, 08:00</td>
       </tr>
     </tbody>
@@ -313,22 +243,102 @@
   </div>
 </section>
 
-<section aria-labelledby="g-ambiente">
-  <h2 id="g-ambiente">Ambiente</h2>
+<section aria-labelledby="g-correio">
+  <h2 id="g-correio">Correio</h2>
+  <p>A comunicação por e-mail tem cinco degraus. <strong>Um degrau não prova o seguinte.</strong></p>
+  <ol class="degraus">
+    <li>
+      <span class="nome-do-degrau">Configurado<span class="criticidade">crítica</span></span>
+      <span class="situacao d-operacional">Operacional</span>
+      <span class="evidencia-do-degrau">Servidor <code>smtp.exemplo.ifes.edu.br</code>, porta 587, com STARTTLS; remetente <code>selecao@exemplo.ifes.edu.br</code>; senha presente.</span>
+      <span class="quando-do-degrau">hoje, 08:00</span>
+    </li>
+    <li>
+      <span class="nome-do-degrau">Conexão e autenticação<span class="criticidade">crítica</span></span>
+      <span class="situacao d-operacional">Operacional</span>
+      <span class="evidencia-do-degrau">Conectou, negociou a segurança e autenticou. Nenhuma mensagem foi enviada.<span class="detalhe">Não prova que uma mensagem é aceita nem entregue.</span></span>
+      <span class="quando-do-degrau">hoje, 08:00</span>
+    </li>
+    <li class="depende-de-pessoa">
+      <span class="nome-do-degrau">Mensagem aceita pelo servidor</span>
+      <span class="situacao d-nao-verificado">Não verificado</span>
+      <span class="evidencia-do-degrau">O último teste foi em 02/12/2026, há 22 dias: aceito pelo servidor. Um teste vale por 7 dias.<span class="detalhe">Aceita pelo servidor não é entregue.</span><a class="acao" href="mensagem-de-teste.html">Enviar mensagem de teste</a></span>
+      <span class="quando-do-degrau">02/12/2026</span>
+    </li>
+    <li class="depende-de-pessoa">
+      <span class="nome-do-degrau">Recebimento confirmado</span>
+      <span class="situacao d-nao-verificado">Não verificado</span>
+      <span class="evidencia-do-degrau">Nenhum teste aceito e válido. No último, Inês Institucional informou que a mensagem chegou à caixa de entrada.<span class="detalhe">A caixa institucional não prova a entrega a outros provedores.</span></span>
+      <span class="quando-do-degrau">02/12/2026</span>
+    </li>
+    <li class="pede-acao">
+      <span class="nome-do-degrau">Entrada do candidato concluída<span class="detalhe">Última hora</span></span>
+      <span class="situacao d-atencao">Atenção</span>
+      <span class="evidencia-do-degrau">42 códigos pedidos: 41 aceitos pelo servidor de correio, 1 não enviado. 37 entradas concluídas.<span class="detalhe">Aceito pelo servidor não é entregue, e código entregue não é entrada concluída: os três números são evidências diferentes.</span></span>
+      <span class="quando-do-degrau">hoje, 08:00</span>
+    </li>
+  </ol>
+  <p class="nota">O terceiro e o quarto degraus dependem de um gesto de pessoa e não entram no veredito.</p>
   <div class="tabela-rolavel">
-  <table class="diagnostico" aria-label="Verificações do ambiente">
+  <table class="diagnostico" aria-label="Verificações do correio">
+    <thead><tr><th scope="col">Verificação</th><th scope="col">Situação</th><th scope="col">O que foi verificado</th><th scope="col">Quando</th></tr></thead>
+    <tbody>
+      <tr class="pede-acao">
+        <th scope="row">Fila dos avisos</th>
+        <td><span class="situacao d-atencao">Atenção</span></td>
+        <td>17 avisos pendentes há mais de 10 minutos. Últimas 24 horas: 312 aceitos, 2 em nova tentativa.<span class="detalhe"><strong>O que fazer:</strong> ver o despacho dos avisos, em Rotinas agendadas.</span></td>
+        <td>hoje, 08:00</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section aria-labelledby="g-entrada">
+  <h2 id="g-entrada">Entrada da equipe</h2>
+  <div class="tabela-rolavel">
+  <table class="diagnostico" aria-label="Verificações da entrada da equipe">
     <thead><tr><th scope="col">Verificação</th><th scope="col">Situação</th><th scope="col">O que foi verificado</th><th scope="col">Quando</th></tr></thead>
     <tbody>
       <tr>
-        <th scope="row">Modo do ambiente</th>
+        <th scope="row">Diretório institucional<span class="criticidade">crítica</span></th>
         <td><span class="situacao d-operacional">Operacional</span></td>
-        <td>Produção, com a depuração desligada e nenhum recurso de demonstração ligado.<span class="detalhe">Ligados: avisos aos candidatos, comunicados, suspensão das inscrições. Desligados: renúncia à vaga, assistente, eventos de conversão.</span></td>
+        <td>Certificado válido, conta técnica aceita e base acessível nos 2 endereços.<span class="detalhe">Não prova a entrada de uma pessoa: isso é a própria entrada.</span></td>
+        <td>hoje, 08:00</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section aria-labelledby="g-rotinas">
+  <h2 id="g-rotinas">Rotinas agendadas</h2>
+  <div class="tabela-rolavel">
+  <table class="diagnostico" aria-label="Verificações das rotinas agendadas">
+    <thead><tr><th scope="col">Verificação</th><th scope="col">Situação</th><th scope="col">O que foi verificado</th><th scope="col">Quando</th></tr></thead>
+    <tbody>
+      <tr class="pede-acao">
+        <th scope="row">Despacho dos avisos<span class="criticidade">crítica</span><span class="detalhe">A cada minuto</span></th>
+        <td><span class="situacao d-falha">Falha</span></td>
+        <td>Sem execução bem-sucedida há 42 minutos. A tolerância é de 15.<span class="detalhe"><strong>O que depende disso:</strong> os avisos de resultado, de chamada e da convocação publicada não saem.</span><span class="detalhe"><strong>O que fazer:</strong> no servidor, confira <code>systemctl status ps-avisos.timer</code>. Quem responde: infraestrutura.</span></td>
+        <td>hoje, 08:00</td>
+      </tr>
+      <tr class="pede-acao">
+        <th scope="row">Limpeza<span class="detalhe">Todo dia, às 03:30</span></th>
+        <td><span class="situacao d-atencao">Atenção</span></td>
+        <td>Última execução bem-sucedida há 31 horas. Atenção a partir de 26 horas; falha a partir de 74.<span class="detalhe"><strong>O que depende disso:</strong> sessões vencidas e pedidos de código antigos, com e-mail de candidato, deixam de ser apagados.</span><span class="detalhe"><strong>O que fazer:</strong> no servidor, confira <code>systemctl status ps-limpeza.timer</code>.</span></td>
         <td>hoje, 08:00</td>
       </tr>
       <tr>
-        <th scope="row">Data e hora</th>
+        <th scope="row">Base de CEP<span class="detalhe">Todo mês</span></th>
         <td><span class="situacao d-operacional">Operacional</span></td>
-        <td>Fuso de Brasília. Aplicação e banco marcam a mesma hora, com 0,01 s de diferença.<span class="detalhe">Não prova a sincronia com a hora oficial: essa é conferida pelo servidor.</span></td>
+        <td>Base carregada há 23 dias, com 1.412.000 endereços.</td>
+        <td>hoje, 08:00</td>
+      </tr>
+      <tr>
+        <th scope="row">Envio dos eventos de conversão</th>
+        <td><span class="situacao d-nao-se-aplica">Não se aplica</span></td>
+        <td>A integração está desligada neste ambiente.</td>
         <td>hoje, 08:00</td>
       </tr>
     </tbody>
@@ -392,7 +402,7 @@
 <section aria-labelledby="g-fora">
   <h2 id="g-fora">O que esta página não verifica</h2>
   <ul>
-    <li><strong>Entrega de e-mail</strong>: se a mensagem chega à caixa de entrada de todo provedor, e não ao spam.</li>
+    <li><strong>Entrega de e-mail</strong>: se a mensagem chega à caixa de entrada de todo provedor, e não ao lixo eletrônico.</li>
     <li><strong>Capacidade</strong>: o comportamento no último dia de inscrições.</li>
     <li><strong>Tamanho máximo de envio</strong>: a aplicação aceita PDF de até 10 MiB, e o limite do servidor web não é visível daqui.</li>
     <li><strong>Um certame inteiro</strong>: Edital, inscrição, resultado e convocação se ensaiam em homologação, com a mesma versão.</li>
@@ -406,7 +416,7 @@
     <thead><tr><th scope="col">Quando</th><th scope="col">O que</th><th scope="col">Quem</th><th scope="col">Resultado</th></tr></thead>
     <tbody>
       <tr><th scope="row">24/12/2026 08:02</th><td>Verificação completa</td><td>Inês Institucional</td><td>Comprometido</td></tr>
-      <tr><th scope="row">24/12/2026 07:20</th><td>Verificação contínua: mudou de situação</td><td>Servidor</td><td>De não comprovado para comprometido</td></tr>
+      <tr><th scope="row">24/12/2026 07:20</th><td>Verificação contínua: mudou de veredito</td><td>Servidor</td><td>De não comprovado para comprometido</td></tr>
       <tr><th scope="row">22/12/2026 14:40</th><td>Verificação completa, depois da implantação</td><td>Inês Institucional</td><td>Não comprovado</td></tr>
       <tr><th scope="row">02/12/2026 10:14</th><td>Recebimento da mensagem de teste confirmado</td><td>Inês Institucional</td><td>Chegou à caixa de entrada</td></tr>
       <tr><th scope="row">02/12/2026 10:11</th><td>Mensagem de teste</td><td>Inês Institucional</td><td>Aceita pelo servidor</td></tr>
