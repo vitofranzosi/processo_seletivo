@@ -23,7 +23,7 @@ nem classificação.
 <p class="sub">{{ pessoa.protocolo }} · {{ edital }} · {{ pessoa.perfil_nome }}{% if pessoa.perfil_localidade %} · {{ pessoa.perfil_localidade }}{% endif %}</p>
 <p>Convocada em {{ pessoa.convocada_em|date:"d/m/Y" }} · {{ pessoa.desfecho.get_especie_display }} em {{ pessoa.desfecho.registrado_em|date:"d/m/Y" }} · {% if pessoa.ultima_exportacao %}Última exportação: {{ pessoa.ultima_exportacao.em|date:"d/m/Y" }}, por {{ pessoa.ultima_exportacao.por }}{% else %}Ainda não exportada{% endif %}</p>
 {% include "interface/_formalizacao_confirmacao.html" %}
-{% if falta %}<p class="aviso" role="status">{% include "interface/_formalizacao_falta.html" %}.</p>{% endif %}
+{% if falta %}<p class="aviso" role="status">{% include "interface/_formalizacao_falta.html" %}</p>{% endif %}
 
 <div class="trabalho-com-documento" data-visualizador data-foco-ao-fechar=".documentos-do-setor [data-abrir-documento]" data-prefixo-do-retorno="Voltar a: " data-retorno-ao-documento>
 <aside class="painel-documento" id="painel-documento" hidden data-painel aria-labelledby="painel-documento-titulo">
@@ -42,7 +42,7 @@ nem classificação.
     {% for item in documentos %}{% with documento=item.documento %}
     <li>
       <span class="nome-do-documento">{{ documento.nome }}
-        <span class="nota">{% if documento.sem_conferencia %}enviado na inscrição; sem conferência na convocação{% elif documento.incluivel %}conferido em {{ documento.conferido_em|date:"d/m/Y" }}{% else %}pedido na {{ documento.momento }}{% endif %}</span></span>
+        <span class="nota">{% if documento.sem_quem_confira %}{{ documento.sem_quem_confira }}{% if documento.gerado %}, enviado em {{ documento.enviado_em|date:"d/m/Y" }}{% endif %}{% elif documento.incluivel %}conferido em {{ documento.conferido_em|date:"d/m/Y" }}{% else %}pedido na {{ documento.momento }}{% endif %}</span></span>
       {% include "interface/_sinal_do_item.html" with sinal=item.sinal %}
       {% if documento.incluivel %}{% url 'interface:formalizacao-documento' edital.id pessoa.inscricao_id documento.origem documento.objeto_id as url_do_arquivo %}
       <span class="acoes-do-documento"><a class="acao" href="{{ url_do_arquivo }}" target="_blank" rel="noopener" data-abrir-documento data-alvo="documentos-da-pessoa" data-rotulo="{{ documento.nome }}" data-baixar="{{ url_do_arquivo }}?baixar=1">Ver<span class="oculto">: {{ documento.nome }}</span></a>

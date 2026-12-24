@@ -243,6 +243,10 @@ def _ler_pessoa(pessoa, pacote, falhas, pastas=None):
                 continue
             calculado = resumo.hexdigest()
             leitura.lidos[documento.objeto_id] = calculado
+            if documento.gerado:
+                # Não há resumo gravado com que comparar (221, D-003): o que entra na verificação,
+                # no registro e na conferência técnica é o do arquivo que acabou de ser gerado.
+                documento.hash_esperado, documento.tamanho = calculado, tamanho
             if calculado != documento.hash_esperado:
                 if copia is not None:
                     copia.close()
@@ -840,11 +844,7 @@ def _indices(actor, verificacao, identificador, agora):
             situacao = _situacao(leitura, documento)
             caminho = leitura.caminhos.get(documento.objeto_id, "")
             enviado = _instante(documento.enviado_em)
-            conferido = (
-                nomes.SEM_CONFERENCIA_NA_CONVOCACAO
-                if documento.sem_conferencia
-                else _instante(documento.conferido_em)
-            )
+            conferido = documento.sem_quem_confira or _instante(documento.conferido_em)
             relacao.append(
                 [
                     pessoa.perfil_nome,

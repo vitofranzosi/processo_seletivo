@@ -27,6 +27,8 @@ CONFORME = Sinal("conforme", "✓", "Conforme", "conferido pela comissão")
 SEM_CONFERENCIA = Sinal(
     "enviado", "↑", "Sem conferência", "enviado na inscrição; a comissão não o conferiu"
 )
+#: O Requerimento de Matrícula (221, UX-3752): a forma do enviado, com a palavra que é dele.
+DECLARADO = Sinal("enviado", "↑", "Declarado", "pela pessoa; a comissão não o confere")
 NAO_APRESENTADO = Sinal("facultativo", "○", "Não apresentado", "não há arquivo")
 NAO_CONFERIDO = Sinal("a_verificar", "?", "Não conferido", "a comissão ainda não o conferiu")
 NAO_SE_APLICA = Sinal("nao_exigido", "—", "Não se aplica", "o Edital não o pede a esta pessoa")
@@ -47,6 +49,7 @@ SINAIS = {
 LEGENDA = (
     CONFORME,
     SEM_CONFERENCIA,
+    DECLARADO,
     NAO_CONFERIDO,
     NAO_APRESENTADO,
     FORA_DO_PORTAL,
@@ -60,6 +63,8 @@ def sinal(documento):
     if documento is None:
         return NAO_SE_APLICA
     if documento.incluivel:
+        if documento.gerado:
+            return DECLARADO
         return SEM_CONFERENCIA if documento.sem_conferencia else CONFORME
     return SINAIS[documento.situacao]
 
@@ -194,7 +199,8 @@ def _colunas(pessoas):
             if documento.situacao != nomes.NAO_SE_APLICA:
                 vistos.setdefault(documento.requisito_id, documento)
     ordenados = sorted(
-        vistos.values(), key=lambda d: (not d.da_inscricao, d.ordem, d.nome, d.requisito_id)
+        vistos.values(),
+        key=lambda d: (d.gerado, not d.da_inscricao, d.ordem, d.nome, d.requisito_id),
     )
     return [Coluna(d.requisito_id, d.nome) for d in ordenados]
 
@@ -237,7 +243,9 @@ def montar(leitura, *, grupo="", perfil="", busca=""):
                     edital, pessoa.inscricao_id, grupo=situacao if busca else aberto, perfil=perfil
                 ),
                 celulas=celulas,
-                indisponiveis=[c for c in celulas if c["sinal"] not in (CONFORME, SEM_CONFERENCIA)],
+                indisponiveis=[
+                    c for c in celulas if c["sinal"] not in (CONFORME, SEM_CONFERENCIA, DECLARADO)
+                ],
                 falta=leitura.faltas.get(pessoa.inscricao_id, []),
             )
         )

@@ -187,14 +187,18 @@ def montar_cenario_da_formalizacao(
     documentos=None,
     da_inscricao=DA_INSCRICAO,
     prefixo="formalizacao-117",
+    requerimento=False,
 ):
     """O Edital com documentos dos dois momentos e `aptas` pessoas com aceite e tudo conferido.
 
     `indeferidas` e `sem_resposta` acrescentam convocações que **não** dão aptidão; `tamanho`, em
     bytes, faz cada arquivo ter aquele tamanho (o Cenário A usa 1,5 MB); `nomes`, os nomes das
     pessoas aptas, na ordem — é por eles que entram os nomes hostis; `da_inscricao`, os documentos
-    da inscrição que cada uma enviou.
+    da inscrição que cada uma enviou; `requerimento`, um Edital que pede o Requerimento de Matrícula
+    na convocação, enviado por cada apta antes do aceite, que a `211` só registra com ele (221).
     """
+    from tests.fixtures.jornada_do_convocado import enviar_requerimento, publicar_com_requerimento
+
     edital, _, _ = cenarios.montar(
         gestor,
         api_client,
@@ -202,6 +206,7 @@ def montar_cenario_da_formalizacao(
         process_payload,
         documentos=documentos or documentos_da_formalizacao(),
         prefixo=prefixo,
+        **({"publicar": publicar_com_requerimento} if requerimento else {}),
     )
     cenario = Cenario(edital=edital)
     numero = 0
@@ -210,6 +215,8 @@ def montar_cenario_da_formalizacao(
         nome = nomes[posicao] if nomes and posicao < len(nomes) else None
         inscricao = inscrever(edital, numero, nome=nome, tamanho=tamanho, documentos=da_inscricao)
         convocacao = convocar_direto(edital, inscricao)
+        if requerimento:
+            enviar_requerimento(inscricao)
         tornar_apta(edital, gestor, inscricao, convocacao, numero=numero, tamanho=tamanho)
         cenario.aptas.append((inscricao, convocacao))
     for _ in range(indeferidas):

@@ -356,7 +356,9 @@ def _pagina_do_edital(request, ator, acesso, *, dados, busca="", erro="", status
                 "erro": erro,
                 "perfis_no_alcance": no_alcance if len(no_alcance) > 1 else [],
                 "presidencia": _presidencia(acesso.edital),
-                "pede_requerimento": definir.pede_requerimento(acesso.edital),
+                "requerimento_por_fora": definir.requerimento_por_fora(
+                    acesso.edital, leitura.definicao
+                ),
                 "historico": historico,
                 "ha_de_outros": ha_de_outros,
             },
@@ -433,7 +435,9 @@ def pessoa(request, edital_id, inscricao_id):
                     perfil=perfil,
                 ),
                 "confirmacao": _confirmacao(request, ator, acesso.edital),
-                "pede_requerimento": definir.pede_requerimento(acesso.edital),
+                "requerimento_por_fora": definir.requerimento_por_fora(
+                    acesso.edital, leitura.definicao
+                ),
             },
         )
     )
@@ -494,7 +498,7 @@ def documento(request, edital_id, inscricao_id, origem, objeto_id):
         if no_painel:
             return _recusa_no_painel(request, recusa)
         raise
-    if calculado != item.hash_esperado:
+    if not item.gerado and calculado != item.hash_esperado:
         copia.close()
         _evento_do_documento(ator, "INTEGRIDADE", item, request)
         recusa = DomainError("document_integrity_failed", INTEGRIDADE, 409)
@@ -693,7 +697,9 @@ def verificar(request, edital_id):
                     "alcance": nomes.ROTULO_DO_ALCANCE[verificacao.alcance],
                     "perfil_do_recorte": perfis.get(verificacao.perfil_id, ""),
                     "url_da_lista": quadros.endereco(verificacao.edital, perfil=perfil),
-                    "pede_requerimento": definir.pede_requerimento(verificacao.edital),
+                    "requerimento_por_fora": definir.requerimento_por_fora(
+                        verificacao.edital, verificacao.definicao
+                    ),
                     "nomes": nomes,
                 },
             )
@@ -861,7 +867,9 @@ def definicao(request, edital_id):
     requisitos = definir.requisitos_do_edital(edital_da_tela)
     vigente = definir.vigente(edital_da_tela)
     marcados = {str(r) for r in (vigente.requisitos if vigente else [])}
-    do_atalho = {r.id for r in requisitos if not r.da_inscricao and not r.por_modalidade}
+    # O Requerimento fica fora do atalho: ele junta CPF, filiação e endereço, e pede escolha própria
+    # (221, D-005).
+    do_atalho = {r.id for r in requisitos if not (r.da_inscricao or r.por_modalidade or r.gerado)}
     erro = motivo = pelo_atalho = ""
     if request.method == "POST":
         if not pode_gravar:
@@ -923,7 +931,6 @@ def definicao(request, edital_id):
                 ),
                 "erro_da_designacao": request.session.pop("erro_da_designacao_na_definicao", ""),
                 "exportacoes": _historico_de_exportacoes(edital_da_tela)[0],
-                "pede_requerimento": definir.pede_requerimento(edital_da_tela),
                 "erro": erro,
                 "motivo": motivo,
                 "aviso": (aviso := request.session.pop("aviso_da_definicao", None)),

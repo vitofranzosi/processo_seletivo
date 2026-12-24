@@ -507,6 +507,10 @@ injetar uma exceção na geração e simular o tempo-limite.
   o que o recorte excluiu. Nenhuma das duas torna a pessoa incompleta (FR-4473 da `131`).
 - **FR-3673**: Documento fora da definição, de pessoa não apta, dados do Requerimento de Matrícula,
   notas, pareceres e recursos MUST NOT aparecer na página, na verificação, no pacote ou no manifesto.
+
+  *Revista pela `221` em 24/12/2026, por decisão do usuário:* o **Requerimento de Matrícula** sai como documento
+  quando a presidência o inclui na definição (FR-12310 e FR-12330 da `221`). Os dados dele ficam só no PDF, e
+  continuam proibidos na página, na verificação e nas relações (FR-12331 da `221`).
 - **FR-3674**: Um **seletor único** MUST compor o conjunto. Página, verificação e pacote MUST mostrar o
   mesmo conjunto.
 

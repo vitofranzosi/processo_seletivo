@@ -325,6 +325,9 @@ exportação continua.
 - **FR-12254**: Quando o Edital pede o Requerimento de Matrícula, as telas do setor e a da definição MUST dizer que ele não está
   nestes documentos e que sai pela planilha de matrícula, com quem tem o papel Exportador de matrículas. Quando não pede, MUST
   NOT mencioná-lo.
+
+  *Revista pela `221` em 24/12/2026:* a presidência passa a poder incluí-lo. A nota aparece ao setor só enquanto ele não está
+  na definição, e a tela da definição mostra a opção no lugar dela (FR-12313 e FR-12337 da `221`).
 - **FR-12255**: Sem designação vigente, a página inicial do setor MUST dizer a quem pedir, a presidência do Processo ou quem
   administra os acessos, e MUST NOT dizer que a pessoa nunca foi designada. Se houve designação revogada, MUST dizer quando.
 - **FR-12256**: Contagem e palavra MUST concordar em número em toda tela desta feature e no resultado da exportação.

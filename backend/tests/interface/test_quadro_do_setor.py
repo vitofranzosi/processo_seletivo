@@ -363,10 +363,11 @@ def test_o_requerimento_so_e_dito_onde_o_edital_o_pede(rui, cenario, monkeypatch
     definicao = reverse("interface:formalizacao-definicao", args=[cenario.edital.id])
     assert "matrícula" not in texto(ler(rui, cenario)).lower()
 
-    monkeypatch.setattr(definir, "pede_requerimento", lambda edital: True)
-    assert "sai pela planilha de matrícula" in texto(ler(rui, cenario))
+    monkeypatch.setattr(definir, "requerimento_por_fora", lambda edital, definicao: True)
+    assert "sai só pela planilha de matrícula" in texto(ler(rui, cenario))
+    # Na definição, onde o Edital não o pede, ele não é opção (221, FR-12310).
     identificar(rui, "maria", [])
-    assert "sai pela planilha de matrícula" in texto(rui.get(definicao))
+    assert "Requerimento" not in texto(rui.get(definicao))
 
 
 def test_a_exigencia_do_requerimento_sai_da_versao_mais_recente():
@@ -378,7 +379,7 @@ def test_a_exigencia_do_requerimento_sai_da_versao_mais_recente():
     pede["matriculationRequest"]["moment"] = sorted(rq.MOMENTOS)[0]
     for conteudos, esperado in (([], False), ([pede], True), ([pede, {}], False)):
         edital = SimpleNamespace(**{definir._CONTEUDOS: conteudos})
-        assert definir.pede_requerimento(edital) is esperado
+        assert definir.requerimento_por_fora(edital, None) is esperado
 
 
 def test_quem_teve_a_designacao_revogada_le_quando_e_a_quem_pedir(client, cenario):

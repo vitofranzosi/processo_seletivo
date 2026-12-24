@@ -97,6 +97,23 @@ ROTULO_DA_SITUACAO = {
 #: O documento da inscrição sai sem conferência, e a tela e o manifesto dizem isso (FR-3671).
 SEM_CONFERENCIA_NA_CONVOCACAO = "enviado na inscrição; sem conferência na convocação"
 
+# ---------------------------------------------------------------------------
+# O Requerimento de Matrícula, quando a presidência o inclui (221)
+# ---------------------------------------------------------------------------
+
+#: O identificador dele na definição. Fixo, e não UUID: não é Documento Exigido do Edital, e nenhuma
+#: consulta por requisito pode confundi-lo com um (D-001 da `221`).
+REQUERIMENTO = "requerimento-de-matricula"
+NOME_DO_REQUERIMENTO = "Requerimento de Matrícula"
+#: O que o PDF do setor não leva (FR-12321). **É a lista a mudar** se o Registro Acadêmico disser
+#: que precisa de algum deles (P-1): a planilha da `031` continua levando os que ela leva.
+CAMPOS_FORA_DO_SETOR = ("cor_raca", "necessidade_especifica", "renda_familiar_faixa")
+AVISO_DO_REQUERIMENTO = (
+    "Leva CPF, filiação, documento de identidade, contato e endereço. Cor ou raça, necessidade "
+    "específica e renda não vão."
+)
+DECLARADO = "declarado pela pessoa; sem conferência"
+
 #: Os dois momentos, ditos para gente.
 DA_CONVOCACAO = "convocação"
 DA_INSCRICAO = "inscrição"
@@ -104,7 +121,8 @@ DA_INSCRICAO = "inscrição"
 #: De onde vem o arquivo: a apresentação da convocação ou o documento da inscrição.
 ORIGEM_APRESENTACAO = "apresentacao"
 ORIGEM_DOCUMENTO = "documento"
-ORIGENS = (ORIGEM_APRESENTACAO, ORIGEM_DOCUMENTO)
+ORIGEM_REQUERIMENTO = "requerimento"
+ORIGENS = (ORIGEM_APRESENTACAO, ORIGEM_DOCUMENTO, ORIGEM_REQUERIMENTO)
 
 # ---------------------------------------------------------------------------
 # A exportação

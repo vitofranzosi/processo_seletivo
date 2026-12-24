@@ -238,6 +238,14 @@ def comunicado():
     return render_comunicado_pdf(conteudo())
 
 
+def requerimento():
+    """O Requerimento de Matrícula que o setor da formalização recebe (221, FR-12324)."""
+    from processo_seletivo.requerimentos.infrastructure.documento import render_pdf
+    from tests.unit.requerimentos import conteudo_do_documento as conteudo
+
+    return render_pdf(conteudo.requerimento(), **conteudo.argumentos())
+
+
 def suspensao():
     """A suspensão das inscrições (194, FR-9645): o texto montado pelo GPS e o motivo."""
     from processo_seletivo.inscricoes.infrastructure.documento_da_suspensao import render_pdf
@@ -289,4 +297,5 @@ EXEMPLARES = (
     Exemplar("retomada", pdfa.NIVEL_U, retomada),
     Exemplar("etapa", pdfa.NIVEL_U, etapa),
     Exemplar("prorrogacao", pdfa.NIVEL_U, prorrogacao),
+    Exemplar("requerimento", pdfa.NIVEL_U, requerimento),
 )

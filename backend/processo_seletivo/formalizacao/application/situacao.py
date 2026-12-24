@@ -50,6 +50,8 @@ class DocumentoQueFalta:
     #: Quando a definição passou a trazê-lo, se foi depois do último pacote dela; `None` quando ele
     #: já estava definido e só depois ficou disponível.
     entrou_em: object = None
+    #: O Requerimento que a pessoa enviou de novo depois de o anterior ter saído (221, FR-12335).
+    atualizado: bool = False
 
 
 @dataclass(frozen=True)
@@ -194,6 +196,8 @@ def ler(edital, *, definicao, perfis=None, exportacoes=None, com_autores=True, c
                 DocumentoQueFalta(
                     documento.nome,
                     _entrada_na_definicao(definicoes, do_pacote, documento.requisito_id),
+                    atualizado=documento.gerado
+                    and any(origem == documento.origem for origem, _ in sairam[inscricao_id]),
                 )
                 for documento in documentos
             ]

@@ -62,6 +62,8 @@ class Requisito:
     momento: str
     ordem: int
     por_modalidade: bool
+    #: O Requerimento de Matrícula: gerado pelo GPS, e não um Documento Exigido (221, FR-12310).
+    gerado: bool = False
 
     @property
     def da_inscricao(self):
@@ -69,6 +71,8 @@ class Requisito:
 
     @property
     def avisos(self):
+        if self.gerado:
+            return [nomes.AVISO_DO_REQUERIMENTO]
         avisos = []
         if self.por_modalidade:
             avisos.append(AVISO_DE_MODALIDADE)
@@ -128,11 +132,37 @@ def guardar_conteudos(editais):
         setattr(edital, _CONTEUDOS, por_edital[edital.id])
 
 
+def _requerimento(edital):
+    """A opção do Requerimento, no momento em que a versão mais recente que o pede o pede."""
+    from processo_seletivo.requerimentos.domain.disponibilidade import (
+        exigido_na_inscricao,
+        momento_declarado,
+    )
+
+    que_pedem = [conteudo for conteudo in _conteudos(edital) if momento_declarado(conteudo)]
+    if not que_pedem:
+        return []
+    na_inscricao = exigido_na_inscricao(que_pedem[-1])
+    return [
+        Requisito(
+            id=nomes.REQUERIMENTO,
+            nome=nomes.NOME_DO_REQUERIMENTO,
+            chave=nomes.REQUERIMENTO,
+            momento=nomes.DA_INSCRICAO if na_inscricao else nomes.DA_CONVOCACAO,
+            # Depois de todos os documentos, em toda relação.
+            ordem=1_000_000,
+            por_modalidade=False,
+            gerado=True,
+        )
+    ]
+
+
 def requisitos_do_edital(edital):
     """Os requisitos de todas as versões publicadas, pelo id; a versão mais recente os nomeia.
 
     Na ordem da tela: os da inscrição primeiro, depois os da convocação, cada grupo na ordem que o
-    Edital declarou.
+    Edital declarou. Por último, o Requerimento de Matrícula, se alguma versão o pediu (221,
+    FR-12310).
     """
     por_id = {}
     for conteudo in _conteudos(edital):
@@ -152,7 +182,8 @@ def requisitos_do_edital(edital):
                 ordem=int(requisito.get("order") or 0),
                 por_modalidade=recorte_de(requisito).forma in FORMAS_POR_MODALIDADE,
             )
-    return sorted(por_id.values(), key=lambda r: (not r.da_inscricao, r.ordem, r.nome))
+    requisitos = sorted(por_id.values(), key=lambda r: (not r.da_inscricao, r.ordem, r.nome))
+    return [*requisitos, *_requerimento(edital)]
 
 
 @dataclass(frozen=True)
@@ -176,14 +207,16 @@ def perfis_do_edital(edital, conteudos=None):
     return sorted(por_id.values(), key=lambda perfil: (perfil.ordem, perfil.nome))
 
 
-def pede_requerimento(edital):
-    """Se a versão mais recente do Edital pede o Requerimento de Matrícula (218, FR-12254).
+def requerimento_por_fora(edital, definicao):
+    """Se o Edital pede o Requerimento de Matrícula e a definição não o inclui (218, FR-12254).
 
-    Ele não vai no pacote (FR-3673): sai pela planilha, com outro papel. O setor não ficava sabendo
-    que ele existe.
+    Até a presidência o incluir, ele só sai pela planilha, com outro papel, e o setor não ficava
+    sabendo que ele existe. Incluído, está na relação, e a nota se cala (221, FR-12337).
     """
     from processo_seletivo.requerimentos.domain.disponibilidade import momento_declarado
 
+    if definicao is not None and nomes.REQUERIMENTO in definicao.requisitos:
+        return False
     conteudos = _conteudos(edital)
     return bool(conteudos and momento_declarado(conteudos[-1]))
 

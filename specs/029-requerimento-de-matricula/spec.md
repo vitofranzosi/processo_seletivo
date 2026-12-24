@@ -706,6 +706,10 @@ alheio ao ator de cada passo.**
 - **FR-400**: A leitura por quem conduz MUST exigir a permissão de consulta de inscrição, no dossiê
   da inscrição — e MUST NOT ter listagem própria do conjunto de requerimentos de um Edital, que
   seria uma superfície nova sobre dado pessoal sem jornada que a peça.
+
+  *Acrescida pela `221` em 24/12/2026, por decisão do usuário:* a pessoa **designada para a formalização** o lê
+  em PDF, só dos aptos e dos Perfis da designação, quando a presidência o inclui, e sem cor ou raça,
+  necessidade específica nem renda (FR-12321 e FR-12330 da `221`). Continua sem listagem dos dados.
 - **FR-401**: Cor/raça, necessidade específica, filiação, documento e endereço MUST NOT aparecer em
   URL, em log, em mensagem de erro nem em qualquer superfície pública, e MUST NOT entrar em
   resultado divulgado.

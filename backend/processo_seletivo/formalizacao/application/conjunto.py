@@ -15,7 +15,9 @@ para indeferimento tira a pessoa da próxima leitura sem ninguém fazer nada (SC
   na conferência vigente, com o hash conferido como esperado; o arquivo se resolve num passo, pela
   `fonte_do_arquivo` da `115`;
 - da **inscrição**, o documento enviado, com o hash do envio como esperado, e sem conferência — o
-  que a tela e o manifesto dizem (FR-3671, D-022).
+  que a tela e o manifesto dizem (FR-3671, D-022);
+- o **Requerimento de Matrícula**, se a presidência o incluiu: gerado a cada leitura, sem hash
+  esperado (221).
 
 O arquivo da inscrição aproveitado por referência num item da convocação sai **uma vez**, pelo item
 (FR-3659).
@@ -40,6 +42,7 @@ from processo_seletivo.convocacao.models import (
 )
 from processo_seletivo.editais.domain.documentos import NAO_SE_APLICA as NAO_SE_APLICA_AO_PERFIL
 from processo_seletivo.editais.domain.documentos import aplicabilidade
+from processo_seletivo.formalizacao.application import requerimento as requerimento_da_pessoa
 from processo_seletivo.formalizacao.application.definir import (
     _conteudos,
     perfis_do_edital,
@@ -71,6 +74,8 @@ class Documento:
     tamanho: int = 0
     enviado_em: object = None
     conferido_em: object = None
+    #: Gerado pelo GPS a cada leitura (221): não há resumo esperado, e o que vale é o do que saiu.
+    gerado: bool = False
 
     @property
     def incluivel(self):
@@ -87,6 +92,13 @@ class Documento:
     @property
     def sem_conferencia(self):
         return self.incluivel and self.origem == nomes.ORIGEM_DOCUMENTO
+
+    @property
+    def sem_quem_confira(self):
+        """A frase no lugar da data da conferência, para o que a comissão não conferiu."""
+        if self.gerado and self.incluivel:
+            return nomes.DECLARADO
+        return nomes.SEM_CONFERENCIA_NA_CONVOCACAO if self.sem_conferencia else ""
 
 
 @dataclass
@@ -241,6 +253,33 @@ def _da_inscricao(requisito, documento, aplica):
     return Documento(situacao=nomes.NAO_APRESENTADO if aplica else nomes.NAO_SE_APLICA, **base)
 
 
+def _do_requerimento(requisito, enviado, *, inscricao, edital, perfil_nome):
+    """O Requerimento de Matrícula da pessoa, quando a definição o inclui (221, FR-12330).
+
+    Sem envio, *não apresentado*: a pessoa sai no pacote com o resto (FR-12333).
+    """
+    base = {
+        "requisito_id": requisito.id,
+        "chave": requisito.chave,
+        "nome": requisito.nome,
+        "momento": requisito.momento,
+        "ordem": requisito.ordem,
+        "gerado": True,
+    }
+    if enviado is None:
+        return Documento(situacao=nomes.NAO_APRESENTADO, **base)
+    return Documento(
+        situacao=nomes.INCLUIDO,
+        origem=nomes.ORIGEM_REQUERIMENTO,
+        objeto_id=str(enviado.id),
+        objeto=enviado,
+        fonte=requerimento_da_pessoa.Fonte(enviado, inscricao, edital, perfil_nome),
+        tamanho=requerimento_da_pessoa.TAMANHO_PREVISTO,
+        enviado_em=enviado.enviado_em,
+        **base,
+    )
+
+
 def _aplicabilidade_na_inscricao(inscricoes):
     """`{(inscricao_id, requisito_id): bool}`: se o requisito da inscrição se aplicava à pessoa.
 
@@ -355,13 +394,16 @@ def aptos(
     registros = {
         inscricao.id: inscricao
         for inscricao in Inscricao.objects.filter(id__in=list(candidatos)).only(
-            "id", "protocolo", "nome", "profile_id", "modality_id", "versao_aceita_id"
+            "id", "protocolo", "nome", "cpf", "profile_id", "modality_id", "versao_aceita_id"
         )
     }
     conteudos = _conteudos(edital)
     perfis_do = {perfil.id: perfil for perfil in perfis_do_edital(edital, conteudos)}
     definidos = {str(r) for r in (definicao.requisitos if definicao else [])}
     requisitos = {r.id: r for r in requisitos_do_edital(edital) if r.id in definidos}
+    # O Requerimento sai daqui: nada abaixo pode procurá-lo entre os Documentos Exigidos (221).
+    pedido = requisitos.pop(nomes.REQUERIMENTO, None)
+    declarados = requerimento_da_pessoa.enviados(candidatos) if pedido else {}
     leituras = {}
     documentos_enviados = {}
     aplica = {}
@@ -421,6 +463,16 @@ def aptos(
                     documentos.append(documento)
             documentos.extend(da_convocacao)
             documentos.sort(key=lambda d: (not d.da_inscricao, d.ordem, d.nome, d.requisito_id))
+        if pedido:
+            documentos.append(
+                _do_requerimento(
+                    pedido,
+                    declarados.get(inscricao_id),
+                    inscricao=registro,
+                    edital=edital,
+                    perfil_nome=perfil.nome if perfil else "Perfil",
+                )
+            )
         pessoas.append(
             Pessoa(
                 inscricao_id=str(inscricao_id),
