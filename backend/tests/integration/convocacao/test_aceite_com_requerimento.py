@@ -31,6 +31,7 @@ from tests.fixtures import jornada_do_convocado as j
 from tests.fixtures.convocacao import montar_cenario_da_convocacao
 from tests.fixtures.corte import MARCO
 from tests.fixtures.edital import PROFILE_ID
+from tests.fixtures.matriculas import aceitar_sem_requerimento
 from tests.fixtures.requerimento import sucessor_em_rascunho_legado
 
 pytestmark = pytest.mark.django_db(transaction=True)
@@ -176,6 +177,8 @@ def test_a_atualizacao_legada_em_rascunho_e_lida_como_a_planilha_a_le(fx):
     sucessor_em_rascunho_legado(exigencia.vigente_de(pessoa), convocacao)
 
     recusado(cenario, fx.gestor, convocacao)
+    # A planilha só cobra o requerimento de quem foi aceito (219): o aceite é o do acervo.
+    aceitar_sem_requerimento(cenario[0], fx.gestor, pessoa, chave="211-legado-aceite")
     with pytest.raises(DomainError) as recusa:
         _planilha(cenario[0])
     assert recusa.value.code == nomes_da_matricula.DECLARACAO_FALTANDO

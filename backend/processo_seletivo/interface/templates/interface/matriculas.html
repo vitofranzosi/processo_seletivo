@@ -30,6 +30,12 @@ esquecimento.
 <p class="imutavel">O arquivo <strong>não fica guardado no sistema</strong>. Ele é montado, entregue
   e descartado; o que permanece é o registro de quem gerou, quando e quantas linhas. Precisar dele
   de novo é gerá-lo de novo.</p>
+{% comment %}
+Quem procura os documentos das pessoas chega a esta tela primeiro (219, FR-12269). Sem atalho, e de
+propósito: a página é de quem foi designado, e quem exporta a planilha pode não ter a designação.
+{% endcomment %}
+<p>A planilha <strong>não traz os documentos</strong> das pessoas. Eles saem pela página
+  <strong>Documentos para formalização</strong>, que é do setor responsável pela formalização.</p>
 
 {% if erro %}
 <p class="erro" role="alert" tabindex="-1" autofocus><strong>Nada foi gerado:</strong> {{ erro }}</p>
@@ -51,8 +57,8 @@ esquecimento.
     esperava um botão "exportar tudo" precisa entender que a ausência dele é a regra.
     {% endcomment %}
     <span class="ajuda" id="ajuda-populacao">Não existe “exportar tudo”: o arquivo tem o conjunto
-      que você escolher. Entram apenas as pessoas com Requerimento de Matrícula <strong>enviado</strong>
-      — rascunho não é declaração.</span>
+      que você escolher. Dos convocados, entra só quem já foi <strong>aceito</strong>, com o
+      Requerimento de Matrícula <strong>enviado</strong> — rascunho não é declaração.</span>
   </p>
   <p class="salvar">
     <button type="submit" class="botao">Ver o que sairá vazio</button>
@@ -76,9 +82,18 @@ esquecimento.
     Leia este resumo antes de baixar: é ele que impede uma célula vazia de virar preenchimento
     manual no destino.</p>
   {% if composicao.de_fora %}
-  {% comment %} Quem desistiu depois da publicação (208, FR-11263): o conjunto não encolhe em silêncio. {% endcomment %}
+  {% comment %}
+  Quem ficou de fora, e por quê (208, FR-11263; 219, FR-12263): o conjunto não encolhe em silêncio.
+  Sem marca a confirmar (FR-12264): sair com parte da turma é o caso normal. Agrupado por razão,
+  porque um certame tem dezenas em aberto, e uma por linha levaria o botão para longe.
+  {% endcomment %}
+  {% if composicao.sem_decisao %}
+  <p class="aviso"><strong>{{ composicao.sem_decisao|contagem:"convocação ainda sem decisão não vai,convocações ainda sem decisão não vão" }}
+    neste arquivo.</strong> Depois que a comissão registrar a decisão, gere de novo. O próximo arquivo
+    traz todos os aceitos, inclusive os que já estão neste.</p>
+  {% endif %}
   <p class="nota"><strong>Não entram no arquivo</strong>, embora constem da população escolhida:</p>
-  <ul class="consequencias">{% for protocolo, razao in composicao.de_fora %}<li>{{ protocolo }}: {{ razao }}.</li>{% endfor %}</ul>
+  <ul class="consequencias">{% for razao, protocolos in composicao.de_fora_por_razao %}<li>{{ protocolos|join:", " }}: {{ razao }}.</li>{% endfor %}</ul>
   {% endif %}
   <dl class="meta">
     {% for item in relatorio %}
