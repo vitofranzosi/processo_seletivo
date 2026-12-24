@@ -146,7 +146,13 @@ def entrar(request):
                 erro="Não foi possível entrar com os dados informados.",
                 status=422,
             )
-        return redirect(ida.get("proximo") or reverse("interface:lista"))
+        from processo_seletivo.interface.views_formalizacao import destino_da_entrada
+
+        # O setor com trabalho pendente cai em Minhas atividades (218, FR-12244).
+        return redirect(
+            ida.get("proximo")
+            or destino_da_entrada(identidade.ator_da_sessao(request), reverse("interface:lista"))
+        )
 
     if resultado.categoria == CategoriaLDAP.RECUSADA:
         return _pagina(

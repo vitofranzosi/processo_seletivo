@@ -348,6 +348,9 @@ Centro, e quem está no Centro volta ao detalhe.
 - **FR-4714**: A fase Conclusão MUST ser *Concluída* no Edital encerrado; *Em curso* quando todas as
   listas concluíram, dizendo que o encerramento é do Gestor; e *Ainda não começou* nos demais casos. Ela
   MUST NOT afirmar que o Edital pode ser encerrado: quem decide é a tela do ato.
+
+  *Revista pela FR-12253 da `218` em 24/12/2026:* também *Em curso* quando há pessoa apta para formalização, e o
+  Edital não está encerrado.
 - **FR-4715**: Cada fase MUST mostrar, separado do andamento, o que oferece agora: quantas ações são
   da pessoa, quantas de outro papel, a primeira data de espera, se há impedida, e "nada a fazer agora"
   quando está em curso sem providência.

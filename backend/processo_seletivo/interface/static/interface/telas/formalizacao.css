@@ -6,24 +6,62 @@
   overflow-wrap:anywhere}
 .editais-da-formalizacao .nota{display:block}
 
-.recorte-da-formalizacao{display:flex;flex-wrap:wrap;align-items:flex-end;gap:.5rem 1rem;
-  margin-bottom:1rem}
-.recorte-da-formalizacao .campo,.recorte-da-formalizacao .acoes{margin:0}
+.contagem-do-edital{display:block;margin:.2rem 0}
 
-.perfil-da-formalizacao{margin-bottom:1.5rem}
-.pessoa-da-formalizacao h3{display:flex;flex-wrap:wrap;align-items:baseline;gap:.5rem;
-  font-size:1rem;margin:0 0 .25rem;overflow-wrap:anywhere}
-.pessoa-da-formalizacao .acoes{margin:.5rem 0 0}
-.documentos-da-formalizacao{margin:.5rem 0;padding-left:1.25rem}
-.documentos-da-formalizacao li{display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem .75rem;
-  margin:.3rem 0;overflow-wrap:anywhere}
-.nome-do-documento{flex:1 1 12rem}
+/* O quadro do setor (218): os grupos, os sinais e a relação são os da folha do quadro da `216`
+   (UX-3722). Aqui fica só o que é do setor. */
+.grupos-do-setor{margin-top:1rem;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr))}
+/* Quem deixou de ser apto depois de exportado: o peso de aviso, em qualquer grupo (UX-3721). */
+.aviso-de-saida{margin:0 0 1.25rem;padding:.85rem 1rem;background:var(--branco);
+  border:1px solid var(--borda);border-left:.25rem solid var(--amarelo);border-radius:4px}
+.aviso-de-saida h2{margin:0 0 .5rem;font-size:1.0625rem}
+.aviso-de-saida .nota{margin:.5rem 0 0}
+.saidas-da-formalizacao{margin:0;padding-left:1.25rem;overflow-wrap:anywhere}
+.saidas-da-formalizacao li{margin:.35rem 0}
+.protocolo-na-frase{font-size:.875rem;color:var(--texto-fraco)}
+.busca-do-setor{max-width:44rem}
+.exportar-da-formalizacao{display:flex;flex-wrap:wrap;gap:.5rem 1rem;margin:.75rem 0 .25rem}
+.exportar-da-formalizacao+.nota{margin-bottom:.75rem}
+.relacao-do-setor{margin:0}
+/* A folha do quadro alarga a primeira coluna, que ali é o nome; aqui a primeira é a caixa. */
+.relacao-do-setor thead th.marca{width:2.25rem}
+.relacao-do-setor thead th.marca+th{width:17rem}
+.relacao-do-setor .marca{text-align:center}
+.relacao-do-setor .caso-da-linha{font-weight:400}
+.relacao-do-setor .marca input{width:1.15rem;height:1.15rem;margin:0}
+.relacao-do-setor .perfil-na-relacao th{background:var(--cinza-fundo);font-weight:600;
+  border-top:1px solid var(--borda);border-bottom:1px solid var(--borda);overflow-wrap:anywhere}
+.relacao-do-setor tbody th[scope=row]{overflow-wrap:anywhere}
+.relacao-do-setor .razao-da-volta{color:var(--amarelo);font-weight:600}
+@media (max-width:60rem){
+  /* A caixa ao lado do nome, e o resto alinhado a ele. */
+  .relacao-do-setor[data-selecionavel] tr{display:grid;grid-template-columns:2rem minmax(0,1fr);
+    align-items:start}
+  .relacao-do-setor[data-selecionavel] tr>*{grid-column:2}
+  .relacao-do-setor[data-selecionavel] tr>.marca{grid-column:1;width:auto;text-align:left;
+    padding-top:.2rem}
+  .relacao-do-setor[data-selecionavel] .perfil-na-relacao>*{grid-column:1/-1}
+  .relacao-do-setor .perfil-na-relacao{padding:0}
+  .relacao-do-setor .perfil-na-relacao th{padding:.4rem .75rem}
+}
+
+/* A página da pessoa (218): a volta e as vizinhas, e os documentos com o leitor ao lado. */
+.vizinhas-do-setor{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1.25rem;
+  margin-bottom:1rem;padding:.5rem 0;border-bottom:1px solid var(--borda);overflow-wrap:anywhere}
+.vizinhas-do-setor .posicao{font-weight:600}
+.documentos-do-setor{min-width:0}
+.documentos-do-setor h2{margin-top:0}
+.documentos-da-formalizacao{list-style:none;margin:.5rem 0 1rem;padding:0;background:var(--branco);
+  border:1px solid var(--borda);border-radius:6px}
+.documentos-da-formalizacao li{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .9rem;
+  padding:.6rem .85rem;border-bottom:1px solid var(--borda);overflow-wrap:anywhere}
+.documentos-da-formalizacao li:last-child{border-bottom:0}
+/* O documento que está aberto ao lado. */
+.documentos-da-formalizacao li:has([aria-current]){background:var(--verde-claro)}
+.nome-do-documento{flex:1 1 14rem}
 .nome-do-documento .nota{display:block;margin:0}
-.situacao-do-documento{color:var(--texto-fraco);font-size:.875rem}
+.acoes-do-documento{display:inline-flex;gap:.4rem}
 .acao.secundaria{border-color:var(--borda);color:var(--texto-fraco)}
-
-.exportar-da-formalizacao{border-top:1px solid var(--borda);padding-top:1rem;margin-top:1rem}
-.exportar-da-formalizacao .acoes{display:flex;flex-wrap:wrap;gap:.5rem 1rem}
 
 /* O resultado da verificação vem primeiro e em destaque, e o parcial se distingue por palavra — a
    frase diz "parcial" — e não só pela cor (D-018). */
@@ -35,6 +73,8 @@
 .nota-da-celula{display:block;color:var(--texto-fraco);font-size:.8125rem}
 
 .historico-da-formalizacao{margin-top:2rem}
+.historico-da-formalizacao>summary{cursor:pointer}
+.historico-da-formalizacao>summary h2{display:inline;font-size:1.0625rem}
 .exportacoes-da-formalizacao,.versoes-da-definicao{list-style:none;margin:0;padding:0}
 .exportacoes-da-formalizacao li,.versoes-da-definicao li{padding:.6rem 0;
   border-bottom:1px solid var(--borda);overflow-wrap:anywhere}
@@ -42,6 +82,8 @@
 .hash-do-pacote code{overflow-wrap:anywhere;word-break:break-all;font-size:.8125rem}
 
 .definicao-da-formalizacao{max-width:44rem}
+.designar-em-separado{margin-top:1rem}
+.designar-em-separado>summary{cursor:pointer;color:var(--verde-texto);font-weight:600}
 .requisito-da-definicao{margin:.4rem 0}
 .aviso-da-definicao{margin:.1rem 0 .4rem 1.75rem}
 /* A designação pela presidência, na seção de quem acessa (117, revisão de 12/11, D-025). */

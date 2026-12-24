@@ -160,6 +160,8 @@ class Perfil:
     id: str
     nome: str
     ordem: int
+    #: O campus ou o polo, como o Edital o escreveu (218, FR-12251); vazio quando não o disse.
+    localidade: str = ""
 
 
 def perfis_do_edital(edital, conteudos=None):
@@ -169,8 +171,21 @@ def perfis_do_edital(edital, conteudos=None):
         for ordem, perfil in enumerate(conteudo.get("profiles") or []):
             if isinstance(perfil, dict) and perfil.get("id"):
                 nome = str(perfil.get("name") or perfil.get("code") or "Perfil").strip()
-                por_id[str(perfil["id"])] = Perfil(str(perfil["id"]), nome, ordem)
+                localidade = str(perfil.get("locality") or "").strip()
+                por_id[str(perfil["id"])] = Perfil(str(perfil["id"]), nome, ordem, localidade)
     return sorted(por_id.values(), key=lambda perfil: (perfil.ordem, perfil.nome))
+
+
+def pede_requerimento(edital):
+    """Se a versão mais recente do Edital pede o Requerimento de Matrícula (218, FR-12254).
+
+    Ele não vai no pacote (FR-3673): sai pela planilha, com outro papel. O setor não ficava sabendo
+    que ele existe.
+    """
+    from processo_seletivo.requerimentos.domain.disponibilidade import momento_declarado
+
+    conteudos = _conteudos(edital)
+    return bool(conteudos and momento_declarado(conteudos[-1]))
 
 
 def vigente(edital):

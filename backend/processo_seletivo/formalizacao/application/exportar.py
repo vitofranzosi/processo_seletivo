@@ -755,9 +755,10 @@ def _instante(valor):
 
 
 def frase_do_resultado(resultado, incluidas, total):
-    if resultado == nomes.COMPLETO:
-        return f"Pacote completo: {incluidas} de {total} pessoas incluídas"
-    return f"Pacote parcial: {incluidas} de {total} pessoas incluídas"
+    """O resultado numa frase, no número do total (218, FR-12256): "1 de 1 pessoa incluída"."""
+    pessoas = "pessoa incluída" if total == 1 else "pessoas incluídas"
+    pacote = "completo" if resultado == nomes.COMPLETO else "parcial"
+    return f"Pacote {pacote}: {incluidas} de {total} {pessoas}"
 
 
 def _manifesto(actor, verificacao, identificador, agora):

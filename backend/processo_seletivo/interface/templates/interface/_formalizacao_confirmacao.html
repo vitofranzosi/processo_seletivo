@@ -1,0 +1,4 @@
+{% load interface_extras %}{% comment %}
+O que o GPS sabe depois do download (218, FR-12225, FR-12226): que gerou o pacote e o disponibilizou. Não
+sabe se o navegador o salvou, e por isso diz o que fazer se não salvou.
+{% endcomment %}{% if confirmacao %}<p class="sucesso" role="status" id="confirmacao">Pacote gerado e disponibilizado para download em {{ confirmacao.em|date:"d/m/Y" }}, às {{ confirmacao.em|date:"H:i" }}, com {{ confirmacao.pessoas|contagem:"pessoa,pessoas" }}{% if confirmacao.fora %} ({{ confirmacao.fora|contagem:"pessoa ficou,pessoas ficaram" }} fora){% endif %}. Se o arquivo não apareceu no seu computador, exporte de novo.</p>{% endif %}

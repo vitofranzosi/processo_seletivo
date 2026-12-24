@@ -30,6 +30,13 @@ DA_117 = [
     TEMPLATES / "formalizacao_recusa.html",
     TEMPLATES / "formalizacao_definicao.html",
     TEMPLATES / "_formalizacao_historico.html",
+    # A `218`: a página da pessoa e as partes do quadro do setor.
+    TEMPLATES / "formalizacao_pessoa.html",
+    TEMPLATES / "_formalizacao_relacao.html",
+    TEMPLATES / "_formalizacao_saidas.html",
+    TEMPLATES / "_formalizacao_falta.html",
+    TEMPLATES / "_formalizacao_confirmacao.html",
+    TEMPLATES / "_formalizacao_requerimento.html",
     TEMPLATES / "acessos_formalizacao.html",
 ]
 
@@ -90,7 +97,8 @@ def test_a_folha_da_tela_nao_crava_largura_e_quebra_o_que_nao_tem_espaco():
     assert not re.search(r"(?<![\w-])(min-)?width:\s*\d+px", folha)
     for seletor in (
         ".documentos-da-formalizacao li",
-        ".pessoa-da-formalizacao h3",
+        ".relacao-do-setor tbody th[scope=row]",
+        ".saidas-da-formalizacao",
         ".hash-do-pacote code",
         ".nao-incluidas ul",
     ):

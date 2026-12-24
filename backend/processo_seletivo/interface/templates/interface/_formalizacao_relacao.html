@@ -1,0 +1,23 @@
+{% load interface_extras %}{% comment %}
+A relação do setor (218, FR-12211 a FR-12215): uma linha por pessoa, separadas por Perfil, com um sinal por
+documento. Com mais de sete documentos, só o que não está disponível, pelo nome. **Começa sem marcação**
+(FR-3683), e sem páginas: trocar de página perderia as marcas (D-005). No estreito a linha vira bloco, com
+as regras da folha do quadro da `216`.
+{% endcomment %}
+{% if quadro.legenda %}<ul class="legenda-dos-sinais" aria-label="Legenda">{% for sinal in quadro.legenda %}<li>{% include "interface/_sinal_do_item.html" %} {{ sinal.explicacao }}</li>{% endfor %}</ul>{% endif %}
+<div class="moldura-do-quadro"><table class="relacao matriz-do-atendimento relacao-do-setor"{% if quadro.exportavel %} data-selecionavel{% endif %}>
+  <caption class="oculto">As pessoas e os documentos de cada uma</caption>
+  <thead><tr>{% if quadro.exportavel %}<th scope="col" class="marca"><span class="oculto">Marcar</span></th>{% endif %}<th scope="col">Pessoa</th>{% if quadro.em_matriz %}{% for coluna in quadro.colunas %}<th scope="col">{{ coluna.nome }}</th>{% endfor %}{% else %}<th scope="col">Documentos</th>{% endif %}<th scope="col"><span class="oculto">Ação</span></th></tr></thead>
+  {% for perfil in quadro.perfis %}
+  <tbody>
+    <tr class="perfil-na-relacao"><th colspan="{{ quadro.largura }}" scope="rowgroup">{{ perfil.nome }}{% if perfil.localidade %} · {{ perfil.localidade }}{% endif %} — {{ perfil.linhas|length|contagem:"pessoa,pessoas" }}</th></tr>
+    {% for linha in perfil.linhas %}
+    <tr>{% if quadro.exportavel %}<td class="marca">{% if linha.disponiveis %}<input type="checkbox" id="marcar-{{ linha.pessoa.inscricao_id }}" name="pessoa" value="{{ linha.pessoa.inscricao_id }}" aria-label="Marcar {{ linha.pessoa.nome }}, {{ linha.pessoa.protocolo }}">{% endif %}</td>{% endif %}
+      <th scope="row"><a href="{{ linha.url }}">{{ linha.pessoa.nome }}</a> <span class="protocolo">{{ linha.pessoa.protocolo }}</span> <span class="caso-da-linha">Convocada em {{ linha.pessoa.convocada_em|date:"d/m/Y" }}</span>{% if quadro.busca %} <span class="caso-da-linha">Está em: {{ linha.titulo_da_situacao }}</span>{% endif %}{% if linha.falta %} <span class="caso-da-linha razao-da-volta">{% include "interface/_formalizacao_falta.html" with falta=linha.falta %}</span>{% endif %}{% if linha.pessoa.ultima_exportacao %} <span class="caso-da-linha">Última exportação: {{ linha.pessoa.ultima_exportacao.em|date:"d/m/Y" }}, por {{ linha.pessoa.ultima_exportacao.por }}</span>{% endif %}</th>
+      {% if quadro.em_matriz %}{% for celula in linha.celulas %}<td class="item-da-matriz{% if celula.sinal.codigo == "conforme" or celula.sinal.codigo == "enviado" %} nao-falta{% endif %}"><span class="so-no-estreito">{{ celula.coluna.nome }}</span>{% include "interface/_sinal_do_item.html" with sinal=celula.sinal %}</td>{% endfor %}
+      {% else %}<td>{{ linha.disponiveis|contagem:"disponível,disponíveis" }}{% if linha.indisponiveis %}<ul class="faltas">{% for celula in linha.indisponiveis %}<li>{{ celula.coluna.nome }}: {{ celula.sinal.palavra|lower }}</li>{% endfor %}</ul>{% endif %}</td>{% endif %}
+      <td><a class="acao" href="{{ linha.url }}">Abrir<span class="oculto">: {{ linha.pessoa.nome }}</span></a></td></tr>
+    {% endfor %}
+  </tbody>
+  {% endfor %}
+</table></div>

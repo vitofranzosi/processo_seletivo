@@ -20,14 +20,17 @@ from dataclasses import dataclass, field
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.utils import timezone
 
+from processo_seletivo.convocacao.application.desfechar import desfechar
 from processo_seletivo.convocacao.application.documentos import gravar_lista_da_chamada
 from processo_seletivo.convocacao.domain import nomes as nomes_da_convocacao
 from processo_seletivo.convocacao.models import Convocacao
+from processo_seletivo.formalizacao.application import exportar
 from processo_seletivo.formalizacao.application.definir import definir
 from processo_seletivo.formalizacao.models import DesignacaoParaFormalizacao
 from processo_seletivo.inscricoes.models import DocumentoSubmetido, Inscricao
 from processo_seletivo.ocupacao.application.selectors import apuracao_vigente
 from processo_seletivo.publicacoes.application.selectors import effective_version
+from processo_seletivo.seguranca.domain import Actor
 from tests.fixtures import documentos_da_convocacao as cenarios
 from tests.fixtures.corte import MARCO
 from tests.fixtures.documentos_da_convocacao import (
@@ -133,11 +136,12 @@ def inscrever(edital, numero, *, nome=None, tamanho=None, documentos=DA_INSCRICA
     return inscricao
 
 
-def convocar_direto(edital, inscricao):
+def convocar_direto(edital, inscricao, *, perfil_id=PROFILE_ID):
+    """A convocação gravada direto; `perfil_id` põe a pessoa noutro Perfil (218)."""
     apuracao = apuracao_vigente(edital=edital, perfil_id=PROFILE_ID, marco_id=MARCO, lista_id=None)
     convocacao = Convocacao.objects.create(
         edital=edital,
-        perfil_id=PROFILE_ID,
+        perfil_id=perfil_id,
         marco_id=MARCO,
         lista_id=None,
         inscricao=inscricao,
@@ -262,6 +266,40 @@ def designar_direto(edital, pessoa, *, perfis=(), por="gil"):
         unidade_de_atuacao=edital.institution_scope,
         designado_em=timezone.now(),
     )
+
+
+def gerar_pacote(edital, *inscricoes, por="rui"):
+    """Um pacote por inscrição, pelo comando, com o arquivo já fechado; devolve os registros."""
+    ator = Actor(por, edital.institution_scope, frozenset({"formalizacao:acessar"}))
+    registros = []
+    for inscricao in inscricoes:
+        gerado = exportar.exportar_pessoa(ator, edital_id=edital.id, inscricao_id=inscricao.id)
+        gerado.arquivo.close()
+        registros.append(gerado.exportacao)
+    return registros
+
+
+def tirar_a_aptidao(edital, gestor, convocacao, *, chave="tirar-218"):
+    """A desistência de quem já tinha aceitado, registrada pela comissão (208)."""
+    return desfechar(
+        actor=gestor,
+        processo_id=edital.processo_id,
+        convocacao_id=convocacao.id,
+        especie=nomes_da_convocacao.DESISTENCIA_EXPRESSA,
+        fundamento="Carta entregue pela pessoa.",
+        idempotency_key=chave,
+        correlation_id="cenario-218",
+        depois_do_aceite=True,
+        ciencia_da_saida=True,
+    )
+
+
+def apta_noutro_perfil(cenario, gestor, numero, *, perfil_id, nome=None):
+    """Uma pessoa apta de outro Perfil do mesmo Edital (218): o que uma designação não alcança."""
+    inscricao = inscrever(cenario.edital, numero, nome=nome)
+    convocacao = convocar_direto(cenario.edital, inscricao, perfil_id=perfil_id)
+    tornar_apta(cenario.edital, gestor, inscricao, convocacao, numero=numero)
+    return inscricao, convocacao
 
 
 def falhar_na_montagem(monkeypatch, erro=None):

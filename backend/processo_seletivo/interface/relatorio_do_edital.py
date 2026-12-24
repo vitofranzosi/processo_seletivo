@@ -525,6 +525,8 @@ class Pendencia:
     ate: datetime | None = None
     #: `((causa, quantas), …)` das pessoas aptas sem documentos disponibilizados (153, FR-6125).
     detalhe: tuple = ()
+    #: Das pessoas aptas, quantas já saíram num pacote e têm documento novo (218, FR-12207).
+    com_documento_novo: int = 0
 
     @property
     def publica(self):
@@ -995,7 +997,7 @@ def texto_da_pendencia(pendencia):
     if pendencia.tipo == RECURSO_AGUARDANDO:
         return f"{n} {_plural(n, 'recurso aguarda', 'recursos aguardam')} decisão"
     if pendencia.tipo == APTAS_SEM_DISPONIBILIZACAO:
-        return texto_da_passagem(n, pendencia.detalhe)
+        return texto_da_passagem(n, pendencia.detalhe, pendencia.com_documento_novo)
     if pendencia.tipo == INICIO_DA_VALIDADE_PENDENTE:
         return FRASE_DO_INICIO_PENDENTE
     raise ValueError(pendencia.tipo)
@@ -1016,16 +1018,20 @@ FALTA_NA_PASSAGEM = {
 }
 
 
-def texto_da_passagem(n, detalhe):
+def texto_da_passagem(n, detalhe, com_documento_novo=0):
     """ "2 inscrições aptas para formalização ainda sem documentos disponibilizados ao setor (…)".
 
     **"Inscrições", e não "pessoas"**: a camada executiva do relatório não fala de pessoas (FR-2546
     da `099`), e a confirmação de encerrar repete esta frase, por regra (FR-4351 da `130`). Sem
     "encaminhado", "entregue" nem "recebido" (FR-6123): o GPS afirma só o que ele fez.
+
+    Quem já saiu num pacote e tem documento novo não está sem documento nenhum, e a frase diz *todos
+    os* (218, FR-12207).
     """
+    todos = "todos os " if com_documento_novo else ""
     frase = (
         f"{n} {_plural(n, 'inscrição apta', 'inscrições aptas')} para formalização ainda sem "
-        "documentos disponibilizados ao setor"
+        f"{todos}documentos disponibilizados ao setor"
     )
     causas = [(FALTA_NA_PASSAGEM[causa], quantas) for causa, quantas in detalhe]
     if len(causas) == 1:
@@ -1049,6 +1055,7 @@ def _pendencia_da_passagem(edital):
             None,
             passagem.total_pendentes,
             detalhe=passagem.causas,
+            com_documento_novo=passagem.com_documento_novo,
         )
     ]
 
