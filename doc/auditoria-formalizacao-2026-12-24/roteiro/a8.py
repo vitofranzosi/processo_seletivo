@@ -9,7 +9,7 @@ def desfechar(p, q, esp, fund):
 def f(s):
     em = next(x["email"] for x in I["pessoas"] if x["nome"].startswith("Bernardo")); c = s.candidato(em); c.goto(f"{B}/selecoes/inscricoes/{P['Bernardo']['insc']}/convocacao")
     from django.conf import settings
-    sys.path.insert(0, "/Users/saymoncastro/Projetos/processo_seletivo/.claude/worktrees/auditoria-formalizacao-gps-b8fb56/backend")
+    sys.path.insert(0, "<raiz-do-repositorio>/backend")
     import processo_seletivo.treinamento.construcao as k
 def g(s):
     p = s.demo("treino.presidencia"); print("Bernardo v2", conferir(p, "Bernardo")); foto(p, "11-bernardo-versoes")

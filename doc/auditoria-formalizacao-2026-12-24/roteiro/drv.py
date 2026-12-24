@@ -2,7 +2,7 @@
 import json, re, sys, time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-S = Path("/private/tmp/claude-501/s/203744916769/scratchpad"); B = "http://localhost:8230"
+S = Path("<pasta-do-ensaio>"); B = "http://localhost:8230"
 CAP = S / "cap"; DL = S / "baixados"; DL.mkdir(exist_ok=True); MAIL = S / "aud/mail.jsonl"
 I = json.loads((S / "aud/ids.json").read_text()); ED = f"{B}/gestao/editais/{I['edital']}"; FORM = f"{B}/gestao/formalizacao/editais/{I['edital']}"
 P = {v[2].split()[0]: dict(curso=k, insc=v[0], prot=v[1], conv=I["convocacoes"].get(v[1])) for k, l in I["inscricoes"].items() for v in l}

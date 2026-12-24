@@ -1,4 +1,4 @@
-import sys, json; sys.path.insert(0, "/private/tmp/claude-501/s/203744916769/scratchpad/aud")
+import sys, json; sys.path.insert(0, "<pasta-do-ensaio>/aud")
 from comum import *
 from processo_seletivo.processos.models import Edital, ProcessoSeletivo
 from processo_seletivo.convocacao.models import Convocacao
