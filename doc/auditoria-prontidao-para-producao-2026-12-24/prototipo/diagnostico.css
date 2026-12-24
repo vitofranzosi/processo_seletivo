@@ -58,3 +58,30 @@
 /* Oito cartões: quatro por linha, dois no meio do caminho, um no celular. Sempre linhas cheias. */
 @media (max-width:64rem){.capacidades{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:30rem){.capacidades{grid-template-columns:minmax(0,1fr)}}
+
+/* --- Spec 223, de 24/12/2026: os cinco degraus da comunicação --------------------------------
+   Uma lista numerada, e não uma tabela: é uma sequência, e a 375 px cada degrau empilha em vez de
+   rolar. O número é um contador, porque o item em grade perde o marcador da lista. Os dois degraus
+   que dependem de gesto de pessoa levam a borda tracejada, a mesma do "não verificado": não entram
+   no veredito. */
+.degraus{margin:0 0 .75rem;padding:0;list-style:none;counter-reset:degrau}
+.degraus li{counter-increment:degrau;display:grid;
+  grid-template-columns:1.75rem minmax(11rem,20%) 9.5rem minmax(0,1fr) 7rem;gap:.25rem var(--e-4);
+  align-items:start;padding:.7rem var(--e-3);border:1px solid var(--linha);border-radius:var(--raio);
+  background:var(--branco);margin:0 0 .5rem}
+.degraus li::before{content:counter(degrau);font-weight:600;color:var(--tinta-2);
+  border:1px solid var(--linha-forte);border-radius:50%;width:1.6rem;height:1.6rem;
+  display:grid;place-items:center;font-size:.875rem}
+.degraus .situacao{justify-self:start}
+.degraus li.pede-acao{background:var(--fundo-p)}
+.degraus li.depende-de-pessoa{border-style:dashed;border-color:var(--linha-forte)}
+.nome-do-degrau{font-weight:600}
+.nome-do-degrau .detalhe{display:block;font-weight:400}
+.evidencia-do-degrau{overflow-wrap:anywhere}
+.evidencia-do-degrau .detalhe{display:block;margin-top:.25rem}
+.evidencia-do-degrau .acao{display:inline-block;margin-top:.35rem}
+.quando-do-degrau{color:var(--texto-fraco)}
+@media (max-width:48rem){
+  .degraus li{grid-template-columns:1.75rem minmax(0,1fr)}
+  .degraus li>span{grid-column:2}
+}
