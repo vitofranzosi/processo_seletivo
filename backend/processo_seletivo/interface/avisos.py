@@ -848,7 +848,7 @@ def chamadas_publicadas(ator, edital, marco_id, lista_id):
     avisadas = set(
         Aviso.objects.filter(
             edital=edital,
-            origem=nomes.CHAMADA,
+            origem__in=(nomes.CHAMADA, nomes.CONVOCACAO),
             marco_id=marco_id,
             lista_id=lista_id,
             referencia_da_publicacao__in=list(por_referencia),

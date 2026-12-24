@@ -484,6 +484,7 @@ def por_publicacao(db, gestor, api_client, manager_headers, process_payload, rai
     """Duas pessoas convocadas num Perfil que comunica por publicação; só uma foi publicada."""
     from processo_seletivo.convocacao.application import selectors
     from processo_seletivo.convocacao.application.comunicar import comunicar
+    from tests.fixtures.avisos import sem_o_aviso_automatico
 
     edital, _, _ = cenarios.montar(
         gestor,
@@ -502,14 +503,15 @@ def por_publicacao(db, gestor, api_client, manager_headers, process_payload, rai
     publicada = convocar(
         edital, gestor, fila[0], vencimento=VENCIMENTO, idempotency_key="pub-conv-1"
     )
-    comunicar(
-        actor=gestor,
-        processo_id=edital.processo_id,
-        convocacao_id=publicada["id"],
-        idempotency_key="pub-com-1",
-        correlation_id="teste-134",
-        referencia_da_publicacao="Site do Cefor, 08/11/2026, 1ª chamada.",
-    )
+    with sem_o_aviso_automatico():
+        comunicar(
+            actor=gestor,
+            processo_id=edital.processo_id,
+            convocacao_id=publicada["id"],
+            idempotency_key="pub-com-1",
+            correlation_id="teste-134",
+            referencia_da_publicacao="Site do Cefor, 08/11/2026, 1ª chamada.",
+        )
     sem_publicacao = convocar(
         edital, gestor, fila[1], vencimento=VENCIMENTO, idempotency_key="pub-conv-2"
     )

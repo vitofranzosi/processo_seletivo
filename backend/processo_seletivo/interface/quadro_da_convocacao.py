@@ -31,6 +31,8 @@ NOMES_A_VISTA = 2
 QUALQUER = "qualquer"
 TUDO, PARTE = "tudo", "parte"
 POR_DOCUMENTOS = "documentos"
+#: O aviso da convocação publicada que não saiu, ou que não se sabe se saiu (214, FR-11844).
+NAO_SAIU = "nao_saiu"
 
 # --- Os sinais (FR-12113, FR-12114, UX-3700) ------------------------------------------------------
 
@@ -131,6 +133,7 @@ class Consulta:
     falta: str = ""
     pendente: str = ""
     requerimento: str = ""
+    aviso: str = ""
     q: str = ""
     ordem: str = ""
     pagina: int = 1
@@ -142,7 +145,9 @@ class Consulta:
     @property
     def filtra(self):
         """Se algo além do grupo e do passo restringe a relação."""
-        return bool(self.entrega or self.falta or self.pendente or self.requerimento or self.q)
+        return bool(
+            self.entrega or self.falta or self.pendente or self.requerimento or self.aviso or self.q
+        )
 
     def com(self, **mudancas):
         """A mesma consulta com algo trocado, da primeira página."""
@@ -152,7 +157,7 @@ class Consulta:
         pares = [("grupo", self.grupo), *(("passo", passo) for passo in self.passos)]
         pares += [
             (campo, getattr(self, campo))
-            for campo in ("entrega", "falta", "pendente", "requerimento", "q", "ordem")
+            for campo in ("entrega", "falta", "pendente", "requerimento", "aviso", "q", "ordem")
         ]
         if self.pagina > 1:
             pares.append(("pagina", str(self.pagina)))
@@ -199,6 +204,7 @@ def ler(dados):
         falta=(dados.get("falta") or "").strip()[:200],
         pendente=(dados.get("pendente") or "").strip()[:200],
         requerimento=um_de("requerimento", (ENVIADO, NAO_ENVIADO, COMECADO), "Requerimento"),
+        aviso=um_de("aviso", (NAO_SAIU,), "aviso"),
         q=(dados.get("q") or "").strip()[:100],
         ordem=POR_DOCUMENTOS if dados.get("ordem") == POR_DOCUMENTOS else "",
         pagina=int(pagina) if pagina.isdecimal() and 0 < len(pagina) < 7 and int(pagina) else 1,
@@ -262,7 +268,9 @@ class Quadro:
     @property
     def titulo(self):
         return titulo(
-            replace(self.consulta, entrega="", falta="", pendente="", requerimento="", q="")
+            replace(
+                self.consulta, entrega="", falta="", pendente="", requerimento="", aviso="", q=""
+            )
         )
 
     @property
@@ -395,12 +403,24 @@ def _cabe(linha, consulta):
             return False
         if consulta.requerimento == COMECADO and not requerimento.comecado:
             return False
+    if consulta.aviso and not aviso_que_nao_saiu(linha):
+        return False
     if consulta.q:
         procurado = consulta.q.casefold()
         inscricao = linha["inscricao"]
         if procurado not in f"{inscricao['nome']} {inscricao['protocolo']}".casefold():
             return False
     return True
+
+
+def aviso_que_nao_saiu(linha):
+    """Se o aviso desta convocação pede atenção (214, FR-11844): só com ela ainda em curso.
+
+    `envio` é anotado por quem leu o registro (`convocacao/application/situacao_dos_avisos.py`).
+    """
+    envio = linha.get("envio")
+    em_curso = linha["desfecho"] is None and linha.get("renuncia") is None
+    return em_curso and envio is not None and envio.pede_atencao
 
 
 def filtrar(linhas, consulta):
@@ -798,6 +818,7 @@ __all__ = [
     "EM_ABERTO",
     "LIMITE_DE_COLUNAS",
     "MATRIZ",
+    "NAO_SAIU",
     "O_QUE_FALTA",
     "POR_PAGINA",
     "PRAZO_DA_CHAMADA",
@@ -809,6 +830,7 @@ __all__ = [
     "Quadro",
     "Sinal",
     "acao",
+    "aviso_que_nao_saiu",
     "chave_do_item",
     "classificar",
     "colunas",

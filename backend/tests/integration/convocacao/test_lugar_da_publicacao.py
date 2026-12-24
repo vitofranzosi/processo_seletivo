@@ -182,5 +182,5 @@ def test_a_trilha_diz_de_qual_publicacao_o_item_veio(montar, gestor):
         .values_list("reason", flat=True)
     )
 
-    assert razoes[0].endswith("Veículo declarado: item 7.2.")
-    assert razoes[1].endswith("Veículo declarado: item 7.2, como na 1ª publicação de convocados.")
+    assert "Veículo declarado: item 7.2. Avisos" in razoes[0]
+    assert "Veículo declarado: item 7.2, como na 1ª publicação de convocados." in razoes[1]

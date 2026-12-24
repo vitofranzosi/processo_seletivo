@@ -1,0 +1,4 @@
+{% load interface_extras %}{% comment %}
+Quantas pessoas a publicação avisa por e-mail, e quem não tem endereço (214, FR-11831). Recebe `previsao`,
+de `convocacao/application/avisar.py`. Sem opção de não avisar: a confirmação que se segue é a decisão.
+{% endcomment %}{% if not previsao.ligado %}Nenhum e-mail sairá: o envio de avisos está desligado nesta instalação.{% else %}{% if previsao.com_endereco %}{{ previsao.com_endereco }} {{ previsao.com_endereco|plural:"pessoa será avisada,pessoas serão avisadas" }} por e-mail.{% else %}Ninguém será avisado por e-mail.{% endif %}{% if previsao.sem_endereco %} {{ previsao.sem_endereco|length }} não {{ previsao.sem_endereco|length|plural:"tem,têm" }} endereço: {{ previsao.sem_endereco|join:", " }}.{% endif %}{% endif %}

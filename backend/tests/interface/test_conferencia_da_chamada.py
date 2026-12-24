@@ -253,7 +253,7 @@ def test_por_publicacao_a_conferencia_nao_promete_envio(
 
     pagina = _pedir(client, edital, proxima["id"]).content.decode()
 
-    assert "Nenhum e-mail sai sozinho" in pagina
+    assert "1 pessoa será avisada por e-mail." in pagina
     assert "Assunto:" not in pagina
     # Desde a `215`, um botão, e o lugar é escolha da página (FR-11910, FR-11931).
     assert pagina.count('value="confirmar"') == 1

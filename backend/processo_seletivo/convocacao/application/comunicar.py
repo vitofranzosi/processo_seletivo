@@ -28,6 +28,7 @@ from django.utils import timezone
 from processo_seletivo.avaliacoes.application.trilha import auditar
 from processo_seletivo.comissoes.application import comando_de_comissao
 from processo_seletivo.comissoes.application.comissao import identificador
+from processo_seletivo.convocacao.application.avisar import avisar, frase_da_trilha
 from processo_seletivo.convocacao.domain import nomes, prazo, vocabulario_do_canal
 from processo_seletivo.convocacao.domain import orientacao as da_orientacao
 from processo_seletivo.convocacao.domain.mensagem import (
@@ -248,6 +249,20 @@ def comunicar(
             # **De novo, sob a trava do Processo**: outra pessoa pode ter publicado no GPS entre a
             # conferência lá em cima e aqui. Só na publicação: na mensagem, ela já saiu.
             _recusar_publicada_no_gps(convocacao)
+        avisos, contagens_dos_avisos = {}, None
+        if forma == FORMA_POR_PUBLICACAO:
+            # **O registro da publicação externa avisa a pessoa** (214, FR-11830), pela mesma porta
+            # da publicação no GPS. A mensagem individual é a própria convocação, e não ganha aviso.
+            avisos, contagens_dos_avisos = avisar(
+                [convocacao],
+                edital=convocacao.edital,
+                referencia=referencia,
+                endereco_do_portal=endereco_do_portal,
+                agora=agora,
+                actor=actor,
+                idempotency_key=idempotency_key,
+                correlation_id=correlation_id,
+            )
         emitida = ComunicacaoEmitida(
             convocacao=convocacao,
             forma=forma,
@@ -262,9 +277,17 @@ def comunicar(
             # — também na falha, que diz qual texto se tentou enviar (121, FR-3889). Vazia na
             # publicação, que não tem modelo.
             modelo_da_mensagem=modelo,
+            aviso_ao_candidato=avisos.get(convocacao.id, ""),
         )
         emitida.save()
-        return _concluir(ctx, emitida, actor, correlation_id, idempotency_key)
+        return _concluir(
+            ctx,
+            emitida,
+            actor,
+            correlation_id,
+            idempotency_key,
+            contagens_dos_avisos=contagens_dos_avisos,
+        )
 
 
 def _reservar_a_chave(*, actor, key, payload):
@@ -667,7 +690,7 @@ def enviar_mensagem_de_convocacao(*, para, dados):
     return Envio("", modelo)
 
 
-def _concluir(ctx, emitida, actor, correlation_id, idempotency_key):
+def _concluir(ctx, emitida, actor, correlation_id, idempotency_key, *, contagens_dos_avisos=None):
     convocacao = emitida.convocacao
     auditar(
         actor=actor,
@@ -684,7 +707,7 @@ def _concluir(ctx, emitida, actor, correlation_id, idempotency_key):
             (
                 f"Publicação da convocação {convocacao.id}, inscrição {convocacao.inscricao_id}, "
                 f"registrada pela comissão: {emitida.referencia_da_publicacao}. Registro em "
-                f"{emitida.enviado_em.isoformat()}."
+                f"{emitida.enviado_em.isoformat()}." + frase_da_trilha(contagens_dos_avisos)
             )
             if emitida.forma == FORMA_POR_PUBLICACAO and emitida.enviado_em
             else (
@@ -708,6 +731,7 @@ def _concluir(ctx, emitida, actor, correlation_id, idempotency_key):
         "enviadaEm": emitida.enviado_em.isoformat() if emitida.enviado_em else None,
         # A referência, para a confirmação dizer onde foi publicada (125, FR-4000).
         "referencia": emitida.referencia_da_publicacao,
+        "avisos": contagens_dos_avisos,
     }
     ctx.concluir_sem_resultado(201, declarado)
     return declarado

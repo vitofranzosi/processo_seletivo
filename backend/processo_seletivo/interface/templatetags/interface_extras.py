@@ -930,3 +930,9 @@ def passo_a_passo(context, rota="", **parametros):
         if rota
         else []
     }
+
+
+@register.filter
+def menos(valor, outro):
+    """A diferença entre dois números, para a frase que conta só uma parte."""
+    return (valor or 0) - (outro or 0)

@@ -73,6 +73,16 @@ Os testes são os previstos nas tarefas; os nomes finais entram na T082.
 | SC-5609 | T068, T069 | E2E-10 |
 | SC-5610 | T025, T029, T075 | a matriz inteira |
 
+## Os testes da Entrega B
+
+| Arquivo | O que prende |
+|---|---|
+| `tests/unit/avisos/test_texto_da_convocacao.py` | FR-11837 a FR-11840: o texto, o HTML igual a ele e o prazo em destaque |
+| `tests/integration/avisos/test_aviso_da_convocacao.py` | FR-11830, FR-11832 a FR-11836, FR-11843, FR-11845, FR-11848: um por pessoa, a falha que não impede, a releitura e o reenvio |
+| `tests/interface/test_avisos_na_convocacao.py` | FR-11831, FR-11842 a FR-11844: quem será avisado, o cartão, o reenvio e a providência |
+| `tests/integration/avisos/test_aviso_da_chamada.py` | FR-11846: o aviso escrito à parte continua, com justificativa quando a pessoa já foi avisada |
+| `tests/test_situacoes_de_mensagem.py` | FR-11847: a norma da `010` revista |
+
 ## Os testes da Entrega C
 
 | Arquivo | O que prende |

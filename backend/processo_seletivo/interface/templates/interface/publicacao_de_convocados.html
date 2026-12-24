@@ -69,7 +69,8 @@ grupo é dito na prévia como será dito na página pública (FR-5728).
   <section aria-labelledby="efeito-titulo" class="consequencias irreversivel">
     <h3 id="efeito-titulo">O que acontece ao publicar</h3>
     <ul>
-      {% if previa.convoca %}<li><strong>{{ previa.convoca }} {{ previa.convoca|plural:"convocação será publicada,convocações serão publicadas" }} como ato oficial.</strong> O prazo {{ previa.convoca|plural:"dela,de cada uma" }} começa a correr no instante da publicação, e {{ previa.convoca|plural:"o candidato passa,cada candidato passa" }} a ver a convocação na área do candidato.</li>{% endif %}
+      {% if previa.convoca %}<li><strong>{{ previa.convoca }} {{ previa.convoca|plural:"convocação será publicada,convocações serão publicadas" }} como ato oficial.</strong> O prazo {{ previa.convoca|plural:"dela,de cada uma" }} começa a correr no instante da publicação, e {{ previa.convoca|plural:"o candidato passa,cada candidato passa" }} a ver a convocação na área do candidato.</li>
+      <li>{% include "interface/_quem_sera_avisado.html" with previsao=previsao_dos_avisos %}</li>{% endif %}
       {% if previa.divulga %}<li><strong>{{ previa.divulga }} {{ previa.divulga|plural:"convocação já comunicada será divulgada,convocações já comunicadas serão divulgadas" }}</strong> como relação informativa: nenhum prazo muda, e nenhuma mensagem sai.</li>{% endif %}
       <li>A relação abaixo vai para a página pública da seleção, sem identificação de quem consulta, e o documento oficial é gerado uma vez. <strong>A publicação não se desfaz</strong>: corrigir uma convocação depois é sucedê-la, e a correção sai na publicação seguinte.</li>
     </ul>

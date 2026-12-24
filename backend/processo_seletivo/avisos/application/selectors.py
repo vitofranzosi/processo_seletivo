@@ -60,6 +60,48 @@ def tentativas_de(destinatario):
     ]
 
 
+def ultimos_por_convocacao(convocacoes, *, origem, agora):
+    """`{id da convocação: (destinatário mais recente, estado, aceito_em)}` de uma origem.
+
+    **Em consultas de número fixo, com as tentativas na ordem do número**: o estado lê a última, e
+    sem `order_by` ela seria a que o banco devolvesse por último. É a leitura do cartão da
+    convocação, para o aviso de pendência (`143`) e para o da convocação publicada (`214`).
+    """
+    from django.db.models import Prefetch
+
+    from processo_seletivo.avisos.models import DestinatarioDoAviso, TentativaDeEnvio
+
+    destinatarios = (
+        DestinatarioDoAviso.objects.filter(
+            aviso__origem=origem, convocacao_id__in=list(convocacoes)
+        )
+        .select_related("aviso", "aviso__interrupcao", "inscricao")
+        .prefetch_related(
+            Prefetch(
+                "tentativas",
+                queryset=TentativaDeEnvio.objects.select_related("resultado").order_by("numero"),
+            )
+        )
+        .order_by("aviso__solicitado_em", "id")
+    )
+    resultado = {}
+    for destinatario in destinatarios:
+        tentativas = tentativas_de(destinatario)
+        estado = estado_.estado_do_destinatario(
+            elegibilidade=destinatario.elegibilidade,
+            endereco=destinatario.endereco,
+            tentativas=tentativas,
+            interrompido=_tem_interrupcao(destinatario.aviso),
+            solicitado_em=destinatario.aviso.solicitado_em,
+            agora=agora,
+            max_tentativas=settings.AVISOS_MAX_TENTATIVAS,
+            janela_horas=settings.AVISOS_JANELA_DE_DESPACHO_HORAS,
+        )
+        aceito_em = tentativas[-1].registrado_em if estado == nomes.ESTADO_ACEITA else None
+        resultado[destinatario.convocacao_id] = (destinatario, estado, aceito_em)
+    return resultado
+
+
 def estados_do_aviso(aviso, *, agora):
     """`[(destinatario, estado, tentativas)]`, na ordem do protocolo."""
     interrompido = _tem_interrupcao(aviso)
@@ -207,5 +249,6 @@ __all__ = [
     "linha_de_estado",
     "reenvio_de_falhas_de",
     "tentativas_de",
+    "ultimos_por_convocacao",
     "ultimo_aviso_das_publicacoes",
 ]

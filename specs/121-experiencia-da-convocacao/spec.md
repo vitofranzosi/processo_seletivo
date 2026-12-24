@@ -667,6 +667,9 @@ Cada caso abaixo é requisito, e entra na verificação como os `FR-`.
   contado do envio gravado, e não do texto (FR-269a da `019`); a contagem do retorno do envio; e a
   convocação **por publicação** sem e-mail nenhum. A FR-084 da `010` MUST continuar com quatro
   situações, e o guardião delas MUST NOT mudar.
+
+  **Acréscimo da `214` (2026-12-23, Entrega B).** A convocação por publicação continua sem **mensagem de convocação**. Ela tem o aviso complementar da `214`.
+
 - **FR-3889** *(revista em 2026-11-05, pela decisão do usuário sobre a D-009 — a redação anterior está
   ao fim desta alínea)*: A escolha entre a mensagem inicial e a da correção, e a variante de obrigação,
   MUST ser **função só de dados já gravados** no instante do envio: a lista da chamada, a política do

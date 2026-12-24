@@ -8,7 +8,7 @@
 leitura comum com a `211` (FR-11807). As entregas B e C esperam a integração dela (FR-11895).
 **Emendada no mesmo dia**, por decisão do usuário sobre o
 [estudo do próximo passo](../../doc/estudo-proximo-passo-do-convocado-2026-12-23.md): nasce a **Entrega A2**, já implementada,
-e a C ganha o tipo de atendimento. **A C foi implementada antes da B**, por decisão do usuário: o e-mail já nasce com a orientação certa. A `211` já está na `main`: A2, B e C podem começar. A forma de atender declarada no Edital é da
+e a C ganha o tipo de atendimento. **A C foi implementada antes da B**, por decisão do usuário: o e-mail já nasce com a orientação certa. **A B veio em seguida**, no mesmo dia. A `211` já está na `main`: A2, B e C podem começar. A forma de atender declarada no Edital é da
 [`217`](../217-comunicacao-e-atendimento-da-convocacao/spec.md), depois delas.
 
 **Input**: a [auditoria do atendimento à convocação](../../doc/auditoria-atendimento-da-convocacao-2026-12-23.md)
@@ -359,7 +359,8 @@ pessoa recebe um e-mail que diz qual informação vale agora.
   prazo, situação ou direito de ninguém.
 - **FR-11834**: MUST existir no máximo **um** primeiro aviso por convocação, e no máximo uma mensagem por inscrição em
   cada publicação, no GPS ou pela mesma referência externa. Repetir a confirmação, ou registrar outra publicação da
-  mesma convocação, MUST NOT criar outro.
+  mesma convocação, MUST NOT criar outro. *(Acréscimo da implementação, 23/12/2026.)* A **correção** registrada com a mesma referência avisa
+  de novo: ela substitui o que a pessoa leu, e calá-la deixaria valendo um prazo que caiu.
 - **FR-11835**: Convocação por mensagem individual MUST NOT gerar este aviso, nem quando a relação informativa é
   publicada. A chamada antiga registrada depois (`184`) também não.
 - **FR-11836**: Antes de **cada** tentativa, a situação MUST ser relida. Com desfecho, renúncia à espera, correção,

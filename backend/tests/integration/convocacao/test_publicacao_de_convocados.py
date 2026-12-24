@@ -516,11 +516,12 @@ def test_uma_publicacao_com_duas_listas_tem_um_grupo_para_cada(fixtures, gestor)
 
 def test_o_aviso_da_chamada_publicada_alcanca_a_publicacao_nativa(fixtures, gestor):
     from processo_seletivo.avisos.models import Aviso
-    from tests.fixtures.avisos import avisar_chamada
+    from tests.fixtures.avisos import avisar_chamada, sem_o_aviso_automatico
 
     edital, _, _ = cenario = certame(fixtures, prefixo="p148-aviso")
     _, convocacao = chamar(cenario, gestor, "p148-aviso")
-    publicar(edital, gestor, chave="p148-aviso-pub")
+    with sem_o_aviso_automatico():
+        publicar(edital, gestor, chave="p148-aviso-pub")
     emitida = ComunicacaoEmitida.objects.get(convocacao=convocacao)
 
     declarado = avisar_chamada(edital, MARCO, emitida.id, ator=gestor, agora=timezone.now())

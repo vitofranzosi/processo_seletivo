@@ -203,7 +203,7 @@ def test_por_publicacao_a_conferencia_nao_promete_envio(
     client, seletor_ligado, db, gestor, api_client, manager_headers, process_payload,
     raiz_de_arquivos,
 ):  # fmt: skip
-    """FR-4804, US1 cenário 4: nenhuma mensagem, e o botão não fala em enviar."""
+    """FR-4804, US1 cenário 4: nenhuma mensagem, e o botão não fala em enviar. O aviso é dito."""
     edital, _, _ = _cenario(
         gestor, api_client, manager_headers, process_payload, forma=FORMA_POR_PUBLICACAO
     )
@@ -211,7 +211,7 @@ def test_por_publicacao_a_conferencia_nao_promete_envio(
 
     pagina = conferir_titulares(client, edital, previa(edital)["assinatura"]).content.decode()
 
-    assert "Nenhum e-mail sai sozinho" in pagina
+    assert "2 pessoas serão avisadas por e-mail." in pagina
     assert "Assunto:" not in pagina
     # Desde a `215`, um botão só, e o lugar é a opção marcada — nenhuma, no primeiro ato (FR-11910).
     assert pagina.count('value="confirmar"') == 1

@@ -25,6 +25,7 @@ formulários, e a fotografia em `tests/interface/test_atos_da_chamada.py` prova 
   registro dele e das tentativas de envio — "aceito pelo servidor de correio", e nunca entregue.
   {% endcomment %}
   {% if linha.aviso %}<p class="aviso-da-pendencia">{{ linha.aviso.frase_da_pendencia }} {{ linha.aviso.frase_do_aviso }}{% if linha.aviso.oferece_o_aviso %} <a href="{% url 'interface:convocacao' edital.id marco_id %}{% if lista_id %}?lista={{ lista_id }}{% endif %}#avisar-pendencias">Ir ao aviso das pessoas com documento pendente</a>{% endif %}</p>{% endif %}
+  {% include "interface/_aviso_da_convocacao.html" with envio=linha.envio %}
   <dl class="dados-da-inscricao">
     <dt>Espécie</dt><dd>{{ linha.convocacao.get_especie_display }}</dd>
     {% if linha.enviadaEm %}<dt>{{ linha.canal.rotulo_do_registro }}</dt><dd>{{ linha.enviadaEm|date:"d/m/Y H:i" }}{% if linha.canal.publicacao %} — {{ linha.comunicacao.referencia }}{% endif %}</dd>{% endif %}
@@ -280,6 +281,7 @@ formulários, e a fotografia em `tests/interface/test_atos_da_chamada.py` prova 
       <input type="text" id="publicacao-{{ n }}" name="referencia_da_publicacao" required aria-describedby="ajuda-pub-{{ n }}">
       <span class="ajuda" id="ajuda-pub-{{ n }}">O endereço e a data da publicação, como o Edital manda — por exemplo, “site do Cefor, 13/09/2026”. O prazo corre a partir dela.</span>
     </p>
+    {% if linha.previsao_do_aviso and not linha.enviadaEm %}<p class="nota">{% include "interface/_quem_sera_avisado.html" with previsao=linha.previsao_do_aviso %}</p>{% endif %}
     {% endif %}
     <p class="acoes">{% if linha.enviadaEm %}<button type="submit" class="acao">{{ linha.canal.emitir_de_novo }}</button>{% else %}<button type="submit" class="botao">{{ linha.canal.emitir }}</button>{% endif %}</p>
   </form>

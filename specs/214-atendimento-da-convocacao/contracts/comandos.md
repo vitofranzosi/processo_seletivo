@@ -19,6 +19,10 @@ Tudo em branco é sem orientação, e não recusa. A gravação acontece na tran
 
 ## Publicar e registrar
 
+*(Como ficou, em 23/12/2026.)* Uma função só, `avisar`, em `convocacao/application/avisar.py`: grava os avisos num ponto de salvamento **antes**
+da comunicação, e devolve a situação de cada um, que a comunicação guarda. O aviso cita a convocação, e não a comunicação, e por isso pode nascer
+primeiro; assim, uma falha ao gravá-lo também fica dita. O texto abaixo é o do plano.
+
 `gravar_publicacao` e `comunicar`, na forma por publicação, preparam os avisos antes de gravar a comunicação e os gravam
 depois dela.
 

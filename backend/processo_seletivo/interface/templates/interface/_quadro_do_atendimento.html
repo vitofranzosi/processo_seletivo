@@ -19,6 +19,7 @@ As três âncoras são as que a `139` e a `143` garantem (FR-12152).
     <li><a href="{{ grupo.url }}"{% if grupo.aberto %} aria-current="true"{% endif %}{% if not grupo.quantas %} class="grupo-vazio"{% endif %}><strong>{{ grupo.quantas }}</strong> <span class="titulo-do-grupo">{{ grupo.titulo }}</span> <span class="frase-do-grupo">{{ grupo.frase }}{% if grupo.trabalho %} · {{ grupo.trabalho }} com trabalho da comissão{% endif %}</span></a></li>
     {% endfor %}
   </ul>
+  {% if total_dos_avisos %}<p class="nota" id="avisos-da-convocacao">Avisos por e-mail desta convocação: {{ total_dos_avisos }}.{% if url_dos_avisos_que_nao_sairam %} <a href="{{ url_dos_avisos_que_nao_sairam }}">Ver quem não foi avisado</a>{% endif %}</p>{% endif %}
   {% for aviso in quadro.avisos %}<p class="aviso" role="status">{{ aviso }}</p>{% endfor %}
   <h3 class="titulo-da-relacao">{{ quadro.titulo }}{% if not quadro.consulta.grupo %}, no recorte inteiro{% endif %}</h3>
   {% if quadro.passos %}
@@ -35,6 +36,7 @@ As três âncoras são as que a `139` e a `143` garantem (FR-12152).
     {% if lista_id %}<input type="hidden" name="lista" value="{{ lista_id }}">{% endif %}
     {% if quadro.consulta.grupo %}<input type="hidden" name="grupo" value="{{ quadro.consulta.grupo }}">{% endif %}
     {% for passo in quadro.consulta.passos %}<input type="hidden" name="passo" value="{{ passo }}">{% endfor %}
+    {% if quadro.consulta.aviso %}<input type="hidden" name="aviso" value="{{ quadro.consulta.aviso }}">{% endif %}
     {% if quadro.consulta.ordem %}<input type="hidden" name="ordem" value="{{ quadro.consulta.ordem }}">{% endif %}
     <p class="campo"><label for="q-do-quadro">Nome ou protocolo</label><input type="search" id="q-do-quadro" name="q" value="{{ quadro.consulta.q }}" autocomplete="off"></p>
     <p class="campo"><label for="entrega-do-quadro">Entrega</label><select id="entrega-do-quadro" name="entrega"><option value="">Todas</option><option value="tudo"{% if quadro.consulta.entrega == "tudo" %} selected{% endif %}>Nada a enviar</option><option value="parte"{% if quadro.consulta.entrega == "parte" %} selected{% endif %}>Falta enviar</option></select></p>

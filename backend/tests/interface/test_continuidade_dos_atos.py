@@ -92,6 +92,11 @@ INVENTARIO = {
         MARCO,
         ("interface/convocacao.html", "interface/convocacao_pessoa.html"),
     ),
+    # O aviso que não saiu, reenviado na página da pessoa (214).
+    "reenviar-aviso-da-convocacao": (
+        MARCO,
+        ("interface/convocacao.html", "interface/convocacao_pessoa.html"),
+    ),
     "atestar": (MARCO, DA_CONVOCACAO),
     # O ato deixa trabalho na mesma tela: a frase, o "Em seguida" e a volta (FR-10002, FR-10013).
     "distribuicao": (BLOCO, ("interface/distribuicao.html",)),

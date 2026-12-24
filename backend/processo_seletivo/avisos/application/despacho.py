@@ -61,6 +61,9 @@ REVISAO_DA_FR_084_PELA_134 = "2026-11-08"
 #: contagem do código é seis, e a da norma, sete.
 REVISAO_DA_FR_084_PELA_167 = "2026-11-14"
 
+#: A data da revisão que admite o aviso da convocação publicada (214, FR-11847).
+REVISAO_DA_FR_084_PELA_214 = "2026-12-23"
+
 #: A trava da execução, uma constante só: duas execuções do despacho nunca correm juntas.
 TRAVA_DO_DESPACHO = int.from_bytes(hashlib.sha256(b"avisos:despacho").digest()[:8], "big") >> 1
 
@@ -77,7 +80,7 @@ class Resumo:
     ocupado: bool = False
     orfas: int = 0
     tentadas: int = 0
-    #: Avisos de pendência que o próprio despacho interrompeu antes de enviar (134, FR-4623).
+    #: Avisos que o próprio despacho interrompeu antes de enviar (134, FR-4623; 214, FR-11836).
     interrompidos: int = 0
     resultados: dict = field(default_factory=dict)
     avisos: set = field(default_factory=set)
@@ -94,7 +97,7 @@ class Resumo:
             + (f": {contagem}" if contagem else "")
             + (f"; {self.orfas} órfã(s) marcada(s) como indeterminada(s)" if self.orfas else "")
             + (
-                f"; {self.interrompidos} aviso(s) de pendência interrompido(s) antes do envio"
+                f"; {self.interrompidos} aviso(s) interrompido(s) antes do envio"
                 if self.interrompidos
                 else ""
             )
@@ -230,7 +233,10 @@ def _interromper_pelo_despacho(aviso, motivo, agora):
         aggregate=interrupcao,
         now=agora,
         correlation_id=aviso.correlation_id or str(aviso.id),
-        reason=f"Aviso de pendência {aviso.id} interrompido antes do envio: {motivo}.",
+        reason=(
+            f"Aviso de {nomes.ORIGEM_POR_EXTENSO[aviso.origem]} {aviso.id} interrompido antes do "
+            f"envio: {motivo}."
+        ),
         new_state="",
         new_revision=None,
     )
@@ -290,6 +296,20 @@ def _selecionar(*, agora, limite):
     return selecionados
 
 
+def _releitura(origem):
+    """A regra que o despacho relê antes de cada tentativa, ou `None` nas origens que não relêem."""
+    if origem == nomes.PENDENCIA:
+        from processo_seletivo.avisos.application.pendencias import motivo_para_nao_enviar
+
+        return motivo_para_nao_enviar
+    if origem == nomes.CONVOCACAO:
+        # 214, FR-11836: a pessoa pode ter renunciado, ou a convocação ter sido corrigida.
+        from processo_seletivo.convocacao.application.avisar import motivo_para_nao_enviar
+
+        return motivo_para_nao_enviar
+    return None
+
+
 def _iniciar(destinatario, numero, resumo):
     """Passo 5.1: sob a trava do aviso, confere a interrupção e grava o início — já confirmado.
 
@@ -307,10 +327,9 @@ def _iniciar(destinatario, numero, resumo):
         if InterrupcaoDoAviso.objects.filter(aviso_id=destinatario.aviso_id).exists():
             return None
         agora = timezone.now()
-        if destinatario.aviso.origem == nomes.PENDENCIA:
-            from processo_seletivo.avisos.application.pendencias import motivo_para_nao_enviar
-
-            motivo = motivo_para_nao_enviar(destinatario, agora=agora)
+        reler = _releitura(destinatario.aviso.origem)
+        if reler is not None:
+            motivo = reler(destinatario, agora=agora)
             if motivo:
                 _interromper_pelo_despacho(destinatario.aviso, motivo, agora)
                 resumo.interrompidos += 1
@@ -452,6 +471,7 @@ __all__ = [
     "REVISAO_DA_FR_084_PELA_066",
     "REVISAO_DA_FR_084_PELA_134",
     "REVISAO_DA_FR_084_PELA_167",
+    "REVISAO_DA_FR_084_PELA_214",
     "Resumo",
     "TRAVA_DO_DESPACHO",
     "despachar",

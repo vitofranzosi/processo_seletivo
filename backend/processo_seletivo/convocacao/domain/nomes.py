@@ -255,6 +255,14 @@ CONVOCACAO_DESFECHADA = "convocacao_desfechada"
 # A publicação do GPS que convocou é o ato, e o prazo corre dela: outro registro a trocaria.
 CONVOCACAO_PUBLICADA_NO_GPS = "convocacao_publicada_no_gps"
 
+# --- O que houve com o aviso por e-mail da convocação publicada (214, FR-11848) ------------------
+# Gravado com a comunicação: a ausência do aviso não diz por quê, e há três ausências legítimas.
+AVISO_CRIADO = "CRIADO"
+AVISO_FALHOU = "FALHOU"
+AVISO_DISPENSADO = "DISPENSADO"
+AVISO_DESLIGADO = "DESLIGADO"
+SITUACOES_DO_AVISO = (AVISO_CRIADO, AVISO_FALHOU, AVISO_DISPENSADO, AVISO_DESLIGADO)
+
 # **Por que a apuração seguinte não saiu junto com o desfecho** (`D-005` da `050`). Não são recusas:
 # o desfecho está gravado, e o que se diz é por que o número novo continua sendo ato da ocupação.
 OUTRA_CAUSA_DE_OBSOLESCENCIA = "outra_causa_de_obsolescencia"

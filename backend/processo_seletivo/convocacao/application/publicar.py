@@ -25,6 +25,7 @@ from django.db.models import Max
 
 from processo_seletivo.avaliacoes.application.trilha import auditar
 from processo_seletivo.comissoes.application import comando_de_comissao
+from processo_seletivo.convocacao.application.avisar import avisar, frase_da_trilha
 from processo_seletivo.convocacao.application.comunicar import COMUNICAR
 from processo_seletivo.convocacao.application.convocar import _edital_do_processo
 from processo_seletivo.convocacao.application.lugar import primeira_com_o_item
@@ -96,7 +97,7 @@ def previa_da_publicacao(*, edital, recortes=None, at, convocacoes=None):
     do_gesto = None if convocacoes is None else {str(c) for c in convocacoes}
     convocacoes = list(
         Convocacao.objects.filter(edital=edital)
-        .select_related("orientacao")
+        .select_related("orientacao", "inscricao")
         .prefetch_related("sucessoras", "desfechos", "comunicacoes")
         .order_by("criado_em", "id")
     )
@@ -331,6 +332,7 @@ def publicar_convocados(
     declaracao_do_veiculo,
     idempotency_key,
     correlation_id,
+    endereco_do_portal="",
 ):
     """Pratica a publicação de convocados que a prévia mostrou (FR-5701 a FR-5711).
 
@@ -395,6 +397,7 @@ def publicar_convocados(
             declaracao=declaracao,
             correlation_id=correlation_id,
             idempotency_key=idempotency_key,
+            endereco_do_portal=endereco_do_portal,
         )
         ctx.concluir_sem_resultado(201, declarado)
         return declarado
@@ -404,7 +407,16 @@ ATO_DO_GESTO = "convocacao:publicar_do_gesto"
 
 
 def publicar_na_transacao(
-    ctx, *, actor, edital, convocacoes, autoridade, declaracao, correlation_id, idempotency_key
+    ctx,
+    *,
+    actor,
+    edital,
+    convocacoes,
+    autoridade,
+    declaracao,
+    correlation_id,
+    idempotency_key,
+    endereco_do_portal="",
 ):
     """Convocar e publicar no GPS num ato só: a publicação dentro da transação do gesto (D-004).
 
@@ -439,6 +451,7 @@ def publicar_na_transacao(
         declaracao=declaracao,
         correlation_id=correlation_id,
         idempotency_key=idempotency_key,
+        endereco_do_portal=endereco_do_portal,
     )
 
 
@@ -503,7 +516,16 @@ def _so_as_divulgadas(previa):
 
 
 def gravar_publicacao(
-    ctx, *, actor, edital, previa, autoridade, declaracao, correlation_id, idempotency_key
+    ctx,
+    *,
+    actor,
+    edital,
+    previa,
+    autoridade,
+    declaracao,
+    correlation_id,
+    idempotency_key,
+    endereco_do_portal="",
 ):
     """Grava o ato que a prévia descreve, no `comando_de_comissao` de quem chama (159, D-003).
 
@@ -548,6 +570,19 @@ def gravar_publicacao(
         raise DomainError(PREVIA_OBSOLETA, "Outra publicação foi feita agora.", 409) from erro
 
     referencia = dominio.referencia_nativa(numero, agora)
+    # **Só a quem esta publicação convoca** (214, FR-11830, FR-11835): quem ela só divulga já foi
+    # convocado por outro caminho, com a mensagem ou o aviso de lá.
+    avisos, contagens_dos_avisos = avisar(
+        [x["convocacao"] for x in previa["escolhidas"] if x["linha"]["efeito"] == dominio.CONVOCA],
+        edital=edital,
+        referencia=referencia,
+        endereco_do_portal=endereco_do_portal,
+        agora=agora,
+        actor=actor,
+        idempotency_key=idempotency_key,
+        correlation_id=correlation_id,
+        publicacao=ato,
+    )
     vinculos = []
     for escolhida in previa["escolhidas"]:
         convocacao = escolhida["convocacao"]
@@ -558,6 +593,7 @@ def gravar_publicacao(
                 referencia_da_publicacao=referencia,
                 enviado_em=agora,
                 resultado="ENVIADA",
+                aviso_ao_candidato=avisos[convocacao.id],
             )
             # A frase da publicação registrada da `125` (R-008 dela), com o ato que publicou: a
             # trilha de cada pessoa diz de onde o prazo dela corre (FR-5711).
@@ -607,6 +643,7 @@ def gravar_publicacao(
                 if declaracao
                 else "Nenhuma convocada."
             )
+            + frase_da_trilha(contagens_dos_avisos)
         ),
         idempotency_key=idempotency_key,
     )
@@ -617,6 +654,7 @@ def gravar_publicacao(
         "convoca": previa["convoca"],
         "divulga": previa["divulga"],
         "publicadaEm": agora.isoformat(),
+        "avisos": contagens_dos_avisos,
     }
     return declarado
 

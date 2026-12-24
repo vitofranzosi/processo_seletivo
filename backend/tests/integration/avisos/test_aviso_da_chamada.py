@@ -24,7 +24,7 @@ from processo_seletivo.convocacao.models import ComunicacaoEmitida, Convocacao
 from processo_seletivo.publicacoes.domain.vocabulario_da_regra import FORMA_POR_PUBLICACAO
 from processo_seletivo.shared.api.problems import DomainError
 from tests.conftest import ator_institucional
-from tests.fixtures.avisos import avisar_chamada
+from tests.fixtures.avisos import avisar_chamada, sem_o_aviso_automatico
 from tests.fixtures.convocacao import convocar, montar_cenario_da_convocacao
 from tests.fixtures.corte import MARCO, regra
 from tests.fixtures.edital import PROFILE_ID
@@ -48,14 +48,16 @@ def _convocar_e_publicar(edital, gestor, inscricao, chave, *, referencia=REFEREN
         vencimento=timezone.now() + timedelta(days=3),
         idempotency_key=f"{chave}-conv",
     )
-    comunicar(
-        actor=gestor,
-        processo_id=edital.processo_id,
-        convocacao_id=convocada["id"],
-        idempotency_key=f"{chave}-com",
-        correlation_id="teste-066",
-        referencia_da_publicacao=referencia,
-    )
+    # O aviso que a comissão escreve à parte continua (214, FR-11846): aqui, sem o automático antes.
+    with sem_o_aviso_automatico():
+        comunicar(
+            actor=gestor,
+            processo_id=edital.processo_id,
+            convocacao_id=convocada["id"],
+            idempotency_key=f"{chave}-com",
+            correlation_id="teste-066",
+            referencia_da_publicacao=referencia,
+        )
     return convocada
 
 

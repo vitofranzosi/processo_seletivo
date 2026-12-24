@@ -1,5 +1,27 @@
 # Verificação
 
+## Entrega B, o aviso por e-mail
+
+*23/12/2026, contra PostgreSQL, com o correio de teste e dados fictícios.*
+
+| E-mail | Captura |
+|---|---|
+| Comparecer | [ver](capturas/b-comparecer.jpg) |
+| Enviar documentos | [ver](capturas/b-documentos.jpg) |
+| Nada a fazer | [ver](capturas/b-nada.jpg) |
+| Convocação corrigida | [ver](capturas/b-corrigida.jpg) |
+
+- **Suíte inteira**: 27.767 passaram, 30 pulados. Três guardiões cobraram o registro do que é novo — duas telas, uma rota e a contagem das situações de mensagem — e passaram depois dele.
+
+**O que mudou em relação ao desenho:**
+
+- **O aviso é gravado antes da comunicação**, e não depois: assim, a falha ao gravá-lo também fica registrada nela.
+- **A correção com a mesma referência avisa de novo** (FR-11834). Calada, ela deixaria a pessoa com um prazo que caiu.
+- **O aviso escrito à parte pede justificativa** quando a pessoa já recebeu o automático.
+
+**Não conferido:** envio por um servidor de correio real, aparência no Outlook e no Gmail, leitor de tela e compreensão por pessoas (T086). Em
+desenvolvimento, o e-mail só sai com `manage.py despachar_avisos`.
+
 ## Entrega C, como a pessoa atende
 
 *23/12/2026, no navegador, contra PostgreSQL, com dados fictícios. Feita antes da B, por decisão do usuário.*

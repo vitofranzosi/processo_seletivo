@@ -915,6 +915,7 @@ def test_cada_vencida_conta_uma_vez_e_leva_a_quem_conta():
 
     assert {chave: quantas for chave, (quantas, _) in destinos.items()} == {
         "renuncias": 0,
+        "avisos_que_nao_sairam": 0,
         "conferir": 1,
         "decidir": 1,
         "individuais": 2,
