@@ -21,6 +21,7 @@ from processo_seletivo.processos.models import Edital
 from processo_seletivo.treinamento import construcao as k
 from processo_seletivo.treinamento.models import CenarioDeTreinamento
 from tests.fixtures import documentos_da_convocacao as docs
+from tests.fixtures.atendimento import endereco_da_pessoa, pagina_da_pessoa
 from tests.fixtures.autoridades import AUTORIDADE_DA_SUITE
 from tests.fixtures.treinamento import carregar, retomar
 from tests.interface.conftest import identificar
@@ -65,7 +66,9 @@ def _linha(resposta, nome):
     )
 
 
-def _cartao(corpo, convocacao_id):
+def _cartao(client, convocacao):
+    """Os atos da convocação, na página da pessoa (216)."""
+    corpo, convocacao_id = pagina_da_pessoa(client, convocacao), convocacao.id
     inicio = corpo.index(f'id="convocacao-{convocacao_id}"')
     return corpo[inicio : corpo.index("</article>", inicio)]
 
@@ -76,7 +79,7 @@ def _pergunta(corpo, texto):
     item = next(
         li for li in re.findall(r"<li class=\"pergunta[^>]*>.*?</li>", indice) if texto in li
     )
-    return item, re.search(r'<a href="#([^"]+)"><strong>(\d+)</strong>', item)
+    return item, re.search(r'<a href="#?([^"]+)"><strong>(\d+)</strong>', item)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -163,33 +166,33 @@ def test_c11(client, cenario, settings):
         _linha(resposta, nome)["convocacao"] for nome in ("C11-01", "C11-02", "C11-03")
     )
 
-    # O índice: cada pergunta leva à chamada certa, pela âncora estável (D-003).
+    # O índice: quem é uma só abre a página dela (143, D-003; 216, FR-12151).
     _, link = _pergunta(corpo, "com documento a conferir")
-    assert link.group(1) == f"convocacao-{cecilia.id}" and link.group(2) == "1"
+    assert link.group(1).startswith(endereco_da_pessoa(cecilia)) and link.group(2) == "1"
     item, link = _pergunta(corpo, "com pendência")
-    assert link.group(1) == f"convocacao-{bernardo.id}"
+    assert link.group(1).startswith(endereco_da_pessoa(bernardo))
     assert '<a href="#avisar-pendencias">1 pode ser avisada agora</a>' in item
     _, link = _pergunta(corpo, "aguardando o envio dos documentos")
-    assert link.group(1) == f"convocacao-{alice.id}"
+    assert link.group(1).startswith(endereco_da_pessoa(alice))
 
     # O passo de cada chamada (FR-5011).
-    assert "Aguardando o candidato enviar 2 documentos." in _cartao(corpo, alice.id)
-    assert "Conferir os documentos</a>" in _cartao(corpo, cecilia.id)
+    assert "Aguardando o candidato enviar 2 documentos." in _cartao(client, alice)
+    assert "Conferir os documentos</a>" in _cartao(client, cecilia)
 
     # Com o envio de avisos desligado — o padrão de produção —, nada oferece o gesto (revisão do
     # #453, achado 1): nem o cartão, nem o índice.
     settings.AVISOS_AOS_CANDIDATOS = False
     desligado = _abrir(client, edital, marco_id).content.decode()
-    assert "O envio de avisos está desabilitado" in _cartao(desligado, bernardo.id)
+    assert "O envio de avisos está desabilitado" in _cartao(client, bernardo)
     assert '<a href="#avisar-pendencias">' not in desligado.split('id="avisar-pendencias"')[0]
     settings.AVISOS_AOS_CANDIDATOS = True
 
     # Momento 1: a pendência registrada, sem aviso (FR-5017, FR-5018).
-    cartao = _cartao(corpo, bernardo.id)
+    cartao = _cartao(client, bernardo)
     assert "Pendência registrada em" in cartao
     assert "Nenhum aviso desde esta pendência" in cartao
     assert "O aviso pode ser pedido agora." in cartao
-    assert '<a href="#avisar-pendencias">' in cartao
+    assert '#avisar-pendencias">' in cartao
     assert not PALAVRAS_DE_COMUNICACAO.search(corpo)
 
     # Momento 2: o gesto da `134` grava, e não envia.
@@ -198,7 +201,7 @@ def test_c11(client, cenario, settings):
         reverse("interface:avisar-pendencias", args=[edital.id, marco_id]),
         {"lista": "", "chave": f"{chave}-avisar-pendencias"},
     )
-    cartao = _cartao(_abrir(client, edital, marco_id).content.decode(), bernardo.id)
+    cartao = _cartao(client, bernardo)
     # Os três grupos da situação do aviso (157, FR-6543): solicitado, ainda sem envio.
     assert "Aviso solicitado em" in cartao
     assert "aguardando envio" in cartao
@@ -208,7 +211,7 @@ def test_c11(client, cenario, settings):
     # achado 5): a segunda, aceita, antes da primeira, que falhou. O estado da `066` lê a última
     # pelo número; lida na ordem em que o banco a devolvesse, a tela diria "falha temporária".
     _tentativas_fora_de_ordem(bernardo)
-    cartao = _cartao(_abrir(client, edital, marco_id).content.decode(), bernardo.id)
+    cartao = _cartao(client, bernardo)
     assert "Aviso enviado em" in cartao and "aceito pelo servidor de correio" in cartao
     assert "entregue" not in cartao
 
@@ -224,7 +227,7 @@ def test_c11(client, cenario, settings):
     assert f"/convocacao/{alice.id}/documentos" in pagina
     assert f"/convocacao/{cecilia.id}/documentos" in pagina
     assert "Próxima com documento a conferir: Cecília" in pagina
-    assert f"#convocacao-{bernardo.id}" in pagina
+    assert endereco_da_pessoa(bernardo) in pagina
 
     # O candidato reenvia: nova conferência, e o aviso não é oferecido.
     inscricao = bernardo.inscricao
@@ -232,7 +235,7 @@ def test_c11(client, cenario, settings):
         lido for lido in servico.leitura_da_chamada(bernardo).pedidos if lido.estado == "PENDENTE"
     )
     docs.apresentar(inscricao, bernardo, pendente.item.requisito_id, corpo=b"nova versao legivel")
-    cartao = _cartao(_abrir(client, edital, marco_id).content.decode(), bernardo.id)
+    cartao = _cartao(client, bernardo)
     # Um nome só para o reenviado, no passo, na contagem do cartão e na página de documentos
     # (154, FR-6212, SC-2004; achado 23 do estudo da jornada final).
     assert "Conferir de novo: 1 documento reenviado — aguardando nova conferência." in cartao
@@ -252,12 +255,13 @@ def test_c11(client, cenario, settings):
     leitura = _abrir(client, edital, marco_id).content.decode()
     assert "Neste recorte, agora" in leitura
     assert "com-trabalho" not in leitura
+    leitura += pagina_da_pessoa(client, cecilia)
     assert "Conferir os documentos</a>" not in leitura
     # O link dos documentos, que a página recusaria à auditoria, só aparece a quem confere
     # (revisão do #453, achado 4); o rótulo e as contagens continuam.
     assert "Documentos da convocação</a>" not in leitura
     assert "Documentos para conferir" in leitura
-    assert "<form" not in leitura.split('id="chamadas"', 1)[1]
+    assert '<form method="post"' not in leitura.split('id="chamadas"', 1)[1].split("</main>")[0]
 
 
 def _tentativas_fora_de_ordem(convocacao):
@@ -297,7 +301,7 @@ def test_c12(client, cenario):
     _, link = _pergunta(corpo, "com documento a conferir")
     assert link.group(2) == "3"
     # Os fragmentos da `139` continuam (FR-5009).
-    assert 'id="chamadas"' in corpo and 'id="chamada-1"' in corpo
+    assert 'id="chamadas"' in corpo
 
     primeira = resposta.context["leitura"]["linhas"][0]["convocacao"]
     ator = retomar(manifesto, autoridade=str(AUTORIDADE_DA_SUITE)).ator(k.PRESIDENCIA)
@@ -312,17 +316,18 @@ def test_c12(client, cenario):
         r'<a class="acao acao-do-passo" href="([^"]+)">Registrar o desfecho desta convocação</a>',
         pagina,
     )
-    assert destino and destino.group(1).endswith(f"#convocacao-{primeira.id}"), pagina[:3000]
+    assert destino and destino.group(1).startswith(endereco_da_pessoa(primeira)), pagina[:3000]
 
-    corpo = client.get(destino.group(1).split("#")[0]).content.decode()
-    cartao = _cartao(corpo, primeira.id)
+    assert client.get(destino.group(1)).status_code == 200
+    corpo = _abrir(client, edital, marco_id).content.decode()
+    cartao = _cartao(client, primeira)
     assert "Pronta para o desfecho" in cartao
     assert re.search(
         r'<details class="como-preencher desfecho-da-chamada acao-do-passo" open>', cartao
     )
     _, link = _pergunta(corpo, "prontas para o desfecho")
-    assert link.group(1) == f"convocacao-{primeira.id}" and link.group(2) == "1"
+    assert link.group(1).startswith(endereco_da_pessoa(primeira)) and link.group(2) == "1"
     # As outras duas, ainda a conferir, têm o desfecho recolhido, como antes.
     outra = _linha(resposta, "C12-02")["convocacao"]
-    assert 'desfecho-da-chamada" >' not in _cartao(corpo, outra.id)
-    assert " open>" not in _cartao(corpo, outra.id).split("Registrar desfecho", 1)[0][-200:]
+    assert 'desfecho-da-chamada" >' not in _cartao(client, outra)
+    assert " open>" not in _cartao(client, outra).split("Registrar desfecho", 1)[0][-200:]

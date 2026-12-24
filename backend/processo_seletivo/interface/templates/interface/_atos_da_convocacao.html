@@ -1,0 +1,298 @@
+{% load interface_extras %}{% comment %}
+Uma convocação: a situação, o passo e todos os atos sobre ela (050, 143, 152, 208, 211). Era o cartão da
+tela da convocação, um por pessoa; desde a `216` mora na página da pessoa (FR-12130), com os mesmos
+formulários, e a fotografia em `tests/interface/test_atos_da_chamada.py` prova que nenhum se perdeu.
+
+`n` numera os campos, para o rótulo de cada um. `_relacao_nos_campos.html` leva de onde a pessoa veio.
+{% endcomment %}
+<article class="recorte chamada tom-{{ linha.passo.tom }}" id="convocacao-{{ linha.convocacao.id }}" aria-labelledby="situacao-da-pessoa">
+  <h2 id="situacao-da-pessoa">Situação
+    {% if linha.renuncia %}<span class="situacao s-EM_REVISAO">Renúncia à espera de registro</span>
+    {% elif linha.estado == "CONVOCADO_PRAZO_NAO_INICIADO" %}<span class="situacao s-CANCELADO">{{ linha.canal.pastilha_sem_comunicacao }}</span>
+    {% elif linha.estado == "CONVOCADO_PRAZO_EM_CURSO" %}<span class="situacao s-PUBLICADO">Prazo em curso</span>
+    {% elif linha.estado == "CONVOCADO_VENCIMENTO_DECORRIDO" %}<span class="situacao s-EM_REVISAO">Vencimento decorrido</span>
+    {% else %}<span class="situacao s-ENCERRADO">{{ linha.desfecho.get_especie_display }}</span>{% endif %}
+    {% if linha.apto %}<span class="situacao s-PUBLICADO">Apto para formalização</span>{% endif %}</h2>
+  {% comment %}
+  **O passo primeiro** (143, FR-5011, FR-5012, UX-371): o que falta para esta pessoa, lido do
+  estado do prazo e do estado documental. A ação rotineira dele aparece só para quem a pratica; o
+  passo orienta, e o comando continua decidindo (D-007).
+  {% endcomment %}
+  <p class="passo-da-chamada"><span class="rotulo-do-passo">{% if linha.passo.tom == "feito" %}Situação{% else %}Próximo passo{% endif %}</span> {{ linha.passo.frase }}{% if linha.passo.acao == "conferir" and confere and linha.documentos %} <a class="acao acao-do-passo" href="{{ url_dos_documentos }}">Conferir os documentos</a>{% elif linha.passo.acao == "desfecho" and pode_emitir %} <span class="ajuda">O formulário do desfecho está aberto abaixo.</span>{% elif linha.passo.acao == "desfecho" or linha.passo.acao == "emitir" or linha.passo.acao == "renuncia" %}{% if not pode_emitir %} <span class="ajuda">É ato de quem conduz a convocação.</span>{% endif %}{% endif %}</p>
+  {% comment %}
+  **Pendência registrada não é candidato avisado** (143, FR-5015 a FR-5018). A conferência
+  pendente não gera aviso: o gesto da `134` é por recorte, e o que esta linha diz do aviso vem do
+  registro dele e das tentativas de envio — "aceito pelo servidor de correio", e nunca entregue.
+  {% endcomment %}
+  {% if linha.aviso %}<p class="aviso-da-pendencia">{{ linha.aviso.frase_da_pendencia }} {{ linha.aviso.frase_do_aviso }}{% if linha.aviso.oferece_o_aviso %} <a href="{% url 'interface:convocacao' edital.id marco_id %}{% if lista_id %}?lista={{ lista_id }}{% endif %}#avisar-pendencias">Ir ao aviso das pessoas com documento pendente</a>{% endif %}</p>{% endif %}
+  {% include "interface/_aviso_da_convocacao.html" with envio=linha.envio %}
+  <dl class="dados-da-inscricao">
+    <dt>Espécie</dt><dd>{{ linha.convocacao.get_especie_display }}</dd>
+    {% if linha.enviadaEm %}<dt>{{ linha.canal.rotulo_do_registro }}</dt><dd>{{ linha.enviadaEm|date:"d/m/Y H:i" }}{% if linha.canal.publicacao %} — {{ linha.comunicacao.referencia }}{% endif %}</dd>{% endif %}
+    {% with publicada=publicadas_no_gps|dicionario_simples:linha.convocacao.id %}{% if publicada %}<dt>Na página pública</dt><dd><a href="{% url 'portal:convocados' publicada.id %}">{{ publicada.numero }}ª publicação de convocados</a></dd>{% endif %}{% endwith %}
+    {% if linha.convocacao.vencimento %}<dt>Vencimento</dt><dd>{{ linha.convocacao.vencimento|date:"d/m/Y H:i" }} — {{ linha.canal.contado_de_na_gestao }}</dd>{% endif %}
+    {% if linha.convocacao.convocacao_anterior_id %}<dt>Correção</dt><dd>Corrigida em {{ linha.convocacao.criado_em|date:"d/m/Y H:i" }} — <a href="{% url 'interface:convocacao-historico' edital.id marco_id %}{% if lista_id %}?lista={{ lista_id }}{% endif %}">ver o histórico</a></dd>{% endif %}
+    {% comment %}
+    Na ordem em que as coisas aconteceram — envio, vencimento, desfecho. A linha da situação só quando ela diz mais que a pastilha (050, segunda rodada): "Prazo em
+    curso" aparecia duas vezes no mesmo cartão.
+    {% endcomment %}
+    {% if linha.estado == "CONVOCADO_PRAZO_NAO_INICIADO" %}<dt>Situação</dt><dd>{{ linha.canal.situacao_sem_comunicacao }}</dd>
+    {% elif linha.estado == "CONVOCADO_VENCIMENTO_DECORRIDO" and not linha.renuncia %}<dt>Situação</dt><dd>Nenhum desfecho nasce do vencimento; registre o que a Administração concluiu</dd>
+    {% elif linha.desfecho %}<dt>Desfecho</dt><dd>{{ linha.desfecho.get_especie_display }}, registrado em {{ linha.desfecho.registrado_em|date:"d/m/Y H:i" }}: {{ linha.desfecho.fundamento }}</dd>{% endif %}
+  </dl>
+  {% comment %}
+  O fundamento da convocação recolhido (050, segunda rodada): é o mesmo parágrafo em todas as
+  chamadas de um gesto, e aberto ele era o maior bloco de cada cartão.
+  {% endcomment %}
+  {% comment %}
+  Os documentos que a chamada pede, quando pede algum (115, FR-3607). Sem eles, a linha é a de
+  antes. "Apto para formalização" é o que o desfecho que inclui afirma, e nada além (D-005).
+  {% endcomment %}
+  {% if linha.documentos %}
+  {% comment %}
+  **Conformes e "não se aplica" em números separados** (131, FR-4466, UX-301): somados, *"3 de 4
+  conferidos"* dizia o mesmo de três conformes e de três afastados.
+  {% endcomment %}
+  <p class="nota"><strong>{{ linha.rotulo_documental }}</strong> — {{ linha.documentos.contagens.conformes }} de {{ linha.documentos.contagens.total }} conforme{{ linha.documentos.contagens.conformes|pluralize }}{% if linha.documentos.contagens.nao_se_aplica %} · {{ linha.documentos.contagens.nao_se_aplica }} não se aplica após análise{% endif %}{% if linha.documentos.contagens.recebidos %} · {{ linha.documentos.contagens.recebidos }} para conferir{% endif %}{% if linha.documentos.contagens.complementados %} · {{ linha.documentos.contagens.complementados|reenviados }}{% endif %}{% if linha.documentos.contagens.pendentes %} · {{ linha.documentos.contagens.pendentes }} pendente{{ linha.documentos.contagens.pendentes|pluralize }}{% endif %}{% if linha.documentos.contagens.a_apresentar %} · {{ linha.documentos.contagens.a_apresentar }} a apresentar{% endif %}
+    {% comment %}Só para quem confere (revisão do #453): a página dos documentos recusa a auditoria (115, FR-3595, FR-3598), e o link era um convite a um 403.{% endcomment %}{% if confere %}· <a href="{{ url_dos_documentos }}">Documentos da convocação</a>{% endif %}</p>
+  {% endif %}
+  {% comment %}
+  **O Requerimento tem linha própria** (211, FR-11536, UX-3102): o cartão dizia "pronta para o
+  desfecho" sem ele. O rascunho é dito, e não conta como enviado (Q-3).
+  {% endcomment %}
+  {% include "interface/_requerimento_da_chamada.html" with resposta=linha.resposta %}
+  {% if linha.resposta.entrega_incompleta or linha.resposta.documentacao_desconforme %}
+  {% if linha.estado == "CONVOCADO_VENCIMENTO_DECORRIDO" %}
+  {% if linha.resposta.entrega_incompleta %}<p class="nota"><strong>Entrega incompleta.</strong> Não {{ linha.resposta|nao_chegaram }}.</p>{% endif %}
+  {% if linha.resposta.documentacao_desconforme %}<p class="nota"><strong>Documentação desconforme.</strong> {% for lido in linha.resposta.desconformes %}{{ lido.nome }}{% if lido.conferencia.motivo %}: {{ lido.conferencia.motivo }}{% endif %}{% if not forloop.last %}; {% endif %}{% endfor %}</p>{% endif %}
+  {% endif %}
+  {% endif %}
+  <details class="como-preencher">
+    <summary>Fundamento da convocação</summary>
+    <p class="nota">{{ linha.convocacao.fundamento }}</p>
+  </details>
+
+  {% if linha.renuncia and pode_emitir %}{% include "interface/_renuncia_da_chamada.html" with n=n %}{% endif %}
+  {% if pode_emitir and not linha.desfecho and not linha.renuncia %}
+
+  {% comment %}
+  Aberto quando o desfecho é o passo — pronta ou vencida (143, FR-5013) —: quem chega pela
+  providência ou pela página dos documentos encontra o formulário, e não um botão a mais.
+  {% endcomment %}
+  <details class="como-preencher desfecho-da-chamada{% if linha.passo.acao == "desfecho" %} acao-do-passo{% endif %}"{% if linha.passo.acao == "desfecho" %} open{% endif %}>
+    <summary>Registrar desfecho</summary>
+    <p class="ajuda explicacao-curta"><strong>Desfecho</strong> é a resposta da Administração a esta convocação, e há um só por convocação. Aceite e regularização deixam a pessoa apta para formalização; os demais encerram esta chamada e mudam quem ocupa vaga neste recorte.</p>
+  <form method="post" action="{% url 'interface:desfechar' edital.id marco_id linha.convocacao.id %}" class="confirmar">
+    {% csrf_token %}
+    <input type="hidden" name="lista" value="{{ lista_id|default_if_none:'' }}">
+    {% include "interface/_relacao_nos_campos.html" %}
+    <input type="hidden" name="chave" value="{{ chave_idempotencia }}-desfecho-{{ n }}">
+    <p><strong>Registrar o desfecho é irreversível.</strong> Há um desfecho por convocação, e ele muda quem ocupa vaga neste recorte.</p>
+    {% comment %}
+    **A consequência que o sistema materializa é dita antes do ato** (Constituição 1.2.0,
+    Princípio IV; 050, FR-890). O desfecho emite a apuração seguinte quando nada além dele mudou
+    (D-005): sem esta frase, o número novo apareceria depois do clique, como efeito que ninguém
+    anunciou.
+    {% endcomment %}
+    <p class="nota">Se nada além deste desfecho mudou a apuração deste recorte, a apuração seguinte é emitida no mesmo ato, com o seu nome como autor e este desfecho como motivo. Se a conta mover vaga para a ampla concorrência, ela fica para a tela da ocupação.</p>
+    {% comment %}
+    **Sem desfecho pré-escolhido** (050, polimento). O seletor nascia em "Aceite", e um ato
+    irreversível não pode ter resposta padrão: quem registra escolhe, ou o formulário não envia.
+    Nem quando só uma espécie cabe (152, FR-5839).
+
+    **Só o que o comando aceitaria agora** (152, FR-5835 a FR-5838): as opções e a nota saem da
+    mesma verificação que as guardas de `desfechar` levantam. O seletor listava as sete espécies a
+    toda chamada, e o comando recusava as que não cabiam. A espécie que a chamada nunca admite não
+    aparece nem na nota (FR-5837); a que ainda não cabe é dita com a razão da recusa (D-008), para
+    quem procura o não atendimento não concluir que o sistema não o tem.
+    {% endcomment %}
+    <p class="campo">
+      <label for="desfecho-{{ n }}">O que aconteceu</label>
+      <select id="desfecho-{{ n }}" name="especie" required>
+        <option value="">Escolha o desfecho</option>
+        {% for valor, rotulo in linha.desfechos.cabem %}<option value="{{ valor }}">{{ rotulo }}</option>
+        {% endfor %}
+      </select>
+    </p>
+    {% if desistencia_no_curso %}<p class="nota"><strong>Desistência expressa</strong> vale para todas as listas deste curso. No fundamento, diga como e quando a pessoa se manifestou, por exemplo: por carta, em 10/01/2027. Antes de registrar, você vê quais listas e convocações ela alcança.</p>{% endif %}
+    {% if linha.desfechos.ainda_nao %}
+    <p class="nota"><strong>Ainda não cabem nesta chamada</strong></p>
+    <ul class="nota">
+      {% for item in linha.desfechos.ainda_nao %}<li><strong>{{ item.rotulo }}</strong>: {{ item.frase }}{% if item.a_partir_de %} Cabe a partir de {{ item.a_partir_de|date:"d/m/Y H:i" }}.{% endif %}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    <p class="campo">
+      <label for="fundamento-{{ n }}">Fundamento</label>
+      <textarea id="fundamento-{{ n }}" name="fundamento" rows="2" required aria-describedby="ajuda-fundamento-{{ n }}"></textarea>
+      <span class="ajuda" id="ajuda-fundamento-{{ n }}"><strong>Este texto será mostrado ao candidato.</strong> Ele aparece no portal ao lado do resultado; antes de registrar, você o verá como o candidato.</span>
+    </p>
+    {% comment %}
+    O atestado e **obrigatorio na inercia** (FR-277), e a constraint do banco diz o mesmo por
+    forma: fato externo sem atestante nao entra. O seletor so aparece quando ha atestado
+    registrado para esta Inscricao — oferecer um campo vazio ensinaria a pessoa a tentar contra
+    uma porta fechada. E só onde a inércia cabe (152, FR-5837): na chamada para regularizar, o
+    rótulo "exigido na inércia" citaria a espécie que a chamada nunca admite.
+    {% endcomment %}
+    {% if linha.atestados and linha.admite_atestado %}
+    <p class="campo">
+      <label for="atestado-{{ n }}">Atestado de fato externo (exigido na inércia)</label>
+      <select id="atestado-{{ n }}" name="atestado">
+        <option value="">Nenhum</option>
+        {% for atestado in linha.atestados %}
+        <option value="{{ atestado.id }}">{{ atestado.get_especie_display }} — atestado por {% nome_de_pessoa atestado.atestado_por %} em {{ atestado.atestado_em|date:"d/m/Y" }}</option>
+        {% endfor %}
+      </select>
+    </p>
+    {% endif %}
+    {% comment %}
+    O que chegou e a comissão ainda não viu (152, FR-5802): o indeferimento o deixa sem conferir,
+    e quem indefere lê isso antes, nos dois formulários.
+    {% endcomment %}
+    {% if linha.documentos.aguardando_conferencia %}
+    <p class="nota">Aguarda{{ linha.documentos.aguardando_conferencia|pluralize:"m" }} conferência: {% for lido in linha.documentos.aguardando_conferencia %}{{ lido.nome }}{% if not forloop.last %}, {% endif %}{% endfor %}. O indeferimento {{ linha.documentos.aguardando_conferencia|pluralize:"o,os" }} deixa sem conferir.</p>
+    {% endif %}
+    {% comment %}
+    **O que o aceite está aceitando** (131, FR-4467, FR-4468, UX-303). Cada obrigatório afastado,
+    com a condição que o Edital publicou, o motivo, quem registrou e quando. A ciência vai com a
+    assinatura do conjunto: se outra pessoa mudar uma conferência depois que esta tela abriu, o
+    comando recusa e a tela volta com a lista nova. Só o aceite e a regularização a leem.
+    {% endcomment %}
+    {% if linha.documentos.inaplicabilidades %}
+    <fieldset class="opcoes">
+      <legend>Documentos obrigatórios considerados não aplicáveis</legend>
+      <ul>
+        {% for lido in linha.documentos.inaplicabilidades %}
+        <li>{{ lido.nome }} — condição publicada: {{ lido.condicao }}. Motivo: {{ lido.conferencia.motivo }}{% if lido.conferencia.motivo|last != "." %}.{% endif %} Registrado por {% nome_de_pessoa lido.conferencia.conferido_por %} em {{ lido.conferencia.conferido_em|date:"d/m/Y H:i" }}{% if lido.conferencia.apresentacao_id %} (versão {{ lido.conferencia.apresentacao.numero }}){% endif %}.</li>
+        {% endfor %}
+      </ul>
+      <input type="hidden" name="inaplicabilidades" value="{{ linha.documentos.assinatura_das_inaplicabilidades }}">
+      <p class="opcao"><input type="checkbox" id="ciencia-{{ n }}" name="ciencia_das_inaplicabilidades" value="1">
+        <label for="ciencia-{{ n }}">Vi os documentos acima e registro o desfecho com eles considerados não aplicáveis.</label></p>
+      <p class="nota">A ciência é pedida no aceite e na regularização.</p>
+    </fieldset>
+    {% endif %}
+    <p class="acoes"><button type="submit" class="botao">Registrar desfecho</button></p>
+  </form>
+  </details>
+  {% endif %}
+  {% comment %}
+  **As exceções numa linha secundária** (143, FR-5014, UX-374): indeferir pelas pendências, atestar
+  fato externo, emitir de novo e corrigir continuam no cartão, com o mesmo formulário, e não
+  competem com o passo. Aberta uma, ela ocupa a largura do cartão.
+  {% endcomment %}
+  {% if linha.renuncia %}{% elif pode_emitir and not linha.desfecho or pode_convocar or pode_emitir and linha.apto and desistencia_no_curso %}
+  <div class="outras-acoes" role="group" aria-label="Outras ações desta chamada">
+  {% if pode_emitir and not linha.desfecho %}
+  {% comment %}
+  O indeferimento com o fundamento pre-redigido (115, FR-3594): o texto e sugestao, editavel, e
+  continua obrigatorio e de quem o registra.
+
+  **So aparece pelo que a pessoa deixou de cumprir** (152, FR-5800, D-001, D-011): o obrigatorio
+  conferido como pendente, ou o nunca apresentado depois do vencimento por quem apresentou algum
+  documento. O que ainda esta no prazo e o que espera a comissao nao o fazem aparecer, e o
+  fundamento cita so o que o fez aparecer (FR-5801). Ate a 152 ele seguia a lista do aceite, e
+  era oferecido a quem nada tinha enviado e ainda tinha 30 dias de prazo.
+  {% endcomment %}
+  {% if linha.indeferir_pelas_pendencias %}
+  <details class="como-preencher">
+    <summary>Indeferir pelas pendências de documento</summary>
+  <form method="post" action="{% url 'interface:desfechar' edital.id marco_id linha.convocacao.id %}" class="confirmar">
+    {% csrf_token %}
+    <input type="hidden" name="lista" value="{{ lista_id|default_if_none:'' }}">
+    {% include "interface/_relacao_nos_campos.html" %}
+    <input type="hidden" name="chave" value="{{ chave_idempotencia }}-indeferimento-{{ n }}">
+    <input type="hidden" name="especie" value="INDEFERIMENTO">
+    <p><strong>Registrar o desfecho é irreversível.</strong> Confira e ajuste o fundamento antes de registrar.</p>
+    <p class="campo">
+      <label for="fundamento-indeferimento-{{ n }}">Fundamento do indeferimento</label>
+      <textarea id="fundamento-indeferimento-{{ n }}" name="fundamento" rows="3" required aria-describedby="ajuda-fundamento-indeferimento-{{ n }}">{{ linha.fundamento_do_atalho }}</textarea>
+      <span class="ajuda" id="ajuda-fundamento-indeferimento-{{ n }}"><strong>Este texto será mostrado ao candidato.</strong> Ele aparece no portal ao lado do resultado; antes de registrar, você o verá como o candidato.</span>
+    </p>
+    {% if linha.documentos.aguardando_conferencia %}
+    <p class="nota">Aguarda{{ linha.documentos.aguardando_conferencia|pluralize:"m" }} conferência: {% for lido in linha.documentos.aguardando_conferencia %}{{ lido.nome }}{% if not forloop.last %}, {% endif %}{% endfor %}. O indeferimento {{ linha.documentos.aguardando_conferencia|pluralize:"o,os" }} deixa sem conferir.</p>
+    {% endif %}
+    <p class="acoes"><button type="submit" class="botao">Registrar indeferimento</button></p>
+  </form>
+  </details>
+  {% endif %}
+
+  {% comment %}
+  O atestado de fato externo (US5). Ele **nao cancela matricula nenhuma**: e insumo do desfecho de
+  inercia, que e outro ato — possivelmente de outra pessoa. Quem constata o fato e quem decide a
+  consequencia dele nao precisam ser a mesma, e separa-los e o que torna a decisao auditavel.
+
+  A referencia do prazo e **copiada do conteudo publicado** por quem atesta: o sistema nao tem
+  prazo de matricula publicado para ler, porque a R-004 recusou criar calendario.
+
+  **So onde a inercia cabe** (152, FR-5840, D-009): na chamada para regularizar nao ha matricula a
+  cancelar, e o gesto ensinaria um caminho que nao leva a desfecho nenhum. Os fatos oferecidos
+  continuam os de hoje (FR-5841, D-010).
+  {% endcomment %}
+  {% if linha.admite_atestado %}
+  <details class="como-preencher">
+    <summary>Atestar fato externo</summary>
+  <form method="post" action="{% url 'interface:atestar' linha.convocacao.inscricao_id %}" class="confirmar">
+    {% csrf_token %}
+    <input type="hidden" name="chave" value="{{ chave_idempotencia }}-atestado-{{ n }}">
+    <input type="hidden" name="voltar" value="{{ request.get_full_path }}">
+    <p class="campo">
+      <label for="fato-{{ n }}">O fato</label>
+      <select id="fato-{{ n }}" name="especie" required>
+        <option value="NAO_ACESSO_AO_AMBIENTE">Não acessou o ambiente</option>
+        <option value="AUSENCIA_NA_PRIMEIRA_SEMANA">Ausente na primeira semana</option>
+        <option value="NAO_ENTREGA_PRESENCIAL">Não entregou presencialmente</option>
+      </select>
+    </p>
+    <p class="campo">
+      <label for="conclusao-{{ n }}">O que foi concluído</label>
+      <textarea id="conclusao-{{ n }}" name="conclusao" rows="2" required></textarea>
+    </p>
+    <p class="campo">
+      <label for="prazo-{{ n }}">Prazo que o Edital publicou</label>
+      <input type="text" id="prazo-{{ n }}" name="referencia_do_prazo" required aria-describedby="ajuda-prazo-{{ n }}">
+      <span class="ajuda" id="ajuda-prazo-{{ n }}">Copiado do Edital — por exemplo, “primeira semana letiva, item 9.4”. O sistema não guarda esse prazo e não o calcula.</span>
+    </p>
+    <p class="acoes"><button type="submit" class="botao">Registrar atestado</button></p>
+  </form>
+  </details>
+  {% endif %}
+
+  {% comment %}
+  **Depois do desfecho e do atestado** (050, segunda rodada): registrar o que a pessoa respondeu é
+  a ação principal do cartão, e reenviar uma mensagem já enviada é a exceção. Na linha das
+  exceções desde a `143`; sem comunicação, o botão é o verde, e o passo do cartão diz que é ele.
+
+  A emissao. Quando o Edital comunica **por publicacao**, o sistema nao publica no site do certame
+  — ele registra a forma que o Edital declarou. Por isso quem emite declara **onde** publicou: sem
+  a referencia, a emissao gravaria "enviada" e o prazo comecaria a correr para uma convocacao que
+  ninguem viu (FR-288).
+  {% endcomment %}
+  {% comment %} A convocação que a publicação do GPS fez não recebe outro registro: ele trocaria, no portal, o ato oficial por um texto (auditoria de 23/12/2026, D3). {% endcomment %}
+  {% with publicada=publicadas_no_gps|dicionario_simples:linha.convocacao.id %}{% if not publicada.oficial %}
+  <form method="post" action="{% url 'interface:comunicar-convocacao' edital.id marco_id linha.convocacao.id %}" class="linha-de-acoes">
+    {% csrf_token %}
+    <input type="hidden" name="lista" value="{{ lista_id|default_if_none:'' }}">
+    {% include "interface/_relacao_nos_campos.html" %}
+    <input type="hidden" name="chave" value="{{ chave_idempotencia }}-comunicar-{{ n }}">
+    {% if leitura.formaPorPublicacao %}
+    <p class="campo">
+      <label for="publicacao-{{ n }}">Onde a convocação foi publicada</label>
+      <input type="text" id="publicacao-{{ n }}" name="referencia_da_publicacao" required aria-describedby="ajuda-pub-{{ n }}">
+      <span class="ajuda" id="ajuda-pub-{{ n }}">O endereço e a data da publicação, como o Edital manda — por exemplo, “site do Cefor, 13/09/2026”. O prazo corre a partir dela.</span>
+    </p>
+    {% endif %}
+    <p class="acoes">{% if linha.enviadaEm %}<button type="submit" class="acao">{{ linha.canal.emitir_de_novo }}</button>{% else %}<button type="submit" class="botao">{{ linha.canal.emitir }}</button>{% endif %}</p>
+  </form>
+  {% endif %}{% endwith %}
+  {% endif %}
+  {% comment %}
+  A correção (120), por último no cartão: é a exceção, e o desfecho continua a ação principal. Fora
+  do bloco sem desfecho, porque a recusa de quem corrigia uma chamada que teve desfecho no
+  intervalo aparece aqui, no cartão que agora mostra o desfecho.
+  {% endcomment %}
+  {% if pode_emitir and linha.apto and desistencia_no_curso %}{% include "interface/_desistencia_apos_aceite.html" with n=n %}{% endif %}
+  {% if pode_convocar %}{% include "interface/_correcao_da_convocacao.html" with n=n %}{% endif %}
+  </div>
+  {% endif %}
+</article>

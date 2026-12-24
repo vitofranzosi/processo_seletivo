@@ -10,12 +10,15 @@ A regra que atravessa todos os casos: **ausência de ato não é pendência**. S
 """
 
 from datetime import UTC, datetime, timedelta
+from types import SimpleNamespace
+from uuid import uuid4
 
 import pytest
 
 from processo_seletivo.convocacao.domain import nomes
 from processo_seletivo.divulgacao.domain import publicabilidade as p
 from processo_seletivo.interface import andamento as a
+from tests.fixtures import atendimento as f
 
 AGORA = datetime(2026, 11, 6, 12, tzinfo=UTC)
 
@@ -894,43 +897,39 @@ def test_com_caso_de_cpf_pendente_toda_publicacao_das_inscricoes_aguarda():
 # --- a repartição das vencidas (211, FR-11552 a FR-11554) -------------------------------------
 
 
-def _linha_da_211(estado, *, documentos, pronta=False, entra_no_lote=False):
-    from types import SimpleNamespace
-
-    return {
-        "estado": estado,
-        "desfecho": None,
-        "resposta": SimpleNamespace(
-            documentos=SimpleNamespace(estado=documentos),
-            pronta=pronta,
-            entra_no_lote=entra_no_lote,
-        ),
-    }
-
-
-def test_cada_vencida_conta_uma_vez_e_so_quem_ainda_pode_enviar_e_esperado():
-    """RT-39, RT-40: a do lote é contada pela prévia dele, e a vencida não aguarda ninguém."""
-    vencida, em_curso = nomes.CONVOCADO_VENCIMENTO_DECORRIDO, nomes.CONVOCADO_PRAZO_EM_CURSO
-    aguardando = nomes.DOCUMENTOS_AGUARDANDO
-    linhas = [
-        _linha_da_211(vencida, documentos=nomes.DOCUMENTOS_PARA_CONFERIR),
-        _linha_da_211(vencida, documentos=nomes.DOCUMENTOS_PRONTA, pronta=True),
-        _linha_da_211(vencida, documentos=aguardando),
-        _linha_da_211(vencida, documentos=nomes.DOCUMENTOS_COM_PENDENCIA),
-        _linha_da_211(vencida, documentos=aguardando, entra_no_lote=True),
-        _linha_da_211(em_curso, documentos=aguardando),
-        {"estado": nomes.DESFECHADO, "desfecho": "aceite", "resposta": None},
+def test_cada_vencida_conta_uma_vez_e_leva_a_quem_conta():
+    """RT-39, RT-40; 216, FR-12150: a contagem e o destino saem da mesma relação."""
+    vencidas = [
+        f.linha(f.VENCIDA, f.item("diploma", f.RECEBIDO)),
+        f.linha(f.VENCIDA, f.item("diploma", f.CONFORME)),
+        f.linha(f.VENCIDA, f.item("diploma", f.CONFORME), f.item("historico")),
+        f.linha(f.VENCIDA, f.item("diploma", f.PENDENTE)),
+        f.linha(f.VENCIDA, f.item("diploma")),
     ]
+    em_curso = f.linha(f.EM_CURSO, f.item("diploma"))
+    linhas = [*vencidas, em_curso, f.linha(nomes.DESFECHADO, desfecho="aceite")]
+    leitor = object.__new__(a._Leitor)
+    leitor.edital = SimpleNamespace(id=uuid4())
 
-    contagem = object.__new__(a._Leitor)._documentos(linhas)
+    destinos = leitor._destinos_da_convocacao(uuid4(), None, linhas)
 
-    assert contagem == {
+    assert {chave: quantas for chave, (quantas, _) in destinos.items()} == {
+        "renuncias": 0,
+        "avisos_que_nao_sairam": 0,
         "conferir": 1,
         "decidir": 1,
         "individuais": 2,
-        "aguardando": 1,
-        "primeira_pronta": 2,
+        "vencidos": 1,
+        "em_curso": 1,
     }
+    vencidas_contadas = sum(
+        destinos[c][0] for c in ("conferir", "decidir", "individuais", "vencidos")
+    )
+    assert vencidas_contadas == len(vencidas)
+    # Uma só abre a página dela; duas, a relação.
+    assert str(vencidas[0]["convocacao"].id) in destinos["conferir"][1]
+    assert "passo=decidir#chamadas" in destinos["individuais"][1]
+    assert leitor._documentos(linhas) == {"aguardando": 1}, "a vencida não aguarda ninguém"
 
 
 def test_com_vencida_a_decidir_a_vaga_nao_e_dita_vazia():

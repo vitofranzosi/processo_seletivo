@@ -22,9 +22,10 @@ from dataclasses import dataclass, replace
 from django.utils import timezone
 
 from processo_seletivo.classificacao.domain import faixa
-from processo_seletivo.convocacao.domain import nomes, vocabulario_do_canal
+from processo_seletivo.convocacao.domain import atendimento, nomes, vocabulario_do_canal
 from processo_seletivo.convocacao.domain import resposta as respostas
 from processo_seletivo.convocacao.domain.vocabulario_dos_documentos import reenviado_em_frase
+from processo_seletivo.interface.quadro_da_convocacao import QUALQUER, Consulta, filtrar
 
 # --- O passo da chamada (data-model, FR-5011) ---------------------------------------------------
 
@@ -484,32 +485,29 @@ class Pergunta:
     #: Se há ato a praticar **por alguém** no recorte, seja ou não de quem está vendo: é o que
     #: decide a frase "Nenhum ato a praticar" (FR-5004, revisão do #453).
     ato: bool = False
+    #: Para onde a linha sobre pessoas convocadas leva: a relação delas no quadro, ou a página da
+    #: pessoa, quando é uma só (216, FR-12151).
+    url: str = ""
+    detalhe_url: str = ""
 
 
-def _primeira(linhas, condicao):
-    for linha in linhas:
-        if condicao(linha):
-            return f"convocacao-{linha['convocacao'].id}"
-    return "chamadas"
-
-
-def _ancora(linha):
-    return f"convocacao-{linha['convocacao'].id}"
-
-
-def _vencida(linha):
-    """Sem desfecho — o estado já o diz — e sem renúncia à espera, que é outra resposta (208)."""
-    return linha["estado"] == nomes.CONVOCADO_VENCIMENTO_DECORRIDO and not linha.get("renuncia")
-
-
-def _entra_no_lote(linha):
-    return linha.get("resposta") is not None and linha["resposta"].entra_no_lote
-
-
-def _estado_documental(linha):
-    if linha["desfecho"] is not None or not linha.get("documentos") or linha.get("renuncia"):
-        return ""
-    return linha["documentos"].estado
+#: As relações das linhas do índice. **O número da linha é o da relação** (216, FR-12151): sai da
+#: mesma consulta que o endereço abre, e não de uma condição escrita aqui.
+RELACOES = {
+    "sem_comunicacao": Consulta(grupo=atendimento.NAO_INICIADO),
+    "renuncias": Consulta(passos=(atendimento.RENUNCIA,)),
+    "aguardando": Consulta(grupo=atendimento.EM_CURSO),
+    "vencidas": Consulta(grupo=atendimento.SEM_ENVIO),
+    "vencidas_a_decidir": Consulta(
+        grupo=atendimento.INDIVIDUAL,
+        passos=(atendimento.CONFERIR, atendimento.PRONTA, atendimento.DECIDIR),
+    ),
+    "a_conferir": Consulta(passos=(atendimento.CONFERIR,)),
+    "pendencia": Consulta(grupo=atendimento.EM_CURSO, pendente=QUALQUER),
+    "aguardando_documentos": Consulta(passos=(atendimento.DOCUMENTOS,)),
+    "prontas": Consulta(passos=(atendimento.PRONTA,)),
+    "com_desfecho": Consulta(grupo=atendimento.DECIDIDA),
+}
 
 
 def indice(
@@ -522,17 +520,23 @@ def indice(
     sem_inscrito,
     marco_intermediario,
     secao_dos_pendentes,
-    secao_dos_vencidos,
+    destino=lambda consulta, pessoas: "",
 ):
     """As perguntas do índice, na ordem fixa da FR-5001, com o número e o lugar do ato.
 
-    `secao_dos_*` diz se a tela desenhou a seção — o link só vai para onde há o que ver. As
+    `secao_dos_pendentes` diz se a tela desenhou a seção; `destino(consulta, pessoas)` é o endereço
+    da relação no quadro. As
     linhas já vêm anotadas (`anotar`): a pendência e o aviso saem do cartão de cada uma.
     `titulares` é a prévia do gesto, lida para todos os que leem; `None` onde o marco não convoca.
     """
     linhas = leitura["linhas"]
-    por_estado = leitura["porEstado"]
     perguntas = []
+
+    def relacao(chave):
+        """`(pessoas, endereço)` da linha do índice."""
+        pessoas = filtrar(linhas, RELACOES[chave])
+        return pessoas, destino(RELACOES[chave], pessoas) if pessoas else ""
+
     if sem_inscrito:
         return perguntas
     if not marco_intermediario and titulares is not None:
@@ -567,18 +571,18 @@ def indice(
         sem_chamada = vagas_sem_chamada(leitura)
         if not pessoas and not impedimento and sem_chamada:
             perguntas.append(_vaga_sem_chamada(leitura, sem_chamada, pode_convocar=pode_convocar))
-    sem_comunicacao = por_estado.get(nomes.CONVOCADO_PRAZO_NAO_INICIADO, 0)
+    sem_comunicacao, url = relacao("sem_comunicacao")
     if sem_comunicacao:
         perguntas.append(
             Pergunta(
                 "sem_comunicacao",
-                sem_comunicacao,
+                len(sem_comunicacao),
                 leitura["canal"].pastilha_sem_comunicacao.lower() + " — o prazo não corre",
-                "pendentes"
-                if secao_dos_pendentes
-                else _primeira(linhas, lambda x: x["estado"] == nomes.CONVOCADO_PRAZO_NAO_INICIADO),
+                # Para quem emite, a seção que emite; para quem lê, a relação.
+                "pendentes" if secao_dos_pendentes else "",
                 trabalho=pode_emitir,
                 ato=True,
+                url="" if secao_dos_pendentes else url,
             )
         )
     perguntas.append(
@@ -592,51 +596,46 @@ def indice(
         )
     )
     # A renúncia já é a resposta (208): quem renunciou não está "aguardando", nem "vencida".
-    renuncias = [x for x in linhas if x.get("renuncia")]
+    renuncias, url = relacao("renuncias")
     if renuncias:
         perguntas.append(
             Pergunta(
                 "renuncias",
                 len(renuncias),
                 "com renúncia à vaga à espera de registro",
-                _primeira(linhas, lambda x: x.get("renuncia")),
                 trabalho=pode_emitir,
                 ato=True,
+                url=url,
             )
         )
-    em_curso = [
-        x for x in linhas if x["estado"] == nomes.CONVOCADO_PRAZO_EM_CURSO and not x.get("renuncia")
-    ]
+    em_curso, url = relacao("aguardando")
     vencimentos = [x["convocacao"].vencimento for x in em_curso if x["convocacao"].vencimento]
     perguntas.append(
         Pergunta(
             "aguardando",
             len(em_curso),
             "aguardando resposta, com o prazo em curso",
-            "chamadas" if em_curso else "",
             detalhe=f"o primeiro vence em {_quando(min(vencimentos))}" if vencimentos else "",
+            url=url,
         )
     )
     # **Duas linhas, porque são dois trabalhos** (211, FR-11556): quem não enviou nada se registra
     # em conjunto; quem respondeu, ou quem o sistema não sabe se respondeu, se decide um a um.
-    vencidas = [x for x in linhas if _vencida(x)]
-    sem_envio = [x for x in vencidas if _entra_no_lote(x)]
-    a_decidir = [x for x in vencidas if not _entra_no_lote(x)]
+    sem_envio, url = relacao("vencidas")
     if sem_envio:
         perguntas.append(
             Pergunta(
                 "vencidas",
                 len(sem_envio),
                 "vencida sem nenhum envio" if len(sem_envio) == 1 else "vencidas sem nenhum envio",
-                "vencidos" if secao_dos_vencidos else _ancora(sem_envio[0]),
                 trabalho=pode_emitir,
                 ato=True,
+                url=url,
             )
         )
+    a_decidir, url = relacao("vencidas_a_decidir")
     if a_decidir:
-        por_conferir = sum(
-            1 for x in a_decidir if _estado_documental(x) == nomes.DOCUMENTOS_PARA_CONFERIR
-        )
+        por_conferir = sum(1 for x in a_decidir if atendimento.CONFERIR in x["atendimento"].filtros)
         perguntas.append(
             Pergunta(
                 "vencidas_a_decidir",
@@ -644,7 +643,6 @@ def indice(
                 "vencida a decidir individualmente"
                 if len(a_decidir) == 1
                 else "vencidas a decidir uma a uma",
-                "vencidas-uma-a-uma" if secao_dos_vencidos else _ancora(a_decidir[0]),
                 trabalho=pode_emitir,
                 detalhe=(
                     _n(por_conferir, "tem documento a conferir", "têm documento a conferir")
@@ -652,52 +650,30 @@ def indice(
                     else ""
                 ),
                 ato=True,
+                url=url,
             )
         )
 
-    # **A pendência e o aviso falam do mesmo conjunto** (revisão do #453): a chamada com um
-    # documento pendente, mesmo que outro esteja a conferir, é "com pendência" — é o conjunto que o
-    # gesto da `134` seleciona —, e "pode ser avisada" é a parte dele que o cartão oferece ao gesto.
+    # **A pendência é filtro, e não passo** (216, R-002): a chamada com um documento pendente, mesmo
+    # que outro esteja a conferir, é "com pendência". É o conjunto que o gesto da `134` seleciona,
+    # e "pode ser avisada" é a parte dele que a página da pessoa oferece ao gesto.
     #
-    # **Vencida não aguarda ninguém** (211, FR-11556): o envio está fechado, e a pendência dela é
-    # decisão da comissão, contada acima.
-    def com_pendencia(linha):
-        return (
-            linha["desfecho"] is None
-            and not _vencida(linha)
-            and bool(getattr(linha.get("aviso"), "pendencia_em", None))
-        )
-
-    def avisavel(linha):
-        return com_pendencia(linha) and linha["aviso"].oferece_o_aviso
-
-    for chave, condicao, texto, de_quem in (
-        (
-            "a_conferir",
-            lambda x: _estado_documental(x) == nomes.DOCUMENTOS_PARA_CONFERIR,
-            "com documento a conferir",
-            confere,
-        ),
-        ("pendencia", com_pendencia, "com pendência, aguardando o candidato", False),
-        (
-            "aguardando_documentos",
-            lambda x: (_estado_documental(x) == nomes.DOCUMENTOS_AGUARDANDO and not _vencida(x)),
-            "aguardando o envio dos documentos",
-            False,
-        ),
-        (
-            "prontas",
-            lambda x: x.get("resposta") is not None and x["resposta"].pronta,
-            "prontas para o desfecho",
-            pode_emitir,
-        ),
+    # **Vencida não aguarda ninguém** (211, FR-11556), e quem não foi comunicado também não (216,
+    # FR-12151): os dois têm linha própria acima.
+    for chave, texto, de_quem in (
+        ("a_conferir", "com documento a conferir", confere),
+        ("pendencia", "com pendência, aguardando o candidato", False),
+        ("aguardando_documentos", "aguardando o envio dos documentos", False),
+        ("prontas", "prontas para o desfecho", pode_emitir),
     ):
-        quantas = sum(1 for x in linhas if condicao(x))
-        if chave in ("a_conferir", "pendencia", "prontas") or quantas:
+        pessoas, url = relacao(chave)
+        if chave in ("a_conferir", "pendencia", "prontas") or pessoas:
             detalhe = detalhe_ancora = ""
-            ato = bool(quantas) and chave != "pendencia"
+            ato = bool(pessoas) and chave != "pendencia"
             if chave == "pendencia":
-                avisaveis = sum(1 for x in linhas if avisavel(x))
+                avisaveis = sum(
+                    1 for x in pessoas if getattr(x.get("aviso"), "oferece_o_aviso", False)
+                )
                 if avisaveis:
                     detalhe = _n(avisaveis, "pode ser avisada agora", "podem ser avisadas agora")
                     detalhe_ancora = "avisar-pendencias"
@@ -706,24 +682,24 @@ def indice(
             perguntas.append(
                 Pergunta(
                     chave,
-                    quantas,
+                    len(pessoas),
                     texto,
-                    _primeira(linhas, condicao) if quantas else "",
                     trabalho=bool(ato and de_quem),
                     detalhe=detalhe,
                     detalhe_ancora=detalhe_ancora,
                     ato=ato,
+                    url=url,
                 )
             )
-    desfechadas = por_estado.get(nomes.DESFECHADO, 0)
-    aptas = sum(1 for x in linhas if x.get("apto"))
+    desfechadas, url = relacao("com_desfecho")
+    aptas = sum(1 for x in desfechadas if x.get("apto"))
     perguntas.append(
         Pergunta(
             "com_desfecho",
-            desfechadas,
+            len(desfechadas),
             "com desfecho registrado",
-            "chamadas" if desfechadas else "",
             detalhe=_n(aptas, "apta para formalização", "aptas para formalização") if aptas else "",
+            url=url,
         )
     )
     return perguntas
@@ -766,11 +742,13 @@ def _vaga_sem_chamada(leitura, quantas, *, pode_convocar):
     )
     fila = leitura.get("fila") or []
     if not fila:
+        frase, quadro = _situacao_da_vaga(leitura)
         return Pergunta(
             "vaga_sem_chamada",
             quantas,
             texto,
-            detalhe="não há mais quem chamar na fila" + _situacao_da_vaga(leitura),
+            detalhe="não há mais quem chamar na fila" + frase,
+            detalhe_url=quadro,
         )
     proxima = fila[0]
     detalhe = f"a próxima da fila é {proxima['protocolo']} — {proxima['nome']}"
@@ -788,7 +766,8 @@ def _vaga_sem_chamada(leitura, quantas, *, pode_convocar):
 
 
 def _situacao_da_vaga(leitura):
-    """Com a fila vazia, a situação da vaga, na frase do Centro e da ocupação (155, R-008).
+    """`(frase, endereço do quadro)`: com a fila vazia, a situação da vaga, na frase do Centro e da
+    ocupação (155, R-008).
 
     **A mesma conta das três telas** (155, D-004): o índice só a cita, e o ato mora na ocupação.
     Vazia onde a situação não diz nada novo. Onde o Edital declara a reversão, a frase diz por que
@@ -798,7 +777,7 @@ def _situacao_da_vaga(leitura):
 
     apuracao = (leitura.get("ocupacao") or {}).get("apuracao")
     if apuracao is None:
-        return ""
+        return "", ""
     vaga = destinacao_da_vaga.situacao_do_recorte(
         edital=apuracao.edital,
         perfil_id=apuracao.perfil_id,
@@ -809,15 +788,17 @@ def _situacao_da_vaga(leitura):
         ),
     )
     if vaga is None:
-        return ""
+        return "", ""
     if vaga["disponivel"]:
-        return f"; {vaga['frase']} A declaração de vaga não preenchida é ato da ocupação"
+        frase = f"; {vaga['frase']} A declaração de vaga não preenchida é ato da ocupação"
+        return frase, vaga["quadro"]
     if vaga.get("reversao"):
-        return f"; {vaga['frase']}"
+        return f"; {vaga['frase']}", vaga["quadro"]
     if vaga["impedimentos"]:
         motivos = "; ".join(i["frase"] for i in vaga["impedimentos"])
-        return f"; a declaração de vaga não preenchida ainda não cabe: {motivos}"
-    return ""
+        frase = f"; a declaração de vaga não preenchida ainda não cabe: {motivos}"
+        return frase, vaga["quadro"]
+    return "", ""
 
 
 def sem_providencia(perguntas):

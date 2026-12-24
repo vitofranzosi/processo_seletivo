@@ -20,6 +20,7 @@ from processo_seletivo.publicacoes.domain.vocabulario_da_regra import (
     FORMA_POR_MENSAGEM_INDIVIDUAL,
     FORMA_POR_PUBLICACAO,
 )
+from tests.fixtures.atendimento import pagina_da_pessoa
 from tests.fixtures.autoridades import AUTORIDADE_DO_RESULTADO
 from tests.fixtures.convocacao import montar_cenario_da_convocacao
 from tests.fixtures.corte import MARCO, regra
@@ -331,6 +332,11 @@ def test_depois_fora_do_gps_leva_ao_registro(client, montar):
 # --- Os outros lugares ----------------------------------------------------------------------------
 
 
+def _pagina_da_correcao(client):
+    """Convocada, a correção mora na página da pessoa (216)."""
+    return pagina_da_pessoa(client, Convocacao.objects.get())
+
+
 def _correcao(client, edital, pagina, **extra):
     formulario = pagina.split("data-correcao", 1)[1].split("</form>")[0]
     campos = dict(re.findall(r'<input type="hidden" name="([^"]+)" value="([^"]*)"', formulario))
@@ -343,8 +349,8 @@ def _correcao(client, edital, pagina, **extra):
 def test_a_correcao_traz_a_resposta_e_tem_um_botao(client, montar):
     """FR-11960."""
     edital = montar()
-    ida = confirmar(client, edital, abrir(client, edital), **NO_GPS)["Location"]
-    pagina = client.get(ida).content.decode()
+    confirmar(client, edital, abrir(client, edital), **NO_GPS)
+    pagina = _pagina_da_correcao(client)
     formulario = pagina.split("data-correcao", 1)[1].split("</form>")[0]
 
     assert "«item 7.2»" in formulario
@@ -362,8 +368,8 @@ def test_a_correcao_traz_a_resposta_e_tem_um_botao(client, montar):
 def test_a_correcao_recusada_devolve_o_lugar_o_item_e_a_autoridade(client, montar):
     """Sem o motivo, a recusa é do comando: o cartão volta com o que a pessoa preencheu."""
     edital = montar()
-    ida = confirmar(client, edital, abrir(client, edital), **NO_GPS)["Location"]
-    pagina = client.get(ida).content.decode()
+    confirmar(client, edital, abrir(client, edital), **NO_GPS)
+    pagina = _pagina_da_correcao(client)
 
     recusada = _correcao(
         client,
@@ -383,8 +389,8 @@ def test_a_correcao_recusada_devolve_o_lugar_o_item_e_a_autoridade(client, monta
 def test_retificado_com_o_cartao_aberto_a_correcao_pergunta_sem_marca(client, montar, api_client):
     """Revisão da 215: o cartão voltava pedindo o lugar de novo, com GPS e item 7.2 já marcados."""
     edital = montar()
-    ida = confirmar(client, edital, abrir(client, edital), **NO_GPS)["Location"]
-    pagina = client.get(ida).content.decode()
+    confirmar(client, edital, abrir(client, edital), **NO_GPS)
+    pagina = _pagina_da_correcao(client)
     publish_retification(
         api_client,
         create_retification(
@@ -456,11 +462,11 @@ def test_o_texto_antigo_nao_muda_e_a_correcao_usa_o_novo(client, montar, monkeyp
     antigo = "Convocação para vaga inicial no Edital nº 1/2026, recorte de antes."
     with monkeypatch.context() as antes:
         antes.setattr(fundamento, "da_convocacao", lambda **_: antigo)
-        ida = confirmar(client, edital, abrir(client, edital), **NO_GPS)["Location"]
+        confirmar(client, edital, abrir(client, edital), **NO_GPS)
     raiz = Convocacao.objects.get()
     assert raiz.fundamento == antigo
 
-    pagina = client.get(ida).content.decode()
+    pagina = _pagina_da_correcao(client)
     _correcao(client, edital, pagina, autoridade=str(AUTORIDADE_DO_RESULTADO), **NO_GPS)
 
     raiz.refresh_from_db()

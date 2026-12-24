@@ -14,11 +14,16 @@ from django.urls import reverse
 from django.utils import timezone
 
 from processo_seletivo.convocacao.application import fluxo
-from processo_seletivo.convocacao.models import ConvocacaoPublicada, PublicacaoDeConvocados
+from processo_seletivo.convocacao.models import (
+    Convocacao,
+    ConvocacaoPublicada,
+    PublicacaoDeConvocados,
+)
 from processo_seletivo.publicacoes.domain.vocabulario_da_regra import (
     FORMA_POR_MENSAGEM_INDIVIDUAL,
     FORMA_POR_PUBLICACAO,
 )
+from tests.fixtures.atendimento import pagina_da_pessoa
 from tests.fixtures.autoridades import AUTORIDADE_DO_RESULTADO
 from tests.fixtures.convocacao import montar_cenario_da_convocacao
 from tests.fixtures.corte import MARCO, regra
@@ -323,8 +328,10 @@ def test_a_publicacao_oficial_do_gps_nao_oferece_registrar_outra(
     )
 
     recorte = client.get(confirmada["Location"]).content.decode()
-    assert "1ª publicação de convocados" in recorte and "Corrigir esta convocação" in recorte
-    assert "Registrar outra publicação" not in recorte
+    assert "1ª publicação de convocados" in recorte
+    pessoa = pagina_da_pessoa(client, Convocacao.objects.filter(edital=edital).first())
+    assert "Corrigir esta convocação" in pessoa
+    assert "Registrar outra publicação" not in recorte + pessoa
 
 
 @pytest.mark.parametrize(

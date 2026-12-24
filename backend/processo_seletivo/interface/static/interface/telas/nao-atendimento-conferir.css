@@ -1,0 +1,36 @@
+/* A conferência do não atendimento em lote (216, UX-3703, UX-3706): o resumo e a lista à esquerda; o texto,
+   as consequências e o botão num painel que acompanha a rolagem. */
+.conferencia-do-lote{display:grid;gap:1rem;align-items:start}
+.resumo-do-lote{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem 0;margin:0 0 1rem;
+  padding:.8rem 0;background:var(--branco);border:1px solid var(--borda);border-radius:6px}
+/* Rótulo em cima do valor: a base põe os dois na mesma linha, e um valor curto subia para o lado. */
+.resumo-do-lote>div{display:block;padding:0 1.1rem;border-left:1px solid var(--fundo)}
+.resumo-do-lote>div:nth-child(odd){border-left:0}
+.resumo-do-lote dt{font-size:.8125rem;font-weight:600;color:var(--texto-fraco)}
+.resumo-do-lote dd{margin:0;font-size:.875rem}
+.resumo-do-lote dd strong{display:block;font-size:1.0625rem;line-height:1.3}
+.resumo-do-lote summary,.painel-do-lote summary{cursor:pointer;color:var(--verde-texto);font-weight:600}
+.painel-do-lote{background:var(--branco);border:1px solid var(--borda);border-top:4px solid var(--vermelho);
+  border-radius:6px;padding:.85rem 1.1rem;font-size:.875rem;line-height:1.35}
+.painel-do-lote h2{font-size:1rem;margin:0 0 .35rem}
+.painel-do-lote section{margin:0}
+.painel-do-lote section+section{margin-top:.55rem;padding-top:.55rem;border-top:1px solid var(--fundo)}
+.painel-do-lote blockquote{margin:0 0 .4rem;padding-left:.7rem;border-left:3px solid var(--borda)}
+.painel-do-lote ol{margin:0;padding-left:1.2rem}
+.painel-do-lote li{margin:.15rem 0}
+.painel-do-lote .aviso{margin:.6rem 0;padding:.5rem .75rem;font-size:.875rem}
+.painel-do-lote .acoes{margin:.5rem 0 0}
+.painel-do-lote>.acoes{display:flex;flex-wrap:wrap;gap:.5rem}
+.painel-do-lote .botao{flex:1 1 auto;margin:0;text-align:center}
+.painel-do-lote textarea{width:100%;}
+@media (min-width:72rem){
+  .conferencia-do-lote{grid-template-columns:minmax(0,1fr) minmax(20rem,25rem)}
+  .painel-do-lote{position:sticky;top:.75rem}
+  /* **O botão se prende ao pé da tela** quando o painel não cabe nela: a altura do texto depende da fonte
+     de cada sistema, e no Linux ele ficava 18 px abaixo de uma tela de 800. */
+  .painel-do-lote>.acoes{position:sticky;bottom:0;padding:.5rem 0;background:var(--branco)}
+}
+@media (max-width:40rem){
+  .resumo-do-lote{grid-template-columns:1fr}
+  .resumo-do-lote>div{border-left:0}
+}

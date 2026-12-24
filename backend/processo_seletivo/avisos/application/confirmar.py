@@ -458,11 +458,12 @@ def recusar_reenvio_da_pendencia(anterior):
             409,
         )
     # **O da convocação publicada também não** (214, FR-11843): cada texto é de uma pessoa, e só sai
-    # se a convocação dela ainda estiver em curso. O reenvio é o do cartão (`convocacao/avisar.py`).
+    # se a convocação dela ainda estiver em curso. O reenvio é o da página da pessoa
+    # (`convocacao/application/avisar.py`).
     if anterior.origem == nomes.CONVOCACAO:
         raise DomainError(
             nomes.AVISO_DE_CONVOCACAO_SEM_REENVIO,
-            "O aviso da convocação se reenvia na tela da convocação, no cartão de cada pessoa.",
+            "O aviso da convocação se reenvia na página de cada pessoa convocada.",
             409,
         )
 

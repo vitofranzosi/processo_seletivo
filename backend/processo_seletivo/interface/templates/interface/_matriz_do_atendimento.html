@@ -1,0 +1,19 @@
+{% load interface_extras %}{% comment %}
+A matriz (216, FR-12111): uma linha por pessoa, uma coluna por documento. **O ✓ é só de "conforme"**: em
+conferência ele se lê como aceito, e "enviado" não é aceito (FR-12114). No estreito a linha vira bloco, e a
+folha esconde o que não falta (R-007): a marcação é uma só.
+{% endcomment %}
+<ul class="legenda-dos-sinais" aria-label="Legenda">{% for sinal in quadro.legenda %}<li>{% include "interface/_sinal_do_item.html" %}{% if sinal.explicacao %} {{ sinal.explicacao }}{% endif %}</li>{% endfor %}</ul>
+<div class="moldura-do-quadro"><table class="relacao matriz-do-atendimento">
+  <caption class="oculto">O que cada pessoa enviou, por documento</caption>
+  <thead><tr><th scope="col">Candidato</th>
+    {% for item in quadro.cabecalho %}<th scope="col">{{ item.coluna.nome }}<span class="contagem-da-coluna">{% if item.coluna.sem_enviar %}<a href="{{ item.url_da_falta }}">{{ item.coluna.sem_enviar }} sem enviar</a>{% elif not item.coluna.pendentes %}ninguém devendo{% endif %}{% if item.coluna.pendentes %} <a href="{{ item.url_da_pendencia }}">{{ item.coluna.pendentes }} {{ item.coluna.pendentes|plural:"pendente,pendentes" }}</a>{% endif %}</span></th>
+    {% endfor %}<th scope="col">Próximo passo</th></tr></thead>
+  <tbody>
+  {% for linha in quadro.linhas %}
+  <tr><th scope="row">{% include "interface/_quem_na_linha.html" %}<span class="so-no-estreito">{{ linha.entrega.enviados }} de {{ linha.entrega.devidos }} enviados</span></th>
+    {% for celula in linha.celulas %}<td class="item-da-matriz{% if not celula.falta %} nao-falta{% endif %}"><span class="so-no-estreito">{{ celula.coluna.nome }}</span>{% include "interface/_sinal_do_item.html" with sinal=celula.sinal %}</td>
+    {% endfor %}<td>{% include "interface/_acao_da_linha.html" %}</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>

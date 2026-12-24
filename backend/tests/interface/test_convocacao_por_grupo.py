@@ -9,6 +9,7 @@ from django.utils import timezone
 
 from processo_seletivo.convocacao.models import Convocacao
 from processo_seletivo.interface.views import _onde_e_campo
+from tests.fixtures.atendimento import pagina_da_pessoa
 from tests.fixtures.grupos import (
     GRUPO_1,
     GRUPO_2,
@@ -59,7 +60,8 @@ def test_a_previa_da_correcao_e_o_texto_que_o_ato_grava(client, cenario):
     """Com complemento, a frase do grupo continua no fim, na prévia e no registro."""
     convocar(cenario, cenario["inscricoes"][0], vencimento=timezone.now() + timedelta(days=3))
     raiz = Convocacao.objects.get()
-    corpo = _abrir(client, cenario)
+    identificar(client, "carlos", ["gestor"])
+    corpo = pagina_da_pessoa(client, raiz)
     dados = {
         "chave": "g204-corrigir",
         "inscricao": str(raiz.inscricao_id),

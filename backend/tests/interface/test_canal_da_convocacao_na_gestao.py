@@ -13,6 +13,7 @@ from django.utils import timezone
 
 from processo_seletivo.publicacoes.domain.vocabulario_da_regra import FORMA_POR_PUBLICACAO
 from tests.fixtures import documentos_da_convocacao as cenarios
+from tests.fixtures.atendimento import pagina_da_pessoa
 from tests.fixtures.convocacao import montar_cenario_da_convocacao
 from tests.fixtures.corte import MARCO
 from tests.interface.conftest import identificar
@@ -53,10 +54,10 @@ def _abrir(client, edital):
 def test_sem_registro_a_tela_diz_publicacao_e_que_o_candidato_nao_ve(
     client, seletor_ligado, por_publicacao
 ):
-    edital, _, _ = por_publicacao
+    edital, _, convocacao = por_publicacao
     identificar(client, "carlos", ["gestor"])
 
-    pagina = _abrir(client, edital)
+    pagina = _abrir(client, edital) + pagina_da_pessoa(client, convocacao)
 
     assert "Publicação não registrada" in pagina
     assert "o candidato ainda não vê esta convocação" in pagina
@@ -71,7 +72,11 @@ def test_registrada_a_tela_diz_onde_e_nao_enviada_em(client, seletor_ligado, por
     identificar(client, "carlos", ["gestor"])
     resposta = client.post(
         reverse("interface:comunicar-convocacao", args=[edital.id, MARCO, convocacao.id]),
-        {"chave": "gestao-125-pub", "referencia_da_publicacao": REFERENCIA},
+        {
+            "chave": "gestao-125-pub",
+            "referencia_da_publicacao": REFERENCIA,
+            "pessoa": str(convocacao.id),
+        },
     )
     pagina = client.get(resposta["Location"]).content.decode()
 

@@ -16,6 +16,7 @@ from processo_seletivo.convocacao.models import Convocacao, DesfechoDaConvocacao
 from processo_seletivo.interface import andamento
 from tests.fixtures import documentos_da_convocacao as d
 from tests.fixtures import jornada_do_convocado as j
+from tests.fixtures.atendimento import pagina_da_pessoa
 from tests.fixtures.corte import MARCO, regra
 from tests.fixtures.edital import PROFILE_ID
 from tests.interface.conftest import identificar
@@ -39,8 +40,8 @@ def vencida():
     return mock.patch("django.utils.timezone.now", return_value=timezone.now() + timedelta(days=9))
 
 
-def abrir(client, edital):
-    resposta = client.get(reverse("interface:convocacao", args=[edital.id, MARCO]))
+def abrir(client, edital, consulta=""):
+    resposta = client.get(reverse("interface:convocacao", args=[edital.id, MARCO]) + consulta)
     assert resposta.status_code == 200
     return re.sub(r"\s+", " ", unescape(resposta.content.decode()))
 
@@ -53,7 +54,9 @@ def secao(pagina, ident):
     return pagina.split(f'aria-labelledby="{ident}"')[1].split("</section>")[0]
 
 
-def cartao(pagina, convocacao):
+def cartao(client, convocacao):
+    """Os atos da convocação, na página da pessoa (216)."""
+    pagina = re.sub(r"\s+", " ", unescape(pagina_da_pessoa(client, convocacao)))
     return pagina.split(f'id="convocacao-{convocacao.id}"')[1].split("</article>")[0]
 
 
@@ -102,27 +105,27 @@ def test_a_secao_separa_quem_nada_enviou_de_quem_se_decide_um_a_um(
         ]
         atos = [c.ato for c in _celulas(dois.edital, fx.gestor)]
 
-    lote = secao(pagina, "vencidos")
-    assert "1 convocação venceu sem que a pessoa enviasse nada do que foi pedido." in texto(lote)
-    alcancadas = lote.split('<ol class="consequencias numeradas">')[1].split("</ol>")[0]
+        lote = abrir(client, dois.edital, "?grupo=sem_envio")
+
+    # Cada uma num grupo só (216, FR-12101): quem calou, no do lote; quem enviou, no de decidir.
+    assert "1 pessoa não enviou nada do que foi pedido" in texto(lote)
+    alcancadas = lote.split('id="chamadas"')[1].split("</section>")[0]
     assert calou.protocolo in alcancadas and enviou.protocolo not in alcancadas
-    assert "não chegou: Ficha de Cadastramento" in texto(alcancadas)
-    assert f'href="#convocacao-{dela.id}"' in lote
-    assert "1 documento a conferir" in lote
-    assert "Conferir antes de registrar o não atendimento da 1" in texto(lote)
-    # RT-66, FR-11517: quem entregou em papel está nesta lista, e só a comissão sabe.
-    aviso = lote.index("O GPS só sabe do que foi enviado por ele.")
-    assert aviso < lote.index("<button"), "o aviso vem antes do botão"
+    assert "0 de 1 documentos" in texto(alcancadas)
+    assert "Conferir o não atendimento da 1" in texto(lote)
+    # Sem consulta, a tela abre em quem se decide uma a uma: é onde há trabalho (FR-12103).
+    assert enviou.protocolo in pagina and calou.protocolo not in pagina
     assert celula.contagem == 1
     conferir = atos.index("Conferir os documentos de 1 convocação")
     assert conferir < atos.index(celula.ato)
 
     # O cartão de quem enviou: o passo é conferir, e o não atendimento está na nota, com a razão.
-    dela_na_tela = cartao(pagina, dela)
+    with vencida():
+        dela_na_tela, dele_na_tela = cartao(client, dela), cartao(client, dele)
     assert "Conferir 1 documento recebido. O prazo venceu em" in texto(dela_na_tela)
     assert '<option value="NAO_ATENDIMENTO">' not in dela_na_tela
     assert "Esta pessoa respondeu à convocação" in dela_na_tela
-    assert '<option value="NAO_ATENDIMENTO">' in cartao(pagina, dele)
+    assert '<option value="NAO_ATENDIMENTO">' in dele_na_tela
 
 
 def _celulas(edital, ator):
@@ -136,87 +139,10 @@ def test_sem_ninguem_no_alcance_a_secao_nao_tem_botao(client, seletor_ligado, do
     identificar(client, "carlos", ["gestor"])
 
     with vencida():
-        lote = secao(abrir(client, dois.edital), "vencidos")
+        lote = abrir(client, dois.edital, "?grupo=sem_envio")
 
     assert "Nenhuma convocação vencida ficou sem envio." in lote
-    assert "2 convocações vencidas ficam de fora" in lote
-    assert "<button" not in lote
-    assert "O GPS só sabe" not in lote, "sem botão, não há registro a prevenir"
-
-
-def test_o_lote_nao_grava_no_primeiro_clique(client, seletor_ligado, dois):
-    """RT-70, FR-11518: sem complemento, o clique abre a conferência, e só ela registra.
-
-    Na auditoria de 23/12/2026, um clique gravou 15 desfechos sem conferência nenhuma.
-    """
-    identificar(client, "carlos", ["gestor"])
-    url = reverse("interface:nao-atendimento-dos-vencidos", args=[dois.edital.id, MARCO])
-
-    with vencida():
-        lote = secao(abrir(client, dois.edital), "vencidos")
-        ocultos = dict(re.findall(r'type="hidden" name="([^"]+)" value="([^"]*)"', lote))
-        resposta = client.post(url, {**ocultos, "complemento": ""})
-        assert not DesfechoDaConvocacao.objects.exists(), "o primeiro clique só confere"
-        assert resposta["Location"].endswith("#conferir-o-texto")
-
-        conferir = secao(abrir(client, dois.edital), "titulo-conferir-o-texto")
-        lido = texto(conferir)
-        assert "Nada foi gravado até aqui." in lido
-        assert "Este texto será mostrado a 2 pessoas." in lido
-        for pessoa, _ in dois.pares:
-            assert f"{pessoa.protocolo} — {pessoa.nome}" in lido
-        assert "Não há como desfazer pela tela." in lido
-        botao = conferir.index("Registrar o não atendimento das 2")
-        assert conferir.index("O GPS só sabe do que foi enviado por ele.") < botao
-        assert "required" not in conferir.split("<textarea")[1].split(">")[0], "é opcional"
-
-        # A confirmação sem o resumo, ou com o de outro texto, volta à conferência.
-        ocultos = dict(re.findall(r'type="hidden" name="([^"]+)" value="([^"]*)"', conferir))
-        sem_resumo = {k: v for k, v in ocultos.items() if k != "texto_conferido"}
-        client.post(url, {**sem_resumo, "complemento": "", "etapa": "confirmar"})
-        client.post(url, {**ocultos, "complemento": "Outro texto.", "etapa": "confirmar"})
-        assert not DesfechoDaConvocacao.objects.exists()
-
-        confirmar = {**ocultos, "complemento": "", "etapa": "confirmar"}
-        client.post(url, confirmar)
-        client.post(url, confirmar)
-
-    gravados = DesfechoDaConvocacao.objects.values_list("especie", flat=True)
-    assert list(gravados) == [nomes.NAO_ATENDIMENTO] * 2, "o duplo clique não repete"
-
-
-def test_a_conferencia_do_lote_recusa_o_alcance_que_mudou(client, seletor_ligado, dois):
-    """RT-71, FR-11514, FR-11518: quem enviou depois da conferência não é alcançado."""
-    (enviou, dela), _ = dois.pares
-    identificar(client, "carlos", ["gestor"])
-    url = reverse("interface:nao-atendimento-dos-vencidos", args=[dois.edital.id, MARCO])
-
-    with vencida():
-        lote = secao(abrir(client, dois.edital), "vencidos")
-        ocultos = dict(re.findall(r'type="hidden" name="([^"]+)" value="([^"]*)"', lote))
-        client.post(url, ocultos)
-        conferir = secao(abrir(client, dois.edital), "titulo-conferir-o-texto")
-        ocultos = dict(re.findall(r'type="hidden" name="([^"]+)" value="([^"]*)"', conferir))
-    d.apresentar(enviou, dela, d.FICHA)
-    with vencida():
-        # Vale para a confirmação e para o primeiro clique de uma tela antiga: a recusa vem na hora,
-        # sem conferência com um botão que falharia.
-        for etapa in ({"etapa": "confirmar"}, {}):
-            volta = client.post(url, {**ocultos, "complemento": "", **etapa})
-            pagina = unescape(client.get(volta["Location"]).content.decode())
-            assert "mudou desde que a tela foi aberta" in pagina
-            assert 'id="conferir-o-texto"' not in pagina
-            assert not DesfechoDaConvocacao.objects.exists()
-
-        # A tela que voltou traz a relação de agora, e o caminho segue dela.
-        lote = secao(abrir(client, dois.edital), "vencidos")
-        ocultos = dict(re.findall(r'type="hidden" name="([^"]+)" value="([^"]*)"', lote))
-        client.post(url, ocultos)
-        conferir = secao(abrir(client, dois.edital), "titulo-conferir-o-texto")
-        assert enviou.protocolo not in conferir
-        ocultos = dict(re.findall(r'type="hidden" name="([^"]+)" value="([^"]*)"', conferir))
-        client.post(url, {**ocultos, "complemento": "", "etapa": "confirmar"})
-    assert DesfechoDaConvocacao.objects.count() == 1
+    assert "Conferir o não atendimento" not in lote
 
 
 def test_a_declaracao_dos_outros_canais_e_dada_na_conferencia(client, seletor_ligado, fx):
@@ -227,6 +153,7 @@ def test_a_declaracao_dos_outros_canais_e_dada_na_conferencia(client, seletor_li
     identificar(client, "carlos", ["gestor"])
     url = reverse("interface:desfechar", args=[edital.id, MARCO, convocacao.id])
     dados = {
+        "pessoa": str(convocacao.id),
         "especie": nomes.NAO_ATENDIMENTO,
         "fundamento": "Não compareceu.",
         "chave": "211-tela",
@@ -235,7 +162,7 @@ def test_a_declaracao_dos_outros_canais_e_dada_na_conferencia(client, seletor_li
 
     with vencida():
         client.post(url, dados)
-        pagina = abrir(client, edital)
+        pagina = unescape(pagina_da_pessoa(client, convocacao))
         conferir = secao(pagina, "titulo-conferir-o-texto")
         assert "Verifiquei os outros canais" in conferir
         ocultos = dict(re.findall(r'type="hidden" name="([^"]+)" value="([^"]*)"', conferir))
@@ -264,7 +191,7 @@ def test_o_indeferimento_cita_o_requerimento_que_nao_veio(client, seletor_ligado
     identificar(client, "carlos", ["gestor"])
 
     with vencida():
-        dela = cartao(abrir(client, cenario[0]), convocacao)
+        dela = cartao(client, convocacao)
 
     assert "com a entrega incompleta" in dela
     assert "Requerimento de Matrícula</strong> — começado e não enviado" in dela
@@ -282,7 +209,7 @@ def test_o_indeferimento_de_quem_so_enviou_o_requerimento(client, seletor_ligado
     identificar(client, "carlos", ["gestor"])
 
     with vencida():
-        dela = cartao(abrir(client, cenario[0]), convocacao)
+        dela = cartao(client, convocacao)
 
     assert "Termo de Compromisso do Bolsista: não apresentado no prazo." in dela
     assert '<option value="NAO_ATENDIMENTO">' not in dela
@@ -303,7 +230,7 @@ def test_o_cartao_diz_a_situacao_do_requerimento_nos_tres_estados(client, seleto
     )
 
     def ler():
-        return texto(cartao(abrir(client, edital), convocacao)), texto(
+        return texto(cartao(client, convocacao)), texto(
             unescape(client.get(documentos).content.decode())
         )
 
@@ -333,4 +260,4 @@ def test_o_cartao_diz_a_situacao_do_requerimento_nos_tres_estados(client, seleto
 
 def test_sem_requerimento_no_edital_nao_ha_linha_dele(client, seletor_ligado, dois):
     identificar(client, "carlos", ["gestor"])
-    assert "Requerimento de Matrícula" not in cartao(abrir(client, dois.edital), dois.pares[0][1])
+    assert "Requerimento de Matrícula" not in cartao(client, dois.pares[0][1])

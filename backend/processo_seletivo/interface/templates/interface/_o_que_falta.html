@@ -1,0 +1,17 @@
+{% load interface_extras %}{% comment %}
+O que falta de cada pessoa, pelo nome (216, FR-12112). Entra sozinha quando os itens pedidos passam de sete:
+com onze documentos de nome comprido, a matriz rolava de lado e escondia o próximo passo.
+{% endcomment %}
+<div class="moldura-do-quadro"><table class="relacao">
+  <caption class="oculto">O que falta de cada pessoa</caption>
+  <thead><tr><th scope="col">Candidato</th><th scope="col">Entrega</th><th scope="col">O que falta ou está pendente</th><th scope="col">Próximo passo</th></tr></thead>
+  <tbody>
+  {% for linha in quadro.linhas %}
+  <tr><th scope="row">{% include "interface/_quem_na_linha.html" %}</th>
+    <td>{{ linha.entrega.enviados }} de {{ linha.entrega.devidos }}<span class="so-no-estreito"> enviados</span></td>
+    <td>{% if linha.entrega.faltam %}<ul class="faltas">{% for nome in linha.entrega.faltam %}<li>{{ nome }}</li>{% endfor %}</ul>{% if linha.entrega.mais %}<details class="mais-faltas"><summary>e mais {{ linha.entrega.mais|length }}</summary><ul class="faltas">{% for nome in linha.entrega.mais %}<li>{{ nome }}</li>{% endfor %}</ul></details>{% endif %}{% elif not linha.entrega.pendentes %}Nada{% endif %}
+      {% if linha.entrega.pendentes %}<p class="pendentes-da-linha">Pendente: {{ linha.entrega.pendentes|join:"; " }}</p>{% endif %}</td>
+    <td>{% include "interface/_acao_da_linha.html" %}</td></tr>
+  {% endfor %}
+  </tbody>
+</table></div>

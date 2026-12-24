@@ -21,9 +21,11 @@ expect = pytest.importorskip("playwright.sync_api", reason="sem o grupo opcional
 from processo_seletivo.convocacao.domain import nomes  # noqa: E402
 from processo_seletivo.convocacao.models import (  # noqa: E402
     ConferenciaDeDocumento,
+    Convocacao,
     DesfechoDaConvocacao,
 )
 from tests.fixtures import documentos_da_convocacao as cenarios  # noqa: E402
+from tests.fixtures.atendimento import endereco_da_pessoa  # noqa: E402
 from tests.fixtures.corte import MARCO  # noqa: E402
 from tests.fixtures.documentos_da_convocacao import (  # noqa: E402
     CERTIDAO,
@@ -160,10 +162,12 @@ def abrir_e_conferir(gestao, item_id, resultado, motivo=""):
     expect(cartao.get_by_text(re.compile(r"Conferência registrada: .+"))).to_be_visible()
 
 
-def registrar_aceite(gestao, servidor, edital):
-    from django.urls import reverse
+def _vigente(edital):
+    return Convocacao.objects.get(edital=edital, sucessoras__isnull=True)
 
-    gestao.goto(servidor.url + reverse("interface:convocacao", args=[edital.id, MARCO]))
+
+def registrar_aceite(gestao, servidor, edital):
+    gestao.goto(servidor.url + endereco_da_pessoa(_vigente(edital)))
     # Pronta para o desfecho, o formulário já vem aberto no cartão (143, FR-5013): clicar no
     # resumo o fecharia. Nos outros passos, ele vem recolhido, como antes.
     desfecho = gestao.locator("details.desfecho-da-chamada").first
@@ -185,9 +189,7 @@ def aceite_ainda_nao_cabe(gestao, servidor, edital):
     Antes da `152`, a jornada escolhia o aceite e lia a recusa do comando. A frase é a mesma: a nota
     e a recusa são o mesmo predicado (FR-5838).
     """
-    from django.urls import reverse
-
-    gestao.goto(servidor.url + reverse("interface:convocacao", args=[edital.id, MARCO]))
+    gestao.goto(servidor.url + endereco_da_pessoa(_vigente(edital)))
     desfecho = gestao.locator("details.desfecho-da-chamada").first
     if not desfecho.evaluate("elemento => elemento.open"):
         desfecho.locator("summary", has_text="Registrar desfecho").click()
@@ -345,7 +347,7 @@ def test_bolsista_devolve_a_ficha_o_alocado_confere_e_a_presidencia_aceita(
     pagina_dos_documentos(membro, tela.servidor, edital, convocacao)
     abrir_e_conferir(membro, _item(convocacao, cenarios.FICHA), "CONFORME")
     tela.capturar(membro, "membro-conferiu")
-    membro.goto(tela.servidor.url + reverse("interface:convocacao", args=[edital.id, MARCO]))
+    membro.goto(tela.servidor.url + endereco_da_pessoa(convocacao))
     expect(membro.locator("summary", has_text="Registrar desfecho")).to_have_count(0)
 
     # A presidência registra o aceite.
