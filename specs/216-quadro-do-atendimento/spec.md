@@ -291,6 +291,19 @@ No celular, cada pessoa é um bloco curto: nome, quanto enviou, só o que falta 
 - **FR-12123**: Filtro, ordem e página MUST NOT mudar o alcance de nenhum ato em conjunto: nem o do lote, nem o do aviso
   de pendência (`134`). Onde houver filtro e ato em conjunto na mesma vista, a tela MUST dizer que ele vale para todos.
 
+**Emenda de 23/12/2026, na junção com a `214` e a `217`.** O quadro foi escrito antes das duas, e as três se encontram
+aqui:
+
+- A FR-12113 ganha a situação *fora do portal*: o item que o Edital manda entregar no local ou por outro canal, e de que
+  nada se registrou (FR-12057 da `217`). Ele MUST NOT contar como não enviado. Quando é assim para todo o grupo, o
+  cabeçalho da coluna MUST dizer *entrega fora do portal*, e não *ninguém devendo*. Quem a comissão mandou atender por
+  outro meio MUST NOT ser dito com *lista incompleta*.
+- O próximo passo de quem ouviu que não precisa fazer nada é *registrar o resultado* (FR-11882 da `214`), antes e depois
+  do prazo, e MUST NOT contar entre as *prontas*. Vencida, a pessoa continua entre as que se decidem uma a uma.
+- A FR-12120 ganha o filtro por *aviso que não saiu*, que é o destino da providência (FR-11844 da `214`).
+- O reenvio do aviso e o registro do recebimento presencial moram na página da pessoa (FR-12130), onde a `214` e a `217`
+  escrevem *cartão*.
+
 ### D. A página da pessoa
 
 - **FR-12130**: Cada convocação MUST ter uma página própria, com tudo o que o cartão de hoje mostra e **todos** os atos

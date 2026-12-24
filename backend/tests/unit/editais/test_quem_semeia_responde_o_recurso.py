@@ -48,14 +48,14 @@ def test_a_versao_atual_de_todo_modelo_responde_o_recurso_em_todo_marco(chave):
     assert respondem(marcos_de(oferta.conteudo["profiles"]))
 
 
-def test_o_modelo_do_bolsista_esta_na_versao_2_e_ela_diz_que_nao_cabe():
+def test_o_modelo_do_bolsista_continua_dizendo_que_nao_cabe():
     """FR-11340: o registro dizia "sem fase de recurso", e o arquivo passou a dizer também."""
     pacote = catalogo.do_pacote()
     modelo = pacote.modelo(BOLSISTA)
     oferta = pacote.oferta(BOLSISTA)
 
-    assert modelo.atual == 2
-    assert oferta.versao.numero == 2
+    assert modelo.atual == 3
+    assert oferta.versao.numero == 3
     assert [marco["appealWindow"] for marco in marcos_de(oferta.conteudo["profiles"])] == [NAO_CABE]
     assert oferta.arquivo["verificacao"]["perfis"]["P01"]["recurso"] == {
         "admite": False,

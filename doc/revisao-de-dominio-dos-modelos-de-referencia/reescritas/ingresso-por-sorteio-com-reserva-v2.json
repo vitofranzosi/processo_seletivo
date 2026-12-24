@@ -1,0 +1,24 @@
+[
+  {
+    "elemento": "callVenue",
+    "de": null,
+    "valor": "GPS",
+    "motivo": "os textos dizem que a convocação sai na página do processo seletivo"
+  },
+  {
+    "elemento": "profiles/*/callAttendance",
+    "de": null,
+    "valor": "NOTHING",
+    "motivo": "a matrícula usa os documentos da inscrição, e ninguém precisa comparecer"
+  },
+  {
+    "elemento": "sections/key=matricula/content",
+    "de": "O candidato convocado, conforme o item 10.2, receberá um e-mail do setor responsável pela seleção informando-o da convocação. O candidato terá o prazo de 2 dias úteis, contado a partir da data do recebimento do e-mail, para regularizar sua situação.",
+    "para": "A convocação de que trata o item 10.2 será publicada na página deste processo seletivo. O candidato terá o prazo de 2 (dois) dias úteis, contado da publicação, para regularizar sua situação. O setor responsável pela seleção enviará também um e-mail ao candidato, que não substitui a publicação nem altera o prazo.",
+    "motivo": "o prazo se conta da publicação, que é a forma declarada; o GPS não sabe quando um e-mail foi recebido"
+  },
+  {
+    "remover": "documentRequirements/key=documento-de-comprovacao-do-termino-da-graduacao",
+    "motivo": "o prazo dele é de 30 dias depois do início do curso, e não o da convocação; o texto da inscrição já o exige"
+  }
+]

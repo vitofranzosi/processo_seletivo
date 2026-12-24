@@ -15,7 +15,6 @@ rodar** (FR-10459): copiar o que a simulação devolve faria o teste confirmar a
 A falha nomeia a chave, a versão e a recusa ou a divergência (FR-10431).
 """
 
-from contextlib import nullcontext
 from datetime import date
 from decimal import Decimal
 
@@ -39,7 +38,6 @@ from processo_seletivo.sorteios.application.simulacao import simular_sorteio
 from processo_seletivo.sorteios.domain.simulacao import CandidatoFicticio
 from tests import referencia_sintetica as sintetico
 from tests.conftest import ator_institucional
-from tests.fixtures.edital import de_antes_da_pergunta_do_atendimento
 from tests.fixtures.modelos_de_edital import (
     ELABORADORA,
     aplicar_referencia,
@@ -457,27 +455,16 @@ def verificar_classificacao(oferta, edital):
 # ---- os casos, por modelo -----------------------------------------------------------------------
 
 
-def _como_se_lancou(oferta):
-    """A versão lançada antes da `217` não diz onde se publica nem como se atende, e não se edita.
-
-    Quem a usa responde às duas no derivado; aqui, a falta delas é perdoada, e o resto se confere.
-    """
-    if "callVenue" in oferta.conteudo:
-        return nullcontext()
-    return de_antes_da_pergunta_do_atendimento()
-
-
 def test_aplica_numa_base_sem_publicacao_e_chega_a_submissao(oferta, vazio_sem_publicado, ator):
     """FR-10430, FR-10439: aplica, acusa só o que declara e, com a extração, submete."""
-    with _como_se_lancou(oferta):
-        edital = aplicar(oferta, vazio_sem_publicado, ator)
-        verificar_impedimentos(oferta, edital)
+    edital = aplicar(oferta, vazio_sem_publicado, ator)
+    verificar_impedimentos(oferta, edital)
 
-        declarar_extracao(edital)
-        try:
-            submetido = submeter(edital, ator)
-        except DomainError as recusa:
-            pytest.fail(f"{nome(oferta)}: a submissão foi recusada — {recusa.detail}")
+    declarar_extracao(edital)
+    try:
+        submetido = submeter(edital, ator)
+    except DomainError as recusa:
+        pytest.fail(f"{nome(oferta)}: a submissão foi recusada — {recusa.detail}")
 
     assert submetido.status == Edital.Status.EM_REVISAO
     assert not Edital.objects.filter(

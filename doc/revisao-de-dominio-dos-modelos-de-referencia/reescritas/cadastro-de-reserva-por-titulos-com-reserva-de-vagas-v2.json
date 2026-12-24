@@ -1,0 +1,46 @@
+[
+  {
+    "elemento": "callVenue",
+    "de": null,
+    "valor": "GPS",
+    "motivo": "os textos dizem que a convocação sai na página do processo seletivo"
+  },
+  {
+    "elemento": "profiles/*/callAttendance",
+    "de": null,
+    "valor": "STATED_IN_CALL",
+    "motivo": "a Ficha de Cadastramento/Termo de Compromisso é «disponibilizada no momento da convocação»"
+  },
+  {
+    "acrescentar": "documentRequirements",
+    "valor": {
+      "attachmentId": null,
+      "id": "5f0c1e7a-2b64-4d1c-9a53-7e2f8c4b6d10",
+      "identityEvidenceKind": null,
+      "instructions": "Quem não o apresentar na inscrição o apresenta quando for convocado.",
+      "key": "certificado-da-formacao-de-mediadores-na-inscricao",
+      "modalityCode": null,
+      "modalityId": null,
+      "moment": "AT_ENROLLMENT",
+      "name": "Certificado do curso de Formação de Mediadores Pedagógicos em EaD ou do MOOC Mediação pedagógica no Moodle",
+      "order": 5,
+      "profileId": null,
+      "required": false,
+      "requiredWhen": null,
+      "reusesRequirementId": null
+    },
+    "motivo": "o edital o aceita já na inscrição; sem este item, não havia onde enviá-lo"
+  },
+  {
+    "elemento": "documentRequirements/key=certificado-do-curso-de-formacao-de-mediadores-pedagogicos-em-ead-ou-do-mooc-mediacao-pedagogica-no-/reusesRequirementId",
+    "de": null,
+    "valor": "5f0c1e7a-2b64-4d1c-9a53-7e2f8c4b6d10",
+    "motivo": "o que foi enviado na inscrição não se pede de novo"
+  },
+  {
+    "elemento": "documentRequirements/key=certificado-do-curso-de-formacao-de-mediadores-pedagogicos-em-ead-ou-do-mooc-mediacao-pedagogica-no-/requiredWhen",
+    "de": "Aos candidatos selecionados que não apresentarem o certificado no momento da inscrição",
+    "valor": null,
+    "motivo": "o GPS sabe quem apresentou na inscrição, e a condição deixa de ser lida por todos"
+  }
+]

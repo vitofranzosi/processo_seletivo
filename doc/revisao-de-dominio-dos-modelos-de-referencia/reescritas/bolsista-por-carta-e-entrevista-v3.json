@@ -1,0 +1,14 @@
+[
+  {
+    "elemento": "callVenue",
+    "de": null,
+    "valor": "GPS",
+    "motivo": "os textos dizem que a convocação sai na página do processo seletivo"
+  },
+  {
+    "elemento": "profiles/*/callAttendance",
+    "de": null,
+    "valor": "STATED_IN_CALL",
+    "motivo": "«o bolsista receberá as orientações para envio de documentação»"
+  }
+]

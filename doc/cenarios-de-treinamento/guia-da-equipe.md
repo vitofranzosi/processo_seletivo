@@ -82,7 +82,7 @@ quem cobre o quê:
 
 | Frente | Por que a pessoa está nela | Cenário | Identidade |
 |---|---|---|---|
-| Conduzir o certame | preside a comissão do Processo | C04 a C12, C14 a C23 | `treino.presidencia` |
+| Conduzir o certame | preside a comissão do Processo | C04 a C12, C14 a C25 | `treino.presidencia` |
 | Avaliar uma Etapa | membro alocado à Etapa | C05, C18, C19 | `treino.avaliacao1`, `treino.avaliacao2` (C18, C19) |
 | Conferir os documentos da convocação | membro **alocado à conferência** — sem presidir | C12 | `treino.avaliacao2` |
 | Receber os documentos para formalizar | **designada** para o Edital, sem integrar a comissão | C16 (designada), C17 (a designar) | `treino.formalizacao` |
@@ -825,6 +825,54 @@ definitivo…* passa a **Requerem sua ação** do Publicador.
 
 **Atenção:** a mesma da agenda do C22. **Validade:** 4 dias — no fim do prazo de recurso, o definitivo
 deixa de esperar.
+
+## C24 — Convocação com entrega pessoal
+
+**Objetivo:** ver o que o GPS diz a quem entrega os documentos no balcão, e registrar o que chegou.
+
+**Você começa com:** o Edital `SIM24`, que manda atender **pessoalmente**, na Secretaria Acadêmica, e 3
+convocados com diploma e comprovante de residência a entregar:
+
+| Convocado | Situação |
+|---|---|
+| 01 | nenhum recebimento registrado |
+| 02 | tudo recebido |
+| 03 | falta o comprovante de residência, com o motivo escrito |
+
+**Quem faz:** candidato (portal) → presidência (`treino.presidencia`).
+
+**Seu desafio:**
+
+1. Como candidato 01 (código no mailpit), leia a convocação. Diga **onde**, **quando** e **o que
+   levar**. Repare que não há onde enviar arquivo.
+2. Como candidatos 02 e 03, compare: um lê que não falta nada; o outro, o que falta e por quê.
+3. Como `treino.presidencia`, abra a convocação do Edital `SIM24/2026` e, na relação, a página
+   do 01. Use **Registrar recebimento**: desmarque um documento e escreva o que faltou.
+4. Na página do 03, use **Mudar o recebimento**: ele trouxe o que faltava.
+5. Registre o aceite do 02.
+
+**Resultado esperado:** a página de cada um muda com o registro, e o aceite passa sem arquivo nenhum.
+
+**Atenção:** o registro é **opcional**. Sem ele, o aceite também passa, e o GPS não cobra ninguém.
+
+**Validade:** 30 dias.
+
+## C25 — Convocação sem nada a fazer
+
+**Objetivo:** ver a convocação de quem só precisa esperar.
+
+**Você começa com:** o Edital `SIM25`, que diz que valem os documentos da inscrição, e 3 convocados.
+
+**Quem faz:** candidato (portal) → presidência (`treino.presidencia`).
+
+**Seu desafio:**
+
+1. Como candidato 01, leia a convocação e confirme: ninguém pede documento, ida nem confirmação.
+2. Como `treino.presidencia`, registre o aceite dos três.
+
+**Resultado esperado:** três aceites. O GPS não deixa registrar *não atendimento*: não havia o que atender.
+
+**Validade:** 30 dias.
 
 ---
 

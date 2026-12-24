@@ -17,6 +17,10 @@ from datetime import timedelta
 
 from django.utils import timezone
 
+from processo_seletivo.publicacoes.domain.vocabulario_da_regra import (
+    ATENDE_PESSOALMENTE,
+    NADA_A_FAZER,
+)
 from processo_seletivo.treinamento import construcao as c
 from processo_seletivo.treinamento.construcao import (
     AVALIACAO_1,
@@ -101,11 +105,20 @@ NOTAS_DA_CONVOCACAO = (
 
 
 def _edital_de_notas(
-    m, *, inscritos, reservada=(), encerrar=True, janela="declarada", documentos=None
+    m,
+    *,
+    inscritos,
+    reservada=(),
+    encerrar=True,
+    janela="declarada",
+    documentos=None,
+    perfis=None,
+    eventos=(),
 ):
     m.criar()
     m.elaborar(
-        perfis=c.perfil_de_notas(janela=janela),
+        perfis=perfis or c.perfil_de_notas(janela=janela),
+        eventos_a_mais=eventos,
         inicio=m.agora - timedelta(days=10),
         duracao_dias=40,
         documentos=c.documentos_de_notas() if documentos is None else documentos,
@@ -179,8 +192,12 @@ def montar_c05(m):
         )
 
 
-def _ate_o_resultado(m, notas, *, natureza="PRELIMINAR", janela="declarada", documentos=None):
-    inscricoes = _edital_de_notas(m, inscritos=len(notas), janela=janela, documentos=documentos)
+def _ate_o_resultado(
+    m, notas, *, natureza="PRELIMINAR", janela="declarada", documentos=None, **do_edital
+):
+    inscricoes = _edital_de_notas(
+        m, inscritos=len(notas), janela=janela, documentos=documentos, **do_edital
+    )
     m.constituir_comissao(alocar_em=(ETAPA_PROVA, ETAPA_TITULOS, ETAPA_DOCUMENTAL))
     _avaliar_as_pontuadas(m, inscricoes, notas)
     ato = m.emitir_ordem()
@@ -217,8 +234,8 @@ def montar_c09(m):
     _ate_o_resultado(m, NOTAS_DA_CONVOCACAO, natureza="DEFINITIVA", janela="negada")
 
 
-def _ate_a_apuracao(m, notas, *, habilitadas=None, documentos=None):
-    inscricoes = _ate_o_resultado(m, notas, documentos=documentos)
+def _ate_a_apuracao(m, notas, *, habilitadas=None, documentos=None, **do_edital):
+    inscricoes = _ate_o_resultado(m, notas, documentos=documentos, **do_edital)
     habilitadas = inscricoes if habilitadas is None else habilitadas
     m.avaliar(
         ETAPA_DOCUMENTAL,
@@ -321,6 +338,34 @@ def montar_c16(m):
 def montar_c17(m):
     """Designar: a pessoa do setor só habilitada, sem designação (FR-6723)."""
     _aptas_para_formalizacao(m)
+
+
+def montar_c24(m):
+    """Entrega pessoal: um convocado sem registro, um recebido e um com documento a levar (217)."""
+    inscricoes = _ate_a_apuracao(
+        m,
+        NOTAS_DA_CONVOCACAO,
+        perfis=c.que_atendem(c.perfil_de_notas(), ATENDE_PESSOALMENTE, evento=c.EVENTO_ATENDIMENTO),
+        eventos=(c.evento_do_atendimento(m.agora, m.agora + timedelta(days=30)),),
+    )
+    _, segunda, terceira = _convocar_e_comunicar(m, inscricoes[:3])
+    m.receber(segunda, 2)
+    m.receber(
+        terceira,
+        3,
+        faltou={c.DOC_RESIDENCIA: "Comprovante com mais de três meses: traga um recente."},
+    )
+
+
+def montar_c25(m):
+    """Nada a fazer: três convocados que o Edital não manda enviar nem levar nada (217)."""
+    inscricoes = _ate_a_apuracao(
+        m,
+        NOTAS_DA_CONVOCACAO,
+        documentos=c.documentos_da_formalizacao(),
+        perfis=c.que_atendem(c.perfil_de_notas(), NADA_A_FAZER),
+    )
+    _convocar_e_comunicar(m, inscricoes[:3])
 
 
 # Quem declara a cota PPP no cenário de sorteio: três dos dez, de modo que a relação da cota tenha
@@ -1400,6 +1445,56 @@ CENARIOS = (
             "A agenda aparece publicada no dia da carga, com a verificação marcada para a "
             "véspera, como no C22.",
         ),
+    ),
+    Cenario(
+        codigo="C24",
+        nome="Convocação com entrega pessoal",
+        objetivo=(
+            "Ler a convocação de quem entrega os documentos no local, e registrar o recebimento "
+            "de quem compareceu."
+        ),
+        tipo_de_selecao=_SELECAO,
+        metodo="Notas (prova + títulos)",
+        estado_inicial=(
+            "3 convocados comunicados, com diploma e residência a entregar pessoalmente: 01 sem "
+            "registro; 02 com tudo recebido; 03 com a residência a levar de novo."
+        ),
+        precondicoes=(
+            "O Edital declara a entrega pessoal e o Evento dela, com o local.",
+            "O registro do recebimento é opcional.",
+        ),
+        papeis=(f"Presidência ({PRESIDENCIA})", "Candidato (portal)"),
+        proxima_acao=(
+            "Candidatos 01, 02 e 03: ler a página da convocação; Presidência: registrar o "
+            "recebimento do 01 e o que o 03 trouxe, e o aceite do 02."
+        ),
+        resultado_esperado=(
+            "A página de cada um diz o que falta ou que está recebido; nenhum campo de envio."
+        ),
+        dependencias=("Correio do ambiente para o código de acesso do candidato.",),
+        montar=montar_c24,
+        validade_dias=30,
+    ),
+    Cenario(
+        codigo="C25",
+        nome="Convocação sem nada a fazer",
+        objetivo=(
+            "Ler a convocação de quem não precisa enviar nem levar nada, e registrar o aceite."
+        ),
+        tipo_de_selecao=_SELECAO,
+        metodo="Notas (prova + títulos)",
+        estado_inicial="3 convocados comunicados; nenhum documento pedido na convocação.",
+        precondicoes=(
+            "O Edital declara que valem os documentos da inscrição, e que não há nada a fazer.",
+        ),
+        papeis=(f"Presidência ({PRESIDENCIA})", "Candidato (portal)"),
+        proxima_acao=(
+            "Candidato 01: ler a página da convocação; Presidência: registrar o aceite dos três."
+        ),
+        resultado_esperado="Três aceites; a página diz ao candidato que não falta nada dele.",
+        dependencias=("Correio do ambiente para o código de acesso do candidato.",),
+        montar=montar_c25,
+        validade_dias=30,
     ),
 )
 
