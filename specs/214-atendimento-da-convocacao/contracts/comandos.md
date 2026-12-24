@@ -4,11 +4,13 @@ Nenhuma permissão nova: cada gesto continua com a base de comissão que já exi
 
 ## Convocar (`convocar_titulares`, `convocar_e_comunicar`, correção)
 
-Parâmetro novo, opcional: `orientacao`, com os seis valores. Entra na carga da idempotência e no resumo do texto conferido.
+Parâmetro novo, opcional: `orientacao`, com o tipo e os seis valores. Entra na carga da idempotência e no resumo do texto conferido.
 
 | Recusa | Quando | Código |
 |---|---|---|
-| 422, campo `o_que_fazer` | outro campo preenchido sem ele | `orientacao_sem_o_que_fazer` |
+| 422, campo `o_que_fazer` | *Por outro canal* sem ele | `orientacao_sem_o_que_fazer` |
+| 422, campo `tipo` | campo preenchido sem tipo, ou com *Nada a fazer* | `orientacao_sem_tipo` |
+| 422, campo `tipo` | *Nada a fazer* com pedido pelo GPS ou para regularizar | `nada_a_fazer_com_pedido` |
 | 422, campo `inicio` | início depois do vencimento | `orientacao_inicio_depois_do_prazo` |
 | 422, no campo | texto acima do limite | `orientacao_longa_demais` |
 | 409 | o texto mudou desde a conferência | a de hoje |

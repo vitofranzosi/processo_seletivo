@@ -514,7 +514,8 @@ Cada caso aponta o requisito que o rege. Os casos com letra são cenários da va
 
 #### B. O acompanhamento
 
-- **FR-3730**: Quando a chamada vigente pede documento, a ação do bloco *"O que fazer"* MUST vir da
+- **FR-3730** *(revista pela `214` em 2026-12-23, na Entrega A2, que vigora com a implementação dela: o acréscimo está ao
+  fim desta alínea)*: Quando a chamada vigente pede documento, a ação do bloco *"O que fazer"* MUST vir da
   projeção, pela primeira linha que se aplicar:
 
   | # | Quando | Ação principal | Link principal |
@@ -530,6 +531,11 @@ Cada caso aponta o requisito que o rege. Os casos com letra são cenários da va
   O prazo, o aviso de prazo não iniciado e a consequência continuam vindo da FR-1176 e da FR-1177 da
   `063`, revistas. Na linha 2, o Requerimento *na convocação* não enviado entra no que ficou sem
   envio, sem link (FR-3725, linha 3a).
+
+  **Acréscimo da `214`.** Nas linhas 2 a 5, a ação principal passa a ser o **título da página da convocação** (FR-11821 da
+  `214`): na 4, as tarefas, sem *"Você ainda precisa"*; na 5, *"Aguardar a análise da comissão"*, *"Aguardar o resultado"* ou
+  *"Nada obrigatório a enviar"*; na 3, *"Aguardar o resultado"*; na 2, *"Nada mais a enviar por aqui"*. As frases da tabela
+  nas linhas 2, 3 e 5 continuam, logo abaixo dela. Os links não mudam.
 - **FR-3731**: Com documento pedido na chamada e o Requerimento *enviado*, aberta ou não a chamada, o
   bloco *"O que fazer"* MUST mostrar a linha secundária *"✓ Requerimento de Matrícula enviado."*, com o
   link *"Conferir o Requerimento de Matrícula enviado"* (FR-1097 da `059`), abaixo da ação principal e

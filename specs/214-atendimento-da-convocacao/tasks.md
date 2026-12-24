@@ -66,6 +66,22 @@ espera o merge da `211` (FR-11895). Testes são exigidos pela Constituição (Pr
 
 **Ponto de verificação**: a Entrega A vai sozinha.
 
+## Fase 2b — O próximo passo (US1 e US4, P1) — Entrega A2 *(emenda de 23/12/2026)*
+
+**Objetivo**: o título do bloco é a ação da pessoa. **Teste independente**: a matriz, lendo só título, passos e *o que vem depois*.
+
+- [x] T025 [P] [US1] `tests/unit/portal/test_atendimento.py`: o título, *o que vem depois* e o nome dos passos em cada situação, os
+  só condicionais, e sem informação com e sem canal e com e sem prazo correndo (FR-11816 a FR-11820, SC-5610).
+- [x] T026 [US1] `ps/convocacao/domain/o_que_fazer.py`: os títulos do contrato, puros, na forma longa e na curta, para página,
+  acompanhamento e e-mail (FR-11816, FR-11819).
+- [x] T027 [US1] `ps/portal/atendimento.py`, `_o_que_fazer.html`, `_onde_voce_esta.html` e `portal.css`: rótulo, título, *o que vem
+  depois*, com quem está cada passo (FR-11817, FR-11818, FR-11820, UX-3409).
+- [x] T028 [US1] `ps/portal/situacao.py` e a lista: o mesmo título (FR-11821); emendas da `121` e da `154`.
+- [x] T029 [US1] `tests/navegador/test_jornada_do_atendimento.py`: a matriz de novo, a 320, 375, 768 e 1280 px; situação, ordem e
+  envio sem mudança (FR-11822).
+
+**Ponto de verificação**: a Entrega A2 vai sozinha.
+
 ## Fase 3 — O aviso automático (US2, P1) — PR 2, Entrega B
 
 **Objetivo**: um e-mail por convocado, sem gesto a mais. **Teste independente**: publicar, despachar e contar; repetir e
@@ -137,6 +153,12 @@ campo digitado, quatro textos iguais.
 - [ ] T067 [US3] Teste que compara o texto na página, na relação, no PDF e no e-mail (SC-5603).
 - [ ] T068 ◆ [US3] `ps/convocacao/domain/resposta.py`: a condição da orientação; os testes da `211` continuam verdes e ganham o
   caso, com *já satisfez tudo* preservado (FR-11879, CA-F7, SC-5609, D-011).
+- [ ] T073 ◆ [US3] O tipo: coluna, restrições e recusas em `ps/convocacao/models.py` e `convocar.py`; o parcial do formulário com
+  o tipo sem marca, e *Nada a fazer* ausente quando algo é pedido; `tests/integration/convocacao/test_orientacao.py` (FR-11871,
+  FR-11881, FR-11883, FR-11884, CA-F9, CA-F10).
+- [ ] T074 ◆ [US3] `ps/convocacao/domain/resposta.py` e `desfechos_cabiveis.py`: a situação *nada a atender*, fora do lote e
+  recusada um a um (FR-11882, CA-F9).
+- [ ] T075 [US3] *Nada a fazer* na página, no acompanhamento, no e-mail e na relação; M-24 a M-30 (FR-11881, SC-5610).
 - [ ] T069 [US3] E2E-2, E2E-4 e E2E-10; as células M-04 a M-06 e M-15 a M-18.
 
 ## Fase 6 — A correção inteira (US6, P2)
@@ -164,6 +186,10 @@ campo digitado, quatro textos iguais.
 - [ ] T086 A SC-5607, com cinco pessoas. É do usuário.
 
 ## Dependências
+
+*(Emenda de 23/12/2026)* A `211` está na `main`: a T002 é o primeiro passo, e o que tem ◆ está liberado depois dela. A Fase 2b vem
+antes da 3: `T026 → T027 → T028 → T029`, e a T032 usa a T026. Na Fase 5, `T061 → T073 → T074 → T075`. A FR-11885 não tem tarefa
+aqui: quem a cumpre é a `217`.
 
 ```text
 T001 → T004 → T005 → Fase 2 → PR 1

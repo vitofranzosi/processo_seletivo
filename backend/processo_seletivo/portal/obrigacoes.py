@@ -797,8 +797,17 @@ class Obrigacoes:
         registrado; `aberta` já exclui o vencido, o Processo encerrado e o desfecho. A condição nova
         é a última: **só com providência pendente** — quem já fez tudo não tem o que deixar de
         atender (achado 20 do estudo). O cartão do prazo não depende disto (FR-6208).
+
+        **Nem quando tudo o que falta é condicional** (214, FR-11819): a página diz que quem não
+        está no caso não precisa enviar, e o não atendimento dessa pessoa é recusado, porque quem
+        diz se o documento era devido é a comissão (211, FR-11507).
         """
-        return self.aberta and bool(self.prazo) and self.providencia_pendente
+        return (
+            self.aberta
+            and bool(self.prazo)
+            and self.providencia_pendente
+            and not self.so_condicional
+        )
 
     @property
     def pede_documento_obrigatorio(self):
@@ -819,11 +828,47 @@ class Obrigacoes:
         )
 
     @property
-    def resumo_do_que_falta(self):
-        """*"Você ainda precisa ‹tarefas›."*, ou a frase de conclusão sem tarefa (FR-3862)."""
+    def so_condicional(self):
+        """Tudo o que falta só é devido a quem está na condição publicada (214, FR-11819).
+
+        Com motivo da comissão, ou a corrigir, deixou de ser *"se for o seu caso"*: ela já disse que
+        é. O Requerimento não tem condição.
+        """
+        tarefas = self.tarefas_de_documento
+        return (
+            self.aberta
+            and bool(tarefas)
+            and not self.totais["requerimento"]
+            and all(item.lido.condicional and not item.com_motivo for item in tarefas)
+        )
+
+    @property
+    def nome_do_passo(self):
+        """A ação do título em forma curta, para o segundo passo (214, FR-11818)."""
         if not self.aberta:
             return ""
-        return frase_das_tarefas(self.totais) or self.frase_de_conclusao
+        return o_que_fazer.nome_do_passo(**self._do_que_fazer(), so_condicional=self.so_condicional)
+
+    @property
+    def titulo_do_que_falta(self):
+        """*"Corrigir 1 documento e enviar 2 documentos"*, ou vazio sem tarefa (FR-3862 da `121`,
+        revista pela FR-11816 da `214`): o que falta é o título, e não uma frase abaixo dele.
+
+        Só com a chamada aberta: encerrada, *"Enviar 1 documento"* mandaria fazer o que não cabe
+        mais.
+        """
+        if not self.aberta:
+            return ""
+        return o_que_fazer.titulo_das_tarefas(
+            **self._do_que_fazer(), so_condicional=self.so_condicional
+        )
+
+    def _do_que_fazer(self):
+        return {
+            "a_corrigir": self.totais["a_corrigir"],
+            "a_enviar": self.totais["a_enviar"],
+            "requerimento": self.totais["requerimento"],
+        }
 
     @property
     def acao(self):
@@ -1048,19 +1093,9 @@ def obrigacoes_da_convocacao(
     return replace(base, tarefas=tarefas, **extras)
 
 
-def frase_das_tarefas(totais):
-    """*"Você ainda precisa corrigir 1 documento, enviar 2 documentos e preencher…"*"""
-    partes = o_que_fazer.tarefas(
-        a_corrigir=totais["a_corrigir"],
-        a_enviar=totais["a_enviar"],
-        requerimento=totais["requerimento"],
-    )
-    return f"Você ainda precisa {partes}." if partes else ""
-
-
 def _aberta(base, tarefas, totais, prazo, prazo_nao_iniciado):
     opcionais = base.opcionais_a_enviar
-    extras = {"frase_de_estado": frase_das_tarefas(totais) or NADA_POR_ENQUANTO}
+    extras = {"frase_de_estado": base.titulo_do_que_falta or NADA_POR_ENQUANTO}
     if not tarefas:
         extras["frase_de_conclusao"] = (
             FRASE_DA_CONFERENCIA_TERMINADA if base.conferencia_terminada else FRASE_DE_CONCLUSAO

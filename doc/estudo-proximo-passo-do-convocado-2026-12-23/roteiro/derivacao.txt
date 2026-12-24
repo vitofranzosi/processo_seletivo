@@ -1,0 +1,48 @@
+
+bolsista-por-carta-e-entrevista
+  o convocado atende: a comissão diz
+  documentos pedidos na convocação: 0 sempre, 0 se for o caso
+  de None a None
+  onde: —
+  busca por 'comparec': nada
+  Eventos com local: 0 de 5
+
+cadastro-de-reserva-por-titulos-com-reserva-de-vagas
+  o convocado atende: a comissão diz
+  documentos pedidos na convocação: 0 sempre, 1 se for o caso
+  de None a None
+  onde: —
+  busca por 'comparec': nada
+  Eventos com local: 0 de 13
+
+chamada-publica-por-sorteio
+  o convocado atende: pessoalmente
+  documentos pedidos na convocação: 8 sempre, 3 se for o caso
+  de 2027-07-26 07:00:00-03:00 a 2027-07-30 18:00:00-03:00
+  onde: Secretaria Acadêmica do Cefor. R. Barão de Mauá, 30 – Jucutuquara, Vitória – ES, Cep. 29.040-860. Tel.: (27) 3198-0903
+  busca por 'comparec': [' realização da entrega de documentos deverão comparecer']
+  Eventos com local: 7 de 7
+
+ingresso-por-sorteio-com-reserva
+  o convocado atende: nada a fazer
+  documentos pedidos na convocação: 0 sempre, 1 se for o caso
+  de None a None
+  onde: —
+  busca por 'comparec': ['ma Acadêmico do Ifes, não sendo necessário o comparecimento']
+  Eventos com local: 0 de 17
+
+ingresso-por-sorteio-sem-reserva
+  o convocado atende: nada a fazer
+  documentos pedidos na convocação: 0 sempre, 0 se for o caso
+  de None a None
+  onde: —
+  busca por 'comparec': ['ma Acadêmico do Ifes, não sendo necessário o comparecimento']
+  Eventos com local: 0 de 15
+
+ingresso-por-titulos-com-reserva
+  o convocado atende: nada a fazer
+  documentos pedidos na convocação: 0 sempre, 0 se for o caso
+  de None a None
+  onde: —
+  busca por 'comparec': ['ma Acadêmico do Ifes, não sendo necessário o comparecimento']
+  Eventos com local: 0 de 13

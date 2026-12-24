@@ -2665,6 +2665,13 @@ def acompanhamento(request, inscricao_id):
                     status_do_processo=(
                         registro.edital.processo.status if chamada is not None else ""
                     ),
+                    # Só sem documento pedido o canal muda o que a pessoa lê: perguntar, ou ir ao
+                    # Edital (214, FR-11820). Nos demais, a unidade não é lida.
+                    canal=(
+                        identificacao.da_unidade(registro.edital.institution_scope).canal()
+                        if chamada is not None and obrigacoes_da_convocacao is None
+                        else ""
+                    ),
                 ),
                 inscricao_publicada=_inscricao_publicada(registro),
                 # **O passo que falta numa Etapa restrita** (171, FR-7300): derivado aqui, sobre o
@@ -3322,6 +3329,7 @@ def convocacao(request, inscricao_id):
         politica=politica,
         requerimento=requerimento,
         status_do_processo=status_do_processo,
+        canal=atendimento,
     )
     selecao = _selecao(versao)
     return render(
@@ -3404,7 +3412,15 @@ def _publicacao_no_gps(chamada, da_convocacao):
 
 
 def _atendimento(
-    registro, versao, da_convocacao, *, projecao, politica, requerimento, status_do_processo
+    registro,
+    versao,
+    da_convocacao,
+    *,
+    projecao,
+    politica,
+    requerimento,
+    status_do_processo,
+    canal="",
 ):
     """O atendimento da convocação vigente, ou `None` sem ela (214): a mesma leitura para a página e
     para o acompanhamento, sobre o que as duas já leram (FR-11812)."""
@@ -3423,6 +3439,7 @@ def _atendimento(
         status_do_processo=status_do_processo,
         conteudo=versao.content,
         rotulo_do_desfecho=_rotulo_do_desfecho(desfecho),
+        canal=canal,
     )
 
 

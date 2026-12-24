@@ -12,10 +12,14 @@ Cada célula é um caso de teste de tela. As quatro perguntas valem para todas.
 | Nada, com orientação | M-04: orientação | não existe | M-05 | M-06 |
 | Só Requerimento | M-07: *Preencher o Requerimento* | M-08: *Nada a fazer agora* | M-09 | M-10 |
 | Documentos | M-11: tarefas contadas | M-12: *Nada a fazer agora*, com o que está com a comissão, conferido ou só opcional | M-13 | M-14 |
+| *Nada a fazer* *(emenda)* | M-24: *Você não precisa fazer nada*, sem ação nem consequência | não existe | M-25: o mesmo título, sem dizer que o prazo terminou | M-26 |
+| Documentos só condicionais *(emenda)* | M-27: *se for o seu caso* | M-28 | M-29 | M-30 |
 | Documentos e orientação | M-15: tarefa e orientação | M-16: só a orientação; *Sua parte* em curso | M-17 | M-18 |
 
 E mais: M-19, prazo não iniciado, sem e com orientação; M-20, sem vencimento; M-21, convocação corrigida; M-22, Processo encerrado; M-23,
 renúncia à espera.
+
+*(Emenda de 23/12/2026)* Em toda célula, o título do bloco é a ação da pessoa, e o segundo passo tem o mesmo nome (SC-5610).
 
 ## Critérios funcionais
 
@@ -28,6 +32,8 @@ renúncia à espera.
 | CA-F5 | Início depois do prazo é recusado no campo, com o digitado preservado | FR-11875 |
 | CA-F6 | A orientação de uma convocação gravada não muda por nenhum caminho, nem no banco | FR-11874 |
 | CA-F7 | Quem tem orientação e nada enviou fica fora do lote do não atendimento | FR-11879 |
+| CA-F9 | *Nada a fazer* é recusado com pedido pelo GPS e na regularização; com ele, o não atendimento é recusado | FR-11881, FR-11882 |
+| CA-F10 | O ato não dispensa o envio que o Edital pede | FR-11883 |
 | CA-F8 | Prazo, vencimento, ocupação e desfecho não mudam por nada desta feature | FR-11890 |
 
 ## Critérios de comunicação

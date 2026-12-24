@@ -6,6 +6,10 @@
 
 **Status**: Aprovada pelo usuário em 23/12/2026. **Entrega A implementada**, com a [verificação](verificacao.md), menos a
 leitura comum com a `211` (FR-11807). As entregas B e C esperam a integração dela (FR-11895).
+**Emendada no mesmo dia**, por decisão do usuário sobre o
+[estudo do próximo passo](../../doc/estudo-proximo-passo-do-convocado-2026-12-23.md): nasce a **Entrega A2**, já implementada,
+e a C ganha o tipo de atendimento. A `211` já está na `main`: A2, B e C podem começar. A forma de atender declarada no Edital é da
+[`217`](../217-comunicacao-e-atendimento-da-convocacao/spec.md), depois delas.
 
 **Input**: a [auditoria do atendimento à convocação](../../doc/auditoria-atendimento-da-convocacao-2026-12-23.md)
 e as diretrizes do usuário de 23/12/2026, que aprovam as Entregas A, B e C.
@@ -57,6 +61,7 @@ Por mensagem individual, a relação publicada no GPS é informativa e não gera
 - **A correção dos modelos de Edital**: frente própria, com o caso reproduzido em
   [modelos e o atendimento](../../doc/modelos-e-o-atendimento-da-convocacao-2026-12-23.md).
 - **Mudar de onde o prazo corre, ou calcular dias úteis**: decisões da `019` que continuam.
+- **O Edital declarar como se atende, e fechar o envio na entrega pessoal**: são da `217`.
 
 ---
 
@@ -80,6 +85,12 @@ Resolvidas pela investigação, sem precisar do usuário:
 - Q: O que o GPS já sabe? → A: o que se envia por ele, o prazo, e o local e o início do Evento do Cronograma que
   deu o prazo. Só o resto é perguntado.
 - Q: Um aviso por ato ou um por pessoa? → A: **Um por pessoa** (D-005), como na agenda da Etapa.
+
+### Session 2026-12-23, depois do estudo do próximo passo
+
+- Q: O bloco diz a ação ou manda ao Edital? → A: **A ação**, sempre que alguma fonte a disser (FR-11816).
+- Q: A comissão pode dizer que não há nada a fazer? → A: **Sim**, por escolha explícita (FR-11881).
+- Q: O tipo de atendimento é perguntado? → A: **Sim**, no ato, até o Edital o declarar (D-015). Revê a D-004.
 
 ---
 
@@ -312,6 +323,30 @@ pessoa recebe um e-mail que diz qual informação vale agora.
   recusa no cartão, frases de conclusão) MUST continuar. As contagens continuam, nos passos.
 - **FR-11815**: A página MUST NOT ganhar consulta que cresça com o número de documentos ou de convocações.
 
+### A2. O próximo passo *(acrescida em 23/12/2026)*
+
+- **FR-11816**: O título do bloco *"o que fazer"* MUST ser a **ação** da pessoa, sob o rótulo *"Seu próximo passo"*, e não um
+  título genérico. MUST sair do que o GPS sabe, pela tabela dos [contratos](contracts/telas.md#o-título-do-próximo-passo).
+- **FR-11817**: O bloco MUST dizer **o que vem depois**: quem age, onde aparece o resultado e, quando a ação é pelo GPS, como
+  a pessoa verá que a parte dela terminou.
+- **FR-11818**: O segundo passo de *"Onde você está"* MUST ter o nome da ação, e o terceiro, *"Análise pela comissão"*. O
+  estado do passo em curso ou futuro MUST dizer com quem ele está: com você ou com a comissão. A FR-11805 continua valendo.
+- **FR-11819**: Quando tudo o que falta é condicional, o título MUST dizer *"se for o seu caso"*, e o bloco MUST dizer que quem
+  não está no caso não precisa enviar. A consequência de não atender MUST NOT aparecer: o não atendimento dessa pessoa é
+  recusado pela `211`.
+- **FR-11820**: *(Emendada em 23/12/2026, depois de o usuário ver a tela.)* Sem pedido por esta página e sem orientação da
+  comissão, **quando o Edital traz texto sobre convocação ou matrícula**, o próximo passo MUST ser lê-lo: o título é *"Ver no
+  Edital se há algo a fazer"*, o trecho vem logo abaixo, a matrícula primeiro, e o contato vem depois, para dúvida. **Quando o
+  Edital não traz texto nenhum**, a página MUST dizer que não tem a orientação e MUST mandar perguntar à equipe, com o contato;
+  sem canal cadastrado, o próximo passo é ler o Edital. Quem fala com a equipe MUST ver o protocolo escrito. Com prazo
+  correndo, a página MUST lembrá-lo. Substitui a linha 8 da FR-11801 no texto e na ação.
+  *Redação anterior: "Sem pedido pelo GPS e sem orientação, a página MUST dizer que a orientação não está ali, MUST mandar perguntar à equipe de seleção, com o contato, e MUST avisar que o prazo corre, quando corre. O trecho e o link do Edital continuam. Sem canal de atendimento cadastrado, o próximo passo é ler o Edital. Substitui a linha 8 da FR-11801 no texto e na ação."*
+- **FR-11821**: O acompanhamento MUST mostrar o mesmo título. *"Minhas inscrições"* MAY mostrar só ele e o prazo.
+- **FR-11822**: A troca de texto MUST NOT mudar situação, ordem das linhas da FR-11801 nem envio.
+- **FR-11823**: *(Acrescida em 23/12/2026.)* O texto ao candidato, no portal, no e-mail e na relação publicada, MUST NOT usar
+  a sigla *GPS*, que ele não conhece. O sistema é *"por aqui"* ou *"esta página"*, e o que se faz fora dele, *"por outro meio"*. Vale
+  para as Entregas A2, B e C e para a `217`. A marca no topo do portal não muda aqui.
+
 ### B. O aviso da convocação publicada
 
 - **FR-11830**: Toda convocação comunicada **por publicação** MUST gerar um aviso por e-mail à pessoa, sem ação a
@@ -366,9 +401,13 @@ pessoa recebe um e-mail que diz qual informação vale agora.
 
 - **FR-11870**: O que se faz pelo GPS MUST ser escrito pelo sistema, a partir dos documentos e do Requerimento que a
   convocação pede. A comissão MUST NOT ser perguntada sobre isso.
-- **FR-11871**: Ao convocar, a comissão MAY informar o que se faz **fora** do GPS, em cinco campos: o que fazer;
-  onde; quando (início e horário de atendimento); o que levar; outras instruções. Nenhum MUST ser obrigatório para
-  convocar. Havendo qualquer um, *o que fazer* MUST ser informado.
+- **FR-11871**: *(Emendada em 23/12/2026, depois do estudo do próximo passo.)* Ao convocar, a comissão MAY dizer como a pessoa atende **fora** do GPS, com um **tipo** e os
+  campos dele. Os tipos são: *Pessoalmente*, *Por outro canal* e *Nada a fazer*. Os campos são os de antes: o que fazer; onde;
+  quando (início e horário de atendimento); o que levar; outras instruções. Nenhum MUST ser obrigatório para convocar. *O que
+  fazer* é uma frase curta, que vira o título do próximo passo: em *Por outro canal*, MUST ser informado; em *Pessoalmente*, a falta dele usa o título do sistema.
+  *Redação anterior: "Ao convocar, a comissão MAY informar o que se faz fora do GPS, em cinco campos: o que fazer; onde;
+  quando (início e horário de atendimento); o que levar; outras instruções. Nenhum MUST ser obrigatório para convocar.
+  Havendo qualquer um, o que fazer MUST ser informado."*
 - **FR-11872**: Quando o prazo vier de um Evento do Cronograma, o local e o início MUST vir preenchidos dele, com a
   origem dita, e MUST poder ser mudados; mudados, a conferência MUST dizer que diferem do Cronograma publicado. O fim MUST ser sempre o vencimento, e MUST NOT ser perguntado.
 - **FR-11873**: Havendo orientação anterior no mesmo Perfil do Edital, a tela MUST oferecê-la como ponto de partida,
@@ -388,6 +427,17 @@ pessoa recebe um e-mail que diz qual informação vale agora.
   lerá e avisar que ele não terá local nem horário. MUST NOT impedir.
 - **FR-11879**: Em convocação com orientação, quem nada enviou pelo GPS MUST ser lido pela gestão como *não dá para
   saber se atendeu*, e MUST ficar fora do lote do não atendimento. É ponto compartilhado com a `211`.
+- **FR-11881**: *Nada a fazer* MUST ser escolha explícita, sem campo nenhum. MUST ser recusado quando a convocação pede
+  documento ou Requerimento pelo GPS, e na chamada para regularizar. A página MUST dizer que a pessoa não precisa fazer nada,
+  por quê e o que vem depois, sem ação principal, consequência de não atender nem prazo em destaque.
+- **FR-11882**: Em convocação com *Nada a fazer*, o não atendimento MUST ser recusado, em lote e um a um: nada havia a
+  atender. É ponto compartilhado com a `211`.
+- **FR-11883**: Com documento pedido pelo GPS, *Pessoalmente* e *Por outro canal* MUST ser ditos como algo **além** do envio, na
+  conferência e na página. O ato MUST NOT dispensar o envio, porque o documento oficial do Edital o afirma.
+- **FR-11884**: O tipo e os campos da última convocação do mesmo Perfil MUST vir como ponto de partida, com a origem dita e sem
+  as datas, como na FR-11873. *Nada a fazer* também, e a conferência MUST mostrá-lo antes de confirmar.
+- **FR-11885**: Quando o Edital declarar a forma de atender (`217`), ela MUST prevalecer, e o tipo MUST NOT ser perguntado,
+  salvo quando o Edital remeter a resposta a cada convocação.
 - **FR-11880**: Os textos MUST ter limite de tamanho, MUST ser escapados em todo lugar, e, nas telas, só endereço
   `http` ou `https` MUST virar link.
 
@@ -421,13 +471,15 @@ pessoa recebe um e-mail que diz qual informação vale agora.
   1 não tem endereço: ‹nome›."*
 - **UX-3407** — **A orientação começa pelo que o GPS já vai dizer**, e só então pergunta se há algo fora dele. Os
   campos ficam recolhidos até a comissão querer usá-los, e abertos quando vêm preenchidos.
+- **UX-3409** — **A ação é o maior texto do bloco**, e o rótulo *"Seu próximo passo"* vem acima dela, menor. Nas Entregas A2 e C,
+  a referência são os [protótipos do estudo](../../doc/estudo-proximo-passo-do-convocado-2026-12-23/prototipos/index.html).
 - **UX-3408** — **Os protótipos da auditoria são a referência** de ordem, hierarquia e tom:
   [comparação](../../doc/auditoria-atendimento-da-convocacao-2026-12-23/prototipos/index.html). O texto final é o dos
   [contratos](contracts/telas.md).
 
 ### Key Entities
 
-- **Orientação de atendimento** (nova): o que fazer fora do GPS, onde, quando, o que levar e outras instruções. É do
+- **Orientação de atendimento** (nova): o tipo, o que fazer fora do GPS, onde, quando, o que levar e outras instruções. É do
   ato de convocar, imutável, e a mesma para todas as pessoas dele.
 - **Aviso da convocação publicada** (origem nova do aviso da `066`): um por pessoa, ligado à convocação.
 - **Convocação** (existente, `019`): passa a citar a orientação do ato, quando há.
@@ -455,6 +507,9 @@ pessoa recebe um e-mail que diz qual informação vale agora.
   "Minhas atividades".
 - **SC-5609**: No cenário do Edital com entrega presencial, ninguém que recebeu orientação aparece no lote do não
   atendimento por não ter enviado nada pelo GPS.
+
+- **SC-5610**: Em todas as linhas da matriz de aceite, inclusive *Nada a fazer* e sem informação, o título do bloco é a ação da
+  pessoa, e o segundo passo tem o mesmo nome.
 
 ## O que esta spec revê nas anteriores
 
@@ -504,6 +559,9 @@ mesmas specs.
   e no quadro *"O que a pessoa recebe"* da proposta dela.
 
 ## Perguntas abertas
+
+**Da emenda de 23/12/2026:** na situação *parte feita*, o cartão do prazo continua com *"faltam 5 dias"* ao lado de *"Não falta nada
+seu"*, por decisão da `154` (FR-6208). As duas leituras a frio estranharam. Proponho tirar só a contagem; a decisão é do usuário.
 
 Nenhuma bloqueia esta spec. As três sobre os modelos de Edital (entrega presencial, redação da regularização e ficha
 do bolsista) estão em [modelos e o atendimento](../../doc/modelos-e-o-atendimento-da-convocacao-2026-12-23.md), seção 7.

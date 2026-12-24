@@ -1,3 +1,34 @@
+# Verificação
+
+## Entrega A2, o próximo passo
+
+*23/12/2026. [Antes e depois](capturas/a2-resumo-computador.jpg), no navegador, contra PostgreSQL, com dados fictícios.*
+
+| Situação | Celular |
+|---|---|
+| Nada pedido pelo GPS | [ver](capturas/a2-externo-375.jpg) |
+| Só o Requerimento | [ver](capturas/a2-B-375.jpg) |
+| Documentos, um a corrigir | [ver](capturas/a2-F-375.jpg) |
+| Parte da pessoa feita | [ver](capturas/a2-B2-375.jpg) |
+
+- **Suíte inteira**, em duas metades sobre o código final: 27.526 passaram, 30 foram pulados e 2 falharam. As duas falhas são de
+  `test_jornada_do_video.py`, que a A2 não toca, por espera de 5 segundos com a máquina carregada; o arquivo, rodado sozinho, passou.
+- **Navegador**, em 11 situações, a 320, 375, 768 e 1280 px: sem rolagem lateral, e a ação na primeira tela do celular.
+- **Revisão do código** antes do commit: três defeitos de texto, corrigidos com teste. O acompanhamento mandava ler um trecho que
+  só existe na página; quem só tinha documento condicional lia a dispensa e a advertência juntas; e a página pedia um número de
+  inscrição que não mostrava.
+
+**O que mudou em relação ao desenho:**
+
+- **Encerrada a convocação, o segundo passo é um nome** (*Envio dos documentos*), e não um verbo, que convidaria a enviar.
+- **Com a conferência terminada, o título é *Aguardar o resultado***: *aguardar a análise* contradiria a frase logo abaixo.
+- **O protocolo vai escrito** na frase que diz o que informar à equipe.
+- **Ler o Edital vem antes de perguntar**, quando ele traz texto sobre convocação ou matrícula. O usuário viu a tela: ela mandava
+  perguntar o que o trecho, logo abaixo, já respondia. Isso alcançaria todos os convocados em três dos seis modelos.
+- **A sigla GPS saiu do que o candidato lê**, também a pedido do usuário (FR-11823).
+
+**Não conferido:** leitor de tela, zoom de 200% e a compreensão por pessoas (T086).
+
 # Verificação da Entrega A
 
 *23/12/2026. Navegador de verdade, contra PostgreSQL, com dados fictícios. O curso aparece como "Perfil" porque é o nome do

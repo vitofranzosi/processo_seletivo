@@ -141,15 +141,14 @@ def referencia_nativa(numero, instante):
     """
     local = _local(instante)
     return (
-        f"página pública da seleção no GPS, {local:%d/%m/%Y} às {local:%H}h{local:%M} — "
-        f"{titulo(numero)}"
+        f"página pública da seleção, {local:%d/%m/%Y} às {local:%H}h{local:%M} — {titulo(numero)}"
     )
 
 
 def canal_da_divulgacao(forma, referencia):
     """Como a convocação oficial foi feita, na frase que a relação informativa diz (FR-5705)."""
     if forma == FORMA_POR_PUBLICACAO:
-        return f"publicada em {referencia}" if referencia else "publicada fora do GPS"
+        return f"publicada em {referencia}" if referencia else "publicada em outro lugar"
     if forma == FORMA_POR_MENSAGEM_INDIVIDUAL:
         return "por mensagem individual"
     return "comunicada por outro caminho"

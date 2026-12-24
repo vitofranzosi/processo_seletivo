@@ -340,6 +340,9 @@ Cada caso abaixo é requisito, e entra na verificação como os `FR-`.
   o prazo não encerrado **e** providência pendente do candidato (FR-6200 e FR-6201). Sem providência
   pendente, nenhuma frase de consequência MUST aparecer, nem na convocação nem no acompanhamento. É
   a FR-1177 da `063`, revista.
+
+  **Acréscimo da `214` (2026-12-23, Entrega A2).** Também MUST NOT aparecer quando toda a providência pendente é documento
+  condicional ainda não apresentado (FR-11819 da `214`): o não atendimento dessa pessoa é recusado pela `211`.
 - **FR-6210**: A ressalva da FR-3864 da `121` (*"Esta convocação ainda não é a matrícula…"* ou
   *"…ainda não é o resultado…"*) MUST continuar em todo estado aberto, com ou sem providência
   pendente: ela não é frase de consequência.

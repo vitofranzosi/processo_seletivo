@@ -46,5 +46,16 @@ implementação dela"* e a redação anterior preservada ao fim da alínea. Ante
 | `125` | FR-3991, FR-3992 | Os campos da orientação entram na lista. A frase fica junto do rótulo de cada um; o bloco que os recolhe esconde o campo e a frase juntos, nunca só a frase. |
 | `125` | FR-3997 | A correção que muda a orientação passa pela mesma conferência que a que tem complemento digitado. |
 
+### Entrega A2 *(23/12/2026)*
+
+| Spec | Requisito | Redação nova |
+|---|---|---|
+| `121` | FR-3862 | O que falta é o título do bloco, e não uma frase abaixo dele. |
+| `118` | FR-3730 | No acompanhamento, a ação é o título da página; as frases vêm abaixo. |
+| `063` | FR-1178 | Na convocação em aberto, o título no lugar de *"Nada por enquanto"*. |
+| `154` | FR-6209 | Sem consequência quando tudo o que falta é condicional. |
+
+As quatro já estão nas specs de origem. Fica para a Entrega C a FR-3864 da `121`: a consequência não aparece em *Nada a fazer*.
+
 **Ponto compartilhado com a `211`.** A regra da FR-11879 acrescenta uma condição à situação da resposta dela. A emenda se
 escreve na spec da `211`, já mergeada, na mesma tarefa.
