@@ -44,6 +44,12 @@ consolidação. Nenhum código, migration ou tela foi alterado. Situação das d
 > J (FR-6700 a FR-6708, UX-700 a UX-702) e os critérios em SC-2200 a SC-2204. A D-006 da `153` previa
 > esta mudança, e a FR-6111 da `153` foi revista no arquivo dela.
 
+> **Revisão de 24/12/2026 — a organização do pacote (`220`).** Por ordem do usuário, sobre a auditoria da
+> formalização do mesmo dia. Mudam as pastas, os nomes dos arquivos, o `manifesto.csv`, que vira dois arquivos, e
+> o nome do pacote. Foram revistas a FR-3677, a FR-3686, a FR-3687, a FR-3712 e a FR-3713, com a redação anterior
+> preservada em cada uma. Onde o resto desta spec diz *manifesto*, leem-se os dois arquivos da FR-12294 da `220`.
+> Conjunto, acesso, verificação, registro e trilha não mudam.
+
 **A revisão da FR-069 da `009` e da FR-3606 da `115` está aprovada, e não aplicada.** Ela se aplica
 aos dois arquivos na T002, primeira tarefa da implementação (D-016).
 
@@ -523,6 +529,8 @@ injetar uma exceção na geração e simular o tempo-limite.
 - **FR-3677**: *Visualizar* MUST ser a ação primária, `inline`, sem cache, com a cópia verificada da
   FR-053a da `009`. *Baixar* MUST ser secundária e individual, com o nome `‹protocolo›-‹requisito›.pdf`
   normalizado pela FR-3712, nunca o nome enviado.
+  *Revista pela `220` em 24/12/2026:* o nome do download individual passa a ser `‹Nome› - ‹documento›.pdf`
+  (FR-12284 da `220`). Continua normalizado, e nunca o nome enviado.
 - **FR-3678**: Edital sem definição, ou sem documento definido aplicável, MUST mostrar os aptos e dizer
   por quê não há documento, sem oferecer exportação.
 - **FR-3679**: A página MUST mostrar o **histórico de exportações** do Edital no alcance do ator, com:
@@ -578,6 +586,14 @@ injetar uma exceção na geração e simular o tempo-limite.
   Os nomes seguem a FR-3712. As datas das entradas MUST ser as do envio. O arquivo baixado MUST se
   chamar `formalizacao-‹edital›-‹AAAAMMDD-HHMM›.zip`, ou `…-parcial.zip` quando parcial, sem dado
   pessoal.
+
+  *Revista pela `220` em 24/12/2026:*
+  - a pasta da pessoa fica dentro da pasta do Perfil, quando o Edital tem mais de um (FR-12280 e FR-12281 da
+    `220`);
+  - no lugar do `manifesto.csv`, a raiz tem a relação de pessoas e documentos e a conferência técnica (FR-12294
+    da `220`);
+  - o nome ganha o começo do identificador da exportação, `formalizacao-‹edital›-‹AAAAMMDD-HHMM›-‹exportação›.zip`,
+    porque dois pacotes do mesmo minuto saíam iguais (FR-12300 da `220`).
 - **FR-3687**: O manifesto MUST ter:
   - **um cabeçalho**: Edital, alcance, versão da definição, instante, autor, identificador da
     exportação e **resultado**, com *"N de M pessoas incluídas"*;
@@ -587,6 +603,11 @@ injetar uma exceção na geração e simular o tempo-limite.
   
   Ele MUST NOT ter CPF, contato, modalidade, nome original do arquivo nem motivo da conferência. A
   codificação segue a FR-3713.
+
+  *Revista pela `220` em 24/12/2026:* o manifesto se divide em dois. A **relação** leva o que serve ao trabalho,
+  com um cabeçalho curto e o resultado (FR-12295 da `220`); a **conferência técnica** leva o cabeçalho inteiro, os
+  caminhos, o SHA-256 e os identificadores (FR-12297 da `220`). As linhas são as mesmas, incluídas e não
+  incluídas, e as proibições acima valem para os dois.
 - **FR-3688**: O pacote MUST ser montado num temporário **sem nome no sistema de arquivos**, legível só
   pelo processo. Ele MUST deixar de existir ao fim da resposta, na desconexão do cliente, na exceção ou
   na morte do processo. MUST NOT existir URL, cópia, cache ou link para ele depois. É servido como
@@ -739,9 +760,21 @@ injetar uma exceção na geração e simular o tempo-limite.
     do identificador do requisito.
   
   O manifesto registra o caminho final.
+
+  *Revista pela `220` em 24/12/2026:*
+  - o caminho passa a ser `‹Perfil›/‹Nome› (‹protocolo›)/‹Nome› - ‹documento›.pdf`, com o nível do Perfil só quando
+    o Edital tem mais de um (FR-12280 a FR-12284 da `220`);
+  - o documento entra pelo nome publicado, e não pela chave;
+  - o caminho inteiro tem no máximo 160 caracteres (FR-12292 da `220`);
+  - pastas de Perfil podem colidir, e recebem `-2`, `-3`… (FR-12283 da `220`).
+
+  As normalizações, o teto de 80 por componente e a regra das colisões entre arquivos continuam valendo.
 - **FR-3713**: O `manifesto.csv` MUST ser UTF-8 com BOM, RFC 4180. Toda célula que comece com `=`, `+`,
   `-`, `@`, tabulação ou retorno MUST ser prefixada com apóstrofo, contra injeção de fórmula ao abrir
   em planilha.
+  *Revista pela `220` em 24/12/2026:* a regra vale para os dois arquivos que substituem o manifesto, e o separador
+  passa a ser **ponto e vírgula**: com a vírgula da RFC 4180, o Excel em português abre tudo numa coluna, o que foi
+  testado (FR-12298 da `220`). As aspas continuam as da RFC.
 
 #### I. Limites e compatibilidade
 
@@ -1155,6 +1188,7 @@ isso:
 
 - os nomes vêm só de valores do sistema, normalizados, sem o nome enviado pelo candidato;
 - todo caminho tem exatamente um nível;
+  *(revisto pela `220` em 24/12/2026: até dois, Perfil e pessoa)*
 - colisões recebem sufixo determinístico;
 - células com caractere de fórmula são neutralizadas (FR-3712, FR-3713).
 

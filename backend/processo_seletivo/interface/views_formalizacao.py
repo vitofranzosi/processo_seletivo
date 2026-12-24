@@ -507,7 +507,7 @@ def documento(request, edital_id, inscricao_id, origem, objeto_id):
         copia,
         content_type="application/pdf",
         as_attachment=baixar,
-        filename=caminhos.nome_do_download_individual(pessoa.protocolo, item.chave),
+        filename=caminhos.nome_do_download_individual(pessoa.nome, item.nome),
     )
     if not baixar:
         # Emoldurável só pela própria origem: o arquivo abre ao lado da lista, como na conferência
