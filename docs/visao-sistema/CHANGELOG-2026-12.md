@@ -1083,3 +1083,15 @@ Descrita depois do merge do #717, sobre a `main` em `adcd4773`. Não há migrati
 - **Novidades:** a nota da 211 passou a citar o #717 e a dizer que os nomes e o texto se conferem antes. É a mesma mudança para quem opera, no mesmo dia, e não uma nota nova.
 - **Não implementado:** a tabela compacta e a matriz de decisões da [auditoria do lote](../../doc/auditoria-nao-atendimento-em-lote-2026-12-23.md), que esperam as decisões da seção 7 dela.
 - Rótulos e frases foram conferidos no código; a tela do produto não foi aberta nesta atualização.
+
+# Atualização de 23/12/2026 da Visão do Sistema: o quadro do atendimento à convocação (216, #719)
+
+Descrita sobre a branch da 216, antes do merge do #719. Não há migration.
+
+- **Seção nova, `#quadro-do-atendimento`**, depois da 143: os cinco grupos, o sinal de cada documento, os filtros, a lista do que falta acima de sete itens e a página de cada pessoa (`#pagina-da-pessoa-convocada`), que substitui o cartão. O selo é *Parcial*: falta a validação com pessoas.
+- **A conferência do não atendimento em lote** passa a ser descrita como página própria, na mesma âncora de antes.
+- Corrigidos os trechos que falavam do cartão da chamada, do título *Chamadas praticadas* e da seção *Não atendimento de quem não enviou nada*: o roteiro, a tabela dos gestos, a correção da convocação, a seção da 143, a tabela por papel, a condução dos documentos, o conceito de desfecho, a renúncia, o catálogo de capacidades, a Maturidade e a lacuna do último envio. As duas pendências da 143 que a 216 resolveu saíram da lista do que ficou aberto.
+- **155:** o impedimento por pessoa chamada diz quantas são e a situação do prazo.
+- **As Novidades ganharam uma nota**, a do quadro.
+- **Pendente:** a SC-5909 e a SC-5910, com pessoas. Os números da Maturidade não foram recontados.
+- As telas foram vistas no navegador na verificação da 216, com 100 convocados (`specs/216-quadro-do-atendimento/verificacao.md`).
