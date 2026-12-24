@@ -120,7 +120,12 @@ def test_o_aceito_e_so_do_que_a_comissao_conferiu():
         if situacao in (nomes.INCLUIDO, *nomes.QUE_EXCLUEM):
             continue
         assert q.sinal(documento(1, situacao)).marca != "✓"
-    assert len(set(q.LEGENDA)) == 7
+    # O oitavo é o do Requerimento de Matrícula, que a comissão não confere (221, UX-3752).
+    declarado = documento(1, origem=nomes.ORIGEM_REQUERIMENTO)
+    declarado.gerado = True
+    assert q.sinal(declarado) is q.DECLARADO
+    assert q.DECLARADO.marca != "✓"
+    assert len(set(q.LEGENDA)) == 8
 
 
 def test_a_busca_atravessa_os_grupos_e_diz_a_situacao():
