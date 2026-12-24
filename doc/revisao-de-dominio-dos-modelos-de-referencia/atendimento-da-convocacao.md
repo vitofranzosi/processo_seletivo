@@ -116,7 +116,8 @@ da mesma Modalidade. Passam a ser nomeados no texto da verificação, como nos e
 Funai ou o comprovante de residência em comunidade indígena.
 
 - No modelo de títulos, a declaração vem sem quem a assina: a extração do 154/2025 não guarda essa parte.
-- **Fica em aberto:** o formulário de inscrição continua sem campo próprio para os dois. Quem conduz precisa dizer por onde recebê-los.
+- **Decisão do usuário, em 24/12/2026: o formulário de inscrição fica sem campo próprio para os dois.** A alternativa recusada era um
+  documento opcional da Modalidade PPI, com a instrução de que é exigido do candidato indígena. Quem usa o modelo diz por onde os recebe.
 
 ## Se a resposta for outra
 
