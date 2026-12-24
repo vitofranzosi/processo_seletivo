@@ -633,6 +633,9 @@ details.fundamento-do-ato p{margin:.25rem 0 0;font-size:.9375rem;color:var(--tex
 .requisito.completo .marca{background:var(--sucesso);border-color:var(--sucesso);
   color:var(--branco)}
 .requisito .instrucao{color:var(--texto-fraco);font-size:.9375rem;margin:0 0 .5rem}
+/* A instrução vem do Edital, e o motivo, da comissão: os dois trazem endereço longo, sem espaço. Sem
+   a quebra, um link da Receita alargava a lista, e a convocação rolava de lado no celular. */
+.requisito>p,.requisito .instrucao{overflow-wrap:anywhere}
 .requisito .arquivo{display:flex;align-items:baseline;gap:.4rem;flex-wrap:wrap;
   margin:.5rem 0 0;padding:.5rem .65rem;border-radius:4px;background:var(--sucesso-fundo);
   overflow-wrap:anywhere}
