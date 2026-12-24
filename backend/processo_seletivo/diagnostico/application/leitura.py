@@ -24,8 +24,34 @@ def ultima(conjunto):
     return ExecucaoDoDiagnostico.objects.filter(conjunto=conjunto).order_by("-iniciada_em").first()
 
 
+NUNCA_EXECUTADA = (
+    "Ainda não foi executada neste ambiente: esta verificação só roda na verificação completa."
+)
+
+
 def _vencido(resultado, agora):
-    return datetime.fromisoformat(resultado["vale_ate"]) < agora
+    return bool(resultado["vale_ate"]) and datetime.fromisoformat(resultado["vale_ate"]) < agora
+
+
+def _nunca_executada(verificacao):
+    """A verificação do catálogo sem resultado em execução nenhuma (223, FR-12518).
+
+    Só acontece antes da primeira verificação completa: a contínua não roda as três verificações
+    pesadas. **Ausente, ela não pesava no veredito** — e a leitura dizia "pronto" de um ambiente
+    em que a integridade dos documentos guardados, que é crítica, nunca tinha sido conferida.
+    Entra como "não verificado", sem instante, e a consolidação decide o resto.
+    """
+    return {
+        **executar._resultado(
+            verificacao,
+            nomes.NAO_VERIFICADO,
+            NUNCA_EXECUTADA,
+            verificado_em=timezone.now(),
+            duracao_ms=0,
+        ),
+        "verificado_em": None,
+        "vale_ate": None,
+    }
 
 
 def _com_a_validade(resultado, agora):
@@ -54,11 +80,13 @@ def consolidada(*, agora=None):
         for resultado in execucao.resultados:
             mais_recente[resultado["codigo"]] = resultado
     # Na ordem do catálogo, e só o que o catálogo ainda conhece: um registro antigo pode citar uma
-    # verificação que deixou de existir.
+    # verificação que deixou de existir. A que o catálogo tem e nenhuma execução rodou entra como
+    # "não verificado": a leitura traz sempre o catálogo inteiro.
     resultados = [
         _com_a_validade(mais_recente[v.codigo], agora)
-        for v in catalogo.VERIFICACOES
         if v.codigo in mais_recente
+        else _nunca_executada(v)
+        for v in catalogo.VERIFICACOES
     ]
     conclusao, capacidades = executar.consolidar(resultados)
     referencia = max(execucoes, key=lambda e: e.iniciada_em)

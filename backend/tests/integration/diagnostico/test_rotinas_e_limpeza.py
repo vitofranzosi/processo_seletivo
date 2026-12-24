@@ -134,13 +134,19 @@ def banco(settings):
     return str(settings.DATABASES["default"]["NAME"])
 
 
-def test_a_limpeza_roda_as_quatro_partes_e_registra(banco):
-    """FR-12439."""
+def test_a_limpeza_roda_as_cinco_partes_e_registra(banco):
+    """FR-12439; a quinta é a das mensagens de teste da 223 (FR-12560)."""
     saida_padrao = StringIO()
     call_command("limpar_registros_expirados", "--banco", banco, stdout=saida_padrao)
     registro = _registro(nomes.ROTINA_LIMPEZA)
     assert registro.desfecho == nomes.SUCESSO
-    for parte in ("sessões expiradas", "pedidos de código", "reservas de entrada", "diagnósticos"):
+    for parte in (
+        "sessões expiradas",
+        "pedidos de código",
+        "reservas de entrada",
+        "diagnósticos",
+        "mensagens de teste",
+    ):
         assert parte in registro.resumo
     assert "Limpeza: removidos:" in saida_padrao.getvalue()
 
@@ -222,3 +228,27 @@ def test_a_limpeza_apaga_os_diagnosticos_antigos_e_preserva_os_dois_mais_recente
     restantes = set(ExecucaoDoDiagnostico.objects.values_list("id", flat=True))
     assert restantes == {e.id for e in recentes} | {completas[1].id, completas[2].id}
     assert not restantes & {e.id for e in antigas}
+
+
+def test_a_limpeza_apaga_as_mensagens_de_teste_antigas_e_deixa_a_trilha(banco):
+    """223, FR-12560: 90 dias, como o registro das execuções; os eventos da trilha ficam."""
+    from processo_seletivo.auditoria.models import RegistroAuditoria
+    from processo_seletivo.diagnostico.application import mensagem_de_teste
+    from processo_seletivo.diagnostico.domain import degraus
+    from processo_seletivo.diagnostico.models import MensagemDeTeste
+    from tests.fixtures.diagnostico import administradora, ator_de, gravar_mensagem
+
+    ines = administradora()
+    antigas = [gravar_mensagem(ines, ha=timedelta(days=dias)) for dias in (91, 200)]
+    recentes = [gravar_mensagem(ines, ha=timedelta(days=dias)) for dias in (89, 0)]
+    mensagem_de_teste.informar_recebimento(ator_de(ines), recentes[1].id, degraus.CAIXA_DE_ENTRADA)
+    eventos = RegistroAuditoria.objects.count()
+    assert eventos == 1
+
+    saida_padrao = StringIO()
+    call_command("limpar_registros_expirados", "--banco", banco, stdout=saida_padrao)
+
+    assert set(MensagemDeTeste.objects.values_list("id", flat=True)) == {m.id for m in recentes}
+    assert not MensagemDeTeste.objects.filter(id__in=[m.id for m in antigas]).exists()
+    assert "2 mensagens de teste antigas" in saida_padrao.getvalue()
+    assert RegistroAuditoria.objects.count() == eventos, "a trilha não é tocada pela limpeza"

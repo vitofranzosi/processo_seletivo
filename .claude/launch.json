@@ -893,6 +893,16 @@
       ],
       "port": 8204,
       "url": "http://localhost:8204"
+    },
+    {
+      "name": "diagnostico-223",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "cd backend && LC_ALL=pt_BR.UTF-8 DJANGO_SETTINGS_MODULE=config.settings.development DB_NAME=ps_223_demo DB_USER=$USER DB_RUNTIME_USER=$USER INTERFACE_SELETOR_IDENTIDADE=false GESTAO_PROVEDOR_INSTITUCIONAL=tests.homologacao.provedor.ProvedorDeHomologacao DJANGO_EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend EMAIL_HOST=127.0.0.1 EMAIL_PORT=8225 EMAIL_USE_TLS=false DEFAULT_FROM_EMAIL=selecao@exemplo.test ARQUIVOS_CANDIDATOS_RAIZ=/tmp/ps-223-arquivos uv run python manage.py runserver 8223"
+      ],
+      "port": 8223,
+      "url": "http://localhost:8223"
     }
   ]
 }

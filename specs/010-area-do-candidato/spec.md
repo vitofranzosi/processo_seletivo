@@ -576,8 +576,8 @@ remover o antigo e corrigir o nome.
   técnico no servidor.
 - **FR-084** *(revisada pela `019` em 2026-09-12, pela `066` em 2026-10-09,
   pela `134` em 2026-11-08, pela `156` em 2026-11-11, pela `167` em 2026-11-14, pela `182` em
-  2026-11-26, pela `190` em 2026-12-15, pela `208` em 2026-12-22, pela `214` em 2026-12-23 e pela `223` em
-  2026-12-24, com vigência na implementação de
+  2026-11-26, pela `190` em 2026-12-15, pela `208` em 2026-12-22, pela `214` em 2026-12-23 e
+  pela `223` em 2026-12-24, com vigência na implementação de
   cada uma — as redações anteriores estão ao fim desta alínea)*: Além do desafio, o sistema envia mensagem em exatamente
   **treze** situações, todas nominais: a
   confirmação do envio da inscrição, endereçada à credencial que praticou o ato; o aviso de que um

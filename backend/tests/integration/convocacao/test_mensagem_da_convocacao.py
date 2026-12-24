@@ -470,10 +470,12 @@ def test_o_envio_da_convocacao_continua_em_comunicar():
         modulos_que_enviam,
     )
 
-    # Onze desde a `214` (o aviso da convocação publicada, que sai pelo despacho da `066`), dez
+    # Doze desde a `223` (a mensagem de teste do ambiente, que não é da convocação nem vai a
+    # candidato: sai do módulo próprio do diagnóstico), onze desde a `214` (o aviso da convocação
+    # publicada, que sai pelo despacho da `066`), dez
     # desde a `208` (o recibo da renúncia e o aviso dela sem efeito), oito desde a `190` (o
     # cancelamento pela titular), sete desde a `182` (a abertura do caso de CPF coincidente), e seis
     # antes; a da `156` ainda não tem código.
-    assert len(SITUACOES) == 11
+    assert len(SITUACOES) == 12
     assert modulos_que_enviam() <= MODULOS_DAS_SITUACOES
     assert modulo_do_envio.__name__.endswith("convocacao.application.comunicar")

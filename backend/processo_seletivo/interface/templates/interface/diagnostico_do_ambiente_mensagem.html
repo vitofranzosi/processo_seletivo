@@ -1,0 +1,46 @@
+{% extends "interface/base.html" %}{% load estaticos %}
+{% block titulo %}Enviar mensagem de teste — Diagnóstico do ambiente{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/telas/diagnostico-do-ambiente.css' %}">{% endblock %}
+{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} <a href="{% url 'interface:diagnostico-do-ambiente' %}">{{ navegacao.secao_atual }}</a> › <span aria-current="page">Mensagem de teste</span></nav>{% endblock %}
+{% block conteudo %}
+{% comment %}
+A confirmação da mensagem de teste (223, contracts/mensagem-de-teste.md, UX-3807).
+
+A consequência vem antes do botão, e o caminho de volta fica ao lado dele. Não há campo: o
+destinatário é o e-mail da entrada institucional de quem pede, e nada digitado aqui o trocaria. O
+caso de uso confere tudo de novo ao enviar; quando algo impede o envio, a página diz por quê e não
+oferece o botão.
+{% endcomment %}
+<h1>Enviar mensagem de teste</h1>
+<p class="sub">Uma mensagem sai pelo correio do sistema para a sua caixa institucional. Ela prova que o servidor de correio aceita o envio.</p>
+
+{% if erro %}<p class="erro" role="alert" tabindex="-1" autofocus><strong>Não é possível enviar:</strong> {{ erro.detail }}</p>{% endif %}
+
+<section aria-labelledby="consequencia-titulo" class="consequencias">
+  <h2 id="consequencia-titulo">O que vai acontecer</h2>
+  <dl class="identificacao-do-ambiente">
+    <div><dt>Destinatário</dt><dd>{% if destinatario %}{{ destinatario }}. Não se envia a outro endereço.{% else %}nenhum endereço na sua entrada institucional{% endif %}</dd></div>
+    <div><dt>Remetente</dt><dd>{{ remetente|default:"não configurado" }}</dd></div>
+    <div><dt>Assunto</dt><dd>{{ assunto }}</dd></div>
+    <div><dt>Limite</dt><dd>{{ limite }} mensagens de teste por hora, para todo o sistema. {% if restam == 1 %}Resta 1{% else %}Restam {{ restam }}{% endif %}.</dd></div>
+  </dl>
+  <ul>
+    <li>Nenhum candidato recebe nada, e nenhum Edital é tocado.</li>
+    <li>O teste fica no histórico do diagnóstico e na trilha de auditoria, com o seu nome e o resultado.</li>
+    <li>Aceita pelo servidor não é entregue. Depois de receber a mensagem, volte e informe o recebimento.</li>
+    <li>O teste vale por {{ validade_em_dias }} dias.</li>
+  </ul>
+</section>
+
+{% if pode_enviar %}
+<form method="post" class="confirmar">
+  {% csrf_token %}
+  <p class="salvar">
+    <button type="submit" class="botao">Enviar a mensagem de teste</button>
+    <a class="acao" href="{% url 'interface:diagnostico-do-ambiente' %}">Voltar sem enviar</a>
+  </p>
+</form>
+{% else %}
+<p class="salvar"><a class="acao" href="{% url 'interface:diagnostico-do-ambiente' %}">Voltar ao diagnóstico</a></p>
+{% endif %}
+{% endblock %}

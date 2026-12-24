@@ -48,11 +48,7 @@ def concluir(itens) -> Conclusao:
     if criticas_em_falha:
         return Conclusao(nomes.COMPROMETIDO, tuple(criticas_em_falha))
 
-    criticas_sem_evidencia = [
-        codigo
-        for codigo, criticidade, situacao in aplicaveis
-        if criticidade == nomes.CRITICA and situacao in SEM_EVIDENCIA
-    ]
+    criticas_sem_evidencia = _criticas_sem_evidencia(aplicaveis)
     if criticas_sem_evidencia:
         return Conclusao(nomes.NAO_COMPROVADO, tuple(criticas_sem_evidencia))
 
@@ -66,6 +62,31 @@ def concluir(itens) -> Conclusao:
         return Conclusao(nomes.PRONTO_COM_RESSALVAS, tuple(ressalvas))
 
     return Conclusao(nomes.PRONTO, ())
+
+
+def _criticas_sem_evidencia(aplicaveis) -> list:
+    return [
+        codigo
+        for codigo, criticidade, situacao in aplicaveis
+        if criticidade == nomes.CRITICA and situacao in SEM_EVIDENCIA
+    ]
+
+
+def encobertas(itens) -> tuple:
+    """As críticas sem evidência que um veredito "comprometido" deixa de nomear (223, FR-12512).
+
+    Com uma crítica em falha, o veredito é "comprometido" e `pesam` traz só as falhas: é o que o
+    determina. Mas quem corrige a falha precisa saber o que vem depois dela — o ambiente passaria a
+    "não comprovado" por estas. A página as nomeia **depois** das falhas, e pede a lista aqui, com
+    o mesmo predicado da regra, para não refazer a conta na tela (FR-12452).
+
+    Fora de "comprometido" devolve vazio: em "não comprovado" elas já são o `pesam`.
+    """
+    conclusao = concluir(itens)
+    if conclusao.veredito != nomes.COMPROMETIDO:
+        return ()
+    aplicaveis = [item for item in itens if item[2] != nomes.NAO_SE_APLICA]
+    return tuple(_criticas_sem_evidencia(aplicaveis))
 
 
 def capacidades(itens, dependencias) -> list:

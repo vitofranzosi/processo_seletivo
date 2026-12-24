@@ -32,6 +32,11 @@ confirma o cancelamento é o desafio, que a norma já excetua. A data da revisã
 **A `208` acrescentou a décima e a décima primeira, no mesmo módulo.** O recibo da renúncia à vaga e
 o aviso de renúncia sem efeito vão a toda credencial da conta, como o de cancelamento, e a data da
 revisão está declarada ao lado da dele.
+
+**A `223` acrescentou a décima terceira, e é a única que não é comunicação com candidato.** A
+mensagem de teste do ambiente vai só à caixa institucional de quem a pediu, pela página do
+diagnóstico, fora da fila dos avisos. Tem módulo próprio, em `diagnostico/application/`, que
+nenhuma verificação importa, e a data da revisão está declarada nele.
 """
 
 import io
@@ -48,6 +53,7 @@ from processo_seletivo.avisos.application.despacho import (
 )
 from processo_seletivo.coincidencias.application.notificacoes import REVISAO_DA_FR_084_PELA_182
 from processo_seletivo.convocacao.application.comunicar import REVISAO_DA_FR_084
+from processo_seletivo.diagnostico.application.mensagem_de_teste import REVISAO_DA_FR_084_PELA_223
 from processo_seletivo.inscricoes.application.mensagem import (
     REVISAO_DA_FR_084_PELA_187,
     REVISAO_DA_FR_084_PELA_208,
@@ -78,6 +84,10 @@ SITUACOES = (
     ("inscricoes/application/mensagem.py", "o aviso de cancelamento da inscrição (190)"),
     ("inscricoes/application/mensagem.py", "o recibo da renúncia à vaga (208)"),
     ("inscricoes/application/mensagem.py", "o aviso de renúncia sem efeito (208)"),
+    (
+        "diagnostico/application/mensagem_de_teste.py",
+        "a mensagem de teste do ambiente, à caixa de quem a pediu (223)",
+    ),
 )
 
 #: Os módulos que podem pôr mensagem na fila: os das situações, sem repetição.
@@ -144,15 +154,18 @@ def test_a_varredura_le_o_codigo_e_nao_a_prosa(tmp_path):
     assert _nomes_do_codigo(envia) & REMETENTES
 
 
-def test_sao_onze_situacoes_no_codigo():
-    """Onze no código: as dez de antes e a da convocação publicada (214, FR-11847).
+def test_sao_doze_situacoes_no_codigo():
+    """Doze no código: as onze de antes e a mensagem de teste do ambiente (223, FR-12561).
 
     A quarta (`066`, `FR-1280`), a quinta (`134`), a da agenda (`167`) e a da convocação publicada
     saem do mesmo despacho: são quatro situações e um módulo. A sexta da norma, a da `156`, ainda
-    não tem código. A confirmação do envio, o aviso de cancelamento e as duas da renúncia saem do
-    mesmo módulo das inscrições.
+    não tem código: por isso a norma diz treze e a lista tem doze. A confirmação do envio, o aviso
+    de cancelamento e as duas da renúncia saem do mesmo módulo das inscrições. A mensagem de teste
+    tem módulo próprio, e é a única que não vai a candidato.
     """
-    assert len(SITUACOES) == 11
+    assert len(SITUACOES) == 12
+    diagnostico = [s for m, s in SITUACOES if m == "diagnostico/application/mensagem_de_teste.py"]
+    assert len(diagnostico) == 1 and "mensagem de teste" in diagnostico[0]
     assert "convocacao/application/comunicar.py" in MODULOS_DAS_SITUACOES
     despacho = [s for m, s in SITUACOES if m == "avisos/application/despacho.py"]
     assert len(despacho) == 4
@@ -300,3 +313,20 @@ def test_a_revisao_da_214_esta_na_norma_escrita():
     assert "aviso da convocação" in trecho
     assert "Redação anterior, da revisão da `208`" in trecho
     assert "**onze**" in trecho, "a redação da 208, preservada, dizia quantas admitia"
+
+
+@pytest.mark.skipif(not SPEC_DA_010.exists(), reason="a árvore de specs não está neste checkout")
+def test_a_revisao_da_223_esta_na_norma_escrita():
+    """A décima terceira só existe porque a FR-084 foi revisada antes do código (223, FR-12561).
+
+    **A redação da `214` fica**, como ficaram as anteriores: revisar é acrescentar por cima. E a
+    norma diz o que delimita a décima terceira — não é comunicação com candidato.
+    """
+    texto = SPEC_DA_010.read_text(encoding="utf-8")
+    trecho = texto[texto.index("- **FR-084**") : texto.index("- **FR-084a**")]
+    assert f"pela `223` em {REVISAO_DA_FR_084_PELA_223}" in trecho
+    assert "**treze**" in trecho, "a regra vigente precisa dizer quantas situações admite"
+    assert "mensagem de teste do ambiente" in trecho
+    assert "não é comunicação com candidato" in trecho
+    assert "Redação anterior, da revisão da `214`" in trecho
+    assert "**doze**" in trecho, "a redação da 214, preservada, dizia quantas admitia"

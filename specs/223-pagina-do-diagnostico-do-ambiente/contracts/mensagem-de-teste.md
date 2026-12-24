@@ -105,7 +105,14 @@ pessoa reconhecer qual teste é, e não confirma nada sozinha.
 | não respondeu no tempo | `nao-aceita` | `tempo-esgotado` | "Não aceita: o servidor não respondeu em 10 segundos." |
 | outro erro | `nao-aceita` | `outra` | "Não aceita: o envio falhou. O detalhe está no registro do servidor." |
 
-A resposta crua do servidor de correio vai só ao log, sem a senha (D-006, FR-12563).
+A resposta crua do servidor de correio **não é guardada nem escrita em lugar nenhum**: o log
+recebe a classe do erro, o ponto do código em que ele nasceu e, quando há, o código numérico da
+resposta (FR-12563).
+
+*Revisto na implementação, em 24/12/2026.* A primeira redação mandava a resposta crua ao log, sem a
+senha. A `222` fixou, depois, que nenhum log do diagnóstico leva a mensagem de uma exceção, porque
+ela repete a conta técnica e o endereço de quem ia receber; a mensagem de teste segue a mesma
+regra, que é a mais estrita das duas.
 
 ## 5. O recebimento
 

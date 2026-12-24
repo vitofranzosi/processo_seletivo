@@ -96,8 +96,13 @@ a fila, que tem verificação própria na `222`, e mostraria "pendente" em vez d
 
 **A classe, e não a mensagem do erro.** A resposta de um servidor de correio pode citar a conta
 técnica. O registro e a tela guardam a classe da recusa ("autenticação recusada", "remetente
-recusado", "tempo esgotado", "conexão recusada"), e o texto cru vai só ao log do servidor, sem a
-senha.
+recusado", "tempo esgotado", "conexão recusada"). **O texto cru não vai a lugar nenhum** — nem ao
+log, que recebe a classe do erro e o código numérico da resposta: é a regra que a `222` fixou para
+todo log do diagnóstico, e a implementação a seguiu no lugar da primeira redação desta decisão, que
+mandava o texto cru ao log.
+
+**O tempo-limite é por resposta do servidor.** Os 10 segundos são o tempo-limite do soquete, como o
+da verificação de conexão da `222`: valem para cada passo da conversa, e não para o envio inteiro.
 
 ## D-007 — O destinatário é lido da pessoa, e nunca da requisição
 

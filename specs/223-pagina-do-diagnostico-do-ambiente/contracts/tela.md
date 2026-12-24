@@ -77,7 +77,9 @@ Um bloco, com o papel de estado (UX-3800). O título é o veredito pelo nome da 
 - Com verificação crítica em falha, a última frase do bloco é "As N verificações operacionais não
   mudam esse resultado." (FR-12513)
 - Sem execução registrada: "Prontidão não comprovada", com "Nenhuma verificação foi registrada
-  neste ambiente. Peça a verificação completa." (FR-12514, UX-3813)
+  neste ambiente. O primeiro passo é “Verificar tudo agora”." (FR-12514, UX-3813). *Revisto na
+  implementação:* a primeira redação dizia "Peça a verificação completa", e nas telas da gestão
+  "peça" é de pedir a alguém com a permissão (`FR-486` da `032`); aqui é um botão da própria pessoa.
 - Fora de produção, logo abaixo: "Este ambiente não é de produção. O veredito não vale como
   prontidão de produção." (FR-12510)
 - Com o degrau três ou quatro em falha, logo abaixo: "Fora do veredito: [o degrau e a evidência]."
@@ -104,8 +106,14 @@ documentos; Avaliação e classificação; Geração de publicações; Convocaç
 Formalização; Recuperação de dados.
 
 Cada cartão: o nome; a situação, escrita — "Operacional", "Atenção", "Comprometida" ou "Não
-comprovada" —; e, fora de operacional, o "o que depende disso" da primeira verificação que a
-determina, como ligação para a linha dela, e "e mais N" quando houver outras (FR-12517).
+comprovada" —; e, fora de operacional, "Determinada por:" e o nome de **cada** verificação que a
+determina, cada um como ligação para a linha dela (FR-12517).
+
+*Revisto na implementação, em 24/12/2026.* A primeira redação mostrava o "o que depende disso" da
+primeira verificação e "e mais N". Na tela, o texto do catálogo é condicional — "com o certificado
+vencido, o navegador recusa o endereço" — e, num cartão "não comprovada", lia-se como se o
+certificado estivesse vencido. O nome da verificação não afirma nada além do que se sabe, e a
+`FR-12517` pede a ligação para a linha de cada uma, e não só da primeira.
 
 Logo abaixo, sempre (FR-12516): "A situação representa a evidência técnica disponível, e não a
 certificação de um fluxo funcional completo. Um certame inteiro se ensaia em homologação."

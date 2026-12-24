@@ -272,6 +272,13 @@ def prorrogacao():
     return render_prorrogacao_pdf(conteudos_dos_atos.prorrogacao())
 
 
+def diagnostico_do_ambiente():
+    """O relatório do diagnóstico do ambiente (223, FR-12556): o terceiro documento gerencial."""
+    from tests.unit.interface.test_diagramacao_do_diagnostico import exemplar
+
+    return exemplar()
+
+
 EXEMPLARES = (
     Exemplar("edital", pdfa.NIVEL_U, edital),
     Exemplar("retificacao", pdfa.NIVEL_U, retificacao),
@@ -289,4 +296,5 @@ EXEMPLARES = (
     Exemplar("retomada", pdfa.NIVEL_U, retomada),
     Exemplar("etapa", pdfa.NIVEL_U, etapa),
     Exemplar("prorrogacao", pdfa.NIVEL_U, prorrogacao),
+    Exemplar("diagnostico-do-ambiente", pdfa.NIVEL_A, diagnostico_do_ambiente),
 )

@@ -2129,6 +2129,33 @@ que o comando sair com `0` e o `/diagnostico` responder 200. Antes disso o monit
 o primeiro minuto, por falta de evidência, e ensinaria a operação a ignorá-lo. O `/health` continua
 sendo o endereço de disponibilidade, e é para ele que o monitor aponta desde o primeiro dia.
 
+**A página "Diagnóstico do ambiente"** (`223`) mostra o mesmo diagnóstico a quem administra a
+instituição, sem terminal: o veredito, as oito capacidades, cada verificação com o que depende
+dela, e as evidências da infraestrutura à parte. Ela fica na gestão, ao lado de "Unidades" e de
+"Assistente do Edital", só para o papel Administrador institucional e só pela entrada
+institucional. **Abrir a página não executa nada.** Depois do comando acima, peça a quem exerce o
+papel que faça, nesta ordem:
+
+1. abra a página e confira que o veredito e a versão são os que o comando imprimiu;
+2. peça "Verificar tudo agora" — é a mesma verificação completa, registrada com o nome da pessoa;
+3. abra "Enviar mensagem de teste", confira o destinatário (a caixa institucional dela, sem campo
+   para digitar outro) e envie. **É o primeiro envio real deste servidor**: o terceiro degrau, "aceita
+   pelo servidor", só se prova assim, porque nenhuma verificação envia mensagem;
+4. quando a mensagem chegar, volte e informe o recebimento — caixa de entrada, lixo eletrônico, ou
+   não chegou. Lixo eletrônico é atenção: confira o SPF e o DKIM do domínio do remetente (§16.4);
+5. baixe o relatório em PDF e **anexe-o ao checklist** de entrada em produção (Apêndice B).
+
+A mensagem de teste e o recebimento **não entram no veredito** nem no `/diagnostico`: dependem de
+um gesto de pessoa e valem por 7 dias. O limite é de 3 mensagens por hora, para o sistema inteiro.
+A caixa institucional não prova a entrega a outros provedores: o teste com caixa externa continua
+sendo o deste roteiro, pelo portal do candidato.
+
+**Antes do deploy da versão que traz a página**, liste quem tem o papel Administrador
+institucional: ele passa a ver o endereço dos servidores e o que está quebrado, a pedir a
+verificação, a enviar a mensagem de teste à própria caixa e a gerar o relatório. Se houver alguém,
+a ampliação precisa de autorização expressa, registrada com a data e os nomes, ou o papel é
+retirado antes — como na passagem do registro de Unidades, do assistente e dos Modelos de Edital.
+
 **Erro 500.** Não há rota que o provoque de propósito, e não se deve criar uma. O projeto também
 não tem `500.html`, então o Django responde o texto genérico "Server Error (500)", sem traceback,
 porque `DEBUG` é `False`. Um 500 real aparece no journal como `django.request` `ERROR`.
@@ -3334,6 +3361,11 @@ CRITÉRIOS DO PARECER DE 24/12/2026 (os sete, cada um com a evidência; sem eles
        monitoramento ____________ quem assina o ensaio do item 1 ____________
 [ ] Saída de `sudo ps-manage diagnosticar_ambiente --completo` ANEXADA a este checklist
        — veredito: ______________ ; a versão impressa na saída confere com o SHA acima
+[ ] Relatório em PDF baixado da página "Diagnóstico do ambiente" (§17.1) ANEXADO a este checklist
+       — emissão: ______________ ; gerado por: ______________ ; mensagem de teste aceita em
+       ____/____ e recebimento informado: ______________
+[ ] Ampliação do papel Administrador institucional AUTORIZADA antes do deploy (§17.1)
+       — por: ______________ em ____/____ ; pessoas com o papel: ______________
 
 INFRAESTRUTURA
 [ ] DNS de <DOMINIO> aponta para <IP_DO_SERVIDOR> (A/AAAA)

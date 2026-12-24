@@ -6,6 +6,8 @@ from decimal import Decimal, InvalidOperation
 from django import template
 from django.http import QueryDict
 from django.utils import timezone
+from django.utils.html import conditional_escape, format_html
+from django.utils.safestring import mark_safe
 
 from processo_seletivo.convocacao.domain import vocabulario_dos_documentos
 from processo_seletivo.editais.domain import alcance as alcance_da_etapa
@@ -946,3 +948,23 @@ def passo_a_passo(context, rota="", **parametros):
 def menos(valor, outro):
     """A diferença entre dois números, para a frase que conta só uma parte."""
     return (valor or 0) - (outro or 0)
+
+
+@register.filter
+def com_codigo(texto):
+    """O trecho entre crases vira código; o resto é escapado como qualquer texto (223, UX-3804).
+
+    Os textos de "o que fazer" do catálogo do diagnóstico citam comando de servidor entre crases
+    (`timedatectl`). Na tela ele precisa se distinguir da prosa, e o template não pode confiar no
+    texto: cada pedaço é escapado aqui, e só a marca de código é nossa. Crase sem par devolve o
+    texto como veio, escapado pelo template.
+    """
+    pedacos = str(texto or "").split("`")
+    if len(pedacos) % 2 == 0:
+        return texto
+    return mark_safe(  # noqa: S308 — todo pedaço passa por `conditional_escape` ou `format_html`
+        "".join(
+            format_html("<code>{}</code>", pedaco) if indice % 2 else conditional_escape(pedaco)
+            for indice, pedaco in enumerate(pedacos)
+        )
+    )

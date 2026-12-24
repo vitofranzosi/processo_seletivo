@@ -7,6 +7,7 @@ from processo_seletivo.interface import (
     avisos,
     centro_do_edital,
     comunicados,
+    diagnostico_do_ambiente,
     documentacao,
     duvidas,
     entrada_institucional,
@@ -176,6 +177,33 @@ urlpatterns = [
         "administracao-do-assistente/editais/<uuid:edital_id>/<str:ato>",
         habilitacao_do_assistente.pagina_publica,
         name="administracao-do-assistente-edital",
+    ),
+    # O diagnóstico do ambiente (223), do Administrador institucional, ao lado de Unidades e do
+    # Assistente do Edital. A página só lê; os três gestos são POST, e cada um grava na trilha.
+    path(
+        "administracao-do-ambiente",
+        diagnostico_do_ambiente.pagina_do_diagnostico,
+        name="diagnostico-do-ambiente",
+    ),
+    path(
+        "administracao-do-ambiente/verificar",
+        diagnostico_do_ambiente.verificar,
+        name="diagnostico-do-ambiente-verificar",
+    ),
+    path(
+        "administracao-do-ambiente/mensagem-de-teste",
+        diagnostico_do_ambiente.mensagem,
+        name="diagnostico-do-ambiente-mensagem",
+    ),
+    path(
+        "administracao-do-ambiente/mensagens-de-teste/<uuid:mensagem_id>/recebimento",
+        diagnostico_do_ambiente.recebimento,
+        name="diagnostico-do-ambiente-recebimento",
+    ),
+    path(
+        "administracao-do-ambiente/relatorio",
+        diagnostico_do_ambiente.baixar_relatorio,
+        name="diagnostico-do-ambiente-relatorio",
     ),
     # A trilha da unidade (108): só leitura, sem identificador no endereço — a unidade é a do ator.
     path("trilha-da-unidade", trilha_da_unidade.trilha_da_unidade, name="trilha-da-unidade"),

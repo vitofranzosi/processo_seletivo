@@ -98,3 +98,20 @@ def apagar_diagnosticos_antigos() -> int:
         .delete()
     )
     return removidas
+
+
+def apagar_mensagens_de_teste_antigas() -> int:
+    """Apaga as mensagens de teste com mais de 90 dias, e devolve quantas (223, FR-12560).
+
+    Mora aqui pela mesma razão da função acima, e **não** em `application/mensagem_de_teste.py`:
+    aquele é o módulo que envia, e um comando de rotina não tem por que carregá-lo.
+
+    **A trilha de auditoria não é tocada**: o evento de cada mensagem e de cada recebimento fica.
+    """
+    from processo_seletivo.diagnostico.domain import limites
+    from processo_seletivo.diagnostico.models import MensagemDeTeste
+
+    removidas, _ = MensagemDeTeste.objects.filter(
+        pedida_em__lt=timezone.now() - limites.RETENCAO_DAS_MENSAGENS
+    ).delete()
+    return removidas

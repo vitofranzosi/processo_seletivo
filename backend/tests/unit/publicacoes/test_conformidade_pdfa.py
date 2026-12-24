@@ -63,12 +63,13 @@ def test_o_perfil_e_um_icc_rgb_de_monitor():
 # --- Cada exemplar --------------------------------------------------------------------------------
 
 
-def test_sao_os_dezesseis_tipos_da_fr_8150():
+def test_sao_os_dezessete_tipos_da_fr_8150():
     """Nove da `178`, o cancelamento da `190` (FR-9219), o comunicado da `192` (FR-9476), a
     suspensão e a retomada das inscrições da `194` (FR-9645), o resultado da Etapa da `185`, a
-    prorrogação da validade da `187` (FR-8932) e a renúncia à vaga da `208` (FR-11240)."""
-    assert len(EXEMPLARES) == 16
-    assert len(POR_NOME) == 16
+    prorrogação da validade da `187` (FR-8932), a renúncia à vaga da `208` (FR-11240) e o relatório
+    do diagnóstico do ambiente da `223` (FR-12556)."""
+    assert len(EXEMPLARES) == 17
+    assert len(POR_NOME) == 17
 
 
 # O que cada exemplar tem de continuar exercitando. Os exemplares saem dos cenários de outros
@@ -81,9 +82,18 @@ EXERCITA = {
     "relatorio-consolidado": {b"/S /Table": 1, b"/S /Figure": 1, b"/Type /Outlines": 1},
     # O comunicado (192, FR-9476, SC-3206): o link da família de atos, por `com_links=True`.
     "comunicado": {b"/Subtype /Link": 1},
+    # O relatório do diagnóstico (223, FR-12556): é feito de tabelas — uma por grupo, a das
+    # capacidades, a dos degraus e a da infraestrutura — e de listas, com os marcadores de seção.
+    "diagnostico-do-ambiente": {b"/S /Table": 7, b"/S /L": 2, b"/Type /Outlines": 1},
 }
 # E a lista que atravessa páginas, com o cabeçalho repetido, na família.
-PAGINAS_NO_MINIMO = {"resultado": 2, "edital": 2, "relatorio-do-edital": 2, "etapa": 2}
+PAGINAS_NO_MINIMO = {
+    "resultado": 2,
+    "edital": 2,
+    "relatorio-do-edital": 2,
+    "etapa": 2,
+    "diagnostico-do-ambiente": 2,
+}
 
 
 @pytest.mark.parametrize("nome", sorted(EXERCITA))

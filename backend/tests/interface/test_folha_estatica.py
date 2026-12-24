@@ -362,6 +362,11 @@ QUEM_CARREGA = {
         "formalizacao_recusa.html",
         "formalizacao_definicao.html",
     },
+    # O diagnóstico do ambiente (223): a página e a confirmação da mensagem de teste.
+    "interface/telas/diagnostico-do-ambiente.css": {
+        "diagnostico_do_ambiente.html",
+        "diagnostico_do_ambiente_mensagem.html",
+    },
     # O registro de Unidades (110): a lista, a ficha, o formulário, a conferência e a situação.
     "interface/telas/unidades.css": {
         "unidades.html",
