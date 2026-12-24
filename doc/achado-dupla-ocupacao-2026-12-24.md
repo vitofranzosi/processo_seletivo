@@ -1,6 +1,10 @@
 # Achado — a mesma pessoa ocupa duas vagas do curso
 
-**Data**: 24/12/2026 · **Prioridade**: alta, por decisão do usuário nesta data, com tratamento próprio · **Estado**: aberto
+**Data**: 24/12/2026 · **Prioridade**: alta, por decisão do usuário nesta data, com tratamento próprio · **Estado**: respondido em parte
+
+> **Atualizado em 24/12/2026, depois do merge do #733.** O usuário escolheu recusar a segunda chamada, e a
+> [`223`](../specs/223-uma-vaga-por-pessoa-no-curso/spec.md) a implementou, com a recusa do segundo aceite para os pares antigos. Continua
+> aberta a pergunta de em qual lista a pessoa fica, que é da instituição. O texto abaixo é o do achado, de antes da correção.
 
 Uma pessoa aceita na lista reservada e, depois, na ampla (ou o contrário, com as duas chamadas já em aberto) passa a
 ocupar **uma vaga em cada lista**. As duas apurações a contam, e nenhuma fica obsoleta nem acusa conflito.
