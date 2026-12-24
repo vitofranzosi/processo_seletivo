@@ -468,8 +468,37 @@ def test_o_ato_da_vaga_sem_ocupante_mantem_o_proprio_nome_e_a_propria_frase(ato)
     assert c.ato_simples(a.APURACAO, "Apurar a ocupação") == c.CONCEITOS[a.APURACAO]["simples"]
 
 
+@pytest.mark.parametrize(
+    ("ato", "simples"),
+    [
+        ("Registrar a renúncia à vaga", "Registrar a renúncia à vaga"),
+        ("Registrar 3 renúncias à vaga", "Registrar a renúncia à vaga"),
+        ("Registrar o desfecho de 2 convocações prontas", "Registrar o desfecho"),
+        ("Decidir 1 convocação vencida", "Registrar o desfecho"),
+        ("Decidir, uma a uma, 4 convocações vencidas", "Registrar o desfecho"),
+        (
+            "Registrar o não atendimento de 1 convocação vencida sem nenhum envio",
+            "Registrar o não atendimento",
+        ),
+    ],
+)
+def test_o_ato_que_encerra_a_chamada_nao_se_explica_como_chamar(ato, simples):
+    """Achado 25 do estudo de 11/11/2026, que voltou na renúncia (AC-12 de 23/12/2026)."""
+    dados = c.conceito_da_providencia(a.CONVOCACAO, ato)
+    assert dados["simples"] == simples
+    assert dados["curta"] != c.CONCEITOS[a.CONVOCACAO]["curta"]
+    # O título continua o da derivação, com a contagem.
+    assert c.ato_simples(a.CONVOCACAO, ato) == ato
+
+
+@pytest.mark.parametrize("ato", ["Convocar 3 titulares", "Chamar a próxima da fila"])
+def test_o_ato_que_chama_continua_com_o_conceito_da_convocacao(ato):
+    assert c.conceito_da_providencia(a.CONVOCACAO, ato) is c.CONCEITOS[a.CONVOCACAO]
+
+
 def test_o_conceito_de_ato_tem_as_mesmas_cinco_frases_da_natureza():
-    for ato, dados in c.CONCEITOS_DE_ATO.items():
+    de_ato = {**c.CONCEITOS_DE_ATO, **{d["simples"]: d for _, d in c.CONCEITOS_POR_COMECO}}
+    for ato, dados in de_ato.items():
         assert set(dados) == {"simples", "termo", "curta", "porque", "ao_confirmar"}, ato
         assert all(texto.strip() for texto in dados.values()), ato
 

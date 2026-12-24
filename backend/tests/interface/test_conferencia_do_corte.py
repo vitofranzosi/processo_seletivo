@@ -110,7 +110,13 @@ def test_confirmada_a_emissao_acontece_uma_vez(cliente_no_corte):  # noqa: F811
 
     assert primeira.status_code == segunda.status_code == 302
     assert Corte.objects.count() == 1
-    assert "Definido até onde se chama" in client.get(primeira["Location"]).content.decode()
+    feito = client.get(primeira["Location"]).content.decode()
+    assert "Definido até onde se chama" in feito
+    # Um próximo passo só: "Próxima providência: Nenhuma nesta tela" logo abaixo de "Próximo nesta
+    # lista" lia-se como o contrário. Fora do ato, a frase continua.
+    assert "Próximo nesta lista" in feito
+    assert "Nenhuma nesta tela" not in feito
+    assert "Nenhuma nesta tela" in _tela(client, edital, marco)
 
 
 def test_o_corte_emitido_no_intervalo_recusa_a_confirmacao(cliente_no_corte, gestor):  # noqa: F811

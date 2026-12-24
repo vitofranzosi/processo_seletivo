@@ -514,6 +514,44 @@ def identidades_de(inscricoes):
     }
 
 
+def posicoes_na_classificacao(convocacoes):
+    """`{(ato, inscrição): posição}` das convocações, numa consulta só (FR-5736).
+
+    A posição é a do ato de ordenação que a convocação citou, e não a da ordem vigente: é a fila
+    que valia quando ela foi chamada.
+    """
+    from processo_seletivo.classificacao.models import PosicaoNaOrdem
+
+    if not convocacoes:
+        return {}
+    return {
+        (linha["ato_id"], linha["inscricao_id"]): linha["posicao"]
+        for linha in PosicaoNaOrdem.objects.filter(
+            ato_id__in={c.ato_de_ordenacao_id for c in convocacoes},
+            inscricao_id__in={c.inscricao_id for c in convocacoes},
+        ).values("ato_id", "inscricao_id", "posicao")
+    }
+
+
+def na_ordem_das_chamadas(convocacoes, identidades):
+    """As convocações na ordem em que foram chamadas, e as do mesmo gesto, na da classificação.
+
+    **Uma ordem só para as duas telas** (143, FR-5024). As do mesmo gesto nascem no mesmo instante;
+    desempata a posição no ato de ordenação que cada uma citou, e só depois o protocolo. Os cartões
+    já faziam assim, e a página dos documentos desempatava direto pelo protocolo: até 23/12/2026 a
+    primeira da tela era a "Pessoa 3 de 4" na conferência.
+    """
+    posicao = posicoes_na_classificacao(convocacoes)
+    return sorted(
+        convocacoes,
+        key=lambda c: (
+            c.criado_em,
+            posicao.get((c.ato_de_ordenacao_id, c.inscricao_id)) or 10**9,
+            identidades[c.inscricao_id]["protocolo"],
+        ),
+    )
+
+
 def desistencias_na_lista(*, edital, perfil_id, inscricoes):
     """As desistências que valeram só na lista em que foram registradas (208, FR-11207, D-005).
 
@@ -648,6 +686,8 @@ def leitura_do_recorte(*, edital, perfil_id, marco_id, lista_id=None, at=None):
     # inscrições chamadas, e não uma por linha da tela.
     atestados = _atestados_por_inscricao([c.inscricao_id for c in vigentes_do_recorte])
     identificadas = identidades_de({c.inscricao_id for c in vigentes_do_recorte})
+    # **Na ordem em que foram chamadas** (050), a mesma da página dos documentos.
+    vigentes_do_recorte = na_ordem_das_chamadas(vigentes_do_recorte, identificadas)
     forma_do_recorte = _forma_do_recorte(vigentes_do_recorte)
     # As renúncias à espera de registro (208, FR-11250), por conjunto como tudo aqui.
     from processo_seletivo.convocacao.application.renuncia import a_espera
@@ -667,19 +707,6 @@ def leitura_do_recorte(*, edital, perfil_id, marco_id, lista_id=None, at=None):
         }
         for convocacao in vigentes_do_recorte
     ]
-    # **Na ordem em que foram chamadas** (050). As do mesmo gesto nascem com o mesmo instante, e o
-    # desempate pelo identificador embaralhava a lista a cada gesto. **Desempata a posição na
-    # ordem**, e só depois o protocolo: com o protocolo primeiro, a 1ª colocada aparecia em último
-    # e era a "Pessoa 3 de 3" na conferência (achado 14 do estudo de 11/11/2026). Quem não está
-    # entre os alcançados — a chamada para regularizar — vem depois deles, pelo protocolo.
-    posicao = {str(inscricao): n for n, inscricao in enumerate(contexto["alcancados"])}
-    linhas.sort(
-        key=lambda linha: (
-            linha["convocacao"].criado_em,
-            posicao.get(str(linha["convocacao"].inscricao_id), len(posicao)),
-            linha["inscricao"]["protocolo"],
-        )
-    )
     # **Quem conduz o certame não reconhece ninguém por UUID.** O percurso conduzido encontrou a
     # fila, os dois seletores e o histórico inteiro escritos em identificador — tecnicamente exato e
     # operacionalmente inútil: a pessoa que vai convocar precisa conferir contra a lista publicada,

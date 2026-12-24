@@ -5,8 +5,21 @@ confirmação praticará, e o texto volta editável. Confirmar com o texto edita
 nova — o resumo assinado não confere.
 {% endcomment %}
 <section aria-labelledby="titulo-conferir-o-texto" id="conferir-o-texto" tabindex="-1">
-  <h2 id="titulo-conferir-o-texto">Conferir o texto</h2>
+  <h2 id="titulo-conferir-o-texto">{% if conferencia.quem %}{{ conferencia.quem.titulo }}{% else %}Conferir o texto{% endif %}</h2>
   {% if conferencia.erro %}<p class="aviso" role="alert">{{ conferencia.erro }}</p>{% endif %}
+  {% if conferencia.quem %}<p><strong>Nada foi gravado até aqui.</strong> O registro acontece quando você confirmar, no fim desta conferência.</p>{% endif %}
+  {% comment %}
+  **De quem é o ato** (125, FR-3994, acrescida em 23/12/2026). A conferência abre no alto de uma tela com
+  todas as pessoas do recorte, e dizia só "será mostrado a 1 pessoa": quem confirmava um indeferimento não
+  tinha como ver, ali, se era o da pessoa certa nem se ela ainda estava no prazo.
+  {% endcomment %}
+  {% if conferencia.quem %}
+  <dl class="dados-da-inscricao">
+    <dt>Pessoa</dt><dd><strong>{{ conferencia.quem.nome }}</strong> · {{ conferencia.quem.protocolo }}</dd>
+    {% if conferencia.quem.prazo %}<dt>Prazo dela</dt><dd>{{ conferencia.quem.prazo }}</dd>{% endif %}
+    {% if conferencia.quem.efeito %}<dt>O que muda</dt><dd>{{ conferencia.quem.efeito }}</dd>{% endif %}
+  </dl>
+  {% endif %}
   <p>Antes de confirmar, veja o texto como o candidato o verá no portal. <strong>Este texto será mostrado a {{ conferencia.pessoas }} {{ conferencia.pessoas|plural:"pessoa,pessoas" }}.</strong></p>
   <dl class="dados-da-inscricao">
     <dt>{{ conferencia.previa.rotulo }}</dt><dd>{{ conferencia.previa.texto }}</dd>

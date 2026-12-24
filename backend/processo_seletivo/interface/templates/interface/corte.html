@@ -91,7 +91,8 @@ a Retificação recebe a condução em vez do link, e ela sai do mecanismo únic
 providência só nomeia o que esta tela já sabe — emitir, ou suceder a faixa obsoleta —, e não
 deriva o andamento do Edital, que é do "Próximo nesta lista" depois de um ato. Ela não contradiz
 os avisos da tela: com recomendação de aguardar ou reingresso pendente, aponta para eles em vez de
-mandar emitir; com recusa, não diz "nenhuma".
+mandar emitir; com recusa, não diz "nenhuma". Logo depois do ato também não: a tela acabou de
+dizer "Próximo nesta lista", e um "Nenhuma nesta tela" logo abaixo lia-se como o contrário.
 
 "O que está abaixo é uma proposta" saía também com a recusa, quando abaixo não havia proposta
 nenhuma: o aviso agora depende dela.
@@ -104,7 +105,7 @@ nenhuma: o aviso agora depende dela.
 <p class="aviso">Ainda não existe corte emitido neste recorte. O que está abaixo é uma proposta calculada agora, e nada foi gravado.</p>
 {% endif %}
 {% if geracao and corte_obsoleto and pode_emitir and proposta %}<p class="providencia-do-corte"><strong>Próxima providência</strong>Suceder o corte, com motivo, no fim desta página.</p>
-{% elif geracao and not corte_obsoleto and not recusa %}<p class="providencia-do-corte"><strong>Próxima providência</strong>Nenhuma nesta tela: a faixa vigente produz efeito, e sucedê-la é exceção, com motivo.</p>
+{% elif geracao and not corte_obsoleto and not recusa and not resultado %}<p class="providencia-do-corte"><strong>Próxima providência</strong>Nenhuma nesta tela: a faixa vigente produz efeito, e sucedê-la é exceção, com motivo.</p>
 {% elif not geracao and proposta and pode_emitir %}<p class="providencia-do-corte"><strong>Próxima providência</strong>{% if espera_do_corte or reingressos %}Conferir a faixa calculada e, antes de definir até onde se chama, ler o aviso logo abaixo dela: definir agora continua possível.{% else %}Conferir a faixa calculada e definir até onde se chama, logo abaixo dela.{% endif %}</p>
 {% endif %}
 </div>

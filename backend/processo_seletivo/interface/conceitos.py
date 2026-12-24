@@ -28,6 +28,8 @@ lista" —, e o termo do GPS fica só na linha pequena "no GPS: …". `CANAIS`, 
 as páginas que avisam, comunicam e publicam.
 """
 
+import re
+
 from processo_seletivo.interface import andamento as a
 
 # ---------------------------------------------------------------------------------------------
@@ -271,13 +273,62 @@ CONCEITOS_DE_ATO = {
 }
 
 
+#: **Os atos que encerram chamadas não chamam ninguém.** A natureza deles é a da convocação, para
+#: que caiam na fase dela, e o Centro os explicava com "Chama, com prazo, quem a apuração indicou":
+#: o não atendimento tinha ganhado uma nota (achado 25 do estudo de 11/11/2026), e a frase errada
+#: continuava logo abaixo dela e voltou na renúncia. O nome do ato traz a contagem, e por isso se
+#: reconhece pelo começo. Os nomes são os da derivação (`andamento.py`).
+CONCEITOS_POR_COMECO = (
+    (
+        re.compile(r"Registrar (a|\d+) renúncias? à vaga"),
+        {
+            "simples": "Registrar a renúncia à vaga",
+            "termo": "registro da renúncia",
+            "curta": "Dá efeito à renúncia que a pessoa confirmou no portal: a chamada se encerra "
+            "e a vaga fica livre.",
+            "porque": "A renúncia já é definitiva para a pessoa, mas a vaga só volta à fila com o "
+            "registro.",
+            "ao_confirmar": "Passa pela conferência, que diz o que se encerra em cada lista. "
+            "Chamar a próxima pessoa é outro ato.",
+        },
+    ),
+    (
+        re.compile(r"Registrar o desfecho de |Decidir[ ,]"),
+        {
+            "simples": "Registrar o desfecho",
+            "termo": "desfecho",
+            "curta": "Diz como cada uma dessas convocações terminou, com o fundamento que a pessoa "
+            "vai ler.",
+            "porque": "Sem o desfecho, a pessoa não sabe o resultado, e a vaga nem se confirma nem "
+            "volta à fila.",
+            "ao_confirmar": "Passa pela conferência antes de ser registrado, e há um desfecho por "
+            "convocação.",
+        },
+    ),
+    (
+        re.compile(r"Registrar o não atendimento de "),
+        {
+            "simples": "Registrar o não atendimento",
+            "termo": "não atendimento",
+            "curta": "Encerra as convocações de quem nada enviou até o vencimento.",
+            "porque": "O vencimento não encerra a chamada sozinho: é o registro que libera a vaga.",
+            "ao_confirmar": "Passa pela conferência, com o nome de cada pessoa alcançada.",
+        },
+    ),
+)
+
+
 def conceito(chave):
     return CONCEITOS.get(chave)
 
 
 def conceito_da_providencia(natureza, ato):
     """O conceito do ato, quando ele tem nome próprio; senão, o da natureza."""
-    return CONCEITOS_DE_ATO.get(ato) or conceito(natureza)
+    if ato in CONCEITOS_DE_ATO:
+        return CONCEITOS_DE_ATO[ato]
+    return next(
+        (dados for comeco, dados in CONCEITOS_POR_COMECO if comeco.match(ato)), conceito(natureza)
+    )
 
 
 def ato_simples(natureza, ato):

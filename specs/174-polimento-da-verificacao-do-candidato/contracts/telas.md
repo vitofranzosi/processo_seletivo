@@ -130,7 +130,8 @@ terminar."; o resto como hoje (166).
 ## O comprovante (FR-7882 a FR-7885)
 
 1. "Voltar ao acompanhamento"; `h1` `{etapa}`;
-2. `.confirmacao-do-envio`: ícone de confirmação, `h2` **"Seu vídeo foi enviado"**, "Recebido em
+2. `.confirmacao-do-video` (até 23/12/2026, `.confirmacao-do-envio`, que colidia com a confirmação da
+   `121`): ícone de confirmação, `h2` **"Seu vídeo foi enviado"**, "Recebido em
    {data} às {hora}.";
 3. se eliminado: a frase da eliminação (166), logo abaixo;
 4. `h2` "E agora?", com o texto de hoje (166);
