@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Enviar mensagem de teste — Ifes (protótipo)</title>
+
+<link rel="stylesheet" href="folhas-do-gps/tokens.css">
+<link rel="stylesheet" href="folhas-do-gps/base.css">
+<link rel="stylesheet" href="folhas-do-gps/moldura.css">
+<link rel="stylesheet" href="folhas-do-gps/impressao.css">
+<link rel="stylesheet" href="folhas-do-gps/componentes.css">
+<link rel="stylesheet" href="folhas-do-gps/formularios.css">
+<link rel="stylesheet" href="folhas-do-gps/tabelas.css">
+<link rel="stylesheet" href="folhas-do-gps/telas.css">
+
+<link rel="stylesheet" href="diagnostico.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+<div class="shell">
+
+
+<svg class="simbolos" width="0" height="0" aria-hidden="true" focusable="false">
+  <symbol id="i-pasta" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-prancheta" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 12.5l2 2 4-4"/></symbol>
+  <symbol id="i-pacote" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></symbol>
+  <symbol id="i-grafico" viewBox="0 0 24 24"><path d="M3 20h18M7 16v-5M12 16V6M17 16v-8"/></symbol>
+  <symbol id="i-calendario" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7.5 14h2M11 14h2M14.5 14h2M7.5 17.5h2M11 17.5h2"/></symbol>
+  <symbol id="i-predio" viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></symbol>
+  <symbol id="i-envelope" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+  <symbol id="i-novidades" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></symbol>
+  <symbol id="i-guia" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></symbol>
+  <symbol id="i-livro" viewBox="0 0 24 24"><path d="M12 6.5C10.5 5 8 4.5 4 4.5v13c4 0 6.5.5 8 2 1.5-1.5 4-2 8-2v-13c-4 0-6.5.5-8 2zM12 6.5v13"/></symbol>
+  <symbol id="i-documento" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+  <symbol id="i-modelos" viewBox="0 0 24 24"><rect x="8" y="3" width="12" height="15" rx="2"/><path d="M16 21H6a2 2 0 0 1-2-2V7M11 8h6M11 12h6"/></symbol>
+  <symbol id="i-chave" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/></symbol>
+  <symbol id="i-escudo" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-trilha" viewBox="0 0 24 24"><path d="M4 6h9M4 12h6M4 18h9"/><circle cx="17" cy="14" r="4"/><path d="M17 12v2l1.5 1"/></symbol>
+  <symbol id="i-sair" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/></symbol>
+  <symbol id="i-painel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></symbol>
+</svg>
+<div class="barra-lateral">
+  <div class="marca-da-barra">
+    
+    <a class="marca" href="#"><span class="sigla-do-produto" aria-hidden="true">GPS</span><span class="nome-do-produto">Gestão de Processos Seletivos<span>Ifes</span></span></a>
+  </div>
+  <button type="button" class="abrir-secoes" popovertarget="secoes-da-gestao">Seções</button>
+  <div class="secoes-da-gestao" id="secoes-da-gestao" popover>
+    <button type="button" class="fechar-secoes" popovertarget="secoes-da-gestao" popovertargetaction="hide">Fechar</button>
+    
+    <nav aria-label="Seções da gestão">
+      
+      <p class="grupo-de-secoes" id="grupo-de-secoes-1">Trabalho</p>
+      <ul aria-labelledby="grupo-de-secoes-1">
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-pasta"/></svg><span class="rotulo-da-secao">Processos Seletivos</span></a></li>
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-prancheta"/></svg><span class="rotulo-da-secao">Minhas atividades</span></a></li>
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-modelos"/></svg><span class="rotulo-da-secao">Modelos de Edital</span></a></li>
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-calendario"/></svg><span class="rotulo-da-secao">Agenda</span></a></li>
+        
+      </ul>
+      
+      <p class="grupo-de-secoes" id="grupo-de-secoes-2">Unidade</p>
+      <ul aria-labelledby="grupo-de-secoes-2">
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-escudo"/></svg><span class="rotulo-da-secao">Administração de acessos</span></a></li>
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-predio"/></svg><span class="rotulo-da-secao">Unidades</span></a></li>
+        <li><a href="diagnostico-do-ambiente.html" aria-current="page"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-grafico"/></svg><span class="rotulo-da-secao">Diagnóstico do ambiente</span></a></li>
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-livro"/></svg><span class="rotulo-da-secao">Assistente do Edital</span></a></li>
+        
+      </ul>
+      
+      <p class="grupo-de-secoes" id="grupo-de-secoes-3">Ajuda</p>
+      <ul aria-labelledby="grupo-de-secoes-3">
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-documento"/></svg><span class="rotulo-da-secao">Arquivo de configuração</span></a></li>
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-novidades"/></svg><span class="rotulo-da-secao">Novidades</span></a></li>
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-livro"/></svg><span class="rotulo-da-secao">Documentação do Sistema</span></a></li>
+        
+      </ul>
+      
+    </nav>
+    <div class="pessoa-identificada">
+      
+      <span class="iniciais" aria-hidden="true" title="Inês Institucional">II</span>
+      <span class="nome-da-pessoa"><strong>Inês Institucional</strong><span>Administrador institucional</span></span>
+      <a class="acao" href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-sair"/></svg><span class="rotulo-da-secao">Sair</span></a>
+    </div>
+    
+    
+    <div class="unidade-ativa">
+      
+      <p>Atuando em <strong>Administração institucional</strong></p>
+      
+    </div>
+    
+    
+    <button type="button" class="alternar-barra" data-alternar-barra hidden><svg class="icone-da-secao" aria-hidden="true"><use href="#i-painel"/></svg><span class="rotulo-da-secao" data-rotulo>Recolher a barra lateral</span></button>
+  </div>
+</div>
+<div class="area-de-trabalho">
+<header class="cabecalho-de-contexto">
+  
+  
+  <nav aria-label="Trilha de navegação" class="caminho-da-secao"><abbr title="Gestão de Processos Seletivos">GPS</abbr> › <a href="diagnostico-do-ambiente.html">Diagnóstico do ambiente</a> › <span aria-current="page">Mensagem de teste</span></nav>
+  <span class="selo-do-prototipo">Protótipo · dados ilustrativos</span>
+</header>
+
+<!-- tabindex="-1": sem ele o link de salto move a rolagem mas não o foco, que fica no
+     BODY — e a próxima tabulação volta ao cabeçalho, que é exatamente o que o link
+     existe para pular (WCAG 2.4.1). Verificador automatizado não pega: ele só
+     confere que o link e o alvo existem. -->
+<main id="conteudo" tabindex="-1">
+<h1>Enviar mensagem de teste</h1>
+<p class="sub">Uma mensagem sai pelo correio do sistema para a sua caixa institucional. Ela prova que o servidor de correio aceita o envio.</p>
+
+<section aria-labelledby="c-consequencia">
+  <h2 id="c-consequencia">O que vai acontecer</h2>
+  <dl class="ambiente">
+    <div><dt>Destinatário</dt><dd><code>ines.institucional@exemplo.ifes.edu.br</code>, o e-mail da sua entrada institucional. Não se envia a outro endereço.</dd></div>
+    <div><dt>Remetente</dt><dd><code>selecao@exemplo.ifes.edu.br</code></dd></div>
+    <div><dt>Assunto</dt><dd>[GPS] Mensagem de teste do ambiente de produção</dd></div>
+    <div><dt>Limite</dt><dd>3 mensagens de teste por hora, para todo o sistema. Restam 3.</dd></div>
+  </dl>
+  <ul>
+    <li>Nenhum candidato recebe nada, e nenhum Edital é tocado.</li>
+    <li>O teste fica no histórico do diagnóstico, com o seu nome e o resultado.</li>
+    <li>Aceita pelo servidor não é entregue. Depois de receber a mensagem, volte e confirme o recebimento.</li>
+  </ul>
+</section>
+
+<form method="post" action="#">
+  <p class="salvar">
+    <button type="submit" class="botao">Enviar a mensagem de teste</button>
+    <a class="acao" href="diagnostico-do-ambiente.html">Voltar sem enviar</a>
+  </p>
+</form>
+
+</main>
+
+</div>
+</div>
+
+</body>
+</html>
