@@ -214,6 +214,34 @@ def test_sem_script_o_foco_vai_a_confirmacao(tela, fx, gestor, pdfs):
     tela.capturar(pagina, "confirmacao-sem-script")
 
 
+@pytest.mark.parametrize("viewport", [DESKTOP, CELULAR], ids=["mesa", "celular"])
+def test_a_confirmacao_de_varios_documentos_se_le_em_linhas(tela, fx, gestor, pdfs, viewport):
+    """FR-3870 e FR-5608: a lista dos recebidos ocupa a largura da confirmação.
+
+    A `174` reusou a classe desta caixa para o vídeo e a tornou grade de duas colunas: de 15/11 a
+    23/12/2026, cada documento recebido saía numa coluna de 54 px, uma letra por linha, e a suíte
+    passava, porque só conferia o texto. Aqui se mede a forma.
+    """
+    cenario = montar("C1", fx, gestor)
+    pagina = tela.candidato(cenario.pessoa, viewport)
+    abrir(tela, pagina, cenario)
+
+    for requisito, nome in ((cenarios.CERTIDAO, "certidao"), (cenarios.HISTORICO, "historico")):
+        item = cenarios.item(cenario.convocacao, requisito)
+        pagina.locator(f"#item-{item.id} input[type=file]").set_input_files(pdfs(nome))
+    pagina.locator("[data-enviar-os-escolhidos]").click()
+
+    confirmacao = pagina.locator("#confirmacao")
+    expect(confirmacao.locator("li")).to_have_count(2)
+    util = confirmacao.evaluate(
+        "e => { const c = getComputedStyle(e);"
+        " return e.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight); }"
+    )
+    for parte in confirmacao.locator(":scope > *").all():
+        assert parte.bounding_box()["width"] >= util - 1, parte.inner_text()
+    tela.capturar(pagina, "confirmacao-de-varios")
+
+
 def test_com_script_o_foco_vai_a_recusa_no_cartao(tela, fx, gestor, pdfs):
     """SC-1162, FR-3871: a recusa no cartão do item, com o foco nela, e sem confirmação."""
     cenario = montar("C1", fx, gestor)

@@ -289,7 +289,7 @@ def test_do_acompanhamento_ao_comprovante(tela, gestor, api_client, manager_head
 
     confirmacao = pagina.get_by_role("heading", name="Seu vídeo foi enviado")
     expect(confirmacao).to_be_visible()
-    assert _na_tela(pagina, pagina.locator(".confirmacao-do-envio"))
+    assert _na_tela(pagina, pagina.locator(".confirmacao-do-video"))
     agora = pagina.get_by_role("heading", name="E agora?").bounding_box()
     dados = pagina.get_by_role("heading", name="Dados para conferência").bounding_box()
     assert dados["y"] > agora["y"]
