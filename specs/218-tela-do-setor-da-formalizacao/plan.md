@@ -87,6 +87,9 @@ documentos que o cartão mostrava.
 | 5 | o gesto único e o atalho | F |
 | 6 | a verificação no navegador, a rastreabilidade e as specs revistas | — |
 
+> **O que mudou na implementação (24/12/2026).** Os commits 3 a 5 saíram juntos: a página, as atividades e o gesto único mexem
+> nas mesmas views, e separá-los deixaria estados intermediários que ninguém verificou. Os requisitos são os mesmos.
+
 ## Riscos
 
 | Risco | Contenção |

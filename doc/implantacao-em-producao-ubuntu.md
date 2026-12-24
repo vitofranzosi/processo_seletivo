@@ -1998,7 +1998,7 @@ disponibilizado para download"*.
 configurado**, a partir de um operador na rede do setor:
 
 1. **Verificação e montagem, medidas em separado.** Na página *Formalização* do Edital de
-   homologação, *Verificar e exportar todos os aptos* mede a verificação; *Baixar pacote* mede a
+   homologação, *Verificar e exportar as N pessoas a exportar* mede a verificação; *Baixar pacote* mede a
    montagem até o primeiro byte. Anote os dois tempos (o CI mede os mesmos dois passos com 200
    arquivos de 1,5 MB: `tests/performance/test_exportacao_de_formalizacao.py`).
 2. **Transferência**, medida no operador, do primeiro ao último byte:

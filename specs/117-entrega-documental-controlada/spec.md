@@ -515,6 +515,11 @@ injetar uma exceção na geração e simular o tempo-limite.
   - por documento: requisito, situação, *Visualizar* e *Baixar*.
   
   Ela MUST NOT mostrar CPF, contato, modalidade, nota ou classificação.
+
+  *Revista pela `218` em 24/12/2026:* as pessoas vêm no quadro da FR-12200 (a exportar, já exportadas, sem
+  documento, deixaram de ser aptas), cada uma com um sinal por documento; *Visualizar* e *Baixar* moram na
+  página da pessoa (FR-12230); e *Convocada em ‹data›* toma o lugar da chamada (FR-12250), cujo número
+  contava as chamadas daquela pessoa e se lia como a rodada do certame.
 - **FR-3677**: *Visualizar* MUST ser a ação primária, `inline`, sem cache, com a cópia verificada da
   FR-053a da `009`. *Baixar* MUST ser secundária e individual, com o nome `‹protocolo›-‹requisito›.pdf`
   normalizado pela FR-3712, nunca o nome enviado.
@@ -526,11 +531,19 @@ injetar uma exceção na geração e simular o tempo-limite.
   - pessoas incluídas e não incluídas, com o motivo;
   - arquivos e tamanho;
   - hash do pacote.
+
+  *Revista pela `218` em 24/12/2026* (FR-12220): com designação por Perfil, o pacote com pessoas de outros
+  Perfis aparece só com as do alcance, sem o total nem o tamanho, e diz que há outras. Antes ele sumia
+  inteiro, e a página negava um pacote que existia.
 - **FR-3680**: Os textos MUST seguir a linguagem simples da `069` e caber em 375 px. Nenhum texto MUST
   dizer *obtido*, *encaminhado*, *recebido*, *entregue*, *matriculado*, *matrícula efetivada*, *bolsa
   concedida*, *vinculado* ou *contratado* (FR-3610 da `115`).
-- **FR-3681**: A página MUST ter **um** controle de recorte, o Perfil, e só com mais de um Perfil no
-  alcance. Não há outro filtro, busca avançada ou painel.
+- **FR-3681** *(revista pela `218` em 24/12/2026 — a redação anterior está ao fim desta alínea)*: A página
+  MUST ter os grupos da FR-12210, a busca por nome ou protocolo, que não vai ao endereço (FR-12214), e o
+  Perfil, só com mais de um no alcance. Não há outro filtro.
+
+  > **Redação anterior à `218`, preservada:** A página MUST ter **um** controle de recorte, o Perfil, e só
+  > com mais de um Perfil no alcance. Não há outro filtro, busca avançada ou painel.
 
 #### E. A exportação controlada
 
