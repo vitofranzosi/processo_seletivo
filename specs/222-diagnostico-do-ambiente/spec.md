@@ -7,7 +7,8 @@
 **Status**: Especificada a partir da
 [auditoria de prontidão para produção](../../doc/auditoria-prontidao-para-producao-2026-12-24.md) e do
 [parecer do usuário](../../doc/decisao-diagnostico-do-ambiente-2026-12-24.md), os dois de 24/12/2026.
-Os números das seções "Tolerâncias e limites" e "Assumptions" são proposta e esperam confirmação.
+As tolerâncias, os limites e os nomes do veredito foram confirmados pelo usuário em 24/12/2026. A
+dependência de cada capacidade continua proposta, à espera da revisão de quem conhece a operação.
 
 **Input**: o administrador do GPS precisa de evidência de que o ambiente está pronto para receber
 candidatos e executar processos seletivos reais, sem criar Edital fictício nem interferir em
@@ -93,6 +94,8 @@ Decisões do usuário no parecer sobre a auditoria:
   recebimento confirmado, e entrada do candidato concluída. Um degrau não prova o seguinte.
 - **Alerta independente.** O alerta de correio fora do ar não depende só do próprio correio.
 - **Scripts versionados.** Os scripts e as unidades de infraestrutura passam ao repositório.
+- **Tolerâncias, limites e nomes confirmados.** Depois de ler a spec, no mesmo dia, o usuário
+  confirmou os números da seção "Tolerâncias e limites" e os nomes do veredito e das capacidades.
 - **Sem Edital fictício em produção**, e o certame inteiro se ensaia só em homologação.
 - **Endereços de serviço** podem ser mostrados quando pertinente, sem credencial.
 
@@ -527,7 +530,8 @@ automática antes de chegar ao servidor.
 
 ### Tolerâncias e limites
 
-**Proposta, à espera de confirmação com a infraestrutura.**
+**Confirmadas pelo usuário em 24/12/2026.** São regra, e não configuração: o ajuste que a
+homologação com a infraestrutura pedir entra por mudança revisada, e esta tabela muda junto.
 
 | Rotina | Frequência esperada | Atenção, sem execução bem-sucedida há | Falha, há | Criticidade |
 |---|---|---|---|---|
@@ -676,13 +680,14 @@ automática antes de chegar ao servidor.
 
 ## Assumptions
 
-- **Os números da seção "Tolerâncias e limites" são proposta.** O parecer pediu tolerância
-  individual, limite absoluto e teto para a amostra, e não fixou valores. Eles saem do que o manual
-  de implantação já usa (26 horas para o backup, 21 dias para o certificado, 60 dias para a base de
-  CEP) e do intervalo de cada rotina.
-- **Os nomes do veredito e das capacidades são proposta:** "pronto", "pronto com ressalvas", "não
-  comprovado" e "comprometido"; "operacional", "atenção", "comprometida" e "não comprovada". Os dois
-  últimos vêm do exemplo do parecer.
+- **Os números da seção "Tolerâncias e limites" foram confirmados pelo usuário em 24/12/2026.** O
+  parecer pediu tolerância individual, limite absoluto e teto para a amostra, e não fixou valores.
+  Os propostos saíram do que o manual de implantação já usa (26 horas para o backup, 21 dias para o
+  certificado, 60 dias para a base de CEP) e do intervalo de cada rotina. A infraestrutura real do
+  Ifes ainda não os viu: os roteiros C e D do quickstart são onde isso acontece.
+- **Os nomes do veredito e das capacidades foram confirmados no mesmo dia:** "pronto", "pronto com
+  ressalvas", "não comprovado" e "comprometido"; "operacional", "atenção", "comprometida" e "não
+  comprovada".
 - **O alerta independente do correio é um endereço que o monitor externo consulta**, e não um
   segundo canal de envio. O monitor externo já é obrigatório no manual, e tem canal próprio.
 - **A dependência de cada capacidade é a do contrato desta feature**, montada a partir da matriz de

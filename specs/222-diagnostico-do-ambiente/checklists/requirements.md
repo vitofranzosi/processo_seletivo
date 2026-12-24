@@ -34,7 +34,9 @@
 
 - Nenhum marcador de esclarecimento: o parecer de 24/12/2026 respondeu às seis perguntas da
   auditoria. O que a spec precisou fixar além dele — tolerâncias, limites e nomes — está na seção
-  "Assumptions" como proposta, e repetido em `doc/decisao-diagnostico-do-ambiente-2026-12-24.md`, §6.
+  "Assumptions", e repetido em `doc/decisao-diagnostico-do-ambiente-2026-12-24.md`, §6. O usuário
+  confirmou as tolerâncias, os limites e os nomes em 24/12/2026; a dependência das capacidades
+  continua proposta.
 - A spec fala de "gatilho", "privilégio", "inodes" e "certificado". São o vocabulário de quem opera
   o servidor, que é o ator desta feature, e não detalhe de implementação.
 - Três inconsistências foram achadas e corrigidas na releitura cruzada, antes do plano: a rotina

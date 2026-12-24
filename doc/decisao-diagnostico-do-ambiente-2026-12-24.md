@@ -123,10 +123,18 @@ Conferido em 24/12/2026, com a `main` em `2e4eab76a`:
 - **A `210`** (ifes-ads) já tem alerta próprio e comando de situação. A `222` lê o registro de
   execução dela e não muda o que ela faz.
 
-## 6. O que a spec `222` propôs além do parecer, e espera confirmação
+## 6. O que a spec `222` propôs além do parecer
 
-O parecer pediu critérios; a spec precisou de números. **Todos são proposta**, e estão juntos na
-seção "Assumptions" da spec:
+O parecer pediu critérios; a spec precisou de números.
+
+**Confirmado pelo usuário em 24/12/2026**, depois de ler a spec: as tolerâncias, os limites e os
+nomes. A pergunta foi "Confirma as tolerâncias, os limites e os nomes propostos na spec 222?", e a
+resposta, "Confirmo". **Continua proposta** a dependência de cada capacidade (a tabela 3 de
+`specs/222-diagnostico-do-ambiente/contracts/verificacoes.md`), que não estava na pergunta e pede a
+revisão de quem conhece a operação. Os demais itens da lista não foram perguntados um a um, e
+seguem como escolha de desenho registrada na pesquisa da spec.
+
+A lista do que a spec fixou:
 
 - as tolerâncias de cada rotina e a validade de cada evidência da infraestrutura;
 - os limites absolutos de espaço e de inodes;

@@ -222,12 +222,14 @@ reprova a suíte.
 - [ ] T095 **Humano**: quickstart C, num servidor de homologação, com quem implanta; as
   divergências do manual corrigidas; o resultado em `verificacao.md`, com data (SC-6008, SC-6009).
 - [ ] T096 **Humano**: quickstart D, as oito quedas provocadas, no mesmo servidor (SC-6004).
-- [ ] T097 **Decisão do usuário**: confirmar ou corrigir os números de "Tolerâncias e limites", os
-  nomes do veredito e a dependência das capacidades, antes da T002 e da T014.
+- [x] T097 **Decisão do usuário**: os números de "Tolerâncias e limites" e os nomes do veredito e
+  das capacidades. **Confirmados em 24/12/2026.**
+- [ ] T098 **Decisão do usuário**: a dependência das capacidades — a tabela 3 de
+  `contracts/verificacoes.md` —, revisada por quem conhece a operação, antes da T014.
 
 ## Dependências
 
-- **Fase 1** não depende de nada. T097 vem antes de T002, T004 e T014.
+- **Fase 1** não depende de nada: a T097, que a bloqueava, foi respondida. A T098 vem antes da T014.
 - **Fase 2** depende da 1. T012 espera T050.
 - **Fases 3, 4, 5 e 7** dependem da 2 e são independentes entre si, salvo: T047 depende de T027
   (mesmo arquivo); T055 depende de T046 e T054.
