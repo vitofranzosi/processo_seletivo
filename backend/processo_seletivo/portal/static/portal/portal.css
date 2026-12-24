@@ -26,12 +26,13 @@ main:focus{outline:none}
    distingue sobre o verde que o topo tinha. */
 header.topo{background:var(--branco);border-bottom:1px solid var(--verde);padding:.75rem 1rem;
   display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap}
-.quem-esta{display:flex;align-items:center;gap:.6rem;font-size:.875rem;min-width:0}
+.quem-esta{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .6rem;font-size:.875rem;min-width:0}
 /* Cortado com reticências, e não quebrado letra a letra. `overflow-wrap:anywhere` resolvia o
    transbordo de um nome longo empilhando caracteres numa coluna de um caractere — em 375px, com
    um e-mail no lugar do nome, o cabeçalho virava seis linhas. Cortar diz a mesma coisa: quem
-   está aqui reconhece o começo do próprio endereço. */
-.quem-esta .nome{color:var(--texto-fraco);min-width:0;max-width:14rem;overflow:hidden;
+   está aqui reconhece o começo do próprio endereço. O nome ocupa só o que
+   sobra entre o link e "Sair"; se nem os dois cabem, com a fonte ampliada, "Sair" desce. */
+.quem-esta .nome{color:var(--texto-fraco);flex:1 1 0;min-width:0;max-width:14rem;overflow:hidden;
   text-overflow:ellipsis;white-space:nowrap}
 .quem-esta form{margin:0}
 a.no-topo{font-weight:600;white-space:nowrap}
@@ -40,7 +41,9 @@ button.sair{background:transparent;color:var(--texto);border:1px solid var(--bor
 button.sair:hover{background:var(--fundo)}
 header.topo a{color:var(--verde-texto);text-decoration:none}
 header.topo a.no-topo:hover{text-decoration:underline;text-underline-offset:3px}
-header.topo a.marca{display:flex;align-items:center;gap:.75rem;min-width:0;color:var(--texto);line-height:1.3}
+/* `flex-wrap`: a logo cresce com a fonte do navegador, e a 320 px com a fonte a 150 % o texto não cabe
+   ao lado dela. Sem a quebra, a página rolava na horizontal (WCAG 1.4.10). */
+header.topo a.marca{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .75rem;min-width:0;color:var(--texto);line-height:1.3}
 .logo-do-gps{flex:none;display:block;height:1.75rem;width:auto}
 /* Onde se está e de quem é, ao lado da logo. O nome do produto (075, `FR-1700`, `D-006`) vai por
    extenso onde cabe; no celular ele fica só para quem ouve a tela, e a sigla está na logo. */

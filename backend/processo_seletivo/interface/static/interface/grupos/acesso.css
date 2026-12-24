@@ -57,8 +57,8 @@ sozinha. O único elemento visual dela é uma grade de linhas finas que se apaga
   background-size:56px 56px;background-position:-1px -1px;
   -webkit-mask-image:radial-gradient(120% 80% at 100% 0%,#000 0%,transparent 65%);
   mask-image:radial-gradient(120% 80% at 100% 0%,#000 0%,transparent 65%)}
-.instituicao{display:flex;align-items:center;gap:1rem;font-size:.9375rem;font-weight:600;color:var(--branco);text-decoration:none}
-.instituicao>span{padding-left:1rem;border-left:1px solid rgba(255,255,255,.25)}
+.instituicao{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;font-size:.9375rem;font-weight:600;color:var(--branco);text-decoration:none}
+.instituicao>span{min-width:0;padding-left:1rem;border-left:1px solid rgba(255,255,255,.25)}
 .instituicao small{display:block;font-weight:400;font-size:.8125rem;color:rgba(255,255,255,.7)}
 .tese{max-width:34rem}
 .sobretitulo{font-size:.75rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#9fd8b2;margin:0 0 1.25rem}
