@@ -26,7 +26,7 @@ from processo_seletivo.ocupacao.models import ApuracaoDeOcupacao
 from processo_seletivo.publicacoes.models import Publicacao
 from processo_seletivo.shared.api.problems import DomainError
 from tests.fixtures.bolsista import RECORTES, apurar
-from tests.fixtures.duas_listas import montar_duas_listas
+from tests.fixtures.duas_listas import antes_da_223, montar_duas_listas
 from tests.fixtures.edital import PROFILE_ID
 from tests.fixtures.jornada_do_convocado import encerrar_o_processo
 from tests.fixtures.renuncia import (
@@ -125,7 +125,8 @@ class TestAConfirmacao:
             cenario.chamar(None, cenario.pessoa, chave="so-a-ampla", justifica_precedencia=True)
         )
         lida = assinatura_de(cenario.pessoa)
-        cenario.publicar(cenario.chamar(LISTA_PPI, cenario.pessoa, chave="depois-a-ppi"))
+        with antes_da_223():
+            cenario.publicar(cenario.chamar(LISTA_PPI, cenario.pessoa, chave="depois-a-ppi"))
 
         recusa = recusa_de(lambda: renunciar(cenario.pessoa, assinatura=lida))
 

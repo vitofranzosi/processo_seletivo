@@ -15,7 +15,9 @@ supor quem caiu onde.
 Funções ficam aqui, e a fixture fica no módulo que a usa — a regra de `tests/fixtures/corte.py`.
 """
 
+from contextlib import contextmanager
 from dataclasses import dataclass
+from unittest.mock import patch
 
 from processo_seletivo.convocacao.application import selectors as convocacao
 from processo_seletivo.convocacao.application.convocar import convocar as praticar
@@ -29,6 +31,19 @@ from tests.fixtures.ocupacao_sorteada import certame_sorteado_com_quadro
 from tests.fixtures.sorteio import LISTA_PPI, MARCO
 
 FUNDAMENTO = "Carta entregue pela pessoa na secretaria do curso."
+
+
+@contextmanager
+def antes_da_223():
+    """A segunda chamada como era possível até a `223`: o par em aberto que o acervo ainda tem.
+
+    Só a recusa da **chamada** se suspende. A do segundo aceite continua valendo, porque é para esse
+    par que ela existe.
+    """
+    from processo_seletivo.convocacao.application import noutra_lista
+
+    with patch.object(noutra_lista, "recusar_a_chamada", lambda *_: None):
+        yield
 
 
 @dataclass
@@ -117,10 +132,15 @@ class DuasListas:
         self.desfechar(chamada["id"], nomes.DESISTENCIA_EXPRESSA, chave="208-titular-fora")
 
     def chamar_nas_duas(self):
-        """A mesma pessoa com chamada em aberto na ampla e na PPI, nesta ordem."""
+        """A mesma pessoa com chamada em aberto na ampla e na PPI, nesta ordem, como antes da 223.
+
+        O par não nasce mais pelo comando, e a desistência e a renúncia da `208` continuam tendo de
+        encerrá-lo onde ele já existe.
+        """
         self.vagar_a_ampla()
         na_ampla = self.chamar(None, self.pessoa, chave="208-na-ampla", justifica_precedencia=True)
-        na_ppi = self.chamar(LISTA_PPI, self.pessoa, chave="208-na-ppi")
+        with antes_da_223():
+            na_ppi = self.chamar(LISTA_PPI, self.pessoa, chave="208-na-ppi")
         return na_ampla, na_ppi
 
 

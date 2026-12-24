@@ -24,7 +24,7 @@ from processo_seletivo.classificacao.application.selectors import ato_vigente
 from processo_seletivo.comissoes.application import comando_de_comissao
 from processo_seletivo.comissoes.application.comissao import identificador
 from processo_seletivo.convocacao.application import grupos as grupos_da_convocacao
-from processo_seletivo.convocacao.application import selectors
+from processo_seletivo.convocacao.application import noutra_lista, selectors
 from processo_seletivo.convocacao.application.orientacao import gravar as gravar_orientacao
 from processo_seletivo.convocacao.domain import especie as especie_da_posicao
 from processo_seletivo.convocacao.domain import fila, nomes
@@ -365,6 +365,10 @@ def verificar_chamada(
     # recebe a recusa que o cartão sabe mostrar (120), e não a de uma convocação nova.
     _recusar_renuncia_a_espera([inscricao])
     _recusar_quem_desistiu(contexto, inscricao)
+    if anterior is None:
+        # **Só a chamada nova** (223, FR-12502): a corrigida já existe, e o par de antes da regra
+        # precisa continuar podendo mudar de prazo até ter desfecho.
+        noutra_lista.recusar_a_chamada(contexto["noutraLista"], inscricao)
     if anterior is not None:
         derivada = especie_da_posicao.especie_da_sucessora(
             inscricao,
@@ -748,7 +752,8 @@ def _recusar_por_regularizacao(contexto, *, inscricao, sucede, justifica_precede
         raise DomainError(
             nomes.PRECEDENCIA_NA_ORDEM,
             f"Há {len(anteriores)} Inscrição(ões) indeferida(s) antes desta na ordem, ainda sem "
-            "convocação para regularizar: convoque-as, ou registre o desfecho de cada uma.",
+            "convocação para regularizar: convoque-as, ou registre o desfecho de cada uma."
+            + noutra_lista.a_frente_de(contexto["noutraLista"], anteriores),
             409,
         )
 
@@ -801,7 +806,8 @@ def _recusar_por_ordem(contexto, *, inscricao, sucede, justifica_precedencia=Fal
         raise DomainError(
             nomes.PRECEDENCIA_NA_ORDEM,
             f"Há {len(anteriores)} Inscrição(ões) antes desta na ordem de chamada, sem convocação "
-            "e sem desfecho registrado: convoque-as, ou registre o desfecho de cada uma.",
+            "e sem desfecho registrado: convoque-as, ou registre o desfecho de cada uma."
+            + noutra_lista.a_frente_de(contexto["noutraLista"], anteriores),
             409,
         )
 
@@ -816,11 +822,15 @@ def _recusar_reclassificado_antes_do_esgotamento(contexto, *, inscricao):
     **E a recusa não se justifica com fundamento**, ao contrário da precedência comum: a posição
     no fim da fila é o **efeito** do desfecho que alguém registrou, e não uma escolha de ordem.
     Desfazê-la por ato administrativo seria desfazer o desfecho sem sucedê-lo.
+
+    Quem outra lista do curso já chamou não conta como "ainda chamável" (223, FR-12507): esperar por
+    quem não pode ser chamado prenderia a vaga. A precedência declarada continua sendo exigida.
     """
     reclassificados = {chave_da_inscricao(i) for i in contexto["reclassificados"]}
     if chave_da_inscricao(inscricao) not in reclassificados:
         return
-    ainda_chamaveis = [i for i in contexto["fila"] if chave_da_inscricao(i) not in reclassificados]
+    fora_da_espera = reclassificados | set(contexto["noutraLista"])
+    ainda_chamaveis = [i for i in contexto["fila"] if chave_da_inscricao(i) not in fora_da_espera]
     if ainda_chamaveis:
         raise DomainError(
             nomes.RECLASSIFICADO_ANTES_DO_ESGOTAMENTO,
@@ -838,11 +848,15 @@ def _recusar_reabilitado_a_frente(contexto, *, inscricao):
     admite motivada; esta é o cumprimento de uma decisão recursal. Passá-la à frente de novo, agora
     com fundamento administrativo, seria desfazer por ato interno o que a instância recursal
     decidiu — e a pessoa teria de recorrer duas vezes do mesmo fato.
+
+    A reabilitada que outra lista do curso já chamou não segura a fila (223, FR-12507): ela não pode
+    ser chamada por aqui, e quem vem depois só passa com a precedência declarada.
     """
     reabilitados = {chave_da_inscricao(i) for i in contexto["reabilitados"]}
     if not reabilitados or chave_da_inscricao(inscricao) in reabilitados:
         return
-    a_frente = [i for i in contexto["fila"] if chave_da_inscricao(i) in reabilitados]
+    seguram = reabilitados - set(contexto["noutraLista"])
+    a_frente = [i for i in contexto["fila"] if chave_da_inscricao(i) in seguram]
     if a_frente:
         raise DomainError(
             nomes.REABILITADO_A_FRENTE,
@@ -1052,6 +1066,7 @@ def convocar_em_sequencia(
                 "Uma das pessoas do gesto já tem convocação aguardando desfecho neste recorte.",
                 409,
             )
+        noutra_lista.recusar_a_chamada(contexto["noutraLista"], inscricao)
         especie = especie_da_posicao.derivada(
             inscricao,
             ocupando=contexto["ocupando"],
