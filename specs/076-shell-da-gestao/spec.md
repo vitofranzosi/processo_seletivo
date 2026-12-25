@@ -336,4 +336,5 @@ implementação, quando o inventário a revelou; a quinta e a sexta com o pedido
   não aparece.
 - O ícone de cada item, se houver, é desenhado na própria página, sem biblioteca nova.
 - A marca do produto no topo da barra é o nome "Gestão de Processos Seletivos" e a sigla GPS
-  (`075`); a marca oficial do Ifes continua fora.
+  (`075`); a marca oficial do Ifes continua fora. *(Desde 24/12/2026 é a logo do GPS, com o nome por
+  extenso para quem ouve a tela: `doc/marca-do-gps.md`.)*

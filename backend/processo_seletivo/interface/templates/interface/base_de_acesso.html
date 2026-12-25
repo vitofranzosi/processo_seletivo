@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block titulo %}Acesso à gestão{% endblock %} — Gestão de Processos Seletivos · {{ identificacao_publica.rotulo }}</title>
-<link rel="stylesheet" href="{% estatico 'shared/tokens.css' %}">
+{% include "_icones_do_gps.html" %}<link rel="stylesheet" href="{% estatico 'shared/tokens.css' %}">
 {% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/grupos/acesso.css' %}">{% endblock %}
 </head>
 <body>
@@ -33,13 +33,12 @@ Os ícones vêm de um sprite inline: traço único, `currentColor`, sem bibliote
   <symbol id="i-lista" viewBox="0 0 24 24"><path d="M10 6h10M10 12h10M10 18h10"/><path d="M4 6h.01M4 12h.01M4 18h.01" stroke-width="3"/></symbol>
   <symbol id="i-busca" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></symbol>
   <symbol id="i-externo" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
-  <symbol id="i-marca" viewBox="0 0 24 24"><path d="M5 7h14M5 12h10M5 17h6"/></symbol>
 </svg>
 <a class="pular" href="#conteudo">Pular para o conteúdo</a>
 <div class="acesso">
   <aside class="produto" aria-label="Sobre o sistema">
     <a class="instituicao" href="{% url 'portal:vitrine' %}">
-      <span class="simbolo"><svg aria-hidden="true" viewBox="0 0 24 24"><use href="#i-marca"/></svg></span>
+      <img class="logo-do-gps" src="{% estatico 'shared/marca/gps-escuro.svg' %}" alt="GPS" width="117" height="32">
       <span>{% if identificacao_publica.sigla %}{{ identificacao_publica.sigla }} · {% endif %}{{ identificacao_publica.instituicao }}<small>{{ identificacao_publica.nome_da_instituicao }}</small></span>
     </a>
     <div class="tese">

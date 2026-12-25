@@ -17,7 +17,7 @@ de segurança de conteúdo. A ordem é a da cascata de antes — tokens, folha c
 por área, em `interface/gestao/`, e `{% folhas_da_gestao %}` escreve um `<link>` para cada um, na ordem
 de `FOLHAS_DA_GESTAO` — vários `<link>`, e não um arquivo que importa os outros (D-002 da 091).
 {% endcomment %}
-<link rel="stylesheet" href="{% estatico 'shared/tokens.css' %}">
+{% include "_icones_do_gps.html" %}<link rel="stylesheet" href="{% estatico 'shared/tokens.css' %}">
 {% folhas_da_gestao %}
 {% comment %}
 **O estilo daquela página, e não de todas** (040).
@@ -74,8 +74,10 @@ viajava dentro do `<style>`; o argumento de escopar o estilo vale igual.
 <div class="barra-lateral">
   <div class="marca-da-barra">
     {% comment %} A marca leva à lista de Processos. Sem isso a Visão Geral era um beco: nenhum link
-       dela devolve à lista, e o único caminho de volta era o botão do navegador. {% endcomment %}
-    <a class="marca" href="{% url 'interface:lista' %}"><span class="sigla-do-produto" aria-hidden="true">GPS</span><span class="nome-do-produto">Gestão de Processos Seletivos<span>{{ identificacao_da_gestao.rotulo }}</span></span></a>
+       dela devolve à lista, e o único caminho de volta era o botão do navegador.
+       As duas imagens são a mesma marca — a logo, e só o símbolo com a barra recolhida —, e por isso
+       não têm texto: o nome do link é o do `span`, que continua lido nos dois estados. {% endcomment %}
+    <a class="marca" href="{% url 'interface:lista' %}"><img class="logo-do-gps" src="{% estatico 'shared/marca/gps.svg' %}" alt="" width="103" height="28"><img class="simbolo-do-gps" src="{% estatico 'shared/marca/gps-simbolo.svg' %}" alt="" width="29" height="29"><span class="nome-do-produto"><span class="oculto">GPS · Gestão de Processos Seletivos</span> {{ identificacao_da_gestao.rotulo }}</span></a>
   </div>
   <button type="button" class="abrir-secoes" popovertarget="secoes-da-gestao">Seções</button>
   <div class="secoes-da-gestao" id="secoes-da-gestao" popover>
@@ -141,7 +143,7 @@ viajava dentro do `<style>`; o argumento de escopar o estilo vale igual.
 </header>
 {% else %}
 <header class="topo">
-  <a class="marca" href="{% url 'interface:lista' %}">{% include "_marca_da_unidade.html" with identificacao=identificacao_da_gestao %} · Gestão de Processos Seletivos</a>
+  <a class="marca" href="{% url 'interface:lista' %}"><img class="logo-do-gps" src="{% estatico 'shared/marca/gps.svg' %}" alt="GPS" width="103" height="28"><span class="nome-do-produto">{% include "_marca_da_unidade.html" with identificacao=identificacao_da_gestao %} · Gestão de Processos Seletivos</span></a>
 </header>
 {% endif %}
 <!-- tabindex="-1": sem ele o link de salto move a rolagem mas não o foco, que fica no

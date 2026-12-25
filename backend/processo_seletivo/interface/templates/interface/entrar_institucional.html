@@ -4,7 +4,7 @@
 {% block acesso %}
 <div class="cartao-de-acesso">
   <a class="voltar" href="{% url 'interface:identificar' %}"><svg class="i" aria-hidden="true"><use href="#i-voltar"/></svg>Voltar</a>
-  <span class="simbolo" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-marca"/></svg></span>
+  <img class="simbolo" src="{% estatico 'shared/marca/gps-simbolo.svg' %}" alt="" width="40" height="40">
   <h1>Conta institucional</h1>
   <p class="chamada">Use o mesmo login e a mesma senha da sua conta institucional.</p>
   {% if erro_da_entrada %}<div class="recusa-da-entrada" role="alert" tabindex="-1"><strong>Não foi possível entrar</strong><span>{{ erro_da_entrada }}</span>{% if espera_segundos %}<span>Tente novamente em cerca de {{ espera_segundos }} segundos.</span>{% endif %}</div>{% endif %}
