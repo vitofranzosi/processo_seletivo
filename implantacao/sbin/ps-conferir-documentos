@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Confere cada arquivo registrado no banco contra o arquivo em disco (SHA-256).
+set -euo pipefail
+RAIZ=/var/lib/processoseletivo/arquivos
+# Fora do laço, para que uma consulta que falhe interrompa o script em vez de conferir zero arquivos.
+linhas=$(runuser -u postgres -- psql -d processo_seletivo -At -v ON_ERROR_STOP=1 -c "
+  select 'inscricao', content_hash, arquivo from inscricoes_documentosubmetido
+  union all
+  select 'convocacao', content_hash, arquivo from convocacao_apresentacaodedocumento where arquivo <> ''
+  union all
+  select 'cpf-evidencia', sha256, arquivo from coincidencias_evidenciadeidentificacao
+  union all
+  select 'cpf-consulta', sha256, comprovante from coincidencias_consultacadastral where comprovante <> ''
+  union all
+  select 'video', v.sha256, v.arquivo from verificacao_video v
+   where not exists (select 1 from verificacao_eliminacao_do_video e where e.video_id = v.id)")
+[ -n "$linhas" ] || { echo "arquivos: 0 — o banco não cita nenhum"; exit 0; }
+total=0; ausentes=0; divergentes=0
+while IFS='|' read -r origem hash caminho; do
+  total=$((total + 1)); f="$RAIZ/$caminho"
+  if [ ! -f "$f" ]; then echo "AUSENTE $origem $caminho"; ausentes=$((ausentes + 1)); continue; fi
+  [ "$(sha256sum "$f" | cut -d' ' -f1)" = "$hash" ] || { echo "DIVERGENTE $origem $caminho"; divergentes=$((divergentes + 1)); }
+done <<<"$linhas"
+echo "arquivos: $total · ausentes: $ausentes · divergentes: $divergentes"
+[ "$ausentes" -eq 0 ] && [ "$divergentes" -eq 0 ]

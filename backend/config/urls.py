@@ -1,5 +1,6 @@
 from django.urls import include, path
 
+from processo_seletivo.diagnostico.api import MonitoramentoView
 from processo_seletivo.shared.api.operacional import (
     HealthView,
     IndexView,
@@ -17,6 +18,9 @@ urlpatterns = [
     path("health", HealthView.as_view(), name="health"),
     path("readiness", ReadinessView.as_view(), name="readiness"),
     path("metrics", MetricsView.as_view(), name="metrics"),
+    # O veredito do diagnóstico do ambiente, para o monitor externo (222, FR-12461). Restrito no
+    # proxy, como o `/readiness`; responde uma palavra e uma idade, e não executa nada.
+    path("diagnostico", MonitoramentoView.as_view(), name="diagnostico"),
     path("api/v1/admin/", include("processo_seletivo.processos.api.urls")),
     path("api/v1/admin/", include("processo_seletivo.editais.api.urls")),
     path("api/v1/admin/", include("processo_seletivo.publicacoes.api.urls")),

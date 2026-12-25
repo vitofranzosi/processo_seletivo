@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Registra um ensaio de restauração concluído, para o diagnóstico do ambiente ler (222, FR-12468).
+# Uso: sudo ps-registrar-restauracao "<resumo do ensaio, até 200 caracteres>"
+#
+# É a única das quatro evidências que nasce de uma pessoa: nenhum script sabe que um ensaio foi
+# feito numa VM descartável. Por isso ela leva o login de quem registrou — que fica no arquivo, para
+# a infraestrutura, e não vai a tela nenhuma do sistema.
+#
+# Rode NO SERVIDOR DE PRODUÇÃO, e não na VM do ensaio: é aqui que a aplicação lê. O instante gravado
+# é o do registro, e não o do ensaio; registre no mesmo dia.
+set -euo pipefail
+
+# Com PS_EVIDENCIAS_DIR declarado, grava-se onde foi mandado, sem root: é o caminho da suíte, que
+# roda este script num diretório temporário. No servidor a variável não existe, e vale o sudo.
+[ -n "${PS_EVIDENCIAS_DIR:-}" ] || [ "$(id -u)" -eq 0 ] || { echo "execute com sudo" >&2; exit 1; }
+[ $# -eq 1 ] || { echo "uso: sudo ps-registrar-restauracao \"<resumo do ensaio, até 200 caracteres>\"" >&2; exit 2; }
+RESUMO="$1"
+[ -n "$RESUMO" ] || { echo "informe o resumo do ensaio: onde, quanto tempo levou, o que a conferência mostrou" >&2; exit 2; }
+
+# SUDO_USER, e não root: o que se quer saber depois é qual das contas pessoais registrou (§6.1).
+POR="${SUDO_USER:-$(id -un)}"
+
+# Ao lado deste arquivo, e não em /usr/local/sbin: o par é sempre o da mesma versão.
+AQUI=$(cd "$(dirname "$0")" && pwd)
+exec "$AQUI/ps-gravar-evidencia" restauracao "registrada_por=$POR" "resumo=$RESUMO"

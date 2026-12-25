@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Diagnóstico do ambiente — Ifes (protótipo)</title>
+
+<link rel="stylesheet" href="folhas-do-gps/tokens.css">
+<link rel="stylesheet" href="folhas-do-gps/base.css">
+<link rel="stylesheet" href="folhas-do-gps/moldura.css">
+<link rel="stylesheet" href="folhas-do-gps/impressao.css">
+<link rel="stylesheet" href="folhas-do-gps/componentes.css">
+<link rel="stylesheet" href="folhas-do-gps/formularios.css">
+<link rel="stylesheet" href="folhas-do-gps/tabelas.css">
+<link rel="stylesheet" href="folhas-do-gps/telas.css">
+
+<link rel="stylesheet" href="diagnostico.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+<div class="shell">
+
+
+<svg class="simbolos" width="0" height="0" aria-hidden="true" focusable="false">
+  <symbol id="i-pasta" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-prancheta" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 12.5l2 2 4-4"/></symbol>
+  <symbol id="i-pacote" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></symbol>
+  <symbol id="i-grafico" viewBox="0 0 24 24"><path d="M3 20h18M7 16v-5M12 16V6M17 16v-8"/></symbol>
+  <symbol id="i-calendario" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7.5 14h2M11 14h2M14.5 14h2M7.5 17.5h2M11 17.5h2"/></symbol>
+  <symbol id="i-predio" viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></symbol>
+  <symbol id="i-envelope" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+  <symbol id="i-novidades" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></symbol>
+  <symbol id="i-guia" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></symbol>
+  <symbol id="i-livro" viewBox="0 0 24 24"><path d="M12 6.5C10.5 5 8 4.5 4 4.5v13c4 0 6.5.5 8 2 1.5-1.5 4-2 8-2v-13c-4 0-6.5.5-8 2zM12 6.5v13"/></symbol>
+  <symbol id="i-documento" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+  <symbol id="i-modelos" viewBox="0 0 24 24"><rect x="8" y="3" width="12" height="15" rx="2"/><path d="M16 21H6a2 2 0 0 1-2-2V7M11 8h6M11 12h6"/></symbol>
+  <symbol id="i-chave" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/></symbol>
+  <symbol id="i-escudo" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-trilha" viewBox="0 0 24 24"><path d="M4 6h9M4 12h6M4 18h9"/><circle cx="17" cy="14" r="4"/><path d="M17 12v2l1.5 1"/></symbol>
+  <symbol id="i-sair" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/></symbol>
+  <symbol id="i-painel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></symbol>
+</svg>
+<div class="barra-lateral">
+  <div class="marca-da-barra">
+    
+    <a class="marca" href="#"><span class="sigla-do-produto" aria-hidden="true">GPS</span><span class="nome-do-produto">Gestão de Processos Seletivos<span>Ifes</span></span></a>
+  </div>
+  <button type="button" class="abrir-secoes" popovertarget="secoes-da-gestao">Seções</button>
+  <div class="secoes-da-gestao" id="secoes-da-gestao" popover>
+    <button type="button" class="fechar-secoes" popovertarget="secoes-da-gestao" popovertargetaction="hide">Fechar</button>
+    
+    <nav aria-label="Seções da gestão">
+      
+      <p class="grupo-de-secoes" id="grupo-de-secoes-1">Trabalho</p>
+      <ul aria-labelledby="grupo-de-secoes-1">
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-pasta"/></svg><span class="rotulo-da-secao">Processos Seletivos</span></a></li>
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-prancheta"/></svg><span class="rotulo-da-secao">Minhas atividades</span></a></li>
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-modelos"/></svg><span class="rotulo-da-secao">Modelos de Edital</span></a></li>
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-calendario"/></svg><span class="rotulo-da-secao">Agenda</span></a></li>
+        
+      </ul>
+      
+      <p class="grupo-de-secoes" id="grupo-de-secoes-2">Unidade</p>
+      <ul aria-labelledby="grupo-de-secoes-2">
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-escudo"/></svg><span class="rotulo-da-secao">Administração de acessos</span></a></li>
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-predio"/></svg><span class="rotulo-da-secao">Unidades</span></a></li>
+        <li><a href="diagnostico-do-ambiente.html" aria-current="page"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-grafico"/></svg><span class="rotulo-da-secao">Diagnóstico do ambiente</span></a></li>
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-livro"/></svg><span class="rotulo-da-secao">Assistente do Edital</span></a></li>
+        
+      </ul>
+      
+      <p class="grupo-de-secoes" id="grupo-de-secoes-3">Ajuda</p>
+      <ul aria-labelledby="grupo-de-secoes-3">
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-documento"/></svg><span class="rotulo-da-secao">Arquivo de configuração</span></a></li>
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-novidades"/></svg><span class="rotulo-da-secao">Novidades</span></a></li>
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-livro"/></svg><span class="rotulo-da-secao">Documentação do Sistema</span></a></li>
+        
+      </ul>
+      
+    </nav>
+    <div class="pessoa-identificada">
+      
+      <span class="iniciais" aria-hidden="true" title="Inês Institucional">II</span>
+      <span class="nome-da-pessoa"><strong>Inês Institucional</strong><span>Administrador institucional</span></span>
+      <a class="acao" href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-sair"/></svg><span class="rotulo-da-secao">Sair</span></a>
+    </div>
+    
+    
+    <div class="unidade-ativa">
+      
+      <p>Atuando em <strong>Administração institucional</strong></p>
+      
+    </div>
+    
+    
+    <button type="button" class="alternar-barra" data-alternar-barra hidden><svg class="icone-da-secao" aria-hidden="true"><use href="#i-painel"/></svg><span class="rotulo-da-secao" data-rotulo>Recolher a barra lateral</span></button>
+  </div>
+</div>
+<div class="area-de-trabalho">
+<header class="cabecalho-de-contexto">
+  
+  
+  <nav aria-label="Trilha de navegação" class="caminho-da-secao"><abbr title="Gestão de Processos Seletivos">GPS</abbr> › <span aria-current="page">Diagnóstico do ambiente</span></nav>
+  <span class="selo-do-prototipo">Protótipo · dados ilustrativos</span>
+</header>
+
+<!-- tabindex="-1": sem ele o link de salto move a rolagem mas não o foco, que fica no
+     BODY — e a próxima tabulação volta ao cabeçalho, que é exatamente o que o link
+     existe para pular (WCAG 2.4.1). Verificador automatizado não pega: ele só
+     confere que o link e o alvo existem. -->
+<main id="conteudo" tabindex="-1">
+<h1>Diagnóstico do ambiente</h1>
+<p class="sub">O que o sistema consegue verificar sobre o próprio ambiente, e o que cada verificação prova.
+  Nada aqui cria Edital, inscrição ou publicação, e nenhuma mensagem vai a candidato.</p>
+
+<div class="veredito invalido" role="status">
+  <p class="titulo-do-veredito">Ambiente comprometido</p>
+  <p><strong>1 verificação crítica em falha:</strong> o despacho dos avisos não roda há 42 minutos.</p>
+  <p><strong>1 verificação crítica sem evidência:</strong> não há registro de teste de restauração.</p>
+  <p>As 16 verificações operacionais não mudam esse resultado.</p>
+</div>
+
+<dl class="ambiente">
+  <div><dt>Ambiente</dt><dd>Produção</dd></div>
+  <div><dt>Versão</dt><dd><code>2e4eab76a1c3</code>, construída em 22/12/2026 às 14:10</dd></div>
+  <div><dt>Verificação contínua</dt><dd>hoje, às 08:00. O servidor a repete a cada 5 minutos</dd></div>
+  <div><dt>Verificação completa</dt><dd>hoje, às 08:02, por Inês Institucional</dd></div>
+</dl>
+
+<section aria-labelledby="g-capacidades">
+  <h2 id="g-capacidades">O que o GPS consegue fazer agora</h2>
+  <ul class="capacidades">
+    <li><span class="nome-da-capacidade">Inscrição de candidatos</span><span class="situacao d-atencao">Atenção</span>
+      <span class="detalhe">1 código de acesso não saiu na última hora</span></li>
+    <li><span class="nome-da-capacidade">Acesso da equipe institucional</span><span class="situacao d-operacional">Operacional</span></li>
+    <li><span class="nome-da-capacidade">Submissão de documentos</span><span class="situacao d-operacional">Operacional</span></li>
+    <li><span class="nome-da-capacidade">Avaliação e classificação</span><span class="situacao d-operacional">Operacional</span></li>
+    <li><span class="nome-da-capacidade">Geração de publicações</span><span class="situacao d-operacional">Operacional</span></li>
+    <li class="pede-acao"><span class="nome-da-capacidade">Convocação e notificações</span><span class="situacao d-falha">Comprometida</span>
+      <span class="detalhe">Os avisos aos convocados não estão saindo</span></li>
+    <li><span class="nome-da-capacidade">Formalização</span><span class="situacao d-operacional">Operacional</span></li>
+    <li><span class="nome-da-capacidade">Recuperação de dados</span><span class="situacao d-nao-verificado">Não comprovada</span>
+      <span class="detalhe">Sem registro de teste de restauração</span></li>
+  </ul>
+  <p class="nota">A situação representa a evidência técnica disponível, e não a certificação de um fluxo funcional completo.
+    Um certame inteiro se ensaia em homologação.</p>
+</section>
+
+<p class="salvar acoes-do-diagnostico">
+  <a class="botao" href="#">Verificar tudo agora</a>
+  <a class="acao" href="#">Baixar o relatório em PDF</a>
+  <span class="nota">Verificar tudo não envia mensagem nem grava dado de certame. Leva até 30 segundos.</span>
+</p>
+
+<p class="meta contagem-do-diagnostico">24 verificações: 16 operacionais, 3 de atenção, 1 em falha, 2 não verificadas e 2 que não se aplicam.</p>
+
+<section aria-labelledby="g-ambiente">
+  <h2 id="g-ambiente">Ambiente</h2>
+  <div class="tabela-rolavel">
+  <table class="diagnostico" aria-label="Verificações do ambiente">
+    <thead><tr><th scope="col">Verificação</th><th scope="col">Situação</th><th scope="col">O que foi verificado</th><th scope="col">Quando</th></tr></thead>
+    <tbody>
+      <tr>
+        <th scope="row">Modo do ambiente</th>
+        <td><span class="situacao d-operacional">Operacional</span></td>
+        <td>Produção, com a depuração desligada e nenhum recurso de demonstração ligado.<span class="detalhe">Ligados: avisos aos candidatos, comunicados, suspensão das inscrições. Desligados: renúncia à vaga, assistente, eventos de conversão.</span></td>
+        <td>hoje, 08:00</td>
+      </tr>
+      <tr>
+        <th scope="row">Data e hora</th>
+        <td><span class="situacao d-operacional">Operacional</span></td>
+        <td>Fuso de Brasília. Aplicação e banco marcam a mesma hora, com 0,01 s de diferença.<span class="detalhe">Não prova a sincronia com a hora oficial: essa é conferida pelo servidor.</span></td>
+        <td>hoje, 08:00</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section aria-labelledby="g-banco">
+  <h2 id="g-banco">Banco de dados</h2>
+  <div class="tabela-rolavel">
+  <table class="diagnostico" aria-label="Verificações do banco de dados">
+    <thead><tr><th scope="col">Verificação</th><th scope="col">Situação</th><th scope="col">O que foi verificado</th><th scope="col">Quando</th></tr></thead>
+    <tbody>
+      <tr>
+        <th scope="row">Leitura e gravação<span class="criticidade">crítica</span></th>
+        <td><span class="situacao d-operacional">Operacional</span></td>
+        <td>PostgreSQL 18.1. A aplicação leu e gravou numa área temporária, desfeita em seguida.</td>
+        <td>hoje, 08:00</td>
+      </tr>
+      <tr>
+        <th scope="row">Estrutura do banco<span class="criticidade">crítica</span></th>
+        <td><span class="situacao d-operacional">Operacional</span></td>
+        <td>196 migrações aplicadas, nenhuma pendente.</td>
+        <td>hoje, 08:00</td>
+      </tr>
+      <tr>
+        <th scope="row">Proteção dos registros imutáveis<span class="criticidade">crítica</span></th>
+        <td><span class="situacao d-operacional">Operacional</span></td>
+        <td>98 de 98 tabelas sem alteração nem exclusão para a aplicação; 98 de 98 com gatilho ativo.</td>
+        <td>hoje, 08:00</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section aria-labelledby="g-arquivos">
+  <h2 id="g-arquivos">Documentos e arquivos</h2>
+  <div class="tabela-rolavel">
+  <table class="diagnostico" aria-label="Verificações dos documentos e arquivos">
+    <thead><tr><th scope="col">Verificação</th><th scope="col">Situação</th><th scope="col">O que foi verificado</th><th scope="col">Quando</th></tr></thead>
+    <tbody>
+      <tr>
+        <th scope="row">Gravar e reler<span class="criticidade">crítica</span></th>
+        <td><span class="situacao d-operacional">Operacional</span></td>
+        <td>Um arquivo de teste foi gravado, relido sem diferença e apagado, numa área separada dos documentos.</td>
+        <td>hoje, 08:00</td>
+      </tr>
+      <tr>
+        <th scope="row">Espaço e inodes<span class="criticidade">crítica</span></th>
+        <td><span class="situacao d-operacional">Operacional</span></td>
+        <td>Documentos: 62% ocupado, 190 GiB livres de 500; inodes 3% ocupados. Área temporária: 12% ocupado, 35 GiB livres.<span class="detalhe">Atenção a partir de 70% ou com menos de 20 GiB livres; falha a partir de 85% ou com menos de 5 GiB.</span></td>
+        <td>hoje, 08:00</td>
+      </tr>
+      <tr>
+        <th scope="row">Documentos guardados<span class="criticidade">crítica</span><span class="detalhe">Amostra dos 200 mais recentes</span></th>
+        <td><span class="situacao d-operacional">Operacional</span></td>
+        <td>200 conferidos, 148 MiB lidos em 2,1 s. Nenhum ausente e nenhum diferente do que foi registrado no envio.<span class="detalhe">Só na verificação completa. A conferência de todos os documentos é do servidor, depois de uma restauração.</span></td>
+        <td>hoje, 08:02</td>
+      </tr>
+      <tr>
+        <th scope="row">Composição de documentos<span class="criticidade">crítica</span></th>
+        <td><span class="situacao d-operacional">Operacional</span></td>
+        <td>Um documento de teste foi composto em PDF/A e descartado. Fontes e perfil de cor conferidos.</td>
+        <td>hoje, 08:00</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section aria-labelledby="g-correio">
+  <h2 id="g-correio">Correio</h2>
+  <p>A comunicação por e-mail tem cinco degraus. <strong>Um degrau não prova o seguinte.</strong></p>
+  <ol class="degraus">
+    <li>
+      <span class="nome-do-degrau">Configurado<span class="criticidade">crítica</span></span>
+      <span class="situacao d-operacional">Operacional</span>
+      <span class="evidencia-do-degrau">Servidor <code>smtp.exemplo.ifes.edu.br</code>, porta 587, com STARTTLS; remetente <code>selecao@exemplo.ifes.edu.br</code>; senha presente.</span>
+      <span class="quando-do-degrau">hoje, 08:00</span>
+    </li>
+    <li>
+      <span class="nome-do-degrau">Conexão e autenticação<span class="criticidade">crítica</span></span>
+      <span class="situacao d-operacional">Operacional</span>
+      <span class="evidencia-do-degrau">Conectou, negociou a segurança e autenticou. Nenhuma mensagem foi enviada.<span class="detalhe">Não prova que uma mensagem é aceita nem entregue.</span></span>
+      <span class="quando-do-degrau">hoje, 08:00</span>
+    </li>
+    <li class="depende-de-pessoa">
+      <span class="nome-do-degrau">Mensagem aceita pelo servidor</span>
+      <span class="situacao d-nao-verificado">Não verificado</span>
+      <span class="evidencia-do-degrau">O último teste foi em 02/12/2026, há 22 dias: aceito pelo servidor. Um teste vale por 7 dias.<span class="detalhe">Aceita pelo servidor não é entregue.</span><a class="acao" href="mensagem-de-teste.html">Enviar mensagem de teste</a></span>
+      <span class="quando-do-degrau">02/12/2026</span>
+    </li>
+    <li class="depende-de-pessoa">
+      <span class="nome-do-degrau">Recebimento confirmado</span>
+      <span class="situacao d-nao-verificado">Não verificado</span>
+      <span class="evidencia-do-degrau">Nenhum teste aceito e válido. No último, Inês Institucional informou que a mensagem chegou à caixa de entrada.<span class="detalhe">A caixa institucional não prova a entrega a outros provedores.</span></span>
+      <span class="quando-do-degrau">02/12/2026</span>
+    </li>
+    <li class="pede-acao">
+      <span class="nome-do-degrau">Entrada do candidato concluída<span class="detalhe">Última hora</span></span>
+      <span class="situacao d-atencao">Atenção</span>
+      <span class="evidencia-do-degrau">42 códigos pedidos: 41 aceitos pelo servidor de correio, 1 não enviado. 37 entradas concluídas.<span class="detalhe">Aceito pelo servidor não é entregue, e código entregue não é entrada concluída: os três números são evidências diferentes.</span></span>
+      <span class="quando-do-degrau">hoje, 08:00</span>
+    </li>
+  </ol>
+  <p class="nota">O terceiro e o quarto degraus dependem de um gesto de pessoa e não entram no veredito.</p>
+  <div class="tabela-rolavel">
+  <table class="diagnostico" aria-label="Verificações do correio">
+    <thead><tr><th scope="col">Verificação</th><th scope="col">Situação</th><th scope="col">O que foi verificado</th><th scope="col">Quando</th></tr></thead>
+    <tbody>
+      <tr class="pede-acao">
+        <th scope="row">Fila dos avisos</th>
+        <td><span class="situacao d-atencao">Atenção</span></td>
+        <td>17 avisos pendentes há mais de 10 minutos. Últimas 24 horas: 312 aceitos, 2 em nova tentativa.<span class="detalhe"><strong>O que fazer:</strong> ver o despacho dos avisos, em Rotinas agendadas.</span></td>
+        <td>hoje, 08:00</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section aria-labelledby="g-entrada">
+  <h2 id="g-entrada">Entrada da equipe</h2>
+  <div class="tabela-rolavel">
+  <table class="diagnostico" aria-label="Verificações da entrada da equipe">
+    <thead><tr><th scope="col">Verificação</th><th scope="col">Situação</th><th scope="col">O que foi verificado</th><th scope="col">Quando</th></tr></thead>
+    <tbody>
+      <tr>
+        <th scope="row">Diretório institucional<span class="criticidade">crítica</span></th>
+        <td><span class="situacao d-operacional">Operacional</span></td>
+        <td>Certificado válido, conta técnica aceita e base acessível nos 2 endereços.<span class="detalhe">Não prova a entrada de uma pessoa: isso é a própria entrada.</span></td>
+        <td>hoje, 08:00</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section aria-labelledby="g-rotinas">
+  <h2 id="g-rotinas">Rotinas agendadas</h2>
+  <div class="tabela-rolavel">
+  <table class="diagnostico" aria-label="Verificações das rotinas agendadas">
+    <thead><tr><th scope="col">Verificação</th><th scope="col">Situação</th><th scope="col">O que foi verificado</th><th scope="col">Quando</th></tr></thead>
+    <tbody>
+      <tr class="pede-acao">
+        <th scope="row">Despacho dos avisos<span class="criticidade">crítica</span><span class="detalhe">A cada minuto</span></th>
+        <td><span class="situacao d-falha">Falha</span></td>
+        <td>Sem execução bem-sucedida há 42 minutos. A tolerância é de 15.<span class="detalhe"><strong>O que depende disso:</strong> os avisos de resultado, de chamada e da convocação publicada não saem.</span><span class="detalhe"><strong>O que fazer:</strong> no servidor, confira <code>systemctl status ps-avisos.timer</code>. Quem responde: infraestrutura.</span></td>
+        <td>hoje, 08:00</td>
+      </tr>
+      <tr class="pede-acao">
+        <th scope="row">Limpeza<span class="detalhe">Todo dia, às 03:30</span></th>
+        <td><span class="situacao d-atencao">Atenção</span></td>
+        <td>Última execução bem-sucedida há 31 horas. Atenção a partir de 26 horas; falha a partir de 74.<span class="detalhe"><strong>O que depende disso:</strong> sessões vencidas e pedidos de código antigos, com e-mail de candidato, deixam de ser apagados.</span><span class="detalhe"><strong>O que fazer:</strong> no servidor, confira <code>systemctl status ps-limpeza.timer</code>.</span></td>
+        <td>hoje, 08:00</td>
+      </tr>
+      <tr>
+        <th scope="row">Base de CEP<span class="detalhe">Todo mês</span></th>
+        <td><span class="situacao d-operacional">Operacional</span></td>
+        <td>Base carregada há 23 dias, com 1.412.000 endereços.</td>
+        <td>hoje, 08:00</td>
+      </tr>
+      <tr>
+        <th scope="row">Envio dos eventos de conversão</th>
+        <td><span class="situacao d-nao-se-aplica">Não se aplica</span></td>
+        <td>A integração está desligada neste ambiente.</td>
+        <td>hoje, 08:00</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section aria-labelledby="g-sorteio">
+  <h2 id="g-sorteio">Sorteio</h2>
+  <div class="tabela-rolavel">
+  <table class="diagnostico" aria-label="Verificações do sorteio">
+    <thead><tr><th scope="col">Verificação</th><th scope="col">Situação</th><th scope="col">O que foi verificado</th><th scope="col">Quando</th></tr></thead>
+    <tbody>
+      <tr>
+        <th scope="row">Fonte pública do sorteio</th>
+        <td><span class="situacao d-nao-se-aplica">Não se aplica</span></td>
+        <td>Nenhum Edital vigente declara sorteio pela Loteria Federal.</td>
+        <td>hoje, 08:02</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section aria-labelledby="g-infra">
+  <h2 id="g-infra">Infraestrutura</h2>
+  <p class="aviso-de-origem"><strong>Fornecido pela infraestrutura.</strong> O GPS só lê estas evidências: ele não executa backup, não restaura e não consulta nada fora dele. Sem evidência confiável, a situação é "não verificado".</p>
+  <div class="tabela-rolavel">
+  <table class="diagnostico" aria-label="Evidências fornecidas pela infraestrutura">
+    <thead><tr><th scope="col">Evidência</th><th scope="col">Situação</th><th scope="col">O que foi informado</th><th scope="col">Quem responde</th></tr></thead>
+    <tbody>
+      <tr>
+        <th scope="row">Último backup bem-sucedido<span class="criticidade">crítica</span></th>
+        <td><span class="situacao d-operacional">Operacional</span></td>
+        <td>Concluído hoje, às 02:41, há 5 horas: banco e documentos enviados ao destino externo.<span class="detalhe">Não prova que o backup pode ser restaurado.</span></td>
+        <td>CGTI, infraestrutura</td>
+      </tr>
+      <tr class="pede-acao">
+        <th scope="row">Último teste de restauração<span class="criticidade">crítica</span></th>
+        <td><span class="situacao d-nao-verificado">Não verificado</span></td>
+        <td>Nenhuma evidência no local declarado.<span class="detalhe"><strong>O que depende disso:</strong> a capacidade de recuperar os dados não está demonstrada.</span><span class="detalhe"><strong>O que fazer:</strong> a infraestrutura registra o ensaio de restauração depois de fazê-lo.</span></td>
+        <td>CGTI, infraestrutura</td>
+      </tr>
+      <tr>
+        <th scope="row">Validade do certificado<span class="criticidade">crítica</span></th>
+        <td><span class="situacao d-operacional">Operacional</span></td>
+        <td>Válido até 18/02/2027, por mais 56 dias. Lido hoje, às 08:00.</td>
+        <td>CGTI, infraestrutura</td>
+      </tr>
+      <tr>
+        <th scope="row">Última verificação externa</th>
+        <td><span class="situacao d-operacional">Operacional</span></td>
+        <td>O monitor consultou o sistema hoje, às 07:58, há 2 minutos.<span class="detalhe">Prova que o monitor consultou, e não que ele alertaria.</span></td>
+        <td>CGTI, monitoramento</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section aria-labelledby="g-fora">
+  <h2 id="g-fora">O que esta página não verifica</h2>
+  <ul>
+    <li><strong>Entrega de e-mail</strong>: se a mensagem chega à caixa de entrada de todo provedor, e não ao lixo eletrônico.</li>
+    <li><strong>Capacidade</strong>: o comportamento no último dia de inscrições.</li>
+    <li><strong>Tamanho máximo de envio</strong>: a aplicação aceita PDF de até 10 MiB, e o limite do servidor web não é visível daqui.</li>
+    <li><strong>Um certame inteiro</strong>: Edital, inscrição, resultado e convocação se ensaiam em homologação, com a mesma versão.</li>
+  </ul>
+</section>
+
+<section aria-labelledby="g-historico">
+  <h2 id="g-historico">Histórico</h2>
+  <div class="tabela-rolavel">
+  <table aria-label="Diagnósticos e testes, do mais recente para o mais antigo">
+    <thead><tr><th scope="col">Quando</th><th scope="col">O que</th><th scope="col">Quem</th><th scope="col">Resultado</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">24/12/2026 08:02</th><td>Verificação completa</td><td>Inês Institucional</td><td>Comprometido</td></tr>
+      <tr><th scope="row">24/12/2026 07:20</th><td>Verificação contínua: mudou de veredito</td><td>Servidor</td><td>De não comprovado para comprometido</td></tr>
+      <tr><th scope="row">22/12/2026 14:40</th><td>Verificação completa, depois da implantação</td><td>Inês Institucional</td><td>Não comprovado</td></tr>
+      <tr><th scope="row">02/12/2026 10:14</th><td>Recebimento da mensagem de teste confirmado</td><td>Inês Institucional</td><td>Chegou à caixa de entrada</td></tr>
+      <tr><th scope="row">02/12/2026 10:11</th><td>Mensagem de teste</td><td>Inês Institucional</td><td>Aceita pelo servidor</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+</main>
+
+</div>
+</div>
+
+</body>
+</html>

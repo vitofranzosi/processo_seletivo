@@ -1,0 +1,190 @@
+{% extends "interface/base.html" %}{% load estaticos interface_extras %}
+{% block titulo %}Diagnóstico do ambiente{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/telas/diagnostico-do-ambiente.css' %}">{% endblock %}
+{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} <span aria-current="page">{{ navegacao.secao_atual }}</span></nav>{% endblock %}
+{% block conteudo %}
+{% comment %}
+O diagnóstico do ambiente (224, contracts/tela.md).
+
+Do Administrador institucional, pela entrada institucional, e de mais ninguém. Abrir esta página
+só lê: o veredito, as capacidades e o que pesa neles chegam prontos da consolidação da 222, e nada
+aqui filtra por criticidade nem refaz conta (FR-12606, FR-12607). Os gestos são três formulários de
+envio, sem campo nenhum.
+{% endcomment %}
+<h1>Diagnóstico do ambiente</h1>
+<p class="sub">O que o sistema consegue verificar sobre o próprio ambiente, e o que cada verificação prova.
+  Nada aqui cria Edital, inscrição ou publicação, e nenhuma mensagem vai a candidato.</p>
+
+{% if recusa %}<p class="erro" role="alert" tabindex="-1" autofocus><strong>Não foi possível concluir:</strong> {{ recusa.detail }}</p>{% endif %}
+{% if resposta %}<p class="{% if resposta.1 %}sucesso{% else %}aviso{% endif %}" role="status">{{ resposta.0 }}</p>{% endif %}
+
+<div class="veredito {{ veredito.classe }}" role="status">
+  <p class="titulo-do-veredito">{{ veredito.titulo }}</p>
+  {% if veredito.sem_execucao %}<p>Nenhuma verificação foi registrada neste ambiente. O primeiro passo é “Verificar tudo agora”.</p>{% endif %}
+  {% if veredito.pesam %}
+  <ul>
+    {% for item in veredito.pesam %}<li><strong>{{ item.especie }}:</strong> <a href="#{{ item.ancora }}">{{ item.nome }}</a>. {{ item.evidencia }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% if veredito.operacionais %}<p>{% if veredito.operacionais == 1 %}A verificação operacional não muda esse resultado.{% else %}As {{ veredito.operacionais }} verificações operacionais não mudam esse resultado.{% endif %}</p>{% endif %}
+</div>
+{% if fora_de_producao %}<p class="aviso">Este ambiente não é de produção. O veredito não vale como prontidão de produção.</p>{% endif %}
+{% for item in veredito.fora_do_veredito %}<p class="aviso"><strong>Fora do veredito:</strong> {{ item }}</p>
+{% endfor %}
+
+<dl class="identificacao-do-ambiente">
+  <div><dt>Ambiente</dt><dd>{{ identificacao.ambiente }}</dd></div>
+  <div><dt>Versão</dt><dd>{% if identificacao.versao_verificada %}{{ identificacao.versao }}{% else %}<strong>não verificada</strong>{% if identificacao.versao %}. {{ identificacao.versao }}{% endif %}{% endif %}</dd></div>
+  <div><dt>Verificação contínua</dt><dd>{% if identificacao.continua %}{{ identificacao.continua|date:"d/m/Y" }}, às {{ identificacao.continua|date:"H:i" }} ({{ identificacao.idade_da_continua }}). {{ identificacao.intervalo_da_continua }}{% else %}nenhuma registrada{% endif %}</dd></div>
+  <div><dt>Verificação completa</dt><dd>{% if identificacao.completa %}{{ identificacao.completa|date:"d/m/Y" }}, às {{ identificacao.completa|date:"H:i" }}, por {{ identificacao.origem_da_completa }}{% else %}nenhuma registrada{% endif %}</dd></div>
+</dl>
+
+<section aria-labelledby="capacidades-titulo">
+  <h2 id="capacidades-titulo">O que o GPS consegue fazer agora</h2>
+  <ul class="capacidades">
+    {% for capacidade in capacidades %}
+    <li{% if capacidade.pede_acao %} class="pede-acao"{% endif %}>
+      <span class="nome-da-capacidade">{{ capacidade.nome }}</span>
+      <span class="situacao d-{{ capacidade.situacao }}">{{ capacidade.rotulo }}</span>
+      {% if capacidade.determinam %}<span class="detalhe">Determinada por: {% for verificacao in capacidade.determinam %}<a href="#{{ verificacao.ancora }}">{{ verificacao.nome }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</span>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="nota">{{ declaracao }}</p>
+</section>
+
+<div class="gestos-do-diagnostico">
+  <form method="post" action="{% url 'interface:diagnostico-do-ambiente-verificar' %}">
+    {% csrf_token %}
+    <button type="submit" class="botao" aria-describedby="nota-do-pedido">Verificar tudo agora</button>
+  </form>
+  <p class="nota" id="nota-do-pedido">{{ nota_do_pedido }}</p>
+</div>
+
+{% if contagem %}<p class="meta contagem-do-diagnostico">{{ contagem }}</p>{% endif %}
+
+{% for grupo in grupos %}
+<section aria-labelledby="{{ grupo.ancora }}">
+  <h2 id="{{ grupo.ancora }}">{{ grupo.nome }}</h2>
+  {% if grupo.do_correio %}
+  <p>A comunicação por e-mail tem cinco degraus. <strong>Um degrau não prova o seguinte.</strong></p>
+  <ol class="degraus">
+    {% for degrau in degraus.lista %}
+    <li{% if degrau.codigo %} id="{{ degrau.ancora }}"{% endif %}{% if degrau.de_pessoa %} class="depende-de-pessoa"{% elif degrau.pede_acao %} class="pede-acao"{% endif %}>
+      <span class="nome-do-degrau">{{ degrau.nome }}{% if degrau.critica %}<span class="criticidade">crítica</span>{% endif %}</span>
+      <span class="situacao d-{{ degrau.situacao }}">{{ degrau.rotulo }}</span>
+      <span class="evidencia-do-degrau">{{ degrau.evidencia }}
+        {% if degrau.limite %}<span class="detalhe">{{ degrau.limite }}</span>{% endif %}
+        {% if degrau.pede_acao %}
+        <span class="detalhe"><strong>O que depende disso:</strong> {{ degrau.depende }}</span>
+        <span class="detalhe"><strong>O que fazer:</strong> {{ degrau.o_que_fazer|com_codigo }}</span>
+        {% if degrau.responsavel %}<span class="detalhe"><strong>Quem responde:</strong> {{ degrau.responsavel }}.</span>{% endif %}
+        {% endif %}
+        {% if degrau.numero == 3 %}
+        {% if degraus.referencia %}<span class="detalhe">Referência do teste: {{ degraus.referencia }}, pedido por {{ degraus.quem_pediu }}.</span>{% endif %}
+        {% if degraus.oferece_o_teste %}<a class="acao" href="{% url 'interface:diagnostico-do-ambiente-mensagem' %}">Enviar mensagem de teste</a>{% endif %}
+        {% endif %}
+        {% if degrau.numero == 4 %}
+        {% if degraus.pode_informar %}
+        <form method="post" class="respostas-do-recebimento" action="{% url 'interface:diagnostico-do-ambiente-recebimento' degraus.mensagem.id %}">
+          {% csrf_token %}
+          {% for codigo, rotulo in degraus.respostas %}<button type="submit" class="botao secundario pequeno" name="recebimento" value="{{ codigo }}">{{ rotulo }}</button>
+          {% endfor %}
+        </form>
+        {% elif degraus.aguarda_quem_pediu %}<span class="detalhe">Aguarda o recebimento de quem pediu.</span>
+        {% endif %}
+        {% endif %}
+      </span>
+      <span class="quando-do-degrau">{% if degrau.quando %}{% if degrau.vencido %}último resultado em {% endif %}{{ degrau.quando|date:"d/m/Y, H:i" }}{% else %}—{% endif %}</span>
+    </li>
+    {% endfor %}
+  </ol>
+  <p class="nota">Estes dois degraus dependem de um gesto de pessoa e não entram no veredito.</p>
+  {% endif %}
+  {% if grupo.linhas %}
+  <div class="tabela-rolavel">
+  <table class="diagnostico" aria-label="Verificações do grupo {{ grupo.nome }}">
+    <thead><tr><th scope="col">Verificação</th><th scope="col">Situação</th><th scope="col">O que foi verificado</th><th scope="col">Quando</th></tr></thead>
+    <tbody>
+      {% for linha in grupo.linhas %}
+      <tr id="{{ linha.ancora }}"{% if linha.pede_acao %} class="pede-acao"{% endif %}>
+        <th scope="row">{{ linha.nome }}{% if linha.critica %}<span class="criticidade">crítica</span>{% endif %}</th>
+        <td><span class="situacao d-{{ linha.situacao }}">{{ linha.rotulo }}</span></td>
+        <td>{{ linha.evidencia }}
+          {% if linha.pede_acao %}
+          <span class="detalhe"><strong>O que depende disso:</strong> {{ linha.depende }}</span>
+          <span class="detalhe"><strong>O que fazer:</strong> {{ linha.o_que_fazer|com_codigo }}</span>
+          {% if linha.responsavel %}<span class="detalhe"><strong>Quem responde:</strong> {{ linha.responsavel }}.</span>{% endif %}
+          {% endif %}
+        </td>
+        <td>{% if linha.quando %}{% if linha.vencido %}último resultado em {% endif %}{{ linha.quando|date:"d/m/Y, H:i" }}{% else %}—{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endif %}
+</section>
+{% endfor %}
+
+<section aria-labelledby="infraestrutura-titulo">
+  <h2 id="infraestrutura-titulo">Infraestrutura</h2>
+  <p class="aviso-de-origem"><strong>Fornecido pela infraestrutura.</strong> O GPS só lê estas evidências: ele não executa backup, não restaura e não consulta nada fora dele. Sem evidência confiável, a situação é “não verificado”.</p>
+  {% if infraestrutura %}
+  <div class="tabela-rolavel">
+  <table class="diagnostico da-infraestrutura" aria-label="Evidências fornecidas pela infraestrutura">
+    <thead><tr><th scope="col">Evidência</th><th scope="col">Situação</th><th scope="col">O que foi informado</th><th scope="col">Quem responde</th></tr></thead>
+    <tbody>
+      {% for linha in infraestrutura %}
+      <tr id="{{ linha.ancora }}"{% if linha.pede_acao %} class="pede-acao"{% endif %}>
+        <th scope="row">{{ linha.nome }}{% if linha.critica %}<span class="criticidade">crítica</span>{% endif %}</th>
+        <td><span class="situacao d-{{ linha.situacao }}">{{ linha.rotulo }}</span></td>
+        <td>{{ linha.evidencia }}
+          {% if linha.pede_acao %}
+          <span class="detalhe"><strong>O que depende disso:</strong> {{ linha.depende }}</span>
+          <span class="detalhe"><strong>O que fazer:</strong> {{ linha.o_que_fazer|com_codigo }}</span>
+          {% endif %}
+        </td>
+        <td>{{ linha.responsavel|default:"—" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <div class="vazio"><p>Nenhuma evidência foi lida ainda. O primeiro passo é “Verificar tudo agora”.</p></div>
+  {% endif %}
+</section>
+
+<section aria-labelledby="nao-verifica-titulo">
+  <h2 id="nao-verifica-titulo">O que esta página não verifica</h2>
+  <ul>
+    {% for item in nao_verifica %}<li>{{ item }}</li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section aria-labelledby="historico-titulo">
+  <h2 id="historico-titulo">Histórico</h2>
+  {% if historico %}
+  <div class="tabela-rolavel">
+  <table aria-label="Verificações completas, mudanças de veredito e mensagens de teste, do mais recente para o mais antigo">
+    <thead><tr><th scope="col">Quando</th><th scope="col">O que</th><th scope="col">Quem</th><th scope="col">Resultado</th></tr></thead>
+    <tbody>
+      {% for fato in historico %}
+      <tr>
+        <th scope="row">{{ fato.quando|date:"d/m/Y H:i" }}</th>
+        <td>{{ fato.o_que }}</td>
+        <td>{{ fato.quem }}</td>
+        <td>{{ fato.resultado }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <div class="vazio"><p>Nenhuma verificação completa nem mensagem de teste nos últimos 90 dias.</p></div>
+  {% endif %}
+</section>
+{% endblock %}

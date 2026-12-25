@@ -1,0 +1,22 @@
+rodada 1: recusa por DJANGO_SECRET_KEY
+rodada 2: recusa por DJANGO_ALLOWED_HOSTS
+rodada 3: recusa por ARQUIVOS_CANDIDATOS_RAIZ
+rodada 4: recusa por DJANGO_EMAIL_BACKEND
+rodada 5: recusa por DEFAULT_FROM_EMAIL
+rodada 6: recusa por EMAIL_HOST
+rodada 7: recusa por PORTAL_ATRAS_DE_PROXY
+rodada 8: recusa por PORTAL_ATENDIMENTO
+rodada 9: recusa por GESTAO_PROVEDOR_INSTITUCIONAL
+rodada 10: recusa por LDAP_IFES_CA_ARQUIVO
+rodada 11: recusa por LDAP_IFES_BIND_SENHA_ARQUIVO
+rodada 12: recusa por LDAP_IFES_URIS
+rodada 13: recusa por LDAP_IFES_BASE_DN
+rodada 14: recusa por LDAP_IFES_BIND_DN
+rodada 15: recusa por LDAP_IFES_ATRIBUTO_NOME
+rodada 16: recusa por LDAP_IFES_ATRIBUTO_EMAIL
+rodada 17: recusa por GESTAO_SESSAO_DURACAO_MAXIMA_MINUTOS
+rodada 18: recusa por GESTAO_SESSAO_INATIVIDADE_MINUTOS
+rodada 19: recusa por API_AUTHENTICATION_CLASSES
+rodada 20: recusa por DB_RUNTIME_PASSWORD
+rodada 21: System check identified no issues (0 silenced).
+variáveis postas: 20

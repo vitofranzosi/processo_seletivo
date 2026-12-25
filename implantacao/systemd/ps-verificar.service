@@ -1,0 +1,6 @@
+[Unit]
+Description=Processo Seletivo — verificação local
+OnFailure=ps-alerta@%n.service
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/ps-verificar

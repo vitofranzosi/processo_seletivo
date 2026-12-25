@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Chamado por OnFailure=ps-alerta@%n: envia as últimas linhas da unidade que falhou.
+set -euo pipefail
+UNIDADE="${1:?unidade}"
+PS_ALERTA_PARA=$(. /etc/processoseletivo/alerta.env; echo "$ALERTA_PARA")
+PS_ALERTA_ASSUNTO="[processoseletivo] falha em $UNIDADE ($(hostname))"
+PS_ALERTA_CORPO=$(journalctl -u "$UNIDADE" -n 40 --no-pager -o short-iso)
+export PS_ALERTA_PARA PS_ALERTA_ASSUNTO PS_ALERTA_CORPO
+exec /usr/local/sbin/ps-manage shell --no-imports -c "import os; from django.core.mail import send_mail; send_mail(os.environ['PS_ALERTA_ASSUNTO'], os.environ['PS_ALERTA_CORPO'], None, os.environ['PS_ALERTA_PARA'].split(','))"

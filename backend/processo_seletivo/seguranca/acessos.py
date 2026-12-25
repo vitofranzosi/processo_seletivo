@@ -58,8 +58,22 @@ PAPEIS_INSTITUCIONAIS = {
     # mudar de papel sem tocar quem a exige, e não conduz Processo, Edital nem resultado: dispor um
     # Edital publicado como modelo não dá acesso a ele. Como na 110, a ampliação passa pela
     # autorização expressa antes do deploy (quickstart da 188).
+    #
+    # **O diagnóstico do ambiente veio com a 224, pelo mesmo caminho** (`D-002` da 224): o ambiente
+    # é da instituição, e não de uma unidade. A permissão é distinta de `unidade:administrar`
+    # porque a página mostra o servidor de cada serviço e o que está quebrado, e quem cadastra
+    # unidade não precisa disso para cadastrar unidade. Ela lê, pede a verificação, envia a
+    # mensagem de teste **à própria caixa** e informa se chegou: não edita configuração e não toca
+    # Processo, Edital nem resultado. Como na 110, a ampliação passa pela autorização expressa
+    # antes do deploy (quickstart da 224, roteiro D).
     ADMINISTRADOR_INSTITUCIONAL: (
         "Administrador institucional",
-        [ADMINISTRAR, "unidade:administrar", "assistente:habilitar", "modelo:curar"],
+        [
+            ADMINISTRAR,
+            "unidade:administrar",
+            "assistente:habilitar",
+            "modelo:curar",
+            "ambiente:diagnosticar",
+        ],
     ),
 }

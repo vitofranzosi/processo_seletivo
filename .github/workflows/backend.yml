@@ -33,6 +33,14 @@ jobs:
         working-directory: backend
     steps:
       - uses: actions/checkout@v4
+      # Os scripts de `implantacao/` (222, FR-12466). A suíte roda `bash -n` neles, que só confere
+      # a sintaxe; o `shellcheck` pega a variável sem aspas e o `cd` sem saída. Fica aqui, e não na
+      # suíte, porque já vem no runner e não está em toda máquina de quem desenvolve. `-S warning`
+      # é a régua em que os scripts já passavam quando ainda eram blocos do manual. Antes do `uv`:
+      # não depende de nada do Python, e responde em segundos.
+      - name: shellcheck dos scripts de implantação
+        working-directory: .
+        run: shellcheck -S warning implantacao/sbin/*
       - uses: astral-sh/setup-uv@v6
         with:
           python-version: "3.13"

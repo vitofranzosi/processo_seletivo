@@ -1,0 +1,111 @@
+#!/usr/bin/env bash
+# Sai com 1, listando os problemas, quando algo precisa de atenção.
+set -uo pipefail
+# Na janela de manutenção (§22.3b) o 503 é esperado: não alerta. O diagnóstico do ambiente também
+# não roda, e uma janela de mais de 15 minutos faz o /diagnostico responder 503 ao monitor externo.
+[ -f /etc/nginx/processoseletivo.manutencao ] && { echo "em manutenção"; exit 0; }
+problemas=()
+DOMINIO=$(. /etc/processoseletivo/app.env; echo "${DJANGO_ALLOWED_HOSTS%%,*}")
+# A origem do monitor externo: um IP, ou vários separados por vírgula. Sem ela declarada, a
+# evidência da verificação externa não é gravada, e a aplicação a mostra como "não verificado".
+IPS_DO_MONITOR=$(if [ -r /etc/processoseletivo/evidencias.env ]; then . /etc/processoseletivo/evidencias.env; fi; echo "${IP_MONITORAMENTO:-}")
+
+for s in processoseletivo nginx postgresql@18-main; do
+  systemctl is-active --quiet "$s" || problemas+=("serviço $s inativo")
+done
+curl -fsS -o /dev/null -m 10 -H "Host: $DOMINIO" -H 'X-Forwarded-Proto: https' http://127.0.0.1:8000/readiness \
+  || problemas+=("readiness falhou (banco, migration pendente ou volume dos documentos)")
+curl -fsS -o /dev/null -m 10 "https://$DOMINIO/health" || problemas+=("https://$DOMINIO/health falhou")
+
+for m in / /var/lib/postgresql /var/lib/processoseletivo /var/backups/processoseletivo; do
+  mountpoint -q "$m" || problemas+=("$m não está montado")
+  uso=$(df --output=pcent "$m" | tail -1 | tr -dc 0-9)
+  [ "$uso" -lt 80 ] || problemas+=("disco de $m em ${uso}%")
+done
+disp=$(awk '/MemAvailable/ {print $2}' /proc/meminfo); total=$(awk '/MemTotal/ {print $2}' /proc/meminfo)
+[ $((disp * 100 / total)) -ge 10 ] || problemas+=("memória disponível abaixo de 10%")
+carga=$(cut -d' ' -f2 /proc/loadavg | cut -d. -f1)
+[ "$carga" -lt $(( $(nproc) * 2 )) ] || problemas+=("carga média de 5 min em $carga")
+
+fim=$(echo | openssl s_client -connect "$DOMINIO:443" -servername "$DOMINIO" 2>/dev/null | openssl x509 -noout -enddate 2>/dev/null | cut -d= -f2)
+if [ -n "$fim" ]; then
+  dias=$(( ($(date -d "$fim" +%s) - $(date +%s)) / 86400 ))
+  [ "$dias" -ge 21 ] || problemas+=("certificado vence em $dias dias")
+  # A evidência que o diagnóstico lê (222, FR-12468): a validade do certificado EM USO, lida agora.
+  # Sem leitura, nada se grava — a evidência anterior vence em uma hora, e a aplicação diz isso.
+  /usr/local/sbin/ps-gravar-evidencia certificado "valida_ate=$(date -d "$fim" --iso-8601=seconds)" \
+    || problemas+=("a evidência do certificado não foi gravada")
+else problemas+=("não foi possível ler o certificado"); fi
+
+if [ -f /var/backups/processoseletivo/ultimo-sucesso ]; then
+  horas=$(( ($(date +%s) - $(date -d "$(cat /var/backups/processoseletivo/ultimo-sucesso)" +%s)) / 3600 ))
+  [ "$horas" -le 26 ] || problemas+=("último backup concluído há ${horas}h")
+else problemas+=("nenhum backup concluído registrado"); fi
+
+[ "$(timedatectl show -p NTPSynchronized --value)" = yes ] || problemas+=("relógio não sincronizado")
+
+# A última consulta do monitor externo, lida do registro de acesso do nginx (222, D-009). Prova que
+# o monitor consultou, e não que ele alertaria. Sem consulta achada, nada se grava: a evidência
+# anterior envelhece, e é a aplicação que diz que o monitor parou. O arquivo já rotacionado entra
+# antes do atual, para a busca não ficar cega nos minutos seguintes à rotação.
+if [ -n "$IPS_DO_MONITOR" ]; then
+  consulta=$(cat /var/log/nginx/processoseletivo.access.log.1 /var/log/nginx/processoseletivo.access.log 2>/dev/null \
+    | awk -v origens="$IPS_DO_MONITOR" '
+        BEGIN { n = split(origens, lista, /[ ,]+/); for (i = 1; i <= n; i++) origem[lista[i]] = 1 }
+        ($1 in origem) && ($4 == "/health" || $4 == "/diagnostico") { quando = $2; onde = $4 }
+        END { if (quando != "") { gsub(/\[|\]/, "", quando); print quando, onde } }')
+  if [ -n "$consulta" ]; then
+    /usr/local/sbin/ps-gravar-evidencia verificacao-externa "obtida_em=${consulta%% *}" \
+      "resumo=consulta de ${consulta#* } pela origem do monitoramento" \
+      || problemas+=("a evidência da verificação externa não foi gravada")
+  fi
+fi
+
+# O diagnóstico do ambiente (222, FR-12469), depois das evidências, que ele lê. É esta chamada que
+# executa a verificação contínua, e não há temporizador próprio para ela: dois disputariam a vez, e
+# um sairia sempre com 3. O código de saída separa "alguém tem de agir agora" de "falta evidência"
+# (D-015): o 2 alerta já; o 3, só repetido, porque um só pode ser a verificação completa que alguém
+# pediu na mesma hora; o 1, só depois de 24 horas, porque no primeiro dia tudo o que depende de
+# histórico está "não verificado", e um e-mail a cada cinco minutos ensinaria a operação a ignorá-lo.
+ESTADO=/var/lib/processoseletivo/ps-verificar.estado
+anterior=$(sed -n 's/^ultimo_codigo=//p' "$ESTADO" 2>/dev/null)
+desde=$(sed -n 's/^nao_comprovado_desde=//p' "$ESTADO" 2>/dev/null)
+case "$desde" in *[!0-9]*) desde="" ;; esac
+agora=$(date +%s)
+# 120 s: a verificação contínua cabe em 5. Presa, ela prenderia esta unidade, e o temporizador não
+# dispara de novo enquanto a anterior não termina — o silêncio que esta rotina existe para evitar.
+# `--origem rotina`: o registro da execução diz que foi esta rotina, e não alguém no terminal.
+saida=$(timeout 120 /usr/local/sbin/ps-manage diagnosticar_ambiente --origem rotina)
+codigo=$?
+# O 1 e o 2 também são códigos de quem morreu antes de responder: o 1, de um processo Python que
+# quebrou (comando que a release não tem, settings recusadas); o 2, de um argumento que o comando
+# não aceita. Sem a linha do veredito na saída não houve diagnóstico, e conta como 3 — senão um
+# erro de uso viraria alerta de "comprometido", e uma quebra ficaria 24 horas calada.
+case "$codigo" in 1|2) grep -qi 'veredito' <<<"$saida" || codigo=3 ;; esac
+antes_do_diagnostico=${#problemas[@]}
+case "$codigo" in
+  0) desde="" ;;
+  1) [ -n "$desde" ] || desde=$agora
+     [ $((agora - desde)) -le 86400 ] || problemas+=("diagnóstico do ambiente: \"não comprovado\" há mais de 24 horas") ;;
+  2) problemas+=("diagnóstico do ambiente: \"comprometido\"") ;;
+  3) [ "$anterior" != 3 ] || problemas+=("diagnóstico do ambiente: não executou em duas verificações seguidas (banco fora do ar, outra em curso, ou o comando falhou)") ;;
+  *) problemas+=("diagnóstico do ambiente: código de saída inesperado ($codigo)") ;;
+esac
+# Troca de nome, e não escrita no lugar: um arquivo pela metade faria o 3 seguinte parecer o primeiro.
+if printf 'ultimo_codigo=%s\nnao_comprovado_desde=%s\n' "$codigo" "$desde" > "$ESTADO.tmp"; then
+  mv -f "$ESTADO.tmp" "$ESTADO" || problemas+=("o estado da verificação não foi gravado em $ESTADO")
+else
+  problemas+=("o estado da verificação não foi gravado em $ESTADO")
+fi
+
+if [ ${#problemas[@]} -gt 0 ]; then
+  # O alerta leva as últimas linhas do journal desta unidade: o veredito e o que está em falha vão
+  # antes dos problemas, e o detalhe inteiro fica para quem rodar o comando.
+  if [ ${#problemas[@]} -gt "$antes_do_diagnostico" ]; then
+    grep -iE -A1 '^veredito|\[falha\]' <<<"$saida" | head -n 24
+    echo "Detalhe: sudo ps-manage diagnosticar_ambiente"
+  fi
+  printf 'PROBLEMA: %s\n' "${problemas[@]}"
+  exit 1
+fi
+echo ok

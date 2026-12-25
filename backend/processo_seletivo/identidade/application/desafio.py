@@ -19,7 +19,7 @@ spec estaria prometendo proteção que a implantação não tem.
 import hashlib
 import logging
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import timedelta
 
 from django.db import transaction
@@ -85,6 +85,10 @@ class Recibo:
     """
 
     bloqueio: Bloqueio | None = None
+    # O pedido que este recibo acompanha, para quem envia o código dizer se ele saiu
+    # (`registrar_envio`). Fora da comparação e da representação: a tela continua sem ter o que
+    # distinguir um recibo de outro, que é a promessa da classe.
+    desafio_id: object = field(default=None, compare=False, repr=False)
 
     @property
     def proxima_tentativa_em(self) -> int:
@@ -252,7 +256,7 @@ def solicitar(
             consumido_em__isnull=True,
             expira_em__gt=agora,
         ).update(expira_em=agora)
-        DesafioDeAcesso.objects.create(
+        criado = DesafioDeAcesso.objects.create(
             email_canonico=email_canonico,
             finalidade=finalidade,
             codigo_hash=codigo_de_acesso.resumir(codigo),
@@ -261,7 +265,33 @@ def solicitar(
             alvo_id=alvo,
             criado_em=agora,
         )
-    return Recibo(), codigo
+    return Recibo(desafio_id=criado.id), codigo
+
+
+def registrar_envio(recibo: Recibo, aceito: bool) -> None:
+    """Grava no pedido se o servidor de correio aceitou o código (222, FR-12429).
+
+    **Não muda nada do que a pessoa vê**: a mensagem da tela é a mesma nos dois desfechos, como a
+    `010` exige. Quem lê este campo é o diagnóstico do ambiente, para dizer quantos pedidos de
+    código saíram na última hora — a falha do correio era invisível fora do log.
+
+    **A falha ao gravar também não muda nada**: o código já foi enviado, ou já não foi, e uma
+    exceção aqui tiraria a pessoa da tela por causa de uma contagem.
+    """
+    if recibo.desafio_id is None:
+        # Pedido recusado por limite: nenhum código foi gerado, e não há o que registrar.
+        return
+    try:
+        DesafioDeAcesso.objects.filter(id=recibo.desafio_id).update(
+            envio=DesafioDeAcesso.Envio.ACEITO if aceito else DesafioDeAcesso.Envio.NAO_ENVIADO
+        )
+    except Exception as erro:  # noqa: BLE001 — o registro não pode derrubar o pedido de código
+        # Só a classe: a mensagem de um erro de banco pode trazer o endereço que se quis gravar.
+        logger.error(
+            "O desfecho do envio do código não foi gravado (%s).",
+            type(erro).__name__,
+            extra={"code": "registro_do_envio_de_codigo_falhou"},
+        )
 
 
 def validar(

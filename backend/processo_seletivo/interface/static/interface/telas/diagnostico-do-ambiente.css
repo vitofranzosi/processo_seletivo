@@ -1,0 +1,103 @@
+/* O diagnóstico do ambiente (224). O que a tela pede além da folha comum da gestão: as seis cores
+   de situação, os cartões das capacidades, os cinco degraus e a largura das colunas. A moldura, o
+   bloco de veredito, a tabela rolável, os botões e os avisos são os que a gestão já tem. */
+
+/* As seis situações. A cor nunca é o único sinal: a palavra vai sempre escrita na pílula. "Não
+   verificado" e "não se aplica" são neutros de propósito: verde só para o que foi verificado. */
+.d-operacional{background:var(--sucesso-fundo);color:var(--sucesso)}
+.d-atencao{background:var(--amarelo-fundo);color:var(--amarelo)}
+.d-falha{background:var(--vermelho-fundo);color:var(--vermelho)}
+.d-nao-configurado{background:var(--azul-fundo);color:var(--azul)}
+.d-nao-verificado{background:var(--branco);color:var(--tinta-2);border:1px dashed var(--linha-forte)}
+.d-nao-se-aplica{background:var(--cinza-fundo);color:var(--texto-fraco);font-weight:400}
+
+/* O veredito sem evidência não é verde, amarelo nem vermelho: é o que não se sabe. A borda
+   tracejada é a mesma do "não verificado". */
+.veredito.sem-evidencia{background:var(--branco);border:1px dashed var(--linha-forte);
+  border-left:4px solid var(--tinta-3)}
+.veredito.sem-evidencia .titulo-do-veredito{color:var(--tinta-2)}
+
+/* Rótulo e valor lado a lado; no estreito, um embaixo do outro. É lista, e não tabela: quebra a
+   linha, e não rola. */
+.identificacao-do-ambiente{margin:0 0 1.25rem}
+.identificacao-do-ambiente>div{display:grid;grid-template-columns:12rem minmax(0,1fr);gap:.15rem 1rem;
+  padding:.3rem 0;border-bottom:1px solid var(--linha)}
+.identificacao-do-ambiente dt{font-weight:600}
+.identificacao-do-ambiente dd{margin:0;overflow-wrap:anywhere}
+
+/* As oito capacidades: cartões iguais, como os indicadores da gestão, com o nome e a situação.
+   Quatro por linha, dois no meio do caminho, um no celular: sempre linhas cheias. */
+.capacidades{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--e-3);
+  margin:0 0 .75rem;padding:0;list-style:none}
+.capacidades li{background:var(--branco);border:1px solid var(--linha);border-radius:var(--raio);
+  padding:var(--e-3) var(--e-4);box-shadow:var(--sombra-1);min-width:0;display:flex;flex-direction:column;
+  align-items:flex-start;gap:.35rem}
+.capacidades li.pede-acao{border-color:var(--vermelho)}
+.nome-da-capacidade{font-weight:600}
+.capacidades .detalhe{color:var(--texto-fraco);font-size:.875rem;overflow-wrap:anywhere}
+
+/* Os dois gestos e a nota que diz, antes do clique, o que a verificação faz e quanto demora. */
+.gestos-do-diagnostico{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1rem;margin:0 0 1.5rem}
+.gestos-do-diagnostico form{margin:0}
+.gestos-do-diagnostico .nota{flex-basis:100%;margin:0}
+
+.contagem-do-diagnostico{margin:0 0 1.5rem}
+
+/* A coluna da evidência é a que cresce; as outras têm o tamanho do que dizem, iguais em todo grupo,
+   para o olho descer pela coluna da situação de um grupo ao outro. */
+.diagnostico{table-layout:fixed;min-width:54rem}
+.diagnostico th:nth-child(1){width:22%;}
+.diagnostico th:nth-child(2){width:9.5rem}
+.diagnostico th:nth-child(4){width:11rem}
+.diagnostico td{vertical-align:top;overflow-wrap:anywhere}
+.diagnostico .detalhe{display:block;margin-top:.25rem}
+.diagnostico .detalhe strong{color:var(--texto)}
+.diagnostico tr.pede-acao>*{background:var(--fundo-p)}
+
+/* A criticidade só aparece quando é crítica: é a marca que diz por que uma linha só muda o veredito. */
+.criticidade{display:block;width:fit-content;margin:.25rem 0 0;font-size:.6875rem;font-weight:600;
+  text-transform:uppercase;letter-spacing:.04em;color:var(--tinta-3);border:1px solid var(--linha-forte);
+  border-radius:var(--raio-pilula);padding:0 .4rem}
+
+/* Os cinco degraus da comunicação. Uma lista numerada, e não uma tabela: é uma sequência, e no
+   estreito cada degrau empilha em vez de rolar. O número é um contador, porque o item em grade
+   perde o marcador da lista. Os dois degraus que dependem de gesto de pessoa levam a borda
+   tracejada, a mesma do "não verificado": não entram no veredito. */
+.degraus{margin:0 0 .75rem;padding:0;list-style:none;counter-reset:degrau}
+.degraus li{counter-increment:degrau;display:grid;
+  grid-template-columns:1.75rem minmax(11rem,20%) 9.5rem minmax(0,1fr) 9rem;gap:.25rem var(--e-4);
+  align-items:start;padding:.7rem var(--e-3);border:1px solid var(--linha);border-radius:var(--raio);
+  background:var(--branco);margin:0 0 .5rem}
+.degraus li::before{content:counter(degrau);font-weight:600;color:var(--tinta-2);
+  border:1px solid var(--linha-forte);border-radius:50%;width:1.6rem;height:1.6rem;
+  display:grid;place-items:center;font-size:.875rem}
+.degraus .situacao{justify-self:start}
+.degraus li.pede-acao{background:var(--fundo-p)}
+.degraus li.depende-de-pessoa{border-style:dashed;border-color:var(--linha-forte)}
+.nome-do-degrau{font-weight:600}
+.evidencia-do-degrau{overflow-wrap:anywhere;min-width:0}
+.evidencia-do-degrau .detalhe{display:block;margin-top:.25rem}
+.evidencia-do-degrau .detalhe strong{color:var(--texto)}
+.evidencia-do-degrau .acao{display:inline-block;margin-top:.35rem}
+.quando-do-degrau{color:var(--texto-fraco)}
+
+/* As três respostas do recebimento: botões que quebram a linha, e nunca alargam o degrau. */
+.respostas-do-recebimento{display:flex;flex-wrap:wrap;gap:.5rem;margin:.5rem 0 0}
+
+/* O que a infraestrutura forneceu não se confunde com o que o GPS verificou. */
+.aviso-de-origem{background:var(--azul-fundo);border-left:4px solid var(--azul);padding:.7rem 1rem;
+  margin:0 0 1rem}
+.aviso-de-origem strong{color:var(--azul)}
+.da-infraestrutura th:nth-child(4){width:12rem}
+
+@media (max-width:64rem){
+  .capacidades{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:48rem){
+  .degraus li{grid-template-columns:1.75rem minmax(0,1fr)}
+  .degraus li>span{grid-column:2}
+  .identificacao-do-ambiente>div{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:30rem){
+  .capacidades{grid-template-columns:minmax(0,1fr)}
+}

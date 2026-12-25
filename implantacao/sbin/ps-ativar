@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Aponta `current` para a release, reinicia a aplicação, espera o readiness e registra o ato.
+# Uso: sudo ps-ativar /opt/processoseletivo/releases/<nome>
+set -euo pipefail
+[ "$(id -u)" -eq 0 ] || { echo "execute com sudo" >&2; exit 1; }
+BASE=/opt/processoseletivo
+NOVA=$(realpath -e "${1:?informe o diretório da release}")
+case "$NOVA" in "$BASE"/releases/*) ;; *) echo "não é uma release: $NOVA" >&2; exit 1 ;; esac
+ANTERIOR=-
+[ -e "$BASE/current" ] && ANTERIOR=$(readlink -f "$BASE/current")
+DOMINIO=$(. /etc/processoseletivo/app.env; echo "${DJANGO_ALLOWED_HOSTS%%,*}")
+
+# Os scripts e as unidades são os da release que entra (222, FR-12467): versão deles e do código
+# nunca divergem. Antes de trocar o `current`: se a instalação falhar, a release antiga segue no ar.
+# Este próprio arquivo é substituído aqui, e não há risco: o `install` remove o destino antes de
+# gravar, e o bash continua lendo o arquivo antigo, já aberto.
+# Dois limites: unidade NOVA não é ligada por aqui (`systemctl enable --now`, uma vez, à mão), e
+# ajuste local de unidade vive em `systemctl edit`, porque o arquivo é regravado a cada ativação.
+if [ -d "$NOVA/implantacao" ]; then
+  install -o root -g root -m 0750 "$NOVA"/implantacao/sbin/ps-* /usr/local/sbin/
+  install -o root -g root -m 0644 "$NOVA"/implantacao/systemd/*.service \
+    "$NOVA"/implantacao/systemd/*.timer /etc/systemd/system/
+  systemctl daemon-reload
+else
+  # Release construída antes da 222, num rollback: o código volta, e os scripts e as unidades não.
+  # Uma unidade pode chamar comando que a release antiga não tem.
+  echo "AVISO: $(basename "$NOVA") não traz implantacao/; scripts e unidades continuam os instalados." >&2
+fi
+
+ln -sfn "$NOVA" "$BASE/current.tmp" && mv -T "$BASE/current.tmp" "$BASE/current"
+# restart, e não HUP: o master do gunicorn manteria o venv e o diretório da release antiga.
+systemctl restart processoseletivo || true
+estado=FALHOU
+for _ in $(seq 1 30); do
+  if curl -fsS -o /dev/null -H "Host: $DOMINIO" -H 'X-Forwarded-Proto: https' \
+       http://127.0.0.1:8000/readiness; then estado=ativada; break; fi
+  sleep 2
+done
+commit=$(sed -n 's/^commit=//p' "$NOVA/REVISION")
+printf '%s\t%s\t%s\t%s\tanterior=%s\t%s\n' "$(date --iso-8601=seconds)" "$estado" "$commit" \
+  "$(basename "$NOVA")" "$(basename "$ANTERIOR")" "${SUDO_USER:-root}" \
+  >> /var/lib/processoseletivo/implantacoes.log
+echo "$estado: $(basename "$NOVA")  (anterior: $(basename "$ANTERIOR"))"
+[ "$estado" = ativada ]

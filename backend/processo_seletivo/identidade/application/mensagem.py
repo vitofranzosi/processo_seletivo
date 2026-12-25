@@ -121,15 +121,18 @@ def compor_mudanca(*, endereco, acao, atendimento, identificacao_da_implantacao)
     )
 
 
-def enviar_codigo(*, para: str, codigo: str, finalidade: str = "") -> None:
+def enviar_codigo(*, para: str, codigo: str, finalidade: str = "") -> bool:
     """Envia — e, se falhar, some em silêncio para quem está do outro lado.
 
     A falha não pode ser visível: uma mensagem de erro que só aparece para endereços existentes
     seria o mesmo canal lateral que a equivalência de resposta fecha (FR-083). O servidor registra
     o que aconteceu; o visitante lê a mesma coisa dos dois lados.
+
+    Devolve se o servidor de correio aceitou a mensagem (222, FR-12429). **Quem chama não mostra
+    isso a ninguém**: grava no pedido, com `desafio.registrar_envio`, e segue igual.
     """
     if not codigo:
-        return
+        return False
     try:
         entregar(
             para=para,
@@ -151,6 +154,8 @@ def enviar_codigo(*, para: str, codigo: str, finalidade: str = "") -> None:
                 "operation": f"identidade.solicitar_codigo.{(finalidade or 'entrar').lower()}",
             },
         )
+        return False
+    return True
 
 
 def avisar_mudanca_de_credencial(*, para: str, endereco: str, acao: str, atendimento: str) -> None:

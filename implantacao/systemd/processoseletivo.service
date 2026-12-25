@@ -1,0 +1,51 @@
+[Unit]
+Description=Processo Seletivo (Cefor/Ifes) — aplicação Django sob gunicorn
+After=network-online.target postgresql@18-main.service
+Wants=network-online.target postgresql@18-main.service
+# Sem o volume dos documentos o serviço não sobe, e para se ele for desmontado (§5.5).
+RequiresMountsFor=/var/lib/processoseletivo/arquivos
+
+[Service]
+Type=notify
+NotifyAccess=main
+User=processoseletivo
+Group=processoseletivo
+WorkingDirectory=/opt/processoseletivo/current/backend
+EnvironmentFile=/etc/processoseletivo/app.env
+Environment=PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/processoseletivo/current/venv/bin/gunicorn --config /etc/processoseletivo/gunicorn.conf.py
+# HUP recarrega os workers da MESMA release. Deploy é restart (ps-ativar).
+ExecReload=/bin/kill -s HUP $MAINPID
+KillMode=mixed
+TimeoutStopSec=40
+Restart=on-failure
+RestartSec=5
+UMask=0027
+SyslogIdentifier=processoseletivo
+
+# Endurecimento: sistema de arquivos só leitura, exceto a raiz dos documentos; /tmp privado. O /tmp
+# recebe uploads acima de 2,5 MB e cópias verificadas de documento acima de 2 MiB, e o systemd o
+# apaga quando o serviço para.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ReadWritePaths=/var/lib/processoseletivo/arquivos
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+RestrictSUIDSGID=yes
+RestrictRealtime=yes
+RestrictNamespaces=yes
+LockPersonality=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+[Install]
+WantedBy=multi-user.target
