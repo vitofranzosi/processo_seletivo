@@ -198,7 +198,9 @@ antes do PR; os números ficam reservados.
   `specs/224-pagina-do-diagnostico-do-ambiente/verificacao.md`. **Não fecha com o merge**
   (SC-6200, SC-6208).
 - [ ] T100 **Humano**: o roteiro D do quickstart, antes do deploy de cada ambiente: a autorização expressa,
-  registrada (FR-12601).
+  registrada (FR-12601). **A autorização da ampliação foi dada pelo usuário em 25/12/2026**
+  (`doc/decisao-diagnostico-do-ambiente-2026-12-24.md`, §9). A tarefa continua aberta pelo que é de
+  cada ambiente: listar quem tem o papel e anotar os nomes no registro de implantação.
 
 ## Dependências
 

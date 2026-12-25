@@ -216,3 +216,21 @@ excesso de engenharia. O parecer o tinha aprovado; o anexo do checklist passa a 
 **O que a `224` pede à `222`**, sem mudar a spec dela: que a consolidação devolva as verificações
 que determinam o veredito e cada capacidade, que a execução aceite a origem "pessoa" com autor, e
 que o guardião de dependência admita o módulo da página.
+
+## 9. A permissão do Administrador institucional, autorizada em 25/12/2026
+
+A página do diagnóstico amplia um papel que já existe: o Administrador institucional ganha a
+permissão `ambiente:diagnosticar`, que abre a página, pede a verificação completa e envia a
+mensagem de teste à própria caixa. Ela não abre Processo, Edital, inscrição nem resultado.
+
+A spec da `224` não deixa essa ampliação chegar em silêncio a quem já exerce o papel, e pede a
+autorização expressa do usuário antes do deploy. **O usuário a deu em 25/12/2026**, à pergunta
+"Autoriza o Administrador institucional a ganhar a permissão `ambiente:diagnosticar`?": "Autorizo".
+
+**O que a autorização não dispensa.** O roteiro D do quickstart da `224` é de cada ambiente
+instalado: antes do deploy, a implantação lista quem tem o papel ali e anota os nomes, com a data
+desta autorização, no registro de implantação. Os nomes não estão aqui porque dependem do ambiente,
+e o GPS ainda não está em produção.
+
+**O que continua sem resposta**, da mesma lista: a dependência das capacidades (a tabela 3 de
+`specs/222-diagnostico-do-ambiente/contracts/verificacoes.md`), implementada como proposta.

@@ -147,7 +147,10 @@ saída.
 - **O roteiro C** (T099, `SC-6200`, a parte de pessoa do `SC-6208`): em homologação, com quem exerce
   o papel. Não fecha com o merge.
 - **O roteiro D** (T100, `FR-12601`): a autorização expressa da ampliação do papel, antes do deploy
-  de cada ambiente.
+  de cada ambiente. **A ampliação foi autorizada pelo usuário em 25/12/2026**: o papel Administrador
+  institucional passa a ter `ambiente:diagnosticar`. O que continua por fazer é do deploy de cada
+  ambiente — listar quem tem o papel ali e anotar os nomes, com esta data, no registro de
+  implantação (passos 1 e 3 do roteiro).
 - **Um servidor de correio de verdade.** Todo envio destes testes foi a um servidor de mentira em
   `127.0.0.1`. A classificação das recusas foi conferida contra as respostas que ele dá; a de um
   servidor institucional, com STARTTLS e conta, só o roteiro C mostra.
