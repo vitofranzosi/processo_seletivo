@@ -90,7 +90,7 @@ força para provar a segunda linha de defesa.
 | T059 | sem linha no inventário de negativas | a mensagem inexistente é recusada no caso de uso (`DomainError`, 404), e não por `Http404` na view: o inventário não a cobra, e a suíte inteira o confirmou |
 | T030 | o cartão da capacidade diz "Determinada por:" e o nome de cada verificação | ver a revisão em `contracts/tela.md`, §3.5: o texto condicional do catálogo enganava num cartão "não comprovada" |
 | T090 | a exclusão mora em `diagnostico/rotinas.py`, e o comando ganhou a quinta parte | o guardião de ponta só admite `rotinas` importado por comando, e o módulo que envia não é carregado pela limpeza |
-| T093 | **aberta** | a curadoria das Novidades só admite nota com PR na `main`; o rascunho está na seção 7 |
+| T093 | feita em 25/12, depois do merge do #737 | a curadoria das Novidades só admite nota com PR na `main`; o rascunho está na seção 8, e o texto publicado é o de `novidades.toml` |
 | — | `tests/integration/diagnostico/test_gestos_como_producao.py`, que não estava nas tarefas | os gestos rodam com a role de runtime: a suíte conecta como superusuário, e a `222` avisou da armadilha |
 | — | a fixture `correio_falso` passou a `tests/fixtures/correio_falso.py` e aprendeu a receber uma mensagem | a tela, a integração e a jornada no navegador usam o mesmo servidor de mentira |
 
