@@ -93,7 +93,7 @@
 <section id="inicio">
   <!-- Só a data muda aqui. A entrega nova entra na tabela de Revisões (#revisoes) e no CHANGELOG do
        mês: acrescentada a esta linha, ela já passou de 4 mil caracteres antes do título. -->
-  <p class="trilha">Atualizada em 24/12/2026 · <a href="#revisoes">Histórico das revisões</a></p>
+  <p class="trilha">Atualizada em 25/12/2026 · <a href="#revisoes">Histórico das revisões</a></p>
   <h1>GPS — Gestão de Processos Seletivos</h1>
   <p class="lead">
     O GPS é o sistema em que o Cefor/Ifes prepara, publica, conduz e conclui os seus processos
@@ -14654,7 +14654,7 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
       <p><strong>Motivo funcional:</strong> nenhum roteiro de demonstração funciona sem saber disso. Em produção, o e-mail é o ponto único de acesso — decisão de implantação ainda aberta. Configurar o correio de produção e comprová-lo sem enviar nada é o §10.4 de <code>doc/implantacao-em-producao-ubuntu.md</code> (073), e a configuração de produção recusa subir com o envio por SMTP sem <code>EMAIL_HOST</code>.</p>
     </div>
 
-    <p>O topo do portal diz o produto com a unidade da implantação — <em>“Cefor/Ifes · Gestão de Processos Seletivos”</em> enquanto o Cefor for a única unidade ativa, e <em>“Ifes”</em> quando houver várias (109); o mesmo rótulo assina os e-mails do código de acesso, e os avisos de um Edital assinam pela unidade dele; em tela estreita fica à vista só a sigla <em>GPS</em>, e o nome por extenso continua para o leitor de tela (075). Ao lado, <span class="rotulo-ui">Minhas inscrições</span>: com sessão, leva à lista, junto do nome (ou do e-mail, antes de haver nome) e de <span class="rotulo-ui">Sair</span>; sem sessão, leva à página de acesso — é o link que antes se chamava <em>“Entrar”</em>. <span class="rotulo-ui">Área de gestão</span> só aparece onde há por onde entrar na gestão.</p>
+    <p>O topo do portal diz o produto com a unidade da implantação — <em>“Cefor/Ifes · Gestão de Processos Seletivos”</em> enquanto o Cefor for a única unidade ativa, e <em>“Ifes”</em> quando houver várias (109); o mesmo rótulo assina os e-mails do código de acesso, e os avisos de um Edital assinam pela unidade dele. Desde 24/12 (#736), o topo é branco, com um fio verde, e abre com a <a href="#marca-do-gps">logo do GPS</a> e <em>“Portal do candidato”</em>; em tela estreita o nome por extenso fica só para o leitor de tela (075). Ao lado, <span class="rotulo-ui">Minhas inscrições</span>: com sessão, leva à lista, junto do nome (ou do e-mail, antes de haver nome) e de <span class="rotulo-ui">Sair</span>; sem sessão, leva à página de acesso — é o link que antes se chamava <em>“Entrar”</em>. <span class="rotulo-ui">Área de gestão</span> só aparece onde há por onde entrar na gestão.</p>
     <h3>O que a área do candidato oferece</h3>
     <div class="rolagem">
       <table>
@@ -15328,7 +15328,7 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
       <li><span class="passo">1</span><span class="titulo">Pelo portal, <span class="rotulo-ui">Área de gestão</span></span>
         <p>O cabeçalho do portal traz <span class="rotulo-ui">Minhas inscrições</span>, que é do candidato, e <span class="rotulo-ui">Área de gestão</span>, só quando a gestão tem método de entrada. Quem sabe o endereço abre <code>/gestao/</code> direto.</p></li>
       <li><span class="passo">2</span><span class="titulo">A página de acesso</span>
-        <p>À esquerda, o produto: <em>“GPS · Gestão de Processos Seletivos”</em> e o ciclo Edital, Inscrições, Avaliação, Recursos, Resultado. À direita, <em>“Bem-vindo à gestão”</em> e o método. Com um provedor institucional configurado, o botão principal é <span class="rotulo-ui">Entrar com a conta institucional</span>, e a demonstração, se também ligada, fica como link secundário. Só com o seletor, o selo <em>Ambiente de demonstração</em> e <span class="rotulo-ui">Acessar ambiente de demonstração</span>, com a nota de que a autenticação institucional ainda não foi integrada. Se a sessão anterior terminou por prazo, a página diz qual: <em>“Sua sessão terminou por inatividade.”</em> ou <em>“Sua sessão atingiu a duração máxima e terminou.”</em> Quem chegou por engano encontra <em>“Procura suas inscrições?”</em>, que leva ao portal.</p></li>
+        <p>À esquerda, o produto: a <a href="#marca-do-gps">logo do GPS</a>, <em>“Gestão de Processos Seletivos”</em> e o ciclo Edital, Inscrições, Avaliação, Recursos, Resultado. À direita, <em>“Bem-vindo à gestão”</em> e o método. Com um provedor institucional configurado, o botão principal é <span class="rotulo-ui">Entrar com a conta institucional</span>, e a demonstração, se também ligada, fica como link secundário. Só com o seletor, o selo <em>Ambiente de demonstração</em> e <span class="rotulo-ui">Acessar ambiente de demonstração</span>, com a nota de que a autenticação institucional ainda não foi integrada. Se a sessão anterior terminou por prazo, a página diz qual: <em>“Sua sessão terminou por inatividade.”</em> ou <em>“Sua sessão atingiu a duração máxima e terminou.”</em> Quem chegou por engano encontra <em>“Procura suas inscrições?”</em>, que leva ao portal.</p></li>
       <li><span class="passo">3</span><span class="titulo">A escolha da identidade (demonstração)</span>
         <p>Dois grupos. <span class="rotulo-ui">Comissões</span>: uma entrada por pessoa com vínculo ativo, com <em>“Presidência de comissão”</em>, <em>“Avaliação”</em> ou <em>“Membro de comissão”</em>, os códigos dos Processos, as Etapas alocadas e as avaliações pendentes. <span class="rotulo-ui">Responsabilidades da unidade</span>: uma entrada por papel, com o que ele faz e o nome com que se entra. Cada linha é um botão <span class="rotulo-ui">Acessar</span>; com mais de dez entradas, aparece a busca. Nenhum código de permissão aparece.</p></li>
       <li><span class="passo">4</span><span class="titulo">O destino</span>
@@ -15381,9 +15381,22 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
       página, que, para quem já está identificado, mostra o nome e oferece
       <span class="rotulo-ui">Continuar como …</span> e <span class="rotulo-ui">Trocar de identidade</span>.</p>
 
+    <h3 id="marca-do-gps">A marca do GPS <span class="selo selo-impl">Implementado</span></h3>
+    <p>
+      Desde 24/12/2026 (#736), a marca aprovada pelo usuário substitui a sigla em texto e o símbolo provisório. Ela está na barra da
+      gestão, na página de acesso, no topo do portal, na página 404, nesta documentação e no ícone da aba do navegador, que antes não
+      existia. É a marca <strong>do sistema</strong>: o Ifes e a unidade continuam escritos por extenso ao lado dela.
+    </p>
+    <p>
+      <strong>Ela não entra</strong> nos atos oficiais em PDF, porque isso exigiria decisão institucional; nos e-mails, que não usam
+      imagem; nem no <a href="#kit-de-divulgacao">kit de divulgação</a>, que leva a assinatura do Ifes. As regras de uso estão em
+      <a href="https://github.com/vitofranzosi/processo_seletivo/blob/main/doc/marca-do-gps.md"><code>doc/marca-do-gps.md</code></a>. <strong>Faltam</strong> o teste de leitura com cinco
+      pessoas e a conversa com a Comunicação do Ifes sobre o enquadramento da marca.
+    </p>
+
     <h3 id="barra-da-gestao">A barra lateral: o que cada um vê</h3>
-    <p>Em toda tela da gestão vista por alguém identificado, a barra traz a marca GPS, que leva à lista de
-      Processos; as seções, em três grupos; e, no pé, o nome — e não mais o identificador —, as
+    <p>Em toda tela da gestão vista por alguém identificado, a barra traz a logo do GPS e a unidade, que levam à lista de
+      Processos — recolhida, só o símbolo; as seções, em três grupos; e, no pé, o nome — e não mais o identificador —, as
       responsabilidades, a unidade em que se atua e <span class="rotulo-ui">Sair</span>. Grupo sem item
       não aparece.</p>
     <div class="rolagem"><table>
@@ -15402,6 +15415,7 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
         <tr><td><span class="rotulo-ui">Administração de acessos</span> (107)</td><td>Unidade</td><td>Administrador institucional, atuando em <em>Administração institucional</em></td></tr>
         <tr><td><span class="rotulo-ui">Unidades</span> (110)</td><td>Unidade</td><td>Administrador institucional (<code>unidade:administrar</code>), idem</td></tr>
         <tr><td><span class="rotulo-ui">Assistente do Edital</span> (170)</td><td>Unidade</td><td>Administrador institucional (<code>assistente:habilitar</code>), idem</td></tr>
+        <tr><td><span class="rotulo-ui">Diagnóstico do ambiente</span> (224)</td><td>Unidade</td><td>Administrador institucional (<code>ambiente:diagnosticar</code>), idem</td></tr>
         <tr><td><span class="rotulo-ui">Arquivo de configuração</span> (183)</td><td>Ajuda</td><td>Toda identidade</td></tr>
         <tr><td><span class="rotulo-ui">Novidades</span> (168), com o selo das não vistas</td><td>Ajuda</td><td>Toda identidade</td></tr>
         <tr><td><span class="rotulo-ui">Documentação do Sistema</span> (105)</td><td>Ajuda</td><td>Toda identidade</td></tr>
@@ -15473,7 +15487,7 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
       <tbody>
         <tr><td><strong>Integrante da unidade</strong></td><td>nenhuma</td><td>—</td><td>O Administrador de acessos. Serve a quem só atua em comissão: dá a entrada na unidade, e nada mais</td></tr>
         <tr><td><strong>Administrador de acessos da unidade</strong></td><td><code>acesso:gerir</code>, <code>acesso:consultar</code></td><td>Os dez papéis de operação e o Integrante, na unidade dele; e designa para a formalização (117)</td><td>O Administrador institucional</td></tr>
-        <tr><td><strong>Administrador institucional</strong></td><td><code>acesso:administrar</code>, <code>unidade:administrar</code> (110), <code>assistente:habilitar</code> (170), <code>modelo:curar</code> (188)</td><td>O Administrador de acessos de cada unidade; suspende e reativa pessoas; cadastra unidades; habilita o assistente do Edital; cura a biblioteca de Modelos de Edital — e continua sem permissão sobre Processo, Edital ou resultado</td><td>Ninguém pela tela: é designado por ato, e entra pelos comandos <code>conceder_</code>, <code>retirar_</code> e <code>substituir_administracao_institucional</code></td></tr>
+        <tr><td><strong>Administrador institucional</strong></td><td><code>acesso:administrar</code>, <code>unidade:administrar</code> (110), <code>assistente:habilitar</code> (170), <code>modelo:curar</code> (188), <code>ambiente:diagnosticar</code> (224)</td><td>O Administrador de acessos de cada unidade; suspende e reativa pessoas; cadastra unidades; habilita o assistente do Edital; cura a biblioteca de Modelos de Edital; vê o <a href="#diagnostico-do-ambiente">diagnóstico do ambiente</a> — e continua sem permissão sobre Processo, Edital ou resultado</td><td>Ninguém pela tela: é designado por ato, e entra pelos comandos <code>conceder_</code>, <code>retirar_</code> e <code>substituir_administracao_institucional</code></td></tr>
       </tbody>
     </table></div>
     <ol class="linha-tempo">
@@ -16315,6 +16329,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
           <tr><td>Convocação por mensagem individual</td><td>Ato da Administração dirigido à pessoa, admitido porque o Edital declara que comunica assim</td></tr>
           <tr><td>Aviso de pendência documental (134, aviso)</td><td>Diz a quem tem documento pendente na convocação que há o que revisar, sem o motivo, que fica no portal. Enviado por gesto da comissão, nunca pela conferência</td></tr>
           <tr><td>Aviso complementar (066)</td><td>Aponta um ato já publicado — resultado, publicação retificadora, chamada por publicação — e não tem efeito sobre prazo nem direito. Enviado por gesto de uma pessoa, nunca pelo ato</td></tr>
+          <tr><td>Mensagem de teste (224)</td><td>Prova que o servidor de correio aceita o envio. Vai só à caixa institucional do Administrador que a pede, nunca a candidato, e não passa pela fila dos avisos. Ver <a href="#pagina-do-diagnostico">o diagnóstico do ambiente</a></td></tr>
         </tbody>
       </table>
     </div>
@@ -16357,6 +16372,80 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
         O roteiro está em <code>specs/210-eventos-de-conversao-ao-ifes-ads/quickstart.md</code>. <span class="selo selo-nop">Implementado, não operacionalizado</span></p>
     </div>
 
+    <h3 id="diagnostico-do-ambiente">O diagnóstico do ambiente: o que o GPS consegue provar sobre o lugar onde roda (222 e 224) <span class="selo selo-parc">Parcial</span></h3>
+    <p class="miudo">Specs 222 (o núcleo) e 224 (a página), mergeadas em 25/12/2026 (#737), com três migrations. Da <a href="https://github.com/vitofranzosi/processo_seletivo/blob/main/doc/auditoria-prontidao-para-producao-2026-12-24.md">auditoria de prontidão para produção</a>, de 24/12, que mostrou o GPS respondendo <em>pronto</em> com o correio e o diretório institucional fora do ar.</p>
+    <p>
+      São <strong>vinte e seis verificações, todas só de leitura para o certame</strong>: nenhuma cria, altera ou exclui dado de Edital, e
+      nenhuma escreve a candidato. Elas viram um <strong>veredito</strong> e a situação de <strong>oito capacidades</strong> do GPS, da
+      inscrição à recuperação de dados.
+    </p>
+    <div class="rolagem">
+      <table>
+        <thead><tr><th>Veredito</th><th>Quando</th></tr></thead>
+        <tbody>
+          <tr><td>Comprometido</td><td>Alguma verificação crítica está em falha. As que passaram não mudam isso</td></tr>
+          <tr><td>Não comprovado</td><td>Alguma verificação crítica não tem evidência: não rodou, venceu ou não foi configurada</td></tr>
+          <tr><td>Pronto com ressalvas</td><td>Nenhuma crítica falhou nem ficou sem evidência, mas algo pede atenção</td></tr>
+          <tr><td>Pronto</td><td>Nos demais casos</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      As críticas são o banco e a estrutura dele, a <a href="#auditoria">proteção dos registros imutáveis</a>, a gravação e o espaço dos arquivos, os
+      documentos guardados (por amostra), a composição de PDF, o correio, o diretório institucional, o despacho dos avisos, a própria
+      verificação contínua, o backup, a restauração e o certificado. <strong>O que não rodou nunca aparece como verde.</strong>
+    </p>
+
+    <h4 id="pagina-do-diagnostico">A página, do Administrador institucional</h4>
+    <p>
+      Fica na barra, em <span class="rotulo-ui">Diagnóstico do ambiente</span>, ao lado de Unidades, e só abre na entrada institucional: a
+      demonstração não a alcança. Abrir a página não executa nada. Ela mostra o veredito com o que pesa nele, as capacidades e, abaixo, cada
+      verificação com a evidência, o que depende dela, o que fazer e quem responde.
+    </p>
+    <ul>
+      <li><strong><span class="rotulo-ui">Verificar tudo agora</span></strong> roda a verificação completa, em até 30 segundos. Vale um pedido a cada
+        5 minutos, para o sistema inteiro.</li>
+      <li><strong>O e-mail tem cinco degraus</strong>, e um não prova o seguinte: configurado; conexão e autenticação; mensagem aceita pelo servidor;
+        recebimento confirmado; e entrada do candidato concluída.</li>
+      <li><strong><span class="rotulo-ui">Enviar mensagem de teste</span></strong> manda uma mensagem só à caixa institucional de quem pede. São três por
+        hora, e cada teste vale 7 dias. Quem pediu volta e diz se ela chegou. Isso não entra no veredito.</li>
+      <li><strong>A infraestrutura fica à parte.</strong> O GPS não faz backup, não restaura e não consulta o certificado: lê o que o servidor
+        registrou. Sem registro confiável, a linha diz <em>não verificado</em>.</li>
+      <li><strong>Os três gestos vão à trilha</strong>, com o nome de quem os fez. O histórico da página guarda 90 dias.</li>
+    </ul>
+
+    <h4 id="diagnostico-para-quem-implanta">O comando, o monitor externo e as rotinas</h4>
+    <ul>
+      <li><code>manage.py diagnosticar_ambiente [--completo] [--json]</code> dá o mesmo resultado no terminal, com um código de saída para cada caso:
+        pronto, não comprovado, comprometido e execução impossível.</li>
+      <li><code>/diagnostico</code> responde só o veredito e a idade dele, para um monitor externo. É por ali que se sabe do correio fora do ar sem
+        depender do correio. A restrição de quem o alcança é do servidor web.</li>
+      <li><strong>Cada rotina agendada passa a registrar que rodou</strong>, mesmo sem trabalho a fazer: os avisos, os eventos ao ifes-ads, a base de CEP
+        e a limpeza, que virou um comando só (<code>limpar_registros_expirados</code>).</li>
+      <li><strong>O pedido de código de acesso guarda se o servidor de correio o aceitou.</strong> O candidato vê a mesma tela nos dois casos.</li>
+      <li>Os scripts e as unidades de serviço da implantação estão no repositório, em <code>implantacao/</code>.</li>
+    </ul>
+    <div class="aviso aviso-lacuna"><span class="titulo">O que falta, e o que ele não prova</span>
+      <ul>
+        <li><strong>Nada disto rodou num servidor.</strong> Faltam o ensaio em homologação e as quedas provocadas. Os testes usaram um correio
+          de mentira, na própria máquina.</li>
+        <li><strong>Antes de implantar</strong>, alguém que conheça a operação precisa rever quais verificações derrubam cada capacidade. O usuário
+          autorizou em 25/12 que o Administrador institucional ganhe a permissão <code>ambiente:diagnosticar</code>; falta, em cada ambiente, listar quem
+          tem o papel e anotar os nomes no registro de implantação.</li>
+        <li><strong>A página e o monitor podem divergir no começo.</strong> Antes da primeira verificação completa, a página diz <em>não
+          comprovado</em>, e <code>/diagnostico</code>, que só lê a contínua, pode dizer <em>pronto</em>. Se o monitor deve seguir a página é decisão em
+          aberto.</li>
+        <li><strong>Pronto não é garantia.</strong> Ele não prova a entrega de e-mail a todo provedor, o último dia de inscrições com muita gente, o
+          tamanho máximo de envio do servidor web nem um certame inteiro, que se ensaia em homologação.</li>
+      </ul>
+    </div>
+    <details class="evidencia"><summary>Onde isso mora no código</summary><div class="evidencia-corpo"><dl>
+      <dt>As verificações e o veredito</dt><dd><code>diagnostico/catalogo.py</code> · <code>diagnostico/sondas/</code> · <code>diagnostico/domain/consolidacao.py</code></dd>
+      <dt>A página</dt><dd><code>interface/diagnostico_do_ambiente.py</code> · <code>diagnostico/application/pagina.py</code> · <code>diagnostico/application/mensagem_de_teste.py</code></dd>
+      <dt>O monitor</dt><dd><code>diagnostico/api.py</code></dd>
+      <dt>Especificação</dt><dd><code>specs/222-diagnostico-do-ambiente/</code> · <code>specs/224-pagina-do-diagnostico-do-ambiente/</code></dd>
+    </dl></div></details>
+
     <h3>A política de segurança de conteúdo</h3>
     <p>
       Desde 18/10 (091 e 092), toda resposta HTML do sistema — a gestão, o portal do candidato, a página
@@ -16386,7 +16475,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
       <ul>
         <li><strong>Autenticação institucional real não existe — a gestão está pronta para ela.</strong> Desde 31/10 (106, 107, 110) há pessoa, acesso por unidade concedido pela tela, sessão com prazos e um provedor de homologação; o adaptador do provedor do Ifes não foi escrito, e fora da suíte a gestão só identifica pelo seletor de demonstração — a própria tela o diz —; sem ele e sem provedor, <code>/gestao/identificar</code> responde <code>503</code> (<em>“Autenticação institucional não configurada”</em>); desde a 075, a sessão aberta pela demonstração deixa de valer quando o seletor é desligado, e não volta se ele for religado; a API aceita um token de desenvolvimento. A autenticação respondida em 28/08 foi o LDAP do Ifes, adiada para incremento próprio, que não existe. A configuração de produção recusa subir com o seletor, com o provedor de identidade de demonstração do portal, com a fonte de demonstração do sorteio, com o assistente na página pública (074), com um provedor de teste ou sem os prazos da sessão, e exige uma classe de autenticação que o repositório ainda não tem. É a condicionante que separa o piloto da operação institucional.</li>
         <li><strong>Não há política de retenção nem de descarte.</strong> Nenhum código apaga ou expira documento do candidato, e não há decisão escrita sobre quanto tempo eles ficam, nem sobre a gestão ver rascunhos. É decisão de implantação e de LGPD, junto com o código de acesso por e-mail como fator único — e, desde a 066, com a base legal do uso do e-mail para aviso e a retenção da lista de destinatários, que são precondição para ligar os avisos em produção.</li>
-        <li><strong>O caminho de produção está escrito, e não está no ar.</strong> Desde 30/09, <code>doc/implantacao-em-producao-ubuntu.md</code> descreve a VM, o gunicorn atrás de nginx, o backup e a restauração, ensaiados em parte; nenhum arquivo de nginx ou systemd é versionado, e o gunicorn é instalado fora do <em>lock</em>. Desde 15/10, o §10.4 ensina a configurar e comprovar o correio e o Ollama só com comandos que a release já traz (073); a sessão com uma pessoa da TI em homologação não foi feita. A própria peça declara dois bloqueadores: a autenticação e a política de retenção.</li>
+        <li><strong>O caminho de produção está escrito, e não está no ar.</strong> Desde 30/09, <code>doc/implantacao-em-producao-ubuntu.md</code> descreve a VM, o gunicorn atrás de nginx, o backup e a restauração, ensaiados em parte; desde 25/12 os scripts e as unidades do systemd são versionados em <code>implantacao/</code> (222), sem ensaio num servidor; o arquivo do nginx continua só no manual, e o gunicorn é instalado fora do <em>lock</em>. Desde 15/10, o §10.4 ensina a configurar e comprovar o correio e o Ollama só com comandos que a release já traz (073); a sessão com uma pessoa da TI em homologação não foi feita. A própria peça declara dois bloqueadores: a autenticação e a política de retenção.</li>
         <li><strong>Identificadores internos aparecem para quem julga.</strong> A tela do recurso exibe UUIDs crus na proveniência. Não é vazamento de dado pessoal, mas é vocabulário de arquitetura na cara do usuário.</li>
       </ul>
     </div>
@@ -16597,6 +16686,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
 <tr data-marca="impl"><td><a href="#validade">Validade do processo seletivo: regra no Edital, início registrado, prorrogação publicada, recusa de provimento depois do término</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Na composição, a regra contada do resultado final ou da homologação dele; a condição é derivada, e a expiração recusa convocação nova, chamada externa e acréscimo de vaga, sem desfazer nada; sem regra estruturada, nada muda (187, mergeada em 15/12/2026 pelo #604).</td></tr>
 <tr data-marca="impl"><td><a href="#validade-telas">Validade na Lista de Processos (sinal e filtro), no Histórico, nos relatórios, na Agenda e na vitrine</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Ampliação de 15/12 da 187 (FR-8950 a FR-8962): uma leitura em lote, a mesma derivação em toda superfície.</td></tr>
 <tr class="grupo-linha"><td colspan="6">Matrícula e integração</td></tr>
+<tr data-marca="parc"><td><a href="#diagnostico-do-ambiente">Diagnóstico do ambiente: veredito, oito capacidades e mensagem de teste</a></td><td><span class="selo selo-parc">Parcial</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Pela página, pelo comando e por um monitor externo (222 e 224). Nunca rodou num servidor.</td></tr>
 <tr data-marca="nop"><td><a href="#eventos-ao-ifes-ads">Eventos de conversão ao ifes-ads</a></td><td><span class="selo selo-nop">Implementado, não operacionalizado</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td>Desligada em todo ambiente; sem tela, operada por comando (210).</td></tr>
 <tr data-marca="impl"><td><a href="#matricula">Requerimento de Matrícula na inscrição ou na convocação</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Pedido na convocação, o chamado está na convocação e no acompanhamento (059). Desde a 189, a página volta à atividade, o envio na inscrição volta à inscrição, a revisão o conta e a atualização é um ato só.</td></tr>
 <tr data-marca="impl"><td><a href="#cancelamento-da-inscricao">Cancelar a inscrição enviada pela titular, dentro do período</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Código por e-mail, declaração de ciência, ato append-only e comprovante de cancelamento em PDF/A (190); a comissão não cancela por ela.</td></tr>
@@ -17662,7 +17752,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
             <td><strong><a href="#entrar-e-navegar">Entrada e navegação da gestão</a></strong></td>
             <td class="centro"><span class="selo selo-impl">Implementado</span></td>
             <td>Página de acesso com o método decidido no servidor; escolha de identidade por comissão e por responsabilidade, sem código de permissão; retorno ao endereço pedido; sessão de demonstração que cai com o seletor desligado (075). Barra lateral por capacidade, retrátil, em painel no celular e no topo na Alocação (076). Caminho no topo de toda tela, impresso com ela (077 a 088)</td>
-            <td>Fora da suíte, o único método é a demonstração. O redesenho das telas (075 a 092) espera a validação com o setor; o símbolo da coluna institucional é marcador de lugar, sem a marca oficial do Ifes</td>
+            <td>Fora da suíte, o único método é a demonstração. O redesenho das telas (075 a 092) espera a validação com o setor; a <a href="#marca-do-gps">marca do GPS</a> entrou em 24/12, e o enquadramento dela espera a Comunicação do Ifes</td>
           </tr>
           <tr>
             <td><strong><a href="#gestao-de-acessos">Acessos e unidades</a></strong></td>
@@ -18041,6 +18131,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
         <tr><td>Administração de acessos · conceder · revogar · pessoas · suspender · reativar <span class="selo selo-impl">nova</span></td><td><code>/gestao/administracao-de-acessos</code> e sub-rotas</td><td>Administrador institucional, atuando em <em>Administração institucional</em></td></tr>
         <tr><td>Unidades · cadastrar · ficha · editar · desativar · reativar <span class="selo selo-impl">nova</span></td><td><code>/gestao/administracao-de-unidades</code> e sub-rotas</td><td>Administrador institucional (<code>unidade:administrar</code>)</td></tr>
         <tr><td>Assistente do Edital · habilitar e desabilitar o piloto · habilitar e desabilitar a página pública de um Edital <span class="selo selo-impl">nova</span></td><td><code>/gestao/administracao-do-assistente</code> · <code>…/piloto/&lt;habilitar|desabilitar&gt;</code> · <code>…/editais/&lt;id&gt;/&lt;habilitar|desabilitar&gt;</code></td><td>Administrador institucional (<code>assistente:habilitar</code>), só pela entrada institucional</td></tr>
+        <tr><td>Diagnóstico do ambiente · verificar · mensagem de teste · recebimento <span class="selo selo-impl">nova</span></td><td><code>/gestao/administracao-do-ambiente</code> e sub-rotas</td><td>Administrador institucional (<code>ambiente:diagnosticar</code>), só pela entrada institucional</td></tr>
         <tr><td>Novidades do GPS <span class="selo selo-impl">nova</span></td><td><code>/gestao/novidades</code></td><td>toda identidade</td></tr>
         <tr><td>Trilha da unidade <span class="selo selo-impl">nova</span></td><td><code>/gestao/trilha-da-unidade</code></td><td>Auditor, fora do nível institucional; os demais, recusa explicada</td></tr>
         <tr><td>Documentação do Sistema (esta página) <span class="selo selo-impl">nova</span></td><td><code>/gestao/documentacao/</code> · <code>…/&lt;arquivo&gt;</code></td><td>toda identidade; arquivo fora da lista, 404</td></tr>
@@ -18124,8 +18215,8 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
       </tbody>
     </table></div>
     <p class="miudo">
-      Fora da interface: <code>/health</code>, <code>/readiness</code> e <code>/metrics</code>
-      (operacionais); <code>/api/v1/admin/</code> (rito do Edital e da Retificação, e a única porta
+      Fora da interface: <code>/health</code>, <code>/readiness</code>, <code>/metrics</code> e, desde a 222,
+      <code>/diagnostico</code> (operacionais); <code>/api/v1/admin/</code> (rito do Edital e da Retificação, e a única porta
       para declarar um Evento cancelado); <code>/api/v1/public/</code> (publicações e sorteio).
     </p>
     <details class="evidencia"><summary>Onde isso mora no código</summary><div class="evidencia-corpo"><dl>
@@ -18385,7 +18476,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
     <div class="rolagem"><table>
       <thead><tr><th>De quem</th><th>O que falta</th><th class="centro">Bloqueia a produção?</th></tr></thead>
       <tbody>
-        <tr><td><strong>Ifes (TI e a instituição)</strong></td><td>Escolher o provedor, o protocolo e o portão do diretório. A resposta de 28/08 foi o LDAP do Ifes (spec 002, T056 aberta); LDAP direto ou SSO na frente decide se o método é um formulário na página de acesso ou um botão (A6 do estudo de 16/10). A API continua fechada em produção até lá. O símbolo da página de acesso é marcador de lugar: a marca oficial depende do manual de identidade visual da Rede Federal</td><td class="centro"><strong>Sim</strong></td></tr>
+        <tr><td><strong>Ifes (TI e a instituição)</strong></td><td>Escolher o provedor, o protocolo e o portão do diretório. A resposta de 28/08 foi o LDAP do Ifes (spec 002, T056 aberta); LDAP direto ou SSO na frente decide se o método é um formulário na página de acesso ou um botão (A6 do estudo de 16/10). A API continua fechada em produção até lá. E, com a Comunicação do Ifes, o enquadramento da <a href="#marca-do-gps">marca do GPS</a>, que desde 24/12 ocupa o lugar do símbolo provisório</td><td class="centro"><strong>Sim</strong></td></tr>
         <tr><td><strong>Cefor</strong></td><td>Cadastrar as autoridades reais em <span class="rotulo-ui">Autoridades da unidade</span> e dizer como o ato é assinado (DP-20). A tela existe desde a 060, e sem autoridade vigente o Edital não tem fecho (o ponto exato da recusa: não lido hoje). Também é do Cefor declarar a fonte do sorteio nos Editais (D-G3) e orientar os polos sobre o teto de 30 pedidos por hora</td><td class="centro"><strong>Sim</strong> (as autoridades)</td></tr>
         <tr><td><strong>Encarregado de dados</strong></td><td>A base legal do uso do e-mail para aviso, quanto tempo fica a lista de destinatários e o limite da conta de correio (066): a validação que se recomenda antes de implantar com <code>AVISOS_AOS_CANDIDATOS</code>, que desde 15/11 vem <strong>ligada por padrão</strong> em <code>config/settings/base.py</code> (#570, por decisão do usuário) — o <code>production.py</code> não a recusa. O limiar de 5 inscrições dos relatórios; o texto de finalidade de nome e CPF (072, FR-1627); a política de retenção da identidade do candidato (A-03 está no banco; a retenção, B-2, não); o aviso de privacidade da formalização (117, H03); a validação de LGPD e de SPF/DKIM do aviso de pendência (134)</td><td class="centro"><strong>Sim</strong>, para ligar os avisos</td></tr>
         <tr><td><strong>Jurídico do Ifes</strong></td><td>O efeito do cancelamento de um Edital sobre recurso e convocação pendentes (113)</td><td class="centro">Não</td></tr>
@@ -18572,6 +18663,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
       <table>
         <thead><tr><th>Data</th><th>Base</th><th>O que mudou</th></tr></thead>
         <tbody>
+          <tr><td>25/12/2026</td><td><code>main</code> em <code>cdc7b181</code>: a marca do GPS (#736) e o diagnóstico do ambiente (222 e 224, #737)</td><td><a href="#diagnostico-do-ambiente">O diagnóstico do ambiente</a> e <a href="#marca-do-gps">a marca do GPS</a>, seções novas; a permissão, a rota, a mensagem de teste e o endereço do monitor nas tabelas; e o que estava escrito sobre o símbolo provisório e as unidades do systemd, corrigido. As Novidades ganharam duas notas. A Maturidade não foi recontada. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
           <tr><td>24/12/2026</td><td><code>main</code> em <code>c4061dfe</code>: a formalização (218 a 221, #732), uma vaga por pessoa (223, #733), o texto dos modelos (#729) e duas correções de tela (#730 e #734)</td><td><a href="#tela-do-setor">A tela do setor</a>, <a href="#pacote-da-formalizacao">o pacote</a>, <a href="#requerimento-no-setor">o Requerimento para o setor</a> e <a href="#uma-vaga-por-pessoa">uma vaga por pessoa no curso</a>, seções novas; <a href="#planilha-so-com-aceitos">a planilha só com quem foi aceito</a>; <a href="#modelos-com-o-texto-corrigido">o texto corrigido dos seis modelos</a>. As Novidades ganharam cinco notas. A Maturidade não foi recontada. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
           <tr><td>24/12/2026</td><td><code>main</code> em <code>2e4eab76</code>: o atendimento à convocação (214 e 217, #721 a #726) e as correções da fase final (#727)</td><td><a href="#como-a-pessoa-atende">Como a pessoa convocada atende</a>, com <a href="#recebimento-presencial">o recebimento no balcão</a>, e <a href="#aviso-da-convocacao">o aviso por e-mail da convocação publicada</a>, seções novas; <a href="#pagina-da-convocacao">a página da convocação</a> com o próximo passo no título; <a href="#modelos-do-gps">os seis modelos do GPS</a> em versão nova; e <a href="#nome-na-conferencia">o nome na conferência</a>. As Novidades ganharam seis notas. A Maturidade não foi recontada. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
           <tr><td>23/12/2026</td><td>Branch da spec 216 (#719), antes do merge</td><td><a href="#quadro-do-atendimento">O quadro do atendimento</a>, seção nova: os cinco grupos, a situação de cada documento e a página de cada pessoa, no lugar do cartão. <a href="#conferencia-do-nao-atendimento">A conferência do não atendimento em lote</a> em página própria, e a razão da vaga sem lista de nomes. As Novidades ganharam uma nota. A Maturidade não foi recontada. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>

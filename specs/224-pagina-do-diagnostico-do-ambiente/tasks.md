@@ -18,8 +18,8 @@ da `224` no `README.md`.
 
 **Implementada em 24/12/2026.** O que foi feito de outro jeito, e por quê, está em
 [verificacao.md](verificacao.md), "O que saiu diferente das tarefas"; o nome real de cada teste, em
-[rastreabilidade.md](rastreabilidade.md). Ficam abertas a T093, que espera o PR, e a T099 e a T100,
-que são de pessoa.
+[rastreabilidade.md](rastreabilidade.md). Ficam abertas a T099 e a T100, que são de
+pessoa; a T093 fechou em 25/12, depois do merge do #737.
 
 ## Fase 1 — Encaixe na `222`
 
@@ -182,10 +182,10 @@ antes do PR; os números ficam reservados.
 - [x] T092 [P] `tests/interface/test_diagnostico_do_ambiente.py`, a acessibilidade: o nome de cada
   tabela, os cabeçalhos de linha e de coluna, os cartões e os degraus como listas, e a resposta do
   gesto anunciada (UX-3908, UX-3914).
-- [ ] T093 `processo_seletivo/novidades/novidades.toml`: a nota, dirigida a quem tem a permissão,
-  pela curadoria de `doc/curadoria-das-novidades.md` (D-018). **Fica aberta de propósito**: a
-  curadoria só admite nota depois de todo PR que ela cita estar na `main`, e esta entrega ainda não
-  tem PR. O rascunho está em `verificacao.md`.
+- [x] T093 `processo_seletivo/novidades/novidades.toml`: a nota, dirigida a quem tem a permissão,
+  pela curadoria de `doc/curadoria-das-novidades.md` (D-018). **Ficou aberta de propósito até o
+  #737 entrar na `main`**, porque a curadoria só admite nota depois disso. Feita em 25/12/2026, com o texto
+  do rascunho de `verificacao.md` revisto e a âncora da Visão do Sistema.
 - [x] T094 `doc/implantacao-em-producao-ubuntu.md`: o passo zero da permissão, antes do deploy; a
   pós-implantação, que passa pela página (FR-12601).
 - [x] T095 `AGENTS.md`: a página só abre na entrada institucional; a mensagem de teste é a décima

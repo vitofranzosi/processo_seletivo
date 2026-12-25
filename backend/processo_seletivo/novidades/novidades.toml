@@ -15,6 +15,40 @@
 # ---- dezembro de 2026 ----------------------------------------------------------------------------
 
 [[nota]]
+id = "diagnostico-do-ambiente-na-tela"
+data = 2026-12-25
+categoria = "novidade"
+relevancia = "relevante"
+titulo = "Saiba se o GPS está pronto antes de abrir as inscrições"
+resumo = """
+Uma página mostra o que o GPS consegue fazer agora, o que precisa de atenção e quem resolve cada coisa.
+Você também envia um e-mail de teste para a sua própria caixa e confirma se ele chegou.
+"""
+exemplo = """
+Na véspera de abrir as inscrições do Edital 12/2026, você clica em "Verificar tudo agora". A página avisa
+que o e-mail está fora do ar e o que fazer. Você resolve antes que alguém fique sem o código de acesso.
+"""
+destino = "interface:diagnostico-do-ambiente"
+documentacao = "diagnostico-do-ambiente"
+para_capacidade = "ambiente:diagnosticar"
+prs = [737]
+specs = ["222", "224"]
+
+[[nota]]
+id = "marca-do-gps"
+data = 2026-12-25
+categoria = "melhoria"
+relevancia = "incremental"
+titulo = "Reconheça o GPS de relance, na tela e na aba do navegador"
+resumo = """
+O GPS ganhou uma marca própria, na gestão e no portal do candidato. Com muitas abas abertas, o ícone mostra
+qual delas é a do GPS.
+"""
+documentacao = "marca-do-gps"
+prs = [736]
+specs = ["075", "076"]
+
+[[nota]]
 id = "setor-ve-quem-falta-formalizar"
 data = 2026-12-24
 categoria = "melhoria"

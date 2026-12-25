@@ -1125,3 +1125,15 @@ Descrita sobre a `main` em `c4061dfe`, depois dos sete merges do dia. Nenhum del
 - **As Novidades ganharam cinco notas.** O #732 é uma nota só, porque um PR não pode estar em duas; a planilha entra nela como benefício. O #731, estudo com teste, e o #728, documentação, ficam sem nota.
 - **Pendente:** as cinco propostas da 218; o formato do pacote e os campos do Requerimento com o Registro Acadêmico; a confirmação pela LGPD; as duas perguntas da 219; e a resposta da instituição sobre a lista em que a pessoa fica. Os números da Maturidade não foram recontados.
 - Rótulos e frases foram conferidos no código da `main`. As telas do produto não foram abertas nesta atualização.
+
+# Atualização de 25/12/2026 da Visão do Sistema: a marca do GPS (#736) e o diagnóstico do ambiente (222 e 224, #737)
+
+Descrita sobre a `main` em `cdc7b181`, depois dos dois merges. O #737 tem três migrations.
+
+- **Seção nova, `#diagnostico-do-ambiente`**, em *Segurança, auditoria e privacidade*: o veredito, a página (`#pagina-do-diagnostico`), o comando, o monitor externo e as rotinas (`#diagnostico-para-quem-implanta`). O selo é *Parcial*: nada rodou num servidor.
+- **Seção nova, `#marca-do-gps`**, em *Entrar na gestão e navegar nela*: onde a marca está, onde não entra e o que espera a Comunicação do Ifes.
+- **Tabelas:** a seção na barra, a permissão `ambiente:diagnosticar`, as rotas, a mensagem de teste entre os e-mails, `/diagnostico` entre os endereços fora da interface e o catálogo de capacidades.
+- **Corrigidos** os trechos que diziam que o símbolo era marcador de lugar, que o portal mostrava só a sigla em tela estreita e que nenhuma unidade do systemd era versionada.
+- **As Novidades ganharam duas notas.** A do diagnóstico aparece só a quem tem a permissão.
+- **Pendente:** a revisão da dependência das capacidades, a lista de quem tem o papel em cada ambiente (a ampliação foi autorizada pelo usuário em 25/12), o ensaio em homologação e a decisão sobre o monitor seguir a mesma regra da página. Os números da Maturidade não foram recontados.
+- Rótulos e frases foram conferidos no código. As telas do produto não foram abertas nesta atualização.
