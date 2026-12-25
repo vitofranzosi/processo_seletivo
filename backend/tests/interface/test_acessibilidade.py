@@ -83,7 +83,7 @@ PARES = [
     ("--verde-texto", "--vermelho-fundo", "link do Edital pendente dentro da recusa"),
     ("--verde-texto", "--amarelo-fundo", "links dentro de aviso"),
     ("--branco", "--verde", "texto do botão primário"),
-    ("--branco", "--verde-escuro", "cabeçalho e botão no hover"),
+    ("--branco", "--verde-escuro", "botão no hover"),
     ("--branco", "--vermelho", "botão perigoso"),
     ("--verde-escuro", "--verde-claro", "chip de situação publicada"),
     ("--sucesso", "--verde-claro", "etapa concluída no assistente"),

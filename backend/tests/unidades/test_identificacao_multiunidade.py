@@ -184,7 +184,7 @@ def test_1_cada_unidade_aparece_na_gestao_com_a_sua_identificacao(client, settin
     identificar(client, "gestora-a", ["gestor"], escopo="campus-a")
     corpo = client.get(reverse("interface:lista")).content.decode()
     assert _titulo(corpo) == "Processos Seletivos — Campus A/Ifes"
-    assert "Gestão de Processos Seletivos<span>Campus A/Ifes</span>" in corpo
+    assert "Gestão de Processos Seletivos</span> Campus A/Ifes</span>" in corpo
     assert "Cefor" not in corpo
 
     identificar(client, "sem-papel-a", [], escopo="campus-a")
@@ -240,14 +240,14 @@ def test_2_3_5_6_o_edital_o_pdf_e_o_portal_dizem_a_unidade_do_ato(
     pagina_do_cefor = client.get(reverse("portal:selecao", args=[do_cefor.id])).content.decode()
     pagina_do_campus = client.get(reverse("portal:selecao", args=[do_campus.id])).content.decode()
     assert _titulo(pagina_do_cefor).endswith("— Cefor/Ifes")
-    assert 'Cefor<span>/Ifes</span> · <span class="nome-por-extenso">' in pagina_do_cefor
+    assert 'Cefor<span>/Ifes</span><span class="nome-por-extenso"> · ' in pagina_do_cefor
     assert _titulo(pagina_do_campus).endswith("— Campus A/Ifes")
-    assert 'Campus A<span>/Ifes</span> · <span class="nome-por-extenso">' in pagina_do_campus
+    assert 'Campus A<span>/Ifes</span><span class="nome-por-extenso"> · ' in pagina_do_campus
 
     # 5: a vitrine, com duas unidades ativas, não escolhe uma delas — nem a do operador.
     vitrine = client.get(reverse("portal:vitrine")).content.decode()
     assert _titulo(vitrine).endswith("— Ifes")
-    assert '<a href="/selecoes/">Ifes · <span class="nome-por-extenso">' in vitrine
+    assert '<span class="de-quem-e">Ifes<span class="nome-por-extenso"> · ' in vitrine
 
     # 2 e 4: o assistente de dúvidas encaminha ao canal da unidade do Edital, e o Cefor, sem canal
     # no registro, ao institucional (FR-3213). Pela leitura real, com a subconsulta anotada.
@@ -395,7 +395,8 @@ def test_7_a_404_e_a_moldura_nao_dizem_a_unidade_do_objeto_alheio(
 
 @pytest.mark.django_db
 def test_8_o_cefor_sozinho_diz_exatamente_o_que_dizia(client, settings):
-    """Cenário 8; FR-3217, SC-1031: as frases da `main` em `ca1e53ed`, literais."""
+    """Cenário 8; FR-3217, SC-1031: as frases da `main` em `ca1e53ed`, literais. A marca em volta
+    delas mudou em 24/12/2026 (`doc/marca-do-gps.md`); o que se diz da unidade, não."""
     settings.INTERFACE_SELETOR_IDENTIDADE = True
     settings.PORTAL_ATENDIMENTO = CANAL_INSTITUCIONAL
 
@@ -403,8 +404,7 @@ def test_8_o_cefor_sozinho_diz_exatamente_o_que_dizia(client, settings):
     lista = client.get(reverse("interface:lista")).content.decode()
     assert _titulo(lista) == "Processos Seletivos — Cefor/Ifes"
     assert (
-        '<span class="nome-do-produto">Gestão de Processos Seletivos<span>Cefor/Ifes</span></span>'
-        in lista
+        '<span class="oculto">GPS · Gestão de Processos Seletivos</span> Cefor/Ifes</span>' in lista
     )
     identificar(client, "sem-papel", [])
     assert "Peça acesso a quem administra o sistema no Cefor.</p>" in (
@@ -420,7 +420,8 @@ def test_8_o_cefor_sozinho_diz_exatamente_o_que_dizia(client, settings):
     vitrine = client.get(reverse("portal:vitrine")).content.decode()
     assert _titulo(vitrine) == "Processos seletivos — Cefor/Ifes"
     assert (
-        '<a href="/selecoes/">Cefor<span>/Ifes</span> · <span class="nome-por-extenso">' in vitrine
+        '<span class="de-quem-e">Cefor<span>/Ifes</span><span class="nome-por-extenso"> · '
+        in vitrine
     )
     settings.DEBUG = False
     nao_encontrada = client.get("/nao-existe-109/").content.decode()

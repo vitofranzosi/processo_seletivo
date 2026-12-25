@@ -3,7 +3,7 @@
 {% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/grupos/acesso.css' %}">{% endblock %}
 {% block acesso %}
 <div class="cartao-de-acesso">
-  <span class="simbolo" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-marca"/></svg></span>
+  <img class="simbolo" src="{% estatico 'shared/marca/gps-simbolo.svg' %}" alt="" width="40" height="40">
   <h1>Bem-vindo à gestão</h1>
   <p class="chamada">Acesse seu ambiente de trabalho.</p>
   {% comment %} Por que a sessão anterior terminou (107, `FR-3125`): sem a frase, quem volta do
