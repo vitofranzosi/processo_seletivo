@@ -12,7 +12,7 @@ Um só lugar: frente, situação, decisões tomadas por delegação e verificaç
 | F — Portal | 1 | integrada; 12.875 testes da frente e cinco cenários no navegador a 375 e 1280 px |
 | G — Telas da gestão | 1 | integrada; 9.126 testes da frente, alto contraste em cinco telas, Centro medido de novo |
 | H — `179`, aviso ao avaliador | 2 | integrada; 37 casos novos, C20 no navegador e e-mail entregue de verdade |
-| L — restos pequenos | 2 | em execução |
+| L — restos pequenos | 2 | integrada; 262 páginas medidas a 375 e 1280 px, nenhuma rola de lado |
 | I — `123`, UX da Retificação | 2 | integrada; 8.548 testes da frente, e a jornada no navegador a 1440 e 375 px |
 | J — `155`, destinação da vaga | 2 | em execução |
 | K — cenário com Requerimento | 2 | integrada; C26, percorrido no portal, na gestão e no setor |
@@ -47,6 +47,8 @@ Um só lugar: frente, situação, decisões tomadas por delegação e verificaç
 - **H**: o destinatário do aviso é a inscrição **ou** o membro da comissão, por regra do banco; os leitores afetados ganharam teste de comportamento, e não uma guarda que os lista.
 - **H**: quem foi incluído na comissão pelo e-mail antes de ter conta aparece como "sem e-mail": a Mesa também não abriria para essa pessoa.
 - **H**: entrevista que já aconteceu não gera aviso.
+- **L**: as pendências do design system (`175`) fecham assim: dois indicadores por linha no celular; as fichas, as larguras de coluna, a folha do piloto e a fotografia ficam como estão, porque nada mudaria para quem usa.
+- **L**: dez das onze consultas a mais do detalhe do Edital têm origem conhecida, e são de funções entregues; só uma era repetição, e saiu. Sem cache novo.
 
 ## Verificação
 
