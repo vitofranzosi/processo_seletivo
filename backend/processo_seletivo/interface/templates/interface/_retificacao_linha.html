@@ -20,7 +20,7 @@ AC — DOC-INFO?" viria com o espaçamento da marcação dentro da frase.
     {% endcomment %}
     {% comment %}Na ordem do editor do Compor, sem mudar nome de campo (056, FR-1038, D-013).{% endcomment %}
     {% for campo in grupo|campos_na_ordem_do_compor %}
-    <p class="campo{% if campo.tipo == 'inteiro' or campo.tipo == 'decimal' %} curto{% elif campo.tipo == 'texto_longo' or campo.tipo == 'lista_de_texto' or campo.tipo == 'alcance' %} largo{% endif %}">
+    <p class="campo{% if campo.tipo == 'inteiro' or campo.tipo == 'decimal' %} curto{% elif campo.tipo == 'texto_longo' or campo.tipo == 'lista_de_texto' or campo.tipo == 'alcance' or campo.tipo == 'sequencia' %} largo{% endif %}">
       <label for="c-{{ campo.referencia }}">{{ campo.rotulo }}</label>
       {% if campo.tipo == 'lista_de_texto' %}
       {% comment %}
@@ -36,6 +36,11 @@ AC — DOC-INFO?" viria com o espaçamento da marcação dentro da frase.
       <textarea id="c-{{ campo.referencia }}" name="campo:{{ campo.referencia }}" rows="3"
                 aria-describedby="ajuda-{{ campo.referencia }}">{{ campo.valor }}</textarea>
       <span class="ajuda" id="ajuda-{{ campo.referencia }}">Um código de Modalidade por linha. Vazio: todas as inscrições.</span>
+      {% elif campo.tipo == 'sequencia' %}
+      {% comment %}A sequência de convocação (184), com os mesmos códigos da composição.{% endcomment %}
+      <textarea id="c-{{ campo.referencia }}" name="campo:{{ campo.referencia }}" rows="6"
+                aria-describedby="ajuda-{{ campo.referencia }}">{{ campo.valor }}</textarea>
+      <span class="ajuda" id="ajuda-{{ campo.referencia }}">Uma posição por linha, com o código da Modalidade; AMPLA é a ampla concorrência. A vaga já destinada fica na lista em que está. Para retirar a sequência do Edital, esvazie este campo e o seguinte.</span>
       {% elif campo.tipo == 'texto_longo' %}
       {% comment %}
       Duas linhas para o que é frase — título e descrição —, e quatro para a declaração, que é um

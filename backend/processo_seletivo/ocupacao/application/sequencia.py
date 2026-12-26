@@ -185,6 +185,56 @@ def consumidas_do_perfil(registros):
     return conta.consumidas((r.especie, r.posicoes) for r in registros)
 
 
+def avisos_da_retificacao(*, edital, antes, depois):
+    """O que a Retificação da sequência publicada não alcança: `[(perfil_id, frase)]` (FR-8631).
+
+    A vaga já destinada guarda a lista no próprio registro, e a sequência nova vale da próxima
+    posição livre em diante, contada pelo índice. Por isso é aviso, e não recusa: nada do que já
+    aconteceu muda, e quem retifica precisa saber disso antes de assinar.
+    """
+    avisos = []
+    for perfil in antes.get("profiles") or []:
+        anterior = perfil.get("convocationSequence")
+        novo = perfil_publicado(depois, perfil.get("id"))
+        nova = novo.get("convocationSequence")
+        if not isinstance(anterior, dict) or not novo or nova == anterior:
+            continue
+        if isinstance(nova, dict) and not nova.get("positions"):
+            continue  # A sequência vazia é recusada pela conferência do ato, que diz por quê.
+        consumidas = set()
+        por_marco = {}
+        for registro in AcrescimoDeVagas.objects.filter(
+            edital=edital, perfil_id=perfil["id"], lote__isnull=False
+        ).order_by("registrado_em", "id"):
+            por_marco.setdefault(registro.marco_id, []).append(registro)
+        for registros in por_marco.values():
+            consumidas |= consumidas_do_perfil(registros)
+        if not consumidas:
+            continue
+        if not isinstance(nova, dict):
+            frase = (
+                f"A sequência de convocação do Perfil {perfil.get('code')} sai do Edital, e "
+                f"{len(consumidas)} posição(ões) dela já destinaram vaga. Essas vagas ficam nas "
+                "listas em que estão; as próximas esperam a comissão transcrever uma sequência."
+            )
+        else:
+            alteradas = conta.posicoes_alteradas(
+                anterior.get("positions") or [],
+                nova.get("positions") or [],
+                consumidas,
+                regra_nova=_FIM_PUBLICADO.get(nova.get("endRule")),
+            )
+            if not alteradas:
+                continue
+            frase = (
+                f"A sequência de convocação do Perfil {perfil.get('code')} muda posição que já "
+                f"destinou vaga ({', '.join(f'{p}ª' for p in alteradas)}). Essas vagas ficam nas "
+                "listas em que estão; a sequência nova vale da próxima posição livre em diante."
+            )
+        avisos.append((str(perfil["id"]), frase))
+    return avisos
+
+
 def posicoes_do_recorte(*, edital, perfil_id, marco_id, lista_id):
     """As posições da sequência que destinaram vaga a este recorte, e que não foram devolvidas.
 
@@ -249,6 +299,9 @@ def leitura_da_sequencia(*, edital, perfil_id, marco_id, at=None):
         )
         proxima = livres[0] if livres else None
         for indice, recorte in enumerate(vigente.posicoes, start=1):
+            if indice in consumidas:
+                # A lista em que a vaga **está**: a Retificação da sequência não a move (FR-8631).
+                recorte = str(quem_consumiu[indice].lista_id or "")
             posicoes.append(
                 {
                     "numero": indice,
@@ -466,14 +519,13 @@ def transcrever_sequencia(
 def recusa_da_publicada():
     """A recusa de transcrever onde o Edital publica a sequência (FR-8630).
 
-    Não aponta a Retificação como saída: a sequência publicada não se retifica nesta entrega
-    (`mutabilidade`, `nao_retificavel`), e a frase antiga mandava a comissão a uma tela que não
-    tem o campo. A porta da tela a usa também no GET, que abria o formulário de substituir.
+    Aponta a Retificação como saída desde a `225`, que deu o campo à tela (FR-8631). A porta da
+    tela a usa também no GET, que abria o formulário de substituir.
     """
     return DomainError(
         nomes.SEQUENCIA_PUBLICADA,
         "O próprio Edital publica a sequência de convocação deste Perfil: ela é a que vale, e "
-        "não se transcreve nem se substitui outra.",
+        "não se transcreve nem se substitui outra. Para corrigi-la, retifique o Edital.",
         409,
     )
 
@@ -639,6 +691,7 @@ def registrar_historia(
 
 __all__ = [
     "aceita_sequencia",
+    "avisos_da_retificacao",
     "leitura_da_sequencia",
     "previa_da_transcricao",
     "registrar_historia",

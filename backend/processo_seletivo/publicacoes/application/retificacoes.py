@@ -7,6 +7,8 @@ from processo_seletivo.auditoria.application import record_event
 from processo_seletivo.editais.domain.validation import (
     ATO_DE_RETIFICACAO,
     EXTRACAO_INVIAVEL_NA_RETIFICACAO,
+    Severity,
+    ValidationFinding,
     blocking_findings,
     validate_for_publication,
 )
@@ -1353,14 +1355,26 @@ def advertencias_do_ato(retificacao):
         return []
     momento = retificacao.effective_at or timezone.now()
     try:
-        content, _ = apply_changes(
-            _content_in_force(retificacao.edital, momento), changes, publication_id="draft"
-        )
+        vigente = _content_in_force(retificacao.edital, momento)
+        content, _ = apply_changes(vigente, changes, publication_id="draft")
     except (ValueError, KeyError, TypeError):
         # Conteúdo que nem se monta é assunto do ato, que recusa e diz por quê. Aqui a resposta é a
         # lista vazia: conselho sobre conteúdo impossível não ajuda ninguém.
         return []
-    return _advertencias_do_conteudo(retificacao, content)
+    from processo_seletivo.ocupacao.application.sequencia import avisos_da_retificacao
+
+    # Depende da ocupação, e não só do conteúdo: por isso não está em `validate_for_publication`.
+    return _advertencias_do_conteudo(retificacao, content) + [
+        ValidationFinding(
+            Severity.WARNING,
+            "convocation_sequence_already_consumed",
+            frase,
+            f"/profiles/id={perfil_id}/convocationSequence",
+        )
+        for perfil_id, frase in avisos_da_retificacao(
+            edital=retificacao.edital, antes=vigente, depois=content
+        )
+    ]
 
 
 def advertencias_do_vigente(retificacao):

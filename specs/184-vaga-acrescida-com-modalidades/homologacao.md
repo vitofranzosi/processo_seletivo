@@ -44,8 +44,9 @@ ato ou envia comunicação.
 
 ## 3. O que ainda não se homologa
 
-- **A Retificação da sequência publicada** (FR-8631): fora desta entrega; o contrato a declara não
-  retificável. Uma sequência publicada com erro não tem saída até a próxima entrega.
+- **A Retificação da sequência publicada** (FR-8631): ficou fora desta entrega e chegou com a `225`,
+  em 26/12/2026. Na tela "Retificar", o cartão do Perfil que a publicou traz os códigos; esvaziar os
+  dois campos a retira.
 - **A regra de prevalência e o reenquadramento** (FR-8615, FR-8633): dependem da D-007.
 - **O avanço à posição seguinte por falta de candidato**: depende da D-009, item 3.
 

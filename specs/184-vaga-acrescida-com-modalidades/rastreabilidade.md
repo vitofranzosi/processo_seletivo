@@ -5,8 +5,8 @@ sequência que o Edital escreve; sem a sequência, o sistema não escolhe, e ond
 falta (D-007, D-009), ele recusa ou não executa.*
 
 Cada linha aponta onde o requisito entrou e o teste que o prende pelo nome. Os incrementos A e B estão
-implementados; as linhas que dependem da **D-007** e a Retificação da sequência (FR-8631) dizem que não
-foram implementadas, e por quê. Abreviações:
+implementados, e a Retificação da sequência (FR-8631) entrou com a `225`; as linhas que dependem da
+**D-007** dizem que não foram implementadas, e por quê. Abreviações:
 
 - **US** — `tests/unit/ocupacao/test_sequencia.py`
 - **IP** — `tests/integration/ocupacao/test_acrescimo_no_perfil.py`
@@ -51,7 +51,7 @@ foram implementadas, e por quê. Abreviações:
 | **FR-8628** | `publish_edital._sequencia_publicada`; degrau 27 (`canonical.py`, `elevacao.py`); `PERFIL_PUBLICADO`; `pdf.frase_da_sequencia_de_convocacao`; `apresentacao.py` | UB `test_o_documento_escreve_a_sequencia_por_extenso`; TE `test_o_snapshot_publica_a_sequencia`; IP `test_o_conteudo_publicado_guarda_as_identidades`; `tests/contract/test_elevacao_degrau_27.py` |
 | **FR-8629** | `validation._sequencia_de_convocacao`; `revisao.frase_da_sequencia` | UB `TestAConferenciaDePublicacao` |
 | **FR-8630** | `sequencia.sequencia_publicada`, `sequencia_vigente`; recusa `sequencia_publicada` | IP `TestASequenciaPublicada` |
-| **FR-8631** | **não implementado nesta entrega**: `mutabilidade.py` declara a sequência não retificável, com o motivo (`research.md`, T-015) | `tests/contract/test_elevacao_degrau_27.py` |
+| **FR-8631** | `interface/retificacao.py` (`CAMPOS_DA_SEQUENCIA`), `mutabilidade.py`, `ocupacao/application/sequencia.py` (`avisos_da_retificacao`); acrescentar fica com a transcrição (`research.md`, T-017) — entregue pela `225` | `tests/interface/test_retificar_sequencia.py`, `tests/contract/test_elevacao_degrau_27.py` |
 | **FR-8632** | `domain/sequencia.py::conflitos`; `previa_do_acrescimo_no_perfil`, `previa_do_desfazimento_do_lote` | US `TestConflitos`; IP `TestAPrevalenciaPendente`; TP `test_o_conflito_da_d007_nao_tem_botao` |
 | **FR-8633** | **não implementado**: o reenquadramento depende da D-007 | — |
 | **SC-3000** | o percurso pela interface | TP `test_a_transcricao_mostra_a_sequencia_lida_e_registra`, `test_o_acrescimo_mostra_cada_vaga_e_o_botao_com_o_numero`; roteiro de homologação |

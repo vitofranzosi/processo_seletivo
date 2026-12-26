@@ -6,7 +6,7 @@
 
 **Status**: Implementada em 10/12/2026, sem merge — incremento A (US1 a US5, FR-8625 e a correção
 da concorrência concomitante) e incremento B (US6, a sequência publicada, FR-8627 a FR-8630). Fora
-desta entrega: a Retificação da sequência publicada (FR-8631) e o que depende da D-007 (FR-8615,
+desta entrega: a Retificação da sequência publicada (FR-8631; entregue pela `225` em 26/12/2026) e o que depende da D-007 (FR-8615,
 FR-8633) (`research.md`, T-013 e T-015). Clarificada com o usuário em 10/12/2026 (cinco
 perguntas). Ficam pendentes, para decisão institucional, a regra de prevalência de quem já foi
 convocado e depois alcança a ampla (`D-007`) e o consumo da posição saltada por falta de candidato
@@ -364,6 +364,10 @@ Os que mudam comportamento viraram requisito; os demais são consequência do qu
   nesta entrega, pelo precedente da `182`: o contrato de mutabilidade a declara não retificável, com
   o motivo escrito, até que a tela da Retificação tenha o campo da lista de posições
   (`research.md`, T-015).
+  > **Superado em 26/12/2026 pela `225`:** a tela da Retificação ganhou o campo, e a sequência
+  > publicada se corrige e se retira por ela. **Continua sem nascer** por Retificação: a FR-8631 diz
+  > que ela PODE, e o Edital publicado sem sequência já é atendido pela transcrição (`research.md`,
+  > T-017).
 - **FR-8631**: A Retificação MAY acrescentar, alterar ou remover a sequência publicada. As vagas já
   destinadas MUST continuar nos recortes em que estão; a sequência retificada MUST valer da próxima
   posição livre em diante, contada pelo índice; e a Revisão da Retificação MUST advertir quando ela

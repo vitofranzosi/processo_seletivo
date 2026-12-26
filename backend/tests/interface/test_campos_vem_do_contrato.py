@@ -128,9 +128,10 @@ def test_a_conta_fecha_com_a_matriz():
     e a Etapa que comprova o grupo (FR-10806).
     111 com a `217`: onde a convocação é publicada e o endereço, como a pessoa convocada atende e o
     Evento em que se atende (FR-12023).
+    113 com a `225`: as posições e a regra de fim da sequência de convocação (FR-8631 da `184`).
 
     Escrito como asserção porque é a promessa que a feature faz: não "quase todos", não "os que
     importam" — todos.
     """
-    assert len(_retificaveis()) == 111
+    assert len(_retificaveis()) == 113
     assert _retificaveis() <= _oferecidos()

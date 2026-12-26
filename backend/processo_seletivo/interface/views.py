@@ -5795,7 +5795,9 @@ _PARECE_INSTANTE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}")
 # que é como ele chega no caminho normativo, sob a coleção da entidade que o carrega.
 CAMPOS_POR_COLECAO = {
     "": retificacao_ui.CAMPOS_RAIZ,
-    "profiles": retificacao_ui.CAMPOS_PERFIL + retificacao_ui.CAMPOS_DA_REVERSAO,
+    "profiles": retificacao_ui.CAMPOS_PERFIL
+    + retificacao_ui.CAMPOS_DA_REVERSAO
+    + retificacao_ui.CAMPOS_DA_SEQUENCIA,
     "schedule": retificacao_ui.CAMPOS_EVENTO,
     "stages": retificacao_ui.CAMPOS_ETAPA,
     "sections": retificacao_ui.CAMPOS_SECAO,
@@ -5821,6 +5823,8 @@ CAMPO_EM_PORTUGUES = {
     ("classificationMilestones", "appealWindow"): "Janela recursal",
     ("classificationMilestones", "drawMethod"): nomes_do_sorteio.SORTEIO_PROPRIO,
     ("profiles", "vacancyReversion"): "Reversão de vaga reservada",
+    # A sequência que o ato retira sai inteira, pelo objeto (184).
+    ("profiles", "convocationSequence"): "Sequência de convocação",
 }
 
 
@@ -5903,7 +5907,9 @@ def _alteracoes_legiveis(retificacao):
     for alteracao in retificacao.alteracoes.all():
         anterior = retificacao_ui._ler(base, alteracao.target_path)
         removendo = alteracao.operation == "REMOVE"
-        legivel = _anexo_legivel(base, alteracao, anterior)
+        legivel = _anexo_legivel(base, alteracao, anterior) or _sequencia_legivel(
+            base, alteracao, anterior
+        )
         if legivel is _OMITIR:
             continue
         legiveis.append(
@@ -5928,6 +5934,41 @@ def _alteracoes_legiveis(retificacao):
 # A linha que existe no ato e não se mostra: dizer duas vezes a mesma substituição, uma delas em
 # SHA-256, é o que esta correção veio desfazer.
 _OMITIR = object()
+
+
+def _sequencia_legivel(base, alteracao, anterior):
+    """A sequência de convocação em códigos (184): gravada, ela é uma lista de identidades."""
+    caminho = alteracao.target_path or ""
+    dono, _, folha = caminho.partition("/convocationSequence")
+    if not caminho.startswith("/profiles/") or dono == caminho:
+        return None
+    if folha == "/endRule":
+        ler = dict(retificacao_ui.FINS_DA_SEQUENCIA).get
+    else:
+        # A Modalidade que este mesmo ato acrescenta não está na base, e a sequência já a nomeia.
+        opcoes = [
+            *retificacao_ui.opcoes_da_sequencia(retificacao_ui._ler(base, dono) or {}),
+            *(
+                (str(item.new_value.get("id")), item.new_value.get("code") or "")
+                for item in alteracao.retificacao.alteracoes.all()
+                if item.target_path == f"{dono}/competitionModalities/-"
+            ),
+        ]
+
+        def ler(valor):
+            posicoes = valor.get("positions") if isinstance(valor, dict) else valor
+            return retificacao_ui.posicoes_legiveis(posicoes, opcoes)
+
+    onde, campo = _onde_e_campo(base, caminho)
+    return {
+        "caminho": caminho,
+        "onde": onde,
+        "campo": campo,
+        "operacao": alteracao.operation,
+        "antes": ler(anterior) or "—",
+        "depois": ler(alteracao.new_value) or "retirada do Edital",
+    }
+
 
 CAMPO_DO_ANEXO = {
     "artifactId": "Arquivo do anexo",
