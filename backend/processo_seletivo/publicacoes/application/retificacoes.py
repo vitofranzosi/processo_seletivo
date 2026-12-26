@@ -141,6 +141,32 @@ def _reject_stale_changes(content, changes):
             raise DomainError(code, CONFLICT_MESSAGES[code].format(paths=", ".join(paths)), 409)
 
 
+def _reject_changes_before_the_base(edital, base, changes, vigencia, *, now):
+    """A mesma recusa, dita com a causa quando a base ainda não vigora (225, FR-12731).
+
+    A Retificação se compõe sobre a última versão publicada, mesmo que ela só passe a valer depois.
+    Vigorando antes dela, o ato declararia substituir um valor que não está em vigor, e a publicação
+    sempre recusou — mas só depois de três pessoas, e mandando refazer sobre a versão que o causou.
+    **A regra é a de `_reject_stale_changes`**; o que muda é quando se pergunta e o que se responde.
+
+    Sem vigência declarada, a elaboração não recusa: publicada depois daquela data, ela vale. Quem
+    avisa é a tela.
+    """
+    if vigencia is None or vigencia >= base.valid_from or base.valid_from <= now:
+        return
+    conflicts = content_conflicts(_content_in_force(edital, vigencia), changes)
+    if conflicts:
+        inicio = base.valid_from.astimezone(ZONA).strftime("%d/%m/%Y às %Hh%M")
+        paths = ", ".join(sorted({path for paths in conflicts.values() for path in paths}))
+        raise DomainError(
+            next(iter(conflicts)),
+            "Esta Retificação passaria a valer antes de outra, já publicada, que vigora a partir "
+            f"de {inicio}, e as duas mudam o mesmo conteúdo: {paths}. Declare vigência a partir "
+            "dessa data, publique-a depois dela, ou retire esses campos.",
+            409,
+        )
+
+
 MISSING_PRECONDITION = "precondition_missing"
 
 
@@ -976,6 +1002,9 @@ def create_retification(*, actor, edital_id, data, idempotency_key, correlation_
         conteudo = conteudo_base(base)
         _apply_declared_changes(edital, conteudo, alteracoes, vigencia=data.get("effectiveAt"))
         _replace_changes(retificacao, alteracoes, conteudo)
+        _reject_changes_before_the_base(
+            edital, base, _changes_payload(retificacao), retificacao.effective_at, now=now
+        )
         record_event(
             actor=actor,
             permission="retificacao:elaborar",
@@ -1023,6 +1052,9 @@ def edit_retification(*, actor, retificacao_id, expected_revision, data, correla
         )
         _replace_changes(item, alteracoes, conteudo)
         item.refresh_from_db()
+        _reject_changes_before_the_base(
+            item.edital, base, _changes_payload(item), item.effective_at, now=now
+        )
         # **A edição entra na trilha** (103, D-006, FR-2723). Mudar o conteúdo normativo de um ato
         # em preparação é operação sensível (Princípio III), e até a 103 ela não deixava rastro: a
         # trilha dizia quem criou e quem submeteu, e não quem compôs o que foi submetido. A
@@ -1575,6 +1607,7 @@ def publish_retification(
         _assert_versao_canonica(base_publicacao, "O conteúdo-base desta Retificação")
         changes = _changes_payload(item)
         _reject_changes_without_content_precondition(changes)
+        _reject_changes_before_the_base(edital, item.base_snapshot, changes, effective_at, now=now)
         _reject_stale_changes(_content_in_force(edital, effective_at), changes)
         _assert_effective_change(edital, item, effective_at, edital.next_publication_order)
         content, _ = apply_changes(base_publicacao, changes, publication_id="pending")

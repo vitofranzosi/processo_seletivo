@@ -5487,6 +5487,9 @@ def _compor_retificacao(request, ator, edital, base, projecao, dados, gravar, ed
         {
             "edital": edital,
             "base": base,
+            # A base que ainda não vigora (225, FR-12731): "vigente hoje" seria falso, e a vigência
+            # imediata será recusada na publicação. Quem compõe precisa saber antes.
+            "vigora_a_partir_de": base.valid_from if base.valid_from > timezone.now() else None,
             "grupos": grupos,
             # As mesmas linhas, divididas nas seções que a tela desenha e que o índice do topo
             # alcança. `grupos` continua servindo a leitura de quem não pode elaborar, que é uma
