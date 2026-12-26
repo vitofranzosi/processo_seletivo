@@ -15,6 +15,66 @@
 # ---- dezembro de 2026 ----------------------------------------------------------------------------
 
 [[nota]]
+id = "aviso-da-data-da-extracao"
+data = 2026-12-26
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "Errou o dia da extração da Loteria? O GPS avisa antes"
+resumo = """
+Ao conferir o sorteio, o GPS compara o número do concurso com a data e avisa se os dois não combinam. Você
+corrige antes de publicar, sem precisar de Retificação.
+"""
+exemplo = """
+No Edital 58/2026, você põe uma data que cai numa segunda. O GPS avisa que não há extração nesse dia, e você
+confere no calendário da Caixa e corrige.
+"""
+prs = [741]
+specs = ["227"]
+
+[[nota]]
+id = "presidencia-suspensa-nao-para"
+data = 2026-12-26
+categoria = "correcao"
+relevancia = "relevante"
+titulo = "Resolvido: a seleção não para se a presidência for suspensa"
+resumo = """
+Se a única pessoa na presidência tem o acesso suspenso, o que falta fazer aparece para a gestão da unidade,
+com o motivo na tela. Quando o acesso volta, tudo volta como era.
+"""
+exemplo = """
+A Marta preside a seleção do Edital 42/2026 e tem o acesso suspenso na véspera da entrevista. Você, na gestão,
+vê as tarefas dela em Minhas atividades e segue no mesmo dia.
+"""
+prs = [741]
+specs = ["227"]
+
+[[nota]]
+id = "quem-ficou-sem-entrevista-e-avisado"
+data = 2026-12-26
+categoria = "melhoria"
+relevancia = "incremental"
+titulo = "Avise também quem ficou sem entrevista"
+resumo = """
+Quem já tinha recebido a agenda e ficou sem nenhuma entrevista recebe um e-mail no próximo "Avisar as
+mudanças". Ninguém vai à toa.
+"""
+prs = [741]
+specs = ["227"]
+
+[[nota]]
+id = "edital-diz-onde-o-empate-conta"
+data = 2026-12-26
+categoria = "melhoria"
+relevancia = "incremental"
+titulo = "O Edital diz em que posição o empate conta"
+resumo = """
+O texto agora traz a posição, contando os suplentes: "na última das 15 posições". Vale para os próximos
+Editais; os já publicados não mudam.
+"""
+prs = [741]
+specs = ["227"]
+
+[[nota]]
 id = "lembrete-do-prazo-ao-convocado"
 data = 2026-12-26
 categoria = "novidade"
