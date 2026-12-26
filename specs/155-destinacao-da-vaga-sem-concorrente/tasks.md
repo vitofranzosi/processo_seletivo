@@ -20,11 +20,6 @@
 > os grupos (a) e (b) da seção *Esta entrega* da spec; as tarefas do resto voltaram a abertas,
 > marcadas *(próxima entrega)*, e as que ficaram pela metade dizem o que entrou.
 
-> **Segunda entrega, de 26/12/2026** (`225`). Feitas T004, T023 a T026, T029, T042 a T045 e as metades que
-> faltavam das outras, sobre a `main` de dezembro. Continuam abertas: a passagem entre cotas (T011 a
-> T018), o gesto da lista vazia e a publicação conjunta (T038 a T041, ver *A segunda entrega* na spec), a
-> citação na chamada (T046) e o incremento F.
-
 ## Formato: `[ID] [P?] [Story] Descrição`
 
 ---
@@ -37,7 +32,7 @@
 ## Phase 2: Foundational (bloqueia todas as histórias)
 
 - [x] T003 Teste das constraints e do gatilho das colunas novas e da tabela nova (inserção válida, `UPDATE`/`DELETE` recusados, `ck_*` de cada regra do data-model) em `tests/unit/ocupacao/test_vaga_nao_preenchida_append_only.py` e `tests/unit/ocupacao/test_movimento_com_recorte.py` *(nesta entrega, só a tabela nova, em `test_vaga_nao_preenchida_append_only.py`; o teste do movimento com recorte é da próxima, preservado em `claude/155-destinacao-completa`)*
-- [x] T004 *(em `0008_destinacao_da_vaga.py`)* Acrescentar ao `MovimentoDeVaga` as colunas `edital`, `perfil_id`, `marco_id`, `gatilho`, `fundamento`, `versao`, `desfaz`, a espécie `DESFAZIMENTO_DA_REVERSAO`, `apuracao` nula e as constraints `ck_movimento_especie`, `ck_movimento_com_recorte` e `ck_desfazimento_cita_o_movimento`, em `processo_seletivo/ocupacao/models.py` *(segunda entrega)*
+- [ ] T004 Acrescentar ao `MovimentoDeVaga` as colunas `edital`, `perfil_id`, `marco_id`, `gatilho`, `fundamento`, `versao`, `desfaz`, a espécie `DESFAZIMENTO_DA_REVERSAO`, `apuracao` nula e as constraints `ck_movimento_especie`, `ck_movimento_com_recorte` e `ck_desfazimento_cita_o_movimento`, em `processo_seletivo/ocupacao/models.py` *(próxima entrega; preservada em `claude/155-destinacao-completa`)*
 - [x] T005 Criar o modelo `VagaNaoPreenchida` (append-only por `save`/`delete`) e a coluna `ApuracaoDeOcupacao.nao_preenchidas`, com `ck_apuracao_ocupadas_no_limite` estendida, em `processo_seletivo/ocupacao/models.py`
 - [x] T006 Escrever a migration `processo_seletivo/ocupacao/migrations/0005_destinacao_da_vaga.py`: as colunas, a tabela, o gatilho `reject_occupancy_mutation()` na tabela nova, guardado por `vendor == "postgresql"`, como a `0004` *(reescrita em 12/11 como `0005_vaga_nao_preenchida.py`: só a tabela, o gatilho e a coluna da apuração; as colunas do movimento ficaram na branch preservada)*
 - [x] T007 Registrar a tabela nova em `TABELAS_APPEND_ONLY`, com justificativa, em `processo_seletivo/seguranca/papeis.py`; atualizar `tests/seguranca/test_homologacao_preservada.py` (59 e o recorte final) e a contagem no `CLAUDE.md` ("são **59** com a vaga não preenchida da `155`")
@@ -99,7 +94,7 @@ pelo comando. **O saldo fica fora** (incremento F).
 **Independent Test**: a US1 com reversão por esgotamento: o registro, a soma, a idempotência, a
 sucessora da origem e a ampla obsoleta.
 
-- [x] T023 [P] [US1] Testes do comando em `tests/integration/ocupacao/test_destinacao.py`: *(segunda entrega)*
+- [ ] T023 [P] [US1] Testes do comando em `tests/integration/ocupacao/test_destinacao.py`: *(próxima entrega; preservada em `claude/155-destinacao-completa`)*
   - grava o movimento com as colunas novas;
   - a sucessora da origem lê o movimento;
   - a ampla fica obsoleta;
@@ -108,12 +103,12 @@ sucessora da origem e a ampla obsoleta.
   - as recusas do contrato;
   - o movimento antigo conta como destinação feita (FR-6316);
   - relido depois de uma Retificação, o ato devolve a declaração e a quantidade que leu (FR-6342).
-- [x] T024 [US1] Escrever `previa_da_destinacao` e `destinar_vaga` em `processo_seletivo/ocupacao/application/destinacao.py`, no molde de `acrescimo.py` (assinatura, `comando_de_comissao`, `auditar` com `OCUPACAO_DESTINAR_VAGA`, sucessora no *savepoint*) *(segunda entrega)*
-- [x] T025 [US1] Tirar o ramo de cessão de `_apurar` para a declaração por esgotamento — só a por saldo ainda move (R-010) — em `processo_seletivo/ocupacao/application/emissao.py`; ajustar `convocacao/application/desfechar.py::apuracao_seguinte`, que deixa de devolver `MOVERIA_VAGA` por esgotamento *(segunda entrega)*
-- [x] T026 [US1] Rotas e views `interface:destinar-vaga` (prévia e confirmação) e a conferência `processo_seletivo/interface/templates/interface/ocupacao_destinacao.html`, no molde de `ocupacao_acrescimo.html`, com o lembrete da passagem entre cotas (FR-6309); regras de folha para toda classe nova em `processo_seletivo/interface/static/interface/gestao/` ou `interface/telas/` *(segunda entrega)*
+- [ ] T024 [US1] Escrever `previa_da_destinacao` e `destinar_vaga` em `processo_seletivo/ocupacao/application/destinacao.py`, no molde de `acrescimo.py` (assinatura, `comando_de_comissao`, `auditar` com `OCUPACAO_DESTINAR_VAGA`, sucessora no *savepoint*) *(próxima entrega; preservada em `claude/155-destinacao-completa`)*
+- [ ] T025 [US1] Tirar o ramo de cessão de `_apurar` para a declaração por esgotamento — só a por saldo ainda move (R-010) — em `processo_seletivo/ocupacao/application/emissao.py`; ajustar `convocacao/application/desfechar.py::apuracao_seguinte`, que deixa de devolver `MOVERIA_VAGA` por esgotamento *(próxima entrega; preservada em `claude/155-destinacao-completa`)*
+- [ ] T026 [US1] Rotas e views `interface:destinar-vaga` (prévia e confirmação) e a conferência `processo_seletivo/interface/templates/interface/ocupacao_destinacao.html`, no molde de `ocupacao_acrescimo.html`, com o lembrete da passagem entre cotas (FR-6309); regras de folha para toda classe nova em `processo_seletivo/interface/static/interface/gestao/` ou `interface/telas/` *(próxima entrega; preservada em `claude/155-destinacao-completa`)*
 - [X] T027 [US1] A situação de cada recorte e os botões em `processo_seletivo/interface/templates/interface/ocupacao.html` (parcial `_situacao_da_vaga.html`), com a frase de UX-600 *(nesta entrega, a situação e a declaração; o botão da destinação: próxima entrega)*
 - [X] T028 [US1] O Centro: o ramo `IMPEDIDO` de `situacoes_da_convocacao` lê a situação, em `processo_seletivo/interface/andamento.py`; a convocação: `_vaga_sem_chamada` cita a situação com a fila vazia, em `processo_seletivo/interface/conducao_da_convocacao.py` (anotar o conflito com o #489)
-- [x] T029 [US1] As prévias e as equivalências (R-011): `processo_seletivo/ocupacao/domain/rodada_da_previa.py` usa a condição nova por esgotamento; `tests/integration/classificacao/test_previa_por_recorte_equivale_ao_oficial.py` e `tests/integration/sorteios/test_previa_do_sorteio_equivale_ao_oficial.py` leem o lado oficial pela destinação; `tests/unit/ocupacao/test_ha_quem_ocupar.py` e `test_rodada_da_previa.py` *(segunda entrega)*
+- [ ] T029 [US1] As prévias e as equivalências (R-011): `processo_seletivo/ocupacao/domain/rodada_da_previa.py` usa a condição nova por esgotamento; `tests/integration/classificacao/test_previa_por_recorte_equivale_ao_oficial.py` e `tests/integration/sorteios/test_previa_do_sorteio_equivale_ao_oficial.py` leem o lado oficial pela destinação; `tests/unit/ocupacao/test_ha_quem_ocupar.py` e `test_rodada_da_previa.py` *(próxima entrega; preservada em `claude/155-destinacao-completa`)*
 - [X] T030 [US1] Testes de tela em `tests/interface/test_destinacao_na_ocupacao.py`: *(nesta entrega, a vaga que não sai sob a reversão declarada, sem botão; a conferência da destinação: próxima entrega)*
   - a situação nas três telas;
   - a conferência;
@@ -170,19 +165,19 @@ ausência comprovada.
   - a natureza é a mesma;
   - não republica.
 - [ ] T041 [US5] A publicação conjunta em `processo_seletivo/divulgacao/application/publicar.py` e a prévia em `processo_seletivo/interface/views.py::publicar_resultado`; a célula do resultado da lista vazia no andamento *(próxima entrega; preservada em `claude/155-destinacao-completa`)*
-- [x] T042 [US5] O sorteio sem relação (R-007): a ausência comprovada em `processo_seletivo/interface/destinacao_da_vaga.py`, com o movimento sem apuração de origem; testes em `tests/integration/ocupacao/test_destinacao_no_sorteio.py` (relação da ampla congelada; não congelada não oferece) *(segunda entrega)*
+- [ ] T042 [US5] O sorteio sem relação (R-007): a ausência comprovada em `processo_seletivo/interface/destinacao_da_vaga.py`, com o movimento sem apuração de origem; testes em `tests/integration/ocupacao/test_destinacao_no_sorteio.py` (relação da ampla congelada; não congelada não oferece) *(próxima entrega; preservada em `claude/155-destinacao-completa`)*
 
 ---
 
 ## Phase 9: US7 — O candidato vê para onde a vaga foi (incremento E, P3)
 
-- [x] T043 [P] [US7] Testes em `tests/portal/test_destinacao_na_selecao.py` e `tests/interface/test_relatorio_do_edital.py`: *(segunda entrega)*
+- [ ] T043 [P] [US7] Testes em `tests/portal/test_destinacao_na_selecao.py` e `tests/interface/test_relatorio_do_edital.py`: *(próxima entrega; preservada em `claude/155-destinacao-completa`)*
   - origem, destino, quantidade e fundamento;
   - o desfazimento citando;
   - nenhum nome nem protocolo;
   - sem PDF novo.
-- [x] T044 [US7] O seletor `destinacoes_publicas` em `processo_seletivo/ocupacao/application/publico.py`, a seção em `portal/selecao.html` e o contexto em `processo_seletivo/portal/views.py::selecao`; sem parcial nem folha própria *(segunda entrega)*
-- [x] T045 [US7] A seção "Destinação das vagas" em `processo_seletivo/interface/relatorio_do_edital.py` e no template do relatório *(segunda entrega)*
+- [ ] T044 [US7] O seletor `destinacoes_publicas` em `processo_seletivo/ocupacao/application/selectors.py`, o parcial `processo_seletivo/portal/templates/portal/_destinacao_das_vagas.html`, a inclusão em `portal/selecao.html` e o contexto em `processo_seletivo/portal/views.py::selecao`; regras na folha do portal *(próxima entrega; preservada em `claude/155-destinacao-completa`)*
+- [ ] T045 [US7] A seção "Destinação das vagas" em `processo_seletivo/interface/relatorio_do_edital.py` e no template do relatório *(próxima entrega; preservada em `claude/155-destinacao-completa`)*
 - [ ] T046 [US7] O fundamento da chamada para vaga destinada (FR-6340), lido do `movimentosLidos` da apuração da chamada, em `processo_seletivo/convocacao/application/` (o ponto exato no T046; anotar conflito com o #489) *(próxima entrega; preservada em `claude/155-destinacao-completa`)*
   - o ponto: `convocar.py`, nos dois lugares que gravam `Convocacao` (`convocar` e `convocar_em_sequencia`), e as prévias em `fluxo.py`; a citação vem de `ocupacao.application.selectors.destinacoes_lidas_por` e se escreve em `convocacao/domain/fundamento.py`;
   - sem conflito com o #489: nenhum dos três arquivos dele (`interface/conducao_da_convocacao.py`, `interface/templates/interface/convocacao.html`, `interface/views.py`) foi tocado.
@@ -211,7 +206,7 @@ ausência comprovada.
 - [x] T052 [P] Completar `specs/155-destinacao-da-vaga-sem-concorrente/rastreabilidade.md` e marcar no README a linha da `155`
 - [x] T053 Integrar o que entrou na `main` nos mesmos arquivos (o #489 e outros) e resolver os conflitos preservando os requisitos de cada incremento
 - [x] T054 `cd backend && make lint check test-pg`, com o resultado no PR
-- [ ] T055 *(parcial: o C09 de ponta a ponta, a 1366 e a 390 px; em 26/12, o C09 com a reversão declarada por Retificação, da lista vazia à próxima pessoa da ampla chamável; falta a passagem entre cotas, que não entrou)* A jornada do quickstart no navegador: o C09, um Edital por esgotamento e um com a passagem entre cotas, a 1366 e a 390 px, sem violação da CSP; capturas no PR
+- [ ] T055 *(parcial: o C09 de ponta a ponta, a 1366 e a 390 px; o Edital por esgotamento e a passagem entre cotas ficaram nos testes de tela)* A jornada do quickstart no navegador: o C09, um Edital por esgotamento e um com a passagem entre cotas, a 1366 e a 390 px, sem violação da CSP; capturas no PR
 
 ## Dependencies
 

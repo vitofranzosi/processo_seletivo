@@ -311,7 +311,7 @@ def test_reservada_sem_inscritos_diz_que_nao_seria_sorteada_nem_cedida(client, c
     ocupacao = bloco(corpo, "ocupacao ocupacao-dos-recortes")
 
     assert "ninguém concorreu nesta lista na população fictícia" in texto(corpo)
-    assert "não seria cedida à ampla: a reversão pela quantidade não preenchida" in ocupacao
+    assert "não seria cedida à ampla, nem pela reversão declarada" in ocupacao
     assert "nenhuma rodada a apura: ninguém concorreu nela" in bloco(corpo, "rodadas-do-sorteio")
 
 
@@ -334,29 +334,11 @@ def test_por_saldo_o_resumo_diz_as_cedidas(client, com_saldo):
     assert "seriam cedidas à ampla" in rodadas or "seria cedida à ampla" in rodadas
 
 
-def test_por_esgotamento_o_resumo_diz_a_destinacao(client, com_esgotamento):
-    """155, FR-6343: por esgotamento, o verbo é o da destinação por ato próprio, e não a cessão."""
+def test_por_esgotamento_nada_e_cedido_e_e_comportamento_atual(client, com_esgotamento):
     rodadas = bloco(previa(client, com_esgotamento), "rodadas-do-sorteio")
 
-    assert "seria destinada à ampla" in rodadas or "seriam destinadas à ampla" in rodadas
-    assert "cedida" not in rodadas
-
-
-@pytest.mark.parametrize(
-    ("especie", "destino"),
-    [
-        ("ON_EXHAUSTION", "a comissão destinaria a vaga dela à ampla concorrência por ato próprio"),
-        ("ON_BALANCE", "não seria cedida à ampla"),
-        ("", "a comissão poderia declará-la não preenchida"),
-    ],
-)
-def test_a_lista_sem_ninguem_diz_para_onde_iria_a_vaga(
-    client, seletor_ligado, edital, especie, destino
-):
-    """155, FR-6343: a lista vazia não é sorteada, e a vaga dela segue o que o Perfil declara."""
-    corpo = previa(client, montar(client, edital, especie), **{f"inscritos-{PPI}": "0"})
-
-    assert destino in " ".join(corpo.split())
+    assert "nenhuma vaga seria cedida à ampla em rodada nenhuma" in rodadas
+    assert "comportamento atual, pendente de decisão na spec 095" in rodadas
 
 
 def test_resultado_igual_em_todas_as_rodadas_nao_vira_porcentagem(client, com_reservas):

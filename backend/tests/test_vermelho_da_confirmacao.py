@@ -21,7 +21,6 @@ VERMELHO_SEMPRE = {
     "impedimentos.html": "retira a inscrição de quem a avaliaria",
     "modelo_de_edital_confirmar.html": "descarta o conteúdo do rascunho",
     "nao_atendimento_conferir.html": "declara o não atendimento",
-    "ocupacao_nao_preenchida.html": "desfaz a destinação da vaga ou a declaração de não preenchida",
     "ocorrencia.html": "elimina a inscrição da Etapa",
     "reaproveitar_confirmar.html": "descarta o conteúdo do rascunho",
     "sorteio.html": "anula o sorteio",

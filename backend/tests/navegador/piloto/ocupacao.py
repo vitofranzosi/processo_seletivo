@@ -464,7 +464,7 @@ def declaracao_recusada(request):
     from tests.fixtures.sorteio import MARCO as MARCO_DO_SORTEIO
     from tests.interface.test_destinacao_na_ocupacao import declarar_pela_tela
 
-    certame = cenarios.reversao_por_esgotamento(*_base(request))
+    certame = cenarios.reversao_que_nao_sai(*_base(request))
     cenarios.encerrar_o_prazo(request.getfixturevalue("monkeypatch"))
     cliente = _sessao(request, *QUEM_EMITE)
     declarar_pela_tela(cliente, certame)

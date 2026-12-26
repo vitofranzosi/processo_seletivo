@@ -82,12 +82,11 @@ class TestAPrimeiraCamadaEOModelo:
         assert campo.related_model is VagaNaoPreenchida
         assert campo.null
 
-    def test_o_recorte_e_identidade_publicada_e_obrigatorio(self):
-        """A apuração pode faltar só na lista de sorteio sem relação (R-007); o recorte, nunca."""
+    def test_o_recorte_e_identidade_publicada_e_a_apuracao_e_obrigatoria(self):
+        """A declaração cita a apuração que leu (FR-6342): sem ela não há vaga a ocupar afirmada."""
         for nome in ("perfil_id", "marco_id", "lista_id"):
             assert VagaNaoPreenchida._meta.get_field(nome).get_internal_type() == "UUIDField"
-        for nome in ("edital", "perfil_id", "marco_id"):
-            assert not VagaNaoPreenchida._meta.get_field(nome).null
+        assert not VagaNaoPreenchida._meta.get_field("apuracao").null
 
     def test_faltando_desconta_as_nao_preenchidas_e_nao_as_efetivas(self):
         """A vaga existe e ninguém a preencheu (FR-6326): sai do "a ocupar", e as efetivas ficam."""

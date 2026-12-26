@@ -1544,40 +1544,6 @@ def _relacao(fatos, chave):
     return (fatos.get("relacoes") or {}).get(chave, "")
 
 
-def _providencias_da_vaga(f):
-    """O caminho disponível da vaga sem quem a ocupe, e não "impedida" (155, UX-602).
-
-    Ninguém mais pode ocupar a vaga, e nada impede: o ato próprio, na ocupação, com a conferência
-    antes. No Edital silente há um segundo caminho (FR-6321): a Retificação que declara a reversão,
-    só quando a fase a admite — o predicado da ação "Retificar" do Edital (`acoes.pode_retificar`),
-    que o Leitor já consulta.
-    """
-    vaga = f["vaga"]
-    caminhos = [
-        _c(
-            PENDENTE,
-            natureza=APURACAO,
-            ato=vaga["ato"],
-            responsavel=CONDUZ,
-            razao=_frase(vaga["frase"]),
-            url=f.get("url_da_ocupacao") or "",
-            contagem=vaga["quantidade"],
-        )
-    ]
-    if vaga.get("silente") and f.get("retificacao_admitida"):
-        caminhos.append(
-            _c(
-                PENDENTE,
-                natureza=APURACAO,
-                ato="Retificar o Edital para declarar a reversão",
-                responsavel=RETIFICA,
-                razao="o Edital não declara o que acontece com a vaga reservada não preenchida",
-                url=f.get("url_da_retificacao") or "",
-            )
-        )
-    return caminhos
-
-
 def situacoes_da_convocacao(f):
     """`(resumo, providencias)` da convocação de uma lista (FR-4073 a FR-4076).
 
@@ -1600,12 +1566,6 @@ def situacoes_da_convocacao(f):
     url = f.get("url") or ""
     apuracao = f.get("apuracao")
     if apuracao is not None and apuracao.situacao == NAO_SE_APLICA:
-        if (f.get("vaga") or {}).get("disponivel"):
-            # **A lista de sorteio em que ninguém concorreu** (155, FR-6332): nunca haverá apuração
-            # dela, e a vaga tem destino. Sem isto, o Centro dizia "não se aplica" e a vaga ficava
-            # parada sem que ninguém fosse avisado.
-            providencias = _providencias_da_vaga(f)
-            return providencias[0], providencias
         return _c(NAO_SE_APLICA, natureza=CONVOCACAO, nota=apuracao.nota or ""), []
     if apuracao is None or apuracao.situacao != FEITO:
         return _c(DEPOIS, natureza=CONVOCACAO, razao="não há apuração vigente desta lista"), []
@@ -1840,11 +1800,37 @@ def situacoes_da_convocacao(f):
             )
         )
     vaga = f.get("vaga") or {}
-    # **O ato que a vaga pede** (155): a destinação à ampla, onde o Edital declara a reversão por
-    # esgotamento, ou a declaração de não preenchida, no Edital silente e na linha geral.
+    # **O ato que a vaga pede**: a declaração de não preenchida, no Edital silente e na linha geral
+    # (155, FR-6321, D-014). Onde o Edital declara a reversão, nenhum: ela é da apuração.
     ato_da_vaga = vaga.get("ato") or "Declarar a vaga não preenchida"
     if not providencias and sem_chamada and not titulares and vaga.get("disponivel"):
-        providencias.extend(_providencias_da_vaga(f))
+        # **O caminho disponível, e não "impedida"** (155, UX-602): ninguém mais pode ocupar a
+        # vaga, e nada impede — o ato próprio, na ocupação, com a conferência antes.
+        providencias.append(
+            _c(
+                PENDENTE,
+                natureza=APURACAO,
+                ato=ato_da_vaga,
+                responsavel=CONDUZ,
+                razao=_frase(vaga["frase"]),
+                url=f.get("url_da_ocupacao") or "",
+                contagem=vaga.get("quantidade") or sem_chamada,
+            )
+        )
+        if vaga.get("silente") and f.get("retificacao_admitida"):
+            # **O segundo caminho do Edital silente** (155, FR-6321): a Retificação que declara a
+            # reversão, só quando a fase a admite — o predicado da ação "Retificar" do Edital
+            # (`acoes.pode_retificar`), que o Leitor já consulta. Um ato por caminho (UX-602).
+            providencias.append(
+                _c(
+                    PENDENTE,
+                    natureza=APURACAO,
+                    ato="Retificar o Edital para declarar a reversão",
+                    responsavel=RETIFICA,
+                    razao="o Edital não declara o que acontece com a vaga reservada não preenchida",
+                    url=f.get("url_da_retificacao") or "",
+                )
+            )
     elif not providencias and sem_chamada and not titulares and vaga.get("reversao"):
         # **A reversão que a apuração aplica, e nenhum ato** (155, FR-6303, FR-6327): a frase diz
         # por que a vaga ainda não saiu e qual é o próximo passo, no lugar do "não há mais quem
@@ -3308,14 +3294,9 @@ class _Leitor:
                 [],
             )
         if apuracao.situacao != FEITO or (governada is not None and not feita(governada)):
-            sem_apuracao = apuracao.situacao == NAO_SE_APLICA and lista is not None
             return situacoes_da_convocacao(
                 {
                     "apuracao": apuracao,
-                    "vaga": self._situacao_da_vaga(perfil, marco_id, lista)
-                    if sem_apuracao
-                    else None,
-                    **self._caminhos_da_vaga(marco_id),
                     "url": url,
                     "governada": governada,
                     "nome_da_governada": nome,
@@ -3394,23 +3375,17 @@ class _Leitor:
             "convocadas": leitura.get("convocadas") or 0,
             "desfechadas": leitura.get("respondidas") or 0,
             "url": url,
-            **self._caminhos_da_vaga(marco_id),
-        }
-        fatos["vaga"] = self._vaga_sem_quem_a_ocupe(perfil, marco_id, lista, fatos)
-        return situacoes_da_convocacao(fatos)
-
-    def _caminhos_da_vaga(self, marco_id):
-        """Os endereços dos atos da vaga (155): a ocupação e, no Edital silente, a Retificação —
-        esta só quando a fase a admite (FR-6321)."""
-        return {
             "url_da_ocupacao": reverse("interface:ocupacao", args=[self.edital.id, marco_id])
             if self.alcance.consulta
             else "",
-            "retificacao_admitida": self.edital.status == "PUBLICADO",
-            "url_da_retificacao": reverse("interface:retificar", args=[self.edital.id])
-            if self.alcance.retifica
-            else "",
         }
+        fatos["vaga"] = self._vaga_sem_quem_a_ocupe(perfil, marco_id, lista, fatos)
+        # O segundo caminho do Edital silente (155, FR-6321): só quando a fase admite a Retificação.
+        fatos["retificacao_admitida"] = self.edital.status == "PUBLICADO"
+        fatos["url_da_retificacao"] = (
+            reverse("interface:retificar", args=[self.edital.id]) if self.alcance.retifica else ""
+        )
+        return situacoes_da_convocacao(fatos)
 
     def _vaga_sem_quem_a_ocupe(self, perfil, marco_id, lista, fatos):
         """A situação da vaga do recorte, **só onde a providência a lê** (155, R-008, UX-602).
@@ -3419,6 +3394,8 @@ class _Leitor:
         — o único ramo que a diz. Os fatos externos de cada marco ficam na composição do pedido,
         para o Centro manter o custo fixo por Edital (FR-4686 da `135`).
         """
+        from processo_seletivo.interface import destinacao_da_vaga
+
         sem_chamada = max((fatos.get("faltando") or 0) - (fatos.get("em_aberto") or 0), 0)
         # A linha geral pergunta também (155, D-014): a ampla sem ninguém que a ocupe admite a
         # declaração de não preenchida. **E só quando nenhuma providência vem antes** — chamada
@@ -3439,14 +3416,9 @@ class _Leitor:
         )
         if not sem_chamada or any(fatos.get(chave) for chave in antes):
             return None
-        return self._situacao_da_vaga(perfil, marco_id, lista)
-
-    def _situacao_da_vaga(self, perfil, marco_id, lista):
-        from processo_seletivo.interface import destinacao_da_vaga
-
         if getattr(self, "_composicao_da_destinacao", None) is None:
             self._composicao_da_destinacao = destinacao_da_vaga.Composicao(at=self.agora)
-        return destinacao_da_vaga.situacao_do_recorte(
+        vaga = destinacao_da_vaga.situacao_do_recorte(
             edital=self.edital,
             perfil_id=perfil.get("id"),
             marco_id=marco_id,
@@ -3455,6 +3427,7 @@ class _Leitor:
             at=self.agora,
             composicao=self._composicao_da_destinacao,
         )
+        return vaga
 
     def _destinos_da_convocacao(self, marco_id, lista, linhas):
         """`{chave: (quantas, endereço)}` das providências sobre pessoas convocadas.

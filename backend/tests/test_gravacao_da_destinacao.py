@@ -1,20 +1,21 @@
 """Só os caminhos permitidos gravam movimento ou vaga não preenchida (155, SC-2103, FR-6323).
 
-**Por que existe.** A `155` nasceu de uma reversão que acontecia como efeito de outro ato: a emissão
-da apuração gravava o movimento sem que quem a emitia confirmasse a cessão. Um caminho novo que
-gravasse movimento ou declaração fora dos atos com conferência repetiria o defeito sem que teste de
-comportamento algum o notasse, porque a quantidade sairia certa.
+**Por que existe.** A `155` nasceu de uma reversão que acontecia como efeito de outro ato. Nesta
+entrega a reversão continua aplicada pela apuração, como antes dela, e o que entra é a declaração de
+vaga não preenchida, sempre por ato com conferência. Um caminho novo que gravasse declaração fora
+desse ato, ou movimento fora da reversão de antes, mudaria a vaga sem que teste de comportamento
+algum o notasse, porque a quantidade sairia certa.
 
 **O que se permite, e por quê.**
 
-- `ocupacao/application/destinacao.py`: a destinação, a declaração de vaga não preenchida e o
-  desfazimento de cada uma, com prévia assinada e conferência. É o único lugar que grava
-  `VagaNaoPreenchida`.
-- `ocupacao/application/movimento.py::gravar_reversao`: a reversão por saldo, que a emissão da
-  apuração ainda grava até a decisão do usuário sobre a condição dela (D-015). Quem a chama também é
-  contado: só a emissão e o auxiliar de teste `reverter_cota`.
+- `ocupacao/application/destinacao.py`: a declaração de vaga não preenchida e o desfazimento dela,
+  com prévia assinada e conferência. É o único lugar que grava `VagaNaoPreenchida`.
+- `ocupacao/application/movimento.py::gravar_reversao`: a reversão que a emissão da apuração grava,
+  pela regra de antes da `155`, nas duas espécies. É o único lugar que grava `MovimentoDeVaga`.
+  Quem a chama também é contado: só a emissão e o auxiliar de teste `reverter_cota`.
 
-A varredura lê o texto do código, e não executa nada.
+A destinação por ato próprio, que seria um terceiro caminho, ficou para a próxima entrega
+(`claude/155-destinacao-completa`). A varredura lê o texto do código, e não executa nada.
 """
 
 import re
@@ -31,10 +32,7 @@ GRAVACAO_DE_MOVIMENTO = _gravacao("MovimentoDeVaga")
 GRAVACAO_DE_NAO_PREENCHIDA = _gravacao("VagaNaoPreenchida")
 CHAMADA_DA_REVERSAO = re.compile(r"\bgravar_reversao\(")
 
-QUEM_GRAVA_MOVIMENTO = {
-    "ocupacao/application/destinacao.py",
-    "ocupacao/application/movimento.py",
-}
+QUEM_GRAVA_MOVIMENTO = {"ocupacao/application/movimento.py"}
 QUEM_GRAVA_NAO_PREENCHIDA = {"ocupacao/application/destinacao.py"}
 QUEM_CHAMA_A_REVERSAO = {
     "ocupacao/application/emissao.py",
@@ -62,9 +60,9 @@ def test_so_a_declaracao_grava_vaga_nao_preenchida():
     assert not fora, f"gravação de vaga não preenchida fora do ato próprio: {fora}"
 
 
-def test_so_a_destinacao_e_a_reversao_por_saldo_gravam_movimento():
+def test_so_a_reversao_da_apuracao_grava_movimento():
     fora = _fora(GRAVACAO_DE_MOVIMENTO, QUEM_GRAVA_MOVIMENTO)
-    assert not fora, f"gravação de movimento de vaga fora dos dois caminhos: {fora}"
+    assert not fora, f"gravação de movimento de vaga fora da reversão: {fora}"
 
 
 def test_a_reversao_so_e_gravada_pela_emissao():

@@ -5,8 +5,10 @@ O cenário é a V-1: o único cotista PPI é chamado e desiste, e a reserva fica
 declara prazo computável, e ele corre da publicação — sem isso, toda tela diria, com razão, que o
 prazo impede (o caso tem teste próprio, em `test_condicao_do_esgotamento.py`).
 
-**Dois caminhos, um ato em cada.** No Edital silente, a declaração de vaga não preenchida, com a
-Retificação ao lado; onde o Edital declara a reversão por esgotamento, a destinação à ampla.
+**Duas situações, e só uma tem ato.** No Edital silente, a declaração de vaga não preenchida, com
+a Retificação ao lado. Onde o Edital declara a reversão, a apuração a aplica pela regra de antes da
+`155`, e na V-1 ela não cede: a tela diz por que a vaga não sai e qual é o próximo passo, sem botão
+— a destinação por ato próprio ficou para a próxima entrega (`claude/155-destinacao-completa`).
 
 **SC-2101**: nenhuma tela oferece o ato que o comando recusaria — o botão só aparece com a vaga
 disponível, e a vaga impedida diz o impedimento no lugar dele.
@@ -24,6 +26,7 @@ from tests.interface.conftest import identificar
 
 pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.integration]
 
+#: O ato que esta entrega não tem: nenhuma tela o oferece.
 DESTINAR = "Destinar à ampla concorrência"
 SILENTE = "Este Edital não declara o que acontece com a vaga reservada não preenchida."
 DECLARAR = "Declarar a vaga não preenchida"
@@ -66,168 +69,78 @@ def declarar_pela_tela(client, certame, **extra):
     )
 
 
-# --- A reversão por esgotamento: a destinação por ato próprio -------------------------------------
+# --- A reversão declarada que a apuração não aplica: a vaga não sai, e a tela diz por quê ---------
 
 
 @pytest.fixture
-def esgotada(db, gestor, api_client, manager_headers, process_payload, raiz_de_arquivos):
-    """A V-1 sem o resultado definitivo: o impedimento no lugar do ato."""
-    return pela_desistencia(
-        gestor,
-        api_client,
-        manager_headers,
-        process_payload,
-        "tela-155",
-        reversao=nomes.REVERSAO_POR_ESGOTAMENTO,
-    )
-
-
-@pytest.fixture
-def disponivel(
-    db, gestor, api_client, manager_headers, process_payload, raiz_de_arquivos, prazo_encerrado
+def reversao_que_nao_sai(
+    db, gestor, api_client, manager_headers, process_payload, raiz_de_arquivos
 ):
-    return ocupacao_da_tela.reversao_por_esgotamento(
+    """A reversão por esgotamento (agora em `tests/fixtures/ocupacao_da_tela.py`)."""
+    return ocupacao_da_tela.reversao_que_nao_sai(
         gestor, api_client, manager_headers, process_payload
     )
 
 
-def conferir(client, certame, **extra):
-    from tests.fixtures.ocupacao_sorteada import LISTA_PPI as PPI
-
-    return client.post(
-        reverse("interface:destinar-vaga", args=[certame["edital"].id, MARCO]),
-        {"lista": PPI, "chave": "tela-155-chave", **extra},
-    )
-
-
-class TestOcupacao:
-    def test_a_situacao_diz_a_lista_a_quantidade_e_o_que_o_edital_declara(
-        self, client, seletor_ligado, disponivel
+class TestAVagaQueNaoSai:
+    def test_a_ocupacao_diz_a_regra_e_o_proximo_passo_sem_botao(
+        self, client, seletor_ligado, reversao_que_nao_sai, prazo_encerrado
     ):
-        """UX-600, em palavras e sem código de espécie."""
+        """V-1, FR-6303, FR-6327, UX-600: a lista, a quantidade, a frase publicada e a regra da
+        reversão que vale nesta entrega — e nenhum ato, nem a destinação, nem a declaração."""
         identificar(client, "carlos", ["gestor"])
 
-        pagina = ocupacao(client, disponivel)
+        secao = secao_da_ppi(ocupacao(client, reversao_que_nao_sai))
 
-        assert "1 vaga da lista «Pretos, pardos e indígenas" in pagina
-        assert "sem quem a ocupe" in pagina
-        assert "O Edital declara: «" in pagina
-        assert "ON_EXHAUSTION" not in pagina
-        assert DESTINAR in pagina
-
-    def test_quem_audita_le_a_situacao_e_nao_recebe_o_ato(self, client, seletor_ligado, disponivel):
-        identificar(client, "aud", ["auditor"])
-
-        pagina = ocupacao(client, disponivel)
-
-        assert "sem quem a ocupe" in pagina
-        assert DESTINAR not in pagina
-        assert "é ato de quem apura a ocupação deste marco" in pagina
-
-    def test_impedida_diz_o_impedimento_e_nao_oferece_o_ato(self, client, seletor_ligado, esgotada):
-        """SC-2101, FR-6303: sem o definitivo, o impedimento no lugar do botão."""
-        identificar(client, "carlos", ["gestor"])
-
-        pagina = ocupacao(client, esgotada)
-
-        assert "a destinação à ampla concorrência ainda não cabe" in pagina
-        assert "o resultado deste marco ainda não foi divulgado" in pagina
-        assert DESTINAR not in pagina
-
-
-class TestConferencia:
-    def test_a_conferencia_diz_tudo_antes_e_nao_grava(self, client, seletor_ligado, disponivel):
-        """FR-6309 e UX-601: origem, destino, quantidade, gatilho, frase, versão e efeito."""
-        identificar(client, "carlos", ["gestor"])
-
-        pagina = conferir(client, disponivel).content.decode()
-
-        assert "Conferir a destinação de 1 vaga à ampla concorrência" in pagina
-        assert "por esgotamento" in pagina
-        assert "O que o Edital declara" in pagina and "Versão do Edital lida" in pagina
-        assert "Efetivas na ampla concorrência depois" in pagina
-        assert "passar antes por outras cotas" in pagina, "o lembrete da FR-6309"
+        assert "1 vaga da lista «Pretos, pardos e indígenas" in secao
+        assert "ninguém mais na ordem desta lista pode ocupá-la" in secao
+        assert "O Edital declara: «" in secao
+        assert "A reversão declarada é aplicada pela apuração desta lista" in secao
+        assert "fica para uma próxima entrega" in secao
+        assert "ON_EXHAUSTION" not in secao
+        assert DESTINAR not in secao
+        assert DECLARAR + "</button>" not in secao
+        assert "Pedir a faixa seguinte" not in secao
         assert MovimentoDeVaga.objects.count() == 0
 
-    def test_confirmar_grava_e_volta_a_ocupacao(self, client, seletor_ligado, disponivel):
-        identificar(client, "carlos", ["gestor"])
-        conferencia = conferir(client, disponivel).content.decode()
-
-        resposta = conferir(client, disponivel, confirmar="1", leitura=assinatura_de(conferencia))
-
-        assert resposta.status_code == 302
-        assert MovimentoDeVaga.objects.count() == 1
-        pagina = ocupacao(client, disponivel)
-        assert "Vaga destinada à ampla concorrência: 1 vaga." in pagina
-        assert "já foi destinada à ampla concorrência" in pagina
-        assert DESTINAR not in pagina, "nenhum ato destina de novo"
-
-    def test_a_recusa_volta_a_ocupacao_dita(self, client, seletor_ligado, esgotada):
+    def test_o_centro_diz_a_mesma_frase_sem_ato(
+        self, client, seletor_ligado, reversao_que_nao_sai, prazo_encerrado
+    ):
         identificar(client, "carlos", ["gestor"])
 
-        resposta = conferir(client, esgotada)
+        corpo = centro(client, reversao_que_nao_sai)
 
-        assert resposta.status_code == 302
-        pagina = ocupacao(client, esgotada)
-        assert "Não foi possível destinar a vaga:" in pagina
-        assert MovimentoDeVaga.objects.count() == 0
-
-    def test_quem_nao_apura_e_recusado_e_nada_e_gravado(self, client, seletor_ligado, disponivel):
-        """FR-6341: a mesma autoridade da emissão, negada por padrão."""
-        identificar(client, "aud", ["auditor"])
-
-        resposta = conferir(client, disponivel, confirmar="1", leitura="qualquer")
-
-        assert resposta.status_code == 403
-        assert MovimentoDeVaga.objects.count() == 0
-
-
-class TestOutrasTelas:
-    def test_o_centro_leva_ao_caminho_disponivel(self, client, seletor_ligado, disponivel):
-        """UX-602: no lugar de "Ocupar a vaga — impedida", o caminho disponível, com link."""
-        identificar(client, "maria", ["elaborador"])
-
-        corpo = client.get(
-            reverse("interface:pagina-anterior", args=[disponivel["edital"].id])
-        ).content.decode()
-
-        assert DESTINAR in corpo
-        assert "Ocupar a vaga" not in corpo
-
-    def test_o_centro_nomeia_o_impedimento(self, client, seletor_ligado, esgotada):
-        identificar(client, "carlos", ["gestor"])
-
-        corpo = client.get(
-            reverse("interface:pagina-anterior", args=[esgotada["edital"].id])
-        ).content.decode()
-
-        assert "o resultado deste marco ainda não foi divulgado" in corpo
-        assert "Ocupar a vaga" not in corpo
+        assert "A reversão declarada é aplicada pela apuração desta lista" in corpo
+        assert DESTINAR not in corpo
+        assert DECLARAR not in corpo
 
     def test_a_convocacao_cita_a_situacao_com_a_fila_vazia(
-        self, client, seletor_ligado, disponivel
+        self, client, seletor_ligado, reversao_que_nao_sai, prazo_encerrado
     ):
         from tests.fixtures.ocupacao_sorteada import LISTA_PPI as PPI
 
         identificar(client, "carlos", ["gestor"])
 
         corpo = client.get(
-            reverse("interface:convocacao", args=[disponivel["edital"].id, MARCO]) + f"?lista={PPI}"
+            reverse("interface:convocacao", args=[reversao_que_nao_sai["edital"].id, MARCO])
+            + f"?lista={PPI}"
         ).content.decode()
 
         assert "não há mais quem chamar na fila" in corpo
-        assert "A destinação à ampla concorrência é ato da ocupação" in corpo
+        assert "A reversão declarada é aplicada pela apuração desta lista" in corpo
 
-    def test_a_declaracao_pedida_assim_mesmo_e_recusada(self, client, seletor_ligado, disponivel):
+    def test_a_declaracao_pedida_assim_mesmo_e_recusada(
+        self, client, seletor_ligado, reversao_que_nao_sai, prazo_encerrado
+    ):
         """FR-6327: o pedido que a tela não oferece volta à ocupação com a razão dita."""
         identificar(client, "carlos", ["gestor"])
 
-        resposta = declarar_pela_tela(client, disponivel)
+        resposta = declarar_pela_tela(client, reversao_que_nao_sai)
 
         assert resposta.status_code == 302
-        pagina = ocupacao(client, disponivel)
+        pagina = ocupacao(client, reversao_que_nao_sai)
         assert "Não foi possível declarar a vaga não preenchida:" in pagina
-        assert "O caminho é a destinação à ampla concorrência" in pagina
+        assert "A reversão é aplicada pela apuração da lista" in pagina
         assert VagaNaoPreenchida.objects.count() == 0
 
 
@@ -528,120 +441,3 @@ class TestODesfazimentoPelaTela:
         assert VagaNaoPreenchida.objects.count() == 1, "nada desfeito"
         evento = RegistroAuditoria.objects.get(operation="OCUPACAO_DESFAZIMENTO_IMPEDIDO")
         assert evento.detalhe["chamadas"] == [{**chamada, "ocupa": False}]
-
-
-# --- O desfazimento da destinação ----------------------------------------------------------------
-
-
-def chamar_na_ampla(certame, gestor, prefixo):
-    """Chama quem a ampla alcança com a vaga recebida: a chamada lê o movimento (R-005)."""
-    from processo_seletivo.convocacao.application import fluxo, selectors
-    from tests.fixtures.edital import PROFILE_ID
-    from tests.integration.convocacao.test_suplencia import chamar
-    from tests.integration.ocupacao.test_concomitancia import apurar
-
-    apurar(certame, gestor, chave=f"{prefixo}-ampla-recebe", motivo="Vaga recebida")
-    # **Titular ou a primeira da fila, com a espécie que a posição determina.** Supor que a ampla
-    # tem titular a chamar tornava o caso dependente da ordem que o sorteio produz: a vaga recebida
-    # pode ser preenchida por quem estava além das vagas iniciais, chamado para a vaga que vagou.
-    pessoas = fluxo.previa_dos_titulares(
-        edital=certame["edital"], perfil_id=PROFILE_ID, marco_id=MARCO
-    )["pessoas"]
-    alvo = (
-        pessoas[0]["id"]
-        if pessoas
-        else selectors.contexto_do_recorte(
-            edital=certame["edital"], perfil_id=PROFILE_ID, marco_id=MARCO, lista_id=None
-        )["fila"][0]
-    )
-    return chamar(certame, gestor, alvo, lista_id=None, chave=f"{prefixo}-chamar-a", especie=None)
-
-
-class TestODesfazimentoDaDestinacao:
-    def destinar(self, client, certame):
-        conferencia = conferir(client, certame).content.decode()
-        conferir(client, certame, confirmar="1", leitura=assinatura_de(conferencia))
-        return MovimentoDeVaga.objects.get()
-
-    def desfazer(self, client, certame, movimento, **extra):
-        return client.post(
-            reverse("interface:desfazer-destinacao", args=[certame["edital"].id, MARCO]),
-            {"ato": str(movimento.id), "chave": "tela-desf-155", **extra},
-        )
-
-    def test_sem_chamada_dependente_desfaz_e_os_dois_ficam(
-        self, client, seletor_ligado, disponivel
-    ):
-        identificar(client, "carlos", ["gestor"])
-        movimento = self.destinar(client, disponivel)
-        assert "Desfazer esta destinação" in ocupacao(client, disponivel)
-        conferencia = self.desfazer(client, disponivel, movimento).content.decode()
-        assert "Desfazer a destinação de 1 vaga" in conferencia
-        assert "pessoa chamada para esta vaga" not in conferencia
-
-        resposta = self.desfazer(
-            client,
-            disponivel,
-            movimento,
-            confirmar="1",
-            leitura=assinatura_de(conferencia),
-            motivo="Destinada por engano.",
-        )
-
-        assert resposta.status_code == 302
-        assert MovimentoDeVaga.objects.count() == 2
-        pagina = ocupacao(client, disponivel)
-        assert "Destinação desfeita: 1 vaga volta à lista de origem." in pagina
-        assert "desfazendo a destinação de" in pagina
-        assert "Desfazer esta destinação" not in pagina
-
-    def test_com_chamada_dependente_a_tela_nomeia_e_a_trilha_registra(
-        self, client, seletor_ligado, disponivel, gestor
-    ):
-        """US6.2, FR-6335: a tela mostra o impedimento, sem a ação; o pedido direto é recusado e
-        fica na trilha.
-
-        A primeira versão deixava o botão visível para que a recusa acontecesse; o usuário recusou
-        esse desenho em 12/11/2026 — ação oferecida só para ser negada contraria a FR-6302.
-        """
-        from processo_seletivo.auditoria.models import RegistroAuditoria
-        from processo_seletivo.interface.destinacao_da_vaga import chamadas_dependentes
-        from processo_seletivo.ocupacao.application import destinacao
-
-        identificar(client, "carlos", ["gestor"])
-        movimento = self.destinar(client, disponivel)
-        chamar_na_ampla(disponivel, gestor, "tela-desf-dep")
-
-        pagina = ocupacao(client, disponivel)
-        assert "Esta destinação não se desfaz agora" in pagina
-        assert "Desfazer esta destinação" not in pagina, (
-            "FR-6302: sem ação que terminaria em recusa"
-        )
-
-        conferencia = self.desfazer(client, disponivel, movimento).content.decode()
-        assert "O desfazimento não cabe agora" in conferencia
-        assert "a chamada precisa do seu desfecho antes" in conferencia
-        assert 'name="confirmar"' not in conferencia, "a conferência não oferece o ato"
-
-        # **O pedido enviado direto**, sem a tela: o comando recusa e registra (FR-6335).
-        leitura = destinacao.previa_do_desfazimento_da_destinacao(
-            edital=disponivel["edital"],
-            movimento_id=str(movimento.id),
-            chamadas_dependentes=chamadas_dependentes,
-        )["assinatura"]
-        resposta = self.desfazer(
-            client,
-            disponivel,
-            movimento,
-            confirmar="1",
-            leitura=leitura,
-            motivo="Destinada por engano.",
-        )
-
-        assert resposta.status_code == 302
-        pagina = ocupacao(client, disponivel)
-        assert "Não foi possível desfazer a destinação:" in pagina
-        assert "precisa do seu desfecho antes" in pagina
-        assert MovimentoDeVaga.objects.count() == 1, "nada desfeito"
-        evento = RegistroAuditoria.objects.get(operation="OCUPACAO_DESFAZIMENTO_IMPEDIDO")
-        assert len(evento.detalhe["chamadas"]) == 1

@@ -450,12 +450,7 @@ def test_o_titulo_no_meio_da_frase_so_baixa_a_inicial():
 
 
 @pytest.mark.parametrize(
-    "ato",
-    [
-        "Destinar à ampla concorrência",
-        "Declarar a vaga não preenchida",
-        "Retificar o Edital para declarar a reversão",
-    ],
+    "ato", ["Declarar a vaga não preenchida", "Retificar o Edital para declarar a reversão"]
 )
 def test_o_ato_da_vaga_sem_ocupante_mantem_o_proprio_nome_e_a_propria_frase(ato):
     """Problema novo N-01 da reavaliação de 12/11/2026: os atos da 155 vêm com a natureza da

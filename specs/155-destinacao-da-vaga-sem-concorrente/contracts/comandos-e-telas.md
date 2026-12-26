@@ -13,11 +13,6 @@ Processo, idempotência por chave) e gravam evento de trilha com correlação (F
 vem de dois passos — prévia com assinatura e confirmação —, e a confirmação com leitura divergente é
 recusada com `leitura_do_recorte_mudou`, como no acréscimo.
 
-> **Segunda entrega (26/12/2026).** Valem também `destinar_vaga`, `desfazer_destinacao`, a página pública e o
-> relatório, mesmo onde o texto abaixo os marca como próxima entrega. Continuam fora a lista sem
-> concorrente, a publicação conjunta e a passagem entre cotas. As conferências moram em
-> `ocupacao_nao_preenchida.html` e `views_da_nao_preenchida.py`.
-
 ## Comandos
 
 ### `ocupacao.application.destinacao.destinar_vaga` *(próxima entrega)*

@@ -252,16 +252,6 @@ def repete_o_termo(chave):
 #: mesma frase no lugar da Retificação (problema novo N-01 da reavaliação de 12/11/2026). Os nomes
 #: são os da derivação (`andamento.py`), que não pode importar este módulo.
 CONCEITOS_DE_ATO = {
-    "Destinar à ampla concorrência": {
-        "simples": "Destinar à ampla concorrência",
-        "termo": "destinar à ampla concorrência",
-        "curta": "Leva à ampla concorrência a vaga reservada que ninguém mais pode ocupar, como o "
-        "Edital declara.",
-        "porque": "A apuração não move a vaga sozinha: sem a destinação, ela continua parada na "
-        "reserva, e a próxima pessoa da ampla não pode ser chamada.",
-        "ao_confirmar": "Passa pela conferência antes de ser registrada. Desfazer é ato "
-        "contrário, com motivo, enquanto ninguém tiver sido chamado para ela.",
-    },
     "Declarar a vaga não preenchida": {
         "simples": "Declarar a vaga não preenchida",
         "termo": "declarar a vaga não preenchida",

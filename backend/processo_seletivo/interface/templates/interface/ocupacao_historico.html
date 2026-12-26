@@ -62,7 +62,7 @@ que ela apurou, e quem audita precisa ver as duas.
   {% if passo.movimentos %}
   <ul class="consequencias">
     {% for movimento in passo.movimentos %}
-    <li>{% if movimento.especie == "DESFAZIMENTO_DA_REVERSAO" %}Reversão desfeita{% else %}Reversão de cota{% endif %}: {{ movimento.quantidade|contagem:"vaga,vagas" }} — {{ movimento.causa }}</li>
+    <li>Reversão de cota: {{ movimento.quantidade|contagem:"vaga,vagas" }} — {{ movimento.causa }}</li>
     {% endfor %}
   </ul>
   {% else %}

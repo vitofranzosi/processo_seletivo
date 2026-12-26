@@ -232,19 +232,6 @@ mesma forma: o vigente em destaque, os anteriores recolhidos, o prazo que ainda 
 {% endif %}
 
 {% if convocacoes_publicadas %}{% include "portal/_convocacoes_da_selecao.html" %}{% endif %}
-{% comment %}
-**Para onde foi a vaga reservada sem quem a ocupasse** (155, FR-6337, D-013): a frase diz origem,
-destino e quantidade, e o fundamento vem abaixo. Nenhum nome nem protocolo. Sem ato, a seção some.
-{% endcomment %}
-{% if destinacao_das_vagas %}
-<section aria-labelledby="destinacao-titulo">
-  <h2 id="destinacao-titulo">Destinação das vagas reservadas</h2>
-  <p class="orientacao-da-secao">O que a comissão registrou sobre vagas que ficaram sem quem pudesse ocupá-las.</p>
-  <ul>{% for item in destinacao_das_vagas %}
-    <li>{{ item.frase }}{% if item.fundamento %} Fundamento: {{ item.fundamento }}{% endif %}</li>
-  {% endfor %}</ul>
-</section>
-{% endif %}
 {% if agendas_publicadas %}{% include "portal/_agendas_da_selecao.html" %}{% endif %}
 {% if resultados_das_etapas %}
 <section aria-labelledby="resultados-das-etapas-titulo">
