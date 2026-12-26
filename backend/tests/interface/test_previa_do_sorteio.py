@@ -342,6 +342,23 @@ def test_por_esgotamento_o_resumo_diz_a_destinacao(client, com_esgotamento):
     assert "cedida" not in rodadas
 
 
+@pytest.mark.parametrize(
+    ("especie", "destino"),
+    [
+        ("ON_EXHAUSTION", "a comissão destinaria a vaga dela à ampla concorrência por ato próprio"),
+        ("ON_BALANCE", "não seria cedida à ampla"),
+        (None, "a comissão poderia declará-la não preenchida"),
+    ],
+)
+def test_a_lista_sem_ninguem_diz_para_onde_iria_a_vaga(
+    client, seletor_ligado, edital, especie, destino
+):
+    """155, FR-6343: a lista vazia não é sorteada, e a vaga dela segue o que o Perfil declara."""
+    corpo = previa(client, montar(client, edital, especie), **{f"inscritos-{PPI}": "0"})
+
+    assert destino in " ".join(corpo.split())
+
+
 def test_resultado_igual_em_todas_as_rodadas_nao_vira_porcentagem(client, com_reservas):
     """Uma PPI para 3 vagas: sobra vaga em toda rodada (FR-2503)."""
     rodadas = bloco(previa(client, com_reservas, **{f"inscritos-{PPI}": "1"}), "rodadas-do-sorteio")

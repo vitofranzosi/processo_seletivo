@@ -825,8 +825,8 @@ def _situacao_da_vaga(leitura):
     ocupação (155, R-008).
 
     **A mesma conta das três telas** (155, D-004): o índice só a cita, e o ato mora na ocupação.
-    Vazia onde a situação não diz nada novo. Onde o Edital declara a reversão, a frase diz por que
-    a vaga ainda não saiu, sem ato: a reversão é da apuração.
+    Vazia onde a situação não diz nada novo. Na reversão por saldo, a frase diz por que a vaga ainda
+    não saiu, sem ato: ali ela é da apuração.
     """
     from processo_seletivo.interface import destinacao_da_vaga
 

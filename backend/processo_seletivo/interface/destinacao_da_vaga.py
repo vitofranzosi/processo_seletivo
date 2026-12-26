@@ -475,6 +475,11 @@ REVERSAO_POR_SALDO = (
     "A reversão declarada é aplicada pela apuração desta lista, que cede à ampla concorrência a "
     "quantidade não preenchida: o próximo passo é emitir a apuração seguinte desta lista."
 )
+#: A lista de sorteio em que ninguém concorreu, sob a reversão por saldo.
+SALDO_SEM_APURACAO = (
+    "O GPS ainda não leva esta vaga à ampla concorrência: a reversão da quantidade não preenchida "
+    "é aplicada pela apuração, e a lista em que ninguém concorreu não tem apuração."
+)
 
 
 def chamadas_dependentes(
@@ -633,6 +638,13 @@ def frase_da_situacao(leitura, rotulo):
             else f"{_vagas(saldo)} da {lista} a ocupar, e ninguém mais na ordem desta lista pode "
             + ("ocupá-la." if saldo == 1 else "ocupá-las.")
         )
+        if sem_relacao:
+            # A apuração que aplicaria a reversão por saldo nunca existirá nesta lista: mandar
+            # emiti-la seria mandar a uma recusa. O ato próprio espera a decisão sobre o saldo.
+            return (
+                f"{_vagas(saldo)} da {lista} a ocupar, e ninguém concorreu por ela.{declara}. "
+                f"{SALDO_SEM_APURACAO}"
+            )
         return f"{situacao_da_vaga}{declara}. {REVERSAO_POR_SALDO}"
     if estado == conta.IMPEDIDA:
         ato = (

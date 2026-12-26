@@ -336,6 +336,18 @@ def _ordem_com_nomes(r, p):
     return [{**item, "nome": p["nomes"][item["inscricao_id"]]} for item in r["ordem"]]
 
 
+#: O que acontece com a vaga da lista em que ninguém concorreu, pela reversão declarada (155,
+#: FR-6332, FR-6343). Por saldo, ela depende da apuração, que a lista vazia do sorteio nunca tem.
+VAGA_DA_LISTA_VAZIA = {
+    nomes.REVERSAO_POR_ESGOTAMENTO: "Congelada a relação da ampla, a comissão destinaria a vaga "
+    "dela à ampla concorrência por ato próprio, como o Edital declara.",
+    nomes.REVERSAO_POR_SALDO: "A vaga dela ficaria sem ocupante e não seria cedida à ampla: a "
+    "reversão pela quantidade não preenchida é aplicada pela apuração, que esta lista não teria.",
+    None: "A vaga dela ficaria sem ocupante, e a comissão poderia declará-la não preenchida: este "
+    "Perfil não declara reversão.",
+}
+
+
 def _ocupacao(p):
     """O bloco da `095`, sobre a rodada do sorteio, com o que é próprio do sorteio corrigido."""
     if not p.get("ocupacao_por_recorte"):
@@ -358,10 +370,8 @@ def _ocupacao(p):
     for linha in bloco["linhas"]:
         if linha["lista_id"] is not None and linha["lista_id"] in vazias:
             linha["texto"] = (
-                "Não apurada: ninguém concorreu, e a lista não seria sorteada. Por isso a vaga "
-                "dela ficaria sem ocupante e não seria cedida à ampla, nem pela reversão "
-                "declarada. É o comportamento atual do sistema, registrado como achado de "
-                "21/10/2026 para decisão."
+                "Não apurada: ninguém concorreu, e a lista não seria sorteada. "
+                + VAGA_DA_LISTA_VAZIA[p["especie"]]
             )
             linha["estado"] = "aviso"
     return bloco

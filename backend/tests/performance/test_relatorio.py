@@ -47,8 +47,8 @@ pytestmark = [pytest.mark.django_db, pytest.mark.performance]
 # 132 desde a `208` (FR-11234, FR-11236): as renúncias à espera de registro, uma consulta por
 # conjunto no relatório e outra entre as aptas à formalização. Não crescem com as inscrições.
 #
-# 134 desde a segunda entrega da `155` (FR-6338): para onde foi a vaga reservada — os movimentos e as
-# declarações de não preenchida, uma consulta cada, que não crescem com os atos nem com as inscrições.
+# 134 desde a segunda entrega da `155` (FR-6338): para onde foi a vaga reservada — os movimentos e
+# as declarações de não preenchida, uma consulta cada, que não crescem com atos nem inscrições.
 ORCAMENTO = 134
 
 

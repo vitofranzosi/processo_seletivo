@@ -346,3 +346,25 @@ def test_no_marco_intermediario_a_vaga_nao_se_destina(
     previa = previa_da_destinacao(**_recorte(edital), fatos_externos=Composicao())
 
     assert previa["recusa"][0] == nomes.SEM_SALDO_A_DESTINAR
+
+
+def test_por_saldo_a_lista_sem_ninguem_diz_que_nao_ha_ato(
+    gestor, api_client, manager_headers, process_payload
+):
+    """A apuração que aplicaria a reversão por saldo nunca existirá aqui, e a tela não manda
+    emiti-la: diz o limite do GPS, sem ato (R-010, FR-6302)."""
+    edital = _certame(
+        gestor,
+        api_client,
+        manager_headers,
+        process_payload,
+        "sorteio-155-saldo",
+        congelar=True,
+        reversao=nomes.REVERSAO_POR_SALDO,
+    )
+
+    vaga = situacao_do_recorte(**_recorte(edital), rotulo="PPI", composicao=Composicao())
+
+    assert not vaga["ato"] and not vaga["disponivel"]
+    assert "O GPS ainda não leva esta vaga à ampla concorrência" in vaga["frase"]
+    assert "emitir a apuração" not in vaga["frase"]
