@@ -6864,8 +6864,9 @@ def inscricoes_recebidas(request, edital_id):
                 "filtrando": bool(busca or perfil or modalidade),
                 "pode_ver_publicacoes": acoes.pode_consultar_a_divulgacao(ator),
                 "filtro": filtro,
-                # Sem o Perfil, para que o cartão possa trocá-lo sem descartar o resto.
-                "filtro_sem_perfil": _querystring(busca=busca, modalidade=modalidade),
+                # Sem o Perfil, para que o cartão possa trocá-lo sem descartar a busca. A
+                # concorrência sai junto: ela é do Perfil que se deixa (225, FR-12762).
+                "filtro_sem_perfil": _querystring(busca=busca),
                 # A posição das outras seções, para que paginar uma não devolva as outras ao
                 # começo. Três desde a 190, com as canceladas pela titular.
                 "pagina_da_irma": _querystring(

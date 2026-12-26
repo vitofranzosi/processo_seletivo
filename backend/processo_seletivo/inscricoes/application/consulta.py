@@ -141,7 +141,7 @@ def consulta_de_inscricoes(
     edital = _edital_no_escopo(actor, edital_id, com_processo=True)
     vigente = selectors.selecao_publica(edital_id=edital.id)
     consulta = Inscricao.objects.filter(edital=edital).select_related("versao_aceita")
-    contagens = _contagens(edital, vigente)
+    contagens = _contagens(edital, vigente, perfil=perfil)
     filtrada = _filtrar(
         consulta,
         busca=busca,
@@ -239,14 +239,18 @@ def _filtrar(consulta, *, busca, perfil, modalidade, conteudo=None):
     return consulta
 
 
-def _contagens(edital, vigente):
+def _contagens(edital, vigente, *, perfil=None):
     """Quantas, e de que tipo — por agregação, e sempre sobre o Edital inteiro.
+
+    `perfil`, o do filtro, não muda número nenhum: só restringe as opções de concorrência às dele
+    (225, FR-12762). A Modalidade é do Perfil, e a de outro devolveria sempre uma lista vazia.
 
     Uma consulta para os totais e uma por eixo de recorte. Contar em Python custaria materializar
     mil e quinhentas inscrições para produzir meia dúzia de inteiros.
     """
     conteudo = vigente.content if vigente is not None else {}
     perfis = conteudo.get("profiles") or []
+    oferecidos = [p for p in perfis if str(p.get("id")) == str(perfil)] or perfis
     totais = Inscricao.objects.filter(edital=edital).aggregate(
         recebidas=Count("id", filter=Q(status=Inscricao.Status.SUBMETIDA)),
         rascunhos=Count("id", filter=Q(status=Inscricao.Status.RASCUNHO)),
@@ -285,16 +289,18 @@ def _contagens(edital, vigente):
         # aparece com zero, porque "ninguém se inscreveu para esta vaga" é resposta, não ausência.
         "por_perfil": [
             {
-                "id": str(perfil.get("id")),
-                "nome": perfil.get("name", ""),
-                "quantas": por_perfil.get(str(perfil.get("id")), 0),
+                "id": str(item.get("id")),
+                "nome": item.get("name", ""),
+                "quantas": por_perfil.get(str(item.get("id")), 0),
             }
-            for perfil in perfis
+            for item in perfis
         ],
         "por_modalidade": [
             opcao
-            for perfil in perfis
-            for opcao in _opcoes_de_concorrencia(conteudo, perfil, por_modalidade, nulas_por_perfil)
+            for oferecido in oferecidos
+            for opcao in _opcoes_de_concorrencia(
+                conteudo, oferecido, por_modalidade, nulas_por_perfil
+            )
         ],
     }
 
