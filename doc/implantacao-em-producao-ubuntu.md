@@ -1355,8 +1355,9 @@ sudo ps-manage --release "$R" check --deploy
 
 **Sucesso** é terminar sem `ERRORS`. Com os valores da §10, o esperado são exatamente dois avisos,
 `security.W005` (subdomínios) e `security.W021` (preload), consequência deliberada do §13.4 — foi o
-resultado do ensaio. Um `ImproperlyConfigured: <VARIÁVEL>: ...` é a barreira de `production.py`
-nomeando o que falta: corrija o `app.env` e repita.
+resultado do ensaio. Um `ImproperlyConfigured` é a barreira de `production.py` nomeando o que falta
+— **todas as variáveis de uma vez**, uma por linha (`225`): corrija o `app.env` e repita. A exceção é
+o valor que não se lê, como texto onde se espera um número, que interrompe a leitura ali mesmo.
 
 ### 11.2 Provisionar, migrar, provisionar
 
@@ -3185,12 +3186,12 @@ acesso, sem alternativa. Ação: SMTP institucional com redundância e monitorad
   a folha no documento. Resolvido para o portal no mesmo dia (`092`): a folha dele virou arquivo, e a
   política vale em recusa em toda resposta HTML.* O texto de antes: teste em modo *Report-Only* antes de aplicar: há `<style>`
   inline e htmx.
-- **M-2 — Não há `500.html` institucional.** A resposta é o texto genérico do Django.
+- **M-2 — Não há `500.html` institucional.** *Resolvido pela `225`: `shared/templates/500.html`, sem
+  banco nem sessão, e o `ps-verificar` alerta as respostas 5xx (§21.3).*
 - **M-3 — Arquivos gravados com `0644`.** *Resolvido pela `225`: os arquivos dos candidatos nascem
   0640, em pastas 0750, sob a raiz 0700.*
-  Correção: `FILE_UPLOAD_PERMISSIONS = 0o640`.
 - **M-4 — Arquivo órfão possível** se a gravação cair antes do commit (`inscricoes/application/rascunho.py:467-521`).
-  Nada reconcilia; o `ps-conferir-documentos` só olha na direção banco → disco.
+  Desde a `225`, o `inventariar_arquivos` o lista (§19.4); quem decide o que fazer é uma pessoa.
 - **M-5 — Nome de anexo de rascunho em cabeçalho, via f-string sem escape** (`interface/views.py:1664`).
   Só a equipe alcança, e o Django recusa quebra de linha em cabeçalho.
 - **M-6 — Não há antivírus nos uploads.** Mitigado por: só PDF por *magic bytes*, servido como
