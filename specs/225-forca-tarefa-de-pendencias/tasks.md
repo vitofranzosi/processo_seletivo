@@ -4,7 +4,7 @@ Um só lugar: frente, situação, decisões tomadas por delegação e verificaç
 
 | Frente | Onda | Situação |
 |---|---|---|
-| A — Operação | 1 | em execução |
+| A — Operação | 1 | integrada; 6.470 testes da frente; scripts e nginx sem ensaio num servidor |
 | B — Composição e Revisão | 1 | em execução |
 | C — Cronograma | 1 | integrada; 7.793 testes da frente, e a jornada a 1440 e 375 px |
 | D — Retificação | 1 | em execução |
@@ -24,5 +24,9 @@ Um só lugar: frente, situação, decisões tomadas por delegação e verificaç
 - **F**: o período de recurso também aguarda, porque é o resultado preliminar que o abre.
 - **F**: expirada a validade, o suplente deixa de ler promessa de chamada, que o GPS já recusa.
 - **F**: a FR-12755 já se cumpria: a fonte embutida só tem as letras do cp1252, e nenhuma delas vira interrogação. O que falta é ampliar a fonte, e foi para as decisões.
+- **A**: o alerta de 5xx não conta o 503, que é manutenção ou entrada indisponível.
+- **A**: limite no nginx por IP de 20 páginas por segundo e 60 envios por minuto, folgado por causa dos polos atrás de um endereço só. Falta medir em homologação.
+- **A**: a fonte do sorteio em falha vira ressalva no diagnóstico, e não e-mail.
+- **A**: o roteiro de construção não constrói mais commit anterior a esta entrega; voltar atrás continua sendo reativar a release que está no servidor.
 
 ## Verificação

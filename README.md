@@ -57,7 +57,7 @@ Monólito modular em Python 3.13 / Django 5.2 LTS / DRF, sobre PostgreSQL. Cada 
 | `treinamento` | Cenários de treinamento e homologação: o manifesto do que o gerador criou e os quatro comandos que carregam, listam, verificam e restauram Editais fictícios pelos comandos da aplicação. Nenhum app do domínio o importa; desligado por padrão e recusado em produção |
 | `novidades` | As Novidades do GPS: as notas do que mudou no produto, num arquivo versionado do próprio app (`novidades.toml`), e o que cada identidade da gestão já viu. Nenhum app do domínio o importa, e nada do certame é lido ou gravado |
 | `integracao_ifes_ads` | O envio dos eventos de conversão ao ifes-ads (`210`): lê os atos já gravados (edital, inscrição, cancelamento, convocação, desfecho), monta cada evento na hora da tentativa, assina e envia por um timer próprio, com registro append-only de tentativas, resultados e liberações. Nenhum app do domínio o importa (`tests/test_integracao_ifes_ads_e_ponta.py`), e a chave `INTEGRACAO_IFES_ADS` vem desligada em todo ambiente |
-| `diagnostico` | O diagnóstico do ambiente (`222`): vinte e seis verificações só de leitura — banco, proteção dos registros imutáveis, arquivos, composição de documentos, correio, diretório institucional, rotinas agendadas — com criticidade, consolidadas num veredito e em oito capacidades do GPS. O comando `diagnosticar_ambiente` é de quem implanta, e o endereço `/diagnostico` é do monitor externo. Lê as evidências que a infraestrutura fornece (backup, restauração, certificado) e o registro de execução que cada rotina agendada passa a gravar. Nenhum ato do certame a importa, e nenhuma verificação envia mensagem ou grava dado de certame |
+| `diagnostico` | O diagnóstico do ambiente (`222`): vinte e sete verificações só de leitura — banco, proteção dos registros imutáveis, arquivos, composição de documentos, correio, diretório institucional, rotinas agendadas — com criticidade, consolidadas num veredito e em oito capacidades do GPS. O comando `diagnosticar_ambiente` é de quem implanta, e o endereço `/diagnostico` é do monitor externo. Lê as evidências que a infraestrutura fornece (backup, restauração, certificado) e o registro de execução que cada rotina agendada passa a gravar. Nenhum ato do certame a importa, e nenhuma verificação envia mensagem ou grava dado de certame |
 | `guia` | O Guia do GPS: os tutoriais "como faço", tarefa a tarefa, num arquivo versionado do próprio pacote (`tutoriais.toml`), vazio até a primeira leva. Não é app: não tem modelo nem grava nada; a página e a linha da ajuda contextual moram na interface, e os guardiões que conferem o tutorial na tela, em `tests/guia/` |
 | `unidades` | Unidades institucionais e autoridades habilitadas: o que o documento diz da unidade e quem pode responder pelos atos dela |
 | `avisos` | Avisos complementares aos candidatos sobre atos publicados: destinatários tirados do ato, modelos da unidade e o despacho periódico, que registra o que o servidor de correio aceitou |
@@ -301,8 +301,8 @@ No ambiente containerizado, o mesmo de dentro dele, com o banco que já está de
 docker compose exec app make lint check test-pg
 ```
 
-`test-pg` e não `test`: **a suíte precisa do PostgreSQL.** Sem variável nenhuma ela cai para
-SQLite, e nesse modo não é confiável — uma parte dos casos falha, em vez de ser pulada: uns executam
+**A suíte precisa do PostgreSQL**, e `make test` roda o mesmo que `test-pg`. O `pytest` chamado à mão,
+sem variável nenhuma, cai para SQLite, e nesse modo não é confiável — uma parte dos casos falha, em vez de ser pulada: uns executam
 SQL que só o PostgreSQL entende, outros esperam mensagem de constraint que o SQLite não escreve,
 outros ainda contam com gatilho e trancamento de linha que ele não tem. O CI não enxerga isso,
 porque só roda contra PostgreSQL. O achado original está em
