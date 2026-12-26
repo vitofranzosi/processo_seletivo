@@ -66,8 +66,8 @@ T061 da `208`; a T039 da `214`; e:
 
 - **FR-12750**: O portal MUST NOT apresentar como passo do candidato a Etapa de que nenhum ato depende.
 - **FR-12751**: O cronograma público MUST dizer "aguardando publicação" no Evento de publicação cujo ato ainda não existe, quando o Evento está ligado à Etapa.
-- **FR-12752**: A página da seleção MUST NOT chamar de completo o documento que não contém todas as Retificações em vigor, e MUST listar os demais documentos em vigor.
-- **FR-12753**: Encerrado o Edital, o suplente MUST ler que ele encerrou e até quando ainda pode ser chamado, quando há validade.
+- **FR-12752**: A página da seleção MUST NOT chamar de completo o documento que não contém todas as Retificações em vigor, ou que já traz uma que ainda não vigora. MUST listar as que faltam nele, e dizer a partir de quando vale a que ele antecipa.
+- **FR-12753**: Encerrado o Edital, o suplente MUST ler que ele encerrou e até quando ainda pode ser chamado, quando há validade; e, encerrado também o Processo, que não há mais novas chamadas.
 - **FR-12754**: A página do resultado MUST dizer que não cabe recurso quando o Edital o nega; e o cartão da vitrine MUST mostrar a unidade como publicada.
 - **FR-12755**: O comprovante e os documentos de divulgação MUST imprimir a letra que a fonte embutida tem, sem trocá-la por interrogação.
 

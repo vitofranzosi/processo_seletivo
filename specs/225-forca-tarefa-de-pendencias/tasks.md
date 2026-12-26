@@ -53,3 +53,4 @@ Um só lugar: frente, situação, decisões tomadas por delegação e verificaç
 ## Verificação
 
 - **Integração das sete primeiras frentes**, em 26/12: 29.530 testes passam e 3 falham, os três corrigidos. Dois eram contagem do diagnóstico; o terceiro era real: a página pública do resultado relia três vezes a mesma norma.
+- **Revisão independente**, em 26/12, por quem não escreveu o código: sete defeitos reproduzidos e corrigidos, cada um com teste que falhava antes. Um era grave: com o Processo encerrado, o portal prometeria ao suplente uma chamada que o GPS recusa. As recusas de produção foram comparadas em 1.242 configurações, antes e depois, com o mesmo resultado.
