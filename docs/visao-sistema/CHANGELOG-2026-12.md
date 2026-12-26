@@ -1147,6 +1147,7 @@ Descrita sobre a branch da 225, antes do merge. Nenhuma página nova: cada assun
 - **Quem lê o que não foi publicado (112, `#leitura-do-nao-publicado`)**, nos papéis: a permissão `rascunho:ler`, o que a comissão e o Auditor ainda sabem, três linhas novas na matriz, e a Lista, a página do Processo, os anexos, a Retificação em curso e o papel Comunicação corrigidos.
 - **Tornar sem efeito um não atendimento (212, `#revisao-do-nao-atendimento`)**: o ato, a vaga com mais pessoas do que lugar, a providência em Minhas atividades, o que a pessoa lê e qual chamada vale para o setor e a planilha (`#qual-chamada-vale`).
 - **Lembrete do prazo e comprovante de recebimento (213, `#lembrete-da-convocacao`)**: as duas tabelas de e-mails, o aviso de pendência, a mensagem da convocação corrigida e o nome público que a implantação passou a exigir em `DJANGO_ALLOWED_HOSTS`.
+- **A verificação da reserva é exigida desde o começo** (`#espera-pela-verificacao`), e a tabela dos modelos traz a versão 4 dos dois de ingresso com reserva.
 - **Segurança:** as tabelas protegidas são 99. A figura e a legenda diziam 85 e 59.
 - **Agenda da Etapa (179):** o aviso a quem avalia (`#aviso-a-quem-avalia`).
 - **Revisão, corte, comissão, Centro, portal, diagnóstico e implantação:** o que cada um passou a fazer, nas seções deles.

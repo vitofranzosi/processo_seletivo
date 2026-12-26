@@ -92,6 +92,7 @@ da cota passarem pela verificação, está na limitação do modelo, no
   que lê a Etapa seguinte saía pelo gesto do marco sem os cotistas.
 - **Terceira**: com dois marcos e só o corte da ampla emitido, a correção acima reabria a perda da vaga; e a relação do sorteio ainda se
   congelava sem os cotistas. Corrigidos.
+- **Liberada** pelo revisor na quarta passada. Suíte inteira sobre a versão final (`553abc722`): 30.046 passam, 36 pulados, nenhuma falha.
 - **O que fica, e não perde vaga**: em casos raros o Centro oferece uma apuração que o comando recusa, dizendo o motivo (reversão por
   esgotamento com a lista vazia, reversão transcrita), ou espera a verificação de um suplente com a reserva já cheia.
 - **Edital em andamento**: o cotista cujos documentos já tinham sido deferidos sem verificação continua na vaga, como antes. O resultado

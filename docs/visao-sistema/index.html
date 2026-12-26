@@ -5054,9 +5054,9 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
         <thead><tr><th>Modelo</th><th>Categoria</th><th>Edital de referência</th><th>O que traz</th></tr></thead>
         <tbody>
           <tr><td>Ingresso em curso por sorteio, sem reserva de vagas</td><td>Estudantes</td><td>58/2026</td><td>3 Perfis, 1 Etapa, 15 eventos, 7 documentos · versão 3</td></tr>
-          <tr><td>Ingresso em curso por sorteio, com reserva de vagas e heteroidentificação</td><td>Estudantes</td><td>28/2026</td><td>7 Perfis, 3 Etapas, 17 eventos, 9 documentos · versão 3</td></tr>
+          <tr><td>Ingresso em curso por sorteio, com reserva de vagas e heteroidentificação</td><td>Estudantes</td><td>28/2026</td><td>7 Perfis, 3 Etapas, 17 eventos, 9 documentos · versão 4</td></tr>
           <tr><td>Chamada pública com cadastro por sorteio e documentos na convocação</td><td>Estudantes</td><td>69/2026</td><td>1 Perfil, nenhuma Etapa, 7 eventos, 9 documentos · versão 3</td></tr>
-          <tr><td>Ingresso em curso por análise de títulos, com reserva de vagas</td><td>Estudantes</td><td>154/2025</td><td>5 Perfis, 4 Etapas, 13 eventos, 12 documentos · versão 3</td></tr>
+          <tr><td>Ingresso em curso por análise de títulos, com reserva de vagas</td><td>Estudantes</td><td>154/2025</td><td>5 Perfis, 4 Etapas, 16 eventos, 12 documentos · versão 4</td></tr>
           <tr><td>Cadastro de reserva por títulos, com reserva de vagas por ordem de convocação</td><td>Tutores</td><td>89/2026</td><td>2 Perfis, 3 Etapas, 13 eventos, 11 documentos · versão 3</td></tr>
           <tr><td>Seleção de bolsista de pesquisa ou extensão por carta e entrevista</td><td>Bolsistas</td><td>47/2025</td><td>1 Perfil, 1 Etapa, 5 eventos, 2 documentos · versão 4</td></tr>
         </tbody>
@@ -8511,7 +8511,7 @@ Se já houver Resultado
         <thead><tr><th>Estado</th><th>Quando</th><th>O que a tela diz</th><th>O que fazer</th></tr></thead>
         <tbody>
           <tr><td><code>eliminada-antes</code></td><td>Eliminada em qualquer Etapa anterior</td><td><em>“eliminada em Etapa anterior”</em></td><td>Nada: não é trabalho desta Etapa</td></tr>
-          <tr><td><code>aguardando-anterior</code></td><td>A Etapa imediatamente anterior já tem Resultado, pode habilitar, e esta inscrição ainda não foi habilitada lá</td><td><em>“aguardando o resultado da Etapa anterior”</em></td><td>Consolidar a anterior</td></tr>
+          <tr><td><code>aguardando-anterior</code></td><td>A Etapa imediatamente anterior já tem Resultado, pode habilitar, e esta inscrição ainda não foi habilitada lá; ou falta o resultado dela na verificação da reserva</td><td><em>“aguardando o resultado da Etapa anterior”</em></td><td>Consolidar a anterior</td></tr>
           <tr><td><code>fora-do-corte</code></td><td>A faixa do corte que governa esta Etapa não a alcançou</td><td><em>“fora da faixa que progride para esta Etapa”</em></td><td>Nada: ela tem posição, e a norma a deixou de fora</td></tr>
           <tr><td><code>reavaliacao-determinada</code></td><td>Tem Resultado, e um recurso determinou reavaliação ainda não cumprida</td><td><em>“reavaliação determinada por recurso, ainda não cumprida”</em></td><td>Distribuir a outro avaliador, avaliar, consolidar</td></tr>
           <tr><td><code>consolidada</code></td><td>Tem Resultado vigente</td><td><em>“esta inscrição já possui Resultado nesta Etapa”</em></td><td>—</td></tr>
@@ -8755,7 +8755,7 @@ Se já houver Resultado
 
     <h3>Camada 1 — a participação, que é automática</h3>
     <div class="aviso aviso-chave">
-      <span class="titulo">Duas regras com alcances diferentes</span>
+      <span class="titulo">Três regras com alcances diferentes</span>
       <ol>
         <li><strong>A eliminação em qualquer Etapa anterior exclui, sempre.</strong> Não só a da
           imediatamente anterior.</li>
@@ -8763,6 +8763,11 @@ Se já houver Resultado
           estritamente menor), e só vale quando ela <strong>já produziu algum Resultado</strong> e
           <strong>pode habilitar</strong> alguém. Enquanto não produz — ou se a regra dela nunca
           consolida —, a Etapa seguinte conserva todas as submetidas não eliminadas.</li>
+        <li id="espera-pela-verificacao"><strong>A verificação da reserva é exigida desde o começo</strong> (225).
+          A Etapa restrita a Modalidades e eliminatória, como a de PPI ou PcD, retém quem ela alcança em
+          toda Etapa seguinte, haja ou não o primeiro Resultado. Enquanto alguém espera, a ordem que lê
+          a Etapa seguinte e a relação do sorteio com Etapa de habilitação são recusadas, e a vaga
+          reservada não vai à ampla. Quem não é da reserva segue sem esperar.</li>
       </ol>
       <p class="miudo">Fundi-las custou um buraco concreto: eliminada na Etapa 1, com a Etapa 2 ainda
         não consolidada, a inscrição reaparecia na Etapa 3. E a condição “pode habilitar” fecha o
