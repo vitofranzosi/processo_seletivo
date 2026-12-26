@@ -801,8 +801,14 @@ def selecao(request, edital_id, *, assistente=True):
     #
     # **E com o desfecho**: o Edital cancelado no meio do período dizia no cabeçalho que não recebe
     # inscrições e, no Cronograma ao lado, que elas estavam acontecendo (achado de 16/12/2026).
+    # O Evento de publicação cuja data chegou sem o ato diz que o aguarda (225, FR-12751).
+    sem_ato = leitura.eventos_sem_ato(edital_id, versao.content)
     contexto["cronograma"] = leitura.cronograma(
-        versao.content, agora, suspensao=contexto["suspensao"], desfecho=contexto["desfecho"]
+        versao.content,
+        agora,
+        suspensao=contexto["suspensao"],
+        desfecho=contexto["desfecho"],
+        sem_ato=sem_ato,
     )
     contexto["desfecho_do_cronograma"] = leitura.desfecho_do_cronograma(
         contexto["cronograma"], contexto["desfecho"]
@@ -811,7 +817,9 @@ def selecao(request, edital_id, *, assistente=True):
     # pessoa decide. Só sem desfecho do Edital: de um Edital que acabou não há próximo a anunciar,
     # e o de Processo encerrado continua correndo pelo próprio cronograma.
     contexto["agora_e_proximo"] = (
-        leitura.agora_e_proximo(versao.content, agora, suspensao=contexto["suspensao"])
+        leitura.agora_e_proximo(
+            versao.content, agora, suspensao=contexto["suspensao"], sem_ato=sem_ato
+        )
         if not contexto["encerra_o_edital"]
         else None
     )
@@ -825,6 +833,8 @@ def selecao(request, edital_id, *, assistente=True):
     # Do mais novo para o mais antigo: numa lista de documentos, a primeira pergunta é "qual é o
     # mais recente?". A ordem cronológica direta responde primeiro à pergunta de quem audita.
     contexto["atos_recentes"] = list(reversed(contexto["atos"]))
+    # O documento do alto nem sempre contém todas as Retificações em vigor (225, FR-12752).
+    contexto["documento_parcial"] = leitura.documento_parcial(contexto["atos"], versao)
     # A suspensão e a retomada das inscrições (194, FR-9640): na mesma lista, pelo leitor único.
     from processo_seletivo.inscricoes.application import suspensao_atos
 
@@ -2606,6 +2616,7 @@ def acompanhamento(request, inscricao_id):
         agora,
         suspensao=suspensao,
         desfecho=desfecho_do_edital,
+        sem_ato=leitura.eventos_sem_ato(registro.edital_id, versao.content),
     )
     # **As obrigações da convocação, e só com convocação** (118, FR-3734): sem ela nada aqui
     # consulta; com ela, a leitura documental é a da tela da convocação, em número fixo de
