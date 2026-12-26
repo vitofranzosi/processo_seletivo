@@ -155,7 +155,7 @@ def test_o_provisionamento_cria_uma_pessoa_e_um_vinculo_e_nada_mais_nem_de_novo(
     assert not pessoa.has_usable_password()
     assert not pessoa.identidades_externas.exists()
 
-    assert k.FORMALIZACAO not in carregar("C01", dry_run=True), "só o C16 e o C17 provisionam"
+    assert k.FORMALIZACAO not in carregar("C01", dry_run=True), "o C01 não provisiona"
     assert carregar("C16", "C17", autoridade=AUTORIDADE).count("MANTER") == 2
     assert get_user_model().objects.count() == pessoas + 1
     assert Vinculo.objects.count() == vinculos + 1

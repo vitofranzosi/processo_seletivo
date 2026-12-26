@@ -39,7 +39,7 @@ Se um cenário já foi restaurado, a versão nova termina em `-R2`, `-R3`… e a
      (Gestor, Elaborador, Homologador, Publicador, Julgador de recursos). Se preferir que a
      auditoria registre o seu nome, use o campo **Nome na auditoria** e marque o papel.
 
-   - para os exercícios do **setor da formalização** (C16 e C17), escreva `treino.formalizacao`
+   - para os exercícios do **setor da formalização** (C16, C17 e C26), escreva `treino.formalizacao`
      no campo **Nome na auditoria** e marque o papel **Formalização**. Ela não aparece na lista
      de sugestões, de propósito: é a pessoa fictícia do setor, que o cenário já traz com o papel
      concedido na unidade.
@@ -62,7 +62,7 @@ Cada exercício diz **quem** faz cada passo. Quando um passo é de outro papel, 
 com o papel indicado: o GPS separa quem elabora, quem homologa e quem publica, e é parte do
 treinamento perceber essa separação.
 
-**Exercícios no portal do candidato** (C02, C08, C11, C18, C20): o candidato entra com um código enviado ao
+**Exercícios no portal do candidato** (C02, C08, C11, C18, C20, C24 a C26): o candidato entra com um código enviado ao
 e-mail. Os candidatos dos cenários têm e-mails que não existem. Para se inscrever, use o seu próprio
 e-mail (C02). Para agir como um candidato já inscrito (C08, C11):
 
@@ -82,10 +82,10 @@ quem cobre o quê:
 
 | Frente | Por que a pessoa está nela | Cenário | Identidade |
 |---|---|---|---|
-| Conduzir o certame | preside a comissão do Processo | C04 a C12, C14 a C25 | `treino.presidencia` |
+| Conduzir o certame | preside a comissão do Processo | C04 a C12, C14 a C26 | `treino.presidencia` |
 | Avaliar uma Etapa | membro alocado à Etapa | C05, C18, C19 | `treino.avaliacao1`, `treino.avaliacao2` (C18, C19) |
 | Conferir os documentos da convocação | membro **alocado à conferência** — sem presidir | C12 | `treino.avaliacao2` |
-| Receber os documentos para formalizar | **designada** para o Edital, sem integrar a comissão | C16 (designada), C17 (a designar) | `treino.formalizacao` |
+| Receber os documentos para formalizar | **designada** para o Edital, sem integrar a comissão | C16 e C26 (designada), C17 (a designar) | `treino.formalizacao` |
 | Decidir recursos | papel Julgador de recursos da unidade | C08 (um recurso admitido) | Julgador de recursos |
 | Publicar resultado, elaborar, homologar | papel da unidade | C01, C04, C13, C21 a C23 | Publicador, Elaborador, Homologador |
 
@@ -871,6 +871,46 @@ convocados com diploma e comprovante de residência a entregar:
 2. Como `treino.presidencia`, registre o aceite dos três.
 
 **Resultado esperado:** três aceites. O GPS não deixa registrar *não atendimento*: não havia o que atender.
+
+**Validade:** 30 dias.
+
+## C26 — Requerimento de Matrícula, da convocação ao setor
+
+**Objetivo:** acompanhar o Requerimento de Matrícula do começo ao fim — a pessoa convocada preenche, a
+presidência confere e aceita, e o setor que formaliza o recebe.
+
+**Você começa com:** o Edital `SIM26`, que pede o Requerimento na convocação e, só a pessoas do sexo
+masculino de 18 a 45 anos, o comprovante de quitação militar. A convocação foi **publicada na página da
+seleção**, e a comissão disse nela o que mais fazer: participar do acolhimento da turma. São 3 convocados:
+
+| Convocado | Situação |
+|---|---|
+| 01 | enviou o Requerimento, teve o aceite registrado e já está no quadro do setor |
+| 02 | enviou o Requerimento; o comprovante militar foi devolvido, porque faltou o verso |
+| 03 | não enviou nada |
+
+**Quem faz:** candidato (portal) → presidência (`treino.presidencia`) → setor (`treino.formalizacao`, com o
+papel **Formalização** — veja *Como entrar*).
+
+**Seu desafio:**
+
+1. Como candidata 03 (código no mailpit), leia a convocação. Diga o que ela **envia pelo GPS** e o que faz
+   **fora dele**. Preencha e envie o **Requerimento de Matrícula**, com dados inventados.
+2. O comprovante militar não é para ela. Repare que a página diz que não é preciso enviar nada: quem
+   registra isso é a comissão.
+3. Como candidato 02, leia por que o comprovante voltou e envie outro arquivo.
+4. Como `treino.presidencia`, abra a convocação do Edital `SIM26/2026` e, na relação, a página da 03. Em
+   **Documentos da convocação**, registre que o comprovante **não se aplica**, com o motivo.
+5. Volte à página dela e registre o **aceite**: o GPS pede que você confirme que viu o documento
+   dispensado e mostra o texto que ela vai ler, antes de gravar.
+6. Abra o novo comprovante do 02, confira e registre o aceite dele.
+7. Entre como `treino.formalizacao`, abra **Formalização** e o Edital `SIM26`. As três pessoas aparecem em
+   **A exportar**, com a coluna **Requerimento de Matrícula**. Verifique e baixe o pacote.
+
+**Resultado esperado:** três aceites, e um pacote com o Requerimento de cada pessoa em PDF.
+
+**Atenção:** antes do passo 1, tente registrar o aceite da 03. O GPS recusa, e diz o que falta. Os dados do
+Requerimento são os que a pessoa declarou: nem a comissão nem o setor os conferem no GPS.
 
 **Validade:** 30 dias.
 

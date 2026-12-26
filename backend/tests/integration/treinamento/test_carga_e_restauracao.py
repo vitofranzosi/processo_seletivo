@@ -212,15 +212,15 @@ def test_a_carga_do_catalogo_cria_cenarios_independentes(treinamento):
     C18 e o C19 da verificação da autodeclaração com a `171` (FR-7333, FR-7337), o C20 do
     agendamento da Etapa com a `167`, e o C21, o C22 e o C23 com os grupos de Minhas atividades
     que a validação da `196` pede (CEN-1), e o C24 e o C25 com o atendimento que o Edital
-    declara (217, FR-12082).
+    declara (217, FR-12082), e o C26 com o Requerimento de Matrícula (225, FR-12770).
     """
     saida = carregar(autoridade=str(AUTORIDADE_DA_SUITE))
-    assert saida.count("CRIADO") == 25, saida
+    assert saida.count("CRIADO") == 26, saida
     processos = ProcessoSeletivo.objects.filter(institutional_code__startswith="SIM-TREINAMENTO-")
-    assert processos.count() == 25
-    assert CenarioDeTreinamento.objects.filter(situacao="PRONTO").count() == 25
-    assert Edital.objects.filter(number__startswith="SIM").count() == 25
-    assert verificar().count("INTACTO") == 25
+    assert processos.count() == 26
+    assert CenarioDeTreinamento.objects.filter(situacao="PRONTO").count() == 26
+    assert Edital.objects.filter(number__startswith="SIM").count() == 26
+    assert verificar().count("INTACTO") == 26
 
 
 def test_autoridade_nunca_usada_so_com_escolha_expressa(treinamento):

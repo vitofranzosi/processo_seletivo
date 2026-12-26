@@ -177,8 +177,9 @@ campo digitado, quatro textos iguais.
 - [ ] T081 O [quickstart](quickstart.md) da entrega, no navegador, com capturas ao lado dos protótipos em `verificacao.md`
   (UX-3408).
 - [ ] T082 `rastreabilidade.md` com os testes reais.
-- [ ] T083 Dados de demonstração: um cenário de treinamento por publicação com orientação, sem mexer nos que existem
+- [x] T083 Dados de demonstração: um cenário de treinamento por publicação com orientação, sem mexer nos que existem
   (dá suporte à T081 e à T086).
+  *(26/12: é o C26, criado pela `225`, FR-12770.)*
 - [x] T084 Conferir que o diff não tem papel, permissão nem chave novos (FR-11893).
   *(23/12: conferido para a Entrega A.)*
 - [ ] T085 Depois do merge: o Guia (convocação, publicação, avisos), o "Entenda o ato", a Visão do Sistema e a nota das
