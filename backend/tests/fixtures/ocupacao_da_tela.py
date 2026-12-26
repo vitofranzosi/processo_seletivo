@@ -85,7 +85,9 @@ def encerrar_o_prazo(monkeypatch):
     )
 
 
-def pela_desistencia(gestor, api_client, manager_headers, process_payload, prefixo, *, reversao):
+def pela_desistencia(
+    gestor, api_client, manager_headers, process_payload, prefixo, *, reversao, geral=1
+):
     """A V-1 pelo caminho do ator: a cotista é chamada e desiste, e o desfecho emite a apuração.
 
     **Todos habilitados na Etapa que o corte governa**: com a Etapa por consolidar, o Centro diz que
@@ -108,7 +110,7 @@ def pela_desistencia(gestor, api_client, manager_headers, process_payload, prefi
         prefixo=prefixo,
         com_corte=True,
         quantos=8,
-        geral=1,
+        geral=geral,
         reversao=reversao,
     )
     cotista = certame["cotista_ppi"]
@@ -127,9 +129,13 @@ def pela_desistencia(gestor, api_client, manager_headers, process_payload, prefi
     return certame
 
 
-def reversao_que_nao_sai(gestor, api_client, manager_headers, process_payload):
-    """A V-1 sob a reversão por esgotamento: a apuração conta a posição de quem desistiu e não
-    cede, e o resultado definitivo está publicado."""
+def reversao_por_esgotamento(gestor, api_client, manager_headers, process_payload):
+    """A V-1 sob a reversão por esgotamento, com o resultado definitivo publicado: a vaga da
+    reserva pode ser destinada à ampla concorrência (155, FR-6308).
+
+    **Duas vagas na ampla**, e não uma: a faixa tem o tamanho delas, e com uma só a cotista que
+    desistiu às vezes é a única alcançada — o sorteio decide —, e não sobra quem chamar para a vaga
+    recebida."""
     from processo_seletivo.ocupacao.domain import nomes
     from tests.integration.ocupacao.test_condicao_do_esgotamento import publicar_definitivo
 
@@ -140,6 +146,7 @@ def reversao_que_nao_sai(gestor, api_client, manager_headers, process_payload):
         process_payload,
         "tela-rev-155",
         reversao=nomes.REVERSAO_POR_ESGOTAMENTO,
+        geral=2,
     )
     publicar_definitivo(certame)
     return certame

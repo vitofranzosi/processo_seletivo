@@ -96,9 +96,10 @@ def emitir_sucessora_por_efeito(
     ato que a pediu e com o motivo que ele declarou. O que muda é que ela não abre transação nem
     trava o Processo: quem chama já os tem, e a idempotência é a do ato que a pediu.
 
-    **Devolve `None` quando a conta moveria vaga** pela reversão declarada, e nada é gravado. As
-    recusas da emissão (`ordem_nao_vigente`, `sem_quadro_publicado`, empate na fronteira) sobem como
-    sobem na tela, e quem chama decide o que fazer com elas.
+    **Devolve `None` quando a conta moveria vaga** pela reversão declarada — desde a `155`, só a por
+    saldo (FR-6315) —, e nada é gravado. As recusas da emissão (`ordem_nao_vigente`,
+    `sem_quadro_publicado`, empate na fronteira) sobem como sobem na tela, e quem chama decide o que
+    fazer com elas.
 
     O nome não cita convocação, e é de propósito: esta feature não conhece esse fato (`UX-034`). Ela
     sabe que um efeito entrou pela porta e que alguém pediu o número seguinte.
@@ -281,6 +282,11 @@ def _apurar(*, actor, edital, perfil, marco, lista, motivo, now, movimento_admit
     # a comissão declarou não preenchida, com fundamento, continua declarada até o ato contrário, e
     # a reversão alcança só o que sobra. Cedê-la seria desfazer a declaração sem ato — o que a
     # `155` exclui (D-001) —, e deixá-la na conta faria a apuração passar das vagas.
+    #
+    # **Só o saldo ainda cede aqui** (155, FR-6315, R-010). Por esgotamento a apuração informa a
+    # ocupação, e a vaga sem quem a ocupe vai à ampla pelo ato próprio da destinação
+    # (`application/destinacao.py`), com conferência e fundamento. O ramo do saldo fica como estava
+    # até a decisão do usuário sobre a condição dele (D-015).
     # **A reversão transcrita é a segunda fonte, e só quando o Perfil publicado não declara
     # nenhuma** (184, FR-8611, T-009): o texto do Edital a escreve, e a comissão a transcreveu com o
     # item citado junto da sequência. A publicada vence sempre.
@@ -293,11 +299,10 @@ def _apurar(*, actor, edital, perfil, marco, lista, motivo, now, movimento_admit
             especie=especie_da_reversao,
             efetivas=efetivas,
             ocupadas=ocupadas + nao_preenchidas,
-            ha_quem_ocupar=movimento_de_vaga.ha_quem_ocupar(
-                edital=edital, marco_id=marco, lista_id=lista, ja_ocupadas=ocupadas
-            ),
+            # O saldo não pergunta se há quem ocupar; quem perguntava era o esgotamento.
+            ha_quem_ocupar=False,
         )
-        if lista is not None
+        if lista is not None and especie_da_reversao == nomes.REVERSAO_POR_SALDO
         else 0
     )
     if cede and not movimento_admitido:
@@ -377,10 +382,11 @@ def conferir_limite(*, efetivas, ocupadas, nao_preenchidas):
     """Recusa, pelo nome, a conta que o banco recusaria com `IntegrityError` (155, R-002).
 
     `ck_apuracao_ocupadas_no_limite` exige `ocupadas + nao_preenchidas <= efetivas`. A declaração
-    não passa do saldo, mas o mundo muda depois dela: uma inclusão registrada pela condução pode
-    fazer a apuração seguinte contar mais ocupadas do que cabem ao lado das não preenchidas. **Nada
-    é ajustado em silêncio** — rebaixar a declaração na conta seria desfazê-la sem ato —, e a recusa
-    diz o caminho: desfazer a declaração, com motivo, antes de apurar de novo.
+    não passa do saldo, mas o mundo muda depois dela: uma inclusão registrada pela condução, ou o
+    desfazimento de uma destinação que a ampla recebeu, pode fazer a apuração seguinte contar mais
+    ocupadas do que cabem ao lado das não preenchidas. **Nada é ajustado em silêncio** — rebaixar a
+    declaração na conta seria desfazê-la sem ato —, e a recusa diz o caminho: desfazer a
+    declaração, com motivo, antes de apurar de novo.
     """
     if int(ocupadas) + int(nao_preenchidas) > int(efetivas):
         raise DomainError(

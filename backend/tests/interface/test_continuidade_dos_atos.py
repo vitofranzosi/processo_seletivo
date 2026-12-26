@@ -71,6 +71,8 @@ INVENTARIO = {
     "acrescimo-no-perfil": (MARCO, ("interface/ocupacao.html",)),
     "desfazer-lote": (MARCO, ("interface/ocupacao.html",)),
     "chamada-externa": (MARCO, ("interface/ocupacao.html",)),
+    "destinar-vaga": (MARCO, ("interface/ocupacao.html",)),
+    "desfazer-destinacao": (MARCO, ("interface/ocupacao.html",)),
     "declarar-nao-preenchida": (MARCO, ("interface/ocupacao.html",)),
     "desfazer-nao-preenchida": (MARCO, ("interface/ocupacao.html",)),
     "convocar": (MARCO, DA_CONVOCACAO),

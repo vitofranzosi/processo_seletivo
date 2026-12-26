@@ -63,6 +63,7 @@ from processo_seletivo.interface.visao_geral import (
     Ausencia,
     Numero,
 )
+from processo_seletivo.ocupacao.application.publico import destinacoes_publicas
 from processo_seletivo.ocupacao.application.selectors import recortes_do_marco
 from processo_seletivo.ocupacao.domain import nomes as nomes_da_ocupacao
 from processo_seletivo.ocupacao.models import ApuracaoDeOcupacao
@@ -310,6 +311,8 @@ class Relatorio:
     cadastros_distintos: int
     desfecho_em: datetime | None
     pontos_de_atencao: list = field(default_factory=list)
+    #: As destinações e as declarações de vaga não preenchida (155, FR-6338).
+    destinacoes: list = field(default_factory=list)
     #: Edital com menos inscrições que o limiar: os totais não públicos dele não são ditos (100).
     total_omitido: bool = False
     #: A validade do processo seletivo (187, FR-8954). `None` só nos relatórios montados à mão.
@@ -1210,6 +1213,9 @@ def montar(edital, *, agora, enderecos):
         convocacoes=fatos.convocacoes,
     )
     relatorio.pontos_de_atencao = _pontos_de_atencao(relatorio, fatos.convocacoes)
+    # Aqui, e não nos fatos: o consolidado e a advertência do encerramento leem os fatos e não
+    # mostram a destinação. O PDF do relatório não a traz (155, FR-6339).
+    relatorio.destinacoes = destinacoes_publicas(edital)
     return relatorio
 
 

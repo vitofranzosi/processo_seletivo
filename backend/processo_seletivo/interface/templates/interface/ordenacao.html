@@ -90,7 +90,7 @@ Três ausências diferentes, e elas pedem providências diferentes (034, FR-492a
 3. **Ainda não emitiram.** O caso comum, e a frase diz onde se emite: aqui mesmo.
 {% endcomment %}
 {% if recorte_sem_ninguem %}
-<p class="aviso"><strong>Ninguém concorreu por este recorte.</strong> Nenhuma inscrição se autodeclarou nesta Modalidade de Concorrência, e por isso a ordem dele é vazia. Isso não é pendência de conferência: a ordem vazia é um fato normativo, e emiti-la declara que ninguém concorreu ali. Emitir continua sendo ato seu — nada foi constituído automaticamente.</p>
+<p class="aviso"><strong>Ninguém concorreu por este recorte.</strong> Nenhuma inscrição se autodeclarou nesta Modalidade de Concorrência, e por isso a ordem dele é vazia. Isso não é pendência de conferência: a ordem vazia é um fato normativo, e emiti-la declara que ninguém concorreu ali. Emitir continua sendo ato seu — nada foi constituído automaticamente. Para levar esta lista junto com as outras, numa confirmação só em cada passo, use <a href="{% url 'interface:marco' edital.id marco.id %}">conduzir o marco inteiro</a>.</p>
 {% elif ordem_unica_do_marco %}
 <p class="aviso"><strong>Este recorte ainda não tem ordem própria.</strong> O que este marco tem é a ordem da ampla concorrência, emitida em {{ ordem_unica_do_marco.emitido_em|date:"d/m/Y H:i" }}, e ela alcança <em>todos</em> os inscritos do Perfil — inclusive quem se autodeclarou nesta Modalidade. Ela não é corrigida nem substituída por esta: emitir a ordem deste recorte é ato novo, e a da ampla continua vigente. <a href="{% url 'interface:ato-de-ordenacao' edital.id marco.id ordem_unica_do_marco.id %}">Consultar a ordem da ampla concorrência</a>.</p>
 {% elif sem_resultado %}

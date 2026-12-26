@@ -758,6 +758,11 @@ def selecao(request, edital_id, *, assistente=True):
     from processo_seletivo.convocacao.application.publicacoes import publicacoes_da_selecao
 
     contexto["convocacoes_publicadas"] = publicacoes_da_selecao(versao.edital_id)
+    # **Para onde foi a vaga reservada sem quem a ocupasse** (155, FR-6337): logo depois das
+    # convocações, que é onde a procura quem não a viu ser chamada. Duas consultas, sempre.
+    from processo_seletivo.ocupacao.application.publico import destinacoes_publicas
+
+    contexto["destinacao_das_vagas"] = destinacoes_publicas(versao.edital)
     # **As agendas publicadas** (167, FR-7227), ao lado das convocações: é o passo seguinte de quem
     # participa de uma Etapa com comparecimento. Uma consulta, e só o que os atos publicaram.
     from processo_seletivo.agendamento.application.leitura import agendas_publicadas_do_edital

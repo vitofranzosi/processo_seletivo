@@ -651,15 +651,29 @@ def _quantidade(linha):
     return quantidade if isinstance(quantidade, int) and not isinstance(quantidade, bool) else 0
 
 
+def _movimentos_do_marco(*, edital, perfil, marco):
+    """Os movimentos de um Perfil e marco, pelos **dois** caminhos (155, R-001).
+
+    O movimento da emissão só tem o recorte pela apuração que o gravou; o da destinação tem o
+    recorte próprio, e pode não ter apuração — a lista de sorteio sem relação (R-007). Perguntar só
+    por `apuracao__...` deixaria este de fora em silêncio: a vaga sairia da reserva e não chegaria à
+    ampla.
+    """
+    return MovimentoDeVaga.objects.filter(
+        Q(apuracao__edital=edital, apuracao__perfil_id=perfil, apuracao__marco_id=marco)
+        | Q(edital=edital, perfil_id=perfil, marco_id=marco)
+    )
+
+
 def _movimentos_que_alcancam(*, edital, perfil, marco, lista):
     """Os movimentos que alcançam o recorte, cedendo ou recebendo.
 
     **A busca é pelo recorte, e não pela apuração**: o movimento nasce com a apuração da origem, e
     é a do destino que o lê — procurá-lo por `apuracao` devolveria só o que a própria origem gravou.
     """
-    candidatos = MovimentoDeVaga.objects.filter(
-        apuracao__edital=edital, apuracao__perfil_id=perfil, apuracao__marco_id=marco
-    ).order_by("registrado_em")
+    candidatos = _movimentos_do_marco(edital=edital, perfil=perfil, marco=marco).order_by(
+        "registrado_em", "id"
+    )
     return [
         m
         for m in candidatos
@@ -696,10 +710,8 @@ def _movimento_posterior(apuracao):
     ela mesma.
     """
     lidos = {str(i) for i in (apuracao.universo or {}).get("movimentosLidos") or []}
-    alcancam = MovimentoDeVaga.objects.filter(
-        apuracao__edital=apuracao.edital_id,
-        apuracao__perfil_id=apuracao.perfil_id,
-        apuracao__marco_id=apuracao.marco_id,
+    alcancam = _movimentos_do_marco(
+        edital=apuracao.edital_id, perfil=apuracao.perfil_id, marco=apuracao.marco_id
     )
     for movimento in alcancam:
         toca = calculo.mesma_lista(

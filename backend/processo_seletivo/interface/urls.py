@@ -810,8 +810,19 @@ urlpatterns = [
         views_da_sequencia.chamada_externa,
         name="chamada-externa",
     ),
-    # A declaração de vaga não preenchida e o desfazimento dela (155, FR-6323, FR-6334). Pendem da
-    # ocupação, onde a situação é dita, e têm os dois passos na mesma rota, como o acréscimo.
+    # A destinação da vaga à ampla, a declaração de não preenchida e o desfazimento de cada uma
+    # (155, FR-6308, FR-6323, FR-6334). Pendem da ocupação, onde a situação é dita, e têm os dois
+    # passos na mesma rota, como o acréscimo.
+    path(
+        "editais/<uuid:edital_id>/marcos/<uuid:marco_id>/ocupacao/destinar-vaga",
+        views_da_nao_preenchida.destinar_vaga,
+        name="destinar-vaga",
+    ),
+    path(
+        "editais/<uuid:edital_id>/marcos/<uuid:marco_id>/ocupacao/desfazer-destinacao",
+        views_da_nao_preenchida.desfazer_destinacao,
+        name="desfazer-destinacao",
+    ),
     path(
         "editais/<uuid:edital_id>/marcos/<uuid:marco_id>/ocupacao/declarar-nao-preenchida",
         views_da_nao_preenchida.declarar_nao_preenchida,
