@@ -50,7 +50,9 @@ AJUDAS = {
     "normalization/text": (EM_BRANCO, "É a frase que o Edital publica sobre a semente."),
     "substitutionRule/rule": (
         "O que vale se a fonte não publicar a extração declarada.",
-        "É aplicado sem escolha de ninguém no dia do sorteio.",
+        # A Caixa não diz que uma extração deixou de acontecer (227): a troca não sai sozinha.
+        "Com a Loteria Federal, o GPS não troca de concurso sozinho: se a extração não acontecer, "
+        "retifique o Edital declarando outra, ainda por acontecer.",
     ),
     "substitutionRule/text": (
         EM_BRANCO,

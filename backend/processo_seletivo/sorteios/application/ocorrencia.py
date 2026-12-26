@@ -101,8 +101,9 @@ def observar_ocorrencia(
                 "occurrence_not_at_source",
                 f"{observacao.evidencia} É a mesma resposta que ela dá ao concurso que ainda não "
                 "foi realizado, e por isso nada foi registrado. Se o dia da extração já passou, "
-                f"confira no resultado oficial da {fonte}. Se ela não foi realizada, retifique o "
-                "método declarando outro concurso e publique a relação nova.",
+                f"confira no resultado oficial da {fonte}. Se ela já foi realizada, tente de novo "
+                "mais tarde. Se não foi, retifique o método declarando outro concurso, ainda por "
+                "acontecer, e publique a relação nova.",
                 409,
             )
         # **A mensagem é texto, e não Markdown** (124, FR-3963). A tela a imprime por

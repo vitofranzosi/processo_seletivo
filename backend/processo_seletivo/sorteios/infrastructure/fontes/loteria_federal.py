@@ -97,6 +97,8 @@ class LoteriaFederal(FonteExterna):
                 )
                 falhas.append(f"{type(falha).__name__}: {falha}")
                 continue
+            # `[]` e `null` também são JSON, e também não são a extração.
+            corpo = corpo if isinstance(corpo, dict) else {}
             material = _bilhetes_premiados(corpo)
             quando = _nao_antes_de(corpo)
             if material and quando is not None:

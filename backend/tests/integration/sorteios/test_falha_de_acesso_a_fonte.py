@@ -391,11 +391,13 @@ def _observar_na_caixa(certame, caixa, resposta):
     [
         ({"listaDezenas": []}, "a Caixa respondeu sem os números da extração"),
         ({"dataApuracao": ""}, "a Caixa respondeu sem a data da extração"),
+        (None, "a Caixa respondeu sem os números da extração"),
     ],
 )
 def test_a_resposta_incompleta_e_recusa_repetivel_e_nao_descarta(certame, caixa, campos, frase):
     """A cadeia avançava num clique, sem ciência de ninguém, por um registro ainda por carregar."""
-    recusa = _observar_na_caixa(certame, caixa, _sem(**campos))
+    corpo = {"status": 200, "corpo": []} if campos is None else _sem(**campos)
+    recusa = _observar_na_caixa(certame, caixa, corpo)
     assert recusa.code == "source_unreachable"
     assert frase in recusa.detail
     # Repetida com a resposta inteira, a mesma observação grava a extração.
@@ -419,7 +421,8 @@ def test_o_concurso_que_a_caixa_diz_nao_existir_tem_mensagem_propria(certame, ca
         "a Caixa respondeu que esse concurso não existe",
         "que ainda não foi realizado",
         "confira no resultado oficial da Loteria Federal",
-        "retifique o método declarando outro concurso e publique a relação nova",
+        "Se ela já foi realizada, tente de novo mais tarde",
+        "declarando outro concurso, ainda por acontecer, e publique a relação nova",
     ):
         assert parte in recusa.detail
 
