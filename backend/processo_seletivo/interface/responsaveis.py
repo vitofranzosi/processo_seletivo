@@ -14,7 +14,7 @@ providência** (`andamento.CONDUZ`, `AVALIA`…), e não a natureza do ato: uma 
 base e não por pessoa: chamar o predicado de cada tela por pessoa custaria uma consulta por nome
 (FR-6923). O papel na unidade é achado **pela permissão** que a tela exige, no catálogo, e não por
 uma lista de nomes de papel. A pessoa suspensa não tem ator (FR-3139 da `107`): nos papéis da
-unidade ela não conta; na comissão, a leitura é a da derivação, que não a tira (ver `ler`).
+unidade e na presidência ela não conta; nas alocações, a leitura é a da derivação (ver `ler`).
 
 **A demonstração não tem vínculo** (FR-6907). O seletor declara o papel na sessão; quem lê pessoas
 por vínculo não acha ninguém, e é isso que a tela diz — "nenhum vínculo registrado", e não "ninguém
@@ -74,6 +74,8 @@ class Bases:
     """As bases de um Edital, lidas uma vez. `quem_pratica` responde sem consulta."""
 
     presidentes: list = field(default_factory=list)
+    #: Há presidência pelo vínculo, e toda ela está com o acesso suspenso (227, FR-12900).
+    presidencia_suspensa: bool = False
     #: `{etapa_id: [(Pessoa, membro_id)]}`
     alocados: dict = field(default_factory=dict)
     #: `[(Pessoa, perfil_id | None)]` — `None` é todos os Perfis.
@@ -86,6 +88,15 @@ class Bases:
     @property
     def tem_presidencia(self):
         return bool(self.presidentes)
+
+    @property
+    def falta_da_presidencia(self):
+        """Por que ninguém conduz, em palavras; vazio quando alguém conduz."""
+        if self.presidentes:
+            return ""
+        if self.presidencia_suspensa:
+            return "a presidência da comissão está com o acesso suspenso"
+        return "comissão sem presidência"
 
     def quem_pratica(self, responsavel, *, etapa_id=None, perfil_id=None):
         """`[Quem]` com a base para o papel; vazio sem ninguém; `None` se o papel não nomeia base.
@@ -150,11 +161,12 @@ def _comissao(processo_id):
     """Os membros ativos da comissão e as pessoas institucionais deles, pelo `username`."""
     from django.contrib.auth import get_user_model
 
+    from processo_seletivo.comissoes.domain.funcoes import com_o_acesso
     from processo_seletivo.comissoes.models import MembroComissao
     from processo_seletivo.seguranca.autenticacao import PREFIXO_DO_IDENTIFICADOR
 
     membros = list(
-        MembroComissao.objects.filter(processo_id=processo_id, ativo=True).only(
+        com_o_acesso(MembroComissao.objects.filter(processo_id=processo_id, ativo=True)).only(
             "id", "identity_subject", "display_label", "funcao"
         )
     )
@@ -243,13 +255,12 @@ def ler(edital, *, memoria=None):
             return Pessoa(subject, nome_legivel(pessoas[subject]))
         return Pessoa(subject, subject)
 
-    # **A comissão como a derivação a lê** (code review do #660): vínculo ativo, e só. A derivação
-    # (`andamento._presidentes_ativos`, `Alcance`) não tira quem está suspenso; se o resolvedor
-    # tirasse, um presidente suspenso faria "O que fazer agora" e este bloco discordarem sobre haver
-    # presidência. Que nenhum dos dois considere a suspensão é achado anterior à `161` (A-1 de
-    # `doc/achado-comissao-suspensa-e-deriva-do-orcamento.md`), e se corrige nas duas leituras.
+    # **A comissão como a derivação a lê** (code review do #660). A presidência suspensa não conduz,
+    # nem aqui nem em `Alcance` (227, FR-12900): as duas leem `funcoes.com_o_acesso`, e por isso "O
+    # que fazer agora" e este bloco não discordam. As alocações continuam pelo vínculo, nas duas.
     por_membro = {m.id: pessoa_de(m.identity_subject, m.display_label) for m in membros}
-    presidentes = [por_membro[m.id] for m in membros if m.funcao == Funcao.PRESIDENTE]
+    presidencias = [m for m in membros if m.funcao == Funcao.PRESIDENTE]
+    presidentes = [por_membro[m.id] for m in presidencias if not m.acesso_suspenso]
     alocados = {}
     for etapa_id, membro_id in alocacoes:
         if membro_id in por_membro:
@@ -269,6 +280,7 @@ def ler(edital, *, memoria=None):
 
     return Bases(
         presidentes=presidentes,
+        presidencia_suspensa=bool(presidencias) and not presidentes,
         alocados=alocados,
         conferencia=[
             (por_membro[membro_id], perfil)

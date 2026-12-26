@@ -439,7 +439,7 @@ custa.
 `editais/referencia/catalogo.py` traz os seis da primeira leva (1, 2, 3, 4, 6 e 8 do estudo de 16/12;
 o 5 e o 7 ficaram fora pelos grupos de prioridade da Portaria CAPES nº 309/2024, com o motivo no
 registro). O 8, do bolsista, está na versão 2 desde a `209`: a 1 trazia o marco sem resposta sobre o
-recurso, e o derivado dela não publica mais. Os dois de ingresso com reserva estão na versão 4 desde 26/12: nas anteriores, a verificação de PPI e PcD
+recurso, e o derivado dela não publica mais. Os dois de ingresso com reserva mudaram na versão 4, de 26/12: nas anteriores, a verificação de PPI e PcD
 vinha depois da Etapa que o corte governa, e o indeferido seguia na vaga reservada (164, FR-7027). Desde a decisão 30 da `225`, a Etapa restrita e eliminatória
 retém quem ela alcança desde o começo, e não só depois do primeiro resultado dela: teste que analise cotista antes da verificação analisa ninguém. **Desde a `217`, os seis têm versão que declara onde se publica e como se
 atende**, gerada sem banco por `scripts/versao_seguinte_do_modelo_de_referencia.py`, que parte da versão lançada e preserva as identidades:

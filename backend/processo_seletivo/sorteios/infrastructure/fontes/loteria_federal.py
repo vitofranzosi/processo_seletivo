@@ -12,6 +12,7 @@ interpreta ausência como erro. Devolve o que a fonte publicou, ou diz que não 
 
 import json
 from datetime import date, datetime
+from http.client import HTTPException
 from urllib import error, request
 
 from django.conf import settings
@@ -31,6 +32,7 @@ class LoteriaFederal(FonteExterna):
     # Só algarismos: a API recusa com HTTP 400 até a grafia `6106-9` do comunicado dela (116).
     FORMA_DA_REFERENCIA = conferencia.FORMA_DO_CONCURSO
     SABE_CONFERIR = True
+    CONTA_DUAS_POR_SEMANA = True
 
     def consultar_ultimo(self):
         """O último concurso realizado — a única coisa que a Caixa permite afirmar (116, FR-3628).
@@ -71,23 +73,18 @@ class LoteriaFederal(FonteExterna):
         return extracao[1]
 
     def observar(self, *, fonte, referencia):
-        """O que a fonte publicou — ou **por que** não foi possível saber.
+        """A extração, ou **por que** não foi possível obtê-la agora.
 
-        **Os dois desfechos negativos são distintos, e a distinção é a garantia** (021, FR-015).
-        Uma resposta da fonte sem a extração é `indisponivel`: é fato sobre o mundo, e é o que
-        aciona a regra de substituição publicada — em linha append-only, para sempre. Não conseguir
-        falar com a fonte é `falha_de_acesso`: não afirma nada, não grava nada, e se tenta de novo.
-
-        Antes as duas eram a mesma coisa, e o efeito aparecia no pior momento possível: um blip de
-        rede durante a transmissão registrava indisponibilidade definitiva, a cadeia avançava
-        sozinha para a extração seguinte, e a extração que o Edital declarou ficava descartada sem
-        que ninguém tivesse decidido descartá-la.
+        **A Caixa nunca declara, por aqui, que a extração não houve** (227; emenda da FR-077 da
+        `021`). A resposta 200 sem os bilhetes ou sem a data virava indisponibilidade definitiva, e
+        num clique a cadeia de substituição avançava. Mas a Caixa não responde assim a concurso que
+        não houve, e uma resposta incompleta é um registro ainda por carregar. Todo desfecho sem a
+        extração inteira é, por isso, `falha_de_acesso`: nada se grava, e se tenta de novo.
         """
         tentativas = max(int(getattr(settings, "SORTEIO_FONTE_TENTATIVAS", 3)), 1)
         limite = float(getattr(settings, "SORTEIO_FONTE_TIMEOUT_SEGUNDOS", 10))
         motivo = ""
         falhas = []
-        resposta_da_fonte = ""
         for _ in range(tentativas):
             try:
                 with request.urlopen(
@@ -95,30 +92,21 @@ class LoteriaFederal(FonteExterna):
                 ) as resposta:
                     corpo = json.loads(resposta.read().decode("utf-8"))
             except (error.URLError, TimeoutError, ValueError) as falha:
-                motivo = _motivo_da_falha(falha)
+                motivo = (
+                    CONCURSO_INEXISTENTE if _diz_que_nao_existe(falha) else _motivo_da_falha(falha)
+                )
                 falhas.append(f"{type(falha).__name__}: {falha}")
                 continue
+            # `[]` e `null` também são JSON, e também não são a extração.
+            corpo = corpo if isinstance(corpo, dict) else {}
             material = _bilhetes_premiados(corpo)
             quando = _nao_antes_de(corpo)
             if material and quando is not None:
                 return Observacao(material_bruto=material, ocorrida_nao_antes_de=quando)
-            resposta_da_fonte = (
-                # Material sem data é material que não prova precedência: aceitá-lo devolveria ao
-                # certame a possibilidade de congelar já sabendo o resultado (FR-016).
-                "A fonte devolveu a extração sem a data em que ela ocorreu."
-                if material
-                else "A fonte respondeu sem os números da extração."
-            )
-        if resposta_da_fonte:
-            # **A fonte falou.** Ela é quem diz que não há extração, e é por isso que este desfecho
-            # pode consumir a cadeia de substituição.
-            return Observacao(
-                indisponivel=True,
-                evidencia=(
-                    f"Concurso {referencia} de {fonte}: {resposta_da_fonte} "
-                    f"Observado em {tentativas} tentativa(s)."
-                ),
-            )
+            # Material sem data não prova precedência: aceitá-lo devolveria ao certame a
+            # possibilidade de congelar já sabendo o resultado (FR-016).
+            motivo = SEM_A_DATA if material else SEM_OS_NUMEROS
+            falhas.append(motivo)
         # **A evidência da falha de acesso só existe na mensagem**, porque nada se grava — e a
         # mensagem é lida por quem conduz o sorteio, com a transmissão aberta (124, FR-3961). Ela
         # dizia "Última falha: URLError: <urlopen error timed out>": nome de exceção que quem opera
@@ -127,6 +115,7 @@ class LoteriaFederal(FonteExterna):
         # aplicação escreve com a correlação do pedido (FR-3962).
         return Observacao(
             falha_de_acesso=True,
+            concurso_inexistente=motivo == CONCURSO_INEXISTENTE,
             evidencia=f"Concurso {referencia} de {fonte}: {motivo}, em {tentativas} tentativa(s).",
             falhas=tuple(falhas),
         )
@@ -152,6 +141,30 @@ def _uma_chamada(endereco):
     if not isinstance(corpo, dict):
         return None, conferencia.SEM_O_ULTIMO
     return corpo, ""
+
+
+CONCURSO_INEXISTENTE = "a Caixa respondeu que esse concurso não existe"
+SEM_OS_NUMEROS = "a Caixa respondeu sem os números da extração"
+SEM_A_DATA = "a Caixa respondeu sem a data da extração"
+
+
+def _diz_que_nao_existe(falha):
+    """O 500 com o 404 interno — a resposta da Caixa a concurso que ela não tem (227).
+
+    **O 500 sozinho não basta**: é também o de um erro do serviço. O que distingue os dois é o
+    `exceptionMessage`, que embrulha a resposta do sistema de dentro com o código dela (gravado em
+    `doc/estudo-extracao-da-loteria-federal-2026-11-03/respostas/federal_6115.json`). Qualquer outra
+    forma, inclusive o 412 do número fora da faixa, é um erro como os demais.
+    """
+    if not isinstance(falha, error.HTTPError) or falha.code != 500:
+        return False
+    try:
+        interna = json.loads(json.loads(falha.read().decode("utf-8"))["exceptionMessage"])
+        return interna["StatusCode"] == 404
+    except (OSError, HTTPException, ValueError, KeyError, TypeError):
+        return False
+    finally:
+        falha.close()
 
 
 def _motivo_da_falha(falha):

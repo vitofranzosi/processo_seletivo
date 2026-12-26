@@ -3873,6 +3873,17 @@ CONCURSO_JA_REALIZADO = "draw_occurrence_already_drawn"
 CONCURSO_NAO_VERIFICADO = "draw_occurrence_not_checked"
 CONCURSO_AINDA_NAO_REALIZADO = "draw_occurrence_not_drawn_yet"
 CONCURSO_FORA_DA_FORMA = "draw_occurrence_malformed"
+DATA_FORA_DA_CONTAGEM = "draw_occurrence_date_unexpected"
+
+
+def achado_da_data(referencia, aviso: str) -> ValidationFinding:
+    """O dia que não é o que se espera da Loteria Federal (227, FR-12905). Nunca impede."""
+    return ValidationFinding(
+        severity=Severity.WARNING,
+        code=DATA_FORA_DA_CONTAGEM,
+        message=f"{referencia.alvo}: {aviso}",
+        path=referencia.caminho,
+    )
 
 
 def _situacao_da_referencia(situacoes, *, ato: str) -> list[ValidationFinding]:
@@ -3894,6 +3905,8 @@ def _situacao_da_referencia(situacoes, *, ato: str) -> list[ValidationFinding]:
     reconferida (a FR-514 da `035`), e então é a situação que impede a referência introduzida.
 
     A mensagem é a mesma na submissão, na publicação e na Retificação (`contracts/mensagens.md`).
+
+    **A data declarada tem achado próprio** (227, FR-12905): o número pode estar certo e o dia não.
     """
     if situacoes is None:
         return []
@@ -3921,6 +3934,8 @@ def _situacao_da_referencia(situacoes, *, ato: str) -> list[ValidationFinding]:
                 path=item.referencia.caminho,
             )
         )
+        if aviso := item.aviso_da_data(ato_da_conferencia):
+            findings.append(achado_da_data(item.referencia, aviso))
     return findings
 
 

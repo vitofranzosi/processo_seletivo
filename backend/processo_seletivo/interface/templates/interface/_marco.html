@@ -476,7 +476,7 @@ cartão não ganha texto visível nenhum (FR-428 da 030).
                 aria-describedby="ajuda-empate-{{ indice }}-{{ sub }}">
           <option value="">Escolha o que acontece</option>
           <option value="ADMITS_SURPLUS" {% if marco.cutTieOutcome == "ADMITS_SURPLUS" %}selected{% endif %}>Todos os empatados progridem</option>
-          <option value="STRICT" {% if marco.cutTieOutcome == "STRICT" %}selected{% endif %}>A faixa para no alvo</option>
+          <option value="STRICT" {% if marco.cutTieOutcome == "STRICT" %}selected{% endif %}>O corte espera resolver o empate</option>
         </select>
         <span class="oculto" id="ajuda-empate-{{ indice }}-{{ sub }}">Não há padrão: sem esta
           declaração o Edital não publica.</span>

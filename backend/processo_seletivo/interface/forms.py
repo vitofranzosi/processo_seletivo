@@ -2221,12 +2221,6 @@ def perfis_persistidos(edital):
             # modo que o quadro que não for reenviado ao gravar **outra** etapa some sem erro
             # nenhum — quantidade publicável desaparecendo por causa de uma visita ao Cronograma.
             "vacancyTable": [_linha_persistida(linha) for linha in perfil.quadro_de_vagas.all()],
-            # Pela mesma razão dos dois acima, e com um agravante: nenhuma tela do assistente os
-            # desenha. Conteúdo normativo que só o contrato administrativo escreve atravessaria o
-            # assistente uma vez e sumiria na primeira gravação — sem que houvesse tela onde
-            # reparar a perda (E2E17-001, classe do defeito).
-            "classificationInformation": perfil.classification_information,
-            "callInformation": perfil.call_information,
         }
         for perfil in edital.perfis.prefetch_related(
             "modalidades__regra_normativa", "marcos__criterios", "quadro_de_vagas"

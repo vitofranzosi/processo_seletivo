@@ -16,6 +16,7 @@ from django.utils import timezone
 from processo_seletivo.auditoria.models import RegistroAuditoria
 from processo_seletivo.processos.models import Edital
 from processo_seletivo.sorteios.domain import conferencia as dominio
+from tests.fixtures.caixa_gravada import extracao_que_bate
 from tests.fixtures.edital import (
     DRAW_METHOD,
     actor_headers,
@@ -195,7 +196,11 @@ def test_o_6116_passa_com_a_informacao(api_client, em_elaboracao, caixa):
 def test_o_registro_do_ato_traz_a_conferencia(api_client, em_elaboracao, caixa):
     """As seis perguntas da SC-1098, lidas só do registro de cada ato (FR-3647)."""
     caixa.usar_gravacao()
-    _gravar(api_client, em_elaboracao, _rascunho("6116"))
+    concurso, ocorre_em = extracao_que_bate()
+    rascunho = _rascunho(concurso)
+    marco = rascunho["profiles"][0]["classificationMilestones"][0]
+    marco["drawMethod"]["occurrenceAt"] = ocorre_em
+    _gravar(api_client, em_elaboracao, rascunho)
     assert _submeter(api_client, em_elaboracao).status_code == 200
     _homologar(api_client, em_elaboracao)
     assert _publicar(api_client, em_elaboracao).status_code == 201
@@ -203,7 +208,7 @@ def test_o_registro_do_ato_traz_a_conferencia(api_client, em_elaboracao, caixa):
     for operacao in ("SUBMETER", "PUBLICAR"):
         (registro,) = _conferencias(em_elaboracao, operacao)
         assert registro["fonte"] == LF
-        assert registro["referencia"] == "6116"
+        assert registro["referencia"] == concurso
         assert registro["consultadaEm"].endswith("-03:00")
         assert (registro["ultimo"], registro["ultimoEm"]) == (6114, "2026-11-01")
         assert registro["situacao"] == dominio.AINDA_NAO_REALIZADO

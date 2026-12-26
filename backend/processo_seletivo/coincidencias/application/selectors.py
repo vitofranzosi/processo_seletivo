@@ -208,11 +208,12 @@ def resumos_para_atividades(*, ator, editais_presididos, agora=None, editais_da_
     """Casos não definitivos que são trabalho do ator, sem transformar ausência de comissão em gate.
 
     A presidência recebe os casos dos Processos que preside. O Gestor recebe somente o fallback dos
-    Processos que ainda não têm presidente ativo; ele continua podendo abrir qualquer fila do seu
-    escopo pelo Centro do Edital, mas a lista pessoal não duplica o trabalho já atribuído.
+    Processos em que nenhuma presidência conduz (227, FR-12900); ele continua podendo abrir qualquer
+    fila do seu escopo pelo Centro do Edital, mas a lista pessoal não duplica o trabalho já
+    atribuído.
     """
     from processo_seletivo.comissoes.domain.autorizacao import PERMISSAO_SISTEMICA
-    from processo_seletivo.comissoes.models import Funcao, MembroComissao
+    from processo_seletivo.comissoes.domain.funcoes import quem_conduz
     from processo_seletivo.interface.andamento import ESTADOS_COM_ANDAMENTO
     from processo_seletivo.processos.domain.finalizacao import PROCESSO_FINAL
 
@@ -231,11 +232,7 @@ def resumos_para_atividades(*, ator, editais_presididos, agora=None, editais_da_
     consulta = Q(edital_id__in=presididos) | Q(edital_id__in=conferidos)
     gestor = ator.can(PERMISSAO_SISTEMICA)
     if gestor:
-        presidente = MembroComissao.objects.filter(
-            processo_id=OuterRef("edital__processo_id"),
-            ativo=True,
-            funcao=Funcao.PRESIDENTE,
-        )
+        presidente = quem_conduz().filter(processo_id=OuterRef("edital__processo_id"))
         consulta |= Q(
             edital__processo__institution_scope=ator.institution_scope,
             _tem_presidente=False,

@@ -136,17 +136,13 @@ def test_alocacao_e_vinculo_inativos_nao_contam(p1):
 
 @pytest.mark.django_db(transaction=True)
 @pytest.mark.integration
-def test_a_presidencia_e_lida_como_a_derivacao_le_e_pelo_nome(p1):
+def test_a_presidencia_e_a_que_conduz_e_aparece_pelo_nome(p1):
     """UX-724: a pessoa institucional aparece pelo nome, nunca pelo identificador.
 
-    **A presidência é a que a derivação lê** (code review do #660): vínculo ativo, sem tirar quem
-    está suspenso, como `andamento._presidentes_ativos`. Tirá-la só aqui faria o bloco dizer
-    "Comissão sem presidência" ao lado de um "O que fazer agora" que trata a condução como dela. Que
-    nenhuma das duas leituras considere a suspensão é achado à parte
-    (`doc/achado-comissao-suspensa-e-deriva-do-orcamento.md`).
+    **Quem está suspenso não conta** (227, FR-12900), e aqui há outra presidência: o bloco não diz
+    que a presidência está suspensa. A derivação lê do mesmo dono, e é provada em
+    `test_presidencia_suspensa.py`.
     """
-    from processo_seletivo.interface import andamento
-
     processo = p1["processo"]
     for subject, nome, ativa in (
         ("pessoa-161-ativa", "Rita Presidente", True),
@@ -161,10 +157,10 @@ def test_a_presidencia_e_lida_como_a_derivacao_le_e_pelo_nome(p1):
             criado_por="teste",
         )
 
-    presidentes = r.ler(p1["edital"]).presidentes
-    assert {p.subject for p in presidentes} == andamento._presidentes_ativos(processo)
-    nomes = {p.nome for p in presidentes}
-    assert {"Rita Presidente", "Sérgio Suspenso"} <= nomes
+    bases = r.ler(p1["edital"])
+    nomes = {p.nome for p in bases.presidentes}
+    assert "Rita Presidente" in nomes and "Sérgio Suspenso" not in nomes
+    assert bases.tem_presidencia and not bases.presidencia_suspensa
     assert not any(nome.startswith("pessoa-") for nome in nomes)
 
 

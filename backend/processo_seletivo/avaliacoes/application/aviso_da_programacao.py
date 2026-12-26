@@ -17,6 +17,10 @@ o último aviso levou: três remarcações dão uma mensagem, e a mudança desfe
 **A conta é a do identificador do membro, exato** (FR-8226, research T-016). É ele que a entrada
 confere, e avisar outra pessoa de uma Mesa que ela não abre seria pior do que dizer que falta
 e-mail. Nenhuma tela pergunta o endereço de ninguém.
+
+**Quem foi avisado e ficou sem entrevista por acontecer também recebe** (227, FR-12920): sem isso,
+iria a uma entrevista que passou a outra pessoa. Quem saiu da Etapa ou da comissão entra aqui: já
+não abre a Mesa. O aviso guarda o resumo do que sobrou, e é por isso que vai uma vez só.
 """
 
 import hashlib
@@ -33,6 +37,7 @@ from processo_seletivo.agendamento.application.avisos_da_agenda import ACEITOS, 
 from processo_seletivo.agendamento.application.conferir import rotulo_do_edital
 from processo_seletivo.agendamento.domain.horarios import zona
 from processo_seletivo.agendamento.domain.recusas import aviso_nao_reenviavel
+from processo_seletivo.agendamento.models import HorarioPublicado
 from processo_seletivo.auditoria.application import record_event
 from processo_seletivo.avaliacoes.application.programacao import (
     _atribuicoes_ativas,
@@ -41,6 +46,7 @@ from processo_seletivo.avaliacoes.application.programacao import (
 )
 from processo_seletivo.avaliacoes.domain import mensagem_da_programacao as mensagem
 from processo_seletivo.avaliacoes.domain.previsao import etapa_do_conteudo
+from processo_seletivo.avaliacoes.models import Atribuicao
 from processo_seletivo.avisos.application.comando import recusar_se_desabilitado
 from processo_seletivo.avisos.application.selectors import tentativas_de
 from processo_seletivo.avisos.domain import estado as estado_
@@ -107,15 +113,19 @@ class Programada:
     aceito_em: object = None
     conflito: object = None
     situacao: str = ""
+    # Saiu da Etapa com entrevistas ainda distribuídas a ela: alguém precisa ficar com elas.
+    a_redistribuir: bool = False
+    # O aviso que chegou falava de entrevista ainda por acontecer, e ela não tem mais nenhuma.
+    a_desdizer: bool = False
 
     @property
     def recebe(self):
-        return self.situacao in (A_AVISAR, MUDOU)
+        return self.situacao in (A_AVISAR, MUDOU, SEM_ENTREVISTA)
 
     @property
     def fora(self):
         """Quem não recebe por algo que a comissão pode resolver (FR-8221)."""
-        return self.situacao in (SEM_ENTREVISTA, FORA_DA_ETAPA, SUSPENSA, SEM_EMAIL, COM_CONFLITO)
+        return self.situacao in (FORA_DA_ETAPA, SUSPENSA, SEM_EMAIL, COM_CONFLITO)
 
     @property
     def reenviavel(self):
@@ -123,7 +133,10 @@ class Programada:
 
     @property
     def frase(self):
-        return _frase(self)
+        frase = _frase(self)
+        if self.a_redistribuir and self.situacao != FORA_DA_ETAPA:
+            frase += " Distribua as entrevistas a outra pessoa."
+        return frase
 
 
 def _quando(instante, formato="%d/%m às %H:%M"):
@@ -131,11 +144,19 @@ def _quando(instante, formato="%d/%m às %H:%M"):
 
 
 def _frase(p):
-    if p.situacao == SEM_ENTREVISTA:
-        return (
-            f"Não tem mais entrevista nesta Etapa, e o aviso de "
-            f"{_quando(p.chegou.aviso.solicitado_em, '%d/%m')} dizia que tinha. Fale com a pessoa."
+    # Quem saiu da Etapa pode ainda ter entrevistas no nome dela: dizer que não tem confundiria.
+    perdeu = "Saiu da Etapa" if p.a_redistribuir else "Não tem mais entrevista nesta Etapa"
+    sem_entrevista = ""
+    if p.a_desdizer:
+        sem_entrevista = (
+            f"{perdeu}, e o aviso de {_quando(p.chegou.aviso.solicitado_em, '%d/%m')} "
+            f"dizia que tinha{' entrevista' if p.a_redistribuir else ''}."
         )
+    if p.situacao == SEM_ENTREVISTA:
+        return sem_entrevista
+    if sem_entrevista and p.situacao in (SUSPENSA, SEM_EMAIL):
+        motivo = "Acesso ao GPS suspenso" if p.situacao == SUSPENSA else "Sem e-mail no GPS"
+        return f"{sem_entrevista} {motivo}: fale com a pessoa por outro meio."
     if p.situacao == FORA_DA_ETAPA:
         return (
             "Não está mais alocada a esta Etapa, e por isso não abre a programação. Distribua as "
@@ -163,7 +184,8 @@ def _frase(p):
     if p.situacao == AVISO_NA_FILA:
         return "Aviso na fila."
     if p.situacao == AVISADA:
-        return f"Aviso enviado em {_quando(p.aceito_em)}."
+        feito = f"Aviso enviado em {_quando(p.aceito_em)}"
+        return f"{feito}." if p.entrevistas else f"{feito}: {perdeu[0].lower()}{perdeu[1:]}."
     return (
         f"O aviso de {_quando(p.ultimo.aviso.solicitado_em)} não saiu: "
         f"{avisos.ROTULO_DO_ESTADO[p.entrega]}."
@@ -214,21 +236,67 @@ def _entrega(destinatario, *, interrompidos, agora):
     )
 
 
-def _decidir(p, *, alocadas, agora):
+def _marcar_o_que_desdizer(pessoas, *, edital, etapa_id, agora):
+    """Marca quem foi avisado de entrevista ainda por acontecer e não tem mais nenhuma (FR-12920).
+
+    O que o aviso dizia se refaz do histórico: as Atribuições dela naquele instante, e o horário que
+    estava publicado então. Se todos já passaram, não há o que desdizer. Duas consultas, e só quando
+    há alguém nesse caso.
+    """
+    candidatas = {
+        p.subject: p
+        for p in pessoas
+        if p.chegou is not None
+        and p.chegou.resumo_da_programacao != p.resumo
+        # O último já dizia que não tem mais nenhuma: não se repete.
+        and p.chegou.resumo_da_programacao != _resumo([])
+        and not any(h.fim > agora for h in p.entrevistas)
+    }
+    if not candidatas:
+        return
+    avisadas_de = []
+    for subject, inscricao_id, criado_em, inativado_em in Atribuicao.objects.filter(
+        edital=edital, etapa_id=etapa_id, membro__identity_subject__in=candidatas
+    ).values_list("membro__identity_subject", "inscricao_id", "criado_em", "inativado_em"):
+        quando = candidatas[subject].chegou.aviso.solicitado_em
+        if criado_em <= quando and (inativado_em is None or inativado_em >= quando):
+            avisadas_de.append((candidatas[subject], quando, inscricao_id))
+    publicados = {}
+    for inscricao_id, desde, fim in (
+        HorarioPublicado.objects.filter(
+            ato__agenda__edital=edital,
+            ato__agenda__etapa_id=etapa_id,
+            inscricao_id__in={inscricao_id for _, _, inscricao_id in avisadas_de},
+        )
+        .order_by("ato__praticado_em", "id")
+        .values_list("inscricao_id", "ato__praticado_em", "fim")
+    ):
+        publicados.setdefault(inscricao_id, []).append((desde, fim))
+    for pessoa, quando, inscricao_id in avisadas_de:
+        ate_o_aviso = [fim for desde, fim in publicados.get(inscricao_id, ()) if desde <= quando]
+        # O cancelado não tem horário: `fim` é nulo.
+        if ate_o_aviso and ate_o_aviso[-1] is not None and ate_o_aviso[-1] > agora:
+            pessoa.a_desdizer = True
+
+
+def _decidir(p, *, agora):
+    igual = p.ultimo is not None and p.ultimo.resumo_da_programacao == p.resumo
     if not p.entrevistas:
-        return SEM_ENTREVISTA
-    if p.subject not in alocadas:
-        return FORA_DA_ETAPA
+        if p.chegou is not None and p.chegou.resumo_da_programacao == p.resumo:
+            return AVISADA if p.entrega in ACEITOS else NAO_SAIU
+        if not p.a_desdizer:
+            return FORA_DA_ETAPA if p.a_redistribuir else JA_ACONTECEU
     if p.conta is not None and not p.conta.is_active:
         return SUSPENSA
     if p.conta is None or not p.conta.email.strip():
         return SEM_EMAIL
-    if p.conflito is not None:
+    if p.entrevistas and p.conflito is not None:
         return COM_CONFLITO
-    igual = p.ultimo is not None and p.ultimo.resumo_da_programacao == p.resumo
     # O interrompido, e o que ficou na fila ou falhou dizendo a programação de antes, não informam
     # ninguém: o gesto volta a alcançar a pessoa, e o texto se mede do que chegou a ela.
     if not igual or p.entrega == avisos.INTERROMPIDO_ANTES_DO_ENVIO:
+        if p.a_desdizer:
+            return SEM_ENTREVISTA
         if max(h.fim for h in p.entrevistas) <= agora:
             return JA_ACONTECEU
         return MUDOU if p.chegou is not None else A_AVISAR
@@ -273,7 +341,9 @@ def situacao(edital, etapa_id, *, horarios=None, conflitos=None, agora=None):
     nomes_na_tela = rotulos(membros.values())
     pessoas = []
     for subject, membro in membros.items():
-        dela = entrevistas.get(subject, [])
+        # Fora da Etapa, ela não abre a programação: para ela, é como não ter entrevista.
+        distribuidas = entrevistas.get(subject, [])
+        dela = distribuidas if subject in alocadas else []
         pessoa = Programada(
             subject=subject,
             membro=membro,
@@ -282,6 +352,7 @@ def situacao(edital, etapa_id, *, horarios=None, conflitos=None, agora=None):
             resumo=_resumo(dela),
             conta=contas.get(subject),
             conflito=em_conflito.get(subject),
+            a_redistribuir=subject not in alocadas and any(h.fim > agora for h in distribuidas),
         )
         for destinatario in feitos.get(subject, []):
             pessoa.ultimo = destinatario
@@ -292,10 +363,12 @@ def situacao(edital, etapa_id, *, horarios=None, conflitos=None, agora=None):
             pessoa.ultimo, pessoa.entrega = pessoa.chegou, entrega_do_que_chegou
         if pessoa.entrega in ACEITOS:
             pessoa.aceito_em = tentativas_de(pessoa.ultimo)[-1].registrado_em
-        if not dela and pessoa.chegou is None:
+        if not distribuidas and pessoa.chegou is None:
             continue  # nada chegou a ela, e nada há a desdizer
-        pessoa.situacao = _decidir(pessoa, alocadas=alocadas, agora=agora)
         pessoas.append(pessoa)
+    _marcar_o_que_desdizer(pessoas, edital=edital, etapa_id=etapa_id, agora=agora)
+    for pessoa in pessoas:
+        pessoa.situacao = _decidir(pessoa, agora=agora)
     pessoas.sort(key=lambda p: (p.rotulo.casefold(), p.subject))
     return pessoas
 
@@ -338,6 +411,18 @@ def assinatura_do_alcance(pessoas):
 
 def texto(pessoa, *, edital, etapa, link):
     """O assunto e o corpo desta pessoa: os mesmos na confirmação e no aviso gravado."""
+    assinatura = identificacao.da_unidade(edital.institution_scope).rotulo
+    avisada_em = (
+        pessoa.chegou.aviso.solicitado_em.astimezone(zona()).date() if pessoa.chegou else None
+    )
+    if pessoa.situacao == SEM_ENTREVISTA:
+        return mensagem.compor_sem_entrevista(
+            nome=nome_legivel(pessoa.conta),
+            etapa=etapa,
+            edital=rotulo_do_edital(edital),
+            assinatura=assinatura,
+            avisada_em=avisada_em,
+        )
     dias = sorted(h.inicio.astimezone(zona()).date() for h in pessoa.entrevistas)
     return mensagem.compor(
         nome=nome_legivel(pessoa.conta),
@@ -348,10 +433,8 @@ def texto(pessoa, *, edital, etapa, link):
         ultimo_dia=dias[-1],
         bancas=sorted({h.banca_nome for h in pessoa.entrevistas}),
         link=link,
-        assinatura=identificacao.da_unidade(edital.institution_scope).rotulo,
-        avisada_em=pessoa.chegou.aviso.solicitado_em.astimezone(zona()).date()
-        if pessoa.situacao == MUDOU
-        else None,
+        assinatura=assinatura,
+        avisada_em=avisada_em if pessoa.situacao == MUDOU else None,
     )
 
 

@@ -113,6 +113,33 @@ def test_so_as_mudancas_mudam_o_rotulo(cena, rota, gestor, edital_a, etapa_a2):
     assert "A programação mudou depois do aviso de 22/11." in texto
 
 
+def test_quem_ficou_sem_entrevista_entra_nas_mudancas_com_o_texto_dela(
+    cena, rota, gestor, edital_a, etapa_a2
+):
+    """227, FR-12920: a confirmação mostra os dois textos, e a agenda, o botão das mudanças."""
+    from django.utils import timezone
+
+    from processo_seletivo.avaliacoes.models import Atribuicao
+
+    confirmar(cena, rota)
+    despachar()
+    da_ana = Atribuicao.objects.filter(membro__identity_subject="ana", ativo=True)
+    inscricoes = [a.inscricao for a in da_ana.select_related("inscricao")]
+    da_ana.update(ativo=False, inativado_em=timezone.now(), inativado_por="teste")
+    texto = secao(cena.get(rota("agenda-publicada")).content.decode())
+    assert ">Avisar as mudanças (1)</a>" in texto
+    assert "Não tem mais entrevista nesta Etapa, e o aviso de 22/11 dizia que tinha." in texto
+
+    membros = comissao(gestor, edital_a, etapa_a2, ["zeca"], prefixo="zeca")
+    atribuir(gestor, edital_a, etapa_a2, [membros["zeca"]], inscricoes, chave="z")
+    conta("zeca")
+    corpo = cena.get(rota("agenda-avisar-avaliadores")).content.decode()
+    assert "A mensagem de ana</h2>" in corpo and "A mensagem de zeca</h2>" in corpo
+    assert "Você não tem mais entrevistas na etapa" in corpo
+    assert "Sua programação de entrevistas na etapa" in corpo
+    assert "avaliador" not in re.sub(r"<[^>]+>", " ", corpo)
+
+
 def test_o_que_nao_saiu_tem_o_reenvio_na_mesma_secao(cena, rota, correio_falso):
     correio_falso(aceita_o_destinatario=False)
     confirmar(cena, rota)

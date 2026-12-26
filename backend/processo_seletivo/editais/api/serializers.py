@@ -129,6 +129,18 @@ class VacancyTableRowSerializer(serializers.Serializer):
     immediateVacancies = serializers.IntegerField(min_value=0)
 
 
+def _recusar_o_que_nao_se_grava(valor):
+    """Vazio passa — é o que o conteúdo publicado traz —; valor, não (227, FR-12925).
+
+    Aceitar e descartar em silêncio faria parecer que ele foi guardado (003, FR-028).
+    """
+    if valor:
+        raise serializers.ValidationError(
+            "Não é mais aceito: o sistema deixou de guardar este campo. Escreva o texto numa seção "
+            "do Edital."
+        )
+
+
 class ProfileSerializer(serializers.Serializer):
     id = serializers.UUIDField()
     code = serializers.CharField(min_length=1, max_length=100)
@@ -153,8 +165,12 @@ class ProfileSerializer(serializers.Serializer):
     duties = serializers.CharField(required=False, allow_blank=True)
     workload = serializers.CharField(required=False, allow_blank=True)
     compensation = serializers.CharField(required=False, allow_blank=True)
-    classificationInformation = serializers.JSONField(required=False)
-    callInformation = serializers.JSONField(required=False)
+    classificationInformation = serializers.JSONField(
+        required=False, validators=[_recusar_o_que_nao_se_grava]
+    )
+    callInformation = serializers.JSONField(
+        required=False, validators=[_recusar_o_que_nao_se_grava]
+    )
     # Qual das Modalidades é a ampla concorrência (014, D-014). `allow_null` porque não declarar é
     # resposta legítima: há Edital em que a ampla concorrência existe só como a linha geral.
     generalCompetitionModalityId = serializers.UUIDField(required=False, allow_null=True)

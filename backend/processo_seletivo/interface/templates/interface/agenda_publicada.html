@@ -51,7 +51,7 @@ que resolver, com o caminho, quando não cabe. Só na gestão (`D-007`). {% endc
   {% comment %} O aviso da programação (179, FR-8228, UX-974, UX-975): uma linha, o botão só quando há quem avisar, e pessoa a pessoa aberto só quando há o que resolver. {% endcomment %}
   {% if programacao.pessoas %}
   {% if not avisos_ligados %}<p class="ajuda">O aviso da programação por e-mail está desligado, como os demais desta instalação.</p>{% else %}
-  <p>Programação de quem avalia: {{ programacao.linha }}.</p>
+  {% if programacao.linha %}<p>Programação de quem avalia: {{ programacao.linha }}.</p>{% endif %}
   {% if programacao.botao %}<p class="acoes"><a class="botao secundario" href="{% url 'interface:agenda-avisar-avaliadores' edital.id etapa_id %}">{{ programacao.botao }}</a></p>{% endif %}
   <details{% if programacao.a_resolver %} open{% endif %}>
     <summary>Ver pessoa a pessoa</summary>

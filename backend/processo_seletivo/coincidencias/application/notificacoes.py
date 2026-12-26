@@ -10,7 +10,7 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.mail import EmailMultiAlternatives
 
-from processo_seletivo.comissoes.models import Funcao, MembroComissao
+from processo_seletivo.comissoes.domain.funcoes import quem_conduz
 from processo_seletivo.seguranca.models import Vinculo
 from processo_seletivo.shared import correio
 from processo_seletivo.shared.application.commands import after_commit
@@ -35,16 +35,14 @@ def _emails_das_pessoas(subjects):
 
 
 def destinatarios(*, caso):
-    """Presidência ativa; sem ela, Gestores vigentes do escopo (182, FR-8460a).
+    """A presidência que conduz; sem ela, Gestores vigentes do escopo (182, FR-8460a).
 
     Sem a caixa institucional desde a `193` (FR-9550): ela vinha da regra do Edital, que saiu.
     """
     presidentes = set(
-        MembroComissao.objects.filter(
-            processo=caso.edital.processo,
-            ativo=True,
-            funcao=Funcao.PRESIDENTE,
-        ).values_list("identity_subject", flat=True)
+        quem_conduz()
+        .filter(processo=caso.edital.processo)
+        .values_list("identity_subject", flat=True)
     )
     if presidentes:
         emails = _emails_das_pessoas(presidentes)
@@ -69,7 +67,8 @@ def _entregar(*, para, caso):
         body=(
             f"Há um novo caso de CPF coincidente no Edital {edital.number}/{edital.year}.\n\n"
             "Acesse o GPS pela entrada habitual e abra Minhas atividades. "
-            "Se o Processo ainda não tiver presidência ativa, o caso estará atribuído à Gestão.\n\n"
+            "Se o Processo estiver sem presidência ativa, ou com o acesso dela suspenso, o caso "
+            "estará atribuído à Gestão.\n\n"
             "Esta mensagem não contém dados de candidato. A análise e a decisão devem ocorrer "
             "somente na área autenticada."
         ),

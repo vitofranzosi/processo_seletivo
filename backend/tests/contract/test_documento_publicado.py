@@ -46,7 +46,7 @@ from pathlib import Path
 
 import pytest
 
-from processo_seletivo.publicacoes.domain.vocabulario_da_regra import REDACAO_2
+from processo_seletivo.publicacoes.domain.vocabulario_da_regra import REDACAO_2, REDACAO_3
 from processo_seletivo.publicacoes.infrastructure.pdf import (
     MARCA_DE_PREVIA,
     MODO_PREVIA,
@@ -178,6 +178,16 @@ def corpo_normativo(pagina: list[str], marca_de_previa: str) -> list[str]:
 @pytest.mark.contract
 def test_o_documento_publicado_continua_byte_a_byte_o_mesmo():
     assert documento(SNAPSHOT, HASH) == DOCUMENTO
+
+
+@pytest.mark.contract
+def test_o_documento_da_redacao_3_continua_byte_a_byte_o_mesmo():
+    """227, SC-6503. Gravado pelo compositor de antes da redação 4, com os dois desfechos do empate
+    e com suplentes, que é o que ela muda."""
+    conteudo = json.loads((FIXTURES / "conteudo_da_redacao_3.json").read_text(encoding="utf-8"))
+    antes = (FIXTURES / "documento_da_redacao_3.pdf").read_bytes()
+
+    assert documento(conteudo, canonical_sha256(conteudo), redacao=REDACAO_3) == antes
 
 
 @pytest.mark.contract

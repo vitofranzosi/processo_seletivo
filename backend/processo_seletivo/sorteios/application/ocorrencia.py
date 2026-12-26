@@ -93,6 +93,19 @@ def observar_ocorrencia(
             ),
             extra={"correlationId": correlation_id, "operation": ATO},
         )
+        if observacao.concurso_inexistente:
+            # **A fonte respondeu, e a resposta não decide** (227): é a mesma para o concurso que
+            # ainda vai acontecer e para o que ela não realizou. A frase diz a saída dos dois casos,
+            # e a do segundo é a Retificação, porque nada aqui prova que ele não aconteceu.
+            raise DomainError(
+                "occurrence_not_at_source",
+                f"{observacao.evidencia} É a mesma resposta que ela dá ao concurso que ainda não "
+                "foi realizado, e por isso nada foi registrado. Se o dia da extração já passou, "
+                f"confira no resultado oficial da {fonte}. Se ela já foi realizada, tente de novo "
+                "mais tarde. Se não foi, retifique o método declarando outro concurso, ainda por "
+                "acontecer, e publique a relação nova.",
+                409,
+            )
         # **A mensagem é texto, e não Markdown** (124, FR-3963). A tela a imprime por
         # `{{ erro.detalhe }}`, que não interpreta nada: o destaque escrito com asteriscos chegava
         # ao operador como `**nada foi registrado**`, ao vivo.

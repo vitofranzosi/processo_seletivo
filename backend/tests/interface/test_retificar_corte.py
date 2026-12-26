@@ -142,7 +142,7 @@ def test_a_regra_inteira_nasce_num_replace_so(sem_corte):
         ("Quantos progridem", "—", "Uma quantidade fixa, publicada abaixo"),
         ("Alvo (só na quantidade fixa)", "—", "3"),
         ("Suplentes alcançados na mesma faixa", "—", "1"),
-        ("Empate na última posição", "—", "A faixa para no alvo"),
+        ("Empate na última posição", "—", "O corte espera resolver o empate"),
         ("Etapa que o corte alimenta", "—", "Não governa Etapa alguma"),
         ("Faixa seguinte", "—", "Não admite: a faixa é o que foi publicado"),
     ]

@@ -10,7 +10,7 @@ verifica (FR-6909, FR-6922). Lista, e não tabela, para caber a 375 px (UX-723).
 
   {% comment %} Com o Processo encerrado, a ausência não é alerta: a comissão não pratica mais nada (caso-limite da spec), e a contagem já a deixa de fora. {% endcomment %}
   {% if b.sem_presidencia %}{% if b.processo_ativo %}
-  <p><strong class="qf-sem-ninguem"><span aria-hidden="true">!</span> Comissão sem presidência.</strong> {{ b.nota_sem_presidencia }}</p>
+  <p><strong class="qf-sem-ninguem"><span aria-hidden="true">!</span> {{ b.falta_da_presidencia|capfirst }}.</strong> {{ b.nota_sem_presidencia }}</p>
   {% endif %}{% else %}
   <p><strong>Preside a comissão:</strong> {% for q in b.presidencia %}{% if q.subject == ator_subject %}você{% else %}{{ q.nome }}{% endif %}{% if not forloop.last %}; {% endif %}{% endfor %}.</p>
   {% endif %}
@@ -59,7 +59,7 @@ verifica (FR-6909, FR-6922). Lista, e não tabela, para caber a 375 px (UX-723).
     <ul class="qf-linhas">{% for cp in frente.conferencia %}<li class="qf-linha">{% if cp.quem.subject == ator_subject %}você{% else %}{{ cp.quem.nome }}{% endif %} <span class="qf-bases">({{ cp.quem.texto_das_bases }} · {{ cp.perfis }})</span></li>{% endfor %}</ul>
     <p class="cc-fraco">{% if not b.sem_presidencia %}A presidência também confere. {% endif %}O desfecho de cada convocação não é de quem foi alocado: continua com quem conduz a comissão — {% if not b.sem_presidencia %}a presidência e {% endif %}quem tem a permissão de gestão.</p>
     {% else %}
-    <p>{% if not b.processo_ativo %}Ninguém está alocado à conferência.{% else %}Ninguém está alocado à conferência{% if b.sem_presidencia %}, e a comissão está sem presidência: confere quem tem a permissão de gestão.{% else %}: a presidência confere.{% endif %}{% endif %}{% if frente.url_da_conferencia %} <a href="{{ frente.url_da_conferencia }}#conferencia-titulo">Alocar à conferência</a>{% endif %}</p>
+    <p>{% if not b.processo_ativo %}Ninguém está alocado à conferência.{% else %}Ninguém está alocado à conferência{% if b.sem_presidencia %}, e {% if b.presidencia_suspensa %}{{ b.falta_da_presidencia }}{% else %}a comissão está sem presidência{% endif %}: confere quem tem a permissão de gestão.{% else %}: a presidência confere.{% endif %}{% endif %}{% if frente.url_da_conferencia %} <a href="{{ frente.url_da_conferencia }}#conferencia-titulo">Alocar à conferência</a>{% endif %}</p>
     {% endif %}
     {% endif %}
 

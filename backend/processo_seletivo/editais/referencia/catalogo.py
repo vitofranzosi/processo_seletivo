@@ -159,6 +159,13 @@ _CONFERIDAS_EM_26_12 = (
     ("a verificação alcança todos os inscritos PPI e PcD", "mudou: vem com a ordem nova"),
 )
 
+# **As versões da `227`** tiram o dia da semana da regra da extração nos três modelos por sorteio.
+# Eles diziam "de quarta-feira ou sábado", e desde 19/07/2026 a Caixa extrai, em geral, às quartas e
+# aos domingos: o texto contradizia o concurso que o próprio Edital declararia.
+_PROPOSTA_DA_227 = "Claude (agente); texto aprovado pelo usuário em 26/12/2026"
+_PAPEL_DA_227 = "revisão de domínio da regra da extração, com a prévia do derivado"
+_REGISTRO_DA_227 = f"{_REGISTROS}/dia-da-extracao.md"
+
 INGRESSO_POR_SORTEIO_SEM_RESERVA = ModeloDeReferencia(
     chave="ingresso-por-sorteio-sem-reserva",
     nome="Ingresso em curso por sorteio, sem reserva de vagas",
@@ -181,7 +188,7 @@ INGRESSO_POR_SORTEIO_SEM_RESERVA = ModeloDeReferencia(
     ancora="af276bda-543f-46b8-9a79-444b8d754c3a",
     pergunta_da_ancora="Quando abrem as inscrições?",
     da_ancora="do início das inscrições",
-    atual=3,
+    atual=4,
     versoes=(
         VersaoDeReferencia(
             numero=1,
@@ -234,6 +241,23 @@ INGRESSO_POR_SORTEIO_SEM_RESERVA = ModeloDeReferencia(
                 ("Requerimento de Matrícula como documento exigido", _CONFIRMADA),
             ),
         ),
+        VersaoDeReferencia(
+            numero=4,
+            lancada_em=date(2026, 12, 26),
+            resumo_do_conteudo="ca8ad847a0b2f47d79a00b939c6fcfc7fcb8526c68bf3bc6fdb87d64209abebe",
+            resumo_do_arquivo="b5c1cc57cf0ab2165aa4d0f9fcfa01171b8d48992b8da9d16499523f4eee0b1d",
+            revisao_de_dominio=RevisaoDeDominio(
+                quem=_PROPOSTA_DA_227,
+                papel=_PAPEL_DA_227,
+                quando=date(2026, 12, 26),
+                o_que=f"{_REGISTRO_DA_227} (EX-1)",
+            ),
+            conferencia=(
+                ("alistamento militar só de candidatos do sexo masculino", _CONFIRMADA),
+                ("turmas de um mesmo curso", _CONFIRMADA),
+                ("Requerimento de Matrícula como documento exigido", _CONFIRMADA),
+            ),
+        ),
     ),
 )
 
@@ -255,7 +279,7 @@ CHAMADA_PUBLICA_POR_SORTEIO = ModeloDeReferencia(
     ancora="1b627410-3020-431a-8fce-c3b966063ae0",
     pergunta_da_ancora="Quando abrem as inscrições?",
     da_ancora="do início das inscrições",
-    atual=3,
+    atual=4,
     versoes=(
         VersaoDeReferencia(
             numero=1,
@@ -322,6 +346,29 @@ CHAMADA_PUBLICA_POR_SORTEIO = ModeloDeReferencia(
                 ),
             ),
         ),
+        VersaoDeReferencia(
+            numero=4,
+            lancada_em=date(2026, 12, 26),
+            resumo_do_conteudo="b617df73eacbdab8e01e1fa043e204b09a972744082ab314a152d2af8527e0b0",
+            resumo_do_arquivo="89e9ccd26e4a7113a7737cc339211cd6f4351d17627ecd095ea5da404397f16a",
+            revisao_de_dominio=RevisaoDeDominio(
+                quem=_PROPOSTA_DA_227,
+                papel=_PAPEL_DA_227,
+                quando=date(2026, 12, 26),
+                o_que=f"{_REGISTRO_DA_227} (EX-2)",
+            ),
+            conferencia=(
+                (
+                    "reclassificação de quem perde o prazo de entrega (item 6.3)",
+                    "resolvida pela 019, antes de 16/12: é o ato «Reclassificar» da convocação",
+                ),
+                (
+                    "entrega presencial e por procurador",
+                    "resolvida pela 217: o Edital declara a entrega pessoal, e o portal não pede "
+                    "envio",
+                ),
+            ),
+        ),
     ),
 )
 
@@ -352,7 +399,7 @@ INGRESSO_POR_SORTEIO_COM_RESERVA = ModeloDeReferencia(
     ancora="07e1f19f-91d8-426d-82d7-e3a863374fba",
     pergunta_da_ancora="Quando abrem as inscrições?",
     da_ancora="do início das inscrições",
-    atual=4,
+    atual=5,
     versoes=(
         VersaoDeReferencia(
             numero=1,
@@ -420,6 +467,26 @@ INGRESSO_POR_SORTEIO_COM_RESERVA = ModeloDeReferencia(
                 papel=_PAPEL_DE_26_12,
                 quando=date(2026, 12, 26),
                 o_que=f"{_REGISTRO_DA_225} (VA-1)",
+            ),
+            conferencia=(
+                ("alistamento militar e documentos só de indígenas", _CONFIRMADA),
+                ("unanimidade da comissão de verificação", _CONFIRMADA),
+                ("ampla concorrência sem lista com nome", _CONFIRMADA),
+                ("sequência de convocação não declarada", _CONFIRMADA),
+                ("comprovante de colação de grau depois do início", _CONFIRMADA),
+                *_CONFERIDAS_EM_26_12,
+            ),
+        ),
+        VersaoDeReferencia(
+            numero=5,
+            lancada_em=date(2026, 12, 26),
+            resumo_do_conteudo="a4316e95f982b0fea4e55b0da4ff89eaa8301b58e3fe70e0407797902a7a61c6",
+            resumo_do_arquivo="87e357eaf008c97f95184f9f51f840782ad4b7e7dfc4dc6c0e221df910459a48",
+            revisao_de_dominio=RevisaoDeDominio(
+                quem=_PROPOSTA_DA_227,
+                papel=_PAPEL_DA_227,
+                quando=date(2026, 12, 26),
+                o_que=f"{_REGISTRO_DA_227} (EX-3)",
             ),
             conferencia=(
                 ("alistamento militar e documentos só de indígenas", _CONFIRMADA),

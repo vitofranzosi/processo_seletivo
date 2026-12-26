@@ -57,7 +57,7 @@ Nenhum termo novo: são os do domínio, e o que muda é onde eles se explicam (F
     <li><strong>{% if regra.targetKind == "FROM_VACANCY_TABLE" %}O que o quadro de vagas publicou no recorte{% else %}{{ regra.targetCount }}{% endif %}</strong>Alvo declarado</li>
     <li><strong>{{ universo.target.count }}</strong>Alvo apurado</li>
     <li><strong>{{ universo.surplus|default:"0" }}</strong>Suplentes</li>
-    <li><strong>{% if regra.tieOutcome == "ADMITS_SURPLUS" %}Todos os empatados progridem{% else %}A faixa para no alvo{% endif %}</strong>Empate na última posição</li>
+    <li><strong>{% if regra.tieOutcome == "ADMITS_SURPLUS" %}Todos os empatados progridem{% else %}O corte espera resolver o empate{% endif %}</strong>Empate na última posição</li>
     <li><strong>{% if regra.continuation == "ALLOWED" %}Admitida{% else %}Não admitida{% endif %}</strong>Faixa seguinte</li>
   </ul>
 </section>

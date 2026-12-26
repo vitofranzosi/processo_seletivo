@@ -42,6 +42,7 @@ from processo_seletivo.publicacoes.domain.vocabulario_da_regra import (
     ETAPA_NAO_IDENTIFICADA,
     REDACAO_1,
     REDACAO_2,
+    REDACAO_3,
     REDACAO_VIGENTE,
     criterio_com_a_ausencia,
     frase_da_convocacao,
@@ -2106,8 +2107,45 @@ def _sem_genero(redacao):
     return redacao not in (REDACAO_1, REDACAO_2)
 
 
-def _tabela_do_empate(redacao):
-    return EMPATE_NO_CORTE_3 if _sem_genero(redacao) else EMPATE_NO_CORTE_2
+# **A redação 4 (227, FR-12915) diz a posição**: "a última posição" e "esse número" não diziam qual,
+# e a frase do corte acaba de dizer dois números, o do alvo e o dos suplentes. O empate é conferido
+# na última da soma (`faixa.calcular`, FR-195 da 014). E o desfecho estrito diz que ninguém é
+# cortado pelo empate: enquanto ele não se resolve, o corte não sai.
+def frase_do_empate(regra, *, total=None, suplentes=0, por_lista=False, redacao=REDACAO_VIGENTE):
+    """K5 e K6 — o desfecho do empate na última posição do corte, ou `""` sem ele declarado.
+
+    `total` é o alvo com os suplentes, quando o Edital o fixa em número; sem ele — o alvo é o do
+    quadro de vagas, ou ainda não foi declarado —, a frase diz só que é a última das posições. Zero
+    é o cadastro sem limite que nada chama de início: a frase do corte não disse total nenhum, e
+    esta não fala de "esse total".
+    """
+    desfecho = regra.get("tieOutcome")
+    if redacao in (REDACAO_1, REDACAO_2):
+        return EMPATE_NO_CORTE_2.get(desfecho, "")
+    if redacao == REDACAO_3:
+        return EMPATE_NO_CORTE_3.get(desfecho, "")
+    if desfecho == "ADMITS_SURPLUS":
+        efeito = "passam todas as pessoas empatadas"
+        if total != 0:
+            efeito += ", mesmo que ultrapassem esse total"
+    elif desfecho == "STRICT":
+        efeito = "quem passa só é definido depois de resolvido o empate"
+        if total != 0:
+            efeito = f"esse total não é ultrapassado: {efeito}"
+    else:
+        return ""
+    if total == 1:
+        onde = "na primeira posição"
+    elif total:
+        onde = f"na última das {_numero_por_extenso(total, feminino=True)} posições"
+    else:
+        onde = "na última posição"
+    if por_lista:
+        onde += " de cada lista de concorrência"
+    if suplentes:
+        contados = "contadas as pessoas suplentes" if suplentes > 1 else "contada a pessoa suplente"
+        onde += f", {contados}"
+    return f"Se houver empate {onde}, {efeito}."
 
 
 def _suplentes(do_cadastro, redacao):
@@ -2139,7 +2177,7 @@ def frases_do_corte(
 ):
     """K1 a K10 — **a unidade indivisível** (FR-1375, R-009): corte, empate, suplentes, continuação.
 
-    O empate fala de "esse número", e a continuação de "além desses": separadas na partilha parcial
+    O empate fala de "esse total", e a continuação de "além desses": separadas na partilha parcial
     entre o comum e o de um grupo, as frases perderiam o referente — foi o terceiro erro da amostra.
     Por isso saem sempre juntas, e quem agrupa compara a unidade inteira.
 
@@ -2172,6 +2210,7 @@ def frases_do_corte(
             marco, regra, cadastro, etapas, com_reservadas=com_reservadas, redacao=redacao
         )
     um_so = False
+    alvo = None
     sem_genero = _sem_genero(redacao)
     if regra.get("targetKind") == "FROM_VACANCY_TABLE":
         quantos = (
@@ -2226,7 +2265,15 @@ def frases_do_corte(
             frase += f", mais {_numero_por_extenso(excedente)} {suplentes}"
     unidade = [f"{frase}."]
     if not regras_do_marco.declara_sorteio(marco):
-        if empate := _tabela_do_empate(redacao).get(regra.get("tieOutcome"), ""):
+        alem_do_alvo = excedente if com_suplentes else 0
+        if empate := frase_do_empate(
+            regra,
+            total=None if alvo is None else alvo + alem_do_alvo,
+            suplentes=alem_do_alvo,
+            # O alvo do quadro é sempre o de cada lista, e a frase do corte acabou de dizê-lo.
+            por_lista=alvo is None or com_reservadas,
+            redacao=redacao,
+        ):
             unidade.append(empate)
     if com_suplentes:
         if cadastro is None:
@@ -2309,7 +2356,10 @@ def _corte_do_cadastro(marco, regra, cadastro, etapas, *, com_reservadas, redaca
             )
     unidade = [abertura]
     if not regras_do_marco.declara_sorteio(marco):
-        if empate := _tabela_do_empate(redacao).get(regra.get("tieOutcome"), ""):
+        # Sem "suplentes": a abertura já disse o total, e aqui eles são o próprio cadastro.
+        if empate := frase_do_empate(
+            regra, total=alcance, por_lista=com_reservadas, redacao=redacao
+        ):
             unidade.append(empate)
     if continuacao := frase_da_continuacao(marco, redacao=redacao):
         unidade.append(continuacao)
@@ -3069,6 +3119,10 @@ def _marcos_na_redacao_1(
                     ordem = FORMA_DA_ORDEM.get(forma)
                     if ordem:
                         pares.append(["Ordem", ordem])
+                    # O grupo de prioridade é posterior a esta redação (204), mas a Retificação de
+                    # um Edital dela pode ligá-lo, e o documento tem de o dizer. Sem ele, nada sai.
+                    if prioridade := grupos.frase_da_ordem(marco):
+                        pares.append(["Prioridade", prioridade])
                     # **Aquela ordem não vem de nota** (032, FR-468). Imprimir "soma ponderada da
                     # Etapa…" sob um marco de sorteio era o documento afirmando um método falso — o
                     # `ACH-50` da auditoria de 16/09/2026, lido no papel que a candidata recebe.

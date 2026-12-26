@@ -97,6 +97,9 @@ def test_a_porta_da_fonte_devolve_material_bruto_e_nao_semente():
         # afirma nada e não grava — antes disso, um blip de rede ao vivo descartava para sempre a
         # extração que o Edital declarou.
         "falha_de_acesso",
+        # A falha em que a fonte respondeu que não tem o concurso (227). Não grava nada, e é a mesma
+        # resposta do concurso que ainda não aconteceu.
+        "concurso_inexistente",
         "evidencia",
         # O detalhe técnico da falha de acesso, só para o log que a aplicação escreve com a
         # correlação do pedido (124, FR-3962). Não é material, e nada o grava.

@@ -44,7 +44,6 @@ from processo_seletivo.publicacoes.domain.conflicts import (
 )
 from processo_seletivo.publicacoes.domain.consolidation import consolidate
 from processo_seletivo.publicacoes.domain.elevacao import elevar, elevar_alteracoes
-from processo_seletivo.publicacoes.domain.vocabulario_da_regra import REDACAO_VIGENTE
 from processo_seletivo.publicacoes.infrastructure.pdf import (
     Consolidacao,
     render_edital_pdf,
@@ -319,6 +318,7 @@ def _recusar_o_que_o_ato_acrescenta(edital, base, content, *, vigencia=None):
     _recusar_comprovacao_mudada_apos_resultado(edital, base, content)
     _recusar_criterio_que_a_composicao_recusaria(base, content)
     _recusar_modalidade_que_a_composicao_recusaria(base, content)
+    _recusar_valor_em_campo_sem_leitor(base, content)
 
 
 def _lista_de_grupos(conteudo):
@@ -405,6 +405,27 @@ def _recusar_comprovacao_mudada_apos_resultado(edital, base, content):
             "de ser, a Etapa em que o grupo se comprova.",
             422,
         )
+
+
+def _recusar_valor_em_campo_sem_leitor(base, content):
+    """O Perfil que o ato acrescenta não traz valor no campo que ninguém lê (227, FR-12925).
+
+    É a recusa da composição. O Perfil que já existia passa com o que publicou: o ato não toca nele.
+    """
+    from processo_seletivo.editais.domain.reaproveitamento import CAMPOS_SEM_TELA
+
+    antes = {str(perfil.get("id")) for perfil in base.get("profiles") or []}
+    for perfil in content.get("profiles") or []:
+        if str(perfil.get("id")) in antes:
+            continue
+        for campo in CAMPOS_SEM_TELA:
+            if perfil.get(campo):
+                raise DomainError(
+                    "added_entity_invalid",
+                    f"Perfil acrescentado '{perfil.get('code') or perfil.get('id')}': "
+                    f"o campo {campo} não recebe mais valor.",
+                    422,
+                )
 
 
 def _recusar_modalidade_que_a_composicao_recusaria(base, content):
@@ -1381,7 +1402,11 @@ def advertencias_do_ato(retificacao):
     from processo_seletivo.ocupacao.application.sequencia import avisos_da_retificacao
 
     # Depende da ocupação, e não só do conteúdo: por isso não está em `validate_for_publication`.
-    return _advertencias_do_conteudo(retificacao, content) + [
+    return [
+        *_advertencias_do_conteudo(retificacao, content),
+        # O dia da semana da extração introduzida, sem consultar a Caixa (227, FR-12905).
+        *conferencia.avisos_do_dia_da_semana(content, base=vigente),
+    ] + [
         ValidationFinding(
             Severity.WARNING,
             "convocation_sequence_already_consumed",
@@ -1654,6 +1679,9 @@ def publish_retification(
         # O documento consolidado usa a mesma composição, e a autoridade e a unidade da própria
         # Publicação da Retificação, conferidas no dia dela (`008`, FR-043; `060`, FR-1130).
         ato = contexto_do_ato(edital, autoridade_id, now)
+        # **A Retificação fala como o Edital que ela retifica** (227, FR-12915): recomposto na
+        # redação vigente, o consolidado mudaria frases que ato nenhum alterou.
+        redacao = item.base_snapshot.source_publication.redacao_do_documento
         pdf = render_edital_pdf(
             content,
             canonical_sha256(content),
@@ -1661,6 +1689,7 @@ def publish_retification(
             autoridade=ato.assinante,
             data_do_ato=ato.data_do_ato,
             consolidacao=_consolidacao(edital, item.base_snapshot, now, effective_at),
+            redacao=redacao,
         )
         publication = Publicacao.objects.create(
             edital=edital,
@@ -1674,7 +1703,7 @@ def publish_retification(
             published_by=actor.subject,
             # A redação com que o documento acima foi composto (069, FR-1397): a página do ato
             # de ordenação a lê para dizer a frase que esta Publicação publicou.
-            redacao_do_documento=REDACAO_VIGENTE,
+            redacao_do_documento=redacao,
             **ato.colunas,
         )
         DocumentoPublicado.objects.create(

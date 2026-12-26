@@ -35,7 +35,15 @@ def _compor_com_sorteio(client, edital, **extra):
     ).content.decode()
 
 
-def _conferir_na_composicao(client, edital, prefixo, ocorrencia, fonte="Loteria Federal"):
+def _conferir_na_composicao(
+    client,
+    edital,
+    prefixo,
+    ocorrencia,
+    fonte="Loteria Federal",
+    ocorre_em="2026-11-08T11:00:00-03:00",
+):
+    # O 6116 é o de 08/11 na contagem desde o 6114, de 01/11: a data não gera aviso (227).
     return client.get(
         reverse(URL),
         {
@@ -43,7 +51,7 @@ def _conferir_na_composicao(client, edital, prefixo, ocorrencia, fonte="Loteria 
             "prefixo": prefixo,
             f"{prefixo}-source": fonte,
             f"{prefixo}-occurrence": ocorrencia,
-            f"{prefixo}-occurrenceAt": "2026-12-06T19:00:00-03:00",
+            f"{prefixo}-occurrenceAt": ocorre_em,
         },
     )
 
@@ -107,6 +115,18 @@ def test_a_resposta_diz_a_situacao_no_lugar(client, com_etapas, caixa, ocorrenci
     corpo = resposta.content.decode()
     assert f'class="resultado-da-conferencia {classe}"' in corpo
     assert frase in corpo
+
+
+@pytest.mark.django_db
+def test_a_data_que_nao_bate_com_a_contagem_adverte(client, com_etapas, caixa):
+    """227, FR-12905: o número está certo no calendário, e o dia declarado é o de outro concurso."""
+    caixa.usar_gravacao()
+    corpo = _conferir_na_composicao(
+        client, com_etapas, "edital-draw", "6116", ocorre_em="2026-11-11T20:00:00-03:00"
+    ).content.decode()
+    assert 'class="resultado-da-conferencia adverte"' in corpo
+    assert "ainda não realizado na consulta de" in corpo
+    assert "chega-se ao 6117 em quarta-feira, 11/11/2026" in corpo
 
 
 @pytest.mark.django_db

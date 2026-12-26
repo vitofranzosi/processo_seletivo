@@ -6,6 +6,7 @@ alocação com o conteúdo vigente, sem campo, sem sincronizador e sem cópia da
 
 from uuid import UUID
 
+from processo_seletivo.comissoes.domain import funcoes
 from processo_seletivo.comissoes.domain.etapas import conteudo_vigente, etapas_vigentes
 from processo_seletivo.comissoes.models import AlocacaoEtapa, Funcao, MembroComissao
 from processo_seletivo.editais.domain.cronograma import periodo_da_etapa
@@ -108,6 +109,17 @@ def tem_presidente(processo):
     return MembroComissao.objects.filter(
         processo=processo, ativo=True, funcao=Funcao.PRESIDENTE
     ).exists()
+
+
+def situacao_da_presidencia(processo):
+    """`(tem presidente, toda a presidência suspensa)`, numa consulta, para a tela da comissão.
+
+    A primeira é a composição, que lê o vínculo; a segunda, por que ninguém dela conduz (227).
+    """
+    suspensas = list(
+        funcoes.presidencias().filter(processo=processo).values_list("acesso_suspenso", flat=True)
+    )
+    return bool(suspensas), bool(suspensas) and all(suspensas)
 
 
 def editais_alocaveis(processo):

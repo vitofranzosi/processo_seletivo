@@ -5053,9 +5053,9 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       <table>
         <thead><tr><th>Modelo</th><th>Categoria</th><th>Edital de referência</th><th>O que traz</th></tr></thead>
         <tbody>
-          <tr><td>Ingresso em curso por sorteio, sem reserva de vagas</td><td>Estudantes</td><td>58/2026</td><td>3 Perfis, 1 Etapa, 15 eventos, 7 documentos · versão 3</td></tr>
-          <tr><td>Ingresso em curso por sorteio, com reserva de vagas e heteroidentificação</td><td>Estudantes</td><td>28/2026</td><td>7 Perfis, 3 Etapas, 17 eventos, 9 documentos · versão 4</td></tr>
-          <tr><td>Chamada pública com cadastro por sorteio e documentos na convocação</td><td>Estudantes</td><td>69/2026</td><td>1 Perfil, nenhuma Etapa, 7 eventos, 9 documentos · versão 3</td></tr>
+          <tr><td>Ingresso em curso por sorteio, sem reserva de vagas</td><td>Estudantes</td><td>58/2026</td><td>3 Perfis, 1 Etapa, 15 eventos, 7 documentos · versão 4</td></tr>
+          <tr><td>Ingresso em curso por sorteio, com reserva de vagas e heteroidentificação</td><td>Estudantes</td><td>28/2026</td><td>7 Perfis, 3 Etapas, 17 eventos, 9 documentos · versão 5</td></tr>
+          <tr><td>Chamada pública com cadastro por sorteio e documentos na convocação</td><td>Estudantes</td><td>69/2026</td><td>1 Perfil, nenhuma Etapa, 7 eventos, 9 documentos · versão 4</td></tr>
           <tr><td>Ingresso em curso por análise de títulos, com reserva de vagas</td><td>Estudantes</td><td>154/2025</td><td>5 Perfis, 4 Etapas, 16 eventos, 12 documentos · versão 4</td></tr>
           <tr><td>Cadastro de reserva por títulos, com reserva de vagas por ordem de convocação</td><td>Tutores</td><td>89/2026</td><td>2 Perfis, 3 Etapas, 13 eventos, 11 documentos · versão 3</td></tr>
           <tr><td>Seleção de bolsista de pesquisa ou extensão por carta e entrevista</td><td>Bolsistas</td><td>47/2025</td><td>1 Perfil, 1 Etapa, 5 eventos, 2 documentos · versão 4</td></tr>
@@ -9587,7 +9587,7 @@ Com “Fica por último neste critério”       Com “O critério não se apli
           <tr><td><span class="rotulo-ui">Quantos progridem</span></td><td><span class="rotulo-ui">Este marco não corta</span> · <span class="rotulo-ui">Uma quantidade fixa, publicada abaixo</span> (<code>FIXED</code>) · <span class="rotulo-ui">Quantas vagas o quadro publicar no recorte</span> (<code>FROM_VACANCY_TABLE</code>)</td><td>O alvo: um número publicado (o mesmo em cada recorte do marco) ou a quantidade da linha do <a href="#quadro-de-vagas">quadro</a> daquele recorte</td></tr>
           <tr><td><span class="rotulo-ui">Alvo</span></td><td>inteiro ≥ 0, só na quantidade fixa</td><td>O número, quando fixo. Com alvo do quadro, declarar número é recusado: o alvo tem uma fonte só</td></tr>
           <tr><td><span class="rotulo-ui">Suplentes</span></td><td>inteiro ≥ 0 (por recorte)</td><td>Quantos além do alvo entram na mesma emissão. A faixa é <strong>alvo + suplentes</strong></td></tr>
-          <tr><td><span class="rotulo-ui">Empate na última posição</span></td><td><span class="rotulo-ui">Todos os empatados progridem</span> (<code>ADMITS_SURPLUS</code>) · <span class="rotulo-ui">A faixa para no alvo</span> (<code>STRICT</code>)</td><td>O que fazer quando um empate atravessa a última posição da faixa, contados os suplentes. Em <em>A faixa para no alvo</em>, o sistema não escolhe entre os empatados e <strong>não emite o corte</strong>, até que o desempate se resolva ou uma Retificação mude a resposta. <strong>Sem padrão</strong>: a ausência impede publicar. Não é perguntado em marco de sorteio, onde não há empate</td></tr>
+          <tr><td><span class="rotulo-ui">Empate na última posição</span></td><td><span class="rotulo-ui">Todos os empatados progridem</span> (<code>ADMITS_SURPLUS</code>) · <span class="rotulo-ui">O corte espera resolver o empate</span> (<code>STRICT</code>)</td><td>O que fazer quando um empate atravessa a última posição da faixa, contados os suplentes. Em <em>O corte espera resolver o empate</em>, o sistema não escolhe entre os empatados e <strong>não emite o corte</strong>, até que o desempate se resolva ou uma Retificação mude a resposta. <strong>Sem padrão</strong>: a ausência impede publicar. Não é perguntado em marco de sorteio, onde não há empate</td></tr>
           <tr><td><span class="rotulo-ui">Etapa que o corte alimenta</span></td><td><span class="rotulo-ui">Não governa Etapa alguma</span> (<code>NONE</code>) ou uma Etapa</td><td>Qual Etapa só a faixa pode fazer. “Nenhuma” precisa ser afirmada — e ainda assim há faixa, e há convocação</td></tr>
           <tr><td><span class="rotulo-ui">Faixa seguinte</span></td><td><span class="rotulo-ui">Admite continuar além da faixa publicada</span> (<code>ALLOWED</code>) · <span class="rotulo-ui">Não admite: a faixa é o que foi publicado</span> (<code>NONE</code>)</td><td>Se, faltando gente, a faixa pode avançar por um novo ato</td></tr>
         </tbody>
@@ -9628,7 +9628,7 @@ Sem empate na fronteira, 60 classificados:
 Com três empatados na posição 41 (a seguinte é a 44):
   a 42ª pessoa cai dentro do empate
   Todos os empatados progridem → 43 progridem; só o terceiro recebe “Excedente por empate”
-  A faixa para no alvo         → a emissão INTEIRA é recusada:
+  O corte espera resolver o empate → a emissão INTEIRA é recusada:
     “O empate na posição 41, com 3 participantes, atravessa a última posição da
      faixa, e este Edital publicou alvo estrito: o sistema não escolhe entre
      empatados. O caminho é julgar o desempate ou retificar o desfecho declarado
@@ -9644,13 +9644,6 @@ Empate na posição 32 (fronteira do alvo) não interessa ao corte:
         saídas reais são duas, ambas por <a href="#retificacao">Retificação</a>: trocar o desfecho do
         empate (que é retificável) ou acrescentar um critério de desempate. Se o empate for verdadeiro —
         mesmas notas, mesmos fatos —, só a primeira resolve. <span class="selo selo-lacun">Lacuna</span>
-      </p>
-    </div>
-    <div class="aviso aviso-lacuna"><span class="titulo">Lacuna de texto: “A faixa para no alvo”</span>
-      <p>
-        O rótulo sugere que a faixa pararia no alvo. O que acontece é outra coisa: havendo empate na
-        última posição da faixa (alvo <em>+ suplentes</em>), a emissão é <strong>recusada</strong>. O
-        mesmo rótulo aparece na Retificação e no histórico do corte.
       </p>
     </div>
 
@@ -18539,7 +18532,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
         <tr><td><strong>O e-mail de que há resultado da convocação</strong> (156)</td><td>Ligar em produção (<code>AVISOS_DE_DESFECHO</code>), com o aceite do risco por escrito, ou esperar a validação institucional?</td><td>Está pronto e desligado em produção. Sem ele, a pessoa só descobre o resultado se entrar no portal. Ver <a href="#aviso-do-desfecho">o aviso do desfecho</a></td></tr>
         <tr><td><strong>O papel Comunicação</strong> (111, P-1 e P-7)</td><td>O papel fica com esse nome, e a pessoa precisa ver o kit de mais de uma unidade?</td><td>Respostas do usuário antes de atribuí-lo. A leitura do que não foi publicado, que também o segurava, fechou com a <a href="#leitura-do-nao-publicado">112</a></td></tr>
         <tr><td><strong>D-015 da 155</strong></td><td>A reversão por saldo quando a lista reservada está vazia</td><td>Aberta; a lista vazia (FR-6328 a FR-6333) espera a decisão</td></tr>
-        <tr><td><strong>Prévia da classificação</strong> (094)</td><td>As cinco perguntas — o rótulo de <em>“A faixa para no alvo”</em>, o referente de <em>“esse número”</em> no documento, a fronteira das vagas, suplentes × cadastro de reserva e o termo <em>“avançar”</em> — e a reversão por esgotamento, hoje <em>“comportamento atual, pendente”</em></td><td>Respostas do usuário</td></tr>
+        <tr><td><strong>Prévia da classificação</strong> (094)</td><td>Três perguntas (o rótulo e a frase do empate foram decididos em 26/12, na 227) — a fronteira das vagas, suplentes × cadastro de reserva e o termo <em>“avançar”</em> — e a reversão por esgotamento, hoje <em>“comportamento atual, pendente”</em></td><td>Respostas do usuário</td></tr>
         <tr><td><strong>Sorteio e relatórios</strong></td><td>O botão <span class="rotulo-ui">Realizar o sorteio</span> deve sumir diante de relação condenada? A leitura dos relatórios pelo Auditor, um papel de Direção e o consolidado para a presidência? O relatório consolidado precisa de autorização de produção, embora esteja na <code>main</code>?</td><td>Não decididas (099, 100; <code>sorteio.html</code> diz <em>“não foi decidido”</em>)</td></tr>
         <tr><td><strong>Retificação</strong> (103)</td><td>Quem <em>“elaborou”</em> a Retificação, para a segregação (AUD-RET-05)?</td><td>Decisão do usuário</td></tr>
         <tr><td><strong>Gestão de acessos</strong> (108, 109, 110)</td><td>Quem audita o nível institucional, as sessões na trilha, o Gestor lendo a <a href="#trilha-da-unidade">trilha da unidade</a>, sete perguntas de governança da 109, cinco da 110, um papel de Direção e a segregação mais estrita (emenda à FR-021)</td><td>Decisão do usuário e da equipe</td></tr>

@@ -2,7 +2,12 @@
 
 **Encontrado em**: 13/09/2026, ao desenhar a spec 026 (contrato de mutabilidade normativa).
 
-**Estado**: registro. **Não é prioridade**, e não deve ser derivado automaticamente em spec
+**Estado**: **resolvido** em 26/12/2026 (227, FR-12925), por uma forma da segunda saída abaixo: o sistema
+deixou de guardar os dois campos. As duas chaves continuam no conteúdo publicado, sempre vazias, para não
+abrir degrau; a API recusa valor nelas; e o que já foi publicado não muda. O texto a seguir é o registro
+como foi escrito.
+
+**Estado no registro**: **Não é prioridade**, e não deve ser derivado automaticamente em spec
 seguinte — o princípio VI da Constituição é explícito: *"Limites registrados são insumo de
 priorização, nunca a priorização em si."*
 

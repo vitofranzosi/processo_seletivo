@@ -255,14 +255,154 @@ def test_a_mudanca_desfeita_desfaz_a_marca(com_contas):
     assert com_contas.situacoes() == {"ana": app.AVISADA, "bruno": app.AVISADA}
 
 
-def test_quem_ficou_sem_entrevista_depois_do_aviso_e_nomeado(com_contas):
+# --- quem foi avisado e ficou sem entrevista (227, FR-12920) --------------------------------------
+
+
+@pytest.fixture
+def ana_avisada(com_contas):
     com_contas.avisar()
     despachar()
-    for inscricao in com_contas.banca1:
-        com_contas.trocar(inscricao, "ana", "carla")
-    pessoa = com_contas.pessoa("ana")
-    assert (pessoa.situacao, pessoa.fora) == (app.SEM_ENTREVISTA, True)
+    return com_contas
+
+
+def _tirar_tudo(cena, inscricoes=None):
+    for inscricao in inscricoes or cena.banca1:
+        cena.trocar(inscricao, "ana", "carla")
+
+
+def _para_a_ana():
+    antes = len(mail.outbox)
+    despachar()
+    return [m for m in mail.outbox[antes:] if m.to == ["ana@exemplo.test"]]
+
+
+def _retirar(modelo, **quem):
+    modelo.objects.filter(**quem).update(
+        ativo=False, inativado_em=timezone.now(), inativado_por="teste"
+    )
+
+
+def test_quem_ficou_sem_entrevista_recebe_uma_vez_e_volta_a_receber_se_voltar_a_ter(ana_avisada):
+    cena = ana_avisada
+    _tirar_tudo(cena)
+    pessoa = cena.pessoa("ana")
+    assert (pessoa.situacao, pessoa.recebe, pessoa.fora) == (app.SEM_ENTREVISTA, True, False)
     assert "dizia que tinha" in pessoa.frase
+
+    assert cena.avisar() == 2, "a Ana, e a Carla, que ficou com as entrevistas"
+    (mensagem,) = _para_a_ana()
+    assert mensagem.subject.startswith("Você não tem mais entrevistas: ")
+    assert "Desconsidere a programação do aviso de 22/11/2026." in mensagem.body
+    assert LINK not in mensagem.body, "quem saiu da Etapa não abriria a programação"
+
+    pessoa = cena.pessoa("ana")
+    assert (pessoa.situacao, pessoa.recebe) == (app.AVISADA, False)
+    assert "não tem mais entrevista nesta Etapa" in pessoa.frase
+
+    cena.trocar(cena.banca1[0], "carla", "ana")
+    assert cena.situacoes()["ana"] == app.MUDOU
+    cena.avisar()
+    (mensagem,) = _para_a_ana()
+    assert "Agora: 1 entrevista" in mensagem.body
+
+
+def _as(hora, minuto):
+    return timezone.datetime(2026, 11, 23, hora, minuto, tzinfo=leitura.zona())
+
+
+def _da_ana(cena, agora):
+    pessoas = app.situacao(cena.edital, cena.etapa, agora=agora)
+    return next(p.situacao for p in pessoas if p.subject == "ana")
+
+
+def test_as_entrevistas_do_aviso_que_ja_aconteceram_nao_se_desdizem(ana_avisada):
+    """O que vale é o horário que o aviso dizia, e não o de uma remarcação posterior a ele."""
+    ana_avisada.remarcar(ana_avisada.banca1[0])
+    _tirar_tudo(ana_avisada)
+    assert _da_ana(ana_avisada, _as(8, 40)) == app.SEM_ENTREVISTA
+    assert _da_ana(ana_avisada, _as(8, 58)) == app.JA_ACONTECEU
+
+
+def test_quem_ja_fez_uma_e_perdeu_as_seguintes_tambem_recebe(ana_avisada):
+    """FR-12920: sem nenhuma **ainda por acontecer**, e não sem nenhuma."""
+    _tirar_tudo(ana_avisada, ana_avisada.banca1[1:])
+    assert _da_ana(ana_avisada, _as(8, 5)) == app.MUDOU
+    assert _da_ana(ana_avisada, _as(8, 12)) == app.SEM_ENTREVISTA
+
+
+def test_quem_ja_leu_que_nao_tem_mais_nao_recebe_de_novo_ao_voltar_so_com_a_feita(ana_avisada):
+    """Saiu da Etapa, foi avisada, e voltou só com a entrevista que já aconteceu."""
+    alocacao = AlocacaoEtapa.objects.get(membro=ana_avisada.membros["ana"], ativo=True)
+    _retirar(AlocacaoEtapa, pk=alocacao.pk)
+    ana_avisada.avisar()
+    (mensagem,) = _para_a_ana()
+    assert mensagem.subject.startswith("Você não tem mais entrevistas")
+
+    _tirar_tudo(ana_avisada, ana_avisada.banca1[1:])
+    AlocacaoEtapa.objects.filter(pk=alocacao.pk).update(
+        ativo=True, inativado_em=None, inativado_por=""
+    )
+    assert _da_ana(ana_avisada, _as(8, 12)) == app.JA_ACONTECEU
+
+
+@pytest.mark.parametrize("saiu_de", ["Etapa", "comissão"])
+def test_quem_saiu_da_etapa_ou_da_comissao_tambem_recebe(ana_avisada, saiu_de):
+    ana = ana_avisada.membros["ana"]
+    if saiu_de == "Etapa":
+        _retirar(AlocacaoEtapa, membro=ana)
+    else:
+        _retirar(type(ana), pk=ana.pk)
+    pessoa = ana_avisada.pessoa("ana")
+    assert pessoa.situacao == app.SEM_ENTREVISTA
+    da_etapa = "Saiu da Etapa, e o aviso de 22/11 dizia que tinha entrevista. Distribua as"
+    assert (da_etapa in pessoa.frase) == (saiu_de == "Etapa")
+    ana_avisada.avisar()
+    (mensagem,) = _para_a_ana()
+    assert mensagem.subject.startswith("Você não tem mais entrevistas")
+    assert ana_avisada.situacoes()["ana"] == app.AVISADA
+
+
+@pytest.mark.parametrize(
+    ("conta_dela", "situacao", "motivo"),
+    [
+        ({"is_active": False}, app.SUSPENSA, "Acesso ao GPS suspenso"),
+        ({"email": ""}, app.SEM_EMAIL, "Sem e-mail no GPS"),
+    ],
+)
+def test_sem_email_ou_suspensa_fica_fora_com_o_motivo(ana_avisada, conta_dela, situacao, motivo):
+    _tirar_tudo(ana_avisada)
+    get_user_model().objects.filter(username="ana").update(**conta_dela)
+    pessoa = ana_avisada.pessoa("ana")
+    assert (pessoa.situacao, pessoa.recebe, pessoa.fora) == (situacao, False, True)
+    assert "dizia que tinha" in pessoa.frase and motivo in pessoa.frase
+    assert "istribua" not in pessoa.frase, "não há entrevista a distribuir"
+
+
+def test_o_aviso_antigo_nao_chega_depois_do_que_o_desdiz(so_a_ana, settings):
+    """O primeiro chegou; o da mudança ficou para retentativa; ela perdeu todas."""
+    settings.AVISOS_INTERVALOS_DE_RETENTATIVA = [0]
+    so_a_ana.avisar()
+    despachar()
+    so_a_ana.remarcar(so_a_ana.banca1[0])
+    so_a_ana.avisar()
+    _com_o_correio(settings, *[recusa(451)] * 9)
+    _retirar(Atribuicao, membro=so_a_ana.membros["ana"])
+    so_a_ana.avisar()
+    usar(settings)
+
+    (mensagem,) = _para_a_ana()
+
+    assert mensagem.subject.startswith("Você não tem mais entrevistas")
+    assert not _para_a_ana()
+    assert "há um aviso mais novo" in InterrupcaoDoAviso.objects.get().motivo
+
+
+def test_a_entrevista_que_voltou_interrompe_o_aviso_na_fila(ana_avisada):
+    _tirar_tudo(ana_avisada)
+    ana_avisada.avisar()
+    ana_avisada.trocar(ana_avisada.banca1[0], "carla", "ana")
+    assert not _para_a_ana()
+    assert ana_avisada.situacoes()["ana"] == app.MUDOU
 
 
 # --- o que não saiu -------------------------------------------------------------------------------
@@ -402,14 +542,12 @@ def entregue_e_depois_recusado(so_a_ana, settings):
     return so_a_ana
 
 
-def test_quem_recebeu_antes_e_ficou_sem_entrevista_continua_nomeado(entregue_e_depois_recusado):
+def test_quem_recebeu_antes_e_ficou_sem_entrevista_recebe_o_aviso_disso(entregue_e_depois_recusado):
     cena = entregue_e_depois_recusado
     Atribuicao.objects.filter(membro=cena.membros["ana"]).update(
         ativo=False, inativado_em=timezone.now(), inativado_por="teste"
     )
-    pessoa = cena.pessoa("ana")
-    assert pessoa.situacao == app.SEM_ENTREVISTA
-    assert "Fale com a pessoa" in pessoa.frase
+    assert cena.situacoes()["ana"] == app.SEM_ENTREVISTA
 
 
 def test_a_mudanca_seguinte_se_mede_do_aviso_que_chegou(entregue_e_depois_recusado):
