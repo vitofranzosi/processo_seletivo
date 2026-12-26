@@ -239,6 +239,26 @@ def test_a_mesa_decisoria_mostra_os_rotulos_e_nao_o_campo_de_nota(
 
     assert 'name="sentido"' in corpo and ">Deferido<" in corpo and ">Indeferido<" in corpo
     assert 'id="pontuacao"' not in corpo
+    assert "não defere nem indefere" not in corpo, "ali quem decide é a conclusão"
+
+
+@pytest.mark.django_db
+@pytest.mark.integration
+def test_a_mesa_pontuada_diz_que_o_parecer_nao_decide(
+    client, seletor_ligado, gestor, edital_a, etapa_a1, joao
+):
+    """225, FR-12719: no Edital 101/2026, "Indeferido" no parecer parecia uma decisão."""
+    inscricao = inscrever(edital_a, 1)[0]
+    distribuir_para(gestor, edital_a, etapa_a1, joao, [inscricao])
+    identificar(client, "joao", [])
+
+    corpo = client.get(
+        reverse("interface:mesa-inscricao", args=[edital_a.id, etapa_a1, inscricao.id])
+    ).content.decode()
+
+    ajuda = corpo[corpo.index('id="ajuda-parecer"') :]
+    ajuda = ajuda[: ajuda.index("</span>")]
+    assert "O parecer não defere nem indefere: quem decide é a nota" in ajuda
 
 
 @pytest.mark.django_db

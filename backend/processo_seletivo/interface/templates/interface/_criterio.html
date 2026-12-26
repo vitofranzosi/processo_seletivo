@@ -36,9 +36,13 @@
           {% endfor %}
         </optgroup>
         <optgroup label="Fato declarado">
-          {% for fato in fatos_declarados %}
+          {% comment %}
+          Só os fatos do Perfil deste marco (225, FR-12718): o de outro Perfil era oferecido, e a
+          publicação o recusava. O já escolhido fica à vista, para que se possa trocá-lo.
+          {% endcomment %}
+          {% for fato in fatos_declarados %}{% if fato.perfil == indice or criterio.target == fato.id %}
           <option value="{{ fato.id }}" {% if criterio.target == fato.id %}selected{% endif %}>{{ fato.rotulo }}</option>
-          {% endfor %}
+          {% endif %}{% endfor %}
         </optgroup>
       </select>
       <span class="ajuda">Escolha coerente com o critério: pontuação aponta Etapa, valor aponta

@@ -1341,10 +1341,14 @@ def _ampla_por_declarar(perfil, *, base) -> list[ValidationFinding]:
         ValidationFinding(
             Severity.WARNING,
             "general_competition_modality_undeclared",
-            f"O Perfil '{rotulo}' declara {len(declaradas)} Modalidade(s) e não declara qual "
-            "delas é a da ampla concorrência. Enquanto não declarar, todas contam como lista "
-            "reservada e o quadro precisa de linha para cada uma — inclusive para a que serve de "
-            "ampla concorrência, cuja quantidade mora na linha geral.",
+            # **Conferência, e não falta** (225, FR-12718). A frase dizia que o Perfil "não declara
+            # qual delas é" a da ampla, e a Revisão, ao lado, "nenhuma Modalidade — a ampla
+            # concorrência é só a linha geral do quadro". "Nenhuma" é resposta certa, e o rascunho
+            # não a distingue do campo intocado: a frase precisa servir aos dois.
+            f"O Perfil '{rotulo}' declara {len(declaradas)} Modalidade(s), e nenhuma está apontada "
+            "como a da ampla concorrência: todas contam como lista reservada, cada uma com a sua "
+            "linha no quadro, e a ampla é só a linha geral. Se é isso, não há o que fazer. Se uma "
+            "delas é a da ampla concorrência, aponte-a na etapa Perfis.",
             f"{base}/generalCompetitionModalityId",
         )
     ]
