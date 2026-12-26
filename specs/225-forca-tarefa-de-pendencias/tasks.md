@@ -14,7 +14,7 @@ Um só lugar: frente, situação, decisões tomadas por delegação e verificaç
 | H — `179`, aviso ao avaliador | 2, depois da E | à espera |
 | I — `123`, UX da Retificação | 2, depois da D | à espera |
 | J — `155`, destinação da vaga | 2, depois da E e da G | à espera |
-| K — cenário com Requerimento | 2 | em execução |
+| K — cenário com Requerimento | 2 | integrada; C26, percorrido no portal, na gestão e no setor |
 
 ## Decisões tomadas por delegação
 
