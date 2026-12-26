@@ -241,7 +241,10 @@ def causas_de_obsolescencia(apuracao, *, at=None):
         causas.append(
             {
                 "causa": nomes.CAUSA_MOVIMENTO_POSTERIOR,
-                "descricao": "Um movimento de vaga alcançou este recorte depois desta apuração.",
+                "descricao": (
+                    "Uma vaga passou de uma lista a outra depois desta apuração, e isso muda "
+                    "o que este recorte conta."
+                ),
             }
         )
     # **Uma consulta para as três portas** (155, FR-6326): o efeito, o acréscimo e a declaração de
@@ -674,12 +677,14 @@ def _movimentos_que_alcancam(*, edital, perfil, marco, lista):
     candidatos = _movimentos_do_marco(edital=edital, perfil=perfil, marco=marco).order_by(
         "registrado_em", "id"
     )
-    return [
-        m
-        for m in candidatos
-        if calculo.mesma_lista(m.origem_lista_id, lista)
-        or calculo.mesma_lista(m.destino_lista_id, lista)
-    ]
+    return [m for m in candidatos if alcanca(m, lista)]
+
+
+def alcanca(movimento, lista):
+    """Se o movimento cede ou recebe vaga nesta lista; `None` é a ampla."""
+    return calculo.mesma_lista(movimento.origem_lista_id, lista) or calculo.mesma_lista(
+        movimento.destino_lista_id, lista
+    )
 
 
 def _quadro_retificado(apuracao, *, at=None):
@@ -703,21 +708,36 @@ def _quadro_retificado(apuracao, *, at=None):
 
 
 def _movimento_posterior(apuracao):
-    """Movimento que alcança o recorte e é mais novo que a apuração vigente.
+    """Movimento que muda o que o recorte conta, e que a apuração vigente não leu.
 
     A comparação é por **id congelado**, e não por instante: o movimento nasce na mesma transação da
     apuração da origem, e comparar horários faria o próprio movimento da origem parecer posterior a
     ela mesma.
+
+    **Na reservada, também o movimento que só alcança a ampla** (155, achado da revisão de
+    26/12/2026). A vaga que outra cota manda à ampla pode fazer titular dela quem ocupa esta lista:
+    a pessoa passava a contar nas duas, a apuração daqui seguia vigente com zero a ocupar, e o
+    próximo da cota nunca era chamado. É o que `acrescimosDaAmplaLidos` já faz com a vaga acrescida
+    (184). A apuração anterior à chave não a tem: para ela, posterior é o registrado depois de ela
+    ser emitida, como nos efeitos da ampla.
     """
-    lidos = {str(i) for i in (apuracao.universo or {}).get("movimentosLidos") or []}
-    alcancam = _movimentos_do_marco(
+    universo = apuracao.universo or {}
+    lidos = {str(i) for i in universo.get("movimentosLidos") or []}
+    da_ampla = universo.get("movimentosDaAmplaLidos")
+    if da_ampla is not None:
+        lidos |= {str(i) for i in da_ampla}
+    for movimento in _movimentos_do_marco(
         edital=apuracao.edital_id, perfil=apuracao.perfil_id, marco=apuracao.marco_id
-    )
-    for movimento in alcancam:
-        toca = calculo.mesma_lista(
-            movimento.origem_lista_id, apuracao.lista_id
-        ) or calculo.mesma_lista(movimento.destino_lista_id, apuracao.lista_id)
-        if toca and str(movimento.id) not in lidos:
+    ):
+        if str(movimento.id) in lidos:
+            continue
+        if alcanca(movimento, apuracao.lista_id):
+            return True
+        if (
+            apuracao.lista_id is not None
+            and alcanca(movimento, None)
+            and (da_ampla is not None or movimento.registrado_em > apuracao.emitida_em)
+        ):
             return True
     return False
 

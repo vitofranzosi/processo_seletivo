@@ -68,7 +68,7 @@ def desfazer(movimento, quando):
     )
 
 
-def declarar(edital, versao, quando):
+def declarar(edital, versao, quando, publico=True):
     return VagaNaoPreenchida.objects.create(
         edital=edital,
         perfil_id=PROFILE_ID,
@@ -77,6 +77,7 @@ def declarar(edital, versao, quando):
         especie=nomes.NAO_PREENCHIDA_DECLARACAO,
         quantidade=1,
         fundamento=FUNDAMENTO_DA_DECLARACAO,
+        fundamento_publico=publico,
         versao=versao,
         registrado_por="maria",
         registrado_em=quando,
@@ -173,6 +174,17 @@ def test_o_custo_nao_cresce_com_os_atos(certame):
         assert len(destinacoes_publicas(edital)) == 8
 
     assert len(consultas) == 2
+
+
+def test_o_texto_escrito_sem_o_aviso_nao_vai_a_publico(client, certame):
+    """As declarações anteriores à segunda entrega: só o fato, e não o que a comissão escreveu."""
+    edital = certame["edital"]
+    declarar(edital, effective_version(edital_id=edital.id), timezone.now(), publico=False)
+
+    lida = secao(pagina(client, certame))
+
+    assert "foi declarada não preenchida em " in lida
+    assert FUNDAMENTO_DA_DECLARACAO not in lida
 
 
 def test_sem_ato_a_secao_nao_aparece(client, certame):

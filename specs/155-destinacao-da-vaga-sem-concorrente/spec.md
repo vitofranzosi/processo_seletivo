@@ -55,6 +55,18 @@ dezembro. A redação de *Esta entrega*, abaixo, fica como registro da primeira.
 - a página pública da seleção e o relatório (FR-6337 a FR-6339), e as prévias (FR-6343). Do desfazimento, a
   página pública diz a data e a quantidade, e não o motivo: é texto interno de quem corrige.
 
+**Corrigido na revisão de 26/12/2026:**
+- a vaga que uma cota manda à ampla pode fazer titular de lá quem ocupava outra cota. A apuração das outras
+  reservadas passa a ficar obsoleta (`movimentosDaAmplaLidos`), o ato confere a conta de agora antes de
+  decidir, e a pessoa chamada na cota que a vaga abriu também impede o desfazimento;
+- o desfecho que devolveria a pessoa à lista cuja vaga já foi destinada é recusado: primeiro se desfaz a
+  destinação; se ela não se desfaz mais, a recusa diz por quê, e a decisão é administrativa;
+- a lista de sorteio cujos inscritos foram todos eliminados até a Etapa de habilitação é lista sem quem
+  concorra, e o prazo contra a eliminação impede o ato enquanto corre;
+- o quadro retificado sobre vaga já destinada é avisado na Retificação, e a apuração que passaria das vagas
+  manda desfazer a destinação;
+- o texto das declarações anteriores a esta entrega não vai a público: só o fato.
+
 **Não entra, e por quê:**
 - **a condição do saldo** (FR-6305) e **a passagem entre cotas** (FR-6317 a FR-6319, UX-603): dependem do
   usuário. Por isso a lista de sorteio sem ninguém, sob a reversão por saldo, continua sem ato, e a tela diz

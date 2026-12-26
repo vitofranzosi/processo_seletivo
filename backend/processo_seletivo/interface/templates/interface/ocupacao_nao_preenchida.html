@@ -31,7 +31,7 @@ efetivas e a quantidade publicada ficam como estao (D-003).
 <dl class="meta">
   <dt>Lista</dt><dd>{{ rotulo }}</dd>
   <dt>Quantidade</dt><dd>{{ previa.quantidade|contagem:"vaga,vagas" }}</dd>
-  <dt>Por que ninguém a ocupa</dt><dd>{% if previa.apuracao %}ninguém mais na ordem de {{ rotulo }} pode ocupá-la{% else %}ninguém concorreu por {{ rotulo }}, como a relação da ampla concorrência congelada comprova{% endif %}</dd>
+  <dt>Por que ninguém a ocupa</dt><dd>{% if previa.apuracao %}ninguém mais na ordem de {{ rotulo }} pode ocupá-la{% else %}ninguém concorre por {{ rotulo }}, como a relação da ampla concorrência congelada comprova{% endif %}</dd>
   <dt>O que o Edital declara</dt><dd>{% if lista_id %}nada sobre a vaga reservada não preenchida{% else %}a ampla concorrência não tem para onde levar a vaga{% endif %}</dd>
   <dt>Versão do Edital lida</dt><dd>a vigente desde {{ previa.versao.valid_from|date:"d/m/Y H:i" }}</dd>
 </dl>
@@ -130,7 +130,7 @@ conferencia do acrescimo (097).
   <dt>De</dt><dd>{{ rotulo }}</dd>
   <dt>Para</dt><dd>a ampla concorrência deste Perfil</dd>
   <dt>Quantidade</dt><dd>{{ previa.quantidade|contagem:"vaga,vagas" }}</dd>
-  <dt>Gatilho declarado</dt><dd>por esgotamento: {% if previa.apuracao %}ninguém mais na ordem de {{ rotulo }} pode ocupar a vaga{% else %}ninguém concorreu por {{ rotulo }}, como a relação da ampla concorrência congelada comprova{% endif %}</dd>
+  <dt>Gatilho declarado</dt><dd>por esgotamento: {% if previa.apuracao %}ninguém mais na ordem de {{ rotulo }} pode ocupar a vaga{% else %}ninguém concorre por {{ rotulo }}, como a relação da ampla concorrência congelada comprova{% endif %}</dd>
   <dt>O que o Edital declara</dt><dd>«{{ previa.frase }}»</dd>
   <dt>Versão do Edital lida</dt><dd>a vigente desde {{ previa.versao.valid_from|date:"d/m/Y H:i" }}</dd>
 </dl>
@@ -149,7 +149,7 @@ nao e o caminho, e o que se corrige e a declaracao, por Retificacao.
 {% endcomment %}
 <p class="nota">Se o Edital manda a vaga passar antes por outras cotas, o caminho não é este: é retificar a declaração da reversão{% if pode_retificar %} — <a href="{% url 'interface:retificar' edital.id %}">abrir a Retificação deste Edital</a>{% else %}, por quem elabora Retificações{% endif %}.</p>
 
-<p class="imutavel">A destinação não se apaga. Se estiver errada, desfaça-a por outro ato, com motivo.</p>
+<p class="imutavel">A destinação e o que o Edital declara aparecem na página pública da seleção. A destinação não se apaga. Se estiver errada, desfaça-a por outro ato, com motivo.</p>
 
 <form method="post" action="{% url 'interface:destinar-vaga' edital.id marco_id %}" class="confirmar">
   {% csrf_token %}

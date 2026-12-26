@@ -223,6 +223,13 @@ def _apurar(*, actor, edital, perfil, marco, lista, motivo, now, movimento_admit
     # que ele não a ocupou.
     # **E os acréscimos da ampla que essa conta leu, congelados** (184, T-006): a reservada fica
     # obsoleta quando a ampla recebe vaga depois dela, e a reprodução sabe o que ela considerou.
+    # **E os movimentos da ampla, pela mesma razão** (155): a vaga que outra cota mandou para lá
+    # muda quem ocupa por ela.
+    movimentos_da_ampla = (
+        selectors._movimentos_que_alcancam(edital=edital, perfil=perfil, marco=marco, lista=None)
+        if lista is not None
+        else []
+    )
     acrescimos_da_ampla = (
         selectors.acrescimos_da_ampla(edital=edital, perfil_id=perfil, marco_id=marco)
         if lista is not None
@@ -349,6 +356,7 @@ def _apurar(*, actor, edital, perfil, marco, lista, motivo, now, movimento_admit
             "acrescimosLidos": [str(a.id) for a in acrescimos],
             **(
                 {
+                    "movimentosDaAmplaLidos": [str(m.id) for m in movimentos_da_ampla],
                     "acrescimosDaAmplaLidos": [str(a.id) for a in acrescimos_da_ampla],
                     "efeitosDaAmplaLidos": [str(e.id) for e in efeitos_da_ampla],
                 }
@@ -388,6 +396,18 @@ def conferir_limite(*, efetivas, ocupadas, nao_preenchidas):
     declaração na conta seria desfazê-la sem ato —, e a recusa diz o caminho: desfazer a
     declaração, com motivo, antes de apurar de novo.
     """
+    if int(efetivas) < 0:
+        # **Aqui o que sobra é vaga cedida, e não declaração**: o quadro foi retificado para menos
+        # depois de a lista mandar a vaga à ampla. A frase de baixo mandava desfazer uma declaração
+        # de não preenchida que não existe.
+        raise DomainError(
+            nomes.CEDIDAS_ALEM_DAS_VAGAS,
+            "O quadro em vigor publica menos vagas nesta lista do que as que ela já cedeu à ampla "
+            "concorrência. Desfaça a destinação, com motivo, antes de apurar de novo; se quem "
+            "cedeu a vaga foi a apuração, pela reversão da quantidade não preenchida, o caminho é "
+            "retificar o quadro.",
+            409,
+        )
     if int(ocupadas) + int(nao_preenchidas) > int(efetivas):
         raise DomainError(
             nomes.NAO_PREENCHIDAS_ALEM_DAS_VAGAS,
