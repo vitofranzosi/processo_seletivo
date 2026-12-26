@@ -1,6 +1,6 @@
 # Decisões que dependem do usuário
 
-26/12/2026. **As decisões 1, 2, 3 e 17 foram aprovadas pelo usuário no mesmo dia**, pelas recomendações, e estão implementadas. O resto não foi implementado. Em cada linha, a recomendação e o que muda com cada escolha.
+26/12/2026. **As decisões 1, 2, 3 e 17 foram aprovadas pelo usuário no mesmo dia**, pelas recomendações, e estão implementadas; a 28 também, e está em implementação na [`226`](../226-verificacao-de-quem-o-corte-alcancou/spec.md). O resto não foi implementado. Em cada linha, a recomendação e o que muda com cada escolha.
 
 ## Bloco 1 — Só dependem de um "sim" (as specs já estão escritas)
 
