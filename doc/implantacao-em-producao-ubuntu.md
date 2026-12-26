@@ -1693,8 +1693,8 @@ CONF
 ### 14.3 Páginas de erro do proxy
 
 Só os erros que o **nginx** gera: 502 e 504 quando a aplicação não responde, e 503 na manutenção.
-Os erros da aplicação passam intactos, porque `proxy_intercept_errors` fica desligado. Isso inclui o
-503 de `/gestao/identificar`, que explica a falta de um método de entrada.
+Os erros da aplicação passam intactos, porque `proxy_intercept_errors` fica desligado: o erro interno
+tem página própria (`shared/templates/500.html`). Isso inclui o 503 de `/gestao/identificar`, que explica a falta de um método de entrada.
 
 ```bash
 sudo tee /var/www/processoseletivo/_erro/indisponivel.html >/dev/null <<'HTML'
@@ -2563,7 +2563,7 @@ importância de definir a retenção dele.
 | Camada | O que cobre | Por quê |
 |---|---|---|
 | **Externa** (obrigatória): monitor institucional (Zabbix, Nagios…) ou serviço de uptime, de **fora** da VM | `https://<DOMINIO>/health` a cada 1–5 min; validade do certificado; e, depois da primeira verificação, `https://<DOMINIO>/diagnostico` | uma VM parada não avisa que parou, e um correio parado não envia o próprio alerta |
-| **Local**: `ps-verificar` a cada 5 min, com alerta por e-mail | serviços, readiness, disco, memória, carga, certificado, idade do backup, NTP, e o diagnóstico do ambiente | é o que só se vê de dentro |
+| **Local**: `ps-verificar` a cada 5 min, com alerta por e-mail | serviços, readiness, disco, memória, carga, certificado, idade do backup, NTP, respostas 5xx, e o diagnóstico do ambiente | é o que só se vê de dentro |
 | **Aplicação** | `/readiness` (banco e migrations), `/diagnostico` (o veredito da última verificação), journal | `shared/api/operacional.py`, e o diagnóstico do ambiente (`222`) |
 
 **O monitor externo consulta dois endereços, e eles respondem a perguntas diferentes.**
@@ -2628,7 +2628,11 @@ esperado.
 - memória disponível de pelo menos 10%, e a carga média;
 - o certificado em uso, com pelo menos 21 dias de validade;
 - o último backup concluído há no máximo 26 horas;
-- o relógio sincronizado.
+- o relógio sincronizado;
+- **os erros internos** (`225`): as respostas 5xx no registro de acesso do nginx desde a verificação
+  anterior. O alerta diz quantas foram, o status e o `rid` da última, e nunca o endereço nem o
+  conteúdo da exceção: com o `rid`, a §20.3 leva à linha do journal. O 503 não conta: é a manutenção,
+  o `/diagnostico` e a entrada indisponível, que têm alerta próprio.
 
 **O que ele grava para a aplicação ler** (`222`), no diretório das evidências (§10.2), por meio do
 [`ps-gravar-evidencia`](../implantacao/sbin/ps-gravar-evidencia):
@@ -2661,13 +2665,13 @@ segue o código de saída:
   responder — uma release sem o comando, settings recusadas, um argumento que ele não aceita —, e
   não um ambiente sem evidência nem comprometido.
 - **A memória entre execuções** fica em `/var/lib/processoseletivo/ps-verificar.estado`: o último
-  código e o instante do primeiro `1`, que volta a zero quando o veredito volta a `0`. Apagar o
-  arquivo recomeça a contagem.
+  código, o instante do primeiro `1`, que volta a zero quando o veredito volta a `0`, e até onde o
+  registro de acesso foi lido em busca de erros. Apagar o arquivo recomeça a contagem.
 
 ```bash
 sudo ps-verificar; echo "código de saída: $?"               # "ok" e 0, ou as linhas PROBLEMA e 1
 sudo cat /var/lib/processoseletivo/evidencias/certificado   # obtida_em · responsavel · valida_ate
-sudo cat /var/lib/processoseletivo/ps-verificar.estado      # ultimo_codigo= · nao_comprovado_desde=
+sudo cat /var/lib/processoseletivo/ps-verificar.estado      # ultimo_codigo= · nao_comprovado_desde= · erros_lidos_ate=
 ```
 
 Um problema persistente gera um e-mail a cada 5 minutos, de propósito, até ser tratado.

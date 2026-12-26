@@ -370,3 +370,60 @@ def test_o_registro_do_ensaio_recusado_nao_deixa_arquivo(tmp_path, argumentos):
 
     assert resultado.returncode != 0
     assert list(tmp_path.iterdir()) == []
+
+
+# ---- O alerta de erro interno (225, FR-12701) --------------------------------------------------
+
+
+def _erros_internos(tmp_path, linhas):
+    """O `awk` do `ps-verificar`, tirado do script: o resto dele só roda num servidor."""
+    texto = (SBIN / "ps-verificar").read_text(encoding="utf-8")
+    programa = re.search(r"awk -v desde=.*? '\n(.*?)'\)", texto, re.S).group(1)
+    registro = tmp_path / "access.log"
+    registro.write_text("".join(f"{linha}\n" for linha in linhas), encoding="utf-8")
+    return subprocess.run(
+        [
+            "awk",
+            "-v",
+            "desde=2026-12-26T10:00:00-03:00",
+            "-v",
+            "ate=2026-12-26T10:05:00-03:00",
+            programa,
+            str(registro),
+        ],
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=True,
+    ).stdout.strip()
+
+
+def _acesso(hora, status, endereco="/selecoes/", rid="a1"):
+    return (
+        f'10.0.0.1 [2026-12-26T{hora}-03:00] "GET {endereco} HTTP/2.0" {status} 120 0.010 rid={rid}'
+    )
+
+
+def test_o_erro_interno_e_contado_uma_vez_so_e_o_alerta_nao_leva_o_endereco(tmp_path):
+    saida = _erros_internos(
+        tmp_path,
+        [
+            _acesso("10:00:00", 500, rid="ja-contado"),
+            _acesso("10:01:00", 500, rid="b2"),
+            # O `$uri` do nginx sai decodificado, e pode ter espaço: a posição da coluna não serve.
+            _acesso("10:02:00", 502, endereco="/selecoes/um nome qualquer", rid="c3"),
+            _acesso("10:05:01", 500, rid="da-proxima"),
+        ],
+    )
+
+    assert saida == "2 502 rid=c3"
+
+
+def test_a_manutencao_e_o_que_nao_e_erro_nao_alertam(tmp_path):
+    linhas = [
+        _acesso("10:01:00", 503, endereco="/diagnostico"),
+        _acesso("10:01:00", 200),
+        _acesso("10:01:00", 404, endereco="/500 "),
+    ]
+
+    assert _erros_internos(tmp_path, linhas) == ""

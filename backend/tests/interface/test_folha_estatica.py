@@ -538,9 +538,10 @@ def test_o_fragmento_do_prototipo_carrega_a_folha_dele():
     assert "<style" not in modelo
 
 
-def test_a_pagina_de_erro_carrega_a_folha_dela():
-    """`FR-2100`: o estilo do `404.html` em `shared/erro.css`, como os tokens."""
-    modelo = sem_comentarios((RAIZ / "shared/templates/404.html").read_text())
+@pytest.mark.parametrize("pagina", ["404.html", "500.html"])
+def test_a_pagina_de_erro_carrega_a_folha_dela(pagina):
+    """`FR-2100`: o estilo das páginas de erro em `shared/erro.css`, como os tokens."""
+    modelo = sem_comentarios((RAIZ / "shared/templates" / pagina).read_text())
 
     assert "{% estatico 'shared/erro.css' %}" in modelo
     assert "<style" not in modelo
