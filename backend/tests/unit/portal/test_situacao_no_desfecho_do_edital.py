@@ -9,11 +9,14 @@ onde se esperava resultado. O desfecho do Processo não muda nada.
 A integração (`tests/integration/portal/test_situacao_no_desfecho_do_edital.py`) prova a tela.
 """
 
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 
 import pytest
 
 from processo_seletivo.convocacao.domain import nomes as convocacao_nomes
+from processo_seletivo.divulgacao.application.validade import Leitura
+from processo_seletivo.divulgacao.domain import validade as conta
+from processo_seletivo.editais.domain import validade as regra_da_validade
 from processo_seletivo.portal import situacao
 from processo_seletivo.portal.passo_da_etapa import FALTA
 from processo_seletivo.processos.application.selectors import (
@@ -295,7 +298,6 @@ class TestEncerrado:
     @pytest.mark.parametrize(
         "argumentos",
         [
-            {"cartoes": [cartao()]},
             {"resultados_das_etapas": [eliminada()]},
             {"convocacao": convocacao(), "estado": EM_CURSO},
             {
@@ -304,13 +306,71 @@ class TestEncerrado:
                 "estado": convocacao_nomes.DESFECHADO,
             },
         ],
-        ids=["aguardando-chamada", "eliminado", "convocado", "desfecho-da-convocacao"],
+        ids=["eliminado", "convocado", "desfecho-da-convocacao"],
     )
     def test_o_resto_fica_como_hoje(self, argumentos):
         """As chamadas do cadastro reserva continuam possíveis dentro da validade (187)."""
         assert calcular(
             inscricao=MESMA, **argumentos, desfecho_do_edital=DO_EDITAL_ENCERRADO
         ) == calcular(inscricao=MESMA, **argumentos)
+
+
+def lida(inicio, agora=EM):
+    """A `Leitura` da validade de um ano, com o início dado (ou pendente, com `None`)."""
+    regra = {
+        "duration": {"amount": 1, "unit": "YEARS"},
+        "anchor": regra_da_validade.HOMOLOGACAO_DO_RESULTADO_FINAL,
+        "extension": None,
+    }
+    return Leitura(
+        situacao=conta.condicao(
+            regra=regra, inicio=inicio, usadas=0, ha_definitiva=True, agora=agora
+        ),
+        registro_do_inicio=None,
+        prorrogacoes=(),
+    )
+
+
+class TestSuplenteDoEncerrado:
+    """225, FR-12753: o rótulo fica, e o porquê diz que o Edital encerrou e até quando."""
+
+    def _suplente(self, validade=None, **extra):
+        return calcular(
+            inscricao=MESMA,
+            cartoes=[cartao()],
+            desfecho_do_edital=DO_EDITAL_ENCERRADO,
+            validade=validade,
+            **extra,
+        )
+
+    def test_validade_vigente_diz_ate_quando(self):
+        resultado = self._suplente(lida(date(2026, 12, 10)))
+        assert resultado.rotulo == "Aguardando chamada"
+        assert resultado.provisoria
+        assert resultado.porque[-1].texto == (
+            f"{ENCERRADO_EM} Você ainda pode ser chamado até 10/12/2027, quando termina a validade "
+            "deste processo seletivo."
+        )
+        # A ação é a de antes: novas chamadas, canal e cadastro reserva.
+        assert resultado.o_que_fazer == calcular(inscricao=MESMA, cartoes=[cartao()]).o_que_fazer
+
+    def test_validade_expirada_nao_promete_chamada(self):
+        resultado = self._suplente(lida(date(2025, 12, 10)))
+        assert resultado.rotulo == "Aguardando chamada"
+        assert not resultado.provisoria
+        assert "terminou em 10/12/2026, e não há mais novas chamadas" in textos(resultado)
+        assert resultado.o_que_fazer.principal == situacao.NADA_A_FAZER
+        assert sem_promessa(resultado) == []
+
+    def test_inicio_pendente_diz_a_regra_e_nao_uma_data(self):
+        resultado = self._suplente(lida(None))
+        assert resultado.porque[-1].texto.startswith(
+            f"{ENCERRADO_EM} Você ainda pode ser chamado enquanto durar a validade deste processo "
+            "seletivo. Validade: 1 ano a partir da publicação da homologação do resultado final."
+        )
+
+    def test_sem_validade_estruturada_so_o_encerramento(self):
+        assert self._suplente().porque[-1].texto == ENCERRADO_EM
 
 
 class TestDesfechoDoProcesso:

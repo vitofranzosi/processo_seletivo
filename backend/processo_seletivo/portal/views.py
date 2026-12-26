@@ -2610,6 +2610,15 @@ def acompanhamento(request, inscricao_id):
         if registro.edital.status in (Edital.Status.ENCERRADO, Edital.Status.CANCELADO)
         else None
     )
+    # A validade, só no Edital encerrado: é ela que diz ao suplente até quando ele ainda pode ser
+    # chamado (225, FR-12753).
+    leitura_da_validade = None
+    if registro.edital.status == Edital.Status.ENCERRADO:
+        from processo_seletivo.divulgacao.application import validade
+
+        leitura_da_validade = validade.situacao_pelo_conteudo(
+            registro.edital, versao.content, agora
+        )
     suspensao = suspensao_aberta(registro.edital_id)
     cronograma = leitura.cronograma(
         versao.content,
@@ -2714,6 +2723,7 @@ def acompanhamento(request, inscricao_id):
                 # **O desfecho do próprio Edital**, o mesmo do Cronograma (achado de 16/12/2026):
                 # com o Edital cancelado, a situação não promete resultado. Sem consulta a mais.
                 desfecho_do_edital=desfecho_do_edital,
+                validade=leitura_da_validade,
                 # As inscrições suspensas (194, FR-9655): a mesma suspensão do Cronograma acima.
                 suspensao_das_inscricoes=suspensao,
                 renuncia=renuncia if renuncia is not None and renuncia.valida else None,
