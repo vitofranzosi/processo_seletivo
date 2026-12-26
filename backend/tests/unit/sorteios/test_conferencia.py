@@ -292,26 +292,50 @@ def test_o_dia_sem_extracao_e_dito_com_o_dia_esperado(dia):
     """Segunda, terça, quinta e sexta."""
     aviso = _aviso("6117", date(2026, 11, dia))
     assert "não costuma extrair" in aviso
-    assert "o 6117 seria o de quarta-feira, 11/11/2026" in aviso
-    assert "Feriado pode mudar" in aviso
+    assert "chega-se ao 6117 em quarta-feira, 11/11/2026" in aviso
+    assert "no calendário da Caixa" in aviso
 
 
 def test_o_numero_que_a_contagem_nao_da_e_dito_com_o_esperado():
     """O engano da auditoria de 22/12: o 6142, contado até quarta, declarado para o domingo."""
     aviso = _aviso("6142", date(2027, 2, 14), (6128, date(2026, 12, 23)))
-    assert "o de domingo, 14/02/2027, seria o 6143" in aviso
-    assert "o 6142, o de quarta-feira, 10/02/2027" in aviso
+    assert "chega-se ao 6143 em domingo, 14/02/2027" in aviso
+    assert "e ao 6142 em quarta-feira, 10/02/2027" in aviso
     assert _aviso("6143", date(2027, 2, 14), (6128, date(2026, 12, 23))) == ""
 
 
 def test_o_fim_de_semana_e_uma_extracao_so():
     aviso = _aviso("6115", date(2026, 11, 7))
-    assert "o de sábado, 07/11/2026, seria o 6116" in aviso
-    assert "o 6116, o de sábado, 07/11/2026, ou domingo, 08/11/2026" in _aviso(
+    assert "ao 6116 em sábado, 07/11/2026" in aviso
+    assert "ao 6116 em sábado, 07/11/2026, ou domingo, 08/11/2026" in _aviso(
         "6116", date(2026, 11, 11)
     )
     for dia in (7, 8):
         assert _aviso("6116", date(2026, 11, dia)) == ""
+
+
+@pytest.mark.parametrize(
+    ("ultimo", "numero", "dia"),
+    [
+        # Sem as extrações de 24 e 31/12/2025.
+        ((6027, date(2025, 12, 17)), "6030", date(2026, 1, 3)),
+        # Sem a da Quarta de Cinzas de 2026.
+        ((6040, date(2026, 2, 7)), "6043", date(2026, 2, 21)),
+        # Sem a da Quarta-feira Santa de 2026.
+        ((6052, date(2026, 3, 25)), "6054", date(2026, 4, 4)),
+        # A do fim de semana foi para a segunda, 16/11/2026, e a da quarta seguinte não houve.
+        ((6117, date(2026, 11, 11)), "6120", date(2026, 11, 25)),
+    ],
+)
+def test_a_extracao_que_o_feriado_retirou_nao_faz_o_par_certo_virar_erro(ultimo, numero, dia):
+    """Pares que a Caixa cumpriu. A contagem passa deles, e o aviso não os chama de errados."""
+    aviso = _aviso(numero, dia, ultimo)
+    assert "A contagem é uma estimativa" in aviso
+    assert "em feriado a Caixa retira ou muda extrações" in aviso
+    assert "o número certo pode ser menor que o contado" in aviso
+    assert not re.search(r"\bseria\b|errad|incorret|não é o de", aviso)
+    contado = int(re.search(r"chega-se ao (\d+)", aviso).group(1))
+    assert contado > int(numero)
 
 
 def test_sem_resposta_da_caixa_so_o_dia_da_semana():

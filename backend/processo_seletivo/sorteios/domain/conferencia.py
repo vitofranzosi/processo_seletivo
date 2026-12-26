@@ -316,8 +316,11 @@ def mensagem(situacao: Situacao, ato: str, *, declarada_em=None) -> str:
 # 24/10, 19/12). A numeração não muda com isso: uma na quarta e uma no fim de semana. Avisar do
 # domingo, ou contar só os sábados, acusaria a extração certa.
 #
-# Feriado e eleição tiram a extração do dia dela (quinta 25/06, segunda 16/11), e por isso o último
-# concurso conta na extração regular mais próxima. É também por isso que isto só avisa.
+# **E a contagem é estimativa, não o calendário.** Em feriado a Caixa muda o dia (quinta 25/06/2026,
+# segunda 16/11/2026) ou retira a extração (24 e 31/12/2025, Quarta de Cinzas de 2026), e então o
+# número certo fica abaixo do contado: o 6030, de 03/01/2026, sai na contagem como 6032. Por isso o
+# aviso diz a que número se chega, e nunca que o declarado está errado. O último concurso conta na
+# extração regular mais próxima do dia dele.
 
 _DIAS = (
     "segunda-feira",
@@ -376,17 +379,15 @@ def aviso_da_data(situacao: Situacao, declarada_em: date | None) -> str:
             "no fim de semana, no sábado ou no domingo."
         )
     if conta:
-        contagem = (
-            f"Contando duas extrações por semana desde o último concurso realizado, o {ultimo}, de "
-            f"{_dia(situacao.ultimo_em)}"
-        )
-        do_numero = _dia_da_extracao(ordem_do_ultimo + numero - ultimo)
+        do_dia = f"ao {esperado} em {declarado}, e " if tem_extracao else ""
         frases.append(
-            f"{contagem}, o de {declarado}, seria o {esperado}, e o {numero}, o de {do_numero}."
-            if tem_extracao
-            else f"{contagem}, o {numero} seria o de {do_numero}."
+            f"Contando duas extrações por semana desde o último concurso realizado, o {ultimo}, de "
+            f"{_dia(situacao.ultimo_em)}, chega-se {do_dia}ao {numero} em "
+            f"{_dia_da_extracao(ordem_do_ultimo + numero - ultimo)}. A contagem é uma estimativa: "
+            "em feriado a Caixa retira ou muda extrações, e o número certo pode ser menor que o "
+            "contado."
         )
-    frases.append("Feriado pode mudar o calendário da Caixa: confira nele o número e a data.")
+    frases.append("Confira o número e a data no calendário da Caixa.")
     return " ".join(frases)
 
 

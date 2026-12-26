@@ -104,7 +104,7 @@ def test_o_aviso_da_data_aparece_no_detalhe_depois_de_submeter(
 
     trecho = corpo.split('class="conferencia-do-ato"', 1)[1].split("</ul>", 1)[0]
     assert 'class="aviso"' in trecho
-    assert f"seria o {concurso}, e o {int(concurso) + 1}, o de" in trecho
+    assert f"chega-se ao {concurso} em quarta-feira" in trecho
 
 
 @pytest.mark.usefixtures("de_antes_da_217")

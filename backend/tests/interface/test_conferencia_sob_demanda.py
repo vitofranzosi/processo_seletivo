@@ -126,7 +126,7 @@ def test_a_data_que_nao_bate_com_a_contagem_adverte(client, com_etapas, caixa):
     ).content.decode()
     assert 'class="resultado-da-conferencia adverte"' in corpo
     assert "ainda não realizado na consulta de" in corpo
-    assert "o de quarta-feira, 11/11/2026, seria o 6117" in corpo
+    assert "chega-se ao 6117 em quarta-feira, 11/11/2026" in corpo
 
 
 @pytest.mark.django_db
