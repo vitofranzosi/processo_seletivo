@@ -448,10 +448,13 @@ def arredondamento_oculto(marco, campo):
 
 @register.filter
 def pergunta_a_combinacao(marco):
-    """A tela pergunta como as pontuações se combinam? Só com duas ou mais Etapas (FR-415)."""
+    """A tela pergunta como as pontuações se combinam? Só com duas ou mais Etapas (FR-415), e nunca
+    sob sorteio, em que não há pontuação a combinar (225, FR-12716)."""
     from processo_seletivo.editais.domain import marcos
 
-    return marcos.pergunta_a_combinacao((marco or {}).get("etapas"))
+    return not ordena_por_sorteio(marco) and marcos.pergunta_a_combinacao(
+        (marco or {}).get("etapas")
+    )
 
 
 @register.filter
@@ -468,7 +471,9 @@ def combinacao_efetiva(marco):
     return marcos.combinacao_efetiva(
         operacao=marco.get("operation") or "",
         normalizacao=marco.get("normalization") or "",
-        etapas=marco.get("etapas"),
+        # Sob sorteio a tela não pergunta, com quantas Etapas for (225): o vazio se deriva sempre,
+        # porque o contrato do rascunho recusa operação em branco.
+        etapas=None if ordena_por_sorteio(marco) else marco.get("etapas"),
     )
 
 
