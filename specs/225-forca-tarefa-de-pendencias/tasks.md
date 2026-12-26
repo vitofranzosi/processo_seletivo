@@ -14,7 +14,7 @@ Um só lugar: frente, situação, decisões tomadas por delegação e verificaç
 | H — `179`, aviso ao avaliador | 2 | integrada; 37 casos novos, C20 no navegador e e-mail entregue de verdade |
 | L — restos pequenos | 2 | integrada; 262 páginas medidas a 375 e 1280 px, nenhuma rola de lado |
 | I — `123`, UX da Retificação | 2 | integrada; 8.548 testes da frente, e a jornada no navegador a 1440 e 375 px |
-| J — `155`, destinação da vaga | 2 | integrada; do C09 vazio até a quarta pessoa chamável na ampla, no navegador |
+| J — `155`, destinação da vaga | 2 | **retirada da entrega**; pronta em `claude/225-destinacao-da-vaga`, com um achado por corrigir |
 | K — cenário com Requerimento | 2 | integrada; C26, percorrido no portal, na gestão e no setor |
 
 ## Decisões tomadas por delegação
@@ -49,19 +49,17 @@ Um só lugar: frente, situação, decisões tomadas por delegação e verificaç
 - **H**: entrevista que já aconteceu não gera aviso.
 - **L**: as pendências do design system (`175`) fecham assim: dois indicadores por linha no celular; as fichas, as larguras de coluna, a folha do piloto e a fotografia ficam como estão, porque nada mudaria para quem usa.
 - **L**: dez das onze consultas a mais do detalhe do Edital têm origem conhecida, e são de funções entregues; só uma era repetição, e saiu. Sem cache novo.
-- **J**: por esgotamento, a vaga só vai à ampla pelo ato da comissão; a apuração deixou de cedê-la sozinha, como a `155` decidiu. Silêncio e saldo contam como antes.
-- **J**: a lista vazia por pontuação não ganhou gesto próprio: "Conduzir o marco inteiro" já faz os passos dela junto com os das outras listas, e a tela passa a apontar para lá.
-- **J**: o fundamento da declaração de vaga não preenchida passa a ser público; a conferência avisa para não citar candidato.
 
 ## Verificação
 
 - **Integração das sete primeiras frentes**, em 26/12: 29.530 testes passam e 3 falham, os três corrigidos. Dois eram contagem do diagnóstico; o terceiro era real: a página pública do resultado relia três vezes a mesma norma.
 - **Revisão independente**, em 26/12, por quem não escreveu o código: sete defeitos reproduzidos e corrigidos, cada um com teste que falhava antes. Um era grave: com o Processo encerrado, o portal prometeria ao suplente uma chamada que o GPS recusa. As recusas de produção foram comparadas em 1.242 configurações, antes e depois, com o mesmo resultado.
-- **Suíte inteira com todas as frentes**, em 26/12, contra PostgreSQL e com o navegador: 29.792 passam, nenhuma falha.
-- **Segunda revisão independente**, só da destinação da vaga: seis achados, um crítico. Com duas cotas, destinar uma mudava quem ocupa a outra sem acusar.
+- **A destinação da vaga saiu da entrega.** Três revisões independentes, cada uma com achado sério: com duas cotas, destinar uma mudava quem ocupa a outra; a correção mexia na reversão por saldo; e a trava seguinte paralisava o certame depois de um indeferimento comum. As duas primeiras estão corrigidas; a terceira tem a correção descrita abaixo. É código que decide quem ocupa vaga pública, e a coordenação preferiu não o entregar na pressa. A suíte passava em todas as rodadas: quem achou foi a revisão.
+  - **O que falta na branch**, em `recusar_cota_alem_das_vagas`: parar o marco inteiro só com efetiva negativa ou quando o quadro da cota encolheu desde a apuração vigente; quando alguém volta à lista, recusar só a apuração daquela cota, com frase própria. Depois, nova revisão.
+  - **O que já está provado nela**: 100 certames, por saldo e silentes, apuram os mesmos números que antes.
 
 ## Depois do merge
 
-- Novidades: a regra da casa pede os PRs já na `main`. Assuntos: Retificação que não para a avaliação; busca de campo; cronograma em ordem; avisar quem avalia; vaga de cota vazia; Revisão que avisa a Etapa sem efeito; comissão pelo e-mail; cenário do Requerimento.
+- Novidades: a regra da casa pede os PRs já na `main`. Assuntos: Retificação que não para a avaliação; busca de campo; cronograma em ordem; avisar quem avalia; Revisão que avisa a Etapa sem efeito; comissão pelo e-mail; cenário do Requerimento.
 - `docs/visao-sistema`: trocar "branch da 225, antes do merge" pelo PR.
 - Em homologação: ensaiar `implantacao/` e o nginx, medir o limite de requisições, e rodar `inventariar_arquivos`.

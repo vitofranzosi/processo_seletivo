@@ -83,8 +83,8 @@ T061 da `208`; a T039 da `214`; e:
 
 ### Onda 2
 
-O incremento 2 da `179`; o MVP da `123`; o que a `155` deixou para a próxima entrega e não depende da
-decisão pendente dela sobre a reversão por saldo; e:
+O incremento 2 da `179`; o MVP da `123`; e a segunda entrega da `155`, que foi feita e **não entrou**
+(ver [`tasks.md`](tasks.md)); e:
 
 - **FR-12770**: O treinamento MUST ter um cenário com Requerimento de Matrícula, da convocação ao setor.
 

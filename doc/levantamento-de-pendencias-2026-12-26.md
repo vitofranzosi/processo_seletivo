@@ -16,9 +16,9 @@ fora. O controle está no [`tasks.md`](../specs/225-forca-tarefa-de-pendencias/t
 
 **Seção 1, especificado e não construído.** Entraram: o e-mail do desfecho (`156`, desligado em
 produção), o aviso a quem avalia (`179`), a ordem e a prévia do cronograma (`144`), a ciência do prazo
-(`152`), a tela da Retificação (`123`), a sequência de convocação retificável (`184`), a destinação da
-vaga por esgotamento (`155`), as telas da renúncia (`208`), o que faltava da `214`, e os testes da `131` e
-da `150`. **Continuam:** `112`, `212` e `213`, que só esperam um sim; `158`, `169` e `039`; o alto contraste
+(`152`), a tela da Retificação (`123`), a sequência de convocação retificável (`184`), as telas da renúncia (`208`), o que faltava da `214`, e os testes da `131` e
+da `150`. **Continuam:** a destinação da vaga (`155`), feita e retirada da entrega à
+espera de mais uma revisão; `112`, `212` e `213`, que só esperam um sim; `158`, `169` e `039`; o alto contraste
 do sistema operacional entrou, e o tema próprio da `002` depende do design system do SUAP; os tutoriais do
 Guia são da equipe; os modelos 5 e 7.
 
@@ -28,7 +28,7 @@ de prazo, a planilha da entrega e o e-mail de documentos recebidos, que são do 
 auditoria, o gesto único da lista vazia. O aceito numa lista e indeferido noutra não nasce mais desde a
 `223`.
 
-**Seção 2.1, os 20 achados abertos.** Continuam: marco esquecido na publicação; a base da Retificação sob
+**Seção 2.1, os 20 achados abertos.** Continuam: a cota vazia que não reverte; marco esquecido na publicação; a base da Retificação sob
 vigência futura (hoje a tela avisa antes); o concurso que a Caixa não realiza; a frase do Edital sobre o
 empate; o presidente suspenso; o sorteio condicionado; a combinação de notas; o requisito sem comprovante;
 os dois campos do Edital sem forma; sete dos dez itens do Edital de bolsista; a release do assistente; a
