@@ -2,7 +2,8 @@
 
 **Por que saiu da gestão** (225, FR-12750). A pergunta nasceu em `interface/andamento.py`, com um
 leitor só. O portal passou a precisar dela, para não dizer ao candidato que falta um passo seu numa
-Etapa que nada consome, e o portal não importa da gestão. É o movimento de `fase_do_evento.py`.
+Etapa que nada consome, e o portal não importa da gestão. É o movimento de `fase_do_evento.py`. A
+Revisão também a lê, para avisar antes de publicar (FR-12715).
 
 Funções puras sobre o conteúdo publicado: nenhuma consulta ao banco.
 """
@@ -10,6 +11,9 @@ Funções puras sobre o conteúdo publicado: nenhuma consulta ao banco.
 from processo_seletivo.editais.domain.etapas import declara_publicacao_propria
 
 ESPERADA, SEM_EFEITO = "esperada", "sem_efeito"
+
+#: O que se diz da Etapa "sem efeito" (127, D-010), antes e depois de publicar.
+SEM_EFEITO_NO_GPS = "está declarada no Edital, e nenhum ato do GPS depende do resultado dela"
 
 
 def expectativa_das_etapas(conteudo, perfis=None):

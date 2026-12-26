@@ -152,7 +152,7 @@ def test_metodo_pela_metade_e_recusado_nomeando_o_que_falta(client, com_etapas):
         "drawMethod": {k: v for k, v in _METODO_VALIDO.items() if k != "substitutionRule"},
     }
 
-    with pytest.raises(ProfileValidationError, match="Falta «Se a extração faltar"):
+    with pytest.raises(ProfileValidationError, match="Faltam «Se a extração faltar»"):
         validate_classification_milestones([incompleto])
 
 

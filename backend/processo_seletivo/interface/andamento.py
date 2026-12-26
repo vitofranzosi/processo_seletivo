@@ -45,6 +45,7 @@ from processo_seletivo.editais.domain.etapas import declara_publicacao_propria
 from processo_seletivo.editais.domain.expectativa import (
     ESPERADA,
     SEM_EFEITO,
+    SEM_EFEITO_NO_GPS,
     expectativa_das_etapas,
 )
 
@@ -179,9 +180,6 @@ RAZAO_DAS_INSCRICOES_ABERTAS = "aguarda o fim do período de inscrições"
 RAZAO_DA_COINCIDENCIA_PENDENTE = (
     "aguarda a conclusão dos casos de CPF coincidente, na fila de coincidências deste Edital"
 )
-
-#: O que a Etapa "sem efeito" diz no nível 1 (D-010). Não manda fazer nada.
-SEM_EFEITO_NO_GPS = "está declarada no Edital, e nenhum ato do GPS depende do resultado dela"
 
 #: O que o público lê de uma lista (135, FR-4677).
 NADA, PRELIMINAR, DEFINITIVO = "nada", "preliminar", "definitivo"

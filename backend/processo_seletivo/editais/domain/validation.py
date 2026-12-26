@@ -1341,10 +1341,14 @@ def _ampla_por_declarar(perfil, *, base) -> list[ValidationFinding]:
         ValidationFinding(
             Severity.WARNING,
             "general_competition_modality_undeclared",
-            f"O Perfil '{rotulo}' declara {len(declaradas)} Modalidade(s) e não declara qual "
-            "delas é a da ampla concorrência. Enquanto não declarar, todas contam como lista "
-            "reservada e o quadro precisa de linha para cada uma — inclusive para a que serve de "
-            "ampla concorrência, cuja quantidade mora na linha geral.",
+            # **Conferência, e não falta** (225, FR-12718). A frase dizia que o Perfil "não declara
+            # qual delas é" a da ampla, e a Revisão, ao lado, "nenhuma Modalidade — a ampla
+            # concorrência é só a linha geral do quadro". "Nenhuma" é resposta certa, e o rascunho
+            # não a distingue do campo intocado: a frase precisa servir aos dois.
+            f"O Perfil '{rotulo}' declara {len(declaradas)} Modalidade(s), e nenhuma está apontada "
+            "como a da ampla concorrência: todas contam como lista reservada, cada uma com a sua "
+            "linha no quadro, e a ampla é só a linha geral. Se é isso, não há o que fazer. Se uma "
+            "delas é a da ampla concorrência, aponte-a na etapa Perfis.",
             f"{base}/generalCompetitionModalityId",
         )
     ]
@@ -1768,6 +1772,111 @@ def _etapa_classificatoria_fora_dos_marcos(snapshot: dict, *, ato: str) -> list[
                 "entra em classificação nenhuma. Enumere-a num marco na etapa Classificação, ou "
                 "desmarque «Classificatória» na etapa Etapas.",
                 f"{_caminho_da_entidade('stages', item, posicao)}/classificatory",
+            )
+        )
+    return findings
+
+
+# A Etapa de que nenhum ato do GPS depende, e a eliminatória que não elimina (225, FR-12715).
+ETAPA_SEM_ATO_DEPENDENTE = "stage_without_dependent_act"
+ELIMINATORIA_COM_MINIMA_ZERO = "eliminatory_stage_with_zero_minimum"
+
+
+def _etapa_sem_ato_dependente(snapshot: dict, *, ato: str) -> list[ValidationFinding]:
+    """A Etapa que nenhum ato lê — a "Atenção" do Edital publicado, dita antes de publicar (225).
+
+    **Só na publicação**, como a Etapa sem Evento: depois dela a Etapa não se retira, e quem conduz
+    já lê a mesma frase no Centro do Edital.
+
+    **Cala onde outro achado já diz a causa**: a que não terá Resultado, a classificatória que
+    nenhum marco enumera, e o Edital que ainda não tem marco nenhum. Cala também na Etapa da
+    comprovação do grupo (204), em que um ato do GPS se apoia sem ler o Resultado.
+
+    **Na Etapa restrita, a publicação própria não basta.** Ela é um ato que lê o resultado (185), e
+    por isso o andamento a espera; mas o desfavorável só tira alguém da reserva quando a Etapa vem
+    antes do horizonte do marco (164, FR-7027). É outra pergunta, e a frase é outra.
+    """
+    from processo_seletivo.editais.domain import alcance, expectativa
+    from processo_seletivo.editais.domain.etapas import PUBLICACAO_PROPRIA
+    from processo_seletivo.resultados.domain.regra import impedimento_da_regra
+
+    if ato != ATO_DE_PUBLICACAO or not isinstance(snapshot.get("stages"), list):
+        return []
+    etapas = [item for item in snapshot["stages"] if isinstance(item, dict)]
+    perfis = [
+        {**perfil, "classificationMilestones": _marcos_bem_formados(perfil)}
+        for perfil in _perfis_bem_formados(snapshot)
+    ]
+    # A ordem torta é recusa própria da Etapa, e a progressão não se calcula sobre ela.
+    if not any(perfil["classificationMilestones"] for perfil in perfis) or any(
+        not isinstance(etapa.get("order") or 0, int) for etapa in etapas
+    ):
+        return []
+    pelos_marcos = [
+        {**etapa, PUBLICACAO_PROPRIA: False} if alcance.restrita(etapa) else etapa
+        for etapa in etapas
+    ]
+    esperado = expectativa.expectativa_das_etapas({**snapshot, "stages": pelos_marcos}, perfis)
+    ja_ditas = {
+        achado.path.removesuffix("/classificatory")
+        for achado in _etapa_classificatoria_fora_dos_marcos(snapshot, ato=ato)
+    }
+    findings = []
+    for posicao, item in enumerate(snapshot["stages"]):
+        if not isinstance(item, dict) or esperado.get(str(item.get("id"))) != (
+            expectativa.SEM_EFEITO
+        ):
+            continue
+        caminho = _caminho_da_entidade("stages", item, posicao)
+        if (
+            caminho in ja_ditas
+            or impedimento_da_regra(item) is not None
+            or item.get(grupos.CHAVE_DA_ETAPA) is True
+        ):
+            continue
+        nome = str(item.get("name") or "").strip() or f"{posicao + 1}ª"
+        mensagem = (
+            f"A Etapa «{nome}» alcança só algumas Modalidades, e nenhum marco lê o resultado dela: "
+            "quem tiver resultado desfavorável continua nas listas, e a ocupação e a convocação o "
+            "contam. Para que ele saia da lista reservada, a Etapa precisa vir antes da que o "
+            "corte do marco alimenta, ou da última que a classificação enumera."
+            if alcance.restrita(item)
+            else f"A Etapa «{nome}» {expectativa.SEM_EFEITO_NO_GPS}. Se ela deve decidir algo, "
+            "ligue-a a um marco na etapa Classificação; se é só uma data do certame, como recurso "
+            "ou convocação, declare-a como Evento no Cronograma, e não como Etapa."
+        )
+        findings.append(
+            ValidationFinding(Severity.WARNING, ETAPA_SEM_ATO_DEPENDENTE, mensagem, caminho)
+        )
+    return findings
+
+
+def _eliminatoria_com_minima_zero(snapshot: dict) -> list[ValidationFinding]:
+    """A Etapa pontuada e eliminatória com nota mínima zero — advertência, e nunca recusa (225).
+
+    Recusar seria afirmar norma: o Edital pode querer exatamente isso. Vale também na Retificação,
+    porque a nota mínima se retifica.
+    """
+    from processo_seletivo.avaliacoes.domain.formas import Forma
+    from processo_seletivo.avaliacoes.domain.previsao import forma_publicada
+    from processo_seletivo.resultados.domain.regra import eliminatoria, nota_minima
+
+    itens = snapshot.get("stages")
+    findings = []
+    for posicao, item in enumerate(itens if isinstance(itens, list) else []):
+        if not eliminatoria(item) or forma_publicada(item) == Forma.DECISORIA:
+            continue
+        if nota_minima(item) != 0:
+            continue
+        nome = str(item.get("name") or "").strip() or f"{posicao + 1}ª"
+        findings.append(
+            ValidationFinding(
+                Severity.WARNING,
+                ELIMINATORIA_COM_MINIMA_ZERO,
+                f"A Etapa «{nome}» é eliminatória com nota mínima 0: toda nota alcança a mínima, e "
+                "ninguém é eliminado pela nota. Se ela deve eliminar, declare a nota mínima; se "
+                "não deve, desmarque «Eliminatória».",
+                f"{_caminho_da_entidade('stages', item, posicao)}/minimumScore",
             )
         )
     return findings
@@ -2586,6 +2695,8 @@ def validate_for_publication(
     findings.extend(_etapa_sem_evento(snapshot, ato=ato))
     findings.extend(_nome_da_restrita_com_termo_tecnico(snapshot, ato=ato))
     findings.extend(_etapa_classificatoria_fora_dos_marcos(snapshot, ato=ato))
+    findings.extend(_etapa_sem_ato_dependente(snapshot, ato=ato))
+    findings.extend(_eliminatoria_com_minima_zero(snapshot))
     findings.extend(_faixa_do_percentual(snapshot))
     findings.extend(_faixa_do_teto(snapshot))
     findings.extend(_forma_da_pergunta_do_municipio(snapshot))
@@ -3157,6 +3268,9 @@ def _etapa_sem_resultado(snapshot: dict, *, ato: str) -> list[ValidationFinding]
     advertência (032, `FR-460`), e `advertencias_do_ato` subtrai os códigos que impediriam a
     publicação: com um código só, a advertência da Retificação sumiria justamente na Etapa exigida.
     """
+    from processo_seletivo.avaliacoes.domain.formas import Forma
+    from processo_seletivo.avaliacoes.domain.previsao import forma_publicada
+    from processo_seletivo.editais.domain import alcance
     from processo_seletivo.resultados.domain.regra import eliminatoria, impedimento_da_regra
 
     itens = snapshot.get("stages")
@@ -3197,12 +3311,26 @@ def _etapa_sem_resultado(snapshot: dict, *, ato: str) -> list[ValidationFinding]
                 )
             )
             continue
+        # **A verificação que indefere e não tira ninguém** (225, FR-12715, M-1 do achado de 17/12):
+        # restrita, decisória e não eliminatória. "Não terá Resultado" não dizia o que acontece com
+        # a pessoa, e é a única destas falhas com consequência jurídica para o candidato.
+        sem_efeito_na_reserva = (
+            alcance.restrita(etapa)
+            and forma_publicada(etapa) == Forma.DECISORIA
+            and not eliminatoria(etapa)
+        )
         findings.append(
             ValidationFinding(
                 severity=Severity.WARNING,
                 code="stage_without_result",
                 message=(
                     f"A Etapa '{nome}' não terá Resultado: {motivo}. "
+                    + (
+                        "Quem for indeferido nela continua concorrendo na lista reservada: só a "
+                        "Etapa eliminatória tira alguém de lá. "
+                        if sem_efeito_na_reserva
+                        else ""
+                    )
                     + (
                         f"{consequencia}. "
                         if consequencia

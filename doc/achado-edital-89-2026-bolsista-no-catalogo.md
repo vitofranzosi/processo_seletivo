@@ -75,7 +75,8 @@ texto sobre a reserva (o 4.2 e o 4.3 do 28/2026) hoje não tem onde morar.
 - Escolher **"Nenhuma — a ampla concorrência é só a linha geral do quadro"**, que é a grafia certa
   (a Modalidade AC declarada é a grafia-armadilha), mantém o aviso *"não declara qual delas é a da
   ampla concorrência"*; e a Revisão, na mesma tela, diz *"Ampla concorrência: nenhuma Modalidade — a
-  ampla concorrência é só a linha geral do quadro"*. As duas mensagens se contradizem.
+  ampla concorrência é só a linha geral do quadro"*. As duas mensagens se contradizem. *Corrigido em
+  26/12/2026 (225, FR-12718): o aviso passou a dizer o que a Revisão diz.*
 
 ## 4. O desempate
 
@@ -85,7 +86,7 @@ texto sobre a reserva (o 4.2 e o 4.3 do 28/2026) hoje não tem onde morar.
   final (10.2) têm os critérios b) e c) diferentes — experiência em tutoria × docência em EaD; cursos
   de formação diferentes. Modelei o 10.2. *É para o Cefor corrigir no original.*
 - No marco de um Perfil, a lista de alvos do critério oferece também **os fatos dos outros Perfis**
-  ("ADS-CCO · Data de nascimento" no marco do ADS-EDU).
+  ("ADS-CCO · Data de nascimento" no marco do ADS-EDU). *Corrigido em 26/12/2026 (225, FR-12718).*
 
 ## 5. A inscrição e os documentos
 
