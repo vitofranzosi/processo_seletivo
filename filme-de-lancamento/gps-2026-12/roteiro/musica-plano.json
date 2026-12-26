@@ -1,0 +1,171 @@
+{
+ "nota": "Plano de composicao da trilha do filme (versao 12, 274.65 s). Gerado por tools/musica-plano.py; as duracoes somam a do filme.",
+ "plano": {
+  "positive_global_styles": [
+   "instrumental underscore for an institutional film about public education",
+   "E flat major",
+   "around 96 BPM",
+   "warm felt piano",
+   "soft sustained strings",
+   "light pulse of soft mallets",
+   "calm, confident, human, elegant",
+   "sits quietly under a narrator"
+  ],
+  "negative_global_styles": [
+   "vocals",
+   "drums",
+   "drum kit",
+   "electric guitar",
+   "synth arpeggio",
+   "lead melody competing with speech",
+   "epic trailer",
+   "cinematic hits",
+   "EDM",
+   "busy arrangement"
+  ],
+  "sections": [
+   {
+    "section_name": "Opening",
+    "positive_local_styles": [
+     "one long soft piano note",
+     "three gentle rising notes",
+     "very sparse",
+     "expectant",
+     "lots of space"
+    ],
+    "negative_local_styles": [
+     "pulse",
+     "rhythm"
+    ],
+    "duration_ms": 16480,
+    "lines": []
+   },
+   {
+    "section_name": "Setup",
+    "positive_local_styles": [
+     "light steady pulse of soft mallets enters",
+     "felt piano chords moving gently",
+     "fluid and easy",
+     "does not build"
+    ],
+    "negative_local_styles": [
+     "crescendo"
+    ],
+    "duration_ms": 53130,
+    "lines": []
+   },
+   {
+    "section_name": "Check",
+    "positive_local_styles": [
+     "pulse continues",
+     "one suspended chord that resolves at the end",
+     "attentive"
+    ],
+    "negative_local_styles": [
+     "crescendo"
+    ],
+    "duration_ms": 15640,
+    "lines": []
+   },
+   {
+    "section_name": "Published",
+    "positive_local_styles": [
+     "pulse stops",
+     "one low sustained string chord",
+     "weight and calm",
+     "still"
+    ],
+    "negative_local_styles": [
+     "pulse",
+     "melody"
+    ],
+    "duration_ms": 17890,
+    "lines": []
+   },
+   {
+    "section_name": "Candidate",
+    "positive_local_styles": [
+     "starts with half a second of silence",
+     "returns brighter and lighter",
+     "piano in the high register",
+     "welcoming"
+    ],
+    "negative_local_styles": [
+     "low heavy notes"
+    ],
+    "duration_ms": 38670,
+    "lines": []
+   },
+   {
+    "section_name": "Operation",
+    "positive_local_styles": [
+     "firmer working pulse of soft mallets",
+     "steady and purposeful",
+     "no build until the last bars",
+     "breathes out at the end"
+    ],
+    "negative_local_styles": [
+     "crescendo",
+     "drama"
+    ],
+    "duration_ms": 81910,
+    "lines": []
+   },
+   {
+    "section_name": "Following",
+    "positive_local_styles": [
+     "pulse drops out",
+     "solo intimate felt piano",
+     "close and quiet",
+     "waiting"
+    ],
+    "negative_local_styles": [
+     "pulse",
+     "strings"
+    ],
+    "duration_ms": 16470,
+    "lines": []
+   },
+   {
+    "section_name": "The place",
+    "positive_local_styles": [
+     "gentle swell of strings and piano",
+     "resolves warmly on the tonic chord in the middle of the section",
+     "quiet joy and relief"
+    ],
+    "negative_local_styles": [
+     "fanfare",
+     "cymbals"
+    ],
+    "duration_ms": 6270,
+    "lines": []
+   },
+   {
+    "section_name": "Purpose",
+    "positive_local_styles": [
+     "slow simple piano theme with soft strings",
+     "sincere",
+     "ends in a short silence"
+    ],
+    "negative_local_styles": [
+     "pulse"
+    ],
+    "duration_ms": 15720,
+    "lines": []
+   },
+   {
+    "section_name": "Signature",
+    "positive_local_styles": [
+     "three rising piano notes",
+     "one final warm chord that rings out and fades to silence"
+    ],
+    "negative_local_styles": [
+     "pulse",
+     "new ideas"
+    ],
+    "duration_ms": 12470,
+    "lines": []
+   }
+  ]
+ }
+}

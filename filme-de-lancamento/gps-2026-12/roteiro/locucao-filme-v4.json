@@ -1,0 +1,158 @@
+{
+ "nota": "Locução do filme (versão 3, 24/12/2026). Cada fala vira um arquivo out/voz-f/<id>.wav; `fala` é como o texto é dito, quando difere do que se lê.",
+ "falas": [
+  {
+   "id": "g01",
+   "texto": "Cada seleção tem as suas regras. No GPS, todas cabem.",
+   "fala": "Cada seleção tem as suas regras. No gê pê ésse, todas cabem."
+  },
+  {
+   "id": "g02",
+   "texto": "Você parte de um modelo: sorteio, análise de títulos, carta e entrevista, cadastro de reserva."
+  },
+  {
+   "id": "g03",
+   "texto": "Define os perfis, as vagas e as listas de concorrência: ampla, pessoas com deficiência, pretos, pardos e indígenas."
+  },
+  {
+   "id": "g04",
+   "texto": "Monta as etapas que o edital pedir, eliminatórias ou classificatórias, com peso e nota mínima."
+  },
+  {
+   "id": "g05",
+   "texto": "Pontua por barema, item a item."
+  },
+  {
+   "id": "g06",
+   "texto": "Prevê entrevistas."
+  },
+  {
+   "id": "g07",
+   "texto": "E a banca de heteroidentificação, só para quem concorre pela reserva."
+  },
+  {
+   "id": "g08",
+   "texto": "Escolhe como classificar: critérios de desempate, regra de corte, cadastro de reserva."
+  },
+  {
+   "id": "g09",
+   "texto": "Ou sorteio público, pela Loteria Federal, que qualquer pessoa confere."
+  },
+  {
+   "id": "g10",
+   "texto": "E testa tudo antes de publicar."
+  },
+  {
+   "id": "g11",
+   "texto": "Então o GPS escreve o edital, em linguagem simples.",
+   "fala": "Então o gê pê ésse escreve o edital, em linguagem simples."
+  },
+  {
+   "id": "g12",
+   "texto": "Publicado, o edital não se altera."
+  },
+  {
+   "id": "r01",
+   "texto": "Qualquer mudança é uma retificação, pública e registrada."
+  },
+  {
+   "id": "r02",
+   "texto": "É o que dá segurança, transparência e credibilidade ao certame."
+  },
+  {
+   "id": "g13",
+   "texto": "As inscrições chegam com os documentos."
+  },
+  {
+   "id": "g14",
+   "texto": "A comissão avalia com o documento ao lado."
+  },
+  {
+   "id": "g15",
+   "texto": "O sistema calcula."
+  },
+  {
+   "id": "g16",
+   "texto": "Quem decide é a comissão."
+  },
+  {
+   "id": "g17",
+   "texto": "As entrevistas ganham dia, hora e sala para cada pessoa."
+  },
+  {
+   "id": "g18",
+   "texto": "A banca de heteroidentificação registra pareceres independentes."
+  },
+  {
+   "id": "g19",
+   "texto": "A classificação sai por lista."
+  },
+  {
+   "id": "g20",
+   "texto": "O resultado, como documento oficial."
+  },
+  {
+   "id": "g21",
+   "texto": "O recurso tem prazo, análise e decisão registrados."
+  },
+  {
+   "id": "g22",
+   "texto": "E a convocação acompanha cada pessoa até a vaga ser ocupada."
+  },
+  {
+   "id": "g23",
+   "texto": "A qualquer momento, você sabe onde a seleção está."
+  },
+  {
+   "id": "g24",
+   "texto": "Do outro lado, quem busca a vaga."
+  },
+  {
+   "id": "c01",
+   "texto": "Para quem se candidata, o GPS foi pensado para ser simples, rápido e claro.",
+   "fala": "Para quem se candidata, o gê pê ésse foi pensado para ser simples, rápido e claro."
+  },
+  {
+   "id": "c02",
+   "texto": "A inscrição leva minutos, sem senha, no computador ou no celular."
+  },
+  {
+   "id": "c03",
+   "texto": "Vagas, requisitos, documentos e prazos ficam à vista."
+  },
+  {
+   "id": "c04",
+   "texto": "O edital já vem em linguagem simples."
+  },
+  {
+   "id": "c05",
+   "texto": "E, se ainda restar dúvida, o assistente de inteligência artificial ajuda a esclarecer, com base no próprio edital, e mostra de onde tirou a resposta."
+  },
+  {
+   "id": "c06",
+   "texto": "Ele roda na infraestrutura de inteligência artificial do próprio Ifes."
+  },
+  {
+   "id": "c07",
+   "texto": "Depois, cada ato da comissão chega até Helena como um próximo passo. E ela sabe se precisa fazer algo."
+  },
+  {
+   "id": "g27",
+   "texto": "Até o último: a vaga."
+  },
+  {
+   "id": "g28",
+   "texto": "Menos barreiras entre as pessoas e a educação pública."
+  },
+  {
+   "id": "g29",
+   "texto": "O Ifes Ads aproxima as pessoas das oportunidades. O GPS organiza o caminho até a vaga.",
+   "fala": "O Ifes Éds aproxima as pessoas das oportunidades. O gê pê ésse organiza o caminho até a vaga."
+  },
+  {
+   "id": "g30",
+   "texto": "GPS. Gestão de Processos Seletivos.",
+   "fala": "Gê pê ésse. Gestão de Processos Seletivos."
+  }
+ ]
+}

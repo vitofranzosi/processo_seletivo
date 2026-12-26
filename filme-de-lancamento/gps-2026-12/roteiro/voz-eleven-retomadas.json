@@ -1,0 +1,230 @@
+{
+ "nota": "Retomadas de 25/12/2026 (versao 12): os trechos em que as marcas [softly] e [serious] [slowly] tiravam a voz do registro dela foram gerados de novo, sem marca de timbre, com a emocao na pontuacao e nas pausas. Mesmo modelo (eleven_v4), mesma voz (ijTeZaCueq9MXcKuJAMP), mesmo fluxo (SkKmgOBc8ynqXzwJy9BQ); dois takes de cada texto. falas e ancoras: segundos dentro do take, pelos tempos por palavra do servico. em_uso diz de que take sai cada fala do filme; as demais continuam no take 1 dos blocos de voz-eleven.json.",
+ "textos": {
+  "A": "[warmly] Uma vaga pode mudar uma trajetória. [pause] E cada seleção tem as suas regras.",
+  "D": "[confident] Publicado, o edital não se altera. [pause] Qualquer mudança é uma retificação, pública e registrada.",
+  "B": "[warmly] Quem se candidata acompanha cada passo. [pause] A cada publicação, sabe o que aconteceu e o que vem a seguir. [pause] Se precisa agir, a tela diz o quê.",
+  "C": "[warmly] O acesso à educação pública começa — muito antes da sala de aula. [pause] O Ifes Ads aproxima as pessoas das oportunidades. [short pause] O GPS organiza o caminho até a vaga. [long pause] [confident] GPS. Gestão de Processos Seletivos. [pause] [warmly] O caminho até a sua vaga."
+ },
+ "takes": {
+  "A1": {
+   "sessao": "gZLMHSiHJtqAcXaXsRsu",
+   "geracao": "dS1kxfyEQ6dv0AVi6CH0",
+   "falas": {
+    "n06": [
+     0.187,
+     2.88
+    ],
+    "g01": [
+     3.328,
+     5.84
+    ]
+   },
+   "ancoras": {
+    "n06": {
+     "uma2": 1.68
+    }
+   }
+  },
+  "A2": {
+   "sessao": "RnYG630Pygntzgvye5iM",
+   "geracao": "8Xf5ZKdKVujP4QRgwbcs",
+   "falas": {
+    "n06": [
+     0.187,
+     2.76
+    ],
+    "g01": [
+     3.12,
+     5.76
+    ]
+   },
+   "ancoras": {
+    "n06": {
+     "uma2": 1.68
+    }
+   }
+  },
+  "D1": {
+   "sessao": "lVeFdtdAxUDeC2Q2A2J9",
+   "geracao": "4whVoDeI38BSRFAY1VJI",
+   "falas": {
+    "g12": [
+     0.08,
+     3.0
+    ],
+    "r01": [
+     3.632,
+     7.76
+    ]
+   },
+   "ancoras": {
+    "g12": {
+     "edital": 1.12
+    },
+    "r01": {
+     "publica": 6.0
+    }
+   }
+  },
+  "D2": {
+   "sessao": "wyoENgsnkyDqz9oCA0J2",
+   "geracao": "iMI6S26Kc62qzNHmB3mT",
+   "falas": {
+    "g12": [
+     0.08,
+     3.0
+    ],
+    "r01": [
+     3.632,
+     7.52
+    ]
+   },
+   "ancoras": {
+    "g12": {
+     "edital": 1.12
+    },
+    "r01": {
+     "publica": 6.0
+    }
+   }
+  },
+  "B1": {
+   "sessao": "7SVPIpdAcDvLvQ8gzwXF",
+   "geracao": "RtZUAdpsfgQ4CTF3dier",
+   "falas": {
+    "n05": [
+     0.08,
+     3.24
+    ],
+    "c07": [
+     3.664,
+     7.84
+    ],
+    "c08": [
+     7.92,
+     10.4
+    ]
+   },
+   "ancoras": {
+    "c07": {
+     "sabe": 5.04,
+     "vem": 6.72
+    },
+    "c08": {
+     "tela": 9.28
+    }
+   }
+  },
+  "B2": {
+   "sessao": "nLJoNZ6jjxx5ro2LSJed",
+   "geracao": "ik5fshz4p1JBbvXOxll7",
+   "falas": {
+    "n05": [
+     0.069,
+     3.2
+    ],
+    "c07": [
+     3.584,
+     7.32
+    ],
+    "c08": [
+     7.728,
+     10.08
+    ]
+   },
+   "ancoras": {
+    "c07": {
+     "sabe": 4.84,
+     "vem": 6.4
+    },
+    "c08": {
+     "tela": 9.04
+    }
+   }
+  },
+  "C1": {
+   "sessao": "X8RkZElvGdATyev1M4Om",
+   "geracao": "GR9DPOHgqFX8C75gH7z2",
+   "falas": {
+    "g28": [
+     0.069,
+     4.32
+    ],
+    "g29": [
+     4.944,
+     11.78
+    ],
+    "g30": [
+     12.96,
+     16.2
+    ],
+    "n07": [
+     16.472,
+     18.64
+    ]
+   },
+   "ancoras": {
+    "g28": {
+     "comeca": 1.68,
+     "muito": 2.48
+    },
+    "g29": {
+     "gps": 9.04,
+     "caminho": 10.56,
+     "ate": 11.08
+    },
+    "g30": {
+     "gestao": 14.0
+    }
+   }
+  },
+  "C2": {
+   "sessao": "iUPbdPByJsrwby6vZCD4",
+   "geracao": "z3G6g1cMzliZzBNGSzEb",
+   "falas": {
+    "g28": [
+     0.144,
+     4.8
+    ],
+    "g29": [
+     5.344,
+     13.04
+    ],
+    "g30": [
+     13.827,
+     17.04
+    ],
+    "n07": [
+     17.352,
+     19.52
+    ]
+   },
+   "ancoras": {
+    "g28": {
+     "comeca": 1.76,
+     "muito": 2.613
+    },
+    "g29": {
+     "gps": 9.6,
+     "caminho": 11.2,
+     "ate": 11.72
+    },
+    "g30": {
+     "gestao": 14.8
+    }
+   }
+  }
+ },
+ "em_uso": {
+  "n06": "A1",
+  "g01": "A1",
+  "g12": "D1",
+  "r01": "D1",
+  "n05": "B2",
+  "c07": "B2",
+  "c08": "B2",
+  "g28": "C2",
+  "n07": "C2"
+ }
+}

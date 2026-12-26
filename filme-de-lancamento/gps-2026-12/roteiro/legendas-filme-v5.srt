@@ -1,0 +1,186 @@
+1
+00:00:06,400 --> 00:00:10,470
+Cada seleção tem as suas regras. No GPS, todas cabem.
+
+2
+00:00:11,400 --> 00:00:15,790
+Você não começa do zero: parte de um modelo
+ou de um edital anterior.
+
+3
+00:00:17,000 --> 00:00:24,360
+Define os perfis, as vagas e as listas de concorrência:
+ampla, pessoas com deficiência, pretos, pardos e indígenas.
+
+4
+00:00:25,000 --> 00:00:31,020
+Monta as etapas que o edital pedir, eliminatórias
+ou classificatórias, com peso e nota mínima.
+
+5
+00:00:31,500 --> 00:00:34,100
+Pontua por barema, item a item.
+
+6
+00:00:34,600 --> 00:00:36,290
+Prevê entrevistas.
+
+7
+00:00:37,200 --> 00:00:41,790
+E a banca de heteroidentificação,
+só para quem concorre pela reserva.
+
+8
+00:00:42,600 --> 00:00:48,230
+Escolhe como classificar: critérios de desempate,
+regra de corte, cadastro de reserva.
+
+9
+00:00:48,800 --> 00:00:53,030
+Ou sorteio público, pela Loteria Federal,
+que qualquer pessoa confere.
+
+10
+00:00:54,200 --> 00:00:56,700
+E testa tudo antes de publicar.
+
+11
+00:00:59,200 --> 00:01:02,700
+E o GPS confere as regras e aponta o que não fecha.
+
+12
+00:01:03,300 --> 00:01:07,160
+Então o GPS escreve o edital, em linguagem simples.
+
+13
+00:01:09,600 --> 00:01:12,030
+Publicado, o edital não se altera.
+
+14
+00:01:13,700 --> 00:01:17,530
+Qualquer mudança é uma retificação, pública e registrada.
+
+15
+00:01:18,600 --> 00:01:22,830
+É o que dá segurança, transparência
+e credibilidade ao certame.
+
+16
+00:01:23,700 --> 00:01:26,050
+Do outro lado, quem busca a vaga.
+
+17
+00:01:26,400 --> 00:01:31,430
+Para quem se candidata, o GPS foi pensado
+para ser simples, rápido e claro.
+
+18
+00:01:32,100 --> 00:01:35,370
+As seleções abertas ficam numa página pública.
+
+19
+00:01:35,700 --> 00:01:39,370
+Vagas, requisitos, documentos e prazos ficam à vista.
+
+20
+00:01:40,100 --> 00:01:42,980
+O edital já vem em linguagem simples.
+
+21
+00:01:43,500 --> 00:01:52,270
+E, se ainda restar dúvida, o assistente de inteligência artificial
+ajuda a esclarecer, com base no próprio edital,
+e mostra de onde tirou a resposta.
+
+22
+00:01:52,500 --> 00:01:56,900
+Ele roda na infraestrutura de inteligência artificial
+do próprio Ifes.
+
+23
+00:01:57,700 --> 00:02:01,870
+A inscrição leva minutos, sem senha,
+no computador ou no celular.
+
+24
+00:02:04,500 --> 00:02:06,930
+Do outro lado, a comissão recebe.
+
+25
+00:02:07,200 --> 00:02:11,380
+A configuração se faz uma vez.
+Depois, é conferir e confirmar.
+
+26
+00:02:12,000 --> 00:02:14,750
+As inscrições chegam com os documentos.
+
+27
+00:02:16,300 --> 00:02:19,210
+A comissão avalia com o documento ao lado.
+
+28
+00:02:21,900 --> 00:02:23,630
+O sistema calcula.
+
+29
+00:02:23,600 --> 00:02:25,670
+Quem decide é a comissão.
+
+30
+00:02:26,900 --> 00:02:30,570
+As entrevistas ganham dia, hora e sala para cada pessoa.
+
+31
+00:02:32,900 --> 00:02:37,360
+A banca de heteroidentificação
+registra pareceres independentes.
+
+32
+00:02:38,300 --> 00:02:42,330
+Classificar leva dois cliques:
+a comissão confere e confirma.
+
+33
+00:02:44,300 --> 00:02:48,320
+O resultado sai como documento oficial.
+Publicou, está no ar.
+
+34
+00:02:49,100 --> 00:02:52,980
+O recurso tem prazo, análise e decisão registrados.
+
+35
+00:02:53,900 --> 00:02:59,250
+Convocar os titulares leva dois cliques, e o sistema
+mostra quem é o próximo da fila.
+
+36
+00:03:00,300 --> 00:03:03,670
+A qualquer momento, você sabe onde a seleção está.
+
+37
+00:03:05,300 --> 00:03:08,710
+Do outro lado, Helena vê cada resultado publicado.
+
+38
+00:03:11,600 --> 00:03:17,590
+Cada ato da comissão chega até ela como um próximo passo.
+E ela sabe se precisa fazer algo.
+
+39
+00:03:21,600 --> 00:03:23,500
+Até o último: a vaga.
+
+40
+00:03:26,000 --> 00:03:29,560
+Menos barreiras entre as pessoas e a educação pública.
+
+41
+00:03:30,800 --> 00:03:36,880
+O Ifes Ads aproxima as pessoas das oportunidades.
+O GPS organiza o caminho até a vaga.
+
+42
+00:03:39,000 --> 00:03:42,090
+GPS. Gestão de Processos Seletivos.

@@ -1,0 +1,60 @@
+'use strict';
+/* Roteiro do FILME, versão 11 (25/12/2026). O texto das 49 falas é o da versão 10 (roteiro-filme-v10.js);
+   muda a voz: a narração foi gerada no ElevenLabs (modelo eleven_v4, voz "Everton - Locutor Caloroso e
+   Confiável"), em dez blocos, e cortada por fala (tools/voz-eleven.py, roteiro/voz-eleven.json). A voz
+   nova é mais lenta: cada fala que ficou mais longa empurra o que vem depois dela, e os intervalos
+   entre as falas são os da versão 10.
+   `t` é o início da fala e `d` a duração da gravação em uso. */
+const FALAS = [
+  { id: 'n06', t: 6.4, d: 2.41, txt: 'Uma vaga pode mudar uma trajetória.' },
+  { id: 'g01', t: 10.2, d: 2.47, txt: 'E cada seleção tem as suas regras.' },
+  { id: 'n08', t: 13.42, d: 6.45, txt: 'No GPS cabem seleções muito diferentes: de estudantes,\npara cursos FIC e especializações;' },
+  { id: 'n10', t: 20.1, d: 4.92, txt: 'de vagas remanescentes; de tutores;\nde bolsistas de pesquisa e extensão.' },
+  { id: 'g02', t: 25.6, d: 4.28, txt: 'E você não começa do zero: parte de um modelo\nou de um edital anterior.' },
+  { id: 'g03', t: 30.98, d: 8, txt: 'Define os perfis, as vagas e as listas de concorrência:\nampla, pessoas com deficiência, pretos, pardos e indígenas.' },
+  { id: 'g04', t: 39.97, d: 5.82, txt: 'Monta as etapas que o edital pedir, eliminatórias\nou classificatórias, com peso e nota mínima.' },
+  { id: 'g05', t: 46.62, d: 2.36, txt: 'Pontua por barema, item a item.' },
+  { id: 'g06', t: 49.83, d: 1.38, txt: 'Prevê entrevistas.' },
+  { id: 'g07', t: 52.47, d: 3.98, txt: 'E a banca de heteroidentificação,\nsó para quem concorre pela reserva.' },
+  { id: 'g08', t: 57.87, d: 5.57, txt: 'Escolhe como classificar: critérios de desempate,\nregra de corte, cadastro de reserva.' },
+  { id: 'g09', t: 64.36, d: 4.23, txt: 'Ou sorteio público, pela Loteria Federal,\nque qualquer pessoa confere.' },
+  { id: 'g10', t: 70.11, d: 2.29, txt: 'E testa tudo antes de publicar.' },
+  { id: 'n01', t: 74.85, d: 3.78, txt: 'E o GPS confere as regras e aponta o que não fecha.' },
+  { id: 'g11', t: 79.58, d: 3.58, txt: 'Então o GPS escreve o edital, em linguagem simples.' },
+  { id: 'g12', t: 85.95, d: 2.95, txt: 'Publicado, o edital não se altera.' },
+  { id: 'r01', t: 90.92, d: 4.16, txt: 'Qualquer mudança é uma retificação, pública e registrada.' },
+  { id: 'r02', t: 96.5, d: 5.88, txt: 'É o que dá segurança, transparência e credibilidade,\npara quem organiza e para quem concorre.' },
+  { id: 'g24', t: 103.54, d: 2.52, txt: 'E o edital chega a quem busca a vaga.' },
+  { id: 'c01', t: 106.52, d: 4.52, txt: 'Para quem se candidata, o caminho precisa ser\nsimples, rápido e claro.' },
+  { id: 'n02', t: 112.08, d: 2.76, txt: 'As seleções abertas ficam numa página pública.' },
+  { id: 'c03', t: 115.68, d: 3.7, txt: 'Vagas, requisitos, documentos e prazos ficam à vista.' },
+  { id: 'c04', t: 120.46, d: 2.62, txt: 'Um edital feito para ser compreendido.' },
+  { id: 'c05', t: 124.01, d: 5.53, txt: 'Se restar dúvida, o assistente de IA responde\ncom base no próprio edital e mostra a fonte.' },
+  { id: 'c06', t: 130.16, d: 4.66, txt: 'Ele roda na infraestrutura de inteligência artificial\ndo Cefor, no próprio Ifes.' },
+  { id: 'c02', t: 135.97, d: 3.74, txt: 'A inscrição leva poucos minutos,\nno computador ou no celular.' },
+  { id: 'n03', t: 142.11, d: 2.37, txt: 'A inscrição enviada chega à comissão.' },
+  { id: 'n04', t: 145.75, d: 4.74, txt: 'A configuração se faz uma vez.\nDepois, é conferir e confirmar.' },
+  { id: 'g13', t: 151.46, d: 5.92, txt: 'As inscrições abrem e fecham automaticamente,\nnos prazos do edital, e já chegam com os documentos.' },
+  { id: 'g14', t: 158.66, d: 3.52, txt: 'Na avaliação, cada documento enviado está a um clique.' },
+  { id: 'g15', t: 165.47, d: 1.17, txt: 'O sistema calcula.' },
+  { id: 'g16', t: 167.27, d: 1.74, txt: 'Quem decide é a comissão.' },
+  { id: 'g17', t: 170.49, d: 5.21, txt: 'O GPS distribui as entrevistas:\ndia, hora e sala para cada pessoa.' },
+  { id: 'g18', t: 177.33, d: 4.21, txt: 'A banca de heteroidentificação\nregistra pareceres independentes.' },
+  { id: 'g19', t: 182.83, d: 4.14, txt: 'Classificar leva dois cliques:\na comissão confere e confirma.' },
+  { id: 'g20', t: 189.89, d: 3.98, txt: 'O GPS gera o documento oficial.\nPublicou, está no ar.' },
+  { id: 'g21', t: 195.25, d: 3.81, txt: 'O recurso tem prazo, análise e decisão registrados.' },
+  { id: 'g22', t: 200.33, d: 4.84, txt: 'Convocar os titulares leva dois cliques, e o sistema\nmostra quem é o próximo da fila.' },
+  { id: 'g23', t: 206.73, d: 4.77, txt: 'A qualquer momento, o GPS mostra onde a seleção está\ne o que fazer agora.' },
+  { id: 'g25', t: 212.04, d: 4.98, txt: 'E reúne tudo em relatórios: de cada edital\ne de todas as seleções da unidade.' },
+  { id: 'n09', t: 217.76, d: 4.86, txt: 'O GPS simplifica a operação.\nA comissão mantém o controle.' },
+  { id: 'n05', t: 224.12, d: 2.55, txt: 'Quem se candidata acompanha cada passo.' },
+  { id: 'c07', t: 230.08, d: 3.9, txt: 'A cada publicação, sabe o que aconteceu\ne o que vem a seguir.' },
+  { id: 'c08', t: 236.43, d: 2.32, txt: 'Se precisa agir, a tela diz o quê.' },
+  { id: 'g27', t: 240.19, d: 3.37, txt: 'Até a notícia mais esperada: a vaga.' },
+  { id: 'g28', t: 247.46, d: 4.31, txt: 'O acesso à educação pública começa\nmuito antes da sala de aula.' },
+  { id: 'g29', t: 253.37, d: 6.64, txt: 'O Ifes Ads aproxima as pessoas das oportunidades.\nO GPS organiza o caminho até a vaga.' },
+  { id: 'g30', t: 263.98, d: 3.37, txt: 'GPS. Gestão de Processos Seletivos.' },
+  { id: 'n07', t: 268.11, d: 1.78, txt: 'O caminho até a sua vaga.' },
+];
+const DURACAO = 274.65;
+const F = Object.fromEntries(FALAS.map(f => [f.id, f]));

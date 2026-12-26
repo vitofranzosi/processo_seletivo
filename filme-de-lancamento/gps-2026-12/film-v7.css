@@ -1,0 +1,114 @@
+/* Filme de lançamento do GPS — estilos do palco. As cores são os tokens do próprio sistema
+   (backend/processo_seletivo/shared/static/shared/tokens.css e interface/grupos/acesso.css):
+   verde #15803d, verde profundo #0c3b24, tinta #0f1a14, fundo #f6f7f6, azul #1d4f91.
+   O verde e o azul luminosos existem só para o fundo escuro do filme. */
+html, body { margin: 0; background: #020604; overflow: hidden; }
+body.preview { display: grid; place-items: center; height: 100vh; }
+#stage { position: relative; overflow: hidden; background: #06170e; color: #fff;
+  font-family: 'Inter', system-ui, sans-serif; font-feature-settings: "ss01", "cv11";
+  -webkit-font-smoothing: antialiased; transform-origin: 0 0; }
+.layer { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+canvas.layer { display: block; }
+svg.layer, #vig, #grain { pointer-events: none; }
+
+/* tipografia cinética (motor herdado) */
+.tb { position: absolute; left: 0; top: 0; font-weight: 800; letter-spacing: -0.035em; line-height: 1; white-space: nowrap; transform-origin: 50% 50%; }
+.tb .ln { display: block; overflow: hidden; padding: .17em .08em .12em; margin: -.17em -.08em -.12em; }
+.tb .lni { display: inline-block; }
+.tb .w { display: inline-block; margin-right: .26em; }
+.tb .w:last-child { margin-right: 0; }
+.tb .c { display: inline-block; }
+.tb .acc { color: #4ade80; }
+.tb.sent { font-weight: 700; letter-spacing: -0.028em; line-height: 1.08; }
+.tb.soft { font-weight: 500; letter-spacing: -0.012em; color: #cfe3d6; }
+.tb.tag { font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
+.tb.conduz { color: #4ade80; }
+.tb.busca { color: #8ec5ff; }
+.tb.escuro { color: #0f1a14; }
+.tb.escuro .acc { color: #15803d; }
+.tb.marca { font-weight: 850; letter-spacing: -0.05em; }
+
+/* a rota: dois percursos do mesmo caminho */
+#rota { transform-origin: 0 0; }
+#rota .marco { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+#rota .rot { position: absolute; left: 0; top: 0; font-size: 21px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase;
+  color: #e9f6ee; white-space: nowrap; transform-origin: 50% 50%; }
+.assinatura { position: absolute; left: 64px; top: 43px; display: flex; align-items: center; gap: 16px; white-space: nowrap; }
+.assinatura .sigla { width: 64px; height: 64px; border-radius: 13px; background: #15803d; display: grid; place-items: center;
+  font-size: 23px; font-weight: 800; letter-spacing: .02em; color: #fff; }
+.assinatura .nome { font-size: 19px; font-weight: 700; line-height: 1.22; color: #fff; }
+.assinatura .nome span { display: block; font-weight: 500; color: #9fd8b2; font-size: 16px; }
+.legenda-da-rota { position: absolute; right: 64px; top: 47px; display: grid; gap: 9px; font-size: 17px; font-weight: 650; white-space: nowrap; }
+.legenda-da-rota div { display: flex; align-items: center; gap: 11px; }
+.legenda-da-rota i { display: block; width: 26px; height: 4px; border-radius: 2px; }
+.legenda-da-rota .c { color: #c9f7d9; } .legenda-da-rota .c i { background: #4ade80; }
+.legenda-da-rota .b { color: #d5e9ff; } .legenda-da-rota .b i { background: #8ec5ff; }
+
+/* o painel claro, onde entram as telas reais */
+.painel { position: absolute; left: 0; top: 150px; width: 1920px; height: 960px; background: #f6f7f6; border-radius: 30px 30px 0 0;
+  box-shadow: 0 -30px 80px rgba(0,0,0,.35); }
+.selo-do-percurso { position: absolute; left: 0; top: 0; padding: 9px 18px; border-radius: 999px; font-size: 19px; font-weight: 750; letter-spacing: .14em;
+  text-transform: uppercase; white-space: nowrap; background: #d9eee0; color: #146c37; }
+.passos-ditos { position: absolute; left: 0; top: 0; display: grid; gap: 14px; font-size: 40px; font-weight: 650; letter-spacing: -.02em; color: #0f1a14; white-space: nowrap; }
+.passos-ditos div { display: flex; align-items: center; gap: 18px; }
+.passos-ditos i { display: block; width: 14px; height: 14px; border-radius: 50%; background: #15803d; }
+
+/* tela real: uma janela fixa no palco e uma câmera que percorre a captura */
+.tela { position: absolute; overflow: hidden; border-radius: 18px; background: #fff;
+  box-shadow: 0 40px 110px rgba(8,40,20,.22), 0 0 0 1px rgba(10,40,20,.10); }
+.tela .camera { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.tela .camera img { position: absolute; left: 0; top: 0; display: block; }
+.tela .marca { position: absolute; border-radius: 8px; pointer-events: none; }
+.tela .origem { position: absolute; right: 14px; bottom: 12px; padding: 5px 11px; border-radius: 7px; background: rgba(15,26,20,.72); color: #e9f6ee;
+  font-size: 14px; font-weight: 600; letter-spacing: .04em; }
+
+/* legendas queimadas (só com ?legendas=1) */
+#legenda { position: absolute; left: 0; right: 0; bottom: 54px; text-align: center; pointer-events: none; }
+#legenda span { display: inline-block; max-width: 1500px; padding: 12px 26px 14px; border-radius: 12px; background: rgba(6,18,11,.86); color: #fff;
+  font-size: 40px; font-weight: 600; line-height: 1.22; letter-spacing: -.005em; }
+
+#vig { background: radial-gradient(120% 90% at 50% 45%, rgba(0,0,0,0) 58%, rgba(0,0,0,.34) 100%); }
+#grain { opacity: .035; mix-blend-mode: overlay; image-rendering: pixelated; }
+#hud { position: fixed; left: 0; right: 0; bottom: 0; height: 48px; display: flex; gap: 10px; align-items: center; padding: 0 14px; background: #0a0f0c; color: #cfe; font: 13px/1 Inter; }
+#hud input { flex: 1; }
+#hud button { background: #15803d; color: #fff; border: 0; border-radius: 6px; width: 40px; height: 30px; }
+#hud[hidden] { display: none; }
+
+/* ---------- direção B: tela cheia, frase de impacto, rota só nas passagens ---------- */
+.tb.impacto { font-weight: 700; letter-spacing: -0.04em; line-height: 1.02; }
+.tb.impacto .acc { color: #4ade80; }
+.tb.impacto.azul .acc, .tb.azul { color: #8ec5ff; }
+.tb.rotulo { font-weight: 650; letter-spacing: .22em; text-transform: uppercase; }
+.tela.cheia { border-radius: 0; box-shadow: none; background: #fff; }
+.veu { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: #030705; pointer-events: none; }
+.selo-de-tela { position: absolute; right: 40px; bottom: 36px; padding: 8px 15px; border-radius: 9px; background: rgba(6,18,11,.72); color: #e9f6ee;
+  font-size: 17px; font-weight: 600; letter-spacing: .03em; white-space: nowrap; }
+.celular { position: absolute; left: 0; top: 0; border-radius: 84px; background: #0d1210; transform-origin: 50% 60%;
+  box-shadow: 0 60px 160px rgba(0,0,0,.65), inset 0 0 0 2px rgba(255,255,255,.14), 0 0 0 1px rgba(0,0,0,.7); }
+.celular .tela { border-radius: 68px; box-shadow: none; }
+.celular .fone { position: absolute; left: 50%; top: 32px; width: 132px; height: 34px; margin-left: -66px; border-radius: 18px; background: #0d1210; z-index: 2; }
+.espelho { position: absolute; left: 0; top: 0; }
+.espelho .recorte { position: absolute; left: 0; top: 0; border-radius: 14px; background-repeat: no-repeat; background-color: #fff;
+  box-shadow: 0 30px 90px rgba(0,0,0,.55), 0 0 0 3px rgba(74,222,128,.9); }
+.espelho .de-onde { position: absolute; left: 0; top: 0; font-size: 21px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: #4ade80; white-space: nowrap; }
+
+.selo-de-tela.esq { right: auto; left: 44px; }
+
+/* a capa que descobre uma página ou uma lista, de cima para baixo */
+.tela .capa { position: absolute; left: 0; pointer-events: none; background: linear-gradient(to bottom, transparent, var(--cor, #fff) 18px); }
+
+/* ---------- filme v2: o nome da capacidade que a tela mostra, e o mural de capacidades ---------- */
+/* fica por cima das tomadas seguintes de mesmo nome: sem isto, a segunda tomada o cobria */
+.rotulo-de-capacidade { position: absolute; z-index: 3; left: 44px; top: 38px; display: flex; align-items: center; gap: 14px; padding: 13px 24px 14px 20px; border-radius: 16px;
+  background: rgba(6,18,11,.9); color: #fff; font-size: 36px; font-weight: 700; letter-spacing: -.012em; white-space: nowrap; box-shadow: 0 14px 40px rgba(0,0,0,.28); }
+/* o selo do que o sistema faz sozinho */
+.rotulo-de-capacidade b.auto { margin-left: 2px; padding: 4px 11px 5px; border-radius: 999px; background: #4ade80; color: #052e16; font-size: .62em; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+.rotulo-de-capacidade i { display: block; width: 13px; height: 13px; border-radius: 50%; background: #4ade80; box-shadow: 0 0 14px rgba(74,222,128,.8); }
+.mural { position: absolute; left: 180px; top: 170px; width: 1560px; display: flex; flex-wrap: wrap; justify-content: center; gap: 20px 18px; }
+.mural span { display: block; padding: 15px 28px 16px; border-radius: 999px; border: 1.5px solid rgba(160,235,190,.34); color: #e9f6ee; font-size: 38px; font-weight: 600;
+  letter-spacing: -.01em; white-space: nowrap; background: rgba(21,128,61,.10); }
+
+/* ---------- filme v3: o painel do assistente, de pé ---------- */
+.painel-ia { position: absolute; left: 0; top: 0; border-radius: 22px; background-repeat: no-repeat; background-color: #fff; overflow: hidden;
+  box-shadow: 0 50px 150px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.10); }
+.painel-ia .marca-ia { position: absolute; border-radius: 10px; pointer-events: none; }
