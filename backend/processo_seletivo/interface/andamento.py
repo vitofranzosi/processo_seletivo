@@ -966,7 +966,7 @@ def situacao_da_relacao(f):
         return _c(
             NAO_SE_APLICA,
             natureza=RELACAO,
-            nota="nenhuma inscrição nesta lista",
+            nota="ninguém concorre por esta lista",
             razao="não há universo a comprometer aqui",
         )
     if f.get("inscricoes_em_curso"):
@@ -1094,7 +1094,7 @@ def situacao_do_sorteio(f):
             url=url,
         )
     if relacao.situacao == NAO_SE_APLICA:
-        return _c(NAO_SE_APLICA, natureza=SORTEIO, nota="nenhuma inscrição nesta lista")
+        return _c(NAO_SE_APLICA, natureza=SORTEIO, nota="ninguém concorre por esta lista")
     if relacao.situacao == OBSOLETO:
         return _c(
             IMPEDIDO,
@@ -1355,7 +1355,7 @@ def situacao_do_corte(f):
         )
     ordem = f.get("ordem")
     if ordem is not None and ordem.situacao == NAO_SE_APLICA:
-        return _c(NAO_SE_APLICA, natureza=CORTE, nota="nenhuma inscrição nesta lista")
+        return _c(NAO_SE_APLICA, natureza=CORTE, nota="ninguém concorre por esta lista")
     if ordem is None or ordem.situacao != FEITO:
         return _c(DEPOIS, natureza=CORTE, razao="o corte lê a ordem, que ainda não está vigente")
     if reingresso:
@@ -1411,7 +1411,7 @@ def situacao_da_apuracao(f):
         )
     ordem = f.get("ordem")
     if ordem is not None and ordem.situacao == NAO_SE_APLICA:
-        return _c(NAO_SE_APLICA, natureza=APURACAO, nota="nenhuma inscrição nesta lista")
+        return _c(NAO_SE_APLICA, natureza=APURACAO, nota="ninguém concorre por esta lista")
     if ordem is None or ordem.situacao != FEITO:
         return _c(
             DEPOIS, natureza=APURACAO, razao="a apuração lê a ordem, que ainda não está vigente"
@@ -1527,7 +1527,7 @@ def _situacao_do_resultado(f, divulgado):
             origem=ORIGEM_PRAZO_RECURSAL,
         )
     if ordem is not None and ordem.situacao == NAO_SE_APLICA:
-        return _c(NAO_SE_APLICA, natureza=RESULTADO, nota="nenhuma inscrição nesta lista")
+        return _c(NAO_SE_APLICA, natureza=RESULTADO, nota="ninguém concorre por esta lista")
     if ordem is None or ordem.situacao not in (FEITO, OBSOLETO):
         return _c(DEPOIS, natureza=RESULTADO, razao="não há ordem vigente a divulgar")
     return _c(
@@ -1542,6 +1542,21 @@ def _situacao_do_resultado(f, divulgado):
 def _relacao(fatos, chave):
     """O endereço das pessoas que a providência conta, ou nenhum para quem não as lê (216)."""
     return (fatos.get("relacoes") or {}).get(chave, "")
+
+
+def _vaga_impedida(f, *, ato, razao=None):
+    """A vaga sem quem a ocupe que nenhum ato resolve agora, com a razão e a data (155, FR-6303)."""
+    vaga = f["vaga"]
+    return _c(
+        IMPEDIDO,
+        natureza=CONVOCACAO,
+        ato=ato,
+        responsavel=CONDUZ,
+        razao=razao or _frase(vaga["frase"]),
+        url=f.get("url_da_ocupacao") or f.get("url") or "",
+        ate=next((i.get("ate") for i in vaga["impedimentos"] if i.get("ate")), None),
+        origem=ORIGEM_IMPEDIMENTO_DA_VAGA,
+    )
 
 
 def _providencias_da_vaga(f):
@@ -1606,6 +1621,11 @@ def situacoes_da_convocacao(f):
             # parada sem que ninguém fosse avisado.
             providencias = _providencias_da_vaga(f)
             return providencias[0], providencias
+        if (f.get("vaga") or {}).get("quantidade") or (f.get("vaga") or {}).get("impedimentos"):
+            # A vaga existe e o ato ainda não cabe — o prazo da eliminação corre, ou a reversão é a
+            # por saldo, que o GPS não aplica aqui —, e a frase é a da ocupação.
+            celula = _vaga_impedida(f, ato=f["vaga"].get("ato") or "Ocupar a vaga")
+            return celula, [celula]
         return _c(NAO_SE_APLICA, natureza=CONVOCACAO, nota=apuracao.nota or ""), []
     if apuracao is None or apuracao.situacao != FEITO:
         return _c(DEPOIS, natureza=CONVOCACAO, razao="não há apuração vigente desta lista"), []
@@ -1849,31 +1869,13 @@ def situacoes_da_convocacao(f):
         # **A reversão que a apuração aplica, e nenhum ato** (155, FR-6303, FR-6327): a frase diz
         # por que a vaga ainda não saiu e qual é o próximo passo, no lugar do "não há mais quem
         # chamar", que mandaria procurar um ato que esta entrega não tem.
-        providencias.append(
-            _c(
-                IMPEDIDO,
-                natureza=CONVOCACAO,
-                ato="Ocupar a vaga",
-                responsavel=CONDUZ,
-                razao=_frase(vaga["frase"]),
-                url=f.get("url_da_ocupacao") or url,
-                ate=next((i.get("ate") for i in vaga["impedimentos"] if i.get("ate")), None),
-                origem=ORIGEM_IMPEDIMENTO_DA_VAGA,
-            )
-        )
+        providencias.append(_vaga_impedida(f, ato="Ocupar a vaga"))
     elif not providencias and sem_chamada and not titulares and vaga.get("impedimentos"):
         # **O impedimento nomeado** (155, UX-602, FR-6303): qual fato impede o ato, e até quando,
         # quando há data — e não "não há mais quem chamar", que só dizia o sintoma.
         providencias.append(
-            _c(
-                IMPEDIDO,
-                natureza=CONVOCACAO,
-                ato=ato_da_vaga,
-                responsavel=CONDUZ,
-                razao="; ".join(i["frase"] for i in vaga["impedimentos"]),
-                url=f.get("url_da_ocupacao") or url,
-                ate=next((i.get("ate") for i in vaga["impedimentos"] if i.get("ate")), None),
-                origem=ORIGEM_IMPEDIMENTO_DA_VAGA,
+            _vaga_impedida(
+                f, ato=ato_da_vaga, razao="; ".join(i["frase"] for i in vaga["impedimentos"])
             )
         )
     if not providencias and sem_chamada and not titulares:

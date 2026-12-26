@@ -16,7 +16,8 @@ antigas ficam como estão, e as colunas novas são nulas ou têm padrão.
 > próxima.
 
 > **Segunda entrega (26/12/2026).** As colunas do movimento e a apuração que pode faltar entraram em
-> `ocupacao/0008_destinacao_da_vaga.py`; nenhuma tabela nova. O que segue marcado *(próxima entrega)* sobre
+> `ocupacao/0008_destinacao_da_vaga.py`; nenhuma tabela nova. A `0009` diz se o fundamento da declaração vai
+> a público. O que segue marcado *(próxima entrega)* sobre
 > elas vale desde então; a `editais/0028`, a passagem entre cotas, continua fora.
 
 ## `ocupacao.MovimentoDeVaga` (existente, ganha colunas) *(próxima entrega)*
