@@ -665,9 +665,12 @@ def entrega(linha):
 # --- Os endereços e as ações, para o template -----------------------------------------------------
 
 
-def caso_a_decidir(resposta):
+def caso_a_decidir(linha):
     """Por que a vencida fica fora do lote e pede decisão (211, FR-11511). Sem isso, "Decidir"
     mandaria abrir a pessoa para descobrir."""
+    if linha.get("reaberta"):
+        return "reaberta pela comissão"
+    resposta = linha["resposta"]
     casos = [
         nome
         for nome, vale in (
@@ -713,10 +716,10 @@ def acao(linha, *, pode_emitir, confere, da_pessoa, dos_documentos):
     if passo == a.RENUNCIA:
         return {**ver, "rotulo": "Registrar a renúncia", "faz": True}
     if passo == a.NADA_A_FAZER:
-        caso = caso_a_decidir(linha["resposta"])
+        caso = caso_a_decidir(linha)
         return {**ver, "rotulo": "Registrar desfecho", "caso": caso, "faz": True}
     if passo == a.DECIDIR:
-        caso = caso_a_decidir(linha["resposta"])
+        caso = caso_a_decidir(linha)
         return {**ver, "rotulo": "Decidir", "caso": caso, "faz": True}
     return ver
 

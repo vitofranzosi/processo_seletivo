@@ -1705,10 +1705,10 @@ def situacoes_da_convocacao(f):
                 if individuais == 1
                 else f"Decidir, uma a uma, {individuais} convocações vencidas",
                 nota="a pessoa enviou parte do que foi pedido, ou o sistema não tem como saber se "
-                "ela atendeu"
+                "ela atendeu, ou a comissão reabriu a convocação"
                 if individuais == 1
                 else "enviaram parte do que foi pedido, ou o sistema não tem como saber se "
-                "atenderam",
+                "atenderam, ou a comissão reabriu a convocação",
                 responsavel=CONDUZ,
                 url=_relacao(f, "individuais"),
                 contagem=individuais,

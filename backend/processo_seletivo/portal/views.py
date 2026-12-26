@@ -3410,7 +3410,7 @@ def convocacao(request, inscricao_id):
             **documentos,
             "obrigacoes": projecao,
             "renuncia": renuncia,
-            "revisao": _revisao_do_nao_atendimento(chamada),
+            "revisao": _revisao_do_nao_atendimento(chamada, registro.edital),
             "oferta_da_renuncia": oferta,
             # A composição da página da renúncia, aqui também (208, UX-2907).
             "dados_da_renuncia": telas_da_renuncia.dados_da_tela(request, renuncia),
@@ -3691,7 +3691,7 @@ def _volta_do_envio(request, registro, projecao):
     }
 
 
-def _revisao_do_nao_atendimento(chamada):
+def _revisao_do_nao_atendimento(chamada, edital):
     """O que a pessoa lê quando o não atendimento dela deixou de valer (212, FR-11622), ou `None`.
 
     Só enquanto nada foi registrado depois: com outro resultado, a página diz o dele.
@@ -3707,6 +3707,13 @@ def _revisao_do_nao_atendimento(chamada):
             registrado_em=lida.desfecho.registrado_em,
             revisto_em=lida.registrada_em,
             reabriu=revisao.o_que_volta(lida.desfecho) is None,
+            terminou=(
+                "Este processo seletivo terminou"
+                if edital.processo.status in PROCESSO_FINAL
+                else "Este Edital foi cancelado"
+                if edital.status == "CANCELADO"
+                else ""
+            ),
         ),
         "rotulo": frases.MOTIVO_DA_REVISAO,
         "motivo": lida.motivo,

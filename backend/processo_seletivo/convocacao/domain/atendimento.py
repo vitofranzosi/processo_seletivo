@@ -95,6 +95,8 @@ def o_lote_alcanca(linha):
         and linha["estado"] == nomes.CONVOCADO_VENCIMENTO_DECORRIDO
         and linha.get("resposta") is not None
         and linha["resposta"].entra_no_lote
+        # A comissão acabou de reabrir: repetir o registro em conjunto desfaria a decisão (212).
+        and not linha.get("reaberta")
     )
 
 

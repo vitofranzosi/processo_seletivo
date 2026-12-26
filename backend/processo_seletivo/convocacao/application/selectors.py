@@ -78,6 +78,49 @@ def ultimo_registrado(convocacao):
     return max(pontas, key=lambda d: d.registrado_em) if pontas else None
 
 
+def reaberta(convocacao):
+    """O último registro foi um não atendimento que a comissão tornou sem efeito (212).
+
+    Vale até a correção da convocação, que é outra linha e nasce sem registro, ou até outro
+    desfecho.
+    """
+    ultimo = ultimo_registrado(convocacao)
+    return ultimo is not None and ultimo.sem_efeito
+
+
+def a_que_vale(mais_recentes_primeiro):
+    """Entre as convocações vigentes de **uma** pessoa, a que as telas dela e o setor leem (212).
+
+    **A mais recente, e dentro de uma lista sempre ela** (117). O que muda é entre listas: se a mais
+    recente se encerrou sem incluir, cede à que está em aberto, ou ao aceite registrado **depois**
+    desse encerramento. Sem isso, a chamada reaberta pela revisão ficava atrás de outra já
+    indeferida, e a pessoa aceita ocupava a vaga sem chegar ao setor.
+
+    **O aceite anterior ao encerramento não volta**: se o indeferimento numa lista alcança o aceite
+    noutra, quem registra é quem diz (decisão do usuário de 24/12/2026, ainda sem entrega), e a
+    leitura não pode presumir.
+
+    Lê só o `prefetch` de `desfechos`.
+    """
+    por_lista = {}
+    for convocacao in mais_recentes_primeiro:
+        lista = (convocacao.perfil_id, convocacao.marco_id, convocacao.lista_id)
+        por_lista.setdefault(lista, convocacao)
+    primeira, *outras = por_lista.values()
+    encerrou = desfecho_de(primeira)
+    if encerrou is None or encerrou.especie in nomes.DESFECHOS_QUE_INCLUEM:
+        return primeira
+    for outra in outras:
+        dela = desfecho_de(outra)
+        if dela is None:
+            return outra
+        # O aceite que a revisão devolveu vale desde a revisão, e não desde que foi registrado.
+        depois = dela.registrado_em > encerrou.registrado_em or reaberta(outra)
+        if dela.especie in nomes.DESFECHOS_QUE_INCLUEM and depois:
+            return outra
+    return primeira
+
+
 def chamada_em_aberto(inscricao):
     """A convocação vigente **sem desfecho** desta Inscrição, ou `None` (029, `FR-373`).
 
@@ -229,7 +272,7 @@ def ha_convocacao_visivel_no_recorte(*, edital, perfil_id):
 def vigentes_por_inscricao(inscricao_ids):
     """A convocação que o portal mostra de cada Inscrição pedida: `{inscricao_id: Convocacao}`.
 
-    **A vigente mais recente, e não a em aberto** (059, `D-001`). `chamada_em_aberto`, acima,
+    **A que vale, e não só a em aberto** (059, `D-001`; 212). `chamada_em_aberto`, acima,
     responde se o requerimento abre — e some com a convocação desfechada. O portal precisa dela
     também: quem atendeu continua vendo que foi chamado e o que se registrou. Esta é a regra que a
     tela da convocação já usava dentro da view; morar aqui é o que faz a lista, o acompanhamento e
@@ -266,12 +309,9 @@ def vigentes_por_inscricao(inscricao_ids):
     # acompanhamento, na tela e no Requerimento ao mesmo tempo.
     visiveis = visiveis_ao_candidato(lidas)
     for convocacao in lidas:
-        # A ordem decrescente faz a primeira vista ser a mais recente; as seguintes da mesma
-        # Inscrição — vigentes em paralelo, que o domínio não produz — ficam de fora, como ficavam
-        # no `.first()` da view.
         if convocacao.id in visiveis:
-            por_inscricao.setdefault(convocacao.inscricao_id, convocacao)
-    return por_inscricao
+            por_inscricao.setdefault(convocacao.inscricao_id, []).append(convocacao)
+    return {inscricao: a_que_vale(delas) for inscricao, delas in por_inscricao.items()}
 
 
 def envio_de(convocacao):
@@ -750,6 +790,8 @@ def leitura_do_recorte(*, edital, perfil_id, marco_id, lista_id=None, at=None):
             "inscricao": identificadas[convocacao.inscricao_id],
             "convocacao": convocacao,
             "desfecho": desfecho_de(convocacao),
+            # Fora do registro em conjunto: quem reabriu decide esta pessoa uma a uma (212).
+            "reaberta": reaberta(convocacao),
             "enviadaEm": envio_de(convocacao),
             "primeiraEnviadaEm": primeiro_envio_de(convocacao),
             "estado": estado_de(convocacao, agora=agora),

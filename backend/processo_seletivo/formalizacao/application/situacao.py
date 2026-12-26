@@ -237,7 +237,7 @@ def _saidas(edital, pacotes, aptas, perfis, *, com_autores):
     from processo_seletivo.convocacao.application.renuncia import a_espera
     from processo_seletivo.seguranca.application.acessos import nomes_dos_autores
 
-    chamadas = conjunto._chamadas_mais_recentes(
+    chamadas = conjunto._chamadas_que_valem(
         list(
             Convocacao.objects.filter(edital=edital, inscricao_id__in=ids)
             .select_related("inscricao")

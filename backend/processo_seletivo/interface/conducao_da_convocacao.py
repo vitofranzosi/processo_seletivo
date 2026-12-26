@@ -78,6 +78,7 @@ def passo_da_chamada(
     canal=None,
     renuncia=None,
     resposta=None,
+    reaberta=False,
 ):
     """O passo de uma convocação vigente, pela precedência do data-model (D-007).
 
@@ -136,6 +137,14 @@ def passo_da_chamada(
             NADA_A_ATENDER,
             "Registrar o resultado: a convocação disse à pessoa que ela não precisa fazer nada.",
             "acao",
+            DESFECHO,
+        )
+    if vencida and reaberta:
+        return Passo(
+            VENCIDA,
+            f"Decidir: a comissão reabriu esta convocação, e o prazo venceu em "
+            f"{_quando(vencimento)}. Para receber algo novo da pessoa, corrija a convocação.",
+            "alerta",
             DESFECHO,
         )
     if vencida:
@@ -519,6 +528,7 @@ def anotar(linhas, *, convocacoes, raizes, previa_do_aviso, agora):
             canal=linha.get("canal"),
             renuncia=linha.get("renuncia"),
             resposta=linha.get("resposta"),
+            reaberta=linha.get("reaberta", False),
         )
         linha["aviso"] = (
             situacao_do_aviso(

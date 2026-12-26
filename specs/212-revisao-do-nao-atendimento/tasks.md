@@ -19,6 +19,13 @@
 - [x] T009 [US3] `confirmar_registro`; o passo "rever" no quadro, o índice e a providência; linha 80c da matriz da `196`
 - [x] T010 [US4] O aviso na página da convocação do portal, e o histórico com os atos em ordem
 
+## Revisão independente (26/12/2026)
+
+- [x] T012 A chamada que vale: `selectors.a_que_vale`, no portal, no setor, na planilha e no aviso; emenda à `117`
+- [x] T013 O não atendimento que sucedeu outro: a revisão pergunta pelo vigente
+- [x] T014 A reaberta fora do lote e da contagem
+- [x] T015 O portal não promete análise com o certame terminado
+
 ## Fecho
 
 - [x] T011 Trilha com rótulo; guia da convocação; navegador; rastreabilidade

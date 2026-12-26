@@ -117,7 +117,9 @@ def vencidas(linhas):
                 continue
             individuais.append(linha)
             razao = (
-                "outroMeio"
+                "reaberta"
+                if linha.get("reaberta")
+                else "outroMeio"
                 if linha["resposta"].atende_por_outro_meio
                 else RAZAO_DA_RESPOSTA[linha["resposta"].situacao]
             )

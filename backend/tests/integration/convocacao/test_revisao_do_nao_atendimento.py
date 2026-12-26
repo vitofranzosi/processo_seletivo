@@ -3,8 +3,12 @@
 O curso é o de `duas_listas`: uma vaga na ampla, uma na PPI e uma na PcD, com fila atrás das três.
 """
 
+from datetime import timedelta
+from unittest import mock
+
 import pytest
 from django.db import connection
+from django.utils import timezone
 
 from processo_seletivo.auditoria.models import RegistroAuditoria
 from processo_seletivo.convocacao.application import revisao, selectors
@@ -14,6 +18,8 @@ from processo_seletivo.convocacao.models import (
     DesfechoDaConvocacao,
     RevisaoDoNaoAtendimento,
 )
+from processo_seletivo.formalizacao.application import conjunto
+from processo_seletivo.inscricoes.models import Inscricao
 from processo_seletivo.ocupacao.application.destinacao import (
     declarar_nao_preenchida,
     desfazer_nao_preenchida,
@@ -31,9 +37,11 @@ from processo_seletivo.processos.models import Edital
 from processo_seletivo.shared.api.problems import DomainError
 from tests.conftest import ator_institucional
 from tests.fixtures.bolsista import apurar
+from tests.fixtures.convocacao import convocar as praticar
 from tests.fixtures.documentos_da_convocacao import (
     FICHA,
     apresentar,
+    comunicar,
     conferir,
     documentos_do_bolsista,
 )
@@ -45,6 +53,8 @@ from tests.fixtures.renuncia import registrar_a_renuncia, renuncia_de
 from tests.fixtures.revisao import como_antes_da_211, confirmar, dar_por_ausente, rever
 from tests.fixtures.sorteio import LISTA_PCD, LISTA_PPI, MARCO
 from tests.integration.convocacao.test_alcance_da_desistencia import _ao_mesmo_tempo
+from tests.integration.convocacao.test_lote_pela_resposta import gesto, previa, vencida
+from tests.integration.matriculas.test_so_os_aceitos import dos_marcos
 from tests.integration.ocupacao.test_condicao_do_esgotamento import DEFINITIVO
 
 pytestmark = [pytest.mark.django_db, pytest.mark.integration]
@@ -374,6 +384,81 @@ class TestAVagaDeclaradaNaoPreenchida:
         assert numeros(curso, LISTA_PCD) == (1, 0, 0, nomes_da_ocupacao.VIGENTE)
         assert a_mais(curso, LISTA_PCD) == 0
 
+    def test_o_que_sucedeu_outro_nao_atendimento_tem_saida(self, curso, gestor):
+        """O primeiro volta a valer, com sucessor e tudo, e também se revê ou se confirma."""
+        primeiro = dar_por_ausente(curso, LISTA_PPI, curso.pessoa, chave="212-n")
+        segundo = curso.desfechar(
+            primeiro.convocacao_id,
+            nomes.NAO_ATENDIMENTO,
+            chave="212-n-2",
+            motivo="Registrado de novo.",
+            outros_canais=True,
+        )
+        assert recusa(rever, gestor, primeiro, chave="0").code == nomes.NAO_ATENDIMENTO_SUPERADO
+        rever(gestor, DesfechoDaConvocacao.objects.get(id=segundo["id"]), chave="212-n-3")
+        convocacao = Convocacao.objects.get(id=primeiro.convocacao_id)
+        assert selectors.desfecho_de(convocacao) == primeiro
+
+        confirmar(gestor, primeiro)
+        declarado = rever(gestor, primeiro, chave="212-n-4", motivo="Nem o primeiro valia.")
+
+        assert declarado["reabriu"] is True
+        assert selectors.desfecho_de(Convocacao.objects.get(id=convocacao.id)) is None
+        assert numeros(curso, LISTA_PPI) == (1, 0, 0, nomes_da_ocupacao.VIGENTE)
+        assert revisao.ultima_da_chamada(convocacao).motivo == "Nem o primeiro valia."
+
+
+class TestAOutraChamadaMaisNova:
+    """A reaberta não fica atrás da chamada de outra lista que se encerrou sem incluir."""
+
+    def _reabrir(self, curso, gestor):
+        """Ausente na PPI, indeferida na ampla, e a PPI reaberta."""
+        curso.vagar_a_ampla()
+        desfecho = dar_por_ausente(curso, LISTA_PPI, curso.pessoa, chave="212-m")
+        na_ampla = curso.chamar(AMPLA, curso.pessoa, chave="212-m-2", justifica_precedencia=True)
+        curso.publicar(na_ampla)
+        curso.desfechar(na_ampla["id"], nomes.INDEFERIMENTO, chave="212-m-3")
+        assert self._na_tela_dela(curso) == na_ampla["id"]
+        rever(gestor, desfecho, chave="212-m-4")
+        return desfecho
+
+    def _na_tela_dela(self, curso):
+        inscricao = Inscricao.objects.get(id=curso.pessoa)
+        return str(selectors.vigentes_por_inscricao([inscricao.id])[inscricao.id].id)
+
+    def _aptas(self, curso):
+        return {p.inscricao_id: p for p in conjunto.aptos(curso.edital, definicao=None)}
+
+    def test_o_portal_o_setor_e_a_matricula_leem_a_reaberta(self, curso, gestor):
+        desfecho = self._reabrir(curso, gestor)
+        assert self._na_tela_dela(curso) == str(desfecho.convocacao_id)
+        assert curso.pessoa not in self._aptas(curso)
+
+        curso.desfechar(desfecho.convocacao_id, nomes.ACEITE, chave="212-m-5")
+
+        assert curso.pessoa in curso.ocupando(LISTA_PPI)
+        assert self._na_tela_dela(curso) == str(desfecho.convocacao_id)
+        assert self._aptas(curso)[curso.pessoa].convocacao_id == str(desfecho.convocacao_id)
+        assert curso.pessoa in dos_marcos(curso.edital)[0]
+
+    def test_o_aceite_que_a_revisao_devolve_tambem_vale(self, curso, gestor):
+        """Registrado antes do indeferimento da outra lista, ele volta a valer depois dele."""
+        curso.vagar_a_ampla()
+        ato = curso.chamar(LISTA_PPI, curso.pessoa, chave="212-w")
+        curso.publicar(ato)
+        curso.desfechar(ato["id"], nomes.ACEITE, chave="212-w-2")
+        ausente = curso.desfechar(
+            ato["id"], nomes.NAO_ATENDIMENTO, chave="212-w-3", motivo="Sumiu.", outros_canais=True
+        )
+        na_ampla = curso.chamar(AMPLA, curso.pessoa, chave="212-w-4", justifica_precedencia=True)
+        curso.publicar(na_ampla)
+        curso.desfechar(na_ampla["id"], nomes.INDEFERIMENTO, chave="212-w-5")
+
+        rever(gestor, DesfechoDaConvocacao.objects.get(id=ausente["id"]))
+
+        assert self._na_tela_dela(curso) == ato["id"]
+        assert self._aptas(curso)[curso.pessoa].convocacao_id == ato["id"]
+
 
 class TestAsRecusas:
     def test_chamada_por_outra_lista_nao_fica_com_duas_abertas(self, curso, gestor):
@@ -519,6 +604,51 @@ class TestQuemTinhaRespondido:
         assert trilha.actor_subject == gestor.subject
         for parte in ("A pessoa tinha respondido", str(desfecho.id), "ENVIOU"):
             assert parte in trilha.reason
+
+
+def test_a_reaberta_fica_fora_do_lote_ate_a_correcao(
+    gestor, api_client, manager_headers, process_payload, raiz_de_arquivos
+):
+    """Quem reabriu decide uma a uma: o gesto em conjunto repetiria, no clique seguinte, o erro."""
+    from types import SimpleNamespace
+
+    fx = SimpleNamespace(
+        gestor=gestor,
+        api_client=api_client,
+        manager_headers=manager_headers,
+        process_payload=process_payload,
+    )
+    cenario = certame(fx, prefixo="212-lote", documentos=documentos_do_bolsista())
+    edital = cenario[0]
+    _, convocacao = convocar_a_primeira(cenario, gestor, letra="212l")
+    with vencida():
+        antiga = previa(edital)["assinatura"]
+        gesto(edital, gestor, antiga)
+        rever(gestor, DesfechoDaConvocacao.objects.get())
+
+        lida = previa(edital)
+
+        assert lida["linhas"] == []
+        assert [x["convocacao"].id for x in lida["individuais"]] == [convocacao.id]
+        assert lida["fora"]["reaberta"] == 1
+        # Nem a aba aberta antes da revisão a alcança.
+        with pytest.raises(DomainError):
+            gesto(edital, gestor, antiga, chave="aba-antiga")
+        assert DesfechoDaConvocacao.objects.count() == 1
+
+        # Corrigida, é outra convocação, com prazo próprio: volta ao caminho de todas.
+        nova = praticar(
+            edital,
+            gestor,
+            convocacao.inscricao_id,
+            idempotency_key="212-lote-corrige",
+            motivo="Prazo novo.",
+            vencimento=timezone.now() + timedelta(days=3),
+        )
+        comunicar(edital, gestor, Convocacao.objects.get(id=nova["id"]), chave="212-lote-com")
+        depois = timezone.now() + timedelta(days=5)
+    with mock.patch("django.utils.timezone.now", return_value=depois):
+        assert [str(x["convocacao"].id) for x in previa(edital)["linhas"]] == [nova["id"]]
 
 
 @pytest.mark.django_db(transaction=True)

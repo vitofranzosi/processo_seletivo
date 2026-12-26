@@ -11147,6 +11147,7 @@ def _contexto_dos_documentos(request, ator, edital, marco_id, convocacao):
         envio_de,
         estado_de,
         identidades_de,
+        reaberta,
     )
     from processo_seletivo.processos.domain.finalizacao import PROCESSO_FINAL
 
@@ -11186,6 +11187,7 @@ def _contexto_dos_documentos(request, ator, edital, marco_id, convocacao):
         "convocacao": vigente,
         "desfecho": desfecho,
         "estado": estado_de(vigente, agora=agora),
+        "reaberta": reaberta(vigente),
         "documentos": leitura if leitura.pedidos else None,
         **vizinhas["comunicacao"],
     }
@@ -12816,6 +12818,7 @@ def _conferencia_do_lote(edital, marco_id, lista_id, complemento):
             ),
             ("nadaAFazer", "não tinha nada a fazer", "não tinham nada a fazer"),
             ("listaIncompleta", "tem a lista incompleta", "têm a lista incompleta"),
+            ("reaberta", "foi reaberta pela comissão", "foram reabertas pela comissão"),
         )
         if fora.get(razao)
     )

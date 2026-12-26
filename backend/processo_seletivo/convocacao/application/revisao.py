@@ -66,7 +66,10 @@ def _do_registro(desfecho):
             nomes.NAO_ATENDIMENTO_JA_REVISTO,
             f"Este não atendimento já foi tornado sem efeito em {_dia(revisao.registrada_em)}.",
         )
-    if desfecho.sucessores.exists() or desfecho.convocacao.sucessoras.exists():
+    # **O vigente, e não o que não tem sucessor**: o não atendimento registrado sobre outro, e
+    # depois tornado sem efeito, devolve o primeiro, que tem sucessor e vale.
+    vigente = selectors.desfecho_de(desfecho.convocacao)
+    if vigente != desfecho or desfecho.convocacao.sucessoras.exists():
         return (
             nomes.NAO_ATENDIMENTO_SUPERADO,
             "Este não atendimento não vale mais: outro registro o substituiu depois.",
@@ -252,16 +255,17 @@ def hipoteses(resposta):
 
 
 def ultima_da_chamada(convocacao):
-    """A revisão que tornou sem efeito o último registro desta convocação, ou `None`.
+    """A revisão mais recente desta convocação, enquanto nada foi registrado depois, ou `None`.
 
     É o que o portal conta enquanto a chamada está reaberta: registrado outro desfecho, a palavra é
     dele. **Só consulta quando há o que contar.**
     """
-    ultimo = selectors.ultimo_registrado(convocacao)
-    if ultimo is None or not ultimo.sem_efeito:
+    if not selectors.reaberta(convocacao):
         return None
-    return RevisaoDoNaoAtendimento.objects.select_related("desfecho").get(
-        desfecho=ultimo, decisao=SEM_EFEITO
+    return (
+        RevisaoDoNaoAtendimento.objects.filter(desfecho__convocacao=convocacao, decisao=SEM_EFEITO)
+        .select_related("desfecho")
+        .latest("registrada_em")
     )
 
 

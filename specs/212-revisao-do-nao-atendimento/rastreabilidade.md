@@ -24,6 +24,9 @@ Caminhos relativos a `backend/tests/`. Abreviações:
 | FR-11621 | `ato::TestAConfirmacao`, `tela::TestAProvidencia::test_confirmado_sai_da_lista_sem_mudar_de_efeito` |
 | FR-11622, UX-3202 | `tela::TestOPortal`, `nav::test_a_pessoa_le_o_que_mudou` |
 | FR-11623 | `tela::test_o_historico_mostra_os_atos_em_ordem` |
+| FR-11624 | `ato::TestAOutraChamadaMaisNova`, `unit/convocacao/test_a_que_vale.py`; o acervo que não muda, em `integration/formalizacao/test_aptidao_em_duas_listas.py` e `integration/matriculas/test_so_os_aceitos.py` |
+| FR-11625 | `ato::test_a_reaberta_fica_fora_do_lote_ate_a_correcao`, `tela::TestAProvidencia::test_a_reaberta_pede_decisao_e_nao_o_mesmo_registro` |
+| FR-11626 | `tela::TestOPortal::test_terminado_o_certame_ninguem_promete_analise` |
 | UX-3200 | os rótulos, em `tela::TestAConferencia` |
 | SC-5400 | `ato::TestQuemTinhaRespondido::test_da_entrega_ao_aceite_sem_sair_do_sistema` |
 | SC-5402 | `ato::TestAVagaAindaLivre::test_nada_do_que_estava_gravado_muda` |
@@ -36,6 +39,18 @@ Caminhos relativos a `backend/tests/`. Abreviações:
 - **Chamada em aberto por outra lista também impede**, e não só o aceite: é a regra da `223`, sem a qual nasceriam duas em aberto.
 - **A conta do excesso soma quem ocupa e quem tem chamada em aberto.** Ela vale para qualquer origem do excesso, e não só para a revisão:
   a cotista dada por ausente na ampla volta a contar na reservada, e se a vaga dela já tinha sido aceita por outra, a tela passa a dizê-lo.
+
+## Quem lê "a mais recente da pessoa" (inventário de 26/12/2026)
+
+| Leitor | Situação |
+|---|---|
+| Portal: página, lista, acompanhamento, Requerimento e renúncia (`vigentes_por_inscricao`) | passou a `a_que_vale` |
+| Setor, pacote, Centro, saídas do pacote e planilha de matrícula (`conjunto`) | passou a `a_que_vale` |
+| Aviso da convocação publicada (`avisar._a_avisar`) | passou a `a_que_vale` |
+| `chamada_em_aberto`, que abre o Requerimento | já procurava a em aberto entre todas |
+| Avisos de chamada e de pendência, quadro, relatório, índice, ifes-ads | leem por convocação ou por lista, e não por pessoa |
+| Aproveitamento de documento na chamada nova (`documentos._aproveitar`) | continua na chamada anterior por data (`115`): reaproveita arquivo, e não decide aptidão |
+| Assistente | não lê convocação |
 
 ## O que fica de fora, com registro
 

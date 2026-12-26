@@ -13,6 +13,7 @@ from processo_seletivo.convocacao.models import (
     DesfechoDaConvocacao,
     RevisaoDoNaoAtendimento,
 )
+from processo_seletivo.processos.models import Edital
 from tests.fixtures import jornada_do_convocado as jornada
 from tests.fixtures.candidato import identificar as entrar_no_portal
 from tests.fixtures.corte import MARCO as MARCO_DO_CORTE
@@ -137,6 +138,43 @@ class TestAProvidencia:
         assert "A pessoa tinha respondido" not in pagina
         assert "O registro está certo" not in pagina
         assert "Rever 1" not in self._centro(carlos, curso.edital)
+
+    def test_a_reaberta_pede_decisao_e_nao_o_mesmo_registro(
+        self,
+        client,
+        seletor_ligado,
+        gestor,
+        api_client,
+        manager_headers,
+        process_payload,
+        raiz_de_arquivos,
+    ):
+        """O Centro convidava a repetir, em conjunto, o registro que se acabou de rever."""
+        from types import SimpleNamespace
+
+        from tests.integration.convocacao.test_lote_pela_resposta import gesto, previa, vencida
+
+        fx = SimpleNamespace(
+            gestor=gestor,
+            api_client=api_client,
+            manager_headers=manager_headers,
+            process_payload=process_payload,
+        )
+        cenario = jornada.certame(fx, prefixo="212-re", documentos=documentos_do_bolsista())
+        _, convocacao = jornada.convocar(cenario, gestor, letra="212r")
+        with vencida():
+            gesto(cenario[0], gestor, previa(cenario[0])["assinatura"])
+            rever(gestor, DesfechoDaConvocacao.objects.get())
+            identificar(client, "maria", [])
+            centro = self._centro(client, cenario[0])
+            pagina = texto(pagina_de(client, convocacao, MARCO_DO_CORTE))
+            relacao = reverse("interface:convocacao", args=[cenario[0].id, MARCO_DO_CORTE])
+            quadro = texto(client.get(relacao, {"passo": "decidir"}).content.decode())
+
+        assert "Registrar o não atendimento de" not in centro
+        assert "Decidir 1 convocação vencida" in centro
+        assert "Decidir: a comissão reabriu esta convocação" in pagina
+        assert "reaberta pela comissão" in quadro
 
 
 class TestAConferencia:
@@ -311,6 +349,24 @@ class TestOPortal:
         lido = texto(self._ler(client, pessoa))
         assert "Indeferido na convocação" in lido
         assert "tornado sem efeito" not in lido
+
+    @pytest.mark.parametrize(
+        ("desligar", "porque"),
+        [("processo", "Este processo seletivo terminou"), ("edital", "Este Edital foi cancelado")],
+    )
+    def test_terminado_o_certame_ninguem_promete_analise(
+        self, client, gestor, quem_enviou, desligar, porque
+    ):
+        rever(gestor, quem_enviou.desfecho, hipotese="RESPONDEU")
+        if desligar == "processo":
+            jornada.encerrar_o_processo(quem_enviou.edital)
+        else:
+            Edital.objects.filter(id=quem_enviou.edital.id).update(status="CANCELADO")
+
+        lido = texto(self._ler(client, quem_enviou.pessoa))
+
+        assert f"{porque}, e nenhum outro resultado será registrado nesta convocação." in lido
+        assert "A comissão vai analisar a sua convocação" not in lido
 
     def test_a_confirmacao_nao_chega_a_pessoa(self, client, gestor, quem_enviou):
         confirmar(gestor, quem_enviou.desfecho, motivo="Só para a comissão.")

@@ -79,17 +79,19 @@ def frase_do_desfecho(especie, *, registrado_em, fim_do_prazo=None, atestado="")
     return ""
 
 
-def frase_da_revisao(*, registrado_em, revisto_em, reabriu=True):
+def frase_da_revisao(*, registrado_em, revisto_em, reabriu=True, terminou=""):
     """O não atendimento que deixou de valer, e o que acontece agora (212, FR-11622, UX-3202).
 
     **Sem promessa**: a vaga pode já ter sido oferecida a outra pessoa, e o que o ato faz é devolver
-    a decisão à comissão.
+    a decisão à comissão. `terminou` diz por que ela já não decide — o processo seletivo que se
+    encerrou, o Edital cancelado —, e então a página não anuncia análise que não virá.
     """
-    agora = (
-        "A comissão vai analisar a sua convocação e registrar o resultado."
-        if reabriu
-        else "Volta a valer o resultado que a comissão tinha registrado antes dele."
-    )
+    if not reabriu:
+        agora = "Volta a valer o resultado que a comissão tinha registrado antes dele."
+    elif terminou:
+        agora = f"{terminou}, e nenhum outro resultado será registrado nesta convocação."
+    else:
+        agora = "A comissão vai analisar a sua convocação e registrar o resultado."
     return (
         f"O registro de que você não atendeu a esta convocação, de {_data(registrado_em)}, foi "
         f"tornado sem efeito em {_data(revisto_em)}. {agora}"
