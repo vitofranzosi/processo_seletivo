@@ -7,8 +7,8 @@ O que só o navegador mede — e que o cliente de teste não vê:
 - **a tela estreita**: a 375 px, nada rola na horizontal;
 - **a CSP**: nenhuma violação, que no servidor não deixa rastro — a única pista é o navegador;
 - **o teclado**: o Tab percorre o mapa antes das providências, na ordem visual;
-- **as duas colunas** (225, FR-12760), no C11: a fase aberta é a da primeira ação listada, e o cartão
-  "Precisa fazer outra coisa?" ocupa a coluna que ficava em branco abaixo dela.
+- **as duas colunas** (225, FR-12760), no C11: a fase aberta é a da primeira ação listada, e o
+  cartão "Precisa fazer outra coisa?" ocupa a coluna que ficava em branco abaixo dela.
 
 É inspeção automatizada, e não teste com pessoas: a validação com operadores é do plano de produção
 do estudo, e fica para a homologação.

@@ -635,7 +635,7 @@ def test_sem_destaque_a_fase_e_a_da_primeira_acao_listada():
 
 
 def test_a_primeira_acao_listada_vence_a_ordem_das_fases():
-    """O C11: a lista começa pela Convocação, e a Classificação, anterior no mapa, também tem ação."""
+    """O C11: a lista começa pela Convocação, e a Classificação, antes no mapa, também age."""
     dados = sorteio_antes_do_congelamento()
     centro = compor(dados)
     centro.destaque = None
