@@ -16,7 +16,7 @@ pessoa vem da conferencia, e nao daqui.
   {% endfor %}
 </ol>
 {% if sequencia.alemDaPrimeiraVolta %}<p class="nota">E mais {{ sequencia.alemDaPrimeiraVolta|contagem:"posição consumida,posições consumidas" }} depois da primeira volta.</p>{% endif %}
-{% if sequencia.vigente.reversao %}<p class="nota">Volta à ampla transcrita junto com a sequência: a vaga reservada sem quem a ocupe segue a reversão pela apuração da lista.</p>{% endif %}
+{% if sequencia.vigente.reversao %}<p class="nota">Volta à ampla transcrita junto com a sequência: a vaga reservada sem quem a ocupe vai à ampla concorrência {% if sequencia.vigente.reversao == "ON_EXHAUSTION" %}por ato próprio, na ocupação{% else %}pela apuração da lista{% endif %}.</p>{% endif %}
 {% if pode_emitir and not sequencia.vigente.publicada %}<p class="acoes"><a class="acao" href="{% url 'interface:sequencia-de-convocacao' edital.id marco_id %}">Substituir a sequência</a></p>{% endif %}
 
 {% if sequencia.historiaPendente %}

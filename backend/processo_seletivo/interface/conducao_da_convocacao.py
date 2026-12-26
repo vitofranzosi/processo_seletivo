@@ -839,14 +839,20 @@ def _situacao_da_vaga(leitura):
     )
     if vaga is None:
         return "", ""
+    # O ato pelo nome que a ocupação lhe dá: a destinação, ou a declaração de vaga não preenchida.
+    ato = (
+        "a destinação à ampla concorrência"
+        if vaga["ato"] == destinacao_da_vaga.DESTINAR
+        else "a declaração de vaga não preenchida"
+    )
     if vaga["disponivel"]:
-        frase = f"; {vaga['frase']} A declaração de vaga não preenchida é ato da ocupação"
+        frase = f"; {vaga['frase']} {ato[0].upper()}{ato[1:]} é ato da ocupação"
         return frase, vaga["quadro"]
     if vaga.get("reversao"):
         return f"; {vaga['frase']}", vaga["quadro"]
     if vaga["impedimentos"]:
         motivos = "; ".join(i["frase"] for i in vaga["impedimentos"])
-        frase = f"; a declaração de vaga não preenchida ainda não cabe: {motivos}"
+        frase = f"; {ato} ainda não cabe: {motivos}"
         return frase, vaga["quadro"]
     return "", ""
 
