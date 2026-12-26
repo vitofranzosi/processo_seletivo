@@ -142,5 +142,5 @@ def test_a_pessoa_do_setor_e_quem_a_designa_ficam_fora_das_sugestoes_e_do_format
 
 
 def test_so_os_cenarios_da_formalizacao_provisionam():
-    """FR-4615: a exceção é nomeada — o C16 e o C17, e nenhum outro."""
-    assert [c.codigo for c in CENARIOS if c.provisiona_formalizacao] == ["C16", "C17"]
+    """FR-4615: a exceção é nomeada — o C16, o C17 e, com a `225`, o C26, e nenhum outro."""
+    assert [c.codigo for c in CENARIOS if c.provisiona_formalizacao] == ["C16", "C17", "C26"]

@@ -50,6 +50,18 @@ def test_a_demonstracao_percorre_o_fluxo_ate_a_retificacao():
     assert str(edital.id) in saida
 
 
+@pytest.mark.django_db
+@pytest.mark.parametrize("numero", ["XY", "5", "123", ""])
+def test_o_numero_que_nao_tem_dois_digitos_e_recusado_antes_de_gravar(numero):
+    """`doc/achado-seed-demo-numero-nao-numerico.md`: saía um traceback de UUID inválido."""
+    antes = [modelo.objects.count() for modelo in GRAVADOS]
+
+    with pytest.raises(CommandError, match="dois dígitos"):
+        _executar(codigo="PS-TESTE-0012", numero=numero, ano=2026)
+
+    assert [modelo.objects.count() for modelo in GRAVADOS] == antes
+
+
 @pytest.mark.django_db(transaction=True)
 def test_a_demonstracao_chega_ao_resultado_divulgado():
     """A 017 na demonstração: ato emitido, resultado divulgado e o endereço público na saída.

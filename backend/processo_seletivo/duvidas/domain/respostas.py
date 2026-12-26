@@ -1074,7 +1074,7 @@ def documento_de_origem_incompleto(contexto) -> str:
         for ato in faltantes
     )
     return (
-        "O documento que a página pública oferece como Edital completo é o do ato publicado em "
+        "O documento do Edital no alto da página pública é o do ato publicado em "
         f"{leitura.instante_legivel(fonte.publicado_em)}, e não contém {datas}."
     )
 

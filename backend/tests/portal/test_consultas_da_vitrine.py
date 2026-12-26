@@ -82,3 +82,32 @@ def test_um_e_cinco_encerrados_custam_as_mesmas_consultas_aos_atos(
     assert len(aos_atos(com_um)) == 1
     assert len(aos_atos(com_cinco)) == 1
     assert len(com_cinco) == len(com_um), "a vitrine passou a consultar por cartão"
+
+
+def test_o_cartao_mostra_a_unidade_como_publicada(
+    client, api_client, manager_headers, process_payload
+):
+    """225, FR-12754: renomear a unidade não reescreve o Edital já publicado."""
+    from processo_seletivo.unidades.models import Unidade
+
+    publicar_e_encerrar(api_client, manager_headers, process_payload, 1)
+    Unidade.objects.filter(codigo="cefor").update(sigla="Renomeada")
+    corpo = client.get(reverse("portal:vitrine")).content.decode()
+
+    cartao = corpo.split('class="dados-de-apoio"', 1)[1].split("</p>", 1)[0]
+    assert "Cefor" in cartao
+    assert "Renomeada" not in cartao
+
+
+def test_a_publicacao_sem_sigla_gravada_recai_no_registro(
+    client, api_client, manager_headers, process_payload, monkeypatch
+):
+    from processo_seletivo.portal import views
+    from processo_seletivo.publicacoes.application import selectors
+    from processo_seletivo.publicacoes.models import Publicacao
+
+    publicar_e_encerrar(api_client, manager_headers, process_payload, 1)
+    (versao,) = selectors.selecoes_publicas()
+    # A publicação é imutável por gatilho: a linha antiga é imitada pela leitura.
+    monkeypatch.setattr(Publicacao.objects, "filter", lambda **_: Publicacao.objects.none())
+    assert views._siglas_das_unidades([versao]) == {versao.edital_id: "Cefor"}

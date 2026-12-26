@@ -6,6 +6,7 @@ ar; não é fixture de teste nem carga de produção.
 """
 
 import contextlib
+import re
 from datetime import date, timedelta
 from decimal import Decimal
 
@@ -408,14 +409,7 @@ AREA = "Professor Substituto e Técnico-Administrativo"
 
 
 def _numero_do_segundo_edital(numero):
-    """Dois dígitos, derivados do primeiro e sempre diferentes dele.
-
-    Devolve `None` quando o número informado não é numérico: o segundo Edital é conveniência da
-    demonstração, e inventar um identificador a partir de texto arbitrário produziria UUID
-    inválido — melhor não criá-lo e dizê-lo do que falhar no meio.
-    """
-    if not numero.isdigit():
-        return None
+    """Dois dígitos, derivados do primeiro e sempre diferentes dele."""
     return f"{(int(numero) + 50) % 100:02d}"
 
 
@@ -433,8 +427,6 @@ def _numero_do_quarto_edital(numero):
     colidiriam — e a colisão apareceria como erro de integridade no meio da semeadura, e não como a
     recusa explicada que o comando dá para código repetido.
     """
-    if not numero.isdigit():
-        return None
     return f"{(int(numero) + 75) % 100:02d}"
 
 
@@ -445,8 +437,6 @@ def _numero_do_terceiro_edital(numero):
     os três Editais disputariam identificador de Perfil, Etapa e marco. Com 25, os três números são
     sempre distintos entre si.
     """
-    if not numero.isdigit():
-        return None
     return f"{(int(numero) + 25) % 100:02d}"
 
 
@@ -634,7 +624,7 @@ class Command(BaseCommand):
         parser.add_argument(
             "--numero",
             default="01",
-            help="número do Edital; precisa ser único no escopo para o mesmo ano",
+            help="número do Edital, com dois dígitos; único no escopo para o mesmo ano",
         )
         parser.add_argument(
             "--titulo",
@@ -698,6 +688,14 @@ class Command(BaseCommand):
                 "seed_demo não roda em produção: ele publica Editais fictícios, e publicação é "
                 "ato imutável."
             )
+        # O número entra nos identificadores publicados como `00000000-0000-0000-00<numero>-…`: com
+        # qualquer outra forma o primeiro Edital já falhava, com um traceback de UUID inválido
+        # (`doc/achado-seed-demo-numero-nao-numerico.md`).
+        if not re.fullmatch(r"[0-9]{2}", opcoes["numero"]):
+            raise CommandError(
+                f"--numero precisa ter dois dígitos, como 01 ou 70, e veio “{opcoes['numero']}”. "
+                "Nada foi criado."
+            )
         with _relogio_atrasado(opcoes["dias_atras"]):
             self._semear(**opcoes)
 
@@ -741,38 +739,23 @@ class Command(BaseCommand):
         # formam UUID. O deslocamento de 50 em aritmética modular nunca devolve o próprio número, e
         # é o que garante que os dois Editais não disputem identificador de Perfil, Etapa ou marco.
         segundo = _numero_do_segundo_edital(numero)
-        publicacao = None
-        # `concluido` é inicializado junto de `publicacao`, e pela mesma razão: os dois só existem
-        # quando o segundo Edital existe, e o quarto — que parte dele — precisa saber disso sem
-        # estourar. Com `--numero` não numérico, a demonstração tem um Edital só, e o diz.
-        concluido = None
-        if segundo is None:
-            self.stdout.write(
-                "Número do Edital não é numérico: o segundo Edital, com resultado divulgado, "
-                "não foi criado. Use --numero com dois dígitos para tê-lo."
-            )
-        else:
-            concluido = self._edital_encerrado(
-                elaborador, homologador, publicador, processo, segundo, ano, agora
-            )
-            publicacao = self._divulgar_resultado(concluido, segundo, agora)
+        concluido = self._edital_encerrado(
+            elaborador, homologador, publicador, processo, segundo, ano, agora
+        )
+        publicacao = self._divulgar_resultado(concluido, segundo, agora)
 
         # O terceiro Edital: o do sorteio (021). Fora da transação dos anteriores, pela mesma
         # razão — cada Edital é um ato completo, e falhar aqui não desfaz os outros.
         terceiro = _numero_do_terceiro_edital(numero)
-        sorteio = None
-        if terceiro is not None:
-            sorteado = self._edital_de_sorteio(
-                elaborador, homologador, publicador, processo, terceiro, ano, agora
-            )
-            sorteio = self._sortear(sorteado, terceiro, agora)
+        sorteado = self._edital_de_sorteio(
+            elaborador, homologador, publicador, processo, terceiro, ano, agora
+        )
+        sorteio = self._sortear(sorteado, terceiro, agora)
 
         self._retificar(edital, agora)
         # O quarto Edital: o que **não** publica, e é isso que ele demonstra (`028`, FR-366).
         # Depois de tudo, porque parte de um dos anteriores já publicados.
-        reaproveitado = None
-        if concluido is not None:
-            reaproveitado = self._edital_reaproveitado(elaborador, codigo, numero, ano, concluido)
+        reaproveitado = self._edital_reaproveitado(elaborador, codigo, numero, ano, concluido)
         self._resumo(processo, edital, publicacao, sorteio, reaproveitado)
 
     def _edital_reaproveitado(self, elaborador, codigo, numero, ano, origem):
@@ -802,15 +785,10 @@ class Command(BaseCommand):
         seguinte = ano + 1
         quarto = _numero_do_quarto_edital(numero)
         # A coordenada do ano seguinte pode já estar ocupada por uma demonstração daquele ano. O
-        # comando **diz e segue**, como já faz quando o número não é numérico: abortar aqui
+        # comando **diz e segue**: abortar aqui
         # desfaria três Editais corretos por causa do quarto, e semear sem conferir devolveria um
         # erro de integridade no meio do log em vez de uma frase que explica.
-        if (
-            quarto is None
-            or Edital.objects.filter(
-                institution_scope=ESCOPO, number=quarto, year=seguinte
-            ).exists()
-        ):
+        if Edital.objects.filter(institution_scope=ESCOPO, number=quarto, year=seguinte).exists():
             self.stdout.write(
                 f"  Já existe Edital {quarto}/{seguinte} neste escopo: o quarto Edital, "
                 "reaproveitado, não foi criado. Use --numero ou --ano para tê-lo."

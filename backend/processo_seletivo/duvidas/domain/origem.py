@@ -15,8 +15,8 @@ caminho ou um ancestral dele; os descendentes alterados **depois** desse ato acr
 deles. Sem registro nenhum, vale a publicação original, que é a primeira dos atos aplicados.
 
 **Por que isso torna o link correto.** O documento de um ato é composto da base dele mais as
-alterações dele: contém sempre os valores que ele fixou. O documento que a página pública chama de
-"Edital completo" pode não conter (achado de 12/10, `D-004`).
+alterações dele: contém sempre os valores que ele fixou. O documento do Edital que
+a página pública oferece no alto pode não conter (achado de 12/10, `D-004`).
 """
 
 from __future__ import annotations

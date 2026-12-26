@@ -1,8 +1,11 @@
-"""A expectativa das Etapas: de quais delas algum ato do GPS lê o resultado (127, FR-4060, D-012).
+"""De quais Etapas algum ato do GPS depende (127, FR-4060, D-012 dela).
 
-**Mora no domínio desde a `225`** (FR-12715). Nasceu no andamento da seleção, que só fala depois da
-publicação; a Revisão precisa da mesma resposta antes dela, e uma segunda cópia da regra divergiria
-na primeira mudança.
+**Por que saiu da gestão** (225, FR-12750). A pergunta nasceu em `interface/andamento.py`, com um
+leitor só. O portal passou a precisar dela, para não dizer ao candidato que falta um passo seu numa
+Etapa que nada consome, e o portal não importa da gestão. É o movimento de `fase_do_evento.py`. A
+Revisão também a lê, para avisar antes de publicar (FR-12715).
+
+Funções puras sobre o conteúdo publicado: nenhuma consulta ao banco.
 """
 
 from processo_seletivo.editais.domain.etapas import declara_publicacao_propria

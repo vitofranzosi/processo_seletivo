@@ -66,9 +66,20 @@ DEBUG = False
 AMBIENTE_DE_PRODUCAO = True
 
 
+# Cada recusa se junta às outras, e o módulo levanta uma vez só, no fim (225, FR-12705). Levantar na
+# primeira custava vinte rodadas de `check` num servidor novo, sem ninguém ver o tamanho do que
+# faltava. **A última instrução do módulo é a que recusa**: exigência escrita depois dela não vale.
+_faltas = []
+
+
 def _exigir(condicao, variavel, motivo):
     if not condicao:
-        raise ImproperlyConfigured(f"{variavel}: {motivo}")
+        _faltas.append((variavel, motivo))
+
+
+def _sem_falta_em(prefixo):
+    """Se nada do prefixo faltou até aqui: a conferência que depende dele só confundiria."""
+    return not any(variavel.startswith(prefixo) for variavel, _ in _faltas)
 
 
 def _booleano(nome, padrao="true"):
@@ -182,8 +193,12 @@ _exigir(
 # **O backend SMTP sem servidor subia**, e só o primeiro envio acusava, com um "please run
 # connect() first" que não diz qual variável falta (073, `FR-1660`). A regra vale só para ele: é o
 # único backend que lê `EMAIL_HOST`, e um de terceiros, que o projeto não tem, poderia não precisar.
+# Com um mecanismo que não entrega, já recusado acima, ele falta do mesmo jeito: dizê-lo só depois
+# da troca seria mais uma rodada (225, FR-12705).
 _exigir(
-    EMAIL_BACKEND != "django.core.mail.backends.smtp.EmailBackend" or bool(EMAIL_HOST.strip()),
+    EMAIL_BACKEND
+    not in MECANISMOS_QUE_NAO_ENTREGAM | {"django.core.mail.backends.smtp.EmailBackend"}
+    or bool(EMAIL_HOST.strip()),
     "EMAIL_HOST",
     "com o envio por SMTP, declare o servidor de correio que o setor de correio forneceu; vazio, "
     "o serviço sobe e o primeiro código de acesso não sai.",
@@ -311,7 +326,7 @@ _exigir(
     "produção admite somente o provedor LDAP institucional aprovado; vazio, demonstração, teste "
     "ou outra classe não constituem autenticação institucional.",
 )
-_modulo_ldap, _, _classe_ldap = GESTAO_PROVEDOR_INSTITUCIONAL.rpartition(".")
+_modulo_ldap, _, _classe_ldap = _CAMINHO_LDAP.rpartition(".")
 _exigir(
     bool(_classe_ldap and importlib.util.find_spec(_modulo_ldap)),
     "GESTAO_PROVEDOR_INSTITUCIONAL",
@@ -406,8 +421,9 @@ _exigir(
 # Sem Django nem model: o módulo foi escrito para rodar enquanto as settings ainda carregam.
 from processo_seletivo.seguranca.provedores import configuracao_ldap as _regras_ldap  # noqa: E402
 
+# Só com as barreiras do LDAP satisfeitas: com alguma em falta, esta repetiria a mesma variável.
 try:
-    _configuracao_ldap = _regras_ldap.ConfiguracaoLDAP(
+    _configuracao_ldap = _sem_falta_em("LDAP_") and _regras_ldap.ConfiguracaoLDAP(
         uris=_ldap_uris,
         modo_tls=str(_ldap_modo_tls),
         ca_arquivo=str(globals().get("LDAP_IFES_CA_ARQUIVO", "")),
@@ -421,8 +437,9 @@ try:
         timeout_conexao=float(globals()["LDAP_IFES_TIMEOUT_CONEXAO_SEGUNDOS"]),
         timeout_operacao=float(globals()["LDAP_IFES_TIMEOUT_OPERACAO_SEGUNDOS"]),
     )
-    _regras_ldap.validar_configuracao(_configuracao_ldap)
-    _regras_ldap.validar_arquivos(_configuracao_ldap)
+    if _configuracao_ldap:
+        _regras_ldap.validar_configuracao(_configuracao_ldap)
+        _regras_ldap.validar_arquivos(_configuracao_ldap)
 except _regras_ldap.ConfiguracaoRecusada as _recusa:
     _exigir(
         False,
@@ -441,18 +458,17 @@ except ImportError:
         "a biblioteca python-ldap não carrega nesta imagem; o provedor LDAP não funcionaria.",
     )
 
-if GESTAO_PROVEDOR_INSTITUCIONAL:
-    # Os prazos da sessão são decisão do usuário, e não padrão do código (107, `D-010`): a de 30/10
-    # é 480 e 30 minutos **declarados expressamente** em produção (P4), e por isso, com provedor,
-    # produção não sobe sem os dois — o padrão da base não vira valor de produção por omissão.
-    for _prazo in ("GESTAO_SESSAO_DURACAO_MAXIMA_MINUTOS", "GESTAO_SESSAO_INATIVIDADE_MINUTOS"):
-        _valor = os.getenv(_prazo, "").strip()
-        _exigir(
-            _valor.isdigit() and int(_valor) > 0,
-            _prazo,
-            "com a entrada institucional, o prazo da sessão precisa ser declarado, em minutos "
-            "inteiros e positivos (a decisão de 30/10/2026 é 480 e 30).",
-        )
+# Os prazos da sessão são decisão do usuário, e não padrão do código (107, `D-010`): a de 30/10
+# é 480 e 30 minutos **declarados expressamente** em produção (P4), e por isso, com provedor,
+# produção não sobe sem os dois — o padrão da base não vira valor de produção por omissão.
+for _prazo in ("GESTAO_SESSAO_DURACAO_MAXIMA_MINUTOS", "GESTAO_SESSAO_INATIVIDADE_MINUTOS"):
+    _valor = os.getenv(_prazo, "").strip()
+    _exigir(
+        _valor.isdigit() and int(_valor) > 0,
+        _prazo,
+        "com a entrada institucional, o prazo da sessão precisa ser declarado, em minutos "
+        "inteiros e positivos (a decisão de 30/10/2026 é 480 e 30).",
+    )
 
 # O *backend* de autenticação é só o institucional (`D-008`). A base já o declara assim; a guarda é
 # para quem acrescentar o `ModelBackend` — usuário e senha nesta aplicação — ou o
@@ -482,13 +498,13 @@ _exigir(
     "do DRF autenticam contra esta aplicação, não contra o Ifes.",
 )
 for _classe in API_AUTHENTICATION_CLASSES:
+    if _classe in _recusadas:
+        continue
     # Nome inexistente falharia só na primeira requisição autenticada, em produção, com 500.
     try:
         import_string(_classe)
     except ImportError as _erro:
-        raise ImproperlyConfigured(
-            f"API_AUTHENTICATION_CLASSES: {_classe} não pôde ser importada ({_erro})."
-        ) from _erro
+        _exigir(False, "API_AUTHENTICATION_CLASSES", f"{_classe} não pôde ser importada ({_erro}).")
 REST_FRAMEWORK = {**REST_FRAMEWORK, "DEFAULT_AUTHENTICATION_CLASSES": API_AUTHENTICATION_CLASSES}
 
 _exigir(
@@ -580,4 +596,12 @@ if INTEGRACAO_IFES_ADS:
         _desde_ifes_ads is not None and _desde_ifes_ads.tzinfo is not None,
         "INTEGRACAO_IFES_ADS_DESDE",
         "declare o marco de início em ISO 8601 com fuso, anterior à primeira publicação.",
+    )
+
+if _faltas:
+    _linhas = [f"{variavel}: {motivo}" for variavel, motivo in _faltas]
+    raise ImproperlyConfigured(
+        _linhas[0]
+        if len(_linhas) == 1
+        else f"{len(_linhas)} faltas de configuração:\n- " + "\n- ".join(_linhas)
     )
