@@ -311,7 +311,7 @@ def test_reservada_sem_inscritos_diz_que_nao_seria_sorteada_nem_cedida(client, c
     ocupacao = bloco(corpo, "ocupacao ocupacao-dos-recortes")
 
     assert "ninguém concorreu nesta lista na população fictícia" in texto(corpo)
-    assert "não seria cedida à ampla, nem pela reversão declarada" in ocupacao
+    assert "não seria cedida à ampla: a reversão pela quantidade não preenchida" in ocupacao
     assert "nenhuma rodada a apura: ninguém concorreu nela" in bloco(corpo, "rodadas-do-sorteio")
 
 
@@ -347,7 +347,7 @@ def test_por_esgotamento_o_resumo_diz_a_destinacao(client, com_esgotamento):
     [
         ("ON_EXHAUSTION", "a comissão destinaria a vaga dela à ampla concorrência por ato próprio"),
         ("ON_BALANCE", "não seria cedida à ampla"),
-        (None, "a comissão poderia declará-la não preenchida"),
+        ("", "a comissão poderia declará-la não preenchida"),
     ],
 )
 def test_a_lista_sem_ninguem_diz_para_onde_iria_a_vaga(
