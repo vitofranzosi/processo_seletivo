@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>GPS — filme de lançamento</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="film.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="blur8" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/></filter>
+    <filter id="blur18" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="18"/></filter>
+  </defs>
+</svg>
+<div id="stage"></div>
+<div id="hud" hidden><button id="play">▶</button><input id="scrub" type="range" min="0" max="30" step="0.001" value="0"><span id="tc">0.00</span></div>
+<audio id="audio" preload="auto"></audio>
+<script src="core.js"></script>
+<script src="telas.js"></script>
+<script>
+  /* Sem consulta, o FILME (3:00). ?d=a é a primeira demonstração (rota fixa no topo) e ?d=b, a
+     demonstração da direção revista: ficam no ar para comparar — motor, telas e render são os mesmos. */
+  const DIRECAO = { a: 'a', b: 'b', p: 'p', e: 'e' }[new URLSearchParams(location.search).get('d')] || 'f';
+  document.write({
+    a: '<script src="roteiro.js"><\/script><script src="cenas-demo.js"><\/script>',
+    b: '<script src="roteiro-b.js"><\/script><script src="cenas-b.js"><\/script>',
+    // ?d=p é a amostra das passagens entre a comissão e quem se candidata (?v=a|b)
+    p: '<script src="roteiro-passagens.js"><\/script><script src="cenas-passagens.js"><\/script>',
+    // ?d=e é a prova da regra de enquadramento: quatro quadros parados
+    e: '<script src="roteiro-enquadramento.js"><\/script><script src="cenas-enquadramento.js"><\/script>',
+    f: '<script src="marca.js"><\/script><script src="roteiro-filme.js"><\/script><script src="cenas-filme.js"><\/script>',
+  }[DIRECAO]);
+</script>
+<script src="main.js"></script>
+</body>
+</html>

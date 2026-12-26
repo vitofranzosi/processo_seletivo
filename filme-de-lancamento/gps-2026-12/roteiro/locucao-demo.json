@@ -1,0 +1,13 @@
+{
+ "voz": "Luciana",
+ "taxa": 168,
+ "nota": "Locução-guia (voz sintética do macOS) só para avaliar ritmo e sincronia. A voz final é decisão da proposta.",
+ "falas": [
+  {"id": "n1", "texto": "Toda seleção é um caminho."},
+  {"id": "n2", "texto": "De um lado, quem conduz: a unidade, a comissão."},
+  {"id": "n3", "texto": "Do outro, quem busca uma vaga."},
+  {"id": "n4", "texto": "O GPS acompanha os dois, do primeiro ao último passo.", "fala": "O gê pê ésse acompanha os dois, do primeiro ao último passo."},
+  {"id": "n5", "texto": "O caminho começa antes do edital."},
+  {"id": "n6", "texto": "A equipe parte de um modelo, e define os perfis, as vagas, as etapas e o cronograma."}
+ ]
+}

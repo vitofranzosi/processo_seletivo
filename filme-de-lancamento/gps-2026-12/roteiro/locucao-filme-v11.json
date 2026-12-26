@@ -1,0 +1,220 @@
+{
+ "nota": "Locução do filme (versão 11, 25/12/2026): o texto de cada fala. A gravação em uso é a do ElevenLabs (roteiro/voz-eleven.json diz a voz, o modelo, os blocos e os tempos); `fala`, `gravacao` e `corte` valiam para a voz anterior (Kokoro), que ficou em out/voz-f-v10/.",
+ "falas": [
+  {
+   "id": "n06",
+   "texto": "Uma vaga pode mudar uma trajetória."
+  },
+  {
+   "id": "g01",
+   "texto": "E cada seleção tem as suas regras."
+  },
+  {
+   "id": "n08",
+   "texto": "No GPS cabem seleções muito diferentes: de estudantes, para cursos FIC e especializações;",
+   "gravacao": "No gê pê ésse cabem seleções muito diferentes: de estudantes, para cursos fique e especializações; de vagas remanescentes; de tutores; de bolsistas de pesquisa e extensão.",
+   "corte": [
+    0,
+    5.98
+   ]
+  },
+  {
+   "id": "n10",
+   "texto": "de vagas remanescentes; de tutores; de bolsistas de pesquisa e extensão.",
+   "corte": [
+    5.98,
+    null
+   ]
+  },
+  {
+   "id": "g02",
+   "texto": "E você não começa do zero: parte de um modelo ou de um edital anterior."
+  },
+  {
+   "id": "g03",
+   "texto": "Define os perfis, as vagas e as listas de concorrência: ampla, pessoas com deficiência, pretos, pardos e indígenas."
+  },
+  {
+   "id": "g04",
+   "texto": "Monta as etapas que o edital pedir, eliminatórias ou classificatórias, com peso e nota mínima."
+  },
+  {
+   "id": "g05",
+   "texto": "Pontua por barema, item a item."
+  },
+  {
+   "id": "g06",
+   "texto": "Prevê entrevistas."
+  },
+  {
+   "id": "g07",
+   "texto": "E a banca de heteroidentificação, só para quem concorre pela reserva."
+  },
+  {
+   "id": "g08",
+   "texto": "Escolhe como classificar: critérios de desempate, regra de corte, cadastro de reserva."
+  },
+  {
+   "id": "g09",
+   "texto": "Ou sorteio público, pela Loteria Federal, que qualquer pessoa confere."
+  },
+  {
+   "id": "g10",
+   "texto": "E testa tudo antes de publicar."
+  },
+  {
+   "id": "n01",
+   "texto": "E o GPS confere as regras e aponta o que não fecha.",
+   "fala": "E o gê pê ésse confere as regras e aponta o que não fecha."
+  },
+  {
+   "id": "g11",
+   "texto": "Então o GPS escreve o edital, em linguagem simples.",
+   "fala": "Então o gê pê ésse escreve o edital, em linguagem simples."
+  },
+  {
+   "id": "g12",
+   "texto": "Publicado, o edital não se altera."
+  },
+  {
+   "id": "r01",
+   "texto": "Qualquer mudança é uma retificação, pública e registrada."
+  },
+  {
+   "id": "r02",
+   "texto": "É o que dá segurança, transparência e credibilidade, para quem organiza e para quem concorre."
+  },
+  {
+   "id": "g24",
+   "texto": "E o edital chega a quem busca a vaga."
+  },
+  {
+   "id": "c01",
+   "texto": "Para quem se candidata, o caminho precisa ser simples, rápido e claro."
+  },
+  {
+   "id": "n02",
+   "texto": "As seleções abertas ficam numa página pública."
+  },
+  {
+   "id": "c03",
+   "texto": "Vagas, requisitos, documentos e prazos ficam à vista."
+  },
+  {
+   "id": "c04",
+   "texto": "Um edital feito para ser compreendido."
+  },
+  {
+   "id": "c05",
+   "texto": "Se restar dúvida, o assistente de IA responde com base no próprio edital e mostra a fonte."
+  },
+  {
+   "id": "c06",
+   "texto": "Ele roda na infraestrutura de inteligência artificial do Cefor, no próprio Ifes."
+  },
+  {
+   "id": "c02",
+   "texto": "A inscrição leva poucos minutos, no computador ou no celular."
+  },
+  {
+   "id": "n03",
+   "texto": "A inscrição enviada chega à comissão."
+  },
+  {
+   "id": "n04",
+   "texto": "A configuração se faz uma vez. Depois, é conferir e confirmar."
+  },
+  {
+   "id": "g13",
+   "texto": "As inscrições abrem e fecham automaticamente, nos prazos do edital, e já chegam com os documentos."
+  },
+  {
+   "id": "g14",
+   "texto": "Na avaliação, cada documento enviado está a um clique."
+  },
+  {
+   "id": "g15",
+   "texto": "O sistema calcula."
+  },
+  {
+   "id": "g16",
+   "texto": "Quem decide é a comissão."
+  },
+  {
+   "id": "g17",
+   "texto": "O GPS distribui as entrevistas: dia, hora e sala para cada pessoa.",
+   "fala": "O gê pê ésse distribui as entrevistas: dia, hora e sala para cada pessoa."
+  },
+  {
+   "id": "g18",
+   "texto": "A banca de heteroidentificação registra pareceres independentes."
+  },
+  {
+   "id": "g19",
+   "texto": "Classificar leva dois cliques: a comissão confere e confirma."
+  },
+  {
+   "id": "g20",
+   "texto": "O GPS gera o documento oficial. Publicou, está no ar.",
+   "fala": "O gê pê ésse gera o documento oficial. Publicou, está no ar."
+  },
+  {
+   "id": "g21",
+   "texto": "O recurso tem prazo, análise e decisão registrados."
+  },
+  {
+   "id": "g22",
+   "texto": "Convocar os titulares leva dois cliques, e o sistema mostra quem é o próximo da fila."
+  },
+  {
+   "id": "g23",
+   "texto": "A qualquer momento, o GPS mostra onde a seleção está e o que fazer agora.",
+   "fala": "A qualquer momento, o gê pê ésse mostra onde a seleção está e o que fazer agora."
+  },
+  {
+   "id": "g25",
+   "texto": "E reúne tudo em relatórios: de cada edital e de todas as seleções da unidade."
+  },
+  {
+   "id": "n09",
+   "texto": "O GPS simplifica a operação. A comissão mantém o controle.",
+   "fala": "O gê pê ésse simplifica a operação. A comissão mantém o controle."
+  },
+  {
+   "id": "n05",
+   "texto": "Quem se candidata acompanha cada passo."
+  },
+  {
+   "id": "c07",
+   "texto": "A cada publicação, sabe o que aconteceu e o que vem a seguir."
+  },
+  {
+   "id": "c08",
+   "texto": "Se precisa agir, a tela diz o quê."
+  },
+  {
+   "id": "g27",
+   "texto": "Até a notícia mais esperada: a vaga."
+  },
+  {
+   "id": "g28",
+   "texto": "O acesso à educação pública começa muito antes da sala de aula.",
+   "velocidade": 0.94
+  },
+  {
+   "id": "g29",
+   "texto": "O Ifes Ads aproxima as pessoas das oportunidades. O GPS organiza o caminho até a vaga.",
+   "fala": "O Ifes Éds aproxima as pessoas das oportunidades. O gê pê ésse organiza o caminho até a vaga."
+  },
+  {
+   "id": "g30",
+   "texto": "GPS. Gestão de Processos Seletivos.",
+   "fala": "Gê pê ésse. Gestão de Processos Seletivos."
+  },
+  {
+   "id": "n07",
+   "texto": "O caminho até a sua vaga.",
+   "velocidade": 0.94
+  }
+ ]
+}

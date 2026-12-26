@@ -1,0 +1,520 @@
+{
+ "fluxo": "3dc4IcU84Itp24FaUv3N",
+ "sons": {
+  "E01": {
+   "node_id": "qwNReWxwftYtaQkZ3Vl0",
+   "creditos": 6,
+   "variacoes": [
+    {
+     "n": 1,
+     "sessao": "5sjDw2pGlAvXH8lWa0wy",
+     "geracao": "XR3cYSf42nF9qalDpOY4",
+     "arquivo": "out/efeitos/bruto/E01-1.mp3",
+     "duracao": 1.48
+    },
+    {
+     "n": 2,
+     "sessao": "43WtytXjZC3Dx6BSq5Ik",
+     "geracao": "HuBiuvfVqaW2kIZE2HCp",
+     "arquivo": "out/efeitos/bruto/E01-2.mp3",
+     "duracao": 1.48
+    },
+    {
+     "n": 3,
+     "sessao": "jx6z750BGZKHhmeqv2It",
+     "geracao": "51ydyMtc3ehdculmj4Hk",
+     "arquivo": "out/efeitos/bruto/E01-3.mp3",
+     "duracao": 1.48
+    }
+   ]
+  },
+  "E02": {
+   "node_id": "oDu1NSvz2ZSrhjJKFglk",
+   "creditos": 15,
+   "variacoes": [
+    {
+     "n": 1,
+     "sessao": "iRFu7Vg5SBNc6Z8PkfXp",
+     "geracao": "2gQ2AADnoem34Pym2pUF",
+     "arquivo": "out/efeitos/bruto/E02-1.mp3",
+     "duracao": 3.0
+    },
+    {
+     "n": 2,
+     "sessao": "oHspCljeTEyK5irJPV1K",
+     "geracao": "JhcG90KPdWn3GGl9ogjT",
+     "arquivo": "out/efeitos/bruto/E02-2.mp3",
+     "duracao": 3.0
+    },
+    {
+     "n": 3,
+     "sessao": "AUvGZbwKl7aEmUjVpWs1",
+     "geracao": "flJwA99RJPUDOiX6uygK",
+     "arquivo": "out/efeitos/bruto/E02-3.mp3",
+     "duracao": 3.0
+    }
+   ]
+  },
+  "E03": {
+   "node_id": "kJ1tZR8TNrfNywBhn1AT",
+   "creditos": 6,
+   "variacoes": [
+    {
+     "n": 1,
+     "sessao": "TVlWxFq4Kz18zHSDNskb",
+     "geracao": "X2sU0tzoGL9TiyDVUYm5",
+     "arquivo": "out/efeitos/bruto/E03-1.mp3",
+     "duracao": 1.48
+    },
+    {
+     "n": 2,
+     "sessao": "irO6bV3fSnMhC66ikZo3",
+     "geracao": "BYka8urkidJzqvE3jafn",
+     "arquivo": "out/efeitos/bruto/E03-2.mp3",
+     "duracao": 1.48
+    },
+    {
+     "n": 3,
+     "sessao": "kiPwXFpx4El1250fQaHh",
+     "geracao": "QbLK68mmz03ebNqG7ZEn",
+     "arquivo": "out/efeitos/bruto/E03-3.mp3",
+     "duracao": 1.48
+    }
+   ]
+  },
+  "E04": {
+   "node_id": "vKqq9nbiFluuSvXBuGgY",
+   "creditos": 3,
+   "variacoes": [
+    {
+     "n": 1,
+     "sessao": "6yukqMpjEonDOGJFKCCw",
+     "geracao": "iRyZ6J0k64QC8jS0sKay",
+     "arquivo": "out/efeitos/bruto/E04-1.mp3",
+     "duracao": 0.6
+    },
+    {
+     "n": 2,
+     "sessao": "Hx3VDC7n0zvNU4xNyAuI",
+     "geracao": "A61RnqKOjAWG62eNPiPz",
+     "arquivo": "out/efeitos/bruto/E04-2.mp3",
+     "duracao": 0.6
+    },
+    {
+     "n": 3,
+     "sessao": "TtBzDWpMxlxJR1uvyeKq",
+     "geracao": "LFkdR8xdwuFlaaZ6E3NT",
+     "arquivo": "out/efeitos/bruto/E04-3.mp3",
+     "duracao": 0.6
+    }
+   ]
+  },
+  "E05": {
+   "node_id": "JKplbjMp0jhsekV0cl3Z",
+   "creditos": 9,
+   "variacoes": [
+    {
+     "n": 1,
+     "sessao": "N10IabqrxdqCwTXLwwAk",
+     "geracao": "wamReKtV1idN3pFxp7aE",
+     "arquivo": "out/efeitos/bruto/E05-1.mp3",
+     "duracao": 1.76
+    },
+    {
+     "n": 2,
+     "sessao": "WnQpCFY7OSfI3CQS95Pp",
+     "geracao": "wMuU60aXAQ1NSz9uHTto",
+     "arquivo": "out/efeitos/bruto/E05-2.mp3",
+     "duracao": 1.76
+    },
+    {
+     "n": 3,
+     "sessao": "itYzTN5AJ2KfFaDOUElu",
+     "geracao": "ogBSRJHTCkyPadvsMhIA",
+     "arquivo": "out/efeitos/bruto/E05-3.mp3",
+     "duracao": 1.76
+    }
+   ]
+  },
+  "E06": {
+   "node_id": "thApy6uWzt0OHukLIbcv",
+   "creditos": 6,
+   "variacoes": [
+    {
+     "n": 1,
+     "sessao": "ZWCFpbD5HLw3INgrNi1z",
+     "geracao": "dKSYYVKEr5F8YCucRGAd",
+     "arquivo": "out/efeitos/bruto/E06-1.mp3",
+     "duracao": 1.0
+    },
+    {
+     "n": 2,
+     "sessao": "3DmlNKXJPD5LWFSc9xgE",
+     "geracao": "1cIiOgasR9MlOeYoInaG",
+     "arquivo": "out/efeitos/bruto/E06-2.mp3",
+     "duracao": 1.0
+    },
+    {
+     "n": 3,
+     "sessao": "3sX8XE9iIxuGwHvGSFy1",
+     "geracao": "T4ScjYjwDdibVhfFOjS6",
+     "arquivo": "out/efeitos/bruto/E06-3.mp3",
+     "duracao": 1.0
+    }
+   ]
+  },
+  "E07": {
+   "node_id": "pS5KInZHly7K2a2Sn6Le",
+   "creditos": 30,
+   "variacoes": [
+    {
+     "n": 1,
+     "sessao": "zuCX1zhGF2pAbyeI20bj",
+     "geracao": "DpYZvXBtA8EPybSdqrqH",
+     "arquivo": "out/efeitos/bruto/E07-1.mp3",
+     "duracao": 6.0
+    },
+    {
+     "n": 2,
+     "sessao": "2XBjvBgTNDmxo8rzPNAt",
+     "geracao": "BEqzNgGcg9dbxj6lLLit",
+     "arquivo": "out/efeitos/bruto/E07-2.mp3",
+     "duracao": 6.0
+    },
+    {
+     "n": 3,
+     "sessao": "2hg5kfqIELxPsgTnWE82",
+     "geracao": "Z4qJmqB5IMyWaHOi9Saa",
+     "arquivo": "out/efeitos/bruto/E07-3.mp3",
+     "duracao": 6.0
+    }
+   ]
+  },
+  "E08": {
+   "node_id": "n5be3FsrORTkYWa3SREv",
+   "creditos": 6,
+   "variacoes": [
+    {
+     "n": 1,
+     "sessao": "0I6Xl6vQUl3Zdx9UxXZP",
+     "geracao": "5sLNqGU9xnQDqiQ1wzoK",
+     "arquivo": "out/efeitos/bruto/E08-1.mp3",
+     "duracao": 1.48
+    },
+    {
+     "n": 2,
+     "sessao": "EycbXeGj8a2G0p8kaI3U",
+     "geracao": "7DCtG7bzREYwmok9kWTV",
+     "arquivo": "out/efeitos/bruto/E08-2.mp3",
+     "duracao": 1.48
+    },
+    {
+     "n": 3,
+     "sessao": "Vw80YT9S9l4ziyTHku2y",
+     "geracao": "3nkIrpPOi6iK7IR8zhw9",
+     "arquivo": "out/efeitos/bruto/E08-3.mp3",
+     "duracao": 1.48
+    }
+   ]
+  },
+  "E09": {
+   "node_id": "XDGORSXAfn2tmeWpIFkM",
+   "creditos": 6,
+   "variacoes": [
+    {
+     "n": 1,
+     "sessao": "WCBNDpnps0NsorTUCdn1",
+     "geracao": "nlhUUcLKwQFIjFa2G3sQ",
+     "arquivo": "out/efeitos/bruto/E09-1.mp3",
+     "duracao": 1.0
+    },
+    {
+     "n": 2,
+     "sessao": "zr7yeuAMRXe9zDkourFp",
+     "geracao": "KUnWykIBdOHiundTF40t",
+     "arquivo": "out/efeitos/bruto/E09-2.mp3",
+     "duracao": 1.0
+    },
+    {
+     "n": 3,
+     "sessao": "NyJHScov4OC8RRdGmnR8",
+     "geracao": "gmUmKH7pDNUQEukbHMx8",
+     "arquivo": "out/efeitos/bruto/E09-3.mp3",
+     "duracao": 1.0
+    }
+   ]
+  },
+  "E10a": {
+   "node_id": "B8u7rL91pXp6cu0nW8nQ",
+   "creditos": 6,
+   "variacoes": [
+    {
+     "n": 1,
+     "sessao": "F5OJt02P0Sb1PXjZBXZH",
+     "geracao": "g7unVmQsdXyaeGLn5a3Z",
+     "arquivo": "out/efeitos/bruto/E10a-1.mp3",
+     "duracao": 1.0
+    },
+    {
+     "n": 2,
+     "sessao": "yYz15T7YhWFQb8aSkR6i",
+     "geracao": "CVODNh448oZxFSS3Ay0u",
+     "arquivo": "out/efeitos/bruto/E10a-2.mp3",
+     "duracao": 1.0
+    },
+    {
+     "n": 3,
+     "sessao": "t7SmFM26KsmVV3VzvSKO",
+     "geracao": "KhxKVEG6M2gmQ4g5Rx5Z",
+     "arquivo": "out/efeitos/bruto/E10a-3.mp3",
+     "duracao": 1.0
+    }
+   ]
+  },
+  "E10b": {
+   "node_id": "DHScZJBgeP72431wPJG5",
+   "creditos": 6,
+   "variacoes": [
+    {
+     "n": 1,
+     "sessao": "4PQAUosqIqKeifUq5hsa",
+     "geracao": "2z27MMHlgIEY06O1QOXE",
+     "arquivo": "out/efeitos/bruto/E10b-1.mp3",
+     "duracao": 1.0
+    },
+    {
+     "n": 2,
+     "sessao": "9aPmmDKkNhOHHrvwHtQP",
+     "geracao": "y4ejBO7gD7BBX8MPtGrE",
+     "arquivo": "out/efeitos/bruto/E10b-2.mp3",
+     "duracao": 1.0
+    },
+    {
+     "n": 3,
+     "sessao": "Pk8Ohmf5bcLp1qTtWNIG",
+     "geracao": "VECqlqD1PpGGGIdXO3rV",
+     "arquivo": "out/efeitos/bruto/E10b-3.mp3",
+     "duracao": 1.0
+    }
+   ]
+  },
+  "E11": {
+   "node_id": "G0I215rKGHCyRVzxD9fQ",
+   "creditos": 3,
+   "variacoes": [
+    {
+     "n": 1,
+     "sessao": "WbBi5C3f7Jvg1jXRDSii",
+     "geracao": "ADL09pcwqi0VYRzK2JMF",
+     "arquivo": "out/efeitos/bruto/E11-1.mp3",
+     "duracao": 0.48
+    },
+    {
+     "n": 2,
+     "sessao": "ovzrfnPbyFWNGRjxhl4I",
+     "geracao": "CaamNCFgr3OBUUgGbNen",
+     "arquivo": "out/efeitos/bruto/E11-2.mp3",
+     "duracao": 0.48
+    },
+    {
+     "n": 3,
+     "sessao": "o7WHnz47YLGVPEkkV6Ii",
+     "geracao": "mY1K3nEKd4j3xUL8wecJ",
+     "arquivo": "out/efeitos/bruto/E11-3.mp3",
+     "duracao": 0.48
+    }
+   ]
+  },
+  "E12a": {
+   "node_id": "ZG8DpKN7WDEzRrc3dykd",
+   "creditos": 6,
+   "variacoes": [
+    {
+     "n": 1,
+     "sessao": "7BQM8Eb4VD5NNxnPTbfY",
+     "geracao": "XBoBtmGdJJPRcNAtDzN3",
+     "arquivo": "out/efeitos/bruto/E12a-1.mp3",
+     "duracao": 1.0
+    },
+    {
+     "n": 2,
+     "sessao": "IkHaKIca8JdQ4Ufuq5I9",
+     "geracao": "PttArdspKHlHLOHkbfUo",
+     "arquivo": "out/efeitos/bruto/E12a-2.mp3",
+     "duracao": 1.0
+    },
+    {
+     "n": 3,
+     "sessao": "DdHTXpih0x44meRnjcvN",
+     "geracao": "jrhKDRtRNno1gpe8Ael5",
+     "arquivo": "out/efeitos/bruto/E12a-3.mp3",
+     "duracao": 1.0
+    }
+   ]
+  },
+  "E12b": {
+   "node_id": "gLLW4NRQZYhwDhEc7WQ1",
+   "creditos": 6,
+   "variacoes": [
+    {
+     "n": 1,
+     "sessao": "OnX2ROFnl4iWffwFatmF",
+     "geracao": "HsMSBFCoLv0ZV1AqJBYi",
+     "arquivo": "out/efeitos/bruto/E12b-1.mp3",
+     "duracao": 1.0
+    },
+    {
+     "n": 2,
+     "sessao": "kvOttDkJfAuWGCL62AvM",
+     "geracao": "ZSQfCTtks6WaIZdK08HE",
+     "arquivo": "out/efeitos/bruto/E12b-2.mp3",
+     "duracao": 1.0
+    },
+    {
+     "n": 3,
+     "sessao": "xOYpEGBZICyXFvTPEJyW",
+     "geracao": "fpTmdmY8V2v1d9rp6Uil",
+     "arquivo": "out/efeitos/bruto/E12b-3.mp3",
+     "duracao": 1.0
+    }
+   ]
+  },
+  "E13": {
+   "node_id": "o8vnSyd9qV4oUMGkNTrs",
+   "creditos": 6,
+   "variacoes": [
+    {
+     "n": 1,
+     "sessao": "72PMmLNeDIFJgZwAT1SB",
+     "geracao": "qtNLdTKK0HNuozGcXepJ",
+     "arquivo": "out/efeitos/bruto/E13-1.mp3",
+     "duracao": 1.2
+    },
+    {
+     "n": 2,
+     "sessao": "SullJNWjpwwOGCZAZJaJ",
+     "geracao": "GvyCl2vPJzbbeSR3DivL",
+     "arquivo": "out/efeitos/bruto/E13-2.mp3",
+     "duracao": 1.2
+    },
+    {
+     "n": 3,
+     "sessao": "9blSr4xvppPsWgqsbaYl",
+     "geracao": "fd8iU7Dhej1spOiq6CRH",
+     "arquivo": "out/efeitos/bruto/E13-3.mp3",
+     "duracao": 1.2
+    }
+   ]
+  },
+  "E14": {
+   "node_id": "wlP7CPHhBDbV9QlweZzF",
+   "creditos": 12,
+   "variacoes": [
+    {
+     "n": 1,
+     "sessao": "h1NBhBhyO1xqSapC29AJ",
+     "geracao": "wxQkzi0NMVtPHup8abrj",
+     "arquivo": "out/efeitos/bruto/E14-1.mp3",
+     "duracao": 2.2
+    },
+    {
+     "n": 2,
+     "sessao": "O3XPOVDc28RaBLUV90Pa",
+     "geracao": "jZS1PLTkR69tL4ULopub",
+     "arquivo": "out/efeitos/bruto/E14-2.mp3",
+     "duracao": 2.2
+    },
+    {
+     "n": 3,
+     "sessao": "AsblF9aJBpRRAJd0Vs5q",
+     "geracao": "8Gq0GLGB6SDSLvb23Mrj",
+     "arquivo": "out/efeitos/bruto/E14-3.mp3",
+     "duracao": 2.2
+    }
+   ]
+  },
+  "E15": {
+   "node_id": "2kCmEobQivWPFYoP62yB",
+   "creditos": 3,
+   "variacoes": [
+    {
+     "n": 1,
+     "sessao": "XaQU0NQbZGJa4PYYjbmH",
+     "geracao": "StU8snyL02T72QAudM9s",
+     "arquivo": "out/efeitos/bruto/E15-1.mp3",
+     "duracao": 0.6
+    },
+    {
+     "n": 2,
+     "sessao": "fHY1J4IhMwb4wTzbvLXV",
+     "geracao": "bg3iAQURDlwFbiWRudBd",
+     "arquivo": "out/efeitos/bruto/E15-2.mp3",
+     "duracao": 0.6
+    },
+    {
+     "n": 3,
+     "sessao": "b2FcTjY8zeMJHPhWkyKq",
+     "geracao": "B1atAzGPFCpgGN8N1LCh",
+     "arquivo": "out/efeitos/bruto/E15-3.mp3",
+     "duracao": 0.6
+    }
+   ]
+  },
+  "E16": {
+   "node_id": "3JwWvyz8QXtepgLoEPUf",
+   "creditos": 21,
+   "variacoes": [
+    {
+     "n": 1,
+     "sessao": "wNivncUhRW7tPnB5P4wf",
+     "geracao": "y8JydJXxkjHM47A1AuCl",
+     "arquivo": "out/efeitos/bruto/E16-1.mp3",
+     "duracao": 4.48
+    },
+    {
+     "n": 2,
+     "sessao": "ptbRVU8v9aX1gDmJlmrI",
+     "geracao": "O6CbiuGqdTK14s4g39yX",
+     "arquivo": "out/efeitos/bruto/E16-2.mp3",
+     "duracao": 4.48
+    },
+    {
+     "n": 3,
+     "sessao": "ScrHvNPOJVTuM34jpWlz",
+     "geracao": "bzCxhKeyharSNtYuM1Ki",
+     "arquivo": "out/efeitos/bruto/E16-3.mp3",
+     "duracao": 4.48
+    }
+   ]
+  },
+  "E17": {
+   "node_id": "At684m9fmrLIXNyXte78",
+   "creditos": 15,
+   "variacoes": [
+    {
+     "n": 1,
+     "sessao": "SqaoRetW3PXTq8YbU4g5",
+     "geracao": "4XUh8srBzgfWjquu3Gtd",
+     "arquivo": "out/efeitos/bruto/E17-1.mp3",
+     "duracao": 3.0
+    },
+    {
+     "n": 2,
+     "sessao": "zb6zybBRRtPqv9hkEqon",
+     "geracao": "J0E6lrDGjVBpHAZecNOb",
+     "arquivo": "out/efeitos/bruto/E17-2.mp3",
+     "duracao": 3.0
+    },
+    {
+     "n": 3,
+     "sessao": "g477qml2GNFqaokIe44x",
+     "geracao": "ptC7VjJx0dzRLVt3Evh7",
+     "arquivo": "out/efeitos/bruto/E17-3.mp3",
+     "duracao": 3.0
+    }
+   ]
+  }
+ },
+ "falhas": [],
+ "pendentes": []
+}

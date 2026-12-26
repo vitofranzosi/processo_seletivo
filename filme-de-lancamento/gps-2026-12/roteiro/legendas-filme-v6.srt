@@ -1,0 +1,195 @@
+1
+00:00:06,400 --> 00:00:09,170
+Uma vaga pode mudar uma trajetória.
+
+2
+00:00:10,200 --> 00:00:14,400
+E cada seleção tem as suas regras. No GPS, todas cabem.
+
+3
+00:00:15,300 --> 00:00:19,690
+Você não começa do zero: parte de um modelo
+ou de um edital anterior.
+
+4
+00:00:20,900 --> 00:00:28,260
+Define os perfis, as vagas e as listas de concorrência:
+ampla, pessoas com deficiência, pretos, pardos e indígenas.
+
+5
+00:00:28,900 --> 00:00:34,920
+Monta as etapas que o edital pedir, eliminatórias
+ou classificatórias, com peso e nota mínima.
+
+6
+00:00:35,400 --> 00:00:38,000
+Pontua por barema, item a item.
+
+7
+00:00:38,500 --> 00:00:40,190
+Prevê entrevistas.
+
+8
+00:00:41,100 --> 00:00:45,690
+E a banca de heteroidentificação,
+só para quem concorre pela reserva.
+
+9
+00:00:46,500 --> 00:00:52,130
+Escolhe como classificar: critérios de desempate,
+regra de corte, cadastro de reserva.
+
+10
+00:00:52,700 --> 00:00:56,930
+Ou sorteio público, pela Loteria Federal,
+que qualquer pessoa confere.
+
+11
+00:00:58,100 --> 00:01:00,600
+E testa tudo antes de publicar.
+
+12
+00:01:03,100 --> 00:01:06,600
+E o GPS confere as regras e aponta o que não fecha.
+
+13
+00:01:07,200 --> 00:01:11,060
+Então o GPS escreve o edital, em linguagem simples.
+
+14
+00:01:13,500 --> 00:01:15,930
+Publicado, o edital não se altera.
+
+15
+00:01:17,600 --> 00:01:21,430
+Qualquer mudança é uma retificação, pública e registrada.
+
+16
+00:01:22,500 --> 00:01:28,390
+É o que dá segurança, transparência e credibilidade,
+para quem organiza e para quem concorre.
+
+17
+00:01:29,300 --> 00:01:31,650
+Do outro lado, quem busca a vaga.
+
+18
+00:01:32,000 --> 00:01:36,310
+Para quem se candidata, o caminho precisa ser
+simples, rápido e claro.
+
+19
+00:01:37,000 --> 00:01:40,270
+As seleções abertas ficam numa página pública.
+
+20
+00:01:40,600 --> 00:01:44,270
+Vagas, requisitos, documentos e prazos ficam à vista.
+
+21
+00:01:45,000 --> 00:01:47,820
+Um edital feito para ser compreendido.
+
+22
+00:01:48,400 --> 00:01:57,170
+E, se ainda restar dúvida, o assistente de inteligência artificial
+ajuda a esclarecer, com base no próprio edital,
+e mostra de onde tirou a resposta.
+
+23
+00:01:57,400 --> 00:02:01,800
+Ele roda na infraestrutura de inteligência artificial
+do próprio Ifes.
+
+24
+00:02:02,600 --> 00:02:06,770
+A inscrição leva minutos, sem senha,
+no computador ou no celular.
+
+25
+00:02:09,400 --> 00:02:11,830
+Do outro lado, a comissão recebe.
+
+26
+00:02:12,100 --> 00:02:16,280
+A configuração se faz uma vez.
+Depois, é conferir e confirmar.
+
+27
+00:02:16,900 --> 00:02:19,650
+As inscrições chegam com os documentos.
+
+28
+00:02:21,200 --> 00:02:24,110
+A comissão avalia com o documento ao lado.
+
+29
+00:02:26,800 --> 00:02:28,530
+O sistema calcula.
+
+30
+00:02:28,500 --> 00:02:30,570
+Quem decide é a comissão.
+
+31
+00:02:31,800 --> 00:02:35,470
+As entrevistas ganham dia, hora e sala para cada pessoa.
+
+32
+00:02:37,800 --> 00:02:42,260
+A banca de heteroidentificação
+registra pareceres independentes.
+
+33
+00:02:43,200 --> 00:02:47,230
+Classificar leva dois cliques:
+a comissão confere e confirma.
+
+34
+00:02:49,200 --> 00:02:53,220
+O resultado sai como documento oficial.
+Publicou, está no ar.
+
+35
+00:02:54,000 --> 00:02:57,880
+O recurso tem prazo, análise e decisão registrados.
+
+36
+00:02:58,800 --> 00:03:04,150
+Convocar os titulares leva dois cliques, e o sistema
+mostra quem é o próximo da fila.
+
+37
+00:03:05,200 --> 00:03:08,570
+A qualquer momento, você sabe onde a seleção está.
+
+38
+00:03:10,200 --> 00:03:13,230
+Do outro lado, Helena acompanha cada passo.
+
+39
+00:03:16,500 --> 00:03:21,560
+A cada publicação, ela sabe o que aconteceu,
+o que vem a seguir e se precisa agir.
+
+40
+00:03:26,500 --> 00:03:29,340
+Até a notícia que ela esperava: a vaga.
+
+41
+00:03:32,800 --> 00:03:37,150
+O acesso à educação pública começa
+muito antes da sala de aula.
+
+42
+00:03:38,400 --> 00:03:44,480
+O Ifes Ads aproxima as pessoas das oportunidades.
+O GPS organiza o caminho até a vaga.
+
+43
+00:03:46,800 --> 00:03:49,890
+GPS. Gestão de Processos Seletivos.
+
+44
+00:03:50,300 --> 00:03:52,390
+O caminho até a sua vaga.

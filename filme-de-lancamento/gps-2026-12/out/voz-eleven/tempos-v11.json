@@ -1,0 +1,396 @@
+{
+ "n06": {
+  "bloco": "B01",
+  "inicio_no_bloco": 0.076,
+  "d": 2.41,
+  "ancoras": {}
+ },
+ "g01": {
+  "bloco": "B01",
+  "inicio_no_bloco": 3.047,
+  "d": 2.47,
+  "ancoras": {}
+ },
+ "n08": {
+  "bloco": "B01",
+  "inicio_no_bloco": 5.901,
+  "d": 6.45,
+  "ancoras": {
+   "estudantes": 3.26,
+   "fic": 4.42,
+   "especializacoes": 5.38
+  }
+ },
+ "n10": {
+  "bloco": "B01",
+  "inicio_no_bloco": 12.578,
+  "d": 4.92,
+  "ancoras": {
+   "remanescentes": 0.14,
+   "tutores": 1.66,
+   "bolsistas": 2.62
+  }
+ },
+ "g02": {
+  "bloco": "B01",
+  "inicio_no_bloco": 17.768,
+  "d": 4.28,
+  "ancoras": {}
+ },
+ "g03": {
+  "bloco": "B02",
+  "inicio_no_bloco": 0.057,
+  "d": 8.0,
+  "ancoras": {
+   "ampla": 3.98,
+   "pcd": 4.5,
+   "ppi": 6.02
+  }
+ },
+ "g04": {
+  "bloco": "B02",
+  "inicio_no_bloco": 8.871,
+  "d": 5.82,
+  "ancoras": {
+   "eliminatorias": 2.13,
+   "classificatorias": 3.13,
+   "peso": 4.25,
+   "nota": 5.09
+  }
+ },
+ "g05": {
+  "bloco": "B02",
+  "inicio_no_bloco": 15.293,
+  "d": 2.36,
+  "ancoras": {
+   "item": 1.35
+  }
+ },
+ "g06": {
+  "bloco": "B02",
+  "inicio_no_bloco": 18.034,
+  "d": 1.38,
+  "ancoras": {}
+ },
+ "g07": {
+  "bloco": "B02",
+  "inicio_no_bloco": 19.732,
+  "d": 3.98,
+  "ancoras": {
+   "so": 2.11
+  }
+ },
+ "g08": {
+  "bloco": "B03",
+  "inicio_no_bloco": 0.021,
+  "d": 5.57,
+  "ancoras": {
+   "desempate": 1.82,
+   "corte": 3.18,
+   "reserva": 4.34
+  }
+ },
+ "g09": {
+  "bloco": "B03",
+  "inicio_no_bloco": 5.994,
+  "d": 4.23,
+  "ancoras": {
+   "que": 2.61
+  }
+ },
+ "g10": {
+  "bloco": "B03",
+  "inicio_no_bloco": 10.57,
+  "d": 2.29,
+  "ancoras": {}
+ },
+ "n01": {
+  "bloco": "B03",
+  "inicio_no_bloco": 13.29,
+  "d": 3.78,
+  "ancoras": {
+   "aponta": 2.15
+  }
+ },
+ "g11": {
+  "bloco": "B03",
+  "inicio_no_bloco": 17.457,
+  "d": 3.58,
+  "ancoras": {
+   "linguagem": 2.26
+  }
+ },
+ "g12": {
+  "bloco": "B04",
+  "inicio_no_bloco": 0.067,
+  "d": 2.95,
+  "ancoras": {
+   "edital": 1.05
+  }
+ },
+ "r01": {
+  "bloco": "B04",
+  "inicio_no_bloco": 3.561,
+  "d": 4.16,
+  "ancoras": {
+   "publica": 2.6
+  }
+ },
+ "r02": {
+  "bloco": "B04",
+  "inicio_no_bloco": 8.179,
+  "d": 5.88,
+  "ancoras": {
+   "seguranca": 0.54,
+   "transparencia": 1.5,
+   "credibilidade": 2.46,
+   "para": 3.66
+  }
+ },
+ "g24": {
+  "bloco": "B05",
+  "inicio_no_bloco": 0.029,
+  "d": 2.52,
+  "ancoras": {}
+ },
+ "c01": {
+  "bloco": "B05",
+  "inicio_no_bloco": 2.9,
+  "d": 4.52,
+  "ancoras": {
+   "simples": 2.54,
+   "rapido": 3.18,
+   "claro": 3.82
+  }
+ },
+ "n02": {
+  "bloco": "B05",
+  "inicio_no_bloco": 7.703,
+  "d": 2.76,
+  "ancoras": {}
+ },
+ "c03": {
+  "bloco": "B05",
+  "inicio_no_bloco": 10.627,
+  "d": 3.7,
+  "ancoras": {
+   "vagas": 0.09,
+   "requisitos": 0.65,
+   "documentos": 1.82,
+   "prazos": 2.25
+  }
+ },
+ "c04": {
+  "bloco": "B05",
+  "inicio_no_bloco": 14.504,
+  "d": 2.62,
+  "ancoras": {}
+ },
+ "c05": {
+  "bloco": "B06",
+  "inicio_no_bloco": 0.005,
+  "d": 5.53,
+  "ancoras": {
+   "responde": 2.44,
+   "fonte": 4.48
+  }
+ },
+ "c06": {
+  "bloco": "B06",
+  "inicio_no_bloco": 5.834,
+  "d": 4.66,
+  "ancoras": {
+   "cefor": 2.69,
+   "proprio": 3.61
+  }
+ },
+ "c02": {
+  "bloco": "B06",
+  "inicio_no_bloco": 10.816,
+  "d": 3.74,
+  "ancoras": {}
+ },
+ "n03": {
+  "bloco": "B06",
+  "inicio_no_bloco": 15.039,
+  "d": 2.37,
+  "ancoras": {}
+ },
+ "n04": {
+  "bloco": "B07",
+  "inicio_no_bloco": 0.013,
+  "d": 4.74,
+  "ancoras": {
+   "depois": 2.35
+  }
+ },
+ "g13": {
+  "bloco": "B07",
+  "inicio_no_bloco": 5.292,
+  "d": 5.92,
+  "ancoras": {
+   "abrem": 0.87,
+   "fecham": 1.35,
+   "automaticamente": 1.83,
+   "chegam": 4.27
+  }
+ },
+ "g14": {
+  "bloco": "B07",
+  "inicio_no_bloco": 11.469,
+  "d": 3.52,
+  "ancoras": {
+   "cada": 1.05,
+   "esta": 2.33
+  }
+ },
+ "g15": {
+  "bloco": "B07",
+  "inicio_no_bloco": 15.399,
+  "d": 1.17,
+  "ancoras": {}
+ },
+ "g16": {
+  "bloco": "B07",
+  "inicio_no_bloco": 16.905,
+  "d": 1.74,
+  "ancoras": {}
+ },
+ "g17": {
+  "bloco": "B07",
+  "inicio_no_bloco": 18.919,
+  "d": 5.21,
+  "ancoras": {
+   "dia": 2.64
+  }
+ },
+ "g18": {
+  "bloco": "B07",
+  "inicio_no_bloco": 24.428,
+  "d": 4.21,
+  "ancoras": {
+   "registra": 1.81,
+   "independentes": 3.09
+  }
+ },
+ "g19": {
+  "bloco": "B08",
+  "inicio_no_bloco": 0.082,
+  "d": 4.14,
+  "ancoras": {
+   "comissao": 2.12
+  }
+ },
+ "g20": {
+  "bloco": "B08",
+  "inicio_no_bloco": 4.745,
+  "d": 3.98,
+  "ancoras": {
+   "publicou": 2.46
+  }
+ },
+ "g21": {
+  "bloco": "B08",
+  "inicio_no_bloco": 9.174,
+  "d": 3.81,
+  "ancoras": {}
+ },
+ "g22": {
+  "bloco": "B08",
+  "inicio_no_bloco": 13.306,
+  "d": 4.84,
+  "ancoras": {
+   "sistema": 2.41
+  }
+ },
+ "g23": {
+  "bloco": "B08",
+  "inicio_no_bloco": 18.493,
+  "d": 4.77,
+  "ancoras": {
+   "fazer": 3.59
+  }
+ },
+ "g25": {
+  "bloco": "B08",
+  "inicio_no_bloco": 23.545,
+  "d": 4.98,
+  "ancoras": {
+   "cada": 1.94,
+   "todas": 2.94
+  }
+ },
+ "n09": {
+  "bloco": "B08",
+  "inicio_no_bloco": 29.098,
+  "d": 4.86,
+  "ancoras": {
+   "comissao": 2.97
+  }
+ },
+ "n05": {
+  "bloco": "B09",
+  "inicio_no_bloco": 0.078,
+  "d": 2.55,
+  "ancoras": {}
+ },
+ "c07": {
+  "bloco": "B09",
+  "inicio_no_bloco": 3.122,
+  "d": 3.9,
+  "ancoras": {
+   "sabe": 1.4,
+   "vem": 2.64
+  }
+ },
+ "c08": {
+  "bloco": "B09",
+  "inicio_no_bloco": 7.284,
+  "d": 2.32,
+  "ancoras": {
+   "tela": 1.24
+  }
+ },
+ "g27": {
+  "bloco": "B09",
+  "inicio_no_bloco": 9.912,
+  "d": 3.37,
+  "ancoras": {
+   "mais": 1.21,
+   "vaga": 2.65
+  }
+ },
+ "g28": {
+  "bloco": "B10",
+  "inicio_no_bloco": 0.066,
+  "d": 4.31,
+  "ancoras": {
+   "comeca": 1.93,
+   "muito": 2.45
+  }
+ },
+ "g29": {
+  "bloco": "B10",
+  "inicio_no_bloco": 5.133,
+  "d": 6.64,
+  "ancoras": {
+   "gps": 3.82,
+   "caminho": 5.31,
+   "ate": 5.87
+  }
+ },
+ "g30": {
+  "bloco": "B10",
+  "inicio_no_bloco": 12.593,
+  "d": 3.37,
+  "ancoras": {
+   "gestao": 1.17
+  }
+ },
+ "n07": {
+  "bloco": "B10",
+  "inicio_no_bloco": 16.283,
+  "d": 1.78,
+  "ancoras": {}
+ }
+}
