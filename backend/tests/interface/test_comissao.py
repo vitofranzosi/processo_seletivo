@@ -116,6 +116,55 @@ def test_a_lista_confere_cada_um_e_grava_o_que_conferiu(client, seletor_ligado, 
     ) == {(ana.username, "Ana C."), ("joao.silva", "")}
 
 
+@pytest.mark.parametrize("em_lote", [False, True], ids=["uma", "lote"])
+def test_quem_entrou_pelo_email_se_acha_pelo_nome_na_comissao_e_nas_alocacoes(
+    client, seletor_ligado, processo_a, etapa_a1, em_lote
+):
+    """Sem nome para exibição, gravava-se só o identificador interno: o cartão dizia "Ana Costa", e
+    as duas buscas não a encontravam."""
+    pessoa("prov-ana", nome="Ana Costa", email="ana.costa@ifes.edu.br")
+    identificar(client, "carlos", ["gestor"])
+    if em_lote:
+        dados = {"acao": "incluir_lote", "lista": "ana.costa@ifes.edu.br"}
+    else:
+        dados = {"acao": "incluir", "identity_subject": "ana.costa@ifes.edu.br"}
+    corpo = client.post(url(processo_a), {**dados, "funcao": "MEMBRO"}).content.decode()
+    campos = {
+        nome: html.unescape(valor)
+        for nome, valor in re.findall(r'type="hidden" name="([^"]+)" value="([^"]*)"', corpo)
+    }
+    assert client.post(url(processo_a), campos).status_code == 302
+
+    membro = MembroComissao.objects.get(processo=processo_a)
+    assert membro.display_label == "Ana Costa"
+    comissao = client.get(url(processo_a), {"q": "ana costa"}).content.decode()
+    assert "Nenhum membro corresponde" not in comissao and "Gerir Ana Costa" in comissao
+    alocacoes = client.get(
+        reverse("interface:alocacoes", args=[processo_a.id]), {"q": "ana costa"}
+    ).content.decode()
+    linha = alocacoes.split('<th scope="row">', 1)[1].split("</th>", 1)[0]
+    assert linha.count("Ana Costa") == 1, "o nome uma vez, e não repetido na etiqueta"
+
+
+def test_a_mesma_pessoa_em_duas_linhas_da_lista_conta_uma(client, seletor_ligado, processo_a):
+    """O e-mail e o identificador do provedor são da mesma conta, e a inclusão grava uma pessoa."""
+    pessoa("prov-ana", nome="Ana Costa", email="ana.costa@ifes.edu.br")
+    identificar(client, "carlos", ["gestor"])
+
+    corpo = client.post(
+        url(processo_a),
+        {
+            "acao": "incluir_lote",
+            "lista": "ana.costa@ifes.edu.br\nprov-ana\njoao.silva",
+            "funcao": "MEMBRO",
+        },
+    ).content.decode()
+
+    assert "O que será gravado — 2 pessoas" in corpo and "Confirmar inclusão de 2<" in corpo
+    assert corpo.count("será incluída") == 2
+    assert "a mesma pessoa de ana.costa@ifes.edu.br" in corpo
+
+
 def test_o_primeiro_envio_nao_grava_e_devolve_a_conferencia(client, seletor_ligado, processo_a):
     """FR-022: o erro de digitação precisa aparecer antes da gravação, e não depois."""
     identificar(client, "carlos", ["gestor"])

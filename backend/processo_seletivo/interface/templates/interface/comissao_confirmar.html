@@ -11,7 +11,7 @@
    um membro que nunca vai conseguir entrar — ou alguém que ainda não entrou. {% endcomment %}
 {% if lote %}
 <section aria-labelledby="conferencia-titulo" class="consequencias">
-  <h2 id="conferencia-titulo">O que será gravado — {{ lote|length }} pessoa{{ lote|length|pluralize:"s" }}</h2>
+  <h2 id="conferencia-titulo">O que será gravado — {{ quantas }} pessoa{{ quantas|pluralize:"s" }}</h2>
   <div class="rolagem">
     <table class="conferencia-lote">
       <caption>Todas entram como
@@ -26,7 +26,8 @@
           <td><span class="codigo">{{ pessoa.identity_subject }}</span></td>
           <td>{% if pessoa.display_label %}{{ pessoa.display_label }}{% else %}<span class="ajuda">não informado</span>{% endif %}</td>
           <td>{% if pessoa.conhecida %}{{ pessoa.conhecida }}{% else %}<strong>não</strong>{% endif %}</td>
-          <td>{% if pessoa.ja_integra %}<span class="situacao s-CANCELADO">já integra a comissão</span>
+          <td>{% if pessoa.mesma_que %}a mesma pessoa de {{ pessoa.mesma_que }}
+            {% elif pessoa.ja_integra %}<span class="situacao s-CANCELADO">já integra a comissão</span>
             {% else %}<span class="situacao s-PUBLICADO">será incluída</span>{% endif %}</td>
         </tr>
         {% endfor %}
@@ -46,7 +47,7 @@
   <input type="hidden" name="lista" value="{{ lista }}">
   <input type="hidden" name="funcao" value="{{ funcao }}">
   <p class="salvar">
-    <button type="submit" class="botao">Confirmar inclusão de {{ lote|length }}</button>
+    <button type="submit" class="botao">Confirmar inclusão de {{ quantas }}</button>
     <a href="{% url 'interface:comissao' processo.id %}" class="acao">Cancelar e voltar</a>
   </p>
 </form>
