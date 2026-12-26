@@ -454,7 +454,8 @@ def recusar_troca_de_campo_nao_retificavel(base, resultado):
     `apply_change` recusa o campo não retificável **endereçado**, e só ele: o `REPLACE` da regra de
     corte, do critério ou do Perfil inteiro chega com caminho legítimo, e trazia dentro a espécie do
     alvo, a Etapa governada, o tipo do critério ou a espécie do cadastro reserva trocados. A `DP-13`
-    decidiu a regra, e a `048` registrou a porta como A-6.
+    decidiu a regra, e a `048` registrou a porta como A-6. O campo **estrutural** — o código, a
+    ordem do Evento — entrou depois pela mesma porta (225, FR-12732).
 
     **Não é chamada por `apply_changes`**: aquele motor também reproduz atos já publicados, em
     `consolidation.consolidate`, e uma troca feita pela API antes desta guarda passaria a recusar a

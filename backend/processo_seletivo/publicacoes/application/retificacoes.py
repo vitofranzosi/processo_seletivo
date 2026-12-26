@@ -239,10 +239,12 @@ def _apply_declared_changes(edital, base, changes, *, vigencia=None):
         content, _ = apply_changes(base, changes, publication_id="draft")
     except ValueError as exc:
         raise _recusa_de_caminho(exc) from exc
-    _recusar_troca_pelo_objeto_inteiro(base, content)
     _recusar_o_que_o_ato_acrescenta(edital, base, content)
     _recusar_grupos_com_vigencia_marcada(base, content, vigencia)
     _reject_stale_changes(base, changes)
+    # Depois das precondições: o Perfil acrescentado com a chave de outro é item repetido, e
+    # compará-lo ao que já existia diria "trocou o código" de quem quis acrescentar (225).
+    _recusar_troca_pelo_objeto_inteiro(base, content)
     # Depois das precondições, porque quando as duas valem a precondição é mais acionável: ela diz
     # "outra pessoa publicou no intervalo", enquanto esta diz "o que você mandou está incompleto".
     # Antes do efeito prático, porque "não muda nada" é queixa mais fraca que "deixaria um Perfil
