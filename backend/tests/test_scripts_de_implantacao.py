@@ -171,16 +171,22 @@ def test_a_limpeza_e_um_comando_so():
     ]
 
 
-def test_o_diagnostico_nao_tem_temporizador_proprio():
+def test_so_a_verificacao_completa_tem_temporizador_proprio():
     """FR-12469: quem executa a verificação contínua é o `ps-verificar`. Dois temporizadores para
-    a mesma execução disputariam a vez, e um sairia sempre com o código 3."""
-    chamam = [
-        unidade.name
+    a mesma execução disputariam a vez, e um sairia sempre com o código 3. A completa, desde a
+    `225` (FR-12706), roda uma vez por dia, fora dos minutos do `ps-verificar`."""
+    chamam = {
+        unidade.name: valor
         for unidade in SERVICOS
-        if "diagnosticar_ambiente" in unidade.read_text(encoding="utf-8")
-    ]
+        for chave, valor in _diretivas(unidade)
+        if chave == "ExecStart" and "diagnosticar_ambiente" in valor
+    }
 
-    assert chamam == []
+    assert set(chamam) == {"ps-diagnostico.service"}
+    assert "--completo --origem rotina" in chamam["ps-diagnostico.service"]
+    horario = dict(_diretivas(SYSTEMD / "ps-diagnostico.timer"))["OnCalendar"]
+    dia, minuto = horario.split()[0], int(horario.split(":")[1])
+    assert dia == "*-*-*" and minuto % 5 != 0
     assert "diagnosticar_ambiente" in (SBIN / "ps-verificar").read_text(encoding="utf-8")
 
 

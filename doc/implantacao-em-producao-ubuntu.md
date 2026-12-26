@@ -2696,7 +2696,8 @@ restauração, o `ps-registrar-restauracao` (§19.5).
 
 **E então ele executa o diagnóstico do ambiente**, `ps-manage diagnosticar_ambiente --origem rotina`,
 depois das evidências, que o diagnóstico lê. É esta chamada que executa a verificação contínua e alimenta o
-`/diagnostico`: **não há temporizador próprio para ela**, porque dois disputariam a vez. O alerta
+`/diagnostico`: **não há temporizador próprio para ela**, porque dois disputariam a vez. A completa
+tem o seu, uma vez por dia (§21.4). O alerta
 segue o código de saída:
 
 | Código | Veredito | Alerta |
@@ -2733,10 +2734,17 @@ têm `OnFailure=ps-alerta@%n.service`.
 | Unidade | Quando | O que executa |
 |---|---|---|
 | `ps-verificar` | a cada 5 minutos | a verificação local e o diagnóstico do ambiente (§21.3) |
+| `ps-diagnostico` | diária, às 05:47 | `ps-manage diagnosticar_ambiente --completo --origem rotina` |
 | `ps-limpeza` | diária, às 03:30 | `ps-manage limpar_registros_expirados --banco processo_seletivo` |
 | `ps-ceps` | mensal, no dia 1, às 04:00 | `ps-manage --migracao carregar_ceps … --se-mudou`, e depois `ps-manage situacao_dos_ceps` |
 | `ps-avisos` | a cada minuto | `ps-manage despachar_avisos` (§16.4) |
 | `ps-ifes-ads` | a cada minuto | `ps-manage enviar_eventos_ao_ifes_ads` |
+
+**A verificação completa roda uma vez por dia** (`225`). A contínua, do `ps-verificar`, não abre
+documento de candidato nem consulta serviço de fora; a completa confere a amostra dos documentos e a
+fonte pública do sorteio, que antes só rodavam quando alguém pedia. Ela falha, e aciona o alerta,
+quando o veredito é "não comprovado" ou "comprometido". **A fonte do sorteio sozinha não alerta**: é
+importante, e não crítica, e aparece como ressalva na página "Diagnóstico do ambiente".
 
 **A limpeza é um comando só** (`222`), o `limpar_registros_expirados`. Ele apaga as sessões
 expiradas, os desafios de acesso terminais, que guardam e-mails, as reservas de tentativa de
@@ -2761,7 +2769,7 @@ alerta sai uma vez por mês, na execução do job.
 `INTEGRACAO_IFES_ADS` ausente, cada execução sai com 0 sem enviar nada nem gravar nada.
 
 ```bash
-sudo systemctl enable --now ps-verificar.timer ps-limpeza.timer ps-avisos.timer ps-ifes-ads.timer
+sudo systemctl enable --now ps-verificar.timer ps-diagnostico.timer ps-limpeza.timer ps-avisos.timer ps-ifes-ads.timer
 sudo systemctl enable --now ps-ceps.timer          # só se a base de CEP for usada (§11.3)
 ```
 
@@ -3480,7 +3488,7 @@ OPERAÇÃO
 [ ] Monitoramento externo de /health e do certificado, alertando a: ____________
 [ ] Monitoramento externo de /diagnostico, apontado DEPOIS de ele responder 200 (§21.1)
 [ ] ps-verificar ativo; alerta de teste recebido
-[ ] Timers ativos: ps-backup, ps-verificar, ps-limpeza, (ps-ceps), certbot
+[ ] Timers ativos: ps-backup, ps-verificar, ps-diagnostico, ps-limpeza, ps-avisos, ps-ifes-ads, (ps-ceps), certbot
 [ ] Procedimento de atualização e de rollback lido pela equipe (§22, §23)
 [ ] Runbook (§24) acessível fora da VM
 [ ] Canal PORTAL_ATENDIMENTO atendido por alguém

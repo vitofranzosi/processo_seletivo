@@ -26,6 +26,7 @@ correio, Dir a equipe do diretório.
 | `correio-configuracao` | Correio: configuração | Correio | C | O | sim | C | 15 min | Infra | FR-12426 |
 | `correio-conexao` | Correio: conexão e conta | Correio | C | O | sim | D | 15 min | Correio | FR-12427 |
 | `entrada-dos-candidatos` | Entrada dos candidatos | Correio | I | O | sim | T | 15 min | Correio | FR-12428 |
+| `confirmacao-da-inscricao` | Confirmação da inscrição | Correio | I | O | sim | T | 15 min | Correio | FR-12706 |
 | `fila-dos-avisos` | Fila dos avisos | Correio | I | P | sim | D | 15 min | Correio | FR-12431 |
 | `diretorio-institucional` | Diretório institucional | Entrada da equipe | C | O | sim | D | 15 min | Dir | FR-12430 |
 | `rotina-despacho-dos-avisos` | Despacho dos avisos | Rotinas agendadas | C | P | sim | D | 15 min | Infra | FR-12434, FR-12437 |
@@ -54,6 +55,9 @@ correio, Dir a equipe do diretório.
   avisos desligados; `rotina-eventos-de-conversao`, com a integração desligada; `base-de-cep` e
   `rotina-base-de-cep`, sem base carregada.
 - **`documentos-integridade` sem nenhum documento registrado** é "não se aplica".
+- **`confirmacao-da-inscricao`** *(acrescentada pela `225`)* olha as inscrições das últimas 24 horas
+  e a última tentativa de cada uma, com a tabela da entrada dos candidatos. Sem confirmação tentada
+  na janela, é "não se aplica": fora do período de inscrição não há o que confirmar.
 
 ## 2. O que cada situação quer dizer em cada verificação
 
@@ -95,6 +99,7 @@ aplicada só a essas verificações (FR-12450).
 | `correio-configuracao` | ● | | | | | ● | | |
 | `correio-conexao` | ● | | | | | ● | | |
 | `entrada-dos-candidatos` | ● | | | | | | | |
+| `confirmacao-da-inscricao` | ● | | | | | | | |
 | `fila-dos-avisos` | | | | | | ● | | |
 | `diretorio-institucional` | | ● | | ● | ● | ● | ● | |
 | `rotina-despacho-dos-avisos` | | | | | | ● | | |

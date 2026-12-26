@@ -1,0 +1,8 @@
+[Unit]
+Description=Verificação completa do ambiente, uma vez por dia
+[Timer]
+# Fora dos múltiplos de 5, em que o ps-verificar roda: só uma verificação acontece por vez.
+OnCalendar=*-*-* 05:47:00
+Persistent=true
+[Install]
+WantedBy=timers.target

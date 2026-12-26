@@ -155,10 +155,8 @@ def test_visualizar_e_baixar_nao_alteram_a_inscricao(client, enviada):
 
 @pytest.mark.parametrize("operacao", ["ARQUIVO_INDISPONIVEL", "INTEGRIDADE"])
 def test_o_arquivo_que_sumiu_ou_mudou_responde_recusa_e_registra(client, enviada, operacao):
-    """Antes da `225` o arquivo ausente era erro interno, e o alterado saía como se fosse íntegro."""
-    documento = DocumentoSubmetido.objects.get(
-        inscricao=enviada, requirement_id=DOCUMENTO_DE_TODOS
-    )
+    """Antes da `225` o arquivo ausente era erro interno, e o alterado saía como íntegro."""
+    documento = DocumentoSubmetido.objects.get(inscricao=enviada, requirement_id=DOCUMENTO_DE_TODOS)
     caminho = Path(documento.arquivo.path)
     if operacao == "ARQUIVO_INDISPONIVEL":
         caminho.unlink()

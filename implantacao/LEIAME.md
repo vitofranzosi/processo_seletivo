@@ -92,8 +92,9 @@ evidência, e o motivo estaria longe do script.
   domínio e os caminhos do servidor dentro, e versioná-las pede um mecanismo de modelo que a `222`
   não criou (`D-014`).
 - **Os arquivos de ambiente e os segredos** nunca entram no repositório (§10).
-- **Um temporizador para o diagnóstico do ambiente.** Quem o executa é o `ps-verificar`, que já
-  roda de cinco em cinco minutos: dois temporizadores para a mesma execução disputariam a vez.
+- **Um temporizador para a verificação contínua do diagnóstico.** Quem a executa é o
+  `ps-verificar`, que já roda de cinco em cinco minutos: dois temporizadores para a mesma execução
+  disputariam a vez. A completa tem o dela, o `ps-diagnostico.timer`, uma vez por dia (`225`).
 
 ## Mudar um destes arquivos
 
