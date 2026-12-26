@@ -29,6 +29,7 @@ from processo_seletivo.inscricoes.models import Inscricao
 from processo_seletivo.interface import atos
 from processo_seletivo.interface.conceitos import CANAIS
 from processo_seletivo.processos.models import Edital
+from processo_seletivo.publicacoes.application.leitura_do_nao_publicado import le_o_conteudo
 from processo_seletivo.recursos.application import admitir as recursos_admitir
 from processo_seletivo.recursos.application.selectors import aguardando_decisao
 from processo_seletivo.shared.api.problems import DomainError
@@ -111,7 +112,7 @@ def _navegacao(edital, ator):
             reverse("interface:compor", args=[edital.id]),
             estilo=PRIMARIA,
         )
-    if edital.status in ESTADOS_COM_PREVIA:
+    if edital.status in ESTADOS_COM_PREVIA and le_o_conteudo(ator):
         yield Acao("visualizar", "Visualizar Edital", reverse("interface:previa", args=[edital.id]))
     # A permissão que `ACOES_POR_SITUACAO` já declarava desde a `002` e que o template ignorava.
     if pode_retificar(edital, ator):

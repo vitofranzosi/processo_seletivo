@@ -666,6 +666,8 @@ MIDDLEWARE = [
     "django.middleware.csrf.CsrfViewMiddleware",
     "processo_seletivo.shared.api.middleware.CorrelationIdMiddleware",
     "processo_seletivo.interface.erros.RecusaDoDominioMiddleware",
+    # Edital e Retificação antes da publicação, em toda rota da gestão (112).
+    "processo_seletivo.interface.porta_do_nao_publicado.PortaDoNaoPublicadoMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]

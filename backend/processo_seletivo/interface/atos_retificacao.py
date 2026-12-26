@@ -10,6 +10,7 @@ from django.db.models import F
 from django.urls import reverse
 
 from processo_seletivo.interface.acoes import entrega_para
+from processo_seletivo.publicacoes.application.leitura_do_nao_publicado import le_o_conteudo
 from processo_seletivo.publicacoes.application.retificacoes import (
     publish_retification,
     transition_retification,
@@ -402,8 +403,13 @@ def em_curso_por_edital(edital_ids, ator):
 
     Devolve `{edital_id: [resumo, ...]}`, da mais antiga para a mais recente. Edital sem
     Retificação em curso não aparece no dicionário.
+
+    **A quem não lê o não publicado, nenhuma** (112, FR-3505): é daqui que a Lista, o Edital, o
+    Processo, Minhas atividades e a tela de Retificar as leem.
     """
     por_edital = {}
+    if not le_o_conteudo(ator):
+        return por_edital
     for retificacao in (
         Retificacao.objects.filter(edital_id__in=list(edital_ids), status__in=EM_CURSO)
         .only(*_CAMPOS_DO_RESUMO)

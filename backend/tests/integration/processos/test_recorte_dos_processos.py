@@ -24,7 +24,8 @@ from tests.fixtures.lista_de_processos import processo
 pytestmark = [pytest.mark.django_db, pytest.mark.integration]
 
 Status = ProcessoSeletivo.Status
-ATOR = Actor("leitora", "cefor", frozenset())
+# Os Processos daqui não têm Publicação: o recorte se exercita com quem os conhece (112).
+ATOR = Actor("leitora", "cefor", frozenset({"rascunho:ler"}))
 
 
 def titulos(consulta):

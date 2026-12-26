@@ -118,7 +118,7 @@ def test_a_previa_compoe_com_a_unidade_registrada_agora(
     )
     edital = Edital.objects.get(processo_id=criado.json()["id"])
     Unidade.objects.filter(codigo="cefor").update(cabecalho=["Cabeçalho de Agora"])
-    identificar(client, "auditor", ["auditor"])
+    identificar(client, "bruno.homologador", ["homologador"])
 
     resposta = client.get(reverse("interface:previa-documento", args=[edital.id]))
     assert resposta.status_code == 200

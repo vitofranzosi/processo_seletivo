@@ -42,9 +42,17 @@ PAPEIS = {
             # pelo vínculo, e não por papel. A grafia é conferida por
             # `tests/authorization/test_papel_do_comunicado.py`.
             "comunicado:elaborar",
+            # Ler o Edital e a Retificação antes da publicação (112, FR-3502). **Capacidade própria,
+            # e não efeito de um ato**: um papel novo que recebesse um deles herdaria a leitura sem
+            # ninguém decidir (FR-3523). Só quem prepara, revisa, publica ou conduz a tem; a grafia
+            # e o conjunto são conferidos por `tests/authorization/test_papel_da_leitura.py`.
+            "rascunho:ler",
         ],
     ),
-    "homologador": ("Homologador", ["edital:homologar", "retificacao:homologar"]),
+    "homologador": (
+        "Homologador",
+        ["edital:homologar", "retificacao:homologar", "rascunho:ler"],
+    ),
     "publicador": (
         "Publicador",
         [
@@ -66,6 +74,8 @@ PAPEIS = {
             # Capacidade própria: publicar o Edital não a concede, e ela não concede publicar o
             # Edital. **O Gestor não a ganha** (FR-9411): conduzir o Processo não é publicar.
             "comunicado:publicar",
+            # Ler o que vai publicar (112).
+            "rascunho:ler",
         ],
     ),
     "gestor": (
@@ -121,6 +131,8 @@ PAPEIS = {
             # O mesmo aviso aos candidatos do publicador (066, `D-004`): quem conduz o Processo é
             # quem mais fala com quem se inscreveu nele.
             "aviso:enviar",
+            # Quem cancela o Edital e a Retificação em preparação lê o que cancela (112).
+            "rascunho:ler",
         ],
     ),
     # Papel **próprio**, e não uma capacidade acrescentada a um existente (D-005, T-005). Cada
@@ -156,9 +168,8 @@ PAPEIS = {
     ),
     # O kit de divulgação do Edital (111, `D-012`, `FR-3403`). Papel **próprio e restrito**: quem
     # divulga não pratica ato, e a capacidade não abre ato nenhum nem leitura além do kit. Nenhum
-    # papel existente a ganha. **Não se atribui a ninguém antes da spec da P-2** (`112`): hoje
-    # qualquer pessoa da unidade lê rascunho e Retificação em curso pelo detalhe do Edital, e quem é
-    # só da comunicação saberia de um ato antes de publicado. A grafia é conferida por
+    # papel existente a ganha. Desde a `112` pode ser atribuído: quem só o tem não sabe de Edital
+    # nem de Retificação antes da publicação. A grafia é conferida por
     # `tests/authorization/test_papel_da_comunicacao.py`.
     "comunicacao": ("Comunicação", ["material:gerar"]),
     # O setor que formaliza o vínculo dos aptos — o Registro Acadêmico, a Coordenação UAB (117,

@@ -52,7 +52,10 @@ def test_outra_unidade_e_inexistente_recebem_nao_encontrado(client, seletor_liga
 
 
 def test_nao_publicado_409(client, seletor_ligado, em_elaboracao):
+    # Só da comunicação, ela nem sabe que o Edital existe (112): o 409 é de quem o lê.
     identificar(client, "cora.comunicacao", COMUNICACAO)
+    assert client.get(_url(em_elaboracao)).status_code == 404
+    identificar(client, "cora.comunicacao", [*COMUNICACAO, "elaborador"])
     resposta = client.get(_url(em_elaboracao))
     assert resposta.status_code == 409
     assert "disponível quando o Edital for publicado" in resposta.content.decode()

@@ -86,6 +86,9 @@ MODULOS_DE_VIEW = (
     # A biblioteca de Modelos de Edital (188) e os modelos do GPS (201): a porta do Edital de
     # destino e as duas aplicações sem destino. Entrou com a `201`; até ali as da `188` escapavam.
     RAIZ / "processo_seletivo/interface/modelos_de_edital.py",
+    # A porta do não publicado (112), antes de toda view: 404 a quem não sabe que o ato existe, e a
+    # recusa explicada a quem sabe e não o lê.
+    RAIZ / "processo_seletivo/interface/porta_do_nao_publicado.py",
 )
 INVENTARIO = RAIZ.parent / "specs/033-navegacao-por-capacidade/inventario-das-negativas.md"
 

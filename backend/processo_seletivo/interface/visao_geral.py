@@ -35,6 +35,7 @@ from processo_seletivo.inscricoes.domain.periodo import (
 )
 from processo_seletivo.inscricoes.models import Inscricao
 from processo_seletivo.processos.models import Edital
+from processo_seletivo.publicacoes.application.leitura_do_nao_publicado import editais_conhecidos
 from processo_seletivo.publicacoes.application.selectors import versoes_vigentes
 
 # ---------------------------------------------------------------------------
@@ -351,6 +352,13 @@ SENTIDOS = ("asc", "desc")
 # ---------------------------------------------------------------------------
 
 
+def _editais_do_ator(actor):
+    """Os do escopo que a pessoa conhece (112, FR-3514)."""
+    return editais_conhecidos(
+        actor, Edital.objects.filter(institution_scope=actor.institution_scope)
+    )
+
+
 def anos_disponiveis(actor):
     """Os anos que existem na coluna — **uma consulta de uma coluna, sem abrir snapshot algum**.
 
@@ -360,9 +368,7 @@ def anos_disponiveis(actor):
     """
     return tuple(
         sorted(
-            Edital.objects.filter(institution_scope=actor.institution_scope)
-            .values_list("year", flat=True)
-            .distinct(),
+            _editais_do_ator(actor).values_list("year", flat=True).distinct(),
             reverse=True,
         )
     )
@@ -422,7 +428,7 @@ def _editais_do_recorte(actor, recorte):
     redação anterior da `FR-598` exigia todos antes de qualquer leitura de conteúdo, e era contrato
     impossível.
     """
-    consulta = Edital.objects.filter(institution_scope=actor.institution_scope)
+    consulta = _editais_do_ator(actor)
     if recorte.ano != TODOS:
         consulta = consulta.filter(year=recorte.ano)
     if recorte.situacao:

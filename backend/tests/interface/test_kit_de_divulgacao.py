@@ -31,7 +31,8 @@ def test_a_acao_aparece_so_com_a_capacidade(api_client, client, seletor_ligado):
 
 
 def test_antes_da_publicacao_a_acao_e_indisponivel_com_motivo(client, seletor_ligado, edital):
-    identificar(client, "cora.comunicacao", ["comunicacao"])
+    # Com um papel que lê o rascunho: só da comunicação, o Edital não existe para ela (112).
+    identificar(client, "cora.comunicacao", ["comunicacao", "elaborador"])
     corpo = client.get(reverse("interface:detalhe", args=[edital.id])).content.decode()
     assert "O kit de divulgação fica disponível quando o Edital for publicado." in corpo
 
