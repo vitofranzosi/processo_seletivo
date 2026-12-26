@@ -34,11 +34,6 @@
 .passo-listas li{margin:.1rem 0;overflow-wrap:anywhere}
 .passo-listas .situacao-do-andamento{white-space:normal}
 
-/* A declaração oferecida junto da recusa (227): moldura de aviso, porque o ato não volta atrás. */
-.declarar-nao-realizada{background:var(--amarelo-fundo);border-left:4px solid var(--amarelo);
-  padding:.75rem 1rem;margin:0 0 1.25rem}
-.declarar-nao-realizada h2{margin:0 0 .35rem}
-
 /* As seções, uma por passo. O número repete o do cartão, e o nome no GPS fica ao lado, menor: o
    vocabulário do domínio continua à vista, sem ser a primeira coisa a saber (FR-4900). */
 .passo-do-sorteio{margin:2rem 0;padding-top:1.25rem;border-top:1px solid var(--borda)}

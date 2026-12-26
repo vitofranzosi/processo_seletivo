@@ -56,32 +56,8 @@ da `127` continua logo abaixo.
   {% if erro.tipo == "ocorrencia" %}Não foi possível obter os números na fonte:
   {% elif erro.tipo == "sorteio" %}Não foi possível realizar o sorteio:
   {% elif erro.tipo == "anulacao" %}Não foi possível anular este sorteio:
-  {% elif erro.tipo == "nao_realizada" %}Não foi possível registrar a declaração:
   {% else %}Não foi possível publicar a relação:{% endif %}
 </strong> {{ erro.detalhe }}</p>
-{% if erro.nao_realizada and pode_emitir %}
-{% comment %}
-Junto da recusa, e só depois dela (227, FR-12910): a fonte acabou de responder que o concurso não
-existe e que já realizou um maior. O comando pergunta de novo antes de gravar.
-{% endcomment %}
-<section class="declarar-nao-realizada" aria-labelledby="titulo-nao-realizada">
-  <h2 id="titulo-nao-realizada">Declarar que a extração {{ erro.nao_realizada }} não foi realizada</h2>
-  <p>A regra publicada no Edital passa a valer: a extração seguinte fixa a semente. O GPS pergunta à
-    fonte mais uma vez antes de registrar.</p>
-  <form method="post" action="{% url 'interface:declarar-extracao-nao-realizada' edital.id marco.id %}">
-    {% csrf_token %}
-    <input type="hidden" name="chave_idempotencia" value="{{ chave_idempotencia }}-nao-realizada">
-    <input type="hidden" name="referencia" value="{{ erro.nao_realizada }}">
-    <p class="campo">
-      <label for="motivo-nao-realizada">Motivo da declaração <span class="obrigatorio" aria-hidden="true">*</span></label>
-      <textarea id="motivo-nao-realizada" name="motivo" rows="3" required aria-required="true">{{ erro.motivo }}</textarea>
-    </p>
-    <div class="opcoes"><p class="opcao"><input type="checkbox" id="ciencia-nao-realizada" name="ciencia" value="1" required>
-      <label for="ciencia-nao-realizada">Conferi no resultado oficial que a extração {{ erro.nao_realizada }} não foi realizada. Sei que a declaração não se desfaz e vale para todo Edital que use esta extração.</label></p></div>
-    <button type="submit" class="botao perigoso">Declarar que não foi realizada</button>
-  </form>
-</section>
-{% endif %}
 {% endif %}
 
 {% if resultado %}

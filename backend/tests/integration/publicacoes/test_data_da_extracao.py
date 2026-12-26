@@ -102,7 +102,7 @@ def test_o_numero_de_outro_dia_e_avisado_na_submissao(api_client, em_elaboracao,
 
     (aviso,) = _avisos(_submeter(api_client, em_elaboracao))
 
-    assert f"seria o {esperado}" in aviso["message"]
+    assert f"chega-se ao {esperado} em quarta-feira" in aviso["message"]
 
 
 def test_a_caixa_fora_do_ar_deixa_so_o_dia_da_semana(api_client, em_elaboracao, caixa):  # noqa: F811

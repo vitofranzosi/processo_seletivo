@@ -60,7 +60,6 @@ INVENTARIO = {
     "publicar-resultado": (MARCO, ("interface/publicacoes_do_marco.html",)),
     "publicar-relacao-do-sorteio": (MARCO, ("interface/sorteio.html",)),
     "observar-ocorrencia-do-sorteio": (MARCO, ("interface/sorteio.html",)),
-    "declarar-extracao-nao-realizada": (MARCO, ("interface/sorteio.html",)),
     "realizar-sorteio": (MARCO, ("interface/sorteio.html",)),
     "anular-sorteio": (MARCO, ("interface/sorteio.html",)),
     "emitir-apuracao": (MARCO, ("interface/ocupacao.html",)),
