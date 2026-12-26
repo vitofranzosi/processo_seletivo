@@ -321,27 +321,29 @@ def test_com_a_sucessora_parcial_emitida_pela_tela_o_corte_espera_o_reingresso(c
     assert _cortes(andamento) == []
 
 
-def test_o_corte_anterior_ao_recurso_continua_vigente_ate_a_sucessora(c08):
-    """O corte emitido antes do recurso **não** fica obsoleto pela reabilitação do 08 (D-004).
+def test_o_corte_anterior_ao_recurso_fica_para_tras_e_espera_a_sucessora(c08):
+    """O corte emitido antes do recurso fica obsoleto pela reabilitação do 08 (225, FR-12763).
 
-    O 08 foi eliminado na prova, e por isso não está no universo que a ordem congelou: o
-    `_reingressou` (a FR-218 da `014`) mede só quem estava lá, de propósito. O corte continua
-    vigente, e a leitura não o desmente. O que esta spec garante é o resto da cadeia: a sucessora
-    espera os títulos dele, e só emitida ela o corte fica para trás e pede a geração sucessora.
+    O 08 foi eliminado na prova e não está no universo que a ordem congelou; reabilitado, estaria
+    (a FR-218 da `014`, emendada). O corte não vira providência ainda: a sucessora espera os títulos
+    dele, e o corte espera a sucessora (FR-4836).
     """
     m = c08
     _emitir_corte(m, "antes-do-recurso")
     _deferir_correcao_da_prova(m, REABILITADO, "6.0", "reabilita")
 
     andamento, celula = _ler(m)
-    assert celula(a.CORTE).situacao == a.FEITO
+    assert celula(a.CORTE).situacao == a.DEPOIS
+    assert a.REINGRESSO_NO_CORTE in celula(a.CORTE).razao
     assert celula(a.ORDEM).situacao == a.DEPOIS
-    assert _sucessoras(andamento) == [] and _cortes(andamento) == []
+    assert _sucessoras(andamento) == []
+    # A geração sucessora só aparece como o que impede a Análise documental, que a faixa governa:
+    # é a `FR-228`, e ninguém a recebe para praticar.
+    assert [p.situacao for p in andamento.providencias if p.ato in CORTES] == [a.IMPEDIDO]
 
     _avaliar_titulos(m, m.inscricoes[REABILITADO], "7.0")
     andamento, celula = _ler(m)
     assert _sucessoras(andamento) == [SUCESSORA]
-    assert _cortes(andamento) == [], "o corte só fica para trás quando a ordem é sucedida"
 
     _emitir_sucessora(m, "completa")
     andamento, celula = _ler(m)

@@ -10,6 +10,7 @@ critério de desempate novo — quem ordena é a `015`, e o corte é leitura del
 
 from django.db.models import Q
 
+from processo_seletivo.classificacao.application.calculo import alguma_concorre
 from processo_seletivo.classificacao.application.selectors import ato_vigente, estado_do_marco
 from processo_seletivo.classificacao.domain import faixa
 from processo_seletivo.classificacao.domain.nomes import nomes_do_marco
@@ -326,7 +327,7 @@ def estado_do_corte(*, edital, perfil_id, marco_id, lista_id=None, at=None):
             }
         )
     causas.extend(_quadro_alterado(raiz, versao, perfil_id=perfil_id, lista_id=lista_id))
-    causas.extend(_reingressou(edital, geracao))
+    causas.extend(_reingressou(edital, geracao, versao.content))
     return {"geracao": geracao, "obsoleto": bool(causas), "causas": causas}
 
 
@@ -357,7 +358,7 @@ def _quadro_alterado(raiz, versao, *, perfil_id, lista_id):
     ]
 
 
-def _reingressou(edital, geracao):
+def _reingressou(edital, geracao, conteudo):
     """Alguém voltou ao universo **do ato de ordenação** que a faixa leu (FR-218, FR-230).
 
     **A medida é o ato, e não "o universo do corte"**, e a diferença é a feature inteira: todo
@@ -376,6 +377,12 @@ def _reingressou(edital, geracao):
     já cita** (FR-1140, FR-1141). Sem ela, o primeiro deferimento numa Etapa da ordem obsoletava
     para sempre toda geração daquela lista — inclusive a emitida sobre a ordem sucessora, que já o
     considerou, e a sucessora que a recusa mandava emitir.
+
+    **Quem o ato excluiu também reingressa** (225, FR-12763; decisão 008 da `014`): eliminada antes
+    da última Etapa do marco, a pessoa nunca esteve entre os participantes congelados, e
+    reabilitada estaria. Só conta quem a ordem de agora leria (`alguma_concorre`): quem outra
+    eliminação ou outro corte continua deixando fora obsoletaria a faixa para sempre, porque a
+    ordem sucessora também não o traria.
     """
     from processo_seletivo.resultados.models import ResultadoEtapa
 
@@ -398,17 +405,33 @@ def _reingressou(edital, geracao):
     # atrasado. Um sucessor citado já está dentro da ordem: não há o que reingressar, e acusá-lo
     # exigiria a geração sucessora idêntica que a `FR-230` recusa.
     citados = [str(item.get("id")) for item in (universo.get("stageResults") or [])]
-    reingressaram = (
+    no_ato = Q(inscricao_id__in=participantes)
+    raiz = geracao[0]
+    # Uma consulta para as duas perguntas (FR-1147). Quem está fora do ato só paga a segunda quando
+    # existe alguém com Resultado superado ali, que é o caso raro.
+    superados = set(
         ResultadoEtapa.vigentes.filter(
+            Q(no_ato, etapa_id__in=etapas_da_ordem)
+            | Q(~no_ato, ~Q(consequencia=ResultadoEtapa.Consequencia.ELIMINADA)),
             edital=edital,
-            inscricao_id__in=participantes,
-            etapa_id__in=etapas_da_ordem,
+            inscricao__profile_id=raiz.perfil_id,
             resultado_anterior__isnull=False,
         )
         .exclude(id__in=citados)
-        .exists()
+        .values_list("inscricao_id", flat=True)
     )
-    if not reingressaram:
+    do_ato = set(participantes)
+    if not any(str(item) in do_ato for item in superados) and not (
+        superados
+        and alguma_concorre(
+            edital=edital,
+            conteudo=conteudo,
+            perfil_id=raiz.perfil_id,
+            marco_id=raiz.marco_id,
+            lista_id=raiz.lista_id,
+            inscricoes=superados,
+        )
+    ):
         return []
     return [
         {

@@ -1,9 +1,8 @@
 """A reabilitação de quem foi eliminado **antes da última** Etapa do marco, com o corte já emitido.
 
-Registro em `doc/achado-reabilitado-antes-do-marco-nao-alcanca-o-corte.md`. **Este arquivo prende o
-comportamento de hoje, e não a norma**: a pergunta de se o corte deveria acusar a reabilitação está
-com o usuário. Escolhida uma saída que mude o comportamento, os testes marcados como *achado* são os
-que viram — e o docstring de cada um diz qual.
+Registro em `doc/achado-reabilitado-antes-do-marco-nao-alcanca-o-corte.md`. **Até a `225` este
+arquivo prendia o defeito**: o corte continuava em dia, contra a decisão 008 da `014`. Desde a FR-12763
+a pergunta do corte alcança também quem o ato excluiu, e os casos dizem isso.
 
 O cenário de `tests/fixtures/corte.py` não serve: o marco dele enumera uma Etapa só, e nela quem é
 eliminado continua no universo do ato. Aqui o marco enumera **duas** — a *Análise documental*,
@@ -23,7 +22,7 @@ from decimal import Decimal
 import pytest
 
 from processo_seletivo.classificacao.application.calculo import calcular_ordem
-from processo_seletivo.classificacao.application.corte import estado_do_corte
+from processo_seletivo.classificacao.application.corte import estado_do_corte, geracao_vigente
 from processo_seletivo.classificacao.application.emissao import assinatura_da_proposta, emitir_ordem
 from processo_seletivo.classificacao.application.selectors import ato_vigente, estado_do_marco
 from processo_seletivo.classificacao.models import Corte
@@ -184,33 +183,43 @@ def test_quem_foi_eliminado_na_primeira_etapa_do_marco_fica_fora_do_ato(cenario)
 # --- o achado, percorrido -----------------------------------------------------------------------
 
 
-def test_achado_a_reabilitacao_antes_da_ultima_etapa_nao_obsoleta_o_corte(cenario):
-    """**O achado.** Muda se a saída escolhida for alargar a pergunta ou delegar à ordem.
-
-    A pessoa reabilitada nunca esteve em `participants`, e `_reingressou` só pergunta ali. Nenhuma
-    das quatro causas aparece — e a decisão 008 da `014` diz que o corte *fica obsoleto*.
-    """
+def test_a_reabilitacao_antes_da_ultima_etapa_obsoleta_o_corte(cenario):
+    """A decisão 008 da `014`, para quem nunca esteve em `participants` (225, FR-12763)."""
     edital, documental, _pontuada, inscricoes = cenario
 
     _reabilitar(edital, inscricoes[3], documental["id"])
 
-    assert _causas_do_corte(edital) == (False, [])
+    assert _causas_do_corte(edital) == (True, ["participante_reingressou"])
 
 
-def test_achado_a_etapa_governada_segue_recebendo_trabalho(cenario):
-    """**O achado, na consequência que a `FR-228` existe para impedir.**
-
-    Muda se a saída escolhida for alargar a pergunta ou delegar à ordem; fica se for manter.
-    """
+def test_a_etapa_governada_deixa_de_receber_trabalho_novo(cenario):
+    """A consequência que a `FR-228` existe para impedir. A faixa continua a que foi emitida."""
     edital, documental, _pontuada, inscricoes = cenario
 
     _reabilitar(edital, inscricoes[3], documental["id"])
 
-    assert impedimento_do_corte(edital, ENTREVISTA) is None
+    assert impedimento_do_corte(edital, ENTREVISTA) is not None
     participantes, _, _ = participacao(edital=edital, etapa_id=ENTREVISTA)
     assert participantes == {inscricoes[0].id, inscricoes[1].id}, (
         "a faixa antiga continua decidindo quem a Entrevista recebe"
     )
+
+
+def test_quem_outra_eliminacao_continua_deixando_fora_nao_obsoleta(cenario, monkeypatch):
+    """Superada uma eliminação e mantida outra, a ordem sucessora não traria a pessoa: acusar aqui
+    deixaria o corte obsoleto para sempre, sem ato que o pusesse em dia (`FR-230`)."""
+    from processo_seletivo.classificacao.application import calculo
+
+    edital, documental, _pontuada, inscricoes = cenario
+    _reabilitar(edital, inscricoes[3], documental["id"])
+    universo = calculo._universo
+    monkeypatch.setattr(
+        calculo,
+        "_universo",
+        lambda *args, **kwargs: universo(*args, **kwargs).exclude(pk=inscricoes[3].id),
+    )
+
+    assert _causas_do_corte(edital) == (False, [])
 
 
 # --- o que já acusa, e por isso informa as saídas -----------------------------------------------
@@ -255,8 +264,8 @@ def test_a_publicacao_da_ordem_ja_e_impedida(cenario):
     assert afericao.codigo == REINGRESSO_PENDENTE
 
 
-def test_achado_o_mesmo_quando_a_etapa_anterior_nao_e_enumerada(cenario_sem_enumerar):
-    """**O achado é mais largo do que o título dele.** Muda junto com o caso enumerado.
+def test_o_mesmo_quando_a_etapa_anterior_nao_e_enumerada(cenario_sem_enumerar):
+    """O arranjo mais comum do acervo: a Etapa que elimina não entra na ordem.
 
     A Regra 1 exclui quem foi eliminado em **qualquer** Etapa anterior à última do marco, enumerada
     ou não. Aqui a Análise documental nem produz a ordem — e a reabilitação nela muda o universo do
@@ -269,15 +278,14 @@ def test_achado_o_mesmo_quando_a_etapa_anterior_nao_e_enumerada(cenario_sem_enum
     _reabilitar(edital, inscricoes[3], documental["id"])
 
     assert estado_do_marco(edital=edital, marco_id=MARCO)["obsoleto"] is True
-    assert _causas_do_corte(edital) == (False, [])
-    assert impedimento_do_corte(edital, ENTREVISTA) is None
+    assert _causas_do_corte(edital) == (True, ["participante_reingressou"])
+    assert impedimento_do_corte(edital, ENTREVISTA) is not None
 
 
 def test_o_contraste_quem_estava_no_ato_e_acusado(cenario):
     """O mesmo deferimento, na mesma Etapa, de quem **estava** em `participants`: aí a causa sai.
 
-    Prova que a diferença do achado é o universo em que a pergunta é feita, e não a Etapa: a
-    Análise documental está entre as que produziram a ordem.
+    É a primeira metade da pergunta, a que já existia antes da `225`.
     """
     from tests.integration.classificacao.test_corte_obsoleto import _superar_resultado
 
@@ -289,8 +297,8 @@ def test_o_contraste_quem_estava_no_ato_e_acusado(cenario):
     assert impedimento_do_corte(edital, ENTREVISTA) is not None
 
 
-def test_o_corte_so_acusa_depois_da_ordem_sucessora(cenario, gestor):
-    """A cronologia do achado até o fim: a causa que chega é *ordem sucedida*, e só aqui."""
+def test_a_geracao_sucessora_poe_o_corte_em_dia(cenario, gestor):
+    """A cronologia até o fim: a ordem sucessora traz a reabilitada, e o corte dela fica em dia."""
     edital, documental, pontuada, inscricoes = cenario
     _reabilitar(edital, inscricoes[3], documental["id"])
     _avaliar_e_consolidar(
@@ -300,7 +308,7 @@ def test_o_corte_so_acusa_depois_da_ordem_sucessora(cenario, gestor):
         {inscricoes[3]: "95.0000"},
         chave=f"{PREFIXO}-didatica-reabilitada",
     )
-    assert _causas_do_corte(edital) == (False, []), "nem com o Resultado na Prova didática"
+    assert _causas_do_corte(edital) == (True, ["participante_reingressou"])
 
     emitir_ordem(
         actor=gestor,
@@ -317,7 +325,7 @@ def test_o_corte_so_acusa_depois_da_ordem_sucessora(cenario, gestor):
         motivo="recurso deferido na Análise documental",
     )
 
-    assert _causas_do_corte(edital) == (True, ["ordem_sucedida"])
+    assert _causas_do_corte(edital) == (True, ["ordem_sucedida", "participante_reingressou"])
     assert impedimento_do_corte(edital, ENTREVISTA) is not None
     # O que estava em jogo na janela: com 75 + 95, a reabilitada passa a 602, que a faixa antiga
     # mandava à Entrevista — e que a geração sucessora, com alvo 2, deixaria de fora.
@@ -327,6 +335,17 @@ def test_o_corte_so_acusa_depois_da_ordem_sucessora(cenario, gestor):
         for item in sucessora.posicoes.order_by("posicao").values_list("inscricao_id", flat=True)
     ]
     assert ordem == [str(inscricoes[indice].id) for indice in (0, 3, 1, 2)]
+
+    # A geração sucessora fica em dia: o reingresso não a acusa de novo, para sempre.
+    emitir(
+        edital,
+        gestor,
+        chave=f"{PREFIXO}-corte-sucessor",
+        motivo="recurso deferido na Análise documental",
+        geracao=geracao_vigente(edital=edital, perfil_id=PROFILE_ID, marco_id=MARCO),
+    )
+    assert _causas_do_corte(edital) == (False, [])
+    assert impedimento_do_corte(edital, ENTREVISTA) is None
 
 
 def _membros(edital):
