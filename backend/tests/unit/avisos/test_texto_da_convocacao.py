@@ -54,6 +54,12 @@ def test_o_inicial_diz_o_que_fazer_ate_quando_e_onde():
     assert [corpo.index(p) for p in partes] == sorted(corpo.index(p) for p in partes)
 
 
+def test_sem_canal_a_linha_do_atendimento_nao_aparece():
+    """FR-6416 da `156`."""
+    _, corpo = compor(atendimento="")
+    assert "Em caso de dúvida" not in corpo and "\n\nCefor/Ifes — Seleções" in corpo
+
+
 def test_nao_diz_de_onde_o_prazo_se_conta():
     """FR-11839, CA-C7."""
     _, corpo = compor()

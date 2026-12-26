@@ -109,18 +109,25 @@ matrícula.
 
 **Teste independente**: com canal da unidade, só com o da instalação, e sem nenhum.
 
-- [ ] T019 [P] [US4] `portal/templates/portal/_atendimento_da_convocacao.html` (o canal como link, ou
+- [x] T019 *(as telas, pela `214` em 23/12/2026; `frase_do_atendimento("")` vazia, em 26/12)* [P] [US4] `portal/templates/portal/_atendimento_da_convocacao.html` (o canal como link, ou
   nada) e o uso dele em `_obrigacoes_da_convocacao.html` e `convocacao.html`; `obrigacoes.frase_do_atendimento("")`
   devolve vazio; `situacao.py:651` passa o canal; o acompanhamento lê o canal no desfecho de aceite,
   regularização e no vencido — FR-6415, FR-6416, R-004
-- [ ] T020 [P] [US4] `convocacao/application/comunicar.py` sem o padrão *"a comissão do certame"*, e os
+- [x] T020 [P] [US4] `convocacao/application/comunicar.py` sem o padrão *"a comissão do certame"*, e os
   quatro modelos de mensagem com *"Em caso de dúvida, fale com ‹canal›."* só com canal — FR-6416,
   FR-3883 da `121` revista
-- [ ] T021 [US4] `treinamento/`: registrar o canal fictício na unidade dos cenários, pelo comando de
+  *(26/12: vale também para os outros textos que citavam o atendimento e nasceram depois ou antes desta spec — o
+  aviso da `066`, o da pendência e o da convocação publicada —, por uma função só, `linha_do_atendimento`.)*
+- [~] T021 *(não se faz; 26/12/2026)* [US4] `treinamento/`: registrar o canal fictício na unidade dos cenários, pelo comando de
   edição do registro, com motivo e trilha, só com `CENARIOS_DE_TREINAMENTO` — FR-6417, R-014
-- [ ] T022 [US4] Testes: as três situações de canal nas telas da convocação e do resultado e nas
+  *(A FR-4615 da `134` dos cenários, revista pelo usuário em 12/11/2026, depois desta tarefa, diz que o gerador não
+  altera configuração institucional, unidade inclusive. O canal da instalação, `PORTAL_ATENDIMENTO`, já aparece
+  nos cenários, e vem preenchido no `.env.example`.)*
+- [x] T022 [US4] Testes: as três situações de canal nas telas da convocação e do resultado e nas
   mensagens; as outras telas do portal mantêm a frase genérica (`tests/interface/test_portal_contato.py`,
   `tests/unidades/test_identificacao_multiunidade.py` ajustado) — SC-2122
+  *(26/12: em `tests/unit/avisos/`, `tests/unit/convocacao/test_mensagem.py` e `tests/interface/test_portal_atendimento.py`,
+  junto dos textos que cada um já conferia.)*
 
 ---
 

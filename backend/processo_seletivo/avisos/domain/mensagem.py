@@ -31,7 +31,7 @@ RODAPE = (
     "—\n"
     "A publicação oficial está em {destino_oficial} e é a referência para prazos e resultados, "
     "conforme o {edital}. Este aviso não substitui a publicação.\n"
-    "{frase_da_chamada}Em caso de dúvida, fale com {atendimento}.\n"
+    "{frase_da_chamada}{linha_do_atendimento}"
     "\n"
     "{assinatura} — Seleções\n"
     "Esta mensagem é automática; não responda."
@@ -52,7 +52,10 @@ LINHA_DA_RETIFICACAO = "Este aviso se refere a publicação que retifica a de {d
 #: moldura comum; este nome fica, para que o despacho não mude.
 CABECALHOS = correio.CABECALHOS
 
-ATENDIMENTO_PADRAO = "a comissão do certame"
+
+def linha_do_atendimento(canal):
+    """Com quem falar, ou nada (156, FR-6416): sem canal, "a comissão do certame" não é endereço."""
+    return f"Em caso de dúvida, fale com {canal}.\n" if canal else ""
 
 
 def instante(valor):
@@ -109,7 +112,7 @@ def congelar(
             destino_oficial=escapar(destino),
             edital=escapar(valores.get("edital", "")),
             frase_da_chamada=FRASE_DA_CHAMADA if origem == nomes.CHAMADA else "",
-            atendimento=escapar(atendimento or ATENDIMENTO_PADRAO),
+            linha_do_atendimento=linha_do_atendimento(escapar(atendimento)),
             assinatura=escapar(assinatura),
         )
     )
@@ -133,6 +136,7 @@ __all__ = [
     "congelar",
     "destino_oficial",
     "instante",
+    "linha_do_atendimento",
     "para_a_pessoa",
     "validar_texto",
 ]

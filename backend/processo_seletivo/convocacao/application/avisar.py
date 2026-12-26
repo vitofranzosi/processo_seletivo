@@ -234,7 +234,7 @@ class _Contexto:
     def compor(self, convocacao):
         from processo_seletivo.convocacao.application.comunicar import link_da_convocacao
 
-        atendimento = self.unidade.canal("a comissão do certame")
+        atendimento = self.unidade.canal()
         return texto.compor(
             instituicao=self.instituicao,
             assinatura=self.unidade.rotulo,
@@ -331,9 +331,8 @@ def passo_no_email(resposta, orientacao, *, conteudo, vencimento, atendimento, f
             o_que_fazer.VER_NO_EDITAL,
             ("Ela não pede envio pelo portal. Veja na sua convocação o que o Edital diz.",),
         )
-    return texto.Passo(
-        o_que_fazer.PERGUNTAR, (f"Ela não pede envio pelo portal. Fale com {atendimento}.",)
-    )
+    a_quem = f" Fale com {atendimento}." if atendimento else ""
+    return texto.Passo(o_que_fazer.PERGUNTAR, (f"Ela não pede envio pelo portal.{a_quem}",))
 
 
 def _passo_do_portal(resposta):
