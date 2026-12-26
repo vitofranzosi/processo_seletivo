@@ -12,6 +12,7 @@ mantém.
 from django.utils import timezone
 
 from processo_seletivo.convocacao.application.desfechar import prazo_em_curso
+from processo_seletivo.convocacao.application.revisao import o_que_volta
 from processo_seletivo.convocacao.application.selectors import estado_de, identidades_de
 from processo_seletivo.convocacao.domain import nomes
 from processo_seletivo.convocacao.models import Convocacao
@@ -65,9 +66,12 @@ def da_revisao(desfecho, vaga):
     **As duas pessoas na mesma tela** (UX-3201), com o que acontece a cada uma.
     """
     convocacao = desfecho.convocacao
-    if desfecho.desfecho_anterior_id:
-        volta = desfecho.desfecho_anterior
-        efeito = f"Volta a valer {_COM_ARTIGO[volta.especie]} de {_dia(volta.registrado_em)}."
+    volta = o_que_volta(desfecho)
+    if volta is not None:
+        efeito = (
+            "Volta a valer o desfecho registrado antes dele: "
+            f"{volta.get_especie_display().lower()}, de {_dia(volta.registrado_em)}."
+        )
     elif vaga.ocupa:
         efeito = "A chamada volta a ficar em aberto, e a pessoa volta a contar entre as vagas."
     else:
@@ -126,7 +130,6 @@ def ciencia_da_vaga(vaga):
 
 
 _NAO_PREENCHIDAS = "vagas declaradas não preenchidas"
-_COM_ARTIGO = {nomes.ACEITE: "o aceite", nomes.REGULARIZACAO: "a regularização"}
 
 
 def _n(quantos, singular, plural):

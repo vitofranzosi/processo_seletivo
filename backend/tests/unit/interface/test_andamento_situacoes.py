@@ -920,6 +920,7 @@ def test_cada_vencida_conta_uma_vez_e_leva_a_quem_conta():
         "decidir": 1,
         "individuais": 2,
         "vencidos": 1,
+        "a_rever": 0,
         "em_curso": 1,
     }
     vencidas_contadas = sum(

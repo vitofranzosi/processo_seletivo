@@ -190,6 +190,45 @@ class TestAVagaAindaLivre:
 
         assert numeros(curso, AMPLA) == (1, 0, 0, nomes_da_ocupacao.VIGENTE)
 
+    def test_o_mesmo_registro_duas_vezes_na_mesma_convocacao(self, curso, gestor):
+        """A segunda revisão reabre a chamada, e não ressuscita o primeiro não atendimento."""
+        desfecho = dar_por_ausente(curso, LISTA_PPI, curso.pessoa, chave="212-f")
+        rever(gestor, desfecho)
+        de_novo = curso.desfechar(
+            desfecho.convocacao_id, nomes.NAO_ATENDIMENTO, chave="212-f-2", outros_canais=True
+        )
+        assert numeros(curso, LISTA_PPI)[:2] == (0, 1)
+
+        declarado = rever(
+            gestor, DesfechoDaConvocacao.objects.get(id=de_novo["id"]), chave="212-f-3"
+        )
+
+        assert declarado["reabriu"] is True
+        assert selectors.desfecho_de(Convocacao.objects.get(id=desfecho.convocacao_id)) is None
+        assert numeros(curso, LISTA_PPI) == (1, 0, 0, nomes_da_ocupacao.VIGENTE)
+
+    def test_o_que_sucedeu_um_indeferimento_devolve_o_indeferimento(self, curso, gestor):
+        """A pessoa não volta a ocupar vaga nenhuma, e a conta não a soma."""
+        ato = curso.chamar(LISTA_PPI, curso.pessoa, chave="212-g")
+        curso.publicar(ato)
+        curso.desfechar(ato["id"], nomes.INDEFERIMENTO, chave="212-g-2")
+        ausente = curso.desfechar(
+            ato["id"],
+            nomes.NAO_ATENDIMENTO,
+            chave="212-g-3",
+            motivo="Era ausência.",
+            outros_canais=True,
+        )
+        desfecho = DesfechoDaConvocacao.objects.get(id=ausente["id"])
+        assert (revisao.a_vaga(desfecho).pessoas, revisao.a_vaga(desfecho).ocupa) == (0, False)
+
+        declarado = rever(gestor, desfecho)
+
+        assert declarado["reabriu"] is False
+        vigente = selectors.desfecho_de(Convocacao.objects.get(id=ato["id"]))
+        assert vigente.especie == nomes.INDEFERIMENTO
+        assert numeros(curso, LISTA_PPI)[:3] == (0, 1, 0)
+
 
 class TestAVagaQueJaTemOutraPessoa:
     """US2: a tela diz quantas pessoas há para quantas vagas, e ninguém é tirado de lugar nenhum."""

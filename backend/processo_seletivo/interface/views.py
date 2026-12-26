@@ -13530,7 +13530,7 @@ def _nao_atendimento_do_edital(edital, desfecho_id):
 
     desfecho = (
         DesfechoDaConvocacao.objects.filter(pk=desfecho_id, convocacao__edital=edital)
-        .select_related("convocacao__edital__processo", "efeito", "desfecho_anterior")
+        .select_related("convocacao__edital__processo", "efeito")
         .first()
     )
     if desfecho is None or revisao.impedimento(desfecho) is not None:

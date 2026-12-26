@@ -170,6 +170,8 @@ def a_vaga(desfecho, *, at=None):
     )
     chave = calculo.chave_da_inscricao
     dela = chave(convocacao.inscricao_id)
+    # Reaberta a chamada, ela está para a vaga; voltando a valer um desfecho, diz a conta.
+    reaberta = {dela} if o_que_volta(desfecho) is None else set()
     apuracao = contexto["apuracao"]
     movidas = 0
     if convocacao.lista_id is not None:
@@ -182,7 +184,7 @@ def a_vaga(desfecho, *, at=None):
             registrado_em__gte=desfecho.registrado_em,
         ).aggregate(total=Sum("quantidade"))["total"]
     return Vaga(
-        pessoas=len(ocupando | {chave(i) for i in contexto["emAberto"]} | {dela}),
+        pessoas=len(ocupando | {chave(i) for i in contexto["emAberto"]} | reaberta),
         vagas=selectors.vagas_a_preencher(apuracao),
         ocupa=dela in ocupando,
         chamadas_depois=_chamadas_depois(contexto["convocacoes"], desfecho),
@@ -265,7 +267,10 @@ def ultima_da_chamada(convocacao):
 
 def o_que_volta(desfecho):
     """O desfecho que volta a valer sem este registro, ou `None`: a chamada reabre (FR-11603)."""
-    return desfecho.desfecho_anterior if desfecho.desfecho_anterior_id else None
+    anterior = desfecho.desfecho_anterior
+    while anterior is not None and anterior.sem_efeito:
+        anterior = anterior.desfecho_anterior
+    return anterior
 
 
 def historico(convocacoes):

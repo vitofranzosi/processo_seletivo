@@ -4,8 +4,9 @@
 
 **Created**: 2026-12-23
 
-**Status**: Especificada em 23/12/2026, à espera das respostas do usuário (Q-RNA-1 a Q-RNA-5). Sem plano,
-sem tarefas e sem código. As decisões de desenho estão em [research.md](research.md).
+**Status**: Implementada em 26/12/2026, depois de o usuário aprovar no mesmo dia as recomendações das cinco
+perguntas (Q-RNA-1 a Q-RNA-5). Desenho em [research.md](research.md) e [plan.md](plan.md); prova em
+[rastreabilidade.md](rastreabilidade.md). A SC-5403 depende de pessoas e não foi medida.
 
 **Input**: a aprovação da [`211`](../211-seguranca-do-nao-atendimento-e-do-aceite/spec.md) (Q-6): "aprovo a
 criação de uma especificação independente para revisão de não atendimento registrado indevidamente, com
@@ -184,7 +185,8 @@ agora. O motivo aparece como aparece o fundamento dos outros desfechos.
 
 - **Revisão do não atendimento** (nova, append-only): aponta o desfecho revisto, com hipótese, motivo, autor e
   instante. No molde da decisão de renúncia sem efeito da `208`.
-- **Confirmação do registro** (nova, append-only): o motivo de quem leu e manteve.
+- **Confirmação do registro**: o motivo de quem leu e manteve. *(26/12/2026: é a outra decisão da mesma
+  tabela da revisão, e não uma tabela própria.)*
 
 ## Success Criteria *(mandatory)*
 
@@ -197,6 +199,8 @@ agora. O motivo aparece como aparece o fundamento dos outros desfechos.
   duas pessoas.
 
 ## Perguntas ao usuário
+
+**Respondidas em 26/12/2026: as cinco, pela recomendação.**
 
 > **Aprovado pelo usuário em 26/12/2026**: as cinco perguntas seguem a recomendação escrita ao lado de cada uma.
 
