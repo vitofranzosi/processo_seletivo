@@ -28,6 +28,7 @@ from processo_seletivo.convocacao.domain.mensagem import CORRECAO, INICIAL
 from processo_seletivo.convocacao.domain.prazo_apresentado import apresentar
 from processo_seletivo.convocacao.models import ComunicacaoEmitida, Convocacao
 from tests.fixtures import jornada_do_convocado as jornada
+from tests.fixtures.documentos_da_convocacao import documentos_do_aluno
 from tests.integration.convocacao.test_correcao_da_convocacao import chamar, corrigir
 
 pytestmark = pytest.mark.django_db(transaction=True)
@@ -272,6 +273,9 @@ class TestARepeticao:
 # --- A cadeia de correções (D-008, SC-1160) -------------------------------------------------------
 
 
+JA_ENVIADO_VALE = "Se você já enviou algo, continua valendo: não precisa enviar de novo."
+
+
 def _assunto_e_titulo_da_correcao(mensagem, edital):
     texto, html = partes(mensagem)
     numero = f"Edital {edital.number}/{edital.year}"
@@ -372,6 +376,18 @@ class TestACadeia:
         texto, html = _assunto_e_titulo_da_correcao(caixa[-1], edital)
         _cita(texto, _comunicacao(b))
         _sem_o_que_nao_se_diz(texto, html)
+
+    def test_a_corrigida_que_pede_envio_diz_que_o_ja_enviado_vale(self, caixa, fx):
+        """213, FR-11730: sem isto, a pessoa lia uma convocação nova e enviava tudo outra vez."""
+        cenario = jornada.certame(fx, prefixo="213-vale", documentos=documentos_do_aluno())
+        edital = cenario[0]
+        _, a = jornada.convocar(cenario, fx.gestor, letra="v213")
+        assert JA_ENVIADO_VALE not in normalizar(partes(caixa[-1])[0])
+
+        corrigir(edital, fx.gestor, a, chave="v213-b")
+
+        texto, html = _assunto_e_titulo_da_correcao(caixa[-1], edital)
+        assert JA_ENVIADO_VALE in texto and JA_ENVIADO_VALE in html
 
     def test_c_reenviada_depois_de_falhar_as_duas_tentativas_citam_a(
         self, caixa, cenario, gestor, settings

@@ -4,7 +4,7 @@
 {% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} <a href="{% url 'interface:lista' %}">Processos Seletivos</a> › <a href="{% url 'interface:processo-detalhe' processo.id %}">{{ processo.institutional_code }}</a> › <a href="{% url 'interface:detalhe' edital.id %}">Edital {{ edital.number }}/{{ edital.year }}</a> › <a href="{% url 'interface:avisos-do-edital' edital.id %}">{% nome_da_pagina "avisos" %}</a> › <span aria-current="page">Aviso de {{ aviso.solicitado_em|date:"d/m/Y" }} às {{ aviso.solicitado_em|date:"H:i" }}</span></nav>{% endblock %}
 {% block conteudo %}
 <h1>Aviso de {{ aviso.solicitado_em|date:"d/m/Y" }} às {{ aviso.solicitado_em|date:"H:i" }}</h1>
-<p class="sub">{{ processo.title }} · Edital {{ edital.number }}/{{ edital.year }} · {% if automatico %}gerado pelo sistema, sem pedido de ninguém{% else %}confirmado por {% nome_de_pessoa aviso.solicitado_por %}{% endif %}</p>
+<p class="sub">{{ processo.title }} · Edital {{ edital.number }}/{{ edital.year }} · {% if automatico %}gerado pelo sistema{% else %}confirmado por {% nome_de_pessoa aviso.solicitado_por %}{% endif %}</p>
 
 {% if confirmado is not None %}<p class="sucesso" role="status" tabindex="-1" autofocus>Aviso confirmado para {{ confirmado }} pessoa{{ confirmado|pluralize }}. O envio começa no próximo minuto, aos poucos.</p>{% endif %}
 {% if modelo_salvo %}<p class="sucesso" role="status">O texto foi salvo como o modelo “{{ modelo_salvo }}”.</p>{% endif %}

@@ -1,6 +1,7 @@
 # Research: Lembretes e notificações da convocação
 
-Lido no código em 23/12/2026. É proposta, até as respostas às perguntas da [spec](spec.md).
+Lido no código em 23/12/2026. O usuário respondeu às perguntas da [spec](spec.md) em 26/12/2026, pelas
+recomendações, e a implementação é do mesmo dia: as decisões D-006 a D-011 são dela.
 
 ## O que já existe, e serve
 
@@ -31,6 +32,9 @@ cheia de mensagens a cancelar.
 **Por quê.** Corrigir o prazo **sucede** a convocação: a nova tem outro identificador e outro vencimento.
 "Uma vez por vencimento" sai da estrutura, sem comparar datas.
 
+**Revista na implementação (D-006).** Corrigir só o texto, com a mesma data, também sucede a convocação, e a
+chave pela convocação lembraria duas vezes do mesmo vencimento.
+
 ## D-003 — Reler e recompor, e não só interromper
 
 **Decisão.** O lembrete cujo conteúdo mudou é recomposto. A `134` interrompe, porque alguém pediu aquele
@@ -55,6 +59,50 @@ A FR-084 da `010` lista onze situações e diz que "lembrete" e "aviso disparado
 O lembrete e o recebimento contrariam as duas palavras. A revisão precisa dizer **por que** estes cabem: o
 lembrete decorre de prazo que a comissão fixou, e o recebimento é recibo de ato da própria pessoa, como a
 confirmação da inscrição. O guardião `tests/test_situacoes_de_mensagem.py` conta as situações e falha até lá.
+
+## D-006 — A chave é a inscrição com o vencimento, e o índice único é parcial
+
+**Decisão.** O lembrete leva em `idempotency_key` a inscrição, o vencimento em minutos e um número; o
+comprovante, o identificador do ato que completou a entrega. `uq_aviso_automatico` recusa a repetição, só nas
+duas origens novas. O número só cresce quando o próprio despacho interrompeu o anterior sem enviar, ou quando
+ele expirou sem tentativa (FR-11703, FR-11706).
+
+**Por quê.** Nenhuma coluna nova, e a garantia é do banco. O que uma pessoa interrompeu, o que falhou em
+definitivo e o que pode ter saído não se repetem.
+
+## D-007 — O endereço do portal sai de `DJANGO_ALLOWED_HOSTS`
+
+**Decisão.** `ENDERECO_DO_PORTAL` é o primeiro nome da lista, por HTTPS em produção; em desenvolvimento,
+`http://localhost:8000`. Sem variável nova.
+
+**Por quê.** O despacho não tem requisição de onde ler o endereço, e os scripts da implantação já tomam esse
+primeiro nome como o domínio. **O cuidado**: o domínio público precisa ser o primeiro da lista.
+
+## D-008 — Comunicada depois das 9h do segundo dia antes, também não há lembrete
+
+**Decisão.** Além do prazo menor que 48 horas (FR-11704), não tem lembrete a convocação comunicada depois do
+horário dele.
+
+**Por quê.** Ele sairia um minuto depois da própria convocação. O cartão o diz.
+
+## D-009 — Quem passa a dever dentro da janela é lembrado ali
+
+**Decisão.** A comissão registra uma pendência na véspera, e a pessoa ainda não tinha recebido lembrete: ele sai.
+
+**Por quê.** É um só por vencimento, e ela passou a precisar agir com o prazo no fim. O limite de um e-mail por
+dia vale com o aviso da comissão (FR-11732): depois dele, o lembrete espera as 9h do dia seguinte.
+
+## D-010 — O que se leva ao balcão não é dito por enviar
+
+**Decisão.** Na entrega pessoal (`217`), só entra no lembrete o que a comissão registrou que faltou. O
+Requerimento enviado não gera comprovante enquanto a entrega pessoal não estiver registrada.
+
+**Por quê.** Do balcão o sistema nada sabe, e *"falta enviar"* seria falso para quem já entregou.
+
+## D-011 — O comprovante no portal é a página que já existe
+
+**Decisão.** A FR-11724 é atendida por *"O que você já apresentou"*, na página da convocação: cada documento com
+a data e a hora do recebimento, o arquivo, e a frase de que a comissão vai conferir. Nenhuma página nova.
 
 ## Riscos
 

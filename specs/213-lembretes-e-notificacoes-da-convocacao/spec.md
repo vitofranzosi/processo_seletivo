@@ -4,8 +4,9 @@
 
 **Created**: 2026-12-23
 
-**Status**: Especificada em 23/12/2026, à espera das respostas do usuário (Q-LN-1 a Q-LN-7). Sem plano, sem
-tarefas e sem código. As decisões de desenho estão em [research.md](research.md).
+**Status**: Implementada em 26/12/2026, com Q-LN-1 a Q-LN-6 aprovadas pelo usuário. Fora: SC-5504, que pede
+leitores; o aviso da `134` por filtro (US5), que depende da Frente 2; e Q-LN-7. Ver
+[rastreabilidade.md](rastreabilidade.md) e as decisões de desenho em [research.md](research.md).
 
 **Input**: a Frente 3 do [roadmap do fluxo documental](../../doc/roadmap-fluxo-documental-2026-12-23.md) e as
 diretrizes do usuário de 23/12/2026.
