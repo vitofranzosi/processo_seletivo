@@ -18,7 +18,7 @@ Aprovadas pelo usuário em 26/12/2026 (*"Pode implementar as seis"*), pelas reco
 
 ### A data da extração (decisão 7)
 
-- **FR-12905**: Na Loteria Federal, a conferência do sorteio MUST avisar quando a data declarada cai em dia da semana sem extração, e quando o número do concurso não é o que se obtém contando as extrações regulares desde o último realizado. MUST ser aviso, e nunca recusa: a Caixa muda calendário em feriado. Sem resposta da Caixa, só o dia da semana se confere.
+- **FR-12905**: Na Loteria Federal, a conferência do sorteio MUST avisar quando a data declarada cai em dia da semana sem extração, e quando o número do concurso não é o que se obtém contando as extrações regulares desde o último realizado. MUST ser aviso, e nunca recusa: a Caixa muda calendário em feriado. Sem resposta da Caixa, só o dia da semana se confere. *O calendário regular é uma extração na quarta e uma no fim de semana (desde 19/07/2026, em geral no domingo). Como a Caixa também retira extração em feriado, o aviso diz a contagem como estimativa, e nas semanas de feriado pode acusar um par certo.*
 
 ### O concurso que a Caixa não realizou (decisão 8) — fora da entrega
 
