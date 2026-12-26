@@ -1448,6 +1448,11 @@ sudo ps-manage situacao_dos_ceps                                  # sai com 0 qu
   Daí em diante, os papéis se concedem na tela de acessos da gestão.
 - **Cadastro institucional inicial:** Processo, Edital, Comissão e demais dados nascem na gestão,
   pela interface.
+- **As autoridades que assinam, antes da primeira publicação.** Sem uma autoridade vigente na
+  unidade, o sistema não publica Edital, e isso só apareceria no dia da publicação. Quem tem o papel
+  Gestor abre "Autoridades da unidade", na gestão, e cadastra o cargo, o nome, o ato de nomeação e o
+  início da vigência de cada uma. Confira antes de publicar: **depois do primeiro ato assinado, o
+  registro da autoridade não se altera mais**.
 - **Fixtures obrigatórias:** nenhuma.
 - **`seed_demo`: NUNCA em produção.** Ele **publica** Editais de demonstração. Publicação é
   imutável, e as tabelas append-only recusam `DELETE` por gatilho e por privilégio: os Editais
@@ -1661,8 +1666,27 @@ sudo tee /etc/nginx/conf.d/processoseletivo.conf >/dev/null <<'CONF'
 server_tokens off;
 log_format processoseletivo '$remote_addr [$time_iso8601] "$request_method $uri $server_protocol" '
                             '$status $body_bytes_sent $request_time rid=$request_id';
+
+# Limite de requisições por endereço de origem (225, FR-12707). A segunda zona conta só o POST: a
+# chave vazia dos outros métodos não entra na contagem.
+map $request_method $origem_do_envio {
+    POST    $binary_remote_addr;
+    default "";
+}
+limit_req_zone $binary_remote_addr zone=ps_paginas:10m rate=20r/s;
+limit_req_zone $origem_do_envio    zone=ps_envios:10m  rate=60r/m;
+limit_req_status 429;
 CONF
 ```
+
+**O limite é folgado de propósito.** Um polo inteiro, ou uma rede do Ifes, chega ao servidor por um
+IP só: 20 páginas por segundo e 60 envios por minuto, com folga de 100 e de 30, cabem numa sala de
+informática no último dia de inscrição, e não cabem num robô. O que ele protege são os workers, que
+são poucos e síncronos: cada envio de documento e cada pedido de código ocupa um deles até o fim. **Os
+números são ponto de partida, e não foram medidos**: confira-os em homologação com o
+`carga_publica.py`. Se a aplicação estiver atrás de outro proxy da instituição, todo pedido chega
+com o IP dele: configure antes o `set_real_ip_from` e o `real_ip_header`, ou o limite recusará todo
+mundo de uma vez. O limite de códigos de acesso por origem, da aplicação, continua valendo.
 
 ### 14.2 Proxy para a aplicação
 
@@ -1693,7 +1717,8 @@ CONF
 
 ### 14.3 Páginas de erro do proxy
 
-Só os erros que o **nginx** gera: 502 e 504 quando a aplicação não responde, e 503 na manutenção.
+Só os erros que o **nginx** gera: 502 e 504 quando a aplicação não responde, 503 na manutenção, e 429
+quando o limite de requisições (§14.1) recusa o pedido.
 Os erros da aplicação passam intactos, porque `proxy_intercept_errors` fica desligado: o erro interno
 tem página própria (`shared/templates/500.html`). Isso inclui o 503 de `/gestao/identificar`, que explica a falta de um método de entrada.
 
@@ -1709,6 +1734,13 @@ sudo tee /var/www/processoseletivo/_erro/manutencao.html >/dev/null <<'HTML'
 <body style="font-family:sans-serif;max-width:40rem;margin:4rem auto;padding:0 1rem">
 <h1>Sistema em manutenção</h1>
 <p>Uma atualização está em andamento. O sistema volta em alguns minutos.</p></body></html>
+HTML
+sudo tee /var/www/processoseletivo/_erro/muitos-pedidos.html >/dev/null <<'HTML'
+<!doctype html><html lang="pt-br"><meta charset="utf-8"><title>Muitos pedidos</title>
+<body style="font-family:sans-serif;max-width:40rem;margin:4rem auto;padding:0 1rem">
+<h1>Muitos pedidos em pouco tempo</h1>
+<p>O sistema recebeu muitos pedidos seguidos desta rede e não processou este. Espere um minuto, volte
+e tente de novo.</p></body></html>
 HTML
 ```
 
@@ -1774,6 +1806,7 @@ server {
 
     error_page 502 504 /_erro/indisponivel.html;
     error_page 503     /_erro/manutencao.html;
+    error_page 429     /_erro/muitos-pedidos.html;
     location ^~ /_erro/ { internal; root /var/www/processoseletivo; }
 
     # Estáticos: o projeto não tem STATIC_ROOT (gap I-3), e o collectstatic falha. Servem-se direto
@@ -1834,14 +1867,18 @@ server {
     # Portal do candidato: um PDF de até 10 MiB por envio (ARQUIVOS_CANDIDATOS_LIMITE_BYTES).
     location ^~ /selecoes/ {
         client_max_body_size 12m;
+        limit_req zone=ps_paginas burst=100 nodelay;
+        limit_req zone=ps_envios burst=30 nodelay;
         include snippets/processoseletivo-proxy.conf;
     }
     # Gestão: a Retificação envia vários anexos de até 5 MiB num POST só (interface/views.py, _artefatos_enviados).
     location ^~ /gestao/ {
         client_max_body_size 60m;
+        limit_req zone=ps_paginas burst=100 nodelay;
         include snippets/processoseletivo-proxy.conf;
     }
     location / {
+        limit_req zone=ps_paginas burst=100 nodelay;
         include snippets/processoseletivo-proxy.conf;
     }
 }
@@ -1879,6 +1916,8 @@ curl -sk -o /dev/null -w '%{http_code}\n' -H 'Host: outro.exemplo' https://<IP_D
 curl -sI https://<DOMINIO>/selecoes/ | grep -Ei 'strict-transport|x-frame|x-content-type|referrer|cross-origin|server'
 #   Strict-Transport-Security: max-age=31536000 · X-Frame-Options: DENY · nosniff · same-origin · Server: nginx (sem versão)
 openssl s_client -connect <DOMINIO>:443 -servername <DOMINIO> </dev/null 2>/dev/null | grep -E 'Protocol|Cipher'
+# o limite de requisições: 200 pedidos de uma vez, e parte deles volta 429
+seq 200 | xargs -P 50 -I{} curl -s -o /dev/null -w '%{http_code}\n' https://<DOMINIO>/health | sort | uniq -c
 ```
 
 Recomenda-se também um teste externo de TLS, como o SSL Labs, com nota A esperada.
@@ -3372,6 +3411,7 @@ INFRAESTRUTURA
 [ ] DNS de <DOMINIO> aponta para <IP_DO_SERVIDOR> (A/AAAA)
 [ ] ufw: deny por padrão; 22 só da rede administrativa; 80 e 443 abertas
 [ ] nmap externo: só 80 e 443 (e 22 da rede administrativa)
+[ ] Limite de requisições do nginx ativo (§14.1): 200 pedidos de uma vez devolvem parte em 429
 [ ] SSH: root desligado, senha desligada, AllowGroups acesso-ssh, testado em 2ª sessão
 [ ] Relógio: America/Sao_Paulo, NTP sincronizado
 [ ] Atualizações de segurança automáticas ativas; nenhum reboot pendente
@@ -3414,6 +3454,7 @@ DADOS
 [ ] Frequência de 4 h agendada para o período de inscrições
 
 FUNCIONAL
+[ ] Autoridades do Cefor cadastradas em "Autoridades da unidade", conferidas por quem publica (§11.4)
 [ ] Vitrine /selecoes/ abre, com estilos e scripts
 [ ] Código de acesso chega em < 1 min (fora do spam) e o login funciona
 [ ] Área do candidato abre; "Sair" encerra
