@@ -23,7 +23,8 @@ from django.conf import settings
 
 from processo_seletivo.editais.domain import alcance
 from processo_seletivo.editais.domain.cronograma import periodo_da_etapa
-from processo_seletivo.resultados.domain.efeito import efeito_da_ausencia
+from processo_seletivo.editais.domain.expectativa import SEM_EFEITO, expectativa_das_etapas
+from processo_seletivo.resultados.domain.efeito import declara_efeito, efeito_da_ausencia
 
 # O que os dados permitem afirmar, e nada além (decisão do usuário de 14/11, FR-7306): "falta" é o
 # passo ainda por fazer; "aguarda a comissão" é o período encerrado sem registro nenhum — **não** é
@@ -51,15 +52,30 @@ class Passo:
 
 
 def _restritas_que_alcancam(conteudo, modalidade_id, visiveis) -> list[dict]:
-    """As Etapas restritas que alcançam a inscrição e cujo Resultado ela ainda não vê. Puro."""
+    """As Etapas restritas que alcançam a inscrição e cujo Resultado ela ainda não vê. Puro.
+
+    **Sem a Etapa de que nenhum ato depende** (225, FR-12750): "Análise de recurso" cadastrada como
+    Etapa restrita é trabalho da comissão, e a tela a cobrava do candidato como passo dele. A
+    pergunta é a do andamento da gestão, que já a chama de "sem efeito". **Fica a que declara
+    efeito sobre a pessoa**: o Edital publicou que faltar a ela tira da reserva ou elimina, e
+    calar isso custaria mais ao candidato do que um passo a mais.
+    """
     if modalidade_id is None:
         return []
-    return [
+    alcancam = [
         etapa
         for etapa in (conteudo or {}).get("stages") or []
         if alcance.restrita(etapa)
         and str(etapa.get("id")) not in visiveis
         and alcance.alcanca_a_inscricao(conteudo, etapa, modalidade_id)
+    ]
+    if not alcancam:
+        return []
+    expectativa = expectativa_das_etapas(conteudo)
+    return [
+        etapa
+        for etapa in alcancam
+        if declara_efeito(etapa) or expectativa.get(str(etapa.get("id"))) != SEM_EFEITO
     ]
 
 

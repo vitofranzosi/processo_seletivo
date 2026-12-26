@@ -125,6 +125,7 @@ from processo_seletivo.publicacoes.application import selectors
 from processo_seletivo.publicacoes.infrastructure.pdf import teto_de_inscricoes
 from processo_seletivo.recursos.application.interpor import objetos_recorriveis
 from processo_seletivo.recursos.application.selectors import (
+    edital_nega_recurso,
     janela_da_publicacao_divulgada,
     pareceres_do_titular,
     recursos_do_titular,
@@ -517,17 +518,36 @@ def vitrine(request):
 
 
 def _siglas_das_unidades(versoes):
-    """`{escopo: sigla}` do registro de Unidades, numa leitura para a página (072, research T-006).
+    """`{edital: sigla}` como publicada, numa leitura para a página (072, research T-006; 225).
 
-    O cartão dizia "Unidade: CEFOR" — a chave interna em caixa alta. A sigla é a do registro (060),
-    e sem registro a chave continua sendo o que há para dizer.
+    O cartão dizia "Unidade: CEFOR" — a chave interna em caixa alta. Desde a `225` (FR-12754) a
+    sigla é a que a Publicação gravou, como na página do ato: uma unidade renomeada não muda de nome
+    no Edital antigo. Publicação anterior à `060`, sem unidade gravada, recai no registro, e sem
+    registro a chave continua sendo o que há para dizer.
     """
+    from processo_seletivo.publicacoes.models import Publicacao
     from processo_seletivo.unidades.models import Unidade
 
-    escopos = {versao.edital.institution_scope for versao in versoes}
-    if not escopos:
+    if not versoes:
         return {}
-    return dict(Unidade.objects.filter(codigo__in=escopos).values_list("codigo", "sigla"))
+    gravadas = dict(
+        Publicacao.objects.filter(
+            pk__in=[versao.source_publication_id for versao in versoes]
+        ).values_list("pk", "unidade_sigla")
+    )
+    siglas = {
+        versao.edital_id: gravadas.get(versao.source_publication_id) or "" for versao in versoes
+    }
+    sem_sigla = [versao for versao in versoes if not siglas[versao.edital_id]]
+    if sem_sigla:
+        registro = dict(
+            Unidade.objects.filter(
+                codigo__in={versao.edital.institution_scope for versao in sem_sigla}
+            ).values_list("codigo", "sigla")
+        )
+        for versao in sem_sigla:
+            siglas[versao.edital_id] = registro.get(versao.edital.institution_scope, "")
+    return siglas
 
 
 def _recortar_para_o_cartao(selecao, busca):
@@ -559,8 +579,8 @@ def _selecao_da_vitrine(
     numero = f"{dados['numero']}/{dados['ano']}"
     return {
         **dados,
-        # A sigla do registro, e é ela que a consulta usa: filtro, busca e cartão dizem o mesmo.
-        "unidade": (siglas or {}).get(versao.edital.institution_scope) or dados["unidade"],
+        # A sigla publicada, e é ela que a consulta usa: filtro, busca e cartão dizem o mesmo.
+        "unidade": (siglas or {}).get(versao.edital_id) or dados["unidade"],
         "perfis": [perfil.get("name", "") for perfil in perfis if perfil.get("name")],
         # **A oferta por Perfil, e não a soma** (072, FR-1607, FR-1608). "3 vagas imediatas" num
         # cartão de dois Perfis se lia como três para cada um — e um deles não tinha nenhuma.
@@ -801,8 +821,14 @@ def selecao(request, edital_id, *, assistente=True):
     #
     # **E com o desfecho**: o Edital cancelado no meio do período dizia no cabeçalho que não recebe
     # inscrições e, no Cronograma ao lado, que elas estavam acontecendo (achado de 16/12/2026).
+    # O Evento de publicação cuja data chegou sem o ato diz que o aguarda (225, FR-12751).
+    sem_ato = leitura.eventos_sem_ato(edital_id, versao.content)
     contexto["cronograma"] = leitura.cronograma(
-        versao.content, agora, suspensao=contexto["suspensao"], desfecho=contexto["desfecho"]
+        versao.content,
+        agora,
+        suspensao=contexto["suspensao"],
+        desfecho=contexto["desfecho"],
+        sem_ato=sem_ato,
     )
     contexto["desfecho_do_cronograma"] = leitura.desfecho_do_cronograma(
         contexto["cronograma"], contexto["desfecho"]
@@ -811,7 +837,9 @@ def selecao(request, edital_id, *, assistente=True):
     # pessoa decide. Só sem desfecho do Edital: de um Edital que acabou não há próximo a anunciar,
     # e o de Processo encerrado continua correndo pelo próprio cronograma.
     contexto["agora_e_proximo"] = (
-        leitura.agora_e_proximo(versao.content, agora, suspensao=contexto["suspensao"])
+        leitura.agora_e_proximo(
+            versao.content, agora, suspensao=contexto["suspensao"], sem_ato=sem_ato
+        )
         if not contexto["encerra_o_edital"]
         else None
     )
@@ -825,6 +853,8 @@ def selecao(request, edital_id, *, assistente=True):
     # Do mais novo para o mais antigo: numa lista de documentos, a primeira pergunta é "qual é o
     # mais recente?". A ordem cronológica direta responde primeiro à pergunta de quem audita.
     contexto["atos_recentes"] = list(reversed(contexto["atos"]))
+    # O documento do alto nem sempre contém todas as Retificações em vigor (225, FR-12752).
+    contexto["documento_parcial"] = leitura.documento_parcial(contexto["atos"], versao)
     # A suspensão e a retomada das inscrições (194, FR-9640): na mesma lista, pelo leitor único.
     from processo_seletivo.inscricoes.application import suspensao_atos
 
@@ -2600,12 +2630,22 @@ def acompanhamento(request, inscricao_id):
         if registro.edital.status in (Edital.Status.ENCERRADO, Edital.Status.CANCELADO)
         else None
     )
+    # A validade, só no Edital encerrado: é ela que diz ao suplente até quando ele ainda pode ser
+    # chamado (225, FR-12753).
+    leitura_da_validade = None
+    if registro.edital.status == Edital.Status.ENCERRADO:
+        from processo_seletivo.divulgacao.application import validade
+
+        leitura_da_validade = validade.situacao_pelo_conteudo(
+            registro.edital, versao.content, agora
+        )
     suspensao = suspensao_aberta(registro.edital_id)
     cronograma = leitura.cronograma(
         versao.content,
         agora,
         suspensao=suspensao,
         desfecho=desfecho_do_edital,
+        sem_ato=leitura.eventos_sem_ato(registro.edital_id, versao.content),
     )
     # **As obrigações da convocação, e só com convocação** (118, FR-3734): sem ela nada aqui
     # consulta; com ela, a leitura documental é a da tela da convocação, em número fixo de
@@ -2703,6 +2743,7 @@ def acompanhamento(request, inscricao_id):
                 # **O desfecho do próprio Edital**, o mesmo do Cronograma (achado de 16/12/2026):
                 # com o Edital cancelado, a situação não promete resultado. Sem consulta a mais.
                 desfecho_do_edital=desfecho_do_edital,
+                validade=leitura_da_validade,
                 # As inscrições suspensas (194, FR-9655): a mesma suspensão do Cronograma acima.
                 suspensao_das_inscricoes=suspensao,
                 renuncia=renuncia if renuncia is not None and renuncia.valida else None,
@@ -4455,6 +4496,8 @@ def resultado(request, publicacao_id):
         if janela is not None:
             abre, fecha = janela
             prazo = {"abre": abre, "fecha": fecha, "aberto": timezone.now() <= fecha}
+    # O Edital que nega o recurso o diz também aqui, e não só no PDF (225, FR-12754).
+    nao_cabe_recurso = not foi_sucedida and prazo is None and edital_nega_recurso(publicacao)
     return render(
         request,
         "portal/resultado.html",
@@ -4474,6 +4517,7 @@ def resultado(request, publicacao_id):
             "foi_sucedida": foi_sucedida,
             "vigente": vigente,
             "prazo": prazo,
+            "nao_cabe_recurso": nao_cabe_recurso,
             # A direção inversa da `FR-044` da 017 (047, `FR-773`): a vigente leva às anteriores.
             "anteriores": anteriores_da_cadeia(publicacao),
             # **Não nasce natureza nova** (FR-087). A definitiva que corrige outra é apresentada

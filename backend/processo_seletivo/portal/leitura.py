@@ -20,6 +20,7 @@ from urllib.parse import urlencode
 from django.utils.dateparse import parse_datetime
 
 from processo_seletivo.editais.domain import calendario, quadro
+from processo_seletivo.editais.domain.etapas import vinculo_do_evento
 from processo_seletivo.editais.domain.fase_do_evento import (
     descricao_do_evento,
     esta_cancelado,
@@ -41,7 +42,7 @@ from processo_seletivo.shared.texto import dobrar
 # ---------------------------------------------------------------------------
 
 
-def cronograma(conteudo, agora, *, suspensao, desfecho=None):
+def cronograma(conteudo, agora, *, suspensao, desfecho=None, sem_ato=frozenset()):
     """Os Eventos do processo, na ordem publicada, com a situação **do evento**.
 
     Concluído, em curso ou por vir descrevem o Evento — nunca a pessoa. É a mesma distinção da
@@ -55,6 +56,11 @@ def cronograma(conteudo, agora, *, suspensao, desfecho=None):
     porque ela é o que o Edital declarou (Princípio II). O concluído continua concluído — aquilo
     aconteceu —, e o Evento cancelado continua dito como tal (`FR-766`). O desfecho **do Processo**
     não interrompe nada, pela mesma razão por que não fecha o recebimento (`Desfecho.do_edital`).
+
+    **A data chegou, e o ato não saiu** (225, FR-12751). `sem_ato` são os Eventos da publicação
+    própria da Etapa cujo ato ainda não existe (`eventos_sem_ato`): deles a tela diz "aguardando
+    publicação", e não "✓" nem "acontecendo agora". Com o Edital encerrado ou cancelado não há o que
+    aguardar, e o Evento sai interrompido.
 
     **O caso vazio não é decidido aqui.** A função devolve lista vazia, e cada tela resolve o que
     fazer com isso: a área do candidato escreve que o Edital não publicou cronograma, porque ali o
@@ -75,7 +81,9 @@ def cronograma(conteudo, agora, *, suspensao, desfecho=None):
         inicio = parse_datetime(evento.get("startAt") or "")
         fim = parse_datetime(evento.get("endAt") or "") if evento.get("endAt") else None
         situacao = situacao_do_evento(evento, conteudo, agora, suspensao=suspensao)
-        if interrompe and situacao in INTERROMPIDAS_PELO_DESFECHO:
+        if str(evento.get("id")) in sem_ato and situacao in A_DATA_CHEGOU:
+            situacao = INTERROMPIDO if interrompe else AGUARDANDO_PUBLICACAO
+        elif interrompe and situacao in INTERROMPIDAS_PELO_DESFECHO:
             situacao = INTERROMPIDO
         elif suspenso_desde is not None and evento.get("isRegistrationPeriod") is True:
             situacao = SUSPENSO
@@ -114,6 +122,48 @@ INTERROMPIDAS_PELO_DESFECHO = (
     CLASSE_DA_FASE[calendario.EM_ANDAMENTO],
     CLASSE_DA_FASE[calendario.PLANEJADO],
 )
+# O Evento de publicação cuja data chegou sem o ato dele (225, FR-12751).
+AGUARDANDO_PUBLICACAO = "aguardando-publicacao"
+A_DATA_CHEGOU = (
+    CLASSE_DA_FASE[calendario.EM_ANDAMENTO],
+    CLASSE_DA_FASE[calendario.CONCLUIDO],
+)
+
+
+def eventos_sem_ato(edital_id, conteudo):
+    """As identidades dos Eventos da publicação própria da Etapa cujo ato ainda não existe (225).
+
+    **Só o vínculo da `185` sabe do ato** (FR-12751): `stageResult` diz a Etapa e o papel. Nos
+    demais Eventos, o cronograma não tem como saber, e continua lendo só as datas. O período de
+    recurso aguarda o resultado preliminar, que é o ato que o abre.
+
+    Sem Evento vinculado, nenhuma consulta; com ele, duas, qualquer que seja o número de Eventos.
+    """
+    vinculos = {
+        str(evento.get("id")): vinculo
+        for evento in conteudo.get("schedule") or []
+        if (vinculo := vinculo_do_evento(evento)) is not None
+    }
+    if not vinculos:
+        return frozenset()
+    from processo_seletivo.agendamento.domain.nomes import PUBLICACAO
+    from processo_seletivo.agendamento.models import AtoDaAgenda
+    from processo_seletivo.divulgacao.models import PublicacaoDaEtapa
+
+    praticados = {
+        (str(etapa), natureza)
+        for etapa, natureza in PublicacaoDaEtapa.objects.filter(edital_id=edital_id).values_list(
+            "etapa_id", "natureza"
+        )
+    }
+    praticados |= {(etapa, "RECURSO") for etapa, natureza in praticados if natureza == "PRELIMINAR"}
+    praticados |= {
+        (str(etapa), "CONVOCACAO")
+        for etapa in AtoDaAgenda.objects.filter(
+            edital_id=edital_id, especie=PUBLICACAO
+        ).values_list("agenda__etapa_id", flat=True)
+    }
+    return frozenset(evento for evento, vinculo in vinculos.items() if vinculo not in praticados)
 
 
 def _a_confirmar(suspenso_desde, periodo, inicio, situacao):
@@ -160,7 +210,7 @@ def situacao_do_evento(evento, conteudo, agora, *, suspensao):
 # ---------------------------------------------------------------------------
 
 
-def agora_e_proximo(conteudo, agora, *, suspensao):
+def agora_e_proximo(conteudo, agora, *, suspensao, sem_ato=frozenset()):
     """O que está em andamento e o que vem depois, lidos da lista de marcos da gestão.
 
     **A lista é a do pulso** (`marcos_pendentes`), e não uma terceira leitura do cronograma: a
@@ -173,6 +223,9 @@ def agora_e_proximo(conteudo, agora, *, suspensao):
 
     **Nada é inventado para preencher o vazio** (`FR-768`): sem Evento pendente, as duas listas
     vêm vazias e a tela omite o bloco. Nunca *"em análise"*: nenhum fato registra essa fase.
+
+    O Evento que aguarda o ato (`sem_ato`) não está acontecendo: quem o diz é a linha dele no
+    Cronograma (225, FR-12751).
     """
     pendentes = marcos_pendentes(conteudo, agora, suspensao=suspensao)
     # Com as inscrições suspensas, o próximo também fica "a confirmar" (194, FR-9651).
@@ -183,7 +236,9 @@ def agora_e_proximo(conteudo, agora, *, suspensao):
     em_andamento = [
         {"nome": descricao_do_evento(evento), "inicio": inicio, "fim": fim}
         for evento, inicio, fim, fase in pendentes
-        if fase == calendario.EM_ANDAMENTO and evento.get("isRegistrationPeriod") is not True
+        if fase == calendario.EM_ANDAMENTO
+        and evento.get("isRegistrationPeriod") is not True
+        and str(evento.get("id")) not in sem_ato
     ]
     planejados = [item for item in pendentes if item[3] == calendario.PLANEJADO]
     proximos = []
@@ -235,7 +290,40 @@ def atos_publicados(edital_id):
             if retificacao
             else []
         )
+        # O que o documento deste ato contém além da abertura (225, FR-12752): o da Retificação é a
+        # base dela mais ela, e não o conteúdo em vigor (`retificacoes._consolidacao`).
+        anteriores = (retificacao.base_snapshot.applied_publications or []) if retificacao else []
+        ato["contem"] = {str(ato["documento_id"]), *map(str, anteriores)}
     return atos
+
+
+def documento_parcial(atos, versao):
+    """O que o documento ligado pela página contém e o que falta nele, ou `None` (225, FR-12752).
+
+    A versão vigente aplica **todos** os atos em vigor, e o documento ligado é o do último
+    publicado, composto sobre a base dele. Com duas Retificações elaboradas em paralelo, ou com uma
+    correção imediata publicada depois de uma de vigência futura, ele não traz a outra, e chamá-lo
+    de completo seria falso (`doc/achado-documento-ligado-nao-contem-a-versao-vigente.md`).
+
+    `None` é o caso comum: o documento contém tudo o que está em vigor, e a página não muda. Sem
+    consulta: `atos` é o que `atos_publicados` já leu.
+    """
+    ligado = next(
+        (ato for ato in atos if ato["documento_id"] == versao.source_publication_id), None
+    )
+    aplicados = {str(item) for item in versao.applied_publications or []}
+    # A abertura está em todo documento, e a versão materializada por Retificação não a lista.
+    em_vigor = [
+        ato
+        for ato in atos
+        if ato["natureza"] == "retificacao" and str(ato["documento_id"]) in aplicados
+    ]
+    if ligado is None:
+        return None
+    faltam = [ato for ato in em_vigor if str(ato["documento_id"]) not in ligado["contem"]]
+    if not faltam:
+        return None
+    return {"contem": [ato for ato in em_vigor if ato not in faltam], "faltam": faltam}
 
 
 # ---------------------------------------------------------------------------

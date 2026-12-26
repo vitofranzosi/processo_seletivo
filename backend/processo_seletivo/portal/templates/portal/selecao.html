@@ -65,8 +65,23 @@ que decide se vale continuar lendo, e precisa ser encontrada sem leitura.
   {% if descricao %}<p class="descricao">{{ descricao }}</p>{% endif %}
 
   <p class="acoes-da-selecao">
-    <a class="documento secundaria" href="{% url 'public-document' publicacao_id %}">Ler o Edital completo (PDF)</a>
+    <a class="documento secundaria" href="{% url 'public-document' publicacao_id %}">{% if documento_parcial %}Ler o Edital (PDF){% else %}Ler o Edital completo (PDF){% endif %}</a>
   </p>
+  {% comment %}
+  **O documento que não contém tudo não se chama completo** (225, FR-12752). O PDF da última
+  Retificação traz a base dela e ela; uma outra em vigor pode ter ficado de fora. A página diz o que
+  o arquivo contém e leva aos que faltam. O conteúdo desta página já reúne todas.
+  {% endcomment %}
+  {% if documento_parcial %}
+  <div class="documento-parcial">
+    <p>Este PDF contém o Edital de abertura{% for ato in documento_parcial.contem %}{% if forloop.last %} e {% else %}, {% endif %}a Retificação publicada em {{ ato.publicado_em|date:"d/m/Y" }} às {{ ato.publicado_em|date:"H\hi" }}{% endfor %}. Também em vigor, em documento próprio:</p>
+    <ul>
+      {% for ato in documento_parcial.faltam %}
+      <li><a href="{% url 'public-document' ato.documento_id %}">Retificação publicada em {{ ato.publicado_em|date:"d/m/Y" }} às {{ ato.publicado_em|date:"H\hi" }} (PDF)</a></li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
 
   {% comment %}
   **O aviso de que houve Retificação, onde a decisão acontece** (024, FR-131a).
