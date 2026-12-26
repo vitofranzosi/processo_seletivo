@@ -410,8 +410,8 @@ Por que estes modos:
 - `/etc/processoseletivo` é 0750 com grupo da aplicação, porque o gunicorn precisa ler o
   `gunicorn.conf.py`. Os `.env` dentro dele são 0600 root: o **systemd** os lê como root antes de
   trocar de usuário, e a aplicação nunca lê o arquivo.
-- `arquivos/` é 0700 da aplicação. Os arquivos que o Django grava saem 0644 (padrão, §15), e é o
-  diretório que os protege.
+- `arquivos/` é 0700 da aplicação. Os arquivos dos candidatos nascem 0640 (`225`), e o
+  diretório é a primeira barreira.
 
 **Como verificar:**
 
@@ -2438,6 +2438,14 @@ sudo ps-conferir-documentos        # arquivos: N · ausentes: 0 · divergentes: 
 Um `AUSENTE` é perda real: investigue antes de abrir o sistema. A exceção é `inscricao` em
 **rascunho**: é o intervalo entre o dump e a cópia dos arquivos (§18.1).
 
+O caminho inverso, o arquivo que nenhum registro cita, é do inventário (`225`). Ele só lista, e não
+apaga: depois de uma restauração, o arquivo sem registro costuma ser o que chegou entre o dump e a
+cópia. Rode-o também de tempos em tempos, porque é dado pessoal que ninguém alcança pela tela.
+
+```bash
+sudo ps-manage inventariar_arquivos   # SEM ARQUIVO … · SEM REGISTRO … · e os totais
+```
+
 ### 19.5 Subir, testar e registrar
 
 ```bash
@@ -3178,7 +3186,8 @@ acesso, sem alternativa. Ação: SMTP institucional com redundância e monitorad
   política vale em recusa em toda resposta HTML.* O texto de antes: teste em modo *Report-Only* antes de aplicar: há `<style>`
   inline e htmx.
 - **M-2 — Não há `500.html` institucional.** A resposta é o texto genérico do Django.
-- **M-3 — Arquivos gravados com `0644`**, o padrão do Django. Mitigado pelo diretório 0700.
+- **M-3 — Arquivos gravados com `0644`.** *Resolvido pela `225`: os arquivos dos candidatos nascem
+  0640, em pastas 0750, sob a raiz 0700.*
   Correção: `FILE_UPLOAD_PERMISSIONS = 0o640`.
 - **M-4 — Arquivo órfão possível** se a gravação cair antes do commit (`inscricoes/application/rascunho.py:467-521`).
   Nada reconcilia; o `ps-conferir-documentos` só olha na direção banco → disco.
