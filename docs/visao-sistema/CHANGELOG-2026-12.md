@@ -1137,3 +1137,16 @@ Descrita sobre a `main` em `cdc7b181`, depois dos dois merges. O #737 tem três 
 - **As Novidades ganharam duas notas.** A do diagnóstico aparece só a quem tem a permissão.
 - **Pendente:** a revisão da dependência das capacidades, a lista de quem tem o papel em cada ambiente (a ampliação foi autorizada pelo usuário em 25/12), o ensaio em homologação e a decisão sobre o monitor seguir a mesma regra da página. Os números da Maturidade não foram recontados.
 - Rótulos e frases foram conferidos no código. As telas do produto não foram abertas nesta atualização.
+
+# Atualização de 26/12/2026 da Visão do Sistema: a força-tarefa de pendências (225)
+
+Descrita sobre a branch da 225, antes do merge. Nenhuma página nova: cada assunto foi corrigido onde já estava.
+
+- **Vaga reservada sem ocupante (155)**, `#vaga-sem-ocupante` e `#reversao`: ao esgotar, a apuração não cede mais a vaga sozinha; a comissão a destina à ampla, com conferência, fundamento e desfazimento. O silêncio do Edital e a reversão pelo saldo seguem como antes. Corrigidos também o tutorial, a configuração, as prévias, a sequência de convocação, a página pública, o relatório, o catálogo e o glossário.
+- **Cronograma (144)** e **Retificação (123)** deixaram de ser *Previsto*. A sequência de convocação publicada se corrige por Retificação (`#retificar-a-sequencia`), e o contrato de mutabilidade foi recontado no código: 178 campos.
+- **Convocação:** a ciência do prazo no indeferimento (152), a prévia como o portal a mostra e o e-mail de que há resultado (156, `#aviso-do-desfecho`), **desligado em produção**.
+- **Agenda da Etapa (179):** o aviso a quem avalia (`#aviso-a-quem-avalia`).
+- **Revisão, corte, comissão, Centro, portal, diagnóstico e implantação:** o que cada um passou a fazer, nas seções deles.
+- **Saíram das lacunas** as pendências resolvidas, inclusive a Retificação que invalidava a publicação das inscrições e a frase que chamava de previsto o *Quem faz o quê* (161).
+- **Pendente:** a condição da reversão pelo saldo (D-015 da 155), a validação para ligar o e-mail do resultado em produção e as validações com pessoas. Os números da Maturidade não foram recontados.
+- Rótulos e frases foram conferidos no código. As telas do produto não foram abertas nesta atualização.
