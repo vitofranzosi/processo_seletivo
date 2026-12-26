@@ -55,11 +55,33 @@ def compor(
             abertura,
             f"Veja os horários, as pessoas e onde cada entrevista acontece: {link}",
             "A programação que vale é a do GPS: se algo mudar, ela já estará atualizada lá.",
-            f"—\nQuem organiza as entrevistas é a comissão do {edital}.",
-            f"{assinatura} — Seleções\nEsta mensagem é automática; não responda.",
+            *_fecho(edital, assinatura),
         ]
     )
     return f"{titulo}: {etapa} — {edital}"[:ASSUNTO_MAXIMO], corpo
 
 
-__all__ = ["compor"]
+def compor_sem_entrevista(*, nome, etapa, edital, assinatura, avisada_em):
+    """`(assunto, corpo)` de quem foi avisado e não tem mais entrevista nenhuma (227, FR-12920).
+
+    Sem link: quem saiu da Etapa não abre mais a programação dela.
+    """
+    corpo = "\n\n".join(
+        [
+            f"Olá, {nome}.",
+            f"Você não tem mais entrevistas na etapa {etapa}, do {edital}. Desconsidere a "
+            f"programação do aviso de {_data(avisada_em)}.",
+            *_fecho(edital, assinatura),
+        ]
+    )
+    return f"Você não tem mais entrevistas: {etapa} — {edital}"[:ASSUNTO_MAXIMO], corpo
+
+
+def _fecho(edital, assinatura):
+    return (
+        f"—\nQuem organiza as entrevistas é a comissão do {edital}.",
+        f"{assinatura} — Seleções\nEsta mensagem é automática; não responda.",
+    )
+
+
+__all__ = ["compor", "compor_sem_entrevista"]

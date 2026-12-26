@@ -1288,7 +1288,7 @@ def _resumo_da_programacao(pessoas):
     for pessoa in pessoas:
         quantas[pessoa.situacao] = quantas.get(pessoa.situacao, 0) + 1
     a_avisar = quantas.get(aviso_app.A_AVISAR, 0)
-    mudaram = quantas.get(aviso_app.MUDOU, 0)
+    mudaram = quantas.get(aviso_app.MUDOU, 0) + quantas.get(aviso_app.SEM_ENTREVISTA, 0)
     partes = [
         (a_avisar, "pronta para receber o aviso", "prontas para receber o aviso"),
         (mudaram, "com mudança depois do aviso", "com mudança depois do aviso"),
@@ -1302,7 +1302,9 @@ def _resumo_da_programacao(pessoas):
         "pessoas": pessoas,
         "linha": " · ".join(recusas_.plural(n, um, varios) for n, um, varios in partes if n),
         "botao": f"{rotulo} ({a_avisar + mudaram})" if a_avisar + mudaram else "",
-        "a_resolver": any(p.fora or p.situacao == aviso_app.NAO_SAIU for p in pessoas),
+        "a_resolver": any(
+            p.fora or p.a_redistribuir or p.situacao == aviso_app.NAO_SAIU for p in pessoas
+        ),
     }
 
 
@@ -1350,9 +1352,20 @@ def avisar_avaliadores(request, edital_id, etapa_id):
         if erro is not None:
             request.session[MENSAGEM] = {"tipo": "erro", "texto": erro.detail}
         return redirect("interface:agenda-publicada", edital.id, etapa_id)
-    assunto, corpo = aviso_app.texto(
-        recebem[0], edital=edital, etapa=etapa.get("name") or "Etapa", link=link
-    )
+    # Uma mensagem de cada texto: a da programação, e a de quem ficou sem entrevista (227).
+    exemplos = {p.situacao == aviso_app.SEM_ENTREVISTA: p for p in reversed(recebem)}
+    mensagens = [
+        (
+            exemplos[sem_entrevista],
+            *aviso_app.texto(
+                exemplos[sem_entrevista],
+                edital=edital,
+                etapa=etapa.get("name") or "Etapa",
+                link=link,
+            ),
+        )
+        for sem_entrevista in sorted(exemplos)
+    ]
     contexto = {
         "edital": edital,
         "processo": edital.processo,
@@ -1361,8 +1374,7 @@ def avisar_avaliadores(request, edital_id, etapa_id):
         "erro": erro,
         "recebem": recebem,
         "fora": [p for p in pessoas if p.fora],
-        "assunto": assunto,
-        "corpo": corpo,
+        "mensagens": mensagens,
         "assinatura": aviso_app.assinatura_do_alcance(recebem),
         "chave_idempotencia": f"ui-{uuid4().hex}",
     }

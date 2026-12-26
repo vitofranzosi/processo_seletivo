@@ -624,7 +624,9 @@ remover o antigo e corrigir o nome.
   leva nome, protocolo, CPF, contato nem modalidade de candidato, nem o endereço da sala. Só sai por
   gesto, depois de uma confirmação que mostra quem recebe, quem fica fora e o texto; publicar a agenda,
   distribuir ou remarcar não a dispara. As regras de conteúdo, de quem recebe e de quando a programação
-  mudou são da `179` (FR-8220 a FR-8228), e o envio é o mesmo despacho da `066`.
+  mudou são da `179` (FR-8220 a FR-8228), e o envio é o mesmo despacho da `066`. **Precisada em
+  26/12/2026 pela `227` (FR-12920):** a mudança pode ser a pessoa ficar sem entrevista nenhuma, ainda que
+  por ter saído da Etapa. Quem já tinha sido avisado recebe, uma vez, só essa notícia, sem o link.
 
   **A décima terceira não é comunicação com candidato, e é isso que a delimita.** O destinatário é
   quem a pediu, integrante da equipe na entrada institucional, e não se escolhe: não há campo de
