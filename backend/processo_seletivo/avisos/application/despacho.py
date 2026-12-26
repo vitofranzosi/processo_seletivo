@@ -474,6 +474,9 @@ def _gerar_os_lembretes(resumo):
     try:
         resumo.lembretes, falhas = lembretes.gerar(agora=timezone.now(), autor=_Despacho)
         resumo.com_erro += falhas
+        # Uma pessoa com dado estranho não é falha da rotina; várias, e nenhuma com lembrete, é. Sem
+        # isto nenhum aviso nascia, a fila ficava vazia, e o diagnóstico dizia que estava tudo bem.
+        resumo.falha_nos_lembretes = falhas > 1 and not resumo.lembretes
     except Exception as erro:  # noqa: BLE001 — os outros avisos saem do mesmo jeito
         # Só o tipo: a mensagem de um erro de dado traz o dado.
         logger.error("Os lembretes da convocação não foram gerados: %s.", type(erro).__name__)

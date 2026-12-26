@@ -419,6 +419,19 @@ def test_o_erro_na_releitura_de_um_nao_para_os_outros(chamada, fx, correio, capl
     assert lida.situacao == ATENCAO and lida.evidencia.startswith("1 avisos pendentes")
 
 
+def test_a_geracao_que_falha_para_todos_e_falha_da_rotina(tres, monkeypatch):
+    """Nenhum aviso nascia, a fila ficava vazia, e a rotina dizia "sucesso"."""
+
+    def quebrar(_):
+        raise ValueError("dado inesperado")
+
+    monkeypatch.setattr(lembretes, "faltas_da", quebrar)
+
+    resumo = rodar()
+
+    assert (resumo.lembretes, resumo.com_erro, resumo.falha_nos_lembretes) == (0, 3, True)
+
+
 def test_os_que_dao_erro_nao_tomam_o_lugar_dos_outros(tres, correio):
     """Sessenta avisos quebrados ocupavam o limite do minuto, e nenhum outro saía por um dia."""
     with em(HORA):

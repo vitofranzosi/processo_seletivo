@@ -217,7 +217,17 @@ põe `AVISOS_AOS_CANDIDATOS=false`. **O e-mail do resultado da convocação (156
 `AVISOS_DE_DESFECHO`, que só vale com a geral ligada: ligada em desenvolvimento e teste, desligada em
 produção à espera das pendências institucionais da `156`. **O destinatário de um aviso pode não ser um
 candidato** (179, 225): no da programação de quem avalia, `DestinatarioDoAviso.inscricao` é nulo e vem o
-`membro`; leitor novo que não filtre a origem precisa tratar os dois.
+`membro`; leitor novo que não filtre a origem precisa tratar os dois. **O lembrete da convocação (213) é o
+único e-mail sem gesto humano**: o próprio `despachar_avisos` o gera, às 9h do segundo dia antes do
+vencimento. O link dos e-mails sem requisição sai do primeiro nome **público** de `DJANGO_ALLOWED_HOSTS`, e
+produção recusa subir com os avisos ligados e nenhum nome público.
+
+**Rota nova da gestão com `edital_id`, `processo_id` ou `retificacao_id` nasce fechada a quem não lê o não
+publicado (112).** Quem decide é um middleware, `interface/porta_do_nao_publicado.py`, antes da view: sem
+`rascunho:ler`, o Edital nunca publicado responde 404, igual ao inexistente. Para a comissão ou o auditor
+abrirem a rota antes da publicação, o nome dela entra em `BASTA_A_EXISTENCIA`. A porta só lê o caminho: rota
+que receba o Edital por query ou formulário chama `exigir_a_leitura` por si. Teste que abre rascunho com
+auditor, julgador ou ninguém recebe 403 ou 404: troque a identidade, não a regra.
 
 **Os comunicados do Edital (192) e a suspensão e a retomada das inscrições (194) estão ligados em
 todo ambiente, produção inclusive, desde a liberação de 17/12/2026.** As chaves
