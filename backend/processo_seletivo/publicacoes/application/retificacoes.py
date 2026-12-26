@@ -259,6 +259,28 @@ def _apply_declared_changes(edital, base, changes, *, vigencia=None):
     return content
 
 
+def conferir_alteracoes(edital, base, changes, *, vigencia=None, now=None):
+    """Tudo o que criar e editar recusam pelo conteúdo do ato, sem gravar nada (123, FR-3940).
+
+    **Uma porta só para os três**: a criação, a edição e "Ver o que vai mudar". A tela diz o que a
+    criação diria porque é a mesma função, e a guarda que alguém acrescentar vale nas duas. Devolve
+    o conteúdo da base e as Alterações como vão ser gravadas.
+    """
+    alteracoes = elevar_alteracoes(changes)
+    conteudo = conteudo_base(base)
+    _apply_declared_changes(edital, conteudo, alteracoes, vigencia=vigencia)
+    com_precondicao = [
+        {**alteracao, "expectedPreviousHash": precondicao}
+        for alteracao, precondicao in zip(
+            alteracoes, derive_preconditions(conteudo, alteracoes), strict=True
+        )
+    ]
+    _reject_changes_before_the_base(
+        edital, base, com_precondicao, vigencia, now=now or timezone.now()
+    )
+    return conteudo, alteracoes
+
+
 def _recusar_troca_pelo_objeto_inteiro(base, content):
     """O campo que não se retifica não muda nem pela substituição do objeto que o contém (RC-130).
 
@@ -1002,13 +1024,10 @@ def create_retification(*, actor, edital_id, data, idempotency_key, correlation_
             created_by=actor.subject,
             created_at=now,
         )
-        alteracoes = elevar_alteracoes(data["changes"])
-        conteudo = conteudo_base(base)
-        _apply_declared_changes(edital, conteudo, alteracoes, vigencia=data.get("effectiveAt"))
-        _replace_changes(retificacao, alteracoes, conteudo)
-        _reject_changes_before_the_base(
-            edital, base, _changes_payload(retificacao), retificacao.effective_at, now=now
+        conteudo, alteracoes = conferir_alteracoes(
+            edital, base, data["changes"], vigencia=data.get("effectiveAt"), now=now
         )
+        _replace_changes(retificacao, alteracoes, conteudo)
         record_event(
             actor=actor,
             permission="retificacao:elaborar",
@@ -1043,9 +1062,9 @@ def edit_retification(*, actor, retificacao_id, expected_revision, data, correla
                 )
             except VersaoConsolidada.DoesNotExist as exc:
                 raise DomainError("not_found", "Recurso não encontrado.", 404) from exc
-        alteracoes = elevar_alteracoes(data["changes"])
-        conteudo = conteudo_base(base)
-        _apply_declared_changes(item.edital, conteudo, alteracoes, vigencia=data.get("effectiveAt"))
+        conteudo, alteracoes = conferir_alteracoes(
+            item.edital, base, data["changes"], vigencia=data.get("effectiveAt"), now=now
+        )
         compare_and_swap(
             Retificacao.objects,
             pk=item.pk,
@@ -1056,9 +1075,6 @@ def edit_retification(*, actor, retificacao_id, expected_revision, data, correla
         )
         _replace_changes(item, alteracoes, conteudo)
         item.refresh_from_db()
-        _reject_changes_before_the_base(
-            item.edital, base, _changes_payload(item), item.effective_at, now=now
-        )
         # **A edição entra na trilha** (103, D-006, FR-2723). Mudar o conteúdo normativo de um ato
         # em preparação é operação sensível (Princípio III), e até a 103 ela não deixava rastro: a
         # trilha dizia quem criou e quem submeteu, e não quem compôs o que foi submetido. A
@@ -1322,6 +1338,7 @@ def _assert_well_formed(content, contexto, topologia, situacoes=None):
             "blocking_findings",
             f"{contexto} possui erros impeditivos: " + "; ".join(item.message for item in errors),
             422,
+            achados=tuple(errors),
         )
 
 

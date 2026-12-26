@@ -8,10 +8,10 @@ oitenta linhas de marcação em cada uma seria pedir que as sete divergissem.
 agora é composta de duas partes — a categoria e o nome. Sem o atributo, "Remover Modalidade
 AC — DOC-INFO?" viria com o espaçamento da marcação dentro da frase.
 {% endcomment %}
-<fieldset class="linha{% if grupo.aninhado %} aninhada{% endif %}" data-linha data-nome="{{ grupo.titulo }}" id="cartao-{{ grupo.referencia }}">
+<fieldset class="linha{% if grupo.aninhado %} aninhada{% endif %}" data-linha data-nome="{{ grupo.titulo }}" id="cartao-{{ grupo.referencia }}"{% if grupo.na_proposta %} data-na-proposta{% endif %}>
   <legend data-rotulo="{{ grupo.titulo }}">
     {% if grupo.tipo and grupo.tipo != grupo.nome %}<span class="categoria">{{ grupo.tipo }}</span>{% endif %}
-    <span class="nome">{{ grupo.nome }}</span>
+    <span class="nome">{{ grupo.nome }}</span>{% if grupo.na_proposta %} <span class="na-proposta">na proposta</span>{% endif %}
   </legend>
   <div class="campos">
     {% comment %}

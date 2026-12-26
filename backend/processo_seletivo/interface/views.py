@@ -231,6 +231,7 @@ from processo_seletivo.interface import (
     quadro_da_convocacao,
     relatorio_do_edital,
     revisao,
+    versao_base,
 )
 from processo_seletivo.interface import agenda as agenda_dos_editais
 from processo_seletivo.interface import aplicacao as aplicacao_ui
@@ -273,6 +274,7 @@ from processo_seletivo.publicacoes.application.retificacoes import (
     advertencias_do_ato,
     advertencias_do_vigente,
     alteracoes_declaradas,
+    conferir_alteracoes,
     conteudo_base,
     edit_retification,
 )
@@ -5255,7 +5257,8 @@ def _executar(ato, request, ator, edital):
     return ato.command(**argumentos)
 
 
-def _versao_vigente(edital):
+def _ultima_versao_publicada(edital):
+    """A base da composição: a de maior início de vigência, **mesmo que ainda não vigore** (123)."""
     return (
         VersaoConsolidada.objects.filter(edital=edital)
         .order_by("-valid_from", "-materialized_at")
@@ -5274,7 +5277,7 @@ def _base_da_composicao(edital, dados):
     volta a ela; quem publicou no intervalo é tratado pelas precondições da elaboração.
     """
     if dados is None:
-        return _versao_vigente(edital)
+        return _ultima_versao_publicada(edital)
     # No POST a versão é obrigatória, e não opcional com queda para a vigente: um formulário
     # antigo que não a envie resolveria as referências contra outro conteúdo, que é o defeito
     # que esta função existe para impedir.
@@ -5283,24 +5286,6 @@ def _base_da_composicao(edital, dados):
     except ValueError:
         return None
     return VersaoConsolidada.objects.filter(edital=edital, pk=declarada).first()
-
-
-def _recusar_mudanca_de_regime(edital, projecao, alteracoes):
-    """As recusas de `retificacoes.py` que quem confere precisa saber antes de justificar: a do
-    regime da Etapa (185) e a da regra de validade depois do início (187, D-009, T058).
-
-    As duas são as mesmas da gravação, sobre o conteúdo que as alterações produziriam. A da validade
-    lê o instante de agora, como a criação: a publicação confere de novo, no instante em que passa a
-    valer.
-    """
-    from processo_seletivo.publicacoes.application.retificacoes import (
-        _recusar_mudanca_da_validade,
-        _recusar_mudanca_de_regime_com_ato_dependente,
-    )
-
-    proposto, _ = apply_changes(projecao, alteracoes, publication_id="conferencia")
-    _recusar_mudanca_de_regime_com_ato_dependente(edital, projecao, proposto)
-    _recusar_mudanca_da_validade(edital, projecao, proposto)
 
 
 @require_http_methods(["GET", "POST"])
@@ -5343,7 +5328,7 @@ def retificar(request, edital_id):
     # está, e a leitura pública continua literal (T-002).
     projecao = conteudo_base(base)
 
-    def gravar(todas, calculados):
+    def gravar(alteracoes, calculados):
         nova, _ = criar_retificacao_com_gestos(
             gestos=[gesto_na_retificacao.registro(c) for c in calculados],
             actor=ator,
@@ -5351,7 +5336,7 @@ def retificar(request, edital_id):
             data={
                 "baseSnapshotId": base.id,
                 "justification": (request.POST.get("justificativa") or "").strip(),
-                "changes": todas,
+                "changes": alteracoes,
                 **_vigencia(request.POST),
             },
             idempotency_key=request.POST.get("chave_idempotencia", ""),
@@ -5364,7 +5349,23 @@ def retificar(request, edital_id):
     return _compor_retificacao(request, ator, edital, base, projecao, dados, gravar)
 
 
-def _compor_retificacao(request, ator, edital, base, projecao, dados, gravar, edicao=None):
+def _impeditivos_do_ato(recusa, grupos):
+    """Cada achado da recusa, com a âncora do cartão em que ele se corrige (123, FR-3941, FR-3942).
+
+    A recusa de uma guarda não traz achados: ela é uma frase só, sem cartão que se possa apontar.
+    """
+    return [
+        {
+            "mensagem": achado.message,
+            "destino": retificacao_ui.ancora_do_caminho(grupos, achado.path),
+        }
+        for achado in recusa.achados
+    ] or [{"mensagem": recusa.detail, "destino": None}]
+
+
+def _compor_retificacao(
+    request, ator, edital, base, projecao, dados, gravar, edicao=None, ato_inteiro=None
+):
     """O formulário de Retificar, para criar ou para editar (103, R-005).
 
     **Um miolo, duas portas.** A criação parte do conteúdo vigente e grava uma Retificação nova; a
@@ -5373,10 +5374,18 @@ def _compor_retificacao(request, ator, edital, base, projecao, dados, gravar, ed
     conferir, recusar — é o mesmo, e é por isso que mora aqui uma vez: uma segunda cópia deste
     formulário divergiria na primeira correção.
 
-    `gravar(todas, calculados)` é o que a confirmação faz, e devolve o redirecionamento. `edicao` é
+    `gravar(ato, calculados)` é o que a confirmação faz, e devolve o redirecionamento. `edicao` é
     `None` na criação; na edição, o que a tela precisa dizer da Retificação que está sendo editada.
+
+    `ato_inteiro(todas)` são as Alterações que a confirmação deixaria no ato: na criação, as desta
+    tela; na edição, a fusão delas com o que a Retificação já declara. É delas que saem a marca "na
+    proposta" e a conferência dos impeditivos (123).
     """
+    ato_inteiro = ato_inteiro or (lambda todas: todas)
     erros, resumo = [], []
+    # O ato como a confirmação o deixaria, ou `None` enquanto não se pôde calculá-lo; e a recusa que
+    # o conteúdo dele teria.
+    ato, recusa = ato_inteiro([]) if dados is None and edicao else None, None
     # Os gestos de "aplicar a todos" declarados na tela (051, R-011). Lidos **antes** de tudo o que
     # pode recusar o envio: uma recusa não pode apagar da tela o gesto que a pessoa declarou. **Não
     # na edição** (103, D-008, FR-2724): o gesto é registrado como ato próprio ao criar, e
@@ -5421,11 +5430,7 @@ def _compor_retificacao(request, ator, edital, base, projecao, dados, gravar, ed
                 todas = alteracoes + [
                     alteracao for calculado in calculados for alteracao in calculado.alteracoes
                 ]
-                # **A mudança de regime da Etapa é recusada já na conferência** (185, FR-8713): a
-                # recusa da gravação é a mesma, mas quem confere precisa saber antes de escrever a
-                # justificativa — e não ao clicar em "Criar Retificação".
-                if todas:
-                    _recusar_mudanca_de_regime(edital, projecao, todas)
+                ato = ato_inteiro(todas)
                 # Na edição, nenhuma diferença é legítimo: a pessoa pode estar só corrigindo a
                 # justificativa ou desfazendo uma remoção. Se o ato inteiro ficar vazio, quem diz é
                 # a gravação, depois da fusão (103, FR-2718).
@@ -5452,11 +5457,21 @@ def _compor_retificacao(request, ator, edital, base, projecao, dados, gravar, ed
                             "conteúdo para ter efeito."
                         )
                     else:
-                        return gravar(todas, calculados)
+                        return gravar(ato, calculados)
+                elif ato:
+                    # O que "Criar" recusaria, dito já aqui (123, FR-3940): antes, a pessoa só
+                    # descobria depois de escrever a justificativa.
+                    vigencia = _vigencia(request.POST).get("effectiveAt")
+                    try:
+                        conferir_alteracoes(edital, base, ato, vigencia=vigencia)
+                    except DomainError as exc:
+                        recusa = exc
             except ValueError as exc:
                 erros.append(str(exc))
             except DomainError as exc:
                 erros.append(exc.detail)
+                # Recusado ao confirmar, a tela volta com o caminho até cada achado.
+                recusa = exc if exc.achados else None
         # **As consequências só para a tela que volta**, e nunca antes de criar: quem confirmou foi
         # redirecionado, e ler ordens e divulgações para ele seria trabalho que ninguém lê (FR-941).
         # O proposto já traz as Alterações digitadas; basta somar as dos gestos. E conteúdo que nem
@@ -5481,15 +5496,24 @@ def _compor_retificacao(request, ator, edital, base, projecao, dados, gravar, ed
     if ator.can("retificacao:elaborar") and edicao is None:
         gesto_na_retificacao.anotar_botoes(grupos, projecao)
     blocos = gesto_na_retificacao.blocos(calculados, projecao)
+    if ato is not None:
+        estado_da_proposta = retificacao_ui.marcar_na_proposta(grupos, ato)
+    elif dados:
+        # Sem proposta calculada, qualquer marca seria palpite (123, D-008).
+        estado_da_proposta = "Proposta não conferida: veja a recusa no alto"
+    else:
+        estado_da_proposta = "Proposta ainda não conferida"
+    for item in resumo:
+        item["destino"] = retificacao_ui.ancora_do_caminho(grupos, item["caminho"])
     return render(
         request,
         "interface/retificar.html",
         {
             "edital": edital,
             "base": base,
-            # A base que ainda não vigora (225, FR-12731): "vigente hoje" seria falso, e a vigência
-            # imediata será recusada na publicação. Quem compõe precisa saber antes.
-            "vigora_a_partir_de": base.valid_from if base.valid_from > timezone.now() else None,
+            "versao_base": versao_base.descrever(base),
+            "estado_da_proposta": estado_da_proposta,
+            "impeditivos": _impeditivos_do_ato(recusa, grupos) if recusa else [],
             "grupos": grupos,
             # As mesmas linhas, divididas nas seções que a tela desenha e que o índice do topo
             # alcança. `grupos` continua servindo a leitura de quem não pode elaborar, que é uma
@@ -5655,8 +5679,7 @@ def retificacao_editar(request, retificacao_id):
         if str(indice).isdigit()
     }
 
-    def gravar(todas, calculados):
-        fundidas, _ = fundir(projecao_da_base, existentes, todas, desfeitas=desfeitas)
+    def gravar(fundidas, calculados):
         if not fundidas:
             raise ValueError(
                 "Com esta edição a Retificação não mudaria conteúdo nenhum do Edital. Desfaça "
@@ -5707,7 +5730,17 @@ def retificacao_editar(request, retificacao_id):
         ],
     }
     return _compor_retificacao(
-        request, ator, item.edital, base, proposto, dados, gravar, edicao=edicao
+        request,
+        ator,
+        item.edital,
+        base,
+        proposto,
+        dados,
+        gravar,
+        edicao=edicao,
+        ato_inteiro=lambda todas: fundir(projecao_da_base, existentes, todas, desfeitas=desfeitas)[
+            0
+        ],
     )
 
 
@@ -5728,6 +5761,7 @@ def retificacao_detalhe(request, retificacao_id):
             "retificacao": item,
             "edital": item.edital,
             "alteracoes": _alteracoes_legiveis(item),
+            "versao_base": versao_base.descrever(item.base_snapshot),
             "ofertas": ofertas,
             "proximo_passo": atos_retificacao.proximo_passo(item, ator, ofertas),
             "pode_editar": atos_retificacao.pode_editar(item, ator),
@@ -6054,6 +6088,7 @@ def praticar_ato_retificacao(request, retificacao_id, acao):
         "edital": item.edital,
         "ato": ato,
         "alteracoes": _alteracoes_legiveis(item),
+        "versao_base": versao_base.descrever(item.base_snapshot),
         "impedimento": impedimento,
         "recusa_certa": bool(impedimento),
         # A passagem de bastão dita antes do ato (103, FR-2728), e a segregação que o ato vai
