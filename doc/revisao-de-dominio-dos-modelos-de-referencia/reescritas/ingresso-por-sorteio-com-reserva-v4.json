@@ -1,0 +1,140 @@
+[
+  {
+    "elemento": "stages/id=dff49630-57a0-4858-a599-f2cf1273fff3/order",
+    "de": 1,
+    "valor": 3,
+    "motivo": "a retirada só vale antes da Etapa que o corte governa (164, FR-7027); mandada pelo usuário em 26/12/2026 (decisão 17)"
+  },
+  {
+    "elemento": "stages/id=22aa7288-1162-4b0a-b20c-639ef1482233/order",
+    "de": 2,
+    "valor": 1,
+    "motivo": "a retirada só vale antes da Etapa que o corte governa (164, FR-7027); mandada pelo usuário em 26/12/2026 (decisão 17)"
+  },
+  {
+    "elemento": "stages/id=41608730-1b8c-48a1-bdcd-224d5822c129/order",
+    "de": 3,
+    "valor": 2,
+    "motivo": "a retirada só vale antes da Etapa que o corte governa (164, FR-7027); mandada pelo usuário em 26/12/2026 (decisão 17)"
+  },
+  {
+    "elemento": "schedule/id=4ce7dcfc-ae7d-45da-ab17-3286c8fa7b3a/order",
+    "de": 11,
+    "valor": 8,
+    "motivo": "o Cronograma acompanha a ordem das Etapas"
+  },
+  {
+    "elemento": "schedule/id=4ce7dcfc-ae7d-45da-ab17-3286c8fa7b3a/startAt",
+    "de": "2027-06-11T03:00:00+00:00",
+    "valor": "2027-05-14T03:00:00+00:00",
+    "motivo": "o Cronograma acompanha a ordem das Etapas"
+  },
+  {
+    "elemento": "schedule/id=188e2223-bb64-4c5b-9e2f-13b2207ebcd6/order",
+    "de": 12,
+    "valor": 9,
+    "motivo": "o Cronograma acompanha a ordem das Etapas"
+  },
+  {
+    "elemento": "schedule/id=188e2223-bb64-4c5b-9e2f-13b2207ebcd6/startAt",
+    "de": "2027-06-14T03:00:00+00:00",
+    "valor": "2027-05-17T03:00:00+00:00",
+    "motivo": "o Cronograma acompanha a ordem das Etapas"
+  },
+  {
+    "elemento": "schedule/id=188e2223-bb64-4c5b-9e2f-13b2207ebcd6/endAt",
+    "de": "2027-07-02T02:59:00+00:00",
+    "valor": "2027-06-04T02:59:00+00:00",
+    "motivo": "o Cronograma acompanha a ordem das Etapas"
+  },
+  {
+    "elemento": "schedule/id=80a7d787-c3b4-4801-83b0-f54fb66e2a77/order",
+    "de": 13,
+    "valor": 10,
+    "motivo": "o Cronograma acompanha a ordem das Etapas"
+  },
+  {
+    "elemento": "schedule/id=80a7d787-c3b4-4801-83b0-f54fb66e2a77/startAt",
+    "de": "2027-07-02T03:00:00+00:00",
+    "valor": "2027-06-04T03:00:00+00:00",
+    "motivo": "o Cronograma acompanha a ordem das Etapas"
+  },
+  {
+    "elemento": "schedule/id=0b5b74d1-3144-435c-b23f-cb73f9d17cfe/order",
+    "de": 14,
+    "valor": 11,
+    "motivo": "o Cronograma acompanha a ordem das Etapas"
+  },
+  {
+    "elemento": "schedule/id=0b5b74d1-3144-435c-b23f-cb73f9d17cfe/startAt",
+    "de": "2027-07-02T03:00:00+00:00",
+    "valor": "2027-06-04T03:00:00+00:00",
+    "motivo": "o Cronograma acompanha a ordem das Etapas"
+  },
+  {
+    "elemento": "schedule/id=0b5b74d1-3144-435c-b23f-cb73f9d17cfe/endAt",
+    "de": "2027-07-06T02:59:00+00:00",
+    "valor": "2027-06-08T02:59:00+00:00",
+    "motivo": "o Cronograma acompanha a ordem das Etapas"
+  },
+  {
+    "elemento": "schedule/id=a79dabbb-1f72-44f3-a493-a24f8b805461/order",
+    "de": 15,
+    "valor": 12,
+    "motivo": "o Cronograma acompanha a ordem das Etapas"
+  },
+  {
+    "elemento": "schedule/id=a79dabbb-1f72-44f3-a493-a24f8b805461/startAt",
+    "de": "2027-07-12T03:00:00+00:00",
+    "valor": "2027-06-14T03:00:00+00:00",
+    "motivo": "o Cronograma acompanha a ordem das Etapas"
+  },
+  {
+    "elemento": "schedule/id=f8b896f4-0f66-4c2a-96d1-4a401d424059/order",
+    "de": 8,
+    "valor": 13,
+    "motivo": "o Cronograma acompanha a ordem das Etapas"
+  },
+  {
+    "elemento": "schedule/id=f8b896f4-0f66-4c2a-96d1-4a401d424059/startAt",
+    "de": "2027-06-07T03:00:00+00:00",
+    "valor": "2027-07-05T03:00:00+00:00",
+    "motivo": "o Cronograma acompanha a ordem das Etapas"
+  },
+  {
+    "elemento": "schedule/id=a3a2f3ac-14b2-410e-9685-232c5cc61c0a/order",
+    "de": 9,
+    "valor": 14,
+    "motivo": "o Cronograma acompanha a ordem das Etapas"
+  },
+  {
+    "elemento": "schedule/id=a3a2f3ac-14b2-410e-9685-232c5cc61c0a/startAt",
+    "de": "2027-06-07T03:00:00+00:00",
+    "valor": "2027-07-05T03:00:00+00:00",
+    "motivo": "o Cronograma acompanha a ordem das Etapas"
+  },
+  {
+    "elemento": "schedule/id=a3a2f3ac-14b2-410e-9685-232c5cc61c0a/endAt",
+    "de": "2027-06-10T02:59:00+00:00",
+    "valor": "2027-07-08T02:59:00+00:00",
+    "motivo": "o Cronograma acompanha a ordem das Etapas"
+  },
+  {
+    "elemento": "schedule/id=e971585b-e0fd-448a-aca5-20d1a70f72bc/order",
+    "de": 10,
+    "valor": 15,
+    "motivo": "o Cronograma acompanha a ordem das Etapas"
+  },
+  {
+    "elemento": "schedule/id=e971585b-e0fd-448a-aca5-20d1a70f72bc/startAt",
+    "de": "2027-06-11T03:00:00+00:00",
+    "valor": "2027-07-09T03:00:00+00:00",
+    "motivo": "o Cronograma acompanha a ordem das Etapas"
+  },
+  {
+    "elemento": "sections/key=verificacao-autodeclaracao/content",
+    "de": "será mantido como deferido na lista de Ampla Concorrência (AC).",
+    "para": "será mantido na lista de Ampla Concorrência (AC).",
+    "motivo": "a documentação só é analisada depois da verificação: ninguém está deferido ainda"
+  }
+]

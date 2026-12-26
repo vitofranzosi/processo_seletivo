@@ -153,6 +153,8 @@ def test_a_versao_anterior_fica_e_so_muda_o_que_o_registro_diz():
             "schedule",
             "documentRequirements",
             "sections",
+            # A ordem das Etapas dos dois modelos com reserva (versão 4, decisão 17 da 225).
+            *(("stages",) if modelo.chave in (SORTEIO_COM_RESERVA, TITULOS) else ()),
         }
         for velho, novo in zip(antes["profiles"], atual["profiles"], strict=True):
             assert {c for c in velho if velho[c] != novo[c]} <= {

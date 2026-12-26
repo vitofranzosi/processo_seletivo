@@ -134,6 +134,31 @@ _PROPOSTA_DE_24_12 = (
     "merge do PR que traz estas versões"
 )
 
+# **As versões de 26/12** põem a verificação da autodeclaração antes da análise documental nos dois
+# modelos de ingresso com reserva. A retirada da reserva só vale antes da Etapa que o corte governa
+# (164, FR-7027), e nas anteriores o indeferido continuava ocupando a vaga reservada que o texto diz
+# que ele perde. O usuário mandou lançar; **a ordem ainda não foi confirmada pelo Cefor**.
+_PROPOSTA_DE_26_12 = (
+    "Claude (agente), por ordem do usuário em 26/12/2026 (decisão 17 da spec 225); a ordem das "
+    "Etapas ainda não foi confirmada pelo Cefor"
+)
+_PAPEL_DE_26_12 = "revisão de domínio da ordem das Etapas e do Cronograma, com a prévia do derivado"
+_REGISTRO_DA_225 = f"{_REGISTROS}/verificacao-antes-da-analise.md"
+
+# O preço da ordem nova, dito a quem escolhe o modelo: antes do corte, a Etapa alcança a lista toda.
+_VERIFICACAO_DE_TODOS = (
+    "A verificação da autodeclaração vem antes da análise documental e alcança todos os inscritos "
+    "PPI e PcD, e não só os que estão no número de vagas. A agenda das entrevistas, de que depende "
+    "a publicação do resultado delas, só se publica com horário para todos."
+)
+_CONFERIDAS_EM_26_12 = (
+    (
+        "o indeferido na verificação continuava na lista reservada (aviso da 225)",
+        "resolvida por esta versão: a verificação vem antes da análise documental",
+    ),
+    ("a verificação alcança todos os inscritos PPI e PcD", "mudou: vem com a ordem nova"),
+)
+
 INGRESSO_POR_SORTEIO_SEM_RESERVA = ModeloDeReferencia(
     chave="ingresso-por-sorteio-sem-reserva",
     nome="Ingresso em curso por sorteio, sem reserva de vagas",
@@ -306,8 +331,8 @@ INGRESSO_POR_SORTEIO_COM_RESERVA = ModeloDeReferencia(
     finalidade=(
         "Oferta de vagas em especialização ou aperfeiçoamento, por polo, com reserva para pessoas "
         "com deficiência e para pretos, pardos e indígenas. A ordem sai de um sorteio público em "
-        "cada lista; depois vêm a análise documental dos sorteados, a verificação da condição de "
-        "pessoa com deficiência e a heteroidentificação, com resultado e recurso próprios."
+        "cada lista; depois vêm a heteroidentificação, com resultado e recurso próprios, a "
+        "verificação da condição de pessoa com deficiência e a análise documental dos sorteados."
     ),
     categoria="ESTUDANTES",
     edital_de_referencia="Edital 28/2026 do Cefor/Ifes",
@@ -322,11 +347,12 @@ INGRESSO_POR_SORTEIO_COM_RESERVA = ModeloDeReferencia(
         "referência não a declara, e quem conduz decide caso a caso.",
         "O comprovante de colação de grau, entregue até 30 dias depois do início do curso, fica só "
         "no texto.",
+        _VERIFICACAO_DE_TODOS,
     ),
     ancora="07e1f19f-91d8-426d-82d7-e3a863374fba",
     pergunta_da_ancora="Quando abrem as inscrições?",
     da_ancora="do início das inscrições",
-    atual=3,
+    atual=4,
     versoes=(
         VersaoDeReferencia(
             numero=1,
@@ -382,6 +408,26 @@ INGRESSO_POR_SORTEIO_COM_RESERVA = ModeloDeReferencia(
                 ("ampla concorrência sem lista com nome", _CONFIRMADA),
                 ("sequência de convocação não declarada", _CONFIRMADA),
                 ("comprovante de colação de grau depois do início", _CONFIRMADA),
+            ),
+        ),
+        VersaoDeReferencia(
+            numero=4,
+            lancada_em=date(2026, 12, 26),
+            resumo_do_conteudo="2c330b81ee76c81ce7ee6d81c9c3d3cc2111643d48c4cc455160f0bba45fc47c",
+            resumo_do_arquivo="f168b0a6a313bf6908869710d25883a09a64b5d052edbf58a4e0676d4dbbc28a",
+            revisao_de_dominio=RevisaoDeDominio(
+                quem=_PROPOSTA_DE_26_12,
+                papel=_PAPEL_DE_26_12,
+                quando=date(2026, 12, 26),
+                o_que=f"{_REGISTRO_DA_225} (VA-1)",
+            ),
+            conferencia=(
+                ("alistamento militar e documentos só de indígenas", _CONFIRMADA),
+                ("unanimidade da comissão de verificação", _CONFIRMADA),
+                ("ampla concorrência sem lista com nome", _CONFIRMADA),
+                ("sequência de convocação não declarada", _CONFIRMADA),
+                ("comprovante de colação de grau depois do início", _CONFIRMADA),
+                *_CONFERIDAS_EM_26_12,
             ),
         ),
     ),
@@ -502,7 +548,7 @@ INGRESSO_POR_TITULOS_COM_RESERVA = ModeloDeReferencia(
     finalidade=(
         "Oferta de vagas em especialização, por polo, em que os candidatos são classificados pela "
         "pontuação de um barema de títulos e experiência, com reserva para pessoas com deficiência "
-        "e para pretos, pardos e indígenas, análise documental e heteroidentificação."
+        "e para pretos, pardos e indígenas, heteroidentificação e análise documental."
     ),
     categoria="ESTUDANTES",
     edital_de_referencia="Edital 154/2025 do Cefor/Ifes",
@@ -515,11 +561,12 @@ INGRESSO_POR_TITULOS_COM_RESERVA = ModeloDeReferencia(
         "documento obrigatório da convocação.",
         "O comprovante de colação de grau, entregue até 30 dias depois do início do curso, fica só "
         "no texto.",
+        _VERIFICACAO_DE_TODOS,
     ),
     ancora="97c04eb0-9bcb-470a-b367-0ef5f68f5460",
     pergunta_da_ancora="Quando abrem as inscrições?",
     da_ancora="do início das inscrições",
-    atual=3,
+    atual=4,
     versoes=(
         VersaoDeReferencia(
             numero=1,
@@ -591,6 +638,31 @@ INGRESSO_POR_TITULOS_COM_RESERVA = ModeloDeReferencia(
                 ),
                 ("documentos com condição", _CONFIRMADA),
                 ("comprovante de colação de grau depois do início", _CONFIRMADA),
+            ),
+        ),
+        VersaoDeReferencia(
+            numero=4,
+            lancada_em=date(2026, 12, 26),
+            resumo_do_conteudo="1fa4066a3f0b863642a01c35491008aad543fd013a8d93f74abc895cc09f7c3f",
+            resumo_do_arquivo="bfa2ce45e935d055d8a27d2652b1a7b9225bb119f9360ae5b0630fe01f2b0662",
+            revisao_de_dominio=RevisaoDeDominio(
+                quem=_PROPOSTA_DE_26_12,
+                papel=_PAPEL_DE_26_12,
+                quando=date(2026, 12, 26),
+                o_que=f"{_REGISTRO_DA_225} (VA-2)",
+            ),
+            conferencia=(
+                (
+                    "reserva a professores da SECTI dentro de cada polo",
+                    "mudou: decisão do usuário de 21/12 — o quadro é o do público geral",
+                ),
+                (
+                    "quadro PcD acima do percentual publicado",
+                    "resolvida pela mesma decisão: 2 PcD em 36 vagas batem com os 5%",
+                ),
+                ("documentos com condição", _CONFIRMADA),
+                ("comprovante de colação de grau depois do início", _CONFIRMADA),
+                *_CONFERIDAS_EM_26_12,
             ),
         ),
     ),
