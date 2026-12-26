@@ -111,7 +111,7 @@ grupo é dito na prévia como será dito na página pública (FR-5728).
     </p>
     {% endif %}
     <p class="salvar">
-      <button type="submit" class="botao perigoso"{% if not escolha_da_autoridade.opcoes %} disabled{% endif %}>Publicar a {{ previa.titulo }} — {{ previa.escolhidas|length }} {{ previa.escolhidas|length|plural:"pessoa,pessoas" }}</button>
+      <button type="submit" class="botao"{% if not escolha_da_autoridade.opcoes %} disabled{% endif %}>Publicar a {{ previa.titulo }} — {{ previa.escolhidas|length }} {{ previa.escolhidas|length|plural:"pessoa,pessoas" }}</button>
     </p>
   </form>
   {% else %}

@@ -63,7 +63,7 @@ está feito, e o que o domínio impede agora. Esta tela não grava nada.
   <input type="hidden" name="autoridade" value="{{ autoridade.pk }}">
   {% endif %}
   <p class="salvar">
-    <button type="submit" class="botao perigoso">{{ verbo }}</button>
+    <button type="submit" class="botao">{{ verbo }}</button>
     <a href="{% url 'interface:marco' edital.id marco.id %}" class="acao">Cancelar e voltar</a>
   </p>
 </form>

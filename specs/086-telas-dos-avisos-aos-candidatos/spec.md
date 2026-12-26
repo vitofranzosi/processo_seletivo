@@ -245,7 +245,7 @@ botões das duas telas vêm no rodapé comum, com os mesmos rótulos, desenhos e
 
 - **FR-1951**: As ações que não se desfazem — "Enviar a N pessoas" na prévia e "Interromper o envio" no
   histórico e na conferência — MUST continuar com o rótulo, o desenho de perigo, o lugar e as frases que
-  as precedem; os reenvios, "Usar este modelo", "Atualizar a prévia", "Ver a mensagem de outra pessoa",
+  as precedem (enviar passou à cor comum em 26/12/2026, pela `225`, FR-12766); os reenvios, "Usar este modelo", "Atualizar a prévia", "Ver a mensagem de outra pessoa",
   "Avisar candidatos" e "Inativar"/"Reativar" MUST continuar com o desenho de antes. A frase de que o
   aviso não é o ato MUST continuar a primeira coisa depois do título, nos Avisos aos candidatos e na
   prévia (a decisão 001 da `066`).

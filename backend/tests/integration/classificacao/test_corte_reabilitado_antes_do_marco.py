@@ -1,8 +1,8 @@
 """A reabilitação de quem foi eliminado **antes da última** Etapa do marco, com o corte já emitido.
 
 Registro em `doc/achado-reabilitado-antes-do-marco-nao-alcanca-o-corte.md`. **Até a `225` este
-arquivo prendia o defeito**: o corte continuava em dia, contra a decisão 008 da `014`. Desde a FR-12763
-a pergunta do corte alcança também quem o ato excluiu, e os casos dizem isso.
+arquivo prendia o defeito**: o corte continuava em dia, contra a decisão 008 da `014`. Desde a
+FR-12763 a pergunta do corte alcança também quem o ato excluiu, e os casos dizem isso.
 
 O cenário de `tests/fixtures/corte.py` não serve: o marco dele enumera uma Etapa só, e nela quem é
 eliminado continua no universo do ato. Aqui o marco enumera **duas** — a *Análise documental*,

@@ -30,7 +30,7 @@ a entrevista ao vivo ainda vai ser dada às cegas. O alcance é a lista, lida ag
   <input type="hidden" name="chave_idempotencia" value="{{ chave_idempotencia }}">
   <input type="hidden" name="inscricoes" value="{% for inscricao in inscricoes %}{{ inscricao.id }} {% endfor %}">
   <p class="salvar">
-    <button type="submit" class="botao perigoso">Encaminhar {{ inscricoes|length }} inscriç{{ inscricoes|length|pluralize:"ão,ões" }} à entrevista ao vivo</button>
+    <button type="submit" class="botao">Encaminhar {{ inscricoes|length }} inscriç{{ inscricoes|length|pluralize:"ão,ões" }} à entrevista ao vivo</button>
     <a href="{% url 'interface:distribuicao' edital.id etapa.id %}" class="acao">Cancelar e voltar</a>
   </p>
 </form>

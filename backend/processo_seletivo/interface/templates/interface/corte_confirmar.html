@@ -90,7 +90,7 @@ mudou entre esta página e o clique é recusada sem emitir.
   {% endif %}
   <p><strong>Emitir é irreversível.</strong> O ato é imutável e define quem prossegue para a Etapa seguinte.</p>
   <p class="acoes">
-    <button type="submit" class="botao perigoso">{% if continuacao %}Emitir a faixa seguinte{% else %}{% nome_do_ato "corte" %}{% endif %}</button>
+    <button type="submit" class="botao">{% if continuacao %}Emitir a faixa seguinte{% else %}{% nome_do_ato "corte" %}{% endif %}</button>
     <a href="{{ destino }}" class="acao">Cancelar e voltar</a>
   </p>
 </form>

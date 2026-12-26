@@ -184,6 +184,9 @@ inventário só mostra a diferença de altura da trilha que saiu do conteúdo.
   Edital, com o desenho de perigo quando o ato interrompe, e "Encerrar a vigência" nas Autoridades —
   MUST continuar com o rótulo, o desenho, o lugar e as frases que as precedem; nenhuma MUST ganhar ou
   perder peso.
+  *Emendada em 26/12/2026 pela `225` (FR-12766): o vermelho passa a dizer só que o ato retira, cancela ou
+  encerra, e encerrar o Edital e o Processo passam a confirmar em vermelho, e os demais, na cor comum. O rótulo, o lugar e as frases ficam. A redação acima é a
+  anterior.*
 
 #### O que não pode piorar
 
