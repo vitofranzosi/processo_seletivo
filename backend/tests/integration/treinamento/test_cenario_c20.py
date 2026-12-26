@@ -136,6 +136,22 @@ def test_o_simulador_acusa_a_falta_e_o_dia_seguinte_a_resolve(c20, client):
     assert "Cabem todas as 20 pessoas. Sobram 12 horários." in corpo
 
 
+def test_quem_avalia_tem_email_sem_ter_papel(c20):
+    """O aviso da programação se exercita pela tela (179, T-020): os dois avaliadores têm conta com
+    e-mail de exemplo, sem senha e sem papel — o que fazem vem da comissão."""
+    from django.contrib.auth import get_user_model
+
+    from processo_seletivo.seguranca.application.acessos import vigentes
+
+    contas = get_user_model().objects.filter(username__in=(k.AVALIACAO_1, k.AVALIACAO_2))
+    assert sorted(conta.email for conta in contas) == [
+        "avaliacao1@treinamento.exemplo.test",
+        "avaliacao2@treinamento.exemplo.test",
+    ]
+    assert not any(conta.has_usable_password() for conta in contas)
+    assert not vigentes().filter(pessoa__in=contas).exists()
+
+
 def test_o_percurso_inteiro_e_a_restauracao(c20):
     """Configurar, preencher, publicar, despachar e remarcar; depois, verificar e restaurar."""
     edital, etapa_id = c20
