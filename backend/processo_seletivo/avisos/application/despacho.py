@@ -67,6 +67,9 @@ REVISAO_DA_FR_084_PELA_167 = "2026-11-14"
 #: A data da revisão que admite o aviso da convocação publicada (214, FR-11847).
 REVISAO_DA_FR_084_PELA_214 = "2026-12-23"
 
+#: A data da revisão que admite o aviso da programação a quem avalia (179, FR-8229).
+REVISAO_DA_FR_084_PELA_179 = "2026-12-26"
+
 #: A trava da execução, uma constante só: duas execuções do despacho nunca correm juntas.
 TRAVA_DO_DESPACHO = int.from_bytes(hashlib.sha256(b"avisos:despacho").digest()[:8], "big") >> 1
 
@@ -359,8 +362,11 @@ def _mensagem(destinatario, conexao):
     uma falha no meio da conversa.
     """
     aviso = destinatario.aviso
+    # Sem inscrição, o destinatário é quem avalia (179), e o texto dele já saiu com o nome.
     assunto, corpo = para_a_pessoa(
-        assunto=aviso.assunto, corpo=aviso.corpo, nome_do_candidato=destinatario.inscricao.nome
+        assunto=aviso.assunto,
+        corpo=aviso.corpo,
+        nome_do_candidato=destinatario.inscricao.nome if destinatario.inscricao_id else "",
     )
     remetente = settings.DEFAULT_FROM_EMAIL or None
     # **Um destinatário só, sem cópia e sem cópia oculta** (`FR-1271`): nenhum endereço é exposto a
@@ -484,6 +490,7 @@ __all__ = [
     "REVISAO_DA_FR_084_PELA_134",
     "REVISAO_DA_FR_084_PELA_156",
     "REVISAO_DA_FR_084_PELA_167",
+    "REVISAO_DA_FR_084_PELA_179",
     "REVISAO_DA_FR_084_PELA_214",
     "Resumo",
     "TRAVA_DO_DESPACHO",

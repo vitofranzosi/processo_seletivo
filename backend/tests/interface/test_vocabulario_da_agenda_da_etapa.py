@@ -34,6 +34,8 @@ DA_167 = [
     # incluem. Ela fala de quem avalia cada pessoa — e por isso não diz "avaliador", que leria a
     # banca como grupo de pessoas (a decisão da 167 que a 179 preserva).
     "_coerencia_da_agenda.html",
+    # E a confirmação do aviso da programação, com a mesma decisão.
+    "agenda_avisar_avaliadores.html",
 ]
 
 PROIBIDAS = [

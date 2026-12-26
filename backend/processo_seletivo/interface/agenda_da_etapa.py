@@ -58,6 +58,7 @@ from processo_seletivo.agendamento.domain.recusas import (
     fora_do_periodo_vigente,
     nao_participa_mais,
 )
+from processo_seletivo.avaliacoes.application import aviso_da_programacao as aviso_app
 from processo_seletivo.avaliacoes.application import programacao as programacao_app
 from processo_seletivo.avaliacoes.domain.previsao import avaliacoes_previstas
 from processo_seletivo.avisos.application.comando import envio_habilitado
@@ -1135,10 +1136,12 @@ def publicada(request, edital_id, etapa_id):
     # **Quem avalia, e se a distribuição cabe na agenda** (179, FR-8208, FR-8215, `D-007`): só aqui,
     # na gestão. A página pública e o documento do ato têm leitores próprios e não recebem nada
     # disso.
+    horarios = leitura.horarios_do_edital(edital)
     coerencia = programacao_app.coerencia(
         edital,
         etapa_id,
         previstas=avaliacoes_previstas(etapa),
+        horarios=horarios,
         participantes=participacao.participantes,
     )
     contexto = {
@@ -1149,6 +1152,10 @@ def publicada(request, edital_id, etapa_id):
         "agenda": agenda,
         "ato": ato,
         "coerencia": coerencia,
+        # Quem avalia já sabe da programação? (179, FR-8228)
+        "programacao": _resumo_da_programacao(
+            aviso_app.situacao(edital, etapa_id, horarios=horarios, conflitos=coerencia.conflitos)
+        ),
         "documentos": leitura.documentos_da_agenda(agenda),
         "veiculo_gps": ato.veiculo == nomes.VEICULO_GPS,
         "tem_documento": hasattr(ato, "documento"),
@@ -1270,7 +1277,102 @@ def _frase_do_anunciado(anunciado):
     quando = anunciado.outro.inicio.astimezone(zona())
     return (
         f"{anunciado.rotulo} passa a ter duas entrevistas às {quando:%H:%M} de {quando:%d/%m}. "
-        "Resolva na Distribuição; enquanto isso, a pendência fica na agenda publicada."
+        "Resolva na Distribuição; enquanto isso, a pendência fica na agenda publicada, e essa "
+        "pessoa não recebe o aviso da programação."
+    )
+
+
+def _resumo_da_programacao(pessoas):
+    """A linha da seção e o botão, da situação de cada pessoa (179, UX-974, UX-975)."""
+    quantas = {}
+    for pessoa in pessoas:
+        quantas[pessoa.situacao] = quantas.get(pessoa.situacao, 0) + 1
+    a_avisar = quantas.get(aviso_app.A_AVISAR, 0)
+    mudaram = quantas.get(aviso_app.MUDOU, 0)
+    partes = [
+        (a_avisar, "pronta para receber o aviso", "prontas para receber o aviso"),
+        (mudaram, "com mudança depois do aviso", "com mudança depois do aviso"),
+        (quantas.get(aviso_app.AVISO_NA_FILA, 0), "com aviso na fila", "com aviso na fila"),
+        (quantas.get(aviso_app.AVISADA, 0), "avisada", "avisadas"),
+        (quantas.get(aviso_app.NAO_SAIU, 0), "com aviso que não saiu", "com aviso que não saiu"),
+        (sum(p.fora for p in pessoas), "fora do aviso", "fora do aviso"),
+    ]
+    rotulo = "Avisar quem avalia" if a_avisar else "Avisar as mudanças"
+    return {
+        "pessoas": pessoas,
+        "linha": " · ".join(recusas_.plural(n, um, varios) for n, um, varios in partes if n),
+        "botao": f"{rotulo} ({a_avisar + mudaram})" if a_avisar + mudaram else "",
+        "a_resolver": any(p.fora or p.situacao == aviso_app.NAO_SAIU for p in pessoas),
+    }
+
+
+@require_http_methods(["GET", "POST"])
+def avisar_avaliadores(request, edital_id, etapa_id):
+    """Confirmar o aviso da programação a quem avalia: quem recebe, quem fica fora e o texto (179).
+
+    O GET não grava nada (FR-8222). O POST leva a assinatura do que a tela mostrou, e o comando a
+    confere sob a trava: se a distribuição ou a agenda mudou no meio, a tela volta com o de agora.
+    """
+    ator, edital, etapa = _porta(request, edital_id, etapa_id)
+    if ator is None:
+        return identidade.pedir_identificacao(request)
+    _agenda, _ato, desvio = _agenda_publicada(edital, etapa_id)
+    if desvio is not None:
+        return desvio
+    link = request.build_absolute_uri(reverse("interface:minha-etapa", args=[edital.id, etapa_id]))
+    erro = None
+    if request.method == "POST":
+        try:
+            quantos = aviso_app.avisar(
+                actor=ator,
+                edital=edital,
+                etapa_id=etapa_id,
+                assinatura=request.POST.get("assinatura", ""),
+                link=link,
+                idempotency_key=request.POST.get("chave_idempotencia", ""),
+                correlation_id=getattr(request, "correlation_id", ""),
+            )
+        except DomainError as recusa:
+            if recusa.status == 404:
+                raise _inexistente() from recusa
+            erro = recusa
+        else:
+            request.session[MENSAGEM] = {
+                "tipo": "sucesso",
+                "texto": f"{recusas_.plural(quantos, 'aviso posto', 'avisos postos')} na fila, "
+                "para quem avalia. O envio sai pelo despacho dos avisos.",
+            }
+            return redirect("interface:agenda-publicada", edital.id, etapa_id)
+    pessoas = aviso_app.situacao(edital, etapa_id)
+    recebem = [p for p in pessoas if p.recebe]
+    if not recebem or not envio_habilitado():
+        # Não há o que confirmar: a agenda publicada diz por quê, no lugar do botão.
+        if erro is not None:
+            request.session[MENSAGEM] = {"tipo": "erro", "texto": erro.detail}
+        return redirect("interface:agenda-publicada", edital.id, etapa_id)
+    assunto, corpo = aviso_app.texto(
+        recebem[0], edital=edital, etapa=etapa.get("name") or "Etapa", link=link
+    )
+    contexto = {
+        "edital": edital,
+        "processo": edital.processo,
+        "etapa": etapa,
+        "etapa_id": etapa_id,
+        "erro": erro,
+        "recebem": recebem,
+        "fora": [p for p in pessoas if p.fora],
+        "assunto": assunto,
+        "corpo": corpo,
+        "assinatura": aviso_app.assinatura_do_alcance(recebem),
+        "chave_idempotencia": f"ui-{uuid4().hex}",
+    }
+    return marcar_como_privada(
+        render(
+            request,
+            "interface/agenda_avisar_avaliadores.html",
+            contexto,
+            status=erro.status if erro is not None else 200,
+        )
     )
 
 
@@ -1400,7 +1502,10 @@ def cancelar(request, edital_id, etapa_id, inscricao_id):
 
 @require_http_methods(["POST"])
 def reenviar(request, edital_id, etapa_id):
-    """Reenviar o aviso de uma pessoa que não saiu (FR-7233): um aviso filho, o mesmo texto."""
+    """Reenviar o aviso de uma pessoa que não saiu (FR-7233): um aviso filho, o mesmo texto.
+
+    O de quem avalia (179, FR-8227) vem do mesmo botão, com o campo que diz de quem é.
+    """
     ator, edital, _etapa = _porta(request, edital_id, etapa_id)
     if ator is None:
         return identidade.pedir_identificacao(request)
@@ -1409,8 +1514,9 @@ def reenviar(request, edital_id, etapa_id):
         UUID(aviso_id)
     except ValueError:
         raise _inexistente() from None
+    gesto = aviso_app.reenviar if "de_quem_avalia" in request.POST else reenviar_app.reenviar
     try:
-        filho = reenviar_app.reenviar(
+        feito = gesto(
             actor=ator,
             edital=edital,
             etapa_id=etapa_id,
@@ -1423,10 +1529,10 @@ def reenviar(request, edital_id, etapa_id):
             raise _inexistente() from recusa
         request.session[MENSAGEM] = {"tipo": "erro", "texto": recusa.detail}
         return redirect("interface:agenda-publicada", edital.id, etapa_id)
-    destinatario = filho.destinatarios.select_related("inscricao").first()
-    pessoa = destinatario.inscricao if destinatario else None
-    request.session[MENSAGEM] = {
-        "tipo": "sucesso",
-        "texto": recusas_.reenviado((pessoa.nome or pessoa.protocolo) if pessoa else "a pessoa"),
-    }
+    if gesto is aviso_app.reenviar:
+        nome = feito
+    else:
+        pessoa = feito.destinatarios.select_related("inscricao").first().inscricao
+        nome = pessoa.nome or pessoa.protocolo
+    request.session[MENSAGEM] = {"tipo": "sucesso", "texto": recusas_.reenviado(nome)}
     return redirect("interface:agenda-publicada", edital.id, etapa_id)

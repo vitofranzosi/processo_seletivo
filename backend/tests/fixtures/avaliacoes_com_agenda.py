@@ -118,4 +118,16 @@ def por_sessao(edital, etapa):
     return sessoes
 
 
-__all__ = ["agenda", "atribuir", "bancas", "comissao", "inscrever", "por_sessao"]
+def conta(subject, *, nome="", email=None, ativa=True):
+    """A conta de acesso de um membro: é dela que sai o e-mail do aviso (179, FR-8226)."""
+    from django.contrib.auth import get_user_model
+
+    return get_user_model().objects.create(
+        username=subject,
+        first_name=nome or f"{subject.capitalize()} Lima",
+        email=f"{subject}@exemplo.test" if email is None else email,
+        is_active=ativa,
+    )
+
+
+__all__ = ["agenda", "atribuir", "bancas", "comissao", "conta", "inscrever", "por_sessao"]

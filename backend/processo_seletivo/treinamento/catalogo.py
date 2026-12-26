@@ -918,6 +918,7 @@ def montar_c20(m):
     inscricoes = m.inscrever(PARTICIPANTES_DO_C20, reservada=COTISTAS_DO_C20)
     m.encerrar_inscricoes(timezone.now())
     m.constituir_comissao(alocar_em=(ETAPA_PROVA, c.ETAPA_ENTREVISTA, ETAPA_DOCUMENTAL))
+    m.dar_email_a_quem_avalia()
     m.avaliar(ETAPA_PROVA, notas_de(inscricoes, NOTAS_DA_PROVA_DO_C20))
 
 

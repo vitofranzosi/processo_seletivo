@@ -33,6 +33,9 @@ CONVOCACAO = "CONVOCACAO"
 # **O aviso do resultado da convocação** (156, FR-6429), a sexta situação da `FR-084`: quem registra
 # o desfecho o pede, e ele diz só que há resultado. Cita o desfecho, pelo destinatário.
 DESFECHO = "DESFECHO"
+# **O aviso da programação a quem avalia** (179, FR-8220): o único cujo destinatário não é uma
+# inscrição, e sim um membro da comissão. Cita a Etapa, como o passo, e o texto é da pessoa.
+PROGRAMACAO = "PROGRAMACAO"
 ORIGENS = (
     RESULTADO,
     CHAMADA,
@@ -44,6 +47,7 @@ ORIGENS = (
     RETOMADA,
     CONVOCACAO,
     DESFECHO,
+    PROGRAMACAO,
 )
 #: A origem por extenso, para as frases que nomeiam onde uma variável tem valor.
 ORIGEM_POR_EXTENSO = {
@@ -57,6 +61,7 @@ ORIGEM_POR_EXTENSO = {
     RETOMADA: "retomada das inscrições",
     CONVOCACAO: "convocação publicada",
     DESFECHO: "resultado da convocação",
+    PROGRAMACAO: "programação de entrevistas",
 }
 #: A marca do modelo inicial do aviso do passo (171, FR-7320, T-005).
 CHAVE_DO_MODELO_DO_PASSO = PASSO
@@ -166,6 +171,8 @@ AVISO_DE_AGENDA_SEM_REENVIO = "aviso_de_agenda_sem_reenvio"
 AVISO_DE_CONVOCACAO_SEM_REENVIO = "aviso_de_convocacao_sem_reenvio"
 # 156: o texto é de uma pessoa e de um registro, como os três acima.
 AVISO_DE_DESFECHO_SEM_REENVIO = "aviso_de_desfecho_sem_reenvio"
+# 179: como o da agenda, reenvia-se na agenda publicada, pessoa a pessoa.
+AVISO_DE_PROGRAMACAO_SEM_REENVIO = "aviso_de_programacao_sem_reenvio"
 MODELO_NAO_ENCONTRADO = "modelo_de_aviso_nao_encontrado"
 MODELO_COM_NOME_REPETIDO = "modelo_de_aviso_com_nome_repetido"
 

@@ -43,6 +43,9 @@ from processo_seletivo.avaliacoes.application import ficha as ficha_app
 from processo_seletivo.avaliacoes.application import impedimento as impedimento_app
 from processo_seletivo.avaliacoes.application import mesa as mesa_app
 from processo_seletivo.avaliacoes.application import selectors as avaliacao_selectors
+from processo_seletivo.avaliacoes.application.aviso_da_programacao import (
+    ROTULOS_DA_TRILHA as ROTULOS_DA_PROGRAMACAO,
+)
 from processo_seletivo.avaliacoes.application.mesa import (
     BASE_DA_MESA,
     CONSULTAR_DOCUMENTO,
@@ -6571,6 +6574,7 @@ OPERACOES = {
     # recebido.
     **ROTULOS_DA_FORMALIZACAO,
     **ROTULOS_DA_AGENDA,
+    **ROTULOS_DA_PROGRAMACAO,
 }
 AGREGADOS = {
     "ProcessoSeletivo": "Processo Seletivo",

@@ -142,14 +142,29 @@ o POST confere, o conflito aparece na agenda publicada e na Distribuição, e so
 
 **Começa depois do merge do PR do Incremento 1**, numa branch nova a partir da `main` atualizada.
 
+**Implementado em 2026-12-26, na força-tarefa da `225`.** As tarefas abaixo estão como foram escritas em
+novembro; o que saiu diferente está na sessão de 26/12 das *Clarifications* da spec, e nas notas:
+
+- **T041**: a migration é `avisos/0010_origem_programacao`, e não a `0005`; o `M` é 98 e não muda.
+- **T042, T043**: só três leitores alcançam o destinatário sem inscrição — o despacho, a página do aviso
+  e a lista dele —; os demais filtram por origem de candidato. No lugar da guarda que listaria leitores,
+  os três têm teste de comportamento. A ordenação do despacho não mudou: há um destinatário por aviso.
+- **T044**: os dois avaliadores do C20 já existiam e já estavam alocados; ganharam conta com e-mail.
+- **T047, T050**: as telas da agenda dizem "quem avalia"; o botão é "Avisar quem avalia (N)".
+- **T051**: os testes da US5 estão no mesmo arquivo dos da US4, `test_aviso_da_programacao.py`.
+- **T052**: a frase de sucesso da remarcação não conta as programações mudadas: ela aparece na própria
+  agenda publicada, onde a seção "Quem avalia" já diz quantas são e traz o botão.
+- **T053**: é a décima quarta situação, e não a oitava, datada de 2026-12-26.
+- **T054**: as varreduras; a linha do `README.md` é da coordenação da `225`.
+
 ## Phase 7: Foundational do Incremento 2 (bloqueia US4 e US5)
 
-- [ ] T039 Testes do modelo em `backend/tests/integration/avisos/test_destinatario_membro.py`: `ck_destinatario_inscricao_ou_membro` (os dois, nenhum), `ck_destinatario_resumo_so_do_membro`, `uq_destinatario_membro`, as três constraints da origem `PROGRAMACAO`; as origens de hoje continuam aceitas; append-only nas três camadas (`save`, gatilho, privilégio) (data-model §3)
-- [ ] T040 Acrescentar `PROGRAMACAO` em `backend/processo_seletivo/avisos/domain/nomes.py` (`ORIGENS`, `ORIGEM_POR_EXTENSO`) e as mudanças de `backend/processo_seletivo/avisos/models.py` (data-model §3; research T-014) (FR-8227)
-- [ ] T041 Escrever `backend/processo_seletivo/avisos/migrations/0005_origem_programacao.py`; conferir aplicar e reverter; atualizar o guardião da contagem de migrations por app (`backend/tests/migrations/test_migrations.py`); conferir que `provisionar` continua com o mesmo `M` (69)
-- [ ] T042 Varrer os leitores de `destinatario.inscricao` em `backend/processo_seletivo/avisos/application/` e tratar o nulo ou filtrar `inscricao__isnull=False` em cada um; escrever a guarda `backend/tests/unit/avisos/test_leitores_do_destinatario.py`, no molde de `backend/tests/test_leitores_da_consequencia.py`, que lista os leitores e o que cada um faz com a origem nova (research T-015) (FR-8227)
-- [ ] T043 Em `backend/processo_seletivo/avisos/application/despacho.py`: `select_related` com `membro`, ordenação com `nulls_last`, `nome_do_candidato` vazio sem inscrição; testes em `backend/tests/integration/avisos/test_despacho_do_aviso_de_programacao.py` (despacha, retenta, respeita o limite por minuto, registra falha; as origens de hoje inalteradas na mesma fila) (FR-8227)
-- [ ] T044 Estender o cenário de treinamento C20 (`backend/processo_seletivo/treinamento/catalogo.py` e `construcao.py`) com a comissão da Entrevista: membros `treino.avaliacao.N` alocados à Etapa, cada um com conta (`User`, senha inutilizável, e-mail de exemplo), no molde da conta da Formalização do C16 e do C17, idempotente e resistente a duas cargas; os atores fora das sugestões da página de acesso; testes no arquivo da suíte de treinamento que já cobre o C20 (research T-020; Princípio VI)
+- [X] T039 Testes do modelo em `backend/tests/integration/avisos/test_destinatario_membro.py`: `ck_destinatario_inscricao_ou_membro` (os dois, nenhum), `ck_destinatario_resumo_so_do_membro`, `uq_destinatario_membro`, as três constraints da origem `PROGRAMACAO`; as origens de hoje continuam aceitas; append-only nas três camadas (`save`, gatilho, privilégio) (data-model §3)
+- [X] T040 Acrescentar `PROGRAMACAO` em `backend/processo_seletivo/avisos/domain/nomes.py` (`ORIGENS`, `ORIGEM_POR_EXTENSO`) e as mudanças de `backend/processo_seletivo/avisos/models.py` (data-model §3; research T-014) (FR-8227)
+- [X] T041 Escrever `backend/processo_seletivo/avisos/migrations/0005_origem_programacao.py`; conferir aplicar e reverter; atualizar o guardião da contagem de migrations por app (`backend/tests/migrations/test_migrations.py`); conferir que `provisionar` continua com o mesmo `M` (69)
+- [X] T042 Varrer os leitores de `destinatario.inscricao` em `backend/processo_seletivo/avisos/application/` e tratar o nulo ou filtrar `inscricao__isnull=False` em cada um; escrever a guarda `backend/tests/unit/avisos/test_leitores_do_destinatario.py`, no molde de `backend/tests/test_leitores_da_consequencia.py`, que lista os leitores e o que cada um faz com a origem nova (research T-015) (FR-8227)
+- [X] T043 Em `backend/processo_seletivo/avisos/application/despacho.py`: `select_related` com `membro`, ordenação com `nulls_last`, `nome_do_candidato` vazio sem inscrição; testes em `backend/tests/integration/avisos/test_despacho_do_aviso_de_programacao.py` (despacha, retenta, respeita o limite por minuto, registra falha; as origens de hoje inalteradas na mesma fila) (FR-8227)
+- [X] T044 Estender o cenário de treinamento C20 (`backend/processo_seletivo/treinamento/catalogo.py` e `construcao.py`) com a comissão da Entrevista: membros `treino.avaliacao.N` alocados à Etapa, cada um com conta (`User`, senha inutilizável, e-mail de exemplo), no molde da conta da Formalização do C16 e do C17, idempotente e resistente a duas cargas; os atores fora das sugestões da página de acesso; testes no arquivo da suíte de treinamento que já cobre o C20 (research T-020; Princípio VI)
 
 ---
 
@@ -162,15 +177,15 @@ cada uma com o link para a Programação (SC-2847, SC-2848).
 
 ### Tests for User Story 4
 
-- [ ] T045 [P] [US4] Testes puros da mensagem em `backend/tests/unit/avaliacoes/test_mensagem_da_programacao.py`: assunto e corpo do primeiro aviso e do "mudou"; Edital, Etapa, contagem, primeiro e último dia, bancas, link; sem nome, protocolo, CPF, e-mail ou telefone de candidato, Modalidade nem sala; rodapé comum (FR-8223, SC-2848)
-- [ ] T046 [P] [US4] Testes da aplicação em `backend/tests/integration/avaliacoes/test_aviso_da_programacao.py`: destinatários (conta com e-mail; sem conta; sem e-mail; suspensa; subject inventado); estados na ordem do data-model §4; o gesto cria um aviso por pessoa elegível, com o endereço congelado e o resumo; `alcance_mudou` sob a trava; habilitação desligada recusa; sem a permissão de gerir a comissão, recusa no servidor; trilha com contagem e identificadores, sem e-mail (FR-8220, FR-8221, FR-8226, FR-8227, FR-8230, FR-8232)
-- [ ] T047 [P] [US4] Testes de tela em `backend/tests/interface/test_avisar_os_avaliadores.py`: a seção Avaliadores nos estados de `contracts/telas.md` §4.2; o botão só com quem avisar, com a contagem; com a habilitação desligada, a frase no lugar do botão; a confirmação (§4.3) mostra alcance, quem fica fora e a mensagem, e não grava; o POST cria; reenvio do não entregue; 375 px; política de conteúdo (FR-8222, FR-8227, FR-8228, UX-975, SC-2850)
+- [X] T045 [P] [US4] Testes puros da mensagem em `backend/tests/unit/avaliacoes/test_mensagem_da_programacao.py`: assunto e corpo do primeiro aviso e do "mudou"; Edital, Etapa, contagem, primeiro e último dia, bancas, link; sem nome, protocolo, CPF, e-mail ou telefone de candidato, Modalidade nem sala; rodapé comum (FR-8223, SC-2848)
+- [X] T046 [P] [US4] Testes da aplicação em `backend/tests/integration/avaliacoes/test_aviso_da_programacao.py`: destinatários (conta com e-mail; sem conta; sem e-mail; suspensa; subject inventado); estados na ordem do data-model §4; o gesto cria um aviso por pessoa elegível, com o endereço congelado e o resumo; `alcance_mudou` sob a trava; habilitação desligada recusa; sem a permissão de gerir a comissão, recusa no servidor; trilha com contagem e identificadores, sem e-mail (FR-8220, FR-8221, FR-8226, FR-8227, FR-8230, FR-8232)
+- [X] T047 [P] [US4] Testes de tela em `backend/tests/interface/test_avisar_os_avaliadores.py`: a seção Avaliadores nos estados de `contracts/telas.md` §4.2; o botão só com quem avisar, com a contagem; com a habilitação desligada, a frase no lugar do botão; a confirmação (§4.3) mostra alcance, quem fica fora e a mensagem, e não grava; o POST cria; reenvio do não entregue; 375 px; política de conteúdo (FR-8222, FR-8227, FR-8228, UX-975, SC-2850)
 
 ### Implementation for User Story 4
 
-- [ ] T048 [P] [US4] Implementar `backend/processo_seletivo/avaliacoes/domain/mensagem_da_programacao.py` (research T-018) (FR-8223)
-- [ ] T049 [US4] Implementar `backend/processo_seletivo/avaliacoes/application/aviso_da_programacao.py`: destinatários (research T-016), `resumo` (T-017), estados por avaliador, a assinatura do alcance e `avisar_os_avaliadores(...)` dentro de `comando_de_comissao`, gravando `Aviso` + `DestinatarioDoAviso` (membro, endereço, resumo) e o evento da trilha (T-019) (FR-8220, FR-8221, FR-8224, FR-8226, FR-8228, FR-8232)
-- [ ] T050 [US4] Rota `interface:agenda-avisar-avaliadores` (GET confirmação, POST) em `backend/processo_seletivo/interface/urls.py` e `backend/processo_seletivo/interface/agenda_da_etapa.py`; template `backend/processo_seletivo/interface/templates/interface/agenda_avisar_avaliadores.html`; a seção Avaliadores com o gesto e o "Ver por avaliador" em `agenda_publicada.html`; o reenvio de não entregue em `agenda_da_etapa.reenviar`; a frase da remarcação ganha "e ela não recebe o aviso de programação" (FR-8220, FR-8222, FR-8227, FR-8228, UX-975)
+- [X] T048 [P] [US4] Implementar `backend/processo_seletivo/avaliacoes/domain/mensagem_da_programacao.py` (research T-018) (FR-8223)
+- [X] T049 [US4] Implementar `backend/processo_seletivo/avaliacoes/application/aviso_da_programacao.py`: destinatários (research T-016), `resumo` (T-017), estados por avaliador, a assinatura do alcance e `avisar_os_avaliadores(...)` dentro de `comando_de_comissao`, gravando `Aviso` + `DestinatarioDoAviso` (membro, endereço, resumo) e o evento da trilha (T-019) (FR-8220, FR-8221, FR-8224, FR-8226, FR-8228, FR-8232)
+- [X] T050 [US4] Rota `interface:agenda-avisar-avaliadores` (GET confirmação, POST) em `backend/processo_seletivo/interface/urls.py` e `backend/processo_seletivo/interface/agenda_da_etapa.py`; template `backend/processo_seletivo/interface/templates/interface/agenda_avisar_avaliadores.html`; a seção Avaliadores com o gesto e o "Ver por avaliador" em `agenda_publicada.html`; o reenvio de não entregue em `agenda_da_etapa.reenviar`; a frase da remarcação ganha "e ela não recebe o aviso de programação" (FR-8220, FR-8222, FR-8227, FR-8228, UX-975)
 
 **Checkpoint**: o primeiro aviso funciona de ponta a ponta, pela tela, com o C20.
 
@@ -183,15 +198,15 @@ cada uma com o link para a Programação (SC-2847, SC-2848).
 **Independent Test**: depois do aviso de seis, remarcar uma pessoa avaliada por Ana e Bruno; "Avisar
 as mudanças (2)"; duas mensagens, e nenhuma aos outros quatro.
 
-- [ ] T051 [P] [US5] Testes em `backend/tests/integration/avaliacoes/test_aviso_das_mudancas.py`: remarcação, inclusão distribuída, cancelamento e troca de avaliador marcam só os afetados; três mudanças, um aviso; mudança desfeita desfaz a marca; quem entrou em conflito fica fora, nomeado; repetir sem mudança cria zero (FR-8224, FR-8225, SC-2847)
-- [ ] T052 [US5] Em `backend/processo_seletivo/avaliacoes/application/aviso_da_programacao.py` e `agenda_publicada.html`: o rótulo "Avisar as mudanças (N)", a variante "Sua programação mudou em dd/mm" e o estado "Mudou depois do aviso de dd/mm"; a frase de sucesso da remarcação dizendo quantas programações de avaliadores mudaram, em `backend/processo_seletivo/interface/agenda_da_etapa.py` (FR-8224, FR-8225, UX-975)
+- [X] T051 [P] [US5] Testes em `backend/tests/integration/avaliacoes/test_aviso_das_mudancas.py`: remarcação, inclusão distribuída, cancelamento e troca de avaliador marcam só os afetados; três mudanças, um aviso; mudança desfeita desfaz a marca; quem entrou em conflito fica fora, nomeado; repetir sem mudança cria zero (FR-8224, FR-8225, SC-2847)
+- [X] T052 [US5] Em `backend/processo_seletivo/avaliacoes/application/aviso_da_programacao.py` e `agenda_publicada.html`: o rótulo "Avisar as mudanças (N)", a variante "Sua programação mudou em dd/mm" e o estado "Mudou depois do aviso de dd/mm"; a frase de sucesso da remarcação dizendo quantas programações de avaliadores mudaram, em `backend/processo_seletivo/interface/agenda_da_etapa.py` (FR-8224, FR-8225, UX-975)
 
 ---
 
 ## Phase 10: Fechamento do Incremento 2
 
-- [ ] T053 Revisar a FR-084 em `specs/010-area-do-candidato/spec.md` para oito situações, com a redação anterior preservada (texto em *Requisitos de outras features afetados* da spec); `REVISAO_DA_FR_084_PELA_179 = "2026-11-16"` em `backend/processo_seletivo/avisos/application/despacho.py`; o par "o aviso de programação ao avaliador (179)" em `backend/tests/test_situacoes_de_mensagem.py` (FR-8229, SC-2849)
-- [ ] T054 [P] Varreduras (vocabulário, acessibilidade, política de conteúdo, larguras, citações) e a linha da `179` no `README.md` (Incremento 2 implementado); a nota do `CLAUDE.md` sobre os avisos, se o despacho ganhar comportamento que alguém precise saber (SC-2850)
+- [X] T053 Revisar a FR-084 em `specs/010-area-do-candidato/spec.md` para oito situações, com a redação anterior preservada (texto em *Requisitos de outras features afetados* da spec); `REVISAO_DA_FR_084_PELA_179 = "2026-11-16"` em `backend/processo_seletivo/avisos/application/despacho.py`; o par "o aviso de programação ao avaliador (179)" em `backend/tests/test_situacoes_de_mensagem.py` (FR-8229, SC-2849)
+- [X] T054 [P] Varreduras (vocabulário, acessibilidade, política de conteúdo, larguras, citações) e a linha da `179` no `README.md` (Incremento 2 implementado); a nota do `CLAUDE.md` sobre os avisos, se o despacho ganhar comportamento que alguém precise saber (SC-2850)
 - [ ] T055 `make lint check` e a suíte inteira uma vez; quickstart do Incremento 2 pela tela, com o C20 e `despachar_avisos` à mão
 - [ ] T056 Abrir o PR do Incremento 2; o merge é do usuário
 

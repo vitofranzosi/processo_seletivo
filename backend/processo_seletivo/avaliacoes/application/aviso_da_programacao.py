@@ -1,0 +1,478 @@
+"""Avisar quem avalia da programação que tem, e depois só quem teve mudança (179, Incremento 2).
+
+```text
+a agenda publicada × as Atribuições       # a programação de cada pessoa, como na Mesa
+  ↓  o resumo dela, e o do último aviso
+a situação de cada uma                    # derivada: nada disto é coluna
+  ↓  o gesto da comissão, conferido sob a trava
+Aviso + DestinatarioDoAviso (membro)      # quem envia é o despacho da 066
+```
+
+**O gesto é a decisão humana que a `FR-084` da `010` exige** (FR-8220). Publicar, distribuir e
+remarcar não avisam ninguém daqui: a comissão termina os ajustes e avisa uma vez (`D-009`).
+
+**O estado, e não o histórico, decide quem recebe** (FR-8224). Compara-se o resumo de hoje com o que
+o último aviso levou: três remarcações dão uma mensagem, e a mudança desfeita não dá nenhuma.
+
+**A conta é a do identificador do membro, exato** (FR-8226, research T-016). É ele que a entrada
+confere, e avisar outra pessoa de uma Mesa que ela não abre seria pior do que dizer que falta
+e-mail. Nenhuma tela pergunta o endereço de ninguém.
+"""
+
+import hashlib
+from dataclasses import dataclass
+from uuid import UUID
+
+from django.conf import settings
+from django.contrib.auth import get_user_model
+from django.db.models import Prefetch
+from django.utils import timezone
+
+from processo_seletivo.agendamento.application import leitura
+from processo_seletivo.agendamento.application.avisos_da_agenda import ACEITOS, NA_FILA, REENVIAVEIS
+from processo_seletivo.agendamento.application.conferir import rotulo_do_edital
+from processo_seletivo.agendamento.domain.horarios import zona
+from processo_seletivo.agendamento.domain.recusas import aviso_nao_reenviavel
+from processo_seletivo.auditoria.application import record_event
+from processo_seletivo.avaliacoes.application.programacao import (
+    _atribuicoes_ativas,
+    conflitos_da_etapa,
+    rotulos,
+)
+from processo_seletivo.avaliacoes.domain import mensagem_da_programacao as mensagem
+from processo_seletivo.avaliacoes.domain.previsao import etapa_do_conteudo
+from processo_seletivo.avisos.application.comando import recusar_se_desabilitado
+from processo_seletivo.avisos.application.selectors import tentativas_de
+from processo_seletivo.avisos.domain import estado as estado_
+from processo_seletivo.avisos.domain import nomes as avisos
+from processo_seletivo.avisos.domain.variaveis import escapar
+from processo_seletivo.avisos.models import (
+    Aviso,
+    DestinatarioDoAviso,
+    InterrupcaoDoAviso,
+    TentativaDeEnvio,
+)
+from processo_seletivo.comissoes.application import comando_de_comissao, nao_encontrado
+from processo_seletivo.comissoes.domain.etapas import conteudo_vigente
+from processo_seletivo.comissoes.models import AlocacaoEtapa
+from processo_seletivo.processos.models import Edital
+from processo_seletivo.seguranca.application.acessos import nome_legivel
+from processo_seletivo.shared.api.problems import DomainError
+from processo_seletivo.unidades.application import identificacao
+
+AVISAR = "programacao:avisar"
+REENVIAR = "programacao:reenviar"
+#: Na trilha, como `agenda.reenvio`. O rótulo é o que a tela da trilha mostra.
+OPERACAO_AVISAR = "programacao.aviso"
+OPERACAO_REENVIAR = "programacao.reenvio"
+ROTULOS_DA_TRILHA = {
+    OPERACAO_AVISAR: "Aviso da programação a quem avalia",
+    OPERACAO_REENVIAR: "Reenvio do aviso da programação a quem avalia",
+}
+ALCANCE_MUDOU = "alcance_mudou"
+
+# A situação de cada pessoa, na ordem em que se decide (data-model §4).
+SEM_ENTREVISTA = "SEM_ENTREVISTA"
+FORA_DA_ETAPA = "FORA_DA_ETAPA"
+SUSPENSA = "SUSPENSA"
+SEM_EMAIL = "SEM_EMAIL"
+COM_CONFLITO = "COM_CONFLITO"
+JA_ACONTECEU = "JA_ACONTECEU"
+A_AVISAR = "A_AVISAR"
+MUDOU = "MUDOU"
+AVISO_NA_FILA = "NA_FILA"
+AVISADA = "AVISADA"
+NAO_SAIU = "NAO_SAIU"
+
+#: O aviso que com certeza não chegou: o que falhou, o que venceu e o que alguém interrompeu.
+NAO_CHEGOU = REENVIAVEIS | {avisos.INTERROMPIDO_ANTES_DO_ENVIO}
+
+
+@dataclass
+class Programada:
+    """Uma pessoa que avalia nesta Etapa: as entrevistas, o último aviso e a situação."""
+
+    subject: str
+    membro: object
+    rotulo: str
+    entrevistas: list
+    resumo: str
+    conta: object = None
+    ultimo: object = None  # o `DestinatarioDoAviso` mais recente desta Etapa
+    entrega: str = ""  # o estado dele, da 066
+    aceito_em: object = None
+    conflito: object = None
+    situacao: str = ""
+
+    @property
+    def recebe(self):
+        return self.situacao in (A_AVISAR, MUDOU)
+
+    @property
+    def fora(self):
+        """Quem não recebe por algo que a comissão pode resolver (FR-8221)."""
+        return self.situacao in (SEM_ENTREVISTA, FORA_DA_ETAPA, SUSPENSA, SEM_EMAIL, COM_CONFLITO)
+
+    @property
+    def reenviavel(self):
+        return self.situacao == NAO_SAIU and self.entrega in REENVIAVEIS
+
+    @property
+    def frase(self):
+        return _frase(self)
+
+
+def _quando(instante, formato="%d/%m às %H:%M"):
+    return instante.astimezone(zona()).strftime(formato)
+
+
+def _frase(p):
+    if p.situacao == SEM_ENTREVISTA:
+        return (
+            f"Não tem mais entrevista nesta Etapa, e o aviso de "
+            f"{_quando(p.ultimo.aviso.solicitado_em, '%d/%m')} dizia que tinha. Fale com a pessoa."
+        )
+    if p.situacao == FORA_DA_ETAPA:
+        return (
+            "Não está mais alocada a esta Etapa, e por isso não abre a programação. Distribua as "
+            "entrevistas a outra pessoa."
+        )
+    if p.situacao == SUSPENSA:
+        return "Acesso ao GPS suspenso. Distribua as entrevistas a outra pessoa."
+    if p.situacao == SEM_EMAIL:
+        return (
+            "Sem e-mail no GPS: o identificador na comissão não corresponde a uma conta com "
+            "e-mail. Fale com a pessoa por outro meio."
+        )
+    if p.situacao == COM_CONFLITO:
+        return (
+            f"Duas entrevistas às {_quando(p.conflito.segundo.inicio, '%H:%M de %d/%m')}: fica "
+            "fora do aviso até isso ser resolvido na Distribuição."
+        )
+    if p.situacao == JA_ACONTECEU:
+        return "As entrevistas já aconteceram."
+    if p.situacao == A_AVISAR:
+        return "Ainda sem aviso."
+    if p.situacao == MUDOU:
+        dia = _quando(p.ultimo.aviso.solicitado_em, "%d/%m")
+        return f"A programação mudou depois do aviso de {dia}."
+    if p.situacao == AVISO_NA_FILA:
+        return "Aviso na fila."
+    if p.situacao == AVISADA:
+        return f"Aviso enviado em {_quando(p.aceito_em)}."
+    return (
+        f"O aviso de {_quando(p.ultimo.aviso.solicitado_em)} não saiu: "
+        f"{avisos.ROTULO_DO_ESTADO[p.entrega]}."
+    )
+
+
+def _resumo(entrevistas):
+    """O estado da programação em 64 caracteres (research T-017): igual a hoje ⇔ nada mudou."""
+    linhas = sorted(
+        f"{h.inscricao_id}|{h.inicio.astimezone(zona()).isoformat()}|"
+        f"{h.fim.astimezone(zona()).isoformat()}|{h.banca_id}"
+        for h in entrevistas
+    )
+    return hashlib.sha256("\n".join(linhas).encode()).hexdigest()
+
+
+def _ultimos_avisos(edital, etapa_id):
+    """`{subject: destinatário mais recente}`: a pessoa é o identificador, e não a linha."""
+    consulta = (
+        DestinatarioDoAviso.objects.filter(
+            aviso__edital=edital, aviso__etapa_id=etapa_id, aviso__origem=avisos.PROGRAMACAO
+        )
+        .select_related("aviso", "membro")
+        .prefetch_related(
+            Prefetch(
+                "tentativas",
+                queryset=TentativaDeEnvio.objects.select_related("resultado").order_by("numero"),
+            )
+        )
+        .order_by("aviso__solicitado_em", "id")
+    )
+    return {d.membro.identity_subject: d for d in consulta}
+
+
+def _decidir(p, *, alocadas, agora):
+    if not p.entrevistas:
+        return SEM_ENTREVISTA
+    if p.subject not in alocadas:
+        return FORA_DA_ETAPA
+    if p.conta is not None and not p.conta.is_active:
+        return SUSPENSA
+    if p.conta is None or not p.conta.email.strip():
+        return SEM_EMAIL
+    if p.conflito is not None:
+        return COM_CONFLITO
+    igual = p.ultimo is not None and p.ultimo.resumo_da_programacao == p.resumo
+    # O aviso que alguém interrompeu não chegou a ninguém, e o gesto volta a alcançar a pessoa. O
+    # que falhou tem o reenvio — até a programação mudar: aí o primeiro aviso é o de agora.
+    saiu = p.ultimo is not None and p.entrega != avisos.INTERROMPIDO_ANTES_DO_ENVIO
+    if not (igual and saiu):
+        if max(h.fim for h in p.entrevistas) <= agora:
+            return JA_ACONTECEU
+        return MUDOU if saiu and p.entrega not in REENVIAVEIS else A_AVISAR
+    if p.entrega in ACEITOS:
+        return AVISADA
+    return AVISO_NA_FILA if p.entrega in NA_FILA else NAO_SAIU
+
+
+def situacao(edital, etapa_id, *, horarios=None, conflitos=None, agora=None):
+    """`[Programada]` da Etapa, em ordem de nome: quem avalia, e quem já foi avisado (FR-8228).
+
+    Consultas em número fixo: as Atribuições, as alocações, as contas e os avisos com as tentativas.
+    `horarios` e `conflitos`, quando quem chama já os leu, não são lidos de novo.
+    """
+    agora = agora or timezone.now()
+    horarios = horarios if horarios is not None else leitura.horarios_do_edital(edital)
+    if conflitos is None:
+        conflitos = conflitos_da_etapa(edital, etapa_id, horarios=horarios, agora=agora)
+    ultimos = _ultimos_avisos(edital, etapa_id)
+    entrevistas, membros = {}, {s: d.membro for s, d in ultimos.items()}
+    for atribuicao in _atribuicoes_ativas(edital, etapa_id=etapa_id):
+        horario = horarios.get((str(etapa_id), atribuicao.inscricao_id))
+        # Só o publicado: o horário da montagem ainda não é compromisso de ninguém (FR-8201).
+        if horario is None or horario.fonte != leitura.PUBLICADO:
+            continue
+        entrevistas.setdefault(atribuicao.membro.identity_subject, []).append(horario)
+        membros[atribuicao.membro.identity_subject] = atribuicao.membro
+    if not membros:
+        return []
+    alocadas = set(
+        AlocacaoEtapa.objects.filter(
+            edital=edital, etapa_id=etapa_id, ativo=True, membro__ativo=True
+        ).values_list("membro__identity_subject", flat=True)
+    )
+    contas = {c.username: c for c in get_user_model().objects.filter(username__in=membros)}
+    em_conflito = {c.pessoa: c for c in reversed(conflitos) if not c.passado}
+    interrompidos = set(
+        InterrupcaoDoAviso.objects.filter(
+            aviso_id__in=[d.aviso_id for d in ultimos.values()]
+        ).values_list("aviso_id", flat=True)
+    )
+    nomes_na_tela = rotulos(membros.values())
+    pessoas = []
+    for subject, membro in membros.items():
+        dela = entrevistas.get(subject, [])
+        pessoa = Programada(
+            subject=subject,
+            membro=membro,
+            rotulo=nomes_na_tela[subject],
+            entrevistas=dela,
+            resumo=_resumo(dela),
+            conta=contas.get(subject),
+            ultimo=ultimos.get(subject),
+            conflito=em_conflito.get(subject),
+        )
+        if pessoa.ultimo is not None:
+            tentativas = tentativas_de(pessoa.ultimo)
+            pessoa.entrega = estado_.estado_do_destinatario(
+                elegibilidade=pessoa.ultimo.elegibilidade,
+                endereco=pessoa.ultimo.endereco,
+                tentativas=tentativas,
+                interrompido=pessoa.ultimo.aviso_id in interrompidos,
+                solicitado_em=pessoa.ultimo.aviso.solicitado_em,
+                agora=agora,
+                max_tentativas=settings.AVISOS_MAX_TENTATIVAS,
+                janela_horas=settings.AVISOS_JANELA_DE_DESPACHO_HORAS,
+            )
+            if pessoa.entrega in ACEITOS:
+                pessoa.aceito_em = tentativas[-1].registrado_em
+        if not dela and pessoa.entrega in NAO_CHEGOU:
+            continue  # nada chegou a ela, e nada há a desdizer
+        pessoa.situacao = _decidir(pessoa, alocadas=alocadas, agora=agora)
+        pessoas.append(pessoa)
+    pessoas.sort(key=lambda p: (p.rotulo.casefold(), p.subject))
+    return pessoas
+
+
+def assinatura_do_alcance(pessoas):
+    """Quem recebe, e de qual programação: o que a confirmação mostrou (research T-019)."""
+    pares = sorted(f"{p.subject}:{p.resumo}:{p.situacao}" for p in pessoas if p.recebe)
+    return hashlib.sha256("|".join(pares).encode()).hexdigest()[:16]
+
+
+def texto(pessoa, *, edital, etapa, link):
+    """O assunto e o corpo desta pessoa: os mesmos na confirmação e no aviso gravado."""
+    dias = sorted(h.inicio.astimezone(zona()).date() for h in pessoa.entrevistas)
+    return mensagem.compor(
+        nome=nome_legivel(pessoa.conta),
+        etapa=etapa,
+        edital=rotulo_do_edital(edital),
+        entrevistas=len(dias),
+        primeiro_dia=dias[0],
+        ultimo_dia=dias[-1],
+        bancas=sorted({h.banca_nome for h in pessoa.entrevistas}),
+        link=link,
+        assinatura=identificacao.da_unidade(edital.institution_scope).rotulo,
+        avisada_em=pessoa.ultimo.aviso.solicitado_em.astimezone(zona()).date()
+        if pessoa.situacao == MUDOU
+        else None,
+    )
+
+
+def _edital_e_agenda(ctx, edital, etapa_id):
+    """O Edital relido sob a trava do Processo, e a agenda dele, já publicada."""
+    edital = Edital.objects.filter(pk=edital.id, processo=ctx.processo).first()
+    agenda = leitura.agenda_da_etapa(edital, etapa_id, travar=True) if edital else None
+    if agenda is None or leitura.publicacao(agenda) is None:
+        raise nao_encontrado()
+    return edital, agenda
+
+
+def _registrar(*, ctx, actor, operacao, agenda, motivo, detalhe, idempotency_key, correlation_id):
+    # Quem foi avisado, e nunca o endereço (FR-8232).
+    record_event(
+        actor=actor,
+        permission=ctx.base.permissao,
+        operation=operacao,
+        aggregate=agenda,
+        now=ctx.now,
+        correlation_id=correlation_id or f"agenda-{agenda.id}",
+        reason=motivo,
+        previous_state="PUBLICADA",
+        new_state="PUBLICADA",
+        previous_revision=agenda.revision,
+        new_revision=agenda.revision,
+        idempotency_key=idempotency_key or "",
+        detalhe=detalhe,
+    )
+
+
+def _gravar(pessoas_e_textos, *, edital, etapa_id, actor, agora, idempotency_key, correlation_id):
+    """Um aviso por pessoa: o corpo é dela, como no aviso da agenda e no da pendência."""
+    pares = [
+        (
+            Aviso(
+                edital=edital,
+                institution_scope=edital.institution_scope,
+                origem=avisos.PROGRAMACAO,
+                motivo=avisos.REENVIO_DE_FALHAS if anterior else avisos.PRIMEIRO_AVISO,
+                aviso_anterior=anterior,
+                etapa_id=UUID(str(etapa_id)),
+                assunto=assunto,
+                corpo=corpo,
+                solicitado_por=actor.subject,
+                solicitado_em=agora,
+                idempotency_key=idempotency_key or "",
+                correlation_id=correlation_id or "",
+            ),
+            pessoa,
+        )
+        for pessoa, assunto, corpo, anterior in pessoas_e_textos
+    ]
+    Aviso.objects.bulk_create(aviso for aviso, _ in pares)
+    DestinatarioDoAviso.objects.bulk_create(
+        DestinatarioDoAviso(
+            aviso=aviso,
+            membro=pessoa.membro,
+            resumo_da_programacao=pessoa.resumo,
+            elegibilidade=avisos.ELEGIVEL,
+            endereco=pessoa.conta.email.strip(),
+        )
+        for aviso, pessoa in pares
+    )
+    return [aviso for aviso, _ in pares]
+
+
+def avisar(*, actor, edital, etapa_id, assinatura, link, idempotency_key, correlation_id="") -> int:
+    """Um aviso a cada pessoa que ainda não foi avisada ou teve mudança. Devolve quantos."""
+    recusar_se_desabilitado()
+    with comando_de_comissao(
+        actor=actor,
+        processo_id=edital.processo_id,
+        operation=AVISAR,
+        payload={"edital": str(edital.id), "etapa": str(etapa_id), "assinatura": assinatura},
+        idempotency_key=idempotency_key,
+    ) as ctx:
+        if ctx.repetido:
+            return ctx.desfecho_anterior["quantos"]
+        edital, agenda = _edital_e_agenda(ctx, edital, etapa_id)
+        pessoas = [p for p in situacao(edital, etapa_id, agora=ctx.now) if p.recebe]
+        if not pessoas or assinatura_do_alcance(pessoas) != assinatura:
+            raise DomainError(
+                ALCANCE_MUDOU,
+                "Quem recebe o aviso mudou desde que você abriu esta tela. Confira de novo antes "
+                "de confirmar.",
+                409,
+            )
+        etapa = (etapa_do_conteudo(conteudo_vigente(edital), etapa_id) or {}).get("name") or "Etapa"
+        textos = []
+        for pessoa in pessoas:
+            assunto, corpo = texto(pessoa, edital=edital, etapa=etapa, link=link)
+            # Escapado, porque o despacho resolve chaves no envio.
+            textos.append((pessoa, escapar(assunto), escapar(corpo), None))
+        _gravar(
+            textos,
+            edital=edital,
+            etapa_id=etapa_id,
+            actor=actor,
+            agora=ctx.now,
+            idempotency_key=idempotency_key,
+            correlation_id=correlation_id,
+        )
+        _registrar(
+            ctx=ctx,
+            actor=actor,
+            operacao=OPERACAO_AVISAR,
+            agenda=agenda,
+            motivo="Aviso da programação a quem avalia nesta Etapa",
+            detalhe={"quantos": len(pessoas), "pessoas": [p.subject for p in pessoas]},
+            idempotency_key=idempotency_key,
+            correlation_id=correlation_id,
+        )
+        ctx.concluir_sem_resultado(201, {"quantos": len(pessoas)})
+        return len(pessoas)
+
+
+def reenviar(*, actor, edital, etapa_id, aviso_id, idempotency_key, correlation_id="") -> str:
+    """Põe de novo na fila o aviso que não saiu, com o mesmo texto. Devolve o nome da pessoa.
+
+    O endereço é relido, porque o provedor pode tê-lo corrigido desde a falha.
+    """
+    recusar_se_desabilitado()
+    with comando_de_comissao(
+        actor=actor,
+        processo_id=edital.processo_id,
+        operation=REENVIAR,
+        payload={"edital": str(edital.id), "etapa": str(etapa_id), "aviso": str(aviso_id)},
+        idempotency_key=idempotency_key,
+    ) as ctx:
+        if ctx.repetido:
+            return ctx.desfecho_anterior["nome"]
+        edital, agenda = _edital_e_agenda(ctx, edital, etapa_id)
+        pessoa = next(
+            (
+                p
+                for p in situacao(edital, etapa_id, agora=ctx.now)
+                if p.ultimo is not None and str(p.ultimo.aviso_id) == str(aviso_id)
+            ),
+            None,
+        )
+        if pessoa is None:
+            raise nao_encontrado()
+        if not pessoa.reenviavel:
+            raise aviso_nao_reenviavel(pessoa.rotulo)
+        anterior = pessoa.ultimo.aviso
+        (filho,) = _gravar(
+            [(pessoa, anterior.assunto, anterior.corpo, anterior)],
+            edital=edital,
+            etapa_id=etapa_id,
+            actor=actor,
+            agora=ctx.now,
+            idempotency_key=idempotency_key,
+            correlation_id=correlation_id,
+        )
+        _registrar(
+            ctx=ctx,
+            actor=actor,
+            operacao=OPERACAO_REENVIAR,
+            agenda=agenda,
+            motivo="Reenvio do aviso da programação que não saiu",
+            detalhe={"aviso": str(filho.id), "anterior": str(anterior.id)},
+            idempotency_key=idempotency_key,
+            correlation_id=correlation_id,
+        )
+        ctx.concluir_sem_resultado(201, {"nome": pessoa.rotulo})
+        return pessoa.rotulo

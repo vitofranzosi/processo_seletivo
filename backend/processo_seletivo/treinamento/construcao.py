@@ -1529,52 +1529,66 @@ class Montagem:
         self.anotar("definicao_da_formalizacao", definicao.id)
         return definicao
 
-    def habilitar_formalizacao(self):
-        """A pessoa do setor, e o papel Formalização dela na unidade — só o que faltar.
+    def _conta(self, username, nome, caixa):
+        """A conta de um ator de treino, sem senha e sem papel, com e-mail de exemplo.
 
-        **A única pessoa escrita pelo ORM** (FR-6721), como a identidade do candidato fictício:
-        no GPS a pessoa institucional nasce do provedor, e o gerador não é provedor. Ela nasce sem
-        senha utilizável e sem identidade externa, e quem já existe não é tocado. O vínculo é pelo
-        comando da `107`, com motivo e trilha (FR-6722).
-
-        **A inativa é recusada aqui, e não só na concessão.** A suspensão da `107` desliga a pessoa
-        e deixa o vínculo vigente: com ele, a concessão nem seria chamada, e o C17 nasceria pronto
-        com uma pessoa que ninguém consegue designar.
-
-        **Duas cargas ao mesmo tempo**, em unidades diferentes, criam a mesma pessoa: a segunda
-        espera a primeira e recebe a violação de unicidade. Num ponto de salvamento, ela relê a
-        pessoa que a outra criou, em vez de virar `ERRO`.
+        **Resiste a duas cargas ao mesmo tempo**, em unidades diferentes: a segunda espera a
+        primeira e recebe a violação de unicidade. Num ponto de salvamento, ela relê a pessoa que a
+        outra criou, em vez de virar `ERRO`.
         """
         from django.contrib.auth import get_user_model
         from django.db import IntegrityError, transaction
 
-        from processo_seletivo.formalizacao.domain import nomes
         from processo_seletivo.seguranca.application import acessos
         from processo_seletivo.shared.api.problems import DomainError
 
         pessoas = get_user_model().objects
-        pessoa = pessoas.filter(username=FORMALIZACAO).first()
+        pessoa = pessoas.filter(username=username).first()
         if pessoa is None:
             nova = get_user_model()(
-                username=FORMALIZACAO,
-                first_name="Formalização Treinamento",
-                email=f"formalizacao@{ids.DOMINIO}",
+                username=username, first_name=nome, email=f"{caixa}@{ids.DOMINIO}"
             )
             nova.set_unusable_password()
             try:
                 with transaction.atomic():
                     nova.save()
                 pessoa = nova
-                self.anotar("pessoa_da_formalizacao", pessoa.pk)
+                self.anotar(f"conta_de_{caixa}", pessoa.pk)
             except IntegrityError:
-                pessoa = pessoas.get(username=FORMALIZACAO)
+                pessoa = pessoas.get(username=username)
         if not pessoa.is_active:
             raise DomainError(
                 acessos.PESSOA_INDISPONIVEL,
-                f"{FORMALIZACAO} está suspensa ou desativada, e o gerador não a reativa: reative-a "
+                f"{username} está suspensa ou desativada, e o gerador não a reativa: reative-a "
                 "pela gestão de acessos, ou deixe este cenário de fora",
                 409,
             )
+        return pessoa
+
+    def dar_email_a_quem_avalia(self):
+        """As contas dos dois avaliadores, para o aviso da programação ter a quem ir (179, T-020).
+
+        Sem papel nenhum: o que eles fazem vem da comissão, como qualquer membro.
+        """
+        for numero, subject in enumerate((AVALIACAO_1, AVALIACAO_2), start=1):
+            self._conta(subject, f"Avaliação {numero} Treinamento", f"avaliacao{numero}")
+
+    def habilitar_formalizacao(self):
+        """A pessoa do setor, e o papel Formalização dela na unidade — só o que faltar.
+
+        **Pessoa escrita pelo ORM** (FR-6721), como a identidade do candidato fictício: no GPS a
+        pessoa institucional nasce do provedor, e o gerador não é provedor. Ela nasce sem senha
+        utilizável e sem identidade externa, e quem já existe não é tocado. O vínculo é pelo
+        comando da `107`, com motivo e trilha (FR-6722).
+
+        **A inativa é recusada aqui, e não só na concessão.** A suspensão da `107` desliga a pessoa
+        e deixa o vínculo vigente: com ele, a concessão nem seria chamada, e o C17 nasceria pronto
+        com uma pessoa que ninguém consegue designar.
+        """
+        from processo_seletivo.formalizacao.domain import nomes
+        from processo_seletivo.seguranca.application import acessos
+
+        pessoa = self._conta(FORMALIZACAO, "Formalização Treinamento", "formalizacao")
         vigente = acessos.vigentes().filter(pessoa=pessoa, escopo=self.unidade, papel=nomes.PAPEL)
         if not vigente.exists():
             vinculo = acessos.conceder(
