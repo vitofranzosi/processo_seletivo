@@ -91,10 +91,12 @@ def exigir(
 ):
     """A resposta da conferência, ou `None` quando o ato pode ser praticado agora.
 
-    `compor()` devolve `(texto, pessoas, rotulo_da_previa, rotulo_do_botao)`: o texto **como o
-    candidato o lê**, o número de atos que a confirmação praticará, o rótulo sob o qual o portal o
-    mostra e o do botão do ato. Só é chamada com texto digitado ou com `sempre`, porque compor lê o
-    recorte; devolve `None` quando não há o que compor — a recusa, então, é a do comando.
+    `compor()` devolve `(camadas, pessoas, rotulo_do_botao)`: o que o candidato lê, em pares
+    `(rótulo, texto)` na ordem em que o portal os mostra — a frase simples e o fundamento recolhido
+    sob ela (156, FR-6404; FR-3993 da `125`, revista) —, o número de atos que a confirmação
+    praticará e o rótulo do botão do ato. Só é chamada com texto digitado ou com `sempre`, porque
+    compor lê o recorte; devolve `None` quando não há o que compor — a recusa, então, é a do
+    comando.
 
     `alcance` é o quadro do que a desistência expressa encerra (208, FR-11209), ou `None`. **Entra
     no resumo assinado**: se outra convocação da pessoa nasceu ou se encerrou entre a prévia e o
@@ -123,7 +125,8 @@ def exigir(
     composto = compor()
     if composto is None:
         return None
-    texto, pessoas, rotulo_da_previa, rotulo_do_botao = composto
+    camadas, pessoas, rotulo_do_botao = composto
+    texto = "\n".join(dito for _, dito in camadas)
     assinado = resumo(
         (
             "\n".join(
@@ -159,7 +162,7 @@ def exigir(
         "campo": campo,
         "rotuloDoCampo": ROTULO_DO_CAMPO[campo],
         "digitado": digitado,
-        "previa": {"rotulo": rotulo_da_previa, "texto": texto},
+        "previa": [list(camada) for camada in camadas],
         "pessoas": pessoas,
         "alcance": alcance,
         "declaracao": declaracao,

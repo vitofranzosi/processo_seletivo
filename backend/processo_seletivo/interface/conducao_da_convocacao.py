@@ -101,6 +101,11 @@ def passo_da_chamada(
             "acao",
             REGISTRAR_RENUNCIA,
         )
+    if desfecho is not None and desfecho.renuncia_id:
+        # A palavra é a do portal (208): o desfecho normativo continua nos dados do cartão.
+        return Passo(
+            DESFECHADA, f"Renúncia registrada em {_quando(desfecho.registrado_em)}.", "feito"
+        )
     if desfecho is not None:
         return Passo(DESFECHADA, f"Desfecho registrado: {desfecho.get_especie_display()}.", "feito")
     if estado == nomes.CONVOCADO_PRAZO_NAO_INICIADO:

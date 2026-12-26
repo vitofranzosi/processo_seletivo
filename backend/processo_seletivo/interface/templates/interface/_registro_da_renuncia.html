@@ -1,0 +1,12 @@
+{% comment %}
+O registro da renúncia, logo abaixo do passo que o pede (208, FR-11250; contrato das telas, §5). Não pede
+texto: o fundamento é derivado do ato da pessoa, e o complemento, opcional, é escrito na conferência, ao lado
+do que se encerra. O botão diz que ainda há uma conferência: "Registrar a renúncia" é o de lá.
+{% endcomment %}
+<form method="post" action="{% url 'interface:registrar-renuncia' edital.id marco_id linha.renuncia.id %}" class="registro-da-renuncia">
+  {% csrf_token %}
+  <input type="hidden" name="lista" value="{{ lista_id|default_if_none:'' }}">
+  {% include "interface/_relacao_nos_campos.html" %}
+  <input type="hidden" name="chave" value="{{ chave_idempotencia }}-renuncia-{{ n }}">
+  <p class="acoes"><button type="submit" class="botao">Conferir e registrar a renúncia</button> <span class="ajuda">Você vê o que se encerra antes de confirmar.</span></p>
+</form>

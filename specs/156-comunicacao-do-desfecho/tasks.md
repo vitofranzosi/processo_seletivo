@@ -204,8 +204,10 @@ desfecho sem ciência recusado; lote sem a pessoa.
   no cartão, o atalho *"Registrar a desistência pedida"* (espécie fixa, fundamento derivado, pela
   conferência do texto), a marca de ciência do pedido no formulário do desfecho, *"Ficam de fora…"* do
   lote — FR-6424, FR-6425, FR-6426, D-016
-- [ ] T038 [US6] `interface/conferencia_do_texto.py` e `_conferir_o_texto.html`: a prévia nas duas
+- [x] T038 [US6] `interface/conferencia_do_texto.py` e `_conferir_o_texto.html`: a prévia nas duas
   camadas — FR-6404, FR-3993 da `125` revista
+  *(26/12: por `interface/camadas_do_portal.py`, com as funções do portal; no desfecho, na renúncia, na correção e
+  na conferência do não atendimento em lote, que tem página própria desde a `216`.)*
 - [~] T039 *(absorvida pela `208`)* [US6] `interface/andamento.py` (`situacoes_da_convocacao` e os fatos de `_Leitor._convocacao`):
   a providência *"Registrar a desistência pedida pelo portal"* com a contagem — FR-6427
 - [~] T040 *(absorvida pela `208`)* [US6] `processos/application/pendencias_do_edital.py`, `interface/encerramento.py` (`DA_099`,

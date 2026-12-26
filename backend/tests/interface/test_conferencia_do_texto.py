@@ -184,7 +184,14 @@ def test_o_desfecho_passa_sempre_pela_previa(client, seletor_ligado, cenario_da_
     )
 
     assert not DesfechoDaConvocacao.objects.exists()
-    assert "Desistência registrada — Desistiu por escrito." in pagina
+    # As duas camadas do portal (156, FR-6404): a frase simples, e o fundamento recolhido sob ela.
+    hoje = f"{timezone.localtime():%d/%m/%Y}"
+    lido = _bloco(pagina)
+    assert (
+        "O que a pessoa lê primeiro Desistência registrada. A comissão registrou a sua desistência "
+        f"desta convocação em {hoje}. Esta convocação está encerrada para você." in lido
+    )
+    assert f"Recolhido em “Fundamento do registro” Registrado em {hoje}: Desistiu por" in lido
     assert "Este texto será mostrado a 1 pessoa." in pagina
     acao, campos = _campos_da_conferencia(pagina)
     client.post(acao, {**campos, "etapa": "confirmar"})

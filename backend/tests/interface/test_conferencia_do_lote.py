@@ -103,7 +103,12 @@ def test_atualizar_o_texto_mostra_a_frase_e_ela_vai_ao_desfecho(client, seletor_
         )
         assert conferida.status_code == 200 and not DesfechoDaConvocacao.objects.exists()
         pagina = corpo(conferida)
-        assert frase in pagina.split("<blockquote>")[1].split("</blockquote>")[0]
+        # As duas camadas do portal (156, FR-6404): a frase, e o fundamento recolhido.
+        primeiro, recolhido = [
+            p.split("</blockquote>")[0] for p in pagina.split("<blockquote>")[1:]
+        ]
+        assert primeiro.startswith("Convocação não atendida. O prazo desta convocação terminou em")
+        assert frase in recolhido and frase not in primeiro
         client.post(endereco(tres), {**campos(pagina), "complemento": frase, "etapa": "confirmar"})
 
     assert all(x.fundamento.endswith(frase) for x in DesfechoDaConvocacao.objects.all())

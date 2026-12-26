@@ -44,7 +44,9 @@ O painel não aparece quando não há o que registrar: um botão que sempre recu
   <input type="hidden" name="texto_conferido" value="{{ resumo }}">
   <section aria-labelledby="o-que-vai-ler">
     <h2 id="o-que-vai-ler">O que cada pessoa vai ler</h2>
+    {% for rotulo, texto in camadas %}<p>{{ rotulo }}:</p>
     <blockquote>{{ texto }}</blockquote>
+    {% endfor %}{% if varia_o_vencimento %}<p class="ajuda">Cada pessoa lê também a data do próprio prazo.</p>{% endif %}
     <details{% if complemento %} open{% endif %}>
       <summary>Acrescentar uma frase (opcional)</summary>
       <p class="campo"><label for="complemento-do-lote">Complemento do fundamento</label>

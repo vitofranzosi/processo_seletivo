@@ -208,6 +208,7 @@ from processo_seletivo.interface import (
     atos,
     atos_processo,
     atos_retificacao,
+    camadas_do_portal,
     centro_do_edital,
     conceitos,
     conducao_da_convocacao,
@@ -11835,7 +11836,8 @@ def _texto_da_correcao(request, edital, marco_id, lista_id, corrige):
         fundamento.com_complemento(previa["derivado"], request.POST.get("complemento") or ""),
         previa["razaoDoGrupo"],
     )
-    return texto, 1, "Fundamento", "Corrigir a convocação"
+    camadas = camadas_do_portal.da_convocacao(corrige, versao.content, texto)
+    return camadas, 1, "Corrigir a convocação"
 
 
 #: A confirmação da conferência (140, 152). Uma só: o lugar é a opção marcada, e não o botão (215).
@@ -12039,18 +12041,6 @@ def _texto_conferido_da_chamada(conferencia):
     for mensagem in conferencia["mensagens"]:
         partes += [mensagem["assunto"], mensagem["corpo"]]
     return "\n".join(partes)
-
-
-def _texto_do_desfecho(especie, fundamento_digitado):
-    """A linha que o portal mostrará, *"‹desfecho› — ‹fundamento›"* (125, FR-3993).
-
-    O rótulo é o do acompanhamento e da tela da convocação (FR-3750 da `118`), e não a espécie
-    crua.
-    """
-    from processo_seletivo.portal.situacao import DESFECHOS
-
-    rotulo = DESFECHOS.get(especie, especie)
-    return f"{rotulo} — {fundamento_digitado.strip()}"
 
 
 #: As recusas em que o cartão mudou no intervalo: o motivo não volta ao formulário (`R-008`).
@@ -12617,7 +12607,6 @@ def _conferencia_do_lote(edital, marco_id, lista_id, complemento):
     """
     from processo_seletivo.convocacao.application import fluxo
     from processo_seletivo.convocacao.domain import fundamento
-    from processo_seletivo.convocacao.domain.nomes import NAO_ATENDIMENTO
 
     previa = fluxo.previa_dos_vencidos(
         edital=edital,
@@ -12626,11 +12615,12 @@ def _conferencia_do_lote(edital, marco_id, lista_id, complemento):
         lista_id=lista_id,
     )
     pessoas = previa["linhas"]
-    texto = _texto_do_desfecho(
-        NAO_ATENDIMENTO, fundamento.com_complemento(previa["fundamento"], complemento)
-    )
     comuns = quadro_da_convocacao.pedidos_em_comum(pessoas)
     vencimentos = sorted({linha["convocacao"].vencimento for linha in pessoas})
+    camadas = camadas_do_portal.do_nao_atendimento_em_lote(
+        vencimentos[0] if len(vencimentos) == 1 else None,
+        fundamento.com_complemento(previa["fundamento"], complemento),
+    )
     fora = previa["fora"]
     # Por que cada vencida não entra (211, FR-11511): "83 se decidem uma a uma" não distinguia quem
     # enviou de quem o sistema não tem como saber.
@@ -12672,8 +12662,8 @@ def _conferencia_do_lote(edital, marco_id, lista_id, complemento):
     return {
         "pessoas": pessoas,
         "alcance": previa["assinatura"],
-        "texto": texto,
-        "resumo": conferencia_do_texto.resumo(texto, len(pessoas)),
+        "camadas": camadas,
+        "resumo": conferencia_do_texto.resumo("\n".join(dito for _, dito in camadas), len(pessoas)),
         "varia_o_vencimento": len(vencimentos) > 1,
         "primeiro_vencimento": vencimentos[0] if vencimentos else None,
         "ultimo_vencimento": vencimentos[-1] if vencimentos else None,
@@ -13129,13 +13119,16 @@ def desfechar_view(request, edital_id, marco_id, convocacao_id):
         request,
         acao="desfecho",
         compor=lambda: (
-            (
-                _texto_do_desfecho(especie, request.POST.get("fundamento") or ""),
-                1,
-                "Resultado registrado",
-                _botao_do_desfecho(especie, request.POST.get("depois_do_aceite") == "1"),
+            (camadas, 1, _botao_do_desfecho(especie, request.POST.get("depois_do_aceite") == "1"))
+            if (
+                camadas := camadas_do_portal.do_desfecho(
+                    edital,
+                    convocacao_id,
+                    especie,
+                    request.POST.get("fundamento") or "",
+                    _identidade_ou_404(request.POST.get("atestado")),
+                )
             )
-            if especie
             else None
         ),
         destino=destino,
@@ -13232,7 +13225,6 @@ def registrar_renuncia_view(request, edital_id, marco_id, renuncia_id):
         fundamento_do_registro,
         registrar_renuncia,
     )
-    from processo_seletivo.convocacao.domain import nomes as nomes_da_convocacao
 
     ator, edital, _ = _edital_para_classificar(request, edital_id, somente_gestao=True)
     if ator is None:
@@ -13253,12 +13245,10 @@ def registrar_renuncia_view(request, edital_id, marco_id, renuncia_id):
         # que aconteceu com ela.
         compor=lambda: (
             (
-                _texto_do_desfecho(
-                    nomes_da_convocacao.DESISTENCIA_EXPRESSA,
-                    fundamento_do_registro(renuncia, complemento),
+                camadas_do_portal.da_renuncia(
+                    renuncia, fundamento_do_registro(renuncia, complemento)
                 ),
                 1,
-                "Resultado registrado",
                 "Registrar a renúncia",
             )
             if a_espera
@@ -13305,7 +13295,11 @@ def tornar_renuncia_sem_efeito_view(request, edital_id, marco_id, renuncia_id):
     conferencia = conferencia_do_texto.exigir(
         request,
         acao="renuncia_sem_efeito",
-        compor=lambda: (motivo.strip(), 1, "Fundamento da decisão", "Tornar a renúncia sem efeito"),
+        compor=lambda: (
+            [("Fundamento da decisão", motivo.strip())],
+            1,
+            "Tornar a renúncia sem efeito",
+        ),
         destino=destino,
         quem=pessoa_da_conferencia.da_renuncia(
             _renuncia_do_edital(edital, renuncia_id), "Tornar sem efeito a renúncia"

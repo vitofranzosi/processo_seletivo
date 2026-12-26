@@ -94,6 +94,11 @@
 .outras-acoes>details,.outras-acoes>form{margin:0}
 .outras-acoes>details[open]{flex-basis:100%;}
 .outras-acoes>form .acoes{margin:0}
+/* Decidida a chamada, pode não sobrar exceção nenhuma, e a linha tracejada ficava sozinha (208). */
+.outras-acoes:not(:has(details,form)){display:none}
+/* O registro da renúncia, logo abaixo do passo que o pede (208, FR-11250). */
+.registro-da-renuncia{margin:0 0 .75rem}
+.registro-da-renuncia .acoes{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .75rem;margin:0}
 
 @media (max-width:40rem){
   .perguntas{grid-template-columns:1fr}

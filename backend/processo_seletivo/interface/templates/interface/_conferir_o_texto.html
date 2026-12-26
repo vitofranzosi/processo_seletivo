@@ -8,6 +8,8 @@ nova — o resumo assinado não confere.
   <h2 id="titulo-conferir-o-texto">{% if conferencia.quem %}{{ conferencia.quem.titulo }}{% else %}Conferir o texto{% endif %}</h2>
   {% if conferencia.erro %}<p class="aviso" role="alert">{{ conferencia.erro }}</p>{% endif %}
   {% if conferencia.quem %}<p><strong>Nada foi gravado até aqui.</strong> O registro acontece quando você confirmar, no fim desta conferência.</p>{% endif %}
+  {% comment %} O que não se desfaz, no começo (208, FR-11251): no fim, ele era lido depois da decisão. {% endcomment %}
+  {% if conferencia.alcance.definitivo %}<p>{{ conferencia.alcance.definitivo }}</p>{% endif %}
   {% comment %}
   **De quem é o ato** (125, FR-3994, acrescida em 23/12/2026). A conferência abre no alto de uma tela com
   todas as pessoas do recorte, e dizia só "será mostrado a 1 pessoa": quem confirmava um indeferimento não
@@ -22,18 +24,19 @@ nova — o resumo assinado não confere.
   {% endif %}
   <p>Antes de confirmar, veja o texto como o candidato o verá no portal. <strong>Este texto será mostrado a {{ conferencia.pessoas }} {{ conferencia.pessoas|plural:"pessoa,pessoas" }}.</strong></p>
   <dl class="dados-da-inscricao">
-    <dt>{{ conferencia.previa.rotulo }}</dt><dd>{{ conferencia.previa.texto }}</dd>
+    {% for rotulo, texto in conferencia.previa %}<dt>{{ rotulo }}</dt><dd>{{ texto }}</dd>
+    {% endfor %}
   </dl>
   {% if conferencia.alcance %}
   {% comment %} O que a desistência expressa encerra, antes do botão (208, FR-11209). {% endcomment %}
   <h3>O que muda com a {{ conferencia.alcance.ato }}</h3>
-  <p>A {{ conferencia.alcance.ato }} vale para o curso inteiro. A pessoa sai destas listas e não pode ser convocada de novo para este curso neste Edital:</p>
-  <ul>{% for lista in conferencia.alcance.listas %}<li>{{ lista }}</li>{% endfor %}</ul>
-  <p>{{ conferencia.alcance.encerradas|length|plural:"A convocação que se encerra,As convocações que se encerram" }}:</p>
-  <ul>{% for item in conferencia.alcance.encerradas %}<li>{{ item }}</li>{% endfor %}</ul>
-  {% if conferencia.alcance.livres %}<ul>{% for item in conferencia.alcance.livres %}<li>{{ item }}</li>{% endfor %}</ul>{% endif %}
-  <p>As outras inscrições da pessoa e quem já ocupa vaga continuam como estão. Ninguém é convocado por este registro.</p>
-  {% if conferencia.alcance.definitivo %}<p>{{ conferencia.alcance.definitivo }}</p>{% endif %}
+  <p>A {{ conferencia.alcance.ato }} vale para o curso inteiro: a pessoa não pode ser convocada de novo para este curso neste Edital.</p>
+  <dl class="dados-da-inscricao">
+    <dt>Sai destas listas</dt><dd>{{ conferencia.alcance.listas|join:"; " }}</dd>
+    <dt>{{ conferencia.alcance.encerradas|length|plural:"Convocação que se encerra,Convocações que se encerram" }}</dt><dd>{% for item in conferencia.alcance.encerradas %}{{ item }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</dd>
+    {% if conferencia.alcance.definitivo %}<dt>Vaga que fica livre</dt><dd>{% for item in conferencia.alcance.livres %}{{ item }}{% if not forloop.last %}<br>{% endif %}{% empty %}Nenhuma{% endfor %}</dd>{% endif %}
+    <dt>Não muda</dt><dd>As outras inscrições da pessoa e quem já ocupa vaga. Ninguém é convocado por este registro.</dd>
+  </dl>
   {% endif %}
   {% if conferencia.declaracao %}<p>{{ conferencia.declaracao.quadro }}</p>{% endif %}
   {% if conferencia.atendimento %}
