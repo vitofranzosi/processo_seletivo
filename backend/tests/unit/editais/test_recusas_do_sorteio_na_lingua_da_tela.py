@@ -115,3 +115,44 @@ def test_a_falta_da_extracao_nao_supoe_de_onde_o_edital_partiu():
     assert "Classificação" in achado.message
     assert "calendário oficial" in achado.message
     assert not IDENTIFICADORES.search(achado.message)
+
+
+def test_a_recusa_nomeia_todas_as_faltas_de_uma_vez():
+    """225, FR-12717: parava na primeira, e quem compunha gravava uma vez por campo."""
+    metodo = copy.deepcopy(DRAW_METHOD)
+    for campo in ("source", "occurrenceAt"):
+        metodo[campo] = ""
+    metodo["normalization"]["text"] = ""
+    del metodo["substitutionRule"]
+
+    with pytest.raises(ProfileValidationError) as recusa:
+        validate_common_draw_method(metodo)
+
+    dita = str(recusa.value)
+    assert dita.startswith("Faltam «")
+    for campo in (
+        "source",
+        "occurrenceAt",
+        "normalization/text",
+        "substitutionRule/rule",
+        "substitutionRule/text",
+    ):
+        assert f"«{NOMES[campo]}»" in dita
+    for declarado in ("algorithm", "occurrence", "derivation", "normalization/rule"):
+        assert f"«{NOMES[declarado]}»" not in dita
+    assert not IDENTIFICADORES.search(dita)
+
+
+def test_no_rascunho_a_extracao_por_declarar_nao_entra_na_lista_de_faltas():
+    """116, FR-3716: o rascunho admite esperar a extração, e só ela."""
+    metodo = copy.deepcopy(DRAW_METHOD)
+    for campo in ("occurrence", "occurrenceAt", "source"):
+        metodo[campo] = ""
+
+    with pytest.raises(ProfileValidationError) as rascunho:
+        validate_common_draw_method(metodo, exigir_a_extracao=False)
+    with pytest.raises(ProfileValidationError) as publicacao:
+        validate_common_draw_method(metodo)
+
+    assert str(rascunho.value).startswith(f"Falta «{NOMES['source']}». ")
+    assert f"«{NOMES['occurrence']}»" in str(publicacao.value)
