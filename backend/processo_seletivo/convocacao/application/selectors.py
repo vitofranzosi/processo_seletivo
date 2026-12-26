@@ -272,6 +272,16 @@ def envio_de(convocacao):
     return max(enviados) if enviados else None
 
 
+def primeiro_envio_de(convocacao):
+    """O primeiro envio bem-sucedido, **só quando houve reenvio**; senão, `None` (225, FR-12740).
+
+    O cartão mostrava só o último, e o reenvio parecia o começo do prazo. Para o Edital que o conta
+    do recebimento da mensagem, o primeiro é o que importa.
+    """
+    enviados = [c.enviado_em for c in convocacao.comunicacoes.all() if c.enviado_em is not None]
+    return min(enviados) if len(enviados) > 1 else None
+
+
 @dataclass(frozen=True)
 class Comunicacao:
     """A comunicação que as telas citam: a forma, o instante e, na publicação, a referência."""
@@ -705,6 +715,7 @@ def leitura_do_recorte(*, edital, perfil_id, marco_id, lista_id=None, at=None):
             "convocacao": convocacao,
             "desfecho": desfecho_de(convocacao),
             "enviadaEm": envio_de(convocacao),
+            "primeiraEnviadaEm": primeiro_envio_de(convocacao),
             "estado": estado_de(convocacao, agora=agora),
             "comunicacoes": list(convocacao.comunicacoes.all()),
             "atestados": atestados.get(convocacao.inscricao_id, []),

@@ -3650,6 +3650,7 @@ def _convocacao_para_a_tela(chamada, agora):
         desfecho_de,
         envio_de,
         estado_de,
+        primeiro_envio_de,
     )
     from processo_seletivo.convocacao.domain import vocabulario_do_canal
 
@@ -3669,6 +3670,7 @@ def _convocacao_para_a_tela(chamada, agora):
         "convocacao": chamada,
         "desfecho": desfecho_de(chamada),
         "enviada_em": envio_de(chamada),
+        "primeira_enviada_em": primeiro_envio_de(chamada),
         "estado": estado_de(chamada, agora=agora),
         "comunicacao": comunicacao,
         "canal_da_comunicacao": vocabulario_do_canal.canal(comunicacao.forma),

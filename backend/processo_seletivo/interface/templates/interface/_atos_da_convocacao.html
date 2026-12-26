@@ -30,7 +30,7 @@ formulários, e a fotografia em `tests/interface/test_atos_da_chamada.py` prova 
   {% include "interface/_aviso_da_convocacao.html" with envio=linha.envio %}
   <dl class="dados-da-inscricao">
     <dt>Espécie</dt><dd>{{ linha.convocacao.get_especie_display }}</dd>
-    {% if linha.enviadaEm %}<dt>{{ linha.canal.rotulo_do_registro }}</dt><dd>{{ linha.enviadaEm|date:"d/m/Y H:i" }}{% if linha.canal.publicacao %} — {{ linha.comunicacao.referencia }}{% endif %}</dd>{% endif %}
+    {% if linha.enviadaEm %}<dt>{{ linha.canal.rotulo_do_registro }}</dt><dd>{{ linha.enviadaEm|date:"d/m/Y H:i" }}{% if linha.canal.publicacao %} — {{ linha.comunicacao.referencia }}{% endif %}{% if linha.primeiraEnviadaEm %}. {{ linha.canal.publicacao|yesno:"O primeiro registro,O primeiro envio" }} foi em {{ linha.primeiraEnviadaEm|date:"d/m/Y H:i" }}, e o prazo é o mesmo{% endif %}</dd>{% endif %}
     {% with publicada=publicadas_no_gps|dicionario_simples:linha.convocacao.id %}{% if publicada %}<dt>Na página pública</dt><dd><a href="{% url 'portal:convocados' publicada.id %}">{{ publicada.numero }}ª publicação de convocados</a></dd>{% endif %}{% endwith %}
     {% if linha.convocacao.vencimento %}<dt>Vencimento</dt><dd>{{ linha.convocacao.vencimento|date:"d/m/Y H:i" }} — {{ linha.canal.contado_de_na_gestao }}</dd>{% endif %}
     {% if linha.convocacao.convocacao_anterior_id %}<dt>Correção</dt><dd>Corrigida em {{ linha.convocacao.criado_em|date:"d/m/Y H:i" }} — <a href="{% url 'interface:convocacao-historico' edital.id marco_id %}{% if lista_id %}?lista={{ lista_id }}{% endif %}">ver o histórico</a></dd>{% endif %}
