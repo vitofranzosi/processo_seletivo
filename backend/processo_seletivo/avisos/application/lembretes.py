@@ -53,17 +53,35 @@ def _chave(convocacao):
     return f"lembrete:{convocacao.inscricao_id}:{minuto}"
 
 
-def _comunicada_em(convocacao):
-    """O **primeiro** envio que deu certo: reenviar a mensagem não recomeça prazo nenhum."""
-    enviados = [c.enviado_em for c in convocacao.comunicacoes.all() if c.enviado_em is not None]
-    return min(enviados) if enviados else None
+def _comunicada_em(convocacao, por_id=None):
+    """Quando a pessoa soube **deste prazo**, ou `None` se a convocação ainda não foi comunicada.
+
+    O primeiro envio que deu certo: reenviar a mensagem não recomeça prazo nenhum. E a correção que
+    manteve o vencimento também não: sobe-se a cadeia enquanto o prazo for o mesmo. `por_id` são as
+    convocações que quem chama já leu.
+    """
+
+    def enviados(elo):
+        return [c.enviado_em for c in elo.comunicacoes.all() if c.enviado_em is not None]
+
+    lidos, elo = enviados(convocacao), convocacao
+    if not lidos:
+        return None
+    while elo.convocacao_anterior_id is not None:
+        elo = (por_id or {}).get(elo.convocacao_anterior_id) or elo.convocacao_anterior
+        if elo.vencimento is None or _chave(elo) != _chave(convocacao):
+            break
+        lidos += enviados(elo)
+    return min(lidos)
 
 
 def _lidas():
     from processo_seletivo.convocacao.models import Convocacao
 
-    return Convocacao.objects.select_related("edital__processo", "inscricao").prefetch_related(
-        "desfechos", "comunicacoes", "sucessoras"
+    return Convocacao.objects.select_related(
+        "edital__processo", "inscricao", "convocacao_anterior"
+    ).prefetch_related(
+        "desfechos", "comunicacoes", "sucessoras", "convocacao_anterior__comunicacoes"
     )
 
 
@@ -90,10 +108,11 @@ def _na_janela(agora):
         .exclude(edital__status=Edital.Status.CANCELADO)
         .order_by("criado_em", "id")
     ):
+        if desfecho_de(convocacao) is not None:
+            continue
         comunicada_em = _comunicada_em(convocacao)
         if (
             comunicada_em is None
-            or desfecho_de(convocacao) is not None
             or not dominio.cabe(convocacao.vencimento, comunicada_em, fuso)
             or not dominio.na_janela(convocacao.vencimento, agora=agora, fuso=fuso)
         ):
@@ -233,7 +252,7 @@ def gerar(*, agora, autor):
 
     `autor` é quem a trilha registra: o despacho, com o escopo do Edital. **Sem falta, sem endereço
     ou com a renúncia à espera, nada se grava**, e a página da pessoa diz por quê (FR-11702). O erro
-    de uma pessoa não tira o lembrete das outras, e quem chama o leva ao registro da rotina.
+    de uma pessoa não tira o lembrete das outras, e se conta no resumo da rotina.
     """
     from processo_seletivo.convocacao.application.renuncia import validas_por_inscricao
     from processo_seletivo.identidade.application.endereco import enderecos_das_inscricoes
@@ -377,12 +396,12 @@ def situacao(convocacao, resposta, *, agora):
     )
     from processo_seletivo.identidade.application.endereco import endereco_da_inscricao
 
-    comunicada_em = _comunicada_em(convocacao)
-    if comunicada_em is None:
-        return ""
     vencimento, fuso = convocacao.vencimento, _fuso()
+    if not any(c.enviado_em for c in convocacao.comunicacoes.all()):
+        return ""
     if vencimento is None:
         return "" if resposta is None else "nenhum: a convocação não tem prazo registrado."
+    comunicada_em = _comunicada_em(convocacao)
     ultimo = _ultimos([convocacao], agora=agora).get(_chave(convocacao))
     if ultimo is not None:
         _, destinatario, estado, aceito_em = ultimo
@@ -398,12 +417,12 @@ def situacao(convocacao, resposta, *, agora):
     if parado := certame_parado(convocacao.edital):
         return f"nenhum: {parado}."
     if atende_fora_do_portal(resposta) and not faltas_da(resposta):
-        return "nenhum: a pessoa atende fora do portal, e o sistema não sabe o que ela já entregou."
+        return "nenhum: pelo portal não falta nada, e o que se faz fora dele o sistema não vê."
     previsto = instante(dominio.previsto_para(vencimento, fuso))
     if dominio.prazo_curto(vencimento, comunicada_em):
         return "nenhum: o prazo é menor que dois dias."
     if not dominio.cabe(vencimento, comunicada_em, fuso):
-        return f"nenhum: a convocação foi comunicada menos de um dia antes de {previsto}."
+        return f"nenhum: o prazo foi comunicado no dia em que ele sairia, {previsto}, ou depois."
     if not endereco_da_inscricao(convocacao.inscricao):
         return "nenhum: a pessoa não tem endereço de e-mail. Procure-a por outro meio."
     if agora < dominio.previsto_para(vencimento, fuso):
@@ -418,11 +437,12 @@ def situacao(convocacao, resposta, *, agora):
     return "sai nos próximos minutos."
 
 
-def previstos(linhas, *, agora):
+def previstos(linhas, *, convocacoes, agora):
     """Os lembretes que ainda vão sair deste recorte: `[{"quando", "pessoas"}]`, por horário.
 
-    `linhas` são as da condução, com `resposta` anotada. **Sem consulta**: conta quem deve algo
-    agora, e quem entregar até lá não recebe — a tela o diz.
+    `linhas` são as da condução, com `resposta` anotada, e `convocacoes`, todas as do recorte, com
+    as corrigidas. **Sem consulta**: conta quem deve algo agora, e quem entregar até lá não recebe —
+    a tela o diz.
     """
     from processo_seletivo.avisos.application.comando import envio_habilitado
     from processo_seletivo.avisos.domain.mensagem import instante
@@ -430,13 +450,13 @@ def previstos(linhas, *, agora):
 
     if not envio_habilitado() or not linhas or certame_parado(linhas[0]["convocacao"].edital):
         return []
-    fuso, por_horario = _fuso(), {}
+    fuso, por_horario, por_id = _fuso(), {}, {c.id: c for c in convocacoes}
     for linha in linhas:
         convocacao, resposta = linha["convocacao"], linha.get("resposta")
-        comunicada_em = _comunicada_em(convocacao)
-        if resposta is None or comunicada_em is None or convocacao.vencimento is None:
+        if resposta is None or convocacao.vencimento is None:
             continue
-        if not dominio.cabe(convocacao.vencimento, comunicada_em, fuso):
+        comunicada_em = _comunicada_em(convocacao, por_id)
+        if comunicada_em is None or not dominio.cabe(convocacao.vencimento, comunicada_em, fuso):
             continue
         previsto = dominio.previsto_para(convocacao.vencimento, fuso)
         if previsto > agora and faltas_da(resposta):

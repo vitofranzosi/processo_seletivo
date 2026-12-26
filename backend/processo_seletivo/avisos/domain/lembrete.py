@@ -23,10 +23,9 @@ HORA = time(9)
 DIAS_ANTES = 2
 #: Mais perto do vencimento que isto, o lembrete atrasado já não ajuda (Q-LN-3).
 FOLGA_MINIMA = timedelta(hours=12)
-#: Entre a comunicação do prazo e o lembrete dele.
-DEPOIS_DA_COMUNICACAO = timedelta(hours=24)
 
 REQUERIMENTO = "Requerimento de Matrícula"
+SE_JA_ENTREGOU = "Se você já entregou como a comissão indicou, desconsidere esta parte."
 
 
 # --- O horário ------------------------------------------------------------------------------------
@@ -53,11 +52,14 @@ def prazo_curto(vencimento, comunicada_em):
 def cabe(vencimento, comunicada_em, fuso):
     """Se este prazo tem lembrete (FR-11704).
 
-    **Ao menos um dia entre a comunicação e ele**: antes disso a convocação, ou a correção do prazo,
-    acabou de chegar. O prazo menor que dois dias nunca o tem: das 9h do segundo dia antes até o
-    vencimento passam ao menos 39 horas, e 24 mais 39 já são mais que 48.
+    Dois dias de prazo ao menos, e a comunicação dele em **dia anterior** ao do lembrete: no mesmo
+    dia, a convocação acabou de chegar. É o dia, e não 24 horas corridas, que tirariam o lembrete de
+    toda convocação de três dias comunicada depois das 9h.
     """
-    return previsto_para(vencimento, fuso) - comunicada_em >= DEPOIS_DA_COMUNICACAO
+    return (
+        not prazo_curto(vencimento, comunicada_em)
+        and comunicada_em.astimezone(fuso).date() < previsto_para(vencimento, fuso).date()
+    )
 
 
 def na_janela(vencimento, *, agora, fuso):
@@ -71,8 +73,11 @@ def na_janela(vencimento, *, agora, fuso):
 class Faltas:
     """O que a pessoa ainda precisa fazer nesta chamada. Vazio, a vez não é dela."""
 
-    #: Os três são `domain/pendencia.Pendente`, com o nome publicado.
+    #: Os quatro são `domain/pendencia.Pendente`, com o nome publicado.
     a_enviar: tuple = ()
+    #: O que o portal não recebeu de quem a comissão mandou atender noutro lugar (214): pode ter
+    #: chegado lá, e por isso não se afirma que falta.
+    nao_recebidos: tuple = ()
     a_corrigir: tuple = ()
     #: O que só se deve em certo caso, com a condição publicada no nome.
     se_for_o_caso: tuple = ()
@@ -82,10 +87,21 @@ class Faltas:
     local: str = ""
 
     def __bool__(self):
-        return bool(self.a_enviar or self.a_corrigir or self.se_for_o_caso or self.requerimento)
+        return bool(
+            self.a_enviar
+            or self.nao_recebidos
+            or self.a_corrigir
+            or self.se_for_o_caso
+            or self.requerimento
+        )
+
+    @property
+    def certas(self):
+        """O que falta sem dúvida: documento a enviar ou a corrigir, ou o Requerimento."""
+        return bool(self.a_enviar or self.a_corrigir or self.requerimento)
 
 
-def secoes(faltas, *, a_enviar="Falta enviar:"):
+def secoes(faltas, *, a_enviar="Falta enviar:", nao_recebidos="Pelo portal ainda não recebemos:"):
     """Os parágrafos do que falta: um título e uma lista por espécie (UX-3301)."""
     partes = []
     itens = [bloco_dos_documentos(faltas.a_enviar)] if faltas.a_enviar else []
@@ -98,6 +114,8 @@ def secoes(faltas, *, a_enviar="Falta enviar:"):
         partes.append(bloco_dos_documentos(faltas.a_corrigir))
         if faltas.a_levar and faltas.local:
             partes.append(f"Onde: {faltas.local.rstrip('.')}.")
+    if faltas.nao_recebidos:
+        partes += [nao_recebidos, bloco_dos_documentos(faltas.nao_recebidos), SE_JA_ENTREGOU]
     if faltas.se_for_o_caso:
         partes += [
             "Só se for o seu caso:",
@@ -117,7 +135,7 @@ def _o_que_falta(faltas):
         return "falta um documento" if certos == 1 else "faltam documentos"
     if faltas.requerimento:
         return f"falta o {REQUERIMENTO}"
-    return "pode faltar um documento"
+    return "pode faltar documento"
 
 
 def compor(*, instituicao, assinatura, edital, faltas, prazo, link, atendimento):
@@ -129,14 +147,15 @@ def compor(*, instituicao, assinatura, edital, faltas, prazo, link, atendimento)
         f"{instituicao} · {edital}: {_o_que_falta(faltas)} da sua convocação, prazo até "
         f"{prazo.data_curta}"
     )
-    so_se_for_o_caso = not (faltas.a_enviar or faltas.a_corrigir or faltas.requerimento)
     corpo = "\n\n".join(
         [
             f"Este é um lembrete da sua convocação no {edital}. "
             + (
-                "Pode faltar documento, se for o seu caso."
-                if so_se_for_o_caso
-                else "Ainda falta o que está abaixo."
+                "Ainda falta o que está abaixo."
+                if faltas.certas
+                else "Pode faltar documento."
+                if faltas.nao_recebidos
+                else "Pode faltar documento, se for o seu caso."
             ),
             *secoes(faltas),
             f"{PRAZO} até {prazo.por_extenso}.",

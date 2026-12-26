@@ -184,9 +184,9 @@ chegou, e a alcançar as pessoas que a comissão filtrou.
 - **FR-11703**: A unidade de repetição MUST ser o **vencimento**: convocação corrigida com outra data é outro
   prazo. A prevenção MUST ser garantida no banco, e não só no comando.
 - **FR-11704**: Quando entre a comunicação e o vencimento houver menos de dois dias, MUST NOT haver lembrete.
-  *(Acrescida em 26/12/2026, por decisão da coordenação na revisão independente, pela razão da Q-LN-4.)* Também
-  MUST NOT haver quando entre a comunicação do prazo — a convocação ou a correção dele — e o horário do lembrete
-  houver menos de 24 horas: a mensagem acabou de chegar.
+  *(Acrescida em 26/12/2026, por decisão da coordenação na revisão independente, pela razão da Q-LN-4.)* A
+  comunicação do prazo MUST ser de **dia anterior** ao do lembrete, no fuso de Brasília: no mesmo dia, a mensagem
+  acabou de chegar. A correção que mantém o vencimento não é comunicação nova do prazo.
 - **FR-11705**: Se o despacho não rodou na hora, o lembrete MUST sair enquanto houver prazo útil para agir
   (Q-LN-3) e MUST NOT sair depois do vencimento.
 - **FR-11706**: Antes de **cada** tentativa, a situação MUST ser relida. Mudou o que falta, o vencimento ou o

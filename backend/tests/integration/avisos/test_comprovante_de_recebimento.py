@@ -36,14 +36,14 @@ def fx(gestor, api_client, manager_headers, process_payload, raiz_de_arquivos):
     )
 
 
-def montar(fx, *, documentos=None, requerimento=False):
+def montar(fx, *, documentos=None, requerimento=False, **convocacao):
     cenario = j.certame(
         fx,
         prefixo="recebimento-213",
         documentos=documentos or d.documentos_do_aluno(),
         requerimento=requerimento,
     )
-    pessoa, convocacao = j.convocar(cenario, fx.gestor, letra="r213")
+    pessoa, convocacao = j.convocar(cenario, fx.gestor, letra="r213", **convocacao)
     mail.outbox.clear()
     return SimpleNamespace(edital=cenario[0], pessoa=pessoa, convocacao=convocacao)
 
@@ -111,10 +111,11 @@ def test_corrigida_a_pendencia_sai_outro(fx):
     assert comprovantes().count() == 2
 
 
-def test_o_condicional_por_enviar_e_dito_e_enviado_depois_nao_repete(fx):
+@pytest.mark.parametrize("orientacao", [None, j.PRESENCIAL])
+def test_o_condicional_por_enviar_e_dito_e_enviado_depois_nao_repete(fx, orientacao):
     documentos = d.documentos_do_aluno()
     documentos[4] = {**documentos[4], "requiredWhen": "para quem mudou de endereço"}
-    chamada = montar(fx, documentos=documentos)
+    chamada = montar(fx, documentos=documentos, orientacao=orientacao)
 
     enviar(chamada, *OS_QUATRO[:3])
 

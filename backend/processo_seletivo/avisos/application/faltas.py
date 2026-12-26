@@ -35,16 +35,13 @@ def atende_fora_do_portal(resposta):
     return resposta.orientacao in POR_OUTRO_MEIO
 
 
-def _por_enviar(resposta):
-    return [] if atende_fora_do_portal(resposta) else resposta.por_apresentar
-
-
 def faltas_da(resposta):
     """`Faltas` da `Resposta` de uma convocação; vazio quando a vez não é da pessoa.
 
-    O que se entrega fora do portal só entra depois de alguém dizer que faltou (214, 217): do balcão
-    o sistema não sabe nada, e "falta enviar" seria falso. **O Requerimento entra sempre**: ele só
-    existe no GPS.
+    Na entrega pessoal do Edital (217), documento só entra depois de alguém dizer que faltou. De
+    quem a comissão orientou a atender noutro lugar (214), o que o portal não recebeu entra em
+    `nao_recebidos`, com a ressalva: afirmar que falta seria falso, e calar deixaria a lista pela
+    metade. **O Requerimento entra sempre**: ele só existe no GPS.
     """
     from processo_seletivo.convocacao.domain import nomes
 
@@ -55,7 +52,6 @@ def faltas_da(resposta):
         lido
         for lido in documentos.pedidos
         if documentos.recebe_arquivo
-        and not atende_fora_do_portal(resposta)
         and lido.obrigatorio
         and lido.condicional
         and lido.estado == nomes.ITEM_A_APRESENTAR
@@ -64,10 +60,14 @@ def faltas_da(resposta):
     nunca_chegaram = [
         lido for lido in resposta.desconformes if documentos.recebe_arquivo and not lido.vigente
     ]
-    a_enviar = [*_por_enviar(resposta), *nunca_chegaram]
+    fora = atende_fora_do_portal(resposta)
+    a_enviar = [*([] if fora else resposta.por_apresentar), *nunca_chegaram]
     a_corrigir = [lido for lido in resposta.desconformes if lido not in nunca_chegaram]
     return Faltas(
         a_enviar=tuple(como_o_texto_o_diz(lido) for lido in a_enviar),
+        nao_recebidos=tuple(
+            como_o_texto_o_diz(lido) for lido in (resposta.por_apresentar if fora else [])
+        ),
         a_corrigir=tuple(como_o_texto_o_diz(lido) for lido in a_corrigir),
         se_for_o_caso=tuple(_com_a_condicao(lido) for lido in condicionais),
         requerimento=resposta.requerimento.falta_na_chamada,
@@ -78,11 +78,9 @@ def faltas_da(resposta):
 
 def nao_enviados(resposta):
     """Só o que ainda não chegou, para o aviso de pendência, que já lista o que se corrige."""
-    return replace(
-        faltas_da(resposta),
-        a_enviar=tuple(como_o_texto_o_diz(lido) for lido in _por_enviar(resposta)),
-        a_corrigir=(),
-    )
+    faltas = faltas_da(resposta)
+    a_enviar = [como_o_texto_o_diz(lido) for lido in resposta.por_apresentar]
+    return replace(faltas, a_enviar=() if faltas.nao_recebidos else tuple(a_enviar), a_corrigir=())
 
 
 __all__ = [

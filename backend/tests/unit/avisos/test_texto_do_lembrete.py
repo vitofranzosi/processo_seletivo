@@ -54,10 +54,13 @@ def test_vale_ate_doze_horas_antes_do_vencimento(agora, na_janela):
     ("comunicada_em", "cabe"),
     [
         (em(2026, 12, 15, 10, 0), True),
-        (em(2026, 12, 18, 9, 0), True),
-        # Mais de 48 horas, e menos de um dia até o lembrete: a convocação acabou de chegar.
-        (em(2026, 12, 18, 9, 1), False),
+        (em(2026, 12, 18, 14, 0), True),
+        (em(2026, 12, 18, 23, 59), True),
+        # Mais de 48 horas, e no mesmo dia do lembrete: a convocação acabou de chegar.
+        (em(2026, 12, 19, 0, 0), False),
         (em(2026, 12, 19, 8, 57), False),
+        # O dia é o de Brasília: 01h30 UTC do dia 19 ainda é 18.
+        (datetime(2026, 12, 19, 1, 30, tzinfo=UTC), True),
         (em(2026, 12, 20, 10, 0), False),
     ],
 )
@@ -68,9 +71,10 @@ def test_o_prazo_curto_nao_tem_lembrete(comunicada_em, cabe):
 
 @pytest.mark.parametrize("hora", range(24))
 def test_o_prazo_menor_que_dois_dias_nunca_cabe(hora):
-    """Seja qual for a hora do vencimento: a folga de um dia já o garante."""
+    """Q-LN-4, seja qual for a hora do vencimento."""
     vencimento = em(2026, 12, 21, hora, 0)
-    assert not lembrete.cabe(vencimento, vencimento - timedelta(hours=48), BRASILIA)
+    comunicada_em = vencimento - timedelta(hours=47, minutes=59)
+    assert not lembrete.cabe(vencimento, comunicada_em, BRASILIA)
 
 
 def _lembrete(**faltas):
@@ -100,7 +104,8 @@ LAUDO = Pendente("Laudo médico", True)
             {"a_enviar": (RG, RG), "requerimento": True},
             "faltam documentos e o Requerimento de Matrícula da sua convocação",
         ),
-        ({"se_for_o_caso": (RG,)}, "pode faltar um documento da sua convocação"),
+        ({"nao_recebidos": (RG, RG)}, "pode faltar documento da sua convocação"),
+        ({"se_for_o_caso": (RG,)}, "pode faltar documento da sua convocação"),
     ],
 )
 def test_o_assunto_diz_o_que_fazer_e_ate_quando(faltas, assunto):

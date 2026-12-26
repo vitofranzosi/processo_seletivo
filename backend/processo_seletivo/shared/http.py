@@ -24,19 +24,26 @@ def host_local(request):
     return host in HOSTS_LOCAIS or host.endswith(".localhost")
 
 
+#: Os reservados (RFC 2606, RFC 6762) e os que as redes internas costumam usar.
+SUFIXOS_INTERNOS = frozenset(
+    "localhost local localdomain internal interno lan test example invalid".split()
+)
+
+
 def endereco_publico(hosts, esquema):
     """O endereço que vale para quem recebe um e-mail, do primeiro nome público de `hosts`, ou `""`.
 
-    Ficam de fora os locais, os IPs, o curinga (`*`, `.dominio`) e o nome sem ponto, que é o de um
-    contêiner: nenhum abre o portal na máquina de outra pessoa (213). Quem chama são as settings.
+    Ficam de fora os IPs, o curinga (`*`, `.dominio`), o nome sem ponto, que é o de um contêiner, e
+    os sufixos internos: nenhum abre o portal na máquina de outra pessoa (213). Quem chama são as
+    settings.
     """
     for host in hosts:
-        if host in HOSTS_LOCAIS or host.endswith(".localhost") or host.startswith("."):
+        partes = host.strip().lower().split(".")
+        if len(partes) < 2 or not all(partes) or any(c in host for c in "*:"):
             continue
-        if "." not in host or "*" in host or ":" in host:
+        if partes[-1] in SUFIXOS_INTERNOS or all(parte.isdigit() for parte in partes):
             continue
-        if not all(parte.isdigit() for parte in host.split(".")):
-            return f"{esquema}://{host}"
+        return f"{esquema}://{'.'.join(partes)}"
     return ""
 
 

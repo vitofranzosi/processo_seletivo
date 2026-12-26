@@ -10719,7 +10719,9 @@ def _contexto_da_conducao(request, ator, edital, marco_id, lista_id, perfil_id, 
         "publicadas_no_gps": publicadas_no_gps,
         "total_dos_avisos": situacao_dos_avisos.total(envios.values()),
         # Os e-mails que o sistema mandará sozinho, ditos antes (213, Q-LN-1).
-        "lembretes_previstos": lembretes.previstos(leitura["linhas"], agora=agora),
+        "lembretes_previstos": lembretes.previstos(
+            leitura["linhas"], convocacoes=leitura["convocacoes"], agora=agora
+        ),
         "avisos_ligados": settings.AVISOS_AOS_CANDIDATOS,
         # **As comunicadas que ainda não estão na página pública**, em qualquer forma
         # (149, FR-5737). Sem isto, o Perfil que convoca por mensagem não tinha caminho

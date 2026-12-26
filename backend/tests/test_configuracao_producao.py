@@ -233,6 +233,7 @@ def test_o_segredo_vazio_do_ifes_ads_impede_a_inicializacao(tmp_path):
         "selecoes.ifes.edu.br,localhost",
         "localhost,127.0.0.1,selecoes.ifes.edu.br",
         "10.0.0.7,.ifes.edu.br,gps.localhost,app,selecoes.ifes.edu.br,outro.ifes.edu.br",
+        "vm.interno,gps.localdomain,APP.LOCALHOST,gps.lan,SELECOES.ifes.edu.br",
     ],
 )
 def test_o_link_dos_e_mails_automaticos_usa_o_primeiro_nome_publico(hosts):
@@ -256,6 +257,7 @@ def test_com_os_avisos_desligados_o_nome_publico_nao_se_exige():
         ({"DJANGO_ALLOWED_HOSTS": "*"}, "DJANGO_ALLOWED_HOSTS"),
         # Sem nome público, o link dos e-mails automáticos não abriria para ninguém (213).
         ({"DJANGO_ALLOWED_HOSTS": "localhost,127.0.0.1,10.0.0.7"}, "DJANGO_ALLOWED_HOSTS"),
+        ({"DJANGO_ALLOWED_HOSTS": "vm.interno,app.internal,ps.local"}, "DJANGO_ALLOWED_HOSTS"),
         ({"API_AUTHENTICATION_CLASSES": None}, "API_AUTHENTICATION_CLASSES"),
         ({"API_AUTHENTICATION_CLASSES": ADAPTADOR_PROVISORIO}, "API_AUTHENTICATION_CLASSES"),
         (

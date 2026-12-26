@@ -57,9 +57,10 @@ class Command(BaseCommand):
             rotinas.registrar(
                 ROTINA_DESPACHO,
                 iniciada_em=iniciada_em,
-                # Os outros avisos saíram, mas o de alguém não (213): o diagnóstico do ambiente é
-                # onde isso aparece.
-                sucesso=not (resumo.falha_nos_lembretes or resumo.com_erro),
+                # A geração inteira que falha é falha da rotina (213). O erro de um aviso só, não:
+                # ela rodou, e um dado estranho a deixaria "sem sucesso" por dias, escondendo a
+                # parada de verdade. Ele vai no resumo, e o aviso, na fila do diagnóstico.
+                sucesso=not resumo.falha_nos_lembretes,
                 resumo=str(resumo),
             )
         self.stdout.write(f"Despacho de avisos: {resumo}.")

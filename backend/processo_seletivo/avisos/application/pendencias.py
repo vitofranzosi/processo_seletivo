@@ -292,6 +292,7 @@ def _selecao(candidatas, raizes, *, todas, agora):
 #: **Dito como do pedido, e não do envio**: a pessoa pode mandar um destes antes de o despacho
 #: rodar, e interromper por isso a deixaria sem saber da pendência.
 TAMBEM_FALTAVA = "Quando este aviso foi pedido, também faltava enviar:"
+NAO_TINHA_RECEBIDO = "Quando este aviso foi pedido, o portal ainda não tinha recebido:"
 
 
 def motivo_para_nao_enviar(destinatario, *, agora):
@@ -357,7 +358,9 @@ def compor_texto(pessoa, *, edital, unidade, endereco_do_portal, agora, resposta
         assinatura=unidade.rotulo,
         a_levar=atendimento.presencial,
         local=(atendimento.orientacao.local if atendimento.presencial else "").rstrip("."),
-        tambem=secoes(nao_enviados(resposta), a_enviar=TAMBEM_FALTAVA),
+        tambem=secoes(
+            nao_enviados(resposta), a_enviar=TAMBEM_FALTAVA, nao_recebidos=NAO_TINHA_RECEBIDO
+        ),
     )
 
 

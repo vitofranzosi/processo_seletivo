@@ -40,7 +40,7 @@ um índice único parcial. As tabelas append-only continuam as mesmas, e o `M` d
 | Dois lembretes do mesmo vencimento | índice único no banco, além da trava global do despacho |
 | Chave ligada, ou primeira execução, disparando para o passado | o lembrete só nasce dentro da janela: das 9h do segundo dia antes até 12 horas antes do vencimento |
 | Despacho sem requisição não sabe o endereço do portal | `ENDERECO_DO_PORTAL`, derivado do primeiro nome público de `DJANGO_ALLOWED_HOSTS`, sem variável nova (D-007) |
-| Erro ao gerar os lembretes parar os outros avisos | o erro se isola por pessoa, o despacho segue, e o comando o leva ao registro da rotina (D-013) |
+| Erro ao gerar os lembretes parar os outros avisos | o erro se isola por pessoa, o despacho segue, e o aviso aparece na fila do diagnóstico (D-013) |
 
 ## Fora
 

@@ -15,6 +15,7 @@ from zoneinfo import ZoneInfo
 import pytest
 from django.core.management import call_command
 from django.db import IntegrityError, connection, transaction
+from django.urls import reverse
 from django.utils import timezone
 
 from processo_seletivo.auditoria.models import RegistroAuditoria
@@ -31,8 +32,9 @@ from processo_seletivo.avisos.models import (
 from processo_seletivo.convocacao.application.selectors import contexto_do_recorte
 from processo_seletivo.convocacao.domain import nomes as da_convocacao
 from processo_seletivo.convocacao.models import Convocacao
-from processo_seletivo.diagnostico.domain.nomes import FALHOU
+from processo_seletivo.diagnostico.domain.nomes import ATENCAO, FALHOU, SUCESSO
 from processo_seletivo.diagnostico.models import ExecucaoDeRotina
+from processo_seletivo.diagnostico.sondas.correio import fila_dos_avisos
 from processo_seletivo.shared.api.problems import DomainError
 from tests.fixtures import documentos_da_convocacao as d
 from tests.fixtures import forma_de_atender as f
@@ -226,7 +228,7 @@ def test_so_o_condicional_falta_e_a_condicao_vai_junto(fx, correio):
     rodar()
 
     aviso = do_lembrete().get()
-    assert "pode faltar um documento" in aviso.assunto
+    assert "pode faltar documento" in aviso.assunto
     assert "Bolsista, para candidatos do sexo masculino" in aviso.corpo
 
 
@@ -345,19 +347,16 @@ def test_o_edital_encerrado_nao_para_o_lembrete(chamada, correio):
     assert rodar().lembretes == 1
 
 
-@pytest.mark.parametrize("requerimento", [False, True])
-def test_quem_foi_orientado_ao_balcao_nao_le_que_falta_enviar(fx, correio, requerimento):
+def test_quem_foi_orientado_ao_balcao_le_a_lista_com_ressalva(fx, correio):
     """214, FR-11879: o que não chegou pelo portal pode ter chegado na Secretaria.
 
-    O Requerimento só existe no GPS: esse continua faltando, e o lembrete o diz.
+    Nem se afirma que falta, nem se cala: calar deixaria só a pendência na lista, e a pessoa a leria
+    como a lista inteira. O Requerimento só existe no GPS: esse falta de fato.
     """
     cenario = j.certame(
-        fx,
-        prefixo="lembrete-orientada",
-        documentos=d.documentos_do_aluno(),
-        requerimento=requerimento,
+        fx, prefixo="lembrete-orientada", documentos=d.documentos_do_aluno(), requerimento=True
     )
-    j.convocar(
+    pessoa, convocacao = j.convocar(
         cenario,
         fx.gestor,
         letra="o213",
@@ -365,12 +364,16 @@ def test_quem_foi_orientado_ao_balcao_nao_le_que_falta_enviar(fx, correio, reque
         vencimento=VENCIMENTO,
         orientacao=j.PRESENCIAL,
     )
+    _pendente(SimpleNamespace(pessoa=pessoa, convocacao=convocacao), fx)
 
-    assert rodar().lembretes == int(requerimento)
+    rodar()
 
-    if requerimento:
-        corpo = do_lembrete().get().corpo
-        assert "- Requerimento de Matrícula" in corpo and "Histórico" not in corpo
+    corpo = do_lembrete().get().corpo
+    certo, talvez = corpo.split("Pelo portal ainda não recebemos:")
+    assert "- Requerimento de Matrícula" in certo and "Histórico" not in certo
+    assert "Falta corrigir:\n\n- Comprovante de residência" in certo
+    assert "- Histórico escolar do ensino médio" in talvez and "residência" not in talvez
+    assert "Se você já entregou como a comissão indicou, desconsidere esta parte." in talvez
 
 
 def test_o_erro_na_releitura_de_um_nao_para_os_outros(chamada, fx, correio, caplog):
@@ -409,8 +412,31 @@ def test_o_erro_na_releitura_de_um_nao_para_os_outros(chamada, fx, correio, capl
 
     assert len(correio.mensagens) == 1, "o outro aviso saiu"
     execucao = ExecucaoDeRotina.objects.latest("iniciada_em")
-    assert execucao.desfecho == FALHOU and "com erro" in execucao.resumo
+    assert execucao.desfecho == SUCESSO and "1 aviso(s) com erro" in execucao.resumo
     assert chamada.pessoa.nome not in caplog.text
+    # O aviso com erro aparece por si, na fila do diagnóstico, e não esconde a falha da rotina.
+    lida = fila_dos_avisos(SimpleNamespace(agora=HORA + timedelta(minutes=30)))
+    assert lida.situacao == ATENCAO and lida.evidencia.startswith("1 avisos pendentes")
+
+
+def test_os_que_dao_erro_nao_tomam_o_lugar_dos_outros(tres, correio):
+    """Sessenta avisos quebrados ocupavam o limite do minuto, e nenhum outro saía por um dia."""
+    with em(HORA):
+        lembretes.gerar(agora=timezone.now(), autor=despacho._Despacho)
+    real = lembretes.motivo_para_nao_enviar
+    # Os três nasceram no mesmo instante: a ordem do despacho é a do identificador.
+    ultima = max(do_lembrete(), key=lambda aviso: aviso.id)
+
+    def reler(destinatario, *, agora):
+        if destinatario.aviso_id != ultima.id:
+            raise KeyError("dado inesperado")
+        return real(destinatario, agora=agora)
+
+    with mock.patch.object(lembretes, "motivo_para_nao_enviar", reler):
+        resumo = rodar(HORA + timedelta(minutes=1), limite=1)
+
+    assert (resumo.tentadas, resumo.com_erro) == (1, 2)
+    assert len(correio.mensagens) == 1
 
 
 @pytest.fixture
@@ -442,7 +468,7 @@ def tres(fx, correio):
 
 @pytest.mark.parametrize("onde", ["leitura", "texto"])
 def test_o_erro_de_uma_pessoa_nao_tira_o_lembrete_das_outras(tres, correio, monkeypatch, onde):
-    """E a falha dela aparece no registro da rotina, e não só no log."""
+    """E a dela se conta no resumo da rotina, sem que a rotina deixe de ter rodado."""
     from processo_seletivo.convocacao.application import resposta
 
     azarada = Convocacao.objects.get(inscricao_id=tres.fila[0]).id
@@ -471,7 +497,7 @@ def test_o_erro_de_uma_pessoa_nao_tira_o_lembrete_das_outras(tres, correio, monk
 
     assert len(correio.mensagens) == 2
     execucao = ExecucaoDeRotina.objects.latest("iniciada_em")
-    assert execucao.desfecho == FALHOU and "com erro" in execucao.resumo
+    assert execucao.desfecho == SUCESSO and "1 aviso(s) com erro" in execucao.resumo
 
 
 # --- O prazo (US2, FR-11703 a FR-11706) -----------------------------------------------------------
@@ -541,13 +567,36 @@ def test_sem_vencimento_ou_com_prazo_curto_nao_ha_lembrete(fx, correio, vencimen
     assert chamada.convocacao.vencimento == vencimento
 
 
-@pytest.mark.parametrize(("quando", "sai"), [(dia(4, 8, 57), 0), (dia(3, 9, 1), 0), (dia(3, 9), 1)])
-def test_a_convocacao_que_acabou_de_chegar_nao_se_lembra(fx, correio, quando, sai):
-    """FR-11704: ao menos 24 horas entre a comunicação e o lembrete."""
+@pytest.mark.parametrize(
+    ("quando", "sai"),
+    [(dia(4, 0, 1), 0), (dia(4, 8, 57), 0), (dia(3, 23, 59), 1), (dia(3, 14), 1)],
+)
+def test_no_dia_em_que_a_convocacao_chega_ninguem_e_lembrado(fx, correio, quando, sai):
+    """FR-11704: a comunicação do prazo é de dia anterior ao do lembrete.
+
+    A de três dias, comunicada à tarde, tem lembrete: com 24 horas corridas ela não tinha.
+    """
     cenario = j.certame(fx, prefixo="lembrete-perto", documentos=d.documentos_do_aluno())
     fim = dia(6, 23, 59)  # antes de adiantar o relógio, que é de onde `dia` conta
     with em(quando):
         j.convocar(cenario, fx.gestor, letra="p213", vencimento_em=None, vencimento=fim)
+    assert rodar().lembretes == sai
+
+
+@pytest.mark.parametrize(("vencimento", "sai"), [(VENCIMENTO, 1), (dia(6, 20), 0)])
+def test_corrigir_so_o_texto_nao_e_comunicar_o_prazo_de_novo(
+    chamada, fx, correio, na_gestao, vencimento, sai
+):
+    """Corrigida no dia do lembrete: com o mesmo vencimento, a pessoa já o conhecia."""
+    _corrigida(chamada, fx, vencimento, quando=dia(4, 7))
+    previsto = f"previsto para {HORA:%d/%m/%Y} às 09:00, se ainda faltar algo da pessoa."
+    assert (_na_pagina(na_gestao, chamada, dia(4, 8)) == previsto) is bool(sai)
+    with em(dia(4, 8)):
+        corpo = na_gestao.get(
+            reverse("interface:convocacao", args=[chamada.edital.id, MARCO])
+        ).content.decode()
+    assert ("Lembrete automático por e-mail em" in corpo) is bool(sai)
+
     assert rodar().lembretes == sai
 
 
@@ -719,16 +768,12 @@ def test_nem_se_reenvia_nem_se_confirma(chamada, correio):
 
 @pytest.fixture
 def na_gestao(client, settings):
-    from django.urls import reverse
-
     settings.INTERFACE_SELETOR_IDENTIDADE = True
     client.post(reverse("interface:identificar"), {"subject": "carlos", "papeis": ["gestor"]})
     return client
 
 
 def _na_pagina(cliente, chamada, instante):
-    from django.urls import reverse
-
     vigente = Convocacao.objects.get(inscricao=chamada.pessoa, sucessoras__isnull=True)
     with em(instante):
         corpo = cliente.get(
@@ -773,8 +818,6 @@ def test_a_pagina_nao_promete_lembrete_de_edital_cancelado_nem_de_balcao(
 
 
 def test_a_convocacao_diz_quantas_pessoas_o_sistema_vai_lembrar(chamada, na_gestao, correio):
-    from django.urls import reverse
-
     endereco = reverse("interface:convocacao", args=[chamada.edital.id, MARCO])
     frase = f"Lembrete automático por e-mail em {HORA:%d/%m/%Y} às 09:00: hoje, 1 pessoa receberia."
     assert frase in na_gestao.get(endereco).content.decode()
@@ -785,8 +828,6 @@ def test_a_convocacao_diz_quantas_pessoas_o_sistema_vai_lembrar(chamada, na_gest
 
 
 def test_o_historico_nomeia_o_lembrete_e_diz_que_e_do_sistema(chamada, na_gestao, correio):
-    from django.urls import reverse
-
     rodar()
     lista = na_gestao.get(reverse("interface:avisos-do-edital", args=[chamada.edital.id]))
     detalhe = na_gestao.get(reverse("interface:aviso", args=[do_lembrete().get().id]))

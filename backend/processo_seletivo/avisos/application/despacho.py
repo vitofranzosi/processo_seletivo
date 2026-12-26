@@ -275,8 +275,12 @@ def _tentativas(destinatario):
     ]
 
 
-def _selecionar(*, agora, limite):
-    """Passo 3: até `limite` destinatários que o despacho pode tentar agora, em ordem."""
+def _selecionar(*, agora):
+    """Passo 3: os destinatários que o despacho pode tentar agora, em ordem.
+
+    **Sem o limite**, que é de tentativas e se conta ao tentar: contado aqui, sessenta avisos que
+    dão erro na releitura tomariam o minuto de todos os outros, minuto após minuto (213).
+    """
     from processo_seletivo.avisos.models import DestinatarioDoAviso
 
     inicio_da_janela = agora - timedelta(hours=settings.AVISOS_JANELA_DE_DESPACHO_HORAS)
@@ -315,8 +319,6 @@ def _selecionar(*, agora, limite):
             habilitado=True,
         ):
             selecionados.append((destinatario, len(tentativas) + 1))
-            if len(selecionados) >= limite:
-                break
     return selecionados
 
 
@@ -491,7 +493,7 @@ def despachar(*, limite=None):
             return resumo
         resumo.orfas = _marcar_orfas()
         _gerar_os_lembretes(resumo)
-        selecionados = _selecionar(agora=timezone.now(), limite=limite)
+        selecionados = _selecionar(agora=timezone.now())
         if not selecionados:
             return resumo
         conexao = get_connection()
@@ -503,11 +505,14 @@ def despachar(*, limite=None):
             raise ConexaoNaoAbriu(f"{type(erro).__name__}: a conexão não se abriu") from erro
         try:
             for destinatario, numero in selecionados:
+                if resumo.tentadas >= limite:
+                    break
                 try:
                     tentativa = _iniciar(destinatario, numero, resumo)
                 except Exception as erro:  # noqa: BLE001 — a releitura de um não para a fila
-                    # Nenhuma tentativa começou: a transação dela se desfez, e a próxima execução
-                    # tenta de novo, até a janela fechar.
+                    # Nenhuma tentativa começou, e por isso não conta no limite: a transação dela se
+                    # desfez, e a próxima execução tenta de novo, até a janela fechar. Sem
+                    # tentativa, ele aparece como parado na fila dos avisos do diagnóstico (222).
                     logger.error(
                         "O aviso %s não pôde ser relido antes do envio: %s.",
                         destinatario.aviso_id,

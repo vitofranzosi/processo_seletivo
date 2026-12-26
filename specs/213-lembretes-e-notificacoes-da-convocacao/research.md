@@ -74,18 +74,21 @@ definitivo e o que pode ter saído não se repetem.
 
 **Decisão.** `ENDERECO_DO_PORTAL` é o primeiro nome da lista, por HTTPS em produção; em desenvolvimento,
 `http://localhost:8000`. Sem variável nova. *(Revista na revisão independente)* É o primeiro nome **público**:
-locais, IPs, curingas e nomes sem ponto não contam, e produção recusa subir com os avisos ligados e nenhum.
+IPs, curingas, nomes sem ponto e sufixos internos (`localhost`, `local`, `interno`, `lan`…) não contam, e produção recusa subir com os avisos ligados e nenhum.
 
 **Por quê.** O despacho não tem requisição de onde ler o endereço, e os scripts da implantação já tomam esse
 primeiro nome como o domínio.
 
-## D-008 — Ao menos 24 horas entre a comunicação do prazo e o lembrete
+## D-008 — A comunicação do prazo é de dia anterior ao do lembrete
 
-**Decisão** *(da coordenação, na revisão independente; a primeira redação só exigia que a comunicação viesse
-antes do horário)*. Vale para a convocação e para a correção do prazo (FR-11704).
+**Decisão** *(da coordenação, na revisão independente)*. Além das 48 horas de prazo da Q-LN-4, o prazo precisa
+ter sido comunicado antes do dia do lembrete, no fuso de Brasília. Corrigir só o texto, com o mesmo vencimento,
+não o comunica de novo: vale a primeira mensagem que o disse.
 
-**Por quê.** Convocada às 8h57 com vencimento no segundo dia, a pessoa era lembrada três minutos depois. É a
-razão da Q-LN-4: a convocação acabou de chegar. A folga já impede o prazo menor que dois dias. O cartão o diz.
+**Por quê.** Convocada às 8h57 do próprio dia, a pessoa era lembrada três minutos depois.
+
+**Alternativa descartada.** Vinte e quatro horas corridas, que chegaram a ser implementadas: deixavam sem
+lembrete toda convocação de três dias comunicada depois das 9h.
 
 ## D-009 — Quem passa a dever dentro da janela é lembrado ali
 
@@ -96,8 +99,10 @@ dia vale com o aviso da comissão (FR-11732): depois dele, o lembrete espera as 
 
 ## D-010 — O que se leva ao balcão não é dito por enviar
 
-**Decisão.** Na entrega pessoal (`217`) e em quem a comissão orientou a atender noutro lugar (`214`), só entra no
-lembrete o documento que a comissão registrou que faltou, e o Requerimento, que só existe no GPS. O
+**Decisão.** Na entrega pessoal (`217`), só entra no lembrete o documento que a comissão registrou que faltou, e o
+Requerimento, que só existe no GPS. A quem a comissão orientou a atender noutro lugar (`214`), o lembrete diz
+*"Pelo portal ainda não recebemos"*, com *"se você já entregou como a comissão indicou, desconsidere esta
+parte"*: calar deixaria a lista pela metade. O
 Requerimento enviado não gera comprovante enquanto a entrega pessoal não estiver registrada.
 
 **Por quê.** Do balcão o sistema nada sabe, e *"falta enviar"* seria falso para quem já entregou.
@@ -114,11 +119,15 @@ pendência mudou, como antes da `213`.
 
 **Por quê.** Interromper porque a pessoa mandou outro documento a deixaria sem saber da pendência, que continua.
 
-## D-013 — O erro de uma pessoa não para as outras, e aparece na rotina
+## D-013 — O erro de uma pessoa não para as outras, e aparece na fila do diagnóstico
 
 **Decisão.** A geração relê uma a uma quando o lote não se lê, e a releitura do despacho é isolada por aviso. O
-que deu erro entra em *"N aviso(s) com erro"* e a rotina registra falha. O log leva o tipo do erro, sem a
-mensagem, que pode trazer o dado.
+que deu erro não conta no limite do minuto e entra no resumo, *"N aviso(s) com erro"*. O log leva o tipo do
+erro, sem a mensagem, que pode trazer o dado.
+
+**A rotina não falha por isso.** Um dado estranho a deixaria sem sucesso por dias, e esconderia a parada de
+verdade. O aviso que não se relê fica sem tentativa, e por isso já aparece como parado na fila dos avisos do
+diagnóstico. Só a geração inteira que falha é falha da rotina.
 
 ## D-014 — O Edital cancelado para os dois e-mails; o encerrado, não
 
