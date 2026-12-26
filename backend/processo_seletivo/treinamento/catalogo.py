@@ -60,7 +60,8 @@ class Cenario:
     exige_fonte_de_demonstracao: bool = False
     # O C19 só monta com a chave do vídeo (171, FR-7337), que produção recusa.
     exige_verificacao_por_video: bool = False
-    # O C16 e o C17 provisionam a pessoa do setor e o vínculo dela (FR-6720 a FR-6729); só eles.
+    # O C16, o C17 e o C26 provisionam a pessoa do setor e o vínculo dela (FR-6720 a FR-6729); só
+    # eles.
     provisiona_formalizacao: bool = False
     restauracao: str = (
         "restaurar_cenario_de_treinamento cria uma rodada nova, no estado inicial e com datas "
@@ -114,6 +115,7 @@ def _edital_de_notas(
     documentos=None,
     perfis=None,
     eventos=(),
+    **do_rascunho,
 ):
     m.criar()
     m.elaborar(
@@ -122,6 +124,7 @@ def _edital_de_notas(
         inicio=m.agora - timedelta(days=10),
         duracao_dias=40,
         documentos=c.documentos_de_notas() if documentos is None else documentos,
+        **do_rascunho,
     )
     m.publicar()
     inscricoes = m.inscrever(inscritos, reservada=reservada) if inscritos else []
@@ -366,6 +369,65 @@ def montar_c25(m):
         perfis=c.que_atendem(c.perfil_de_notas(), NADA_A_FAZER),
     )
     _convocar_e_comunicar(m, inscricoes[:3])
+
+
+def montar_c26(m):
+    """Da convocação ao setor, com o Requerimento de Matrícula (225, FR-12770).
+
+    Três convocados pela página do GPS, em pontos diferentes: a 01 com o Requerimento enviado, o
+    aceite e já no quadro do setor; o 02 com o Requerimento enviado e o documento devolvido; a 03
+    sem nada feito. A convocação leva a orientação da comissão (214, T083).
+
+    **O documento é condicional**, e a 01 não está na condição: é o que deixa o aceite dela ser de
+    verdade sem o gerador fabricar a abertura de um arquivo (D-007). O 02 precisa ser homem.
+    """
+    from processo_seletivo.convocacao.domain.orientacao import PRESENCIAL, Orientacao
+    from processo_seletivo.requerimentos.domain.nomes import FEMININO, MASCULINO
+
+    inscricoes = _ate_a_apuracao(
+        m,
+        NOTAS_DA_CONVOCACAO,
+        documentos=c.documentos_do_requerimento(),
+        perfis=c.que_convocam_por_publicacao(c.perfil_de_notas()),
+        requerimento_na_convocacao=True,
+        publica_no_gps=True,
+    )[:3]
+    orientacao = Orientacao(
+        tipo=PRESENCIAL,
+        o_que_fazer="Participar do acolhimento da turma",
+        local="Auditório (treinamento)",
+        horario="das 14h às 16h",
+        outras_instrucoes=(
+            "O Requerimento de Matrícula e o comprovante são enviados por aqui, antes do "
+            "acolhimento."
+        ),
+    )
+    primeira, segunda, _ = [
+        m.convocar(inscricao, ordem, orientacao=orientacao)
+        for ordem, inscricao in enumerate(inscricoes, 1)
+    ]
+    m.publicar_convocados()
+    m.dizer("Enviando o Requerimento de Matrícula da 01 e do 02 pelo caminho do portal…")
+    m.enviar_requerimento(inscricoes[0], FEMININO)
+    m.enviar_requerimento(inscricoes[1], MASCULINO)
+    quitacao = m.apresentar(segunda, inscricoes[1], c.DOC_QUITACAO_MILITAR)
+    m.conferir(
+        segunda,
+        c.DOC_QUITACAO_MILITAR,
+        quitacao,
+        "PENDENTE",
+        motivo="Falta o verso do documento: envie novamente, frente e verso (treinamento).",
+    )
+    m.conferir(
+        primeira,
+        c.DOC_QUITACAO_MILITAR,
+        None,
+        "NAO_SE_APLICA",
+        motivo="O Edital pede este documento só a pessoas do sexo masculino (treinamento).",
+    )
+    m.desfechar(primeira, 1)
+    m.definir_formalizacao([c.DOC_IDENTIFICACAO, c.DOC_QUITACAO_MILITAR], com_requerimento=True)
+    m.designar_formalizacao(m.habilitar_formalizacao())
 
 
 # Quem declara a cota PPP no cenário de sorteio: três dos dez, de modo que a relação da cota tenha
@@ -1495,6 +1557,44 @@ CENARIOS = (
         dependencias=("Correio do ambiente para o código de acesso do candidato.",),
         montar=montar_c25,
         validade_dias=30,
+    ),
+    Cenario(
+        codigo="C26",
+        nome="Requerimento de Matrícula, da convocação ao setor",
+        objetivo=(
+            "Acompanhar o Requerimento de Matrícula: a pessoa convocada preenche, a presidência "
+            "confere e aceita, e o setor da formalização o recebe."
+        ),
+        tipo_de_selecao=_SELECAO,
+        metodo="Notas (prova + títulos); convocação por publicação na página do GPS",
+        estado_inicial=(
+            "3 convocados pela página da seleção, com orientação da comissão: 01 com o "
+            "Requerimento enviado, aceite e no quadro do setor; 02 com o Requerimento enviado e o "
+            "comprovante devolvido como pendente; 03 sem nada enviado."
+        ),
+        precondicoes=(
+            "O Edital pede o Requerimento na convocação, e um comprovante só a quem está na "
+            "condição publicada.",
+            f"{FORMALIZACAO} com o papel Formalização e designada; a definição leva o "
+            "Requerimento.",
+        ),
+        papeis=(
+            "Candidato (portal)",
+            f"Presidência ({PRESIDENCIA})",
+            f"Formalização ({FORMALIZACAO})",
+        ),
+        proxima_acao=(
+            "Candidata 03: preencher e enviar o Requerimento; candidato 02: corrigir o "
+            "comprovante; Presidência: conferir e registrar os aceites; Formalização: ver o "
+            "quadro e exportar."
+        ),
+        resultado_esperado=(
+            "Três aceites, e as três pessoas no quadro do setor, cada uma com o Requerimento."
+        ),
+        dependencias=("Correio do ambiente para o código de acesso do candidato.",),
+        montar=montar_c26,
+        validade_dias=30,
+        provisiona_formalizacao=True,
     ),
 )
 
