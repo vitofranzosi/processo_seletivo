@@ -58,10 +58,9 @@ class Observacao:
     Falha de acesso, portanto, **não grava nada**: o comando recusa, diz o que houve, e quem opera
     tenta de novo.
 
-    **`concurso_inexistente` é uma falha de acesso com nome** (227, FR-12910): a fonte respondeu, em
-    todas as tentativas, que não tem aquele concurso. Continua sem gravar nada, porque é a mesma
-    resposta do concurso que ainda não aconteceu; quem a junta às outras duas provas é
-    `ocorrencia.declarar_nao_realizada`.
+    **`concurso_inexistente` é uma falha de acesso com nome** (227): a fonte respondeu que não tem
+    aquele concurso. Continua sem gravar nada, porque é a mesma resposta do concurso que ainda não
+    aconteceu; serve para a recusa dizer uma coisa quando a fonte responde e outra quando não.
     """
 
     material_bruto: str = ""

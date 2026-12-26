@@ -7,10 +7,23 @@
 > **Não é escopo da `116`, e não vira escopo por estar escrito aqui.** O que se registra é o defeito,
 > a evidência, o que ele custa e o que uma spec corretiva teria de decidir. Priorizar é do usuário.
 
-> **Resolvido em 26/12/2026** pela [227](../specs/227-seis-decisoes/spec.md) (FR-12910, FR-12911), por
-> decisão do usuário: com o instante declarado passado, a resposta da Caixa de que o concurso não existe
-> e um último concurso maior, a comissão declara, com motivo, que a extração não foi realizada, e a
-> regra publicada passa à seguinte. O texto abaixo é o do achado, como foi escrito.
+> **Continua aberto** (26/12/2026). A [227](../specs/227-seis-decisoes/spec.md) tentou a primeira
+> evidência proposta abaixo: o 500 com o 404 interno, depois do instante declarado, com um último
+> concurso maior, e a declaração da comissão. A revisão a barrou, e ela não foi entregue. Os motivos:
+>
+> 1. **A rota por número não prova ausência.** Com ela fora do ar ou atrás da carga da Caixa, e a rota
+>    do último já à frente, as três condições se cumprem para um concurso que existe: a revisão
+>    simulou o caso, e a extração que aconteceu foi descartada.
+> 2. **Quem declara já conhece a substituta.** Com um último concurso maior, os números da extração
+>    seguinte são públicos no momento da declaração: descartar ou não a declarada seria escolher a
+>    semente.
+> 3. **O único salto real não caberia na cadeia.** Em 2020 a Caixa passou do 5489 ao 5499: são nove
+>    números, e a regra encadeia cinco.
+>
+> **O que mudou:** a mensagem separa "a Caixa não respondeu" de "a Caixa respondeu que esse concurso
+> não existe" (item 3 da lista ao fim), e diz a saída de hoje, a Retificação com outro concurso e a
+> relação nova. E a resposta 200 sem os bilhetes ou sem a data deixou de gravar indisponibilidade
+> (item 4): contra a Caixa, nada mais a grava, e a regra de substituição não avança.
 
 ## O que acontece
 
