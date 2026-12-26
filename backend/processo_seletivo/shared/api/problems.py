@@ -17,6 +17,9 @@ class DomainError(Exception):
     # vazios nas regras que valem para a coleção inteira.
     campo: str = ""
     identidade: str = ""
+    # Os achados que compõem a recusa, quando ela junta vários (123, FR-3942): a tela da Retificação
+    # leva de cada um ao cartão. Também não atravessam a API, que já traz todos no `detail`.
+    achados: tuple = ()
 
 
 def _violations(detail, prefix=""):

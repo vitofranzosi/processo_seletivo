@@ -71,13 +71,14 @@ def test_a_tela_avisa_antes_de_compor(client, seletor_ligado, edital, futura, vi
     _, corpo = _tela(client, edital, campos(futura, **{"/title": "Outro título"}))
     assert "O que vai mudar (1)" in corpo
     assert "Vigente hoje" not in corpo
+    assert '<th scope="col">Na versão-base</th>' in corpo
 
 
 def test_sem_vigencia_futura_a_tela_nao_avisa(client, seletor_ligado, edital):
     identificar(client, "ana.elaboradora", ["elaborador"])
     _, corpo = _tela(client, edital)
     assert AVISO not in corpo
-    assert "<em>vigente</em>" in corpo
+    assert "que vigora desde" in " ".join(corpo.split())
 
 
 def test_vigencia_declarada_antes_da_futura_e_recusada_ao_criar(
@@ -88,9 +89,12 @@ def test_vigencia_declarada_antes_da_futura_e_recusada_ao_criar(
     dados = {
         **campos(futura, **{"/title": "Outro título"}),
         "justificativa": "Correção",
-        "confirmar": "1",
     }
+    # Já na conferência, pela mesma regra (123, FR-3940).
+    _, corpo = _tela(client, edital, {**dados, "vigencia": amanha})
+    assert ANTES_DA_OUTRA in corpo
 
+    dados["confirmar"] = "1"
     resposta, corpo = _tela(client, edital, {**dados, "vigencia": amanha})
     assert resposta.status_code == 200
     assert ANTES_DA_OUTRA in corpo

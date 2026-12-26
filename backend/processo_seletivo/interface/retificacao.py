@@ -2250,6 +2250,116 @@ def exclusoes_do_tipo(tipo):
     ]
 
 
+# Onde a tela desenha o que se acrescenta a cada coleção: a âncora das linhas novas.
+_LINHAS_NOVAS_DA_COLECAO = {
+    "profiles": "novos-perfis",
+    "competitionModalities": "novas-modalidades",
+    "vacancyTable": "novas-linhas-do-quadro",
+    "tiebreakers": "novos-criterios",
+    "schedule": "novos-eventos",
+    "stages": "novos-periodos-do-resultado",
+    "criteria": "novos-criterios-de-avaliacao",
+    "attachments": "novos-anexos",
+}
+
+
+def _do_caminho_para_cima(caminho):
+    """O caminho, o do objeto que o contém, o do que contém este… até a raiz (`""`)."""
+    while caminho:
+        yield caminho
+        caminho = caminho.rpartition("/")[0]
+    yield ""
+
+
+def _pela_identidade(grupos, caminho):
+    """`/documentRequirements/2/name` como a tela o conhece, `/documentRequirements/id=…/name`.
+
+    Parte dos achados ainda nomeia o item pela posição no conteúdo que o ato produziria, em que os
+    marcados para remover já não estão.
+    """
+    _, colecao, posicao, *resto = [*caminho.split("/"), "", ""]
+    if not posicao.isdigit():
+        return caminho
+    itens = [
+        grupo["caminho"]
+        for grupo in grupos
+        if grupo["caminho"].rpartition("/")[0] == f"/{colecao}"
+        and not grupo.get("marcado_para_remover")
+    ]
+    if int(posicao) >= len(itens):
+        return caminho
+    return "/".join([itens[int(posicao)], *filter(None, resto)])
+
+
+def ancora_do_caminho(grupos, caminho):
+    """A âncora do que um caminho normativo nomeia na tela (123, FR-3932, FR-3942).
+
+    Serve à linha do resumo e ao impeditivo. Devolve `c-g12c3`, `cartao-g12`, `novos-eventos` ou
+    `None`, e nunca o caminho: o HTML continua sem caminho normativo.
+
+    O campo ou o cartão que o caminho nomeia; o primeiro dentro dele, quando ele nomeia uma coleção
+    — o achado da soma do quadro leva à primeira linha do quadro daquele Perfil —; ou, subindo, a
+    linha acrescentada nesta tela e o cartão que o contém.
+    """
+    caminho = _pela_identidade(grupos, caminho)
+    ancoras = {}
+    for grupo in grupos:
+        ancoras.setdefault(grupo["caminho"], f"cartao-{grupo['referencia']}")
+        for campo in grupo["campos"]:
+            ancoras.setdefault(campo["caminho"], f"c-{campo['referencia']}")
+    if caminho in ancoras:
+        return ancoras[caminho]
+    for conhecido, ancora in ancoras.items():
+        if caminho and conhecido.startswith(f"{caminho}/"):
+            return ancora
+    # O campo da raiz mora na Identificação; a coleção de topo sem linha nenhuma, não.
+    da_raiz = caminho.strip("/").partition("/")[0] not in COLECAO_DO_TIPO.values()
+    for acima in _do_caminho_para_cima(caminho):
+        if acima in ancoras and (acima or da_raiz):
+            return ancoras[acima]
+        colecao, _, entidade = acima.rpartition("/")
+        if entidade == "-" or entidade.startswith("id="):
+            nova = _LINHAS_NOVAS_DA_COLECAO.get(colecao.rpartition("/")[2])
+            if nova:
+                return nova
+    return None
+
+
+def marcar_na_proposta(grupos, alteracoes):
+    """Marca os cartões que o ato altera e devolve a frase da barra (123, FR-3929, FR-3930, D-001).
+
+    Acrescentar ou remover uma entidade aninhada
+    fala dela, e não do Perfil que a contém: por isso só a troca de campo sobe até o cartão. Sem
+    cartão ficam o que nasce nesta tela, que já se anuncia "a acrescentar", e, na edição, o que o
+    rascunho já remove, que tem o próprio bloco para desfazer.
+    """
+    cartoes = {grupo["caminho"]: grupo for grupo in grupos}
+    acrescimos = remocoes = 0
+    for alteracao in alteracoes:
+        alvo = alteracao["targetPath"]
+        if alteracao["operation"] == "ADD":
+            cartao = cartoes.get(f"{alvo.removesuffix('-')}id={alteracao['newValue']['id']}")
+            acrescimos += cartao is None
+        elif alteracao["operation"] == "REMOVE":
+            cartao = cartoes.get(alvo)
+            remocoes += cartao is None
+        else:
+            cartao = next(cartoes[c] for c in _do_caminho_para_cima(alvo) if c in cartoes)
+        if cartao is not None:
+            cartao["na_proposta"] = True
+    marcados = sum(1 for grupo in grupos if grupo.get("na_proposta"))
+    partes = [
+        contagem(quantos, formas)
+        for quantos, formas in (
+            (marcados, "cartão alterado,cartões alterados"),
+            (acrescimos, "acréscimo,acréscimos"),
+            (remocoes, "remoção já declarada,remoções já declaradas"),
+        )
+        if quantos
+    ]
+    return f"Na proposta: {', '.join(partes)}" if partes else "Nenhuma alteração na proposta"
+
+
 def agrupar_em_secoes(grupos):
     """As mesmas linhas, na mesma ordem, divididas nas seções que a tela mostra.
 
@@ -2715,6 +2825,7 @@ def diferencas(conteudo, dados, *, resumo_do_artefato=None, descricao_do_artefat
                 if _declarou_algo(novo_valor):
                     resumo.append(
                         {
+                            "caminho": campo["caminho"],
                             "grupo": grupo["titulo"],
                             "rotulo": campo["rotulo"],
                             "antes": "—",
@@ -2747,6 +2858,7 @@ def diferencas(conteudo, dados, *, resumo_do_artefato=None, descricao_do_artefat
                 )
                 resumo.append(
                     {
+                        "caminho": campo["caminho"],
                         "grupo": grupo["titulo"],
                         "rotulo": campo["rotulo"],
                         # O nome e o tamanho dos dois, e não "anterior/novo": a conferência é onde
@@ -2794,6 +2906,7 @@ def diferencas(conteudo, dados, *, resumo_do_artefato=None, descricao_do_artefat
             )
             resumo.append(
                 {
+                    "caminho": campo["caminho"],
                     "grupo": grupo["titulo"],
                     "rotulo": campo["rotulo"],
                     "antes": _exibir(anterior, campo) or "—",
@@ -2812,6 +2925,7 @@ def diferencas(conteudo, dados, *, resumo_do_artefato=None, descricao_do_artefat
             )
             resumo.append(
                 {
+                    "caminho": da_sequencia[0]["caminho"],
                     "grupo": grupo["titulo"],
                     "rotulo": "Sequência de convocação",
                     "antes": _exibir(_ler(conteudo, da_sequencia[0]["caminho"]), da_sequencia[0]),
@@ -2845,6 +2959,7 @@ def diferencas(conteudo, dados, *, resumo_do_artefato=None, descricao_do_artefat
         alteracoes.append({"targetPath": grupo["caminho"], "operation": "REMOVE"})
         resumo.append(
             {
+                "caminho": grupo["caminho"],
                 # O título do grupo já nomeia a entidade em qualquer coleção; derivar o rótulo
                 # do prefixo do caminho errava para modalidade, que também começa em /profiles.
                 "grupo": grupo["titulo"],
@@ -2864,6 +2979,7 @@ def diferencas(conteudo, dados, *, resumo_do_artefato=None, descricao_do_artefat
         )
         resumo.append(
             {
+                "caminho": "/profiles/-",
                 "grupo": f"Perfil {valores.get('code') or ''}".strip(),
                 "rotulo": "Acréscimo",
                 "antes": "—",
@@ -2879,7 +2995,8 @@ def diferencas(conteudo, dados, *, resumo_do_artefato=None, descricao_do_artefat
     ):
         emitidas, linhas = _modalidade_nova(valores, conteudo, codigos_por_perfil)
         alteracoes.extend(emitidas)
-        resumo.extend(linhas)
+        da_modalidade = f"/profiles/id={valores['profileId']}/competitionModalities/-"
+        resumo.extend({**linha, "caminho": da_modalidade} for linha in linhas)
 
     # Uma vez, e não uma por linha: `opcoes_da_linha_nova` percorre todos os Perfis, Modalidades e
     # Anexos do conteúdo vigente, e ele não muda dentro do laço.
@@ -2928,6 +3045,7 @@ def diferencas(conteudo, dados, *, resumo_do_artefato=None, descricao_do_artefat
         )
         resumo.append(
             {
+                "caminho": f"/profiles/id={perfil_id}/vacancyTable/-",
                 "grupo": f"Linha do quadro {recorte}",
                 "rotulo": "Acréscimo",
                 "antes": "—",
@@ -2942,6 +3060,7 @@ def diferencas(conteudo, dados, *, resumo_do_artefato=None, descricao_do_artefat
         alteracoes.append({"targetPath": caminho, "operation": "ADD", "newValue": criterio})
         resumo.append(
             {
+                "caminho": caminho,
                 "grupo": "Critério de desempate "
                 + dict(opcoes_do_criterio["milestone"]).get(valores.get("milestone"), ""),
                 "rotulo": "Acréscimo",
@@ -2964,6 +3083,7 @@ def diferencas(conteudo, dados, *, resumo_do_artefato=None, descricao_do_artefat
         alteracoes.append({"targetPath": caminho, "operation": "ADD", "newValue": criterio})
         resumo.append(
             {
+                "caminho": caminho,
                 "grupo": "Critério do barema da Etapa "
                 + dict(opcoes_do_barema_novo["stage"]).get(valores.get("stage"), ""),
                 "rotulo": "Acréscimo",
@@ -2983,6 +3103,7 @@ def diferencas(conteudo, dados, *, resumo_do_artefato=None, descricao_do_artefat
         )
         resumo.append(
             {
+                "caminho": "/attachments/-",
                 "grupo": f"Anexo {valores.get('order') or ''}".strip(),
                 "rotulo": "Acréscimo",
                 "antes": "—",
@@ -3023,6 +3144,7 @@ def diferencas(conteudo, dados, *, resumo_do_artefato=None, descricao_do_artefat
             )
             resumo.append(
                 {
+                    "caminho": caminho_do_vinculo,
                     "grupo": f"Documento {documento.get('name', '')}".strip(),
                     "rotulo": "Modelo que o Edital fornece",
                     "antes": "o Anexo removido",
@@ -3052,6 +3174,7 @@ def diferencas(conteudo, dados, *, resumo_do_artefato=None, descricao_do_artefat
         )
         resumo.append(
             {
+                "caminho": "/schedule/-",
                 "grupo": f"Evento {valores.get('type') or ''}".strip(),
                 "rotulo": "Acréscimo",
                 "antes": "—",
@@ -3064,6 +3187,7 @@ def diferencas(conteudo, dados, *, resumo_do_artefato=None, descricao_do_artefat
         if valores.get("location"):
             resumo.append(
                 {
+                    "caminho": "/schedule/-",
                     "grupo": f"Evento {valores.get('type') or ''}".strip(),
                     "rotulo": "Local",
                     "antes": "—",
@@ -3215,6 +3339,7 @@ def _eventos_da_publicacao_propria(conteudo, dados, alteracoes, resumo, removido
         etapa = (etapas.get((marca or {}).get("stageId")) or {}).get("name") or ""
         resumo.append(
             {
+                "caminho": f"/schedule/id={identidade}/stageResult",
                 "grupo": f"Evento {evento.get('type') or ''}".strip(),
                 "rotulo": "Publicação própria",
                 "antes": evento.get("description") or "—",
@@ -3229,6 +3354,8 @@ def _eventos_da_publicacao_propria(conteudo, dados, alteracoes, resumo, removido
         alteracoes.append({"targetPath": "/schedule/-", "operation": "ADD", "newValue": evento})
         resumo.append(
             {
+                # Quem o declara é a linha "Publicações próprias da etapa", e não um Evento novo.
+                "caminho": "/stages/-",
                 "grupo": f"Evento {evento['type']}",
                 "rotulo": "Acréscimo",
                 "antes": "—",
@@ -3271,6 +3398,7 @@ def _cadastro_retificado(conteudo, alteracoes):
         nome = f"{perfil.get('code', '')} — {perfil.get('name', '')}".strip(" —")
         linhas.append(
             {
+                "caminho": f"/profiles/id={perfil.get('id')}",
                 "grupo": f"Perfil {nome}",
                 "rotulo": "Cadastro de reserva",
                 "antes": antes.descricao_curta(),
