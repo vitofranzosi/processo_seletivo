@@ -228,6 +228,8 @@ concorrência"*, e não o nome do laudo, nem o motivo, nem o nome da pessoa.
   > **Redação anterior à `157`:** a mesma, sem este acréscimo.
 - **FR-4604**: O gesto MUST ser só humano: registrar, mudar ou desfazer uma pendência MUST NOT gravar
   aviso, e nada MUST gravar aviso de pendência por relógio ou por vencimento próximo.
+  > **Emendado pela `213` (FR-11700, 26/12/2026):** o lembrete da convocação sai pelo relógio, uma vez por
+  > vencimento, e cita também o que está pendente. Não é este aviso, que continua só por gesto.
 - **FR-4605** *(acrescida pela `157` em 2026-11-11, que vigora com a implementação dela — a redação anterior está ao fim desta alínea)*:
   Antes do gesto, a tela MUST mostrar quantas pessoas o gesto alcançaria e quantas ficam
   de fora, por motivo, lidas da mesma regra que o gesto aplica.
@@ -245,6 +247,9 @@ concorrência"*, e não o nome do laudo, nem o motivo, nem o nome da pessoa.
   - tem ao menos um item da lista no estado *pendente* (conferência vigente pendente, sem
     apresentação posterior a ela);
   - não foi avisada de pendência **nesta chamada** no mesmo dia local da instalação.
+  > **Emendado pela `213` (FR-11732, 26/12/2026):** nem recebeu o lembrete da convocação nesse dia. O limite
+  > é um só para os dois. **E nem a pessoa de Edital cancelado**: ninguém mais vai conferir o documento. O
+  > Edital encerrado não a tira.
   > **Emendado pela `208` (FR-11233, 22/12/2026):** nem a pessoa que renunciou à vaga: não há
   > documento a esperar dela.
 - **FR-4607** *(acrescida pela `154` em 2026-11-11, que vigora com a implementação dela — a redação anterior está ao fim desta alínea)*:
@@ -285,6 +290,9 @@ concorrência"*, e não o nome do laudo, nem o motivo, nem o nome da pessoa.
   *(Emendada em 2026-12-23 pela [`217`](../217-comunicacao-e-atendimento-da-convocacao/spec.md), que vigora
   com a implementação dela; o texto acima é a redação anterior.)* Na entrega pessoal, o corpo diz que os itens
   faltam levar, com o local, e não manda enviar pelo portal (FR-12057).
+  *(Emendada em 2026-12-26 pela [`213`](../213-lembretes-e-notificacoes-da-convocacao/spec.md); o texto acima
+  é a redação anterior.)* Separado dos pendentes, o corpo diz também o obrigatório que ainda não foi enviado e o
+  Requerimento de Matrícula pedido na chamada, como o que faltava **quando o aviso foi pedido** (FR-11731). O assunto e quem o gesto alcança não mudam.
 - **FR-4615**: O corpo MUST dizer que o prazo continua até o vencimento da convocação vigente, com o
   dia da semana, a data e a hora no fuso da instalação (FR-3873 da `121`), e MUST trazer o link da
   convocação, o mesmo da mensagem da convocação (FR-3883 da `121`).

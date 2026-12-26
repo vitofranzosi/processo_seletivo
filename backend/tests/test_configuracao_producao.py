@@ -117,6 +117,8 @@ def test_ambiente_completo_carrega_com_transporte_seguro():
     producao = _carregar()
     assert producao.DEBUG is False
     assert producao.ALLOWED_HOSTS == ["processos.cefor.ifes.edu.br"]
+    # O link do lembrete e do comprovante da convocação, que nascem sem requisição (213).
+    assert producao.ENDERECO_DO_PORTAL == "https://processos.cefor.ifes.edu.br"
     assert producao.SECURE_SSL_REDIRECT is True
     assert producao.SECURE_HSTS_SECONDS >= 31536000
     assert producao.SESSION_COOKIE_SECURE is True
@@ -226,6 +228,24 @@ def test_o_segredo_vazio_do_ifes_ads_impede_a_inicializacao(tmp_path):
 
 
 @pytest.mark.parametrize(
+    "hosts",
+    [
+        "selecoes.ifes.edu.br,localhost",
+        "localhost,127.0.0.1,selecoes.ifes.edu.br",
+        "10.0.0.7,.ifes.edu.br,gps.localhost,app,selecoes.ifes.edu.br,outro.ifes.edu.br",
+        "vm.interno,gps.localdomain,APP.LOCALHOST,gps.lan,SELECOES.ifes.edu.br",
+    ],
+)
+def test_o_link_dos_e_mails_automaticos_usa_o_primeiro_nome_publico(hosts):
+    producao = _carregar(DJANGO_ALLOWED_HOSTS=hosts)
+    assert producao.ENDERECO_DO_PORTAL == "https://selecoes.ifes.edu.br"
+
+
+def test_com_os_avisos_desligados_o_nome_publico_nao_se_exige():
+    _carregar(DJANGO_ALLOWED_HOSTS="localhost,127.0.0.1", AVISOS_AOS_CANDIDATOS="false")
+
+
+@pytest.mark.parametrize(
     ("alteracoes", "variavel"),
     [
         ({"DJANGO_SECRET_KEY": None}, "DJANGO_SECRET_KEY"),
@@ -235,6 +255,9 @@ def test_o_segredo_vazio_do_ifes_ads_impede_a_inicializacao(tmp_path):
         ({"DJANGO_SECRET_KEY": f"django-insecure-{CHAVE_VALIDA}"}, "DJANGO_SECRET_KEY"),
         ({"DJANGO_ALLOWED_HOSTS": None}, "DJANGO_ALLOWED_HOSTS"),
         ({"DJANGO_ALLOWED_HOSTS": "*"}, "DJANGO_ALLOWED_HOSTS"),
+        # Sem nome público, o link dos e-mails automáticos não abriria para ninguém (213).
+        ({"DJANGO_ALLOWED_HOSTS": "localhost,127.0.0.1,10.0.0.7"}, "DJANGO_ALLOWED_HOSTS"),
+        ({"DJANGO_ALLOWED_HOSTS": "vm.interno,app.internal,ps.local"}, "DJANGO_ALLOWED_HOSTS"),
         ({"API_AUTHENTICATION_CLASSES": None}, "API_AUTHENTICATION_CLASSES"),
         ({"API_AUTHENTICATION_CLASSES": ADAPTADOR_PROVISORIO}, "API_AUTHENTICATION_CLASSES"),
         (

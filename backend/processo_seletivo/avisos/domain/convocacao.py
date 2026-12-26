@@ -32,6 +32,11 @@ NAO_A_SUBSTITUI = (
 #: Sem prazo a cumprir, falar dele assustaria quem não precisa fazer nada (FR-11881).
 NAO_A_SUBSTITUI_SEM_PRAZO = "Este aviso não a substitui."
 O_JA_ENVIADO_VALE = "O que você já enviou continua valendo."
+#: Com documento recusado, sem o nome dele: ele pode revelar a modalidade (134).
+MENOS_O_DEVOLVIDO = (
+    "O que você já enviou continua valendo, menos o que a comissão devolveu: esse precisa ser "
+    "apresentado de novo. Veja qual na sua convocação."
+)
 
 
 @dataclass(frozen=True)
@@ -53,6 +58,8 @@ class Correcao:
     #: O prazo anterior, quando mudou; senão, `None`.
     prazo_anterior: object = None
     ja_enviou: bool = False
+    #: Um dos enviados foi recusado pela comissão.
+    devolvido: bool = False
 
 
 def compor(
@@ -90,7 +97,7 @@ def compor(
         if correcao.prazo_anterior is not None and not passo.nada:
             frases.append(f"O prazo anterior era {correcao.prazo_anterior.ate}.")
         if correcao.ja_enviou:
-            frases.append(O_JA_ENVIADO_VALE)
+            frases.append(MENOS_O_DEVOLVIDO if correcao.devolvido else O_JA_ENVIADO_VALE)
         partes.append(" ".join(frases))
     partes.append(f"Seu próximo passo: {passo.titulo.rstrip('.')}.")
     partes += passo.paragrafos

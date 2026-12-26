@@ -434,6 +434,8 @@ def aviso(request, aviso_id):
                 "processo": aviso_.edital.processo,
                 "edital": aviso_.edital,
                 "pode_agir": pode_agir,
+                # O lembrete e o comprovante da convocação (213): ninguém os confirmou.
+                "automatico": aviso_.origem in nomes.AUTOMATICAS,
                 "habilitado": envio_habilitado(),
                 "confirmado": (confirmado := request.session.pop("aviso_confirmado", None)),
                 "modelo_salvo": request.session.pop("modelo_salvo", None),

@@ -461,7 +461,8 @@ def _enviar(convocacao, *, destinatario, endereco_do_portal, agora=None, escolha
         from processo_seletivo.convocacao.application.forma_de_atender import da_convocacao
 
         conteudo = convocacao.versao.content or {}
-        orientacao = da_convocacao(convocacao, leitura=leitura_da_chamada(convocacao)).a_dizer
+        leitura = leitura_da_chamada(convocacao)
+        orientacao = da_convocacao(convocacao, leitura=leitura).a_dizer
     except Exception as erro:
         # **A chave já está reservada** quando se chega aqui: uma exceção que subisse deixaria a
         # reserva sem registro, e toda nova tentativa com ela diria "estado indeterminado" por uma
@@ -479,12 +480,22 @@ def _enviar(convocacao, *, destinatario, endereco_do_portal, agora=None, escolha
             link=link_da_convocacao(endereco_do_portal, convocacao.inscricao_id),
             escolha=escolha,
             orientacao=orientacao,
+            devolvido=leitura.ha_devolvido,
         ),
     )
 
 
 def _dados_da_mensagem(
-    *, edital, conteudo, unidade, vencimento, enviado_em, link, escolha, orientacao=None
+    *,
+    edital,
+    conteudo,
+    unidade,
+    vencimento,
+    enviado_em,
+    link,
+    escolha,
+    orientacao=None,
+    devolvido=False,
 ):
     """O que o modelo recebe, montado num lugar só para o envio e para a conferência (140)."""
     return {
@@ -499,6 +510,7 @@ def _dados_da_mensagem(
         "assinatura": unidade.rotulo,
         "unidade": unidade.sigla,
         "orientacao": orientacao,
+        "devolvido": devolvido,
     }
 
 
@@ -535,6 +547,7 @@ def _contexto(dados):
         "edital": dados["edital"],
         "processo": dados.get("processo", ""),
         "variante": escolha.variante,
+        "devolvido": dados.get("devolvido", False),
         "prazo": (
             apresentar(dados["vencimento"], enviado_em, fuso) if dados.get("vencimento") else None
         ),

@@ -41,6 +41,9 @@ nenhuma verificação importa, e a data da revisão está declarada nele.
 
 **A `179` acrescentou a décima quarta, sem módulo novo**, e é a primeira do despacho que não vai a
 candidato: o aviso da programação a quem avalia, no e-mail da conta do membro da comissão.
+
+**A `213` acrescentou a décima quinta e a décima sexta, sem módulo novo**: o lembrete e o
+comprovante da convocação, os únicos do despacho que ninguém da comissão pede.
 """
 
 import io
@@ -55,6 +58,7 @@ from processo_seletivo.avisos.application.despacho import (
     REVISAO_DA_FR_084_PELA_156,
     REVISAO_DA_FR_084_PELA_167,
     REVISAO_DA_FR_084_PELA_179,
+    REVISAO_DA_FR_084_PELA_213,
     REVISAO_DA_FR_084_PELA_214,
 )
 from processo_seletivo.coincidencias.application.notificacoes import REVISAO_DA_FR_084_PELA_182
@@ -85,6 +89,8 @@ SITUACOES = (
     ("avisos/application/despacho.py", "o aviso de agenda da Etapa (167)"),
     ("avisos/application/despacho.py", "o aviso da convocação publicada (214)"),
     ("avisos/application/despacho.py", "o aviso de programação a quem avalia (179)"),
+    ("avisos/application/despacho.py", "o lembrete da convocação (213)"),
+    ("avisos/application/despacho.py", "o comprovante de recebimento da convocação (213)"),
     (
         "coincidencias/application/notificacoes.py",
         "o aviso operacional de abertura de caso de CPF coincidente (182)",
@@ -162,20 +168,22 @@ def test_a_varredura_le_o_codigo_e_nao_a_prosa(tmp_path):
     assert _nomes_do_codigo(envia) & REMETENTES
 
 
-def test_sao_quatorze_situacoes_no_codigo():
-    """Quatorze no código, como na norma: a última é a da `179` (FR-8229).
+def test_sao_dezesseis_situacoes_no_codigo():
+    """Dezesseis no código, como na norma: as duas últimas são as da `213` (FR-11751).
 
     A quarta (`066`, `FR-1280`), a quinta (`134`), a sexta (`156`), a da agenda (`167`), a da
-    convocação publicada (`214`) e a da programação (`179`) saem do mesmo despacho: são seis
-    situações e um módulo. A confirmação do envio, o aviso de cancelamento e as duas da renúncia
-    saem do mesmo módulo das inscrições. A mensagem de teste tem módulo próprio.
+    convocação publicada (`214`), a da programação (`179`) e as duas da `213` saem do mesmo
+    despacho: são oito situações e um módulo. A confirmação do envio, o aviso de cancelamento e as
+    duas da renúncia saem do mesmo módulo das inscrições. A mensagem de teste tem módulo próprio.
     """
-    assert len(SITUACOES) == 14
+    assert len(SITUACOES) == 16
     diagnostico = [s for m, s in SITUACOES if m == "diagnostico/application/mensagem_de_teste.py"]
     assert len(diagnostico) == 1 and "mensagem de teste" in diagnostico[0]
     assert "convocacao/application/comunicar.py" in MODULOS_DAS_SITUACOES
     despacho = [s for m, s in SITUACOES if m == "avisos/application/despacho.py"]
-    assert len(despacho) == 6
+    assert len(despacho) == 8
+    assert any("lembrete" in situacao for situacao in despacho)
+    assert any("comprovante" in situacao for situacao in despacho)
     assert any("programação" in situacao for situacao in despacho)
     assert any("desfecho" in situacao for situacao in despacho)
     assert any("convocação publicada" in situacao for situacao in despacho)
@@ -365,3 +373,21 @@ def test_a_revisao_da_179_esta_na_norma_escrita():
     assert "**aviso de\n  programação** (`179`)" in trecho
     assert "Redação anterior, da revisão da `224`" in trecho
     assert "**treze**" in trecho, "a redação da 224, preservada, dizia quantas admitia"
+
+
+@pytest.mark.skipif(not SPEC_DA_010.exists(), reason="a árvore de specs não está neste checkout")
+def test_a_revisao_da_213_esta_na_norma_escrita():
+    """A décima quinta e a décima sexta só existem porque a FR-084 foi revisada (213, FR-11751).
+
+    **A redação da `179` fica**, como ficaram as anteriores: revisar é acrescentar por cima. E a
+    norma diz o que admite as duas que ninguém da comissão pede.
+    """
+    texto = SPEC_DA_010.read_text(encoding="utf-8")
+    trecho = texto[texto.index("- **FR-084**") : texto.index("- **FR-084a**")]
+    assert f"pela `213` em {REVISAO_DA_FR_084_PELA_213}" in trecho
+    assert "**dezesseis**" in trecho, "a regra vigente precisa dizer quantas situações admite"
+    assert "**lembrete da\n  convocação** (`213`)" in trecho
+    assert "**comprovante de recebimento** (`213`)" in trecho
+    assert "saem sem gesto da comissão" in trecho
+    assert "Redação anterior, da revisão da `179`" in trecho
+    assert "**quatorze**" in trecho, "a redação da 179, preservada, dizia quantas admitia"

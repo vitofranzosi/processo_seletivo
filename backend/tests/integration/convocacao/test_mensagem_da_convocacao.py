@@ -28,6 +28,12 @@ from processo_seletivo.convocacao.domain.mensagem import CORRECAO, INICIAL
 from processo_seletivo.convocacao.domain.prazo_apresentado import apresentar
 from processo_seletivo.convocacao.models import ComunicacaoEmitida, Convocacao
 from tests.fixtures import jornada_do_convocado as jornada
+from tests.fixtures.documentos_da_convocacao import (
+    HISTORICO,
+    conferir,
+    documentos_do_aluno,
+)
+from tests.fixtures.documentos_da_convocacao import apresentar as apresentar_documento
 from tests.integration.convocacao.test_correcao_da_convocacao import chamar, corrigir
 
 pytestmark = pytest.mark.django_db(transaction=True)
@@ -272,6 +278,9 @@ class TestARepeticao:
 # --- A cadeia de correções (D-008, SC-1160) -------------------------------------------------------
 
 
+JA_ENVIADO_VALE = "Se você já enviou algo, continua valendo: não precisa enviar de novo."
+
+
 def _assunto_e_titulo_da_correcao(mensagem, edital):
     texto, html = partes(mensagem)
     numero = f"Edital {edital.number}/{edital.year}"
@@ -373,6 +382,33 @@ class TestACadeia:
         _cita(texto, _comunicacao(b))
         _sem_o_que_nao_se_diz(texto, html)
 
+    def test_a_corrigida_que_pede_envio_diz_que_o_ja_enviado_vale(self, caixa, fx):
+        """213, FR-11730: sem isto, a pessoa lia uma convocação nova e enviava tudo outra vez."""
+        cenario = jornada.certame(fx, prefixo="213-vale", documentos=documentos_do_aluno())
+        edital = cenario[0]
+        _, a = jornada.convocar(cenario, fx.gestor, letra="v213")
+        assert JA_ENVIADO_VALE not in normalizar(partes(caixa[-1])[0])
+
+        corrigir(edital, fx.gestor, a, chave="v213-b")
+
+        texto, html = _assunto_e_titulo_da_correcao(caixa[-1], edital)
+        assert JA_ENVIADO_VALE in texto and JA_ENVIADO_VALE in html
+
+    def test_com_documento_devolvido_a_corrigida_manda_enviar_de_novo(self, caixa, fx):
+        """Dizer "não precisa enviar de novo" a quem teve documento recusado custaria a vaga."""
+        cenario = jornada.certame(fx, prefixo="213-devolvido", documentos=documentos_do_aluno())
+        pessoa, a = jornada.convocar(cenario, fx.gestor, letra="d213")
+        apresentar_documento(pessoa, a, HISTORICO)
+        conferir(fx.gestor, a, HISTORICO, "PENDENTE", chave="d213", motivo="Falta página.")
+
+        corrigir(cenario[0], fx.gestor, a, chave="d213-b")
+
+        texto, html = _assunto_e_titulo_da_correcao(caixa[-1], cenario[0])
+        for corpo in (texto, html):
+            assert "não precisa enviar de novo" not in corpo
+            assert "precisa ser apresentado de novo" in corpo
+            assert "Histórico" not in corpo and "Falta página" not in corpo
+
     def test_c_reenviada_depois_de_falhar_as_duas_tentativas_citam_a(
         self, caixa, cenario, gestor, settings
     ):
@@ -470,11 +506,12 @@ def test_o_envio_da_convocacao_continua_em_comunicar():
         modulos_que_enviam,
     )
 
-    # Treze com a `156` (o aviso do desfecho, que sai pelo despacho da `066`), doze desde a `224`
-    # (a mensagem de teste do ambiente, que não vai a candidato), onze desde a `214` (o aviso da
-    # convocação publicada), dez desde a `208` (o recibo da renúncia e o aviso sem efeito), oito
-    # desde a `190` (o cancelamento pela titular), sete desde a `182` (a abertura do caso de CPF
-    # coincidente), e seis antes.
-    assert len(SITUACOES) == 14
+    # Dezesseis com a `213` (o lembrete e o comprovante, pelo despacho), quatorze com a `179` (a
+    # programação de quem avalia), treze com a `156` (o aviso do desfecho, também pelo despacho),
+    # doze desde a `224` (a mensagem de teste do ambiente, que não vai a candidato), onze desde a
+    # `214` (o aviso da convocação publicada), dez desde a `208` (o recibo da renúncia e o aviso sem
+    # efeito), oito desde a `190` (o cancelamento pela titular), sete desde a `182` (a abertura do
+    # caso de CPF coincidente), e seis antes.
+    assert len(SITUACOES) == 16
     assert modulos_que_enviam() <= MODULOS_DAS_SITUACOES
     assert modulo_do_envio.__name__.endswith("convocacao.application.comunicar")

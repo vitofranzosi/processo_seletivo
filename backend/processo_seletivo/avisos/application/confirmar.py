@@ -473,6 +473,14 @@ def recusar_reenvio_da_pendencia(anterior):
             "O aviso da programação se reenvia pela agenda publicada da Etapa, pessoa a pessoa.",
             409,
         )
+    # O lembrete e o comprovante (213) dizem o que valia num instante, e ninguém os pediu.
+    if anterior.origem in nomes.AUTOMATICAS:
+        raise DomainError(
+            nomes.AVISO_AUTOMATICO_SEM_REENVIO,
+            "Este e-mail sai sozinho e não se reenvia. Se for preciso, fale com a pessoa por "
+            "outro meio.",
+            409,
+        )
     # O do resultado (156) não se reenvia: o resultado está na área do candidato, que é o que vale.
     if anterior.origem == nomes.DESFECHO:
         raise DomainError(

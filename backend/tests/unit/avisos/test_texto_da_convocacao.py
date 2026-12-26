@@ -92,6 +92,14 @@ def test_a_correcao_diz_o_que_caiu_e_o_que_vale():
         assert frase in corpo
 
 
+def test_a_correcao_com_documento_devolvido_manda_apresentar_de_novo():
+    """213: "continua valendo", sozinho, deixaria parado quem teve documento recusado."""
+    correcao = texto.Correcao("A mensagem enviada ontem", ja_enviou=True, devolvido=True)
+    _, corpo = compor(correcao=correcao)
+    assert "menos o que a comissão devolveu: esse precisa ser apresentado de novo" in corpo
+    assert texto.O_JA_ENVIADO_VALE not in corpo
+
+
 def test_chave_no_texto_da_comissao_nao_vira_variavel():
     """O despacho resolve variáveis no envio: a orientação com chave sairia trocada."""
     from processo_seletivo.avisos.domain.mensagem import para_a_pessoa

@@ -71,6 +71,7 @@ def base_do_aviso(actor, processo, *, origem):
     - **Convocação publicada** (214, FR-11843): a mesma. A permissão geral de avisos não a lê, não a
       interrompe e não a reenvia.
     - **Resultado da convocação** (156): a mesma, que é a de quem registra o desfecho.
+    - **Lembrete e comprovante** (213): a mesma, para ler e interromper. Ninguém os confirma.
     - **Programação** (179, FR-8230): a mesma, porque quem distribui e avisa é quem gere a comissão.
     - **Passo** (171, FR-7316): a do resultado — `aviso:enviar`, ou a presidência ativa. O passo é
       fato do Edital publicado, como o resultado, e quem divulga resultado pode anunciá-lo.
@@ -84,6 +85,7 @@ def base_do_aviso(actor, processo, *, origem):
         nomes.CONVOCACAO,
         nomes.DESFECHO,
         nomes.PROGRAMACAO,
+        *nomes.AUTOMATICAS,
     ):
         return pode_gerir_comissao(actor, processo)
     if actor.can(nomes.PERMISSAO):

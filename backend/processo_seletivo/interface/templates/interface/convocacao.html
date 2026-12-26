@@ -282,7 +282,7 @@ alcance de agora antes do botão. A quinta situação da FR-084 da 010: grava, e
 <section aria-labelledby="avisar-pendencias">
   <h2 id="avisar-pendencias">Avisar as pessoas com documento pendente</h2>
   {% if quadro.consulta.filtra or quadro.consulta.passos %}<p class="nota">Este aviso vale para todas as pessoas com pendência deste recorte, e não só para as mostradas acima.</p>{% endif %}
-  <p class="ajuda">Um e-mail diz a cada pessoa quais documentos da convocação precisam de atenção, sem o motivo, que fica no portal. O aviso não é a convocação e não altera o prazo de ninguém. No máximo um por pessoa, por chamada, por dia.</p>
+  <p class="ajuda">Um e-mail diz a cada pessoa quais documentos da convocação precisam de atenção e, à parte, o que ela ainda não enviou, sem o motivo da pendência, que fica no portal. O aviso não é a convocação e não altera o prazo de ninguém. No máximo um por pessoa, por chamada, por dia.</p>
   <p><strong>{{ pendencias_a_avisar.alcancadas }} {{ pendencias_a_avisar.alcancadas|plural:"pessoa pode,pessoas podem" }} ser {{ pendencias_a_avisar.alcancadas|plural:"avisada,avisadas" }} agora.</strong>{% for item in pendencias_a_avisar.exclusoes %}{% if forloop.first %} Ficam de fora:{% endif %} {{ item.motivo }}, {{ item.quantas }}{% if not forloop.last %};{% else %}.{% endif %}{% endfor %}</p>
   {% if not pendencias_a_avisar.habilitado %}<p><span class="nenhuma">envio de avisos desabilitado nesta instalação</span></p>
   {% elif pendencias_a_avisar.alcancadas %}

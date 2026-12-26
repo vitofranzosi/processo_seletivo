@@ -164,7 +164,7 @@ class Aviso(_AppendOnly):
                     )
                     | (Q(origem=nomes.CHAMADA, natureza="") & ~Q(referencia_da_publicacao=""))
                     | Q(
-                        origem__in=(nomes.PENDENCIA, nomes.DESFECHO),
+                        origem__in=(nomes.PENDENCIA, nomes.DESFECHO, *nomes.AUTOMATICAS),
                         natureza="",
                         referencia_da_publicacao="",
                     )
@@ -272,6 +272,14 @@ class Aviso(_AppendOnly):
                     & Q(ato_da_suspensao__isnull=True)
                 ),
                 name="ck_aviso_ato_da_suspensao",
+            ),
+            # **Um lembrete por vencimento, um comprovante por entrega completa** (213, FR-11703,
+            # FR-11721). Ninguém os pede, e por isso não há reserva de idempotência que os proteja:
+            # quem recusa o segundo, venha de onde vier, é o banco.
+            models.UniqueConstraint(
+                fields=["idempotency_key"],
+                condition=Q(origem__in=nomes.AUTOMATICAS),
+                name="uq_aviso_automatico",
             ),
             # Reenvio sem o aviso de que ele é reenvio perderia a história (`R-011`).
             models.CheckConstraint(

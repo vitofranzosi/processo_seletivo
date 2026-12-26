@@ -117,7 +117,7 @@ def dos_avisos(convocacoes, *, agora):
             estado=estado,
             em=aceito_em or solicitado_em,
             parado=estado == avisos.PENDENTE and agora > solicitado_em + limite,
-            interrupcao=_interrupcao(destinatario.aviso),
+            interrupcao=razao_da_interrupcao(destinatario.aviso),
             tem_endereco_agora=bool(enderecos.get(destinatario.inscricao_id)),
             destinatario=destinatario,
         )
@@ -138,7 +138,7 @@ def do_desfecho(convocacao_id, *, agora):
         return ""
     destinatario, estado, aceito_em = lido[convocacao_id]
     situacao = SituacaoDoEnvio(
-        estado=estado, em=aceito_em, interrupcao=_interrupcao(destinatario.aviso)
+        estado=estado, em=aceito_em, interrupcao=razao_da_interrupcao(destinatario.aviso)
     )
     if situacao.na_fila:
         return f"solicitado em {instante(destinatario.aviso.solicitado_em)}."
@@ -147,7 +147,7 @@ def do_desfecho(convocacao_id, *, agora):
     return situacao.frase
 
 
-def _interrupcao(aviso):
+def razao_da_interrupcao(aviso):
     interrupcao = getattr(aviso, "interrupcao", None)
     if interrupcao is None:
         return ""
@@ -173,4 +173,4 @@ def total(situacoes):
     return ", ".join(f"{n} {um if n == 1 else muitos}{fim}" for n, um, muitos, fim in partes if n)
 
 
-__all__ = ["SituacaoDoEnvio", "do_desfecho", "dos_avisos", "total"]
+__all__ = ["SituacaoDoEnvio", "do_desfecho", "dos_avisos", "razao_da_interrupcao", "total"]
