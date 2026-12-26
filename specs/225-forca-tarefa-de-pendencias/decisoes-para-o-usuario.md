@@ -1,6 +1,6 @@
 # Decisões que dependem do usuário
 
-26/12/2026. Nada daqui foi implementado. Em cada linha, a recomendação e o que muda com cada escolha.
+26/12/2026. **As decisões 1, 2 e 3 foram aprovadas pelo usuário no mesmo dia**, pelas recomendações, e estão em implementação. O resto não foi implementado. Em cada linha, a recomendação e o que muda com cada escolha.
 
 ## Bloco 1 — Só dependem de um "sim" (as specs já estão escritas)
 

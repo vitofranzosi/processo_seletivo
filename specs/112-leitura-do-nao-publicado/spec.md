@@ -355,6 +355,8 @@ Quem acumula papéis recebe a união. A identidade de outra unidade não alcanç
 Nenhuma bloqueia o início do planejamento. **Todas bloqueiam o merge**, porque mudam o que cada papel
 vê. Cada uma tem o comportamento que esta spec adota enquanto não for respondida.
 
+> **Aprovado pelo usuário em 26/12/2026**: as perguntas P-1 a P-4 seguem a recomendação escrita ao lado de cada uma.
+
 | # | Pergunta | Comportamento enquanto não respondida |
 |---|---|---|
 | **P-1** | A leitura do não publicado é uma **capacidade própria** concedida a quatro papéis, ou o conjunto das capacidades de ato (elaborar, submeter, homologar, publicar, cancelar) já basta? | Capacidade própria (FR-3502, `D-001`) |

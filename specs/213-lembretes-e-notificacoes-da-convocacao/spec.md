@@ -257,6 +257,8 @@ chegou, e a alcançar as pessoas que a comissão filtrou.
 
 ## Perguntas ao usuário
 
+> **Aprovado pelo usuário em 26/12/2026**: as perguntas Q-LN-1 a Q-LN-6 seguem a recomendação escrita ao lado de cada uma. A Q-LN-7, ligar em produção o aviso do desfecho, continua com ele (decisão 18 da `225`); o aviso em si já existe, pela `156`.
+
 | # | Pergunta | Recomendação |
 |---|---|---|
 | Q-LN-1 | O lembrete nasce ligado em toda instalação? | Sim, atrás da chave que já liga os avisos. É o primeiro e-mail sem gesto humano, e por isso a tela diz antes o que vai sair |

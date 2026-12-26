@@ -198,6 +198,8 @@ agora. O motivo aparece como aparece o fundamento dos outros desfechos.
 
 ## Perguntas ao usuário
 
+> **Aprovado pelo usuário em 26/12/2026**: as cinco perguntas seguem a recomendação escrita ao lado de cada uma.
+
 | # | Pergunta | Recomendação |
 |---|---|---|
 | Q-RNA-1 | Quem revê pode ser quem registrou? | Pode, com a trilha. Com duas ou três pessoas na equipe, exigir outra trava o conserto |
