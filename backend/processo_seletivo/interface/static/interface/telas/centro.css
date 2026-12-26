@@ -444,8 +444,11 @@
   display: block;
 }
 
+/* O mínimo evita a frase de uma palavra por linha no celular; a tabela já rola na moldura dela (P-3
+   da `175`). */
 .cc-tabela-da-fase .cc-razao {
   display: block;
+  min-width: 9rem;
 }
 
 .cc-passos-explicados dt {

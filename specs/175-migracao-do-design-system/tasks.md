@@ -41,12 +41,12 @@ falta, e dependem do usuário.
 ## Phase 6: User Story 4 — A validação (P3), e as pendências
 
 - [ ] T016 [US4] **Humano**: a equipe faz as tarefas de `specs/172-piloto-do-design-system/validacao.md` nas duas versões (SC-2704, FR-7911)
-- [ ] T017 Decidir as pendências P-1 a P-5 da spec, com o usuário
-- [ ] T018 Desfazer `grupos/piloto-ds.css` para `telas/`, se o usuário decidir a P-4
+- [x] T017 Decidir as pendências P-1 a P-5 da spec, com o usuário — decididas na `225`, por delegação (26/12)
+- [x] T018 Desfazer `grupos/piloto-ds.css` para `telas/`, se o usuário decidir a P-4 — a decisão foi não desfazer
 
 ## Dependencies
 
-- As fases 1 a 5 estão feitas. A T016 e a T017 dependem do usuário; a T018, da T017.
+- As fases 1 a 5 estão feitas. A T017 e a T018 se resolveram na `225`; falta a T016, da equipe.
 
 ## Rastreabilidade: requisito → tarefa
 

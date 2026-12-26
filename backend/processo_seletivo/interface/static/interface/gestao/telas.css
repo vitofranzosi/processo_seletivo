@@ -545,7 +545,9 @@ ul.retiradas .quando{color:var(--texto-fraco);font-size:.875rem;flex:0 0 auto;ma
 .filtros-da-mesa a:hover{border-color:var(--verde)}
 /* A causa do impedimento, ao lado da linha. Cinza e menor que o corpo: ela informa a ação
    seguinte sem competir com o protocolo, que é o que se procura na varredura da tabela. */
-.motivo-da-prontidao{color:var(--texto-fraco);font-size:.85rem;max-width:22rem}
+/* O mínimo evita a frase de uma palavra por linha no celular; a tabela já rola na moldura dela
+   (P-3 da `175`). */
+.motivo-da-prontidao{color:var(--texto-fraco);font-size:.85rem;min-width:9rem;max-width:22rem}
 /* O desfecho do lote, agrupado por causa. Fundo neutro e não de sucesso: um lote com
    vinte e sete recusas não é um sucesso, e pintá-lo de verde diria o contrário. */
 .resultado-do-lote{background:var(--cinza-fundo);border-left:4px solid var(--borda);
