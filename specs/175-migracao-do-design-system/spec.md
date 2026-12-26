@@ -254,7 +254,7 @@ decide com o que elas disserem.
   passo na tabela da fase do Centro do Edital (63 px) e o porquê na tabela de resultados da Etapa (90 px).
   As duas ganharam um mínimo de 9rem, dentro da moldura que já rola.
 - **P-4, desfazer a folha do piloto**: o que é de tela vai para `telas/` (a Ocupação e a Lista), e a
-  classe `.piloto-ds` sai. **Decisão:** não se desfaz. A folha virou folha de grupo de nove telas, sete
+  classe `.piloto-ds` sai. **Decisão:** não se desfaz. A folha virou folha de grupo de oito telas, seis
   delas da Ocupação, e desmontá-la trocaria nome de classe em todas sem mudar nada para quem usa.
 - **P-5, a fotografia e a comparação de conteúdo** do piloto, para as telas que têm estado. **Decisão:** continuam sob demanda,
   como estão; estendê-las não acha defeito que as jornadas no navegador já não achem.
