@@ -35,6 +35,11 @@ from processo_seletivo.avisos.application.faltas import como_o_texto_o_diz, nao_
 from processo_seletivo.avisos.domain import nomes
 from processo_seletivo.avisos.domain import pendencia as texto
 from processo_seletivo.avisos.domain.lembrete import secoes
+from processo_seletivo.convocacao.application.avisar import (
+    EDITAL_CANCELADO,
+    PROCESSO_ENCERRADO,
+    certame_parado,
+)
 from processo_seletivo.convocacao.domain import vocabulario_dos_documentos
 from processo_seletivo.shared.api.problems import DomainError
 
@@ -52,6 +57,8 @@ SEM_ENDERECO = "sem endereço"
 
 #: A ordem em que a tela e a trilha as listam.
 EXCLUSOES = (
+    PROCESSO_ENCERRADO,
+    EDITAL_CANCELADO,
     COM_DESFECHO,
     RENUNCIOU,
     NAO_COMUNICADA,
@@ -218,14 +225,17 @@ def selecionar(*, edital, perfil_id, marco_id, lista_id, agora, conducao=None, c
     return _selecao(candidatas, raizes, todas=todas, agora=agora)
 
 
-def _exclusao_da_convocacao(convocacao, pendentes, *, agora, renunciou=False):
+def _exclusao_da_convocacao(convocacao, pendentes, *, agora, parado, renunciou=False):
     """O motivo, lido da convocação e da lista, que tira a pessoa do aviso — ou `""`.
 
     É a parte da regra que não depende do recorte inteiro: a mesma para o gesto e para o despacho.
+    `parado` é o de `certame_parado`, que quem chama lê uma vez para o Edital.
     """
     from processo_seletivo.convocacao.application.selectors import desfecho_de, envio_de
     from processo_seletivo.convocacao.domain import prazo
 
+    if parado:
+        return parado
     enviado_em = envio_de(convocacao)
     if desfecho_de(convocacao) is not None:
         return COM_DESFECHO
@@ -250,10 +260,16 @@ def _selecao(candidatas, raizes, *, todas, agora):
     enderecos = enderecos_das_inscricoes(inscricoes.values())
     avisadas = _raizes_avisadas_hoje(todas, agora=agora)
     renunciaram = validas_por_inscricao(list(inscricoes))
+    # Todas são do mesmo Edital.
+    parado = certame_parado(candidatas[0][0].edital)
     pessoas = []
     for vigente, pendentes in candidatas:
         exclusao = _exclusao_da_convocacao(
-            vigente, pendentes, agora=agora, renunciou=vigente.inscricao_id in renunciaram
+            vigente,
+            pendentes,
+            agora=agora,
+            parado=parado,
+            renunciou=vigente.inscricao_id in renunciaram,
         )
         if not exclusao and raizes[vigente.id].id in avisadas:
             exclusao = JA_AVISADA_HOJE
@@ -303,6 +319,7 @@ def motivo_para_nao_enviar(destinatario, *, agora):
         convocacao,
         pendentes,
         agora=agora,
+        parado=certame_parado(convocacao.edital),
         renunciou=valida(convocacao.inscricao_id) is not None,
     )
     if exclusao == COMPLEMENTADA:

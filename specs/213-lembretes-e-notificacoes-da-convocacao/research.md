@@ -124,7 +124,7 @@ mensagem, que pode trazer o dado.
 
 **Decisão.** Cancelado o Edital, nem o lembrete nem o comprovante nascem ou saem. Encerrado, a convocação segue
 pela validade do processo seletivo (`187`). A releitura do aviso da convocação publicada (`214`) é a mesma, e
-ganha a mesma parada.
+ganha a mesma parada. O aviso de pendência (`134`) também: não se oferece na tela nem sai da fila.
 
 ## Riscos
 

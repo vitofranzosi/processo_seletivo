@@ -248,7 +248,8 @@ concorrência"*, e não o nome do laudo, nem o motivo, nem o nome da pessoa.
     apresentação posterior a ela);
   - não foi avisada de pendência **nesta chamada** no mesmo dia local da instalação.
   > **Emendado pela `213` (FR-11732, 26/12/2026):** nem recebeu o lembrete da convocação nesse dia. O limite
-  > é um só para os dois.
+  > é um só para os dois. **E nem a pessoa de Edital cancelado**: ninguém mais vai conferir o documento. O
+  > Edital encerrado não a tira.
   > **Emendado pela `208` (FR-11233, 22/12/2026):** nem a pessoa que renunciou à vaga: não há
   > documento a esperar dela.
 - **FR-4607** *(acrescida pela `154` em 2026-11-11, que vigora com a implementação dela — a redação anterior está ao fim desta alínea)*:

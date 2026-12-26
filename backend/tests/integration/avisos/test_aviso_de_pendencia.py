@@ -803,6 +803,50 @@ def test_processo_em_estado_final_recusa_o_gesto(cenario, alocado):
     assert not _avisos_de_pendencia().exists()
 
 
+# --- O Edital cancelado (213, revisão) ------------------------------------------------------------
+
+
+def _status_do_edital(cenario, status):
+    from processo_seletivo.processos.models import Edital
+
+    Edital.objects.filter(pk=cenario["edital"].id).update(status=status)
+
+
+def test_cancelado_o_edital_o_aviso_na_fila_nao_sai(cenario, alocado):
+    _pendente(alocado, cenario["ampla"], RESIDENCIA, "pend-1")
+    _avisar(alocado, cenario["edital"])
+    _status_do_edital(cenario, "CANCELADO")
+
+    resumo = despachar()
+
+    assert (resumo.tentadas, resumo.interrompidos) == (0, 1)
+    assert "Edital cancelado" in _interrupcao_pelo_despacho().motivo
+    assert mail.outbox == []
+
+
+def test_no_edital_cancelado_a_tela_nao_oferece_e_o_gesto_recusa(cenario, alocado, na_gestao):
+    _pendente(alocado, cenario["ampla"], RESIDENCIA, "pend-1")
+    _status_do_edital(cenario, "CANCELADO")
+
+    corpo = na_gestao.get(
+        reverse("interface:convocacao", args=[cenario["edital"].id, MARCO])
+    ).content.decode()
+    erro = _recusa(lambda: _avisar(alocado, cenario["edital"]))
+
+    assert "Avisar as pessoas com pendência nesta chamada" not in corpo
+    assert "Ficam de fora: Edital cancelado, 1." in corpo
+    assert erro.code == nomes.AVISO_SEM_PENDENCIA_A_AVISAR and "Edital cancelado" in erro.detail
+
+
+def test_no_edital_encerrado_o_aviso_continua(cenario, alocado):
+    """Encerrado, a convocação segue pela validade do processo seletivo (187)."""
+    _pendente(alocado, cenario["ampla"], RESIDENCIA, "pend-1")
+    _status_do_edital(cenario, "ENCERRADO")
+
+    assert _avisar(alocado, cenario["edital"])["alcancadas"] == 1
+    assert despachar().tentadas == 1
+
+
 # --- O que ainda não chegou (213, FR-11731) -------------------------------------------------------
 
 
