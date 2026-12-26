@@ -63,7 +63,7 @@ publicada. Onde o Edital deveria declarar a reversao, o caminho e a Retificacao.
   <p class="campo">
     <label for="fundamento">Fundamento da declaração</label>
     <textarea id="fundamento" name="fundamento" rows="3" required aria-describedby="ajuda-fundamento">{{ texto }}</textarea>
-    <span class="ajuda" id="ajuda-fundamento">Obrigatório. Fica no registro, com o seu nome e a data, e aparece onde a vaga é dita não preenchida.</span>
+    <span class="ajuda" id="ajuda-fundamento">Obrigatório. Fica no registro, com o seu nome e a data, e o texto aparece também na página pública da seleção: não cite nome nem dado de candidato.</span>
   </p>
   <p class="salvar">
     <button type="submit" class="botao">Declarar {{ previa.quantidade|contagem:"vaga,vagas" }} não preenchida{{ previa.quantidade|pluralize }}</button>
