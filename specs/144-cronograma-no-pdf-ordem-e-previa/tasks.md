@@ -116,7 +116,7 @@ jornada ficariam sem prova.
 > `change`, o foco) está em `navegador/test_jornada_do_cronograma.py`: o shim de DOM não tem mutação
 > nem `append` em lista, e estendê-lo provaria o shim, e não a tela.
 
-- [ ] T027 O roteiro de [quickstart.md](quickstart.md) com capturas, e `verificacao.md` com o que foi
+- [x] T027 O roteiro de [quickstart.md](quickstart.md) com capturas, e `verificacao.md` com o que foi
   medido
 - [ ] T028 `make lint check test-pg` com o grupo `navegador`; a contagem de migrations e o "N de M" do
   CLAUDE.md, se mudarem; a Visão do Sistema no merge
