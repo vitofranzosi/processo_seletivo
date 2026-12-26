@@ -1199,6 +1199,25 @@ def mensagem_legivel(mensagem, grupos, campos):
     )
 
 
+def frases_legiveis(mensagens, conteudo, alteracoes=()):
+    """As mensagens de um ato, com os nomes do conteúdo que ele produziria (225).
+
+    Com as Alterações aplicadas, porque o impeditivo costuma ser do item que o próprio ato
+    acrescenta, e o conteúdo de partida não o conhece. Os nomes só se montam quando alguma mensagem
+    traz caminho: percorrer o Edital inteiro para traduzir nada seria trabalho em toda recusa.
+    """
+    mensagens = list(mensagens)
+    if not any(CAMINHO_NA_MENSAGEM.search(mensagem) for mensagem in mensagens):
+        return mensagens
+    try:
+        conteudo, _ = apply_changes(conteudo, list(alteracoes), publication_id="conferencia")
+    except (ValueError, KeyError, TypeError):
+        # O ato que não se monta é recusado por isso; o que já existia continua tendo nome.
+        pass
+    grupos, campos = nomes_dos_caminhos(conteudo)
+    return [mensagem_legivel(mensagem, grupos, campos) for mensagem in mensagens]
+
+
 def pode_compor(edital, ator) -> bool:
     """Esta pessoa pode compor **este** Edital? (037, `FR-542`)
 
@@ -5087,7 +5106,7 @@ def praticar_ato(request, edital_id, acao):
     try:
         _executar(ato, request, ator, edital)
     except DomainError as exc:
-        contexto["erro"] = exc.detail
+        [contexto["erro"]] = frases_legiveis([exc.detail], edital_snapshot(edital))
         # **A lista de agora, e não a da abertura da tela** (113, FR-3543): o que impediu pode ter
         # nascido depois do GET, e a tela que reexibe a recusa precisa mostrá-lo.
         edital.refresh_from_db()
@@ -5351,18 +5370,20 @@ def retificar(request, edital_id):
     return _compor_retificacao(request, ator, edital, base, projecao, dados, gravar)
 
 
-def _impeditivos_do_ato(recusa, grupos):
+def _impeditivos_do_ato(recusa, grupos, legiveis):
     """Cada achado da recusa, com a âncora do cartão em que ele se corrige (123, FR-3941, FR-3942).
 
     A recusa de uma guarda não traz achados: ela é uma frase só, sem cartão que se possa apontar.
+    `legiveis` troca o caminho pelo nome: a frase do domínio é a da API, e aqui quem lê é a pessoa.
     """
+    frases = legiveis([achado.message for achado in recusa.achados] or [recusa.detail])
+    destinos = [
+        retificacao_ui.ancora_do_caminho(grupos, achado.path) for achado in recusa.achados
+    ] or [None]
     return [
-        {
-            "mensagem": achado.message,
-            "destino": retificacao_ui.ancora_do_caminho(grupos, achado.path),
-        }
-        for achado in recusa.achados
-    ] or [{"mensagem": recusa.detail, "destino": None}]
+        {"mensagem": frase, "destino": destino}
+        for frase, destino in zip(frases, destinos, strict=True)
+    ]
 
 
 def _compor_retificacao(
@@ -5507,6 +5528,10 @@ def _compor_retificacao(
         estado_da_proposta = "Proposta ainda não conferida"
     for item in resumo:
         item["destino"] = retificacao_ui.ancora_do_caminho(grupos, item["caminho"])
+
+    def legiveis(mensagens):
+        return frases_legiveis(mensagens, projecao, todas)
+
     return render(
         request,
         "interface/retificar.html",
@@ -5515,7 +5540,7 @@ def _compor_retificacao(
             "base": base,
             "versao_base": versao_base.descrever(base),
             "estado_da_proposta": estado_da_proposta,
-            "impeditivos": _impeditivos_do_ato(recusa, grupos) if recusa else [],
+            "impeditivos": _impeditivos_do_ato(recusa, grupos, legiveis) if recusa else [],
             "grupos": grupos,
             # As mesmas linhas, divididas nas seções que a tela desenha e que o índice do topo
             # alcança. `grupos` continua servindo a leitura de quem não pode elaborar, que é uma
@@ -5580,7 +5605,7 @@ def _compor_retificacao(
             "alteracoes_do_ato": len(todas),
             "alteracoes_dos_gestos": sum(bloco["alteracoes"] for bloco in blocos),
             "alteracoes_digitadas": len(todas) - sum(bloco["alteracoes"] for bloco in blocos),
-            "erros": erros,
+            "erros": legiveis(erros),
             "justificativa": (
                 (request.POST.get("justificativa") or "")
                 if dados
@@ -6070,6 +6095,21 @@ def _anexo_legivel(base, alteracao, anterior):
     }
 
 
+def _frases_da_retificacao(retificacao, mensagens):
+    return frases_legiveis(
+        mensagens,
+        conteudo_base(retificacao.base_snapshot),
+        [
+            {
+                "targetPath": item.target_path,
+                "operation": item.operation,
+                "newValue": item.new_value,
+            }
+            for item in retificacao.alteracoes.all()
+        ],
+    )
+
+
 @require_http_methods(["GET", "POST"])
 def praticar_ato_retificacao(request, retificacao_id, acao):
     ator = identidade.ator_da_sessao(request)
@@ -6103,11 +6143,11 @@ def praticar_ato_retificacao(request, retificacao_id, acao):
         # O que a conferência do ato sabe e descartava (027, FR-336). A submissão de um rascunho
         # mostra as advertências dele; a Retificação as calculava e jogava fora, de modo que o
         # mesmo conteúdo dizia duas coisas diferentes conforme o caminho por onde chegava.
-        "advertencias": advertencias,
+        "advertencias": _frases_da_retificacao(item, [a.message for a in advertencias]),
         # As que o conteúdo vigente já tinha, recolhidas abaixo das que esta Retificação introduz
         # (104, FR-2825): quem homologa a correção de uma localidade lia, primeiro, avisos sobre
         # vagas de outra modalidade que nada tinham com o ato.
-        "advertencias_anteriores": anteriores,
+        "advertencias_anteriores": _frases_da_retificacao(item, [a.message for a in anteriores]),
     }
     if ato.exige_signatario and not contexto["escolha_da_autoridade"]["opcoes"]:
         contexto["recusa_certa"] = True
@@ -6122,7 +6162,7 @@ def praticar_ato_retificacao(request, retificacao_id, acao):
         autoridade_id = request.POST.get("signatario", "") if ato.exige_signatario else None
         atos_retificacao.executar(ato, request, ator, item, autoridade_id)
     except DomainError as exc:
-        contexto["erro"] = exc.detail
+        [contexto["erro"]] = _frases_da_retificacao(item, [exc.detail])
         return render(request, "interface/retificacao_confirmar.html", contexto, status=exc.status)
     return redirect(f"{reverse('interface:retificacao-detalhe', args=[item.id])}?ato={ato.chave}")
 

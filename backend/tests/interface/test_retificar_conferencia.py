@@ -181,6 +181,19 @@ def test_o_impeditivo_da_linha_nova_leva_a_ela(ana, edital, base):
     assert 'href="#novos-eventos"' in secao(corpo, 'id="impeditivos"')
 
 
+def test_a_recusa_diz_o_item_e_o_campo_e_nunca_o_caminho(ana, edital, base):
+    """225: a tela mostrava "…em /schedule/id=…/startAt", também do Evento que o ato acrescenta."""
+    novo = {"novo-evento-0-type": "Resultado", "novo-evento-0-description": "Sem data"}
+    dados = {**campos(base), **novo}
+
+    conferido = secao(conferir(ana, edital, dados), 'id="impeditivos"')
+    criado = conferir(ana, edital, {**dados, "justificativa": "x", "confirmar": "1"})
+
+    for corpo in (conferido, criado):
+        assert "— Resultado», campo «Início»" in corpo
+        assert "em /schedule/" not in corpo
+
+
 def test_criar_confere_de_novo_o_que_a_conferencia_nao_viu(ana, edital, base, monkeypatch):
     dados = campos(base, **{"/title": "Outro título"})
     assert 'id="impeditivos"' not in conferir(ana, edital, dados)
