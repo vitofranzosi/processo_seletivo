@@ -40,6 +40,7 @@ REVERSAO_PELA_APURACAO = "reversao_pela_apuracao"
 RESULTADO_NAO_DEFINITIVO = "resultado_nao_definitivo"
 PRAZO_RECURSAL_ABERTO = "prazo_recursal_aberto"
 RECURSO_PENDENTE = "recurso_pendente"
+ELIMINACAO_NAO_PUBLICADA = "eliminacao_nao_publicada"
 PRAZO_DA_ELIMINACAO_ABERTO = "prazo_da_eliminacao_aberto"
 RECURSO_DA_ELIMINACAO_PENDENTE = "recurso_da_eliminacao_pendente"
 CHAMADA_EM_CURSO = "chamada_em_curso"
@@ -157,6 +158,8 @@ def impedimentos(fatos):
     - `recursos_pendentes`: quantos recursos sobre o marco estão sem decisão;
     - `prazo_da_eliminacao_ate` e `recursos_da_eliminacao`: o mesmo, sobre a eliminação de alguém da
       ordem da reserva na Etapa que o corte governa — só pesam quando há eliminado nela;
+    - `eliminacao_nao_publicada`: na lista de sorteio que a habilitação esvaziou, se nenhuma
+      publicação abriu ainda o prazo contra a eliminação;
     - `chamadas_em_curso`: as pessoas da reserva chamadas para a vaga e ainda sem desfecho, como
       `[{"rotulo", "ate", "prazo"}]`, com `prazo` em `CORRENDO`, `VENCIDO` ou `NAO_COMUNICADA`;
     - `ocupam_a_ampla_sem_confirmacao`: quantas pessoas da reserva ocupam a ampla sem a ocupação
@@ -191,6 +194,15 @@ def impedimentos(fatos):
                 RECURSO_PENDENTE,
                 f"{_contagem(fatos['recursos_pendentes'], 'recurso', 'recursos')} sobre este "
                 "marco ainda sem decisão",
+                None,
+            )
+        )
+    if fatos.get("eliminacao_nao_publicada"):
+        achados.append(
+            Impedimento(
+                ELIMINACAO_NAO_PUBLICADA,
+                "a eliminação de quem se inscreveu nesta lista ainda não foi publicada, e o prazo "
+                "de recurso contra ela não começou a correr",
                 None,
             )
         )

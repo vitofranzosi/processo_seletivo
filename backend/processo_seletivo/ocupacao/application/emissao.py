@@ -257,6 +257,15 @@ def _apurar(*, actor, edital, perfil, marco, lista, motivo, now, movimento_admit
         if lista is not None
         else set()
     )
+    # Aqui, e não no topo: `destinacao` importa este módulo, e a seta é dela para cá.
+    from processo_seletivo.ocupacao.application import destinacao
+
+    # Todo movimento do marco alcança a ampla: um dos dois é a lista inteira deles.
+    do_marco = movimentos_da_ampla if lista is not None else movimentos
+    destinacao.recusar_cota_alem_das_vagas(
+        edital=edital, perfil_id=perfil, marco_id=marco, versao=versao, movimentos=do_marco
+    )
+    cedidas_pelo_ato = destinacao.cedidas_pelo_ato(do_marco).get(lista, 0) if lista else 0
     try:
         publicadas, efetivas, ocupadas = calculo.apurar(
             publicadas=_quantidade(linha),
@@ -267,6 +276,7 @@ def _apurar(*, actor, edital, perfil, marco, lista, motivo, now, movimento_admit
             efeitos_lidos=efeitos_de_ocupacao.efeitos_lidos_por(efeitos),
             empates_residuais=empates,
             acrescidas=conta_do_acrescimo.saldo((a.especie, a.quantidade) for a in acrescimos),
+            cedidas_pelo_ato=cedidas_pelo_ato,
         )
     except calculo.EmpateNaFronteiraDoAlvo as erro:
         # **Recusar é o desfecho, e não escolher** (019, `R-002`). A mensagem nomeia a posição
@@ -356,6 +366,7 @@ def _apurar(*, actor, edital, perfil, marco, lista, motivo, now, movimento_admit
             "acrescimosLidos": [str(a.id) for a in acrescimos],
             **(
                 {
+                    "cedidasPeloAto": cedidas_pelo_ato,
                     "movimentosDaAmplaLidos": [str(m.id) for m in movimentos_da_ampla],
                     "acrescimosDaAmplaLidos": [str(a.id) for a in acrescimos_da_ampla],
                     "efeitosDaAmplaLidos": [str(e.id) for e in efeitos_da_ampla],
@@ -398,14 +409,13 @@ def conferir_limite(*, efetivas, ocupadas, nao_preenchidas):
     """
     if int(efetivas) < 0:
         # **Aqui o que sobra é vaga cedida, e não declaração**: o quadro foi retificado para menos
-        # depois de a lista mandar a vaga à ampla. A frase de baixo mandava desfazer uma declaração
-        # de não preenchida que não existe.
+        # depois de a apuração ceder a vaga por saldo. A que o ato destinou é recusada antes, por
+        # `destinacao.recusar_cota_alem_das_vagas`.
         raise DomainError(
             nomes.CEDIDAS_ALEM_DAS_VAGAS,
             "O quadro em vigor publica menos vagas nesta lista do que as que ela já cedeu à ampla "
-            "concorrência. Desfaça a destinação, com motivo, antes de apurar de novo; se quem "
-            "cedeu a vaga foi a apuração, pela reversão da quantidade não preenchida, o caminho é "
-            "retificar o quadro.",
+            "concorrência, pela reversão da quantidade não preenchida. Corrija o quadro, por "
+            "Retificação, antes de apurar de novo.",
             409,
         )
     if int(ocupadas) + int(nao_preenchidas) > int(efetivas):

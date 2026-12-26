@@ -375,10 +375,11 @@ class TestOQuadroRetificadoDepois:
         destinar(certame, gestor)
         self._retificar(certame, api_client)
 
-        with pytest.raises(DomainError) as erro:
-            apurar(certame, gestor, lista_id=LISTA_PPI, chave="q155-ppi", motivo="Quadro")
-
-        assert erro.value.code == nomes.CEDIDAS_ALEM_DAS_VAGAS
+        # A ampla também: apurada, ela chamava gente para a vaga que o quadro já lhe dá.
+        for lista in (None, LISTA_PPI):
+            with pytest.raises(DomainError) as erro:
+                apurar(certame, gestor, lista_id=lista, chave=f"q155-{lista}", motivo="Quadro")
+            assert erro.value.code == nomes.CEDIDAS_ALEM_DAS_VAGAS
         assert "Desfaça a destinação" in erro.value.detail
         assert "não preenchida, com motivo" not in erro.value.detail
 
