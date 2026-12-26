@@ -250,3 +250,57 @@ def test_a_sequencia_nao_nasce_por_retificacao(
         esperar=422,
     )
     assert "transcreve na ocupação" in recusa["detail"]
+
+
+def test_a_retirada_do_rascunho_se_desfaz_na_edicao(client, seletor_ligado, publicado, gestor):
+    """Os campos continuam no cartão, vazios: sem eles, restava cancelar a Retificação inteira."""
+    from processo_seletivo.interface.retificacao import campos_editaveis
+
+    acrescentar(publicado, gestor, 1, chave="225s-desfaz")
+    identificar(client, "ana.elaboradora", ["elaborador"])
+    retirar = {POSICOES: "", FIM: "", "/title": "Título corrigido"}
+    assert _retificar(client, publicado, {"confirmar": "1"}, **retirar)[0].status_code == 302
+    retificacao = Retificacao.objects.get()
+    base = retificacao.base_snapshot
+    referencia = {
+        campo["caminho"]: campo["referencia"]
+        for grupo in campos_editaveis(base.content)
+        for campo in grupo["campos"]
+    }
+    endereco = reverse("interface:retificacao-editar", args=[retificacao.id])
+
+    def editar(confirmar="1", **alteracoes):
+        retificacao.refresh_from_db()
+        return client.post(
+            endereco,
+            {
+                "base": str(base.id),
+                "revisao": str(retificacao.revision),
+                "justificativa": "Correção",
+                "confirmar": confirmar,
+                **{f"campo:{referencia[k]}": valor for k, valor in alteracoes.items()},
+            },
+        )
+
+    def gravadas():
+        return {a.target_path: a.new_value for a in retificacao.alteracoes.all()}
+
+    tela = client.get(endereco).content.decode()
+    assert f'name="campo:{referencia[POSICOES]}"' in tela
+    assert f'name="campo:{referencia[FIM]}"' in tela
+
+    # Deixados como a tela os trouxe, vazios, a retirada continua — e gravada como nula.
+    assert editar(**{POSICOES: "", FIM: ""}).status_code == 302
+    assert gravadas() == {"/title": "Título corrigido", DA_SEQUENCIA: None}
+
+    # Preenchidos com outra sequência, ela substitui a do Edital. A 1ª posição já destinou vaga.
+    conferencia = editar(confirmar="", **{POSICOES: "PPI\nAMPLA", FIM: "END"})
+    assert "1ª PPI; 2ª AMPLA" in conferencia.content.decode()
+    assert editar(**{POSICOES: "PPI\nAMPLA", FIM: "END"}).status_code == 302
+    assert gravadas()[DA_SEQUENCIA] == {"positions": [LISTA_PPI, None], "endRule": "END"}
+
+    # Retirada de novo, e devolvida ao valor da versão-base: deixa de ser alterada.
+    assert editar(**{POSICOES: "", FIM: ""}).status_code == 302
+    assert gravadas()[DA_SEQUENCIA] is None
+    assert editar(**{POSICOES: "AMPLA\nPCD\nAMPLA\nPPI", FIM: "RESTART"}).status_code == 302
+    assert gravadas() == {"/title": "Título corrigido"}
