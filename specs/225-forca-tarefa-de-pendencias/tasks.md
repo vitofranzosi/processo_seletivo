@@ -8,10 +8,10 @@ Um só lugar: frente, situação, decisões tomadas por delegação e verificaç
 | B — Composição e Revisão | 1 | integrada; 14.413 testes da frente, e a Revisão e o cartão no navegador |
 | C — Cronograma | 1 | integrada; 7.793 testes da frente, e a jornada a 1440 e 375 px |
 | D — Retificação | 1 | integrada; 15.342 testes da frente, e a tela no navegador; o ciclo até publicar, pela API |
-| E — Convocação | 1 | em execução |
+| E — Convocação | 1 | integrada; 6.989 testes da frente, telas no navegador e e-mail entregue a um servidor de teste |
 | F — Portal | 1 | integrada; 12.875 testes da frente e cinco cenários no navegador a 375 e 1280 px |
 | G — Telas da gestão | 1 | integrada; 9.126 testes da frente, alto contraste em cinco telas, Centro medido de novo |
-| H — `179`, aviso ao avaliador | 2, depois da E | à espera |
+| H — `179`, aviso ao avaliador | 2 | em execução |
 | I — `123`, UX da Retificação | 2 | integrada; 8.548 testes da frente, e a jornada no navegador a 1440 e 375 px |
 | J — `155`, destinação da vaga | 2 | em execução |
 | K — cenário com Requerimento | 2 | integrada; C26, percorrido no portal, na gestão e no setor |
@@ -39,6 +39,10 @@ Um só lugar: frente, situação, decisões tomadas por delegação e verificaç
 - **G**: encerrar Edital e Processo confirma em vermelho; convocar, publicar, cortar e classificar, na cor comum.
 - **G**: "Precisa fazer outra coisa?" foi para a coluna em branco do Centro. A `198` deixava o lugar do cartão para o usuário decidir: a mudança está dita a ele, e se desfaz numa linha.
 - **I**: das 42 tarefas da `123`, ficaram fora os Editais fictícios próprios e o teste de orçamento; o índice fixo por Perfil espera o uso da busca.
+- **E**: a ciência do prazo mora na conferência do desfecho, junto da declaração da `211`, para não pedir duas marcas.
+- **E**: o Requerimento pedido e não enviado conta como documento por enviar, como na `211`.
+- **E**: o registro da renúncia não oferece o e-mail do resultado: a pessoa já recebeu o recibo.
+- **E**: a T021 da `156` não se faz: a `134`, revista depois dela, proíbe o gerador de alterar a unidade.
 
 ## Verificação
 
