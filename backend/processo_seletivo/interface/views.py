@@ -13140,7 +13140,7 @@ def desfechar_view(request, edital_id, marco_id, convocacao_id):
         ),
         destino=destino,
         alcance=alcance,
-        declaracao=_declaracao_dos_outros_canais(edital, convocacao_id, especie),
+        declaracao=_declaracao_do_desfecho(edital, convocacao_id, especie),
         quem=pessoa_da_conferencia.do_desfecho(
             edital,
             convocacao_id,
@@ -13171,6 +13171,7 @@ def desfechar_view(request, edital_id, marco_id, convocacao_id):
             depois_do_aceite=request.POST.get("depois_do_aceite") == "1",
             ciencia_da_saida=request.POST.get("ciencia_da_saida") == "1",
             outros_canais=request.POST.get("outros_canais") == "1",
+            ciencia_do_prazo=request.POST.get("ciencia_do_prazo") == "1",
         )
         request.session["acao_da_convocacao"] = "desfecho"
     except DomainError as erro:
@@ -13179,28 +13180,32 @@ def desfechar_view(request, edital_id, marco_id, convocacao_id):
     return redirect(destino)
 
 
-def _declaracao_dos_outros_canais(edital, convocacao_id, especie):
-    """O que se declara ao registrar não atendimento onde o GPS nada exigiu (211, FR-11522).
+def _declaracao_do_desfecho(edital, convocacao_id, especie):
+    """O que se declara antes de registrar: um quadro e uma marca, ou `None`.
 
-    `None` quando nada se declara: ou a pessoa devia algo e não enviou, ou ela respondeu — e a
-    recusa, aí, é a do comando.
+    No não atendimento, onde o GPS nada exigiu (211, FR-11522); no indeferimento, com o prazo da
+    pessoa em curso (152, FR-5803). Nunca as duas: cada uma é de uma espécie.
     """
     from processo_seletivo.convocacao.application.resposta import resposta_da
     from processo_seletivo.convocacao.domain import desfechos_cabiveis
     from processo_seletivo.convocacao.domain import nomes as nomes_da_convocacao
     from processo_seletivo.convocacao.models import Convocacao
 
-    if especie != nomes_da_convocacao.NAO_ATENDIMENTO:
+    if especie not in (nomes_da_convocacao.NAO_ATENDIMENTO, nomes_da_convocacao.INDEFERIMENTO):
         return None
     chamada = Convocacao.objects.filter(id=convocacao_id, edital=edital).first()
+    if chamada is not None and especie == nomes_da_convocacao.INDEFERIMENTO:
+        return pessoa_da_conferencia.ciencia_do_prazo(chamada, resposta_da(chamada))
     if chamada is None or not desfechos_cabiveis.exige_os_outros_canais(
         especie=especie, resposta=resposta_da(chamada)
     ):
         return None
     return {
+        "campo": "outros_canais",
         "quadro": "O GPS nada registra que esta pessoa devesse enviar por aqui: o vencimento, "
         "sozinho, não prova que ela deixou de atender.",
         "frase": "Verifiquei os outros canais, e esta pessoa não atendeu à convocação.",
+        "falta": "Nada foi gravado. Confirme que verificou os outros canais.",
     }
 
 

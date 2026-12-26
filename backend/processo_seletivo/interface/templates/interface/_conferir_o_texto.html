@@ -58,9 +58,9 @@ nova — o resumo assinado não confere.
       <label for="ciencia-da-saida">{{ conferencia.alcance.saida }}</label></p>
     {% endif %}
     {% if conferencia.declaracao %}
-    {% comment %} Só onde o GPS nada exigiu desta pessoa (211, FR-11522): a quem respondeu, a marca não serviria. {% endcomment %}
-    <p class="opcao"><input type="checkbox" id="outros-canais" name="outros_canais" value="1" required>
-      <label for="outros-canais">{{ conferencia.declaracao.frase }}</label></p>
+    {% comment %} Só onde o GPS nada exigiu desta pessoa (211, FR-11522), ou onde ela ainda está no prazo (152, FR-5803). {% endcomment %}
+    <p class="opcao"><input type="checkbox" id="declaracao-do-desfecho" name="{{ conferencia.declaracao.campo }}" value="1" required>
+      <label for="declaracao-do-desfecho">{{ conferencia.declaracao.frase }}</label></p>
     {% endif %}
     <p class="acoes"><button type="submit" name="etapa" value="confirmar" class="botao">{{ conferencia.rotuloDoBotao }}</button> <button type="submit" name="etapa" value="conferir" class="acao"{% if conferencia.alcance.ciencia or conferencia.alcance.saida or conferencia.declaracao %} formnovalidate{% endif %}>Conferir o texto de novo</button></p>
   </form>

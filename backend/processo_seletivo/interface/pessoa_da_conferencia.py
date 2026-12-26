@@ -11,6 +11,7 @@ mantém.
 
 from django.utils import timezone
 
+from processo_seletivo.convocacao.application.desfechar import prazo_em_curso
 from processo_seletivo.convocacao.application.selectors import estado_de, identidades_de
 from processo_seletivo.convocacao.domain import nomes
 from processo_seletivo.convocacao.models import Convocacao
@@ -59,6 +60,40 @@ def da_correcao(edital, convocacao_id):
         **_pessoa(convocacao, "Conferir a correção da convocação"),
         "prazo": _prazo(convocacao),
         "efeito": "",
+    }
+
+
+def ciencia_do_prazo(convocacao, resposta):
+    """O quadro e a marca do indeferimento com o prazo em curso, ou `None` (152, FR-5803, FR-5804).
+
+    Aqui, e não no formulário, desde a implementação de 26/12/2026: todo desfecho passa por esta
+    conferência, e a marca no formulário seria lida antes de o ato estar à vista.
+    """
+    em_curso = prazo_em_curso(
+        convocacao, especie=nomes.INDEFERIMENTO, resposta=resposta, agora=timezone.now()
+    )
+    if em_curso is None:
+        return None
+    fazer = "enviar ou corrigir" if resposta.documentos.recebe_arquivo else "entregar ou corrigir"
+    faltam = f"Falta: {', '.join(em_curso['pendentes'])}."
+    if em_curso["enviado_em"] is None:
+        quadro = "A pessoa ainda não foi comunicada desta convocação, e o prazo não começou."
+        sei = "a pessoa ainda não foi comunicada desta convocação"
+    elif em_curso["vencimento"] is None:
+        quadro = (
+            "Esta convocação não tem vencimento: a pessoa ainda pode "
+            f"{fazer} enquanto não houver desfecho."
+        )
+        sei = f"a convocação não tem vencimento e que a pessoa ainda pode {fazer}"
+    else:
+        quando = f"{timezone.localtime(em_curso['vencimento']):%d/%m/%Y às %H:%M}"
+        quadro = f"O prazo vence em {quando}, e até lá a pessoa ainda pode {fazer}."
+        sei = f"o prazo vence em {quando} e que a pessoa ainda pode {fazer}"
+    return {
+        "campo": "ciencia_do_prazo",
+        "quadro": f"{quadro} {faltam}",
+        "frase": f"Sei que {sei}, e indefiro agora.",
+        "falta": "Nada foi gravado. Confirme que sabe que a pessoa ainda pode atender.",
     }
 
 

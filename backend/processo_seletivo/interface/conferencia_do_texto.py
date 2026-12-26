@@ -59,6 +59,8 @@ _FORA = {
     "ciencia_da_saida",
     # E a de quem olhou os outros canais, onde o GPS nada exigiu (211, FR-11522).
     "outros_canais",
+    # E a de quem indefere com o prazo da pessoa em curso (152, FR-5803).
+    "ciencia_do_prazo",
 }
 TEXTO_MUDOU = (
     "O texto mudou desde a prévia — o fundamento derivado foi atualizado, ou o texto foi editado. "
@@ -101,9 +103,10 @@ def exigir(
     `sempre` é do registro da renúncia (208, FR-11251): o fundamento dele é derivado e o
     complemento, opcional, mas o que o ato encerra precisa ser lido antes, com ou sem texto.
 
-    `declaracao` é o quadro do não atendimento onde o GPS nada exigiu (211, FR-11522):
-    `{"quadro", "frase"}`, ou `None`. Entra no resumo pela mesma razão do alcance — se algo chegou
-    entre a prévia e o clique, o quadro já não vale.
+    `declaracao` é o quadro do não atendimento onde o GPS nada exigiu (211, FR-11522) ou o do
+    indeferimento com o prazo em curso (152, FR-5803): `{"campo", "quadro", "frase", "falta"}`, ou
+    `None`. Entra no resumo pela mesma razão do alcance — se algo chegou entre a prévia e o clique,
+    o quadro já não vale. Sem a marca, volta esta conferência, com o que foi digitado (FR-5805).
 
     `atendimento` são os pares do que a correção passa a dizer sobre como atender (214, FR-11877),
     vazio quando ela não o muda. Entra no resumo, e a correção que só muda isso passa por aqui.
@@ -141,7 +144,9 @@ def exigir(
         pessoas,
     )
     etapa = request.POST.get("etapa") or ""
-    if etapa == "confirmar" and request.POST.get("texto_conferido") == assinado:
+    igual = request.POST.get("texto_conferido") == assinado
+    marcada = declaracao is None or request.POST.get(declaracao["campo"]) == "1"
+    if etapa == "confirmar" and igual and marcada:
         return None
     request.session[CHAVE] = {
         "acao": acao,
@@ -163,7 +168,7 @@ def exigir(
         "opcional": sempre or bool(atendimento),
         "resumo": assinado,
         "rotuloDoBotao": rotulo_do_botao,
-        "erro": TEXTO_MUDOU if etapa == "confirmar" else "",
+        "erro": "" if etapa != "confirmar" else declaracao["falta"] if igual else TEXTO_MUDOU,
     }
     return redirect(f"{destino}#conferir-o-texto")
 

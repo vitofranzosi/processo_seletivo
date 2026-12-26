@@ -164,7 +164,14 @@ def test_suceder_outro_desfecho_nao_contorna(fx):
     """RT-32, FR-11532."""
     cenario = j.certame(fx, prefixo="211-asuc", documentos=SO_NA_INSCRICAO, requerimento=True)
     _, convocacao = j.convocar(cenario, fx.gestor, letra="asuc")
-    aceitar(cenario, fx.gestor, convocacao, chave="indef", especie=nomes.INDEFERIMENTO)
+    aceitar(
+        cenario,
+        fx.gestor,
+        convocacao,
+        chave="indef",
+        especie=nomes.INDEFERIMENTO,
+        ciencia_do_prazo=True,
+    )
 
     recusado(cenario, fx.gestor, convocacao, motivo="Reconsiderado.", chave="suc")
 

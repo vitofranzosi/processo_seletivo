@@ -102,6 +102,7 @@ def test_o_nao_atendimento_de_quem_entregou_e_listado_ate_ser_sucedido(fx):
         fundamento="Reconsiderado.",
         motivo="O registro anterior descrevia um fato que não houve.",
         idempotency_key="sucede",
+        ciencia_do_prazo=True,
         correlation_id="teste-211",
     )
     assert pessoa.protocolo not in rodar()
