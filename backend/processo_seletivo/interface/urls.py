@@ -1016,6 +1016,11 @@ urlpatterns = [
         name="observar-ocorrencia-do-sorteio",
     ),
     path(
+        "editais/<uuid:edital_id>/marcos/<uuid:marco_id>/sorteio/nao-realizada",
+        views.declarar_extracao_nao_realizada,
+        name="declarar-extracao-nao-realizada",
+    ),
+    path(
         "editais/<uuid:edital_id>/marcos/<uuid:marco_id>/sorteio/realizar",
         views.realizar_sorteio,
         name="realizar-sorteio",

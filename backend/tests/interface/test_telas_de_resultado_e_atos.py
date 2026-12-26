@@ -128,6 +128,9 @@ BOTOES = {
     # participantes desta lista", e o nome no GPS ao lado), e observar perde peso enquanto há
     # lista a fixar (D-004 dela). O desenho de nenhum ato que não se desfaz subiu.
     "sorteio.html": [
+        # A declaração do concurso que a Caixa pulou (227), só junto da recusa que a oferece:
+        # descarta a extração declarada, e não volta atrás.
+        ("botao perigoso", "Declarar que não foi realizada"),
         ("acao", "Publicar relação nova, sucedendo a atual"),
         (
             "botao",
@@ -256,12 +259,13 @@ def test_nenhuma_acao_que_nao_se_desfaz_ganhou_peso():
     # A `216` tirou da tela o botão que abria a conferência do lote (é link) e deu ao registro do
     # lote o desenho de perigo, que ele não tinha; "Filtrar" e "Atualizar o texto" não são ato.
     # A `225` (FR-12766) deixou o vermelho só para o que retira, cancela ou encerra: classificar,
-    # que faz o certame avançar, passou ao desenho comum.
+    # que faz o certame avançar, passou ao desenho comum. A `227` acrescentou um: declarar que a
+    # extração não foi realizada a descarta para sempre.
     assert desenhos == {
         "botao": 22,
         "botao{% if fixar_por_fazer %} secundario{% endif %}": 1,
         "botao{% if fixar_e_a_vez %} secundario{% endif %}": 1,
-        "botao perigoso": 2,
+        "botao perigoso": 3,
         "acao": 4,
     }
 

@@ -57,12 +57,18 @@ class Observacao:
 
     Falha de acesso, portanto, **não grava nada**: o comando recusa, diz o que houve, e quem opera
     tenta de novo.
+
+    **`concurso_inexistente` é uma falha de acesso com nome** (227, FR-12910): a fonte respondeu, em
+    todas as tentativas, que não tem aquele concurso. Continua sem gravar nada, porque é a mesma
+    resposta do concurso que ainda não aconteceu; quem a junta às outras duas provas é
+    `ocorrencia.declarar_nao_realizada`.
     """
 
     material_bruto: str = ""
     ocorrida_nao_antes_de: object = None
     indisponivel: bool = False
     falha_de_acesso: bool = False
+    concurso_inexistente: bool = False
     evidencia: str = ""
     # **O detalhe técnico da falha de acesso, e só para o log** (124, FR-3962): nome de exceção e
     # texto da biblioteca de rede, uma entrada por tentativa. Não vai à mensagem nem a registro do
