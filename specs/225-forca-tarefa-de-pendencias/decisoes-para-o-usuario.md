@@ -27,6 +27,7 @@
 | 14 | **Nome social e identidade de gênero** | spec própria, no comprovante, nas listas e no resultado | Fazer, depois de a equipe acadêmica dizer o que precisa. Atravessa todas as publicações |
 | 15 | **Assistente na release** | (A) sempre com a biblioteca; (B) por variável; (C) edição à mão | **(A)**, a menor mudança, **se** o piloto for rodar em servidor. Se não, nada |
 | 16 | **Nome com letra fora do alfabeto da fonte** (`ẽ`, `ĩ`, `ũ`, `ỹ`, de nomes guaranis; `ł`, `ş`) sai com `?` no comprovante e nos documentos | (a) ampliar a fonte, em spec própria; (b) trocar pela letra mais próxima; (c) deixar | **(a)**, sem urgência. É o nome da pessoa em documento oficial, e o Ifes tem cota para indígenas. Pede congelar o compositor atual, porque o comprovante se recompõe a cada leitura |
+| 17 | **Dois modelos do GPS trazem verificação que não tira ninguém da reserva.** Em "ingresso por sorteio com reserva" e "ingresso por títulos com reserva", as Etapas de PPI e PcD vêm depois da Etapa que o corte alimenta; pela regra da `164`, o indeferido ali continua contando na lista reservada. A revisão de domínio do primeiro promete o contrário | (a) versão nova dos modelos, com a verificação antes da análise documental; (b) a ocupação passa a ler a retirada posterior, em todo Edital; (c) deixar, com o aviso novo da Revisão | **(a)**, confirmada a ordem com o Cefor. **Até lá, não publique por esses dois modelos sem mover a verificação**: quem é indeferido segue ocupando vaga reservada |
 
 ## Bloco 3 — Dependem de fora
 

@@ -5,7 +5,7 @@ Um só lugar: frente, situação, decisões tomadas por delegação e verificaç
 | Frente | Onda | Situação |
 |---|---|---|
 | A — Operação | 1 | integrada; 6.470 testes da frente; scripts e nginx sem ensaio num servidor |
-| B — Composição e Revisão | 1 | em execução |
+| B — Composição e Revisão | 1 | integrada; 14.413 testes da frente, e a Revisão e o cartão no navegador |
 | C — Cronograma | 1 | integrada; 7.793 testes da frente, e a jornada a 1440 e 375 px |
 | D — Retificação | 1 | integrada; 15.342 testes da frente, e a tela no navegador; o ciclo até publicar, pela API |
 | E — Convocação | 1 | em execução |
@@ -31,5 +31,8 @@ Um só lugar: frente, situação, decisões tomadas por delegação e verificaç
 - **D**: a publicação das inscrições compara quem estava no ato e sob quais decisões, e não a situação do item, que muda por recurso e criaria um bloqueio novo.
 - **D**: a sequência de convocação se corrige e se retira por Retificação, mas não nasce por ela; quem não a publicou continua transcrevendo.
 - **D**: vaga já destinada fica na lista em que está; mudar a posição dela gera aviso.
+- **B**: sob sorteio, a combinação de notas some sempre, com o valor preservado; o critério de desempate já declarado continua à vista, para ser retirado.
+- **B**: o aviso da Etapa de que nada depende só aparece antes de publicar, e cala onde outro aviso já diz a causa.
+- **B**: no acréscimo de critério pela Retificação, a lista continua com os fatos de todos os Perfis, porque o marco se escolhe no mesmo formulário.
 
 ## Verificação
