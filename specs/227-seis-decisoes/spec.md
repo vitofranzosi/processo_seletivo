@@ -37,6 +37,9 @@ Aprovadas pelo usuário em 26/12/2026 (*"Pode implementar as seis"*), pelas reco
 
 - **FR-12915**: A frase do Edital sobre o empate na última posição do corte MUST dizer qual é a posição, contados os suplentes, quando o Edital a fixa em número; quando não fixa, MUST dizer que é a última das posições, contados os suplentes. Vale para os próximos Editais: o que já foi publicado, e a Retificação dele, MUST continuar com a redação com que saiu.
 
+- **FR-12916**: A opção que faz o corte esperar o empate MUST chamar-se "O corte espera resolver o empate" na composição, na Retificação, na prévia da classificação e no histórico do corte. Era "A faixa para no alvo", que se lia como "entram só os que cabem". O funcionamento não muda. *(Pedido pelo usuário em 26/12, depois das seis; responde à DP-1 da `094`.)*
+- **FR-12917**: A regra da extração que o GPS sugere, e a dos três modelos por sorteio, MUST NOT dizer o dia da semana, que a Caixa muda. *(Idem.)*
+
 ### Quem avalia e ficou sem entrevista (decisão 20)
 
 - **FR-12920**: Quem recebeu o aviso da programação e ficou sem nenhuma entrevista ainda por acontecer MUST entrar no próximo "Avisar as mudanças", com uma mensagem própria: não tem mais entrevistas naquela Etapa. Recebe uma vez; se voltar a ter entrevista, recebe a programação nova. Sem e-mail ou com o acesso suspenso, continua fora, com o motivo na tela.

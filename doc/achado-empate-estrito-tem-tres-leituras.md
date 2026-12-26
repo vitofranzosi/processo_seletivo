@@ -3,7 +3,8 @@
 **Encontrado em**: 19/10/2026, ao avaliar uma análise de usabilidade da etapa Classificação feita
 fora do repositório, contra a `main` em `745f115f`.
 
-**Estado**: **aberto** quanto ao rótulo do cartão e à fronteira das vagas, que são decisão do usuário.
+**Estado**: **aberto** só quanto à fronteira das vagas, que é decisão do usuário. **O rótulo mudou** em 26/12/2026
+(227, FR-12916): *"O corte espera resolver o empate"*.
 **Resolvido no documento** em 26/12/2026 (227, FR-12915): os próximos Editais dizem a posição — *"na última
 das 15 (quinze) posições, contadas as pessoas suplentes"* — e que, no desfecho estrito, quem passa só é
 definido depois de resolvido o empate. O publicado antes, e a Retificação dele, ficam com a redação deles.

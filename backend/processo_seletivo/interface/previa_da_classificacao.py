@@ -52,7 +52,10 @@ TERMINAL = {
     C.PELO_EMPATE: "Na faixa pelo empate",
     C.NAO_AVANCA: "Fora da faixa",
 }
-DESFECHO = {"ADMITS_SURPLUS": "“Todos os empatados progridem”", "STRICT": "“A faixa para no alvo”"}
+DESFECHO = {
+    "ADMITS_SURPLUS": "“Todos os empatados progridem”",
+    "STRICT": "“O corte espera resolver o empate”",
+}
 #: A espécie de reversão pelo rótulo do passo Perfis (`_perfil.html`), e não pelo código.
 REVERSAO = {
     "ON_EXHAUSTION": "“Só quando a lista reservada esgota”",
@@ -682,10 +685,9 @@ def como_calcula(p):
     if corte["declarado"]:
         itens.append(
             f"O desfecho do empate declarado é {DESFECHO.get(corte.get('desfecho'), 'nenhum')}. "
-            "A prévia mostra o comportamento atual do sistema: com “A faixa para no alvo”, um "
-            "empate na última posição da faixa — alvo mais suplentes, e não só o alvo — impede a "
-            "emissão do corte. O rótulo do campo e a frase do Edital sobre este caso estão em "
-            "revisão (DP-1 e DP-2 da spec 094), e esta prévia não os substitui."
+            "A prévia mostra o comportamento atual do sistema: com “O corte espera resolver o "
+            "empate”, um empate na última posição da faixa — alvo mais suplentes, e não só o "
+            "alvo — impede a emissão do corte."
         )
         alternativo = corte.get("alternativo")
         if alternativo:
@@ -699,8 +701,8 @@ def como_calcula(p):
             admite = corte["comparacao"]["admite"]
             itens.append(
                 "Sem desfecho declarado: com “Todos os empatados progridem”, "
-                f"{len(admite['progrediram'])} avançam; com “A faixa para no alvo”, o corte não "
-                "seria emitido. Sem a declaração, o Edital não publica."
+                f"{len(admite['progrediram'])} avançam; com “O corte espera resolver o "
+                "empate”, o corte não seria emitido. Sem a declaração, o Edital não publica."
             )
     itens.append(
         "Calculado pelo motor oficial da classificação, sobre candidatos fictícios. Nada foi "

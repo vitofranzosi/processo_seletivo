@@ -18,9 +18,9 @@ from processo_seletivo.sorteios.domain.substituicao import OCORRENCIA_SEGUINTE_D
 REGRAS_USUAIS = {
     "algorithm": "IFES-SORTEIO-SHA256-v1",
     "source": "Loteria Federal",
+    # Sem o dia da semana: a Caixa o muda (era quarta e sábado até 07/2026), e o Edital não (227).
     "derivation": (
-        "A primeira extração da Loteria Federal, de quarta-feira ou sábado, posterior ao "
-        "encerramento das inscrições."
+        "A primeira extração da Loteria Federal posterior ao encerramento das inscrições."
     ),
     "normalization": {
         "rule": DIGITOS_EM_SEQUENCIA,

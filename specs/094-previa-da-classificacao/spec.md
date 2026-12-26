@@ -823,6 +823,8 @@ atual e não adota leitura (FR-2229).
 
 ### DP-1 — O rótulo de `STRICT` no cartão
 
+> **Decidida pelo usuário em 26/12/2026** (FR-12916 da `227`): a recusa fica, e o rótulo passa a "O corte espera resolver o empate". A DP-2 foi decidida no mesmo dia (FR-12915).
+
 *"A faixa para no alvo"* nomeia a fronteira errada sempre que há suplentes, e não diz que o corte é
 recusado. Corrigir o rótulo, ou o motor, é decisão do usuário. **Preferência preliminar do usuário (19/10):
 preservar a recusa de emissão diante de empate residual** — o que, se confirmado, recai sobre o rótulo e
