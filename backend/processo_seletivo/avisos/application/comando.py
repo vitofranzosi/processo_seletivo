@@ -38,6 +38,14 @@ def envio_do_desfecho_habilitado():
     return envio_habilitado() and bool(getattr(settings, "AVISOS_DE_DESFECHO", False))
 
 
+def origens_em_espera():
+    """As origens que o despacho segura agora, sem interromper: a da chave desligada (FR-6438).
+
+    O diagnóstico lê a mesma resposta, para não tomar por parado o que se segura de propósito.
+    """
+    return [] if envio_do_desfecho_habilitado() else [nomes.DESFECHO]
+
+
 def recusar_se_desabilitado():
     """`FR-1282`: com a chave desligada, ninguém confirma aviso nem reenvio."""
     if not envio_habilitado():
@@ -185,6 +193,7 @@ __all__ = [
     "envio_habilitado",
     "exigir_base",
     "nao_encontrado",
+    "origens_em_espera",
     "pode_consultar",
     "processo_do_ator",
     "recusar_processo_em_estado_final",

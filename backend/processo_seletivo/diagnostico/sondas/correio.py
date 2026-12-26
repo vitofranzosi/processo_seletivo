@@ -121,6 +121,7 @@ def conexao(contexto) -> Leitura:
 
 def _parados(agora):
     """Quantos destinatários elegíveis, com endereço, passaram do limite sem tentativa nenhuma."""
+    from processo_seletivo.avisos.application.comando import origens_em_espera
     from processo_seletivo.avisos.domain import nomes as dos_avisos
     from processo_seletivo.avisos.models import DestinatarioDoAviso
 
@@ -135,6 +136,7 @@ def _parados(agora):
             tentativas__isnull=True,
         )
         .exclude(endereco="")
+        .exclude(aviso__origem__in=origens_em_espera())
         .count()
     )
 

@@ -120,6 +120,11 @@ Escolhas técnicas e de texto, por delegação. Nenhuma decisão do usuário mud
   pela FR-8221, e a tela manda falar com a pessoa —; e quem só tem entrevistas que já aconteceram, a
   quem o gesto não é oferecido.
 - **O aviso interrompido não conta como aviso**: a pessoa volta ao gesto. O que falhou tem o reenvio.
+- **A mudança se mede do último aviso que chegou à pessoa**, e não do mais recente (FR-8224): o que
+  falhou ou está na fila só diz isso. O de resultado indeterminado conta como chegado.
+- **O despacho relê antes de cada tentativa**, como na pendência e na convocação, e interrompe o aviso
+  que deixou de valer: há outro mais novo, a programação mudou, ou a pessoa está suspensa, fora da Etapa
+  ou sem entrevista. Sem isso, a retentativa do aviso antigo chegaria depois do novo.
 - **"Mudou depois do aviso de «data»", e não "mudou em «data»"**: a mudança é a diferença entre dois
   estados (FR-8224), e o instante dela não é conhecido.
 - **O botão é "Avisar quem avalia (N)"**, pela varredura de vocabulário das telas da agenda.
