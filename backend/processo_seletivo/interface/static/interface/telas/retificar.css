@@ -38,7 +38,7 @@ fieldset.linha>legend .na-proposta{font-size:.7rem;font-weight:700;text-transfor
 .barra-de-acoes .estado-da-proposta{margin-left:auto;font-size:.875rem;font-weight:600}
 .barra-de-acoes .estado-da-proposta+.contagem{margin-left:0}
 /* A lista da busca: o rótulo e o valor na linha, e onde o campo mora embaixo. O item inteiro é o link. */
-.resultados-da-busca{flex:1 0 100%;list-style:none;margin:0;padding:0;max-height:22rem;overflow-y:auto;
+.resultados-da-busca{position:relative;flex:1 0 100%;list-style:none;margin:0;padding:0;max-height:22rem;overflow-y:auto;
   border-top:1px solid var(--borda)}
 .resultados-da-busca a{display:block;padding:.45rem .25rem;border-bottom:1px solid var(--borda);
   text-decoration:none;overflow-wrap:anywhere}

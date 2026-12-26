@@ -66,10 +66,14 @@ lugar da frase de conclusão, nas três superfícies; nenhuma falsa conclusão s
 
 ### Testes da US2
 
-- [ ] T016 [P] [US2] Conclusão em `tests/unit/portal/test_obrigacoes_da_convocacao.py`: Tc (conformes e *não se aplica*) e Tc com opcional enviado e não conferido → frase da conferência terminada; meio conferido, *só facultativo* e convocação corrigida com aproveitado → frase de conclusão; a confirmação do envio de um opcional em Tc → frase da conferência terminada, e nunca *"ainda vai concluir a análise"* (FR-6204, FR-6205; SC-2003; R-002)
-- [ ] T017 [P] [US2] Falsas conclusões em `tests/interface/test_convocacao_depois_do_envio.py` (novo): a convocação e o acompanhamento renderizados em C1, T, Tc, *só facultativo*, *só Requerimento enviado* e com um reenviado, sem desfecho — nenhum `aprovad`, `aceit`, `deferid`, `concluíd`, `tudo certo`, `pront[oa]` nem `enviou tudo`, com fronteira de palavra; a confirmação do envio sem tarefa restante, em T e em Tc, sob a mesma regra; nenhum cartão recebido, aproveitado ou reenviado com `selo-conferido`; o `<h1>` sem classe nova (FR-6207, SC-2003; R-013)
-- [ ] T018 [P] [US2] Com desfecho, em `tests/interface/test_portal_convocacao.py`: I1 com *"Resultado da sua convocação"*, o rótulo do desfecho e a frase do aceite, como hoje (FR-6206; cenário 6 da US2)
-- [ ] T019 [P] [US2] *Só Requerimento, já enviado* e *nada pedido pelo portal* em `tests/interface/test_portal_convocacao.py`: o primeiro com o título novo, o prazo, sem advertência e **sem** a frase da conferência terminada; o segundo, a tela de hoje (FR-6201, FR-6205; cenários 4 e 5 da US2)
+- [x] T016 [P] [US2] Conclusão em `tests/unit/portal/test_obrigacoes_da_convocacao.py`: Tc (conformes e *não se aplica*) e Tc com opcional enviado e não conferido → frase da conferência terminada; meio conferido, *só facultativo* e convocação corrigida com aproveitado → frase de conclusão; a confirmação do envio de um opcional em Tc → frase da conferência terminada, e nunca *"ainda vai concluir a análise"* (FR-6204, FR-6205; SC-2003; R-002)
+  *(26/12/2026, `225`: em `test_obrigacoes_da_convocacao.py`, `test_providencia_pendente.py` e, na tela, `test_portal_jornada_consolidada.py`.)*
+- [x] T017 [P] [US2] Falsas conclusões em `tests/interface/test_convocacao_depois_do_envio.py` (novo): a convocação e o acompanhamento renderizados em C1, T, Tc, *só facultativo*, *só Requerimento enviado* e com um reenviado, sem desfecho — nenhum `aprovad`, `aceit`, `deferid`, `concluíd`, `tudo certo`, `pront[oa]` nem `enviou tudo`, com fronteira de palavra; a confirmação do envio sem tarefa restante, em T e em Tc, sob a mesma regra; nenhum cartão recebido, aproveitado ou reenviado com `selo-conferido`; o `<h1>` sem classe nova (FR-6207, SC-2003; R-013)
+  *(26/12/2026, `225`: por partes: as palavras proibidas em `test_obrigacoes_da_convocacao.py` e `test_atendimento.py`, e as telas em `test_portal_jornada_consolidada.py`, nos cenários `E` e `H`.)*
+- [x] T018 [P] [US2] Com desfecho, em `tests/interface/test_portal_convocacao.py`: I1 com *"Resultado da sua convocação"*, o rótulo do desfecho e a frase do aceite, como hoje (FR-6206; cenário 6 da US2)
+  *(26/12/2026, `225`: `test_portal_convocacao.py`, no `I1`.)*
+- [x] T019 [P] [US2] *Só Requerimento, já enviado* e *nada pedido pelo portal* em `tests/interface/test_portal_convocacao.py`: o primeiro com o título novo, o prazo, sem advertência e **sem** a frase da conferência terminada; o segundo, a tela de hoje (FR-6201, FR-6205; cenários 4 e 5 da US2)
+  *(26/12/2026, `225`: `test_b_e_b2_sem_documento_dizem_o_que_fazer` e `test_sem_documento_e_sem_requerimento_o_que_o_gps_sabe`, em `test_portal_jornada_consolidada.py`.)*
 
 ### Implementação da US2
 

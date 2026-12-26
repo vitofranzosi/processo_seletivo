@@ -88,7 +88,8 @@ test-pg DB_NAME=ps_187`).
 - [X] T037 [US5] A providência do Andamento (início pendente; expira em ≤ 60 dias) em `processo_seletivo/interface/andamento.py`, e o reflexo em "O que fazer agora" do Centro.
 - [X] T038 [US5] A advertência por Edital com validade vigente na confirmação de "Encerrar Processo", em `processo_seletivo/interface/encerramento.py` e `templates/interface/processo_confirmar.html`.
 - [X] T039 [US5] Portal: a linha da validade em `processo_seletivo/portal/views.py` e `templates/portal/_periodo.html`. Tela 8.
-- [ ] T040 *(Não feita nesta entrega: a leitura em lote não coube; pendência registrada em `rastreabilidade.md`.)* [US5] A faixa da lista de Processos, em lote, só se couber no orçamento de consultas: `processo_seletivo/interface/trabalho.py` (T-012). Se não couber, registrar a pendência em `rastreabilidade.md`.
+- [x] T040 *(Não feita nesta entrega: a leitura em lote não coube; pendência registrada em `rastreabilidade.md`.)* [US5] A faixa da lista de Processos, em lote, só se couber no orçamento de consultas: `processo_seletivo/interface/trabalho.py` (T-012). Se não couber, registrar a pendência em `rastreabilidade.md`.
+  *(26/12/2026, `225`: feita na ampliação de 15/12, a FR-8950 a FR-8952.)*
 - [X] T041 [P] [US5] Testes de interface em `tests/interface/test_validade_na_operacao.py`: o bloco nas cinco condições; a providência; o encerramento do Processo; o portal encerrado e vigente; o expirado com atos. SC-3107.
 
 ## Phase 8: User Story 6 — estruturar legados (P3) · incremento A

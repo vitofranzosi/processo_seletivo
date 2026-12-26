@@ -27,6 +27,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_http_methods
 
 from processo_seletivo.comissoes.domain.etapas import conteudo_vigente
+from processo_seletivo.divulgacao.application.etapas import eventos_sem_ato
 from processo_seletivo.divulgacao.application.selectors import (
     anteriores_da_cadeia,
     documento_do_resultado,
@@ -824,7 +825,7 @@ def selecao(request, edital_id, *, assistente=True):
     # **E com o desfecho**: o Edital cancelado no meio do período dizia no cabeçalho que não recebe
     # inscrições e, no Cronograma ao lado, que elas estavam acontecendo (achado de 16/12/2026).
     # O Evento de publicação cuja data chegou sem o ato diz que o aguarda (225, FR-12751).
-    sem_ato = leitura.eventos_sem_ato(edital_id, versao.content)
+    sem_ato = eventos_sem_ato(edital_id, versao.content)
     contexto["cronograma"] = leitura.cronograma(
         versao.content,
         agora,
@@ -933,6 +934,8 @@ def selecao(request, edital_id, *, assistente=True):
     contexto["identificacao_publica"] = identificacao.do_ato(
         versao.source_publication.unidade_sigla, versao.edital.institution_scope
     )
+    # A mesma sigla no subtítulo, que dizia a chave interna em caixa alta (225, FR-12754).
+    contexto["unidade"] = contexto["identificacao_publica"].sigla or contexto["unidade"]
     resposta = render(request, "portal/selecao.html", contexto)
     # A página é pública, mas deixa de ser genérica quando quem lê já começou uma inscrição: o
     # `Continuar inscrição` diz que aquela pessoa se inscreveu. Num computador compartilhado, o
@@ -2647,7 +2650,7 @@ def acompanhamento(request, inscricao_id):
         agora,
         suspensao=suspensao,
         desfecho=desfecho_do_edital,
-        sem_ato=leitura.eventos_sem_ato(registro.edital_id, versao.content),
+        sem_ato=eventos_sem_ato(registro.edital_id, versao.content),
     )
     # **As obrigações da convocação, e só com convocação** (118, FR-3734): sem ela nada aqui
     # consulta; com ela, a leitura documental é a da tela da convocação, em número fixo de

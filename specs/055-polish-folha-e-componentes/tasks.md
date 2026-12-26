@@ -101,7 +101,8 @@ Caminhos relativos à raiz do repositório; `F` = `backend/processo_seletivo/int
 - [ ] T031 `cd backend && make lint check test-pg DB_NAME=ps_055`; sem editar arquivo durante a suíte (**SC-384**); conferir no `git diff` que nenhum texto de interface, view, formulário, domínio ou PDF mudou (**FR-1019**)
 - [x] T032 Medir o "depois" de todas as telas, a 1280 px e a 375 px nas quatro telas de **FR-1018**; capturas "depois"; tabela antes/depois em `specs/055-polish-folha-e-componentes/verificacao.md` (**SC-371** a **SC-383**, **SC-385**)
 - [x] T033 Escrever `specs/055-polish-folha-e-componentes/rastreabilidade.md`, requisito a requisito
-- [ ] T034 Reverter a entrada `polish-055` de `.claude/launch.json`; commit e PR sem merge
+- [x] T034 Reverter a entrada `polish-055` de `.claude/launch.json`; commit e PR sem merge
+  *(26/12/2026, `225`: a entrada `polish-055` não está no `launch.json`, e a entrega está na `main`.)*
 
 ---
 

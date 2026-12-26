@@ -9,7 +9,6 @@ from django.utils import timezone
 from processo_seletivo.divulgacao.application import etapas
 from processo_seletivo.divulgacao.application.definitivas_da_etapa import definitivas_do_recorte
 from processo_seletivo.interface import andamento
-from processo_seletivo.portal import leitura
 from processo_seletivo.portal.identidade import IdentidadeDoCandidato
 from processo_seletivo.publicacoes.application.retificacoes import (
     _recusar_mudanca_de_regime_com_ato_dependente,
@@ -83,7 +82,7 @@ def _aguardam_o_ato(edital, etapa_id):
     from processo_seletivo.comissoes.domain.etapas import conteudo_vigente
 
     conteudo = conteudo_vigente(edital)
-    sem_ato = leitura.eventos_sem_ato(edital.pk, conteudo)
+    sem_ato = etapas.eventos_sem_ato(edital.pk, conteudo)
     eventos = etapas.eventos_do_resultado(conteudo, etapa_id)
     return {papel for papel, evento in eventos.items() if evento["id"] in sem_ato}
 

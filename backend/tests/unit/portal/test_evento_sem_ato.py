@@ -9,6 +9,7 @@ from datetime import timedelta
 import pytest
 from django.template.loader import render_to_string
 
+from processo_seletivo.divulgacao.application.etapas import eventos_sem_ato
 from processo_seletivo.portal import leitura
 from processo_seletivo.processos.application.selectors import CANCELADO, EDITAL, Desfecho
 from tests.unit.portal.test_cronograma_no_desfecho import AGORA, evento
@@ -35,7 +36,7 @@ def test_a_data_que_chegou_sem_o_ato_aguarda_publicacao():
 
 def test_o_evento_sem_vinculo_continua_lendo_so_as_datas():
     assert situacoes(frozenset()) == ["concluido", "em_curso", "futuro"]
-    assert leitura.eventos_sem_ato("qualquer", CONTEUDO) == frozenset()  # sem consulta
+    assert eventos_sem_ato("qualquer", CONTEUDO) == frozenset()  # sem consulta
 
 
 def test_com_o_edital_cancelado_nao_ha_o_que_aguardar():

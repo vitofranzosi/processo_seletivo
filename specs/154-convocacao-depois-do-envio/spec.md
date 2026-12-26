@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-11
 
-**Status**: Parcialmente implementada: US1 (#497) e US3 (#514) mergeadas. A US2 (T016–T020) não foi implementada. *Atualizado em 13/11/2026 pela auditoria de consolidação.*
+**Status**: Implementada: US1 (#497) e US3 (#514), e a US2 pela `214`, em 23/12/2026. *Atualizado em 26/12/2026; até então dizia que a US2 não estava implementada.*
 
 **Status anterior** (até 13/11/2026): **Revisão de requisitos vigentes; plano e tarefas no PR #484, sem código.** **Todas as
 decisões são do usuário, e nenhuma está pendente:**
