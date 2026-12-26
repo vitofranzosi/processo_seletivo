@@ -87,6 +87,7 @@ def responder(edital, gestor, convocacao, especie, chave):
         fundamento="Manifestação registrada em processo.",
         idempotency_key=chave,
         correlation_id="teste-requerimento-029",
+        ciencia_do_prazo=True,
     )
 
 

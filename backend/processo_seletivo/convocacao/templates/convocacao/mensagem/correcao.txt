@@ -46,7 +46,7 @@ Como entrar: informe o seu e-mail na tela de acesso e digite o código de seis d
 
 {% if variante == "nenhum" %}Esta convocação ainda não é o resultado: a comissão o registra depois.{% elif requerimento_exigido %}Esta convocação ainda não é a matrícula: a comissão confere o que você enviar e registra o resultado.{% else %}Esta convocação ainda não é o resultado: a comissão confere o que você enviar e registra o resultado.{% endif %}
 
-Em caso de dúvida, fale com {{ atendimento }}.
+{% if atendimento %}Em caso de dúvida, fale com {{ atendimento }}.{% endif %}
 
 Para a sua segurança
 - O {{ instituicao }} não pede senha, pagamento nem documentos por e-mail.

@@ -30,6 +30,9 @@ RETOMADA = "RETOMADA"
 # registro da externa, um por pessoa. Cita a convocação, pelo destinatário, e a publicação, pela
 # referência. A `CHAMADA`, acima, é o aviso que a comissão escreve à parte, e continua.
 CONVOCACAO = "CONVOCACAO"
+# **O aviso do resultado da convocação** (156, FR-6429), a sexta situação da `FR-084`: quem registra
+# o desfecho o pede, e ele diz só que há resultado. Cita o desfecho, pelo destinatário.
+DESFECHO = "DESFECHO"
 ORIGENS = (
     RESULTADO,
     CHAMADA,
@@ -40,6 +43,7 @@ ORIGENS = (
     SUSPENSAO,
     RETOMADA,
     CONVOCACAO,
+    DESFECHO,
 )
 #: A origem por extenso, para as frases que nomeiam onde uma variável tem valor.
 ORIGEM_POR_EXTENSO = {
@@ -52,6 +56,7 @@ ORIGEM_POR_EXTENSO = {
     SUSPENSAO: "suspensão das inscrições",
     RETOMADA: "retomada das inscrições",
     CONVOCACAO: "convocação publicada",
+    DESFECHO: "resultado da convocação",
 }
 #: A marca do modelo inicial do aviso do passo (171, FR-7320, T-005).
 CHAVE_DO_MODELO_DO_PASSO = PASSO
@@ -159,6 +164,8 @@ AVISO_DE_PENDENCIA_SEM_REENVIO = "aviso_de_pendencia_sem_reenvio"
 AVISO_DE_AGENDA_SEM_REENVIO = "aviso_de_agenda_sem_reenvio"
 # 214: reenvia-se na página da pessoa, com a convocação relida.
 AVISO_DE_CONVOCACAO_SEM_REENVIO = "aviso_de_convocacao_sem_reenvio"
+# 156: o texto é de uma pessoa e de um registro, como os três acima.
+AVISO_DE_DESFECHO_SEM_REENVIO = "aviso_de_desfecho_sem_reenvio"
 MODELO_NAO_ENCONTRADO = "modelo_de_aviso_nao_encontrado"
 MODELO_COM_NOME_REPETIDO = "modelo_de_aviso_com_nome_repetido"
 

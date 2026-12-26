@@ -24,14 +24,13 @@ VERMELHO_SEMPRE = {
     "ocorrencia.html": "elimina a inscrição da Etapa",
     "reaproveitar_confirmar.html": "descarta o conteúdo do rascunho",
     "sorteio.html": "anula o sorteio",
-    # A convocação muda na frente da `225` que mexe nela, e sai daqui junto.
-    "convocacao_conferir.html": "",
 }
 
 AVANCAM = [
     "agenda_conferir.html",
     "aviso_previa.html",
     "consolidacao_confirmar.html",
+    "convocacao_conferir.html",
     "corte_confirmar.html",
     "encaminhar_ao_vivo.html",
     "marco_conferir.html",
@@ -57,5 +56,5 @@ def test_o_ato_que_faz_avancar_continua_dizendo_o_que_nao_se_desfaz(tela):
     texto = " ".join((TELAS / tela).read_text().split())
 
     assert any(
-        frase in texto for frase in ("não se desfaz", "imutável", "irreversível", "Não há desfazer")
+        frase in texto for frase in ("não se desfaz", "imutável", "rreversível", "Não há desfazer")
     ), tela

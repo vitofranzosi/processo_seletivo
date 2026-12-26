@@ -324,11 +324,42 @@ def test_a_chamada_para_regularizar_passa_pela_mesma_conferencia(
     assert "Regulariza um indeferimento" in pagina
     assert "É a próxima pessoa a regularizar." in pagina
     assert "Regulariza o resultado indeferido em" in pagina
+    assert O_PRAZO_CORRE_DA_PUBLICACAO not in pagina, "aqui ele corre da mensagem"
     assert Convocacao.objects.count() == 0
 
     _confirmar(client, edital, conferencia)
 
     assert Convocacao.objects.get().especie == nomes.PARA_REGULARIZAR
+
+
+O_PRAZO_CORRE_DA_PUBLICACAO = "O prazo corre da publicação desta convocação."
+
+
+def test_regularizar_por_publicacao_lembra_de_onde_o_prazo_se_conta(
+    client, seletor_ligado, db, gestor, api_client, manager_headers, process_payload,
+    raiz_de_arquivos,
+):  # fmt: skip
+    """FR-11892 da `214`. A chamada da fila não o diz: `test_conferencia_da_convocacao_215.py`."""
+    edital, _, _ = montar_cenario_da_convocacao(
+        gestor,
+        api_client,
+        manager_headers,
+        process_payload,
+        prefixo="regularizar-214",
+        forma=FORMA_POR_PUBLICACAO,
+        indeferidas=(0, 1),
+    )
+    identificar(client, "carlos", ["gestor"])
+    contexto = selectors.contexto_do_recorte(
+        edital=edital, perfil_id=PROFILE_ID, marco_id=MARCO, lista_id=None
+    )
+
+    regulariza = _pedir(
+        client, edital, contexto["regularizaveis"][0], especie=nomes.PARA_REGULARIZAR
+    ).content.decode()
+
+    assert O_PRAZO_CORRE_DA_PUBLICACAO in regulariza
+    assert "a data informada precisa respeitá-lo" in regulariza
 
 
 def test_sem_forma_de_comunicar_declarada_a_conferencia_recusa_antes_do_botao(

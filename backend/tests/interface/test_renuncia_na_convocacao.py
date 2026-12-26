@@ -17,7 +17,7 @@ from tests.fixtures.jornada_do_convocado import encerrar_o_processo
 from tests.fixtures.renuncia import renuncia_de
 from tests.fixtures.sorteio import LISTA_PPI, MARCO
 from tests.interface.conftest import identificar
-from tests.interface.test_conferencia_do_texto import _campos_da_conferencia, _seguir
+from tests.interface.test_conferencia_do_texto import _bloco, _campos_da_conferencia, _seguir
 
 pytestmark = [pytest.mark.django_db, pytest.mark.integration]
 
@@ -72,11 +72,14 @@ class TestOCartao:
         assert "Renúncia à espera de registro" in trecho
         assert renuncia.protocolo in trecho
         assert "A vaga só fica livre depois do registro." in trecho
-        assert "Registrar a renúncia" in trecho
+        assert "Conferir e registrar a renúncia" in trecho
         pagina = abrir(carlos, cenario)
         assert "<strong>0</strong>Aguardando resposta" in pagina
         assert "<strong>1</strong>Com renúncia a registrar" in pagina
-        assert "Tornar sem efeito" in trecho
+        assert "Tornar a renúncia sem efeito" in trecho
+        # O registro vem com o passo que o pede; a exceção, no fim do cartão.
+        assert trecho.index("Conferir e registrar") < trecho.index("<dt>Espécie</dt>")
+        assert trecho.index("<dt>Espécie</dt>") < trecho.index("Tornar a renúncia sem efeito")
         # Os outros atos seriam recusados pelo comando: o cartão não os oferece.
         for ausente in ("Registrar desfecho", "Atestar fato externo", "Corrigir"):
             assert ausente not in trecho
@@ -108,18 +111,29 @@ class TestORegistro:
         assert "O que muda com a renúncia" in pagina
         assert "fica livre uma vaga" in pagina
         # Só as listas em que ela concorre: a de PcD não é dela.
-        quadro = pagina.split("A pessoa sai destas listas")[1].split("As convocações")[0]
+        quadro = pagina.split("Sai destas listas")[1].split("Convocações que se encerram")[0]
         assert "PPI" in quadro
         assert "PCD" not in quadro
         assert "convocá-la é outro ato" in pagina
         assert "Ninguém é convocado por este registro." in pagina
-        assert "não pode ser desfeita pelo GPS" in pagina
+        # O que não se desfaz vem antes do que se confere.
+        assert pagina.index("não pode ser desfeita pelo GPS") < pagina.index("<dt>Pessoa</dt>")
         assert "Complemento do fundamento (opcional)" in pagina
         assert not DesfechoDaConvocacao.objects.filter(renuncia=renuncia).exists()
+
+        # A palavra é a do portal, e não "Desistência registrada" (T061).
+        lido = _bloco(pagina)
+        do_portal = "Renúncia registrada. A comissão registrou a sua renúncia. Você não ocupa mais"
+        assert f"O que a pessoa lê primeiro {do_portal}" in lido
+        assert "Desistência registrada" not in lido
 
         acao, campos = _campos_da_conferencia(pagina)
         pagina = _seguir(carlos, carlos.post(acao, {**campos, "etapa": "confirmar"}))
 
+        trecho = " ".join(re.sub(r"<[^>]+>", " ", cartao(carlos, cenario)).split())
+        assert "Situação Renúncia registrada Situação Renúncia registrada em" in trecho
+        assert "Desfecho Desistência expressa, registrado em" in trecho
+        assert "Aguardando documentação" not in trecho
         assert f"Renúncia {renuncia.protocolo} registrada." in pagina
         assert "Ela encerrou também 1 convocação desta pessoa" in pagina
         assert DesfechoDaConvocacao.objects.filter(renuncia=renuncia).count() == 2

@@ -169,6 +169,8 @@ def desfechar(edital, gestor, convocacao, especie, chave, fundamento="Registrado
         fundamento=fundamento,
         idempotency_key=chave,
         correlation_id="teste-115",
+        # Quem indefere no cenário sabe do prazo (152, FR-5805): a recusa tem teste próprio.
+        ciencia_do_prazo=True,
     )
 
 

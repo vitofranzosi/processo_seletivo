@@ -11,10 +11,11 @@ mantém.
 
 from django.utils import timezone
 
+from processo_seletivo.convocacao.application.desfechar import prazo_em_curso
 from processo_seletivo.convocacao.application.selectors import estado_de, identidades_de
 from processo_seletivo.convocacao.domain import nomes
 from processo_seletivo.convocacao.models import Convocacao
-from processo_seletivo.ocupacao.domain.nomes import EFEITO_INCLUSAO
+from processo_seletivo.ocupacao.domain.nomes import EFEITO_EXCLUSAO, EFEITO_INCLUSAO
 
 #: Sem "continua" nem "sai de quem ocupa": o titular já contava como ocupante antes de responder, e
 #: quem foi chamado para a vaga que vagou, não. As frases valem para os dois.
@@ -43,6 +44,14 @@ def do_desfecho(edital, convocacao_id, especie, *, depois_do_aceite=False, com_a
     }
 
 
+def aviso_do_resultado(inscricoes):
+    """A oferta do e-mail do resultado, ou `None` com a chave desligada (156, FR-6430, FR-6438)."""
+    from processo_seletivo.avisos.application.comando import envio_do_desfecho_habilitado
+    from processo_seletivo.convocacao.application.avisar import previsao
+
+    return previsao(inscricoes) if envio_do_desfecho_habilitado() else None
+
+
 def da_renuncia(renuncia, titulo):
     """A pessoa da renúncia. O que ela encerra é dito pelo quadro do alcance (208, FR-11251)."""
     if renuncia is None:
@@ -59,6 +68,40 @@ def da_correcao(edital, convocacao_id):
         **_pessoa(convocacao, "Conferir a correção da convocação"),
         "prazo": _prazo(convocacao),
         "efeito": "",
+    }
+
+
+def ciencia_do_prazo(convocacao, resposta):
+    """O quadro e a marca do indeferimento com o prazo em curso, ou `None` (152, FR-5803, FR-5804).
+
+    Aqui, e não no formulário, desde a implementação de 26/12/2026: todo desfecho passa por esta
+    conferência, e a marca no formulário seria lida antes de o ato estar à vista.
+    """
+    em_curso = prazo_em_curso(
+        convocacao, especie=nomes.INDEFERIMENTO, resposta=resposta, agora=timezone.now()
+    )
+    if em_curso is None:
+        return None
+    fazer = "enviar ou corrigir" if resposta.documentos.recebe_arquivo else "entregar ou corrigir"
+    faltam = f"Falta: {', '.join(em_curso['pendentes'])}."
+    if em_curso["enviado_em"] is None:
+        quadro = "A pessoa ainda não foi comunicada desta convocação, e o prazo não começou."
+        sei = "a pessoa ainda não foi comunicada desta convocação"
+    elif em_curso["vencimento"] is None:
+        quadro = (
+            "Esta convocação não tem vencimento: a pessoa ainda pode "
+            f"{fazer} enquanto não houver desfecho."
+        )
+        sei = f"a convocação não tem vencimento e que a pessoa ainda pode {fazer}"
+    else:
+        quando = f"{timezone.localtime(em_curso['vencimento']):%d/%m/%Y às %H:%M}"
+        quadro = f"O prazo vence em {quando}, e até lá a pessoa ainda pode {fazer}."
+        sei = f"o prazo vence em {quando} e que a pessoa ainda pode {fazer}"
+    return {
+        "campo": "ciencia_do_prazo",
+        "quadro": f"{quadro} {faltam}",
+        "frase": f"Sei que {sei}, e indefiro agora.",
+        "falta": "Nada foi gravado. Confirme que sabe que a pessoa ainda pode atender.",
     }
 
 
@@ -88,6 +131,11 @@ def _pessoa(ato, titulo):
         "nome": pessoa["nome"],
         "protocolo": pessoa["protocolo"],
     }
+
+
+def retira_a_vaga(especie):
+    """O desfecho que exclui da ocupação, pela tabela do comando (225, FR-12766)."""
+    return nomes.EFEITO_POR_DESFECHO.get(especie) == EFEITO_EXCLUSAO
 
 
 def _efeito(especie):

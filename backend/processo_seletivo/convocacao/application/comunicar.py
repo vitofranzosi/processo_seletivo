@@ -495,7 +495,7 @@ def _dados_da_mensagem(
         "link": link,
         "escolha": escolha,
         "requerimento_exigido": bool(momento_declarado(conteudo)),
-        "atendimento": unidade.canal("a comissão do certame"),
+        "atendimento": unidade.canal(),
         "assinatura": unidade.rotulo,
         "unidade": unidade.sigla,
         "orientacao": orientacao,

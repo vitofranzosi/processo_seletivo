@@ -14,6 +14,7 @@ e motivo da correção. O e-mail vai a uma caixa que outra pessoa pode ler.
 
 from dataclasses import dataclass
 
+from processo_seletivo.avisos.domain.mensagem import linha_do_atendimento
 from processo_seletivo.avisos.domain.variaveis import escapar
 
 #: As linhas que a moldura comum põe em destaque (`shared/correio.py`).
@@ -107,7 +108,7 @@ def compor(
         "—\n"
         f"{oficial}\n"
         f"{NAO_A_SUBSTITUI_SEM_PRAZO if passo.nada else NAO_A_SUBSTITUI}\n"
-        f"Em caso de dúvida, fale com {atendimento}.\n"
+        f"{linha_do_atendimento(atendimento)}"
         "\n"
         f"{assinatura} — Seleções\n"
         "Esta mensagem é automática; não responda.",

@@ -371,6 +371,10 @@ if EMAIL_BACKEND == CORREIO_DE_HOMOLOGACAO:
 # sem correio pronto os desliga com `AVISOS_AOS_CANDIDATOS=false`: desligada, ninguém confirma
 # aviso e o despacho não tenta nada; o histórico e os modelos continuam (`FR-1282`).
 AVISOS_AOS_CANDIDATOS = os.getenv("AVISOS_AOS_CANDIDATOS", "true").lower() == "true"
+# O aviso do resultado da convocação (156, FR-6437), a pedido de quem registra o desfecho. **Chave
+# própria, e desligada em produção**: só vale com a de cima também ligada, e ligá-la depende das
+# pendências institucionais PI-1 a PI-6 daquela spec. Desligada, a opção não aparece e nada sai.
+AVISOS_DE_DESFECHO = os.getenv("AVISOS_DE_DESFECHO", "false").lower() == "true"
 # Os comunicados do Edital (192, FR-9481, D-008). **Ligados em todo ambiente**, produção
 # inclusive desde a liberação de 17/12/2026 (`doc/liberacao-dos-comunicados-2026-12-16.md`).
 # Desligada, nenhuma ação de comunicado aparece na gestão e as rotas da gestão recusam; os já

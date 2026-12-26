@@ -13,14 +13,14 @@ from processo_seletivo.convocacao.domain.prazo_apresentado import apresentar
 FUSO = ZoneInfo("America/Sao_Paulo")
 
 
-def _compor(pendentes, *, prazo=None):
+def _compor(pendentes, *, prazo=None, atendimento="selecao@exemplo.test"):
     assunto, corpo = pendencia.compor(
         instituicao="Ifes",
         edital="Edital 72/2026",
         pendentes=pendentes,
         prazo=prazo,
         link="http://testserver/selecoes/inscricoes/x/convocacao",
-        atendimento="a comissão do certame",
+        atendimento=atendimento,
         assinatura="Cefor/Ifes",
     )
     # O que sai é o que o despacho resolve no envio: as chaves escapadas voltam a ser chaves.
@@ -48,6 +48,16 @@ def test_dois_de_modalidade_viram_uma_linha_com_a_contagem():
     )
 
     assert linhas == ["2 documentos da sua modalidade de concorrência", "Comprovante de residência"]
+
+
+def test_com_canal_diz_com_quem_falar_e_sem_canal_nada_diz():
+    """FR-6416 da `156`."""
+    _, com = _compor([Pendente("Comprovante de residência", False)])
+    _, sem = _compor([Pendente("Comprovante de residência", False)], atendimento="")
+
+    assert "Em caso de dúvida, fale com selecao@exemplo.test." in com
+    assert "Em caso de dúvida" not in sem
+    assert "não altera o seu prazo.\n\nCefor/Ifes — Seleções" in sem
 
 
 def test_o_assunto_nao_comeca_por_convocacao_e_o_rodape_e_fixo():

@@ -66,7 +66,7 @@ def resposta(situacao=respostas.SEM_RESPOSTA, **fatos):
 
 
 def desfecho(especie="ACEITE", rotulo="Aceite"):
-    return SimpleNamespace(especie=especie, get_especie_display=lambda: rotulo)
+    return SimpleNamespace(especie=especie, get_especie_display=lambda: rotulo, renuncia_id=None)
 
 
 # --- O passo (FR-5011, D-007) ---------------------------------------------------------------------
