@@ -141,7 +141,9 @@ começo. Uma capacidade construída em vários PRs aparece em várias notas, cad
 **Uma nota por mudança que alguém perceberia, e não por PR.** O Centro de Controle são sete PRs e uma
 nota. **Não junte assuntos distintos numa nota só** — "Pequenas melhorias no Edital, nos e-mails e nas
 páginas" esconde o que cada um vale: cada assunto é uma nota, e a incremental, uma linha enxuta, não
-pesa no histórico. Um PR nunca está em duas notas — a suíte recusa.
+pesa no histórico. Um PR nunca está em duas notas — a suíte recusa. A exceção é o PR que levou assuntos
+distintos de uma vez, como o da força-tarefa de pendências (225): ele entra em `PRS_DE_VARIOS_ASSUNTOS`,
+em `tests/novidades/test_catalogo.py`, e cada assunto é uma nota.
 
 ## Lista da revisão
 

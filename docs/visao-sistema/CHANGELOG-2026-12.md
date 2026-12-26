@@ -1140,7 +1140,7 @@ Descrita sobre a `main` em `cdc7b181`, depois dos dois merges. O #737 tem três 
 
 # Atualização de 26/12/2026 da Visão do Sistema: a força-tarefa de pendências (225)
 
-Descrita sobre a branch da 225, antes do merge. Nenhuma página nova: cada assunto foi corrigido onde já estava, com três subseções curtas para as specs 112, 212 e 213.
+Descrita sobre a branch da 225 (#740). As Novidades ganharam 13 notas. Nenhuma página nova: cada assunto foi corrigido onde já estava, com três subseções curtas para as specs 112, 212 e 213.
 
 - **Cronograma (144)** e **Retificação (123)** deixaram de ser *Previsto*. A sequência de convocação publicada se corrige por Retificação (`#retificar-a-sequencia`), e o contrato de mutabilidade foi recontado no código: 178 campos.
 - **Convocação:** a ciência do prazo no indeferimento (152), a prévia como o portal a mostra e o e-mail de que há resultado (156, `#aviso-do-desfecho`), **desligado em produção**.
