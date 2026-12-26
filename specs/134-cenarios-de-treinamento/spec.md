@@ -192,6 +192,8 @@ comandos da aplicação que a tela usa.
   do cenário (FR-4612) e na idempotência da carga (FR-4611): cenário pronto não provisiona de novo.
   A pré-visualização do C16 e do C17 diz se a identidade e o vínculo seriam criados ou mantidos
   (FR-4604); com os dois no mesmo plano, só o primeiro os cria, e o segundo diz que vêm dele.
+  *(Emenda de 2026-12-26, pela FR-12770 da `225`: vale igual para o C26, o cenário do Requerimento de
+  Matrícula, em que a pessoa do setor também nasce designada.)*
 - **FR-6726**: **Restaurar não exclui.** A restauração do C16 ou do C17 cria a rodada seguinte, como
   a dos outros (FR-4621), e a identidade e o vínculo são reaproveitados. A restauração de
   **qualquer** cenário revoga, pelo comando de revogação da `117` e com motivo, as designações

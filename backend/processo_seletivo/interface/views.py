@@ -302,6 +302,7 @@ from processo_seletivo.resultados.application import ocorrencia as ocorrencia_ap
 from processo_seletivo.resultados.application import prontidao as prontidao_013
 from processo_seletivo.resultados.application import selectors as resultado_selectors
 from processo_seletivo.resultados.domain import deliberacao as deliberacao_da_etapa
+from processo_seletivo.seguranca.application.acessos import nome_legivel, pessoas_conhecidas
 from processo_seletivo.seguranca.application.authorization import (
     base_de_permissao,
     frase_do_aviso,
@@ -5488,6 +5489,9 @@ def _compor_retificacao(request, ator, edital, base, projecao, dados, gravar, ed
         {
             "edital": edital,
             "base": base,
+            # A base que ainda não vigora (225, FR-12731): "vigente hoje" seria falso, e a vigência
+            # imediata será recusada na publicação. Quem compõe precisa saber antes.
+            "vigora_a_partir_de": base.valid_from if base.valid_from > timezone.now() else None,
             "grupos": grupos,
             # As mesmas linhas, divididas nas seções que a tela desenha e que o índice do topo
             # alcança. `grupos` continua servindo a leitura de quem não pode elaborar, que é uma
@@ -5793,7 +5797,9 @@ _PARECE_INSTANTE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}")
 # que é como ele chega no caminho normativo, sob a coleção da entidade que o carrega.
 CAMPOS_POR_COLECAO = {
     "": retificacao_ui.CAMPOS_RAIZ,
-    "profiles": retificacao_ui.CAMPOS_PERFIL + retificacao_ui.CAMPOS_DA_REVERSAO,
+    "profiles": retificacao_ui.CAMPOS_PERFIL
+    + retificacao_ui.CAMPOS_DA_REVERSAO
+    + retificacao_ui.CAMPOS_DA_SEQUENCIA,
     "schedule": retificacao_ui.CAMPOS_EVENTO,
     "stages": retificacao_ui.CAMPOS_ETAPA,
     "sections": retificacao_ui.CAMPOS_SECAO,
@@ -5819,6 +5825,8 @@ CAMPO_EM_PORTUGUES = {
     ("classificationMilestones", "appealWindow"): "Janela recursal",
     ("classificationMilestones", "drawMethod"): nomes_do_sorteio.SORTEIO_PROPRIO,
     ("profiles", "vacancyReversion"): "Reversão de vaga reservada",
+    # A sequência que o ato retira sai inteira, pelo objeto (184).
+    ("profiles", "convocationSequence"): "Sequência de convocação",
 }
 
 
@@ -5901,7 +5909,9 @@ def _alteracoes_legiveis(retificacao):
     for alteracao in retificacao.alteracoes.all():
         anterior = retificacao_ui._ler(base, alteracao.target_path)
         removendo = alteracao.operation == "REMOVE"
-        legivel = _anexo_legivel(base, alteracao, anterior)
+        legivel = _anexo_legivel(base, alteracao, anterior) or _sequencia_legivel(
+            base, alteracao, anterior
+        )
         if legivel is _OMITIR:
             continue
         legiveis.append(
@@ -5926,6 +5936,41 @@ def _alteracoes_legiveis(retificacao):
 # A linha que existe no ato e não se mostra: dizer duas vezes a mesma substituição, uma delas em
 # SHA-256, é o que esta correção veio desfazer.
 _OMITIR = object()
+
+
+def _sequencia_legivel(base, alteracao, anterior):
+    """A sequência de convocação em códigos (184): gravada, ela é uma lista de identidades."""
+    caminho = alteracao.target_path or ""
+    dono, _, folha = caminho.partition("/convocationSequence")
+    if not caminho.startswith("/profiles/") or dono == caminho:
+        return None
+    if folha == "/endRule":
+        ler = dict(retificacao_ui.FINS_DA_SEQUENCIA).get
+    else:
+        # A Modalidade que este mesmo ato acrescenta não está na base, e a sequência já a nomeia.
+        opcoes = [
+            *retificacao_ui.opcoes_da_sequencia(retificacao_ui._ler(base, dono) or {}),
+            *(
+                (str(item.new_value.get("id")), item.new_value.get("code") or "")
+                for item in alteracao.retificacao.alteracoes.all()
+                if item.target_path == f"{dono}/competitionModalities/-"
+            ),
+        ]
+
+        def ler(valor):
+            posicoes = valor.get("positions") if isinstance(valor, dict) else valor
+            return retificacao_ui.posicoes_legiveis(posicoes, opcoes)
+
+    onde, campo = _onde_e_campo(base, caminho)
+    return {
+        "caminho": caminho,
+        "onde": onde,
+        "campo": campo,
+        "operacao": alteracao.operation,
+        "antes": ler(anterior) or "—",
+        "depois": ler(alteracao.new_value) or "retirada do Edital",
+    }
+
 
 CAMPO_DO_ANEXO = {
     "artifactId": "Arquivo do anexo",
@@ -6865,8 +6910,9 @@ def inscricoes_recebidas(request, edital_id):
                 "filtrando": bool(busca or perfil or modalidade),
                 "pode_ver_publicacoes": acoes.pode_consultar_a_divulgacao(ator),
                 "filtro": filtro,
-                # Sem o Perfil, para que o cartão possa trocá-lo sem descartar o resto.
-                "filtro_sem_perfil": _querystring(busca=busca, modalidade=modalidade),
+                # Sem o Perfil, para que o cartão possa trocá-lo sem descartar a busca. A
+                # concorrência sai junto: ela é do Perfil que se deixa (225, FR-12762).
+                "filtro_sem_perfil": _querystring(busca=busca),
                 # A posição das outras seções, para que paginar uma não devolva as outras ao
                 # começo. Três desde a 190, com as canceladas pela titular.
                 "pagina_da_irma": _querystring(
@@ -7250,12 +7296,21 @@ def comissao(request, processo_id):
             if acao == "incluir":
                 # FR-022: o primeiro envio não grava — devolve a conferência do identificador.
                 if not request.POST.get("confirmado"):
+                    # Quem já entrou com a conta institucional é incluído pelo identificador que o
+                    # acesso confere, e não pelo e-mail digitado (225, FR-12764).
+                    digitado = dados["identity_subject"]
+                    pessoa = pessoas_conhecidas([digitado]).get(digitado)
                     return render(
                         request,
                         "interface/comissao_confirmar.html",
                         {
                             "processo": processo,
-                            "membro": dados,
+                            "membro": {
+                                **dados,
+                                "digitado": digitado,
+                                "identity_subject": pessoa.username if pessoa else digitado,
+                                "conhecida": nome_legivel(pessoa) if pessoa else "",
+                            },
                             "chave_idempotencia": chave,
                         },
                     )
@@ -7280,6 +7335,10 @@ def comissao(request, processo_id):
                             422,
                         )
                     ja = {m.identity_subject for m in comissao_selectors.membros(processo)}
+                    conhecidas = pessoas_conhecidas([texto for texto, _ in lote["entradas"]])
+                    pessoas = [
+                        (texto, rotulo, conhecidas.get(texto)) for texto, rotulo in lote["entradas"]
+                    ]
                     return render(
                         request,
                         "interface/comissao_confirmar.html",
@@ -7287,14 +7346,21 @@ def comissao(request, processo_id):
                             "processo": processo,
                             "lote": [
                                 {
-                                    "identity_subject": subject,
+                                    "identity_subject": texto,
                                     "display_label": rotulo,
-                                    "ja_integra": subject in ja,
+                                    "conhecida": nome_legivel(pessoa) if pessoa else "",
+                                    "ja_integra": (pessoa.username if pessoa else texto) in ja,
                                 }
-                                for subject, rotulo in lote["entradas"]
+                                for texto, rotulo, pessoa in pessoas
                             ],
+                            "desconhecidas": sum(1 for *_, pessoa in pessoas if pessoa is None),
                             "funcao": lote["funcao"],
-                            "lista": lote["lista"],
+                            # O que se confirma é o que se conferiu: a lista volta com o
+                            # identificador de cada pessoa conhecida, e não se resolve de novo.
+                            "lista": "\n".join(
+                                f"{pessoa.username if pessoa else texto},{rotulo}"
+                                for texto, rotulo, pessoa in pessoas
+                            ),
                             "chave_idempotencia": chave,
                         },
                     )

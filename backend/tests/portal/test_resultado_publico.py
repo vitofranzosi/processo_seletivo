@@ -111,7 +111,8 @@ def test_a_pagina_nao_oferece_acao_de_recurso(client, publicada):
     """FR-055: divulgar não abre canal transacional; recurso é ato de outra feature."""
     corpo = abrir(client, publicada)
 
-    assert "recurso" not in corpo.lower()
+    # A página pode dizer que não cabe recurso (225, FR-12754); o que ela não faz é oferecê-lo.
+    assert "recorre" not in corpo.lower()
     assert "<form" not in corpo
 
 

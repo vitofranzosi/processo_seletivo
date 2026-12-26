@@ -1,1 +1,44 @@
 # Decisões que dependem do usuário
+
+26/12/2026. Nada daqui foi implementado. Em cada linha, a recomendação e o que muda com cada escolha.
+
+## Bloco 1 — Só dependem de um "sim" (as specs já estão escritas)
+
+| # | Decisão | Recomendação | Se sim | Se não |
+|---|---|---|---|---|
+| 1 | **Lembrete automático ao convocado** (`213`, sete perguntas) | Aceitar as recomendações da spec: às 9h, dois dias antes; até 12 h antes do vencimento; nenhum em prazo menor que dois dias; ligado junto com os avisos | Menos vaga perdida por esquecimento | Continua dependendo de a pessoa lembrar. É o primeiro e-mail sem gesto humano, e por isso a pergunta é sua |
+| 2 | **Desfazer não atendimento registrado por engano** (`212`, cinco perguntas) | Aceitar: quem registrou pode rever, com motivo e trilha, sem limite de tempo, e com ciência se a vaga já foi ocupada | O erro tem conserto | O engano de um clique tira a vaga de alguém para sempre |
+| 3 | **Quem lê, na gestão, o que não foi publicado** (`112`, quatro perguntas) | Aceitar: elaboração, revisão, homologação, publicação e gestão leem; a comissão sabe que o Edital existe, sem ler | O papel Comunicação pode ser dado a alguém | Hoje qualquer pessoa da unidade lê rascunho |
+
+## Bloco 2 — Regra de negócio
+
+| # | Problema | Alternativas | Recomendação e impacto |
+|---|---|---|---|
+| 4 | **Presidente suspenso continua contando como presidência** | (a) manter; (b) a pessoa suspensa deixa de contar, e a condução passa ao Gestor | **(b)**. Sem ela a comissão para, e nenhuma tela diz. Muda quem conduz, por isso é sua |
+| 5 | **Corrigir de imediato um campo que uma Retificação futura também altera** | (a) compor sobre o que está em vigor e reaplicar a futura; (b) manter e só avisar antes; (c) quem compõe escolhe | **(b) agora**, que a força-tarefa implementa como aviso. A (a) só se o caso aparecer |
+| 6 | **Combinar notas de dois avaliadores** | média; média sem extremos; terceira leitura acima de uma diferença | **Média aritmética, com duas casas, publicada no Edital**. Sem regra, prova com dupla correção não se publica no GPS |
+| 7 | **Sorteio: conferir a data da extração contra o concurso** | (a) só mostrar, como hoje; (b) avisar quando o dia não tem extração ou o concurso não bate; (c) recusar | **(b)**. Hoje um Edital publica com extração em dia sem sorteio, se ninguém ler |
+| 8 | **Concurso da Loteria que a Caixa não realiza** | (a) Retificação e relação nova, como hoje; (b) passar ao seguinte quando a Caixa já tiver concurso maior, com confirmação da presidência | **(b)**. O Edital promete a substituição, e o sistema não a cumpre |
+| 9 | **Sorteio condicionado** ("só se houver mais inscritos que vagas") | (a) o sistema sorteia sempre, e o texto se adapta; (b) modelar a condição | **(a)**. O resultado é o mesmo, e a (b) custa muito |
+| 10 | **Frase do Edital sobre empate**: "esse número não é ultrapassado" não diz qual número | (a) manter; (b) dizer a posição, contando os suplentes | **(b)**, só nos próximos Editais. É texto do ato, por isso é sua |
+| 11 | **Passagem da vaga entre cotas antes da ampla** (`158`) e **reversão por saldo** (`155`) | oito perguntas e uma | Responder com o Cefor à mão: a ordem entre as cotas é norma |
+| 12 | **Marco de classificação esquecido na publicação** | (a) cancelar e republicar, como hoje; (b) admitir marco novo por Retificação enquanto nada foi classificado | **(a)** por ora: a (b) muda o que o Edital prometeu |
+| 13 | **Recuperar acesso ou trocar o e-mail do cadastro** (planilha do TMD) | (a) atendimento humano; (b) código no telefone; (c) conferência pela comissão com documento | **(c)**. O telefone não é provado hoje, e CPF com nascimento permitiria tomar a conta de outra pessoa |
+| 14 | **Nome social e identidade de gênero** | spec própria, no comprovante, nas listas e no resultado | Fazer, depois de a equipe acadêmica dizer o que precisa. Atravessa todas as publicações |
+| 15 | **Assistente na release** | (A) sempre com a biblioteca; (B) por variável; (C) edição à mão | **(A)**, a menor mudança, **se** o piloto for rodar em servidor. Se não, nada |
+| 16 | **Nome com letra fora do alfabeto da fonte** (`ẽ`, `ĩ`, `ũ`, `ỹ`, de nomes guaranis; `ł`, `ş`) sai com `?` no comprovante e nos documentos | (a) ampliar a fonte, em spec própria; (b) trocar pela letra mais próxima; (c) deixar | **(a)**, sem urgência. É o nome da pessoa em documento oficial, e o Ifes tem cota para indígenas. Pede congelar o compositor atual, porque o comprovante se recompõe a cada leitura |
+| 17 | **Dois modelos do GPS trazem verificação que não tira ninguém da reserva.** Em "ingresso por sorteio com reserva" e "ingresso por títulos com reserva", as Etapas de PPI e PcD vêm depois da Etapa que o corte alimenta; pela regra da `164`, o indeferido ali continua contando na lista reservada. A revisão de domínio do primeiro promete o contrário | (a) versão nova dos modelos, com a verificação antes da análise documental; (b) a ocupação passa a ler a retirada posterior, em todo Edital; (c) deixar, com o aviso novo da Revisão | **(a)**, confirmada a ordem com o Cefor. **Até lá, não publique por esses dois modelos sem mover a verificação**: quem é indeferido segue ocupando vaga reservada |
+
+## Bloco 3 — Dependem de fora
+
+| O quê | De quem | O que trava |
+|---|---|---|
+| Renúncia pelo portal (cinco perguntas da `208`) | Procuradoria e Cefor | Ligar em produção |
+| Em qual lista fica quem foi chamado por duas do mesmo curso | Cefor, com a pós-graduação | A fila que espera essa pessoa |
+| Base legal, retenção e descarte de dados; documento publicado com dado pessoal | Encarregado e Procuradoria | Receber dado real |
+| PDF sem assinatura digital é aceito como ato? | Cefor | A validade do que o sistema publica |
+| Formato da numeração do Edital; códigos de modalidade; colunas da planilha de matrícula | Cefor e Registro Acadêmico | A exportação para em código desconhecido |
+| LDAP em produção, correio real, backup restaurado, ensaio numa VM limpa | Infraestrutura | Subir em produção |
+| Vídeo da autodeclaração | Conselho Superior e CPVA | Toda a verificação por vídeo |
+| Menção ao ifes-ads na política de privacidade | Ifes | Ligar a integração |
+| Testes com pessoas e leitor de tela | Equipe | O aceite do primeiro Edital |

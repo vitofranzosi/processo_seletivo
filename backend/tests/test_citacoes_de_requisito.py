@@ -44,6 +44,26 @@ DEFINICAO = re.compile(
 # legítimo; tratá-los como requisito, não. Por isso entram só na conferência de citação, e não na
 # de definição nem na da matriz.
 RESERVADOS = {"UX-062"}
+# Até a `023` cada spec recomeçava em `FR-001`; a numeração é uma só desde a `024`.
+PRIMEIRA_DA_NUMERACAO_GLOBAL = "024"
+ANTERIORES = "anteriores à 024"
+# As repetições que já existiam quando o guardião nasceu (225, FR-12708). **Esta lista não cresce**:
+# elas ficam porque código, testes e outras specs já as citam. O caso novo se resolve renumerando a
+# spec que chegou depois, antes do merge.
+REPETIDOS_CONHECIDOS = {
+    (ANTERIORES, "133"): {f"FR-{numero:03d}" for numero in range(1, 10)},
+    ("101", "102"): {"SC-959"},
+    # Duas pastas com o mesmo número: os avisos de pendência e os cenários de treinamento.
+    ("134", "134"): {
+        f"FR-{numero}"
+        for faixa in (range(4601, 4606), range(4610, 4618), range(4620, 4624))
+        for numero in faixa
+    },
+    ("168", "169"): {f"FR-{numero}" for numero in range(7401, 7428)}
+    | {"UX-801", "UX-802", "UX-803"},
+    ("182", "193"): {"FR-8416", "FR-8422", "FR-8428", "FR-8430", "FR-8465"},
+    ("190", "193"): {"FR-9226"},
+}
 DECISAO = re.compile(r"\b(D-\d+)\b")
 # O nível do título não importa, e o arquivo é o da feature: a `012` fechou as decisões dela
 # **antes** do planejamento, e por isso elas moram na §5 da spec, em `###`, enquanto a
@@ -144,6 +164,46 @@ def test_nenhuma_decisao_citada_esta_ausente_da_pesquisa():
         f"  {artefato}: {', '.join(ids)}" for artefato, ids in sorted(perdidas.items())
     )
     assert not perdidas, f"decisões citadas e ausentes do research.md da feature:\n{relatorio}"
+
+
+def _repetidos(definidos_por_spec: dict[str, set[str]]) -> dict[tuple[str, ...], set[str]]:
+    """Cada grupo de specs que define o mesmo identificador, e quais. Só as da numeração global."""
+    onde: dict[str, list[str]] = {}
+    for spec, identificadores in sorted(definidos_por_spec.items()):
+        for identificador in identificadores:
+            onde.setdefault(identificador, []).append(spec[:3])
+    repetidos: dict[tuple[str, ...], set[str]] = {}
+    for identificador, specs in onde.items():
+        novas = [spec for spec in specs if spec >= PRIMEIRA_DA_NUMERACAO_GLOBAL]
+        if not novas or len(specs) == 1:
+            continue
+        grupo = ([ANTERIORES] if len(novas) < len(specs) else []) + novas
+        repetidos.setdefault(tuple(grupo), set()).add(identificador)
+    return repetidos
+
+
+def test_nenhum_requisito_novo_e_definido_em_duas_specs():
+    """Um identificador, uma regra: a citação a um repetido não diz de qual das duas fala.
+
+    O caso típico são duas branches abertas ao mesmo tempo que reservam a mesma faixa (225,
+    FR-12708). A igualdade, e não a inclusão, faz a lista encolher quando alguém resolve um caso.
+    """
+    definidos = {
+        spec.parent.name: set(DEFINICAO.findall(spec.read_text(encoding="utf-8")))
+        for spec in SPECS.glob("*/spec.md")
+    }
+
+    assert _repetidos(definidos) == REPETIDOS_CONHECIDOS
+
+
+def test_o_guardiao_enxerga_a_faixa_reservada_por_duas_specs():
+    inventado = "FR-" + "99999"
+
+    assert _repetidos({"300-uma": {inventado}, "301-outra": {inventado}}) == {
+        ("300", "301"): {inventado}
+    }
+    # A numeração por spec, que valia até a `023`, não é repetição.
+    assert _repetidos({"001-uma": {"FR-001"}, "002-outra": {"FR-001"}}) == {}
 
 
 def _expandir(intervalos: str) -> set[str]:

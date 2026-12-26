@@ -504,6 +504,12 @@ verificado pelo sistema.
 **FR-022** — Antes de confirmar, a tela mostra o identificador exatamente como será gravado, para
 que o erro de digitação apareça antes da gravação e não depois.
 
+*Emendadas em 26/12/2026 pela `225` (FR-12764), porque a `106` passou a registrar quem entra com a conta
+institucional. FR-018, acima, continua: não há busca, sugestão nem lista. FR-022 passa a ser: "a tela
+mostra o identificador como foi digitado e diz se ele é de pessoa conhecida, pelo nome; o que se grava,
+para ela, é o identificador interno que o acesso confere". O texto que não é de ninguém conhecido
+continua sendo gravado como está, sem impedimento.*
+
 **FR-023** — Quando o diretório institucional existir, FR-018 a FR-022 são substituídos por busca e
 desambiguação reais. Até lá, não simular essa capacidade.
 

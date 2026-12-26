@@ -147,6 +147,26 @@ def test_a11_declarar_modalidade_sem_apontar_a_ampla_tem_advertencia_propria(
     )
 
 
+def test_nenhuma_e_resposta_certa_e_o_aviso_nao_contradiz_a_revisao(client, seletor_ligado, edital):
+    """225, FR-12718: a Revisão dizia "a ampla é só a linha geral", e o aviso, que nada se declarou.
+
+    O rascunho não distingue "Nenhuma" do campo intocado, e por isso o aviso continua (FR-325): o
+    que ele diz agora serve aos dois casos.
+    """
+    identificar(client, "ana.elaboradora", ["elaborador"])
+    compor(client, edital, perfil())
+
+    corpo = " ".join(
+        client.get(reverse("interface:compor-etapa", args=[edital.id, "revisao"]))
+        .content.decode()
+        .split()
+    )
+
+    assert "nenhuma Modalidade — a ampla concorrência é só a linha geral do quadro" in corpo
+    assert "a ampla é só a linha geral. Se é isso, não há o que fazer" in corpo
+    assert "não declara qual delas" not in corpo
+
+
 def test_a11_apontada_a_ampla_a_advertencia_propria_some(client, seletor_ligado, edital):
     identificar(client, "ana.elaboradora", ["elaborador"])
     compor(client, edital, com_ampla_apontada())

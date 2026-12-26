@@ -95,6 +95,17 @@ TROCAS = {
         ),
         f"{PRINCIPAL}/reserveType",
     ),
+    # Os dois estruturais da `225` (FR-12732): a recusa que o campo sozinho já dava.
+    "o código do Perfil": (
+        PRINCIPAL,
+        lambda c: _com(_perfil(c), code="OUTRO"),
+        f"{PRINCIPAL}/code",
+    ),
+    "o código do marco": (
+        DO_MARCO,
+        lambda c: _com(_marco(c), code="OUTRO"),
+        f"{DO_MARCO}/code",
+    ),
 }
 
 

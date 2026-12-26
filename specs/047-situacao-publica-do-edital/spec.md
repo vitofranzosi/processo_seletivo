@@ -339,7 +339,9 @@ um, como tem para os `FR-`.
   leva à vigente, como já faz.
 - **FR-770**: Na lista de resultados vigentes da página do Edital, o resultado cujo prazo estiver
   aberto MUST vir acompanhado da data de encerramento.
-- **FR-771**: Sem janela declarada, ou com janela não computável, a página MUST NOT dizer nada
+- **FR-771** *(emendada pela `225`, FR-12754, em 26/12/2026: quando o Edital **declara** que não
+  cabe recurso, a página o diz. O silêncio continua sem frase. Redação anterior preservada)*: Sem
+  janela declarada, ou com janela não computável, a página MUST NOT dizer nada
   sobre recurso. A página MUST NOT oferecer ação de recorrer (`FR-055` da `017`, que continua valendo nessa
   parte). Ela MAY dizer que a interposição é feita pela área do candidato.
 

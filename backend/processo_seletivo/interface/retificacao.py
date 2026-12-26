@@ -35,7 +35,11 @@ from processo_seletivo.editais.domain.etapas import (
 )
 from processo_seletivo.editais.domain.marcos import declara_sorteio
 from processo_seletivo.editais.domain.validation import vazio_e_ausencia
-from processo_seletivo.interface.forms import opcoes_do_metodo
+from processo_seletivo.interface.forms import (
+    opcoes_do_metodo,
+    sequencia_do_formulario,
+    texto_da_sequencia,
+)
 from processo_seletivo.interface.templatetags.interface_extras import contagem
 from processo_seletivo.publicacoes.domain import vocabulario_da_regra
 from processo_seletivo.publicacoes.domain.changes import ABSENT, apply_change, resolve_path
@@ -78,6 +82,10 @@ LISTA_DE_TEXTO = "lista_de_texto"
 # diferença para `LISTA_DE_TEXTO`, em que vazio é lista vazia; por isso um tipo próprio. A lista sai
 # ordenada e sem repetição, como a composição a grava (T-002).
 ALCANCE = "alcance"
+# A sequência de convocação (184, FR-8631): os códigos das Modalidades do Perfil, um por posição, na
+# tela; as identidades, no conteúdo. A leitura e a escrita são as da composição, e as opções do
+# campo são os pares (identidade, código) do Perfil, com `""` para a ampla.
+SEQUENCIA = "sequencia"
 
 # (sufixo do caminho, rótulo, tipo) — aplicado a cada Perfil e a cada Evento.
 CAMPOS_PERFIL = [
@@ -157,6 +165,15 @@ ORDEM_DO_PERFIL_NO_COMPOR = (
     "callAttendance",
     "callAttendanceEventId",
 )
+
+
+# A sequência de convocação (184, FR-8631), **só no Perfil que a publicou**: ela não nasce por
+# Retificação (`mutabilidade.PODE_PASSAR_A_EXISTIR`). Os dois em branco a retiram do Edital.
+CAMPOS_DA_SEQUENCIA = [
+    ("convocationSequence/positions", "Sequência de convocação", SEQUENCIA),
+    ("convocationSequence/endRule", "Depois da última posição da sequência", REFERENCIA),
+]
+FINS_DA_SEQUENCIA = (("RESTART", "Recomeça da primeira"), ("END", "Encerra"))
 
 
 def na_ordem_do_compor(grupo):
@@ -638,6 +655,7 @@ COLECAO_DA_LISTA = {
     "CAMPOS_DA_VALIDADE": mutabilidade.RAIZ,
     "CAMPOS_PERFIL": "profiles",
     "CAMPOS_DA_REVERSAO": "profiles",
+    "CAMPOS_DA_SEQUENCIA": "profiles",
     "CAMPOS_MODALIDADE": "competitionModalities",
     "CAMPOS_REGRA": "competitionModalities",
     "CAMPOS_DA_LINHA": "vacancyTable",
@@ -952,7 +970,30 @@ def _linhas(bruto):
     return (bruto or "").replace("\r\n", "\n").replace("\r", "\n").split("\n")
 
 
-def _para_formulario(valor, tipo):
+def _modalidades_da_sequencia(opcoes):
+    """As opções do campo na forma que a composição lê; a ampla leva a identidade `AMPLA`."""
+    return [{"id": identidade or "AMPLA", "code": codigo} for identidade, codigo in opcoes]
+
+
+def posicoes_legiveis(valor, opcoes):
+    """`1ª AMPLA; 2ª PCD` — como quem confere e quem assina leem a sequência."""
+    codigos = _para_formulario(valor or [], SEQUENCIA, opcoes).split("\n") if valor else []
+    return "; ".join(f"{numero}ª {codigo}" for numero, codigo in enumerate(codigos, start=1))
+
+
+def opcoes_da_sequencia(perfil):
+    """As Modalidades que uma posição pode nomear, em pares (identidade, código)."""
+    ampla = str(perfil.get("generalCompetitionModalityId") or "")
+    return tuple(
+        ("" if str(modalidade["id"]) == ampla else str(modalidade["id"]), modalidade["code"])
+        for modalidade in perfil.get("competitionModalities") or []
+        if modalidade.get("id") and modalidade.get("code")
+    )
+
+
+def _para_formulario(valor, tipo, opcoes=()):
+    if tipo == SEQUENCIA:
+        return texto_da_sequencia({"positions": valor}, _modalidades_da_sequencia(opcoes))
     if tipo == BOOLEANO:
         return "1" if valor else "0"
     if tipo == ALCANCE:
@@ -1079,7 +1120,7 @@ def _grupo(
                 "chave": chave,
                 "rotulo": rotulo,
                 "tipo": tipo,
-                "valor": _para_formulario(_valor(item, chave), tipo),
+                "valor": _para_formulario(_valor(item, chave), tipo, opcoes.get(chave, ())),
                 # Vazia em todo campo escalar, e é o que faz o `select` existir só onde há o que
                 # escolher. A mesma tupla que a tela lê é a que o POST confere.
                 "opcoes": tuple(opcoes.get(chave, ())),
@@ -1663,7 +1704,13 @@ def campos_editaveis(conteudo, *, descricao_do_artefato=None):
                 # "este Edital não reverte", e nada nasce enquanto ele fica ali. Até a 048 o campo
                 # só aparecia com o objeto declarado, e o Perfil publicado sem reversão não tinha
                 # como declará-la pela tela (G16-001).
-                _campos_do_perfil(perfil) + CAMPOS_DA_REVERSAO,
+                _campos_do_perfil(perfil)
+                + CAMPOS_DA_REVERSAO
+                + (
+                    CAMPOS_DA_SEQUENCIA
+                    if isinstance(perfil.get("convocationSequence"), dict)
+                    else []
+                ),
                 tipo="Perfil",
                 nome=nome_do_perfil,
                 # **Sem isto o seletor nasce vazio**, e um campo de referência sem opção não
@@ -1673,6 +1720,8 @@ def campos_editaveis(conteudo, *, descricao_do_artefato=None):
                 opcoes={
                     "generalCompetitionModalityId": modalidades_do_perfil,
                     "vacancyReversion/kind": ESPECIES_DE_REVERSAO,
+                    "convocationSequence/positions": opcoes_da_sequencia(perfil),
+                    "convocationSequence/endRule": FINS_DA_SEQUENCIA,
                     "callForm": FORMAS_DE_CONVOCACAO,
                     "callAttendance": FORMAS_DE_ATENDER,
                     "callAttendanceEventId": eventos_do_atendimento,
@@ -1685,6 +1734,7 @@ def campos_editaveis(conteudo, *, descricao_do_artefato=None):
                     # ele provoca é o mínimo: sem gatilho, a reversão declarada não publica — e a
                     # ausência do objeto inteiro é "este Edital não reverte" (016, FR-251).
                     "vacancyReversion/kind": "Nenhum — este Edital não reverte vaga reservada",
+                    "convocationSequence/endRule": "Sem sequência — esvazie também as posições",
                     # **Dizer o que o vazio provoca, e não só que ele existe.** Sem forma
                     # declarada a `019` recusa convocar, e não escolhe uma das duas — é a diferença
                     # entre "não declarou" e "convoca por publicação" (019, FR-287).
@@ -2148,8 +2198,6 @@ ROTULO_DO_EXCLUIDO = {
         "coincidentCpfRule/institutionalEmail",
     ): "E-mail institucional para CPF coincidente",
     (mutabilidade.RAIZ, "coincidentCpfRule/instructions"): "Orientações para CPF coincidente",
-    ("profiles", "convocationSequence/positions"): "Sequência de convocação",
-    ("profiles", "convocationSequence/endRule"): "O que a sequência de convocação faz no fim",
     ("profiles", "reserveType"): "Espécie do Cadastro Reserva",
     ("profiles", "classificationInformation"): "Informações sobre a classificação",
     ("profiles", "callInformation"): "Informações sobre a convocação",
@@ -2270,6 +2318,11 @@ def _converter(bruto, tipo, rotulo, opcoes=()):
     if tipo == ALCANCE:
         codigos = sorted({linha.strip() for linha in _linhas(bruto) if linha.strip()})
         return codigos or None
+    if tipo == SEQUENCIA:
+        # O código que o Perfil não tem viaja como foi digitado, como na composição: quem o recusa,
+        # nomeando a posição, é a conferência do ato.
+        lida = sequencia_do_formulario(bruto, "", _modalidades_da_sequencia(opcoes), "AMPLA")
+        return lida["positions"] if lida else []
     if tipo == LISTA_DE_TEXTO:
         # Lista vazia e ausência são coisas diferentes, e as duas são legítimas: um Perfil pode não
         # exigir nada. O que não é legítimo é o item em branco — `""` publicado afirmaria que
@@ -2332,6 +2385,8 @@ def _exibir(valor, campo):
         # dá. A tela já escreve Sim e Não no `select`; conferir o ato pelo dígito seria conferir
         # outra coisa.
         return "Sim" if _para_formulario(valor, BOOLEANO) == "1" else "Não"
+    if campo["tipo"] == SEQUENCIA:
+        return posicoes_legiveis(valor, campo.get("opcoes", ()))
     if campo["tipo"] == INSTANTE and valor is not None:
         bruto = _para_formulario(valor, INSTANTE)
         try:
@@ -2598,6 +2653,17 @@ def diferencas(conteudo, dados, *, resumo_do_artefato=None, descricao_do_artefat
             caminho == removido or caminho.startswith(f"{removido}/") for removido in removidos
         )
 
+    # A Modalidade acrescentada neste ato já pode ser nomeada pela sequência do Perfil dela (184):
+    # trocar uma lista por outra é um ato só.
+    modalidades_novas = {}
+    for valores in _linhas_novas(
+        dados, "modalidade", NOVA_MODALIDADE, opcoes_da_modalidade_nova(conteudo)
+    ):
+        if valores.get("id") and valores.get("code"):
+            modalidades_novas.setdefault(valores.get("profileId"), []).append(
+                (str(valores["id"]), valores["code"])
+            )
+
     for grupo in grupos:
         # Alterar campo de linha que será removida não tem efeito e confundiria o resumo.
         if grupo["caminho"] and dentro_de_removido(grupo["caminho"]):
@@ -2613,10 +2679,20 @@ def diferencas(conteudo, dados, *, resumo_do_artefato=None, descricao_do_artefat
         # ele: `normativeRule` de Modalidade, se um dia for oferecida ausente, é recusada aqui
         # com a razão escrita, e não com um erro de caminho.
         nascendo = {}
+        da_sequencia = [
+            campo for campo in grupo["campos"] if campo["chave"].startswith("convocationSequence/")
+        ]
+        retirada = bool(da_sequencia) and all(
+            (dados.get(f"campo:{campo['referencia']}", "ausente") or "").strip() == ""
+            for campo in da_sequencia
+        )
         for campo in grupo["campos"]:
             enviado = dados.get(f"campo:{campo['referencia']}")
-            if enviado is None:
+            if enviado is None or (retirada and campo in da_sequencia):
                 continue
+            if campo["tipo"] == SEQUENCIA:
+                novas = modalidades_novas.get(grupo["caminho"].rsplit("id=", 1)[-1], [])
+                campo["opcoes"] = (*campo["opcoes"], *novas)
             novo_valor = _converter(
                 enviado, campo["tipo"], campo["rotulo"], campo.get("opcoes", ())
             )
@@ -2684,6 +2760,10 @@ def diferencas(conteudo, dados, *, resumo_do_artefato=None, descricao_do_artefat
             if campo["tipo"] == INSTANTE:
                 if _mesmo_instante(anterior, novo_valor):
                     continue
+            elif campo["tipo"] == SEQUENCIA:
+                # Pela caixa, e não pelo valor, pela razão da lista de texto logo abaixo.
+                if "\n".join(_linhas(enviado)) == campo["valor"]:
+                    continue
             elif campo["tipo"] == ALCANCE:
                 # O conjunto, e não a grafia: a ordem e a repetição não são alteração (T-002).
                 if (novo_valor or None) == (sorted(anterior) if anterior else None):
@@ -2718,6 +2798,24 @@ def diferencas(conteudo, dados, *, resumo_do_artefato=None, descricao_do_artefat
                     "rotulo": campo["rotulo"],
                     "antes": _exibir(anterior, campo) or "—",
                     "depois": _exibir(novo_valor, campo) or "—",
+                }
+            )
+        if retirada:
+            # Os dois campos em branco são o Perfil **sem** sequência, e não uma sequência vazia,
+            # que a publicação recusa: o objeto sai inteiro (184, FR-8631).
+            alteracoes.append(
+                {
+                    "targetPath": f"{grupo['caminho']}/convocationSequence",
+                    "operation": "REPLACE",
+                    "newValue": None,
+                }
+            )
+            resumo.append(
+                {
+                    "grupo": grupo["titulo"],
+                    "rotulo": "Sequência de convocação",
+                    "antes": _exibir(_ler(conteudo, da_sequencia[0]["caminho"]), da_sequencia[0]),
+                    "depois": "retirada do Edital",
                 }
             )
         for caminho, declarado in nascendo.items():

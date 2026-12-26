@@ -91,7 +91,7 @@ def test_o_resto_do_metodo_continua_exigido_na_gravacao():
     metodo = _sem("occurrence", "occurrenceAt", "substitutionRule")
     with pytest.raises(ProfileValidationError) as recusa:
         validate_classification_milestones([_marco(metodo)])
-    assert "Falta «Se a extração faltar" in str(recusa.value)
+    assert "Faltam «Se a extração faltar»" in str(recusa.value)
 
 
 def test_o_padrao_do_metodo_comum_exige_a_extracao():

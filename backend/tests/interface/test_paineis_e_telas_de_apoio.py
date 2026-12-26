@@ -258,13 +258,14 @@ def test_a_conferencia_do_processo_possivel_continua_com_o_mesmo_confirmar(
 
 @pytest.mark.parametrize("template", ["confirmar.html", "processo_confirmar.html"])
 def test_o_confirmar_dos_atos_tem_o_desenho_de_antes(template):
-    """`FR-1977`: `botao`, com o desenho de perigo quando o ato interrompe."""
+    """`FR-1977`: `botao`, com o desenho de perigo quando o ato interrompe ou encerra (225)."""
     from tests.interface.test_telas_de_uso_diario import TEMPLATES
 
     folha = (TEMPLATES / template).read_text()
     assert (
-        '<button type="submit" class="botao {% if ato.interrupcao %}perigoso{% endif %}">' in folha
-    )
+        '<button type="submit" class="botao '
+        '{% if ato.interrupcao or ato.chave == "encerrar" %}perigoso{% endif %}">'
+    ) in folha
 
 
 def test_encerrar_a_vigencia_continua_perigoso():

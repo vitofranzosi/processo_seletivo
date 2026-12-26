@@ -147,7 +147,7 @@ nenhum dos dois é presumido.
     <p><strong>Ao confirmar, a agenda é publicada e não se edita mais em bloco.</strong> Depois disso, cada mudança é ato de uma pessoa, com motivo{% if conferencia.avisos_ligados %}, e só ela é avisada{% endif %}.</p>
     <p class="frase-dos-avisos">{{ conferencia.frase_dos_avisos }}</p>
     <p class="salvar">
-      <button type="submit" class="botao perigoso"{% if not conferencia.pode_publicar %} disabled{% endif %}>{{ conferencia.botao }}</button>
+      <button type="submit" class="botao"{% if not conferencia.pode_publicar %} disabled{% endif %}>{{ conferencia.botao }}</button>
       <a class="acao" href="{% url 'interface:agenda-montar' edital.id etapa_id %}">Voltar à montagem</a>
     </p>
   </div>

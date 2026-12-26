@@ -4,18 +4,39 @@ Um só lugar: frente, situação, decisões tomadas por delegação e verificaç
 
 | Frente | Onda | Situação |
 |---|---|---|
-| A — Operação | 1 | em execução |
-| B — Composição e Revisão | 1 | em execução |
-| C — Cronograma | 1 | em execução |
-| D — Retificação | 1 | em execução |
+| A — Operação | 1 | integrada; 6.470 testes da frente; scripts e nginx sem ensaio num servidor |
+| B — Composição e Revisão | 1 | integrada; 14.413 testes da frente, e a Revisão e o cartão no navegador |
+| C — Cronograma | 1 | integrada; 7.793 testes da frente, e a jornada a 1440 e 375 px |
+| D — Retificação | 1 | integrada; 15.342 testes da frente, e a tela no navegador; o ciclo até publicar, pela API |
 | E — Convocação | 1 | em execução |
-| F — Portal | 1 | em execução |
-| G — Telas da gestão | 1 | em execução |
+| F — Portal | 1 | integrada; 12.875 testes da frente e cinco cenários no navegador a 375 e 1280 px |
+| G — Telas da gestão | 1 | integrada; 9.126 testes da frente, alto contraste em cinco telas, Centro medido de novo |
 | H — `179`, aviso ao avaliador | 2, depois da E | à espera |
-| I — `123`, UX da Retificação | 2, depois da D | à espera |
+| I — `123`, UX da Retificação | 2 | em execução |
 | J — `155`, destinação da vaga | 2, depois da E e da G | à espera |
-| K — cenário com Requerimento | 2 | à espera |
+| K — cenário com Requerimento | 2 | integrada; C26, percorrido no portal, na gestão e no setor |
 
 ## Decisões tomadas por delegação
+
+- **C**: a ordenação diz o resultado em texto visível, e não só ao leitor de tela.
+- **C**: as sugestões de tipo do Evento são uma lista fixa em grafia de Edital; os modelos guardam códigos, que não servem de sugestão.
+- **F**: a Etapa restrita e eliminatória continua como passo do candidato, mesmo sem ato que a leia: o Edital publicou o efeito da ausência.
+- **F**: o período de recurso também aguarda, porque é o resultado preliminar que o abre.
+- **F**: expirada a validade, o suplente deixa de ler promessa de chamada, que o GPS já recusa.
+- **F**: a FR-12755 já se cumpria: a fonte embutida só tem as letras do cp1252, e nenhuma delas vira interrogação. O que falta é ampliar a fonte, e foi para as decisões.
+- **A**: o alerta de 5xx não conta o 503, que é manutenção ou entrada indisponível.
+- **A**: limite no nginx por IP de 20 páginas por segundo e 60 envios por minuto, folgado por causa dos polos atrás de um endereço só. Falta medir em homologação.
+- **A**: a fonte do sorteio em falha vira ressalva no diagnóstico, e não e-mail.
+- **A**: o roteiro de construção não constrói mais commit anterior a esta entrega; voltar atrás continua sendo reativar a release que está no servidor.
+- **D**: a publicação das inscrições compara quem estava no ato e sob quais decisões, e não a situação do item, que muda por recurso e criaria um bloqueio novo.
+- **D**: a sequência de convocação se corrige e se retira por Retificação, mas não nasce por ela; quem não a publicou continua transcrevendo.
+- **D**: vaga já destinada fica na lista em que está; mudar a posição dela gera aviso.
+- **B**: sob sorteio, a combinação de notas some sempre, com o valor preservado; o critério de desempate já declarado continua à vista, para ser retirado.
+- **B**: o aviso da Etapa de que nada depende só aparece antes de publicar, e cala onde outro aviso já diz a causa.
+- **B**: no acréscimo de critério pela Retificação, a lista continua com os fatos de todos os Perfis, porque o marco se escolhe no mesmo formulário.
+- **G**: o corte só fica obsoleto por quem a ordem de agora leria; sem isso, quem outra eliminação deixa fora o obsoletaria para sempre.
+- **G**: a comissão aceita o e-mail e grava o identificador interno, porque é ele que o acesso confere. Antes, digitar o e-mail incluía alguém que nunca entraria.
+- **G**: encerrar Edital e Processo confirma em vermelho; convocar, publicar, cortar e classificar, na cor comum.
+- **G**: "Precisa fazer outra coisa?" foi para a coluna em branco do Centro. A `198` deixava o lugar do cartão para o usuário decidir: a mudança está dita a ele, e se desfaz numa linha.
 
 ## Verificação

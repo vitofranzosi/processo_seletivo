@@ -145,7 +145,7 @@ aberto, para que encerrar seja escolha, e não descuido.
 
   <p class="salvar">
     {% if not recusa_certa %}
-    <button type="submit" class="botao {% if ato.interrupcao %}perigoso{% endif %}">
+    <button type="submit" class="botao {% if ato.interrupcao or ato.chave == "encerrar" %}perigoso{% endif %}">
       Confirmar: {{ ato.rotulo }}</button>
     {% endif %}
     {% comment %}

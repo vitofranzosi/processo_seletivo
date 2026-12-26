@@ -213,3 +213,12 @@ sozinha. O único elemento visual dela é uma grade de linhas finas que se apaga
 /* O contêiner dos símbolos da entrada, fora do fluxo — era `style="position:absolute"` no `<svg>` até
    a 091. */
 .simbolos{position:absolute}
+/* Alto contraste do sistema (225, FR-12765): a sombra que marca o foco some, o botão sem borda vira
+   texto, e a marca clara some no fundo claro. */
+@media (forced-colors:active){
+  .busca-de-identidade:focus-within,.avancado input[type=text]:focus,
+  .formulario-institucional input:focus{outline:3px solid;outline-offset:2px}
+  .enviar-combinacao{border:1px solid}
+  .recusa-do-nome,.recusa-da-entrada{border:1px solid}
+  .logo-do-gps{forced-color-adjust:none;background:var(--verde-profundo)}
+}

@@ -149,7 +149,9 @@ novo para a publicação dependente nessa mesma cronologia.
 
 - **FR-1140**: O reingresso que torna o corte obsoleto, na forma do `FR-218`, MUST ser o de
   Resultado sucessor vigente, de participante do ato de ordenação citado, numa Etapa que produziu a
-  ordem, que esse ato **não** cite entre os Resultados que congelou.
+  ordem, que esse ato **não** cite entre os Resultados que congelou. *Emendada em 26/12/2026 pela
+  `225` (FR-12763): a redação acima era a regra inteira. Além dela, reingressa quem o ato excluiu por
+  eliminação hoje superada, se a ordem de agora o leria.*
 - **FR-1141**: Resultado sucessor que o ato de ordenação citado já cite MUST NOT tornar o corte
   obsoleto: o deferimento já está na ordem que a faixa leu, e a geração sucessora sairia idêntica
   (`FR-230`; decisão 008 da `014`).
@@ -163,7 +165,9 @@ novo para a publicação dependente nessa mesma cronologia.
   na Etapa governada MUST NOT mudar de comportamento.
 - **FR-1146**: A correção MUST NOT escrever, migrar nem alterar corte emitido. Corte já emitido
   MUST ficar em dia pela leitura, sem ato novo.
-- **FR-1147**: A pergunta MUST continuar sendo uma consulta só.
+- **FR-1147**: A pergunta MUST continuar sendo uma consulta só. *Emendada em 26/12/2026 pela `225`
+  (FR-12763): só quando existe, fora do ato, alguém com Resultado superado, a pergunta confere se a
+  ordem de agora o leria, com as consultas da progressão.*
 
 ### Key Entities
 

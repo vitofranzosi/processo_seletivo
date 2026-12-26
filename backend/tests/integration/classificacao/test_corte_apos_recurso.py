@@ -155,7 +155,9 @@ def test_a_comparacao_por_identidade_nao_acrescenta_consulta(cenario, gestor):
     geracao = geracao_vigente(edital=edital, perfil_id=PROFILE_ID, marco_id=MARCO)
     geracao[0].ato  # noqa: B018 — o ato já vem carregado para quem chama, como em `estado_do_corte`
 
+    conteudo = geracao[0].versao.content
+
     with CaptureQueriesContext(connection) as consultas:
-        _reingressou(edital, geracao)
+        _reingressou(edital, geracao, conteudo)
 
     assert len(consultas) == 1, [item["sql"] for item in consultas]

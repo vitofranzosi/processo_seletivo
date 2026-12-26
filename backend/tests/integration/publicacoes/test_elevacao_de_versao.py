@@ -113,7 +113,9 @@ def test_3_ato_anterior_que_substituiu_etapa_inteira(api_client, legado):
         {
             "targetPath": f"/stages/id={ETAPA['A']}",
             "operation": "REPLACE",
-            "newValue": etapa_nova(ETAPA["A"], name="Prova didática revista"),
+            # A ordem é a publicada: ela é estrutural, e desde a `225` o objeto inteiro não a troca
+            # (FR-12732).
+            "newValue": etapa_nova(ETAPA["A"], name="Prova didática revista", order=1),
         }
     ]
     publish_retification(

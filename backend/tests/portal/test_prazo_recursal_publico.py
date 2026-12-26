@@ -16,7 +16,13 @@ from django.utils import timezone
 from processo_seletivo.processos.models import Edital
 from processo_seletivo.recursos.application.interpor import objetos_recorriveis
 from processo_seletivo.seguranca.domain import Actor
-from tests.fixtures.divulgacao import emitir, montar_marco, pontuar, publicar_o_ato
+from tests.fixtures.divulgacao import (
+    SEM_RESPOSTA,
+    emitir,
+    montar_marco,
+    pontuar,
+    publicar_o_ato,
+)
 from tests.fixtures.encerramento import encerrar_antes_da_113
 
 pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.integration]
@@ -129,15 +135,19 @@ def test_a_definitiva_do_mesmo_ato_diz_o_prazo_da_primeira_publicacao(
 def test_sem_janela_declarada_nada_se_diz_sobre_recurso(
     client, gestor, api_client, manager_headers, process_payload
 ):
-    cenario = montar(gestor, api_client, manager_headers, process_payload, seed=74, janela=None)
+    """O silêncio do Edital de antes da `209` não é negativa declarada (225, FR-12754)."""
+    cenario = montar(
+        gestor, api_client, manager_headers, process_payload, seed=74, janela=SEM_RESPOSTA
+    )
     preliminar = publicar_o_ato(cenario, chave="publicar-047-74")
 
     assert "recurso" not in pagina_do_resultado(client, preliminar).lower()
 
 
-def test_com_admits_false_nada_se_diz_sobre_recurso(
+def test_o_edital_que_nega_o_recurso_e_dito_na_pagina(
     client, gestor, api_client, manager_headers, process_payload
 ):
+    """225, FR-12754, emenda à FR-771 da `047`: o PDF já dizia, e a página calava."""
     cenario = montar(
         gestor,
         api_client,
@@ -148,7 +158,10 @@ def test_com_admits_false_nada_se_diz_sobre_recurso(
     )
     preliminar = publicar_o_ato(cenario, chave="publicar-047-75")
 
-    assert "recurso" not in pagina_do_resultado(client, preliminar).lower()
+    corpo = pagina_do_resultado(client, preliminar)
+    assert "Não cabe recurso contra este resultado, conforme o Edital." in corpo
+    assert "Prazo de recurso" not in corpo
+    assert "recorre" not in corpo.lower()
 
 
 def test_a_sucedida_nao_diz_prazo(client, gestor, api_client, manager_headers, process_payload):

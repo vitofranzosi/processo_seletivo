@@ -48,7 +48,7 @@ oitenta e nove e o UX trezentos e vinte e nove) fica livre.
 | FR-4727 — "Nenhuma ação é sua", "Nada em aberto" | T011 | `cn::test_c06`, `cn::test_c08`, `cn::test_c12` (`conferir_papel`), `ce::test_o_edital_sem_inscricao_nao_tem_nada_em_aberto`, `cc::test_sem_acao_sua_nao_ha_destaque_nem_frase` |
 | FR-4728 — as Retificações em curso | T011 | `ce::test_a_retificacao_em_curso_aparece_e_poe_o_edital_em_curso` |
 | FR-4729 — o nome simples antes do jargão | T004, T011 | `cc::test_c06_destaca_fixar_os_participantes_e_diz_o_que_espera_por_ela`, `cn::test_c06` |
-| FR-4730 — uma fase consultada | T004 | `cc::test_a_fase_consultada_e_a_pedida_ou_a_do_destaque`, `cc::test_sem_destaque_a_paralela_vem_por_ultimo`, `cc::test_sem_providencia_a_consultada_e_a_primeira_em_curso` |
+| FR-4730 — uma fase consultada | T004 | `cc::test_a_fase_consultada_e_a_pedida_ou_a_do_destaque`, `cc::test_sem_destaque_a_fase_e_a_da_primeira_acao_listada`, `cc::test_sem_providencia_a_consultada_e_a_primeira_em_curso` |
 | FR-4731 — `aria-current` só na consultada | T008, T014 | `cn::test_c12`, `ce::test_o_mapa_tem_oito_fases_e_uma_so_consultada` |
 | FR-4732 — o que o detalhe da fase diz | T013 | `cn::test_c06` (a razão do passo da semente), `ce::test_a_fase_por_lista_traz_o_roteiro_e_o_porque_recolhido` |
 | FR-4733 — o roteiro e a tabela por lista | T013 | `cc::test_o_roteiro_diz_por_que_o_passo_ainda_nao_comecou`, `ce::test_a_fase_por_lista_traz_o_roteiro_e_o_porque_recolhido`, `cn::test_c06` |

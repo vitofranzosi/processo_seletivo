@@ -20,7 +20,7 @@ Ele **não**:
 - envia e-mail: durante a carga o correio fica na memória do processo;
 - roda em produção: são três barreiras, descritas abaixo.
 
-### A exceção: a pessoa do setor da formalização (C16 e C17)
+### A exceção: a pessoa do setor da formalização (C16, C17 e C26)
 
 Desde a revisão de 12/11/2026 (FR-4615 e FR-6720 a FR-6729 da spec), os cenários da formalização
 trazem uma pessoa fictícia do setor, para que o fim do certame se treine pela tela:
@@ -30,13 +30,13 @@ trazem uma pessoa fictícia do setor, para que o fim do certame se treine pela t
   unidade** não a encontra;
 - o papel **Formalização** dela na unidade, concedido pelo mesmo comando da tela de acessos, com
   motivo e trilha, e só se ela ainda não o tiver;
-- no C16, a designação dela para o Edital `SIM16`.
+- no C16 e no C26, a designação dela para o Edital do cenário (`SIM16`, `SIM26`).
 
 Ela só existe nos Editais de treinamento: nos Editais reais da unidade, a tela de designar não a
 oferece e o Centro não a conta, embora o vínculo seja da unidade (FR-6730). Quem concede e designa
 na trilha é `treino.acessos`, que não é pessoa nem tem vínculo: ninguém entra
 com esse poder. Nenhum outro papel é concedido, e nada é revogado na carga. A pré-visualização do
-C16 e do C17 diz se a pessoa e o papel serão criados ou mantidos. Uma `treino.formalizacao`
+C16, do C17 e do C26 diz se a pessoa e o papel serão criados ou mantidos. Uma `treino.formalizacao`
 desativada ou suspensa não é reativada: o cenário falha com `pessoa_indisponivel`.
 
 ### As outras frentes de trabalho (C08 e C12)
@@ -214,7 +214,7 @@ As datas de cada cenário contam do dia da carga. Os que têm prazo correndo val
 | C01 | 7 dias | as inscrições começam 7 dias depois da carga |
 | C02, C13 | 30 dias | período de inscrições aberto |
 | C08 | 5 dias | janela recursal do resultado preliminar |
-| C11, C12, C24, C25 | 30 dias | prazo da convocação |
+| C11, C12, C24, C25, C26 | 30 dias | prazo da convocação |
 | C20 | 27 dias | o período da Entrevista começa na primeira segunda-feira depois de 27 dias da carga |
 | C22 | 1 dia | o resultado preliminar da Etapa está previsto no Cronograma para o dia seguinte ao da carga |
 | C23 | 4 dias | o prazo de recurso do resultado preliminar da Etapa termina no quarto dia |
@@ -224,7 +224,7 @@ restaure o que ela apontar.
 
 ## Montar o cenário como se fosse de dias atrás
 
-O C10 e os que seguem o mesmo caminho (C11, C12, C15, C16, C17, C24, C25) nascem com o resultado **preliminar**
+O C10 e os que seguem o mesmo caminho (C11, C12, C15, C16, C17, C24, C25, C26) nascem com o resultado **preliminar**
 divulgado na hora da carga, e a janela recursal dele é de 5 dias corridos. Enquanto ela corre, o GPS
 recusa divulgar o definitivo, declarar vaga não preenchida e encerrar o Edital — como recusaria num
 certame real. Para exercitar esses atos no dia da carga, monte o cenário atrasado:
@@ -258,9 +258,10 @@ código de acesso ao portal chega ao **mailpit** do ambiente, na porta 8025 do s
 que a equipe o lê para agir como candidato (C08, C11). O mailpit não guarda nada em disco:
 reiniciá-lo esvazia a caixa, e basta pedir um código novo.
 
-**Os avisos aos candidatos** (C18 e C20) não saem no clique: a tela grava o aviso, e quem envia é o
+**Os avisos aos candidatos** (C18, C20 e C26) não saem no clique: a tela grava o aviso, e quem envia é o
 `despachar_avisos`, que na homologação roda no timer de cada minuto. Na instalação nativa de
-desenvolvimento ninguém o roda: rode-o à mão depois da publicação, e as mensagens saem no terminal
+desenvolvimento ninguém o roda: rode-o à mão depois da publicação (no C26, que já nasce
+publicado, depois da carga), e as mensagens saem no terminal
 **do comando**, e não no do servidor:
 
 ```bash

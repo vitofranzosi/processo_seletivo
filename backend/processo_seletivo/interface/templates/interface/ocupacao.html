@@ -58,7 +58,8 @@ duas ao lado de "faltando" produz uma conta que não fecha na cabeça de quem l�
 quantidades de apuração não são desenhadas — nem como zero, nem como traço que pareça número. O que
 aparece é a quantidade **publicada**, que é fato do Edital, e a ação de emitir.
 {% endcomment %}
-{% if sequencia %}{% include "interface/_sequencia_do_perfil.html" %}{% endif %}
+{% comment %} A sequência registrada vem antes das listas que ela reparte. Sem registro, o convite para transcrevê-la vem depois delas (225, FR-12761): só há o que repartir quando surge vaga. {% endcomment %}
+{% if sequencia.vigente %}{% include "interface/_sequencia_do_perfil.html" %}{% endif %}
 {% for recorte in recortes %}
 {% comment %}
 Sem `.resumo` na `section` (055, FR-1000): a classe é a dos blocos de números, e aqui fazia de
@@ -322,4 +323,5 @@ ao lado do título. Os números vão para o `ul.resumo`, que é onde a classe de
   {% endif %}
 </section>
 {% endfor %}
+{% if sequencia and not sequencia.vigente %}{% include "interface/_sequencia_do_perfil.html" %}{% endif %}
 </div>{% endblock %}

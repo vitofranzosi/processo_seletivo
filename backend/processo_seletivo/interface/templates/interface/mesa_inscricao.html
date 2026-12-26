@@ -252,6 +252,7 @@ metade da identidade produziria a meia anonimização que é pior que nenhuma.
       {% endcomment %}
       <span class="ajuda" id="ajuda-parecer">
         Registre o que fundamenta {% if decisoria %}a conclusão{% else %}a pontuação{% endif %}. É o que responderá a um eventual recurso.
+        {% if not decisoria %}O parecer não defere nem indefere: quem decide é a nota{% if eliminatoria and minima %}, comparada à mínima{% endif %}.{% endif %}
         {% if decisoria %}A conclusão {{ rotulo_desfavoravel }} exige parecer.{% elif eliminatoria and minima %}Nesta Etapa eliminatória, ele é obrigatório quando a pontuação fica abaixo de {{ minima|pontuacao }}.{% endif %}
         {% if colegiada %}Se o parecer for {{ rotulo_desfavoravel|default:"desfavorável" }}, o candidato o lê sem o seu nome. Não escreva nele o seu nome, a sua assinatura nem outro dado que identifique você.{% endif %}
       </span>

@@ -243,6 +243,9 @@ botão; o botão continua lá, e a emissão continua aceita.
   ser emitida; só então fica para trás e pede a geração sucessora. A sucessora, essa sim, espera a
   Etapa do reabilitado. O corte obsoleto com reingresso pendente, o da FR-4836, é o de quem estava
   no universo da ordem.
+
+  *Revisto em 26/12/2026 pela `225` (FR-12763), que emendou a FR-218: o corte do C08 fica obsoleto no
+  deferimento, e entra no mesmo caso da FR-4836. O texto acima é a redação anterior.*
 - **Reingresso pendente, corte obsoleto e Etapa governada com o bloqueio do corte obsoleto.** A Etapa
   continua *Impedida* pela regra dela, como hoje. Fica registrado fora do escopo.
 - **Vários marcos no Perfil.** Cada marco pergunta o reingresso nas Etapas que ele enumera.

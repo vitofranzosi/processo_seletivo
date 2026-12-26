@@ -162,6 +162,9 @@ mesmos antes e depois.
 - **FR-1886**: Nenhum botão de envio das onze telas MUST mudar de rótulo, de desenho ou de lugar; em
   particular, nenhuma ação que não se desfaz MUST ganhar o desenho de ação principal, e as que têm o
   desenho de perigo MUST mantê-lo.
+  *Emendada em 26/12/2026 pela `225` (FR-12766): o vermelho passa a dizer só que o ato retira, cancela ou
+  encerra, e classificar confirma na cor comum. O rótulo, o lugar e as frases ficam. A redação acima é a
+  anterior.*
 - **FR-1887**: Nenhum texto do conteúdo MUST mudar: o diff de cada tela MUST ser só a trilha que sai
   do conteúdo e entra no cabeçalho.
 

@@ -156,7 +156,7 @@ grava nada.
   </section>
 
   <p class="botoes-do-aviso">
-    <button type="submit" name="acao" value="confirmar" class="botao perigoso"{% if not contagens.com_endereco or previa.erro %} disabled{% endif %}>Enviar a {{ contagens.com_endereco }} pessoa{{ contagens.com_endereco|pluralize }}</button>
+    <button type="submit" name="acao" value="confirmar" class="botao"{% if not contagens.com_endereco or previa.erro %} disabled{% endif %}>Enviar a {{ contagens.com_endereco }} pessoa{{ contagens.com_endereco|pluralize }}</button>
     <a class="botao secundario" href="{{ voltar }}">Cancelar</a>
   </p>
 </form>

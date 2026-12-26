@@ -334,7 +334,8 @@ def test_na_publicacao_o_nivel_da_classificacao_nomeia_e_so_abre_para_quem_alcan
     assert ato_de_classificacao(certame) not in trilha
     termina_em(trilha, "Publicar resultado")
     assert comeca_pelo_titulo(previa)
-    assert 'class="botao perigoso"' in previa and "Publicar este resultado</button>" in previa
+    # Publicar faz o certame avançar: a cor comum, e o vermelho fica para o que retira (225).
+    assert 'class="botao">Publicar este resultado</button>' in previa
 
     historico = da_tela(client, "interface:publicacoes-do-marco", edital.id, marco)
     trilha = trilha_unica_no_cabecalho(historico)

@@ -276,6 +276,10 @@ h3{font-size:1rem;margin:0 0 .35rem;font-weight:600}
    ser **secundário**, porque a página existe para decidir sobre a vaga, não para auditar o ato. */
 .vigencia-do-conteudo{margin:.75rem 0 0;padding:.7rem .9rem;border-radius:6px;
   background:var(--amarelo-fundo);border-left:3px solid var(--amarelo);font-size:.9375rem}
+/* O que o PDF do alto contém, e os que faltam nele (225, FR-12752). */
+.documento-parcial{margin:.6rem 0 0;font-size:.9375rem}
+.documento-parcial p{margin:0}
+.documento-parcial ul{margin:.25rem 0 0;padding-left:1.1rem}
 /* **A lista de documentos, e não cartões** (024). Três cartões grandes com justificativa e link de
    45 caracteres comiam um terço da página, numa tela que existe para responder "tem vaga para
    mim?". Uma linha por documento, com data — que é como todo portal de concurso os apresenta, e
@@ -848,6 +852,10 @@ details.integridade .resumos{list-style:none;margin:.75rem 0 0;padding:0;display
 /* O período de inscrições suspenso (194, FR-9651): nem em curso, nem por vir. */
 .linha-do-tempo .marco.suspenso{border-left-color:var(--azul)}
 .linha-do-tempo .marco.suspenso .suspenso-texto{margin-left:.35rem;font-weight:600;color:var(--azul)}
+/* A data chegou, e o ato que o Evento anuncia ainda não foi publicado (225, FR-12751). */
+.linha-do-tempo .marco.aguardando-publicacao{border-left-color:var(--texto-fraco)}
+.linha-do-tempo .marco .aguardando-texto{display:inline-block;margin-left:.35rem;font-weight:400;
+  font-style:italic;color:var(--texto-fraco)}
 .linha-do-tempo .quando .a-confirmar{margin-left:.35rem;font-style:italic;color:var(--texto-fraco)}
 .cronograma-no-desfecho{margin:0 0 .85rem;font-weight:600;color:var(--texto)}
 /* "Acontecendo agora" no evento em curso (024, UX-019). O peso da fonte e a cor da borda diziam
@@ -1956,3 +1964,9 @@ dl.dados-do-ato-da-convocacao dd{margin:0}
 .titulo-do-grupo{margin:1rem 0 .4rem;font-size:.9375rem;font-weight:600}
 .resultado .linha-do-grupo th{background:var(--cinza-fundo);color:var(--texto);font-weight:600;
   text-align:left}
+/* Alto contraste do sistema (225, FR-12765). Ele tira os fundos: o botão que só tem fundo vira texto, e
+   o selo se confunde com o parágrafo. A marca é imagem e não troca de cor. */
+@media (forced-colors:active){
+  .principal,.ir-para-as-vagas,.acao-aparente,.marca-situacao,.selo-gravando{border:1px solid}
+  .logo-do-gps{forced-color-adjust:none;background:var(--branco)}
+}

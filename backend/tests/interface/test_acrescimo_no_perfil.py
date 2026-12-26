@@ -67,6 +67,21 @@ def test_sem_sequencia_a_ocupacao_diz_o_que_falta(client, seletor_ligado, bolsis
     assert "Transcrever a sequência do Edital" in texto
 
 
+def test_a_sequencia_so_vem_antes_das_listas_depois_de_registrada(client, seletor_ligado, bolsista):
+    """225, FR-12761: antes de haver o que repartir, a tela abre pelas vagas de cada lista."""
+    identificar(client, "carlos", ["gestor"])
+    ocupacao = reverse("interface:ocupacao", args=[bolsista["edital"].id, MARCO])
+
+    antes = client.get(ocupacao).content.decode()
+    assert antes.count('id="sequencia"') == 1
+    assert antes.index('id="recorte-1"') < antes.index('id="sequencia"')
+
+    transcrever(client, bolsista, "AC\nPPI")
+    depois = client.get(ocupacao).content.decode()
+    assert depois.count('id="sequencia"') == 1
+    assert depois.index('id="sequencia"') < depois.index('id="recorte-1"')
+
+
 def test_a_transcricao_mostra_a_sequencia_lida_e_registra(client, seletor_ligado, bolsista):
     identificar(client, "carlos", ["gestor"])
     dados = {"texto": "1ª AC\n2ª PCD\nPPI", "regra_de_fim": "ENCERRA", "fundamento": "Item 10.5"}
@@ -368,7 +383,7 @@ def test_a_sequencia_publicada_nao_abre_o_formulario_de_substituir(
     client, seletor_ligado, publicada
 ):
     """O endereço abria «Substituir a sequência», preenchido com a publicada; a recusa vinha no
-    clique, e mandava a uma Retificação que a sequência não tem nesta entrega."""
+    clique. Desde a `225` ela aponta a Retificação, que passou a ter o campo (FR-8631)."""
     identificar(client, "carlos", ["gestor"])
 
     resposta = client.get(url("sequencia-de-convocacao", publicada), follow=True)
@@ -377,7 +392,7 @@ def test_a_sequencia_publicada_nao_abre_o_formulario_de_substituir(
     assert resposta.redirect_chain
     assert "Substituir a sequência de convocação</h1>" not in pagina
     assert "não se transcreve nem se substitui outra" in pagina
-    assert "Mudá-la é ato de Retificação" not in pagina
+    assert "retifique o Edital" in pagina
 
 
 def test_o_formulario_da_chamada_externa_nao_oferece_quem_ja_foi_chamado(

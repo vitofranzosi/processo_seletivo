@@ -223,6 +223,23 @@ pelo efeito da ampla que não leu, na mesma `UNION` de `_registros_posteriores`;
 desfecho na ampla emite, no mesmo ato, as reservadas cuja única causa é esse efeito, como o
 acréscimo do Perfil já fazia (T-007); a que tem outra causa fica obsoleta, dita na ocupação.
 
+### T-017 — A Retificação da sequência (FR-8631), feita pela `225` em 26/12/2026
+
+**O campo é o da composição**: a mesma caixa de códigos, com a mesma leitura e a mesma escrita
+(`forms.sequencia_do_formulario` e `texto_da_sequencia`). Só aparece no Perfil que publicou a
+sequência. Os dois campos em branco a retiram do Edital.
+
+**A posição consumida é aviso, e não recusa**, como a FR-8631 manda: a vaga guarda a lista no próprio
+registro do acréscimo, e a Retificação não a move. O aviso sai na conferência e na homologação, e a
+ocupação passou a mostrar a posição consumida na lista em que a vaga está.
+
+**Não nasce por Retificação.** Uma sequência publicada depois da transcrita passaria por cima dela, e
+com ela da declaração de convocações feitas fora do sistema, que segura o acréscimo até a história ser
+registrada (FR-8626). A transcrição já atende quem não a publicou, e a FR-8631 diz "PODE".
+
+**A conferência voltou a impedir na Retificação** a sequência que nomeia linha fora do quadro. Era
+advertência só porque a sequência não se corrigia; agora se corrige no mesmo ato.
+
 ### T-014 — Orçamento de consulta
 
 Prévia e ato leem os acréscimos e as sequências do Perfil uma vez cada; o custo cresce com o número de

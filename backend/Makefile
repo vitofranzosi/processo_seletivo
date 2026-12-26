@@ -30,13 +30,13 @@ lint:
 	uv run ruff check .
 	uv run ruff format --check .
 
-test:
-	uv run pytest
+# O comando que qualquer um tenta primeiro é a suíte de verdade (225, FR-12708). Até ali ele rodava em
+# SQLite, em que parte dos casos falha em vez de ser pulada, e recebia quem chegava com dezenas de
+# erros que não são do produto. Esse modo continua em `uv run pytest`, sem variável nenhuma; as
+# contagens e as causas estão no `AGENTS.md`.
+test: test-pg
 
-# A suíte de verdade. O alvo `test` acima cai para SQLite, e nesse modo parte dos casos falha em vez
-# de ser pulada — as contagens medidas e as três causas estão no `AGENTS.md`, e em nenhum outro
-# lugar, porque este comentário as repetia e envelheceu. Aqui ela roda contra o PostgreSQL,
-# conectando com o superusuário porque criar o banco de teste é privilégio que a role de runtime
+# A suíte contra o PostgreSQL, conectando com o superusuário porque criar o banco de teste é privilégio que a role de runtime
 # não tem.
 # `DB_RUNTIME_USER` é o que precisa ser sobrescrito, e não `DB_USER`: as settings preferem o
 # primeiro, e mexer só no segundo não muda conexão nenhuma.

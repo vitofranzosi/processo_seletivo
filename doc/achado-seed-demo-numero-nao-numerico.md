@@ -1,5 +1,8 @@
 # O `seed_demo` promete degradar com `--numero` não numérico, e não degrada
 
+> **Resolvido em 26/12/2026, pela `225`:** o comando recusa, antes de gravar, o `--numero` que não tem
+> dois dígitos. É a primeira saída da tabela abaixo.
+
 **Data:** 2026-09-15
 **Origem:** revisão da `028`, que encontrou um `UnboundLocalError` no caminho não numérico e, ao
 cobri-lo com teste, descobriu que o caminho já não chegava lá.

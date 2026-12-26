@@ -128,7 +128,7 @@ def test_o_comprometido_nomeia_as_falhas_e_depois_as_criticas_sem_evidencia(ator
         ("evidencia-restauracao", pagina.SEM_EVIDENCIA),
     ]
     assert veredito["pesam"][0]["evidencia"] == FALHA_DO_DESPACHO[1]
-    assert veredito["operacionais"] == 23
+    assert veredito["operacionais"] == 24
 
 
 def test_cada_veredito_tem_o_titulo_dele_e_o_que_pesa(ator):
@@ -170,18 +170,18 @@ def test_sem_execucao_o_veredito_e_nao_comprovado_e_as_oito_capacidades_aparecem
 
 
 def test_nenhuma_verificacao_do_catalogo_e_omitida(ator):
-    """FR-12618: as 26, nem a que "não se aplica" fica de fora, e cada uma aparece uma vez só."""
+    """FR-12618: as 27, nem a que "não se aplica" fica de fora, e cada uma aparece uma vez só."""
     gravar_execucao({"rotina-eventos-de-conversao": nomes.NAO_SE_APLICA})
 
     dados = pagina.ler(ator)
 
     codigos = _codigos_da_pagina(dados)
     assert sorted(codigos) == sorted(v.codigo for v in catalogo.VERIFICACOES)
-    assert len(codigos) == len(set(codigos)) == 26
+    assert len(codigos) == len(set(codigos)) == 27
     assert [g["nome"] for g in dados["grupos"]] == [
         g for g in catalogo.GRUPOS if g != catalogo.G_INFRA
     ]
-    assert dados["contagem"] == "26 verificações: 25 operacionais e 1 que não se aplica."
+    assert dados["contagem"] == "27 verificações: 26 operacionais e 1 que não se aplica."
 
 
 def test_antes_da_primeira_completa_o_que_nunca_rodou_e_nao_verificado_e_pesa(ator):
@@ -193,7 +193,7 @@ def test_antes_da_primeira_completa_o_que_nunca_rodou_e_nao_verificado_e_pesa(at
     dados = pagina.ler(ator)
 
     por_codigo = {linha["codigo"]: linha for grupo in dados["grupos"] for linha in grupo["linhas"]}
-    assert len(_codigos_da_pagina(dados)) == 26
+    assert len(_codigos_da_pagina(dados)) == 27
     integridade = por_codigo["documentos-integridade"]
     assert integridade["situacao"] == nomes.NAO_VERIFICADO
     assert integridade["evidencia"] == leitura.NUNCA_EXECUTADA
@@ -340,7 +340,10 @@ def test_os_degraus_um_dois_e_cinco_sao_os_resultados_da_222_e_nao_se_repetem(at
     assert (lista[1]["situacao"], lista[1]["pede_acao"]) == (nomes.FALHA, True)
     assert lista[4]["evidencia"] == "Na última hora, 4 códigos pedidos."
     correio = next(g for g in dados["grupos"] if g["do_correio"])
-    assert [linha["codigo"] for linha in correio["linhas"]] == ["fila-dos-avisos"]
+    assert [linha["codigo"] for linha in correio["linhas"]] == [
+        "confirmacao-da-inscricao",
+        "fila-dos-avisos",
+    ]
 
 
 def test_os_degraus_tres_e_quatro_nao_mudam_o_veredito_e_a_falha_e_dita_junto_dele(

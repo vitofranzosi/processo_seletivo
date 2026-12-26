@@ -122,7 +122,7 @@ pendente, é o contrário — é o que a página existe para pedir, e fica abert
     {% include "interface/_escolha_da_autoridade.html" with escolha=escolha_da_autoridade campo="autoridade" rotulo="Autoridade signatária" ajuda="Nome, cargo e ato de nomeação ficam gravados no ato e impressos no documento." com_vazio=True %}
     <p class="campo largo"><label for="motivo-prorrogacao">Motivo <span class="obrigatorio" aria-hidden="true">*</span></label>
       <textarea id="motivo-prorrogacao" name="motivo" rows="2" required aria-required="true">{{ digitado.motivo|default:'' }}</textarea></p>
-    <p class="salvar"><button type="submit" class="botao perigoso"{% if not escolha_da_autoridade.opcoes %} disabled{% endif %}>Registrar prorrogação até {{ novo_termino|date:"d/m/Y" }}</button></p>
+    <p class="salvar"><button type="submit" class="botao"{% if not escolha_da_autoridade.opcoes %} disabled{% endif %}>Registrar prorrogação até {{ novo_termino|date:"d/m/Y" }}</button></p>
   </form>
 </section>
 {% endif %}

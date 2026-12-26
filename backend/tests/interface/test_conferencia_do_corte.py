@@ -93,9 +93,7 @@ def test_a_conferencia_mostra_a_faixa_e_o_que_acontece_depois(cliente_no_corte):
     assert re.search(r"<li>1º — ", pagina), "quem progride, com a posição"
     assert "O que acontece depois" in pagina
     assert "segue para a Etapa seguinte que o marco declara" in pagina
-    assert (
-        '<button type="submit" class="botao perigoso">Definir até onde se chama</button>' in pagina
-    )
+    assert '<button type="submit" class="botao">Definir até onde se chama</button>' in pagina
     assert "Cancelar e voltar" in pagina
 
 
@@ -222,7 +220,7 @@ def test_a_faixa_seguinte_passa_pela_conferencia(cliente_no_corte):  # noqa: F81
     assert "A faixa seguinte alcança 1 pessoa" in pagina
     assert "não revoga a faixa anterior" in pagina
     assert "Um indeferimento." in pagina
-    assert '<button type="submit" class="botao perigoso">Emitir a faixa seguinte</button>' in pagina
+    assert '<button type="submit" class="botao">Emitir a faixa seguinte</button>' in pagina
     assert _fotografia(client) == antes
 
     _confirmar(client, url, conferencia)

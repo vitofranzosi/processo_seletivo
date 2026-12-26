@@ -45,4 +45,5 @@ Console sem erro e sem violação da política de conteúdo.
 ## O que não foi verificado
 
 - Leitor de tela real (SC-1804) e a sessão com pessoas (SC-1805).
-- A jornada automatizada no navegador (T035), que é do polimento.
+- ~~A jornada automatizada no navegador (T035), que é do polimento.~~ Feita em 26/12/2026 pela `225`:
+  `test_quatro_escolhidos_um_recusado_e_o_arquivo_repetido`, a 375 px e no desktop.

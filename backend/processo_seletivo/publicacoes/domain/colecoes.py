@@ -348,7 +348,12 @@ def razao_da_recusa(forma):
 
 
 def _nao_retificaveis_por_elemento():
-    """Os campos não retificáveis de cada espécie de elemento, com a razão — lidos do contrato.
+    """Os campos que a troca do objeto inteiro não alcança, por espécie de elemento, com a razão.
+
+    O não retificável e o **estrutural** (225, FR-12732): o código do Perfil ou do marco é como o
+    restante do sistema o reconhece, e trocá-lo pelo objeto inteiro é a mesma troca que o
+    endereçamento direto recusa. O **derivado** fica fora: ele tem caminho legítimo de mudança, com
+    a fonte no mesmo ato (`FONTE_DO_DERIVADO`), e quem o confere é `apply_changes`.
 
     A chave é a forma do **elemento** que os contém (`""` para a raiz), e o caminho é relativo a
     ele, em segmentos: é a pergunta que a troca por objeto inteiro faz. Quem substitui a regra de
@@ -361,13 +366,14 @@ def _nao_retificaveis_por_elemento():
     por_elemento = {}
     for (colecao, caminho), decisao in mutabilidade.CONTRATO.items():
         if (
-            decisao.natureza is not mutabilidade.Natureza.NAO_RETIFICAVEL
+            decisao.natureza
+            not in (mutabilidade.Natureza.NAO_RETIFICAVEL, mutabilidade.Natureza.ESTRUTURAL)
             or colecao not in FORMA_DA_COLECAO
             or (colecao, caminho) in RECUSADOS_EM_OUTRO_LUGAR
         ):
             continue
         por_elemento.setdefault(FORMA_DA_COLECAO[colecao], []).append(
-            (tuple(caminho.split("/")), decisao.razao)
+            (tuple(caminho.split("/")), decisao.razao or RECUSA_POR_NATUREZA[decisao.natureza])
         )
     return {forma: tuple(campos) for forma, campos in por_elemento.items()}
 

@@ -3380,7 +3380,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
     <section id="cenarios-de-treinamento">
     <h2>Cenários de treinamento e homologação <span class="selo selo-impl">Implementado</span></h2>
     <p class="lead">
-      Vinte e cinco Processos fictícios, parados em etapas diferentes do certame, para a equipe treinar e homologar sem montar um Edital
+      Vinte e seis Processos fictícios, parados em etapas diferentes do certame, para a equipe treinar e homologar sem montar um Edital
       do zero a cada vez (134, cenários).
     </p>
     <p>
@@ -3395,7 +3395,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       <table>
         <thead><tr><th>Comando</th><th>O que faz</th></tr></thead>
         <tbody>
-          <tr><td><code>carregar_cenarios_de_treinamento</code></td><td>Acrescenta só os cenários que ainda não têm rodada em uso. A segunda carga não grava linha nenhuma. Aceita <code>--dry-run</code>, <code>--cenario</code> (repetível, C01 a C25), <code>--autoridade</code> e <code>--unidade</code>.</td></tr>
+          <tr><td><code>carregar_cenarios_de_treinamento</code></td><td>Acrescenta só os cenários que ainda não têm rodada em uso. A segunda carga não grava linha nenhuma. Aceita <code>--dry-run</code>, <code>--cenario</code> (repetível, C01 a C26), <code>--autoridade</code> e <code>--unidade</code>.</td></tr>
           <tr><td><code>listar_cenarios_de_treinamento</code></td><td>Só lê: o estado de cada cenário, a rodada em uso, o Processo e as rodadas substituídas.</td></tr>
           <tr><td><code>verificar_cenarios_de_treinamento</code></td><td>Só lê: diz se cada cenário está ausente, intacto, exercitado (com as diferenças), inconsistente ou em conflito, e avisa o prazo vencido.</td></tr>
           <tr><td><code>restaurar_cenario_de_treinamento</code></td><td>Um por vez, com <code>--cenario</code> e <code>--confirmar ‹código›</code>: cria a rodada seguinte no estado inicial e cancela a anterior. Nada se exclui; a rodada anterior fica em <em>Cancelados</em>.</td></tr>
@@ -3425,6 +3425,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
           <tr><td>C20</td><td>Agendamento da Etapa: Entrevista com vinte pessoas e a agenda vazia (27 dias)</td><td>C21</td><td>Sorteio impedido pela data da extração, que uma Retificação antecipou para o dia do encerramento das inscrições: a presidência vê <em>Congelar a relação</em> em <em>Impedidas</em> de Minhas atividades (196, #645)</td></tr>
           <tr><td>C22</td><td>Resultado da verificação da autodeclaração a publicar: o Publicador vê o preliminar em <em>Requerem sua ação</em> (196, #645)</td><td>C23</td><td>Resultado da verificação no prazo de recurso: o Publicador vê o definitivo em <em>Aguardando prazo</em>, <em>disponível em</em> o fim do prazo (196, #645)</td></tr>
           <tr><td>C24</td><td>Convocação com entrega pessoal: uma pessoa sem registro, uma com tudo recebido e uma com um documento a levar de novo (217, 30 dias)</td><td>C25</td><td>Convocação sem nada a fazer: três convocados que não enviam nem levam nada (217, 30 dias)</td></tr>
+          <tr><td>C26</td><td>Requerimento de Matrícula, da convocação ao setor: uma pessoa já no setor, uma com documento a trocar e uma que nada enviou (225, 30 dias)</td><td></td><td></td></tr>
         </tbody>
       </table>
     </div>
@@ -3476,7 +3477,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
         “quem mais exerceu o papel”.</li>
       <li><strong>Propriedade.</strong> O que é do gerador se prova pelo manifesto e pela trilha, e não pelo prefixo do código: um
         Processo com código reservado e sem manifesto é <em>conflito</em>, e não é tocado.</li>
-      <li><strong>Datas.</strong> Contam do instante da geração, e por isso o C01, o C02, o C08, o C11, o C12, o C13, o C24 e o C25 têm validade — e, depois, o C18 e o C19 (7 dias) e o C20 (27 dias, porque a
+      <li><strong>Datas.</strong> Contam do instante da geração, e por isso o C01, o C02, o C08, o C11, o C12, o C13, o C24, o C25 e o C26 têm validade — e, depois, o C18 e o C19 (7 dias) e o C20 (27 dias, porque a
         Entrevista começa na primeira segunda-feira depois do 27º dia) —, e o verificador avisa quando venceu.</li>
       <li><strong>O que muda no banco:</strong> uma tabela, <code>treinamento_cenariodetreinamento</code>, o manifesto, que
         <strong>não é append-only</strong> (a restauração marca a anterior como substituída) e não conta no “N de M” da
@@ -16375,7 +16376,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
     <h3 id="diagnostico-do-ambiente">O diagnóstico do ambiente: o que o GPS consegue provar sobre o lugar onde roda (222 e 224) <span class="selo selo-parc">Parcial</span></h3>
     <p class="miudo">Specs 222 (o núcleo) e 224 (a página), mergeadas em 25/12/2026 (#737), com três migrations. Da <a href="https://github.com/vitofranzosi/processo_seletivo/blob/main/doc/auditoria-prontidao-para-producao-2026-12-24.md">auditoria de prontidão para produção</a>, de 24/12, que mostrou o GPS respondendo <em>pronto</em> com o correio e o diretório institucional fora do ar.</p>
     <p>
-      São <strong>vinte e seis verificações, todas só de leitura para o certame</strong>: nenhuma cria, altera ou exclui dado de Edital, e
+      São <strong>vinte e sete verificações, todas só de leitura para o certame</strong>: nenhuma cria, altera ou exclui dado de Edital, e
       nenhuma escreve a candidato. Elas viram um <strong>veredito</strong> e a situação de <strong>oito capacidades</strong> do GPS, da
       inscrição à recuperação de dados.
     </p>

@@ -122,7 +122,7 @@ def test_os_niveis_do_edital_tem_uma_fonte_so():
 # `conceitos.CONCEITOS` por `{% nome_do_ato %}`, e a mensagem de convocação, o nome do canal.
 BOTOES = {
     "ordenacao.html": [("botao", "Conferir antes de classificar")],
-    "ordenacao_confirmar.html": [("botao perigoso", '{% nome_do_ato "ordem" %}')],
+    "ordenacao_confirmar.html": [("botao", '{% nome_do_ato "ordem" %}')],
     "ato_ordenacao.html": [],
     # A `142` mudou a tela do sorteio de propósito: os rótulos dizem a tarefa ("Fixar os N
     # participantes desta lista", e o nome no GPS ao lado), e observar perde peso enquanto há
@@ -255,11 +255,13 @@ def test_nenhuma_acao_que_nao_se_desfaz_ganhou_peso():
     # secundário enquanto fixar é a tarefa de agora — perdem peso, e não ganham.
     # A `216` tirou da tela o botão que abria a conferência do lote (é link) e deu ao registro do
     # lote o desenho de perigo, que ele não tinha; "Filtrar" e "Atualizar o texto" não são ato.
+    # A `225` (FR-12766) deixou o vermelho só para o que retira, cancela ou encerra: classificar,
+    # que faz o certame avançar, passou ao desenho comum.
     assert desenhos == {
-        "botao": 21,
+        "botao": 22,
         "botao{% if fixar_por_fazer %} secundario{% endif %}": 1,
         "botao{% if fixar_e_a_vez %} secundario{% endif %}": 1,
-        "botao perigoso": 3,
+        "botao perigoso": 2,
         "acao": 4,
     }
 
@@ -342,7 +344,7 @@ def test_na_conferencia_da_emissao_o_marco_volta_ao_recorte(client, seletor_liga
     destino = reverse("interface:ordenacao", args=[certame.id, MARCO])
     confere(corpo, certame, f'<a href="{destino}?lista={MODALIDADE_PPI}">', atual="Conferir")
     assert "<h1>Confira antes de classificar a lista</h1>" in corpo
-    assert '<button type="submit" class="botao perigoso">Classificar a lista</button>' in corpo
+    assert '<button type="submit" class="botao">Classificar a lista</button>' in corpo
     assert "Cancelar e voltar" in conteudo(corpo)
 
 

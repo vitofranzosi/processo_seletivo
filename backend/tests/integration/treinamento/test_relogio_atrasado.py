@@ -107,8 +107,9 @@ def test_o_catalogo_inteiro_monta_atrasado_menos_o_que_venceria(treinamento):
     # Vinte desde a CEN-1 (196): o C21 não tem prazo que corra — o impedimento dura até alguém
     # retificar —, e o C22 e o C23 valem 1 e 4 dias, e nasceriam vencidos.
     # Vinte e dois desde a `217`: o C24 e o C25 valem os trinta dias da convocação deles.
-    assert saida.count("CRIADO") == 22, saida
+    # Vinte e três com o C26 (225), pela mesma razão.
+    assert saida.count("CRIADO") == 23, saida
     assert saida.count("FALHOU") == 3, saida
     for codigo in ("C08", "C22", "C23"):
         assert f"{codigo}  FALHOU" in saida, saida
-    assert verificar().count("INTACTO") == 22
+    assert verificar().count("INTACTO") == 23
