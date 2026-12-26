@@ -1630,6 +1630,23 @@ def situacoes_da_convocacao(f):
                 contagem=renuncias,
             )
         )
+    a_rever = f.get("a_rever") or 0
+    if a_rever:
+        # **Antes de chamar a próxima** (212, FR-11620): é a vaga que pode ter saído de quem tinha
+        # respondido, e cada chamada feita depois torna o conserto mais difícil.
+        providencias.append(
+            _c(
+                PENDENTE,
+                natureza=CONVOCACAO,
+                ato="Rever 1 não atendimento de quem enviou algo"
+                if a_rever == 1
+                else f"Rever {a_rever} não atendimentos de quem enviou algo",
+                responsavel=CONDUZ,
+                razao="antes do registro, o sistema já tinha recebido resposta",
+                url=_relacao(f, "a_rever"),
+                contagem=a_rever,
+            )
+        )
     avisos_que_nao_sairam = f.get("avisos_que_nao_sairam") or 0
     if avisos_que_nao_sairam:
         # **Só na falha** (214, FR-11844): a pessoa pode não saber que foi convocada.
@@ -1893,6 +1910,11 @@ def situacoes_da_convocacao(f):
         return _c(NAO_SE_APLICA, natureza=CONVOCACAO, nota="nenhuma vaga a ocupar"), []
     desfechadas = f.get("desfechadas") or 0
     nota = f"{desfechadas} de {convocadas} com desfecho" if convocadas else ""
+    a_mais = f.get("a_mais") or 0
+    if a_mais:
+        # Nada falta fazer aqui, e a conta não fecha (212, FR-11613): dizê-lo é o que impede a
+        # célula de parecer resolvida.
+        nota += f"; {_n(a_mais, 'pessoa', 'pessoas')} a mais do que as vagas"
     return (
         _c(
             FEITO,
@@ -3372,6 +3394,7 @@ class _Leitor:
                 for chave, (_, endereco) in destinos.items()
             },
             "aguardando_documentos": documentos["aguardando"],
+            "a_mais": leitura.get("aMais") or 0,
             "convocadas": leitura.get("convocadas") or 0,
             "desfechadas": leitura.get("respondidas") or 0,
             "url": url,
@@ -3413,6 +3436,7 @@ class _Leitor:
             "individuais",
             "renuncias",
             "avisos_que_nao_sairam",
+            "a_rever",
         )
         if not sem_chamada or any(fatos.get(chave) for chave in antes):
             return None
@@ -3446,6 +3470,7 @@ class _Leitor:
             "decidir": quadro.Consulta(passos=(atendimento.PRONTA,)),
             "individuais": quadro.Consulta(passos=(atendimento.DECIDIR,)),
             "vencidos": quadro.Consulta(grupo=atendimento.SEM_ENVIO),
+            "a_rever": quadro.Consulta(passos=(atendimento.REVER,)),
             "em_curso": quadro.Consulta(grupo=atendimento.EM_CURSO),
         }
         saida = {}

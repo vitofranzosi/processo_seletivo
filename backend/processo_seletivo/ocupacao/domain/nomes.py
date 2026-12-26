@@ -94,7 +94,11 @@ CAUSA_DECLARACAO_POSTERIOR = "declaracao_posterior"
 # desfechos da `019` reduzem a contagem e nenhum a recompõe — a suplente que aceita nunca entraria.
 EFEITO_EXCLUSAO = "EXCLUSAO"
 EFEITO_INCLUSAO = "INCLUSAO"
-ESPECIES_DE_EFEITO = (EFEITO_EXCLUSAO, EFEITO_INCLUSAO)
+# **A negação, e não o efeito contrário** (212, D-003): o ato que originou um efeito foi tornado sem
+# efeito. Gravar a inclusão no lugar contaria o suplente que nunca aceitou; negar devolve cada um ao
+# que era.
+EFEITO_NEGACAO = "NEGACAO"
+ESPECIES_DE_EFEITO = (EFEITO_EXCLUSAO, EFEITO_INCLUSAO, EFEITO_NEGACAO)
 
 # --- Até onde o efeito alcança (208, D-002) -----------------------------------------------------
 # **`RECORTE` é o de sempre, e o de toda linha gravada antes da `208`**: o efeito vale na lista em

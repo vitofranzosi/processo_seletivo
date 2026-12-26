@@ -43,6 +43,9 @@ frase neutra é a mesma do acompanhamento, e vem da mesma constante (063, FR-118
 
 {% else %}
 {% if renuncia.sem_efeito %}{% include "portal/_renuncia_sem_efeito.html" %}{% endif %}
+{% comment %} Antes da chamada (212, FR-11622): quem leu que não atendeu precisa ler primeiro que isso mudou. {% endcomment %}
+{% if revisao %}<div class="aviso" role="status"><p>{{ revisao.frase }}</p>
+<details><summary>{{ revisao.rotulo }}</summary><p>{{ revisao.motivo }}</p></details></div>{% endif %}
 {% comment %}
 **Uma estrutura so, com ou sem documento** (214, FR-11800): a chamada, onde a pessoa esta, os documentos
 quando houver, os dados do ato, a desistencia e a volta. Eram duas, e a sem documento nao dizia o que

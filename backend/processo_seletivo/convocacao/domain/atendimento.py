@@ -41,6 +41,8 @@ PENDENCIA = "pendencia"
 DOCUMENTOS = "documentos"
 REQUERIMENTO = "requerimento"
 RESPOSTA = "resposta"
+#: O não atendimento de quem consta ter respondido, que ninguém releu (212, FR-11620).
+REVER = "rever"
 DECIDIDO = "decidida"
 
 PASSOS = (
@@ -56,6 +58,7 @@ PASSOS = (
     DOCUMENTOS,
     REQUERIMENTO,
     RESPOSTA,
+    REVER,
     DECIDIDO,
 )
 #: O que a comissão pode fazer já, com o prazo ainda correndo (FR-12104).
@@ -101,6 +104,8 @@ def classificar(linha):
         # Antes do desfecho: quem renunciou depois do aceite tem os dois, e falta registrar (208).
         return _de(INDIVIDUAL, RENUNCIA)
     if linha["desfecho"] is not None:
+        if linha.get("a_rever"):
+            return Atendimento(DECIDIDA, REVER, frozenset({REVER, DECIDIDO}))
         return _de(DECIDIDA, DECIDIDO)
     trabalho = _trabalho(linha)
     if linha["estado"] == nomes.CONVOCADO_PRAZO_NAO_INICIADO:
@@ -164,6 +169,7 @@ __all__ = [
     "RENUNCIA",
     "REQUERIMENTO",
     "RESPOSTA",
+    "REVER",
     "SEM_ENVIO",
     "TRABALHO_DA_COMISSAO",
     "Atendimento",

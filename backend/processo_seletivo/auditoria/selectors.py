@@ -254,6 +254,7 @@ def _atos_da_conducao(edital):
         DesfechoDaConvocacao,
         RenunciaAVaga,
         RenunciaSemEfeito,
+        RevisaoDoNaoAtendimento,
     )
     from processo_seletivo.divulgacao.models import InicioDaValidade, ProrrogacaoDaValidade
     from processo_seletivo.formalizacao.models import DesignacaoParaFormalizacao
@@ -332,6 +333,10 @@ def _atos_da_conducao(edital):
             # próprio ato. O registro da comissão já vem acima, pelo desfecho. Na mesma união.
             RenunciaAVaga.objects.filter(inscricao__edital=edital).values_list("id", flat=True),
             RenunciaSemEfeito.objects.filter(renuncia__inscricao__edital=edital).values_list(
+                "id", flat=True
+            ),
+            # A revisão do não atendimento (212, FR-11606), sob ela mesma. Na mesma união.
+            RevisaoDoNaoAtendimento.objects.filter(desfecho__convocacao__edital=edital).values_list(
                 "id", flat=True
             ),
         ),

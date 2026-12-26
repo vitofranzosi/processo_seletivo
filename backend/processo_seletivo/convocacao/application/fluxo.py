@@ -28,6 +28,7 @@ do gesto: repetir a confirmação completa os envios que não começaram e não 
 from zoneinfo import ZoneInfo
 
 from django.conf import settings
+from django.db.models import Exists, OuterRef
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 
@@ -70,7 +71,11 @@ from processo_seletivo.convocacao.domain import (
 from processo_seletivo.convocacao.domain import especie as especie_da_posicao
 from processo_seletivo.convocacao.domain import orientacao as da_orientacao
 from processo_seletivo.convocacao.domain.prazo_apresentado import apresentar, curto, tempo_ate
-from processo_seletivo.convocacao.models import Convocacao
+from processo_seletivo.convocacao.models import (
+    Convocacao,
+    DesfechoDaConvocacao,
+    RevisaoDoNaoAtendimento,
+)
 from processo_seletivo.editais.domain.recortes import recortes_do_perfil, rotulo_do_recorte
 from processo_seletivo.ocupacao.domain.apuracao import chave_da_inscricao
 from processo_seletivo.processos.domain.finalizacao import ensure_processo_accepts_changes
@@ -1552,12 +1557,15 @@ def _travar_as_inscricoes(edital, *, perfil_id, marco_id, lista_id):
     """
     from processo_seletivo.inscricoes.models import Inscricao
 
+    vigentes = DesfechoDaConvocacao.objects.filter(
+        convocacao=OuterRef("pk"), sucessores__isnull=True
+    ).exclude(revisoes__decisao=RevisaoDoNaoAtendimento.Decisao.SEM_EFEITO)
     chamadas = Convocacao.objects.filter(
+        ~Exists(vigentes),
         edital=edital,
         perfil_id=identificador(perfil_id),
         marco_id=identificador(marco_id),
         lista_id=identificador(lista_id) if lista_id else None,
-        desfechos__isnull=True,
     ).values("inscricao_id")
     list(
         Inscricao.objects.select_for_update()

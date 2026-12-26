@@ -209,6 +209,12 @@ CIENCIA_DA_PASSAGEM_OBRIGATORIA = "ciencia_da_passagem_obrigatoria"
 CHAMADA_EM_OUTRO_RECORTE = "chamada_em_outro_recorte"
 ACEITE_EM_OUTRA_LISTA = "aceite_em_outra_lista"
 
+# --- A revisão do não atendimento (212) ---------------------------------------------------------
+REVISAO_SO_DO_NAO_ATENDIMENTO = "revisao_so_do_nao_atendimento"
+NAO_ATENDIMENTO_JA_REVISTO = "nao_atendimento_ja_revisto"
+NAO_ATENDIMENTO_SUPERADO = "nao_atendimento_superado"
+CIENCIA_DA_VAGA_OBRIGATORIA = "ciencia_da_vaga_obrigatoria"
+
 # --- A renúncia da própria pessoa (208) ---------------------------------------------------------
 RENUNCIA_NAO_ADMITIDA = "renuncia_nao_admitida"
 RENUNCIA_SITUACAO_MUDOU = "renuncia_situacao_mudou"

@@ -205,7 +205,9 @@ def test_as_tabelas_append_only_anteriores_continuam_todas():
     )
     # E a 214, a orientação de atendimento da convocação, depois das da 210.
     da_214 = ("convocacao_orientacaodeatendimento",)
-    assert TABELAS_APPEND_ONLY[-41:] == (
+    # E a 212, a revisão do não atendimento, depois da da 214.
+    da_212 = ("convocacao_revisaodonaoatendimento",)
+    assert TABELAS_APPEND_ONLY[-42:] == (
         novas
         + da_107
         + da_115
@@ -222,6 +224,7 @@ def test_as_tabelas_append_only_anteriores_continuam_todas():
         + da_208
         + da_210
         + da_214
+        + da_212
     )
     # A 190 acrescentou o ato de cancelamento junto das outras tabelas da inscrição, e não no fim:
     # a contagem sobe, e a fatia acima não muda.
@@ -229,5 +232,5 @@ def test_as_tabelas_append_only_anteriores_continuam_todas():
     # A 194 fez o mesmo com a suspensão e a retomada das inscrições.
     assert "inscricoes_suspensaodasinscricoes" in TABELAS_APPEND_ONLY
     assert "inscricoes_retomadadasinscricoes" in TABELAS_APPEND_ONLY
-    assert len(TABELAS_APPEND_ONLY) == 98
-    assert len(set(TABELAS_APPEND_ONLY)) == 98
+    assert len(TABELAS_APPEND_ONLY) == 99
+    assert len(set(TABELAS_APPEND_ONLY)) == 99

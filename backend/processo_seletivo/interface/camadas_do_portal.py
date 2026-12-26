@@ -72,6 +72,16 @@ def da_renuncia(renuncia, fundamento):
     return [(LE_PRIMEIRO, frase), _do_registro(composto)]
 
 
+def da_revisao(desfecho, motivo):
+    """As da revisão do não atendimento, como a página da convocação as mostra (212, FR-11622)."""
+    frase = frases.frase_da_revisao(
+        registrado_em=desfecho.registrado_em,
+        revisto_em=timezone.now(),
+        reabriu=desfecho.desfecho_anterior_id is None,
+    )
+    return [(LE_PRIMEIRO, frase), (_recolhido(frases.MOTIVO_DA_REVISAO), motivo)]
+
+
 def da_convocacao(convocacao_id, conteudo, fundamento):
     """As da convocação corrigida: por que a pessoa foi chamada, e o fundamento (FR-6442)."""
     convocacao = Convocacao.objects.get(id=convocacao_id)

@@ -39,6 +39,8 @@ def desfechos_sem_lastro():
             especie__in=(nomes.NAO_ATENDIMENTO, *nomes.DESFECHOS_QUE_INCLUEM),
             # Só o vigente: o que alguém já sucedeu, com motivo, está resolvido.
             sucessores__isnull=True,
+            # O que a comissão já releu, para tirar o efeito ou para manter, também (212).
+            revisoes__isnull=True,
         )
         # Processo encerrado não recebe mais ato nenhum: o caso não é trabalho.
         .exclude(convocacao__edital__processo__status__in=PROCESSO_FINAL)

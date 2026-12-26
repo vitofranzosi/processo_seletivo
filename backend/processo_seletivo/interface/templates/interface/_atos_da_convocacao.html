@@ -80,6 +80,7 @@ formulários, e a fotografia em `tests/interface/test_atos_da_chamada.py` prova 
   </details>
 
   {% if linha.renuncia and pode_emitir %}{% include "interface/_renuncia_da_chamada.html" with n=n %}{% endif %}
+  {% if revisao %}{% include "interface/_revisao_do_nao_atendimento.html" %}{% endif %}
   {% if pode_emitir and not linha.desfecho and not linha.renuncia %}
 
   {% comment %}

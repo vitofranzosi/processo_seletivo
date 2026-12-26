@@ -40,6 +40,7 @@ CAMPO = {
     "desfecho": "fundamento",
     "indeferimento": "fundamento",
     "renuncia_sem_efeito": "motivo",
+    "nao_atendimento_sem_efeito": "motivo",
 }
 ROTULO_DO_CAMPO = {
     "fundamento": "Fundamento",
@@ -61,6 +62,8 @@ _FORA = {
     "outros_canais",
     # E a de quem indefere com o prazo da pessoa em curso (152, FR-5803).
     "ciencia_do_prazo",
+    # E a de quem revê o não atendimento com a vaga já dada a outra pessoa (212, FR-11613).
+    "ciencia_da_vaga",
     # O pedido do aviso (156, FR-6430) volta como caixa, com a marca que tinha: como campo oculto,
     # desmarcá-la na conferência não adiantaria.
     "avisar",

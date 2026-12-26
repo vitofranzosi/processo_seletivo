@@ -25,6 +25,7 @@ from processo_seletivo.convocacao.models import (
     RegistroDeChamadaExterna,
     RenunciaAVaga,
     RenunciaSemEfeito,
+    RevisaoDoNaoAtendimento,
 )
 from processo_seletivo.seguranca.papeis import TABELAS_APPEND_ONLY, comandos_de_privilegios
 
@@ -40,6 +41,7 @@ TABELAS = (
     ("convocacao_registrodechamadaexterna", RegistroDeChamadaExterna),
     ("convocacao_renunciaavaga", RenunciaAVaga),
     ("convocacao_renunciasemefeito", RenunciaSemEfeito),
+    ("convocacao_revisaodonaoatendimento", RevisaoDoNaoAtendimento),
 )
 
 
@@ -133,4 +135,6 @@ class TestVigenciaNaoEColuna:
             # A vaga de que se abre mão é a do curso, e não uma vaga numerada.
             "RenunciaAVaga",
             "RenunciaSemEfeito",
+            # A revisão do não atendimento (212): o que a comissão concluiu ao reler o registro.
+            "RevisaoDoNaoAtendimento",
         }

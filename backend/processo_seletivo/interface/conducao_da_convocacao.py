@@ -150,6 +150,22 @@ def passo_da_chamada(
     return Passo(AGUARDANDO_RESPOSTA, frase, "espera")
 
 
+#: O que constava da pessoa quando o não atendimento foi registrado (212, US1).
+_CONSTAVA = {
+    respostas.ENVIOU: "a pessoa já tinha enviado algo do que foi pedido",
+    respostas.ATENDIDA: "a pessoa já tinha atendido a tudo o que foi pedido",
+    respostas.NA_COMISSAO: "o que havia da pessoa esperava a conferência da comissão",
+    respostas.NADA_A_ATENDER: "a convocação dizia que a pessoa não precisava fazer nada",
+    respostas.SEM_RESPOSTA: "o sistema não tinha recebido nada desta pessoa",
+}
+
+
+def o_que_constava(resposta):
+    return _CONSTAVA.get(
+        resposta.situacao, "o sistema não tinha como saber se a pessoa atendeu por outro meio"
+    )
+
+
 def retificadas_depois(linhas, versao):
     """`{"local": linhas, "forma": linhas}` das chamadas em aberto que o Edital vigente já não diz
     igual, ou `None` (217, FR-12038).
@@ -555,6 +571,7 @@ RELACOES = {
     "aguardando_documentos": Consulta(passos=(atendimento.DOCUMENTOS,)),
     "prontas": Consulta(passos=(atendimento.PRONTA,)),
     "com_desfecho": Consulta(grupo=atendimento.DECIDIDA),
+    "a_rever": Consulta(passos=(atendimento.REVER,)),
 }
 
 
@@ -739,6 +756,20 @@ def indice(
                     url=url,
                 )
             )
+    a_rever, url = relacao("a_rever")
+    if a_rever:
+        perguntas.append(
+            Pergunta(
+                "a_rever",
+                len(a_rever),
+                "não atendimento a rever: a pessoa tinha enviado algo"
+                if len(a_rever) == 1
+                else "não atendimentos a rever: as pessoas tinham enviado algo",
+                trabalho=pode_emitir,
+                ato=True,
+                url=url,
+            )
+        )
     desfechadas, url = relacao("com_desfecho")
     aptas = sum(1 for x in desfechadas if x.get("apto"))
     perguntas.append(

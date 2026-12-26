@@ -52,18 +52,30 @@ def vigentes(convocacoes):
 
 
 def desfecho_de(convocacao):
-    """O desfecho **vigente** da convocação, ou `None` — o que ninguém sucedeu.
+    """O desfecho **vigente** da convocação, ou `None` — o que ninguém sucedeu nem negou.
 
     **Vigente, e não "o único"**: um fato posterior sucede o desfecho sem apagá-lo, e é assim que o
     cancelamento por inércia alcança quem havia aceitado (`US5`). A `FR-273` continua valendo — há
     no máximo um vigente —, e a cadeia inteira continua legível no histórico.
+
+    **O não atendimento tornado sem efeito não vale** (212, FR-11603): volta a valer o que ele havia
+    sucedido, ou nada, e então a chamada está em aberto de novo.
     """
+    atual = ultimo_registrado(convocacao)
+    if atual is None or not atual.sem_efeito:
+        return atual
+    por_id = {d.id: d for d in convocacao.desfechos.all()}
+    while atual is not None and atual.sem_efeito:
+        atual = por_id.get(atual.desfecho_anterior_id)
+    return atual
+
+
+def ultimo_registrado(convocacao):
+    """A ponta da cadeia de desfechos, valha ela ou não: é a ela que o próximo sucede (212)."""
     desfechos = list(convocacao.desfechos.all())
-    if not desfechos:
-        return None
     sucedidos = {d.desfecho_anterior_id for d in desfechos if d.desfecho_anterior_id}
-    vigentes_do_ato = [d for d in desfechos if d.id not in sucedidos]
-    return max(vigentes_do_ato, key=lambda d: d.registrado_em) if vigentes_do_ato else None
+    pontas = [d for d in desfechos if d.id not in sucedidos]
+    return max(pontas, key=lambda d: d.registrado_em) if pontas else None
 
 
 def chamada_em_aberto(inscricao):
@@ -418,6 +430,9 @@ def contexto_do_recorte(*, edital, perfil_id, marco_id, lista_id=None, at=None):
         "alcancados": alcancados,
         "titulares": titulares,
         "ocupando": ocupando,
+        # Para refazer a conta sem um efeito: a prévia da revisão (212) pergunta quem ocuparia.
+        "habilitadas": habilitadas,
+        "efeitos": efeitos,
         "convocacoes": convocacoes,
         "emAberto": em_aberto,
         "servidos": servidos,
@@ -448,6 +463,27 @@ def contexto_do_recorte(*, edital, perfil_id, marco_id, lista_id=None, at=None):
             reabilitados=reabilitados,
         ),
     }
+
+
+def pessoas_a_mais(contexto):
+    """Quantas pessoas ocupam vaga, ou têm chamada em aberto, além das vagas do recorte (212).
+
+    **É o que "0 a ocupar" não diz.** A apuração para de contar no teto, e a chamada em aberto nem
+    entra nela: depois da revisão, duas pessoas podem estar para a mesma vaga com o recorte dizendo
+    que nada falta.
+    """
+    apuracao = contexto["apuracao"]
+    if apuracao is None:
+        return 0
+    pessoas = contexto["ocupando"] | {
+        calculo.chave_da_inscricao(inscricao) for inscricao in contexto["emAberto"]
+    }
+    return max(len(pessoas) - vagas_a_preencher(apuracao), 0)
+
+
+def vagas_a_preencher(apuracao):
+    """As vagas do recorte menos as declaradas não preenchidas, que ninguém pode ocupar."""
+    return apuracao.efetivas - apuracao.nao_preenchidas
 
 
 def reabilitados_por_deferimento(*, edital, etapa_id):
@@ -767,6 +803,8 @@ def leitura_do_recorte(*, edital, perfil_id, marco_id, lista_id=None, at=None):
         },
         "respondidas": sum(1 for linha in linhas if linha["desfecho"] is not None),
         "esgotou": fila.esgotou(contexto["fila"]),
+        # Quem ocupa e quem tem chamada em aberto, além das vagas (212, FR-11613).
+        "aMais": pessoas_a_mais(contexto),
     }
 
 

@@ -35,6 +35,8 @@ ROTULOS_DAS_OPERACOES = {
     # O registro da renúncia é um desfecho, e conta como desfecho (208).
     "CONVOCACAO_RENUNCIAR": "renúncia à vaga pelo portal",
     "CONVOCACAO_RENUNCIA_SEM_EFEITO": "renúncia à vaga tornada sem efeito",
+    "CONVOCACAO_NAO_ATENDIMENTO_SEM_EFEITO": "não atendimento tornado sem efeito",
+    "CONVOCACAO_NAO_ATENDIMENTO_CONFIRMADO": "não atendimento relido e mantido",
     "OCUPACAO_APURAR": "nova apuração das vagas",
     "RESULTADO_PUBLICAR": "publicação de resultado",
     "CLASSIFICACAO_EMITIR": "nova ordem de classificação",

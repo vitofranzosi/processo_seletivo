@@ -272,6 +272,9 @@ TABELAS_APPEND_ONLY = (
     # Como a pessoa convocada atende por outro meio (214, FR-11874): é o que ela leu para cumprir o
     # prazo. Reescrita, a página passaria a dizer outro lugar a quem já foi ao primeiro.
     "convocacao_orientacaodeatendimento",
+    # A revisão do não atendimento (212): por que um registro que tirou a vaga de alguém deixou de
+    # valer, ou por que ficou. Reescrevê-la mudaria quem decidiu isso.
+    "convocacao_revisaodonaoatendimento",
 )
 
 # A reserva da 186 é efêmera e precisa de DELETE para a limpeza, mas nunca de UPDATE. Ela não entra

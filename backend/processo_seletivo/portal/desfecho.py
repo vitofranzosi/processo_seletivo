@@ -24,6 +24,7 @@ from processo_seletivo.convocacao.domain import nomes
 #: Os rótulos sob os quais o fundamento fica recolhido (FR-6400): o do desfecho e o da convocação.
 FUNDAMENTO_DO_REGISTRO = "Fundamento do registro"
 FUNDAMENTO_DA_CONVOCACAO = "Fundamento da convocação"
+MOTIVO_DA_REVISAO = "Motivo da revisão"
 
 ENCERRADA = "Esta convocação está encerrada para você."
 NAO_E_MATRICULA = "Este registro não é matrícula, bolsa nem contrato."
@@ -76,6 +77,23 @@ def frase_do_desfecho(especie, *, registrado_em, fim_do_prazo=None, atestado="")
             "encerrada para você; o que acontece depois é o que o Edital diz."
         )
     return ""
+
+
+def frase_da_revisao(*, registrado_em, revisto_em, reabriu=True):
+    """O não atendimento que deixou de valer, e o que acontece agora (212, FR-11622, UX-3202).
+
+    **Sem promessa**: a vaga pode já ter sido oferecida a outra pessoa, e o que o ato faz é devolver
+    a decisão à comissão.
+    """
+    agora = (
+        "A comissão vai analisar a sua convocação e registrar o resultado."
+        if reabriu
+        else "Volta a valer o resultado que a comissão tinha registrado antes dele."
+    )
+    return (
+        f"O registro de que você não atendeu a esta convocação, de {_data(registrado_em)}, foi "
+        f"tornado sem efeito em {_data(revisto_em)}. {agora}"
+    )
 
 
 def frase_da_convocacao(especie, *, lista=""):
@@ -133,9 +151,11 @@ __all__ = [
     "FATO_ATESTADO",
     "FUNDAMENTO_DA_CONVOCACAO",
     "FUNDAMENTO_DO_REGISTRO",
+    "MOTIVO_DA_REVISAO",
     "NAO_E_MATRICULA",
     "do_desfecho",
     "frase_da_convocacao",
+    "frase_da_revisao",
     "frase_do_desfecho",
     "fundamento_do_registro",
 ]

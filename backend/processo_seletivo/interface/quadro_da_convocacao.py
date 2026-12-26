@@ -179,7 +179,7 @@ class Consulta:
 
 
 #: Todas as convocações sem desfecho, em qualquer grupo.
-EM_ABERTO = Consulta(passos=tuple(passo for passo in a.PASSOS if passo != a.DECIDIDO))
+EM_ABERTO = Consulta(passos=tuple(p for p in a.PASSOS if p not in (a.DECIDIDO, a.REVER)))
 
 
 #: A situação do prazo, nas palavras da razão da vaga (FR-12154). O que não está aqui corre.
@@ -467,6 +467,7 @@ _ROTULO_DO_PASSO = {
     a.DOCUMENTOS: "Aguardando documentos",
     a.REQUERIMENTO: "Aguardando o Requerimento",
     a.RESPOSTA: "Aguardando a resposta",
+    a.REVER: "Rever o não atendimento",
     a.DECIDIDO: "Com desfecho",
 }
 _GRUPO = {
@@ -707,6 +708,8 @@ def acao(linha, *, pode_emitir, confere, da_pessoa, dos_documentos):
         return ver
     if passo == a.PRONTA:
         return {**ver, "rotulo": "Registrar desfecho", "faz": True}
+    if passo == a.REVER:
+        return {**ver, "rotulo": "Rever", "faz": True}
     if passo == a.RENUNCIA:
         return {**ver, "rotulo": "Registrar a renúncia", "faz": True}
     if passo == a.NADA_A_FAZER:

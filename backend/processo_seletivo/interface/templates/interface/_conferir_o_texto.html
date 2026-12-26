@@ -20,6 +20,9 @@ nova — o resumo assinado não confere.
     <dt>Pessoa</dt><dd><strong>{{ conferencia.quem.nome }}</strong> · {{ conferencia.quem.protocolo }}</dd>
     {% if conferencia.quem.prazo %}<dt>Prazo dela</dt><dd>{{ conferencia.quem.prazo }}</dd>{% endif %}
     {% if conferencia.quem.efeito %}<dt>O que muda</dt><dd>{{ conferencia.quem.efeito }}</dd>{% endif %}
+    {% comment %} As duas pessoas na mesma tela, e quantas vagas há para elas (212, FR-11612, UX-3201). {% endcomment %}
+    {% if conferencia.quem.chamadas_depois %}<dt>Chamada para esta lista depois</dt><dd>{{ conferencia.quem.chamadas_depois|linebreaksbr }}</dd>
+    <dt>As vagas desta lista</dt><dd>{{ conferencia.quem.vagas }}</dd>{% endif %}
   </dl>
   {% endif %}
   <p>Antes de confirmar, veja o texto como o candidato o verá no portal. <strong>Este texto será mostrado a {{ conferencia.pessoas }} {{ conferencia.pessoas|plural:"pessoa,pessoas" }}.</strong></p>

@@ -154,6 +154,11 @@ class ApuracaoDeOcupacao(models.Model):
         """
         return max(self.efetivas - self.ocupadas - (self.nao_preenchidas or 0), 0)
 
+    @property
+    def alem_das_vagas(self):
+        """Quantas pessoas a conta achou além das vagas (212, FR-11613). `ocupadas` para no teto."""
+        return int((self.universo or {}).get("alemDasVagas") or 0)
+
 
 class MovimentoDeVaga(models.Model):
     """A quantidade que sai de um recorte e entra em outro: a reversão de cota (016, `FR-246`).
@@ -255,7 +260,12 @@ class EfeitoDeOcupacao(models.Model):
         choices=[
             (nomes.EFEITO_EXCLUSAO, "Exclusão do conjunto de ocupantes"),
             (nomes.EFEITO_INCLUSAO, "Inclusão no conjunto de ocupantes"),
+            (nomes.EFEITO_NEGACAO, "Negação de um efeito registrado"),
         ],
+    )
+    # O efeito que a negação tira da conta (212). A linha negada fica onde está.
+    nega = models.OneToOneField(
+        "self", null=True, blank=True, on_delete=models.PROTECT, related_name="negado_por"
     )
     # **Uma linha para um fato, também quando ele vale em mais de uma lista** (208, D-002). Gravar
     # um efeito por lista deixaria de fora a que o Edital ganhasse depois, e o histórico mostraria N
@@ -290,6 +300,11 @@ class EfeitoDeOcupacao(models.Model):
             models.CheckConstraint(
                 condition=~Q(alcance=nomes.ALCANCE_PERFIL) | Q(especie=nomes.EFEITO_EXCLUSAO),
                 name="ck_efeito_perfil_so_exclui",
+            ),
+            models.CheckConstraint(
+                condition=Q(especie=nomes.EFEITO_NEGACAO, nega__isnull=False)
+                | (~Q(especie=nomes.EFEITO_NEGACAO) & Q(nega__isnull=True)),
+                name="ck_efeito_negacao_cita",
             ),
             # Fundamento é obrigatório, e vazio não é fundamento. A mesma forma que
             # `ck_apuracao_sucessao_com_motivo` usa: o `CHECK` é o que impede a string vazia de

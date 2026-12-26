@@ -276,7 +276,18 @@ def ocupantes_pela_ampla(
     )
 
 
-def apurar(
+def apurar(**fatos):
+    """`(publicadas, efetivas, ocupadas)`: a conta de `contar`, com o teto das vagas.
+
+    **Suplente não ocupa vaga, e o teto diz isso.** A faixa pode ser maior que o quadro: no 77/2026
+    são 40 vagas com 30 suplentes alcançados na mesma faixa (`D-011` da `014`). O que passar do teto
+    não some: quem emite o grava à parte (212, FR-11613).
+    """
+    publicadas, efetivas, contadas = contar(**fatos)
+    return publicadas, efetivas, min(contadas, max(efetivas, 0))
+
+
+def contar(
     *,
     publicadas,
     progrediram_em_ordem,
@@ -287,7 +298,7 @@ def apurar(
     empates_residuais=None,
     acrescidas=0,
 ):
-    """`(publicadas, efetivas, ocupadas)` para um recorte.
+    """`(publicadas, efetivas, quantas pessoas ocupam)` para um recorte, **sem teto**.
 
     `progrediram_em_ordem` é a **sequência ordenada** das inscrições que o corte vigente fez
     progredir; `habilitadas` é o conjunto cujo Resultado da Etapa governada é `HABILITADA`.
@@ -330,14 +341,9 @@ def apurar(
     recebidas = sum(q for _, recebida, q in movimentos_lidos if recebida)
     cedidas = sum(q for _, recebida, q in movimentos_lidos if not recebida)
     efetivas = int(publicadas) + recebidas - cedidas + int(acrescidas)
-    # **Suplente não ocupa vaga, e o teto diz isso.** A faixa pode ser maior que o quadro: no
-    # 77/2026 são 40 vagas com 30 suplentes alcançados na mesma faixa (`D-011` da `014`), e se
-    # todos habilitarem a interseção dá 70. Ocupar 70 de 40 não é um número grande — é um número
-    # falso, e a constraint `ocupadas <= efetivas` recusaria o ato.
-    #
-    # O excedente **é** o suplente: ele está na faixa, habilitou, e não ocupa vaga nenhuma até que
-    # uma vagueie. Quem chama para a vaga vaga é a `019` — e o que ela devolve, quando a suplente
-    # aceita, entra por `efeitos_lidos`, e não por uma segunda contagem.
+    # O suplente está na faixa, habilitou, e não ocupa vaga nenhuma até que uma vagueie. Quem chama
+    # para a vaga vaga é a `019` — e o que ela devolve, quando a suplente aceita, entra por
+    # `efeitos_lidos`, e não por uma segunda contagem.
     titulares = titulares_iniciais(
         progrediram_em_ordem=progrediram_em_ordem,
         efetivas=efetivas,
@@ -345,11 +351,10 @@ def apurar(
         empates_residuais=empates_residuais,
         habilitadas=habilitadas,
     )
-    ocupadas = min(
-        len(ocupantes(titulares=titulares, habilitadas=habilitadas, efeitos_lidos=efeitos_lidos)),
-        max(efetivas, 0),
+    contadas = len(
+        ocupantes(titulares=titulares, habilitadas=habilitadas, efeitos_lidos=efeitos_lidos)
     )
-    return int(publicadas), efetivas, ocupadas
+    return int(publicadas), efetivas, contadas
 
 
 def faltando(*, efetivas, ocupadas, nao_preenchidas=0):
