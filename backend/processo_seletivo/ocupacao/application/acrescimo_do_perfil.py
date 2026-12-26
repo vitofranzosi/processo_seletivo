@@ -103,6 +103,8 @@ def _titulares(*, edital, perfil_id, marco_id, versao, recortes, variacao):
             "efetivasAntes": base,
             "efetivasDepois": base + int(variacao.get(recorte, 0)),
         }
+        # A vaga destinada pelo ato não encolhe a janela dos titulares (155).
+        destinadas = vigente.janela - vigente.efetivas if vigente is not None else 0
         if ato is None:
             antes[recorte], depois[recorte] = [], []
             continue
@@ -130,7 +132,7 @@ def _titulares(*, edital, perfil_id, marco_id, versao, recortes, variacao):
             calculo.chave_da_inscricao(i)
             for i in calculo.titulares_iniciais(
                 progrediram_em_ordem=progrediram,
-                efetivas=max(base, 0),
+                efetivas=max(base, 0) + destinadas,
                 ocupantes_da_ampla=pela_ampla_antes,
             )
         ]
@@ -138,7 +140,7 @@ def _titulares(*, edital, perfil_id, marco_id, versao, recortes, variacao):
             calculo.chave_da_inscricao(i)
             for i in calculo.titulares_iniciais(
                 progrediram_em_ordem=progrediram,
-                efetivas=max(estado[recorte]["efetivasDepois"], 0),
+                efetivas=max(estado[recorte]["efetivasDepois"], 0) + destinadas,
                 ocupantes_da_ampla=pela_ampla_depois,
             )
         ]

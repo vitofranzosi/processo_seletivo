@@ -145,6 +145,15 @@ class ApuracaoDeOcupacao(models.Model):
         raise TypeError("ApuracaoDeOcupacao é append-only")
 
     @property
+    def janela(self):
+        """Quantas posições da ordem são de titular: as efetivas, mais as que o ato destinou (155).
+
+        A vaga destinada é a que ninguém podia ocupar. Encolher a janela com ela tiraria a última
+        pessoa habilitada, e deixaria dentro quem foi eliminado antes dela na ordem.
+        """
+        return self.efetivas + int((self.universo or {}).get("cedidasPeloAto") or 0)
+
+    @property
     def faltando(self):
         """`efetivas - ocupadas - nao_preenchidas`, nunca negativo. Não é coluna, de propósito.
 

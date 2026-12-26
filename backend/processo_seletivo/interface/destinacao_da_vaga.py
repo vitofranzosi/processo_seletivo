@@ -51,11 +51,19 @@ class Composicao:
         marco = self._marco(edital, perfil_id, marco_id, momento)
         lista = self._lista(edital, perfil_id, marco_id, lista_id, momento)
         contra = {etapa_governada_id: eliminados} if eliminados and etapa_governada_id else {}
+        esvaziada = False
         if not contra and lista_id is not None and lista["natureza"] is None:
             # A lista de sorteio esvaziada antes da relação: o prazo é o da Etapa que a esvaziou.
             sorteio = self._sorteio_do_marco(edital, perfil_id, marco_id, momento)
             contra = ((sorteio or {}).get("eliminadas") or {}).get(str(lista_id)) or {}
+            esvaziada = bool(contra)
         eliminacao = self._eliminacao(edital, perfil_id, contra, momento) if contra else {}
+        if esvaziada and not eliminacao["publicada"] and not marco["divulgado"]:
+            # **O prazo que ainda não começou impede tanto quanto o que corre**: destinada antes, a
+            # vaga já teria outra pessoa quando o recurso de quem foi eliminado chegasse. No marco
+            # que nega o recurso não há prazo a esperar, mas o resultado dele precisa estar no ar.
+            eliminacao["eliminacao_nao_publicada"] = True
+        eliminacao.pop("publicada", None)
         return {
             "natureza_do_resultado": lista["natureza"],
             "prazo_recursal_ate": lista["prazo"],
@@ -89,7 +97,11 @@ class Composicao:
                 if publicacoes
                 else []
             )
-            self._do_marco[chave] = {"conteudo": conteudo, "recursos": len(pendentes)}
+            self._do_marco[chave] = {
+                "conteudo": conteudo,
+                "recursos": len(pendentes),
+                "divulgado": bool(publicacoes),
+            }
         return self._do_marco[chave]
 
     # --- o que é da lista: o resultado, o prazo e as chamadas ---------------------------------
@@ -235,10 +247,13 @@ class Composicao:
         """O prazo e os recursos contra a eliminação de quem está na ordem da reserva (FR-6306).
 
         **A janela é a que a interposição aplica ao Resultado da Etapa** (`recursos/interpor.py`):
-        a do resultado vigente de cada marco que enumera a Etapa, a da publicação preliminar da
+        a do resultado vigente de cada marco que lê a Etapa, a da publicação preliminar da
         análise das inscrições, quando é desta Etapa, e a da preliminar da própria Etapa (185). Vale
         a que fecha por último, pela razão de lá — prazo que restringe direito interpreta-se a favor
         de quem recorre.
+
+        `publicada` diz se cada Etapa teve publicação própria que abrisse o prazo; o resultado do
+        marco, que também o abre, quem chama pergunta à parte.
         """
         from django.utils import timezone
 
@@ -249,6 +264,7 @@ class Composicao:
         )
         from processo_seletivo.recursos.application import selectors as recursos
         from processo_seletivo.recursos.models import Recurso
+        from processo_seletivo.resultados.domain.efeito import etapas_lidas_pelo_marco
 
         momento = at or timezone.now()
         conteudo = _conteudo(edital, at)
@@ -258,10 +274,11 @@ class Composicao:
             if str(perfil.get("id")) == str(perfil_id)
             for marco in perfil.get("classificationMilestones") or []
         ]
-        prazos, contra = [], 0
+        etapas = {str(e.get("id")): e for e in conteudo.get("stages") or []}
+        prazos, contra, publicada = [], 0, True
         for etapa_id, eliminados in eliminados_por_etapa.items():
             for marco in marcos:
-                if str(etapa_id) in {str(e) for e in marco.get("stages") or []}:
+                if str(etapa_id) in etapas_lidas_pelo_marco(marco, etapas):
                     prazos.append(
                         janela_aberta_ate(
                             edital=edital, marco_id=marco.get("id"), marco=marco, at=momento
@@ -274,14 +291,18 @@ class Composicao:
                 .order_by("publicado_em")
                 .last()
             )
+            proprios = list(
+                PublicacaoDaEtapa.objects.filter(
+                    edital=edital,
+                    etapa_id=etapa_id,
+                    natureza="PRELIMINAR",
+                    linhas__inscricao_id__in=list(eliminados),
+                ).values_list("recurso_ate", flat=True)
+            )
             if ultima is not None and ultima.admite_recurso:
-                prazos.append(ultima.recurso_ate)
-            prazos += PublicacaoDaEtapa.objects.filter(
-                edital=edital,
-                etapa_id=etapa_id,
-                natureza="PRELIMINAR",
-                linhas__inscricao_id__in=list(eliminados),
-            ).values_list("recurso_ate", flat=True)
+                proprios.append(ultima.recurso_ate)
+            publicada = publicada and bool(proprios)
+            prazos += proprios
             pendentes = recursos.recursos_pendentes_da_etapa(edital=edital, etapa_id=etapa_id)
             # Só os recursos de quem está eliminado na ordem desta lista: o de outra pessoa da Etapa
             # não devolve ninguém a esta reserva.
@@ -293,6 +314,7 @@ class Composicao:
         return {
             "prazo_da_eliminacao_ate": max(abertos) if abertos else None,
             "recursos_da_eliminacao": contra,
+            "publicada": publicada,
         }
 
 
