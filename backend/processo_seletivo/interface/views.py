@@ -5699,7 +5699,7 @@ def retificacao_editar(request, retificacao_id):
 
     base = item.base_snapshot
     projecao_da_base = conteudo_base(base)
-    existentes = alteracoes_declaradas(item)
+    existentes = retificacao_ui.retirada_em_branco(alteracoes_declaradas(item))
     # O proposto mostrado leva **todas** as remoções, desfeitas ou não: é dele que saem as
     # referências do formulário, e elas não podem mudar porque a pessoa marcou uma caixa.
     proposto = aplicar_alteracoes(projecao_da_base, existentes)
@@ -5768,9 +5768,9 @@ def retificacao_editar(request, retificacao_id):
         dados,
         gravar,
         edicao=edicao,
-        ato_inteiro=lambda todas: fundir(projecao_da_base, existentes, todas, desfeitas=desfeitas)[
-            0
-        ],
+        ato_inteiro=lambda todas: retificacao_ui.retirada_nula(
+            fundir(projecao_da_base, existentes, todas, desfeitas=desfeitas)[0]
+        ),
     )
 
 

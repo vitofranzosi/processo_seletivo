@@ -199,8 +199,10 @@ def avisos_da_retificacao(*, edital, antes, depois):
         nova = novo.get("convocationSequence")
         if not isinstance(anterior, dict) or not novo or nova == anterior:
             continue
-        if isinstance(nova, dict) and not nova.get("positions"):
-            continue  # A sequência vazia é recusada pela conferência do ato, que diz por quê.
+        if not anterior.get("positions") or (isinstance(nova, dict) and not nova.get("positions")):
+            # Vazia, a de antes é a que o rascunho em edição já retirou; a nova, a conferência do
+            # ato a recusa dizendo por quê.
+            continue
         consumidas = set()
         por_marco = {}
         for registro in AcrescimoDeVagas.objects.filter(

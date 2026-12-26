@@ -174,6 +174,31 @@ CAMPOS_DA_SEQUENCIA = [
     ("convocationSequence/endRule", "Depois da última posição da sequência", REFERENCIA),
 ]
 FINS_DA_SEQUENCIA = (("RESTART", "Recomeça da primeira"), ("END", "Encerra"))
+_SEQUENCIA_EM_BRANCO = {"positions": [], "endRule": None}
+
+
+def _trocar_a_retirada(alteracoes, de, para):
+    return [
+        {**item, "newValue": copy.deepcopy(para)}
+        if item["operation"] == "REPLACE"
+        and item["targetPath"].endswith("/convocationSequence")
+        and item.get("newValue") == de
+        else item
+        for item in alteracoes
+    ]
+
+
+def retirada_em_branco(alteracoes):
+    """A sequência que o rascunho retira, como dois campos vazios, para a edição a poder devolver.
+
+    Nula, ela tirava os campos do cartão, e a retirada só se desfazia cancelando a Retificação
+    (225). Só a tela a lê assim: `retirada_nula` a devolve à forma gravada.
+    """
+    return _trocar_a_retirada(alteracoes, None, _SEQUENCIA_EM_BRANCO)
+
+
+def retirada_nula(alteracoes):
+    return _trocar_a_retirada(alteracoes, _SEQUENCIA_EM_BRANCO, None)
 
 
 def na_ordem_do_compor(grupo):
@@ -2792,7 +2817,8 @@ def diferencas(conteudo, dados, *, resumo_do_artefato=None, descricao_do_artefat
         da_sequencia = [
             campo for campo in grupo["campos"] if campo["chave"].startswith("convocationSequence/")
         ]
-        retirada = bool(da_sequencia) and all(
+        # Já vazios, como a edição traz a sequência que o rascunho retirou, não há o que retirar.
+        retirada = any(campo["valor"] for campo in da_sequencia) and all(
             (dados.get(f"campo:{campo['referencia']}", "ausente") or "").strip() == ""
             for campo in da_sequencia
         )
