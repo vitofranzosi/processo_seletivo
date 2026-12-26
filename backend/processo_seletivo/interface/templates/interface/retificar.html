@@ -31,13 +31,22 @@ publicação já confere conflito de conteúdo entre elas.
 </section>
 {% endif %}
 
+{% if vigora_a_partir_de %}
+<p class="aviso" role="status"><strong>Este Edital já tem uma Retificação publicada que só passa a valer
+  em {{ vigora_a_partir_de|date:"d/m/Y" }}, às {{ vigora_a_partir_de|date:"H:i" }}.</strong> O conteúdo
+  abaixo já traz o que ela mudou, e não o que vale hoje para o público.{% if pode_elaborar %} Se você
+  mudar um campo que ela também mudou, a sua Retificação não poderá valer antes dessa data: a publicação
+  imediata será recusada. Nesse caso, declare a vigência a partir dela.{% endif %}</p>
+{% endif %}
+
 {% if edicao and pode_elaborar %}
 <p class="aviso"><strong>Como funciona.</strong> Abaixo está o conteúdo <em>proposto</em> por esta
 Retificação: o vigente com o que ela já declara. Altere o que precisa mudar; o que já foi declarado e
 você não tocar continua no ato, e o campo que voltar ao valor vigente deixa de ser alterado. Nada
 muda para o público até a Retificação ser publicada.</p>
 {% elif pode_elaborar %}
-<p class="aviso"><strong>Como funciona.</strong> Abaixo está o conteúdo <em>vigente</em> do Edital.
+<p class="aviso"><strong>Como funciona.</strong> Abaixo está o conteúdo {% if vigora_a_partir_de %}do Edital já com as Retificações
+publicadas{% else %}<em>vigente</em> do Edital{% endif %}.
 Cada campo que você alterar vira uma Alteração Normativa; os demais não são tocados. Marcar
 <em>Remover do Edital</em> tira a linha inteira da versão futura — os campos dela passam a não ter
 efeito. Nada muda para o público até a Retificação ser publicada.</p>
@@ -49,7 +58,7 @@ fim. Não há vazamento, porque o conteúdo vigente já é visível a quem alcan
 corrige é o caminho que não termina.
 {% endcomment %}
 <p class="aviso"><strong>Somente leitura.</strong> Você não tem a permissão
-  <code>retificacao:elaborar</code>. Abaixo está o conteúdo vigente do Edital, como referência.</p>
+  <code>retificacao:elaborar</code>. Abaixo está o conteúdo {% if vigora_a_partir_de %}já publicado{% else %}vigente{% endif %} do Edital, como referência.</p>
 {% endif %}
 
 {% if resumo or gestos or consequencias %}
@@ -70,7 +79,7 @@ corrige é o caminho que não termina.
   <table>
     <thead><tr>
       <th scope="col">Onde</th><th scope="col">Campo</th>
-      <th scope="col">Vigente hoje</th><th scope="col">Passará a ser</th>
+      <th scope="col">{% if vigora_a_partir_de %}Como está{% else %}Vigente hoje{% endif %}</th><th scope="col">Passará a ser</th>
     </tr></thead>
     <tbody>
       {% for item in resumo %}

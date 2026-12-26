@@ -76,7 +76,7 @@ Rodar com `DB_NAME=ps184` contra PostgreSQL.
 - [x] T037 [US6] Modelo relacional no Perfil e as quatro travessias da etapa Perfis
 - [x] T038 [US6] Verificação de publicação (FR-8629) e Revisão
 - [x] T039 [US6] Documento: Perfil único, consolidado, redação versionada; apresentação HTML
-- [ ] T040 [US6] Contrato de mutabilidade e tela da Retificação (FR-8631) — *parcial: o contrato declara a sequência não retificável nesta entrega (T-015); a tela fica para a próxima*
+- [x] T040 [US6] Contrato de mutabilidade e tela da Retificação (FR-8631) — *concluída pela `225` em 26/12/2026: corrigir e retirar pela tela; nascer continua pela transcrição (`research.md`, T-017)*
 - [x] T041 [US6] `sequencia_vigente` lê a publicada antes da transcrita, e a transcrição é recusada (FR-8630)
 
 ## Dependencies

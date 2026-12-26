@@ -368,7 +368,7 @@ def test_a_sequencia_publicada_nao_abre_o_formulario_de_substituir(
     client, seletor_ligado, publicada
 ):
     """O endereço abria «Substituir a sequência», preenchido com a publicada; a recusa vinha no
-    clique, e mandava a uma Retificação que a sequência não tem nesta entrega."""
+    clique. Desde a `225` ela aponta a Retificação, que passou a ter o campo (FR-8631)."""
     identificar(client, "carlos", ["gestor"])
 
     resposta = client.get(url("sequencia-de-convocacao", publicada), follow=True)
@@ -377,7 +377,7 @@ def test_a_sequencia_publicada_nao_abre_o_formulario_de_substituir(
     assert resposta.redirect_chain
     assert "Substituir a sequência de convocação</h1>" not in pagina
     assert "não se transcreve nem se substitui outra" in pagina
-    assert "Mudá-la é ato de Retificação" not in pagina
+    assert "retifique o Edital" in pagina
 
 
 def test_o_formulario_da_chamada_externa_nao_oferece_quem_ja_foi_chamado(

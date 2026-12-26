@@ -105,7 +105,9 @@ def conclusao_da_outra(cenario):
     }
 
 
-def acrescentar_inscricao(cenario, *, subject="cand:segunda-identidade", segundos=1, perfil=None):
+def acrescentar_inscricao(
+    cenario, *, subject="cand:segunda-identidade", segundos=1, perfil=None, cpf=None
+):
     primeira = cenario.inscricao
     instante = primeira.submitted_at + timedelta(seconds=segundos)
     return Inscricao.objects.create(
@@ -114,8 +116,8 @@ def acrescentar_inscricao(cenario, *, subject="cand:segunda-identidade", segundo
         profile_id=perfil or primeira.profile_id,
         status=Inscricao.Status.SUBMETIDA,
         nome="Segunda identidade",
-        cpf=primeira.cpf,
-        cpf_normalizado=primeira.cpf_normalizado,
+        cpf=cpf or primeira.cpf,
+        cpf_normalizado=cpf or primeira.cpf_normalizado,
         data_nascimento=date(1990, 5, 20),
         email=f"{subject.removeprefix('cand:')}@example.test",
         versao_reconhecida=primeira.versao_aceita,

@@ -82,8 +82,9 @@ def test_o_documento_escreve_a_sequencia_por_extenso():
     assert "depois da 3ª, a sequência recomeça da 1ª" in frase
 
 
-def test_na_retificacao_a_posicao_fora_do_quadro_e_advertencia():
-    """Achado da revisão: recusar travaria a Retificação do quadro para sempre."""
+def test_na_retificacao_a_posicao_fora_do_quadro_tambem_impede():
+    """Era advertência enquanto a sequência não se retificava: recusar travaria o quadro para
+    sempre. Desde a `225` ela se corrige no mesmo ato (FR-8631)."""
     from processo_seletivo.editais.domain.validation import ATO_DE_RETIFICACAO, Severity
 
     achados = _sequencia_de_convocacao(
@@ -93,4 +94,4 @@ def test_na_retificacao_a_posicao_fora_do_quadro_e_advertencia():
     )
 
     assert {a.code for a in achados} == {"convocation_sequence_position_outside_table"}
-    assert {a.severity for a in achados} == {Severity.WARNING}
+    assert {a.severity for a in achados} == {Severity.BLOCKING_ERROR}

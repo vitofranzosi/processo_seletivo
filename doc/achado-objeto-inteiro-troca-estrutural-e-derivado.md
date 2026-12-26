@@ -4,6 +4,11 @@ Encontrado em 28/09/2026, ao fechar o RC-130 da
 [auditoria de consolidação](auditoria-de-consolidacao-2026-09-26.md) (A-6 da
 [`048`](../specs/048-retificacao-que-acrescenta/spec.md)).
 
+> **Situação em 26/12/2026** ([`225`](../specs/225-forca-tarefa-de-pendencias/spec.md), FR-12732): a
+> guarda se estendeu **ao estrutural** — o código, a ordem do Evento e a da Etapa —, com a razão da
+> natureza. A tela não emite nenhuma dessas trocas. O **derivado** continua fora, pelo motivo escrito
+> abaixo. Os dois que já têm recusa própria (a origem da seção e o Evento da Etapa) continuam com ela.
+
 > **Não virou escopo por estar escrito aqui.** O que se registra é uma decisão em aberto, e decidir é
 > do usuário.
 

@@ -104,6 +104,10 @@ CAMPOS = {
         "vacancyReversion/kind": "Gatilho da reversão de vaga reservada",
         # O objeto que nasce por Retificação (016, D-007): `REPLACE` sobre o `null` publicado.
         "vacancyReversion": "Reversão de vaga reservada",
+        # A sequência corrigida, e a retirada do Edital pelo objeto inteiro (184, FR-8631).
+        "convocationSequence/positions": "Sequência de convocação",
+        "convocationSequence/endRule": "Depois da última posição da sequência",
+        "convocationSequence": "Sequência de convocação",
     },
     "schedule": {
         "type": "Tipo",

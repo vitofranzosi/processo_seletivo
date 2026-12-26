@@ -1,8 +1,8 @@
 """A substituição é campo a campo, e nunca troca pelo objeto inteiro (RC-130; DP-13).
 
 A guarda compara, elemento a elemento, o conteúdo de antes com o de depois do ato. Julga só o
-elemento que existe nos dois, e só os campos que o contrato declara não retificáveis. O que nasce, o
-que o ato acrescenta e o que ele retira são de outras guardas.
+elemento que existe nos dois, e só os campos que o contrato declara não retificáveis ou estruturais
+(225, FR-12732). O que nasce, o que o ato acrescenta e o que ele retira são de outras guardas.
 """
 
 from copy import deepcopy
@@ -69,7 +69,7 @@ def aplicar(base, *alteracoes):
 
 
 def test_o_contrato_e_a_fonte_dos_campos_julgados():
-    """Nenhuma lista própria: cada não retificável do contrato está numa espécie de elemento."""
+    """Nenhuma lista própria: cada não retificável e cada estrutural do contrato está lá."""
     julgados = {
         (forma, "/".join(campo))
         for forma, campos in colecoes.NAO_RETIFICAVEIS_POR_ELEMENTO.items()
@@ -78,11 +78,15 @@ def test_o_contrato_e_a_fonte_dos_campos_julgados():
     esperados = {
         (colecoes.FORMA_DA_COLECAO[colecao], caminho)
         for (colecao, caminho), decisao in mutabilidade.CONTRATO.items()
-        if decisao.natureza is mutabilidade.Natureza.NAO_RETIFICAVEL
+        if decisao.natureza
+        in (mutabilidade.Natureza.NAO_RETIFICAVEL, mutabilidade.Natureza.ESTRUTURAL)
         and (colecao, caminho) not in colecoes.RECUSADOS_EM_OUTRO_LUGAR
     }
     assert julgados == esperados
     assert ("/profiles/*/classificationMilestones/*", "cutRule/governedStage") in julgados
+    assert ("/profiles/*", "code") in julgados
+    # O derivado tem caminho legítimo de mudança, com a fonte dele no mesmo ato.
+    assert ("/attachments/*", "artifactHash") not in julgados
 
 
 def test_a_troca_pelo_objeto_inteiro_e_recusada_com_a_razao_do_contrato():
@@ -218,3 +222,42 @@ def test_as_etapas_do_marco_nao_se_trocam_pelo_marco_inteiro():
 
     with pytest.raises(CampoNaoRetificavel, match="O caminho para mudar o que se mede"):
         recusar_troca_de_campo_nao_retificavel(base, resultado)
+
+
+@pytest.mark.parametrize("onde", ["Perfil", "marco"])
+def test_o_codigo_nao_se_troca_pelo_objeto_inteiro(onde):
+    """FR-12732 da `225`: o código é como o restante do Edital reconhece o objeto."""
+    base = conteudo()
+    perfil = base["profiles"][0]
+    caminho, objeto = {
+        "Perfil": (f"/profiles/id={PERFIL}", perfil),
+        "marco": (DO_MARCO, perfil["classificationMilestones"][0]),
+    }[onde]
+    resultado = aplicar(
+        base,
+        {
+            "targetPath": caminho,
+            "operation": "REPLACE",
+            "newValue": {**deepcopy(objeto), "code": "OUTRO"},
+        },
+    )
+
+    with pytest.raises(CampoNaoRetificavel, match="Ele é identidade ou estrutura") as recusa:
+        recusar_troca_de_campo_nao_retificavel(base, resultado)
+    assert f"{caminho}/code passaria de" in str(recusa.value)
+
+
+def test_o_derivado_que_muda_com_a_fonte_continua_passando():
+    """O Anexo substituído pelo objeto inteiro, com artefato e resumo novos (FR-12732)."""
+    anexo = {"id": OUTRO_PERFIL, "label": "Anexo I", "artifactId": MARCO, "artifactHash": "a" * 64}
+    base = {**conteudo(), "attachments": [anexo]}
+    resultado = aplicar(
+        base,
+        {
+            "targetPath": f"/attachments/id={OUTRO_PERFIL}",
+            "operation": "REPLACE",
+            "newValue": {**anexo, "artifactId": ETAPA, "artifactHash": "b" * 64},
+        },
+    )
+
+    recusar_troca_de_campo_nao_retificavel(base, resultado)
