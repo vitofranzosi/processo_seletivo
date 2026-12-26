@@ -477,7 +477,7 @@
     <thead><tr><th>Situação</th><th>O que entra aqui</th></tr></thead>
     <tbody>
       <tr><td><span class="selo selo-impl">Implementado</span></td><td>O certame inteiro pela interface, para as famílias do piloto — ampla concorrência com cotas, sorteio, classificação por nota com barema e análise documental: composição, rito, Retificação, inscrição, avaliação, classificação, sorteio verificável, resultado, recurso, convocação com documentos e conferência, publicação de inscrições e de convocações, validade do processo seletivo (187), <a href="#comunicados-do-edital">comunicados na página do Edital</a> (192), <a href="#suspensao-das-inscricoes">suspensão e retomada das inscrições</a> (194), encerramento; Centro de Controle, Minhas atividades, gestão de acessos e de unidades, trilha.</td></tr>
-      <tr><td><span class="selo selo-parc">Parcial</span></td><td>Cadastro de reserva (o limite não é aplicado), Requerimento de Matrícula e exportação ao Registro Acadêmico (sem validação no sistema de destino), entrega à formalização, conferências nos atos irreversíveis (152), a convocação depois do envio (154), a vaga reservada sem ocupante (155: vai à ampla por ato da comissão; a reversão pelo saldo e a passagem entre cotas esperam decisão), a comunicação do desfecho (156: completa, com o aviso por e-mail desligado em produção), a <a href="#renuncia-a-vaga">renúncia à vaga pelo portal</a> (208, desligada em produção), consolidado da unidade, Kit de divulgação, assistente de dúvidas (interno), a verificação da autodeclaração por vídeo (166, só em desenvolvimento).</td></tr>
+      <tr><td><span class="selo selo-parc">Parcial</span></td><td>Cadastro de reserva (o limite não é aplicado), Requerimento de Matrícula e exportação ao Registro Acadêmico (sem validação no sistema de destino), entrega à formalização, conferências nos atos irreversíveis (152), a convocação depois do envio (154), a vaga reservada sem ocupante (155, entrega mínima), a comunicação do desfecho (156: completa, com o aviso por e-mail desligado em produção), a <a href="#renuncia-a-vaga">renúncia à vaga pelo portal</a> (208, desligada em produção), consolidado da unidade, Kit de divulgação, assistente de dúvidas (interno), a verificação da autodeclaração por vídeo (166, só em desenvolvimento).</td></tr>
       <tr><td><span class="selo selo-prev">Previsto</span></td><td>Só especificado, sem código: a passagem da vaga entre cotas (158), a habilitação do vídeo pela interface (169) e o que a 112 decide sobre quem lê o que ainda não foi publicado.</td></tr>
       <tr><td>Esperando pessoas</td><td>Decisões de produto e institucionais, validação com operadores e candidatos, e o que depende do Ifes — listados em <a href="#pg-evolucoes">O que ainda precisa evoluir</a>.</td></tr>
     </tbody>
@@ -1620,7 +1620,7 @@ INSCRIÇÃO (candidato × Perfil × lista)
       <p class="onde">Mesma tela do marco · depois <em>Convocação</em> · <code>…/marcos/&lt;marco&gt;/convocacao</code></p>
       <ol>
         <li><span class="rotulo-ui">Definir até onde se chama no marco…</span> → <span class="rotulo-ui">Definir até onde se chama em 3 listas</span>. Ampla: 28 + 10 = 38 na faixa (mais os empatados na última posição, pela regra escolhida).</li>
-        <li><span class="rotulo-ui">Definir quem ocupa cada vaga no marco…</span> → publicadas 28, efetivas 28, ocupadas 0, <strong>a ocupar 28</strong>. Se o PcD não preencher e a reversão foi declarada, a vaga vai à ampla: “só quando a lista esgota”, pelo ato <span class="rotulo-ui">Destinar à ampla concorrência</span>; “a quantidade que ficou sem preencher”, pela apuração da cota. Nos dois casos, a ampla precisa ser apurada de novo.</li>
+        <li><span class="rotulo-ui">Definir quem ocupa cada vaga no marco…</span> → publicadas 28, efetivas 28, ocupadas 0, <strong>a ocupar 28</strong>. Se o PcD não preencher e a reversão foi declarada, a apuração da cota cede o saldo para a ampla (e a ampla precisa ser apurada de novo).</li>
         <li>Na <em>Convocação</em> de cada recorte, seção “Convocar os titulares num ato só”: a lista, quem fica de fora e por quê, o fundamento derivado, o vencimento (digitado ou “do Cronograma publicado”) → <span class="rotulo-ui">Conferir antes de convocar as 28</span>, que abre a página <em>Confira antes de convocar</em> (quem será convocado, o texto da mensagem, o prazo e quem fica de fora); o ato é o botão dela, <span class="rotulo-ui">Convocar as 28, enviar 28 mensagens e publicar a relação</span>. Por mensagem individual, o e-mail sai no ato e a relação informativa das comunicadas com sucesso sai na página pública; por publicação, o veículo vai no botão: publicar no GPS (o ato é a convocação) ou registrar depois onde a lista saiu.</li>
         <li>Registre os desfechos (Aceite, Desistência expressa, Não atendimento…). Os vencidos que não enviaram nada: no grupo <span class="rotulo-ui">Sem nenhum envio</span>, <span class="rotulo-ui">Conferir o não atendimento das N</span>, e o registro é o botão da conferência; quem enviou alguma coisa se decide um a um (<a href="#nao-atendimento-sem-resposta">211</a>). Cada desfecho de exclusão abre vaga; a apuração seguinte é emitida no mesmo ato quando possível, e o próximo da fila aparece “para vaga que vagou”.</li>
         <li>Se o Edital pede o Requerimento na convocação, o convocado o preenche no portal. Por fim, o Exportador gera o arquivo: <span class="rotulo-ui">Exportar para matrícula</span> → população → <span class="rotulo-ui">Ver o que sairá vazio</span> → <span class="rotulo-ui">Baixar o arquivo</span>.</li>
@@ -1687,7 +1687,7 @@ INSCRIÇÃO (candidato × Perfil × lista)
         <tr><td>Arredondamento da reserva</td><td>A fração vira vaga · fração de meio ou mais vira vaga · a fração é desprezada · não declarado</td><td>Cartão da Modalidade</td><td>Só orienta a <em>sugestão</em>; não é retificável depois de publicar.</td></tr>
         <tr><td>Quantas vagas por cota</td><td>Número absoluto por linha do quadro; botão para preencher pelo percentual</td><td>Bloco “Quadro de vagas”</td><td>O percentual sugere; você digita; a Revisão confere a soma. A linha da ampla é sua conta. <a href="#quadro-de-vagas">Exemplo com 40 vagas</a></td></tr>
         <tr><td>Qual Modalidade é a ampla</td><td>Nenhuma (canônico) ou apontar uma “AC” cadastrada</td><td>“Qual delas é a ampla concorrência”</td><td>Apontada, ela vira apelido da linha geral, sem vagas próprias.</td></tr>
-        <tr><td>O que acontece com vaga de cota não preenchida</td><td>Não reverte · só quando a lista reservada esgota · a quantidade que ficou sem preencher</td><td>“Reverter vaga reservada…”</td><td>Ao esgotar, quem leva a vaga à ampla é a comissão, por ato próprio; pelo saldo, a apuração da cota. <a href="#reversao">Mais</a> <span class="selo selo-impl">Implementado</span></td></tr>
+        <tr><td>O que acontece com vaga de cota não preenchida</td><td>Não reverte · só quando a lista reservada esgota · a quantidade que ficou sem preencher</td><td>“Reverter vaga reservada…”</td><td>Aplicada quando alguém apura a ocupação da cota. <a href="#reversao">Mais</a> <span class="selo selo-impl">Implementado</span></td></tr>
         <tr><td>Cálculo, distribuição, regras de chamada da cota</td><td>—</td><td>Sem tela (só pela API)</td><td>Guardados e publicados; nenhuma regra os lê. <span class="selo selo-nop">Não operacionalizado</span></td></tr>
       </tbody>
     </table></div>
@@ -1829,7 +1829,7 @@ INSCRIÇÃO (candidato × Perfil × lista)
         <tr><td>o sistema calcular a ampla concorrência</td><td class="centro"><span class="m m-parc">◐</span></td><td>—</td><td>Só sem cota (é o total). Com cota, a ampla é sua conta.</td></tr>
         <tr><td>várias modalidades por Perfil</td><td class="centro"><span class="m m-sim">✓</span></td><td>Modalidades</td><td>Sem limite.</td></tr>
         <tr><td>a mesma cota em todos os Perfis</td><td class="centro"><span class="m m-sim">✓</span></td><td>“Aplicar aos demais Perfis (N)”</td><td>Cópia, não catálogo único.</td></tr>
-        <tr><td>devolver vaga de cota para a ampla</td><td class="centro"><span class="m m-sim">✓</span></td><td>Reversão</td><td>Ao esgotar, por ato da comissão; pelo saldo, na apuração da cota.</td></tr>
+        <tr><td>devolver vaga de cota para a ampla</td><td class="centro"><span class="m m-sim">✓</span></td><td>Reversão</td><td>Na apuração da cota.</td></tr>
         <tr><td>limitar o cadastro de reserva a N</td><td class="centro"><span class="m m-sim">✓</span></td><td>Cadastro Reserva limitado + N suplentes no corte, sem continuação</td><td>O número é o do corte, por lista (162).</td></tr>
         <tr><td>convocar do cadastro de reserva sem vaga imediata</td><td class="centro"><span class="m m-parc">◐</span></td><td>Vaga acrescida, na ocupação</td><td>Na ampla de Perfil sem linha de Modalidade e sem reversão (097); com cotas, no Perfil, pela <a href="#sequencia-de-convocacao">sequência de convocação</a> transcrita ou publicada (184). Recusado quando faria titular de uma lista quem já tem chamada noutra (D-007, pendente).</td></tr>
         <tr><td>várias Etapas, com eliminação entre elas</td><td class="centro"><span class="m m-sim">✓</span></td><td>Etapas</td><td>Eliminado sai das seguintes automaticamente.</td></tr>
@@ -1913,8 +1913,8 @@ INSCRIÇÃO (candidato × Perfil × lista)
       <thead><tr><th>Quando</th><th>O que acontece</th></tr></thead>
       <tbody>
         <tr><td>Rascunho</td><td>Livre; exige quadro de vagas.</td></tr>
-        <tr><td>Retificação</td><td>Retificável; pode nascer onde não havia. O ato de destinar a vaga e a próxima apuração da cota leem a versão vigente.</td></tr>
-        <tr><td>Com apuração já emitida</td><td><strong>A apuração não fica obsoleta</strong> por isso — nada compara a reversão. Ao esgotar, não faz falta: o ato de destinar lê a regra vigente. Pelo saldo, se precisa valer já, emita a nova apuração à mão, com motivo. <span class="selo selo-lacun">Lacuna</span></td></tr>
+        <tr><td>Retificação</td><td>Retificável; pode nascer onde não havia. A próxima apuração da cota lê a versão vigente.</td></tr>
+        <tr><td>Com apuração já emitida</td><td><strong>A apuração não fica obsoleta</strong> por isso — nada compara a reversão. Se precisa valer já, emita a nova apuração à mão, com motivo. <span class="selo selo-lacun">Lacuna</span></td></tr>
       </tbody>
     </table></div>
 
@@ -3295,8 +3295,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
           habilitada (<em>“Não é matrícula”</em>) e convocações aceitas; <span class="rotulo-ui">Pontos de
           atenção</span>; <span class="rotulo-ui">Resultados por perfil de vaga</span>;
           <span class="rotulo-ui">Procura</span>; <span class="rotulo-ui">Datas principais</span>;
-          <span class="rotulo-ui">Documentos oficiais</span>. Se houve, a página traz também a <span class="rotulo-ui">Destinação
-          das vagas reservadas</span>, com o mesmo texto da página pública; o PDF, não. O PDF acrescenta o
+          <span class="rotulo-ui">Documentos oficiais</span>. O PDF acrescenta o
           <span class="rotulo-ui">Anexo técnico</span>, de A a H: Etapas, classificação e vagas por lista,
           recursos e convocações por Perfil, cronograma previsto, retificado e registrado, documentos, como
           cada número foi obtido, o que o GPS não registra e a emissão.</dd>
@@ -6928,36 +6927,35 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
           remanejamento. Por isso a reversão é <strong>declarada</strong>, e a ausência significa “não
           reverte”, nunca “reverte do jeito comum”.</dd>
         <dt>Exemplo</dt><dd>PPI com 10 vagas publicadas, 7 ocupadas, e ainda gente na lista: “A quantidade
-          que ficou sem preencher” cede 3; “Só quando a lista reservada esgota” não leva nenhuma enquanto alguém da lista ainda puder ocupar.</dd>
+          que ficou sem preencher” cede 3; “Só quando a lista reservada esgota” cede 0 até a lista esvaziar.</dd>
         <dt>Quando configurar</dt><dd>No cartão do Perfil (só aparece com ao menos uma Modalidade), ou no
           controle <span class="rotulo-ui">Declarado uma vez para todos os Perfis</span>. Na Retificação,
           <span class="rotulo-ui">Gatilho da reversão de vaga reservada</span>, que pode nascer onde não havia.</dd>
         <dt>O que posso fazer</dt><dd>Escolher entre <span class="rotulo-ui">Só quando a lista reservada esgota</span>,
           <span class="rotulo-ui">A quantidade que ficou sem preencher</span> ou “não reverte”.</dd>
         <dt>O que não posso</dt><dd>Declarar reversão sem quadro (“…não há quantidade por recorte a
-          reverter.”). Reverter da ampla para a cota. Fazer a reversão acontecer sem um ato: a destinação, ou, pelo saldo, a apuração.</dd>
+          reverter.”). Reverter da ampla para a cota. Fazer a reversão acontecer sem emitir a apuração.</dd>
         <dt>Relaciona-se com</dt><dd><a href="#ocupacao">Ocupação</a> · <a href="#quadro-de-vagas">Quadro</a> ·
           <a href="#convocacao">Convocação</a> · <a href="#g-reversao">Glossário</a></dd>
         <dt>Na interface</dt><dd>Cartão do Perfil › <span class="rotulo-ui">Reverter vaga reservada não preenchida para a ampla concorrência</span>.
           O efeito aparece na tela de Ocupação do marco.</dd>
-        <dt>Evidência técnica</dt><dd><code>ocupacao/domain/reversao.py</code> · <code>ocupacao/application/destinacao.py</code> (o ato) · <code>ocupacao/application/emissao.py</code> (<code>_apurar</code>, só o saldo) · <code>ocupacao/application/movimento.py</code></dd>
+        <dt>Evidência técnica</dt><dd><code>ocupacao/domain/reversao.py</code> · <code>ocupacao/application/emissao.py</code> (<code>_apurar</code>) · <code>ocupacao/application/movimento.py</code></dd>
       </dl>
     </div>
     <div class="rolagem"><table>
-      <thead><tr><th>Espécie</th><th>Redação que ela traduz</th><th>Quando a vaga vai à ampla</th></tr></thead>
+      <thead><tr><th>Espécie</th><th>Redação que ela traduz</th><th>Quando cede</th></tr></thead>
       <tbody>
-        <tr><td><span class="rotulo-ui">Só quando a lista reservada esgota</span><br><span class="miudo"><code>ON_EXHAUSTION</code></span></td><td><em>“havendo ausência de candidatos aprovados na reserva”</em></td><td>Quando ninguém mais da lista pode ocupar, <strong>pelo ato <a href="#vaga-sem-ocupante">Destinar à ampla concorrência</a></strong>. A apuração só informa: não move a vaga. Havendo quem ocupar, ela continua sendo da cota.</td></tr>
-        <tr><td><span class="rotulo-ui">A quantidade que ficou sem preencher</span><br><span class="miudo"><code>ON_BALANCE</code></span></td><td><em>“na hipótese do não preenchimento total”</em></td><td>Na apuração da cota, que cede o saldo ainda que a lista tenha gente.</td></tr>
+        <tr><td><span class="rotulo-ui">Só quando a lista reservada esgota</span><br><span class="miudo"><code>ON_EXHAUSTION</code></span></td><td><em>“havendo ausência de candidatos aprovados na reserva”</em></td><td>Só quando a lista reservada esvazia. Havendo quem ocupar, não reverte nada: a vaga continua sendo da cota, esperando análise.</td></tr>
+        <tr><td><span class="rotulo-ui">A quantidade que ficou sem preencher</span><br><span class="miudo"><code>ON_BALANCE</code></span></td><td><em>“na hipótese do não preenchimento total”</em></td><td>Reverte o saldo, ainda que a lista tenha gente.</td></tr>
         <tr><td><em>não declarada</em></td><td>ausência</td><td><strong>Não reverte.</strong> Um sistema que revertesse por conta própria produziria, num Edital que proíbe o remanejamento, exatamente o que ele veda.</td></tr>
       </tbody>
     </table></div>
     <ul>
-      <li><strong>Quem dispara:</strong> sempre alguém, na tela de <a href="#ocupacao">Ocupação</a> do marco. Ao esgotar, com a
-        destinação. Pelo saldo, ao <em>apurar</em> a cota, que nasce com as vagas efetivas já reduzidas. Nos dois casos o
-        movimento é gravado com destino à linha geral, e a apuração seguinte da ampla o lê.</li>
+      <li><strong>Quem dispara:</strong> alguém, na tela de <a href="#ocupacao">Ocupação</a> do marco, ao
+        <em>apurar</em> um recorte reservado. A apuração nasce com as vagas efetivas já reduzidas, e um
+        movimento de vaga é gravado com destino à linha geral. A apuração seguinte da ampla o lê.</li>
       <li>A apuração automática que um desfecho de convocação pede <strong>não move vaga</strong>: se a conta
-        cederia o saldo, nada é gravado por esse caminho, e a apuração fica para a tela.</li>
-      <li><strong>O que a apuração já tinha cedido ao esgotar</strong>, antes desta regra, continua valendo.</li>
+        reverteria, nada é gravado por esse caminho, e a reversão continua sendo ato da tela.</li>
       <li>O saldo sai das <strong>efetivas</strong>, nunca das publicadas. É isso que impede a reversão de
         duplicar: cedidas todas, a apuração seguinte já chega com as efetivas reduzidas, e o saldo dá zero.</li>
       <li>O PDF imprime a frase da espécie logo abaixo do quadro — com dois ou mais Perfis, abaixo da tabela única, uma vez por espécie, e sem nomear Perfil quando todos declaram a mesma (068). Sem declaração, nenhuma frase. Perfil sem vaga imediata não tem quadro nem frase de reversão no documento; a Revisão a mostra com <em>“não sai no documento”</em> (067).</li>
@@ -7237,9 +7235,9 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
     <details class="pergunta"><summary>A soma das cotas não bate e o sistema deixou salvar. Está certo?</summary><div><p>Sim.
       O rascunho aceita trabalho pela metade. A Revisão e a publicação impedem o excesso sempre, e a
       diferença quando todas as listas têm linha.</p></div></details>
-    <details class="pergunta"><summary>A reversão acontece sozinha?</summary><div><p>Não. Se o Perfil a declara “só quando a lista
-      esgota”, a comissão destina a vaga à ampla, na tela de <a href="#ocupacao">Ocupação</a>. Se declara “a quantidade que
-      ficou sem preencher”, ela acontece quando alguém apura a cota.</p></div></details>
+    <details class="pergunta"><summary>A reversão acontece sozinha?</summary><div><p>Não. Acontece quando alguém
+      apura o recorte da cota na tela de <a href="#ocupacao">Ocupação</a>, se o Perfil a declara e há saldo
+      que a espécie permite ceder.</p></div></details>
     <details class="pergunta"><summary>Posso acrescentar uma cota a um Edital já publicado?</summary><div><p>Sim,
       pela Retificação: “Acrescentar Modalidade de Concorrência”, com as vagas da cota no mesmo ato.</p></div></details>
   </section>
@@ -9107,9 +9105,9 @@ Depois das Etapas consolidadas:
       <li><span class="rotulo-ui">A ocupação das vagas, por recorte</span>, com o selo
         <em>“hipótese”</em>: uma rodada só — a ampla, as reservadas e a reversão —, supondo habilitados todos
         os alcançados, com as publicadas, as ocupadas e as vagas sem ocupante nesta hipótese.</li>
-      <li><strong>A reversão declarada no Perfil</strong>: quantas vagas iriam à ampla, ou por que nenhuma iria. Na espécie
-        <span class="rotulo-ui">Só quando a lista reservada esgota</span>, a prévia mostra o que a destinação faria e diz que a
-        apuração não move a vaga sozinha.</li>
+      <li><strong>A reversão declarada no Perfil</strong>: quantas vagas seriam cedidas à ampla, ou por que
+        nenhuma seria. Na espécie <span class="rotulo-ui">Só quando a lista reservada esgota</span>, a prévia
+        mostra o comportamento atual do sistema e diz que ele está registrado como pendente de decisão.</li>
       <li>Na Etapa que o marco alimenta, a união das faixas: quem está em duas conta uma vez.</li>
     </ul>
     <p class="miudo">
@@ -9147,7 +9145,7 @@ Depois das Etapas consolidadas:
       <li><strong>Muitas rodadas</strong>: com reservada, o bloco <span class="rotulo-ui">Em 1.000
         rodadas com esta população</span>, com o selo <em>“hipótese”</em>, diz em quantas rodadas sobra
         vaga reservada sem ocupante, quantas sobram em média, quantos autodeclarados ocupam pela ampla e
-        quantas vagas iriam à ampla pela reversão. Da lista em que ninguém concorreu, a prévia também diz o que aconteceria com a vaga. A nota diz que os números <em>“não são previsão do certame”</em>.
+        quantas vagas a reversão cede. A nota diz que os números <em>“não são previsão do certame”</em>.
         Sem reservada, o painel só diz que o sorteio muda quem ocupa, e não quantos.</li>
     </ul>
     <p class="miudo">
@@ -9764,8 +9762,8 @@ FILA        = chamáveis
       vaga reservada não preenchida para a ampla concorrência</span> — <span class="rotulo-ui">Só quando a
       lista reservada esgota</span>, <span class="rotulo-ui">A quantidade que ficou sem preencher</span> ou
       <span class="rotulo-ui">Não — este Edital não reverte vaga reservada</span>. Ausência significa
-      <strong>não reverte</strong>. O saldo sai das efetivas, nunca das publicadas. Ao esgotar, a vaga vai à ampla pelo
-      ato da comissão; pelo saldo, pela apuração da cota. Nos dois casos, a apuração da ampla fica obsoleta e precisa ser refeita. Detalhes e riscos em
+      <strong>não reverte</strong>. O saldo sai das efetivas, nunca das publicadas, e só a apuração da
+      cota o cede — a apuração da ampla fica obsoleta e precisa ser refeita. Detalhes e riscos em
       <a href="#reversao">Reversão</a>.
     </p>
     <div class="aviso aviso-risco"><span class="titulo">Atenção à ordem das apurações</span>
@@ -9797,34 +9795,30 @@ FILA        = chamáveis
       um ato humano, que emite a continuação do corte com o déficit como quantidade e motivo. Não é
       automático.
     </p>
-    <h3 id="vaga-sem-ocupante">A vaga reservada sem ocupante: destinar à ampla ou declarar não preenchida (155) <span class="selo selo-parc">Parcial</span></h3>
+    <h3 id="vaga-sem-ocupante">A vaga reservada sem ocupante: a situação e a declaração de vaga não preenchida (155) <span class="selo selo-parc">Parcial</span></h3>
     <p>
-      Quando ninguém mais na ordem de uma lista reservada pode ocupar a vaga dela, a tela diz <strong>o que acontece com ela</strong>, e o ato é da comissão.
-      Se o Edital manda reverter quando a lista esgota, ela a <strong>destina à ampla concorrência</strong>. Se o Edital nada diz, ela pode <strong>declará-la não preenchida</strong>.
-      Ao esgotar, a apuração deixou de ceder a vaga sozinha: só informa a ocupação. A reversão pelo saldo continua sendo da apuração.
+      Quando ninguém mais na ordem de uma lista reservada pode ocupar a vaga dela, a tela agora diz <strong>o que acontece com ela</strong>, e a comissão pode <strong>declará-la não preenchida</strong>. Entrou a entrega mínima da 155 (achados 02 e 16 do estudo da jornada final).
+      <strong>A apuração continua movendo vaga como antes</strong>: a destinação à ampla por ato próprio e a passagem entre cotas não entraram.
     </p>
     <div class="rolagem">
       <table>
         <thead><tr><th>O quê</th><th>Como é</th></tr></thead>
         <tbody>
-          <tr><td>A situação, dita igual em três telas</td><td>Na Ocupação, no Centro e na Convocação: <em>“N vaga(s) da lista «…» sem quem a(s) ocupe: ninguém mais na ordem desta lista pode ocupá-la(s).”</em>, com <em>“Este Edital não declara o que acontece com a vaga reservada não preenchida.”</em> quando o Edital é silente; <em>“… a declaração de vaga não preenchida ainda não cabe: ‹impedimento›”</em>; ou <em>“N vaga(s) … declarada(s) não preenchida(s).”</em> Onde o Edital manda reverter ao esgotar, a frase cita a regra publicada e oferece a destinação. Pelo saldo, diz a regra e o próximo passo, sem botão, quando a apuração ainda não cedeu a vaga</td></tr>
-          <tr><td><span class="rotulo-ui">Destinar à ampla concorrência</span></td><td>Botão na Ocupação, para quem apura, quando ninguém mais da lista pode ocupar a vaga. A conferência mostra de onde ela sai, para onde vai, quantas são, a <strong>frase do Edital</strong>, a versão lida e as efetivas antes e depois; o botão é <span class="rotulo-ui">Destinar N vagas à ampla concorrência</span>. O ato fica registrado com autor, data e a frase como fundamento, e emite a apuração seguinte da lista. A da ampla fica obsoleta, e é a seguinte dela que permite chamar a próxima pessoa. As publicadas não mudam, e a soma das efetivas do Perfil também não. Vale também para a volta à ampla <a href="#sequencia-de-convocacao">transcrita com a sequência</a></td></tr>
-          <tr><td>Lista de sorteio em que ninguém concorreu</td><td>Ela nunca tem apuração. Congelada a relação da ampla, que comprova que ninguém concorreu, a vaga pode ser destinada ou declarada não preenchida, conforme o Edital, e o Centro avisa. No marco por pontuação, a lista vazia segue com as outras em <a href="#operar-por-marco">Conduzir o marco inteiro</a>, e a tela aponta para lá</td></tr>
-          <tr><td><span class="rotulo-ui">Declarar a vaga não preenchida</span></td><td>Botão na Ocupação, só para quem apura e só onde o comando aceitaria (sem a permissão, a nota diz de quem é o ato). A conferência — <em>“Conferir a declaração de N vaga(s) não preenchida(s)”</em> — mostra a vaga, <em>“Por que ninguém a ocupa”</em>, <em>“O que o Edital declara”</em> e o efeito (efetivas antes e depois; a ocupar hoje e depois); pede <em>“Fundamento da declaração”</em>, obrigatório e <strong>público</strong>, com o aviso de não citar candidato; o botão é <span class="rotulo-ui">Declarar N vaga(s) não preenchida(s)</span>. A linha geral da ampla também admite a declaração</td></tr>
+          <tr><td>A situação, dita igual em três telas</td><td>Na Ocupação, no Centro e na Convocação: <em>“N vaga(s) da lista «…» sem quem a(s) ocupe: ninguém mais na ordem desta lista pode ocupá-la(s).”</em>, com <em>“Este Edital não declara o que acontece com a vaga reservada não preenchida.”</em> quando o Edital é silente; <em>“… a declaração de vaga não preenchida ainda não cabe: ‹impedimento›”</em>; ou <em>“N vaga(s) … declarada(s) não preenchida(s).”</em> Onde o Edital declara a reversão, a regra é a de antes: a apuração da lista cede a vaga à ampla, e a tela diz a regra e o próximo passo, sem botão, quando a apuração ainda não cede</td></tr>
+          <tr><td><span class="rotulo-ui">Declarar a vaga não preenchida</span></td><td>Botão na Ocupação, só para quem apura e só onde o comando aceitaria (sem a permissão, a nota diz de quem é o ato). A conferência — <em>“Conferir a declaração de N vaga(s) não preenchida(s)”</em> — mostra a vaga, <em>“Por que ninguém a ocupa”</em>, <em>“O que o Edital declara”</em> e o efeito (efetivas antes e depois; a ocupar hoje e depois); pede <em>“Fundamento da declaração”</em>, obrigatório; o botão é <span class="rotulo-ui">Declarar N vaga(s) não preenchida(s)</span>. A linha geral da ampla também admite a declaração</td></tr>
           <tr><td>O que ela faz</td><td>A vaga declarada sai do <em>“a ocupar”</em>; <strong>as efetivas e as publicadas não mudam, e a vaga não vai a lugar algum</strong>. No mesmo ato, emite a apuração seguinte em nome de quem declarou. Surge uma causa de obsolescência: a declaração, ou o desfazimento dela, depois da apuração</td></tr>
-          <tr><td>Quando um dos dois é recusado</td><td>O Edital declara a reversão, no caso da não preenchida, ou não a declara ao esgotar, no da destinação; sem apuração ou sem vaga a ocupar; impedida — resultado não definitivo ou não divulgado, prazo recursal aberto, recurso pendente, pessoa chamada e ainda sem desfecho (desde a <a href="#quadro-do-atendimento">216</a>, a tela diz quantas são e a situação do prazo delas, nomeia até três e leva ao quadro), titular da ampla sem confirmar, apuração obsoleta, com a data quando há; ainda há quem ocupe; fundamento vazio; ou o recorte mudou desde a leitura</td></tr>
+          <tr><td>Quando é recusada</td><td>O Edital manda destinar (a reversão declarada é aplicada pela apuração); sem apuração ou sem vaga a ocupar; impedida — resultado não definitivo ou não divulgado, prazo recursal aberto, recurso pendente, pessoa chamada e ainda sem desfecho (desde a <a href="#quadro-do-atendimento">216</a>, a tela diz quantas são e a situação do prazo delas, nomeia até três e leva ao quadro), titular da ampla sem confirmar, apuração obsoleta, com a data quando há; ainda há quem ocupe; fundamento vazio; ou o recorte mudou desde a leitura</td></tr>
           <tr><td>Edital silente</td><td>Dois caminhos: <em>“Para que a vaga vá à ampla concorrência, o Edital precisa declarar a reversão, por Retificação…”</em> (com o link a quem retifica) ou declarar a vaga não preenchida; no Centro, <em>“Retificar o Edital para declarar a reversão”</em> ao lado de <em>“Declarar a vaga não preenchida”</em></td></tr>
-          <tr><td>Desfazer</td><td><span class="rotulo-ui">Desfazer esta destinação</span> e <span class="rotulo-ui">Desfazer esta declaração</span> são atos contrários, com motivo, e os dois registros ficam. Com pessoa chamada para a vaga, o botão dá lugar a <em>“Esta destinação não se desfaz agora: …”</em> até o desfecho que a libere</td></tr>
-          <tr><td>O que é público</td><td>A <a href="#pagina-publica-do-edital">página da seleção</a> e a página do <a href="#relatorio-do-edital">relatório do Edital</a> trazem <em>“Destinação das vagas reservadas”</em>: quantas vagas, de que lista, quando e o fundamento, inclusive o da não preenchida. O desfazimento sai com a data, sem o motivo. Nenhum nome nem protocolo</td></tr>
+          <tr><td>Desfazer</td><td><span class="rotulo-ui">Desfazer esta declaração</span> é ato contrário, com motivo; com pessoa chamada para a vaga, o botão dá lugar a <em>“Esta declaração não se desfaz agora: …”</em> até o desfecho que a libere</td></tr>
         </tbody>
       </table>
     </div>
     <p class="miudo">
-      Grava a declaração numa tabela append-only (<code>VagaNaoPreenchida</code>) e a destinação no movimento de vaga que já existia (<code>ocupacao/0008</code>), sem tabela nova. O botão <span class="rotulo-ui">Pedir a faixa seguinte com este déficit</span> some quando a tela já diz a situação da vaga.
+      Grava numa tabela nova, append-only (<code>VagaNaoPreenchida</code>), e numa coluna da apuração; o provisionamento passou a 59. O botão <span class="rotulo-ui">Pedir a faixa seguinte com este déficit</span> some quando a tela já diz a situação da vaga.
     </p>
     <div class="aviso aviso-lacuna"><span class="titulo">O que a 155 deixou de fora</span>
-      <p>A <strong>reversão pelo saldo</strong> por ato próprio espera a D-015, do usuário. Por isso, sob ela, a vaga da lista de sorteio em que ninguém concorreu continua sem ato, e a tela diz que o limite é do GPS.
-        Também ficaram de fora a passagem entre cotas, um gesto próprio para a lista vazia por pontuação, a citação da destinação no fundamento da chamada e o roteiro com pessoas. <span class="selo selo-parc">Parcial</span></p>
+      <p>O ato <em>“Destinar à ampla concorrência”</em> e o desfazimento dele; a apuração que deixa de mover vaga; a terceira resposta de reversão (a passagem entre cotas); a lista vazia num gesto; a página pública <em>“Destinação das vagas”</em> e a seção do relatório; as prévias.
+        O incremento da <strong>reversão por saldo está bloqueado pela D-015</strong> (em aberto, do usuário): o confronto com o 57/2026 e o 35/2026 não sustenta a faixa vigente como condição. A segunda entrega, com o ato de destinar, está pronta na branch <code>claude/225-destinacao-da-vaga</code>, à espera de revisão, e não vale aqui. <span class="selo selo-parc">Parcial</span></p>
     </div>
 
     <h3 id="passagem-entre-cotas">A passagem da vaga entre cotas, antes da ampla (158) <span class="selo selo-prev">Previsto</span></h3>
@@ -9937,8 +9931,8 @@ FILA        = chamáveis
         A conferência diz quando uma lista só muda por isso.</li>
       <li><strong>A vaga devolvida não é vaga nova.</strong> Um não atendimento ou uma desistência devolvem a vaga
         à mesma lista, e o seguinte dela é chamado, sem consumir posição. A reversão também não consome nem
-        devolve posição: a declarada no Perfil, ou a volta à ampla transcrita junto com a sequência, leva a vaga à ampla
-        como levaria uma vaga publicada: ao esgotar, pelo <a href="#vaga-sem-ocupante">ato da comissão</a>; pelo saldo, pela apuração da lista.</li>
+        devolve posição: a declarada no Perfil, ou a volta à ampla transcrita junto com a sequência, cede a vaga
+        pela apuração da lista, como faria com uma vaga publicada.</li>
       <li><strong>As recusas antes de gravar:</strong> Perfil com Modalidade e sem sequência; lista destinada sem
         ordem vigente ou sem linha no quadro vigente; a lista que a sequência nomeia e que uma Retificação do
         quadro tirou; a história de fora do sistema ainda não registrada (<a href="#chamada-externa">abaixo</a>);
@@ -14251,7 +14245,6 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
           <tr><td>Teto</td><td>Quando o Edital declara, a frase do documento; atingido, o convite dá lugar a <em>“Limite atingido: você já enviou N inscrições neste Edital.”</em></td><td><span class="selo selo-impl">Implementado</span></td></tr>
           <tr><td>Sorteio público</td><td>Só o andamento do Edital inteiro, e a garantia de que a lista fecha antes dos números (145). Vem antes das vagas. O sorteio de cada vaga está no <strong>cartão dela</strong>. Ver <a href="#sorteio-no-cartao-da-vaga">O sorteio de cada vaga, no cartão dela</a></td><td><span class="selo selo-impl">Implementado</span></td></tr>
           <tr><td>Convocações</td><td>Só com publicação (149): as três mais recentes à vista, <em>“Publicações anteriores (N)”</em> e a orientação <em>“Foi convocado? As providências … estão em Minhas inscrições.”</em> A página de cada ato (<code>/selecoes/convocacoes/&lt;id&gt;/</code>, sem login) traz <em>“Está nesta relação?”</em>, o prazo, o resumo SHA-256 e o PDF, com nome, protocolo, vaga, lista e vencimento — e nada além</td><td><span class="selo selo-impl">Implementado</span></td></tr>
-          <tr><td>Destinação das vagas reservadas</td><td>Só quando houve: a vaga que ficou sem quem a ocupasse e foi destinada à ampla ou declarada não preenchida, com a data e o fundamento, sem nome nem protocolo. <a href="#vaga-sem-ocupante">Mais</a></td><td><span class="selo selo-impl">Implementado</span></td></tr>
           <tr><td>Agendas</td><td>Só com agenda publicada de uma Etapa (167): <em>“Agenda: {Etapa}”</em> — ou <em>“Convocação para verificação: {Etapa}”</em>, na Etapa com publicação própria (185) —, com o período e a data da publicação, que levam à página da agenda, com a busca <em>Encontre o seu horário</em> e os PDF de cada ato. Na Etapa restrita por Modalidade, só o número da inscrição. O endereço da sala nunca aparece. <a href="#agenda-da-etapa">Mais</a></td><td><span class="selo selo-impl">Implementado</span></td></tr>
           <tr><td>Resultados das etapas de verificação</td><td>Só com publicação própria de uma Etapa (185): um link por Etapa, <em>“Preliminar — {Etapa}”</em> ou <em>“Definitiva — {Etapa}”</em>, para o ato vigente, com o prazo de recurso, a lista por protocolo, o documento oficial e o histórico da Etapa. <a href="#resultado-da-etapa">Mais</a></td><td><span class="selo selo-impl">Implementado</span></td></tr>
           <tr><td>Cronograma</td><td>Os Eventos com a fase de cada um. O Evento de uma <a href="#resultado-da-etapa">publicação própria da Etapa</a> cuja data chegou sem o ato diz <em>“Aguardando publicação”</em>; nos demais, a fase vem só das datas. <strong>Com o Edital cancelado ou encerrado</strong>, o que estava em curso ou por vir perde a marca de fase e a data publicada continua à vista, sob uma frase que diz o desfecho: <em>“Edital cancelado em dd/mm/aaaa. As datas abaixo são as publicadas; o que estava em curso ou por vir não se realiza.”</em> ou <em>“Edital encerrado em dd/mm/aaaa. As datas abaixo são as publicadas.”</em> (#612). <a href="#estados-evento">Como</a></td><td><span class="selo selo-impl">Implementado</span></td></tr>
@@ -16624,7 +16617,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
 <tr data-marca="impl"><td><a href="#modalidades">Modalidades por Perfil com regra normativa</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td></td></tr>
 <tr data-marca="na"><td><a href="#modalidades">Catálogo de Modalidades no Edital</a></td><td><span class="selo selo-na">Não se aplica</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td>Recusado por decisão; substituído por “aplicar a todos”.</td></tr>
 <tr data-marca="impl"><td><a href="#ampla-concorrencia">Modalidade “AC” declarada como a ampla</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Grafia-armadilha; desde a 122 o sorteio também a reduz à ampla.</td></tr>
-<tr data-marca="impl"><td><a href="#reversao">Reversão de cota para a ampla (duas espécies)</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Ao esgotar, por ato próprio da comissão, com conferência e desfazimento (155); pelo saldo, na apuração da cota.</td></tr>
+<tr data-marca="impl"><td><a href="#reversao">Reversão de cota para a ampla (duas espécies)</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Na apuração da cota, por ato humano.</td></tr>
 <tr data-marca="lacun"><td><a href="#reversao">Retificar a reversão torna a apuração obsoleta</a></td><td><span class="selo selo-lacun">Lacuna</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td></td></tr>
 <tr data-marca="nop"><td><a href="#modalidades">Cálculo, distribuição e regras de chamada da cota</a></td><td><span class="selo selo-nop">Não operacionalizado</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td>Guardados e publicados; ninguém lê.</td></tr>
 <tr data-marca="lacun"><td><a href="#modalidades">Conferência de percentuais entre Perfis</a></td><td><span class="selo selo-lacun">Lacuna</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td>A tabela do conjunto põe lado a lado, sem aviso.</td></tr>
@@ -17476,8 +17469,8 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
   <dd class="rel"><a href="#g-contrato-de-mutabilidade">Contrato de mutabilidade</a> · <a href="#g-versao-consolidada">Versão Consolidada</a></dd>
   <dd class="mais"><a href="#retificacao">Saiba mais →</a></dd>
   <dt id="g-reversao" data-letra="R">Reversão de cota</dt>
-  <dd class="def">A declaração do Perfil de que vaga de cota não preenchida volta para a ampla: só quando a lista esgota, por ato da comissão, ou o saldo, pela apuração. Ausência = não reverte.</dd>
-  <dd class="ex">PcD ocupou 1 de 2, e ninguém mais da lista pode ocupar: a comissão destina 1 à ampla.</dd>
+  <dd class="def">A declaração do Perfil de que vaga de cota não preenchida volta para a ampla: só quando a lista esgota, ou o saldo. Ausência = não reverte.</dd>
+  <dd class="ex">PcD ocupou 1 de 2: cede 1 à ampla.</dd>
   <dd class="rel"><a href="#g-apuracao">Apuração de ocupação</a> · <a href="#g-reserva-de-vaga">Reserva de vaga (cota)</a></dd>
   <dd class="mais"><a href="#reversao">Saiba mais →</a></dd>
   <dt id="g-rodizio" data-letra="R">Rodízio</dt>
@@ -18348,10 +18341,10 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
       <thead><tr><th>O quê</th><th>O que acontece</th><th>Evidência</th></tr></thead>
       <tbody>
         <tr><td><strong>A configuração do Edital que o GPS aceita</strong> (achado de 17/12, no Edital 101/2026)</td><td>O silêncio acabou: desde 26/12 a <a href="#composicao-validacao">Revisão avisa</a>, sem impedir, a verificação sem efeito na reserva, a Etapa de que nada depende e a eliminatória com mínima 0; o portal deixou de cobrar a Etapa sem efeito e de dar por feita a publicação própria que não saiu. Continua sem conserto a classificação esquecida na elaboração, porque a Retificação não acrescenta marco</td><td><code>doc/achado-configuracao-aceita-em-silencio.md</code> (#636)</td></tr>
-        <tr><td><strong>A apuração da ocupação não fica obsoleta com a Retificação da reversão</strong></td><td>Ela continua <em>vigente</em>, com um número calculado sob outra norma, num ato que decide vaga. Raro: exige retificar a reversão depois de apurar, e só pesa na reversão pelo saldo, porque ao esgotar o ato de destinar lê a regra vigente</td><td><code>ocupacao/application/selectors.py</code> (<code>causas_de_obsolescencia</code>: <strong>sete</strong> causas — ordem sucedida, corte, quadro retificado, movimento, efeito, acréscimo e declaração —, nenhuma de reversão; <code>_quadro_retificado</code> compara só a linha do quadro)</td></tr>
+        <tr><td><strong>A apuração da ocupação não fica obsoleta com a Retificação da reversão</strong></td><td>Ela continua <em>vigente</em>, com um número calculado sob outra norma, num ato que decide vaga. Raro: exige retificar a reversão depois de apurar</td><td><code>ocupacao/application/selectors.py</code> (<code>causas_de_obsolescencia</code>: <strong>sete</strong> causas — ordem sucedida, corte, quadro retificado, movimento, efeito, acréscimo e declaração —, nenhuma de reversão; <code>_quadro_retificado</code> compara só a linha do quadro)</td></tr>
         <tr><td><strong>O desfecho da convocação não tem sucessão pela tela</strong></td><td>A convocação já se corrige com motivo (120). O desfecho não: <span class="rotulo-ui">Registrar desfecho</span> só aparece enquanto não há desfecho, e a inércia de quem já aceitou, ou um desfecho errado, não se registra pela interface</td><td><code>convocacao/models.py</code> (a sucessão existe no modelo); <code>convocacao.html</code></td></tr>
         <tr><td><strong>Atos que não se desfazem sem conferência</strong></td><td>Seguem num clique só: <span class="rotulo-ui">Realizar o sorteio desta lista</span>, <span class="rotulo-ui">Congelar a relação desta lista, com N participantes</span>, <span class="rotulo-ui">Definir quem ocupa cada vaga desta lista</span> e <span class="rotulo-ui">Pedir a faixa seguinte</span>. A cor não os distingue, de propósito: o <a href="#vermelho-da-confirmacao">vermelho</a> é só do ato que retira, cancela ou encerra</td><td><code>sorteio.html</code>, <code>ocupacao.html</code>. Rever isso é decisão de governança (084)</td></tr>
-        <tr><td><strong>A cota de sorteio em que ninguém concorreu, sob a reversão pelo saldo</strong></td><td>A vaga não tem ato que a leve à ampla: a apuração, que cederia o saldo, não existe nessa lista, e a <a href="#vaga-sem-ocupante">destinação</a> só cabe quando o Edital reverte ao esgotar. A tela diz o limite</td><td><code>ocupacao/application/destinacao.py</code>; <code>doc/achado-reservada-vazia-nao-reverte.md</code></td></tr>
+        <tr><td><strong>A vaga de cota sem concorrente só tem a entrega mínima</strong></td><td>A 155 registra a vaga <em>não preenchida</em> pelo ato manual. A lista reservada vazia ser sorteada, apurada e reverter (FR-6328 a FR-6333) é a <em>próxima entrega</em>, e a reversão por saldo (D-015 da 155) está aberta. A segunda entrega, em que a comissão destina a vaga à ampla quando a lista esgota, está pronta na branch <code>claude/225-destinacao-da-vaga</code>, à espera de revisão</td><td><code>ocupacao/application/destinacao.py</code>; <code>doc/achado-reservada-vazia-nao-reverte.md</code></td></tr>
         <tr><td><strong>Alocação de avaliação e distribuição sem Perfil nem polo</strong></td><td>A conferência documental ganhou o Perfil (115). A alocação à Etapa e a distribuição não: com 7 polos, a comissão inteira alcança os sete, e nenhuma comissão local recebe só o que é dela (DP-11)</td><td><code>comissoes/models.py</code>; <code>distribuicao.html</code> sem <em>“Perfil”</em></td></tr>
         <tr><td><strong>Resultado próprio da Etapa: o que a 185 deixou pendente</strong></td><td>A preliminar corrigida que não publica resultado novo ainda grava e anuncia um prazo de recurso que não vale para ninguém, e a definitiva espera por ele (pendência da D-008). Nenhum aviso por e-mail sai da preliminar, da definitiva nem da decisão do recurso da Etapa</td><td><code>divulgacao/application/etapas.py</code> (<code>publicar</code>); <code>specs/185-publicacao-do-resultado-da-etapa/research.md</code> (D-008). Ver <a href="#resultado-proprio-decisoes">as decisões da 185</a></td></tr>
         <tr><td><strong>Cadastro de reserva com cotas: o que a 184 deixou de fora</strong></td><td>A 184 leva a vaga acrescida às listas pela sequência de convocação. A regra de prevalência e o reenquadramento na ampla (FR-8615, FR-8633) esperam a D-007, e o avanço à posição seguinte por falta de candidato, a D-009. O Perfil só de reserva com uma única cota ainda põe todo inscrito nela</td><td><code>ocupacao/application/acrescimo_do_perfil.py</code>; <code>editais/domain/validation.py</code> (<code>reserve_only_convocation_external</code>, <code>convocation_sequence_absent</code>); <code>inscricoes/application/rascunho.py</code>, <code>portal/views.py</code> (<code>_modalidade_unica</code>). Ver <a href="#cadastro-de-reserva">Cadastro de reserva</a></td></tr>
@@ -18448,8 +18441,8 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
         <tr><td><strong>DP-15</strong></td><td>Documento público por marco, em vez de por recorte?</td><td>Aberta; <em>“só se o setor precisar”</em></td></tr>
         <tr><td><strong>DP-18</strong></td><td>Quem faz o teste operacional com o setor, e quando?</td><td>O roteiro (<code>doc/roteiro-teste-operacional-assistido-28-2026.md</code>) e um ensaio existem; os cenários de treinamento da 134 o preparam, mas nenhum registro de sessão feita</td></tr>
         <tr><td><strong>112, P-1 a P-4</strong></td><td>As quatro pendências de produto da leitura do não publicado</td><td>Bloqueiam o merge da 112, e com ela o papel Comunicação (<a href="#evolucoes-codigo">grupo 1</a>)</td></tr>
-        <tr><td><strong>D-015 da 155</strong></td><td>A condição da reversão pelo saldo: a partir de quando a vaga pode ir à ampla?</td><td>Aberta; o ato de destinar pelo saldo e a lista de sorteio sem ninguém, sob ele, esperam a decisão</td></tr>
-        <tr><td><strong>Prévia da classificação</strong> (094)</td><td>As cinco perguntas — o rótulo de <em>“A faixa para no alvo”</em>, o referente de <em>“esse número”</em> no documento, a fronteira das vagas, suplentes × cadastro de reserva e o termo <em>“avançar”</em></td><td>Respostas do usuário</td></tr>
+        <tr><td><strong>D-015 da 155</strong></td><td>A reversão por saldo quando a lista reservada está vazia</td><td>Aberta; a lista vazia (FR-6328 a FR-6333) espera a decisão</td></tr>
+        <tr><td><strong>Prévia da classificação</strong> (094)</td><td>As cinco perguntas — o rótulo de <em>“A faixa para no alvo”</em>, o referente de <em>“esse número”</em> no documento, a fronteira das vagas, suplentes × cadastro de reserva e o termo <em>“avançar”</em> — e a reversão por esgotamento, hoje <em>“comportamento atual, pendente”</em></td><td>Respostas do usuário</td></tr>
         <tr><td><strong>Sorteio e relatórios</strong></td><td>O botão <span class="rotulo-ui">Realizar o sorteio</span> deve sumir diante de relação condenada? A leitura dos relatórios pelo Auditor, um papel de Direção e o consolidado para a presidência? O relatório consolidado precisa de autorização de produção, embora esteja na <code>main</code>?</td><td>Não decididas (099, 100; <code>sorteio.html</code> diz <em>“não foi decidido”</em>)</td></tr>
         <tr><td><strong>Retificação</strong> (103)</td><td>Quem <em>“elaborou”</em> a Retificação, para a segregação (AUD-RET-05)?</td><td>Decisão do usuário</td></tr>
         <tr><td><strong>Gestão de acessos</strong> (108, 109, 110)</td><td>Quem audita o nível institucional, as sessões na trilha, o Gestor lendo a <a href="#trilha-da-unidade">trilha da unidade</a>, sete perguntas de governança da 109, cinco da 110, um papel de Direção e a segregação mais estrita (emenda à FR-021)</td><td>Decisão do usuário e da equipe</td></tr>
@@ -18691,7 +18684,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
       <table>
         <thead><tr><th>Data</th><th>Base</th><th>O que mudou</th></tr></thead>
         <tbody>
-          <tr><td>26/12/2026</td><td>Branch da força-tarefa de pendências (225), antes do merge</td><td><a href="#cronograma-pdf-ordem-previa">Ordenar o Cronograma e a prévia</a>; <a href="#retificacao-lacunas">achar o campo, voltar a ele e saber da recusa antes</a> na Retificação, que também <a href="#retificar-a-sequencia">corrige a sequência de convocação</a>; <a href="#vaga-sem-ocupante">destinar à ampla a vaga reservada sem ocupante</a>; <a href="#conferencia-nos-atos-irreversiveis">a ciência do prazo no indeferimento</a>; <a href="#aviso-a-quem-avalia">avisar quem avalia</a> e <a href="#aviso-do-desfecho">avisar que há resultado</a>, este desligado em produção; os avisos novos da Revisão, o que o portal passou a dizer e o diagnóstico diário. Saíram das lacunas as pendências resolvidas. A Maturidade não foi recontada. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
+          <tr><td>26/12/2026</td><td>Branch da força-tarefa de pendências (225), antes do merge</td><td><a href="#cronograma-pdf-ordem-previa">Ordenar o Cronograma e a prévia</a>; <a href="#retificacao-lacunas">achar o campo, voltar a ele e saber da recusa antes</a> na Retificação, que também <a href="#retificar-a-sequencia">corrige a sequência de convocação</a>; <a href="#conferencia-nos-atos-irreversiveis">a ciência do prazo no indeferimento</a>; <a href="#aviso-a-quem-avalia">avisar quem avalia</a> e <a href="#aviso-do-desfecho">avisar que há resultado</a>, este desligado em produção; os avisos novos da Revisão, o que o portal passou a dizer e o diagnóstico diário. Saíram das lacunas as pendências resolvidas. A Maturidade não foi recontada. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
           <tr><td>25/12/2026</td><td><code>main</code> em <code>cdc7b181</code>: a marca do GPS (#736) e o diagnóstico do ambiente (222 e 224, #737)</td><td><a href="#diagnostico-do-ambiente">O diagnóstico do ambiente</a> e <a href="#marca-do-gps">a marca do GPS</a>, seções novas; a permissão, a rota, a mensagem de teste e o endereço do monitor nas tabelas; e o que estava escrito sobre o símbolo provisório e as unidades do systemd, corrigido. As Novidades ganharam duas notas. A Maturidade não foi recontada. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
           <tr><td>24/12/2026</td><td><code>main</code> em <code>c4061dfe</code>: a formalização (218 a 221, #732), uma vaga por pessoa (223, #733), o texto dos modelos (#729) e duas correções de tela (#730 e #734)</td><td><a href="#tela-do-setor">A tela do setor</a>, <a href="#pacote-da-formalizacao">o pacote</a>, <a href="#requerimento-no-setor">o Requerimento para o setor</a> e <a href="#uma-vaga-por-pessoa">uma vaga por pessoa no curso</a>, seções novas; <a href="#planilha-so-com-aceitos">a planilha só com quem foi aceito</a>; <a href="#modelos-com-o-texto-corrigido">o texto corrigido dos seis modelos</a>. As Novidades ganharam cinco notas. A Maturidade não foi recontada. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
           <tr><td>24/12/2026</td><td><code>main</code> em <code>2e4eab76</code>: o atendimento à convocação (214 e 217, #721 a #726) e as correções da fase final (#727)</td><td><a href="#como-a-pessoa-atende">Como a pessoa convocada atende</a>, com <a href="#recebimento-presencial">o recebimento no balcão</a>, e <a href="#aviso-da-convocacao">o aviso por e-mail da convocação publicada</a>, seções novas; <a href="#pagina-da-convocacao">a página da convocação</a> com o próximo passo no título; <a href="#modelos-do-gps">os seis modelos do GPS</a> em versão nova; e <a href="#nome-na-conferencia">o nome na conferência</a>. As Novidades ganharam seis notas. A Maturidade não foi recontada. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
