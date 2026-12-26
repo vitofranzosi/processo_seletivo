@@ -17,6 +17,8 @@ assinaturas da `131` são falha de registro ou mudança concorrente, e o atestad
 
 from typing import NamedTuple
 
+from django.utils import timezone
+
 from processo_seletivo.convocacao.domain import nomes, prazo
 from processo_seletivo.convocacao.domain import resposta as respostas
 
@@ -176,6 +178,22 @@ def inercia_sem_atestado(*, especie, tem_atestado):
     )
 
 
+def segundo_aceite(*, especie, noutra):
+    """Cada pessoa ocupa uma vaga só no curso (223, FR-12510).
+
+    `noutra` é o aceite por outra lista do Perfil, com `lista` e `desde`, ou `None`. Só alcança os
+    pares de convocações anteriores à `223`: daqui em diante, a segunda chamada é que é recusada.
+    """
+    if especie not in nomes.DESFECHOS_QUE_INCLUEM or noutra is None:
+        return None
+    return Impedimento(
+        nomes.ACEITE_EM_OUTRA_LISTA,
+        f"Esta pessoa já tem aceite pela lista {noutra.lista}, de "
+        f"{timezone.localtime(noutra.desde):%d/%m/%Y}, e cada pessoa ocupa uma vaga só no curso. "
+        "Este desfecho não pode ser registrado enquanto aquele valer.",
+    )
+
+
 def inclusao_por_conferir(*, especie, pendentes):
     """Aceite e regularização só com os obrigatórios conferidos (FR-3592 da `115`).
 
@@ -210,12 +228,14 @@ def impedimento(
     tem_atestado,
     pendentes,
     resposta,
+    noutra=None,
 ):
     """O primeiro impedimento de uma espécie que a chamada admite, na ordem das guardas do comando.
 
-    A ordem é a de `desfechar.registrar`: não atendimento, ocupação, documentos, requerimento,
-    atestado. `resposta` é a da `211`, ou `None` na chamada que não mostra o formulário. Duas
-    razões para a mesma espécie — inércia sem ocupação e sem atestado — dizem a que o comando diria.
+    A ordem é a de `desfechar.registrar`: não atendimento, ocupação, aceite por outra lista,
+    documentos, requerimento, atestado. `resposta` é a da `211`, ou `None` na chamada que não mostra
+    o formulário. Duas razões para a mesma espécie — inércia sem ocupação e sem atestado — dizem a
+    que o comando diria.
     """
     for verificar in (
         lambda: nao_atendimento_prematuro(
@@ -223,6 +243,7 @@ def impedimento(
         ),
         lambda: nao_atendimento_com_resposta(especie=especie, resposta=resposta),
         lambda: inercia_sem_ocupacao(especie=especie, ocupando=ocupando),
+        lambda: segundo_aceite(especie=especie, noutra=noutra),
         lambda: inclusao_por_conferir(especie=especie, pendentes=pendentes),
         lambda: _sem_requerimento(
             especie=especie,
@@ -260,6 +281,7 @@ def cabiveis(
     tem_atestado,
     pendentes,
     resposta,
+    noutra=None,
 ):
     """As espécies que cabem agora, e as que a chamada admite e ainda não cabem (FR-5835 a FR-5837).
 
@@ -285,6 +307,7 @@ def cabiveis(
             tem_atestado=tem_atestado,
             pendentes=pendentes,
             resposta=resposta,
+            noutra=noutra,
         )
         if achado is None:
             cabem.append(especie)
@@ -324,4 +347,5 @@ __all__ = [
     "inercia_sem_ocupacao",
     "nao_atendimento_com_resposta",
     "nao_atendimento_prematuro",
+    "segundo_aceite",
 ]

@@ -79,6 +79,12 @@ def pode_habilitar_assistente(ator):
     return ator.can("assistente:habilitar")
 
 
+def pode_diagnosticar_ambiente(ator):
+    # O diagnóstico do ambiente (224): como Unidades e o Assistente, a permissão só existe no
+    # escopo institucional, e o item aparece ao lado deles, do mesmo papel.
+    return ator.can("ambiente:diagnosticar")
+
+
 def pode_ver_formalizacao(ator):
     # A página do setor que formaliza (117, `FR-3675`): pela capacidade do papel, sem consulta. A
     # designação se confere na página, e sem ela a lista diz que não há Edital.
@@ -208,6 +214,13 @@ SECOES_DE_ACESSO = (
         UNIDADE,
         pode_habilitar_assistente,
         "i-livro",
+    ),
+    Secao(
+        "Diagnóstico do ambiente",
+        "interface:diagnostico-do-ambiente",
+        UNIDADE,
+        pode_diagnosticar_ambiente,
+        "i-grafico",
     ),
 )
 

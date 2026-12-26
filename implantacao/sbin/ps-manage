@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# manage.py da release, com o ambiente de produção, como o usuário da aplicação.
+# Uso: sudo ps-manage [--release DIR] [--migracao] <comando> [argumentos]
+#   --migracao  conecta como o papel de migração (DB_ROLE=migration) — só migrate e carga de CEP.
+set -euo pipefail
+[ "$(id -u)" -eq 0 ] || { echo "execute com sudo" >&2; exit 1; }
+RELEASE=/opt/processoseletivo/current
+PAPEL=runtime
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --release) RELEASE="$2"; shift 2 ;;
+    --migracao) PAPEL=migration; shift ;;
+    *) break ;;
+  esac
+done
+set -a
+. /etc/processoseletivo/app.env
+if [ "$PAPEL" = migration ]; then . /etc/processoseletivo/migracao.env; export DB_ROLE=migration; fi
+set +a
+export HOME=/var/lib/processoseletivo PYTHONDONTWRITEBYTECODE=1
+cd "$RELEASE/backend"
+exec setpriv --reuid=processoseletivo --regid=processoseletivo --init-groups -- \
+  "$RELEASE/venv/bin/python" manage.py "$@"

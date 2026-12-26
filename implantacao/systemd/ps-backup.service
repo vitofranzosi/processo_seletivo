@@ -1,0 +1,8 @@
+[Unit]
+Description=Processo Seletivo — backup (banco, documentos, configuração)
+OnFailure=ps-alerta@%n.service
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/ps-backup
+Nice=10
+IOSchedulingClass=idle

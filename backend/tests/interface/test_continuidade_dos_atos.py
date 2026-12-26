@@ -167,6 +167,10 @@ INVENTARIO = {
     "relatorio-consolidado-pdf": (FORA, FORA_ARQUIVO),
     "kit-de-divulgacao-exportar": (FORA, FORA_ARQUIVO),
     "exportar-matriculas": (FORA, FORA_ARQUIVO),
+    "formalizacao-edital": (
+        FORA,
+        "a busca do setor, por POST para o nome não ir ao endereço (218); não é ato, e nada grava",
+    ),
     "formalizacao-verificar": (FORA, FORA_ARQUIVO),
     "formalizacao-baixar": (FORA, FORA_ARQUIVO),
     "formalizacao-exportar-pessoa": (FORA, FORA_ARQUIVO),
@@ -196,6 +200,11 @@ INVENTARIO = {
     "administracao-de-acessos-suspender": (FORA, FORA_ADMINISTRACAO),
     "administracao-do-assistente-edital": (FORA, FORA_ADMINISTRACAO),
     "administracao-do-assistente-piloto": (FORA, FORA_ADMINISTRACAO),
+    # O diagnóstico do ambiente (224): do nível institucional, sem Edital. Os gestos voltam à
+    # própria página.
+    "diagnostico-do-ambiente-verificar": (FORA, FORA_ADMINISTRACAO),
+    "diagnostico-do-ambiente-mensagem": (FORA, FORA_ADMINISTRACAO),
+    "diagnostico-do-ambiente-recebimento": (FORA, FORA_ADMINISTRACAO),
     "autoridades": (FORA, FORA_ADMINISTRACAO),
     "modelo-de-aviso": (FORA, FORA_ADMINISTRACAO),
     "modelo-de-aviso-novo": (FORA, FORA_ADMINISTRACAO),

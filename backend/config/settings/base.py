@@ -176,6 +176,11 @@ INSTALLED_APPS = [
     # importa (`tests/test_integracao_ifes_ads_e_ponta.py`). Nenhum ato do GPS espera por ela
     # (FR-11400).
     "processo_seletivo.integracao_ifes_ads",
+    # O diagnóstico do ambiente (222). **Também é ponta**: lê as outras apps e nenhum ato o importa
+    # (`tests/test_diagnostico_e_ponta.py`). Uma verificação que falhe, demore ou quebre não pode
+    # impedir nem desfazer uma inscrição (FR-12400). Só os comandos de rotina importam
+    # `diagnostico.rotinas`, para gravar que rodaram.
+    "processo_seletivo.diagnostico",
 ]
 
 # **Só o *acesso* à fonte da semente mora aqui**: quanto tempo esperar e quantas vezes tentar são
@@ -710,3 +715,22 @@ LOGGING = {
         "django.request": {"handlers": ["console"], "level": "WARNING", "propagate": False},
     },
 }
+
+# O diagnóstico do ambiente (222). **Nenhuma das três é exigida na subida de produção**: faltando,
+# a verificação correspondente diz o que falta — é para isso que ela existe, e uma recusa de subida
+# por causa dela tiraria o sistema do ar por não saber se o backup rodou.
+#
+# O local das evidências que a infraestrutura entrega: último backup, teste de restauração,
+# certificado e verificação externa (FR-12440). **A aplicação só lê**, e recusa o que estiver onde
+# ela mesma poderia gravar. Vazio, as quatro ficam "não verificado".
+DIAGNOSTICO_EVIDENCIAS_DIR = os.getenv("DIAGNOSTICO_EVIDENCIAS_DIR", "").strip()
+# Volumes a mais para a verificação de espaço, separados por vírgula. A raiz dos documentos e a área
+# temporária de envios entram sempre (FR-12422).
+DIAGNOSTICO_VOLUMES = tuple(
+    caminho.strip()
+    for caminho in os.getenv("DIAGNOSTICO_VOLUMES", "").split(",")
+    if caminho.strip()
+)
+# O arquivo que a implantação grava junto da release, com o commit e a data da construção (D-011).
+# Fica ao lado de `backend/`, e não dentro: o pacote é o `git archive` do diretório.
+VERSAO_ARQUIVO = os.getenv("VERSAO_ARQUIVO", "").strip() or str(BASE_DIR.parent / "REVISION")

@@ -1,23 +1,30 @@
-{% comment %}
+{% load interface_extras %}{% comment %}
 O histórico de exportações à formalização (117, FR-3679): instante, autor, alcance, resultado, as
 pessoas incluídas e as não incluídas com o motivo, os arquivos, o tamanho e o hash do pacote. Lido
 do registro, que só existe para pacote gerado: verificação sem download não aparece aqui.
+
+**Com designação por Perfil** (218, FR-12220), o pacote com gente de outros Perfis aparece só com as
+pessoas de quem lê, sem o total nem o tamanho, que diriam quantas são as outras; e o pacote inteiro de
+outros Perfis é dito, sem autor nem data.
 {% endcomment %}
 {% if linhas %}
 <ol class="exportacoes-da-formalizacao">
   {% for linha in linhas %}
   <li>
     <p><strong>{{ linha.exportacao.exportado_em|date:"d/m/Y H:i" }}</strong> — {{ linha.autor }} ({{ linha.exportacao.unidade_de_atuacao }}) · {{ linha.alcance }}</p>
-    {% comment %} O tamanho aqui é o do ZIP, com o manifesto, e o da verificação é a soma dos
+    {% comment %} O tamanho aqui é o do ZIP, com a relação dos documentos, e o da verificação é a soma dos
        documentos: sem dizer qual é qual, o mesmo pacote aparecia com dois tamanhos (problema novo
        N-06 da reavaliação de 12/11/2026). {% endcomment %}
-    <p>{{ linha.resultado }} · {{ linha.exportacao.quantidade_de_arquivos }} arquivos · pacote de {{ linha.tamanho }}, com o manifesto</p>
+    <p>{% if linha.ha_outras %}Pacote com pessoas de outros Perfis também. Abaixo, só as dos seus.{% else %}{{ linha.resultado }} · {{ linha.exportacao.quantidade_de_arquivos|contagem:"arquivo,arquivos" }} · pacote de {{ linha.tamanho }}, com a relação dos documentos{% endif %}</p>
     <p class="nota">Pessoas incluídas: {% for pessoa in linha.incluidas %}{{ pessoa.protocolo }} {{ pessoa.nome }}{% if not forloop.last %}; {% endif %}{% empty %}nenhuma{% endfor %}</p>
     {% if linha.nao_incluidas %}<p class="nota">Não incluídas: {% for pessoa in linha.nao_incluidas %}{{ pessoa.protocolo }} {{ pessoa.nome }} — {{ pessoa.motivo }}{% if not forloop.last %}; {% endif %}{% endfor %}</p>{% endif %}
     <p class="hash-do-pacote">SHA-256 do pacote: <code>{{ linha.exportacao.hash_do_pacote }}</code></p>
   </li>
   {% endfor %}
 </ol>
+{% if ha_de_outros %}<p class="nota">Há também pacotes só com pessoas de outros Perfis, que não aparecem aqui.</p>{% endif %}
+{% elif ha_de_outros %}
+<p class="nenhuma">Nenhum pacote tem pessoas dos seus Perfis. Há pacotes deste Edital com pessoas de outros Perfis, que não aparecem aqui.</p>
 {% else %}
 <p class="nenhuma">Nenhum pacote foi gerado neste Edital.</p>
 {% endif %}

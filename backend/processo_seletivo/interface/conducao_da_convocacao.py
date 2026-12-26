@@ -795,6 +795,13 @@ def _vaga_sem_chamada(leitura, quantas, *, pode_convocar):
         )
     proxima = fila[0]
     detalhe = f"a próxima da fila é {proxima['protocolo']} — {proxima['nome']}"
+    noutra = proxima.get("noutra_lista")
+    if noutra:
+        # Mandar chamá-la seria mandar a uma recusa (223, UX-3803).
+        detalhe = (
+            f"à frente na fila, {proxima['protocolo']} — {proxima['nome']} está "
+            f"{noutra['situacao']}, e não pode ser chamada por esta"
+        )
     if not pode_convocar:
         detalhe += ", por quem conduz a convocação"
     return Pergunta(

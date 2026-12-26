@@ -1095,3 +1095,45 @@ Descrita sobre a branch da 216, antes do merge do #719. Não há migration.
 - **As Novidades ganharam uma nota**, a do quadro.
 - **Pendente:** a SC-5909 e a SC-5910, com pessoas. Os números da Maturidade não foram recontados.
 - As telas foram vistas no navegador na verificação da 216, com 100 convocados (`specs/216-quadro-do-atendimento/verificacao.md`).
+
+# Atualização de 24/12/2026 da Visão do Sistema: o atendimento à convocação (214 e 217, #721 a #726) e as correções da fase final (#727)
+
+Descrita sobre a `main` em `2e4eab76`, depois dos sete merges.
+
+- **Seção nova, `#como-a-pessoa-atende`**, depois do quadro da 216: as cinco respostas do Edital, o lugar da publicação, o que impede publicar, o que quem convoca completa e o que não muda no Edital publicado antes. Reúne a orientação da 214 (#722) e a declaração da 217 (#724), com o recebimento no balcão (`#recebimento-presencial`, #725). O selo é *Parcial*: falta o teste com pessoas.
+- **Seção nova, `#aviso-da-convocacao`** (#723): o e-mail que nasce com a publicação, o que ele não leva, o reenvio e o que o despacho relê.
+- **`#pagina-da-convocacao`** (#721): o próximo passo como título, as situações novas da tabela e o fim da lacuna que dizia faltarem duas entregas.
+- **`#modelos-do-gps`** (#726): a versão nova dos seis, com a resposta de cada um e as contagens de documentos.
+- **`#nome-na-conferencia`** (#727): o nome, o prazo e o efeito na vaga, com as correções menores do mesmo PR.
+- **Cenários de treinamento:** são vinte e cinco, com o C24 e o C25.
+- **Corrigidos** os trechos que ficaram falsos: o tutorial, a tabela de configuração, o que impede publicar, as receitas, os exemplos, o Perfil, a conferência da 215, a publicação da 149, a lacuna do papel da 211, os documentos da 115, a tabela dos e-mails, o que dizia que a convocação por publicação não manda mensagem, o catálogo de capacidades e a Maturidade.
+- **As Novidades ganharam seis notas**, e a da página do convocado passou a citar o #721.
+- **Pendente:** as leituras por pessoas da 214 e da 217, o leitor de tela e a conferência do e-mail num servidor real. Os números da Maturidade não foram recontados: as contagens de tabelas e migrations não incluem estes PRs.
+- Rótulos e frases foram conferidos no código da `main`. As telas do produto não foram abertas nesta atualização.
+
+# Atualização de 24/12/2026 da Visão do Sistema: a formalização (218 a 221), uma vaga por pessoa (223), os modelos e duas correções de tela (#729 a #734)
+
+Descrita sobre a `main` em `c4061dfe`, depois dos sete merges do dia. Nenhum deles tem migration.
+
+- **Formalização (#732), três seções novas** em `#formalizacao`: a tela do setor (`#tela-do-setor`, 218), o pacote (`#pacote-da-formalizacao`, 220) e o Requerimento para o setor (`#requerimento-no-setor`, 221). O selo das três é *Parcial*: nenhum setor real as usou.
+- **Planilha de matrícula (#732)**, em `#planilha-so-com-aceitos`: só quem foi aceito (219). Corrigida a tabela que dizia que quem ainda não respondeu entrava, e o que recusa o download.
+- **`#uma-vaga-por-pessoa` (#733)**, seção nova, com o que a 223 não resolve. A chamada feita fora do sistema e a apuração da cota passaram a apontar para ela.
+- **`#modelos-do-gps` (#729)**: as versões novas dos seis e o que mudou no texto.
+- **Conferência com o documento à vista (#734)**: o arquivo abre sem as miniaturas.
+- **Corrigidos** os trechos que ficaram falsos: o manifesto do pacote, a frase de quem não tem designação, o que ficara fora do MVP da 117, a fase Conclusão com pessoas aptas, a contagem de tipos em PDF/A (dezessete, com a linha que faltava do comprovante da 208) e, na Maturidade, a consequência de aceitar antes do Requerimento, que a 211 já tinha tornado impossível.
+- **O achado da dupla ocupação** ganhou a nota do que a 223 respondeu.
+- **As Novidades ganharam cinco notas.** O #732 é uma nota só, porque um PR não pode estar em duas; a planilha entra nela como benefício. O #731, estudo com teste, e o #728, documentação, ficam sem nota.
+- **Pendente:** as cinco propostas da 218; o formato do pacote e os campos do Requerimento com o Registro Acadêmico; a confirmação pela LGPD; as duas perguntas da 219; e a resposta da instituição sobre a lista em que a pessoa fica. Os números da Maturidade não foram recontados.
+- Rótulos e frases foram conferidos no código da `main`. As telas do produto não foram abertas nesta atualização.
+
+# Atualização de 25/12/2026 da Visão do Sistema: a marca do GPS (#736) e o diagnóstico do ambiente (222 e 224, #737)
+
+Descrita sobre a `main` em `cdc7b181`, depois dos dois merges. O #737 tem três migrations.
+
+- **Seção nova, `#diagnostico-do-ambiente`**, em *Segurança, auditoria e privacidade*: o veredito, a página (`#pagina-do-diagnostico`), o comando, o monitor externo e as rotinas (`#diagnostico-para-quem-implanta`). O selo é *Parcial*: nada rodou num servidor.
+- **Seção nova, `#marca-do-gps`**, em *Entrar na gestão e navegar nela*: onde a marca está, onde não entra e o que espera a Comunicação do Ifes.
+- **Tabelas:** a seção na barra, a permissão `ambiente:diagnosticar`, as rotas, a mensagem de teste entre os e-mails, `/diagnostico` entre os endereços fora da interface e o catálogo de capacidades.
+- **Corrigidos** os trechos que diziam que o símbolo era marcador de lugar, que o portal mostrava só a sigla em tela estreita e que nenhuma unidade do systemd era versionada.
+- **As Novidades ganharam duas notas.** A do diagnóstico aparece só a quem tem a permissão.
+- **Pendente:** a revisão da dependência das capacidades, a lista de quem tem o papel em cada ambiente (a ampliação foi autorizada pelo usuário em 25/12), o ensaio em homologação e a decisão sobre o monitor seguir a mesma regra da página. Os números da Maturidade não foram recontados.
+- Rótulos e frases foram conferidos no código. As telas do produto não foram abertas nesta atualização.

@@ -14,7 +14,7 @@ from django.utils import timezone
 from processo_seletivo.classificacao.models import AtoDeOrdenacao
 from processo_seletivo.divulgacao.models import Natureza, SituacaoDivulgada
 from processo_seletivo.matriculas.application.exportar import compor
-from processo_seletivo.matriculas.application.populacao import alcancados_de, escolher, opcoes
+from processo_seletivo.matriculas.application.populacao import escolher, opcoes, repartir
 from processo_seletivo.matriculas.domain import colunas, nomes
 from processo_seletivo.publicacoes.models_retificacao import VersaoConsolidada
 from processo_seletivo.shared.api.problems import DomainError
@@ -95,7 +95,7 @@ def test_quem_ficou_sem_posicao_nao_entra_no_arquivo(cenario):
     )
     assert sem_posicao.exists(), "o cenário precisa ter alguém sem posição para o teste medir algo"
 
-    alcancados = alcancados_de(edital, populacao)
+    alcancados = repartir(edital, populacao).alcancados
     protocolos = {alcancado.inscricao.protocolo for alcancado in alcancados}
     for situacao in sem_posicao.select_related("inscricao"):
         assert situacao.inscricao.protocolo not in protocolos

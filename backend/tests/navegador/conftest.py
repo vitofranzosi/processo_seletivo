@@ -19,6 +19,7 @@ import pytest
 from django.db import connections
 
 from tests.fixtures import provedor_simulado
+from tests.fixtures.correio_falso import correio_falso  # noqa: F401  (fixture)
 from tests.navegador.provedor import PaginaDoProvedor
 from tests.seguranca.conftest import campus_a  # noqa: F401  (fixture)
 

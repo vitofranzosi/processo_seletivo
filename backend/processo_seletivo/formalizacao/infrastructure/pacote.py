@@ -1,4 +1,4 @@
-"""O ZIP da exportação e o manifesto dele, num temporário sem nome (117, FR-3686 a FR-3688).
+"""O ZIP da exportação e os dois índices dele, num temporário sem nome (117, FR-3686 a FR-3688).
 
 **Sem nome no sistema de arquivos** (FR-3688): `TemporaryFile` usa `O_TMPFILE` no Linux, e nos
 outros POSIX desfaz o nome logo depois de abrir. Só o processo o lê, e ele deixa de existir quando é
@@ -7,8 +7,11 @@ URL, cópia nem cache dele depois.
 
 **Sem compressão e determinístico** (SC-1108): `ZIP_STORED`, a data de cada entrada é a do envio do
 documento, as permissões são fixas e a ordem é a do seletor. Duas exportações do mesmo alcance, sem
-mudança, dão entradas de documento idênticas byte a byte; o manifesto muda, porque diz quando e
+mudança, dão entradas de documento idênticas byte a byte; os índices mudam, porque dizem quando e
 quem.
+
+**Dois índices, para dois leitores** (220, FR-12294): a relação é de quem trabalha com as pessoas, e
+a conferência técnica, de quem precisa provar que um arquivo é o que o GPS entregou.
 
 **Os caminhos vêm de `domain/caminhos.py`**, montados só com valores do sistema, e a marca UTF-8 do
 ZIP vai em toda entrada — o nome com acento abre igual no Windows e no macOS.
@@ -36,7 +39,11 @@ PERMISSOES = 0o100644 << 16
 #: A menor data que o formato ZIP representa.
 MENOR_DATA = (1980, 1, 1, 0, 0, 0)
 BOM = "﻿"
-MANIFESTO = "manifesto.csv"
+RELACAO = "Relação de pessoas e documentos.csv"
+CONFERENCIA = "Conferência técnica.csv"
+#: O Excel em português separa por ponto e vírgula: com a vírgula, a linha inteira cai na primeira
+#: coluna. Testado nos dois (220, D-004).
+SEPARADOR = ";"
 
 
 def _data(instante):
@@ -57,13 +64,15 @@ def _entrada(caminho, instante, tamanho):
     return info
 
 
-def manifesto(cabecalho, linhas):
-    """O `manifesto.csv`: UTF-8 com BOM, RFC 4180, toda célula neutralizada (FR-3713).
+def indice(cabecalho, linhas):
+    """Um CSV da raiz: UTF-8 com BOM, aspas da RFC 4180, toda célula neutralizada (FR-12298).
 
     `cabecalho` é uma lista de pares (campo, valor); `linhas`, de listas com as colunas da tabela.
     """
     saida = io.StringIO()
-    escritor = csv.writer(saida, lineterminator="\r\n", quoting=csv.QUOTE_MINIMAL)
+    escritor = csv.writer(
+        saida, delimiter=SEPARADOR, lineterminator="\r\n", quoting=csv.QUOTE_MINIMAL
+    )
     for campo, valor in cabecalho:
         escritor.writerow([neutralizar(campo), neutralizar(valor)])
     escritor.writerow([])
@@ -86,8 +95,9 @@ class Pacote:
             shutil.copyfileobj(conteudo, destino, BLOCO)
         self.quantidade += 1
 
-    def acrescentar_manifesto(self, dados, *, instante):
-        self.zip.writestr(_entrada(MANIFESTO, instante, len(dados)), dados)
+    def acrescentar_indice(self, nome, dados, *, instante):
+        """Um arquivo da raiz, que não conta como documento."""
+        self.zip.writestr(_entrada(nome, instante, len(dados)), dados)
 
     def fechar(self):
         self.zip.close()

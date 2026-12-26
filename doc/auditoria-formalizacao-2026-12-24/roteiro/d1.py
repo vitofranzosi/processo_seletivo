@@ -1,0 +1,15 @@
+from conf import *
+def h(s):
+    r=s.inst("Renata"); r.goto(FORM)
+    a=r.locator("article", has_text="Bernardo")
+    v=a.locator("li", has_text="Histórico").locator("a", has_text="Visualizar").get_attribute("href"); q=r.request.get(B+v); print("visualizar", q.status, q.headers.get("content-disposition"), q.headers.get("cache-control"), b"versao 2" in q.body())
+    with r.expect_download() as d: a.locator("li", has_text="Histórico").locator("a", has_text="Baixar").click()
+    d.value.save_as(DL/d.value.suggested_filename); print("individual:", d.value.suggested_filename)
+    with r.expect_download() as d: a.get_by_role("button", name="Exportar esta pessoa").click()
+    d.value.save_as(DL/("1-"+d.value.suggested_filename)); print("pessoa:", d.value.suggested_filename); print("página depois do download (sem recarregar):", a.locator(".nota").first.inner_text())
+    r.get_by_role("button", name=re.compile("as marcadas")).click(); r.wait_for_load_state(); foto(r,"30-recusa-sem-selecao"); print("SEM SELEÇÃO:", txt(r)); r.go_back()
+    r.goto(FORM); r.get_by_role("button", name=re.compile("todos os aptos")).click(); r.wait_for_load_state(); foto(r,"31-verificacao-completa"); print(txt(r))
+    with r.expect_download() as d: r.get_by_role("button", name=re.compile("Baixar pacote")).click()
+    d.value.save_as(DL/("2-"+d.value.suggested_filename)); print("lote:", d.value.suggested_filename); r.wait_for_timeout(500); foto(r,"32-verificacao-depois-de-baixar"); print("depois:", r.url, len(txt(r)))
+    r.goto(FORM); foto(r,"33-setor-depois-de-exportar"); t=txt(r); print(t[t.find("Histórico de exportações"):]); r.goto(B+"/gestao/minhas-etapas"); foto(r,"34-setor-atividades-depois"); print(txt(r)[:700]); r.goto(B+"/gestao/formalizacao/"); foto(r,"35-setor-lista-depois"); print(txt(r))
+rodar(h)

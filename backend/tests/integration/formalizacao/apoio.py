@@ -11,6 +11,7 @@ from pathlib import Path
 from django.urls import reverse
 
 from processo_seletivo.formalizacao.application import conjunto, definir, exportar
+from processo_seletivo.formalizacao.infrastructure.pacote import CONFERENCIA, RELACAO
 from tests.fixtures.formalizacao import servido
 
 
@@ -40,16 +41,32 @@ def abrir_zip(resposta):
     return zipfile.ZipFile(io.BytesIO(servido(resposta)))
 
 
-def manifesto(pacote):
-    texto = pacote.read("manifesto.csv").decode("utf-8")
+def _indice(pacote, nome):
+    texto = pacote.read(nome).decode("utf-8")
     assert texto.startswith("﻿")
-    linhas = list(csv.reader(io.StringIO(texto[1:])))
+    linhas = list(csv.reader(io.StringIO(texto[1:]), delimiter=";"))
     vazia = linhas.index([])
     return dict(linhas[:vazia]), linhas[vazia + 1], linhas[vazia + 2 :]
 
 
+def relacao(pacote):
+    """`(cabeçalho, colunas, linhas)` da relação de pessoas e documentos."""
+    return _indice(pacote, RELACAO)
+
+
+def conferencia(pacote):
+    """`(cabeçalho, colunas, linhas)` da conferência técnica."""
+    return _indice(pacote, CONFERENCIA)
+
+
+def documentos_do(pacote):
+    """As entradas de documento, na ordem do pacote: tudo menos os dois arquivos da raiz."""
+    return [nome for nome in pacote.namelist() if nome not in (RELACAO, CONFERENCIA)]
+
+
 def pastas(pacote):
-    return sorted({nome.split("/")[0] for nome in pacote.namelist() if "/" in nome})
+    """A pasta de cada pessoa, com a do Perfil antes quando há."""
+    return sorted({nome.rpartition("/")[0] for nome in documentos_do(pacote)})
 
 
 def sha(conteudo):
@@ -88,9 +105,9 @@ def contar_leituras(monkeypatch):
     lidas = []
     original = exportar._ler_pessoa
 
-    def ler(pessoa, pacote, falhas):
+    def ler(pessoa, *args):
         lidas.append(pessoa.inscricao_id)
-        return original(pessoa, pacote, falhas)
+        return original(pessoa, *args)
 
     monkeypatch.setattr(exportar, "_ler_pessoa", ler)
     return lidas

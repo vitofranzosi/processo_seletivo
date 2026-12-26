@@ -1,11 +1,13 @@
 /* A moldura da gestão: o cabeçalho do topo das telas sem barra e o shell da 076 — a barra lateral,
    as seções, a pessoa identificada, o cabeçalho de contexto. Segundo arquivo da folha comum, depois
    de `base.css` (091; a ordem de carga está em `shared/estaticos.py`, `FOLHAS_DA_GESTAO`). */
-header.topo{background:var(--verde-escuro);color:var(--branco);padding:.85rem 1.5rem;
+header.topo{background:var(--branco);padding:.85rem 1.5rem;border-bottom:1px solid var(--verde);
   display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
-header.topo .marca{font-weight:600;letter-spacing:.02em;color:var(--branco);text-decoration:none}
-header.topo .marca:hover{text-decoration:underline}
-header.topo .marca span{font-weight:300;opacity:.85}
+header.topo .marca{display:flex;align-items:center;gap:.75rem;color:var(--texto);text-decoration:none}
+/* A marca do GPS, em fundo claro (`doc/marca-do-gps.md`). A altura manda e a largura acompanha: a
+   proporção é a do arquivo. */
+.logo-do-gps{flex:none;display:block;height:1.75rem;width:auto}
+.simbolo-do-gps{display:none}
 /* O contêiner dos símbolos da barra: largura e altura zero pelos atributos, e fora do fluxo por esta
    regra, que até a 091 era `style="position:absolute"` no próprio `<svg>` — atributo de estilo que a
    política de segurança de conteúdo recusa. */
@@ -37,12 +39,11 @@ que o que é largo role dentro da própria tabela, e não empurre a página.
   border-bottom:1px solid var(--borda);position:sticky;top:0;z-index:6}
 .shell-barra-no-topo .barra-lateral{position:static}
 .marca-da-barra{display:flex;align-items:center;gap:.6rem;min-width:0}
-.barra-lateral .marca{display:flex;align-items:center;gap:.6rem;color:var(--verde-escuro);
-  text-decoration:none;line-height:1.2;font-weight:600;min-width:0}
-.sigla-do-produto{flex:none;display:grid;place-items:center;width:2rem;height:2rem;border-radius:6px;
-  background:var(--verde-escuro);color:var(--branco);font-size:.6875rem;letter-spacing:.04em}
-.nome-do-produto{font-size:.875rem}
-.nome-do-produto span{display:block;font-weight:400;font-size:.75rem;color:var(--texto-fraco)}
+.barra-lateral .marca{display:flex;align-items:center;gap:.75rem;padding-left:1px;
+  text-decoration:none;line-height:1.2;min-width:0}
+/* De quem é a gestão, ao lado da logo e separado dela por um filete. */
+.nome-do-produto{min-width:0;padding-left:.75rem;border-left:1px solid var(--borda);font-size:.75rem;
+  font-weight:600;color:var(--texto-fraco);overflow-wrap:anywhere}
 .icone-da-secao{flex:none;width:1.25rem;height:1.25rem;fill:none;stroke:currentColor;stroke-width:1.75;
   stroke-linecap:round;stroke-linejoin:round}
 .abrir-secoes,.fechar-secoes{margin-left:auto;font:inherit;font-size:.875rem;padding:.35rem .8rem;
@@ -131,7 +132,8 @@ que o que é largo role dentro da própria tabela, e não empurre a página.
   .secoes-da-gestao::backdrop{background:none}
   /* **Nada anda ao recolher, só os nomes saem.** Todo ícone da barra tem o centro a 34px
      da borda — o centro da faixa de 4,25rem — nos dois estados: o dos itens (0,5rem da lista, 3px
-     do filete, 0,8125rem de recuo e metade do ícone), a sigla, o avatar e o controle. A coluna
+     do filete, 0,8125rem de recuo e metade do ícone), o símbolo do GPS — na logo e sozinho, na mesma
+     escala —, o avatar e o controle. A coluna
      encolhe pela direita. O separador ocupa a altura do título que ele substitui, e o controle mora
      na última linha, presa ao fundo, para que nada suba nem desça debaixo do ponteiro de quem
      recolhe e expande em seguida. */
@@ -139,6 +141,8 @@ que o que é largo role dentro da própria tabela, e não empurre a página.
     background:linear-gradient(to right,var(--branco) calc(4.25rem - 1px),var(--borda) 0 4.25rem,transparent 0)}
   .shell[data-barra=recolhida] .barra-lateral{overflow:visible}
   .shell[data-barra=recolhida] .unidade-ativa{display:none}
+  .shell[data-barra=recolhida] .logo-do-gps{display:none}
+  .shell[data-barra=recolhida] .simbolo-do-gps{flex:none;display:block;width:1.8125rem;height:1.8125rem}
   .shell[data-barra=recolhida] .nome-do-produto,.shell[data-barra=recolhida] .nome-da-pessoa{
     position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   .shell[data-barra=recolhida] .grupo-de-secoes{height:1px;margin:1.6rem 1rem .97rem;overflow:hidden;

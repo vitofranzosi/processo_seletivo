@@ -17,6 +17,7 @@ from tests.conftest import ator_institucional
 from tests.fixtures.convocacao import convocar
 from tests.fixtures.matriculas import (
     MODALIDADE_DIVERGENTE,
+    aceitar_sem_requerimento,
     declarar,
     montar_cenario_da_exportacao,
     publicar_com_grafia_divergente,
@@ -65,7 +66,7 @@ def test_quem_nao_declarou_e_nomeado_e_nada_e_gerado(
     edital, convocadas = montar_cenario_da_exportacao(
         gestor, api_client, manager_headers, process_payload, prefixo="031-sem-declarar", quantos=1
     )
-    terceira = _convocar_mais_uma(edital, gestor, "031-sem-declarar")
+    terceira = _aceitar_mais_uma(edital, gestor, "031-sem-declarar")
     with pytest.raises(DomainError) as recusa:
         gerar_a_primeira(quem_exporta, edital)
     assert recusa.value.code == nomes.DECLARACAO_FALTANDO
@@ -81,7 +82,7 @@ def test_o_rascunho_nao_conta_como_declaracao(
     edital, _ = montar_cenario_da_exportacao(
         gestor, api_client, manager_headers, process_payload, prefixo="031-rascunho", quantos=1
     )
-    outra = _convocar_mais_uma(edital, gestor, "031-rascunho")
+    outra = _aceitar_mais_uma(edital, gestor, "031-rascunho")
     declarar(edital, outra, status=requerimento_nomes.RASCUNHO)
     with pytest.raises(DomainError) as recusa:
         gerar_a_primeira(quem_exporta, edital)
@@ -112,6 +113,8 @@ def test_populacao_que_esvaziou_recusa_em_vez_de_gerar_zero_linhas(
         convocacao_id=chamada.id,
         especie=convocacao_nomes.DESISTENCIA_EXPRESSA,
         fundamento="Manifestação da pessoa convocada, registrada em processo.",
+        motivo="Desistiu depois do aceite.",
+        depois_do_aceite=True,
         idempotency_key="031-vazia-desfecho",
         correlation_id="teste-matriculas-031",
     )
@@ -182,7 +185,6 @@ def test_o_resumo_que_envelheceu_entre_a_previa_e_o_download_e_recusado(cenario,
     """
     from django.utils import timezone
 
-    from processo_seletivo.convocacao.application.selectors import chamada_em_aberto
     from processo_seletivo.publicacoes.application.selectors import effective_version
     from processo_seletivo.requerimentos.models import RequerimentoDeMatricula
     from tests.fixtures.matriculas import campos_declarados
@@ -204,7 +206,7 @@ def test_o_resumo_que_envelheceu_entre_a_previa_e_o_download_e_recusado(cenario,
     RequerimentoDeMatricula.objects.create(
         inscricao=convocadas[0],
         requerimento_anterior=anterior,
-        convocacao_autorizadora=chamada_em_aberto(convocadas[0]),
+        convocacao_autorizadora=convocadas[0].convocacoes.get(),
         status=requerimento_nomes.ENVIADO,
         disponibilizado_em=agora,
         created_at=agora,
@@ -243,8 +245,8 @@ def test_populacao_de_outro_escopo_nao_e_alcancavel(cenario):
     assert recusa.value.status == 404
 
 
-def _convocar_mais_uma(edital, gestor, prefixo):
-    """Chama a próxima da fila, sem declarar nada por ela."""
+def _aceitar_mais_uma(edital, gestor, prefixo):
+    """Chama a próxima da fila e registra o aceite dela, sem requerimento — o acervo pré-211."""
     from processo_seletivo.convocacao.models import Convocacao
     from processo_seletivo.inscricoes.models import Inscricao
 
@@ -258,4 +260,5 @@ def _convocar_mais_uma(edital, gestor, prefixo):
         .first()
     )
     convocar(edital, gestor, proxima, idempotency_key=f"{prefixo}-extra")
+    aceitar_sem_requerimento(edital, gestor, proxima, chave=f"{prefixo}-extra-aceite")
     return proxima

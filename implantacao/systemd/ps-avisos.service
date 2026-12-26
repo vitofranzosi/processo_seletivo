@@ -1,0 +1,6 @@
+[Unit]
+Description=Processo Seletivo — despacho dos avisos aos candidatos
+OnFailure=ps-alerta@%n.service
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/ps-manage despachar_avisos

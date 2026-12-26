@@ -116,11 +116,14 @@ def test_a_permissao_nao_abre_processo_edital_nem_acesso():
 
     # A 170 acrescentou a habilitação do assistente ao mesmo papel (FR-7510), e ela também não
     # conduz certame nem concede papel de unidade. A 188 acrescentou a curadoria dos Modelos de
-    # Edital (FR-9045), que dispõe Edital publicado como modelo sem dar acesso a ele (FR-9042).
+    # Edital (FR-9045), que dispõe Edital publicado como modelo sem dar acesso a ele (FR-9042). A
+    # 224 acrescentou o diagnóstico do ambiente (FR-12600), que lê o estado do servidor e não toca
+    # Processo, Edital nem resultado (FR-12662).
     assert permissoes == {
         "acesso:administrar",
         nomes.ADMINISTRAR,
         "assistente:habilitar",
         "modelo:curar",
+        "ambiente:diagnosticar",
     }
     assert not {p for p in permissoes if p.split(":")[0] in {"processo", "edital", "resultado"}}

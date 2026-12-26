@@ -1,0 +1,6 @@
+[Unit]
+Description=Processo Seletivo — envio dos eventos de conversão ao ifes-ads
+OnFailure=ps-alerta@%n.service
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/ps-manage enviar_eventos_ao_ifes_ads

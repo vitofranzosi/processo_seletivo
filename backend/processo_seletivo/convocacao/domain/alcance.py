@@ -21,6 +21,8 @@ from processo_seletivo.shared.canonical import canonical_sha256
 #: Por que o gesto dos titulares parou antes do fim da fila.
 PARADA_SUPLENTE = "suplente"
 PARADA_REABILITADO = "reabilitado"
+#: Outra lista do curso já chamou ou aceitou a pessoa (223, FR-12506).
+PARADA_OUTRA_LISTA = "outra_lista"
 
 
 @dataclass(frozen=True)
@@ -42,7 +44,7 @@ class Particao:
     individuais: tuple = ()
 
 
-def titulares_do_comeco_da_fila(fila, *, ocupando, reabilitados=()):
+def titulares_do_comeco_da_fila(fila, *, ocupando, reabilitados=(), noutra_lista=()):
     """O prefixo da fila de quem ocupa vaga pela contagem, e o primeiro que não ocupa.
 
     **Titular é quem a `016` conta como ocupante antes de qualquer chamada**, e é só ele que o gesto
@@ -52,12 +54,21 @@ def titulares_do_comeco_da_fila(fila, *, ocupando, reabilitados=()):
     **O reabilitado por deferimento é nomeado à parte** (`FR-292b`): ele está no topo da fila porque
     a decisão recursal devolveu a vez, e quando não ocupa vaga pela contagem, o gesto para nele — a
     frase certa não é "é suplente", é "a decisão recursal o pôs à frente".
+
+    **Quem outra lista do curso já chamou também para o gesto** (223, FR-12506), seja titular ou
+    não. Parar, e não recusar o gesto: o impedimento pode durar, e quem está à frente não tem por
+    que esperar. Pulá-la seria decidir em silêncio a lista dela.
     """
     ocupantes = {chave_da_inscricao(i) for i in ocupando}
     reabilitados_de = {chave_da_inscricao(i) for i in reabilitados}
+    impedidas = {chave_da_inscricao(i) for i in noutra_lista}
     pessoas = []
     for inscricao in fila:
         chave = chave_da_inscricao(inscricao)
+        if chave in impedidas:
+            return Titulares(
+                pessoas=tuple(pessoas), parada=inscricao, motivo_da_parada=PARADA_OUTRA_LISTA
+            )
         if chave in ocupantes:
             pessoas.append(inscricao)
             continue
@@ -202,6 +213,7 @@ def assinatura_das_inaplicabilidades(*, chamada_id, conferencias):
 
 
 __all__ = [
+    "PARADA_OUTRA_LISTA",
     "PARADA_REABILITADO",
     "PARADA_SUPLENTE",
     "Particao",

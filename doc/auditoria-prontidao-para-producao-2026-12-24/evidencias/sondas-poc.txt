@@ -1,0 +1,22 @@
+
+Diagnóstico (prova de conceito) — config.settings.development — 24/12/2026 09:37:33 -03
+componente                                          nível  estado               ms  evidência
+Banco: conexão e versão                             D      operacional           7  PostgreSQL 16.14 (Homebrew), papel ps_diag_runtime, banco ps_diag_1eda42
+Banco: escrita                                      T      operacional           6  gravou e desfez numa tabela temporária
+Banco: migrations                                   C      operacional         112  194 aplicadas, nenhuma pendente
+Banco: trava das tabelas append-only                T      operacional           6  98 de 98 sem UPDATE nem DELETE para este papel; 98 de 98 com gatilho ativo
+Relógio e fuso                                      D      operacional           1  aplicação em America/Sao_Paulo, sessão do banco em UTC, desvio de 0.00 s entre os dois relógios
+Arquivos: gravar, reler e apagar                    T      operacional           1  64 KiB gravados com fsync, relidos por SHA-256 e apagados
+Arquivos: espaço e inodes                           D      operacional           0  696 GiB livres de 926 (25% ocupado); inodes 0% ocupados
+Arquivos: registros sem arquivo (amostra)           T      não verificado        2  nenhum documento registrado ainda
+PDF: fontes e perfil de cor da release              C      operacional           8  Edital Sans e perfil sRGB conferidos contra os resumos do código
+PDF: compor um documento sintético em PDF/A         T      operacional          58  64 KiB em memória, declarado PDF/A-2u; descartado
+Kit de Divulgação: rasterizador                     C      operacional          61  resvg carregado
+Correio: conexão sem envio (servidor falso local)   D      operacional         507  o servidor ouviu ['QUIT']; nenhuma mensagem
+Correio: configuração deste processo                C      não configurado       0  mecanismo 'console': não entrega mensagem
+Rotina: despacho dos avisos                         D      não verificado        2  nenhuma tentativa de envio registrada; não distingue fila vazia de rotina parada
+Rotina: base de CEP                                 D      não configurado       2  nenhuma base carregada; o endereço é digitado à mão
+Rotina: limpeza de sessões e desafios               D      operacional           3  0 sessões e 0 desafios vencidos há mais de dois dias
+Versão implantada                                   C      não verificado        0  sem arquivo REVISION ao lado de backend/: a aplicação não sabe que commit é
+
+17 sondas em 774 ms — 12 operacional, 3 não verificado, 2 não configurado

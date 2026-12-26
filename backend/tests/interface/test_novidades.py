@@ -346,8 +346,11 @@ def test_o_conteudo_real_abre_sem_jargao_na_tela(client, seletor_ligado):
     identificar(client, "gustavo.gestor", ["gestor", "auditor"])
     corpo = _pagina(client)
     conteudo = corpo.split('<main id="conteudo"')[1]
-    # A primeira nota do arquivo, e não um título fixo: a curadoria acrescenta no topo toda semana.
-    assert catalogo.notas()[0].titulo in conteudo
+    # A primeira nota que se dirige a todos, e não um título fixo: a curadoria acrescenta no topo
+    # toda semana, e a do topo pode ser de um público só — a do diagnóstico do ambiente (224)
+    # derrubou este caso, porque nem gestor nem auditor a alcançam.
+    de_todos = [n for n in catalogo.notas() if not n.para_capacidade and not n.requer_configuracao]
+    assert de_todos[0].titulo in conteudo
     assert not re.search(r"#\d{3}|\bPR\b|FR-\d", re.sub(r'href="[^"]*"', "", conteudo))
 
 

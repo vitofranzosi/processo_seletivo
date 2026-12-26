@@ -15,9 +15,13 @@ from processo_seletivo.convocacao.application import renuncia as nucleo
 from processo_seletivo.convocacao.domain import nomes
 from processo_seletivo.convocacao.domain import renuncia as dominio
 from processo_seletivo.convocacao.models import Convocacao, DesfechoDaConvocacao, RenunciaAVaga
+from processo_seletivo.divulgacao.models import Natureza
 from processo_seletivo.formalizacao.application import conjunto, definir, exportar
+from processo_seletivo.formalizacao.application.saida_da_pessoa import ultima_saida
 from processo_seletivo.formalizacao.domain import nomes as nomes_da_formalizacao
 from processo_seletivo.inscricoes.models import Inscricao
+from processo_seletivo.matriculas.application.exportar import compor, gerar
+from processo_seletivo.matriculas.application.populacao import opcoes, repartir
 from processo_seletivo.matriculas.domain import nomes as nomes_das_matriculas
 from processo_seletivo.seguranca.domain import Actor
 from processo_seletivo.shared.api.problems import DomainError
@@ -29,7 +33,7 @@ from tests.fixtures.formalizacao import (
     designar_direto,
     montar_cenario_da_formalizacao,
 )
-from tests.fixtures.matriculas import montar_cenario_da_exportacao
+from tests.fixtures.matriculas import declarar, montar_cenario_da_exportacao
 from tests.fixtures.renuncia import (
     assinatura_de,
     identidade_de,
@@ -39,7 +43,7 @@ from tests.fixtures.renuncia import (
     tornar_sem_efeito,
 )
 from tests.fixtures.sorteio import LISTA_PPI
-from tests.integration.matriculas.test_geracao import gerar_do_cenario
+from tests.integration.matriculas.test_populacao import divulgar
 from tests.portal.test_renuncia_no_portal import CODIGO_NO_EMAIL, leitura_de
 
 pytestmark = [pytest.mark.django_db, pytest.mark.integration]
@@ -174,10 +178,24 @@ class TestALimiteDaPassagem:
         self, gestor, api_client, manager_headers, process_payload, raiz_de_arquivos
     ):
         """D-014: o arquivo do resultado definitivo pode levar quem ainda nem foi convocado."""
+        # A planilha dos convocados só leva quem foi aceito (219): antes do aceite, a porta que
+        # sobra é a do resultado definitivo, que não olha convocação.
         edital, [pessoa, _] = montar_cenario_da_exportacao(
-            gestor, api_client, manager_headers, process_payload
+            gestor, api_client, manager_headers, process_payload, aceitar=False
         )
-        gerar_do_cenario(ator_institucional("exportadora", nomes_das_matriculas.EXPORTAR), edital)
+        divulgar(edital, natureza=Natureza.DEFINITIVA, chave="208-definitivo")
+        [resultado] = [o for o in opcoes(edital) if o.especie == nomes_das_matriculas.RESULTADO]
+        for alcancado in repartir(edital, resultado).alcancados:
+            if not alcancado.inscricao.requerimentos.exists():
+                declarar(edital, alcancado.inscricao)
+        pedido = {
+            "ator": ator_institucional("exportadora", nomes_das_matriculas.EXPORTAR),
+            "edital": edital,
+            "especie": resultado.especie,
+            "referencia": resultado.referencia,
+        }
+        gerar(**pedido, confirmacao_do_resumo=compor(**pedido).assinatura)
+        assert ultima_saida(edital=edital, inscricao_id=pessoa.id) is not None
         convocacao = Convocacao.objects.get(inscricao=pessoa)
         assert admissao(pessoa.id).admitida, "em aberto, arquivo nenhum fecha"
 

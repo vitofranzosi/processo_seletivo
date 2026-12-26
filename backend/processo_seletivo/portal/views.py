@@ -1123,7 +1123,10 @@ def acesso(request):
         finalidade=DesafioDeAcesso.Finalidade.ENTRAR,
         origem=_origem(request),
     )
-    enviar_codigo(para=informado, codigo=codigo, finalidade=DesafioDeAcesso.Finalidade.ENTRAR)
+    desafio_de_acesso.registrar_envio(
+        recibo,
+        enviar_codigo(para=informado, codigo=codigo, finalidade=DesafioDeAcesso.Finalidade.ENTRAR),
+    )
     request.session[CHAVE_DO_ENDERECO] = informado
     request.session[CHAVE_DA_FINALIDADE] = DesafioDeAcesso.Finalidade.ENTRAR
     _guardar_o_pedido(request, recibo, reenvio=reenvio)
@@ -1616,10 +1619,13 @@ def acesso_retomar(request):
         finalidade=DesafioDeAcesso.Finalidade.RETOMAR,
         origem=_origem(request),
     )
-    enviar_codigo(
-        para=credencial.email_como_informado,
-        codigo=codigo,
-        finalidade=DesafioDeAcesso.Finalidade.RETOMAR,
+    desafio_de_acesso.registrar_envio(
+        recibo,
+        enviar_codigo(
+            para=credencial.email_como_informado,
+            codigo=codigo,
+            finalidade=DesafioDeAcesso.Finalidade.RETOMAR,
+        ),
     )
     request.session[CHAVE_DO_ENDERECO] = credencial.email_como_informado
     request.session[CHAVE_DA_FINALIDADE] = DesafioDeAcesso.Finalidade.RETOMAR
@@ -1986,10 +1992,13 @@ def conta_adicionar(request):
         finalidade=DesafioDeAcesso.Finalidade.ADICIONAR_CREDENCIAL,
         origem=_origem(request),
     )
-    enviar_codigo(
-        para=informado,
-        codigo=codigo,
-        finalidade=DesafioDeAcesso.Finalidade.ADICIONAR_CREDENCIAL,
+    desafio_de_acesso.registrar_envio(
+        recibo,
+        enviar_codigo(
+            para=informado,
+            codigo=codigo,
+            finalidade=DesafioDeAcesso.Finalidade.ADICIONAR_CREDENCIAL,
+        ),
     )
     request.session[CHAVE_DO_ENDERECO] = informado
     request.session[CHAVE_DA_FINALIDADE] = DesafioDeAcesso.Finalidade.ADICIONAR_CREDENCIAL

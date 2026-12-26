@@ -15,6 +15,227 @@
 # ---- dezembro de 2026 ----------------------------------------------------------------------------
 
 [[nota]]
+id = "diagnostico-do-ambiente-na-tela"
+data = 2026-12-25
+categoria = "novidade"
+relevancia = "relevante"
+titulo = "Saiba se o GPS está pronto antes de abrir as inscrições"
+resumo = """
+Uma página mostra o que o GPS consegue fazer agora, o que precisa de atenção e quem resolve cada coisa.
+Você também envia um e-mail de teste para a sua própria caixa e confirma se ele chegou.
+"""
+exemplo = """
+Na véspera de abrir as inscrições do Edital 12/2026, você clica em "Verificar tudo agora". A página avisa
+que o e-mail está fora do ar e o que fazer. Você resolve antes que alguém fique sem o código de acesso.
+"""
+destino = "interface:diagnostico-do-ambiente"
+documentacao = "diagnostico-do-ambiente"
+para_capacidade = "ambiente:diagnosticar"
+prs = [737]
+specs = ["222", "224"]
+
+[[nota]]
+id = "marca-do-gps"
+data = 2026-12-25
+categoria = "melhoria"
+relevancia = "incremental"
+titulo = "Reconheça o GPS de relance, na tela e na aba do navegador"
+resumo = """
+O GPS ganhou uma marca própria, na gestão e no portal do candidato. Com muitas abas abertas, o ícone mostra
+qual delas é a do GPS.
+"""
+documentacao = "marca-do-gps"
+prs = [736]
+specs = ["075", "076"]
+
+[[nota]]
+id = "setor-ve-quem-falta-formalizar"
+data = 2026-12-24
+categoria = "melhoria"
+relevancia = "transformadora"
+titulo = "Saiba quem falta formalizar, e quem desistiu depois"
+resumo = """
+O setor que recebe os documentos vê quem falta exportar, quem já saiu e quem deixou de ser apto. O pacote
+vem em pastas com o nome de cada pessoa, e a presidência pode incluir nele o Requerimento de Matrícula.
+"""
+exemplo = """
+Você exportou 12 pessoas do Edital 42/2026 na segunda. Na quinta, o GPS diz "3 pessoas a exportar" e
+avisa que a Marta desistiu, com o pacote em que ela saiu. Você baixa só os três novos.
+"""
+beneficio = """
+A planilha de matrícula também mudou: dos convocados, leva só quem já foi aceito, e uma pessoa sem decisão
+não trava mais a turma.
+"""
+destino = "interface:formalizacao"
+documentacao = "tela-do-setor"
+prs = [732]
+specs = ["218", "219", "220", "221"]
+
+[[nota]]
+id = "uma-vaga-por-pessoa-no-curso"
+data = 2026-12-24
+categoria = "correcao"
+relevancia = "relevante"
+titulo = "Resolvido: a mesma pessoa não ocupa mais duas vagas do curso"
+resumo = """
+Quem já foi chamado ou aceito por uma lista não é convocado por outra lista do mesmo curso. O GPS avisa
+antes de você confirmar e mostra como chamar a pessoa seguinte.
+"""
+exemplo = """
+A Ana foi aceita pela reserva no Edital 28/2026 e também está na fila da ampla concorrência. Ao lado do
+nome dela, você lê "com aceite pela lista PPI", e convoca o Bruno, que vem depois, com o motivo.
+"""
+documentacao = "uma-vaga-por-pessoa"
+prs = [733]
+specs = ["223"]
+
+[[nota]]
+id = "modelos-do-gps-com-texto-corrigido"
+data = 2026-12-24
+categoria = "melhoria"
+relevancia = "incremental"
+titulo = "Comece de um modelo do GPS com o texto já revisto"
+resumo = """
+Os seis modelos não citam mais itens que só existiam no edital de origem, e dizem o mesmo que o portal
+faz ao receber a inscrição. Os Editais que você já criou não mudam.
+"""
+documentacao = "modelos-do-gps"
+prs = [729]
+specs = ["217"]
+
+[[nota]]
+id = "documento-sem-miniaturas"
+data = 2026-12-24
+categoria = "melhoria"
+relevancia = "incremental"
+titulo = "Leia o documento do candidato com mais espaço na tela"
+resumo = """
+Ao avaliar ou conferir, o arquivo abre ao lado do formulário sem a barra de miniaturas, que ocupava boa
+parte do espaço. Se quiser vê-la, use o botão do próprio leitor.
+"""
+documentacao = "conferencia-com-o-documento-a-vista"
+prs = [734]
+specs = ["157"]
+
+[[nota]]
+id = "convocacao-cabe-no-celular"
+data = 2026-12-24
+categoria = "correcao"
+relevancia = "incremental"
+titulo = "Resolvido: a convocação cabe na tela do celular"
+resumo = """
+Um endereço de site comprido, na instrução de um documento, fazia a página do convocado rolar para o
+lado. Agora ele quebra de linha, e a pessoa lê tudo sem arrastar a tela.
+"""
+documentacao = "pagina-da-convocacao"
+prs = [730]
+specs = ["214"]
+
+[[nota]]
+id = "modelos-com-a-convocacao-respondida"
+data = 2026-12-24
+categoria = "melhoria"
+relevancia = "incremental"
+titulo = "Os modelos do GPS já dizem como o convocado atende"
+resumo = """
+Ao partir de um dos seis modelos, o Edital já traz onde a convocação sai e o que a pessoa convocada
+precisa fazer. Você confere e muda se o seu caso for outro.
+"""
+documentacao = "modelos-do-gps"
+prs = [726]
+specs = ["217"]
+
+[[nota]]
+id = "convocado-avisado-por-email"
+data = 2026-12-23
+categoria = "novidade"
+relevancia = "transformadora"
+titulo = "Publicou a convocação? Cada convocado recebe um e-mail"
+resumo = """
+O GPS avisa cada pessoa por e-mail quando a convocação é publicada, com o que fazer e até quando. Você
+não precisa mais escrever um aviso à parte, e vê quem não foi avisado para procurar por outro meio.
+"""
+exemplo = """
+No Edital 12/2026, você convoca 30 pessoas e publica. Antes de confirmar, lê "29 pessoas serão avisadas
+por e-mail" e o nome de quem não tem endereço. Se um aviso não sair, ele aparece em Minhas atividades, e
+você o reenvia na página da pessoa.
+"""
+documentacao = "aviso-da-convocacao"
+requer_configuracao = "AVISOS_AOS_CANDIDATOS"
+prs = [723]
+specs = ["214"]
+
+[[nota]]
+id = "edital-diz-como-o-convocado-atende"
+data = 2026-12-23
+categoria = "novidade"
+relevancia = "transformadora"
+titulo = "Diga no Edital como o convocado atende, e o GPS faz o resto"
+resumo = """
+Pelo GPS, pessoalmente, por outro canal ou nada a fazer: você responde uma vez, ao montar o Edital. O
+portal deixa de pedir arquivo a quem vai entregar no balcão, e você pode aceitar essa pessoa sem
+documento enviado.
+"""
+exemplo = """
+O Edital 69/2026 manda entregar os documentos na Secretaria. O João é convocado e lê onde, quando e o que
+levar, sem nenhum campo de envio. Se o Edital diz "nada a fazer" e pede um documento, o GPS avisa antes
+de publicar.
+"""
+documentacao = "como-a-pessoa-atende"
+prs = [724]
+specs = ["217"]
+
+[[nota]]
+id = "diga-onde-ir-e-o-que-levar"
+data = 2026-12-23
+categoria = "novidade"
+relevancia = "relevante"
+titulo = "Diga ao convocado aonde ir, em que horário e o que levar"
+resumo = """
+Ao convocar, você escreve o local, o horário e as instruções uma vez só. O mesmo texto aparece na página
+da pessoa, no e-mail e na lista publicada, e você lê como ficou antes de confirmar.
+"""
+exemplo = """
+Você convoca a Ana no Edital 47/2026 e escreve "das 9h às 12h, em dias úteis" e "documento com foto". Ela
+abre a convocação no celular e encontra tudo ali, sem precisar escrever para a comissão.
+"""
+documentacao = "como-a-pessoa-atende"
+prs = [722]
+specs = ["214"]
+
+[[nota]]
+id = "documentos-recebidos-no-balcao"
+data = 2026-12-23
+categoria = "novidade"
+relevancia = "relevante"
+titulo = "Registre em dois cliques os documentos entregues no balcão"
+resumo = """
+Quando a entrega é pessoal, você registra o que chegou, e o convocado vê a confirmação na página dele. Tudo
+já vem marcado: você só desmarca o que faltou e diz por quê. O registro é opcional.
+"""
+exemplo = """
+A Marta entrega os documentos na Secretaria, mas o comprovante de residência é antigo. Você desmarca esse
+item e escreve "traga um recente". Ela lê no celular o que falta levar, e o resto já consta como recebido.
+"""
+documentacao = "recebimento-presencial"
+prs = [725]
+specs = ["217"]
+
+[[nota]]
+id = "nome-na-conferencia-da-decisao"
+data = 2026-12-23
+categoria = "melhoria"
+relevancia = "incremental"
+titulo = "Confira de quem é a decisão antes de registrar"
+resumo = """
+Ao aceitar, indeferir, registrar uma renúncia ou corrigir uma convocação, a página de conferência mostra o
+nome e o protocolo da pessoa. Quando cabe, mostra também o prazo dela e o que muda na vaga.
+"""
+documentacao = "nome-na-conferencia"
+prs = [727]
+specs = ["125", "059"]
+
+[[nota]]
 id = "quem-enviou-o-que-na-convocacao"
 data = 2026-12-23
 categoria = "novidade"
@@ -79,16 +300,16 @@ categoria = "melhoria"
 relevancia = "relevante"
 titulo = "O convocado abre a página e sabe o que fazer"
 resumo = """
-A página da convocação agora diz ao candidato por que ele foi chamado, até quando, o que fazer e em que
-passo está, mesmo quando o Edital não pede documento pelo GPS. Menos dúvida para ele, menos mensagem
-para você responder.
+A página da convocação diz ao candidato por que ele foi chamado, até quando e, em letras grandes, qual é
+o próximo passo dele, mesmo quando o Edital não pede documento pelo GPS. Menos dúvida para ele, menos
+mensagem para você responder.
 """
 exemplo = """
 O Edital 69/2026 pede a entrega presencial. O João abre a convocação, lê que nada é enviado pelo GPS, vê
 o trecho do Edital sobre a matrícula e clica em "Ver o Edital publicado".
 """
 documentacao = "pagina-da-convocacao"
-prs = [711]
+prs = [711, 721]
 specs = ["214"]
 
 [[nota]]

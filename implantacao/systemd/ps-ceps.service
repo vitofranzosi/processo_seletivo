@@ -1,0 +1,9 @@
+[Unit]
+Description=Processo Seletivo — atualização da base de CEP
+OnFailure=ps-alerta@%n.service
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/ps-manage --migracao carregar_ceps /var/lib/processoseletivo/ceps/banco-ceps.zip --se-mudou
+# Sem o prefixo "-" (222, FR-12470): com ele o systemd ignorava o código de saída, e a base ausente
+# ou vencida nunca acionava o OnFailure. Agora a unidade falha, e o alerta sai.
+ExecStartPost=/usr/local/sbin/ps-manage situacao_dos_ceps

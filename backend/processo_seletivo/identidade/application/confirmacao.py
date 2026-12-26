@@ -53,7 +53,10 @@ def pedir_codigo(*, conta, finalidade, alvo, origem="") -> desafio.Recibo:
         origem=origem,
         alvo=alvo,
     )
-    enviar_codigo(para=principal.email_como_informado, codigo=codigo, finalidade=finalidade)
+    desafio.registrar_envio(
+        recibo,
+        enviar_codigo(para=principal.email_como_informado, codigo=codigo, finalidade=finalidade),
+    )
     return recibo
 
 

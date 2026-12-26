@@ -597,6 +597,11 @@ comunicação é o candidato. A forma é a que o Edital declarar, e o prazo corr
 - **FR-267**: A convocação MUST respeitar a ordem: MUST NOT convocar quem é precedido, no mesmo
   recorte, por habilitado ainda sem convocação e sem desfecho, salvo fundamento registrado no ato.
 - **FR-268**: Uma Inscrição MUST NOT ter duas convocações vigentes no mesmo recorte.
+
+  *Emendado em 24/12/2026 pela [`223`](../223-uma-vaga-por-pessoa-no-curso/spec.md) (FR-12500 a FR-12503
+  dela): também não recebe convocação nova por outra lista do Perfil enquanto tiver, em alguma delas,
+  convocação em aberto, aceite ou regularização vigente. As duplas gravadas antes continuam como estão.*
+
 - **FR-269**: A convocação MUST registrar o **vencimento explícito** informado por quem convoca, e o
   sistema MUST NOT calculá-lo em dias úteis nem manter calendário de feriados (`D-011`).
 - **FR-269b**: O vencimento informado MUST ser posterior ao envio, e o sistema MUST recusar
@@ -651,6 +656,10 @@ comunicação é o candidato. A forma é a que o Edital declarar, e o prazo corr
 
   *Emendado em 22/12/2026 pela [`208`](../208-renuncia-a-vaga/spec.md) (FR-11205 dela): também não é
   indicado, em lista nenhuma do Perfil, quem desistiu da vaga por outra delas.*
+
+  *Emendado em 24/12/2026 pela [`223`](../223-uma-vaga-por-pessoa-no-curso/spec.md) (FR-12507 dela): quem
+  outra lista do Perfil já chamou continua na fila, com a situação à vista, e não é indicado como o próximo
+  a chamar. O sistema não o pula: passar à frente dele é ato de quem conduz, pela FR-267.*
 
 - **FR-280**: A chamada MUST NOT atravessar recorte: vaga reservada liberada é do próximo daquela
   lista (`D-002`).

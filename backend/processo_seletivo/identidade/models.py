@@ -125,9 +125,23 @@ class DesafioDeAcesso(models.Model):
         # Renunciar à vaga (208, FR-11222), pela mesma razão e com o mesmo alvo: a inscrição.
         RENUNCIAR_A_VAGA = "RENUNCIAR_A_VAGA"
 
+    class Envio(models.TextChoices):
+        # O desfecho do envio do código (222, FR-12429). Antes, a falha do correio só existia numa
+        # linha de log: a pessoa lê a mesma mensagem neutra nos dois casos, de propósito, e nada no
+        # banco dizia se o código tinha saído. Com isto o diagnóstico do ambiente conta, na última
+        # hora, quantos pedidos o servidor de correio aceitou e quantos não saíram.
+        #
+        # Não é dado pessoal, não muda o que o candidato vê, e é apagado junto com o pedido.
+        DESCONHECIDO = ""
+        ACEITO = "aceito"
+        NAO_ENVIADO = "nao-enviado"
+
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     email_canonico = models.CharField(max_length=254)
     finalidade = models.CharField(max_length=30, choices=Finalidade.choices)
+    envio = models.CharField(
+        max_length=12, choices=Envio.choices, blank=True, default=Envio.DESCONHECIDO
+    )
     codigo_hash = models.CharField(max_length=255)
     # Resumo da origem, e nunca o endereço de rede em claro: a contagem por origem não precisa
     # saber de onde veio, só distinguir uma origem da outra (D-005, Princípio III).

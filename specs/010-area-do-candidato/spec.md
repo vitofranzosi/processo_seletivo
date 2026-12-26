@@ -576,9 +576,10 @@ remover o antigo e corrigir o nome.
   técnico no servidor.
 - **FR-084** *(revisada pela `019` em 2026-09-12, pela `066` em 2026-10-09,
   pela `134` em 2026-11-08, pela `156` em 2026-11-11, pela `167` em 2026-11-14, pela `182` em
-  2026-11-26, pela `190` em 2026-12-15, pela `208` em 2026-12-22 e pela `214` em 2026-12-23, com vigência na implementação de
+  2026-11-26, pela `190` em 2026-12-15, pela `208` em 2026-12-22, pela `214` em 2026-12-23 e
+  pela `224` em 2026-12-24, com vigência na implementação de
   cada uma — as redações anteriores estão ao fim desta alínea)*: Além do desafio, o sistema envia mensagem em exatamente
-  **doze** situações, todas nominais: a
+  **treze** situações, todas nominais: a
   confirmação do envio da inscrição, endereçada à credencial que praticou o ato; o aviso de que um
   endereço passou a alcançar — ou deixou de alcançar — a conta, endereçado à credencial principal
   (`FR-018b`); a **convocação**, quando o Perfil publicado declara que este Edital comunica por
@@ -594,12 +595,24 @@ remover o antigo e corrigir o nome.
   institucional publicada; o **aviso de cancelamento da inscrição** (`190`), endereçado a toda
   credencial da conta da titular que cancelou; o **recibo da renúncia à vaga** (`208`), endereçado a
   toda credencial da conta da titular que renunciou; o **aviso de renúncia sem efeito** (`208`), às
-  mesmas credenciais, quando a comissão decide que a renúncia não vale; e o **aviso da convocação
+  mesmas credenciais, quando a comissão decide que a renúncia não vale; o **aviso da convocação
   publicada** (`214`), a cada pessoa convocada por publicação, criado pela confirmação da publicação ou
-  do registro dela. O canal passar a existir não torna comunicação
+  do registro dela; e a **mensagem de teste do ambiente** (`224`), que quem administra a instituição
+  pede pela página de diagnóstico e que vai só à caixa institucional de quem a pediu. O canal passar
+  a existir não torna comunicação
   transacional escopo implícito: lembrete, campanha, aviso que nenhum ato oficial fundamente e aviso
   disparado pela publicação, pela conferência ou pelo registro do desfecho sem decisão humana
-  continuam fora, e acrescentar uma décima terceira situação exige revisar esta regra de novo.
+  continuam fora, e acrescentar uma décima quarta situação exige revisar esta regra de novo.
+
+  **A décima terceira não é comunicação com candidato, e é isso que a delimita.** O destinatário é
+  quem a pediu, integrante da equipe na entrada institucional, e não se escolhe: não há campo de
+  endereço. Ela não leva dado de candidato, de Edital nem de outra pessoa, não leva link e não leva o
+  resultado do diagnóstico. Só sai por gesto, depois de uma confirmação que mostra para onde vai, com
+  limite contado, e nenhum ato do certame a dispara. O que a admite é a decisão do usuário de
+  24/12/2026 sobre a auditoria de prontidão para produção: conectar e autenticar no correio não prova
+  que uma mensagem é aceita, e o correio é o único fator de entrada do candidato. Ela não passa pelo
+  despacho da `066`, e a falha dela não altera ato nenhum. As regras de conteúdo, de quem recebe e de
+  limite são da `224` (FR-12637 a FR-12650).
 
   **A décima segunda não é a convocação.** Quem convoca é a publicação, e o aviso o diz: não inicia nem
   altera prazo, e não sai se a convocação deixou de estar em curso. A decisão humana que o fundamenta é a
@@ -644,6 +657,33 @@ remover o antigo e corrigir o nome.
   cria aviso de ato anterior. É o único texto que leva o endereço da sala virtual, e o de uma pessoa
   só: a dela. As regras de conteúdo, de quem recebe e de envio são da `167`, e o envio é o mesmo
   despacho da `066`.
+
+  > **Redação anterior, da revisão da `214` em 2026-12-23, preservada porque a regra mandava
+  > revisá-la e não substituí-la em silêncio:**
+  >
+  > Além do desafio, o sistema envia mensagem em exatamente
+  > **doze** situações, todas nominais: a
+  > confirmação do envio da inscrição, endereçada à credencial que praticou o ato; o aviso de que um
+  > endereço passou a alcançar — ou deixou de alcançar — a conta, endereçado à credencial principal
+  > (`FR-018b`); a **convocação**, quando o Perfil publicado declara que este Edital comunica por
+  > mensagem individual (`019`, `FR-287`); o **aviso complementar vinculado a ato oficial** (`066`),
+  > que a equipe do certame redige e decide enviar aos destinatários que um ato já publicado identifica;
+  > o **aviso de pendência documental** (`134`), que quem confere os documentos da convocação decide
+  > enviar, num gesto, às pessoas convocadas que têm documento pendente e prazo em curso; o **aviso
+  > do desfecho da convocação** (`156`), que quem registra o desfecho pede, de forma explícita, na
+  > confirmação do registro; o **aviso de agenda** (`167`), com o horário de cada pessoa na agenda
+  > publicada de uma Etapa, que a comissão gera ao confirmar a publicação da agenda, a remarcação ou a
+  > inclusão de uma pessoa; o **aviso operacional de abertura de caso de CPF coincidente** (`182`),
+  > dirigido à presidência ativa ou, sem ela, aos Gestores do escopo, sempre também à caixa
+  > institucional publicada; o **aviso de cancelamento da inscrição** (`190`), endereçado a toda
+  > credencial da conta da titular que cancelou; o **recibo da renúncia à vaga** (`208`), endereçado a
+  > toda credencial da conta da titular que renunciou; o **aviso de renúncia sem efeito** (`208`), às
+  > mesmas credenciais, quando a comissão decide que a renúncia não vale; e o **aviso da convocação
+  > publicada** (`214`), a cada pessoa convocada por publicação, criado pela confirmação da publicação ou
+  > do registro dela. O canal passar a existir não torna comunicação
+  > transacional escopo implícito: lembrete, campanha, aviso que nenhum ato oficial fundamente e aviso
+  > disparado pela publicação, pela conferência ou pelo registro do desfecho sem decisão humana
+  > continuam fora, e acrescentar uma décima terceira situação exige revisar esta regra de novo.
 
   > **Redação anterior, da revisão da `208` em 2026-12-22, preservada porque a regra mandava
   > revisá-la e não substituí-la em silêncio:**

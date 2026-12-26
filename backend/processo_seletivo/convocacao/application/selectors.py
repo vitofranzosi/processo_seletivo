@@ -399,6 +399,8 @@ def contexto_do_recorte(*, edital, perfil_id, marco_id, lista_id=None, at=None):
     reclassificados = reclassificados - set(desistentes)
     servidos = servidos - set(desistentes)
     reabilitados = reabilitados_por_deferimento(edital=edital, etapa_id=etapa)
+    from processo_seletivo.convocacao.application import noutra_lista
+
     return {
         "apuracao": apuracao,
         "causasDeObsolescencia": [c["causa"] for c in causas],
@@ -412,6 +414,10 @@ def contexto_do_recorte(*, edital, perfil_id, marco_id, lista_id=None, at=None):
         "encerrados": encerrados,
         # `{inscrição: efeito}` — a recusa de convocar nomeia a data (208, FR-11205).
         "desistentes": desistentes,
+        # Quem outra lista do Perfil já chamou ou aceitou, e não pode ser chamado aqui (223).
+        "noutraLista": noutra_lista.do_recorte(
+            edital=edital, perfil_id=perfil_id, marco_id=marco_id, lista_id=lista_id, at=at
+        ),
         "reclassificados": reclassificados,
         "reabilitados": reabilitados,
         # **Quem pode ser chamado para regularizar é outro conjunto** (`US3`): quem a faixa alcançou
@@ -713,13 +719,17 @@ def leitura_do_recorte(*, edital, perfil_id, marco_id, lista_id=None, at=None):
     # e a lista publicada tem protocolo e nome. É a lição que a fixture de inscrição da `009` já
     # registra ao gerar `INS-<ano>-NNNN` em vez de quatro dígitos nus.
     identificadas |= identidades_de({*contexto["fila"], *contexto["regularizaveis"]})
+    from processo_seletivo.convocacao.application.noutra_lista import na_fila
+
     return {
         **contexto,
         "ocupacao": ocupacao_selectors.ocupacao_do_recorte(
             edital=edital, perfil_id=perfil_id, marco_id=marco_id, lista_id=lista_id, at=at
         ),
-        "fila": [identificadas[i] for i in contexto["fila"]],
-        "regularizaveis": [identificadas[i] for i in contexto["regularizaveis"]],
+        "fila": [na_fila(identificadas[i], contexto["noutraLista"]) for i in contexto["fila"]],
+        "regularizaveis": [
+            na_fila(identificadas[i], contexto["noutraLista"]) for i in contexto["regularizaveis"]
+        ],
         "identificadas": identificadas,
         "linhas": linhas,
         # A tela precisa saber **qual** forma o Edital declarou para oferecer o campo certo: a

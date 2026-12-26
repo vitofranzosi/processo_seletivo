@@ -277,6 +277,8 @@ QUEM_CARREGA = {
         "_recusa_no_painel.html",
         "convocacao_documentos.html",
         "mesa_inscricao.html",
+        # A página da pessoa para o setor da formalização (218): o mesmo leitor ao lado.
+        "formalizacao_pessoa.html",
     },
     "interface/grupos/aviso.css": {
         "aviso.html",
@@ -358,9 +360,15 @@ QUEM_CARREGA = {
     "interface/telas/formalizacao.css": {
         "formalizacao_lista.html",
         "formalizacao_edital.html",
+        "formalizacao_pessoa.html",
         "formalizacao_verificacao.html",
         "formalizacao_recusa.html",
         "formalizacao_definicao.html",
+    },
+    # O diagnóstico do ambiente (224): a página e a confirmação da mensagem de teste.
+    "interface/telas/diagnostico-do-ambiente.css": {
+        "diagnostico_do_ambiente.html",
+        "diagnostico_do_ambiente_mensagem.html",
     },
     # O registro de Unidades (110): a lista, a ficha, o formulário, a conferência e a situação.
     "interface/telas/unidades.css": {
@@ -455,6 +463,9 @@ QUEM_CARREGA = {
         "convocacao.html",
         "convocacao_pessoa.html",
         "nao_atendimento_conferir.html",
+        # O quadro do setor da formalização (218) usa os mesmos grupos, relação e sinais.
+        "formalizacao_edital.html",
+        "formalizacao_pessoa.html",
     },
     # A etapa Perfis (217): o cartão das duas perguntas sobre a convocação.
     "interface/telas/compor-perfis.css": {"compor_perfis.html"},

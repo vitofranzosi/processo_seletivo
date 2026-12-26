@@ -6,15 +6,18 @@ Linux, mas não conhece o projeto por dentro.
 
 **Como ler.** Cada afirmação sobre o sistema traz a **Evidência** — arquivo e linha do repositório.
 O que é **constatado** vem com essa evidência. O que é **recomendado** para produção vem marcado como
-recomendação e **não existe no repositório**: nenhum arquivo de nginx, systemd ou script `ps-*` deste
-documento está versionado. Todos são criados na VM, pelos comandos daqui.
+recomendação. **Os scripts `ps-*` e as unidades do systemd estão versionados** desde a `222`, na
+pasta [`implantacao/`](../implantacao/LEIAME.md): este documento diz o que cada um faz e aponta para
+o arquivo, e não traz mais cópia deles. **A configuração do nginx e a do gunicorn não existem no
+repositório**: são criadas na VM, pelos comandos daqui.
 
 **Ensaiado, e não só escrito.** Em 29/09/2026 o caminho de produção foi executado contra PostgreSQL
 local, com as dependências travadas do `uv.lock` e as settings de produção. Foram ensaiados a
 preparação do banco em três passos, o `check --deploy`, o gunicorn atrás de proxy simulado, o CSRF,
 o backup com `pg_dump` e a restauração num banco novo. Os resultados estão citados onde servem de
 prova. O que **não** pôde ser ensaiado — nginx, certbot, ufw e systemd, por falta de uma VM Ubuntu —
-está dito em cada seção.
+está dito em cada seção. Os scripts e as unidades de `implantacao/` passam pela conferência de
+sintaxe da suíte e pelo `shellcheck` do CI, e **continuam nunca ensaiados numa VM** (§28).
 
 Os comandos indicam quem os executa:
 
@@ -620,49 +623,65 @@ sudo git clone --mirror git@github-processoseletivo:<REPOSITORIO>.git /opt/proce
 
 Todos ficam em `/usr/local/sbin`, com dono root e modo 0750. Cada um faz uma coisa.
 
-**`ps-construir`** — constrói uma release a partir de um commit, **sem ativá-la**:
+**Os scripts e as unidades do systemd são arquivos do repositório**, na pasta
+[`implantacao/`](../implantacao/LEIAME.md): `sbin/` traz os `ps-*`, e `systemd/`, a unidade da
+aplicação e as dos temporizadores. A suíte confere a sintaxe de cada script e as referências de um
+arquivo a outro, e o CI roda o `shellcheck`. **Nenhum deles foi ensaiado numa VM.**
+
+**Na primeira vez, instale-os a partir do espelho**, no commit que vai implantar. O `git` roda com
+`sudo` porque o espelho é do root; o `tar` extrai num diretório seu.
+
+**[admin]**
 
 ```bash
-sudo tee /usr/local/sbin/ps-construir >/dev/null <<'SCRIPT'
-#!/usr/bin/env bash
-# Constrói uma release a partir de um commit ou tag, SEM ativá-la.
-# Uso: sudo ps-construir <sha-ou-tag>      Imprime o diretório criado.
-set -euo pipefail
-umask 022
-BASE=/opt/processoseletivo
-# Fora do uv.lock: o projeto não declara servidor WSGI (gap I-2). Versão fixa aqui até isso mudar.
-GUNICORN_VERSAO=26.2.0
-REF="${1:?informe o SHA completo ou a tag a implantar}"
+T=$(mktemp -d)
+sudo git -C /opt/processoseletivo/repo.git archive --format=tar <SHA> implantacao | tar -x -C "$T"
+sudo install -o root -g root -m 0750 "$T"/implantacao/sbin/ps-* /usr/local/sbin/
+sudo install -o root -g root -m 0644 "$T"/implantacao/systemd/*.service "$T"/implantacao/systemd/*.timer \
+  /etc/systemd/system/
+sudo systemctl daemon-reload
+rm -rf "$T"
+```
 
-export UV_PYTHON_INSTALL_DIR="$BASE/python" UV_PYTHON_DOWNLOADS=never \
-       UV_CACHE_DIR=/var/cache/processoseletivo/uv UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy
+As unidades ficam instaladas e **desligadas**. Cada seção adiante liga a sua: a da aplicação na
+§12.2, a do backup na §18.4 e as demais na §21.4.
 
-git -C "$BASE/repo.git" fetch --prune --tags origin
-SHA=$(git -C "$BASE/repo.git" rev-parse --verify "${REF}^{commit}")
-if ! git -C "$BASE/repo.git" merge-base --is-ancestor "$SHA" refs/heads/main; then
-  echo "RECUSADO: $SHA não está na main." >&2
-  exit 1
-fi
+**Como verificar:**
 
-DEST="$BASE/releases/$(date +%Y%m%d-%H%M%S)-${SHA:0:12}"
-mkdir "$DEST"
-# Só backend/: é tudo o que roda. doc/ e specs/ não têm lugar no servidor.
-git -C "$BASE/repo.git" archive --format=tar "$SHA" backend | tar -x -C "$DEST"
-cd "$DEST/backend"
-UV_PROJECT_ENVIRONMENT="$DEST/venv" uv sync --locked --python 3.13
-uv pip install --python "$DEST/venv/bin/python" "gunicorn==$GUNICORN_VERSAO"
-"$DEST/venv/bin/python" -m compileall -q "$DEST/backend/config" "$DEST/backend/processo_seletivo"
-uv pip freeze --python "$DEST/venv/bin/python" > "$DEST/PACOTES"
-{
-  echo "commit=$SHA"
-  echo "ref=$REF"
-  echo "construida_em=$(date --iso-8601=seconds)"
-  echo "construida_por=${SUDO_USER:-root}"
-  echo "gunicorn=$GUNICORN_VERSAO"
-} > "$DEST/REVISION"
-chmod -R a+rX,go-w "$DEST"
-echo "$DEST"
-SCRIPT
+```bash
+ls -l /usr/local/sbin/ps-*                                   # dez arquivos, root root, -rwxr-x---
+for f in /usr/local/sbin/ps-*; do sudo bash -n "$f" || echo "SINTAXE: $f"; done   # nenhuma linha
+ls /etc/systemd/system/processoseletivo.service /etc/systemd/system/ps-*
+```
+
+**Daí em diante, quem instala é o `ps-ativar`.** O `ps-construir` leva `implantacao/` para dentro
+da release, ao lado de `backend/`, e o `ps-ativar` instala os scripts e as unidades da release que
+ativa, e recarrega o systemd: a versão deles é sempre a do código no ar. Cinco consequências:
+
+- **Não edite um script nem uma unidade no servidor.** A ativação seguinte regrava o arquivo, sem
+  aviso. O ajuste local de uma unidade vai num *drop-in* (`sudo systemctl edit <unidade>`), que o
+  `ps-ativar` não toca; o de um script, na variável de ambiente que ele lê, dita na seção dele.
+- **Unidade nova de uma release não se liga sozinha.** O `ps-ativar` grava o arquivo, e
+  `sudo systemctl enable --now <nome>.timer` é de quem implanta, uma vez.
+- **O que roda antes da ativação é o da release que está no ar.** O `ps-construir` e o `ps-migrar`
+  de uma atualização (§22) são os instalados, e não os da release nova. Quando uma release muda um
+  dos dois, instale-os antes, pelos comandos acima, com o `<SHA>` novo.
+- **Uma release construída antes da `222` não traz a pasta.** O `ps-ativar` avisa, e deixa os
+  scripts e as unidades como estão (§23.1).
+- **Num servidor instalado antes da `222`**, os scripts em uso ainda são os copiados à mão deste
+  manual. Repita a instalação acima, com o `<SHA>` novo, **antes** de construir a primeira release
+  que traz a pasta: o `ps-construir` antigo não a leva para a release, e o `ps-ativar` antigo não
+  instala nada. As duas unidades que mudaram, a de limpeza e a da base de CEP (§21.4), entram no
+  mesmo passo. Crie também o diretório das evidências (§10.2).
+
+**`ps-construir`** — constrói uma release a partir de um commit, **sem ativá-la**. Recusa o commit
+que não descende da `main`; extrai `backend/` e `implantacao/`; cria o venv com as dependências
+travadas do `uv.lock` e o gunicorn na versão fixada no script (gap I-2); e grava, na raiz da release,
+`PACOTES` e `REVISION` — o commit, a referência pedida, quando e por quem foi construída. Imprime o
+diretório criado. Arquivo: [`implantacao/sbin/ps-construir`](../implantacao/sbin/ps-construir).
+
+```bash
+sudo ps-construir <sha-ou-tag>
 ```
 
 **`ps-manage`** — o `manage.py` de uma release, com o ambiente de produção, **como o usuário da
@@ -670,32 +689,13 @@ aplicação**. É o único jeito de chamar o `manage.py` em produção: sem ele,
 `config.settings.development` (`manage.py:7`) e não enxerga variável nenhuma. O projeto não usa
 `python-dotenv`.
 
+Lê o `app.env`, troca para o usuário `processoseletivo` e chama o `manage.py` da release ativa, ou
+da que `--release` indicar. Com `--migracao`, lê também o `migracao.env` e conecta como o papel de
+migração — só para o `migrate` e a carga de CEP. Arquivo:
+[`implantacao/sbin/ps-manage`](../implantacao/sbin/ps-manage).
+
 ```bash
-sudo tee /usr/local/sbin/ps-manage >/dev/null <<'SCRIPT'
-#!/usr/bin/env bash
-# manage.py da release, com o ambiente de produção, como o usuário da aplicação.
-# Uso: sudo ps-manage [--release DIR] [--migracao] <comando> [argumentos]
-#   --migracao  conecta como o papel de migração (DB_ROLE=migration) — só migrate e carga de CEP.
-set -euo pipefail
-[ "$(id -u)" -eq 0 ] || { echo "execute com sudo" >&2; exit 1; }
-RELEASE=/opt/processoseletivo/current
-PAPEL=runtime
-while [ $# -gt 0 ]; do
-  case "$1" in
-    --release) RELEASE="$2"; shift 2 ;;
-    --migracao) PAPEL=migration; shift ;;
-    *) break ;;
-  esac
-done
-set -a
-. /etc/processoseletivo/app.env
-if [ "$PAPEL" = migration ]; then . /etc/processoseletivo/migracao.env; export DB_ROLE=migration; fi
-set +a
-export HOME=/var/lib/processoseletivo PYTHONDONTWRITEBYTECODE=1
-cd "$RELEASE/backend"
-exec setpriv --reuid=processoseletivo --regid=processoseletivo --init-groups -- \
-  "$RELEASE/venv/bin/python" manage.py "$@"
-SCRIPT
+sudo ps-manage [--release DIR] [--migracao] <comando> [argumentos]
 ```
 
 **`ps-migrar`** — provisionar, migrar, provisionar de novo e semear as Unidades, **sem senha de
@@ -720,80 +720,23 @@ depois da segunda passada pela mesma razão do `Makefile`: é dado, e não esque
 tem privilégio sobre as tabelas que a migration criou. Fica fora do `--so-provisionar`, usado na
 restauração, porque o dump já traz as Unidades.
 
+Na segunda passada o script lê o "N de M" que o provisionamento imprime, e **falha** quando os dois
+números diferem: é tabela append-only sem a trava do privilégio. Arquivo:
+[`implantacao/sbin/ps-migrar`](../implantacao/sbin/ps-migrar).
+
 ```bash
-sudo tee /usr/local/sbin/ps-migrar >/dev/null <<'SCRIPT'
-#!/usr/bin/env bash
-# Provisionar, migrar, provisionar de novo — a ordem de seguranca/papeis.py —, e as Unidades (060).
-# Uso: sudo ps-migrar [--so-provisionar] [DIR_DA_RELEASE]   (padrão: a release ativa)
-set -euo pipefail
-[ "$(id -u)" -eq 0 ] || { echo "execute com sudo" >&2; exit 1; }
-SO_PROVISIONAR=0
-[ "${1:-}" = --so-provisionar ] && { SO_PROVISIONAR=1; shift; }
-RELEASE="${1:-/opt/processoseletivo/current}"
-
-provisionar() {
-  (
-    set -a; . /etc/processoseletivo/app.env; . /etc/processoseletivo/migracao.env; set +a
-    alvo_runtime="$DB_RUNTIME_USER"; alvo_migracao="$DB_MIGRATION_USER"
-    # A CONEXÃO é a do superusuário, por peer no socket; os PAPÉIS criados são os do ambiente.
-    export DJANGO_SETTINGS_MODULE=config.settings.base DB_ROLE=runtime \
-           DB_HOST=/var/run/postgresql DB_RUNTIME_USER=postgres \
-           HOME=/var/lib/postgresql PYTHONDONTWRITEBYTECODE=1
-    cd "$RELEASE/backend"
-    setpriv --reuid=postgres --regid=postgres --init-groups -- \
-      "$RELEASE/venv/bin/python" manage.py provisionar_papeis \
-        --migration-role "$alvo_migracao" --runtime-role "$alvo_runtime"
-  )
-}
-
-if [ "$SO_PROVISIONAR" = 1 ]; then provisionar; exit 0; fi
-echo "== provisionar (1/2)"; provisionar
-echo "== migrate";           /usr/local/sbin/ps-manage --release "$RELEASE" --migracao migrate --noinput
-echo "== provisionar (2/2)"; saida=$(provisionar); echo "$saida"
-# "N de M": o N diferente do M significa tabela append-only sem a trava do privilégio.
-read -r n m <<<"$(echo "$saida" | sed -nE 's/.* ([0-9]+) de ([0-9]+) tabelas append-only.*/\1 \2/p')"
-if [ -z "${n:-}" ] || [ "$n" != "$m" ]; then
-  echo "FALHA: a segunda passada trancou ${n:-?} de ${m:-?} tabelas append-only." >&2; exit 1
-fi
-# Dado, e não esquema: com a role de runtime e depois da segunda passada. Idempotente.
-echo "== unidades";          /usr/local/sbin/ps-manage --release "$RELEASE" semear_unidades
-SCRIPT
+sudo ps-migrar [--so-provisionar] [DIR_DA_RELEASE]      # padrão: a release ativa
 ```
 
-**`ps-ativar`** — aponta `current` para a release, reinicia, espera o `/readiness` e **registra**:
+**`ps-ativar`** — instala os scripts e as unidades da release, aponta `current` para ela, reinicia,
+espera o `/readiness` e **registra**. A instalação vem antes da troca do `current`: se falhar, a
+release antiga segue no ar. O reinício é `restart`, e não HUP, porque o master do gunicorn manteria
+o venv e o diretório da release antiga. Cada ativação, bem-sucedida ou não, ganha uma linha em
+`/var/lib/processoseletivo/implantacoes.log`. Arquivo:
+[`implantacao/sbin/ps-ativar`](../implantacao/sbin/ps-ativar).
 
 ```bash
-sudo tee /usr/local/sbin/ps-ativar >/dev/null <<'SCRIPT'
-#!/usr/bin/env bash
-# Aponta `current` para a release, reinicia a aplicação, espera o readiness e registra o ato.
-# Uso: sudo ps-ativar /opt/processoseletivo/releases/<nome>
-set -euo pipefail
-[ "$(id -u)" -eq 0 ] || { echo "execute com sudo" >&2; exit 1; }
-BASE=/opt/processoseletivo
-NOVA=$(realpath -e "${1:?informe o diretório da release}")
-case "$NOVA" in "$BASE"/releases/*) ;; *) echo "não é uma release: $NOVA" >&2; exit 1 ;; esac
-ANTERIOR=-
-[ -e "$BASE/current" ] && ANTERIOR=$(readlink -f "$BASE/current")
-DOMINIO=$(. /etc/processoseletivo/app.env; echo "${DJANGO_ALLOWED_HOSTS%%,*}")
-
-ln -sfn "$NOVA" "$BASE/current.tmp" && mv -T "$BASE/current.tmp" "$BASE/current"
-# restart, e não HUP: o master do gunicorn manteria o venv e o diretório da release antiga.
-systemctl restart processoseletivo || true
-estado=FALHOU
-for _ in $(seq 1 30); do
-  if curl -fsS -o /dev/null -H "Host: $DOMINIO" -H 'X-Forwarded-Proto: https' \
-       http://127.0.0.1:8000/readiness; then estado=ativada; break; fi
-  sleep 2
-done
-commit=$(sed -n 's/^commit=//p' "$NOVA/REVISION")
-printf '%s\t%s\t%s\t%s\tanterior=%s\t%s\n' "$(date --iso-8601=seconds)" "$estado" "$commit" \
-  "$(basename "$NOVA")" "$(basename "$ANTERIOR")" "${SUDO_USER:-root}" \
-  >> /var/lib/processoseletivo/implantacoes.log
-echo "$estado: $(basename "$NOVA")  (anterior: $(basename "$ANTERIOR"))"
-[ "$estado" = ativada ]
-SCRIPT
-
-sudo chmod 0750 /usr/local/sbin/ps-construir /usr/local/sbin/ps-manage /usr/local/sbin/ps-migrar /usr/local/sbin/ps-ativar
+sudo ps-ativar /opt/processoseletivo/releases/<nome>
 ```
 
 ### 8.4 Construir a primeira release
@@ -947,6 +890,8 @@ nomeia a variável.
 | `ARQUIVOS_CANDIDATOS_LIMITE_BYTES` | opcional | padrão, 10 MiB | Se mudar, ajuste o `client_max_body_size` de `/selecoes/` (§14) |
 | `EDITAL_ANEXOS_LIMITE_BYTES` | opcional | padrão, 5 MiB | Se mudar, ajuste o de `/gestao/` |
 | `SORTEIO_FONTE_TIMEOUT_SEGUNDOS`, `SORTEIO_FONTE_TENTATIVAS` | opcional | padrão, 10 e 3 | `base.py:160-161` |
+| `DIAGNOSTICO_EVIDENCIAS_DIR` | comum | `/var/lib/processoseletivo/evidencias` | De onde o diagnóstico do ambiente (`222`) lê o último backup, o ensaio de restauração, a validade do certificado e a verificação externa, que os scripts gravam (§21.3). **Não é exigida na subida**: sem ela, as quatro aparecem como "não verificado". A aplicação só lê o diretório (§10.2) |
+| `DIAGNOSTICO_VOLUMES` | opcional | ausente | Caminhos a mais para a verificação de espaço do diagnóstico, separados por vírgula. A raiz dos documentos e a área temporária entram sempre |
 
 **Proibidas em produção** — ausentes, ou `false`:
 
@@ -964,6 +909,7 @@ Não existe `DJANGO_DEBUG`: código nenhum o lê, e `production` fixa `DEBUG = F
 |---|---|---|
 | `/etc/processoseletivo/app.env` (0600 root) | tudo da tabela, **menos** `DB_MIGRATION_*` | systemd, como root, antes de trocar de usuário; os scripts `ps-*` |
 | `/etc/processoseletivo/migracao.env` (0600 root) | `DB_MIGRATION_USER`, `DB_MIGRATION_PASSWORD` | só `ps-manage --migracao` e `ps-migrar` |
+| `/etc/processoseletivo/evidencias.env` (0600 root) | `IP_MONITORAMENTO`, `RESPONSAVEL_INFRAESTRUTURA`, `RESPONSAVEL_MONITORAMENTO` — nenhum segredo | só os scripts que gravam evidência: `ps-backup`, `ps-verificar` e `ps-registrar-restauracao` |
 
 **Formato:** o mesmo arquivo é lido pelo systemd (`EnvironmentFile=`) e pelo shell dos scripts
 (`set -a; . arquivo`). Por isso: uma variável por linha, no formato `CHAVE=valor`, e aspas duplas
@@ -1025,6 +971,7 @@ DJANGO_SECURE_HSTS_SECONDS=31536000
 DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS=false
 DJANGO_SECURE_HSTS_PRELOAD=false
 DJANGO_TRUST_PROXY_SSL_HEADER=true
+DIAGNOSTICO_EVIDENCIAS_DIR=/var/lib/processoseletivo/evidencias
 ```
 
 **Os dois arquivos do LDAP.** A aplicação os lê a cada entrada, e por isso eles são legíveis pelo grupo
@@ -1038,6 +985,36 @@ sudo -e /etc/processoseletivo/ldap-bind-senha
 
 A rotação da senha e a interrupção de emergência estão em
 [`ativacao-do-sso-institucional.md`](ativacao-do-sso-institucional.md).
+
+**O diretório das evidências, e quem responde por elas** (`222`). O diagnóstico do ambiente mostra
+quatro fatos que só a infraestrutura conhece: o último backup, o último ensaio de restauração, a
+validade do certificado e a última consulta do monitor externo. Os scripts os gravam num diretório
+(§18.4, §19.5 e §21.3), e a aplicação **lê e não grava**: dono `root`, grupo da aplicação, modo
+`0750`. Não é formalidade. Um diretório ou um arquivo que o usuário da aplicação pudesse gravar não
+seria evidência da infraestrutura, e a aplicação o recusa, com o motivo na tela.
+
+```bash
+sudo install -d -o root -g processoseletivo -m 0750 /var/lib/processoseletivo/evidencias
+sudo install -m 0600 -o root -g root /dev/null /etc/processoseletivo/evidencias.env
+sudo -e /etc/processoseletivo/evidencias.env
+```
+
+```
+IP_MONITORAMENTO=<IP_MONITORAMENTO>
+RESPONSAVEL_INFRAESTRUTURA="<SETOR_DA_INFRAESTRUTURA>"
+RESPONSAVEL_MONITORAMENTO="<SETOR_DO_MONITORAMENTO>"
+```
+
+- **`IP_MONITORAMENTO`** é a origem do monitor externo, a mesma do `allow` da §14.4: um endereço, ou
+  vários separados por vírgula, sem faixa em CIDR. É por ele que o `ps-verificar` acha a consulta do
+  monitor no registro de acesso do nginx. Sem ele, a verificação externa fica "não verificado".
+- **Os dois responsáveis são um setor ou uma função, e nunca o nome de uma pessoa**: aparecem na
+  tela do diagnóstico. Sem o arquivo, os scripts gravam "Infraestrutura".
+
+```bash
+sudo stat -c '%a %U:%G' /var/lib/processoseletivo/evidencias          # 750 root:processoseletivo
+sudo -u processoseletivo test -w /var/lib/processoseletivo/evidencias && echo "GRAVÁVEL: corrija" || echo ok
+```
 
 **Copie para o cofre institucional de senhas, agora:**
 
@@ -1172,6 +1149,10 @@ ASSISTENTE_TOKENIZER=/var/lib/processoseletivo/assistente/tokenizer.json
   `processoseletivo`. E **a release precisa da biblioteca do tokenizer**: no `ps-construir` (§8.3),
   a linha do `uv sync` ganha `--extra assistente` — o mesmo grupo de dependências que a máquina da
   equipe instala. Sem as duas coisas, toda pergunta termina em "falta o tokenizer do modelo".
+  **A edição não sobrevive à ativação seguinte**: desde a `222` o `ps-ativar` reinstala o
+  `ps-construir` a partir da release (§8.3). Refaça-a em `/usr/local/sbin/ps-construir` depois de
+  cada ativação, antes de construir a release seguinte. A saída definitiva é decisão em aberto,
+  registrada em `doc/achado-release-sem-o-grupo-do-assistente.md`.
 - **Nenhuma variável liga o assistente.** Com o bloco completo, o assistente continua desligado até o
   Administrador institucional habilitá-lo na página "Assistente do Edital" da gestão, com motivo. É
   decisão institucional, e não da implantação: os passos 5, 6 e 9 funcionam sem ela. A página diz
@@ -1191,6 +1172,27 @@ sudo ps-manage check --deploy
 
 O mesmo da §11.1. Cada recusa nomeia a variável. Corrija e repita: cada repetição leva segundos e
 não reinicia nada. Com o backend SMTP, `EMAIL_HOST` vazio é recusado aqui.
+
+**Os passos 3 e 4, para o correio, num comando só** (`222`):
+
+```bash
+sudo ps-manage diagnosticar_ambiente
+```
+
+O diagnóstico do ambiente confere que servidor, porta, remetente e segurança do correio estão
+declarados, e abre a conexão, negocia o STARTTLS e autentica a conta, **sem enviar nada**. No grupo
+"Correio" da saída, cada linha diz a situação, o que depende dela e o que fazer. Ele confere também
+o banco, os documentos, as rotinas agendadas e as evidências da infraestrutura (§21.3): numa
+máquina que ainda não ligou os temporizadores nem fez o primeiro backup, essas linhas vêm como "não
+verificado", o veredito é "não comprovado", e nada disso fala do correio.
+
+**Os passos 3 e 4 continuam aqui, como o caminho manual**, e não são redundantes. O 3 é o único que
+**mostra cada valor** lido: é nele que um nome de variável digitado errado aparece. O 4 mostra o
+erro cru da etapa em que a conexão parou, que é o que a tabela do fim desta seção interpreta. O
+diagnóstico não cobre o Ollama: os passos 5, 6 e 9 não mudam.
+
+Como eles, o comando lê a configuração que **este processo** carregou, e não a dos workers que já
+estavam no ar. A própria saída diz isso, e é o passo 7 que liga as duas coisas.
 
 #### 3. Ler a configuração
 
@@ -1494,63 +1496,21 @@ sudo chmod 0644 /etc/processoseletivo/gunicorn.conf.py
 
 ### 12.2 Unit do systemd
 
-`Type=notify` é seguro: o gunicorn envia `READY=1` ao terminar de subir
-(`gunicorn/arbiter.py:211`).
+A unidade é
+[`implantacao/systemd/processoseletivo.service`](../implantacao/systemd/processoseletivo.service),
+instalada em `/etc/systemd/system/` na §8.3. O que ela decide:
+
+- **`Type=notify` é seguro**: o gunicorn envia `READY=1` ao terminar de subir
+  (`gunicorn/arbiter.py:211`).
+- **Sem o volume dos documentos o serviço não sobe**, e para se ele for desmontado
+  (`RequiresMountsFor`, §5.5).
+- **O `reload` (HUP) recarrega os workers da mesma release.** Deploy é `restart`, pelo `ps-ativar`.
+- **Endurecimento**: o sistema de arquivos é só leitura, exceto a raiz dos documentos, e o `/tmp` é
+  privado. O `/tmp` recebe uploads acima de 2,5 MB e cópias verificadas de documento acima de
+  2 MiB, e o systemd o apaga quando o serviço para.
 
 ```bash
-sudo tee /etc/systemd/system/processoseletivo.service >/dev/null <<'UNIT'
-[Unit]
-Description=Processo Seletivo (Cefor/Ifes) — aplicação Django sob gunicorn
-After=network-online.target postgresql@18-main.service
-Wants=network-online.target postgresql@18-main.service
-# Sem o volume dos documentos o serviço não sobe, e para se ele for desmontado (§5.5).
-RequiresMountsFor=/var/lib/processoseletivo/arquivos
-
-[Service]
-Type=notify
-NotifyAccess=main
-User=processoseletivo
-Group=processoseletivo
-WorkingDirectory=/opt/processoseletivo/current/backend
-EnvironmentFile=/etc/processoseletivo/app.env
-Environment=PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
-ExecStart=/opt/processoseletivo/current/venv/bin/gunicorn --config /etc/processoseletivo/gunicorn.conf.py
-# HUP recarrega os workers da MESMA release. Deploy é restart (ps-ativar).
-ExecReload=/bin/kill -s HUP $MAINPID
-KillMode=mixed
-TimeoutStopSec=40
-Restart=on-failure
-RestartSec=5
-UMask=0027
-SyslogIdentifier=processoseletivo
-
-# Endurecimento: sistema de arquivos só leitura, exceto a raiz dos documentos; /tmp privado. O /tmp
-# recebe uploads acima de 2,5 MB e cópias verificadas de documento acima de 2 MiB, e o systemd o
-# apaga quando o serviço para.
-NoNewPrivileges=yes
-ProtectSystem=strict
-ReadWritePaths=/var/lib/processoseletivo/arquivos
-PrivateTmp=yes
-PrivateDevices=yes
-ProtectHome=yes
-ProtectKernelTunables=yes
-ProtectKernelModules=yes
-ProtectKernelLogs=yes
-ProtectControlGroups=yes
-ProtectClock=yes
-ProtectHostname=yes
-RestrictSUIDSGID=yes
-RestrictRealtime=yes
-RestrictNamespaces=yes
-LockPersonality=yes
-RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
-SystemCallArchitectures=native
-CapabilityBoundingSet=
-AmbientCapabilities=
-
-[Install]
-WantedBy=multi-user.target
-UNIT
+systemctl cat processoseletivo.service | head -3     # a unidade instalada na §8.3
 ```
 
 **Ativar pela primeira vez.** O `ps-ativar` cria o symlink `current`, reinicia o serviço e espera o
@@ -1857,6 +1817,17 @@ server {
         deny all;
         include snippets/processoseletivo-proxy.conf;
     }
+    # O veredito da última verificação do diagnóstico do ambiente, para o monitor externo (222,
+    # §21.1). Restrito como o /readiness: só a origem do monitoramento e o loopback. O `include`
+    # traz o proxy_pass e os mesmos cabeçalhos. Responde 503 até a primeira verificação e as
+    # evidências existirem: aponte o monitor para cá só depois (§17.1).
+    location = /diagnostico {
+        allow <IP_MONITORAMENTO>;
+        allow 127.0.0.1;
+        allow ::1;
+        deny all;
+        include snippets/processoseletivo-proxy.conf;
+    }
     location = /metrics { deny all; }
 
     # Portal do candidato: um PDF de até 10 MiB por envio (ARQUIVOS_CANDIDATOS_LIMITE_BYTES).
@@ -1887,6 +1858,7 @@ curl -sI http://<DOMINIO>/selecoes/ | head -3                         # 301 → 
 curl -sI https://<DOMINIO>/health                                      # 200
 curl -s -o /dev/null -w '%{http_code}\n' https://<DOMINIO>/readiness   # 403 de fora; 200 de 127.0.0.1
 curl -s -o /dev/null -w '%{http_code}\n' https://<DOMINIO>/metrics     # 403
+curl -s -o /dev/null -w '%{http_code}\n' https://<DOMINIO>/diagnostico # 403 de fora; 200 ou 503 da origem do monitoramento
 curl -sI https://<DOMINIO>/static/interface/htmx.min.js | grep -Ei '^(HTTP|content-type|cache-control)'
 #   HTTP/2 200 · application/javascript · no-cache
 curl -sI 'https://<DOMINIO>/static/interface/gestao/base.css?v=1' | grep -Ei '^(HTTP|content-type|cache-control)'
@@ -1998,7 +1970,7 @@ disponibilizado para download"*.
 configurado**, a partir de um operador na rede do setor:
 
 1. **Verificação e montagem, medidas em separado.** Na página *Formalização* do Edital de
-   homologação, *Verificar e exportar todos os aptos* mede a verificação; *Baixar pacote* mede a
+   homologação, *Verificar e exportar as N pessoas a exportar* mede a verificação; *Baixar pacote* mede a
    montagem até o primeiro byte. Anote os dois tempos (o CI mede os mesmos dois passos com 200
    arquivos de 1,5 MB: `tests/performance/test_exportacao_de_formalizacao.py`).
 2. **Transferência**, medida no operador, do primeiro ao último byte:
@@ -2137,7 +2109,51 @@ curl -s -o /dev/null -w '%{http_code}\n' https://$D/api/v1/admin/processos    # 
 curl -s -o /dev/null -w '%{http_code}\n' https://$D/nao-existe                # 404
 curl -s https://$D/nao-existe | grep -c 'URLconf'                             # 0: não é a página técnica do DEBUG
 curl -s -o /dev/null -w '%{http_code}\n' https://$D/static/portal/envio.js    # 200
+sudo ps-manage diagnosticar_ambiente --completo; echo "código de saída: $?"   # o veredito e cada verificação
+curl -s -H "Host: $D" -H 'X-Forwarded-Proto: https' http://127.0.0.1:8000/diagnostico; echo   # {"veredito": …, "idade_segundos": …}
 ```
+
+**O diagnóstico do ambiente** (`222`) diz, numa saída só, o veredito, a situação de cada capacidade
+do sistema e cada verificação que a sustenta, com o que depende dela e o que fazer. O código de
+saída é `0` para "pronto" e "pronto com ressalvas", `1` para "não comprovado", `2` para
+"comprometido" e `3` quando ele não pôde executar. O cabeçalho da saída traz a versão: confira-a
+contra o SHA implantado.
+
+**Num servidor recém-implantado o veredito é "não comprovado", e é o esperado.** Faltam o primeiro
+backup (§18.4), o ensaio de restauração registrado (§19.5), a primeira consulta do monitor externo
+ao `/health` (§21.1) e o histórico das rotinas (§21.4). O `/diagnostico`, que o `curl` acima lê
+pelo loopback, responde 503 enquanto isso, **de propósito**.
+
+**Só então aponte o monitor externo também para `https://<DOMINIO>/diagnostico`** (§21.1): depois
+que o comando sair com `0` e o `/diagnostico` responder 200. Antes disso o monitor alertaria desde
+o primeiro minuto, por falta de evidência, e ensinaria a operação a ignorá-lo. O `/health` continua
+sendo o endereço de disponibilidade, e é para ele que o monitor aponta desde o primeiro dia.
+
+**A página "Diagnóstico do ambiente"** (`224`) mostra o mesmo diagnóstico a quem administra a
+instituição, sem terminal: o veredito, as oito capacidades, cada verificação com o que depende
+dela, e as evidências da infraestrutura à parte. Ela fica na gestão, ao lado de "Unidades" e de
+"Assistente do Edital", só para o papel Administrador institucional e só pela entrada
+institucional. **Abrir a página não executa nada.** Depois do comando acima, peça a quem exerce o
+papel que faça, nesta ordem:
+
+1. abra a página e confira que o veredito e a versão são os que o comando imprimiu;
+2. peça "Verificar tudo agora" — é a mesma verificação completa, registrada com o nome da pessoa;
+3. abra "Enviar mensagem de teste", confira o destinatário (a caixa institucional dela, sem campo
+   para digitar outro) e envie. **É o primeiro envio real deste servidor**: o terceiro degrau, "aceita
+   pelo servidor", só se prova assim, porque nenhuma verificação envia mensagem;
+4. quando a mensagem chegar, volte e informe o recebimento — caixa de entrada, lixo eletrônico, ou
+   não chegou. Lixo eletrônico é atenção: confira o SPF e o DKIM do domínio do remetente (§16.4).
+
+A mensagem de teste e o recebimento **não entram no veredito** nem no `/diagnostico`: dependem de
+um gesto de pessoa e valem por 7 dias. O limite é de 3 mensagens por hora, para o sistema inteiro.
+A caixa institucional não prova a entrega a outros provedores: o teste com caixa externa continua
+sendo o deste roteiro, pelo portal do candidato.
+
+**Antes do deploy da versão que traz a página**, liste quem tem o papel Administrador
+institucional: ele passa a ver o endereço dos servidores e o que está quebrado, a pedir a
+verificação e a enviar a mensagem de teste à própria caixa. Se houver alguém,
+a ampliação precisa de autorização expressa, registrada com a data e os nomes, ou o papel é
+retirado antes — como na passagem do registro de Unidades, do assistente e dos Modelos de Edital.
 
 **Erro 500.** Não há rota que o provoque de propósito, e não se deve criar uma. O projeto também
 não tem `500.html`, então o Django responde o texto genérico "Server Error (500)", sem traceback,
@@ -2238,66 +2254,30 @@ sudo cat /etc/processoseletivo/restic.senha     # → COFRE, agora. Sem ela o ba
 
 ### 18.4 Script e agendamento
 
-```bash
-sudo tee /usr/local/sbin/ps-backup >/dev/null <<'SCRIPT'
-#!/usr/bin/env bash
-# Backup: banco primeiro, depois documentos e configuração, para o restic fora da VM.
-set -euo pipefail
-umask 077
-DIR=/var/backups/processoseletivo
-ARQ="$DIR/banco/processo_seletivo-$(date +%Y%m%d-%H%M%S).dump"
+O script é [`implantacao/sbin/ps-backup`](../implantacao/sbin/ps-backup), e as unidades,
+[`ps-backup.service`](../implantacao/systemd/ps-backup.service) e
+[`ps-backup.timer`](../implantacao/systemd/ps-backup.timer), os três instalados na §8.3. O que o
+script faz, nesta ordem:
 
-runuser -u postgres -- pg_dump --format=custom processo_seletivo > "$ARQ.parcial"
-pg_restore --list "$ARQ.parcial" > /dev/null          # o dump é legível?
-mv "$ARQ.parcial" "$ARQ"
-# Resumo com o nome relativo, para conferir com `sha256sum -c` em qualquer diretório da restauração.
-( cd "$DIR/banco" && sha256sum "$(basename "$ARQ")" > "$(basename "$ARQ").sha256" )
+1. **O banco.** `pg_dump` em formato *custom* para `/var/backups/processoseletivo/banco`. O dump só
+   ganha o nome final depois de o `pg_restore --list` conseguir lê-lo, e leva um resumo SHA-256 com
+   o nome relativo, para conferir com `sha256sum -c` em qualquer diretório da restauração.
+2. **O envio.** `restic backup` do dump, dos documentos, do histórico de implantações e da
+   configuração sem segredo: gunicorn, unidades, nginx, PostgreSQL e `/usr/local/sbin`.
+3. **A retenção remota**: `restic forget`, e, aos domingos, `prune` e `check`.
+4. **A retenção local**: apaga os dumps com mais de 7 dias.
+5. **O registro**: grava `ultimo-sucesso` e, por último, a **evidência `backup`** no diretório da
+   §10.2, que o diagnóstico do ambiente lê. Ela só existe depois do envio ao destino externo, e é
+   isso que atesta — **não** que o backup pode ser restaurado.
 
-set -a; . /etc/processoseletivo/restic.env; set +a
-restic backup --host processoseletivo --tag diario \
-  "$ARQ" "$ARQ.sha256" \
-  /var/lib/processoseletivo/arquivos \
-  /var/lib/processoseletivo/implantacoes.log \
-  /etc/processoseletivo/gunicorn.conf.py /etc/processoseletivo/alerta.env \
-  /etc/systemd/system/processoseletivo.service /etc/systemd/system/ps-*.service /etc/systemd/system/ps-*.timer \
-  /etc/nginx/sites-available/processoseletivo /etc/nginx/snippets/processoseletivo-proxy.conf \
-  /etc/nginx/conf.d/processoseletivo.conf /etc/postgresql/18/main/conf.d/processoseletivo.conf \
-  /etc/postgresql/18/main/pg_hba.conf /usr/local/sbin
+**Com destino append-only**, a retenção é do servidor de backup: declare `PS_BACKUP_SEM_RETENCAO=1`
+no `restic.env`, e o passo 3 não roda. Não apague as linhas do script: o `ps-ativar` o regrava a
+cada ativação (§8.3).
 
-# Retenção remota. Com destino append-only, a retenção é feita no servidor de backup: remova as duas linhas.
-restic forget --host processoseletivo --keep-daily 14 --keep-weekly 8 --keep-monthly 12
-[ "$(date +%u)" = 7 ] && { restic prune; restic check; }
-
-find "$DIR/banco" -type f \( -name 'processo_seletivo-*.dump*' -o -name 'pre-deploy-*.dump' \) -mtime +7 -delete
-date --iso-8601=seconds > "$DIR/ultimo-sucesso"
-SCRIPT
-sudo chmod 0750 /usr/local/sbin/ps-backup
-```
-
-Os timers e o alerta de falha (o `ps-alerta` está na §21):
+Ligar o temporizador, diário, às 02:30. O alerta de falha (o `ps-alerta`) está na §21.2:
 
 ```bash
-sudo tee /etc/systemd/system/ps-backup.service >/dev/null <<'UNIT'
-[Unit]
-Description=Processo Seletivo — backup (banco, documentos, configuração)
-OnFailure=ps-alerta@%n.service
-[Service]
-Type=oneshot
-ExecStart=/usr/local/sbin/ps-backup
-Nice=10
-IOSchedulingClass=idle
-UNIT
-sudo tee /etc/systemd/system/ps-backup.timer >/dev/null <<'UNIT'
-[Unit]
-Description=Backup diário do Processo Seletivo
-[Timer]
-OnCalendar=*-*-* 02:30:00
-RandomizedDelaySec=10m
-Persistent=true
-[Install]
-WantedBy=timers.target
-UNIT
-sudo systemctl daemon-reload && sudo systemctl enable --now ps-backup.timer
+sudo systemctl enable --now ps-backup.timer
 ```
 
 **Frequência, retenção e o RPO:**
@@ -2305,23 +2285,43 @@ sudo systemctl daemon-reload && sudo systemctl enable --now ps-backup.timer
 | | Valor | Justificativa |
 |---|---|---|
 | Frequência | diária, às 02:30 | RPO de até 24 h fora dos períodos críticos |
-| **Durante inscrições abertas e publicação de resultado** | a cada 4 h: `OnCalendar=*-*-* 00/4:30:00` | um dia de inscrições perdidas é irrecuperável: o candidato não reenvia o que não sabe que se perdeu |
+| **Durante inscrições abertas e publicação de resultado** | a cada 4 h: `OnCalendar=*-*-* 00/4:30:00`, por *drop-in* (abaixo) | um dia de inscrições perdidas é irrecuperável: o candidato não reenvia o que não sabe que se perdeu |
 | Retenção remota | 14 diários, 8 semanais, 12 mensais | ~1 ano de pontos de restauração. **Ajuste à política de retenção (B-2)**: backup também guarda dado pessoal, inclusive o que já foi descartado da produção |
 | Retenção local | 7 dias | restauração rápida; o disco é o mesmo |
 | Compressão | a do `pg_dump -Fc` e a deduplicação do restic | — |
 | Criptografia | AES-256 do restic, com a chave no cofre | o dump local, 0600 root, fica em claro no disco da VM, e é por isso que ele vive só 7 dias |
+
+**A frequência de 4 h vai num *drop-in*, e não no arquivo do temporizador**, que o `ps-ativar`
+regrava. A linha vazia apaga o horário diário antes de declarar o novo:
+
+```bash
+sudo systemctl edit ps-backup.timer        # abre o editor; grave as três linhas abaixo
+#   [Timer]
+#   OnCalendar=
+#   OnCalendar=*-*-* 00/4:30:00
+sudo systemctl restart ps-backup.timer && systemctl list-timers ps-backup.timer   # a próxima execução, em até 4 h
+# no fim do período, de volta ao diário:
+sudo systemctl revert ps-backup.timer && sudo systemctl restart ps-backup.timer
+```
+
+O *drop-in* é configuração local e não entra no backup: numa VM restaurada durante um período
+crítico, refaça-o.
 
 **Como verificar:**
 
 ```bash
 sudo systemctl start ps-backup.service && systemctl status ps-backup.service --no-pager   # status=0/SUCCESS
 sudo ls -l /var/backups/processoseletivo/banco/ && cat /var/backups/processoseletivo/ultimo-sucesso
+sudo cat /var/lib/processoseletivo/evidencias/backup    # obtida_em=<agora, com fuso> · responsavel=<o setor>
 sudo bash -c 'set -a; . /etc/processoseletivo/restic.env; set +a; restic snapshots --host processoseletivo | tail -5'
 systemctl list-timers ps-backup.timer
 ```
 
 **Backup sem restauração testada não conta.** A §19 é obrigatória antes do go-live, e depois
-trimestral.
+trimestral. **E ensaio sem registro não aparece**: quem termina a restauração a registra com o
+`ps-registrar-restauracao` (§19.5). Sem o registro, o diagnóstico do ambiente mostra a capacidade
+"Recuperação de dados" como não comprovada; e, por ser verificação crítica, o veredito não chega a
+"pronto".
 
 ---
 
@@ -2386,38 +2386,13 @@ sudo cp /srv/restauracao/var/lib/processoseletivo/implantacoes.log /var/lib/proc
 Conferência de cada arquivo que o banco cita contra o disco, pelo SHA-256 gravado no upload. São
 **cinco origens**: documentos da inscrição, documentos da convocação, evidências e comprovantes dos
 casos de CPF coincidente, e vídeos ainda não eliminados. **Funcionalidade nova que grave arquivo entra
-nesta consulta**, ou a restauração parecerá íntegra sem estar.
+na consulta do script**, ou a restauração parecerá íntegra sem estar. O script é
+[`implantacao/sbin/ps-conferir-documentos`](../implantacao/sbin/ps-conferir-documentos), instalado
+na §8.3. A consulta roda fora do laço, para que uma falha dela interrompa o script em vez de
+conferir zero arquivos, e a saída é diferente de zero quando há ausente ou divergente.
 
 ```bash
-sudo tee /usr/local/sbin/ps-conferir-documentos >/dev/null <<'SCRIPT'
-#!/usr/bin/env bash
-# Confere cada arquivo registrado no banco contra o arquivo em disco (SHA-256).
-set -euo pipefail
-RAIZ=/var/lib/processoseletivo/arquivos
-# Fora do laço, para que uma consulta que falhe interrompa o script em vez de conferir zero arquivos.
-linhas=$(runuser -u postgres -- psql -d processo_seletivo -At -v ON_ERROR_STOP=1 -c "
-  select 'inscricao', content_hash, arquivo from inscricoes_documentosubmetido
-  union all
-  select 'convocacao', content_hash, arquivo from convocacao_apresentacaodedocumento where arquivo <> ''
-  union all
-  select 'cpf-evidencia', sha256, arquivo from coincidencias_evidenciadeidentificacao
-  union all
-  select 'cpf-consulta', sha256, comprovante from coincidencias_consultacadastral where comprovante <> ''
-  union all
-  select 'video', v.sha256, v.arquivo from verificacao_video v
-   where not exists (select 1 from verificacao_eliminacao_do_video e where e.video_id = v.id)")
-[ -n "$linhas" ] || { echo "arquivos: 0 — o banco não cita nenhum"; exit 0; }
-total=0; ausentes=0; divergentes=0
-while IFS='|' read -r origem hash caminho; do
-  total=$((total + 1)); f="$RAIZ/$caminho"
-  if [ ! -f "$f" ]; then echo "AUSENTE $origem $caminho"; ausentes=$((ausentes + 1)); continue; fi
-  [ "$(sha256sum "$f" | cut -d' ' -f1)" = "$hash" ] || { echo "DIVERGENTE $origem $caminho"; divergentes=$((divergentes + 1)); }
-done <<<"$linhas"
-echo "arquivos: $total · ausentes: $ausentes · divergentes: $divergentes"
-[ "$ausentes" -eq 0 ] && [ "$divergentes" -eq 0 ]
-SCRIPT
-sudo chmod 0750 /usr/local/sbin/ps-conferir-documentos
-sudo ps-conferir-documentos
+sudo ps-conferir-documentos        # arquivos: N · ausentes: 0 · divergentes: 0
 ```
 
 Um `AUSENTE` é perda real: investigue antes de abrir o sistema. A exceção é `inscricao` em
@@ -2435,6 +2410,29 @@ echo "$(date --iso-8601=seconds) restauração de teste · snapshot <ID> · dura
 ```
 
 A duração medida é o **RTO real**. Registre-a no checklist de go-live.
+
+**O ensaio de restauração se registra também para a aplicação**, com o
+[`ps-registrar-restauracao`](../implantacao/sbin/ps-registrar-restauracao). **No servidor de
+produção, e não na VM do ensaio**: é em produção que a aplicação lê.
+
+```bash
+# NO SERVIDOR DE PRODUÇÃO, depois de um ensaio que terminou bem:
+sudo ps-registrar-restauracao "restauração em VM descartável, snapshot <ID>, <MIN> min, conferência de documentos sem divergência"
+sudo cat /var/lib/processoseletivo/evidencias/restauracao     # obtida_em · responsavel · registrada_por · resumo
+```
+
+- **O resumo é uma frase de até 200 caracteres**, sem segredo e sem dado pessoal: ele aparece na
+  tela do diagnóstico.
+- **Quem registrou fica no arquivo, e não vai à tela**: é o login do `sudo`, e serve à
+  infraestrutura.
+- **O instante gravado é o do registro**, e não o do ensaio. Registre no mesmo dia.
+- **Só registre ensaio que terminou bem.** A evidência não tem campo de resultado: um ensaio que
+  falhou vai para o `restauracoes.log`, acima, e não para cá.
+- **O diagnóstico avisa quando o último registro passa de 180 dias.** O ensaio trimestral (§18.4)
+  o mantém em dia.
+
+O `restauracoes.log` continua sendo o histórico, permanente e com todos os ensaios; a evidência
+guarda só o último.
 
 ---
 
@@ -2564,9 +2562,36 @@ importância de definir a retenção dele.
 
 | Camada | O que cobre | Por quê |
 |---|---|---|
-| **Externa** (obrigatória): monitor institucional (Zabbix, Nagios…) ou serviço de uptime, de **fora** da VM | `https://<DOMINIO>/health` a cada 1–5 min; validade do certificado | uma VM parada não avisa que parou |
-| **Local**: `ps-verificar` a cada 5 min, com alerta por e-mail | serviços, readiness, disco, memória, carga, certificado, idade do backup, NTP | é o que só se vê de dentro |
-| **Aplicação** | `/readiness` (banco e migrations), journal | já existem (`shared/api/operacional.py`) |
+| **Externa** (obrigatória): monitor institucional (Zabbix, Nagios…) ou serviço de uptime, de **fora** da VM | `https://<DOMINIO>/health` a cada 1–5 min; validade do certificado; e, depois da primeira verificação, `https://<DOMINIO>/diagnostico` | uma VM parada não avisa que parou, e um correio parado não envia o próprio alerta |
+| **Local**: `ps-verificar` a cada 5 min, com alerta por e-mail | serviços, readiness, disco, memória, carga, certificado, idade do backup, NTP, e o diagnóstico do ambiente | é o que só se vê de dentro |
+| **Aplicação** | `/readiness` (banco e migrations), `/diagnostico` (o veredito da última verificação), journal | `shared/api/operacional.py`, e o diagnóstico do ambiente (`222`) |
+
+**O monitor externo consulta dois endereços, e eles respondem a perguntas diferentes.**
+
+- **`/health` é disponibilidade**: a aplicação responde. É o endereço do primeiro dia.
+- **`/diagnostico` é o veredito** da última verificação que o `ps-verificar` executou: 200 quando
+  é "pronto" ou "pronto com ressalvas", 503 quando é "comprometido" ou "não comprovado". O corpo
+  traz só o veredito e a idade dele em segundos, sem o nome do que falhou: quem quer saber roda
+  `sudo ps-manage diagnosticar_ambiente`. O endereço só lê o resultado gravado, e uma consulta não
+  executa verificação nenhuma. No nginx ele é restrito à origem do monitoramento, como o
+  `/readiness` (§14.4).
+
+**É por esse caminho que o correio fora do ar chega à operação sem depender do correio.** O alerta
+local (§21.2) sai pelo SMTP da própria aplicação, e não sai quando é o SMTP que parou. O veredito
+"comprometido" vira 503 no `/diagnostico`, e quem avisa é o monitor, pelo canal dele.
+
+**O silêncio também alerta.** Se o `ps-verificar` parar, o resultado envelhece: com mais de 15
+minutos, o `/diagnostico` responde 503. O mesmo acontece numa janela de manutenção (§22.3b) que
+passe de 15 minutos — nela o `/health` também responde 503, e o monitor já está avisado.
+
+**Aponte o monitor para o `/diagnostico` só depois que ele responder 200** (§17.1). Num servidor
+recém-implantado ele responde 503 até existirem a primeira verificação e as evidências, de
+propósito.
+
+**O que o monitor prova, e o que não prova.** O `ps-verificar` grava a última consulta do monitor
+que acha no registro de acesso do nginx (§21.3), e o diagnóstico a mostra. Isso prova que o monitor
+**consultou**, e não que ele **alertaria**: teste o alerta do monitor pelo menos uma vez, parando
+a aplicação numa janela combinada.
 
 O `/metrics` existe, mas não serve para isso hoje: exige autenticação da API (fechada, I-1), e os
 contadores são por processo e zeram no restart.
@@ -2577,193 +2602,120 @@ Usa o SMTP da própria aplicação, sem instalar MTA:
 
 ```bash
 printf 'ALERTA_PARA=<EMAIL_ALERTA>\n' | sudo tee /etc/processoseletivo/alerta.env && sudo chmod 0600 /etc/processoseletivo/alerta.env
-sudo tee /usr/local/sbin/ps-alerta >/dev/null <<'SCRIPT'
-#!/usr/bin/env bash
-# Chamado por OnFailure=ps-alerta@%n: envia as últimas linhas da unidade que falhou.
-set -euo pipefail
-UNIDADE="${1:?unidade}"
-PS_ALERTA_PARA=$(. /etc/processoseletivo/alerta.env; echo "$ALERTA_PARA")
-PS_ALERTA_ASSUNTO="[processoseletivo] falha em $UNIDADE ($(hostname))"
-PS_ALERTA_CORPO=$(journalctl -u "$UNIDADE" -n 40 --no-pager -o short-iso)
-export PS_ALERTA_PARA PS_ALERTA_ASSUNTO PS_ALERTA_CORPO
-exec /usr/local/sbin/ps-manage shell --no-imports -c "import os; from django.core.mail import send_mail; send_mail(os.environ['PS_ALERTA_ASSUNTO'], os.environ['PS_ALERTA_CORPO'], None, os.environ['PS_ALERTA_PARA'].split(','))"
-SCRIPT
-sudo chmod 0750 /usr/local/sbin/ps-alerta
-sudo tee /etc/systemd/system/ps-alerta@.service >/dev/null <<'UNIT'
-[Unit]
-Description=Processo Seletivo — alerta de falha em %i
-[Service]
-Type=oneshot
-ExecStart=/usr/local/sbin/ps-alerta %i
-UNIT
 ```
 
-Se o SMTP estiver fora do ar, o alerta também falha. É mais uma razão para a camada externa.
+O script é [`implantacao/sbin/ps-alerta`](../implantacao/sbin/ps-alerta), e a unidade,
+[`ps-alerta@.service`](../implantacao/systemd/ps-alerta@.service), os dois instalados na §8.3. As
+outras unidades o chamam por `OnFailure=ps-alerta@%n.service`, e ele envia a `ALERTA_PARA` as
+últimas 40 linhas do journal da unidade que falhou.
+
+Se o SMTP estiver fora do ar, o alerta também falha. É a razão de o monitor externo consultar o
+`/diagnostico` (§21.1): esse aviso não passa pelo correio.
 
 ### 21.3 Verificação local
 
+O script é [`implantacao/sbin/ps-verificar`](../implantacao/sbin/ps-verificar), e as unidades,
+[`ps-verificar.service`](../implantacao/systemd/ps-verificar.service) e
+[`ps-verificar.timer`](../implantacao/systemd/ps-verificar.timer), a cada 5 minutos, os três
+instalados na §8.3. Ele sai com 1, listando os problemas, quando algo precisa de atenção, e a
+unidade aciona o `ps-alerta`. **Na janela de manutenção (§22.3b) ele não verifica nada**: o 503 é
+esperado.
+
+**O que ele confere por conta própria**, e é o que só se vê de dentro do servidor:
+
+- os três serviços ativos; o `/readiness` pelo loopback; o `/health` pelo domínio;
+- os quatro pontos de montagem, e o disco abaixo de 80%;
+- memória disponível de pelo menos 10%, e a carga média;
+- o certificado em uso, com pelo menos 21 dias de validade;
+- o último backup concluído há no máximo 26 horas;
+- o relógio sincronizado.
+
+**O que ele grava para a aplicação ler** (`222`), no diretório das evidências (§10.2), por meio do
+[`ps-gravar-evidencia`](../implantacao/sbin/ps-gravar-evidencia):
+
+| Evidência | De onde vem | Quando não grava |
+|---|---|---|
+| `certificado` | a data de expiração do certificado em uso, lida com `openssl` | quando não consegue ler o certificado. A evidência anterior vale por uma hora |
+| `verificacao-externa` | a última consulta de `IP_MONITORAMENTO` ao `/health` ou ao `/diagnostico`, no registro de acesso do nginx (o atual e o da rotação anterior) | sem `IP_MONITORAMENTO` no `evidencias.env`, ou sem consulta achada. A evidência anterior envelhece, e é a aplicação que diz que o monitor parou |
+
+As outras duas evidências têm outro autor: a do backup, o `ps-backup` (§18.4); a do ensaio de
+restauração, o `ps-registrar-restauracao` (§19.5).
+
+**E então ele executa o diagnóstico do ambiente**, `ps-manage diagnosticar_ambiente --origem rotina`,
+depois das evidências, que o diagnóstico lê. É esta chamada que executa a verificação contínua e alimenta o
+`/diagnostico`: **não há temporizador próprio para ela**, porque dois disputariam a vez. O alerta
+segue o código de saída:
+
+| Código | Veredito | Alerta |
+|---|---|---|
+| `0` | pronto, ou pronto com ressalvas | não |
+| `1` | não comprovado | só quando persiste por mais de 24 horas |
+| `2` | comprometido | na hora |
+| `3` | não executou: banco fora do ar, ou outra verificação em curso | só na segunda execução seguida |
+
+- **O `1` espera 24 horas** porque, no primeiro dia, tudo o que depende de histórico está "não
+  verificado". Um e-mail a cada cinco minutos por isso ensinaria a operação a ignorá-lo.
+- **O `3` espera a repetição** porque um só pode ser a verificação completa que alguém pediu na
+  mesma hora.
+- **Um `1` ou um `2` sem veredito na saída conta como `3`**: é o comando que morreu antes de
+  responder — uma release sem o comando, settings recusadas, um argumento que ele não aceita —, e
+  não um ambiente sem evidência nem comprometido.
+- **A memória entre execuções** fica em `/var/lib/processoseletivo/ps-verificar.estado`: o último
+  código e o instante do primeiro `1`, que volta a zero quando o veredito volta a `0`. Apagar o
+  arquivo recomeça a contagem.
+
 ```bash
-sudo tee /usr/local/sbin/ps-verificar >/dev/null <<'SCRIPT'
-#!/usr/bin/env bash
-# Sai com 1, listando os problemas, quando algo precisa de atenção.
-set -uo pipefail
-# Na janela de manutenção (§22.3b) o 503 é esperado: não alerta.
-[ -f /etc/nginx/processoseletivo.manutencao ] && { echo "em manutenção"; exit 0; }
-problemas=()
-DOMINIO=$(. /etc/processoseletivo/app.env; echo "${DJANGO_ALLOWED_HOSTS%%,*}")
-
-for s in processoseletivo nginx postgresql@18-main; do
-  systemctl is-active --quiet "$s" || problemas+=("serviço $s inativo")
-done
-curl -fsS -o /dev/null -m 10 -H "Host: $DOMINIO" -H 'X-Forwarded-Proto: https' http://127.0.0.1:8000/readiness \
-  || problemas+=("readiness falhou (banco, migration pendente ou volume dos documentos)")
-curl -fsS -o /dev/null -m 10 "https://$DOMINIO/health" || problemas+=("https://$DOMINIO/health falhou")
-
-for m in / /var/lib/postgresql /var/lib/processoseletivo /var/backups/processoseletivo; do
-  mountpoint -q "$m" || problemas+=("$m não está montado")
-  uso=$(df --output=pcent "$m" | tail -1 | tr -dc 0-9)
-  [ "$uso" -lt 80 ] || problemas+=("disco de $m em ${uso}%")
-done
-disp=$(awk '/MemAvailable/ {print $2}' /proc/meminfo); total=$(awk '/MemTotal/ {print $2}' /proc/meminfo)
-[ $((disp * 100 / total)) -ge 10 ] || problemas+=("memória disponível abaixo de 10%")
-carga=$(cut -d' ' -f2 /proc/loadavg | cut -d. -f1)
-[ "$carga" -lt $(( $(nproc) * 2 )) ] || problemas+=("carga média de 5 min em $carga")
-
-fim=$(echo | openssl s_client -connect "$DOMINIO:443" -servername "$DOMINIO" 2>/dev/null | openssl x509 -noout -enddate 2>/dev/null | cut -d= -f2)
-if [ -n "$fim" ]; then
-  dias=$(( ($(date -d "$fim" +%s) - $(date +%s)) / 86400 ))
-  [ "$dias" -ge 21 ] || problemas+=("certificado vence em $dias dias")
-else problemas+=("não foi possível ler o certificado"); fi
-
-if [ -f /var/backups/processoseletivo/ultimo-sucesso ]; then
-  horas=$(( ($(date +%s) - $(date -d "$(cat /var/backups/processoseletivo/ultimo-sucesso)" +%s)) / 3600 ))
-  [ "$horas" -le 26 ] || problemas+=("último backup concluído há ${horas}h")
-else problemas+=("nenhum backup concluído registrado"); fi
-
-[ "$(timedatectl show -p NTPSynchronized --value)" = yes ] || problemas+=("relógio não sincronizado")
-
-if [ ${#problemas[@]} -gt 0 ]; then printf 'PROBLEMA: %s\n' "${problemas[@]}"; exit 1; fi
-echo ok
-SCRIPT
-sudo chmod 0750 /usr/local/sbin/ps-verificar
-sudo tee /etc/systemd/system/ps-verificar.service >/dev/null <<'UNIT'
-[Unit]
-Description=Processo Seletivo — verificação local
-OnFailure=ps-alerta@%n.service
-[Service]
-Type=oneshot
-ExecStart=/usr/local/sbin/ps-verificar
-UNIT
-sudo tee /etc/systemd/system/ps-verificar.timer >/dev/null <<'UNIT'
-[Unit]
-Description=Verificação local a cada 5 minutos
-[Timer]
-OnCalendar=*:0/5
-[Install]
-WantedBy=timers.target
-UNIT
+sudo ps-verificar; echo "código de saída: $?"               # "ok" e 0, ou as linhas PROBLEMA e 1
+sudo cat /var/lib/processoseletivo/evidencias/certificado   # obtida_em · responsavel · valida_ate
+sudo cat /var/lib/processoseletivo/ps-verificar.estado      # ultimo_codigo= · nao_comprovado_desde=
 ```
 
 Um problema persistente gera um e-mail a cada 5 minutos, de propósito, até ser tratado.
 
 ### 21.4 Manutenção periódica
 
-**[paliativo para o gap I-5]** Sessões expiradas e desafios de acesso terminais (que guardam
-e-mails) não têm rotina no projeto. O terceiro comando apaga as reservas de tentativa de entrada pelo
-LDAP, que pedem limpeza **diária** (`ativacao-do-sso-institucional.md`):
+As unidades estão em [`implantacao/systemd/`](../implantacao/systemd/), instaladas na §8.3. Todas
+têm `OnFailure=ps-alerta@%n.service`.
+
+| Unidade | Quando | O que executa |
+|---|---|---|
+| `ps-verificar` | a cada 5 minutos | a verificação local e o diagnóstico do ambiente (§21.3) |
+| `ps-limpeza` | diária, às 03:30 | `ps-manage limpar_registros_expirados --banco processo_seletivo` |
+| `ps-ceps` | mensal, no dia 1, às 04:00 | `ps-manage --migracao carregar_ceps … --se-mudou`, e depois `ps-manage situacao_dos_ceps` |
+| `ps-avisos` | a cada minuto | `ps-manage despachar_avisos` (§16.4) |
+| `ps-ifes-ads` | a cada minuto | `ps-manage enviar_eventos_ao_ifes_ads` |
+
+**A limpeza é um comando só** (`222`), o `limpar_registros_expirados`. Ele apaga as sessões
+expiradas, os desafios de acesso terminais, que guardam e-mails, as reservas de tentativa de
+entrada pelo LDAP, que pedem limpeza **diária** (`ativacao-do-sso-institucional.md`), e as
+execuções do próprio diagnóstico com mais de 90 dias. Eram três `ExecStart` encadeados na unidade,
+e a falha do primeiro impedia os outros dois. No comando, a falha de uma parte não impede as
+outras; a saída diz qual falhou, e o comando sai com erro, para o alerta tocar. É o paliativo do gap
+I-5: sessões e desafios não têm outra rotina no projeto.
+
+**A base de CEP alerta** (`222`). É o job mensal do runbook: o `.zip` novo é posto no lugar por quem
+o baixa do storage institucional, e o `--se-mudou` não faz nada quando o arquivo é o mesmo. Quem
+repõe o arquivo ainda está a definir pela instituição (`doc/runbook-base-de-cep.md`, §2). Depois da
+carga, a unidade roda `situacao_dos_ceps`, que sai com 1 quando a base está ausente, tem mais de 60
+dias ou a última carga falhou — e **agora isso faz a unidade falhar e aciona o alerta**. Antes, um
+prefixo `-` na linha fazia o systemd ignorar o código de saída, e a base envelhecia em silêncio. O
+alerta sai uma vez por mês, na execução do job.
+
+**Os avisos aos candidatos** (`066`, §16.4): o despacho envia desde a primeira execução, porque
+`AVISOS_AOS_CANDIDATOS` vem ligada por padrão.
+
+**Os eventos de conversão ao ifes-ads** (`210`): a unidade pode ser ligada já. Com
+`INTEGRACAO_IFES_ADS` ausente, cada execução sai com 0 sem enviar nada nem gravar nada.
 
 ```bash
-sudo tee /etc/systemd/system/ps-limpeza.service >/dev/null <<'UNIT'
-[Unit]
-Description=Processo Seletivo — sessões expiradas, desafios terminais e reservas de entrada
-OnFailure=ps-alerta@%n.service
-[Service]
-Type=oneshot
-ExecStart=/usr/local/sbin/ps-manage clearsessions
-ExecStart=/usr/local/sbin/ps-manage shell --no-imports -c "from processo_seletivo.identidade.application.desafio import limpar_terminais; print('desafios removidos:', limpar_terminais())"
-ExecStart=/usr/local/sbin/ps-manage limpar_reservas_de_entrada --banco processo_seletivo
-UNIT
-sudo tee /etc/systemd/system/ps-limpeza.timer >/dev/null <<'UNIT'
-[Unit]
-Description=Limpeza diária
-[Timer]
-OnCalendar=*-*-* 03:30:00
-Persistent=true
-[Install]
-WantedBy=timers.target
-UNIT
-
-# Base de CEP: o job mensal do runbook. O .zip novo é posto no lugar por quem o baixa do storage
-# institucional; o --se-mudou não faz nada quando o arquivo é o mesmo. Quem repõe o arquivo ainda
-# está a definir pela instituição (doc/runbook-base-de-cep.md, §2): sem reposição, o job roda em dia
-# e a base envelhece até o alerta de 60 dias de situacao_dos_ceps.
-sudo tee /etc/systemd/system/ps-ceps.service >/dev/null <<'UNIT'
-[Unit]
-Description=Processo Seletivo — atualização da base de CEP
-OnFailure=ps-alerta@%n.service
-[Service]
-Type=oneshot
-ExecStart=/usr/local/sbin/ps-manage --migracao carregar_ceps /var/lib/processoseletivo/ceps/banco-ceps.zip --se-mudou
-ExecStartPost=-/usr/local/sbin/ps-manage situacao_dos_ceps
-UNIT
-sudo tee /etc/systemd/system/ps-ceps.timer >/dev/null <<'UNIT'
-[Unit]
-Description=Atualização mensal da base de CEP
-[Timer]
-OnCalendar=*-*-01 04:00:00
-Persistent=true
-[Install]
-WantedBy=timers.target
-UNIT
-
-# Avisos aos candidatos (066, §16.4): o despacho, a cada minuto. Instale junto com o resto; ele envia
-# desde a primeira execução, porque AVISOS_AOS_CANDIDATOS vem ligada por padrão.
-sudo tee /etc/systemd/system/ps-avisos.service >/dev/null <<'UNIT'
-[Unit]
-Description=Processo Seletivo — despacho dos avisos aos candidatos
-OnFailure=ps-alerta@%n.service
-[Service]
-Type=oneshot
-ExecStart=/usr/local/sbin/ps-manage despachar_avisos
-UNIT
-sudo tee /etc/systemd/system/ps-avisos.timer >/dev/null <<'UNIT'
-[Unit]
-Description=Despacho dos avisos aos candidatos, a cada minuto
-[Timer]
-OnCalendar=*-*-* *:*:00
-AccuracySec=5s
-[Install]
-WantedBy=timers.target
-UNIT
-
-# Eventos de conversão ao ifes-ads (210): o envio, a cada minuto. Pode ser instalado já: com
-# INTEGRACAO_IFES_ADS ausente, cada execução sai com 0 sem enviar nada nem gravar nada.
-sudo tee /etc/systemd/system/ps-ifes-ads.service >/dev/null <<'UNIT'
-[Unit]
-Description=Processo Seletivo — envio dos eventos de conversão ao ifes-ads
-OnFailure=ps-alerta@%n.service
-[Service]
-Type=oneshot
-ExecStart=/usr/local/sbin/ps-manage enviar_eventos_ao_ifes_ads
-UNIT
-sudo tee /etc/systemd/system/ps-ifes-ads.timer >/dev/null <<'UNIT'
-[Unit]
-Description=Envio dos eventos de conversão ao ifes-ads, a cada minuto
-[Timer]
-OnCalendar=*-*-* *:*:00
-AccuracySec=5s
-[Install]
-WantedBy=timers.target
-UNIT
-
-sudo systemctl daemon-reload
 sudo systemctl enable --now ps-verificar.timer ps-limpeza.timer ps-avisos.timer ps-ifes-ads.timer
 sudo systemctl enable --now ps-ceps.timer          # só se a base de CEP for usada (§11.3)
 ```
 
-`limpar_terminais` apaga, por estado e não por idade, só desafio consumido, expirado ou esgotado, e
-preserva a reconciliação pendente (`identidade/application/desafio.py:369-394`). Não há comando
-equivalente para documentos e rascunhos antigos: o descarte deles depende da política (B-2).
+A limpeza dos desafios apaga, por estado e não por idade, só desafio consumido, expirado ou
+esgotado, e preserva a reconciliação pendente (`limpar_terminais`,
+`identidade/application/desafio.py:369-394`). Não há comando equivalente para documentos e
+rascunhos antigos: o descarte deles depende da política (B-2).
 
 **O `ps-ifes-ads` só alerta quando alguém precisa agir** (`210`, FR-11423): falha definitiva nova,
 relógio fora da janela de 5 minutos do ifes-ads, ou evento pendente há mais de 24 horas (este, uma
@@ -2788,7 +2740,9 @@ systemctl list-timers 'ps-*' certbot.timer        # todos com próxima execuçã
 sudo systemctl start ps-avisos.service;    journalctl -u ps-avisos -n 3 --no-pager      # "Despacho de avisos: ..."
 sudo systemctl start ps-ifes-ads.service;  journalctl -u ps-ifes-ads -n 3 --no-pager    # "…desligada: nada a enviar" até ligar
 sudo systemctl start ps-verificar.service; journalctl -u ps-verificar -n 3 --no-pager   # "ok"
-sudo systemctl start ps-limpeza.service;   journalctl -u ps-limpeza -n 5 --no-pager     # "desafios removidos: N"
+sudo systemctl start ps-limpeza.service;   journalctl -u ps-limpeza -n 3 --no-pager     # "Limpeza: removidos: …"
+# só com a base de CEP em uso: "success" com ela em dia; "exit-code", e um alerta, com ela ausente ou vencida
+sudo systemctl start ps-ceps.service;      systemctl show -p Result ps-ceps.service
 # teste do alerta: deve chegar um e-mail em <EMAIL_ALERTA>
 sudo systemctl start ps-alerta@teste.service
 ```
@@ -2851,6 +2805,8 @@ sudo rm /etc/nginx/processoseletivo.manutencao             # reabre
 
 ```bash
 tail -1 /var/lib/processoseletivo/implantacoes.log         # a linha "ativada" com o SHA novo
+sudo ps-manage diagnosticar_ambiente --completo            # a versão do cabeçalho é o SHA novo; o veredito, o de antes
+systemctl list-timers 'ps-*'                               # unidade nova da release? ligue-a (§8.3)
 # §17.1 completo, e a §17.2 itens 1–3
 journalctl -u processoseletivo --since "15 min ago" -p warning --no-pager
 # Limpeza: manter as 5 releases mais recentes. Nunca apague a ativa nem a imediatamente anterior.
@@ -2874,6 +2830,14 @@ segundo é voltar o banco a um instante anterior, e **perde tudo o que foi escri
 cat /var/lib/processoseletivo/implantacoes.log | tail -5            # a coluna "anterior="
 sudo ps-ativar /opt/processoseletivo/releases/<release-anterior>
 ```
+
+O `ps-ativar` reinstala os scripts e as unidades **da release a que se volta** (§8.3). **Se ela foi
+construída antes da `222`**, não traz a pasta `implantacao/`: o `ps-ativar` avisa, e os scripts e as
+unidades continuam os da release nova. A limpeza e a verificação local passam então a chamar
+comandos que o código antigo não tem, e as duas alertam: a limpeza, uma vez por dia, e o
+`ps-verificar`, a cada 5 minutos, pelo diagnóstico que não existe. Pare o `ps-limpeza.timer`
+(`sudo systemctl stop ps-limpeza.timer`) enquanto durar o rollback. O alerta do `ps-verificar` é o
+custo de voltar para antes da `222`, e mais uma razão para corrigir para frente (§23.3).
 
 ### 23.2 Código e banco — migration aplicada, janela ainda fechada
 
@@ -3215,8 +3179,9 @@ O tutorial foi confrontado com o repositório, pergunta a pergunta.
    o proxy e o SMTP, externo, são tudo o que o código usa (§2). As tarefas periódicas que o projeto
    pede e não agenda — CEP mensal (runbook), limpeza de sessões e desafios — viraram timers (§21.4).
 2. **Algum serviço mencionado não existe?** Não. Não há Redis, fila, Celery nem worker. O nginx, o
-   gunicorn, o restic e os timers são **recomendações**, marcadas como tal, e nenhum está no
-   repositório.
+   gunicorn, o restic e os timers são **recomendações**, marcadas como tal. Os scripts e as
+   unidades dos timers estão no repositório, em `implantacao/`, desde a `222`; a configuração do
+   nginx e a do gunicorn, não.
 3. **Todas as variáveis obrigatórias foram configuradas?** Sim. As barreiras de
    `production.py` estão cobertas pela §10. O ensaio de 29/09 subiu com o conjunto daquela data, anterior
    ao LDAP. A
@@ -3257,9 +3222,29 @@ O tutorial foi confrontado com o repositório, pergunta a pergunta.
     O resto tem comando e resultado esperado.
 
 **O que não pôde ser ensaiado**, por falta de uma VM Ubuntu nesta sessão: nginx, certbot, ufw,
-systemd, timesyncd, restic e os scripts `ps-*` inteiros. Os oito scripts `ps-*` foram extraídos deste
-documento e passaram em `bash -n` e no `shellcheck -S warning` sem aviso. O primeiro deploy numa VM real deve seguir este documento **com os "Como verificar"**, e
-corrigi-lo onde divergir.
+systemd, timesyncd, restic e os scripts `ps-*` inteiros.
+
+**Os scripts e as unidades estão versionados em `implantacao/` desde a `222` (24/12/2026), e
+continuam nunca ensaiados numa VM.** Os oito scripts `ps-*` e as catorze unidades que este documento
+trazia foram extraídos dele sem mudança. Este parágrafo registrava que os oito, ainda como blocos de
+texto, tinham passado em `bash -n` e no `shellcheck -S warning` sem aviso. Sobre essa base a `222`
+mudou cinco coisas, e **nenhuma delas rodou num servidor**:
+
+- o `ps-construir` leva `implantacao/` para a release, e o `ps-ativar` instala os scripts e as
+  unidades da release que ativa;
+- o `ps-backup` e o `ps-verificar` gravam as evidências que o diagnóstico do ambiente lê, por meio
+  de dois scripts novos, o `ps-gravar-evidencia` e o `ps-registrar-restauracao`;
+- o `ps-verificar` executa o diagnóstico do ambiente e alerta pelo código de saída;
+- a unidade da base de CEP deixou de ignorar o código de saída, e a de limpeza passou a um comando;
+- a retenção remota do `ps-backup` se desliga por variável, e não mais apagando linhas do script.
+
+O que se confere a cada mudança é a sintaxe (`bash -n`, na suíte), as referências de um arquivo a
+outro, o que os dois scripts novos gravam num diretório temporário, e o `shellcheck -S warning`, no
+CI. Isso não substitui o ensaio: é o sexto critério do parecer de 24/12/2026, no Apêndice B. A
+configuração do nginx e a do gunicorn continuam só aqui, criadas à mão na VM.
+
+O primeiro deploy numa VM real deve seguir este documento **com os "Como verificar"**, e corrigi-lo
+— e à pasta `implantacao/`, no mesmo PR — onde divergir.
 
 ---
 
@@ -3282,13 +3267,14 @@ sudo apt install -y git curl ca-certificates nginx certbot restic dnsutils build
 sudo apt install -y postgresql-common && sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh && sudo apt install -y postgresql-18
 # uv (checksum) + Python: §7.3
 sudo env UV_PYTHON_INSTALL_DIR=/opt/processoseletivo/python uv python install 3.13
-# Código: deploy key + mirror (§8.2); scripts ps-* (§8.3)
+# Código: deploy key + mirror (§8.2)
 sudo git clone --mirror git@github-processoseletivo:<REPOSITORIO>.git /opt/processoseletivo/repo.git
+# Scripts ps-* e unidades, de implantacao/ no espelho (§8.3) → ls -l /usr/local/sbin/ps-*
 R=$(sudo ps-construir <SHA> | tail -1)
 # Banco: conf.d + pg_hba (§9.1)
 sudo -u postgres createdb --encoding=UTF8 --locale=pt_BR.UTF-8 --template=template0 processo_seletivo
 sudo -u postgres psql -c 'REVOKE CONNECT ON DATABASE processo_seletivo FROM PUBLIC;'
-# Segredos: app.env + migracao.env (§10.2) → COFRE
+# Segredos: app.env + migracao.env (§10.2) → COFRE · diretório das evidências + evidencias.env (§10.2)
 sudo ps-manage --release "$R" check --deploy                 # só W005 e W021
 sudo ps-migrar "$R"                                          # 0 de 97 … 97 de 97 · Unidades: 1 semeadas
 # Serviço: gunicorn.conf.py + unit (§12)
@@ -3298,7 +3284,9 @@ sudo systemctl daemon-reload && sudo systemctl enable processoseletivo && sudo p
 sudo ps-manage sendtestemail <CAIXA_DE_TESTE>
 # Backup (§18) → sudo systemctl start ps-backup.service → restic snapshots
 # Monitoramento e limpeza (§21) → systemctl list-timers 'ps-*'
-# Smoke test (§17.1) · restauração testada em VM descartável (§19) · GO-LIVE (Apêndice B)
+# Smoke test (§17.1) · restauração testada em VM descartável (§19) → sudo ps-registrar-restauracao "<resumo>"
+sudo ps-manage diagnosticar_ambiente --completo              # veredito "pronto" → monitor externo em /diagnostico (§21.1)
+# GO-LIVE (Apêndice B)
 ```
 
 ### Atualização
@@ -3319,7 +3307,7 @@ sudo ps-migrar "$R"
 sudo ps-ativar "$R"
 curl -s -o /dev/null -w '%{http_code}\n' -H 'Host: <DOMINIO>' -H 'X-Forwarded-Proto: https' http://127.0.0.1:8000/selecoes/   # 200
 sudo rm /etc/nginx/processoseletivo.manutencao
-# depois: §17.1 · tail -1 /var/lib/processoseletivo/implantacoes.log
+# depois: §17.1 · tail -1 /var/lib/processoseletivo/implantacoes.log · sudo ps-manage diagnosticar_ambiente --completo
 ```
 
 ### Rollback
@@ -3336,6 +3324,7 @@ systemctl status processoseletivo nginx postgresql@18-main --no-pager
 journalctl -u processoseletivo -n 100 --no-pager
 curl -s -H 'Host: <DOMINIO>' -H 'X-Forwarded-Proto: https' http://127.0.0.1:8000/readiness
 sudo ps-verificar
+sudo ps-manage diagnosticar_ambiente                 # o veredito, e o que fazer em cada verificação
 tail -50 /var/log/nginx/processoseletivo.error.log
 df -h; free -m
 ```
@@ -3352,6 +3341,29 @@ PRECONDIÇÕES DE PROJETO (sem elas, NÃO há go-live)
 [ ] B-1 resolvido: LDAP autorizado em produção; verificar_ldap_institucional sem falha
 [ ] B-2 resolvido: política de retenção e descarte aprovada pelo encarregado de dados
 [ ] Carga medida em homologação com carga_publica.py (p95 ≤ 2 s) — resultado: ________
+
+CRITÉRIOS DO PARECER DE 24/12/2026 (os sete, cada um com a evidência; sem eles, NÃO há go-live)
+[ ] 1. Ensaio completo em homologação com a MESMA release (o SHA acima) — data: ______ por: ________
+[ ] 2. Infraestrutura real validada: esta VM, este domínio e certificado, este correio, este
+       diretório institucional e este destino de backup — e não os de homologação
+[ ] 3. Restauração de backup testada (§19) e registrada com ps-registrar-restauracao
+       — data: ______ RTO: ______ min
+[ ] 4. Comunicações validadas: código de acesso, aviso ao candidato e alerta da operação
+       recebidos em caixas da equipe; o monitor externo alertou num teste combinado
+[ ] 5. Limites validados com os setores: de envio (AVISOS_LIMITE_POR_MINUTO contra o teto da
+       conta de correio, §16.4) e de exportação (EXPORTACAO_DE_FORMALIZACAO_LIMITE_MB, §15.4)
+[ ] 6. Scripts e unidades de implantacao/ ensaiados em ambiente adequado, uma VM como a de
+       produção: instalação, ps-construir, ps-migrar, ps-ativar, ps-backup, ps-verificar e
+       cada temporizador — VM: ____________ data: ______ divergências corrigidas no manual
+[ ] 7. Responsáveis pelas evidências definidos, por setor ou função, e gravados no
+       evidencias.env (§10.2): backup e restauração ____________ certificado ____________
+       monitoramento ____________ quem assina o ensaio do item 1 ____________
+[ ] Saída de `sudo ps-manage diagnosticar_ambiente --completo` ANEXADA a este checklist
+       — veredito: ______________ ; a versão impressa na saída confere com o SHA acima
+[ ] Mensagem de teste enviada pela página "Diagnóstico do ambiente" (§17.1)
+       — aceita em ____/____ ; recebimento informado: ______________
+[ ] Ampliação do papel Administrador institucional AUTORIZADA antes do deploy (§17.1)
+       — por: ______________ em ____/____ ; pessoas com o papel: ______________
 
 INFRAESTRUTURA
 [ ] DNS de <DOMINIO> aponta para <IP_DO_SERVIDOR> (A/AAAA)
@@ -3383,7 +3395,7 @@ SEGURANÇA
 [ ] HSTS decidido (subdomínios/preload) e registrado
 [ ] PostgreSQL só em localhost; pg_hba com 3 regras; papéis sem superusuário
 [ ] Runtime sem DELETE em auditoria_registroauditoria
-[ ] /readiness e /metrics = 403 de fora
+[ ] /readiness, /diagnostico e /metrics = 403 de fora
 [ ] Documentos: diretório 0700; www-data sem leitura; nenhuma URL pública
 [ ] Segredos 0600 root, fora do Git, fora do histórico
 [ ] DJANGO_SECRET_KEY, senha do restic e SMTP NO COFRE (conferido por 2ª pessoa)
@@ -3393,6 +3405,8 @@ DADOS
 [ ] Backup completo realizado hoje (ultimo-sucesso) e visível em restic snapshots
 [ ] Cópia fora da VM confirmada (e append-only, se disponível)
 [ ] Restauração testada em VM descartável — data: ______ RTO: ______ min
+[ ] Evidências em /var/lib/processoseletivo/evidencias: backup, restauracao, certificado e
+    verificacao-externa presentes; o diretório é 750 root:processoseletivo
 [ ] ps-conferir-documentos sem AUSENTE/DIVERGENTE na restauração
 [ ] Frequência de 4 h agendada para o período de inscrições
 
@@ -3410,6 +3424,7 @@ OPERAÇÃO
 [ ] Logs acessíveis: journalctl -u processoseletivo; nginx; postgresql
 [ ] Retenção de logs definida com o encarregado: ______ dias
 [ ] Monitoramento externo de /health e do certificado, alertando a: ____________
+[ ] Monitoramento externo de /diagnostico, apontado DEPOIS de ele responder 200 (§21.1)
 [ ] ps-verificar ativo; alerta de teste recebido
 [ ] Timers ativos: ps-backup, ps-verificar, ps-limpeza, (ps-ceps), certbot
 [ ] Procedimento de atualização e de rollback lido pela equipe (§22, §23)

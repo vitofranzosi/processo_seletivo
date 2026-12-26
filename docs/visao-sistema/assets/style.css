@@ -109,6 +109,14 @@ body {
 }
 
 .marca { display: block; text-decoration: none; color: inherit; margin-bottom: 1.1rem; }
+/* a logo do GPS: a de fundo escuro acompanha o tema, pelas mesmas duas portas dos tokens */
+.marca img { display: block; height: 1.75rem; width: auto; margin-bottom: .7rem; }
+.marca .logo-escura, :root[data-tema="escuro"] .marca .logo-clara { display: none; }
+:root[data-tema="escuro"] .marca .logo-escura { display: block; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="claro"]) .marca .logo-clara { display: none; }
+  :root:not([data-tema="claro"]) .marca .logo-escura { display: block; }
+}
 .marca strong { display: block; font-size: .98rem; letter-spacing: -.01em; }
 .marca span { display: block; font-size: .76rem; color: var(--texto-tenue); }
 
