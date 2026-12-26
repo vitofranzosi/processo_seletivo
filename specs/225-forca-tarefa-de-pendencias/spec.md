@@ -81,6 +81,11 @@ T061 da `208`; a T039 da `214`; e:
 - **FR-12765**: As telas MUST continuar legíveis e operáveis no alto contraste do sistema operacional.
 - **FR-12766**: O vermelho da confirmação MUST significar uma coisa só: o ato retira, cancela ou encerra. O ato que faz o certame avançar confirma na cor comum, e continua dizendo o que não se desfaz.
 
+### Frente H — A verificação antes da análise (decisão 30, 26/12)
+
+- **FR-12767**: Quem uma Etapa restrita a Modalidades e eliminatória alcança MUST esperar o resultado dela para participar das Etapas seguintes, desde o começo, e não só depois do primeiro resultado. A Etapa que não pode habilitar continua sem reter ninguém.
+- **FR-12768**: Enquanto alguém da faixa espera essa verificação, a vaga reservada MUST NOT ir à ampla: o Centro não dá por feita a Etapa que o corte alimenta, nem oferece a apuração, e o comando recusa a apuração que cederia vaga, dizendo o que falta. A reversão declarada no Edital não muda em mais nada.
+
 ### Onda 2
 
 O incremento 2 da `179`; o MVP da `123`; e a segunda entrega da `155`, que foi feita e **não entrou**

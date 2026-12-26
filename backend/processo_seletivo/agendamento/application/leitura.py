@@ -130,9 +130,9 @@ def participacao(edital, etapa_id, *, exigir_periodo=False):
     aqui derrubava a distribuição, a configuração e o simulador até o fim das inscrições. O caso de
     CPF pendente continua recusando, como desde a `182`.
 
-    **Lista aberta** é a Etapa anterior sem Resultado — o mesmo fato que faz a prontidão não aplicar
-    ainda a exigência de habilitação (`_exige_habilitacao_da_anterior`), perguntado à mesma função
-    (`ha_resultado_em`), e não uma segunda leitura (T011, US1 cenário 7).
+    **Lista aberta** é a Etapa anterior sem Resultado, perguntado à mesma função que a prontidão usa
+    (`ha_resultado_em`), e não uma segunda leitura (T011, US1 cenário 7). Quem espera a verificação
+    da reserva já está fora da lista (225, FR-12767), e ainda entra nela: a lista continua aberta.
     """
     conteudo = conteudo_vigente(edital)
     vigentes = {UUID(str(etapa["id"])): etapa for etapa in conteudo.get("stages") or []}

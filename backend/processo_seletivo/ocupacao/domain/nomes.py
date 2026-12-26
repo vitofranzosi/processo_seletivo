@@ -156,6 +156,9 @@ ATO_INEXISTENTE = "ato_inexistente"
 # acima das efetivas. A emissão e a declaração a recusam antes de chegar à constraint.
 NAO_PREENCHIDAS_ALEM_DAS_VAGAS = "nao_preenchidas_alem_das_vagas"
 
+# A reversão que cederia a vaga reservada com gente da faixa à espera da verificação (FR-12768).
+CESSAO_ANTES_DA_VERIFICACAO = "cessao_antes_da_verificacao"
+
 # --- A sequência de convocação e o acréscimo do Perfil (184) -----------------------------------
 # As regras de fim da sequência (FR-8603): o que acontece quando as posições acabam. Declaradas, e
 # nunca escolhidas pelo sistema — o 140/2025 só diz o que faz porque a resposta institucional disse.

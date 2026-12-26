@@ -2692,6 +2692,13 @@ class _Leitor:
                 "resumo": resumo,
                 "estados": panorama.get("estados") or {},
                 "participantes": {str(i) for i in panorama.get("participantes") or ()},
+                # Só na Etapa que o corte alimenta, que é a que a apuração lê (225, FR-12768).
+                "aguardam": {
+                    str(i)
+                    for i in (
+                        panorama.get("aguardando_na_faixa") or () if eid in governadas else ()
+                    )
+                },
                 "publicacao": publicacao,
                 # O panorama foi lido: os participantes são os da Mesa (161, R-004).
                 "lida": bool(panorama),
@@ -2888,6 +2895,17 @@ class _Leitor:
             consolidadas=consolidadas,
             reavaliacoes=reavaliacoes,
         )
+        # **Quem a faixa chamou e a Etapa anterior ainda retém não é participante, e falta** (225,
+        # FR-12768). Sem isto, a Etapa parecia feita com todos os cotistas à espera da verificação,
+        # e a apuração oferecida em seguida passaria a vaga reservada deles para a ampla.
+        esperam = sum(1 for i in lida.get("aguardam") or () if self.perfil_de.get(i) == perfil_id)
+        if esperam and feita(celula):
+            return _c(
+                DEPOIS,
+                natureza=ETAPA,
+                razao=f"{_n(esperam, 'inscrição espera', 'inscrições esperam')} a Etapa anterior",
+                url=celula.url,
+            )
         # **Consolidada não é feita enquanto o resultado da Etapa não sai** (185, FR-8715): com
         # publicação própria, a fase só se conclui com a definitiva publicada.
         publicacao = lida.get("publicacao")

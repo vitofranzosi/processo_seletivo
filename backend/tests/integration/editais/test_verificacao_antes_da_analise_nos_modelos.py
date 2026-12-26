@@ -33,12 +33,14 @@ from processo_seletivo.convocacao.application.selectors import contexto_do_recor
 from processo_seletivo.editais.domain.validation import ETAPA_SEM_ATO_DEPENDENTE
 from processo_seletivo.editais.models.perfis import LinhaDoQuadroDeVagas, PerfilVaga
 from processo_seletivo.editais.referencia import catalogo
+from processo_seletivo.interface import andamento
 from processo_seletivo.ocupacao.application.emissao import emitir_apuracao
 from processo_seletivo.processos.models import Edital
 from processo_seletivo.resultados.application.consolidacao import consolidar
 from processo_seletivo.resultados.application.ocorrencia import registrar_ocorrencia
 from processo_seletivo.resultados.application.prontidao import participacao
 from processo_seletivo.resultados.models import ResultadoEtapa
+from processo_seletivo.shared.api.problems import DomainError
 from tests.conftest import ator_institucional
 from tests.fixtures.comissao import alocar_em, constituir, inscrever
 from tests.fixtures.mesa import distribuir_para
@@ -391,6 +393,66 @@ def test_a_verificacao_recebe_todos_os_inscritos_e_so_retem_a_analise_deles(cert
     participantes, _, aguardando = participacao(edital=c.edital, etapa_id=c.governada["id"])
     assert participantes == {i.id for i in (ampla, *ppi[:3])}
     assert aguardando == {i.id for i in ppi[3:]}
+
+
+@pytest.mark.parametrize("chave", MODELOS)
+def test_ninguem_e_analisado_nem_ocupa_a_reserva_antes_da_verificacao(certame, chave):
+    """FR-12767: a espera vale antes do primeiro resultado da verificação, e não só depois dele."""
+    c = certame(chave)
+    c.classificar()
+    c.cortar()
+    ampla, *ppi = c.inscricoes
+
+    assert c.analisar_quem_participa() == [ampla]
+    _, _, aguardando = participacao(edital=c.edital, etapa_id=c.governada["id"])
+    assert aguardando == {i.id for i in ppi}
+
+    c.avaliar(c.verificacao, dict.fromkeys(ppi, "FAVORAVEL"))
+    c.analisar_quem_participa()
+    c.apurar()
+    assert c.ocupadas("PPI") == QUADRO["PPI"]
+
+
+def _celula(certame, tipo, lista):
+    lido = andamento.do_edital(certame.edital, certame.presidente)
+    perfil = next(p for p in lido.perfis if p.perfil["id"] == certame.perfil["id"])
+    if tipo == andamento.ETAPA:
+        pontos = [p for p in perfil.pontos if p.etapa and p.etapa["id"] == certame.governada["id"]]
+    else:
+        pontos = [p for p in perfil.pontos if p.tipo == tipo]
+    (ponto,) = pontos
+    return ponto.celula(certame.listas.get(lista))
+
+
+@pytest.mark.parametrize("verificadas", (0, 1))
+def test_a_vaga_reservada_nao_vai_a_ampla_enquanto_alguem_espera_a_verificacao(
+    certame, verificadas
+):
+    """FR-12768: nem o Centro oferece a apuração, nem o comando a aceita se ela ceder a vaga.
+
+    No modelo por títulos, que reverte pelo saldo, apurar com cotista à espera cedia as duas vagas.
+    """
+    c = certame(TITULOS)
+    c.classificar()
+    c.cortar()
+    ppi = c.ordem("PPI")
+    if verificadas:
+        c.avaliar(c.verificacao, dict.fromkeys(ppi[:verificadas], "FAVORAVEL"))
+    c.analisar_quem_participa()
+
+    for lista in (None, "PPI"):
+        assert _celula(c, andamento.ETAPA, lista).situacao == andamento.DEPOIS
+        assert _celula(c, andamento.APURACAO, lista).situacao == andamento.DEPOIS
+    with pytest.raises(DomainError) as recusa:
+        c.apurar()
+    assert recusa.value.code == "cessao_antes_da_verificacao"
+
+    c.avaliar(c.verificacao, dict.fromkeys(ppi[verificadas:], "FAVORAVEL"))
+    c.analisar_quem_participa()
+    assert _celula(c, andamento.APURACAO, "PPI").situacao == andamento.PENDENTE
+    c.apurar("Depois da verificação.")
+    apuracao = c._contexto("PPI")["apuracao"]
+    assert (apuracao.efetivas, apuracao.ocupadas) == (2, 2)
 
 
 def _avisos(edital, chave, *, versao, monkeypatch, substituindo=False):

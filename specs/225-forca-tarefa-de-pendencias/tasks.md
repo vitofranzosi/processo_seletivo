@@ -78,6 +78,12 @@ indeferido e o ausente saem da reserva, ficam na ampla, e a vaga vai ao próximo
 da cota passarem pela verificação, está na limitação do modelo, no
 [registro](../../doc/revisao-de-dominio-dos-modelos-de-referencia/verificacao-antes-da-analise.md) e na decisão 28.
 
+## A verificação espera desde o começo (decisão 30)
+
+- **FR-12767**: a Etapa restrita e eliminatória retém quem ela alcança desde o começo.
+- **FR-12768**, achada ao testar a primeira: com cotista à espera, o Centro dava a análise por feita e oferecia "Apurar a ocupação"; no modelo
+  por títulos, a apuração passava as duas vagas da PPI para a ampla, sem volta. Já acontecia com a verificação feita em parte.
+
 ## Depois do merge
 
 - Novidades: a regra da casa pede os PRs já na `main`. Assuntos: Retificação que não para a avaliação; busca de campo; cronograma em ordem; avisar quem avalia; Revisão que avisa a Etapa sem efeito; comissão pelo e-mail; cenário do Requerimento.

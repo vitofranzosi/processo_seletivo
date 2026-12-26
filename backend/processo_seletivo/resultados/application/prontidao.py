@@ -11,8 +11,9 @@ consulta só, com a versão junto, e a comparação acontece em memória sobre e
 
 **A participação tem duas regras, e elas têm alcances diferentes** (D-003). A eliminação em
 qualquer Etapa anterior exclui sempre; a exigência de habilitação é da imediatamente anterior e só
-vale depois que ela produz Resultado, e só se ela puder habilitar (RC-112, decisão de 28/09). Fora
-disso, a Etapa seguinte conserva o conjunto da 012 — e é isso que impede esta feature de esvaziar
+vale depois que ela produz Resultado, e só se ela puder habilitar (RC-112, decisão de 28/09). A
+Etapa restrita e eliminatória exige desde o começo (225, FR-12767, decisão de 26/12). Fora disso, a
+Etapa seguinte conserva o conjunto da 012 — e é isso que impede esta feature de esvaziar
 permanentemente a Etapa seguinte de um Edital de leitura múltipla, que a V1 não consolida.
 """
 
@@ -636,7 +637,35 @@ def _exige_habilitacao_da_anterior(edital, imediata):
     identidade, anterior = imediata
     if impedimento_da_regra(anterior) is not None:
         return False
+    # **A Etapa restrita e eliminatória exige desde o começo** (225, FR-12767): é a verificação da
+    # reserva, e quem ela alcança espera por ela. Com o gate, quem fosse analisado antes do primeiro
+    # Resultado dela ocuparia a vaga reservada, e seria convocado, sem ninguém o ter verificado.
+    if efeito_do_desfecho.declara_efeito(anterior):
+        return True
     return ha_resultado_em(edital=edital, etapa_id=identidade)
+
+
+def esperam_a_verificacao(*, edital, etapa_id, lista_id, inscricoes, conteudo):
+    """Quem, entre `inscricoes`, a verificação da reserva ainda retém antes desta Etapa (FR-12768).
+
+    Vazio, sem consulta, onde nenhuma Etapa anterior é a verificação desta lista.
+    """
+    vigentes = {UUID(str(etapa["id"])): etapa for etapa in conteudo.get("stages") or []}
+    verificam = any(
+        efeito_do_desfecho.declara_efeito(anterior)
+        and str(lista_id) in alcance_da_etapa.modalidades_alcancadas(conteudo, anterior)
+        for _, anterior in etapas_anteriores(vigentes, etapa_id)
+    )
+    if not verificam:
+        return set()
+    _, _, aguardando, _, _, _ = participacao_detalhada(
+        edital=edital,
+        etapa_id=etapa_id,
+        vigentes=vigentes,
+        conteudo=conteudo,
+        exigir_periodo=False,
+    )
+    return aguardando & set(inscricoes)
 
 
 def restringir_a_participantes(
@@ -864,6 +893,9 @@ def panorama_da_etapa(*, edital, etapa, etapas_vigentes=None, conteudo=None, exi
         "reavaliacoes": reavaliacoes,
         "eliminadas": eliminadas,
         "aguardando": aguardando,
+        # Os que a faixa já chamou e a Etapa anterior ainda retém: enquanto houver um, a Etapa que o
+        # corte alimenta não acabou, ainda que todo participante de hoje esteja consolidado.
+        "aguardando_na_faixa": aguardando - fora,
         "resultados": resultados,
         "elegiveis": elegiveis,
         "bloqueio_da_etapa": bloqueio,

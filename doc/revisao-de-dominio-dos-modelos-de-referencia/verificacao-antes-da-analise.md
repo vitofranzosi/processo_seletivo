@@ -44,8 +44,10 @@ Conferido no GPS, no modelo por sorteio, com 30 inscritos PPI para 2 vagas e 15 
 - **A comissão pode verificar só parte.** Quem não foi verificado espera, e não ocupa vaga; os outros seguem para a análise, a ocupação e a
   convocação. Espera também quem está no corte da **ampla** e se inscreveu como PPI ou PcD: ele precisa ser verificado para ter o documento
   analisado.
-- **A espera começa com o primeiro resultado da verificação.** Antes dele, a análise documental recebe todo o corte, inclusive quem ainda não
-  foi verificado.
+- **A espera vale desde o começo** (decisão 30 da `225`, 26/12). A análise documental só recebe o cotista depois do resultado dele na
+  verificação, haja ou não o primeiro; quem não é cotista segue sem esperar.
+- **A vaga reservada não vai à ampla enquanto alguém do corte espera a verificação.** O Centro só oferece a apuração das vagas depois, e o
+  comando recusa a que cederia vaga. No modelo por títulos, que reverte pelo saldo, apurar cedo passava as vagas da cota para a ampla.
 - **Verificando só parte, três coisas ficam para trás:**
   - o Centro do Edital continua pedindo para distribuir e avisar os que faltam, até o fim, e, passado o período, para registrar a ausência
     deles. **Não registre**: a ausência os tira da lista reservada;

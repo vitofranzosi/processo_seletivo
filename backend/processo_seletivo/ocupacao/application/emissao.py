@@ -309,6 +309,10 @@ def _apurar(*, actor, edital, perfil, marco, lista, motivo, now, movimento_admit
         # **Nada é gravado**: a apuração que moveria vaga não nasce por este caminho. Quem a pediu
         # sem movimento recebe `None`, e a emissão com o movimento continua sendo o ato da tela.
         return None, None
+    if cede and etapa is not None:
+        _recusar_cessao_antes_da_verificacao(
+            edital=edital, etapa=etapa, lista=lista, faixa=progrediram, conteudo=versao.content
+        )
     identidade_do_movimento = uuid4() if cede else None
     if cede:
         efetivas -= cede
@@ -377,6 +381,33 @@ def _apurar(*, actor, edital, perfil, marco, lista, motivo, now, movimento_admit
         else None
     )
     return apuracao, movimento
+
+
+def _recusar_cessao_antes_da_verificacao(*, edital, etapa, lista, faixa, conteudo):
+    """A vaga reservada não vai à ampla enquanto alguém da faixa espera a verificação (FR-12768).
+
+    A cessão não tem volta, e quem a verificação ainda não ouviu não é vaga não preenchida: a conta
+    a veria vazia só porque a comissão ainda não chegou lá. Fora disso a reversão é a declarada.
+    """
+    from processo_seletivo.resultados.application.prontidao import esperam_a_verificacao
+
+    esperam = len(
+        esperam_a_verificacao(
+            edital=edital, etapa_id=etapa, lista_id=lista, inscricoes=faixa, conteudo=conteudo
+        )
+    )
+    if esperam:
+        quem = (
+            "1 inscrição desta lista ainda espera"
+            if esperam == 1
+            else f"{esperam} inscrições desta lista ainda esperam"
+        )
+        raise DomainError(
+            nomes.CESSAO_ANTES_DA_VERIFICACAO,
+            f"{quem} a verificação. Apurar agora passaria vaga reservada para a ampla "
+            "concorrência. Registre primeiro o resultado, ou a ausência, na Etapa de verificação.",
+            409,
+        )
 
 
 def conferir_limite(*, efetivas, ocupadas, nao_preenchidas):

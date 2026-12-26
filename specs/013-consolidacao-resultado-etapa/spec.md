@@ -524,7 +524,9 @@ comissão; consultar o Resultado e reproduzir total, consequência, fonte normat
   anterior. Enquanto ela não possuir nenhum Resultado, ou se a regra publicada a impedir de
   consolidar (D-003, Regra 2), a Etapa posterior DEVE conservar o conjunto da 012 — todas as
   inscrições submetidas — menos as excluídas por FR-003. *Emendado em 28/09 pela decisão do usuário
-  sobre o RC-112 (`doc/decisao-rc112-portao-da-habilitacao.md`).*
+  sobre o RC-112 (`doc/decisao-rc112-portao-da-habilitacao.md`).* *Emendado em 26/12/2026 por decisão do
+  usuário (FR-12767 da `225`): a Etapa restrita a Modalidades e eliminatória, que é a verificação da
+  reserva, retém quem ela alcança desde o começo, sem esperar o primeiro Resultado.*
 - **FR-005**: Inscrição excluída por FR-003 ou por FR-004 NÃO DEVE ser distribuível, contabilizada
   como participante, listada na Mesa, acessível na inscrição de trabalho, alcançável na entrega de
   documento nem oferecida pela navegação de próxima pendente.
