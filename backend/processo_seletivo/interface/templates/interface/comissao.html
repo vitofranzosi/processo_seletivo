@@ -140,9 +140,9 @@ que não há membros (`FR-1788`); o estado vazio leva à inclusão, logo abaixo.
 
 <section aria-labelledby="adicionar-titulo" class="adicionar">
   <h2 id="adicionar-titulo">Adicionar membro</h2>
-  <p class="aviso"><strong>O identificador não é verificado pelo sistema.</strong> Não existe
-    diretório institucional integrado: o que for digitado aqui é gravado como está, e é ele — e
-    não o nome — que dá acesso à pessoa. Confira antes de confirmar.</p>
+  <p class="aviso">É o identificador — e não o nome — que dá acesso à pessoa. A conferência diz se ele
+    é de alguém que já entrou no GPS com a conta institucional. Quem ainda não entrou pode ser
+    incluído, e o texto é gravado como está.</p>
   <form method="post">
     {% csrf_token %}
     <input type="hidden" name="acao" value="incluir">
@@ -152,7 +152,8 @@ que não há membros (`FR-1788`); o estado vazio leva à inclusão, logo abaixo.
         <span class="obrigatorio" aria-hidden="true">*</span></label>
       <input id="identity_subject" name="identity_subject" type="text" required aria-required="true"
              aria-describedby="ajuda-subject">
-      <span class="ajuda" id="ajuda-subject">É a chave da pessoa no provedor de identidade.</span>
+      <span class="ajuda" id="ajuda-subject">O e-mail institucional da pessoa, ou o identificador
+        com que ela entra.</span>
     </p>
     <p class="campo">
       <label for="display_label">Nome para exibição</label>
@@ -184,7 +185,7 @@ que não há membros (`FR-1788`); o estado vazio leva à inclusão, logo abaixo.
       <label for="lista">Identificadores institucionais</label>
       <textarea id="lista" name="lista" rows="6" aria-describedby="ajuda-lista"
                 placeholder="joao.souza, João Souza&#10;ana.costa"></textarea>
-      <span class="ajuda" id="ajuda-lista">Nenhum deles é verificado pelo sistema.</span>
+      <span class="ajuda" id="ajuda-lista">A conferência diz quais são de pessoa conhecida.</span>
     </p>
     <p class="campo">
       <label for="funcao-lote">Função de todos</label>

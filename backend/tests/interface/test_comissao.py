@@ -1,11 +1,15 @@
 """T028, T028a e T060 — a tela da Comissão: conferência antes de gravar, e rótulos distinguíveis."""
 
+import html
+import re
+
 import pytest
 from django.urls import reverse
 
 from processo_seletivo.comissoes.models import MembroComissao
 from tests.interface.conftest import identificar
 from tests.interface.folha import folha_da_pagina
+from tests.seguranca.apoio import pessoa
 
 pytestmark = [pytest.mark.django_db, pytest.mark.integration]
 
@@ -23,13 +27,93 @@ def test_a_tela_lista_a_composicao(client, seletor_ligado, processo_a, comissao_
     assert "Presidente" in corpo
 
 
-def test_a_tela_avisa_que_o_identificador_nao_e_verificado(client, seletor_ligado, processo_a):
-    """FR-020: sem diretório, a interface não pode fingir que confere."""
+def test_a_tela_diz_o_que_a_conferencia_confere(client, seletor_ligado, processo_a):
+    """225, FR-12764: há registro de quem já entrou, e o texto que o negava saiu."""
     identificar(client, "carlos", ["gestor"])
 
     corpo = client.get(url(processo_a)).content.decode()
 
-    assert "não é verificado pelo sistema" in corpo
+    assert "não é verificado" not in corpo and "diretório" not in corpo
+    assert "já entrou no GPS com a conta institucional" in corpo
+
+
+@pytest.mark.parametrize("digitado", ["Ana.Costa@ifes.edu.br", "prov-ana"])
+def test_quem_ja_entrou_e_dito_pelo_nome_e_incluido_pelo_identificador_que_da_acesso(
+    client, seletor_ligado, processo_a, digitado
+):
+    """Gravado o e-mail, a pessoa constaria da comissão e nunca chegaria à Etapa dela."""
+    ana = pessoa("prov-ana", nome="Ana Costa", email="ana.costa@ifes.edu.br")
+    identificar(client, "carlos", ["gestor"])
+
+    corpo = client.post(
+        url(processo_a),
+        {"acao": "incluir", "identity_subject": digitado, "funcao": "MEMBRO"},
+    ).content.decode()
+
+    assert "Sim: Ana Costa" in corpo and digitado in corpo
+    assert f'name="identity_subject" value="{ana.username}"' in corpo
+    assert "peça que entre uma vez" not in corpo
+
+
+def test_quem_nao_e_conhecido_continua_podendo_ser_incluido(client, seletor_ligado, processo_a):
+    identificar(client, "carlos", ["gestor"])
+
+    corpo = client.post(
+        url(processo_a),
+        {"acao": "incluir", "identity_subject": "joao.silva", "funcao": "MEMBRO"},
+    ).content.decode()
+
+    assert "peça que entre uma vez" in corpo
+    assert 'name="identity_subject" value="joao.silva"' in corpo and "Confirmar inclusão" in corpo
+
+
+def test_o_texto_que_serve_a_duas_pessoas_nao_e_de_nenhuma(client, seletor_ligado, processo_a):
+    """E-mail repetido não escolhe por quem inclui."""
+    pessoa("prov-1", nome="Ana Um", email="setor@ifes.edu.br")
+    pessoa("prov-2", nome="Ana Dois", email="setor@ifes.edu.br")
+    identificar(client, "carlos", ["gestor"])
+
+    corpo = client.post(
+        url(processo_a),
+        {"acao": "incluir", "identity_subject": "setor@ifes.edu.br", "funcao": "MEMBRO"},
+    ).content.decode()
+
+    assert "Ana Um" not in corpo and "Ana Dois" not in corpo
+    assert 'value="setor@ifes.edu.br"' in corpo
+
+
+def test_a_lista_confere_cada_um_e_grava_o_que_conferiu(client, seletor_ligado, processo_a):
+    ana = pessoa("prov-ana", nome="Ana Costa", email="ana.costa@ifes.edu.br")
+    identificar(client, "carlos", ["gestor"])
+
+    corpo = client.post(
+        url(processo_a),
+        {
+            "acao": "incluir_lote",
+            "lista": "ana.costa@ifes.edu.br, Ana C.\njoao.silva",
+            "funcao": "MEMBRO",
+        },
+    ).content.decode()
+
+    assert "Ana Costa" in corpo and "1 identificador não é de quem já entrou" in " ".join(
+        corpo.split()
+    )
+    lista = re.search(r'name="lista" value="([^"]*)"', corpo).group(1)
+    client.post(
+        url(processo_a),
+        {
+            "acao": "incluir_lote",
+            "confirmado": "1",
+            "lista": html.unescape(lista),
+            "funcao": "MEMBRO",
+            "chave_idempotencia": _chave(corpo),
+        },
+    )
+    assert set(
+        MembroComissao.objects.filter(processo=processo_a).values_list(
+            "identity_subject", "display_label"
+        )
+    ) == {(ana.username, "Ana C."), ("joao.silva", "")}
 
 
 def test_o_primeiro_envio_nao_grava_e_devolve_a_conferencia(client, seletor_ligado, processo_a):

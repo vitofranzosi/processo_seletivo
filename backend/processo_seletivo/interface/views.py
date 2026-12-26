@@ -301,6 +301,7 @@ from processo_seletivo.resultados.application import ocorrencia as ocorrencia_ap
 from processo_seletivo.resultados.application import prontidao as prontidao_013
 from processo_seletivo.resultados.application import selectors as resultado_selectors
 from processo_seletivo.resultados.domain import deliberacao as deliberacao_da_etapa
+from processo_seletivo.seguranca.application.acessos import nome_legivel, pessoas_conhecidas
 from processo_seletivo.seguranca.application.authorization import (
     base_de_permissao,
     frase_do_aviso,
@@ -7250,12 +7251,21 @@ def comissao(request, processo_id):
             if acao == "incluir":
                 # FR-022: o primeiro envio não grava — devolve a conferência do identificador.
                 if not request.POST.get("confirmado"):
+                    # Quem já entrou com a conta institucional é incluído pelo identificador que o
+                    # acesso confere, e não pelo e-mail digitado (225, FR-12764).
+                    digitado = dados["identity_subject"]
+                    pessoa = pessoas_conhecidas([digitado]).get(digitado)
                     return render(
                         request,
                         "interface/comissao_confirmar.html",
                         {
                             "processo": processo,
-                            "membro": dados,
+                            "membro": {
+                                **dados,
+                                "digitado": digitado,
+                                "identity_subject": pessoa.username if pessoa else digitado,
+                                "conhecida": nome_legivel(pessoa) if pessoa else "",
+                            },
                             "chave_idempotencia": chave,
                         },
                     )
@@ -7280,6 +7290,10 @@ def comissao(request, processo_id):
                             422,
                         )
                     ja = {m.identity_subject for m in comissao_selectors.membros(processo)}
+                    conhecidas = pessoas_conhecidas([texto for texto, _ in lote["entradas"]])
+                    pessoas = [
+                        (texto, rotulo, conhecidas.get(texto)) for texto, rotulo in lote["entradas"]
+                    ]
                     return render(
                         request,
                         "interface/comissao_confirmar.html",
@@ -7287,14 +7301,21 @@ def comissao(request, processo_id):
                             "processo": processo,
                             "lote": [
                                 {
-                                    "identity_subject": subject,
+                                    "identity_subject": texto,
                                     "display_label": rotulo,
-                                    "ja_integra": subject in ja,
+                                    "conhecida": nome_legivel(pessoa) if pessoa else "",
+                                    "ja_integra": (pessoa.username if pessoa else texto) in ja,
                                 }
-                                for subject, rotulo in lote["entradas"]
+                                for texto, rotulo, pessoa in pessoas
                             ],
+                            "desconhecidas": sum(1 for *_, pessoa in pessoas if pessoa is None),
                             "funcao": lote["funcao"],
-                            "lista": lote["lista"],
+                            # O que se confirma é o que se conferiu: a lista volta com o
+                            # identificador de cada pessoa conhecida, e não se resolve de novo.
+                            "lista": "\n".join(
+                                f"{pessoa.username if pessoa else texto},{rotulo}"
+                                for texto, rotulo, pessoa in pessoas
+                            ),
                             "chave_idempotencia": chave,
                         },
                     )
