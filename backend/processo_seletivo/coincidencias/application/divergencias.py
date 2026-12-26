@@ -37,7 +37,7 @@ _ORDEM = {
 def publicacoes_das_inscricoes(
     edital, *, instante=None, substituidas=None, incluir_sem_itens=False
 ):
-    """Publicações históricas cuja assinatura pede correção/sucessora."""
+    """Publicações históricas cuja participação pede correção/sucessora."""
     atual = aferir(edital_id=edital.pk, instante=instante or timezone.now())
     consulta = PublicacaoDasInscricoes.objects.filter(edital=edital)
     if substituidas is not None:
@@ -47,12 +47,33 @@ def publicacoes_das_inscricoes(
             # precisa ficar detectável porque a assinatura prova a divergência.
             alcance |= Q(itens__isnull=True)
         consulta = consulta.filter(alcance).distinct()
-    return list(
+    candidatas = (
         consulta.filter(sucessoras__isnull=True)
         .exclude(assinatura_da_participacao="")
         .exclude(assinatura_da_participacao=atual.assinatura)
         .order_by("publicado_em", "id")
     )
+    return [publicacao for publicacao in candidatas if not _mesma_participacao(publicacao, atual)]
+
+
+def _mesma_participacao(publicacao, atual):
+    """A assinatura mudou, mas a participação é a mesma? (225, FR-12730)
+
+    **A assinatura leva a versão do Edital, e toda Retificação cria uma.** Sozinha, ela fazia uma
+    prorrogação de cronograma exigir a republicação das inscrições e parar as Etapas. O que o ato
+    guarda basta para responder sem ela: quem estava nele e sob quais decisões. Os efeitos não se
+    comparam à parte porque saem só das decisões, que não mudam; a norma que os afeta (o teto por
+    candidato, FR-8454) devolve o caso à pendência, e por isso pendência é divergência.
+
+    A situação do item não serve: a relação de recebidas não diz quem foi substituído (FR-8455), e o
+    resultado que o item cita muda por recurso, que tem caminho próprio.
+    """
+    if atual.casos_pendentes:
+        return False
+    if set(publicacao.decisoes_de_cpf) != {str(item) for item in atual.decisoes_aplicadas}:
+        return False
+    publicadas = publicacao.itens.values_list("inscricao_id", flat=True)
+    return set(publicadas) == set(atual.inscricoes_do_recorte)
 
 
 def ha_ato_divergente(edital, *, instante=None):
