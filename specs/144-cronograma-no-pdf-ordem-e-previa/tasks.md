@@ -72,33 +72,33 @@ verde. Caminhos de código relativos a `backend/processo_seletivo/`; de teste, a
 
 ## Phase 3: Incremento B — User Story 2, ordenar por início (P2)
 
-- [ ] T018 [US2] O botão e a região viva em `compor_cronograma.html`, na linha da contagem, só quando
+- [x] T018 [US2] O botão e a região viva em `compor_cronograma.html`, na linha da contagem, só quando
   editável; a regra em `compor-cronograma.css` (FR-5120, UX-392)
-- [ ] T019 [US2] `ordemPorInicio` e a montagem em `cronograma.js`: reanexar na ordem nova, contar os
+- [x] T019 [US2] `ordemPorInicio` e a montagem em `cronograma.js`: reanexar na ordem nova, contar os
   que mudaram, anunciar, manter o foco, desabilitar com menos de dois (FR-5121 a FR-5125, D-005)
-- [ ] T020 [US2] `javascript/cronograma.test.js`: crescente; empate estável; vazio e incompleto ao fim
+- [x] T020 [US2] `javascript/cronograma.test.js`: crescente; empate estável; vazio e incompleto ao fim
   sem campo alterado; já em ordem; um só; valor com segundos; os campos de `order` renumerados pelo
   `ordenacao.js`; nada reordena ao editar data (FR-5121 a FR-5126, SC-1583)
-- [ ] T021 [US2] `interface/test_cronograma_visibilidade.py`: a sequência enviada depois de ordenar é
+- [x] T021 [US2] `interface/test_cronograma_visibilidade.py`: a sequência enviada depois de ordenar é
   gravada, e identidade, vínculo de Etapa, designação e visibilidade sobrevivem à gravação e à
   recarga (FR-5126, SC-1583, SC-1584)
-- [ ] T029 [US2] Mover não é acrescentar: `assistente.js` passa a ignorar, no foco, o nó acrescentado
+- [x] T029 [US2] Mover não é acrescentar: `assistente.js` passa a ignorar, no foco, o nó acrescentado
   que também saiu na mesma entrega do observador; caso no navegador, em
   `navegador/test_jornada_do_cronograma.py`, que lê o foco **depois** do observador (aguardando a
   microtarefa) — ordenar e cada seta deixam o foco no botão; acrescentar continua focando o primeiro
   campo da linha nova; remover continua devolvendo o foco (FR-5125, FR-5127, D-010)
 
-**Checkpoint B**: PR do incremento B.
+**Checkpoint B**: entregue com o C, na força-tarefa da `225` (26/12/2026).
 
 ## Phase 4: Incremento C — User Story 3, a prévia (P2)
 
-- [ ] T022 [US3] A seção da prévia em `compor_cronograma.html`, antes de `#eventos`, com `hidden`
+- [x] T022 [US3] A seção da prévia em `compor_cronograma.html`, antes de `#eventos`, com `hidden`
   (FR-5130, FR-5135, FR-5136)
-- [ ] T023 [US3] `resumo` e `desenhar` em `cronograma.js`; os gatilhos — `input`, `change`, mutação da
+- [x] T023 [US3] `resumo` e `desenhar` em `cronograma.js`; os gatilhos — `input`, `change`, mutação da
   lista, alternância e ordenação (FR-5130 a FR-5134)
-- [ ] T024 [US3] A tabela compacta e o empilhamento a 375 px em `compor-cronograma.css` (UX-393,
+- [x] T024 [US3] A tabela compacta e o empilhamento a 375 px em `compor-cronograma.css` (UX-393,
   UX-394)
-- [ ] T025 [US3] `javascript/cronograma.test.js`: os seis gestos; cabeçalho e concordância; vazio;
+- [x] T025 [US3] `javascript/cronograma.test.js`: os seis gestos; cabeçalho e concordância; vazio;
   todos ocultos; sem data de início; somente leitura; sem pedido ao servidor (FR-5130 a FR-5135,
   SC-1585, SC-1587)
 
@@ -109,8 +109,13 @@ o merge. A verificação final inclui o grupo `navegador` com o Chromium (`uv sy
 navegador`, `uv run playwright install chromium`) — sem ele os casos de navegador pulam, e o foco e a
 jornada ficariam sem prova.
 
-- [ ] T026 `navegador/test_jornada_do_cronograma.py`: a jornada inteira da spec, a 1440 e a 375 px,
+- [x] T026 `navegador/test_jornada_do_cronograma.py`: a jornada inteira da spec, a 1440 e a 375 px,
   sem violação de CSP, conferindo o texto da prévia do PDF (SC-1590)
+> **O corte de T020 e T025** (26/12/2026): em `node` ficam só as regras puras — sequência, anúncio,
+> células, contagem e ressalva. O que é montagem (os gestos, a renumeração pelo `ordenacao.js`, o
+> `change`, o foco) está em `navegador/test_jornada_do_cronograma.py`: o shim de DOM não tem mutação
+> nem `append` em lista, e estendê-lo provaria o shim, e não a tela.
+
 - [ ] T027 O roteiro de [quickstart.md](quickstart.md) com capturas, e `verificacao.md` com o que foi
   medido
 - [ ] T028 `make lint check test-pg` com o grupo `navegador`; a contagem de migrations e o "N de M" do

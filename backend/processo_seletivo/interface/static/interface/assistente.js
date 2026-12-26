@@ -29,9 +29,13 @@
       alvo.querySelector("span").replaceChildren(forte, " " + palavra);
     }
 
-    function reposicionarFoco(registro) {
+    /* **Mover não é acrescentar** (144, D-010). A seta e a ordenação tiram a linha e a põem noutro
+       lugar, e os dois registros chegam na mesma entrega: o nó que entrou e também saiu não é linha
+       nova. Sem isto o foco saltava da seta para o primeiro campo da linha movida, e mover duas
+       posições pelo teclado exigia voltar ao botão entre um passo e outro. */
+    function reposicionarFoco(registro, sairam) {
       var inserida = [].find.call(registro.addedNodes, function (no) {
-        return no.nodeType === Node.ELEMENT_NODE;
+        return no.nodeType === Node.ELEMENT_NODE && !sairam.has(no);
       });
       if (inserida) {
         var campo = primeiroCampo(inserida);
@@ -50,7 +54,15 @@
 
     new MutationObserver(function (registros) {
       atualizar();
-      registros.forEach(reposicionarFoco);
+      var sairam = new Set();
+      registros.forEach(function (registro) {
+        [].forEach.call(registro.removedNodes, function (no) {
+          sairam.add(no);
+        });
+      });
+      registros.forEach(function (registro) {
+        reposicionarFoco(registro, sairam);
+      });
     }).observe(lista, { childList: true });
     atualizar();
   });

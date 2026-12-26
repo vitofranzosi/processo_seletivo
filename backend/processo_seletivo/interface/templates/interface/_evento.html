@@ -45,7 +45,7 @@
     <p class="campo curto">
       <label for="evento-{{ indice }}-type">Tipo <span class="obrigatorio" aria-hidden="true">*</span></label>
       <input type="text" id="evento-{{ indice }}-type" name="evento-{{ indice }}-type"
-             value="{{ evento.type|default:'' }}" required placeholder="ex.: Inscrições" aria-required="true">
+             value="{{ evento.type|default:'' }}" list="tipos-de-evento" required placeholder="ex.: Inscrições" aria-required="true">
     </p>
     <p class="campo largo">
       <label for="evento-{{ indice }}-description">Descrição <span class="obrigatorio" aria-hidden="true">*</span></label>

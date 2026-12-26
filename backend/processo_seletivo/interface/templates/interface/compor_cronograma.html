@@ -56,13 +56,51 @@
           Etapa, escolha outro Evento para o papel, ou declare Não; depois, remova-o aqui.</dd>
       </dl>
     {% passo_a_passo %}</details>
-    <p class="contadores" data-contador="#eventos" data-item=".evento" data-singular="Evento" data-plural="Eventos">
-      <span><strong>{{ eventos|length }}</strong> Evento{{ eventos|length|pluralize:"s" }}</span>
-    </p>
+    {% comment %}
+    A prévia, desenhada pelo `cronograma.js` a partir do formulário (144, D-006). Sai vazia e com
+    `hidden`: sem o script ela não acompanharia a digitação, e prévia parada mente. Não é região viva
+    (UX-394): anunciaria a cada tecla.
+    {% endcomment %}
+    <section class="previa-do-cronograma" aria-labelledby="previa-do-cronograma" data-previa-do-cronograma hidden>
+      <h3 id="previa-do-cronograma">O Cronograma em uma olhada</h3>
+      <p class="contagem" data-contagem></p>
+      <table>
+        <thead><tr><th scope="col">Evento</th><th scope="col">Início</th><th scope="col">Término</th><th scope="col">PDF</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="ressalva" data-ressalva hidden></p>
+    </section>
+    <div class="acima-dos-eventos">
+      <p class="contadores" data-contador="#eventos" data-item=".evento" data-singular="Evento" data-plural="Eventos">
+        <span><strong>{{ eventos|length }}</strong> Evento{{ eventos|length|pluralize:"s" }}</span>
+      </p>
+      {% if editavel %}
+      <button type="button" class="botao secundario" data-ordenar-por-inicio hidden>Ordenar por data de início&nbsp;<span aria-hidden="true">↑</span></button>
+      <p class="resultado-da-ordem" role="status" data-anuncio-da-ordem></p>
+      {% endif %}
+    </div>
     <div id="eventos" data-ordenavel>
       {% for evento in eventos %}{% include "interface/_evento.html" with indice=forloop.counter0 %}{% endfor %}
     </div>
     {% if editavel %}
+    {% comment %}
+    Sugestão, e não lista fechada (225, FR-12725): o tipo é texto livre, e o navegador aceita o que
+    não está aqui. São os tipos da biblioteca de modelos, da semente e dos Eventos que o GPS cria
+    pelas Etapas, na grafia de um Edital — e "Resultado preliminar" e "Resultado final" por extenso
+    porque é pelo nome que o relatório do Edital os reconhece. Uma lista por página, fora dos cartões.
+    {% endcomment %}
+    <datalist id="tipos-de-evento">
+      <option value="Publicação do Edital"></option>
+      <option value="Inscrições"></option>
+      <option value="Sorteio"></option>
+      <option value="Prova objetiva"></option>
+      <option value="Avaliação"></option>
+      <option value="Convocação para a verificação"></option>
+      <option value="Resultado preliminar"></option>
+      <option value="Período de recurso"></option>
+      <option value="Resultado final"></option>
+      <option value="Matrícula"></option>
+    </datalist>
     <button type="button" class="botao secundario"
             hx-get="{% url 'interface:fragmento-evento' %}"
             hx-target="#eventos" hx-swap="beforeend">Acrescentar Evento</button>
