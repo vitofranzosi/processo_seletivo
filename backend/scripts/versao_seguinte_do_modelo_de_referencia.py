@@ -99,8 +99,9 @@ def main():
     )
     for mudanca in mudancas:
         _aplicar(conteudo, mudanca)
-    if "documentRequirements" in conteudo:
-        conteudo["documentRequirements"].sort(key=lambda documento: documento["order"])
+    for colecao in ("documentRequirements", "schedule", "stages"):
+        if colecao in conteudo:
+            conteudo[colecao].sort(key=lambda item: item["order"])
     texto = json.dumps(arquivo, ensure_ascii=False, sort_keys=True, indent=2) + "\n"
     caminho.write_text(texto, encoding="utf-8")
     ancora = catalogo.do_pacote().modelo(opcoes.chave).ancora
