@@ -25,7 +25,9 @@ decide a vaga e o que a pessoa fizer dentro do prazo.
 {% endcomment %}
 
 {% if not convocacao %}
-{% if houve_convocacao_no_recorte %}
+{% if sem_novas_chamadas %}
+<p class="aviso" role="status">Você <strong>não foi chamado</strong>. {{ sem_novas_chamadas }}</p>
+{% elif houve_convocacao_no_recorte %}
 {% comment %}
 A segunda frase prometia chamada "quando uma vaga vagar" — consequência que nenhum ato declarou. A
 frase neutra é a mesma do acompanhamento, e vem da mesma constante (063, FR-1184, D-011).

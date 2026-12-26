@@ -69,17 +69,22 @@ que decide se vale continuar lendo, e precisa ser encontrada sem leitura.
   </p>
   {% comment %}
   **O documento que não contém tudo não se chama completo** (225, FR-12752). O PDF da última
-  Retificação traz a base dela e ela; uma outra em vigor pode ter ficado de fora. A página diz o que
-  o arquivo contém e leva aos que faltam. O conteúdo desta página já reúne todas.
+  Retificação traz a base dela e ela: uma outra em vigor pode ter ficado de fora, e uma que ainda não
+  vale pode já estar nele. A página diz as duas coisas. O conteúdo desta página é o que vigora.
   {% endcomment %}
   {% if documento_parcial %}
   <div class="documento-parcial">
-    <p>Este PDF contém o Edital de abertura{% for ato in documento_parcial.contem %}{% if forloop.last %} e {% else %}, {% endif %}a Retificação publicada em {{ ato.publicado_em|date:"d/m/Y" }} às {{ ato.publicado_em|date:"H\hi" }}{% endfor %}. Também em vigor, em documento próprio:</p>
+    <p>Este PDF contém o Edital de abertura{% for ato in documento_parcial.contem %}{% if forloop.last %} e {% else %}, {% endif %}a Retificação publicada em {{ ato.publicado_em|date:"d/m/Y" }} às {{ ato.publicado_em|date:"H\hi" }}{% endfor %}.{% if documento_parcial.faltam %} Também em vigor, em documento próprio:{% endif %}</p>
+    {% if documento_parcial.faltam %}
     <ul>
       {% for ato in documento_parcial.faltam %}
       <li><a href="{% url 'public-document' ato.documento_id %}">Retificação publicada em {{ ato.publicado_em|date:"d/m/Y" }} às {{ ato.publicado_em|date:"H\hi" }} (PDF)</a></li>
       {% endfor %}
     </ul>
+    {% endif %}
+    {% for ato in documento_parcial.antecipa %}
+    <p>Ele já traz também a Retificação publicada em {{ ato.publicado_em|date:"d/m/Y" }} às {{ ato.publicado_em|date:"H\hi" }}, que só vale a partir de {{ ato.vigente_desde|date:"d/m/Y" }} às {{ ato.vigente_desde|date:"H\hi" }}. Até lá, vale o que está nesta página.</p>
+    {% endfor %}
   </div>
   {% endif %}
 

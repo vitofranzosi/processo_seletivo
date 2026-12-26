@@ -139,6 +139,9 @@ NOVAS_CHAMADAS = "Novas chamadas, se houver, serão publicadas conforme o Edital
 NAO_ATENDIMENTO_PODE_SER_REGISTRADO = (
     "Se você não atender no prazo, a comissão poderá registrar o não atendimento desta convocação."
 )
+# **No lugar da primeira, com o Processo em estado final** (225, FR-12753): o GPS recusa toda
+# convocação dele (`ensure_processo_accepts_changes`), qualquer que seja a validade.
+SEM_NOVAS_CHAMADAS = "Este processo seletivo terminou, e não há mais novas chamadas."
 CONSEQUENCIAS = (NOVAS_CHAMADAS, NAO_ATENDIMENTO_PODE_SER_REGISTRADO)
 
 # **A consequência da ausência no passo da Etapa restrita** (171, FR-7304), que o Edital declara em
@@ -287,6 +290,7 @@ def situacao_da_inscricao(
     passos=(),
     desfecho_do_edital=None,
     validade=None,
+    processo_final=False,
     suspensao_das_inscricoes=None,
     renuncia=None,
 ):
@@ -295,6 +299,7 @@ def situacao_da_inscricao(
 
     `desfecho_do_edital` é o `Desfecho` da `047` que a view já leu para o Cronograma, ou `None`.
     Sem ele, nada aqui muda. `validade` é a `Leitura` da `187`, que só o Edital encerrado traz.
+    `processo_final` diz que o Processo foi encerrado ou cancelado, e nele nada mais se convoca.
     """
     # **O passo da Etapa restrita não é pendência num Edital que terminou.** "Falta um passo seu" e
     # "a comissão vai informar o dia" anunciam o que o cancelamento interrompeu, e o encerramento
@@ -322,6 +327,7 @@ def situacao_da_inscricao(
         ),
         desfecho_do_edital,
         validade,
+        processo_final,
     )
     return _nas_inscricoes_suspensas(
         situacao, inscricao, suspensao_das_inscricoes, desfecho_do_edital
@@ -386,6 +392,16 @@ def _linha_do_desfecho_do_edital(desfecho_do_edital, cancelado):
     return Linha(f"{frase} em {_data(desfecho_do_edital.em)}.")
 
 
+def _sem_novas_chamadas(situacao, linha):
+    """O suplente que não pode mais ser chamado: o rótulo fica, e a promessa sai."""
+    return replace(
+        situacao,
+        provisoria=False,
+        porque=(*situacao.porque, linha),
+        o_que_fazer=_acao_sem_futuro(situacao.o_que_fazer),
+    )
+
+
 def _aguardando_no_encerrado(situacao, desfecho_do_edital, validade):
     """O suplente do Edital encerrado: por que ainda aguarda, e até quando (225, FR-12753).
 
@@ -400,15 +416,12 @@ def _aguardando_no_encerrado(situacao, desfecho_do_edital, validade):
     linha = _linha_do_desfecho_do_edital(desfecho_do_edital, cancelado=False)
     condicao = validade.condicao if validade is not None else conta.NAO_ESTRUTURADA
     if condicao == conta.EXPIRADA:
-        linha = Linha(
-            f"{linha.texto} A validade deste processo seletivo terminou em "
-            f"{validade.situacao.termino:%d/%m/%Y}, e não há mais novas chamadas."
-        )
-        return replace(
+        return _sem_novas_chamadas(
             situacao,
-            provisoria=False,
-            porque=(*situacao.porque, linha),
-            o_que_fazer=_acao_sem_futuro(situacao.o_que_fazer),
+            Linha(
+                f"{linha.texto} A validade deste processo seletivo terminou em "
+                f"{validade.situacao.termino:%d/%m/%Y}, e não há mais novas chamadas."
+            ),
         )
     if condicao == conta.VIGENTE:
         linha = Linha(
@@ -446,7 +459,7 @@ def _acao_sem_futuro(acao):
     return replace(acao, principal=principal, consequencia="", canal="", reserva="")
 
 
-def _no_desfecho_do_edital(situacao, desfecho_do_edital, validade=None):
+def _no_desfecho_do_edital(situacao, desfecho_do_edital, validade=None, processo_final=False):
     """A situação de um Edital cancelado ou encerrado: o fato da pessoa fica, a promessa sai.
 
     Decisão do usuário de 16/12/2026, sobre o achado do acompanhamento que dizia *"O resultado será
@@ -468,6 +481,8 @@ def _no_desfecho_do_edital(situacao, desfecho_do_edital, validade=None):
     **Leitura, e sem consulta**: o desfecho chega pronto, o mesmo que a view já passa ao Cronograma.
     """
     if not _do_edital(desfecho_do_edital):
+        if processo_final and situacao.codigo == AGUARDANDO_CHAMADA:
+            return _sem_novas_chamadas(situacao, Linha(SEM_NOVAS_CHAMADAS))
         return situacao
     from processo_seletivo.processos.application.selectors import CANCELADO
 
@@ -478,6 +493,8 @@ def _no_desfecho_do_edital(situacao, desfecho_do_edital, validade=None):
             return situacao
         return replace(situacao, porque=(*situacao.porque, linha))
     if not cancelado and situacao.codigo == AGUARDANDO_CHAMADA:
+        if processo_final:
+            return _sem_novas_chamadas(situacao, Linha(f"{linha.texto} {SEM_NOVAS_CHAMADAS}"))
         return _aguardando_no_encerrado(situacao, desfecho_do_edital, validade)
     if not cancelado and situacao.codigo not in MUDAM_NO_ENCERRADO:
         return situacao
@@ -1269,6 +1286,7 @@ __all__ = [
     "CONSEQUENCIAS",
     "DESFECHOS",
     "NOVAS_CHAMADAS",
+    "SEM_NOVAS_CHAMADAS",
     "ROTULOS",
     "Acao",
     "Linha",

@@ -369,6 +369,21 @@ class TestSuplenteDoEncerrado:
             "seletivo. Validade: 1 ano a partir da publicação da homologação do resultado final."
         )
 
+    @pytest.mark.parametrize("inicio", [date(2026, 12, 10), None], ids=["vigente", "pendente"])
+    def test_com_o_processo_final_nenhum_ramo_promete_chamada(self, inicio):
+        resultado = self._suplente(lida(inicio), processo_final=True)
+        assert resultado.rotulo == "Aguardando chamada"
+        assert not resultado.provisoria
+        assert resultado.porque[-1].texto == f"{ENCERRADO_EM} {situacao.SEM_NOVAS_CHAMADAS}"
+        assert sem_promessa(resultado) == []
+        assert "ainda pode ser chamado" not in textos(resultado)
+
+    def test_o_processo_final_vale_tambem_sem_o_desfecho_do_edital(self):
+        """O acervo de antes da exigência dos Editais em estado final."""
+        resultado = calcular(inscricao=MESMA, cartoes=[cartao()], processo_final=True)
+        assert resultado.porque[-1].texto == situacao.SEM_NOVAS_CHAMADAS
+        assert sem_promessa(resultado) == []
+
     def test_sem_validade_estruturada_so_o_encerramento(self):
         assert self._suplente().porque[-1].texto == ENCERRADO_EM
 
