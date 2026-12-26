@@ -318,6 +318,7 @@ def _recusar_o_que_o_ato_acrescenta(edital, base, content, *, vigencia=None):
     _recusar_comprovacao_mudada_apos_resultado(edital, base, content)
     _recusar_criterio_que_a_composicao_recusaria(base, content)
     _recusar_modalidade_que_a_composicao_recusaria(base, content)
+    _recusar_valor_em_campo_sem_leitor(base, content)
 
 
 def _lista_de_grupos(conteudo):
@@ -404,6 +405,27 @@ def _recusar_comprovacao_mudada_apos_resultado(edital, base, content):
             "de ser, a Etapa em que o grupo se comprova.",
             422,
         )
+
+
+def _recusar_valor_em_campo_sem_leitor(base, content):
+    """O Perfil que o ato acrescenta não traz valor no campo que ninguém lê (227, FR-12925).
+
+    É a recusa da composição. O Perfil que já existia passa com o que publicou: o ato não toca nele.
+    """
+    from processo_seletivo.editais.domain.reaproveitamento import CAMPOS_SEM_TELA
+
+    antes = {str(perfil.get("id")) for perfil in base.get("profiles") or []}
+    for perfil in content.get("profiles") or []:
+        if str(perfil.get("id")) in antes:
+            continue
+        for campo in CAMPOS_SEM_TELA:
+            if perfil.get(campo):
+                raise DomainError(
+                    "added_entity_invalid",
+                    f"Perfil acrescentado '{perfil.get('code') or perfil.get('id')}': "
+                    f"o campo {campo} não recebe mais valor.",
+                    422,
+                )
 
 
 def _recusar_modalidade_que_a_composicao_recusaria(base, content):

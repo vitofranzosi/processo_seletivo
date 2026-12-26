@@ -3119,6 +3119,10 @@ def _marcos_na_redacao_1(
                     ordem = FORMA_DA_ORDEM.get(forma)
                     if ordem:
                         pares.append(["Ordem", ordem])
+                    # O grupo de prioridade é posterior a esta redação (204), mas a Retificação de
+                    # um Edital dela pode ligá-lo, e o documento tem de o dizer. Sem ele, nada sai.
+                    if prioridade := grupos.frase_da_ordem(marco):
+                        pares.append(["Prioridade", prioridade])
                     # **Aquela ordem não vem de nota** (032, FR-468). Imprimir "soma ponderada da
                     # Etapa…" sob um marco de sorteio era o documento afirmando um método falso — o
                     # `ACH-50` da auditoria de 16/09/2026, lido no papel que a candidata recebe.

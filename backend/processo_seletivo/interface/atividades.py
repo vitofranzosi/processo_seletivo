@@ -166,10 +166,10 @@ FORA_DO_EXPORTADOR = (
     " de cada Edital",
     "",
 )
-#: Para o Gestor, onde há presidência ativa (Q-MA-1).
+#: Para o Gestor, onde há presidência ativa (Q-MA-1; 227, FR-12900).
 COBERTURA_DO_GESTOR = (
-    "Onde há presidência ativa, a condução é dela; você pode agir pelo Centro de Controle de cada "
-    "Edital."
+    "Onde há presidência ativa, a condução é dela, e passa a você se o acesso dela for suspenso. "
+    "Você pode agir pelo Centro de Controle de cada Edital."
 )
 #: Sem linha em "Requerem sua ação" (FR-9838). A ressalva só a quem tem uma base cujo trabalho a
 #: página deixa de fora — nesta entrega, o Exportador de matrículas.

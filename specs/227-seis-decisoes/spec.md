@@ -2,7 +2,8 @@
 
 **Created**: 2026-12-26
 
-**Status**: Em implementação. Aprovadas pelo usuário em 26/12/2026 (*"Pode implementar as seis"*), pelas recomendações de
+**Status**: Implementadas cinco. **A do concurso que a Caixa não realizou (decisão 8) saiu da entrega** depois da revisão independente: ver a seção dela.
+Aprovadas pelo usuário em 26/12/2026 (*"Pode implementar as seis"*), pelas recomendações de
 [`decisoes-para-o-usuario.md`](../225-forca-tarefa-de-pendencias/decisoes-para-o-usuario.md), linhas 4, 7, 8, 10, 20 e 24.
 
 > **Uma spec só, de propósito**: são seis acertos pequenos, sem conceito novo. Faixa: **FR-12900** e **SC-6500**. A menor mudança que
@@ -19,10 +20,18 @@
 
 - **FR-12905**: Na Loteria Federal, a conferência do sorteio MUST avisar quando a data declarada cai em dia da semana sem extração, e quando o número do concurso não é o que se obtém contando as extrações regulares desde o último realizado. MUST ser aviso, e nunca recusa: a Caixa muda calendário em feriado. Sem resposta da Caixa, só o dia da semana se confere.
 
-### O concurso que a Caixa não realizou (decisão 8)
+### O concurso que a Caixa não realizou (decisão 8) — fora da entrega
+
+> Construída e retirada em 26/12/2026; está em `claude/227-concurso-nao-realizado`. A revisão independente mostrou que (1) a Caixa pode
+> responder "não existe" a um concurso que existe, e a declaração, que não se desfaz, descartaria a extração; (2) ao declarar, o resultado do
+> concurso seguinte já é conhecido, e a comissão poderia rejeitar uma semente; (3) o único salto encontrado, de 5490 a 5498 em 2020, passa do
+> limite de cinco substitutas. A saída continua a de antes: Retificação com outro concurso, ainda por acontecer, e relação nova. **A FR-12910
+> e a SC-6502 não foram entregues**, e a FR-12911 ficou na forma da FR-12912.
 
 - **FR-12910**: Passado o instante declarado, quando a Caixa responde que o concurso não existe **e** o último concurso que ela informa é maior que ele, a tela do sorteio MUST oferecer, a quem conduz, declarar que ele não foi realizado, com motivo e ciência de que não se desfaz. A declaração registra a indisponibilidade com a evidência das duas respostas, e a regra de substituição publicada passa ao seguinte.
 - **FR-12911**: Fora disso, nada se registra: falta de conexão, erro da Caixa sem a resposta de que o concurso não existe, ou último concurso menor ou igual. O comando MUST refazer a conferência, e não confiar na tela.
+
+- **FR-12912**: A observação da extração MUST separar "a Caixa não respondeu" de "a Caixa diz que o concurso não existe", dizendo nesta a saída por Retificação; e, na Loteria Federal, resposta incompleta MUST NOT descartar a extração: nada se grava, e observar de novo continua possível.
 
 ### A frase do empate (decisão 10)
 
@@ -40,5 +49,5 @@
 
 - **SC-6500**: Com o único presidente suspenso, o Gestor abre Minhas atividades e encontra a condução daquele certame como dele.
 - **SC-6501**: Um Edital com extração em dia sem sorteio não chega à publicação sem que a Revisão o diga.
-- **SC-6502**: Um concurso pulado pela Caixa deixa o sorteio seguir para o concurso seguinte sem Retificação.
+- **SC-6502** *(fora da entrega)*: Um concurso pulado pela Caixa deixa o sorteio seguir para o concurso seguinte sem Retificação.
 - **SC-6503**: O documento de um Edital publicado antes desta spec sai idêntico, byte a byte.

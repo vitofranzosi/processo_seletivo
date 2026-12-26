@@ -86,6 +86,13 @@ def test_com_o_unico_presidente_suspenso_a_conducao_e_do_gestor(client, base, ce
     assert _da_gestao(client) == [], "retirada a suspensão, volta sozinho"
 
 
+def test_minhas_atividades_diz_quando_a_conducao_passa_ao_gestor(client, base):
+    certame_s1(*base)
+    identificar(client, "carlos", ["gestor"])
+    html = client.get(reverse("interface:minhas-etapas")).content.decode()
+    assert "passa a você se o acesso dela for suspenso" in html
+
+
 def test_quem_faz_o_que_diz_por_que_ninguem_conduz(client, base):
     edital = certame_s1(*base)["edital"]
     _conta("maria", ativa=False)

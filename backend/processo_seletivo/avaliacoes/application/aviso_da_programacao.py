@@ -248,6 +248,8 @@ def _marcar_o_que_desdizer(pessoas, *, edital, etapa_id, agora):
         for p in pessoas
         if p.chegou is not None
         and p.chegou.resumo_da_programacao != p.resumo
+        # O último já dizia que não tem mais nenhuma: não se repete.
+        and p.chegou.resumo_da_programacao != _resumo([])
         and not any(h.fim > agora for h in p.entrevistas)
     }
     if not candidatas:
@@ -350,7 +352,7 @@ def situacao(edital, etapa_id, *, horarios=None, conflitos=None, agora=None):
             resumo=_resumo(dela),
             conta=contas.get(subject),
             conflito=em_conflito.get(subject),
-            a_redistribuir=bool(distribuidas) and subject not in alocadas,
+            a_redistribuir=subject not in alocadas and any(h.fim > agora for h in distribuidas),
         )
         for destinatario in feitos.get(subject, []):
             pessoa.ultimo = destinatario

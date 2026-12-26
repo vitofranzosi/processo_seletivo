@@ -67,7 +67,8 @@ def _entregar(*, para, caso):
         body=(
             f"Há um novo caso de CPF coincidente no Edital {edital.number}/{edital.year}.\n\n"
             "Acesse o GPS pela entrada habitual e abra Minhas atividades. "
-            "Se o Processo ainda não tiver presidência ativa, o caso estará atribuído à Gestão.\n\n"
+            "Se o Processo estiver sem presidência ativa, ou com o acesso dela suspenso, o caso "
+            "estará atribuído à Gestão.\n\n"
             "Esta mensagem não contém dados de candidato. A análise e a decisão devem ocorrer "
             "somente na área autenticada."
         ),

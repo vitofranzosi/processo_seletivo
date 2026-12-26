@@ -330,6 +330,21 @@ def test_quem_ja_fez_uma_e_perdeu_as_seguintes_tambem_recebe(ana_avisada):
     assert _da_ana(ana_avisada, _as(8, 12)) == app.SEM_ENTREVISTA
 
 
+def test_quem_ja_leu_que_nao_tem_mais_nao_recebe_de_novo_ao_voltar_so_com_a_feita(ana_avisada):
+    """Saiu da Etapa, foi avisada, e voltou só com a entrevista que já aconteceu."""
+    alocacao = AlocacaoEtapa.objects.get(membro=ana_avisada.membros["ana"], ativo=True)
+    _retirar(AlocacaoEtapa, pk=alocacao.pk)
+    ana_avisada.avisar()
+    (mensagem,) = _para_a_ana()
+    assert mensagem.subject.startswith("Você não tem mais entrevistas")
+
+    _tirar_tudo(ana_avisada, ana_avisada.banca1[1:])
+    AlocacaoEtapa.objects.filter(pk=alocacao.pk).update(
+        ativo=True, inativado_em=None, inativado_por=""
+    )
+    assert _da_ana(ana_avisada, _as(8, 12)) == app.JA_ACONTECEU
+
+
 @pytest.mark.parametrize("saiu_de", ["Etapa", "comissão"])
 def test_quem_saiu_da_etapa_ou_da_comissao_tambem_recebe(ana_avisada, saiu_de):
     ana = ana_avisada.membros["ana"]
