@@ -743,13 +743,13 @@ def cortado(**regra):
     [
         (
             "ADMITS_SURPLUS",
-            "Se houver empate na última posição, passam todas as pessoas empatadas, mesmo que "
-            "ultrapassem "
-            "esse número.",
+            "Se houver empate na última das 10 (dez) posições de cada lista de concorrência, "
+            "passam todas as pessoas empatadas, mesmo que ultrapassem esse total.",
         ),
         (
             "STRICT",
-            "Se houver empate na última posição, esse número não é ultrapassado.",
+            "Se houver empate na última das 10 (dez) posições de cada lista de concorrência, "
+            "esse total não é ultrapassado: quem passa só é definido depois de resolvido o empate.",
         ),
     ],
 )

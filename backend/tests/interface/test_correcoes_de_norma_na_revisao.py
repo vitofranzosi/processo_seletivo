@@ -20,8 +20,9 @@ from tests.interface.test_aplicar_a_todos import P1, _url
 pytestmark = [pytest.mark.django_db, pytest.mark.integration]
 
 
-def _texto_da_classificacao(conteudo):
-    bloco = next(bloco for bloco in revisao.blocos(conteudo) if bloco["etapa"] == "classificacao")
+def _texto_da_classificacao(conteudo, **contexto):
+    blocos = revisao.blocos(conteudo, **contexto)
+    bloco = next(bloco for bloco in blocos if bloco["etapa"] == "classificacao")
     return "\n".join(
         "\n".join([item["titulo"], *item["linhas"], item.get("diverge", "")])
         for item in bloco["itens"]
@@ -52,12 +53,37 @@ def test_a_revisao_do_marco_por_pontuacao_continua_listando():
     conteudo.pop("drawMethod")
     tudo = _texto_da_classificacao(conteudo)
 
-    # As frases da redação 2 (C11, K6), as que o documento imprime.
+    # As frases (C11, K6) são as que o documento imprime.
     assert (
         "Arredondamento: A nota final é arredondada para 2 casas decimais; a partir da metade, "
         "arredonda-se para cima." in tudo
     )
-    assert "Empate no corte: Se houver empate na última posição" in tudo
+    assert "Empate no corte: Se houver empate na última das" in tudo
+
+
+def test_a_revisao_do_edital_publicado_diz_o_empate_como_o_documento_dele():
+    """227, FR-12915: a redação do documento chega à conferência; sem ela, a vigente."""
+    conteudo = rascunho_completo()
+    conteudo["profiles"] = conteudo["profiles"][:1]
+    perfil = conteudo["profiles"][0]
+    perfil.update(reserveType="NONE", reserveLimit=None)
+    conteudo.pop("drawMethod")
+    marco = perfil["classificationMilestones"][0]
+    marco.update(orderProduction="POR_PONTUACAO", drawMethod=None)
+    marco["cutRule"].update(targetKind="FIXED", targetCount=10, surplusCount=5, tieOutcome="STRICT")
+
+    def lido(redacao=None):
+        return _texto_da_classificacao(conteudo, redacao=redacao)
+
+    assert "Empate no corte: Se houver empate na última das 15 (quinze) posições" in lido()
+    # A explicação dos suplentes também é a do documento: desde a redação 3 ela sumia daqui, porque
+    # a conferência procurava a frase da 2.
+    assert "Suplentes: As pessoas suplentes são chamadas" in lido()
+    assert (
+        "Empate no corte: Se houver empate na última posição, esse número não é ultrapassado."
+        in lido(3)
+    )
+    assert "Suplentes: Os suplentes são chamados" in lido(2)
 
 
 # ---- ED-03: o cartão do marco (FR-1316, UX-193, D-008) ------------------------------------------

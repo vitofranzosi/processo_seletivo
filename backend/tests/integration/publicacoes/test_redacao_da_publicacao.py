@@ -4,7 +4,8 @@ A página do ato de ordenação **reconstrói** a frase do desempate na hora de 
 antes da `069` não pode passar a dizer uma frase que nunca publicou, e por isso a redação é
 **identificável** — gravada no ato, e não deduzida de uma data de corte ou dos bytes do documento.
 
-- a Publicação de um Edital e a de uma Retificação gravam a redação vigente, a 2;
+- a Publicação de um Edital grava a redação vigente, e a de uma Retificação, a do Edital que ela
+  retifica (227, FR-12915);
 - a Publicação que já existia quando a coluna chegou lê a 1, pelo padrão da migration;
 - a coluna não muda depois: a tabela é append-only, pelo modelo e pelo gatilho.
 """
@@ -12,11 +13,15 @@ antes da `069` não pode passar a dizer uma frase que nunca publicou, e por isso
 import pytest
 from django.db import DatabaseError, connection, transaction
 from django.db.migrations.executor import MigrationExecutor
+from django.urls import reverse
 
+from processo_seletivo.interface import revisao
+from processo_seletivo.publicacoes.application import publish_edital, retificacoes
 from processo_seletivo.publicacoes.domain.vocabulario_da_regra import REDACAO_1, REDACAO_VIGENTE
 from processo_seletivo.publicacoes.models import Publicacao
 from processo_seletivo.publicacoes.models_retificacao import VersaoConsolidada
 from tests.fixtures.publicacao import publish_original, retify
+from tests.interface.conftest import identificar
 
 pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.integration]
 
@@ -36,7 +41,21 @@ def test_a_publicacao_do_edital_grava_a_redacao_vigente(publicado):
     assert publicacao.redacao_do_documento == REDACAO_VIGENTE
 
 
-def test_a_publicacao_da_retificacao_grava_a_redacao_vigente(api_client, publicado):
+@pytest.mark.parametrize("redacao", [REDACAO_1, 3, REDACAO_VIGENTE])
+def test_a_retificacao_continua_com_a_redacao_do_edital(
+    api_client, manager_headers, process_payload, monkeypatch, redacao
+):
+    """O consolidado não muda frase que ato nenhum alterou (227, FR-12915): número e documento."""
+    with monkeypatch.context() as antes:
+        antes.setattr(publish_edital, "REDACAO_VIGENTE", redacao)
+        publicado = publish_original(api_client, manager_headers, process_payload)
+    compostas = []
+    render = retificacoes.render_edital_pdf
+    monkeypatch.setattr(
+        retificacoes,
+        "render_edital_pdf",
+        lambda *a, **k: compostas.append(k["redacao"]) or render(*a, **k),
+    )
     base = VersaoConsolidada.objects.filter(edital=publicado).latest("materialized_at")
     secao = next(item for item in base.content["sections"] if item["key"] == "recursos")
     retify(
@@ -58,7 +77,27 @@ def test_a_publicacao_da_retificacao_grava_a_redacao_vigente(api_client, publica
         .order_by("publication_order")
         .values_list("redacao_do_documento", flat=True)
     )
-    assert ordens == [REDACAO_VIGENTE, REDACAO_VIGENTE]
+    assert ordens == [redacao, redacao]
+    assert compostas == [redacao]
+
+
+def test_a_revisao_do_publicado_le_a_redacao_do_documento(
+    client, seletor_ligado, api_client, manager_headers, process_payload, monkeypatch
+):
+    with monkeypatch.context() as antes:
+        antes.setattr(publish_edital, "REDACAO_VIGENTE", 3)
+        publicado = publish_original(api_client, manager_headers, process_payload)
+    lidas = []
+    blocos = revisao.blocos
+    monkeypatch.setattr(
+        revisao, "blocos", lambda *a, **k: lidas.append(k["redacao"]) or blocos(*a, **k)
+    )
+    identificar(client, "gestora", ["gestor"])
+
+    resposta = client.get(reverse("interface:compor-etapa", args=[publicado.id, "revisao"]))
+
+    assert resposta.status_code == 200
+    assert lidas == [3]
 
 
 def _hash_anterior(conteudo, secao_id):

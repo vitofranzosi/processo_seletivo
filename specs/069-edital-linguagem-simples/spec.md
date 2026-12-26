@@ -324,6 +324,8 @@ e precisa conferir na segunda emissão (FR-063a).
 2. **Given** uma Retificação publicada depois desta feature, sobre esse Edital, **When** o consolidado é
    composto, **Then** ele usa a redação, a tipografia e a navegação novas, e as seções saem com a ordem,
    os títulos, a numeração e a divisão do snapshot original — sem resumo nem reunião de seções.
+   *(Emenda de 26/12/2026, spec `227`: a redação das frases deixa de ser a nova. A Retificação continua
+   com a do Edital que ela retifica; a tipografia e a navegação seguem como acima.)*
 5. **Given** um ato de ordenação publicado antes desta feature, **When** a tela dele é exibida, **Then**
    a redação do desempate é a da publicação, e não a nova (FR-1397).
 3. **Given** o mesmo comprovante de inscrição, **When** é emitido antes e depois desta feature, **Then**

@@ -22,6 +22,7 @@ from processo_seletivo.publicacoes.domain.vocabulario_da_regra import (
     REDACAO_1,
     REDACAO_2,
     REDACAO_3,
+    REDACAO_4,
     REDACAO_VIGENTE,
     criterio_com_a_ausencia,
     criterio_por_extenso,
@@ -144,12 +145,13 @@ def _snapshot(*marcos, metodo=METODO):
     return {"drawMethod": metodo, "profiles": [perfil], "stages": list(ETAPAS.values())}, perfil
 
 
-def test_a_redacao_vigente_e_a_3():
-    """A 2 veio da `069`; a 3, de 2026-11-13, só troca o momento do Requerimento na convocação.
+def test_a_redacao_vigente_e_a_4():
+    """A 2 veio da `069`; a 3, de 2026-11-13, não presume o gênero; a 4 diz a posição do empate.
 
-    A 1 e a 2 continuam alcançáveis (R-004): o Edital publicado com elas se recompõe como foi.
+    As anteriores continuam alcançáveis (R-004): o Edital publicado com elas se recompõe como foi.
     """
-    assert (REDACAO_1, REDACAO_2, REDACAO_3, REDACAO_VIGENTE) == (1, 2, 3, 3)
+    assert (REDACAO_1, REDACAO_2, REDACAO_3, REDACAO_4) == (1, 2, 3, 4)
+    assert REDACAO_VIGENTE == REDACAO_4
 
 
 # ---------------------------------------------------------------------------
@@ -443,9 +445,8 @@ def test_k2_alvo_fixo_com_suplentes_e_empate_que_admite_excedente():
         "Passam para a Etapa “Análise documental” as 10 (dez) primeiras pessoas classificadas, "
         "mais 5 "
         "(cinco) pessoas suplentes.",
-        "Se houver empate na última posição, passam todas as pessoas empatadas, mesmo que "
-        "ultrapassem "
-        "esse número.",
+        "Se houver empate na última das 15 (quinze) posições, contadas as pessoas suplentes, "
+        "passam todas as pessoas empatadas, mesmo que ultrapassem esse total.",
         K9,
     ]
     assert pdf._empate_no_corte(marco) == (
@@ -477,16 +478,114 @@ def test_k4_marco_terminal_nao_nomeia_etapa():
 
 
 def test_k6_empate_estrito_sob_pontuacao():
-    """K6 — o número não é ultrapassado, dito do mesmo jeito que o K5."""
+    """K6 — o total não é ultrapassado, e ninguém é cortado pelo empate: o corte espera."""
     marco = _marco(cutRule=_corte())
 
     assert pdf.frases_do_corte(marco, ETAPAS, sem_cadastro=False) == [
         "Passam para a Etapa “Análise documental” as 10 (dez) primeiras pessoas classificadas.",
-        "Se houver empate na última posição, esse número não é ultrapassado.",
+        "Se houver empate na última das 10 (dez) posições, esse total não é ultrapassado: quem "
+        "passa só é definido depois de resolvido o empate.",
         "Não serão chamadas pessoas além dessas.",
     ]
     assert pdf._empate_no_corte(marco) == (
         "Havendo empate na última posição, essa quantidade não é excedida."
+    )
+
+
+PASSAM = "passam todas as pessoas empatadas, mesmo que ultrapassem esse total."
+ESPERA = "quem passa só é definido depois de resolvido o empate."
+
+
+@pytest.mark.parametrize(
+    ("regra", "com_reservadas", "frase"),
+    [
+        (
+            {"surplusCount": 5},
+            False,
+            "Se houver empate na última das 15 (quinze) posições, contadas as pessoas suplentes, "
+            f"esse total não é ultrapassado: {ESPERA}",
+        ),
+        (
+            {"targetCount": 3, "surplusCount": 1, "tieOutcome": "ADMITS_SURPLUS"},
+            True,
+            "Se houver empate na última das 4 (quatro) posições de cada lista de concorrência, "
+            f"contada a pessoa suplente, {PASSAM}",
+        ),
+        (
+            {"targetCount": 1, "tieOutcome": "ADMITS_SURPLUS"},
+            False,
+            f"Se houver empate na primeira posição, {PASSAM}",
+        ),
+        (
+            {"targetKind": "FROM_VACANCY_TABLE", "targetCount": None, "surplusCount": 5},
+            False,
+            "Se houver empate na última posição de cada lista de concorrência, contadas as pessoas "
+            f"suplentes, esse total não é ultrapassado: {ESPERA}",
+        ),
+        (
+            {
+                "targetKind": "FROM_VACANCY_TABLE",
+                "targetCount": None,
+                "tieOutcome": "ADMITS_SURPLUS",
+            },
+            True,
+            f"Se houver empate na última posição de cada lista de concorrência, {PASSAM}",
+        ),
+    ],
+    ids=["fixo com suplentes", "um suplente", "uma posição", "quadro com suplentes", "quadro"],
+)
+def test_k5_e_k6_dizem_a_posicao_do_empate(regra, com_reservadas, frase):
+    """227, FR-12915 — a posição é a que o motor confere: a última de alvo mais suplentes."""
+    marco = _marco(cutRule=_corte(**regra))
+
+    unidade = pdf.frases_do_corte(marco, ETAPAS, sem_cadastro=False, com_reservadas=com_reservadas)
+
+    assert unidade[1] == frase
+
+
+def test_k5_e_k6_a_posicao_dita_e_a_que_o_motor_confere():
+    """O empate na 10ª de 10 + 5 não impede o corte; na 15ª, impede — e é a 15ª que o Edital diz."""
+    from processo_seletivo.classificacao.domain import faixa
+
+    def ordem(empatada):
+        return [(n, empatada if n == empatada + 1 else n) for n in range(1, 21)]
+
+    progridem, *_ = faixa.calcular(ordem(10), alvo=10, excedente=5, desfecho="STRICT")
+    assert len(progridem) == 15
+    with pytest.raises(faixa.EmpateAtravessaOCorte):
+        faixa.calcular(ordem(15), alvo=10, excedente=5, desfecho="STRICT")
+
+
+@pytest.mark.parametrize(
+    ("desfecho", "da_1_e_2", "da_3"),
+    [
+        (
+            "STRICT",
+            "Se houver empate na última posição, esse número não é ultrapassado.",
+            "Se houver empate na última posição, esse número não é ultrapassado.",
+        ),
+        (
+            "ADMITS_SURPLUS",
+            "Se houver empate na última posição, passam todos os empatados, mesmo que ultrapassem "
+            "esse número.",
+            "Se houver empate na última posição, passam todas as pessoas empatadas, mesmo que "
+            "ultrapassem esse número.",
+        ),
+    ],
+)
+def test_k5_e_k6_as_redacoes_publicadas_nao_mudam(desfecho, da_1_e_2, da_3):
+    marco = _marco(cutRule=_corte(surplusCount=5, tieOutcome=desfecho))
+
+    def empate(redacao):
+        return pdf.frases_do_corte(marco, ETAPAS, sem_cadastro=False, redacao=redacao)[1]
+
+    assert [empate(redacao) for redacao in (1, 2, 3)] == [da_1_e_2, da_1_e_2, da_3]
+
+
+def test_k6_no_cadastro_sem_limite_nao_ha_total_a_ultrapassar():
+    """O Perfil só de reserva cujo corte nada chama de início: a abertura não diz número nenhum."""
+    assert pdf.frase_do_empate(_corte(), total=0, por_lista=True) == (
+        f"Se houver empate na última posição de cada lista de concorrência, {ESPERA}"
     )
 
 

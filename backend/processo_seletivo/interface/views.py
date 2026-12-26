@@ -2051,6 +2051,8 @@ def compor_etapa(request, edital_id, etapa):
             RegistroAuditoria.objects.filter(
                 aggregate_id=edital.id, operation="APLICAR_A_TODOS"
             ).order_by("occurred_at"),
+            # Publicado, as frases do corte são as do documento dele (227, FR-12915).
+            redacao=versao_vigente and versao_vigente.source_publication.redacao_do_documento,
         )
         if etapa == "revisao"
         else []
