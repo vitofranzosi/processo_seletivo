@@ -441,6 +441,14 @@ class TestAOutraChamadaMaisNova:
         assert self._aptas(curso)[curso.pessoa].convocacao_id == str(desfecho.convocacao_id)
         assert curso.pessoa in dos_marcos(curso.edital)[0]
 
+        # Corrigir depois o fundamento do indeferimento da ampla não decide nada sobre ela.
+        na_ampla = Convocacao.objects.get(inscricao_id=curso.pessoa, lista_id=None)
+        curso.desfechar(
+            na_ampla.id, nomes.INDEFERIMENTO, chave="212-m-6", motivo="O texto citava outro item."
+        )
+        assert curso.pessoa in self._aptas(curso)
+        assert self._na_tela_dela(curso) == str(desfecho.convocacao_id)
+
     def test_o_aceite_que_a_revisao_devolve_tambem_vale(self, curso, gestor):
         """Registrado antes do indeferimento da outra lista, ele volta a valer depois dele."""
         curso.vagar_a_ampla()

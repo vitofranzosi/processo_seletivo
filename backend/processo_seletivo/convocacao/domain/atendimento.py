@@ -83,6 +83,21 @@ class Atendimento:
         return bool(self.filtros & TRABALHO_DA_COMISSAO)
 
 
+def nada_mais_se_espera(linha):
+    """Se o que falta nesta convocação em aberto é a comissão decidir, e não a pessoa responder.
+
+    Com o vencimento decorrido; e na reaberta sem vencimento, que esperaria para sempre uma data que
+    não existe (212, FR-11625).
+    """
+    if linha["estado"] == nomes.CONVOCADO_VENCIMENTO_DECORRIDO:
+        return True
+    return bool(
+        linha.get("reaberta")
+        and linha["estado"] == nomes.CONVOCADO_PRAZO_EM_CURSO
+        and linha["convocacao"].vencimento is None
+    )
+
+
 def o_lote_alcanca(linha):
     """A condição do registro em lote (211, FR-11510), e a do grupo *sem nenhum envio*.
 
@@ -113,7 +128,7 @@ def classificar(linha):
     if linha["estado"] == nomes.CONVOCADO_PRAZO_NAO_INICIADO:
         filtros = {COMUNICAR} | ({trabalho} & {CONFERIR, PRONTA})
         return Atendimento(NAO_INICIADO, COMUNICAR, frozenset(filtros))
-    if linha["estado"] == nomes.CONVOCADO_VENCIMENTO_DECORRIDO:
+    if nada_mais_se_espera(linha):
         if o_lote_alcanca(linha):
             return _de(SEM_ENVIO, REGISTRAR)
         if trabalho == NADA_A_FAZER:
@@ -176,5 +191,6 @@ __all__ = [
     "TRABALHO_DA_COMISSAO",
     "Atendimento",
     "classificar",
+    "nada_mais_se_espera",
     "o_lote_alcanca",
 ]

@@ -114,11 +114,33 @@ def a_que_vale(mais_recentes_primeiro):
         dela = desfecho_de(outra)
         if dela is None:
             return outra
-        # O aceite que a revisão devolveu vale desde a revisão, e não desde que foi registrado.
-        depois = dela.registrado_em > encerrou.registrado_em or reaberta(outra)
+        # A chamada que teve registro revisto vale desde a revisão, e não desde o aceite: a revisão
+        # só cabe com a outra lista já encerrada (223).
+        revista = any(d.sem_efeito for d in outra.desfechos.all())
+        depois = revista or _desde(outra, dela) > _desde(primeira, encerrou)
         if dela.especie in nomes.DESFECHOS_QUE_INCLUEM and depois:
             return outra
     return primeira
+
+
+def _desde(convocacao, vigente):
+    """Quando a chamada passou a ter o sentido que tem: incluir, ou não incluir.
+
+    **O registro que corrige o texto e mantém o sentido não muda o instante** (212): corrigir o
+    fundamento de um indeferimento antigo o poria depois do aceite da outra lista, e tiraria do
+    setor quem ninguém voltou a decidir.
+    """
+    por_id = {d.id: d for d in convocacao.desfechos.all()}
+    inclui = vigente.especie in nomes.DESFECHOS_QUE_INCLUEM
+    primeiro = vigente
+    anterior = por_id.get(vigente.desfecho_anterior_id)
+    while anterior is not None:
+        if not anterior.sem_efeito:
+            if (anterior.especie in nomes.DESFECHOS_QUE_INCLUEM) != inclui:
+                break
+            primeiro = anterior
+        anterior = por_id.get(anterior.desfecho_anterior_id)
+    return primeiro.registrado_em
 
 
 def chamada_em_aberto(inscricao):

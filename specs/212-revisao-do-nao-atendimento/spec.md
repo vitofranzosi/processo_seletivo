@@ -179,11 +179,12 @@ agora. O motivo aparece como aparece o fundamento dos outros desfechos.
 - **FR-11624**: Entre as convocações vigentes de uma pessoa, o portal, a formalização e a planilha de matrícula MUST ler a mais
   recente, salvo quando ela se encerrou sem incluir e outra lista tem convocação em aberto, ou aceite registrado ou devolvido por
   revisão **depois** desse encerramento: então vale essa outra. Dentro de uma lista, MUST valer sempre a mais recente dela.
-  **Emenda a FR-3669 e a FR-3670 da `117`**, cuja redação anterior está preservada lá. O aceite **anterior** ao encerramento da outra
+  O instante do encerramento e o do aceite MUST ser o do registro que **primeiro** deu à chamada esse sentido: corrigir o texto
+  depois, sem mudar o sentido, não conta. **Emenda a FR-3669 e a FR-3670 da `117`**, cuja redação anterior está preservada lá. O aceite **anterior** ao encerramento da outra
   lista MUST continuar como estava: o alcance do indeferimento sobre ele é declarado por quem o registra, por decisão do usuário
   de 24/12/2026 que ainda espera entrega.
 - **FR-11625**: A convocação reaberta MUST ficar fora do registro em conjunto do não atendimento e da contagem dele, e pedir decisão
-  individual, até que a comissão a corrija ou registre outro desfecho.
+  individual, até que a comissão a corrija ou registre outro desfecho. A reaberta sem vencimento MUST pedir essa decisão já.
 - **FR-11626**: Com o Processo em estado final ou o Edital cancelado, o portal MUST NOT anunciar análise da comissão.
 
 ### Diretrizes de texto e de tela

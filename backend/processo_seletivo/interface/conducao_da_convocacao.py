@@ -139,11 +139,12 @@ def passo_da_chamada(
             "acao",
             DESFECHO,
         )
-    if vencida and reaberta:
+    if reaberta and (vencida or vencimento is None):
+        prazo = f"o prazo venceu em {_quando(vencimento)}" if vencida else "ela não tem vencimento"
         return Passo(
             VENCIDA,
-            f"Decidir: a comissão reabriu esta convocação, e o prazo venceu em "
-            f"{_quando(vencimento)}. Para receber algo novo da pessoa, corrija a convocação.",
+            f"Decidir: a comissão reabriu esta convocação, e {prazo}. Para receber algo novo da "
+            "pessoa, corrija a convocação.",
             "alerta",
             DESFECHO,
         )
@@ -710,14 +711,14 @@ def indice(
         )
     a_decidir, url = relacao("vencidas_a_decidir")
     if a_decidir:
+        venceram = all(x["estado"] == nomes.CONVOCADO_VENCIMENTO_DECORRIDO for x in a_decidir)
         por_conferir = sum(1 for x in a_decidir if atendimento.CONFERIR in x["atendimento"].filtros)
         perguntas.append(
             Pergunta(
                 "vencidas_a_decidir",
                 len(a_decidir),
-                "vencida a decidir individualmente"
-                if len(a_decidir) == 1
-                else "vencidas a decidir uma a uma",
+                ("vencida " if len(a_decidir) == 1 else "vencidas ") * venceram
+                + ("a decidir individualmente" if len(a_decidir) == 1 else "a decidir uma a uma"),
                 trabalho=pode_emitir,
                 detalhe=(
                     _n(por_conferir, "tem documento a conferir", "têm documento a conferir")

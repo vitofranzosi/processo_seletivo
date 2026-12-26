@@ -139,6 +139,22 @@ class TestAProvidencia:
         assert "O registro está certo" not in pagina
         assert "Rever 1" not in self._centro(carlos, curso.edital)
 
+    def test_a_reaberta_sem_vencimento_tambem_se_decide(
+        self, client, seletor_ligado, gestor, curso
+    ):
+        """Sem data, ela ficava à espera do candidato, em "nada a fazer até a data", para sempre."""
+        desfecho = dar_por_ausente(curso, LISTA_PPI, curso.pessoa, chave="212-t")
+        rever(gestor, desfecho)
+        identificar(client, "maria", [])
+
+        minhas = texto(client.get(reverse("interface:minhas-etapas")).content.decode())
+        pagina = texto(pagina_de(client, desfecho.convocacao))
+
+        assert "Decidir 1 convocação" in minhas
+        assert "convocação vencida" not in minhas
+        assert "Resposta de 1 convocação" not in minhas
+        assert "a comissão reabriu esta convocação, e ela não tem vencimento" in pagina
+
     def test_a_reaberta_pede_decisao_e_nao_o_mesmo_registro(
         self,
         client,

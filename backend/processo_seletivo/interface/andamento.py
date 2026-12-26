@@ -1694,6 +1694,8 @@ def situacoes_da_convocacao(f):
             )
         )
     individuais = f.get("individuais") or 0
+    # A reaberta sem vencimento também se decide, e não venceu (212).
+    vencida, no_plural = ("", "") if f.get("sem_vencimento") else (" vencida", " vencidas")
     if individuais:
         # **Quem sai do lote não some da lista** (211, FR-11552, FR-11553): entrega em parte já
         # conferida, pendência não corrigida, ou nada exigido pelo sistema.
@@ -1701,9 +1703,9 @@ def situacoes_da_convocacao(f):
             _c(
                 PENDENTE,
                 natureza=CONVOCACAO,
-                ato="Decidir 1 convocação vencida"
+                ato=f"Decidir 1 convocação{vencida}"
                 if individuais == 1
-                else f"Decidir, uma a uma, {individuais} convocações vencidas",
+                else f"Decidir, uma a uma, {individuais} convocações{no_plural}",
                 nota="a pessoa enviou parte do que foi pedido, ou o sistema não tem como saber se "
                 "ela atendeu, ou a comissão reabriu a convocação"
                 if individuais == 1
@@ -3296,7 +3298,7 @@ class _Leitor:
         from processo_seletivo.classificacao.domain import faixa
         from processo_seletivo.convocacao.application import fluxo, situacao_dos_avisos
         from processo_seletivo.convocacao.application import selectors as convocacao
-        from processo_seletivo.convocacao.domain import nomes
+        from processo_seletivo.convocacao.domain import atendimento, nomes
         from processo_seletivo.interface import conducao_da_convocacao
         from processo_seletivo.shared.api.problems import DomainError
 
@@ -3344,7 +3346,9 @@ class _Leitor:
         em_curso = [
             lin
             for lin in linhas
-            if lin["estado"] == nomes.CONVOCADO_PRAZO_EM_CURSO and not lin.get("renuncia")
+            if lin["estado"] == nomes.CONVOCADO_PRAZO_EM_CURSO
+            and not lin.get("renuncia")
+            and not atendimento.nada_mais_se_espera(lin)
         ]
         documentos = self._documentos(linhas)
         # A situação do aviso, anotada antes: a relação dos que não saíram filtra por ela (214).
@@ -3365,6 +3369,11 @@ class _Leitor:
                 (lin["renuncia"].confirmada_em for lin in com_renuncia), default=None
             ),
             "em_curso": len(em_curso),
+            "sem_vencimento": any(
+                lin["convocacao"].vencimento is None
+                and atendimento.classificar(lin).passo == atendimento.DECIDIR
+                for lin in linhas
+            ),
             "ate": min(
                 (lin["convocacao"].vencimento for lin in em_curso if lin["convocacao"].vencimento),
                 default=None,
@@ -3497,7 +3506,7 @@ class _Leitor:
         Lê a situação que a prévia dos vencidos já anotou nas linhas, sem consulta nova.
         """
         from processo_seletivo.convocacao.application import resposta as resposta_app
-        from processo_seletivo.convocacao.domain import nomes
+        from processo_seletivo.convocacao.domain import atendimento, nomes
 
         contagem = {"aguardando": 0}
         resposta_app.anotar(linhas)
@@ -3506,7 +3515,7 @@ class _Leitor:
             if resposta is None:
                 continue
             documentos = resposta.documentos.estado
-            if resposta.pronta or linha["estado"] == nomes.CONVOCADO_VENCIMENTO_DECORRIDO:
+            if resposta.pronta or atendimento.nada_mais_se_espera(linha):
                 continue
             if documentos in (nomes.DOCUMENTOS_AGUARDANDO, nomes.DOCUMENTOS_COM_PENDENCIA):
                 # **Com pendência é o candidato que age** (item 3 da revisão): a conferência já

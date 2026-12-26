@@ -55,6 +55,15 @@ AUSENTE_REVISTO = (nomes.NAO_ATENDIMENTO, 1, True)
         (chamada("ampla", aceite(2)), chamada("ppi"), False),
         # O alcance do indeferimento posterior sobre o aceite espera entrega própria (24/12/2026).
         (chamada("ampla", fora(2)), chamada("ppi", aceite(1)), False),
+        # Corrigir o texto do indeferimento antigo não o torna posterior ao aceite.
+        (chamada("ampla", fora(2), fora(9)), chamada("ppi", AUSENTE_REVISTO, aceite(3)), True),
+        (chamada("ampla", fora(2), fora(9)), chamada("ppi", fora(1), aceite(3)), True),
+        # Nem corrigir o texto do aceite antigo o torna posterior ao indeferimento.
+        (chamada("ampla", fora(2)), chamada("ppi", aceite(1), aceite(9)), False),
+        # Mudou de sentido no meio: conta o encerramento novo.
+        (chamada("ampla", fora(2), aceite(3), fora(9)), chamada("ppi", fora(1), aceite(4)), False),
+        # O aceite devolvido pela revisão e corrigido depois continua valendo.
+        (chamada("ampla", fora(2)), chamada("ppi", aceite(0), AUSENTE_REVISTO, aceite(5)), True),
         # Na mesma lista vale a mais recente, sempre (117).
         (chamada("ppi", fora(2)), chamada("ppi", AUSENTE_REVISTO, aceite(3)), False),
     ],
