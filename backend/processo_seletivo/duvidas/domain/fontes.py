@@ -295,7 +295,7 @@ def _situacao(contexto: Contexto) -> str:
         inicio = leitura.instante_legivel(evento.get("startAt"))
         fim = leitura.instante_legivel(evento.get("endAt")) if evento.get("endAt") else ""
         partes.append(explicacao.inscricoes(periodo, inicio, fim))
-    em_andamento, por_vir = [], []
+    em_andamento, aguardando, por_vir = [], [], []
     for evento, _inicio, _fim, fase in marcos_pendentes(
         contexto.conteudo, contexto.instante, suspensao=contexto.suspensao
     ):
@@ -303,9 +303,14 @@ def _situacao(contexto: Contexto) -> str:
         if contexto.suspensao is not None and evento.get("isRegistrationPeriod") is True:
             continue
         nome = f"“{leitura.nome_do_evento(evento).rstrip('.')}”"
+        if fase == "EM_ANDAMENTO" and str(evento.get("id")) in contexto.sem_ato:
+            aguardando.append(nome)
+            continue
         (em_andamento if fase == "EM_ANDAMENTO" else por_vir).append(nome)
     if em_andamento:
         partes.append(f"Em andamento: {', '.join(em_andamento)}.")
+    if aguardando:
+        partes.append(f"Aguardando publicação: {', '.join(aguardando)}.")
     if por_vir:
         partes.append(f"Por vir: {', '.join(por_vir)}.")
     if not partes:

@@ -20,7 +20,6 @@ from urllib.parse import urlencode
 from django.utils.dateparse import parse_datetime
 
 from processo_seletivo.editais.domain import calendario, quadro
-from processo_seletivo.editais.domain.etapas import vinculo_do_evento
 from processo_seletivo.editais.domain.fase_do_evento import (
     descricao_do_evento,
     esta_cancelado,
@@ -128,42 +127,6 @@ A_DATA_CHEGOU = (
     CLASSE_DA_FASE[calendario.EM_ANDAMENTO],
     CLASSE_DA_FASE[calendario.CONCLUIDO],
 )
-
-
-def eventos_sem_ato(edital_id, conteudo):
-    """As identidades dos Eventos da publicação própria da Etapa cujo ato ainda não existe (225).
-
-    **Só o vínculo da `185` sabe do ato** (FR-12751): `stageResult` diz a Etapa e o papel. Nos
-    demais Eventos, o cronograma não tem como saber, e continua lendo só as datas. O período de
-    recurso aguarda o resultado preliminar, que é o ato que o abre.
-
-    Sem Evento vinculado, nenhuma consulta; com ele, duas, qualquer que seja o número de Eventos.
-    """
-    vinculos = {
-        str(evento.get("id")): vinculo
-        for evento in conteudo.get("schedule") or []
-        if (vinculo := vinculo_do_evento(evento)) is not None
-    }
-    if not vinculos:
-        return frozenset()
-    from processo_seletivo.agendamento.domain.nomes import PUBLICACAO
-    from processo_seletivo.agendamento.models import AtoDaAgenda
-    from processo_seletivo.divulgacao.models import PublicacaoDaEtapa
-
-    praticados = {
-        (str(etapa), natureza)
-        for etapa, natureza in PublicacaoDaEtapa.objects.filter(edital_id=edital_id).values_list(
-            "etapa_id", "natureza"
-        )
-    }
-    praticados |= {(etapa, "RECURSO") for etapa, natureza in praticados if natureza == "PRELIMINAR"}
-    praticados |= {
-        (str(etapa), "CONVOCACAO")
-        for etapa in AtoDaAgenda.objects.filter(
-            edital_id=edital_id, especie=PUBLICACAO
-        ).values_list("agenda__etapa_id", flat=True)
-    }
-    return frozenset(evento for evento, vinculo in vinculos.items() if vinculo not in praticados)
 
 
 def _a_confirmar(suspenso_desde, periodo, inicio, situacao):
