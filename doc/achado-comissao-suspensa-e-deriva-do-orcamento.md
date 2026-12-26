@@ -30,6 +30,13 @@ a tela do ato lê o ator, e a pessoa suspensa não tem ator.
 `funcoes.tem_presidente`, a leitura das alocações e o resolvedor. Corrigir uma só reabre a
 divergência.
 
+**Resolvido em 26/12/2026 (`227`, FR-12900 e FR-12901), quanto à presidência.** São duas perguntas, e
+só uma mudou. **Quem conduz** passou a ter um dono, `funcoes.quem_conduz`, que tira a pessoa sem acesso, e
+o leem o Centro, Minhas atividades, "Quem faz o quê", os casos de CPF, o aviso deles e a página do setor;
+a tela da comissão diz a suspensão. **A composição** (`funcoes.tem_presidente`: remover, trocar a função, alocar)
+continua lendo o vínculo. As alocações à Etapa e à conferência também continuam pelo vínculo, fora da
+decisão.
+
 ## A-2 — O orçamento do detalhe do Edital subiu sem origem investigada
 
 **O que acontece.** `tests/performance/test_andamento_em_escala.py` prende o número de consultas do

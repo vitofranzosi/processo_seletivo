@@ -29,6 +29,8 @@ NOTA_DO_GESTOR = (
     "o bloco não os lista pelo nome."
 )
 NOTA_SEM_PRESIDENCIA = "Enquanto ninguém preside, os Gestores da unidade respondem pela condução."
+#: A presidência existe, e não pode agir (227, FR-12900): a nota diz que a condução volta sozinha.
+NOTA_DA_SUSPENSAO = "Enquanto durar a suspensão, os Gestores da unidade respondem pela condução."
 PROCESSO_ENCERRADO = (
     "O Processo está encerrado: a comissão não pratica mais nenhum ato neste Edital. "
     "A formalização continua."
@@ -148,6 +150,9 @@ class Bloco:
     frentes: list
     #: Os nomes das fases sem trabalho e sem base, para a linha única (FR-6904).
     sem_frente: list
+    #: Por que ninguém conduz (227, FR-12900), como as `Bases` o disseram.
+    falta_da_presidencia: str = ""
+    presidencia_suspensa: bool = False
 
     @property
     def sem_presidencia(self):
@@ -168,7 +173,7 @@ class Bloco:
 
     @property
     def nota_sem_presidencia(self):
-        return NOTA_SEM_PRESIDENCIA
+        return nota_da_falta(self)
 
     @property
     def processo_encerrado(self):
@@ -194,20 +199,25 @@ def etapa_da(providencia):
     return str(chave[1]) if len(chave) > 1 and chave[0] == "etapa" else None
 
 
-def frase_da_falta(responsavel, sem_presidencia):
+def nota_da_falta(leitura):
+    """Quem responde enquanto ninguém conduz; serve às `Bases` e ao `Bloco`."""
+    return NOTA_DA_SUSPENSAO if leitura.presidencia_suspensa else NOTA_SEM_PRESIDENCIA
+
+
+def frase_da_falta(responsavel, bases):
     """A ausência dita com o que foi lido (FR-6909). A MA-2 (`200`, FR-10310) diz a mesma frase."""
     if responsavel == a.AVALIA:
         return "nenhum membro alocado a esta Etapa"
     if responsavel == a.SETOR:
         return "ninguém designado para receber"
     if responsavel == a.CONDUZ:
-        return "comissão sem presidência"
+        return bases.falta_da_presidencia
     if responsavel == a.CONFERE:
-        return "comissão sem presidência, e ninguém alocado à conferência"
+        return f"{bases.falta_da_presidencia}, e ninguém alocado à conferência"
     papel = r.nome_do_papel(responsavel)
     vinculo = f"nenhum vínculo de {papel} registrado na unidade" if papel else ""
-    if responsavel == a.ACESSOS and sem_presidencia:
-        return f"comissão sem presidência, e {vinculo}"
+    if responsavel == a.ACESSOS and not bases.tem_presidencia:
+        return f"{bases.falta_da_presidencia}, e {vinculo}"
     return vinculo
 
 
@@ -224,14 +234,13 @@ def _linha(item, bases, *, ativo, urls):
     if da_comissao and not ativo:
         # Processo encerrado: o bloco o diz uma vez, no alto, e não "sem ninguém" (caso-limite).
         return Linha(item)
-    sem_presidencia = not bases.tem_presidencia
     return Linha(
         item,
         [],
-        falta=frase_da_falta(p.responsavel, sem_presidencia),
+        falta=frase_da_falta(p.responsavel, bases),
         # A condução conta na presidência; a avaliação, na Etapa (R-009).
         conta=p.responsavel not in (a.CONDUZ, a.AVALIA, a.CONFERE),
-        nota=NOTA_SEM_PRESIDENCIA if p.responsavel in (a.CONDUZ, a.CONFERE) else "",
+        nota=nota_da_falta(bases) if p.responsavel in (a.CONDUZ, a.CONFERE) else "",
         url_da_base=(
             urls.get("alocacoes", "")
             if p.responsavel in (a.AVALIA, a.CONFERE)
@@ -323,7 +332,14 @@ def compor(centro, bases, *, etapas, perfis, pendentes=None, ativo=True, urls=No
         else:
             sem_frente.append(fase.nome)
     presidencia = r.juntar([(pessoa, r.PRESIDENCIA) for pessoa in bases.presidentes])
-    return Bloco(presidencia, ativo, frentes, sem_frente)
+    return Bloco(
+        presidencia,
+        ativo,
+        frentes,
+        sem_frente,
+        falta_da_presidencia=bases.falta_da_presidencia,
+        presidencia_suspensa=bases.presidencia_suspensa,
+    )
 
 
 # ---------------------------------------------------------------------------------------------

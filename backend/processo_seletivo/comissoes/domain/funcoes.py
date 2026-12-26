@@ -4,10 +4,40 @@ A V1 tem duas funções e nenhuma taxonomia aberta (FR-011). A presidência não
 é vínculo, e vive na linha do membro (D-011).
 """
 
+from django.contrib.auth import get_user_model
+from django.db.models import Exists, OuterRef
+
 from processo_seletivo.comissoes.models import Funcao, MembroComissao
 
 PRESIDENTE = Funcao.PRESIDENTE
 MEMBRO = Funcao.MEMBRO
+
+
+def com_o_acesso(membros):
+    """Cada membro diz se a pessoa está com o acesso suspenso (`acesso_suspenso`), na consulta dele.
+
+    O `is_active` falso é o que nega o ator na entrada. Quem não tem conta no GPS não está suspenso.
+    """
+    return membros.annotate(
+        acesso_suspenso=Exists(
+            get_user_model().objects.filter(username=OuterRef("identity_subject"), is_active=False)
+        )
+    )
+
+
+def presidencias():
+    """As presidências pelo vínculo, cada uma com `acesso_suspenso`, para quem precisa dizer por
+    que ninguém conduz."""
+    return com_o_acesso(MembroComissao.objects.filter(ativo=True, funcao=Funcao.PRESIDENTE))
+
+
+def quem_conduz():
+    """As presidências que podem praticar a condução: o dono único da pergunta (227, FR-12900).
+
+    **Não é `tem_presidente`**, que é a composição da comissão e lê só o vínculo (FR-12901): com a
+    única presidência suspensa, o Gestor responde pela condução e continua podendo alocar.
+    """
+    return presidencias().filter(acesso_suspenso=False)
 
 
 def presidentes_ativos(processo, *, exceto=None):

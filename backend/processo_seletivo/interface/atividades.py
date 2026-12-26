@@ -831,7 +831,7 @@ def com_quem(providencia, bases):
     )
     if quem is None or quem:
         return quem, ""
-    return [], qf.frase_da_falta(providencia.responsavel, not bases.tem_presidencia)
+    return [], qf.frase_da_falta(providencia.responsavel, bases)
 
 
 def linhas_com_outros(itens, edital, base, governadas, *, bases, agora):
@@ -914,7 +914,8 @@ def linhas_do_processo(ator, escopo):
     """As atividades do Processo inteiro, para o Gestor (196, FR-9821, FR-9822, FR-9827).
 
     Duas leituras em lote para a unidade, cada uma pelo estado gravado:
-    - **constituir a comissão** (linha 8): Processo ativo sem presidência ativa;
+    - **constituir a comissão** (linha 8): Processo ativo sem presidência ativa, pelo vínculo — a
+      suspensão não desfaz a comissão, e não pede que se constitua outra (227, FR-12901);
     - **encerrar o Processo** (linha 86, `Q-MA-4`): Processo ativo cujos Editais são todos finais.
     **Ativar o Processo (linha 6) não entra**: a publicação do primeiro Edital já o ativa
     (`publish_edital`, a ativação derivada), e o Processo em elaboração não tem Edital publicado. A
@@ -1412,7 +1413,8 @@ def ler(ator, *, vinculos, atribuicoes, carga, agora=None):
     for edital, perfis in conferencia.values():
         incluir(edital, CONFERENCIA, perfis)
     if escopo and ator.can(PERMISSAO_SISTEMICA):
-        # O Gestor conduz onde ninguém preside (Q-MA-1, FR-9806).
+        # O Gestor conduz onde ninguém preside, ou onde a presidência está suspensa (Q-MA-1,
+        # FR-9806; 227, FR-12900).
         for edital in prefiltros.editais_sem_presidencia(escopo):
             incluir(edital, GESTAO)
     if escopo and ator.can("resultado:publicar"):

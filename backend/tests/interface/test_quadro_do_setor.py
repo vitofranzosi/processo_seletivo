@@ -7,6 +7,7 @@ fora do endereço, o histórico por Perfil e a volta depois do pacote.
 import re
 
 import pytest
+from django.contrib.auth import get_user_model
 from django.urls import reverse
 from django.utils import timezone
 
@@ -331,6 +332,12 @@ def test_a_pagina_diz_quando_onde_e_com_quem(rui, cenario):
     assert f"Convocada em {hoje}" in lido and "Chamada 1" not in lido
     assert "fale com a presidência da comissão:" in lido
     assert reverse("portal:selecao", args=[cenario.edital.id]) in resposta.content.decode()
+
+
+def test_o_setor_nao_e_mandado_falar_com_a_presidencia_suspensa(rui, cenario):
+    """227, FR-12900: quem está com o acesso suspenso não responde pela análise de ninguém."""
+    get_user_model().objects.create(username="maria", is_active=False)
+    assert "fale com a presidência da comissão" not in texto(ler(rui, cenario))
 
 
 def test_a_localidade_do_perfil_acompanha_o_nome(rui, cenario, monkeypatch):

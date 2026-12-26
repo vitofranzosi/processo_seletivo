@@ -2229,9 +2229,10 @@ class Alcance:
     #: presidência ativa do Processo, ou do Gestor quando o Processo não tem presidência ativa.
     #: `None` é `conduz`, para quem constrói o alcance à mão.
     responde_pela_conducao: bool | None = None
-    #: **O Processo tem presidência ativa?** (code review do #647). Já sabido sem consulta quando a
-    #: pessoa preside, ou quando é Gestor (que lê as presidências para `responde`); `None` é "não
-    #: lido", e a derivação pergunta só se precisar.
+    #: **O Processo tem presidência ativa, pelo vínculo?** (code review do #647). É o que alocar
+    #: exige, e a suspensão não o muda (227, FR-12901): quem conduz é a pergunta de cima. Já sabido
+    #: sem consulta quando a pessoa preside, ou quando é Gestor (que lê as presidências para
+    #: `responde`); `None` é "não lido", e a derivação pergunta só se precisar.
     presidencia_ativa: bool | None = None
 
     @classmethod
@@ -2248,9 +2249,10 @@ class Alcance:
         if base is not None and base.e_sistemica:
             # O Gestor que também preside responde pela condução; o que não preside, só onde o
             # Processo não tem presidência ativa (Q-MA-1). Uma consulta, e só para o Gestor.
-            presidentes = _presidentes_ativos(edital.processo)
-            responde = not presidentes or getattr(ator, "subject", "") in presidentes
-            presidencia_ativa = bool(presidentes)
+            presidencias = _presidencias(edital.processo)
+            conduzem = {subject for subject, suspenso in presidencias if not suspenso}
+            responde = not conduzem or getattr(ator, "subject", "") in conduzem
+            presidencia_ativa = bool(presidencias)
         return cls(
             conduz=conduz,
             consulta=conduz or ator.can("auditoria:consultar"),
@@ -2286,15 +2288,14 @@ class Alcance:
         return self.pratica(responsavel)
 
 
-def _presidentes_ativos(processo):
-    """Quem preside o Processo agora: vínculo ativo, função presidente (Q-MA-1)."""
-    from processo_seletivo.comissoes.domain.funcoes import Funcao
-    from processo_seletivo.comissoes.models import MembroComissao
+def _presidencias(processo):
+    """`[(subject, acesso suspenso)]` das presidências do Processo, numa consulta (Q-MA-1; 227)."""
+    from processo_seletivo.comissoes.domain import funcoes
 
-    return set(
-        MembroComissao.objects.filter(
-            processo=processo, ativo=True, funcao=Funcao.PRESIDENTE
-        ).values_list("identity_subject", flat=True)
+    return list(
+        funcoes.presidencias()
+        .filter(processo=processo)
+        .values_list("identity_subject", "acesso_suspenso")
     )
 
 

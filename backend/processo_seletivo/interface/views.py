@@ -7549,6 +7549,7 @@ def comissao(request, processo_id):
         ]
     if so_sem_etapa:
         linhas = [linha for linha in linhas if not linha["etapas"]]
+    tem_presidente, presidencia_suspensa = comissao_selectors.situacao_da_presidencia(processo)
     return render(
         request,
         "interface/comissao.html",
@@ -7560,7 +7561,8 @@ def comissao(request, processo_id):
             "busca": busca,
             "so_sem_etapa": so_sem_etapa,
             "filtrando": bool(busca or so_sem_etapa),
-            "tem_presidente": comissao_selectors.tem_presidente(processo),
+            "tem_presidente": tem_presidente,
+            "presidencia_suspensa": presidencia_suspensa,
             "erro": erro,
             "chave_idempotencia": uuid4().hex,
         },
