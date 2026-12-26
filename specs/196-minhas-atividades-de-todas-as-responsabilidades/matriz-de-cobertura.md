@@ -171,6 +171,7 @@ com o motivo · **?** decisão da spec.
 | 80 | "A validade termina em ‹data›. Prorrogue, se…" | CND | DEC | término da validade | MA, CC | AÇÃO, com a data e a origem | `andamento.py:3168` |
 | 80a | "Registrar a renúncia à vaga" / "Registrar N renúncias à vaga" (208, FR-11253; acrescida em 22/12/2026) | CND | P | — | MA, CC | AÇÃO | `andamento.py` |
 | 80b | "Ver o aviso de convocação que não saiu" / "Ver N avisos de convocação que não saíram" (214, FR-11844; acrescida em 23/12/2026) | CND | P | — | MA, CC | AÇÃO | `andamento.py` |
+| 80c | "Rever 1 não atendimento de quem enviou algo" / "Rever N não atendimentos de quem enviou algo" (212, FR-11620; acrescida em 26/12/2026) | CND | DEC | — | MA, CC | AÇÃO | `andamento.py` |
 
 ### Formalização e conclusão
 

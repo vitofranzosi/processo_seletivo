@@ -46,7 +46,7 @@ def registrar_efeito(
     exatamente o comportamento desejado quando `desfechar` já abriu a sua.
     """
     especie = (especie or "").strip()
-    if especie not in nomes.ESPECIES_DE_EFEITO:
+    if especie not in (nomes.EFEITO_EXCLUSAO, nomes.EFEITO_INCLUSAO):
         raise DomainError(
             nomes.ESPECIE_DE_EFEITO_INVALIDA,
             "O efeito de ocupação é exclusão ou inclusão, e nada mais.",
@@ -89,6 +89,30 @@ def registrar_efeito(
             registrado_por=registrado_por,
             registrado_em=registrado_em,
         )
+
+
+def negar_efeito(
+    efeito, *, fundamento, ato_de_origem_id, rotulo_da_origem, registrado_por, registrado_em
+):
+    """Tira um efeito da conta, porque o ato que o originou foi tornado sem efeito (212, D-003).
+
+    **Uma linha a mais, e nenhuma a menos**: a negada continua legível, e por ser efeito novo do
+    mesmo recorte a apuração vigente fica obsoleta como em qualquer outro.
+    """
+    return EfeitoDeOcupacao.objects.create(
+        edital_id=efeito.edital_id,
+        perfil_id=efeito.perfil_id,
+        marco_id=efeito.marco_id,
+        lista_id=efeito.lista_id,
+        inscricao_id=efeito.inscricao_id,
+        especie=nomes.EFEITO_NEGACAO,
+        nega=efeito,
+        fundamento=fundamento,
+        ato_de_origem_id=ato_de_origem_id,
+        rotulo_da_origem=rotulo_da_origem,
+        registrado_por=registrado_por,
+        registrado_em=registrado_em,
+    )
 
 
 def efeitos_do_recorte(*, edital, perfil_id, marco_id, lista_id=None):
@@ -154,8 +178,17 @@ def inscricoes_fora_do_perfil(*, edital):
 
 
 def efeitos_lidos_por(efeitos):
-    """`(especie, inscricao_id)` na forma que `apuracao.apurar` consome."""
-    return [(efeito.especie, efeito.inscricao_id) for efeito in efeitos]
+    """`(especie, inscricao_id)` na forma que `apuracao.apurar` consome.
+
+    **O negado e a negação saem juntos** (212, D-003), e é aqui porque toda conta passa por esta
+    função. `efeitos_do_recorte` continua devolvendo os dois: são eles que a apuração congela.
+    """
+    negados = {efeito.nega_id for efeito in efeitos if efeito.nega_id}
+    return [
+        (efeito.especie, efeito.inscricao_id)
+        for efeito in efeitos
+        if efeito.nega_id is None and efeito.id not in negados
+    ]
 
 
 __all__ = [
@@ -165,6 +198,7 @@ __all__ = [
     "exclusao_do_perfil",
     "exclusoes_do_perfil",
     "inscricoes_fora_do_perfil",
+    "negar_efeito",
     "que_alcancam",
     "registrar_efeito",
 ]

@@ -78,6 +78,7 @@ def passo_da_chamada(
     canal=None,
     renuncia=None,
     resposta=None,
+    reaberta=False,
 ):
     """O passo de uma convocação vigente, pela precedência do data-model (D-007).
 
@@ -138,6 +139,15 @@ def passo_da_chamada(
             "acao",
             DESFECHO,
         )
+    if reaberta and (vencida or vencimento is None):
+        prazo = f"o prazo venceu em {_quando(vencimento)}" if vencida else "ela não tem vencimento"
+        return Passo(
+            VENCIDA,
+            f"Decidir: a comissão reabriu esta convocação, e {prazo}. Para receber algo novo da "
+            "pessoa, corrija a convocação.",
+            "alerta",
+            DESFECHO,
+        )
     if vencida:
         return _passo_da_vencida(resposta, vencimento)
     espera = _espera_do_candidato(documentos, resposta)
@@ -148,6 +158,22 @@ def passo_da_chamada(
     else:
         frase = "Aguardando a resposta do candidato; o Edital não publica prazo."
     return Passo(AGUARDANDO_RESPOSTA, frase, "espera")
+
+
+#: O que constava da pessoa quando o não atendimento foi registrado (212, US1).
+_CONSTAVA = {
+    respostas.ENVIOU: "a pessoa já tinha enviado algo do que foi pedido",
+    respostas.ATENDIDA: "a pessoa já tinha atendido a tudo o que foi pedido",
+    respostas.NA_COMISSAO: "o que havia da pessoa esperava a conferência da comissão",
+    respostas.NADA_A_ATENDER: "a convocação dizia que a pessoa não precisava fazer nada",
+    respostas.SEM_RESPOSTA: "o sistema não tinha recebido nada desta pessoa",
+}
+
+
+def o_que_constava(resposta):
+    return _CONSTAVA.get(
+        resposta.situacao, "o sistema não tinha como saber se a pessoa atendeu por outro meio"
+    )
 
 
 def retificadas_depois(linhas, versao):
@@ -503,6 +529,7 @@ def anotar(linhas, *, convocacoes, raizes, previa_do_aviso, agora):
             canal=linha.get("canal"),
             renuncia=linha.get("renuncia"),
             resposta=linha.get("resposta"),
+            reaberta=linha.get("reaberta", False),
         )
         linha["aviso"] = (
             situacao_do_aviso(
@@ -555,6 +582,7 @@ RELACOES = {
     "aguardando_documentos": Consulta(passos=(atendimento.DOCUMENTOS,)),
     "prontas": Consulta(passos=(atendimento.PRONTA,)),
     "com_desfecho": Consulta(grupo=atendimento.DECIDIDA),
+    "a_rever": Consulta(passos=(atendimento.REVER,)),
 }
 
 
@@ -683,14 +711,14 @@ def indice(
         )
     a_decidir, url = relacao("vencidas_a_decidir")
     if a_decidir:
+        venceram = all(x["estado"] == nomes.CONVOCADO_VENCIMENTO_DECORRIDO for x in a_decidir)
         por_conferir = sum(1 for x in a_decidir if atendimento.CONFERIR in x["atendimento"].filtros)
         perguntas.append(
             Pergunta(
                 "vencidas_a_decidir",
                 len(a_decidir),
-                "vencida a decidir individualmente"
-                if len(a_decidir) == 1
-                else "vencidas a decidir uma a uma",
+                ("vencida " if len(a_decidir) == 1 else "vencidas ") * venceram
+                + ("a decidir individualmente" if len(a_decidir) == 1 else "a decidir uma a uma"),
                 trabalho=pode_emitir,
                 detalhe=(
                     _n(por_conferir, "tem documento a conferir", "têm documento a conferir")
@@ -739,6 +767,20 @@ def indice(
                     url=url,
                 )
             )
+    a_rever, url = relacao("a_rever")
+    if a_rever:
+        perguntas.append(
+            Pergunta(
+                "a_rever",
+                len(a_rever),
+                "não atendimento a rever: a pessoa tinha enviado algo"
+                if len(a_rever) == 1
+                else "não atendimentos a rever: as pessoas tinham enviado algo",
+                trabalho=pode_emitir,
+                ato=True,
+                url=url,
+            )
+        )
     desfechadas, url = relacao("com_desfecho")
     aptas = sum(1 for x in desfechadas if x.get("apto"))
     perguntas.append(

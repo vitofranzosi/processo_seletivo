@@ -41,6 +41,8 @@ PENDENCIA = "pendencia"
 DOCUMENTOS = "documentos"
 REQUERIMENTO = "requerimento"
 RESPOSTA = "resposta"
+#: O não atendimento de quem consta ter respondido, que ninguém releu (212, FR-11620).
+REVER = "rever"
 DECIDIDO = "decidida"
 
 PASSOS = (
@@ -56,6 +58,7 @@ PASSOS = (
     DOCUMENTOS,
     REQUERIMENTO,
     RESPOSTA,
+    REVER,
     DECIDIDO,
 )
 #: O que a comissão pode fazer já, com o prazo ainda correndo (FR-12104).
@@ -80,6 +83,21 @@ class Atendimento:
         return bool(self.filtros & TRABALHO_DA_COMISSAO)
 
 
+def nada_mais_se_espera(linha):
+    """Se o que falta nesta convocação em aberto é a comissão decidir, e não a pessoa responder.
+
+    Com o vencimento decorrido; e na reaberta sem vencimento, que esperaria para sempre uma data que
+    não existe (212, FR-11625).
+    """
+    if linha["estado"] == nomes.CONVOCADO_VENCIMENTO_DECORRIDO:
+        return True
+    return bool(
+        linha.get("reaberta")
+        and linha["estado"] == nomes.CONVOCADO_PRAZO_EM_CURSO
+        and linha["convocacao"].vencimento is None
+    )
+
+
 def o_lote_alcanca(linha):
     """A condição do registro em lote (211, FR-11510), e a do grupo *sem nenhum envio*.
 
@@ -92,6 +110,8 @@ def o_lote_alcanca(linha):
         and linha["estado"] == nomes.CONVOCADO_VENCIMENTO_DECORRIDO
         and linha.get("resposta") is not None
         and linha["resposta"].entra_no_lote
+        # A comissão acabou de reabrir: repetir o registro em conjunto desfaria a decisão (212).
+        and not linha.get("reaberta")
     )
 
 
@@ -101,12 +121,14 @@ def classificar(linha):
         # Antes do desfecho: quem renunciou depois do aceite tem os dois, e falta registrar (208).
         return _de(INDIVIDUAL, RENUNCIA)
     if linha["desfecho"] is not None:
+        if linha.get("a_rever"):
+            return Atendimento(DECIDIDA, REVER, frozenset({REVER, DECIDIDO}))
         return _de(DECIDIDA, DECIDIDO)
     trabalho = _trabalho(linha)
     if linha["estado"] == nomes.CONVOCADO_PRAZO_NAO_INICIADO:
         filtros = {COMUNICAR} | ({trabalho} & {CONFERIR, PRONTA})
         return Atendimento(NAO_INICIADO, COMUNICAR, frozenset(filtros))
-    if linha["estado"] == nomes.CONVOCADO_VENCIMENTO_DECORRIDO:
+    if nada_mais_se_espera(linha):
         if o_lote_alcanca(linha):
             return _de(SEM_ENVIO, REGISTRAR)
         if trabalho == NADA_A_FAZER:
@@ -164,9 +186,11 @@ __all__ = [
     "RENUNCIA",
     "REQUERIMENTO",
     "RESPOSTA",
+    "REVER",
     "SEM_ENVIO",
     "TRABALHO_DA_COMISSAO",
     "Atendimento",
     "classificar",
+    "nada_mais_se_espera",
     "o_lote_alcanca",
 ]

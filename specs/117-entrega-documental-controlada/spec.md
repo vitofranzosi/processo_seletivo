@@ -491,6 +491,10 @@ injetar uma exceção na geração e simular o tempo-limite.
 - **FR-3669**: A pessoa está **apta para formalização** quando o desfecho vigente da convocação vigente
   da **chamada mais recente** da inscrição, no Edital, é um dos que incluem (aceite ou regularização).
   A leitura MUST ser feita na hora.
+  *(Emendada pela FR-11624 da `212`, em 26/12/2026: "chamada mais recente" passa a "chamada que vale". É a mais recente, salvo
+  quando ela se encerrou sem incluir e outra lista tem convocação em aberto, ou aceite registrado ou devolvido por revisão depois
+  desse encerramento. Dentro de uma lista, continua a mais recente. A redação acima é a anterior, preservada, e a FR-3670 e o
+  caso-limite das duas chamadas seguem a mesma leitura.)*
 - **FR-3670**: O conjunto de uma pessoa apta MUST ser formado pelos requisitos da definição vigente
   aplicáveis a ela:
   - **da convocação**: o item da lista da chamada mais recente (FR-3573 da `115`), pela apresentação

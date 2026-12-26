@@ -35,6 +35,7 @@ que ela apurou, e quem audita precisa ver as duas.
     <li><strong>{{ passo.efetivas }}</strong>Efetivas</li>
     <li><strong>{{ passo.ocupadas }}</strong>Ocupadas</li>
     <li><strong>{{ passo.faltando }}</strong>A ocupar</li>
+    {% if passo.alemDasVagas %}<li><strong>{{ passo.alemDasVagas }}</strong>Além das vagas</li>{% endif %}
   </ul>
 
   {% if passo.apuracao.motivo_da_sucessao %}

@@ -439,6 +439,9 @@ def registrar(
         registrado_por=str(getattr(actor, "subject", actor)),
         registrado_em=ctx.now,
     )
+    # **A cadeia continua da ponta, valha ela ou não** (212, FR-11623): sobre o não atendimento que
+    # deixou de valer, a constraint admite um sucessor, e não uma segunda raiz.
+    ponta = selectors.ultimo_registrado(convocacao)
     desfecho = DesfechoDaConvocacao(
         id=identidade,
         convocacao=convocacao,
@@ -447,8 +450,12 @@ def registrar(
         atestado=atestado,
         resultado_sucessor=resultado_sucessor,
         efeito=efeito,
-        desfecho_anterior=anterior,
-        motivo_da_sucessao=texto_do_motivo if anterior is not None else "",
+        desfecho_anterior=ponta,
+        motivo_da_sucessao=(
+            ""
+            if ponta is None
+            else texto_do_motivo or "O não atendimento registrado antes foi tornado sem efeito."
+        ),
         renuncia=renuncia,
         registrado_por=str(getattr(actor, "subject", actor)),
         registrado_em=ctx.now,
@@ -677,7 +684,9 @@ def _recusar_depois_da_desistencia(convocacao, anterior, *, especie):
         )
 
 
-def apuracao_seguinte(ctx, convocacao, *, actor, quantos, correlation_id, no_perfil=False):
+def apuracao_seguinte(
+    ctx, convocacao, *, actor, correlation_id, quantos=1, no_perfil=False, motivo=""
+):
     """A apuração seguinte do recorte e, quando ele é a ampla, as das reservadas que ela alcança.
 
     **As reservadas vêm junto** (achado da revisão da `184`, FR-252 da `016`): o desfecho na ampla
@@ -687,16 +696,24 @@ def apuracao_seguinte(ctx, convocacao, *, actor, quantos, correlation_id, no_per
 
     **A desistência alcança todas as listas, nos dois sentidos** (208, D-006): `no_perfil` percorre
     também a ampla quando o ato foi numa reservada.
+
+    `motivo` é o de quem não registrou desfecho: a revisão do não atendimento (212, FR-11614).
     """
     declarado = _apuracao_do_recorte(
-        ctx, convocacao, actor=actor, quantos=quantos, correlation_id=correlation_id
+        ctx,
+        convocacao,
+        actor=actor,
+        motivo=motivo
+        or f"Efeito de {quantos} desfecho(s) de convocação registrado(s) no mesmo ato.",
+        correlation_id=correlation_id,
     )
     if convocacao.lista_id is None or no_perfil:
         outras = _apuracoes_das_outras_listas(
             ctx,
             convocacao,
             actor=actor,
-            motivo=(
+            motivo=motivo
+            or (
                 f"Efeito de {quantos} desfecho(s) de convocação que vale(m) para todas as listas "
                 "do Perfil."
                 if no_perfil
@@ -755,7 +772,7 @@ def _apuracoes_das_outras_listas(ctx, convocacao, *, actor, motivo, correlation_
     return emitidas
 
 
-def _apuracao_do_recorte(ctx, convocacao, *, actor, quantos, correlation_id):
+def _apuracao_do_recorte(ctx, convocacao, *, actor, motivo, correlation_id):
     """Emite a apuração seguinte do recorte, quando a única causa de obsolescência é o desfecho.
 
     **Três condições, e cada uma protege uma coisa** (050, `D-005`):
@@ -800,9 +817,7 @@ def _apuracao_do_recorte(ctx, convocacao, *, actor, quantos, correlation_id):
                 perfil_id=convocacao.perfil_id,
                 marco_id=convocacao.marco_id,
                 lista_id=convocacao.lista_id,
-                motivo=(
-                    f"Efeito de {quantos} desfecho(s) de convocação registrado(s) no mesmo ato."
-                ),
+                motivo=motivo,
                 now=ctx.now,
                 correlation_id=correlation_id,
             )

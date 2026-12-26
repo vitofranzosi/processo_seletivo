@@ -250,7 +250,7 @@ def _apurar(*, actor, edital, perfil, marco, lista, motivo, now, movimento_admit
         else set()
     )
     try:
-        publicadas, efetivas, ocupadas = calculo.apurar(
+        publicadas, efetivas, contadas = calculo.contar(
             publicadas=_quantidade(linha),
             progrediram_em_ordem=progrediram,
             habilitadas=habilitadas,
@@ -271,6 +271,11 @@ def _apurar(*, actor, edital, perfil, marco, lista, motivo, now, movimento_admit
             "determinar quem é titular sem o desempate julgado.",
             409,
         ) from erro
+
+    # **O que passa das vagas é gravado, e não escondido pelo teto** (212, FR-11613). As ocupadas
+    # param nas efetivas, que é o que a constraint admite; as pessoas a mais vão ao universo.
+    ocupadas = min(contadas, max(efetivas, 0))
+    alem = contadas - ocupadas
 
     # **A cessão é calculada antes de a apuração existir, e o id do movimento nasce aqui.**
     # É o que permite a apuração citar o próprio movimento em `movimentosLidos` e nascer com a
@@ -351,6 +356,7 @@ def _apurar(*, actor, edital, perfil, marco, lista, motivo, now, movimento_admit
                 else {}
             ),
             "naoPreenchidasLidas": [str(n.id) for n in nao_preenchidas_lidas],
+            **({"alemDasVagas": alem} if alem else {}),
         },
         emitida_por=str(getattr(actor, "subject", actor)),
         emitida_em=now,
@@ -436,6 +442,11 @@ def _razao(apuracao, movimento=None):
         f"{apuracao.efetivas} efetivas, {apuracao.ocupadas} ocupadas, "
         f"{apuracao.faltando} a ocupar, sobre a ordem {apuracao.ato_id}."
         + (
+            f" {apuracao.alem_das_vagas} pessoa(s) além das vagas."
+            if apuracao.alem_das_vagas
+            else ""
+        )
+        + (
             f" Motivo da sucessão: {apuracao.motivo_da_sucessao}"
             if apuracao.motivo_da_sucessao
             else ""
@@ -455,6 +466,7 @@ def _declarado(apuracao, movimento=None):
         "efetivas": apuracao.efetivas,
         "ocupadas": apuracao.ocupadas,
         "faltando": apuracao.faltando,
+        "alemDasVagas": apuracao.alem_das_vagas,
         "universo": apuracao.universo,
         "reverteu": movimento.quantidade if movimento is not None else 0,
     }

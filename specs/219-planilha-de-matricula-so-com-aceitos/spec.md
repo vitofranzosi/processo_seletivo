@@ -113,7 +113,8 @@ Quem abre a planilha procurando os documentos das pessoas lê, ali mesmo, por on
 
 ### Edge Cases
 
-- **Aceita numa convocação e chamada depois por outra lista ou outro marco.** Vale a chamada mais recente, como na
+- **Aceita numa convocação e chamada depois por outra lista ou outro marco.** *(Desde a FR-11624 da `212`, 26/12/2026, a chamada
+  aceita depois de a mais recente se encerrar também vale; o texto a seguir é o anterior.)* Vale a chamada mais recente, como na
   formalização (FR-3669 da `117`). Se a mais recente não terminou em aceite, a pessoa fica fora dos dois destinos, e a
   tela diz isso (FR-12263).
 - **Convocação corrigida.** Vale a correção vigente, e a pessoa entra uma vez.

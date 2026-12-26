@@ -12,6 +12,7 @@ mantém.
 from django.utils import timezone
 
 from processo_seletivo.convocacao.application.desfechar import prazo_em_curso
+from processo_seletivo.convocacao.application.revisao import o_que_volta
 from processo_seletivo.convocacao.application.selectors import estado_de, identidades_de
 from processo_seletivo.convocacao.domain import nomes
 from processo_seletivo.convocacao.models import Convocacao
@@ -57,6 +58,90 @@ def da_renuncia(renuncia, titulo):
     if renuncia is None:
         return None
     return {**_pessoa(renuncia, titulo), "prazo": "", "efeito": ""}
+
+
+def da_revisao(desfecho, vaga):
+    """Quem volta, quem foi chamado depois e quantas vagas há, antes do botão (212, FR-11612).
+
+    **As duas pessoas na mesma tela** (UX-3201), com o que acontece a cada uma.
+    """
+    convocacao = desfecho.convocacao
+    volta = o_que_volta(desfecho)
+    if volta is not None:
+        efeito = (
+            "Volta a valer o desfecho registrado antes dele: "
+            f"{volta.get_especie_display().lower()}, de {_dia(volta.registrado_em)}."
+        )
+    elif vaga.ocupa:
+        efeito = "A chamada volta a ficar em aberto, e a pessoa volta a contar entre as vagas."
+    else:
+        efeito = (
+            "A chamada volta a ficar em aberto. A pessoa só ocupa a vaga se a comissão registrar o "
+            "aceite."
+        )
+    prazo = "Sem vencimento informado."
+    if convocacao.vencimento is not None:
+        quando = timezone.localtime(convocacao.vencimento).strftime("%d/%m/%Y às %H:%M")
+        prazo = (
+            f"Continua sendo {quando}."
+            if convocacao.vencimento > timezone.now()
+            else f"Venceu em {quando}, e continua vencido. Para receber algo novo dela, corrija a "
+            "convocação depois desta revisão."
+        )
+    return {
+        **_pessoa(convocacao, "Tornar sem efeito o não atendimento"),
+        "prazo": prazo,
+        "efeito": efeito,
+        "chamadas_depois": "\n".join(
+            f"{x['nome']} · {x['protocolo']}, {x['situacao']}. Continua como está."
+            for x in vaga.chamadas_depois
+        )
+        or "Ninguém foi chamado para esta lista depois do registro.",
+        "vagas": _para_as_vagas(vaga),
+    }
+
+
+def ciencia_da_vaga(vaga):
+    """O quadro e a marca de quem revê sem vaga para todos, ou `None` (212, FR-11613)."""
+    if not vaga.falta:
+        return None
+    partes = [
+        f"Com a revisão, a lista fica com {_para_as_vagas(vaga)}. O sistema não escolhe quem fica: "
+        "a comissão pode acrescentar uma vaga, na ocupação, se houver de onde, ou esperar a "
+        "próxima que surgir."
+    ]
+    if vaga.nao_preenchidas:
+        partes.append(
+            f"Há {_n(vaga.nao_preenchidas, 'vaga declarada não preenchida', _NAO_PREENCHIDAS)}. "
+            "Desfaça a declaração na ocupação, com motivo, para a conta seguinte sair."
+        )
+    if vaga.mudaram_de_lista:
+        partes.append(
+            "Depois do registro, "
+            f"{_n(vaga.mudaram_de_lista, 'vaga desta lista passou', 'vagas desta lista passaram')} "
+            "para a ampla concorrência, e a revisão não a devolve."
+        )
+    return {
+        "campo": "ciencia_da_vaga",
+        "quadro": " ".join(partes),
+        "frase": f"Sei que ficam {_para_as_vagas(vaga)}, e torno o registro sem efeito.",
+        "falta": "Nada foi gravado. Confirme que sabe que falta vaga para todos.",
+    }
+
+
+_NAO_PREENCHIDAS = "vagas declaradas não preenchidas"
+
+
+def _n(quantos, singular, plural):
+    return f"{quantos} {singular if quantos == 1 else plural}"
+
+
+def _para_as_vagas(vaga):
+    return f"{_n(vaga.pessoas, 'pessoa', 'pessoas')} para {_n(vaga.vagas, 'vaga', 'vagas')}"
+
+
+def _dia(instante):
+    return timezone.localtime(instante).strftime("%d/%m/%Y")
 
 
 def da_correcao(edital, convocacao_id):

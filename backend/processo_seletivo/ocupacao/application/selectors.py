@@ -344,6 +344,8 @@ def ocupacao_do_recorte(*, edital, perfil_id, marco_id, lista_id=None, at=None):
         "efetivas": None if sem_apuracao else vigente.efetivas,
         "ocupadas": None if sem_apuracao else vigente.ocupadas,
         "faltando": None if sem_apuracao else vigente.faltando,
+        # As pessoas que a conta achou além das vagas (212): sem isto, "0 a ocupar" diria que fecha.
+        "alemDasVagas": 0 if sem_apuracao else vigente.alem_das_vagas,
         "estado": estado,
         "causasDeObsolescencia": [item["causa"] for item in causas],
         # **Os movimentos que a apuração vigente leu**, e não os de hoje: a tela mostra o que o ato
@@ -436,6 +438,7 @@ def historico_do_recorte(*, edital, marco_id, lista_id=None, perfil_id=None):
             "efetivas": item.efetivas,
             "ocupadas": item.ocupadas,
             "faltando": item.faltando,
+            "alemDasVagas": item.alem_das_vagas,
             "movimentos": _movimentos_lidos_por_apuracao(item),
             "vigente": item is vigente,
             "causasDeObsolescencia": [c["causa"] for c in causas.get(item.id, [])],

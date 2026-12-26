@@ -6550,6 +6550,9 @@ OPERACOES = {
     # A renúncia da própria pessoa e a decisão sobre ela (208, FR-11270). O registro é um desfecho.
     "CONVOCACAO_RENUNCIAR": "Renúncia à vaga confirmada pela pessoa convocada",
     "CONVOCACAO_RENUNCIA_SEM_EFEITO": "Renúncia à vaga tornada sem efeito",
+    # A releitura do não atendimento (212, FR-11606).
+    "CONVOCACAO_NAO_ATENDIMENTO_SEM_EFEITO": "Não atendimento tornado sem efeito",
+    "CONVOCACAO_NAO_ATENDIMENTO_CONFIRMADO": "Não atendimento relido e mantido",
     "CONVOCACAO_COMUNICAR": "Comunicação de convocação emitida",
     "CONVOCACAO_ATESTAR": "Atestado de fato externo registrado",
     # A leitura do candidato (`FR-288b`). Entra na mesma trilha porque a pergunta que ela responde
@@ -6652,6 +6655,7 @@ AGREGADOS = {
     "DesfechoDaConvocacao": "Desfecho de convocação",
     "RenunciaAVaga": "Renúncia à vaga",
     "RenunciaSemEfeito": "Renúncia à vaga sem efeito",
+    "RevisaoDoNaoAtendimento": "Revisão de não atendimento",
     "ComunicacaoEmitida": "Comunicação de convocação",
     "AtestadoDeFatoExterno": "Atestado de fato externo",
     "ApresentacaoDeDocumento": "Documento apresentado na convocação",
@@ -10538,6 +10542,7 @@ def convocacao_da_pessoa(request, edital_id, marco_id, convocacao_id):
                 "lembrete": lembretes.situacao(
                     linha["convocacao"], linha.get("resposta"), agora=timezone.now()
                 ),
+                "revisao": _revisao_na_pagina(linha),
                 "aviso_do_resultado": (
                     situacao_dos_avisos.do_desfecho(chamada.id, agora=timezone.now())
                     if linha["desfecho"] is not None
@@ -10909,6 +10914,7 @@ def convocacao_historico(request, edital_id, marco_id):
         ).values_list("id", "emitido_em")
     )
     from processo_seletivo.convocacao.application import renuncia as nucleo_da_renuncia
+    from processo_seletivo.convocacao.application import revisao as revisao_do_nao_atendimento
 
     return marcar_como_privada(
         render(
@@ -10925,6 +10931,11 @@ def convocacao_historico(request, edital_id, marco_id):
                     for ato, situacao in nucleo_da_renuncia.historico(
                         {c.inscricao_id for c in convocacoes}, processo=edital.processo
                     )
+                ],
+                # Os não atendimentos relidos, com os atos em ordem (212, FR-11623).
+                "revisoes": [
+                    {"inscricao": identificadas[c.inscricao_id], "atos": atos}
+                    for c, atos in revisao_do_nao_atendimento.historico(convocacoes)
                 ],
                 "processo": edital.processo,
                 "edital": edital,
@@ -11180,6 +11191,7 @@ def _contexto_dos_documentos(request, ator, edital, marco_id, convocacao):
         envio_de,
         estado_de,
         identidades_de,
+        reaberta,
     )
     from processo_seletivo.processos.domain.finalizacao import PROCESSO_FINAL
 
@@ -11219,6 +11231,7 @@ def _contexto_dos_documentos(request, ator, edital, marco_id, convocacao):
         "convocacao": vigente,
         "desfecho": desfecho,
         "estado": estado_de(vigente, agora=agora),
+        "reaberta": reaberta(vigente),
         "documentos": leitura if leitura.pedidos else None,
         **vizinhas["comunicacao"],
     }
@@ -12849,6 +12862,7 @@ def _conferencia_do_lote(edital, marco_id, lista_id, complemento):
             ),
             ("nadaAFazer", "não tinha nada a fazer", "não tinham nada a fazer"),
             ("listaIncompleta", "tem a lista incompleta", "têm a lista incompleta"),
+            ("reaberta", "foi reaberta pela comissão", "foram reabertas pela comissão"),
         )
         if fora.get(razao)
     )
@@ -13554,6 +13568,118 @@ def tornar_renuncia_sem_efeito_view(request, edital_id, marco_id, renuncia_id):
         request.session["erro_da_convocacao"] = erro.detail
         request.session["codigo_do_erro"] = getattr(erro, "code", "")
     return redirect(destino)
+
+
+def _nao_atendimento_do_edital(edital, desfecho_id):
+    """O registro deste Edital que ainda pode ser revisto, ou `None` — a recusa é a do comando."""
+    from processo_seletivo.convocacao.application import revisao
+    from processo_seletivo.convocacao.models import DesfechoDaConvocacao
+
+    desfecho = (
+        DesfechoDaConvocacao.objects.filter(pk=desfecho_id, convocacao__edital=edital)
+        .select_related("convocacao__edital__processo", "efeito")
+        .first()
+    )
+    if desfecho is None or revisao.impedimento(desfecho) is not None:
+        return None
+    return desfecho
+
+
+@require_http_methods(["POST"])
+def rever_nao_atendimento_view(request, edital_id, marco_id, desfecho_id):
+    """Tornar sem efeito um não atendimento (212, FR-11600): a conferência sempre, e a volta."""
+    from processo_seletivo.convocacao.application import revisao
+
+    ator, edital, _ = _edital_para_classificar(request, edital_id, somente_gestao=True)
+    if ator is None:
+        return identidade.pedir_identificacao(request)
+    destino = _volta_do_ato(
+        request, edital_id, marco_id, _identidade_ou_404(request.POST.get("lista"))
+    )
+    motivo = request.POST.get("motivo") or ""
+    desfecho = _nao_atendimento_do_edital(edital, desfecho_id)
+    vaga = revisao.a_vaga(desfecho) if desfecho is not None else None
+    conferencia = conferencia_do_texto.exigir(
+        request,
+        acao="nao_atendimento_sem_efeito",
+        compor=lambda: (
+            (camadas_do_portal.da_revisao(desfecho, motivo.strip()), 1, "Tornar sem efeito")
+            if desfecho is not None
+            else None
+        ),
+        destino=destino,
+        declaracao=pessoa_da_conferencia.ciencia_da_vaga(vaga) if vaga is not None else None,
+        quem=pessoa_da_conferencia.da_revisao(desfecho, vaga) if vaga is not None else None,
+    )
+    if conferencia is not None:
+        return conferencia
+    try:
+        request.session["resultado_da_convocacao"] = revisao.tornar_sem_efeito(
+            actor=ator,
+            processo_id=edital.processo_id,
+            desfecho_id=desfecho_id,
+            hipotese=request.POST.get("hipotese") or "",
+            motivo=motivo,
+            ciencia_da_vaga=request.POST.get("ciencia_da_vaga") == "1",
+            idempotency_key=request.POST.get("chave") or uuid4().hex,
+            correlation_id=request.correlation_id,
+        )
+        request.session["acao_da_convocacao"] = "nao_atendimento_sem_efeito"
+    except DomainError as erro:
+        request.session["erro_da_convocacao"] = erro.detail
+        request.session["codigo_do_erro"] = getattr(erro, "code", "")
+    return redirect(destino)
+
+
+@require_http_methods(["POST"])
+def confirmar_nao_atendimento_view(request, edital_id, marco_id, desfecho_id):
+    """O registro está certo (212, FR-11621). Sem conferência: o texto não chega a ninguém."""
+    from processo_seletivo.convocacao.application import revisao
+
+    ator, edital, _ = _edital_para_classificar(request, edital_id, somente_gestao=True)
+    if ator is None:
+        return identidade.pedir_identificacao(request)
+    try:
+        request.session["resultado_da_convocacao"] = revisao.confirmar_registro(
+            actor=ator,
+            processo_id=edital.processo_id,
+            desfecho_id=desfecho_id,
+            motivo=request.POST.get("motivo") or "",
+            idempotency_key=request.POST.get("chave") or uuid4().hex,
+            correlation_id=request.correlation_id,
+        )
+        request.session["acao_da_convocacao"] = "nao_atendimento_confirmado"
+    except DomainError as erro:
+        request.session["erro_da_convocacao"] = erro.detail
+        request.session["codigo_do_erro"] = getattr(erro, "code", "")
+    lista_id = _identidade_ou_404(request.POST.get("lista"))
+    return redirect(_volta_do_ato(request, edital_id, marco_id, lista_id))
+
+
+def _revisao_na_pagina(linha):
+    """O que a página da pessoa diz e oferece sobre o não atendimento dela (212), ou `None`.
+
+    Com o registro em vigor, os formulários — ou por que não cabem. Reaberta a chamada, o que foi
+    revisto: sem isso a página mostraria uma chamada em aberto sem história.
+    """
+    from processo_seletivo.convocacao.application import revisao
+    from processo_seletivo.convocacao.domain import nomes as nomes_da_convocacao
+
+    desfecho = linha["desfecho"]
+    if desfecho is None or desfecho.especie != nomes_da_convocacao.NAO_ATENDIMENTO:
+        feita = revisao.ultima_da_chamada(linha["convocacao"])
+        return {"feita": feita} if feita is not None else None
+    impedimento = revisao.impedimento(desfecho)
+    resposta = revisao.resposta_no_registro(desfecho)
+    return {
+        "desfecho": desfecho,
+        "impedimento": impedimento[1] if impedimento is not None else "",
+        "encerrado": impedimento is not None and impedimento[0] == "invalid_state",
+        "hipoteses": revisao.hipoteses(resposta),
+        "a_rever": linha.get("a_rever"),
+        "constava": conducao_da_convocacao.o_que_constava(resposta),
+        "confirmacao": desfecho.revisoes.first(),
+    }
 
 
 def _botao_do_desfecho(especie, depois_do_aceite):

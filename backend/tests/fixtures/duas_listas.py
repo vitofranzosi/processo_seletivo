@@ -144,7 +144,9 @@ class DuasListas:
         return na_ampla, na_ppi
 
 
-def montar_duas_listas(gestor, api_client, manager_headers, process_payload, *, prefixo="208"):
+def montar_duas_listas(
+    gestor, api_client, manager_headers, process_payload, *, prefixo="208", cotistas_pcd=2
+):
     from tests.integration.ocupacao.test_concomitancia import habilitar
 
     certame = certame_sorteado_com_quadro(
@@ -154,13 +156,13 @@ def montar_duas_listas(gestor, api_client, manager_headers, process_payload, *, 
         process_payload,
         prefixo=prefixo,
         com_corte=True,
-        quantos=7,
+        quantos=5 + cotistas_pcd,
         cotistas_ppi=3,
-        cotistas_pcd=2,
+        cotistas_pcd=cotistas_pcd,
         geral=1,
         ppi=1,
         pcd=1,
-        alvo=7,
+        alvo=5 + cotistas_pcd,
     )
     emitir_cortes(certame, gestor, prefixo)
     habilitar(certame, certame["inscricoes"])

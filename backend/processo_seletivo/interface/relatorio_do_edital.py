@@ -1334,7 +1334,7 @@ def _convocacoes(edital, agora):
     """
     todas = list(
         Convocacao.objects.filter(edital=edital).prefetch_related(
-            "sucessoras", "desfechos__sucessores", "comunicacoes"
+            "sucessoras", "desfechos", "comunicacoes"
         )
     )
     from processo_seletivo.convocacao.application.renuncia import a_espera
@@ -1352,7 +1352,7 @@ def _convocacoes(edital, agora):
         prazo = None
         outros = Counter()
         for c in lista:
-            desfecho = _desfecho_vigente(c)
+            desfecho = convocacao.desfecho_de(c)
             if desfecho is not None:
                 if desfecho.especie == nomes_da_convocacao.ACEITE:
                     aceitas += 1
@@ -1427,13 +1427,6 @@ def _redigir(nao_publicas, perfis, omitidos, complementares=frozenset()):
             f" {onde}"
         )
     return redigidas
-
-
-def _desfecho_vigente(c):
-    for desfecho in c.desfechos.all():
-        if not desfecho.sucessores.all():
-            return desfecho
-    return None
 
 
 def _somar_convocacoes(itens):

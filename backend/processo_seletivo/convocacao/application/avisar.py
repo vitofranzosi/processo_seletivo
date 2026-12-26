@@ -162,6 +162,7 @@ def _a_avisar(convocacoes, *, referencia):
     que a pessoa leu, e calá-la deixaria valendo um prazo que caiu.
     """
     from processo_seletivo.avisos.models import DestinatarioDoAviso
+    from processo_seletivo.convocacao.application.selectors import a_que_vale
 
     anteriores = DestinatarioDoAviso.objects.filter(
         aviso__origem=avisos.CONVOCACAO, inscricao_id__in=[c.inscricao_id for c in convocacoes]
@@ -169,17 +170,17 @@ def _a_avisar(convocacoes, *, referencia):
     avisadas = {convocacao for convocacao, _, _ in anteriores}
     pela_publicacao = {inscricao for _, inscricao, dita in anteriores if dita == referencia}
     por_inscricao = {}
-    for convocacao in convocacoes:
+    for convocacao in sorted(convocacoes, key=lambda c: (c.criado_em, c.id), reverse=True):
         if convocacao.id in avisadas:
             continue
         corrige = convocacao.convocacao_anterior_id in avisadas
         if convocacao.inscricao_id in pela_publicacao and not corrige:
             continue
-        # **A que a página mostra**: a mesma ordem de `vigentes_por_inscricao`.
-        atual = por_inscricao.get(convocacao.inscricao_id)
-        if atual is None or (convocacao.criado_em, convocacao.id) > (atual.criado_em, atual.id):
-            por_inscricao[convocacao.inscricao_id] = convocacao
-    escolhidas = {c.id for c in por_inscricao.values()}
+        por_inscricao.setdefault(convocacao.inscricao_id, []).append(convocacao)
+    # **A que a página mostra**: a mesma escolha de `vigentes_por_inscricao`.
+    escolhidas = {
+        (a_que_vale(delas) if delas[1:] else delas[0]).id for delas in por_inscricao.values()
+    }
     return [c for c in convocacoes if c.id in escolhidas]
 
 

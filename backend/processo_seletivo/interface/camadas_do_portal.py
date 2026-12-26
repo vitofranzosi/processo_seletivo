@@ -13,6 +13,7 @@ Cada função devolve pares `(rótulo, texto)`, na ordem do portal.
 from django.utils import timezone
 
 from processo_seletivo.convocacao.application.mensagens_da_renuncia import curso_da
+from processo_seletivo.convocacao.application.revisao import o_que_volta
 from processo_seletivo.convocacao.domain.forma_de_atender import do_perfil
 from processo_seletivo.convocacao.domain.nomes import NAO_ATENDIMENTO
 from processo_seletivo.convocacao.models import (
@@ -70,6 +71,16 @@ def da_renuncia(renuncia, fundamento):
     )
     composto = DesfechoDaConvocacao(fundamento=fundamento, registrado_em=timezone.now())
     return [(LE_PRIMEIRO, frase), _do_registro(composto)]
+
+
+def da_revisao(desfecho, motivo):
+    """As da revisão do não atendimento, como a página da convocação as mostra (212, FR-11622)."""
+    frase = frases.frase_da_revisao(
+        registrado_em=desfecho.registrado_em,
+        revisto_em=timezone.now(),
+        reabriu=o_que_volta(desfecho) is None,
+    )
+    return [(LE_PRIMEIRO, frase), (_recolhido(frases.MOTIVO_DA_REVISAO), motivo)]
 
 
 def da_convocacao(convocacao_id, conteudo, fundamento):
