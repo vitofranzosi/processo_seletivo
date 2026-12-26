@@ -71,6 +71,13 @@ Um só lugar: frente, situação, decisões tomadas por delegação e verificaç
 - As tabelas protegidas passam de 98 a **99**.
 - **Na implantação**: o primeiro nome público de `DJANGO_ALLOWED_HOSTS` precisa ser o do portal, e quem estiver a até dois dias do vencimento recebe o lembrete na primeira execução.
 
+## A versão 4 dos dois modelos de ingresso com reserva (decisão 17)
+
+A verificação de PPI e PcD vem antes da análise documental, com o cronograma junto. Um certame simulado em cada modelo prova que o
+indeferido e o ausente saem da reserva, ficam na ampla, e a vaga vai ao próximo; na versão 3, os dois ocupavam. O preço, todos os inscritos
+da cota passarem pela verificação, está na limitação do modelo, no
+[registro](../../doc/revisao-de-dominio-dos-modelos-de-referencia/verificacao-antes-da-analise.md) e na decisão 28.
+
 ## Depois do merge
 
 - Novidades: a regra da casa pede os PRs já na `main`. Assuntos: Retificação que não para a avaliação; busca de campo; cronograma em ordem; avisar quem avalia; Revisão que avisa a Etapa sem efeito; comissão pelo e-mail; cenário do Requerimento.
