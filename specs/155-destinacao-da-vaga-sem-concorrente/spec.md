@@ -58,17 +58,13 @@ dezembro. A redação de *Esta entrega*, abaixo, fica como registro da primeira.
 **Corrigido na revisão de 26/12/2026:**
 - a vaga que uma cota manda à ampla pode fazer titular de lá quem ocupava outra cota. A apuração das outras
   reservadas passa a ficar obsoleta (`movimentosDaAmplaLidos`), o ato confere a conta de agora antes de
-  decidir, e a pessoa chamada na cota que a vaga abriu também impede o desfazimento. Vale só para o movimento
-  do ato: a cessão que a apuração faz por saldo continua como era, e o defeito antigo dela está em
-  [`doc/achado-janela-encolhida-na-reversao-por-saldo.md`](../../doc/achado-janela-encolhida-na-reversao-por-saldo.md);
-- a vaga destinada não encolhe a janela dos titulares: a última habilitada continua titular;
+  decidir, e a pessoa chamada na cota que a vaga abriu também impede o desfazimento;
 - o desfecho que devolveria a pessoa à lista cuja vaga já foi destinada é recusado: primeiro se desfaz a
   destinação; se ela não se desfaz mais, a recusa diz por quê, e a decisão é administrativa;
 - a lista de sorteio cujos inscritos foram todos eliminados até a Etapa de habilitação é lista sem quem
-  concorra, e a eliminação ainda não publicada, ou com o prazo de recurso correndo, impede o ato;
-- o quadro retificado sobre vaga já destinada é avisado na Retificação, que continua livre. Enquanto uma cota
-  tiver mais ocupantes do que vagas, nenhuma apuração do marco é emitida, e a recusa manda desfazer a
-  destinação ou corrigir o quadro;
+  concorra, e o prazo contra a eliminação impede o ato enquanto corre;
+- o quadro retificado sobre vaga já destinada é avisado na Retificação, e a apuração que passaria das vagas
+  manda desfazer a destinação;
 - o texto das declarações anteriores a esta entrega não vai a público: só o fato.
 
 **Não entra, e por quê:**

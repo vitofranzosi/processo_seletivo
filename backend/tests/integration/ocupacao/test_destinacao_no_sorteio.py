@@ -374,7 +374,7 @@ def test_por_saldo_a_lista_sem_ninguem_diz_que_nao_ha_ato(
 def eliminados(gestor, api_client, manager_headers, process_payload):
     """A Etapa de habilitação antes do sorteio eliminou o único inscrito da PPI."""
 
-    def montar(prefixo, *, faltando_consolidar=False, consequencia="ELIMINADA", cabe_recurso=True):
+    def montar(prefixo, *, faltando_consolidar=False, consequencia="ELIMINADA"):
         from django.utils import timezone
 
         from processo_seletivo.comissoes.domain.funcoes import Funcao
@@ -390,8 +390,6 @@ def eliminados(gestor, api_client, manager_headers, process_payload):
         ][0]
         etapa = marco["stages"][0]
         marco["drawMethod"] = {**marco["drawMethod"], "qualifyingStageId": etapa}
-        if not cabe_recurso:
-            marco["appealWindow"] = {"admits": False}
         edital = publish_original(api_client, manager_headers, process_payload, draft=draft)
         constituir(gestor, edital.processo, [("maria", Funcao.PRESIDENTE)], prefixo=prefixo)
         inscricoes = inscrever(edital, 4, primeiro=901, modalidades={0: LISTA_PPI, 1: LISTA_PCD})
@@ -425,49 +423,14 @@ def eliminados(gestor, api_client, manager_headers, process_payload):
     return montar
 
 
-def publicar_a_analise(edital, etapa, recurso_ate):
-    """A publicação preliminar que abre o prazo contra a eliminação."""
-    from uuid import uuid4
-
-    from django.utils import timezone
-
-    from processo_seletivo.divulgacao.models import PublicacaoDasInscricoes
-    from processo_seletivo.publicacoes.application.selectors import effective_version
-
-    PublicacaoDasInscricoes.objects.create(
-        edital=edital,
-        natureza="PRELIMINAR",
-        etapa_id=etapa,
-        versao=effective_version(edital_id=edital.id),
-        admite_recurso=True,
-        recurso_evento_id=uuid4(),
-        recurso_ate=recurso_ate,
-        quantidade=4,
-        conteudo_publico=b"{}",
-        conteudo_publico_hash="0" * 64,
-        documento=b"%PDF",
-        documento_hash="0" * 64,
-        publicado_por="teste",
-        publicado_em=timezone.now(),
-        signatario_id=uuid4(),
-        signatario_nome="Diretora",
-        signatario_cargo="Diretora-Geral",
-    )
-
-
 def test_eliminados_todos_antes_do_sorteio_a_vaga_se_destina(eliminados, client, settings):
-    """A relação da lista é recusada, e a tela mandava classificar o que não se classifica. Com o
-    prazo contra a eliminação aberto e fechado, a vaga se destina."""
-    from datetime import timedelta
-
+    """A relação da lista é recusada, e a tela mandava classificar o que não se classifica."""
     from django.urls import reverse
-    from django.utils import timezone
 
     from tests.interface.conftest import identificar
 
     settings.INTERFACE_SELETOR_IDENTIDADE = True
-    edital, _, etapa = eliminados("sorteio-155-eliminados")
-    publicar_a_analise(edital, etapa, timezone.now() - timedelta(days=1))
+    edital, _, _ = eliminados("sorteio-155-eliminados")
 
     previa = previa_da_destinacao(**_recorte(edital), fatos_externos=Composicao())
     assert previa["recusa"] is None and previa["quantidade"] == 1
@@ -483,12 +446,7 @@ def test_eliminados_todos_antes_do_sorteio_a_vaga_se_destina(eliminados, client,
 
 def test_retirada_da_reserva_a_vaga_se_destina_do_mesmo_jeito(eliminados):
     """164: a pessoa continua na ampla, e já não concorre pela lista."""
-    from datetime import timedelta
-
-    from django.utils import timezone
-
-    edital, _, etapa = eliminados("sorteio-155-retirada", consequencia="RETIRADA_DA_RESERVA")
-    publicar_a_analise(edital, etapa, timezone.now() - timedelta(days=1))
+    edital, _, _ = eliminados("sorteio-155-retirada", consequencia="RETIRADA_DA_RESERVA")
 
     assert previa_da_destinacao(**_recorte(edital), fatos_externos=Composicao())["recusa"] is None
 
@@ -496,15 +454,36 @@ def test_retirada_da_reserva_a_vaga_se_destina_do_mesmo_jeito(eliminados):
 def test_com_o_prazo_da_eliminacao_aberto_a_vaga_espera(eliminados, client, settings):
     """FR-6306: o recurso ainda pode devolver a pessoa à lista, e o Centro diz até quando."""
     from datetime import timedelta
+    from uuid import uuid4
 
     from django.urls import reverse
     from django.utils import timezone
 
+    from processo_seletivo.divulgacao.models import PublicacaoDasInscricoes
+    from processo_seletivo.publicacoes.application.selectors import effective_version
     from tests.interface.conftest import identificar
 
     settings.INTERFACE_SELETOR_IDENTIDADE = True
     edital, _, etapa = eliminados("sorteio-155-prazo")
-    publicar_a_analise(edital, etapa, timezone.now() + timedelta(days=2))
+    PublicacaoDasInscricoes.objects.create(
+        edital=edital,
+        natureza="PRELIMINAR",
+        etapa_id=etapa,
+        versao=effective_version(edital_id=edital.id),
+        admite_recurso=True,
+        recurso_evento_id=uuid4(),
+        recurso_ate=timezone.now() + timedelta(days=2),
+        quantidade=4,
+        conteudo_publico=b"{}",
+        conteudo_publico_hash="0" * 64,
+        documento=b"%PDF",
+        documento_hash="0" * 64,
+        publicado_por="teste",
+        publicado_em=timezone.now(),
+        signatario_id=uuid4(),
+        signatario_nome="Diretora",
+        signatario_cargo="Diretora-Geral",
+    )
 
     recusa = previa_da_destinacao(**_recorte(edital), fatos_externos=Composicao())["recusa"]
     assert recusa[0] == nomes.DESTINACAO_IMPEDIDA
@@ -543,55 +522,3 @@ def test_por_saldo_o_centro_diz_o_limite(
     centro = client.get(reverse("interface:pagina-anterior", args=[edital.id])).content.decode()
 
     assert "O GPS ainda não leva esta vaga à ampla concorrência" in centro
-
-
-def test_antes_de_a_eliminacao_ser_publicada_a_vaga_espera(eliminados):
-    """O prazo que ainda não começou impede tanto quanto o que corre: destinada antes, a vaga já
-    teria outra pessoa quando o recurso de quem foi eliminado chegasse."""
-    edital, _, _ = eliminados("sorteio-155-antes")
-
-    recusa = previa_da_destinacao(**_recorte(edital), fatos_externos=Composicao())["recusa"]
-
-    assert recusa[0] == nomes.DESTINACAO_IMPEDIDA
-    assert "ainda não foi publicada" in recusa[1]
-
-
-@pytest.mark.parametrize("cabe", [True, False], ids=["cabe-recurso", "nao-cabe"])
-def test_publicado_o_resultado_do_marco_vale_o_prazo_dele(eliminados, cabe, raiz_de_arquivos):
-    """O resultado da ampla também abre o prazo contra a eliminação; o marco que nega o recurso não
-    tem prazo a esperar, e exige só o resultado no ar."""
-    from processo_seletivo.sorteios.application.ocorrencia import observar_ocorrencia
-    from processo_seletivo.sorteios.application.sorteio import constituir_sorteio
-    from processo_seletivo.sorteios.infrastructure.fontes.loteria_federal import FonteDeTeste
-    from processo_seletivo.sorteios.models import RelacaoDeHabilitados
-    from tests.fixtures.sorteio import METODO
-    from tests.integration.ocupacao.test_condicao_do_esgotamento import publicar_definitivo
-
-    edital, _, _ = eliminados("sorteio-155-marco", cabe_recurso=cabe)
-    ato = {
-        "actor": presidente(),
-        "processo_id": edital.processo_id,
-        "correlation_id": "teste-155",
-    }
-    ocorrencia = observar_ocorrencia(
-        **ato,
-        fonte=METODO["source"],
-        referencia=METODO["occurrence"],
-        idempotency_key="sorteio-155-marco-ocorrencia",
-        fonte_externa=FonteDeTeste(),
-    )["ocorrencia"]
-    constituir_sorteio(
-        **ato,
-        edital_id=edital.id,
-        relacao_id=RelacaoDeHabilitados.objects.get(edital=edital).id,
-        ocorrencia_id=ocorrencia,
-        idempotency_key="sorteio-155-marco-sorteio",
-    )
-    publicar_definitivo({"edital": edital}, lista_id=None)
-
-    recusa = previa_da_destinacao(**_recorte(edital), fatos_externos=Composicao())["recusa"]
-
-    if cabe:
-        assert recusa[0] == nomes.DESTINACAO_IMPEDIDA and "ainda corre" in recusa[1]
-    else:
-        assert recusa is None

@@ -720,11 +720,6 @@ def _movimento_posterior(apuracao):
     próximo da cota nunca era chamado. É o que `acrescimosDaAmplaLidos` já faz com a vaga acrescida
     (184). A apuração anterior à chave não a tem: para ela, posterior é o registrado depois de ela
     ser emitida, como nos efeitos da ampla.
-
-    **Só o movimento gravado pelo ato** — a destinação e o desfazimento dela. A cessão que a
-    apuração faz por saldo continua como era antes da `155`: a condição dela é decisão em aberto
-    (D-015), e reapurar por causa dela tira a vaga de quem a janela encolhida deixa de fora
-    (`doc/achado-janela-encolhida-na-reversao-por-saldo.md`).
     """
     universo = apuracao.universo or {}
     lidos = {str(i) for i in universo.get("movimentosLidos") or []}
@@ -740,7 +735,6 @@ def _movimento_posterior(apuracao):
             return True
         if (
             apuracao.lista_id is not None
-            and movimento.edital_id is not None
             and alcanca(movimento, None)
             and (da_ampla is not None or movimento.registrado_em > apuracao.emitida_em)
         ):

@@ -286,7 +286,6 @@ def apurar(
     efeitos_lidos=(),
     empates_residuais=None,
     acrescidas=0,
-    cedidas_pelo_ato=0,
 ):
     """`(publicadas, efetivas, ocupadas)` para um recorte.
 
@@ -331,9 +330,6 @@ def apurar(
     recebidas = sum(q for _, recebida, q in movimentos_lidos if recebida)
     cedidas = sum(q for _, recebida, q in movimentos_lidos if not recebida)
     efetivas = int(publicadas) + recebidas - cedidas + int(acrescidas)
-    # **A destinação não encolhe a janela** (155): a vaga que ela levou era a que ninguém podia
-    # ocupar, e recortar a ordem sem ela tiraria a vaga da última pessoa habilitada. Só a do ato: a
-    # que a apuração cede por saldo continua como era (D-015).
     # **Suplente não ocupa vaga, e o teto diz isso.** A faixa pode ser maior que o quadro: no
     # 77/2026 são 40 vagas com 30 suplentes alcançados na mesma faixa (`D-011` da `014`), e se
     # todos habilitarem a interseção dá 70. Ocupar 70 de 40 não é um número grande — é um número
@@ -344,7 +340,7 @@ def apurar(
     # aceita, entra por `efeitos_lidos`, e não por uma segunda contagem.
     titulares = titulares_iniciais(
         progrediram_em_ordem=progrediram_em_ordem,
-        efetivas=efetivas + int(cedidas_pelo_ato),
+        efetivas=efetivas,
         ocupantes_da_ampla=ocupantes_da_ampla,
         empates_residuais=empates_residuais,
         habilitadas=habilitadas,
