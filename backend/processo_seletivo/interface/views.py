@@ -13220,6 +13220,7 @@ def desfechar_view(request, edital_id, marco_id, convocacao_id):
             depois_do_aceite=request.POST.get("depois_do_aceite") == "1",
             com_alcance=alcance is not None,
         ),
+        retira=pessoa_da_conferencia.retira_a_vaga(especie),
         aviso=pessoa_da_conferencia.aviso_do_resultado(
             Convocacao.objects.filter(id=convocacao_id, edital=edital).values_list(
                 "inscricao_id", flat=True
@@ -13344,6 +13345,7 @@ def registrar_renuncia_view(request, edital_id, marco_id, renuncia_id):
         alcance=alcance_da_desistencia.da_renuncia(renuncia) if a_espera else None,
         sempre=True,
         quem=pessoa_da_conferencia.da_renuncia(renuncia, "Conferir a renúncia"),
+        retira=True,
     )
     if conferencia is not None:
         return conferencia

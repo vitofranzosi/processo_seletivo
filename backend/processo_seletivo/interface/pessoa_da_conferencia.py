@@ -15,7 +15,7 @@ from processo_seletivo.convocacao.application.desfechar import prazo_em_curso
 from processo_seletivo.convocacao.application.selectors import estado_de, identidades_de
 from processo_seletivo.convocacao.domain import nomes
 from processo_seletivo.convocacao.models import Convocacao
-from processo_seletivo.ocupacao.domain.nomes import EFEITO_INCLUSAO
+from processo_seletivo.ocupacao.domain.nomes import EFEITO_EXCLUSAO, EFEITO_INCLUSAO
 
 #: Sem "continua" nem "sai de quem ocupa": o titular já contava como ocupante antes de responder, e
 #: quem foi chamado para a vaga que vagou, não. As frases valem para os dois.
@@ -131,6 +131,11 @@ def _pessoa(ato, titulo):
         "nome": pessoa["nome"],
         "protocolo": pessoa["protocolo"],
     }
+
+
+def retira_a_vaga(especie):
+    """O desfecho que exclui da ocupação, pela tabela do comando (225, FR-12766)."""
+    return nomes.EFEITO_POR_DESFECHO.get(especie) == EFEITO_EXCLUSAO
 
 
 def _efeito(especie):

@@ -243,8 +243,11 @@ def test_a_conferencia_do_desfecho_diz_de_quem_e(
     convocar(edital, gestor, outra["id"], idempotency_key="q2")
     identificar(client, "carlos", ["gestor"])
 
-    lido = _bloco(_conferir_o_desfecho(client, edital, convocada["id"], especie))
+    pagina = _conferir_o_desfecho(client, edital, convocada["id"], especie)
+    lido = _bloco(pagina)
 
+    # O vermelho diz que o ato retira a vaga; o aceite confirma na cor comum (225, FR-12766).
+    assert ('value="confirmar" class="botao perigoso"' in pagina) == (especie != "ACEITE")
     assert f"{titulo}{pessoa['nome']}" in lido
     assert f"{pessoa['nome']} · {pessoa['protocolo']}" in lido
     assert outra["nome"] not in lido

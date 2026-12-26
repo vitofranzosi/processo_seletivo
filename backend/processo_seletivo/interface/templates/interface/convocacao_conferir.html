@@ -166,7 +166,7 @@ para os titulares.
       <p class="nota">Para mudar algo depois, use «Corrigir esta convocação», com motivo.</p>
     </div>
     <div class="gestos">
-      <button type="submit" name="etapa" value="confirmar" class="botao perigoso"{% if not lugar and not escolha_da_autoridade.opcoes %} disabled{% endif %}>Convocar {{ quem }}{% if lugar %}<span class="so-no-gps">&nbsp;e publicar</span><span class="so-fora">&nbsp;sem publicar</span>{% elif quantas == 1 %} e enviar a mensagem{% else %} e enviar {{ quantas }} mensagens{% endif %}</button>
+      <button type="submit" name="etapa" value="confirmar" class="botao"{% if not lugar and not escolha_da_autoridade.opcoes %} disabled{% endif %}>Convocar {{ quem }}{% if lugar %}<span class="so-no-gps">&nbsp;e publicar</span><span class="so-fora">&nbsp;sem publicar</span>{% elif quantas == 1 %} e enviar a mensagem{% else %} e enviar {{ quantas }} mensagens{% endif %}</button>
       <a href="{{ destino }}" class="acao">Cancelar</a>
     </div>
   </section>

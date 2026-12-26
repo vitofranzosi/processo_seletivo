@@ -92,6 +92,7 @@ def exigir(
     atendimento=(),
     quem=None,
     aviso=None,
+    retira=False,
 ):
     """A resposta da conferência, ou `None` quando o ato pode ser praticado agora.
 
@@ -125,6 +126,8 @@ def exigir(
     `aviso` é a oferta do e-mail de que há resultado (156, FR-6430): `{"com_endereco"}`, ou `None`
     com a chave desligada. **É pedido, e não ciência**: a marca se conserva na volta, e nada a
     exige.
+
+    `retira` é o ato que tira a vaga de alguém: o botão fica vermelho, e só nele (225, FR-12766).
     """
     campo = campo_de(acao)
     digitado = (request.POST.get(campo) or "").strip()
@@ -180,6 +183,7 @@ def exigir(
         "opcional": sempre or bool(atendimento),
         "resumo": assinado,
         "rotuloDoBotao": rotulo_do_botao,
+        "retira": retira,
         "erro": "" if etapa != "confirmar" else declaracao["falta"] if igual else TEXTO_MUDOU,
     }
     return redirect(f"{destino}#conferir-o-texto")

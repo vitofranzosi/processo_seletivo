@@ -66,6 +66,6 @@ nova — o resumo assinado não confere.
       <label for="declaracao-do-desfecho">{{ conferencia.declaracao.frase }}</label></p>
     {% endif %}
     {% if conferencia.aviso %}{% include "interface/_pedir_o_aviso_do_resultado.html" with quantas=conferencia.aviso.com_endereco marcado=conferencia.aviso.marcado rotulo="Avisar a pessoa por e-mail" %}{% endif %}
-    <p class="acoes"><button type="submit" name="etapa" value="confirmar" class="botao">{{ conferencia.rotuloDoBotao }}</button> <button type="submit" name="etapa" value="conferir" class="acao"{% if conferencia.alcance.ciencia or conferencia.alcance.saida or conferencia.declaracao %} formnovalidate{% endif %}>Conferir o texto de novo</button></p>
+    <p class="acoes"><button type="submit" name="etapa" value="confirmar" class="botao{% if conferencia.retira %} perigoso{% endif %}">{{ conferencia.rotuloDoBotao }}</button> <button type="submit" name="etapa" value="conferir" class="acao"{% if conferencia.alcance.ciencia or conferencia.alcance.saida or conferencia.declaracao %} formnovalidate{% endif %}>Conferir o texto de novo</button></p>
   </form>
 </section>
