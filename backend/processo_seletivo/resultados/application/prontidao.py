@@ -668,26 +668,33 @@ def _verificacoes_anteriores(edital, etapa_id, vigentes, conteudo):
     ]
 
 
-def esperam_a_verificacao(*, edital, etapa_id, conteudo, aguardando=None):
+def esperam_a_verificacao(*, edital, etapa_id, conteudo, lida=None, so_na_faixa=True):
     """`{inscrição: (Perfil, Modalidade)}` de quem a verificação ainda retém (225, FR-12768).
 
     Só quem **não tem resultado** numa verificação anterior a esta Etapa e ainda pode concorrer:
-    quem espera outra Etapa, ou já foi eliminado em qualquer uma, não conta. `aguardando` é o da
-    participação, para quem já a leu. Sem verificação anterior, vazio e sem consulta.
+    quem espera outra Etapa, foi eliminado em qualquer uma ou ficou fora do corte que alimenta esta
+    não conta. `lida` é `(aguardando, fora)` da participação, para quem já a leu. Sem verificação
+    anterior, vazio e sem consulta.
+
+    `so_na_faixa=False` conta também quem está fora do corte: com o da ampla emitido e o da lista
+    ainda não, o cotista aparece fora de um corte que ainda pode alcançá-lo.
     """
     vigentes = {UUID(str(etapa["id"])): etapa for etapa in conteudo.get("stages") or []}
     verificacoes = _verificacoes_anteriores(edital, etapa_id, vigentes, conteudo)
     if not verificacoes:
         return {}
-    if aguardando is None:
-        _, _, aguardando, _, _, _ = participacao_detalhada(
+    if lida is None:
+        _, _, aguardando, fora, _, _ = participacao_detalhada(
             edital=edital,
             etapa_id=etapa_id,
             vigentes=vigentes,
             conteudo=conteudo,
             exigir_periodo=False,
         )
-    if not aguardando:
+    else:
+        aguardando, fora = lida
+    candidatas = aguardando - fora if so_na_faixa else aguardando
+    if not candidatas:
         return {}
     dela = ResultadoEtapa.vigentes.filter(inscricao_id=OuterRef("pk"))
     falta = reduce(
@@ -702,7 +709,33 @@ def esperam_a_verificacao(*, edital, etapa_id, conteudo, aguardando=None):
         for inscricao, perfil, modalidade in Inscricao.objects.filter(falta, edital=edital)
         .filter(~Exists(dela.filter(consequencia=ResultadoEtapa.Consequencia.ELIMINADA)))
         .values_list("id", "profile_id", "modality_id")
-        if inscricao in aguardando
+        if inscricao in candidatas
+    }
+
+
+def etapas_que_formam_a_ordem(marco):
+    """As Etapas de que depende **estar** na ordem do marco: quem uma delas não recebe não entra.
+
+    No sorteio, é só a de habilitação: a enumerada não entra em conta nenhuma, e está ali para o
+    marco poder publicar (`faixa.etapa_governada`).
+    """
+    from processo_seletivo.editais.domain.marcos import ordena_por_sorteio
+
+    metodo = marco.get("drawMethod") or {}
+    if ordena_por_sorteio(marco.get("orderProduction") or "", metodo_declarado=bool(metodo)):
+        return [str(metodo["qualifyingStageId"])] if metodo.get("qualifyingStageId") else []
+    return [str(etapa) for etapa in marco.get("stages") or []]
+
+
+def esperam_fora_da_ordem(*, edital, conteudo, perfil_id, marco):
+    """`{inscrição: Modalidade}` de quem concorre no Perfil e a verificação deixa fora da ordem."""
+    return {
+        inscricao: modalidade
+        for etapa in etapas_que_formam_a_ordem(marco)
+        for inscricao, (perfil, modalidade) in esperam_a_verificacao(
+            edital=edital, etapa_id=etapa, conteudo=conteudo
+        ).items()
+        if perfil == str(perfil_id)
     }
 
 
@@ -710,29 +743,25 @@ def esperam_na_lista(*, edital, conteudo, perfil_id, marco_id, lista_id, faixa):
     """As inscrições da lista reservada deste marco que a verificação ainda retém (225, FR-12768).
 
     **São duas leituras do marco, e a espera tira a pessoa de lugares diferentes.** Na Etapa que o
-    corte alimenta, quem espera está em `faixa`. Na que a ordem lê, quem espera nem está na ordem, e
+    corte alimenta, quem espera está em `faixa`. Na que forma a ordem, quem espera nem está nela, e
     por isso se pergunta por toda a lista. A Etapa vem da **regra** do marco, e não do corte
     emitido: sem corte, a conta das vagas cederia do mesmo jeito.
     """
     from processo_seletivo.classificacao.domain.faixa import etapa_governada
     from processo_seletivo.classificacao.domain.universo import por_identidade
-    from processo_seletivo.editais.domain.marcos import ordena_por_sorteio
 
     perfil = por_identidade(conteudo.get("profiles"), perfil_id) or {}
     marco = por_identidade(perfil.get("classificationMilestones"), marco_id) or {}
-    na_faixa = set(faixa)
-    retidas = set()
+    fora_da_ordem = esperam_fora_da_ordem(
+        edital=edital, conteudo=conteudo, perfil_id=perfil_id, marco=marco
+    )
+    retidas = {i for i, modalidade in fora_da_ordem.items() if modalidade == str(lista_id)}
     alimentada = etapa_governada(marco.get("cutRule"))
     if alimentada:
-        espera = esperam_a_verificacao(edital=edital, etapa_id=alimentada, conteudo=conteudo)
-        retidas |= na_faixa.intersection(espera)
-    # No sorteio, a Etapa enumerada não entra na ordem: está ali para o marco poder publicar.
-    sorteia = ordena_por_sorteio(
-        marco.get("orderProduction") or "", metodo_declarado=marco.get("drawMethod")
-    )
-    for lida in () if sorteia else marco.get("stages") or ():
-        espera = esperam_a_verificacao(edital=edital, etapa_id=lida, conteudo=conteudo)
-        retidas |= {i for i, onde in espera.items() if onde == (str(perfil_id), str(lista_id))}
+        espera = esperam_a_verificacao(
+            edital=edital, etapa_id=alimentada, conteudo=conteudo, so_na_faixa=False
+        )
+        retidas |= set(faixa).intersection(espera)
     return retidas
 
 

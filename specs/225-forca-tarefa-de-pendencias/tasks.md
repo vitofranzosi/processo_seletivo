@@ -87,6 +87,13 @@ da cota passarem pela verificação, está na limitação do modelo, no
   `test_espera_pela_verificacao.py`: a ordem que lê a Etapa seguinte saía sem os cotistas; a lista sem corte cedia a vaga; a espera só valia
   na Etapa vizinha; a recusa contava quem já tinha sido verificado ou eliminado; o Centro escondia a convocação em curso; e um Edital sem
   verificação mudava.
+- **Segunda revisão**: quatro formas de Edital sem verificação antes de outra Etapa ficaram idênticas, consultas inclusive. Três achados,
+  corrigidos: o sorteio com Etapa de habilitação ainda cedia a vaga; com dois marcos, quem ficou fora do corte travava a apuração; e a ordem
+  que lê a Etapa seguinte saía pelo gesto do marco sem os cotistas.
+- **O que fica, e não perde vaga**: em casos raros o Centro oferece uma apuração que o comando recusa, dizendo o motivo (reversão por
+  esgotamento com a lista vazia, reversão transcrita), ou espera a verificação de um suplente com a reserva já cheia.
+- **Edital em andamento**: o cotista cujos documentos já tinham sido deferidos sem verificação continua na vaga, como antes. O resultado
+  dado não se desfaz; a comissão precisa verificá-lo.
 
 ## Depois do merge
 

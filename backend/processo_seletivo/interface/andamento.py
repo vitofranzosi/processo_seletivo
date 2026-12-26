@@ -2706,16 +2706,12 @@ class _Leitor:
                 "participantes": {str(i) for i in panorama.get("participantes") or ()},
                 # `{inscrição: (Perfil, Modalidade)}` de quem a Etapa receberia e a verificação da
                 # reserva ainda retém (225, FR-12768).
-                "esperam": {
-                    i: onde
-                    for i, onde in prontidao.esperam_a_verificacao(
-                        edital=self.edital,
-                        etapa_id=eid,
-                        conteudo=self.conteudo,
-                        aguardando=panorama["aguardando"],
-                    ).items()
-                    if i not in panorama["fora"]
-                }
+                "esperam": prontidao.esperam_a_verificacao(
+                    edital=self.edital,
+                    etapa_id=eid,
+                    conteudo=self.conteudo,
+                    lida=(panorama["aguardando"], panorama["fora"]),
+                )
                 if panorama
                 else {},
                 "publicacao": publicacao,
@@ -2986,6 +2982,7 @@ class _Leitor:
         from processo_seletivo.interface import conducao_do_marco
         from processo_seletivo.ocupacao.domain import reversao
         from processo_seletivo.ocupacao.domain.nomes import REVERSAO_POR_SALDO
+        from processo_seletivo.resultados.application import prontidao
         from processo_seletivo.shared.api.problems import DomainError
 
         perfil = no_perfil.perfil
@@ -3025,7 +3022,9 @@ class _Leitor:
             if str(governada_id) in etapas_do_perfil
             else None
         )
-        esperam = (self.etapas_no_edital.get(str(governada_id)) or {}).get("esperam") or {}
+        esperam = {}
+        for eid in (str(governada_id), *prontidao.etapas_que_formam_a_ordem(marco)):
+            esperam.update((self.etapas_no_edital.get(eid) or {}).get("esperam") or {})
         cede_pelo_saldo = reversao.declarada(perfil) == REVERSAO_POR_SALDO
         nome_da_governada = (self.etapas_por_id.get(str(governada_id)) or {}).get("name")
         faltam = [

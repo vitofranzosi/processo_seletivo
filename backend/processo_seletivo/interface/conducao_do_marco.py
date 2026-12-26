@@ -29,7 +29,11 @@ from django.urls import reverse
 from django.utils import timezone
 
 from processo_seletivo.auditoria.models import IdempotencyRecord
-from processo_seletivo.classificacao.application import marco_intermediario, ordem_sem_resultado
+from processo_seletivo.classificacao.application import (
+    marco_intermediario,
+    ordem_antes_da_verificacao,
+    ordem_sem_resultado,
+)
 from processo_seletivo.classificacao.application.calculo import calcular_ordem
 from processo_seletivo.classificacao.application.corte import (
     calcular_corte,
@@ -569,6 +573,9 @@ def _alcance_da_ordem(edital, conteudo, perfil, marco):
             # conferência prometia emitir a ordem do recorte sem nenhum Resultado, e a confirmação
             # devolvia a recusa. É a mesma função que o comando chama, e não uma segunda regra.
             ordem_sem_resultado.recusar(proposta)
+            ordem_antes_da_verificacao.recusar(
+                edital=edital, conteudo=conteudo, perfil_id=perfil["id"], marco=marco
+            )
         except DomainError as recusa:
             itens.append(_item(lista_id, rotulo, IMPEDIDO, razao=recusa.detail))
             continue

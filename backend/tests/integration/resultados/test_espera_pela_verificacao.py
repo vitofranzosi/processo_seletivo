@@ -16,19 +16,24 @@ from processo_seletivo.classificacao.application.emissao_do_corte import (
 )
 from processo_seletivo.classificacao.application.emissao_do_corte import emitir_corte
 from processo_seletivo.comissoes.domain.funcoes import Funcao
-from processo_seletivo.interface import andamento
+from processo_seletivo.interface import andamento, conducao_do_marco
 from processo_seletivo.ocupacao.application import selectors as ocupacao
 from processo_seletivo.ocupacao.application.emissao import emitir_apuracao
 from processo_seletivo.resultados.application import prontidao
 from processo_seletivo.resultados.application.consolidacao import consolidar
 from processo_seletivo.resultados.models import ResultadoEtapa
 from processo_seletivo.shared.api.problems import DomainError
+from processo_seletivo.sorteios.application.ocorrencia import observar_ocorrencia
+from processo_seletivo.sorteios.application.relacao import publicar_relacao
+from processo_seletivo.sorteios.application.sorteio import constituir_sorteio
+from processo_seletivo.sorteios.infrastructure.fontes.loteria_federal import FonteDeTeste
 from tests.conftest import ator_institucional
 from tests.fixtures.comissao import alocar_em, constituir, inscrever, rascunho_com_etapas
 from tests.fixtures.convocacao import convocar
 from tests.fixtures.edital import NAO_CABE_RECURSO, PROFILE_ID
 from tests.fixtures.mesa import concluir_como, distribuir_para
 from tests.fixtures.publicacao import publish_original
+from tests.fixtures.sorteio import METODO
 
 pytestmark = [pytest.mark.integration, pytest.mark.django_db(transaction=True)]
 
@@ -73,9 +78,11 @@ def _de_decisao(letra, ordem, *, codigos=None, eliminatoria=True):
 
 
 class Certame:
-    """Duas pessoas da ampla e três PPI; uma vaga de ampla e uma de PPI, que reverte pelo saldo."""
+    """Duas pessoas da ampla e três PPI; uma vaga de cada, e a de PPI reverte pelo saldo."""
 
-    def __init__(self, etapas, *, le, alimenta, fixtures, alvo=2):
+    def __init__(
+        self, etapas, *, le, alimenta, fixtures, alvo=2, vagas_da_ppi=1, sorteia_quem_passou_em=None
+    ):
         self.gestor, api_client, manager_headers, process_payload = fixtures
         self.passos = 0
         rascunho = rascunho_com_etapas(avaliacoes=1, maxima="100.0000", minima="60.0000")
@@ -86,9 +93,9 @@ class Certame:
         ]
         perfil["vacancyTable"] = [
             {"id": f"{PPI[:-4]}9001", "modalityId": None, "immediateVacancies": 1},
-            {"id": f"{PPI[:-4]}9002", "modalityId": PPI, "immediateVacancies": 1},
+            {"id": f"{PPI[:-4]}9002", "modalityId": PPI, "immediateVacancies": vagas_da_ppi},
         ]
-        perfil["immediateVacancies"] = 2
+        perfil["immediateVacancies"] = 1 + vagas_da_ppi
         perfil["vacancyReversion"] = {"kind": "ON_BALANCE"}
         perfil["classificationMilestones"] = [
             {
@@ -112,6 +119,11 @@ class Certame:
                 "appealWindow": dict(NAO_CABE_RECURSO),
             }
         ]
+        if sorteia_quem_passou_em:
+            metodo = {**METODO, "qualifyingStageId": ETAPAS[sorteia_quem_passou_em]}
+            perfil["classificationMilestones"][0].update(
+                orderProduction="POR_SORTEIO", drawMethod=metodo
+            )
         self.edital = publish_original(api_client, manager_headers, process_payload, draft=rascunho)
         self.processo = self.edital.processo
         self.membros = constituir(
@@ -178,6 +190,22 @@ class Certame:
                 confirmacao_do_calculo=assinatura_da_proposta(proposta),
             )
 
+    def sortear(self, *listas):
+        relacoes = [
+            self._ato(publicar_relacao, **self._recorte(lista))["relacao"] for lista in listas
+        ]
+        ocorrencia = observar_ocorrencia(
+            actor=self.gestor,
+            processo_id=self.processo.id,
+            idempotency_key="espera-verificacao-ocorrencia",
+            correlation_id="teste",
+            fonte=METODO["source"],
+            referencia=METODO["occurrence"],
+            fonte_externa=FonteDeTeste(),
+        )["ocorrencia"]
+        for relacao in relacoes:
+            self._ato(constituir_sorteio, relacao_id=relacao, ocorrencia_id=ocorrencia)
+
     def cortar(self, *listas):
         for lista in listas:
             proposta = calcular_corte(edital=self.edital, **self._recorte(lista))
@@ -203,9 +231,9 @@ class Certame:
 
 @pytest.fixture
 def montar(gestor, api_client, manager_headers, process_payload):
-    def _montar(etapas, *, le="P", alimenta="G", alvo=2):
+    def _montar(etapas, *, le="P", alimenta="G", **campos):
         fixtures = (gestor, api_client, manager_headers, process_payload)
-        return Certame(etapas, le=le, alimenta=alimenta, alvo=alvo, fixtures=fixtures)
+        return Certame(etapas, le=le, alimenta=alimenta, fixtures=fixtures, **campos)
 
     return _montar
 
@@ -228,13 +256,69 @@ def test_a_ordem_que_le_a_etapa_seguinte_espera_os_cotistas(montar):
     assert c.celula(andamento.ORDEM).situacao == andamento.DEPOIS
     assert c.celula(andamento.ORDEM, PPI).situacao == andamento.DEPOIS
 
-    # Quem vai pelo comando também não cede a vaga: os cotistas nem estão na ordem.
+    # Quem vai pelo comando, ou pelo gesto do marco, é recusado: a ordem sairia sem os cotistas.
+    for lista in (None, PPI):
+        with pytest.raises(DomainError) as recusa:
+            c.ordenar(lista)
+        assert recusa.value.code == "ordem_antes_da_verificacao"
+    assert recusa.value.detail.startswith("3 inscrições deste Perfil ainda esperam a verificação")
+    conteudo = c.edital.versoes_consolidadas.latest("materialized_at").content
+    (perfil,) = conteudo["profiles"]
+    (marco,) = perfil["classificationMilestones"]
+    itens = conducao_do_marco._alcance_da_ordem(c.edital, conteudo, perfil, marco)
+    assert {item["situacao"] for item in itens} == {conducao_do_marco.IMPEDIDO}
+
+    c.avaliar("V", dict.fromkeys(c.ppi, FAVORAVEL))
+    c.avaliar("X", dict.fromkeys(c.ppi, "90"))
     c.ordenar(None, PPI)
     c.cortar(None, PPI)
+    assert c.apurar(PPI).ocupadas == 1
+
+
+@pytest.mark.parametrize("alimenta", [None, "G"], ids=["terminal", "com-etapa-alimentada"])
+def test_o_sorteio_com_habilitacao_tambem_nao_cede_a_vaga(montar, alimenta):
+    """A relação só recebe quem passou pela habilitação, e quem espera nem chega a ela."""
+    etapas = [_de_nota("P", 1), _verificacao(2), _de_nota("X", 3)]
+    if alimenta:
+        etapas.append(_de_nota("G", 4))
+    c = montar(
+        etapas, le="X", alimenta=alimenta, sorteia_quem_passou_em="X", vagas_da_ppi=2, alvo=3
+    )
+    verificada = c.ppi[0]
+    c.avaliar("V", {verificada: FAVORAVEL})
+    c.avaliar("X", {**dict.fromkeys(c.ampla, "90"), verificada: "90"})
+    c.sortear(None, PPI)
+    c.cortar(None, PPI)
+    if alimenta:
+        c.avaliar("G", {**dict.fromkeys(c.ampla, "90"), verificada: "10"})
+
+    da_ppi = c.celula(andamento.APURACAO, PPI)
+    assert (da_ppi.situacao, da_ppi.razao) == (
+        andamento.DEPOIS,
+        "2 inscrições ainda esperam a verificação",
+    )
     with pytest.raises(DomainError) as recusa:
         c.apurar(PPI)
     assert recusa.value.code == "cessao_antes_da_verificacao"
-    assert recusa.value.detail.startswith("3 inscrições desta lista ainda esperam a verificação")
+    assert recusa.value.detail.startswith("2 inscrições desta lista ainda esperam a verificação")
+
+
+def test_quem_ficou_fora_do_corte_nao_segura_o_marco_seguinte(montar):
+    """Dois marcos: o segundo lê a Etapa que o primeiro alimenta, e só quem foi à faixa concorre."""
+    c = montar([_de_nota("P", 1), _verificacao(2), _de_nota("G", 3)], alvo=1)
+    c.ordenar(None, PPI)
+    c.cortar(None, PPI)
+    conteudo = c.edital.versoes_consolidadas.latest("materialized_at").content
+    segundo = {"orderProduction": "POR_PONTUACAO", "stages": [ETAPAS["G"]]}
+
+    def esperam():
+        return prontidao.esperam_fora_da_ordem(
+            edital=c.edital, conteudo=conteudo, perfil_id=PROFILE_ID, marco=segundo
+        )
+
+    assert set(esperam()) == {c.ppi[0].id}
+    c.avaliar("V", {c.ppi[0]: "DESFAVORAVEL"})
+    assert esperam() == {}
 
 
 def test_a_lista_sem_corte_tambem_nao_cede_a_vaga(montar):
