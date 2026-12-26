@@ -32,6 +32,11 @@ A equipe relatou três sintomas:
 A equipe recebeu um tutorial com as telas. O que fica registrado aqui é o que o **produto** poderia
 fazer para que essa configuração não passasse despercebida. Ordem aproximada de gravidade.
 
+> **M-1, M-2, M-5 e M-6 resolvidos em 26/12/2026** (225, FR-12715 e FR-12719). A Revisão avisa, sem
+> impedir, as três configurações; a ajuda da Mesa diz que o parecer não defere nem indefere.
+> A Revisão avisa também a verificação que vem depois da Etapa que o corte alimenta: ali o
+> indeferimento não tira ninguém da reserva (164, FR-7027), e é o caso de dois modelos do GPS.
+
 > **M-3 e M-4 resolvidos em 26/12/2026** (225, FR-12750 e FR-12751). O portal não mostra como passo do
 > candidato a Etapa sem efeito, salvo a que declara efeito sobre a pessoa; e o Evento ligado à
 > publicação própria da Etapa diz "Aguardando publicação" enquanto o ato não existe.
