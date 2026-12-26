@@ -466,6 +466,21 @@ def recusar_reenvio_da_pendencia(anterior):
             "O aviso da convocação se reenvia na página de cada pessoa convocada.",
             409,
         )
+    # O da programação de quem avalia (179) também é de uma pessoa, e tem o reenvio dele.
+    if anterior.origem == nomes.PROGRAMACAO:
+        raise DomainError(
+            nomes.AVISO_DE_PROGRAMACAO_SEM_REENVIO,
+            "O aviso da programação se reenvia pela agenda publicada da Etapa, pessoa a pessoa.",
+            409,
+        )
+    # O do resultado (156) não se reenvia: o resultado está na área do candidato, que é o que vale.
+    if anterior.origem == nomes.DESFECHO:
+        raise DomainError(
+            nomes.AVISO_DE_DESFECHO_SEM_REENVIO,
+            "O aviso do resultado da convocação não se reenvia: o resultado está na área do "
+            "candidato. Se for preciso, fale com a pessoa por outro meio.",
+            409,
+        )
 
 
 def confirmar_reenvio(

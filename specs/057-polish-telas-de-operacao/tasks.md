@@ -138,8 +138,9 @@ FR-1060; SC-405).
 - [x] T039 Medição "depois", a 1280 × 900 e a 375 px (FR-1068; SC-410); diff das listas de destinos (vazio); capturas
   "depois" — em `specs/057-polish-telas-de-operacao/verificacao.md`
 - [x] T040 `specs/057-polish-telas-de-operacao/rastreabilidade.md`, requisito a requisito
-- [ ] T041 Reverter `.claude/launch.json`; commit; PR com a tabela antes/depois, o diff vazio, o tamanho
+- [x] T041 Reverter `.claude/launch.json`; commit; PR com a tabela antes/depois, o diff vazio, o tamanho
   da distribuição e o total da suíte. Sem merge.
+  *(26/12/2026, `225`: a entrega está na `main`, com a verificação antes e depois.)*
 
 ## Dependencies
 

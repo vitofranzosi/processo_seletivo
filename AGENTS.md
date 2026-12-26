@@ -213,7 +213,11 @@ por padrão em todo ambiente** desde 15/11, por decisão do usuário
 ([doc/decisao-avisos-ligados-por-padrao-2026-11-15.md](doc/decisao-avisos-ligados-por-padrao-2026-11-15.md));
 antes, produção a herdava desligada à espera da validação de LGPD. Ela vale para todas as origens —
 resultado, chamada, pendência, agenda e, desde a `214`, a convocação publicada, que avisa sozinha cada convocado —, e quem precisa desligá-la num ambiente sem correio pronto
-põe `AVISOS_AOS_CANDIDATOS=false`.
+põe `AVISOS_AOS_CANDIDATOS=false`. **O e-mail do resultado da convocação (156, 225) tem chave própria**,
+`AVISOS_DE_DESFECHO`, que só vale com a geral ligada: ligada em desenvolvimento e teste, desligada em
+produção à espera das pendências institucionais da `156`. **O destinatário de um aviso pode não ser um
+candidato** (179, 225): no da programação de quem avalia, `DestinatarioDoAviso.inscricao` é nulo e vem o
+`membro`; leitor novo que não filtre a origem precisa tratar os dois.
 
 **Os comunicados do Edital (192) e a suspensão e a retomada das inscrições (194) estão ligados em
 todo ambiente, produção inclusive, desde a liberação de 17/12/2026.** As chaves

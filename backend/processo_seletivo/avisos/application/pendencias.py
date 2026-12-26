@@ -330,7 +330,7 @@ def compor_texto(pessoa, *, edital, unidade, endereco_do_portal, agora, atendime
         pendentes=pessoa.pendentes,
         prazo=apresentar(vencimento, agora, fuso) if vencimento else None,
         link=link_da_convocacao(endereco_do_portal, pessoa.inscricao.id),
-        atendimento=unidade.canal("a comissão do certame"),
+        atendimento=unidade.canal(),
         assinatura=unidade.rotulo,
         a_levar=atendimento.presencial,
         local=(atendimento.orientacao.local if atendimento.presencial else "").rstrip("."),

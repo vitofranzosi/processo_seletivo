@@ -115,13 +115,13 @@ def _rodape_visivel(origem, unidade):
     A assinatura e o canal são os da `unidade` (109): a do Edital, na prévia, e a de quem edita, no
     modelo — o modelo é da unidade, e é por ela que o aviso vai assinar.
     """
-    from processo_seletivo.avisos.domain.mensagem import FRASE_DA_CHAMADA
+    from processo_seletivo.avisos.domain.mensagem import FRASE_DA_CHAMADA, linha_do_atendimento
 
     return RODAPE.format(
         destino_oficial="[endereço da publicação oficial]",
         edital="[Edital]",
         frase_da_chamada=FRASE_DA_CHAMADA if origem == nomes.CHAMADA else "",
-        atendimento=unidade.canal("a comissão do certame"),
+        linha_do_atendimento=linha_do_atendimento(unidade.canal()),
         assinatura=unidade.rotulo,
     )
 

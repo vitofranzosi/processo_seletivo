@@ -5,7 +5,7 @@
 **Created**: 2026-12-08
 
 **Status**: Implementada; validação guiada em homologação aceita em 2026-12-14, com o renome real
-do caso 7 como pendência registrada em `validacao-guiada.md`. Sem implantação.
+do caso 7 como pendência registrada em `validacao-guiada.md`. Mergeada (#601), sem implantação em produção.
 
 **Input**: Integrar a entrada da gestão ao LDAP institucional por conexão direta, usando a conta de
 serviço e a conectividade já disponíveis. Em homologação, preservar o seletor de identidade atual e

@@ -1,29 +1,20 @@
 {% load interface_extras %}{% comment %}
-A renúncia feita no portal, à espera de resposta da comissão (208, FR-11250 a FR-11257). **É o único
-ato que o cartão oferece**: o desfecho por outra via, a correção e a mensagem de novo seriam
-recusados pelo comando, e um botão que sempre recusa ensina a desconfiar da tela.
+A exceção de quem responde a uma renúncia (208, FR-11255): a decisão de que ela não vale. O registro é o
+passo da chamada, e mora em `_registro_da_renuncia.html`. **São os dois únicos atos do cartão**: o
+desfecho por outra via, a correção e a mensagem de novo seriam recusados pelo comando, e um botão que
+sempre recusa ensina a desconfiar da tela.
 
-O registro não pede texto: o fundamento é derivado do ato da pessoa, e o complemento, opcional, é
-escrito na conferência, ao lado do que se encerra. O motivo da decisão é obrigatório, e passa pela
-mesma conferência, porque a pessoa o lê no portal.
+O motivo é obrigatório, e passa pela conferência do texto, porque a pessoa o lê no portal.
 {% endcomment %}
-<form method="post" action="{% url 'interface:registrar-renuncia' edital.id marco_id linha.renuncia.id %}" class="confirmar">
-  {% csrf_token %}
-  <input type="hidden" name="lista" value="{{ lista_id|default_if_none:'' }}">
-  {% include "interface/_relacao_nos_campos.html" %}
-  <input type="hidden" name="chave" value="{{ chave_idempotencia }}-renuncia-{{ n }}">
-  <p><strong>Registre a renúncia para liberar a vaga.</strong> Antes de confirmar, você vê o que se encerra e em que listas.</p>
-  <p class="acoes"><button type="submit" class="botao">Registrar a renúncia</button></p>
-</form>
 <div class="outras-acoes" role="group" aria-label="Outras ações desta chamada">
 <details class="como-preencher">
-  <summary>Tornar sem efeito</summary>
+  <summary>Tornar a renúncia sem efeito</summary>
   <form method="post" action="{% url 'interface:tornar-renuncia-sem-efeito' edital.id marco_id linha.renuncia.id %}" class="confirmar">
     {% csrf_token %}
     <input type="hidden" name="lista" value="{{ lista_id|default_if_none:'' }}">
     {% include "interface/_relacao_nos_campos.html" %}
     <input type="hidden" name="chave" value="{{ chave_idempotencia }}-sem-efeito-{{ n }}">
-    <p><strong>Para quando a renúncia não deve valer.</strong> A convocação volta como estava, com o prazo de antes.{% if linha.estado == "CONVOCADO_VENCIMENTO_DECORRIDO" %} O prazo venceu em {{ linha.convocacao.vencimento|date:"d/m/Y H:i" }}. Para dar prazo novo, corrija a convocação depois desta decisão.{% endif %}</p>
+    <p><strong>Use quando a pessoa não reconhece a renúncia, ou quando houve erro.</strong> A convocação volta como estava, com o prazo de antes.{% if linha.estado == "CONVOCADO_VENCIMENTO_DECORRIDO" %} O prazo venceu em {{ linha.convocacao.vencimento|date:"d/m/Y H:i" }}. Para dar prazo novo, corrija a convocação depois desta decisão.{% endif %}</p>
     <p class="campo">
       <label for="hipotese-{{ n }}">Por que a renúncia não tem efeito</label>
       <select id="hipotese-{{ n }}" name="hipotese" required>

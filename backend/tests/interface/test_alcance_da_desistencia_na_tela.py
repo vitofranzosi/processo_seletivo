@@ -1,7 +1,5 @@
 """O alcance da desistência na tela da convocação, antes de registrar (208, FR-11209, FR-11207)."""
 
-import re
-
 import pytest
 from django.urls import reverse
 from django.utils.html import escape
@@ -40,7 +38,7 @@ def test_a_conferencia_nomeia_as_listas_e_as_convocacoes(client, seletor_ligado,
     assert "O que muda com a desistência" in pagina
     for lista in ("Ampla concorrência", "Pretos, pardos e indígenas", "Pessoas com deficiência"):
         assert escape(lista) in pagina
-    assert len(re.findall(r": convocação em aberto</li>", pagina)) == 2
+    assert pagina.count(": convocação em aberto") == 2
     assert "Ninguém é convocado por este registro." in pagina
     assert 'name="ciencia_do_aceite"' not in pagina, "sem aceite em outra lista, nada a marcar"
     acao, campos = _campos_da_conferencia(pagina)

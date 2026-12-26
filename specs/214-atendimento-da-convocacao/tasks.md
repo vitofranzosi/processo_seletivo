@@ -38,8 +38,10 @@ espera o merge da `211` (FR-11895). Testes são exigidos pela Constituição (Pr
 - [x] T011 [P] [US1] `tests/unit/portal/test_atendimento.py`: a situação pela ordem do data-model, os passos de cada uma, no
   máximo uma ação, e as palavras proibidas (FR-11801, FR-11802, FR-11804, FR-11805, FR-11808, FR-11810).
 - [x] T012 [US1] `ps/portal/atendimento.py`: a projeção (D-001, FR-11806, CA-F2).
-- [ ] T013 ◆ [US1] Ligar a projeção à situação da resposta da `211`; teste que cruza portal e gestão no mesmo cenário
+- [x] T013 ◆ [US1] Ligar a projeção à situação da resposta da `211`; teste que cruza portal e gestão no mesmo cenário
   (FR-11807).
+  *(26/12, `225`: portal e gestão partem da mesma leitura dos documentos e do Requerimento, sem código novo; o teste, em nove
+  cenários da jornada, é `test_o_portal_e_a_gestao_leem_a_mesma_resposta`, em `tests/interface/test_percurso_do_atendimento.py`.)*
 - [x] T014 [US1] O trecho do Edital: `ps/portal/atendimento.py` lê as seções `convocacao` e `matricula` do conteúdo que a tela
   já tem; `ps/portal/templates/portal/_trecho_do_edital.html`, escapado (FR-11803, D-009).
 - [x] T015 [P] [US1] `ps/portal/desfecho.py`: as três frases do motivo (FR-11813).
@@ -61,8 +63,9 @@ espera o merge da `211` (FR-11895). Testes são exigidos pela Constituição (Pr
   *(23/12: nenhuma consulta se repete por documento, em `tests/interface/test_portal_atendimento.py`; não foi medida com 100.)*
 - [x] T023 [US1] `tests/navegador/test_jornada_do_atendimento.py`: M-01 a M-03, M-07 a M-14 e M-19 a M-23 a 320, 375, 768 e
   1280 px, sem script, por teclado e com zoom; a ação na primeira tela (CA-U1 a CA-U7, CA-U9, UX-3401, SC-5600).
-- [ ] T024 [US1] E2E-3 e o trecho de portal do E2E-1.
-  *(23/12: em aberto. A página depois do envio está coberta (cenário `B2`); o percurso num teste só, não.)*
+- [x] T024 [US1] E2E-3 e o trecho de portal do E2E-1.
+  *(26/12, `225`: `tests/interface/test_percurso_do_atendimento.py`, do link do e-mail e do código até a página depois do envio
+  e depois do resultado. Pelo cliente de teste; as páginas no navegador estão em `test_jornada_do_atendimento.py`.)*
 
 **Ponto de verificação**: a Entrega A vai sozinha.
 
@@ -107,14 +110,17 @@ contar.
   da FR-084 (FR-11836, FR-11847, CA-C8).
 - [x] T038 ◆ [US2] A contagem na conferência, na página de publicação e no registro externo: `fluxo.py`, `publicar.py`,
   `views.py`, `convocacao_conferir.html`, `publicacao_de_convocados.html`, `convocacao.html` (FR-11831, UX-3406, CA-C5).
-- [ ] T039 ◆ [US2] A frase da conferência na regularização por publicação (FR-11892).
+- [x] T039 ◆ [US2] A frase da conferência na regularização por publicação (FR-11892). *(26/12/2026, pela `225`.)*
 - [x] T040 [US2] A mensagem individual: `ps/convocacao/templates/convocacao/mensagem/*` com `o_que_fazer` e a ressalva;
   `tests/unit/convocacao/test_mensagem.py` e `tests/integration/convocacao/test_mensagem_da_convocacao.py` (FR-11841).
 - [x] T041 [US2] O aviso manual: `ps/interface/avisos.py` reconhece a chamada já avisada pela origem nova e pede justificativa
   (FR-11846).
 - [x] T042 [US2] Teste de equivalência: o mesmo certame com todo correio aceito e com todo recusado dá os mesmos prazo,
   publicação, ocupação e situação (FR-11833, FR-11890, SC-5602, CA-F8).
-- [ ] T043 [US2] E2E-1, E2E-5, E2E-6 e E2E-9.
+- [x] T043 [US2] E2E-1, E2E-5, E2E-6 e E2E-9.
+  *(26/12, `225`: o E2E-1 em `test_percurso_do_atendimento.py`; os outros três já estavam em
+  `tests/integration/avisos/test_aviso_da_convocacao.py`: `test_por_mensagem_individual_ninguem_recebe_segundo_email`,
+  `test_o_registro_externo_avisa_e_so_ele` e `test_o_que_mudou_entre_publicar_e_enviar_impede_o_envio`.)*
 
 ## Fase 4 — A falha tratável (US5, P2) — PR 2
 
@@ -127,7 +133,11 @@ contar.
   negativas (FR-11843).
 - [x] T053 ◆ [US5] `ps/interface/andamento.py` e `cobertura.py`, com a linha na matriz da `196`: a providência, só na falha
   (FR-11844, SC-5608).
-- [ ] T054 [US5] E2E-7.
+- [x] T054 [US5] E2E-7.
+  *(26/12, `225`: provado por partes: `test_sem_endereco_o_aviso_nasce_e_a_pessoa_aparece`,
+  `test_o_que_falhou_se_reenvia_com_o_mesmo_texto_no_endereco_de_agora` e
+  `test_prazo_e_situacao_sao_os_mesmos_com_o_correio_aceito_ou_recusado`, no aviso;
+  `test_a_providencia_so_existe_na_falha` e `test_a_relacao_dos_que_nao_foram_avisados`, na tela.)*
 
 **Ponto de verificação**: a Entrega B vai sozinha, com ou sem a A.
 
@@ -159,7 +169,10 @@ campo digitado, quatro textos iguais.
 - [x] T074 ◆ [US3] `ps/convocacao/domain/resposta.py` e `desfechos_cabiveis.py`: a situação *nada a atender*, fora do lote e
   recusada um a um (FR-11882, CA-F9).
 - [x] T075 [US3] *Nada a fazer* na página, no acompanhamento, no e-mail e na relação; M-24 a M-30 (FR-11881, SC-5610).
-- [ ] T069 [US3] E2E-2, E2E-4 e E2E-10; as células M-04 a M-06 e M-15 a M-18.
+- [x] T069 [US3] E2E-2, E2E-4 e E2E-10; as células M-04 a M-06 e M-15 a M-18.
+  *(26/12, `225`: provado por partes: o texto igual, pela T067; o lote que não alcança quem foi mandado a outro lugar, em
+  `test_quem_foi_mandado_a_outro_lugar_fica_fora_do_lote`; e as células, em `tests/unit/portal/test_atendimento.py`, entre
+  elas "documentos enviados, com orientação". O roteiro do modelo presencial não foi rodado de novo.)*
 
 ## Fase 6 — A correção inteira (US6, P2)
 
@@ -167,7 +180,9 @@ campo digitado, quatro textos iguais.
   anterior e o que continua valendo. Vai no PR 2 (FR-11840).
 - [x] T071 ◆ [US6] A correção só da orientação, com o prazo mantido ou sem vencimento, pela conferência, em `convocar.py` e no formulário da `120`. Vai no PR 3
   (FR-11874).
-- [ ] T072 [US6] E2E-8, em duas partes: o prazo no PR 2, o local no PR 3.
+- [x] T072 [US6] E2E-8, em duas partes: o prazo no PR 2, o local no PR 3.
+  *(26/12, `225`: o prazo em `test_a_correcao_diz_o_que_caiu_e_o_aviso_antigo_nao_sai`; o local em
+  `test_a_correcao_do_local_chega_no_aviso_e_na_relacao`, em `test_percurso_do_atendimento.py`.)*
 
 ## Fase 7 — Fechamento, em cada PR
 

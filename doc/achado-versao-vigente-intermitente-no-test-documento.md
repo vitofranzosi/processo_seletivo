@@ -82,3 +82,10 @@ As saídas possíveis, sem recomendação:
    preciso instrumentar a leitura — por exemplo, fazer `conteudo_vigente` anexar à recusa o
    `valid_from` da versão mais recente do Edital e o `timezone.now()` que ele comparou.
 3. Se `valid_from` for posterior ao instante da consulta, a hipótese se confirma.
+
+## Uma segunda vez, em 26/12/2026
+
+Durante a `225`, `tests/test_vocabulario_do_kit.py` falhou uma vez com `SemVersaoVigente`, num lote com
+outras frentes rodando na mesma máquina, e passou nas quatro rodadas seguintes. O registro do `timed`
+dos noventa minutos anteriores não mostrou correção de hora, e o horário exato não foi anotado: **não
+confirma nem descarta a hipótese**. A suíte inteira do dia, 29.530 casos, não a repetiu.

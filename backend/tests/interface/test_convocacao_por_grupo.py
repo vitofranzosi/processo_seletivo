@@ -82,7 +82,11 @@ def test_a_previa_da_correcao_e_o_texto_que_o_ato_grava(client, cenario):
     )
 
     sucessora = Convocacao.objects.get(convocacao_anterior=raiz)
-    assert sucessora.fundamento == conferencia["previa"]["texto"]
+    # As duas camadas do portal (156, FR-6404): por que a pessoa foi chamada, e o fundamento.
+    (_, primeiro), (recolhido, texto) = conferencia["previa"]
+    assert primeiro.startswith("A comissão chamou você")
+    assert recolhido == "Recolhido em “Fundamento da convocação”"
+    assert sucessora.fundamento == texto
     assert sucessora.fundamento.index("Item 9.1") < sucessora.fundamento.index(FRASE)
 
 

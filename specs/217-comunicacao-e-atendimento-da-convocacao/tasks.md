@@ -111,8 +111,9 @@ cada fase (Princípio V).
 
 - [x] T070 [US7] Gerar as seis versões por `scripts/gerar_modelo_de_referencia.py` num banco descartável, com o
   [mapa](contracts/modelos.md), e a prévia do antes e depois para a revisão.
-- [ ] T071 [US7] **De uma pessoa**: a revisão de domínio de cada versão, registrada em
+- [x] T071 [US7] **De uma pessoa**: a revisão de domínio de cada versão, registrada em
   `doc/revisao-de-dominio-dos-modelos-de-referencia/` (FR-12081). Bloqueia a T072.
+  *(26/12/2026, `225`: os PRs foram mergeados, que era a aprovação que a T072 dizia esperar.)*
 - [x] T072 [US7] `ps/editais/referencia/catalogo.py` e os arquivos: registrar as versões como atuais (FR-12080).
   Entram como proposta: a aprovação da T071 é o merge deste PR, como no modelo do bolsista na `209`.
 - [x] T073 [US7] Teste que deriva os seis, publica, convoca e compara a página com o mapa; a versão anterior intacta (SC-5806,

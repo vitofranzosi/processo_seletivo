@@ -59,6 +59,11 @@ _FORA = {
     "ciencia_da_saida",
     # E a de quem olhou os outros canais, onde o GPS nada exigiu (211, FR-11522).
     "outros_canais",
+    # E a de quem indefere com o prazo da pessoa em curso (152, FR-5803).
+    "ciencia_do_prazo",
+    # O pedido do aviso (156, FR-6430) volta como caixa, com a marca que tinha: como campo oculto,
+    # desmarcá-la na conferência não adiantaria.
+    "avisar",
 }
 TEXTO_MUDOU = (
     "O texto mudou desde a prévia — o fundamento derivado foi atualizado, ou o texto foi editado. "
@@ -86,13 +91,17 @@ def exigir(
     declaracao=None,
     atendimento=(),
     quem=None,
+    aviso=None,
+    retira=False,
 ):
     """A resposta da conferência, ou `None` quando o ato pode ser praticado agora.
 
-    `compor()` devolve `(texto, pessoas, rotulo_da_previa, rotulo_do_botao)`: o texto **como o
-    candidato o lê**, o número de atos que a confirmação praticará, o rótulo sob o qual o portal o
-    mostra e o do botão do ato. Só é chamada com texto digitado ou com `sempre`, porque compor lê o
-    recorte; devolve `None` quando não há o que compor — a recusa, então, é a do comando.
+    `compor()` devolve `(camadas, pessoas, rotulo_do_botao)`: o que o candidato lê, em pares
+    `(rótulo, texto)` na ordem em que o portal os mostra — a frase simples e o fundamento recolhido
+    sob ela (156, FR-6404; FR-3993 da `125`, revista) —, o número de atos que a confirmação
+    praticará e o rótulo do botão do ato. Só é chamada com texto digitado ou com `sempre`, porque
+    compor lê o recorte; devolve `None` quando não há o que compor — a recusa, então, é a do
+    comando.
 
     `alcance` é o quadro do que a desistência expressa encerra (208, FR-11209), ou `None`. **Entra
     no resumo assinado**: se outra convocação da pessoa nasceu ou se encerrou entre a prévia e o
@@ -101,9 +110,10 @@ def exigir(
     `sempre` é do registro da renúncia (208, FR-11251): o fundamento dele é derivado e o
     complemento, opcional, mas o que o ato encerra precisa ser lido antes, com ou sem texto.
 
-    `declaracao` é o quadro do não atendimento onde o GPS nada exigiu (211, FR-11522):
-    `{"quadro", "frase"}`, ou `None`. Entra no resumo pela mesma razão do alcance — se algo chegou
-    entre a prévia e o clique, o quadro já não vale.
+    `declaracao` é o quadro do não atendimento onde o GPS nada exigiu (211, FR-11522) ou o do
+    indeferimento com o prazo em curso (152, FR-5803): `{"campo", "quadro", "frase", "falta"}`, ou
+    `None`. Entra no resumo pela mesma razão do alcance — se algo chegou entre a prévia e o clique,
+    o quadro já não vale. Sem a marca, volta esta conferência, com o que foi digitado (FR-5805).
 
     `atendimento` são os pares do que a correção passa a dizer sobre como atender (214, FR-11877),
     vazio quando ela não o muda. Entra no resumo, e a correção que só muda isso passa por aqui.
@@ -112,6 +122,12 @@ def exigir(
     "nome", "protocolo", "prazo", "efeito"}`, em texto, ou `None`. A conferência dizia "será
     mostrado a 1 pessoa" sem dizer qual, no alto de uma tela com todas elas. Entra no resumo: se o
     prazo venceu entre a prévia e o clique, o que se leu mudou.
+
+    `aviso` é a oferta do e-mail de que há resultado (156, FR-6430): `{"com_endereco"}`, ou `None`
+    com a chave desligada. **É pedido, e não ciência**: a marca se conserva na volta, e nada a
+    exige.
+
+    `retira` é o ato que tira a vaga de alguém: o botão fica vermelho, e só nele (225, FR-12766).
     """
     campo = campo_de(acao)
     digitado = (request.POST.get(campo) or "").strip()
@@ -120,7 +136,8 @@ def exigir(
     composto = compor()
     if composto is None:
         return None
-    texto, pessoas, rotulo_da_previa, rotulo_do_botao = composto
+    camadas, pessoas, rotulo_do_botao = composto
+    texto = "\n".join(dito for _, dito in camadas)
     assinado = resumo(
         (
             "\n".join(
@@ -141,7 +158,9 @@ def exigir(
         pessoas,
     )
     etapa = request.POST.get("etapa") or ""
-    if etapa == "confirmar" and request.POST.get("texto_conferido") == assinado:
+    igual = request.POST.get("texto_conferido") == assinado
+    marcada = declaracao is None or request.POST.get(declaracao["campo"]) == "1"
+    if etapa == "confirmar" and igual and marcada:
         return None
     request.session[CHAVE] = {
         "acao": acao,
@@ -154,16 +173,18 @@ def exigir(
         "campo": campo,
         "rotuloDoCampo": ROTULO_DO_CAMPO[campo],
         "digitado": digitado,
-        "previa": {"rotulo": rotulo_da_previa, "texto": texto},
+        "previa": [list(camada) for camada in camadas],
         "pessoas": pessoas,
         "alcance": alcance,
         "declaracao": declaracao,
         "quem": quem,
+        "aviso": aviso and {**aviso, "marcado": request.POST.get("avisar") == "1"},
         "atendimento": [list(par) for par in atendimento],
         "opcional": sempre or bool(atendimento),
         "resumo": assinado,
         "rotuloDoBotao": rotulo_do_botao,
-        "erro": TEXTO_MUDOU if etapa == "confirmar" else "",
+        "retira": retira,
+        "erro": "" if etapa != "confirmar" else declaracao["falta"] if igual else TEXTO_MUDOU,
     }
     return redirect(f"{destino}#conferir-o-texto")
 

@@ -37,7 +37,7 @@ def aviso_do_ator(actor, aviso_id):
 def _destinatarios_com_tentativas(aviso):
     return list(
         DestinatarioDoAviso.objects.filter(aviso=aviso)
-        .select_related("inscricao")
+        .select_related("inscricao", "membro")
         .prefetch_related(
             Prefetch(
                 "tentativas",

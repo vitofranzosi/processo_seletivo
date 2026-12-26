@@ -39,6 +39,17 @@ def secao(pagina, marca):
     return pagina.split(marca, 1)[1].split("</section>", 1)[0]
 
 
+def test_vencida_sem_canal_nao_manda_falar_com_o_atendimento(client, fx, settings):
+    """FR-6416 da `156`: sem dizer qual, a frase não ajuda; com o canal, ela o diz."""
+    from processo_seletivo.portal.obrigacoes import frase_do_atendimento
+
+    assert frase_do_atendimento("") == ""
+    assert frase_do_atendimento("selecao@exemplo.test").endswith(": selecao@exemplo.test.")
+    settings.PORTAL_ATENDIMENTO = ""
+    pagina = abrir(client, jornada.montar("G", fx), "convocacao")
+    assert "fale com o atendimento" not in pagina.split('class="desistencia"')[0]
+
+
 def test_externo_diz_o_que_o_gps_sabe_e_mostra_o_edital(client, fx, settings):
     """M-01, FR-11801, FR-11803 e FR-11804: era "siga as instruções", e o único botão, desistir.
 

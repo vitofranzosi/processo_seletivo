@@ -268,7 +268,7 @@ def test_a_375_pixels_nada_rola_para_o_lado(navegador, live_server, cenario):
     comissao = _da_comissao(navegador, live_server, largura=375, altura=812)
     comissao.goto(live_server.url + endereco_da_pessoa(_na_ppi(cenario)))
     _cabe_na_largura(comissao)
-    comissao.get_by_text("Tornar sem efeito", exact=True).click()
+    comissao.get_by_text("Tornar a renúncia sem efeito", exact=True).click()
     _cabe_na_largura(comissao)
     _capturar(comissao, "24-celular-gestao-cartao")
     comissao.get_by_role("button", name="Registrar a renúncia").click()

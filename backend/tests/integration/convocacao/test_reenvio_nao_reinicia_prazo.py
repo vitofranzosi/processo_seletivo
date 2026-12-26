@@ -120,6 +120,8 @@ def test_o_reenvio_nao_move_o_vencimento_nem_o_estado(cenario, gestor, caixa):
     convocacao = _carregar(convocada["id"])
     assert convocacao.vencimento == vencimento
     assert selectors.envio_de(convocacao).isoformat() == segunda["enviadaEm"]
+    # FR-12740 da 225: o cartão diz também o primeiro, que é o que o Edital do 77 conta.
+    assert selectors.primeiro_envio_de(convocacao).isoformat() == primeira["enviadaEm"]
     assert (
         selectors.estado_de(convocacao, agora=vencimento + timedelta(minutes=1))
         == nomes.CONVOCADO_VENCIMENTO_DECORRIDO
@@ -129,6 +131,17 @@ def test_o_reenvio_nao_move_o_vencimento_nem_o_estado(cenario, gestor, caixa):
     )
     # FR-6428 da 156: o reenvio dizia "contado do envio desta mensagem" e parecia dar prazo novo.
     assert all("contado do envio" not in mensagem.body for mensagem in caixa[:2])
+
+
+def test_sem_reenvio_o_primeiro_nao_se_repete(cenario, gestor, caixa):
+    """FR-12740 da 225: com um envio só, a data já está dita."""
+    edital, _, _ = cenario
+    convocada = _convocar_com_vencimento(
+        edital, gestor, timezone.now() + timedelta(days=2), "unico-conv"
+    )
+    _emitir(edital, gestor, convocada["id"], "unico-1")
+
+    assert selectors.primeiro_envio_de(_carregar(convocada["id"])) is None
 
 
 def test_depois_do_vencimento_o_reenvio_e_recusado(cenario, gestor, caixa, relogio):

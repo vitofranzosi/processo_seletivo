@@ -87,7 +87,8 @@ def desfechar(client, pagina, especie, fundamento):
     conferir = ler(client, volta["Location"])
     trecho = conferir.split('id="conferir-o-texto"')[1].split("</section>")[0]
     _, campos = formulario(trecho, "/desfecho")
-    return client.post(acao, {**campos, "fundamento": fundamento, "etapa": "confirmar"})
+    marca = {"ciencia_do_prazo": "1"} if especie == nomes.INDEFERIMENTO else {}
+    return client.post(acao, {**campos, **marca, "fundamento": fundamento, "etapa": "confirmar"})
 
 
 def test_a_pagina_diz_o_que_foi_pedido_e_a_situacao(client, seletor_ligado, tres):

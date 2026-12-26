@@ -629,9 +629,16 @@ foi configurado.
 10. Entre no portal como a pessoa remarcada (o e-mail segue o padrão de *Como entrar*:
     `cefor-c20r1p02@treinamento.exemplo.test` é o candidato 02 na primeira rodada). Em **Acompanhar**,
     **Seu horário** mostra o dia novo, a sala, as orientações e o aviso de que o horário mudou.
+11. Volte à presidência e **distribua** as 20 pessoas entre `treino.avaliacao1` e `treino.avaliacao2`.
+    Na agenda publicada, a seção **Quem avalia** oferece **Avisar quem avalia (2)**: confira quem
+    recebe e o texto, confirme e rode o despacho. Saem dois e-mails, sem nome de candidato, cada um
+    com o caminho para a programação da pessoa.
+12. **Remarque** mais alguém: o botão passa a ser **Avisar as mudanças (1)**, e só quem avalia aquela
+    pessoa recebe "Sua programação de entrevistas mudou".
 
 **Resultado esperado:** agenda publicada, com documento e avisos; o horário na página pública e na
-área do candidato; a remarcação com o próprio documento e um aviso só.
+área do candidato; a remarcação com o próprio documento e um aviso só; quem avalia, avisado uma vez e
+de novo só quando a programação dele muda.
 
 **Atenção:** depois de publicada, a agenda não se edita mais em bloco — cada mudança é um ato de uma
 pessoa, com motivo. Incluir quem passou a participar ou cancelar quem deixou de participar pede

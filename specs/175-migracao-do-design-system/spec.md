@@ -235,18 +235,29 @@ decide com o que elas disserem.
 - A `172` (PR #564), sobre a qual esta branch está empilhada.
 - O instrumento do estudo de 14/11 e a cópia da referência da P0 (`REFERENCIA_DUMP`).
 
-## Pendências, para o usuário decidir
+## Pendências, e o que se decidiu
+
+> **Decididas em 26/12/2026, na `225`**, por delegação do usuário. A redação de cada uma é a de 15/11;
+> a decisão vem depois dela.
 
 - **P-1, os indicadores no celular.** Com o mínimo de 9rem, ficam um por linha a 375 px, e dez telas
   cresceram mais de 40 px no celular (até +182 px na Ocupação). Um mínimo menor no estreito daria duas
-  colunas.
+  colunas. **Decisão:** dois por linha. O mínimo passou a 8,5rem, em toda largura: dentro de um cartão
+  sobram 290 px num celular de 375, e dois de 9rem pediam 300. A Ocupação encurtou 162 px a 375 px, e
+  nada mudou a 1280.
 - **P-2, as fichas com o rótulo em caixa alta acima do valor** (o Centro do Edital, a peça do recurso):
   ficam como estão, ou passam a "rótulo e valor" na linha, uma regra por ficha.
+  **Decisão:** ficam como estão. O desenho é próprio dessas fichas, e ninguém apontou dificuldade nelas.
 - **P-3, as larguras de coluna em rem** que ainda limitam texto (`.conducao`, `.definicao-da-formalizacao`,
   `.lista-da-mesa`, a entrada): são colunas, e não prosa, e a branch não as tocou.
+  **Decisão:** ficam. Medidas 262 páginas a 375 px, o texto espremido estava noutro lugar: a razão de cada
+  passo na tabela da fase do Centro do Edital (63 px) e o porquê na tabela de resultados da Etapa (90 px).
+  As duas ganharam um mínimo de 9rem, dentro da moldura que já rola.
 - **P-4, desfazer a folha do piloto**: o que é de tela vai para `telas/` (a Ocupação e a Lista), e a
-  classe `.piloto-ds` sai.
-- **P-5, a fotografia e a comparação de conteúdo** do piloto, para as telas que têm estado.
+  classe `.piloto-ds` sai. **Decisão:** não se desfaz. A folha virou folha de grupo de oito telas, seis
+  delas da Ocupação, e desmontá-la trocaria nome de classe em todas sem mudar nada para quem usa.
+- **P-5, a fotografia e a comparação de conteúdo** do piloto, para as telas que têm estado. **Decisão:** continuam sob demanda,
+  como estão; estendê-las não acha defeito que as jornadas no navegador já não achem.
 
 ---
 

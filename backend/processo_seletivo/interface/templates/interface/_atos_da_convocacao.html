@@ -11,6 +11,7 @@ formulários, e a fotografia em `tests/interface/test_atos_da_chamada.py` prova 
     {% elif linha.estado == "CONVOCADO_PRAZO_NAO_INICIADO" %}<span class="situacao s-CANCELADO">{{ linha.canal.pastilha_sem_comunicacao }}</span>
     {% elif linha.estado == "CONVOCADO_PRAZO_EM_CURSO" %}<span class="situacao s-PUBLICADO">Prazo em curso</span>
     {% elif linha.estado == "CONVOCADO_VENCIMENTO_DECORRIDO" %}<span class="situacao s-EM_REVISAO">Vencimento decorrido</span>
+    {% elif linha.desfecho.renuncia_id %}<span class="situacao s-ENCERRADO">Renúncia registrada</span>
     {% else %}<span class="situacao s-ENCERRADO">{{ linha.desfecho.get_especie_display }}</span>{% endif %}
     {% if linha.apto %}<span class="situacao s-PUBLICADO">Apto para formalização</span>{% endif %}</h2>
   {% comment %}
@@ -19,6 +20,7 @@ formulários, e a fotografia em `tests/interface/test_atos_da_chamada.py` prova 
   passo orienta, e o comando continua decidindo (D-007).
   {% endcomment %}
   <p class="passo-da-chamada"><span class="rotulo-do-passo">{% if linha.passo.tom == "feito" %}Situação{% else %}Próximo passo{% endif %}</span> {{ linha.passo.frase }}{% if linha.passo.acao == "conferir" and confere and linha.documentos %} <a class="acao acao-do-passo" href="{{ url_dos_documentos }}">Conferir os documentos</a>{% elif linha.passo.acao == "desfecho" and pode_emitir %} <span class="ajuda">O formulário do desfecho está aberto abaixo.</span>{% elif linha.passo.acao == "desfecho" or linha.passo.acao == "emitir" or linha.passo.acao == "renuncia" %}{% if not pode_emitir %} <span class="ajuda">É ato de quem conduz a convocação.</span>{% endif %}{% endif %}</p>
+  {% if linha.renuncia and pode_emitir %}{% include "interface/_registro_da_renuncia.html" %}{% endif %}
   {% comment %}
   **Pendência registrada não é candidato avisado** (143, FR-5015 a FR-5018). A conferência
   pendente não gera aviso: o gesto da `134` é por recorte, e o que esta linha diz do aviso vem do
@@ -26,9 +28,10 @@ formulários, e a fotografia em `tests/interface/test_atos_da_chamada.py` prova 
   {% endcomment %}
   {% if linha.aviso %}<p class="aviso-da-pendencia">{{ linha.aviso.frase_da_pendencia }} {{ linha.aviso.frase_do_aviso }}{% if linha.aviso.oferece_o_aviso %} <a href="{% url 'interface:convocacao' edital.id marco_id %}{% if lista_id %}?lista={{ lista_id }}{% endif %}#avisar-pendencias">Ir ao aviso das pessoas com documento pendente</a>{% endif %}</p>{% endif %}
   {% include "interface/_aviso_da_convocacao.html" with envio=linha.envio %}
+  {% if aviso_do_resultado %}<p class="aviso-da-pendencia"><strong>Aviso do resultado por e-mail:</strong> {{ aviso_do_resultado }}</p>{% endif %}
   <dl class="dados-da-inscricao">
     <dt>Espécie</dt><dd>{{ linha.convocacao.get_especie_display }}</dd>
-    {% if linha.enviadaEm %}<dt>{{ linha.canal.rotulo_do_registro }}</dt><dd>{{ linha.enviadaEm|date:"d/m/Y H:i" }}{% if linha.canal.publicacao %} — {{ linha.comunicacao.referencia }}{% endif %}</dd>{% endif %}
+    {% if linha.enviadaEm %}<dt>{{ linha.canal.rotulo_do_registro }}</dt><dd>{{ linha.enviadaEm|date:"d/m/Y H:i" }}{% if linha.canal.publicacao %} — {{ linha.comunicacao.referencia }}{% endif %}{% if linha.primeiraEnviadaEm %}. {{ linha.canal.publicacao|yesno:"O primeiro registro,O primeiro envio" }} foi em {{ linha.primeiraEnviadaEm|date:"d/m/Y H:i" }}, e o prazo é o mesmo{% endif %}</dd>{% endif %}
     {% with publicada=publicadas_no_gps|dicionario_simples:linha.convocacao.id %}{% if publicada %}<dt>Na página pública</dt><dd><a href="{% url 'portal:convocados' publicada.id %}">{{ publicada.numero }}ª publicação de convocados</a></dd>{% endif %}{% endwith %}
     {% if linha.convocacao.vencimento %}<dt>Vencimento</dt><dd>{{ linha.convocacao.vencimento|date:"d/m/Y H:i" }} — {{ linha.canal.contado_de_na_gestao }}</dd>{% endif %}
     {% if linha.convocacao.convocacao_anterior_id %}<dt>Correção</dt><dd>Corrigida em {{ linha.convocacao.criado_em|date:"d/m/Y H:i" }} — <a href="{% url 'interface:convocacao-historico' edital.id marco_id %}{% if lista_id %}?lista={{ lista_id }}{% endif %}">ver o histórico</a></dd>{% endif %}
@@ -56,7 +59,8 @@ formulários, e a fotografia em `tests/interface/test_atos_da_chamada.py` prova 
   **Conformes e "não se aplica" em números separados** (131, FR-4466, UX-301): somados, *"3 de 4
   conferidos"* dizia o mesmo de três conformes e de três afastados.
   {% endcomment %}
-  <p class="nota"><strong>{{ linha.rotulo_documental }}</strong> — {{ linha.documentos.contagens.conformes }} de {{ linha.documentos.contagens.total }} conforme{{ linha.documentos.contagens.conformes|pluralize }}{% if linha.documentos.contagens.nao_se_aplica %} · {{ linha.documentos.contagens.nao_se_aplica }} não se aplica após análise{% endif %}{% if linha.documentos.contagens.recebidos %} · {{ linha.documentos.contagens.recebidos }} para conferir{% endif %}{% if linha.documentos.contagens.complementados %} · {{ linha.documentos.contagens.complementados|reenviados }}{% endif %}{% if linha.documentos.contagens.pendentes %} · {{ linha.documentos.contagens.pendentes }} pendente{{ linha.documentos.contagens.pendentes|pluralize }}{% endif %}{% if linha.documentos.contagens.a_apresentar %} · {{ linha.documentos.contagens.a_apresentar }} a apresentar{% endif %}
+  {% comment %}Quem renunciou já não envia nada (208, FR-11233): "aguardando documentação" seria falso.{% endcomment %}
+  <p class="nota"><strong>{% if linha.renuncia or linha.desfecho.renuncia_id %}Envio de documentos encerrado pela renúncia{% else %}{{ linha.rotulo_documental }}{% endif %}</strong> — {{ linha.documentos.contagens.conformes }} de {{ linha.documentos.contagens.total }} conforme{{ linha.documentos.contagens.conformes|pluralize }}{% if linha.documentos.contagens.nao_se_aplica %} · {{ linha.documentos.contagens.nao_se_aplica }} não se aplica após análise{% endif %}{% if linha.documentos.contagens.recebidos %} · {{ linha.documentos.contagens.recebidos }} para conferir{% endif %}{% if linha.documentos.contagens.complementados %} · {{ linha.documentos.contagens.complementados|reenviados }}{% endif %}{% if linha.documentos.contagens.pendentes %} · {{ linha.documentos.contagens.pendentes }} pendente{{ linha.documentos.contagens.pendentes|pluralize }}{% endif %}{% if linha.documentos.contagens.a_apresentar %} · {{ linha.documentos.contagens.a_apresentar }} a apresentar{% endif %}
     {% comment %}Só para quem confere (revisão do #453): a página dos documentos recusa a auditoria (115, FR-3595, FR-3598), e o link era um convite a um 403.{% endcomment %}{% if confere %}· <a href="{{ url_dos_documentos }}">Documentos da convocação</a>{% endif %}</p>
   {% endif %}
   {% comment %}

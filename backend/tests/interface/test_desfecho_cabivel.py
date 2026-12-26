@@ -159,6 +159,7 @@ def _o_comando_aceita(edital, gestor, convocacao, especie, *, atestado_id):
                 # A declaração é exigência do formulário, e não impedimento (211, FR-11522): como a
                 # ciência, o seletor oferece a espécie, e a conferência pede a marca.
                 outros_canais=True,
+                ciencia_do_prazo=True,
             )
             raise _Desfaz
     except _Desfaz:

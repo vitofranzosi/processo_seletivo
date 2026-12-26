@@ -57,6 +57,10 @@ caracteres. Igual a hoje ⇔ nada mudou para aquela pessoa.
 
 ## 3. O que muda no banco (Incremento 2)
 
+*Como ficou, em 26/12/2026*: a migration é `avisos/0010_origem_programacao`; as duas constraints do
+destinatário são uma só, `ck_destinatario_inscricao_ou_membro`; e não há `ix_destinatario_membro`,
+porque a chave estrangeira já cria o índice.
+
 ### `avisos.Aviso`
 
 | Mudança | Detalhe |

@@ -11,6 +11,9 @@ fica para decisão do usuário.*
 > comunicação"* (FR-3998 da `125`) ficaram fora da `156` de propósito, porque o achado é sobre a
 > mensagem.
 
+> **Situação em 26/12/2026.** A segunda oportunidade está resolvida pela `225` (FR-12740): depois de um reenvio, a
+> página da pessoa, na gestão, e a convocação, no portal, dizem também o primeiro envio, e que o prazo é o mesmo.
+
 ## O que foi descartado
 
 A suspeita era que reenviar a comunicação reiniciasse o prazo, porque `envio_de` toma o envio

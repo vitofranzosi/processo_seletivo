@@ -48,6 +48,19 @@ que resolver, com o caminho, quando não cabe. Só na gestão (`D-007`). {% endc
 <section class="resumo-dos-avaliadores" aria-labelledby="avaliadores-titulo">
   <h2 id="avaliadores-titulo">Quem avalia</h2>
   {% url 'interface:distribuicao' edital.id etapa_id as url_da_distribuicao %}{% include "interface/_coerencia_da_agenda.html" %}
+  {% comment %} O aviso da programação (179, FR-8228, UX-974, UX-975): uma linha, o botão só quando há quem avisar, e pessoa a pessoa aberto só quando há o que resolver. {% endcomment %}
+  {% if programacao.pessoas %}
+  {% if not avisos_ligados %}<p class="ajuda">O aviso da programação por e-mail está desligado, como os demais desta instalação.</p>{% else %}
+  <p>Programação de quem avalia: {{ programacao.linha }}.</p>
+  {% if programacao.botao %}<p class="acoes"><a class="botao secundario" href="{% url 'interface:agenda-avisar-avaliadores' edital.id etapa_id %}">{{ programacao.botao }}</a></p>{% endif %}
+  <details{% if programacao.a_resolver %} open{% endif %}>
+    <summary>Ver pessoa a pessoa</summary>
+    <ul class="falhas-dos-avisos">
+      {% for pessoa in programacao.pessoas %}<li><p><strong>{{ pessoa.rotulo }}</strong> — {{ pessoa.frase }}</p>{% if pessoa.reenviavel %}<form method="post" action="{% url 'interface:agenda-reenviar' edital.id etapa_id %}">{% csrf_token %}<input type="hidden" name="de_quem_avalia" value="1"><input type="hidden" name="aviso" value="{{ pessoa.ultimo.aviso_id }}"><input type="hidden" name="chave_idempotencia" value="{{ chave_idempotencia }}-p{{ forloop.counter }}"><button type="submit" class="botao secundario">Reenviar o aviso<span class="oculto"> de {{ pessoa.rotulo }}</span></button></form>{% endif %}</li>{% endfor %}
+    </ul>
+  </details>
+  {% endif %}
+  {% endif %}
 </section>
 
 {% if entrantes %}

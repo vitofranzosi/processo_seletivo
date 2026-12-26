@@ -54,3 +54,29 @@ que é deriva anterior, ainda sem origem.
 **O que investigar.** Comparar `CaptureQueriesContext` do detalhe nos dois certames entre `1cc1d063`
 e `2ba04624`, agrupando as consultas por tabela, para achar as features que acrescentaram leitura:
 as candidatas são a `185` a `199`, que acrescentaram naturezas à derivação.
+
+### Investigado em 26/12/2026 (`225`)
+
+Medido consulta a consulta, com a origem de cada uma, sobre a base da `225`:
+
+| Certame | Consultas | Repetidas (o mesmo SQL, com os mesmos parâmetros) | Teto |
+|---|---|---|---|
+| S1 (sorteio) | 63 | 0 | 75 |
+| P1 (pontuação) | 76, e 75 depois do acerto | 7, e 6 depois do acerto | 90 |
+| convocação | **185** | 65 | **185** |
+
+**No sorteio e na pontuação, a deriva é leitura nova, e não repetição.** Aparecem entre a `160` e o #660,
+no S1: a suspensão das inscrições (`194`), 6 consultas, das quais 5 para saber se a ação cabe; os
+comunicados (`192`), 2; o assistente na página pública (`170`), 1; os casos de coincidência de CPF
+(`182`), 1. São 10 das 11; a que falta não se atribuiu. Depois delas vieram o bloco da `161` (5) e o "há o que
+avisar?" da `198` (2), já registrados. Nenhuma cresce com as inscrições.
+
+**O que se acertou.** As ações do Edital perguntavam duas vezes se a pessoa gere a comissão; perguntam
+uma. As outras quatro repetições dessa pergunta, no P1, são de módulos diferentes, e evitá-las pediria um
+cache por requisição, que não vale quatro consultas de chave.
+
+**O que ficou, e onde se evita.** Na convocação, `leitura_do_recorte` lê a apuração vigente e as causas de
+obsolescência em `contexto_do_recorte`, e `ocupacao_do_recorte` as lê outra vez, na mesma chamada: 17
+consultas. Basta `ocupacao_do_recorte` aceitar as duas já lidas. Não se fez na `225` porque o arquivo
+estava com outra frente. As demais repetições são da ordem e do corte, relidos por módulos diferentes.
+Os tetos não baixaram: a folga do S1 e do P1 é a de ~20% que o arquivo usa, e a da convocação é zero.

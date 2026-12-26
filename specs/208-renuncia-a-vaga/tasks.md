@@ -167,11 +167,14 @@ próprio. Antes de criar um teste, conferir se o arquivo já existe.
 
 ### Gestão, depois do merge da spec 211
 
-- [ ] T060 O cartão: o passo com a ação, "Conferir e registrar a renúncia", "Tornar a renúncia sem efeito", o envio de documentos
+- [x] T060 O cartão: o passo com a ação, "Conferir e registrar a renúncia", "Tornar a renúncia sem efeito", o envio de documentos
   encerrado pela renúncia, e "Renúncia registrada" na situação, com o nome do desfecho nos dados
-- [ ] T061 A conferência: o nome da pessoa no título, o que não se desfaz no começo, os efeitos em linhas com rótulo, e a prévia com a
+- [x] T061 A conferência: o nome da pessoa no título, o que não se desfaz no começo, os efeitos em linhas com rótulo, e a prévia com a
   palavra que o portal usa
-- [ ] T062 Emendar as seções 5 e 6 do contrato das telas e o rascunho dos tutoriais
+- [x] T062 Emendar as seções 5 e 6 do contrato das telas e o rascunho dos tutoriais
+
+*(26/12/2026: feitas na página da pessoa, que substituiu o cartão pela `216`. O nome no título da conferência já vinha
+do acréscimo de 23/12 à FR-3994 da `125`.)*
 
 ---
 

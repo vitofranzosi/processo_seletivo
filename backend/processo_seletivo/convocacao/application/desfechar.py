@@ -23,6 +23,8 @@ from uuid import uuid4
 from django.utils import timezone
 
 from processo_seletivo.avaliacoes.application.trilha import auditar
+from processo_seletivo.avisos.application import desfechos as avisos_do_desfecho
+from processo_seletivo.avisos.domain import nomes as nomes_do_aviso
 from processo_seletivo.comissoes.application import comando_de_comissao
 from processo_seletivo.comissoes.application.comissao import identificador
 from processo_seletivo.convocacao.application import liberacao, noutra_lista, selectors
@@ -63,6 +65,9 @@ def desfechar(
     depois_do_aceite=False,
     ciencia_da_saida=False,
     outros_canais=False,
+    ciencia_do_prazo=False,
+    avisar=False,
+    endereco_do_portal="",
 ):
     """Registra o desfecho, escreve o efeito na porta, e devolve o que o ato declarou.
 
@@ -85,7 +90,14 @@ def desfechar(
 
     `outros_canais` é a declaração de quem registra o não atendimento onde o GPS nada exigiu (211,
     FR-11522). A quem respondeu ela não serve: a recusa vale com ou sem ela.
+
+    `ciencia_do_prazo` é a de quem indefere enquanto a pessoa ainda pode enviar ou corrigir (152,
+    FR-5805). Só o indeferimento a lê.
+
+    `avisar` pede o e-mail que diz só que há resultado registrado (156, FR-6430): um por pessoa,
+    gravado nesta transação e enviado depois, pelo despacho.
     """
+    avisos_do_desfecho.recusar_se_desabilitado(avisar)
     payload = {
         "convocacao": str(convocacao_id),
         "especie": (especie or "").strip(),
@@ -112,6 +124,8 @@ def desfechar(
                 ciencia_da_saida=ciencia_da_saida,
                 correlation_id=correlation_id,
                 idempotency_key=idempotency_key,
+                avisar=avisar,
+                endereco_do_portal=endereco_do_portal,
             )
             ctx.concluir_sem_resultado(201, declarado)
             return declarado
@@ -126,14 +140,52 @@ def desfechar(
             motivo=motivo,
             ciencia=ciencia,
             outros_canais=outros_canais,
+            ciencia_do_prazo=ciencia_do_prazo,
         )
         auditar_desfecho(ctx, desfecho, actor, correlation_id, idempotency_key)
         seguinte = apuracao_seguinte(
             ctx, convocacao, actor=actor, quantos=1, correlation_id=correlation_id
         )
         declarado = {**declarado_do_desfecho(desfecho), **seguinte}
+        if avisar:
+            declarado["avisos"] = pedir_avisos(
+                ctx,
+                [desfecho],
+                actor=actor,
+                endereco_do_portal=endereco_do_portal,
+                idempotency_key=idempotency_key,
+                correlation_id=correlation_id,
+            )
         ctx.concluir_sem_resultado(201, declarado)
         return declarado
+
+
+def pedir_avisos(ctx, desfechos, *, actor, endereco_do_portal, idempotency_key, correlation_id):
+    """O aviso de cada pessoa e o pedido na trilha, na transação do ato: no lote e no individual."""
+    edital = desfechos[0].convocacao.edital
+    contagens = avisos_do_desfecho.gravar(
+        desfechos,
+        edital=edital,
+        endereco_do_portal=endereco_do_portal,
+        actor=actor,
+        agora=ctx.now,
+        idempotency_key=idempotency_key,
+        correlation_id=correlation_id,
+    )
+    auditar(
+        actor=actor,
+        permissao=ctx.base.permissao,
+        operation=nomes_do_aviso.OPERACAO_CONFIRMAR,
+        aggregate=edital,
+        now=ctx.now,
+        correlation_id=correlation_id,
+        reason=(
+            f"Aviso do resultado da convocação pedido para {contagens['solicitados']} pessoa(s); "
+            f"{contagens['semEndereco']} sem endereço."
+        ),
+        idempotency_key=idempotency_key,
+    )
+    return contagens
 
 
 def alcancadas_no_perfil(*, edital, perfil_id, inscricao_id):
@@ -166,6 +218,8 @@ def encerrar_no_perfil(
     depois_do_aceite=False,
     ciencia_da_saida=False,
     renuncia=None,
+    avisar=False,
+    endereco_do_portal="",
 ):
     """A desistência no curso inteiro: um desfecho por convocação, num ato só (208, D-007).
 
@@ -235,6 +289,15 @@ def encerrar_no_perfil(
     declarado = {**declarado_do_desfecho(desfechos[0]), **seguinte}
     if len(desfechos) > 1:
         declarado["encerradasJunto"] = [declarado_do_desfecho(d) for d in desfechos[1:]]
+    if avisar:
+        declarado["avisos"] = pedir_avisos(
+            ctx,
+            desfechos[:1],
+            actor=actor,
+            endereco_do_portal=endereco_do_portal,
+            idempotency_key=idempotency_key,
+            correlation_id=correlation_id,
+        )
     return declarado
 
 
@@ -289,6 +352,7 @@ def registrar(
     ciencia=None,
     renuncia=None,
     outros_canais=False,
+    ciencia_do_prazo=False,
     resposta=None,
 ):
     """O registro de **um** desfecho, com as recusas, o efeito e a linha — e nada além disso.
@@ -335,6 +399,13 @@ def registrar(
         especie=especie, resposta=resposta, outros_canais=outros_canais
     )
     _recusar_inercia_sem_ocupacao(convocacao, especie=especie, agora=ctx.now)
+    em_curso = _recusar_indeferimento_sem_ciencia(
+        convocacao,
+        especie=especie,
+        resposta=resposta,
+        ciencia_do_prazo=ciencia_do_prazo,
+        agora=ctx.now,
+    )
     _recusar_segundo_aceite(convocacao, especie=especie, agora=ctx.now)
     cientes = _recusar_inclusao_sem_documentos(
         convocacao, especie=especie, ciencia=ciencia, resposta=resposta, agora=ctx.now
@@ -391,6 +462,7 @@ def registrar(
     desfecho.declarou_outros_canais = desfechos_cabiveis.exige_os_outros_canais(
         especie=especie, resposta=resposta
     )
+    desfecho.prazo_em_curso = em_curso
     return desfecho
 
 
@@ -430,6 +502,51 @@ def _recusar_nao_atendimento_de_quem_respondeu(*, especie, resposta, outros_cana
         "outros canais.",
         409,
         campo="outros_canais",
+    )
+
+
+def prazo_em_curso(convocacao, *, especie, resposta, agora):
+    """O que ainda corre para a pessoa quando se indefere, ou `None` (152, FR-5803, FR-5804).
+
+    A conferência e o comando perguntam aqui: a tela pede a marca onde o comando a exigiria. O
+    Requerimento de Matrícula pedido na chamada conta como um obrigatório, como na `211` (FR-11524).
+    """
+    if especie != nomes.INDEFERIMENTO:
+        return None
+    pendentes = [lido.nome for lido in resposta.documentos.pendencias_para_incluir]
+    if resposta.requerimento.falta_na_chamada:
+        pendentes.append("Requerimento de Matrícula")
+    enviado_em = selectors.envio_de(convocacao)
+    if not desfechos_cabiveis.exige_ciencia_do_prazo(
+        especie=especie,
+        pendentes=pendentes,
+        enviado_em=enviado_em,
+        vencimento=convocacao.vencimento,
+        agora=agora,
+    ):
+        return None
+    return {
+        "vencimento": convocacao.vencimento,
+        "enviado_em": enviado_em,
+        "pendentes": pendentes,
+    }
+
+
+def _recusar_indeferimento_sem_ciencia(convocacao, *, especie, resposta, ciencia_do_prazo, agora):
+    """Indeferir quem ainda está no prazo é decisão, e não descuido (152, FR-5805, D-003).
+
+    Devolve o que corria, para a trilha.
+    """
+    em_curso = prazo_em_curso(convocacao, especie=especie, resposta=resposta, agora=agora)
+    if em_curso is None or ciencia_do_prazo:
+        return em_curso
+    raise DomainError(
+        nomes.CIENCIA_DO_PRAZO_EM_CURSO,
+        "Esta pessoa ainda pode atender à convocação: falta "
+        f"{', '.join(em_curso['pendentes'])}, e o prazo dela não terminou. Confirme que sabe disso "
+        "para indeferir agora. Nada foi gravado.",
+        422,
+        campo="ciencia_do_prazo",
     )
 
 
@@ -938,9 +1055,36 @@ def auditar_desfecho(ctx, desfecho, actor, correlation_id, idempotency_key=""):
             + (f". Renúncia {desfecho.renuncia.protocolo}" if desfecho.renuncia_id else "")
             + _ciencia_na_trilha(desfecho)
             + _resposta_na_trilha(desfecho)
+            + _prazo_na_trilha(desfecho)
         ),
         idempotency_key=idempotency_key,
+        detalhe=_detalhe_do_prazo(desfecho),
     )
+
+
+def _prazo_na_trilha(desfecho):
+    """O indeferimento registrado com o prazo em curso, e a ciência de quem o fez (152, FR-5806)."""
+    em_curso = getattr(desfecho, "prazo_em_curso", None)
+    if em_curso is None:
+        return ""
+    if em_curso["vencimento"] is None:
+        return " Com ciência do prazo em curso, sem vencimento informado."
+    vencimento = timezone.localtime(em_curso["vencimento"])
+    return f" Com ciência do prazo em curso, vencendo em {vencimento:%d/%m/%Y %H:%M}."
+
+
+def _detalhe_do_prazo(desfecho):
+    """O vencimento como dado, e não só na frase: é o que a auditoria compara (152, R-001)."""
+    em_curso = getattr(desfecho, "prazo_em_curso", None)
+    if em_curso is None:
+        return None
+    return {
+        "cienciaDoPrazo": {
+            "vencimento": em_curso["vencimento"] and em_curso["vencimento"].isoformat(),
+            "enviadoEm": em_curso["enviado_em"] and em_curso["enviado_em"].isoformat(),
+            "pendentes": em_curso["pendentes"],
+        }
+    }
 
 
 def _ciencia_na_trilha(desfecho):
@@ -1011,4 +1155,4 @@ def _convocacao_do_processo(processo, convocacao_id):
     return convocacao
 
 
-__all__ = ["apuracao_seguinte", "auditar_desfecho", "desfechar", "registrar"]
+__all__ = ["apuracao_seguinte", "auditar_desfecho", "desfechar", "pedir_avisos", "registrar"]

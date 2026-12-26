@@ -647,6 +647,7 @@ urlpatterns = [
             ("publicar", agenda_da_etapa.publicar),
             ("publicada", agenda_da_etapa.publicada),
             ("reenviar", agenda_da_etapa.reenviar),
+            ("avisar-avaliadores", agenda_da_etapa.avisar_avaliadores),
         )
     ],
     # Os atos individuais depois da publicação (entrega C): uma pessoa por vez, pela inscrição.

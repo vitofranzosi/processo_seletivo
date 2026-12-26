@@ -182,7 +182,10 @@ def _navegacao(edital, ator):
     # O relatório do Edital (099). Só para quem alcança a porta da Supervisão — gestão do escopo ou
     # presidência deste Processo (D-003) —, e indisponível, com o motivo, antes da publicação: antes
     # dela não há fato público a relatar, e esconder a ação faria a pessoa procurá-la.
-    if pode_gerir_comissao(ator, edital.processo) is not None:
+    # Uma leitura para as duas ações que perguntam por ela: sem o papel de gestor, cada uma custa
+    # uma consulta (225, A-2 do achado da deriva do orçamento).
+    gere_a_comissao = pode_gerir_comissao(ator, edital.processo) is not None
+    if gere_a_comissao:
         # A tela de instrução do recurso (197). **A porta da iniciativa**: Minhas atividades só
         # cobra o que o GPS sabe que falta — o parecer atacado ainda não anexado (FR-9964) —, e
         # anexar documento por iniciativa, num recurso contra a publicação por exemplo, precisa de
@@ -223,7 +226,7 @@ def _navegacao(edital, ator):
     # `comissao:gerir` — e para o auditor, que lê o histórico. Só depois de publicado: antes disso
     # não há documento exigido a definir.
     if edital.status in ESTADOS_COM_INSCRICOES and (
-        ator.can("auditoria:consultar") or pode_gerir_comissao(ator, edital.processo) is not None
+        ator.can("auditoria:consultar") or gere_a_comissao
     ):
         yield Acao(
             "formalizacao",

@@ -73,4 +73,15 @@ quando a pessoa muda um campo ou move um cartão, para não afirmar o que deixou
   `assistente.js` anterior o caso falha — o foco saía do botão para o primeiro campo do cartão movido;
 - Evento sem data ao fim e com o campo intacto, todos ocultos, lista vazia e somente leitura.
 
+**Os passos 6 a 8 do quickstart** (26/12/2026, Chromium a 1280 px, no rascunho do cenário C01, com o PDF da
+prévia lido em texto):
+
+- 6: com a "Prova objetiva" oculta, ela está na lista de Eventos da Etapa, se escolhe e continua escolhida depois
+  de gravar;
+- 7: a tabela do PDF tem duas linhas, numeradas 1 e 2, sem a "Prova objetiva", e a Etapa diz "Será feita em
+  06/02/2027, às 09h54";
+- 8: com os três ocultos, a etapa e a Revisão dizem que a seção Cronograma não será impressa; o PDF não tem a
+  seção nem a cita no resumo inicial, a Etapa continua com a data, e as seções vão de 1 a 6, sem buraco;
+- nenhuma violação de CSP.
+
 **Não verificado:** Safari e Firefox, e leitor de tela de verdade.

@@ -24,8 +24,11 @@
 /* **Os indicadores de um grupo dividem a linha em partes iguais** (migração do design system, 15/11,
    pedido do usuário no piloto da `172`). Do tamanho do texto, eles ficavam empilhados à esquerda,
    cada um de uma largura, e a direita vazia; em grade, a linha se reparte entre eles, e no estreito
-   a grade quebra em duas ou numa coluna. O tamanho do número não muda: muda a caixa, e não a letra. */
-.resumo{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:var(--e-3);
+   a grade quebra em duas ou numa coluna. O tamanho do número não muda: muda a caixa, e não a letra.
+
+   O mínimo é 8,5rem, e não 9, porque dentro de um cartão sobram 290 px num celular de 375, e dois de
+   9rem com o vão pediam 300: por 10 px, a Ocupação empilhava um por linha (P-1 da `175`). */
+.resumo{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));gap:var(--e-3);
   margin-bottom:1.5rem;padding:0;list-style:none}
 .resumo li{background:var(--branco);border:1px solid var(--linha);border-radius:var(--raio);
   padding:var(--e-2) var(--e-4);font-size:.875rem;min-width:0;box-shadow:var(--sombra-1)}

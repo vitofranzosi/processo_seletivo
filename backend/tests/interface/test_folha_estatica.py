@@ -254,6 +254,7 @@ QUEM_CARREGA = {
         "agenda_conferir.html",
         "agenda_publicada.html",
         "agenda_remarcar.html",
+        "agenda_avisar_avaliadores.html",
         "agenda_cancelar.html",
     },
     "interface/telas/minhas-etapas.css": {
@@ -287,6 +288,7 @@ QUEM_CARREGA = {
         # A mensagem da convocação, conferida antes de sair, na moldura da prévia dos avisos (140).
         "convocacao_conferir.html",
         # A conferência da agenda da Etapa (167), na mesma moldura: a mensagem de exemplo.
+        "agenda_avisar_avaliadores.html",
         "agenda_conferir.html",
     },
     # Onde a convocação será publicada e quem assina (215): a conferência, a correção no cartão e a

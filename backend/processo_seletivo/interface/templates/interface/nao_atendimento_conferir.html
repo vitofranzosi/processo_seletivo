@@ -44,7 +44,9 @@ O painel não aparece quando não há o que registrar: um botão que sempre recu
   <input type="hidden" name="texto_conferido" value="{{ resumo }}">
   <section aria-labelledby="o-que-vai-ler">
     <h2 id="o-que-vai-ler">O que cada pessoa vai ler</h2>
-    <blockquote>{{ texto }}</blockquote>
+    {% for rotulo, texto in camadas %}{% if forloop.first %}<blockquote>{{ texto }}</blockquote>
+    {% else %}<details{% if complemento %} open{% endif %}><summary>{{ rotulo }}</summary><blockquote>{{ texto }}</blockquote></details>
+    {% endif %}{% endfor %}{% if varia_o_vencimento %}<p class="ajuda">Cada pessoa lê também a data do próprio prazo.</p>{% endif %}
     <details{% if complemento %} open{% endif %}>
       <summary>Acrescentar uma frase (opcional)</summary>
       <p class="campo"><label for="complemento-do-lote">Complemento do fundamento</label>
@@ -53,13 +55,15 @@ O painel não aparece quando não há o que registrar: um botão que sempre recu
       <p class="acoes"><button type="submit" class="acao" name="etapa" value="conferir">Atualizar o texto</button></p>
     </details>
   </section>
+  {% comment %} Acima dos botões, que ficam presos ao pé do painel e cobririam a opção (156, FR-6430). {% endcomment %}
+  {% if aviso %}{% include "interface/_pedir_o_aviso_do_resultado.html" with quantas=aviso.com_endereco sem_endereco=aviso.sem_endereco|length marcado=avisar rotulo="Avisar as pessoas por e-mail" %}{% endif %}
   <section aria-labelledby="ao-confirmar">
     <h2 id="ao-confirmar">Ao confirmar <span class="marca-irreversivel">Irreversível</span></h2>
     <ol>
       <li>Cada pessoa recebe um desfecho de não atendimento, com o seu nome como autor. Não há como desfazer pela tela.</li>
       <li>{{ pessoas|length|plural:"Ela deixa,Elas deixam" }} de ocupar vaga, e {{ pessoas|length|plural:"a vaga volta,as vagas voltam" }} à fila.</li>
       <li>A apuração seguinte sai no mesmo ato, se nada mais mudou nesta lista.</li>
-      <li>Ninguém é convocado, e nenhum e-mail sai: o resultado aparece no portal.</li>
+      <li>Ninguém é convocado, e o resultado aparece no portal. {% if aviso %}Nenhum e-mail sai se você não marcar a opção de avisar.{% else %}Nenhum e-mail sai.{% endif %}</li>
     </ol>
   </section>
   <p class="aviso"><strong>O GPS só sabe do que foi enviado por ele.</strong> Se o Edital também recebe documentos em papel ou por outro canal, confira essas entregas antes de registrar.</p>

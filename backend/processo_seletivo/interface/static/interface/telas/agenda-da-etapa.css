@@ -224,7 +224,7 @@
    documentos dos atos em ordem. Remarcar e cancelar usam a moldura da configuração. */
 .documentos-da-publicada{margin:0 0 1rem;font-size:.9375rem;}
 .resumo-dos-avisos{margin:0 0 1.5rem;}
-.resumo-dos-avisos p{margin:0 0 .35rem;}
+.resumo-dos-avisos p,.resumo-dos-avaliadores p{margin:0 0 .35rem;}
 .falhas-dos-avisos{list-style:none;margin:.5rem 0 0;padding:0;border-top:1px solid var(--borda);}
 .falhas-dos-avisos li{padding:.5rem 0;border-bottom:1px solid var(--borda);}
 .falhas-dos-avisos form{margin:.35rem 0 0;}
