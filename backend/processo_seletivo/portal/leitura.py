@@ -261,32 +261,39 @@ def atos_publicados(edital_id):
 
 
 def documento_parcial(atos, versao):
-    """O que o documento ligado pela página contém e o que falta nele, ou `None` (225, FR-12752).
+    """Em que o documento ligado pela página difere do que vigora, ou `None` (225, FR-12752).
 
     A versão vigente aplica **todos** os atos em vigor, e o documento ligado é o do último
     publicado, composto sobre a base dele. Com duas Retificações elaboradas em paralelo, ou com uma
     correção imediata publicada depois de uma de vigência futura, ele não traz a outra, e chamá-lo
     de completo seria falso (`doc/achado-documento-ligado-nao-contem-a-versao-vigente.md`).
 
-    `None` é o caso comum: o documento contém tudo o que está em vigor, e a página não muda. Sem
+    **E pode trazer o que ainda não vale**: composto sobre a versão que já tem uma Retificação de
+    vigência futura, ele imprime a regra dela antes da hora, enquanto a página mostra a de hoje.
+
+    `None` é o caso comum: o documento contém o que está em vigor, e só; a página não muda. Sem
     consulta: `atos` é o que `atos_publicados` já leu.
     """
     ligado = next(
         (ato for ato in atos if ato["documento_id"] == versao.source_publication_id), None
     )
-    aplicados = {str(item) for item in versao.applied_publications or []}
-    # A abertura está em todo documento, e a versão materializada por Retificação não a lista.
-    em_vigor = [
-        ato
-        for ato in atos
-        if ato["natureza"] == "retificacao" and str(ato["documento_id"]) in aplicados
-    ]
     if ligado is None:
         return None
-    faltam = [ato for ato in em_vigor if str(ato["documento_id"]) not in ligado["contem"]]
-    if not faltam:
+    aplicados = {str(item) for item in versao.applied_publications or []}
+    contem, faltam, antecipa = [], [], []
+    for ato in atos:
+        # A abertura está em todo documento, e a versão materializada por Retificação não a lista.
+        if ato["natureza"] != "retificacao":
+            continue
+        no_documento = str(ato["documento_id"]) in ligado["contem"]
+        em_vigor = str(ato["documento_id"]) in aplicados
+        if no_documento:
+            (contem if em_vigor else antecipa).append(ato)
+        elif em_vigor:
+            faltam.append(ato)
+    if not (faltam or antecipa):
         return None
-    return {"contem": [ato for ato in em_vigor if ato not in faltam], "faltam": faltam}
+    return {"contem": contem, "faltam": faltam, "antecipa": antecipa}
 
 
 # ---------------------------------------------------------------------------

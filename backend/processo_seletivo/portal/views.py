@@ -2749,6 +2749,7 @@ def acompanhamento(request, inscricao_id):
                 # com o Edital cancelado, a situação não promete resultado. Sem consulta a mais.
                 desfecho_do_edital=desfecho_do_edital,
                 validade=leitura_da_validade,
+                processo_final=registro.edital.processo.status in PROCESSO_FINAL,
                 # As inscrições suspensas (194, FR-9655): a mesma suspensão do Cronograma acima.
                 suspensao_das_inscricoes=suspensao,
                 renuncia=renuncia if renuncia is not None and renuncia.valida else None,
@@ -3424,6 +3425,12 @@ def convocacao(request, inscricao_id):
             **_volta_do_envio(request, registro, projecao),
             "houve_convocacao_no_recorte": houve_convocacao_no_recorte,
             "novas_chamadas": situacao_da_inscricao.NOVAS_CHAMADAS,
+            # Com o Processo em estado final, nenhuma das duas frases de espera vale (225).
+            "sem_novas_chamadas": (
+                situacao_da_inscricao.SEM_NOVAS_CHAMADAS
+                if registro.edital.processo.status in PROCESSO_FINAL
+                else ""
+            ),
             "requerimento": requerimento,
             # O rótulo do desfecho é o do acompanhamento (FR-3750), e não a espécie crua.
             "rotulo_do_desfecho": _rotulo_do_desfecho(desfecho),

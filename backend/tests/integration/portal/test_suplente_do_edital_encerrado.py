@@ -12,6 +12,7 @@ from django.utils import timezone
 
 from processo_seletivo.divulgacao.application import validade
 from processo_seletivo.inscricoes.models import Inscricao
+from processo_seletivo.processos.application.finalizacao import close_process
 from processo_seletivo.processos.models import Edital
 from processo_seletivo.seguranca.domain import Actor
 from tests.fixtures.divulgacao import entrar_como_titular
@@ -78,6 +79,38 @@ def test_com_validade_a_tela_diz_ate_quando_e_depois_que_terminou(
         texto = sua_situacao(client, inscricao)
     assert f"terminou em {termino:%d/%m/%Y}, e não há mais novas chamadas" in texto
     assert "Novas chamadas, se houver" not in texto
+
+
+@pytest.mark.parametrize("regra", [DOIS_ANOS_UMA_VEZ, None], ids=["vigente", "sem-validade"])
+def test_com_o_processo_encerrado_nao_ha_mais_chamada(
+    regra, client, gestor, api_client, manager_headers, process_payload, raiz_de_arquivos
+):
+    """O GPS recusa toda convocação de Processo em estado final; nenhuma tela pode prometê-la."""
+    edital, inscricao = suplente_de_edital_encerrado(
+        gestor, api_client, manager_headers, process_payload, regra=regra
+    )
+    processo = edital.processo
+    processo.refresh_from_db()
+    close_process(
+        actor=Actor("gestora.validade", "cefor", frozenset({"processo:encerrar"})),
+        processo_id=processo.id,
+        expected_revision=processo.revision,
+        reason="Fim do Processo.",
+        idempotency_key="encerrar-processo-225",
+        correlation_id="225",
+    )
+
+    texto = sua_situacao(client, inscricao)
+    assert "Aguardando chamada" in texto
+    assert "O Edital foi encerrado em" in texto
+    assert "Este processo seletivo terminou, e não há mais novas chamadas." in texto
+    assert "ainda pode ser chamado" not in texto
+    assert "se houver" not in texto
+
+    # A página da convocação, de quem não foi chamado, dizia a mesma promessa.
+    pagina = client.get(reverse("portal:convocacao", args=[inscricao.id])).content.decode()
+    assert "Este processo seletivo terminou, e não há mais novas chamadas." in pagina
+    assert "quando ela acontecer" not in pagina
 
 
 def test_sem_validade_a_tela_diz_so_que_encerrou(
