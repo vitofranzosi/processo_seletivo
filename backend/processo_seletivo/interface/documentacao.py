@@ -45,4 +45,10 @@ def visao_do_sistema(request, arquivo="index.html"):
     tipo = ARQUIVOS.get(arquivo)
     if tipo is None:
         raise Http404
-    return HttpResponse((PASTA / arquivo).read_bytes(), content_type=tipo)
+    # A pasta fica fora de `backend/`: numa implantação que não a levou, o manual não existe, e isso
+    # não é erro do sistema (225, FR-12702).
+    try:
+        conteudo = (PASTA / arquivo).read_bytes()
+    except FileNotFoundError as ausente:
+        raise Http404 from ausente
+    return HttpResponse(conteudo, content_type=tipo)

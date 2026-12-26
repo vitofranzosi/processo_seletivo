@@ -675,8 +675,9 @@ ativa, e recarrega o systemd: a versão deles é sempre a do código no ar. Cinc
   mesmo passo. Crie também o diretório das evidências (§10.2).
 
 **`ps-construir`** — constrói uma release a partir de um commit, **sem ativá-la**. Recusa o commit
-que não descende da `main`; extrai `backend/` e `implantacao/`; cria o venv com as dependências
-travadas do `uv.lock` e o gunicorn na versão fixada no script (gap I-2); e grava, na raiz da release,
+que não descende da `main`; extrai `backend/`, `implantacao/` e `docs/visao-sistema/`, que é o manual
+da tela "Documentação do Sistema"; cria o venv com as dependências travadas do `uv.lock`, inclusive o
+gunicorn, do grupo `producao` do `pyproject.toml`; e grava, na raiz da release,
 `PACOTES` e `REVISION` — o commit, a referência pedida, quando e por quem foi construída. Imprime o
 diretório criado. Arquivo: [`implantacao/sbin/ps-construir`](../implantacao/sbin/ps-construir).
 
@@ -3073,11 +3074,9 @@ evidência. Nenhum foi corrigido neste documento: governança é do usuário.
 - Paliativo: `RemoteUserAuthentication`, que passa na barreira e **não autentica ninguém**. A API
   admin e o `/metrics` ficam fechados (ensaiado: 403).
 
-**I-2 — Não há servidor WSGI nas dependências.**
-
-- Evidência: `pyproject.toml:9-24`; o Dockerfile roda `runserver`.
-- Paliativo: `gunicorn==26.2.0` instalado fora do lock (§8.3), **sem verificação de hash**.
-- Correção: um extra `prod` no `pyproject.toml`, travado no `uv.lock`.
+**I-2 — O servidor WSGI está nas dependências.** *Resolvido pela `225`: o gunicorn é o grupo
+opcional `producao` do `pyproject.toml`, travado com hash no `uv.lock`, e o `ps-construir` instala por
+ele (§8.3). O Dockerfile, que é de desenvolvimento, continua no `runserver`.*
 
 **I-3 — Não há `STATIC_ROOT`.**
 

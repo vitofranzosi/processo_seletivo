@@ -427,3 +427,18 @@ def test_a_manutencao_e_o_que_nao_e_erro_nao_alertam(tmp_path):
     ]
 
     assert _erros_internos(tmp_path, linhas) == ""
+
+
+# ---- O pacote de implantação (225, FR-12702, FR-12707) -----------------------------------------
+
+
+def test_a_release_leva_o_manual_do_sistema_e_o_servidor_travado_no_lock():
+    texto = (SBIN / "ps-construir").read_text(encoding="utf-8")
+
+    caminhos = re.search(r"git .*archive .*\"\$SHA\" (.*?) \|", texto).group(1).split()
+    assert set(caminhos) == {"backend", "implantacao", "docs/visao-sistema"}
+    assert all((RAIZ / caminho).is_dir() for caminho in caminhos)
+    # O gunicorn vem do lock, com hash, e não de um `pip install` ao lado.
+    assert "uv sync --locked --extra producao" in texto
+    assert "pip install" not in texto
+    assert 'name = "gunicorn"' in (RAIZ / "backend" / "uv.lock").read_text(encoding="utf-8")
