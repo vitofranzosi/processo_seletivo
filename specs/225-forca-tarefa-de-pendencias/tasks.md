@@ -57,6 +57,7 @@ Um só lugar: frente, situação, decisões tomadas por delegação e verificaç
 - **A destinação da vaga saiu da entrega.** Três revisões independentes, cada uma com achado sério: com duas cotas, destinar uma mudava quem ocupa a outra; a correção mexia na reversão por saldo; e a trava seguinte paralisava o certame depois de um indeferimento comum. As duas primeiras estão corrigidas; a terceira tem a correção descrita abaixo. É código que decide quem ocupa vaga pública, e a coordenação preferiu não o entregar na pressa. A suíte passava em todas as rodadas: quem achou foi a revisão.
   - **O que falta na branch**, em `recusar_cota_alem_das_vagas`: parar o marco inteiro só com efetiva negativa ou quando o quadro da cota encolheu desde a apuração vigente; quando alguém volta à lista, recusar só a apuração daquela cota, com frase própria. Depois, nova revisão.
   - **O que já está provado nela**: 100 certames, por saldo e silentes, apuram os mesmos números que antes.
+- **Suíte inteira sobre a versão da entrega**, em 26/12, contra PostgreSQL, com o navegador e o LDAP: 29.723 passam, 36 pulados, nenhuma falha. Lint limpo e nenhuma migration faltando.
 
 ## Depois do merge
 

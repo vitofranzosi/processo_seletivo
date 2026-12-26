@@ -2,7 +2,7 @@
 
 **Created**: 2026-12-26
 
-**Status**: Em implementação. Escopo autorizado pelo usuário em 26/12/2026, com delegação das decisões
+**Status**: Implementada em 26/12/2026, sem merge; a destinação da vaga (`155`) saiu da entrega. Escopo autorizado pelo usuário em 26/12/2026, com delegação das decisões
 simples, técnicas e de interface, e com a ressalva dele: **cuidado com over-engineering**.
 
 **Input**: o [levantamento de 26/12](../../doc/levantamento-de-pendencias-2026-12-26.md). *"Chegar ao
