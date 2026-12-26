@@ -822,6 +822,10 @@ def apresentar(*, identidade, inscricao_id, item_id, arquivo, nome_original, cor
         except Exception:
             ArmazenamentoPrivado().delete(caminho_novo)
             raise
+        # O comprovante de que a entrega se completou, se foi este que a completou (213, FR-11720).
+        from processo_seletivo.avisos.application.recebimentos import ao_receber_documento
+
+        ao_receber_documento(vigente, apresentacao, estado_anterior=julgado, agora=agora)
         return Apresentada(apresentacao)
 
 

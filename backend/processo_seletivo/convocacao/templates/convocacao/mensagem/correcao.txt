@@ -24,7 +24,7 @@ O identificador da inscrição só vai no link.
 {% endif %}
 Sua convocação no {{ edital }} foi corrigida
 
-Esta mensagem substitui a que enviamos em {{ citada_enviada.data }}, às {{ citada_enviada.hora }}. {% if citada_prazo %}Aquela informava prazo até {{ citada_prazo.dia_da_semana }}, {{ citada_prazo.data }}. {% endif %}O prazo que vale é o desta mensagem.
+Esta mensagem substitui a que enviamos em {{ citada_enviada.data }}, às {{ citada_enviada.hora }}. {% if citada_prazo %}Aquela informava prazo até {{ citada_prazo.dia_da_semana }}, {{ citada_prazo.data }}. {% endif %}O prazo que vale é o desta mensagem.{% if variante != "nenhum" and not orientacao.nada %} Se você já enviou algo, continua valendo: não precisa enviar de novo.{% endif %}
 
 {{ processo }}
 

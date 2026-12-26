@@ -36,6 +36,12 @@ DESFECHO = "DESFECHO"
 # **O aviso da programação a quem avalia** (179, FR-8220): o único cujo destinatário não é uma
 # inscrição, e sim um membro da comissão. Cita a Etapa, como o passo, e o texto é da pessoa.
 PROGRAMACAO = "PROGRAMACAO"
+# **O lembrete e o comprovante da convocação** (213, FR-11700, FR-11720): os dois que nascem sem
+# gesto da comissão. Citam a convocação, pelo destinatário, e o que os impede de repetir é a chave
+# deles, única no banco (`uq_aviso_automatico`).
+LEMBRETE = "LEMBRETE"
+RECEBIMENTO = "RECEBIMENTO"
+AUTOMATICAS = (LEMBRETE, RECEBIMENTO)
 ORIGENS = (
     RESULTADO,
     CHAMADA,
@@ -48,6 +54,8 @@ ORIGENS = (
     CONVOCACAO,
     DESFECHO,
     PROGRAMACAO,
+    LEMBRETE,
+    RECEBIMENTO,
 )
 #: A origem por extenso, para as frases que nomeiam onde uma variável tem valor.
 ORIGEM_POR_EXTENSO = {
@@ -62,6 +70,8 @@ ORIGEM_POR_EXTENSO = {
     CONVOCACAO: "convocação publicada",
     DESFECHO: "resultado da convocação",
     PROGRAMACAO: "programação de entrevistas",
+    LEMBRETE: "lembrete da convocação",
+    RECEBIMENTO: "comprovante de recebimento da convocação",
 }
 #: A marca do modelo inicial do aviso do passo (171, FR-7320, T-005).
 CHAVE_DO_MODELO_DO_PASSO = PASSO
@@ -173,6 +183,8 @@ AVISO_DE_CONVOCACAO_SEM_REENVIO = "aviso_de_convocacao_sem_reenvio"
 AVISO_DE_DESFECHO_SEM_REENVIO = "aviso_de_desfecho_sem_reenvio"
 # 179: como o da agenda, reenvia-se na agenda publicada, pessoa a pessoa.
 AVISO_DE_PROGRAMACAO_SEM_REENVIO = "aviso_de_programacao_sem_reenvio"
+# 213: ninguém os pediu, e o texto deles é o de um instante.
+AVISO_AUTOMATICO_SEM_REENVIO = "aviso_automatico_sem_reenvio"
 MODELO_NAO_ENCONTRADO = "modelo_de_aviso_nao_encontrado"
 MODELO_COM_NOME_REPETIDO = "modelo_de_aviso_com_nome_repetido"
 
@@ -186,6 +198,8 @@ ATO_CONFIRMAR = "aviso:confirmar"
 OPERACAO_AVISAR_PENDENCIAS = "AVISO_PENDENCIAS"
 OPERACAO_ENVIO_DA_PENDENCIA = "AVISO_PENDENCIA_ENVIO"
 ATO_AVISAR_PENDENCIAS = "aviso:pendencias"
+# 213: cada lembrete que o despacho gera sozinho (FR-11709).
+OPERACAO_LEMBRETE = "AVISO_LEMBRETE"
 #: Quem assina, na trilha, o que o despacho registra: ele roda num timer, e não há pessoa.
 SUJEITO_DO_DESPACHO = "sistema:despacho-de-avisos"
 ATO_INTERROMPER = "aviso:interromper"

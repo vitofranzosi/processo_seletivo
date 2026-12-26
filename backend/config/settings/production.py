@@ -104,6 +104,8 @@ _exigir(
     "DJANGO_ALLOWED_HOSTS",
     "deve listar explicitamente os hosts institucionais; vazio ou '*' não é admissível.",
 )
+# O link do lembrete e do comprovante da convocação (213, D-007): o domínio publicado, por HTTPS.
+ENDERECO_DO_PORTAL = f"https://{ALLOWED_HOSTS[0]}" if ALLOWED_HOSTS else ""
 
 _exigir(
     not INTERFACE_SELETOR_IDENTIDADE,

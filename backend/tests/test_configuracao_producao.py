@@ -117,6 +117,8 @@ def test_ambiente_completo_carrega_com_transporte_seguro():
     producao = _carregar()
     assert producao.DEBUG is False
     assert producao.ALLOWED_HOSTS == ["processos.cefor.ifes.edu.br"]
+    # O link do lembrete e do comprovante da convocação, que nascem sem requisição (213).
+    assert producao.ENDERECO_DO_PORTAL == "https://processos.cefor.ifes.edu.br"
     assert producao.SECURE_SSL_REDIRECT is True
     assert producao.SECURE_HSTS_SECONDS >= 31536000
     assert producao.SESSION_COOKIE_SECURE is True

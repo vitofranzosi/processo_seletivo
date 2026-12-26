@@ -31,8 +31,10 @@ from processo_seletivo.avisos.application.comando import (
     recusar_processo_em_estado_final,
     recusar_se_desabilitado,
 )
+from processo_seletivo.avisos.application.faltas import como_o_texto_o_diz, nao_enviados
 from processo_seletivo.avisos.domain import nomes
 from processo_seletivo.avisos.domain import pendencia as texto
+from processo_seletivo.avisos.domain.lembrete import SE_FOR_O_CASO, TAMBEM_FALTA, secoes
 from processo_seletivo.convocacao.domain import vocabulario_dos_documentos
 from processo_seletivo.shared.api.problems import DomainError
 
@@ -63,7 +65,7 @@ EXCLUSOES = (
 
 CORRIGIDA = "convocação corrigida depois do aviso"
 SEM_PENDENCIA = "nenhum documento pendente desde o aviso"
-LISTA_MUDOU = "os documentos pendentes mudaram desde o aviso"
+LISTA_MUDOU = "o que falta à pessoa mudou desde o aviso"
 
 
 @dataclass
@@ -125,11 +127,6 @@ def inicio_do_dia(agora):
     return datetime.combine(dia, time.min, tzinfo=fuso)
 
 
-def _de_modalidade(item):
-    """O item exigido por modalidade — `modalityId` ou `modalityCode` no requisito (3ª decisão)."""
-    return item.modalidade_id is not None or bool(item.modalidade_codigo)
-
-
 def _pendentes(leitura):
     """Os itens pendentes de uma chamada, como o texto os trata, e se algum foi complementado."""
     from processo_seletivo.convocacao.domain import nomes as nomes_da_convocacao
@@ -137,7 +134,7 @@ def _pendentes(leitura):
     if leitura is None:
         return [], False
     pendentes = [
-        texto.Pendente(lido.nome, _de_modalidade(lido.item))
+        como_o_texto_o_diz(lido)
         for lido in leitura.pedidos
         if lido.estado == nomes_da_convocacao.ITEM_PENDENTE
     ]
@@ -148,7 +145,9 @@ def _pendentes(leitura):
 
 
 def _raizes_avisadas_hoje(convocacoes, *, agora):
-    """As raízes cuja chamada já teve aviso de pendência no dia local de hoje (FR-4606, D-003).
+    """As raízes cuja chamada já teve aviso de pendência, ou lembrete, no dia local de hoje.
+
+    O limite do dia é um só para os dois (FR-4606, D-003; 213, FR-11732).
 
     **A raiz pela regra da condução** (`documentos.raizes_das`), e não por uma subida própria: a
     sucessora corrigida e a convocação que ela sucede precisam cair na mesma chamada que a tela
@@ -161,7 +160,7 @@ def _raizes_avisadas_hoje(convocacoes, *, agora):
     por_id = {c.id: c for c in convocacoes}
     avisadas = set(
         DestinatarioDoAviso.objects.filter(
-            aviso__origem=nomes.PENDENCIA,
+            aviso__origem__in=(nomes.PENDENCIA, nomes.LEMBRETE),
             aviso__solicitado_em__gte=inicio_do_dia(agora),
             convocacao_id__in=list(por_id),
         )
@@ -274,6 +273,11 @@ def _selecao(candidatas, raizes, *, todas, agora):
     return Selecao(pessoas)
 
 
+def _tambem_falta(resposta):
+    """Os parágrafos do obrigatório não enviado e do Requerimento (213, FR-11731)."""
+    return secoes(nao_enviados(resposta), a_enviar=TAMBEM_FALTA)
+
+
 def motivo_para_nao_enviar(destinatario, *, agora):
     """Por que o aviso de pendência desta pessoa não deve sair agora — ou `""` (FR-4623, D-011).
 
@@ -286,6 +290,7 @@ def motivo_para_nao_enviar(destinatario, *, agora):
     from processo_seletivo.avisos.domain.variaveis import escapar
     from processo_seletivo.convocacao.application import documentos
     from processo_seletivo.convocacao.application.renuncia import valida
+    from processo_seletivo.convocacao.application.resposta import resposta_da
     from processo_seletivo.convocacao.models import Convocacao
 
     convocacao = Convocacao.objects.prefetch_related("desfechos", "comunicacoes", "sucessoras").get(
@@ -306,23 +311,30 @@ def motivo_para_nao_enviar(destinatario, *, agora):
     if exclusao:
         return exclusao
     # **O parágrafo inteiro, e não cada nome**: o de modalidade é uma contagem, e um documento a
-    # mais ou a menos muda a linha dela sem mudar nome nenhum.
-    if escapar(texto.bloco_dos_documentos(pendentes)) not in destinatario.aviso.corpo.split("\n\n"):
+    # mais ou a menos muda a linha dela sem mudar nome nenhum. Os títulos se conferem nos dois
+    # sentidos, porque uma seção que sumiu não deixa parágrafo por procurar.
+    paragrafos = destinatario.aviso.corpo.split("\n\n")
+    tambem = _tambem_falta(resposta_da(convocacao))
+    esperados = [texto.bloco_dos_documentos(pendentes), *tambem]
+    if any(escapar(esperado) not in paragrafos for esperado in esperados) or any(
+        (titulo in paragrafos) != (titulo in tambem) for titulo in (TAMBEM_FALTA, SE_FOR_O_CASO)
+    ):
         return LISTA_MUDOU
     return ""
 
 
-def compor_texto(pessoa, *, edital, unidade, endereco_do_portal, agora, atendimento):
+def compor_texto(pessoa, *, edital, unidade, endereco_do_portal, agora, resposta):
     """O assunto e o corpo de uma pessoa (FR-4613 a FR-4617), com a unidade do Edital assinando.
 
     `unidade` vem de quem chama, lida uma vez para o gesto inteiro, e não uma vez por pessoa; e
-    `atendimento`, o da chamada (217): quem entrega no local leva o que falta, e não o envia.
+    `resposta`, a situação da chamada (211): dela saem o que ainda não chegou e como se atende —
+    quem entrega no local leva o que falta, e não o envia (217).
     """
     from processo_seletivo.convocacao.application.comunicar import link_da_convocacao
     from processo_seletivo.convocacao.domain.prazo_apresentado import apresentar
     from processo_seletivo.unidades.application import identificacao
 
-    vencimento = pessoa.convocacao.vencimento
+    vencimento, atendimento = pessoa.convocacao.vencimento, resposta.atendimento
     fuso = ZoneInfo(settings.TIME_ZONE)
     return texto.compor(
         instituicao=identificacao.SIGLA_DA_INSTITUICAO,
@@ -334,6 +346,7 @@ def compor_texto(pessoa, *, edital, unidade, endereco_do_portal, agora, atendime
         assinatura=unidade.rotulo,
         a_levar=atendimento.presencial,
         local=(atendimento.orientacao.local if atendimento.presencial else "").rstrip("."),
+        tambem=_tambem_falta(resposta),
     )
 
 
@@ -394,7 +407,7 @@ def avisar_pendencias(
     from processo_seletivo.avaliacoes.application.trilha import auditar
     from processo_seletivo.avisos.models import Aviso, DestinatarioDoAviso
     from processo_seletivo.comissoes.domain.autorizacao import pode_conferir_documentos
-    from processo_seletivo.convocacao.application.forma_de_atender import das_convocacoes
+    from processo_seletivo.convocacao.application.resposta import respostas_das
     from processo_seletivo.processos.models import Edital, ProcessoSeletivo
     from processo_seletivo.shared.application.commands import command_context
     from processo_seletivo.shared.idempotency import finish_batch, reservar
@@ -458,7 +471,7 @@ def avisar_pendencias(
                 409,
             )
         unidade = identificacao.da_unidade(edital.institution_scope)
-        atendimentos = das_convocacoes(
+        respostas = respostas_das(
             [pessoa.convocacao for pessoa in alcancadas],
             raizes={pessoa.convocacao.id: pessoa.raiz for pessoa in alcancadas},
         )
@@ -470,7 +483,7 @@ def avisar_pendencias(
                 unidade=unidade,
                 endereco_do_portal=endereco_do_portal,
                 agora=agora,
-                atendimento=atendimentos[pessoa.convocacao.id],
+                resposta=respostas[pessoa.convocacao.id],
             )
             aviso = Aviso(
                 edital=edital,

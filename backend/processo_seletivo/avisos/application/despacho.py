@@ -12,6 +12,10 @@ que nunca se repete e limite por minuto são os mesmos. **Antes de cada tentativ
 pendência ainda existe e o prazo ainda corre, e interrompe o aviso que chegaria tarde (FR-4623,
 D-011). **Depois**, cada resultado vai também à trilha de auditoria (FR-4621, D-009).
 
+**E as duas da `213`**: o lembrete da convocação, que esta mesma execução grava antes de escolher o
+que enviar, e o comprovante de recebimento, que nasce com o envio da pessoa. São as únicas daqui que
+ninguém da comissão pede.
+
 **Fora da requisição, por um comando que o timer roda a cada minuto** (`R-005`). A confirmação grava
 e responde; aqui se envia, no máximo `AVISOS_LIMITE_POR_MINUTO` por execução — o limite por minuto
 sai do próprio relógio, sem fila e sem worker.
@@ -70,6 +74,9 @@ REVISAO_DA_FR_084_PELA_214 = "2026-12-23"
 #: A data da revisão que admite o aviso da programação a quem avalia (179, FR-8229).
 REVISAO_DA_FR_084_PELA_179 = "2026-12-26"
 
+#: A data da revisão que admite o lembrete e o comprovante da convocação (213, FR-11751).
+REVISAO_DA_FR_084_PELA_213 = "2026-12-26"
+
 #: A trava da execução, uma constante só: duas execuções do despacho nunca correm juntas.
 TRAVA_DO_DESPACHO = int.from_bytes(hashlib.sha256(b"avisos:despacho").digest()[:8], "big") >> 1
 
@@ -86,6 +93,9 @@ class Resumo:
     ocupado: bool = False
     orfas: int = 0
     tentadas: int = 0
+    #: Lembretes de convocação gravados nesta execução (213), e se a geração falhou.
+    lembretes: int = 0
+    falha_nos_lembretes: bool = False
     #: Avisos que o próprio despacho interrompeu antes de enviar (134, FR-4623; 214, FR-11836).
     interrompidos: int = 0
     resultados: dict = field(default_factory=dict)
@@ -101,6 +111,8 @@ class Resumo:
         return (
             f"{self.tentadas} tentativa(s) em {len(self.avisos)} aviso(s)"
             + (f": {contagem}" if contagem else "")
+            + (f"; {self.lembretes} lembrete(s) gerado(s)" if self.lembretes else "")
+            + ("; a geração dos lembretes falhou" if self.falha_nos_lembretes else "")
             + (f"; {self.orfas} órfã(s) marcada(s) como indeterminada(s)" if self.orfas else "")
             + (
                 f"; {self.interrompidos} aviso(s) interrompido(s) antes do envio"
@@ -321,6 +333,12 @@ def _releitura(origem):
         from processo_seletivo.avisos.application.desfechos import motivo_para_nao_enviar
 
         return motivo_para_nao_enviar
+    if origem == nomes.LEMBRETE:
+        # 213, FR-11706: a pessoa pode ter enviado, e o prazo, mudado. O comprovante não relê nada:
+        # o que chegou continua tendo chegado.
+        from processo_seletivo.avisos.application.lembretes import motivo_para_nao_enviar
+
+        return motivo_para_nao_enviar
     if origem == nomes.PROGRAMACAO:
         # 179, FR-8224: a retentativa do aviso antigo chegaria depois do novo, com a conta de antes.
         from processo_seletivo.avaliacoes.application.aviso_da_programacao import (
@@ -412,7 +430,7 @@ def _html(assunto, corpo, *, origem):
         return correio.html_do_aviso(
             assunto=assunto,
             corpo=corpo,
-            estado="pendencia" if origem == nomes.PENDENCIA else "informacao",
+            estado="pendencia" if origem in (nomes.PENDENCIA, nomes.LEMBRETE) else "informacao",
         )
     except Exception:  # noqa: BLE001 — sem a forma HTML, o texto sai sozinho, como antes
         logger.exception("O aviso saiu sem a forma HTML, que não se compôs.")
@@ -433,6 +451,22 @@ def _registrar(tentativa, classificacao, *, aviso):
         _auditar_o_envio(aviso, tentativa, classificacao.resultado, agora)
 
 
+def _gerar_os_lembretes(resumo):
+    """Grava os lembretes devidos antes de escolher o que enviar (213, D-001).
+
+    **Num ponto próprio, e sem derrubar o resto**: um erro aqui não pode calar os avisos que as
+    pessoas pediram. Ele vai ao log e ao resumo, e o comando o registra como falha da rotina.
+    """
+    from processo_seletivo.avisos.application import lembretes
+
+    try:
+        with transaction.atomic():
+            resumo.lembretes = lembretes.gerar(agora=timezone.now(), autor=_Despacho)
+    except Exception:  # noqa: BLE001 — os outros avisos saem do mesmo jeito
+        logger.exception("Os lembretes da convocação não foram gerados.")
+        resumo.falha_nos_lembretes = True
+
+
 def despachar(*, limite=None):
     """Uma execução do despacho. Devolve o resumo; `ConexaoNaoAbriu` quando nada pôde sair."""
     resumo = Resumo()
@@ -445,6 +479,7 @@ def despachar(*, limite=None):
             resumo.ocupado = True
             return resumo
         resumo.orfas = _marcar_orfas()
+        _gerar_os_lembretes(resumo)
         selecionados = _selecionar(agora=timezone.now(), limite=limite)
         if not selecionados:
             return resumo
@@ -497,6 +532,7 @@ __all__ = [
     "REVISAO_DA_FR_084_PELA_156",
     "REVISAO_DA_FR_084_PELA_167",
     "REVISAO_DA_FR_084_PELA_179",
+    "REVISAO_DA_FR_084_PELA_213",
     "REVISAO_DA_FR_084_PELA_214",
     "Resumo",
     "TRAVA_DO_DESPACHO",

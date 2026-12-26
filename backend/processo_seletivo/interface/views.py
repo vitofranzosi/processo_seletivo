@@ -60,6 +60,7 @@ from processo_seletivo.avaliacoes.domain.previsao import (
     forma_publicada,
     rotulos,
 )
+from processo_seletivo.avisos.application import lembretes
 from processo_seletivo.avisos.application import pendencias as avisos_pendencias
 from processo_seletivo.classificacao.application import ordem_sem_resultado
 from processo_seletivo.classificacao.application.corte import (
@@ -6602,6 +6603,8 @@ OPERACOES = {
     # O aviso de pendência documental (134): o gesto de quem confere e cada resultado do despacho.
     "AVISO_PENDENCIAS": "Aviso de pendência documental às pessoas convocadas",
     "AVISO_PENDENCIA_ENVIO": "Resultado do envio de aviso de pendência documental",
+    # O lembrete que o despacho gera sozinho (213, FR-11709).
+    "AVISO_LEMBRETE": "Lembrete automático da convocação",
     # Cada tentativa da confirmação da inscrição por e-mail (181, FR-8358). "Enviada" quer dizer
     # aceita pelo servidor de correio, e não recebida (FR-8359): o rótulo diz tentativa, e não
     # entrega.
@@ -10498,6 +10501,9 @@ def convocacao_da_pessoa(request, edital_id, marco_id, convocacao_id):
             {
                 **contexto,
                 "linha": linha,
+                "lembrete": lembretes.situacao(
+                    linha["convocacao"], linha.get("resposta"), agora=timezone.now()
+                ),
                 "aviso_do_resultado": (
                     situacao_dos_avisos.do_desfecho(chamada.id, agora=timezone.now())
                     if linha["desfecho"] is not None
@@ -10712,6 +10718,8 @@ def _contexto_da_conducao(request, ator, edital, marco_id, lista_id, perfil_id, 
         ),
         "publicadas_no_gps": publicadas_no_gps,
         "total_dos_avisos": situacao_dos_avisos.total(envios.values()),
+        # Os e-mails que o sistema mandará sozinho, ditos antes (213, Q-LN-1).
+        "lembretes_previstos": lembretes.previstos(leitura["linhas"], agora=agora),
         "avisos_ligados": settings.AVISOS_AOS_CANDIDATOS,
         # **As comunicadas que ainda não estão na página pública**, em qualquer forma
         # (149, FR-5737). Sem isto, o Perfil que convoca por mensagem não tinha caminho

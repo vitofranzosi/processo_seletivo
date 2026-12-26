@@ -4,7 +4,7 @@
 {% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} <a href="{% url 'interface:lista' %}">Processos Seletivos</a> › <a href="{% url 'interface:processo-detalhe' processo.id %}">{{ processo.institutional_code }}</a> › <a href="{% url 'interface:detalhe' edital.id %}">Edital {{ edital.number }}/{{ edital.year }}</a> › <a href="{% url 'interface:avisos-do-edital' edital.id %}">{% nome_da_pagina "avisos" %}</a> › <span aria-current="page">Aviso de {{ aviso.solicitado_em|date:"d/m/Y" }} às {{ aviso.solicitado_em|date:"H:i" }}</span></nav>{% endblock %}
 {% block conteudo %}
 <h1>Aviso de {{ aviso.solicitado_em|date:"d/m/Y" }} às {{ aviso.solicitado_em|date:"H:i" }}</h1>
-<p class="sub">{{ processo.title }} · Edital {{ edital.number }}/{{ edital.year }} · confirmado por {% nome_de_pessoa aviso.solicitado_por %}</p>
+<p class="sub">{{ processo.title }} · Edital {{ edital.number }}/{{ edital.year }} · {% if automatico %}gerado pelo sistema, sem pedido de ninguém{% else %}confirmado por {% nome_de_pessoa aviso.solicitado_por %}{% endif %}</p>
 
 {% if confirmado is not None %}<p class="sucesso" role="status" tabindex="-1" autofocus>Aviso confirmado para {{ confirmado }} pessoa{{ confirmado|pluralize }}. O envio começa no próximo minuto, aos poucos.</p>{% endif %}
 {% if modelo_salvo %}<p class="sucesso" role="status">O texto foi salvo como o modelo “{{ modelo_salvo }}”.</p>{% endif %}
@@ -29,6 +29,10 @@
   <p>Convocação publicada em <strong>{{ aviso.referencia_da_publicacao }}</strong>. O aviso não é a convocação e não altera o prazo. O reenvio é feito na tela da convocação, na página da pessoa.</p>
   {% elif aviso.origem == "DESFECHO" %}
   <p>Resultado da convocação de uma pessoa, avisado a pedido de quem o registrou. O aviso diz só que há resultado, sem dizer qual; o que vale é o que está na área do candidato.</p>
+  {% elif aviso.origem == "LEMBRETE" %}
+  <p>Prazo da convocação de uma pessoa. O sistema lembra sozinho, às 9h do segundo dia antes do vencimento, quem ainda precisa agir. O lembrete não é a convocação e não altera o prazo.</p>
+  {% elif aviso.origem == "RECEBIMENTO" %}
+  <p>Entrega da convocação de uma pessoa, que se completou com o que ela enviou. O comprovante sai sozinho, diz o que chegou e que a comissão ainda vai conferir, e não altera o prazo.</p>
   {% elif aviso.origem == "PROGRAMACAO" %}
   <p>Programação de entrevistas de quem avalia numa Etapa, avisada pela agenda publicada dela. O que vale é a programação no GPS. O reenvio é feito na agenda publicada da Etapa.</p>
   {% elif aviso.origem == "AGENDA" %}
@@ -46,13 +50,13 @@
   <ul class="contagens-do-aviso">
     {% for item in contagens %}<li><strong>{{ item.quantos }}</strong> — {{ item.rotulo }}</li>{% endfor %}
   </ul>
-  {% if interrompido %}<p class="aviso">Este aviso foi interrompido por {% nome_de_pessoa aviso.interrupcao.interrompido_por %} em {{ aviso.interrupcao.interrompido_em|date:"d/m/Y" }} às {{ aviso.interrupcao.interrompido_em|date:"H:i" }}. Motivo: {{ aviso.interrupcao.motivo }}</p>{% endif %}
+  {% if interrompido %}<p class="aviso">Este aviso foi interrompido por {% if aviso.interrupcao.interrompido_por == "sistema:despacho-de-avisos" %}o próprio sistema{% else %}{% nome_de_pessoa aviso.interrupcao.interrompido_por %}{% endif %} em {{ aviso.interrupcao.interrompido_em|date:"d/m/Y" }} às {{ aviso.interrupcao.interrompido_em|date:"H:i" }}. Motivo: {{ aviso.interrupcao.motivo }}</p>{% endif %}
   {% comment %} Interromper é o ato que protege, e não depende da chave: desligada, ele é o único freio do que sairia ao religá-la dentro da janela (FR-1282). {% endcomment %}
   {% if pode_agir %}
   <p class="acoes">
     {% if not concluido and not interrompido %}<a class="botao perigoso" href="{% url 'interface:aviso-interromper' aviso.id %}">Interromper o envio</a>{% endif %}
-    {% if habilitado and aviso.origem != "PENDENCIA" and aviso.origem != "AGENDA" and aviso.origem != "CONVOCACAO" and aviso.origem != "DESFECHO" and aviso.origem != "PROGRAMACAO" and reenviaveis.REENVIO_DE_FALHAS and not reenvio_de_falhas %}<a class="botao secundario" href="{% url 'interface:aviso-reenviar' aviso.id %}?motivo=REENVIO_DE_FALHAS">Tentar de novo as {{ reenviaveis.REENVIO_DE_FALHAS }} que não saíram</a>{% endif %}
-    {% if habilitado and aviso.origem != "PENDENCIA" and aviso.origem != "AGENDA" and aviso.origem != "CONVOCACAO" and aviso.origem != "DESFECHO" and aviso.origem != "PROGRAMACAO" and reenviaveis.REENVIO_JUSTIFICADO %}<a class="botao secundario" href="{% url 'interface:aviso-reenviar' aviso.id %}?motivo=REENVIO_JUSTIFICADO">Reenviar, com justificativa, {{ reenviaveis.REENVIO_JUSTIFICADO }} de resultado indeterminado ou interrompido</a>{% endif %}
+    {% if habilitado and not automatico and aviso.origem != "PENDENCIA" and aviso.origem != "AGENDA" and aviso.origem != "CONVOCACAO" and aviso.origem != "DESFECHO" and aviso.origem != "PROGRAMACAO" and reenviaveis.REENVIO_DE_FALHAS and not reenvio_de_falhas %}<a class="botao secundario" href="{% url 'interface:aviso-reenviar' aviso.id %}?motivo=REENVIO_DE_FALHAS">Tentar de novo as {{ reenviaveis.REENVIO_DE_FALHAS }} que não saíram</a>{% endif %}
+    {% if habilitado and not automatico and aviso.origem != "PENDENCIA" and aviso.origem != "AGENDA" and aviso.origem != "CONVOCACAO" and aviso.origem != "DESFECHO" and aviso.origem != "PROGRAMACAO" and reenviaveis.REENVIO_JUSTIFICADO %}<a class="botao secundario" href="{% url 'interface:aviso-reenviar' aviso.id %}?motivo=REENVIO_JUSTIFICADO">Reenviar, com justificativa, {{ reenviaveis.REENVIO_JUSTIFICADO }} de resultado indeterminado ou interrompido</a>{% endif %}
   </p>
   {% endif %}
   {% if reenvio_de_falhas %}<p>As que não saíram já foram reenviadas, no <a href="{% url 'interface:aviso' reenvio_de_falhas.id %}">aviso de {{ reenvio_de_falhas.solicitado_em|date:"d/m/Y" }} às {{ reenvio_de_falhas.solicitado_em|date:"H:i" }}</a>. O que não saiu nele se tenta de novo a partir de lá.</p>{% endif %}
@@ -84,6 +88,6 @@
   <h2 id="titulo-texto">O texto enviado</h2>
   <p><strong>Assunto:</strong> {{ aviso.assunto }}</p>
   <pre class="texto-do-aviso">{{ aviso.corpo }}</pre>
-  {% if aviso.origem != "PROGRAMACAO" %}<p class="ajuda">O nome de cada pessoa entra no lugar de <code>{{ "{" }}nome_do_candidato{{ "}" }}</code>.{% if aviso.modelo %} O texto partiu do modelo “{{ aviso.modelo.nome }}”; editar o modelo não muda este aviso.{% endif %}</p>{% endif %}
+  {% if aviso.origem != "PROGRAMACAO" and not automatico %}<p class="ajuda">O nome de cada pessoa entra no lugar de <code>{{ "{" }}nome_do_candidato{{ "}" }}</code>.{% if aviso.modelo %} O texto partiu do modelo “{{ aviso.modelo.nome }}”; editar o modelo não muda este aviso.{% endif %}</p>{% endif %}
 </section>
 {% endblock %}
