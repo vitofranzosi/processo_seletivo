@@ -333,6 +333,8 @@ QUEM_CARREGA = {
         # O Centro de Controle (136) desenha Encerrar e Cancelar como o detalhe os desenha.
         "centro_do_edital.html",
         "detalhe.html",
+        # A página reduzida do Edital não publicado (112) põe as ações na mesma linha do detalhe.
+        "edital_sem_leitura.html",
         "processo_detalhe.html",
         "retificacao_detalhe.html",
     },

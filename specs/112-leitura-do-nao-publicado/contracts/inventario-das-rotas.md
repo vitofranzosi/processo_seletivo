@@ -31,7 +31,10 @@ penduram-se em Edital publicado: antes da Publicação nenhum deles existe.
 | Visão Geral e relatório consolidado | `editais_conhecidos` |
 | Minhas atividades e "Aguardando outros responsáveis" | Já era por capacidade ou por presidência, e só de Edital com andamento |
 | Agenda, trilha da unidade, gestão de acessos | Só tratam do publicado, ou não nomeiam Edital: nada mudou |
-| Fragmentos da composição, por `?edital=` | `_edital_do_fragmento`, que chama a mesma `exigir_a_leitura` da porta |
+| Fragmentos da composição e a conferência do concurso, por `?edital=` | `exigir_a_leitura`, a mesma da porta. Quem mais lê um Edital da query ou do formulário está em `LEEM_DA_QUERY`, no teste, que reprova o leitor novo |
+| "Nenhuma Retificação em curso", no Centro e na página anterior | Só a quem lê o não publicado: aos demais a frase não vem, porque pode haver uma |
+| Ações do Edital cancelado | As do publicado só quando houve Publicação (`acoes._foi_publicado`) |
+| Assistente na página pública, do administrador institucional | O Edital nunca publicado é como o inexistente |
 | Biblioteca de modelos, por `?edital=` | Só o Edital em elaboração de quem elabora; as bases são publicadas |
 
 ## O que não passa pela gestão

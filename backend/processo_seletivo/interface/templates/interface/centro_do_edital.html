@@ -346,7 +346,7 @@ pela mesma razão. Só os Perfis que a pessoa alcança, como lá.
       <ul class="cc-lista-simples">{% for d in documentos %}<li><a href="{{ d.url }}">{{ d.ato }} nº {{ d.ordem }}</a>{% if d.publicada_em %} <span class="cc-fraco">{{ d.publicada_em|date:"d/m/Y" }}</span>{% endif %}{% if d.retificacao_id %} · <a href="{% url 'interface:retificacao-detalhe' d.retificacao_id %}">o que mudou</a>{% endif %}</li>{% endfor %}</ul>
       {% if comunicados_no_centro %}{% include "interface/_comunicados_no_centro.html" with bloco=comunicados_no_centro %}{% endif %}
       {% if publicacao_das_convocacoes %}<p><a href="{% url 'interface:publicacao-de-convocados' edital.id %}">{% nome_da_pagina "convocados" %}</a> <span class="cc-fraco">— a relação de convocados na página pública</span></p>{% endif %}
-      {% if retificacoes_em_curso %}<p>{{ retificacoes_em_curso|length }} {% if retificacoes_em_curso|length == 1 %}Retificação em curso{% else %}Retificações em curso{% endif %}.</p>{% else %}<p class="cc-fraco">Nenhuma Retificação em curso.</p>{% endif %}
+      {% if retificacoes_em_curso %}<p>{{ retificacoes_em_curso|length }} {% if retificacoes_em_curso|length == 1 %}Retificação em curso{% else %}Retificações em curso{% endif %}.</p>{% elif le_retificacoes_em_curso %}<p class="cc-fraco">Nenhuma Retificação em curso.</p>{% endif %}
     </div>
     <div class="cartao">
       {% comment %} A principal é o ato do Edital, e não uma consulta: vem primeiro, com o peso que o detalhe lhe dá (057, D-002; 127, FR-4088). {% endcomment %}

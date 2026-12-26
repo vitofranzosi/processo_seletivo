@@ -4845,6 +4845,8 @@ def _desenhar_o_detalhe(request, leitura, *, pagina_anterior=False):
             # As Retificações ainda não publicadas (103, FR-2701). As publicadas estão em
             # `documentos`, e não se repetem aqui (FR-2703): a seção é do trabalho em curso.
             "retificacoes_em_curso": em_curso,
+            # "Nenhuma em curso" só a quem as leria: aos demais, a seção não vem (112, FR-3510).
+            "le_retificacoes_em_curso": leitura_do_nao_publicado.le_o_conteudo(ator),
             # Se alguma delas espera esta pessoa (104, FR-2819): o cartão "O que fazer agora" a
             # nomeia, e deixa de afirmar que não há ato.
             "retificacao_aguarda_voce": any(item["meu_ato"] for item in em_curso),
@@ -16072,6 +16074,10 @@ def fragmento_conferir_referencia(request):
             UUID(str(marco_id))
         except ValueError as exc:
             raise Http404 from exc
+        # Antes da porta da tela, que diria por um 403 que o Edital existe (112, FR-3517).
+        ator = identidade.ator_da_sessao(request)
+        if ator is not None:
+            exigir_a_leitura(ator, request.GET["edital"])
         ator, edital, _ = _edital_para_classificar(request, request.GET["edital"])
         if ator is None:
             return HttpResponse(status=403)

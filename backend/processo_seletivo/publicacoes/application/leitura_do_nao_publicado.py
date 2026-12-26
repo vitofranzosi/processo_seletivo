@@ -53,6 +53,11 @@ def _publicado(edital="pk"):
     return Exists(Publicacao.objects.filter(edital=OuterRef(edital)))
 
 
+def publicados(consulta):
+    """`consulta` de Editais só com os que têm Publicação, para quem age fora da unidade."""
+    return consulta.filter(_publicado())
+
+
 def editais_conhecidos(ator, consulta):
     """`consulta` de Editais sem os que a pessoa não pode saber que existem (FR-3504).
 

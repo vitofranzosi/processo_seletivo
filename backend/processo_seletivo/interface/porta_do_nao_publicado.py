@@ -6,6 +6,10 @@ que ele existe. Aqui a rota nova nasce fechada, e abrir é que exige uma linha.
 
 **A ordem**: identidade, escopo, existência, conteúdo — e só então a view, que confere estado e
 capacidade. Sem a existência, a resposta é a do Edital inexistente e a de outra unidade.
+
+**Só lê o caminho.** O Edital que chega por `?edital=` ou pelo formulário é conferido por quem o lê,
+com `exigir_a_leitura` ou regra mais estrita; `test_todo_edital_lido_da_query_tem_quem_o_confira`
+reprova o leitor novo que não disser qual.
 """
 
 from django.http import Http404
@@ -68,10 +72,12 @@ class PortaDoNaoPublicadoMiddleware:
                 request.alcance_do_edital = exigir_a_leitura(
                     ator, edital_id, basta_a_existencia=rota.url_name in BASTA_A_EXISTENCIA
                 )
-            elif retificacao_id:
+            if retificacao_id:
                 if leitura.alcance_da_retificacao(ator, retificacao_id) is leitura.Alcance.NENHUM:
                     raise Http404
-            elif not leitura.conhece_o_processo(ator, processo_id):
+            if not (edital_id or retificacao_id) and not leitura.conhece_o_processo(
+                ator, processo_id
+            ):
                 raise Http404
         except DomainError as recusa:
             return self.recusa.process_exception(request, recusa)

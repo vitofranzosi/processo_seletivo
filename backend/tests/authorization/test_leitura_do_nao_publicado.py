@@ -6,13 +6,18 @@ com o identificador de um Edital em elaboração no caminho, e cobram a mesma re
 servir o não publicado a quem não sabe dele reprova sem ninguém lembrar de registrá-la (FR-3525).
 """
 
+import ast
 import re
+from pathlib import Path
+from types import SimpleNamespace
 from uuid import uuid4
 
 import pytest
+from django.http import Http404
 from django.urls import NoReverseMatch, get_resolver, reverse
 from django.utils import timezone
 
+from processo_seletivo.interface.porta_do_nao_publicado import PortaDoNaoPublicadoMiddleware
 from processo_seletivo.processos.models import Edital
 from processo_seletivo.publicacoes.application import leitura_do_nao_publicado as regra
 from processo_seletivo.publicacoes.application.leitura_do_nao_publicado import Alcance
@@ -50,6 +55,7 @@ COM_CONTEUDO = {
 #: As rotas de Edital abertas a quem só sabe que ele existe. **Literal, e não a do código**: abrir
 #: mais uma é decisão, e tem de mudar aqui também.
 BASTA_A_EXISTENCIA = {"detalhe", "centro-do-edital", "auditoria"}
+INTERFACE = Path(__file__).resolve().parents[2] / "processo_seletivo/interface"
 OS_TRES = ("edital_id", "retificacao_id", "processo_id")
 
 
@@ -193,9 +199,10 @@ def _texto(resposta):
 
 
 def _corpo(resposta):
-    """O corpo sem o que muda a cada pedido: o identificador do endereço e o token do formulário."""
-    texto = re.sub(r"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}", "ID", _texto(resposta))
-    return re.sub(r'name="csrfmiddlewaretoken" value="[^"]+"', "", texto)
+    """O corpo sem o que muda a cada pedido: identificador, token do formulário e hora."""
+    texto = re.sub(r"[0-9a-f]{8}-?([0-9a-f]{4}-?){3}[0-9a-f]{12}", "ID", _texto(resposta))
+    texto = re.sub(r'name="csrfmiddlewaretoken" value="[^"]+"', "", texto)
+    return re.sub(r"\d\d:\d\d(:\d\d(\.\d+)?)?", "HORA", texto)
 
 
 def test_a_varredura_enxerga_as_rotas():
@@ -253,6 +260,92 @@ def test_nenhuma_pagina_sem_identificador_conta_que_ele_existe(client, cenario, 
     assert vazou == []
 
 
+@pytest.mark.parametrize("quem", SEM_EXISTENCIA)
+def test_o_identificador_pela_query_responde_como_o_do_inexistente(client, cenario, quem):
+    """A porta das rotas só lê o caminho: o Edital que chega por `?edital=` ou pelo formulário tem
+    de dar a mesma resposta, em status e corpo, que um identificador inventado."""
+    _entrar(client, quem)
+    # O índice da linha, informado: sem ele cada fragmento sorteia o seu, e nenhum corpo se repete.
+    companhias = (
+        {"indice": "0"},
+        {"indice": "0", "marco": uuid4()},
+        {"indice": "0", "prefixo": "marco-0-0"},
+    )
+    fora = []
+    for nome in _sem_nenhum():
+        endereco = _endereco(nome)
+        for companhia in companhias:
+            real, inventado = (
+                client.get(endereco, {"edital": edital_id, "edital_id": edital_id, **companhia})
+                for edital_id in (cenario.alfa.id, uuid4())
+            )
+            if (real.status_code, _corpo(real)) != (inventado.status_code, _corpo(inventado)):
+                fora.append((nome, companhia, real.status_code, inventado.status_code))
+        real, inventado = (
+            client.post(f"{endereco}?indice=0", {"edital": edital_id, "edital_id": edital_id})
+            for edital_id in (cenario.alfa.id, uuid4())
+        )
+        if (real.status_code, _corpo(real)) != (inventado.status_code, _corpo(inventado)):
+            fora.append((nome, "POST", real.status_code, inventado.status_code))
+
+    assert fora == []
+
+
+#: Quem lê um Edital da query ou do formulário, e o que o confere. **Literal**: a leitura nova tem
+#: de perguntar à regra e entrar aqui, porque a varredura acima só conhece os parâmetros de hoje.
+LEEM_DA_QUERY = {
+    "views.py:_edital_do_fragmento": "exigir_a_leitura",
+    "views.py:fragmento_perfil_duplicado": "só pergunta se veio; lê por _edital_do_fragmento",
+    "views.py:fragmento_conferir_referencia": "exigir_a_leitura, e _edital_do_fragmento",
+    "views.py:alocacoes": "o comando, depois de _processo_para_gerir",
+    "views.py:minhas_etapas": "filtro sobre as atividades da própria pessoa",
+    "modelos_de_edital.py:biblioteca": "_destino, que exige edital:elaborar",
+    "modelos_de_edital.py:detalhe": "_destino",
+    "modelos_de_edital.py:aplicar": "_destino",
+    "modelos_de_edital.py:detalhe_de_referencia": "_destino",
+    "modelos_de_edital.py:aplicar_referencia": "_destino",
+    "modelos_de_edital.py:_valores_do_formulario": "a curadoria, só entre os publicados",
+    "modelos_de_edital.py:disponibilizar": "a curadoria, só entre os publicados",
+    "acessos.py:formalizacao": "escolha entre os Editais designáveis, já publicados",
+}
+
+
+def _quem_le_edital_da_query():
+    achados = set()
+    for modulo in sorted(INTERFACE.glob("*.py")):
+        for funcao in ast.walk(ast.parse(modulo.read_text())):
+            if not isinstance(funcao, ast.FunctionDef):
+                continue
+            corpo = ast.unparse(funcao)
+            if re.search(r"request\.(GET|POST)(\.get(list)?\(|\[)'edital(_id)?'", corpo):
+                achados.add(f"{modulo.name}:{funcao.name}")
+    return achados
+
+
+def test_todo_edital_lido_da_query_tem_quem_o_confira():
+    assert _quem_le_edital_da_query() == set(LEEM_DA_QUERY)
+
+
+def test_a_rota_com_os_dois_identificadores_confere_os_dois(cenario, rf):
+    """Hoje nenhuma rota os recebe juntos; a que vier não pode conferir só o primeiro."""
+    pedido = rf.get("/gestao/")
+    pedido.session = {
+        "interface_identidade": {
+            "subject": "integrante",
+            "escopo": "cefor",
+            "papeis": [],
+            "origem": "demonstracao",
+        }
+    }
+    pedido.resolver_match = SimpleNamespace(namespaces=["interface"], url_name="nova")
+    porta = PortaDoNaoPublicadoMiddleware(lambda _: None)
+    ids = {"edital_id": cenario.publicado.id, "retificacao_id": cenario.retificacao.id}
+
+    with pytest.raises(Http404):
+        porta.process_view(pedido, None, (), ids)
+    assert porta.process_view(pedido, None, (), {"edital_id": cenario.publicado.id}) is None
+
+
 def test_a_busca_e_as_abas_nao_contam_o_que_a_lista_omite(client, cenario):
     _entrar(client, "integrante")
     endereco = reverse("interface:lista")
@@ -284,6 +377,9 @@ def test_o_publicado_ao_lado_do_nao_publicado_nao_o_entrega(client, cenario):
         corpo = _texto(resposta)
         assert not [dito for dito in (*EXISTENCIA, *CONTEUDO) if dito in corpo], endereco
         assert str(cenario.retificacao.id) not in corpo, endereco
+        # "Nenhuma" seria mentira: há uma, e esta pessoa não a pode saber (FR-3510).
+        assert "etificações em curso" not in corpo, endereco
+        assert "Nenhuma Retificação em curso" not in corpo, endereco
 
 
 def test_de_outra_unidade_ninguem_alcanca(client, cenario):
@@ -351,6 +447,28 @@ def test_o_vinculo_vale_so_no_proprio_processo(client, cenario):
 
     assert "Sigiloso Alfa" in lista and "Sigiloso Beta" not in lista
     assert client.get(reverse("interface:detalhe", args=[cenario.beta.id])).status_code == 404
+
+
+@pytest.mark.parametrize("quem", [*COM_EXISTENCIA, *COM_CONTEUDO])
+def test_o_cancelado_antes_de_publicar_so_oferece_o_que_abre(client, cenario, quem):
+    """A situação "Cancelado" não diz se houve publicação, e as ações do publicado apareciam."""
+    Edital.objects.filter(pk=cenario.alfa.pk).update(status=Edital.Status.CANCELADO)
+    _entrar(client, quem)
+    corpo = _texto(client.get(reverse("interface:detalhe", args=[cenario.alfa.id])))
+    destinos = set(re.findall(rf'href="(/gestao/editais/{cenario.alfa.id}/[^"#]*)', corpo))
+
+    assert [(d, r) for d in destinos if (r := client.get(d).status_code) != 200] == []
+    assert "Relatório do Edital" not in corpo
+
+
+def test_quem_le_continua_a_saber_que_nao_ha_retificacao_em_curso(client, cenario):
+    Retificacao.objects.filter(pk=cenario.retificacao.pk).update(
+        status=Retificacao.Status.CANCELADA
+    )
+    _entrar(client, "homologador")
+    for nome in ("detalhe", "pagina-anterior"):
+        corpo = _texto(client.get(reverse(f"interface:{nome}", args=[cenario.publicado.id])))
+        assert "Nenhuma Retificação em curso" in corpo, nome
 
 
 def test_a_presidencia_continua_a_constituir_e_a_alocar_antes_da_publicacao(client, cenario):
