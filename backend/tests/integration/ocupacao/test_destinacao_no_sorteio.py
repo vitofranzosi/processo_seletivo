@@ -295,3 +295,54 @@ def test_a_relacao_da_ampla_com_quem_declarou_a_lista_nao_comprova_a_ausencia():
     }
     ausencia = composicao.ausencia_de_concorrente(**_recorte(None))
     assert ausencia["comprovada"] is False and ausencia["relacao"] == "relacao-da-ampla"
+
+
+def test_o_centro_leva_a_destinacao_da_lista_em_que_ninguem_concorreu(
+    gestor, api_client, manager_headers, process_payload, client, settings
+):
+    """FR-6301: sem apuração, o Centro dizia "não se aplica", e a vaga ficava parada sem aviso."""
+    from django.urls import reverse
+
+    from tests.interface.conftest import identificar
+
+    settings.INTERFACE_SELETOR_IDENTIDADE = True
+    edital = _certame(
+        gestor,
+        api_client,
+        manager_headers,
+        process_payload,
+        "sorteio-155-centro",
+        congelar=True,
+        reversao=nomes.REVERSAO_POR_ESGOTAMENTO,
+    )
+    identificar(client, "maria", [])
+    centro = reverse("interface:pagina-anterior", args=[edital.id])
+
+    assert "Destinar à ampla concorrência" in client.get(centro).content.decode()
+
+    previa = previa_da_destinacao(**_recorte(edital), fatos_externos=Composicao())
+    _destinar(edital, previa["assinatura"], "sorteio-155-centro-destinar")
+    assert "Destinar à ampla concorrência" not in client.get(centro).content.decode()
+
+
+def test_no_marco_intermediario_a_vaga_nao_se_destina(
+    gestor, api_client, manager_headers, process_payload, monkeypatch
+):
+    """FR-4532 da `133`: a vaga é do marco que apura, e sem apuração ninguém mais o diria aqui."""
+    edital = _certame(
+        gestor,
+        api_client,
+        manager_headers,
+        process_payload,
+        "sorteio-155-intermediario",
+        congelar=True,
+        reversao=nomes.REVERSAO_POR_ESGOTAMENTO,
+    )
+    monkeypatch.setattr(
+        "processo_seletivo.classificacao.application.marco_intermediario.impedimento",
+        lambda *_: {"frase": "decide quem vai à Etapa"},
+    )
+
+    previa = previa_da_destinacao(**_recorte(edital), fatos_externos=Composicao())
+
+    assert previa["recusa"][0] == nomes.SEM_SALDO_A_DESTINAR

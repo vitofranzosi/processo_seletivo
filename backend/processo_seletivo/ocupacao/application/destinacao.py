@@ -23,6 +23,7 @@ parte que a decisão do usuário governa, e não regra adotada.
 
 from django.db import transaction
 
+import processo_seletivo.classificacao.application.marco_intermediario as marco_intermediario
 from processo_seletivo.avaliacoes.application.trilha import auditar
 from processo_seletivo.classificacao.application.corte import admite_continuacao, regra_do_marco
 from processo_seletivo.classificacao.application.selectors import ato_vigente
@@ -116,13 +117,20 @@ def leitura_da_vaga(*, edital, perfil_id, marco_id, lista_id, fatos_externos=Non
         # **A lista de sorteio sem relação, com a ausência comprovada** (155, D-011, FR-6332): a
         # vaga dela não precisa de apuração, e a leitura vem do quadro e dos atos da vaga. Fora
         # dela, sem apuração não há saldo afirmado: nada a destinar nem a declarar (FR-6333).
-        ausencia = _ausencia(
-            fatos_externos,
-            edital=edital,
-            perfil_id=perfil_id,
-            marco_id=marco_id,
-            lista_id=lista_id,
-            at=at,
+        # O marco intermediário não apura (133, FR-4532), e a vaga não é dele: a recusa da emissão
+        # não corre por este caminho, e por isso a pergunta é feita aqui.
+        intermediario = marco_intermediario.impedimento(versao.content, perfil_id, marco_id)
+        ausencia = (
+            _ausencia(
+                fatos_externos,
+                edital=edital,
+                perfil_id=perfil_id,
+                marco_id=marco_id,
+                lista_id=lista_id,
+                at=at,
+            )
+            if intermediario is None
+            else None
         )
         if ausencia is not None and ausencia["comprovada"]:
             return _leitura_sem_relacao(
