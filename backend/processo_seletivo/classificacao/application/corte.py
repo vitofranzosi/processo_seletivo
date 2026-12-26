@@ -411,8 +411,7 @@ def _reingressou(edital, geracao, conteudo):
     # existe alguém com Resultado superado ali, que é o caso raro.
     superados = set(
         ResultadoEtapa.vigentes.filter(
-            Q(no_ato, etapa_id__in=etapas_da_ordem)
-            | Q(~no_ato, ~Q(consequencia=ResultadoEtapa.Consequencia.ELIMINADA)),
+            Q(no_ato, etapa_id__in=etapas_da_ordem) | ~no_ato,
             edital=edital,
             inscricao__profile_id=raiz.perfil_id,
             resultado_anterior__isnull=False,
