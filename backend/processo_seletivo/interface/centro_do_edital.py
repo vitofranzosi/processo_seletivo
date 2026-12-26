@@ -21,6 +21,7 @@ from processo_seletivo.coincidencias.application import selectors as coincidenci
 from processo_seletivo.interface import acoes, andamento, centro, comunicados, quem_faz_o_que
 from processo_seletivo.interface import conceitos as c
 from processo_seletivo.interface import providencias as prov
+from processo_seletivo.publicacoes.application.leitura_do_nao_publicado import le_o_conteudo
 
 
 def _linha_da_validade(edital):
@@ -109,6 +110,8 @@ def desenhar(request, leitura):
             "peso_da_principal": "secundario" if composto.tem_sua else "",
             "documentos": leitura.documentos,
             "retificacoes_em_curso": leitura.em_curso,
+            # "Nenhuma em curso" só a quem as leria (112, FR-3510).
+            "le_retificacoes_em_curso": le_o_conteudo(leitura.ator),
             "participantes": leitura.participantes,
             "pendencias": leitura.pendencias,
             # O que foi para "Precisa fazer outra coisa?" sai daqui: cada ação num lugar só (198,

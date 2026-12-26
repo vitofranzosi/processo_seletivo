@@ -6,11 +6,11 @@
 cd backend && make lint check test-pg
 ```
 
-O que prova cada parte está na [rastreabilidade](rastreabilidade.md). Os três arquivos desta feature,
+O que prova cada parte está na [rastreabilidade](rastreabilidade.md). Os arquivos desta feature,
 isolados:
 
 ```bash
-cd backend && PYTEST_ADDOPTS="tests/publicacoes/test_leitura_do_nao_publicado.py tests/authorization/test_leitura_do_nao_publicado.py tests/authorization/test_papel_da_leitura_do_rascunho.py tests/test_rotas_do_nao_publicado.py tests/test_gramatica_das_portas.py" make test-pg PYTEST_WORKERS=0
+cd backend && PYTEST_ADDOPTS="tests/authorization/test_leitura_do_nao_publicado.py tests/authorization/test_papel_da_leitura.py tests/test_gramatica_das_portas.py" make test-pg PYTEST_WORKERS=0
 ```
 
 ## À mão (SC-1063, SC-1066)

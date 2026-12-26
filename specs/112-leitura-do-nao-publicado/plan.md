@@ -4,6 +4,10 @@
 
 **Input**: Feature specification from `specs/112-leitura-do-nao-publicado/spec.md`
 
+> **26/12/2026**: a implementação trocou as portas por view por uma só, num middleware, e a tabela lida
+> pelo guardião por uma varredura das rotas (`D-009` no [research.md](research.md)). O plano abaixo é o
+> de 01/11.
+
 ## Summary
 
 Uma permissão nova, `rascunho:ler`, nos quatro papéis que preparam, revisam, publicam ou conduzem

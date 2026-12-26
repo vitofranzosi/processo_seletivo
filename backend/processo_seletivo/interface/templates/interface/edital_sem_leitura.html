@@ -1,0 +1,37 @@
+{% extends "interface/base.html" %}{% load interface_extras estaticos %}
+{% block titulo %}Edital {{ edital.number }}/{{ edital.year }}{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/grupos/terminais.css' %}">{% endblock %}
+{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} <a href="{% url 'interface:lista' %}">Processos Seletivos</a> › <a href="{% url 'interface:processo-detalhe' edital.processo_id %}">{{ edital.processo.institutional_code }}</a> › <span aria-current="page">Edital {{ edital.number }}/{{ edital.year }}</span></nav>{% endblock %}
+{% block conteudo %}
+{% comment %} O Edital não publicado para quem sabe dele e não o lê: a comissão do Processo e o auditor
+   (112, FR-3509). Só o que diz que ele existe e em que passo está, e as ações da pessoa. {% endcomment %}
+<h1>Edital {{ edital.number }}/{{ edital.year }}</h1>
+<p class="sub">{{ edital.title }}
+  <span class="situacao s-{{ edital.status }}">{{ edital.status|situacao }}</span></p>
+
+<ol class="etapas" aria-label="Situação do Edital no fluxo">
+  {% for etapa in trilha %}
+  <li class="e-{{ etapa.estado }}">
+    <span class="ponto" aria-hidden="true"></span>
+    <span class="rotulo">{{ etapa.rotulo }}</span>
+    {% if etapa.estado == 'atual' %}<span class="agora">situação atual</span>{% endif %}
+  </li>
+  {% endfor %}
+</ol>
+
+<p class="aviso"><strong>Este Edital não foi publicado.</strong> Aqui aparecem só o número, o título e
+a situação dele: antes da publicação, o conteúdo é de quem o prepara.</p>
+
+{% if gere_a_comissao or acoes %}
+<section aria-labelledby="acoes-titulo" class="cartao">
+  <h2 id="acoes-titulo">O que fazer agora</h2>
+  <ul class="lista-acoes em-linha">
+    {% if gere_a_comissao %}
+    <li><a class="botao secundario" href="{% url 'interface:comissao' edital.processo_id %}">Comissão</a></li>
+    <li><a class="botao secundario" href="{% url 'interface:alocacoes' edital.processo_id %}">Alocação por Etapa</a></li>
+    {% endif %}
+    {% for acao in acoes %}{% include "interface/_acao_do_edital.html" with peso="secundario" %}{% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}

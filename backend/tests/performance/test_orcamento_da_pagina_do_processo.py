@@ -57,7 +57,8 @@ def acrescentar(processo, quantos):
         ("ana.elaboradora", ["elaborador"]),
         ("bruno.homologador", ["homologador"]),
         ("paula.publicadora", ["publicador"]),
-        ("ana.julgadora", ["julgador"]),
+        # Com o homologador: só julgando, ela não vê Processo sem Edital publicado (112).
+        ("ana.julgadora", ["julgador", "homologador"]),
     ],
 )
 def test_a_composicao_custa_o_mesmo_com_1_e_com_8_editais(

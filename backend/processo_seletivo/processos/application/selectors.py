@@ -27,6 +27,10 @@ from django.db.models import (
 )
 
 from processo_seletivo.processos.models import AtoAdministrativo, Edital, ProcessoSeletivo
+from processo_seletivo.publicacoes.application.leitura_do_nao_publicado import (
+    editais_conhecidos,
+    processos_conhecidos,
+)
 
 # ---------------------------------------------------------------------------
 # O recorte da lista de Processos (129)
@@ -58,6 +62,19 @@ def _editais_do_processo():
     return Edital.objects.filter(processo=OuterRef("pk"))
 
 
+def _editais_conhecidos_do_processo(actor):
+    """Os que a busca pode usar (112, FR-3520): achar o Processo pelo número ou pelo título de um
+    Edital não publicado contaria que ele existe."""
+    return editais_conhecidos(actor, _editais_do_processo())
+
+
+def _processos_do_ator(actor):
+    """Os Processos do escopo que a pessoa conhece (112, FR-3513)."""
+    return processos_conhecidos(
+        actor, ProcessoSeletivo.objects.filter(institution_scope=actor.institution_scope)
+    )
+
+
 def grupo_do_processo():
     """O grupo, pela situação **do Processo** e pela existência de Edital não final (D-001).
 
@@ -76,7 +93,7 @@ def grupo_do_processo():
     )
 
 
-def busca_de_processos(termo):
+def busca_de_processos(termo, *, actor):
     """A condição da busca sobre o Processo, ou `None` sem termo (FR-4306).
 
     Título e código do Processo, título de qualquer Edital dele e o número de qualquer Edital dele.
@@ -97,7 +114,7 @@ def busca_de_processos(termo):
         numero, ano = casado.groups()
         return Q(
             Exists(
-                _editais_do_processo()
+                _editais_conhecidos_do_processo(actor)
                 .annotate(numero_sem_zeros=numero_sem_zeros)
                 .filter(numero_sem_zeros=_sem_zeros(numero), year=int(ano))
             )
@@ -105,12 +122,12 @@ def busca_de_processos(termo):
     condicao = (
         Q(title__icontains=termo)
         | Q(institutional_code__icontains=termo)
-        | Q(Exists(_editais_do_processo().filter(title__icontains=termo)))
+        | Q(Exists(_editais_conhecidos_do_processo(actor).filter(title__icontains=termo)))
     )
     if termo.isdigit():
         condicao |= Q(
             Exists(
-                _editais_do_processo()
+                _editais_conhecidos_do_processo(actor)
                 .annotate(numero_sem_zeros=numero_sem_zeros)
                 .filter(numero_sem_zeros=_sem_zeros(termo))
             )
@@ -125,14 +142,12 @@ def listar_processos(*, actor, grupo=None, busca="", processo_ids=None):
     cancelados (FR-4305, FR-4308). Sem ela, `grupo=None` é "Todos". **Sem os Editais**: a lista os
     lê para a unidade inteira, uma vez, porque a faixa precisa de todos (FR-4323).
     """
-    consulta = ProcessoSeletivo.objects.filter(institution_scope=actor.institution_scope).annotate(
-        grupo=grupo_do_processo()
-    )
+    consulta = _processos_do_ator(actor).annotate(grupo=grupo_do_processo())
     # O filtro de validade (187, FR-8951) chega como o conjunto de Processos que o atende: a
     # condição é derivada em memória, sobre a leitura em lote, e não é coluna.
     if processo_ids is not None:
         consulta = consulta.filter(id__in=processo_ids)
-    condicao = busca_de_processos(busca)
+    condicao = busca_de_processos(busca, actor=actor)
     if condicao is not None:
         return consulta.filter(condicao).order_by("grupo", *ORDEM)
     if grupo is not None:
@@ -171,7 +186,7 @@ def contar_por_situacao(*, actor, busca="", processo_ids=None):
     PostgreSQL recusa a referência ("missing FROM-clause entry"). O grupo já é anotação pelo mesmo
     motivo.
     """
-    condicao = busca_de_processos(busca)
+    condicao = busca_de_processos(busca, actor=actor)
     casa = (
         Value(True)
         if condicao is None
@@ -181,7 +196,7 @@ def contar_por_situacao(*, actor, busca="", processo_ids=None):
     for grupo in GRUPOS:
         agregados[f"g{grupo}"] = Count("id", filter=Q(grupo=grupo))
         agregados[f"b{grupo}"] = Count("id", filter=Q(grupo=grupo, casa=True))
-    consulta = ProcessoSeletivo.objects.filter(institution_scope=actor.institution_scope)
+    consulta = _processos_do_ator(actor)
     # Com o filtro de validade, as abas contam só os Processos que o atendem (FR-8951).
     if processo_ids is not None:
         consulta = consulta.filter(id__in=processo_ids)
@@ -195,15 +210,16 @@ def contar_por_situacao(*, actor, busca="", processo_ids=None):
 
 
 def editais_da_unidade(*, actor):
-    """Todos os Editais do escopo, na ordem da lista: o Processo mais recente primeiro, e dentro
-    dele por ano e número (R-5). Servem à faixa e às linhas da página.
+    """Todos os Editais do escopo que a pessoa conhece (112), na ordem da lista: o Processo mais
+    recente primeiro, e dentro dele por ano e número (R-5). Servem à faixa e às linhas da página.
 
     **O escopo é o do Processo**, o mesmo filtro da lista: o Edital carrega uma cópia do escopo, e
     um Edital legado com cópia divergente faria o Processo dele dizer "Nenhum Edital" enquanto a
     busca o achava pelo título. Era o que a leitura antiga, por `processo.editais`, garantia.
     """
+    do_escopo = Edital.objects.filter(processo__institution_scope=actor.institution_scope)
     return (
-        Edital.objects.filter(processo__institution_scope=actor.institution_scope)
+        editais_conhecidos(actor, do_escopo)
         .select_related("processo")
         .order_by("-processo__created_at", "-processo_id", "year", "number")
     )

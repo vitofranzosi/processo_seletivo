@@ -179,8 +179,21 @@ def test_o_ato_do_edital_vai_a_trilha_da_unidade(configuracao_completa, edital_9
     assert evento.detalhe["rotulo"] == f"Edital {edital_91.number}/{edital_91.year}"
 
 
-def test_edital_sem_pagina_publica_nao_se_habilita(configuracao_completa, edital_91):
+def test_edital_sem_pagina_publica_nao_se_habilita(configuracao_completa, edital_91, monkeypatch):
     """FR-7517: sem seleção pública agora, não há onde abrir o assistente."""
+    monkeypatch.setattr(habilitacao, "_tem_pagina_publica", lambda *_: False)
+
+    recusa = _recusa(
+        habilitacao.habilitar, frente=nomes.PAGINA_PUBLICA, edital_id=edital_91.id, motivo="x"
+    )
+
+    assert recusa.code == nomes.SEM_PAGINA_PUBLICA
+    assert not HabilitacaoDoAssistente.objects.exists()
+
+
+@pytest.mark.parametrize("ato", ["habilitar", "desabilitar"])
+def test_o_edital_nunca_publicado_e_como_o_inexistente(configuracao_completa, edital_91, ato):
+    """112, FR-3517: o administrador institucional lia o número e o ano dele no título do 409."""
     rascunho = Edital.objects.create(
         processo=edital_91.processo,
         institution_scope=edital_91.institution_scope,
@@ -191,10 +204,10 @@ def test_edital_sem_pagina_publica_nao_se_habilita(configuracao_completa, edital
     )
 
     recusa = _recusa(
-        habilitacao.habilitar, frente=nomes.PAGINA_PUBLICA, edital_id=rascunho.id, motivo="x"
+        getattr(habilitacao, ato), frente=nomes.PAGINA_PUBLICA, edital_id=rascunho.id, motivo="x"
     )
 
-    assert recusa.code == nomes.SEM_PAGINA_PUBLICA
+    assert (recusa.code, recusa.status) == ("not_found", 404)
     assert not HabilitacaoDoAssistente.objects.exists()
 
 

@@ -29,6 +29,7 @@ from processo_seletivo.inscricoes.models import Inscricao
 from processo_seletivo.interface import atos
 from processo_seletivo.interface.conceitos import CANAIS
 from processo_seletivo.processos.models import Edital
+from processo_seletivo.publicacoes.application.leitura_do_nao_publicado import le_o_conteudo
 from processo_seletivo.recursos.application import admitir as recursos_admitir
 from processo_seletivo.recursos.application.selectors import aguardando_decisao
 from processo_seletivo.shared.api.problems import DomainError
@@ -102,8 +103,20 @@ def retificavel(edital) -> bool:
     return edital.status == "PUBLICADO"
 
 
+def _foi_publicado(edital):
+    """Se há o que consultar do publicado. O cancelado pode nunca ter sido (112, FR-3501): só ele
+    paga a consulta."""
+    if edital.status == "CANCELADO":
+        return edital.publicacoes.exists()
+    return edital.status in ESTADOS_COM_INSCRICOES
+
+
 def _navegacao(edital, ator):
     """Ações que levam a outra tela. Não são atos: não confirmam, não registram, não alteram."""
+    publicado = _foi_publicado(edital)
+    # Cancelado sem publicação, o relatório e o kit não ficarão disponíveis: não aparecem, em vez de
+    # aparecerem com "quando o Edital for publicado".
+    descartado = edital.status == "CANCELADO" and not publicado
     if ator.can("edital:elaborar") and edital.status == "EM_ELABORACAO":
         yield Acao(
             "elaborar",
@@ -111,7 +124,7 @@ def _navegacao(edital, ator):
             reverse("interface:compor", args=[edital.id]),
             estilo=PRIMARIA,
         )
-    if edital.status in ESTADOS_COM_PREVIA:
+    if edital.status in ESTADOS_COM_PREVIA and le_o_conteudo(ator):
         yield Acao("visualizar", "Visualizar Edital", reverse("interface:previa", args=[edital.id]))
     # A permissão que `ACOES_POR_SITUACAO` já declarava desde a `002` e que o template ignorava.
     if pode_retificar(edital, ator):
@@ -120,7 +133,7 @@ def _navegacao(edital, ator):
     # seria oferecer um beco — exatamente o que a `007` tirou desta página. Cancelado entra na
     # lista pelo motivo oposto: ele **tem** inscrições, e quem as recebeu continua respondendo por
     # elas; tirar o caminho deixaria a tela alcançável só por URL decorada.
-    if edital.status in ESTADOS_COM_INSCRICOES and ator.can("inscricao:consultar"):
+    if publicado and ator.can("inscricao:consultar"):
         # Só as submetidas: o rótulo diz "recebidas", e rascunho aberto não foi recebido por
         # ninguém. Contá-lo faria a página anunciar um volume que a lista não confirma.
         #
@@ -141,7 +154,7 @@ def _navegacao(edital, ator):
     # **As publicações das inscrições** (148, UX-460): relação de recebidas, resultado preliminar da
     # análise, homologação. A porta é a da divulgação de resultado — quem divulga publica, a
     # auditoria consulta —, e é a mesma pergunta que `pode_consultar_a_divulgacao` responde.
-    if edital.status in ESTADOS_COM_INSCRICOES and pode_consultar_a_divulgacao(ator):
+    if publicado and pode_consultar_a_divulgacao(ator):
         yield Acao(
             "publicacoes-das-inscricoes",
             CANAIS["inscricoes"],
@@ -154,7 +167,7 @@ def _navegacao(edital, ator):
     # **O número é de trabalho, e não de histórico** (045, `FR-734`). Ele contava toda peça já
     # recebida, decididas inclusive, e um julgador com a fila vazia lia "Recursos recebidos (7)". A
     # tela para onde a ação leva continua listando todas; o rótulo é o que diz o que espera.
-    if edital.status in ESTADOS_COM_INSCRICOES and ator.can(recursos_admitir.PERMISSAO):
+    if publicado and ator.can(recursos_admitir.PERMISSAO):
         aguardando = recursos_aguardando_decisao(edital)
         yield Acao(
             "recursos",
@@ -169,11 +182,7 @@ def _navegacao(edital, ator):
     #
     # **Só depois de publicado**, como as inscrições: antes disso não há convocado nem resultado, e
     # oferecer a tela vazia seria oferecer um beco.
-    if (
-        edital.status in ESTADOS_COM_INSCRICOES
-        and ator.can("matricula:exportar")
-        and _pede_requerimento_de_matricula(edital)
-    ):
+    if publicado and ator.can("matricula:exportar") and _pede_requerimento_de_matricula(edital):
         yield Acao(
             "matriculas",
             "Exportar para matrícula",
@@ -191,7 +200,7 @@ def _navegacao(edital, ator):
         # anexar documento por iniciativa, num recurso contra a publicação por exemplo, precisa de
         # um caminho que não dependa da pendência. Sem número no rótulo, e de propósito: contá-los
         # custaria uma consulta a cada abertura do Edital, e a lista diz quantos são.
-        if edital.status in ESTADOS_COM_INSCRICOES:
+        if publicado:
             yield Acao(
                 "recursos-a-instruir",
                 "Recursos a instruir",
@@ -202,17 +211,18 @@ def _navegacao(edital, ator):
         from processo_seletivo.interface.relatorio import INDISPONIVEL
         from processo_seletivo.interface.relatorio_do_edital import ESTADOS_COM_RELATORIO
 
-        yield Acao(
-            "relatorio",
-            "Relatório do Edital",
-            reverse("interface:relatorio-do-edital", args=[edital.id]),
-            motivo="" if edital.status in ESTADOS_COM_RELATORIO else INDISPONIVEL,
-        )
+        if not descartado:
+            yield Acao(
+                "relatorio",
+                "Relatório do Edital",
+                reverse("interface:relatorio-do-edital", args=[edital.id]),
+                motivo="" if edital.status in ESTADOS_COM_RELATORIO else INDISPONIVEL,
+            )
     # O kit de divulgação (111, FR-3401). Pela capacidade e pelo estado, e só: a ação não lê a
     # ficha, para que o detalhe não pague a leitura do conteúdo vigente. Desfecho e período
     # encerrado a deixam disponível, porque a tela é que diz que o material exportado deixou de
     # valer (FR-3445).
-    if ator.can("material:gerar"):
+    if ator.can("material:gerar") and not descartado:
         from processo_seletivo.interface.kit_de_divulgacao import ESTADOS_COM_KIT
         from processo_seletivo.interface.kit_de_divulgacao import INDISPONIVEL as SEM_KIT
 
@@ -225,9 +235,7 @@ def _navegacao(edital, ator):
     # A definição dos documentos para a formalização (117, US1). Para quem conduz — presidência ou
     # `comissao:gerir` — e para o auditor, que lê o histórico. Só depois de publicado: antes disso
     # não há documento exigido a definir.
-    if edital.status in ESTADOS_COM_INSCRICOES and (
-        ator.can("auditoria:consultar") or gere_a_comissao
-    ):
+    if publicado and (ator.can("auditoria:consultar") or gere_a_comissao):
         yield Acao(
             "formalizacao",
             "Documentos para a formalização",

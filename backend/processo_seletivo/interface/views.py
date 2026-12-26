@@ -248,6 +248,7 @@ from processo_seletivo.interface import supervisao as supervisao_do_processo
 from processo_seletivo.interface import visao_geral as visao_institucional
 from processo_seletivo.interface.agenda import DIAS_DA_SEMANA
 from processo_seletivo.interface.conducao import CONDUCAO_DA_RETIFICACAO
+from processo_seletivo.interface.porta_do_nao_publicado import exigir_a_leitura
 from processo_seletivo.interface.templatetags import interface_extras
 from processo_seletivo.portal.arquivos import (
     ArquivoIndisponivel,
@@ -267,6 +268,7 @@ from processo_seletivo.processos.application.selectors import (
 )
 from processo_seletivo.processos.domain.finalizacao import PROCESSO_FINAL, pending_editais
 from processo_seletivo.processos.models import Edital, ProcessoSeletivo
+from processo_seletivo.publicacoes.application import leitura_do_nao_publicado
 from processo_seletivo.publicacoes.application.aplicacao import criar_retificacao_com_gestos
 from processo_seletivo.publicacoes.application.contexto_do_ato import (
     fechos_previstos,
@@ -1788,13 +1790,6 @@ def compor(request, edital_id):
     return redirect(reverse("interface:compor-etapa", args=[edital_id, CHAVES_ETAPA[0]]))
 
 
-# Quem pode ler o artefato de um Edital que ainda não foi publicado (020, FR-017). É a lista da
-# regra, e não a dos papéis que "fariam sentido": `edital:publicar` não está aqui porque a FR-017
-# nomeia elaboração, revisão e homologação, e alargar a regra por conveniência é como uma fronteira
-# de autorização se perde.
-LEITURA_DO_RASCUNHO = ("edital:elaborar", "edital:submeter", "edital:homologar")
-
-
 @require_http_methods(["POST"])
 def anexos_acao(request, edital_id):
     """As cinco operações sobre a coleção de Anexos, numa rota só (020, FR-015).
@@ -1867,20 +1862,13 @@ def anexos_acao(request, edital_id):
 
 @require_http_methods(["GET"])
 def anexo_do_rascunho(request, edital_id, anexo_id):
-    """Os bytes do anexo antes da publicação, para quem elabora, revisa e homologa (FR-017, FR-018).
+    """Os bytes do anexo do rascunho, para quem lê o não publicado (020, FR-018; 112, FR-3507).
 
-    Conferir bytes que não se pode abrir não é conferir. Mas o artefato de Edital não publicado
-    **não é conteúdo público**, e estar autenticado no mesmo escopo institucional não basta: a
-    primeira redação desta view conferia só isso, e entregava o rascunho a gestor, publicador,
-    auditor e a qualquer identidade da casa. Escopo diz **de quem é** o Edital; capacidade diz
-    **quem pode** vê-lo antes de ele existir para o público.
-
-    As três capacidades são as que a FR-017 nomeia, e nenhuma a mais. `edital:publicar` fica de
-    fora porque a regra escrita diz "elaboração, revisão ou homologação" — incluí-la é decisão de
-    produto, e não de implementação.
-
-    A recusa é **404**, e não 403: dizer "existe, mas você não pode" já entregaria que existe, que
-    é a mesma régua de `exigir_titularidade` na `009`.
+    Conferir bytes que não se pode abrir não é conferir, e o artefato de Edital não publicado não é
+    conteúdo público. A regra é a da prévia e da composição desde a `112`: até ali, a FR-017 da
+    `020` nomeava elaboração, revisão e homologação, e o publicador lia na prévia o anexo que aqui
+    lhe era recusado. **No Edital publicado também**: o que está aqui é a tabela da elaboração, e
+    quem não a lê tem o anexo na página pública.
     """
     ator = identidade.ator_da_sessao(request)
     if ator is None:
@@ -1888,7 +1876,7 @@ def anexo_do_rascunho(request, edital_id, anexo_id):
     edital = obter_edital(actor=ator, edital_id=edital_id)
     if edital is None:
         raise Http404
-    if not any(ator.can(capacidade) for capacidade in LEITURA_DO_RASCUNHO):
+    if not leitura_do_nao_publicado.le_o_conteudo(ator):
         raise Http404
     anexo = edital.anexos.select_related("artefato").filter(pk=anexo_id).first()
     if anexo is None:
@@ -2430,9 +2418,7 @@ def _contexto_da_importacao(request, edital, ator, etapa):
     from processo_seletivo.editais.application.importacao import importacao_do_edital
     from processo_seletivo.interface.importacao import decisoes_legiveis
 
-    if edital.status not in ANTES_DA_PUBLICACAO or not any(
-        ator.can(capacidade) for capacidade in LEITURA_DO_RASCUNHO
-    ):
+    if edital.status not in ANTES_DA_PUBLICACAO or not leitura_do_nao_publicado.le_o_conteudo(ator):
         return {"importacao": None}
     importacao = importacao_do_edital(edital)
     if importacao is None:
@@ -3754,6 +3740,8 @@ def _edital_do_fragmento(request, *, com_ator=False):
     edital = obter_edital(actor=ator, edital_id=identificador)
     if edital is None:
         raise Http404
+    # O identificador vem da query, e a porta das rotas só lê o do caminho (112, FR-3511).
+    exigir_a_leitura(ator, edital.id)
     # `com_ator` devolve também quem pediu, para que o chamador que precisa dele — os fragmentos da
     # duplicação (043) — não o resolva uma segunda vez.
     return (edital, ator) if com_ator else edital
@@ -4752,6 +4740,31 @@ def _comunicados_no_centro(request, ator, edital):
     return bloco_do_centro(request, ator, edital)
 
 
+def _so_a_existencia(request, ator, edital):
+    """A porta já leu o alcance nesta requisição; sem ela — teste, shell —, a regra responde."""
+    alcance = getattr(request, "alcance_do_edital", None)
+    if alcance is None:
+        alcance = leitura_do_nao_publicado.alcance_do_edital(ator, edital.id)
+    return alcance is not leitura_do_nao_publicado.Alcance.CONTEUDO
+
+
+def _desenhar_sem_o_conteudo(request, ator, edital):
+    """O Edital não publicado para a comissão e o auditor: que existe, e em que passo (FR-3509).
+
+    Nada do conteúdo é lido aqui — nem pendências, nem quem atuou, nem a prévia.
+    """
+    return render(
+        request,
+        "interface/edital_sem_leitura.html",
+        {
+            "edital": edital,
+            "trilha": _trilha(edital),
+            "acoes": acoes.do_edital(edital, ator),
+            "gere_a_comissao": pode_gerir_comissao(ator, edital.processo) is not None,
+        },
+    )
+
+
 @require_http_methods(["GET"])
 def detalhe(request, edital_id):
     """A página do Edital: o Centro de Controle, quando há andamento; o detalhe, quando não (138).
@@ -4766,6 +4779,8 @@ def detalhe(request, edital_id):
     edital = obter_edital(actor=ator, edital_id=edital_id)
     if edital is None:
         raise Http404
+    if _so_a_existencia(request, ator, edital):
+        return _desenhar_sem_o_conteudo(request, ator, edital)
     # A versão vigente lida uma vez por Edital nesta requisição (160, R-009): a derivação a relia
     # a cada função de outra feature. Só leitura, e só aqui dentro (D-009 da `160`).
     with versao_vigente_da_requisicao():
@@ -4830,6 +4845,8 @@ def _desenhar_o_detalhe(request, leitura, *, pagina_anterior=False):
             # As Retificações ainda não publicadas (103, FR-2701). As publicadas estão em
             # `documentos`, e não se repetem aqui (FR-2703): a seção é do trabalho em curso.
             "retificacoes_em_curso": em_curso,
+            # "Nenhuma em curso" só a quem as leria: aos demais, a seção não vem (112, FR-3510).
+            "le_retificacoes_em_curso": leitura_do_nao_publicado.le_o_conteudo(ator),
             # Se alguma delas espera esta pessoa (104, FR-2819): o cartão "O que fazer agora" a
             # nomeia, e deixa de afirmar que não há ato.
             "retificacao_aguarda_voce": any(item["meu_ato"] for item in em_curso),
@@ -6731,6 +6748,15 @@ def _processo_do_ator(ator, processo_id):
     return processo
 
 
+def _editais_conhecidos_do_processo(ator, processo):
+    """Os Editais do Processo que a pessoa sabe que existem (112, FR-3513)."""
+    return list(
+        leitura_do_nao_publicado.editais_conhecidos(ator, processo.editais.all()).order_by(
+            "year", "number"
+        )
+    )
+
+
 @require_http_methods(["GET"])
 def processo_detalhe(request, processo_id):
     """Situação do Processo, seus Editais, os atos do ciclo de vida — e onde cada Edital está.
@@ -6763,8 +6789,8 @@ def processo_detalhe(request, processo_id):
     # dentro de `sinais` custaria a mesma leitura duas vezes.
     alcancadas = supervisao_do_processo.alcance(ator, processo)
     alguma = any(alcancadas.values())
-    editais = list(processo.editais.order_by("year", "number"))
-    pulso = supervisao_do_processo.pulso(processo)
+    editais = _editais_conhecidos_do_processo(ator, processo)
+    pulso = supervisao_do_processo.pulso(processo, editais=editais)
     sinais = supervisao_do_processo.sinais(processo, ator, alcancadas=alcancadas) if alguma else ()
     pendentes = pending_editais(processo, editais)
     atos = list(atos_processo.disponiveis(processo, ator))
@@ -6922,9 +6948,17 @@ def praticar_ato_processo(request, processo_id, acao):
             processo.refresh_from_db()
             _situacao_do_ato_processo(contexto, processo, ator, ato)
         else:
-            contexto["pendentes"] = pending_editais(processo) if ato.depende_dos_editais else []
+            contexto["pendentes"] = _pendentes_do_ato(processo, ator, ato)
         return render(request, "interface/processo_confirmar.html", contexto, status=exc.status)
     return redirect(f"{reverse('interface:processo-detalhe', args=[processo.id])}?ato={ato.chave}")
+
+
+def _pendentes_do_ato(processo, ator, ato):
+    """Os Editais que impedem o ato, dos que a pessoa conhece (112): a confirmação abre a toda a
+    unidade. Quem pratica o ato conhece todos, e para ele a lista é a do comando."""
+    if not ato.depende_dos_editais:
+        return []
+    return pending_editais(processo, _editais_conhecidos_do_processo(ator, processo))
 
 
 def _situacao_do_ato_processo(contexto, processo, ator, ato):
@@ -6935,7 +6969,7 @@ def _situacao_do_ato_processo(contexto, processo, ator, ato):
     FR-4357): com recusa certa a leitura não decide nada, e as contagens não são de quem não pode
     praticar o ato (D-004 da `130`).
     """
-    pendentes = pending_editais(processo) if ato.depende_dos_editais else []
+    pendentes = _pendentes_do_ato(processo, ator, ato)
     impedimento = atos_processo.impedimento(processo, ator, ato)
     recusa_certa = bool(impedimento) or bool(pendentes)
     contexto.update(pendentes=pendentes, impedimento=impedimento, recusa_certa=recusa_certa)
@@ -16040,6 +16074,10 @@ def fragmento_conferir_referencia(request):
             UUID(str(marco_id))
         except ValueError as exc:
             raise Http404 from exc
+        # Antes da porta da tela, que diria por um 403 que o Edital existe (112, FR-3517).
+        ator = identidade.ator_da_sessao(request)
+        if ator is not None:
+            exigir_a_leitura(ator, request.GET["edital"])
         ator, edital, _ = _edital_para_classificar(request, request.GET["edital"])
         if ator is None:
             return HttpResponse(status=403)

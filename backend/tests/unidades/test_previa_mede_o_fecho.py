@@ -60,7 +60,7 @@ def test_a_tela_da_previa_mede_pelas_vigentes_e_nao_as_imprime(
         return original(previstos, *args, **kwargs)
 
     monkeypatch.setattr(pdf, "fecho_reservado", registrando)
-    identificar(client, "auditor", ["auditor"])
+    identificar(client, "bruno.homologador", ["homologador"])
 
     resposta = client.get(reverse("interface:previa-documento", args=[edital.id]))
 

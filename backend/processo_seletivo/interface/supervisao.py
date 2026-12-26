@@ -320,9 +320,10 @@ def etapas_do_conteudo(conteudo):
     return sorted(etapas, key=lambda etapa: (etapa.get("order") or 0, etapa.get("name") or ""))
 
 
-def leitura_dos_editais(processo):
+def leitura_dos_editais(processo, editais=None):
     """`[(edital, conteudo|None)]` — uma leitura da versão vigente por Edital, e nunca por Etapa."""
-    return [(edital, conteudo_ou_nada(edital)) for edital in editais_do_processo(processo)]
+    editais = editais_do_processo(processo) if editais is None else editais
+    return [(edital, conteudo_ou_nada(edital)) for edital in editais]
 
 
 # ---------------------------------------------------------------------------
@@ -460,17 +461,20 @@ def serie_do_edital(edital, periodo, agora):
 # ---------------------------------------------------------------------------
 
 
-def pulso(processo, *, agora=None):
+def pulso(processo, *, editais=None, agora=None):
     """A leitura do Processo num instante: quanto chegou, quando encerra, e o que ainda vem.
 
     O instante viaja na forma (`FR-009`) porque é ele que qualifica todo o resto: o tempo restante,
     a série e as últimas 24 horas são respostas sobre um agora, e uma página que não o declara pede
     que quem lê adivinhe de quando ela fala.
+
+    `editais` são os que quem lê conhece (112): a página do Processo é de toda a unidade, e o Edital
+    não publicado não aparece a quem não sabe dele.
     """
     agora = agora or timezone.now()
     contagens = contagens_por_edital(processo)
     por_edital = []
-    lidos = list(leitura_dos_editais(processo))
+    lidos = list(leitura_dos_editais(processo, editais))
     # As suspensões das inscrições de todos os Editais, numa consulta (194, T-004).
     suspensoes = suspensoes_abertas([edital.id for edital, _conteudo in lidos])
     for edital, conteudo in lidos:

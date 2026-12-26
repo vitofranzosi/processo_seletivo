@@ -283,15 +283,17 @@ def test_nenhum_link_da_trilha_recusa_quem_a_le(client, cenario, rota, leitor):
 #: Consultas de cada tela, para quem preside e para quem só audita, medidas em 18/10/2026 sobre a
 #: `main` em `21e36bd4`, antes desta feature. A trilha nova não pode custar nenhuma (`FR-2064`).
 #: **Mais uma em cada desde a `109`**: a sigla da unidade na moldura da gestão, uma leitura por
-#: página, que nada tem com a trilha.
+#: página, que nada tem com a trilha. **E mais uma desde a `112`**: a porta que pergunta se o Edital
+#: já foi publicado, a quem não lê rascunho — estes dois leitores, e não quem publica.
 _MOLDURA = 1
+_PORTA = 1
 CONSULTAS_ANTES = {
-    ("interface:resultados-da-etapa", "presidencia"): 7 + _MOLDURA,
-    ("interface:resultados-da-etapa", "auditoria"): 7 + _MOLDURA,
-    ("interface:trilha-da-avaliacao", "presidencia"): 13 + _MOLDURA,
-    ("interface:trilha-da-avaliacao", "auditoria"): 13 + _MOLDURA,
-    ("interface:conclusoes-preservadas", "presidencia"): 7 + _MOLDURA,
-    ("interface:conclusoes-preservadas", "auditoria"): 7 + _MOLDURA,
+    ("interface:resultados-da-etapa", "presidencia"): 7 + _MOLDURA + _PORTA,
+    ("interface:resultados-da-etapa", "auditoria"): 7 + _MOLDURA + _PORTA,
+    ("interface:trilha-da-avaliacao", "presidencia"): 13 + _MOLDURA + _PORTA,
+    ("interface:trilha-da-avaliacao", "auditoria"): 13 + _MOLDURA + _PORTA,
+    ("interface:conclusoes-preservadas", "presidencia"): 7 + _MOLDURA + _PORTA,
+    ("interface:conclusoes-preservadas", "auditoria"): 7 + _MOLDURA + _PORTA,
 }
 
 

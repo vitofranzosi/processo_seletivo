@@ -13,7 +13,7 @@ from processo_seletivo.unidades.models import Unidade
 from tests.conftest import ator_institucional
 from tests.fixtures.relatorio import REFERENCIA, dia, montar_cenario
 
-GESTOR = ator_institucional("gustavo.gestor", "visao:consultar", "comissao:gerir")
+GESTOR = ator_institucional("gustavo.gestor", "visao:consultar", "comissao:gerir", "rascunho:ler")
 
 
 def consulta(texto=""):
