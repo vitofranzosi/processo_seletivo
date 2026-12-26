@@ -33,6 +33,9 @@
 | 20 | **Avaliador avisado que ficou sem nenhuma entrevista** não recebe e-mail, pela `179`; a tela o nomeia e manda falar com ele | (a) manter; (b) enviar "você não tem mais entrevistas nesta Etapa" | **(b)**: evita que alguém compareça à toa |
 | 21 | **Cota de sorteio sem ninguém, em Edital que reverte por saldo**: a comissão ainda não consegue levar a vaga à ampla | (a) liberar o ato só para esse caso; (b) esperar a regra da reversão por saldo (nº 11) | **(a)**: em qualquer das respostas possíveis à nº 11, essa vaga vai à ampla. Mudança pequena |
 | 22 | **Gesto único para a lista vazia por pontuação** (parte da `155`) | (a) encerrar: a condução do marco inteiro já resolve; (b) construir, cerca de 900 linhas | **(a)** |
+| 23 | **Requisito exigido de vários Perfis, com comprovante pedido só de um** | (a) deixar com quem elabora; (b) a Revisão avisar quando o texto do requisito se repete e o comprovante não; (c) ligar requisito e documento no Edital | **(a)** por ora: a (b) compara textos livres e erraria; a (c) é mudança grande |
+| 24 | **Dois campos do Edital gravados e nunca mostrados** ("informações sobre a classificação" e "sobre a convocação") | (a) parar de gravar; (b) dar forma e exibir | **(a)**. Ninguém os lê, e o que dizem já tem campo próprio |
+| 25 | **Marcar, em qualquer Etapa, se o resultado se publica** (planilha do TMD) | (a) só na verificação de cota, como hoje; (b) em toda Etapa decisória | **(b)**, se o Edital do TMD precisar. Vale confirmar com a equipe antes |
 
 ## Bloco 3 — Dependem de fora
 

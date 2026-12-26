@@ -57,3 +57,11 @@ Um só lugar: frente, situação, decisões tomadas por delegação e verificaç
 
 - **Integração das sete primeiras frentes**, em 26/12: 29.530 testes passam e 3 falham, os três corrigidos. Dois eram contagem do diagnóstico; o terceiro era real: a página pública do resultado relia três vezes a mesma norma.
 - **Revisão independente**, em 26/12, por quem não escreveu o código: sete defeitos reproduzidos e corrigidos, cada um com teste que falhava antes. Um era grave: com o Processo encerrado, o portal prometeria ao suplente uma chamada que o GPS recusa. As recusas de produção foram comparadas em 1.242 configurações, antes e depois, com o mesmo resultado.
+- **Suíte inteira com todas as frentes**, em 26/12, contra PostgreSQL e com o navegador: 29.792 passam, nenhuma falha.
+- **Segunda revisão independente**, só da destinação da vaga: seis achados, um crítico. Com duas cotas, destinar uma mudava quem ocupa a outra sem acusar.
+
+## Depois do merge
+
+- Novidades: a regra da casa pede os PRs já na `main`. Assuntos: Retificação que não para a avaliação; busca de campo; cronograma em ordem; avisar quem avalia; vaga de cota vazia; Revisão que avisa a Etapa sem efeito; comissão pelo e-mail; cenário do Requerimento.
+- `docs/visao-sistema`: trocar "branch da 225, antes do merge" pelo PR.
+- Em homologação: ensaiar `implantacao/` e o nginx, medir o limite de requisições, e rodar `inventariar_arquivos`.

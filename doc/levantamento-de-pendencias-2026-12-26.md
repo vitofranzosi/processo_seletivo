@@ -8,6 +8,42 @@ Nenhum arquivo de `backend/` nem de `specs/` foi alterado. Governança é do usu
 **A pergunta que este documento responde:** *o que o GPS tem registrado como pendente e que não foi
 implementado?*
 
+## Depois da força-tarefa de 26 e 27/12
+
+O que segue abaixo é o retrato de **antes** dela, e fica como estava. A
+[`225`](../specs/225-forca-tarefa-de-pendencias/spec.md) resolveu o que dava para resolver sem decisão de
+fora. O controle está no [`tasks.md`](../specs/225-forca-tarefa-de-pendencias/tasks.md).
+
+**Seção 1, especificado e não construído.** Entraram: o e-mail do desfecho (`156`, desligado em
+produção), o aviso a quem avalia (`179`), a ordem e a prévia do cronograma (`144`), a ciência do prazo
+(`152`), a tela da Retificação (`123`), a sequência de convocação retificável (`184`), a destinação da
+vaga por esgotamento (`155`), as telas da renúncia (`208`), o que faltava da `214`, e os testes da `131` e
+da `150`. **Continuam:** `112`, `212` e `213`, que só esperam um sim; `158`, `169` e `039`; o alto contraste
+do sistema operacional entrou, e o tema próprio da `002` depende do design system do SUAP; os tutoriais do
+Guia são da equipe; os modelos 5 e 7.
+
+**Seção 2, problema sem correção.** Continuam, dos dez da tabela: a regra de combinar notas; o setor da
+formalização sem devolver impedimento nem receber aviso, por não haver caso real; a prorrogação coletiva
+de prazo, a planilha da entrega e o e-mail de documentos recebidos, que são do roadmap; e, dos restos da
+auditoria, o gesto único da lista vazia. O aceito numa lista e indeferido noutra não nasce mais desde a
+`223`.
+
+**Seção 2.1, os 20 achados abertos.** Continuam: marco esquecido na publicação; a base da Retificação sob
+vigência futura (hoje a tela avisa antes); o concurso que a Caixa não realiza; a frase do Edital sobre o
+empate; o presidente suspenso; o sorteio condicionado; a combinação de notas; o requisito sem comprovante;
+os dois campos do Edital sem forma; sete dos dez itens do Edital de bolsista; a release do assistente; a
+câmera real. Os números de requisito repetidos ficam numa lista fechada, que um guardião impede de crescer.
+
+**O que a própria força-tarefa achou, e não estava aqui.** Dois modelos do GPS trazem a verificação de PPI
+e PcD numa ordem em que o indeferido continua ocupando vaga reservada. Incluir alguém na comissão pelo
+e-mail criava um acesso que nunca abria, e foi corrigido. Nomes com letras fora da fonte saem com `?`.
+
+**Seções 3, 4 e 5** não mudaram: dependem da instituição, da infraestrutura e de pessoas. As decisões do
+usuário estão em
+[`decisoes-para-o-usuario.md`](../specs/225-forca-tarefa-de-pendencias/decisoes-para-o-usuario.md).
+
+---
+
 ## Como foi feito, e o que isso vale
 
 Três fontes, lidas em paralelo: as tarefas `- [ ]` de `specs/*/tasks.md` (435 linhas abertas, em 74
