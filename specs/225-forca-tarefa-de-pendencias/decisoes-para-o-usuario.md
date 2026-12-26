@@ -1,6 +1,6 @@
 # Decisões que dependem do usuário
 
-26/12/2026. **As decisões 1, 2 e 3 foram aprovadas pelo usuário no mesmo dia**, pelas recomendações, e estão em implementação. O resto não foi implementado. Em cada linha, a recomendação e o que muda com cada escolha.
+26/12/2026. **As decisões 1, 2 e 3 foram aprovadas pelo usuário no mesmo dia**, pelas recomendações, e estão implementadas. O resto não foi implementado. Em cada linha, a recomendação e o que muda com cada escolha.
 
 ## Bloco 1 — Só dependem de um "sim" (as specs já estão escritas)
 
@@ -36,6 +36,8 @@
 | 23 | **Requisito exigido de vários Perfis, com comprovante pedido só de um** | (a) deixar com quem elabora; (b) a Revisão avisar quando o texto do requisito se repete e o comprovante não; (c) ligar requisito e documento no Edital | **(a)** por ora: a (b) compara textos livres e erraria; a (c) é mudança grande |
 | 24 | **Dois campos do Edital gravados e nunca mostrados** ("informações sobre a classificação" e "sobre a convocação") | (a) parar de gravar; (b) dar forma e exibir | **(a)**. Ninguém os lê, e o que dizem já tem campo próprio |
 | 25 | **Marcar, em qualquer Etapa, se o resultado se publica** (planilha do TMD) | (a) só na verificação de cota, como hoje; (b) em toda Etapa decisória | **(b)**, se o Edital do TMD precisar. Vale confirmar com a equipe antes |
+| 26 | **Papel Comunicação**: a `112` tirou o impedimento, e restam duas perguntas da `111` | (a) atribuir com o nome atual, só no Cefor; (b) esperar a segunda unidade | **(a)** |
+| 27 | **Indeferido numa lista depois de aceito noutra**: você decidiu em 24/12 que quem registra o indeferimento diz até onde ele alcança | (a) construir agora; (b) esperar | **(b)**: hoje o GPS recusa a segunda chamada do mesmo curso, e o caso só existe em registro antigo |
 
 ## Bloco 3 — Dependem de fora
 

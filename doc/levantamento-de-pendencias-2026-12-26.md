@@ -14,11 +14,12 @@ O que segue abaixo é o retrato de **antes** dela, e fica como estava. A
 [`225`](../specs/225-forca-tarefa-de-pendencias/spec.md) resolveu o que dava para resolver sem decisão de
 fora. O controle está no [`tasks.md`](../specs/225-forca-tarefa-de-pendencias/tasks.md).
 
-**Seção 1, especificado e não construído.** Entraram: o e-mail do desfecho (`156`, desligado em
+**Seção 1, especificado e não construído.** Entraram: a leitura do não publicado (`112`), a revisão do não
+atendimento (`212`) e o lembrete (`213`), aprovadas pelo usuário em 26/12; o e-mail do desfecho (`156`, desligado em
 produção), o aviso a quem avalia (`179`), a ordem e a prévia do cronograma (`144`), a ciência do prazo
 (`152`), a tela da Retificação (`123`), a sequência de convocação retificável (`184`), as telas da renúncia (`208`), o que faltava da `214`, e os testes da `131` e
 da `150`. **Continuam:** a destinação da vaga (`155`), feita e retirada da entrega à
-espera de mais uma revisão; `112`, `212` e `213`, que só esperam um sim; `158`, `169` e `039`; o alto contraste
+espera de mais uma revisão; `158`, `169` e `039`; o alto contraste
 do sistema operacional entrou, e o tema próprio da `002` depende do design system do SUAP; os tutoriais do
 Guia são da equipe; os modelos 5 e 7.
 

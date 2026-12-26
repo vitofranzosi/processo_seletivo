@@ -59,6 +59,18 @@ Um só lugar: frente, situação, decisões tomadas por delegação e verificaç
   - **O que já está provado nela**: 100 certames, por saldo e silentes, apuram os mesmos números que antes.
 - **Suíte inteira sobre a versão da entrega**, em 26/12, contra PostgreSQL, com o navegador e o LDAP: 29.723 passam, 36 pulados, nenhuma falha. Lint limpo e nenhuma migration faltando.
 
+## As três aprovadas em 26/12
+
+| Spec | O que entrou | Revisão independente |
+|---|---|---|
+| `112` | quem lê o não publicado, numa porta só, antes de toda rota da gestão | duas rodadas: quatro achados, corrigidos; nenhum conteúdo vazou, e ninguém perdeu acesso ao publicado, em 15 perfis, mais avaliador e formalização |
+| `212` | revisão do não atendimento registrado por engano | duas rodadas: quatro achados e duas pontas, corrigidos; 185 certames sem revisão idênticos aos de antes |
+| `213` | lembrete automático e comprovante de recebimento | três rodadas: treze achados, corrigidos; matriz de comunicação e vencimento, hora a hora, sem buraco |
+
+- Suíte inteira com as três: 30.020 passam e 2 falham, as duas de teste (um dublê vazio e uma lista literal), corrigidas e refeitas. Depois disso só mudaram os dois testes e documentos.
+- As tabelas protegidas passam de 98 a **99**.
+- **Na implantação**: o primeiro nome público de `DJANGO_ALLOWED_HOSTS` precisa ser o do portal, e quem estiver a até dois dias do vencimento recebe o lembrete na primeira execução.
+
 ## Depois do merge
 
 - Novidades: a regra da casa pede os PRs já na `main`. Assuntos: Retificação que não para a avaliação; busca de campo; cronograma em ordem; avisar quem avalia; Revisão que avisa a Etapa sem efeito; comissão pelo e-mail; cenário do Requerimento.

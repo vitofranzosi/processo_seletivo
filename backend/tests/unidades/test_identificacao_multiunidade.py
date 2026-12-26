@@ -318,7 +318,9 @@ def test_4_a_convocacao_e_o_comprovante_assinam_pela_unidade(settings, monkeypat
     from processo_seletivo.convocacao.application import documentos
     from processo_seletivo.convocacao.application import forma_de_atender as atendimento
 
-    monkeypatch.setattr(documentos, "leitura_da_chamada", lambda convocacao: None)
+    monkeypatch.setattr(
+        documentos, "leitura_da_chamada", lambda convocacao: SimpleNamespace(ha_devolvido=False)
+    )
     monkeypatch.setattr(
         atendimento, "da_convocacao", lambda *_, **__: SimpleNamespace(a_dizer=None)
     )
