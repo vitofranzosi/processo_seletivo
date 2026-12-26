@@ -526,10 +526,6 @@ def perfil_de_sorteio(numero):
             "duties": "Curso técnico subsequente.",
             "workload": "1.200 horas",
             "compensation": "Gratuito",
-            "classificationInformation": {
-                "criterio": "A ordem é produzida por sorteio público auditável.",
-            },
-            "callInformation": {"forma": "A convocação segue a ordem sorteada."},
             # **As duas modalidades existem, e o marco continua sem listas.** Elas estão aqui
             # porque `documentos_exigidos` aponta a segunda, e um Documento Exigido que aponte
             # modalidade de nenhum Perfil é recusado na elaboração — corretamente. Declarar

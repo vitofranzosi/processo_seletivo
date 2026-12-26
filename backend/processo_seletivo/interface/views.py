@@ -2894,7 +2894,7 @@ PRESERVADO_DA_ETAPA = {
     # Perfis mandava `classificationMilestones: []` para o `replace_draft` — que apaga e recria — e
     # o marco inteiro sumia sem erro nenhum, levando junto a regra de corte declarada na etapa
     # anterior (014, E2E14-001).
-    "perfis": ("classificationInformation", "callInformation", "classificationMilestones"),
+    "perfis": ("classificationMilestones",),
 }
 
 LEITURA_DA_ETAPA = {

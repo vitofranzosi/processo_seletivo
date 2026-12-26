@@ -430,6 +430,9 @@ saber que está diante de conteúdo herdado, não redigido para esta oferta.
 
   > **Emendado pelo A-10 da auditoria de prontidão (01/11/2026):** `maxInscricoesPorCandidato` sai da lista, porque a
   etapa Inscrição passou a desenhá-lo; restam `classificationInformation` e `callInformation`.
+
+  > **Emendado pela `227` (26/12/2026):** os dois que restam deixaram de ser gravados; continuam fora da
+  cópia, e só o Edital publicado antes ainda os traz com valor.
 - **FR-008a**: Todo Evento do Cronograma copiado DEVE nascer com situação `PLANEJADO`,
   independentemente da situação que tinha na origem (D-004).
 - **FR-009**: Cada objeto criado no destino DEVE receber identidade própria; nenhuma identidade

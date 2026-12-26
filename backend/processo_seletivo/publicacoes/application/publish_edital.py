@@ -324,8 +324,10 @@ def edital_snapshot(edital: Edital) -> dict:
                 "duties": profile.duties,
                 "workload": profile.workload,
                 "compensation": profile.compensation,
-                "classificationInformation": profile.classification_information,
-                "callInformation": profile.call_information,
+                # Sempre vazias (227, FR-12925): ninguém as lia, e deixaram de ser gravadas. As
+                # chaves ficam porque o conteúdo publicado as exige, e tirá-las pediria um degrau.
+                "classificationInformation": {},
+                "callInformation": {},
                 "competitionModalities": modalities,
                 # Qual das Modalidades acima é a ampla concorrência, e portanto corresponde à linha
                 # geral do quadro em vez de exigir linha própria (014, D-014). `None` quando o

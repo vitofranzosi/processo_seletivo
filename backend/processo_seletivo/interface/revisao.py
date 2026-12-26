@@ -1282,9 +1282,7 @@ _SEM_CONSUMIDOR = (
     "a composição não o pede e nenhum consumidor o lê; decide-se na spec que o consumiria (ordem "
     "adotada em 27/09, passos 1 e 3)"
 )
-_OPACO = (
-    "objeto opaco (026): a composição não o escreve, só o preserva, e o documento não o imprime"
-)
+_OPACO = "objeto opaco (026): o sistema deixou de guardá-lo (227), e o documento nunca o imprimiu"
 
 #: O que a conferência **não** mostra, e por quê. Cada entrada é decisão escrita: "esqueci" não
 #: cabe numa razão.
