@@ -21,6 +21,7 @@ from tests.fixtures.deliberacao import (
     montar_colegiada,
 )
 from tests.fixtures.divulgacao import entrar_como_titular
+from tests.fixtures.edital import identificador
 from tests.fixtures.verificacao import rascunho_com_video
 
 pytestmark = pytest.mark.django_db
@@ -186,3 +187,45 @@ def test_o_alcancado_custa_poucas_consultas(antes):
         )
     assert len(consultas) <= 6, "\n".join(c["sql"][:160] for c in consultas)
     assert not any("publicacoes_" in c["sql"] for c in consultas)
+
+
+def test_a_etapa_de_que_nenhum_ato_depende_nao_e_passo_do_candidato(
+    gestor, api_client, manager_headers, client, seletor_ligado
+):
+    """225, FR-12750: "Análise de recurso" cadastrada como Etapa restrita é trabalho da comissão.
+
+    O Edital é o de sempre, com essa Etapa a mais: decisória, sem caráter eliminatório e fora de
+    todo marco. A Heteroidentificação, que declara efeito sobre a pessoa, continua sendo passo.
+    """
+    agora = timezone.now()
+    rascunho = rascunho_com_video(
+        6803, inicio=agora + timedelta(days=2), fim=agora + timedelta(days=5), video=False
+    )
+    hetero = rascunho["stages"][1]
+    rascunho["stages"].append(
+        {
+            **hetero,
+            "id": identificador(7750, 6803),
+            "name": "Análise de recurso contra a entrevista",
+            "order": 4,
+            "eliminatory": False,
+            "evaluationsPerRegistration": 1,
+            "deliberationRule": None,
+            "scheduleEventId": None,
+        }
+    )
+    cenario = montar_colegiada(
+        gestor,
+        api_client,
+        manager_headers,
+        seed=6803,
+        regra="UNANIMOUS_FOR_FAVORABLE",
+        quantas=1,
+        rascunho=rascunho,
+    )
+    maria = cenario["inscricoes"][0]
+
+    assert [passo.etapa for passo in _passos(maria)] == ["Heteroidentificação"]
+    corpo = _acompanhamento(client, maria)
+    assert "Falta um passo seu" in corpo
+    assert "Análise de recurso contra a entrevista" not in corpo.split("<h2", 2)[1]
