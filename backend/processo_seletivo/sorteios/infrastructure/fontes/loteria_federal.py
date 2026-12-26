@@ -31,6 +31,7 @@ class LoteriaFederal(FonteExterna):
     # Só algarismos: a API recusa com HTTP 400 até a grafia `6106-9` do comunicado dela (116).
     FORMA_DA_REFERENCIA = conferencia.FORMA_DO_CONCURSO
     SABE_CONFERIR = True
+    CONTA_DUAS_POR_SEMANA = True
 
     def consultar_ultimo(self):
         """O último concurso realizado — a única coisa que a Caixa permite afirmar (116, FR-3628).

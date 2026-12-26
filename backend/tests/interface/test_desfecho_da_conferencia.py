@@ -15,6 +15,7 @@ from django.utils import timezone
 
 from processo_seletivo.processos.models import Edital
 from processo_seletivo.sorteios.domain import conferencia as dominio
+from tests.fixtures.caixa_gravada import extracao_que_bate
 from tests.fixtures.edital import DRAW_METHOD, actor_headers, complete_draft
 from tests.fixtures.sorteio import METODO, certame_de_sorteio
 from tests.interface.conftest import identificar
@@ -22,13 +23,13 @@ from tests.interface.conftest import identificar
 pytestmark = [pytest.mark.integration]
 
 
-def _metodo(ocorrencia):
+def _metodo(ocorrencia, ocorre_em=None):
     metodo = copy.deepcopy(DRAW_METHOD)
     metodo.update(
         {
             "source": "Loteria Federal",
             "occurrence": ocorrencia,
-            "occurrenceAt": (timezone.now() + timedelta(days=40)).isoformat(),
+            "occurrenceAt": ocorre_em or (timezone.now() + timedelta(days=40)).isoformat(),
         }
     )
     return metodo
@@ -36,14 +37,16 @@ def _metodo(ocorrencia):
 
 @pytest.fixture
 def em_elaboracao(api_client, manager_headers, process_payload):
-    def criar(ocorrencia):
+    def criar(ocorrencia, ocorre_em=None):
         criado = api_client.post(
             "/api/v1/admin/processos", process_payload, format="json", **manager_headers
         )
         assert criado.status_code == 201, criado.content
         edital = Edital.objects.get(processo_id=criado.json()["id"])
         rascunho = complete_draft()
-        rascunho["profiles"][0]["classificationMilestones"][0]["drawMethod"] = _metodo(ocorrencia)
+        rascunho["profiles"][0]["classificationMilestones"][0]["drawMethod"] = _metodo(
+            ocorrencia, ocorre_em
+        )
         gravado = api_client.put(
             f"/api/v1/admin/editais/{edital.id}/rascunho",
             rascunho,
@@ -72,7 +75,8 @@ def test_a_informacao_aparece_no_detalhe_depois_de_submeter(
     client, seletor_ligado, em_elaboracao, caixa
 ):
     caixa.usar_gravacao()
-    edital = em_elaboracao("6116")
+    concurso, ocorre_em = extracao_que_bate()
+    edital = em_elaboracao(concurso, ocorre_em)
     identificar(client, "ana.elaboradora", ["elaborador"])
 
     resposta = _submeter_pela_tela(client, edital)
@@ -81,8 +85,26 @@ def test_a_informacao_aparece_no_detalhe_depois_de_submeter(
     corpo = client.get(resposta["Location"]).content.decode()
     trecho = corpo.split('class="conferencia-do-ato"', 1)[1].split("</ul>", 1)[0]
     assert 'class="nota"' in trecho
-    assert "Concurso 6116: ainda não realizado na consulta de" in trecho
+    assert f"Concurso {concurso}: ainda não realizado na consulta de" in trecho
     assert "não é verificada pela Caixa" in trecho
+
+
+@pytest.mark.usefixtures("de_antes_da_217")
+@pytest.mark.django_db
+def test_o_aviso_da_data_aparece_no_detalhe_depois_de_submeter(
+    client, seletor_ligado, em_elaboracao, caixa
+):
+    """227, FR-12905: o número certo com o dia de outro concurso passa, e a tela diz."""
+    caixa.usar_gravacao()
+    concurso, ocorre_em = extracao_que_bate()
+    edital = em_elaboracao(str(int(concurso) + 1), ocorre_em)
+    identificar(client, "ana.elaboradora", ["elaborador"])
+
+    corpo = client.get(_submeter_pela_tela(client, edital)["Location"]).content.decode()
+
+    trecho = corpo.split('class="conferencia-do-ato"', 1)[1].split("</ul>", 1)[0]
+    assert 'class="aviso"' in trecho
+    assert f"seria o {concurso}, e o {int(concurso) + 1}, o de" in trecho
 
 
 @pytest.mark.usefixtures("de_antes_da_217")

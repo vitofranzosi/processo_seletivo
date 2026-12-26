@@ -322,6 +322,7 @@ from processo_seletivo.shared.application.commands import command_context
 from processo_seletivo.shared.arquivos import aceitar, tamanho_legivel
 from processo_seletivo.shared.http import marcar_como_privada
 from processo_seletivo.shared.tempo import ZONA as ZONA_INSTITUCIONAL
+from processo_seletivo.sorteios.application import conferencia as conferencia_do_sorteio
 from processo_seletivo.unidades.application import selectors as unidades_selectors
 from processo_seletivo.unidades.application.autoridades import cadastrar as cadastrar_autoridade
 from processo_seletivo.unidades.application.autoridades import corrigir as corrigir_autoridade
@@ -1314,6 +1315,8 @@ def _pendencias(edital, *, agora=None, ator=None, snapshot=None):
         validate_for_publication(snapshot, ato=ATO_DE_PUBLICACAO, agora=agora)
         # O número digitado antes da `162` só se lê nas linhas do rascunho (FR-6940).
         + advertencias_do_numero_digitado(edital, snapshot)
+        # O dia da semana da extração se confere sem a Caixa, que a Revisão não consulta (227).
+        + conferencia_do_sorteio.avisos_do_dia_da_semana(snapshot)
         # As decisões dos modelos de etapa sem resposta (199, FR-10143): impedem a submissão, e
         # por isso estão no que falta para submeter.
         + (
@@ -16286,7 +16289,7 @@ def fragmento_conferir_referencia(request):
                 dominio.ADVERTE: "adverte",
                 dominio.INFORMA: "informa",
             }[item.decisao(ato)],
-            "texto": item.mensagem(ato),
+            "texto": f"{item.mensagem(ato)} {item.aviso_da_data(ato)}".rstrip(),
         }
     if sem_fonte:
         contexto["texto"] += (

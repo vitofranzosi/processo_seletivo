@@ -18,12 +18,14 @@ import json
 import os
 import pathlib
 import urllib.request
-from datetime import date
+from datetime import date, datetime, time, timedelta
 from urllib import error
 from urllib.parse import urlsplit
 
 import pytest
+from django.utils import timezone
 
+from processo_seletivo.shared.tempo import ZONA
 from processo_seletivo.sorteios.domain import conferencia as dominio
 from processo_seletivo.sorteios.infrastructure.fontes.loteria_federal import LoteriaFederal
 
@@ -42,6 +44,23 @@ def _dia(texto):
 
 
 PRIMEIRO = dominio.UltimoConcurso(numero=1, em=date(1962, 9, 15), proximo=2)
+
+
+def numero_do_dia(dia):
+    """O concurso que a contagem dá para o dia, desde o 6114 da gravação (227, FR-12905)."""
+    ordem = dominio._ordem_da_extracao
+    return 6114 + ordem(dia) - ordem(date(2026, 11, 1))
+
+
+def extracao_que_bate(da_semana=2):
+    """`(número, instante)` de uma extração a mais de um mês daqui, que a contagem não estranha.
+
+    É para o caso que declara a Loteria Federal sob a gravação e não é sobre a data: com o número
+    fixo e a data tirada do relógio, todo ato dele levaria o aviso da `227`.
+    """
+    dia = timezone.localdate(timezone.now(), ZONA) + timedelta(days=35)
+    dia += timedelta(days=(da_semana - dia.weekday()) % 7)
+    return str(numero_do_dia(dia)), datetime.combine(dia, time(20, 0), tzinfo=ZONA).isoformat()
 
 
 class CaixaDaSuite:
