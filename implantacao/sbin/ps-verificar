@@ -61,13 +61,31 @@ if [ -n "$IPS_DO_MONITOR" ]; then
   fi
 fi
 
+# Os erros internos desde a verificação anterior, lidos do mesmo registro de acesso (225, FR-12701).
+# Sem isto, uma tela que quebrasse para o candidato não chegava a ninguém: o /health responde 200. O
+# 503 fica fora: é a manutenção, o /diagnostico e a entrada indisponível, que têm alerta próprio. O
+# alerta leva a contagem, o status e o rid do último, e nunca o endereço nem o conteúdo da exceção; o
+# rid leva à linha do journal (§20.3). Os 5 segundos de folga são da linha que ainda está sendo escrita.
+ESTADO=/var/lib/processoseletivo/ps-verificar.estado
+lido_ate=$(date -d '5 seconds ago' --iso-8601=seconds)
+lido_desde=$(sed -n 's/^erros_lidos_ate=//p' "$ESTADO" 2>/dev/null)
+[ -n "$lido_desde" ] || lido_desde=$(date -d '5 minutes ago' --iso-8601=seconds)
+erros=$(cat /var/log/nginx/processoseletivo.access.log.1 /var/log/nginx/processoseletivo.access.log 2>/dev/null \
+  | awk -v desde="$lido_desde" -v ate="$lido_ate" '
+      { quando = $2; gsub(/\[|\]/, "", quando) }
+      quando > desde && quando <= ate && match($0, /" 5[0-9][0-9] /) {
+        status = substr($0, RSTART + 2, 3)
+        if (status != "503") { n++; ultimo = status " " $NF }
+      }
+      END { if (n) print n, ultimo }')
+[ -z "$erros" ] || problemas+=("${erros%% *} resposta(s) de erro interno desde $lido_desde; a última: ${erros#* }")
+
 # O diagnóstico do ambiente (222, FR-12469), depois das evidências, que ele lê. É esta chamada que
 # executa a verificação contínua, e não há temporizador próprio para ela: dois disputariam a vez, e
 # um sairia sempre com 3. O código de saída separa "alguém tem de agir agora" de "falta evidência"
 # (D-015): o 2 alerta já; o 3, só repetido, porque um só pode ser a verificação completa que alguém
 # pediu na mesma hora; o 1, só depois de 24 horas, porque no primeiro dia tudo o que depende de
 # histórico está "não verificado", e um e-mail a cada cinco minutos ensinaria a operação a ignorá-lo.
-ESTADO=/var/lib/processoseletivo/ps-verificar.estado
 anterior=$(sed -n 's/^ultimo_codigo=//p' "$ESTADO" 2>/dev/null)
 desde=$(sed -n 's/^nao_comprovado_desde=//p' "$ESTADO" 2>/dev/null)
 case "$desde" in *[!0-9]*) desde="" ;; esac
@@ -92,7 +110,7 @@ case "$codigo" in
   *) problemas+=("diagnóstico do ambiente: código de saída inesperado ($codigo)") ;;
 esac
 # Troca de nome, e não escrita no lugar: um arquivo pela metade faria o 3 seguinte parecer o primeiro.
-if printf 'ultimo_codigo=%s\nnao_comprovado_desde=%s\n' "$codigo" "$desde" > "$ESTADO.tmp"; then
+if printf 'ultimo_codigo=%s\nnao_comprovado_desde=%s\nerros_lidos_ate=%s\n' "$codigo" "$desde" "$lido_ate" > "$ESTADO.tmp"; then
   mv -f "$ESTADO.tmp" "$ESTADO" || problemas+=("o estado da verificação não foi gravado em $ESTADO")
 else
   problemas+=("o estado da verificação não foi gravado em $ESTADO")

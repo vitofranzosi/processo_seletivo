@@ -1,0 +1,8 @@
+[Unit]
+Description=Processo Seletivo — verificação completa do ambiente
+OnFailure=ps-alerta@%n.service
+[Service]
+Type=oneshot
+# A completa (225, FR-12706): a amostra dos documentos e a fonte pública do sorteio, que a contínua do
+# ps-verificar não lê. Sem isto, elas só rodavam quando alguém pedia.
+ExecStart=/usr/local/sbin/ps-manage diagnosticar_ambiente --completo --origem rotina

@@ -547,7 +547,9 @@ def test_sem_a_variavel_e_mal_configurado_o_servidor_recusa_subir(modulo):
     resultado = _processo(["-c", f"import {modulo}"])
 
     assert resultado.returncode != 0
-    assert "ImproperlyConfigured: DJANGO_SECRET_KEY" in resultado.stderr
+    # A recusa lista todas as faltas (225, FR-12705): a da chave é uma delas.
+    assert "django.core.exceptions.ImproperlyConfigured: " in resultado.stderr
+    assert "- DJANGO_SECRET_KEY: " in resultado.stderr
 
 
 def test_manage_py_continua_em_desenvolvimento():
@@ -605,3 +607,40 @@ def test_com_provedor_e_prazos_declarados_producao_sobe(provedor_implantavel):
 def test_sem_provedor_producao_nao_inicializa():
     with pytest.raises(ImproperlyConfigured):
         _carregar(GESTAO_PROVEDOR_INSTITUCIONAL=None)
+
+
+def test_o_ambiente_vazio_lista_todas_as_faltas_de_uma_vez():
+    """225, FR-12705: eram vinte rodadas de `check`, uma variável por vez."""
+    # Os prazos do LDAP têm padrão na base; o resto do ambiente mínimo é exigido.
+    com_padrao = {
+        "LDAP_IFES_MODO_TLS",
+        "LDAP_IFES_FILTRO_CONTA",
+        "LDAP_IFES_ATRIBUTO_IDENTIFICADOR",
+        "LDAP_IFES_TIMEOUT_CONEXAO_SEGUNDOS",
+        "LDAP_IFES_TIMEOUT_OPERACAO_SEGUNDOS",
+        "LDAP_IFES_LIMITE_LOGIN",
+        "LDAP_IFES_LIMITE_ORIGEM",
+        "LDAP_IFES_JANELA_SEGUNDOS",
+    }
+
+    with pytest.raises(ImproperlyConfigured) as recusa:
+        _carregar(**dict.fromkeys(AMBIENTE_MINIMO))
+
+    texto = str(recusa.value)
+    faltando = {variavel for variavel in AMBIENTE_MINIMO if f"\n- {variavel}: " not in texto}
+    assert faltando == com_padrao
+
+
+def test_a_falta_sozinha_continua_dita_sem_lista():
+    with pytest.raises(ImproperlyConfigured) as recusa:
+        _carregar(PORTAL_ATENDIMENTO=None)
+
+    assert str(recusa.value).startswith("PORTAL_ATENDIMENTO: ")
+
+
+def test_nenhuma_exigencia_vem_depois_da_recusa():
+    """A recusa é a última instrução do módulo: exigência escrita abaixo dela seria ignorada."""
+    texto = (RAIZ_DO_CODIGO / "config" / "settings" / "production.py").read_text(encoding="utf-8")
+
+    assert texto.rindex("_exigir(") < texto.rindex("\nif _faltas:")
+    assert texto.rstrip().endswith(")")

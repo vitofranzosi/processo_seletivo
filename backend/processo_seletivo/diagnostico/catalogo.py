@@ -11,7 +11,7 @@ SMTP está indisponível". Quem lê o diagnóstico quer saber o que parou.
 
 **A sonda é citada pelo caminho, e importada só na hora de rodar.** Cada módulo de `sondas/` lê uma
 app diferente; importados todos aqui, um import quebrado numa delas derrubaria o catálogo inteiro,
-e com ele as vinte e cinco verificações que não tinham nada com isso.
+e com ele as outras verificações que não tinham nada com isso.
 """
 
 from dataclasses import dataclass
@@ -269,6 +269,21 @@ VERIFICACOES = (
         "Veja a conexão do correio, acima, e o limite de envio da conta com o setor de correio.",
     ),
     Verificacao(
+        "confirmacao-da-inscricao",
+        "Confirmação da inscrição",
+        G_CORREIO,
+        IMPORTANTE,
+        OBRIGATORIA,
+        True,
+        nomes.TESTADO,
+        QUINZE,
+        CORREIO,
+        _SONDAS + "entrada.confirmacao_da_inscricao",
+        "Há candidato que se inscreveu e não recebeu o e-mail de confirmação.",
+        "Veja a conexão do correio, acima, e o limite de envio da conta com o setor de correio. A "
+        "inscrição está gravada, e a pessoa pode pedir a confirmação de novo na página dela.",
+    ),
+    Verificacao(
         "fila-dos-avisos",
         "Fila dos avisos",
         G_CORREIO,
@@ -479,6 +494,7 @@ CAPACIDADES = (
             "correio-configuracao",
             "correio-conexao",
             "entrada-dos-candidatos",
+            "confirmacao-da-inscricao",
             "base-de-cep",
             "evidencia-certificado",
             "evidencia-verificacao-externa",

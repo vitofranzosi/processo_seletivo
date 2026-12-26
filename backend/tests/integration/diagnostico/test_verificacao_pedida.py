@@ -1,6 +1,6 @@
 """ "Verificar tudo agora": a verificação completa pedida por uma pessoa (224, FR-12625 a FR-12631).
 
-A execução é a da `222`, de verdade: as 26 sondas rodam. O que estes casos provam é o que a `224`
+A execução é a da `222`, de verdade: as 27 sondas rodam. O que estes casos provam é o que a `224`
 acrescentou — quem pediu, o intervalo, a recusa sem gravar, o evento na trilha — e que nada do
 certame é tocado.
 """
@@ -58,7 +58,7 @@ def test_a_execucao_e_a_da_222_com_origem_pessoa_e_a_pessoa_como_autora(
         nomes.DE_PESSOA,
         ines,
     )
-    assert len(registro.resultados) == 26
+    assert len(registro.resultados) == 27
     evento = RegistroAuditoria.objects.get()
     assert (evento.operation, evento.permission) == (
         verificacao_pedida.OPERACAO,

@@ -23,6 +23,7 @@ from tests.fixtures.corte import MARCO
 from tests.fixtures.documentos_da_convocacao import CERTIDAO, apresentar
 from tests.fixtures.edital import identificador
 from tests.interface.conftest import identificar
+from tests.interface.test_portal_documentos_da_convocacao import entrar_como
 
 pytestmark = [pytest.mark.integration]
 
@@ -137,3 +138,13 @@ def test_a_pagina_da_convocacao_responde_indisponivel_e_registra(
     _confere_a_recusa(resposta)
     evento = _evento_sem_nome_de_arquivo(feita.nome_original)
     assert evento.aggregate_id == feita.id
+
+    # O mesmo arquivo, pedido pelo titular (225, FR-12700): a recusa do portal, e não o 500.
+    client.logout()
+    entrar_como(client, pessoa)
+    do_titular = client.get(reverse("portal:documento-da-convocacao", args=[pessoa.id, feita.id]))
+    assert do_titular.status_code == 409
+    assert "não pôde ser aberto" in do_titular.content.decode()
+    assert RegistroAuditoria.objects.filter(
+        operation="ARQUIVO_INDISPONIVEL", aggregate_id=pessoa.id
+    ).exists()

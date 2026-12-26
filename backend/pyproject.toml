@@ -56,6 +56,11 @@ assistente = [
 navegador = [
   "playwright>=1.55,<2",
 ]
+# O servidor de aplicação da VM (225, FR-12707), e só ele: `ps-construir` instala este grupo, e o
+# `uv.lock` trava a versão e o hash. Antes o script fixava a versão por fora do lock, sem hash.
+producao = [
+  "gunicorn>=26.2,<27",
+]
 
 [tool.hatch.build.targets.wheel]
 packages = ["processo_seletivo"]

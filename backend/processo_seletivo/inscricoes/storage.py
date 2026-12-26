@@ -24,10 +24,39 @@ from django.core.files.storage import FileSystemStorage
 from django.utils.deconstruct import deconstructible
 
 
+def gravar_fisicamente(caminho, raiz):
+    """Só volta depois de o arquivo estar no disco, e não apenas na memória do servidor (R-3).
+
+    O banco confirma com gravação física; o sistema de arquivos, sem pedir, não. Numa queda de
+    energia logo depois do envio, ficaria o registro de um documento que o disco perdeu. As pastas
+    entram porque o nome do arquivo mora nelas: sem isso o conteúdo sobrevive e o nome, não.
+    """
+    raiz = os.path.abspath(raiz)
+    alvo = os.path.abspath(caminho)
+    while True:
+        descritor = os.open(alvo, os.O_RDONLY)
+        try:
+            os.fsync(descritor)
+        finally:
+            os.close(descritor)
+        if alvo == raiz or os.path.dirname(alvo) == alvo:
+            return
+        alvo = os.path.dirname(alvo)
+
+
 @deconstructible
 class ArmazenamentoPrivado(FileSystemStorage):
     def __init__(self):
-        super().__init__(base_url=None)
+        # Sem leitura para outros usuários do servidor, como segunda barreira depois da pasta raiz
+        # (225, FR-12704): o padrão do Django segue a `umask`, e fora do serviço ela dá `0644`.
+        super().__init__(
+            base_url=None, file_permissions_mode=0o640, directory_permissions_mode=0o750
+        )
+
+    def _save(self, name, content):
+        nome = super()._save(name, content)
+        gravar_fisicamente(self.path(nome), self.location)
+        return nome
 
     def _raiz(self):
         raiz = getattr(settings, "ARQUIVOS_CANDIDATOS_RAIZ", "")

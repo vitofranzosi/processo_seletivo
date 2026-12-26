@@ -410,8 +410,8 @@ Por que estes modos:
 - `/etc/processoseletivo` é 0750 com grupo da aplicação, porque o gunicorn precisa ler o
   `gunicorn.conf.py`. Os `.env` dentro dele são 0600 root: o **systemd** os lê como root antes de
   trocar de usuário, e a aplicação nunca lê o arquivo.
-- `arquivos/` é 0700 da aplicação. Os arquivos que o Django grava saem 0644 (padrão, §15), e é o
-  diretório que os protege.
+- `arquivos/` é 0700 da aplicação. Os arquivos dos candidatos nascem 0640 (`225`), e o
+  diretório é a primeira barreira.
 
 **Como verificar:**
 
@@ -675,8 +675,9 @@ ativa, e recarrega o systemd: a versão deles é sempre a do código no ar. Cinc
   mesmo passo. Crie também o diretório das evidências (§10.2).
 
 **`ps-construir`** — constrói uma release a partir de um commit, **sem ativá-la**. Recusa o commit
-que não descende da `main`; extrai `backend/` e `implantacao/`; cria o venv com as dependências
-travadas do `uv.lock` e o gunicorn na versão fixada no script (gap I-2); e grava, na raiz da release,
+que não descende da `main`; extrai `backend/`, `implantacao/` e `docs/visao-sistema/`, que é o manual
+da tela "Documentação do Sistema"; cria o venv com as dependências travadas do `uv.lock`, inclusive o
+gunicorn, do grupo `producao` do `pyproject.toml`; e grava, na raiz da release,
 `PACOTES` e `REVISION` — o commit, a referência pedida, quando e por quem foi construída. Imprime o
 diretório criado. Arquivo: [`implantacao/sbin/ps-construir`](../implantacao/sbin/ps-construir).
 
@@ -1354,8 +1355,9 @@ sudo ps-manage --release "$R" check --deploy
 
 **Sucesso** é terminar sem `ERRORS`. Com os valores da §10, o esperado são exatamente dois avisos,
 `security.W005` (subdomínios) e `security.W021` (preload), consequência deliberada do §13.4 — foi o
-resultado do ensaio. Um `ImproperlyConfigured: <VARIÁVEL>: ...` é a barreira de `production.py`
-nomeando o que falta: corrija o `app.env` e repita.
+resultado do ensaio. Um `ImproperlyConfigured` é a barreira de `production.py` nomeando o que falta
+— **todas as variáveis de uma vez**, uma por linha (`225`): corrija o `app.env` e repita. A exceção é
+o valor que não se lê, como texto onde se espera um número, que interrompe a leitura ali mesmo.
 
 ### 11.2 Provisionar, migrar, provisionar
 
@@ -1447,6 +1449,11 @@ sudo ps-manage situacao_dos_ceps                                  # sai com 0 qu
   Daí em diante, os papéis se concedem na tela de acessos da gestão.
 - **Cadastro institucional inicial:** Processo, Edital, Comissão e demais dados nascem na gestão,
   pela interface.
+- **As autoridades que assinam, antes da primeira publicação.** Sem uma autoridade vigente na
+  unidade, o sistema não publica Edital, e isso só apareceria no dia da publicação. Quem tem o papel
+  Gestor abre "Autoridades da unidade", na gestão, e cadastra o cargo, o nome, o ato de nomeação e o
+  início da vigência de cada uma. Confira antes de publicar: **depois do primeiro ato assinado, o
+  registro da autoridade não se altera mais**.
 - **Fixtures obrigatórias:** nenhuma.
 - **`seed_demo`: NUNCA em produção.** Ele **publica** Editais de demonstração. Publicação é
   imutável, e as tabelas append-only recusam `DELETE` por gatilho e por privilégio: os Editais
@@ -1660,8 +1667,27 @@ sudo tee /etc/nginx/conf.d/processoseletivo.conf >/dev/null <<'CONF'
 server_tokens off;
 log_format processoseletivo '$remote_addr [$time_iso8601] "$request_method $uri $server_protocol" '
                             '$status $body_bytes_sent $request_time rid=$request_id';
+
+# Limite de requisições por endereço de origem (225, FR-12707). A segunda zona conta só o POST: a
+# chave vazia dos outros métodos não entra na contagem.
+map $request_method $origem_do_envio {
+    POST    $binary_remote_addr;
+    default "";
+}
+limit_req_zone $binary_remote_addr zone=ps_paginas:10m rate=20r/s;
+limit_req_zone $origem_do_envio    zone=ps_envios:10m  rate=60r/m;
+limit_req_status 429;
 CONF
 ```
+
+**O limite é folgado de propósito.** Um polo inteiro, ou uma rede do Ifes, chega ao servidor por um
+IP só: 20 páginas por segundo e 60 envios por minuto, com folga de 100 e de 30, cabem numa sala de
+informática no último dia de inscrição, e não cabem num robô. O que ele protege são os workers, que
+são poucos e síncronos: cada envio de documento e cada pedido de código ocupa um deles até o fim. **Os
+números são ponto de partida, e não foram medidos**: confira-os em homologação com o
+`carga_publica.py`. Se a aplicação estiver atrás de outro proxy da instituição, todo pedido chega
+com o IP dele: configure antes o `set_real_ip_from` e o `real_ip_header`, ou o limite recusará todo
+mundo de uma vez. O limite de códigos de acesso por origem, da aplicação, continua valendo.
 
 ### 14.2 Proxy para a aplicação
 
@@ -1692,9 +1718,10 @@ CONF
 
 ### 14.3 Páginas de erro do proxy
 
-Só os erros que o **nginx** gera: 502 e 504 quando a aplicação não responde, e 503 na manutenção.
-Os erros da aplicação passam intactos, porque `proxy_intercept_errors` fica desligado. Isso inclui o
-503 de `/gestao/identificar`, que explica a falta de um método de entrada.
+Só os erros que o **nginx** gera: 502 e 504 quando a aplicação não responde, 503 na manutenção, e 429
+quando o limite de requisições (§14.1) recusa o pedido.
+Os erros da aplicação passam intactos, porque `proxy_intercept_errors` fica desligado: o erro interno
+tem página própria (`shared/templates/500.html`). Isso inclui o 503 de `/gestao/identificar`, que explica a falta de um método de entrada.
 
 ```bash
 sudo tee /var/www/processoseletivo/_erro/indisponivel.html >/dev/null <<'HTML'
@@ -1708,6 +1735,13 @@ sudo tee /var/www/processoseletivo/_erro/manutencao.html >/dev/null <<'HTML'
 <body style="font-family:sans-serif;max-width:40rem;margin:4rem auto;padding:0 1rem">
 <h1>Sistema em manutenção</h1>
 <p>Uma atualização está em andamento. O sistema volta em alguns minutos.</p></body></html>
+HTML
+sudo tee /var/www/processoseletivo/_erro/muitos-pedidos.html >/dev/null <<'HTML'
+<!doctype html><html lang="pt-br"><meta charset="utf-8"><title>Muitos pedidos</title>
+<body style="font-family:sans-serif;max-width:40rem;margin:4rem auto;padding:0 1rem">
+<h1>Muitos pedidos em pouco tempo</h1>
+<p>O sistema recebeu muitos pedidos seguidos desta rede e não processou este. Espere um minuto, volte
+e tente de novo.</p></body></html>
 HTML
 ```
 
@@ -1773,6 +1807,7 @@ server {
 
     error_page 502 504 /_erro/indisponivel.html;
     error_page 503     /_erro/manutencao.html;
+    error_page 429     /_erro/muitos-pedidos.html;
     location ^~ /_erro/ { internal; root /var/www/processoseletivo; }
 
     # Estáticos: o projeto não tem STATIC_ROOT (gap I-3), e o collectstatic falha. Servem-se direto
@@ -1833,14 +1868,18 @@ server {
     # Portal do candidato: um PDF de até 10 MiB por envio (ARQUIVOS_CANDIDATOS_LIMITE_BYTES).
     location ^~ /selecoes/ {
         client_max_body_size 12m;
+        limit_req zone=ps_paginas burst=100 nodelay;
+        limit_req zone=ps_envios burst=30 nodelay;
         include snippets/processoseletivo-proxy.conf;
     }
     # Gestão: a Retificação envia vários anexos de até 5 MiB num POST só (interface/views.py, _artefatos_enviados).
     location ^~ /gestao/ {
         client_max_body_size 60m;
+        limit_req zone=ps_paginas burst=100 nodelay;
         include snippets/processoseletivo-proxy.conf;
     }
     location / {
+        limit_req zone=ps_paginas burst=100 nodelay;
         include snippets/processoseletivo-proxy.conf;
     }
 }
@@ -1878,6 +1917,8 @@ curl -sk -o /dev/null -w '%{http_code}\n' -H 'Host: outro.exemplo' https://<IP_D
 curl -sI https://<DOMINIO>/selecoes/ | grep -Ei 'strict-transport|x-frame|x-content-type|referrer|cross-origin|server'
 #   Strict-Transport-Security: max-age=31536000 · X-Frame-Options: DENY · nosniff · same-origin · Server: nginx (sem versão)
 openssl s_client -connect <DOMINIO>:443 -servername <DOMINIO> </dev/null 2>/dev/null | grep -E 'Protocol|Cipher'
+# o limite de requisições: 200 pedidos de uma vez, e parte deles volta 429
+seq 200 | xargs -P 50 -I{} curl -s -o /dev/null -w '%{http_code}\n' https://<DOMINIO>/health | sort | uniq -c
 ```
 
 Recomenda-se também um teste externo de TLS, como o SSL Labs, com nota A esperada.
@@ -2398,6 +2439,14 @@ sudo ps-conferir-documentos        # arquivos: N · ausentes: 0 · divergentes: 
 Um `AUSENTE` é perda real: investigue antes de abrir o sistema. A exceção é `inscricao` em
 **rascunho**: é o intervalo entre o dump e a cópia dos arquivos (§18.1).
 
+O caminho inverso, o arquivo que nenhum registro cita, é do inventário (`225`). Ele só lista, e não
+apaga: depois de uma restauração, o arquivo sem registro costuma ser o que chegou entre o dump e a
+cópia. Rode-o também de tempos em tempos, porque é dado pessoal que ninguém alcança pela tela.
+
+```bash
+sudo ps-manage inventariar_arquivos   # SEM ARQUIVO … · SEM REGISTRO … · e os totais
+```
+
 ### 19.5 Subir, testar e registrar
 
 ```bash
@@ -2563,7 +2612,7 @@ importância de definir a retenção dele.
 | Camada | O que cobre | Por quê |
 |---|---|---|
 | **Externa** (obrigatória): monitor institucional (Zabbix, Nagios…) ou serviço de uptime, de **fora** da VM | `https://<DOMINIO>/health` a cada 1–5 min; validade do certificado; e, depois da primeira verificação, `https://<DOMINIO>/diagnostico` | uma VM parada não avisa que parou, e um correio parado não envia o próprio alerta |
-| **Local**: `ps-verificar` a cada 5 min, com alerta por e-mail | serviços, readiness, disco, memória, carga, certificado, idade do backup, NTP, e o diagnóstico do ambiente | é o que só se vê de dentro |
+| **Local**: `ps-verificar` a cada 5 min, com alerta por e-mail | serviços, readiness, disco, memória, carga, certificado, idade do backup, NTP, respostas 5xx, e o diagnóstico do ambiente | é o que só se vê de dentro |
 | **Aplicação** | `/readiness` (banco e migrations), `/diagnostico` (o veredito da última verificação), journal | `shared/api/operacional.py`, e o diagnóstico do ambiente (`222`) |
 
 **O monitor externo consulta dois endereços, e eles respondem a perguntas diferentes.**
@@ -2628,7 +2677,11 @@ esperado.
 - memória disponível de pelo menos 10%, e a carga média;
 - o certificado em uso, com pelo menos 21 dias de validade;
 - o último backup concluído há no máximo 26 horas;
-- o relógio sincronizado.
+- o relógio sincronizado;
+- **os erros internos** (`225`): as respostas 5xx no registro de acesso do nginx desde a verificação
+  anterior. O alerta diz quantas foram, o status e o `rid` da última, e nunca o endereço nem o
+  conteúdo da exceção: com o `rid`, a §20.3 leva à linha do journal. O 503 não conta: é a manutenção,
+  o `/diagnostico` e a entrada indisponível, que têm alerta próprio.
 
 **O que ele grava para a aplicação ler** (`222`), no diretório das evidências (§10.2), por meio do
 [`ps-gravar-evidencia`](../implantacao/sbin/ps-gravar-evidencia):
@@ -2643,7 +2696,8 @@ restauração, o `ps-registrar-restauracao` (§19.5).
 
 **E então ele executa o diagnóstico do ambiente**, `ps-manage diagnosticar_ambiente --origem rotina`,
 depois das evidências, que o diagnóstico lê. É esta chamada que executa a verificação contínua e alimenta o
-`/diagnostico`: **não há temporizador próprio para ela**, porque dois disputariam a vez. O alerta
+`/diagnostico`: **não há temporizador próprio para ela**, porque dois disputariam a vez. A completa
+tem o seu, uma vez por dia (§21.4). O alerta
 segue o código de saída:
 
 | Código | Veredito | Alerta |
@@ -2661,13 +2715,13 @@ segue o código de saída:
   responder — uma release sem o comando, settings recusadas, um argumento que ele não aceita —, e
   não um ambiente sem evidência nem comprometido.
 - **A memória entre execuções** fica em `/var/lib/processoseletivo/ps-verificar.estado`: o último
-  código e o instante do primeiro `1`, que volta a zero quando o veredito volta a `0`. Apagar o
-  arquivo recomeça a contagem.
+  código, o instante do primeiro `1`, que volta a zero quando o veredito volta a `0`, e até onde o
+  registro de acesso foi lido em busca de erros. Apagar o arquivo recomeça a contagem.
 
 ```bash
 sudo ps-verificar; echo "código de saída: $?"               # "ok" e 0, ou as linhas PROBLEMA e 1
 sudo cat /var/lib/processoseletivo/evidencias/certificado   # obtida_em · responsavel · valida_ate
-sudo cat /var/lib/processoseletivo/ps-verificar.estado      # ultimo_codigo= · nao_comprovado_desde=
+sudo cat /var/lib/processoseletivo/ps-verificar.estado      # ultimo_codigo= · nao_comprovado_desde= · erros_lidos_ate=
 ```
 
 Um problema persistente gera um e-mail a cada 5 minutos, de propósito, até ser tratado.
@@ -2680,10 +2734,17 @@ têm `OnFailure=ps-alerta@%n.service`.
 | Unidade | Quando | O que executa |
 |---|---|---|
 | `ps-verificar` | a cada 5 minutos | a verificação local e o diagnóstico do ambiente (§21.3) |
+| `ps-diagnostico` | diária, às 05:47 | `ps-manage diagnosticar_ambiente --completo --origem rotina` |
 | `ps-limpeza` | diária, às 03:30 | `ps-manage limpar_registros_expirados --banco processo_seletivo` |
 | `ps-ceps` | mensal, no dia 1, às 04:00 | `ps-manage --migracao carregar_ceps … --se-mudou`, e depois `ps-manage situacao_dos_ceps` |
 | `ps-avisos` | a cada minuto | `ps-manage despachar_avisos` (§16.4) |
 | `ps-ifes-ads` | a cada minuto | `ps-manage enviar_eventos_ao_ifes_ads` |
+
+**A verificação completa roda uma vez por dia** (`225`). A contínua, do `ps-verificar`, não abre
+documento de candidato nem consulta serviço de fora; a completa confere a amostra dos documentos e a
+fonte pública do sorteio, que antes só rodavam quando alguém pedia. Ela falha, e aciona o alerta,
+quando o veredito é "não comprovado" ou "comprometido". **A fonte do sorteio sozinha não alerta**: é
+importante, e não crítica, e aparece como ressalva na página "Diagnóstico do ambiente".
 
 **A limpeza é um comando só** (`222`), o `limpar_registros_expirados`. Ele apaga as sessões
 expiradas, os desafios de acesso terminais, que guardam e-mails, as reservas de tentativa de
@@ -2708,7 +2769,7 @@ alerta sai uma vez por mês, na execução do job.
 `INTEGRACAO_IFES_ADS` ausente, cada execução sai com 0 sem enviar nada nem gravar nada.
 
 ```bash
-sudo systemctl enable --now ps-verificar.timer ps-limpeza.timer ps-avisos.timer ps-ifes-ads.timer
+sudo systemctl enable --now ps-verificar.timer ps-diagnostico.timer ps-limpeza.timer ps-avisos.timer ps-ifes-ads.timer
 sudo systemctl enable --now ps-ceps.timer          # só se a base de CEP for usada (§11.3)
 ```
 
@@ -3069,11 +3130,9 @@ evidência. Nenhum foi corrigido neste documento: governança é do usuário.
 - Paliativo: `RemoteUserAuthentication`, que passa na barreira e **não autentica ninguém**. A API
   admin e o `/metrics` ficam fechados (ensaiado: 403).
 
-**I-2 — Não há servidor WSGI nas dependências.**
-
-- Evidência: `pyproject.toml:9-24`; o Dockerfile roda `runserver`.
-- Paliativo: `gunicorn==26.2.0` instalado fora do lock (§8.3), **sem verificação de hash**.
-- Correção: um extra `prod` no `pyproject.toml`, travado no `uv.lock`.
+**I-2 — O servidor WSGI está nas dependências.** *Resolvido pela `225`: o gunicorn é o grupo
+opcional `producao` do `pyproject.toml`, travado com hash no `uv.lock`, e o `ps-construir` instala por
+ele (§8.3). O Dockerfile, que é de desenvolvimento, continua no `runserver`.*
 
 **I-3 — Não há `STATIC_ROOT`.**
 
@@ -3135,11 +3194,12 @@ acesso, sem alternativa. Ação: SMTP institucional com redundância e monitorad
   a folha no documento. Resolvido para o portal no mesmo dia (`092`): a folha dele virou arquivo, e a
   política vale em recusa em toda resposta HTML.* O texto de antes: teste em modo *Report-Only* antes de aplicar: há `<style>`
   inline e htmx.
-- **M-2 — Não há `500.html` institucional.** A resposta é o texto genérico do Django.
-- **M-3 — Arquivos gravados com `0644`**, o padrão do Django. Mitigado pelo diretório 0700.
-  Correção: `FILE_UPLOAD_PERMISSIONS = 0o640`.
+- **M-2 — Não há `500.html` institucional.** *Resolvido pela `225`: `shared/templates/500.html`, sem
+  banco nem sessão, e o `ps-verificar` alerta as respostas 5xx (§21.3).*
+- **M-3 — Arquivos gravados com `0644`.** *Resolvido pela `225`: os arquivos dos candidatos nascem
+  0640, em pastas 0750, sob a raiz 0700.*
 - **M-4 — Arquivo órfão possível** se a gravação cair antes do commit (`inscricoes/application/rascunho.py:467-521`).
-  Nada reconcilia; o `ps-conferir-documentos` só olha na direção banco → disco.
+  Desde a `225`, o `inventariar_arquivos` o lista (§19.4); quem decide o que fazer é uma pessoa.
 - **M-5 — Nome de anexo de rascunho em cabeçalho, via f-string sem escape** (`interface/views.py:1664`).
   Só a equipe alcança, e o Django recusa quebra de linha em cabeçalho.
 - **M-6 — Não há antivírus nos uploads.** Mitigado por: só PDF por *magic bytes*, servido como
@@ -3369,6 +3429,7 @@ INFRAESTRUTURA
 [ ] DNS de <DOMINIO> aponta para <IP_DO_SERVIDOR> (A/AAAA)
 [ ] ufw: deny por padrão; 22 só da rede administrativa; 80 e 443 abertas
 [ ] nmap externo: só 80 e 443 (e 22 da rede administrativa)
+[ ] Limite de requisições do nginx ativo (§14.1): 200 pedidos de uma vez devolvem parte em 429
 [ ] SSH: root desligado, senha desligada, AllowGroups acesso-ssh, testado em 2ª sessão
 [ ] Relógio: America/Sao_Paulo, NTP sincronizado
 [ ] Atualizações de segurança automáticas ativas; nenhum reboot pendente
@@ -3411,6 +3472,7 @@ DADOS
 [ ] Frequência de 4 h agendada para o período de inscrições
 
 FUNCIONAL
+[ ] Autoridades do Cefor cadastradas em "Autoridades da unidade", conferidas por quem publica (§11.4)
 [ ] Vitrine /selecoes/ abre, com estilos e scripts
 [ ] Código de acesso chega em < 1 min (fora do spam) e o login funciona
 [ ] Área do candidato abre; "Sair" encerra
@@ -3426,7 +3488,7 @@ OPERAÇÃO
 [ ] Monitoramento externo de /health e do certificado, alertando a: ____________
 [ ] Monitoramento externo de /diagnostico, apontado DEPOIS de ele responder 200 (§21.1)
 [ ] ps-verificar ativo; alerta de teste recebido
-[ ] Timers ativos: ps-backup, ps-verificar, ps-limpeza, (ps-ceps), certbot
+[ ] Timers ativos: ps-backup, ps-verificar, ps-diagnostico, ps-limpeza, ps-avisos, ps-ifes-ads, (ps-ceps), certbot
 [ ] Procedimento de atualização e de rollback lido pela equipe (§22, §23)
 [ ] Runbook (§24) acessível fora da VM
 [ ] Canal PORTAL_ATENDIMENTO atendido por alguém

@@ -1,0 +1,28 @@
+{% load estaticos %}{% comment %}
+O erro interno, nos dois canais (225, FR-12701). O Django procura este modelo sozinho e o compõe sem
+a requisição: nenhum processador de contexto roda, e por isso a página não depende do banco nem da
+sessão, que podem ser justamente o que falhou. Pela mesma razão ela não herda das bases e não diz a
+unidade: nome de unidade vem do banco.
+
+A segunda frase existe porque o erro pode ter vindo depois da gravação: sem ela, a pessoa reenviaria
+o que já foi registrado, ou desistiria do que não foi.
+{% endcomment %}<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Erro no sistema — GPS</title>
+{% include "_icones_do_gps.html" %}<link rel="stylesheet" href="{% estatico 'shared/tokens.css' %}">
+<link rel="stylesheet" href="{% estatico 'shared/erro.css' %}">
+</head>
+<body>
+<header class="topo"><img class="logo-do-gps" src="{% estatico 'shared/marca/gps.svg' %}" alt="GPS" width="103" height="28"><span class="marca">Gestão de Processos Seletivos</span></header>
+<main>
+  <h1>O sistema falhou ao abrir esta página</h1>
+  <p>O erro foi nosso, e não seu. Tente de novo em alguns minutos.</p>
+  <p>Se você estava enviando ou gravando algo, volte à página e confira se foi registrado antes de
+  repetir. Se o erro continuar, fale com o atendimento do Processo Seletivo.</p>
+  <p><a href="/">Voltar ao início</a></p>
+</main>
+</body>
+</html>

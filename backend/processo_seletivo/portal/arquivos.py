@@ -12,11 +12,15 @@ from tempfile import SpooledTemporaryFile
 
 from django.http import FileResponse
 
+from processo_seletivo.auditoria.application import record_event
+from processo_seletivo.inscricoes.application.rascunho import ator_do_candidato
 from processo_seletivo.inscricoes.domain.titularidade import exigir_titularidade
 from processo_seletivo.inscricoes.models import DocumentoSubmetido
 from processo_seletivo.shared.api.problems import DomainError
+from processo_seletivo.shared.application.commands import command_context
 from processo_seletivo.shared.arquivos import BLOCO
 from processo_seletivo.shared.http import marcar_como_privada
+from processo_seletivo.unidades.application.identificacao import da_unidade
 
 # Acima disto a cópia verificada vai para o disco em vez da memória. Dez megabytes é o limite de
 # um documento, e segurar isso em memória por requisição concorrente seria pagar caro por um caso
@@ -31,18 +35,62 @@ def _endurecer_pdf_privado(resposta):
     return resposta
 
 
-def entregar_ao_titular(*, inscricao, identidade, requirement_id, anexo=False):
+def entregar_ao_titular(request, *, inscricao, identidade, requirement_id):
     exigir_titularidade(inscricao, identidade)
     documento = DocumentoSubmetido.objects.filter(
         inscricao=inscricao, requirement_id=requirement_id
     ).first()
     if documento is None:
         raise DomainError("not_found", "Recurso não encontrado.", 404)
-    return entregar(documento, anexo=anexo)
+    return entregar_conferido(
+        request,
+        documento,
+        inscricao=inscricao,
+        identidade=identidade,
+        requisito=requirement_id,
+    )
 
 
-def entregar(documento, *, anexo=False, verificado=None):
-    """Serve o arquivo — e, quando há cópia verificada, serve **ela**.
+def entregar_conferido(request, documento, *, inscricao, identidade, requisito):
+    """O arquivo do titular, conferido antes de sair um byte, como na gestão (225, FR-12700).
+
+    É aqui que a perda de um arquivo aparece primeiro, e aparecia como erro interno, sem evento.
+    A trilha recebe a operação e o requisito, e nunca o nome do arquivo. A entrega bem-sucedida
+    não se registra: é a pessoa vendo o que é dela.
+    """
+    falha = None
+    try:
+        copia, calculado = copia_verificada(documento)
+    except ArquivoIndisponivel:
+        falha = ("ARQUIVO_INDISPONIVEL", "arquivo_indisponivel")
+    else:
+        if calculado != documento.content_hash:
+            copia.close()
+            falha = ("INTEGRIDADE", "document_integrity_failed")
+    if falha is None:
+        return entregar(documento, anexo=bool(request.GET.get("baixar")), verificado=copia)
+    operacao, codigo = falha
+    with command_context() as agora:
+        record_event(
+            actor=ator_do_candidato(identidade, inscricao.edital),
+            permission="",
+            operation=operacao,
+            aggregate=inscricao,
+            now=agora,
+            correlation_id=getattr(request, "correlation_id", ""),
+            reason=f"requisito {requisito}",
+        )
+    canal = da_unidade(inscricao.edital.institution_scope).canal()
+    raise DomainError(
+        codigo,
+        "O arquivo deste documento não pôde ser aberto. A falha foi registrada. Tente de novo mais "
+        f"tarde e, se continuar, fale com o atendimento{f': {canal}' if canal else ''}.",
+        409,
+    )
+
+
+def entregar(documento, *, anexo=False, verificado):
+    """Serve a cópia **verificada**, e nunca o arquivo pelo caminho.
 
     `verificado` é o que fecha a janela entre conferir e entregar: sem ele, quem verifica abre o
     arquivo, calcula o resumo, fecha, e quem entrega abre de novo — e entre as duas aberturas o
@@ -50,7 +98,7 @@ def entregar(documento, *, anexo=False, verificado=None):
     bytes, não o mesmo caminho.
     """
     resposta = FileResponse(
-        verificado if verificado is not None else documento.arquivo.open("rb"),
+        verificado,
         content_type="application/pdf",
         as_attachment=anexo,
         filename=documento.nome_original,
