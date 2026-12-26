@@ -41,6 +41,7 @@ from django.core.mail.message import sanitize_address
 from django.db import connection, transaction
 from django.utils import timezone
 
+from processo_seletivo.avisos.application.comando import envio_do_desfecho_habilitado
 from processo_seletivo.avisos.domain import estado as estado_
 from processo_seletivo.avisos.domain import nomes, resposta
 from processo_seletivo.avisos.domain.mensagem import CABECALHOS, para_a_pessoa
@@ -56,9 +57,11 @@ REVISAO_DA_FR_084_PELA_066 = "2026-10-09"
 #: A data da revisão que admite a quinta situação, o aviso de pendência documental (134, FR-4602).
 REVISAO_DA_FR_084_PELA_134 = "2026-11-08"
 
-#: A data da revisão que admite a sétima situação, o aviso de agenda da Etapa (167, FR-7230). A
-#: sexta, o aviso do desfecho da `156`, está escrita na norma e ainda não tem código: por isso a
-#: contagem do código é seis, e a da norma, sete.
+#: A data da revisão que admite a sexta situação, o aviso do resultado da convocação (156, FR-6429).
+#: A norma foi revista em 11/11, e o código veio em 26/12, depois de outras sete situações.
+REVISAO_DA_FR_084_PELA_156 = "2026-11-11"
+
+#: A data da revisão que admite a sétima situação, o aviso de agenda da Etapa (167, FR-7230).
 REVISAO_DA_FR_084_PELA_167 = "2026-11-14"
 
 #: A data da revisão que admite o aviso da convocação publicada (214, FR-11847).
@@ -259,6 +262,9 @@ def _selecionar(*, agora, limite):
     from processo_seletivo.avisos.models import DestinatarioDoAviso
 
     inicio_da_janela = agora - timedelta(hours=settings.AVISOS_JANELA_DE_DESPACHO_HORAS)
+    # Desligada a chave do resultado da convocação (156, FR-6438), os avisos dela não saem, e não se
+    # interrompem: religada dentro da janela, eles saem; fora, expiram.
+    fora = [] if envio_do_desfecho_habilitado() else [nomes.DESFECHO]
     candidatos = (
         DestinatarioDoAviso.objects.filter(
             aviso__solicitado_em__gt=inicio_da_janela,
@@ -266,6 +272,7 @@ def _selecionar(*, agora, limite):
             elegibilidade=nomes.ELEGIVEL,
         )
         .exclude(endereco="")
+        .exclude(aviso__origem__in=fora)
         .select_related("aviso", "inscricao")
         .prefetch_related("tentativas__resultado")
         .order_by("aviso__solicitado_em", "aviso_id", "inscricao__protocolo", "id")
@@ -305,6 +312,11 @@ def _releitura(origem):
     if origem == nomes.CONVOCACAO:
         # 214, FR-11836: a pessoa pode ter renunciado, ou a convocação ter sido corrigida.
         from processo_seletivo.convocacao.application.avisar import motivo_para_nao_enviar
+
+        return motivo_para_nao_enviar
+    if origem == nomes.DESFECHO:
+        # 156, FR-6432: o desfecho avisado pode ter sido substituído.
+        from processo_seletivo.avisos.application.desfechos import motivo_para_nao_enviar
 
         return motivo_para_nao_enviar
     return None
@@ -470,6 +482,7 @@ __all__ = [
     "ConexaoNaoAbriu",
     "REVISAO_DA_FR_084_PELA_066",
     "REVISAO_DA_FR_084_PELA_134",
+    "REVISAO_DA_FR_084_PELA_156",
     "REVISAO_DA_FR_084_PELA_167",
     "REVISAO_DA_FR_084_PELA_214",
     "Resumo",

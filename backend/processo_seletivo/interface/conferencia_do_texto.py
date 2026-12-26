@@ -61,6 +61,9 @@ _FORA = {
     "outros_canais",
     # E a de quem indefere com o prazo da pessoa em curso (152, FR-5803).
     "ciencia_do_prazo",
+    # O pedido do aviso (156, FR-6430) volta como caixa, com a marca que tinha: como campo oculto,
+    # desmarcá-la na conferência não adiantaria.
+    "avisar",
 }
 TEXTO_MUDOU = (
     "O texto mudou desde a prévia — o fundamento derivado foi atualizado, ou o texto foi editado. "
@@ -88,6 +91,7 @@ def exigir(
     declaracao=None,
     atendimento=(),
     quem=None,
+    aviso=None,
 ):
     """A resposta da conferência, ou `None` quando o ato pode ser praticado agora.
 
@@ -117,6 +121,10 @@ def exigir(
     "nome", "protocolo", "prazo", "efeito"}`, em texto, ou `None`. A conferência dizia "será
     mostrado a 1 pessoa" sem dizer qual, no alto de uma tela com todas elas. Entra no resumo: se o
     prazo venceu entre a prévia e o clique, o que se leu mudou.
+
+    `aviso` é a oferta do e-mail de que há resultado (156, FR-6430): `{"com_endereco"}`, ou `None`
+    com a chave desligada. **É pedido, e não ciência**: a marca se conserva na volta, e nada a
+    exige.
     """
     campo = campo_de(acao)
     digitado = (request.POST.get(campo) or "").strip()
@@ -167,6 +175,7 @@ def exigir(
         "alcance": alcance,
         "declaracao": declaracao,
         "quem": quem,
+        "aviso": aviso and {**aviso, "marcado": request.POST.get("avisar") == "1"},
         "atendimento": [list(par) for par in atendimento],
         "opcional": sempre or bool(atendimento),
         "resumo": assinado,

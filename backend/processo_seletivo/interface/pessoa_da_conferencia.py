@@ -44,6 +44,14 @@ def do_desfecho(edital, convocacao_id, especie, *, depois_do_aceite=False, com_a
     }
 
 
+def aviso_do_resultado(inscricoes):
+    """A oferta do e-mail do resultado, ou `None` com a chave desligada (156, FR-6430, FR-6438)."""
+    from processo_seletivo.avisos.application.comando import envio_do_desfecho_habilitado
+    from processo_seletivo.convocacao.application.avisar import previsao
+
+    return previsao(inscricoes) if envio_do_desfecho_habilitado() else None
+
+
 def da_renuncia(renuncia, titulo):
     """A pessoa da renúncia. O que ela encerra é dito pelo quadro do alcance (208, FR-11251)."""
     if renuncia is None:

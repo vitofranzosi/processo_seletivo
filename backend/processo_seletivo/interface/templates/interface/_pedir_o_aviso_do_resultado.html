@@ -1,0 +1,8 @@
+{% comment %}
+O pedido do e-mail de que há resultado registrado (156, FR-6430, UX-623). Desmarcado: quem registra decide.
+Sem endereço, a opção fica à vista e desabilitada, com a razão (FR-6436). Recebe `rotulo`, `quantas` (as
+pessoas com endereço), `sem_endereco` (as sem, no lote) e `marcado`.
+{% endcomment %}
+<p class="opcao"><input type="checkbox" id="avisar-do-resultado" name="avisar" value="1" aria-describedby="ajuda-avisar-do-resultado"{% if not quantas %} disabled{% elif marcado %} checked{% endif %}>
+  <label for="avisar-do-resultado">{{ rotulo }}</label></p>
+<p class="ajuda" id="ajuda-avisar-do-resultado">{% if quantas %}O e-mail diz só que há resultado registrado, sem dizer qual. Ele sai depois, pelo envio automático.{% if sem_endereco %} {{ sem_endereco }} {{ sem_endereco|pluralize:"pessoa não tem,pessoas não têm" }} endereço de e-mail e não {{ sem_endereco|pluralize:"será avisada,serão avisadas" }}.{% endif %}{% else %}Sem endereço de e-mail cadastrado. Avise por outro meio.{% endif %}</p>

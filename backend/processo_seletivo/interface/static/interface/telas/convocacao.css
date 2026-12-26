@@ -124,3 +124,10 @@
 .item-recebido .opcao label{margin:0;font-weight:400}
 .item-recebido:has(input[type=checkbox]:checked) .motivo-do-que-faltou{display:none}
 .recebimento-pessoal .motivo-do-que-faltou{margin:.25rem 0 .5rem 1.75rem}
+/* As marcas da conferência do texto e do lote (152, 156, 211): a caixa ao lado da frase, e a ajuda do
+   pedido do aviso alinhada a ela. A regra geral do rótulo o punha na linha de baixo. */
+#conferir-o-texto form.confirmar{margin-top:1rem}
+.confirmar>.opcao,.painel-do-lote>.opcao{display:flex;align-items:baseline;gap:.5rem;margin:0 0 .6rem}
+.confirmar>.opcao input,.painel-do-lote>.opcao input{flex:none;margin:0}
+.confirmar>.opcao label,.painel-do-lote>.opcao label{margin:0;font-weight:400}
+.opcao+.ajuda{margin:-.35rem 0 .9rem 1.5rem}

@@ -71,7 +71,8 @@ def test_a_conferencia_diz_o_prazo_e_pede_a_marca_uma_vez(client, abrir):
     quando = f"{timezone.localtime(vencimento):%d/%m/%Y às %H:%M}"
     assert f"O prazo vence em {quando}, e até lá a pessoa ainda pode enviar ou corrigir." in trecho
     assert f"Sei que o prazo vence em {quando}" in trecho
-    assert trecho.count('type="checkbox"') == 1 and " checked" not in trecho
+    assert len(re.findall(r'type="checkbox"[^>]* required>', trecho)) == 1, "uma marca só"
+    assert " checked" not in trecho
     # Trazida como campo oculto, a marca confirmaria sozinha.
     assert "ciencia_do_prazo" not in ocultos
 

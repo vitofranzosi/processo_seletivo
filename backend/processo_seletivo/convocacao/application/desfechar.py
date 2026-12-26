@@ -23,6 +23,8 @@ from uuid import uuid4
 from django.utils import timezone
 
 from processo_seletivo.avaliacoes.application.trilha import auditar
+from processo_seletivo.avisos.application import desfechos as avisos_do_desfecho
+from processo_seletivo.avisos.domain import nomes as nomes_do_aviso
 from processo_seletivo.comissoes.application import comando_de_comissao
 from processo_seletivo.comissoes.application.comissao import identificador
 from processo_seletivo.convocacao.application import liberacao, noutra_lista, selectors
@@ -64,6 +66,8 @@ def desfechar(
     ciencia_da_saida=False,
     outros_canais=False,
     ciencia_do_prazo=False,
+    avisar=False,
+    endereco_do_portal="",
 ):
     """Registra o desfecho, escreve o efeito na porta, e devolve o que o ato declarou.
 
@@ -89,7 +93,11 @@ def desfechar(
 
     `ciencia_do_prazo` é a de quem indefere enquanto a pessoa ainda pode enviar ou corrigir (152,
     FR-5805). Só o indeferimento a lê.
+
+    `avisar` pede o e-mail que diz só que há resultado registrado (156, FR-6430): um por pessoa,
+    gravado nesta transação e enviado depois, pelo despacho.
     """
+    avisos_do_desfecho.recusar_se_desabilitado(avisar)
     payload = {
         "convocacao": str(convocacao_id),
         "especie": (especie or "").strip(),
@@ -116,6 +124,8 @@ def desfechar(
                 ciencia_da_saida=ciencia_da_saida,
                 correlation_id=correlation_id,
                 idempotency_key=idempotency_key,
+                avisar=avisar,
+                endereco_do_portal=endereco_do_portal,
             )
             ctx.concluir_sem_resultado(201, declarado)
             return declarado
@@ -137,8 +147,45 @@ def desfechar(
             ctx, convocacao, actor=actor, quantos=1, correlation_id=correlation_id
         )
         declarado = {**declarado_do_desfecho(desfecho), **seguinte}
+        if avisar:
+            declarado["avisos"] = pedir_avisos(
+                ctx,
+                [desfecho],
+                actor=actor,
+                endereco_do_portal=endereco_do_portal,
+                idempotency_key=idempotency_key,
+                correlation_id=correlation_id,
+            )
         ctx.concluir_sem_resultado(201, declarado)
         return declarado
+
+
+def pedir_avisos(ctx, desfechos, *, actor, endereco_do_portal, idempotency_key, correlation_id):
+    """O aviso de cada pessoa e o pedido na trilha, na transação do ato: no lote e no individual."""
+    edital = desfechos[0].convocacao.edital
+    contagens = avisos_do_desfecho.gravar(
+        desfechos,
+        edital=edital,
+        endereco_do_portal=endereco_do_portal,
+        actor=actor,
+        agora=ctx.now,
+        idempotency_key=idempotency_key,
+        correlation_id=correlation_id,
+    )
+    auditar(
+        actor=actor,
+        permissao=ctx.base.permissao,
+        operation=nomes_do_aviso.OPERACAO_CONFIRMAR,
+        aggregate=edital,
+        now=ctx.now,
+        correlation_id=correlation_id,
+        reason=(
+            f"Aviso do resultado da convocação pedido para {contagens['solicitados']} pessoa(s); "
+            f"{contagens['semEndereco']} sem endereço."
+        ),
+        idempotency_key=idempotency_key,
+    )
+    return contagens
 
 
 def alcancadas_no_perfil(*, edital, perfil_id, inscricao_id):
@@ -171,6 +218,8 @@ def encerrar_no_perfil(
     depois_do_aceite=False,
     ciencia_da_saida=False,
     renuncia=None,
+    avisar=False,
+    endereco_do_portal="",
 ):
     """A desistência no curso inteiro: um desfecho por convocação, num ato só (208, D-007).
 
@@ -240,6 +289,15 @@ def encerrar_no_perfil(
     declarado = {**declarado_do_desfecho(desfechos[0]), **seguinte}
     if len(desfechos) > 1:
         declarado["encerradasJunto"] = [declarado_do_desfecho(d) for d in desfechos[1:]]
+    if avisar:
+        declarado["avisos"] = pedir_avisos(
+            ctx,
+            desfechos[:1],
+            actor=actor,
+            endereco_do_portal=endereco_do_portal,
+            idempotency_key=idempotency_key,
+            correlation_id=correlation_id,
+        )
     return declarado
 
 
@@ -1097,4 +1155,4 @@ def _convocacao_do_processo(processo, convocacao_id):
     return convocacao
 
 
-__all__ = ["apuracao_seguinte", "auditar_desfecho", "desfechar", "registrar"]
+__all__ = ["apuracao_seguinte", "auditar_desfecho", "desfechar", "pedir_avisos", "registrar"]

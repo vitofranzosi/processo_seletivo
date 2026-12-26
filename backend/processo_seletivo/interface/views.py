@@ -10303,6 +10303,7 @@ def convocacao_da_pessoa(request, edital_id, marco_id, convocacao_id):
     ontem continua achando a pessoa.
     """
     from processo_seletivo.convocacao.application import documentos as documentos_app
+    from processo_seletivo.convocacao.application import situacao_dos_avisos
     from processo_seletivo.convocacao.models import Convocacao
 
     ator, edital, pode_emitir = _edital_para_classificar(
@@ -10339,6 +10340,11 @@ def convocacao_da_pessoa(request, edital_id, marco_id, convocacao_id):
             {
                 **contexto,
                 "linha": linha,
+                "aviso_do_resultado": (
+                    situacao_dos_avisos.do_desfecho(chamada.id, agora=timezone.now())
+                    if linha["desfecho"] is not None
+                    else ""
+                ),
                 "itens": itens,
                 "tem_motivo": any(item["motivo"] for item in itens),
                 "vizinhas": {
@@ -12549,6 +12555,8 @@ def nao_atendimento_dos_vencidos_view(request, edital_id, marco_id):
                 alcance_confirmado=request.POST.get("alcance") or "",
                 idempotency_key=chave,
                 complemento=complemento,
+                avisar=request.POST.get("avisar") == "1",
+                endereco_do_portal=request.build_absolute_uri(reverse("portal:inscricoes")),
             )
         )
         request.session["acao_da_convocacao"] = "vencidos"
@@ -12663,6 +12671,9 @@ def _conferencia_do_lote(edital, marco_id, lista_id, complemento):
         "pessoas": pessoas,
         "alcance": previa["assinatura"],
         "camadas": camadas,
+        "aviso": pessoa_da_conferencia.aviso_do_resultado(
+            linha["convocacao"].inscricao_id for linha in pessoas
+        ),
         "resumo": conferencia_do_texto.resumo("\n".join(dito for _, dito in camadas), len(pessoas)),
         "varia_o_vencimento": len(vencimentos) > 1,
         "primeiro_vencimento": vencimentos[0] if vencimentos else None,
@@ -12727,6 +12738,7 @@ def _pagina_do_lote(
                 "texto_mudou": texto_mudou,
                 "chave": chave,
                 "complemento": complemento,
+                "avisar": request.POST.get("avisar") == "1",
             },
             status=recusa.status if recusa is not None else 422 if texto_mudou else 200,
         )
@@ -13105,6 +13117,7 @@ def registrar_recebimento_view(request, edital_id, marco_id, convocacao_id):
 def desfechar_view(request, edital_id, marco_id, convocacao_id):
     """Registra o desfecho e volta à leitura."""
     from processo_seletivo.convocacao.application.desfechar import desfechar
+    from processo_seletivo.convocacao.models import Convocacao
 
     ator, edital, _ = _edital_para_classificar(request, edital_id, somente_gestao=True)
     if ator is None:
@@ -13141,6 +13154,11 @@ def desfechar_view(request, edital_id, marco_id, convocacao_id):
             depois_do_aceite=request.POST.get("depois_do_aceite") == "1",
             com_alcance=alcance is not None,
         ),
+        aviso=pessoa_da_conferencia.aviso_do_resultado(
+            Convocacao.objects.filter(id=convocacao_id, edital=edital).values_list(
+                "inscricao_id", flat=True
+            )
+        ),
     )
     if conferencia is not None:
         return conferencia
@@ -13165,6 +13183,8 @@ def desfechar_view(request, edital_id, marco_id, convocacao_id):
             ciencia_da_saida=request.POST.get("ciencia_da_saida") == "1",
             outros_canais=request.POST.get("outros_canais") == "1",
             ciencia_do_prazo=request.POST.get("ciencia_do_prazo") == "1",
+            avisar=request.POST.get("avisar") == "1",
+            endereco_do_portal=request.build_absolute_uri(reverse("portal:inscricoes")),
         )
         request.session["acao_da_convocacao"] = "desfecho"
     except DomainError as erro:

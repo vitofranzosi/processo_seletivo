@@ -28,6 +28,7 @@ formulários, e a fotografia em `tests/interface/test_atos_da_chamada.py` prova 
   {% endcomment %}
   {% if linha.aviso %}<p class="aviso-da-pendencia">{{ linha.aviso.frase_da_pendencia }} {{ linha.aviso.frase_do_aviso }}{% if linha.aviso.oferece_o_aviso %} <a href="{% url 'interface:convocacao' edital.id marco_id %}{% if lista_id %}?lista={{ lista_id }}{% endif %}#avisar-pendencias">Ir ao aviso das pessoas com documento pendente</a>{% endif %}</p>{% endif %}
   {% include "interface/_aviso_da_convocacao.html" with envio=linha.envio %}
+  {% if aviso_do_resultado %}<p class="aviso-da-pendencia"><strong>Aviso do resultado por e-mail:</strong> {{ aviso_do_resultado }}</p>{% endif %}
   <dl class="dados-da-inscricao">
     <dt>Espécie</dt><dd>{{ linha.convocacao.get_especie_display }}</dd>
     {% if linha.enviadaEm %}<dt>{{ linha.canal.rotulo_do_registro }}</dt><dd>{{ linha.enviadaEm|date:"d/m/Y H:i" }}{% if linha.canal.publicacao %} — {{ linha.comunicacao.referencia }}{% endif %}{% if linha.primeiraEnviadaEm %}. {{ linha.canal.publicacao|yesno:"O primeiro registro,O primeiro envio" }} foi em {{ linha.primeiraEnviadaEm|date:"d/m/Y H:i" }}, e o prazo é o mesmo{% endif %}</dd>{% endif %}

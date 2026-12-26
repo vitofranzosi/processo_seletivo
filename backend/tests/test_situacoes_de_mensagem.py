@@ -20,9 +20,10 @@ dicionário por módulo: duas situações moram no mesmo remetente, e a contagem
 dos arquivos. A data da revisão está declarada no despacho, ao lado da da `066`.
 
 **A `167` acrescentou a sétima, também sem módulo novo.** O aviso de agenda é gravado pela
-confirmação de quem publica, remarca ou inclui, e enviado pelo mesmo despacho. A sexta da norma, o
-aviso do desfecho da `156`, está escrita e ainda não tem código: por isso a lista abaixo tem seis
-pares e a norma diz sete. Quando a `156` for implementada, ela acrescenta o par dela aqui.
+confirmação de quem publica, remarca ou inclui, e enviado pelo mesmo despacho.
+
+**A sexta, o aviso do desfecho da `156`, ficou escrita na norma de 11/11 a 26/12 sem código.** Com
+ela implementada, a norma e a lista abaixo dizem o mesmo número.
 
 **A `190` acrescentou a nona, sem módulo novo.** O aviso de cancelamento da inscrição sai do mesmo
 módulo da confirmação do envio: os dois são recibo de um ato da própria pessoa. O código que
@@ -48,6 +49,7 @@ import pytest
 from processo_seletivo.avisos.application.despacho import (
     REVISAO_DA_FR_084_PELA_066,
     REVISAO_DA_FR_084_PELA_134,
+    REVISAO_DA_FR_084_PELA_156,
     REVISAO_DA_FR_084_PELA_167,
     REVISAO_DA_FR_084_PELA_214,
 )
@@ -75,6 +77,7 @@ SITUACOES = (
     ),
     ("avisos/application/despacho.py", "o aviso complementar vinculado a ato oficial (066)"),
     ("avisos/application/despacho.py", "o aviso de pendência documental (134)"),
+    ("avisos/application/despacho.py", "o aviso do desfecho da convocação (156)"),
     ("avisos/application/despacho.py", "o aviso de agenda da Etapa (167)"),
     ("avisos/application/despacho.py", "o aviso da convocação publicada (214)"),
     (
@@ -154,21 +157,21 @@ def test_a_varredura_le_o_codigo_e_nao_a_prosa(tmp_path):
     assert _nomes_do_codigo(envia) & REMETENTES
 
 
-def test_sao_doze_situacoes_no_codigo():
-    """Doze no código: as onze de antes e a mensagem de teste do ambiente (224, FR-12661).
+def test_sao_treze_situacoes_no_codigo():
+    """Treze no código, como na norma: a sexta, a da `156`, chegou por último (FR-6429 da `156`).
 
-    A quarta (`066`, `FR-1280`), a quinta (`134`), a da agenda (`167`) e a da convocação publicada
-    saem do mesmo despacho: são quatro situações e um módulo. A sexta da norma, a da `156`, ainda
-    não tem código: por isso a norma diz treze e a lista tem doze. A confirmação do envio, o aviso
-    de cancelamento e as duas da renúncia saem do mesmo módulo das inscrições. A mensagem de teste
-    tem módulo próprio, e é a única que não vai a candidato.
+    A quarta (`066`, `FR-1280`), a quinta (`134`), a sexta (`156`), a da agenda (`167`) e a da
+    convocação publicada saem do mesmo despacho: são cinco situações e um módulo. A confirmação do
+    envio, o aviso de cancelamento e as duas da renúncia saem do mesmo módulo das inscrições. A
+    mensagem de teste tem módulo próprio, e é a única que não vai a candidato.
     """
-    assert len(SITUACOES) == 12
+    assert len(SITUACOES) == 13
     diagnostico = [s for m, s in SITUACOES if m == "diagnostico/application/mensagem_de_teste.py"]
     assert len(diagnostico) == 1 and "mensagem de teste" in diagnostico[0]
     assert "convocacao/application/comunicar.py" in MODULOS_DAS_SITUACOES
     despacho = [s for m, s in SITUACOES if m == "avisos/application/despacho.py"]
-    assert len(despacho) == 4
+    assert len(despacho) == 5
+    assert any("desfecho" in situacao for situacao in despacho)
     assert any("convocação publicada" in situacao for situacao in despacho)
     assert any("pendência documental" in situacao for situacao in despacho)
     assert any("agenda" in situacao for situacao in despacho)
@@ -239,6 +242,17 @@ def test_a_revisao_da_134_esta_na_norma_escrita():
     assert "**quatro**" in trecho, "a redação da 066, preservada, dizia quantas admitia"
     assert "Redação da revisão da `019`" in trecho
     assert "Redação original" in trecho
+
+
+@pytest.mark.skipif(not SPEC_DA_010.exists(), reason="a árvore de specs não está neste checkout")
+def test_a_revisao_da_156_esta_na_norma_escrita():
+    """A sexta situação só existe porque a `FR-084` foi revisada antes do código (156, FR-6429)."""
+    texto = SPEC_DA_010.read_text(encoding="utf-8")
+    trecho = texto[texto.index("- **FR-084**") : texto.index("- **FR-084a**")]
+    assert f"pela `156` em {REVISAO_DA_FR_084_PELA_156}" in trecho
+    assert "**seis**" in trecho
+    assert "aviso do desfecho" in " ".join(trecho.replace(">", " ").split())
+    assert "Redação anterior, da revisão da `134`" in trecho
 
 
 @pytest.mark.skipif(not SPEC_DA_010.exists(), reason="a árvore de specs não está neste checkout")

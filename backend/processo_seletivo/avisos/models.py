@@ -152,6 +152,7 @@ class Aviso(_AppendOnly):
             # **Cada origem cita o seu ato, e só ele.** O resultado tem natureza e não tem
             # referência; a chamada tem a referência declarada e não tem natureza. A pendência
             # (134) não tem nenhuma das duas: o ato que ela aponta é a convocação do destinatário.
+            # O resultado da convocação (156) também não: o dele é o desfecho do destinatário.
             # A agenda (167) cita o ato dela pela frase ("Agenda da «Etapa», publicada em «data»"),
             # como a chamada cita a referência declarada. O passo (171) cita a Etapa, pelo id.
             models.CheckConstraint(
@@ -162,7 +163,11 @@ class Aviso(_AppendOnly):
                         referencia_da_publicacao="",
                     )
                     | (Q(origem=nomes.CHAMADA, natureza="") & ~Q(referencia_da_publicacao=""))
-                    | Q(origem=nomes.PENDENCIA, natureza="", referencia_da_publicacao="")
+                    | Q(
+                        origem__in=(nomes.PENDENCIA, nomes.DESFECHO),
+                        natureza="",
+                        referencia_da_publicacao="",
+                    )
                     | (Q(origem=nomes.AGENDA, natureza="") & ~Q(referencia_da_publicacao=""))
                     # A da convocação publicada cita a publicação que convoca (214).
                     | (Q(origem=nomes.CONVOCACAO, natureza="") & ~Q(referencia_da_publicacao=""))
@@ -311,6 +316,15 @@ class DestinatarioDoAviso(_AppendOnly):
     )
     convocacao = models.ForeignKey(
         "convocacao.Convocacao",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="avisos",
+    )
+    # O desfecho que o aviso anuncia (156), só na origem dele: o despacho relê se ele ainda é o que
+    # vale antes de enviar (FR-6432).
+    desfecho = models.ForeignKey(
+        "convocacao.DesfechoDaConvocacao",
         null=True,
         blank=True,
         on_delete=models.PROTECT,

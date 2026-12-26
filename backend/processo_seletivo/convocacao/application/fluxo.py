@@ -31,6 +31,7 @@ from django.conf import settings
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 
+from processo_seletivo.avisos.application import desfechos as avisos_do_desfecho
 from processo_seletivo.classificacao.application import marco_intermediario
 from processo_seletivo.classificacao.domain.universo import por_identidade
 from processo_seletivo.comissoes.application import comando_de_comissao, exigir_base_de_comissao
@@ -55,6 +56,7 @@ from processo_seletivo.convocacao.application.desfechar import (
     apuracao_seguinte,
     auditar_desfecho,
     declarado_do_desfecho,
+    pedir_avisos,
     registrar,
 )
 from processo_seletivo.convocacao.domain import (
@@ -1463,6 +1465,8 @@ def registrar_nao_atendimento_dos_vencidos(
     idempotency_key,
     lista_id=None,
     complemento="",
+    avisar=False,
+    endereco_do_portal="",
 ):
     """Um desfecho de não atendimento por convocação vencida, num ato só (`FR-877`, `FR-880`).
 
@@ -1470,6 +1474,7 @@ def registrar_nao_atendimento_dos_vencidos(
     mesma linha. E, no fim, **uma** tentativa de apuração seguinte, que conta todos os efeitos que
     o gesto escreveu (`D-005`).
     """
+    avisos_do_desfecho.recusar_se_desabilitado(avisar)
     payload = {
         "edital": str(edital_id),
         "perfil": str(perfil_id),
@@ -1525,6 +1530,15 @@ def registrar_nao_atendimento_dos_vencidos(
             correlation_id=correlacao,
         )
         declarado = {"desfechos": [declarado_do_desfecho(d) for d in desfechos], **seguinte}
+        if avisar:
+            declarado["avisos"] = pedir_avisos(
+                ctx,
+                desfechos,
+                actor=actor,
+                endereco_do_portal=endereco_do_portal,
+                idempotency_key=idempotency_key,
+                correlation_id=correlacao,
+            )
         ctx.concluir_sem_resultado(201, declarado)
         return declarado
 

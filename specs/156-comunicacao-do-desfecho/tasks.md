@@ -222,34 +222,44 @@ desfecho sem ciência recusado; lote sem a pessoa.
 
 ## Fase 10 — US7: o aviso do desfecho, atrás das duas chaves (P3)
 
+> **Feita em 26/12/2026, pela `225`**, sobre o que as specs posteriores já tinham mudado:
+>
+> - **A opção fica na conferência**, por onde todo desfecho passa, e na página do lote (`216`), e não em cada formulário.
+> - **O registro da renúncia não a oferece**: a pessoa já recebeu o recibo do próprio ato (`208`). O "atalho da
+>   desistência pedida" da FR-6430 deixou de existir com ela.
+> - **A migration é a `avisos/0009`**, e a contagem de situações na guarda da FR-084 é treze, com cinco no despacho.
+> - **A trilha guarda o pedido, e não cada tentativa** (T047): as tentativas e os resultados já ficam nas tabelas da
+>   `066`, como nos avisos da `167` e da `214`.
+> - **O estado do aviso fica na página da pessoa** (`216`), por `situacao_dos_avisos.do_desfecho`.
+
 **Teste independente**: com as duas chaves ligadas, a opção marcada grava e o despacho envia; com
 qualquer uma desligada, a opção some, o POST é recusado e o despacho não envia.
 
-- [ ] T042 [US7] `config/settings/base.py`, `development.py` e `test.py`: `AVISOS_DE_DESFECHO`; e
+- [x] T042 [US7] `config/settings/base.py`, `development.py` e `test.py`: `AVISOS_DE_DESFECHO`; e
   `avisos/application/comando.py`: `envio_do_desfecho_habilitado()` — FR-6437, R-012
-- [ ] T043 [US7] `avisos/domain/nomes.py` (`DESFECHO`, rótulo da origem), `avisos/models.py`
+- [x] T043 [US7] `avisos/domain/nomes.py` (`DESFECHO`, rótulo da origem), `avisos/models.py`
   (`DestinatarioDoAviso.desfecho`) e `avisos/migrations/0003_origem_desfecho.py`, no molde da `0002` —
   data-model, R-011
-- [ ] T044 [P] [US7] `avisos/domain/desfecho.py`: assunto, corpo neutro, instrução de acesso por código,
+- [x] T044 [P] [US7] `avisos/domain/desfecho.py`: assunto, corpo neutro, instrução de acesso por código,
   contato quando houver, rodapé fixo, escapado — FR-6433, FR-6434, FR-6435; e
   `tests/unit/avisos/test_texto_do_desfecho.py` — SC-2127 (sem espécie, nome, CPF, protocolo)
-- [ ] T045 [US7] `avisos/application/desfechos.py`: `gravar` (na transação do desfecho, um aviso por
+- [x] T045 [US7] `avisos/application/desfechos.py`: `gravar` (na transação do desfecho, um aviso por
   pessoa, sem endereço não grava) e `motivo_para_nao_enviar` (sucedida ou desfecho que deixou de ser o
   vigente) — FR-6431, FR-6432, FR-6436
-- [ ] T046 [US7] `convocacao/application/desfechar.py` e `fluxo.py`: `avisar` com a recusa
+- [x] T046 [US7] `convocacao/application/desfechar.py` e `fluxo.py`: `avisar` com a recusa
   `aviso_envio_desabilitado` antes de gravar, e o declarado `aviso` — FR-6430, FR-6438
-- [ ] T047 [US7] `avisos/application/despacho.py`: a releitura da origem nova, a trilha de cada envio para
+- [x] T047 [US7] `avisos/application/despacho.py`: a releitura da origem nova, a trilha de cada envio para
   `PENDENCIA` e `DESFECHO`, a origem `DESFECHO` fora da seleção com `AVISOS_DE_DESFECHO` desligada,
   `REVISAO_DA_FR_084_PELA_156`; e `comando.base_do_aviso`, `confirmar` (sem reenvio pela tela da
   `066`), `aviso.html` e `avisos_do_edital.html` com a origem nova — FR-6432, FR-6438
-- [ ] T048 [US7] Gestão: a opção *"Avisar a pessoa por e-mail"* desmarcada, ou desabilitada sem endereço,
+- [x] T048 [US7] Gestão: a opção *"Avisar a pessoa por e-mail"* desmarcada, ou desabilitada sem endereço,
   com a ajuda da UX-623, no formulário do desfecho, no atalho e no lote; a mensagem *"Desfecho
   registrado. Aviso solicitado."*; o estado do aviso no cartão (`interface/conducao_da_convocacao.py`
   `avisos_por_raiz` sem origem fixa e `anotar` com a convocação desfechada) — FR-6430, FR-6436, FR-6445,
   UX-623
-- [ ] T049 [US7] Guarda da FR-084: seis situações, três no despacho, e o teste da revisão da `156`
+- [x] T049 [US7] Guarda da FR-084: seis situações, três no despacho, e o teste da revisão da `156`
   (`tests/test_situacoes_de_mensagem.py`) — FR-6429, R-013
-- [ ] T050 [US7] Testes de integração (`tests/integration/avisos/test_aviso_do_desfecho.py`): gravação,
+- [x] T050 [US7] Testes de integração (`tests/integration/avisos/test_aviso_do_desfecho.py`): gravação,
   recusa com cada chave desligada, despacho que envia, interrompe e pula, janela, sem endereço, trilha
   sem endereço, orçamento de consultas do cartão, e as telas do portal iguais com a habilitação ligada e
   desligada — FR-6439, SC-2125, SC-2126, SC-2127, SC-2131
@@ -258,12 +268,12 @@ qualquer uma desligada, a opção some, o POST é recusado e o despacho não env
 
 ## Fase 11 — Fechamento
 
-- [ ] T051 Integrar o que da `152`, da `154` e da `150` já estiver na `main`, resolvendo conflitos sem
+- [x] T051 *(sem objeto em 26/12: as três estão na `main`)* Integrar o que da `152`, da `154` e da `150` já estiver na `main`, resolvendo conflitos sem
   perder requisito de nenhuma; registrar no PR onde os arquivos se cruzam — R-015
 - [ ] T052 `cd backend && make lint check test-pg` com `DB_NAME` próprio, e o provisionamento `N de 60`
-- [ ] T053 Verificação no navegador pelo [quickstart](quickstart.md): aceite, desistência e não
+- [x] T053 *(26/12: a gestão, a 1280 e a 375 px, com a mensagem entregue a um servidor SMTP de teste; as telas do portal foram verificadas pela `214`)* Verificação no navegador pelo [quickstart](quickstart.md): aceite, desistência e não
   atendimento a 390 px e em tela larga; o cartão com o pedido; o aviso no terminal do `despachar_avisos`
-- [ ] T054 README (linha da 156 e a contagem de tabelas protegidas); `doc/implantacao-em-producao-ubuntu.md`
+- [ ] T054 *(26/12: `doc/implantacao-em-producao-ubuntu.md` feito; README com a coordenação da `225`; SC-2121 pede pessoas)* README (linha da 156 e a contagem de tabelas protegidas); `doc/implantacao-em-producao-ubuntu.md`
   com `AVISOS_DE_DESFECHO` desligada e as pendências PI-1 a PI-6 como condição de ligá-la, sem afirmar
   quem valida nem se o pedido existe (FR-6440); `verificacao.md` com as evidências, e o PR com dependências e pendências (PI-1 a PI-6, SC-2121) explícitas, sem merge
 
