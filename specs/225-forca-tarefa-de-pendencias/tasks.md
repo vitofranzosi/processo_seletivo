@@ -11,7 +11,8 @@ Um só lugar: frente, situação, decisões tomadas por delegação e verificaç
 | E — Convocação | 1 | integrada; 6.989 testes da frente, telas no navegador e e-mail entregue a um servidor de teste |
 | F — Portal | 1 | integrada; 12.875 testes da frente e cinco cenários no navegador a 375 e 1280 px |
 | G — Telas da gestão | 1 | integrada; 9.126 testes da frente, alto contraste em cinco telas, Centro medido de novo |
-| H — `179`, aviso ao avaliador | 2 | em execução |
+| H — `179`, aviso ao avaliador | 2 | integrada; 37 casos novos, C20 no navegador e e-mail entregue de verdade |
+| L — restos pequenos | 2 | em execução |
 | I — `123`, UX da Retificação | 2 | integrada; 8.548 testes da frente, e a jornada no navegador a 1440 e 375 px |
 | J — `155`, destinação da vaga | 2 | em execução |
 | K — cenário com Requerimento | 2 | integrada; C26, percorrido no portal, na gestão e no setor |
@@ -43,6 +44,9 @@ Um só lugar: frente, situação, decisões tomadas por delegação e verificaç
 - **E**: o Requerimento pedido e não enviado conta como documento por enviar, como na `211`.
 - **E**: o registro da renúncia não oferece o e-mail do resultado: a pessoa já recebeu o recibo.
 - **E**: a T021 da `156` não se faz: a `134`, revista depois dela, proíbe o gerador de alterar a unidade.
+- **H**: o destinatário do aviso é a inscrição **ou** o membro da comissão, por regra do banco; os leitores afetados ganharam teste de comportamento, e não uma guarda que os lista.
+- **H**: quem foi incluído na comissão pelo e-mail antes de ter conta aparece como "sem e-mail": a Mesa também não abriria para essa pessoa.
+- **H**: entrevista que já aconteceu não gera aviso.
 
 ## Verificação
 
