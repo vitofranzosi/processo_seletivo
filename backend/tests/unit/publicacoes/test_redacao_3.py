@@ -44,18 +44,14 @@ def na_redacao_2():
 
 
 @pytest.fixture(scope="module")
-def na_vigente():
-    return _normal(texto_de(documento(_completo())))
-
-
-def test_a_vigente_e_a_3():
-    assert pdf.REDACAO_VIGENTE == 3
+def na_redacao_3():
+    return _normal(texto_de(documento(_completo(), redacao=pdf.REDACAO_3)))
 
 
 @pytest.mark.parametrize(("da_2", "da_3"), PARES, ids=[par[1][:40] for par in PARES])
-def test_o_edital_novo_diz_a_frase_da_3_e_nao_a_da_2(na_vigente, da_2, da_3):
-    assert da_3 in na_vigente
-    assert da_2 not in na_vigente
+def test_o_edital_da_3_diz_a_frase_da_3_e_nao_a_da_2(na_redacao_3, da_2, da_3):
+    assert da_3 in na_redacao_3
+    assert da_2 not in na_redacao_3
 
 
 @pytest.mark.parametrize(("da_2", "da_3"), PARES, ids=[par[0][:40] for par in PARES])

@@ -588,9 +588,18 @@ Cronograma o exibe e que a Retificação o alcança.
 - **FR-077**: O método MUST declarar o instante em que a ocorrência acontece, e o sistema MUST NOT
   registrar indisponibilidade antes dele. Até esse instante, a fonte não ter publicado significa
   **ainda não** — e não *não haverá*: tratar as duas coisas como uma permitiria consumir a cadeia
-  de substituição de propósito e escolher a ocorrência com aparência de automatismo. Publicar um nome que o sistema não
+  de substituição de propósito e escolher a ocorrência com aparência de automatismo. **Na Loteria
+  Federal, nem depois dele** a resposta sem os números ou sem a data da extração MUST registrar
+  indisponibilidade: é uma resposta incompleta, e não a afirmação de que a extração não houve. O
+  sistema MUST recusar a observação, dizer o que a fonte respondeu e deixar repeti-la. Publicar um nome que o sistema não
   implementa faria o manifesto anunciar um algoritmo e a ordem vir de outro — e quem reimplementasse
   a partir do publicado concluiria, corretamente, que o sorteio não confere.
+
+  > **Redação anterior, da criação da regra, revista pela `227` em 2026-12-26:** igual, sem o período
+  > "Na Loteria Federal, nem depois dele […] e deixar repeti-la". A resposta 200 sem os números ou sem
+  > a data gravava a indisponibilidade, em linha que não se apaga, e a cadeia de substituição avançava
+  > num clique. A Caixa nunca respondeu assim a um concurso que não houve
+  > (`doc/achado-cadeia-de-substituicao-inexecutavel-contra-a-caixa.md`).
 - **FR-027**: A regra de composição da chave MUST ser publicada com detalhe suficiente para
   reimplementação independente.
 - **FR-028**: O repositório MUST publicar vetores de teste normativos com entrada, bytes canônicos,

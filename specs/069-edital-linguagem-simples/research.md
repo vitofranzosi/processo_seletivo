@@ -97,6 +97,9 @@ as três numerações que a `054` unificou (RC-26).
 - a 2, desta feature.
 - a 3, de 2026-11-13 (auditoria dos e-mails), que é a 2 sem o masculino genérico — o inventário está
   em `contracts/redacao.md`.
+- a 4, de 2026-12-26 (spec `227`), que é a 3 com a posição do empate do corte dita. Desde ela, a
+  Retificação grava e compõe a redação do Edital que retifica, e a Revisão de um Edital publicado diz as
+  frases do corte na redação dele.
 
 As funções públicas (`criterio_por_extenso`, `forma_de_convocacao_por_extenso`, `teto_de_inscricoes`
 e as do marco que a Revisão importa) recebem a redação, e por padrão usam a vigente. A `Publicacao`

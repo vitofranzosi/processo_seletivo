@@ -17,8 +17,9 @@ EM_BRANCO = "Em branco, o GPS escreve a frase da regra escolhida."
 
 AJUDAS = {
     "occurrenceAt": (
+        # O dia do fim de semana mudou de sábado para domingo em 19/07/2026, e ainda varia (227).
         "O dia em que a fonte extrai os números, e não o do sorteio pela comissão. A Loteria "
-        "Federal extrai, em geral, às quartas e aos sábados.",
+        "Federal extrai, em geral, às quartas e no fim de semana, no sábado ou no domingo.",
         "Vale o horário de Brasília. Antes desse instante, não haver resultado quer dizer que a "
         "fonte ainda não publicou, e não que não publicará.",
     ),
@@ -49,7 +50,9 @@ AJUDAS = {
     "normalization/text": (EM_BRANCO, "É a frase que o Edital publica sobre a semente."),
     "substitutionRule/rule": (
         "O que vale se a fonte não publicar a extração declarada.",
-        "É aplicado sem escolha de ninguém no dia do sorteio.",
+        # A Caixa não diz que uma extração deixou de acontecer (227): a troca não sai sozinha.
+        "Com a Loteria Federal, o GPS não troca de concurso sozinho: se a extração não acontecer, "
+        "retifique o Edital declarando outra, ainda por acontecer.",
     ),
     "substitutionRule/text": (
         EM_BRANCO,

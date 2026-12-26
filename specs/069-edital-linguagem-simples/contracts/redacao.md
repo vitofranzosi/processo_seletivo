@@ -131,6 +131,20 @@ derivação, semente e substituição, nos pares.
 >
 > *"área do candidato"*, nome da área no portal, fica.
 
+> **Redação 4 (2026-12-26, spec `227`).** É a 3 em tudo, menos no empate do corte: "a última posição" e
+> "esse número" não diziam qual, e o sistema confere o empate na última posição do alvo com os suplentes.
+> Só os Editais publicados daqui em diante a usam. A Retificação de um Edital continua com a redação dele.
+>
+> | # | Redação 3 | Redação 4 |
+> |---|---|---|
+> | K5 | "Se houver empate na última posição, passam todas as pessoas empatadas, mesmo que ultrapassem esse número." | "Se houver empate «onde», passam todas as pessoas empatadas, mesmo que ultrapassem esse total." |
+> | K6 | "Se houver empate na última posição, esse número não é ultrapassado." | "Se houver empate «onde», esse total não é ultrapassado: quem passa só é definido depois de resolvido o empate." |
+>
+> «onde», com o alvo em número: "na última das 15 (quinze) posições[ de cada lista de concorrência][, contadas
+> as pessoas suplentes]"; com uma posição só, "na primeira posição". Com o alvo pelo quadro de vagas: "na
+> última posição de cada lista de concorrência[, contadas as pessoas suplentes]". No cadastro de reserva sem
+> limite que nada chama de início, não há total: sai sem "esse total".
+
 ## 7. Etapas, documentos, atributos, fecho
 
 | # | Variante | Hoje | Redação 2 |

@@ -84,8 +84,6 @@ def rascunho_rico():
                 "duties": "Produzir material",
                 "workload": "40h",
                 "compensation": "R$ 4.200,00",
-                "classificationInformation": {"texto": "sem tela"},
-                "callInformation": {"texto": "sem tela"},
                 "competitionModalities": [
                     {
                         "id": MODALIDADE,
@@ -667,19 +665,19 @@ def test_o_calendario_nao_vem_cumprido(destino, origem, elaborador):
     assert periodo.location == "Campus Vitória"
 
 
-def test_o_que_nao_tem_tela_nao_vem(destino, origem, elaborador):
-    """Os dois objetos normativos do Perfil que nenhuma etapa do assistente desenha (FR-008).
+def test_a_gravacao_nao_guarda_os_dois_campos_sem_leitor(destino, origem, elaborador):
+    """227, FR-12925: valor que chegue ao comando por outro canal que não a API não entra.
 
-    O teto saiu desta lista quando a etapa Inscrição passou a desenhá-lo, e viaja desde o A-10 —
-    `test_reaproveitamento_da_inscricao.py` o prende.
+    A cópia deixá-los na origem está em `tests/unit/editais/test_reaproveitamento.py`.
     """
-    assert origem.perfis.get().classification_information == {"texto": "sem tela"}
 
-    copiado = copiar(destino, origem, elaborador)
+    def com_valor(payload, _mapa):
+        for campo in ("classificationInformation", "callInformation"):
+            payload["profiles"][0][campo] = {"texto": "sem tela"}
 
-    perfil = copiado.perfis.get()
-    assert perfil.classification_information == {}
-    assert perfil.call_information == {}
+    perfil = gravar_sem_remapear(destino, elaborador, origem, com_valor).perfis.get()
+
+    assert perfil.classification_information == perfil.call_information == {}
 
 
 # ---------------------------------------------------------------------------

@@ -377,8 +377,6 @@ def replace_draft(
                 duties=payload.get("duties", ""),
                 workload=payload.get("workload", ""),
                 compensation=payload.get("compensation", ""),
-                classification_information=payload.get("classificationInformation", {}),
-                call_information=payload.get("callInformation", {}),
             )
             for modality_payload in payload.get("competitionModalities", []):
                 # Com o `id` recebido, como Perfil e Evento já eram criados. Sem isto, toda

@@ -562,8 +562,6 @@ def rascunho_completo():
         # Pessoalmente, no Evento que tem local (217): é a resposta que preenche os dois campos.
         perfil_["callAttendance"] = "IN_PERSON"
         perfil_["callAttendanceEventId"] = base["schedule"][1]["id"]
-        perfil_["classificationInformation"] = {"criterio": "A ordem sai da soma ponderada."}
-        perfil_["callInformation"] = {"forma": "A convocação segue a ordem publicada."}
     principal = base["profiles"][0]
     # **Só no Perfil principal**, e a restrição é do domínio: quem declara reversão precisa publicar
     # quadro, porque sem quantidade por recorte não há o que reverter (016). Um Perfil declarando é

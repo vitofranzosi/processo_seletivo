@@ -147,14 +147,20 @@ def test_a_versao_anterior_fica_e_so_muda_o_que_o_registro_diz():
         anterior = modelo.versao(modelo.atual - 1)
         assert anterior is not None
         antes = elevar(pacote.arquivo_conferido(modelo, anterior)["conteudo"])
+        if antes.get("drawMethod"):
+            # Os três por sorteio: só a regra da extração, sem o dia da semana (227, FR-12917).
+            assert {c for c in antes if antes[c] != atual[c]} == {"drawMethod"}
+            metodo, novo = antes["drawMethod"], atual["drawMethod"]
+            assert {c for c in metodo if metodo[c] != novo[c]} == {"derivation"}
+            continue
         assert {c for c in antes if antes[c] != atual[c]} <= {
             "callVenue",
             "profiles",
             "schedule",
             "documentRequirements",
             "sections",
-            # A ordem das Etapas dos dois modelos com reserva (versão 4, decisão 17 da 225).
-            *(("stages",) if modelo.chave in (SORTEIO_COM_RESERVA, TITULOS) else ()),
+            # A ordem das Etapas do modelo por títulos (versão 4, decisão 17 da 225).
+            *(("stages",) if modelo.chave == TITULOS else ()),
         }
         for velho, novo in zip(antes["profiles"], atual["profiles"], strict=True):
             assert {c for c in velho if velho[c] != novo[c]} <= {

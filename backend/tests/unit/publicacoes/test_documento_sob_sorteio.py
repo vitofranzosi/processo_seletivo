@@ -19,7 +19,7 @@ from tests.unit.publicacoes.test_pdf_classificacao import com_classificacao, mar
 ARREDONDAMENTO = (
     "A nota final é arredondada para 2 casas decimais; a partir da metade, arredonda-se para cima."
 )
-EMPATE = "Se houver empate na última posição"
+EMPATE = "Se houver empate na última das 15 (quinze) posições"
 
 METODO_PROPRIO = {
     "algorithm": "IFES-SORTEIO-SHA256-v1",

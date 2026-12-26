@@ -404,7 +404,9 @@ consulta nenhuma por ele.
 #### D. As bases designadas, com ou sem trabalho em aberto
 
 - **FR-6912**: O alto do bloco MUST dizer quem preside a comissão. Sem presidência ativa, MUST dizer
-  "Comissão sem presidência", e essa ausência MUST contar como "sem ninguém".
+  "Comissão sem presidência", e essa ausência MUST contar como "sem ninguém". **Emendada em
+  26/12/2026 (FR-12900 da `227`):** quando há presidência e toda ela está com o acesso suspenso, MUST
+  dizer isso no lugar daquela frase, e a ausência conta do mesmo modo.
 - **FR-6913**: A frente Avaliação (e a frente Vagas, para a Etapa governada) MUST listar cada Etapa
   da versão vigente com os membros alocados a ela, cada um com **quantas inscrições tem pendentes na
   Mesa daquela Etapa** ("5 pendentes"; "nada pendente"). O número MUST ser o da Mesa, o mesmo do
@@ -427,6 +429,10 @@ consulta nenhuma por ele.
   suspensa, até que o achado A-1 (`doc/achado-comissao-suspensa-e-deriva-do-orcamento.md`) seja
   decidido para as duas leituras juntas. Nos papéis da unidade e na designação, a pessoa suspensa
   continua não contando. A redação anterior, de 13/11, exigia "pessoa não suspensa" em toda base.
+  **Emendada em 26/12/2026 (FR-12900 da `227`):** o achado A-1 foi decidido quanto à presidência. A
+  pessoa suspensa deixa de contar como presidência, no bloco e na derivação, que leem a mesma função
+  (`comissoes/domain/funcoes.py`, `quem_conduz`). As alocações à Etapa e à conferência continuam lidas
+  pelo vínculo, nas duas.
 
 #### E. O que o bloco não diz
 
@@ -637,3 +643,6 @@ o achado A-1 (`doc/achado-comissao-suspensa-e-deriva-do-orcamento.md`) ser decid
 mudar as duas leituras juntas. Nos papéis da unidade e na designação, a exigência continua: a tela
 do ato lê o ator, e a pessoa suspensa não tem ator. A FR-6914 ganhou o caso sem presidência: sem ela,
 "a presidência confere" seria falso, e quem confere é quem tem a permissão de gestão.
+
+*Revista em 26/12/2026 pela `227` (FR-12900):* as duas leituras mudaram juntas, e a presidência
+suspensa não conta em nenhuma. O princípio continua: o bloco lê como a derivação lê.

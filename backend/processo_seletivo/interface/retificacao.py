@@ -503,7 +503,7 @@ CAMPOS_DA_REVERSAO = [
 ]
 DESFECHOS_DO_EMPATE = (
     ("ADMITS_SURPLUS", "Todos os empatados progridem"),
-    ("STRICT", "A faixa para no alvo"),
+    ("STRICT", "O corte espera resolver o empate"),
 )
 # A regra de corte que **nasce** (048, FR-788): os seis campos, e com eles os três que a lista de
 # alteração acima deixa de fora. A razão da exclusão lá é sobre **mudar** o que já foi declarado

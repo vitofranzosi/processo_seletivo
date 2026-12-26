@@ -23,7 +23,7 @@ publicação e só adverte no congelamento do acervo.
 
 import re
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 from processo_seletivo.shared.tempo import ZONA
 
@@ -309,6 +309,88 @@ def mensagem(situacao: Situacao, ato: str, *, declarada_em=None) -> str:
     )
 
 
+# --- o dia declarado contra a contagem das extrações (227, FR-12905) ---------------------------
+#
+# **Duas extrações por semana, e a do fim de semana muda de dia.** Até julho de 2026 a Caixa extraía
+# às quartas e aos sábados; desde 19/07/2026, às quartas e aos domingos, com sábados no meio (03/10,
+# 24/10, 19/12). A numeração não muda com isso: uma na quarta e uma no fim de semana. Avisar do
+# domingo, ou contar só os sábados, acusaria a extração certa.
+#
+# **E a contagem é estimativa, não o calendário.** Em feriado a Caixa muda o dia (quinta 25/06/2026,
+# segunda 16/11/2026) ou retira a extração (24 e 31/12/2025, Quarta de Cinzas de 2026), e então o
+# número certo fica abaixo do contado: o 6030, de 03/01/2026, sai na contagem como 6032. Por isso o
+# aviso diz a que número se chega, e nunca que o declarado está errado. O último concurso conta na
+# extração regular mais próxima do dia dele.
+
+_DIAS = (
+    "segunda-feira",
+    "terça-feira",
+    "quarta-feira",
+    "quinta-feira",
+    "sexta-feira",
+    "sábado",
+    "domingo",
+)
+_DIAS_DE_EXTRACAO = (2, 5, 6)
+_SEGUNDA_DE_REFERENCIA = date(2026, 1, 5)
+
+
+def _ordem_da_extracao(dia: date) -> int:
+    """A posição da extração regular mais próxima do dia: par na quarta, ímpar no fim de semana."""
+    semana = (dia - _SEGUNDA_DE_REFERENCIA).days // 7
+    if dia.weekday() == 0:
+        return 2 * semana - 1
+    return 2 * semana + (0 if dia.weekday() <= 3 else 1)
+
+
+def _dia_da_extracao(ordem: int) -> str:
+    try:
+        segunda = _SEGUNDA_DE_REFERENCIA + timedelta(weeks=ordem // 2)
+    except OverflowError:
+        # O 999999 tem a forma de concurso, e o dia dele passa do ano 9999.
+        return "um dia fora do calendário"
+    if ordem % 2 == 0:
+        return f"quarta-feira, {_dia(segunda + timedelta(days=2))}"
+    sabado = segunda + timedelta(days=5)
+    return f"sábado, {_dia(sabado)}, ou domingo, {_dia(sabado + timedelta(days=1))}"
+
+
+def aviso_da_data(situacao: Situacao, declarada_em: date | None) -> str:
+    """O que há de estranho entre o número e o dia declarados, ou vazio (FR-12905).
+
+    **Só avisa, e nunca recusa**: a Caixa muda o calendário por comunicado. Sem o último concurso, a
+    pergunta é só sobre o dia da semana. O realizado e o de forma inválida já têm achado próprio.
+    """
+    if declarada_em is None or situacao.estado not in (AINDA_NAO_REALIZADO, INCONCLUSIVO):
+        return ""
+    declarado = f"{_DIAS[declarada_em.weekday()]}, {_dia(declarada_em)}"
+    tem_extracao = declarada_em.weekday() in _DIAS_DE_EXTRACAO
+    numero, ultimo = situacao.numero, situacao.ultimo
+    conta = numero is not None and ultimo is not None and situacao.ultimo_em is not None
+    ordem = _ordem_da_extracao(declarada_em)
+    ordem_do_ultimo = _ordem_da_extracao(situacao.ultimo_em) if conta else 0
+    esperado = ultimo + ordem - ordem_do_ultimo if conta else None
+    if tem_extracao and (not conta or esperado == numero):
+        return ""
+    frases = []
+    if not tem_extracao:
+        frases.append(
+            f"A {situacao.fonte} não costuma extrair em {declarado}: as extrações são às quartas e "
+            "no fim de semana, no sábado ou no domingo."
+        )
+    if conta:
+        do_dia = f"ao {esperado} em {declarado}, e " if tem_extracao else ""
+        frases.append(
+            f"Contando duas extrações por semana desde o último concurso realizado, o {ultimo}, de "
+            f"{_dia(situacao.ultimo_em)}, chega-se {do_dia}ao {numero} em "
+            f"{_dia_da_extracao(ordem_do_ultimo + numero - ultimo)}. A contagem é uma estimativa: "
+            "em feriado a Caixa retira ou muda extrações, e o número certo pode ser menor que o "
+            "contado."
+        )
+    frases.append("Confira o número e a data no calendário da Caixa.")
+    return " ".join(frases)
+
+
 def registro(situacao: Situacao, decisao_do_ato: str) -> dict:
     """O que o registro de auditoria do ato guarda da conferência (FR-3647, FR-3648).
 
@@ -357,6 +439,9 @@ def mensagem_do_registro(entrada: dict) -> str:
 
     O próximo anunciado não fica registrado — não é uma das seis perguntas —, e por isso a
     mensagem repetida não o menciona. O resto é a mesma frase.
+
+    O aviso da data (227) vai gravado por extenso, e só quando houve: o ato anterior a ele não tem a
+    chave, e a mensagem repetida dele continua a que foi dada.
     """
     declarada = entrada.get("declaradaEm")
     texto = mensagem(
@@ -364,6 +449,8 @@ def mensagem_do_registro(entrada: dict) -> str:
         entrada.get("ato") or PUBLICACAO,
         declarada_em=date.fromisoformat(declarada) if declarada else None,
     )
+    if entrada.get("avisoDaData"):
+        texto = f"{texto} {entrada['avisoDaData']}"
     alvo = entrada.get("alvo")
     return f"{alvo}: {texto}" if alvo else texto
 
@@ -385,6 +472,7 @@ __all__ = [
     "SUBMISSAO",
     "Situacao",
     "UltimoConcurso",
+    "aviso_da_data",
     "decisao",
     "inconclusiva",
     "mensagem",

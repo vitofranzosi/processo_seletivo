@@ -296,3 +296,21 @@ def test_sem_data_alguma_o_adaptador_nao_devolve_instante():
     from processo_seletivo.sorteios.infrastructure.fontes.loteria_federal import _nao_antes_de
 
     assert _nao_antes_de({}) is None
+
+
+def test_a_tela_so_lista_o_descarte_da_propria_cadeia(congelado):
+    """O registro é da fonte: o descarte de outro Edital, com outro concurso, não é deste (227)."""
+    from processo_seletivo.sorteios.application.previa import recortes_do_marco
+
+    certame, _ = congelado
+    _observar(certame, "7300", Indisponivel(), chave="alheio")
+
+    def descartadas():
+        estado = recortes_do_marco(
+            edital=certame["edital"], perfil_id=certame["perfil"], marco_id=certame["marco"]
+        )
+        return [item["referencia"] for item in estado["ocorrencias_descartadas"]]
+
+    assert descartadas() == []
+    _observar(certame, METODO["occurrence"], Indisponivel())
+    assert descartadas() == [METODO["occurrence"]]

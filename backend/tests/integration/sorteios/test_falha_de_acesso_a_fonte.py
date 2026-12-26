@@ -25,6 +25,7 @@ from processo_seletivo.sorteios.application.ocorrencia import observar_ocorrenci
 from processo_seletivo.sorteios.domain import conferencia
 from processo_seletivo.sorteios.infrastructure.fontes import Observacao
 from processo_seletivo.sorteios.models import OcorrenciaDaFonte
+from tests.fixtures.caixa_gravada import Servidor, gravada
 from tests.fixtures.sorteio import METODO, certame_de_sorteio, presidente
 
 pytestmark = [pytest.mark.integration, pytest.mark.django_db(transaction=True)]
@@ -120,11 +121,11 @@ def test_depois_da_falha_a_ocorrencia_declarada_continua_sendo_a_que_vale(certam
     assert declarado["indisponivel"] is False
 
 
-def test_o_adaptador_da_loteria_separa_os_dois_desfechos():
-    """A distinção nasce no adaptador, e é ele quem sabe qual das duas coisas aconteceu.
+def test_a_loteria_nunca_declara_indisponibilidade_sozinha():
+    """A resposta 200 sem os números não prova que a extração não houve (227).
 
-    Sem rede: a fonte respondendo sem os números é indisponibilidade — fato sobre o mundo; a
-    chamada que não completa é falha de acesso — fato sobre nós.
+    Este caso prendia o contrário, com uma forma de resposta que a Caixa não produziu em nenhuma das
+    chamadas do estudo: sem os números, a linha definitiva era gravada e a cadeia avançava.
     """
     from processo_seletivo.sorteios.infrastructure.fontes.loteria_federal import LoteriaFederal
 
@@ -155,7 +156,8 @@ def test_o_adaptador_da_loteria_separa_os_dois_desfechos():
     finally:
         biblioteca.urlopen = original
 
-    assert sem_numeros.indisponivel is True and sem_numeros.falha_de_acesso is False
+    assert sem_numeros.falha_de_acesso is True and sem_numeros.indisponivel is False
+    assert "a Caixa respondeu sem os números da extração" in sem_numeros.evidencia
     assert sem_rede.falha_de_acesso is True and sem_rede.indisponivel is False
     assert conferencia.SEM_CONEXAO in sem_rede.evidencia
 
@@ -200,7 +202,7 @@ def test_a_semente_nunca_vem_do_rateio_de_premios():
     finally:
         biblioteca.urlopen = original
 
-    assert observado.indisponivel is True, "sem extração publicada, não há material a observar"
+    assert observado.falha_de_acesso is True, "sem os bilhetes, não há material a observar"
     assert observado.material_bruto == ""
     assert "500000" not in observado.material_bruto
     assert "sem os números da extração" in observado.evidencia
@@ -357,3 +359,87 @@ def test_o_detalhe_tecnico_vai_para_o_log_com_a_correlacao(certame, monkeypatch)
     assert registro.correlationId == "correlacao-do-clique"
     assert registro.getMessage().count("URLError") == 3
     assert '"referencia": "6098"' in registro.getMessage()
+
+
+# ------------------------------------------- a Caixa respondeu, e não entregou a extração (227)
+
+LF = "Loteria Federal"
+
+
+def _sem(**campos):
+    resposta = gravada("6113")
+    return {**resposta, "corpo": {**resposta["corpo"], **campos}}
+
+
+def _observar_na_caixa(certame, caixa, resposta):
+    caixa.pela_rede(Servidor(**{"6113": resposta}))
+    with pytest.raises(DomainError) as recusa:
+        observar_ocorrencia(
+            actor=presidente(),
+            processo_id=certame["processo"].id,
+            fonte=LF,
+            referencia="6113",
+            idempotency_key="caixa-227",
+            correlation_id="teste-227",
+        )
+    assert not OcorrenciaDaFonte.objects.exists()
+    return recusa.value
+
+
+@pytest.mark.parametrize(
+    ("campos", "frase"),
+    [
+        ({"listaDezenas": []}, "a Caixa respondeu sem os números da extração"),
+        ({"dataApuracao": ""}, "a Caixa respondeu sem a data da extração"),
+        (None, "a Caixa respondeu sem os números da extração"),
+    ],
+)
+def test_a_resposta_incompleta_e_recusa_repetivel_e_nao_descarta(certame, caixa, campos, frase):
+    """A cadeia avançava num clique, sem ciência de ninguém, por um registro ainda por carregar."""
+    corpo = {"status": 200, "corpo": []} if campos is None else _sem(**campos)
+    recusa = _observar_na_caixa(certame, caixa, corpo)
+    assert recusa.code == "source_unreachable"
+    assert frase in recusa.detail
+    # Repetida com a resposta inteira, a mesma observação grava a extração.
+    caixa.pela_rede(Servidor(**{"6113": "6113"}))
+    declarado = observar_ocorrencia(
+        actor=presidente(),
+        processo_id=certame["processo"].id,
+        fonte=LF,
+        referencia="6113",
+        idempotency_key="caixa-227-inteira",
+        correlation_id="teste-227",
+    )
+    assert declarado["indisponivel"] is False
+
+
+def test_o_concurso_que_a_caixa_diz_nao_existir_tem_mensagem_propria(certame, caixa):
+    """O 500 com o 404 interno, como a Caixa respondeu ao 6115 em 03/11/2026."""
+    recusa = _observar_na_caixa(certame, caixa, "6115")
+    assert recusa.code == "occurrence_not_at_source"
+    for parte in (
+        "a Caixa respondeu que esse concurso não existe",
+        "que ainda não foi realizado",
+        "confira no resultado oficial da Loteria Federal",
+        "Se ela já foi realizada, tente de novo mais tarde",
+        "declarando outro concurso, ainda por acontecer, e publique a relação nova",
+    ):
+        assert parte in recusa.detail
+
+
+@pytest.mark.parametrize(
+    "resposta",
+    [
+        pytest.param("99999", id="500 com 412 interno"),
+        pytest.param({"status": 500, "corpo": b""}, id="500 vazio"),
+        pytest.param({"status": 500, "corpo": b"<html></html>"}, id="500 em HTML"),
+        pytest.param({"status": 500, "corpo": {"message": "erro"}}, id="500 sem o interno"),
+        pytest.param({"status": 500, "corpo": {"exceptionMessage": "404"}}, id="número solto"),
+        pytest.param({"status": 404, "corpo": b"<html></html>"}, id="404 de outro servidor"),
+        pytest.param(error.URLError("sem rota"), id="rede fora"),
+    ],
+)
+def test_o_erro_da_caixa_nao_diz_que_o_concurso_nao_existe(certame, caixa, resposta):
+    recusa = _observar_na_caixa(certame, caixa, resposta)
+    assert recusa.code == "source_unreachable"
+    assert "não existe" not in recusa.detail

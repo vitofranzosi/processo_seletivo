@@ -218,12 +218,12 @@ def test_marco_por_sorteio_pedido_a_mao_responde_a_previa_do_sorteio(client, com
 # --- Vocabulário, comportamento atual e CSP (FR-2229, FR-2237, FR-2245) ------------------------
 
 
-def test_o_rotulo_do_desfecho_no_cartao_continua_o_de_hoje(client, com_marco):
-    """A prévia não decide a DP-1: o rótulo de `STRICT` no cartão é o mesmo."""
+def test_o_rotulo_do_desfecho_diz_que_o_corte_espera(client, com_marco):
+    """227, FR-12916: a DP-1 da 094, decidida. O corte não para no alvo: ele não sai."""
     corpo = client.get(
         reverse("interface:compor-etapa", args=[com_marco.id, "classificacao"])
     ).content.decode()
-    assert "A faixa para no alvo" in corpo
+    assert "O corte espera resolver o empate" in corpo
 
 
 def test_suplente_nao_e_situacao_de_candidato(client, com_marco):

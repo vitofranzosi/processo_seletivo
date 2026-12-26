@@ -322,6 +322,7 @@ from processo_seletivo.shared.application.commands import command_context
 from processo_seletivo.shared.arquivos import aceitar, tamanho_legivel
 from processo_seletivo.shared.http import marcar_como_privada
 from processo_seletivo.shared.tempo import ZONA as ZONA_INSTITUCIONAL
+from processo_seletivo.sorteios.application import conferencia as conferencia_do_sorteio
 from processo_seletivo.unidades.application import selectors as unidades_selectors
 from processo_seletivo.unidades.application.autoridades import cadastrar as cadastrar_autoridade
 from processo_seletivo.unidades.application.autoridades import corrigir as corrigir_autoridade
@@ -1314,6 +1315,8 @@ def _pendencias(edital, *, agora=None, ator=None, snapshot=None):
         validate_for_publication(snapshot, ato=ATO_DE_PUBLICACAO, agora=agora)
         # O número digitado antes da `162` só se lê nas linhas do rascunho (FR-6940).
         + advertencias_do_numero_digitado(edital, snapshot)
+        # O dia da semana da extração se confere sem a Caixa, que a Revisão não consulta (227).
+        + conferencia_do_sorteio.avisos_do_dia_da_semana(snapshot)
         # As decisões dos modelos de etapa sem resposta (199, FR-10143): impedem a submissão, e
         # por isso estão no que falta para submeter.
         + (
@@ -2051,6 +2054,8 @@ def compor_etapa(request, edital_id, etapa):
             RegistroAuditoria.objects.filter(
                 aggregate_id=edital.id, operation="APLICAR_A_TODOS"
             ).order_by("occurred_at"),
+            # Publicado, as frases do corte são as do documento dele (227, FR-12915).
+            redacao=versao_vigente and versao_vigente.source_publication.redacao_do_documento,
         )
         if etapa == "revisao"
         else []
@@ -2892,7 +2897,7 @@ PRESERVADO_DA_ETAPA = {
     # Perfis mandava `classificationMilestones: []` para o `replace_draft` — que apaga e recria — e
     # o marco inteiro sumia sem erro nenhum, levando junto a regra de corte declarada na etapa
     # anterior (014, E2E14-001).
-    "perfis": ("classificationInformation", "callInformation", "classificationMilestones"),
+    "perfis": ("classificationMilestones",),
 }
 
 LEITURA_DA_ETAPA = {
@@ -7549,6 +7554,7 @@ def comissao(request, processo_id):
         ]
     if so_sem_etapa:
         linhas = [linha for linha in linhas if not linha["etapas"]]
+    tem_presidente, presidencia_suspensa = comissao_selectors.situacao_da_presidencia(processo)
     return render(
         request,
         "interface/comissao.html",
@@ -7560,7 +7566,8 @@ def comissao(request, processo_id):
             "busca": busca,
             "so_sem_etapa": so_sem_etapa,
             "filtrando": bool(busca or so_sem_etapa),
-            "tem_presidente": comissao_selectors.tem_presidente(processo),
+            "tem_presidente": tem_presidente,
+            "presidencia_suspensa": presidencia_suspensa,
             "erro": erro,
             "chave_idempotencia": uuid4().hex,
         },
@@ -16286,7 +16293,7 @@ def fragmento_conferir_referencia(request):
                 dominio.ADVERTE: "adverte",
                 dominio.INFORMA: "informa",
             }[item.decisao(ato)],
-            "texto": item.mensagem(ato),
+            "texto": f"{item.mensagem(ato)} {item.aviso_da_data(ato)}".rstrip(),
         }
     if sem_fonte:
         contexto["texto"] += (

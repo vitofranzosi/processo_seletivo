@@ -247,3 +247,126 @@ def test_o_registro_responde_as_seis_perguntas_e_nada_da_resposta_crua():
     assert inconclusivo["motivo"] == "a Caixa não respondeu a tempo"
     assert inconclusivo["ultimo"] is None
     assert c.registro(_situacao("6116"), c.INFORMA)["decisao"] == "PROSSEGUIU"
+
+
+# --- o dia declarado contra a contagem das extrações (227, FR-12905) --------------------------
+
+# O calendário que a Caixa cumpriu em 2026, lido dela em 26/12/2026. A extração do fim de semana era
+# no sábado até julho e passou ao domingo, e feriado tirou a de 25/06 e a de 16/11 do dia delas.
+EXTRACOES = {
+    6072: date(2026, 6, 6),
+    6073: date(2026, 6, 10),
+    6074: date(2026, 6, 14),
+    6076: date(2026, 6, 20),
+    6077: date(2026, 6, 25),
+    6080: date(2026, 7, 4),
+    6087: date(2026, 7, 29),
+    6088: date(2026, 8, 2),
+    6100: date(2026, 9, 13),
+    6106: date(2026, 10, 3),
+    6112: date(2026, 10, 24),
+    6114: date(2026, 11, 1),
+    6117: date(2026, 11, 11),
+    6118: date(2026, 11, 16),
+}
+
+
+def _aviso(referencia, declarada_em, ultimo=(6114, date(2026, 11, 1))):
+    consulta = c.ConsultaDoUltimo(c.UltimoConcurso(*ultimo) if ultimo else None)
+    return c.aviso_da_data(_situacao(referencia, consulta), declarada_em)
+
+
+def test_o_calendario_que_a_caixa_cumpriu_nao_gera_aviso():
+    """Cada extração de 2026, declarada quando a última era qualquer uma das anteriores."""
+    acusadas = [
+        (ultimo, numero)
+        for ultimo, em in EXTRACOES.items()
+        for numero, dia in EXTRACOES.items()
+        if numero > ultimo and dia.weekday() in (2, 5, 6) and _aviso(str(numero), dia, (ultimo, em))
+    ]
+    assert acusadas == []
+
+
+@pytest.mark.parametrize("dia", [9, 10, 12, 13])
+def test_o_dia_sem_extracao_e_dito_com_o_dia_esperado(dia):
+    """Segunda, terça, quinta e sexta."""
+    aviso = _aviso("6117", date(2026, 11, dia))
+    assert "não costuma extrair" in aviso
+    assert "chega-se ao 6117 em quarta-feira, 11/11/2026" in aviso
+    assert "no calendário da Caixa" in aviso
+
+
+def test_o_numero_que_a_contagem_nao_da_e_dito_com_o_esperado():
+    """O engano da auditoria de 22/12: o 6142, contado até quarta, declarado para o domingo."""
+    aviso = _aviso("6142", date(2027, 2, 14), (6128, date(2026, 12, 23)))
+    assert "chega-se ao 6143 em domingo, 14/02/2027" in aviso
+    assert "e ao 6142 em quarta-feira, 10/02/2027" in aviso
+    assert _aviso("6143", date(2027, 2, 14), (6128, date(2026, 12, 23))) == ""
+
+
+def test_o_fim_de_semana_e_uma_extracao_so():
+    aviso = _aviso("6115", date(2026, 11, 7))
+    assert "ao 6116 em sábado, 07/11/2026" in aviso
+    assert "ao 6116 em sábado, 07/11/2026, ou domingo, 08/11/2026" in _aviso(
+        "6116", date(2026, 11, 11)
+    )
+    for dia in (7, 8):
+        assert _aviso("6116", date(2026, 11, dia)) == ""
+
+
+@pytest.mark.parametrize(
+    ("ultimo", "numero", "dia"),
+    [
+        # Sem as extrações de 24 e 31/12/2025.
+        ((6027, date(2025, 12, 17)), "6030", date(2026, 1, 3)),
+        # Sem a da Quarta de Cinzas de 2026.
+        ((6040, date(2026, 2, 7)), "6043", date(2026, 2, 21)),
+        # Sem a da Quarta-feira Santa de 2026.
+        ((6052, date(2026, 3, 25)), "6054", date(2026, 4, 4)),
+        # A do fim de semana foi para a segunda, 16/11/2026, e a da quarta seguinte não houve.
+        ((6117, date(2026, 11, 11)), "6120", date(2026, 11, 25)),
+    ],
+)
+def test_a_extracao_que_o_feriado_retirou_nao_faz_o_par_certo_virar_erro(ultimo, numero, dia):
+    """Pares que a Caixa cumpriu. A contagem passa deles, e o aviso não os chama de errados."""
+    aviso = _aviso(numero, dia, ultimo)
+    assert "A contagem é uma estimativa" in aviso
+    assert "em feriado a Caixa retira ou muda extrações" in aviso
+    assert "o número certo pode ser menor que o contado" in aviso
+    assert not re.search(r"\bseria\b|errad|incorret|não é o de", aviso)
+    contado = int(re.search(r"chega-se ao (\d+)", aviso).group(1))
+    assert contado > int(numero)
+
+
+def test_sem_resposta_da_caixa_so_o_dia_da_semana():
+    segunda = _aviso("6117", date(2026, 11, 9), None)
+    assert "segunda-feira, 09/11/2026" in segunda
+    assert "Contando" not in segunda
+    # O número está errado, e sem o último não há de onde contar.
+    assert _aviso("9999", date(2026, 11, 11), None) == ""
+
+
+def test_o_numero_sem_dia_possivel_nao_derruba_a_conferencia():
+    assert "fora do calendário" in _aviso("999999", date(2026, 11, 11))
+
+
+def test_o_que_ja_tem_achado_proprio_nao_ganha_outro():
+    segunda = date(2026, 11, 9)
+    assert _aviso("6113", segunda) == ""
+    assert _aviso("6106-9", segunda) == ""
+    assert _aviso("6117", None) == ""
+
+
+def test_o_registro_antigo_repete_a_mensagem_que_o_ato_deu():
+    """O ato anterior à 227 não tem a chave, e a mensagem repetida dele não ganha aviso nenhum."""
+    entrada = {
+        **c.registro(_situacao("6116"), c.INFORMA),
+        "ato": c.PUBLICACAO,
+        "alvo": "Sorteio do Edital",
+        "declaradaEm": "2026-11-09",
+    }
+    situacao = c.situacao_do_registro(entrada)
+    antiga = c.mensagem(situacao, c.PUBLICACAO, declarada_em=date(2026, 11, 9))
+    assert c.mensagem_do_registro(entrada) == f"Sorteio do Edital: {antiga}"
+    com_aviso = c.mensagem_do_registro({**entrada, "avisoDaData": "Não costuma extrair."})
+    assert com_aviso == f"Sorteio do Edital: {antiga} Não costuma extrair."

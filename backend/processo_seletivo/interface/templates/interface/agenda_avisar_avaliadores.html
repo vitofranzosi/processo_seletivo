@@ -5,7 +5,7 @@
 {% block conteudo %}
 {% comment %}
 A confirmação do aviso da programação a quem avalia (179, FR-8222; contracts/telas.md, 4.3): quem
-recebe, quem fica fora e por quê, e o texto exato de uma das mensagens. Nada é gravado aqui. As telas
+recebe, quem fica fora e por quê, e o texto exato de uma mensagem de cada tipo (a de quem ficou sem entrevista é outra; 227). Nada é gravado aqui. As telas
 da agenda não dizem o nome do papel de quem avalia (a decisão da 167 que a 179 preserva).
 {% endcomment %}
 <header class="cabecalho-da-tela">
@@ -23,11 +23,11 @@ da agenda não dizem o nome do papel de quem avalia (a decisão da 167 que a 179
   <ul class="falhas-dos-avisos">{% for pessoa in fora %}<li><strong>{{ pessoa.rotulo }}</strong> — {{ pessoa.frase }}</li>{% endfor %}</ul>
 </section>
 {% endif %}
-<section aria-labelledby="mensagem-titulo">
-  <h2 id="mensagem-titulo">A mensagem de {{ recebem.0.rotulo }}</h2>
+<section aria-label="As mensagens">
+  {% for pessoa, assunto, corpo in mensagens %}<h2>A mensagem de {{ pessoa.rotulo }}</h2>
   <p><strong>Assunto:</strong> {{ assunto }}</p>
   <pre class="texto-do-aviso">{{ corpo }}</pre>
-  <p class="ajuda">Cada pessoa recebe a sua, com os números dela. Nenhuma leva nome de candidato nem o endereço da sala.</p>
+  {% endfor %}<p class="ajuda">Cada pessoa recebe a sua, com os números dela. Nenhuma leva nome de candidato nem o endereço da sala.</p>
 </section>
 <form method="post" action="{% url 'interface:agenda-avisar-avaliadores' edital.id etapa_id %}">
   {% csrf_token %}

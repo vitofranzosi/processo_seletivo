@@ -138,13 +138,10 @@ def editais_designados(ator):
 
 
 def editais_sem_presidencia(escopo):
-    """Os Editais de Processos sem presidência ativa: onde a condução é do Gestor (Q-MA-1)."""
-    from processo_seletivo.comissoes.domain.funcoes import Funcao
-    from processo_seletivo.comissoes.models import MembroComissao
+    """Os Editais em que nenhuma presidência conduz: a condução é do Gestor (Q-MA-1; 227)."""
+    from processo_seletivo.comissoes.domain import funcoes
 
-    presidencia = MembroComissao.objects.filter(
-        processo=OuterRef("processo"), ativo=True, funcao=Funcao.PRESIDENTE
-    )
+    presidencia = funcoes.quem_conduz().filter(processo=OuterRef("processo"))
     return list(_editais_com_andamento(escopo).exclude(Exists(presidencia)))
 
 

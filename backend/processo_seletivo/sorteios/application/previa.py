@@ -203,7 +203,11 @@ def _ocorrencia_declarada(metodo):
     if not metodo:
         return None, "", [], None
     fonte = metodo.get("source", "")
-    registradas = list(OcorrenciaDaFonte.objects.filter(fonte=fonte))
+    # **Só as referências desta cadeia** (227): a linha é da fonte, e a de outro Edital, com outro
+    # concurso, aparecia aqui como descarte deste.
+    registradas = list(
+        OcorrenciaDaFonte.objects.filter(fonte=fonte, referencia__in=_da_cadeia(metodo))
+    )
     indisponiveis = {o.referencia for o in registradas if o.indisponivel}
     try:
         proxima = substituicao.proxima_a_observar(metodo, indisponiveis)
@@ -225,6 +229,14 @@ def _ocorrencia_declarada(metodo):
         if o.indisponivel and o.referencia != proxima
     ]
     return atual, proxima, descartadas, None
+
+
+def _da_cadeia(metodo):
+    try:
+        return substituicao.cadeia(metodo)
+    except DomainError:
+        # Sem derivação não há substituta: a causa é dita por `proxima_a_observar`, logo adiante.
+        return [str(metodo.get("occurrence") or "")]
 
 
 def _causa_da_recusa(recusa, metodo):

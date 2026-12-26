@@ -21,10 +21,9 @@ from processo_seletivo.publicacoes.domain.vocabulario_da_regra import (
     ATENDEM_FORA_DO_PORTAL,
 )
 
-# O que o conteúdo publicado carrega e o rascunho não grava. Não é conveniência: `replace_draft`
-# **preserva** campos que nenhuma etapa do assistente desenha, para que gravar uma etapa não apague
-# em silêncio o que outra decidiu. Copiá-los entregaria ao novo Edital conteúdo normativo que quem
-# elabora não tem como revisar nem remover — beco sem saída na jornada (023, FR-008, D-004).
+# O que o conteúdo publicado carrega e o rascunho não grava (023, FR-008, D-004): nenhuma tela os
+# desenha, e desde a `227` (FR-12925) a gravação não os guarda. O Edital publicado antes ainda pode
+# trazê-los com valor.
 CAMPOS_SEM_TELA = ("classificationInformation", "callInformation")
 
 # Os instantes que o conteúdo publicado grava como texto ISO. `validate_event` chama

@@ -215,9 +215,9 @@ def test_a_leitura_pega_o_termo_que_o_sistema_voltasse_a_gerar(monkeypatch):
         # 133 (FR-4553): o Perfil do cenário tem reservada, e o alvo fixo vale para cada lista.
         "Seguem no processo as 10 (dez) primeiras pessoas classificadas de cada lista de "
         "concorrência.",
-        "Se houver empate na última posição, passam todas as pessoas empatadas, mesmo que "
-        "ultrapassem "
-        "esse número.",
+        # 227 (FR-12915): a posição, na lista em que o empate é conferido.
+        "Se houver empate na última das 10 (dez) posições de cada lista de concorrência, passam "
+        "todas as pessoas empatadas, mesmo que ultrapassem esse total.",
         "Depois, poderão ser chamadas outras pessoas, além dessas, seguindo a mesma ordem.",
         "Não serão chamadas pessoas além dessas.",
         "Contra o resultado de “Sorteio público”: no prazo de 2 (dois) dias corridos",

@@ -4,6 +4,7 @@ import re
 
 import pytest
 
+from processo_seletivo.publicacoes.infrastructure import pdf
 from processo_seletivo.publicacoes.models import DocumentoPublicado
 from tests.fixtures.grupos import GRUPOS, publicar_com_grupos, rascunho_com_prioridade
 from tests.fixtures.marco_intermediario import rascunho_do_900
@@ -75,3 +76,17 @@ def test_o_documento_sem_grupos_nao_fala_deles(api_client, manager_headers, proc
         publish_original(api_client, manager_headers, process_payload, draft=rascunho_do_900()[0])
     )
     assert "grupo" not in texto.lower()
+
+
+def test_a_redacao_1_tambem_diz_que_a_ordem_observa_os_grupos(
+    api_client, manager_headers, process_payload
+):
+    """A Retificação sai na redação do Edital que retifica (227), e pode ligar a prioridade num
+    Edital anterior a ela: sem a linha, a norma publicada ficaria fora do documento."""
+    draft, _ = rascunho_com_prioridade()
+    edital = publicar_com_grupos(api_client, manager_headers, process_payload, draft=draft)
+    conteudo = edital.versoes_consolidadas.latest("materialized_at").content
+    composicao = pdf.Composicao(redacao=pdf.REDACAO_1)
+    pdf._perfis(composicao, pdf._grafado(conteudo, previa=False), 1, pdf._Numerador())
+    texto = " ".join(str(item) for item in composicao.itens)
+    assert "Antes da pontuação, a ordem observa os grupos de prioridade" in texto
