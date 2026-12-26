@@ -19,7 +19,6 @@ chamada para esta vaga".
 
 from django.utils import timezone
 
-from processo_seletivo.convocacao.application.dependentes import chamadas_dependentes
 from processo_seletivo.ocupacao.domain import destinacao as conta
 from processo_seletivo.ocupacao.domain import nomes
 
@@ -202,19 +201,25 @@ class Composicao:
                 if sem_inscrito
                 else None
             )
-            self._do_sorteio[chave] = {
-                "semInscrito": sem_inscrito,
-                "eliminadas": eliminadas_antes_do_sorteio(
+            eliminadas = (
+                eliminadas_antes_do_sorteio(
                     edital=edital, conteudo=conteudo, perfil_id=perfil_id, marco_id=marco_id
                 )
                 if sem_inscrito
-                else {},
+                else {}
+            )
+            fora = [i for etapas in eliminadas.values() for ids in etapas.values() for i in ids]
+            self._do_sorteio[chave] = {
+                "semInscrito": sem_inscrito,
+                "eliminadas": eliminadas,
                 "relacaoDaAmpla": str(ampla.id) if ampla is not None else None,
                 # **A terceira prova, pela relação congelada, e não pelas inscrições de hoje**: é a
                 # relação que fixou o universo do sorteio, e é ela a relação definitiva pertinente.
+                # Quem foi retirado da reserva está nela, e não declara mais a lista.
                 "declaradasNaAmpla": {
                     str(modalidade)
                     for modalidade in ParticipanteHabilitado.objects.filter(relacao=ampla)
+                    .exclude(inscricao_id__in=fora)
                     .values_list("inscricao__modality_id", flat=True)
                     .distinct()
                     if modalidade
@@ -504,6 +509,13 @@ SALDO_SEM_APURACAO = (
     "O GPS ainda não leva esta vaga à ampla concorrência: a reversão da quantidade não preenchida "
     "é aplicada pela apuração, e a lista em que ninguém concorre não tem apuração."
 )
+
+
+def chamadas_dependentes(**pergunta):
+    """O *callable* que os desfazimentos recebem: a conta é da condução (`dependentes.py`)."""
+    from processo_seletivo.convocacao.application import dependentes
+
+    return dependentes.chamadas_dependentes(**pergunta)
 
 
 def anotar_recortes(*, edital, perfil_id, marco_id, recortes, at=None):

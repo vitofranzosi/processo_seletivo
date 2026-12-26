@@ -374,7 +374,7 @@ def test_por_saldo_a_lista_sem_ninguem_diz_que_nao_ha_ato(
 def eliminados(gestor, api_client, manager_headers, process_payload):
     """A Etapa de habilitação antes do sorteio eliminou o único inscrito da PPI."""
 
-    def montar(prefixo, *, reversao=nomes.REVERSAO_POR_ESGOTAMENTO, faltando_consolidar=False):
+    def montar(prefixo, *, faltando_consolidar=False, consequencia="ELIMINADA"):
         from django.utils import timezone
 
         from processo_seletivo.comissoes.domain.funcoes import Funcao
@@ -384,7 +384,7 @@ def eliminados(gestor, api_client, manager_headers, process_payload):
         from tests.fixtures.comissao import constituir, inscrever
         from tests.fixtures.publicacao import publish_original
 
-        draft = rascunho_sorteado_com_quadro(reversao=reversao)
+        draft = rascunho_sorteado_com_quadro(reversao=nomes.REVERSAO_POR_ESGOTAMENTO)
         marco = next(p for p in draft["profiles"] if str(p["id"]) == PROFILE_ID)[
             "classificationMilestones"
         ][0]
@@ -403,9 +403,7 @@ def eliminados(gestor, api_client, manager_headers, process_payload):
                 versao=versao,
                 etapa_id=etapa,
                 origem=ResultadoEtapa.Origem.OCORRENCIA,
-                consequencia=ResultadoEtapa.Consequencia.HABILITADA
-                if indice
-                else ResultadoEtapa.Consequencia.ELIMINADA,
+                consequencia="HABILITADA" if indice else consequencia,
                 motivo="Documentação da cota",
                 consolidado_em=timezone.now(),
                 consolidado_por="teste",
@@ -444,6 +442,13 @@ def test_eliminados_todos_antes_do_sorteio_a_vaga_se_destina(eliminados, client,
     centro = client.get(reverse("interface:pagina-anterior", args=[edital.id])).content.decode()
     assert "Destinar à ampla concorrência" in centro
     assert "nenhuma inscrição nesta lista" not in centro
+
+
+def test_retirada_da_reserva_a_vaga_se_destina_do_mesmo_jeito(eliminados):
+    """164: a pessoa continua na ampla, e já não concorre pela lista."""
+    edital, _, _ = eliminados("sorteio-155-retirada", consequencia="RETIRADA_DA_RESERVA")
+
+    assert previa_da_destinacao(**_recorte(edital), fatos_externos=Composicao())["recusa"] is None
 
 
 def test_com_o_prazo_da_eliminacao_aberto_a_vaga_espera(eliminados, client, settings):

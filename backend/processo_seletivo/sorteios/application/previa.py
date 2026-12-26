@@ -471,8 +471,11 @@ __all__ = ["eliminadas_antes_do_sorteio", "recortes_do_marco", "recortes_sem_ins
 
 
 def eliminadas_antes_do_sorteio(*, edital, conteudo, perfil_id, marco_id):
-    """`{lista: {etapa: {inscrição}}}` das listas cujos inscritos foram **todos** eliminados até a
-    Etapa de habilitação do sorteio (155). Vazio, sem consulta, no sorteio que não a declara.
+    """`{lista: {etapa: {inscrição}}}` das listas que perderam **todos** os inscritos até a Etapa de
+    habilitação do sorteio (155). Vazio, sem consulta, no sorteio que não a declara.
+
+    Eliminados, ou retirados da reserva (164): o retirado continua na ampla, e já não concorre por
+    esta lista.
 
     A Etapa vai junto porque é contra ela que o recurso corre: enquanto o prazo está aberto, a lista
     ainda pode voltar a ter quem concorra.
@@ -491,7 +494,10 @@ def eliminadas_antes_do_sorteio(*, edital, conteudo, perfil_id, marco_id):
         ResultadoEtapa.vigentes.filter(
             edital=edital,
             etapa_id__in=ate_ela,
-            consequencia=ResultadoEtapa.Consequencia.ELIMINADA,
+            consequencia__in=(
+                ResultadoEtapa.Consequencia.ELIMINADA,
+                ResultadoEtapa.Consequencia.RETIRADA_DA_RESERVA,
+            ),
             inscricao__profile_id=perfil_id,
         ).values_list("inscricao_id", "etapa_id")
     )
