@@ -111,6 +111,17 @@ def test_arquivo_fora_da_lista_e_inexistente(client, seletor_ligado, caminho):
 
 
 @pytest.mark.django_db
+def test_sem_a_pasta_o_manual_nao_existe_e_nao_e_erro(
+    client, seletor_ligado, monkeypatch, tmp_path
+):
+    """225, `FR-12702`: a implantação que não levou `docs/visao-sistema`."""
+    monkeypatch.setattr(documentacao, "PASTA", tmp_path / "ausente")
+    identificar(client, "gustavo.gestor", ["gestor"])
+
+    assert client.get(INICIO).status_code == 404
+
+
+@pytest.mark.django_db
 def test_o_manual_nao_aceita_outro_metodo(client, seletor_ligado):
     identificar(client, "gustavo.gestor", ["gestor"])
 

@@ -155,6 +155,9 @@ class Contexto:
     #: A suspensão das inscrições aberta no instante (194, FR-9653): a régua do período a exige, e
     #: o Assistente não diz "abertas" com o recebimento parado.
     suspensao: Suspensao | None = None
+    #: Os Eventos de publicação cujo ato ainda não saiu (225, FR-12751): a data deles chegou, e
+    #: dizê-los "em andamento" afirmaria um resultado que ninguém publicou.
+    sem_ato: frozenset = frozenset()
     canal_institucional: str = ""
     #: O endereço da página pública da seleção, para os links de conferência (`FR-1438`).
     pagina_publica: str = ""

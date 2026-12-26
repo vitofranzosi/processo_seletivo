@@ -152,7 +152,7 @@ def _p02(contexto, parametros, pergunta, canal):
     periodo = periodo_de_inscricoes(
         contexto.conteudo, contexto.instante, suspensao=contexto.suspensao
     )
-    em_andamento, por_vir, suspensos = [], [], []
+    em_andamento, aguardando, por_vir, suspensos = [], [], [], []
     for evento, _inicio, _fim, fase in pendentes:
         rascunho.referencias.extend(_com_links(_cartoes_do_evento(evento), links))
         # Sem o ponto final da descrição: dentro da frase, "“…dia.”." punha ponto duplo.
@@ -160,6 +160,9 @@ def _p02(contexto, parametros, pergunta, canal):
         # O período suspenso não está "em andamento" (194, FR-9653).
         if periodo.estado == SUSPENSO and evento.get("isRegistrationPeriod") is True:
             suspensos.append(nome)
+            continue
+        if fase == "EM_ANDAMENTO" and str(evento.get("id")) in contexto.sem_ato:
+            aguardando.append(nome)
             continue
         (em_andamento if fase == "EM_ANDAMENTO" else por_vir).append(nome)
     if contexto.desfecho is not None and contexto.desfecho.do_edital:
@@ -183,6 +186,8 @@ def _p02(contexto, parametros, pergunta, canal):
             )
         if em_andamento:
             partes.append(f"Em andamento: {', '.join(em_andamento)}.")
+        if aguardando:
+            partes.append(f"Aguardando publicação: {', '.join(aguardando)}.")
         if por_vir:
             partes.append(f"Por vir: {', '.join(por_vir)}.")
         rascunho.explicacao = " ".join(partes) + " As datas estão abaixo, na ordem do cronograma."
@@ -1074,7 +1079,7 @@ def documento_de_origem_incompleto(contexto) -> str:
         for ato in faltantes
     )
     return (
-        "O documento que a página pública oferece como Edital completo é o do ato publicado em "
+        "O documento do Edital no alto da página pública é o do ato publicado em "
         f"{leitura.instante_legivel(fonte.publicado_em)}, e não contém {datas}."
     )
 

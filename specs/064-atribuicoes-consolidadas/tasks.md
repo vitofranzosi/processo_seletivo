@@ -129,7 +129,8 @@ documentos guardados.
 - [X] T031 Lint em **dois** passos: `cd backend && uv run ruff check . && uv run ruff format --check .`; e `make check`
 - [X] T032 Suíte completa: `cd backend && make test-pg DB_NAME=test_ps_064`, **sem editar arquivo durante a execução**; total, pulados e diferenças contra a medição de T002 em `verificacao.md`. Antes, confirmar que nenhuma outra suíte usa o mesmo banco
 - [X] T033 Quickstart §2 pela interface (`INTERFACE_SELETOR_IDENTIDADE=true`, prévia de um Edital com dois Perfis de mesmo texto e um próprio), com captura em `verificacao.md`
-- [ ] T034 **Depois do merge da `063`** (PR #263): atualizar a branch com a `main`, resolver a linha do `README.md` pondo a `064` depois da `063`, medir de novo o teto de `FR-`/`SC-` em todas as worktrees e confirmar que `FR-1186` e `SC-457` continuam livres; rodar `tests/test_citacoes_de_requisito.py` e `tests/test_readme_acompanha_o_codigo.py`
+- [x] T034 **Depois do merge da `063`** (PR #263): atualizar a branch com a `main`, resolver a linha do `README.md` pondo a `064` depois da `063`, medir de novo o teto de `FR-`/`SC-` em todas as worktrees e confirmar que `FR-1186` e `SC-457` continuam livres; rodar `tests/test_citacoes_de_requisito.py` e `tests/test_readme_acompanha_o_codigo.py`
+  *(26/12/2026, `225`: a `063` e a `064` estão na `main`, na ordem, e os dois guardiões passam.)*
 
 ---
 

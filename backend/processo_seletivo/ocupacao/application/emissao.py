@@ -250,7 +250,7 @@ def _apurar(*, actor, edital, perfil, marco, lista, motivo, now, movimento_admit
         else set()
     )
     try:
-        publicadas, efetivas, ocupadas = calculo.apurar(
+        publicadas, efetivas, contadas = calculo.contar(
             publicadas=_quantidade(linha),
             progrediram_em_ordem=progrediram,
             habilitadas=habilitadas,
@@ -271,6 +271,11 @@ def _apurar(*, actor, edital, perfil, marco, lista, motivo, now, movimento_admit
             "determinar quem é titular sem o desempate julgado.",
             409,
         ) from erro
+
+    # **O que passa das vagas é gravado, e não escondido pelo teto** (212, FR-11613). As ocupadas
+    # param nas efetivas, que é o que a constraint admite; as pessoas a mais vão ao universo.
+    ocupadas = min(contadas, max(efetivas, 0))
+    alem = contadas - ocupadas
 
     # **A cessão é calculada antes de a apuração existir, e o id do movimento nasce aqui.**
     # É o que permite a apuração citar o próprio movimento em `movimentosLidos` e nascer com a
@@ -304,6 +309,15 @@ def _apurar(*, actor, edital, perfil, marco, lista, motivo, now, movimento_admit
         # **Nada é gravado**: a apuração que moveria vaga não nasce por este caminho. Quem a pediu
         # sem movimento recebe `None`, e a emissão com o movimento continua sendo o ato da tela.
         return None, None
+    if cede:
+        _recusar_cessao_antes_da_verificacao(
+            edital=edital,
+            perfil=perfil,
+            marco=marco,
+            lista=lista,
+            faixa=progrediram,
+            conteudo=versao.content,
+        )
     identidade_do_movimento = uuid4() if cede else None
     if cede:
         efetivas -= cede
@@ -351,6 +365,7 @@ def _apurar(*, actor, edital, perfil, marco, lista, motivo, now, movimento_admit
                 else {}
             ),
             "naoPreenchidasLidas": [str(n.id) for n in nao_preenchidas_lidas],
+            **({"alemDasVagas": alem} if alem else {}),
         },
         emitida_por=str(getattr(actor, "subject", actor)),
         emitida_em=now,
@@ -371,6 +386,39 @@ def _apurar(*, actor, edital, perfil, marco, lista, motivo, now, movimento_admit
         else None
     )
     return apuracao, movimento
+
+
+def _recusar_cessao_antes_da_verificacao(*, edital, perfil, marco, lista, faixa, conteudo):
+    """A vaga reservada não vai à ampla enquanto alguém da lista espera a verificação (FR-12768).
+
+    A cessão não tem volta, e quem a verificação ainda não ouviu não é vaga não preenchida: a conta
+    a veria vazia só porque a comissão ainda não chegou lá. Fora disso a reversão é a declarada.
+    """
+    from processo_seletivo.resultados.application.prontidao import esperam_na_lista
+
+    esperam = len(
+        esperam_na_lista(
+            edital=edital,
+            conteudo=conteudo,
+            perfil_id=perfil,
+            marco_id=marco,
+            lista_id=lista,
+            faixa=faixa,
+        )
+    )
+    if esperam:
+        quem = (
+            "1 inscrição desta lista ainda espera"
+            if esperam == 1
+            else f"{esperam} inscrições desta lista ainda esperam"
+        )
+        raise DomainError(
+            nomes.CESSAO_ANTES_DA_VERIFICACAO,
+            f"{quem} a verificação. Apurar agora passaria vaga reservada para a ampla "
+            "concorrência. Registre primeiro o resultado que falta, ou a ausência, na Etapa de "
+            "verificação ou antes dela.",
+            409,
+        )
 
 
 def conferir_limite(*, efetivas, ocupadas, nao_preenchidas):
@@ -436,6 +484,11 @@ def _razao(apuracao, movimento=None):
         f"{apuracao.efetivas} efetivas, {apuracao.ocupadas} ocupadas, "
         f"{apuracao.faltando} a ocupar, sobre a ordem {apuracao.ato_id}."
         + (
+            f" {apuracao.alem_das_vagas} pessoa(s) além das vagas."
+            if apuracao.alem_das_vagas
+            else ""
+        )
+        + (
             f" Motivo da sucessão: {apuracao.motivo_da_sucessao}"
             if apuracao.motivo_da_sucessao
             else ""
@@ -455,6 +508,7 @@ def _declarado(apuracao, movimento=None):
         "efetivas": apuracao.efetivas,
         "ocupadas": apuracao.ocupadas,
         "faltando": apuracao.faltando,
+        "alemDasVagas": apuracao.alem_das_vagas,
         "universo": apuracao.universo,
         "reverteu": movimento.quantidade if movimento is not None else 0,
     }

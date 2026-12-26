@@ -446,8 +446,9 @@ def frase_do_prazo_decorrido(vencimento):
 
 def frase_do_atendimento(canal):
     canal = (canal or "").strip()
-    sufixo = f": {canal}" if canal else ""
-    return f"Se você enviou algo que não aparece aqui, fale com o atendimento{sufixo}."
+    if not canal:
+        return ""  # "fale com o atendimento", sem dizer qual, não ajuda (156, FR-6416).
+    return f"Se você enviou algo que não aparece aqui, fale com o atendimento: {canal}."
 
 
 # --- O Requerimento -----------------------------------------------------------------------------
@@ -1159,7 +1160,7 @@ def _encerrada_pelo_prazo(base, vencimento, estado_req, canal):
     fechamento = (
         frase_do_prazo_decorrido(vencimento),
         f"Não é mais possível enviar {_o_que_nao_se_envia(estado_req)} pelo portal.",
-        frase_do_atendimento(canal),
+        *filter(None, [frase_do_atendimento(canal)]),
     )
     sem_envio = _sem_envio(base, estado_req, "Até o prazo")
     return {
@@ -1180,7 +1181,7 @@ def _encerrada_pelo_processo(base, estado_req, estado_final_do_processo, canal):
     fechamento = (
         f"Este Processo Seletivo foi {participio}, e não é mais possível enviar "
         f"{_o_que_nao_se_envia(estado_req)} pelo portal.",
-        frase_do_atendimento(canal),
+        *filter(None, [frase_do_atendimento(canal)]),
     )
     sem_envio = _sem_envio(base, estado_req, "Até o encerramento do Processo")
     return {

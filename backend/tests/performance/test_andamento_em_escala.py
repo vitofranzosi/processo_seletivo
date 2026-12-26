@@ -22,7 +22,8 @@ pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.performance]
 #: Medidos em 06/11/2026 (R-011): 46 e 57 consultas, com a folga de ~20% (tetos 55 e 70); depois
 #: da `160`, 44 e 56. **Em 21/12/2026 a `main` (`2ba04624`) media 55 e 67**: 11 a mais em cada
 #: certame, sem que nenhuma feature registrasse o acréscimo, e o sorteio já no teto. A origem dessa
-#: deriva **não foi investigada** (A-2 de `doc/achado-comissao-suspensa-e-deriva-do-orcamento.md`).
+#: deriva foi medida em 26/12 (A-2 de `doc/achado-comissao-suspensa-e-deriva-do-orcamento.md`): são
+#: leituras novas de features novas, e não repetição.
 #: Sobre ela, o bloco "Quem faz o quê" da `161` acrescenta 5 e 6 consultas a quem vê a matriz, fixas
 #: (FR-6923 da `161`, com teste próprio). Medido 60 e 73 com o bloco; os tetos são essa medição
 #: com a folga de ~20%. **O cartão "Precisa fazer outra coisa?" da `198`** acrescenta 2 e 2: a
@@ -36,6 +37,8 @@ TETO_DA_PONTUACAO = 90
 #: relia a versão vigente (item 9 da revisão do B1): 199 consultas num Perfil de três listas. Desde
 #: a `160` (R-009) a versão é lida uma vez por requisição, e o detalhe mede 152 — o teto baixou de
 #: 240 para o medido com ~20% de folga. O sorteio e a pontuação mediram 44 e 56, dentro dos tetos.
+#: **Em 26/12/2026 mede 185, no teto**: 17 das consultas são a apuração vigente lida de novo no
+#: mesmo recorte, e o achado A-2 diz onde se evita. Estourou? Comece por ela, e não pelo número.
 TETO_DA_CONVOCACAO = 185
 
 

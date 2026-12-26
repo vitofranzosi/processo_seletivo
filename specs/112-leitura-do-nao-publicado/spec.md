@@ -4,8 +4,13 @@
 
 **Created**: 2026-11-01
 
-**Status**: Especificada e planejada em 01/11/2026 sobre a `main` em `32097602`. **Não
-implementada.** Aguarda a revisão do usuário e as respostas da §Pendências de produto.
+**Status**: **Implementada em 26/12/2026**, com as P-1 a P-4 aprovadas pelo usuário no mesmo dia. O
+inventário das rotas foi refeito sobre o código da implementação, e a porta virou um middleware
+(`D-009`). Falta a sessão de homologação com o usuário (SC-1066).
+
+**Status anterior** (até 26/12/2026): Especificada e planejada em 01/11/2026 sobre a `main` em
+`32097602`. **Não implementada.** Aguarda a revisão do usuário e as respostas da §Pendências de
+produto.
 
 **Input**: a pendência P-2 da `111` (Kit de Divulgação), encaminhada pelo usuário em 01/11/2026 a
 spec própria, separada daquela: *definir quem pode ler conteúdo não publicado na gestão, com a
@@ -267,7 +272,8 @@ Edital em elaboração de outro Processo da unidade.
   o inventário da `033` registrou como deliberada.
 - **FR-3518**: A quem tem a existência e não tem o conteúdo, toda rota de conteúdo DEVE responder a
   recusa explicada da `033` — pelo ponto único, nomeando a capacidade que falta e a quem pedi-la, na
-  formulação canônica da FR-486 da `033`.
+  formulação canônica da FR-486 da `033`. *Emenda de 26/12/2026*: também as rotas que só tratam do
+  publicado, que antes respondiam a essa pessoa o 409 de cada uma.
 - **FR-3519**: Cada `raise Http404` novo ou reclassificado DEVE entrar no inventário das negativas da
   `033`, com a classe "recusa de autorização — existência de ato não publicado", e o detector de
   `tests/test_gramatica_das_portas.py` DEVE continuar verde.
@@ -285,6 +291,11 @@ Edital em elaboração de outro Processo da unidade.
   concessão a papel fora da lista da FR-3502.
 
 ### Testes
+
+> **Emenda de 26/12/2026 às FR-3524 e FR-3525** (`D-009`): a matriz é uma **varredura** das rotas que
+> o Django resolve, e não uma tabela de rotas; e a rota nova com identificador de Edital **nasce
+> fechada** a quem não lê o conteúdo, em vez de reprovar por falta de linha no inventário. A redação
+> original segue abaixo.
 
 - **FR-3524**: Uma matriz rota × ator DEVE exercitar, por URL direta, toda rota do inventário desta
   spec contra: integrante sem vínculo, integrante com vínculo de comissão, presidência, auditor,
@@ -354,6 +365,8 @@ Quem acumula papéis recebe a união. A identidade de outra unidade não alcanç
 
 Nenhuma bloqueia o início do planejamento. **Todas bloqueiam o merge**, porque mudam o que cada papel
 vê. Cada uma tem o comportamento que esta spec adota enquanto não for respondida.
+
+> **Aprovado pelo usuário em 26/12/2026**: as perguntas P-1 a P-4 seguem a recomendação escrita ao lado de cada uma.
 
 | # | Pergunta | Comportamento enquanto não respondida |
 |---|---|---|

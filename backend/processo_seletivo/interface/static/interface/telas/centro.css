@@ -444,8 +444,11 @@
   display: block;
 }
 
+/* O mínimo evita a frase de uma palavra por linha no celular; a tabela já rola na moldura dela (P-3
+   da `175`). */
 .cc-tabela-da-fase .cc-razao {
   display: block;
+  min-width: 9rem;
 }
 
 .cc-passos-explicados dt {
@@ -656,9 +659,9 @@
   margin: 0;
 }
 
-/* "Precisa fazer outra coisa?" (198, R-011, UX-1701): logo abaixo de "O que fazer agora", na mesma
-   coluna, para que a grade continue com duas e o estreito empilhe na ordem de leitura. */
-.cc-coluna-agora {
+/* "Precisa fazer outra coisa?" (198; 225, FR-12760): abaixo do detalhe da fase, na mesma coluna, que
+   é a que sobrava em branco. A grade continua com duas, e o estreito empilha na ordem do HTML. */
+.cc-coluna-da-fase {
   display: grid;
   gap: 1rem;
   min-width: 0;
@@ -666,7 +669,8 @@
 
 /* A margem do cartão da folha comum somava-se ao espaço da grade, e os dois cartões da coluna
    ficavam mais distantes entre si que das outras colunas. */
-.cc-coluna-agora > .cartao {
+.cc-grade > .cartao,
+.cc-coluna-da-fase > .cartao {
   margin: 0;
 }
 

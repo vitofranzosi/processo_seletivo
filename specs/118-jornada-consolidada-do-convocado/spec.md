@@ -4,8 +4,8 @@
 
 **Created**: 2026-11-04 · **Revista**: 2026-11-04, com a revisão do PR #376
 
-**Status**: Draft, **só documental**. Nenhum código, migration, rota ou tela foi alterado. As
-decisões têm três origens:
+**Status**: Implementada e mergeada em 04/11/2026 (#384), com `rastreabilidade.md` e `verificacao.md`. *Corrigido em
+26/12/2026: a linha dizia "Draft, só documental", que era o estado da especificação (#376).* As decisões têm três origens:
 
 - **Do usuário, em 04/11/2026, sobre o diagnóstico do PR vitofranzosi/processo_seletivo#375:**
   D-001 a D-006. Não se reabrem.

@@ -33,7 +33,7 @@ lê é a verificação (`exportar.py`), sobre este mesmo conjunto.
 from dataclasses import dataclass, field
 
 from processo_seletivo.convocacao.application import documentos as documentos_da_convocacao
-from processo_seletivo.convocacao.application.selectors import desfecho_de
+from processo_seletivo.convocacao.application.selectors import a_que_vale, desfecho_de
 from processo_seletivo.convocacao.domain import nomes as nomes_da_convocacao
 from processo_seletivo.convocacao.models import (
     ConferenciaDeDocumento,
@@ -143,30 +143,24 @@ def tamanho_legivel(tamanho):
     return f"{tamanho / (1024 * 1024):.1f} MB".replace(".", ",")
 
 
-def _chamadas_mais_recentes(convocacoes):
-    """`{inscricao_id: (raiz, vigente)}` da chamada mais recente de cada inscrição.
+def _chamadas_que_valem(convocacoes):
+    """`{inscricao_id: (raiz, vigente)}` da chamada que vale de cada inscrição.
 
     A raiz é a convocação que não corrige outra; a vigente, a que ninguém sucedeu na cadeia dela.
-    Tudo em memória, sobre a leitura única do Edital.
+    Qual das chamadas vale é a pergunta de `selectors.a_que_vale`, a mesma do portal (212). Tudo em
+    memória, sobre a leitura única do Edital.
     """
     sucessora = {c.convocacao_anterior_id: c for c in convocacoes if c.convocacao_anterior_id}
-    raizes = {}
-    for convocacao in convocacoes:
-        if convocacao.convocacao_anterior_id is not None:
-            continue
-        atual = raizes.get(convocacao.inscricao_id)
-        if atual is None or (convocacao.criado_em, str(convocacao.id)) > (
-            atual.criado_em,
-            str(atual.id),
-        ):
-            raizes[convocacao.inscricao_id] = convocacao
-    resultado = {}
-    for inscricao_id, raiz in raizes.items():
+    raizes = [c for c in convocacoes if c.convocacao_anterior_id is None]
+    raiz_de, da_pessoa = {}, {}
+    for raiz in sorted(raizes, key=lambda c: (c.criado_em, str(c.id)), reverse=True):
         vigente = raiz
         while vigente.id in sucessora:
             vigente = sucessora[vigente.id]
-        resultado[inscricao_id] = (raiz, vigente)
-    return resultado
+        raiz_de[vigente.id] = raiz
+        da_pessoa.setdefault(raiz.inscricao_id, []).append(vigente)
+    valem = {inscricao: a_que_vale(delas) for inscricao, delas in da_pessoa.items()}
+    return {inscricao: (raiz_de[vale.id], vale) for inscricao, vale in valem.items()}
 
 
 def _instante_do_envio(fonte):
@@ -371,7 +365,7 @@ def aptos(
     convocacoes = Convocacao.objects.filter(edital=edital).prefetch_related("desfechos")
     if inscricoes is not None:
         convocacoes = convocacoes.filter(inscricao_id__in=list(inscricoes))
-    chamadas = _chamadas_mais_recentes(list(convocacoes))
+    chamadas = _chamadas_que_valem(list(convocacoes))
     cobertos = {str(perfil) for perfil in perfis} if perfis else None
     candidatos = {}
     for inscricao_id, (raiz, vigente) in chamadas.items():

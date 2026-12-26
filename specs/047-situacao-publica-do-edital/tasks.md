@@ -228,10 +228,11 @@ O que a US2 e a US3 leem. Nenhum comportamento muda nesta fase.
   - uma linha para cada identificador em negrito do cabeçalho *Faixa de identificadores*;
   - as decisões `D-001` a `D-007` com onde se verificam.
 - [X] T035 Percorrer os sete percursos do `quickstart.md` pelo navegador, com `PORTAL`/`INTERFACE` locais em `localhost`, e registrar o resultado e as capturas em `rastreabilidade.md`: o percurso 1 contra o "antes" da T002. **Use preset desktop para agir** (viewport emulado desalinha cliques).
-- [ ] T036 Em `doc/auditoria-de-consolidacao-2026-09-26.md`:
+- [x] T036 Em `doc/auditoria-de-consolidacao-2026-09-26.md`:
   - marcar o RC-48 como resolvido pela 047;
   - registrar a parte do portal do RC-80;
   - registrar os dois achados que esta investigação acrescentou (Edital cancelado *"Aberta"* e resultado sucedido sem caminho público), com o PR.
+  *(26/12/2026, `225`: a auditoria registra o RC-48, o RC-80, o RC-116 e o RC-117 como fechados pela `047`, com o #193.)*
 
   Em PR **separado** de documentação, como os #182, #184 e #186 fizeram.
 - [X] T037 `cd backend && make lint check test-pg DB_NAME=<banco-da-worktree>`: `ruff check` **e** `ruff format --check`. Comparar a contagem com a do "antes" da T002, e explicar a diferença caso a caso em `antes-da-047.md`.

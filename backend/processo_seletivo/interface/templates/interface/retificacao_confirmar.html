@@ -33,7 +33,7 @@ existir. O que ela faz é dizer, no lugar onde quem pode agir já está: a tela 
 exatamente onde a linha se acrescenta.
 {% endcomment %}
 {% for item in advertencias %}
-<p class="aviso" role="status"><strong>Atenção:</strong> {{ item.message }}</p>
+<p class="aviso" role="status"><strong>Atenção:</strong> {{ item }}</p>
 {% endfor %}
 {% comment %} As que já valiam no Edital vigente, recolhidas (104, FR-2825): continuam ditas — são
    verdadeiras —, mas não antes do que este ato muda. **Com a mesma severidade**, e não como nota:
@@ -43,7 +43,7 @@ exatamente onde a linha se acrescenta.
 <details class="avisos-anteriores">
   <summary>Avisos que já valiam no Edital vigente ({{ advertencias_anteriores|length }})</summary>
   {% for item in advertencias_anteriores %}
-  <p class="aviso"><strong>Atenção:</strong> {{ item.message }}</p>
+  <p class="aviso"><strong>Atenção:</strong> {{ item }}</p>
   {% endfor %}
 </details>
 {% endif %}
@@ -56,6 +56,7 @@ ler as alterações. É a mesma lista do detalhe (`_alteracoes_legiveis`), e nã
 {% if ato.chave == 'homologar' or ato.chave == 'devolver' %}
 <section aria-labelledby="altera-titulo" class="cartao">
   <h2 id="altera-titulo">O que esta Retificação altera ({{ alteracoes|length }})</h2>
+  <p class="nota">«Antes» é a versão-base desta Retificação: {% include "interface/_versao_base.html" %}.</p>
   <div class="tabela-rolavel">
   <table>
     <thead><tr><th scope="col">Onde</th><th scope="col">Antes</th><th scope="col">Depois</th></tr></thead>
@@ -86,6 +87,7 @@ ler as alterações. É a mesma lista do detalhe (`_alteracoes_legiveis`), e nã
 {% if ato.chave == 'publicar' %}
 <section aria-labelledby="mudancas-titulo" class="cartao">
   <h2 id="mudancas-titulo">Conteúdo que passará a vigorar</h2>
+  <p class="nota">«Antes» é a versão-base desta Retificação: {% include "interface/_versao_base.html" %}.</p>
   {% comment %}
   A coluna diz **onde** e **qual campo**, em português, como a tela de composição já dizia — e o
   caminho normativo fica em segundo plano, para quem audita. Esta é a tela em que se assina o ato

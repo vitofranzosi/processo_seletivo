@@ -37,7 +37,7 @@ ficou anos sem efeito nenhum.
 novo. Não é redundância — a segunda passada é a que concede privilégio sobre as tabelas que as
 migrations acabaram de criar. O comando informa quantas protegeu, no formato `N de M`; se o
 primeiro número vier `0`, a segunda passada não rodou. O `M` cresce a cada tabela append-only nova
-— eram 18, depois 34, depois 40 com os avisos da `066`, eram **41** com as vagas acrescidas da `097`, eram **44** com a identidade institucional da `106`, eram **46** com a suspensão de pessoa da `107`, eram **49** com os documentos da convocação da `115`, eram **53** com a entrega documental à formalização da `117`, eram **55** com a publicação das inscrições da `148`, eram **58** com a publicação de convocados da `149`, eram **59** com a vaga não preenchida da `155`, eram **61** com os pareceres da deliberação e a exposição ao parecer da `165`, eram **65** com o vídeo, a abertura, o encaminhamento e a eliminação da verificação por vídeo da `166`, eram **66** com os atos de habilitação do assistente da `170`, eram **69** com o ato, o horário publicado e o documento da agenda da `167`, eram **78** com os nove atos append-only da coincidência de CPF da `182`, eram **81** com a sequência de convocação, a história externa e a chamada externa da `184`, eram **83** com a publicação do resultado da Etapa e os desfechos publicados da `185`, eram **85** com o início e as prorrogações da validade do processo seletivo da `187`, eram **86** com o cancelamento da inscrição da `190`, eram **87** com os comunicados do Edital da `192`, eram **89** com a suspensão e a retomada das inscrições da `194`, eram **91** com a renúncia à vaga e a decisão que a torna sem efeito da `208`, eram **97** com as seis da integração com o ifes-ads da `210`, são **98** com a orientação de atendimento da `214` — e é por isso que a armadilha é o zero,
+— eram 18, depois 34, depois 40 com os avisos da `066`, eram **41** com as vagas acrescidas da `097`, eram **44** com a identidade institucional da `106`, eram **46** com a suspensão de pessoa da `107`, eram **49** com os documentos da convocação da `115`, eram **53** com a entrega documental à formalização da `117`, eram **55** com a publicação das inscrições da `148`, eram **58** com a publicação de convocados da `149`, eram **59** com a vaga não preenchida da `155`, eram **61** com os pareceres da deliberação e a exposição ao parecer da `165`, eram **65** com o vídeo, a abertura, o encaminhamento e a eliminação da verificação por vídeo da `166`, eram **66** com os atos de habilitação do assistente da `170`, eram **69** com o ato, o horário publicado e o documento da agenda da `167`, eram **78** com os nove atos append-only da coincidência de CPF da `182`, eram **81** com a sequência de convocação, a história externa e a chamada externa da `184`, eram **83** com a publicação do resultado da Etapa e os desfechos publicados da `185`, eram **85** com o início e as prorrogações da validade do processo seletivo da `187`, eram **86** com o cancelamento da inscrição da `190`, eram **87** com os comunicados do Edital da `192`, eram **89** com a suspensão e a retomada das inscrições da `194`, eram **91** com a renúncia à vaga e a decisão que a torna sem efeito da `208`, eram **97** com as seis da integração com o ifes-ads da `210`, eram **98** com a orientação de atendimento da `214`, são **99** com a revisão do não atendimento da `212` — e é por isso que a armadilha é o zero,
 e não o total.
 
 **Depois dos três, o `make preparar` semeia as Unidades** de
@@ -213,7 +213,21 @@ por padrão em todo ambiente** desde 15/11, por decisão do usuário
 ([doc/decisao-avisos-ligados-por-padrao-2026-11-15.md](doc/decisao-avisos-ligados-por-padrao-2026-11-15.md));
 antes, produção a herdava desligada à espera da validação de LGPD. Ela vale para todas as origens —
 resultado, chamada, pendência, agenda e, desde a `214`, a convocação publicada, que avisa sozinha cada convocado —, e quem precisa desligá-la num ambiente sem correio pronto
-põe `AVISOS_AOS_CANDIDATOS=false`.
+põe `AVISOS_AOS_CANDIDATOS=false`. **O e-mail do resultado da convocação (156, 225) tem chave própria**,
+`AVISOS_DE_DESFECHO`, que só vale com a geral ligada: ligada em desenvolvimento e teste, desligada em
+produção à espera das pendências institucionais da `156`. **O destinatário de um aviso pode não ser um
+candidato** (179, 225): no da programação de quem avalia, `DestinatarioDoAviso.inscricao` é nulo e vem o
+`membro`; leitor novo que não filtre a origem precisa tratar os dois. **O lembrete da convocação (213) é o
+único e-mail sem gesto humano**: o próprio `despachar_avisos` o gera, às 9h do segundo dia antes do
+vencimento. O link dos e-mails sem requisição sai do primeiro nome **público** de `DJANGO_ALLOWED_HOSTS`, e
+produção recusa subir com os avisos ligados e nenhum nome público.
+
+**Rota nova da gestão com `edital_id`, `processo_id` ou `retificacao_id` nasce fechada a quem não lê o não
+publicado (112).** Quem decide é um middleware, `interface/porta_do_nao_publicado.py`, antes da view: sem
+`rascunho:ler`, o Edital nunca publicado responde 404, igual ao inexistente. Para a comissão ou o auditor
+abrirem a rota antes da publicação, o nome dela entra em `BASTA_A_EXISTENCIA`. A porta só lê o caminho: rota
+que receba o Edital por query ou formulário chama `exigir_a_leitura` por si. Teste que abre rascunho com
+auditor, julgador ou ninguém recebe 403 ou 404: troque a identidade, não a regra.
 
 **Os comunicados do Edital (192) e a suspensão e a retomada das inscrições (194) estão ligados em
 todo ambiente, produção inclusive, desde a liberação de 17/12/2026.** As chaves
@@ -260,7 +274,7 @@ reinício. Ligada sem URL, segredo ou marco, produção recusa subir. Em desenvo
 assinatura e a janela do ifes-ads (`servidor.py`).
 
 **O diagnóstico do ambiente (222) também é um app que ninguém importa, e toda rotina agendada passa a
-ter de dizer que rodou.** `diagnostico` lê as outras apps e roda vinte e seis verificações só de
+ter de dizer que rodou.** `diagnostico` lê as outras apps e roda vinte e sete verificações só de
 leitura, consolidadas num veredito e em oito capacidades do GPS; quem as chama é
 `manage.py diagnosticar_ambiente [--completo] [--json]`, e o monitor externo lê só o veredito em
 `/diagnostico`. Quatro armadilhas: **comando de rotina novo que não chama `diagnostico.rotinas.registrar`
@@ -425,7 +439,9 @@ custa.
 `editais/referencia/catalogo.py` traz os seis da primeira leva (1, 2, 3, 4, 6 e 8 do estudo de 16/12;
 o 5 e o 7 ficaram fora pelos grupos de prioridade da Portaria CAPES nº 309/2024, com o motivo no
 registro). O 8, do bolsista, está na versão 2 desde a `209`: a 1 trazia o marco sem resposta sobre o
-recurso, e o derivado dela não publica mais. **Desde a `217`, os seis têm versão que declara onde se publica e como se
+recurso, e o derivado dela não publica mais. Os dois de ingresso com reserva estão na versão 4 desde 26/12: nas anteriores, a verificação de PPI e PcD
+vinha depois da Etapa que o corte governa, e o indeferido seguia na vaga reservada (164, FR-7027). Desde a decisão 30 da `225`, a Etapa restrita e eliminatória
+retém quem ela alcança desde o começo, e não só depois do primeiro resultado dela: teste que analise cotista antes da verificação analisa ninguém. **Desde a `217`, os seis têm versão que declara onde se publica e como se
 atende**, gerada sem banco por `scripts/versao_seguinte_do_modelo_de_referencia.py`, que parte da versão lançada e preserva as identidades:
 é o caminho para mudar uma resposta sem reescrever o arquivo inteiro. Cada versão nasce de `scripts/gerar_modelo_de_referencia.py`
 (compor, `--reescrever`, `--exportar`, `--previa`) e de `scripts/metadados_do_modelo_de_referencia.py`,
@@ -496,5 +512,6 @@ verde local e quebra no CI — já aconteceu com quatro checkpoints seguidos.
 cd backend && make lint check test-pg
 ```
 
-`test-pg` e não `test` — ver *As armadilhas caras* acima. No ambiente containerizado, o mesmo
+`make test` é o mesmo `test-pg` desde a `225`; o que cai para SQLite é o `pytest` chamado à mão, sem
+variável — ver *As armadilhas caras* acima. No ambiente containerizado, o mesmo
 comando por `docker compose exec app`.

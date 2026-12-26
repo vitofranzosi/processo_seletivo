@@ -19,6 +19,7 @@ from processo_seletivo.duvidas.domain.estruturas import (
     AtoPublicado,
     Desfecho,
 )
+from processo_seletivo.duvidas.domain.fontes import _situacao
 from processo_seletivo.duvidas.domain.origem import acrescimos, origens
 from processo_seletivo.duvidas.domain.respostas import responder
 from tests.fixtures.corpus import contexto_do_corpus
@@ -152,6 +153,28 @@ def test_eventos_cancelados_nao_sao_ditos_como_passados():
         evento["status"] = "CANCELADO"
     explicacao = responder(replace(contexto, conteudo=conteudo), "P-02").explicacao.conteudo
     assert "passaram" not in explicacao
+
+
+def test_o_evento_sem_o_ato_aguarda_publicacao_e_nao_esta_em_andamento():
+    """225: a data chegou, o resultado não saiu, e o assistente o dizia "em andamento"."""
+    contexto = contexto_do_corpus("92", ANTES_DA_VIGENCIA_FUTURA)
+    conteudo = copy.deepcopy(contexto.conteudo)
+    evento = conteudo["schedule"][1]
+    evento["startAt"] = contexto.instante.isoformat()
+    evento["endAt"] = None
+    contexto = replace(contexto, conteudo=conteudo)
+    nome = evento["description"].rstrip(".")
+
+    def frases(contexto):
+        return responder(contexto, "P-02").explicacao.conteudo, _situacao(contexto)
+
+    def em_andamento(texto):
+        return texto.split("Em andamento: ")[1].split(".")[0]
+
+    assert all(nome in em_andamento(texto) for texto in frases(contexto))
+    for texto in frases(replace(contexto, sem_ato=frozenset({str(evento["id"])}))):
+        assert f"Aguardando publicação: “{nome}”." in texto
+        assert nome not in em_andamento(texto)
 
 
 # ---- ausente não é zero nem "não" (`FR-1416`, `FR-1422`) --------------------------------------

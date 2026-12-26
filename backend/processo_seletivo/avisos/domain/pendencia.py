@@ -18,6 +18,7 @@ envelhecem (FR-3873 da `121`).
 
 from dataclasses import dataclass
 
+from processo_seletivo.avisos.domain.mensagem import linha_do_atendimento
 from processo_seletivo.avisos.domain.variaveis import escapar
 
 #: A frase que substitui o nome do documento de modalidade (3ª decisão do usuário).
@@ -35,8 +36,7 @@ ASSUNTO_DOS_DOCUMENTOS = "{instituicao} · {edital}: há documentos da sua convo
 RODAPE = (
     "—\n"
     f"{NAO_E_A_CONVOCACAO}\n"
-    "Em caso de dúvida, fale com {atendimento}.\n"
-    "\n"
+    "{linha_do_atendimento}\n"
     "{assinatura} — Seleções\n"
     "Esta mensagem é automática; não responda."
 )
@@ -106,6 +106,7 @@ def compor(
     assinatura,
     a_levar=False,
     local="",
+    tambem=(),
 ):
     """O assunto e o corpo finais. `edital` é *"Edital 72/2026"*.
 
@@ -114,7 +115,8 @@ def compor(
     variável nenhuma, e o escape garante que continue sem.
 
     `a_levar` é a entrega pessoal (217; FR-4614 da `134`, revista): o corpo diz que falta levar, com
-    o local, e não manda enviar pelo portal.
+    o local, e não manda enviar pelo portal. `tambem` são os parágrafos do que ainda não chegou
+    (213; a mesma FR-4614), separados do que se corrige.
     """
     linhas = linhas_dos_documentos(pendentes)
     if not linhas:
@@ -135,10 +137,13 @@ def compor(
             abertura,
             bloco_dos_documentos(pendentes),
             *onde,
+            *tambem,
             f"Veja {'o que faltou' if a_levar else 'o que fazer'} na página da sua convocação: "
             f"{link}",
             frase_do_prazo(prazo),
-            RODAPE.format(atendimento=atendimento, assinatura=assinatura),
+            RODAPE.format(
+                linha_do_atendimento=linha_do_atendimento(atendimento), assinatura=assinatura
+            ),
         ]
     )
     modelo = ASSUNTO_A_LEVAR if a_levar else ASSUNTO if um else ASSUNTO_DOS_DOCUMENTOS

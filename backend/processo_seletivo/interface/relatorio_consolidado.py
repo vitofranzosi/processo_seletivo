@@ -37,6 +37,7 @@ from processo_seletivo.interface.relatorio_do_edital import (
 )
 from processo_seletivo.interface.templatetags.interface_extras import SITUACOES
 from processo_seletivo.processos.models import Edital
+from processo_seletivo.publicacoes.application.leitura_do_nao_publicado import editais_conhecidos
 from processo_seletivo.publicacoes.models import Publicacao
 from processo_seletivo.shared.api.problems import DomainError
 
@@ -244,7 +245,11 @@ def conjunto_de(ator, parametros, *, hoje=None):
     """
     criterio = criterio_de(parametros, hoje=hoje)
     escopo = ator.institution_scope
-    editais = list(Edital.objects.filter(institution_scope=escopo).select_related("processo"))
+    editais = list(
+        editais_conhecidos(ator, Edital.objects.filter(institution_scope=escopo)).select_related(
+            "processo"
+        )
+    )
     # A primeira publicação de cada Edital do escopo, numa consulta (R-003).
     primeiras = dict(
         Publicacao.objects.filter(

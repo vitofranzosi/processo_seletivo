@@ -41,7 +41,7 @@ from processo_seletivo.shared.texto import dobrar
 # ---------------------------------------------------------------------------
 
 
-def cronograma(conteudo, agora, *, suspensao, desfecho=None):
+def cronograma(conteudo, agora, *, suspensao, desfecho=None, sem_ato=frozenset()):
     """Os Eventos do processo, na ordem publicada, com a situação **do evento**.
 
     Concluído, em curso ou por vir descrevem o Evento — nunca a pessoa. É a mesma distinção da
@@ -55,6 +55,11 @@ def cronograma(conteudo, agora, *, suspensao, desfecho=None):
     porque ela é o que o Edital declarou (Princípio II). O concluído continua concluído — aquilo
     aconteceu —, e o Evento cancelado continua dito como tal (`FR-766`). O desfecho **do Processo**
     não interrompe nada, pela mesma razão por que não fecha o recebimento (`Desfecho.do_edital`).
+
+    **A data chegou, e o ato não saiu** (225, FR-12751). `sem_ato` são os Eventos da publicação
+    própria da Etapa cujo ato ainda não existe (`eventos_sem_ato`): deles a tela diz "aguardando
+    publicação", e não "✓" nem "acontecendo agora". Com o Edital encerrado ou cancelado não há o que
+    aguardar, e o Evento sai interrompido.
 
     **O caso vazio não é decidido aqui.** A função devolve lista vazia, e cada tela resolve o que
     fazer com isso: a área do candidato escreve que o Edital não publicou cronograma, porque ali o
@@ -75,7 +80,9 @@ def cronograma(conteudo, agora, *, suspensao, desfecho=None):
         inicio = parse_datetime(evento.get("startAt") or "")
         fim = parse_datetime(evento.get("endAt") or "") if evento.get("endAt") else None
         situacao = situacao_do_evento(evento, conteudo, agora, suspensao=suspensao)
-        if interrompe and situacao in INTERROMPIDAS_PELO_DESFECHO:
+        if str(evento.get("id")) in sem_ato and situacao in A_DATA_CHEGOU:
+            situacao = INTERROMPIDO if interrompe else AGUARDANDO_PUBLICACAO
+        elif interrompe and situacao in INTERROMPIDAS_PELO_DESFECHO:
             situacao = INTERROMPIDO
         elif suspenso_desde is not None and evento.get("isRegistrationPeriod") is True:
             situacao = SUSPENSO
@@ -113,6 +120,12 @@ INTERROMPIDO = "interrompido"
 INTERROMPIDAS_PELO_DESFECHO = (
     CLASSE_DA_FASE[calendario.EM_ANDAMENTO],
     CLASSE_DA_FASE[calendario.PLANEJADO],
+)
+# O Evento de publicação cuja data chegou sem o ato dele (225, FR-12751).
+AGUARDANDO_PUBLICACAO = "aguardando-publicacao"
+A_DATA_CHEGOU = (
+    CLASSE_DA_FASE[calendario.EM_ANDAMENTO],
+    CLASSE_DA_FASE[calendario.CONCLUIDO],
 )
 
 
@@ -160,7 +173,7 @@ def situacao_do_evento(evento, conteudo, agora, *, suspensao):
 # ---------------------------------------------------------------------------
 
 
-def agora_e_proximo(conteudo, agora, *, suspensao):
+def agora_e_proximo(conteudo, agora, *, suspensao, sem_ato=frozenset()):
     """O que está em andamento e o que vem depois, lidos da lista de marcos da gestão.
 
     **A lista é a do pulso** (`marcos_pendentes`), e não uma terceira leitura do cronograma: a
@@ -173,6 +186,9 @@ def agora_e_proximo(conteudo, agora, *, suspensao):
 
     **Nada é inventado para preencher o vazio** (`FR-768`): sem Evento pendente, as duas listas
     vêm vazias e a tela omite o bloco. Nunca *"em análise"*: nenhum fato registra essa fase.
+
+    O Evento que aguarda o ato (`sem_ato`) não está acontecendo: quem o diz é a linha dele no
+    Cronograma (225, FR-12751).
     """
     pendentes = marcos_pendentes(conteudo, agora, suspensao=suspensao)
     # Com as inscrições suspensas, o próximo também fica "a confirmar" (194, FR-9651).
@@ -183,7 +199,9 @@ def agora_e_proximo(conteudo, agora, *, suspensao):
     em_andamento = [
         {"nome": descricao_do_evento(evento), "inicio": inicio, "fim": fim}
         for evento, inicio, fim, fase in pendentes
-        if fase == calendario.EM_ANDAMENTO and evento.get("isRegistrationPeriod") is not True
+        if fase == calendario.EM_ANDAMENTO
+        and evento.get("isRegistrationPeriod") is not True
+        and str(evento.get("id")) not in sem_ato
     ]
     planejados = [item for item in pendentes if item[3] == calendario.PLANEJADO]
     proximos = []
@@ -235,7 +253,47 @@ def atos_publicados(edital_id):
             if retificacao
             else []
         )
+        # O que o documento deste ato contém além da abertura (225, FR-12752): o da Retificação é a
+        # base dela mais ela, e não o conteúdo em vigor (`retificacoes._consolidacao`).
+        anteriores = (retificacao.base_snapshot.applied_publications or []) if retificacao else []
+        ato["contem"] = {str(ato["documento_id"]), *map(str, anteriores)}
     return atos
+
+
+def documento_parcial(atos, versao):
+    """Em que o documento ligado pela página difere do que vigora, ou `None` (225, FR-12752).
+
+    A versão vigente aplica **todos** os atos em vigor, e o documento ligado é o do último
+    publicado, composto sobre a base dele. Com duas Retificações elaboradas em paralelo, ou com uma
+    correção imediata publicada depois de uma de vigência futura, ele não traz a outra, e chamá-lo
+    de completo seria falso (`doc/achado-documento-ligado-nao-contem-a-versao-vigente.md`).
+
+    **E pode trazer o que ainda não vale**: composto sobre a versão que já tem uma Retificação de
+    vigência futura, ele imprime a regra dela antes da hora, enquanto a página mostra a de hoje.
+
+    `None` é o caso comum: o documento contém o que está em vigor, e só; a página não muda. Sem
+    consulta: `atos` é o que `atos_publicados` já leu.
+    """
+    ligado = next(
+        (ato for ato in atos if ato["documento_id"] == versao.source_publication_id), None
+    )
+    if ligado is None:
+        return None
+    aplicados = {str(item) for item in versao.applied_publications or []}
+    contem, faltam, antecipa = [], [], []
+    for ato in atos:
+        # A abertura está em todo documento, e a versão materializada por Retificação não a lista.
+        if ato["natureza"] != "retificacao":
+            continue
+        no_documento = str(ato["documento_id"]) in ligado["contem"]
+        em_vigor = str(ato["documento_id"]) in aplicados
+        if no_documento:
+            (contem if em_vigor else antecipa).append(ato)
+        elif em_vigor:
+            faltam.append(ato)
+    if not (faltam or antecipa):
+        return None
+    return {"contem": contem, "faltam": faltam, "antecipa": antecipa}
 
 
 # ---------------------------------------------------------------------------

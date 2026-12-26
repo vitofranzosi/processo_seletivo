@@ -577,7 +577,17 @@ def _conferir_arquivos(inscricao):
     """
     limite = settings.ARQUIVOS_CANDIDATOS_LIMITE_BYTES
     for documento in DocumentoSubmetido.objects.filter(inscricao=inscricao):
-        with documento.arquivo.open("rb") as conteudo:
+        try:
+            conteudo = documento.arquivo.open("rb")
+        except OSError as erro:
+            # O arquivo que sumiu do disco impede o envio, e não derruba a página (225, FR-12700).
+            raise DomainError(
+                "stored_file_missing",
+                f"O arquivo de '{documento.nome_original}' não pôde ser lido. "
+                "Envie o documento novamente.",
+                422,
+            ) from erro
+        with conteudo:
             if not conteudo.read(len(ASSINATURA_PDF)).startswith(ASSINATURA_PDF):
                 raise DomainError(
                     "stored_file_invalid",

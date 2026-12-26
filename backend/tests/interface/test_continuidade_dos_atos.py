@@ -88,6 +88,15 @@ INVENTARIO = {
         MARCO,
         ("interface/convocacao.html", "interface/convocacao_pessoa.html"),
     ),
+    # A releitura do não atendimento (212): a mesma volta dos outros atos da pessoa convocada.
+    "tornar-nao-atendimento-sem-efeito": (
+        MARCO,
+        ("interface/convocacao.html", "interface/convocacao_pessoa.html"),
+    ),
+    "confirmar-nao-atendimento": (
+        MARCO,
+        ("interface/convocacao.html", "interface/convocacao_pessoa.html"),
+    ),
     "comunicar-convocacao": (
         MARCO,
         ("interface/convocacao.html", "interface/convocacao_pessoa.html"),
@@ -122,6 +131,7 @@ INVENTARIO = {
     "validade-do-processo-seletivo": (BLOCO, ("interface/validade_do_processo_seletivo.html",)),
     "agenda-configurar": (BLOCO, ("interface/agenda_montar.html",)),
     "agenda-publicar": (BLOCO, ("interface/agenda_publicada.html",)),
+    "agenda-avisar-avaliadores": (BLOCO, ("interface/agenda_publicada.html",)),
     "agenda-reenviar": (BLOCO, ("interface/agenda_publicada.html",)),
     "agenda-remarcar": (BLOCO, ("interface/agenda_publicada.html",)),
     "agenda-cancelar": (BLOCO, ("interface/agenda_publicada.html",)),

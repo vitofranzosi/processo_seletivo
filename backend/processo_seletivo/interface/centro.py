@@ -983,19 +983,21 @@ def papel(alcance):
 def fase_consultada(centro, pedida=None):
     """A fase aberta no detalhe. Regra de apresentação, fixa.
 
-    A pedida, se existe; senão, a da ação em destaque; senão, a primeira com ação **sua** (a
-    paralela por último); senão, a primeira com algo em aberto; senão, a primeira em curso; senão, a
-    última concluída; senão, a primeira.
+    A pedida, se existe; senão, a da primeira ação que "O que fazer agora" lista, na ordem em que o
+    cartão a desenha (FR-4726), para que as duas colunas falem da mesma coisa (225, FR-12760);
+    senão, a primeira com algo em aberto; senão, a primeira em curso; senão, a última concluída;
+    senão, a primeira.
     """
     por_chave = {fase.chave: fase for fase in centro.fases}
     if pedida in por_chave:
         return por_chave[pedida]
     if centro.destaque is not None:
         return por_chave[centro.destaque.item.fase_chave]
-    for paralela_por_ultimo in (False, True):
-        for fase in centro.fases:
-            if bool(fase.paralela) == paralela_por_ultimo and fase.quantas_suas:
-                return fase
+    if centro.retificacoes_suas:
+        return por_chave[c.PUBLICACAO]
+    listadas = [*centro.demais_suas, *centro.impedidas, *centro.aguardando, *centro.de_outros]
+    if listadas:
+        return por_chave[listadas[0].fase_chave]
     for fase in centro.fases:
         if fase.em_aberto:
             return fase

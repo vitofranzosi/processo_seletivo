@@ -291,6 +291,25 @@ class Convocacao(models.Model):
         raise TypeError("Convocacao é append-only")
 
 
+class DesfechosComARevisao(models.Manager):
+    """Todo desfecho sai do banco com a última revisão dele (212).
+
+    **No *manager*, e não em cada consulta**: a vigência é lida em mais de dez lugares, sempre por
+    `prefetch`, e o que esquecesse a revisão daria por encerrada uma chamada reaberta. Depois da
+    revisão que torna sem efeito não há outra, e por isso a mais recente basta.
+    """
+
+    def get_queryset(self):
+        ultima = RevisaoDoNaoAtendimento.objects.filter(desfecho=models.OuterRef("pk")).order_by(
+            "-registrada_em", "-id"
+        )
+        return (
+            super()
+            .get_queryset()
+            .annotate(ultima_revisao=models.Subquery(ultima.values("decisao")[:1]))
+        )
+
+
 class DesfechoDaConvocacao(models.Model):
     """O que a pessoa respondeu, ou o que a Administração concluiu (019, `FR-273`).
 
@@ -375,7 +394,14 @@ class DesfechoDaConvocacao(models.Model):
     registrado_por = models.CharField(max_length=255)
     registrado_em = models.DateTimeField()
 
+    #: O que não foi lido do banco ainda não tem revisão nenhuma.
+    ultima_revisao = None
+
+    objects = DesfechosComARevisao()
+
     class Meta:
+        # A FK para o desfecho também o lê com a revisão.
+        base_manager_name = "objects"
         constraints = [
             # Só a desistência expressa registra renúncia (208): qualquer outra espécie a citando
             # diria que a pessoa abriu mão da vaga e que a Administração concluiu outra coisa.
@@ -433,6 +459,77 @@ class DesfechoDaConvocacao(models.Model):
 
     def delete(self, *args, **kwargs):
         raise TypeError("DesfechoDaConvocacao é append-only")
+
+    @property
+    def sem_efeito(self):
+        """Tornado sem efeito pela comissão (212): continua legível, e não vale mais."""
+        return self.ultima_revisao == RevisaoDoNaoAtendimento.Decisao.SEM_EFEITO
+
+
+class RevisaoDoNaoAtendimento(models.Model):
+    """O que a comissão concluiu ao reler um não atendimento registrado (212, FR-11600, FR-11621).
+
+    **O molde é `RenunciaSemEfeito`**: a linha nega o registro, e não o apaga. **Uma tabela para as
+    duas decisões**, porque as duas respondem à mesma pergunta sobre o mesmo registro: ou ele não
+    vale, ou está certo e sai da lista dos que faltava rever. Confirmado, ele ainda pode ser tornado
+    sem efeito; o contrário não.
+    """
+
+    class Decisao(models.TextChoices):
+        SEM_EFEITO = "SEM_EFEITO", "Tornado sem efeito"
+        CONFIRMADO = "CONFIRMADO", "Confirmado"
+
+    class Hipotese(models.TextChoices):
+        RESPONDEU = "RESPONDEU", "A pessoa tinha respondido"
+        ERRO = "ERRO", "Erro de registro"
+        DECISAO = "DECISAO", "Decisão administrativa ou de recurso"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    desfecho = models.ForeignKey(
+        DesfechoDaConvocacao, on_delete=models.PROTECT, related_name="revisoes"
+    )
+    decisao = models.CharField(max_length=12, choices=Decisao.choices)
+    hipotese = models.CharField(max_length=12, choices=Hipotese.choices, blank=True, default="")
+    motivo = models.TextField()
+    # A negação do efeito do registro na vaga, na porta da `016`. Só quando ele deixa de valer.
+    efeito = models.OneToOneField(
+        "ocupacao.EfeitoDeOcupacao",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="revisao",
+    )
+    registrada_por = models.CharField(max_length=255)
+    registrada_em = models.DateTimeField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["desfecho", "decisao"], name="uq_revisao_por_decisao"),
+            models.CheckConstraint(
+                condition=Q(decisao__in=["SEM_EFEITO", "CONFIRMADO"]), name="ck_revisao_decisao"
+            ),
+            models.CheckConstraint(condition=~Q(motivo=""), name="ck_revisao_com_motivo"),
+            models.CheckConstraint(
+                condition=Q(
+                    decisao="SEM_EFEITO",
+                    hipotese__in=["RESPONDEU", "ERRO", "DECISAO"],
+                    efeito__isnull=False,
+                )
+                | Q(decisao="CONFIRMADO", hipotese="", efeito__isnull=True),
+                name="ck_revisao_sem_efeito_nega_o_efeito",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.decisao} — desfecho {self.desfecho_id}"
+
+    def save(self, *args, **kwargs):
+        if not self._state.adding:
+            raise TypeError("RevisaoDoNaoAtendimento é append-only")
+        return super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise TypeError("RevisaoDoNaoAtendimento é append-only")
 
 
 class ComunicacaoEmitida(models.Model):

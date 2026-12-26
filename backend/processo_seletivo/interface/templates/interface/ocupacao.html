@@ -43,7 +43,7 @@ comissão.</p>
   {% if resultado.apuracaoSeguinte %}A apuração seguinte foi emitida por este ato, em seu nome.{% else %}A apuração seguinte não foi emitida: {{ resultado.apuracaoPendente.detalhe }}{% endif %}
   O ato é imutável; corrigir é praticar outro, com motivo.</p>
 {% elif acao == "sequencia" or acao == "historia" or acao == "acrescimo_no_perfil" or acao == "desfazimento_do_lote" or acao == "chamada_externa" %}{% include "interface/_sequencia_resultado.html" %}
-{% else %}<p class="sucesso" role="status" tabindex="-1"><strong>Definido quem ocupa cada vaga</strong>{% if recorte_apurado %} para {{ recorte_apurado }}{% endif %}{% if resultado.efetivas is not None %}: {{ resultado.efetivas|contagem:"vaga efetiva,vagas efetivas" }}, {{ resultado.ocupadas|contagem:"ocupada,ocupadas" }}, {{ resultado.faltando }} a ocupar{% endif %}. O ato é imutável; corrigir é emitir uma sucessora com motivo.</p>{% endif %}
+{% else %}<p class="sucesso" role="status" tabindex="-1"><strong>Definido quem ocupa cada vaga</strong>{% if recorte_apurado %} para {{ recorte_apurado }}{% endif %}{% if resultado.efetivas is not None %}: {{ resultado.efetivas|contagem:"vaga efetiva,vagas efetivas" }}, {{ resultado.ocupadas|contagem:"ocupada,ocupadas" }}, {{ resultado.faltando }} a ocupar{% if resultado.alemDasVagas %}, com {{ resultado.alemDasVagas|contagem:"pessoa além das vagas,pessoas além das vagas" }}{% endif %}{% endif %}. O ato é imutável; corrigir é emitir uma sucessora com motivo.</p>{% endif %}
 {% endif %}
 {% if resultado %}{% include "interface/_proximo_nesta_lista.html" %}{% endif %}
 
@@ -58,7 +58,8 @@ duas ao lado de "faltando" produz uma conta que não fecha na cabeça de quem l�
 quantidades de apuração não são desenhadas — nem como zero, nem como traço que pareça número. O que
 aparece é a quantidade **publicada**, que é fato do Edital, e a ação de emitir.
 {% endcomment %}
-{% if sequencia %}{% include "interface/_sequencia_do_perfil.html" %}{% endif %}
+{% comment %} A sequência registrada vem antes das listas que ela reparte. Sem registro, o convite para transcrevê-la vem depois delas (225, FR-12761): só há o que repartir quando surge vaga. {% endcomment %}
+{% if sequencia.vigente %}{% include "interface/_sequencia_do_perfil.html" %}{% endif %}
 {% for recorte in recortes %}
 {% comment %}
 Sem `.resumo` na `section` (055, FR-1000): a classe é a dos blocos de números, e aqui fazia de
@@ -107,7 +108,10 @@ ao lado do título. Os números vão para o `ul.resumo`, que é onde a classe de
     <li><strong>{{ recorte.efetivas }}</strong>Efetivas</li>
     <li><strong>{{ recorte.ocupadas }}</strong>Ocupadas</li>
     <li><strong>{{ recorte.faltando }}</strong>A ocupar</li>
+    {% if recorte.alemDasVagas %}<li><strong>{{ recorte.alemDasVagas }}</strong>Além das vagas</li>{% endif %}
   </ul>
+  {% comment %} As ocupadas param no teto das vagas, e sem esta linha a conta pareceria fechar (212, FR-11613). {% endcomment %}
+  {% if recorte.alemDasVagas %}<p class="aviso" role="status">Esta lista tem {{ recorte.alemDasVagas|contagem:"pessoa,pessoas" }} além das vagas dela. A vaga acrescida, com a origem, resolve a diferença; sem ela, a próxima vaga que se abrir já tem quem a ocupe.</p>{% endif %}
   {% if recorte.efetivas != recorte.publicadas %}
   {% if recorte.movimentos %}<p class="nota">As efetivas divergem das publicadas porque um movimento de vaga alcançou este recorte. A quantidade publicada não muda por movimento: o que o Edital publicou é intocável.</p>{% endif %}
   {% if recorte.acrescidas %}<p class="nota">As efetivas somam às publicadas as vagas acrescidas depois da publicação. O que o Edital publicou não muda: a vaga acrescida é fato registrado aqui, com origem e autor.</p>{% endif %}
@@ -322,4 +326,5 @@ ao lado do título. Os números vão para o `ul.resumo`, que é onde a classe de
   {% endif %}
 </section>
 {% endfor %}
+{% if sequencia and not sequencia.vigente %}{% include "interface/_sequencia_do_perfil.html" %}{% endif %}
 </div>{% endblock %}

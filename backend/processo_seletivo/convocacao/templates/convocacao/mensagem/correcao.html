@@ -47,7 +47,7 @@ do texto puro. Mudou uma frase aqui? Mude lá também.
 <tr><td class="conteudo">
 <h1 class="titulo">Sua convocação no {{ edital }} foi corrigida</h1>
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" class="quadro">
-<tr><td class="destaque-informacao" bgcolor="#f1f5f2"><p class="texto fim">Esta mensagem substitui a que enviamos em {{ citada_enviada.data }}, às {{ citada_enviada.hora }}. {% if citada_prazo %}Aquela informava prazo até {{ citada_prazo.dia_da_semana }}, {{ citada_prazo.data }}. {% endif %}O prazo que vale é o desta mensagem.</p></td></tr>
+<tr><td class="destaque-informacao" bgcolor="#f1f5f2"><p class="texto fim">Esta mensagem substitui a que enviamos em {{ citada_enviada.data }}, às {{ citada_enviada.hora }}. {% if citada_prazo %}Aquela informava prazo até {{ citada_prazo.dia_da_semana }}, {{ citada_prazo.data }}. {% endif %}O prazo que vale é o desta mensagem.{% if variante != "nenhum" and not orientacao.nada %} {% if devolvido %}O que você já enviou continua valendo, menos o que a comissão devolveu: esse precisa ser apresentado de novo. Veja qual na sua convocação.{% else %}Se você já enviou algo, continua valendo: não precisa enviar de novo.{% endif %}{% endif %}</p></td></tr>
 </table>
 <p class="subtitulo">{{ processo }}</p>
 
@@ -73,7 +73,7 @@ do texto puro. Mudou uma frase aqui? Mude lá também.
 
 <p class="fraco">{% if variante == "nenhum" %}Esta convocação ainda não é o resultado: a comissão o registra depois.{% elif requerimento_exigido %}Esta convocação ainda não é a matrícula: a comissão confere o que você enviar e registra o resultado.{% else %}Esta convocação ainda não é o resultado: a comissão confere o que você enviar e registra o resultado.{% endif %}</p>
 
-<p class="texto">Em caso de dúvida, fale com {{ atendimento }}.</p>
+{% if atendimento %}<p class="texto">Em caso de dúvida, fale com {{ atendimento }}.</p>{% endif %}
 
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" class="seguranca">
 <tr><td class="seguranca-celula">

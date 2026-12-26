@@ -77,6 +77,16 @@ def preliminar_da_agenda(edital, etapa_id):
     return AgendaDaEtapa.objects.get(edital=edital, etapa_id=etapa_id).pk
 
 
+def _aguardam_o_ato(edital, etapa_id):
+    """Os papéis cujos Eventos o portal diz que aguardam publicação (225, FR-12751)."""
+    from processo_seletivo.comissoes.domain.etapas import conteudo_vigente
+
+    conteudo = conteudo_vigente(edital)
+    sem_ato = etapas.eventos_sem_ato(edital.pk, conteudo)
+    eventos = etapas.eventos_do_resultado(conteudo, etapa_id)
+    return {papel for papel, evento in eventos.items() if evento["id"] in sem_ato}
+
+
 def _no_mapa(edital, ator):
     """`(ato, situação, é sua)` das providências de publicação própria no mapa do Edital."""
     return [
@@ -112,7 +122,16 @@ def test_convocacao_preliminar_e_definitiva_sem_ato_de_ordenacao(
         etapa_id,
         config=configuracao(dias=((data_da_entrevista, configuracao().dias[0][1]),)),
     )
+    assert _aguardam_o_ato(edital, etapa_id) == {
+        "CONVOCACAO",
+        "PRELIMINAR",
+        "RECURSO",
+        "DEFINITIVA",
+    }
     publicar_agenda(gestor, edital, etapa_id)
+    assert _aguardam_o_ato(edital, etapa_id) == {"PRELIMINAR", "RECURSO", "DEFINITIVA"}
+    # A outra verificação do Edital não herda o ato desta.
+    assert "CONVOCACAO" in _aguardam_o_ato(edital, ETAPA_PCD)
     with pytest.raises(DomainError, match="sem desfecho"):
         etapas.preparar(edital, etapa_id, etapas.PRELIMINAR, agora=timezone.now())
     _ausencia(cenario, [inscricao], chave="185-ausencia")
@@ -151,6 +170,7 @@ def test_convocacao_preliminar_e_definitiva_sem_ato_de_ordenacao(
     resposta = client.post(rota_da_gestao, confirmacao)
     assert resposta.status_code == 302
     preliminar = etapas.vigente(edital, etapa_id)
+    assert _aguardam_o_ato(edital, etapa_id) == {"DEFINITIVA"}
     assert _no_mapa(edital, publicador) == [
         ("Publicar o resultado definitivo de Heteroidentificação", andamento.AGUARDA, False)
     ]
@@ -237,6 +257,7 @@ def test_convocacao_preliminar_e_definitiva_sem_ato_de_ordenacao(
         chave="185-definitiva",
     )
     assert definitiva.anterior == preliminar
+    assert _aguardam_o_ato(edital, etapa_id) == set()
     assert _no_mapa(edital, publicador) == []
     assert definitiva.linhas.get(inscricao=inscricao).desfecho == "HABILITADA"
     assert definitiva.linhas.get(inscricao=esquecida).desfecho == "RETIRADA_DA_RESERVA"

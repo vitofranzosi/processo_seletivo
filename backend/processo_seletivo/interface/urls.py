@@ -647,6 +647,7 @@ urlpatterns = [
             ("publicar", agenda_da_etapa.publicar),
             ("publicada", agenda_da_etapa.publicada),
             ("reenviar", agenda_da_etapa.reenviar),
+            ("avisar-avaliadores", agenda_da_etapa.avisar_avaliadores),
         )
     ],
     # Os atos individuais depois da publicação (entrega C): uma pessoa por vez, pela inscrição.
@@ -924,6 +925,20 @@ urlpatterns = [
         "sem-efeito",
         views.tornar_renuncia_sem_efeito_view,
         name="tornar-renuncia-sem-efeito",
+    ),
+    # A releitura de um não atendimento (212): torná-lo sem efeito, ou confirmar que está certo.
+    # Pendem do **registro**, e não da convocação: um formulário velho não revê o registro seguinte.
+    path(
+        "editais/<uuid:edital_id>/marcos/<uuid:marco_id>/convocacao/nao-atendimentos/"
+        "<uuid:desfecho_id>/sem-efeito",
+        views.rever_nao_atendimento_view,
+        name="tornar-nao-atendimento-sem-efeito",
+    ),
+    path(
+        "editais/<uuid:edital_id>/marcos/<uuid:marco_id>/convocacao/nao-atendimentos/"
+        "<uuid:desfecho_id>/confirmar",
+        views.confirmar_nao_atendimento_view,
+        name="confirmar-nao-atendimento",
     ),
     # As duas ações que pendem de **uma** convocação, e por isso a carregam no caminho: o desfecho
     # e a comunicação são atos sobre a chamada, e não sobre o recorte.

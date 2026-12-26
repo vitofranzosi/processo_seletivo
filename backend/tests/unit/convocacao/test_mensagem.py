@@ -94,6 +94,14 @@ class TestOQueAMensagemDiz:
         assert "que você envia pela sua área do candidato" in mensagem.body, "o que fazer"
         assert "selecao@exemplo.test" in mensagem.body, "com quem falar"
 
+    def test_sem_canal_nenhum_a_linha_do_atendimento_nao_aparece(self, caixa):
+        """FR-6416 da `156`, no texto e no HTML."""
+        mensagem = enviar(caixa, atendimento="")
+        html = mensagem.alternatives[0][0]
+
+        assert "Em caso de dúvida" not in mensagem.body and "Em caso de dúvida" not in html
+        assert "comissão do certame" not in mensagem.body + html
+
     def test_o_assunto_nomeia_o_edital(self, caixa):
         """Quem recebe precisa saber de qual certame se trata antes de abrir — e, desde a 121, o que
         a chamada pede e até quando (FR-3884)."""

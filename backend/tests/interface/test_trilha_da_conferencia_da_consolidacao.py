@@ -83,12 +83,12 @@ def test_a_trilha_e_a_da_distribuicao_com_conferir(client, seletor_ligado, etapa
 
 @pytest.mark.parametrize("abrir", [_pela_selecao, _por_todas_as_prontas])
 def test_o_alcance_e_o_ato_continuam_os_mesmos(client, seletor_ligado, etapa, abrir):
-    """`FR-1844`: o botão de perigo, depois da explicação e do alcance, e "Cancelar e voltar" à
-    Etapa; conferir não consolida nada."""
+    """`FR-1844`, emendada pela `225` (FR-12766): o botão na cor comum, depois da explicação e do
+    alcance, e "Cancelar e voltar" à Etapa; conferir não consolida nada."""
     identificar(client, "maria", [])
     pagina = conteudo(abrir(client, etapa))
 
-    botao = f'<button type="submit" class="botao perigoso">Consolidar {PRONTAS} inscrições</button>'
+    botao = f'<button type="submit" class="botao">Consolidar {PRONTAS} inscrições</button>'
     assert pagina.count(botao) == 1
     niveis_em_ordem(
         pagina,
@@ -102,7 +102,6 @@ def test_o_alcance_e_o_ato_continuam_os_mesmos(client, seletor_ligado, etapa, ab
     )
     distribuicao = reverse("interface:distribuicao", args=[etapa["edital"].id, etapa["primeira"]])
     assert f'<a href="{distribuicao}" class="acao">Cancelar e voltar</a>' in pagina
-    assert 'class="botao">Consolidar' not in pagina, "o ato não ganha o desenho de ação principal"
     assert ResultadoEtapa.objects.count() == 0, "conferir não consolida nada"
 
 

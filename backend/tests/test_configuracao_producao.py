@@ -117,6 +117,8 @@ def test_ambiente_completo_carrega_com_transporte_seguro():
     producao = _carregar()
     assert producao.DEBUG is False
     assert producao.ALLOWED_HOSTS == ["processos.cefor.ifes.edu.br"]
+    # O link do lembrete e do comprovante da convocação, que nascem sem requisição (213).
+    assert producao.ENDERECO_DO_PORTAL == "https://processos.cefor.ifes.edu.br"
     assert producao.SECURE_SSL_REDIRECT is True
     assert producao.SECURE_HSTS_SECONDS >= 31536000
     assert producao.SESSION_COOKIE_SECURE is True
@@ -226,6 +228,24 @@ def test_o_segredo_vazio_do_ifes_ads_impede_a_inicializacao(tmp_path):
 
 
 @pytest.mark.parametrize(
+    "hosts",
+    [
+        "selecoes.ifes.edu.br,localhost",
+        "localhost,127.0.0.1,selecoes.ifes.edu.br",
+        "10.0.0.7,.ifes.edu.br,gps.localhost,app,selecoes.ifes.edu.br,outro.ifes.edu.br",
+        "vm.interno,gps.localdomain,APP.LOCALHOST,gps.lan,SELECOES.ifes.edu.br",
+    ],
+)
+def test_o_link_dos_e_mails_automaticos_usa_o_primeiro_nome_publico(hosts):
+    producao = _carregar(DJANGO_ALLOWED_HOSTS=hosts)
+    assert producao.ENDERECO_DO_PORTAL == "https://selecoes.ifes.edu.br"
+
+
+def test_com_os_avisos_desligados_o_nome_publico_nao_se_exige():
+    _carregar(DJANGO_ALLOWED_HOSTS="localhost,127.0.0.1", AVISOS_AOS_CANDIDATOS="false")
+
+
+@pytest.mark.parametrize(
     ("alteracoes", "variavel"),
     [
         ({"DJANGO_SECRET_KEY": None}, "DJANGO_SECRET_KEY"),
@@ -235,6 +255,9 @@ def test_o_segredo_vazio_do_ifes_ads_impede_a_inicializacao(tmp_path):
         ({"DJANGO_SECRET_KEY": f"django-insecure-{CHAVE_VALIDA}"}, "DJANGO_SECRET_KEY"),
         ({"DJANGO_ALLOWED_HOSTS": None}, "DJANGO_ALLOWED_HOSTS"),
         ({"DJANGO_ALLOWED_HOSTS": "*"}, "DJANGO_ALLOWED_HOSTS"),
+        # Sem nome público, o link dos e-mails automáticos não abriria para ninguém (213).
+        ({"DJANGO_ALLOWED_HOSTS": "localhost,127.0.0.1,10.0.0.7"}, "DJANGO_ALLOWED_HOSTS"),
+        ({"DJANGO_ALLOWED_HOSTS": "vm.interno,app.internal,ps.local"}, "DJANGO_ALLOWED_HOSTS"),
         ({"API_AUTHENTICATION_CLASSES": None}, "API_AUTHENTICATION_CLASSES"),
         ({"API_AUTHENTICATION_CLASSES": ADAPTADOR_PROVISORIO}, "API_AUTHENTICATION_CLASSES"),
         (
@@ -547,7 +570,9 @@ def test_sem_a_variavel_e_mal_configurado_o_servidor_recusa_subir(modulo):
     resultado = _processo(["-c", f"import {modulo}"])
 
     assert resultado.returncode != 0
-    assert "ImproperlyConfigured: DJANGO_SECRET_KEY" in resultado.stderr
+    # A recusa lista todas as faltas (225, FR-12705): a da chave é uma delas.
+    assert "django.core.exceptions.ImproperlyConfigured: " in resultado.stderr
+    assert "- DJANGO_SECRET_KEY: " in resultado.stderr
 
 
 def test_manage_py_continua_em_desenvolvimento():
@@ -605,3 +630,40 @@ def test_com_provedor_e_prazos_declarados_producao_sobe(provedor_implantavel):
 def test_sem_provedor_producao_nao_inicializa():
     with pytest.raises(ImproperlyConfigured):
         _carregar(GESTAO_PROVEDOR_INSTITUCIONAL=None)
+
+
+def test_o_ambiente_vazio_lista_todas_as_faltas_de_uma_vez():
+    """225, FR-12705: eram vinte rodadas de `check`, uma variável por vez."""
+    # Os prazos do LDAP têm padrão na base; o resto do ambiente mínimo é exigido.
+    com_padrao = {
+        "LDAP_IFES_MODO_TLS",
+        "LDAP_IFES_FILTRO_CONTA",
+        "LDAP_IFES_ATRIBUTO_IDENTIFICADOR",
+        "LDAP_IFES_TIMEOUT_CONEXAO_SEGUNDOS",
+        "LDAP_IFES_TIMEOUT_OPERACAO_SEGUNDOS",
+        "LDAP_IFES_LIMITE_LOGIN",
+        "LDAP_IFES_LIMITE_ORIGEM",
+        "LDAP_IFES_JANELA_SEGUNDOS",
+    }
+
+    with pytest.raises(ImproperlyConfigured) as recusa:
+        _carregar(**dict.fromkeys(AMBIENTE_MINIMO))
+
+    texto = str(recusa.value)
+    faltando = {variavel for variavel in AMBIENTE_MINIMO if f"\n- {variavel}: " not in texto}
+    assert faltando == com_padrao
+
+
+def test_a_falta_sozinha_continua_dita_sem_lista():
+    with pytest.raises(ImproperlyConfigured) as recusa:
+        _carregar(PORTAL_ATENDIMENTO=None)
+
+    assert str(recusa.value).startswith("PORTAL_ATENDIMENTO: ")
+
+
+def test_nenhuma_exigencia_vem_depois_da_recusa():
+    """A recusa é a última instrução do módulo: exigência escrita abaixo dela seria ignorada."""
+    texto = (RAIZ_DO_CODIGO / "config" / "settings" / "production.py").read_text(encoding="utf-8")
+
+    assert texto.rindex("_exigir(") < texto.rindex("\nif _faltas:")
+    assert texto.rstrip().endswith(")")

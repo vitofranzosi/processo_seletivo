@@ -709,6 +709,10 @@ def enviar(
             agora=agora,
             correlation_id=correlation_id,
         )
+        # O comprovante, se o Requerimento era o que faltava na convocação (213, FR-11720).
+        from processo_seletivo.avisos.application.recebimentos import ao_receber_requerimento
+
+        ao_receber_requerimento(inscricao, requerimento, agora=agora)
         return requerimento
 
 

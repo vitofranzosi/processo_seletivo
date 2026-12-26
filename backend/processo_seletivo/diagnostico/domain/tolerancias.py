@@ -80,6 +80,7 @@ DESVIO_DO_RELOGIO = timedelta(seconds=2)
 BASE_DE_CEP_ATENCAO = timedelta(days=60)
 JANELA_DA_ENTRADA = timedelta(hours=1)
 JANELA_DA_FILA = timedelta(hours=24)
+JANELA_DA_CONFIRMACAO = timedelta(hours=24)
 ENTRADA_MINIMO_PARA_FALHA = 5
 
 
@@ -138,7 +139,7 @@ def do_volume(*, percentual, livre, percentual_de_inodes=None, inodes_livres=Non
 
 
 def da_entrada(*, pedidos: int, aceitos: int, nao_enviados: int) -> str:
-    """A tabela "Entrada dos candidatos" da spec (FR-12428).
+    """A tabela "Entrada dos candidatos" da spec (FR-12428), que a confirmação usa também.
 
     **Sem pedido, é "não verificado"**: ausência de tráfego não é evidência de que o correio
     funciona. Numa madrugada sem ninguém entrando, é o estado correto.

@@ -51,8 +51,8 @@ def homologado(api_client, manager_headers, process_payload):
     return Edital.objects.get(pk=edital.pk)
 
 
-def cartao_de_acoes(client, edital):
-    resposta = client.get(reverse("interface:pagina-anterior", args=[edital.id]))
+def cartao_de_acoes(client, edital, rota="pagina-anterior"):
+    resposta = client.get(reverse(f"interface:{rota}", args=[edital.id]))
     assert resposta.status_code == 200, resposta.content
     return resposta
 
@@ -87,7 +87,8 @@ def test_a_mensagem_de_ausencia_nunca_convive_com_uma_acao(client, seletor_ligad
     dessas telas, o cartão listava a ação e, na linha seguinte, dizia que não havia nenhuma.
     """
     identificar(client, "pessoa", papeis)
-    resposta = cartao_de_acoes(client, edital)
+    # A página do Edital, e não a anterior: antes da publicação o auditor só abre aquela (112).
+    resposta = cartao_de_acoes(client, edital, "detalhe")
     corpo = resposta.content.decode()
 
     tem_acao = bool(resposta.context["acoes"])
@@ -111,7 +112,7 @@ def test_cada_papel_recebe_as_acoes_que_lhe_cabem(
     client, seletor_ligado, edital, situacao, papeis, esperada
 ):
     identificar(client, "pessoa", papeis)
-    assert esperada in rotulos(cartao_de_acoes(client, edital))
+    assert esperada in rotulos(cartao_de_acoes(client, edital, "detalhe"))
 
 
 # ---------------------------------------------------------------------------
@@ -153,7 +154,7 @@ def test_alcancada_por_url_a_tela_de_retificar_e_de_leitura(
 
     assert resposta.status_code == 200
     assert "Somente leitura" in corpo
-    assert "Conteúdo vigente" in corpo
+    assert "Conteúdo da versão-base" in corpo
     assert 'name="campo:' not in corpo, "nenhum campo editável"
     assert 'name="justificativa"' not in corpo
     assert "Ver o que vai mudar" not in corpo

@@ -303,6 +303,8 @@ faixas que terminam antes de 1.530 e de 570; o intervalo deixa folga para elas.
 - **FR-1605**: O título do Processo, o código do Processo, o número do Edital e a unidade MUST aparecer
   no cartão como dados de apoio, abaixo da oferta, com peso visual menor que o do título. A unidade
   MUST ser escrita pela sigla do registro de Unidades ("Cefor"), e não pela chave interna em caixa alta.
+  *(Emendada pela `225`, FR-12754, em 26/12/2026: a sigla é a que a Publicação gravou, e o registro
+  só responde pela publicação que não a tem. Redação anterior preservada.)*
 - **FR-1606**: Quando o título do Edital já contiver o número do Edital na forma `NN/AAAA`, o número
   MUST NOT ser repetido nos dados de apoio.
 - **FR-1607**: O cartão MUST dizer a oferta **por Perfil**: o nome do Perfil e, separada dele, a

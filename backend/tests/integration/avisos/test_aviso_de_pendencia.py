@@ -801,3 +801,80 @@ def test_processo_em_estado_final_recusa_o_gesto(cenario, alocado):
 
     assert erro.code == nomes.AVISO_PROCESSO_EM_ESTADO_FINAL
     assert not _avisos_de_pendencia().exists()
+
+
+# --- O Edital cancelado (213, revisão) ------------------------------------------------------------
+
+
+def _status_do_edital(cenario, status):
+    from processo_seletivo.processos.models import Edital
+
+    Edital.objects.filter(pk=cenario["edital"].id).update(status=status)
+
+
+def test_cancelado_o_edital_o_aviso_na_fila_nao_sai(cenario, alocado):
+    _pendente(alocado, cenario["ampla"], RESIDENCIA, "pend-1")
+    _avisar(alocado, cenario["edital"])
+    _status_do_edital(cenario, "CANCELADO")
+
+    resumo = despachar()
+
+    assert (resumo.tentadas, resumo.interrompidos) == (0, 1)
+    assert "Edital cancelado" in _interrupcao_pelo_despacho().motivo
+    assert mail.outbox == []
+
+
+def test_no_edital_cancelado_a_tela_nao_oferece_e_o_gesto_recusa(cenario, alocado, na_gestao):
+    _pendente(alocado, cenario["ampla"], RESIDENCIA, "pend-1")
+    _status_do_edital(cenario, "CANCELADO")
+
+    corpo = na_gestao.get(
+        reverse("interface:convocacao", args=[cenario["edital"].id, MARCO])
+    ).content.decode()
+    erro = _recusa(lambda: _avisar(alocado, cenario["edital"]))
+
+    assert "Avisar as pessoas com pendência nesta chamada" not in corpo
+    assert "Ficam de fora: Edital cancelado, 1." in corpo
+    assert erro.code == nomes.AVISO_SEM_PENDENCIA_A_AVISAR and "Edital cancelado" in erro.detail
+
+
+def test_no_edital_encerrado_o_aviso_continua(cenario, alocado):
+    """Encerrado, a convocação segue pela validade do processo seletivo (187)."""
+    _pendente(alocado, cenario["ampla"], RESIDENCIA, "pend-1")
+    _status_do_edital(cenario, "ENCERRADO")
+
+    assert _avisar(alocado, cenario["edital"])["alcancadas"] == 1
+    assert despachar().tentadas == 1
+
+
+# --- O que ainda não chegou (213, FR-11731) -------------------------------------------------------
+
+
+def test_o_que_nao_foi_enviado_vai_separado_do_que_se_corrige(cenario, alocado):
+    ampla, pessoa = cenario["ampla"], cenario["pessoa_ampla"]
+    apresentar(pessoa, ampla, RESIDENCIA, corpo=b"comprovante cortado")
+    _pendente(alocado, ampla, RESIDENCIA, "pend-1")
+
+    _avisar(alocado, cenario["edital"])
+
+    a_corrigir, nao_enviado = (
+        _avisos_de_pendencia()
+        .get()
+        .corpo.split("Quando este aviso foi pedido, também faltava enviar:")
+    )
+    assert "- Comprovante de residência" in a_corrigir and "Histórico" not in a_corrigir
+    assert "- Histórico escolar do ensino médio" in nao_enviado
+    assert "residência" not in nao_enviado
+
+
+def test_enviar_outro_documento_nao_faz_perder_o_aviso(cenario, alocado):
+    """A pendência continua, e a pessoa precisa saber dela. O que faltava é dito como do pedido."""
+    ampla, pessoa = cenario["ampla"], cenario["pessoa_ampla"]
+    _pendente(alocado, ampla, RESIDENCIA, "pend-1")
+    _avisar(alocado, cenario["edital"])
+    apresentar(pessoa, ampla, HISTORICO, corpo=b"historico")
+
+    resumo = despachar()
+
+    assert (resumo.tentadas, resumo.interrompidos) == (1, 0)
+    assert "Quando este aviso foi pedido, também faltava enviar:" in mail.outbox[-1].body

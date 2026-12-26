@@ -1,5 +1,8 @@
 # A suíte no modo padrão falha, e o CI não enxerga
 
+> **Resolvido em 26/12/2026, pela `225` (FR-12708):** `make test` roda contra PostgreSQL, como o
+> `test-pg`. O modo SQLite continua em `uv run pytest`, sem variável.
+
 **Data:** 2026-09-09
 **Origem:** montagem do ambiente containerizado, ao verificar os comandos que o README manda rodar.
 **Natureza:** achado registrado, não corrigido. A correção é decisão de escopo, não desta entrega.

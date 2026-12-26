@@ -4,8 +4,9 @@
 
 **Created**: 2026-12-23
 
-**Status**: Especificada em 23/12/2026, à espera das respostas do usuário (Q-LN-1 a Q-LN-7). Sem plano, sem
-tarefas e sem código. As decisões de desenho estão em [research.md](research.md).
+**Status**: Implementada em 26/12/2026, com Q-LN-1 a Q-LN-6 aprovadas pelo usuário. Fora: SC-5504, que pede
+leitores; o aviso da `134` por filtro (US5), que depende da Frente 2; e Q-LN-7. Ver
+[rastreabilidade.md](rastreabilidade.md) e as decisões de desenho em [research.md](research.md).
 
 **Input**: a Frente 3 do [roadmap do fluxo documental](../../doc/roadmap-fluxo-documental-2026-12-23.md) e as
 diretrizes do usuário de 23/12/2026.
@@ -178,11 +179,14 @@ chegou, e a alcançar as pessoas que a comissão filtrou.
   convocada que ainda possa e precise agir, dois dias antes do fim do prazo.
 - **FR-11701**: Precisa agir quem tem, na chamada, documento obrigatório por enviar, documento pendente por
   corrigir, ou Requerimento pedido e não enviado. A leitura MUST ser a situação da resposta da `211`.
-- **FR-11702**: MUST NOT receber: quem nada tem a fazer; quem só espera a comissão; quem tem desfecho,
+- **FR-11702**: MUST NOT receber: quem é de Edital cancelado; quem nada tem a fazer; quem só espera a comissão; quem tem desfecho,
   renúncia, prazo vencido, prazo não iniciado ou sem vencimento; e quem não tem endereço.
 - **FR-11703**: A unidade de repetição MUST ser o **vencimento**: convocação corrigida com outra data é outro
   prazo. A prevenção MUST ser garantida no banco, e não só no comando.
 - **FR-11704**: Quando entre a comunicação e o vencimento houver menos de dois dias, MUST NOT haver lembrete.
+  *(Acrescida em 26/12/2026, por decisão da coordenação na revisão independente, pela razão da Q-LN-4.)* A
+  comunicação do prazo MUST ser de **dia anterior** ao do lembrete, no fuso de Brasília: no mesmo dia, a mensagem
+  acabou de chegar. A correção que mantém o vencimento não é comunicação nova do prazo.
 - **FR-11705**: Se o despacho não rodou na hora, o lembrete MUST sair enquanto houver prazo útil para agir
   (Q-LN-3) e MUST NOT sair depois do vencimento.
 - **FR-11706**: Antes de **cada** tentativa, a situação MUST ser relida. Mudou o que falta, o vencimento ou o
@@ -256,6 +260,8 @@ chegou, e a alcançar as pessoas que a comissão filtrou.
   conferir.
 
 ## Perguntas ao usuário
+
+> **Aprovado pelo usuário em 26/12/2026**: as perguntas Q-LN-1 a Q-LN-6 seguem a recomendação escrita ao lado de cada uma. A Q-LN-7, ligar em produção o aviso do desfecho, continua com ele (decisão 18 da `225`); o aviso em si já existe, pela `156`.
 
 | # | Pergunta | Recomendação |
 |---|---|---|

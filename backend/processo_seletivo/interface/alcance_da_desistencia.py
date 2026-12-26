@@ -50,7 +50,7 @@ def da_renuncia(renuncia):
         "livres": _vagas_que_ficam_livres(renuncia),
         "definitivo": (
             "Depois do registro, a renúncia não pode ser desfeita pelo GPS. Se a pessoa disse que "
-            "não reconhece o ato, torne-a sem efeito."
+            "não reconhece a renúncia, não registre: torne-a sem efeito."
         ),
     }
 

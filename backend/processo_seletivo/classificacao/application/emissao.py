@@ -5,7 +5,10 @@ from decimal import Decimal
 
 from processo_seletivo.avaliacoes.application.distribuicao import resultado_declarado
 from processo_seletivo.avaliacoes.application.trilha import auditar
-from processo_seletivo.classificacao.application import ordem_sem_resultado
+from processo_seletivo.classificacao.application import (
+    ordem_antes_da_verificacao,
+    ordem_sem_resultado,
+)
 from processo_seletivo.classificacao.application.calculo import calcular_ordem
 from processo_seletivo.classificacao.models import AtoDeOrdenacao, PosicaoNaOrdem
 from processo_seletivo.comissoes.application import comando_de_comissao, nao_encontrado
@@ -101,6 +104,12 @@ def emitir_ordem(
         # aberto, "a ordem mudou desde a sua leitura" convidaria a reler e tentar de novo, e o que
         # falta é avaliar. O universo vazio passa: é a ordem em que ninguém concorreu.
         ordem_sem_resultado.recusar(proposta)
+        ordem_antes_da_verificacao.recusar(
+            edital=edital,
+            conteudo=proposta["versao"].content,
+            perfil_id=perfil_id,
+            marco_id=marco_id,
+        )
         recorte = proposta["lista_id"]
         vigente = AtoDeOrdenacao.objects.filter(
             edital=edital,

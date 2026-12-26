@@ -4,7 +4,9 @@
 
 **Created**: 2026-11-11
 
-**Status**: Parcialmente implementada: histórias 1, 3, 4, 5 e 6 mergeadas (#489, #502, #520). A história 2 (ciência do prazo no indeferimento, T012–T015) não foi implementada. *Atualizado em 13/11/2026 pela auditoria de consolidação.*
+**Status**: Implementada. As histórias 1, 3, 4, 5 e 6 nos PRs #489, #502 e #520; a história 2 (a ciência do
+prazo no indeferimento, T012 a T015) em 26/12/2026, pela `225`, com a marca na conferência do texto (ver a
+emenda na FR-5803).
 
 **Status anterior** (até 13/11/2026): Draft — as três questões respondidas pelo usuário em 11/11/2026 (D-002, D-010, D-011)
 
@@ -351,6 +353,11 @@ para vaga inicial e encontrá-lo.
   vencimento informado ainda não decorrido e com ao menos um documento pedido ainda não conforme
   MUST, antes do ato, dizer o vencimento e que até ele a pessoa ainda pode enviar ou corrigir os
   documentos, e pedir a ciência de quem registra, numa marca desmarcada.
+
+  > **Emenda de 26/12/2026** (implementação pela `225`): a frase e a marca ficam na **conferência do texto**, e não
+  > em cada formulário. Todo desfecho passa por ela, e é onde a `211` já pede a declaração dos outros canais: uma
+  > marca no formulário e outra na conferência seriam duas pela mesma coisa. Com isso, a UX-532 vale na
+  > conferência, e a FR-5807 se cumpre sem transporte de marca entre as duas telas.
 - **FR-5804**: Na convocação sem vencimento informado, com documento pedido ainda não conforme, a
   frase da FR-5803 MUST dizer que a convocação não tem vencimento e que a pessoa pode enviar ou
   corrigir enquanto não houver desfecho; a ciência é a mesma.

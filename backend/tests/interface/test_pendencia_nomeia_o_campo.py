@@ -8,7 +8,7 @@ modelo interno: UUID e nome de campo em inglês, numa frase dirigida a quem comp
 import pytest
 from django.urls import reverse
 
-from processo_seletivo.interface.views import mensagem_legivel
+from processo_seletivo.interface.views import frases_legiveis, mensagem_legivel
 from tests.interface.conftest import compor_rascunho, identificar
 from tests.interface.test_compor import etapa, etapas_form, eventos, perfis
 
@@ -54,3 +54,18 @@ def test_frase_sem_caminho_nao_muda():
     assert mensagem_legivel("Ao menos um Perfil é obrigatório.", GRUPOS, CAMPOS) == (
         "Ao menos um Perfil é obrigatório."
     )
+
+
+def test_o_ato_nomeia_o_item_que_ele_acrescenta_e_o_que_nao_se_monta_nao_derruba_a_tela():
+    """225: a recusa da Retificação fala do conteúdo que ela produziria."""
+    evento = {"id": ETAPA, "order": 1, "type": "Resultado"}
+    acrescimo = {"targetPath": "/schedule/-", "operation": "ADD", "newValue": evento}
+    frase = f"O campo não admite valor nulo em /schedule/id={ETAPA}/startAt."
+
+    assert frases_legiveis([frase], {"schedule": []}, [acrescimo]) == [
+        "O campo não admite valor nulo em «Evento 1 — Resultado», campo «Início»."
+    ]
+    impossivel = {"targetPath": "/nada/id=x/y", "operation": "REPLACE", "newValue": "z"}
+    assert frases_legiveis([frase], {"schedule": [evento]}, [impossivel]) == [
+        "O campo não admite valor nulo em «Evento 1 — Resultado», campo «Início»."
+    ]

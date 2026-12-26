@@ -55,6 +55,12 @@ class Command(BaseCommand):
         if not resumo.desabilitado:
             # Outra execução em curso também registra: esta rodou, e o temporizador está vivo.
             rotinas.registrar(
-                ROTINA_DESPACHO, iniciada_em=iniciada_em, sucesso=True, resumo=str(resumo)
+                ROTINA_DESPACHO,
+                iniciada_em=iniciada_em,
+                # A geração inteira que falha é falha da rotina (213). O erro de um aviso só, não:
+                # ela rodou, e um dado estranho a deixaria "sem sucesso" por dias, escondendo a
+                # parada de verdade. Ele vai no resumo, e o aviso, na fila do diagnóstico.
+                sucesso=not resumo.falha_nos_lembretes,
+                resumo=str(resumo),
             )
         self.stdout.write(f"Despacho de avisos: {resumo}.")

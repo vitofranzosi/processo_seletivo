@@ -85,10 +85,10 @@ def test_mudar_outra_coisa_da_etapa_nao_e_mudar_o_regime(com_marco, gestor):
 
 def test_a_conferencia_da_tela_ja_recusa_a_mudanca_de_regime(com_marco, gestor):
     """A recusa aparece em "Ver o que vai mudar", e não só ao criar a Retificação (FR-8713)."""
-    from processo_seletivo.interface.views import _recusar_mudanca_de_regime
+    from processo_seletivo.publicacoes.application.retificacoes import conferir_alteracoes
 
     emitir(com_marco, gestor, chave="emitir-185-conferencia")
-    base = effective_version(edital_id=com_marco["edital"].id).content
+    base = effective_version(edital_id=com_marco["edital"].id)
     ligar = {
         "targetPath": f"/stages/id={com_marco['etapa']}/ownResultPublication",
         "operation": "REPLACE",
@@ -96,7 +96,7 @@ def test_a_conferencia_da_tela_ja_recusa_a_mudanca_de_regime(com_marco, gestor):
     }
 
     with pytest.raises(DomainError, match="ordem de classificação emitida"):
-        _recusar_mudanca_de_regime(com_marco["edital"], base, [ligar])
+        conferir_alteracoes(com_marco["edital"], base, [ligar])
 
 
 # ---- a troca do Evento de um papel (revisão de 16/12/2026, D-013) -----------------------------

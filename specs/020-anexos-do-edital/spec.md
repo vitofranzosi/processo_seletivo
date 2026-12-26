@@ -459,7 +459,9 @@ e ausência de referência pendurada.
 - **FR-016**: Cada uma dessas operações MUST exigir a autorização de elaboração do Edital,
   verificada no backend.
 - **FR-017**: Artefato de Edital ainda não publicado MUST NOT ter endereço público, e MUST ser
-  alcançável apenas por quem tem autorização de elaboração, revisão ou homologação.
+  alcançável apenas por quem tem autorização de elaboração, revisão ou homologação. *Emendada pela
+  `112` em 26/12/2026 (FR-3507 daquela, P-2)*: também quem publica e quem conduz o abrem; a regra
+  passou a ser a capacidade única de ler o não publicado, a mesma da prévia e da composição.
 - **FR-018**: Os bytes examinados na revisão e na homologação MUST ser exatamente os que a
   publicação entregará. Como o resumo do artefato integra o conteúdo daquela versão (FR-029), trocar
   o arquivo depois da homologação MUST invalidá-la pelo mecanismo que já existe, e MUST NOT publicar

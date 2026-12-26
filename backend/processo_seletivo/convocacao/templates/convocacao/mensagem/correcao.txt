@@ -24,7 +24,7 @@ O identificador da inscrição só vai no link.
 {% endif %}
 Sua convocação no {{ edital }} foi corrigida
 
-Esta mensagem substitui a que enviamos em {{ citada_enviada.data }}, às {{ citada_enviada.hora }}. {% if citada_prazo %}Aquela informava prazo até {{ citada_prazo.dia_da_semana }}, {{ citada_prazo.data }}. {% endif %}O prazo que vale é o desta mensagem.
+Esta mensagem substitui a que enviamos em {{ citada_enviada.data }}, às {{ citada_enviada.hora }}. {% if citada_prazo %}Aquela informava prazo até {{ citada_prazo.dia_da_semana }}, {{ citada_prazo.data }}. {% endif %}O prazo que vale é o desta mensagem.{% if variante != "nenhum" and not orientacao.nada %} {% if devolvido %}O que você já enviou continua valendo, menos o que a comissão devolveu: esse precisa ser apresentado de novo. Veja qual na sua convocação.{% else %}Se você já enviou algo, continua valendo: não precisa enviar de novo.{% endif %}{% endif %}
 
 {{ processo }}
 
@@ -46,7 +46,7 @@ Como entrar: informe o seu e-mail na tela de acesso e digite o código de seis d
 
 {% if variante == "nenhum" %}Esta convocação ainda não é o resultado: a comissão o registra depois.{% elif requerimento_exigido %}Esta convocação ainda não é a matrícula: a comissão confere o que você enviar e registra o resultado.{% else %}Esta convocação ainda não é o resultado: a comissão confere o que você enviar e registra o resultado.{% endif %}
 
-Em caso de dúvida, fale com {{ atendimento }}.
+{% if atendimento %}Em caso de dúvida, fale com {{ atendimento }}.{% endif %}
 
 Para a sua segurança
 - O {{ instituicao }} não pede senha, pagamento nem documentos por e-mail.

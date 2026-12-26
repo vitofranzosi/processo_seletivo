@@ -360,3 +360,52 @@ def test_cada_item_da_ajuda_leva_ao_campo_que_explica(client, com_etapas):
     identificadores = set(re.findall(r'id="([^"]+)"', corpo))
     sem_destino = sorted(alvo for alvo in alvos if alvo not in identificadores)
     assert sem_destino == [], f"itens da ajuda apontando âncora que a tela não tem: {sem_destino}"
+
+
+def test_o_desempate_oferece_so_os_fatos_do_perfil_do_marco(client, com_etapas):
+    """225, FR-12718: o fato de outro Perfil era oferecido, e a publicação o recusava.
+
+    O já escolhido continua à vista: sumir com ele trocaria em silêncio o que o critério compara.
+    """
+    from processo_seletivo.editais.models.perfis import FatoDeclarado, PerfilVaga
+
+    outro = PerfilVaga.objects.create(
+        edital=com_etapas, code="OUTRO", name="Outro Perfil", immediate_vacancies=1
+    )
+    alheio = FatoDeclarado.objects.create(
+        perfil=outro, code="NASC", label="Data de nascimento", tipo="DATA"
+    )
+    identificar(client, "ana.elaboradora", ["elaborador"])
+    rota = reverse("interface:fragmento-criterio", args=[PERFIL, "0"])
+
+    novo = client.get(rota, {"edital": str(com_etapas.id), "indice": "0"}).content.decode()
+    ja_escolhido = client.get(
+        reverse("interface:fragmento-marco-recomposto", args=[PERFIL, "0"]),
+        marco_form(
+            edital=str(com_etapas.id),
+            **{
+                f"criterio-{PERFIL}-0-0-type": "MENOR_VALOR_DE_FATO",
+                f"criterio-{PERFIL}-0-0-target": str(alheio.pk),
+            },
+        ),
+    ).content.decode()
+
+    assert f'<option value="{FATO}"' in novo
+    assert str(alheio.pk) not in novo
+    assert f'<option value="{alheio.pk}" selected>' in ja_escolhido
+
+
+def test_o_como_preencher_diz_que_no_empate_o_corte_nao_sai(client, com_etapas):
+    """225, FR-12719: "a faixa para no alvo" se lia "entram só os que cabem", e não sai corte."""
+    client.post(
+        reverse("interface:compor-etapa", args=[com_etapas.id, "classificacao"]), marco_form()
+    )
+    corpo = client.get(
+        reverse("interface:compor-etapa", args=[com_etapas.id, "classificacao"])
+    ).content.decode()
+
+    ajuda = " ".join(
+        re.search(r'<details class="como-preencher">(.*?)</details>', corpo, re.S).group(1).split()
+    )
+    assert "não escolhe entre os empatados e não emite o corte" in ajuda
+    assert "com alvo 10 e 5 suplentes, é a 15ª" in ajuda

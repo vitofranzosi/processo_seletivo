@@ -184,7 +184,14 @@ def test_o_desfecho_passa_sempre_pela_previa(client, seletor_ligado, cenario_da_
     )
 
     assert not DesfechoDaConvocacao.objects.exists()
-    assert "Desistência registrada — Desistiu por escrito." in pagina
+    # As duas camadas do portal (156, FR-6404): a frase simples, e o fundamento recolhido sob ela.
+    hoje = f"{timezone.localtime():%d/%m/%Y}"
+    lido = _bloco(pagina)
+    assert (
+        "O que a pessoa lê primeiro Desistência registrada. A comissão registrou a sua desistência "
+        f"desta convocação em {hoje}. Esta convocação está encerrada para você." in lido
+    )
+    assert f"Recolhido em “Fundamento do registro” Registrado em {hoje}: Desistiu por" in lido
     assert "Este texto será mostrado a 1 pessoa." in pagina
     acao, campos = _campos_da_conferencia(pagina)
     client.post(acao, {**campos, "etapa": "confirmar"})
@@ -236,8 +243,11 @@ def test_a_conferencia_do_desfecho_diz_de_quem_e(
     convocar(edital, gestor, outra["id"], idempotency_key="q2")
     identificar(client, "carlos", ["gestor"])
 
-    lido = _bloco(_conferir_o_desfecho(client, edital, convocada["id"], especie))
+    pagina = _conferir_o_desfecho(client, edital, convocada["id"], especie)
+    lido = _bloco(pagina)
 
+    # O vermelho diz que o ato retira a vaga; o aceite confirma na cor comum (225, FR-12766).
+    assert ('value="confirmar" class="botao perigoso"' in pagina) == (especie != "ACEITE")
     assert f"{titulo}{pessoa['nome']}" in lido
     assert f"{pessoa['nome']} · {pessoa['protocolo']}" in lido
     assert outra["nome"] not in lido

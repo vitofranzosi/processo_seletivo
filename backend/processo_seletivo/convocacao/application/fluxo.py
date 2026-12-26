@@ -28,9 +28,11 @@ do gesto: repetir a confirmação completa os envios que não começaram e não 
 from zoneinfo import ZoneInfo
 
 from django.conf import settings
+from django.db.models import Exists, OuterRef
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 
+from processo_seletivo.avisos.application import desfechos as avisos_do_desfecho
 from processo_seletivo.classificacao.application import marco_intermediario
 from processo_seletivo.classificacao.domain.universo import por_identidade
 from processo_seletivo.comissoes.application import comando_de_comissao, exigir_base_de_comissao
@@ -55,6 +57,7 @@ from processo_seletivo.convocacao.application.desfechar import (
     apuracao_seguinte,
     auditar_desfecho,
     declarado_do_desfecho,
+    pedir_avisos,
     registrar,
 )
 from processo_seletivo.convocacao.domain import (
@@ -68,7 +71,11 @@ from processo_seletivo.convocacao.domain import (
 from processo_seletivo.convocacao.domain import especie as especie_da_posicao
 from processo_seletivo.convocacao.domain import orientacao as da_orientacao
 from processo_seletivo.convocacao.domain.prazo_apresentado import apresentar, curto, tempo_ate
-from processo_seletivo.convocacao.models import Convocacao
+from processo_seletivo.convocacao.models import (
+    Convocacao,
+    DesfechoDaConvocacao,
+    RevisaoDoNaoAtendimento,
+)
 from processo_seletivo.editais.domain.recortes import recortes_do_perfil, rotulo_do_recorte
 from processo_seletivo.ocupacao.domain.apuracao import chave_da_inscricao
 from processo_seletivo.processos.domain.finalizacao import ensure_processo_accepts_changes
@@ -1463,6 +1470,8 @@ def registrar_nao_atendimento_dos_vencidos(
     idempotency_key,
     lista_id=None,
     complemento="",
+    avisar=False,
+    endereco_do_portal="",
 ):
     """Um desfecho de não atendimento por convocação vencida, num ato só (`FR-877`, `FR-880`).
 
@@ -1470,6 +1479,7 @@ def registrar_nao_atendimento_dos_vencidos(
     mesma linha. E, no fim, **uma** tentativa de apuração seguinte, que conta todos os efeitos que
     o gesto escreveu (`D-005`).
     """
+    avisos_do_desfecho.recusar_se_desabilitado(avisar)
     payload = {
         "edital": str(edital_id),
         "perfil": str(perfil_id),
@@ -1525,6 +1535,15 @@ def registrar_nao_atendimento_dos_vencidos(
             correlation_id=correlacao,
         )
         declarado = {"desfechos": [declarado_do_desfecho(d) for d in desfechos], **seguinte}
+        if avisar:
+            declarado["avisos"] = pedir_avisos(
+                ctx,
+                desfechos,
+                actor=actor,
+                endereco_do_portal=endereco_do_portal,
+                idempotency_key=idempotency_key,
+                correlation_id=correlacao,
+            )
         ctx.concluir_sem_resultado(201, declarado)
         return declarado
 
@@ -1538,12 +1557,15 @@ def _travar_as_inscricoes(edital, *, perfil_id, marco_id, lista_id):
     """
     from processo_seletivo.inscricoes.models import Inscricao
 
+    vigentes = DesfechoDaConvocacao.objects.filter(
+        convocacao=OuterRef("pk"), sucessores__isnull=True
+    ).exclude(revisoes__decisao=RevisaoDoNaoAtendimento.Decisao.SEM_EFEITO)
     chamadas = Convocacao.objects.filter(
+        ~Exists(vigentes),
         edital=edital,
         perfil_id=identificador(perfil_id),
         marco_id=identificador(marco_id),
         lista_id=identificador(lista_id) if lista_id else None,
-        desfechos__isnull=True,
     ).values("inscricao_id")
     list(
         Inscricao.objects.select_for_update()

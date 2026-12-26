@@ -545,7 +545,9 @@ ul.retiradas .quando{color:var(--texto-fraco);font-size:.875rem;flex:0 0 auto;ma
 .filtros-da-mesa a:hover{border-color:var(--verde)}
 /* A causa do impedimento, ao lado da linha. Cinza e menor que o corpo: ela informa a ação
    seguinte sem competir com o protocolo, que é o que se procura na varredura da tabela. */
-.motivo-da-prontidao{color:var(--texto-fraco);font-size:.85rem;max-width:22rem}
+/* O mínimo evita a frase de uma palavra por linha no celular; a tabela já rola na moldura dela
+   (P-3 da `175`). */
+.motivo-da-prontidao{color:var(--texto-fraco);font-size:.85rem;min-width:9rem;max-width:22rem}
 /* O desfecho do lote, agrupado por causa. Fundo neutro e não de sucesso: um lote com
    vinte e sete recusas não é um sucesso, e pintá-lo de verde diria o contrário. */
 .resultado-do-lote{background:var(--cinza-fundo);border-left:4px solid var(--borda);
@@ -948,3 +950,13 @@ form.confirmar .salvar{border-top:0;padding:var(--e-2) 0 0}
 /* A relação da Etapa a publicar (185): o protocolo inteiro, que é o que se confere linha a linha
    contra a convocação. Em 375 px ele se partia em "INS-2026-" / "1984". */
 .relacao-da-etapa td:first-child{white-space:nowrap}
+/* Alto contraste do sistema (225, FR-12765). Ele tira os fundos e pinta toda borda, inclusive a
+   transparente. Só entra aqui o que perderia informação: o selo que só tem fundo, o item atual que se
+   marca pela borda que os outros têm transparente, e a marca, que é imagem e não troca de cor. */
+@media (forced-colors:active){
+  .situacao,.marca-sua,.marca-irreversivel{border:1px solid}
+  .secoes-da-gestao nav a:not([aria-current]){border-left-color:Canvas}
+  .visoes-da-mesa a:not([aria-current]),.aba-da-lista:not([aria-current]){border-bottom-color:Canvas}
+  .abas-da-agenda a:not([aria-current]){border-color:Canvas}
+  .logo-do-gps,.simbolo-do-gps{forced-color-adjust:none;background:var(--branco)}
+}

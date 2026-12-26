@@ -133,6 +133,8 @@ def test_o_resumo_responde_e_ha_um_botao_que_convoca(client, montar, forma):
         "Informado por você",
     ):
         assert resposta_da_pagina in corpo
+    # A frase é só de quem regulariza (214, FR-11892).
+    assert "O prazo corre da publicação desta convocação." not in corpo
     assert resposta.content.decode().count('value="confirmar"') == 1
 
 

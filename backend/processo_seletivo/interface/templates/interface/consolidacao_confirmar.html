@@ -134,7 +134,7 @@ promete o que se pretende, e aquela responde pelo que foi feito.
   <input type="hidden" name="inscricoes" value="{% for item in consolidaveis %}{{ item.inscricao.id }} {% endfor %}{% for recusa in recusas %}{{ recusa.inscricao.id }} {% endfor %}">
   <p class="salvar">
     {% if consolidaveis %}
-    <button type="submit" class="botao perigoso">Consolidar {{ consolidaveis|length }} inscriç{{ consolidaveis|length|pluralize:"ão,ões" }}</button>
+    <button type="submit" class="botao">Consolidar {{ consolidaveis|length }} inscriç{{ consolidaveis|length|pluralize:"ão,ões" }}</button>
     {% else %}
     {% comment %}
     Nada a consolidar não é erro de pedido — as inscrições existem e a Etapa está aberta —, e por

@@ -43,6 +43,9 @@ from processo_seletivo.avaliacoes.application import ficha as ficha_app
 from processo_seletivo.avaliacoes.application import impedimento as impedimento_app
 from processo_seletivo.avaliacoes.application import mesa as mesa_app
 from processo_seletivo.avaliacoes.application import selectors as avaliacao_selectors
+from processo_seletivo.avaliacoes.application.aviso_da_programacao import (
+    ROTULOS_DA_TRILHA as ROTULOS_DA_PROGRAMACAO,
+)
 from processo_seletivo.avaliacoes.application.mesa import (
     BASE_DA_MESA,
     CONSULTAR_DOCUMENTO,
@@ -57,6 +60,7 @@ from processo_seletivo.avaliacoes.domain.previsao import (
     forma_publicada,
     rotulos,
 )
+from processo_seletivo.avisos.application import lembretes
 from processo_seletivo.avisos.application import pendencias as avisos_pendencias
 from processo_seletivo.classificacao.application import ordem_sem_resultado
 from processo_seletivo.classificacao.application.corte import (
@@ -208,6 +212,7 @@ from processo_seletivo.interface import (
     atos,
     atos_processo,
     atos_retificacao,
+    camadas_do_portal,
     centro_do_edital,
     conceitos,
     conducao_da_convocacao,
@@ -231,6 +236,7 @@ from processo_seletivo.interface import (
     quadro_da_convocacao,
     relatorio_do_edital,
     revisao,
+    versao_base,
 )
 from processo_seletivo.interface import agenda as agenda_dos_editais
 from processo_seletivo.interface import aplicacao as aplicacao_ui
@@ -243,6 +249,7 @@ from processo_seletivo.interface import supervisao as supervisao_do_processo
 from processo_seletivo.interface import visao_geral as visao_institucional
 from processo_seletivo.interface.agenda import DIAS_DA_SEMANA
 from processo_seletivo.interface.conducao import CONDUCAO_DA_RETIFICACAO
+from processo_seletivo.interface.porta_do_nao_publicado import exigir_a_leitura
 from processo_seletivo.interface.templatetags import interface_extras
 from processo_seletivo.portal.arquivos import (
     ArquivoIndisponivel,
@@ -262,6 +269,7 @@ from processo_seletivo.processos.application.selectors import (
 )
 from processo_seletivo.processos.domain.finalizacao import PROCESSO_FINAL, pending_editais
 from processo_seletivo.processos.models import Edital, ProcessoSeletivo
+from processo_seletivo.publicacoes.application import leitura_do_nao_publicado
 from processo_seletivo.publicacoes.application.aplicacao import criar_retificacao_com_gestos
 from processo_seletivo.publicacoes.application.contexto_do_ato import (
     fechos_previstos,
@@ -273,6 +281,7 @@ from processo_seletivo.publicacoes.application.retificacoes import (
     advertencias_do_ato,
     advertencias_do_vigente,
     alteracoes_declaradas,
+    conferir_alteracoes,
     conteudo_base,
     edit_retification,
 )
@@ -301,6 +310,7 @@ from processo_seletivo.resultados.application import ocorrencia as ocorrencia_ap
 from processo_seletivo.resultados.application import prontidao as prontidao_013
 from processo_seletivo.resultados.application import selectors as resultado_selectors
 from processo_seletivo.resultados.domain import deliberacao as deliberacao_da_etapa
+from processo_seletivo.seguranca.application.acessos import nome_legivel, pessoas_conhecidas
 from processo_seletivo.seguranca.application.authorization import (
     base_de_permissao,
     frase_do_aviso,
@@ -1195,6 +1205,25 @@ def mensagem_legivel(mensagem, grupos, campos):
     )
 
 
+def frases_legiveis(mensagens, conteudo, alteracoes=()):
+    """As mensagens de um ato, com os nomes do conteúdo que ele produziria (225).
+
+    Com as Alterações aplicadas, porque o impeditivo costuma ser do item que o próprio ato
+    acrescenta, e o conteúdo de partida não o conhece. Os nomes só se montam quando alguma mensagem
+    traz caminho: percorrer o Edital inteiro para traduzir nada seria trabalho em toda recusa.
+    """
+    mensagens = list(mensagens)
+    if not any(CAMINHO_NA_MENSAGEM.search(mensagem) for mensagem in mensagens):
+        return mensagens
+    try:
+        conteudo, _ = apply_changes(conteudo, list(alteracoes), publication_id="conferencia")
+    except (ValueError, KeyError, TypeError):
+        # O ato que não se monta é recusado por isso; o que já existia continua tendo nome.
+        pass
+    grupos, campos = nomes_dos_caminhos(conteudo)
+    return [mensagem_legivel(mensagem, grupos, campos) for mensagem in mensagens]
+
+
 def pode_compor(edital, ator) -> bool:
     """Esta pessoa pode compor **este** Edital? (037, `FR-542`)
 
@@ -1762,13 +1791,6 @@ def compor(request, edital_id):
     return redirect(reverse("interface:compor-etapa", args=[edital_id, CHAVES_ETAPA[0]]))
 
 
-# Quem pode ler o artefato de um Edital que ainda não foi publicado (020, FR-017). É a lista da
-# regra, e não a dos papéis que "fariam sentido": `edital:publicar` não está aqui porque a FR-017
-# nomeia elaboração, revisão e homologação, e alargar a regra por conveniência é como uma fronteira
-# de autorização se perde.
-LEITURA_DO_RASCUNHO = ("edital:elaborar", "edital:submeter", "edital:homologar")
-
-
 @require_http_methods(["POST"])
 def anexos_acao(request, edital_id):
     """As cinco operações sobre a coleção de Anexos, numa rota só (020, FR-015).
@@ -1841,20 +1863,13 @@ def anexos_acao(request, edital_id):
 
 @require_http_methods(["GET"])
 def anexo_do_rascunho(request, edital_id, anexo_id):
-    """Os bytes do anexo antes da publicação, para quem elabora, revisa e homologa (FR-017, FR-018).
+    """Os bytes do anexo do rascunho, para quem lê o não publicado (020, FR-018; 112, FR-3507).
 
-    Conferir bytes que não se pode abrir não é conferir. Mas o artefato de Edital não publicado
-    **não é conteúdo público**, e estar autenticado no mesmo escopo institucional não basta: a
-    primeira redação desta view conferia só isso, e entregava o rascunho a gestor, publicador,
-    auditor e a qualquer identidade da casa. Escopo diz **de quem é** o Edital; capacidade diz
-    **quem pode** vê-lo antes de ele existir para o público.
-
-    As três capacidades são as que a FR-017 nomeia, e nenhuma a mais. `edital:publicar` fica de
-    fora porque a regra escrita diz "elaboração, revisão ou homologação" — incluí-la é decisão de
-    produto, e não de implementação.
-
-    A recusa é **404**, e não 403: dizer "existe, mas você não pode" já entregaria que existe, que
-    é a mesma régua de `exigir_titularidade` na `009`.
+    Conferir bytes que não se pode abrir não é conferir, e o artefato de Edital não publicado não é
+    conteúdo público. A regra é a da prévia e da composição desde a `112`: até ali, a FR-017 da
+    `020` nomeava elaboração, revisão e homologação, e o publicador lia na prévia o anexo que aqui
+    lhe era recusado. **No Edital publicado também**: o que está aqui é a tabela da elaboração, e
+    quem não a lê tem o anexo na página pública.
     """
     ator = identidade.ator_da_sessao(request)
     if ator is None:
@@ -1862,7 +1877,7 @@ def anexo_do_rascunho(request, edital_id, anexo_id):
     edital = obter_edital(actor=ator, edital_id=edital_id)
     if edital is None:
         raise Http404
-    if not any(ator.can(capacidade) for capacidade in LEITURA_DO_RASCUNHO):
+    if not leitura_do_nao_publicado.le_o_conteudo(ator):
         raise Http404
     anexo = edital.anexos.select_related("artefato").filter(pk=anexo_id).first()
     if anexo is None:
@@ -2404,9 +2419,7 @@ def _contexto_da_importacao(request, edital, ator, etapa):
     from processo_seletivo.editais.application.importacao import importacao_do_edital
     from processo_seletivo.interface.importacao import decisoes_legiveis
 
-    if edital.status not in ANTES_DA_PUBLICACAO or not any(
-        ator.can(capacidade) for capacidade in LEITURA_DO_RASCUNHO
-    ):
+    if edital.status not in ANTES_DA_PUBLICACAO or not leitura_do_nao_publicado.le_o_conteudo(ator):
         return {"importacao": None}
     importacao = importacao_do_edital(edital)
     if importacao is None:
@@ -3728,6 +3741,8 @@ def _edital_do_fragmento(request, *, com_ator=False):
     edital = obter_edital(actor=ator, edital_id=identificador)
     if edital is None:
         raise Http404
+    # O identificador vem da query, e a porta das rotas só lê o do caminho (112, FR-3511).
+    exigir_a_leitura(ator, edital.id)
     # `com_ator` devolve também quem pediu, para que o chamador que precisa dele — os fragmentos da
     # duplicação (043) — não o resolva uma segunda vez.
     return (edital, ator) if com_ator else edital
@@ -4726,6 +4741,31 @@ def _comunicados_no_centro(request, ator, edital):
     return bloco_do_centro(request, ator, edital)
 
 
+def _so_a_existencia(request, ator, edital):
+    """A porta já leu o alcance nesta requisição; sem ela — teste, shell —, a regra responde."""
+    alcance = getattr(request, "alcance_do_edital", None)
+    if alcance is None:
+        alcance = leitura_do_nao_publicado.alcance_do_edital(ator, edital.id)
+    return alcance is not leitura_do_nao_publicado.Alcance.CONTEUDO
+
+
+def _desenhar_sem_o_conteudo(request, ator, edital):
+    """O Edital não publicado para a comissão e o auditor: que existe, e em que passo (FR-3509).
+
+    Nada do conteúdo é lido aqui — nem pendências, nem quem atuou, nem a prévia.
+    """
+    return render(
+        request,
+        "interface/edital_sem_leitura.html",
+        {
+            "edital": edital,
+            "trilha": _trilha(edital),
+            "acoes": acoes.do_edital(edital, ator),
+            "gere_a_comissao": pode_gerir_comissao(ator, edital.processo) is not None,
+        },
+    )
+
+
 @require_http_methods(["GET"])
 def detalhe(request, edital_id):
     """A página do Edital: o Centro de Controle, quando há andamento; o detalhe, quando não (138).
@@ -4740,6 +4780,8 @@ def detalhe(request, edital_id):
     edital = obter_edital(actor=ator, edital_id=edital_id)
     if edital is None:
         raise Http404
+    if _so_a_existencia(request, ator, edital):
+        return _desenhar_sem_o_conteudo(request, ator, edital)
     # A versão vigente lida uma vez por Edital nesta requisição (160, R-009): a derivação a relia
     # a cada função de outra feature. Só leitura, e só aqui dentro (D-009 da `160`).
     with versao_vigente_da_requisicao():
@@ -4804,6 +4846,8 @@ def _desenhar_o_detalhe(request, leitura, *, pagina_anterior=False):
             # As Retificações ainda não publicadas (103, FR-2701). As publicadas estão em
             # `documentos`, e não se repetem aqui (FR-2703): a seção é do trabalho em curso.
             "retificacoes_em_curso": em_curso,
+            # "Nenhuma em curso" só a quem as leria: aos demais, a seção não vem (112, FR-3510).
+            "le_retificacoes_em_curso": leitura_do_nao_publicado.le_o_conteudo(ator),
             # Se alguma delas espera esta pessoa (104, FR-2819): o cartão "O que fazer agora" a
             # nomeia, e deixa de afirmar que não há ato.
             "retificacao_aguarda_voce": any(item["meu_ato"] for item in em_curso),
@@ -5083,7 +5127,7 @@ def praticar_ato(request, edital_id, acao):
     try:
         _executar(ato, request, ator, edital)
     except DomainError as exc:
-        contexto["erro"] = exc.detail
+        [contexto["erro"]] = frases_legiveis([exc.detail], edital_snapshot(edital))
         # **A lista de agora, e não a da abertura da tela** (113, FR-3543): o que impediu pode ter
         # nascido depois do GET, e a tela que reexibe a recusa precisa mostrá-lo.
         edital.refresh_from_db()
@@ -5255,7 +5299,8 @@ def _executar(ato, request, ator, edital):
     return ato.command(**argumentos)
 
 
-def _versao_vigente(edital):
+def _ultima_versao_publicada(edital):
+    """A base da composição: a de maior início de vigência, **mesmo que ainda não vigore** (123)."""
     return (
         VersaoConsolidada.objects.filter(edital=edital)
         .order_by("-valid_from", "-materialized_at")
@@ -5274,7 +5319,7 @@ def _base_da_composicao(edital, dados):
     volta a ela; quem publicou no intervalo é tratado pelas precondições da elaboração.
     """
     if dados is None:
-        return _versao_vigente(edital)
+        return _ultima_versao_publicada(edital)
     # No POST a versão é obrigatória, e não opcional com queda para a vigente: um formulário
     # antigo que não a envie resolveria as referências contra outro conteúdo, que é o defeito
     # que esta função existe para impedir.
@@ -5283,24 +5328,6 @@ def _base_da_composicao(edital, dados):
     except ValueError:
         return None
     return VersaoConsolidada.objects.filter(edital=edital, pk=declarada).first()
-
-
-def _recusar_mudanca_de_regime(edital, projecao, alteracoes):
-    """As recusas de `retificacoes.py` que quem confere precisa saber antes de justificar: a do
-    regime da Etapa (185) e a da regra de validade depois do início (187, D-009, T058).
-
-    As duas são as mesmas da gravação, sobre o conteúdo que as alterações produziriam. A da validade
-    lê o instante de agora, como a criação: a publicação confere de novo, no instante em que passa a
-    valer.
-    """
-    from processo_seletivo.publicacoes.application.retificacoes import (
-        _recusar_mudanca_da_validade,
-        _recusar_mudanca_de_regime_com_ato_dependente,
-    )
-
-    proposto, _ = apply_changes(projecao, alteracoes, publication_id="conferencia")
-    _recusar_mudanca_de_regime_com_ato_dependente(edital, projecao, proposto)
-    _recusar_mudanca_da_validade(edital, projecao, proposto)
 
 
 @require_http_methods(["GET", "POST"])
@@ -5343,7 +5370,7 @@ def retificar(request, edital_id):
     # está, e a leitura pública continua literal (T-002).
     projecao = conteudo_base(base)
 
-    def gravar(todas, calculados):
+    def gravar(alteracoes, calculados):
         nova, _ = criar_retificacao_com_gestos(
             gestos=[gesto_na_retificacao.registro(c) for c in calculados],
             actor=ator,
@@ -5351,7 +5378,7 @@ def retificar(request, edital_id):
             data={
                 "baseSnapshotId": base.id,
                 "justification": (request.POST.get("justificativa") or "").strip(),
-                "changes": todas,
+                "changes": alteracoes,
                 **_vigencia(request.POST),
             },
             idempotency_key=request.POST.get("chave_idempotencia", ""),
@@ -5364,7 +5391,25 @@ def retificar(request, edital_id):
     return _compor_retificacao(request, ator, edital, base, projecao, dados, gravar)
 
 
-def _compor_retificacao(request, ator, edital, base, projecao, dados, gravar, edicao=None):
+def _impeditivos_do_ato(recusa, grupos, legiveis):
+    """Cada achado da recusa, com a âncora do cartão em que ele se corrige (123, FR-3941, FR-3942).
+
+    A recusa de uma guarda não traz achados: ela é uma frase só, sem cartão que se possa apontar.
+    `legiveis` troca o caminho pelo nome: a frase do domínio é a da API, e aqui quem lê é a pessoa.
+    """
+    frases = legiveis([achado.message for achado in recusa.achados] or [recusa.detail])
+    destinos = [
+        retificacao_ui.ancora_do_caminho(grupos, achado.path) for achado in recusa.achados
+    ] or [None]
+    return [
+        {"mensagem": frase, "destino": destino}
+        for frase, destino in zip(frases, destinos, strict=True)
+    ]
+
+
+def _compor_retificacao(
+    request, ator, edital, base, projecao, dados, gravar, edicao=None, ato_inteiro=None
+):
     """O formulário de Retificar, para criar ou para editar (103, R-005).
 
     **Um miolo, duas portas.** A criação parte do conteúdo vigente e grava uma Retificação nova; a
@@ -5373,10 +5418,18 @@ def _compor_retificacao(request, ator, edital, base, projecao, dados, gravar, ed
     conferir, recusar — é o mesmo, e é por isso que mora aqui uma vez: uma segunda cópia deste
     formulário divergiria na primeira correção.
 
-    `gravar(todas, calculados)` é o que a confirmação faz, e devolve o redirecionamento. `edicao` é
+    `gravar(ato, calculados)` é o que a confirmação faz, e devolve o redirecionamento. `edicao` é
     `None` na criação; na edição, o que a tela precisa dizer da Retificação que está sendo editada.
+
+    `ato_inteiro(todas)` são as Alterações que a confirmação deixaria no ato: na criação, as desta
+    tela; na edição, a fusão delas com o que a Retificação já declara. É delas que saem a marca "na
+    proposta" e a conferência dos impeditivos (123).
     """
+    ato_inteiro = ato_inteiro or (lambda todas: todas)
     erros, resumo = [], []
+    # O ato como a confirmação o deixaria, ou `None` enquanto não se pôde calculá-lo; e a recusa que
+    # o conteúdo dele teria.
+    ato, recusa = ato_inteiro([]) if dados is None and edicao else None, None
     # Os gestos de "aplicar a todos" declarados na tela (051, R-011). Lidos **antes** de tudo o que
     # pode recusar o envio: uma recusa não pode apagar da tela o gesto que a pessoa declarou. **Não
     # na edição** (103, D-008, FR-2724): o gesto é registrado como ato próprio ao criar, e
@@ -5421,11 +5474,7 @@ def _compor_retificacao(request, ator, edital, base, projecao, dados, gravar, ed
                 todas = alteracoes + [
                     alteracao for calculado in calculados for alteracao in calculado.alteracoes
                 ]
-                # **A mudança de regime da Etapa é recusada já na conferência** (185, FR-8713): a
-                # recusa da gravação é a mesma, mas quem confere precisa saber antes de escrever a
-                # justificativa — e não ao clicar em "Criar Retificação".
-                if todas:
-                    _recusar_mudanca_de_regime(edital, projecao, todas)
+                ato = ato_inteiro(todas)
                 # Na edição, nenhuma diferença é legítimo: a pessoa pode estar só corrigindo a
                 # justificativa ou desfazendo uma remoção. Se o ato inteiro ficar vazio, quem diz é
                 # a gravação, depois da fusão (103, FR-2718).
@@ -5452,11 +5501,21 @@ def _compor_retificacao(request, ator, edital, base, projecao, dados, gravar, ed
                             "conteúdo para ter efeito."
                         )
                     else:
-                        return gravar(todas, calculados)
+                        return gravar(ato, calculados)
+                elif ato:
+                    # O que "Criar" recusaria, dito já aqui (123, FR-3940): antes, a pessoa só
+                    # descobria depois de escrever a justificativa.
+                    vigencia = _vigencia(request.POST).get("effectiveAt")
+                    try:
+                        conferir_alteracoes(edital, base, ato, vigencia=vigencia)
+                    except DomainError as exc:
+                        recusa = exc
             except ValueError as exc:
                 erros.append(str(exc))
             except DomainError as exc:
                 erros.append(exc.detail)
+                # Recusado ao confirmar, a tela volta com o caminho até cada achado.
+                recusa = exc if exc.achados else None
         # **As consequências só para a tela que volta**, e nunca antes de criar: quem confirmou foi
         # redirecionado, e ler ordens e divulgações para ele seria trabalho que ninguém lê (FR-941).
         # O proposto já traz as Alterações digitadas; basta somar as dos gestos. E conteúdo que nem
@@ -5481,12 +5540,28 @@ def _compor_retificacao(request, ator, edital, base, projecao, dados, gravar, ed
     if ator.can("retificacao:elaborar") and edicao is None:
         gesto_na_retificacao.anotar_botoes(grupos, projecao)
     blocos = gesto_na_retificacao.blocos(calculados, projecao)
+    if ato is not None:
+        estado_da_proposta = retificacao_ui.marcar_na_proposta(grupos, ato)
+    elif dados:
+        # Sem proposta calculada, qualquer marca seria palpite (123, D-008).
+        estado_da_proposta = "Proposta não conferida: veja a recusa no alto"
+    else:
+        estado_da_proposta = "Proposta ainda não conferida"
+    for item in resumo:
+        item["destino"] = retificacao_ui.ancora_do_caminho(grupos, item["caminho"])
+
+    def legiveis(mensagens):
+        return frases_legiveis(mensagens, projecao, todas)
+
     return render(
         request,
         "interface/retificar.html",
         {
             "edital": edital,
             "base": base,
+            "versao_base": versao_base.descrever(base),
+            "estado_da_proposta": estado_da_proposta,
+            "impeditivos": _impeditivos_do_ato(recusa, grupos, legiveis) if recusa else [],
             "grupos": grupos,
             # As mesmas linhas, divididas nas seções que a tela desenha e que o índice do topo
             # alcança. `grupos` continua servindo a leitura de quem não pode elaborar, que é uma
@@ -5551,7 +5626,7 @@ def _compor_retificacao(request, ator, edital, base, projecao, dados, gravar, ed
             "alteracoes_do_ato": len(todas),
             "alteracoes_dos_gestos": sum(bloco["alteracoes"] for bloco in blocos),
             "alteracoes_digitadas": len(todas) - sum(bloco["alteracoes"] for bloco in blocos),
-            "erros": erros,
+            "erros": legiveis(erros),
             "justificativa": (
                 (request.POST.get("justificativa") or "")
                 if dados
@@ -5642,7 +5717,7 @@ def retificacao_editar(request, retificacao_id):
 
     base = item.base_snapshot
     projecao_da_base = conteudo_base(base)
-    existentes = alteracoes_declaradas(item)
+    existentes = retificacao_ui.retirada_em_branco(alteracoes_declaradas(item))
     # O proposto mostrado leva **todas** as remoções, desfeitas ou não: é dele que saem as
     # referências do formulário, e elas não podem mudar porque a pessoa marcou uma caixa.
     proposto = aplicar_alteracoes(projecao_da_base, existentes)
@@ -5652,8 +5727,7 @@ def retificacao_editar(request, retificacao_id):
         if str(indice).isdigit()
     }
 
-    def gravar(todas, calculados):
-        fundidas, _ = fundir(projecao_da_base, existentes, todas, desfeitas=desfeitas)
+    def gravar(fundidas, calculados):
         if not fundidas:
             raise ValueError(
                 "Com esta edição a Retificação não mudaria conteúdo nenhum do Edital. Desfaça "
@@ -5704,7 +5778,17 @@ def retificacao_editar(request, retificacao_id):
         ],
     }
     return _compor_retificacao(
-        request, ator, item.edital, base, proposto, dados, gravar, edicao=edicao
+        request,
+        ator,
+        item.edital,
+        base,
+        proposto,
+        dados,
+        gravar,
+        edicao=edicao,
+        ato_inteiro=lambda todas: retificacao_ui.retirada_nula(
+            fundir(projecao_da_base, existentes, todas, desfeitas=desfeitas)[0]
+        ),
     )
 
 
@@ -5725,6 +5809,7 @@ def retificacao_detalhe(request, retificacao_id):
             "retificacao": item,
             "edital": item.edital,
             "alteracoes": _alteracoes_legiveis(item),
+            "versao_base": versao_base.descrever(item.base_snapshot),
             "ofertas": ofertas,
             "proximo_passo": atos_retificacao.proximo_passo(item, ator, ofertas),
             "pode_editar": atos_retificacao.pode_editar(item, ator),
@@ -5792,7 +5877,9 @@ _PARECE_INSTANTE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}")
 # que é como ele chega no caminho normativo, sob a coleção da entidade que o carrega.
 CAMPOS_POR_COLECAO = {
     "": retificacao_ui.CAMPOS_RAIZ,
-    "profiles": retificacao_ui.CAMPOS_PERFIL + retificacao_ui.CAMPOS_DA_REVERSAO,
+    "profiles": retificacao_ui.CAMPOS_PERFIL
+    + retificacao_ui.CAMPOS_DA_REVERSAO
+    + retificacao_ui.CAMPOS_DA_SEQUENCIA,
     "schedule": retificacao_ui.CAMPOS_EVENTO,
     "stages": retificacao_ui.CAMPOS_ETAPA,
     "sections": retificacao_ui.CAMPOS_SECAO,
@@ -5818,6 +5905,8 @@ CAMPO_EM_PORTUGUES = {
     ("classificationMilestones", "appealWindow"): "Janela recursal",
     ("classificationMilestones", "drawMethod"): nomes_do_sorteio.SORTEIO_PROPRIO,
     ("profiles", "vacancyReversion"): "Reversão de vaga reservada",
+    # A sequência que o ato retira sai inteira, pelo objeto (184).
+    ("profiles", "convocationSequence"): "Sequência de convocação",
 }
 
 
@@ -5900,7 +5989,9 @@ def _alteracoes_legiveis(retificacao):
     for alteracao in retificacao.alteracoes.all():
         anterior = retificacao_ui._ler(base, alteracao.target_path)
         removendo = alteracao.operation == "REMOVE"
-        legivel = _anexo_legivel(base, alteracao, anterior)
+        legivel = _anexo_legivel(base, alteracao, anterior) or _sequencia_legivel(
+            base, alteracao, anterior
+        )
         if legivel is _OMITIR:
             continue
         legiveis.append(
@@ -5925,6 +6016,41 @@ def _alteracoes_legiveis(retificacao):
 # A linha que existe no ato e não se mostra: dizer duas vezes a mesma substituição, uma delas em
 # SHA-256, é o que esta correção veio desfazer.
 _OMITIR = object()
+
+
+def _sequencia_legivel(base, alteracao, anterior):
+    """A sequência de convocação em códigos (184): gravada, ela é uma lista de identidades."""
+    caminho = alteracao.target_path or ""
+    dono, _, folha = caminho.partition("/convocationSequence")
+    if not caminho.startswith("/profiles/") or dono == caminho:
+        return None
+    if folha == "/endRule":
+        ler = dict(retificacao_ui.FINS_DA_SEQUENCIA).get
+    else:
+        # A Modalidade que este mesmo ato acrescenta não está na base, e a sequência já a nomeia.
+        opcoes = [
+            *retificacao_ui.opcoes_da_sequencia(retificacao_ui._ler(base, dono) or {}),
+            *(
+                (str(item.new_value.get("id")), item.new_value.get("code") or "")
+                for item in alteracao.retificacao.alteracoes.all()
+                if item.target_path == f"{dono}/competitionModalities/-"
+            ),
+        ]
+
+        def ler(valor):
+            posicoes = valor.get("positions") if isinstance(valor, dict) else valor
+            return retificacao_ui.posicoes_legiveis(posicoes, opcoes)
+
+    onde, campo = _onde_e_campo(base, caminho)
+    return {
+        "caminho": caminho,
+        "onde": onde,
+        "campo": campo,
+        "operacao": alteracao.operation,
+        "antes": ler(anterior) or "—",
+        "depois": ler(alteracao.new_value) or "retirada do Edital",
+    }
+
 
 CAMPO_DO_ANEXO = {
     "artifactId": "Arquivo do anexo",
@@ -5990,6 +6116,21 @@ def _anexo_legivel(base, alteracao, anterior):
     }
 
 
+def _frases_da_retificacao(retificacao, mensagens):
+    return frases_legiveis(
+        mensagens,
+        conteudo_base(retificacao.base_snapshot),
+        [
+            {
+                "targetPath": item.target_path,
+                "operation": item.operation,
+                "newValue": item.new_value,
+            }
+            for item in retificacao.alteracoes.all()
+        ],
+    )
+
+
 @require_http_methods(["GET", "POST"])
 def praticar_ato_retificacao(request, retificacao_id, acao):
     ator = identidade.ator_da_sessao(request)
@@ -6010,6 +6151,7 @@ def praticar_ato_retificacao(request, retificacao_id, acao):
         "edital": item.edital,
         "ato": ato,
         "alteracoes": _alteracoes_legiveis(item),
+        "versao_base": versao_base.descrever(item.base_snapshot),
         "impedimento": impedimento,
         "recusa_certa": bool(impedimento),
         # A passagem de bastão dita antes do ato (103, FR-2728), e a segregação que o ato vai
@@ -6022,11 +6164,11 @@ def praticar_ato_retificacao(request, retificacao_id, acao):
         # O que a conferência do ato sabe e descartava (027, FR-336). A submissão de um rascunho
         # mostra as advertências dele; a Retificação as calculava e jogava fora, de modo que o
         # mesmo conteúdo dizia duas coisas diferentes conforme o caminho por onde chegava.
-        "advertencias": advertencias,
+        "advertencias": _frases_da_retificacao(item, [a.message for a in advertencias]),
         # As que o conteúdo vigente já tinha, recolhidas abaixo das que esta Retificação introduz
         # (104, FR-2825): quem homologa a correção de uma localidade lia, primeiro, avisos sobre
         # vagas de outra modalidade que nada tinham com o ato.
-        "advertencias_anteriores": anteriores,
+        "advertencias_anteriores": _frases_da_retificacao(item, [a.message for a in anteriores]),
     }
     if ato.exige_signatario and not contexto["escolha_da_autoridade"]["opcoes"]:
         contexto["recusa_certa"] = True
@@ -6041,7 +6183,7 @@ def praticar_ato_retificacao(request, retificacao_id, acao):
         autoridade_id = request.POST.get("signatario", "") if ato.exige_signatario else None
         atos_retificacao.executar(ato, request, ator, item, autoridade_id)
     except DomainError as exc:
-        contexto["erro"] = exc.detail
+        [contexto["erro"]] = _frases_da_retificacao(item, [exc.detail])
         return render(request, "interface/retificacao_confirmar.html", contexto, status=exc.status)
     return redirect(f"{reverse('interface:retificacao-detalhe', args=[item.id])}?ato={ato.chave}")
 
@@ -6408,6 +6550,9 @@ OPERACOES = {
     # A renúncia da própria pessoa e a decisão sobre ela (208, FR-11270). O registro é um desfecho.
     "CONVOCACAO_RENUNCIAR": "Renúncia à vaga confirmada pela pessoa convocada",
     "CONVOCACAO_RENUNCIA_SEM_EFEITO": "Renúncia à vaga tornada sem efeito",
+    # A releitura do não atendimento (212, FR-11606).
+    "CONVOCACAO_NAO_ATENDIMENTO_SEM_EFEITO": "Não atendimento tornado sem efeito",
+    "CONVOCACAO_NAO_ATENDIMENTO_CONFIRMADO": "Não atendimento relido e mantido",
     "CONVOCACAO_COMUNICAR": "Comunicação de convocação emitida",
     "CONVOCACAO_ATESTAR": "Atestado de fato externo registrado",
     # A leitura do candidato (`FR-288b`). Entra na mesma trilha porque a pergunta que ela responde
@@ -6478,6 +6623,8 @@ OPERACOES = {
     # O aviso de pendência documental (134): o gesto de quem confere e cada resultado do despacho.
     "AVISO_PENDENCIAS": "Aviso de pendência documental às pessoas convocadas",
     "AVISO_PENDENCIA_ENVIO": "Resultado do envio de aviso de pendência documental",
+    # O lembrete que o despacho gera sozinho (213, FR-11709).
+    "AVISO_LEMBRETE": "Lembrete automático da convocação",
     # Cada tentativa da confirmação da inscrição por e-mail (181, FR-8358). "Enviada" quer dizer
     # aceita pelo servidor de correio, e não recebida (FR-8359): o rótulo diz tentativa, e não
     # entrega.
@@ -6490,6 +6637,7 @@ OPERACOES = {
     # recebido.
     **ROTULOS_DA_FORMALIZACAO,
     **ROTULOS_DA_AGENDA,
+    **ROTULOS_DA_PROGRAMACAO,
 }
 AGREGADOS = {
     "ProcessoSeletivo": "Processo Seletivo",
@@ -6507,6 +6655,7 @@ AGREGADOS = {
     "DesfechoDaConvocacao": "Desfecho de convocação",
     "RenunciaAVaga": "Renúncia à vaga",
     "RenunciaSemEfeito": "Renúncia à vaga sem efeito",
+    "RevisaoDoNaoAtendimento": "Revisão de não atendimento",
     "ComunicacaoEmitida": "Comunicação de convocação",
     "AtestadoDeFatoExterno": "Atestado de fato externo",
     "ApresentacaoDeDocumento": "Documento apresentado na convocação",
@@ -6606,6 +6755,15 @@ def _processo_do_ator(ator, processo_id):
     return processo
 
 
+def _editais_conhecidos_do_processo(ator, processo):
+    """Os Editais do Processo que a pessoa sabe que existem (112, FR-3513)."""
+    return list(
+        leitura_do_nao_publicado.editais_conhecidos(ator, processo.editais.all()).order_by(
+            "year", "number"
+        )
+    )
+
+
 @require_http_methods(["GET"])
 def processo_detalhe(request, processo_id):
     """Situação do Processo, seus Editais, os atos do ciclo de vida — e onde cada Edital está.
@@ -6638,8 +6796,8 @@ def processo_detalhe(request, processo_id):
     # dentro de `sinais` custaria a mesma leitura duas vezes.
     alcancadas = supervisao_do_processo.alcance(ator, processo)
     alguma = any(alcancadas.values())
-    editais = list(processo.editais.order_by("year", "number"))
-    pulso = supervisao_do_processo.pulso(processo)
+    editais = _editais_conhecidos_do_processo(ator, processo)
+    pulso = supervisao_do_processo.pulso(processo, editais=editais)
     sinais = supervisao_do_processo.sinais(processo, ator, alcancadas=alcancadas) if alguma else ()
     pendentes = pending_editais(processo, editais)
     atos = list(atos_processo.disponiveis(processo, ator))
@@ -6797,9 +6955,17 @@ def praticar_ato_processo(request, processo_id, acao):
             processo.refresh_from_db()
             _situacao_do_ato_processo(contexto, processo, ator, ato)
         else:
-            contexto["pendentes"] = pending_editais(processo) if ato.depende_dos_editais else []
+            contexto["pendentes"] = _pendentes_do_ato(processo, ator, ato)
         return render(request, "interface/processo_confirmar.html", contexto, status=exc.status)
     return redirect(f"{reverse('interface:processo-detalhe', args=[processo.id])}?ato={ato.chave}")
+
+
+def _pendentes_do_ato(processo, ator, ato):
+    """Os Editais que impedem o ato, dos que a pessoa conhece (112): a confirmação abre a toda a
+    unidade. Quem pratica o ato conhece todos, e para ele a lista é a do comando."""
+    if not ato.depende_dos_editais:
+        return []
+    return pending_editais(processo, _editais_conhecidos_do_processo(ator, processo))
 
 
 def _situacao_do_ato_processo(contexto, processo, ator, ato):
@@ -6810,7 +6976,7 @@ def _situacao_do_ato_processo(contexto, processo, ator, ato):
     FR-4357): com recusa certa a leitura não decide nada, e as contagens não são de quem não pode
     praticar o ato (D-004 da `130`).
     """
-    pendentes = pending_editais(processo) if ato.depende_dos_editais else []
+    pendentes = _pendentes_do_ato(processo, ator, ato)
     impedimento = atos_processo.impedimento(processo, ator, ato)
     recusa_certa = bool(impedimento) or bool(pendentes)
     contexto.update(pendentes=pendentes, impedimento=impedimento, recusa_certa=recusa_certa)
@@ -6864,8 +7030,9 @@ def inscricoes_recebidas(request, edital_id):
                 "filtrando": bool(busca or perfil or modalidade),
                 "pode_ver_publicacoes": acoes.pode_consultar_a_divulgacao(ator),
                 "filtro": filtro,
-                # Sem o Perfil, para que o cartão possa trocá-lo sem descartar o resto.
-                "filtro_sem_perfil": _querystring(busca=busca, modalidade=modalidade),
+                # Sem o Perfil, para que o cartão possa trocá-lo sem descartar a busca. A
+                # concorrência sai junto: ela é do Perfil que se deixa (225, FR-12762).
+                "filtro_sem_perfil": _querystring(busca=busca),
                 # A posição das outras seções, para que paginar uma não devolva as outras ao
                 # começo. Três desde a 190, com as canceladas pela titular.
                 "pagina_da_irma": _querystring(
@@ -7233,6 +7400,11 @@ def _processo_para_gerir(request, processo_id):
     return ator, processo, base
 
 
+def _rotulo_do_membro(digitado, pessoa):
+    """O nome para exibição; vazio, o da pessoa conhecida — é por ele que as buscas a acham."""
+    return digitado or (pessoa.first_name or pessoa.email if pessoa else "")
+
+
 @require_http_methods(["GET", "POST"])
 def comissao(request, processo_id):
     """Quem integra a comissão deste Processo (US1 e US2 da 011)."""
@@ -7249,12 +7421,22 @@ def comissao(request, processo_id):
             if acao == "incluir":
                 # FR-022: o primeiro envio não grava — devolve a conferência do identificador.
                 if not request.POST.get("confirmado"):
+                    # Quem já entrou com a conta institucional é incluído pelo identificador que o
+                    # acesso confere, e não pelo e-mail digitado (225, FR-12764).
+                    digitado = dados["identity_subject"]
+                    pessoa = pessoas_conhecidas([digitado]).get(digitado)
                     return render(
                         request,
                         "interface/comissao_confirmar.html",
                         {
                             "processo": processo,
-                            "membro": dados,
+                            "membro": {
+                                **dados,
+                                "digitado": digitado,
+                                "identity_subject": pessoa.username if pessoa else digitado,
+                                "display_label": _rotulo_do_membro(dados["display_label"], pessoa),
+                                "conhecida": nome_legivel(pessoa) if pessoa else "",
+                            },
                             "chave_idempotencia": chave,
                         },
                     )
@@ -7279,21 +7461,39 @@ def comissao(request, processo_id):
                             422,
                         )
                     ja = {m.identity_subject for m in comissao_selectors.membros(processo)}
+                    conhecidas = pessoas_conhecidas([texto for texto, _ in lote["entradas"]])
+                    pessoas, primeiro_texto = [], {}
+                    for texto, rotulo in lote["entradas"]:
+                        pessoa = conhecidas.get(texto)
+                        subject = pessoa.username if pessoa else texto
+                        pessoas.append(
+                            {
+                                "subject": subject,
+                                "identity_subject": texto,
+                                "display_label": _rotulo_do_membro(rotulo, pessoa),
+                                "conhecida": nome_legivel(pessoa) if pessoa else "",
+                                "ja_integra": subject in ja,
+                                # O e-mail e o identificador da mesma conta são uma pessoa só, e a
+                                # inclusão grava a primeira linha.
+                                "mesma_que": primeiro_texto.get(subject, ""),
+                            }
+                        )
+                        primeiro_texto.setdefault(subject, texto)
+                    unicas = [linha for linha in pessoas if not linha["mesma_que"]]
                     return render(
                         request,
                         "interface/comissao_confirmar.html",
                         {
                             "processo": processo,
-                            "lote": [
-                                {
-                                    "identity_subject": subject,
-                                    "display_label": rotulo,
-                                    "ja_integra": subject in ja,
-                                }
-                                for subject, rotulo in lote["entradas"]
-                            ],
+                            "lote": pessoas,
+                            "quantas": len(unicas),
+                            "desconhecidas": sum(1 for linha in unicas if not linha["conhecida"]),
                             "funcao": lote["funcao"],
-                            "lista": lote["lista"],
+                            # O que se confirma é o que se conferiu: a lista volta com o
+                            # identificador de cada pessoa conhecida, e não se resolve de novo.
+                            "lista": "\n".join(
+                                f"{linha['subject']},{linha['display_label']}" for linha in unicas
+                            ),
                             "chave_idempotencia": chave,
                         },
                     )
@@ -10302,6 +10502,7 @@ def convocacao_da_pessoa(request, edital_id, marco_id, convocacao_id):
     ontem continua achando a pessoa.
     """
     from processo_seletivo.convocacao.application import documentos as documentos_app
+    from processo_seletivo.convocacao.application import situacao_dos_avisos
     from processo_seletivo.convocacao.models import Convocacao
 
     ator, edital, pode_emitir = _edital_para_classificar(
@@ -10338,6 +10539,15 @@ def convocacao_da_pessoa(request, edital_id, marco_id, convocacao_id):
             {
                 **contexto,
                 "linha": linha,
+                "lembrete": lembretes.situacao(
+                    linha["convocacao"], linha.get("resposta"), agora=timezone.now()
+                ),
+                "revisao": _revisao_na_pagina(linha),
+                "aviso_do_resultado": (
+                    situacao_dos_avisos.do_desfecho(chamada.id, agora=timezone.now())
+                    if linha["desfecho"] is not None
+                    else ""
+                ),
                 "itens": itens,
                 "tem_motivo": any(item["motivo"] for item in itens),
                 "vizinhas": {
@@ -10547,6 +10757,10 @@ def _contexto_da_conducao(request, ator, edital, marco_id, lista_id, perfil_id, 
         ),
         "publicadas_no_gps": publicadas_no_gps,
         "total_dos_avisos": situacao_dos_avisos.total(envios.values()),
+        # Os e-mails que o sistema mandará sozinho, ditos antes (213, Q-LN-1).
+        "lembretes_previstos": lembretes.previstos(
+            leitura["linhas"], convocacoes=leitura["convocacoes"], agora=agora
+        ),
         "avisos_ligados": settings.AVISOS_AOS_CANDIDATOS,
         # **As comunicadas que ainda não estão na página pública**, em qualquer forma
         # (149, FR-5737). Sem isto, o Perfil que convoca por mensagem não tinha caminho
@@ -10700,6 +10914,7 @@ def convocacao_historico(request, edital_id, marco_id):
         ).values_list("id", "emitido_em")
     )
     from processo_seletivo.convocacao.application import renuncia as nucleo_da_renuncia
+    from processo_seletivo.convocacao.application import revisao as revisao_do_nao_atendimento
 
     return marcar_como_privada(
         render(
@@ -10716,6 +10931,11 @@ def convocacao_historico(request, edital_id, marco_id):
                     for ato, situacao in nucleo_da_renuncia.historico(
                         {c.inscricao_id for c in convocacoes}, processo=edital.processo
                     )
+                ],
+                # Os não atendimentos relidos, com os atos em ordem (212, FR-11623).
+                "revisoes": [
+                    {"inscricao": identificadas[c.inscricao_id], "atos": atos}
+                    for c, atos in revisao_do_nao_atendimento.historico(convocacoes)
                 ],
                 "processo": edital.processo,
                 "edital": edital,
@@ -10971,6 +11191,7 @@ def _contexto_dos_documentos(request, ator, edital, marco_id, convocacao):
         envio_de,
         estado_de,
         identidades_de,
+        reaberta,
     )
     from processo_seletivo.processos.domain.finalizacao import PROCESSO_FINAL
 
@@ -11010,6 +11231,7 @@ def _contexto_dos_documentos(request, ator, edital, marco_id, convocacao):
         "convocacao": vigente,
         "desfecho": desfecho,
         "estado": estado_de(vigente, agora=agora),
+        "reaberta": reaberta(vigente),
         "documentos": leitura if leitura.pedidos else None,
         **vizinhas["comunicacao"],
     }
@@ -11835,7 +12057,8 @@ def _texto_da_correcao(request, edital, marco_id, lista_id, corrige):
         fundamento.com_complemento(previa["derivado"], request.POST.get("complemento") or ""),
         previa["razaoDoGrupo"],
     )
-    return texto, 1, "Fundamento", "Corrigir a convocação"
+    camadas = camadas_do_portal.da_convocacao(corrige, versao.content, texto)
+    return camadas, 1, "Corrigir a convocação"
 
 
 #: A confirmação da conferência (140, 152). Uma só: o lugar é a opção marcada, e não o botão (215).
@@ -12039,18 +12262,6 @@ def _texto_conferido_da_chamada(conferencia):
     for mensagem in conferencia["mensagens"]:
         partes += [mensagem["assunto"], mensagem["corpo"]]
     return "\n".join(partes)
-
-
-def _texto_do_desfecho(especie, fundamento_digitado):
-    """A linha que o portal mostrará, *"‹desfecho› — ‹fundamento›"* (125, FR-3993).
-
-    O rótulo é o do acompanhamento e da tela da convocação (FR-3750 da `118`), e não a espécie
-    crua.
-    """
-    from processo_seletivo.portal.situacao import DESFECHOS
-
-    rotulo = DESFECHOS.get(especie, especie)
-    return f"{rotulo} — {fundamento_digitado.strip()}"
 
 
 #: As recusas em que o cartão mudou no intervalo: o motivo não volta ao formulário (`R-008`).
@@ -12559,6 +12770,8 @@ def nao_atendimento_dos_vencidos_view(request, edital_id, marco_id):
                 alcance_confirmado=request.POST.get("alcance") or "",
                 idempotency_key=chave,
                 complemento=complemento,
+                avisar=request.POST.get("avisar") == "1",
+                endereco_do_portal=request.build_absolute_uri(reverse("portal:inscricoes")),
             )
         )
         request.session["acao_da_convocacao"] = "vencidos"
@@ -12617,7 +12830,6 @@ def _conferencia_do_lote(edital, marco_id, lista_id, complemento):
     """
     from processo_seletivo.convocacao.application import fluxo
     from processo_seletivo.convocacao.domain import fundamento
-    from processo_seletivo.convocacao.domain.nomes import NAO_ATENDIMENTO
 
     previa = fluxo.previa_dos_vencidos(
         edital=edital,
@@ -12626,11 +12838,12 @@ def _conferencia_do_lote(edital, marco_id, lista_id, complemento):
         lista_id=lista_id,
     )
     pessoas = previa["linhas"]
-    texto = _texto_do_desfecho(
-        NAO_ATENDIMENTO, fundamento.com_complemento(previa["fundamento"], complemento)
-    )
     comuns = quadro_da_convocacao.pedidos_em_comum(pessoas)
     vencimentos = sorted({linha["convocacao"].vencimento for linha in pessoas})
+    camadas = camadas_do_portal.do_nao_atendimento_em_lote(
+        vencimentos[0] if len(vencimentos) == 1 else None,
+        fundamento.com_complemento(previa["fundamento"], complemento),
+    )
     fora = previa["fora"]
     # Por que cada vencida não entra (211, FR-11511): "83 se decidem uma a uma" não distinguia quem
     # enviou de quem o sistema não tem como saber.
@@ -12649,6 +12862,7 @@ def _conferencia_do_lote(edital, marco_id, lista_id, complemento):
             ),
             ("nadaAFazer", "não tinha nada a fazer", "não tinham nada a fazer"),
             ("listaIncompleta", "tem a lista incompleta", "têm a lista incompleta"),
+            ("reaberta", "foi reaberta pela comissão", "foram reabertas pela comissão"),
         )
         if fora.get(razao)
     )
@@ -12672,8 +12886,11 @@ def _conferencia_do_lote(edital, marco_id, lista_id, complemento):
     return {
         "pessoas": pessoas,
         "alcance": previa["assinatura"],
-        "texto": texto,
-        "resumo": conferencia_do_texto.resumo(texto, len(pessoas)),
+        "camadas": camadas,
+        "aviso": pessoa_da_conferencia.aviso_do_resultado(
+            linha["convocacao"].inscricao_id for linha in pessoas
+        ),
+        "resumo": conferencia_do_texto.resumo("\n".join(dito for _, dito in camadas), len(pessoas)),
         "varia_o_vencimento": len(vencimentos) > 1,
         "primeiro_vencimento": vencimentos[0] if vencimentos else None,
         "ultimo_vencimento": vencimentos[-1] if vencimentos else None,
@@ -12737,6 +12954,7 @@ def _pagina_do_lote(
                 "texto_mudou": texto_mudou,
                 "chave": chave,
                 "complemento": complemento,
+                "avisar": request.POST.get("avisar") == "1",
             },
             status=recusa.status if recusa is not None else 422 if texto_mudou else 200,
         )
@@ -13115,6 +13333,7 @@ def registrar_recebimento_view(request, edital_id, marco_id, convocacao_id):
 def desfechar_view(request, edital_id, marco_id, convocacao_id):
     """Registra o desfecho e volta à leitura."""
     from processo_seletivo.convocacao.application.desfechar import desfechar
+    from processo_seletivo.convocacao.models import Convocacao
 
     ator, edital, _ = _edital_para_classificar(request, edital_id, somente_gestao=True)
     if ator is None:
@@ -13129,24 +13348,33 @@ def desfechar_view(request, edital_id, marco_id, convocacao_id):
         request,
         acao="desfecho",
         compor=lambda: (
-            (
-                _texto_do_desfecho(especie, request.POST.get("fundamento") or ""),
-                1,
-                "Resultado registrado",
-                _botao_do_desfecho(especie, request.POST.get("depois_do_aceite") == "1"),
+            (camadas, 1, _botao_do_desfecho(especie, request.POST.get("depois_do_aceite") == "1"))
+            if (
+                camadas := camadas_do_portal.do_desfecho(
+                    edital,
+                    convocacao_id,
+                    especie,
+                    request.POST.get("fundamento") or "",
+                    _identidade_ou_404(request.POST.get("atestado")),
+                )
             )
-            if especie
             else None
         ),
         destino=destino,
         alcance=alcance,
-        declaracao=_declaracao_dos_outros_canais(edital, convocacao_id, especie),
+        declaracao=_declaracao_do_desfecho(edital, convocacao_id, especie),
         quem=pessoa_da_conferencia.do_desfecho(
             edital,
             convocacao_id,
             especie,
             depois_do_aceite=request.POST.get("depois_do_aceite") == "1",
             com_alcance=alcance is not None,
+        ),
+        retira=pessoa_da_conferencia.retira_a_vaga(especie),
+        aviso=pessoa_da_conferencia.aviso_do_resultado(
+            Convocacao.objects.filter(id=convocacao_id, edital=edital).values_list(
+                "inscricao_id", flat=True
+            )
         ),
     )
     if conferencia is not None:
@@ -13171,6 +13399,9 @@ def desfechar_view(request, edital_id, marco_id, convocacao_id):
             depois_do_aceite=request.POST.get("depois_do_aceite") == "1",
             ciencia_da_saida=request.POST.get("ciencia_da_saida") == "1",
             outros_canais=request.POST.get("outros_canais") == "1",
+            ciencia_do_prazo=request.POST.get("ciencia_do_prazo") == "1",
+            avisar=request.POST.get("avisar") == "1",
+            endereco_do_portal=request.build_absolute_uri(reverse("portal:inscricoes")),
         )
         request.session["acao_da_convocacao"] = "desfecho"
     except DomainError as erro:
@@ -13179,28 +13410,32 @@ def desfechar_view(request, edital_id, marco_id, convocacao_id):
     return redirect(destino)
 
 
-def _declaracao_dos_outros_canais(edital, convocacao_id, especie):
-    """O que se declara ao registrar não atendimento onde o GPS nada exigiu (211, FR-11522).
+def _declaracao_do_desfecho(edital, convocacao_id, especie):
+    """O que se declara antes de registrar: um quadro e uma marca, ou `None`.
 
-    `None` quando nada se declara: ou a pessoa devia algo e não enviou, ou ela respondeu — e a
-    recusa, aí, é a do comando.
+    No não atendimento, onde o GPS nada exigiu (211, FR-11522); no indeferimento, com o prazo da
+    pessoa em curso (152, FR-5803). Nunca as duas: cada uma é de uma espécie.
     """
     from processo_seletivo.convocacao.application.resposta import resposta_da
     from processo_seletivo.convocacao.domain import desfechos_cabiveis
     from processo_seletivo.convocacao.domain import nomes as nomes_da_convocacao
     from processo_seletivo.convocacao.models import Convocacao
 
-    if especie != nomes_da_convocacao.NAO_ATENDIMENTO:
+    if especie not in (nomes_da_convocacao.NAO_ATENDIMENTO, nomes_da_convocacao.INDEFERIMENTO):
         return None
     chamada = Convocacao.objects.filter(id=convocacao_id, edital=edital).first()
+    if chamada is not None and especie == nomes_da_convocacao.INDEFERIMENTO:
+        return pessoa_da_conferencia.ciencia_do_prazo(chamada, resposta_da(chamada))
     if chamada is None or not desfechos_cabiveis.exige_os_outros_canais(
         especie=especie, resposta=resposta_da(chamada)
     ):
         return None
     return {
+        "campo": "outros_canais",
         "quadro": "O GPS nada registra que esta pessoa devesse enviar por aqui: o vencimento, "
         "sozinho, não prova que ela deixou de atender.",
         "frase": "Verifiquei os outros canais, e esta pessoa não atendeu à convocação.",
+        "falta": "Nada foi gravado. Confirme que verificou os outros canais.",
     }
 
 
@@ -13227,7 +13462,6 @@ def registrar_renuncia_view(request, edital_id, marco_id, renuncia_id):
         fundamento_do_registro,
         registrar_renuncia,
     )
-    from processo_seletivo.convocacao.domain import nomes as nomes_da_convocacao
 
     ator, edital, _ = _edital_para_classificar(request, edital_id, somente_gestao=True)
     if ator is None:
@@ -13248,12 +13482,10 @@ def registrar_renuncia_view(request, edital_id, marco_id, renuncia_id):
         # que aconteceu com ela.
         compor=lambda: (
             (
-                _texto_do_desfecho(
-                    nomes_da_convocacao.DESISTENCIA_EXPRESSA,
-                    fundamento_do_registro(renuncia, complemento),
+                camadas_do_portal.da_renuncia(
+                    renuncia, fundamento_do_registro(renuncia, complemento)
                 ),
                 1,
-                "Resultado registrado",
                 "Registrar a renúncia",
             )
             if a_espera
@@ -13263,6 +13495,7 @@ def registrar_renuncia_view(request, edital_id, marco_id, renuncia_id):
         alcance=alcance_da_desistencia.da_renuncia(renuncia) if a_espera else None,
         sempre=True,
         quem=pessoa_da_conferencia.da_renuncia(renuncia, "Conferir a renúncia"),
+        retira=True,
     )
     if conferencia is not None:
         return conferencia
@@ -13300,7 +13533,11 @@ def tornar_renuncia_sem_efeito_view(request, edital_id, marco_id, renuncia_id):
     conferencia = conferencia_do_texto.exigir(
         request,
         acao="renuncia_sem_efeito",
-        compor=lambda: (motivo.strip(), 1, "Fundamento da decisão", "Tornar a renúncia sem efeito"),
+        compor=lambda: (
+            [("Fundamento da decisão", motivo.strip())],
+            1,
+            "Tornar a renúncia sem efeito",
+        ),
         destino=destino,
         quem=pessoa_da_conferencia.da_renuncia(
             _renuncia_do_edital(edital, renuncia_id), "Tornar sem efeito a renúncia"
@@ -13331,6 +13568,118 @@ def tornar_renuncia_sem_efeito_view(request, edital_id, marco_id, renuncia_id):
         request.session["erro_da_convocacao"] = erro.detail
         request.session["codigo_do_erro"] = getattr(erro, "code", "")
     return redirect(destino)
+
+
+def _nao_atendimento_do_edital(edital, desfecho_id):
+    """O registro deste Edital que ainda pode ser revisto, ou `None` — a recusa é a do comando."""
+    from processo_seletivo.convocacao.application import revisao
+    from processo_seletivo.convocacao.models import DesfechoDaConvocacao
+
+    desfecho = (
+        DesfechoDaConvocacao.objects.filter(pk=desfecho_id, convocacao__edital=edital)
+        .select_related("convocacao__edital__processo", "efeito")
+        .first()
+    )
+    if desfecho is None or revisao.impedimento(desfecho) is not None:
+        return None
+    return desfecho
+
+
+@require_http_methods(["POST"])
+def rever_nao_atendimento_view(request, edital_id, marco_id, desfecho_id):
+    """Tornar sem efeito um não atendimento (212, FR-11600): a conferência sempre, e a volta."""
+    from processo_seletivo.convocacao.application import revisao
+
+    ator, edital, _ = _edital_para_classificar(request, edital_id, somente_gestao=True)
+    if ator is None:
+        return identidade.pedir_identificacao(request)
+    destino = _volta_do_ato(
+        request, edital_id, marco_id, _identidade_ou_404(request.POST.get("lista"))
+    )
+    motivo = request.POST.get("motivo") or ""
+    desfecho = _nao_atendimento_do_edital(edital, desfecho_id)
+    vaga = revisao.a_vaga(desfecho) if desfecho is not None else None
+    conferencia = conferencia_do_texto.exigir(
+        request,
+        acao="nao_atendimento_sem_efeito",
+        compor=lambda: (
+            (camadas_do_portal.da_revisao(desfecho, motivo.strip()), 1, "Tornar sem efeito")
+            if desfecho is not None
+            else None
+        ),
+        destino=destino,
+        declaracao=pessoa_da_conferencia.ciencia_da_vaga(vaga) if vaga is not None else None,
+        quem=pessoa_da_conferencia.da_revisao(desfecho, vaga) if vaga is not None else None,
+    )
+    if conferencia is not None:
+        return conferencia
+    try:
+        request.session["resultado_da_convocacao"] = revisao.tornar_sem_efeito(
+            actor=ator,
+            processo_id=edital.processo_id,
+            desfecho_id=desfecho_id,
+            hipotese=request.POST.get("hipotese") or "",
+            motivo=motivo,
+            ciencia_da_vaga=request.POST.get("ciencia_da_vaga") == "1",
+            idempotency_key=request.POST.get("chave") or uuid4().hex,
+            correlation_id=request.correlation_id,
+        )
+        request.session["acao_da_convocacao"] = "nao_atendimento_sem_efeito"
+    except DomainError as erro:
+        request.session["erro_da_convocacao"] = erro.detail
+        request.session["codigo_do_erro"] = getattr(erro, "code", "")
+    return redirect(destino)
+
+
+@require_http_methods(["POST"])
+def confirmar_nao_atendimento_view(request, edital_id, marco_id, desfecho_id):
+    """O registro está certo (212, FR-11621). Sem conferência: o texto não chega a ninguém."""
+    from processo_seletivo.convocacao.application import revisao
+
+    ator, edital, _ = _edital_para_classificar(request, edital_id, somente_gestao=True)
+    if ator is None:
+        return identidade.pedir_identificacao(request)
+    try:
+        request.session["resultado_da_convocacao"] = revisao.confirmar_registro(
+            actor=ator,
+            processo_id=edital.processo_id,
+            desfecho_id=desfecho_id,
+            motivo=request.POST.get("motivo") or "",
+            idempotency_key=request.POST.get("chave") or uuid4().hex,
+            correlation_id=request.correlation_id,
+        )
+        request.session["acao_da_convocacao"] = "nao_atendimento_confirmado"
+    except DomainError as erro:
+        request.session["erro_da_convocacao"] = erro.detail
+        request.session["codigo_do_erro"] = getattr(erro, "code", "")
+    lista_id = _identidade_ou_404(request.POST.get("lista"))
+    return redirect(_volta_do_ato(request, edital_id, marco_id, lista_id))
+
+
+def _revisao_na_pagina(linha):
+    """O que a página da pessoa diz e oferece sobre o não atendimento dela (212), ou `None`.
+
+    Com o registro em vigor, os formulários — ou por que não cabem. Reaberta a chamada, o que foi
+    revisto: sem isso a página mostraria uma chamada em aberto sem história.
+    """
+    from processo_seletivo.convocacao.application import revisao
+    from processo_seletivo.convocacao.domain import nomes as nomes_da_convocacao
+
+    desfecho = linha["desfecho"]
+    if desfecho is None or desfecho.especie != nomes_da_convocacao.NAO_ATENDIMENTO:
+        feita = revisao.ultima_da_chamada(linha["convocacao"])
+        return {"feita": feita} if feita is not None else None
+    impedimento = revisao.impedimento(desfecho)
+    resposta = revisao.resposta_no_registro(desfecho)
+    return {
+        "desfecho": desfecho,
+        "impedimento": impedimento[1] if impedimento is not None else "",
+        "encerrado": impedimento is not None and impedimento[0] == "invalid_state",
+        "hipoteses": revisao.hipoteses(resposta),
+        "a_rever": linha.get("a_rever"),
+        "constava": conducao_da_convocacao.o_que_constava(resposta),
+        "confirmacao": desfecho.revisoes.first(),
+    }
 
 
 def _botao_do_desfecho(especie, depois_do_aceite):
@@ -15861,6 +16210,10 @@ def fragmento_conferir_referencia(request):
             UUID(str(marco_id))
         except ValueError as exc:
             raise Http404 from exc
+        # Antes da porta da tela, que diria por um 403 que o Edital existe (112, FR-3517).
+        ator = identidade.ator_da_sessao(request)
+        if ator is not None:
+            exigir_a_leitura(ator, request.GET["edital"])
         ator, edital, _ = _edital_para_classificar(request, request.GET["edital"])
         if ator is None:
             return HttpResponse(status=403)

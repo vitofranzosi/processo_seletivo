@@ -31,6 +31,7 @@ então o botão da seção registrava no primeiro clique quando não havia compl
   "N nada tinham a enviar pelo sistema: o GPS não sabe se atenderam"; "N têm a lista de documentos incompleta, por falha do registro".
 - Sem ninguém no alcance: "Nenhuma convocação vencida ficou sem envio.", seguida das de fora. Sem botão.
 - A frase "Registrar o desfecho é irreversível" passa a "**Não há como desfazer pela tela.**"
+  *(Desde a `212`, 26/12/2026: o registro errado se torna sem efeito na página da pessoa, e a frase diz isso.)*
 
 ## Convocação: o cartão da pessoa
 

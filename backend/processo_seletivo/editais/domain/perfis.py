@@ -2,6 +2,7 @@ from decimal import Decimal, InvalidOperation
 from uuid import NAMESPACE_URL, uuid5
 
 from processo_seletivo.editais.domain import marcos, nomes_do_sorteio
+from processo_seletivo.editais.domain.alcance import enumerar
 
 
 class RecusaDeCampo(ValueError):
@@ -667,22 +668,30 @@ def _validar_metodo_de_sorteio(
     if _so_a_etapa_que_habilita(metodo):
         raise ProfileValidationError(SO_A_ETAPA_QUE_HABILITA)
     aguarda_a_extracao = espera_a_extracao(metodo)
+    # **Todas as faltas numa recusa só** (225, FR-12717): parar na primeira fazia quem compõe gravar
+    # uma vez por campo.
+    faltas = []
     for campo, _ in CAMPOS_DO_METODO:
-        if aguarda_a_extracao and campo in CAMPOS_DA_EXTRACAO:
-            if exigir_a_extracao:
-                raise ProfileValidationError(METODO_SEM_A_EXTRACAO)
-            continue
-        if not metodo.get(campo):
-            if campo == "occurrenceAt":
-                raise ProfileValidationError(INSTANTE_AUSENTE)
-            raise ProfileValidationError(f"Falta «{nomes_do_sorteio.nome(campo)}». {_VALE_INTEIRO}")
-    for campo in ("normalization", "substitutionRule"):
-        regra = metodo.get(campo)
-        for parte in ("rule", "text"):
-            if not isinstance(regra, dict) or not regra.get(parte):
-                raise ProfileValidationError(
-                    f"Falta «{nomes_do_sorteio.nome(f'{campo}/{parte}')}». {_VALE_INTEIRO}"
-                )
+        if campo in ("normalization", "substitutionRule"):
+            regra = metodo.get(campo)
+            faltas += [
+                f"{campo}/{parte}"
+                for parte in ("rule", "text")
+                if not isinstance(regra, dict) or not regra.get(parte)
+            ]
+        elif not metodo.get(campo) and (
+            exigir_a_extracao or not aguarda_a_extracao or campo not in CAMPOS_DA_EXTRACAO
+        ):
+            faltas.append(campo)
+    # As duas faltas que têm frase própria, porque ela diz o que fazer — quando são a falta inteira.
+    if faltas == list(CAMPOS_DA_EXTRACAO):
+        raise ProfileValidationError(METODO_SEM_A_EXTRACAO)
+    if faltas == ["occurrenceAt"]:
+        raise ProfileValidationError(INSTANTE_AUSENTE)
+    if faltas:
+        nomeadas = enumerar(f"«{nomes_do_sorteio.nome(campo)}»" for campo in faltas)
+        verbo = "Falta" if len(faltas) == 1 else "Faltam"
+        raise ProfileValidationError(f"{verbo} {nomeadas}. {_VALE_INTEIRO}")
     _validar_algoritmo_publicado(metodo["algorithm"])
     _validar_fonte_publicada(metodo["source"])
     if not aguarda_a_extracao:

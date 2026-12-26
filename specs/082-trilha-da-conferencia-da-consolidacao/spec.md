@@ -106,6 +106,9 @@ atual; o conteúdo não tem trilha; a página tem uma trilha só; nada foi conso
   frases que o precedem, e MUST NOT ganhar o desenho de ação principal; o alcance declarado, o que
   fica de fora e "Cancelar e voltar" MUST continuar os mesmos. Abrir a conferência MUST NOT consolidar
   nada.
+  *Emendada em 26/12/2026 pela `225` (FR-12766): o vermelho passa a dizer só que o ato retira, cancela ou
+  encerra, e consolidar confirma na cor comum. O rótulo, o lugar e as frases ficam. A redação acima é a
+  anterior.*
 - **FR-1845**: A 375 e a 1280 px, a trilha do cabeçalho MUST caber na largura, quebrando a linha
   quando precisar, e "Trocar identidade" MUST continuar alcançável; a página MUST passar pelos
   guardiões de acessibilidade, larguras e folha que já varrem a gestão.

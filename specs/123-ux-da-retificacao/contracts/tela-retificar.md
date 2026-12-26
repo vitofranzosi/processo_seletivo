@@ -1,5 +1,8 @@
 # Contrato de tela: Retificar e as telas do «Antes» (123)
 
+> Escrito antes da implementação. Onde os textos daqui e a tela divergem, valem a tela e as *Emendas
+> na implementação* da `spec.md`.
+
 O que cada tela promete a quem a usa e aos testes. Os textos entre aspas são literais; o que está
 entre `<>` é preenchido.
 

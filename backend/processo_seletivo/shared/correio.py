@@ -122,11 +122,13 @@ def moldura(identificacao):
 # Os únicos acréscimos são o cabeçalho institucional e o rótulo do botão, que nomeia a página para
 # onde o endereço leva — lido da rota, e não do texto que a unidade escreveu.
 
-#: O rótulo do botão para cada página do portal que um aviso pode citar.
+#: O rótulo do botão para cada página que um aviso pode citar: as do portal, e a Mesa de quem avalia
+#: (179), a única da gestão.
 ROTULOS_DAS_ROTAS = {
     "portal:convocacao": "Abrir minha convocação",
     "portal:inscricoes": "Entrar na área do candidato",
     "portal:inscricao": "Abrir minha inscrição",
+    "interface:minha-etapa": "Ver minha programação",
 }
 
 SEPARADOR_DO_RODAPE = "—"

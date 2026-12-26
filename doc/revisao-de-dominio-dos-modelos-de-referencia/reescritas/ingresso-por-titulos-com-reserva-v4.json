@@ -1,0 +1,131 @@
+[
+  {
+    "elemento": "stages/id=3fcc2825-c94a-41dd-9b2c-ff3693b83c12/order",
+    "de": 2,
+    "valor": 4,
+    "motivo": "a retirada só vale antes da Etapa que o corte governa (164, FR-7027); mandada pelo usuário em 26/12/2026 (decisão 17)"
+  },
+  {
+    "elemento": "stages/id=18fd42c7-dfab-4506-b3b0-c6332fca5120/order",
+    "de": 3,
+    "valor": 2,
+    "motivo": "a retirada só vale antes da Etapa que o corte governa (164, FR-7027); mandada pelo usuário em 26/12/2026 (decisão 17)"
+  },
+  {
+    "elemento": "stages/id=a4383351-2116-4709-b947-a0f47850c387/order",
+    "de": 4,
+    "valor": 3,
+    "motivo": "a retirada só vale antes da Etapa que o corte governa (164, FR-7027); mandada pelo usuário em 26/12/2026 (decisão 17)"
+  },
+  {
+    "elemento": "stages/id=73fdc3c2-d857-4708-86f5-726ceeb54c18/scheduleEventId",
+    "de": null,
+    "valor": "3e770252-31f2-46ea-96df-4c90bdc71573",
+    "motivo": "o resultado dos títulos sai antes da verificação, e o da análise documental, depois"
+  },
+  {
+    "elemento": "stages/id=3fcc2825-c94a-41dd-9b2c-ff3693b83c12/scheduleEventId",
+    "de": "3e770252-31f2-46ea-96df-4c90bdc71573",
+    "valor": "5b0f3a0e-6c1d-4f7a-9d53-2f1c8e7b4a61",
+    "motivo": "o resultado dos títulos sai antes da verificação, e o da análise documental, depois"
+  },
+  {
+    "elemento": "schedule/id=3e770252-31f2-46ea-96df-4c90bdc71573/description",
+    "de": "Resultado Preliminar da Prova de Títulos, da análise de documentos para matrícula e da análise de documentos específicos exigidos aos inscritos nas vagas reservadas (PPI e PcD)",
+    "para": "Resultado Preliminar da Prova de Títulos",
+    "motivo": "o resultado dos títulos sai antes da verificação, e o da análise documental, depois"
+  },
+  {
+    "elemento": "schedule/id=cc299961-cea7-4bf0-88d6-7d17861f1110/description",
+    "de": "Período de envio de recursos da análise de títulos, da análise dos documentos para matrícula e da análise dos documentos específicos exigidos aos inscritos nas vagas reservadas (PPI e PcD)",
+    "para": "Período de envio de recursos da análise de títulos",
+    "motivo": "o resultado dos títulos sai antes da verificação, e o da análise documental, depois"
+  },
+  {
+    "elemento": "schedule/id=3adfa8b0-bd3c-4def-a9bf-a4ae7299f78a/description",
+    "de": "Resultado dos Recursos da análise de títulos, da análise dos documentos para matrícula e da análise dos documentos específicos exigidos aos inscritos nas vagas reservadas (PPI e PcD)",
+    "para": "Resultado dos Recursos da análise de títulos",
+    "motivo": "o resultado dos títulos sai antes da verificação, e o da análise documental, depois"
+  },
+  {
+    "acrescentar": "schedule",
+    "valor": {
+      "description": "Resultado Preliminar da análise de documentos para matrícula e da análise de documentos específicos exigidos aos inscritos nas vagas reservadas (PPI e PcD)",
+      "endAt": null,
+      "id": "5b0f3a0e-6c1d-4f7a-9d53-2f1c8e7b4a61",
+      "isRegistrationPeriod": false,
+      "location": "",
+      "order": 12,
+      "shownInPdf": true,
+      "stageResult": null,
+      "startAt": "2028-02-21T03:00:00+00:00",
+      "status": "PLANEJADO",
+      "type": "RESULTADO"
+    },
+    "motivo": "o resultado dos títulos sai antes da verificação, e o da análise documental, depois"
+  },
+  {
+    "acrescentar": "schedule",
+    "valor": {
+      "description": "Período de envio de recursos da análise dos documentos para matrícula e da análise dos documentos específicos exigidos aos inscritos nas vagas reservadas (PPI e PcD)",
+      "endAt": "2028-02-24T02:59:00+00:00",
+      "id": "c8e2d94b-17a5-4b3e-8f60-7a9d3c5e1b02",
+      "isRegistrationPeriod": false,
+      "location": "",
+      "order": 13,
+      "shownInPdf": true,
+      "stageResult": null,
+      "startAt": "2028-02-21T03:00:00+00:00",
+      "status": "PLANEJADO",
+      "type": "RECURSO"
+    },
+    "motivo": "o resultado dos títulos sai antes da verificação, e o da análise documental, depois"
+  },
+  {
+    "acrescentar": "schedule",
+    "valor": {
+      "description": "Resultado dos Recursos da análise dos documentos para matrícula e da análise dos documentos específicos exigidos aos inscritos nas vagas reservadas (PPI e PcD)",
+      "endAt": null,
+      "id": "e41a7c36-92bd-4d08-a5f7-0b6e8d2f9c13",
+      "isRegistrationPeriod": false,
+      "location": "",
+      "order": 14,
+      "shownInPdf": true,
+      "stageResult": null,
+      "startAt": "2028-02-25T03:00:00+00:00",
+      "status": "PLANEJADO",
+      "type": "RESULTADO"
+    },
+    "motivo": "o resultado dos títulos sai antes da verificação, e o da análise documental, depois"
+  },
+  {
+    "elemento": "schedule/id=6d0df2da-157e-4955-ac1a-601f95f00d30/order",
+    "de": 12,
+    "valor": 15,
+    "motivo": "o Cronograma acompanha a ordem das Etapas"
+  },
+  {
+    "elemento": "schedule/id=6d0df2da-157e-4955-ac1a-601f95f00d30/startAt",
+    "de": "2028-02-16T03:00:00+00:00",
+    "valor": "2028-02-25T03:00:00+00:00",
+    "motivo": "o Cronograma acompanha a ordem das Etapas"
+  },
+  {
+    "elemento": "schedule/id=0cabca46-5c2e-4f32-a347-e5d32c937d8b/order",
+    "de": 13,
+    "valor": 16,
+    "motivo": "o Cronograma acompanha a ordem das Etapas"
+  },
+  {
+    "elemento": "schedule/id=0cabca46-5c2e-4f32-a347-e5d32c937d8b/startAt",
+    "de": "2028-02-22T03:00:00+00:00",
+    "valor": "2028-03-02T03:00:00+00:00",
+    "motivo": "o Cronograma acompanha a ordem das Etapas"
+  },
+  {
+    "elemento": "sections/key=verificacao-autodeclaracao/content",
+    "de": "será mantido como deferido na lista de Ampla Concorrência (AC).",
+    "para": "será mantido na lista de Ampla Concorrência (AC).",
+    "motivo": "a documentação só é analisada depois da verificação: ninguém está deferido ainda"
+  }
+]

@@ -208,9 +208,13 @@ para o leitor de tela.
 **Acceptance Scenarios**:
 
 1. **Given** a pessoa abre o Centro sem escolher fase, **When** a página carrega, **Then** a fase
-   consultada é escolhida por regra fixa (a da ação destacada; senão, a primeira com ação sua, a
-   paralela por último; senão, a primeira com algo em aberto; senão, a primeira em curso; senão, a
-   última concluída).
+   consultada é escolhida por regra fixa (a da primeira ação que "O que fazer agora" lista, na ordem
+   da FR-4726; senão, a primeira com algo em aberto; senão, a primeira em curso; senão, a última
+   concluída).
+
+   *Emendado em 26/12/2026 pela 225 (FR-12760). Redação anterior: "(a da ação destacada; senão, a
+   primeira com ação sua, a paralela por último; senão, a primeira com algo em aberto; senão, a
+   primeira em curso; senão, a última concluída)" — abria uma fase que não era a da primeira ação.*
 2. **Given** a pessoa escolhe outra fase no mapa, **When** a página recarrega, **Then** o detalhe é o
    dessa fase, e só o cartão dela leva a marca de fase consultada.
 3. **Given** o C06 (relação a congelar), **When** a pessoa consulta a Classificação, **Then** o roteiro

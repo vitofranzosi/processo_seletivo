@@ -375,6 +375,85 @@ def test_o_cartao_de_sorteio_traz_o_metodo_e_o_de_pontuacao_nao(client, com_etap
     )
 
 
+CRITERIO = {
+    f"criterio-{PERFIL}-0-0-id": "aaaaaaaa-0000-4000-8000-00000000e061",
+    f"criterio-{PERFIL}-0-0-order": "1",
+    f"criterio-{PERFIL}-0-0-type": "MAIOR_PONTUACAO_NA_ETAPA",
+    f"criterio-{PERFIL}-0-0-target": ETAPA_CLASSIFICATORIA,
+    f"criterio-{PERFIL}-0-0-whenMissing": "ULTIMO_NO_CRITERIO",
+}
+
+
+def test_sob_sorteio_o_cartao_nao_oferece_desempate_nem_combinacao(client, com_etapas):
+    """225, FR-12716: a ordem sorteada não vem de nota e não empata.
+
+    A combinação viaja oculta, com o que foi declarado, como o arredondamento: o contrato do
+    rascunho a exige, e a troca para pontuação a devolve à tela.
+    """
+    identificar(client, "ana.elaboradora", ["elaborador"])
+    duas = {
+        f"marco-{PERFIL}-0-stages": [ETAPA_CLASSIFICATORIA, ETAPA_SO_ELIMINATORIA],
+        f"marco-{PERFIL}-0-operation": "SOMA_PONDERADA",
+        f"marco-{PERFIL}-0-normalization": "PELA_SOMA_DOS_PESOS",
+    }
+
+    sorteio = cartao_recomposto(
+        client, com_etapas, **duas, **{f"marco-{PERFIL}-0-orderProduction": "POR_SORTEIO"}
+    )
+    pontuacao = cartao_recomposto(
+        client, com_etapas, **duas, **{f"marco-{PERFIL}-0-orderProduction": "POR_PONTUACAO"}
+    )
+
+    for pergunta in (
+        "Como as pontuações se combinam",
+        "a pontuação combinada deste marco",
+        "Critérios de desempate",
+        "Acrescentar critério",
+    ):
+        assert pergunta not in sorteio
+    for pergunta in ("Como as pontuações se combinam", "Acrescentar critério"):
+        assert pergunta in pontuacao
+    for campo, valor in (("operation", "SOMA_PONDERADA"), ("normalization", "PELA_SOMA_DOS_PESOS")):
+        assert (
+            f'<input type="hidden" name="marco-{PERFIL}-0-{campo}" value="{valor}">' in sorteio
+        ), "o declarado sai da tela, e não do envio"
+
+
+def test_sob_sorteio_a_combinacao_em_branco_viaja_com_valor_que_a_gravacao_aceita(
+    client, com_etapas
+):
+    identificar(client, "ana.elaboradora", ["elaborador"])
+
+    sorteio = cartao_recomposto(
+        client,
+        com_etapas,
+        **{
+            f"marco-{PERFIL}-0-orderProduction": "POR_SORTEIO",
+            f"marco-{PERFIL}-0-stages": [ETAPA_CLASSIFICATORIA, ETAPA_SO_ELIMINATORIA],
+        },
+    )
+
+    assert f'name="marco-{PERFIL}-0-operation" value="MEDIA_PONDERADA"' in sorteio
+    assert f'name="marco-{PERFIL}-0-normalization" value="NENHUMA"' in sorteio
+
+
+def test_o_desempate_ja_declarado_continua_a_vista_sob_sorteio_para_ser_retirado(
+    client, com_etapas
+):
+    """225, FR-12716: escondê-lo publicaria um critério que ninguém vê; apagá-lo, em silêncio."""
+    identificar(client, "ana.elaboradora", ["elaborador"])
+
+    sorteio = cartao_recomposto(
+        client, com_etapas, **CRITERIO, **{f"marco-{PERFIL}-0-orderProduction": "POR_SORTEIO"}
+    )
+
+    assert "Critérios de desempate" in sorteio
+    assert f'name="criterio-{PERFIL}-0-0-target"' in sorteio
+    assert "Remover este critério" in sorteio
+    assert "retire os que houver" in sorteio
+    assert "Acrescentar critério" not in sorteio
+
+
 # ------------------------------------------------ FR-432: a Etapa que o sorteio não precisa ter
 
 

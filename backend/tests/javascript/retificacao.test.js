@@ -14,10 +14,9 @@
      na conta: contá-las faria a tela anunciar "1 campo alterado" no exato caso que o servidor
      recusa com "nenhum campo foi alterado".
 
-   O que estes testes NÃO provam: o filtro. Ele só é montado a partir de uma dúzia de linhas, e
-   exercitá-lo pediria um DOM de verdade — `hidden`, seletores compostos, o recorte de seções.
-   Ele esconde e nunca remove, então o formulário enviado é o mesmo com ou sem filtro; é
-   verificado à mão, e está descrito em quickstart.md. */
+   E a regra da busca por campo (123), que é função pura. O que estes testes NÃO provam: a montagem
+   do filtro, a lista e o foco. Exercitá-los pede um DOM de verdade, e quem os prova é a jornada em
+   `tests/navegador/test_jornada_da_retificacao.py`. */
 
 const assert = require("node:assert/strict");
 const path = require("node:path");
@@ -144,10 +143,11 @@ test("sem tocar em nada, a tela não anuncia alteração nenhuma", () => {
   assert.equal(linha.getAttribute("data-alterado"), null);
 });
 
-test("depois da conferência, a contagem diz que zerou desde ela, e não que nada mudou", () => {
+/** A contagem de uma tela que o servidor entregou com `atributo` no formulário. */
+function contagemCom(atributo) {
   const titulo = campo("campo:g1c1", "Edital 51/2026");
   const form = formularioDaRetificacao([linhaEditavel("Evento 1 — Inscrições", [titulo])]);
-  form.setAttribute("data-conferido", "");
+  form.setAttribute(atributo, "");
   const barra = form.querySelector(".barra-de-acoes");
   barra.filhos = [];
   barra.appendChild = (no) => {
@@ -159,7 +159,16 @@ test("depois da conferência, a contagem diz que zerou desde ela, e não que nad
   montar({ formulario: form });
   carregar(SCRIPT);
 
-  assert.equal(barra.filhos[0].textContent, "Nada alterado desde a conferência");
+  return barra.filhos[0].textContent;
+}
+
+test("a contagem diz desde quando conta, e não que nada mudou", () => {
+  assert.equal(
+    contagemCom("data-conferido"),
+    "Nenhuma alteração nova desde a última conferência"
+  );
+  // A edição abre com o que o ato já contém: "nenhum campo alterado" o desmentiria (123).
+  assert.equal(contagemCom("data-edicao"), "Nenhuma alteração nova nesta edição");
 });
 
 test("o campo alterado marca a si e à linha em que ele está", () => {
@@ -197,4 +206,54 @@ test("a justificativa do ato não conta como conteúdo alterado do Edital", () =
   /* O servidor recusa o envio que só traz justificativa com "nenhum campo foi alterado". Contar
      a justificativa faria a tela anunciar "1 campo alterado" e prometer o que a recusa desmente. */
   assert.equal(contagem.textContent, "Nenhum campo alterado ainda");
+});
+
+/* ── A busca por campo (123, FR-3917) ─────────────────────────────────────────────────────── */
+
+const { buscar } = require(SCRIPT);
+
+const PERFIL = {
+  contexto: "Perfis de Vaga Perfil DOC-INFO",
+  campos: [
+    { rotulo: "Vagas imediatas", valor: "" },
+    { rotulo: "Remuneração", valor: "R$ 4.000,00" },
+    { rotulo: "Localidade", valor: "Vitória" },
+  ],
+};
+const LINHA_DO_QUADRO = {
+  contexto: "Perfis de Vaga Linha do quadro de vagas PPP — DOC-INFO",
+  campos: [
+    { rotulo: "Lista de concorrência", valor: "PPP" },
+    { rotulo: "Vagas imediatas", valor: "" },
+  ],
+};
+const EVENTO = {
+  contexto: "Cronograma Evento Inscrições",
+  campos: [{ rotulo: "Término", valor: "" }],
+};
+const TELA = [PERFIL, LINHA_DO_QUADRO, EVENTO];
+
+const rotulos = (termo) =>
+  buscar(termo, TELA).map(({ cartao, campo }) => [TELA.indexOf(cartao), campo && campo.rotulo]);
+
+test("a busca acha o campo pelo rótulo, sem distinguir caixa nem acento", () => {
+  assert.deepEqual(rotulos("REMUNERACAO"), [[0, "Remuneração"]]);
+});
+
+test("o campo que só está num cartão de nome parecido não entra", () => {
+  // «vagas» está no nome da linha do quadro: a «Lista de concorrência» dela não é resposta.
+  assert.deepEqual(rotulos("vagas"), [[0, "Vagas imediatas"], [1, "Vagas imediatas"]]);
+});
+
+test("a busca acha pelo valor que o campo oferece", () => {
+  assert.deepEqual(rotulos("vitoria"), [[0, "Localidade"]]);
+});
+
+test("várias palavras se repartem entre o campo e o lugar dele", () => {
+  assert.deepEqual(rotulos("término inscrições"), [[2, "Término"]]);
+  assert.deepEqual(rotulos("inscrições vagas"), []);
+});
+
+test("o termo que só está no nome do cartão dá o cartão, uma vez", () => {
+  assert.deepEqual(rotulos("doc-info"), [[0, null], [1, null]]);
 });

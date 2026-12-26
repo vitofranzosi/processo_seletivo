@@ -76,6 +76,16 @@ def _suspensao(edital, instante):
     return suspensao_aberta(edital.id)
 
 
+def _sem_ato(edital_id, conteudo):
+    """A mesma leitura do cronograma público: as duas falam do mesmo Evento na mesma página (225).
+
+    Lê o ato de agora também na consulta ao passado: ali o Evento em andamento já é história.
+    """
+    from processo_seletivo.divulgacao.application.etapas import eventos_sem_ato
+
+    return eventos_sem_ato(edital_id, conteudo)
+
+
 def _atos(publicacoes_por_id, identificadores, original):
     """A original e os atos aplicados, na ordem de aplicação — `(effective_at, publication_order)`.
 
@@ -275,6 +285,7 @@ def contexto(*, edital_id, instante, versao_anterior=None) -> Contexto:
         ),
         desfecho=_desfecho(edital, instante),
         suspensao=_suspensao(edital, instante),
+        sem_ato=_sem_ato(edital_id, versao.content),
         # O da unidade do Edital, e o da instituição na falta (109, FR-3213). O do próprio Edital
         # continua primeiro: é o domínio que o acha no texto, e este é só o que vem depois dele.
         canal_institucional=edital.canal_da_unidade or identificacao.canal_institucional(),

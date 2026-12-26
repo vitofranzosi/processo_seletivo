@@ -5,6 +5,13 @@
 (`SUS-11`). **Reproduzido pela interface.** Nada foi corrigido. Os caminhos são relativos a
 `backend/processo_seletivo/`.*
 
+> **Situação em 26/12/2026** ([`225`](../specs/225-forca-tarefa-de-pendencias/spec.md), FR-12731): vale a
+> opção **(b)** da decisão pendente. A base continua a ser a última versão publicada, e a tela passou a
+> dizer isso antes de compor, com a data. A vigência **declarada** antes dela é recusada já ao criar; a não
+> declarada continua a ser aceita, porque publicada depois daquela data ela vale, e a recusa da publicação
+> diz a causa. O [I] do fim de *O que não se afirma* foi conferido por teste: quando as duas mudam campos
+> diferentes, a imediata se publica. A escolha da base continua sendo do usuário.
+
 > **Registro, e não escopo.** Governança é do usuário (`CLAUDE.md`). A auditoria da frente B não corrige
 > isto. Ela só registra o efeito sobre a suspensão.
 

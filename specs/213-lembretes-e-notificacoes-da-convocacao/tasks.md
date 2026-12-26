@@ -1,0 +1,33 @@
+# Tasks: Lembretes e notificações da convocação
+
+**Input**: [spec.md](spec.md), [plan.md](plan.md), [research.md](research.md)
+
+## Fase 1 — A norma e o banco
+
+- [x] T001 Revisar a FR-084 da `010` para as duas situações novas, com a redação da `179` preservada
+- [x] T002 As origens `LEMBRETE` e `RECEBIMENTO` em `avisos/domain/nomes.py`, os CHECKs, o índice único parcial e a migration `avisos/0011`
+- [x] T003 `tests/test_situacoes_de_mensagem.py`: dezesseis situações, e o caso da revisão da `213`
+- [x] T004 `ENDERECO_DO_PORTAL` nas settings, com o caso da configuração de produção
+
+## Fase 2 — O lembrete (US1, US2)
+
+- [x] T005 [US1] `avisos/domain/lembrete.py`: o horário previsto, o último instante útil, quando não cabe, e o texto; casos de virada de dia e de vencimento de madrugada
+- [x] T006 [US1] `avisos/application/lembretes.py`: quem recebe, a gravação idempotente e a releitura
+- [x] T007 [US1] `despacho.py` e `despachar_avisos`: gerar antes de selecionar, com a falha no registro da rotina
+- [x] T008 [US2] Casos do prazo corrigido, curto, sem vencimento, do despacho parado e de duas execuções simultâneas
+- [x] T009 [US1] A tela: a situação do lembrete na página da pessoa e o que vai sair na tela da convocação
+
+## Fase 3 — O recebimento (US3)
+
+- [x] T010 [US3] `avisos/domain/recebimento.py` e `avisos/application/recebimentos.py`, chamados por `documentos.apresentar` e por `requerimentos.preencher.enviar`
+- [x] T011 [US3] Casos: só no último item, sem o Requerimento, de novo depois da pendência, sem palavra de aprovação, falha que não desfaz o envio
+
+## Fase 4 — O que se completa (US4, US5)
+
+- [x] T012 [US4] A frase do já enviado na mensagem individual da correção
+- [x] T013 [US5] O aviso da `134` com o que não chegou, e o limite do dia comum ao lembrete
+
+## Fase 5 — Verificação
+
+- [x] T014 A entrega real por SMTP, com duas execuções concorrentes, e as telas no navegador
+- [x] T015 `rastreabilidade.md` e o Status da spec

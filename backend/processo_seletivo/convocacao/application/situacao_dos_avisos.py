@@ -117,14 +117,37 @@ def dos_avisos(convocacoes, *, agora):
             estado=estado,
             em=aceito_em or solicitado_em,
             parado=estado == avisos.PENDENTE and agora > solicitado_em + limite,
-            interrupcao=_interrupcao(destinatario.aviso),
+            interrupcao=razao_da_interrupcao(destinatario.aviso),
             tem_endereco_agora=bool(enderecos.get(destinatario.inscricao_id)),
             destinatario=destinatario,
         )
     return situacoes
 
 
-def _interrupcao(aviso):
+def do_desfecho(convocacao_id, *, agora):
+    """O estado do aviso do resultado desta convocação, numa frase, ou `""` (156, FR-6445).
+
+    **"Solicitado" até a tentativa, e "enviado" só depois de o servidor de correio aceitar**: a
+    resposta do registro sai antes do despacho, e dizer "enviado" ali seria mentir.
+    """
+    from processo_seletivo.avisos.application.selectors import ultimos_por_convocacao
+    from processo_seletivo.avisos.domain.mensagem import instante
+
+    lido = ultimos_por_convocacao([convocacao_id], origem=avisos.DESFECHO, agora=agora)
+    if not lido:
+        return ""
+    destinatario, estado, aceito_em = lido[convocacao_id]
+    situacao = SituacaoDoEnvio(
+        estado=estado, em=aceito_em, interrupcao=razao_da_interrupcao(destinatario.aviso)
+    )
+    if situacao.na_fila:
+        return f"solicitado em {instante(destinatario.aviso.solicitado_em)}."
+    if situacao.aceito:
+        return f"enviado em {instante(aceito_em)}: o servidor de correio aceitou a mensagem."
+    return situacao.frase
+
+
+def razao_da_interrupcao(aviso):
     interrupcao = getattr(aviso, "interrupcao", None)
     if interrupcao is None:
         return ""
@@ -150,4 +173,4 @@ def total(situacoes):
     return ", ".join(f"{n} {um if n == 1 else muitos}{fim}" for n, um, muitos, fim in partes if n)
 
 
-__all__ = ["SituacaoDoEnvio", "dos_avisos", "total"]
+__all__ = ["SituacaoDoEnvio", "do_desfecho", "dos_avisos", "razao_da_interrupcao", "total"]

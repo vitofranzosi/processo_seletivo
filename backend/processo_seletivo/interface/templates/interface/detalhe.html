@@ -170,9 +170,10 @@ sessão (AUD-RET-01). Logo depois de "O que fazer agora", porque é dali que a p
 que lhe cabe.
 
 O estado vazio só no Edital publicado: é o único que se retifica, e "nenhuma em curso" num Edital em
-elaboração seria responder a uma pergunta que ninguém fez.
+elaboração seria responder a uma pergunta que ninguém fez. **E só para quem as lê** (112): a quem não
+pode saber que há uma, "nenhuma" seria mentira.
 {% endcomment %}
-{% if retificacoes_em_curso or edital.status == "PUBLICADO" %}
+{% if retificacoes_em_curso or le_retificacoes_em_curso and edital.status == "PUBLICADO" %}
 <section aria-labelledby="retificacoes-titulo" class="cartao">
   <h2 id="retificacoes-titulo">Retificações em curso</h2>
   {% if retificacoes_em_curso %}

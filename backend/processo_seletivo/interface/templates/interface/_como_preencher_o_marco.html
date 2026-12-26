@@ -8,7 +8,7 @@ primeiro marco nasce pelo `hx-get`, o bloco vem junto, fora de banda. Duplicar a
 lugares a faria divergir na primeira entrada nova.
 
 **Cada item leva ao campo que explica** (FR-427). `ancora` é o prefixo do primeiro marco da tela —
-`marco-<perfil>-<n>` —, e os `id` dos campos são ele mais o sufixo. Os três itens que dependem da
+`marco-<perfil>-<n>` —, e os `id` dos campos são ele mais o sufixo. Os itens que dependem da
 resposta de entrada apontam para o **cartão**, e não para o campo: com a revelação progressiva, o
 método do sorteio pode não estar na tela, e um link para âncora inexistente não leva a lugar
 nenhum. Apontar para o cartão leva a pessoa ao lugar onde a resposta que revela aquele campo é
@@ -103,8 +103,19 @@ dada, que é o passo anterior ao que ela procurava.
       o corte <em>não governa Etapa alguma</em> é diferente de não declarar nada: ali a faixa
       nasce e a convocação alcança. Continuar além dela é a
       outra decisão que não tem padrão: há Editais que admitem seguir adiante quando alguém não
-      assume a vaga, e Editais que fecham a faixa no que o ato publicou. O empate na última posição
-      também não tem padrão: sem essa declaração o Edital não publica.</dd>
+      assume a vaga, e Editais que fecham a faixa no que o ato publicou.</dd>
+    {% comment %}
+    O que o sistema faz, e não o que o rótulo sugere (225, FR-12719): "a faixa para no alvo" se lia
+    como "entram só os que cabem", quando o que acontece é não sair corte nenhum
+    (`doc/achado-empate-estrito-tem-tres-leituras.md`).
+    {% endcomment %}
+    <dt><a href="#{{ ancora }}">Empate na última posição</a></dt>
+    <dd>Só na ordem pela pontuação, e não tem padrão: sem essa resposta o Edital não publica. A
+      última posição é a da faixa inteira, com o alvo e os suplentes: com alvo 10 e 5 suplentes, é a
+      15ª. Quando os critérios de desempate não separam quem está nela, <q>Todos os empatados
+      progridem</q> deixa entrar todos, e a faixa passa do tamanho publicado. Com <q>A faixa para no
+      alvo</q>, <strong>o sistema não escolhe entre os empatados e não emite o corte</strong>: o ato
+      fica parado até que o desempate seja julgado, ou que uma Retificação mude esta resposta.</dd>
     <dt><a href="#grupos-de-prioridade">Grupos de prioridade</a></dt>
     <dd>Servem ao Edital que chama primeiro um conjunto de pessoas e só depois os outros: servidores
       do campus que oferta o curso, servidores de outros campi, pessoas externas. O candidato
@@ -112,8 +123,9 @@ dada, que é o passo anterior ao que ela procurava.
       vem inteiro antes do segundo, e a nota ordena as pessoas dentro de cada um; se o primeiro
       grupo não basta para o corte, o seguinte completa no mesmo ato. Com reserva de vagas, cada
       lista tem a sua ordem, e o grupo vale dentro dela.</dd>
-    <dt><a href="#criterios-{{ ancora|cut:'marco-' }}">Critérios de desempate</a></dt>
-    <dd>Aplicados na ordem declarada. Esgotados todos, os empatados compartilham posição, e o ato
-      registra que ali não existe ordem normativa.</dd>
+    <dt><a href="#{{ ancora }}">Critérios de desempate</a></dt>
+    <dd>Só na ordem pela pontuação: a sorteada não empata, e o cartão não os oferece. Aplicados na
+      ordem declarada. Esgotados todos, os empatados compartilham posição, e o ato registra que ali
+      não existe ordem normativa.</dd>
   </dl>
 {% passo_a_passo rota="interface:compor-etapa" etapa="classificacao" %}</details>

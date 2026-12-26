@@ -105,6 +105,13 @@ A fixture byte a byte do documento publicado não mudou: nenhum texto dela tem c
   `render_documento`, e a normalização vale para eles; mas o texto ali é nome de candidato, que
   nenhuma validação de publicação alcança. Um nome com letra fora do cp1252 sai com `?`. Pede
   decisão própria: recusar no cadastro, transliterar ou embutir fonte com repertório maior.
+  **Reconferido em 26/12/2026** (225, FR-12755): continua. A fonte embutida desde a `178` é um
+  subconjunto com exatamente o repertório do cp1252, e o texto do PDF é codificado em um byte por
+  letra. Todo o português e o espanhol saem certos, e também `Š`, `ž`, `ü` e `ñ`. Continuam a virar
+  `?` letras como `ẽ`, `ĩ`, `ũ` e `ỹ`, de nomes guaranis, e `ł`, `ć`, `ř` e `ş`. Imprimi-las pede
+  gerar outro subconjunto da fonte, codificar o texto em dois bytes com mapa para cópia e leitura de
+  tela, e congelar o compositor de hoje, porque o comprovante é recomposto a cada leitura e o resumo
+  dele já foi mostrado ao candidato. É spec própria, e não acerto.
 - **O número do Edital e o título do Processo não se corrigem pelo assistente.** A regra os recusa,
   e a pendência sai como "não corrigível aqui", o que é verdade: o número se digita na criação, e
   nenhuma etapa o edita. Um Edital criado com `≥` no número não publica, nem se corrige. É

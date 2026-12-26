@@ -15,9 +15,10 @@ Quem faz:                     quem registra o desfecho da convocação
 O que precisa estar pronto:   a renúncia confirmada pela pessoa; não é preciso pedir nada a ela
 Os passos (até dez):
   1. Em "Minhas atividades", abra "Registrar a renúncia à vaga".
-  2. No cartão da pessoa, confira a data e o protocolo da renúncia.
-  3. Aperte "Registrar a renúncia". Nada é gravado ainda.
-  4. Leia "O que muda com a renúncia": as convocações que se encerram e a vaga que fica livre.
+  2. Na página da pessoa, confira a data e o protocolo da renúncia.
+  3. Aperte "Conferir e registrar a renúncia". Nada é gravado ainda.
+  4. Confira o nome da pessoa e leia "O que muda com a renúncia": as listas de que ela sai, as
+     convocações que se encerram e a vaga que fica livre.
   5. Se precisar, escreva o "Complemento do fundamento (opcional)". A pessoa vai lê-lo.
   6. Se aparecer uma caixa de ciência, leia e marque.
   7. Aperte "Registrar a renúncia" para confirmar.
@@ -35,7 +36,7 @@ Quando se faz:                Quando a pessoa diz que não renunciou, houve erro
 Quem faz:                     quem registra o desfecho da convocação
 O que precisa estar pronto:   o motivo da decisão, por escrito
 Os passos (até dez):
-  1. No cartão da pessoa, abra "Tornar sem efeito".
+  1. Na página da pessoa, abra "Tornar a renúncia sem efeito".
   2. Em "Por que a renúncia não tem efeito", escolha a hipótese.
   3. Em "Motivo da decisão", escreva o motivo. A pessoa vai lê-lo no portal.
   4. Aperte "Conferir a decisão" e leia o texto como a pessoa o verá.

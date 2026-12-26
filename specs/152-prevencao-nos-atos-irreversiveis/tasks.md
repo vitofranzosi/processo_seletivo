@@ -64,23 +64,29 @@ exige a rastreabilidade. Os caminhos são relativos à raiz do repositório.
 
 **Independent Test**: quickstart §1, passos 2 e 3.
 
-- [ ] T012 [US2] Em `backend/processo_seletivo/convocacao/application/desfechar.py`:
+> **Feitas em 26/12/2026, com um desenho menor** (FR-5803, emenda): a marca é uma só, na conferência do
+> texto, por onde todo desfecho já passa, no lugar em que a `211` pôs a dos outros canais. Os dois formulários do
+> cartão não mudam, e a sessão `recusa_do_desfecho` não existe: sem a marca, volta a própria conferência, com
+> o fundamento digitado. O Requerimento de Matrícula pedido na chamada e não enviado conta como documento
+> por enviar, como na `211`.
+
+- [x] T012 [US2] Em `backend/processo_seletivo/convocacao/application/desfechar.py`:
   - `desfechar(..., ciencia_do_prazo=False)`;
   - guarda `_recusar_indeferimento_sem_ciencia`, logo depois de `_recusar_inercia_sem_ocupacao`, pelo predicado `exige_ciencia_do_prazo`. Recusa 422 com `CIENCIA_DO_PRAZO_EM_CURSO`, campo `ciencia_do_prazo` (FR-5805);
   - em `auditar_desfecho`, a frase da ciência no `reason` e `detalhe={"cienciaDoPrazo": {...}}` (FR-5806, R-001).
 
   A leitura documental e o envio são lidos sob a trava que a inclusão já usa. Depende de T002, T004 e T005.
-- [ ] T013 [US2] Em `desfechar_view` (`backend/processo_seletivo/interface/views.py`):
+- [x] T013 [US2] Em `desfechar_view` (`backend/processo_seletivo/interface/views.py`):
   - levar `ciencia_do_prazo=POST.get("ciencia_do_prazo") == "1"`;
   - na recusa, gravar `recusa_do_desfecho` na sessão (convocação, espécie, fundamento, atestado, ciência, frase), e a tela da convocação o consome ao renderizar, reabrindo o `<details>` da linha preenchido (FR-5805, R-009);
   - `_texto_do_desfecho` devolve a frase do prazo para a conferência do texto (FR-5807, R-010).
-- [ ] T014 [US2] Em `convocacao.html`, o aviso do prazo e a marca de ciência, imediatamente antes do botão (UX-532):
+- [x] T014 [US2] Em `convocacao.html`, o aviso do prazo e a marca de ciência, imediatamente antes do botão (UX-532):
   - no atalho, quando `linha.exige_ciencia_do_prazo`;
   - no desfecho geral, com "Exigida se o desfecho for indeferimento", sem script (contracts/telas.md);
   - sem vencimento, a frase da FR-5804.
 
   Em `_conferir_o_texto.html`, a frase do prazo acima do botão (FR-5807). Regras na folha `backend/processo_seletivo/interface/static/interface/telas/convocacao.css` para toda classe nova.
-- [ ] T015 [US2] Testes, no mesmo arquivo da T011 ou em `backend/tests/integration/convocacao/test_ciencia_do_prazo.py`:
+- [x] T015 [US2] Testes, no mesmo arquivo da T011 ou em `backend/tests/integration/convocacao/test_ciencia_do_prazo.py`:
   - os cinco cenários da história 2;
   - os dois caminhos;
   - convocação sem vencimento e ainda não comunicada;

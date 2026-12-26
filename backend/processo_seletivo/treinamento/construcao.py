@@ -26,7 +26,10 @@ from django.utils import timezone
 
 from processo_seletivo.processos.management.commands import seed_demo as molde
 from processo_seletivo.publicacoes.domain.vocabulario_da_regra import (
+    A_COMISSAO_DIZ,
     ATENDE_PELO_GPS,
+    FORMA_POR_PUBLICACAO,
+    LUGAR_GPS,
     NADA_A_FAZER,
 )
 from processo_seletivo.seguranca.domain import Actor
@@ -157,6 +160,8 @@ DOC_IDENTIFICACAO = do_molde("61")
 DOC_DIPLOMA = do_molde("62")
 DOC_RESIDENCIA = do_molde("63")
 DOC_AUTODECLARACAO = do_molde("64")
+# Só no C26 (225): o documento condicional que a convocação pede ao lado do Requerimento.
+DOC_QUITACAO_MILITAR = do_molde("65")
 PERFIL = do_molde("b1")
 MARCO = do_molde("a1")
 ETAPA_PROVA = do_molde("d1")
@@ -324,6 +329,14 @@ def que_atendem(perfis, forma, *, evento=None):
     ]
 
 
+def que_convocam_por_publicacao(perfis):
+    """Os Perfis do C26: convocados pela página do GPS, com a orientação dita no ato (214, 217)."""
+    return [
+        {**perfil, "callForm": FORMA_POR_PUBLICACAO}
+        for perfil in que_atendem(perfis, A_COMISSAO_DIZ)
+    ]
+
+
 def perfil_de_notas(*, vagas=4, janela="declarada"):
     """O Perfil docente do `seed_demo`, com desempate declarado e quatro vagas.
 
@@ -428,6 +441,64 @@ def documentos_da_formalizacao():
     """
     identificacao, *_ = documentos_de_notas()
     return [identificacao]
+
+
+def documentos_do_requerimento():
+    """A identificação na inscrição e, na convocação, um documento **condicional** (225).
+
+    A condição é o que permite um aceite de verdade sem fabricar abertura de arquivo (D-007): a quem
+    ela não alcança, a comissão registra "não se aplica" sem arquivo nenhum a abrir (131).
+    """
+    identificacao, *_ = documentos_de_notas()
+    return [
+        identificacao,
+        {
+            "id": DOC_QUITACAO_MILITAR,
+            "key": "quitacao-militar",
+            "name": "Comprovante de quitação com o serviço militar",
+            "instructions": "Frente e verso em arquivo único.",
+            "required": True,
+            "order": 2,
+            "moment": "AT_CALL",
+            "requiredWhen": "para pessoas do sexo masculino de 18 a 45 anos",
+        },
+    ]
+
+
+DECLARACAO_DO_REQUERIMENTO = (
+    "Declaro, sob as penas da lei, que as informações prestadas neste requerimento são "
+    f"verdadeiras. {MARCA}."
+)
+
+
+def declaracao_ficticia(sexo):
+    """O que a pessoa fictícia declara no Requerimento: só o que o envio exige, e o que se denuncia.
+
+    O documento e o CEP são zeros, e os nomes dizem que são de treinamento (FR-4632).
+    """
+    from processo_seletivo.requerimentos.domain import nomes
+
+    return {
+        "data_de_nascimento": NASCIMENTO_DE_TREINO.isoformat(),
+        "municipio_natal": "Vitória",
+        "uf_natal": "ES",
+        "nacionalidade": nomes.BRASIL,
+        "sexo": sexo,
+        "cor_raca": nomes.COR_NAO_DECLARADA,
+        "estado_civil": nomes.SOLTEIRO,
+        "nome_da_mae": "Mãe Treinamento",
+        "rg": "0000000",
+        "rg_orgao_emissor": "Treinamento",
+        "rg_expedido_em": "2015-06-01",
+        "telefone_celular": "(27) 99999-0000",
+        "renda_familiar_faixa": nomes.RENDA_NAO_DECLARADA,
+        "cep": "00000000",
+        "logradouro": "Rua do Treinamento",
+        "numero": "0",
+        "bairro": "Bairro Fictício",
+        "municipio": "Vitória",
+        "uf": "ES",
+    }
 
 
 def documentos_de_sorteio():
@@ -601,6 +672,8 @@ class Montagem:
         etapas_a_mais=(),
         eventos_a_mais=(),
         ordem_cronologica=False,
+        requerimento_na_convocacao=False,
+        publica_no_gps=False,
     ):
         """Grava o rascunho: os moldes remapeados, com o período de inscrições pedido.
 
@@ -611,8 +684,15 @@ class Montagem:
         `ordem_cronologica` renumera o cronograma pela data de início (o C20, 167): o Evento de fora
         do molde que cai entre dois do molde apareceria depois do "Resultado final", porque o
         cronograma se lê pela ordem, e a ordem não se repete.
+
+        `requerimento_na_convocacao` pede o Requerimento de Matrícula a quem for convocado (029), e
+        `publica_no_gps` declara a página do GPS como o lugar da convocação (217) — os dois do C26.
         """
         from processo_seletivo.editais.application.draft import replace_draft
+        from processo_seletivo.editais.application.requerimento import (
+            atualizar_requerimento_de_matricula,
+        )
+        from processo_seletivo.requerimentos.domain.nomes import NA_CONVOCACAO
 
         calendario = molde.cronograma(inicio, MOLDE)
         calendario[0]["endAt"] = inicio + timedelta(days=duracao_dias)
@@ -637,6 +717,8 @@ class Montagem:
         }
         if metodo is not None:
             argumentos["draw_method"] = self.remapear(metodo)
+        if publica_no_gps:
+            argumentos["call_venue"] = {"callVenue": LUGAR_GPS}
         replace_draft(
             actor=self.ator(ELABORACAO),
             edital_id=self.edital.id,
@@ -645,6 +727,15 @@ class Montagem:
             **argumentos,
         )
         self.edital.refresh_from_db()
+        if requerimento_na_convocacao:
+            self.edital = atualizar_requerimento_de_matricula(
+                actor=self.ator(ELABORACAO),
+                edital_id=self.edital.id,
+                expected_revision=self.edital.revision,
+                momento=NA_CONVOCACAO,
+                declaracao=DECLARACAO_DO_REQUERIMENTO,
+                correlation_id=self.correlacao,
+            )
 
     @staticmethod
     def _etapas(escolhidas):
@@ -1245,7 +1336,7 @@ class Montagem:
         self.anotar("juizo_de_admissibilidade", juizo.id)
         return juizo
 
-    def convocar(self, inscricao, ordem):
+    def convocar(self, inscricao, ordem, *, orientacao=None):
         from processo_seletivo.convocacao.application.convocar import convocar
         from processo_seletivo.convocacao.models import Convocacao
 
@@ -1259,6 +1350,7 @@ class Montagem:
             especie="VAGA_INICIAL",
             fundamento=f"Convocação de treinamento. {MARCA}.",
             vencimento=self.agora + timedelta(days=30),
+            orientacao=orientacao,
             idempotency_key=self.chave(f"convocar-{ordem:02d}"),
             correlation_id=self.correlacao,
         )
@@ -1278,6 +1370,56 @@ class Montagem:
             idempotency_key=self.chave(f"comunicar-{ordem:02d}"),
             correlation_id=self.correlacao,
         )
+
+    def publicar_convocados(self):
+        """Publica na página do GPS as convocações ainda não comunicadas: é o ato oficial (149).
+
+        O aviso por e-mail a cada pessoa nasce junto e espera o `despachar_avisos` (214).
+        """
+        from processo_seletivo.convocacao.application.publicar import (
+            previa_da_publicacao,
+            publicar_convocados,
+        )
+
+        self.dizer("Publicando a convocação na página da seleção…")
+        previa = previa_da_publicacao(edital=self.edital, at=timezone.now())
+        declarado = publicar_convocados(
+            actor=self.ator(PRESIDENCIA),
+            processo_id=self.processo.id,
+            edital_id=self.edital.id,
+            recortes=None,
+            alcance_confirmado=previa["assinatura"],
+            autoridade=self.autoridade_id,
+            # Vazia: o Edital declara o lugar, e o comando escreve o item (217).
+            declaracao_do_veiculo="",
+            idempotency_key=self.chave("publicar-convocados"),
+            correlation_id=self.correlacao,
+        )
+        self.anotar("publicacao_de_convocados", declarado["id"])
+
+    def enviar_requerimento(self, inscricao, sexo):
+        """A pessoa convocada abre, preenche e envia o Requerimento, pelos comandos do portal."""
+        from processo_seletivo.requerimentos.application import exigencia, preencher
+
+        pessoa = next(p for p in self.pessoas if p["subject"] == inscricao.identity_subject)
+        rascunho = preencher.abrir_rascunho(inscricao=inscricao, correlation_id=self.correlacao)
+        preencher.gravar(
+            inscricao=inscricao,
+            dados=declaracao_ficticia(sexo),
+            expected_revision=rascunho.revision,
+            correlation_id=self.correlacao,
+        )
+        versao = exigencia.versao_vigente(inscricao)
+        enviado = preencher.enviar(
+            identidade=self.identidade(pessoa),
+            inscricao=inscricao,
+            versao_exibida_id=versao.id,
+            declaracao_exibida=preencher.declaracao_publicada(versao.content),
+            aceite=True,
+            correlation_id=self.correlacao,
+        )
+        self.anotar("requerimento", enviado.id)
+        return enviado
 
     def receber(self, convocacao, ordem, *, faltou=None):
         """A comissão registra o que a pessoa entregou no local (217). `faltou`: requisito e motivo.
@@ -1331,13 +1473,14 @@ class Montagem:
         return apresentada.apresentacao
 
     def conferir(self, convocacao, requisito, apresentacao, resultado, motivo=""):
+        """`apresentacao` é `None` quando a condição não alcança a pessoa e nada foi enviado."""
         from processo_seletivo.convocacao.application.documentos import conferir
 
         item = self.itens(convocacao)[self.id(requisito)]
         return conferir(
             actor=self.ator(PRESIDENCIA),
             item_id=item.id,
-            apresentacao_id=apresentacao.id,
+            apresentacao_id=apresentacao.id if apresentacao else None,
             resultado=resultado,
             motivo=motivo,
             idempotency_key=self.chave(f"conferir-{str(item.id)[:8]}"),
@@ -1346,79 +1489,106 @@ class Montagem:
 
     def desfechar(self, convocacao, ordem, especie="ACEITE"):
         from processo_seletivo.convocacao.application.desfechar import desfechar
+        from processo_seletivo.convocacao.application.documentos import leitura_da_chamada
 
+        # A ciência de quem desfecha sobre o que foi afastado (131): só o C26 tem o que confirmar, e
+        # sem nada afastado o comando não a lê.
+        assinatura = leitura_da_chamada(convocacao).assinatura_das_inaplicabilidades
         return desfechar(
             actor=self.ator(PRESIDENCIA),
             processo_id=self.processo.id,
             convocacao_id=convocacao.id,
             especie=especie,
             fundamento=f"Aceite de treinamento. {MARCA}.",
+            ciencia={"assinatura": assinatura, "marcada": True},
             idempotency_key=self.chave(f"desfechar-{ordem:02d}"),
             correlation_id=self.correlacao,
         )
 
     # -- Formalização (FR-6720 a FR-6729) ------------------------------------------------------
 
-    def definir_formalizacao(self, requisitos):
-        """A definição dos documentos que vão ao setor, pela presidência, com motivo (117)."""
+    def definir_formalizacao(self, requisitos, *, com_requerimento=False):
+        """A definição dos documentos que vão ao setor, pela presidência, com motivo (117).
+
+        O Requerimento entra por fora da lista (221): não é Documento Exigido, e o identificador
+        dele é fixo — não se deriva da rodada.
+        """
         from processo_seletivo.formalizacao.application.definir import definir
+        from processo_seletivo.formalizacao.domain.nomes import REQUERIMENTO
 
         definicao = definir(
             actor=self.ator(PRESIDENCIA),
             edital_id=self.edital.id,
-            requisitos=[self.id(requisito) for requisito in requisitos],
+            requisitos=[
+                *(self.id(requisito) for requisito in requisitos),
+                *([REQUERIMENTO] if com_requerimento else []),
+            ],
             motivo=f"Documentos para a formalização do treinamento. {MARCA}.",
             correlation_id=self.correlacao,
         )
         self.anotar("definicao_da_formalizacao", definicao.id)
         return definicao
 
-    def habilitar_formalizacao(self):
-        """A pessoa do setor, e o papel Formalização dela na unidade — só o que faltar.
+    def _conta(self, username, nome, caixa):
+        """A conta de um ator de treino, sem senha e sem papel, com e-mail de exemplo.
 
-        **A única pessoa escrita pelo ORM** (FR-6721), como a identidade do candidato fictício:
-        no GPS a pessoa institucional nasce do provedor, e o gerador não é provedor. Ela nasce sem
-        senha utilizável e sem identidade externa, e quem já existe não é tocado. O vínculo é pelo
-        comando da `107`, com motivo e trilha (FR-6722).
-
-        **A inativa é recusada aqui, e não só na concessão.** A suspensão da `107` desliga a pessoa
-        e deixa o vínculo vigente: com ele, a concessão nem seria chamada, e o C17 nasceria pronto
-        com uma pessoa que ninguém consegue designar.
-
-        **Duas cargas ao mesmo tempo**, em unidades diferentes, criam a mesma pessoa: a segunda
-        espera a primeira e recebe a violação de unicidade. Num ponto de salvamento, ela relê a
-        pessoa que a outra criou, em vez de virar `ERRO`.
+        **Resiste a duas cargas ao mesmo tempo**, em unidades diferentes: a segunda espera a
+        primeira e recebe a violação de unicidade. Num ponto de salvamento, ela relê a pessoa que a
+        outra criou, em vez de virar `ERRO`.
         """
         from django.contrib.auth import get_user_model
         from django.db import IntegrityError, transaction
 
-        from processo_seletivo.formalizacao.domain import nomes
         from processo_seletivo.seguranca.application import acessos
         from processo_seletivo.shared.api.problems import DomainError
 
         pessoas = get_user_model().objects
-        pessoa = pessoas.filter(username=FORMALIZACAO).first()
+        pessoa = pessoas.filter(username=username).first()
         if pessoa is None:
             nova = get_user_model()(
-                username=FORMALIZACAO,
-                first_name="Formalização Treinamento",
-                email=f"formalizacao@{ids.DOMINIO}",
+                username=username, first_name=nome, email=f"{caixa}@{ids.DOMINIO}"
             )
             nova.set_unusable_password()
             try:
                 with transaction.atomic():
                     nova.save()
                 pessoa = nova
-                self.anotar("pessoa_da_formalizacao", pessoa.pk)
+                self.anotar(f"conta_de_{caixa}", pessoa.pk)
             except IntegrityError:
-                pessoa = pessoas.get(username=FORMALIZACAO)
+                pessoa = pessoas.get(username=username)
         if not pessoa.is_active:
             raise DomainError(
                 acessos.PESSOA_INDISPONIVEL,
-                f"{FORMALIZACAO} está suspensa ou desativada, e o gerador não a reativa: reative-a "
+                f"{username} está suspensa ou desativada, e o gerador não a reativa: reative-a "
                 "pela gestão de acessos, ou deixe este cenário de fora",
                 409,
             )
+        return pessoa
+
+    def dar_email_a_quem_avalia(self):
+        """As contas dos dois avaliadores, para o aviso da programação ter a quem ir (179, T-020).
+
+        Sem papel nenhum: o que eles fazem vem da comissão, como qualquer membro.
+        """
+        for numero, subject in enumerate((AVALIACAO_1, AVALIACAO_2), start=1):
+            self._conta(subject, f"Avaliação {numero} Treinamento", f"avaliacao{numero}")
+
+    def habilitar_formalizacao(self):
+        """A pessoa do setor, e o papel Formalização dela na unidade — só o que faltar.
+
+        **Pessoa escrita pelo ORM** (FR-6721), como a identidade do candidato fictício: no GPS a
+        pessoa institucional nasce do provedor, e o gerador não é provedor. Ela nasce sem senha
+        utilizável e sem identidade externa, e quem já existe não é tocado. O vínculo é pelo
+        comando da `107`, com motivo e trilha (FR-6722).
+
+        **A inativa é recusada aqui, e não só na concessão.** A suspensão da `107` desliga a pessoa
+        e deixa o vínculo vigente: com ele, a concessão nem seria chamada, e o C17 nasceria pronto
+        com uma pessoa que ninguém consegue designar.
+        """
+        from processo_seletivo.formalizacao.domain import nomes
+        from processo_seletivo.seguranca.application import acessos
+
+        pessoa = self._conta(FORMALIZACAO, "Formalização Treinamento", "formalizacao")
         vigente = acessos.vigentes().filter(pessoa=pessoa, escopo=self.unidade, papel=nomes.PAPEL)
         if not vigente.exists():
             vinculo = acessos.conceder(

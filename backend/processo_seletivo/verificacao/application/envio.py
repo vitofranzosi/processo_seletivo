@@ -17,8 +17,10 @@ import uuid
 from decimal import Decimal
 
 from django.conf import settings
+from django.core.files.base import ContentFile
 from django.db import transaction
 
+from processo_seletivo.inscricoes.storage import ArmazenamentoPrivado, gravar_fisicamente
 from processo_seletivo.shared.api.problems import DomainError
 from processo_seletivo.verificacao.application import disponibilidade
 from processo_seletivo.verificacao.domain import conteiner, roteiro
@@ -52,8 +54,6 @@ def _recusa(codigo, frase, status=422, campo=""):
 
 
 def _armazenamento():
-    from processo_seletivo.inscricoes.storage import ArmazenamentoPrivado
-
     return ArmazenamentoPrivado()
 
 
@@ -204,8 +204,8 @@ def iniciar(
             anterior.delete()
         identificador = uuid.uuid4()
         nome = f"verificacao/{inscricao.id}/envio-{identificador}.parte"
-        os.makedirs(os.path.dirname(caminho(nome)), exist_ok=True)
-        open(caminho(nome), "wb").close()
+        # Pelo armazenamento, para nascer com a mesma permissão dos documentos (225, FR-12704).
+        _armazenamento().save(nome, ContentFile(b""))
         return EnvioDoVideo.objects.create(
             id=identificador,
             inscricao=inscricao,
@@ -379,6 +379,9 @@ def concluir(*, identidade, inscricao_id, etapa_id, envio_id, sha256, correlatio
             temporario, final = caminho(envio.arquivo), caminho(nome)
             os.replace(temporario, final)
             movido.append((final, temporario))
+            # As partes foram escritas por fora do armazenamento: a gravação física é aqui, antes
+            # do `COMMIT` (225, FR-12704).
+            gravar_fisicamente(final, _armazenamento().location)
             return video
     except BaseException:
         for final, temporario in movido:

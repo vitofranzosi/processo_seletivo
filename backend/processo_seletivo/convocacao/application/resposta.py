@@ -11,6 +11,7 @@ recusa.
 from processo_seletivo.convocacao.application import documentos as documentos_app
 from processo_seletivo.convocacao.application.forma_de_atender import das_convocacoes
 from processo_seletivo.convocacao.domain import documentos as dominio_dos_documentos
+from processo_seletivo.convocacao.domain import nomes
 from processo_seletivo.convocacao.domain import resposta as dominio
 from processo_seletivo.editais.domain.documentos import NA_CONVOCACAO, aplicabilidade
 from processo_seletivo.publicacoes.models_retificacao import VersaoConsolidada
@@ -92,20 +93,35 @@ def anotar(linhas, *, raizes=None, leituras=None):
     **Idempotente**: a tela anota com o que já leu, e a prévia dos vencidos, chamada depois sobre as
     mesmas linhas, não paga a leitura de novo. A desfechada e a de quem renunciou já responderam por
     outro ato, e levam `None`.
+
+    **E `linha["a_rever"]`**, o não atendimento de quem consta ter respondido quando ele foi
+    registrado, e que ninguém releu (212, FR-11620). Na mesma leitura: o recorte sem nenhum não
+    paga nada.
     """
-    abertas = []
+    abertas, ausentes = [], []
     for linha in linhas:
         if "resposta" in linha:
             continue
-        linha["resposta"] = None
-        if linha["desfecho"] is None and linha.get("renuncia") is None:
+        linha["resposta"], linha["a_rever"] = None, False
+        if linha.get("renuncia") is not None:
+            continue
+        desfecho = linha["desfecho"]
+        if desfecho is None:
             abertas.append(linha)
-    if abertas:
+        elif desfecho.especie == nomes.NAO_ATENDIMENTO and desfecho.ultima_revisao is None:
+            ausentes.append(linha)
+    if abertas or ausentes:
         respostas = respostas_das(
-            [linha["convocacao"] for linha in abertas], raizes=raizes, leituras=leituras
+            [linha["convocacao"] for linha in (*abertas, *ausentes)],
+            raizes=raizes,
+            leituras=leituras,
+            ate={x["convocacao"].id: x["desfecho"].registrado_em for x in ausentes},
         )
         for linha in abertas:
             linha["resposta"] = respostas[linha["convocacao"].id]
+        for linha in ausentes:
+            situacao = respostas[linha["convocacao"].id].situacao
+            linha["a_rever"] = situacao in dominio.RECUSAM_O_NAO_ATENDIMENTO
     return linhas
 
 

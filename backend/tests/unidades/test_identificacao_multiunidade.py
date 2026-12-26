@@ -243,6 +243,9 @@ def test_2_3_5_6_o_edital_o_pdf_e_o_portal_dizem_a_unidade_do_ato(
     assert 'Cefor<span>/Ifes</span><span class="nome-por-extenso"> · ' in pagina_do_cefor
     assert _titulo(pagina_do_campus).endswith("— Campus A/Ifes")
     assert 'Campus A<span>/Ifes</span><span class="nome-por-extenso"> · ' in pagina_do_campus
+    # E o subtítulo diz a sigla publicada, e não a chave interna em caixa alta (225).
+    assert "Unidade: Cefor<" in pagina_do_cefor
+    assert "Unidade: Campus A<" in pagina_do_campus
 
     # 5: a vitrine, com duas unidades ativas, não escolhe uma delas — nem a do operador.
     vitrine = client.get(reverse("portal:vitrine")).content.decode()
@@ -315,7 +318,9 @@ def test_4_a_convocacao_e_o_comprovante_assinam_pela_unidade(settings, monkeypat
     from processo_seletivo.convocacao.application import documentos
     from processo_seletivo.convocacao.application import forma_de_atender as atendimento
 
-    monkeypatch.setattr(documentos, "leitura_da_chamada", lambda convocacao: None)
+    monkeypatch.setattr(
+        documentos, "leitura_da_chamada", lambda convocacao: SimpleNamespace(ha_devolvido=False)
+    )
     monkeypatch.setattr(
         atendimento, "da_convocacao", lambda *_, **__: SimpleNamespace(a_dizer=None)
     )

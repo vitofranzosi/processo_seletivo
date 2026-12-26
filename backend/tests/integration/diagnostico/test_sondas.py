@@ -27,6 +27,10 @@ from processo_seletivo.diagnostico.sondas import (
     rotinas,
     sorteio,
 )
+from processo_seletivo.inscricoes.application.rascunho import (
+    ator_do_candidato as confirmacao_ator,
+)
+from tests.fixtures.comissao import inscrever
 from tests.integration.diagnostico.conftest import contexto, so_no_postgresql
 
 pytestmark = [pytest.mark.django_db, pytest.mark.integration]
@@ -531,6 +535,50 @@ def test_os_quatro_numeros_da_entrada_aparecem_separados():
 def test_nenhum_codigo_aceito_e_falha():
     _pedido("nao-enviado")
     assert entrada.entrada_dos_candidatos(contexto()).situacao == nomes.FALHA
+
+
+# --- Confirmação da inscrição (225, FR-12706) ---------------------------------------------------
+
+
+def _confirmar(inscricao, monkeypatch, *, aceita):
+    """Pelo caminho do produto: a tentativa entra na trilha como o envio de verdade a grava."""
+    from processo_seletivo.inscricoes.application import confirmacao
+    from tests.fixtures.candidato import MARIA
+
+    monkeypatch.setattr(confirmacao.mensagem, "enviar_comprovante", lambda **_: aceita)
+    monkeypatch.setattr(confirmacao, "INTERVALO_ENTRE_TENTATIVAS", timedelta(0))
+    tentativa = confirmacao.confirmar(
+        inscricao=inscricao,
+        ator=confirmacao_ator(MARIA, inscricao.edital),
+        montar_dados=dict,
+    )
+    assert tentativa.enviada is aceita
+
+
+def test_sem_inscricao_na_janela_a_confirmacao_nao_se_aplica():
+    lida = entrada.confirmacao_da_inscricao(contexto())
+    assert lida.situacao == nomes.NAO_SE_APLICA
+
+
+def test_a_confirmacao_que_falhou_e_acusada_ate_sair(edital_com_documentos, monkeypatch):
+    """Conta a última tentativa: a falha que a pessoa resolveu pedindo de novo não é pendência."""
+    primeira, segunda, sem_tentativa = inscrever(edital_com_documentos, 3)
+    _confirmar(primeira, monkeypatch, aceita=True)
+    _confirmar(segunda, monkeypatch, aceita=False)
+
+    lida = entrada.confirmacao_da_inscricao(contexto())
+    assert lida.situacao == nomes.ATENCAO
+    assert "2 inscrições" in lida.evidencia
+    assert "1 aceitas pelo servidor de correio, 1 sem confirmação enviada" in lida.evidencia
+    assert segunda.protocolo not in lida.evidencia and segunda.email not in lida.evidencia
+
+    _confirmar(segunda, monkeypatch, aceita=True)
+    assert entrada.confirmacao_da_inscricao(contexto()).situacao == nomes.OPERACIONAL
+
+
+def test_nenhuma_confirmacao_aceita_e_falha(edital_com_documentos, monkeypatch):
+    _confirmar(inscrever(edital_com_documentos)[0], monkeypatch, aceita=False)
+    assert entrada.confirmacao_da_inscricao(contexto()).situacao == nomes.FALHA
 
 
 # --- Diretório, sorteio e infraestrutura -------------------------------------------------------

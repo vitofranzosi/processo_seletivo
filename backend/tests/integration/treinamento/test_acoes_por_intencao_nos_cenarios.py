@@ -79,7 +79,7 @@ def conferir_um_lugar_so(resposta):
 
 
 def test_c13_quem_elabora_acha_a_retificacao_pela_intencao(client, cenario):
-    """User Story 4, cenário 1: a primeira dobra tem a linha, com link para a Retificação."""
+    """User Story 4, cenário 1: o cartão tem a linha, com link para a Retificação."""
     edital = cenario("C13")
 
     resposta = abrir(client, edital, "Elaborador")
@@ -88,10 +88,11 @@ def test_c13_quem_elabora_acha_a_retificacao_pela_intencao(client, cenario):
     bloco = cartao(resposta)
     assert f'<a href="{retificar}">{CORRIGIR}</a>' in bloco
     assert "por Retificação: homologada e publicada antes de valer" in bloco
-    # Antes de "O que fazer agora" terminar a coluna, e antes do detalhe da fase.
+    # Depois do detalhe da fase, na coluna dele, e antes do resto da página (225, FR-12760).
     texto = resposta.content.decode()
-    assert texto.index('id="agora-titulo"') < texto.index('id="outra-coisa"')
-    assert texto.index('id="outra-coisa"') < texto.index('id="detalhe-titulo"')
+    assert texto.index('id="agora-titulo"') < texto.index('id="detalhe-titulo"')
+    assert texto.index('id="detalhe-titulo"') < texto.index('id="outra-coisa"')
+    assert texto.index('id="outra-coisa"') < texto.index('id="administracao"')
     # Quem elabora não conduz: nenhuma linha em texto (Q-OP-1).
     assert "cc-intencao-texto" not in bloco
     conferir_um_lugar_so(resposta)

@@ -27,6 +27,28 @@
    olho achar onde chegou numa página de sessenta cartões iguais. */
 #formulario-da-retificacao fieldset.linha{scroll-margin-top:1.5rem}
 #formulario-da-retificacao fieldset.linha:target{outline:2px solid var(--verde);outline-offset:2px}
+/* O que o ato já contém (123), dito em palavra e em traço cinza: o verde continua sendo do que mudou
+   agora, e o cartão nos dois estados mostra as duas palavras. */
+fieldset.linha[data-na-proposta]:not([data-alterado]){border-color:var(--texto-fraco);
+  box-shadow:inset 3px 0 0 var(--texto-fraco)}
+fieldset.linha>legend .na-proposta{font-size:.7rem;font-weight:700;text-transform:uppercase;
+  letter-spacing:.03em;color:var(--texto);background:var(--cinza-fundo);
+  padding:.1rem .4rem;border-radius:3px;margin-left:.4rem}
+/* As duas frases da barra, uma sob a outra: o que o ato contém e o que mudou desde a conferência. */
+.barra-de-acoes .estado-da-proposta{margin-left:auto;font-size:.875rem;font-weight:600}
+.barra-de-acoes .estado-da-proposta+.contagem{margin-left:0}
+/* A lista da busca: o rótulo e o valor na linha, e onde o campo mora embaixo. O item inteiro é o link. */
+.resultados-da-busca{position:relative;flex:1 0 100%;list-style:none;margin:0;padding:0;max-height:22rem;overflow-y:auto;
+  border-top:1px solid var(--borda)}
+.resultados-da-busca a{display:block;padding:.45rem .25rem;border-bottom:1px solid var(--borda);
+  text-decoration:none;overflow-wrap:anywhere}
+.resultados-da-busca .rotulo{font-weight:600;text-decoration:underline}
+.resultados-da-busca .valor{margin-left:.6rem;color:var(--texto)}
+.resultados-da-busca .onde{display:block;font-size:.8125rem;color:var(--texto-fraco)}
+.impeditivos{border-left:4px solid var(--vermelho);background:var(--branco);padding:1rem 1.25rem;margin:0 0 1.5rem}
+.impeditivos h2{margin-top:0}
+.impeditivos .ir-ao-campo{white-space:nowrap}
+td>.ir-ao-campo{white-space:nowrap}
 /* As remoções que o rascunho já declara, na edição (103, FR-2719): uma caixa por remoção, cada uma
    numa linha, e o rótulo quebra a 375 px em vez de alargar o cartão. */
 .remocoes-declaradas{border:1px solid var(--borda);border-radius:4px;padding:.5rem .75rem}

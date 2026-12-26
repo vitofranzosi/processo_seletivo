@@ -4,8 +4,9 @@
 
 **Created**: 2026-12-23
 
-**Status**: Especificada em 23/12/2026, à espera das respostas do usuário (Q-RNA-1 a Q-RNA-5). Sem plano,
-sem tarefas e sem código. As decisões de desenho estão em [research.md](research.md).
+**Status**: Implementada em 26/12/2026, depois de o usuário aprovar no mesmo dia as recomendações das cinco
+perguntas (Q-RNA-1 a Q-RNA-5). Desenho em [research.md](research.md) e [plan.md](plan.md); prova em
+[rastreabilidade.md](rastreabilidade.md). A SC-5403 depende de pessoas e não foi medida.
 
 **Input**: a aprovação da [`211`](../211-seguranca-do-nao-atendimento-e-do-aceite/spec.md) (Q-6): "aprovo a
 criação de uma especificação independente para revisão de não atendimento registrado indevidamente, com
@@ -173,6 +174,19 @@ agora. O motivo aparece como aparece o fundamento dos outros desfechos.
   comissão vai decidir, e MUST NOT prometer vaga.
 - **FR-11623**: O histórico da convocação MUST mostrar os três atos em ordem.
 
+### D. A chamada reaberta e as outras leituras *(acrescida em 26/12/2026, na revisão da entrega)*
+
+- **FR-11624**: Entre as convocações vigentes de uma pessoa, o portal, a formalização e a planilha de matrícula MUST ler a mais
+  recente, salvo quando ela se encerrou sem incluir e outra lista tem convocação em aberto, ou aceite registrado ou devolvido por
+  revisão **depois** desse encerramento: então vale essa outra. Dentro de uma lista, MUST valer sempre a mais recente dela.
+  O instante do encerramento e o do aceite MUST ser o do registro que **primeiro** deu à chamada esse sentido: corrigir o texto
+  depois, sem mudar o sentido, não conta. **Emenda a FR-3669 e a FR-3670 da `117`**, cuja redação anterior está preservada lá. O aceite **anterior** ao encerramento da outra
+  lista MUST continuar como estava: o alcance do indeferimento sobre ele é declarado por quem o registra, por decisão do usuário
+  de 24/12/2026 que ainda espera entrega.
+- **FR-11625**: A convocação reaberta MUST ficar fora do registro em conjunto do não atendimento e da contagem dele, e pedir decisão
+  individual, até que a comissão a corrija ou registre outro desfecho. A reaberta sem vencimento MUST pedir essa decisão já.
+- **FR-11626**: Com o Processo em estado final ou o Edital cancelado, o portal MUST NOT anunciar análise da comissão.
+
 ### Diretrizes de texto e de tela
 
 - **UX-3200** — **"Tornar sem efeito"**, e não "desfazer" nem "excluir": o registro continua lá.
@@ -184,7 +198,8 @@ agora. O motivo aparece como aparece o fundamento dos outros desfechos.
 
 - **Revisão do não atendimento** (nova, append-only): aponta o desfecho revisto, com hipótese, motivo, autor e
   instante. No molde da decisão de renúncia sem efeito da `208`.
-- **Confirmação do registro** (nova, append-only): o motivo de quem leu e manteve.
+- **Confirmação do registro**: o motivo de quem leu e manteve. *(26/12/2026: é a outra decisão da mesma
+  tabela da revisão, e não uma tabela própria.)*
 
 ## Success Criteria *(mandatory)*
 
@@ -197,6 +212,10 @@ agora. O motivo aparece como aparece o fundamento dos outros desfechos.
   duas pessoas.
 
 ## Perguntas ao usuário
+
+**Respondidas em 26/12/2026: as cinco, pela recomendação.**
+
+> **Aprovado pelo usuário em 26/12/2026**: as cinco perguntas seguem a recomendação escrita ao lado de cada uma.
 
 | # | Pergunta | Recomendação |
 |---|---|---|

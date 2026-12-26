@@ -59,6 +59,22 @@ E a reclassificacao **nao afirma perda de habilitacao** (D-008): a pessoa contin
 que ela perdeu foi a vez.
 {% endcomment %}
 <p class="nota">Quem foi reclassificado continua habilitado: o que mudou foi a posição dele na fila de chamada, e ele volta a ser chamável depois do último suplente.</p>
+{% if revisoes %}
+<section aria-labelledby="nao-atendimentos-revistos">
+  <h2 id="nao-atendimentos-revistos">Não atendimentos revistos</h2>
+  <ol>
+    {% for item in revisoes %}
+    <li>{{ item.inscricao.protocolo }} — {{ item.inscricao.nome }}
+      <ol>
+        {% for ato in item.atos %}{% if ato.desfecho %}<li>{{ ato.em|date:"d/m/Y H:i" }}: {{ ato.desfecho.get_especie_display }}, registrado por {% nome_de_pessoa ato.desfecho.registrado_por %}. {{ ato.desfecho.fundamento }}</li>
+        {% elif ato.revisao.decisao == "SEM_EFEITO" %}<li>{{ ato.em|date:"d/m/Y H:i" }}: não atendimento tornado sem efeito por {% nome_de_pessoa ato.revisao.registrada_por %}. {{ ato.revisao.get_hipotese_display }}. {{ ato.revisao.motivo }}</li>
+        {% else %}<li>{{ ato.em|date:"d/m/Y H:i" }}: não atendimento relido e mantido por {% nome_de_pessoa ato.revisao.registrada_por %}. {{ ato.revisao.motivo }}</li>{% endif %}{% endfor %}
+      </ol>
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+{% endif %}
 {% if renuncias %}
 {% comment %}
 A renúncia, a decisão e o registro na ordem em que aconteceram (208, FR-11271): são atos de pessoas

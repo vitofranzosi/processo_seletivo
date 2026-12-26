@@ -72,6 +72,9 @@ o assunto e o corpo da mensagem (ou a frase da publicação) e a frase do prazo,
 |---|---|---|
 | `ciencia_do_prazo_em_curso` | 422 | indeferimento com obrigatório não atendido, prazo não decorrido e sem `ciencia_do_prazo=1` (FR-5805) |
 
+> **Emenda de 26/12/2026** (FR-5803 da spec): a marca é pedida uma vez, na conferência do texto, para os dois
+> caminhos. A sessão `recusa_do_desfecho` e o aviso nos formulários do cartão, abaixo, não foram feitos.
+
 **Na recusa**, a tela reabre o formulário da linha com o fundamento, a espécie, o atestado e a marca
 como vieram, mais a frase da recusa (`recusa_do_desfecho`, R-009).
 

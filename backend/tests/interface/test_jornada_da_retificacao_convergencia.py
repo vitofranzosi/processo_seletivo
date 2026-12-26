@@ -95,7 +95,7 @@ def test_as_retificacoes_em_curso_de_varios_editais_sao_uma_consulta(com_anexo):
     ana = sessao("ana.elaboradora", ["elaborador"])
     compor(ana, edital, vigente, vagas="9")
     compor(ana, edital, vigente, vagas="8")
-    ator = Actor("bruno.homologador", "cefor", frozenset({"retificacao:homologar"}))
+    ator = Actor("bruno.homologador", "cefor", frozenset({"retificacao:homologar", "rascunho:ler"}))
 
     with CaptureQueriesContext(connection) as um:
         atos_retificacao.em_curso_por_edital([edital.id], ator)

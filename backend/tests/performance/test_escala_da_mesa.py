@@ -167,11 +167,13 @@ def test_a_tela_da_mesa_com_quinhentas_responde(
     E de 22 para 23 com a Programação (179, research T-007): uma consulta pergunta se a Etapa tem
     agenda e se ela está publicada — sem agenda, é a única; com ela, a Programação lê os horários
     numa consulta a mais, também fixa (`test_a_programacao_nao_cresce`).
+
+    E de 23 para 24 com a porta do não publicado (112): uma por requisição, a quem não lê rascunho.
     """
     identificar(client, "joao", [])
     url = reverse("interface:minha-etapa", args=[cenario["edital"].id, cenario["etapa"]])
 
-    with django_assert_max_num_queries(23):
+    with django_assert_max_num_queries(24):
         resposta = client.get(url)
 
     assert resposta.status_code == 200

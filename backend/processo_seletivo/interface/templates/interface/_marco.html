@@ -375,6 +375,10 @@ cartão não ganha texto visível nenhum (FR-428 da 030).
   ocultos pelo mesmo contrato do método acima, e a derivação não sobrescreve o que já foi
   declarado: marco antigo que enumera uma Etapa e declara soma ponderada continua declarando soma
   ponderada (FR-421).
+
+  **Sob sorteio nada se pergunta nem se diz, com quantas Etapas for** (225, FR-12716): a ordem não
+  vem de nota, e o documento não imprime combinação. Os valores viajam ocultos porque o contrato do
+  rascunho os exige e a troca para pontuação os devolve à tela.
   {% endcomment %}
   {% if marco|pergunta_a_combinacao %}
   <div class="campos">
@@ -400,11 +404,13 @@ cartão não ganha texto visível nenhum (FR-428 da 030).
     </p>
   </div>
   {% else %}
+  {% if not marco|ordena_por_sorteio %}
   <p class="declaracao-derivada">{% if marco.etapas %}{% if marco|pontuacao_e_a_da_etapa %}Com uma
     Etapa, a pontuação combinada deste marco <strong>é a dela</strong> — não há o que combinar, e o
     Edital publica isso.{% else %}Com uma Etapa, este marco combina como o Edital já
-    declarou.{% endif %}{% else %}Este marco não enumera Etapa: não há pontuação a combinar, e a
-    ordem não vem de nota.{% endif %}</p>
+    declarou.{% endif %}{% else %}Este marco não enumera Etapa: não há pontuação a
+    combinar.{% endif %}</p>
+  {% endif %}
   <input type="hidden" name="marco-{{ indice }}-{{ sub }}-operation" value="{{ marco|combinacao_efetiva|dicionario_simples:'operation' }}">
   <input type="hidden" name="marco-{{ indice }}-{{ sub }}-normalization" value="{{ marco|combinacao_efetiva|dicionario_simples:'normalization' }}">
   {% endif %}
@@ -532,15 +538,23 @@ cartão não ganha texto visível nenhum (FR-428 da 030).
       a vaga, que é o que não alimenta outra Etapa.</span>
   </p>
   {% endif %}
+  {% comment %}
+  **Sob sorteio o desempate só aparece se já foi declarado, e só para ser retirado** (225,
+  FR-12716): a ordem sorteada é total, e critério nenhum teria o que separar. Ocultá-lo com
+  conteúdo dentro o publicaria sem que ninguém o visse.
+  {% endcomment %}
+  {% if marco.criterios or not marco|ordena_por_sorteio %}
   <section class="modalidades">
     <h4>Critérios de desempate</h4>
+    {% if marco|ordena_por_sorteio %}<p class="aviso">A ordem por sorteio não empata e não usa critério de desempate: retire os que houver.</p>{% endif %}
     <div id="criterios-{{ indice }}-{{ sub }}">
       {% for criterio in marco.criterios %}{% include "interface/_criterio.html" with n=forloop.counter0 %}{% endfor %}
     </div>
-    {% if not somente_leitura %}<button type="button" class="acao"
+    {% if not somente_leitura and not marco|ordena_por_sorteio %}<button type="button" class="acao"
             hx-get="{% url 'interface:fragmento-criterio' indice sub %}?edital={{ edital.id }}"
             hx-target="#criterios-{{ indice }}-{{ sub }}" hx-swap="beforeend">Acrescentar critério</button>{% endif %}
   </section>
+  {% endif %}
   {% comment %}
   **"Simular classificação"** (094, FR-2200) e **"Simular sorteio"** (098, FR-2477). Um botão por
   forma, e a mesma rota: o servidor decide qual prévia responde pela forma do marco digitado. A

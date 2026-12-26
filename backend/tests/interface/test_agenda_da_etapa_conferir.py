@@ -105,7 +105,7 @@ def test_a_mensagem_o_veiculo_e_a_autoridade(presidente, edital_a, etapa_a2, com
     assert "Sala virtual: https://sala.exemplo/1" in corpo
     assert 'name="veiculo" value="GPS"' in corpo and 'name="veiculo" value="EXTERNO"' in corpo
     assert f'<option value="{AUTORIDADE_DA_SUITE}"' in corpo
-    assert re.search(r'<button type="submit" class="botao perigoso">Publicar a agenda', corpo)
+    assert re.search(r'<button type="submit" class="botao">Publicar a agenda', corpo)
 
 
 def test_com_impedimento_o_botao_fica_desligado_e_o_caminho_aparece(
@@ -118,7 +118,7 @@ def test_com_impedimento_o_botao_fica_desligado_e_o_caminho_aparece(
     assert "Antes de publicar, resolva" in corpo
     assert "tem horário, mas não participa mais da Etapa" in corpo
     assert f'href="{url("agenda-montar", edital_a, etapa_a2)}">Voltar à montagem' in corpo
-    assert 'class="botao perigoso" disabled' in corpo
+    assert 'class="botao" disabled' in corpo
 
 
 def test_publicar_pela_tela_leva_a_agenda_publicada(

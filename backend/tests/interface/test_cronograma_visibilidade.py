@@ -1,4 +1,5 @@
-"""O olho no cartão do Evento, e o caminho do campo até o PDF (144, incremento A).
+"""O olho no cartão do Evento, o caminho do campo até o PDF, e o que a etapa serve à ordenação e à
+prévia (144).
 
 **O que se prende aqui são as travessias** (FR-5104). `replace_draft` apaga e recria o Cronograma a
 cada gravação, e campo que falte num dos caminhos volta ao padrão sem aviso — foi assim que a
@@ -8,6 +9,8 @@ caminhos: a própria etapa, as etapas seguintes, a recusa, a linha nova e a API.
 O rascunho de partida é o da fixture `com_etapas`: o Evento de inscrições vinculado à Etapa "Prova
 didática". Ele é o que se oculta — o caso em que ocultar mais "parece" desativar.
 """
+
+import re
 
 import pytest
 from django.template.loader import render_to_string
@@ -89,7 +92,7 @@ def test_recarregar_a_etapa_mostra_o_oculto(client, oculto):
     ("etapa", "dados"),
     [
         ("identificacao", {"title": "Outro título", "description": "Qualquer."}),
-        ("inscricao", {"periodo": EVENTO}),
+        ("inscricao", {"periodo-inscricoes": EVENTO}),
     ],
 )
 def test_gravar_outra_etapa_preserva_o_oculto(client, oculto, etapa, dados):
@@ -159,6 +162,75 @@ def test_somente_leitura_mostra_a_marca_sem_o_olho():
 
     assert "data-visibilidade-no-pdf" not in html
     assert '<span class="marca-pdf" data-marca-pdf>Oculto do PDF</span>' in html
+
+
+# --- a ordenação e a prévia (FR-5120, FR-5126, FR-5135, FR-5136) ---------------------------------
+
+
+def test_previa_e_ordenar_saem_escondidos_e_so_quem_edita_ordena(client, oculto):
+    """Sem o script nada disso funciona: os dois saem com `hidden`, e é ele que os revela."""
+    endereco = reverse("interface:compor-etapa", args=[oculto.id, "cronograma"])
+    html = client.get(endereco).content.decode()
+
+    assert "data-previa-do-cronograma hidden>" in html
+    assert "data-ordenar-por-inicio hidden>" in html
+    assert html.index("data-previa-do-cronograma") < html.index('id="eventos"')
+    previa = html[html.index('<section class="previa-do-cronograma') :].split("</section>")[0]
+    assert "aria-live" not in previa and "role=" not in previa, "anunciaria a cada tecla (UX-394)"
+
+    identificar(client, "hugo.homologador", ["homologador"])
+    leitura = client.get(endereco).content.decode()
+    assert "data-previa-do-cronograma hidden>" in leitura
+    assert "data-ordenar-por-inicio" not in leitura
+    assert "data-visibilidade-no-pdf" not in leitura
+
+
+def test_a_sequencia_ordenada_grava_com_tudo_o_que_cada_evento_tinha(client, oculto):
+    """FR-5121, SC-1583, SC-1584: ordenar só troca o `order`, e o resto chega como estava."""
+    from processo_seletivo.interface.forms import eventos_do_edital
+
+    client.post(
+        reverse("interface:compor-etapa", args=[oculto.id, "inscricao"]),
+        {"periodo-inscricoes": EVENTO},
+    )
+    antes = {evento["id"]: evento for evento in eventos_do_edital(oculto)}
+    assert antes[EVENTO]["isRegistrationPeriod"] is True
+
+    # O Evento 1 passou a vir primeiro no formulário; o índice do campo continua o de antes.
+    dados = formulario(**{"evento-0-order": "2", "evento-1-order": "1"})
+    assert gravar(client, oculto, dados).status_code == 302
+    oculto.refresh_from_db()
+
+    depois = eventos_do_edital(oculto)
+    assert [evento["id"] for evento in depois] == [VISIVEL, EVENTO]
+    for evento in depois:
+        assert {**evento, "order": None} == {**antes[evento["id"]], "order": None}
+    assert str(EtapaAvaliacao.objects.get(id=ETAPA_CLASSIFICATORIA).evento_id) == EVENTO
+
+
+# --- as sugestões para o tipo (225, FR-12725) ---------------------------------------------------
+
+
+def test_o_tipo_oferece_sugestoes_e_continua_texto_livre(client, oculto):
+    from processo_seletivo.interface.forms import TIPO_DO_EVENTO_DA_ETAPA
+    from processo_seletivo.interface.relatorio_do_edital import _natureza_do_evento
+
+    endereco = reverse("interface:compor-etapa", args=[oculto.id, "cronograma"])
+    html = client.get(endereco).content.decode()
+    linha_nova = client.get(reverse("interface:fragmento-evento"), {"indice": "7"}).content.decode()
+
+    lista = html[html.index('<datalist id="tipos-de-evento">') :].split("</datalist>")[0]
+    sugeridos = re.findall(r'<option value="([^"]+)">', lista)
+    assert html.count('list="tipos-de-evento"') == 2
+    assert linha_nova.count('list="tipos-de-evento"') == 1, "a linha acrescentada também sugere"
+    assert TIPO_DO_EVENTO_DA_ETAPA in sugeridos
+    # O relatório do Edital reconhece a natureza do resultado pelo nome sugerido.
+    resultados = [tipo for tipo in sugeridos if "Resultado" in tipo]
+    assert resultados and all(_natureza_do_evento({"type": tipo}) for tipo in resultados)
+
+    livre = formulario(**{"evento-1-type": "Aula inaugural"})
+    assert gravar(client, oculto, livre).status_code == 302
+    assert EventoCronograma.objects.get(id=VISIVEL).type == "Aula inaugural"
 
 
 # --- o oculto continua Evento (FR-5103, SC-1582, SC-1589) ---------------------------------------

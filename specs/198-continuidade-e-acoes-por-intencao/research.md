@@ -191,6 +191,11 @@ agora", logo abaixo dela, e não como terceira coluna: a grade continua com duas
 empilha na ordem de leitura (o que é meu → o que mais posso fazer → o detalhe da fase). Estilo em
 `telas/centro.css`, sem inline (UX-1703).
 
+**Revisto em 26/12/2026 pela 225 (FR-12760).** O cartão passou para a coluna do detalhe da fase, abaixo
+dele: na de "O que fazer agora" ele a alongava enquanto a outra ficava em branco (no C11, a 1366 px, a
+página caiu de 3.507 para 3.070 px). A grade continua com duas colunas; no estreito, a ordem é o que é
+meu → o detalhe da fase → o que mais posso fazer. A primeira dobra da UX-1701 continua aberta.
+
 ## R-012 — O teste do inventário
 
 **Pergunta.** Como a suíte acha a rota de ato que ninguém classificou?

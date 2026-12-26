@@ -22,7 +22,12 @@ from processo_seletivo.shared.api.problems import DomainError
 VALORES = {"edital": "Edital nº 57/2026", "perfil": "Técnico em Secretaria", "etapa": "Análise"}
 
 
-def _congelar(origem=nomes.RESULTADO, datas=(), destino="https://x/selecoes/1/"):
+def _congelar(
+    origem=nomes.RESULTADO,
+    datas=(),
+    destino="https://x/selecoes/1/",
+    atendimento="selecao@exemplo.test",
+):
     return congelar(
         assunto="Processo Seletivo Ifes — Nova publicação disponível",
         corpo="Olá, {nome_do_candidato}. Saiu a {etapa} do {perfil}.",
@@ -30,7 +35,7 @@ def _congelar(origem=nomes.RESULTADO, datas=(), destino="https://x/selecoes/1/")
         origem=origem,
         datas_retificadas=datas,
         destino=destino,
-        atendimento="selecao@exemplo.test",
+        atendimento=atendimento,
         # A unidade do Edital chega resolvida, como o canal (109, D-006).
         assinatura="Cefor/Ifes",
     )
@@ -53,6 +58,14 @@ def test_o_rodape_aponta_a_publicacao_e_diz_que_o_aviso_nao_a_substitui():
     assert "Edital nº 57/2026" in corpo
     assert "selecao@exemplo.test" in corpo
     assert "Esta mensagem é automática; não responda." in corpo
+
+
+def test_sem_canal_a_linha_do_atendimento_nao_aparece():
+    """FR-6416 da `156`: "a comissão do certame" não diz com quem falar."""
+    _, corpo = _congelar(atendimento="")
+
+    assert "Em caso de dúvida" not in corpo and "comissão do certame" not in corpo
+    assert "Este aviso não substitui a publicação.\n\nCefor/Ifes — Seleções" in corpo
 
 
 def test_so_a_chamada_diz_que_o_prazo_nao_corre_do_aviso():

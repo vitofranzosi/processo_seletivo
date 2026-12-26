@@ -609,6 +609,9 @@ São os 11 da POC e cinco a mais. Viram casos automatizados (SC-1053) e a galeri
 
 ## Pendências de produto
 
+> **26/12/2026**: a P-2 está resolvida pela `112`, implementada — quem só tem o papel Comunicação não
+> sabe de Edital nem de Retificação antes da publicação. Ela deixou de bloquear a atribuição do papel.
+
 Nenhuma bloqueia o **início** da implementação. A P-3 e a P-4 bloqueavam a **liberação da peça** em
 produção; desde 01/11, o que a bloqueia é só a aprovação do template (SC-1054). A P-1, a P-2 e a P-7 bloqueiam a **atribuição do papel a qualquer pessoa**. A P-2 é
 resolvida por spec própria, e não aqui (decisão do usuário de 01/11).

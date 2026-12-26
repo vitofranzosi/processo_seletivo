@@ -1,0 +1,60 @@
+{% load interface_extras %}{% comment %}
+A releitura do não atendimento (212): o que constava da pessoa no dia, e as duas saídas. O motivo da que
+torna sem efeito chega ao portal, e passa pela conferência; o da que mantém fica com a comissão.
+
+Os formulários abrem sozinhos onde a providência manda rever: é o registro de quem consta ter respondido.
+{% endcomment %}
+{% if revisao.feita %}{% with feita=revisao.feita %}
+<p class="nota"><strong>Não atendimento tornado sem efeito.</strong> O registro de {{ feita.desfecho.registrado_em|date:"d/m/Y H:i" }} foi revisto em {{ feita.registrada_em|date:"d/m/Y H:i" }}, por {% nome_de_pessoa feita.registrada_por %}. {{ feita.get_hipotese_display }}. Motivo: {{ feita.motivo }}</p>
+{% endwith %}{% elif not revisao.encerrado %}
+<p class="nota"><strong>No dia do registro</strong>, {{ revisao.constava }}.{% if revisao.confirmacao %} O registro foi relido e mantido em {{ revisao.confirmacao.registrada_em|date:"d/m/Y H:i" }}, por {% nome_de_pessoa revisao.confirmacao.registrada_por %}. Motivo: {{ revisao.confirmacao.motivo }}{% endif %}</p>
+{% if revisao.impedimento %}<p class="nota">Este registro não pode ser tornado sem efeito agora. {{ revisao.impedimento }}</p>{% endif %}
+{% if pode_emitir and not revisao.impedimento or pode_emitir and revisao.a_rever %}
+<div class="outras-acoes" role="group" aria-label="Rever o não atendimento">
+{% if not revisao.impedimento %}
+<details class="como-preencher"{% if revisao.a_rever %} open{% endif %}>
+  <summary>Tornar sem efeito o não atendimento</summary>
+  <form method="post" action="{% url 'interface:tornar-nao-atendimento-sem-efeito' edital.id marco_id revisao.desfecho.id %}" class="confirmar">
+    {% csrf_token %}
+    <input type="hidden" name="lista" value="{{ lista_id|default_if_none:'' }}">
+    {% include "interface/_relacao_nos_campos.html" %}
+    <input type="hidden" name="chave" value="{{ chave_idempotencia }}-rever-{{ n }}">
+    <p><strong>Use quando o registro não deveria valer.</strong> Ele continua no histórico, e a convocação volta ao ponto em que estava, com o prazo de antes. Antes de confirmar, você vê quem foi chamado para esta lista depois dele e se há vaga para todos.</p>
+    <p class="campo">
+      <label for="hipotese-{{ n }}">Por que o registro não vale</label>
+      <select id="hipotese-{{ n }}" name="hipotese" required>
+        <option value="">Escolha a hipótese</option>
+        {% for valor, rotulo in revisao.hipoteses %}<option value="{{ valor }}">{{ rotulo }}</option>
+        {% endfor %}
+      </select>
+    </p>
+    <p class="campo">
+      <label for="motivo-da-revisao-{{ n }}">Motivo da decisão</label>
+      <textarea id="motivo-da-revisao-{{ n }}" name="motivo" rows="2" required aria-describedby="ajuda-motivo-da-revisao-{{ n }}"></textarea>
+      <span class="ajuda" id="ajuda-motivo-da-revisao-{{ n }}"><strong>Este texto será mostrado ao candidato.</strong> Antes de registrar, você o verá como o candidato.</span>
+    </p>
+    <p class="acoes"><button type="submit" class="acao">Conferir a decisão</button></p>
+  </form>
+</details>
+{% endif %}
+{% if revisao.a_rever %}
+<details class="como-preencher">
+  <summary>O registro está certo</summary>
+  <form method="post" action="{% url 'interface:confirmar-nao-atendimento' edital.id marco_id revisao.desfecho.id %}" class="confirmar">
+    {% csrf_token %}
+    <input type="hidden" name="lista" value="{{ lista_id|default_if_none:'' }}">
+    {% include "interface/_relacao_nos_campos.html" %}
+    <input type="hidden" name="chave" value="{{ chave_idempotencia }}-manter-{{ n }}">
+    <p>Nada muda na vaga: o registro sai da lista dos que faltava rever, com o seu motivo.</p>
+    <p class="campo">
+      <label for="motivo-de-manter-{{ n }}">Por que o registro está certo</label>
+      <textarea id="motivo-de-manter-{{ n }}" name="motivo" rows="2" required aria-describedby="ajuda-motivo-de-manter-{{ n }}"></textarea>
+      <span class="ajuda" id="ajuda-motivo-de-manter-{{ n }}">Fica com a comissão e na auditoria. O candidato não o lê.</span>
+    </p>
+    <p class="acoes"><button type="submit" class="acao">Manter o registro</button></p>
+  </form>
+</details>
+{% endif %}
+</div>
+{% endif %}
+{% endif %}

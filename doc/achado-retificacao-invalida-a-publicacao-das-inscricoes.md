@@ -7,7 +7,14 @@ consolidar as inscrições, a Prova de Títulos e a Prova de Desempenho Didátic
 **Validado em**: 17/12/2026, contra a `main` em `34209c49`, por um teste descartável de integração
 contra PostgreSQL, que não foi versionado. A receita está em *Como reproduzir*.
 
-**Estado**: confirmado, e não corrigido. Para destravar o Edital hoje, emite-se a correção sucessora
+**Estado**: **corrigido em 26/12/2026** pela [`225`](../specs/225-forca-tarefa-de-pendencias/spec.md)
+(FR-12730), pela segunda saída abaixo, que alcança também os atos já gravados: quando a assinatura
+muda, compara-se quem estava no ato e sob quais decisões. Decisão nova ou revista, caso pendente,
+inscrição que entrou ou saiu e mudança do teto por candidato continuam a fazer divergir. A situação e
+o resultado do item ficam de fora de propósito, porque mudam por recurso, que tem caminho próprio. O
+que segue é o registro de 17/12, como foi escrito.
+
+**Estado em 17/12**: confirmado, e não corrigido. Para destravar o Edital hoje, emite-se a correção sucessora
 da publicação das inscrições (ver *Contorno*). A correção do sistema é decisão do usuário.
 
 ---

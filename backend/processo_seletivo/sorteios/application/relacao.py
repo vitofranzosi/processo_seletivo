@@ -17,6 +17,7 @@ from processo_seletivo.avaliacoes.domain.conjunto import (
     CONGELAR_A_RELACAO,
     recusa_por_inscricoes_em_curso,
 )
+from processo_seletivo.classificacao.application import ordem_antes_da_verificacao
 from processo_seletivo.comissoes.application import comando_de_comissao, nao_encontrado
 from processo_seletivo.comissoes.application.comissao import identificador
 from processo_seletivo.editais.domain.recortes import exigir_recorte_operacional
@@ -120,6 +121,9 @@ def publicar_relacao(
                 422,
                 campo="motivo",
             )
+        ordem_antes_da_verificacao.recusar(
+            edital=edital, conteudo=versao.content, perfil_id=perfil_id, marco_id=marco_id
+        )
         participantes = _projetar(edital, versao, perfil_id, marco_id, lista_id, at=ctx.now)
         if not participantes:
             raise DomainError(

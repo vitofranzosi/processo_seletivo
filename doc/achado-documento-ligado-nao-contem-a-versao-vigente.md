@@ -5,6 +5,10 @@ assistente de dúvidas. É o `LAC-07` da
 [auditoria do assistente](auditoria-assistente-de-duvidas-do-edital-2026-10-12.md), agora
 **reproduzido**. Nada foi corrigido. Caminhos relativos a `backend/processo_seletivo/`.*
 
+> **Situação: resolvido na página pública em 26/12/2026, pela opção A** (225, FR-12752). Quando falta
+> uma Retificação em vigor no documento do alto, a página deixa de chamá-lo de completo, diz o que ele
+> contém e leva aos que faltam. Nenhum documento nem regra de publicação mudou.
+
 > **Registro, e não escopo.** Governança é do usuário (`CLAUDE.md`). A correção não entra na spec
 > do assistente; lá ela figura só como dependência da abertura pública.
 

@@ -14,7 +14,8 @@ import hashlib
 
 from django.contrib.auth import get_user_model
 from django.db import IntegrityError, connection, transaction
-from django.db.models import Q
+from django.db.models import F, Q
+from django.db.models.functions import Lower
 
 from processo_seletivo.auditoria.application import record_event
 from processo_seletivo.seguranca.acessos import (
@@ -339,6 +340,40 @@ def pessoa_institucional(identificador):
     if pessoa is None:
         raise _indisponivel()
     return pessoa
+
+
+def pessoas_conhecidas(digitados):
+    """`{texto digitado: pessoa}`, de quem já entrou com a conta institucional (225, FR-12764).
+
+    A comissão se inclui por texto, e quem entra tem um identificador interno que tela nenhuma
+    mostra (`FR-3103`): aqui o texto é o e-mail, o identificador do provedor ou o interno, inteiro.
+    Não é a busca de `buscar_pessoas` — não sugere ninguém, e só confirma quem já se sabia escrever.
+    O texto que serviria a duas pessoas não é de nenhuma. Uma consulta, para a lista inteira.
+    """
+    textos = {texto for texto in digitados if texto}
+    if not textos:
+        return {}
+    emails = {texto.lower() for texto in textos}
+    achadas = {}
+    linhas = (
+        pessoas_institucionais()
+        .annotate(email_minusculo=Lower("email"))
+        .filter(
+            Q(username__in=textos)
+            | Q(email_minusculo__in=emails)
+            | Q(identidades_externas__identificador__in=textos)
+        )
+        .annotate(no_provedor=F("identidades_externas__identificador"))
+    )
+    for pessoa in linhas:
+        for chave in {pessoa.username, pessoa.no_provedor, pessoa.email_minusculo} - {None, ""}:
+            achadas.setdefault(chave, {})[pessoa.pk] = pessoa
+    conhecidas = {}
+    for texto in textos:
+        candidatas = achadas.get(texto) or achadas.get(texto.lower()) or {}
+        if len(candidatas) == 1:
+            conhecidas[texto] = next(iter(candidatas.values()))
+    return conhecidas
 
 
 def buscar_pessoas(ator, termo, *, permissao, escopo, com_inativas=False):

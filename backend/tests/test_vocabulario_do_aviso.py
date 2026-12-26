@@ -35,6 +35,12 @@ DA_066 = [
     RAIZ / "avisos/domain/pendencia.py",
     # E o da convocação publicada (214).
     RAIZ / "avisos/domain/convocacao.py",
+    # O do resultado da convocação (156), e o pedido dele na conferência.
+    RAIZ / "avisos/domain/desfecho.py",
+    TEMPLATES / "_pedir_o_aviso_do_resultado.html",
+    # O da programação a quem avalia (179): o texto e as frases de cada pessoa.
+    RAIZ / "avaliacoes/domain/mensagem_da_programacao.py",
+    RAIZ / "avaliacoes/application/aviso_da_programacao.py",
 ]
 
 #: O que nenhuma superfície dos avisos afirma. Por palavra inteira: "lida" não pode casar com

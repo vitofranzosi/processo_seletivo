@@ -209,7 +209,7 @@ def _perfil(perfil, snapshot):
     # onde há lista reservada que pudesse reverter — num Perfil só de ampla, "não reverte" seria
     # resposta a uma pergunta que o Perfil não coloca.
     # A sequência de convocação (184, FR-8629): dita por extenso, posição a posição, porque depois
-    # de publicada ela decide a lista de cada vaga que surgir e não se retifica nesta entrega.
+    # de publicada ela decide a lista de cada vaga que surgir.
     sequencia = perfil.get("convocationSequence")
     if isinstance(sequencia, dict):
         linhas.append(Rotulada(ROTULO_DA_SEQUENCIA, frase_da_sequencia(perfil, sequencia)))
@@ -1661,25 +1661,6 @@ def _valor_definitivo(colecao, caminho, valor, snapshot):
         return "fato que não existe"
     if caminho == "whenMissing":
         return _QUANDO_FALTA.get(valor, str(valor))
-    # A sequência (184) chega aqui como a lista de identidades das Modalidades e o código da regra
-    # de fim: no navegador, a Revisão mostrava `[None, '0000…832', …]` e `RESTART` a quem confere.
-    if (colecao, caminho) == ("profiles", "convocationSequence/positions"):
-        nomes_ = {
-            str(m.get("id")): m.get("name") or m.get("code") or ""
-            for perfil in snapshot.get("profiles") or []
-            for m in perfil.get("competitionModalities") or []
-            if isinstance(m, dict)
-        }
-
-        def recorte(posicao):
-            if posicao is None:
-                return "ampla concorrência"
-            # O código que o quadro não tem sai como foi escrito, como em `frase_da_sequencia`.
-            return nomes_.get(str(posicao), str(posicao))
-
-        return "; ".join(f"{numero}ª {recorte(p)}" for numero, p in enumerate(valor or [], start=1))
-    if (colecao, caminho) == ("profiles", "convocationSequence/endRule"):
-        return {"RESTART": "recomeça da primeira", "END": "encerra"}.get(valor, str(valor))
     return str(valor)
 
 

@@ -87,17 +87,35 @@ def test_sem_identificacao_o_artefato_do_rascunho_nao_e_entregue(
 
 @pytest.mark.authorization
 @pytest.mark.django_db(transaction=True)
-@pytest.mark.parametrize("papel", ["publicador", "gestor", "auditor"])
-def test_ator_autenticado_sem_a_capacidade_nao_recebe_os_bytes(
+@pytest.mark.parametrize("papel", ["publicador", "gestor"])
+def test_quem_publica_e_quem_conduz_abrem_o_anexo_do_rascunho(
     client, seletor_ligado, edital_em_elaboracao, papel
+):
+    """A `112` (FR-3507, P-2) os incluiu: até ali liam na prévia o anexo que aqui era recusado."""
+    anexo = criar_anexo(edital_em_elaboracao, rotulo="ANEXO I — REQUERIMENTO", order=1)
+    identificar(client, f"ator.{papel}", [papel])
+
+    resposta = client.get(
+        reverse("interface:anexo-arquivo", args=[edital_em_elaboracao.id, anexo.id])
+    )
+
+    assert resposta.status_code == 200
+
+
+@pytest.mark.authorization
+@pytest.mark.django_db(transaction=True)
+@pytest.mark.parametrize(("papel", "status"), [("julgador", 404), ("auditor", 403)])
+def test_ator_autenticado_sem_a_capacidade_nao_recebe_os_bytes(
+    client, seletor_ligado, edital_em_elaboracao, papel, status
 ):
     """O achado que a primeira redação deixou passar (FR-017).
 
     A view conferia **só** identidade e escopo institucional, e escopo diz de quem é o Edital, não
-    quem pode vê-lo antes de ele existir para o público. Qualquer identidade da casa — inclusive
-    quem publica, quem gere o processo e quem audita — recebia o rascunho.
+    quem pode vê-lo antes de ele existir para o público. Qualquer identidade da casa recebia o
+    rascunho.
 
-    A recusa é 404, e não 403: dizer "existe, mas você não pode" já entregaria que existe.
+    A recusa é 404, e não 403, a quem não sabe do Edital: dizer "existe, mas você não pode" já
+    entregaria que existe. O auditor sabe, pela trilha, e lê a recusa explicada (112, FR-3518).
     """
     anexo = criar_anexo(edital_em_elaboracao, rotulo="ANEXO I — REQUERIMENTO", order=1)
     identificar(client, f"ator.{papel}", [papel])
@@ -106,7 +124,7 @@ def test_ator_autenticado_sem_a_capacidade_nao_recebe_os_bytes(
         reverse("interface:anexo-arquivo", args=[edital_em_elaboracao.id, anexo.id])
     )
 
-    assert resposta.status_code == 404
+    assert resposta.status_code == status
 
 
 @pytest.mark.authorization

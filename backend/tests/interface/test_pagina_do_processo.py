@@ -137,7 +137,11 @@ def test_aguardando_quem_elabora_so_para_quem_gere(client, seletor_ligado, edita
     """FR-5304, D-005: o gestor sabe que o certame espera outra pessoa; quem só julga ou divulga não
     recebe a frase no lugar do trabalho dele."""
     assert "Aguardando quem elabora" in abrir(client, edital.processo)
-    for subject, papeis in (("ana.julgadora", ["julgador"]), ("pedro", ["publicador"])):
+    # A julgadora também homologa: só julgando, ela não veria o Processo antes da publicação (112).
+    for subject, papeis in (
+        ("ana.julgadora", ["julgador", "homologador"]),
+        ("pedro", ["publicador"]),
+    ):
         cartao = texto(regiao(abrir(client, edital.processo, subject, papeis), "acoes-processo"))
         assert "Aguardando quem elabora" not in cartao, subject
         assert "Nenhuma ação sua no nível do Processo." in cartao, subject

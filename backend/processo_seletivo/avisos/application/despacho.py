@@ -12,6 +12,10 @@ que nunca se repete e limite por minuto são os mesmos. **Antes de cada tentativ
 pendência ainda existe e o prazo ainda corre, e interrompe o aviso que chegaria tarde (FR-4623,
 D-011). **Depois**, cada resultado vai também à trilha de auditoria (FR-4621, D-009).
 
+**E as duas da `213`**: o lembrete da convocação, que esta mesma execução grava antes de escolher o
+que enviar, e o comprovante de recebimento, que nasce com o envio da pessoa. São as únicas daqui que
+ninguém da comissão pede.
+
 **Fora da requisição, por um comando que o timer roda a cada minuto** (`R-005`). A confirmação grava
 e responde; aqui se envia, no máximo `AVISOS_LIMITE_POR_MINUTO` por execução — o limite por minuto
 sai do próprio relógio, sem fila e sem worker.
@@ -41,6 +45,7 @@ from django.core.mail.message import sanitize_address
 from django.db import connection, transaction
 from django.utils import timezone
 
+from processo_seletivo.avisos.application.comando import origens_em_espera
 from processo_seletivo.avisos.domain import estado as estado_
 from processo_seletivo.avisos.domain import nomes, resposta
 from processo_seletivo.avisos.domain.mensagem import CABECALHOS, para_a_pessoa
@@ -56,13 +61,21 @@ REVISAO_DA_FR_084_PELA_066 = "2026-10-09"
 #: A data da revisão que admite a quinta situação, o aviso de pendência documental (134, FR-4602).
 REVISAO_DA_FR_084_PELA_134 = "2026-11-08"
 
-#: A data da revisão que admite a sétima situação, o aviso de agenda da Etapa (167, FR-7230). A
-#: sexta, o aviso do desfecho da `156`, está escrita na norma e ainda não tem código: por isso a
-#: contagem do código é seis, e a da norma, sete.
+#: A data da revisão que admite a sexta situação, o aviso do resultado da convocação (156, FR-6429).
+#: A norma foi revista em 11/11, e o código veio em 26/12, depois de outras sete situações.
+REVISAO_DA_FR_084_PELA_156 = "2026-11-11"
+
+#: A data da revisão que admite a sétima situação, o aviso de agenda da Etapa (167, FR-7230).
 REVISAO_DA_FR_084_PELA_167 = "2026-11-14"
 
 #: A data da revisão que admite o aviso da convocação publicada (214, FR-11847).
 REVISAO_DA_FR_084_PELA_214 = "2026-12-23"
+
+#: A data da revisão que admite o aviso da programação a quem avalia (179, FR-8229).
+REVISAO_DA_FR_084_PELA_179 = "2026-12-26"
+
+#: A data da revisão que admite o lembrete e o comprovante da convocação (213, FR-11751).
+REVISAO_DA_FR_084_PELA_213 = "2026-12-26"
 
 #: A trava da execução, uma constante só: duas execuções do despacho nunca correm juntas.
 TRAVA_DO_DESPACHO = int.from_bytes(hashlib.sha256(b"avisos:despacho").digest()[:8], "big") >> 1
@@ -80,6 +93,11 @@ class Resumo:
     ocupado: bool = False
     orfas: int = 0
     tentadas: int = 0
+    #: Lembretes de convocação gravados nesta execução (213), e se a geração falhou.
+    lembretes: int = 0
+    falha_nos_lembretes: bool = False
+    #: Pessoas cujo lembrete ou aviso deu erro nesta execução, sem parar as outras (213).
+    com_erro: int = 0
     #: Avisos que o próprio despacho interrompeu antes de enviar (134, FR-4623; 214, FR-11836).
     interrompidos: int = 0
     resultados: dict = field(default_factory=dict)
@@ -95,6 +113,9 @@ class Resumo:
         return (
             f"{self.tentadas} tentativa(s) em {len(self.avisos)} aviso(s)"
             + (f": {contagem}" if contagem else "")
+            + (f"; {self.lembretes} lembrete(s) gerado(s)" if self.lembretes else "")
+            + ("; a geração dos lembretes falhou" if self.falha_nos_lembretes else "")
+            + (f"; {self.com_erro} aviso(s) com erro" if self.com_erro else "")
             + (f"; {self.orfas} órfã(s) marcada(s) como indeterminada(s)" if self.orfas else "")
             + (
                 f"; {self.interrompidos} aviso(s) interrompido(s) antes do envio"
@@ -254,11 +275,17 @@ def _tentativas(destinatario):
     ]
 
 
-def _selecionar(*, agora, limite):
-    """Passo 3: até `limite` destinatários que o despacho pode tentar agora, em ordem."""
+def _selecionar(*, agora):
+    """Passo 3: os destinatários que o despacho pode tentar agora, em ordem.
+
+    **Sem o limite**, que é de tentativas e se conta ao tentar: contado aqui, sessenta avisos que
+    dão erro na releitura tomariam o minuto de todos os outros, minuto após minuto (213).
+    """
     from processo_seletivo.avisos.models import DestinatarioDoAviso
 
     inicio_da_janela = agora - timedelta(hours=settings.AVISOS_JANELA_DE_DESPACHO_HORAS)
+    # Desligada a chave do resultado da convocação (156, FR-6438), os avisos dela não saem, e não se
+    # interrompem: religada dentro da janela, eles saem; fora, expiram.
     candidatos = (
         DestinatarioDoAviso.objects.filter(
             aviso__solicitado_em__gt=inicio_da_janela,
@@ -266,6 +293,7 @@ def _selecionar(*, agora, limite):
             elegibilidade=nomes.ELEGIVEL,
         )
         .exclude(endereco="")
+        .exclude(aviso__origem__in=origens_em_espera())
         .select_related("aviso", "inscricao")
         .prefetch_related("tentativas__resultado")
         .order_by("aviso__solicitado_em", "aviso_id", "inscricao__protocolo", "id")
@@ -291,8 +319,6 @@ def _selecionar(*, agora, limite):
             habilitado=True,
         ):
             selecionados.append((destinatario, len(tentativas) + 1))
-            if len(selecionados) >= limite:
-                break
     return selecionados
 
 
@@ -305,6 +331,28 @@ def _releitura(origem):
     if origem == nomes.CONVOCACAO:
         # 214, FR-11836: a pessoa pode ter renunciado, ou a convocação ter sido corrigida.
         from processo_seletivo.convocacao.application.avisar import motivo_para_nao_enviar
+
+        return motivo_para_nao_enviar
+    if origem == nomes.DESFECHO:
+        # 156, FR-6432: o desfecho avisado pode ter sido substituído.
+        from processo_seletivo.avisos.application.desfechos import motivo_para_nao_enviar
+
+        return motivo_para_nao_enviar
+    if origem == nomes.LEMBRETE:
+        # 213, FR-11706: a pessoa pode ter enviado, e o prazo, mudado.
+        from processo_seletivo.avisos.application.lembretes import motivo_para_nao_enviar
+
+        return motivo_para_nao_enviar
+    if origem == nomes.RECEBIMENTO:
+        # 213: o que chegou continua tendo chegado; só não há mais quem confira.
+        from processo_seletivo.avisos.application.recebimentos import motivo_para_nao_enviar
+
+        return motivo_para_nao_enviar
+    if origem == nomes.PROGRAMACAO:
+        # 179, FR-8224: a retentativa do aviso antigo chegaria depois do novo, com a conta de antes.
+        from processo_seletivo.avaliacoes.application.aviso_da_programacao import (
+            motivo_para_nao_enviar,
+        )
 
         return motivo_para_nao_enviar
     return None
@@ -347,8 +395,11 @@ def _mensagem(destinatario, conexao):
     uma falha no meio da conversa.
     """
     aviso = destinatario.aviso
+    # Sem inscrição, o destinatário é quem avalia (179), e o texto dele já saiu com o nome.
     assunto, corpo = para_a_pessoa(
-        assunto=aviso.assunto, corpo=aviso.corpo, nome_do_candidato=destinatario.inscricao.nome
+        assunto=aviso.assunto,
+        corpo=aviso.corpo,
+        nome_do_candidato=destinatario.inscricao.nome if destinatario.inscricao_id else "",
     )
     remetente = settings.DEFAULT_FROM_EMAIL or None
     # **Um destinatário só, sem cópia e sem cópia oculta** (`FR-1271`): nenhum endereço é exposto a
@@ -388,7 +439,7 @@ def _html(assunto, corpo, *, origem):
         return correio.html_do_aviso(
             assunto=assunto,
             corpo=corpo,
-            estado="pendencia" if origem == nomes.PENDENCIA else "informacao",
+            estado="pendencia" if origem in (nomes.PENDENCIA, nomes.LEMBRETE) else "informacao",
         )
     except Exception:  # noqa: BLE001 — sem a forma HTML, o texto sai sozinho, como antes
         logger.exception("O aviso saiu sem a forma HTML, que não se compôs.")
@@ -409,6 +460,29 @@ def _registrar(tentativa, classificacao, *, aviso):
         _auditar_o_envio(aviso, tentativa, classificacao.resultado, agora)
 
 
+def _gerar_os_lembretes(resumo):
+    """Grava os lembretes devidos antes de escolher o que enviar (213, D-001).
+
+    **Num ponto próprio, e sem derrubar o resto**: um erro aqui não pode calar os avisos que as
+    pessoas pediram. Ele vai ao log e ao resumo, e o comando o registra como falha da rotina.
+
+    **Sem uma transação em volta**: cada lembrete tem a sua. Uma só seguraria a linha de todas as
+    inscrições até o fim, e o candidato que estivesse enviando um documento esperaria por ela.
+    """
+    from processo_seletivo.avisos.application import lembretes
+
+    try:
+        resumo.lembretes, falhas = lembretes.gerar(agora=timezone.now(), autor=_Despacho)
+        resumo.com_erro += falhas
+        # Uma pessoa com dado estranho não é falha da rotina; várias, e nenhuma com lembrete, é. Sem
+        # isto nenhum aviso nascia, a fila ficava vazia, e o diagnóstico dizia que estava tudo bem.
+        resumo.falha_nos_lembretes = falhas > 1 and not resumo.lembretes
+    except Exception as erro:  # noqa: BLE001 — os outros avisos saem do mesmo jeito
+        # Só o tipo: a mensagem de um erro de dado traz o dado.
+        logger.error("Os lembretes da convocação não foram gerados: %s.", type(erro).__name__)
+        resumo.falha_nos_lembretes = True
+
+
 def despachar(*, limite=None):
     """Uma execução do despacho. Devolve o resumo; `ConexaoNaoAbriu` quando nada pôde sair."""
     resumo = Resumo()
@@ -421,7 +495,8 @@ def despachar(*, limite=None):
             resumo.ocupado = True
             return resumo
         resumo.orfas = _marcar_orfas()
-        selecionados = _selecionar(agora=timezone.now(), limite=limite)
+        _gerar_os_lembretes(resumo)
+        selecionados = _selecionar(agora=timezone.now())
         if not selecionados:
             return resumo
         conexao = get_connection()
@@ -433,7 +508,21 @@ def despachar(*, limite=None):
             raise ConexaoNaoAbriu(f"{type(erro).__name__}: a conexão não se abriu") from erro
         try:
             for destinatario, numero in selecionados:
-                tentativa = _iniciar(destinatario, numero, resumo)
+                if resumo.tentadas >= limite:
+                    break
+                try:
+                    tentativa = _iniciar(destinatario, numero, resumo)
+                except Exception as erro:  # noqa: BLE001 — a releitura de um não para a fila
+                    # Nenhuma tentativa começou, e por isso não conta no limite: a transação dela se
+                    # desfez, e a próxima execução tenta de novo, até a janela fechar. Sem
+                    # tentativa, ele aparece como parado na fila dos avisos do diagnóstico (222).
+                    logger.error(
+                        "O aviso %s não pôde ser relido antes do envio: %s.",
+                        destinatario.aviso_id,
+                        type(erro).__name__,
+                    )
+                    resumo.com_erro += 1
+                    continue
                 if tentativa is None:
                     continue
                 resumo.tentadas += 1
@@ -470,7 +559,10 @@ __all__ = [
     "ConexaoNaoAbriu",
     "REVISAO_DA_FR_084_PELA_066",
     "REVISAO_DA_FR_084_PELA_134",
+    "REVISAO_DA_FR_084_PELA_156",
     "REVISAO_DA_FR_084_PELA_167",
+    "REVISAO_DA_FR_084_PELA_179",
+    "REVISAO_DA_FR_084_PELA_213",
     "REVISAO_DA_FR_084_PELA_214",
     "Resumo",
     "TRAVA_DO_DESPACHO",

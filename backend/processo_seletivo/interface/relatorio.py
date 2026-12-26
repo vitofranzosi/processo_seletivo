@@ -34,6 +34,7 @@ from processo_seletivo.interface import (
 )
 from processo_seletivo.interface import relatorio_consolidado as relatorio_consolidado_mod
 from processo_seletivo.processos.models import Edital
+from processo_seletivo.publicacoes.application.leitura_do_nao_publicado import editais_conhecidos
 from processo_seletivo.publicacoes.infrastructure.pdf import CaractereSemGrafia
 from processo_seletivo.seguranca.application.authorization import (
     base_de_permissao,
@@ -276,7 +277,12 @@ def relatorio_consolidado_escolha(request):
     incluidos = {edital.pk for edital in conjunto.incluidos}
     elegiveis = [e for e in conjunto.alcancados if e not in {f for f, _ in conjunto.fora}]
     anos = sorted(
-        {e.year for e in Edital.objects.filter(institution_scope=ator.institution_scope)}
+        {
+            e.year
+            for e in editais_conhecidos(
+                ator, Edital.objects.filter(institution_scope=ator.institution_scope)
+            )
+        }
         | {timezone.localdate().year},
         reverse=True,
     )

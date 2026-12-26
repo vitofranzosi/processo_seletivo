@@ -62,6 +62,8 @@ fixa, com o número lido da mesma leitura do recorte que a tela faz e o link par
 é painel nem prioridade: a prioridade é do andamento, e aparece no bloco do próximo passo depois de
 cada ato. A marca de "trabalho" é só estilo, para quem pode praticar aquele ato.
 {% endcomment %}
+{% comment %} **"0 a ocupar" não é "está tudo certo"** (212, FR-11613): a apuração para de contar no teto, e a chamada em aberto nem entra nela. {% endcomment %}
+{% if leitura.aMais %}<p class="aviso" role="status"><strong>Há {{ leitura.aMais|contagem:"pessoa a mais do que as vagas desta lista,pessoas a mais do que as vagas desta lista" }}</strong>, contando quem ocupa e quem tem convocação em aberto. Ninguém perde a vaga por isso. A comissão pode acrescentar uma vaga, <a href="{% url 'interface:ocupacao' edital.id marco_id %}">na ocupação</a>, se houver de onde, ou esperar a próxima que surgir.</p>{% endif %}
 <nav class="neste-recorte" aria-labelledby="neste-recorte">
   <h2 id="neste-recorte">Neste recorte, agora</h2>
   {% if sem_inscrito %}
@@ -72,7 +74,7 @@ cada ato. A marca de "trabalho" é só estilo, para quem pode praticar aquele at
     <li class="pergunta{% if pergunta.trabalho %} com-trabalho{% endif %}{% if not pergunta.quantas %} sem-ninguem{% endif %}">{% if pergunta.url %}<a href="{{ pergunta.url }}"><strong>{{ pergunta.quantas }}</strong> {{ pergunta.texto }}</a>{% elif pergunta.ancora %}<a href="#{{ pergunta.ancora }}"><strong>{{ pergunta.quantas }}</strong> {{ pergunta.texto }}</a>{% else %}<span><strong>{{ pergunta.quantas }}</strong> {{ pergunta.texto }}</span>{% endif %}{% if pergunta.detalhe %} <span class="detalhe">{% if pergunta.detalhe_ancora %}<a href="#{{ pergunta.detalhe_ancora }}">{{ pergunta.detalhe }}</a>{% else %}{{ pergunta.detalhe }}{% if pergunta.detalhe_url %}. <a href="{{ pergunta.detalhe_url }}">Ver quem</a>{% endif %}{% endif %}</span>{% endif %}</li>
     {% endfor %}
   </ul>
-  {% if sem_providencia %}<p class="nota sem-providencia">Nenhum ato a praticar neste recorte agora{% if leitura.ocupacao.estado == "NOT_APPRAISED" %}: a ocupação dele ainda não foi apurada, e sem ela não há vaga conhecida para a qual convocar{% elif leitura.ocupacao.estado == "OBSOLETE" %}: a apuração dele está obsoleta, e convocar espera a apuração seguinte{% elif leitura.ocupacao.estado == "NO_VACANCY_TABLE" %}: o Edital não publicou quadro de vagas para ele{% elif not vagas_sem_chamada and leitura.ocupacao.apuracao.nao_preenchidas %}: não há vaga a ocupar — {{ leitura.ocupacao.apuracao.nao_preenchidas|contagem:"vaga foi declarada não preenchida,vagas foram declaradas não preenchidas" }}, na ocupação{% elif not vagas_sem_chamada %}: cada vaga deste recorte já tem alguém, ocupando ou com chamada em aberto{% elif leitura.esgotou and not titulares.pessoas and leitura.corte and continuacao_admitida %}: não há mais quem chamar na faixa que o corte alcançou — ampliá-la é pedir a faixa seguinte, na ocupação{% elif leitura.esgotou and not titulares.pessoas and leitura.corte %}: não há mais quem chamar na faixa que o corte alcançou, e o Edital não publicou continuação além dela{% elif leitura.esgotou and not titulares.pessoas %}: não há mais quem chamar na fila{% endif %}.</p>{% endif %}
+  {% if sem_providencia %}<p class="nota sem-providencia">Nenhum ato a praticar neste recorte agora{% if leitura.ocupacao.estado == "NOT_APPRAISED" %}: a ocupação dele ainda não foi apurada, e sem ela não há vaga conhecida para a qual convocar{% elif leitura.ocupacao.estado == "OBSOLETE" %}: a apuração dele está obsoleta, e convocar espera a apuração seguinte{% elif leitura.ocupacao.estado == "NO_VACANCY_TABLE" %}: o Edital não publicou quadro de vagas para ele{% elif leitura.aMais %}: há mais gente do que vagas, como diz o aviso acima{% elif not vagas_sem_chamada and leitura.ocupacao.apuracao.nao_preenchidas %}: não há vaga a ocupar — {{ leitura.ocupacao.apuracao.nao_preenchidas|contagem:"vaga foi declarada não preenchida,vagas foram declaradas não preenchidas" }}, na ocupação{% elif not vagas_sem_chamada %}: cada vaga deste recorte já tem alguém, ocupando ou com chamada em aberto{% elif leitura.esgotou and not titulares.pessoas and leitura.corte and continuacao_admitida %}: não há mais quem chamar na faixa que o corte alcançou — ampliá-la é pedir a faixa seguinte, na ocupação{% elif leitura.esgotou and not titulares.pessoas and leitura.corte %}: não há mais quem chamar na faixa que o corte alcançou, e o Edital não publicou continuação além dela{% elif leitura.esgotou and not titulares.pessoas %}: não há mais quem chamar na fila{% endif %}.</p>{% endif %}
   {% endif %}
 </nav>
 
@@ -118,6 +120,7 @@ chamada. Os demais são contagens de **chamadas**, que são outra coisa.
       <li><strong>{{ leitura.ocupacao.efetivas }}</strong>Efetivas</li>
       <li><strong>{{ leitura.ocupacao.ocupadas }}</strong>Consideradas ocupadas na apuração</li>
       <li><strong>{{ leitura.ocupacao.faltando }}</strong>A ocupar na apuração</li>
+      {% if leitura.ocupacao.alemDasVagas %}<li><strong>{{ leitura.ocupacao.alemDasVagas }}</strong>Além das vagas</li>{% endif %}
     </ul>
     <details class="explicacao-do-termo">
       <summary>O que é a ocupação?</summary>
@@ -282,7 +285,7 @@ alcance de agora antes do botão. A quinta situação da FR-084 da 010: grava, e
 <section aria-labelledby="avisar-pendencias">
   <h2 id="avisar-pendencias">Avisar as pessoas com documento pendente</h2>
   {% if quadro.consulta.filtra or quadro.consulta.passos %}<p class="nota">Este aviso vale para todas as pessoas com pendência deste recorte, e não só para as mostradas acima.</p>{% endif %}
-  <p class="ajuda">Um e-mail diz a cada pessoa quais documentos da convocação precisam de atenção, sem o motivo, que fica no portal. O aviso não é a convocação e não altera o prazo de ninguém. No máximo um por pessoa, por chamada, por dia.</p>
+  <p class="ajuda">Um e-mail diz a cada pessoa quais documentos da convocação precisam de atenção e, à parte, o que ela ainda não enviou, sem o motivo da pendência, que fica no portal. O aviso não é a convocação e não altera o prazo de ninguém. No máximo um por pessoa, por chamada, por dia.</p>
   <p><strong>{{ pendencias_a_avisar.alcancadas }} {{ pendencias_a_avisar.alcancadas|plural:"pessoa pode,pessoas podem" }} ser {{ pendencias_a_avisar.alcancadas|plural:"avisada,avisadas" }} agora.</strong>{% for item in pendencias_a_avisar.exclusoes %}{% if forloop.first %} Ficam de fora:{% endif %} {{ item.motivo }}, {{ item.quantas }}{% if not forloop.last %};{% else %}.{% endif %}{% endfor %}</p>
   {% if not pendencias_a_avisar.habilitado %}<p><span class="nenhuma">envio de avisos desabilitado nesta instalação</span></p>
   {% elif pendencias_a_avisar.alcancadas %}

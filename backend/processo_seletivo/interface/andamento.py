@@ -42,6 +42,12 @@ from processo_seletivo.editais.domain.cronograma import (
     periodo_da_etapa,
 )
 from processo_seletivo.editais.domain.etapas import declara_publicacao_propria
+from processo_seletivo.editais.domain.expectativa import (
+    ESPERADA,
+    SEM_EFEITO,
+    SEM_EFEITO_NO_GPS,
+    expectativa_das_etapas,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -77,7 +83,7 @@ EM_ABERTO = frozenset({OBSOLETO, PENDENTE, AGUARDA, IMPEDIDO})
 #: O que alguém pode praticar agora — é o que a coerência com a tela prende (SC-1230).
 A_PRATICAR = frozenset({OBSOLETO, PENDENTE})
 
-ESPERADA, CONDICIONAL, SEM_EFEITO = "esperada", "condicional", "sem_efeito"
+CONDICIONAL = "condicional"
 
 #: Os papéis que respondem pelos atos depois da publicação (contrato de derivação, §3.2). O texto é
 #: o que a tela escreve antes do ato da providência de outro papel ("Quem publica resultado: …").
@@ -174,9 +180,6 @@ RAZAO_DAS_INSCRICOES_ABERTAS = "aguarda o fim do período de inscrições"
 RAZAO_DA_COINCIDENCIA_PENDENTE = (
     "aguarda a conclusão dos casos de CPF coincidente, na fila de coincidências deste Edital"
 )
-
-#: O que a Etapa "sem efeito" diz no nível 1 (D-010). Não manda fazer nada.
-SEM_EFEITO_NO_GPS = "está declarada no Edital, e nenhum ato do GPS depende do resultado dela"
 
 #: O que o público lê de uma lista (135, FR-4677).
 NADA, PRELIMINAR, DEFINITIVO = "nada", "preliminar", "definitivo"
@@ -315,90 +318,6 @@ def ancora_comum(uma, outra):
         return None
 
     return secao(uma) if secao(uma) is not None and secao(uma) == secao(outra) else ""
-
-
-# ---------------------------------------------------------------------------------------------
-# A expectativa das Etapas (FR-4060, D-012) — pura
-# ---------------------------------------------------------------------------------------------
-
-
-def expectativa_das_etapas(conteudo, perfis=None):
-    """`{etapa_id: ESPERADA | SEM_EFEITO}` para as Etapas do conteúdo, pelos marcos de `perfis`.
-
-    **Pergunta a quem já sabe** (D-012): `quem_exige_o_resultado` é o que impede publicar Edital
-    com Etapa que nunca consolidaria, pelas três ligações de um marco — enumerada (e não porta),
-    governada pelo corte, de habilitação do sorteio. A ela se somam:
-
-    - a Etapa que o **desempate** lê sem o marco a enumerar (114): a ordem a lê, e dizer "nada
-      depende dela" seria falso — o complemento de generalidade deixava o ponto "a verificar";
-    - a enumerada por marco **de pontuação** que consolida, porta inclusive: a eliminatória
-      desfavorável tira a pessoa da ordem, e emitir antes dela é emitir o que envelhece;
-    - a **progressão**: a Etapa que consolida e vem antes, pela ordem, de uma esperada filtra quem
-      segue nela (`prontidao`, regras 1 e 2) — calculada por ponto fixo, porque a cadeia anda para
-      trás.
-
-    `perfis` restringe aos marcos de alguns Perfis (a célula do nível 2 é por Perfil); sem ele, vale
-    o Edital inteiro, que é o que o nível 1 cobra.
-    """
-    from processo_seletivo.classificacao.domain.desempate import etapas_do_desempate
-    from processo_seletivo.editais.domain.validation import quem_exige_o_resultado
-    from processo_seletivo.resultados.domain.regra import impedimento_da_regra
-
-    perfis = list((conteudo or {}).get("profiles") or []) if perfis is None else list(perfis)
-    etapas = {str(e.get("id")): e for e in (conteudo or {}).get("stages") or [] if e.get("id")}
-    consolidavel = {eid: impedimento_da_regra(e) is None for eid, e in etapas.items()}
-    esperadas = set(quem_exige_o_resultado({**(conteudo or {}), "profiles": perfis}))
-    # **Só as que um ato consome puxam a progressão** (D-019). A enumerada por marco de sorteio é
-    # esperada — dá visibilidade e recurso —, mas nada a jusante a lê; as que vêm antes dela só a
-    # filtrariam, e cobrá-las mandaria avaliar o que não muda nenhum ato.
-    for perfil in perfis:
-        for marco in perfil.get("classificationMilestones") or []:
-            if marco.get("orderProduction") == "POR_SORTEIO" or marco.get("drawMethod"):
-                continue
-            esperadas.update(etapas_do_desempate(marco))
-            esperadas.update(
-                str(e) for e in marco.get("stages") or [] if consolidavel.get(str(e), False)
-            )
-    # **A publicação própria é um ato que lê o resultado** (185, FR-8715, D-006): a Etapa que a
-    # declara é esperada pela própria declaração, ainda que nenhum marco a leia. Ela não entra em
-    # `consumidas`: nada indica que as Etapas anteriores filtrem quem chega à verificação.
-    esperadas.update(eid for eid, etapa in etapas.items() if declara_publicacao_propria(etapa))
-    esperadas &= set(etapas)
-    consumidas = _consumidas_por_ato(conteudo, perfis) & esperadas
-    mudou = True
-    while mudou:
-        mudou = False
-        limite = max((etapas[e].get("order") or 0 for e in consumidas), default=None)
-        if limite is None:
-            break
-        for eid, etapa in etapas.items():
-            if eid in esperadas or not consolidavel[eid]:
-                continue
-            if (etapa.get("order") or 0) < limite:
-                esperadas.add(eid)
-                consumidas.add(eid)
-                mudou = True
-    return {eid: (ESPERADA if eid in esperadas else SEM_EFEITO) for eid in etapas}
-
-
-def _consumidas_por_ato(conteudo, perfis):
-    """As Etapas cujo resultado um ato do GPS lê: a ordem por pontuação (enumerada ou desempate), o
-    corte que a governa, e a relação do sorteio que a declara de habilitação."""
-    from processo_seletivo.classificacao.domain import faixa
-    from processo_seletivo.classificacao.domain.desempate import etapas_que_a_ordem_le
-
-    saida = set()
-    for perfil in perfis:
-        for marco in perfil.get("classificationMilestones") or []:
-            governada = faixa.etapa_governada(marco.get("cutRule"))
-            if governada:
-                saida.add(str(governada))
-            habilitacao = (marco.get("drawMethod") or {}).get("qualifyingStageId")
-            if habilitacao:
-                saida.add(str(habilitacao))
-            if not (marco.get("orderProduction") == "POR_SORTEIO" or marco.get("drawMethod")):
-                saida.update(etapas_que_a_ordem_le(marco))
-    return saida
 
 
 # ---------------------------------------------------------------------------------------------
@@ -1457,11 +1376,16 @@ def situacao_do_corte(f):
     return _c(PENDENTE, natureza=CORTE, ato="Emitir o corte", responsavel=CONDUZ, url=url)
 
 
+def _esperam_a_verificacao(quantas):
+    return f"{_n(quantas, 'inscrição ainda espera', 'inscrições ainda esperam')} a verificação"
+
+
 def situacao_da_apuracao(f):
     """A apuração da ocupação de uma lista (FR-4069, FR-4070, D-014).
 
     `f`: `celula` (do indicador), `ordem`, `corte` (a célula do corte, no marco que corta),
-    `governada` (a célula da Etapa governada no Perfil, ou `None`), `nome_da_governada`.
+    `governada` (a célula da Etapa governada no Perfil, ou `None`), `nome_da_governada`, `esperam`
+    (quantas da lista a verificação ainda retém, onde apurar cederia a vaga delas).
 
     **No marco que corta, a apuração espera o corte** (D-018). O domínio a aceita antes, mas os
     titulares saem de quem a faixa alcançou: sem corte não há faixa, a apuração conta todas as vagas
@@ -1481,6 +1405,11 @@ def situacao_da_apuracao(f):
             natureza=APURACAO,
             razao="a apuração está para trás, e a sucessora espera a Etapa governada pela faixa",
         )
+    # **A lista que cede a vaga pelo saldo espera a verificação dela** (225, FR-12768): o comando
+    # recusa essa apuração, e oferecê-la seria conduzir à recusa.
+    esperam = f.get("esperam") or 0
+    if estado == "obsoleto" and esperam:
+        return _c(DEPOIS, natureza=APURACAO, razao=_esperam_a_verificacao(esperam))
     if estado == "obsoleto":
         return _c(
             OBSOLETO,
@@ -1517,6 +1446,8 @@ def situacao_da_apuracao(f):
                 "feita: apurar agora apuraria ninguém"
             ),
         )
+    if esperam:
+        return _c(DEPOIS, natureza=APURACAO, razao=_esperam_a_verificacao(esperam))
     return _c(PENDENTE, natureza=APURACAO, ato="Apurar a ocupação", responsavel=CONDUZ, url=url)
 
 
@@ -1711,6 +1642,23 @@ def situacoes_da_convocacao(f):
                 contagem=renuncias,
             )
         )
+    a_rever = f.get("a_rever") or 0
+    if a_rever:
+        # **Antes de chamar a próxima** (212, FR-11620): é a vaga que pode ter saído de quem tinha
+        # respondido, e cada chamada feita depois torna o conserto mais difícil.
+        providencias.append(
+            _c(
+                PENDENTE,
+                natureza=CONVOCACAO,
+                ato="Rever 1 não atendimento de quem enviou algo"
+                if a_rever == 1
+                else f"Rever {a_rever} não atendimentos de quem enviou algo",
+                responsavel=CONDUZ,
+                razao="antes do registro, o sistema já tinha recebido resposta",
+                url=_relacao(f, "a_rever"),
+                contagem=a_rever,
+            )
+        )
     avisos_que_nao_sairam = f.get("avisos_que_nao_sairam") or 0
     if avisos_que_nao_sairam:
         # **Só na falha** (214, FR-11844): a pessoa pode não saber que foi convocada.
@@ -1758,6 +1706,8 @@ def situacoes_da_convocacao(f):
             )
         )
     individuais = f.get("individuais") or 0
+    # A reaberta sem vencimento também se decide, e não venceu (212).
+    vencida, no_plural = ("", "") if f.get("sem_vencimento") else (" vencida", " vencidas")
     if individuais:
         # **Quem sai do lote não some da lista** (211, FR-11552, FR-11553): entrega em parte já
         # conferida, pendência não corrigida, ou nada exigido pelo sistema.
@@ -1765,14 +1715,14 @@ def situacoes_da_convocacao(f):
             _c(
                 PENDENTE,
                 natureza=CONVOCACAO,
-                ato="Decidir 1 convocação vencida"
+                ato=f"Decidir 1 convocação{vencida}"
                 if individuais == 1
-                else f"Decidir, uma a uma, {individuais} convocações vencidas",
+                else f"Decidir, uma a uma, {individuais} convocações{no_plural}",
                 nota="a pessoa enviou parte do que foi pedido, ou o sistema não tem como saber se "
-                "ela atendeu"
+                "ela atendeu, ou a comissão reabriu a convocação"
                 if individuais == 1
                 else "enviaram parte do que foi pedido, ou o sistema não tem como saber se "
-                "atenderam",
+                "atenderam, ou a comissão reabriu a convocação",
                 responsavel=CONDUZ,
                 url=_relacao(f, "individuais"),
                 contagem=individuais,
@@ -1974,6 +1924,11 @@ def situacoes_da_convocacao(f):
         return _c(NAO_SE_APLICA, natureza=CONVOCACAO, nota="nenhuma vaga a ocupar"), []
     desfechadas = f.get("desfechadas") or 0
     nota = f"{desfechadas} de {convocadas} com desfecho" if convocadas else ""
+    a_mais = f.get("a_mais") or 0
+    if a_mais:
+        # Nada falta fazer aqui, e a conta não fecha (212, FR-11613): dizê-lo é o que impede a
+        # célula de parecer resolvida.
+        nota += f"; {_n(a_mais, 'pessoa', 'pessoas')} a mais do que as vagas"
     return (
         _c(
             FEITO,
@@ -2749,6 +2704,16 @@ class _Leitor:
                 "resumo": resumo,
                 "estados": panorama.get("estados") or {},
                 "participantes": {str(i) for i in panorama.get("participantes") or ()},
+                # `{inscrição: (Perfil, Modalidade)}` de quem a Etapa receberia e a verificação da
+                # reserva ainda retém (225, FR-12768).
+                "esperam": prontidao.esperam_a_verificacao(
+                    edital=self.edital,
+                    etapa_id=eid,
+                    conteudo=self.conteudo,
+                    lida=(panorama["aguardando"], panorama["fora"]),
+                )
+                if panorama
+                else {},
                 "publicacao": publicacao,
                 # O panorama foi lido: os participantes são os da Mesa (161, R-004).
                 "lida": bool(panorama),
@@ -2921,7 +2886,7 @@ class _Leitor:
             }
         )
 
-    def _etapa_no_perfil(self, eid, perfil_id, expectativa_do_perfil):
+    def _etapa_no_perfil(self, eid, perfil_id, expectativa_do_perfil, *, com_espera=True):
         lida = self.etapas_no_edital.get(eid)
         if lida is None:
             return _c(NAO_SE_APLICA, natureza=ETAPA)
@@ -2945,6 +2910,13 @@ class _Leitor:
             consolidadas=consolidadas,
             reavaliacoes=reavaliacoes,
         )
+        # **Quem a verificação ainda retém não é participante, e falta** (225, FR-12768). Sem isto,
+        # a Etapa parecia feita com os cotistas à espera, e a ordem que a lê sairia sem eles.
+        esperam = sum(
+            1 for perfil, _ in (lida.get("esperam") or {}).values() if perfil == perfil_id
+        )
+        if com_espera and esperam and feita(celula):
+            return _c(DEPOIS, natureza=ETAPA, razao=_esperam_a_verificacao(esperam), url=celula.url)
         # **Consolidada não é feita enquanto o resultado da Etapa não sai** (185, FR-8715): com
         # publicação própria, a fase só se conclui com a definitiva publicada.
         publicacao = lida.get("publicacao")
@@ -3008,6 +2980,9 @@ class _Leitor:
         from processo_seletivo.classificacao.domain import faixa
         from processo_seletivo.classificacao.domain.desempate import etapas_que_a_ordem_le
         from processo_seletivo.interface import conducao_do_marco
+        from processo_seletivo.ocupacao.domain import reversao
+        from processo_seletivo.ocupacao.domain.nomes import REVERSAO_POR_SALDO
+        from processo_seletivo.resultados.application import prontidao
         from processo_seletivo.shared.api.problems import DomainError
 
         perfil = no_perfil.perfil
@@ -3038,7 +3013,19 @@ class _Leitor:
         sorteado = por_sorteio(marco)
         sorteio_lido = self._sorteio(perfil, marco, expectativa) if sorteado else None
         governada_id = faixa.etapa_governada(marco.get("cutRule"))
-        governada = etapas_do_perfil.get(str(governada_id)) if governada_id else None
+        # **Sem a espera pela verificação** (225, FR-12768): ela segura a apuração da lista que
+        # cederia a vaga, e não quem já foi analisado, apurado e chamado.
+        governada = (
+            self._etapa_no_perfil(
+                str(governada_id), str(perfil.get("id")), expectativa, com_espera=False
+            )
+            if str(governada_id) in etapas_do_perfil
+            else None
+        )
+        esperam = {}
+        for eid in (str(governada_id), *prontidao.etapas_que_formam_a_ordem(marco)):
+            esperam.update((self.etapas_no_edital.get(eid) or {}).get("esperam") or {})
+        cede_pelo_saldo = reversao.declarada(perfil) == REVERSAO_POR_SALDO
         nome_da_governada = (self.etapas_por_id.get(str(governada_id)) or {}).get("name")
         faltam = [
             (self.etapas_por_id.get(str(e)) or {}).get("name") or str(e)
@@ -3124,6 +3111,11 @@ class _Leitor:
                     "corte": derivadas.get(CORTE),
                     "governada": governada,
                     "nome_da_governada": nome_da_governada,
+                    "esperam": sum(
+                        1 for onde in esperam.values() if onde == (str(perfil.get("id")), chave)
+                    )
+                    if cede_pelo_saldo
+                    else 0,
                 }
             )
             derivadas[RESULTADO] = resultado
@@ -3355,7 +3347,7 @@ class _Leitor:
         from processo_seletivo.classificacao.domain import faixa
         from processo_seletivo.convocacao.application import fluxo, situacao_dos_avisos
         from processo_seletivo.convocacao.application import selectors as convocacao
-        from processo_seletivo.convocacao.domain import nomes
+        from processo_seletivo.convocacao.domain import atendimento, nomes
         from processo_seletivo.interface import conducao_da_convocacao
         from processo_seletivo.shared.api.problems import DomainError
 
@@ -3403,7 +3395,9 @@ class _Leitor:
         em_curso = [
             lin
             for lin in linhas
-            if lin["estado"] == nomes.CONVOCADO_PRAZO_EM_CURSO and not lin.get("renuncia")
+            if lin["estado"] == nomes.CONVOCADO_PRAZO_EM_CURSO
+            and not lin.get("renuncia")
+            and not atendimento.nada_mais_se_espera(lin)
         ]
         documentos = self._documentos(linhas)
         # A situação do aviso, anotada antes: a relação dos que não saíram filtra por ela (214).
@@ -3424,6 +3418,11 @@ class _Leitor:
                 (lin["renuncia"].confirmada_em for lin in com_renuncia), default=None
             ),
             "em_curso": len(em_curso),
+            "sem_vencimento": any(
+                lin["convocacao"].vencimento is None
+                and atendimento.classificar(lin).passo == atendimento.DECIDIR
+                for lin in linhas
+            ),
             "ate": min(
                 (lin["convocacao"].vencimento for lin in em_curso if lin["convocacao"].vencimento),
                 default=None,
@@ -3453,6 +3452,7 @@ class _Leitor:
                 for chave, (_, endereco) in destinos.items()
             },
             "aguardando_documentos": documentos["aguardando"],
+            "a_mais": leitura.get("aMais") or 0,
             "convocadas": leitura.get("convocadas") or 0,
             "desfechadas": leitura.get("respondidas") or 0,
             "url": url,
@@ -3494,6 +3494,7 @@ class _Leitor:
             "individuais",
             "renuncias",
             "avisos_que_nao_sairam",
+            "a_rever",
         )
         if not sem_chamada or any(fatos.get(chave) for chave in antes):
             return None
@@ -3527,6 +3528,7 @@ class _Leitor:
             "decidir": quadro.Consulta(passos=(atendimento.PRONTA,)),
             "individuais": quadro.Consulta(passos=(atendimento.DECIDIR,)),
             "vencidos": quadro.Consulta(grupo=atendimento.SEM_ENVIO),
+            "a_rever": quadro.Consulta(passos=(atendimento.REVER,)),
             "em_curso": quadro.Consulta(grupo=atendimento.EM_CURSO),
         }
         saida = {}
@@ -3553,7 +3555,7 @@ class _Leitor:
         Lê a situação que a prévia dos vencidos já anotou nas linhas, sem consulta nova.
         """
         from processo_seletivo.convocacao.application import resposta as resposta_app
-        from processo_seletivo.convocacao.domain import nomes
+        from processo_seletivo.convocacao.domain import atendimento, nomes
 
         contagem = {"aguardando": 0}
         resposta_app.anotar(linhas)
@@ -3562,7 +3564,7 @@ class _Leitor:
             if resposta is None:
                 continue
             documentos = resposta.documentos.estado
-            if resposta.pronta or linha["estado"] == nomes.CONVOCADO_VENCIMENTO_DECORRIDO:
+            if resposta.pronta or atendimento.nada_mais_se_espera(linha):
                 continue
             if documentos in (nomes.DOCUMENTOS_AGUARDANDO, nomes.DOCUMENTOS_COM_PENDENCIA):
                 # **Com pendência é o candidato que age** (item 3 da revisão): a conferência já

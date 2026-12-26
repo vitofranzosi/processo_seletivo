@@ -94,7 +94,11 @@ CAUSA_DECLARACAO_POSTERIOR = "declaracao_posterior"
 # desfechos da `019` reduzem a contagem e nenhum a recompõe — a suplente que aceita nunca entraria.
 EFEITO_EXCLUSAO = "EXCLUSAO"
 EFEITO_INCLUSAO = "INCLUSAO"
-ESPECIES_DE_EFEITO = (EFEITO_EXCLUSAO, EFEITO_INCLUSAO)
+# **A negação, e não o efeito contrário** (212, D-003): o ato que originou um efeito foi tornado sem
+# efeito. Gravar a inclusão no lugar contaria o suplente que nunca aceitou; negar devolve cada um ao
+# que era.
+EFEITO_NEGACAO = "NEGACAO"
+ESPECIES_DE_EFEITO = (EFEITO_EXCLUSAO, EFEITO_INCLUSAO, EFEITO_NEGACAO)
 
 # --- Até onde o efeito alcança (208, D-002) -----------------------------------------------------
 # **`RECORTE` é o de sempre, e o de toda linha gravada antes da `208`**: o efeito vale na lista em
@@ -151,6 +155,9 @@ ATO_INEXISTENTE = "ato_inexistente"
 # **A conta que o banco recusaria, dita pelo nome** (155, R-002): `ocupadas + nao_preenchidas`
 # acima das efetivas. A emissão e a declaração a recusam antes de chegar à constraint.
 NAO_PREENCHIDAS_ALEM_DAS_VAGAS = "nao_preenchidas_alem_das_vagas"
+
+# A reversão que cederia a vaga reservada com gente da faixa à espera da verificação (FR-12768).
+CESSAO_ANTES_DA_VERIFICACAO = "cessao_antes_da_verificacao"
 
 # --- A sequência de convocação e o acréscimo do Perfil (184) -----------------------------------
 # As regras de fim da sequência (FR-8603): o que acontece quando as posições acabam. Declaradas, e

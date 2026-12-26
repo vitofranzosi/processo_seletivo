@@ -46,7 +46,10 @@ pytestmark = [pytest.mark.django_db, pytest.mark.performance]
 #
 # 132 desde a `208` (FR-11234, FR-11236): as renúncias à espera de registro, uma consulta por
 # conjunto no relatório e outra entre as aptas à formalização. Não crescem com as inscrições.
-ORCAMENTO = 132
+#
+# 131 desde a `212`: o desfecho vigente é lido por `desfecho_de`, que não precisa do `prefetch` dos
+# sucessores; a última revisão vem na mesma consulta dos desfechos.
+ORCAMENTO = 131
 
 
 @pytest.mark.parametrize("escala", [1, 10])

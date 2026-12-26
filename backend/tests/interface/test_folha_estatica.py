@@ -254,6 +254,7 @@ QUEM_CARREGA = {
         "agenda_conferir.html",
         "agenda_publicada.html",
         "agenda_remarcar.html",
+        "agenda_avisar_avaliadores.html",
         "agenda_cancelar.html",
     },
     "interface/telas/minhas-etapas.css": {
@@ -287,6 +288,7 @@ QUEM_CARREGA = {
         # A mensagem da convocação, conferida antes de sair, na moldura da prévia dos avisos (140).
         "convocacao_conferir.html",
         # A conferência da agenda da Etapa (167), na mesma moldura: a mensagem de exemplo.
+        "agenda_avisar_avaliadores.html",
         "agenda_conferir.html",
     },
     # Onde a convocação será publicada e quem assina (215): a conferência, a correção no cartão e a
@@ -331,6 +333,8 @@ QUEM_CARREGA = {
         # O Centro de Controle (136) desenha Encerrar e Cancelar como o detalhe os desenha.
         "centro_do_edital.html",
         "detalhe.html",
+        # A página reduzida do Edital não publicado (112) põe as ações na mesma linha do detalhe.
+        "edital_sem_leitura.html",
         "processo_detalhe.html",
         "retificacao_detalhe.html",
     },
@@ -538,9 +542,10 @@ def test_o_fragmento_do_prototipo_carrega_a_folha_dele():
     assert "<style" not in modelo
 
 
-def test_a_pagina_de_erro_carrega_a_folha_dela():
-    """`FR-2100`: o estilo do `404.html` em `shared/erro.css`, como os tokens."""
-    modelo = sem_comentarios((RAIZ / "shared/templates/404.html").read_text())
+@pytest.mark.parametrize("pagina", ["404.html", "500.html"])
+def test_a_pagina_de_erro_carrega_a_folha_dela(pagina):
+    """`FR-2100`: o estilo das páginas de erro em `shared/erro.css`, como os tokens."""
+    modelo = sem_comentarios((RAIZ / "shared/templates" / pagina).read_text())
 
     assert "{% estatico 'shared/erro.css' %}" in modelo
     assert "<style" not in modelo

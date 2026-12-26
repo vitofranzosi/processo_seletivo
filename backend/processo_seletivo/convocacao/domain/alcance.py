@@ -110,14 +110,16 @@ def vencidas(linhas):
             renunciaram += 1
             continue
         estado = linha["estado"]
-        if estado == nomes.CONVOCADO_VENCIMENTO_DECORRIDO:
+        if atendimento.nada_mais_se_espera(linha):
             # A mesma condição do grupo "sem nenhum envio" do quadro (216, FR-12102).
             if atendimento.o_lote_alcanca(linha):
                 alcancadas.append(linha)
                 continue
             individuais.append(linha)
             razao = (
-                "outroMeio"
+                "reaberta"
+                if linha.get("reaberta")
+                else "outroMeio"
                 if linha["resposta"].atende_por_outro_meio
                 else RAZAO_DA_RESPOSTA[linha["resposta"].situacao]
             )

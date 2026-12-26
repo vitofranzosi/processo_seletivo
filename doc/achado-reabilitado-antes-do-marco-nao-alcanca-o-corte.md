@@ -8,7 +8,13 @@ no código e observado no banco de demonstração `ps_apresentacao_grafico`.
 em
 [`test_corte_reabilitado_antes_do_marco.py`](../backend/tests/integration/classificacao/test_corte_reabilitado_antes_do_marco.py).
 
-**Estado**: **confirmado, e não corrigido.** Separado da [`061`](../specs/061-corte-apos-recurso/spec.md)
+**Estado**: **corrigido em 26/12/2026** pela `225` (FR-12763), pela primeira saída, porque é a que
+cumpre a decisão 008 da `014`. Uma diferença em relação à sonda descrita abaixo: quem está fora do ato
+só obsoleta o corte se a ordem **de agora** o leria. Sem isso, quem outro corte ou outra eliminação
+continua deixando fora obsoletaria a faixa para sempre. A conferência só custa consulta quando existe
+alguém nessa situação. O texto a seguir é o registro de quando o achado estava aberto.
+
+**Estado em 07/10/2026**: **confirmado, e não corrigido.** Separado da [`061`](../specs/061-corte-apos-recurso/spec.md)
 por decisão do usuário, para não ampliar aquela correção (decisão 002 da `061`). A escolha da saída
 é do usuário; o teste prende o comportamento de hoje, e os casos marcados como *achado* são os que
 mudam se a saída escolhida mudar o comportamento.

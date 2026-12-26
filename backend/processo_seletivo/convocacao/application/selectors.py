@@ -52,18 +52,95 @@ def vigentes(convocacoes):
 
 
 def desfecho_de(convocacao):
-    """O desfecho **vigente** da convocação, ou `None` — o que ninguém sucedeu.
+    """O desfecho **vigente** da convocação, ou `None` — o que ninguém sucedeu nem negou.
 
     **Vigente, e não "o único"**: um fato posterior sucede o desfecho sem apagá-lo, e é assim que o
     cancelamento por inércia alcança quem havia aceitado (`US5`). A `FR-273` continua valendo — há
     no máximo um vigente —, e a cadeia inteira continua legível no histórico.
+
+    **O não atendimento tornado sem efeito não vale** (212, FR-11603): volta a valer o que ele havia
+    sucedido, ou nada, e então a chamada está em aberto de novo.
     """
+    atual = ultimo_registrado(convocacao)
+    if atual is None or not atual.sem_efeito:
+        return atual
+    por_id = {d.id: d for d in convocacao.desfechos.all()}
+    while atual is not None and atual.sem_efeito:
+        atual = por_id.get(atual.desfecho_anterior_id)
+    return atual
+
+
+def ultimo_registrado(convocacao):
+    """A ponta da cadeia de desfechos, valha ela ou não: é a ela que o próximo sucede (212)."""
     desfechos = list(convocacao.desfechos.all())
-    if not desfechos:
-        return None
     sucedidos = {d.desfecho_anterior_id for d in desfechos if d.desfecho_anterior_id}
-    vigentes_do_ato = [d for d in desfechos if d.id not in sucedidos]
-    return max(vigentes_do_ato, key=lambda d: d.registrado_em) if vigentes_do_ato else None
+    pontas = [d for d in desfechos if d.id not in sucedidos]
+    return max(pontas, key=lambda d: d.registrado_em) if pontas else None
+
+
+def reaberta(convocacao):
+    """O último registro foi um não atendimento que a comissão tornou sem efeito (212).
+
+    Vale até a correção da convocação, que é outra linha e nasce sem registro, ou até outro
+    desfecho.
+    """
+    ultimo = ultimo_registrado(convocacao)
+    return ultimo is not None and ultimo.sem_efeito
+
+
+def a_que_vale(mais_recentes_primeiro):
+    """Entre as convocações vigentes de **uma** pessoa, a que as telas dela e o setor leem (212).
+
+    **A mais recente, e dentro de uma lista sempre ela** (117). O que muda é entre listas: se a mais
+    recente se encerrou sem incluir, cede à que está em aberto, ou ao aceite registrado **depois**
+    desse encerramento. Sem isso, a chamada reaberta pela revisão ficava atrás de outra já
+    indeferida, e a pessoa aceita ocupava a vaga sem chegar ao setor.
+
+    **O aceite anterior ao encerramento não volta**: se o indeferimento numa lista alcança o aceite
+    noutra, quem registra é quem diz (decisão do usuário de 24/12/2026, ainda sem entrega), e a
+    leitura não pode presumir.
+
+    Lê só o `prefetch` de `desfechos`.
+    """
+    por_lista = {}
+    for convocacao in mais_recentes_primeiro:
+        lista = (convocacao.perfil_id, convocacao.marco_id, convocacao.lista_id)
+        por_lista.setdefault(lista, convocacao)
+    primeira, *outras = por_lista.values()
+    encerrou = desfecho_de(primeira)
+    if encerrou is None or encerrou.especie in nomes.DESFECHOS_QUE_INCLUEM:
+        return primeira
+    for outra in outras:
+        dela = desfecho_de(outra)
+        if dela is None:
+            return outra
+        # A chamada que teve registro revisto vale desde a revisão, e não desde o aceite: a revisão
+        # só cabe com a outra lista já encerrada (223).
+        revista = any(d.sem_efeito for d in outra.desfechos.all())
+        depois = revista or _desde(outra, dela) > _desde(primeira, encerrou)
+        if dela.especie in nomes.DESFECHOS_QUE_INCLUEM and depois:
+            return outra
+    return primeira
+
+
+def _desde(convocacao, vigente):
+    """Quando a chamada passou a ter o sentido que tem: incluir, ou não incluir.
+
+    **O registro que corrige o texto e mantém o sentido não muda o instante** (212): corrigir o
+    fundamento de um indeferimento antigo o poria depois do aceite da outra lista, e tiraria do
+    setor quem ninguém voltou a decidir.
+    """
+    por_id = {d.id: d for d in convocacao.desfechos.all()}
+    inclui = vigente.especie in nomes.DESFECHOS_QUE_INCLUEM
+    primeiro = vigente
+    anterior = por_id.get(vigente.desfecho_anterior_id)
+    while anterior is not None:
+        if not anterior.sem_efeito:
+            if (anterior.especie in nomes.DESFECHOS_QUE_INCLUEM) != inclui:
+                break
+            primeiro = anterior
+        anterior = por_id.get(anterior.desfecho_anterior_id)
+    return primeiro.registrado_em
 
 
 def chamada_em_aberto(inscricao):
@@ -217,7 +294,7 @@ def ha_convocacao_visivel_no_recorte(*, edital, perfil_id):
 def vigentes_por_inscricao(inscricao_ids):
     """A convocação que o portal mostra de cada Inscrição pedida: `{inscricao_id: Convocacao}`.
 
-    **A vigente mais recente, e não a em aberto** (059, `D-001`). `chamada_em_aberto`, acima,
+    **A que vale, e não só a em aberto** (059, `D-001`; 212). `chamada_em_aberto`, acima,
     responde se o requerimento abre — e some com a convocação desfechada. O portal precisa dela
     também: quem atendeu continua vendo que foi chamado e o que se registrou. Esta é a regra que a
     tela da convocação já usava dentro da view; morar aqui é o que faz a lista, o acompanhamento e
@@ -254,12 +331,9 @@ def vigentes_por_inscricao(inscricao_ids):
     # acompanhamento, na tela e no Requerimento ao mesmo tempo.
     visiveis = visiveis_ao_candidato(lidas)
     for convocacao in lidas:
-        # A ordem decrescente faz a primeira vista ser a mais recente; as seguintes da mesma
-        # Inscrição — vigentes em paralelo, que o domínio não produz — ficam de fora, como ficavam
-        # no `.first()` da view.
         if convocacao.id in visiveis:
-            por_inscricao.setdefault(convocacao.inscricao_id, convocacao)
-    return por_inscricao
+            por_inscricao.setdefault(convocacao.inscricao_id, []).append(convocacao)
+    return {inscricao: a_que_vale(delas) for inscricao, delas in por_inscricao.items()}
 
 
 def envio_de(convocacao):
@@ -270,6 +344,16 @@ def envio_de(convocacao):
     """
     enviados = [c.enviado_em for c in convocacao.comunicacoes.all() if c.enviado_em is not None]
     return max(enviados) if enviados else None
+
+
+def primeiro_envio_de(convocacao):
+    """O primeiro envio bem-sucedido, **só quando houve reenvio**; senão, `None` (225, FR-12740).
+
+    O cartão mostrava só o último, e o reenvio parecia o começo do prazo. Para o Edital que o conta
+    do recebimento da mensagem, o primeiro é o que importa.
+    """
+    enviados = [c.enviado_em for c in convocacao.comunicacoes.all() if c.enviado_em is not None]
+    return min(enviados) if len(enviados) > 1 else None
 
 
 @dataclass(frozen=True)
@@ -408,6 +492,9 @@ def contexto_do_recorte(*, edital, perfil_id, marco_id, lista_id=None, at=None):
         "alcancados": alcancados,
         "titulares": titulares,
         "ocupando": ocupando,
+        # Para refazer a conta sem um efeito: a prévia da revisão (212) pergunta quem ocuparia.
+        "habilitadas": habilitadas,
+        "efeitos": efeitos,
         "convocacoes": convocacoes,
         "emAberto": em_aberto,
         "servidos": servidos,
@@ -438,6 +525,27 @@ def contexto_do_recorte(*, edital, perfil_id, marco_id, lista_id=None, at=None):
             reabilitados=reabilitados,
         ),
     }
+
+
+def pessoas_a_mais(contexto):
+    """Quantas pessoas ocupam vaga, ou têm chamada em aberto, além das vagas do recorte (212).
+
+    **É o que "0 a ocupar" não diz.** A apuração para de contar no teto, e a chamada em aberto nem
+    entra nela: depois da revisão, duas pessoas podem estar para a mesma vaga com o recorte dizendo
+    que nada falta.
+    """
+    apuracao = contexto["apuracao"]
+    if apuracao is None:
+        return 0
+    pessoas = contexto["ocupando"] | {
+        calculo.chave_da_inscricao(inscricao) for inscricao in contexto["emAberto"]
+    }
+    return max(len(pessoas) - vagas_a_preencher(apuracao), 0)
+
+
+def vagas_a_preencher(apuracao):
+    """As vagas do recorte menos as declaradas não preenchidas, que ninguém pode ocupar."""
+    return apuracao.efetivas - apuracao.nao_preenchidas
 
 
 def reabilitados_por_deferimento(*, edital, etapa_id):
@@ -704,7 +812,10 @@ def leitura_do_recorte(*, edital, perfil_id, marco_id, lista_id=None, at=None):
             "inscricao": identificadas[convocacao.inscricao_id],
             "convocacao": convocacao,
             "desfecho": desfecho_de(convocacao),
+            # Fora do registro em conjunto: quem reabriu decide esta pessoa uma a uma (212).
+            "reaberta": reaberta(convocacao),
             "enviadaEm": envio_de(convocacao),
+            "primeiraEnviadaEm": primeiro_envio_de(convocacao),
             "estado": estado_de(convocacao, agora=agora),
             "comunicacoes": list(convocacao.comunicacoes.all()),
             "atestados": atestados.get(convocacao.inscricao_id, []),
@@ -756,6 +867,8 @@ def leitura_do_recorte(*, edital, perfil_id, marco_id, lista_id=None, at=None):
         },
         "respondidas": sum(1 for linha in linhas if linha["desfecho"] is not None),
         "esgotou": fila.esgotou(contexto["fila"]),
+        # Quem ocupa e quem tem chamada em aberto, além das vagas (212, FR-11613).
+        "aMais": pessoas_a_mais(contexto),
     }
 
 

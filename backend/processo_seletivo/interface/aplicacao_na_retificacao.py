@@ -487,8 +487,11 @@ def consequencias(edital, vigente, resultante):
     from processo_seletivo.classificacao.domain.universo import recorte_da_regra
     from processo_seletivo.divulgacao.application.selectors import historico_do_marco
     from processo_seletivo.interface.supervisao import listas_do_marco
+    from processo_seletivo.ocupacao.application.sequencia import avisos_da_retificacao
 
-    frases = []
+    frases = [
+        frase for _, frase in avisos_da_retificacao(edital=edital, antes=vigente, depois=resultante)
+    ]
     perfis_de_antes = _por_id(vigente.get("profiles"))
     for perfil in resultante.get("profiles") or []:
         antes = perfis_de_antes.get(str(perfil.get("id")))

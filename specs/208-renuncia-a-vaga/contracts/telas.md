@@ -140,27 +140,36 @@ Na gestão, o cartão diz "Renúncia de ‹data›, protocolo ‹REN›: Process
 
 ## 5. Gestão: o cartão
 
-Os três formulários ficam no próprio cartão, como o do desfecho hoje, e passam pela conferência do texto que já existe. O botão do
-registro não pede campo: leva direto à conferência, onde estão o que muda, o complemento opcional e as caixas de ciência. A decisão
-sem efeito pede a hipótese e o motivo no cartão, e a conferência mostra o texto como a pessoa o lerá.
+Os três formulários ficam na página da pessoa (`216`), e passam pela conferência do texto que já existe. O botão do registro não pede
+campo: leva direto à conferência, onde estão o que muda, o complemento opcional e as caixas de ciência. A decisão sem efeito pede a
+hipótese e o motivo na página, e a conferência mostra o texto como a pessoa o lerá.
 
-Passo, antes de qualquer outro:
+O passo, antes de qualquer outro, com a ação logo abaixo dele:
 
-> **Renúncia à vaga pelo portal**
-> ‹Nome› renunciou em ‹data e hora›, protocolo ‹REN›. A vaga só fica livre depois do registro.
-> **[Registrar a renúncia]** [Tornar sem efeito]
+> **Próximo passo** A pessoa renunciou à vaga pelo portal em ‹data e hora›, protocolo ‹REN›. A vaga só fica livre depois do registro.
+> **[Conferir e registrar a renúncia]** Você vê o que se encerra antes de confirmar.
+
+No fim, como exceção: [Tornar a renúncia sem efeito]. A linha dos documentos diz "Envio de documentos encerrado pela renúncia", e não que
+se aguarda documentação. Depois do registro, a situação e o passo dizem "Renúncia registrada", e os dados mantêm o nome do desfecho,
+"Desistência expressa".
 
 ### Registrar a renúncia
 
-- **O que muda**: as convocações que se encerram, por lista; as listas de que a pessoa sai; as vagas que ficam livres e em que lista.
-- **O que não muda**: as outras inscrições; quem já ocupa vaga; "Ninguém é convocado por este registro. A próxima pessoa da lista é
-  ‹nome›; convocá-la é outro ato."
-- Fundamento derivado, em leitura, e "Complemento (opcional)".
-- "Depois do registro, a renúncia não pode ser desfeita pelo GPS. Se a pessoa disse que não reconhece o ato, torne-a sem efeito."
-- *(com passagem)* Caixa: "Sei que os dados desta pessoa já saíram do GPS em ‹data› e que o setor precisa ser avisado."
-- *(aceite em outra lista)* Caixa: "Sei que a vaga já aceita em ‹lista› também deixa de valer."
+A conferência, nesta ordem:
 
-Na conferência, a prévia do que a pessoa lerá.
+1. **Conferir a renúncia de ‹nome›**; "Nada foi gravado até aqui."
+2. "Depois do registro, a renúncia não pode ser desfeita pelo GPS. Se a pessoa disse que não reconhece a renúncia, não registre: torne-a
+   sem efeito."
+3. A pessoa e o protocolo da inscrição.
+4. **O que a pessoa lê primeiro**: "Renúncia registrada. A comissão registrou a sua renúncia. Você não ocupa mais vaga em ‹curso› neste
+   Edital."; e, **recolhido em "Fundamento do registro"**, o fundamento derivado com o complemento (FR-6404 da `156`).
+5. **O que muda com a renúncia**, em linhas com rótulo: *Sai destas listas*; *Convocações que se encerram*; *Vaga que fica livre*, com a
+   próxima pessoa da fila e "convocá-la é outro ato"; *Não muda*: "As outras inscrições da pessoa e quem já ocupa vaga. Ninguém é
+   convocado por este registro."
+6. "Complemento do fundamento (opcional)".
+7. *(com passagem)* Caixa: "Sei que os dados desta pessoa já saíram do GPS em ‹data› e que o setor precisa ser avisado."
+8. *(aceite em outra lista)* Caixa: "Sei que a vaga já aceita em ‹lista› também deixa de valer."
+9. **[Registrar a renúncia]**.
 
 ### Tornar sem efeito
 
@@ -210,3 +219,29 @@ De 22/12/2026, até o refinamento de 23/12/2026.
   - depois, [Baixar o comprovante], a frase do recibo aceito e "Não foi você? Fale logo com o atendimento: ‹contato›.".
 
   A página da convocação repetia o parágrafo e levava a esta por "Ver a renúncia e o comprovante".
+
+## Redação anterior da seção 5, preservada
+
+De 22/12/2026, até a implementação do refinamento da gestão em 26/12/2026.
+
+> Os três formulários ficam no próprio cartão, como o do desfecho hoje, e passam pela conferência do texto que já existe. O botão do
+> registro não pede campo: leva direto à conferência, onde estão o que muda, o complemento opcional e as caixas de ciência. A decisão
+> sem efeito pede a hipótese e o motivo no cartão, e a conferência mostra o texto como a pessoa o lerá.
+>
+> Passo, antes de qualquer outro:
+>
+> > **Renúncia à vaga pelo portal**
+> > ‹Nome› renunciou em ‹data e hora›, protocolo ‹REN›. A vaga só fica livre depois do registro.
+> > **[Registrar a renúncia]** [Tornar sem efeito]
+>
+> **Registrar a renúncia**
+>
+> - **O que muda**: as convocações que se encerram, por lista; as listas de que a pessoa sai; as vagas que ficam livres e em que lista.
+> - **O que não muda**: as outras inscrições; quem já ocupa vaga; "Ninguém é convocado por este registro. A próxima pessoa da lista é
+>   ‹nome›; convocá-la é outro ato."
+> - Fundamento derivado, em leitura, e "Complemento (opcional)".
+> - "Depois do registro, a renúncia não pode ser desfeita pelo GPS. Se a pessoa disse que não reconhece o ato, torne-a sem efeito."
+> - *(com passagem)* Caixa: "Sei que os dados desta pessoa já saíram do GPS em ‹data› e que o setor precisa ser avisado."
+> - *(aceite em outra lista)* Caixa: "Sei que a vaga já aceita em ‹lista› também deixa de valer."
+>
+> Na conferência, a prévia do que a pessoa lerá.

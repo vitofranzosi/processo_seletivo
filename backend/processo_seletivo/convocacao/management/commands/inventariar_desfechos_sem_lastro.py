@@ -20,6 +20,7 @@ from django.db import connection, transaction
 from django.utils import timezone
 
 from processo_seletivo.convocacao.application.resposta import respostas_das
+from processo_seletivo.convocacao.application.selectors import desfecho_de
 from processo_seletivo.convocacao.domain import nomes
 from processo_seletivo.convocacao.domain import resposta as dominio
 from processo_seletivo.convocacao.models import DesfechoDaConvocacao
@@ -34,17 +35,20 @@ _O_REQUERIMENTO = {
 
 def desfechos_sem_lastro():
     """`(sem_requerimento, de_quem_respondeu)`, cada um uma lista de `(desfecho, resposta)`."""
-    desfechos = list(
+    lidos = (
         DesfechoDaConvocacao.objects.filter(
             especie__in=(nomes.NAO_ATENDIMENTO, *nomes.DESFECHOS_QUE_INCLUEM),
-            # Só o vigente: o que alguém já sucedeu, com motivo, está resolvido.
-            sucessores__isnull=True,
+            # O que a comissão já releu, para tirar o efeito ou para manter, também (212).
+            revisoes__isnull=True,
         )
         # Processo encerrado não recebe mais ato nenhum: o caso não é trabalho.
         .exclude(convocacao__edital__processo__status__in=PROCESSO_FINAL)
         .select_related("convocacao__inscricao", "convocacao__edital")
+        .prefetch_related("convocacao__desfechos")
         .order_by("convocacao__edital__year", "convocacao__edital__number", "registrado_em", "id")
     )
+    # Só o vigente: o que alguém já sucedeu, com motivo, está resolvido.
+    desfechos = [d for d in lidos if desfecho_de(d.convocacao) == d]
     respostas = respostas_das(
         [d.convocacao for d in desfechos],
         ate={

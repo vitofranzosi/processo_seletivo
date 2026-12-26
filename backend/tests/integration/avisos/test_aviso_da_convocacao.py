@@ -101,7 +101,7 @@ def registrar(edital, gestor, *, chave="r1", referencia=FORA):
     )
 
 
-def corrigir(edital, gestor, raiz, *, chave="c1", vencimento=None):
+def corrigir(edital, gestor, raiz, *, chave="c1", vencimento=None, **extra):
     from tests.integration.convocacao.test_correcao_da_convocacao import previa_de
 
     declarado = fluxo.convocar_e_comunicar(
@@ -122,6 +122,7 @@ def corrigir(edital, gestor, raiz, *, chave="c1", vencimento=None):
             "convocacao_id": str(raiz.id),
             "assinatura": previa_de(edital, raiz.id)["assinatura"],
         },
+        **extra,
     )
     return Convocacao.objects.get(id=declarado["convocacao"]["id"])
 

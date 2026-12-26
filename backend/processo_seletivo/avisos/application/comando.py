@@ -33,6 +33,19 @@ def envio_habilitado():
     return bool(getattr(settings, "AVISOS_AOS_CANDIDATOS", False))
 
 
+def envio_do_desfecho_habilitado():
+    """As duas chaves (156, FR-6437): a do resultado da convocação só vale com a geral ligada."""
+    return envio_habilitado() and bool(getattr(settings, "AVISOS_DE_DESFECHO", False))
+
+
+def origens_em_espera():
+    """As origens que o despacho segura agora, sem interromper: a da chave desligada (FR-6438).
+
+    O diagnóstico lê a mesma resposta, para não tomar por parado o que se segura de propósito.
+    """
+    return [] if envio_do_desfecho_habilitado() else [nomes.DESFECHO]
+
+
 def recusar_se_desabilitado():
     """`FR-1282`: com a chave desligada, ninguém confirma aviso nem reenvio."""
     if not envio_habilitado():
@@ -57,12 +70,23 @@ def base_do_aviso(actor, processo, *, origem):
       incluir — é da gestão da comissão; o gesto que o grava é o próprio ato da agenda.
     - **Convocação publicada** (214, FR-11843): a mesma. A permissão geral de avisos não a lê, não a
       interrompe e não a reenvia.
+    - **Resultado da convocação** (156): a mesma, que é a de quem registra o desfecho.
+    - **Lembrete e comprovante** (213): a mesma, para ler e interromper. Ninguém os confirma.
+    - **Programação** (179, FR-8230): a mesma, porque quem distribui e avisa é quem gere a comissão.
     - **Passo** (171, FR-7316): a do resultado — `aviso:enviar`, ou a presidência ativa. O passo é
       fato do Edital publicado, como o resultado, e quem divulga resultado pode anunciá-lo.
     """
     if actor is None or actor.institution_scope != processo.institution_scope:
         return None
-    if origem in (nomes.CHAMADA, nomes.PENDENCIA, nomes.AGENDA, nomes.CONVOCACAO):
+    if origem in (
+        nomes.CHAMADA,
+        nomes.PENDENCIA,
+        nomes.AGENDA,
+        nomes.CONVOCACAO,
+        nomes.DESFECHO,
+        nomes.PROGRAMACAO,
+        *nomes.AUTOMATICAS,
+    ):
         return pode_gerir_comissao(actor, processo)
     if actor.can(nomes.PERMISSAO):
         return Base(nomes.PERMISSAO)
@@ -167,9 +191,11 @@ __all__ = [
     "Contexto",
     "base_do_aviso",
     "comando_de_aviso",
+    "envio_do_desfecho_habilitado",
     "envio_habilitado",
     "exigir_base",
     "nao_encontrado",
+    "origens_em_espera",
     "pode_consultar",
     "processo_do_ator",
     "recusar_processo_em_estado_final",

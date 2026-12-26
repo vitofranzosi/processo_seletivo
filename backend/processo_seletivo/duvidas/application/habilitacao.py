@@ -213,8 +213,11 @@ def estado_do_edital(edital_id):
 
 def _edital(edital_id):
     from processo_seletivo.processos.models import Edital
+    from processo_seletivo.publicacoes.application.leitura_do_nao_publicado import publicados
 
-    edital = Edital.objects.filter(id=edital_id).first()
+    # O administrador institucional não alcança a unidade: um Edital nunca publicado é, para ele,
+    # como o inexistente (112, FR-3517).
+    edital = publicados(Edital.objects.filter(id=edital_id)).first()
     if edital is None:
         raise DomainError("not_found", "Recurso não encontrado.", 404)
     return edital

@@ -291,7 +291,7 @@ def planejar(codigos, unidade):
 
 
 def _provisionamento(cenario, unidade, *, ja_provisionado=False):
-    """O que o C16 e o C17 criariam ou manteriam da pessoa do setor (FR-6725)."""
+    """O que o C16, o C17 e o C26 criariam ou manteriam da pessoa do setor (FR-6725)."""
     if not cenario.provisiona_formalizacao:
         return []
     if ja_provisionado:

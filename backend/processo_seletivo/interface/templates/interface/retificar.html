@@ -31,13 +31,25 @@ publicação já confere conflito de conteúdo entre elas.
 </section>
 {% endif %}
 
+{% if versao_base.futura %}
+<p class="aviso" role="status"><strong>Este Edital já tem uma Retificação publicada que só passa a valer
+  em {{ versao_base.inicio|date:"d/m/Y" }}, às {{ versao_base.inicio|date:"H:i" }}.</strong> O conteúdo
+  abaixo já traz o que ela mudou, e não o que vale hoje para o público.{% if pode_elaborar %} Se você
+  mudar um campo que ela também mudou, a sua Retificação não poderá valer antes dessa data: a publicação
+  imediata será recusada. Nesse caso, declare a vigência a partir dela.{% endif %}</p>
+{% endif %}
+
+{% comment %} A versão-base dita pelo que ela incorpora e por quando vale (123, FR-3937), e uma vez só: a
+   que ainda não vigora já tem a data no aviso acima. {% endcomment %}
 {% if edicao and pode_elaborar %}
 <p class="aviso"><strong>Como funciona.</strong> Abaixo está o conteúdo <em>proposto</em> por esta
-Retificação: o vigente com o que ela já declara. Altere o que precisa mudar; o que já foi declarado e
-você não tocar continua no ato, e o campo que voltar ao valor vigente deixa de ser alterado. Nada
-muda para o público até a Retificação ser publicada.</p>
+Retificação: a versão-base com o que ela já declara. A versão-base é {% include "interface/_versao_base.html" with sem_situacao=versao_base.futura %}.
+Altere o que precisa mudar; o que já foi declarado e você não tocar continua no ato, e o campo que
+voltar ao valor da versão-base deixa de ser alterado. Nada muda para o público até a Retificação ser
+publicada.</p>
 {% elif pode_elaborar %}
-<p class="aviso"><strong>Como funciona.</strong> Abaixo está o conteúdo <em>vigente</em> do Edital.
+<p class="aviso"><strong>Como funciona.</strong> Abaixo está a versão-base, sobre a qual você
+compõe: {% include "interface/_versao_base.html" with sem_situacao=versao_base.futura %}.
 Cada campo que você alterar vira uma Alteração Normativa; os demais não são tocados. Marcar
 <em>Remover do Edital</em> tira a linha inteira da versão futura — os campos dela passam a não ter
 efeito. Nada muda para o público até a Retificação ser publicada.</p>
@@ -49,7 +61,23 @@ fim. Não há vazamento, porque o conteúdo vigente já é visível a quem alcan
 corrige é o caminho que não termina.
 {% endcomment %}
 <p class="aviso"><strong>Somente leitura.</strong> Você não tem a permissão
-  <code>retificacao:elaborar</code>. Abaixo está o conteúdo vigente do Edital, como referência.</p>
+  <code>retificacao:elaborar</code>. Abaixo está, como referência, o conteúdo publicado do Edital:
+  {% include "interface/_versao_base.html" with sem_situacao=versao_base.futura %}.</p>
+{% endif %}
+
+{% comment %} A pergunta "posso criar?" vem antes de "o que vai mudar" (123, D-009). As frases são as da
+   recusa da criação, que confere tudo de novo — e por isso o botão continua oferecido (D-004). {% endcomment %}
+{% if impeditivos %}
+<section aria-labelledby="impeditivos-titulo" class="impeditivos" id="impeditivos">
+  <h2 id="impeditivos-titulo">O que impede {% if edicao %}gravar{% else %}criar{% endif %} esta Retificação</h2>
+  <ul>
+    {% for item in impeditivos %}
+    <li>{{ item.mensagem }}{% if item.destino %} <a class="ir-ao-campo" href="#{{ item.destino }}">Ir aonde se corrige<span class="oculto">: {{ item.mensagem }}</span></a>{% endif %}</li>
+    {% endfor %}
+  </ul>
+  <p class="nota">Corrija e veja de novo o que vai mudar. Enquanto isto existir, {% if edicao %}«Gravar a
+    Retificação»{% else %}«Criar Retificação»{% endif %} será recusado.</p>
+</section>
 {% endif %}
 
 {% if resumo or gestos or consequencias %}
@@ -70,7 +98,8 @@ corrige é o caminho que não termina.
   <table>
     <thead><tr>
       <th scope="col">Onde</th><th scope="col">Campo</th>
-      <th scope="col">Vigente hoje</th><th scope="col">Passará a ser</th>
+      <th scope="col">{% if edicao %}No rascunho{% else %}Na versão-base{% endif %}</th><th scope="col">Passará a ser</th>
+      <th scope="col"><span class="oculto">Voltar ao campo</span></th>
     </tr></thead>
     <tbody>
       {% for item in resumo %}
@@ -79,6 +108,7 @@ corrige é o caminho que não termina.
         <td>{{ item.rotulo }}</td>
         <td class="antes">{{ item.antes }}</td>
         <td class="depois">{{ item.depois }}</td>
+        <td>{% if item.destino %}<a class="ir-ao-campo" href="#{{ item.destino }}">Ir ao campo<span class="oculto"> {{ item.rotulo }} — {{ item.grupo }}</span></a>{% endif %}</td>
       </tr>
       {% endfor %}
     </tbody>
@@ -103,7 +133,7 @@ corrige é o caminho que não termina.
 
 {% if not pode_elaborar %}
 <section aria-labelledby="vigente-titulo" class="conteudo-vigente">
-  <h2 id="vigente-titulo">Conteúdo vigente</h2>
+  <h2 id="vigente-titulo">Conteúdo da versão-base</h2>
   {% for grupo in grupos %}
   <section class="cartao conferencia" aria-labelledby="v-{{ forloop.counter }}">
     <h3 id="v-{{ forloop.counter }}">{{ grupo.titulo }}</h3>
@@ -143,7 +173,7 @@ um "Ir para" ou de um "Ir ao cartão de origem" termina em âncora — e a tela 
 conferência no alto, abria rolada até o cartão, longe do que a pessoa acabou de pedir para ver.
 {% endcomment %}
 <form method="post" enctype="multipart/form-data" id="formulario-da-retificacao"
-      action="{{ acao_do_formulario }}"{% if resumo or gestos %} data-conferido{% endif %}>
+      action="{{ acao_do_formulario }}"{% if digitado %} data-conferido{% elif edicao %} data-edicao{% endif %}>
   {% csrf_token %}
   <input type="hidden" name="chave_idempotencia" value="{{ chave_idempotencia }}">
   {% comment %}
@@ -404,6 +434,9 @@ conferência no alto, abria rolada até o cartão, longe do que a pessoa acabou 
     {% endif %}
     <a href="{% url 'interface:detalhe' edital.id %}" class="acao">Voltar</a>
     {% endif %}
+    {% comment %} O que o ato contém, dito pelo servidor (123, FR-3930); o que mudou desde a conferência, o
+       script acrescenta ao lado. São duas perguntas, e o que zera na segunda não zerou na primeira. {% endcomment %}
+    <span class="estado-da-proposta">{{ estado_da_proposta }}</span>
   </p>
 </form>
 {% endif %}

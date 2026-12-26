@@ -16,7 +16,7 @@ from processo_seletivo.avaliacoes.application.trilha import auditar
 from processo_seletivo.classificacao.domain.nomes import edital_por_extenso
 from processo_seletivo.divulgacao.infrastructure.documento_da_etapa import render_pdf
 from processo_seletivo.divulgacao.models import DesfechoPublicadoDaEtapa, PublicacaoDaEtapa
-from processo_seletivo.editais.domain.etapas import eventos_do_resultado
+from processo_seletivo.editais.domain.etapas import eventos_do_resultado, vinculo_do_evento
 from processo_seletivo.processos.models import Edital, ProcessoSeletivo
 from processo_seletivo.publicacoes.application.contexto_do_ato import contexto_do_ato
 from processo_seletivo.publicacoes.application.selectors import effective_version
@@ -69,6 +69,41 @@ PRAZO_DA_CORRECAO = (
     "O prazo vale para as inscrições cujo resultado esta correção alterou; "
     "as demais mantêm o prazo da publicação anterior."
 )
+
+
+def eventos_sem_ato(edital_id, conteudo):
+    """As identidades dos Eventos da publicação própria da Etapa cujo ato ainda não existe (225).
+
+    **Só o vínculo da `185` sabe do ato** (FR-12751): `stageResult` diz a Etapa e o papel. Nos
+    demais Eventos, o cronograma não tem como saber, e continua lendo só as datas. O período de
+    recurso aguarda o resultado preliminar, que é o ato que o abre.
+
+    Sem Evento vinculado, nenhuma consulta; com ele, duas, qualquer que seja o número de Eventos.
+    """
+    vinculos = {
+        str(evento.get("id")): vinculo
+        for evento in conteudo.get("schedule") or []
+        if (vinculo := vinculo_do_evento(evento)) is not None
+    }
+    if not vinculos:
+        return frozenset()
+    from processo_seletivo.agendamento.domain.nomes import PUBLICACAO
+    from processo_seletivo.agendamento.models import AtoDaAgenda
+
+    praticados = {
+        (str(etapa), natureza)
+        for etapa, natureza in PublicacaoDaEtapa.objects.filter(edital_id=edital_id).values_list(
+            "etapa_id", "natureza"
+        )
+    }
+    praticados |= {(etapa, "RECURSO") for etapa, natureza in praticados if natureza == "PRELIMINAR"}
+    praticados |= {
+        (str(etapa), "CONVOCACAO")
+        for etapa in AtoDaAgenda.objects.filter(
+            edital_id=edital_id, especie=PUBLICACAO
+        ).values_list("agenda__etapa_id", flat=True)
+    }
+    return frozenset(evento for evento, vinculo in vinculos.items() if vinculo not in praticados)
 
 
 def janela_de_recurso(ato):

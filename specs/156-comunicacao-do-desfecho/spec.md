@@ -5,6 +5,9 @@ Revista em `claude/156-revisao-das-decisoes`, sobre a `main` em `17e9665c`.
 
 **Created**: 2026-11-11
 
+**Implementação**: completa em 26/12/2026, pela `225`; faltam a T054 (README) e o SC-2121, que pede pessoas.
+`AVISOS_DE_DESFECHO` vem desligada em produção, até as pendências PI-1 a PI-6.
+
 **Status**: **Mergeada em 11/11/2026 (PR #485) e revista no mesmo dia com as decisões do usuário;
 sem plano nem código.** As nove perguntas (P-1 a P-9) foram respondidas pelo usuário — a *1ª* à *9ª
 decisão*, em *Clarifications* —, e **não se reabrem**. Cada requisito alterado por elas traz a marca

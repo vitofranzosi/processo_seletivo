@@ -7,6 +7,8 @@ from processo_seletivo.auditoria.application import record_event
 from processo_seletivo.editais.domain.validation import (
     ATO_DE_RETIFICACAO,
     EXTRACAO_INVIAVEL_NA_RETIFICACAO,
+    Severity,
+    ValidationFinding,
     blocking_findings,
     validate_for_publication,
 )
@@ -141,6 +143,32 @@ def _reject_stale_changes(content, changes):
             raise DomainError(code, CONFLICT_MESSAGES[code].format(paths=", ".join(paths)), 409)
 
 
+def _reject_changes_before_the_base(edital, base, changes, vigencia, *, now):
+    """A mesma recusa, dita com a causa quando a base ainda não vigora (225, FR-12731).
+
+    A Retificação se compõe sobre a última versão publicada, mesmo que ela só passe a valer depois.
+    Vigorando antes dela, o ato declararia substituir um valor que não está em vigor, e a publicação
+    sempre recusou — mas só depois de três pessoas, e mandando refazer sobre a versão que o causou.
+    **A regra é a de `_reject_stale_changes`**; o que muda é quando se pergunta e o que se responde.
+
+    Sem vigência declarada, a elaboração não recusa: publicada depois daquela data, ela vale. Quem
+    avisa é a tela.
+    """
+    if vigencia is None or vigencia >= base.valid_from or base.valid_from <= now:
+        return
+    conflicts = content_conflicts(_content_in_force(edital, vigencia), changes)
+    if conflicts:
+        inicio = base.valid_from.astimezone(ZONA).strftime("%d/%m/%Y às %Hh%M")
+        paths = ", ".join(sorted({path for paths in conflicts.values() for path in paths}))
+        raise DomainError(
+            next(iter(conflicts)),
+            "Esta Retificação passaria a valer antes de outra, já publicada, que vigora a partir "
+            f"de {inicio}, e as duas mudam o mesmo conteúdo: {paths}. Declare vigência a partir "
+            "dessa data, publique-a depois dela, ou retire esses campos.",
+            409,
+        )
+
+
 MISSING_PRECONDITION = "precondition_missing"
 
 
@@ -213,10 +241,12 @@ def _apply_declared_changes(edital, base, changes, *, vigencia=None):
         content, _ = apply_changes(base, changes, publication_id="draft")
     except ValueError as exc:
         raise _recusa_de_caminho(exc) from exc
-    _recusar_troca_pelo_objeto_inteiro(base, content)
     _recusar_o_que_o_ato_acrescenta(edital, base, content)
     _recusar_grupos_com_vigencia_marcada(base, content, vigencia)
     _reject_stale_changes(base, changes)
+    # Depois das precondições: o Perfil acrescentado com a chave de outro é item repetido, e
+    # compará-lo ao que já existia diria "trocou o código" de quem quis acrescentar (225).
+    _recusar_troca_pelo_objeto_inteiro(base, content)
     # Depois das precondições, porque quando as duas valem a precondição é mais acionável: ela diz
     # "outra pessoa publicou no intervalo", enquanto esta diz "o que você mandou está incompleto".
     # Antes do efeito prático, porque "não muda nada" é queixa mais fraca que "deixaria um Perfil
@@ -227,6 +257,28 @@ def _apply_declared_changes(edital, base, changes, *, vigencia=None):
     if canonical_sha256(content) == canonical_sha256(base):
         raise _no_effective_change()
     return content
+
+
+def conferir_alteracoes(edital, base, changes, *, vigencia=None, now=None):
+    """Tudo o que criar e editar recusam pelo conteúdo do ato, sem gravar nada (123, FR-3940).
+
+    **Uma porta só para os três**: a criação, a edição e "Ver o que vai mudar". A tela diz o que a
+    criação diria porque é a mesma função, e a guarda que alguém acrescentar vale nas duas. Devolve
+    o conteúdo da base e as Alterações como vão ser gravadas.
+    """
+    alteracoes = elevar_alteracoes(changes)
+    conteudo = conteudo_base(base)
+    _apply_declared_changes(edital, conteudo, alteracoes, vigencia=vigencia)
+    com_precondicao = [
+        {**alteracao, "expectedPreviousHash": precondicao}
+        for alteracao, precondicao in zip(
+            alteracoes, derive_preconditions(conteudo, alteracoes), strict=True
+        )
+    ]
+    _reject_changes_before_the_base(
+        edital, base, com_precondicao, vigencia, now=now or timezone.now()
+    )
+    return conteudo, alteracoes
 
 
 def _recusar_troca_pelo_objeto_inteiro(base, content):
@@ -972,9 +1024,9 @@ def create_retification(*, actor, edital_id, data, idempotency_key, correlation_
             created_by=actor.subject,
             created_at=now,
         )
-        alteracoes = elevar_alteracoes(data["changes"])
-        conteudo = conteudo_base(base)
-        _apply_declared_changes(edital, conteudo, alteracoes, vigencia=data.get("effectiveAt"))
+        conteudo, alteracoes = conferir_alteracoes(
+            edital, base, data["changes"], vigencia=data.get("effectiveAt"), now=now
+        )
         _replace_changes(retificacao, alteracoes, conteudo)
         record_event(
             actor=actor,
@@ -1010,9 +1062,9 @@ def edit_retification(*, actor, retificacao_id, expected_revision, data, correla
                 )
             except VersaoConsolidada.DoesNotExist as exc:
                 raise DomainError("not_found", "Recurso não encontrado.", 404) from exc
-        alteracoes = elevar_alteracoes(data["changes"])
-        conteudo = conteudo_base(base)
-        _apply_declared_changes(item.edital, conteudo, alteracoes, vigencia=data.get("effectiveAt"))
+        conteudo, alteracoes = conferir_alteracoes(
+            item.edital, base, data["changes"], vigencia=data.get("effectiveAt"), now=now
+        )
         compare_and_swap(
             Retificacao.objects,
             pk=item.pk,
@@ -1286,6 +1338,7 @@ def _assert_well_formed(content, contexto, topologia, situacoes=None):
             "blocking_findings",
             f"{contexto} possui erros impeditivos: " + "; ".join(item.message for item in errors),
             422,
+            achados=tuple(errors),
         )
 
 
@@ -1319,14 +1372,26 @@ def advertencias_do_ato(retificacao):
         return []
     momento = retificacao.effective_at or timezone.now()
     try:
-        content, _ = apply_changes(
-            _content_in_force(retificacao.edital, momento), changes, publication_id="draft"
-        )
+        vigente = _content_in_force(retificacao.edital, momento)
+        content, _ = apply_changes(vigente, changes, publication_id="draft")
     except (ValueError, KeyError, TypeError):
         # Conteúdo que nem se monta é assunto do ato, que recusa e diz por quê. Aqui a resposta é a
         # lista vazia: conselho sobre conteúdo impossível não ajuda ninguém.
         return []
-    return _advertencias_do_conteudo(retificacao, content)
+    from processo_seletivo.ocupacao.application.sequencia import avisos_da_retificacao
+
+    # Depende da ocupação, e não só do conteúdo: por isso não está em `validate_for_publication`.
+    return _advertencias_do_conteudo(retificacao, content) + [
+        ValidationFinding(
+            Severity.WARNING,
+            "convocation_sequence_already_consumed",
+            frase,
+            f"/profiles/id={perfil_id}/convocationSequence",
+        )
+        for perfil_id, frase in avisos_da_retificacao(
+            edital=retificacao.edital, antes=vigente, depois=content
+        )
+    ]
 
 
 def advertencias_do_vigente(retificacao):
@@ -1575,6 +1640,7 @@ def publish_retification(
         _assert_versao_canonica(base_publicacao, "O conteúdo-base desta Retificação")
         changes = _changes_payload(item)
         _reject_changes_without_content_precondition(changes)
+        _reject_changes_before_the_base(edital, item.base_snapshot, changes, effective_at, now=now)
         _reject_stale_changes(_content_in_force(edital, effective_at), changes)
         _assert_effective_change(edital, item, effective_at, edital.next_publication_order)
         content, _ = apply_changes(base_publicacao, changes, publication_id="pending")

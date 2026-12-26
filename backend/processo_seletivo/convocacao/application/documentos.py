@@ -429,6 +429,13 @@ class LeituraDocumental:
         )
 
     @property
+    def ha_devolvido(self):
+        """A comissão recusou um arquivo que chegou: nem tudo o que se enviou continua valendo."""
+        return any(
+            lido.estado == nomes.ITEM_PENDENTE and lido.vigente is not None for lido in self.pedidos
+        )
+
+    @property
     def a_receber(self):
         """O que se entrega no local: o que o formulário lista (217, FR-12060).
 
@@ -822,6 +829,10 @@ def apresentar(*, identidade, inscricao_id, item_id, arquivo, nome_original, cor
         except Exception:
             ArmazenamentoPrivado().delete(caminho_novo)
             raise
+        # O comprovante de que a entrega se completou, se foi este que a completou (213, FR-11720).
+        from processo_seletivo.avisos.application.recebimentos import ao_receber_documento
+
+        ao_receber_documento(vigente, apresentacao, estado_anterior=julgado, agora=agora)
         return Apresentada(apresentacao)
 
 

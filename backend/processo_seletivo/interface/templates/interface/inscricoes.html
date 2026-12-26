@@ -30,8 +30,8 @@ resposta, e não ausência de resposta.
 {% if por_perfil|length > 1 %}
 <nav class="filtros-da-mesa" aria-label="Filtrar por Perfil de Vaga">
   {% comment %}
-  O cartão troca o Perfil e preserva o resto: quem procurou "Maria" e depois recortou por Perfil
-  continua procurando Maria. "Todas" é o único que limpa, porque é o que ele significa.
+  O cartão troca o Perfil e preserva a busca: quem procurou "Maria" e depois recortou por Perfil
+  continua procurando Maria. A concorrência não vai junto, porque é do Perfil que se deixa.
   {% endcomment %}
   <a href="?{{ filtro_sem_perfil }}" {% if not perfil %}aria-current="page"{% endif %}>
     <strong>{{ total }}</strong> <span>todas</span></a>

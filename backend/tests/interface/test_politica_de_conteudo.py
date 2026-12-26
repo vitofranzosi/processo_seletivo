@@ -59,6 +59,26 @@ def test_a_politica_so_permite_a_propria_origem_e_nada_embutido():
     assert "frame-ancestors" not in diretivas
 
 
+@pytest.mark.parametrize("caminho", ["/gestao/", "/selecoes/"])
+def test_o_erro_interno_tem_pagina_propria_e_nao_toca_o_banco(client, monkeypatch, caminho):
+    """225, `FR-12701`. Sem `django_db`: qualquer consulta reprovaria o caso."""
+
+    def quebra(*args, **kwargs):
+        raise RuntimeError("segredo-da-excecao")
+
+    monkeypatch.setattr("django.core.handlers.base.BaseHandler._get_response", quebra)
+    client.raise_request_exception = False
+
+    resposta = client.get(caminho)
+
+    assert resposta.status_code == 500
+    corpo = resposta.content.decode()
+    assert "O sistema falhou ao abrir esta página" in corpo
+    assert "segredo-da-excecao" not in corpo
+    assert resposta[RECUSA] == politica.POLITICA
+    assert "<style" not in corpo
+
+
 @pytest.mark.django_db
 @pytest.mark.parametrize(
     ("caminho", "status"),

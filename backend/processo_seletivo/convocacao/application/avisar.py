@@ -37,6 +37,7 @@ COM_RESULTADO = "convocação com resultado"
 RENUNCIOU = "renúncia à vaga à espera de registro"
 VENCIDA = "prazo encerrado"
 PROCESSO_ENCERRADO = "Processo encerrado ou cancelado"
+EDITAL_CANCELADO = "Edital cancelado"
 
 
 def avisar(
@@ -161,6 +162,7 @@ def _a_avisar(convocacoes, *, referencia):
     que a pessoa leu, e calá-la deixaria valendo um prazo que caiu.
     """
     from processo_seletivo.avisos.models import DestinatarioDoAviso
+    from processo_seletivo.convocacao.application.selectors import a_que_vale
 
     anteriores = DestinatarioDoAviso.objects.filter(
         aviso__origem=avisos.CONVOCACAO, inscricao_id__in=[c.inscricao_id for c in convocacoes]
@@ -168,17 +170,17 @@ def _a_avisar(convocacoes, *, referencia):
     avisadas = {convocacao for convocacao, _, _ in anteriores}
     pela_publicacao = {inscricao for _, inscricao, dita in anteriores if dita == referencia}
     por_inscricao = {}
-    for convocacao in convocacoes:
+    for convocacao in sorted(convocacoes, key=lambda c: (c.criado_em, c.id), reverse=True):
         if convocacao.id in avisadas:
             continue
         corrige = convocacao.convocacao_anterior_id in avisadas
         if convocacao.inscricao_id in pela_publicacao and not corrige:
             continue
-        # **A que a página mostra**: a mesma ordem de `vigentes_por_inscricao`.
-        atual = por_inscricao.get(convocacao.inscricao_id)
-        if atual is None or (convocacao.criado_em, convocacao.id) > (atual.criado_em, atual.id):
-            por_inscricao[convocacao.inscricao_id] = convocacao
-    escolhidas = {c.id for c in por_inscricao.values()}
+        por_inscricao.setdefault(convocacao.inscricao_id, []).append(convocacao)
+    # **A que a página mostra**: a mesma escolha de `vigentes_por_inscricao`.
+    escolhidas = {
+        (a_que_vale(delas) if delas[1:] else delas[0]).id for delas in por_inscricao.values()
+    }
     return [c for c in convocacoes if c.id in escolhidas]
 
 
@@ -234,7 +236,7 @@ class _Contexto:
     def compor(self, convocacao):
         from processo_seletivo.convocacao.application.comunicar import link_da_convocacao
 
-        atendimento = self.unidade.canal("a comissão do certame")
+        atendimento = self.unidade.canal()
         return texto.compor(
             instituicao=self.instituicao,
             assinatura=self.unidade.rotulo,
@@ -292,6 +294,7 @@ class _Contexto:
             anterior=anterior,
             prazo_anterior=self._prazo(elo.vencimento) if mudou else None,
             ja_enviou=self.respostas[convocacao.id].enviou,
+            devolvido=self.respostas[convocacao.id].documentos.ha_devolvido,
         )
 
 
@@ -331,9 +334,8 @@ def passo_no_email(resposta, orientacao, *, conteudo, vencimento, atendimento, f
             o_que_fazer.VER_NO_EDITAL,
             ("Ela não pede envio pelo portal. Veja na sua convocação o que o Edital diz.",),
         )
-    return texto.Passo(
-        o_que_fazer.PERGUNTAR, (f"Ela não pede envio pelo portal. Fale com {atendimento}.",)
-    )
+    a_quem = f" Fale com {atendimento}." if atendimento else ""
+    return texto.Passo(o_que_fazer.PERGUNTAR, (f"Ela não pede envio pelo portal.{a_quem}",))
 
 
 def _passo_do_portal(resposta):
@@ -458,11 +460,22 @@ def motivo_para_nao_enviar(destinatario, *, agora):
     return _por_que_nao_avisar(destinatario.convocacao_id, agora=agora)
 
 
+def certame_parado(edital):
+    """O que tira do certame inteiro a razão de avisar, ou `""`: ninguém vai conferir mais nada.
+
+    **O Edital encerrado não para**: a convocação segue pela validade do processo seletivo (187).
+    """
+    from processo_seletivo.processos.domain.finalizacao import PROCESSO_FINAL
+
+    if edital.processo.status in PROCESSO_FINAL:
+        return PROCESSO_ENCERRADO
+    return EDITAL_CANCELADO if edital.status == edital.Status.CANCELADO else ""
+
+
 def _por_que_nao_avisar(convocacao_id, *, agora):
     from processo_seletivo.convocacao.application.renuncia import valida
     from processo_seletivo.convocacao.application.selectors import desfecho_de, envio_de
     from processo_seletivo.convocacao.models import Convocacao
-    from processo_seletivo.processos.domain.finalizacao import PROCESSO_FINAL
 
     convocacao = (
         Convocacao.objects.select_related("edital__processo")
@@ -475,8 +488,8 @@ def _por_que_nao_avisar(convocacao_id, *, agora):
         return COM_RESULTADO
     if valida(convocacao.inscricao_id) is not None:
         return RENUNCIOU
-    if convocacao.edital.processo.status in PROCESSO_FINAL:
-        return PROCESSO_ENCERRADO
+    if parado := certame_parado(convocacao.edital):
+        return parado
     if prazo.decorrido(
         vencimento=convocacao.vencimento, enviado_em=envio_de(convocacao), agora=agora
     ):
@@ -657,6 +670,7 @@ def _criar_o_que_faltou(convocacao, *, endereco_do_portal, **k):
 
 __all__ = [
     "avisar",
+    "certame_parado",
     "frase_da_trilha",
     "motivo_para_nao_enviar",
     "passo_no_email",

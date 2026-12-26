@@ -921,22 +921,41 @@ def janela_da_publicacao_divulgada(publicacao, *, conteudo=None, vigente=None):
     `None` quando não há janela declarada, quando ela não é computável, ou quando o Edital declarou
     que não cabe recurso: nos três casos o sistema **não inventa prazo** (`FR-771`).
     """
+    from processo_seletivo.recursos.domain.janela import janela_da_publicacao
+
+    return janela_da_publicacao(
+        publicacao,
+        _declaracao_da_publicacao(publicacao, conteudo=conteudo, vigente=vigente),
+    )
+
+
+def edital_nega_recurso(publicacao, *, conteudo=None, vigente=None):
+    """O Edital declarou que não cabe recurso contra este resultado? (225, FR-12754)
+
+    **O silêncio não é negativa.** `admite_recurso` responde `False` também para o marco que não
+    disse nada, e ali é defesa (209, D-003). Dizer ao público que não cabe afirma norma, e só a
+    resposta declarada a sustenta.
+    """
+    declaracao = _declaracao_da_publicacao(publicacao, conteudo=conteudo, vigente=vigente)
+    return isinstance(declaracao, dict) and declaracao.get("admits") is False
+
+
+def _declaracao_da_publicacao(publicacao, *, conteudo=None, vigente=None):
+    """A declaração que governa esta publicação: a citada, salvo o que a vigente concede."""
     from processo_seletivo.comissoes.domain.etapas import conteudo_vigente
     from processo_seletivo.recursos.domain.janela import (
         declaracao_aplicavel,
         declaracao_do_marco,
-        janela_da_publicacao,
     )
 
     if conteudo is None:
         conteudo = conteudo_citado(publicacao)
     if vigente is None:
         vigente = conteudo_vigente(publicacao.edital)
-    declaracao = declaracao_aplicavel(
+    return declaracao_aplicavel(
         declaracao_do_marco(conteudo, publicacao.marco_id),
         declaracao_do_marco(vigente, publicacao.marco_id),
     )
-    return janela_da_publicacao(publicacao, declaracao)
 
 
 def aguardando_decisao():

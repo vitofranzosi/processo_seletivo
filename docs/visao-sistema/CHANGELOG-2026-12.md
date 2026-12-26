@@ -1137,3 +1137,20 @@ Descrita sobre a `main` em `cdc7b181`, depois dos dois merges. O #737 tem três 
 - **As Novidades ganharam duas notas.** A do diagnóstico aparece só a quem tem a permissão.
 - **Pendente:** a revisão da dependência das capacidades, a lista de quem tem o papel em cada ambiente (a ampliação foi autorizada pelo usuário em 25/12), o ensaio em homologação e a decisão sobre o monitor seguir a mesma regra da página. Os números da Maturidade não foram recontados.
 - Rótulos e frases foram conferidos no código. As telas do produto não foram abertas nesta atualização.
+
+# Atualização de 26/12/2026 da Visão do Sistema: a força-tarefa de pendências (225)
+
+Descrita sobre a branch da 225, antes do merge. Nenhuma página nova: cada assunto foi corrigido onde já estava, com três subseções curtas para as specs 112, 212 e 213.
+
+- **Cronograma (144)** e **Retificação (123)** deixaram de ser *Previsto*. A sequência de convocação publicada se corrige por Retificação (`#retificar-a-sequencia`), e o contrato de mutabilidade foi recontado no código: 178 campos.
+- **Convocação:** a ciência do prazo no indeferimento (152), a prévia como o portal a mostra e o e-mail de que há resultado (156, `#aviso-do-desfecho`), **desligado em produção**.
+- **Quem lê o que não foi publicado (112, `#leitura-do-nao-publicado`)**, nos papéis: a permissão `rascunho:ler`, o que a comissão e o Auditor ainda sabem, três linhas novas na matriz, e a Lista, a página do Processo, os anexos, a Retificação em curso e o papel Comunicação corrigidos.
+- **Tornar sem efeito um não atendimento (212, `#revisao-do-nao-atendimento`)**: o ato, a vaga com mais pessoas do que lugar, a providência em Minhas atividades, o que a pessoa lê e qual chamada vale para o setor e a planilha (`#qual-chamada-vale`).
+- **Lembrete do prazo e comprovante de recebimento (213, `#lembrete-da-convocacao`)**: as duas tabelas de e-mails, o aviso de pendência, a mensagem da convocação corrigida e o nome público que a implantação passou a exigir em `DJANGO_ALLOWED_HOSTS`.
+- **A verificação da reserva é exigida desde o começo** (`#espera-pela-verificacao`), e a tabela dos modelos traz a versão 4 dos dois de ingresso com reserva.
+- **Segurança:** as tabelas protegidas são 99. A figura e a legenda diziam 85 e 59.
+- **Agenda da Etapa (179):** o aviso a quem avalia (`#aviso-a-quem-avalia`).
+- **Revisão, corte, comissão, Centro, portal, diagnóstico e implantação:** o que cada um passou a fazer, nas seções deles.
+- **Saíram das lacunas** as pendências resolvidas, inclusive a leitura do não publicado, o não atendimento sem conserto e a falta de lembrete ao convocado, a Retificação que invalidava a publicação das inscrições e a frase que chamava de previsto o *Quem faz o quê* (161).
+- **Pendente:** a segunda entrega da 155, em que a comissão destina à ampla a vaga reservada sem ocupante, pronta na branch `claude/225-destinacao-da-vaga` e à espera de revisão; a decisão do usuário de ligar em produção o e-mail do resultado da convocação; as duas perguntas da 111 antes de atribuir o papel Comunicação (P-1 e P-7); e as validações com pessoas. Os números da Maturidade não foram recontados.
+- Rótulos e frases foram conferidos no código. As telas do produto não foram abertas nesta atualização.
