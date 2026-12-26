@@ -7,12 +7,12 @@ Um só lugar: frente, situação, decisões tomadas por delegação e verificaç
 | A — Operação | 1 | integrada; 6.470 testes da frente; scripts e nginx sem ensaio num servidor |
 | B — Composição e Revisão | 1 | em execução |
 | C — Cronograma | 1 | integrada; 7.793 testes da frente, e a jornada a 1440 e 375 px |
-| D — Retificação | 1 | em execução |
+| D — Retificação | 1 | integrada; 15.342 testes da frente, e a tela no navegador; o ciclo até publicar, pela API |
 | E — Convocação | 1 | em execução |
 | F — Portal | 1 | integrada; 12.875 testes da frente e cinco cenários no navegador a 375 e 1280 px |
 | G — Telas da gestão | 1 | em execução |
 | H — `179`, aviso ao avaliador | 2, depois da E | à espera |
-| I — `123`, UX da Retificação | 2, depois da D | à espera |
+| I — `123`, UX da Retificação | 2 | em execução |
 | J — `155`, destinação da vaga | 2, depois da E e da G | à espera |
 | K — cenário com Requerimento | 2 | integrada; C26, percorrido no portal, na gestão e no setor |
 
@@ -28,5 +28,8 @@ Um só lugar: frente, situação, decisões tomadas por delegação e verificaç
 - **A**: limite no nginx por IP de 20 páginas por segundo e 60 envios por minuto, folgado por causa dos polos atrás de um endereço só. Falta medir em homologação.
 - **A**: a fonte do sorteio em falha vira ressalva no diagnóstico, e não e-mail.
 - **A**: o roteiro de construção não constrói mais commit anterior a esta entrega; voltar atrás continua sendo reativar a release que está no servidor.
+- **D**: a publicação das inscrições compara quem estava no ato e sob quais decisões, e não a situação do item, que muda por recurso e criaria um bloqueio novo.
+- **D**: a sequência de convocação se corrige e se retira por Retificação, mas não nasce por ela; quem não a publicou continua transcrevendo.
+- **D**: vaga já destinada fica na lista em que está; mudar a posição dela gera aviso.
 
 ## Verificação
