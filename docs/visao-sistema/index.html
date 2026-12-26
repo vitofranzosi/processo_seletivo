@@ -477,8 +477,8 @@
     <thead><tr><th>Situação</th><th>O que entra aqui</th></tr></thead>
     <tbody>
       <tr><td><span class="selo selo-impl">Implementado</span></td><td>O certame inteiro pela interface, para as famílias do piloto — ampla concorrência com cotas, sorteio, classificação por nota com barema e análise documental: composição, rito, Retificação, inscrição, avaliação, classificação, sorteio verificável, resultado, recurso, convocação com documentos e conferência, publicação de inscrições e de convocações, validade do processo seletivo (187), <a href="#comunicados-do-edital">comunicados na página do Edital</a> (192), <a href="#suspensao-das-inscricoes">suspensão e retomada das inscrições</a> (194), encerramento; Centro de Controle, Minhas atividades, gestão de acessos e de unidades, trilha.</td></tr>
-      <tr><td><span class="selo selo-parc">Parcial</span></td><td>Cadastro de reserva (o limite não é aplicado), Requerimento de Matrícula e exportação ao Registro Acadêmico (sem validação no sistema de destino), entrega à formalização, conferências nos atos irreversíveis (152), a convocação depois do envio (154), a vaga reservada sem ocupante (155, entrega mínima), a comunicação do desfecho (156: frase simples e fundamento no portal; sem aviso por e-mail), a <a href="#renuncia-a-vaga">renúncia à vaga pelo portal</a> (208, desligada em produção), consolidado da unidade, Kit de divulgação, assistente de dúvidas (interno), a verificação da autodeclaração por vídeo (166, só em desenvolvimento).</td></tr>
-      <tr><td><span class="selo selo-prev">Previsto</span></td><td>Só especificado, sem código: a passagem da vaga entre cotas (158), “Quem faz o quê neste Edital” (161), a habilitação do vídeo pela interface (169), o MVP de UX da Retificação (123), ordenar o cronograma por data e a prévia compacta (144, B e C) e o que a 112 decide sobre quem lê o que ainda não foi publicado.</td></tr>
+      <tr><td><span class="selo selo-parc">Parcial</span></td><td>Cadastro de reserva (o limite não é aplicado), Requerimento de Matrícula e exportação ao Registro Acadêmico (sem validação no sistema de destino), entrega à formalização, conferências nos atos irreversíveis (152), a convocação depois do envio (154), a vaga reservada sem ocupante (155, entrega mínima), a comunicação do desfecho (156: completa, com o aviso por e-mail desligado em produção), a <a href="#renuncia-a-vaga">renúncia à vaga pelo portal</a> (208, desligada em produção), consolidado da unidade, Kit de divulgação, assistente de dúvidas (interno), a verificação da autodeclaração por vídeo (166, só em desenvolvimento).</td></tr>
+      <tr><td><span class="selo selo-prev">Previsto</span></td><td>Só especificado, sem código: a passagem da vaga entre cotas (158), a habilitação do vídeo pela interface (169) e o que a 112 decide sobre quem lê o que ainda não foi publicado.</td></tr>
       <tr><td>Esperando pessoas</td><td>Decisões de produto e institucionais, validação com operadores e candidatos, e o que depende do Ifes — listados em <a href="#pg-evolucoes">O que ainda precisa evoluir</a>.</td></tr>
     </tbody>
   </table></div>
@@ -1534,7 +1534,8 @@ INSCRIÇÃO (candidato × Perfil × lista)
       <p class="onde">Página do Processo › <span class="rotulo-ui">Comissão</span> · <code>/gestao/processos/&lt;id&gt;/comissao</code></p>
       <p>Pode ser feito antes de publicar. <span class="rotulo-ui">Adicionar vários de uma vez</span> (um
       <code>identificador;Nome</code> por linha, “Função de todos” = Membro → <span class="rotulo-ui">Conferir a lista</span>)
-      e <span class="rotulo-ui">Adicionar membro</span> para a presidência (Função = Presidente). Há duas
+      e <span class="rotulo-ui">Adicionar membro</span> para a presidência (Função = Presidente). O identificador
+      pode ser o e-mail institucional, e a conferência diz quem já entrou no GPS. Há duas
       funções e só duas. O primeiro ato exige o Gestor; daí em diante a presidência já conduz.</p>
       <div class="decisao">
         <div class="d-decide"><b>Você está decidindo</b>Quem trabalha no certame, e quem preside.</div>
@@ -1695,7 +1696,7 @@ INSCRIÇÃO (candidato × Perfil × lista)
     <div class="rolagem"><table>
       <thead><tr><th>Decisão</th><th>Opções reais</th><th>Onde</th><th>Observações</th></tr></thead>
       <tbody>
-        <tr><td>Datas do certame</td><td>Eventos com tipo, descrição, local, início, término</td><td>Passo <em>Cronograma</em></td><td>A fase é derivada das datas. Cancelar um Evento só pela API. Ocultá-lo do PDF é pelo olho, e não o cancela (<a href="#cronograma-pdf-ordem-previa">144</a>).</td></tr>
+        <tr><td>Datas do certame</td><td>Eventos com tipo, descrição, local, início, término</td><td>Passo <em>Cronograma</em></td><td>A fase é derivada das datas. Cancelar um Evento só pela API. Ocultá-lo do PDF é pelo olho, e não o cancela (<a href="#cronograma-pdf-ordem-previa">144</a>). O tipo tem sugestões e continua sendo texto livre.</td></tr>
         <tr><td>Período de inscrições</td><td>Um Evento designado, ou “não recebe inscrições pelo sistema”</td><td>Passo <em>Inscrição</em></td><td>As inscrições abrem e fecham com o Evento. Encerrado ou cancelado impede publicar.</td></tr>
         <tr><td>Quantas inscrições por pessoa</td><td>Teto ≥ 1, ou sem teto</td><td>“Inscrições por candidato neste Edital”</td><td>Sai no documento e no portal. <span class="selo selo-impl">Implementado</span></td></tr>
         <tr><td>Documentos exigidos</td><td>Obrigatório ou facultativo; para todos, um Perfil, uma Modalidade de um Perfil, ou uma Modalidade em todos os Perfis; modelo em Anexo</td><td>Passo <em>Inscrição</em></td><td>A lista aplicável fica gravada em cada inscrição no envio. Só PDF, 10 MB. <span class="selo selo-impl">Implementado</span></td></tr>
@@ -1746,7 +1747,7 @@ INSCRIÇÃO (candidato × Perfil × lista)
     <div class="rolagem"><table>
       <thead><tr><th>Decisão</th><th>Opções reais</th><th>Onde</th><th>Observações</th></tr></thead>
       <tbody>
-        <tr><td>Quem trabalha</td><td>Membros da comissão do Processo, com função Presidente ou Membro</td><td>Comissão</td><td>Duas funções, nenhuma outra. O identificador não é verificado contra diretório.</td></tr>
+        <tr><td>Quem trabalha</td><td>Membros da comissão do Processo, com função Presidente ou Membro</td><td>Comissão</td><td>Duas funções, nenhuma outra. A conferência diz se o identificador é de quem já entrou no GPS com a conta institucional.</td></tr>
         <tr><td>Quem atua em qual Etapa</td><td>Matriz pessoas × Etapas de cada Edital publicado</td><td>Alocação por Etapa</td><td>Sem recorte por Perfil ou polo. <span class="selo selo-lacun">Lacuna</span></td></tr>
         <tr><td>Quem avalia cada inscrição</td><td>Rodízio proposto pelo sistema e confirmado · seleção manual</td><td>Distribuir</td><td>Respeita o número de avaliações por inscrição e os impedimentos.</td></tr>
         <tr><td>Conflito de interesse</td><td>Impedimento declarado (pessoa × inscrição, com motivo)</td><td>Impedimentos</td><td>Não é inferido por CPF nem sobrenome.</td></tr>
@@ -1989,7 +1990,7 @@ INSCRIÇÃO (candidato × Perfil × lista)
     </table></div>
 
     <h3>Um recurso foi deferido</h3>
-    <p>Nasce um Resultado sucessor (ou a inscrição volta para reavaliação). A ordem do recorte fica <strong>obsoleta</strong> (“resultado superado por recurso”) e, se a Etapa do recurso produziu a ordem e a pessoa estava no ato, o corte também (“participante reingressou”). Emita a ordem sucessora citando a decisão, corte de novo — o corte emitido sobre a ordem sucessora nasce em dia (061) —, e publique — no mesmo endereço público, que passa a dizer que a publicação anterior foi sucedida. Quem foi reabilitado vai ao topo da fila de convocação.</p>
+    <p>Nasce um Resultado sucessor (ou a inscrição volta para reavaliação). A ordem do recorte fica <strong>obsoleta</strong> (“resultado superado por recurso”) e, se a Etapa do recurso produziu a ordem e a pessoa estava no ato, ou se ela tinha sido eliminada antes do marco e agora entraria na ordem, o corte também (“participante reingressou”). Emita a ordem sucessora citando a decisão, corte de novo — o corte emitido sobre a ordem sucessora nasce em dia (061) —, e publique — no mesmo endereço público, que passa a dizer que a publicação anterior foi sucedida. Quem foi reabilitado vai ao topo da fila de convocação.</p>
   </section>
 
   <section id="impacto-publicar">
@@ -2705,7 +2706,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
     <p>
       Retificar, informar os candidatos, ver as inscrições, suspender, encerrar: nenhum estado os exige, e por isso nem
       <em>“O que fazer agora”</em> nem Minhas atividades os mostram. Eles moravam em “Administração e histórico”, no fim da
-      página, com o nome do instrumento. O incremento B os põe logo abaixo de <em>“O que fazer agora”</em>, na mesma coluna, num
+      página, com o nome do instrumento. O incremento B os põe na coluna da fase consultada, logo abaixo dela, num
       cartão que <strong>reparte o conjunto de ações da 104</strong> em cinco intenções, na ordem: <em>Corrigir o Edital ou
       mudar uma data</em> (por Retificação), <em>Informar os candidatos</em> (comunicado e aviso, cada um com o canal),
       <em>Ver as inscrições recebidas (N)</em>, <em>Suspender</em> ou <em>Retomar as inscrições</em>, e por último, em peso
@@ -2794,8 +2795,8 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
     <p>
       <strong>Nenhuma fase é “a atual”.</strong> Várias podem estar <em>Em curso</em> ao mesmo tempo, porque listas
       andam em ritmos diferentes. A <strong>fase consultada</strong> é a que o detalhe ao lado descreve: a do
-      <code>?fase=</code> do endereço, quando válida; senão a da ação em destaque; senão a primeira com ação da pessoa
-      (as paralelas por último); senão a primeira com algo em aberto, a primeira em curso, a última concluída ou a
+      <code>?fase=</code> do endereço, quando válida; senão a da ação em destaque; senão a da primeira ação que
+      <em>“O que fazer agora”</em> lista, para que as duas colunas falem da mesma coisa; senão a primeira com algo em aberto, a primeira em curso, a última concluída ou a
       primeira. Ela é distinta no visual e no texto (<code>aria-current</code> e <em>“fase consultada:”</em> oculto).
     </p>
     <p>
@@ -3433,7 +3434,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       <strong>A formalização e as frentes de trabalho.</strong> O C16 e o C17 estão parados no setor: três pessoas aptas com aceite, a
       definição de documentos gravada e a pessoa do setor <strong>habilitada</strong> — e, no C16, também <strong>designada</strong>; no
       C17, <em>sem</em> designação, para quem treina a presidência designar. O pacote leva só a identificação: um aceite com documento
-      exigiria conferência “conforme”, que o gerador não fabrica (D-010). Restaurar o C16 ou o C17 revoga, com motivo, as designações
+      exigiria conferência “conforme”, que o gerador não fabrica (D-010). O C26 também leva a pessoa do setor, habilitada e designada, e o pacote dele inclui o Requerimento de Matrícula. Restaurar o C16 ou o C17 revoga, com motivo, as designações
       do Edital que será cancelado. Depois, a pedido da validação V-8 do estudo de <a href="#minhas-atividades">Minhas atividades</a>,
       dois cenários subiram para a <strong>versão 2</strong>: o C12 ganhou um membro que não preside, alocado à conferência de todos os
       Perfis (ele confere e não desfecha), e o C08 ganhou o recurso da candidata 03, interposto pelo portal e admitido por uma pessoa com
@@ -3468,10 +3469,11 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
     </p>
     <ul>
       <li><strong>Autorização.</strong> Não há permissão nem papel novo, e o gerador não cria nem altera unidade, autoridade, papel de
-        condução, vínculo ou usuário — com <strong>uma exceção nomeada</strong> (revisão de 12/11, FR-6720 a FR-6729): o C16 e o C17
+        condução, vínculo ou usuário — com <strong>duas exceções nomeadas</strong>. A primeira (revisão de 12/11, FR-6720 a FR-6729): o C16, o C17 e o C26
         criam a pessoa <code>treino.formalizacao</code>, sem senha e sem identidade institucional, e lhe concedem o papel
         Formalização na unidade, pelo comando da gestão de acessos, com motivo e trilha; quem concede, <code>treino.acessos</code>, só
-        existe em memória. A equipe entra com ela pelo campo livre da página de acesso, marcando Formalização. As identidades
+        existe em memória. A equipe entra com ela pelo campo livre da página de acesso, marcando Formalização. A segunda: no C20, as duas
+        pessoas que avaliam têm conta com e-mail, sem papel nenhum, para que o <a href="#aviso-a-quem-avalia">aviso da programação</a> tenha a quem ir. As identidades
         <code>treino.</code> só são oferecidas para designar, e só contam, em Edital de um Processo de treinamento (FR-6730). Quem opera é o administrador do servidor, na linha de comando. Cada passo do cenário é praticado, pela
         equipe, com as identidades <code>treino.*</code>, que a página de acesso da demonstração oferece e não sugere como
         “quem mais exerceu o papel”.</li>
@@ -3605,7 +3607,8 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       <thead><tr><th>Padrão</th><th>O que mudou</th></tr></thead>
       <tbody>
         <tr><td>Texto na largura do conteúdo</td><td>Saíram as 52 medidas <code>--leitura</code> das folhas da gestão e os 44rem de <code>.ajuda</code> e <code>.explicacao</code>. O portal <strong>não mudou</strong>: <code>--leitura</code> continua no <code>portal.css</code> e no <code>erro.css</code>.</td></tr>
-        <tr><td>Indicadores</td><td><code>.resumo</code> em grade de partes iguais (<code>minmax(9rem,1fr)</code>); no celular, um por linha.</td></tr>
+        <tr><td>Indicadores</td><td><code>.resumo</code> em grade de partes iguais (<code>minmax(9rem,1fr)</code>); no celular, dois por linha.</td></tr>
+        <tr><td>Alto contraste do sistema</td><td>Botões, selos, o item atual do menu e a marca continuam visíveis com o alto contraste do sistema operacional ligado, na gestão e no portal.</td></tr>
         <tr><td>Campos</td><td>Texto, área de texto e seleção na largura do formulário; número e data seguem do tamanho do que recebem.</td></tr>
         <tr><td>Lista de definição</td><td>Rótulo e valor na mesma linha, sem dois-pontos gerados; a lista com desenho próprio mantém o dela.</td></tr>
         <tr><td>Componentes</td><td>Aviso, erro, sucesso e consequências com a escala; botão de altura única — 40 px o <code>.botao</code>, 32 px o <code>.acao</code>.</td></tr>
@@ -3703,7 +3706,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
           <tr><td>Alocação por Etapa</td><td><span class="rotulo-ui">Procurar</span> filtra as linhas; o envio só afeta o que está desenhado</td><td>Colunas por Perfil</td></tr>
           <tr><td>Distribuição</td><td>Cobertura (6 opções), Avaliador (identificador exato), prontidão (6 dos 7 estados); 25 por página</td><td>Perfil, polo, Modalidade; filtro de reavaliação determinada</td></tr>
           <tr><td>Minha Mesa</td><td>no total · não iniciadas · em rascunho · concluídas; paginação</td><td>Perfil</td></tr>
-          <tr><td>Inscrições do Edital</td><td><span class="rotulo-ui">Procurar</span>, Perfil, <span class="rotulo-ui">Concorrência</span> (Modalidade)</td><td>—</td></tr>
+          <tr><td>Inscrições do Edital</td><td><span class="rotulo-ui">Procurar</span>, Perfil, <span class="rotulo-ui">Concorrência</span> (Modalidade). Com um Perfil escolhido, só as Modalidades dele; trocar de Perfil limpa a concorrência</td><td>—</td></tr>
           <tr><td>Trilha da avaliação, conclusões preservadas</td><td>Inscrição (protocolo), avaliador, operação</td><td>—</td></tr>
           <tr><td>Visão Geral</td><td>Ano, situação, período, busca, <span class="rotulo-ui">Somente com atenção</span>, ordenação</td><td>Paginação, exportação</td></tr>
         </tbody>
@@ -4320,7 +4323,9 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
             </td>
             <td>
               <code>milestone_without_cut_rule</code> (um marco não corta, mas outro do Perfil corta) ·
-              <code>stage_without_result</code> (Etapa sem Resultado que nada consome)
+              <code>stage_without_result</code> (Etapa sem Resultado que nada consome; na verificação restrita, decisória e não eliminatória, diz que o indeferido continua na lista reservada) ·
+              <code>stage_without_dependent_act</code> (Etapa de cujo resultado nenhum ato depende; só na publicação) ·
+              <code>eliminatory_stage_with_zero_minimum</code> (eliminatória com nota mínima 0: ninguém é eliminado pela nota)
             </td>
           </tr>
           <tr>
@@ -4470,9 +4475,10 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
         <dd><a href="#etapas">Etapas</a> · <a href="#jornada">Inscrição do candidato</a> · <a href="#suspensao-das-inscricoes">Suspensão das inscrições</a> · <a href="#reaproveitar">Reaproveitar</a> · <a href="#painel">Painel</a> · <a href="#estados-evento">Estado do Evento</a> · <a href="#impacto">Se eu mudar…</a></dd>
         <dt>Na interface</dt>
         <dd>
-          Passo <span class="rotulo-ui">Cronograma</span>: <span class="rotulo-ui">Tipo</span>,
+          Passo <span class="rotulo-ui">Cronograma</span>: <span class="rotulo-ui">Tipo</span>, com sugestões e texto livre,
           <span class="rotulo-ui">Descrição</span>, <span class="rotulo-ui">Onde acontece</span>,
-          <span class="rotulo-ui">Início</span>, <span class="rotulo-ui">Término</span> e, em cada Evento, o olho <span class="rotulo-ui">Ocultar do PDF</span>
+          <span class="rotulo-ui">Início</span>, <span class="rotulo-ui">Término</span> e, em cada Evento, o olho <span class="rotulo-ui">Ocultar do PDF</span>;
+          no alto, a prévia e <span class="rotulo-ui">Ordenar por data de início</span>
           (<a href="#cronograma-pdf-ordem-previa">144</a>).
           Passo <span class="rotulo-ui">Inscrição</span>: <span class="rotulo-ui">Evento do Cronograma</span>,
           com a opção <span class="rotulo-ui">Este Edital não recebe inscrições pelo sistema</span>.
@@ -4482,13 +4488,13 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       </dl>
     </div>
 
-    <h3 id="cronograma-pdf-ordem-previa">Ocultar um Evento do PDF (144, incremento A), e o que ainda está previsto <span class="selo selo-parc">Parcial</span></h3>
+    <h3 id="cronograma-pdf-ordem-previa">O Cronograma na composição: ocultar do PDF, ordenar por data e a prévia (144) <span class="selo selo-impl">Implementado</span></h3>
     <p>
-      Hoje o Cronograma tem <strong>uma melhoria entregue e duas previstas</strong>. A <a href="#c-cronograma">tabela do Cronograma do PDF</a> imprimia todo Evento
+      A <a href="#c-cronograma">tabela do Cronograma do PDF</a> imprimia todo Evento
       cadastrado, e não havia como registrar uma data de que o sistema precisa, como a de uma Etapa interna, sem que ela virasse linha do ato.
-      A 144 muda isso, em três incrementos; o <strong>A</strong> foi mergeado em 10/11/2026 (#456), e o B e o C seguem só como especificação.
+      A 144 mudou isso em 10/11/2026 (#456) e, em 26/12, trouxe a ordenação por data e a prévia.
     </p>
-    <h4>Entregue: o olho <span class="selo selo-impl">Implementado</span></h4>
+    <h4>O olho</h4>
     <ul>
       <li><strong>No cartão do Evento.</strong> Um botão de olho nas ações da linha, antes das setas, com o nome <span class="rotulo-ui">Ocultar do PDF</span>. Aberto, o Evento é
         exibido (<em>“Exibido no PDF — ocultar”</em>); fechado, é oculto (<em>“Oculto do PDF — exibir”</em>). O cartão oculto ganha a marca <em>“Oculto do PDF”</em> na legenda, em texto, e fica atenuado.
@@ -4509,25 +4515,23 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       <strong>O que isso custa no banco:</strong> uma migration, <code>editais/0026</code>, com uma coluna booleana no Evento, <em>verdadeira por padrão</em>, e um degrau da versão canônica do conteúdo publicado (de 19 para 20), que acrescenta
       <code>shownInPdf</code> a cada Evento, sempre presente. Nenhuma tabela, rota, papel nem permissão nova.
     </p>
-    <h4>Ainda previsto: ordenar por data e a prévia <span class="selo selo-prev">Previsto</span></h4>
+    <h4>Ordenar por data e a prévia</h4>
     <ul>
-      <li><strong>Ordenar por data de início.</strong> Um botão <span class="rotulo-ui">Ordenar por data de início ↑</span> reorganizaria os cartões do mais cedo ao mais tarde, mantendo a ordem anterior nos empates e levando ao fim o Evento sem início válido. Não grava sozinho, e as setas continuam.</li>
-      <li><strong>Uma prévia compacta no topo</strong>, com uma linha por Evento (<em>Evento · Início · Término · PDF</em>) e o resumo <em>“3 eventos · 2 no PDF · 1 oculto”</em>, que acompanha o formulário sem consultar o servidor.
-        Não é a prévia do PDF: <span class="rotulo-ui">Visualizar Edital</span>, na Revisão, continua sendo essa.</li>
+      <li><strong><span class="rotulo-ui">Ordenar por data de início ↑</span></strong> põe os cartões do mais cedo ao mais tarde, mantém a ordem anterior nos empates e leva ao fim o Evento sem início. A tela diz
+        quantos mudaram de lugar, ou que já estavam em ordem. Não grava sozinho, e as setas continuam; mover pela seta deixou de levar o foco ao primeiro campo do cartão.</li>
+      <li><strong><span class="rotulo-ui">O Cronograma em uma olhada</span></strong>, no alto, tem uma linha por Evento (<em>Evento · Início · Término · PDF</em>) e a contagem <em>“3 eventos · 2 no PDF · 1 oculto”</em>. Acompanha
+        o que se digita, sem consultar o servidor. Não é a prévia do PDF: <span class="rotulo-ui">Visualizar Edital</span>, na Revisão, continua sendo essa.</li>
+      <li><strong>O tipo do Evento sugere</strong> os nomes usuais — <em>Inscrições</em>, <em>Resultado preliminar</em>, <em>Período de recurso</em> — e aceita qualquer outro.</li>
     </ul>
-    <div class="aviso aviso-lacuna"><span class="titulo">O que o incremento A deixa aberto</span>
-      <p>A 375 pixels o cartão não foi medido: o olho acrescenta um botão ao grupo de ações, que já quebrava linha, e a medição entra com a prévia. Na etapa Conteúdo, a seção Cronograma com todos os Eventos ocultos
-        aparece como <em>“(vazia — não sai no documento)”</em>, quando a causa certa é a ocultação; a Revisão já diz a causa, e distinguir os dois pede um estado novo no script, fora do incremento A. Os casos de navegador
-        (foco depois de ordenar, jornada inteira) são do incremento C. A verificação registra 17.923 testes passando e 3 falhas, que eram três literais de teste sem a chave nova e foram corrigidos, e depois não repetiu a suíte inteira;
-        o CI do PR rodou a completa. Dois detalhes de apresentação entraram à parte, no #457: as datas passaram a ter a largura do controle, e o Evento cabe numa linha a 1.600 pixels. As seções que listam os campos do passo (o tutorial
-        <em>Montar o cronograma</em>, a ficha acima e a tabela <em>Cronograma e inscrição</em>) passam a citar o olho agora, e o botão de ordenar e a prévia quando entrarem.</p>
+    <div class="aviso aviso-lacuna"><span class="titulo">O que a 144 deixa aberto</span>
+      <p>Na etapa Conteúdo, a seção Cronograma com todos os Eventos ocultos aparece como <em>“(vazia — não sai no documento)”</em>, quando a causa certa é a ocultação; a Revisão e a prévia já dizem a causa.</p>
     </div>
     <details class="evidencia"><summary>Onde isso mora no código</summary><div class="evidencia-corpo"><dl>
       <dt>O dado</dt><dd><code>shown_in_pdf</code> em <code>editais/models/cronograma.py</code> · <code>editais/migrations/0026_visibilidade_do_evento_no_pdf.py</code> · <code>SCHEMA_VERSION</code> em <code>shared/canonical.py</code></dd>
       <dt>O olho</dt><dd><code>_olho.html</code>, <code>_acoes_da_linha.html</code> e <code>_evento.html</code> em <code>interface/templates/interface/</code> · <code>interface/static/interface/cronograma.js</code> · <code>compor-cronograma.css</code></dd>
       <dt>O PDF</dt><dd><code>publicacoes/infrastructure/pdf.py</code> (<code>eventos_no_documento</code>, <code>numero_no_documento</code>, <code>fonte_presente</code>) · <code>apresentacao.py</code></dd>
       <dt>A Revisão e a Retificação</dt><dd><code>interface/revisao.py</code> · <code>interface/retificacao.py</code> · <code>publicacoes/domain/alteracoes.py</code></dd>
-      <dt>Especificação</dt><dd><code>specs/144-cronograma-no-pdf-ordem-e-previa/</code> (<code>verificacao.md</code> traz o incremento A)</dd>
+      <dt>Especificação</dt><dd><code>specs/144-cronograma-no-pdf-ordem-e-previa/</code> </dd>
     </dl></div></details>
 
     <h3>Cronograma herdado de outro Edital, com datas vencidas</h3>
@@ -5662,16 +5666,22 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
 
     <h3>Como se compõe uma Retificação</h3>
     <ol class="linha-tempo">
-      <li><span class="passo">1 · Retificar</span><span class="titulo">Parte-se do conteúdo vigente</span>
+      <li><span class="passo">1 · Retificar</span><span class="titulo">Parte-se da última versão publicada</span>
         <p>
           A tela mostra o Edital por seções — Identificação, Perfis de Vaga, Cronograma, Etapas de
           Avaliação, Documentos Exigidos, Anexos, Seções do texto — com o índice
           <span class="rotulo-ui">Ir para</span>. Cada seção traz
           <span class="rotulo-ui">O que não se corrige por Retificação nesta seção</span>, com a
-          razão de cada campo.
+          razão de cada campo. No alto, a tela diz de que versão se parte: a Publicação original e as Retificações
+          que ela incorpora, e desde quando vale.
+        </p>
+        <p>
+          Se já há Retificação publicada que só vale depois, um aviso diz a data, que o conteúdo da tela já a traz e que
+          mudar um campo que ela também mudou não poderá valer antes dela. A vigência anterior declarada nesse caso é
+          recusada já na criação.
         </p></li>
       <li><span class="passo">2 · Ver o que vai mudar</span><span class="titulo">Conferência, sem gravar</span>
-        <p>Tabela “Onde · Campo · Vigente hoje · Passará a ser”, os efeitos dos gestos de aplicar a todos e “O que mais este ato provoca”.</p></li>
+        <p>Primeiro, <span class="rotulo-ui">O que impede criar esta Retificação</span>, quando há: as mesmas recusas da criação, ditas antes da justificativa, com o caminho até onde cada uma se corrige. Depois, a tabela “Onde · Campo · Na versão-base · Passará a ser”, em que cada linha leva ao campo, os efeitos dos gestos de aplicar a todos e “O que mais este ato provoca”.</p></li>
       <li><span class="passo">3 · Criar Retificação</span><span class="titulo">Com justificativa e, se quiser, vigência</span>
         <p><span class="rotulo-ui">Justificativa</span> é obrigatória e fica pública. <span class="rotulo-ui">Vigência (opcional)</span>: vazio vigora na Publicação; data futura mantém o conteúdo atual até lá.</p></li>
       <li><span class="passo">4 · Rito</span><span class="titulo">Submeter → Homologar → Publicar Retificação</span>
@@ -5728,7 +5738,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
         <thead><tr><th>Coleção</th><th>Alterar campos</th><th>Acrescentar</th><th>Remover</th><th>Fazer nascer objeto ausente</th></tr></thead>
         <tbody>
           <tr><td>Edital (raiz)</td><td><span class="m m-sim">✓</span> título, descrição, teto, declaração do Requerimento, método do sorteio comum; a regra de validade, com as recusas do que já aconteceu (187)</td><td><span class="m m-nao">—</span></td><td><span class="m m-nao">—</span></td><td>regra de validade (187)</td></tr>
-          <tr><td>Perfil</td><td><span class="m m-sim">✓</span></td><td><span class="m m-sim">✓</span> sem Modalidades no mesmo ato</td><td><span class="m m-sim">✓</span></td><td>reversão de vaga</td></tr>
+          <tr><td>Perfil</td><td><span class="m m-sim">✓</span>, inclusive corrigir ou retirar a <a href="#retificar-a-sequencia">sequência de convocação</a> publicada</td><td><span class="m m-sim">✓</span> sem Modalidades no mesmo ato</td><td><span class="m m-sim">✓</span></td><td>reversão de vaga</td></tr>
           <tr><td>Modalidade de Concorrência</td><td><span class="m m-sim">✓</span> denominação, descrição, percentual, fundamento, versão, vigência</td><td><span class="m m-sim">✓</span> <span class="rotulo-ui">Acrescentar Modalidade de Concorrência</span>, com <span class="rotulo-ui">É a ampla concorrência deste Perfil</span> e <span class="rotulo-ui">Vagas imediatas da cota</span></td><td><span class="m m-sim">✓</span></td><td>—</td></tr>
           <tr><td>Linha do quadro de vagas</td><td><span class="m m-sim">✓</span></td><td><span class="m m-sim">✓</span></td><td><span class="m m-sim">✓</span></td><td>—</td></tr>
           <tr><td>Fato declarado</td><td><span class="m m-sim">✓</span> rótulo</td><td><span class="m m-nao">—</span></td><td><span class="m m-sim">✓</span></td><td>—</td></tr>
@@ -5796,14 +5806,14 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
     <h3 id="retificacao-contrato">O contrato de mutabilidade: campo a campo, com razão escrita</h3>
     <p>
       Cada campo do conteúdo publicado é classificado nominalmente numa de quatro naturezas. Hoje
-      são <strong>139 campos</strong>. Um teste-guardião falha por omissão nos dois sentidos:
+      são <strong>178 campos</strong>. Um teste-guardião falha por omissão nos dois sentidos:
       campo publicado sem classificação, e classificação sem campo.
     </p>
     <div class="numeros">
-      <div><b>85</b><span>retificáveis</span></div>
-      <div><b>26</b><span>não retificáveis, cada um com razão normativa escrita</span></div>
-      <div><b>24</b><span>estruturais (identidade)</span></div>
-      <div><b>4</b><span>derivados</span></div>
+      <div><b>113</b><span>retificáveis</span></div>
+      <div><b>34</b><span>não retificáveis, cada um com razão normativa escrita</span></div>
+      <div><b>26</b><span>estruturais (identidade)</span></div>
+      <div><b>5</b><span>derivados</span></div>
     </div>
     <div class="rolagem">
       <table>
@@ -5841,6 +5851,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       Também não se retificam, por serem estruturais: códigos do Perfil, da Modalidade, do marco e
       do fato, a ordem do Evento e da Etapa, e o vínculo Etapa–Evento. Derivados: a situação do
       Evento, o resumo do arquivo do Anexo, e o código e o título do Processo copiados no Edital.
+      Enviar o objeto inteiro pela API com um campo estrutural trocado é recusado como a troca direta.
     </p>
 
     <p class="miudo">
@@ -5853,30 +5864,29 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       Um teste varre toda lista da Retificação de um Edital com Etapa restrita e recusa valor repetido.
     </p>
 
-    <h3 id="retificacao-lacunas">O que ainda falta</h3>
-    <div class="aviso aviso-nota"><span class="titulo">Achar, conferir e voltar: o MVP de UX da Retificação (123)</span>
+    <div class="aviso aviso-nota"><span class="titulo">Achar, conferir e voltar (123)</span>
       <p>
         A auditoria de UX de 05/11 (<code>doc/auditoria-ux-retificacao-2026-11-05/</code>) mostrou que
-        a tela já retifica por diferença, e que o que falha é achar o campo, voltar a ele depois de
-        conferir e saber da recusa antes do último clique. A 123 especifica, planeja e divide em
-        tarefas o MVP M1–M4, dentro da tela atual:
+        a tela já retificava por diferença, e que o difícil era achar o campo, voltar a ele e saber da recusa
+        antes do último clique. Desde 26/12, na mesma tela:
       </p>
       <ul>
-        <li>a busca <em>Encontrar</em> acha o campo, e não só o cartão, pelo rótulo e pelo valor curto,
-          e leva o foco até ele;</li>
-        <li>a conferência marca os cartões <em>na proposta</em>, separados dos <em>alterados desde a última
-          conferência</em>, e cada linha do resumo leva ao campo;</li>
-        <li>a versão-base é dita pelo que incorpora e pela vigência, sem a coluna “Vigente hoje”, que
-          mostrava o valor de Retificação de vigência futura;</li>
-        <li>os impeditivos da criação aparecem já em <em>Ver o que vai mudar</em>, pelas mesmas regras,
-          e a criação continua conferindo.</li>
+        <li>a busca <em>Encontrar</em> acha o campo, e não só o cartão, pelo rótulo e pelo valor curto, e cada
+          resultado leva o foco até ele;</li>
+        <li>o cartão que o ato altera fica marcado <em>na proposta</em>, também ao abrir a edição, e a barra
+          soma: <em>“Na proposta: 2 cartões alterados, 1 acréscimo”</em>;</li>
+        <li>o “antes” é o da versão-base, dito com o nome dela, também no detalhe e na confirmação;</li>
+        <li>as recusas dizem o item e o campo pelo nome, e não pelo caminho interno.</li>
       </ul>
       <p>
-        Sem migration, rota, permissão ou regra nova. As decisões D-001 a D-009 aguardam o usuário, e a
-        coerência temporal do cronograma, o índice fixo e a homologação contextual ficam fora.
-        <span class="selo selo-prev">Previsto</span>
+        Nenhuma regra mudou. Num Edital de sete Perfis, chegar ao terceiro rolando ainda custa quase sete telas
+        no computador; com a busca, são duas ações. O índice fixo por Perfil espera o uso, e a coerência temporal
+        do cronograma e a homologação contextual ficaram fora.
+        <span class="selo selo-impl">Implementado</span>
       </p>
     </div>
+
+    <h3 id="retificacao-lacunas">O que ainda falta</h3>
     <div class="aviso aviso-lacuna"><span class="titulo">Lacuna: reapontar a Retificação para a versão vigente</span>
       <p>
         Desde a 103, a Retificação devolvida se corrige pela tela, no mesmo registro
@@ -5897,11 +5907,6 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
     </div>
     <div class="aviso aviso-nota"><span class="titulo">Outros limites registrados</span>
       <ul>
-        <li>
-          Um campo <em>estrutural</em> ainda pode mudar pela substituição do objeto inteiro via
-          API (o código do Perfil, por exemplo). O campo não retificável já é protegido. A decisão
-          é do usuário.
-        </li>
         <li>
           A apuração de ocupação não fica obsoleta quando uma Retificação muda a reversão. Ver
           <a href="#ocupacao">Ocupação</a>.
@@ -6278,7 +6283,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       <li><strong>A sessão acompanhada com o setor</strong> (T065 da 071).</li>
       <li><strong>A pergunta livre pela página da seleção, com o modelo real</strong> (T013 da 074): é do responsável pelo produto, porque sai para o OpenRouter e custa. As sugestões foram percorridas no navegador.</li>
       <li><strong>Os doze requisitos para abrir ao público</strong> (<code>RA-1</code> a <code>RA-12</code>, da 170), que a recusa de produção nomeia e nenhum cadastro cumpre ainda: o relatório final do piloto com os critérios de aceite, a revisão da fonte de consulta com o setor de seleção, a manifestação do encarregado de dados sobre o texto livre e a retenção, o texto da natureza não oficial das respostas, a medição da carga pública, a cláusula de exclusividade do canal de dúvidas no Edital, a revisão das fontes de cada Edital, o limite por visitante e a proteção contra uso automatizado, o texto definitivo das falhas e do painel, a correção do documento ligado, a emenda do canal de dúvidas e a retenção própria dos registros da página pública. O teto de conversas por sessão escapa a quem descarta o cookie.</li>
-      <li>A validação interna já acusa, como ponto para revisão, quando o documento que a página pública oferece como Edital completo não contém uma Retificação publicada depois dele; a correção ficou para depois.</li>
+      <li>A validação interna acusa, como ponto para revisão, quando o documento do alto da página pública não contém uma Retificação publicada depois dele. A própria página já diz o que falta nele.</li>
     </ul>
 
     <details class="evidencia"><summary>Onde isso mora no código</summary><div class="evidencia-corpo"><dl>
@@ -7648,8 +7653,12 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
           presidente (<em>“Esta comissão ainda não tem presidente. Designe a presidência antes de
           distribuir trabalho.”</em>); remover ou rebaixar a última presidência enquanto houver
           alocação (<em>“Esta comissão possui alocações ativas e ficaria sem presidente. Atribua a
-          presidência a outro membro antes.”</em>); verificar o identificador contra um diretório
-          (<em>“O identificador não é verificado pelo sistema.”</em>).</dd>
+          presidência a outro membro antes.”</em>).</dd>
+        <dt>O que o sistema confere</dt><dd>Se o identificador é de quem já entrou no GPS com a conta
+          institucional. A conferência mostra o nome da <em>Pessoa conhecida</em>, ou <strong>não</strong>. Aceita o
+          e-mail institucional e grava o identificador que o acesso confere. Quem ainda não entrou pode ser
+          incluído, com aviso: o certo é a pessoa entrar uma vez antes, porque o texto digitado fica como está e não se
+          liga depois à conta dela.</dd>
         <dt>Relaciona-se com</dt><dd><a href="#comissao-matriz">O que cada função pode</a> ·
           <a href="#papeis">Papéis</a> · <a href="#distribuicao">Distribuição</a> ·
           <a href="#recursos">Impedimento recursal</a></dd>
@@ -8051,7 +8060,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       <li><span class="passo">2</span><span class="titulo">Dentro da Etapa, <span class="rotulo-ui">Minha Mesa</span></span>
         <p>Só as inscrições <em>atribuídas a ele</em>, com filtros <span class="rotulo-ui">no total</span> · <span class="rotulo-ui">não iniciadas</span> · <span class="rotulo-ui">em rascunho</span> · <span class="rotulo-ui">concluídas</span>, e a seção <span class="rotulo-ui">Atribuições retiradas de você</span> com o motivo, quando e por quem.</p></li>
       <li><span class="passo">3</span><span class="titulo">Abre a inscrição como instrumento de trabalho</span>
-        <p>Protocolo, nome, Perfil, Modalidade, <strong>CPF mascarado</strong> e os documentos, cada um sob o requisito que atende (a lista exigida gravada no envio). Ficam de fora e-mail e telefone. O nome fica: avaliação cega está fora do escopo. Na Etapa colegiada o parecer é às cegas <em>entre os membros</em>, e não quanto ao candidato: a Mesa diz <em>“Os demais membros não veem o seu parecer, e você não vê o deles.”</em> (<a href="#deliberacao">165</a>). Cada documento aberto é registrado na trilha.</p></li>
+        <p>Protocolo, nome, Perfil, Modalidade, <strong>CPF mascarado</strong> e os documentos, cada um sob o requisito que atende (a lista exigida gravada no envio). Ficam de fora e-mail e telefone. O nome fica: avaliação cega está fora do escopo. Na Etapa colegiada o parecer é às cegas <em>entre os membros</em>, e não quanto ao candidato: a Mesa diz <em>“Os demais membros não veem o seu parecer, e você não vê o deles.”</em> (<a href="#deliberacao">165</a>). Cada documento aberto é registrado na trilha. Na Etapa pontuada, a ajuda do parecer diz que ele não defere nem indefere: quem decide é a nota.</p></li>
       <li><span class="passo">4</span><span class="titulo"><span class="rotulo-ui">Salvar sem concluir</span>, quantas vezes quiser</span>
         <p>O estado é <code>RASCUNHO</code>.</p></li>
       <li><span class="passo">5</span><span class="titulo"><span class="rotulo-ui">Concluir avaliação</span></span>
@@ -8430,7 +8439,8 @@ Se já houver Resultado
       e não só para a de autodeclaração: não cria natureza nova nem tabela.</p>
     <p>
       A inscrição enviada que uma Etapa restrita alcança, e cujo Resultado ainda não é visível, ganha no
-      acompanhamento do candidato um degrau derivado, nunca gravado:
+      acompanhamento do candidato um degrau derivado, nunca gravado. Não aparece a Etapa de que nenhum ato do GPS depende, a não ser
+      que o Edital tenha publicado o que acontece com quem falta a ela:
     </p>
     <table>
       <thead><tr><th>Degrau</th><th>Quando</th><th>O que diz</th></tr></thead>
@@ -8591,7 +8601,7 @@ Se já houver Resultado
 
     <h3>Os avisos</h3>
     <p>
-      A agenda é a quinta origem dos avisos da 066 — <em>AGENDA</em> — e usa o <strong>mesmo controle único</strong>:
+      A agenda é uma das origens dos avisos da 066 — <em>AGENDA</em> — e usa o <strong>mesmo controle único</strong>:
       <code>AVISOS_AOS_CANDIDATOS</code>, <strong>ligada por padrão em todo ambiente desde 15/11</strong> (#570). Desligada, a agenda é
       publicada do mesmo jeito e <strong>nenhum aviso é criado</strong>; ligar depois não cria aviso de ato anterior.
       É <strong>um aviso por pessoa</strong>, porque o corpo leva a banca e a sala daquela pessoa e só dela
@@ -8610,7 +8620,7 @@ Se já houver Resultado
     </ul>
 
     <h3 id="quem-avalia-na-agenda">Quem avalia: a agenda e a distribuição passam a se cruzar <span class="selo selo-parc">Parcial</span></h3>
-    <p class="miudo">Spec 179, <strong>incremento 1</strong>, mergeada em 16/11 (#583); sem migration. O incremento 2, o aviso por e-mail ao avaliador, ainda não existe.</p>
+    <p class="miudo">Spec 179: o cruzamento da agenda com a distribuição é de 16/11 (#583), e o <a href="#aviso-a-quem-avalia">aviso por e-mail a quem avalia</a>, de 26/12.</p>
     <p>
       Quem avalia cada candidato é a <strong>Atribuição</strong>; quando e onde é o horário da agenda (167). Os dois nunca se cruzavam: simulado com o código do rodízio, o caso de 43 pessoas, 6 avaliadores e 3 bancas pôs a mesma dupla
       em dois lugares ao mesmo tempo em 8 a 14 dos 15 horários. A programação de cada avaliador agora é <strong>derivada</strong> da Atribuição e do horário publicado: não há cadastro de e-mail nas bancas nem composição de banca, e nada se grava.
@@ -8620,23 +8630,36 @@ Se já houver Resultado
       <tbody>
         <tr><td>O conflito</td><td>Duas entrevistas da mesma pessoa que se sobrepõem, no mesmo Edital. Horários que só se tocam, intervalos entre atendimentos e entrevista que já acabou <strong>não</strong> contam.</td></tr>
         <tr><td>A Distribuição</td><td>O lote <strong>recusa a linha em conflito</strong>, nomeando o outro compromisso, e distribui o resto. O rodízio percorre a agenda e trata o conflito como inelegibilidade. O filtro por dia e banca atribui uma sessão num gesto, e a lista mostra o horário de cada inscrição e <em>Quem avalia</em>.</td></tr>
-        <tr><td>Remarcar e Agendar</td><td>A tela diz <em>“Avaliam esta pessoa: …”</em> e marca os horários em que alguém dela está ocupado. Se o horário escolhido cria conflito, a confirmação o <strong>anuncia antes</strong>, e o comando confere o anúncio por assinatura, sob a trava do Processo: se a distribuição mudou enquanto você remarcava, recusa e pede para conferir de novo. A Atribuição não muda, e a trilha do ato guarda quem ficou em conflito.</td></tr>
+        <tr><td>Remarcar e Agendar</td><td>A tela diz <em>“Avaliam esta pessoa: …”</em> e marca os horários em que alguém dela está ocupado. Se o horário escolhido cria conflito, a confirmação o <strong>anuncia antes</strong>, e o comando confere o anúncio por assinatura, sob a trava do Processo: se a distribuição mudou enquanto você remarcava, recusa e pede para conferir de novo. Quem fica em conflito não recebe o aviso da programação até isso se resolver. A Atribuição não muda, e a trilha do ato guarda quem ficou em conflito.</td></tr>
         <tr><td>A agenda publicada e a conferência</td><td>A agenda publicada ganha a coluna <em>Avaliam</em> e a seção <em>Quem avalia</em>; a conferência <strong>avisa</strong> do conflito, sem impedir a publicação. Nada disso chega à página pública, ao PDF do ato nem à área do candidato.</td></tr>
         <tr><td>A Mesa</td><td>Na <em>Minha Mesa</em>, a visão <span class="rotulo-ui">Programação</span> — a primeira, quando a agenda está publicada — mostra as entrevistas por dia, com candidato, banca, a <strong>sala</strong> e a situação da avaliação; <span class="rotulo-ui">Por inscrição</span> é a lista de sempre. A sala só chega ao avaliador atribuído (Q-B). Em <em>Minhas atividades</em>, a linha diz <em>“próxima entrevista 25/11 às 08:00, Banca 01”</em>.</td></tr>
       </tbody>
     </table>
+    <h4 id="aviso-a-quem-avalia">Avisar quem avalia</h4>
+    <p>
+      Com a agenda publicada, a seção <em>Quem avalia</em> tem <span class="rotulo-ui">Avisar quem avalia (N)</span>. A confirmação mostra quem recebe, quem
+      fica de fora e por quê, e o texto exato. Cada pessoa recebe <strong>um e-mail</strong> com quantas entrevistas tem, em que dias e em que bancas, e o caminho para a Mesa.
+      Ele não leva nome de candidato nem a sala. <strong>Nada sai sozinho</strong>: publicar, distribuir e remarcar não avisam ninguém.
+    </p>
+    <ul>
+      <li><strong>Depois, só quem teve mudança.</strong> O GPS compara a programação de hoje com a do último aviso. Três remarcações dão uma mensagem só, e a mudança desfeita não dá nenhuma.
+        O botão vira <span class="rotulo-ui">Avisar as mudanças (N)</span>.</li>
+      <li><strong>Ficam de fora, com o motivo na tela:</strong> quem não tem conta com e-mail, está com o acesso suspenso, saiu da Etapa ou tem entrevistas em conflito. Quem foi avisado e ficou sem
+        entrevista nenhuma não recebe outro e-mail: a tela manda falar com a pessoa. Entrevista que já aconteceu não gera aviso.</li>
+      <li><strong>O envio é o dos outros avisos</strong>, com a mesma chave <code>AVISOS_AOS_CANDIDATOS</code>. O que não saiu se reenvia ali mesmo.</li>
+    </ul>
     <p>
       A 179 <strong>revisa</strong> duas normas, com a redação anterior preservada: a FR-085 e a FR-107 da 012 (o conflito como regra sobre a linha e como inelegibilidade no rodízio) e a FR-7229 e a FR-7240 da 167 (a sala também ao avaliador atribuído, na Mesa; a remarcação diz quem avalia e quem fica em conflito).
       A varredura de vocabulário da 167, que proíbe <em>avaliador</em> nas telas da agenda, ganhou o fragmento novo na lista, e as telas dizem <em>“quem avalia”</em>. O teto de consultas da Mesa subiu de 22 para 23, por uma consulta que pergunta se a Etapa tem agenda publicada.
     </p>
-    <p class="miudo">Pendente: SC-2844, de validação humana — um avaliador acha a próxima entrevista e a sala pelo celular em menos de 30 segundos. O incremento 2 revê a FR-084 da 010 para oito situações. Registrado como achado, fora do escopo: a Etapa pontuada com mais de um avaliador não fecha resultado (<code>doc/achado-combinacao-de-notas-2026-11-16.md</code>).</p>
+    <p class="miudo">Pendente: SC-2844, de validação humana — um avaliador acha a próxima entrevista e a sala pelo celular em menos de 30 segundos. Registrado como achado, fora do escopo: a Etapa pontuada com mais de um avaliador não fecha resultado (<code>doc/achado-combinacao-de-notas-2026-11-16.md</code>).</p>
 
     <details class="evidencia"><summary>O que fica no banco, e onde isso mora no código</summary><div class="evidencia-corpo"><dl>
       <dt>Tabelas operacionais</dt><dd><code>agendamento_agendadaetapa</code>, <code>…_janeladaagenda</code>, <code>…_bancadaagenda</code> e <code>…_agendamento</code> (a montagem cria, muda e apaga; a história está na trilha e no append-only). Fora das 69.</dd>
       <dt>Append-only (3)</dt><dd><code>agendamento_atodaagenda</code> (publicação, remarcação, inclusão, cancelamento), <code>agendamento_horariopublicado</code> (o que cada ato publicou por pessoa; o novo <em>substitui</em> o anterior sem apagá-lo) e <code>agendamento_documentodoatodaagenda</code> (o PDF como saiu). A página, a área do candidato e a Ocorrência leem só o horário <em>vigente</em> do append-only, nunca o rascunho.</dd>
-      <dt>Migrations</dt><dd><code>agendamento/0001</code>, <code>agendamento/0002</code> e <code>avisos/0003_origem_agenda</code>.</dd>
+      <dt>Migrations</dt><dd><code>agendamento/0001</code>, <code>agendamento/0002</code>, <code>avisos/0003_origem_agenda</code> e, do aviso a quem avalia, <code>avisos/0010_origem_programacao</code>.</dd>
       <dt>Trilha</dt><dd><code>agenda.configuracao_salva</code>, <code>agenda.agendamento</code>, <code>agenda.preenchimento_aplicado</code>, <code>agenda.publicacao</code>, <code>agenda.remarcacao</code>, <code>agenda.inclusao</code>, <code>agenda.cancelamento</code>, <code>agenda.reenvio</code>. Nunca leva e-mail nem endereço de sala.</dd>
-      <dt>Código</dt><dd><code>agendamento/</code> (domínio, aplicação, <code>infrastructure/documento.py</code>) · <code>interface/agenda_da_etapa.py</code> · <code>interface/andamento.py</code> (<code>situacao_da_agenda</code>) · <code>portal/templates/portal/_horario_da_inscricao.html</code> · <code>specs/167-agendamento-da-etapa/</code></dd>
+      <dt>Código</dt><dd><code>agendamento/</code> (domínio, aplicação, <code>infrastructure/documento.py</code>) · <code>interface/agenda_da_etapa.py</code> · <code>avaliacoes/application/aviso_da_programacao.py</code> · <code>interface/andamento.py</code> (<code>situacao_da_agenda</code>) · <code>portal/templates/portal/_horario_da_inscricao.html</code> · <code>specs/167-agendamento-da-etapa/</code></dd>
     </dl></div></details>
     <p class="miudo">Pendentes: SC-2390 (uma comissão novata monta 43 pessoas em menos de 15 minutos) e SC-2398 (o candidato acha o horário pelo celular em menos de um minuto), ambos humanos, e a opinião do encarregado de dados sobre o nome na página pública antes da implantação. Fora de escopo: o candidato escolher o horário, a disponibilidade dos avaliadores, o calendário institucional, a videoconferência embutida, o lembrete da véspera e o aviso do cancelamento. Não verificado aqui: o e-mail em SMTP real e a largura de 375 px (há testes, que não rodei).</p>
   </section>
@@ -8991,12 +9014,12 @@ Depois das Etapas consolidadas:
           <tr><td><span class="rotulo-ui">Como a ordem deste marco é produzida</span></td><td>Pela pontuação · Por sorteio</td><td>Decide quais campos o cartão pergunta. É obrigatória para publicar.</td></tr>
           <tr><td><span class="rotulo-ui">Código</span> · <span class="rotulo-ui">Denominação</span></td><td>texto; código único no Perfil</td><td>O marco novo nasce com os dois derivados do Perfil (“Classificação final — …”), editáveis.</td></tr>
           <tr><td><span class="rotulo-ui">Etapas que entram na ordem</span></td><td>só Etapas classificatórias</td><td>Obrigatória na pontuação; opcional no sorteio. A Etapa pontuada é <em>parcela</em>, com o peso que ela mesma publica; a decisória é <em>porta</em>.</td></tr>
-          <tr><td><span class="rotulo-ui">Como as pontuações se combinam</span> · <span class="rotulo-ui">Normalização</span></td><td>Soma ponderada · Média ponderada / Nenhuma · Dividir pela soma dos pesos</td><td>Só perguntadas com duas ou mais Etapas. Com uma, a tela diz <span class="rotulo-ui">Com uma Etapa, a pontuação combinada deste marco é a dela</span>.</td></tr>
+          <tr><td><span class="rotulo-ui">Como as pontuações se combinam</span> · <span class="rotulo-ui">Normalização</span></td><td>Soma ponderada · Média ponderada / Nenhuma · Dividir pela soma dos pesos</td><td>Só perguntadas com duas ou mais Etapas, e nunca sob sorteio. Com uma, a tela diz <span class="rotulo-ui">Com uma Etapa, a pontuação combinada deste marco é a dela</span>.</td></tr>
           <tr><td><span class="rotulo-ui">Casas decimais</span> · <span class="rotulo-ui">Arredondamento</span></td><td>0 a 4 · Meio para cima · Meio para par · Truncar</td><td>Aplicado uma vez, sobre o resultado final. O marco novo já vem com 2 e meio para cima.</td></tr>
           <tr><td><span class="rotulo-ui">Cabe recurso contra o resultado deste marco?</span></td><td>Cabe recurso, com o <span class="rotulo-ui">Prazo, em dias corridos, contados da divulgação do resultado</span> · Não cabe recurso</td><td>Obrigatória, à vista no cartão e sem resposta marcada no marco novo (209). O rascunho grava sem ela; o Edital e a Retificação não publicam (ver <a href="#recurso-do-marco">a resposta do marco</a>).</td></tr>
           <tr><td><span class="rotulo-ui">Sorteio próprio deste marco</span></td><td>10 campos, ou o método comum do Edital</td><td>Só no marco por sorteio (ver <a href="#sorteio">Sorteio</a>).</td></tr>
           <tr><td><span class="rotulo-ui">Regra de corte</span></td><td>6 campos</td><td>Quem progride (ver <a href="#corte">Corte</a>). O marco único de um Perfil já nasce com um corte padrão.</td></tr>
-          <tr><td><span class="rotulo-ui">Critérios de desempate</span></td><td>lista ordenada</td><td>Ver <a href="#desempate">Desempate</a>.</td></tr>
+          <tr><td><span class="rotulo-ui">Critérios de desempate</span></td><td>lista ordenada</td><td>Só na ordem pela pontuação, e só com os fatos do próprio Perfil. Sob sorteio, o critério já declarado aparece apenas para ser retirado. Ver <a href="#desempate">Desempate</a>.</td></tr>
         </tbody>
       </table>
     </div>
@@ -9547,7 +9570,7 @@ Com “Fica por último neste critério”       Com “O critério não se apli
           <tr><td><span class="rotulo-ui">Quantos progridem</span></td><td><span class="rotulo-ui">Este marco não corta</span> · <span class="rotulo-ui">Uma quantidade fixa, publicada abaixo</span> (<code>FIXED</code>) · <span class="rotulo-ui">Quantas vagas o quadro publicar no recorte</span> (<code>FROM_VACANCY_TABLE</code>)</td><td>O alvo: um número publicado (o mesmo em cada recorte do marco) ou a quantidade da linha do <a href="#quadro-de-vagas">quadro</a> daquele recorte</td></tr>
           <tr><td><span class="rotulo-ui">Alvo</span></td><td>inteiro ≥ 0, só na quantidade fixa</td><td>O número, quando fixo. Com alvo do quadro, declarar número é recusado: o alvo tem uma fonte só</td></tr>
           <tr><td><span class="rotulo-ui">Suplentes</span></td><td>inteiro ≥ 0 (por recorte)</td><td>Quantos além do alvo entram na mesma emissão. A faixa é <strong>alvo + suplentes</strong></td></tr>
-          <tr><td><span class="rotulo-ui">Empate na última posição</span></td><td><span class="rotulo-ui">Todos os empatados progridem</span> (<code>ADMITS_SURPLUS</code>) · <span class="rotulo-ui">A faixa para no alvo</span> (<code>STRICT</code>)</td><td>O que fazer quando um empate atravessa a última posição da faixa. <strong>Sem padrão</strong>: a ausência impede publicar. Não é perguntado em marco de sorteio, onde não há empate</td></tr>
+          <tr><td><span class="rotulo-ui">Empate na última posição</span></td><td><span class="rotulo-ui">Todos os empatados progridem</span> (<code>ADMITS_SURPLUS</code>) · <span class="rotulo-ui">A faixa para no alvo</span> (<code>STRICT</code>)</td><td>O que fazer quando um empate atravessa a última posição da faixa, contados os suplentes. Em <em>A faixa para no alvo</em>, o sistema não escolhe entre os empatados e <strong>não emite o corte</strong>, até que o desempate se resolva ou uma Retificação mude a resposta. <strong>Sem padrão</strong>: a ausência impede publicar. Não é perguntado em marco de sorteio, onde não há empate</td></tr>
           <tr><td><span class="rotulo-ui">Etapa que o corte alimenta</span></td><td><span class="rotulo-ui">Não governa Etapa alguma</span> (<code>NONE</code>) ou uma Etapa</td><td>Qual Etapa só a faixa pode fazer. “Nenhuma” precisa ser afirmada — e ainda assim há faixa, e há convocação</td></tr>
           <tr><td><span class="rotulo-ui">Faixa seguinte</span></td><td><span class="rotulo-ui">Admite continuar além da faixa publicada</span> (<code>ALLOWED</code>) · <span class="rotulo-ui">Não admite: a faixa é o que foi publicado</span> (<code>NONE</code>)</td><td>Se, faltando gente, a faixa pode avançar por um novo ato</td></tr>
         </tbody>
@@ -9628,7 +9651,7 @@ Empate na posição 32 (fronteira do alvo) não interessa ao corte:
     <ul>
       <li><strong>Sucessão</strong>: com geração vigente, emitir de novo pede <span class="rotulo-ui">Motivo da sucessão</span> e substitui a geração inteira; o formulário vem no bloco recolhido <span class="rotulo-ui">Suceder este corte (exige motivo)</span>, que abre sozinho se a geração está obsoleta (126).</li>
       <li><strong>Faixa seguinte</strong>: só com <span class="rotulo-ui">Admite continuar…</span>; campos <span class="rotulo-ui">Quantos alcançar</span> e <span class="rotulo-ui">Motivo</span>, botão <span class="rotulo-ui">Emitir faixa seguinte</span>. Acrescenta, não substitui.</li>
-      <li><strong>Obsolescência</strong> (derivada): a ordem foi sucedida, a regra mudou, o quadro mudou (só no alvo do quadro) ou um participante reingressou — por recurso deferido numa Etapa que produziu a ordem, sobre quem estava no ato, com Resultado sucessor que a ordem lida ainda não cita. Desde a 061, o corte emitido sobre a ordem sucessora nasce em dia; antes, nascia obsoleto, e a geração sucessora também. A tela diz <span class="rotulo-ui">A faixa emitida está obsoleta</span>: a faixa continua valendo, mas a Etapa governada não admite trabalho novo até a geração sucessora.</li>
+      <li><strong>Obsolescência</strong> (derivada): a ordem foi sucedida, a regra mudou, o quadro mudou (só no alvo do quadro) ou um participante reingressou — por recurso deferido numa Etapa que produziu a ordem, sobre quem estava no ato, com Resultado sucessor que a ordem lida ainda não cita. Também reingressa quem tinha sido eliminado antes do marco e, reabilitado depois, entraria na ordem de agora. Desde a 061, o corte emitido sobre a ordem sucessora nasce em dia; antes, nascia obsoleto, e a geração sucessora também. A tela diz <span class="rotulo-ui">A faixa emitida está obsoleta</span>: a faixa continua valendo, mas a Etapa governada não admite trabalho novo até a geração sucessora.</li>
     </ul>
 
     <div class="aviso aviso-confunda"><span class="titulo">Não confunda</span>
@@ -9756,7 +9779,8 @@ FILA        = chamáveis
     <p>
       <span class="rotulo-ui">Ocupação de vagas</span> (<code>/gestao/editais/&lt;edital&gt;/marcos/&lt;marco&gt;/ocupacao</code>):
       <em>“Abrir esta tela <strong>não apura nada</strong>. Os números abaixo vêm de atos já emitidos, e
-      onde não há ato não há número.”</em> Por recorte, um destes estados:
+      onde não há ato não há número.”</em> A <a href="#sequencia-de-convocacao">sequência de convocação</a> abre a tela
+      quando já registrada; sem registro, o convite para transcrevê-la vem depois das listas. Por recorte, um destes estados:
     </p>
     <ul>
       <li><em>“Este Edital não publicou quadro de vagas para este recorte…”</em>, com o caminho da Retificação;</li>
@@ -9854,7 +9878,7 @@ FILA        = chamáveis
     </div>
 
     <h3 id="sequencia-de-convocacao">A vaga acrescida em Perfil com modalidades: a sequência de convocação (184) <span class="selo selo-parc">Parcial</span></h3>
-    <p class="miudo">Spec 184, mergeada em 11/12/2026 (#596, merge <code>1854b42b</code>), com os incrementos A (a sequência transcrita) e B (a sequência publicada). Fora da entrega: a Retificação da sequência publicada e o que depende da D-007.</p>
+    <p class="miudo">Spec 184, mergeada em 11/12/2026 (#596, merge <code>1854b42b</code>), com os incrementos A (a sequência transcrita) e B (a sequência publicada). A Retificação da sequência publicada é de 26/12. Fora da entrega: o que depende da D-007.</p>
     <p>
       Num Edital de cadastro de reserva com cotas, a vaga que surge depois da publicação precisa ir a uma
       lista, e escolher a lista é decidir a ordem de chamada entre modalidades. Por isso a 097 recusava o
@@ -9873,7 +9897,7 @@ FILA        = chamáveis
         <thead><tr><th>Origem</th><th>Quando</th><th>Como entra</th></tr></thead>
         <tbody>
           <tr><td><strong>Transcrita pela comissão</strong> (incremento A)</td><td>Edital já publicado sem a sequência estruturada, mas que a escreve no texto, como o 98/2026</td><td>Na <span class="rotulo-ui">Ocupação de vagas</span>, o bloco <span class="rotulo-ui">Sequência de convocação</span> diz que ela falta e oferece <span class="rotulo-ui">Transcrever a sequência do Edital</span>. A tela pede <span class="rotulo-ui">Uma posição por linha, como o Edital a escreve</span> (os códigos das Modalidades do Perfil; <code>AMPLA</code> ou <code>AC</code> para a ampla; o <em>“1ª”</em> antes do código é aceito e ignorado), <span class="rotulo-ui">Depois da última posição</span>, <span class="rotulo-ui">Item do Edital de onde a sequência vem</span> (obrigatório), a <span class="rotulo-ui">Volta à ampla que o texto declara (opcional)</span>, quando o Perfil publicado não declara a reversão, e a caixa <span class="rotulo-ui">Este Perfil já convocou alguém fora do sistema</span>. <span class="rotulo-ui">Conferir a sequência</span> mostra as posições por extenso, e <span class="rotulo-ui">Registrar a sequência de N posições</span> grava. É ato de execução, e não muda o Edital: não há Publicação, versão, documento nem aviso</td></tr>
-          <tr><td><strong>Publicada no Edital</strong> (incremento B)</td><td>Edital novo, elaborado com ela</td><td>Na etapa <span class="rotulo-ui">Perfis</span>, o cartão do Perfil tem <span class="rotulo-ui">Sequência de convocação das vagas que surgirem depois da publicação (opcional)</span>, uma posição por linha com o código da Modalidade, e <span class="rotulo-ui">Depois da última posição</span>. A Revisão a mostra por extenso; o documento a imprime fora do quadro, porque o Perfil só de reserva não imprime quadro (067): <em>“As vagas que surgirem depois da publicação deste Edital serão destinadas às listas de concorrência nesta sequência: 1ª, ampla concorrência; 2ª, …; depois da 5ª, a sequência recomeça da 1ª.”</em> Publicada, é a que a ocupação usa: o bloco diz que <em>“é a que vale, e não se transcreve outra”</em>, e não oferece transcrever nem substituir</td></tr>
+          <tr><td><strong>Publicada no Edital</strong> (incremento B)</td><td>Edital novo, elaborado com ela</td><td>Na etapa <span class="rotulo-ui">Perfis</span>, o cartão do Perfil tem <span class="rotulo-ui">Sequência de convocação das vagas que surgirem depois da publicação (opcional)</span>, uma posição por linha com o código da Modalidade, e <span class="rotulo-ui">Depois da última posição</span>. A Revisão a mostra por extenso; o documento a imprime fora do quadro, porque o Perfil só de reserva não imprime quadro (067): <em>“As vagas que surgirem depois da publicação deste Edital serão destinadas às listas de concorrência nesta sequência: 1ª, ampla concorrência; 2ª, …; depois da 5ª, a sequência recomeça da 1ª.”</em> Publicada, é a que a ocupação usa: o bloco diz que <em>“é a que vale, e não se transcreve outra”</em>, e não oferece transcrever nem substituir: corrige-se <a href="#retificar-a-sequencia">por Retificação</a></td></tr>
         </tbody>
       </table>
     </div>
@@ -9985,14 +10009,13 @@ FILA        = chamáveis
       <p>As perguntas que destravam as duas, com as alternativas e as consequências, estão no roteiro de
         homologação da spec (<code>specs/184-vaga-acrescida-com-modalidades/homologacao.md</code>). <span class="selo selo-parc">Parcial</span></p>
     </div>
-    <div class="aviso aviso-risco"><span class="titulo">A sequência publicada não se retifica</span>
+    <div class="aviso aviso-nota" id="retificar-a-sequencia"><span class="titulo">A sequência publicada se corrige e se retira por Retificação</span>
       <p>
-        A FR-8631 ficou fora da entrega. A Retificação não acrescenta, não altera e não remove a sequência
-        publicada: o contrato de mutabilidade a declara não retificável, <em>“a tela da Retificação ainda não
-        tem o campo da lista de posições, e a posição já consumida por uma vaga não pode mudar de lista”</em>.
-        Uma sequência publicada com erro não tem saída. Se uma Retificação do quadro tirar a linha que ela
-        nomeia, a Revisão da Retificação adverte, sem recusar, e a ocupação deixa de destinar vaga àquela
-        posição. O Edital publicado sem sequência continua atendido pela transcrição.
+        O Perfil que publicou a sequência a tem na tela da Retificação, com os códigos da composição. Esvaziar os dois campos
+        a retira do Edital. <strong>A vaga já destinada fica na lista em que está</strong>, e a sequência nova vale da próxima posição livre
+        em diante; mudar posição já usada, ou retirar a sequência que já destinou vaga, gera aviso, e não recusa. A Retificação do quadro que tira
+        uma linha nomeada pela sequência é recusada: as duas se corrigem no mesmo ato. A sequência
+        <strong>não nasce</strong> por Retificação: o Edital publicado sem ela continua atendido pela transcrição.
       </p>
     </div>
 
@@ -10523,7 +10546,7 @@ FILA        = chamáveis
         Faltam também o teste com três pessoas e com leitor de tela (SC-4907 e SC-4908). <span class="selo selo-lacun">Lacuna</span></p>
     </div>
     <p>
-      O método vale inteiro ou não é declarado. Um marco que sorteia sem método próprio nem comum não
+      O método vale inteiro ou não é declarado, e a recusa diz de uma vez tudo o que falta nele. Um marco que sorteia sem método próprio nem comum não
       publica (<em>“Sem o método publicado ninguém consegue conferir o sorteio contra a norma.”</em>).
       Marco com os campos em branco usa o método comum; preencher qualquer campo faz o marco
       <strong>divergir</strong>, e a divergência aparece no cartão (<span class="rotulo-ui">próprio —
@@ -11639,7 +11662,7 @@ FILA        = chamáveis
         <li><strong>A Retificação também não publica com marco sem resposta, e declara qualquer das duas.</strong> No marco publicado sem ela, o campo <span class="rotulo-ui">Cabe recurso contra o resultado deste marco</span> oferece <em>“Cabe recurso, no prazo informado”</em> e <em>“Não cabe recurso pelo sistema”</em>; até a 209, a Retificação só concedia prazo, e “não admite” era recusado. A recusa diz onde se declara ali: <em>“Declare nesta Retificação, no campo «Cabe recurso contra o resultado deste marco»…”</em>. <span class="rotulo-ui">Aplicar aos demais Perfis</span> leva a resposta da origem, e uma Retificação não apaga a resposta já publicada.</li>
         <li><strong>O conteúdo já publicado sem resposta é lido como “não cabe pelo sistema”.</strong> É o caso dos Editais publicados em homologação antes da 209: a ação de recorrer não aparece, a interposição direta é recusada, e a próxima Retificação de cada um precisa declarar a resposta, mesmo que trate de outra coisa. Nada foi migrado nem reescrito, e as peças já interpostas sem prazo continuam na fila, lidas como foram gravadas.</li>
         <li><strong>Nenhum recurso novo nasce sem prazo.</strong> A interposição contra o resultado de um marco só é aceita com prazo aberto que o sistema saiba contar, e a peça grava a abertura e o encerramento dele. Quando nenhum prazo corre ainda — o marco que admite recurso não divulgou resultado —, a recusa diz que não há prazo aberto, e não que o Edital o nega.</li>
-        <li><strong>O que o documento diz é o que o sistema faz.</strong> Com “cabe”, a seção <em>“Como recorrer?”</em> do Edital publica o prazo, as páginas públicas e a área do candidato dizem até quando, e o definitivo espera. Com “não cabe”, o Edital publica <em>“Não caberá recurso contra o resultado de …”</em>, a área do candidato não oferece a ação, e o definitivo sai sem esperar. A página pública do resultado, porém, não diz nada quando não cabe — o achado está registrado, como pergunta de produto.</li>
+        <li><strong>O que o documento diz é o que o sistema faz.</strong> Com “cabe”, a seção <em>“Como recorrer?”</em> do Edital publica o prazo, as páginas públicas e a área do candidato dizem até quando, e o definitivo espera. Com “não cabe”, o Edital publica <em>“Não caberá recurso contra o resultado de …”</em>, a área do candidato não oferece a ação, e o definitivo sai sem esperar. A página pública do resultado também diz: <em>“Não cabe recurso contra este resultado, conforme o Edital.”</em> No Edital publicado sem resposta ela não diz nada, porque o silêncio não é negativa.</li>
         <li><strong>A contagem</strong> exclui o dia do começo e inclui o do vencimento, fechando ao fim do último dia na zona institucional. <strong>Sem prorrogação</strong>: prorrogar exigiria um calendário de feriados que o Edital não publica.</li>
         <li><strong>A âncora é a primeira publicação daquele ato</strong>. Republicar o mesmo ato mudando só a natureza não abre janela nova: nada de novo foi divulgado.</li>
         <li><strong>Publicação atrasada não produz prazo vencido antes de existir</strong>: a janela abre no instante em que a publicação existe, nunca na data do cronograma.</li>
@@ -12019,7 +12042,8 @@ Em paralelo, se o Edital pede:
       Quem a faixa alcançou com Resultado eliminado aparece em <span class="rotulo-ui">Quem pode ser
       chamado para regularizar</span>, na ordem de classificação, e é chamado por
       <span class="rotulo-ui">Convocar para regularizar</span>. Convocar para regularizar não ocupa
-      vaga: quem ocupa é a regularização, quando ela é registrada.
+      vaga: quem ocupa é a regularização, quando ela é registrada. Na convocação por publicação, a conferência lembra que o prazo
+      corre da publicação e que, se o Edital o conta de outro fato, a data informada precisa respeitá-lo.
     </p>
 
     <h3>A comunicação</h3>
@@ -12040,7 +12064,7 @@ Em paralelo, se o Edital pede:
         <div><strong>Aviso complementar</strong><p>É e-mail sem efeito (066): aponta a chamada já publicada. O prazo continua correndo da publicação, e não do aviso — o rodapé o diz. Nos Perfis que convocam por mensagem individual, a chamada não oferece aviso.</p></div>
       </div>
     </div>
-    <p class="miudo">A falha de envio não apaga a convocação: ela fica com o prazo não iniciado e volta para <span class="rotulo-ui">Mensagens de convocação que ainda não saíram</span>. Uma emissão que reservou a chave e não registrou o que aconteceu fica de fora, e a tela manda conferir o histórico antes de enviar de novo.</p>
+    <p class="miudo">A falha de envio não apaga a convocação: ela fica com o prazo não iniciado e volta para <span class="rotulo-ui">Mensagens de convocação que ainda não saíram</span>. Uma emissão que reservou a chave e não registrou o que aconteceu fica de fora, e a tela manda conferir o histórico antes de enviar de novo. Depois de um reenvio, a gestão e o portal dizem também quando saiu a primeira mensagem, e o portal, que o prazo é o mesmo.</p>
 
     <h3 id="convocacao-segue-o-canal">A convocação segue o canal (125) <span class="selo selo-impl">Implementado</span></h3>
     <p>
@@ -12193,13 +12217,14 @@ Em paralelo, se o Edital pede:
 
     <h3 id="conferencia-nos-atos-irreversiveis">Prevenção nos atos irreversíveis da convocação (152) <span class="selo selo-parc">Parcial</span></h3>
     <p>
-      Os achados 04, 08 e 12 do estudo da jornada final (#472) pediam que o sistema avisasse <em>antes</em> do ato que não se desfaz, e não depois. <strong>Cinco das seis histórias entraram</strong>; a das datas, não.
+      Os achados 04, 08 e 12 do estudo da jornada final (#472) pediam que o sistema avisasse <em>antes</em> do ato que não se desfaz, e não depois. As seis histórias entraram, a segunda em 26/12.
     </p>
     <div class="rolagem">
       <table>
         <thead><tr><th>História</th><th>O que mudou</th></tr></thead>
         <tbody>
           <tr><td><strong>1</strong> · O atalho do indeferimento só onde há pendência</td><td><span class="rotulo-ui">Indeferir pelas pendências de documento</span> (botão <span class="rotulo-ui">Registrar indeferimento</span>, campo <em>“Fundamento do indeferimento”</em>), em <em>“Outras ações desta chamada”</em>, só com obrigatório conferido <em>Pendente</em> ou obrigatório <em>A apresentar</em> com o vencimento decorrido <strong>por quem apresentou algum documento da chamada</strong>; facultativo e o aproveitado da inscrição não contam. O fundamento pré-redigido cita só o que fez o atalho aparecer. Sem nada apresentado e com o prazo vencido, o passo diz <em>“O prazo venceu em … sem nenhum documento apresentado. O desfecho que descreve isso é o não atendimento à convocação.”</em> Nos dois formulários de indeferimento: <em>“Aguarda conferência: X. O indeferimento o deixa sem conferir.”</em></td></tr>
+          <tr><td><strong>2</strong> · Indeferir com o prazo em curso pede ciência</td><td>Na conferência do indeferimento, se a pessoa ainda pode enviar ou corrigir, a tela diz até quando e o que falta, e pede a marca <em>“Sei que o prazo vence em … e que a pessoa ainda pode enviar ou corrigir, e indefiro agora.”</em> Sem ela, nada é gravado, e o que foi digitado fica. Vale também para quem ainda não foi comunicado e para a convocação sem vencimento. A trilha guarda o vencimento e o que faltava</td></tr>
           <tr><td><strong>3</strong> · Conferir antes de chamar uma pessoa</td><td><span class="rotulo-ui">Conferir antes de convocar</span> em <span class="rotulo-ui">Chamar uma pessoa da fila</span> e em <span class="rotulo-ui">Chamar para regularizar</span>, na mesma página <em>“Confira antes de convocar”</em> dos titulares: <em>“Será convocada, ‹espécie›”</em> com a posição na fila, <em>“Passa à frente de (N)”</em> (exceção que vai à trilha), no regularizar <em>“Regulariza o Resultado indeferido em dd/mm/aaaa: ‹motivo›”</em>, o prazo e o complemento do fundamento. Nada é gravado até a confirmação; a recusa diz <em>“Não é possível convocar agora: …”</em>. A confirmação é a da <a href="#publicacao-das-convocacoes">159</a>. A correção segue com a prévia assinada dela</td></tr>
           <tr><td><strong>4</strong> · Conferir antes de definir até onde se chama</td><td><span class="rotulo-ui">Conferir antes de definir</span> (e, na sucessão, no bloco <em>“Suceder este corte (exige motivo)”</em>) e <span class="rotulo-ui">Conferir a faixa seguinte</span> abrem <em>“Confira antes de definir até onde se chama”</em>: a faixa que será emitida em seis números, ou <em>“A faixa seguinte alcança N pessoas”</em>, <em>“Progridem (N)”</em>, <em>“Ficam fora (N)”</em>, os avisos de espera e reingresso, <em>“O que acontece depois”</em> e <span class="rotulo-ui">Definir até onde se chama</span> ou <span class="rotulo-ui">Emitir a faixa seguinte</span>. O comando recusa se a faixa mudou entre a conferência e o clique</td></tr>
           <tr><td><strong>5</strong> · O desfecho oferece o que cabe</td><td>O seletor <em>“O que aconteceu”</em>, com <em>“Escolha o desfecho”</em> vazio, lista só as espécies que o comando aceitaria agora; a nota <em>“Ainda não cabem nesta chamada”</em> dá a razão de cada uma e <em>“Cabe a partir de dd/mm/aaaa hh:mm.”</em> quando só o relógio impede. Não atendimento, só com envio e vencimento passado; inércia, só com ocupação <em>e</em> atestado; aceite e regularização, só sem obrigatório por conferir; <strong>indeferimento sempre cabe</strong>. Não há pré-escolha, mesmo com uma opção só</td></tr>
@@ -12214,9 +12239,17 @@ Em paralelo, se o Edital pede:
       <em>“Esta chamada se encerra, e a vaga volta à fila.”</em> Do mesmo PR: <em>“Pessoa N de M”</em>, na página dos documentos, segue a ordem das chamadas;
       no Centro, renúncia, desfecho e não atendimento têm explicação própria, e não a de quem convoca; e, logo depois de definir o corte, a tela mostra um próximo passo só.
     </p>
+    <p>
+      <strong>E mostra o que a pessoa lerá, na ordem do portal</strong>: primeiro a frase simples, depois o fundamento, que lá fica recolhido.
+      Vale para o desfecho, a renúncia, a correção e o não atendimento em lote.
+    </p>
+    <p id="vermelho-da-confirmacao">
+      <strong>O vermelho do botão diz uma coisa só, em toda a gestão:</strong> o ato retira, cancela ou encerra. Aqui, é a cor do desfecho que
+      tira a vaga e do registro da renúncia. Convocar, publicar, classificar e definir o corte confirmam na cor comum, e a tela continua dizendo o que não se desfaz.
+    </p>
     <div class="aviso aviso-lacuna"><span class="titulo">O que a 152 deixa aberto</span>
-      <p>A <strong>história 2 não existe</strong>: indeferir com o prazo ainda em curso, pelo atalho ou pelo desfecho geral, <em>não</em> diz o vencimento nem pede a ciência de quem registra — só o predicado e a constante estão no código, sem uso. A inércia de quem já aceitou continua sem gesto na tela, e o clique em
-        <span class="rotulo-ui">Pedir a faixa seguinte com este déficit</span>, na ocupação, continua emitindo sem conferência. Faltam a rastreabilidade, a verificação no navegador e a linha de verificação da spec. <span class="selo selo-parc">Parcial</span></p>
+      <p>A inércia de quem já aceitou continua sem gesto na tela, e o clique em
+        <span class="rotulo-ui">Pedir a faixa seguinte com este déficit</span>, na ocupação, continua emitindo sem conferência. <span class="selo selo-parc">Parcial</span></p>
     </div>
 
     <h3 id="publicacao-das-convocacoes">Publicar as convocações no GPS, e convocar e publicar num gesto só (149, 159) <span class="selo selo-impl">Implementado</span></h3>
@@ -12887,7 +12920,7 @@ Em paralelo, se o Edital pede:
         <dt>Exemplo</dt><dd>Titular não responde até o vencimento: <span class="rotulo-ui">Não atendimento à convocação</span> → exclusão → a vaga volta a faltar → a apuração seguinte é emitida no mesmo ato → o primeiro suplente aparece na fila.</dd>
         <dt>Quando registrar</dt><dd>Quando a resposta acontece, fora do sistema. Não há prazo para registrar.</dd>
         <dt>O que posso fazer</dt><dd>Registrar um desfecho por chamada (<span class="rotulo-ui">Registrar desfecho</span> › <span class="rotulo-ui">O que aconteceu</span> › <span class="rotulo-ui">Fundamento</span>); registrar de uma vez, com conferência, o não atendimento dos vencidos que não enviaram nada.</dd>
-        <dt>O que não posso</dt><dd>Registrar dois desfechos paralelos na mesma chamada; registrar desfecho sobre convocação já sucedida; registrar não atendimento antes do vencimento, sem envio da comunicação ou de quem respondeu pelo GPS (211); aceitar sem o Requerimento que o Edital exige (211); inércia sem atestado ou sobre quem não ocupa. O seletor não vem pré-preenchido: um ato irreversível não tem resposta padrão. Ele lista só as espécies que o comando aceitaria agora, e a nota <em>“Ainda não cabem nesta chamada”</em> diz a razão de cada uma (152).</dd>
+        <dt>O que não posso</dt><dd>Registrar dois desfechos paralelos na mesma chamada; registrar desfecho sobre convocação já sucedida; indeferir quem ainda está no prazo sem declarar que sabe disso (152); registrar não atendimento antes do vencimento, sem envio da comunicação ou de quem respondeu pelo GPS (211); aceitar sem o Requerimento que o Edital exige (211); inércia sem atestado ou sobre quem não ocupa. O seletor não vem pré-preenchido: um ato irreversível não tem resposta padrão. Ele lista só as espécies que o comando aceitaria agora, e a nota <em>“Ainda não cabem nesta chamada”</em> diz a razão de cada uma (152).</dd>
         <dt>Relaciona-se com</dt><dd><a href="#ocupacao">Ocupação</a> · <a href="#resultados">Resultado sucessor</a> · <a href="#c-atestado">Atestado</a> · <a href="#matricula">Requerimento</a></dd>
         <dt>Na interface</dt><dd>Convocação › <span class="rotulo-ui">Atendimento à convocação</span> › nome da pessoa › <span class="rotulo-ui">Registrar desfecho</span></dd>
         <dt>Evidência técnica</dt><dd><code>convocacao/application/desfechar.py</code> · <code>convocacao/domain/nomes.py</code> (<code>EFEITO_POR_DESFECHO</code>, <code>DESFECHOS_POR_ESPECIE</code>)</dd>
@@ -13042,7 +13075,7 @@ Em paralelo, se o Edital pede:
           <tr><td>E quem já aceitou?</td><td>Não lê a frase que convida a desistir: ela pareceria tratar só desta convocação, e a renúncia alcança também a vaga aceita. O botão do fim da página continua. Renuncia pelo portal enquanto os dados não saíram para o setor da matrícula. Depois, a página orienta a falar com o atendimento, e só a comissão registra, com ciência de que o setor precisa ser avisado.</td></tr>
           <tr><td>E quem tem menos de 18 anos?</td><td>Não renuncia pelo portal: lê com quem falar.</td></tr>
           <tr><td>O que muda na vaga?</td><td>Com a confirmação, nada. Com o <strong>registro</strong>, a vaga dela fica livre. Ninguém sobe na fila sozinho, ninguém é convocado, e nenhuma outra pessoa perde a vaga em nenhuma lista.</td></tr>
-          <tr><td>E enquanto a comissão não registra?</td><td>A renúncia aparece na página da pessoa convocada, em <a href="#minhas-atividades">Minhas atividades</a> e no Centro. Os envios da convocação se encerram, o GPS recusa outro ato sobre aquela pessoa, e ela não entra em pacote da formalização nem em arquivo de matrícula. Encerrar o Processo com renúncia à espera avisa, e não impede.</td></tr>
+          <tr><td>E enquanto a comissão não registra?</td><td>A renúncia aparece na página da pessoa convocada, em <a href="#minhas-atividades">Minhas atividades</a> e no Centro. Os envios da convocação se encerram, o GPS recusa outro ato sobre aquela pessoa, e ela não entra em pacote da formalização nem em arquivo de matrícula. O registro fica junto do passo, em <span class="rotulo-ui">Conferir e registrar a renúncia</span>, e a conferência começa pelo que não se desfaz; registrada, a situação diz <em>Renúncia registrada</em>. Encerrar o Processo com renúncia à espera avisa, e não impede.</td></tr>
           <tr><td>O que fica guardado?</td><td>A renúncia e a decisão que a torna sem efeito são append-only. Há comprovante em PDF/A com protocolo, recibo a todos os e-mails da conta e as linhas na trilha do Edital. Publicações, apurações e ordens anteriores não mudam.</td></tr>
         </tbody>
       </table>
@@ -14157,7 +14190,7 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
       <li><span class="passo">4 · Preenchimento</span><span class="titulo">O rascunho é dele, e pode ser retomado <span class="selo selo-impl">Implementado</span></span>
         <p>O <strong>telefone</strong>, que o envio exige e que já vem preenchido para quem se inscreveu antes (<a href="#telefone-do-candidato">206</a>), e a <strong>concorrência</strong>: o Perfil sem Modalidade não pergunta nada; o que declara só cotas, com vaga na linha geral, oferece também <span class="rotulo-ui">Ampla concorrência</span> <em>sem Modalidade</em> — e ela vem marcada, porque é o que um rascunho sem escolha é. Trocar de Modalidade depois de anexar documento pede confirmação do descarte. Os <strong>fatos declarados</strong> que o Edital pedir (uma data, um inteiro) vêm na revisão e servem ao <a href="#desempate">desempate</a>. Encerrado o período, o rascunho vira <span class="rotulo-ui">Consultar inscrição</span>, e não “continuar”.</p></li>
       <li><span class="passo">5 · Documentos</span><span class="titulo">Um arquivo por requisito aplicável <span class="selo selo-impl">Implementado</span></span>
-        <p>Só PDF, com a assinatura do arquivo conferida — não basta a extensão; foto de celular é reconhecida e a recusa diz o que fazer. O limite dito na tela é o que o servidor aplica (10 MB por padrão, configurável). Quais documentos se aplicam depende do Perfil e da Modalidade, inclusive a Modalidade <em>em todos os Perfis</em> (ver <a href="#documentos-exigidos">Documentos exigidos</a>); o facultativo vem marcado <span class="rotulo-ui">(facultativo)</span>. Os arquivos nunca são servidos por endereço direto: a entrega passa por rota que confere a titularidade.</p></li>
+        <p>Só PDF, com a assinatura do arquivo conferida — não basta a extensão; foto de celular é reconhecida e a recusa diz o que fazer. O limite dito na tela é o que o servidor aplica (10 MB por padrão, configurável). Quais documentos se aplicam depende do Perfil e da Modalidade, inclusive a Modalidade <em>em todos os Perfis</em> (ver <a href="#documentos-exigidos">Documentos exigidos</a>); o facultativo vem marcado <span class="rotulo-ui">(facultativo)</span>. Os arquivos nunca são servidos por endereço direto: a entrega passa por rota que confere a titularidade e a integridade. Se o arquivo se perdeu ou não confere, a pessoa lê que ele não pôde ser aberto e com quem falar, e a falha vai à trilha.</p></li>
       <li><span class="passo">6 · Envio</span><span class="titulo">Tudo conferido de novo no servidor, e nada herdado da tela <span class="selo selo-impl">Implementado</span></span>
         <p>Período aberto e Edital recebendo (inclusive período não cancelado), versão reconhecida — se o Edital foi retificado, a pessoa lê as alterações e confirma <span class="rotulo-ui">Li as alterações e quero continuar</span> —, Perfil existente, Modalidade válida, documentos aplicáveis, obrigatórios presentes, formato e integridade dos arquivos, as duas declarações, a <strong>data de nascimento</strong> do cadastro (<a href="#data-de-nascimento">180</a>), o <strong>telefone</strong> da inscrição (<a href="#telefone-do-candidato">206</a>), o Requerimento de Matrícula quando coletado na inscrição, o <strong>teto por candidato</strong>, os fatos declarados e a unicidade. No mesmo ato é <strong>gravada a lista de documentos exigidos</strong>, com o que foi pedido, o que era facultativo e o que não se aplicava. A tela validou para não oferecer o que seria recusado — ela não é fronteira de segurança.</p></li>
       <li><span class="passo">7 · Comprovante</span><span class="titulo">Protocolo legível, PDF autenticável e e-mail <span class="selo selo-impl">Implementado</span></span>
@@ -14171,7 +14204,7 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
             <tr><td>Cancelado, a inscrição sem fato registrado (enviada, recebida, aceita, ou com passo pendente)</td><td>Passa a <em>“Edital cancelado”</em>, com <em>“O Edital foi cancelado em ‹data›.”</em> e <em>“Nada a fazer. Com o Edital cancelado, esta seleção não continua.”</em></td></tr>
             <tr><td>Cancelado, com fato (aguardando chamada, aguardando resultado definitivo, eliminado, não classificado, vaga não aceita, desfecho da convocação)</td><td>Mantém o rótulo e ganha a linha do cancelamento; saem <em>“Novas chamadas, se houver…”</em>, o canal, o cadastro reserva e <em>“pode mudar”</em>; a ação vira <em>“Nada a fazer.”</em></td></tr>
             <tr><td>Cancelado, com convocação aberta</td><td>Como antes, com prazo e ação, mais a linha do cancelamento: o sistema ainda aceita o desfecho dela, e tirar o prazo de quem foi chamado afirmaria o que nenhum ato decidiu</td></tr>
-            <tr><td>Encerrado</td><td>Muda só onde se esperava resultado — enviada, recebida, aceita, passo pendente, os dois preliminares e <em>Aguardando resultado definitivo</em>: <em>“Nada a fazer.”</em>, <em>“O Edital foi encerrado em ‹data›.”</em> e o preliminar deixa de “poder mudar”. <em>Aguardando chamada</em>, a convocação e o desfecho ficam como estavam, porque as chamadas do cadastro reserva continuam possíveis dentro da validade (187)</td></tr>
+            <tr><td>Encerrado</td><td>Muda só onde se esperava resultado — enviada, recebida, aceita, passo pendente, os dois preliminares e <em>Aguardando resultado definitivo</em>: <em>“Nada a fazer.”</em>, <em>“O Edital foi encerrado em ‹data›.”</em> e o preliminar deixa de “poder mudar”. A convocação e o desfecho ficam como estavam. <em>Aguardando chamada</em> mantém o rótulo e diz que o Edital foi encerrado e até quando ainda pode haver chamada, pela <a href="#validade">validade</a>; terminada a validade, diz que não há mais novas chamadas</td></tr>
             <tr><td>Desfecho só do Processo</td><td>Nada muda: é a mesma regra do recebimento e do Cronograma, em que só o desfecho do <em>próprio</em> Edital conta</td></tr>
           </tbody>
         </table></div>
@@ -14201,11 +14234,11 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
         <thead><tr><th>Bloco</th><th>O que diz</th><th>Selo</th></tr></thead>
         <tbody>
           <tr><td>Volta</td><td><em>“← Voltar aos resultados”</em> quando se chegou por uma consulta da vitrine; senão, <em>“← Todas as seleções”</em> (072)</td><td><span class="selo selo-impl">Implementado</span></td></tr>
-          <tr><td>Cabeçalho</td><td>O título do Edital, e o Processo logo abaixo — nesta linha a unidade ainda sai como <em>“Unidade: CEFOR”</em>, a chave interna, e não a sigla que a vitrine passou a usar</td><td><span class="selo selo-impl">Implementado</span></td></tr>
+          <tr><td>Cabeçalho</td><td>O título do Edital, e o Processo logo abaixo, com a sigla da unidade como foi publicada, a mesma do cartão da vitrine</td><td><span class="selo selo-impl">Implementado</span></td></tr>
           <tr><td>O que esta seleção oferece</td><td>Logo no cabeçalho (072): cada Perfil com a quantidade, cada um com link para o próprio cartão na seção Vagas (no máximo cinco, depois <em>“e mais N”</em>), e o botão <span class="rotulo-ui">Ver vagas e inscrever-se</span> — ou <span class="rotulo-ui">Ver vagas</span>, quando não recebe inscrição. A vaga indicada no endereço aparece destacada</td><td><span class="selo selo-impl">Implementado</span></td></tr>
           <tr><td>Situação</td><td>A etiqueta no alto é a da vitrine — <em>“Aberta”</em>, <em>“Em breve”</em>, <em>“Em andamento”</em> (inscrições fechadas, sem desfecho), <em>“Edital encerrado”</em>, <em>“Período cancelado”</em>, <em>“Consulta”</em>. Na frase, o desfecho vence o período: <em>“Edital cancelado em …”</em>, <em>“Processo seletivo encerrado em …”</em>; senão, o período — <em>“Faltam N dias.”</em>, <em>“Último dia.”</em>, <em>“Inscrições encerradas em …”</em>, <em>“Período de inscrições cancelado. Não recebe inscrições.”</em>. O motivo do ato de encerramento não é exibido</td><td><span class="selo selo-impl">Implementado</span></td></tr>
           <tr><td>Validade do processo seletivo</td><td>Só quando o Edital estrutura a validade (187): uma linha logo depois do período — <em>“Validade: 2 anos a partir da publicação da homologação do resultado final”</em> antes do início, <em>“Validade: até dd/mm/aaaa”</em> (com <em>“(prorrogada em dd/mm/aaaa)”</em>, se houver) ou <em>“Validade encerrada em dd/mm/aaaa”</em>. É por ela que <em>“Edital encerrado”</em> não aparece sozinho quando a reserva ainda vale. <a href="#validade-telas">Mais</a></td><td><span class="selo selo-impl">Implementado</span></td></tr>
-          <tr><td>Agora e próximo</td><td><em>“Acontecendo agora, até …: {Evento}”</em> e <em>“Próximo, em …: {Evento}”</em>, pela mesma régua que a gestão usa; Evento cancelado é dito cancelado. Sem Evento, nada é dito; nem com o Edital cancelado ou encerrado, que fala pelo Cronograma (#612)</td><td><span class="selo selo-impl">Implementado</span></td></tr>
+          <tr><td>Agora e próximo</td><td><em>“Acontecendo agora, até …: {Evento}”</em> e <em>“Próximo, em …: {Evento}”</em>, pela mesma régua que a gestão usa; Evento cancelado é dito cancelado. Sem Evento, nada é dito; nem com o Edital cancelado ou encerrado, que fala pelo Cronograma (#612). O Evento que ainda aguarda publicação não é dito como em curso</td><td><span class="selo selo-impl">Implementado</span></td></tr>
           <tr><td>Inscrições</td><td>Só com publicação vigente, antes de <em>Resultados divulgados</em> (148): o ato vigente — relação de recebidas, resultado preliminar ou homologação —, <em>“recurso até …”</em> enquanto o prazo está aberto e <em>“Publicações anteriores (N)”</em>. Cada ato tem página e PDF em endereço estável (<code>/selecoes/inscricoes-publicadas/&lt;id&gt;/</code>), só com protocolo e nome de quem consta; quem foi indeferido é só contado</td><td><span class="selo selo-impl">Implementado</span></td></tr>
           <tr><td>Resultados divulgados</td><td>Por Perfil, depois por etapa, depois por lista (062). Os Perfis na ordem da seção Vagas, com o nome vigente; o que saiu por Retificação vai para o fim, com o nome publicado. As etapas na ordem do certame. Em cada etapa, a ampla primeiro e as cotas na ordem das Modalidades; o <strong>texto do link é o nome da lista</strong>, com <em>“{natureza} · publicado em …”</em> e <em>“recurso até …”</em> enquanto o prazo corre. Um só <span class="rotulo-ui">Publicações anteriores (N)</span> por etapa, cada item com a lista e <em>“sucedido”</em>. Abaixo, <em>“Participou deste processo seletivo?”</em>: <span class="rotulo-ui">Entrar para ver minha situação</span>, <span class="rotulo-ui">Ver minha situação</span> ou <span class="rotulo-ui">Ver minhas inscrições</span>, conforme quem lê; sem inscrição enviada, o convite não aparece</td><td><span class="selo selo-impl">Implementado</span></td></tr>
           <tr><td>Vagas</td><td>Por Perfil: vagas imediatas (ou <em>“Cadastro reserva”</em> quando é o que há), requisitos, atribuições, carga horária, remuneração, as Modalidades de concorrência pelo nome, e <em>“N documento(s) obrigatório(s) na inscrição”</em> — só os obrigatórios pedidos a todos do Perfil; o facultativo leva <em>“(facultativo)”</em> — com <em>“Se concorrer em {Modalidade}, também: …”</em>. Quando o Requerimento de Matrícula é pedido na inscrição, a seção o diz antes do primeiro Perfil (072). Quando a vaga tem relação de habilitados vigente, o cartão traz <strong>o sorteio dela</strong> (<a href="#sorteio-no-cartao-da-vaga">145</a>). <strong>Não há quantidade de vagas por Modalidade</strong></td><td><span class="selo selo-parc">Parcial</span></td></tr>
@@ -14214,8 +14247,8 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
           <tr><td>Convocações</td><td>Só com publicação (149): as três mais recentes à vista, <em>“Publicações anteriores (N)”</em> e a orientação <em>“Foi convocado? As providências … estão em Minhas inscrições.”</em> A página de cada ato (<code>/selecoes/convocacoes/&lt;id&gt;/</code>, sem login) traz <em>“Está nesta relação?”</em>, o prazo, o resumo SHA-256 e o PDF, com nome, protocolo, vaga, lista e vencimento — e nada além</td><td><span class="selo selo-impl">Implementado</span></td></tr>
           <tr><td>Agendas</td><td>Só com agenda publicada de uma Etapa (167): <em>“Agenda: {Etapa}”</em> — ou <em>“Convocação para verificação: {Etapa}”</em>, na Etapa com publicação própria (185) —, com o período e a data da publicação, que levam à página da agenda, com a busca <em>Encontre o seu horário</em> e os PDF de cada ato. Na Etapa restrita por Modalidade, só o número da inscrição. O endereço da sala nunca aparece. <a href="#agenda-da-etapa">Mais</a></td><td><span class="selo selo-impl">Implementado</span></td></tr>
           <tr><td>Resultados das etapas de verificação</td><td>Só com publicação própria de uma Etapa (185): um link por Etapa, <em>“Preliminar — {Etapa}”</em> ou <em>“Definitiva — {Etapa}”</em>, para o ato vigente, com o prazo de recurso, a lista por protocolo, o documento oficial e o histórico da Etapa. <a href="#resultado-da-etapa">Mais</a></td><td><span class="selo selo-impl">Implementado</span></td></tr>
-          <tr><td>Cronograma</td><td>Os Eventos com a fase de cada um. <strong>Com o Edital cancelado ou encerrado</strong>, o que estava em curso ou por vir perde a marca de fase e a data publicada continua à vista, sob uma frase que diz o desfecho: <em>“Edital cancelado em dd/mm/aaaa. As datas abaixo são as publicadas; o que estava em curso ou por vir não se realiza.”</em> ou <em>“Edital encerrado em dd/mm/aaaa. As datas abaixo são as publicadas.”</em> (#612). <a href="#estados-evento">Como</a></td><td><span class="selo selo-impl">Implementado</span></td></tr>
-          <tr><td>Edital e documentos</td><td>O documento oficial, anexos e, se houve Retificação, <em>“Este Edital foi retificado…”</em> com o que mudou em linguagem de domínio. Desde a 187, cada <em>“Prorrogação da validade nº N — até dd/mm/aaaa”</em>, com a data e o PDF do ato; a seção aparece também quando só há prorrogação</td><td><span class="selo selo-impl">Implementado</span></td></tr>
+          <tr><td>Cronograma</td><td>Os Eventos com a fase de cada um. O Evento de uma <a href="#resultado-da-etapa">publicação própria da Etapa</a> cuja data chegou sem o ato diz <em>“Aguardando publicação”</em>; nos demais, a fase vem só das datas. <strong>Com o Edital cancelado ou encerrado</strong>, o que estava em curso ou por vir perde a marca de fase e a data publicada continua à vista, sob uma frase que diz o desfecho: <em>“Edital cancelado em dd/mm/aaaa. As datas abaixo são as publicadas; o que estava em curso ou por vir não se realiza.”</em> ou <em>“Edital encerrado em dd/mm/aaaa. As datas abaixo são as publicadas.”</em> (#612). <a href="#estados-evento">Como</a></td><td><span class="selo selo-impl">Implementado</span></td></tr>
+          <tr><td>Edital e documentos</td><td>O documento oficial, anexos e, se houve Retificação, <em>“Este Edital foi retificado…”</em> com o que mudou em linguagem de domínio. O PDF do alto só se chama <em>completo</em> quando contém todas as Retificações em vigor; senão, a página diz o que ele contém e leva às que faltam. Desde a 187, cada <em>“Prorrogação da validade nº N — até dd/mm/aaaa”</em>, com a data e o PDF do ato; a seção aparece também quando só há prorrogação</td><td><span class="selo selo-impl">Implementado</span></td></tr>
         </tbody>
       </table>
     </div>
@@ -14344,7 +14377,7 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
 
     <h3 id="desfecho-comunicado">O desfecho comunicado ao candidato (156) <span class="selo selo-parc">Parcial</span></h3>
     <p>
-      Três das oito histórias entraram (13/11, PRs 525, 529 e 533). <strong>O desfecho em duas camadas</strong>: o
+      As telas são de novembro e de 23/12; o e-mail é de 26/12 e <strong>está desligado em produção</strong>. <strong>O desfecho em duas camadas</strong>: o
       acompanhamento e a convocação dizem uma frase simples por espécie — <em>“A comissão registrou o resultado da sua
       convocação em ‹data›. Este registro não é matrícula, bolsa nem contrato.”</em>, ou, no não atendimento, que o prazo
       terminou sem que a convocação fosse atendida —, e o fundamento gravado no ato fica logo abaixo, palavra por palavra,
@@ -14356,10 +14389,18 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
     </p>
     <p>
       O próximo passo, com a seção aplicável do Edital publicado, e o contato entraram com a <a href="#pagina-da-convocacao">214</a>.
-      Continua só especificado o aviso do desfecho por e-mail, atrás de chave própria — hoje o desfecho não gera mensagem nenhuma. A desistência
-      pelo portal passou à <a href="#renuncia-a-vaga">208</a>. Ver
-      <a href="https://github.com/vitofranzosi/processo_seletivo/blob/main/specs/156-comunicacao-do-desfecho/tasks.md">as tarefas da 156</a>
-      (18 de 54 feitas). <span class="selo selo-parc">Parcial</span>
+      Sem canal de atendimento cadastrado, nenhuma tela ou mensagem manda falar com a comissão. A desistência
+      pelo portal passou à <a href="#renuncia-a-vaga">208</a>.
+    </p>
+    <p id="aviso-do-desfecho">
+      <strong>O aviso de que há resultado, por e-mail.</strong> Quem registra o desfecho, um a um ou em lote, pode marcar
+      <span class="rotulo-ui">Avisar a pessoa por e-mail</span>, que vem desmarcado. A mensagem diz só que há resultado registrado, <strong>sem dizer qual</strong>,
+      e leva à área do candidato. Não sai se o resultado for substituído ou a convocação corrigida antes do envio, e a página da pessoa, na gestão, diz <em>solicitado</em>
+      até o servidor de correio aceitar. O registro da renúncia não oferece a opção: a pessoa já recebeu o recibo.
+      A chave é própria, <code>AVISOS_DE_DESFECHO</code>, ligada em desenvolvimento e <strong>desligada em produção</strong> até a validação institucional
+      (<a href="https://github.com/vitofranzosi/processo_seletivo/blob/main/specs/156-comunicacao-do-desfecho/spec.md">PI-1 a PI-6 da 156</a>); só vale com
+      <code>AVISOS_AOS_CANDIDATOS</code> também ligada. Desligada, a opção não aparece, e o resultado continua no portal.
+      <span class="selo selo-parc">Parcial</span>
     </p>
 
     <h3 id="pagina-da-convocacao">A página da convocação diz o que fazer em toda situação (214) <span class="selo selo-parc">Parcial</span></h3>
@@ -14710,7 +14751,7 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
           <li>O parecer de quem o avaliou, só o dele, no resultado desfavorável, enquanto cabe contestar.</li>
           <li>A própria posição em cada lista do resultado divulgado (<em>“Nº lugar”</em> ou <em>“Sem posição nesta lista”</em>) e a lista pública, com o prazo de recurso.</li>
           <li>Os documentos que enviou, o que era facultativo, o comprovante e o código de verificação.</li>
-          <li>A própria convocação — espécie, fundamento, vencimento, <em>“Comunicação enviada em”</em> e, depois, <em>“Resultado registrado: {Vaga aceita…}”</em>, a frase simples do desfecho e o fundamento recolhido (156); o prazo num formato só, <em>“O prazo ainda não começou a correr: ele conta a partir do envio da comunicação.”</em> e, vencido, <em>“O fim do prazo não decide nada sozinho: quem registra o resultado é a comissão.”</em>; com documentos, o que falta, o que está com a comissão e o motivo de cada pendência, sem o nome de quem conferiu (<a href="#convocado-no-portal">118</a>) — por <span class="rotulo-ui">Ver convocação</span>.</li>
+          <li>A própria convocação — espécie, fundamento, vencimento, <em>“Comunicação enviada em”</em>, com a data da primeira mensagem se houve reenvio, e, depois, <em>“Resultado registrado: {Vaga aceita…}”</em>, a frase simples do desfecho e o fundamento recolhido (156); o prazo num formato só, <em>“O prazo ainda não começou a correr: ele conta a partir do envio da comunicação.”</em> e, vencido, <em>“O fim do prazo não decide nada sozinho: quem registra o resultado é a comissão.”</em>; com documentos, o que falta, o que está com a comissão e o motivo de cada pendência, sem o nome de quem conferiu (<a href="#convocado-no-portal">118</a>) — por <span class="rotulo-ui">Ver convocação</span>.</li>
           <li>O próprio requerimento, enviado e anterior.</li>
           <li><strong>Não vê:</strong> “titular”, “suplente”, “classificado”, “aprovado”, “dentro das vagas”, “lista de espera”, a posição na fila de chamada, os números da ocupação, o atestado de fato externo, parecer ou nota de terceiros.</li>
         </ul>
@@ -14767,9 +14808,11 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
           <tr><td>Retomada das inscrições (194)</td><td><em>“Inscrições retomadas — Edital NN/AAAA”</em></td><td>Quem tem rascunho no Edital</td><td>Até quando as inscrições voltam a ser recebidas, que o rascunho está guardado, e o endereço da página da seleção, onde está o documento</td></tr>
           <tr><td>Convocação, quando o Edital comunica por mensagem individual</td><td><em>“Convocação — Edital N/AAAA”</em></td><td>O e-mail principal (ou o da Inscrição)</td><td>O Edital, o prazo e o atendimento, e o endereço de <span class="rotulo-ui">Minhas inscrições</span>. Sem CPF, sem posição, sem link que autentica. Ver <a href="#convocacao">Convocação</a></td></tr>
           <tr><td>Aviso da convocação publicada (214)</td><td><em>“Ifes · Convocação no ‹Edital›: prazo até ‹data›”</em> / <em>“Ifes · Convocação corrigida no ‹Edital›: …”</em></td><td>Cada pessoa convocada pela publicação, ou pelo registro da publicação externa</td><td>O próximo passo, o prazo e o link da convocação. Sem nome, CPF, protocolo, modalidade, lista, posição, nome de documento nem motivo da correção; diz que não substitui a convocação. Ver <a href="#aviso-da-convocacao">o aviso da convocação</a></td></tr>
+          <tr><td>Aviso de que há resultado da convocação (156), <strong>desligado em produção</strong></td><td><em>“Ifes · Edital NN/AAAA: há resultado registrado na sua convocação”</em></td><td>A pessoa convocada, só quando quem registra o desfecho o pede</td><td>Que há resultado, e o link para vê-lo. Sem dizer qual, sem nome, CPF, protocolo, modalidade, posição nem fundamento. Ver <a href="#aviso-do-desfecho">o aviso do desfecho</a></td></tr>
           <tr><td>Aviso complementar, quando alguém da seleção o envia</td><td>O do modelo; os três iniciais usam o neutro <em>“Processo Seletivo Ifes — Nova publicação disponível”</em></td><td>O e-mail principal (ou o da Inscrição)</td><td>O texto do modelo, com variáveis controladas, e um rodapé fixo que aponta a publicação oficial e diz que o aviso não a substitui. Sem posição, sem resultado individual, sem a situação de ninguém: orienta a consulta na área do candidato. Ver <a href="#resultados">Resultados</a></td></tr>
           <tr><td>Aviso de pendência documental, quando a comissão o aciona na condução da convocação</td><td><em>“Ifes · Edital N/AAAA: há documento da sua convocação para revisar”</em></td><td>O e-mail principal (ou o da Inscrição) de quem tem item pendente</td><td>O nome publicado de cada documento pendente — o de modalidade, como <em>“um documento da sua modalidade de concorrência”</em> —, o vencimento e o link da convocação. Sem o motivo da pendência, sem nome, sem CPF; o rodapé diz que não é a convocação e não altera o prazo. Ver <a href="#aviso-de-pendencia">o aviso de pendência</a></td></tr>
           <tr><td>Aviso do horário, quando a comissão publica, remarca ou inclui na agenda da Etapa</td><td><em>“Seu horário: {Etapa} — {Edital}”</em> / <em>“Seu horário mudou: {Etapa} — {Edital}”</em></td><td>O e-mail principal (ou o da Inscrição) de cada pessoa afetada, um aviso para cada uma</td><td>O dia, o horário e a duração, a banca, a sala virtual ou o local e as orientações — da própria pessoa. Sem CPF e sem motivo; o rodapé diz que o que vale é a agenda publicada. O cancelamento não avisa. Ver <a href="#agenda-da-etapa">a agenda da Etapa</a></td></tr>
+          <tr><td>Aviso da programação, quando a comissão avisa quem avalia</td><td><em>“Sua programação de entrevistas: {Etapa} — {Edital}”</em> / <em>“Sua programação de entrevistas mudou: …”</em></td><td>Quem avalia na Etapa, e não o candidato</td><td>Quantas entrevistas, os dias, as bancas e o link da Mesa. Sem dado de candidato nem a sala. Ver <a href="#aviso-a-quem-avalia">Avisar quem avalia</a></td></tr>
           <tr><td>Abertura ou atualização de um caso de CPF coincidente</td><td><em>“Acompanhamento da sua inscrição”</em></td><td>Cada e-mail vinculado às inscrições alcançadas</td><td>Informa que há uma atualização e orienta a entrar normalmente na Área do Candidato. Sem CPF, sem nome ou quantidade de outras identidades, sem conclusão e sem link que autentica</td></tr>
           <tr><td>Decisão institucional sobre CPF coincidente</td><td><em>“Decisão sobre sua inscrição”</em></td><td>Cada e-mail vinculado às inscrições alcançadas</td><td>Orienta a consultar somente o efeito aplicável à própria inscrição na Área do Candidato e, para discordar, o atendimento informado no Edital — sem prazo de revisão desde a 193. Não revela o efeito ou os dados de outra pessoa</td></tr>
           <tr><td>Revisão da decisão sobre CPF coincidente</td><td><em>“Revisão da sua inscrição”</em></td><td>Cada e-mail vinculado às inscrições alcançadas</td><td>Informa que a revisão foi analisada e remete à Área do Candidato, que permanece a fonte da situação individual. Sem dados das demais identidades</td></tr>
@@ -14777,7 +14820,7 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
       </table>
     </div>
     <div class="aviso aviso-chave" id="aviso-ligado-por-padrao"><span class="titulo">Os avisos vêm ligados por padrão, desde 15/11</span>
-      <p>Por decisão do usuário, registrada em <code>doc/decisao-avisos-ligados-por-padrao-2026-11-15.md</code> (#570), <code>AVISOS_AOS_CANDIDATOS</code> passou a valer <strong>ligada em todo ambiente, a produção inclusive</strong>. O motivo: com ela desligada, a agenda da Etapa era publicada e ninguém era avisado do horário, e o candidato perdia a Etapa por não ter visto a publicação. A chave é <strong>uma só</strong> para todas as origens — resultado, chamada, pendência, agenda, passo e coincidência de CPF. <strong>Continua valendo:</strong> a confirmação não envia, quem envia é <code>manage.py despachar_avisos</code>; a produção recusa subir sem um correio que entregue; o aviso antigo não dispara ao ligar, porque a janela de despacho (24 horas) expira o mais velho; e o limite por minuto precisa caber no da conta de correio. <strong>Mudou:</strong> a validação de LGPD com o encarregado de dados e a de SPF/DKIM deixaram de ser <em>condição</em> para ligar e ficam como <em>recomendação</em>. Um ambiente sem correio pronto desliga com <code>AVISOS_AOS_CANDIDATOS=false</code>.</p>
+      <p>Por decisão do usuário, registrada em <code>doc/decisao-avisos-ligados-por-padrao-2026-11-15.md</code> (#570), <code>AVISOS_AOS_CANDIDATOS</code> passou a valer <strong>ligada em todo ambiente, a produção inclusive</strong>. O motivo: com ela desligada, a agenda da Etapa era publicada e ninguém era avisado do horário, e o candidato perdia a Etapa por não ter visto a publicação. A chave é <strong>uma só</strong> para todas as origens — resultado, chamada, pendência, agenda, passo, coincidência de CPF e programação de quem avalia. A exceção é o <a href="#aviso-do-desfecho">resultado da convocação</a>, que pede também a chave dele e está desligado em produção. <strong>Continua valendo:</strong> a confirmação não envia, quem envia é <code>manage.py despachar_avisos</code>; a produção recusa subir sem um correio que entregue; o aviso antigo não dispara ao ligar, porque a janela de despacho (24 horas) expira o mais velho; e o limite por minuto precisa caber no da conta de correio. <strong>Mudou:</strong> a validação de LGPD com o encarregado de dados e a de SPF/DKIM deixaram de ser <em>condição</em> para ligar e ficam como <em>recomendação</em>. Um ambiente sem correio pronto desliga com <code>AVISOS_AOS_CANDIDATOS=false</code>.</p>
     </div>
     <div class="aviso aviso-nota" id="correio-real-em-homologacao"><span class="titulo">Na homologação, o e-mail pode sair de verdade (195, #630, 17/12)</span>
       <p>
@@ -15025,34 +15068,11 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
       fila, e depois do #617 só aparece em outras falhas da derivação ou pela página anterior.
     </p>
     <p>
-      <strong>O gate do ato anterior dispara também com uma Retificação que só move datas (achado do #632, 17/12;
-      confirmado, não corrigido).</strong> No Edital 101/2026 da homologação, a Prova de Títulos e a Prova de Desempenho
-      Didático ficaram <em>⊘ Impedido</em> em todas as listas depois da Retificação nº 4, que só alterou datas do Cronograma, e
-      a alocação dos avaliadores não andou. A célula mostra <em>“Existe ato anterior incompatível com a participação vigente.
-      Emita a correção sucessora antes de prosseguir (publicacao_das_inscricoes)”</em>; o Gestor lê <em>“Nenhuma ação é
-      sua agora”</em>, e a célula não diz quem emite a correção nem onde.
+      <strong>A Retificação que não muda a participação não para nada.</strong> Até 26/12, toda Retificação — uma prorrogação de datas, por
+      exemplo — tornava incompatível a publicação das inscrições no Edital com caso decidido, e as Etapas ficavam <em>⊘ Impedido</em> até o
+      Publicador emitir a sucessora (achado do #632, no Edital 101/2026). Agora o GPS compara quem estava no ato e sob quais decisões: se nada
+      disso mudou, a publicação continua valendo, inclusive as já gravadas. Caso pendente, decisão nova ou inscrição a mais ou a menos seguem pedindo o ato sucessor.
     </p>
-    <ul>
-      <li><strong>A causa, segundo o documento do achado:</strong> a assinatura da participação inclui o identificador da versão
-        vigente, e a publicação das inscrições a grava. Toda Retificação cria versão nova, e com ela assinatura nova, mesmo
-        sem mudar a participação; a publicação sem sucessora passa a divergir, e as cadeias seguintes — relação, sorteio,
-        avaliação, resultado, classificação, ocupação e convocação — recusam com <code>ato_anterior_precisa_de_sucessor</code>.</li>
-      <li><strong>Só morde com caso decidido.</strong> A divergência só é considerada quando a publicação lista alguma inscrição
-        substituída ou sem efeito, o que acontece no Edital com CPF coincidente decidido (FR-8455 e FR-8456 da 182).</li>
-      <li><strong>Por que é defeito:</strong> a FR-8457 prevê o ato sucessor para a <em>decisão revista</em>, e uma Retificação de
-        datas não revê decisão nenhuma. O bloqueio volta a cada Retificação, inclusive depois da correção — e prorrogar
-        cronograma no meio da avaliação é o uso mais comum da Retificação nessa fase.</li>
-      <li><strong>O contorno:</strong> quem tem <span class="rotulo-ui">resultado:publicar</span> (o Publicador) abre o Centro do
-        Edital, em <span class="rotulo-ui">Publicação das inscrições</span>, gera a prévia sob a versão vigente e confirma a mesma
-        natureza com um motivo. A sucessora grava a assinatura atual e as Etapas voltam a andar — até a próxima Retificação.</li>
-    </ul>
-    <div class="aviso aviso-lacuna"><span class="titulo">A correção é decisão do usuário</span>
-      <p>O documento lista três saídas, sem escolher: tirar a versão da assinatura que a divergência compara (as publicações já
-        gravadas precisariam de tratamento próprio, porque o <em>hash</em> não se recompõe sem a versão); comparar os itens
-        publicados com a projeção atual, o que alcança também os atos já gravados; ou manter o comportamento e tornar a célula
-        explícita, com o Publicador e o link para a tela. O achado foi reproduzido por um teste descartável contra PostgreSQL, que
-        não foi versionado: <strong>nenhum teste do repositório cobre o caso</strong>.</p>
-    </div>
   </section>
 
   <section id="cpf-coincidente-candidato">
@@ -15508,8 +15528,8 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
     </p>
     <p class="miudo">As jornadas — conceder, revogar, suspender, a pessoa sem acesso — rodam na suíte num
       navegador de verdade, com o provedor simulado e uma página de provedor servida pelo próprio teste.
-      <span class="selo selo-lacun">Lacuna</span>: a busca de pessoa não chegou à comissão, onde o membro
-      ainda se identifica por texto livre, e os históricos mostram <code>pessoa-&lt;uuid&gt;</code> onde o
+      <span class="selo selo-lacun">Lacuna</span>: a busca de pessoa não chegou à comissão, onde se digita o e-mail
+      ou o identificador e a conferência diz se é de pessoa conhecida, e os históricos mostram <code>pessoa-&lt;uuid&gt;</code> onde o
       nome não foi resolvido.</p>
   </section>
 
@@ -16304,7 +16324,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
       <table>
         <thead><tr><th>Prática</th><th>Como aparece</th></tr></thead>
         <tbody>
-          <tr><td>Documentos do candidato</td><td>Ficam fora da árvore do código e nunca são servidos por endereço direto. A entrega é mediada, com conferência de integridade (SHA-256) antes do primeiro byte, e cada consulta é registrada</td></tr>
+          <tr><td>Documentos do candidato</td><td>Ficam fora da árvore do código e nunca são servidos por endereço direto. A entrega é mediada, com conferência de integridade (SHA-256) antes do primeiro byte, inclusive para o próprio candidato, e cada consulta da gestão é registrada. O arquivo é gravado no disco antes de o banco confirmar, sem leitura para outros usuários do servidor</td></tr>
           <tr><td>O que o avaliador vê</td><td>Só o necessário ao trabalho: protocolo, nome, Perfil, Modalidade, <strong>CPF mascarado</strong> e os documentos. Fora ficam e-mail e telefone</td></tr>
           <tr><td>O que o julgador vê</td><td>Os documentos da inscrição só pelo <a href="#recursos">ato de instrução</a> daquela peça, e não pela permissão de consultar inscrições</td></tr>
           <tr><td>Endereço nunca em URL</td><td>Nem CPF, nem nome, nem filiação, nem CEP. O CEP viaja no corpo</td></tr>
@@ -16312,7 +16332,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
           <tr><td>Lista pública de resultado</td><td>Nomeia apenas quem recebeu posição; o valor de desempate nem é lido da base</td></tr>
           <tr><td>Exportação em massa</td><td>Papel próprio, população escolhida explicitamente, arquivo não retido, registro append-only sem dado de candidato</td></tr>
           <tr><td>Relatórios do Edital e da unidade</td><td>Nenhum nome de candidato; os fatos não públicos — eliminação, recurso, convocação, ocupação — só por Perfil, e omitidos abaixo de 5 inscrições enviadas, com a supressão complementar que impede recuperá-los por diferença (099, 100). Cada emissão fica na trilha com o resumo do arquivo, e o arquivo não é guardado. O limiar espera o encarregado de dados</td></tr>
-          <tr><td>Respostas de erro</td><td><code>application/problem+json</code>, sem <em>stack trace</em>, credencial ou detalhe interno</td></tr>
+          <tr><td>Respostas de erro</td><td><code>application/problem+json</code>, sem <em>stack trace</em>, credencial ou detalhe interno. O erro interno tem página própria, que não depende do banco nem da sessão e pede para conferir se o envio foi registrado antes de repetir</td></tr>
           <tr><td>Perguntas do piloto do assistente</td><td>CPF, e-mail e telefone mascarados na pergunta gravada, e o CPF também na resposta — o que o próprio código diz não ser anonimização; nenhuma coluna diz quem perguntou. Com serviço de inferência externo, a pergunta que traz um desses dados é recusada, e não mascarada. As trocas se excluem 90 dias depois do relatório final do piloto. Ver <a href="#assistente-do-edital">o assistente</a></td></tr>
           <tr><td>Tamanho do envio</td><td>Um formulário aceita até 13.000 campos, limite medido para o maior Edital previsto (66 Perfis). O limite é global — vale também no portal —, e o corpo continua preso a 2,5 MB. Acima dele, a composição volta à etapa com recusa legível, em vez de uma página de erro</td></tr>
         </tbody>
@@ -16330,6 +16350,8 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
           <tr><td>Convocação por mensagem individual</td><td>Ato da Administração dirigido à pessoa, admitido porque o Edital declara que comunica assim</td></tr>
           <tr><td>Aviso de pendência documental (134, aviso)</td><td>Diz a quem tem documento pendente na convocação que há o que revisar, sem o motivo, que fica no portal. Enviado por gesto da comissão, nunca pela conferência</td></tr>
           <tr><td>Aviso complementar (066)</td><td>Aponta um ato já publicado — resultado, publicação retificadora, chamada por publicação — e não tem efeito sobre prazo nem direito. Enviado por gesto de uma pessoa, nunca pelo ato</td></tr>
+          <tr><td>Aviso de que há resultado da convocação (156)</td><td>Diz à pessoa que há resultado registrado, sem dizer qual. Só quando quem registra o pede, e desligado em produção</td></tr>
+          <tr><td>Aviso da programação a quem avalia (179)</td><td>Diz a quem avalia quantas entrevistas tem e em que dias, sem dado de candidato. Enviado por gesto da comissão</td></tr>
           <tr><td>Mensagem de teste (224)</td><td>Prova que o servidor de correio aceita o envio. Vai só à caixa institucional do Administrador que a pede, nunca a candidato, e não passa pela fila dos avisos. Ver <a href="#pagina-do-diagnostico">o diagnóstico do ambiente</a></td></tr>
         </tbody>
       </table>
@@ -16341,7 +16363,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
       indeterminado nunca é repetida pelo despacho; limite de 60 por minuto, 3 tentativas, janela de 24 h.
       O que se lê no histórico é <em>“aceita pelo servidor de correio”</em>, nunca “entregue”. A Retificação
       do Edital e o lembrete <strong>não</strong> geram e-mail, por regra, e a contagem é conferida por
-      teste. Nenhuma notificação vai à comissão, ao gestor ou ao julgador.
+      teste. Da comissão, só quem avalia recebe aviso, o da programação de entrevistas; ao gestor e ao julgador não vai nenhum.
     </p>
 
     <h3 id="eventos-ao-ifes-ads">Os eventos de conversão enviados ao ifes-ads (210) <span class="selo selo-nop">Implementado, não operacionalizado</span></h3>
@@ -16424,6 +16446,9 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
       <li><strong>Cada rotina agendada passa a registrar que rodou</strong>, mesmo sem trabalho a fazer: os avisos, os eventos ao ifes-ads, a base de CEP
         e a limpeza, que virou um comando só (<code>limpar_registros_expirados</code>).</li>
       <li><strong>O pedido de código de acesso guarda se o servidor de correio o aceitou.</strong> O candidato vê a mesma tela nos dois casos.</li>
+      <li><strong>A confirmação de inscrição que não saiu também é acusada</strong>, pelas inscrições das últimas 24 horas.</li>
+      <li><strong>A verificação completa roda sozinha uma vez por dia</strong>, com a amostra dos documentos e a fonte pública do sorteio. A cada 5 minutos,
+        a rotina do servidor também procura respostas de erro interno e alerta com a contagem.</li>
       <li>Os scripts e as unidades de serviço da implantação estão no repositório, em <code>implantacao/</code>.</li>
     </ul>
     <div class="aviso aviso-lacuna"><span class="titulo">O que falta, e o que ele não prova</span>
@@ -16476,7 +16501,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
       <ul>
         <li><strong>Autenticação institucional real não existe — a gestão está pronta para ela.</strong> Desde 31/10 (106, 107, 110) há pessoa, acesso por unidade concedido pela tela, sessão com prazos e um provedor de homologação; o adaptador do provedor do Ifes não foi escrito, e fora da suíte a gestão só identifica pelo seletor de demonstração — a própria tela o diz —; sem ele e sem provedor, <code>/gestao/identificar</code> responde <code>503</code> (<em>“Autenticação institucional não configurada”</em>); desde a 075, a sessão aberta pela demonstração deixa de valer quando o seletor é desligado, e não volta se ele for religado; a API aceita um token de desenvolvimento. A autenticação respondida em 28/08 foi o LDAP do Ifes, adiada para incremento próprio, que não existe. A configuração de produção recusa subir com o seletor, com o provedor de identidade de demonstração do portal, com a fonte de demonstração do sorteio, com o assistente na página pública (074), com um provedor de teste ou sem os prazos da sessão, e exige uma classe de autenticação que o repositório ainda não tem. É a condicionante que separa o piloto da operação institucional.</li>
         <li><strong>Não há política de retenção nem de descarte.</strong> Nenhum código apaga ou expira documento do candidato, e não há decisão escrita sobre quanto tempo eles ficam, nem sobre a gestão ver rascunhos. É decisão de implantação e de LGPD, junto com o código de acesso por e-mail como fator único — e, desde a 066, com a base legal do uso do e-mail para aviso e a retenção da lista de destinatários, que são precondição para ligar os avisos em produção.</li>
-        <li><strong>O caminho de produção está escrito, e não está no ar.</strong> Desde 30/09, <code>doc/implantacao-em-producao-ubuntu.md</code> descreve a VM, o gunicorn atrás de nginx, o backup e a restauração, ensaiados em parte; desde 25/12 os scripts e as unidades do systemd são versionados em <code>implantacao/</code> (222), sem ensaio num servidor; o arquivo do nginx continua só no manual, e o gunicorn é instalado fora do <em>lock</em>. Desde 15/10, o §10.4 ensina a configurar e comprovar o correio e o Ollama só com comandos que a release já traz (073); a sessão com uma pessoa da TI em homologação não foi feita. A própria peça declara dois bloqueadores: a autenticação e a política de retenção.</li>
+        <li><strong>O caminho de produção está escrito, e não está no ar.</strong> Desde 30/09, <code>doc/implantacao-em-producao-ubuntu.md</code> descreve a VM, o gunicorn atrás de nginx, o backup e a restauração, ensaiados em parte; desde 25/12 os scripts e as unidades do systemd são versionados em <code>implantacao/</code> (222), sem ensaio num servidor. A release leva esta documentação e o gunicorn travado no <em>lock</em>; a conferência antes de subir lista todas as faltas de configuração de uma vez; e <code>manage.py inventariar_arquivos</code> lista arquivo sem registro e registro sem arquivo, sem apagar nada. O arquivo do nginx continua só no manual, com um limite de requisições ainda não medido. Desde 15/10, o §10.4 ensina a configurar e comprovar o correio e o Ollama só com comandos que a release já traz (073); a sessão com uma pessoa da TI em homologação não foi feita. A própria peça declara dois bloqueadores: a autenticação e a política de retenção.</li>
         <li><strong>Identificadores internos aparecem para quem julga.</strong> A tela do recurso exibe UUIDs crus na proveniência. Não é vazamento de dado pessoal, mas é vocabulário de arquitetura na cara do usuário.</li>
       </ul>
     </div>
@@ -16603,7 +16628,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
 <tr data-marca="impl"><td><a href="#ocupacao">Faixa seguinte quando a lista esgota</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Só se o Edital admite continuação; o botão aparece mesmo quando não admite.</td></tr>
 <tr data-marca="parc"><td><a href="#vaga-acrescida">Convocar Perfil só de cadastro de reserva</a></td><td><span class="selo selo-parc">Parcial</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Pela vaga acrescida: na ampla de Perfil sem Modalidade (097); com cotas, pela <a href="#sequencia-de-convocacao">sequência de convocação</a> (184), com as recusas da D-007 e da D-009 pendentes.</td></tr>
 <tr data-marca="impl"><td><a href="#vaga-acrescida">Acrescentar e desfazer vaga depois da publicação</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Ato append-only, com origem e fundamento, não publicado; emite a apuração seguinte (097). No Perfil com cotas, pela sequência de convocação, e o desfazimento devolve as posições (184).</td></tr>
-<tr data-marca="parc"><td><a href="#sequencia-de-convocacao">Sequência de convocação entre modalidades</a></td><td><span class="selo selo-parc">Parcial</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Transcrita pela comissão ou publicada no Edital; a chamada feita fora do sistema entra com a data original. A Retificação da sequência publicada ficou fora, e a D-007 e a D-009 esperam a instituição (184).</td></tr>
+<tr data-marca="parc"><td><a href="#sequencia-de-convocacao">Sequência de convocação entre modalidades</a></td><td><span class="selo selo-parc">Parcial</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Transcrita pela comissão ou publicada no Edital; a chamada feita fora do sistema entra com a data original. A publicada se corrige e se retira por Retificação. A D-007 e a D-009 esperam a instituição (184).</td></tr>
 <tr class="grupo-linha"><td colspan="6">Critérios e desempate</td></tr>
 <tr data-marca="impl"><td><a href="#desempate">Desempate por pontuação numa Etapa</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Inclusive Etapa que o marco não soma: ela só desempata (114).</td></tr>
 <tr data-marca="impl"><td><a href="#desempate">Desempate por fato declarado (maior/menor)</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Fatos de data ou inteiro, por Perfil.</td></tr>
@@ -16628,7 +16653,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
 <tr data-marca="impl"><td><a href="#ocorrencia">Ocorrência (quem faltou)</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Sempre elimina, com motivo.</td></tr>
 <tr data-marca="impl"><td><a href="#progressao">Progressão automática entre Etapas</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Eliminado sai; habilitação exigida na anterior.</td></tr>
 <tr data-marca="impl"><td><a href="#corte">Corte que governa a Etapa seguinte</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td></td></tr>
-<tr data-marca="impl"><td><a href="#corte">Corte emitido depois do recurso, em dia</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Reabilitado antes da última Etapa do marco ainda não o alcança (061).</td></tr>
+<tr data-marca="impl"><td><a href="#corte">Corte emitido depois do recurso, em dia</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Quem foi reabilitado antes do marco também torna obsoleto o corte já emitido (061).</td></tr>
 <tr data-marca="parc"><td><a href="#grupos-de-prioridade">Grupos de prioridade antes da nota</a></td><td><span class="selo selo-parc">Parcial</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>A precedência da reserva de vagas espera a procuradoria; acrescentar ou retirar grupo depois de publicado, só pela API (204).</td></tr>
 <tr class="grupo-linha"><td colspan="6">Sorteio</td></tr>
 <tr data-marca="impl"><td><a href="#sorteio-sem-erro">Data da extração, estado e caminho do sorteio ditos na composição</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Não recusa dia sem extração da Loteria (207).</td></tr>
@@ -17639,7 +17664,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
             <td><strong><a href="#retificacao">Publicação e Retificação</a></strong></td>
             <td class="centro"><span class="selo selo-impl">Implementado</span></td>
             <td>Rito de 4 atos, contrato de mutabilidade campo a campo, vigência temporal. A Retificação <strong>acrescenta</strong> Modalidade (inclusive cota), critério de desempate, janela recursal, corte e reversão, e aplica um valor a todos os Perfis de uma vez. O “O que mudou” público cobre todo campo retificável. O documento consolidado se declara consolidado, com as datas (054). A Retificação em curso tem porta na página do Edital e na Lista, diz quem age a seguir, e a devolvida se corrige pela tela no mesmo registro (103)</td>
-            <td>A API ainda troca campo estrutural substituindo o objeto inteiro; reapontar a Retificação para a versão vigente só pela API; quem “elaborou”, para a segregação, é quem submeteu (AUD-RET-05, decisão pendente); a jornada com pessoas (SC-978) não foi feita</td>
+            <td>Reapontar a Retificação para a versão vigente só pela API; quem “elaborou”, para a segregação, é quem submeteu (AUD-RET-05, decisão pendente); a jornada com pessoas (SC-978) não foi feita</td>
           </tr>
           <tr>
             <td><strong>Inscrição</strong></td>
@@ -17711,7 +17736,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
             <td><strong><a href="#convocacao">Convocação e suplência</a></strong></td>
             <td class="centro"><span class="selo selo-impl">Implementado</span></td>
             <td>3 espécies, 7 desfechos, atestado de fato externo, fila derivada, comunicação append-only. Porta pela página do Edital e pela ocupação; convocar os titulares num ato; registrar de uma vez, com conferência, o não atendimento dos vencidos que não enviaram nada; apuração seguinte emitida pelo desfecho; acompanhar num <a href="#quadro-do-atendimento">quadro</a> quem enviou o quê, com uma página por pessoa (216); <a href="#como-a-pessoa-atende">como a pessoa atende</a> declarado no Edital, com o recebimento no balcão (217), e o <a href="#aviso-da-convocacao">aviso por e-mail</a> a cada convocado por publicação (214); recusar a <a href="#uma-vaga-por-pessoa">segunda chamada</a> de quem outra lista já chamou (223); corrigir a convocação em aberto, que é como se dá mais prazo (120). Desde a 187, a <a href="#validade">validade do processo seletivo</a> estruturada recusa chamada nova e acréscimo de vaga depois do término, com o início registrado pela comissão e a prorrogação publicada</td>
-            <td>Suceder um desfecho com motivo não tem tela; a chamada sem vencimento não se corrige pela tela. No <a href="#cadastro-de-reserva">cadastro de reserva</a> com cotas, a vaga acrescida segue a <a href="#sequencia-de-convocacao">sequência de convocação</a> (184), mas o acréscimo que faria titular de uma lista quem já tem chamada noutra é recusado (D-007) e a posição saltada por falta de candidato não avança (D-009); a sequência publicada não se retifica. Da validade (187): o sinal na Lista de Processos (FR-8943) e a confirmação jurídica da contagem</td>
+            <td>Suceder um desfecho com motivo não tem tela; a chamada sem vencimento não se corrige pela tela. No <a href="#cadastro-de-reserva">cadastro de reserva</a> com cotas, a vaga acrescida segue a <a href="#sequencia-de-convocacao">sequência de convocação</a> (184), mas o acréscimo que faria titular de uma lista quem já tem chamada noutra é recusado (D-007) e a posição saltada por falta de candidato não avança (D-009). Da validade (187): o sinal na Lista de Processos (FR-8943) e a confirmação jurídica da contagem</td>
           </tr>
           <tr>
             <td><strong><a href="#matricula">Requerimento de Matrícula</a></strong></td>
@@ -17888,7 +17913,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
           <tr><td>Série de polimento da interface</td><td>Números espremidos, plurais com “(s)”, caixa dentro de caixa, tela estreita a 375 px</td><td>01/10, specs 055 a 058, encerrada por decisão do usuário (<code>doc/encerramento-polish-ui-2026-10-01.md</code>)</td></tr>
           <tr><td>Frases do documento em vocabulário interno (ED-05)</td><td><em>“Marcos classificatórios”</em>, regras escritas a partir dos nomes dos campos</td><td>12/10, spec 069: redação 2, conferida enunciado por enunciado contra a anterior; as frases novas aguardam aprovação (SC-517)</td></tr>
           <tr><td>Documento longo sem navegação (ED-08, parte de ED-07)</td><td>44 páginas sem sumário nem marcadores; o arquivo sem título nem idioma</td><td>12/10, spec 069: resumo, sumário com página, marcadores, título, idioma e nome do arquivo. O PDF marcado para leitor de tela segue aberto</td></tr>
-          <tr><td>Vitrine com o código da unidade</td><td><em>“Unidade: CEFOR”</em> no cartão de cada seleção</td><td>14/10, spec 072: a sigla do registro de Unidades. A página da seleção ainda diz o código</td></tr>
+          <tr><td>Vitrine com o código da unidade</td><td><em>“Unidade: CEFOR”</em> no cartão de cada seleção</td><td>14/10, spec 072: a sigla do registro de Unidades. Desde 26/12, o cartão e a página da seleção dizem a sigla publicada</td></tr>
           <tr><td>Revisão de Edital retificado com a norma revogada (auditoria de consolidação de 15/10)</td><td>A conferência mostrava, a quem confere a regra, os valores de antes da Retificação — 40 vagas onde vigoravam 45 —, sem aviso</td><td>15/10, PR 285: a conferência lê a versão vigente e se chama “O conteúdo vigente”; o topo ainda fala em submeter</td></tr>
           <tr><td>Gravar a etapa Perfis apagava a descrição da Modalidade</td><td>A descrição vinda da API ou do reaproveitamento virava texto vazio, em silêncio</td><td>15/10, PR 285: viaja oculta na etapa</td></tr>
           <tr><td>Advertência da Retificação apagada por impeditivo de outro Perfil</td><td>A subtração dos impeditivos era só pelo código</td><td>15/10, PR 285: pelo par código e lugar</td></tr>
@@ -18315,20 +18340,17 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
     <div class="rolagem"><table>
       <thead><tr><th>O quê</th><th>O que acontece</th><th>Evidência</th></tr></thead>
       <tbody>
-        <tr><td><strong>A configuração do Edital que o GPS aceita em silêncio</strong> (achado de 17/12, no Edital 101/2026)</td><td>A equipe relatou três sintomas — o parecer “Indeferido” que a consolidação não leu, o resultado que não foi divulgado e o link de recurso que não apareceu —, e <strong>nenhum é defeito de código</strong>: todos vêm da configuração. O que o produto poderia fazer, em ordem aproximada de gravidade: <strong>M-1</strong>, a verificação da autodeclaração (decisória, restrita e sem caráter eliminatório) <strong>publica sem efeito nenhum</strong>, e o indeferimento não tira ninguém da reserva — a única com consequência jurídica para o candidato; <strong>M-2</strong>, a etapa “sem efeito no GPS” só é apontada depois de publicado; <strong>M-3</strong>, o candidato lê etapa sem efeito como “falta um passo seu”; <strong>M-4</strong>, o cronograma público afirma pela data o que só o ato produz; <strong>M-5</strong>, o parecer da etapa pontuada parece uma decisão; <strong>M-6</strong>, eliminatória com nota mínima 0 é aceita; e <strong>M-7</strong>, a classificação esquecida na elaboração não tem conserto, porque a Retificação não acrescenta marco. <strong>Nenhum virou escopo</strong>: priorizar é do usuário. Lido no código; M-2 e as telas da Retificação não foram exercidos na tela</td><td><code>doc/achado-configuracao-aceita-em-silencio.md</code> (#636)</td></tr>
-        <tr><td><strong>Toda Retificação invalida a publicação das inscrições</strong>, no Edital com CPF coincidente decidido</td><td>As Etapas seguintes ficam <em>Impedido</em> até o Publicador emitir a publicação sucessora, com motivo, e o bloqueio volta a cada Retificação, mesmo só de datas. Confirmado no 101/2026; <strong>não corrigido</strong>, e a saída é decisão do usuário. Ver <a href="#cpf-coincidente-gates">o que fica bloqueado</a></td><td><code>doc/achado-retificacao-invalida-a-publicacao-das-inscricoes.md</code>; <code>coincidencias/application/divergencias.py</code></td></tr>
+        <tr><td><strong>A configuração do Edital que o GPS aceita</strong> (achado de 17/12, no Edital 101/2026)</td><td>O silêncio acabou: desde 26/12 a <a href="#composicao-validacao">Revisão avisa</a>, sem impedir, a verificação sem efeito na reserva, a Etapa de que nada depende e a eliminatória com mínima 0; o portal deixou de cobrar a Etapa sem efeito e de dar por feita a publicação própria que não saiu. Continua sem conserto a classificação esquecida na elaboração, porque a Retificação não acrescenta marco</td><td><code>doc/achado-configuracao-aceita-em-silencio.md</code> (#636)</td></tr>
         <tr><td><strong>A apuração da ocupação não fica obsoleta com a Retificação da reversão</strong></td><td>Ela continua <em>vigente</em>, com um número calculado sob outra norma, num ato que decide vaga. Raro: exige retificar a reversão depois de apurar</td><td><code>ocupacao/application/selectors.py</code> (<code>causas_de_obsolescencia</code>: <strong>sete</strong> causas — ordem sucedida, corte, quadro retificado, movimento, efeito, acréscimo e declaração —, nenhuma de reversão; <code>_quadro_retificado</code> compara só a linha do quadro)</td></tr>
         <tr><td><strong>O desfecho da convocação não tem sucessão pela tela</strong></td><td>A convocação já se corrige com motivo (120). O desfecho não: <span class="rotulo-ui">Registrar desfecho</span> só aparece enquanto não há desfecho, e a inércia de quem já aceitou, ou um desfecho errado, não se registra pela interface</td><td><code>convocacao/models.py</code> (a sucessão existe no modelo); <code>convocacao.html</code></td></tr>
-        <tr><td><strong>Atos que não se desfazem saem de botão comum</strong></td><td>A 152 pôs conferência e desenho de perigo no corte e na chamada individual. Seguem como ação principal, sem conferência: <span class="rotulo-ui">Realizar o sorteio desta lista</span>, <span class="rotulo-ui">Congelar a relação desta lista, com N participantes</span>, <span class="rotulo-ui">Definir quem ocupa cada vaga desta lista</span>, <span class="rotulo-ui">Registrar desfecho</span> e <span class="rotulo-ui">Pedir a faixa seguinte</span>; só a anulação do sorteio é perigo. A história 2 da 152 — a ciência do prazo antes de um ato que o conta — não foi entregue: o predicado existe sem uso</td><td><code>sorteio.html</code>, <code>ocupacao.html</code>, <code>convocacao.html</code>; <code>specs/152-*/</code>. Rever isso é decisão de governança (084)</td></tr>
+        <tr><td><strong>Atos que não se desfazem sem conferência</strong></td><td>Seguem num clique só: <span class="rotulo-ui">Realizar o sorteio desta lista</span>, <span class="rotulo-ui">Congelar a relação desta lista, com N participantes</span>, <span class="rotulo-ui">Definir quem ocupa cada vaga desta lista</span> e <span class="rotulo-ui">Pedir a faixa seguinte</span>. A cor não os distingue, de propósito: o <a href="#vermelho-da-confirmacao">vermelho</a> é só do ato que retira, cancela ou encerra</td><td><code>sorteio.html</code>, <code>ocupacao.html</code>. Rever isso é decisão de governança (084)</td></tr>
         <tr><td><strong>A vaga de cota sem concorrente só tem a entrega mínima</strong></td><td>A 155 registra a vaga <em>não preenchida</em> pelo ato manual. A lista reservada vazia ser sorteada, apurada e reverter (FR-6328 a FR-6333) é a <em>próxima entrega</em>, e a reversão por saldo (D-015 da 155) está aberta. O inventário de 13/11 dá a 155 como incompleta</td><td><code>ocupacao/application/destinacao.py</code>; <code>doc/achado-reservada-vazia-nao-reverte.md</code></td></tr>
-        <tr><td><strong>A página da pessoa convocada mostra só o último envio</strong></td><td>O <em>“Enviada em”</em> da gestão e o <em>“Comunicação enviada em”</em> do portal escondem, depois de um reenvio, quando a primeira mensagem saiu — a informação que importa quando o Edital conta o prazo a partir do recebimento do e-mail. As frases do portal que dizem <em>“contado do envio da comunicação”</em> (FR-3998 da 125) ficaram fora da 156 de propósito. Nenhuma spec cobre isto. A mensagem em si já diz só a data (#533)</td><td><code>interface/templates/interface/_atos_da_convocacao.html</code>; <code>portal/templates/portal/_convocacao_da_inscricao.html</code>; <code>doc/achado-reenvio-da-convocacao-sugere-prazo-novo.md</code> (a segunda oportunidade)</td></tr>
         <tr><td><strong>Alocação de avaliação e distribuição sem Perfil nem polo</strong></td><td>A conferência documental ganhou o Perfil (115). A alocação à Etapa e a distribuição não: com 7 polos, a comissão inteira alcança os sete, e nenhuma comissão local recebe só o que é dela (DP-11)</td><td><code>comissoes/models.py</code>; <code>distribuicao.html</code> sem <em>“Perfil”</em></td></tr>
-        <tr><td><strong>A reabilitação antes do marco alcança o corte só pelo Centro</strong></td><td>A 141 faz o Centro esperar a avaliação do reabilitado antes de oferecer a ordem e o corte. O serviço não mudou: fora do Centro a janela permanece, e o teste ainda prende o achado. A escolha entre as três saídas é do usuário (<a href="#evolucoes-decisoes">grupo 2</a>)</td><td><code>classificacao/application/corte.py</code> (<code>_reingressou</code>); <code>interface/andamento.py</code>; <code>doc/achado-reabilitado-antes-do-marco-nao-alcanca-o-corte.md</code></td></tr>
         <tr><td><strong>Resultado próprio da Etapa: o que a 185 deixou pendente</strong></td><td>A preliminar corrigida que não publica resultado novo ainda grava e anuncia um prazo de recurso que não vale para ninguém, e a definitiva espera por ele (pendência da D-008). Nenhum aviso por e-mail sai da preliminar, da definitiva nem da decisão do recurso da Etapa</td><td><code>divulgacao/application/etapas.py</code> (<code>publicar</code>); <code>specs/185-publicacao-do-resultado-da-etapa/research.md</code> (D-008). Ver <a href="#resultado-proprio-decisoes">as decisões da 185</a></td></tr>
-        <tr><td><strong>Cadastro de reserva com cotas: o que a 184 deixou de fora</strong></td><td>A 184 leva a vaga acrescida às listas pela sequência de convocação, mas não retifica a sequência publicada (FR-8631): uma sequência publicada com erro não tem saída. A regra de prevalência e o reenquadramento na ampla (FR-8615, FR-8633) esperam a D-007, e o avanço à posição seguinte por falta de candidato, a D-009. O Perfil só de reserva com uma única cota ainda põe todo inscrito nela</td><td><code>editais/domain/mutabilidade.py</code> (a sequência <code>nao_retificavel</code>); <code>ocupacao/application/acrescimo_do_perfil.py</code>; <code>editais/domain/validation.py</code> (<code>reserve_only_convocation_external</code>, <code>convocation_sequence_absent</code>); <code>inscricoes/application/rascunho.py</code>, <code>portal/views.py</code> (<code>_modalidade_unica</code>). Ver <a href="#cadastro-de-reserva">Cadastro de reserva</a></td></tr>
+        <tr><td><strong>Cadastro de reserva com cotas: o que a 184 deixou de fora</strong></td><td>A 184 leva a vaga acrescida às listas pela sequência de convocação. A regra de prevalência e o reenquadramento na ampla (FR-8615, FR-8633) esperam a D-007, e o avanço à posição seguinte por falta de candidato, a D-009. O Perfil só de reserva com uma única cota ainda põe todo inscrito nela</td><td><code>ocupacao/application/acrescimo_do_perfil.py</code>; <code>editais/domain/validation.py</code> (<code>reserve_only_convocation_external</code>, <code>convocation_sequence_absent</code>); <code>inscricoes/application/rascunho.py</code>, <code>portal/views.py</code> (<code>_modalidade_unica</code>). Ver <a href="#cadastro-de-reserva">Cadastro de reserva</a></td></tr>
         <tr><td><strong>A convocação para heteroidentificação, entrevista ou títulos só tem ato quando a Etapa tem agenda</strong></td><td>Com a agenda publicada (167), o ato existe e o aviso do horário o cita — ligado por padrão desde 15/11. Sem agenda, a convocação continua sem ato e sem aviso, e a 066 declara que isso não encerra a demanda do setor. Quem avisa quem a Etapa restrita alcança, sem horário, é o aviso do passo (171)</td><td><code>specs/167-agendamento-da-etapa/</code>, <code>specs/171-orientacao-da-verificacao/</code>, <code>specs/066-avisos-complementares/spec.md</code></td></tr>
         <tr><td><strong>Cronograma e janela recursal podem dizer datas diferentes</strong></td><td>O Evento <em>“prazo para recurso”</em> é texto livre, e nada o liga ao marco que abre a janela. A Revisão os põe lado a lado, sem afirmar que correspondem (decidido: depois do piloto)</td><td><code>editais/domain/validation.py</code>; <code>interface/revisao.py</code></td></tr>
-        <tr><td><strong>O membro da comissão ainda é texto livre</strong></td><td>A busca de pessoa da gestão de acessos não chegou à comissão: com os identificadores opacos do provedor real, digitar o do membro é erro esperado</td><td><code>interface/forms.py</code>; <code>interface/views.py</code> (<code>identity_subject</code> digitado)</td></tr>
+        <tr><td><strong>A comissão não busca pessoa</strong></td><td>A busca da gestão de acessos não chegou à comissão: digita-se o e-mail institucional ou o identificador, e a conferência diz se é de quem já entrou. Quem nunca entrou só é gravado como texto, e não se liga depois à conta</td><td><code>interface/views.py</code>; <code>seguranca/application/acessos.py</code> (<code>pessoas_conhecidas</code>)</td></tr>
         <tr><td><strong>Os downloads do Kit têm o mesmo nome</strong></td><td>Post, story e banner do mesmo Edital baixam como <code>kit-{numero}-{ano}.{ext}</code>; quem divulga confunde as três peças</td><td><code>interface/kit_de_divulgacao.py</code></td></tr>
         <tr><td><strong>Reapontar uma Retificação depois de conflito, e cancelar um Evento do Cronograma, só pela API</strong></td><td>Sem a tela, só criando outra Retificação (o primeiro) ou chamando a API administrativa (o segundo)</td><td><code>publicacoes/application/retificacoes.py</code>; <code>interface/forms.py</code>. Ver <a href="#retificacao-lacunas">O que ainda falta</a> e <a href="#cronograma">Cronograma</a></td></tr>
         <tr><td><strong>O documento oficial: o que a auditoria de 08/10 deixou</strong></td><td>O PDF não é marcado para leitor de tela (resto de ED-07, FR-1388) e não traz o endereço do certame (ED-09, que esbarra em FR-027a e é decisão do usuário). O quadro de alterações no consolidado (ED-06) e a forma de convocação na margem (ED-15) são polimento. Na Retificação, uma <em>“Tabela N”</em> renumerada não é acusada: não verificado hoje</td><td><code>publicacoes/infrastructure/pdf.py</code> (<em>“sem /StructTreeRoot”</em>); <code>doc/auditoria-edital-pdf-2026-10-08.md</code></td></tr>
@@ -18360,10 +18382,9 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
       <thead><tr><th>O quê</th><th>Por que não pesa agora</th><th>Evidência</th></tr></thead>
       <tbody>
         <tr><td><strong>Fronteira 403 × 404 em três portas</strong> (D-G2, DP-07)</td><td>Decidida, com execução mandada para a preparação de produção; o 404 só aparece a quem digita a URL, e a oferta já não aparece. O comentário no código hoje <em>defende</em> o 404</td><td><code>interface/views.py</code>: <code>raise Http404</code> em <code>criar_edital</code>, <code>reaproveitar</code>, <code>supervisao</code></td></tr>
-        <tr><td><strong>A Retificação pela API aceita trocar campo estrutural ou derivado</strong> substituindo o objeto inteiro: o código do Perfil (identidade do <span class="rotulo-ui">Aplicar a todos</span>), o do marco, a ordem e o status do Evento</td><td>A tela não usa essa porta e a API está fechada até o provedor; vira exigência na preparação de produção</td><td><code>publicacoes/domain/colecoes.py</code> (<code>NAO_RETIFICAVEIS_POR_ELEMENTO</code> cobre só o não retificável)</td></tr>
         <tr><td><strong>Configuração sem consumidor</strong>: <code>callRules</code>, <code>calculation</code>, <code>distribution</code> da regra normativa</td><td>Publicados, não retificáveis, sem tela e sem leitor; a ordem de 27/09 manda deixar de pedir o que ficar sem consumidor</td><td><code>interface/revisao.py</code> (<code>_SEM_CONSUMIDOR</code>); <code>editais/domain/mutabilidade.py</code></td></tr>
         <tr><td><strong>O acompanhamento cresce três consultas por publicação</strong></td><td>Piloto pequeno e nenhum requisito de custo. Número atual: não verificado (23 com uma publicação e 38 com seis, na medição da 063)</td><td><code>recursos/application/interpor.py</code> (<code>_janelas_pertinentes</code>)</td></tr>
-        <tr><td><strong>A Retificação consolidada não lista a publicação original</strong> entre as aplicadas, e a de vigência futura troca a versão na fronteira sem ato novo</td><td>A 070 contorna as duas na leitura e acusa o ponto para revisão</td><td><code>publicacoes/application/retificacoes.py</code>; <code>doc/achado-documento-ligado-nao-contem-a-versao-vigente.md</code></td></tr>
+        <tr><td><strong>A Retificação consolidada não lista a publicação original</strong> entre as aplicadas, e a de vigência futura troca a versão na fronteira sem ato novo</td><td>A 070 contorna as duas na leitura, e a página da seleção diz o que falta no documento do alto</td><td><code>publicacoes/application/retificacoes.py</code>; <code>doc/achado-documento-ligado-nao-contem-a-versao-vigente.md</code></td></tr>
         <tr><td><strong>O seletor de demonstração só oferece o escopo <code>cefor</code></strong></td><td>Só a demonstração tem seletor; produção não</td><td><code>interface/identidade.py</code> (<code>ESCOPO_PADRAO</code>)</td></tr>
         <tr><td><strong>O teto por origem do portal</strong>: trava concorrente e sal do resumo da origem</td><td>Registrados, não tomados; o teto de 30 por hora já vale</td><td><code>identidade/application/desafio.py</code> (<code>sha256(origem)</code> sem sal; sem <code>select_for_update</code> no contador)</td></tr>
         <tr><td><strong>Inscrição depois de uma Retificação que dá Modalidade única ao Perfil</strong></td><td>O rascunho assume a única Modalidade e a lista exigida é gravada contra ela, o que sugere que os documentos da cota passam a ser pedidos. <strong>Não verificado por percurso nem por teste</strong></td><td><code>inscricoes/application/rascunho.py</code>; <code>submissao.py</code></td></tr>
@@ -18421,7 +18442,6 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
         <tr><td><strong>DP-18</strong></td><td>Quem faz o teste operacional com o setor, e quando?</td><td>O roteiro (<code>doc/roteiro-teste-operacional-assistido-28-2026.md</code>) e um ensaio existem; os cenários de treinamento da 134 o preparam, mas nenhum registro de sessão feita</td></tr>
         <tr><td><strong>112, P-1 a P-4</strong></td><td>As quatro pendências de produto da leitura do não publicado</td><td>Bloqueiam o merge da 112, e com ela o papel Comunicação (<a href="#evolucoes-codigo">grupo 1</a>)</td></tr>
         <tr><td><strong>D-015 da 155</strong></td><td>A reversão por saldo quando a lista reservada está vazia</td><td>Aberta; a lista vazia (FR-6328 a FR-6333) espera a decisão</td></tr>
-        <tr><td><strong>Reabilitado antes do marco</strong> (061)</td><td>Estender a pergunta do reingresso, delegá-la à ordem, ou manter e dizer?</td><td>Escolha entre as três saídas do achado. Na prática, a 141 já adotou a terceira dentro do Centro, sem decisão registrada</td></tr>
         <tr><td><strong>Prévia da classificação</strong> (094)</td><td>As cinco perguntas — o rótulo de <em>“A faixa para no alvo”</em>, o referente de <em>“esse número”</em> no documento, a fronteira das vagas, suplentes × cadastro de reserva e o termo <em>“avançar”</em> — e a reversão por esgotamento, hoje <em>“comportamento atual, pendente”</em></td><td>Respostas do usuário</td></tr>
         <tr><td><strong>Sorteio e relatórios</strong></td><td>O botão <span class="rotulo-ui">Realizar o sorteio</span> deve sumir diante de relação condenada? A leitura dos relatórios pelo Auditor, um papel de Direção e o consolidado para a presidência? O relatório consolidado precisa de autorização de produção, embora esteja na <code>main</code>?</td><td>Não decididas (099, 100; <code>sorteio.html</code> diz <em>“não foi decidido”</em>)</td></tr>
         <tr><td><strong>Retificação</strong> (103)</td><td>Quem <em>“elaborou”</em> a Retificação, para a segregação (AUD-RET-05)?</td><td>Decisão do usuário</td></tr>
@@ -18538,7 +18558,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
       <li><code>doc/achado-suite-em-sqlite.md</code> nomeia uma causa; são três (o <code>CLAUDE.md</code> as reparte).</li>
       <li>A spec 046 lista um consumidor do Resultado que o código torna inalcançável (FR-746: a habilitação do método comum, que <code>validate_common_draw_method</code> recusa).</li>
       <li>Os rótulos da Retificação têm três grafias (gestão, portal, prévia do <span class="rotulo-ui">Aplicar a todos</span>), sem guardião que as compare: não reli as três telas hoje.</li>
-      <li>Uma falha intermitente na suíte (<code>no_effective_version</code> ao preparar um caso de <code>test_documento.py</code>), vista uma vez em 29/09, sem causa confirmada e sem novo registro.</li>
+      <li>Uma falha intermitente na suíte (<code>no_effective_version</code> ao preparar um caso de <code>test_documento.py</code>), vista em 29/09 e de novo em 26/12, noutro teste, sem causa confirmada.</li>
     </ul>
 
     <h3 id="evolucoes-nao-fazer">O que o repositório registra que <em>não</em> se deve fazer</h3>
