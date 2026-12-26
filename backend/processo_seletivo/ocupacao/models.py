@@ -677,9 +677,6 @@ class VagaNaoPreenchida(models.Model):
     # O porquê da declaração, ou o motivo do desfazimento. **Escrito e obrigatório** (FR-6323):
     # declarar que uma vaga não será preenchida sem dizer por quê é o "por padrão" que a spec veda.
     fundamento = models.TextField()
-    # Se quem o escreveu foi avisado de que o texto vai à página pública da seleção (FR-6337). As
-    # declarações anteriores à segunda entrega não foram: delas, o público lê só o fato.
-    fundamento_publico = models.BooleanField(default=False)
     # A versão do Edital lida pelo ato (FR-6325): é ela que diz se havia reversão declarada.
     versao = models.ForeignKey(
         VersaoConsolidada, on_delete=models.PROTECT, related_name="vagas_nao_preenchidas"

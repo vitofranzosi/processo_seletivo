@@ -198,13 +198,7 @@ def leitura_da_vaga(*, edital, perfil_id, marco_id, lista_id, fatos_externos=Non
         {
             **externos,
             "ocupam_a_ampla_sem_confirmacao": len(sem_confirmacao),
-            # **A causa nomeada, ou a conta de agora que não confere com a gravada** (achado da
-            # revisão de 26/12/2026). As causas dizem por que a apuração ficou para trás; o saldo
-            # que o ato decide depende de mais do que elas alcançam — quem ocupa pela ampla muda com
-            # o corte, a ordem e o quadro **dela** —, e destinar sobre um saldo velho tiraria a vaga
-            # de quem a ocupa.
-            "apuracao_obsoleta": bool(causas)
-            or min(len(fatos["ocupantes"]), vigente.efetivas) != vigente.ocupadas,
+            "apuracao_obsoleta": bool(causas),
         }
     )
     situacao = conta.situacao(
@@ -1002,8 +996,6 @@ def declarar_nao_preenchida(
             especie=nomes.NAO_PREENCHIDA_DECLARACAO,
             quantidade=quantidade,
             fundamento=texto,
-            # A conferência avisou que o texto vai a público (FR-6337); o das anteriores, não.
-            fundamento_publico=True,
             versao=previa["versao"],
             registrado_por=str(getattr(actor, "subject", actor)),
             registrado_em=ctx.now,
@@ -1473,90 +1465,6 @@ def _conferir_assinatura(previa, assinatura):
         )
 
 
-def destinacoes_de_pe(*, edital, perfil_id, marco_id, lista_id):
-    """As destinações **por ato próprio** desta lista que ninguém desfez."""
-    return list(
-        MovimentoDeVaga.objects.filter(
-            edital=edital,
-            perfil_id=perfil_id,
-            marco_id=marco_id,
-            origem_lista_id=lista_id,
-            especie=nomes.MOVIMENTO_REVERSAO,
-            desfazimentos__isnull=True,
-        ).order_by("registrado_em", "id")
-    )
-
-
-def avisos_do_quadro_retificado(*, edital, antes, depois):
-    """O quadro novo sobre vaga que já saiu da lista: `[(perfil_id, frase)]` (155).
-
-    A destinação continua valendo sobre o quadro novo. A Retificação que já leva à ampla a vaga que
-    a comissão destinou a conta duas vezes: a ampla ganha uma a mais, e a apuração da lista passa a
-    ser recusada. É aviso, e não recusa: o quadro é norma, e quem o muda precisa saber disso antes.
-    """
-    avisos = []
-    for perfil in antes.get("profiles") or []:
-        novo = por_identidade(depois.get("profiles"), perfil.get("id"))
-        if novo is None or _vagas_por_lista(novo) == _vagas_por_lista(perfil):
-            continue
-        movimentos = MovimentoDeVaga.objects.filter(
-            edital=edital,
-            perfil_id=perfil["id"],
-            especie=nomes.MOVIMENTO_REVERSAO,
-            desfazimentos__isnull=True,
-        )
-        quantidade = sum(m.quantidade for m in movimentos)
-        if quantidade:
-            avisos.append(
-                (
-                    str(perfil["id"]),
-                    f"O quadro do Perfil {perfil.get('code')} muda, e {quantidade} vaga(s) "
-                    "reservada(s) dele já foi(ram) destinada(s) à ampla concorrência. A destinação "
-                    "continua valendo sobre o quadro novo: se ele já leva essa vaga à ampla, "
-                    "desfaça antes a destinação, na ocupação, ou ela conta duas vezes.",
-                )
-            )
-    return avisos
-
-
-def _vagas_por_lista(perfil):
-    return {
-        str(linha.get("modalityId") or ""): linha.get("immediateVacancies")
-        for linha in perfil.get("vacancyTable") or []
-    }
-
-
-def cotas_que_a_vaga_abriu(*, edital, movimento_id):
-    """As outras listas de quem hoje é da ampla **por causa** desta vaga — `{lista_id}` (155).
-
-    Quem ocupa a ampla agora, menos quem a ocuparia sem a vaga: são as pessoas que o desfazimento
-    devolve à cota delas.
-    """
-    from processo_seletivo.inscricoes.models import Inscricao
-
-    movimento = _destinacao_do_edital(edital, movimento_id)
-    recorte = {
-        "edital": edital,
-        "perfil_id": movimento.perfil_id,
-        "marco_id": movimento.marco_id,
-        "versao": effective_version(edital_id=edital.id),
-    }
-    try:
-        agora = selectors.ocupantes_da_ampla(**recorte)
-        sem_ela = selectors.ocupantes_da_ampla(**recorte, acrescidas_a_mais=-movimento.quantidade)
-    except calculo.EmpateNaFronteiraDoAlvo:
-        # Sem dizer quem é titular, todas as cotas podem ter sido abertas: a dúvida impede.
-        cotas = Inscricao.objects.filter(edital=edital, profile_id=movimento.perfil_id)
-    else:
-        cotas = Inscricao.objects.filter(id__in=agora - sem_ela)
-    return set(
-        cotas.exclude(modality_id__isnull=True)
-        .exclude(modality_id=movimento.origem_lista_id)
-        .values_list("modality_id", flat=True)
-        .distinct()
-    )
-
-
 def _destinacao_do_edital(edital, movimento_id):
     """A destinação **por ato próprio** deste Edital, ou a recusa (R-005).
 
@@ -1629,12 +1537,9 @@ __all__ = [
     "DESFAZER_NAO_PREENCHIDA",
     "DESFAZIMENTO_IMPEDIDO",
     "DESTINAR",
-    "avisos_do_quadro_retificado",
-    "cotas_que_a_vaga_abriu",
     "declarar_nao_preenchida",
     "desfazer_destinacao",
     "desfazer_nao_preenchida",
-    "destinacoes_de_pe",
     "destinar_vaga",
     "frase_publicada",
     "leitura_da_vaga",

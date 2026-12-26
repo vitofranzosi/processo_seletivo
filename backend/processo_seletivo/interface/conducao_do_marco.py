@@ -165,7 +165,7 @@ def lista_para_o_formulario(lista_id):
 
 
 #: A nota da célula e a razão da conferência, para o recorte que ninguém declarou (126, UX-224).
-NENHUMA_INSCRICAO = "ninguém concorre por esta lista"
+NENHUMA_INSCRICAO = "nenhuma inscrição nesta lista"
 SEM_INSCRITO = "Nenhuma inscrição nesta lista: não há relação, ordem nem apuração a praticar nela."
 
 

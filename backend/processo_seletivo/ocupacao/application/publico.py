@@ -83,7 +83,7 @@ def _da_declaracao(declaracao):
         "frase": f"{vagas} da {onde} "
         + ("foi declarada não preenchida" if uma else "foram declaradas não preenchidas")
         + f" em {dia}.",
-        "fundamento": declaracao.fundamento if declaracao.fundamento_publico else "",
+        "fundamento": declaracao.fundamento,
     }
 
 

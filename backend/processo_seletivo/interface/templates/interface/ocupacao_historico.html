@@ -73,7 +73,7 @@ que ela apurou, e quem audita precisa ver as duas.
   <p class="aviso" role="status"><strong>Esta apuração está obsoleta.</strong> O mundo mudou depois dela:</p>
   <ul class="consequencias">
     {% for causa in passo.causasDeObsolescencia %}
-    <li>{% if causa == "ordem_sucedida" %}a ordem deste recorte foi sucedida{% elif causa == "corte_obsoleto" %}o corte deste recorte não é o que ela leu{% elif causa == "quadro_retificado" %}a linha do quadro que ela leu mudou por Retificação{% elif causa == "movimento_posterior" %}uma vaga passou de uma lista a outra depois dela, e isso muda o que este recorte conta{% endif %}</li>
+    <li>{% if causa == "ordem_sucedida" %}a ordem deste recorte foi sucedida{% elif causa == "corte_obsoleto" %}o corte deste recorte não é o que ela leu{% elif causa == "quadro_retificado" %}a linha do quadro que ela leu mudou por Retificação{% elif causa == "movimento_posterior" %}um movimento de vaga alcançou este recorte depois dela{% endif %}</li>
     {% endfor %}
   </ul>
   {% endif %}

@@ -57,9 +57,6 @@ INVENTARIO = {
     "sorteios/application/habilitacao.py": (
         f"{TRATA_AS_TRES}: `para_o_recorte` tira a retirada da relação reservada"
     ),
-    "sorteios/application/previa.py": (
-        f"{TRATA_AS_TRES}: a retirada, como a eliminação, esvazia a lista reservada do sorteio"
-    ),
     # O recurso.
     "recursos/domain/pejus.py": f"{TRATA_AS_TRES}: a ordem de gravidade",
     "recursos/application/julgar.py": (

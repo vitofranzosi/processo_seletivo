@@ -157,8 +157,6 @@ DESTINACAO_COM_DECLARACAO_DEPENDENTE = "destinacao_com_declaracao_dependente"
 # **A conta que o banco recusaria, dita pelo nome** (155, R-002): `ocupadas + nao_preenchidas`
 # acima das efetivas. A emissão e a declaração a recusam antes de chegar à constraint.
 NAO_PREENCHIDAS_ALEM_DAS_VAGAS = "nao_preenchidas_alem_das_vagas"
-# A lista cedeu à ampla mais do que o quadro retificado lhe deixa.
-CEDIDAS_ALEM_DAS_VAGAS = "cedidas_alem_das_vagas"
 
 # --- A sequência de convocação e o acréscimo do Perfil (184) -----------------------------------
 # As regras de fim da sequência (FR-8603): o que acontece quando as posições acabam. Declaradas, e

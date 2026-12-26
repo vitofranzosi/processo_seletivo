@@ -142,7 +142,7 @@ def test_sobre_apuracao_obsoleta_a_faixa_seguinte_e_recusada(com_continuacao, ge
         causar(edital, gestor, chave="faixa-016-obsoleta")
 
     assert erro.value.code == nomes.APURACAO_OBSOLETA
-    assert "vaga passou de uma lista a outra" in erro.value.detail
+    assert "movimento de vaga alcançou" in erro.value.detail
 
 
 def test_a_faixa_seguinte_nao_revoga_a_anterior(com_continuacao, gestor):

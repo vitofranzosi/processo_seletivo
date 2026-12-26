@@ -50,12 +50,11 @@ class Composicao:
         momento = at or self.at
         marco = self._marco(edital, perfil_id, marco_id, momento)
         lista = self._lista(edital, perfil_id, marco_id, lista_id, momento)
-        contra = {etapa_governada_id: eliminados} if eliminados and etapa_governada_id else {}
-        if not contra and lista_id is not None and lista["natureza"] is None:
-            # A lista de sorteio esvaziada antes da relação: o prazo é o da Etapa que a esvaziou.
-            sorteio = self._sorteio_do_marco(edital, perfil_id, marco_id, momento)
-            contra = ((sorteio or {}).get("eliminadas") or {}).get(str(lista_id)) or {}
-        eliminacao = self._eliminacao(edital, perfil_id, contra, momento) if contra else {}
+        eliminacao = (
+            self._eliminacao(edital, perfil_id, etapa_governada_id, eliminados, momento)
+            if eliminados and etapa_governada_id
+            else {}
+        )
         return {
             "natureza_do_resultado": lista["natureza"],
             "prazo_recursal_ate": lista["prazo"],
@@ -131,9 +130,8 @@ class Composicao:
         pertinente — `None` quando a pergunta não se coloca (155, D-011, FR-6332, FR-6333).
 
         `{"comprovada", "frase", "relacao"}`. **Comprovada são três fatos juntos** (R-007): a
-        lista não tem quem concorra (as inscrições encerradas, e ninguém a declarou ou todos os que
-        a declararam foram eliminados antes do sorteio — `sorteios.previa.recortes_sem_inscrito`), a
-        relação vigente da **ampla** do marco existe, e
+        lista não tem inscrito (as inscrições encerradas e ninguém a declarou —
+        `sorteios.previa.recortes_sem_inscrito`), a relação vigente da **ampla** do marco existe, e
         nenhum participante dela declarou a lista. Sem a relação da ampla, a lista é "relação não
         congelada", e não lista vazia: ausência de registro não é ausência de concorrente.
 
@@ -172,10 +170,7 @@ class Composicao:
         chave = (str(perfil_id), str(marco_id))
         if chave not in self._do_sorteio:
             from processo_seletivo.editais.domain import marcos
-            from processo_seletivo.sorteios.application.previa import (
-                eliminadas_antes_do_sorteio,
-                recortes_sem_inscrito,
-            )
+            from processo_seletivo.sorteios.application.previa import recortes_sem_inscrito
             from processo_seletivo.sorteios.application.selectors import relacao_vigente
             from processo_seletivo.sorteios.models import ParticipanteHabilitado
 
@@ -201,25 +196,14 @@ class Composicao:
                 if sem_inscrito
                 else None
             )
-            eliminadas = (
-                eliminadas_antes_do_sorteio(
-                    edital=edital, conteudo=conteudo, perfil_id=perfil_id, marco_id=marco_id
-                )
-                if sem_inscrito
-                else {}
-            )
-            fora = [i for etapas in eliminadas.values() for ids in etapas.values() for i in ids]
             self._do_sorteio[chave] = {
                 "semInscrito": sem_inscrito,
-                "eliminadas": eliminadas,
                 "relacaoDaAmpla": str(ampla.id) if ampla is not None else None,
                 # **A terceira prova, pela relação congelada, e não pelas inscrições de hoje**: é a
                 # relação que fixou o universo do sorteio, e é ela a relação definitiva pertinente.
-                # Quem foi retirado da reserva está nela, e não declara mais a lista.
                 "declaradasNaAmpla": {
                     str(modalidade)
                     for modalidade in ParticipanteHabilitado.objects.filter(relacao=ampla)
-                    .exclude(inscricao_id__in=fora)
                     .values_list("inscricao__modality_id", flat=True)
                     .distinct()
                     if modalidade
@@ -231,67 +215,54 @@ class Composicao:
 
     # --- o que é da eliminação na Etapa que o corte governa ------------------------------------
 
-    def _eliminacao(self, edital, perfil_id, eliminados_por_etapa, at):
+    def _eliminacao(self, edital, perfil_id, etapa_id, eliminados, at):
         """O prazo e os recursos contra a eliminação de quem está na ordem da reserva (FR-6306).
 
         **A janela é a que a interposição aplica ao Resultado da Etapa** (`recursos/interpor.py`):
-        a do resultado vigente de cada marco que enumera a Etapa, a da publicação preliminar da
-        análise das inscrições, quando é desta Etapa, e a da preliminar da própria Etapa (185). Vale
-        a que fecha por último, pela razão de lá — prazo que restringe direito interpreta-se a favor
-        de quem recorre.
+        a do resultado vigente de cada marco que enumera a Etapa, e a da publicação preliminar da
+        análise das inscrições, quando é desta Etapa. Vale a que fecha por último, pela razão de
+        lá — prazo que restringe direito interpreta-se a favor de quem recorre.
         """
         from django.utils import timezone
 
         from processo_seletivo.divulgacao.domain.publicabilidade import janela_aberta_ate
-        from processo_seletivo.divulgacao.models import (
-            PublicacaoDaEtapa,
-            PublicacaoDasInscricoes,
-        )
+        from processo_seletivo.divulgacao.models import PublicacaoDasInscricoes
         from processo_seletivo.recursos.application import selectors as recursos
         from processo_seletivo.recursos.models import Recurso
 
         momento = at or timezone.now()
         conteudo = _conteudo(edital, at)
-        marcos = [
-            marco
-            for perfil in conteudo.get("profiles") or []
-            if str(perfil.get("id")) == str(perfil_id)
-            for marco in perfil.get("classificationMilestones") or []
-        ]
-        prazos, contra = [], 0
-        for etapa_id, eliminados in eliminados_por_etapa.items():
-            for marco in marcos:
-                if str(etapa_id) in {str(e) for e in marco.get("stages") or []}:
-                    prazos.append(
-                        janela_aberta_ate(
-                            edital=edital, marco_id=marco.get("id"), marco=marco, at=momento
-                        )
-                    )
-            ultima = (
-                PublicacaoDasInscricoes.objects.filter(
-                    edital=edital, etapa_id=etapa_id, natureza="PRELIMINAR"
+        prazos = []
+        for perfil in conteudo.get("profiles") or []:
+            if str(perfil.get("id")) != str(perfil_id):
+                continue
+            for marco in perfil.get("classificationMilestones") or []:
+                if str(etapa_id) not in {str(e) for e in marco.get("stages") or []}:
+                    continue
+                fecha = janela_aberta_ate(
+                    edital=edital, marco_id=marco.get("id"), marco=marco, at=momento
                 )
-                .order_by("publicado_em")
-                .last()
-            )
-            if ultima is not None and ultima.admite_recurso:
-                prazos.append(ultima.recurso_ate)
-            prazos += PublicacaoDaEtapa.objects.filter(
-                edital=edital,
-                etapa_id=etapa_id,
-                natureza="PRELIMINAR",
-                linhas__inscricao_id__in=list(eliminados),
-            ).values_list("recurso_ate", flat=True)
-            pendentes = recursos.recursos_pendentes_da_etapa(edital=edital, etapa_id=etapa_id)
-            # Só os recursos de quem está eliminado na ordem desta lista: o de outra pessoa da Etapa
-            # não devolve ninguém a esta reserva.
-            if pendentes:
-                contra += Recurso.objects.filter(
-                    pk__in=pendentes, inscricao_id__in=list(eliminados)
-                ).count()
-        abertos = [fecha for fecha in prazos if fecha is not None and momento <= fecha]
+                if fecha is not None:
+                    prazos.append(fecha)
+        preliminares = list(
+            PublicacaoDasInscricoes.objects.filter(
+                edital=edital, etapa_id=etapa_id, natureza="PRELIMINAR"
+            ).order_by("publicado_em")
+        )
+        if preliminares:
+            ultimo = preliminares[-1]
+            if ultimo.admite_recurso and ultimo.recurso_ate and momento <= ultimo.recurso_ate:
+                prazos.append(ultimo.recurso_ate)
+        pendentes = recursos.recursos_pendentes_da_etapa(edital=edital, etapa_id=etapa_id)
+        # Só os recursos de quem está eliminado na ordem desta lista: o de outra pessoa da Etapa não
+        # devolve ninguém a esta reserva.
+        contra = (
+            Recurso.objects.filter(pk__in=pendentes, inscricao_id__in=list(eliminados)).count()
+            if pendentes
+            else 0
+        )
         return {
-            "prazo_da_eliminacao_ate": max(abertos) if abertos else None,
+            "prazo_da_eliminacao_ate": max(prazos) if prazos else None,
             "recursos_da_eliminacao": contra,
         }
 
@@ -507,15 +478,64 @@ REVERSAO_POR_SALDO = (
 #: A lista de sorteio em que ninguém concorreu, sob a reversão por saldo.
 SALDO_SEM_APURACAO = (
     "O GPS ainda não leva esta vaga à ampla concorrência: a reversão da quantidade não preenchida "
-    "é aplicada pela apuração, e a lista em que ninguém concorre não tem apuração."
+    "é aplicada pela apuração, e a lista em que ninguém concorreu não tem apuração."
 )
 
 
-def chamadas_dependentes(**pergunta):
-    """O *callable* que os desfazimentos recebem: a conta é da condução (`dependentes.py`)."""
-    from processo_seletivo.convocacao.application import dependentes
+def chamadas_dependentes(
+    *, edital, perfil_id, marco_id, lista_id, movimento_id=None, nao_preenchida_id=None, at=None
+):
+    """As chamadas que dependem do ato a desfazer — `[{id, rotulo, ocupa}]` (155, R-005).
 
-    return dependentes.chamadas_dependentes(**pergunta)
+    **Dependente é a chamada vigente do recorte cuja apuração leu o ato**: o movimento em
+    `movimentosLidos`, ou a declaração em `naoPreenchidasLidas`. Ela foi feita sobre a conta que o
+    ato mudou, e desfazê-lo tiraria a vaga de quem foi chamado para ela. Continua dependente
+    enquanto não tem desfecho, ou quando o desfecho a pôs na vaga (efeito de inclusão); o desfecho
+    que a tirou da vaga a libera.
+
+    **Mora aqui, e não na ocupação** (155, R-004): a ocupação não importa a condução, e esta função
+    é o *callable* que o ato recebe, como `pessoas_chamadas` no acréscimo.
+    """
+    from processo_seletivo.convocacao.application import selectors as conducao
+
+    chave, alvo = (
+        ("movimentosLidos", movimento_id)
+        if movimento_id is not None
+        else ("naoPreenchidasLidas", nao_preenchida_id)
+    )
+    alvo = str(alvo)
+    lidas = [
+        c
+        for c in conducao.vigentes(
+            conducao.convocacoes_do_recorte(
+                edital=edital, perfil_id=perfil_id, marco_id=marco_id, lista_id=lista_id
+            )
+        )
+        if alvo in {str(i) for i in ((c.apuracao.universo or {}).get(chave) or [])}
+    ]
+    dependentes = []
+    for chamada in lidas:
+        desfecho = conducao.desfecho_de(chamada)
+        ocupa = desfecho is not None and desfecho.efeito.especie == nomes.EFEITO_INCLUSAO
+        if desfecho is None or ocupa:
+            dependentes.append((chamada, ocupa))
+    if not dependentes:
+        return []
+    identidades = conducao.identidades_de({c.inscricao_id for c, _ in dependentes})
+    return [
+        {
+            "id": str(chamada.id),
+            "rotulo": _rotulo_da_pessoa(identidades.get(chamada.inscricao_id) or {}),
+            "ocupa": ocupa,
+        }
+        for chamada, ocupa in dependentes
+    ]
+
+
+def _rotulo_da_pessoa(identidade):
+    return " — ".join(
+        parte for parte in (identidade.get("protocolo"), identidade.get("nome")) if parte
+    )
 
 
 def anotar_recortes(*, edital, perfil_id, marco_id, recortes, at=None):
@@ -597,7 +617,7 @@ def frase_da_situacao(leitura, rotulo):
         quantidade = situacao["quantidade"]
         porque = (
             # A lista de sorteio sem relação não tem ordem (155, R-007): a prova é a relação.
-            "ninguém concorre por esta lista, como a relação da ampla concorrência congelada "
+            "ninguém concorreu por esta lista, como a relação da ampla concorrência congelada "
             "comprova."
             if sem_relacao
             else f"ninguém mais na ordem desta lista pode ocupá-la{'s' if quantidade != 1 else ''}."
@@ -622,7 +642,7 @@ def frase_da_situacao(leitura, rotulo):
             # A apuração que aplicaria a reversão por saldo nunca existirá nesta lista: mandar
             # emiti-la seria mandar a uma recusa. O ato próprio espera a decisão sobre o saldo.
             return (
-                f"{_vagas(saldo)} da {lista} a ocupar, e ninguém concorre por ela.{declara}. "
+                f"{_vagas(saldo)} da {lista} a ocupar, e ninguém concorreu por ela.{declara}. "
                 f"{SALDO_SEM_APURACAO}"
             )
         return f"{situacao_da_vaga}{declara}. {REVERSAO_POR_SALDO}"

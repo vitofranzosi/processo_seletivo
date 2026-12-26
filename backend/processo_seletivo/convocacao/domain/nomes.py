@@ -272,8 +272,6 @@ SITUACOES_DO_AVISO = (AVISO_CRIADO, AVISO_FALHOU, AVISO_DISPENSADO, AVISO_DESLIG
 # o desfecho está gravado, e o que se diz é por que o número novo continua sendo ato da ocupação.
 OUTRA_CAUSA_DE_OBSOLESCENCIA = "outra_causa_de_obsolescencia"
 MOVERIA_VAGA = "moveria_vaga"
-# O desfecho que devolveria a pessoa à lista cuja vaga já foi destinada à ampla (155).
-VAGA_JA_DESTINADA = "vaga_ja_destinada"
 
 # --- Documentos e conferência na convocação (115) -----------------------------------------------
 # **Os resultados da conferência são três, e nenhum é estado da convocação** (115, D-004). O estado

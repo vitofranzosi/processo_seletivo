@@ -175,7 +175,7 @@ def test_a_conducao_diz_nao_se_aplica_na_lista_sem_inscrito_e_tira_dos_totais(
     linha = _depois(pagina, "Pessoas com deficiência (PCD)</th>")
     linha = linha[: linha.index("</tr>")]
     assert linha.count('data-estado="nao_se_aplica"') == 4
-    assert linha.count("ninguém concorre por esta lista") == 4
+    assert linha.count("nenhuma inscrição nesta lista") == 4
     assert "<a href" not in linha
     assert "ordem 0 de 2" in " ".join(pagina.split()), "duas listas se aplicam, e não três"
 
@@ -221,7 +221,7 @@ def test_a_convocacao_da_lista_sem_inscrito_nao_manda_a_lugar_nenhum(client, cot
     pagina = _texto(client.get(f"{endereco}?lista={LISTA_PCD}"))
 
     assert "Não se aplica." in pagina
-    assert "Ninguém concorre por esta lista" in pagina
+    assert "Nenhuma inscrição enviada declarou esta lista" in pagina
     assert "Ir para a apuração de ocupação" not in pagina
     assert "faixa seguinte" not in pagina
     assert "Quem pode ser chamado" not in pagina

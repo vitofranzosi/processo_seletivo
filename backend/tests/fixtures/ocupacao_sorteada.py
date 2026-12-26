@@ -207,8 +207,6 @@ def certame_sorteado_com_quadro(
             correlation_id="teste-ocupacao-016",
         )["relacao"]
         for indice, lista in enumerate(RECORTES)
-        # A cota que ninguém declarou não tem relação: o comando a recusaria (155).
-        if lista is None or lista in declaradas.values()
     }
     # **A ocorrência é uma só para os três recortes**: o sorteio é o mesmo evento, e o que muda por
     # recorte é a relação que ele ordena.
@@ -248,7 +246,7 @@ def certame_sorteado_com_quadro(
         "inscricoes": inscricoes,
         "cotista_ppi": inscricoes[0],
         "cotistas_ppi": inscricoes[:cotistas_ppi],
-        "cotista_pcd": inscricoes[cotistas_ppi] if cotistas_pcd else None,
+        "cotista_pcd": inscricoes[cotistas_ppi],
         "atos": atos,
         # A Etapa que o corte governa, lida do publicado — é nela que o `HABILITADA` entra.
         "etapa_governada": (regra or {}).get("governedStage"),
