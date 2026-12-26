@@ -102,3 +102,8 @@
     align-items:center}
   .grupos-do-quadro strong{grid-row:1/3}
 }
+/* No alto contraste, o contorno transparente aparece: sem isto, "não se aplica" ganharia o círculo dos
+   sinais que dizem alguma coisa (225, FR-12765). */
+@media (forced-colors:active){
+  .sinal-nao_se_aplica i,.sinal-nao_exigido i,.sinal-sem_registro i,.sinal-fora_do_portal i{border-color:Canvas}
+}

@@ -1956,3 +1956,9 @@ dl.dados-do-ato-da-convocacao dd{margin:0}
 .titulo-do-grupo{margin:1rem 0 .4rem;font-size:.9375rem;font-weight:600}
 .resultado .linha-do-grupo th{background:var(--cinza-fundo);color:var(--texto);font-weight:600;
   text-align:left}
+/* Alto contraste do sistema (225, FR-12765). Ele tira os fundos: o botão que só tem fundo vira texto, e
+   o selo se confunde com o parágrafo. A marca é imagem e não troca de cor. */
+@media (forced-colors:active){
+  .principal,.ir-para-as-vagas,.acao-aparente,.marca-situacao,.selo-gravando{border:1px solid}
+  .logo-do-gps{forced-color-adjust:none;background:var(--branco)}
+}
