@@ -57,7 +57,19 @@ class ReferenciaConferida:
     situacao: dominio.Situacao
 
     def decisao(self, ato):
-        return dominio.decisao(self.situacao, ato)
+        decisao = dominio.decisao(self.situacao, ato)
+        if decisao == dominio.INFORMA and self.aviso_da_data(ato):
+            return dominio.ADVERTE
+        return decisao
+
+    def aviso_da_data(self, ato):
+        """O dia declarado contra a contagem das extrações (227, FR-12905), nos atos do Edital.
+
+        No congelamento, não: a data já é norma publicada, e o congelamento não a corrige.
+        """
+        if ato == dominio.CONGELAMENTO or not fontes.conta_duas_por_semana(self.referencia.fonte):
+            return ""
+        return dominio.aviso_da_data(self.situacao, _dia_declarado(self.referencia.ocorre_em))
 
     def mensagem(self, ato):
         return dominio.mensagem(
@@ -224,6 +236,23 @@ def conferidas(referencias, situacoes, *, agora):
     ]
 
 
+def avisos_do_dia_da_semana(conteudo, *, base=None):
+    """O aviso da data onde a Caixa não é consultada: a Revisão e a confirmação da Retificação.
+
+    Só o dia da semana, que não depende de rede (227, FR-12905, SC-6501). O ato consulta, e nele o
+    achado é o de `validate_for_publication`, com a contagem. Com `base`, só a referência que a
+    Retificação introduz.
+    """
+    from processo_seletivo.editais.domain.validation import achado_da_data
+
+    agora = timezone.now()
+    return [
+        achado_da_data(item.referencia, aviso)
+        for item in conferidas(referencias_a_conferir(conteudo, base=base), {}, agora=agora)
+        if (aviso := item.aviso_da_data(dominio.SUBMISSAO))
+    ]
+
+
 def detalhe(itens, ato):
     """O `detalhe` do registro de auditoria do ato (FR-3647), ou `None` sem nada conferido."""
     if not itens:
@@ -239,6 +268,7 @@ def detalhe(itens, ato):
                 "caminho": item.referencia.caminho,
                 "alvo": item.referencia.alvo,
                 "declaradaEm": _iso(_dia_declarado(item.referencia.ocorre_em)),
+                **({"avisoDaData": aviso} if (aviso := item.aviso_da_data(ato)) else {}),
             }
             for item in itens
         ]
@@ -293,6 +323,7 @@ def ja_concluido(*, actor, operation, key):
 __all__ = [
     "Referencia",
     "ReferenciaConferida",
+    "avisos_do_dia_da_semana",
     "conferidas",
     "conferir",
     "detalhe",

@@ -17,8 +17,9 @@ EM_BRANCO = "Em branco, o GPS escreve a frase da regra escolhida."
 
 AJUDAS = {
     "occurrenceAt": (
+        # O dia do fim de semana mudou de sábado para domingo em 19/07/2026, e ainda varia (227).
         "O dia em que a fonte extrai os números, e não o do sorteio pela comissão. A Loteria "
-        "Federal extrai, em geral, às quartas e aos sábados.",
+        "Federal extrai, em geral, às quartas e no fim de semana, no sábado ou no domingo.",
         "Vale o horário de Brasília. Antes desse instante, não haver resultado quer dizer que a "
         "fonte ainda não publicou, e não que não publicará.",
     ),

@@ -57,12 +57,18 @@ class Observacao:
 
     Falha de acesso, portanto, **não grava nada**: o comando recusa, diz o que houve, e quem opera
     tenta de novo.
+
+    **`concurso_inexistente` é uma falha de acesso com nome** (227, FR-12910): a fonte respondeu, em
+    todas as tentativas, que não tem aquele concurso. Continua sem gravar nada, porque é a mesma
+    resposta do concurso que ainda não aconteceu; quem a junta às outras duas provas é
+    `ocorrencia.declarar_nao_realizada`.
     """
 
     material_bruto: str = ""
     ocorrida_nao_antes_de: object = None
     indisponivel: bool = False
     falha_de_acesso: bool = False
+    concurso_inexistente: bool = False
     evidencia: str = ""
     # **O detalhe técnico da falha de acesso, e só para o log** (124, FR-3962): nome de exceção e
     # texto da biblioteca de rede, uma entrada por tentativa. Não vai à mensagem nem a registro do
@@ -93,6 +99,9 @@ class FonteExterna:
     # conferência não vira advertência em todo Edital dela. A forma é uma expressão compilada.
     FORMA_DA_REFERENCIA = None
     SABE_CONFERIR = False
+    # Se vale para ela a contagem de `conferencia.aviso_da_data` (227, FR-12905). O calendário é o
+    # da Loteria Federal, e fonte nenhuma o herda por publicar só a data.
+    CONTA_DUAS_POR_SEMANA = False
 
     def observar(self, *, fonte: str, referencia: str) -> Observacao:  # pragma: no cover - contrato
         raise NotImplementedError
@@ -260,9 +269,15 @@ def sabe_conferir(nome):
     return bool(getattr(classe, "SABE_CONFERIR", False))
 
 
+def conta_duas_por_semana(nome):
+    """Se o dia declarado para esta fonte se confere contra a contagem (227, FR-12905)."""
+    return bool(getattr(_classe(nome), "CONTA_DUAS_POR_SEMANA", False))
+
+
 __all__ = [
     "FonteExterna",
     "Observacao",
+    "conta_duas_por_semana",
     "fonte_declarada",
     "fontes_publicadas",
     "forma_da_referencia",

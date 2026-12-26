@@ -1380,7 +1380,11 @@ def advertencias_do_ato(retificacao):
     from processo_seletivo.ocupacao.application.sequencia import avisos_da_retificacao
 
     # Depende da ocupação, e não só do conteúdo: por isso não está em `validate_for_publication`.
-    return _advertencias_do_conteudo(retificacao, content) + [
+    return [
+        *_advertencias_do_conteudo(retificacao, content),
+        # O dia da semana da extração introduzida, sem consultar a Caixa (227, FR-12905).
+        *conferencia.avisos_do_dia_da_semana(content, base=vigente),
+    ] + [
         ValidationFinding(
             Severity.WARNING,
             "convocation_sequence_already_consumed",

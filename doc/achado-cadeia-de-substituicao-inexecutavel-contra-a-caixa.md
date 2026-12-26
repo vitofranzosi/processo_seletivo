@@ -7,6 +7,11 @@
 > **Não é escopo da `116`, e não vira escopo por estar escrito aqui.** O que se registra é o defeito,
 > a evidência, o que ele custa e o que uma spec corretiva teria de decidir. Priorizar é do usuário.
 
+> **Resolvido em 26/12/2026** pela [227](../specs/227-seis-decisoes/spec.md) (FR-12910, FR-12911), por
+> decisão do usuário: com o instante declarado passado, a resposta da Caixa de que o concurso não existe
+> e um último concurso maior, a comissão declara, com motivo, que a extração não foi realizada, e a
+> regra publicada passa à seguinte. O texto abaixo é o do achado, como foi escrito.
+
 ## O que acontece
 
 Todo Edital com sorteio publica uma regra de substituição: *"se a ocorrência declarada faltar, vale a

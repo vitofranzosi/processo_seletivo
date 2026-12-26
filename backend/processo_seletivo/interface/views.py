@@ -322,6 +322,7 @@ from processo_seletivo.shared.application.commands import command_context
 from processo_seletivo.shared.arquivos import aceitar, tamanho_legivel
 from processo_seletivo.shared.http import marcar_como_privada
 from processo_seletivo.shared.tempo import ZONA as ZONA_INSTITUCIONAL
+from processo_seletivo.sorteios.application import conferencia as conferencia_do_sorteio
 from processo_seletivo.unidades.application import selectors as unidades_selectors
 from processo_seletivo.unidades.application.autoridades import cadastrar as cadastrar_autoridade
 from processo_seletivo.unidades.application.autoridades import corrigir as corrigir_autoridade
@@ -1314,6 +1315,8 @@ def _pendencias(edital, *, agora=None, ator=None, snapshot=None):
         validate_for_publication(snapshot, ato=ATO_DE_PUBLICACAO, agora=agora)
         # O número digitado antes da `162` só se lê nas linhas do rascunho (FR-6940).
         + advertencias_do_numero_digitado(edital, snapshot)
+        # O dia da semana da extração se confere sem a Caixa, que a Revisão não consulta (227).
+        + conferencia_do_sorteio.avisos_do_dia_da_semana(snapshot)
         # As decisões dos modelos de etapa sem resposta (199, FR-10143): impedem a submissão, e
         # por isso estão no que falta para submeter.
         + (
@@ -16098,6 +16101,8 @@ def sorteio(request, edital_id, marco_id):
 # participantes"* — no minuto mais visto do certame, com a transmissão aberta. A recusa tinha o
 # mesmo vício, e prefixava *"Não foi possível publicar"* uma falha da fonte externa.
 RELACAO, OCORRENCIA, SORTEIO, ANULACAO = "relacao", "ocorrencia", "sorteio", "anulacao"
+# Só a recusa tem este tipo: o desfecho da declaração é o da indisponibilidade registrada (227).
+NAO_REALIZADA = "nao_realizada"
 
 
 def _fonte_publica_so_a_data(ocorrencia):
@@ -16290,7 +16295,7 @@ def fragmento_conferir_referencia(request):
                 dominio.ADVERTE: "adverte",
                 dominio.INFORMA: "informa",
             }[item.decisao(ato)],
-            "texto": item.mensagem(ato),
+            "texto": f"{item.mensagem(ato)} {item.aviso_da_data(ato)}".rstrip(),
         }
     if sem_fonte:
         contexto["texto"] += (
@@ -16322,8 +16327,8 @@ def _com_a_lista_da_relacao(declarado):
     return {**(declarado or {}), "listaId": str(lista_id) if lista_id else ""}
 
 
-def _recusa_do_sorteio(request, tipo, recusa):
-    request.session["erro_do_sorteio"] = {"tipo": tipo, "detalhe": recusa.detail}
+def _recusa_do_sorteio(request, tipo, recusa, **oferta):
+    request.session["erro_do_sorteio"] = {"tipo": tipo, "detalhe": recusa.detail, **oferta}
 
 
 @require_http_methods(["POST"])
@@ -16373,7 +16378,10 @@ def observar_ocorrencia_do_sorteio(request, edital_id, marco_id):
     congelamento, e `derivation` publica como ele foi escolhido a partir da data programada
     (FR-013, FR-017).
     """
-    from processo_seletivo.sorteios.application.ocorrencia import observar_ocorrencia
+    from processo_seletivo.sorteios.application.ocorrencia import (
+        EXTRACAO_PULADA,
+        observar_ocorrencia,
+    )
     from processo_seletivo.sorteios.application.previa import recortes_do_marco
 
     ator, edital, _ = _edital_para_classificar(request, edital_id, somente_gestao=True)
@@ -16415,7 +16423,65 @@ def observar_ocorrencia_do_sorteio(request, edital_id, marco_id):
     except DomainError as recusa:
         if recusa.status == 404:
             raise Http404 from recusa
-        _recusa_do_sorteio(request, OCORRENCIA, recusa)
+        # **A declaração só é oferecida na própria recusa** (227, FR-12910): a tela não consulta a
+        # fonte ao abrir, e guardar a resposta dela pediria um registro que ninguém mais lê.
+        oferta = {"nao_realizada": referencia} if recusa.code == EXTRACAO_PULADA else {}
+        _recusa_do_sorteio(request, OCORRENCIA, recusa, **oferta)
+    return redirect(destino)
+
+
+@require_http_methods(["POST"])
+def declarar_extracao_nao_realizada(request, edital_id, marco_id):
+    """A comissão declara que a fonte não realizou a extração da vez (227, FR-12910).
+
+    **O formulário diz de qual extração a pessoa tomou ciência, e não qual descartar.** A que vale
+    é a derivada da regra publicada: se outra sessão já declarou esta e a vez passou adiante, a
+    ciência dada aqui não serve para a seguinte. A já declarada responde como da primeira vez.
+    """
+    from processo_seletivo.sorteios.application.ocorrencia import declarar_nao_realizada
+    from processo_seletivo.sorteios.application.previa import recortes_do_marco
+
+    ator, edital, _ = _edital_para_classificar(request, edital_id, somente_gestao=True)
+    if ator is None:
+        return identidade.pedir_identificacao(request)
+    destino = reverse("interface:sorteio", args=[edital_id, marco_id])
+    estado = recortes_do_marco(
+        edital=edital, perfil_id=_perfil_do_marco(edital, marco_id), marco_id=marco_id
+    )
+    referencia = request.POST.get("referencia") or ""
+    declaradas = {item["referencia"] for item in estado["ocorrencias_descartadas"]}
+    try:
+        if not referencia or referencia not in {estado["proxima_referencia"], *declaradas}:
+            raise DomainError(
+                "not_held_reference_changed",
+                "Esta não é a extração que a regra publicada determina agora. Nada foi registrado.",
+                409,
+            )
+        _desfecho_do_sorteio(
+            request,
+            OCORRENCIA,
+            declarar_nao_realizada(
+                actor=ator,
+                processo_id=edital.processo_id,
+                fonte=(estado["metodo"] or {}).get("source", ""),
+                referencia=referencia,
+                ocorre_em=estado["ocorre_em"],
+                motivo=request.POST.get("motivo"),
+                ciente=bool(request.POST.get("ciencia")),
+                idempotency_key=request.POST.get("chave_idempotencia") or uuid4().hex,
+                correlation_id=getattr(request, "correlation_id", ""),
+            ),
+        )
+    except DomainError as recusa:
+        if recusa.status == 404:
+            raise Http404 from recusa
+        # Faltou o motivo ou a ciência: o formulário volta, com o que já se escreveu.
+        oferta = (
+            {"nao_realizada": referencia, "motivo": request.POST.get("motivo") or ""}
+            if recusa.status == 422
+            else {}
+        )
+        _recusa_do_sorteio(request, NAO_REALIZADA, recusa, **oferta)
     return redirect(destino)
 
 

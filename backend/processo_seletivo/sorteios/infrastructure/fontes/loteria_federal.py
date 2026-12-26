@@ -12,6 +12,7 @@ interpreta ausência como erro. Devolve o que a fonte publicou, ou diz que não 
 
 import json
 from datetime import date, datetime
+from http.client import HTTPException
 from urllib import error, request
 
 from django.conf import settings
@@ -31,6 +32,7 @@ class LoteriaFederal(FonteExterna):
     # Só algarismos: a API recusa com HTTP 400 até a grafia `6106-9` do comunicado dela (116).
     FORMA_DA_REFERENCIA = conferencia.FORMA_DO_CONCURSO
     SABE_CONFERIR = True
+    CONTA_DUAS_POR_SEMANA = True
 
     def consultar_ultimo(self):
         """O último concurso realizado — a única coisa que a Caixa permite afirmar (116, FR-3628).
@@ -87,6 +89,7 @@ class LoteriaFederal(FonteExterna):
         limite = float(getattr(settings, "SORTEIO_FONTE_TIMEOUT_SEGUNDOS", 10))
         motivo = ""
         falhas = []
+        negativas = 0
         resposta_da_fonte = ""
         for _ in range(tentativas):
             try:
@@ -95,7 +98,9 @@ class LoteriaFederal(FonteExterna):
                 ) as resposta:
                     corpo = json.loads(resposta.read().decode("utf-8"))
             except (error.URLError, TimeoutError, ValueError) as falha:
-                motivo = _motivo_da_falha(falha)
+                inexistente = _diz_que_nao_existe(falha)
+                negativas += inexistente
+                motivo = CONCURSO_INEXISTENTE if inexistente else _motivo_da_falha(falha)
                 falhas.append(f"{type(falha).__name__}: {falha}")
                 continue
             material = _bilhetes_premiados(corpo)
@@ -127,6 +132,9 @@ class LoteriaFederal(FonteExterna):
         # aplicação escreve com a correlação do pedido (FR-3962).
         return Observacao(
             falha_de_acesso=True,
+            # Todas as tentativas, e não a última: um erro no meio delas é um serviço instável, e
+            # serviço instável não prova ausência (227, FR-12911).
+            concurso_inexistente=negativas == tentativas,
             evidencia=f"Concurso {referencia} de {fonte}: {motivo}, em {tentativas} tentativa(s).",
             falhas=tuple(falhas),
         )
@@ -152,6 +160,28 @@ def _uma_chamada(endereco):
     if not isinstance(corpo, dict):
         return None, conferencia.SEM_O_ULTIMO
     return corpo, ""
+
+
+CONCURSO_INEXISTENTE = "a Caixa respondeu que esse concurso não existe"
+
+
+def _diz_que_nao_existe(falha):
+    """O 500 com o 404 interno — a resposta da Caixa a concurso que ela não tem (227, FR-12910).
+
+    **O 500 sozinho não basta**: é também o de um erro do serviço. O que distingue os dois é o
+    `exceptionMessage`, que embrulha a resposta do sistema de dentro com o código dela (gravado em
+    `doc/estudo-extracao-da-loteria-federal-2026-11-03/respostas/federal_6115.json`). Qualquer outra
+    forma, inclusive o 412 do número fora da faixa, é um erro como os demais.
+    """
+    if not isinstance(falha, error.HTTPError) or falha.code != 500:
+        return False
+    try:
+        interna = json.loads(json.loads(falha.read().decode("utf-8"))["exceptionMessage"])
+        return interna["StatusCode"] == 404
+    except (OSError, HTTPException, ValueError, KeyError, TypeError):
+        return False
+    finally:
+        falha.close()
 
 
 def _motivo_da_falha(falha):
