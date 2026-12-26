@@ -30,12 +30,11 @@ from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 
+from processo_seletivo.comissoes.domain import funcoes
 from processo_seletivo.comissoes.domain.autorizacao import (
     BASES_DA_GESTAO_DA_COMISSAO,
     pode_gerir_comissao,
 )
-from processo_seletivo.comissoes.domain.funcoes import Funcao
-from processo_seletivo.comissoes.models import MembroComissao
 from processo_seletivo.formalizacao.application import (
     conjunto,
     definir,
@@ -272,13 +271,14 @@ def _historico_de_exportacoes(edital, *, perfis=None, exportacoes=None):
 
 
 def _presidencia(edital):
-    """Quem preside a comissão do Processo, pelo nome: com quem o setor fala (FR-12251)."""
+    """Quem preside a comissão do Processo, pelo nome: com quem o setor fala (FR-12251).
+
+    Quem está com o acesso suspenso não responde pela análise (227, FR-12900).
+    """
     from processo_seletivo.seguranca.application.acessos import nomes_dos_autores
 
     membros = list(
-        MembroComissao.objects.filter(
-            processo_id=edital.processo_id, ativo=True, funcao=Funcao.PRESIDENTE
-        ).order_by("criado_em")
+        funcoes.quem_conduz().filter(processo_id=edital.processo_id).order_by("criado_em")
     )
     legiveis = nomes_dos_autores({m.identity_subject for m in membros}) if membros else {}
     # Sem pessoa registrada, o nome legível é o identificador; o rótulo da comissão diz mais.

@@ -447,6 +447,8 @@ conferir que universos e documentos anteriores continuam reproduzíveis.
   alterar prazo, atribuição ou decisão.
   > **Emendado pela `193` (FR-9550, 16/12/2026):** sem caixa institucional: o aviso operacional vai
   > à presidência ativa ou, sem ela, aos Gestores vigentes do escopo.
+  > **Emendado pela `227` (FR-12900, 26/12/2026):** a presidência com o acesso suspenso não conta: sem
+  > outra, o aviso e o caso vão aos Gestores.
 - **FR-8461**: Aviso e tela do candidato DEVEM ser neutros e NÃO DEVEM expor existência, quantidade,
   nome, e-mail, Perfil, protocolo, documento ou manifestação de outra identidade.
   > **Emendado pela `191` (FR-9300, FR-9301, 16/12/2026), por decisão do usuário:** a **tela** do

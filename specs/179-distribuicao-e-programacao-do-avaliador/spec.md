@@ -118,7 +118,8 @@ Escolhas técnicas e de texto, por delegação. Nenhuma decisão do usuário mud
 - **Mais três situações nomeadas** na lista por pessoa da FR-8228: quem não está mais alocado à Etapa e
   ainda tem entrevistas distribuídas; quem já foi avisado e ficou sem entrevista nenhuma — não recebe,
   pela FR-8221, e a tela manda falar com a pessoa —; e quem só tem entrevistas que já aconteceram, a
-  quem o gesto não é oferecido.
+  quem o gesto não é oferecido. *Desde 26/12/2026 (FR-12920 da `227`), quem foi avisado e ficou sem
+  entrevista por acontecer recebe: ver as emendas da FR-8221 e da FR-8223.*
 - **O aviso interrompido não conta como aviso**: a pessoa volta ao gesto. O que falhou tem o reenvio.
 - **A mudança se mede do último aviso que chegou à pessoa**, e não do mais recente (FR-8224): o que
   falhou ou está na fila só diz isso. O de resultado indeterminado conta como chegado.
@@ -423,13 +424,19 @@ envio automático a cada remarcação, recebe cinco mensagens num dia de ajustes
   exige.
 - **FR-8221**: Recebe o aviso o avaliador alocado à Etapa, com ao menos uma entrevista com horário
   publicado, sem conflito em entrevista futura, e com e-mail conhecido (FR-8226). Quem não recebe
-  MUST ser nomeado, com o motivo e o que fazer.
+  MUST ser nomeado, com o motivo e o que fazer. **Emendada em 26/12/2026 (FR-12920 da `227`):** recebe
+  também quem já foi avisado e não tem mais nenhuma entrevista por acontecer na Etapa — porque passaram
+  a outra pessoa, foram canceladas, ou porque ele saiu da Etapa ou da comissão —, enquanto ainda faltar
+  alguma das entrevistas de que o aviso falava. Uma vez só; sem e-mail ou suspenso, fica fora.
 - **FR-8222**: Antes da confirmação, a tela MUST mostrar quantos avaliadores receberão, quem fica fora
   e por quê, e o assunto e o texto exatos de uma das mensagens, sem gravar nem enviar nada.
 - **FR-8223**: A mensagem MUST ter o Edital, a Etapa, o número de entrevistas, o primeiro e o último
   dia, os nomes das bancas, o link para a Programação dele na Mesa, e a frase de que a programação
   que vale é a do GPS. A mensagem MUST NOT ter nome, protocolo, CPF, e-mail ou telefone de candidato,
-  Modalidade, nem o endereço da sala.
+  Modalidade, nem o endereço da sala. **Emendada em 26/12/2026 (FR-12920 da `227`):** a mensagem de
+  quem ficou sem entrevista é outra: a Etapa, o Edital, que ele não tem mais entrevistas nela e que
+  desconsidere a programação do aviso anterior, com a data dele. Sem link, porque quem saiu da Etapa não
+  abre a Programação. As proibições são as mesmas.
 - **FR-8224**: Para cada avaliador, o GPS MUST guardar o estado da programação que lhe foi avisado. A
   programação dele **mudou depois do aviso** quando o estado de hoje difere do avisado — e só então;
   voltar ao estado avisado MUST desfazer a marca.
