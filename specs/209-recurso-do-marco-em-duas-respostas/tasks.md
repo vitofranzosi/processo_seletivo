@@ -83,7 +83,8 @@ tarefa serve. Os caminhos partem de `backend/`.
   no `AGENTS.md`.
 - [x] T052 `make lint check` e a suíte inteira contra PostgreSQL (SC-5105).
 - [ ] T053 **(humano)** a validação da SC-5104 com a equipe que elabora Editais.
-- [ ] T054 **(usuário)** a aprovação da versão 2 do modelo do bolsista, no merge do PR (D-007).
+- [x] T054 **(usuário)** a aprovação da versão 2 do modelo do bolsista, no merge do PR (D-007).
+  *(26/12/2026, `225`: o PR foi mergeado, que era a aprovação pedida.)*
 - [ ] T055 **(depois do merge)** a nota nas Novidades do GPS, a Visão do Sistema e o `CHANGELOG`
   dela. A nota só entra com o PR na `main` (`doc/curadoria-das-novidades.md`); o rascunho e os
   trechos a atualizar estão em [verificacao.md](verificacao.md).

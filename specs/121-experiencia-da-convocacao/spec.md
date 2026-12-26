@@ -4,8 +4,8 @@
 
 **Created**: 2026-11-05
 
-**Status**: Draft, **só documental**. Nenhum código, migration, rota ou tela foi alterado. As
-decisões têm duas origens:
+**Status**: Implementada e mergeada em 06/11/2026 (#404), com `rastreabilidade.md` e `verificacao.md`. *Corrigido em
+26/12/2026: a linha dizia "Draft, só documental", que era o estado da especificação.* As decisões têm duas origens:
 
 - **Do usuário, em 05/11/2026, no parecer sobre o estudo:** as dez decisões da seção 11 do estudo,
   citadas aqui como *1ª a 10ª decisão do estudo*. Não se reabrem.
