@@ -122,6 +122,7 @@ INVENTARIO = {
     "validade-do-processo-seletivo": (BLOCO, ("interface/validade_do_processo_seletivo.html",)),
     "agenda-configurar": (BLOCO, ("interface/agenda_montar.html",)),
     "agenda-publicar": (BLOCO, ("interface/agenda_publicada.html",)),
+    "agenda-avisar-avaliadores": (BLOCO, ("interface/agenda_publicada.html",)),
     "agenda-reenviar": (BLOCO, ("interface/agenda_publicada.html",)),
     "agenda-remarcar": (BLOCO, ("interface/agenda_publicada.html",)),
     "agenda-cancelar": (BLOCO, ("interface/agenda_publicada.html",)),

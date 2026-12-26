@@ -171,7 +171,11 @@ class Aviso(_AppendOnly):
                     | (Q(origem=nomes.AGENDA, natureza="") & ~Q(referencia_da_publicacao=""))
                     # A da convocação publicada cita a publicação que convoca (214).
                     | (Q(origem=nomes.CONVOCACAO, natureza="") & ~Q(referencia_da_publicacao=""))
-                    | Q(origem=nomes.PASSO, natureza="", referencia_da_publicacao="")
+                    | Q(
+                        origem__in=(nomes.PASSO, nomes.PROGRAMACAO),
+                        natureza="",
+                        referencia_da_publicacao="",
+                    )
                     | Q(origem=nomes.COINCIDENCIA, natureza="", referencia_da_publicacao="")
                     | (
                         Q(origem__in=(nomes.SUSPENSAO, nomes.RETOMADA), natureza="")
@@ -186,6 +190,7 @@ class Aviso(_AppendOnly):
                     origem__in=(
                         nomes.AGENDA,
                         nomes.PASSO,
+                        nomes.PROGRAMACAO,
                         nomes.COINCIDENCIA,
                         nomes.SUSPENSAO,
                         nomes.RETOMADA,
@@ -196,8 +201,15 @@ class Aviso(_AppendOnly):
             # **A Etapa é obrigatória no passo, e o Perfil falta só nele** (171, T-004). O passo não
             # tem marco, e a Etapa é o ato que ele cita. A agenda (167) pode citá-la também — o
             # plano dela previu preenchê-la quando a coluna existisse —; as três primeiras, nunca.
+            # A programação de quem avalia (179) é da Etapa inteira: nem marco, nem Perfil.
             models.CheckConstraint(
                 condition=Q(origem=nomes.PASSO, etapa_id__isnull=False, marco_id__isnull=True)
+                | Q(
+                    origem=nomes.PROGRAMACAO,
+                    etapa_id__isnull=False,
+                    marco_id__isnull=True,
+                    perfil_id__isnull=True,
+                )
                 | Q(
                     origem=nomes.COINCIDENCIA,
                     etapa_id__isnull=True,
@@ -222,6 +234,7 @@ class Aviso(_AppendOnly):
                     ~Q(
                         origem__in=(
                             nomes.PASSO,
+                            nomes.PROGRAMACAO,
                             nomes.COINCIDENCIA,
                             nomes.SUSPENSAO,
                             nomes.RETOMADA,
@@ -308,12 +321,30 @@ class DestinatarioDoAviso(_AppendOnly):
     **O universo inteiro, e não só quem recebe** (`D-003`): na chamada, quem já tem desfecho fica
     aqui como não elegível, com o motivo, para que a lista do ato continue rastreável. Recebe
     mensagem quem é elegível **e** tem endereço.
+
+    **Ou um membro da comissão, no lugar da inscrição** (179, T-014): o aviso da programação vai a
+    quem avalia. A fila, o limite por minuto, a retentativa e o reenvio são os mesmos; só o que é
+    da inscrição deixa de existir ali.
     """
 
     aviso = models.ForeignKey(Aviso, on_delete=models.PROTECT, related_name="destinatarios")
     inscricao = models.ForeignKey(
-        "inscricoes.Inscricao", on_delete=models.PROTECT, related_name="avisos"
+        "inscricoes.Inscricao",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="avisos",
     )
+    membro = models.ForeignKey(
+        "comissoes.MembroComissao",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="avisos_de_programacao",
+    )
+    # O estado da programação que este aviso disse (179, FR-8224): diferente do de hoje, a
+    # programação mudou depois dele.
+    resumo_da_programacao = models.CharField(max_length=64, blank=True, default="")
     convocacao = models.ForeignKey(
         "convocacao.Convocacao",
         null=True,
@@ -339,6 +370,12 @@ class DestinatarioDoAviso(_AppendOnly):
             # **A deduplicação da `FR-1249`**: quem concorre na ampla e numa reserva aparece nas
             # duas publicações do marco e recebe uma mensagem só.
             models.UniqueConstraint(fields=["aviso", "inscricao"], name="uq_destinatario_do_aviso"),
+            models.UniqueConstraint(fields=["aviso", "membro"], name="uq_destinatario_membro"),
+            models.CheckConstraint(
+                condition=Q(inscricao__isnull=False, membro__isnull=True, resumo_da_programacao="")
+                | (Q(inscricao__isnull=True, membro__isnull=False) & ~Q(resumo_da_programacao="")),
+                name="ck_destinatario_inscricao_ou_membro",
+            ),
             models.CheckConstraint(
                 condition=Q(elegibilidade__in=nomes.ELEGIBILIDADES),
                 name="ck_destinatario_elegibilidade",
@@ -346,7 +383,8 @@ class DestinatarioDoAviso(_AppendOnly):
         ]
 
     def __str__(self):
-        return f"inscrição {self.inscricao_id} no aviso {self.aviso_id}"
+        quem = f"inscrição {self.inscricao_id}" if self.inscricao_id else f"membro {self.membro_id}"
+        return f"{quem} no aviso {self.aviso_id}"
 
 
 class TentativaDeEnvio(_AppendOnly):
