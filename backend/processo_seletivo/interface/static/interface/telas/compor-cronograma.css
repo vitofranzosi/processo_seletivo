@@ -37,3 +37,32 @@ fieldset.linha>legend .marca-pdf{display:inline-block;margin-left:.5rem;padding:
   border-radius:999px;background:var(--cinza-fundo);color:var(--texto-fraco);font-size:.75rem;
   font-weight:600;text-transform:none;letter-spacing:0;white-space:nowrap}
 fieldset.linha>legend .marca-pdf[hidden]{display:none}
+/* A prévia: o Cronograma inteiro antes dos cartões (144, UX-393, UX-394). Compacta de propósito —
+   quem tem quinze Eventos não pode rolar a tela para chegar ao primeiro cartão. */
+.previa-do-cronograma{background:var(--branco);border:1px solid var(--borda);border-radius:6px;
+  padding:.75rem 1rem;margin:0 0 1rem}
+.previa-do-cronograma h3{margin:0}
+.previa-do-cronograma .contagem{margin:.1rem 0 .5rem;color:var(--texto-fraco);font-size:.875rem}
+.previa-do-cronograma .ressalva{margin:.5rem 0 0;font-size:.875rem}
+.previa-do-cronograma th,.previa-do-cronograma td{padding:.3rem .5rem;font-size:.875rem}
+.previa-do-cronograma tbody th{font-weight:400;overflow-wrap:anywhere}
+.previa-do-cronograma tbody td{white-space:nowrap;font-variant-numeric:tabular-nums}
+/* Atenuada como o cartão, e quem diz o estado é a palavra "Oculto" da última coluna. */
+.previa-do-cronograma .fora-do-pdf>*{color:var(--texto-fraco);background:var(--fundo)}
+.acima-dos-eventos{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;margin:0 0 1rem}
+.acima-dos-eventos .contadores,.resultado-da-ordem{margin:0}
+.resultado-da-ordem{font-size:.875rem;color:var(--texto-fraco)}
+/* No celular as quatro colunas não cabem: o nome e a situação na primeira linha, as datas embaixo, com
+   o nome da coluna que o cabeçalho deixou de dar. */
+@media (max-width:40rem){
+  .previa-do-cronograma thead{display:none}
+  .previa-do-cronograma tbody tr{display:grid;grid-template-columns:1fr auto;
+    border-bottom:1px solid var(--borda)}
+  .previa-do-cronograma tbody tr:last-child{border-bottom:none}
+  .previa-do-cronograma tbody tr>*{border-bottom:none;padding:.1rem .25rem}
+  .previa-do-cronograma tbody td{grid-column:1 / -1}
+  .previa-do-cronograma tbody td:last-child{grid-column:2;grid-row:1}
+  .previa-do-cronograma td:nth-child(2)::before{content:"Início: "}
+  .previa-do-cronograma td:nth-child(3):not(:empty)::before{content:"Término: "}
+  .previa-do-cronograma td:nth-child(3):empty{display:none}
+}

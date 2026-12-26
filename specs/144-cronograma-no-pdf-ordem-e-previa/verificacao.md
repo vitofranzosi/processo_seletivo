@@ -52,3 +52,25 @@ JavaScript, citações e README: 7 195 passando, 1 pulado.
 aparece como "(vazia — não sai no documento)". O rótulo é reescrito pelo `conteudo.js` a partir do
 estado `nao-sai`, e distinguir "vazia" de "toda oculta" pede um estado novo no script — fora do
 incremento A. A Revisão, que é onde quem homologa decide, já diz a causa certa.
+
+## Incrementos B e C — ordenar e prévia (26/12/2026, força-tarefa da `225`)
+
+**O que mudou desde novembro e pesou aqui.** O `ordenacao.js` passou a ligar listas aninhadas (146) e
+a etapa ganhou a ajuda recolhida (199) e o Evento vinculado sem lixeira (185); nenhum dos três muda o
+desenho. O Evento da publicação própria continua com o vínculo depois de ordenar porque o vínculo vem
+do gravado, pela identidade, e não da posição.
+
+**Escolhas de implementação.** O resultado da ordenação é texto visível ao lado do botão, e não só do
+leitor de tela: em "já estão em ordem" nada se move, e quem enxerga ficaria sem resposta. Ele sai
+quando a pessoa muda um campo ou move um cartão, para não afirmar o que deixou de ser verdade.
+
+**No navegador** (Chromium, `navegador/test_jornada_do_cronograma.py`, com capturas conferidas):
+
+- 1440 e 375 px, sem rolagem horizontal da página e sem violação de CSP: acrescentar, ocultar, mudar
+  a data, ordenar, gravar, recarregar e ler a prévia do PDF; nenhum pedido ao servidor entre a
+  alternância e a segunda ordenação;
+- só com o teclado: Enter em "Ordenar" e nas setas, com o foco lido depois dos observadores. Com o
+  `assistente.js` anterior o caso falha — o foco saía do botão para o primeiro campo do cartão movido;
+- Evento sem data ao fim e com o campo intacto, todos ocultos, lista vazia e somente leitura.
+
+**Não verificado:** Safari e Firefox, e leitor de tela de verdade.
