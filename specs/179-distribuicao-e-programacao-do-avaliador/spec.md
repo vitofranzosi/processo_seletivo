@@ -10,7 +10,8 @@ autorizada pelo usuário na terceira rodada dele. **Dois incrementos**, que se i
 o **Incremento 1** (distribuição coerente e programação no GPS) e o **Incremento 2** (aviso por
 e-mail ao avaliador). O segundo usa a programação e os destinatários que o primeiro define, e não o
 reformula. As três decisões que estavam recomendadas foram aprovadas pelo usuário no mesmo dia
-(ver *Clarifications*); plan e tasks no mesmo dia.
+(ver *Clarifications*); plan e tasks no mesmo dia. O Incremento 1 está na `main` (#583); o
+Incremento 2 foi implementado em 26/12/2026, na força-tarefa da `225`.
 
 **Input**: o pedido de 16/11/2026 para que cada banca receba por e-mail a programação das
 entrevistas; as duas rodadas do estudo, que mostraram que a pergunta certa não é "quem está na
@@ -101,6 +102,27 @@ Scope*.
   recusa os pares com sobreposição, preservando os demais critérios da distribuição — menor carga
   projetada, desempate estável, impedimento, exposição, proposta conferida sob trava —, revisando a
   FR-107 da `012` (`D-004`).
+
+### Session 2026-12-26 (implementação do Incremento 2, na força-tarefa da `225`)
+
+Escolhas técnicas e de texto, por delegação. Nenhuma decisão do usuário mudou.
+
+- **A FR-084 da `010` ganhou a décima quarta situação, e não a oitava**: outras sete entraram desde
+  novembro. Onde esta spec diz "oitava" ou "oito", leia-se décima quarta e quatorze (FR-8229, SC-2849).
+- **O destinatário é inscrição ou membro, na mesma tabela** (`D-010`), com uma constraint que exige
+  exatamente um dos dois e o resumo da programação só no membro.
+- **A conta é a do identificador exato do membro** (FR-8226). A resolução por e-mail digitado, que a
+  `225` trouxe para a inclusão do membro, não vale aqui: quem foi incluído pelo e-mail antes de ter
+  conta não abre a Mesa com aquele identificador, e o aviso levaria a uma recusa. Aparece como "sem
+  e-mail". Conta desativada conta como suspensa.
+- **Mais três situações nomeadas** na lista por pessoa da FR-8228: quem não está mais alocado à Etapa e
+  ainda tem entrevistas distribuídas; quem já foi avisado e ficou sem entrevista nenhuma — não recebe,
+  pela FR-8221, e a tela manda falar com a pessoa —; e quem só tem entrevistas que já aconteceram, a
+  quem o gesto não é oferecido.
+- **O aviso interrompido não conta como aviso**: a pessoa volta ao gesto. O que falhou tem o reenvio.
+- **"Mudou depois do aviso de «data»", e não "mudou em «data»"**: a mudança é a diferença entre dois
+  estados (FR-8224), e o instante dela não é conhecido.
+- **O botão é "Avisar quem avalia (N)"**, pela varredura de vocabulário das telas da agenda.
 
 ---
 
