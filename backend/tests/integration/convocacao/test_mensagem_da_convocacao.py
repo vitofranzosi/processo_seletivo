@@ -475,6 +475,6 @@ def test_o_envio_da_convocacao_continua_em_comunicar():
     # convocação publicada), dez desde a `208` (o recibo da renúncia e o aviso sem efeito), oito
     # desde a `190` (o cancelamento pela titular), sete desde a `182` (a abertura do caso de CPF
     # coincidente), e seis antes.
-    assert len(SITUACOES) == 13
+    assert len(SITUACOES) == 14
     assert modulos_que_enviam() <= MODULOS_DAS_SITUACOES
     assert modulo_do_envio.__name__.endswith("convocacao.application.comunicar")

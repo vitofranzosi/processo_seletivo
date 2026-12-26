@@ -31,6 +31,8 @@
 | 18 | **Ligar em produção o e-mail de que saiu o resultado da convocação** (`AVISOS_DE_DESFECHO`, pronto) | (a) ligar, com o aceite do risco por escrito; (b) esperar a validação institucional da `156` | **(a)**, como em 15/11 com os outros avisos. O texto diz que há resultado, e nunca qual. Desligado, a pessoa só descobre se entrar no portal |
 | 19 | **Lugar do cartão "Precisa fazer outra coisa?"** no Centro do Edital | (a) na coluna da direita, abaixo da fase, como ficou; (b) acima da fase, à vista sem rolar; (c) como era | **(a)**. A `198` deixava a escolha para você, e o Centro encurtou 440 px com ela |
 | 20 | **Avaliador avisado que ficou sem nenhuma entrevista** não recebe e-mail, pela `179`; a tela o nomeia e manda falar com ele | (a) manter; (b) enviar "você não tem mais entrevistas nesta Etapa" | **(b)**: evita que alguém compareça à toa |
+| 21 | **Cota de sorteio sem ninguém, em Edital que reverte por saldo**: a comissão ainda não consegue levar a vaga à ampla | (a) liberar o ato só para esse caso; (b) esperar a regra da reversão por saldo (nº 11) | **(a)**: em qualquer das respostas possíveis à nº 11, essa vaga vai à ampla. Mudança pequena |
+| 22 | **Gesto único para a lista vazia por pontuação** (parte da `155`) | (a) encerrar: a condução do marco inteiro já resolve; (b) construir, cerca de 900 linhas | **(a)** |
 
 ## Bloco 3 — Dependem de fora
 

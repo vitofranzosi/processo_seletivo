@@ -14,7 +14,7 @@ Um só lugar: frente, situação, decisões tomadas por delegação e verificaç
 | H — `179`, aviso ao avaliador | 2 | integrada; 37 casos novos, C20 no navegador e e-mail entregue de verdade |
 | L — restos pequenos | 2 | integrada; 262 páginas medidas a 375 e 1280 px, nenhuma rola de lado |
 | I — `123`, UX da Retificação | 2 | integrada; 8.548 testes da frente, e a jornada no navegador a 1440 e 375 px |
-| J — `155`, destinação da vaga | 2 | em execução |
+| J — `155`, destinação da vaga | 2 | integrada; do C09 vazio até a quarta pessoa chamável na ampla, no navegador |
 | K — cenário com Requerimento | 2 | integrada; C26, percorrido no portal, na gestão e no setor |
 
 ## Decisões tomadas por delegação
@@ -49,6 +49,9 @@ Um só lugar: frente, situação, decisões tomadas por delegação e verificaç
 - **H**: entrevista que já aconteceu não gera aviso.
 - **L**: as pendências do design system (`175`) fecham assim: dois indicadores por linha no celular; as fichas, as larguras de coluna, a folha do piloto e a fotografia ficam como estão, porque nada mudaria para quem usa.
 - **L**: dez das onze consultas a mais do detalhe do Edital têm origem conhecida, e são de funções entregues; só uma era repetição, e saiu. Sem cache novo.
+- **J**: por esgotamento, a vaga só vai à ampla pelo ato da comissão; a apuração deixou de cedê-la sozinha, como a `155` decidiu. Silêncio e saldo contam como antes.
+- **J**: a lista vazia por pontuação não ganhou gesto próprio: "Conduzir o marco inteiro" já faz os passos dela junto com os das outras listas, e a tela passa a apontar para lá.
+- **J**: o fundamento da declaração de vaga não preenchida passa a ser público; a conferência avisa para não citar candidato.
 
 ## Verificação
 
