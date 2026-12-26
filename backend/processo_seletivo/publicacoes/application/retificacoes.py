@@ -44,7 +44,6 @@ from processo_seletivo.publicacoes.domain.conflicts import (
 )
 from processo_seletivo.publicacoes.domain.consolidation import consolidate
 from processo_seletivo.publicacoes.domain.elevacao import elevar, elevar_alteracoes
-from processo_seletivo.publicacoes.domain.vocabulario_da_regra import REDACAO_VIGENTE
 from processo_seletivo.publicacoes.infrastructure.pdf import (
     Consolidacao,
     render_edital_pdf,
@@ -1654,6 +1653,9 @@ def publish_retification(
         # O documento consolidado usa a mesma composição, e a autoridade e a unidade da própria
         # Publicação da Retificação, conferidas no dia dela (`008`, FR-043; `060`, FR-1130).
         ato = contexto_do_ato(edital, autoridade_id, now)
+        # **A Retificação fala como o Edital que ela retifica** (227, FR-12915): recomposto na
+        # redação vigente, o consolidado mudaria frases que ato nenhum alterou.
+        redacao = item.base_snapshot.source_publication.redacao_do_documento
         pdf = render_edital_pdf(
             content,
             canonical_sha256(content),
@@ -1661,6 +1663,7 @@ def publish_retification(
             autoridade=ato.assinante,
             data_do_ato=ato.data_do_ato,
             consolidacao=_consolidacao(edital, item.base_snapshot, now, effective_at),
+            redacao=redacao,
         )
         publication = Publicacao.objects.create(
             edital=edital,
@@ -1674,7 +1677,7 @@ def publish_retification(
             published_by=actor.subject,
             # A redação com que o documento acima foi composto (069, FR-1397): a página do ato
             # de ordenação a lê para dizer a frase que esta Publicação publicou.
-            redacao_do_documento=REDACAO_VIGENTE,
+            redacao_do_documento=redacao,
             **ato.colunas,
         )
         DocumentoPublicado.objects.create(

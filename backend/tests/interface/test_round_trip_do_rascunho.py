@@ -39,6 +39,7 @@ from processo_seletivo.editais.models.perfis import (
     PerfilVaga,
 )
 from processo_seletivo.processos.models import Edital
+from processo_seletivo.publicacoes.application.publish_edital import edital_snapshot
 from tests.fixtures.edital import actor_headers
 from tests.interface.conftest import identificar
 
@@ -146,10 +147,6 @@ PERFIL_COMPLETO = {
     "duties": "Manutenção dos laboratórios.",
     "workload": "40h semanais",
     "compensation": "R$ 4.500,00",
-    # Os dois objetos normativos que o contrato declara, que `draft.py` reconstrói e que o
-    # conteúdo publicado carrega — e que nenhuma tela do assistente oferece.
-    "classificationInformation": {"criterio": "Maior pontuação na prova prática."},
-    "callInformation": {"prazo": "Cinco dias úteis a contar da convocação."},
     "competitionModalities": [
         {"id": MODALIDADE, "code": "AC", "name": "Ampla concorrência"},
         # Com descrição, que a tela dos Perfis não desenha (ED-18 da auditoria de 15/10).
@@ -391,16 +388,24 @@ def test_regravar_normaliza_a_fase_que_a_api_gravava_antes_da_045(client, seleto
 
 @pytest.mark.django_db(transaction=True)
 @pytest.mark.integration
-def test_gravar_outra_etapa_preserva_o_conteudo_normativo_do_perfil(client, seletor_ligado, edital):
-    """Os dois objetos normativos do Perfil que nenhuma tela desenha, e que o contrato declara."""
+def test_o_valor_antigo_dos_campos_sem_leitor_some_no_proximo_salvamento(
+    client, seletor_ligado, edital
+):
+    """227, FR-12925: o rascunho de antes pode ter valor neles. Ele não chega ao conteúdo que se
+    publica, nem antes de alguém salvar, e a primeira gravação, de qualquer etapa, o apaga."""
     identificar(client, "ana.elaboradora", ["elaborador"])
+    PerfilVaga.objects.filter(edital=edital).update(
+        classification_information={"criterio": "Maior pontuação na prova prática."},
+        call_information={"prazo": "Cinco dias úteis a contar da convocação."},
+    )
+    (publicavel,) = edital_snapshot(edital)["profiles"]
+    assert publicavel["classificationInformation"] == publicavel["callInformation"] == {}
 
     resposta = client.post(_etapa(edital, "conteudo"), {"secao-recursos": "Três dias úteis."})
     assert resposta.status_code == 302, resposta.content
 
     perfil = PerfilVaga.objects.get(edital=edital)
-    assert perfil.classification_information == PERFIL_COMPLETO["classificationInformation"]
-    assert perfil.call_information == PERFIL_COMPLETO["callInformation"]
+    assert perfil.classification_information == perfil.call_information == {}
 
 
 @pytest.mark.django_db(transaction=True)

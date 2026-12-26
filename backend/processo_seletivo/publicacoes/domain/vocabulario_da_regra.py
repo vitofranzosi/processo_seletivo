@@ -32,7 +32,10 @@ REDACAO_2 = 2
 # `069`. O Edital publicado com a 1 ou a 2 grava o número em `redacao_do_documento`, e continua se
 # recompondo como foi.
 REDACAO_3 = 3
-REDACAO_VIGENTE = REDACAO_3
+# **A 4 (2026-12-26) diz em que posição o empate do corte é conferido** (227, FR-12915): a última do
+# alvo com os suplentes. É a 3 em todo o resto.
+REDACAO_4 = 4
+REDACAO_VIGENTE = REDACAO_4
 
 # `{alvo}` já vem com o substantivo que o antecede — "Etapa Prova didática", "Meses de
 # experiência" —, porque é o que permite à mesma frase servir ao alvo resolvido e ao ausente sem
@@ -95,8 +98,9 @@ FORMA_DE_CONVOCACAO_POR_REDACAO = {
         FORMA_POR_MENSAGEM_INDIVIDUAL: "por mensagem individual à pessoa convocada",
     },
 }
-# A 3 não muda a forma de convocação: é a da 2.
+# A 3 e a 4 não mudam a forma de convocação: é a da 2.
 FORMA_DE_CONVOCACAO_POR_REDACAO[REDACAO_3] = FORMA_DE_CONVOCACAO_POR_REDACAO[REDACAO_2]
+FORMA_DE_CONVOCACAO_POR_REDACAO[REDACAO_4] = FORMA_DE_CONVOCACAO_POR_REDACAO[REDACAO_2]
 # A forma na redação vigente — a que o documento, o portal e a Revisão dizem agora.
 FORMA_DE_CONVOCACAO_POR_EXTENSO = FORMA_DE_CONVOCACAO_POR_REDACAO[REDACAO_VIGENTE]
 FORMA_DE_CONVOCACAO_NAO_DECLARADA = "forma de convocação não declarada neste Edital"

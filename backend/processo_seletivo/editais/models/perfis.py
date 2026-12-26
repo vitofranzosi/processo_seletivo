@@ -33,6 +33,8 @@ class PerfilVaga(models.Model):
     duties = models.TextField(blank=True)
     workload = models.CharField(max_length=255, blank=True)
     compensation = models.CharField(max_length=255, blank=True)
+    # Sem gravação e sem leitura desde a `227` (FR-12925): ninguém lia o que guardavam. As colunas
+    # ficam, porque nada se exclui; a gravação do rascunho as deixa vazias.
     classification_information = models.JSONField(default=dict, blank=True)
     call_information = models.JSONField(default=dict, blank=True)
 

@@ -139,6 +139,38 @@ def test_campo_nao_reconhecido_no_rascunho_e_recusado(api_client, manager_header
 
 
 @pytest.mark.contract
+@pytest.mark.django_db(transaction=True)
+@pytest.mark.parametrize("campo", ["classificationInformation", "callInformation"])
+def test_campo_que_o_perfil_deixou_de_guardar_e_recusado_com_valor(
+    campo, api_client, manager_headers, process_payload
+):
+    """227, FR-12925: com valor, a recusa diz que ele não se guarda; vazio, como o conteúdo
+    publicado o traz, passa — quem reenvia o que leu não é recusado."""
+    criado = api_client.post(
+        "/api/v1/admin/processos", process_payload, format="json", **manager_headers
+    )
+    edital = Edital.objects.get(processo_id=criado.json()["id"])
+
+    def enviar(valor):
+        rascunho = complete_draft()
+        rascunho["profiles"][0][campo] = valor
+        return api_client.put(
+            f"/api/v1/admin/editais/{edital.id}/rascunho",
+            rascunho,
+            format="json",
+            **{
+                **actor_headers("preparador", ["edital:elaborar"]),
+                "HTTP_IF_MATCH": f'"{edital.revision}"',
+            },
+        )
+
+    recusa = enviar({"texto": "a ordem segue a nota"})
+    assert recusa.status_code == 422, recusa.content
+    assert campo in str(recusa.json()) and "Não é mais aceito" in str(recusa.json())
+    assert enviar({}).status_code == 200
+
+
+@pytest.mark.contract
 def test_o_contrato_nao_anuncia_mais_o_campo_descartado():
     contrato = yaml.safe_load(
         (

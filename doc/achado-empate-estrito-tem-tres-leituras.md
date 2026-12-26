@@ -3,9 +3,12 @@
 **Encontrado em**: 19/10/2026, ao avaliar uma análise de usabilidade da etapa Classificação feita
 fora do repositório, contra a `main` em `745f115f`.
 
-**Estado**: **aberto** quanto ao rótulo do cartão, ao documento e à fronteira das vagas, que são decisão
-do usuário. Desde 26/12/2026 (225, FR-12719), o "Como preencher" da Classificação diz o que o motor
-faz: a última posição é a da faixa inteira, e com o empate o corte não sai.
+**Estado**: **aberto** quanto ao rótulo do cartão e à fronteira das vagas, que são decisão do usuário.
+**Resolvido no documento** em 26/12/2026 (227, FR-12915): os próximos Editais dizem a posição — *"na última
+das 15 (quinze) posições, contadas as pessoas suplentes"* — e que, no desfecho estrito, quem passa só é
+definido depois de resolvido o empate. O publicado antes, e a Retificação dele, ficam com a redação deles.
+Desde a mesma data (225, FR-12719), o "Como preencher" da Classificação diz o que o motor faz: a última
+posição é a da faixa inteira, e com o empate o corte não sai.
 
 ---
 

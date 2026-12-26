@@ -46,6 +46,7 @@ from processo_seletivo.interface.forms import ZONA
 from processo_seletivo.interface.origens import Rotulada
 from processo_seletivo.interface.templatetags.interface_extras import contagem, plural, pontuacao
 from processo_seletivo.publicacoes.domain.vocabulario_da_regra import (
+    REDACAO_VIGENTE,
     criterio_com_a_ausencia,
     forma_de_atender_por_extenso,
     forma_de_convocacao_por_extenso,
@@ -57,10 +58,10 @@ from processo_seletivo.publicacoes.infrastructure import pdf
 # conferência uma segunda grafia da regra — e é na primeira divergência entre as duas que quem
 # submete confere uma coisa e publica outra. `divulgacao` já importa do PDF pela mesma razão.
 from processo_seletivo.publicacoes.infrastructure.pdf import (
-    EMPATE_NO_CORTE_2,
     FORMA_DA_ORDEM,
     NORMALIZACAO_DO_MARCO,
     SUPLENTES_SEM_CADASTRO,
+    SUPLENTES_SEM_CADASTRO_3,
     TIPO_DO_FATO,
     _enumerar,
     _valor_do_campo_do_metodo,
@@ -68,6 +69,7 @@ from processo_seletivo.publicacoes.infrastructure.pdf import (
     frase_da_forma_da_ordem,
     frase_da_habilitacao,
     frase_do_arredondamento,
+    frase_do_empate,
     frase_do_recurso,
     frases_da_combinacao,
     frases_do_corte,
@@ -85,6 +87,8 @@ RESERVA = {"NONE": "não há", "LIMITED": "limitado", "UNLIMITED": "ilimitado"}
 #: Onde as leituras acham o alcance dos gestos (051, FR-934). O snapshot chega a cada leitura por
 #: `_cada`, e é ele que viaja; a chave vive numa cópia rasa feita em `blocos`, e nunca no conteúdo.
 _ALCANCE = "__alcance_dos_gestos__"
+# A redação do Edital já publicado, pelo mesmo caminho (227, FR-12915); sem ela, a vigente.
+_REDACAO = "__redacao_do_documento__"
 
 
 def _alcance_dos_gestos(snapshot):
@@ -738,6 +742,7 @@ def _leitura_do_marco(marco, perfil, snapshot):
     pares.append(("Recurso", frase_do_recurso(marco, objeto="deste marco") or RECURSO_A_RESPONDER))
     regra = marco.get("cutRule")
     if isinstance(regra, dict):
+        redacao = snapshot.get(_REDACAO) or REDACAO_VIGENTE
         # A unidade do corte, como o documento a imprime (K1 a K10): o corte, o empate, os suplentes
         # e a continuação. A regra sem alvo não publica, e a pendência o diz; aqui a linha não sai
         # vazia.
@@ -747,6 +752,7 @@ def _leitura_do_marco(marco, perfil, snapshot):
             sem_cadastro=sem_cadastro_de_reserva(snapshot),
             com_reservadas=tem_lista_reservada(snapshot, perfil),
             perfil=perfil,
+            redacao=redacao,
         )
         pares.append(
             (
@@ -756,15 +762,16 @@ def _leitura_do_marco(marco, perfil, snapshot):
                 ),
             )
         )
-        # Logo depois do corte, e sem par quando não declarados: "esse número" é o que ele acabou
+        # Logo depois do corte, e sem par quando não declarados: "esse total" é o que ele acabou
         # de dizer, e a ausência impede a publicação (FR-182, FR-226); a pendência da etapa a
-        # nomeia.
-        empate = EMPATE_NO_CORTE_2.get(regra.get("tieOutcome"), "")
-        if not declara_sorteio and empate:
-            pares.append(("Empate no corte", empate))
-        if SUPLENTES_SEM_CADASTRO in unidade:
-            pares.append(("Suplentes", SUPLENTES_SEM_CADASTRO))
-        if continuacao := frase_da_continuacao(marco):
+        # nomeia. Declarado, o empate é sempre a segunda frase da unidade; sem alvo não há unidade,
+        # e a frase sai sem o número.
+        if not declara_sorteio and (empate := frase_do_empate(regra, redacao=redacao)):
+            pares.append(("Empate no corte", unidade[1] if unidade else empate))
+        for frase in (SUPLENTES_SEM_CADASTRO, SUPLENTES_SEM_CADASTRO_3):
+            if frase in unidade:
+                pares.append(("Suplentes", frase))
+        if continuacao := frase_da_continuacao(marco, redacao=redacao):
             pares.append(("Continuação", continuacao))
         if regra.get("governedStage") == "NONE":
             pares.append(("Etapa que o corte alimenta", "nenhuma"))
@@ -1275,9 +1282,7 @@ _SEM_CONSUMIDOR = (
     "a composição não o pede e nenhum consumidor o lê; decide-se na spec que o consumiria (ordem "
     "adotada em 27/09, passos 1 e 3)"
 )
-_OPACO = (
-    "objeto opaco (026): a composição não o escreve, só o preserva, e o documento não o imprime"
-)
+_OPACO = "objeto opaco (026): o sistema deixou de guardá-lo (227), e o documento nunca o imprimiu"
 
 #: O que a conferência **não** mostra, e por quê. Cada entrada é decisão escrita: "esqueci" não
 #: cabe numa razão.
@@ -1570,14 +1575,17 @@ def _validade_do_processo_seletivo(snapshot):
     ]
 
 
-def blocos(snapshot, registros=None):
+def blocos(snapshot, registros=None, redacao=None):
     """O Edital inteiro, na ordem em que se elabora, com o caminho de volta para cada etapa.
 
     `registros` são as linhas `APLICAR_A_TODOS` da trilha deste Edital, em ordem de ocorrência
-    (051): é delas que sai a origem do que um gesto materializou.
+    (051): é delas que sai a origem do que um gesto materializou. `redacao` é a do documento, quando
+    o Edital já foi publicado: a conferência diz do corte o que ele publicou.
     """
     if registros:
         snapshot = {**snapshot, _ALCANCE: origens.gestos_por_destino(registros)}
+    if redacao:
+        snapshot = {**snapshot, _REDACAO: redacao}
     conferencia = [
         {
             "titulo": "Identificação",
