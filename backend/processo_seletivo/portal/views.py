@@ -26,6 +26,7 @@ from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_http_methods
 
+from processo_seletivo.comissoes.domain.etapas import conteudo_vigente
 from processo_seletivo.divulgacao.application.selectors import (
     anteriores_da_cadeia,
     documento_do_resultado,
@@ -125,6 +126,7 @@ from processo_seletivo.publicacoes.application import selectors
 from processo_seletivo.publicacoes.infrastructure.pdf import teto_de_inscricoes
 from processo_seletivo.recursos.application.interpor import objetos_recorriveis
 from processo_seletivo.recursos.application.selectors import (
+    conteudo_citado,
     edital_nega_recurso,
     janela_da_publicacao_divulgada,
     pareceres_do_titular,
@@ -4494,13 +4496,19 @@ def resultado(request, publicacao_id):
     # interposição aplica, e não outra: a data dita aqui é a data em que o sistema deixa de aceitar
     # a peça. Só na vigente — a sucedida leva à vigente, e é lá que o prazo se lê.
     prazo = None
+    nao_cabe_recurso = False
     if not foi_sucedida:
-        janela = janela_da_publicacao_divulgada(publicacao)
+        # A norma citada e a vigente, lidas uma vez para as duas perguntas.
+        norma = {
+            "conteudo": conteudo_citado(publicacao),
+            "vigente": conteudo_vigente(publicacao.edital),
+        }
+        janela = janela_da_publicacao_divulgada(publicacao, **norma)
         if janela is not None:
             abre, fecha = janela
             prazo = {"abre": abre, "fecha": fecha, "aberto": timezone.now() <= fecha}
-    # O Edital que nega o recurso o diz também aqui, e não só no PDF (225, FR-12754).
-    nao_cabe_recurso = not foi_sucedida and prazo is None and edital_nega_recurso(publicacao)
+        # O Edital que nega o recurso o diz também aqui, e não só no PDF (225, FR-12754).
+        nao_cabe_recurso = prazo is None and edital_nega_recurso(publicacao, **norma)
     return render(
         request,
         "portal/resultado.html",

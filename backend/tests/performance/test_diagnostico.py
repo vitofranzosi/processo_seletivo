@@ -45,7 +45,7 @@ def test_a_continua_termina_em_ate_cinco_segundos(dez_mil_documentos):
     inicio = time.monotonic()
     dados = executar.executar(conjunto=nomes.CONTINUA, origem=nomes.DA_ROTINA).dados
     assert time.monotonic() - inicio < 5
-    assert len(dados["verificacoes"]) == 23
+    assert len(dados["verificacoes"]) == 24
 
 
 def test_a_completa_termina_em_ate_trinta_segundos_e_le_so_a_amostra(dez_mil_documentos):

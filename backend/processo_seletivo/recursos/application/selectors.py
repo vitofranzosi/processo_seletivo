@@ -929,14 +929,14 @@ def janela_da_publicacao_divulgada(publicacao, *, conteudo=None, vigente=None):
     )
 
 
-def edital_nega_recurso(publicacao):
+def edital_nega_recurso(publicacao, *, conteudo=None, vigente=None):
     """O Edital declarou que não cabe recurso contra este resultado? (225, FR-12754)
 
     **O silêncio não é negativa.** `admite_recurso` responde `False` também para o marco que não
     disse nada, e ali é defesa (209, D-003). Dizer ao público que não cabe afirma norma, e só a
     resposta declarada a sustenta.
     """
-    declaracao = _declaracao_da_publicacao(publicacao)
+    declaracao = _declaracao_da_publicacao(publicacao, conteudo=conteudo, vigente=vigente)
     return isinstance(declaracao, dict) and declaracao.get("admits") is False
 
 

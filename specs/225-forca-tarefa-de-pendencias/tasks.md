@@ -12,8 +12,8 @@ Um só lugar: frente, situação, decisões tomadas por delegação e verificaç
 | F — Portal | 1 | integrada; 12.875 testes da frente e cinco cenários no navegador a 375 e 1280 px |
 | G — Telas da gestão | 1 | integrada; 9.126 testes da frente, alto contraste em cinco telas, Centro medido de novo |
 | H — `179`, aviso ao avaliador | 2, depois da E | à espera |
-| I — `123`, UX da Retificação | 2 | em execução |
-| J — `155`, destinação da vaga | 2, depois da E e da G | à espera |
+| I — `123`, UX da Retificação | 2 | integrada; 8.548 testes da frente, e a jornada no navegador a 1440 e 375 px |
+| J — `155`, destinação da vaga | 2 | em execução |
 | K — cenário com Requerimento | 2 | integrada; C26, percorrido no portal, na gestão e no setor |
 
 ## Decisões tomadas por delegação
@@ -38,5 +38,8 @@ Um só lugar: frente, situação, decisões tomadas por delegação e verificaç
 - **G**: a comissão aceita o e-mail e grava o identificador interno, porque é ele que o acesso confere. Antes, digitar o e-mail incluía alguém que nunca entraria.
 - **G**: encerrar Edital e Processo confirma em vermelho; convocar, publicar, cortar e classificar, na cor comum.
 - **G**: "Precisa fazer outra coisa?" foi para a coluna em branco do Centro. A `198` deixava o lugar do cartão para o usuário decidir: a mudança está dita a ele, e se desfaz numa linha.
+- **I**: das 42 tarefas da `123`, ficaram fora os Editais fictícios próprios e o teste de orçamento; o índice fixo por Perfil espera o uso da busca.
 
 ## Verificação
+
+- **Integração das sete primeiras frentes**, em 26/12: 29.530 testes passam e 3 falham, os três corrigidos. Dois eram contagem do diagnóstico; o terceiro era real: a página pública do resultado relia três vezes a mesma norma.
