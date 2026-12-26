@@ -6,6 +6,7 @@ Oito pessoas em duas bancas, das 08:00 às 08:45: a Ana avalia a Banca 01, e o B
 from uuid import uuid4
 
 import pytest
+from django.contrib.auth import get_user_model
 from django.core import mail
 from django.utils import timezone
 
@@ -16,12 +17,13 @@ from processo_seletivo.avaliacoes.models import Atribuicao
 from processo_seletivo.avisos.application.despacho import despachar
 from processo_seletivo.avisos.application.interromper import interromper
 from processo_seletivo.avisos.domain import nomes
-from processo_seletivo.avisos.models import Aviso, DestinatarioDoAviso
+from processo_seletivo.avisos.models import Aviso, DestinatarioDoAviso, InterrupcaoDoAviso
 from processo_seletivo.comissoes.models import AlocacaoEtapa
 from processo_seletivo.shared.api.problems import DomainError
 from tests.conftest import ator_institucional
 from tests.fixtures.avaliacoes_com_agenda import agenda, atribuir, comissao, conta, por_sessao
 from tests.fixtures.comissao import inscrever
+from tests.fixtures.correio import recusa, usar
 from tests.fixtures.correio_falso import correio_falso  # noqa: F401
 
 pytestmark = [pytest.mark.django_db, pytest.mark.usefixtures("relogio_da_agenda_179")]
@@ -319,3 +321,111 @@ def test_a_situacao_nao_consulta_por_pessoa(com_contas, django_assert_max_num_qu
     assert DestinatarioDoAviso.objects.filter(membro__isnull=False).count() == 2
     with django_assert_max_num_queries(16):
         app.situacao(com_contas.edital, com_contas.etapa)
+
+
+# --- a releitura antes de sair, e o que já tinha chegado ------------------------------------------
+
+
+def _com_o_correio(settings, *respostas):
+    """Despacha com o servidor respondendo isto, em ordem; devolve o resumo do despacho."""
+    usar(settings, *respostas)
+    return despachar()
+
+
+@pytest.fixture
+def so_a_ana(com_contas):
+    """Os avisos aos candidatos já saíram: daqui em diante, a fila é a de quem avalia."""
+    despachar()
+    Atribuicao.objects.filter(membro=com_contas.membros["bruno"]).update(
+        ativo=False, inativado_em=timezone.now(), inativado_por="teste"
+    )
+    return com_contas
+
+
+def test_a_retentativa_nao_entrega_o_aviso_antigo_depois_do_novo(so_a_ana, settings):
+    """O caso da revisão: 451 no primeiro; a programação muda; o segundo sai; o primeiro, não."""
+    settings.AVISOS_INTERVALOS_DE_RETENTATIVA = [0]
+    so_a_ana.avisar()
+    _com_o_correio(settings, recusa(451))
+    for inscricao in so_a_ana.banca1[1:]:
+        so_a_ana.trocar(inscricao, "ana", "bruno")
+    Atribuicao.objects.filter(membro=so_a_ana.membros["bruno"]).update(
+        ativo=False, inativado_em=timezone.now(), inativado_por="teste"
+    )
+    so_a_ana.avisar()
+
+    (mensagem,) = despachadas()
+
+    assert "1 entrevista," in mensagem.body
+    assert not despachadas()
+    interrupcao = InterrupcaoDoAviso.objects.get()
+    assert "há um aviso mais novo" in interrupcao.motivo
+    assert so_a_ana.situacoes() == {"ana": app.AVISADA}
+
+
+@pytest.mark.parametrize(
+    ("mudar", "motivo"),
+    [
+        ("remarcar", "a programação mudou depois do aviso"),
+        ("suspender", "o acesso da pessoa está suspenso"),
+        ("retirar da Etapa", "a pessoa não está mais alocada"),
+        ("tirar as entrevistas", "a pessoa não tem mais entrevista"),
+    ],
+)
+def test_o_que_deixou_de_valer_na_fila_nao_sai(so_a_ana, mudar, motivo):
+    so_a_ana.avisar()
+    ana = so_a_ana.membros["ana"]
+    fim = {"ativo": False, "inativado_em": timezone.now(), "inativado_por": "teste"}
+    if mudar == "remarcar":
+        so_a_ana.remarcar(so_a_ana.banca1[0])
+    elif mudar == "suspender":
+        get_user_model().objects.filter(username="ana").update(is_active=False)
+    elif mudar == "retirar da Etapa":
+        AlocacaoEtapa.objects.filter(membro=ana).update(**fim)
+    else:
+        Atribuicao.objects.filter(membro=ana).update(**fim)
+
+    assert not despachadas()
+    assert motivo in InterrupcaoDoAviso.objects.get().motivo
+
+
+@pytest.fixture
+def entregue_e_depois_recusado(so_a_ana, settings):
+    """O aviso 1 chegou; a primeira entrevista passou à Carla; o aviso 2, à Ana, deu 550."""
+    so_a_ana.avisar()
+    despachar()
+    so_a_ana.trocar(so_a_ana.banca1[0], "ana", "carla")
+    so_a_ana.avisar()
+    _com_o_correio(settings, recusa(550), recusa(550))
+    assert so_a_ana.situacoes()["ana"] == app.NAO_SAIU
+    usar(settings)
+    return so_a_ana
+
+
+def test_quem_recebeu_antes_e_ficou_sem_entrevista_continua_nomeado(entregue_e_depois_recusado):
+    cena = entregue_e_depois_recusado
+    Atribuicao.objects.filter(membro=cena.membros["ana"]).update(
+        ativo=False, inativado_em=timezone.now(), inativado_por="teste"
+    )
+    pessoa = cena.pessoa("ana")
+    assert pessoa.situacao == app.SEM_ENTREVISTA
+    assert "Fale com a pessoa" in pessoa.frase
+
+
+def test_a_mudanca_seguinte_se_mede_do_aviso_que_chegou(entregue_e_depois_recusado):
+    cena = entregue_e_depois_recusado
+    cena.trocar(cena.banca1[1], "ana", "carla")
+    pessoa = cena.pessoa("ana")
+    assert pessoa.situacao == app.MUDOU
+    assert "mudou depois do aviso de 22/11" in pessoa.frase
+    cena.avisar()
+    (assunto,) = [m.subject for m in despachadas() if m.to == ["ana@exemplo.test"]]
+    assert assunto.startswith("Sua programação de entrevistas mudou")
+
+
+def test_desfeita_a_mudanca_vale_o_aviso_que_chegou(entregue_e_depois_recusado):
+    cena = entregue_e_depois_recusado
+    cena.trocar(cena.banca1[0], "carla", "ana")
+    pessoa = cena.pessoa("ana")
+    assert (pessoa.situacao, pessoa.recebe) == (app.AVISADA, False)
+    assert pessoa.frase.startswith("Aviso enviado em 22/11")

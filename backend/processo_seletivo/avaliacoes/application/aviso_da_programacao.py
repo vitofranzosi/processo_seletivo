@@ -84,8 +84,8 @@ AVISO_NA_FILA = "NA_FILA"
 AVISADA = "AVISADA"
 NAO_SAIU = "NAO_SAIU"
 
-#: O aviso que com certeza não chegou: o que falhou, o que venceu e o que alguém interrompeu.
-NAO_CHEGOU = REENVIAVEIS | {avisos.INTERROMPIDO_ANTES_DO_ENVIO}
+#: O aviso que a pessoa tem em mãos: o aceito, e o de resultado indeterminado, que pode ter saído.
+CHEGOU = ACEITOS | {avisos.ESTADO_INDETERMINADA}
 
 
 @dataclass
@@ -98,8 +98,12 @@ class Programada:
     entrevistas: list
     resumo: str
     conta: object = None
-    ultimo: object = None  # o `DestinatarioDoAviso` mais recente desta Etapa
-    entrega: str = ""  # o estado dele, da 066
+    # O `DestinatarioDoAviso` de que a situação fala: o que chegou, se ele diz a programação de
+    # hoje; senão, o mais recente. E o estado dele, da 066.
+    ultimo: object = None
+    entrega: str = ""
+    # O último que chegou: é dele que se mede a mudança (FR-8224), e não do que falhou depois.
+    chegou: object = None
     aceito_em: object = None
     conflito: object = None
     situacao: str = ""
@@ -130,7 +134,7 @@ def _frase(p):
     if p.situacao == SEM_ENTREVISTA:
         return (
             f"Não tem mais entrevista nesta Etapa, e o aviso de "
-            f"{_quando(p.ultimo.aviso.solicitado_em, '%d/%m')} dizia que tinha. Fale com a pessoa."
+            f"{_quando(p.chegou.aviso.solicitado_em, '%d/%m')} dizia que tinha. Fale com a pessoa."
         )
     if p.situacao == FORA_DA_ETAPA:
         return (
@@ -154,7 +158,7 @@ def _frase(p):
     if p.situacao == A_AVISAR:
         return "Ainda sem aviso."
     if p.situacao == MUDOU:
-        dia = _quando(p.ultimo.aviso.solicitado_em, "%d/%m")
+        dia = _quando(p.chegou.aviso.solicitado_em, "%d/%m")
         return f"A programação mudou depois do aviso de {dia}."
     if p.situacao == AVISO_NA_FILA:
         return "Aviso na fila."
@@ -176,8 +180,8 @@ def _resumo(entrevistas):
     return hashlib.sha256("\n".join(linhas).encode()).hexdigest()
 
 
-def _ultimos_avisos(edital, etapa_id):
-    """`{subject: destinatário mais recente}`: a pessoa é o identificador, e não a linha."""
+def _avisos_por_pessoa(edital, etapa_id):
+    """`{subject: [destinatário]}`, do mais antigo ao mais novo: a pessoa é o identificador."""
     consulta = (
         DestinatarioDoAviso.objects.filter(
             aviso__edital=edital, aviso__etapa_id=etapa_id, aviso__origem=avisos.PROGRAMACAO
@@ -191,7 +195,23 @@ def _ultimos_avisos(edital, etapa_id):
         )
         .order_by("aviso__solicitado_em", "id")
     )
-    return {d.membro.identity_subject: d for d in consulta}
+    por_pessoa = {}
+    for destinatario in consulta:
+        por_pessoa.setdefault(destinatario.membro.identity_subject, []).append(destinatario)
+    return por_pessoa
+
+
+def _entrega(destinatario, *, interrompidos, agora):
+    return estado_.estado_do_destinatario(
+        elegibilidade=destinatario.elegibilidade,
+        endereco=destinatario.endereco,
+        tentativas=tentativas_de(destinatario),
+        interrompido=destinatario.aviso_id in interrompidos,
+        solicitado_em=destinatario.aviso.solicitado_em,
+        agora=agora,
+        max_tentativas=settings.AVISOS_MAX_TENTATIVAS,
+        janela_horas=settings.AVISOS_JANELA_DE_DESPACHO_HORAS,
+    )
 
 
 def _decidir(p, *, alocadas, agora):
@@ -206,13 +226,12 @@ def _decidir(p, *, alocadas, agora):
     if p.conflito is not None:
         return COM_CONFLITO
     igual = p.ultimo is not None and p.ultimo.resumo_da_programacao == p.resumo
-    # O aviso que alguém interrompeu não chegou a ninguém, e o gesto volta a alcançar a pessoa. O
-    # que falhou tem o reenvio — até a programação mudar: aí o primeiro aviso é o de agora.
-    saiu = p.ultimo is not None and p.entrega != avisos.INTERROMPIDO_ANTES_DO_ENVIO
-    if not (igual and saiu):
+    # O interrompido, e o que ficou na fila ou falhou dizendo a programação de antes, não informam
+    # ninguém: o gesto volta a alcançar a pessoa, e o texto se mede do que chegou a ela.
+    if not igual or p.entrega == avisos.INTERROMPIDO_ANTES_DO_ENVIO:
         if max(h.fim for h in p.entrevistas) <= agora:
             return JA_ACONTECEU
-        return MUDOU if saiu and p.entrega not in REENVIAVEIS else A_AVISAR
+        return MUDOU if p.chegou is not None else A_AVISAR
     if p.entrega in ACEITOS:
         return AVISADA
     return AVISO_NA_FILA if p.entrega in NA_FILA else NAO_SAIU
@@ -228,8 +247,8 @@ def situacao(edital, etapa_id, *, horarios=None, conflitos=None, agora=None):
     horarios = horarios if horarios is not None else leitura.horarios_do_edital(edital)
     if conflitos is None:
         conflitos = conflitos_da_etapa(edital, etapa_id, horarios=horarios, agora=agora)
-    ultimos = _ultimos_avisos(edital, etapa_id)
-    entrevistas, membros = {}, {s: d.membro for s, d in ultimos.items()}
+    feitos = _avisos_por_pessoa(edital, etapa_id)
+    entrevistas, membros = {}, {s: lista[-1].membro for s, lista in feitos.items()}
     for atribuicao in _atribuicoes_ativas(edital, etapa_id=etapa_id):
         horario = horarios.get((str(etapa_id), atribuicao.inscricao_id))
         # Só o publicado: o horário da montagem ainda não é compromisso de ninguém (FR-8201).
@@ -248,7 +267,7 @@ def situacao(edital, etapa_id, *, horarios=None, conflitos=None, agora=None):
     em_conflito = {c.pessoa: c for c in reversed(conflitos) if not c.passado}
     interrompidos = set(
         InterrupcaoDoAviso.objects.filter(
-            aviso_id__in=[d.aviso_id for d in ultimos.values()]
+            aviso_id__in=[d.aviso_id for lista in feitos.values() for d in lista]
         ).values_list("aviso_id", flat=True)
     )
     nomes_na_tela = rotulos(membros.values())
@@ -262,29 +281,53 @@ def situacao(edital, etapa_id, *, horarios=None, conflitos=None, agora=None):
             entrevistas=dela,
             resumo=_resumo(dela),
             conta=contas.get(subject),
-            ultimo=ultimos.get(subject),
             conflito=em_conflito.get(subject),
         )
-        if pessoa.ultimo is not None:
-            tentativas = tentativas_de(pessoa.ultimo)
-            pessoa.entrega = estado_.estado_do_destinatario(
-                elegibilidade=pessoa.ultimo.elegibilidade,
-                endereco=pessoa.ultimo.endereco,
-                tentativas=tentativas,
-                interrompido=pessoa.ultimo.aviso_id in interrompidos,
-                solicitado_em=pessoa.ultimo.aviso.solicitado_em,
-                agora=agora,
-                max_tentativas=settings.AVISOS_MAX_TENTATIVAS,
-                janela_horas=settings.AVISOS_JANELA_DE_DESPACHO_HORAS,
-            )
-            if pessoa.entrega in ACEITOS:
-                pessoa.aceito_em = tentativas[-1].registrado_em
-        if not dela and pessoa.entrega in NAO_CHEGOU:
+        for destinatario in feitos.get(subject, []):
+            pessoa.ultimo = destinatario
+            pessoa.entrega = _entrega(destinatario, interrompidos=interrompidos, agora=agora)
+            if pessoa.entrega in CHEGOU:
+                pessoa.chegou, entrega_do_que_chegou = destinatario, pessoa.entrega
+        if pessoa.chegou is not None and pessoa.chegou.resumo_da_programacao == pessoa.resumo:
+            pessoa.ultimo, pessoa.entrega = pessoa.chegou, entrega_do_que_chegou
+        if pessoa.entrega in ACEITOS:
+            pessoa.aceito_em = tentativas_de(pessoa.ultimo)[-1].registrado_em
+        if not dela and pessoa.chegou is None:
             continue  # nada chegou a ela, e nada há a desdizer
         pessoa.situacao = _decidir(pessoa, alocadas=alocadas, agora=agora)
         pessoas.append(pessoa)
     pessoas.sort(key=lambda p: (p.rotulo.casefold(), p.subject))
     return pessoas
+
+
+def motivo_para_nao_enviar(destinatario, *, agora):
+    """Por que o aviso não deve sair agora, ou `""`: o que ele diz deixou de valer (FR-8224).
+
+    É a releitura do despacho, antes de cada tentativa. Sem ela, a retentativa de um aviso antigo
+    chegaria depois do novo, e a pessoa ficaria com a conta de antes.
+    """
+    aviso, subject = destinatario.aviso, destinatario.membro.identity_subject
+    if DestinatarioDoAviso.objects.filter(
+        aviso__edital_id=aviso.edital_id,
+        aviso__etapa_id=aviso.etapa_id,
+        aviso__origem=avisos.PROGRAMACAO,
+        aviso__solicitado_em__gt=aviso.solicitado_em,
+        membro__identity_subject=subject,
+    ).exists():
+        return "há um aviso mais novo para a pessoa"
+    pessoa = next(
+        (p for p in situacao(aviso.edital, aviso.etapa_id, agora=agora) if p.subject == subject),
+        None,
+    )
+    if pessoa is None or pessoa.situacao == SEM_ENTREVISTA:
+        return "a pessoa não tem mais entrevista nesta Etapa"
+    if pessoa.situacao == FORA_DA_ETAPA:
+        return "a pessoa não está mais alocada a esta Etapa"
+    if pessoa.situacao == SUSPENSA:
+        return "o acesso da pessoa está suspenso"
+    if pessoa.resumo != destinatario.resumo_da_programacao:
+        return "a programação mudou depois do aviso"
+    return ""
 
 
 def assinatura_do_alcance(pessoas):
@@ -306,7 +349,7 @@ def texto(pessoa, *, edital, etapa, link):
         bancas=sorted({h.banca_nome for h in pessoa.entrevistas}),
         link=link,
         assinatura=identificacao.da_unidade(edital.institution_scope).rotulo,
-        avisada_em=pessoa.ultimo.aviso.solicitado_em.astimezone(zona()).date()
+        avisada_em=pessoa.chegou.aviso.solicitado_em.astimezone(zona()).date()
         if pessoa.situacao == MUDOU
         else None,
     )

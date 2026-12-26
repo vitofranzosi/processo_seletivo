@@ -41,7 +41,7 @@ from django.core.mail.message import sanitize_address
 from django.db import connection, transaction
 from django.utils import timezone
 
-from processo_seletivo.avisos.application.comando import envio_do_desfecho_habilitado
+from processo_seletivo.avisos.application.comando import origens_em_espera
 from processo_seletivo.avisos.domain import estado as estado_
 from processo_seletivo.avisos.domain import nomes, resposta
 from processo_seletivo.avisos.domain.mensagem import CABECALHOS, para_a_pessoa
@@ -267,7 +267,6 @@ def _selecionar(*, agora, limite):
     inicio_da_janela = agora - timedelta(hours=settings.AVISOS_JANELA_DE_DESPACHO_HORAS)
     # Desligada a chave do resultado da convocação (156, FR-6438), os avisos dela não saem, e não se
     # interrompem: religada dentro da janela, eles saem; fora, expiram.
-    fora = [] if envio_do_desfecho_habilitado() else [nomes.DESFECHO]
     candidatos = (
         DestinatarioDoAviso.objects.filter(
             aviso__solicitado_em__gt=inicio_da_janela,
@@ -275,7 +274,7 @@ def _selecionar(*, agora, limite):
             elegibilidade=nomes.ELEGIVEL,
         )
         .exclude(endereco="")
-        .exclude(aviso__origem__in=fora)
+        .exclude(aviso__origem__in=origens_em_espera())
         .select_related("aviso", "inscricao")
         .prefetch_related("tentativas__resultado")
         .order_by("aviso__solicitado_em", "aviso_id", "inscricao__protocolo", "id")
@@ -320,6 +319,13 @@ def _releitura(origem):
     if origem == nomes.DESFECHO:
         # 156, FR-6432: o desfecho avisado pode ter sido substituído.
         from processo_seletivo.avisos.application.desfechos import motivo_para_nao_enviar
+
+        return motivo_para_nao_enviar
+    if origem == nomes.PROGRAMACAO:
+        # 179, FR-8224: a retentativa do aviso antigo chegaria depois do novo, com a conta de antes.
+        from processo_seletivo.avaliacoes.application.aviso_da_programacao import (
+            motivo_para_nao_enviar,
+        )
 
         return motivo_para_nao_enviar
     return None

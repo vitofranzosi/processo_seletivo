@@ -19,6 +19,7 @@ from processo_seletivo.convocacao.application import fluxo, situacao_dos_avisos
 from processo_seletivo.convocacao.application.desfechar import desfechar
 from processo_seletivo.convocacao.domain import nomes
 from processo_seletivo.convocacao.models import Convocacao, DesfechoDaConvocacao
+from processo_seletivo.diagnostico.sondas import correio as sondas_do_correio
 from processo_seletivo.shared.api.problems import DomainError
 from tests.fixtures import documentos_da_convocacao as d
 from tests.fixtures import jornada_do_convocado as j
@@ -125,8 +126,12 @@ def test_desligada_depois_o_despacho_nao_envia_e_religada_na_janela_envia(chamad
 
     assert despachar().tentadas == 0
     assert not mail.outbox and not InterrupcaoDoAviso.objects.exists()
+    # O diagnóstico não toma por parado o que o despacho segura de propósito.
+    depois = timezone.now() + timedelta(hours=1)
+    assert sondas_do_correio._parados(depois) == 0
 
     settings.AVISOS_DE_DESFECHO = True
+    assert sondas_do_correio._parados(depois) == 1
     despachar()
     assert len(mail.outbox) == 1
 
