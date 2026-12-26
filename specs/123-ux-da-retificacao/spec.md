@@ -4,8 +4,9 @@
 
 **Created**: 2026-11-06
 
-**Status**: Draft, **só documental**. Nenhum código, migration, rota ou tela foi alterado. As
-decisões têm três origens:
+**Status**: **Implementada em 26/12/2026** (frente I da `225`), numa versão menor do que a planejada:
+o que mudou e o que ficou de fora está em *Emendas na implementação*, no fim. Nenhuma migration, rota,
+permissão ou regra de conteúdo nova. As decisões têm três origens:
 
 - **Do revisor do produto, recebidas com o pedido desta spec:** o MVP é M1–M4 da auditoria de
   05/11/2026, cada um com o cuidado que ele pediu (*Clarifications*). Não se reabrem aqui.
@@ -14,7 +15,7 @@ decisões têm três origens:
   consolidado e o reapontamento da base. Esta spec **não as toma**; chama-as de *1ª a 4ª pergunta
   da auditoria*.
 - **Propostas de desenho desta spec:** D-001 a D-009, abaixo. Resolvem o que o pedido deixou
-  aberto e **aguardam a aprovação do usuário**.
+  aberto. Adotadas em 26/12/2026 por delegação do usuário.
 
 **Input**: *"MVP de UX da Retificação de Editais do GPS (M1–M4 da auditoria): busca por campo com
 resultado que leva ao campo; marcação persistente com dois estados e linhas do resumo ligadas ao
@@ -632,7 +633,8 @@ medição quando um Edital real maior que o ampliado entrar em Retificação. Em
 
 ## Decisões
 
-Propostas de desenho desta spec. **Aguardam a aprovação do usuário.**
+Propostas de desenho desta spec, adotadas em 26/12/2026 por delegação do usuário. As quatro perguntas
+da auditoria continuam com ele.
 
 ### D-001 — A proposta se conta por cartão
 
@@ -708,3 +710,45 @@ Sem impeditivo, a seção não aparece.
 - Busca dentro de texto longo e os sinônimos de D-003.
 - A confirmação de Submeter sem a lista (`RU-10`), a prévia do documento (`RU-11`) e o conflito entre
   Retificações em curso (`RU-12`).
+
+## Emendas na implementação (26/12/2026)
+
+O usuário mandou evitar excesso de engenharia. Cada ponto abaixo cumpre o requisito de um jeito menor,
+ou o deixa de fora com o motivo; a redação original dos requisitos fica acima, sem mudança.
+
+- **O resultado da busca é um link só** (FR-3920, FR-3922). A linha inteira — rótulo, valor e lugar —
+  leva ao campo, em vez de um «Ir ao campo» ao lado do texto. O nome acessível já diz o destino.
+- **A linha acrescentada nesta tela não ganha a marca** (FR-3929, primeiro parágrafo de D-001). A
+  legenda dela já é "Evento a acrescentar", e ela nunca é filtrada: repetir "na proposta" não diria
+  nada. Ela entra na barra como **acréscimo**, contado por entidade que nasce. A linha do resumo e o
+  impeditivo levam ao bloco das linhas novas daquele tipo, e não à linha exata (FR-3932, FR-3942):
+  chegar à linha exigiria carregar o índice por todas as montagens de `diferencas`.
+- **A frase da proposta vem pronta do servidor** (FR-3930): "Na proposta: 2 cartões alterados, 1
+  acréscimo, 1 remoção já declarada". A redação prevista ("N cartões com alteração na proposta") não
+  acomodava o acréscimo.
+- **A versão-base se diz uma vez em Retificar** (FR-3937), no «Como funciona», que fica logo acima do
+  resumo; a segunda cópia, acima da tabela, ficou de fora. Com a base futura, a data e o que ela
+  implica estão no aviso da `225` (FR-12731), e a frase só acrescenta o que a base incorpora.
+- **Conferir, criar e gravar passam pela mesma função**, `conferir_alteracoes` (FR-3940). Ela inclui
+  a recusa da vigência anterior à da base (FR-12731 da `225`) e substitui a conferência parcial que a
+  `185` e a `187` tinham posto na tela.
+- **A recusa de uma guarda, ao criar, fica só no alto** (FR-3944). Ela não tem cartão a apontar, e a
+  seção repetiria a mesma frase. Na conferência ela aparece na seção (FR-3941).
+- **Ficaram de fora do código de teste** os dois Editais fictícios próprios (T002, T003) e o teste de
+  orçamento de consultas (T011): os casos usam o rascunho da suíte, e a conferência custou uma
+  consulta e cerca de 40 ms a mais no Edital de 7 Perfis e 510 campos.
+
+### A medição da segunda etapa (FR-3950, SC-1182)
+
+Medida em 26/12/2026 no Edital 01/2026 do demo ampliado para 7 Perfis e 12 Eventos (510 campos), pela
+geometria da página, sem usar a busca. Em telas de rolagem à mão:
+
+| Percurso | 1280 × 900 | 375 × 812 |
+|---|---|---|
+| E1 — ao 3º Perfil, depois de «Ir para › Perfis de Vaga» | 6,9 | 16,3 |
+| E2 — do último cartão dos Perfis ao Cronograma | 1,4 rolando para baixo; 22,8 até o índice | 3,9; 53,6 |
+| E3 — ao resumo, depois de conferir | 0: a página volta no alto | 0, com os avisos antes dele |
+
+Pela regra, **E1 passa de 2 telas**, e a recomendação é especificar o índice fixo com um nível por
+Perfil. No cenário de treinamento C13, de um Perfil, nenhum passa. Com a busca, o mesmo 3º Perfil fica
+a duas ações. **A decisão é do usuário**, e esta feature não a toma.
