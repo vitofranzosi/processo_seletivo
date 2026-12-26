@@ -713,7 +713,14 @@ exatamente a mesma faixa, com a mesma última posição alcançada.
 - **FR-217**: Obsolescência MUST NOT alterar, substituir ou revogar o corte vigente.
 - **FR-218**: Inscrição que reingresse por decisão recursal deferida no universo do **ato de
   ordenação** que o corte cita MUST tornar aquele corte obsoleto com a causa *participante
-  reingressou*.
+  reingressou*. O universo do ato é o conjunto que ele congelou **mais quem nele estaria sem a
+  eliminação superada**: quem foi eliminado antes da última Etapa do marco e é reabilitado depois da
+  ordem alcança o corte do mesmo jeito.
+
+  *Emendada em 26/12/2026 pela `225` (FR-12763), para cumprir a D-008. Redação anterior: "Inscrição
+  que reingresse por decisão recursal deferida no universo do **ato de ordenação** que o corte cita
+  MUST tornar aquele corte obsoleto com a causa participante reingressou" — e o universo se lia como
+  só o conjunto congelado, em que quem foi eliminado antes nunca esteve.*
 - **FR-230**: Reingresso que **não** alcance o ato de ordenação citado MUST NOT tornar o corte
   obsoleto — o caso do recurso julgado na própria Etapa governada, que não move posição nenhuma.
   Obsoletá-lo bloquearia trabalho para exigir uma geração sucessora idêntica à anterior.

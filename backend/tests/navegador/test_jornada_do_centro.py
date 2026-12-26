@@ -6,7 +6,9 @@ O que só o navegador mede — e que o cliente de teste não vê:
   (a tarefa 1 e a 2 da validação com operadores);
 - **a tela estreita**: a 375 px, nada rola na horizontal;
 - **a CSP**: nenhuma violação, que no servidor não deixa rastro — a única pista é o navegador;
-- **o teclado**: o Tab percorre o mapa antes das providências, na ordem visual.
+- **o teclado**: o Tab percorre o mapa antes das providências, na ordem visual;
+- **as duas colunas** (225, FR-12760), no C11: a fase aberta é a da primeira ação listada, e o
+  cartão "Precisa fazer outra coisa?" ocupa a coluna que ficava em branco abaixo dela.
 
 É inspeção automatizada, e não teste com pessoas: a validação com operadores é do plano de produção
 do estudo, e fica para a homologação.
@@ -37,15 +39,24 @@ document.addEventListener('securitypolicyviolation', (e) => {
 """
 
 
-@pytest.fixture
-def c06(settings, raiz_de_arquivos):
+def edital_do_cenario(codigo, settings):
     settings.CENARIOS_DE_TREINAMENTO = True
     settings.SORTEIO_FONTE_DE_DEMONSTRACAO = True
     settings.INTERFACE_SELETOR_IDENTIDADE = True
-    saida = carregar("C06", autoridade=str(AUTORIDADE_DA_SUITE))
-    assert "C06  CRIADO" in saida, saida
-    manifesto = CenarioDeTreinamento.objects.get(codigo="C06")
+    saida = carregar(codigo, autoridade=str(AUTORIDADE_DA_SUITE))
+    assert f"{codigo}  CRIADO" in saida, saida
+    manifesto = CenarioDeTreinamento.objects.get(codigo=codigo)
     return Edital.objects.get(processo=manifesto.processo)
+
+
+@pytest.fixture
+def c06(settings, raiz_de_arquivos):
+    return edital_do_cenario("C06", settings)
+
+
+@pytest.fixture
+def c11(settings, raiz_de_arquivos):
+    return edital_do_cenario("C11", settings)
 
 
 def sessao_da_presidencia(live_server):
@@ -112,3 +123,27 @@ def test_o_tab_percorre_o_mapa_antes_das_providencias(navegador, live_server, c0
             break
     assert "mapa" in paradas and "agora" in paradas, paradas
     assert paradas.index("mapa") < paradas.index("agora"), paradas
+
+
+def test_a_fase_aberta_e_a_da_primeira_acao_e_a_outra_coluna_se_usa(navegador, live_server, c11):
+    """225, FR-12760: o C11 listava primeiro a Convocação e abria a Classificação."""
+    pagina = abrir(navegador, live_server, c11, 1366)
+
+    primeira = pagina.locator(".cc-agora .cc-providencia .cc-rotulo-pequeno").first
+    assert primeira.inner_text().endswith("CONVOCAÇÃO")
+    assert "Convocação" in pagina.locator("#detalhe-titulo").inner_text()
+
+    agora = pagina.locator(".cc-agora").bounding_box()
+    detalhe = pagina.locator("#detalhe-da-fase").bounding_box()
+    outra = pagina.locator("#outra-coisa").bounding_box()
+    assert outra["x"] == detalhe["x"] > agora["x"] + agora["width"]
+    assert outra["y"] >= detalhe["y"] + detalhe["height"]
+    # O cartão cabe ao lado das ações: não alonga a página para além delas.
+    assert outra["y"] + outra["height"] <= agora["y"] + agora["height"]
+
+    # A ordem do teclado continua a visual: as ações, a fase, e só então a outra coisa.
+    assert pagina.evaluate(
+        """[...document.querySelectorAll('.cc-grade > .cc-agora, #detalhe-da-fase, #outra-coisa')]
+           .map((e) => e.id || 'agora')"""
+    ) == ["agora", "detalhe-da-fase", "outra-coisa"]
+    assert pagina.evaluate("window.__violacoes") == []

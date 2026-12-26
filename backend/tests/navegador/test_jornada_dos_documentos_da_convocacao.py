@@ -486,3 +486,77 @@ def test_depois_do_prazo_nada_se_envia_e_nada_se_decide_sozinho(
     tela.capturar(candidata, "candidata-prazo-vencido")
 
     assert not DesfechoDaConvocacao.objects.filter(convocacao=convocacao).exists()
+
+
+@pytest.mark.parametrize("largura", [CELULAR, DESKTOP], ids=["375", "desktop"])
+def test_quatro_escolhidos_um_recusado_e_o_arquivo_repetido(
+    tela, pdfs, tmp_path, gestor, api_client, manager_headers, process_payload, largura
+):
+    """150, T035: "Recebemos 3 de 4" num navegador de verdade (SC-1801, SC-1802, SC-1804, SC-1806).
+
+    O recusado é uma imagem com nome de PDF: o navegador deixa escolher, e quem recusa é o servidor.
+    """
+    from django.utils import timezone
+
+    cenario = cenarios.montar(
+        gestor,
+        api_client,
+        manager_headers,
+        process_payload,
+        documentos=cenarios.documentos_do_aluno(),
+        prefixo="nav-lote-150",
+    )
+    pessoa, convocacao = cenarios.convocar_primeira(
+        cenario, gestor, vencimento=timezone.now() + timezone.timedelta(days=5)
+    )
+    cenarios.comunicar(cenario[0], gestor, convocacao)
+    candidata = tela.candidato(pessoa, viewport=largura)
+    abrir_convocacao(candidata, tela.servidor, pessoa)
+    itens = {
+        requisito: _item(convocacao, requisito)
+        for requisito in (CERTIDAO, HISTORICO, CERTIFICADO_DO_MEDIO, RESIDENCIA)
+    }
+
+    def escolher(requisito, arquivo):
+        campo = candidata.locator(f"#item-{itens[requisito]} input[type=file]")
+        campo.set_input_files(arquivo)
+        sem_rolagem_horizontal(candidata)
+
+    # O mesmo PDF, com outro nome, em dois cartões: os dois avisam, antes do envio.
+    escolher(CERTIDAO, pdfs("certidao", b"o mesmo arquivo"))
+    escolher(RESIDENCIA, pdfs("residencia", b"o mesmo arquivo"))
+    for requisito, outro in (
+        (CERTIDAO, "Comprovante de residência"),
+        (RESIDENCIA, "Certidão de nascimento ou casamento"),
+    ):
+        expect(candidata.locator(f"#repetido-{itens[requisito]}")).to_contain_text(
+            f"este arquivo é o mesmo que você escolheu para {outro}"
+        )
+    sem_rolagem_horizontal(candidata)
+    # Trocado um deles, o aviso sai dos dois.
+    escolher(RESIDENCIA, pdfs("residencia-certa"))
+    for requisito in (CERTIDAO, RESIDENCIA):
+        expect(candidata.locator(f"#repetido-{itens[requisito]}")).to_be_hidden()
+
+    imagem = tmp_path / "historico.pdf"
+    imagem.write_bytes(b"\xff\xd8\xff\xe0" + b"foto do historico")
+    escolher(HISTORICO, str(imagem))
+    escolher(CERTIFICADO_DO_MEDIO, pdfs("certificado-medio"))
+
+    enviar_os_escolhidos(candidata)
+
+    confirmacao = candidata.locator("#confirmacao")
+    expect(confirmacao).to_contain_text("Recebemos 3 de 4 documentos.")
+    expect(confirmacao).to_contain_text("1 documento não foi recebido:")
+    # Qual não foi, sem abrir outra tela: o link leva ao cartão, com a recusa nele.
+    confirmacao.get_by_role("link", name="Histórico escolar do ensino médio").first.click()
+    recusa = candidata.locator(f"#item-{itens[HISTORICO]} [data-recusa]")
+    expect(recusa).to_be_visible()
+    expect(recusa).to_be_in_viewport()
+    sem_rolagem_horizontal(candidata)
+    tela.capturar(candidata, "candidato-tres-de-quatro")
+
+    recebidos = {
+        requisito: cenarios.item(convocacao, requisito).apresentacoes.count() for requisito in itens
+    }
+    assert recebidos == {CERTIDAO: 1, HISTORICO: 0, CERTIFICADO_DO_MEDIO: 1, RESIDENCIA: 1}

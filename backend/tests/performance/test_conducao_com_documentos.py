@@ -24,6 +24,8 @@ from processo_seletivo.publicacoes.application.selectors import effective_versio
 from tests.fixtures import documentos_da_convocacao as cenarios
 from tests.fixtures.corte import MARCO
 from tests.fixtures.documentos_da_convocacao import CERTIDAO, HISTORICO
+from tests.fixtures.edital import identificador
+from tests.fixtures.ocupacao import MODALIDADE_PPI
 from tests.interface.conftest import identificar
 from tests.performance.test_convocacao import semear
 
@@ -143,3 +145,112 @@ def test_a_conducao_nao_consulta_por_convocacao_com_documentos(edital, gestor, c
         f"a condução passou de {poucas} para {muitas} consultas ao ir de 5 para 45 convocações "
         "com documentos: há uma consulta por linha em algum ponto"
     )
+
+
+# --- com documento condicional (131, SC-1377) ----------------------------------------------------
+
+ALISTAMENTO = identificador(1377, 0)
+DA_RESERVA = [identificador(1377, numero) for numero in range(1, 7)]
+
+
+def condicional(requisito, ordem, **extra):
+    return {
+        "id": requisito,
+        "key": f"condicional-{ordem}",
+        "name": f"Documento condicional {ordem}",
+        "instructions": "",
+        "required": True,
+        "order": ordem,
+        "moment": "AT_CALL",
+        "requiredWhen": f"para quem se enquadra na condição {ordem}",
+        **extra,
+    }
+
+
+@pytest.fixture
+def edital_condicional(
+    db, gestor, api_client, manager_headers, process_payload, raiz_de_arquivos, settings
+):
+    """Um condicional para todos e seis só da reserva: a mesma tela, com 3 itens ou com 9."""
+    settings.INTERFACE_SELETOR_IDENTIDADE = True
+    edital, _, _ = cenarios.montar(
+        gestor,
+        api_client,
+        manager_headers,
+        process_payload,
+        documentos=[
+            *cenarios.documentos_do_aluno()[:3],
+            condicional(ALISTAMENTO, 4),
+            *(
+                condicional(requisito, ordem, modalityId=MODALIDADE_PPI)
+                for ordem, requisito in enumerate(DA_RESERVA, start=5)
+            ),
+        ],
+        prefixo="perf-131",
+        ppi=0,
+        modalidades={0: MODALIDADE_PPI},
+    )
+    return edital
+
+
+def com_condicional(edital, gestor, inscricoes):
+    """A lista de cada chamada, e o condicional afastado com o fato em metade delas."""
+    versao = effective_version(edital_id=edital.id)
+    for posicao, inscricao in enumerate(inscricoes):
+        convocacao = Convocacao.objects.get(inscricao=inscricao)
+        gravar_lista_da_chamada(convocacao, versao=versao)
+        if posicao % 2 == 0:
+            afastar(gestor, convocacao, ALISTAMENTO)
+
+
+def afastar(gestor, convocacao, requisito):
+    cenarios.conferir(
+        gestor,
+        convocacao,
+        requisito,
+        "NAO_SE_APLICA",
+        chave=f"perf-131-{convocacao.id}-{requisito}",
+        motivo="Não se enquadra, conforme a ficha.",
+    )
+
+
+def test_a_conducao_com_condicional_nao_consulta_por_convocacao(edital_condicional, gestor, client):
+    """SC-1377: a condição sai do conteúdo da versão, e não de uma leitura por linha."""
+    edital = edital_condicional
+    identificar(client, "carlos", ["gestor"])
+    com_condicional(edital, gestor, semear(edital, 4))
+    poucas, _ = consultas_da_conducao(client, edital)
+
+    com_condicional(edital, gestor, semear(edital, 20, desde=4))
+    muitas, _ = consultas_da_conducao(client, edital)
+
+    assert muitas <= poucas + 2, f"de {poucas} para {muitas} consultas, de 4 para 24 convocações"
+
+
+def test_a_pagina_dos_documentos_com_condicional_nao_consulta_por_item(
+    edital_condicional, gestor, client
+):
+    """SC-1377: 3 itens e 9 itens custam o mesmo, com o "não se aplica" registrado em todos os que o
+    admitem."""
+    edital = edital_condicional
+    identificar(client, "carlos", ["gestor"])
+    ampla, reserva = semear(edital, 2)
+    type(reserva).objects.filter(pk=reserva.pk).update(modality_id=MODALIDADE_PPI)
+    medidas = {}
+    for inscricao, condicionais in ((ampla, []), (reserva, DA_RESERVA)):
+        convocacao = Convocacao.objects.get(inscricao_id=inscricao.pk)
+        gravar_lista_da_chamada(convocacao, versao=effective_version(edital_id=edital.id))
+        for requisito in (ALISTAMENTO, *condicionais):
+            afastar(gestor, convocacao, requisito)
+        caminho = reverse(
+            "interface:documentos-da-convocacao", args=[edital.id, MARCO, convocacao.id]
+        )
+        client.get(caminho)
+        with CaptureQueriesContext(connection) as capturadas:
+            resposta = client.get(caminho)
+        assert resposta.status_code == 200
+        cartoes = resposta.content.decode().count('class="recorte documento-da-convocacao"')
+        assert cartoes == 3 + len(condicionais), "a certidão, o histórico e os condicionais"
+        medidas[len(condicionais)] = len(capturadas)
+
+    assert medidas[6] <= medidas[0] + 2, medidas

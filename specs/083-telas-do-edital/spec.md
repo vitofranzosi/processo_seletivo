@@ -238,6 +238,9 @@ secundária; "Usar como base" e "Substituir pelo escolhido" não mudam.
 - **FR-1859**: As ações que não se desfazem — "Confirmar" na conferência de um ato da Retificação,
   "Criar Retificação", "Substituir o conteúdo", o gesto confirmado na conferência do marco e "Publicar
   este resultado" — MUST continuar com o rótulo, o desenho, o lugar e as frases que as precedem.
+  *Emendada em 26/12/2026 pela `225` (FR-12766): o vermelho passa a dizer só que o ato retira, cancela ou
+  encerra, e "Publicar este resultado" e o gesto do marco confirmam na cor comum. O rótulo, o lugar e as frases ficam. A redação acima é a
+  anterior.*
 
 #### O que não pode piorar
 

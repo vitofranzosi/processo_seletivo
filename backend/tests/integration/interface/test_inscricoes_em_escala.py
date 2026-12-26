@@ -183,6 +183,27 @@ def test_a_opcao_de_concorrencia_diz_de_qual_perfil_e(gestor, selecao, tela):
     ]
 
 
+def test_com_o_perfil_escolhido_so_se_oferecem_as_modalidades_dele(gestor, selecao, tela):
+    """225, FR-12762: a Modalidade do outro Perfil devolvia sempre "Nenhuma inscrição recebida"."""
+    corpo = gestor.get(f"{tela}?perfil={PERFIL_TECNICO}").content.decode()
+
+    assert opcoes_de_concorrencia(corpo) == [
+        "Todas",
+        "Técnico de Laboratório · Ampla concorrência (0)",
+    ]
+
+
+def test_trocar_de_perfil_no_cartao_deixa_a_concorrencia_para_tras(gestor, selecao, tela):
+    """Levá-la junto cruzaria o Perfil novo com a Modalidade do antigo, e a lista viria vazia."""
+    corpo = gestor.get(
+        f"{tela}?perfil={PERFIL_TECNICO}&modalidade={MODALIDADE_AC_DO_TECNICO}&busca=Maria"
+    ).content.decode()
+
+    cartoes = corpo[corpo.index('class="filtros-da-mesa"') : corpo.index('class="filtros"')]
+    assert cartoes.count("busca=Maria") == 3
+    assert "modalidade=" not in cartoes
+
+
 def test_com_um_perfil_so_a_opcao_nao_repete_o_nome_dele(
     gestor, raiz_de_arquivos, api_client, manager_headers, process_payload
 ):

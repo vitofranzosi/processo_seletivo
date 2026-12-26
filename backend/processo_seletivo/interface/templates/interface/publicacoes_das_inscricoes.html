@@ -172,7 +172,7 @@ consta — o indeferido não é nomeado no ato (D-010), e a prévia não ensina 
   </p>
   {% endif %}
   {% include "interface/_escolha_da_autoridade.html" with escolha=escolha_da_autoridade campo="autoridade" rotulo="Autoridade signatária" ajuda="Quem responde institucionalmente pelo ato. Nome, cargo e ato de nomeação ficam gravados na publicação." %}
-  <button type="submit" class="botao perigoso"{% if not escolha_da_autoridade.opcoes %} disabled{% endif %}>Publicar {{ rotulo_escolhida|lower }}</button>
+  <button type="submit" class="botao"{% if not escolha_da_autoridade.opcoes %} disabled{% endif %}>Publicar {{ rotulo_escolhida|lower }}</button>
   <a class="botao secundario" href="{% url 'interface:detalhe' edital.id %}">Voltar ao Edital</a>
 </form>
 {% else %}

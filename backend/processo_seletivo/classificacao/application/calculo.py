@@ -403,6 +403,32 @@ def listas_sem_concorrente(*, edital, conteudo, perfil_id, marco_id):
     return reservadas - concorrem
 
 
+def alguma_concorre(*, edital, conteudo, perfil_id, marco_id, lista_id, inscricoes):
+    """Se alguma destas inscrições está no universo que a ordem do recorte leria agora.
+
+    O mesmo universo de `calcular_ordem` (`_universo`), sem ler Resultado nem calcular posição. É
+    como o corte sabe se quem foi reabilitado **estaria** na ordem que ele leu (225, FR-12763).
+    """
+    perfil = _por_identidade(conteudo.get("profiles"), perfil_id)
+    marco = _por_identidade(perfil.get("classificationMilestones") if perfil else None, marco_id)
+    if perfil is None or marco is None:
+        return False
+    etapas = {str(item["id"]): item for item in conteudo.get("stages") or []}
+    enumeradas = [str(item) for item in marco.get("stages") or []]
+    try:
+        etapa_do_marco = _ultima_etapa(enumeradas, etapas)
+    except DomainError:
+        return False
+    consulta = _universo(
+        edital, perfil, etapas, etapa_do_marco, conteudo=conteudo, enumeradas=enumeradas
+    )
+    if lista_id is not None:
+        consulta = _sem_retirada_anterior(
+            consulta.filter(modality_id=lista_id), etapas, etapa_do_marco
+        )
+    return consulta.filter(pk__in=inscricoes).exists()
+
+
 def _por_identidade(itens, identidade):
     alvo = str(identidade)
     return next((item for item in itens or [] if str(item.get("id")) == alvo), None)

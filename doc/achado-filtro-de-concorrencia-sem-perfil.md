@@ -6,7 +6,9 @@
 independente e fora do escopo dela. Os três passaram a apontar para este documento.
 **Natureza:** rótulo ambíguo. O filtro funciona; quem filtra é que não sabe em qual opção clicar.
 **Situação:** **corrigido** em 2026-09-25, por decisão do usuário: o nome do Perfil no rótulo, e só
-o rótulo. A restrição do seletor ao Perfil ativo ficou registrada, fora do escopo.
+o rótulo. A restrição do seletor ao Perfil ativo ficou registrada, fora do escopo, e foi **feita em
+26/12/2026** pela `225` (FR-12762): com um Perfil escolhido, o seletor só oferece as modalidades dele,
+e trocar de cartão deixa a concorrência para trás.
 
 ## O defeito
 

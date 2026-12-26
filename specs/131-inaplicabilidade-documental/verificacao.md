@@ -82,7 +82,8 @@ cada arquivo e envia cada formulário como os botões o fazem. Não há capturas
 - **O PDF** foi provado pela função que compõe o item, e não pela leitura de um PDF gerado.
 - **A regularização com ciência**, a condição em documento aproveitado, a condição com recorte por
   modalidade e a nova chamada não têm teste próprio. A matriz diz qual regra os cobre.
-- **O orçamento de consultas** (SC-1377) não tem medição nova. A condição sai do conteúdo que a
+- **O orçamento de consultas** (SC-1377) não tinha medição nova até 26/12/2026, quando a `225` o prendeu
+  em teste (T031). A condição sai do conteúdo que a
   leitura já trazia, e os orçamentos existentes passaram.
 - **A P-3** (inferência pelo manifesto) continua pendente, sem aceitação implícita.
 

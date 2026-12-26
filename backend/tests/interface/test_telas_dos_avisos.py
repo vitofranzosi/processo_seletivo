@@ -197,7 +197,7 @@ def test_a_previa_do_resultado_pende_dos_avisos_do_edital(client, publicado):
     assert pagina.index('<p class="imutavel">') < pagina.index(
         '<section aria-labelledby="titulo-quem">'
     )
-    assert pagina.index("titulo-consequencias") < pagina.index('class="botao perigoso"')
+    assert pagina.index("titulo-consequencias") < pagina.index('value="confirmar" class="botao"')
 
 
 @pytest.mark.django_db
@@ -440,13 +440,14 @@ def test_os_avisos_do_edital_vazios_tem_o_estado_vazio_comum(
 
 
 def test_as_acoes_que_nao_se_desfazem_nao_mudam_de_desenho():
-    """`FR-1951`: o perigo continua perigo, e as demais ações com o desenho de antes (D-005)."""
+    """`FR-1951`: interromper continua em vermelho, e as demais ações com o desenho de antes
+    (D-005); enviar passou à cor comum na `225` (FR-12766)."""
     from tests.interface.test_polish_da_055 import GESTAO
 
     esperados = {
         "aviso_previa.html": [
-            'class="botao perigoso"{% if not contagens.com_endereco or previa.erro %} disabled'
-            "{% endif %}>Enviar a {{ contagens.com_endereco }} pessoa",
+            'value="confirmar" class="botao"{% if not contagens.com_endereco or previa.erro %} '
+            "disabled{% endif %}>Enviar a {{ contagens.com_endereco }} pessoa",
             '<button type="submit" class="botao secundario">Usar este modelo</button>',
             'value="previa" class="botao secundario">Atualizar a prévia</button>',
             'value="previa" class="acao">Ver a mensagem de outra pessoa</button>',
