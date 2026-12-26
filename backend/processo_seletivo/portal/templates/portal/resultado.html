@@ -55,8 +55,9 @@ resolvem numa emissão só, e nomear um deles omitiria quem recorreu e teve raz�
 {% comment %}
 **O prazo de recurso** (047, FR-769). É o que a interposição aplica a esta publicação, pela mesma
 conta, e por isso nunca diverge do que o candidato lê na área dele. Nenhuma ação de recorrer é
-oferecida aqui (017, FR-055): a página diz o prazo e onde se recorre, e só. Sem prazo, nada é
-dito: quem diz que não cabe recurso é o Edital, no documento dele (209).
+oferecida aqui (017, FR-055): a página diz o prazo e onde se recorre, e só. O Edital que declara
+que não cabe recurso é dito como tal (225, FR-12754); o que nada declarou, não — o silêncio não é
+negativa.
 {% endcomment %}
 {% if prazo %}
 <p class="prazo-recursal">
@@ -68,6 +69,8 @@ dito: quem diz que não cabe recurso é o Edital, no documento dele (209).
   Prazo de recurso encerrado em {{ prazo.fecha|date:"d/m/Y" }} às {{ prazo.fecha|date:"H\hi" }}.
   {% endif %}
 </p>
+{% elif nao_cabe_recurso %}
+<p class="prazo-recursal">Não cabe recurso contra este resultado, conforme o Edital.</p>
 {% endif %}
 
 {% comment %}

@@ -125,6 +125,7 @@ from processo_seletivo.publicacoes.application import selectors
 from processo_seletivo.publicacoes.infrastructure.pdf import teto_de_inscricoes
 from processo_seletivo.recursos.application.interpor import objetos_recorriveis
 from processo_seletivo.recursos.application.selectors import (
+    edital_nega_recurso,
     janela_da_publicacao_divulgada,
     pareceres_do_titular,
     recursos_do_titular,
@@ -517,17 +518,36 @@ def vitrine(request):
 
 
 def _siglas_das_unidades(versoes):
-    """`{escopo: sigla}` do registro de Unidades, numa leitura para a página (072, research T-006).
+    """`{edital: sigla}` como publicada, numa leitura para a página (072, research T-006; 225).
 
-    O cartão dizia "Unidade: CEFOR" — a chave interna em caixa alta. A sigla é a do registro (060),
-    e sem registro a chave continua sendo o que há para dizer.
+    O cartão dizia "Unidade: CEFOR" — a chave interna em caixa alta. Desde a `225` (FR-12754) a
+    sigla é a que a Publicação gravou, como na página do ato: uma unidade renomeada não muda de nome
+    no Edital antigo. Publicação anterior à `060`, sem unidade gravada, recai no registro, e sem
+    registro a chave continua sendo o que há para dizer.
     """
+    from processo_seletivo.publicacoes.models import Publicacao
     from processo_seletivo.unidades.models import Unidade
 
-    escopos = {versao.edital.institution_scope for versao in versoes}
-    if not escopos:
+    if not versoes:
         return {}
-    return dict(Unidade.objects.filter(codigo__in=escopos).values_list("codigo", "sigla"))
+    gravadas = dict(
+        Publicacao.objects.filter(
+            pk__in=[versao.source_publication_id for versao in versoes]
+        ).values_list("pk", "unidade_sigla")
+    )
+    siglas = {
+        versao.edital_id: gravadas.get(versao.source_publication_id) or "" for versao in versoes
+    }
+    sem_sigla = [versao for versao in versoes if not siglas[versao.edital_id]]
+    if sem_sigla:
+        registro = dict(
+            Unidade.objects.filter(
+                codigo__in={versao.edital.institution_scope for versao in sem_sigla}
+            ).values_list("codigo", "sigla")
+        )
+        for versao in sem_sigla:
+            siglas[versao.edital_id] = registro.get(versao.edital.institution_scope, "")
+    return siglas
 
 
 def _recortar_para_o_cartao(selecao, busca):
@@ -559,8 +579,8 @@ def _selecao_da_vitrine(
     numero = f"{dados['numero']}/{dados['ano']}"
     return {
         **dados,
-        # A sigla do registro, e é ela que a consulta usa: filtro, busca e cartão dizem o mesmo.
-        "unidade": (siglas or {}).get(versao.edital.institution_scope) or dados["unidade"],
+        # A sigla publicada, e é ela que a consulta usa: filtro, busca e cartão dizem o mesmo.
+        "unidade": (siglas or {}).get(versao.edital_id) or dados["unidade"],
         "perfis": [perfil.get("name", "") for perfil in perfis if perfil.get("name")],
         # **A oferta por Perfil, e não a soma** (072, FR-1607, FR-1608). "3 vagas imediatas" num
         # cartão de dois Perfis se lia como três para cada um — e um deles não tinha nenhuma.
@@ -4476,6 +4496,8 @@ def resultado(request, publicacao_id):
         if janela is not None:
             abre, fecha = janela
             prazo = {"abre": abre, "fecha": fecha, "aberto": timezone.now() <= fecha}
+    # O Edital que nega o recurso o diz também aqui, e não só no PDF (225, FR-12754).
+    nao_cabe_recurso = not foi_sucedida and prazo is None and edital_nega_recurso(publicacao)
     return render(
         request,
         "portal/resultado.html",
@@ -4495,6 +4517,7 @@ def resultado(request, publicacao_id):
             "foi_sucedida": foi_sucedida,
             "vigente": vigente,
             "prazo": prazo,
+            "nao_cabe_recurso": nao_cabe_recurso,
             # A direção inversa da `FR-044` da 017 (047, `FR-773`): a vigente leva às anteriores.
             "anteriores": anteriores_da_cadeia(publicacao),
             # **Não nasce natureza nova** (FR-087). A definitiva que corrige outra é apresentada
