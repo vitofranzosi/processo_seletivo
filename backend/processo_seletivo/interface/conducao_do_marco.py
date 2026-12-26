@@ -574,7 +574,7 @@ def _alcance_da_ordem(edital, conteudo, perfil, marco):
             # devolvia a recusa. É a mesma função que o comando chama, e não uma segunda regra.
             ordem_sem_resultado.recusar(proposta)
             ordem_antes_da_verificacao.recusar(
-                edital=edital, conteudo=conteudo, perfil_id=perfil["id"], marco=marco
+                edital=edital, conteudo=conteudo, perfil_id=perfil["id"], marco_id=marco_id
             )
         except DomainError as recusa:
             itens.append(_item(lista_id, rotulo, IMPEDIDO, razao=recusa.detail))

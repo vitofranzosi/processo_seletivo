@@ -415,7 +415,8 @@ def _recusar_cessao_antes_da_verificacao(*, edital, perfil, marco, lista, faixa,
         raise DomainError(
             nomes.CESSAO_ANTES_DA_VERIFICACAO,
             f"{quem} a verificação. Apurar agora passaria vaga reservada para a ampla "
-            "concorrência. Registre primeiro o resultado, ou a ausência, na Etapa de verificação.",
+            "concorrência. Registre primeiro o resultado que falta, ou a ausência, na Etapa de "
+            "verificação ou antes dela.",
             409,
         )
 

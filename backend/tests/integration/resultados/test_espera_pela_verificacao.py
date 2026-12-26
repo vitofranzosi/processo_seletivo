@@ -8,6 +8,7 @@ corte, e o Edital sem verificação nenhuma. Os cenários vieram da revisão ind
 
 import pytest
 
+from processo_seletivo.classificacao.application import ordem_antes_da_verificacao
 from processo_seletivo.classificacao.application.calculo import calcular_ordem
 from processo_seletivo.classificacao.application.corte import calcular_corte
 from processo_seletivo.classificacao.application.emissao import assinatura_da_proposta, emitir_ordem
@@ -276,7 +277,7 @@ def test_a_ordem_que_le_a_etapa_seguinte_espera_os_cotistas(montar):
 
 
 @pytest.mark.parametrize("alimenta", [None, "G"], ids=["terminal", "com-etapa-alimentada"])
-def test_o_sorteio_com_habilitacao_tambem_nao_cede_a_vaga(montar, alimenta):
+def test_o_sorteio_com_habilitacao_tambem_nao_cede_a_vaga(montar, monkeypatch, alimenta):
     """A relação só recebe quem passou pela habilitação, e quem espera nem chega a ela."""
     etapas = [_de_nota("P", 1), _verificacao(2), _de_nota("X", 3)]
     if alimenta:
@@ -287,7 +288,15 @@ def test_o_sorteio_com_habilitacao_tambem_nao_cede_a_vaga(montar, alimenta):
     verificada = c.ppi[0]
     c.avaliar("V", {verificada: FAVORAVEL})
     c.avaliar("X", {**dict.fromkeys(c.ampla, "90"), verificada: "90"})
-    c.sortear(None, PPI)
+    for lista in (None, PPI):
+        with pytest.raises(DomainError) as recusa:
+            c.sortear(lista)
+        assert recusa.value.code == "ordem_antes_da_verificacao"
+
+    # E a vaga não se perde sobre a relação que já estava congelada antes desta regra.
+    with monkeypatch.context() as antes:
+        antes.setattr(ordem_antes_da_verificacao, "recusar", lambda **_: None)
+        c.sortear(None, PPI)
     c.cortar(None, PPI)
     if alimenta:
         c.avaliar("G", {**dict.fromkeys(c.ampla, "90"), verificada: "10"})
@@ -307,7 +316,7 @@ def test_quem_ficou_fora_do_corte_nao_segura_o_marco_seguinte(montar):
     """Dois marcos: o segundo lê a Etapa que o primeiro alimenta, e só quem foi à faixa concorre."""
     c = montar([_de_nota("P", 1), _verificacao(2), _de_nota("G", 3)], alvo=1)
     c.ordenar(None, PPI)
-    c.cortar(None, PPI)
+    c.cortar(None)
     conteudo = c.edital.versoes_consolidadas.latest("materialized_at").content
     segundo = {"orderProduction": "POR_PONTUACAO", "stages": [ETAPAS["G"]]}
 
@@ -316,6 +325,9 @@ def test_quem_ficou_fora_do_corte_nao_segura_o_marco_seguinte(montar):
             edital=c.edital, conteudo=conteudo, perfil_id=PROFILE_ID, marco=segundo
         )
 
+    # Só com o corte da ampla, ninguém da PPI está fora ainda: o da lista pode alcançar qualquer um.
+    assert set(esperam()) == {i.id for i in c.ppi}
+    c.cortar(PPI)
     assert set(esperam()) == {c.ppi[0].id}
     c.avaliar("V", {c.ppi[0]: "DESFAVORAVEL"})
     assert esperam() == {}

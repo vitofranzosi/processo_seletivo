@@ -668,16 +668,14 @@ def _verificacoes_anteriores(edital, etapa_id, vigentes, conteudo):
     ]
 
 
-def esperam_a_verificacao(*, edital, etapa_id, conteudo, lida=None, so_na_faixa=True):
+def esperam_a_verificacao(*, edital, etapa_id, conteudo, lida=None):
     """`{inscrição: (Perfil, Modalidade)}` de quem a verificação ainda retém (225, FR-12768).
 
     Só quem **não tem resultado** numa verificação anterior a esta Etapa e ainda pode concorrer:
     quem espera outra Etapa, foi eliminado em qualquer uma ou ficou fora do corte que alimenta esta
-    não conta. `lida` é `(aguardando, fora)` da participação, para quem já a leu. Sem verificação
-    anterior, vazio e sem consulta.
-
-    `so_na_faixa=False` conta também quem está fora do corte: com o da ampla emitido e o da lista
-    ainda não, o cotista aparece fora de um corte que ainda pode alcançá-lo.
+    não conta. **Fora, só com o corte da lista dele emitido**: com o da ampla e sem o da lista, o
+    cotista aparece fora de uma faixa que ainda pode alcançá-lo. `lida` é `(aguardando, fora)` da
+    participação, para quem já a leu. Sem verificação anterior, vazio e sem consulta.
     """
     vigentes = {UUID(str(etapa["id"])): etapa for etapa in conteudo.get("stages") or []}
     verificacoes = _verificacoes_anteriores(edital, etapa_id, vigentes, conteudo)
@@ -693,8 +691,7 @@ def esperam_a_verificacao(*, edital, etapa_id, conteudo, lida=None, so_na_faixa=
         )
     else:
         aguardando, fora = lida
-    candidatas = aguardando - fora if so_na_faixa else aguardando
-    if not candidatas:
+    if not aguardando:
         return {}
     dela = ResultadoEtapa.vigentes.filter(inscricao_id=OuterRef("pk"))
     falta = reduce(
@@ -704,12 +701,18 @@ def esperam_a_verificacao(*, edital, etapa_id, conteudo, lida=None, so_na_faixa=
             for identidade, modalidades in verificacoes
         ),
     )
+    corte_da_lista = faixas_que_governam(edital, etapa_id, conteudo=conteudo).filter(
+        perfil_id=OuterRef("profile_id"), lista_id=OuterRef("modality_id")
+    )
     return {
         inscricao: (str(perfil), str(modalidade))
-        for inscricao, perfil, modalidade in Inscricao.objects.filter(falta, edital=edital)
+        for inscricao, perfil, modalidade, cortada in Inscricao.objects.filter(falta, edital=edital)
         .filter(~Exists(dela.filter(consequencia=ResultadoEtapa.Consequencia.ELIMINADA)))
-        .values_list("id", "profile_id", "modality_id")
-        if inscricao in candidatas
+        .annotate(
+            cortada=ExpressionWrapper(Exists(corte_da_lista), output_field=BooleanField()),
+        )
+        .values_list("id", "profile_id", "modality_id", "cortada")
+        if inscricao in aguardando and not (cortada and inscricao in fora)
     }
 
 
@@ -758,9 +761,7 @@ def esperam_na_lista(*, edital, conteudo, perfil_id, marco_id, lista_id, faixa):
     retidas = {i for i, modalidade in fora_da_ordem.items() if modalidade == str(lista_id)}
     alimentada = etapa_governada(marco.get("cutRule"))
     if alimentada:
-        espera = esperam_a_verificacao(
-            edital=edital, etapa_id=alimentada, conteudo=conteudo, so_na_faixa=False
-        )
+        espera = esperam_a_verificacao(edital=edital, etapa_id=alimentada, conteudo=conteudo)
         retidas |= set(faixa).intersection(espera)
     return retidas
 

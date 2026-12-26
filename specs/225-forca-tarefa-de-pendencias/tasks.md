@@ -90,6 +90,8 @@ da cota passarem pela verificação, está na limitação do modelo, no
 - **Segunda revisão**: quatro formas de Edital sem verificação antes de outra Etapa ficaram idênticas, consultas inclusive. Três achados,
   corrigidos: o sorteio com Etapa de habilitação ainda cedia a vaga; com dois marcos, quem ficou fora do corte travava a apuração; e a ordem
   que lê a Etapa seguinte saía pelo gesto do marco sem os cotistas.
+- **Terceira**: com dois marcos e só o corte da ampla emitido, a correção acima reabria a perda da vaga; e a relação do sorteio ainda se
+  congelava sem os cotistas. Corrigidos.
 - **O que fica, e não perde vaga**: em casos raros o Centro oferece uma apuração que o comando recusa, dizendo o motivo (reversão por
   esgotamento com a lista vazia, reversão transcrita), ou espera a verificação de um suplente com a reserva já cheia.
 - **Edital em andamento**: o cotista cujos documentos já tinham sido deferidos sem verificação continua na vaga, como antes. O resultado

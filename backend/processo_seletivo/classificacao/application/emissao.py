@@ -108,7 +108,7 @@ def emitir_ordem(
             edital=edital,
             conteudo=proposta["versao"].content,
             perfil_id=perfil_id,
-            marco=proposta["marco"],
+            marco_id=marco_id,
         )
         recorte = proposta["lista_id"]
         vigente = AtoDeOrdenacao.objects.filter(
