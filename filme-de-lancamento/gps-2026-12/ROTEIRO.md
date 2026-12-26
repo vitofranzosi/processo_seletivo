@@ -567,7 +567,10 @@ uv run --no-project --with numpy python tools/voz-eleven.py    # só se a narra�
 ```
 
 A música (`out/musica/trilha-1.mp3`) e os efeitos (`out/efeitos/bruto/`) não se regeram por comando:
-foram gerados no ElevenLabs, e gerar de novo dá outro som e gasta créditos. Com `MUSICA=` e `EFEITOS=`
+foram gerados no ElevenLabs, e gerar de novo dá outro som e gasta créditos. Por isso os originais são a
+única parte de `out/` que está no git (`.gitignore` da pasta): os blocos e as retomadas da narração,
+com os tempos de cada palavra, os 57 arquivos de efeito e a peça da música. O que se corta e se monta
+deles continua fora. Com `MUSICA=` e `EFEITOS=`
 vazios, `audio-filme.py` volta à trilha e aos toques das versões até a 12. Se só o som mudar, não é
 preciso renderizar: troca-se a faixa das cópias com `ffmpeg -i <cópia> -i out/mix-f.wav -map 0:v -map 1:a -c:v copy -af loudnorm=I=-16:TP=-1.5:LRA=11 -ar 48000 -c:a aac -b:a 256k`
 (a cópia sem locução usa `out/trilha-f.wav`).
