@@ -1,7 +1,7 @@
 // Capturas do assistente de dúvidas na página pública do Edital (074), no computador e no celular.
 // Só o percurso das perguntas SUGERIDAS, que não chama o modelo: a resposta é montada dos dados do
 // Edital. A pergunta livre chama o serviço de IA configurado, e este roteiro não a faz.
-// Uso: SISTEMA=http://localhost:8223 node tools/assistente.mjs <edital>
+// Uso: SISTEMA=http://localhost:8224 node tools/assistente.mjs <edital>
 import { BASE, navegador, contexto, capturar } from './sistema.mjs';
 const E = process.argv[2];
 const b = await navegador();

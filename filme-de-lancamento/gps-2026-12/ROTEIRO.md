@@ -630,7 +630,7 @@ os desta versão:
 | o relatório consolidado da unidade | `ps_gps_lancamento` | `SISTEMA=http://localhost:8222 node tools/relatorio.mjs rel_consolidado_l 2026` |
 | a mesa de avaliação, num quadro só | `ps_gps_m_mesa` | relógio `2026-12-02T14:00`; `IDS=mesa node tools/momento.mjs mesa2` (janela de 1440 × 580) |
 
-Servidores: `filme-gps-certame` (porta 8223, lê `certame/.momento`) e `filme-gps` (8222), no
+Servidores: `filme-gps-certame` (porta 8224, lê `certame/.momento`) e `filme-gps` (8222), no
 `.claude/launch.json`.
 
 O filme saiu em Full HD a 30 fps. O motor aceita `node tools/render.mjs 60 2 6` para 4K a 60 fps;

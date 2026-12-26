@@ -1,5 +1,5 @@
 // Capturas de UM momento do certame (banco e relógio em certame/.momento, servidor "filme-gps-certame").
-// Uso: SISTEMA=http://localhost:8223 node tools/momento.mjs <momento> [filtro]
+// Uso: SISTEMA=http://localhost:8224 node tools/momento.mjs <momento> [filtro]
 // Os identificadores e a sessão da candidata vêm de out/ids-<momento>.json (certame/momento.py).
 // A sessão da gestão é aberta a cada tela: com o relógio deslocado ela dura segundos.
 import fs from 'node:fs'; import path from 'node:path';

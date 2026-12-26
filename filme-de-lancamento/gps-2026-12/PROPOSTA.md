@@ -171,7 +171,7 @@ Para a B existir, o certame previsto na proposta anterior foi montado de verdade
 - **Dois momentos à parte**: a mesa com a avaliação em andamento (`certame/mesa.py`), porque depois
   da consolidação a mesa esvazia; e o dia do resultado preliminar, para o celular da candidata.
 - Bancos locais criados, todos deste filme: `ps_gps_certame`, `ps_gps_m_mesa`, `ps_gps_m_f4` e
-  `ps_gps_lancamento`. Servidores: `filme-gps` (8222) e `filme-gps-certame` (8223, com relógio),
+  `ps_gps_lancamento`. Servidores: `filme-gps` (8222) e `filme-gps-certame` (8224, com relógio),
   no `.claude/launch.json`.
 
 ## 9. Como refazer

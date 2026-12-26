@@ -1,5 +1,5 @@
 // A prévia da classificação do Edital 900 em elaboração: abre o fragmento pela própria tela e fotografa.
-// Uso: SISTEMA=http://localhost:8223 node tools/previa.mjs <edital>
+// Uso: SISTEMA=http://localhost:8224 node tools/previa.mjs <edital>
 import { BASE, navegador, gestao, capturar } from './sistema.mjs';
 const b = await navegador(); const c = await gestao(b, 'ana.elaboradora'); const p = c.page;
 await p.goto(BASE + `/gestao/editais/${process.argv[2]}/compor/classificacao`);
