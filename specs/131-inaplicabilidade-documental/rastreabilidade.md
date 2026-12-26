@@ -66,7 +66,7 @@ A faixa abre em **FR-4451**, **SC-1371** e **UX-301**, e as três foram gastas. 
 | SC-1374 — as duas origens na formalização | T027 | `fc::test_a_conferencia_nao_se_aplica_e_situacao_nao_se_aplica` |
 | SC-1375 — o mesmo texto nas superfícies | T011, T018, T028 | PDF, página dos documentos, revisão e portal por teste; a página pública do Edital usa a mesma função do PDF (`nome_com_a_condicao`), **sem teste próprio** |
 | SC-1376 — nada anterior muda | T021, T032 | suíte completa, com as tabelas append-only; `ic::test_p1_chamada_decidida_continua` |
-| SC-1377 — consultas constantes | T031 | **sem teste próprio de orçamento**: a condição sai do conteúdo que a leitura já traz, e os orçamentos existentes da condução passaram. O bloco do aceite chama `nome_de_pessoa` por inaplicabilidade, como a página dos documentos já faz |
+| SC-1377 — consultas constantes | T031 | `test_a_conducao_com_condicional_nao_consulta_por_convocacao` e `test_a_pagina_dos_documentos_com_condicional_nao_consulta_por_item`, desde a `225`: a condição sai do conteúdo que a leitura já traz. O bloco do aceite chama `nome_de_pessoa` por inaplicabilidade, como a página dos documentos já faz |
 | SC-1378 — o conferente entende sem ajuda | T033 | **humana, pendente** |
 
 ## Casos-limite

@@ -157,7 +157,7 @@ como hoje (SC-1803).
 
 ## Phase 8: Polish & Cross-Cutting
 
-- [ ] T035 Em `backend/tests/navegador/test_jornada_dos_documentos_da_convocacao.py`, uma jornada no navegador real, a 375 px e no desktop: quatro escolhidos, um recusado, volta com "Recebemos 3 de 4"; o mesmo PDF em dois cartões com o aviso; sem rolagem horizontal em nenhuma etapa (SC-1801, SC-1802, SC-1804, SC-1806, UX-502). Fechar as conexões do ORM ao sair, como a fixture do navegador já faz
+- [x] T035 (feita em 26/12/2026 pela `225`) Em `backend/tests/navegador/test_jornada_dos_documentos_da_convocacao.py`, uma jornada no navegador real, a 375 px e no desktop: quatro escolhidos, um recusado, volta com "Recebemos 3 de 4"; o mesmo PDF em dois cartões com o aviso; sem rolagem horizontal em nenhuma etapa (SC-1801, SC-1802, SC-1804, SC-1806, UX-502). Fechar as conexões do ORM ao sair, como a fixture do navegador já faz
 - [ ] T036 [P] Rodar `tests/test_armazenamento_no_navegador.py`, `tests/test_citacoes_de_requisito.py` e os guardiões da CSP e das folhas contra PostgreSQL; conferir que `varios.js` não usa armazenamento e que nenhum estilo ou script foi escrito em template (FR-5611, FR-5614)
 - [ ] T037 [P] Atualizar a linha da `150` no `README.md` (implementada, com o PR) e a seção do portal em `doc/` que descreve o envio da convocação, se houver
 - [ ] T038 Percorrer o [quickstart.md](quickstart.md), cenários 1 a 15, no `runserver` da worktree, com o seletor de identidade e o código de acesso no terminal; registrar em `specs/150-envio-de-varios-documentos-da-convocacao/verificacao.md` o que se viu, com capturas

@@ -92,7 +92,8 @@ antes do código que os torna verdes, dentro de cada fase.
 - [x] T029 A marca *"registrado sem condição publicada"* nas leituras da gestão (FR-4478)
 - [x] T030 Revisões escritas: FR-3592 e FR-3607 da `115`; FR-3672 da `117`; a linha nova da FR-3746
   da `118`, com a marca *"revista pela `131`"*
-- [ ] T031 Orçamento de consultas da condução e da página com documento condicional (SC-1377)
+- [x] T031 Orçamento de consultas da condução e da página com documento condicional (SC-1377) — feito em
+  26/12/2026 pela `225`, em `tests/performance/test_conducao_com_documentos.py`
 
 ## Fase 4 — Verificação
 
@@ -103,7 +104,8 @@ antes do código que os torna verdes, dentro de cada fase.
 
 ## Notas da implementação (07/11/2026)
 
-- **T031 aberta.** Nenhum orçamento novo foi medido; os existentes passaram. Ver `verificacao.md` §3.
+- **T031 fechada em 26/12/2026** pela `225`: 4 e 24 convocações, e 3 e 9 itens, custam o mesmo, com folga
+  de duas consultas.
 - **T033 feita sem a SC-1378**, que é humana e continua pendente.
 - **Achado da suíte:** a regra do caractere sem grafia não percorria a condição que o PDF passou a
   imprimir; corrigido em `editais/domain/validation.py`.

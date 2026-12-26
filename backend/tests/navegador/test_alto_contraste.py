@@ -1,8 +1,8 @@
 """O alto contraste do sistema operacional num navegador de verdade (225, FR-12765).
 
 Com `forced-colors`, o navegador tira os fundos e troca as cores. O que se perde não aparece no
-servidor nem na folha: o botão que só tinha fundo vira texto, o selo se confunde com a frase, e o item
-atual da barra fica igual aos outros. Cada tela confere o que ela perdia.
+servidor nem na folha: o botão que só tinha fundo vira texto, o selo se confunde com a frase, e o
+item atual da barra fica igual aos outros. Cada tela confere o que ela perdia.
 """
 
 import pytest
