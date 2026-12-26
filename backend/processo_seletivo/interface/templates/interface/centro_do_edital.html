@@ -92,8 +92,6 @@ A fase **consultada** é a que a pessoa abriu para ler, e não uma fase do Edita
 </nav>
 
 <div class="cc-grade">
-{% comment %} A coluna de "O que fazer agora" leva, logo abaixo dela, "Precisa fazer outra coisa?" (198, R-011): no estreito, tudo empilha na ordem de leitura. {% endcomment %}
-<div class="cc-coluna-agora">
 {# ===================== O que fazer agora (camada B) ===================== #}
 <section class="cartao cc-agora" aria-labelledby="agora-titulo">
   <h2 id="agora-titulo">O que fazer agora</h2>
@@ -185,9 +183,9 @@ A fase **consultada** é a que a pessoa abriu para ler, e não uma fase do Edita
   <p class="aviso cc-retificacao"><strong>Retificação em curso</strong> ({{ item.rotulo_situacao }}){% if item.meu_ato %} — aguarda você: <a href="{{ item.url }}">{{ item.ato_na_lista }}</a>{% elif item.parada %} — não pode mais prosseguir: o Edital foi {{ item.parada }}{% else %} — aguarda {{ item.passo.papel }}{% endif %}. Ela pode mudar datas, vagas ou regras de qualquer fase.</p>
   {% endfor %}
 </section>
-{% if intencoes %}{% include "interface/_por_intencao.html" %}{% endif %}
-</div>
 
+{% comment %} "Precisa fazer outra coisa?" (198) vem na coluna do detalhe, abaixo dele: na de "O que fazer agora" ela se alongava com a outra em branco (225, FR-12760). A ordem do HTML é a visual, no largo e no estreito. {% endcomment %}
+<div class="cc-coluna-da-fase">
 {# ===================== O detalhe da fase consultada (camada B) ===================== #}
 <section class="cartao cc-detalhe" id="detalhe-da-fase" aria-labelledby="detalhe-titulo">
   <p class="cc-rotulo-pequeno">Fase consultada</p>
@@ -274,6 +272,8 @@ A fase **consultada** é a que a pessoa abriu para ler, e não uma fase do Edita
   {% endfor %}
   {% endif %}
 </section>
+{% if intencoes %}{% include "interface/_por_intencao.html" %}{% endif %}
+</div>
 </div>
 
 {% comment %} Quem faz o quê (161): só para quem vê a matriz; para os demais, a variável nem é montada (FR-6901, FR-6924). {% endcomment %}

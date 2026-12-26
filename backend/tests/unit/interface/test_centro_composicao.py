@@ -622,11 +622,28 @@ def test_a_fase_consultada_e_a_pedida_ou_a_do_destaque():
     assert cc.fase_consultada(centro).chave == c.CLASSIFICACAO
 
 
-def test_sem_destaque_a_paralela_vem_por_ultimo():
+def test_sem_destaque_a_fase_e_a_da_primeira_acao_listada():
+    """225, FR-12760: a coluna da direita fala da ação que a da esquerda lista primeiro.
+
+    A regra anterior punha a paralela por último, e abria uma fase que não era a da primeira ação.
+    """
     dados = sorteio_antes_do_congelamento()
     dados.providencias = [dados.providencias[1], prov(a.CONFERIR, chave=("cf",))]
     centro = compor(dados)
     assert centro.destaque is None
+    assert cc.fase_consultada(centro).chave == centro.demais_suas[0].fase_chave == c.AVALIACAO
+
+
+def test_a_primeira_acao_listada_vence_a_ordem_das_fases():
+    """O C11: a lista começa pela Convocação, e a Classificação, anterior no mapa, também tem ação."""
+    dados = sorteio_antes_do_congelamento()
+    centro = compor(dados)
+    centro.destaque = None
+    por_chave = {fase.chave: fase for fase in centro.fases}
+    centro.itens = [
+        cc._item(prov(natureza, chave=(natureza,)), set(), por_chave)
+        for natureza in (a.CONVOCACAO, a.ORDEM)
+    ]
     assert cc.fase_consultada(centro).chave == c.CONVOCACAO
 
 
