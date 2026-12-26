@@ -23,6 +23,8 @@ HORA = time(9)
 DIAS_ANTES = 2
 #: Mais perto do vencimento que isto, o lembrete atrasado já não ajuda (Q-LN-3).
 FOLGA_MINIMA = timedelta(hours=12)
+#: Entre a comunicação do prazo e o lembrete dele.
+DEPOIS_DA_COMUNICACAO = timedelta(hours=24)
 
 REQUERIMENTO = "Requerimento de Matrícula"
 
@@ -51,13 +53,11 @@ def prazo_curto(vencimento, comunicada_em):
 def cabe(vencimento, comunicada_em, fuso):
     """Se este prazo tem lembrete (FR-11704).
 
-    **A convocação que chega depois do horário também não tem**: o segundo dia antes já tinha
-    começado, e o lembrete sairia um minuto depois da própria convocação.
+    **Ao menos um dia entre a comunicação e ele**: antes disso a convocação, ou a correção do prazo,
+    acabou de chegar. O prazo menor que dois dias nunca o tem: das 9h do segundo dia antes até o
+    vencimento passam ao menos 39 horas, e 24 mais 39 já são mais que 48.
     """
-    return (
-        not prazo_curto(vencimento, comunicada_em)
-        and previsto_para(vencimento, fuso) > comunicada_em
-    )
+    return previsto_para(vencimento, fuso) - comunicada_em >= DEPOIS_DA_COMUNICACAO
 
 
 def na_janela(vencimento, *, agora, fuso):
@@ -85,11 +85,6 @@ class Faltas:
         return bool(self.a_enviar or self.a_corrigir or self.se_for_o_caso or self.requerimento)
 
 
-#: Os títulos que o aviso de pendência procura no texto congelado, para saber se ele envelheceu.
-SE_FOR_O_CASO = "Só se for o seu caso:"
-TAMBEM_FALTA = "Também falta enviar:"
-
-
 def secoes(faltas, *, a_enviar="Falta enviar:"):
     """Os parágrafos do que falta: um título e uma lista por espécie (UX-3301)."""
     partes = []
@@ -105,7 +100,7 @@ def secoes(faltas, *, a_enviar="Falta enviar:"):
             partes.append(f"Onde: {faltas.local.rstrip('.')}.")
     if faltas.se_for_o_caso:
         partes += [
-            SE_FOR_O_CASO,
+            "Só se for o seu caso:",
             bloco_dos_documentos(faltas.se_for_o_caso),
             SE_NAO_FOR_O_SEU_CASO,
         ]
@@ -160,8 +155,6 @@ def compor(*, instituicao, assinatura, edital, faltas, prazo, link, atendimento)
 __all__ = [
     "Faltas",
     "REQUERIMENTO",
-    "SE_FOR_O_CASO",
-    "TAMBEM_FALTA",
     "as_nove",
     "cabe",
     "compor",

@@ -24,6 +24,22 @@ def host_local(request):
     return host in HOSTS_LOCAIS or host.endswith(".localhost")
 
 
+def endereco_publico(hosts, esquema):
+    """O endereço que vale para quem recebe um e-mail, do primeiro nome público de `hosts`, ou `""`.
+
+    Ficam de fora os locais, os IPs, o curinga (`*`, `.dominio`) e o nome sem ponto, que é o de um
+    contêiner: nenhum abre o portal na máquina de outra pessoa (213). Quem chama são as settings.
+    """
+    for host in hosts:
+        if host in HOSTS_LOCAIS or host.endswith(".localhost") or host.startswith("."):
+            continue
+        if "." not in host or "*" in host or ":" in host:
+            continue
+        if not all(parte.isdigit() for parte in host.split(".")):
+            return f"{esquema}://{host}"
+    return ""
+
+
 SEM_ARMAZENAMENTO = "no-store, no-cache, must-revalidate, private"
 
 

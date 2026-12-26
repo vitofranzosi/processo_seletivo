@@ -28,7 +28,12 @@ from processo_seletivo.convocacao.domain.mensagem import CORRECAO, INICIAL
 from processo_seletivo.convocacao.domain.prazo_apresentado import apresentar
 from processo_seletivo.convocacao.models import ComunicacaoEmitida, Convocacao
 from tests.fixtures import jornada_do_convocado as jornada
-from tests.fixtures.documentos_da_convocacao import documentos_do_aluno
+from tests.fixtures.documentos_da_convocacao import (
+    HISTORICO,
+    conferir,
+    documentos_do_aluno,
+)
+from tests.fixtures.documentos_da_convocacao import apresentar as apresentar_documento
 from tests.integration.convocacao.test_correcao_da_convocacao import chamar, corrigir
 
 pytestmark = pytest.mark.django_db(transaction=True)
@@ -388,6 +393,21 @@ class TestACadeia:
 
         texto, html = _assunto_e_titulo_da_correcao(caixa[-1], edital)
         assert JA_ENVIADO_VALE in texto and JA_ENVIADO_VALE in html
+
+    def test_com_documento_devolvido_a_corrigida_manda_enviar_de_novo(self, caixa, fx):
+        """Dizer "não precisa enviar de novo" a quem teve documento recusado custaria a vaga."""
+        cenario = jornada.certame(fx, prefixo="213-devolvido", documentos=documentos_do_aluno())
+        pessoa, a = jornada.convocar(cenario, fx.gestor, letra="d213")
+        apresentar_documento(pessoa, a, HISTORICO)
+        conferir(fx.gestor, a, HISTORICO, "PENDENTE", chave="d213", motivo="Falta página.")
+
+        corrigir(cenario[0], fx.gestor, a, chave="d213-b")
+
+        texto, html = _assunto_e_titulo_da_correcao(caixa[-1], cenario[0])
+        for corpo in (texto, html):
+            assert "não precisa enviar de novo" not in corpo
+            assert "precisa ser apresentado de novo" in corpo
+            assert "Histórico" not in corpo and "Falta página" not in corpo
 
     def test_c_reenviada_depois_de_falhar_as_duas_tentativas_citam_a(
         self, caixa, cenario, gestor, settings

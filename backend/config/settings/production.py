@@ -26,6 +26,8 @@ from pathlib import Path
 from django.core.exceptions import ImproperlyConfigured
 from django.utils.module_loading import import_string
 
+from processo_seletivo.shared.http import endereco_publico
+
 from .base import *  # noqa: F403
 from .base import (
     ARQUIVOS_CANDIDATOS_RAIZ,
@@ -33,6 +35,7 @@ from .base import (
     ASSISTENTE_PILOTO,
     ASSISTENTE_SERVICO,
     ASSISTENTE_TEMPO_LIMITE_SEGUNDOS,
+    AVISOS_AOS_CANDIDATOS,
     BASE_DIR,
     CENARIOS_DE_TREINAMENTO,
     DATABASES,
@@ -105,7 +108,15 @@ _exigir(
     "deve listar explicitamente os hosts institucionais; vazio ou '*' não é admissível.",
 )
 # O link do lembrete e do comprovante da convocação (213, D-007): o domínio publicado, por HTTPS.
-ENDERECO_DO_PORTAL = f"https://{ALLOWED_HOSTS[0]}" if ALLOWED_HOSTS else ""
+# Sem nome público, a mensagem sairia com um endereço que só abre no servidor.
+ENDERECO_DO_PORTAL = endereco_publico(ALLOWED_HOSTS, "https")
+if _sem_falta_em("DJANGO_ALLOWED_HOSTS"):
+    _exigir(
+        bool(ENDERECO_DO_PORTAL) or not AVISOS_AOS_CANDIDATOS,
+        "DJANGO_ALLOWED_HOSTS",
+        "com os avisos aos candidatos ligados, precisa trazer o nome público do portal: é ele que "
+        "vai no link dos e-mails. Só há nomes locais, IPs ou curingas.",
+    )
 
 _exigir(
     not INTERFACE_SELETOR_IDENTIDADE,

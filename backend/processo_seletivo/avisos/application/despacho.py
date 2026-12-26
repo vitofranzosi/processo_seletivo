@@ -96,6 +96,8 @@ class Resumo:
     #: Lembretes de convocação gravados nesta execução (213), e se a geração falhou.
     lembretes: int = 0
     falha_nos_lembretes: bool = False
+    #: Pessoas cujo lembrete ou aviso deu erro nesta execução, sem parar as outras (213).
+    com_erro: int = 0
     #: Avisos que o próprio despacho interrompeu antes de enviar (134, FR-4623; 214, FR-11836).
     interrompidos: int = 0
     resultados: dict = field(default_factory=dict)
@@ -113,6 +115,7 @@ class Resumo:
             + (f": {contagem}" if contagem else "")
             + (f"; {self.lembretes} lembrete(s) gerado(s)" if self.lembretes else "")
             + ("; a geração dos lembretes falhou" if self.falha_nos_lembretes else "")
+            + (f"; {self.com_erro} aviso(s) com erro" if self.com_erro else "")
             + (f"; {self.orfas} órfã(s) marcada(s) como indeterminada(s)" if self.orfas else "")
             + (
                 f"; {self.interrompidos} aviso(s) interrompido(s) antes do envio"
@@ -334,9 +337,13 @@ def _releitura(origem):
 
         return motivo_para_nao_enviar
     if origem == nomes.LEMBRETE:
-        # 213, FR-11706: a pessoa pode ter enviado, e o prazo, mudado. O comprovante não relê nada:
-        # o que chegou continua tendo chegado.
+        # 213, FR-11706: a pessoa pode ter enviado, e o prazo, mudado.
         from processo_seletivo.avisos.application.lembretes import motivo_para_nao_enviar
+
+        return motivo_para_nao_enviar
+    if origem == nomes.RECEBIMENTO:
+        # 213: o que chegou continua tendo chegado; só não há mais quem confira.
+        from processo_seletivo.avisos.application.recebimentos import motivo_para_nao_enviar
 
         return motivo_para_nao_enviar
     if origem == nomes.PROGRAMACAO:
@@ -456,14 +463,18 @@ def _gerar_os_lembretes(resumo):
 
     **Num ponto próprio, e sem derrubar o resto**: um erro aqui não pode calar os avisos que as
     pessoas pediram. Ele vai ao log e ao resumo, e o comando o registra como falha da rotina.
+
+    **Sem uma transação em volta**: cada lembrete tem a sua. Uma só seguraria a linha de todas as
+    inscrições até o fim, e o candidato que estivesse enviando um documento esperaria por ela.
     """
     from processo_seletivo.avisos.application import lembretes
 
     try:
-        with transaction.atomic():
-            resumo.lembretes = lembretes.gerar(agora=timezone.now(), autor=_Despacho)
-    except Exception:  # noqa: BLE001 — os outros avisos saem do mesmo jeito
-        logger.exception("Os lembretes da convocação não foram gerados.")
+        resumo.lembretes, falhas = lembretes.gerar(agora=timezone.now(), autor=_Despacho)
+        resumo.com_erro += falhas
+    except Exception as erro:  # noqa: BLE001 — os outros avisos saem do mesmo jeito
+        # Só o tipo: a mensagem de um erro de dado traz o dado.
+        logger.error("Os lembretes da convocação não foram gerados: %s.", type(erro).__name__)
         resumo.falha_nos_lembretes = True
 
 
@@ -492,7 +503,18 @@ def despachar(*, limite=None):
             raise ConexaoNaoAbriu(f"{type(erro).__name__}: a conexão não se abriu") from erro
         try:
             for destinatario, numero in selecionados:
-                tentativa = _iniciar(destinatario, numero, resumo)
+                try:
+                    tentativa = _iniciar(destinatario, numero, resumo)
+                except Exception as erro:  # noqa: BLE001 — a releitura de um não para a fila
+                    # Nenhuma tentativa começou: a transação dela se desfez, e a próxima execução
+                    # tenta de novo, até a janela fechar.
+                    logger.error(
+                        "O aviso %s não pôde ser relido antes do envio: %s.",
+                        destinatario.aviso_id,
+                        type(erro).__name__,
+                    )
+                    resumo.com_erro += 1
+                    continue
                 if tentativa is None:
                     continue
                 resumo.tentadas += 1

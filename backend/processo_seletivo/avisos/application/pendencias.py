@@ -34,7 +34,7 @@ from processo_seletivo.avisos.application.comando import (
 from processo_seletivo.avisos.application.faltas import como_o_texto_o_diz, nao_enviados
 from processo_seletivo.avisos.domain import nomes
 from processo_seletivo.avisos.domain import pendencia as texto
-from processo_seletivo.avisos.domain.lembrete import SE_FOR_O_CASO, TAMBEM_FALTA, secoes
+from processo_seletivo.avisos.domain.lembrete import secoes
 from processo_seletivo.convocacao.domain import vocabulario_dos_documentos
 from processo_seletivo.shared.api.problems import DomainError
 
@@ -65,7 +65,7 @@ EXCLUSOES = (
 
 CORRIGIDA = "convocação corrigida depois do aviso"
 SEM_PENDENCIA = "nenhum documento pendente desde o aviso"
-LISTA_MUDOU = "o que falta à pessoa mudou desde o aviso"
+LISTA_MUDOU = "os documentos pendentes mudaram desde o aviso"
 
 
 @dataclass
@@ -273,9 +273,9 @@ def _selecao(candidatas, raizes, *, todas, agora):
     return Selecao(pessoas)
 
 
-def _tambem_falta(resposta):
-    """Os parágrafos do obrigatório não enviado e do Requerimento (213, FR-11731)."""
-    return secoes(nao_enviados(resposta), a_enviar=TAMBEM_FALTA)
+#: **Dito como do pedido, e não do envio**: a pessoa pode mandar um destes antes de o despacho
+#: rodar, e interromper por isso a deixaria sem saber da pendência.
+TAMBEM_FALTAVA = "Quando este aviso foi pedido, também faltava enviar:"
 
 
 def motivo_para_nao_enviar(destinatario, *, agora):
@@ -290,7 +290,6 @@ def motivo_para_nao_enviar(destinatario, *, agora):
     from processo_seletivo.avisos.domain.variaveis import escapar
     from processo_seletivo.convocacao.application import documentos
     from processo_seletivo.convocacao.application.renuncia import valida
-    from processo_seletivo.convocacao.application.resposta import resposta_da
     from processo_seletivo.convocacao.models import Convocacao
 
     convocacao = Convocacao.objects.prefetch_related("desfechos", "comunicacoes", "sucessoras").get(
@@ -311,14 +310,9 @@ def motivo_para_nao_enviar(destinatario, *, agora):
     if exclusao:
         return exclusao
     # **O parágrafo inteiro, e não cada nome**: o de modalidade é uma contagem, e um documento a
-    # mais ou a menos muda a linha dela sem mudar nome nenhum. Os títulos se conferem nos dois
-    # sentidos, porque uma seção que sumiu não deixa parágrafo por procurar.
-    paragrafos = destinatario.aviso.corpo.split("\n\n")
-    tambem = _tambem_falta(resposta_da(convocacao))
-    esperados = [texto.bloco_dos_documentos(pendentes), *tambem]
-    if any(escapar(esperado) not in paragrafos for esperado in esperados) or any(
-        (titulo in paragrafos) != (titulo in tambem) for titulo in (TAMBEM_FALTA, SE_FOR_O_CASO)
-    ):
+    # mais ou a menos muda a linha dela sem mudar nome nenhum. O que não chegou não se relê (213): o
+    # texto o diz como do pedido.
+    if escapar(texto.bloco_dos_documentos(pendentes)) not in destinatario.aviso.corpo.split("\n\n"):
         return LISTA_MUDOU
     return ""
 
@@ -346,7 +340,7 @@ def compor_texto(pessoa, *, edital, unidade, endereco_do_portal, agora, resposta
         assinatura=unidade.rotulo,
         a_levar=atendimento.presencial,
         local=(atendimento.orientacao.local if atendimento.presencial else "").rstrip("."),
-        tambem=_tambem_falta(resposta),
+        tambem=secoes(nao_enviados(resposta), a_enviar=TAMBEM_FALTAVA),
     )
 
 

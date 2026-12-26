@@ -73,17 +73,19 @@ definitivo e o que pode ter saído não se repetem.
 ## D-007 — O endereço do portal sai de `DJANGO_ALLOWED_HOSTS`
 
 **Decisão.** `ENDERECO_DO_PORTAL` é o primeiro nome da lista, por HTTPS em produção; em desenvolvimento,
-`http://localhost:8000`. Sem variável nova.
+`http://localhost:8000`. Sem variável nova. *(Revista na revisão independente)* É o primeiro nome **público**:
+locais, IPs, curingas e nomes sem ponto não contam, e produção recusa subir com os avisos ligados e nenhum.
 
 **Por quê.** O despacho não tem requisição de onde ler o endereço, e os scripts da implantação já tomam esse
-primeiro nome como o domínio. **O cuidado**: o domínio público precisa ser o primeiro da lista.
+primeiro nome como o domínio.
 
-## D-008 — Comunicada depois das 9h do segundo dia antes, também não há lembrete
+## D-008 — Ao menos 24 horas entre a comunicação do prazo e o lembrete
 
-**Decisão.** Além do prazo menor que 48 horas (FR-11704), não tem lembrete a convocação comunicada depois do
-horário dele.
+**Decisão** *(da coordenação, na revisão independente; a primeira redação só exigia que a comunicação viesse
+antes do horário)*. Vale para a convocação e para a correção do prazo (FR-11704).
 
-**Por quê.** Ele sairia um minuto depois da própria convocação. O cartão o diz.
+**Por quê.** Convocada às 8h57 com vencimento no segundo dia, a pessoa era lembrada três minutos depois. É a
+razão da Q-LN-4: a convocação acabou de chegar. A folga já impede o prazo menor que dois dias. O cartão o diz.
 
 ## D-009 — Quem passa a dever dentro da janela é lembrado ali
 
@@ -94,7 +96,8 @@ dia vale com o aviso da comissão (FR-11732): depois dele, o lembrete espera as 
 
 ## D-010 — O que se leva ao balcão não é dito por enviar
 
-**Decisão.** Na entrega pessoal (`217`), só entra no lembrete o que a comissão registrou que faltou. O
+**Decisão.** Na entrega pessoal (`217`) e em quem a comissão orientou a atender noutro lugar (`214`), só entra no
+lembrete o documento que a comissão registrou que faltou, e o Requerimento, que só existe no GPS. O
 Requerimento enviado não gera comprovante enquanto a entrega pessoal não estiver registrada.
 
 **Por quê.** Do balcão o sistema nada sabe, e *"falta enviar"* seria falso para quem já entregou.
@@ -103,6 +106,25 @@ Requerimento enviado não gera comprovante enquanto a entrega pessoal não estiv
 
 **Decisão.** A FR-11724 é atendida por *"O que você já apresentou"*, na página da convocação: cada documento com
 a data e a hora do recebimento, o arquivo, e a frase de que a comissão vai conferir. Nenhuma página nova.
+
+## D-012 — O aviso de pendência diz o que faltava quando foi pedido
+
+**Decisão.** *"Quando este aviso foi pedido, também faltava enviar"*. O despacho só interrompe o aviso se a
+pendência mudou, como antes da `213`.
+
+**Por quê.** Interromper porque a pessoa mandou outro documento a deixaria sem saber da pendência, que continua.
+
+## D-013 — O erro de uma pessoa não para as outras, e aparece na rotina
+
+**Decisão.** A geração relê uma a uma quando o lote não se lê, e a releitura do despacho é isolada por aviso. O
+que deu erro entra em *"N aviso(s) com erro"* e a rotina registra falha. O log leva o tipo do erro, sem a
+mensagem, que pode trazer o dado.
+
+## D-014 — O Edital cancelado para os dois e-mails; o encerrado, não
+
+**Decisão.** Cancelado o Edital, nem o lembrete nem o comprovante nascem ou saem. Encerrado, a convocação segue
+pela validade do processo seletivo (`187`). A releitura do aviso da convocação publicada (`214`) é a mesma, e
+ganha a mesma parada.
 
 ## Riscos
 

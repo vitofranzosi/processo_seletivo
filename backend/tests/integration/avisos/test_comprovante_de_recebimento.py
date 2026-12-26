@@ -153,6 +153,21 @@ def test_a_falha_do_comprovante_nao_desfaz_o_envio(fx, monkeypatch):
     assert not comprovantes().exists()
 
 
+def test_no_edital_cancelado_ninguem_vai_conferir_e_nada_sai(fx):
+    """ "A comissão ainda vai conferir" seria falso, no ato e na fila."""
+    from processo_seletivo.processos.models import Edital
+
+    chamada = montar(fx, documentos=d.documentos_do_bolsista())
+    enviar(chamada, d.FICHA)
+    Edital.objects.filter(pk=chamada.edital.id).update(status=Edital.Status.CANCELADO)
+    assert despachar().interrompidos == 1
+    assert mail.outbox == []
+
+    d.conferir(fx.gestor, chamada.convocacao, d.FICHA, "PENDENTE", chave="p", motivo="Cortada.")
+    enviar(chamada, d.FICHA, versao=2)
+    assert comprovantes().count() == 1
+
+
 def test_com_os_avisos_desligados_nada_se_grava_nem_depois(fx, settings):
     """FR-11753."""
     chamada = montar(fx, documentos=d.documentos_do_bolsista())

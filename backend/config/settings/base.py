@@ -3,6 +3,8 @@ from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
 
+from processo_seletivo.shared.http import endereco_publico
+
 BASE_DIR = Path(__file__).resolve().parents[2]
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "unsafe-development-key")
 DEBUG = False
@@ -373,12 +375,8 @@ if EMAIL_BACKEND == CORREIO_DE_HOMOLOGACAO:
 AVISOS_AOS_CANDIDATOS = os.getenv("AVISOS_AOS_CANDIDATOS", "true").lower() == "true"
 # Onde o portal mora, para o e-mail que nenhuma requisição compõe (213, D-007): o lembrete e o
 # comprovante de recebimento nascem sem `request`. **Derivado, e não outra variável**: o primeiro
-# nome de `DJANGO_ALLOWED_HOSTS` já é o domínio que os scripts de implantação usam.
-ENDERECO_DO_PORTAL = (
-    f"http://{ALLOWED_HOSTS[0]}"
-    if ALLOWED_HOSTS and ALLOWED_HOSTS[0] not in ("localhost", "127.0.0.1", "*")
-    else "http://localhost:8000"
-)
+# nome público de `DJANGO_ALLOWED_HOSTS`.
+ENDERECO_DO_PORTAL = endereco_publico(ALLOWED_HOSTS, "http") or "http://localhost:8000"
 # O aviso do resultado da convocação (156, FR-6437), a pedido de quem registra o desfecho. **Chave
 # própria, e desligada em produção**: só vale com a de cima também ligada, e ligá-la depende das
 # pendências institucionais PI-1 a PI-6 daquela spec. Desligada, a opção não aparece e nada sai.

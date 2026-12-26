@@ -291,7 +291,7 @@ concorrência"*, e não o nome do laudo, nem o motivo, nem o nome da pessoa.
   faltam levar, com o local, e não manda enviar pelo portal (FR-12057).
   *(Emendada em 2026-12-26 pela [`213`](../213-lembretes-e-notificacoes-da-convocacao/spec.md); o texto acima
   é a redação anterior.)* Separado dos pendentes, o corpo diz também o obrigatório que ainda não foi enviado e o
-  Requerimento de Matrícula pedido na chamada (FR-11731). O assunto e quem o gesto alcança não mudam.
+  Requerimento de Matrícula pedido na chamada, como o que faltava **quando o aviso foi pedido** (FR-11731). O assunto e quem o gesto alcança não mudam.
 - **FR-4615**: O corpo MUST dizer que o prazo continua até o vencimento da convocação vigente, com o
   dia da semana, a data e a hora no fuso da instalação (FR-3873 da `121`), e MUST trazer o link da
   convocação, o mesmo da mensagem da convocação (FR-3883 da `121`).

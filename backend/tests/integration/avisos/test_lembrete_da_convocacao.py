@@ -244,12 +244,29 @@ def _com_renuncia(c, fx):
     renunciar(c.pessoa)
 
 
+def _edital_cancelado(c, fx):
+    """Pelo comando: o Processo continua ativo, e ninguém mais vai conferir nada (revisão)."""
+    from processo_seletivo.processos.application.finalizacao import cancel_edital
+    from processo_seletivo.processos.models import Edital
+    from processo_seletivo.seguranca.domain import Actor
+
+    edital = Edital.objects.get(pk=c.edital.id)
+    cancel_edital(
+        actor=Actor("gabi", edital.institution_scope, frozenset({"edital:cancelar"})),
+        edital_id=edital.id,
+        expected_revision=edital.revision,
+        reason="Cancelado.",
+        idempotency_key="cancelar",
+        correlation_id="teste-213",
+    )
+
+
 def _processo_encerrado(c, fx):
     j.encerrar_o_processo(c.edital)
 
 
 @pytest.mark.parametrize(
-    "parada", [_tudo_enviado, _com_desfecho, _com_renuncia, _processo_encerrado]
+    "parada", [_tudo_enviado, _com_desfecho, _com_renuncia, _processo_encerrado, _edital_cancelado]
 )
 def test_quem_nada_tem_a_fazer_nao_recebe(chamada, fx, correio, parada):
     """FR-11702."""
@@ -276,12 +293,13 @@ def test_sem_endereco_nada_se_grava(chamada, monkeypatch):
         (_com_desfecho, "convocação com resultado"),
         (_com_renuncia, "renúncia à vaga à espera de registro"),
         (_processo_encerrado, "Processo encerrado ou cancelado"),
+        (_edital_cancelado, "Edital cancelado"),
     ],
 )
 def test_o_que_muda_entre_a_fila_e_o_envio_o_interrompe(chamada, fx, parada, motivo):
     """FR-11706, cenários 4 e 5 da US1."""
     with em(HORA):
-        assert lembretes.gerar(agora=timezone.now(), autor=despacho._Despacho) == 1
+        assert lembretes.gerar(agora=timezone.now(), autor=despacho._Despacho) == (1, 0)
     parada(chamada, fx)
 
     resumo = rodar(HORA + timedelta(minutes=1))
@@ -317,6 +335,143 @@ def test_o_que_se_entrega_no_balcao_nao_e_dito_por_enviar(fx, correio):
     corpo = do_lembrete().get().corpo
     assert "Falta levar pessoalmente:\n\n- Histórico escolar" in corpo
     assert f"Onde: {f.LOCAL}." in corpo and "Falta enviar" not in corpo
+
+
+def test_o_edital_encerrado_nao_para_o_lembrete(chamada, correio):
+    """Encerrado, o Edital continua convocando pela validade (187): só o cancelado para."""
+    from processo_seletivo.processos.models import Edital
+
+    Edital.objects.filter(pk=chamada.edital.id).update(status=Edital.Status.ENCERRADO)
+    assert rodar().lembretes == 1
+
+
+@pytest.mark.parametrize("requerimento", [False, True])
+def test_quem_foi_orientado_ao_balcao_nao_le_que_falta_enviar(fx, correio, requerimento):
+    """214, FR-11879: o que não chegou pelo portal pode ter chegado na Secretaria.
+
+    O Requerimento só existe no GPS: esse continua faltando, e o lembrete o diz.
+    """
+    cenario = j.certame(
+        fx,
+        prefixo="lembrete-orientada",
+        documentos=d.documentos_do_aluno(),
+        requerimento=requerimento,
+    )
+    j.convocar(
+        cenario,
+        fx.gestor,
+        letra="o213",
+        vencimento_em=None,
+        vencimento=VENCIMENTO,
+        orientacao=j.PRESENCIAL,
+    )
+
+    assert rodar().lembretes == int(requerimento)
+
+    if requerimento:
+        corpo = do_lembrete().get().corpo
+        assert "- Requerimento de Matrícula" in corpo and "Histórico" not in corpo
+
+
+def test_o_erro_na_releitura_de_um_nao_para_os_outros(chamada, fx, correio, caplog):
+    """Uma pessoa com dado inesperado calava a fila inteira, minuto após minuto."""
+    with em(HORA):
+        lembretes.gerar(agora=timezone.now(), autor=despacho._Despacho)
+    primeiro = do_lembrete().get()
+    destinatario = DestinatarioDoAviso.objects.get(aviso=primeiro)
+    outro = Aviso.objects.create(
+        edital=primeiro.edital,
+        institution_scope=primeiro.institution_scope,
+        origem=nomes.RECEBIMENTO,
+        motivo=nomes.PRIMEIRO_AVISO,
+        perfil_id=primeiro.perfil_id,
+        marco_id=primeiro.marco_id,
+        assunto="outro",
+        corpo="outro",
+        solicitado_por="x",
+        solicitado_em=HORA + timedelta(seconds=5),
+        idempotency_key="outro",
+    )
+    DestinatarioDoAviso.objects.create(
+        aviso=outro,
+        inscricao=destinatario.inscricao,
+        convocacao=destinatario.convocacao,
+        elegibilidade=nomes.ELEGIVEL,
+        endereco=destinatario.endereco,
+    )
+    correio.mensagens.clear()
+
+    with (
+        mock.patch.object(lembretes, "faltas_da", side_effect=KeyError(chamada.pessoa.nome)),
+        em(HORA + timedelta(minutes=1)),
+    ):
+        call_command("despachar_avisos")
+
+    assert len(correio.mensagens) == 1, "o outro aviso saiu"
+    execucao = ExecucaoDeRotina.objects.latest("iniciada_em")
+    assert execucao.desfecho == FALHOU and "com erro" in execucao.resumo
+    assert chamada.pessoa.nome not in caplog.text
+
+
+@pytest.fixture
+def tres(fx, correio):
+    """Três convocadas da mesma chamada, todas devendo a ficha."""
+    edital, _, inscricoes = d.montar(
+        fx.gestor,
+        fx.api_client,
+        fx.manager_headers,
+        fx.process_payload,
+        documentos=d.documentos_do_bolsista(),
+        prefixo="lembrete-isola",
+        geral=3,
+        cut=regra(surplusCount=1),
+    )
+    fila = contexto_do_recorte(edital=edital, perfil_id=PROFILE_ID, marco_id=MARCO, lista_id=None)[
+        "fila"
+    ][:3]
+    for n, inscricao_id in enumerate(fila):
+        feita = convocar(
+            edital, fx.gestor, inscricao_id, vencimento=VENCIMENTO, idempotency_key=f"isola-{n}"
+        )
+        d.comunicar(
+            edital, fx.gestor, Convocacao.objects.get(id=feita["id"]), chave=f"isola-com-{n}"
+        )
+    correio.mensagens.clear()
+    return SimpleNamespace(edital=edital, fila=fila)
+
+
+@pytest.mark.parametrize("onde", ["leitura", "texto"])
+def test_o_erro_de_uma_pessoa_nao_tira_o_lembrete_das_outras(tres, correio, monkeypatch, onde):
+    """E a falha dela aparece no registro da rotina, e não só no log."""
+    from processo_seletivo.convocacao.application import resposta
+
+    azarada = Convocacao.objects.get(inscricao_id=tres.fila[0]).id
+    if onde == "leitura":
+        real = resposta.respostas_das
+
+        def ler(convocacoes, **kwargs):
+            convocacoes = list(convocacoes)
+            if azarada in {c.id for c in convocacoes}:
+                raise KeyError("dado inesperado")
+            return real(convocacoes, **kwargs)
+
+        monkeypatch.setattr(resposta, "respostas_das", ler)
+    else:
+        original = lembretes._Contexto.compor
+
+        def compor(contexto, convocacao, *args, **kwargs):
+            if convocacao.id == azarada:
+                raise KeyError("dado inesperado")
+            return original(contexto, convocacao, *args, **kwargs)
+
+        monkeypatch.setattr(lembretes._Contexto, "compor", compor)
+
+    with em(HORA):
+        call_command("despachar_avisos")
+
+    assert len(correio.mensagens) == 2
+    execucao = ExecucaoDeRotina.objects.latest("iniciada_em")
+    assert execucao.desfecho == FALHOU and "com erro" in execucao.resumo
 
 
 # --- O prazo (US2, FR-11703 a FR-11706) -----------------------------------------------------------
@@ -384,6 +539,16 @@ def test_sem_vencimento_ou_com_prazo_curto_nao_ha_lembrete(fx, correio, vencimen
         if instante < fim:
             assert rodar(instante).lembretes == 0
     assert chamada.convocacao.vencimento == vencimento
+
+
+@pytest.mark.parametrize(("quando", "sai"), [(dia(4, 8, 57), 0), (dia(3, 9, 1), 0), (dia(3, 9), 1)])
+def test_a_convocacao_que_acabou_de_chegar_nao_se_lembra(fx, correio, quando, sai):
+    """FR-11704: ao menos 24 horas entre a comunicação e o lembrete."""
+    cenario = j.certame(fx, prefixo="lembrete-perto", documentos=d.documentos_do_aluno())
+    fim = dia(6, 23, 59)  # antes de adiantar o relógio, que é de onde `dia` conta
+    with em(quando):
+        j.convocar(cenario, fx.gestor, letra="p213", vencimento_em=None, vencimento=fim)
+    assert rodar().lembretes == sai
 
 
 def test_sem_comunicacao_o_prazo_nao_corre_e_ninguem_e_lembrado(fx, correio):
@@ -478,7 +643,7 @@ def test_duas_execucoes_simultaneas_entregam_uma_mensagem(chamada, correio):
         despachar()
 
     assert erros == []
-    assert sorted(gerados) == [0, 1]
+    assert sorted(gerados) == [(0, 0), (1, 0)]
     assert len(correio.mensagens) == 1
 
 
@@ -598,6 +763,13 @@ def test_a_pagina_diz_por_que_nao_ha_lembrete(chamada, na_gestao, correio, setti
     assert _na_pagina(na_gestao, chamada, timezone.now()) == (
         "nenhum: o prazo é menor que dois dias."
     )
+
+
+def test_a_pagina_nao_promete_lembrete_de_edital_cancelado_nem_de_balcao(
+    chamada, na_gestao, correio, fx
+):
+    _edital_cancelado(chamada, fx)
+    assert _na_pagina(na_gestao, chamada, timezone.now()) == "nenhum: Edital cancelado."
 
 
 def test_a_convocacao_diz_quantas_pessoas_o_sistema_vai_lembrar(chamada, na_gestao, correio):

@@ -429,6 +429,13 @@ class LeituraDocumental:
         )
 
     @property
+    def ha_devolvido(self):
+        """A comissão recusou um arquivo que chegou: nem tudo o que se enviou continua valendo."""
+        return any(
+            lido.estado == nomes.ITEM_PENDENTE and lido.vigente is not None for lido in self.pedidos
+        )
+
+    @property
     def a_receber(self):
         """O que se entrega no local: o que o formulário lista (217, FR-12060).
 

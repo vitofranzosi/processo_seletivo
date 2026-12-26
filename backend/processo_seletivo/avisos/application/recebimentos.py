@@ -56,17 +56,25 @@ def _ao_receber(convocacao, ato_id, *, agora, item=None):
             convocacao = convocacao() if callable(convocacao) else convocacao
             if convocacao is not None:
                 _registrar(convocacao, ato_id, agora=agora, item=item)
-    except Exception:  # noqa: BLE001 — o envio da pessoa não depende do e-mail
-        logger.exception("O comprovante de recebimento do ato %s não foi criado.", ato_id)
+    except Exception as erro:  # noqa: BLE001 — o envio da pessoa não depende do e-mail
+        # Só o tipo: a mensagem de um erro de dado traz o dado.
+        logger.error(
+            "O comprovante de recebimento do ato %s não foi criado: %s.",
+            ato_id,
+            type(erro).__name__,
+        )
 
 
 def _registrar(convocacao, ato_id, *, agora, item):
     from processo_seletivo.avisos.models import Aviso, DestinatarioDoAviso
+    from processo_seletivo.convocacao.application.avisar import certame_parado
     from processo_seletivo.convocacao.application.comunicar import link_da_convocacao
     from processo_seletivo.convocacao.application.resposta import resposta_da
     from processo_seletivo.identidade.application.endereco import endereco_da_inscricao
     from processo_seletivo.unidades.application import identificacao
 
+    if certame_parado(convocacao.edital):
+        return
     resposta = resposta_da(convocacao)
     if not _completou(resposta, item):
         return
@@ -155,4 +163,11 @@ def _recebidos(resposta, *, agora):
     return tuple(recebidos)
 
 
-__all__ = ["ao_receber_documento", "ao_receber_requerimento"]
+def motivo_para_nao_enviar(destinatario, *, agora):
+    """Por que o comprovante não deve sair agora, ou `""`: ninguém mais vai conferir a entrega."""
+    from processo_seletivo.convocacao.application.avisar import certame_parado
+
+    return certame_parado(destinatario.convocacao.edital)
+
+
+__all__ = ["ao_receber_documento", "ao_receber_requerimento", "motivo_para_nao_enviar"]

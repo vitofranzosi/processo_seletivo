@@ -54,9 +54,10 @@ def test_vale_ate_doze_horas_antes_do_vencimento(agora, na_janela):
     ("comunicada_em", "cabe"),
     [
         (em(2026, 12, 15, 10, 0), True),
-        (em(2026, 12, 19, 8, 0), True),
-        # Mais de 48 horas, e já depois das 9h: o lembrete sairia um minuto depois da convocação.
-        (em(2026, 12, 19, 9, 30), False),
+        (em(2026, 12, 18, 9, 0), True),
+        # Mais de 48 horas, e menos de um dia até o lembrete: a convocação acabou de chegar.
+        (em(2026, 12, 18, 9, 1), False),
+        (em(2026, 12, 19, 8, 57), False),
         (em(2026, 12, 20, 10, 0), False),
     ],
 )
@@ -65,10 +66,11 @@ def test_o_prazo_curto_nao_tem_lembrete(comunicada_em, cabe):
     assert lembrete.cabe(em(2026, 12, 21, 17, 0), comunicada_em, BRASILIA) is cabe
 
 
-def test_menos_de_dois_dias_nao_cabe_ainda_que_o_horario_nao_tenha_passado():
-    vencimento = em(2026, 12, 21, 7, 0)
-    assert lembrete.previsto_para(vencimento, BRASILIA) > em(2026, 12, 19, 8, 0)
-    assert not lembrete.cabe(vencimento, em(2026, 12, 19, 8, 0), BRASILIA)
+@pytest.mark.parametrize("hora", range(24))
+def test_o_prazo_menor_que_dois_dias_nunca_cabe(hora):
+    """Seja qual for a hora do vencimento: a folga de um dia já o garante."""
+    vencimento = em(2026, 12, 21, hora, 0)
+    assert not lembrete.cabe(vencimento, vencimento - timedelta(hours=48), BRASILIA)
 
 
 def _lembrete(**faltas):

@@ -852,7 +852,7 @@ nomeia a variável.
 |---|---|---|---|
 | `DJANGO_SETTINGS_MODULE` | obrigatória, comum | `config.settings.production` | O `manage.py` cai em `development` sem ela (`manage.py:7`); o `wsgi.py` já usa `production` |
 | `DJANGO_SECRET_KEY` | **obrigatória, segredo persistente** | `<GERAR_SEGREDO_ALEATORIO>` | Recusa se tiver menos de 50 caracteres ou for valor de desenvolvimento (`production.py:75-85`). **Assina os códigos de verificação dos comprovantes** (`inscricoes/domain/autenticidade.py:17,61`) |
-| `DJANGO_ALLOWED_HOSTS` | obrigatória, comum | `<DOMINIO>` | Recusa se vazio ou `*` (`production.py:87-92`). O domínio público vem **primeiro**: é ele que vai no link do lembrete e do comprovante da convocação (`213`) |
+| `DJANGO_ALLOWED_HOSTS` | obrigatória, comum | `<DOMINIO>` | Recusa se vazio ou `*` (`production.py:87-92`). O primeiro nome público, que não seja local nem IP, vai no link do lembrete e do comprovante da convocação (`213`); com os avisos ligados e nenhum, recusa |
 | `DB_NAME`, `DB_HOST`, `DB_PORT` | comum | `processo_seletivo`, `127.0.0.1`, `5432` | `base.py:503-512` |
 | `DB_ROLE` | comum | `runtime` | `migration` só via `ps-manage --migracao` (`base.py:494-502`) |
 | `DB_RUNTIME_USER` | comum | `processo_seletivo_runtime` | — |

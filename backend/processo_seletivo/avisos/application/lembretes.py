@@ -22,7 +22,7 @@ from zoneinfo import ZoneInfo
 from django.conf import settings
 from django.db import IntegrityError, transaction
 
-from processo_seletivo.avisos.application.faltas import faltas_da
+from processo_seletivo.avisos.application.faltas import atende_fora_do_portal, faltas_da
 from processo_seletivo.avisos.domain import estado as estado_
 from processo_seletivo.avisos.domain import lembrete as dominio
 from processo_seletivo.avisos.domain import nomes
@@ -75,6 +75,7 @@ def _na_janela(agora):
     """
     from processo_seletivo.convocacao.application.selectors import desfecho_de
     from processo_seletivo.processos.domain.finalizacao import PROCESSO_FINAL
+    from processo_seletivo.processos.models import Edital
 
     fuso = _fuso()
     por_chave = {}
@@ -86,6 +87,7 @@ def _na_janela(agora):
             sucessoras__isnull=True,
         )
         .exclude(edital__processo__status__in=PROCESSO_FINAL)
+        .exclude(edital__status=Edital.Status.CANCELADO)
         .order_by("criado_em", "id")
     ):
         comunicada_em = _comunicada_em(convocacao)
@@ -197,20 +199,48 @@ class _Contexto:
         )
 
 
+def _ler_as_respostas(convocacoes):
+    """`({id: Resposta}, quantas deram erro)`. Em lote; e uma a uma quando o lote não se lê.
+
+    O lote é o caso de todo minuto. Sem a segunda passada, o dado estranho de uma pessoa deixaria
+    todas sem lembrete.
+    """
+    from processo_seletivo.convocacao.application import resposta
+
+    convocacoes = list(convocacoes)
+    try:
+        return resposta.respostas_das(convocacoes), 0
+    except Exception:  # noqa: BLE001 — a passada seguinte diz de quem é o erro
+        lidas, falhas = {}, 0
+    for convocacao in convocacoes:
+        try:
+            lidas |= resposta.respostas_das([convocacao])
+        except Exception as erro:  # noqa: BLE001 — o lembrete de uma pessoa não tira o das outras
+            _registrar_o_erro(convocacao, erro)
+            falhas += 1
+    return lidas, falhas
+
+
+def _registrar_o_erro(convocacao, erro):
+    """Só o tipo: a mensagem de um erro de dado traz o dado."""
+    logger.error(
+        "O lembrete da convocação %s não foi gerado: %s.", convocacao.id, type(erro).__name__
+    )
+
+
 def gerar(*, agora, autor):
-    """Grava os lembretes devidos agora e devolve quantos. Quem envia é o despacho, que o chama.
+    """Grava os lembretes devidos e devolve `(quantos, quantos deram erro)`. O despacho o chama.
 
     `autor` é quem a trilha registra: o despacho, com o escopo do Edital. **Sem falta, sem endereço
     ou com a renúncia à espera, nada se grava**, e a página da pessoa diz por quê (FR-11702). O erro
-    no texto de uma pessoa não tira o lembrete das outras.
+    de uma pessoa não tira o lembrete das outras, e quem chama o leva ao registro da rotina.
     """
     from processo_seletivo.convocacao.application.renuncia import validas_por_inscricao
-    from processo_seletivo.convocacao.application.resposta import respostas_das
     from processo_seletivo.identidade.application.endereco import enderecos_das_inscricoes
 
     devidas = _na_janela(agora)
     if not devidas:
-        return 0
+        return 0, 0
     numeros = {}
     for chave, (numero, destinatario, estado, _) in _ultimos(devidas.values(), agora=agora).items():
         if chave in devidas:
@@ -227,15 +257,17 @@ def gerar(*, agora, autor):
         if c.inscricao_id not in renunciaram
         and not _espera_o_dia_seguinte(avisadas.get(c.inscricao_id), agora=agora)
     }
-    respostas = respostas_das(devidas.values())
+    respostas, falhas = _ler_as_respostas(devidas.values())
     enderecos = enderecos_das_inscricoes([c.inscricao for c in devidas.values()])
     contextos, gerados = {}, 0
     for chave, convocacao in devidas.items():
-        faltas = faltas_da(respostas[convocacao.id])
-        endereco = enderecos[convocacao.inscricao_id]
-        if not faltas or not endereco:
+        if convocacao.id not in respostas:
             continue
         try:
+            faltas = faltas_da(respostas[convocacao.id])
+            endereco = enderecos[convocacao.inscricao_id]
+            if not faltas or not endereco:
+                continue
             if convocacao.edital_id not in contextos:
                 contextos[convocacao.edital_id] = _Contexto(convocacao.edital)
             gerados += _gravar(
@@ -246,9 +278,10 @@ def gerar(*, agora, autor):
                 agora=agora,
                 autor=autor(convocacao.edital.institution_scope),
             )
-        except Exception:  # noqa: BLE001 — o lembrete de uma pessoa não tira o das outras
-            logger.exception("O lembrete da convocação %s não foi gerado.", convocacao.id)
-    return gerados
+        except Exception as erro:  # noqa: BLE001 — o lembrete de uma pessoa não tira o das outras
+            _registrar_o_erro(convocacao, erro)
+            falhas += 1
+    return gerados, falhas
 
 
 def _gravar(convocacao, texto, *, endereco, chave, agora, autor):
@@ -337,6 +370,7 @@ def situacao(convocacao, resposta, *, agora):
     """
     from processo_seletivo.avisos.application.comando import envio_habilitado
     from processo_seletivo.avisos.domain.mensagem import instante
+    from processo_seletivo.convocacao.application.avisar import certame_parado
     from processo_seletivo.convocacao.application.situacao_dos_avisos import (
         SituacaoDoEnvio,
         razao_da_interrupcao,
@@ -361,11 +395,15 @@ def situacao(convocacao, resposta, *, agora):
         return ""
     if not envio_habilitado():
         return DESLIGADO
+    if parado := certame_parado(convocacao.edital):
+        return f"nenhum: {parado}."
+    if atende_fora_do_portal(resposta) and not faltas_da(resposta):
+        return "nenhum: a pessoa atende fora do portal, e o sistema não sabe o que ela já entregou."
     previsto = instante(dominio.previsto_para(vencimento, fuso))
     if dominio.prazo_curto(vencimento, comunicada_em):
         return "nenhum: o prazo é menor que dois dias."
     if not dominio.cabe(vencimento, comunicada_em, fuso):
-        return f"nenhum: a convocação foi comunicada depois do horário dele, {previsto}."
+        return f"nenhum: a convocação foi comunicada menos de um dia antes de {previsto}."
     if not endereco_da_inscricao(convocacao.inscricao):
         return "nenhum: a pessoa não tem endereço de e-mail. Procure-a por outro meio."
     if agora < dominio.previsto_para(vencimento, fuso):
@@ -388,8 +426,9 @@ def previstos(linhas, *, agora):
     """
     from processo_seletivo.avisos.application.comando import envio_habilitado
     from processo_seletivo.avisos.domain.mensagem import instante
+    from processo_seletivo.convocacao.application.avisar import certame_parado
 
-    if not envio_habilitado():
+    if not envio_habilitado() or not linhas or certame_parado(linhas[0]["convocacao"].edital):
         return []
     fuso, por_horario = _fuso(), {}
     for linha in linhas:

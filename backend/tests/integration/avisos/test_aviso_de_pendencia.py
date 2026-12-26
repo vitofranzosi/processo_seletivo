@@ -813,17 +813,24 @@ def test_o_que_nao_foi_enviado_vai_separado_do_que_se_corrige(cenario, alocado):
 
     _avisar(alocado, cenario["edital"])
 
-    a_corrigir, nao_enviado = _avisos_de_pendencia().get().corpo.split("Também falta enviar:")
+    a_corrigir, nao_enviado = (
+        _avisos_de_pendencia()
+        .get()
+        .corpo.split("Quando este aviso foi pedido, também faltava enviar:")
+    )
     assert "- Comprovante de residência" in a_corrigir and "Histórico" not in a_corrigir
     assert "- Histórico escolar do ensino médio" in nao_enviado
     assert "residência" not in nao_enviado
 
 
-def test_o_despacho_interrompe_se_o_que_faltava_enviar_mudou(cenario, alocado):
+def test_enviar_outro_documento_nao_faz_perder_o_aviso(cenario, alocado):
+    """A pendência continua, e a pessoa precisa saber dela. O que faltava é dito como do pedido."""
     ampla, pessoa = cenario["ampla"], cenario["pessoa_ampla"]
     _pendente(alocado, ampla, RESIDENCIA, "pend-1")
     _avisar(alocado, cenario["edital"])
     apresentar(pessoa, ampla, HISTORICO, corpo=b"historico")
 
-    assert despachar().interrompidos == 1
-    assert pendencias.LISTA_MUDOU in _interrupcao_pelo_despacho().motivo
+    resumo = despachar()
+
+    assert (resumo.tentadas, resumo.interrompidos) == (1, 0)
+    assert "Quando este aviso foi pedido, também faltava enviar:" in mail.outbox[-1].body
