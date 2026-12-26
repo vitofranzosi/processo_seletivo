@@ -60,6 +60,8 @@ para os titulares.
     </div>
     {% endif %}
     {% if conferencia.resultado %}<p class="caso-proprio"><strong>Regulariza o resultado indeferido em {{ conferencia.resultado.em|date:"d/m/Y" }}:</strong> {{ conferencia.resultado.motivo }}</p>{% endif %}
+    {% comment %} O sistema não lê do Edital de que fato o prazo se conta (214, FR-11892): lembra, e não impede. {% endcomment %}
+    {% if conferencia.resultado and lugar %}<p class="caso-proprio"><strong>O prazo corre da publicação desta convocação.</strong> Se o Edital o conta de outro fato, a data informada precisa respeitá-lo.</p>{% endif %}
     {% if conferencia.passa_a_frente_de %}
     <div class="caso-proprio">
       <strong>Passa à frente de ({{ conferencia.passa_a_frente_de|length }})</strong>

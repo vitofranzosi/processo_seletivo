@@ -107,7 +107,7 @@ contar.
   da FR-084 (FR-11836, FR-11847, CA-C8).
 - [x] T038 ◆ [US2] A contagem na conferência, na página de publicação e no registro externo: `fluxo.py`, `publicar.py`,
   `views.py`, `convocacao_conferir.html`, `publicacao_de_convocados.html`, `convocacao.html` (FR-11831, UX-3406, CA-C5).
-- [ ] T039 ◆ [US2] A frase da conferência na regularização por publicação (FR-11892).
+- [x] T039 ◆ [US2] A frase da conferência na regularização por publicação (FR-11892). *(26/12/2026, pela `225`.)*
 - [x] T040 [US2] A mensagem individual: `ps/convocacao/templates/convocacao/mensagem/*` com `o_que_fazer` e a ressalva;
   `tests/unit/convocacao/test_mensagem.py` e `tests/integration/convocacao/test_mensagem_da_convocacao.py` (FR-11841).
 - [x] T041 [US2] O aviso manual: `ps/interface/avisos.py` reconhece a chamada já avisada pela origem nova e pede justificativa
