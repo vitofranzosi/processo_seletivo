@@ -576,6 +576,9 @@ RESUMO_DAS_REPETIDAS = {
     "classificatory_stage_outside_milestones": (
         "{n} Etapas classificatórias que nenhum marco enumera"
     ),
+    # A Etapa de que nenhum ato depende (225, FR-12715): o Edital que cadastra recurso e convocação
+    # como Etapas tem uma por item do cronograma.
+    "stage_without_dependent_act": "{n} Etapas de que nenhum ato do GPS depende",
     # As duas seções universais vazias (054, FR-986) — no Edital intocado, as duas juntas.
     "section_universal_empty": "{n} seções que todo Edital do Cefor tem estão vazias",
     "attachment_cited_without_label": "{n} remissões a anexo sem rótulo correspondente",
