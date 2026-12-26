@@ -10,7 +10,7 @@ Um só lugar: frente, situação, decisões tomadas por delegação e verificaç
 | D — Retificação | 1 | integrada; 15.342 testes da frente, e a tela no navegador; o ciclo até publicar, pela API |
 | E — Convocação | 1 | em execução |
 | F — Portal | 1 | integrada; 12.875 testes da frente e cinco cenários no navegador a 375 e 1280 px |
-| G — Telas da gestão | 1 | em execução |
+| G — Telas da gestão | 1 | integrada; 9.126 testes da frente, alto contraste em cinco telas, Centro medido de novo |
 | H — `179`, aviso ao avaliador | 2, depois da E | à espera |
 | I — `123`, UX da Retificação | 2 | em execução |
 | J — `155`, destinação da vaga | 2, depois da E e da G | à espera |
@@ -34,5 +34,9 @@ Um só lugar: frente, situação, decisões tomadas por delegação e verificaç
 - **B**: sob sorteio, a combinação de notas some sempre, com o valor preservado; o critério de desempate já declarado continua à vista, para ser retirado.
 - **B**: o aviso da Etapa de que nada depende só aparece antes de publicar, e cala onde outro aviso já diz a causa.
 - **B**: no acréscimo de critério pela Retificação, a lista continua com os fatos de todos os Perfis, porque o marco se escolhe no mesmo formulário.
+- **G**: o corte só fica obsoleto por quem a ordem de agora leria; sem isso, quem outra eliminação deixa fora o obsoletaria para sempre.
+- **G**: a comissão aceita o e-mail e grava o identificador interno, porque é ele que o acesso confere. Antes, digitar o e-mail incluía alguém que nunca entraria.
+- **G**: encerrar Edital e Processo confirma em vermelho; convocar, publicar, cortar e classificar, na cor comum.
+- **G**: "Precisa fazer outra coisa?" foi para a coluna em branco do Centro. A `198` deixava o lugar do cartão para o usuário decidir: a mudança está dita a ele, e se desfaz numa linha.
 
 ## Verificação

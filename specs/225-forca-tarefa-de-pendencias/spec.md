@@ -74,10 +74,10 @@ T061 da `208`; a T039 da `214`; e:
 ### Frente G — Telas da gestão
 
 - **FR-12760**: O Centro do Edital MUST abrir na fase da primeira ação de "O que fazer agora", e usar a coluna que hoje fica em branco.
-- **FR-12761**: A "Sequência de convocação" MUST aparecer na ocupação só quando já registrada, ou quando há cadastro de reserva a repartir.
+- **FR-12761**: A "Sequência de convocação" MUST abrir a tela da ocupação só quando já registrada; sem registro, vem depois das listas, com o caminho para transcrevê-la.
 - **FR-12762**: O filtro de concorrência MUST oferecer só as modalidades do Perfil escolhido.
 - **FR-12763**: O corte MUST ficar obsoleto quando alguém eliminado antes do marco é reabilitado depois dele, como a decisão 008 da `014` já diz.
-- **FR-12764**: A vigência retroativa de autoridade MUST ter a mesma regra ao cadastrar e ao encerrar; e a tela da comissão MUST dizer se o identificador digitado é de pessoa conhecida.
+- **FR-12764**: A tela da comissão MUST dizer se o identificador digitado é de pessoa conhecida, e incluí-la pelo identificador que o acesso confere. *(Emendada em 26/12: a primeira redação pedia também a mesma regra de vigência ao cadastrar e ao encerrar autoridade. A diferença é de propósito na `060`: o fim retroativo negaria ato já praticado, e o início costuma ser verdade.)*
 - **FR-12765**: As telas MUST continuar legíveis e operáveis no alto contraste do sistema operacional.
 - **FR-12766**: O vermelho da confirmação MUST significar uma coisa só: o ato retira, cancela ou encerra. O ato que faz o certame avançar confirma na cor comum, e continua dizendo o que não se desfaz.
 
