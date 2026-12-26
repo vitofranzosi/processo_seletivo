@@ -23,7 +23,7 @@ saneamento e a prorrogação só por data ([revisão](revisao-critica.md), achad
 - **C**: Phase 6. Pacote e galeria.
 
 Cada incremento é um PR, revisto e mergeado antes do seguinte. **O merge é do usuário.** A
-**atribuição do papel** a qualquer pessoa espera a P-1, a P-2 e a P-7.
+**atribuição do papel** a qualquer pessoa espera a P-1, a P-2 (resolvida pela `112` em 26/12/2026) e a P-7.
 
 ## Format: `[ID] [P?] [Story] Description`
 

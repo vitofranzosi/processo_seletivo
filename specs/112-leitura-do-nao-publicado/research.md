@@ -88,6 +88,8 @@ completa, rota a rota, com a classificação que o guardião lê, é o
 - **Alternatives considered**: um decorador de view — esconderia a ordem e não cobriria os
   fragmentos que recebem o Edital por `?edital=`.
 
+> **Superada pela `D-009`** (26/12/2026): as portas por view viraram uma só, antes de todas.
+
 ## D-004 — Recusas: 404 para quem não tem a existência; recusa explicada para quem só tem a existência
 
 - **Decision**:
@@ -139,6 +141,9 @@ completa, rota a rota, com a classificação que o guardião lê, é o
 
 ## D-008 — A matriz e o guardião
 
+> **Emendada pela `D-009`** (26/12/2026): a matriz virou varredura das rotas resolvidas, e o contrato
+> deixou de ser lido pelo guardião.
+
 - **Decision**:
   - `tests/authorization/test_leitura_do_nao_publicado.py`: matriz parametrizada rota × ator
     (FR-3524), com os cenários "Edital em elaboração", "homologado", "cancelado sem publicação",
@@ -154,3 +159,21 @@ completa, rota a rota, com a classificação que o guardião lê, é o
 - **Rationale**: a SC-1064 — o defeito desta spec existe porque nada reprovava rota nova que só
   conferisse escopo. Fragmentos com `?edital=` não têm o identificador na rota; o contrato os lista
   à parte e o guardião confere que todo chamador de `_edital_do_fragmento` está na lista.
+
+## D-009 — A porta é um middleware, e a matriz, uma varredura (26/12/2026)
+
+- **Decision**: `PortaDoNaoPublicadoMiddleware` (`interface/porta_do_nao_publicado.py`) pergunta à
+  regra antes de toda view da gestão cuja rota receba `edital_id`, `retificacao_id` ou `processo_id`.
+  Com `edital_id`, exige o conteúdo, salvo nas três rotas de `BASTA_A_EXISTENCIA`. O contrato do
+  inventário classifica por parâmetro, e `tests/authorization/test_leitura_do_nao_publicado.py`
+  percorre as rotas que o Django resolve com o identificador de um Edital em elaboração.
+- **Rationale**: entre a spec e a implementação as rotas com `edital_id` passaram de 76 a 153,
+  em mais de quinze módulos de view, cada um com a sua busca. Uma chamada por rota seria o dobro de edições e
+  o mesmo risco: a que se esquecesse entregaria o rascunho. Na porta única, **a rota nova nasce
+  fechada**, e a ordem da FR-3515 vale por construção. Quem lê o conteúdo não paga consulta; os demais
+  pagam uma por requisição.
+- **O que mudou em relação ao plano**: as rotas que só tratam do publicado respondem a quem sabe e não
+  lê a recusa explicada, e não mais o 409 de cada uma. É a mesma informação — o Edital não foi
+  publicado —, com a quem pedir.
+- **Alternatives considered**: a porta dentro de `obter_edital` — metade dos módulos busca o Edital por
+  consulta própria, e o seletor passaria a recusar em quem o usa fora da web.
