@@ -2,8 +2,13 @@
 
 **Created**: 2026-12-26
 
-**Status**: Em implementação. Decisão 28 da [`225`](../225-forca-tarefa-de-pendencias/decisoes-para-o-usuario.md), aprovada pelo
-usuário em 26/12/2026.
+**Status**: **Fora da entrega, por decisão do usuário em 26/12/2026.** Ele aprovou o limite, pediu que fosse escolha do Edital e, depois
+da revisão independente, ficou com **todos**: *"Fica com todos, deixa o limite de fora"*. A verificação de todos já funciona sem esta spec, e
+é uma chamada, uma agenda, um resultado e um prazo de recurso só. O trabalho está em `claude/226-limite-da-verificacao`: a conta de quem
+participa e ocupa foi conferida, e as correções do caminho de quem é chamado depois estão escritas, com teste, mas sem
+a rodada final nem nova revisão. Um limite ficou: quem é chamado depois do resultado definitivo não tem prazo de recurso. **Volta se** um Edital
+tiver cotistas demais para entrevistar. O que segue é o desenho, e nada dele está na `main`. Decisão 28 da [`225`](../225-forca-tarefa-de-pendencias/decisoes-para-o-usuario.md), de início aprovada pelo
+usuário.
 
 **Input**: *"Pode limitar"*, à proposta: **o GPS limitar a verificação a quem o corte alcançou, com ajuste no texto; só vale quando há
 corte antes.** E, no mesmo dia: *"daria pra deixar para o usuário decidir isso na configuração do edital? todos ou limitar?"* A escolha passa

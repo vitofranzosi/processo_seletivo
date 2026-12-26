@@ -56,6 +56,10 @@ Conferido no GPS, no modelo por sorteio, com 30 inscritos PPI para 2 vagas e 15 
 - **Nos títulos, o corte não traz suplentes.** Cada indeferido abre uma vaga que só se preenche com a faixa seguinte, e quem entra por ela
   precisa ter sido verificado.
 
+**Decidido pelo usuário em 26/12/2026: ficam todos os inscritos.** Limitar a verificação a quem o corte alcança chegou a ser construído e
+saiu da entrega ([`226`](../../specs/226-verificacao-de-quem-o-corte-alcancou/spec.md)): criaria chamadas em etapas, cada uma com aviso,
+agenda e recurso próprios.
+
 ## O que confirmar com o Cefor
 
 1. A verificação antes da análise documental, e o Cronograma dos dois.
