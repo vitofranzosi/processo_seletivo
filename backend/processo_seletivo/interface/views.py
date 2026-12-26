@@ -7359,6 +7359,11 @@ def _processo_para_gerir(request, processo_id):
     return ator, processo, base
 
 
+def _rotulo_do_membro(digitado, pessoa):
+    """O nome para exibição; vazio, o da pessoa conhecida — é por ele que as buscas a acham."""
+    return digitado or (pessoa.first_name or pessoa.email if pessoa else "")
+
+
 @require_http_methods(["GET", "POST"])
 def comissao(request, processo_id):
     """Quem integra a comissão deste Processo (US1 e US2 da 011)."""
@@ -7388,6 +7393,7 @@ def comissao(request, processo_id):
                                 **dados,
                                 "digitado": digitado,
                                 "identity_subject": pessoa.username if pessoa else digitado,
+                                "display_label": _rotulo_do_membro(dados["display_label"], pessoa),
                                 "conhecida": nome_legivel(pessoa) if pessoa else "",
                             },
                             "chave_idempotencia": chave,
@@ -7415,30 +7421,37 @@ def comissao(request, processo_id):
                         )
                     ja = {m.identity_subject for m in comissao_selectors.membros(processo)}
                     conhecidas = pessoas_conhecidas([texto for texto, _ in lote["entradas"]])
-                    pessoas = [
-                        (texto, rotulo, conhecidas.get(texto)) for texto, rotulo in lote["entradas"]
-                    ]
+                    pessoas, primeiro_texto = [], {}
+                    for texto, rotulo in lote["entradas"]:
+                        pessoa = conhecidas.get(texto)
+                        subject = pessoa.username if pessoa else texto
+                        pessoas.append(
+                            {
+                                "subject": subject,
+                                "identity_subject": texto,
+                                "display_label": _rotulo_do_membro(rotulo, pessoa),
+                                "conhecida": nome_legivel(pessoa) if pessoa else "",
+                                "ja_integra": subject in ja,
+                                # O e-mail e o identificador da mesma conta são uma pessoa só, e a
+                                # inclusão grava a primeira linha.
+                                "mesma_que": primeiro_texto.get(subject, ""),
+                            }
+                        )
+                        primeiro_texto.setdefault(subject, texto)
+                    unicas = [linha for linha in pessoas if not linha["mesma_que"]]
                     return render(
                         request,
                         "interface/comissao_confirmar.html",
                         {
                             "processo": processo,
-                            "lote": [
-                                {
-                                    "identity_subject": texto,
-                                    "display_label": rotulo,
-                                    "conhecida": nome_legivel(pessoa) if pessoa else "",
-                                    "ja_integra": (pessoa.username if pessoa else texto) in ja,
-                                }
-                                for texto, rotulo, pessoa in pessoas
-                            ],
-                            "desconhecidas": sum(1 for *_, pessoa in pessoas if pessoa is None),
+                            "lote": pessoas,
+                            "quantas": len(unicas),
+                            "desconhecidas": sum(1 for linha in unicas if not linha["conhecida"]),
                             "funcao": lote["funcao"],
                             # O que se confirma é o que se conferiu: a lista volta com o
                             # identificador de cada pessoa conhecida, e não se resolve de novo.
                             "lista": "\n".join(
-                                f"{pessoa.username if pessoa else texto},{rotulo}"
-                                for texto, rotulo, pessoa in pessoas
+                                f"{linha['subject']},{linha['display_label']}" for linha in unicas
                             ),
                             "chave_idempotencia": chave,
                         },
