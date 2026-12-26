@@ -84,7 +84,7 @@ T061 da `208`; a T039 da `214`; e:
 ### Frente H — A verificação antes da análise (decisão 30, 26/12)
 
 - **FR-12767**: Quem uma Etapa restrita a Modalidades e eliminatória alcança MUST esperar o resultado dela para participar das Etapas seguintes, desde o começo, e não só depois do primeiro resultado. A Etapa que não pode habilitar continua sem reter ninguém.
-- **FR-12768**: Enquanto alguém da faixa espera essa verificação, a vaga reservada MUST NOT ir à ampla: o Centro não dá por feita a Etapa que o corte alimenta, nem oferece a apuração, e o comando recusa a apuração que cederia vaga, dizendo o que falta. A reversão declarada no Edital não muda em mais nada.
+- **FR-12768**: Enquanto alguém da lista ainda não tem resultado nessa verificação, a vaga reservada MUST NOT ir à ampla: o comando recusa a apuração que cederia vaga, haja ou não corte emitido, dizendo quantos esperam. O Centro não dá por feita a Etapa seguinte, nem oferece a ordem que a lê ou a apuração da lista que cederia a vaga; o que já foi apurado e chamado segue. Quem espera outra Etapa, ou já foi eliminado, não conta, e a reversão declarada no Edital não muda em mais nada.
 
 ### Onda 2
 

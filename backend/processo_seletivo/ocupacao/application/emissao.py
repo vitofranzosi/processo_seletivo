@@ -309,9 +309,14 @@ def _apurar(*, actor, edital, perfil, marco, lista, motivo, now, movimento_admit
         # **Nada é gravado**: a apuração que moveria vaga não nasce por este caminho. Quem a pediu
         # sem movimento recebe `None`, e a emissão com o movimento continua sendo o ato da tela.
         return None, None
-    if cede and etapa is not None:
+    if cede:
         _recusar_cessao_antes_da_verificacao(
-            edital=edital, etapa=etapa, lista=lista, faixa=progrediram, conteudo=versao.content
+            edital=edital,
+            perfil=perfil,
+            marco=marco,
+            lista=lista,
+            faixa=progrediram,
+            conteudo=versao.content,
         )
     identidade_do_movimento = uuid4() if cede else None
     if cede:
@@ -383,17 +388,22 @@ def _apurar(*, actor, edital, perfil, marco, lista, motivo, now, movimento_admit
     return apuracao, movimento
 
 
-def _recusar_cessao_antes_da_verificacao(*, edital, etapa, lista, faixa, conteudo):
-    """A vaga reservada não vai à ampla enquanto alguém da faixa espera a verificação (FR-12768).
+def _recusar_cessao_antes_da_verificacao(*, edital, perfil, marco, lista, faixa, conteudo):
+    """A vaga reservada não vai à ampla enquanto alguém da lista espera a verificação (FR-12768).
 
     A cessão não tem volta, e quem a verificação ainda não ouviu não é vaga não preenchida: a conta
     a veria vazia só porque a comissão ainda não chegou lá. Fora disso a reversão é a declarada.
     """
-    from processo_seletivo.resultados.application.prontidao import esperam_a_verificacao
+    from processo_seletivo.resultados.application.prontidao import esperam_na_lista
 
     esperam = len(
-        esperam_a_verificacao(
-            edital=edital, etapa_id=etapa, lista_id=lista, inscricoes=faixa, conteudo=conteudo
+        esperam_na_lista(
+            edital=edital,
+            conteudo=conteudo,
+            perfil_id=perfil,
+            marco_id=marco,
+            lista_id=lista,
+            faixa=faixa,
         )
     )
     if esperam:

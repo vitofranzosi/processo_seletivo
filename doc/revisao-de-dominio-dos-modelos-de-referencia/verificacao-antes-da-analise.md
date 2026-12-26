@@ -46,8 +46,8 @@ Conferido no GPS, no modelo por sorteio, com 30 inscritos PPI para 2 vagas e 15 
   analisado.
 - **A espera vale desde o começo** (decisão 30 da `225`, 26/12). A análise documental só recebe o cotista depois do resultado dele na
   verificação, haja ou não o primeiro; quem não é cotista segue sem esperar.
-- **A vaga reservada não vai à ampla enquanto alguém do corte espera a verificação.** O Centro só oferece a apuração das vagas depois, e o
-  comando recusa a que cederia vaga. No modelo por títulos, que reverte pelo saldo, apurar cedo passava as vagas da cota para a ampla.
+- **A vaga reservada não vai à ampla enquanto alguém do corte espera a verificação.** No modelo por títulos, o Centro só oferece a apuração
+  daquela lista depois, e o comando recusa a que cederia vaga; a ampla segue. No modelo por títulos, que reverte pelo saldo, apurar cedo passava as vagas da cota para a ampla.
 - **Verificando só parte, três coisas ficam para trás:**
   - o Centro do Edital continua pedindo para distribuir e avisar os que faltam, até o fim, e, passado o período, para registrar a ausência
     deles. **Não registre**: a ausência os tira da lista reservada;

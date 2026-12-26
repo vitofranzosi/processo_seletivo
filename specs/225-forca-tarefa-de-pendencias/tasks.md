@@ -83,6 +83,10 @@ da cota passarem pela verificação, está na limitação do modelo, no
 - **FR-12767**: a Etapa restrita e eliminatória retém quem ela alcança desde o começo.
 - **FR-12768**, achada ao testar a primeira: com cotista à espera, o Centro dava a análise por feita e oferecia "Apurar a ocupação"; no modelo
   por títulos, a apuração passava as duas vagas da PPI para a ampla, sem volta. Já acontecia com a verificação feita em parte.
+- **Revisão independente**: a primeira forma servia aos dois modelos e falhava em outros Editais. Seis achados, corrigidos com teste em
+  `test_espera_pela_verificacao.py`: a ordem que lê a Etapa seguinte saía sem os cotistas; a lista sem corte cedia a vaga; a espera só valia
+  na Etapa vizinha; a recusa contava quem já tinha sido verificado ou eliminado; o Centro escondia a convocação em curso; e um Edital sem
+  verificação mudava.
 
 ## Depois do merge
 

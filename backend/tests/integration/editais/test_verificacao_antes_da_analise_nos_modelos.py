@@ -440,9 +440,9 @@ def test_a_vaga_reservada_nao_vai_a_ampla_enquanto_alguem_espera_a_verificacao(
         c.avaliar(c.verificacao, dict.fromkeys(ppi[:verificadas], "FAVORAVEL"))
     c.analisar_quem_participa()
 
-    for lista in (None, "PPI"):
-        assert _celula(c, andamento.ETAPA, lista).situacao == andamento.DEPOIS
-        assert _celula(c, andamento.APURACAO, lista).situacao == andamento.DEPOIS
+    assert _celula(c, andamento.ETAPA, None).situacao == andamento.DEPOIS
+    assert _celula(c, andamento.APURACAO, None).situacao == andamento.PENDENTE
+    assert _celula(c, andamento.APURACAO, "PPI").situacao == andamento.DEPOIS
     with pytest.raises(DomainError) as recusa:
         c.apurar()
     assert recusa.value.code == "cessao_antes_da_verificacao"

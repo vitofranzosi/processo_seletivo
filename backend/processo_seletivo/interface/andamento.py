@@ -1376,11 +1376,16 @@ def situacao_do_corte(f):
     return _c(PENDENTE, natureza=CORTE, ato="Emitir o corte", responsavel=CONDUZ, url=url)
 
 
+def _esperam_a_verificacao(quantas):
+    return f"{_n(quantas, 'inscrição ainda espera', 'inscrições ainda esperam')} a verificação"
+
+
 def situacao_da_apuracao(f):
     """A apuração da ocupação de uma lista (FR-4069, FR-4070, D-014).
 
     `f`: `celula` (do indicador), `ordem`, `corte` (a célula do corte, no marco que corta),
-    `governada` (a célula da Etapa governada no Perfil, ou `None`), `nome_da_governada`.
+    `governada` (a célula da Etapa governada no Perfil, ou `None`), `nome_da_governada`, `esperam`
+    (quantas da lista a verificação ainda retém, onde apurar cederia a vaga delas).
 
     **No marco que corta, a apuração espera o corte** (D-018). O domínio a aceita antes, mas os
     titulares saem de quem a faixa alcançou: sem corte não há faixa, a apuração conta todas as vagas
@@ -1400,6 +1405,11 @@ def situacao_da_apuracao(f):
             natureza=APURACAO,
             razao="a apuração está para trás, e a sucessora espera a Etapa governada pela faixa",
         )
+    # **A lista que cede a vaga pelo saldo espera a verificação dela** (225, FR-12768): o comando
+    # recusa essa apuração, e oferecê-la seria conduzir à recusa.
+    esperam = f.get("esperam") or 0
+    if estado == "obsoleto" and esperam:
+        return _c(DEPOIS, natureza=APURACAO, razao=_esperam_a_verificacao(esperam))
     if estado == "obsoleto":
         return _c(
             OBSOLETO,
@@ -1436,6 +1446,8 @@ def situacao_da_apuracao(f):
                 "feita: apurar agora apuraria ninguém"
             ),
         )
+    if esperam:
+        return _c(DEPOIS, natureza=APURACAO, razao=_esperam_a_verificacao(esperam))
     return _c(PENDENTE, natureza=APURACAO, ato="Apurar a ocupação", responsavel=CONDUZ, url=url)
 
 
@@ -2692,13 +2704,20 @@ class _Leitor:
                 "resumo": resumo,
                 "estados": panorama.get("estados") or {},
                 "participantes": {str(i) for i in panorama.get("participantes") or ()},
-                # Só na Etapa que o corte alimenta, que é a que a apuração lê (225, FR-12768).
-                "aguardam": {
-                    str(i)
-                    for i in (
-                        panorama.get("aguardando_na_faixa") or () if eid in governadas else ()
-                    )
-                },
+                # `{inscrição: (Perfil, Modalidade)}` de quem a Etapa receberia e a verificação da
+                # reserva ainda retém (225, FR-12768).
+                "esperam": {
+                    i: onde
+                    for i, onde in prontidao.esperam_a_verificacao(
+                        edital=self.edital,
+                        etapa_id=eid,
+                        conteudo=self.conteudo,
+                        aguardando=panorama["aguardando"],
+                    ).items()
+                    if i not in panorama["fora"]
+                }
+                if panorama
+                else {},
                 "publicacao": publicacao,
                 # O panorama foi lido: os participantes são os da Mesa (161, R-004).
                 "lida": bool(panorama),
@@ -2871,7 +2890,7 @@ class _Leitor:
             }
         )
 
-    def _etapa_no_perfil(self, eid, perfil_id, expectativa_do_perfil):
+    def _etapa_no_perfil(self, eid, perfil_id, expectativa_do_perfil, *, com_espera=True):
         lida = self.etapas_no_edital.get(eid)
         if lida is None:
             return _c(NAO_SE_APLICA, natureza=ETAPA)
@@ -2895,17 +2914,13 @@ class _Leitor:
             consolidadas=consolidadas,
             reavaliacoes=reavaliacoes,
         )
-        # **Quem a faixa chamou e a Etapa anterior ainda retém não é participante, e falta** (225,
-        # FR-12768). Sem isto, a Etapa parecia feita com todos os cotistas à espera da verificação,
-        # e a apuração oferecida em seguida passaria a vaga reservada deles para a ampla.
-        esperam = sum(1 for i in lida.get("aguardam") or () if self.perfil_de.get(i) == perfil_id)
-        if esperam and feita(celula):
-            return _c(
-                DEPOIS,
-                natureza=ETAPA,
-                razao=f"{_n(esperam, 'inscrição espera', 'inscrições esperam')} a Etapa anterior",
-                url=celula.url,
-            )
+        # **Quem a verificação ainda retém não é participante, e falta** (225, FR-12768). Sem isto,
+        # a Etapa parecia feita com os cotistas à espera, e a ordem que a lê sairia sem eles.
+        esperam = sum(
+            1 for perfil, _ in (lida.get("esperam") or {}).values() if perfil == perfil_id
+        )
+        if com_espera and esperam and feita(celula):
+            return _c(DEPOIS, natureza=ETAPA, razao=_esperam_a_verificacao(esperam), url=celula.url)
         # **Consolidada não é feita enquanto o resultado da Etapa não sai** (185, FR-8715): com
         # publicação própria, a fase só se conclui com a definitiva publicada.
         publicacao = lida.get("publicacao")
@@ -2969,6 +2984,8 @@ class _Leitor:
         from processo_seletivo.classificacao.domain import faixa
         from processo_seletivo.classificacao.domain.desempate import etapas_que_a_ordem_le
         from processo_seletivo.interface import conducao_do_marco
+        from processo_seletivo.ocupacao.domain import reversao
+        from processo_seletivo.ocupacao.domain.nomes import REVERSAO_POR_SALDO
         from processo_seletivo.shared.api.problems import DomainError
 
         perfil = no_perfil.perfil
@@ -2999,7 +3016,17 @@ class _Leitor:
         sorteado = por_sorteio(marco)
         sorteio_lido = self._sorteio(perfil, marco, expectativa) if sorteado else None
         governada_id = faixa.etapa_governada(marco.get("cutRule"))
-        governada = etapas_do_perfil.get(str(governada_id)) if governada_id else None
+        # **Sem a espera pela verificação** (225, FR-12768): ela segura a apuração da lista que
+        # cederia a vaga, e não quem já foi analisado, apurado e chamado.
+        governada = (
+            self._etapa_no_perfil(
+                str(governada_id), str(perfil.get("id")), expectativa, com_espera=False
+            )
+            if str(governada_id) in etapas_do_perfil
+            else None
+        )
+        esperam = (self.etapas_no_edital.get(str(governada_id)) or {}).get("esperam") or {}
+        cede_pelo_saldo = reversao.declarada(perfil) == REVERSAO_POR_SALDO
         nome_da_governada = (self.etapas_por_id.get(str(governada_id)) or {}).get("name")
         faltam = [
             (self.etapas_por_id.get(str(e)) or {}).get("name") or str(e)
@@ -3085,6 +3112,11 @@ class _Leitor:
                     "corte": derivadas.get(CORTE),
                     "governada": governada,
                     "nome_da_governada": nome_da_governada,
+                    "esperam": sum(
+                        1 for onde in esperam.values() if onde == (str(perfil.get("id")), chave)
+                    )
+                    if cede_pelo_saldo
+                    else 0,
                 }
             )
             derivadas[RESULTADO] = resultado
