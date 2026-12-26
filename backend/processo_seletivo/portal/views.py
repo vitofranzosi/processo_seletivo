@@ -3138,10 +3138,10 @@ def documento_do_candidato(request, inscricao_id, requirement_id):
     """
     registro, _, _ = _inscricao_do_titular(request, inscricao_id)
     return entregar_ao_titular(
+        request,
         inscricao=registro,
         identidade=identidade_do_candidato.identidade_da_sessao(request),
         requirement_id=requirement_id,
-        anexo=bool(request.GET.get("baixar")),
     )
 
 
@@ -3880,9 +3880,9 @@ def documento_da_convocacao_do_candidato(request, inscricao_id, apresentacao_id)
     from processo_seletivo.convocacao.application import documentos as documentos_da_convocacao
     from processo_seletivo.convocacao.application import selectors as selectors_da_convocacao
     from processo_seletivo.convocacao.models import ApresentacaoDeDocumento
-    from processo_seletivo.portal.arquivos import entregar
+    from processo_seletivo.portal.arquivos import entregar_conferido
 
-    registro, _, _ = _inscricao_do_titular(request, inscricao_id)
+    registro, identidade, _ = _inscricao_do_titular(request, inscricao_id)
     apresentacao = (
         ApresentacaoDeDocumento.objects.select_related(
             "documento_da_inscricao", "apresentacao_de_origem", "item__chamada"
@@ -3896,9 +3896,12 @@ def documento_da_convocacao_do_candidato(request, inscricao_id, apresentacao_id)
         documentos_da_convocacao.vigente_da_chamada(apresentacao.item.chamada)
     ):
         raise DomainError("not_found", "Recurso não encontrado.", 404)
-    return entregar(
+    return entregar_conferido(
+        request,
         documentos_da_convocacao.fonte_do_arquivo(apresentacao),
-        anexo=bool(request.GET.get("baixar")),
+        inscricao=registro,
+        identidade=identidade,
+        requisito=apresentacao.item.requisito_id,
     )
 
 

@@ -5,12 +5,16 @@ o candidato continua guardando cópias por fora, porque não confia no que envio
 que a `009` resolveu pela metade.
 """
 
+from pathlib import Path
+
 import pytest
 from django.urls import reverse
 
+from processo_seletivo.auditoria.models import RegistroAuditoria
 from processo_seletivo.inscricoes.application.rascunho import anexar_documento, gravar_dados
 from processo_seletivo.inscricoes.application.submissao import enviar_inscricao
 from processo_seletivo.inscricoes.models import DocumentoSubmetido, Inscricao
+from processo_seletivo.shared.api.problems import DomainError
 from tests.fixtures.candidato import MARIA, MODALIDADE_AC, identificar, pdf
 from tests.fixtures.selecao import DOCUMENTO_DE_TODOS, DOCUMENTO_DO_PERFIL
 
@@ -147,3 +151,56 @@ def test_visualizar_e_baixar_nao_alteram_a_inscricao(client, enviada):
     client.get(reverse("portal:inscricao", args=[enviada.id]))
 
     assert Inscricao.objects.values().get(pk=enviada.pk) == antes
+
+
+@pytest.mark.parametrize("operacao", ["ARQUIVO_INDISPONIVEL", "INTEGRIDADE"])
+def test_o_arquivo_que_sumiu_ou_mudou_responde_recusa_e_registra(client, enviada, operacao):
+    """Antes da `225` o arquivo ausente era erro interno, e o alterado saía como se fosse íntegro."""
+    documento = DocumentoSubmetido.objects.get(
+        inscricao=enviada, requirement_id=DOCUMENTO_DE_TODOS
+    )
+    caminho = Path(documento.arquivo.path)
+    if operacao == "ARQUIVO_INDISPONIVEL":
+        caminho.unlink()
+    else:
+        caminho.write_bytes(b"%PDF-1.4 outro conteudo")
+    identificar(client, MARIA)
+
+    resposta = client.get(
+        reverse("portal:documento-do-candidato", args=[enviada.id, DOCUMENTO_DE_TODOS])
+    )
+
+    assert resposta.status_code == 409
+    corpo = resposta.content.decode()
+    assert "não pôde ser aberto" in corpo
+    assert "fale com o atendimento" in corpo
+    evento = RegistroAuditoria.objects.get(operation=operacao)
+    assert evento.aggregate_id == enviada.id
+    assert documento.nome_original not in evento.reason
+
+
+def test_o_envio_com_arquivo_sumido_pede_o_documento_de_novo(inscricao_de_maria):
+    inscricao = gravar_dados(
+        identidade=MARIA,
+        inscricao=inscricao_de_maria,
+        dados={"modality_id": MODALIDADE_AC, "telefone": "(27) 99999-0000"},
+    )
+    for requisito, nome in ((DOCUMENTO_DE_TODOS, "rg.pdf"), (DOCUMENTO_DO_PERFIL, "diploma.pdf")):
+        anexar_documento(
+            identidade=MARIA, inscricao=inscricao, requirement_id=requisito, arquivo=pdf(nome)
+        )
+    inscricao.refresh_from_db()
+    documento = DocumentoSubmetido.objects.get(
+        inscricao=inscricao, requirement_id=DOCUMENTO_DE_TODOS
+    )
+    Path(documento.arquivo.path).unlink()
+
+    with pytest.raises(DomainError) as recusa:
+        enviar_inscricao(
+            identidade=MARIA,
+            inscricao=inscricao,
+            declaracoes={"veracidade": True, "ciencia": True},
+            idempotency_key="envio-sem-arquivo",
+        )
+
+    assert recusa.value.code == "stored_file_missing"
