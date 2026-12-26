@@ -26,6 +26,7 @@
 | 13 | **Recuperar acesso ou trocar o e-mail do cadastro** (planilha do TMD) | (a) atendimento humano; (b) código no telefone; (c) conferência pela comissão com documento | **(c)**. O telefone não é provado hoje, e CPF com nascimento permitiria tomar a conta de outra pessoa |
 | 14 | **Nome social e identidade de gênero** | spec própria, no comprovante, nas listas e no resultado | Fazer, depois de a equipe acadêmica dizer o que precisa. Atravessa todas as publicações |
 | 15 | **Assistente na release** | (A) sempre com a biblioteca; (B) por variável; (C) edição à mão | **(A)**, a menor mudança, **se** o piloto for rodar em servidor. Se não, nada |
+| 16 | **Nome com letra fora do alfabeto da fonte** (`ẽ`, `ĩ`, `ũ`, `ỹ`, de nomes guaranis; `ł`, `ş`) sai com `?` no comprovante e nos documentos | (a) ampliar a fonte, em spec própria; (b) trocar pela letra mais próxima; (c) deixar | **(a)**, sem urgência. É o nome da pessoa em documento oficial, e o Ifes tem cota para indígenas. Pede congelar o compositor atual, porque o comprovante se recompõe a cada leitura |
 
 ## Bloco 3 — Dependem de fora
 

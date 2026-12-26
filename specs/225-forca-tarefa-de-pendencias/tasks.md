@@ -9,7 +9,7 @@ Um só lugar: frente, situação, decisões tomadas por delegação e verificaç
 | C — Cronograma | 1 | integrada; 7.793 testes da frente, e a jornada a 1440 e 375 px |
 | D — Retificação | 1 | em execução |
 | E — Convocação | 1 | em execução |
-| F — Portal | 1 | em execução |
+| F — Portal | 1 | integrada; 12.875 testes da frente e cinco cenários no navegador a 375 e 1280 px |
 | G — Telas da gestão | 1 | em execução |
 | H — `179`, aviso ao avaliador | 2, depois da E | à espera |
 | I — `123`, UX da Retificação | 2, depois da D | à espera |
@@ -20,5 +20,9 @@ Um só lugar: frente, situação, decisões tomadas por delegação e verificaç
 
 - **C**: a ordenação diz o resultado em texto visível, e não só ao leitor de tela.
 - **C**: as sugestões de tipo do Evento são uma lista fixa em grafia de Edital; os modelos guardam códigos, que não servem de sugestão.
+- **F**: a Etapa restrita e eliminatória continua como passo do candidato, mesmo sem ato que a leia: o Edital publicou o efeito da ausência.
+- **F**: o período de recurso também aguarda, porque é o resultado preliminar que o abre.
+- **F**: expirada a validade, o suplente deixa de ler promessa de chamada, que o GPS já recusa.
+- **F**: a FR-12755 já se cumpria: a fonte embutida só tem as letras do cp1252, e nenhuma delas vira interrogação. O que falta é ampliar a fonte, e foi para as decisões.
 
 ## Verificação
