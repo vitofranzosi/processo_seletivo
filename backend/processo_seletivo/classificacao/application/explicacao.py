@@ -28,6 +28,7 @@ from processo_seletivo.coincidencias.models import EfeitoDaInscricao
 from processo_seletivo.editais.domain import alcance as alcance_da_etapa
 from processo_seletivo.editais.domain import grupos as grupos_de_prioridade
 from processo_seletivo.inscricoes.models import Inscricao
+from processo_seletivo.resultados.application.prontidao import perfis_que_cortam
 from processo_seletivo.resultados.application.selectors import conteudos_das_versoes
 from processo_seletivo.resultados.models import ResultadoEtapa
 from processo_seletivo.shared.api.problems import DomainError
@@ -37,8 +38,8 @@ ORIGEM_SORTEIO = "SORTEIO"
 SEM_EFEITO = "Sem efeito, por decisão registrada na análise de CPF coincidente"
 #: O que se diz quando nenhum registro explica a ausência. Inventar um motivo seria pior.
 NAO_CONSIDERADA = "Fora do cálculo, sem motivo registrado que esta página saiba ler"
-#: O que a faixa fez com quem ela não levou: considerou e deixou de fora, ou nem considerou.
-FORA, SEM_ITEM = "fora", "sem_item"
+#: Por que a faixa não levou alguém: considerou e deixou de fora, nem considerou, ou ainda não saiu.
+FORA, SEM_ITEM, ESPERA = "fora", "sem_item", "espera"
 
 
 def da_proposta(proposta):
@@ -190,7 +191,7 @@ def quem_nao_chegou(*, edital, conteudo, perfil_id, marco, lista_id, participant
     )
     ate_o_marco = {str(item["id"]): item for item in etapas if (item.get("order") or 0) <= ultima}
     resultados = _resultados(fora, em)
-    faixas = _fora_da_faixa(edital, perfil_id, fora, ate_o_marco, resultados, em)
+    faixas = _fora_da_faixa(edital, perfil_id, fora, ate_o_marco, resultados, em, conteudo=conteudo)
     alcances = {
         identidade: alcance_da_etapa.modalidades_alcancadas(conteudo, etapa)
         for identidade, etapa in ate_o_marco.items()
@@ -246,15 +247,16 @@ def _resultados(inscricoes, em):
     return saida
 
 
-def _fora_da_faixa(edital, perfil_id, inscricoes, etapas, resultados, em):
-    """`{inscrição: {Etapa governada: FORA ou SEM_ITEM}}` de quem a faixa deixou de fora.
+def _fora_da_faixa(edital, perfil_id, inscricoes, etapas, resultados, em, *, conteudo):
+    """`{inscrição: {Etapa governada: FORA, SEM_ITEM ou ESPERA}}` de quem a faixa não levou.
 
     A pergunta é a da participação (`resultados.application.prontidao._dentro_da_faixa`): havendo
     faixa vigente da lista da pessoa, ou da ampla, ela segue se alguma a alcançou. E **a faixa da
     reserva deixa de contar para quem uma Etapa anterior retirou da reserva** (164, FR-7013).
 
     `SEM_ITEM` é quem a faixa nem considerou, por não estar na ordem que ela leu: tipicamente, quem
-    voltou por recurso depois de ela ser definida.
+    voltou por recurso depois de ela ser definida. `ESPERA` é quem depende de uma faixa que o
+    Edital manda definir e ainda não saiu para a lista dela (014, FR-214, emendada).
     """
     cortes = Corte.objects.filter(
         edital=edital, perfil_id=perfil_id, etapa_governada_id__in=list(etapas)
@@ -274,7 +276,10 @@ def _fora_da_faixa(edital, perfil_id, inscricoes, etapas, resultados, em):
         corte: (str(governada), lista)
         for corte, governada, lista in cortes.values_list("id", "etapa_governada_id", "lista_id")
     }
-    if not vigentes:
+    cortam = {
+        etapa for etapa in etapas if str(perfil_id) in perfis_que_cortam(edital, etapa, conteudo)
+    }
+    if not vigentes and not cortam:
         return {}
     progrediu, considerada = set(), set()
     for inscricao, corte, consequencia in ItemDoCorte.objects.filter(
@@ -288,9 +293,11 @@ def _fora_da_faixa(edital, perfil_id, inscricoes, etapas, resultados, em):
     saida = {}
     for identidade, inscricao in inscricoes.items():
         modalidade = inscricao["modality_id"]
-        for governada in {governada for governada, _ in das_faixas}:
+        for governada in cortam | {governada for governada, _ in das_faixas}:
             listas = {None, modalidade}
             if not any((governada, lista) in das_faixas for lista in listas):
+                if governada in cortam:
+                    saida.setdefault(identidade, {})[governada] = ESPERA
                 continue
             if _retirada_antes(etapas, resultados.get(identidade) or {}, governada):
                 listas = {None}
@@ -368,6 +375,8 @@ def _motivo(etapas, alcancada_por, resultados, faixas, lista_id, *, sem_efeito=F
                 f"A faixa que leva à Etapa {nome} foi definida sem esta inscrição, que não estava "
                 "na ordem naquele momento"
             )
+        if faixas.get(identidade) == ESPERA:
+            return ordem, f"À espera da faixa que leva à Etapa {nome}, ainda não definida"
         if identidade in alcancada_por and identidade not in resultados:
             return ordem, f"Sem resultado na Etapa {nome}"
     return depois_de_todas, NAO_CONSIDERADA

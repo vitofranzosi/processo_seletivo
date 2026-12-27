@@ -37,7 +37,7 @@ Caminhos relativos a `backend/tests/`. Abreviações:
 | FR-13042 | T009 | `tela::test_o_ato_antigo_se_explica_com_a_regra_e_a_nota_de_entao` |
 | FR-13043 | T008 | `tela::test_a_explicacao_do_ato_tambem_nao_a_expoe_e_o_registro_continua_inteiro`, `interface/test_legibilidade_da_classificacao.py` |
 | FR-13044 | T010 | `tela::test_o_ato_do_sorteio_diz_de_onde_a_ordem_veio` |
-| FR-13050 | T005, T017 | `tela::test_a_classificacao_intermediaria_e_a_final_se_explicam_cada_uma_pela_sua_etapa`, `tela::test_quem_a_faixa_nao_alcancou_nao_aparece_como_eliminado`, `fora::test_a_faixa_da_reserva_deixa_de_contar_para_quem_saiu_dela`, `fora::test_quem_a_faixa_nem_considerou_nao_aparece_como_pendente`, `fora::test_quem_ficou_sem_efeito_nao_aparece_como_pendente` |
+| FR-13050 | T005, T017 | `tela::test_a_classificacao_intermediaria_e_a_final_se_explicam_cada_uma_pela_sua_etapa`, `tela::test_quem_a_faixa_nao_alcancou_nao_aparece_como_eliminado`, `fora::test_a_faixa_da_reserva_deixa_de_contar_para_quem_saiu_dela`, `fora::test_quem_a_faixa_nem_considerou_nao_aparece_como_pendente`, `fora::test_enquanto_a_faixa_nao_sai_a_pessoa_espera_por_ela`, `fora::test_quem_ficou_sem_efeito_nao_aparece_como_pendente` |
 | FR-13051 | T010, T017 | `tela::test_o_motivo_de_quem_nao_chegou_e_o_da_data_do_ato`, `fora::test_o_motivo_do_cpf_e_o_da_decisao_que_valia_na_data` |
 | FR-13060 | T011 | `perf::test_mil_posicoes_explicadas_no_mesmo_teto_e_com_as_mesmas_consultas` |
 | FR-13061 | T004 | `tela::test_o_resultado_publico_nao_ganha_o_porque`; nenhuma migration no diff |

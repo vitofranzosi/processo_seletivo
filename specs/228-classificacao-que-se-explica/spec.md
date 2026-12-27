@@ -105,6 +105,7 @@ peso de então.
 - **EC-13** Ato de sorteio: sem nota nem desempate, a página diz de onde veio a ordem. Nenhuma ordem se antecipa.
 - **EC-14** Cotista alcançada só pela faixa da reserva e depois retirada dela: a faixa da reserva deixa de contar (164, FR-7013).
 - **EC-15** Quem voltou por recurso depois da faixa definida: a página diz que a faixa foi definida sem a inscrição.
+- **EC-16** A faixa que o Edital manda definir e ainda não saiu: a página diz que a pessoa espera por ela (014, FR-214, emendada).
 
 ## Requirements
 

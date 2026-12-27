@@ -194,7 +194,13 @@ def test_quem_a_faixa_nem_considerou_nao_aparece_como_pendente(
     [tardia] = inscrever(edital, 1, primeiro=699)
 
     faixas = explicacao._fora_da_faixa(
-        edital, PROFILE_ID, {tardia.id: {"modality_id": None}}, etapas, {}, None
+        edital,
+        PROFILE_ID,
+        {tardia.id: {"modality_id": None}},
+        etapas,
+        {},
+        None,
+        conteudo=_conteudo(edital),
     )
 
     assert faixas == {tardia.id: {ENTREVISTA: explicacao.SEM_ITEM}}
@@ -211,6 +217,35 @@ def test_quem_a_faixa_nem_considerou_nao_aparece_como_pendente(
     assert pendente.startswith("Sem resultado na Etapa") and "Entrevista" not in pendente
 
 
+def test_enquanto_a_faixa_nao_sai_a_pessoa_espera_por_ela(
+    gestor, api_client, manager_headers, process_payload
+):
+    """014, FR-214, emendada: o Perfil que corta não entra na Etapa antes do corte."""
+    edital, pontuada, inscricoes = montar_cenario_do_corte(
+        gestor, api_client, manager_headers, process_payload
+    )
+    conteudo = _conteudo(edital)
+    # A classificação seguinte lê a Entrevista, e ninguém foi chamado para ela ainda.
+    lido = explicacao.quem_nao_chegou(
+        edital=edital,
+        conteudo={
+            **conteudo,
+            "stages": [e for e in conteudo["stages"] if e["id"] in (pontuada["id"], ENTREVISTA)],
+        },
+        perfil_id=PROFILE_ID,
+        marco={"stages": [ENTREVISTA]},
+        lista_id=None,
+        participantes=set(),
+    )
+
+    motivos = {pessoa["id"]: motivo for motivo, pessoas in lido for pessoa in pessoas}
+    assert motivos[inscricoes[0].id] == (
+        "À espera da faixa que leva à Etapa Entrevista, ainda não definida"
+    )
+    # A última do cenário não tem nota na Etapa que a faixa lê: é isso que falta antes.
+    assert motivos[inscricoes[-1].id] == f"Sem resultado na Etapa {pontuada['name']}"
+
+
 def test_a_faixa_de_outro_perfil_nao_alcanca_ninguem_daqui(
     gestor, api_client, manager_headers, process_payload
 ):
@@ -222,7 +257,13 @@ def test_a_faixa_de_outro_perfil_nao_alcanca_ninguem_daqui(
 
     assert (
         explicacao._fora_da_faixa(
-            edital, uuid.uuid4(), {inscricoes[0].id: {"modality_id": None}}, etapas, {}, None
+            edital,
+            uuid.uuid4(),
+            {inscricoes[0].id: {"modality_id": None}},
+            etapas,
+            {},
+            None,
+            conteudo=_conteudo(edital),
         )
         == {}
     )

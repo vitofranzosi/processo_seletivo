@@ -133,8 +133,11 @@ A 375 px, a lista, o ato e o gesto não rolam na horizontal.
 | Interface e autorização inteiras, depois da correção | 10.547 passaram, 1 pulado, sem falha |
 | `ruff check` e `ruff format --check` | limpos |
 
-A suíte inteira **não** foi repetida depois da correção, que mexeu em três templates, na folha nova, num comentário de `views.py`, no
-README e na lista de um teste.
+**Depois veio a revisão do código**, que achou oito defeitos, todos corrigidos com teste: a numeração dos critérios, a pendência em
+Etapa de decisão, a Etapa que não alcança a pessoa, a faixa definida com o corte desatualizado, o CPF coincidente (dois), a cotista
+que saiu da reserva e quem voltou por recurso depois da faixa. Entraram também a chave da explicação e a integração do PR 748, que
+trouxe mais um motivo: quem espera uma faixa ainda não definida. Sobre esse resultado, rodaram os testes das áreas tocadas; a suíte
+inteira dele é a do CI do PR.
 
 - **O motivo está certo?** O teste não pergunta ao motor: refaz a comparação à mão, em 24 populações sorteadas de 120 pessoas.
 - **Aguenta a lista grande?** Mil posições explicadas em 0,2 s, com 36 consultas, as mesmas da lista pequena. A página tem 1,5 MB.
