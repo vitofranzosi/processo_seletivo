@@ -9635,6 +9635,22 @@ def _caminho_da_recusa_do_corte(codigo, *, edital, ator, para_a_ordenacao):
     return None, CONDUCAO_DA_RETIFICACAO
 
 
+def _corte_governa_etapa(edital, marco_id, proposta):
+    """Se o corte leva a uma Etapa, ou se define quem pode ser convocado (152, FR-5827).
+
+    Da regra que a proposta já leu; sem proposta, porque o cálculo recusou, do marco publicado.
+    """
+    from processo_seletivo.classificacao.domain.faixa import etapa_governada
+    from processo_seletivo.interface import conducao_do_marco
+
+    if proposta:
+        regra = proposta["regra"]
+    else:
+        _, _, marco = conducao_do_marco.marco_publicado(edital, marco_id)
+        regra = (marco or {}).get("cutRule")
+    return etapa_governada(regra) is not None
+
+
 @require_http_methods(["GET"])
 def corte(request, edital_id, marco_id):
     """Calcula a faixa para conferência, sem constituir ato algum (014, FR-190).
@@ -9714,6 +9730,7 @@ def corte(request, edital_id, marco_id):
                 "espera_do_corte": espera,
                 "reingressos": reingressos,
                 "recusa": recusa,
+                "governa_etapa": _corte_governa_etapa(edital, marco_id, proposta),
                 "geracao": geracao,
                 "corte_obsoleto": estado["obsoleto"],
                 "causas_do_corte": estado["causas"],
@@ -14059,6 +14076,7 @@ def _pagina_da_conferencia_do_corte(
                 "destino": destino,
                 "recusa": recusa,
                 "proposta": proposta,
+                "governa_etapa": _corte_governa_etapa(edital, marco_id, proposta),
                 "progridem": [item for item in itens if item["consequencia"] == "PROGREDIU"],
                 "ficam_fora": [item for item in itens if item["consequencia"] != "PROGREDIU"],
                 "geracao": geracao,

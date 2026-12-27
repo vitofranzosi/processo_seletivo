@@ -121,7 +121,8 @@ a melhor: quem é 2º continua 2º.
 
 A pontuação é **rotulada**, e não seguida do substantivo: ela chega como texto já formatado
 (`22,00`), e `pluralize` sobre texto não conta. E `is not None` em vez da verdade do valor: zero é
-nota, e esconder o zero faria parecer que ela não foi apurada.
+nota, e esconder o zero faria parecer que ela não foi apurada. **O texto vazio é a ordem sorteada**,
+que não tem nota nenhuma: "2º lugar · pontuação —" anunciava uma nota que faltaria.
 
 Não havendo publicação vigente alguma, **nada aparece** — o topo diz "Inscrição enviada" (FR-056).
 
@@ -134,7 +135,7 @@ As duas coisas são possíveis porque as projeções são duas (FR-017, FR-059).
   <h3 id="lista-{{ forloop.counter }}">{{ cartao.lista }} — {{ cartao.marco }}</h3>
   <p class="meta">{{ cartao.natureza_rotulo|default:cartao.publicacao.get_natureza_display }} · publicado em {{ cartao.publicacao.publicado_em|date:"d/m/Y" }}</p>
   {% if cartao.classificada %}
-  <p class="posicao"><strong>{{ cartao.posicao }}º lugar</strong>{% if cartao.compartilhada %} — posição compartilhada{% endif %}{% if cartao.pontuacao is not None %} · pontuação {{ cartao.pontuacao|pontuacao }}{% endif %}</p>
+  <p class="posicao"><strong>{{ cartao.posicao }}º lugar</strong>{% if cartao.compartilhada %} — posição compartilhada{% endif %}{% if cartao.pontuacao is not None and cartao.pontuacao != "" %} · pontuação {{ cartao.pontuacao|pontuacao }}{% endif %}</p>
   {% else %}
   <p class="posicao"><strong>Sem posição nesta lista</strong></p>
   {% if cartao.motivo %}<p class="meta">{{ cartao.motivo }}</p>{% endif %}

@@ -443,7 +443,9 @@ para vaga inicial e encontrá-lo.
   motivo digitado e que a geração vigente continua legível.
 - **FR-5827**: A conferência do corte MUST dizer o que acontece depois: quem progride segue para a
   Etapa seguinte que o marco declara, quem fica fora continua registrado no ato, e corrigir é suceder
-  com motivo.
+  com motivo. **Emendado em 27/12/2026:** no marco que não governa Etapa, como o do certame só de
+  sorteio, quem progride pode ser convocado, e a tela do corte e a conferência dizem isso no lugar da
+  Etapa seguinte.
 - **FR-5828**: Os avisos que a tela do corte dá antes do botão — a recomendação de aguardar e o
   reingresso pendente por recurso — MUST se repetir na conferência, com o mesmo texto.
 - **FR-5829**: A faixa seguinte MUST passar pela mesma conferência, mostrando a quantidade pedida, as

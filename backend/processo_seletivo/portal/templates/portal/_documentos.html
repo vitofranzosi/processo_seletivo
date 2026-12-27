@@ -150,6 +150,14 @@ exige.
     {% endfor %}
   </ul>
   {% else %}
-  <p class="ajuda">Este Edital não exige documentos para esta vaga.</p>
+  {% comment %}
+  **O que não se pede agora, e o que se pedirá depois.** "Este Edital não exige documentos" era falso
+  no Edital que os pede só na convocação, como a chamada por sorteio: a pessoa fechava a inscrição
+  sem saber que teria de reuni-los (simulação do TMD, 27/12/2026).
+  {% endcomment %}
+  <p class="ajuda">Nenhum documento é pedido na inscrição para esta vaga.</p>
+  {% if documentos.pede_na_convocacao %}
+  <p class="ajuda">Se houver convocação, será preciso apresentar documentos. <a href="{% url 'portal:selecao' inscricao.edital_id %}#vaga-{{ inscricao.profile_id }}">Ver quais são, na página da seleção</a>.</p>
+  {% endif %}
   {% endif %}
 </section>

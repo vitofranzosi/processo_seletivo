@@ -20,8 +20,8 @@ Sua inscrição foi enviada.
     Código de verificação: {{ verificacao }}
 
 Perfil de vaga: {{ perfil }}
-Concorrência: {{ modalidade }}
-Enviada em {{ quando }}
+{% if modalidade %}Concorrência: {{ modalidade }}
+{% endif %}Enviada em {{ quando }}
 
 Documentos enviados:
 {% for documento in documentos %}    - {{ documento.requisito }}: {{ documento.arquivo }}
