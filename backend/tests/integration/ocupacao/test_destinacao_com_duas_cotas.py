@@ -195,6 +195,38 @@ def test_a_chamada_de_antes_na_outra_cota_nao_impede_desfazer(montar, gestor):
     assert previa_de_desfazer(certame)["recusa"] is None
 
 
+def test_a_conferencia_avisa_de_quem_ja_aceitou_por_outra_cota(montar, gestor, client, settings):
+    """O 2º aceitou pela PcD, e com a vaga da PPI passa também a titular da ampla: a vaga recebida
+    pode aparecer ocupada por ele. É aviso; em que lista ele fica, a instituição decide."""
+    from django.urls import reverse
+
+    from processo_seletivo.convocacao.domain import nomes as nomes_da_convocacao
+    from tests.integration.convocacao.test_suplencia import chamar, responder
+    from tests.interface.conftest import identificar
+
+    settings.INTERFACE_SELETOR_IDENTIDADE = True
+    certame = montar("duas-g")
+
+    def conferencia():
+        identificar(client, "carlos", ["gestor"])
+        return client.post(
+            reverse("interface:destinar-vaga", args=[certame["edital"].id, MARCO]),
+            {"lista": LISTA_PPI, "chave": "duas-g-conferir"},
+        ).content.decode()
+
+    assert "já aceitou vaga por outra lista" not in conferencia()
+    (segundo,) = ocupando(certame, LISTA_PCD)
+    chamada = chamar(
+        certame, gestor, segundo, lista_id=LISTA_PCD, chave="duas-g-chamar", especie=None
+    )["id"]
+    responder(certame, gestor, chamada, nomes_da_convocacao.ACEITE, "duas-g-aceite")
+
+    pagina = conferencia()
+
+    assert "1 pessoa que já aceitou vaga por outra lista também contará como titular" in pagina
+    assert "Destinar 1 vaga à ampla concorrência" in pagina, "o ato continua"
+
+
 # --- A janela, o saldo e o quadro (segunda revisão, 26/12/2026) ----------------------------------
 
 

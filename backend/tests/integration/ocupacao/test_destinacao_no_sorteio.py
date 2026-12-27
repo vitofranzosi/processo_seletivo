@@ -298,7 +298,7 @@ def test_a_relacao_da_ampla_com_quem_declarou_a_lista_nao_comprova_a_ausencia():
 
 
 def test_o_centro_leva_a_destinacao_da_lista_em_que_ninguem_concorreu(
-    gestor, api_client, manager_headers, process_payload, client, settings
+    gestor, api_client, manager_headers, process_payload, client, settings, monkeypatch
 ):
     """FR-6301: sem apuração, o Centro dizia "não se aplica", e a vaga ficava parada sem aviso."""
     from django.urls import reverse
@@ -322,6 +322,12 @@ def test_o_centro_leva_a_destinacao_da_lista_em_que_ninguem_concorreu(
 
     previa = previa_da_destinacao(**_recorte(edital), fatos_externos=Composicao())
     _destinar(edital, previa["assinatura"], "sorteio-155-centro-destinar")
+    assert "Destinar à ampla concorrência" not in client.get(centro).content.decode()
+    # Nem impedida: um recurso no marco não tem mais vaga a segurar.
+    do_marco = Composicao._marco
+    monkeypatch.setattr(
+        Composicao, "_marco", lambda self, *a: {**do_marco(self, *a), "recursos": 1}
+    )
     assert "Destinar à ampla concorrência" not in client.get(centro).content.decode()
 
 
@@ -425,16 +431,16 @@ def eliminados(gestor, api_client, manager_headers, process_payload):
     return montar
 
 
-def publicar_a_analise(edital, etapa, recurso_ate):
-    """A publicação preliminar que abre o prazo contra a eliminação."""
+def publicar_a_analise(edital, etapa, recurso_ate, inscricao):
+    """A publicação preliminar que abre o prazo contra a eliminação, com a inscrição nela."""
     from uuid import uuid4
 
     from django.utils import timezone
 
-    from processo_seletivo.divulgacao.models import PublicacaoDasInscricoes
+    from processo_seletivo.divulgacao.models import InscricaoNaPublicacao, PublicacaoDasInscricoes
     from processo_seletivo.publicacoes.application.selectors import effective_version
 
-    PublicacaoDasInscricoes.objects.create(
+    publicacao = PublicacaoDasInscricoes.objects.create(
         edital=edital,
         natureza="PRELIMINAR",
         etapa_id=etapa,
@@ -453,6 +459,13 @@ def publicar_a_analise(edital, etapa, recurso_ate):
         signatario_nome="Diretora",
         signatario_cargo="Diretora-Geral",
     )
+    InscricaoNaPublicacao.objects.create(
+        publicacao=publicacao,
+        inscricao=inscricao,
+        situacao="INDEFERIDA",
+        resultado=inscricao.resultados.get(etapa_id=etapa),
+    )
+    return publicacao
 
 
 def test_eliminados_todos_antes_do_sorteio_a_vaga_se_destina(eliminados, client, settings):
@@ -466,8 +479,8 @@ def test_eliminados_todos_antes_do_sorteio_a_vaga_se_destina(eliminados, client,
     from tests.interface.conftest import identificar
 
     settings.INTERFACE_SELETOR_IDENTIDADE = True
-    edital, _, etapa = eliminados("sorteio-155-eliminados")
-    publicar_a_analise(edital, etapa, timezone.now() - timedelta(days=1))
+    edital, inscricoes, etapa = eliminados("sorteio-155-eliminados")
+    publicar_a_analise(edital, etapa, timezone.now() - timedelta(days=1), inscricoes[0])
 
     previa = previa_da_destinacao(**_recorte(edital), fatos_externos=Composicao())
     assert previa["recusa"] is None and previa["quantidade"] == 1
@@ -487,8 +500,10 @@ def test_retirada_da_reserva_a_vaga_se_destina_do_mesmo_jeito(eliminados):
 
     from django.utils import timezone
 
-    edital, _, etapa = eliminados("sorteio-155-retirada", consequencia="RETIRADA_DA_RESERVA")
-    publicar_a_analise(edital, etapa, timezone.now() - timedelta(days=1))
+    edital, inscricoes, etapa = eliminados(
+        "sorteio-155-retirada", consequencia="RETIRADA_DA_RESERVA"
+    )
+    publicar_a_analise(edital, etapa, timezone.now() - timedelta(days=1), inscricoes[0])
 
     assert previa_da_destinacao(**_recorte(edital), fatos_externos=Composicao())["recusa"] is None
 
@@ -503,8 +518,8 @@ def test_com_o_prazo_da_eliminacao_aberto_a_vaga_espera(eliminados, client, sett
     from tests.interface.conftest import identificar
 
     settings.INTERFACE_SELETOR_IDENTIDADE = True
-    edital, _, etapa = eliminados("sorteio-155-prazo")
-    publicar_a_analise(edital, etapa, timezone.now() + timedelta(days=2))
+    edital, inscricoes, etapa = eliminados("sorteio-155-prazo")
+    publicar_a_analise(edital, etapa, timezone.now() + timedelta(days=2), inscricoes[0])
 
     recusa = previa_da_destinacao(**_recorte(edital), fatos_externos=Composicao())["recusa"]
     assert recusa[0] == nomes.DESTINACAO_IMPEDIDA

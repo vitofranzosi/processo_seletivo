@@ -292,7 +292,10 @@ class TestV2Inabilitacao:
         )
 
     def test_o_inabilitado_sem_recurso_nem_prazo_nao_ocupa(self, certame, gestor):
-        """V-2: inabilitação é eliminação (155, D-007); sem prazo nem recurso, a lista esgota."""
+        """V-2: inabilitação é eliminação (155, D-007); sem prazo nem recurso, a lista esgota.
+
+        A Etapa daqui é de nota e não tem publicação própria: nenhum ato diria a eliminação, e
+        esperá-lo não teria fim. A que tem, espera (`test_destinacao_e_a_publicacao.py`)."""
         cotista = certame["cotista_ppi"]
         emitir_cortes(certame, gestor)
         eliminar(certame, [cotista])

@@ -173,10 +173,12 @@ def leitura_da_vaga(*, edital, perfil_id, marco_id, lista_id, fatos_externos=Non
     )
     # **Os inabilitados só saem da conta com o prazo e os recursos da eliminação fechados** (155,
     # D-007): enquanto o recurso pode devolvê-los à lista, a vaga não é "sem quem a ocupe", e o
-    # impedimento diz até quando.
+    # impedimento diz até quando. O prazo que ainda não começou é o mesmo caso.
     inabilitados = (
         set()
-        if externos.get("prazo_da_eliminacao_ate") or externos.get("recursos_da_eliminacao")
+        if externos.get("eliminacao_nao_publicada")
+        or externos.get("prazo_da_eliminacao_ate")
+        or externos.get("recursos_da_eliminacao")
         else fatos["eliminados"]
     )
     restantes = conta.quem_ainda_pode_ocupar(
@@ -188,7 +190,10 @@ def leitura_da_vaga(*, edital, perfil_id, marco_id, lista_id, fatos_externos=Non
         ocupantes=fatos["ocupantes"],
     )
     chamados = {conta.chave(i) for i in externos.get("chamados") or ()}
-    sem_confirmacao = fatos["semConfirmacaoNaAmpla"]
+    # **A eliminada não confirma nada na ampla** (revisão de 27/12/2026): a conta da ampla continua
+    # a tê-la como titular (R-002 da `095`), e a vaga da reserva esperava para sempre um aceite que
+    # não vem.
+    sem_confirmacao = fatos["semConfirmacaoNaAmpla"] - inabilitados
     # O eliminado com recurso possível é pendente, e não livre: a vaga não é dele agora, e o caminho
     # não é chamá-lo — é esperar o prazo ou a decisão que o impedimento nomeia (US3.5).
     em_recurso = fatos["eliminados"] - inabilitados
@@ -509,6 +514,9 @@ def previa_da_destinacao(*, edital, perfil_id, marco_id, lista_id, fatos_externo
         "ampla": ampla,
         "efetivasAntes": _efetivas(leitura),
         "amplaDepois": (ampla.efetivas + quantidade) if ampla is not None else None,
+        "aceitosNoutraLista": _aceitos_que_viram_titulares(
+            edital, perfil_id, marco_id, leitura["versao"], quantidade
+        ),
         "origemDepois": (
             leitura["apuracao"].efetivas - quantidade
             if leitura["apuracao"] is not None
@@ -530,6 +538,38 @@ def previa_da_destinacao(*, edital, perfil_id, marco_id, lista_id, fatos_externo
             }
         ),
     }
+
+
+def _aceitos_que_viram_titulares(edital, perfil_id, marco_id, versao, quantidade):
+    """Quantas pessoas com aceite por outra lista a vaga recebida põe entre as titulares da ampla.
+
+    **Só aviso** (limite conhecido da `223`): em que lista a pessoa fica é decisão da instituição, e
+    até ela a vaga pode aparecer ocupada por quem já tem a sua
+    (`doc/achado-aceite-noutra-cota-e-a-vaga-destinada.md`).
+    """
+    if not quantidade:
+        return 0
+    from processo_seletivo.ocupacao.models import EfeitoDeOcupacao
+
+    aceitos = conta.incluidos_por_efeito(
+        efeitos_de_ocupacao.efeitos_lidos_por(
+            list(
+                EfeitoDeOcupacao.objects.filter(
+                    edital=edital, perfil_id=perfil_id, marco_id=marco_id, lista_id__isnull=False
+                ).order_by("registrado_em", "id")
+            )
+        )
+    )
+    if not aceitos:
+        return 0
+    recorte = {"edital": edital, "perfil_id": perfil_id, "marco_id": marco_id, "versao": versao}
+    try:
+        depois = selectors.ocupantes_da_ampla(**recorte, acrescidas_a_mais=quantidade)
+        antes = selectors.ocupantes_da_ampla(**recorte)
+    except calculo.EmpateNaFronteiraDoAlvo:
+        # Sem o desempate julgado não se sabe quem seria titular, e a apuração dela já recusa.
+        return 0
+    return len({conta.chave(i) for i in depois - antes} & aceitos)
 
 
 def _recusa(leitura):
@@ -1116,7 +1156,10 @@ def previa_do_desfazimento_da_destinacao(*, edital, movimento_id, chamadas_depen
             "recebida: desfaça antes essa declaração, com motivo, e então a destinação.",
         )
     elif dependentes:
-        recusa = (nomes.DESTINACAO_COM_CHAMADA_DEPENDENTE, _frase_dos_dependentes(dependentes))
+        recusa = (
+            nomes.DESTINACAO_COM_CHAMADA_DEPENDENTE,
+            f"{_frase_dos_dependentes(dependentes)} {SAIDA_PELO_QUADRO}",
+        )
     return {
         "movimento": movimento,
         "versao": effective_version(edital_id=edital.id, at=at),
@@ -1471,6 +1514,12 @@ def _frase_dos_dependentes(dependentes):
     )
 
 
+#: A saída que existe quando a destinação não se desfaz mais.
+SAIDA_PELO_QUADRO = (
+    "Se a lista precisa da vaga de volta assim mesmo, corrija o quadro de vagas por Retificação."
+)
+
+
 def _pessoas(quantas):
     return f"{quantas} pessoa" if quantas == 1 else f"{quantas} pessoas"
 
@@ -1563,6 +1612,37 @@ def cedidas_pelo_ato(movimentos):
     return cedidas
 
 
+def efetivas_de_hoje(*, edital, perfil_id, marco_id, lista_id, versao=None, movimentos=None):
+    """`(publicadas, efetivas)` do recorte agora: o quadro em vigor, os movimentos e os acréscimos.
+
+    A apuração vigente pode não ter lido o último movimento, e quem pergunta aqui decide sobre ele.
+    """
+    from processo_seletivo.classificacao.application.corte import linha_do_quadro
+    from processo_seletivo.ocupacao.domain import acrescimo as conta_do_acrescimo
+
+    recorte = {"edital": edital, "perfil_id": perfil_id, "marco_id": marco_id, "lista_id": lista_id}
+    versao = versao or effective_version(edital_id=edital.id)
+    if movimentos is None:
+        movimentos = selectors._movimentos_que_alcancam(
+            edital=edital, perfil=perfil_id, marco=marco_id, lista=lista_id
+        )
+    publicadas = (
+        selectors._quantidade(
+            linha_do_quadro(versao.content, perfil_id=perfil_id, lista_id=lista_id)
+        )
+        or 0
+    )
+    saldo = sum(
+        m.quantidade if calculo.mesma_lista(m.destino_lista_id, lista_id) else -m.quantidade
+        for m in movimentos
+        if selectors.alcanca(m, lista_id)
+    )
+    acrescidas = conta_do_acrescimo.saldo(
+        (a.especie, a.quantidade) for a in selectors.acrescimos_do_recorte(**recorte)
+    )
+    return publicadas, publicadas + saldo + acrescidas
+
+
 def recusar_cota_alem_das_vagas(*, edital, perfil_id, marco_id, lista_id, versao, movimentos):
     """A cota que destinou vaga e hoje tem mais gente do que lhe sobrou não se apura (155).
 
@@ -1578,9 +1658,6 @@ def recusar_cota_alem_das_vagas(*, edital, perfil_id, marco_id, lista_id, versao
 
     A Retificação continua livre nos dois casos.
     """
-    from processo_seletivo.classificacao.application.corte import linha_do_quadro
-    from processo_seletivo.ocupacao.domain import acrescimo as conta_do_acrescimo
-
     for cota, cedidas in cedidas_pelo_ato(movimentos).items():
         recorte = {
             "edital": edital,
@@ -1588,19 +1665,7 @@ def recusar_cota_alem_das_vagas(*, edital, perfil_id, marco_id, lista_id, versao
             "marco_id": marco_id,
             "lista_id": cota,
         }
-        publicadas = (
-            selectors._quantidade(
-                linha_do_quadro(versao.content, perfil_id=perfil_id, lista_id=cota)
-            )
-            or 0
-        )
-        efetivas = (
-            publicadas
-            - _destinadas([m for m in movimentos if selectors.alcanca(m, cota)], cota)
-            + conta_do_acrescimo.saldo(
-                (a.especie, a.quantidade) for a in selectors.acrescimos_do_recorte(**recorte)
-            )
-        )
+        publicadas, efetivas = efetivas_de_hoje(**recorte, versao=versao, movimentos=movimentos)
         vigente = selectors.apuracao_vigente(**recorte)
         encolheu = vigente is not None and publicadas < vigente.publicadas
         if efetivas >= 0:
@@ -1622,17 +1687,9 @@ def recusar_cota_alem_das_vagas(*, edital, perfil_id, marco_id, lista_id, versao
             )
         raise DomainError(
             nomes.VOLTA_SEM_VAGA_NA_COTA,
-            f"Esta lista tem {_pessoas(len(ocupantes))} para {_vagas(efetivas)}: alguém voltou a "
-            "ela depois de a vaga ser destinada à ampla concorrência. Desfaça a destinação, com "
-            "motivo, antes de apurar esta lista de novo; se ela não se desfaz por haver pessoa "
-            "chamada para a vaga, quem fica com ela é decisão administrativa. As outras listas "
-            "seguem.",
+            conta.frase_da_volta_sem_vaga(len(ocupantes), efetivas, "apurar esta lista de novo"),
             409,
         )
-
-
-def _vagas(quantas):
-    return f"{quantas} vaga" if quantas == 1 else f"{quantas} vagas"
 
 
 def cotas_que_a_vaga_abriu(*, edital, movimento_id):
@@ -1744,6 +1801,7 @@ __all__ = [
     "desfazer_destinacao",
     "desfazer_nao_preenchida",
     "destinacoes_de_pe",
+    "efetivas_de_hoje",
     "destinar_vaga",
     "frase_publicada",
     "leitura_da_vaga",

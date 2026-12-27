@@ -159,8 +159,8 @@ def impedimentos(fatos):
     - `recursos_pendentes`: quantos recursos sobre o marco estão sem decisão;
     - `prazo_da_eliminacao_ate` e `recursos_da_eliminacao`: o mesmo, sobre a eliminação de alguém da
       ordem da reserva na Etapa que o corte governa — só pesam quando há eliminado nela;
-    - `eliminacao_nao_publicada`: na lista de sorteio que a habilitação esvaziou, se nenhuma
-      publicação abriu ainda o prazo contra a eliminação;
+    - `eliminacao_nao_publicada`: se alguém foi eliminado, e nenhuma publicação lhe disse isso
+      ainda, tendo como dizer;
     - `esperam_a_verificacao`: quantas pessoas da reserva a verificação dela ainda retém;
     - `chamadas_em_curso`: as pessoas da reserva chamadas para a vaga e ainda sem desfecho, como
       `[{"rotulo", "ate", "prazo"}]`, com `prazo` em `CORRENDO`, `VENCIDO` ou `NAO_COMUNICADA`;
@@ -203,7 +203,7 @@ def impedimentos(fatos):
         achados.append(
             Impedimento(
                 ELIMINACAO_NAO_PUBLICADA,
-                "a eliminação de quem se inscreveu nesta lista ainda não foi publicada, e o prazo "
+                "a eliminação de alguém desta lista ainda não foi publicada, e o prazo "
                 "de recurso contra ela não começou a correr",
                 None,
             )
@@ -355,6 +355,17 @@ def situacao(
     return {**base, "estado": NAO_PREENCHIDA_DISPONIVEL, "quantidade": int(saldo)}
 
 
+def frase_da_volta_sem_vaga(pessoas, vagas, antes_de):
+    """Alguém voltou à lista depois de a vaga dela ir à ampla: a apuração e a chamada param aqui."""
+    return (
+        f"Esta lista tem {_contagem(pessoas, 'pessoa', 'pessoas')} para "
+        f"{_contagem(vagas, 'vaga', 'vagas')}: alguém voltou a ela depois de a vaga ser destinada "
+        f"à ampla concorrência. Desfaça a destinação, com motivo, antes de {antes_de}; se ela não "
+        "se desfaz por haver pessoa chamada para a vaga, corrija o quadro de vagas por "
+        "Retificação. As outras listas seguem."
+    )
+
+
 def _contagem(quantidade, singular, plural):
     return f"{quantidade} {singular if quantidade == 1 else plural}"
 
@@ -368,6 +379,7 @@ __all__ = [
     "SEM_VAGA_A_DESTINAR",
     "ainda_podem_ocupar",
     "excluidos_por_efeito",
+    "frase_da_volta_sem_vaga",
     "impedimentos",
     "incluidos_por_efeito",
     "quem_ainda_pode_ocupar",

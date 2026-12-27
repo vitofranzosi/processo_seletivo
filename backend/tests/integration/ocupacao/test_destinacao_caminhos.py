@@ -14,6 +14,7 @@ from uuid import uuid4
 import pytest
 from django.utils import timezone
 
+from processo_seletivo.convocacao.application.fluxo import previa_dos_titulares
 from processo_seletivo.convocacao.application.selectors import contexto_do_recorte
 from processo_seletivo.convocacao.domain import nomes as nomes_da_convocacao
 from processo_seletivo.interface import andamento
@@ -24,9 +25,11 @@ from processo_seletivo.publicacoes.application.selectors import effective_versio
 from processo_seletivo.resultados.models import ResultadoEtapa
 from processo_seletivo.shared.api.problems import DomainError
 from tests.conftest import ator_institucional
-from tests.fixtures.ocupacao_da_tela import encerrar_o_prazo
+from tests.fixtures.edital import PROFILE_ID
+from tests.fixtures.ocupacao_da_tela import chamar_na_ampla, encerrar_o_prazo
 from tests.fixtures.ocupacao_sorteada import LISTA_PCD, LISTA_PPI, certame_sorteado_com_quadro
 from tests.fixtures.recursos import deferir_corrigindo
+from tests.fixtures.sorteio import MARCO
 from tests.integration.convocacao.test_suplencia import chamar, responder
 from tests.integration.ocupacao.test_concomitancia import apurar, emitir_cortes, habilitar
 from tests.integration.ocupacao.test_condicao_do_esgotamento import (
@@ -154,6 +157,22 @@ def test_com_todos_indeferidos_a_vaga_da_cota_se_destina(montar, gestor, banca):
     leva_a_vaga_a_ampla(certame, gestor, "cam-indef")
 
 
+def test_a_eliminada_que_seria_titular_da_ampla_nao_segura_a_vaga(montar, gestor):
+    """Ninguém a tira da ampla à mão: a conta de lá continua a tê-la como titular, e a vaga da cota
+    esperava para sempre a confirmação de quem não vem."""
+    certame = montar("cam-elim", quantos=4, geral=4)
+    cotista = certame["cotista_ppi"]
+    habilitar(certame, [i for i in certame["inscricoes"] if i != cotista])
+    eliminar(certame, [cotista])
+    for lista in (None, LISTA_PPI):
+        apurar(certame, gestor, lista_id=lista, chave=f"cam-elim-{lista}")
+    publicar_definitivo(certame)
+    assert not fora_da_ampla(certame, cotista)
+
+    assert ler(certame)["situacao"]["impedimentos"] == []
+    leva_a_vaga_a_ampla(certame, gestor, "cam-elim")
+
+
 def retirar_da_reserva(certame, inscricao, etapa):
     ResultadoEtapa.objects.create(
         inscricao=inscricao,
@@ -193,6 +212,38 @@ def test_o_prazo_contra_a_banca_de_outra_etapa_tambem_e_perguntado(montar, gesto
 
 
 # --- Quem volta à cota depois de a vaga ir à ampla -----------------------------------------------
+
+
+@pytest.mark.parametrize("cheia", [False, True], ids=["ainda-livre", "ja-preenchida"])
+def test_a_destinacao_so_nao_se_desfaz_quando_falta_vaga(montar, gestor, cheia):
+    """Chamar a primeira titular da ampla prendia a destinação, com a vaga destinada sem ninguém."""
+    from processo_seletivo.interface.destinacao_da_vaga import chamadas_dependentes
+    from processo_seletivo.ocupacao.application.destinacao import (
+        previa_do_desfazimento_da_destinacao,
+    )
+    from processo_seletivo.ocupacao.models import MovimentoDeVaga
+
+    certame = montar("cam-livre", quantos=8, geral=2, alvo=8)
+    cotista = certame["cotista_ppi"]
+    habilitar(certame, [i for i in certame["inscricoes"] if i != cotista])
+    eliminar(certame, [cotista])
+    for lista in (None, LISTA_PPI):
+        apurar(certame, gestor, lista_id=lista, chave=f"cam-livre-{lista}")
+    publicar_definitivo(certame)
+    destinar(certame, gestor, chave="cam-livre-d")
+    chamar_na_ampla(certame, gestor, "cam-livre", quantas=3 if cheia else 2)
+
+    recusa = previa_do_desfazimento_da_destinacao(
+        edital=certame["edital"],
+        movimento_id=MovimentoDeVaga.objects.get().id,
+        chamadas_dependentes=chamadas_dependentes,
+    )["recusa"]
+
+    if not cheia:
+        assert recusa is None
+        return
+    assert recusa[0] == nomes.DESTINACAO_COM_CHAMADA_DEPENDENTE
+    assert "corrija o quadro de vagas por Retificação" in recusa[1]
 
 
 def recusada(certame, gestor, lista, chave):
@@ -264,6 +315,22 @@ def test_quem_volta_por_recurso_para_so_a_cota_dele(com_o_primeiro_eliminado, ge
     erro = recusada(certame, gestor, LISTA_PPI, "volta-rec-3")
     assert erro.code == nomes.VOLTA_SEM_VAGA_NA_COTA
     assert "2 pessoas para 1 vaga:" in erro.detail
+
+    # **E ninguém mais é chamado por ela**: a janela não encolheu com a vaga destinada, e os dois
+    # eram titulares para uma vaga só.
+    for n, inscricao in enumerate(contexto_do_recorte(**recorte(certame, LISTA_PPI))["fila"]):
+        with pytest.raises(DomainError) as da_chamada:
+            chamar(
+                certame, gestor, inscricao, lista_id=LISTA_PPI, chave=f"volta-c-{n}", especie=None
+            )
+        if n == 0:
+            assert da_chamada.value.code == nomes.VOLTA_SEM_VAGA_NA_COTA
+    assert (
+        previa_dos_titulares(
+            edital=certame["edital"], perfil_id=PROFILE_ID, marco_id=MARCO, lista_id=LISTA_PPI
+        )["impedimento"]["codigo"]
+        == nomes.VOLTA_SEM_VAGA_NA_COTA
+    )
 
     desfazer(certame, gestor)
     assert vagas(certame, LISTA_PPI) == (2, 2, 0)

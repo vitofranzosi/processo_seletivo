@@ -34,7 +34,7 @@ primeira chamada: a regra e do Edital, e ninguem a declarou.
 {% else %}
 <h2>As posições que voltam à sequência</h2>
 <p class="nota">{% for posicao in previa.volta %}{{ posicao }}ª{% if not forloop.last %}, {% endif %}{% endfor %}. O acréscimo seguinte {% if previa.volta|length == 1 %}a consome{% else %}as consome{% endif %} antes de avançar.</p>
-{% if previa.travas %}<ul class="consequencias">{% for trava in previa.travas %}<li>{{ trava.rotulo }}: {{ trava.chamadas|contagem:"pessoa chamada,pessoas chamadas" }} — registre antes o desfecho de quem não vai ocupar a vaga.</li>{% endfor %}</ul>{% endif %}
+{% if previa.travas %}<ul class="consequencias">{% for trava in previa.travas %}<li>{{ trava.rotulo }}: {% if trava.destinada %}a vaga já foi destinada à ampla concorrência — desfaça antes a destinação, com motivo, na ocupação{% else %}{{ trava.chamadas|contagem:"pessoa chamada,pessoas chamadas" }} — registre antes o desfecho de quem não vai ocupar a vaga{% endif %}.</li>{% endfor %}</ul>{% endif %}
 {% endif %}
 
 <h2>As listas que o ato muda</h2>

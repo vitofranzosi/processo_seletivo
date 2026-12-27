@@ -606,6 +606,14 @@ class TestAFaltaDeCandidato:
         )
         assert leitura["consumidas"] == 2, "a reversão não devolve nem consome posição"
 
+        # A vaga já não está na PcD, e a recusa diz isso, em vez de "0 pessoa(s) chamada(s)".
+        lote = AcrescimoDeVagas.objects.values_list("lote", flat=True).distinct().get()
+        with pytest.raises(DomainError) as erro:
+            desfazer(certame, gestor, lote, 2, chave="184-desfaz-destinada")
+        assert erro.value.code == nomes.DESFAZIMENTO_COM_PESSOAS_CHAMADAS
+        assert "já foi destinada à ampla concorrência" in erro.value.detail
+        assert "Desfaça antes a destinação" in erro.value.detail
+
 
 class TestODesfazimento:
     def test_desfazer_o_anterior_preserva_o_posterior_e_a_posicao_volta(self, bolsista, gestor):

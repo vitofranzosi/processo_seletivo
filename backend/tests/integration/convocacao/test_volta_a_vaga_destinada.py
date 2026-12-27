@@ -89,7 +89,7 @@ def test_a_correcao_e_recusada_e_cabe_depois_de_desfeita_a_destinacao(indeferida
 
 
 def test_com_outra_pessoa_ja_chamada_a_recusa_diz_por_que_nao_se_desfaz(indeferida, gestor):
-    from tests.interface.test_destinacao_na_ocupacao import chamar_na_ampla
+    from tests.fixtures.ocupacao_da_tela import chamar_na_ampla
 
     certame, chamada = indeferida()
     destinar(certame, gestor)

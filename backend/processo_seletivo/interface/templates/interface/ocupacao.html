@@ -257,7 +257,7 @@ ao lado do título. Os números vão para o `ul.resumo`, que é onde a classe de
   faixa seguinte nao alcanca ninguem: a ordem inteira ja foi lida e ninguem livre pode ocupar (155,
   FR-6304, UX-602). Um ato por caminho, e o da destinacao esta logo acima.
   {% endcomment %}
-  {% if recorte.vaga.disponivel or recorte.vaga.impedimentos %}
+  {% if recorte.vaga.disponivel or recorte.vaga.impedimentos or recorte.vaga.reversao %}
   {% elif recorte.faixaDisponivel and recorte.continuacaoAdmitida %}
   <form method="post" action="{% url 'interface:causar-faixa' edital.id marco_id %}" class="acoes">
     {% csrf_token %}

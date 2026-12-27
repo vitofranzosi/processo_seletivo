@@ -18,7 +18,7 @@ from django.urls import reverse
 from processo_seletivo.ocupacao.domain import nomes
 from processo_seletivo.ocupacao.models import MovimentoDeVaga, VagaNaoPreenchida
 from tests.fixtures import ocupacao_da_tela
-from tests.fixtures.ocupacao_da_tela import pela_desistencia
+from tests.fixtures.ocupacao_da_tela import chamar_na_ampla, pela_desistencia
 from tests.fixtures.sorteio import MARCO
 from tests.interface.conftest import identificar
 
@@ -193,6 +193,33 @@ class TestOutrasTelas:
 
         assert DESTINAR in corpo
         assert "Ocupar a vaga" not in corpo
+
+    def test_retificada_para_o_saldo_a_faixa_vazia_nao_e_oferecida(
+        self, client, seletor_ligado, silente, prazo_encerrado, api_client
+    ):
+        """A vaga que a apuração ainda não cedeu: a frase diz emitir a seguinte, e a faixa seguinte
+        não alcançaria ninguém."""
+        from tests.fixtures.edital import PROFILE_ID
+        from tests.fixtures.publicacao import retify
+
+        retify(
+            api_client,
+            silente["edital"],
+            [
+                {
+                    "targetPath": f"/profiles/id={PROFILE_ID}/vacancyReversion",
+                    "operation": "REPLACE",
+                    "newValue": {"kind": nomes.REVERSAO_POR_SALDO},
+                }
+            ],
+            suffix="saldo155",
+        )
+        identificar(client, "carlos", ["gestor"])
+
+        secao = secao_da_ppi(ocupacao(client, silente))
+
+        assert "o próximo passo é emitir a apuração seguinte" in secao
+        assert "causar-faixa" not in secao and "faixa seguinte com" not in secao
 
     def test_o_centro_nomeia_o_impedimento(self, client, seletor_ligado, esgotada):
         identificar(client, "carlos", ["gestor"])
@@ -533,30 +560,6 @@ class TestODesfazimentoPelaTela:
 # --- O desfazimento da destinação ----------------------------------------------------------------
 
 
-def chamar_na_ampla(certame, gestor, prefixo):
-    """Chama quem a ampla alcança com a vaga recebida: a chamada lê o movimento (R-005)."""
-    from processo_seletivo.convocacao.application import fluxo, selectors
-    from tests.fixtures.edital import PROFILE_ID
-    from tests.integration.convocacao.test_suplencia import chamar
-    from tests.integration.ocupacao.test_concomitancia import apurar
-
-    apurar(certame, gestor, chave=f"{prefixo}-ampla-recebe", motivo="Vaga recebida")
-    # **Titular ou a primeira da fila, com a espécie que a posição determina.** Supor que a ampla
-    # tem titular a chamar tornava o caso dependente da ordem que o sorteio produz: a vaga recebida
-    # pode ser preenchida por quem estava além das vagas iniciais, chamado para a vaga que vagou.
-    pessoas = fluxo.previa_dos_titulares(
-        edital=certame["edital"], perfil_id=PROFILE_ID, marco_id=MARCO
-    )["pessoas"]
-    alvo = (
-        pessoas[0]["id"]
-        if pessoas
-        else selectors.contexto_do_recorte(
-            edital=certame["edital"], perfil_id=PROFILE_ID, marco_id=MARCO, lista_id=None
-        )["fila"][0]
-    )
-    return chamar(certame, gestor, alvo, lista_id=None, chave=f"{prefixo}-chamar-a", especie=None)
-
-
 class TestODesfazimentoDaDestinacao:
     def destinar(self, client, certame):
         conferencia = conferir(client, certame).content.decode()
@@ -621,6 +624,7 @@ class TestODesfazimentoDaDestinacao:
         conferencia = self.desfazer(client, disponivel, movimento).content.decode()
         assert "O desfazimento não cabe agora" in conferencia
         assert "a chamada precisa do seu desfecho antes" in conferencia
+        assert "corrija o quadro de vagas por Retificação" in conferencia
         assert 'name="confirmar"' not in conferencia, "a conferência não oferece o ato"
 
         # **O pedido enviado direto**, sem a tela: o comando recusa e registra (FR-6335).
@@ -644,4 +648,4 @@ class TestODesfazimentoDaDestinacao:
         assert "precisa do seu desfecho antes" in pagina
         assert MovimentoDeVaga.objects.count() == 1, "nada desfeito"
         evento = RegistroAuditoria.objects.get(operation="OCUPACAO_DESFAZIMENTO_IMPEDIDO")
-        assert len(evento.detalhe["chamadas"]) == 1
+        assert len(evento.detalhe["chamadas"]) == 3, "as duas publicadas e a destinada"

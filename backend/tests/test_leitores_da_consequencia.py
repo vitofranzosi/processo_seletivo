@@ -78,6 +78,9 @@ INVENTARIO = {
     "divulgacao/application/etapas.py": (
         f"{TRATA_AS_TRES}: o desfecho por extenso na lista da publicação própria da Etapa (185)"
     ),
+    "interface/destinacao_da_vaga.py": (
+        f"{TRATA_AS_TRES}: a eliminação e a retirada publicadas, contra as quais corre o recurso"
+    ),
     "interface/views.py": f"{TRATA_AS_TRES}: os nomes das três na confirmação da consolidação",
     "interface/previa_da_classificacao.py": (
         "a prévia não simula retirada (FR-7026): os candidatos fictícios só são eliminados"

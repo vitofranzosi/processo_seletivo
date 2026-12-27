@@ -161,3 +161,55 @@ def silente(gestor, api_client, manager_headers, process_payload):
     )
     publicar_definitivo(certame)
     return certame
+
+
+def chamar_na_ampla(certame, gestor, prefixo, quantas=3):
+    """Chama `quantas` pessoas pela ampla, na ordem da fila, depois de ela receber a vaga.
+
+    **Três enchem a ampla destes cenários**, que publica duas e recebe uma: só com ela cheia a
+    destinação deixa de se desfazer (155, R-005). Onde a faixa não chega a três, a seguinte é
+    pedida, com todos já habilitados.
+    """
+    from processo_seletivo.convocacao.application.selectors import contexto_do_recorte
+    from processo_seletivo.ocupacao.application.causar_faixa import causar_faixa_seguinte
+    from tests.fixtures.edital import PROFILE_ID
+    from tests.fixtures.sorteio import MARCO
+    from tests.integration.convocacao.test_suplencia import chamar
+    from tests.integration.ocupacao.test_concomitancia import apurar
+
+    recorte = {
+        "edital": certame["edital"],
+        "perfil_id": PROFILE_ID,
+        "marco_id": MARCO,
+        "lista_id": None,
+    }
+    apurar(certame, gestor, chave=f"{prefixo}-ampla-recebe", motivo="Vaga recebida")
+    chamadas = []
+    while len(chamadas) < quantas:
+        fila = contexto_do_recorte(**recorte)["fila"]
+        if not fila:
+            causar_faixa_seguinte(
+                actor=gestor,
+                processo_id=certame["processo"].id,
+                **recorte,
+                idempotency_key=f"{prefixo}-faixa-{len(chamadas)}",
+                correlation_id="teste-155",
+            )
+            apurar(
+                certame,
+                gestor,
+                chave=f"{prefixo}-ampla-recebe-{len(chamadas)}",
+                motivo="Faixa seguinte",
+            )
+            continue
+        chamadas.append(
+            chamar(
+                certame,
+                gestor,
+                fila[0],
+                lista_id=None,
+                chave=f"{prefixo}-chamar-{len(chamadas)}",
+                especie=None,
+            )
+        )
+    return chamadas

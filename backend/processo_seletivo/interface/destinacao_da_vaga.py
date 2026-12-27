@@ -57,12 +57,14 @@ class Composicao:
             contra = ((sorteio or {}).get("eliminadas") or {}).get(str(lista_id)) or {}
             esvaziada = bool(contra)
         eliminacao = self._eliminacao(edital, perfil_id, contra, momento) if contra else {}
-        if esvaziada and not eliminacao["publicada"] and not marco["divulgado"]:
+        # `{etapa: tem publicação que a diga?}` das eliminações que ninguém publicou ainda.
+        caladas = eliminacao.pop("caladas", {})
+        if any(caladas.values()) or (esvaziada and caladas and not marco["divulgado"]):
             # **O prazo que ainda não começou impede tanto quanto o que corre**: destinada antes, a
-            # vaga já teria outra pessoa quando o recurso de quem foi eliminado chegasse. No marco
-            # que nega o recurso não há prazo a esperar, mas o resultado dele precisa estar no ar.
+            # vaga já teria outra pessoa quando o recurso de quem foi eliminado chegasse. A Etapa
+            # sem publicação possível não impede, porque a espera não teria fim; na lista esvaziada
+            # antes do sorteio, quem a diz é o resultado do marco.
             eliminacao["eliminacao_nao_publicada"] = True
-        eliminacao.pop("publicada", None)
         return {
             "natureza_do_resultado": lista["natureza"],
             "prazo_recursal_ate": lista["prazo"],
@@ -251,8 +253,8 @@ class Composicao:
         a que fecha por último, pela razão de lá — prazo que restringe direito interpreta-se a favor
         de quem recorre.
 
-        `publicada` diz se cada Etapa teve publicação própria que abrisse o prazo; o resultado do
-        marco, que também o abre, quem chama pergunta à parte.
+        `caladas` são as Etapas cuja eliminação ainda não foi dita a alguém (`_disse_a_todos`), com
+        a resposta a se há publicação que a diga.
         """
         from django.utils import timezone
 
@@ -274,7 +276,7 @@ class Composicao:
             for marco in perfil.get("classificationMilestones") or []
         ]
         etapas = {str(e.get("id")): e for e in conteudo.get("stages") or []}
-        prazos, contra, publicada = [], 0, True
+        prazos, contra, caladas = [], 0, {}
         for etapa_id, eliminados in eliminados_por_etapa.items():
             for marco in marcos:
                 if str(etapa_id) in etapas_lidas_pelo_marco(marco, etapas):
@@ -297,6 +299,8 @@ class Composicao:
                 edital=edital, etapa_id=etapa_id, natureza="PRELIMINAR", admite_recurso=True
             ).values_list("recurso_ate", flat=True)
             prazos += proprios
+            if not self._disse_a_todos(edital, etapa_id, eliminados, marcos, etapas):
+                caladas[etapa_id] = _publicavel(edital, conteudo, etapas.get(str(etapa_id)) or {})
             pendentes = recursos.recursos_pendentes_da_etapa(edital=edital, etapa_id=etapa_id)
             # Só os recursos de quem está eliminado na ordem desta lista: o de outra pessoa da Etapa
             # não devolve ninguém a esta reserva.
@@ -308,8 +312,66 @@ class Composicao:
         return {
             "prazo_da_eliminacao_ate": max(abertos) if abertos else None,
             "recursos_da_eliminacao": contra,
-            "publicada": publicada,
+            "caladas": caladas,
         }
+
+    @staticmethod
+    def _disse_a_todos(edital, etapa_id, eliminados, marcos, etapas):
+        """Se cada eliminado já consta, como tal, num ato publicado — ou se o resultado de um marco
+        que lê a Etapa está no ar, que é por onde o candidato também o vê.
+
+        **A inscrição no ato, e não só o ato da Etapa** (148, D-007, revista): a análise que segue
+        as chamadas publica uma leva por vez, e a segunda não estava na primeira. A preliminar que
+        nega o recurso conta: ela disse o resultado, e não há prazo a esperar.
+        """
+        from processo_seletivo.divulgacao.models import (
+            DesfechoPublicadoDaEtapa,
+            InscricaoNaPublicacao,
+            PublicacaoResultado,
+        )
+        from processo_seletivo.resultados.domain.efeito import etapas_lidas_pelo_marco
+
+        da_etapa = {"publicacao__edital": edital, "publicacao__etapa_id": etapa_id}
+        ditos = {
+            conta.chave(i)
+            for i in InscricaoNaPublicacao.objects.filter(
+                **da_etapa,
+                inscricao_id__in=list(eliminados),
+                situacao=InscricaoNaPublicacao.Situacao.INDEFERIDA,
+            ).values_list("inscricao_id", flat=True)
+        } | {
+            conta.chave(i)
+            for i in DesfechoPublicadoDaEtapa.objects.filter(
+                **da_etapa,
+                inscricao_id__in=list(eliminados),
+                resultado__consequencia__in=("ELIMINADA", "RETIRADA_DA_RESERVA"),
+            ).values_list("inscricao_id", flat=True)
+        }
+        if {conta.chave(i) for i in eliminados} <= ditos:
+            return True
+        que_leem = [
+            marco.get("id")
+            for marco in marcos
+            if str(etapa_id) in etapas_lidas_pelo_marco(marco, etapas)
+        ]
+        return (
+            bool(que_leem)
+            and PublicacaoResultado.objects.filter(edital=edital, marco_id__in=que_leem).exists()
+        )
+
+
+def _publicavel(edital, conteudo, etapa):
+    """Se algum ato pode dizer o resultado desta Etapa: o dela mesma (185), ou o da análise das
+    inscrições (148), quando a cadeia do Edital não é de outra."""
+    from processo_seletivo.divulgacao.application import inscricoes
+    from processo_seletivo.divulgacao.domain.inscricoes import etapas_de_analise
+
+    if etapa.get("ownResultPublication") is True:
+        return True
+    alvo = str(etapa.get("id"))
+    if alvo not in {str(e.get("id")) for e in etapas_de_analise(conteudo)}:
+        return False
+    return inscricoes.etapa_da_cadeia(inscricoes.cadeia(edital)) in (None, alvo)
 
 
 def _conteudo(edital, at):

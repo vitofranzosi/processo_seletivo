@@ -263,6 +263,7 @@ def _desfazer(request, edital_id, marco_id, *, modo):
         aviso=aviso,
         texto=motivo,
         registro=registro,
+        saida_pelo_quadro=destinacao.SAIDA_PELO_QUADRO,
     )
 
 

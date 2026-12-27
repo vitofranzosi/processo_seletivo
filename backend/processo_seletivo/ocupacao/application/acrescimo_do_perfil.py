@@ -689,7 +689,14 @@ def previa_do_desfazimento_do_lote(
             efetivas=estado[recorte]["efetivasAntes"], quantidade=-delta, chamadas=chamadas
         ):
             travas.append(
-                {"recorte": recorte, "rotulo": rotulos.get(recorte), "chamadas": chamadas}
+                {
+                    "recorte": recorte,
+                    "rotulo": rotulos.get(recorte),
+                    "chamadas": chamadas,
+                    # A vaga que já não está na lista não espera desfecho de ninguém (155).
+                    "destinada": estado[recorte]["efetivasAntes"] < -delta
+                    and _tem_destinacao_de_pe(edital, perfil_id, marco_id, _lista(recorte)),
+                }
             )
     if recusa is None and travas:
         recusa = (nomes.DESFAZIMENTO_COM_PESSOAS_CHAMADAS, "")
@@ -740,6 +747,14 @@ def previa_do_desfazimento_do_lote(
     }
 
 
+def _tem_destinacao_de_pe(edital, perfil_id, marco_id, lista_id):
+    from processo_seletivo.ocupacao.application.destinacao import destinacoes_de_pe
+
+    return lista_id is not None and bool(
+        destinacoes_de_pe(edital=edital, perfil_id=perfil_id, marco_id=marco_id, lista_id=lista_id)
+    )
+
+
 def conferir_desfazimento(previa):
     if previa["recusa"] is None:
         return
@@ -751,6 +766,14 @@ def conferir_desfazimento(previa):
             codigo, f"Este acréscimo tem só {detalhe} vaga(s) a desfazer.", 409, campo="quantidade"
         )
     if codigo == nomes.DESFAZIMENTO_COM_PESSOAS_CHAMADAS:
+        destinadas = [t["rotulo"] for t in previa["travas"] if t["destinada"]]
+        if destinadas:
+            raise DomainError(
+                codigo,
+                f"{'; '.join(destinadas)}: a vaga acrescida já foi destinada à ampla concorrência. "
+                "Desfaça antes a destinação, com motivo, na ocupação.",
+                409,
+            )
         recortes = "; ".join(
             f"{t['rotulo']}: {t['chamadas']} pessoa(s) chamada(s)" for t in previa["travas"]
         )

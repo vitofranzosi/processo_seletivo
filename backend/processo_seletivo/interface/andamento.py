@@ -1629,6 +1629,8 @@ def situacoes_da_convocacao(f):
     e o *Feito* ficam sem fragmento: não há ato a alcançar.
     """
     from processo_seletivo.convocacao.domain import nomes
+    from processo_seletivo.ocupacao.domain import destinacao as conta
+    from processo_seletivo.ocupacao.domain.nomes import VOLTA_SEM_VAGA_NA_COTA
 
     url = f.get("url") or ""
     apuracao = f.get("apuracao")
@@ -1639,7 +1641,8 @@ def situacoes_da_convocacao(f):
             # parada sem que ninguém fosse avisado.
             providencias = _providencias_da_vaga(f)
             return providencias[0], providencias
-        if (f.get("vaga") or {}).get("quantidade") or (f.get("vaga") or {}).get("impedimentos"):
+        if (f.get("vaga") or {}).get("estado") in (conta.IMPEDIDA, conta.REVERSAO_PELA_APURACAO):
+            # **Só com vaga a ocupar**: a já destinada continua tendo impedimentos, e nada a fazer.
             # A vaga existe e o ato ainda não cabe — o prazo da eliminação corre, ou a reversão é a
             # por saldo, que o GPS não aplica aqui —, e a frase é a da ocupação.
             celula = _vaga_impedida(f, ato=f["vaga"].get("ato") or "Ocupar a vaga")
@@ -1819,13 +1822,14 @@ def situacoes_da_convocacao(f):
     if titulares:
         # Quem a banca ainda não ouviu não se chama: a convocação espera, com a frase da recusa.
         sem_banca = impedimento.get("codigo") == nomes.SEM_A_VERIFICACAO
+        sem_vaga = impedimento.get("codigo") == VOLTA_SEM_VAGA_NA_COTA
         providencias.append(
             _c(
-                AGUARDA if sem_banca else PENDENTE,
+                AGUARDA if sem_banca else IMPEDIDO if sem_vaga else PENDENTE,
                 natureza=CONVOCACAO,
                 ato=f"Convocar {_n(titulares, 'titular', 'titulares')}",
                 responsavel=CONDUZ,
-                razao=_frase(impedimento.get("detalhe") or "") if sem_banca else "",
+                razao=_frase(impedimento.get("detalhe") or "") if sem_banca or sem_vaga else "",
                 url=com_ancora(url, "titulares"),
                 contagem=titulares,
             )
