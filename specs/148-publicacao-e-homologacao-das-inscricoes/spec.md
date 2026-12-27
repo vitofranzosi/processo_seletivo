@@ -559,6 +559,15 @@ resultado de toda inscrição numa Etapa de que só a faixa participa, e recusa 
 homologação, com e sem análise. Nesse Edital só a relação de recebidas é cobrada. A FR-5408 e a
 FR-5412 não mudam.
 
+*Revisão de 27/12/2026, a pedido do usuário* — a exceção acima deixava o indeferido sem saber que o
+fora e sem ter contra o que recorrer, com o Edital prometendo o recurso. Na análise que o corte
+alimenta:
+
+- o **preliminar** contempla só quem o corte alcançou, e quem já tem resultado na Etapa; exige a
+  conclusão desses, e não de todos (FR-5411), e o ato diz que quem não consta não foi analisado;
+- é devido **a cada leva** analisada, como correção com motivo e com o próprio prazo;
+- a **homologação** não existe: a análise segue as chamadas, e nunca é de todas as inscrições.
+
 > **Redação anterior à revisão de 18/12, preservada:** Três caminhos, nenhum obrigatório: não
 > publicar nada; publicar só a relação de recebidas; ou publicar a homologação sem análise, que
 > contempla todas as recebidas — permitida só sem Etapa decisória eliminatória no Edital, para que o

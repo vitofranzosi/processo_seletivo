@@ -764,6 +764,18 @@ def _recusar_por_regularizacao(contexto, *, inscricao, sucede, justifica_precede
         )
 
 
+def recusar_sem_a_verificacao(sem_verificacao, inscricoes):
+    """Pela vaga reservada só se chama quem passou pela verificação dela (164, FR-7014)."""
+    etapa = next((sem_verificacao[i] for i in inscricoes if i in sem_verificacao), None)
+    if etapa is not None:
+        raise DomainError(
+            nomes.SEM_A_VERIFICACAO,
+            f"Falta o resultado da Etapa «{etapa}» de quem seria chamado por esta lista. Registre "
+            "o resultado, ou a ausência, antes de convocar.",
+            409,
+        )
+
+
 def _recusar_por_ordem(contexto, *, inscricao, sucede, justifica_precedencia=False):
     """As recusas que a ordem impõe: estar na faixa, e ser a próxima (`FR-266`, `FR-267`).
 
@@ -794,6 +806,8 @@ def _recusar_por_ordem(contexto, *, inscricao, sucede, justifica_precedencia=Fal
             "a faixa é ato do corte.",
             409,
         )
+    if sucede is None:
+        recusar_sem_a_verificacao(contexto["semVerificacao"], [inscricao])
     if not fila.esta_na_faixa(contexto["alcancados"], inscricao):
         raise DomainError(
             nomes.FORA_DA_FAIXA,

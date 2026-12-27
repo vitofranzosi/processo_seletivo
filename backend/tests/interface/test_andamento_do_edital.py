@@ -181,7 +181,7 @@ def test_p1_a_presidencia_le_distribuir_como_sua_e_a_ordem_nao_e_providencia(cli
 def test_p1_a_entrevista_que_nada_consome_e_atencao(client, p1):
     identificar(client, "maria", ["avaliador"])
     bloco, _, _ = cartao(client, p1["edital"])
-    assert "Entrevista está declarada no Edital, e nenhum ato do GPS depende do resultado" in bloco
+    assert "Entrevista está declarada no Edital, e nenhuma classificação, corte ou sorteio" in bloco
 
 
 def test_p1_o_avaliador_le_avaliar_como_sua_com_a_mesa(client, p1):

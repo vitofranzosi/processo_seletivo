@@ -13,6 +13,7 @@ se confere é quem ocupa, e não o tamanho do quadro.
 from collections import Counter
 from dataclasses import replace
 from datetime import timedelta
+from uuid import UUID
 
 import pytest
 from django.utils import timezone
@@ -29,6 +30,7 @@ from processo_seletivo.classificacao.application.emissao_do_corte import (
 )
 from processo_seletivo.classificacao.models import AtoDeOrdenacao
 from processo_seletivo.comissoes.domain.funcoes import Funcao
+from processo_seletivo.convocacao.application.convocar import verificar_chamada
 from processo_seletivo.convocacao.application.selectors import contexto_do_recorte
 from processo_seletivo.editais.domain.validation import ETAPA_SEM_ATO_DEPENDENTE
 from processo_seletivo.editais.models.perfis import LinhaDoQuadroDeVagas, PerfilVaga
@@ -281,6 +283,25 @@ class Certame:
         chamaveis = {str(i) for i in self._contexto(lista)["fila"]}
         return [i for i in self.ordem(lista) if str(i.id) in chamaveis]
 
+    def regularizaveis(self, lista):
+        return {str(i) for i in self._contexto(lista)["regularizaveis"]}
+
+    def causas(self, lista):
+        return self._contexto(lista)["causasDeObsolescencia"]
+
+    def verificar_a_chamada(self, lista, inscricao):
+        """As recusas da chamada individual, sem praticá-la."""
+        recorte = self._recorte(lista)
+        return verificar_chamada(
+            edital=self.edital,
+            perfil=UUID(recorte["perfil_id"]),
+            marco=UUID(recorte["marco_id"]),
+            lista=UUID(recorte["lista_id"]),
+            inscricao=inscricao.id,
+            especie="",
+            agora=timezone.now(),
+        )
+
     def _contexto(self, lista):
         return contexto_do_recorte(edital=self.edital, **self._recorte(lista))
 
@@ -366,13 +387,54 @@ def test_o_indeferido_e_o_ausente_deixam_a_reserva_e_a_vaga_vai_ao_proximo(certa
 
 
 @pytest.mark.parametrize("chave", MODELOS)
-def test_a_versao_anterior_deixava_o_indeferido_ocupar_a_vaga_reservada(certame, chave):
-    """A contraprova: o mesmo roteiro, na versão que a análise documental abria."""
+def test_a_verificacao_depois_da_analise_tambem_tira_da_vaga_reservada(certame, chave):
+    """164, FR-7014 e FR-7027, emendadas: a versão 3 verificava depois da análise, e o indeferido e
+    o ausente ocupavam a vaga reservada e eram chamados por ela."""
     c = certame(chave, versao=3)
     indeferida, ausente, _ = _ate_a_verificacao(c)
 
-    assert c.ocupadas("PPI") == 2
-    assert c.fila("PPI")[:2] == [indeferida, ausente]
+    assert c.ocupadas("PPI") == 0
+    assert not {indeferida, ausente} & set(c.fila("PPI"))
+    assert not {str(indeferida.id), str(ausente.id)} & c.regularizaveis("PPI")
+    assert indeferida.id in {i.id for i in c.ordem("PPI")}, "a lista publicada não muda"
+
+
+@pytest.mark.parametrize("chave", MODELOS)
+def test_o_indeferimento_depois_da_apuracao_a_torna_obsoleta(certame, chave):
+    c = certame(chave, versao=3)
+    c.classificar()
+    c.cortar()
+    c.analisar_quem_participa()
+    c.apurar()
+    assert c.ocupadas("PPI") == QUADRO["PPI"]
+    assert "resultado_posterior" not in c.causas("PPI")
+    da_vaga_da_ampla = c.ordem(None)[: QUADRO[None]]
+    titular = next(i for i in c.ordem("PPI") if i not in da_vaga_da_ampla)
+
+    c.avaliar(c.verificacao, {titular: "DESFAVORAVEL"})
+
+    assert "resultado_posterior" in c.causas("PPI")
+    assert "resultado_posterior" not in c.causas(None), "na ampla ela continua"
+    c.apurar("A banca indeferiu uma pessoa.")
+    assert c.ocupadas("PPI") == QUADRO["PPI"] - 1
+    assert "resultado_posterior" not in c.causas("PPI")
+
+
+@pytest.mark.parametrize("chave", MODELOS)
+def test_pela_vaga_reservada_so_se_chama_quem_a_banca_ouviu(certame, chave):
+    c = certame(chave, versao=3)
+    c.classificar()
+    c.cortar()
+    c.analisar_quem_participa()
+    c.apurar()
+    proxima = c.fila("PPI")[0]
+
+    with pytest.raises(DomainError) as erro:
+        c.verificar_a_chamada("PPI", proxima)
+    assert erro.value.code == "sem_a_verificacao"
+
+    c.avaliar(c.verificacao, {proxima: "FAVORAVEL"})
+    c.verificar_a_chamada("PPI", proxima)
 
 
 def test_a_verificacao_recebe_todos_os_inscritos_e_so_retem_a_analise_deles(certame):

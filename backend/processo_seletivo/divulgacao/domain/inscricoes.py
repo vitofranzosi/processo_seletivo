@@ -342,13 +342,15 @@ def conteudo_publico(
     signatario,
     unidade,
     sucede=None,
+    pelo_corte=False,
 ):
     """Os bytes do ato — **só** o que se publica (D-010, FR-5419 a FR-5421).
 
     `etapa` é o nome publicado da Etapa de análise, ou `""`. `prazo` é `None` fora do preliminar,
     `{"admite": False}` quando o Edital não prevê recurso, e `{"admite": True, "evento", "ate"}` com
     o Evento escolhido. `sucede`, quando há: `{"natureza_rotulo", "publicado_em", "motivo"}` — o
-    ato anterior dito pelo que ele é, e não por identificador.
+    ato anterior dito pelo que ele é, e não por identificador. `pelo_corte` só entra nos bytes
+    quando verdadeiro, e os do ato que contempla todas continuam os de antes.
     """
     cabecalho = {
         "titulo": ROTULOS[natureza],
@@ -370,6 +372,8 @@ def conteudo_publico(
         cabecalho["prazo"] = prazo
     if sucede:
         cabecalho["sucede"] = sucede
+    if pelo_corte:
+        cabecalho["pelo_corte"] = True
     return {
         "cabecalho": cabecalho,
         "rotulo_constam": CONSTAM[natureza],

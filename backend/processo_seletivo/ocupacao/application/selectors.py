@@ -54,6 +54,8 @@ def apuracao_vigente(*, edital, perfil_id, marco_id, lista_id=None):
         ApuracaoDeOcupacao.objects.filter(
             edital=edital, perfil_id=perfil_id, marco_id=marco_id, lista_id=lista_id
         )
+        # Com o corte: quem pergunta se ela envelheceu precisa da Etapa que ele governa.
+        .select_related("corte")
         .filter(sucessoras__isnull=True)
         .order_by("-emitida_em")
         .first()
@@ -291,6 +293,15 @@ def causas_de_obsolescencia(apuracao, *, at=None):
                 "descricao": (
                     "Uma vaga acrescida ou desfeita na ampla concorrência depois desta apuração "
                     "mudou quem ocupa pela ampla, e portanto quem este recorte computa."
+                ),
+            }
+        )
+    if RESULTADO in posteriores:
+        causas.append(
+            {
+                "causa": nomes.CAUSA_RESULTADO_POSTERIOR,
+                "descricao": (
+                    "Um resultado registrado depois desta apuração tirou alguém desta lista."
                 ),
             }
         )
@@ -532,8 +543,7 @@ def alem_da_faixa(*, edital, perfil_id, marco_id, lista_id=None, at=None):
     a ordem que a geração leu, e depois da última posição que ela alcançou. Responder outra coisa
     faria alguém esperar por quem faixa nenhuma traz.
 
-    Fica de fora quem viria sem poder ser chamado: o eliminado na Etapa que o corte governa e o
-    retirado da reserva (164).
+    Fica de fora quem viria sem poder ser chamado: o eliminado e o retirado da reserva (164).
     """
     geracao = geracao_vigente(
         edital=edital, perfil_id=perfil_id, marco_id=marco_id, lista_id=lista_id
@@ -548,15 +558,7 @@ def alem_da_faixa(*, edital, perfil_id, marco_id, lista_id=None, at=None):
     if ato is None or corte.ato_id != ato.id:
         return []
     ultima = max((faixa.ultima_posicao or 0 for faixa in geracao), default=0)
-    fora = set(retiradas_da_reserva(edital=edital, corte=corte, conteudo=conteudo))
-    if corte.etapa_governada_id is not None:
-        fora |= set(
-            ResultadoEtapa.vigentes.filter(
-                edital=edital,
-                etapa_id=corte.etapa_governada_id,
-                consequencia=ResultadoEtapa.Consequencia.ELIMINADA,
-            ).values_list("inscricao_id", flat=True)
-        )
+    fora = fora_das_vagas(edital=edital, corte=corte)
     posicoes = [p for p in ato.posicoes.all() if p.posicao is not None and p.posicao > ultima]
     posicoes.sort(key=lambda p: p.posicao)
     return [p.inscricao_id for p in posicoes if p.inscricao_id not in fora]
@@ -594,7 +596,7 @@ def habilitadas_na_etapa(*, edital, etapa_id):
     }
 
 
-def habilitadas_pelo_corte(*, edital, corte, progrediram, conteudo=None):
+def habilitadas_pelo_corte(*, edital, corte, progrediram):
     """Quem o recorte conta como habilitado, lido pela Etapa que o corte **declarou** governar.
 
     **O corte que declara não governar Etapa é legítimo** (014, `FR-224`): é o marco terminal —
@@ -611,73 +613,62 @@ def habilitadas_pelo_corte(*, edital, corte, progrediram, conteudo=None):
     fazem a mesma pergunta, e uma resposta divergente entre elas faria a fila chamar quem a
     apuração não conta — ou o inverso.
     """
-    if corte is not None and corte.etapa_governada_id is None:
-        return set(progrediram) - retiradas_da_reserva(
-            edital=edital, corte=corte, conteudo=conteudo
-        )
-    etapa = corte.etapa_governada_id if corte is not None else None
-    return habilitadas_na_etapa(edital=edital, etapa_id=etapa) - retiradas_da_reserva(
-        edital=edital, corte=corte, conteudo=conteudo
-    )
-
-
-def retiradas_da_reserva(*, edital, corte, conteudo=None):
-    """Quem a lista **reservada** deste corte não conta, por retirada até o horizonte (164).
-
-    O horizonte do marco é a Etapa que o corte governa; sem ela, a última que o marco enumera
-    (FR-7014, FR-7027). A inscrição retirada antes dele continua na faixa e pode ter sido habilitada
-    na Etapa governada pela faixa da **ampla** — e então a pergunta de cima a contaria na reserva
-    também. Tirá-la daqui, e não da sequência, é o tratamento que a eliminada na Etapa governada já
-    recebe: ela fica no lugar da faixa, não ocupa e não é chamada, e a faixa não se reabre
-    (FR-7015).
-
-    **Um dono só**, pela razão de `habilitadas_pelo_corte`: a apuração, a situação da vaga, o
-    acréscimo e a fila perguntam todos por ela. Na ampla e sem corte, conjunto vazio sem consulta;
-    na reservada, uma consulta, e o conteúdo só é lido quando há retirada a situar e quem chama
-    não o passou — a apuração, a destinação e a fila já o têm, e o passam.
-    """
-    if corte is None or corte.lista_id is None:
+    if corte is None:
         return set()
+    governada = corte.etapa_governada_id
+    if governada is None:
+        return (
+            set(progrediram) - fora_das_vagas(edital=edital, corte=corte) if progrediram else set()
+        )
+    # **Uma consulta para as duas perguntas**: a habilitação na Etapa governada, e a saída por
+    # qualquer Etapa. A leitura corre uma vez por lista, nas telas que têm teto de consultas.
     linhas = list(
         ResultadoEtapa.vigentes.filter(
+            Q(etapa_id=governada, consequencia=ResultadoEtapa.Consequencia.HABILITADA)
+            | _saida_da_lista(corte.lista_id),
             edital=edital,
+        ).values_list("inscricao_id", "consequencia")
+    )
+    habilitadas = {i for i, c in linhas if c == ResultadoEtapa.Consequencia.HABILITADA}
+    return habilitadas - {i for i, c in linhas if c != ResultadoEtapa.Consequencia.HABILITADA}
+
+
+def _saida_da_lista(lista_id):
+    """O resultado que tira a pessoa desta lista: a eliminação, e na reservada também a retirada."""
+    saida = Q(consequencia=ResultadoEtapa.Consequencia.ELIMINADA)
+    if lista_id is not None:
+        saida |= Q(
             consequencia=ResultadoEtapa.Consequencia.RETIRADA_DA_RESERVA,
-            inscricao__profile_id=corte.perfil_id,
-            inscricao__modality_id=corte.lista_id,
-        ).values_list("inscricao_id", "etapa_id")
-    )
-    if not linhas:
-        return set()
-    from processo_seletivo.comissoes.domain.etapas import conteudo_vigente
-
-    conteudo = conteudo if conteudo is not None else conteudo_vigente(edital)
-    ordem = {
-        str(etapa.get("id")): etapa.get("order") or 0 for etapa in conteudo.get("stages") or []
-    }
-    horizonte = _ordem_do_horizonte(conteudo, corte, ordem)
-    return {
-        inscricao
-        for inscricao, etapa in linhas
-        if str(etapa) in ordem and ordem[str(etapa)] < horizonte
-    }
+            inscricao__modality_id=lista_id,
+        )
+    return saida
 
 
-def _ordem_do_horizonte(conteudo, corte, ordem):
-    """A `order` a partir da qual a retirada não alcança mais as listas do marco (FR-7027).
+def fora_das_vagas(*, edital, corte, noutra_etapa=False):
+    """Quem não ocupa vaga desta lista nem é chamado por ela, por resultado de **qualquer** Etapa.
 
-    Governando Etapa, a dela: a retirada **antes** dela conta. Sem Etapa governada, a da última
-    enumerada **mais um**: a retirada **nela** também conta, porque a ordem do marco já a leu.
+    São os eliminados e, na lista reservada, os retirados da reserva. A pessoa continua na ordem e
+    no lugar da faixa, que não se reabre (164, FR-7015): só não ocupa e não é chamada.
+
+    **Antes ou depois da classificação** (164, FR-7027, emendada em 27/12/2026). A conta parava no
+    horizonte do marco, e o Edital que verifica a autodeclaração depois da classificação convocava
+    pela vaga reservada quem a banca indeferiu, com a área da pessoa dizendo que ela saíra da
+    reserva. O horizonte continua valendo para a ordem, o corte e o sorteio, que já aconteceram; a
+    vaga e a chamada ainda não.
+
+    `noutra_etapa` deixa de lado a Etapa que o corte governa: o indeferido nela ainda regulariza.
+
+    **Um dono só**, pela razão de `habilitadas_pelo_corte`: a apuração, a situação da vaga, o
+    acréscimo e a fila perguntam todos por ela.
     """
-    from processo_seletivo.classificacao.domain.universo import por_identidade
-
-    if corte.etapa_governada_id is not None:
-        return ordem.get(str(corte.etapa_governada_id), 0)
-    perfil = por_identidade(conteudo.get("profiles"), corte.perfil_id)
-    marco = por_identidade(
-        perfil.get("classificationMilestones") if perfil else None, corte.marco_id
+    if corte is None:
+        return set()
+    resultados = ResultadoEtapa.vigentes.filter(
+        _saida_da_lista(corte.lista_id), edital=edital, inscricao__profile_id=corte.perfil_id
     )
-    enumeradas = [ordem.get(str(item), 0) for item in (marco or {}).get("stages") or []]
-    return (max(enumeradas) + 1) if enumeradas else 0
+    if noutra_etapa and corte.etapa_governada_id is not None:
+        resultados = resultados.exclude(etapa_id=corte.etapa_governada_id)
+    return set(resultados.values_list("inscricao_id", flat=True))
 
 
 def _quantidade(linha):
@@ -843,6 +834,32 @@ DECLARACAO = "declaracao"
 AMPLA = "acrescimo_da_ampla"
 # E o efeito da ampla, pela mesma concorrência concomitante (achado da revisão da 184).
 EFEITO_DA_AMPLA = "efeito_da_ampla"
+RESULTADO = "resultado"
+
+
+def _saidas_posteriores(apuracao):
+    """O resultado que tirou alguém da lista depois da apuração, fora da Etapa que o corte governa.
+
+    É a banca que indefere, ou a ausência que elimina, com a lista já apurada: a vaga da pessoa
+    fica sem ninguém, e a apuração vigente a conta ocupada (164, FR-7014). O resultado da Etapa
+    governada fica de fora: a apuração a conta só quando ele existe, e a faixa seguinte sai dela.
+    """
+    saidas = ResultadoEtapa.vigentes.filter(
+        _saida_da_lista(apuracao.lista_id),
+        edital=apuracao.edital_id,
+        consolidado_em__gt=apuracao.emitida_em,
+        inscricao__profile_id=apuracao.perfil_id,
+    )
+    if apuracao.lista_id is not None:
+        saidas = saidas.filter(inscricao__modality_id=apuracao.lista_id)
+    governada = apuracao.corte.etapa_governada_id if apuracao.corte_id is not None else None
+    if governada is not None:
+        saidas = saidas.exclude(etapa_id=governada)
+    return (
+        saidas.order_by()
+        .annotate(porta=Value(RESULTADO, output_field=CharField()))
+        .values_list("porta", flat=True)
+    )
 
 
 def _registros_posteriores(apuracao):
@@ -884,6 +901,7 @@ def _registros_posteriores(apuracao):
     partes = [
         porta(AcrescimoDeVagas, "acrescimosLidos", ACRESCIMO),
         porta(VagaNaoPreenchida, "naoPreenchidasLidas", DECLARACAO),
+        _saidas_posteriores(apuracao),
     ]
     if apuracao.lista_id is not None:
         # **E a quinta, da reservada: o efeito da ampla que ela não leu** (achado da revisão da
@@ -950,8 +968,8 @@ __all__ = [
     "dentro_da_faixa",
     "progrediram_em_ordem",
     "habilitadas_na_etapa",
+    "fora_das_vagas",
     "habilitadas_pelo_corte",
-    "retiradas_da_reserva",
     "historico_do_recorte",
     "movimentos_lidos_por",
     "nao_preenchidas_do_recorte",

@@ -41,7 +41,6 @@ from processo_seletivo.ocupacao.domain import destinacao as conta
 from processo_seletivo.ocupacao.domain import nomes, reversao
 from processo_seletivo.ocupacao.models import VagaNaoPreenchida
 from processo_seletivo.publicacoes.application.selectors import effective_version
-from processo_seletivo.resultados.models import ResultadoEtapa
 from processo_seletivo.shared.api.problems import DomainError
 from processo_seletivo.shared.canonical import canonical_sha256
 
@@ -194,7 +193,7 @@ def _condicao(*, edital, perfil_id, marco_id, lista_id, versao, efetivas):
         edital=edital, perfil_id=perfil_id, marco_id=marco_id, lista_id=lista_id
     )
     habilitadas = selectors.habilitadas_pelo_corte(
-        edital=edital, corte=corte, progrediram=progrediram, conteudo=versao.content
+        edital=edital, corte=corte, progrediram=progrediram
     )
     do_recorte = efeitos_de_ocupacao.efeitos_do_recorte(
         edital=edital, perfil_id=perfil_id, marco_id=marco_id, lista_id=lista_id
@@ -255,21 +254,11 @@ def _condicao(*, edital, perfil_id, marco_id, lista_id, versao, efetivas):
         else {conta.chave(i) for i in progrediram} | conta.incluidos_por_efeito(efeitos)
     )
     etapa = corte.etapa_governada_id if corte is not None else None
-    # **`vigentes`, e não `objects`** — a varredura `test_vigencia_do_resultado.py` o cobra: o
-    # Resultado superado por recurso deferido não elimina mais ninguém.
-    eliminados = (
-        {
-            conta.chave(r.inscricao_id)
-            for r in ResultadoEtapa.vigentes.filter(
-                edital=edital,
-                etapa_id=etapa,
-                inscricao_id__in=[i for i, _ in posicoes],
-                consequencia=ResultadoEtapa.Consequencia.ELIMINADA,
-            )
-        }
-        if etapa is not None and posicoes
-        else set()
-    )
+    # Quem a conta das vagas deixa de fora também não responde por esta: o eliminado e, na reserva,
+    # o retirado dela, em qualquer Etapa.
+    eliminados = {
+        conta.chave(i) for i in selectors.fora_das_vagas(edital=edital, corte=corte)
+    } & membros
     return {
         "posicoes": posicoes,
         "excluidos": conta.excluidos_por_efeito(efeitos),

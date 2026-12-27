@@ -20,8 +20,8 @@ import pytest
 from processo_seletivo.classificacao.application.calculo import _sem_retirada_anterior, _universo
 from processo_seletivo.classificacao.domain import universo_classificavel
 from processo_seletivo.ocupacao.application.selectors import (
+    fora_das_vagas,
     habilitadas_pelo_corte,
-    retiradas_da_reserva,
 )
 from processo_seletivo.publicacoes.application.selectors import effective_version
 from processo_seletivo.resultados.application.consolidacao import consolidar
@@ -161,7 +161,7 @@ def test_a_reserva_nao_conta_a_retirada_ate_o_horizonte(cenario):
     """FR-7014: o corte reservado governa a Prova; Maria foi retirada antes dela."""
     corte = _corte(cenario, lista=MODALIDADE_PPI, governada=cenario["prova"])
 
-    assert retiradas_da_reserva(edital=cenario["edital"], corte=corte) == {cenario["maria"].id}
+    assert fora_das_vagas(edital=cenario["edital"], corte=corte) == {cenario["maria"].id}
     habilitadas = habilitadas_pelo_corte(
         edital=cenario["edital"], corte=corte, progrediram=[cenario["maria"].id]
     )
@@ -172,14 +172,15 @@ def test_a_ampla_conta_a_retirada_como_qualquer_inscricao(cenario):
     """FR-7014: na ampla, a subtração não existe."""
     corte = _corte(cenario, lista=None, governada=cenario["prova"])
 
-    assert retiradas_da_reserva(edital=cenario["edital"], corte=corte) == set()
+    assert fora_das_vagas(edital=cenario["edital"], corte=corte) == set()
 
 
-def test_a_retirada_depois_do_horizonte_nao_alcanca_a_reserva(cenario):
-    """FR-7027: o corte governa a Análise, que vem antes da Heteroidentificação."""
+def test_a_retirada_depois_da_classificacao_tambem_alcanca_a_reserva(cenario):
+    """FR-7027, emendada: o corte governa a Análise, que vem antes da Heteroidentificação, e quem a
+    banca tirou da reserva não ocupa vaga dela nem é chamada por ela."""
     corte = _corte(cenario, lista=MODALIDADE_PPI, governada=cenario["analise"])
 
-    assert retiradas_da_reserva(edital=cenario["edital"], corte=corte) == set()
+    assert fora_das_vagas(edital=cenario["edital"], corte=corte) == {cenario["maria"].id}
 
 
 def test_a_relacao_do_sorteio_da_reserva_nao_traz_a_retirada(cenario):

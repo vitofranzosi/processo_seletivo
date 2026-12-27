@@ -27,6 +27,7 @@ from processo_seletivo.ocupacao.domain import apuracao as calculo
 from processo_seletivo.ocupacao.domain.nomes import ALCANCE_RECORTE
 from processo_seletivo.publicacoes.application.selectors import effective_version
 from processo_seletivo.publicacoes.domain.vocabulario_da_regra import FORMA_POR_PUBLICACAO
+from processo_seletivo.resultados.application.prontidao import sem_a_verificacao
 
 
 def convocacoes_do_recorte(*, edital, perfil_id, marco_id, lista_id=None):
@@ -423,14 +424,13 @@ def contexto_do_recorte(*, edital, perfil_id, marco_id, lista_id=None, at=None):
         edital=edital, perfil_id=perfil_id, marco_id=marco_id, lista_id=lista_id
     )
     etapa = corte.etapa_governada_id if corte is not None else None
-    # Lida uma vez, e só na reservada: é ela que a concorrência concomitante e a retirada da
-    # reserva (164) precisam, e a ampla não paga nada.
+    # Lida uma vez, e só na reservada: é ela que a concorrência concomitante precisa, e a ampla não
+    # paga nada.
     versao = effective_version(edital_id=edital.id, at=at) if lista_id is not None else None
     habilitadas = ocupacao_selectors.habilitadas_pelo_corte(
         edital=edital,
         corte=corte,
         progrediram=ordem,
-        conteudo=versao.content if versao is not None else None,
     )
     # A concorrência concomitante, lida **pela `016`** e não por uma segunda conta: quem ocupa vaga
     # de ampla é titular dela, e essa definição tem um dono só (`FR-252`, `UX-035`).
@@ -516,6 +516,17 @@ def contexto_do_recorte(*, edital, perfil_id, marco_id, lista_id=None, at=None):
             if calculo.chave_da_inscricao(i) not in nao_seguram
         ]
 
+    regularizaveis = fila.regularizaveis(
+        progrediram_em_ordem=ordem,
+        habilitadas=habilitadas,
+        ja_chamados=em_aberto | servidos | encerrados | reclassificados,
+    )
+    if regularizaveis:
+        # **Só o indeferido na Etapa que o corte governa tem o que regularizar.** Quem saiu por
+        # outra — a banca que o tirou da reserva, a ausência que o eliminou — recorre lá.
+        fora = ocupacao_selectors.fora_das_vagas(edital=edital, corte=corte, noutra_etapa=True)
+        regularizaveis = [i for i in regularizaveis if i not in fora]
+
     return {
         "apuracao": apuracao,
         "causasDeObsolescencia": [c["causa"] for c in causas],
@@ -538,15 +549,19 @@ def contexto_do_recorte(*, edital, perfil_id, marco_id, lista_id=None, at=None):
         # Quem ainda vem antes do reclassificado, e só a faixa seguinte traz. Vazia sem ele.
         "alemDaFaixa": alem_da_faixa,
         "reabilitados": reabilitados,
+        # Quem a banca ainda não ouviu não é chamado pela vaga reservada (164, FR-7014).
+        "semVerificacao": (
+            sem_a_verificacao(
+                edital=edital, conteudo=versao.content, lista_id=lista_id, inscricoes=alcancados
+            )
+            if versao is not None
+            else {}
+        ),
         # **Quem pode ser chamado para regularizar é outro conjunto** (`US3`): quem a faixa alcançou
         # e que **não** habilitou — o indeferido. Ele não está na fila de chamada porque não ocupa
         # e não pode ocupar vaga nenhuma enquanto o indeferimento valer; o que a convocação para
         # regularizar lhe dá é a chance de corrigir o que faltou, na ordem de classificação.
-        "regularizaveis": fila.regularizaveis(
-            progrediram_em_ordem=ordem,
-            habilitadas=habilitadas,
-            ja_chamados=em_aberto | servidos | encerrados | reclassificados,
-        ),
+        "regularizaveis": regularizaveis,
         "fila": fila.ordem_de_chamada(
             alcancados_em_ordem=alcancados,
             servidos=servidos,

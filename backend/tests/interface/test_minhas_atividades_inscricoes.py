@@ -127,23 +127,3 @@ def test_com_caso_de_cpf_pendente_toda_publicacao_aguarda(
     [espera] = _das_inscricoes(atividades.aguardando_prazo)
     assert espera.providencia.ato == f"{RECEBIDAS}; {HOMOLOGACAO}"
     assert espera.providencia.razao == a.RAZAO_DO_CPF_NA_PUBLICACAO
-
-
-def test_o_pre_filtro_larga_o_edital_que_ja_cumpriu_a_relacao_e_analisa_depois(
-    gestor, api_client, manager_headers, monkeypatch
-):
-    """Com a análise só depois da classificação e a relação publicada, nada mais é devido: o
-    Edital sai do pré-filtro do Publicador, e a derivação não roda nele (code review do #648)."""
-    from processo_seletivo.interface import andamento as a
-    from processo_seletivo.interface import prefiltros
-
-    cenario = montar(gestor, api_client, manager_headers, seed=1964, codigo="1964")
-    inscrever_no(cenario, 1, primeiro=1964)
-    escopo = cenario["edital"].processo.institution_scope
-    assert cenario["edital"].id in {e.id for e in prefiltros.resultados_a_publicar(escopo)}
-
-    publicar(cenario, "RECEBIDAS", chave="1964-r")
-    # A análise deste Edital vem antes da classificação: ainda cabe o preliminar.
-    assert cenario["edital"].id in {e.id for e in prefiltros.resultados_a_publicar(escopo)}
-    monkeypatch.setattr(a, "analise_das_inscricoes", lambda conteudo: (a.ANALISE_DEPOIS, ()))
-    assert cenario["edital"].id not in {e.id for e in prefiltros.resultados_a_publicar(escopo)}
