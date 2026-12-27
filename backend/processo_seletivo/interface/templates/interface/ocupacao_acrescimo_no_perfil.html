@@ -28,7 +28,7 @@ primeira chamada: a regra e do Edital, e ninguem a declarou.
 <h2>As vagas, uma a uma</h2>
 <ol class="consequencias">
   {% for vaga in previa.vagas %}
-  <li>{{ vaga.posicao }}ª posição da sequência → {{ vaga.rotulo }}: {% if vaga.pessoa %}{{ vaga.pessoa }}{% else %}a ordem desta lista não alcança ninguém para esta vaga. {% if vaga.reversao %}{% if vaga.reversaoTranscrita %}A volta à ampla transcrita da sequência{% else %}A reversão que o Edital declara{% endif %} a cede pela apuração da lista.{% else %}O Edital não declara destino estruturado: a vaga fica faltando nesta lista. A passagem à posição seguinte da sequência depende de decisão institucional ainda não tomada.{% endif %}{% endif %}</li>
+  <li>{{ vaga.posicao }}ª posição da sequência → {{ vaga.rotulo }}: {% if vaga.pessoa %}{{ vaga.pessoa }}{% else %}a ordem desta lista não alcança ninguém para esta vaga. {% if vaga.reversao %}{% if vaga.reversaoTranscrita %}A volta à ampla transcrita da sequência{% else %}A reversão que o Edital declara{% endif %} a leva à ampla concorrência{% if vaga.reversao == "ON_EXHAUSTION" %} por ato próprio, na ocupação, quando ninguém mais desta lista puder ocupá-la{% else %} pela apuração da lista{% endif %}.{% else %}O Edital não declara destino estruturado: a vaga fica faltando nesta lista. A passagem à posição seguinte da sequência depende de decisão institucional ainda não tomada.{% endif %}{% endif %}</li>
   {% endfor %}
 </ol>
 {% else %}

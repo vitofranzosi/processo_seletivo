@@ -462,7 +462,8 @@ def contexto_do_recorte(*, edital, perfil_id, marco_id, lista_id=None, at=None):
     # que é o defeito que esta feature existe para eliminar.
     titulares = calculo.titulares_iniciais(
         progrediram_em_ordem=ordem,
-        efetivas=apuracao.efetivas if apuracao else 0,
+        # A janela, e não as efetivas: a vaga que a comissão destinou à ampla não a encolhe (155).
+        efetivas=apuracao.janela if apuracao else 0,
         ocupantes_da_ampla=concomitantes,
     )
     # **Quem já está servido**, e não quantos: a contagem é da `016`, e a `UX-035` a varre.

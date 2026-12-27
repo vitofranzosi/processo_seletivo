@@ -63,7 +63,7 @@ que ela apurou, e quem audita precisa ver as duas.
   {% if passo.movimentos %}
   <ul class="consequencias">
     {% for movimento in passo.movimentos %}
-    <li>Reversão de cota: {{ movimento.quantidade|contagem:"vaga,vagas" }} — {{ movimento.causa }}</li>
+    <li>{% if movimento.especie == "DESFAZIMENTO_DA_REVERSAO" %}Reversão desfeita{% else %}Reversão de cota{% endif %}: {{ movimento.quantidade|contagem:"vaga,vagas" }} — {{ movimento.causa }}</li>
     {% endfor %}
   </ul>
   {% else %}
@@ -74,7 +74,7 @@ que ela apurou, e quem audita precisa ver as duas.
   <p class="aviso" role="status"><strong>Esta apuração está obsoleta.</strong> O mundo mudou depois dela:</p>
   <ul class="consequencias">
     {% for causa in passo.causasDeObsolescencia %}
-    <li>{% if causa == "ordem_sucedida" %}a ordem deste recorte foi sucedida{% elif causa == "corte_obsoleto" %}o corte deste recorte não é o que ela leu{% elif causa == "quadro_retificado" %}a linha do quadro que ela leu mudou por Retificação{% elif causa == "movimento_posterior" %}um movimento de vaga alcançou este recorte depois dela{% endif %}</li>
+    <li>{% if causa == "ordem_sucedida" %}a ordem deste recorte foi sucedida{% elif causa == "corte_obsoleto" %}o corte deste recorte não é o que ela leu{% elif causa == "quadro_retificado" %}a linha do quadro que ela leu mudou por Retificação{% elif causa == "movimento_posterior" %}uma vaga passou de uma lista a outra depois dela, e isso muda o que este recorte conta{% endif %}</li>
     {% endfor %}
   </ul>
   {% endif %}

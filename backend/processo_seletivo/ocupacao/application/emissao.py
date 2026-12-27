@@ -96,9 +96,10 @@ def emitir_sucessora_por_efeito(
     ato que a pediu e com o motivo que ele declarou. O que muda é que ela não abre transação nem
     trava o Processo: quem chama já os tem, e a idempotência é a do ato que a pediu.
 
-    **Devolve `None` quando a conta moveria vaga** pela reversão declarada, e nada é gravado. As
-    recusas da emissão (`ordem_nao_vigente`, `sem_quadro_publicado`, empate na fronteira) sobem como
-    sobem na tela, e quem chama decide o que fazer com elas.
+    **Devolve `None` quando a conta moveria vaga** pela reversão declarada — desde a `155`, só a por
+    saldo (FR-6315) —, e nada é gravado. As recusas da emissão (`ordem_nao_vigente`,
+    `sem_quadro_publicado`, empate na fronteira) sobem como sobem na tela, e quem chama decide o que
+    fazer com elas.
 
     O nome não cita convocação, e é de propósito: esta feature não conhece esse fato (`UX-034`). Ela
     sabe que um efeito entrou pela porta e que alguém pediu o número seguinte.
@@ -222,6 +223,13 @@ def _apurar(*, actor, edital, perfil, marco, lista, motivo, now, movimento_admit
     # que ele não a ocupou.
     # **E os acréscimos da ampla que essa conta leu, congelados** (184, T-006): a reservada fica
     # obsoleta quando a ampla recebe vaga depois dela, e a reprodução sabe o que ela considerou.
+    # **E os movimentos da ampla, pela mesma razão** (155): a vaga que outra cota mandou para lá
+    # muda quem ocupa por ela.
+    movimentos_da_ampla = (
+        selectors._movimentos_que_alcancam(edital=edital, perfil=perfil, marco=marco, lista=None)
+        if lista is not None
+        else []
+    )
     acrescimos_da_ampla = (
         selectors.acrescimos_da_ampla(edital=edital, perfil_id=perfil, marco_id=marco)
         if lista is not None
@@ -249,6 +257,15 @@ def _apurar(*, actor, edital, perfil, marco, lista, motivo, now, movimento_admit
         if lista is not None
         else set()
     )
+    # Aqui, e não no topo: `destinacao` importa este módulo, e a seta é dela para cá.
+    from processo_seletivo.ocupacao.application import destinacao
+
+    # Todo movimento do marco alcança a ampla: um dos dois é a lista inteira deles.
+    do_marco = movimentos_da_ampla if lista is not None else movimentos
+    destinacao.recusar_cota_alem_das_vagas(
+        edital=edital, perfil_id=perfil, marco_id=marco, versao=versao, movimentos=do_marco
+    )
+    cedidas_pelo_ato = destinacao.cedidas_pelo_ato(do_marco).get(lista, 0) if lista else 0
     try:
         publicadas, efetivas, contadas = calculo.contar(
             publicadas=_quantidade(linha),
@@ -259,6 +276,7 @@ def _apurar(*, actor, edital, perfil, marco, lista, motivo, now, movimento_admit
             efeitos_lidos=efeitos_de_ocupacao.efeitos_lidos_por(efeitos),
             empates_residuais=empates,
             acrescidas=conta_do_acrescimo.saldo((a.especie, a.quantidade) for a in acrescimos),
+            cedidas_pelo_ato=cedidas_pelo_ato,
         )
     except calculo.EmpateNaFronteiraDoAlvo as erro:
         # **Recusar é o desfecho, e não escolher** (019, `R-002`). A mensagem nomeia a posição
@@ -286,6 +304,11 @@ def _apurar(*, actor, edital, perfil, marco, lista, motivo, now, movimento_admit
     # a comissão declarou não preenchida, com fundamento, continua declarada até o ato contrário, e
     # a reversão alcança só o que sobra. Cedê-la seria desfazer a declaração sem ato — o que a
     # `155` exclui (D-001) —, e deixá-la na conta faria a apuração passar das vagas.
+    #
+    # **Só o saldo ainda cede aqui** (155, FR-6315, R-010). Por esgotamento a apuração informa a
+    # ocupação, e a vaga sem quem a ocupe vai à ampla pelo ato próprio da destinação
+    # (`application/destinacao.py`), com conferência e fundamento. O ramo do saldo fica como estava
+    # até a decisão do usuário sobre a condição dele (D-015).
     # **A reversão transcrita é a segunda fonte, e só quando o Perfil publicado não declara
     # nenhuma** (184, FR-8611, T-009): o texto do Edital a escreve, e a comissão a transcreveu com o
     # item citado junto da sequência. A publicada vence sempre.
@@ -298,11 +321,10 @@ def _apurar(*, actor, edital, perfil, marco, lista, motivo, now, movimento_admit
             especie=especie_da_reversao,
             efetivas=efetivas,
             ocupadas=ocupadas + nao_preenchidas,
-            ha_quem_ocupar=movimento_de_vaga.ha_quem_ocupar(
-                edital=edital, marco_id=marco, lista_id=lista, ja_ocupadas=ocupadas
-            ),
+            # O saldo não pergunta se há quem ocupar; quem perguntava era o esgotamento.
+            ha_quem_ocupar=False,
         )
-        if lista is not None
+        if lista is not None and especie_da_reversao == nomes.REVERSAO_POR_SALDO
         else 0
     )
     if cede and not movimento_admitido:
@@ -358,6 +380,8 @@ def _apurar(*, actor, edital, perfil, marco, lista, motivo, now, movimento_admit
             "acrescimosLidos": [str(a.id) for a in acrescimos],
             **(
                 {
+                    "cedidasPeloAto": cedidas_pelo_ato,
+                    "movimentosDaAmplaLidos": [str(m.id) for m in movimentos_da_ampla],
                     "acrescimosDaAmplaLidos": [str(a.id) for a in acrescimos_da_ampla],
                     "efeitosDaAmplaLidos": [str(e.id) for e in efeitos_da_ampla],
                 }
@@ -425,11 +449,23 @@ def conferir_limite(*, efetivas, ocupadas, nao_preenchidas):
     """Recusa, pelo nome, a conta que o banco recusaria com `IntegrityError` (155, R-002).
 
     `ck_apuracao_ocupadas_no_limite` exige `ocupadas + nao_preenchidas <= efetivas`. A declaração
-    não passa do saldo, mas o mundo muda depois dela: uma inclusão registrada pela condução pode
-    fazer a apuração seguinte contar mais ocupadas do que cabem ao lado das não preenchidas. **Nada
-    é ajustado em silêncio** — rebaixar a declaração na conta seria desfazê-la sem ato —, e a recusa
-    diz o caminho: desfazer a declaração, com motivo, antes de apurar de novo.
+    não passa do saldo, mas o mundo muda depois dela: uma inclusão registrada pela condução, ou o
+    desfazimento de uma destinação que a ampla recebeu, pode fazer a apuração seguinte contar mais
+    ocupadas do que cabem ao lado das não preenchidas. **Nada é ajustado em silêncio** — rebaixar a
+    declaração na conta seria desfazê-la sem ato —, e a recusa diz o caminho: desfazer a
+    declaração, com motivo, antes de apurar de novo.
     """
+    if int(efetivas) < 0:
+        # **Aqui o que sobra é vaga cedida, e não declaração**: o quadro foi retificado para menos
+        # depois de a apuração ceder a vaga por saldo. A que o ato destinou é recusada antes, por
+        # `destinacao.recusar_cota_alem_das_vagas`.
+        raise DomainError(
+            nomes.CEDIDAS_ALEM_DAS_VAGAS,
+            "O quadro em vigor publica menos vagas nesta lista do que as que ela já cedeu à ampla "
+            "concorrência, pela reversão da quantidade não preenchida. Corrija o quadro, por "
+            "Retificação, antes de apurar de novo.",
+            409,
+        )
     if int(ocupadas) + int(nao_preenchidas) > int(efetivas):
         raise DomainError(
             nomes.NAO_PREENCHIDAS_ALEM_DAS_VAGAS,

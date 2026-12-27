@@ -244,7 +244,10 @@ def causas_de_obsolescencia(apuracao, *, at=None):
         causas.append(
             {
                 "causa": nomes.CAUSA_MOVIMENTO_POSTERIOR,
-                "descricao": "Um movimento de vaga alcançou este recorte depois desta apuração.",
+                "descricao": (
+                    "Uma vaga passou de uma lista a outra depois desta apuração, e isso muda "
+                    "o que este recorte conta."
+                ),
             }
         )
     # **Uma consulta para as três portas** (155, FR-6326): o efeito, o acréscimo e a declaração de
@@ -683,21 +686,37 @@ def _quantidade(linha):
     return quantidade if isinstance(quantidade, int) and not isinstance(quantidade, bool) else 0
 
 
+def _movimentos_do_marco(*, edital, perfil, marco):
+    """Os movimentos de um Perfil e marco, pelos **dois** caminhos (155, R-001).
+
+    O movimento da emissão só tem o recorte pela apuração que o gravou; o da destinação tem o
+    recorte próprio, e pode não ter apuração — a lista de sorteio sem relação (R-007). Perguntar só
+    por `apuracao__...` deixaria este de fora em silêncio: a vaga sairia da reserva e não chegaria à
+    ampla.
+    """
+    return MovimentoDeVaga.objects.filter(
+        Q(apuracao__edital=edital, apuracao__perfil_id=perfil, apuracao__marco_id=marco)
+        | Q(edital=edital, perfil_id=perfil, marco_id=marco)
+    )
+
+
 def _movimentos_que_alcancam(*, edital, perfil, marco, lista):
     """Os movimentos que alcançam o recorte, cedendo ou recebendo.
 
     **A busca é pelo recorte, e não pela apuração**: o movimento nasce com a apuração da origem, e
     é a do destino que o lê — procurá-lo por `apuracao` devolveria só o que a própria origem gravou.
     """
-    candidatos = MovimentoDeVaga.objects.filter(
-        apuracao__edital=edital, apuracao__perfil_id=perfil, apuracao__marco_id=marco
-    ).order_by("registrado_em")
-    return [
-        m
-        for m in candidatos
-        if calculo.mesma_lista(m.origem_lista_id, lista)
-        or calculo.mesma_lista(m.destino_lista_id, lista)
-    ]
+    candidatos = _movimentos_do_marco(edital=edital, perfil=perfil, marco=marco).order_by(
+        "registrado_em", "id"
+    )
+    return [m for m in candidatos if alcanca(m, lista)]
+
+
+def alcanca(movimento, lista):
+    """Se o movimento cede ou recebe vaga nesta lista; `None` é a ampla."""
+    return calculo.mesma_lista(movimento.origem_lista_id, lista) or calculo.mesma_lista(
+        movimento.destino_lista_id, lista
+    )
 
 
 def _quadro_retificado(apuracao, *, at=None):
@@ -721,23 +740,42 @@ def _quadro_retificado(apuracao, *, at=None):
 
 
 def _movimento_posterior(apuracao):
-    """Movimento que alcança o recorte e é mais novo que a apuração vigente.
+    """Movimento que muda o que o recorte conta, e que a apuração vigente não leu.
 
     A comparação é por **id congelado**, e não por instante: o movimento nasce na mesma transação da
     apuração da origem, e comparar horários faria o próprio movimento da origem parecer posterior a
     ela mesma.
+
+    **Na reservada, também o movimento que só alcança a ampla** (155, achado da revisão de
+    26/12/2026). A vaga que outra cota manda à ampla pode fazer titular dela quem ocupa esta lista:
+    a pessoa passava a contar nas duas, a apuração daqui seguia vigente com zero a ocupar, e o
+    próximo da cota nunca era chamado. É o que `acrescimosDaAmplaLidos` já faz com a vaga acrescida
+    (184). A apuração anterior à chave não a tem: para ela, posterior é o registrado depois de ela
+    ser emitida, como nos efeitos da ampla.
+
+    **Só o movimento gravado pelo ato** — a destinação e o desfazimento dela. A cessão que a
+    apuração faz por saldo continua como era antes da `155`: a condição dela é decisão em aberto
+    (D-015), e reapurar por causa dela tira a vaga de quem a janela encolhida deixa de fora
+    (`doc/achado-janela-encolhida-na-reversao-por-saldo.md`).
     """
-    lidos = {str(i) for i in (apuracao.universo or {}).get("movimentosLidos") or []}
-    alcancam = MovimentoDeVaga.objects.filter(
-        apuracao__edital=apuracao.edital_id,
-        apuracao__perfil_id=apuracao.perfil_id,
-        apuracao__marco_id=apuracao.marco_id,
-    )
-    for movimento in alcancam:
-        toca = calculo.mesma_lista(
-            movimento.origem_lista_id, apuracao.lista_id
-        ) or calculo.mesma_lista(movimento.destino_lista_id, apuracao.lista_id)
-        if toca and str(movimento.id) not in lidos:
+    universo = apuracao.universo or {}
+    lidos = {str(i) for i in universo.get("movimentosLidos") or []}
+    da_ampla = universo.get("movimentosDaAmplaLidos")
+    if da_ampla is not None:
+        lidos |= {str(i) for i in da_ampla}
+    for movimento in _movimentos_do_marco(
+        edital=apuracao.edital_id, perfil=apuracao.perfil_id, marco=apuracao.marco_id
+    ):
+        if str(movimento.id) in lidos:
+            continue
+        if alcanca(movimento, apuracao.lista_id):
+            return True
+        if (
+            apuracao.lista_id is not None
+            and movimento.edital_id is not None
+            and alcanca(movimento, None)
+            and (da_ampla is not None or movimento.registrado_em > apuracao.emitida_em)
+        ):
             return True
     return False
 
