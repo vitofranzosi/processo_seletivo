@@ -215,7 +215,7 @@ divergência genérica uma vez.
     {% for item in posicoes %}
       <tr{% if item.empate_residual %} class="grupo-empatado"{% endif %}>
         <td>{{ item.posicao }}º{% if item.empate_residual %}<span class="situacao s-EM_REVISAO" aria-describedby="sobre-o-que-sobrou">Empate residual</span>{% endif %}</td>
-        <td>{{ item.nome }}<span class="protocolo">{{ item.protocolo|default:item.inscricao_id }}</span></td>
+        <td><a href="{% url 'interface:percurso' edital.id item.inscricao_id %}">{{ item.nome }}</a><span class="protocolo">{{ item.protocolo|default:item.inscricao_id }}</span></td>
         {% if tem_grupos_na_ordem %}<td>{{ item.grupo|default:"—" }}</td>{% endif %}
         <td>{% if item.modalidade_id %}{{ item.modalidade|default:"Modalidade fora da versão vigente" }}{% else %}<span class="nenhuma">Não declarada</span>{% endif %}</td>
         <td class="numero">{% if item.pontuacao is None %}<span class="nenhuma">Não se aplica</span>{% else %}{{ item.pontuacao|pontuacao }}{% endif %}</td>
@@ -263,7 +263,7 @@ divergência genérica uma vez.
   <table>
     <caption class="oculto">Participantes do universo sem posição classificatória</caption>
     <thead><tr><th scope="col">Inscrição</th><th scope="col">Participante</th><th scope="col">Consequência</th><th scope="col">Motivo</th></tr></thead>
-    <tbody>{% for item in sem_posicao %}<tr><td>{{ item.protocolo|default:item.inscricao_id }}</td><td>{{ item.nome }}</td><td>{{ item.consequencia_por_extenso|default:"Sem pontuação" }}</td><td>{{ item.motivo }}</td></tr>{% endfor %}</tbody>
+    <tbody>{% for item in sem_posicao %}<tr><td>{{ item.protocolo|default:item.inscricao_id }}</td><td><a href="{% url 'interface:percurso' edital.id item.inscricao_id %}">{{ item.nome }}</a></td><td>{{ item.consequencia_por_extenso|default:"Sem pontuação" }}</td><td>{{ item.motivo }}</td></tr>{% endfor %}</tbody>
   </table>
   </div>
 </section>

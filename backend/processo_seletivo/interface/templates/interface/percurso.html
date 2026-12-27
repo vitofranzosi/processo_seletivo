@@ -1,0 +1,39 @@
+{% extends "interface/base.html" %}{% load interface_extras estaticos %}
+{% block titulo %}{{ inscricao.nome }} — percurso{% endblock %}
+{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} {% include "interface/_ate_o_edital_na_trilha.html" %} <span aria-current="page">{{ inscricao.nome }}</span></nav>{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/grupos/porque-da-ordem.css' %}"><link rel="stylesheet" href="{% estatico 'interface/telas/percurso.css' %}">{% endblock %}
+{% block conteudo %}
+{% comment %}
+**Uma pessoa, do começo ao fim** (230). A pergunta chega assim, por um nome: "por que fulana não está na
+lista?". A página só lê, e cada passo leva à página do ato em que o fato aconteceu.
+{% endcomment %}
+<h1>{{ inscricao.nome }}</h1>
+<p class="sub">{{ inscricao.protocolo }}{% if percurso.perfil %} · {{ percurso.perfil }}{% endif %}{% if percurso.modalidade %} · {{ percurso.modalidade }}{% endif %} · Edital {{ edital.number }}/{{ edital.year }}</p>
+
+<section class="onde-esta" aria-labelledby="titulo-onde">
+  <h2 id="titulo-onde">Onde está agora</h2>
+  <p>{{ percurso.resumo }}</p>
+</section>
+
+<section aria-labelledby="titulo-percurso">
+  <h2 id="titulo-percurso">O percurso</h2>
+  <ol class="percurso">
+  {% for passo in percurso.passos %}
+    <li class="passo p-{{ passo.situacao }}">
+      <h3>{{ passo.nome }} <span class="selo">{{ passo.selo }}</span></h3>
+      {% for texto in passo.textos %}<p>{{ texto }}</p>{% endfor %}
+      {% if passo.url %}<p><a href="{{ passo.url }}">Abrir a convocação</a></p>{% endif %}
+      {% for lista in passo.listas %}
+      <div class="na-lista">
+        <p><strong>{{ lista.rotulo }}:</strong> {% for texto in lista.textos %}{{ texto }} {% endfor %}<a href="{{ lista.url }}">Abrir a lista</a></p>
+        {% with porque=lista.porque %}{% if porque %}
+        <p class="nota">Motivo da posição: {{ porque.frase.antes }}{% if porque.frase.destaque %}<strong>{{ porque.frase.destaque }}</strong>{% endif %}{{ porque.frase.depois }}</p>
+        {% if porque.conta %}<details class="nao-chegaram"><summary>Como a nota se formou</summary><div class="como-se-formou"><div>{% include "interface/_conta_da_nota.html" with conta=porque.conta %}</div></div></details>{% endif %}
+        {% endif %}{% endwith %}
+      </div>
+      {% endfor %}
+    </li>
+  {% endfor %}
+  </ol>
+</section>
+{% endblock %}

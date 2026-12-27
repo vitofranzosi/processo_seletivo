@@ -315,7 +315,9 @@ QUEM_CARREGA = {
         "ordenacao_confirmar.html",
         "ato_ordenacao.html",
         "marco_conferir.html",
+        "percurso.html",
     },
+    "interface/telas/percurso.css": {"percurso.html"},
     # A ficha do barema (146): na Mesa, resumida nas conclusões preservadas, e no julgamento.
     "interface/grupos/ficha-do-barema.css": {
         "mesa_inscricao.html",

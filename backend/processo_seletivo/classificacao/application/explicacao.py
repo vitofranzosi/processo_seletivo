@@ -191,13 +191,13 @@ def quem_nao_chegou(*, edital, conteudo, perfil_id, marco, lista_id, participant
     )
     ate_o_marco = {str(item["id"]): item for item in etapas if (item.get("order") or 0) <= ultima}
     resultados = _resultados(fora, em)
-    faixas = _fora_da_faixa(edital, perfil_id, fora, ate_o_marco, resultados, em, conteudo=conteudo)
+    faixas = fora_da_faixa(edital, perfil_id, fora, ate_o_marco, resultados, em, conteudo=conteudo)
     alcances = {
         identidade: alcance_da_etapa.modalidades_alcancadas(conteudo, etapa)
         for identidade, etapa in ate_o_marco.items()
         if (etapa.get("order") or 0) < ultima
     }
-    sem_efeito = _sem_efeito_pelo_cpf(edital, fora, em)
+    sem_efeito = sem_efeito_pelo_cpf(edital, fora, em)
 
     por_motivo = {}
     for identidade, inscricao in fora.items():
@@ -247,7 +247,7 @@ def _resultados(inscricoes, em):
     return saida
 
 
-def _fora_da_faixa(edital, perfil_id, inscricoes, etapas, resultados, em, *, conteudo):
+def fora_da_faixa(edital, perfil_id, inscricoes, etapas, resultados, em, *, conteudo):
     """`{inscrição: {Etapa governada: FORA, SEM_ITEM ou ESPERA}}` de quem a faixa não levou.
 
     A pergunta é a da participação (`resultados.application.prontidao._dentro_da_faixa`): havendo
@@ -319,7 +319,7 @@ def _retirada_antes(etapas, resultados, governada):
     )
 
 
-def _sem_efeito_pelo_cpf(edital, inscricoes, em):
+def sem_efeito_pelo_cpf(edital, inscricoes, em):
     """As que a análise de CPF coincidente deixou sem efeito, ou trocou por outra (182).
 
     **Pela decisão que valia no instante perguntado**: a revisão troca a decisão, e a que veio
@@ -382,4 +382,13 @@ def _motivo(etapas, alcancada_por, resultados, faixas, lista_id, *, sem_efeito=F
     return depois_de_todas, NAO_CONSIDERADA
 
 
-__all__ = ["da_proposta", "do_ato", "quem_nao_chegou"]
+__all__ = [
+    "ESPERA",
+    "FORA",
+    "SEM_ITEM",
+    "da_proposta",
+    "do_ato",
+    "fora_da_faixa",
+    "quem_nao_chegou",
+    "sem_efeito_pelo_cpf",
+]
