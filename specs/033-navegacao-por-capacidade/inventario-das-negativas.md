@@ -164,6 +164,7 @@ reprova**, e obrigar quem o escreveu a classificá-lo é o ponto.
 | 5287 | `_perfil_do_marco` | não | não | objeto inexistente | marco sem Perfil no conteúdo publicado |
 | 5318 | `emitir_ordenacao` | sim | não | propagação de 404 do domínio | idem |
 | 5381 | `emitir_ordenacao` | sim | não | propagação de 404 do domínio | idem |
+| 9535 | `_conferir_a_ordenacao` | sim | não | propagação de 404 do domínio | **acrescentada pela `229`** — a conferência que saiu de `emitir_ordenacao`, sob a mesma porta |
 | 5403 | `corte_historico` | sim | não | objeto inexistente | corte inexistente dentro de Edital já autorizado |
 | 5471 | `_identidade_ou_404` | não | não | objeto inexistente | identificador que não é UUID |
 | 5507 | `corte` | sim | não | propagação de 404 do domínio | idem |
