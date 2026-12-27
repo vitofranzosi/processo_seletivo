@@ -6,7 +6,7 @@ incrementos ficam no planejamento. Cada um tem aprovação própria, e nenhum au
 | Ordem | Incremento | Estado | Depende de |
 |---|---|---|---|
 | 1 | **A lista se explica** | aprovado em 27/12/2026 e implementado na spec [`228`](../specs/228-classificacao-que-se-explica/spec.md); [evidências](evidencias-classificacao-explicavel-2026-12-27.md) | — |
-| 2 | **O que mudou** | **próxima entrega**, por decisão do usuário; sem spec ainda | 1 na `main` |
+| 2 | **O que mudou** | implementado em 27/12/2026 na spec [`229`](../specs/229-o-que-mudou-no-calculo/spec.md); [evidências](evidencias-o-que-mudou-2026-12-27.md) | 1 na `main` |
 | 3 | **Uma pessoa, do começo ao fim** | evolução posterior; sem spec ainda | 1, e o que a comissão disser ao usá-lo |
 
 Os desenhos dos três estão nos [protótipos](estudo-classificacao-explicavel-2026-12-27/prototipos.html).

@@ -315,6 +315,8 @@ def test_mil_posicoes_explicadas_no_mesmo_teto_e_com_as_mesmas_consultas(
 
     corpo = resposta.content.decode()
     assert corpo.count('<td class="razao') == ESCALA, "a premissa: todas têm posição e motivo"
+    # O retrato da leitura, que o formulário leva (229, SC-6701).
+    assert 0 < len(resposta.context["retrato"]) < 100 * 1024
     print(
         f"\n[escala] lista explicada: {ESCALA} posições em {duracao:.3f}s, "
         f"{len(corpo) // 1024} KB, {len(pequena)} → {len(grande)} consultas"
