@@ -14,16 +14,26 @@ from processo_seletivo.classificacao.models import AtoDeOrdenacao
 from processo_seletivo.inscricoes.models import Inscricao
 from processo_seletivo.publicacoes.models_retificacao import VersaoConsolidada
 from processo_seletivo.resultados.models import ResultadoEtapa
+from processo_seletivo.shared.api.problems import DomainError
 from tests.fixtures.corte import MARCO, montar_cenario_do_corte
 from tests.fixtures.corte import emitir as emitir_o_corte
 from tests.fixtures.divulgacao import avaliar, emitir, montar_marco
+from tests.fixtures.publicacao import retify
 from tests.fixtures.recursos import deferir_corrigindo
 from tests.integration.classificacao.test_previa_equivale_ao_oficial import (
+    EXPERIENCIA,
     FATOS,
     persistir_cenario,
 )
 from tests.interface.conftest import identificar
-from tests.interface.test_porque_da_ordem import CRITERIOS, TRIO, _campo, abrir, texto
+from tests.interface.test_porque_da_ordem import (  # noqa: F401
+    CRITERIOS,
+    TRIO,
+    _campo,
+    abrir,
+    intermediaria,
+    texto,
+)
 
 pytestmark = [
     pytest.mark.django_db(transaction=True),
@@ -215,3 +225,76 @@ def test_a_auditoria_nao_leva_retrato(client, trio):
     identificar(client, "iris", ["auditor"])
 
     assert abrir(client, trio["edital"], trio["marco"]).context["retrato"] == ""
+
+
+# --- a revisão de 27/12: a causa certa, e o desfecho que não se perde ----------------------------
+
+
+def test_o_recurso_e_a_causa_mesmo_com_o_edital_retificado(presidencia, trio, gestor, api_client):
+    """A Retificação do rótulo de um fato não muda a nota de ninguém; o recurso, sim."""
+    emitir(trio, gestor, chave="emitir-229")
+    retify(
+        api_client,
+        trio["edital"],
+        [
+            {
+                "targetPath": (
+                    f"/profiles/id={trio['perfil']}/declaredFacts/id={EXPERIENCIA}/label"
+                ),
+                "operation": "REPLACE",
+                "newValue": "Tempo de casa",
+            }
+        ],
+        suffix="fato-229",
+    )
+    versao = VersaoConsolidada.objects.filter(edital=trio["edital"]).latest("materialized_at")
+    superado = ResultadoEtapa.vigentes.get(inscricao=trio["inscricoes"][4])
+    deferir_corrigindo(superado, versao=versao, pontuacao="95.0000", consequencia="HABILITADA")
+
+    [pessoa] = [
+        item
+        for item in abrir(presidencia, trio["edital"], trio["marco"]).context["mudanca_no_ato"][
+            "pessoas"
+        ]
+        if item["id"] == str(trio["inscricoes"][4].id)
+    ]
+
+    assert pessoa["causa"].startswith("Recurso decidido na Etapa")
+
+
+def test_quem_volta_por_recurso_numa_etapa_anterior_tem_a_causa_dita(
+    presidencia,
+    intermediaria,  # noqa: F811
+):
+    """A classificação final lê a segunda Etapa, e o recurso foi na primeira."""
+    edital = intermediaria["edital"]
+    campos = _campos(abrir(presidencia, edital, intermediaria["marco"]).content.decode())
+    versao = VersaoConsolidada.objects.filter(edital=edital).latest("materialized_at")
+    superado = ResultadoEtapa.vigentes.get(inscricao=intermediaria["inscricoes"][2])
+    deferir_corrigindo(superado, versao=versao, pontuacao="66.0000", consequencia="HABILITADA")
+
+    lido = texto(presidencia.post(_emitir_url(intermediaria), campos))
+
+    assert re.search(
+        r"Candidata 2313 \S+ Não estava Sem posição Recurso decidido na Etapa Análise", lido
+    )
+
+
+def test_a_falha_ao_explicar_nao_perde_o_desfecho_do_gesto(presidencia, trio, gestor, monkeypatch):
+    from processo_seletivo.interface import views
+
+    url = reverse("interface:gesto-do-marco", args=[trio["edital"].id, trio["marco"], "ordenar"])
+    conferencia = presidencia.post(url, {}).content.decode()
+    ocultos = r'name="((?:recorte|assinatura_|retrato_|chave)[^"]*)" value="([^"]*)"'
+    campos = dict(re.findall(ocultos, conferencia))
+    avaliar_a_que_falta(trio, gestor)
+
+    def recusa(**_):
+        raise DomainError("cpf_pendente", "Há CPF coincidente a decidir.", 409)
+
+    monkeypatch.setattr(views, "calcular_ordem", recusa)
+    resposta = presidencia.post(url, {**campos, "confirmar": "1"}, follow=True)
+
+    assert resposta.status_code == 200
+    assert "1 recusado" in texto(resposta)
+    assert "A ordem mudou desde a sua leitura" in texto(resposta)
