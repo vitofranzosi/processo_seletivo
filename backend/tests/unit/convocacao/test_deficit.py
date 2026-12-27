@@ -22,17 +22,23 @@ SUPLENTE = "p2"
 OUTRO_SUPLENTE = "p3"
 
 
-def apuracao(faltando):
-    return SimpleNamespace(faltando=faltando)
+def apuracao(faltando, efetivas=None):
+    """A apuração contou o titular: as efetivas são ele e as que faltam."""
+    efetivas = 1 + faltando if efetivas is None else efetivas
+    return SimpleNamespace(faltando=faltando, efetivas=efetivas, nao_preenchidas=0)
 
 
-def contexto(*, ocupando=(TITULAR,), em_aberto=()):
-    return {"ocupando": {str(i) for i in ocupando}, "emAberto": set(em_aberto)}
+def contexto(*, ocupando=(TITULAR,), em_aberto=(), faltando=1):
+    return {
+        "ocupando": {str(i) for i in ocupando},
+        "emAberto": set(em_aberto),
+        "apuracao": apuracao(faltando),
+    }
 
 
 def recusar(*, especie=nomes.SUPLENCIA, inscricao=SUPLENTE, faltando=1, em_aberto=(), sucede=None):
     _recusar_por_deficit(
-        contexto(em_aberto=em_aberto),
+        contexto(em_aberto=em_aberto, faltando=faltando),
         especie=especie,
         inscricao=inscricao,
         apuracao=apuracao(faltando),

@@ -453,6 +453,7 @@ def _leitura(linhas, **extra):
         "porEstado": por_estado,
         "convocadas": len(linhas),
         "canal": canal.MENSAGEM,
+        "vagasSemPessoa": (extra.get("ocupacao") or {}).get("faltando") or 0,
         **extra,
     }
 
@@ -691,6 +692,17 @@ def test_a_chamada_para_a_vaga_que_vagou_em_aberto_cobre_a_vaga():
     aberta = _linha(nomes.CONVOCADO_PRAZO_EM_CURSO, n=2)
     aberta["convocacao"] = SimpleNamespace(id="c2", vencimento=None, especie=nomes.SUPLENCIA)
     leitura = _leitura([_desfechada(1), aberta], ocupacao={"faltando": 1}, fila=[ESTELA])
+
+    chaves = [p.chave for p in c.indice(leitura=leitura, **_opcoes())]
+
+    assert "vaga_sem_chamada" not in chaves
+
+
+def test_o_titular_que_a_faixa_trouxe_depois_da_apuracao_cobre_a_vaga():
+    """A apuração ainda diz 1 a ocupar, e a pessoa já está lá: chamar outra a dobraria (FR-4547)."""
+    aberta = _linha(nomes.CONVOCADO_PRAZO_EM_CURSO, n=2)
+    aberta["convocacao"] = SimpleNamespace(id="c2", vencimento=None, especie=nomes.VAGA_INICIAL)
+    leitura = _leitura([aberta], ocupacao={"faltando": 1}, fila=[ESTELA], vagasSemPessoa=0)
 
     chaves = [p.chave for p in c.indice(leitura=leitura, **_opcoes())]
 

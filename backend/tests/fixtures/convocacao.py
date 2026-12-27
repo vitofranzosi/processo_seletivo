@@ -76,7 +76,7 @@ def montar_cenario_da_convocacao(
     return edital, pontuada, inscricoes
 
 
-def montar_o_69(gestor, api_client, manager_headers, process_payload, *, prefixo="r69"):
+def montar_o_69(gestor, api_client, manager_headers, process_payload, *, prefixo="r69", **quadro):
     """O 69/2026 em miniatura: três na ordem, faixa de um **sem suplente**, e continuação admitida.
 
     O corte não governa Etapa: quem progride na faixa é chamável, sem Resultado posterior.
@@ -90,6 +90,7 @@ def montar_o_69(gestor, api_client, manager_headers, process_payload, *, prefixo
         geral=1,
         cut=regra(targetCount=1, governedStage="NONE", continuation="ALLOWED"),
         forma=FORMA_POR_MENSAGEM_INDIVIDUAL,
+        **quadro,
     )
     apurar(edital, gestor, chave=f"{prefixo}-apura")
     return edital
