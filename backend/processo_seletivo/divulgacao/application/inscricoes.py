@@ -247,11 +247,18 @@ def _so_quem_a_analise_recebeu(edital, conteudo, etapa_id, enviadas, resultados)
     """
     if not analise_pelo_corte(edital, conteudo, etapa_id):
         return enviadas
-    from processo_seletivo.resultados.application.prontidao import participacao_detalhada
+    from processo_seletivo.resultados.application.prontidao import restringir_a_participantes
 
-    participantes, *_ = participacao_detalhada(
-        edital=edital, etapa_id=etapa_id, conteudo=conteudo, exigir_periodo=False
-    )
+    # **A participação sem a porta do CPF** (182): `aferir` já a pergunta e diz o que a impede. Por
+    # dentro da porta, o caso pendente derrubava a tela inteira, e a decisão que torna uma
+    # inscrição sem efeito exigia, para corrigir este ato, que ele já estivesse corrigido.
+    participantes = restringir_a_participantes(
+        Inscricao.objects.filter(edital=edital, status=Inscricao.Status.SUBMETIDA),
+        edital=edital,
+        etapa_id=etapa_id,
+        prefixo="",
+        conteudo=conteudo,
+    ).values_list("pk", flat=True)
     contempladas = {str(i) for i in participantes} | set(resultados)
     return [linha for linha in enviadas if str(linha["id"]) in contempladas]
 

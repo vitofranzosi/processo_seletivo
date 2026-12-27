@@ -509,7 +509,8 @@ abaixo dizem, cada um, quais Resultados de retirada consideram, e a FR-7027 os a
   DEVE continuar valendo.
   *Emendada em 27/12/2026, a pedido do usuário*: a ocupação, a fila e a situação da vaga DEVEM
   considerar a retirada, e em toda lista a eliminação, de **qualquer** Etapa, antes ou depois do
-  horizonte. O resultado que tira alguém da lista depois da apuração DEVE torná-la obsoleta, e pela
+  horizonte, inclusive quando a pessoa já tinha aceitado ou regularizado a vaga. O resultado que tira
+  alguém da lista depois da apuração, ou o recurso que a devolve, DEVE torná-la obsoleta, e pela
   vaga reservada NÃO DEVE ser chamado quem ainda não tem resultado na verificação dela. Sem isso, o
   Edital que verifica depois da classificação convocava pela cota quem a banca indeferiu.
 - **FR-7030**: A **relação de habilitados do sorteio** da lista reservada DEVE considerar os Resultados de

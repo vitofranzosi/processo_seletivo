@@ -47,18 +47,13 @@ class Composicao:
         perfil_id,
         marco_id,
         lista_id,
-        etapa_governada_id=None,
-        eliminados=(),
+        eliminados=None,
         at=None,
     ):
         momento = at or self.at
         marco = self._marco(edital, perfil_id, marco_id, momento)
         lista = self._lista(edital, perfil_id, marco_id, lista_id, momento)
-        eliminacao = (
-            self._eliminacao(edital, perfil_id, etapa_governada_id, eliminados, momento)
-            if eliminados and etapa_governada_id
-            else {}
-        )
+        eliminacao = self._eliminacao(edital, perfil_id, eliminados, momento) if eliminados else {}
         return {
             "natureza_do_resultado": lista["natureza"],
             "prazo_recursal_ate": lista["prazo"],
@@ -127,56 +122,70 @@ class Composicao:
             }
         return self._da_lista[chave]
 
-    # --- o que é da eliminação na Etapa que o corte governa ------------------------------------
+    # --- o que é da eliminação, na Etapa que tirou a pessoa ------------------------------------
 
-    def _eliminacao(self, edital, perfil_id, etapa_id, eliminados, at):
+    def _eliminacao(self, edital, perfil_id, eliminados_por_etapa, at):
         """O prazo e os recursos contra a eliminação de quem está na ordem da reserva (FR-6306).
 
         **A janela é a que a interposição aplica ao Resultado da Etapa** (`recursos/interpor.py`):
-        a do resultado vigente de cada marco que enumera a Etapa, e a da publicação preliminar da
-        análise das inscrições, quando é desta Etapa. Vale a que fecha por último, pela razão de
-        lá — prazo que restringe direito interpreta-se a favor de quem recorre.
+        a do resultado vigente de cada marco que lê a Etapa, a da publicação preliminar da
+        análise das inscrições, quando é desta Etapa, e a da preliminar da própria Etapa (185). Vale
+        a que fecha por último, pela razão de lá — prazo que restringe direito interpreta-se a favor
+        de quem recorre.
         """
         from django.utils import timezone
 
         from processo_seletivo.divulgacao.domain.publicabilidade import janela_aberta_ate
-        from processo_seletivo.divulgacao.models import PublicacaoDasInscricoes
+        from processo_seletivo.divulgacao.models import (
+            PublicacaoDaEtapa,
+            PublicacaoDasInscricoes,
+        )
         from processo_seletivo.recursos.application import selectors as recursos
         from processo_seletivo.recursos.models import Recurso
+        from processo_seletivo.resultados.domain.efeito import etapas_lidas_pelo_marco
 
         momento = at or timezone.now()
         conteudo = _conteudo(edital, at)
-        prazos = []
-        for perfil in conteudo.get("profiles") or []:
-            if str(perfil.get("id")) != str(perfil_id):
-                continue
-            for marco in perfil.get("classificationMilestones") or []:
-                if str(etapa_id) not in {str(e) for e in marco.get("stages") or []}:
-                    continue
-                fecha = janela_aberta_ate(
-                    edital=edital, marco_id=marco.get("id"), marco=marco, at=momento
-                )
-                if fecha is not None:
-                    prazos.append(fecha)
-        preliminares = list(
-            PublicacaoDasInscricoes.objects.filter(
-                edital=edital, etapa_id=etapa_id, natureza="PRELIMINAR"
-            ).order_by("publicado_em")
-        )
-        if preliminares:
-            ultimo = preliminares[-1]
-            if ultimo.admite_recurso and ultimo.recurso_ate and momento <= ultimo.recurso_ate:
-                prazos.append(ultimo.recurso_ate)
-        pendentes = recursos.recursos_pendentes_da_etapa(edital=edital, etapa_id=etapa_id)
-        # Só os recursos de quem está eliminado na ordem desta lista: o de outra pessoa da Etapa não
-        # devolve ninguém a esta reserva.
-        contra = (
-            Recurso.objects.filter(pk__in=pendentes, inscricao_id__in=list(eliminados)).count()
-            if pendentes
-            else 0
-        )
+        marcos = [
+            marco
+            for perfil in conteudo.get("profiles") or []
+            if str(perfil.get("id")) == str(perfil_id)
+            for marco in perfil.get("classificationMilestones") or []
+        ]
+        etapas = {str(e.get("id")): e for e in conteudo.get("stages") or []}
+        prazos, contra = [], 0
+        for etapa_id, eliminados in eliminados_por_etapa.items():
+            for marco in marcos:
+                if str(etapa_id) in etapas_lidas_pelo_marco(marco, etapas):
+                    prazos.append(
+                        janela_aberta_ate(
+                            edital=edital, marco_id=marco.get("id"), marco=marco, at=momento
+                        )
+                    )
+            proprios = list(
+                PublicacaoDaEtapa.objects.filter(
+                    edital=edital,
+                    etapa_id=etapa_id,
+                    natureza="PRELIMINAR",
+                    linhas__inscricao_id__in=list(eliminados),
+                ).values_list("recurso_ate", flat=True)
+            )
+            # Todas, e não a última: a análise que segue as chamadas publica uma leva por vez, e o
+            # prazo de cada uma é o da primeira em que a pessoa saiu (148, D-007, revista).
+            proprios += PublicacaoDasInscricoes.objects.filter(
+                edital=edital, etapa_id=etapa_id, natureza="PRELIMINAR", admite_recurso=True
+            ).values_list("recurso_ate", flat=True)
+            prazos += proprios
+            pendentes = recursos.recursos_pendentes_da_etapa(edital=edital, etapa_id=etapa_id)
+            # Só os recursos de quem está eliminado na ordem desta lista: o de outra pessoa da Etapa
+            # não devolve ninguém a esta reserva.
+            if pendentes:
+                contra += Recurso.objects.filter(
+                    pk__in=pendentes, inscricao_id__in=list(eliminados)
+                ).count()
+        abertos = [fecha for fecha in prazos if fecha is not None and momento <= fecha]
         return {
-            "prazo_da_eliminacao_ate": max(prazos) if prazos else None,
+            "prazo_da_eliminacao_ate": max(abertos) if abertos else None,
             "recursos_da_eliminacao": contra,
         }
 

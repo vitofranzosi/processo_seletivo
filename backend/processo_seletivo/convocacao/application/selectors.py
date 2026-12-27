@@ -427,7 +427,7 @@ def contexto_do_recorte(*, edital, perfil_id, marco_id, lista_id=None, at=None):
     # Lida uma vez, e só na reservada: é ela que a concorrência concomitante precisa, e a ampla não
     # paga nada.
     versao = effective_version(edital_id=edital.id, at=at) if lista_id is not None else None
-    habilitadas = ocupacao_selectors.habilitadas_pelo_corte(
+    habilitadas, sairam_noutra_etapa = ocupacao_selectors.habilitadas_e_saidas(
         edital=edital,
         corte=corte,
         progrediram=ordem,
@@ -470,6 +470,12 @@ def contexto_do_recorte(*, edital, perfil_id, marco_id, lista_id=None, at=None):
         titulares=titulares,
         habilitadas=habilitadas,
         efeitos_lidos=efeitos_de_ocupacao.efeitos_lidos_por(efeitos),
+        sairam=ocupacao_selectors.sairam_depois_de_entrar(
+            edital=edital,
+            corte=corte,
+            efeitos_lidos=efeitos_de_ocupacao.efeitos_lidos_por(efeitos),
+            fora=sairam_noutra_etapa,
+        ),
     )
     convocacoes = convocacoes_do_recorte(
         edital=edital, perfil_id=perfil_id, marco_id=marco_id, lista_id=lista_id
@@ -521,11 +527,9 @@ def contexto_do_recorte(*, edital, perfil_id, marco_id, lista_id=None, at=None):
         habilitadas=habilitadas,
         ja_chamados=em_aberto | servidos | encerrados | reclassificados,
     )
-    if regularizaveis:
-        # **Só o indeferido na Etapa que o corte governa tem o que regularizar.** Quem saiu por
-        # outra — a banca que o tirou da reserva, a ausência que o eliminou — recorre lá.
-        fora = ocupacao_selectors.fora_das_vagas(edital=edital, corte=corte, noutra_etapa=True)
-        regularizaveis = [i for i in regularizaveis if i not in fora]
+    # **Só o indeferido na Etapa que o corte governa tem o que regularizar.** Quem saiu por outra,
+    # pela banca que o tirou da reserva ou pela ausência que o eliminou, recorre lá.
+    regularizaveis = [i for i in regularizaveis if i not in sairam_noutra_etapa]
 
     return {
         "apuracao": apuracao,

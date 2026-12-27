@@ -134,6 +134,17 @@ CONCLUSOES_DEMAIS = (
 
 
 def participacao_detalhada(*, edital, etapa_id, vigentes=None, conteudo=None, exigir_periodo=True):
+    """A partição de `_participacao` sem quem espera o corte, que já está em `aguardando`."""
+    return _participacao(
+        edital=edital,
+        etapa_id=etapa_id,
+        vigentes=vigentes,
+        conteudo=conteudo,
+        exigir_periodo=exigir_periodo,
+    )[:6]
+
+
+def _participacao(*, edital, etapa_id, vigentes=None, conteudo=None, exigir_periodo=True):
     """`(participantes, eliminadas, aguardando)` — as duas regras de D-003, nesta ordem.
 
     **É a única fonte da participação**, e é por isso que ela vive aqui e não em cada superfície.
@@ -260,7 +271,15 @@ def participacao_detalhada(*, edital, etapa_id, vigentes=None, conteudo=None, ex
     aguardando -= fora_do_alcance
     fora -= fora_do_alcance
     participantes = submetidas - eliminadas - aguardando - fora - fora_do_alcance
-    return participantes, eliminadas, aguardando, fora, ha_corte, fora_do_alcance
+    return (
+        participantes,
+        eliminadas,
+        aguardando,
+        fora,
+        ha_corte,
+        fora_do_alcance,
+        esperam_o_corte & aguardando,
+    )
 
 
 CORTE_OBSOLETO = "corte-obsoleto"
@@ -351,6 +370,7 @@ FORA_DA_FAIXA = (
     "Uma ou mais inscrições selecionadas estão fora do corte: a faixa publicada para esta Etapa "
     "não as alcançou. Elas continuam registradas no corte emitido, com posição e causa."
 )
+AGUARDANDO_O_CORTE = "aguardando o corte da lista dela"
 # Ninguém as deixou de fora: a classificação do Perfil delas ainda não disse até onde se chama.
 ESPERA_O_CORTE = (
     "Uma ou mais inscrições selecionadas esperam o corte da lista delas: esta Etapa só recebe quem "
@@ -365,7 +385,7 @@ FORA_DO_ALCANCE_RECUSA = (
 )
 
 
-def _a_espera_do_corte(edital, etapa_id, conteudo, candidatas):
+def a_espera_do_corte(edital, etapa_id, conteudo, candidatas):
     """Quem é de Perfil que corta para esta Etapa, e nenhuma faixa vigente alcança o recorte."""
     cortam = _perfis_que_cortam(edital, etapa_id, conteudo)
     if not cortam:
@@ -397,7 +417,7 @@ def motivo_de_nao_participar(edital, etapa_id, candidatas):
         if alheias:
             return FORA_DO_ALCANCE_RECUSA
     conteudo = conteudo_vigente(edital)
-    a_espera = _a_espera_do_corte(edital, etapa_id, conteudo, set(candidatas))
+    a_espera = a_espera_do_corte(edital, etapa_id, conteudo, set(candidatas))
     if a_espera:
         return ESPERA_O_CORTE
     cortadas = fora_do_corte(edital, etapa_id, set(candidatas))
@@ -480,15 +500,18 @@ def _perfis_que_cortam(edital, etapa_id, conteudo):
     """
     from processo_seletivo.classificacao.domain.desempate import etapas_que_a_ordem_le
 
+    def le_a_etapa(marco):
+        # No sorteio a Etapa enumerada só dá visibilidade: a ordem não a lê.
+        sorteia = marco.get("orderProduction") == "POR_SORTEIO" or marco.get("drawMethod")
+        return not sorteia and str(etapa_id) in {str(e) for e in etapas_que_a_ordem_le(marco)}
+
     marcos = set(marcos_que_governam(edital, etapa_id, conteudo=conteudo))
     return [
         str(perfil.get("id"))
         for perfil in conteudo.get("profiles") or []
         if isinstance(perfil, dict)
         and any(
-            isinstance(marco, dict)
-            and str(marco.get("id")) in marcos
-            and str(etapa_id) not in {str(e) for e in etapas_que_a_ordem_le(marco)}
+            isinstance(marco, dict) and str(marco.get("id")) in marcos and not le_a_etapa(marco)
             for marco in perfil.get("classificationMilestones") or []
         )
     ]
@@ -1043,7 +1066,15 @@ def panorama_da_etapa(*, edital, etapa, etapas_vigentes=None, conteudo=None, exi
     # governam esta Etapa, e `effective_version` custa duas consultas: lê-lo aqui de novo, quando
     # quem chamou já o tinha, é o que reprovou três orçamentos. Quem ainda passa só as Etapas
     # continua funcionando — e pagando a leitura.
-    participantes, eliminadas, aguardando, fora, ha_corte, fora_do_alcance = participacao_detalhada(
+    (
+        participantes,
+        eliminadas,
+        aguardando,
+        fora,
+        ha_corte,
+        fora_do_alcance,
+        esperam_o_corte,
+    ) = _participacao(
         edital=edital,
         etapa_id=etapa["id"],
         vigentes=etapas_vigentes,
@@ -1083,6 +1114,8 @@ def panorama_da_etapa(*, edital, etapa, etapas_vigentes=None, conteudo=None, exi
         estados[identidade] = (ELIMINADA_ANTES, "eliminada em Etapa anterior")
     for identidade in aguardando:
         estados[identidade] = (AGUARDANDO_ANTERIOR, "aguardando o resultado da Etapa anterior")
+    for identidade in esperam_o_corte:
+        estados[identidade] = (AGUARDANDO_ANTERIOR, AGUARDANDO_O_CORTE)
     # **Quem ficou fora da faixa é nomeado, e não some da partição** (FR-210, UX-026). Sem esta
     # linha ele não ocuparia estado nenhum, e a soma dos estados deixaria de fechar com o total —
     # que é exatamente o defeito que este módulo existe para não ter.

@@ -249,6 +249,10 @@ def _apurar(*, actor, edital, perfil, marco, lista, motivo, now, movimento_admit
         if lista is not None
         else set()
     )
+    # Congelado no universo, como os efeitos: a apuração antiga relida sabe quem ela deixou de fora.
+    sairam = selectors.sairam_depois_de_entrar(
+        edital=edital, corte=corte, efeitos_lidos=efeitos_de_ocupacao.efeitos_lidos_por(efeitos)
+    )
     try:
         publicadas, efetivas, contadas = calculo.contar(
             publicadas=_quantidade(linha),
@@ -259,6 +263,7 @@ def _apurar(*, actor, edital, perfil, marco, lista, motivo, now, movimento_admit
             efeitos_lidos=efeitos_de_ocupacao.efeitos_lidos_por(efeitos),
             empates_residuais=empates,
             acrescidas=conta_do_acrescimo.saldo((a.especie, a.quantidade) for a in acrescimos),
+            sairam=sairam,
         )
     except calculo.EmpateNaFronteiraDoAlvo as erro:
         # **Recusar é o desfecho, e não escolher** (019, `R-002`). A mensagem nomeia a posição
@@ -366,6 +371,7 @@ def _apurar(*, actor, edital, perfil, marco, lista, motivo, now, movimento_admit
             ),
             "naoPreenchidasLidas": [str(n.id) for n in nao_preenchidas_lidas],
             **({"alemDasVagas": alem} if alem else {}),
+            **({"sairamDepoisDeEntrar": sorted(sairam)} if sairam else {}),
         },
         emitida_por=str(getattr(actor, "subject", actor)),
         emitida_em=now,

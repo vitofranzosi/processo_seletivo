@@ -10,6 +10,7 @@ O quadro do polo cai a 1 vaga de ampla, 1 PcD e 2 PPI, como faria a Unidade que 
 se confere é quem ocupa, e não o tamanho do quadro.
 """
 
+import copy
 from collections import Counter
 from dataclasses import replace
 from datetime import timedelta
@@ -30,8 +31,10 @@ from processo_seletivo.classificacao.application.emissao_do_corte import (
 )
 from processo_seletivo.classificacao.models import AtoDeOrdenacao
 from processo_seletivo.comissoes.domain.funcoes import Funcao
-from processo_seletivo.convocacao.application.convocar import verificar_chamada
+from processo_seletivo.convocacao.application.convocar import convocar, verificar_chamada
+from processo_seletivo.convocacao.application.desfechar import desfechar
 from processo_seletivo.convocacao.application.selectors import contexto_do_recorte
+from processo_seletivo.convocacao.domain.orientacao import Orientacao
 from processo_seletivo.editais.domain.validation import ETAPA_SEM_ATO_DEPENDENTE
 from processo_seletivo.editais.models.perfis import LinhaDoQuadroDeVagas, PerfilVaga
 from processo_seletivo.editais.referencia import catalogo
@@ -44,6 +47,7 @@ from processo_seletivo.resultados.application.prontidao import participacao
 from processo_seletivo.resultados.models import ResultadoEtapa
 from processo_seletivo.shared.api.problems import DomainError
 from tests.conftest import ator_institucional
+from tests.fixtures import recursos
 from tests.fixtures.comissao import alocar_em, constituir, inscrever
 from tests.fixtures.mesa import distribuir_para
 from tests.fixtures.modelos_de_edital import (
@@ -289,6 +293,38 @@ class Certame:
     def causas(self, lista):
         return self._contexto(lista)["causasDeObsolescencia"]
 
+    def ocupando(self, lista):
+        return self._contexto(lista)["ocupando"]
+
+    def regularizar(self, lista, inscricao):
+        """Chama o indeferido na análise para regularizar, e registra que ele regularizou."""
+        recorte = self._recorte(lista)
+        chamada = self._ato(
+            convocar,
+            actor=self.gestor,
+            edital_id=self.edital.id,
+            perfil_id=UUID(recorte["perfil_id"]),
+            marco_id=UUID(recorte["marco_id"]),
+            lista_id=UUID(recorte["lista_id"]),
+            inscricao_id=inscricao.id,
+            fundamento="Regularizar a documentação.",
+            vencimento=timezone.now() + timedelta(days=5),
+            orientacao=Orientacao(
+                tipo="PRESENCIAL",
+                o_que_fazer="Entregar o documento que faltou.",
+                local="Secretaria",
+                inicio=timezone.now() + timedelta(days=2),
+            ),
+        )
+        self._ato(
+            desfechar,
+            actor=self.gestor,
+            convocacao_id=UUID(chamada["id"]),
+            especie="REGULARIZACAO",
+            fundamento="Entregou o documento.",
+            outros_canais=True,
+        )
+
     def verificar_a_chamada(self, lista, inscricao):
         """As recusas da chamada individual, sem praticá-la."""
         recorte = self._recorte(lista)
@@ -435,6 +471,130 @@ def test_pela_vaga_reservada_so_se_chama_quem_a_banca_ouviu(certame, chave):
 
     c.avaliar(c.verificacao, {proxima: "FAVORAVEL"})
     c.verificar_a_chamada("PPI", proxima)
+
+
+def deferir_o_recurso(c, inscricao, etapa):
+    """O recurso contra o resultado da Etapa, deferido, com o sucessor habilitado."""
+    resultado = ResultadoEtapa.vigentes.get(inscricao=inscricao, etapa_id=etapa["id"])
+    versao = c.edital.versoes_consolidadas.latest("materialized_at")
+    recurso = recursos.interpor(inscricao=inscricao, versao=versao, resultado=resultado)
+    recursos.admitir(recurso)
+    decisao = recursos.decidir(
+        recurso,
+        protegido=resultado,
+        consequencia="HABILITADA",
+        forma="DECISORIA",
+        sentido="FAVORAVEL",
+        versao=versao,
+    )
+    recursos.superar(resultado, decisao)
+
+
+# --- os achados da revisão independente de 27/12/2026 ---------------------------------------------
+
+
+def _titulares_da_ppi(c):
+    da_vaga_da_ampla = c.ordem(None)[: QUADRO[None]]
+    return [i for i in c.ordem("PPI") if i not in da_vaga_da_ampla]
+
+
+def test_quem_regularizou_e_a_banca_indeferiu_depois_deixa_a_vaga(certame):
+    """A inclusão da regularização corria depois do filtro da habilitação, e a mantinha na vaga."""
+    c = certame(SORTEIO, versao=3)
+    c.classificar()
+    c.cortar()
+    alvo = _titulares_da_ppi(c)[0]
+    participantes, _, _ = participacao(edital=c.edital, etapa_id=c.governada["id"])
+    c.avaliar(
+        c.governada,
+        {
+            i: "DESFAVORAVEL" if i == alvo else "FAVORAVEL"
+            for i in c.inscricoes
+            if i.id in participantes
+        },
+    )
+    c.apurar()
+    c.regularizar("PPI", alvo)
+    assert str(alvo.id) in c.ocupando("PPI")
+
+    c.avaliar(c.verificacao, {alvo: "DESFAVORAVEL"})
+    assert "resultado_posterior" in c.causas("PPI")
+    c.apurar("A banca indeferiu.")
+
+    assert str(alvo.id) not in c.ocupando("PPI")
+    assert c.ocupadas("PPI") == QUADRO["PPI"] - 1
+
+
+@pytest.mark.parametrize("chave", MODELOS)
+def test_o_recurso_deferido_contra_a_banca_tambem_envelhece_a_apuracao(certame, chave):
+    c = certame(chave, versao=3)
+    c.classificar()
+    c.cortar()
+    c.analisar_quem_participa()
+    titular = _titulares_da_ppi(c)[0]
+    c.avaliar(c.verificacao, {titular: "DESFAVORAVEL"})
+    c.apurar()
+    assert "resultado_posterior" not in c.causas("PPI")
+
+    deferir_o_recurso(c, titular, c.verificacao)
+
+    assert "resultado_posterior" in c.causas("PPI")
+
+
+def test_o_indeferimento_de_quem_a_faixa_nao_alcancou_nao_pede_nova_apuracao(certame):
+    c = certame(TITULOS)
+    c.classificar()
+    c.cortar()
+    *outros, ultima = c.ordem("PPI")
+    c.avaliar(c.verificacao, dict.fromkeys(outros, "FAVORAVEL"))
+    c.analisar_quem_participa()
+    c.apurar()
+
+    c.avaliar(c.verificacao, {ultima: "DESFAVORAVEL"})
+
+    assert c.causas("PPI") == []
+
+
+def test_o_recurso_contra_a_banca_impede_dar_a_vaga_por_vazia(certame):
+    """Com só a Etapa governada perguntada, a vaga de quem recorria podia sair da reserva."""
+    from processo_seletivo.interface.destinacao_da_vaga import Composicao
+    from processo_seletivo.ocupacao.application.destinacao import leitura_da_vaga
+
+    c = certame(TITULOS, versao=3, quantos_ppi=2)
+    c.classificar()
+    c.cortar()
+    c.analisar_quem_participa()
+    ppi = c.ordem("PPI")
+    c.avaliar(c.verificacao, dict.fromkeys(ppi, "DESFAVORAVEL"))
+    c.apurar()
+    recursos.interpor(
+        inscricao=ppi[0],
+        versao=c.edital.versoes_consolidadas.latest("materialized_at"),
+        resultado=ResultadoEtapa.vigentes.get(inscricao=ppi[0], etapa_id=c.verificacao["id"]),
+    )
+
+    leitura = leitura_da_vaga(edital=c.edital, **c._recorte("PPI"), fatos_externos=Composicao())
+
+    assert "recurso_da_eliminacao_pendente" in {
+        i.codigo for i in leitura["situacao"]["impedimentos"]
+    }
+    assert leitura["restantes"], "quem recorre ainda pode voltar"
+
+
+def test_o_sorteio_que_enumera_a_etapa_governada_tambem_espera_o_corte(certame):
+    """No sorteio a Etapa enumerada só dá visibilidade, e não dispensa a espera (014, FR-214)."""
+    c = certame(SORTEIO)
+    conteudo = copy.deepcopy(c.edital.versoes_consolidadas.latest("materialized_at").content)
+    for perfil in conteudo["profiles"]:
+        for marco in perfil["classificationMilestones"]:
+            marco["stages"] = [c.governada["id"]]
+
+    participantes, _, aguardando = participacao(
+        edital=c.edital, etapa_id=c.governada["id"], conteudo=conteudo
+    )
+
+    assert participantes == set()
+    assert aguardando == {i.id for i in c.inscricoes}
 
 
 def test_a_verificacao_recebe_todos_os_inscritos_e_so_retem_a_analise_deles(certame):

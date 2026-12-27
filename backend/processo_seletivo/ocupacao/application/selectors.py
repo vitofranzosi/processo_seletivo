@@ -6,7 +6,7 @@ mesmo desenho de `classificacao/application/corte.py`, e as causas vêm **nomead
 "divergências": a `018` já pagou esse preço.
 """
 
-from django.db.models import CharField, Q, Value
+from django.db.models import CharField, Exists, OuterRef, Q, Value
 
 from processo_seletivo.classificacao.application.corte import (
     admite_continuacao,
@@ -301,7 +301,7 @@ def causas_de_obsolescencia(apuracao, *, at=None):
             {
                 "causa": nomes.CAUSA_RESULTADO_POSTERIOR,
                 "descricao": (
-                    "Um resultado registrado depois desta apuração tirou alguém desta lista."
+                    "Um resultado registrado depois desta apuração mudou quem conta nesta lista."
                 ),
             }
         )
@@ -576,34 +576,14 @@ def dentro_da_faixa(*, edital, perfil_id, marco_id, lista_id=None):
     return set(ordenadas), corte
 
 
-def habilitadas_na_etapa(*, edital, etapa_id):
-    """As inscrições cujo Resultado vigente da Etapa é `HABILITADA` (`R-001`).
-
-    Vigente é o Resultado que ninguém superou — a mesma leitura que a `018` deixou, e não o mais
-    recente por data: superação cria linha nova, e a anterior continua legível.
-    """
-    if etapa_id is None:
-        return set()
-    # **`vigentes`, e não `objects`.** O manager é o contrato de leitura de efeito que a `018`
-    # deixou, e a varredura `tests/test_vigencia_do_resultado.py` o cobra: eu havia reimplementado
-    # o filtro à mão, e ela recusou — com razão. O defeito que ela impede não produz erro: lido por
-    # `objects`, um Resultado **superado** por recurso deferido voltaria a contar como ocupação.
-    resultados = ResultadoEtapa.vigentes.filter(edital=edital, etapa_id=etapa_id)
-    return {
-        r.inscricao_id
-        for r in resultados
-        if r.consequencia == ResultadoEtapa.Consequencia.HABILITADA
-    }
-
-
 def habilitadas_pelo_corte(*, edital, corte, progrediram):
     """Quem o recorte conta como habilitado, lido pela Etapa que o corte **declarou** governar.
 
     **O corte que declara não governar Etapa é legítimo** (014, `FR-224`): é o marco terminal —
     a forma do 69/2026, que sorteia, publica e convoca. Sem Etapa governada não há Resultado
-    posterior a exigir, e quem progrediu na faixa é quem segue. A leitura anterior perguntava a
-    `habilitadas_na_etapa(None)`, que devolve vazio, e ninguém ocupava nem era chamável — sem
-    recusa nenhuma que dissesse por quê (RC-113).
+    posterior a exigir, e quem progrediu na faixa é quem segue. A leitura anterior
+    perguntava por uma Etapa nula, e ninguém ocupava nem era chamável — sem recusa nenhuma que
+    dissesse por quê (RC-113).
 
     **Só o `NONE` declarado muda, e não a ausência de corte.** Recorte sem corte algum continua
     lendo o vazio, como lia: o que ele deveria ler não é a pergunta do RC-113, e responder de
@@ -613,24 +593,37 @@ def habilitadas_pelo_corte(*, edital, corte, progrediram):
     fazem a mesma pergunta, e uma resposta divergente entre elas faria a fila chamar quem a
     apuração não conta — ou o inverso.
     """
+    return habilitadas_e_saidas(edital=edital, corte=corte, progrediram=progrediram)[0]
+
+
+def habilitadas_e_saidas(*, edital, corte, progrediram):
+    """`(habilitadas, quem saiu por outra Etapa)`, **numa consulta** para as duas perguntas.
+
+    A segunda é `fora_das_vagas(noutra_etapa=True)`. Quem monta a fila precisa das duas, uma vez por
+    lista, em telas que têm teto de consultas.
+    """
     if corte is None:
-        return set()
+        return set(), set()
     governada = corte.etapa_governada_id
-    if governada is None:
-        return (
-            set(progrediram) - fora_das_vagas(edital=edital, corte=corte) if progrediram else set()
-        )
-    # **Uma consulta para as duas perguntas**: a habilitação na Etapa governada, e a saída por
-    # qualquer Etapa. A leitura corre uma vez por lista, nas telas que têm teto de consultas.
-    linhas = list(
-        ResultadoEtapa.vigentes.filter(
-            Q(etapa_id=governada, consequencia=ResultadoEtapa.Consequencia.HABILITADA)
-            | _saida_da_lista(corte.lista_id),
-            edital=edital,
-        ).values_list("inscricao_id", "consequencia")
-    )
-    habilitadas = {i for i, c in linhas if c == ResultadoEtapa.Consequencia.HABILITADA}
-    return habilitadas - {i for i, c in linhas if c != ResultadoEtapa.Consequencia.HABILITADA}
+    if governada is None and not progrediram:
+        return set(), set()
+    condicao = _saida_da_lista(corte.lista_id)
+    if governada is not None:
+        condicao |= Q(etapa_id=governada, consequencia=ResultadoEtapa.Consequencia.HABILITADA)
+    favoraveis, sairam, noutra = set(), set(), set()
+    # **`vigentes`, e não `objects`**: lido por `objects`, o Resultado superado por recurso deferido
+    # voltaria a contar, e a varredura `tests/test_vigencia_do_resultado.py` o cobra.
+    for inscricao, etapa, consequencia in ResultadoEtapa.vigentes.filter(
+        condicao, edital=edital, inscricao__profile_id=corte.perfil_id
+    ).values_list("inscricao_id", "etapa_id", "consequencia"):
+        if consequencia == ResultadoEtapa.Consequencia.HABILITADA:
+            favoraveis.add(inscricao)
+            continue
+        sairam.add(inscricao)
+        if etapa != governada:
+            noutra.add(inscricao)
+    base = set(progrediram) if governada is None else favoraveis
+    return base - sairam, noutra
 
 
 def _saida_da_lista(lista_id):
@@ -661,14 +654,40 @@ def fora_das_vagas(*, edital, corte, noutra_etapa=False):
     **Um dono só**, pela razão de `habilitadas_pelo_corte`: a apuração, a situação da vaga, o
     acréscimo e a fila perguntam todos por ela.
     """
+    por_etapa = fora_das_vagas_por_etapa(edital=edital, corte=corte)
+    if noutra_etapa and corte is not None:
+        por_etapa.pop(corte.etapa_governada_id, None)
+    return set().union(*por_etapa.values())
+
+
+def fora_das_vagas_por_etapa(*, edital, corte):
+    """`{etapa: {inscrição}}` do mesmo conjunto: o prazo de recurso é o da Etapa que a tirou."""
     if corte is None:
-        return set()
-    resultados = ResultadoEtapa.vigentes.filter(
+        return {}
+    por_etapa = {}
+    for etapa, inscricao in ResultadoEtapa.vigentes.filter(
         _saida_da_lista(corte.lista_id), edital=edital, inscricao__profile_id=corte.perfil_id
-    )
-    if noutra_etapa and corte.etapa_governada_id is not None:
-        resultados = resultados.exclude(etapa_id=corte.etapa_governada_id)
-    return set(resultados.values_list("inscricao_id", flat=True))
+    ).values_list("etapa_id", "inscricao_id"):
+        por_etapa.setdefault(etapa, set()).add(inscricao)
+    return por_etapa
+
+
+def sairam_depois_de_entrar(*, edital, corte, efeitos_lidos, fora=None):
+    """Quem entrou na vaga por ato de convocação e saiu da lista por outra Etapa (164, FR-7014).
+
+    Só pergunta quando alguém entrou por efeito: sem inclusão, a conta já os deixa de fora. `fora`
+    é a resposta de `habilitadas_e_saidas`, para quem já a leu.
+    """
+    entraram = {
+        calculo.chave_da_inscricao(inscricao)
+        for especie, inscricao in efeitos_lidos
+        if especie == nomes.EFEITO_INCLUSAO
+    }
+    if not entraram:
+        return set()
+    if fora is None:
+        fora = fora_das_vagas(edital=edital, corte=corte, noutra_etapa=True)
+    return entraram & {calculo.chave_da_inscricao(i) for i in fora}
 
 
 def _quantidade(linha):
@@ -838,25 +857,42 @@ RESULTADO = "resultado"
 
 
 def _saidas_posteriores(apuracao):
-    """O resultado que tirou alguém da lista depois da apuração, fora da Etapa que o corte governa.
+    """O resultado que mudou quem conta nesta lista, depois da apuração e fora da Etapa governada.
 
-    É a banca que indefere, ou a ausência que elimina, com a lista já apurada: a vaga da pessoa
-    fica sem ninguém, e a apuração vigente a conta ocupada (164, FR-7014). O resultado da Etapa
-    governada fica de fora: a apuração a conta só quando ele existe, e a faixa seguinte sai dela.
+    É a banca que indefere, ou a ausência que elimina, com a lista já apurada: a vaga da pessoa fica
+    sem ninguém, e a apuração vigente a conta ocupada (164, FR-7014). E é o contrário, o recurso que
+    devolve quem tinha saído. O resultado da Etapa governada fica de fora: a apuração a conta só
+    quando ele existe, e a faixa seguinte sai dela.
+
+    **Só de quem a faixa alcançou.** A verificação recebe todos os inscritos da reserva, e o
+    indeferimento de quem não estava na conta obrigaria a reapurar para chegar ao mesmo número.
     """
-    saidas = ResultadoEtapa.vigentes.filter(
-        _saida_da_lista(apuracao.lista_id),
+    raiz = apuracao.corte.raiz_id or apuracao.corte_id
+    na_faixa = ItemDoCorte.objects.filter(
+        Q(corte_id=raiz) | Q(corte__raiz_id=raiz),
+        inscricao_id=OuterRef("inscricao_id"),
+        consequencia=ItemDoCorte.Consequencia.PROGREDIU,
+    )
+    volta = Q(
+        consequencia=ResultadoEtapa.Consequencia.HABILITADA,
+        resultado_anterior__consequencia__in=[
+            ResultadoEtapa.Consequencia.ELIMINADA,
+            ResultadoEtapa.Consequencia.RETIRADA_DA_RESERVA,
+        ],
+    )
+    mudancas = ResultadoEtapa.vigentes.filter(
+        _saida_da_lista(apuracao.lista_id) | volta,
+        Exists(na_faixa),
         edital=apuracao.edital_id,
         consolidado_em__gt=apuracao.emitida_em,
         inscricao__profile_id=apuracao.perfil_id,
     )
     if apuracao.lista_id is not None:
-        saidas = saidas.filter(inscricao__modality_id=apuracao.lista_id)
-    governada = apuracao.corte.etapa_governada_id if apuracao.corte_id is not None else None
-    if governada is not None:
-        saidas = saidas.exclude(etapa_id=governada)
+        mudancas = mudancas.filter(inscricao__modality_id=apuracao.lista_id)
+    if apuracao.corte.etapa_governada_id is not None:
+        mudancas = mudancas.exclude(etapa_id=apuracao.corte.etapa_governada_id)
     return (
-        saidas.order_by()
+        mudancas.order_by()
         .annotate(porta=Value(RESULTADO, output_field=CharField()))
         .values_list("porta", flat=True)
     )
@@ -901,8 +937,9 @@ def _registros_posteriores(apuracao):
     partes = [
         porta(AcrescimoDeVagas, "acrescimosLidos", ACRESCIMO),
         porta(VagaNaoPreenchida, "naoPreenchidasLidas", DECLARACAO),
-        _saidas_posteriores(apuracao),
     ]
+    if apuracao.corte_id is not None:
+        partes.append(_saidas_posteriores(apuracao))
     if apuracao.lista_id is not None:
         # **E a quinta, da reservada: o efeito da ampla que ela não leu** (achado da revisão da
         # `184`, FR-252 da `016`). O aceite ou a desistência na ampla muda quem ocupa pela ampla, e
@@ -967,8 +1004,8 @@ __all__ = [
     "causas_de_obsolescencia",
     "dentro_da_faixa",
     "progrediram_em_ordem",
-    "habilitadas_na_etapa",
     "fora_das_vagas",
+    "habilitadas_e_saidas",
     "habilitadas_pelo_corte",
     "historico_do_recorte",
     "movimentos_lidos_por",

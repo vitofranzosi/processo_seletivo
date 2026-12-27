@@ -155,7 +155,8 @@ def frase_da_natureza(natureza, *, pelo_corte=False):
         return (
             "Este é o resultado preliminar da análise das inscrições, e pode mudar em razão de "
             "recurso. A análise recebe só quem a classificação alcançou até aqui: quem não consta "
-            "nem foi indeferido não foi analisado, e continua na classificação."
+            "nem foi indeferido não foi analisado, e continua na classificação. O prazo de recurso "
+            "é o da primeira publicação em que o resultado da pessoa saiu."
         )
     return {
         "RECEBIDAS": "Esta relação lista as inscrições enviadas dentro do prazo. Constar nela "

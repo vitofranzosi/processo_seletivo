@@ -565,7 +565,9 @@ alimenta:
 
 - o **preliminar** contempla só quem o corte alcançou, e quem já tem resultado na Etapa; exige a
   conclusão desses, e não de todos (FR-5411), e o ato diz que quem não consta não foi analisado;
-- é devido **a cada leva** analisada, como correção com motivo e com o próprio prazo;
+- é devido **a cada leva** analisada, e quando um recurso deferido muda um resultado já publicado. A
+  leva nova republica as anteriores, e o prazo de cada pessoa continua o da primeira publicação que
+  abriu prazo contra o resultado dela: não reabre, não encurta nem fecha (como a FR-8716 da `185`);
 - a **homologação** não existe: a análise segue as chamadas, e nunca é de todas as inscrições.
 
 > **Redação anterior à revisão de 18/12, preservada:** Três caminhos, nenhum obrigatório: não
