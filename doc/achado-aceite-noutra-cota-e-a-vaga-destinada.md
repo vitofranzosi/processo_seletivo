@@ -25,5 +25,5 @@ fica na cota, e a ampla chama a pessoa seguinte.
 
 ## Até lá
 
-A conferência da destinação diz quantas pessoas estão nessa situação. A comissão pode desfazer a destinação
+A conferência da destinação diz quantas pessoas estão nessa situação, com aceite ou só chamadas pela outra cota. A comissão pode desfazer a destinação
 enquanto ninguém foi chamado para a vaga.

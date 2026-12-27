@@ -121,3 +121,22 @@ def test_a_segunda_leva_nao_se_vale_da_publicacao_da_primeira(indeferidas):
         resultado=segunda.resultados.get(etapa_id=c.governada["id"]),
     )
     assert not impedimentos(c) & {conta.ELIMINACAO_NAO_PUBLICADA, conta.PRAZO_DA_ELIMINACAO_ABERTO}
+
+
+def test_a_leva_seguinte_nao_adia_o_prazo_de_quem_saiu_na_primeira(indeferidas):
+    """O ato novo é de outra pessoa, e a data dele não é de ninguém desta lista."""
+    c, ppi = indeferidas(1)
+    ontem, amanha = (timezone.now() + timedelta(days=dias) for dias in (-1, 1))
+    primeiro = publicar_a_analise(c.edital, c.governada["id"], ontem, ppi[0])
+    outra = next(i for i in c.inscricoes if i not in ppi)
+
+    seguinte = publicar_a_analise(c.edital, c.governada["id"], amanha, outra, anterior=primeiro)
+    # Cada leva republica as anteriores: a primeira pessoa também está no ato novo.
+    InscricaoNaPublicacao.objects.create(
+        publicacao=seguinte,
+        inscricao=ppi[0],
+        situacao="INDEFERIDA",
+        resultado=ppi[0].resultados.get(etapa_id=c.governada["id"]),
+    )
+
+    assert not impedimentos(c) & {conta.ELIMINACAO_NAO_PUBLICADA, conta.PRAZO_DA_ELIMINACAO_ABERTO}

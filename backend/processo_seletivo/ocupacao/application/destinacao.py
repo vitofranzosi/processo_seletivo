@@ -361,8 +361,11 @@ def _sem_relacao(leitura):
     return bool(ausencia and ausencia.get("comprovada")) and leitura["apuracao"] is None
 
 
-def _condicao(*, edital, perfil_id, marco_id, lista_id, versao, janela):
-    """Os fatos da ocupação que a condição da FR-6304 lê, consultados uma vez por recorte."""
+def _condicao(*, edital, perfil_id, marco_id, lista_id, versao, janela, a_menos_na_ampla=0):
+    """Os fatos da ocupação que a condição da FR-6304 lê, consultados uma vez por recorte.
+
+    `a_menos_na_ampla` é a pergunta do desfazimento: quem ocuparia sem a vaga que ela recebeu.
+    """
     ato = ato_vigente(edital=edital, marco_id=marco_id, lista_id=lista_id)
     posicoes = [(p.inscricao_id, p.posicao) for p in ato.posicoes.all()] if ato else []
     membros = {conta.chave(i) for i, _ in posicoes}
@@ -394,7 +397,11 @@ def _condicao(*, edital, perfil_id, marco_id, lista_id, versao, janela):
             {
                 conta.chave(i)
                 for i in selectors.ocupantes_da_ampla(
-                    edital=edital, perfil_id=perfil_id, marco_id=marco_id, versao=versao
+                    edital=edital,
+                    perfil_id=perfil_id,
+                    marco_id=marco_id,
+                    versao=versao,
+                    acrescidas_a_mais=-a_menos_na_ampla,
                 )
             }
             if lista_id is not None
@@ -514,9 +521,6 @@ def previa_da_destinacao(*, edital, perfil_id, marco_id, lista_id, fatos_externo
         "ampla": ampla,
         "efetivasAntes": _efetivas(leitura),
         "amplaDepois": (ampla.efetivas + quantidade) if ampla is not None else None,
-        "aceitosNoutraLista": _aceitos_que_viram_titulares(
-            edital, perfil_id, marco_id, leitura["versao"], quantidade
-        ),
         "origemDepois": (
             leitura["apuracao"].efetivas - quantidade
             if leitura["apuracao"] is not None
@@ -540,36 +544,19 @@ def previa_da_destinacao(*, edital, perfil_id, marco_id, lista_id, fatos_externo
     }
 
 
-def _aceitos_que_viram_titulares(edital, perfil_id, marco_id, versao, quantidade):
-    """Quantas pessoas com aceite por outra lista a vaga recebida põe entre as titulares da ampla.
+def quem_a_vaga_faz_titular_da_ampla(*, edital, perfil_id, marco_id, versao, quantidade):
+    """As inscrições que passariam a titulares da ampla com a vaga que ela receberia.
 
-    **Só aviso** (limite conhecido da `223`): em que lista a pessoa fica é decisão da instituição, e
-    até ela a vaga pode aparecer ocupada por quem já tem a sua
-    (`doc/achado-aceite-noutra-cota-e-a-vaga-destinada.md`).
+    Serve ao aviso da conferência: quem delas já tem convocação por outra lista só a condução sabe.
     """
-    if not quantidade:
-        return 0
-    from processo_seletivo.ocupacao.models import EfeitoDeOcupacao
-
-    aceitos = conta.incluidos_por_efeito(
-        efeitos_de_ocupacao.efeitos_lidos_por(
-            list(
-                EfeitoDeOcupacao.objects.filter(
-                    edital=edital, perfil_id=perfil_id, marco_id=marco_id, lista_id__isnull=False
-                ).order_by("registrado_em", "id")
-            )
-        )
-    )
-    if not aceitos:
-        return 0
     recorte = {"edital": edital, "perfil_id": perfil_id, "marco_id": marco_id, "versao": versao}
     try:
         depois = selectors.ocupantes_da_ampla(**recorte, acrescidas_a_mais=quantidade)
         antes = selectors.ocupantes_da_ampla(**recorte)
     except calculo.EmpateNaFronteiraDoAlvo:
         # Sem o desempate julgado não se sabe quem seria titular, e a apuração dela já recusa.
-        return 0
-    return len({conta.chave(i) for i in depois - antes} & aceitos)
+        return set()
+    return {conta.chave(i) for i in depois - antes}
 
 
 def _recusa(leitura):
@@ -1643,6 +1630,39 @@ def efetivas_de_hoje(*, edital, perfil_id, marco_id, lista_id, versao=None, movi
     return publicadas, publicadas + saldo + acrescidas
 
 
+def ocupantes_sem_a_destinada(*, edital, movimento_id, lista_id):
+    """`(quem ocuparia a lista, quantas vagas ela teria)` se a destinação fosse desfeita agora.
+
+    Pela conta da apuração, e por isso com o titular que ainda não foi chamado e sem quem saiu
+    depois de aceitar. Nas outras cotas a vaga não muda, e quem ocupa sim: volta a elas quem só era
+    da ampla por causa da vaga.
+    """
+    movimento = _destinacao_do_edital(edital, movimento_id)
+    recorte = {
+        "edital": edital,
+        "perfil_id": movimento.perfil_id,
+        "marco_id": movimento.marco_id,
+        "lista_id": lista_id,
+    }
+    versao = effective_version(edital_id=edital.id)
+    movimentos = selectors._movimentos_que_alcancam(
+        edital=edital, perfil=movimento.perfil_id, marco=movimento.marco_id, lista=lista_id
+    )
+    _, vagas = efetivas_de_hoje(**recorte, versao=versao, movimentos=movimentos)
+    if calculo.mesma_lista(lista_id, movimento.destino_lista_id):
+        vagas -= movimento.quantidade
+        janela = vagas
+    else:
+        janela = vagas + sum(cedidas_pelo_ato(movimentos).values())
+    ocupantes = _condicao(
+        **recorte, versao=versao, janela=janela, a_menos_na_ampla=movimento.quantidade
+    )["ocupantes"]
+    nao_preenchidas = calculo.saldo_das_nao_preenchidas(
+        (n.especie, n.quantidade) for n in selectors.nao_preenchidas_do_recorte(**recorte)
+    )
+    return ocupantes, vagas - nao_preenchidas
+
+
 def recusar_cota_alem_das_vagas(*, edital, perfil_id, marco_id, lista_id, versao, movimentos):
     """A cota que destinou vaga e hoje tem mais gente do que lhe sobrou não se apura (155).
 
@@ -1805,8 +1825,10 @@ __all__ = [
     "destinar_vaga",
     "frase_publicada",
     "leitura_da_vaga",
+    "ocupantes_sem_a_destinada",
     "previa_da_destinacao",
     "previa_da_nao_preenchida",
     "previa_do_desfazimento_da_destinacao",
     "previa_do_desfazimento_da_nao_preenchida",
+    "quem_a_vaga_faz_titular_da_ampla",
 ]

@@ -139,6 +139,12 @@ def _apurar(*, actor, edital, perfil, marco, lista, motivo, now, movimento_admit
     função devolve `(None, None)`. Mover quantidade entre recortes é ato que alguém pratica nesta
     tela, e não efeito colateral de outro ato.
     """
+    # **As identidades num tipo só, na entrada** (revisão de 27/12/2026). O desfecho na ampla pede a
+    # apuração das outras listas com o identificador do conteúdo publicado, que é texto; as
+    # destinações se somam por lista em `UUID`, e a cota perdia a vaga destinada da janela sem erro
+    # nenhum: a última habilitada deixava de ser titular.
+    perfil, marco = identificador(perfil), identificador(marco)
+    lista = identificador(lista) if lista else None
 
     # **A ordem tem de ser a vigente** (`FR-243`): apurar sobre ordem sucedida contaria
     # ocupação de uma ordem que o próprio sistema já sabe estar para trás.

@@ -7,6 +7,7 @@ mesma pergunta por aqui.
 
 from processo_seletivo.convocacao.application import selectors as conducao
 from processo_seletivo.ocupacao.domain import nomes
+from processo_seletivo.ocupacao.domain.apuracao import chave_da_inscricao
 
 
 def chamadas_dependentes(
@@ -19,22 +20,22 @@ def chamadas_dependentes(
     ato mudou. Continua dependente enquanto não tem desfecho, ou quando o desfecho a pôs na vaga
     (efeito de inclusão); o desfecho que a tirou da vaga a libera.
 
-    **Na ampla, só quando falta vaga** (revisão de 27/12/2026): quem foi chamado cabe nas vagas que
-    ficam sem a destinada, e ela continua livre. A primeira chamada de qualquer titular prendia a
-    destinação, com a vaga dela sem ninguém.
+    **Na destinação, só quando falta vaga** (revisão de 27/12/2026): a primeira chamada de qualquer
+    titular prendia a destinação, com a vaga dela sem ninguém. Desfazer cabe enquanto quem ocuparia
+    a lista depois, somado a quem tem chamada em aberto, couber nas vagas que ela teria. **Quem
+    ocuparia, e não só quem foi chamado**: com alguém chamado à frente, o titular que ficou para
+    trás ainda será chamado, e eram três para duas vagas.
 
-    **A destinação tem um segundo alcance** (achado da revisão de 26/12/2026): a vaga que ela mandou
-    à ampla pode ter feito titular de lá quem ocupava outra cota, e outra pessoa foi chamada no
-    lugar dela. Desfazer devolveria a primeira à cota dela, com a vaga já dada à segunda.
+    **A conta alcança também as outras cotas**: a vaga pode ter feito titular da ampla quem ocupava
+    outra cota, e outra pessoa foi chamada no lugar dela. Desfazer devolve a primeira à cota dela.
     """
-    ato = ("movimentosLidos", movimento_id) if movimento_id else None
-    recortes = [(lista_id, *(ato or ("naoPreenchidasLidas", nao_preenchida_id)))]
-    if movimento_id:
-        from processo_seletivo.ocupacao.application.destinacao import cotas_que_a_vaga_abriu
+    from processo_seletivo.ocupacao.application import destinacao
 
-        recortes += [
+    recortes = [(lista_id, "naoPreenchidasLidas", nao_preenchida_id)]
+    if movimento_id:
+        recortes = [(lista_id, "movimentosLidos", movimento_id)] + [
             (cota, "movimentosDaAmplaLidos", movimento_id)
-            for cota in cotas_que_a_vaga_abriu(edital=edital, movimento_id=movimento_id)
+            for cota in destinacao.cotas_que_a_vaga_abriu(edital=edital, movimento_id=movimento_id)
         ]
     dependentes = []
     for lista, chave, alvo in recortes:
@@ -53,10 +54,12 @@ def chamadas_dependentes(
             for chamada, ocupa in com_vaga
             if str(alvo) in {str(i) for i in ((chamada.apuracao.universo or {}).get(chave) or [])}
         ]
-        if movimento_id and lista == lista_id:
-            if not com_vaga or _cabem_sem_a_destinada(
-                edital, perfil_id, marco_id, lista, movimento_id, com_vaga
-            ):
+        if movimento_id and com_vaga:
+            ocupantes, vagas = destinacao.ocupantes_sem_a_destinada(
+                edital=edital, movimento_id=movimento_id, lista_id=lista
+            )
+            abertas = {chave_da_inscricao(c.inscricao_id) for c, ocupa in com_vaga if not ocupa}
+            if len(ocupantes | abertas) <= vagas:
                 continue
             leram = leram or com_vaga
         dependentes += leram
@@ -71,26 +74,6 @@ def chamadas_dependentes(
         }
         for chamada, ocupa in dependentes
     ]
-
-
-def _cabem_sem_a_destinada(edital, perfil_id, marco_id, lista_id, movimento_id, com_vaga):
-    from processo_seletivo.ocupacao.application import destinacao, selectors
-    from processo_seletivo.ocupacao.domain import apuracao as calculo
-    from processo_seletivo.ocupacao.models import MovimentoDeVaga
-
-    recorte = {
-        "edital": edital,
-        "perfil_id": perfil_id,
-        "marco_id": marco_id,
-        "lista_id": lista_id,
-    }
-    _, efetivas = destinacao.efetivas_de_hoje(**recorte)
-    destinada = MovimentoDeVaga.objects.values_list("quantidade", flat=True).get(pk=movimento_id)
-    nao_preenchidas = calculo.saldo_das_nao_preenchidas(
-        (n.especie, n.quantidade) for n in selectors.nao_preenchidas_do_recorte(**recorte)
-    )
-    pessoas = {chamada.inscricao_id for chamada, _ in com_vaga}
-    return len(pessoas) <= efetivas - destinada - nao_preenchidas
 
 
 def rotulo_da_pessoa(identidade):

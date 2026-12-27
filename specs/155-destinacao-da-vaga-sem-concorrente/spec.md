@@ -85,10 +85,10 @@ dezembro. A redação de *Esta entrega*, abaixo, fica como registro da primeira.
 - a eliminação ainda não publicada impede o ato, quando há publicação que a diga — a da própria Etapa (`185`) ou
   a da análise das inscrições (`148`) —, e vale a inscrição estar no ato, não só a Etapa ter tido um. A Etapa sem
   publicação possível não impede, porque a espera não teria fim;
-- a destinação só deixa de se desfazer quando as pessoas chamadas pela ampla não cabem mais nas vagas que ficam
-  sem a destinada; a recusa diz também a saída pela Retificação do quadro;
+- a destinação só deixa de se desfazer quando quem ocuparia a ampla sem a vaga destinada, somado a quem tem
+  chamada em aberto nela, não cabe mais nas vagas que ficam; a mesma conta vale nas cotas que ela abriu. A recusa diz também a saída pela Retificação do quadro;
 - a cota com mais titulares do que vagas, depois de alguém voltar a ela, não chama mais ninguém;
-- a conferência avisa quando alguém com aceite por outra cota passa a contar como titular da ampla
+- a conferência avisa quando alguém com convocação ou aceite por outra cota passa a contar como titular da ampla
   ([registro](../../doc/achado-aceite-noutra-cota-e-a-vaga-destinada.md)): é limite conhecido, e a regra é da
   instituição.
 
@@ -589,8 +589,8 @@ da seleção e o relatório mostram as duas, com os quatro dados, sem documento 
   dependente, a tela MUST mostrar o impedimento no lugar da ação de desfazer — nomeando cada chamada
   e o que ela precisa antes (o desfecho dela) — e MUST NOT oferecer a ação. O comando MUST recusar o
   desfazimento pedido mesmo assim, por qualquer caminho, e a trilha MUST registrar o pedido, a
-  recusa e as chamadas nomeadas. *(27/12/2026)* Na destinação, a chamada pela ampla só é dependente quando as
-  pessoas chamadas passam das vagas que ela teria sem a destinada.
+  recusa e as chamadas nomeadas. *(27/12/2026)* Na destinação, a chamada só é dependente quando quem ocuparia
+  a lista sem a vaga destinada, somado às chamadas em aberto, passa das vagas que ela teria.
 
   > **Redação anterior, preservada:** "Com chamada dependente, o desfazimento MUST ser recusado; a
   > tela MUST nomear cada chamada e dizer o que ela precisa antes (o desfecho dela); e a trilha MUST

@@ -86,9 +86,40 @@ def destinar_vaga(request, edital_id, marco_id):
                 "previa": previa,
                 "chave_idempotencia": chave,
                 "aviso": aviso,
+                "noutra_lista": _convocadas_por_outra(edital, perfil_id, marco_id, previa),
                 "pode_retificar": ator.can("retificacao:elaborar"),
                 "modo": "destinacao",
             },
+        )
+    )
+
+
+def _convocadas_por_outra(edital, perfil_id, marco_id, previa):
+    """Quantas pessoas com convocação em aberto ou aceite por outra lista a vaga faria titulares da
+    ampla.
+
+    **Só aviso** (limite conhecido da `223`): em que lista a pessoa fica é decisão da instituição, e
+    até ela a vaga pode aparecer ocupada por quem já tem a sua
+    (`doc/achado-aceite-noutra-cota-e-a-vaga-destinada.md`).
+    """
+    from processo_seletivo.convocacao.application import noutra_lista
+    from processo_seletivo.ocupacao.application import destinacao
+
+    novas = destinacao.quem_a_vaga_faz_titular_da_ampla(
+        edital=edital,
+        perfil_id=perfil_id,
+        marco_id=marco_id,
+        versao=previa["versao"],
+        quantidade=previa["quantidade"],
+    )
+    if not novas:
+        return 0
+    return len(
+        novas
+        & set(
+            noutra_lista.do_recorte(
+                edital=edital, perfil_id=perfil_id, marco_id=marco_id, lista_id=None
+            )
         )
     )
 

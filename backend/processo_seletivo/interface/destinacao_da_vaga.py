@@ -259,13 +259,12 @@ class Composicao:
         from django.utils import timezone
 
         from processo_seletivo.divulgacao.domain.publicabilidade import janela_aberta_ate
-        from processo_seletivo.divulgacao.models import (
-            PublicacaoDaEtapa,
-            PublicacaoDasInscricoes,
-        )
+        from processo_seletivo.divulgacao.models import PublicacaoDaEtapa
         from processo_seletivo.recursos.application import selectors as recursos
+        from processo_seletivo.recursos.application.interpor import prazos_da_analise
         from processo_seletivo.recursos.models import Recurso
         from processo_seletivo.resultados.domain.efeito import etapas_lidas_pelo_marco
+        from processo_seletivo.resultados.models import ResultadoEtapa
 
         momento = at or timezone.now()
         conteudo = _conteudo(edital, at)
@@ -293,11 +292,17 @@ class Composicao:
                     linhas__inscricao_id__in=list(eliminados),
                 ).values_list("recurso_ate", flat=True)
             )
-            # Todas, e não a última: a análise que segue as chamadas publica uma leva por vez, e o
-            # prazo de cada uma é o da primeira em que a pessoa saiu (148, D-007, revista).
-            proprios += PublicacaoDasInscricoes.objects.filter(
-                edital=edital, etapa_id=etapa_id, natureza="PRELIMINAR", admite_recurso=True
-            ).values_list("recurso_ate", flat=True)
+            # O prazo de cada uma é o da leva dela: a de outro Perfil, publicada depois, adiava a
+            # vaga com uma data que não é de ninguém desta lista.
+            proprios += prazos_da_analise(
+                edital,
+                etapa_id,
+                list(
+                    ResultadoEtapa.vigentes.filter(
+                        edital=edital, etapa_id=etapa_id, inscricao_id__in=list(eliminados)
+                    ).values_list("id", flat=True)
+                ),
+            )
             prazos += proprios
             if not self._disse_a_todos(edital, etapa_id, eliminados, marcos, etapas):
                 caladas[etapa_id] = _publicavel(edital, conteudo, etapas.get(str(etapa_id)) or {})

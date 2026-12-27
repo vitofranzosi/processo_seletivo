@@ -144,7 +144,7 @@ conferencia do acrescimo (097).
 </ul>
 <p class="nota">A quantidade publicada não muda: o que o Edital publicou é intocável, e a soma das vagas efetivas do Perfil continua a mesma. {% if previa.apuracao %}A apuração seguinte de {{ rotulo }} será emitida por este ato, em seu nome, com o motivo “Destinação de {{ previa.quantidade }} vaga(s) à ampla concorrência.”.{% else %}{{ rotulo }} não tem apuração a suceder: ninguém concorreu nela.{% endif %} A apuração da ampla concorrência ficará obsoleta pelo movimento, e a seguinte é emitida na ocupação, por quem conduz — é ela que muda quem é chamado a seguir.</p>
 
-{% if previa.aceitosNoutraLista %}<p class="aviso" role="status">{{ previa.aceitosNoutraLista|contagem:"pessoa que já aceitou vaga por outra lista também contará,pessoas que já aceitaram vaga por outra lista também contarão" }} como titular da ampla concorrência depois deste ato, e a vaga pode aparecer como ocupada.</p>{% endif %}
+{% if noutra_lista %}<p class="aviso" role="status">{{ noutra_lista|contagem:"pessoa com convocação ou aceite por outra lista também contará,pessoas com convocação ou aceite por outra lista também contarão" }} como titular da ampla concorrência depois deste ato, e a vaga pode aparecer como ocupada.</p>{% endif %}
 
 {% comment %}
 O lembrete da FR-6309: se o Edital manda passar antes por outras cotas, a destinacao direta a ampla

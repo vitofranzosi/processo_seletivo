@@ -431,7 +431,7 @@ def eliminados(gestor, api_client, manager_headers, process_payload):
     return montar
 
 
-def publicar_a_analise(edital, etapa, recurso_ate, inscricao):
+def publicar_a_analise(edital, etapa, recurso_ate, inscricao, *, anterior=None):
     """A publicação preliminar que abre o prazo contra a eliminação, com a inscrição nela."""
     from uuid import uuid4
 
@@ -445,6 +445,8 @@ def publicar_a_analise(edital, etapa, recurso_ate, inscricao):
         natureza="PRELIMINAR",
         etapa_id=etapa,
         versao=effective_version(edital_id=edital.id),
+        publicacao_anterior=anterior,
+        motivo_da_sucessao="Outra leva" if anterior else "",
         admite_recurso=True,
         recurso_evento_id=uuid4(),
         recurso_ate=recurso_ate,
