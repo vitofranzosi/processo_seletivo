@@ -1817,12 +1817,15 @@ def situacoes_da_convocacao(f):
         )
     titulares = f.get("titulares") or 0
     if titulares:
+        # Quem a banca ainda não ouviu não se chama: a convocação espera, com a frase da recusa.
+        sem_banca = impedimento.get("codigo") == nomes.SEM_A_VERIFICACAO
         providencias.append(
             _c(
-                PENDENTE,
+                AGUARDA if sem_banca else PENDENTE,
                 natureza=CONVOCACAO,
                 ato=f"Convocar {_n(titulares, 'titular', 'titulares')}",
                 responsavel=CONDUZ,
+                razao=_frase(impedimento.get("detalhe") or "") if sem_banca else "",
                 url=com_ancora(url, "titulares"),
                 contagem=titulares,
             )
@@ -3878,7 +3881,10 @@ class _Leitor:
         está sem resultado (FR-5411, revista). Lê a participação que o Centro já leu, e só pergunta
         ao banco quando há alguém com resultado consolidado.
         """
+        from django.db.models import Exists, OuterRef
+
         from processo_seletivo.divulgacao.models import InscricaoNaPublicacao
+        from processo_seletivo.resultados.models import ResultadoEtapa
 
         for eid in ids:
             lida = self.etapas_no_edital.get(eid)
@@ -3890,15 +3896,16 @@ class _Leitor:
                 for i in lida["participantes"]
             ):
                 continue
-            publicadas = {
-                str(i)
-                for i in InscricaoNaPublicacao.objects.filter(
-                    publicacao__edital=self.edital,
-                    publicacao__etapa_id=eid,
-                    publicacao__sucessoras__isnull=True,
-                ).values_list("inscricao_id", flat=True)
-            }
-            if {str(i) for i in lida["participantes"]} - publicadas:
+            # Pelo resultado, e não só pela pessoa: o recurso deferido também se publica, porque
+            # ali não há homologação que o traga depois.
+            publicado = InscricaoNaPublicacao.objects.filter(
+                resultado_id=OuterRef("pk"), publicacao__sucessoras__isnull=True
+            )
+            if (
+                ResultadoEtapa.vigentes.filter(~Exists(publicado), etapa_id=eid)
+                .filter(edital=self.edital)
+                .exists()
+            ):
                 return True
         return False
 

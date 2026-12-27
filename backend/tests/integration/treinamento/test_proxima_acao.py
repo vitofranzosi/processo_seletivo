@@ -198,8 +198,13 @@ def test_c09_o_definitivo_esta_divulgado_e_a_etapa_documental_avanca(cenario):
 
     m = cenario("C09")
     assert PublicacaoResultado.objects.get(edital=m.edital).natureza == "DEFINITIVA"
-    m.avaliar(c.ETAPA_DOCUMENTAL, {inscricao: "FAVORAVEL" for inscricao in m.inscricoes})
-    m.cortar_e_apurar()
+    m.cortar()
+    alcancadas = m.participantes(c.ETAPA_DOCUMENTAL)
+    m.avaliar(
+        c.ETAPA_DOCUMENTAL,
+        {inscricao: "FAVORAVEL" for inscricao in m.inscricoes if inscricao.id in alcancadas},
+    )
+    m.apurar()
 
 
 def test_c10_a_presidencia_convoca_com_a_lista_de_documentos(cenario):

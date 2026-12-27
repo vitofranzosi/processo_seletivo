@@ -57,6 +57,7 @@ from processo_seletivo.resultados.domain.progressao import etapas_anteriores
 # Os motivos de quem não participa, um por causa da partição (FR-7217).
 ELIMINADA = "foi eliminada numa Etapa anterior"
 AGUARDANDO = "aguarda o Resultado da Etapa anterior"
+ESPERA_O_CORTE = "espera a classificação do Perfil dizer até onde se chama"
 FORA_DO_CORTE = "ficou fora do corte que a norma publicada fixou para esta Etapa"
 FORA_DO_ALCANCE = "a Modalidade da inscrição está fora do alcance desta Etapa"
 NAO_ENVIADA = "a inscrição não está mais enviada"
@@ -151,6 +152,9 @@ def participacao(edital, etapa_id, *, exigir_periodo=False):
         (alcance, FORA_DO_ALCANCE),
     ):
         motivos.update(dict.fromkeys((str(identidade) for identidade in conjunto), motivo))
+    if aguardando:
+        esperam = prontidao.a_espera_do_corte(edital, etapa_id, conteudo, aguardando)
+        motivos.update(dict.fromkeys(map(str, esperam), ESPERA_O_CORTE))
     anteriores = etapas_anteriores(vigentes, etapa_id)
     aberta = bool(anteriores) and not ha_resultado_em(edital=edital, etapa_id=anteriores[0][0])
     return Participacao(

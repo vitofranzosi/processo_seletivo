@@ -240,14 +240,17 @@ def montar_c09(m):
 def _ate_a_apuracao(m, notas, *, habilitadas=None, documentos=None, **do_edital):
     inscricoes = _ate_o_resultado(m, notas, documentos=documentos, **do_edital)
     habilitadas = inscricoes if habilitadas is None else habilitadas
+    m.cortar()
+    alcancadas = m.participantes(ETAPA_DOCUMENTAL)
     m.avaliar(
         ETAPA_DOCUMENTAL,
         {
             inscricao: ("FAVORAVEL" if inscricao in habilitadas else "DESFAVORAVEL")
             for inscricao in inscricoes
+            if inscricao.id in alcancadas
         },
     )
-    m.cortar_e_apurar()
+    m.apurar()
     return inscricoes
 
 
@@ -309,6 +312,7 @@ def montar_c15(m):
     """Vagas que sobram: três inscritos para quatro vagas, um inabilitado na análise documental."""
     notas = NOTAS_DA_CONVOCACAO[:3]
     inscricoes = _ate_o_resultado(m, notas)
+    m.cortar()
     m.avaliar(
         ETAPA_DOCUMENTAL,
         {
@@ -317,7 +321,7 @@ def montar_c15(m):
             inscricoes[2]: "DESFAVORAVEL",
         },
     )
-    m.cortar_e_apurar()
+    m.apurar()
 
 
 def _aptas_para_formalizacao(m):
@@ -1118,7 +1122,8 @@ CENARIOS = (
         estado_inicial="Resultado DEFINITIVO divulgado; Etapa documental ainda não avaliada.",
         precondicoes=("O marco declara expressamente que não admite recurso.",),
         papeis=(f"Presidência ({PRESIDENCIA})", f"Gestor ({GESTAO})"),
-        proxima_acao="Examinar listas e situações; habilitar na Etapa documental para convocar.",
+        proxima_acao="Examinar listas e situações; definir até onde se chama e habilitar na Etapa "
+        "documental quem o corte alcançou, para convocar.",
         resultado_esperado="Etapa documental consolidada, com corte e apuração emitidos.",
         dependencias=(),
         montar=montar_c09,

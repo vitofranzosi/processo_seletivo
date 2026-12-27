@@ -283,13 +283,6 @@ class Composicao:
                             edital=edital, marco_id=marco.get("id"), marco=marco, at=momento
                         )
                     )
-            ultima = (
-                PublicacaoDasInscricoes.objects.filter(
-                    edital=edital, etapa_id=etapa_id, natureza="PRELIMINAR"
-                )
-                .order_by("publicado_em")
-                .last()
-            )
             proprios = list(
                 PublicacaoDaEtapa.objects.filter(
                     edital=edital,
@@ -298,9 +291,11 @@ class Composicao:
                     linhas__inscricao_id__in=list(eliminados),
                 ).values_list("recurso_ate", flat=True)
             )
-            if ultima is not None and ultima.admite_recurso:
-                proprios.append(ultima.recurso_ate)
-            publicada = publicada and bool(proprios)
+            # Todas, e não a última: a análise que segue as chamadas publica uma leva por vez, e o
+            # prazo de cada uma é o da primeira em que a pessoa saiu (148, D-007, revista).
+            proprios += PublicacaoDasInscricoes.objects.filter(
+                edital=edital, etapa_id=etapa_id, natureza="PRELIMINAR", admite_recurso=True
+            ).values_list("recurso_ate", flat=True)
             prazos += proprios
             pendentes = recursos.recursos_pendentes_da_etapa(edital=edital, etapa_id=etapa_id)
             # Só os recursos de quem está eliminado na ordem desta lista: o de outra pessoa da Etapa

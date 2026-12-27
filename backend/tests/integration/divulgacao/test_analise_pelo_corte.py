@@ -11,7 +11,11 @@ import json
 import pytest
 from django.utils import timezone
 
-from processo_seletivo.divulgacao.application.inscricoes import aferir, divergencia_do_vigente
+from processo_seletivo.divulgacao.application.inscricoes import (
+    SEM_RECURSO,
+    aferir,
+    divergencia_do_vigente,
+)
 from processo_seletivo.interface.andamento import ANALISE_DEPOIS, analise_das_inscricoes
 from processo_seletivo.recursos.application.interpor import objetos_recorriveis
 from processo_seletivo.resultados.application.prontidao import participacao
@@ -20,6 +24,7 @@ from tests.fixtures.modelos_de_edital import vazio_sem_publicado  # noqa: F401
 from tests.integration.editais.test_verificacao_antes_da_analise_nos_modelos import (  # noqa: F401
     TITULOS,
     certame,
+    deferir_o_recurso,
 )
 
 pytestmark = [pytest.mark.integration, pytest.mark.django_db(transaction=True)]
@@ -114,3 +119,98 @@ def test_o_portal_diz_que_a_inscricao_nao_foi_aceita(analisado):
     lida = _inscricao_publicada(participante)
 
     assert (lida["natureza"], lida["situacao"]) == ("PRELIMINAR", "NAO_ACEITA")
+
+
+# --- os achados da revisão independente de 27/12/2026 ---------------------------------------------
+
+
+def test_uma_leva_nova_nao_muda_o_prazo_de_quem_saiu_na_anterior(analisado):
+    c, participante = analisado
+    c.avaliar(c.governada, {participante: "DESFAVORAVEL"})
+    primeiro = aferir(edital=c.edital, natureza="PRELIMINAR", at=timezone.now()).eventos[0]
+    publicar({"edital": c.edital}, "PRELIMINAR", chave="prazo-1", prazo=primeiro["id"])
+    [antes] = objetos_recorriveis(participante)
+
+    c.chamar_a_faixa_seguinte(None, 8)
+    c.avaliar(c.verificacao, dict.fromkeys(c.inscricoes[1:], "FAVORAVEL"))
+    assert c.analisar_quem_participa()
+    _publicar(c, "prazo-2", motivo="Segunda leva.")
+    assert objetos_recorriveis(participante) == [antes], "nem reabre, nem estende"
+
+    publicar(
+        {"edital": c.edital},
+        "PRELIMINAR",
+        chave="prazo-3",
+        prazo=SEM_RECURSO,
+        motivo="Terceira leva.",
+    )
+    assert objetos_recorriveis(participante) == [antes], "nem fecha"
+
+
+def test_o_recurso_deferido_tambem_se_publica(analisado, client, settings):
+    from django.urls import reverse
+
+    from tests.interface.conftest import identificar
+
+    c, participante = analisado
+    settings.INTERFACE_SELETOR_IDENTIDADE = True
+    c.avaliar(c.governada, {participante: "DESFAVORAVEL"})
+    _publicar(c, "deferido-1")
+    deferir_o_recurso(c, participante, c.governada)
+    identificar(client, "paula", ["publicador"])
+
+    centro = client.get(reverse("interface:detalhe", args=[c.edital.id])).content.decode()
+
+    assert "Publicar o resultado preliminar da análise das inscrições" in centro
+
+
+def test_com_caso_de_cpf_a_tela_abre_e_a_correcao_do_ato_continua_possivel(
+    analisado, client, settings
+):
+    """A porta da `182` derrubava a tela, e pedia este ato corrigido para deixar corrigi-lo."""
+    from django.urls import reverse
+
+    from processo_seletivo.coincidencias.application import decisao
+    from processo_seletivo.coincidencias.models import CasoDeCpfCoincidente
+    from processo_seletivo.coincidencias.models import ConclusaoDaIdentidade as Conclusao
+    from tests.conftest import ator_institucional
+    from tests.interface.conftest import identificar
+
+    c, participante = analisado
+    settings.INTERFACE_SELETOR_IDENTIDADE = True
+    c.avaliar(c.governada, {participante: "DESFAVORAVEL"})
+    _publicar(c, "cpf-1")
+    agora = timezone.now()
+    caso = CasoDeCpfCoincidente.objects.create(
+        edital=c.edital,
+        cpf_normalizado=participante.cpf_normalizado,
+        detectado_em=agora,
+        alterado_em=agora,
+    )
+    identificar(client, "paula", ["publicador"])
+    tela = reverse("interface:publicacoes-das-inscricoes", args=[c.edital.id])
+    assert client.get(tela).status_code == 200
+
+    presidente = ator_institucional("presidente", "comissao:gerir")
+    dela = participante.identity_subject
+    situacao, compativel = Conclusao.SituacaoDoCpf, Conclusao.CompatibilidadeDaIdentificacao
+    conclusoes = {
+        i.identity_subject: {
+            "grupo_de_pessoa": 1 if i.identity_subject == dela else 99,
+            "situacao_do_cpf": situacao.INFORMADO_INCORRETAMENTE
+            if i.identity_subject == dela
+            else situacao.CONFIRMADO,
+            "compatibilidade_da_identificacao": compativel.INCOMPATIVEL
+            if i.identity_subject == dela
+            else compativel.COMPATIVEL,
+        }
+        for i in c.inscricoes
+    }
+    decisao.confirmar(
+        ator=presidente,
+        caso=caso,
+        previa=decisao.preparar(ator=presidente, caso=caso, conclusoes=conclusoes),
+        fundamentacao="Identificação incompatível.",
+    )
+
+    assert aferir(edital=c.edital, natureza="PRELIMINAR", at=timezone.now()).impedimentos == []

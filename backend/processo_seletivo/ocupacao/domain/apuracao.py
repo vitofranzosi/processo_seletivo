@@ -206,7 +206,7 @@ def _recusar_empate_na_fronteira(*, titulares, elegiveis, empates_residuais, hab
             raise EmpateNaFronteiraDoAlvo(posicao, len(competindo))
 
 
-def ocupantes(*, titulares, habilitadas=None, efeitos_lidos=()):
+def ocupantes(*, titulares, habilitadas=None, efeitos_lidos=(), sairam=()):
     """O conjunto de quem ocupa vaga: os titulares **habilitados**, mais os efeitos da `019`.
 
     **A habilitação entra aqui, e não na janela.** `ocupadas = |titulares habilitados − excluídos ∪
@@ -226,6 +226,10 @@ def ocupantes(*, titulares, habilitadas=None, efeitos_lidos=()):
     inércia depois (exclusão) continuaria contada como ocupante. Aplicar em ordem concorda com a
     fórmula em todos os casos que os artefatos descrevem e acerta o que eles não previram — e
     continua determinístico, porque `efeitos_lidos` é lista congelada, como `movimentos_lidos`.
+
+    **`sairam` vem depois dos efeitos** (164, FR-7014, emendada): quem aceitou ou regularizou a vaga
+    e depois foi indeferido pela banca, ou eliminado noutra Etapa, deixa de ocupá-la. O filtro da
+    habilitação corre antes da inclusão e não o alcança.
     """
     ocupando = {chave_da_inscricao(t) for t in titulares}
     if habilitadas is not None:
@@ -235,7 +239,7 @@ def ocupantes(*, titulares, habilitadas=None, efeitos_lidos=()):
             ocupando.add(chave_da_inscricao(inscricao))
         elif especie == nomes.EFEITO_EXCLUSAO:
             ocupando.discard(chave_da_inscricao(inscricao))
-    return ocupando
+    return ocupando - {chave_da_inscricao(i) for i in sairam}
 
 
 def ocupantes_pela_ampla(
@@ -298,6 +302,7 @@ def contar(
     empates_residuais=None,
     acrescidas=0,
     cedidas_pelo_ato=0,
+    sairam=(),
 ):
     """`(publicadas, efetivas, quantas pessoas ocupam)` para um recorte, **sem teto**.
 
@@ -356,7 +361,12 @@ def contar(
         habilitadas=habilitadas,
     )
     contadas = len(
-        ocupantes(titulares=titulares, habilitadas=habilitadas, efeitos_lidos=efeitos_lidos)
+        ocupantes(
+            titulares=titulares,
+            habilitadas=habilitadas,
+            efeitos_lidos=efeitos_lidos,
+            sairam=sairam,
+        )
     )
     return int(publicadas), efetivas, contadas
 
