@@ -15122,19 +15122,24 @@ def _dizer_o_que_mudou(request, edital, perfil, marco, desfechos):
             continue
         lista_id = item["lista_id"]
         campo = conducao_do_marco.lista_para_o_formulario(lista_id)
-        proposta = calcular_ordem(
-            edital=edital, perfil_id=perfil["id"], marco_id=marco["id"], lista_id=lista_id
-        )
-        _, lida = conducao_do_marco.o_que_olhar(edital, proposta, lista_id)
-        frase = mudanca_do_calculo.em_uma_frase(
-            mudanca_do_calculo.desde_a_leitura(
-                edital,
-                request.POST.get(f"retrato_{campo}", ""),
-                proposta,
-                lida,
-                ato_vigente=ato_vigente(edital=edital, marco_id=marco["id"], lista_id=lista_id),
+        try:
+            proposta = calcular_ordem(
+                edital=edital, perfil_id=perfil["id"], marco_id=marco["id"], lista_id=lista_id
             )
-        )
+            _, lida = conducao_do_marco.o_que_olhar(edital, proposta, lista_id)
+            frase = mudanca_do_calculo.em_uma_frase(
+                mudanca_do_calculo.desde_a_leitura(
+                    edital,
+                    request.POST.get(f"retrato_{campo}", ""),
+                    proposta,
+                    lida,
+                    ato_vigente=ato_vigente(edital=edital, marco_id=marco["id"], lista_id=lista_id),
+                )
+            )
+        except DomainError:
+            # As outras listas já foram gravadas, e o desfecho delas ainda não está na tela:
+            # explicar é acréscimo, e não pode derrubá-lo.
+            continue
         item["razao"] = f"{item['razao']} {frase}".strip()
 
 

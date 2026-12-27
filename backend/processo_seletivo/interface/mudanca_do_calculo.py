@@ -8,9 +8,11 @@ servidor. Adulterado ou ausente, a página volta a dizer só que mudou.
 
 import base64
 import uuid
+from datetime import datetime
 from decimal import Decimal
 
 from django.core import signing
+from django.utils import timezone
 
 from processo_seletivo.classificacao.application import explicacao
 from processo_seletivo.classificacao.domain import mudanca as dominio
@@ -37,6 +39,7 @@ def compor(proposta, lida, *, ato_vigente=None):
             "versao": str(proposta["versao"].id),
             "vigente": str(ato_vigente.id) if ato_vigente is not None else "",
             "faixa": _ate(lida),
+            "em": timezone.now().isoformat(),
             "ordem": [
                 [_curto(chave), posicao, None if nota is None else str(nota)]
                 for chave, (posicao, nota) in _da_proposta(proposta).items()
@@ -69,7 +72,10 @@ def desde_a_leitura(edital, retrato, proposta, lida, *, ato_vigente=None):
         gerais.append("O Edital foi retificado.")
     if lido["vigente"] != (str(ato_vigente.id) if ato_vigente is not None else ""):
         gerais.append("Outra pessoa classificou esta lista.")
-    return _montar(edital, proposta, antes, lido["faixa"], _ate(lida), gerais, retificado)
+    desde = datetime.fromisoformat(lido["em"])
+    return _montar(
+        edital, proposta, antes, lido["faixa"], _ate(lida), gerais, desde if retificado else None
+    )
 
 
 def desde_o_ato(edital, ato, proposta, lida, *, ate_o_corte):
@@ -81,7 +87,15 @@ def desde_o_ato(edital, ato, proposta, lida, *, ate_o_corte):
         )
     }
     retificado = str(ato.versao_id) != str(proposta["versao"].id)
-    return _montar(edital, proposta, antes, ate_o_corte, _ate(lida), [], retificado)
+    return _montar(
+        edital,
+        proposta,
+        antes,
+        ate_o_corte,
+        _ate(lida),
+        [],
+        ato.emitido_em if retificado else None,
+    )
 
 
 def em_uma_frase(mudanca):
@@ -107,7 +121,8 @@ def _verbo(pessoa):
     return f"mudou de nota e está em {pessoa['agora']['posicao']}º"
 
 
-def _montar(edital, proposta, antes, ate_antes, ate_agora, gerais, retificado):
+def _montar(edital, proposta, antes, ate_antes, ate_agora, gerais, retificado_desde):
+    """`retificado_desde` é o instante da leitura anterior, quando o Edital mudou depois dela."""
     agora = _da_proposta(proposta)
     lido = dominio.comparar(antes, agora, ate_antes=ate_antes, ate_agora=ate_agora)
     nomeadas = lido["pessoas"][:NOMEADAS]
@@ -117,7 +132,7 @@ def _montar(edital, proposta, antes, ate_antes, ate_agora, gerais, retificado):
             "id", "nome", "protocolo", "status"
         )
     }
-    causa = _causas(edital, proposta, nomeadas, quem, antes, agora, retificado)
+    causa = _causas(edital, proposta, nomeadas, quem, antes, agora, retificado_desde)
     if ate_antes is not None and ate_agora is not None and ate_antes != ate_agora:
         gerais = [*gerais, f"A faixa ia até o {ate_antes}º lugar, e agora vai até o {ate_agora}º."]
     return {
@@ -139,24 +154,29 @@ def _montar(edital, proposta, antes, ate_antes, ate_agora, gerais, retificado):
     }
 
 
-def _causas(edital, proposta, pessoas, quem, antes, agora, retificado):
+def _causas(edital, proposta, pessoas, quem, antes, agora, retificado_desde):
     """`pessoa → a causa`, dos registros: cancelamento, resultado, recurso, quem passou à frente."""
     marco, etapas = proposta["marco"], proposta["etapas"]
+    lidas = set(etapas_que_a_ordem_le(marco))
     ultimos = {}
-    for inscricao, etapa, origem in (
+    for inscricao, etapa, origem, quando in (
         ResultadoEtapa.vigentes.filter(
             edital=edital,
             inscricao_id__in=[p["id"] for p in pessoas if p["propria"]],
-            etapa_id__in=etapas_que_a_ordem_le(marco),
         )
         .order_by("consolidado_em")
-        .values_list("inscricao_id", "etapa_id", "origem")
+        .values_list("inscricao_id", "etapa_id", "origem", "consolidado_em")
     ):
+        # Quem **entrou** no cálculo pode ter voltado por uma Etapa que o marco não lê; para os
+        # outros, só o que a ordem lê muda a nota.
+        if str(etapa) not in lidas and antes.get(str(inscricao)) is not None:
+            continue
         nome = (etapas.get(str(etapa)) or {}).get("name") or ""
         ultimos[str(inscricao)] = (
             f"Recurso decidido na Etapa {nome}"
             if origem == ResultadoEtapa.Origem.RECURSO
-            else f"Resultado da Etapa {nome}"
+            else f"Resultado da Etapa {nome}",
+            quando,
         )
     fora = {}
     if any(p["agora"] is None for p in pessoas):
@@ -188,8 +208,11 @@ def _causas(edital, proposta, pessoas, quem, antes, agora, retificado):
         if pessoa["agora"] is None:
             return fora.get(chave, "")
         if pessoa["propria"]:
-            # Com o Edital retificado, a nota pode ter mudado sem resultado novo nenhum.
-            return "Retificação do Edital" if retificado else ultimos.get(chave, "")
+            texto, quando = ultimos.get(chave) or ("", None)
+            # Com o Edital retificado, a nota pode ter mudado sem resultado novo nenhum. **Só
+            # então** é dele a causa: a Retificação do cronograma não muda a nota de ninguém.
+            novo = quando is not None and retificado_desde is not None and quando > retificado_desde
+            return "Retificação do Edital" if retificado_desde and not novo else texto
         passaram, deixaram = dominio.quem_passou(chave, antes, agora)
         if pessoa["lado"] == dominio.SAI and passaram:
             return nomear(passaram, "passou à frente", "passaram à frente")
