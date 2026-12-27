@@ -68,7 +68,7 @@ mudou entre esta página e o clique é recusada sem emitir.
 
 <section aria-labelledby="titulo-depois" class="consequencias">
   <h2 id="titulo-depois">O que acontece depois</h2>
-  <p>Quem progride segue para a Etapa seguinte que o marco declara. Quem fica fora continua registrado no ato, com a posição e a causa. O ato é imutável: corrigi-lo é suceder a geração, com motivo.{% if geracao and not continuacao %} A geração vigente continua legível, ao lado da sucessora.{% endif %}</p>
+  <p>{% if governa_etapa %}Quem progride segue para a Etapa seguinte que o marco declara.{% else %}Quem progride pode ser convocado, na ordem.{% endif %} Quem fica fora continua registrado no ato, com a posição e a causa. O ato é imutável: corrigi-lo é suceder a geração, com motivo.{% if geracao and not continuacao %} A geração vigente continua legível, ao lado da sucessora.{% endif %}</p>
 </section>
 
 <form method="post" action="{% if continuacao %}{% url 'interface:continuar-corte' edital.id marco_id %}{% else %}{% url 'interface:emitir-corte' edital.id marco_id %}{% endif %}" class="confirmar">
@@ -88,7 +88,7 @@ mudou entre esta página e o clique é recusada sem emitir.
   {% endcomment %}
   <p class="campo"><label for="motivo">Motivo da sucessão</label><textarea id="motivo" name="motivo" rows="3" required aria-describedby="ajuda-motivo">{{ motivo }}</textarea><span class="ajuda" id="ajuda-motivo">A geração vigente permanece íntegra e legível; este motivo explica por que outra a sucede — e a sucessão alcança todas as faixas dela.</span></p>
   {% endif %}
-  <p><strong>Emitir é irreversível.</strong> O ato é imutável e define quem prossegue para a Etapa seguinte.</p>
+  <p><strong>Emitir é irreversível.</strong> O ato é imutável e define quem {% if governa_etapa %}prossegue para a Etapa seguinte{% else %}pode ser convocado{% endif %}.</p>
   <p class="acoes">
     <button type="submit" class="botao">{% if continuacao %}Emitir a faixa seguinte{% else %}{% nome_do_ato "corte" %}{% endif %}</button>
     <a href="{{ destino }}" class="acao">Cancelar e voltar</a>

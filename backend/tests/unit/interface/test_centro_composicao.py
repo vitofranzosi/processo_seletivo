@@ -491,6 +491,12 @@ def test_o_ato_que_encerra_a_chamada_nao_se_explica_como_chamar(ato, simples):
     assert c.ato_simples(a.CONVOCACAO, ato) == ato
 
 
+@pytest.mark.parametrize("ato", ["Decidir recursos (1)", "Decidir 2 recursos"])
+def test_decidir_recursos_nao_se_explica_como_desfecho_de_convocacao(ato):
+    """ "Decidir" também começa o desfecho, e o julgador lia a explicação da convocação."""
+    assert c.conceito_da_providencia(a.RECURSO, ato) is c.CONCEITOS[a.RECURSO]
+
+
 @pytest.mark.parametrize("ato", ["Convocar 3 titulares", "Chamar a próxima da fila"])
 def test_o_ato_que_chama_continua_com_o_conceito_da_convocacao(ato):
     assert c.conceito_da_providencia(a.CONVOCACAO, ato) is c.CONCEITOS[a.CONVOCACAO]

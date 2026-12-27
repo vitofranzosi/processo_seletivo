@@ -27,14 +27,18 @@ Ela é **outra tela**, e não um botão a mais na distribuição, porque aqui h�
 motivo constatado. E porque o ato elimina alguém que a Etapa nunca avaliou, e não se desfaz.
 {% endcomment %}
 <p class="ajuda">O que é registrado aqui é uma <strong>constatação</strong>: a pessoa não foi
-  avaliada nesta Etapa, e o Edital dá consequência ao fato. O Resultado nasce
-  <strong>eliminado</strong>, com o motivo que você escrever, e ele é a resposta que ficará
+  avaliada nesta Etapa, e o Edital dá consequência ao fato. {% if retira_da_reserva %}Nesta Etapa, ela
+  <strong>deixa de concorrer pela reserva e continua na ampla concorrência</strong>. O Resultado nasce
+  assim, com o motivo que você escrever, e ele é a resposta{% else %}O Resultado nasce
+  <strong>eliminado</strong>, com o motivo que você escrever, e ele é a resposta{% endif %} que ficará
   registrada se houver recurso. <strong>Não há desfazer.</strong></p>
 
 {% comment %}
 A confirmação **declara o alcance** antes de o ato acontecer, como a do impedimento na 012: quem
 confirma vê quais inscrições serão eliminadas e sob qual motivo. Tirar alguém do Processo não pode
-ser efeito colateral de um clique numa lista longa.
+ser efeito colateral de um clique numa lista longa. **O efeito é o que o Edital declara para a
+ausência** (164, FR-7004): na Etapa restrita à reserva, a pessoa pode só sair dela, e anunciar uma
+eliminação que não acontece faria quem preside recuar de um ato devido.
 {% endcomment %}
 {% if confirmacao %}
 <form method="post" class="confirmacao">
@@ -47,8 +51,8 @@ ser efeito colateral de um clique numa lista longa.
   {% endfor %}
   <p class="aviso" role="status" tabindex="-1" autofocus>
     <strong>Confirme antes de registrar.</strong>
-    {{ confirmacao|length }} inscriç{{ confirmacao|length|pluralize:"ão,ões" }} ser{{ confirmacao|length|pluralize:"á,ão" }}
-    <strong>eliminada{{ confirmacao|length|pluralize:"s" }}</strong> desta Etapa por ocorrência:
+    {{ confirmacao|length }} inscriç{{ confirmacao|length|pluralize:"ão,ões" }}
+    {% if retira_da_reserva %}<strong>deixar{{ confirmacao|length|pluralize:"á,ão" }} de concorrer pela reserva</strong> e continuar{{ confirmacao|length|pluralize:"á,ão" }} na ampla concorrência, por ocorrência:{% else %}ser{{ confirmacao|length|pluralize:"á,ão" }} <strong>eliminada{{ confirmacao|length|pluralize:"s" }}</strong> desta Etapa por ocorrência:{% endif %}
     {% for inscricao in confirmacao %}{{ inscricao.protocolo|default:inscricao.id }}{% if com_agenda %} ({% if inscricao.horario_publicado %}horário publicado: {{ inscricao.horario_publicado.quando }}{% if inscricao.horario_publicado.banca %}, {{ inscricao.horario_publicado.banca }}{% endif %}{% else %}sem horário publicado{% endif %}){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}.
     Motivo registrado: <em>{{ motivo }}</em>
   </p>

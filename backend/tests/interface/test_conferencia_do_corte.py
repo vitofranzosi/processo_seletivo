@@ -97,6 +97,31 @@ def test_a_conferencia_mostra_a_faixa_e_o_que_acontece_depois(cliente_no_corte):
     assert "Cancelar e voltar" in pagina
 
 
+def test_o_corte_que_nao_governa_etapa_fala_de_convocacao(
+    client, seletor_ligado, gestor, api_client, manager_headers, process_payload
+):
+    """FR-5827, emendado: no certame só de sorteio não há Etapa seguinte para onde ir."""
+    from tests.fixtures.corte import MARCO, montar_cenario_do_corte, regra
+
+    edital, _, _ = montar_cenario_do_corte(
+        gestor,
+        api_client,
+        manager_headers,
+        process_payload,
+        cut=regra(governedStage="NONE", continuation="ALLOWED"),
+        prefixo="corte-sem-etapa",
+    )
+    identificar(client, "carlos", ["gestor"])
+
+    tela = _tela(client, edital, MARCO)
+    conferencia = _conferir_o_corte(client, edital, MARCO).content.decode()
+
+    assert "Etapa seguinte" not in tela
+    assert "é o trecho da ordem que pode ser convocado" in tela
+    assert "Etapa seguinte" not in conferencia
+    assert "Quem progride pode ser convocado, na ordem." in conferencia
+
+
 def test_confirmada_a_emissao_acontece_uma_vez(cliente_no_corte):  # noqa: F811
     """FR-5831, FR-5832, SC-1903: história 4, cenário 2 — e o duplo clique não emite duas."""
     client, edital, marco = cliente_no_corte

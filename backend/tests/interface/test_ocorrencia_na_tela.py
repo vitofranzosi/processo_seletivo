@@ -68,6 +68,35 @@ def test_o_primeiro_envio_revisa_e_nao_grava(client, seletor_ligado, cenario):
     assert ResultadoEtapa.objects.count() == 0
 
 
+@pytest.mark.parametrize(
+    ("efeitos", "presente", "ausente"),
+    [
+        ({}, "deixará de concorrer pela reserva", "eliminad"),
+        ({"efeito": "ELIMINATION"}, "eliminada", "concorrer pela reserva"),
+    ],
+)
+def test_a_tela_diz_o_efeito_que_o_edital_declara_para_a_ausencia(
+    client, seletor_ligado, gestor, api_client, manager_headers, efeitos, presente, ausente
+):
+    """164, FR-7004: na Etapa restrita à reserva, quem falta pode só sair dela, e segue na ampla."""
+    from tests.integration.resultados.test_retirada_da_reserva import _montar
+
+    restrita = _montar(gestor, api_client, manager_headers, seed=1649, **efeitos)
+    identificar(client, "maria", ["gestor"])
+    url = reverse(
+        "interface:registrar-ocorrencia", args=[restrita["edital"].id, restrita["hetero"]]
+    )
+
+    corpo = client.post(
+        url, {"inscricao_id": [str(restrita["inscricoes"][0].id)], "motivo": "não compareceu"}
+    ).content.decode()
+    corpo = " ".join(corpo.split("<main", 1)[1].split())
+
+    assert "Confirme antes de registrar" in corpo
+    assert presente in corpo
+    assert ausente not in corpo
+
+
 def test_a_confirmacao_grava_e_o_resultado_aparece_na_consulta(client, seletor_ligado, cenario):
     identificar(client, "maria", ["gestor"])
     faltante = cenario["inscricoes"][0]

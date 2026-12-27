@@ -8042,6 +8042,7 @@ def registrar_ocorrencia(request, edital_id, etapa_id):
 
     from processo_seletivo.agendamento.application.leitura import horarios_na_ocorrencia
     from processo_seletivo.inscricoes.models import Inscricao
+    from processo_seletivo.resultados.domain import efeito
 
     ator, edital, etapa = _etapa_para_distribuir(request, edital_id, etapa_id)
     if ator is None:
@@ -8114,6 +8115,7 @@ def registrar_ocorrencia(request, edital_id, etapa_id):
                 "etapa": etapa,
                 "linhas": linhas,
                 "com_agenda": horarios is not None,
+                "retira_da_reserva": efeito.efeito_da_ausencia(etapa) == efeito.RETIRA_DA_RESERVA,
                 "pagina": pagina,
                 "erro": erro,
                 "confirmacao": confirmacao,
@@ -9633,6 +9635,22 @@ def _caminho_da_recusa_do_corte(codigo, *, edital, ator, para_a_ordenacao):
     return None, CONDUCAO_DA_RETIFICACAO
 
 
+def _corte_governa_etapa(edital, marco_id, proposta):
+    """Se o corte leva a uma Etapa, ou se define quem pode ser convocado (152, FR-5827).
+
+    Da regra que a proposta já leu; sem proposta, porque o cálculo recusou, do marco publicado.
+    """
+    from processo_seletivo.classificacao.domain.faixa import etapa_governada
+    from processo_seletivo.interface import conducao_do_marco
+
+    if proposta:
+        regra = proposta["regra"]
+    else:
+        _, _, marco = conducao_do_marco.marco_publicado(edital, marco_id)
+        regra = (marco or {}).get("cutRule")
+    return etapa_governada(regra) is not None
+
+
 @require_http_methods(["GET"])
 def corte(request, edital_id, marco_id):
     """Calcula a faixa para conferência, sem constituir ato algum (014, FR-190).
@@ -9712,6 +9730,7 @@ def corte(request, edital_id, marco_id):
                 "espera_do_corte": espera,
                 "reingressos": reingressos,
                 "recusa": recusa,
+                "governa_etapa": _corte_governa_etapa(edital, marco_id, proposta),
                 "geracao": geracao,
                 "corte_obsoleto": estado["obsoleto"],
                 "causas_do_corte": estado["causas"],
@@ -14057,6 +14076,7 @@ def _pagina_da_conferencia_do_corte(
                 "destino": destino,
                 "recusa": recusa,
                 "proposta": proposta,
+                "governa_etapa": _corte_governa_etapa(edital, marco_id, proposta),
                 "progridem": [item for item in itens if item["consequencia"] == "PROGREDIU"],
                 "ficam_fora": [item for item in itens if item["consequencia"] != "PROGREDIU"],
                 "geracao": geracao,
@@ -14495,7 +14515,7 @@ def _chave_do_desfecho(marco_id):
     return f"desfecho_do_gesto_{marco_id}"
 
 
-def _gestos_oferecidos(conteudo, perfil, marco_publicado, pode, indicador):
+def _gestos_oferecidos(conteudo, perfil, marco_publicado, pode, indicador, *, definitivo):
     """Os gestos que **esta pessoa** pratica neste marco — e nenhum outro (`FR-829`).
 
     Ordenar não é oferecido em marco de sorteio, e cortar não é oferecido em marco sem regra
@@ -14505,6 +14525,10 @@ def _gestos_oferecidos(conteudo, perfil, marco_publicado, pode, indicador):
     recorte (`D-002`); com todos feitos — ou obsoletos, cuja sucessão é na tela do recorte —, a
     conferência diria sempre "não há recorte a praticar". O percurso de 28/09 mostrou os três
     botões ao pé de um marco completo, e cada um levava a essa mesma frase.
+
+    **O preliminar publicado não encerra a publicação** (`FR-826`): o definitivo é outro ato, e com
+    várias listas o Centro manda praticá-lo aqui. Com os recortes "feitos", o gesto sumia, e quem só
+    publica ficava sem caminho até a prévia. Ele volta quando algum definitivo já pode sair.
     """
     faltam = {
         operacao
@@ -14514,6 +14538,8 @@ def _gestos_oferecidos(conteudo, perfil, marco_publicado, pode, indicador):
             for linha in indicador["linhas"]
         )
     }
+    if definitivo:
+        faltam.add(conducao_do_marco.PUBLICAR)
     gestos = []
     if pode["emitir"]:
         if not conducao_do_marco.sorteia(conteudo, perfil, marco_publicado):
@@ -14551,6 +14577,7 @@ def marco(request, edital_id, marco_id):
         pode_classificar=pode["classificar"],
         pode_publicar=pode["publicar"],
     )
+    definitivo = pode["publicar"] and conducao_do_marco.ha_definitivo_a_publicar(edital, indicador)
     return marcar_como_privada(
         render(
             request,
@@ -14562,8 +14589,17 @@ def marco(request, edital_id, marco_id):
                 "marco": marco_publicado,
                 "sorteia": conducao_do_marco.sorteia(conteudo, perfil, marco_publicado),
                 "indicador": indicador,
-                "gestos": _gestos_oferecidos(conteudo, perfil, marco_publicado, pode, indicador),
+                "gestos": _gestos_oferecidos(
+                    conteudo, perfil, marco_publicado, pode, indicador, definitivo=definitivo
+                ),
                 "naturezas": list(Natureza.choices),
+                # Já escolhida quando é a única que falta: com o preliminar em todos os recortes,
+                # deixá-lo selecionado levaria a uma conferência que não tem o que praticar.
+                "natureza_sugerida": (
+                    Natureza.DEFINITIVA
+                    if definitivo and not conducao_do_marco.falta_publicar(indicador)
+                    else ""
+                ),
                 "escolha_da_autoridade": _escolha_da_autoridade(edital),
                 # **Quem não pratica sabe a quem pedir**, pelo mecanismo único (`FR-829`; 037,
                 # `FR-543a`) — e cada frase só existe para quem não tem aquele eixo.

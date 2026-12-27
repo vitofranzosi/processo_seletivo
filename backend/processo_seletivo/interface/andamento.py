@@ -583,10 +583,13 @@ def situacoes_da_etapa(f):
     return celula, [celula]
 
 
+#: A razão que também diz a quem conduz que a agenda falta (`_agenda`, `exigida`).
+_FALTA_A_AGENDA = "a agenda que convoca para a Etapa ainda não foi publicada"
+
 #: As recusas da tela de publicação que dizem "ainda não é a vez" (185, D-006): a presidência já vê
 #: o que falta pela distribuição, e quem publica não tem o que fazer até lá.
 _PUBLICACAO_DEPOIS = {
-    "etapa_sem_convocacao": "a convocação da Etapa ainda não foi publicada",
+    "etapa_sem_convocacao": _FALTA_A_AGENDA,
     "etapa_sem_convocados": "a convocação da Etapa não chamou ninguém",
     "etapa_com_resultado_pendente": "há convocados ainda sem resultado consolidado",
 }
@@ -2697,7 +2700,14 @@ class _Leitor:
             # cobrar "Publicar a agenda" mandaria a um ato que não acontece. A espera da Etapa já
             # diz o que falta, e a agenda volta quando a participação volta a ser lida.
             agenda = (
-                self._agenda(eid, resumo, panorama.get("participantes") or ()) if panorama else None
+                self._agenda(
+                    eid,
+                    resumo,
+                    panorama.get("participantes") or (),
+                    exigida=publicacao is not None and publicacao.razao == _FALTA_A_AGENDA,
+                )
+                if panorama
+                else None
             )
             if agenda is not None:
                 self._acrescentar(agenda, onde=nome, chave=("etapa", eid, AGENDA))
@@ -2833,7 +2843,7 @@ class _Leitor:
             ),
         }
 
-    def _agenda(self, eid, resumo, participantes=None):
+    def _agenda(self, eid, resumo, participantes=None, *, exigida=False):
         """A providência da agenda desta Etapa, ou `None` (167, T-023).
 
         `participantes` é o do panorama, quando a Etapa o tem; `None` é a Etapa sem efeito no GPS,
@@ -2845,6 +2855,9 @@ class _Leitor:
         orçamento de consultas por Edital, e a maior parte dos Editais não tem agenda nenhuma.
         **A Etapa concluída também não**: com todo participante consolidado, ninguém mais
         comparece, e cobrar a agenda dela mandaria trabalhar no que já está decidido.
+
+        `exigida` é a exceção à regra de só cobrar a agenda de quem a configurou (D-001 da `167`): a
+        Etapa que publica o próprio resultado não o publica sem ela (185, FR-8715).
         """
         from processo_seletivo.agendamento.application import leitura as da_agenda
 
@@ -2856,7 +2869,7 @@ class _Leitor:
         # **A publicada também** (196, linha 37): quem passou a participar depois dela fica sem
         # horário, e a inclusão é ato de quem conduz. A guarda antiga a calava antes da regra.
         if estado is None:
-            return None
+            return self._agenda_a_configurar(eid, participantes) if exigida else None
         if participantes is None:
             lida = self._ler_participacao(lambda: da_agenda.participacao(self.edital, eid))
             if lida is None:
@@ -2885,6 +2898,27 @@ class _Leitor:
                     for campo, segmento in rotas.items()
                 },
             }
+        )
+
+    def _agenda_a_configurar(self, eid, participantes):
+        """A agenda que o resultado próprio exige e ninguém configurou (185, FR-8715).
+
+        **Sem ela o Centro calava**: a comissão distribuía, avaliava e consolidava, e só na hora de
+        publicar o preliminar descobria que a convocação da Etapa é a agenda publicada — quando as
+        entrevistas já tinham passado (simulação do Edital com cotas, 27/12/2026).
+        """
+        if not participantes:
+            return None
+        return _c(
+            PENDENTE,
+            natureza=AGENDA,
+            ato=ATO_DE_MONTAR_A_AGENDA,
+            responsavel=CONDUZ,
+            url=reverse("interface:agenda-configurar", args=[self.edital.id, eid])
+            if self.alcance.conduz
+            else "",
+            contagem=len(participantes),
+            nota="é a agenda publicada que convoca para esta Etapa, e sem ela o resultado não sai",
         )
 
     def _etapa_no_perfil(self, eid, perfil_id, expectativa_do_perfil, *, com_espera=True):

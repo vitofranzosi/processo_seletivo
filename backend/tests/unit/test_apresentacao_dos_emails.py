@@ -284,6 +284,19 @@ def test_o_comprovante_nao_leva_cpf_nem_telefone_e_guarda_o_que_os_testes_guarda
     assert "CPF" not in texto
 
 
+def test_o_comprovante_sem_modalidade_nao_anuncia_concorrencia_vazia():
+    """No Edital sem cotas nada foi perguntado, e "Concorrência:" saía sem valor (181).
+
+    A tela do comprovante e o PDF já omitiam a linha; o e-mail não.
+    """
+    sem = _comprovante(modalidade="")
+
+    assert "Concorrência" not in sem.texto
+    assert "Concorrência" not in sem.html
+    assert "Perfil de vaga: Professores da rede pública\nEnviada em 13/11/2026" in sem.texto
+    assert "Concorrência: Ampla concorrência\nEnviada em" in _comprovante().texto
+
+
 def test_o_assunto_do_comprovante_diz_enviada_e_o_edital():
     """181, FR-8353: sem o Edital, o assunto não fica com um buraco."""
     assert _comprovante().assunto == "Sua inscrição foi enviada — Edital 72/2026"

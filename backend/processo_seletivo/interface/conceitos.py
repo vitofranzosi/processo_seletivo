@@ -293,7 +293,9 @@ CONCEITOS_POR_COMECO = (
         },
     ),
     (
-        re.compile(r"Registrar o desfecho de |Decidir[ ,]"),
+        # **Só a decisão de convocação**: "Decidir recursos" também começa por "Decidir", e o Centro
+        # o explicava como desfecho de chamada (simulação do Edital com cotas, 27/12/2026).
+        re.compile(r"Registrar o desfecho de |Decidir 1 convocação|Decidir, "),
         {
             "simples": "Registrar o desfecho",
             "termo": "desfecho",

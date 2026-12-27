@@ -15,6 +15,7 @@ gesto emite a da ampla junto com as reservadas.
 
 import re
 from html import unescape
+from types import SimpleNamespace
 
 import pytest
 from django.db import connection
@@ -606,6 +607,40 @@ def test_a_definitiva_nao_pede_declaracao_de_encerramento(client, cenario):
     definitivas = PublicacaoResultado.objects.filter(edital=edital, natureza=Natureza.DEFINITIVA)
     assert definitivas.count() == 3
     assert {item.prazo_encerrado_fundamento for item in definitivas} == {""}
+
+
+def test_com_o_preliminar_em_tudo_quem_publica_ainda_alcanca_o_definitivo(client, cenario):
+    """`FR-826`: o Centro mandava publicar o definitivo aqui, e a tela dizia que nada faltava."""
+    edital, _ = cenario
+    ordenar_tudo(client, edital)
+    publicar(client)
+    confirmar(client, edital, "publicar", _conferir_publicacao(client, edital))
+
+    pagina = tela(client, edital).content.decode()
+
+    assert "Publicar o resultado do marco…" in pagina
+    assert '<option value="DEFINITIVA" selected>' in pagina
+    assert "em falta nas operações que você pratica" not in pagina
+
+    confirmar(client, edital, "publicar", _conferir_publicacao(client, edital, "DEFINITIVA"))
+    pagina = tela(client, edital).content.decode()
+    assert "Publicar o resultado do marco…" not in pagina
+    assert "em falta nas operações que você pratica" in pagina
+
+
+def test_com_o_prazo_de_recurso_correndo_o_definitivo_nao_e_oferecido(client, cenario, monkeypatch):
+    """Oferecer o que a conferência recusaria em todos os recortes é o beco que a `034` fechou."""
+    edital, _ = cenario
+    ordenar_tudo(client, edital)
+    publicar(client)
+    confirmar(client, edital, "publicar", _conferir_publicacao(client, edital))
+    monkeypatch.setattr(
+        conducao_do_marco,
+        "aferir_publicabilidade",
+        lambda **_: SimpleNamespace(publicavel=False),
+    )
+
+    assert "Publicar o resultado do marco…" not in tela(client, edital).content.decode()
 
 
 def test_a_declaracao_enviada_assim_mesmo_nao_publica_nada(client, cenario):

@@ -257,6 +257,7 @@ def indicador_do_marco(
             }
         )
     return {
+        "marco_id": marco_id,
         "linhas": linhas,
         "totais": _totais(linhas),
         # **Nada a conduzir** (126, FR-4022): todo recorte é de lista sem inscrito, e a tela diz
@@ -728,6 +729,36 @@ def conferir_natureza_e_autoridade(natureza, autoridade, edital):
     )
 
 
+def falta_publicar(indicador):
+    """Se algum recorte do marco ainda não divulgou o ato vigente."""
+    return any(linha["celulas"][PUBLICAR]["estado"] == FALTA for linha in indicador["linhas"])
+
+
+def ha_definitivo_a_publicar(edital, indicador):
+    """Se algum recorte com o preliminar divulgado já admite o definitivo.
+
+    **Pela mesma aferição da conferência** (`_alcance_da_publicacao`): com o prazo de recurso
+    correndo, o gesto não é oferecido, porque a conferência só diria que nada há a praticar.
+    """
+    for linha in indicador["linhas"]:
+        celula = linha["celulas"][PUBLICAR]
+        if celula["estado"] != FEITO or celula.get("natureza") != Natureza.PRELIMINAR:
+            continue
+        recorte = {
+            "edital": edital,
+            "marco_id": indicador["marco_id"],
+            "lista_id": linha["lista_id"],
+        }
+        if aferir_publicabilidade(
+            **recorte,
+            ato=ato_vigente(**recorte),
+            sucede=vigente_do_marco(**recorte),
+            natureza=Natureza.DEFINITIVA,
+        ).publicavel:
+            return True
+    return False
+
+
 def _alcance_da_publicacao(edital, conteudo, perfil, marco, natureza, autoridade):
     conferir_natureza_e_autoridade(natureza, autoridade, edital)
     marco_id = str(marco["id"])
@@ -1059,6 +1090,8 @@ __all__ = [
     "chave_do_recorte",
     "conferir_natureza_e_autoridade",
     "correlacao_do_gesto",
+    "falta_publicar",
+    "ha_definitivo_a_publicar",
     "indicador_do_marco",
     "marco_publicado",
     "praticar",

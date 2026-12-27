@@ -18,7 +18,12 @@ from processo_seletivo.inscricoes.domain.periodo import periodo_de_inscricoes
 from processo_seletivo.portal import views
 from processo_seletivo.portal.templatetags.prazo_da_convocacao import ate_o_prazo
 from processo_seletivo.publicacoes.application.selectors import selecao_publica
-from tests.fixtures.candidato import MARIA, identificar
+from tests.fixtures.candidato import MARIA, PERFIL_DOCENTE, identificar
+from tests.fixtures.selecao import (
+    documentos_exigidos,
+    publicar_selecao,
+    rascunho_aberto_com_documentos,
+)
 from tests.integration.portal.test_minhas_inscricoes import inscricao
 
 pytestmark = pytest.mark.django_db
@@ -142,6 +147,50 @@ def test_cada_cartao_tem_um_botao_cheio(client, selecao):
     item = _item(client.get(reverse("portal:inscricoes")).content.decode(), rascunho)
 
     assert item.count('class="principal"') == 1
+
+
+# --- O que a inscrição diz quando não pede documento --------------------------------------------
+
+
+def _publicar_com_documentos(api_client, manager_headers, process_payload, documentos):
+    rascunho = rascunho_aberto_com_documentos(timezone.now())
+    rascunho["documentRequirements"] = documentos
+    return publicar_selecao(api_client, manager_headers, process_payload, rascunho=rascunho)
+
+
+def _bloco_de_documentos(client, selecao):
+    registro = inscricao(selecao, MARIA)
+    identificar(client, MARIA)
+    corpo = client.get(reverse("portal:inscricao", args=[registro.id])).content.decode()
+    return re.search(r'<section id="documentos".*?</section>', corpo, flags=re.S).group(0)
+
+
+def test_documento_pedido_so_na_convocacao_e_anunciado_na_inscricao(
+    client, api_client, manager_headers, process_payload
+):
+    """A tela dizia que o Edital não exige documentos, e ele os pede na convocação."""
+    na_convocacao = [{**documentos_exigidos()[0], "moment": "AT_CALL"}]
+    selecao = _publicar_com_documentos(api_client, manager_headers, process_payload, na_convocacao)
+
+    bloco = _bloco_de_documentos(client, selecao)
+
+    assert "não exige documentos" not in bloco
+    assert "Nenhum documento é pedido na inscrição para esta vaga." in bloco
+    assert "Se houver convocação, será preciso apresentar documentos." in bloco
+    pagina = reverse("portal:selecao", args=[selecao.id])
+    assert f'href="{pagina}#vaga-{PERFIL_DOCENTE}"' in bloco
+    assert f'id="vaga-{PERFIL_DOCENTE}"' in client.get(pagina).content.decode()
+
+
+def test_sem_documento_nenhum_a_inscricao_nao_fala_em_convocacao(
+    client, api_client, manager_headers, process_payload
+):
+    selecao = _publicar_com_documentos(api_client, manager_headers, process_payload, [])
+
+    bloco = _bloco_de_documentos(client, selecao)
+
+    assert "Nenhum documento é pedido na inscrição para esta vaga." in bloco
+    assert "convocação" not in bloco
 
 
 # --- O prazo do cartão, regra pura (FR-8106, D-003) ---------------------------------------------
