@@ -227,6 +227,13 @@ def test_o_segredo_vazio_do_ifes_ads_impede_a_inicializacao(tmp_path):
     assert "s" * 48 not in str(recusa.value)
 
 
+def test_o_aviso_do_desfecho_vem_ligado_em_producao_e_se_desliga_sozinho():
+    """156, FR-6437, emendada em 26/12/2026 por decisão do usuário."""
+    assert _carregar().AVISOS_DE_DESFECHO is True
+    desligada = _carregar(AVISOS_DE_DESFECHO="false")
+    assert (desligada.AVISOS_DE_DESFECHO, desligada.AVISOS_AOS_CANDIDATOS) == (False, True)
+
+
 @pytest.mark.parametrize(
     "hosts",
     [

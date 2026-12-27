@@ -2102,7 +2102,7 @@ com no máximo `AVISOS_LIMITE_POR_MINUTO` mensagens por execução. Ele sai com 
 | Variável | Padrão | Uso |
 |---|---|---|
 | `AVISOS_AOS_CANDIDATOS` | `true` | liga a confirmação e o despacho; `false` desliga os dois |
-| `AVISOS_DE_DESFECHO` | `false` | liga o e-mail de que há resultado registrado na convocação, a pedido de quem registra; só vale com a de cima também ligada |
+| `AVISOS_DE_DESFECHO` | `true` | liga o e-mail de que há resultado registrado na convocação, a pedido de quem registra; só vale com a de cima também ligada |
 | `AVISOS_LIMITE_POR_MINUTO` | 60 | mensagens por execução, uma execução por minuto |
 | `AVISOS_MAX_TENTATIVAS` | 3 | tentativas de uma falha temporária |
 | `AVISOS_INTERVALOS_DE_RETENTATIVA` | `5,15` | minutos antes da 2ª e da 3ª tentativa |
@@ -2113,11 +2113,12 @@ A unidade systemd está na §21.4. **Um timer desabilitado não alerta nada**: o
 mostra "o despacho pode não estar processando", e a conferência de `systemctl list-timers` da §21.4
 é a que pega o caso antes de alguém olhar a tela.
 
-**`AVISOS_DE_DESFECHO` fica desligada até se resolverem as pendências institucionais PI-1 a PI-6** da
-[spec 156](../specs/156-comunicacao-do-desfecho/spec.md): quem valida, se o pedido foi feito, o que ele
-abrange, a base legal, a retenção e o correio. Ao ligá-la, registre aqui a validação obtida, quem a
-emitiu, a data dela e a data em que a chave foi ligada (FR-6440). Desligada, a opção de avisar não
-aparece, e o resultado continua na área do candidato.
+**`AVISOS_DE_DESFECHO` vem ligada desde 26/12/2026**, por
+[decisão do usuário](decisao-aviso-do-desfecho-ligado-2026-12-26.md), antes da validação de LGPD. As
+pendências institucionais PI-1 a PI-6 da [spec 156](../specs/156-comunicacao-do-desfecho/spec.md)
+continuam recomendadas: obtida a validação, registre aqui quem a emitiu e a data. Para desligar só este
+e-mail, `AVISOS_DE_DESFECHO=false`: a opção de avisar não aparece, e o resultado continua na área do
+candidato.
 
 ### 16.5 Trocar o servidor de correio
 

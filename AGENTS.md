@@ -214,8 +214,8 @@ por padrão em todo ambiente** desde 15/11, por decisão do usuário
 antes, produção a herdava desligada à espera da validação de LGPD. Ela vale para todas as origens —
 resultado, chamada, pendência, agenda e, desde a `214`, a convocação publicada, que avisa sozinha cada convocado —, e quem precisa desligá-la num ambiente sem correio pronto
 põe `AVISOS_AOS_CANDIDATOS=false`. **O e-mail do resultado da convocação (156, 225) tem chave própria**,
-`AVISOS_DE_DESFECHO`, que só vale com a geral ligada: ligada em desenvolvimento e teste, desligada em
-produção à espera das pendências institucionais da `156`. **O destinatário de um aviso pode não ser um
+`AVISOS_DE_DESFECHO`, que só vale com a geral ligada, e vem ligada em todo ambiente desde 26/12
+([doc/decisao-aviso-do-desfecho-ligado-2026-12-26.md](doc/decisao-aviso-do-desfecho-ligado-2026-12-26.md)). **O destinatário de um aviso pode não ser um
 candidato** (179, 225): no da programação de quem avalia, `DestinatarioDoAviso.inscricao` é nulo e vem o
 `membro`; leitor novo que não filtre a origem precisa tratar os dois. **O lembrete da convocação (213) é o
 único e-mail sem gesto humano**: o próprio `despachar_avisos` o gera, às 9h do segundo dia antes do

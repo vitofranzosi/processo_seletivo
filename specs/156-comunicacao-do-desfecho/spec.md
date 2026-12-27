@@ -6,7 +6,9 @@ Revista em `claude/156-revisao-das-decisoes`, sobre a `main` em `17e9665c`.
 **Created**: 2026-11-11
 
 **Implementação**: completa em 26/12/2026, pela `225`; faltam a T054 (README) e o SC-2121, que pede pessoas.
-`AVISOS_DE_DESFECHO` vem desligada em produção, até as pendências PI-1 a PI-6.
+`AVISOS_DE_DESFECHO` vem **ligada em todo ambiente desde 26/12/2026**, por
+[decisão do usuário](../../doc/decisao-aviso-do-desfecho-ligado-2026-12-26.md); as pendências PI-1 a PI-6 seguem abertas, e deixam
+de ser condição.
 
 **Status**: **Mergeada em 11/11/2026 (PR #485) e revista no mesmo dia com as decisões do usuário;
 sem plano nem código.** As nove perguntas (P-1 a P-9) foram respondidas pelo usuário — a *1ª* à *9ª
@@ -1049,13 +1051,15 @@ A mensagem da convocação e a da correção dizem *"Prazo para atender: até �
 
 - **FR-6437**: O aviso do desfecho MUST depender de uma chave própria, `AVISOS_DE_DESFECHO`, e só valer
   com ela **e** `AVISOS_AOS_CANDIDATOS` ligadas. *(Adota a recomendação de P-2.)* As duas MUST vir
-  desligadas em produção, ligadas em `development` e `test`.
+  ligadas por padrão em todo ambiente. *(Emendada em 26/12/2026 por decisão do usuário. Redação anterior: "As duas MUST vir
+  desligadas em produção, ligadas em `development` e `test`.")*
 - **FR-6438**: Com a habilitação desligada, a opção da FR-6430 MUST NOT aparecer, o POST que a trouxer
   MUST ser recusado com `aviso_envio_desabilitado` sem registrar o desfecho, e o despacho MUST NOT
   enviar aviso de desfecho.
 - **FR-6439**: A habilitação MUST NOT condicionar nenhum outro requisito desta spec: as seções A a G
   MUST funcionar igualmente com ela ligada ou desligada.
-- **FR-6440** *(revista em 2026-11-11, pelas decisões do usuário — a redação anterior está ao fim desta alínea)*:
+- **FR-6440** *(revista em 2026-11-11, pelas decisões do usuário — a redação anterior está ao fim desta alínea; **a condição do primeiro
+  período foi dispensada pelo usuário em 26/12/2026**, e a última frase continua valendo)*:
   A chave MUST ser ligada em produção só depois de resolvidas, para esta finalidade, as
   pendências institucionais PI-1 a PI-6. A ligação é ato de configuração; o documento de implantação
   MUST registrar a validação obtida, quem a emitiu e a data dela, e a data em que a chave foi ligada.
