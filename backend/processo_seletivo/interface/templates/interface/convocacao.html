@@ -373,6 +373,7 @@ praticadas". {% endcomment %}
   {% else %}
   <p class="nota" role="status">Ainda não há fila neste recorte: ela nasce da ordem e da apuração da ocupação dele.</p>
   {% endif %}
+  {% if leitura.alemDaFaixa %}<p class="nota">Quem foi reclassificado volta a esta fila depois de todos os que a ordem ainda pode trazer.</p>{% endif %}
   {% if sem_quadro_publicado %}
   {% comment %}
   **A causa, quando ela é outra** (027, FR-332, UX-045). A frase acima é verdadeira e manda a pessoa
@@ -402,6 +403,7 @@ praticadas". {% endcomment %}
     <li>{{ inscricao.protocolo }} — {{ inscricao.nome }}{% if inscricao.especie == "VAGA_INICIAL" %} · para vaga inicial{% elif inscricao.especie == "SUPLENCIA" %} · para vaga que vagou{% endif %}{% if inscricao.noutra_lista %} · <strong>{{ inscricao.noutra_lista.situacao }}</strong>{% elif forloop.first %} · <strong>próxima da fila</strong>{% endif %}</li>
     {% endfor %}
   </ol>
+  {% if leitura.alemDaFaixa %}<p class="nota">Quem foi reclassificado volta a esta fila depois de todos os que a ordem ainda pode trazer.</p>{% endif %}
 
   {% if pode_convocar and fila_chamavel %}
   <details class="como-preencher"{% if not titulares.pessoas %} open{% endif %}>

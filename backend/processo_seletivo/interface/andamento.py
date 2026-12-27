@@ -3433,7 +3433,7 @@ class _Leitor:
             # fila depois de uma desistência. A conta é a do índice da convocação, e mora lá.
             "em_aberto": conducao_da_convocacao.chamadas_que_nao_ocupam(linhas),
             "faltando": (leitura.get("ocupacao") or {}).get("faltando") or 0,
-            "fila": len(leitura.get("fila") or []),
+            "fila": 0 if leitura.get("esgotou") else len(leitura.get("fila") or []),
             "esgotou": leitura.get("esgotou"),
             "corte_vigente": corte is not None and corte.situacao == FEITO,
             # **O Edital que não admite continuação não tem faixa seguinte** (D-011 e FR-226 da

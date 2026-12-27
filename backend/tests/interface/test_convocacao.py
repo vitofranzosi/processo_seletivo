@@ -488,3 +488,25 @@ def test_o_efeito_de_ocupacao_cita_o_desfecho_que_o_produziu(
     assert str(desfecho.efeito.ato_de_origem_id) == declarado["id"]
     assert str(desfecho.efeito.ato_de_origem_id) != convocada["id"]
     assert desfecho.efeito.rotulo_da_origem == "desfecho de convocação"
+
+
+def test_com_reclassificado_e_classificados_a_espera_a_tela_manda_pedir_a_faixa(
+    client, seletor_ligado, gestor, api_client, manager_headers, process_payload, raiz_de_arquivos
+):
+    """O caso do TMD (FR-283, emendada): sem suplente no corte, o Centro mandava chamar de novo
+    quem não entregou os documentos, com os demais sorteados ainda à espera."""
+    from tests.fixtures.convocacao import montar_o_69
+    from tests.integration.convocacao.test_reclassificacao_integrada import chamar_e_responder
+
+    edital = montar_o_69(gestor, api_client, manager_headers, process_payload)
+    identificar(client, "carlos", ["gestor"])
+    chamar_e_responder(edital, gestor, proximo(edital), nomes.RECLASSIFICACAO, "tela-69")
+
+    tela = abrir(client, edital).content.decode()
+    centro = client.get(reverse("interface:detalhe", args=[edital.id])).content.decode()
+
+    assert "Ir para a ocupação e pedir a faixa seguinte" in tela
+    assert "Quem foi reclassificado volta a esta fila depois" in tela
+    assert "próxima da fila</strong>" not in tela
+    assert "Pedir a faixa seguinte" in centro
+    assert "Chamar a próxima da fila" not in centro

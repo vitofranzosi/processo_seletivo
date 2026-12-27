@@ -482,8 +482,39 @@ def contexto_do_recorte(*, edital, perfil_id, marco_id, lista_id=None, at=None):
     encerrados = encerrados | set(desistentes)
     reclassificados = reclassificados - set(desistentes)
     servidos = servidos - set(desistentes)
-    reabilitados = reabilitados_por_deferimento(edital=edital, etapa_id=etapa)
+    # Quem foi reclassificado já teve a vez que o recurso lhe devolveu: fica no fim, e não à frente.
+    reabilitados = (
+        set(reabilitados_por_deferimento(edital=edital, etapa_id=etapa)) - reclassificados
+    )
     from processo_seletivo.convocacao.application import noutra_lista
+
+    chamadas_noutra_lista = noutra_lista.do_recorte(
+        edital=edital, perfil_id=perfil_id, marco_id=marco_id, lista_id=lista_id, at=at
+    )
+    # **O reclassificado também espera quem a faixa seguinte ainda pode trazer** (FR-283, emendada
+    # em 26/12/2026). Sem suplente declarado no corte, a fila acaba com os demais classificados
+    # ainda à espera, e ele voltava antes deles. Perguntado só quando há reclassificado.
+    alem_da_faixa = []
+    if reclassificados:
+        nao_seguram = {
+            calculo.chave_da_inscricao(i)
+            for grupo in (
+                em_aberto,
+                servidos,
+                encerrados,
+                reclassificados,
+                concomitantes,
+                chamadas_noutra_lista,
+            )
+            for i in grupo
+        }
+        alem_da_faixa = [
+            i
+            for i in ocupacao_selectors.alem_da_faixa(
+                edital=edital, perfil_id=perfil_id, marco_id=marco_id, lista_id=lista_id, at=at
+            )
+            if calculo.chave_da_inscricao(i) not in nao_seguram
+        ]
 
     return {
         "apuracao": apuracao,
@@ -502,10 +533,10 @@ def contexto_do_recorte(*, edital, perfil_id, marco_id, lista_id=None, at=None):
         # `{inscrição: efeito}` — a recusa de convocar nomeia a data (208, FR-11205).
         "desistentes": desistentes,
         # Quem outra lista do Perfil já chamou ou aceitou, e não pode ser chamado aqui (223).
-        "noutraLista": noutra_lista.do_recorte(
-            edital=edital, perfil_id=perfil_id, marco_id=marco_id, lista_id=lista_id, at=at
-        ),
+        "noutraLista": chamadas_noutra_lista,
         "reclassificados": reclassificados,
+        # Quem ainda vem antes do reclassificado, e só a faixa seguinte traz. Vazia sem ele.
+        "alemDaFaixa": alem_da_faixa,
         "reabilitados": reabilitados,
         # **Quem pode ser chamado para regularizar é outro conjunto** (`US3`): quem a faixa alcançou
         # e que **não** habilitou — o indeferido. Ele não está na fila de chamada porque não ocupa
@@ -520,11 +551,19 @@ def contexto_do_recorte(*, edital, perfil_id, marco_id, lista_id=None, at=None):
             alcancados_em_ordem=alcancados,
             servidos=servidos,
             com_chamada_em_aberto=em_aberto,
-            encerrados=encerrados,
+            # Enquanto houver quem trazer, ele não é chamável: a fila esgota, e as telas oferecem a
+            # faixa seguinte em vez dele.
+            encerrados=encerrados | reclassificados if alem_da_faixa else encerrados,
             reclassificados=reclassificados,
             reabilitados=reabilitados,
         ),
     }
+
+
+def _so_aceitos_noutra_lista(contexto):
+    noutra = contexto["noutraLista"]
+    situacoes = [noutra.get(calculo.chave_da_inscricao(i)) for i in contexto["fila"]]
+    return all(situacao is not None and situacao.aceita for situacao in situacoes)
 
 
 def pessoas_a_mais(contexto):
@@ -866,7 +905,10 @@ def leitura_do_recorte(*, edital, perfil_id, marco_id, lista_id=None, at=None):
             )
         },
         "respondidas": sum(1 for linha in linhas if linha["desfecho"] is not None),
-        "esgotou": fila.esgotou(contexto["fila"]),
+        # Quem aceitou por outra lista não volta a esta (223): se só ele resta e há quem trazer, o
+        # próximo ato é a faixa seguinte. A chamada ainda aberta na outra lista se decide lá antes.
+        "esgotou": fila.esgotou(contexto["fila"])
+        or bool(contexto["alemDaFaixa"] and _so_aceitos_noutra_lista(contexto)),
         # Quem ocupa e quem tem chamada em aberto, além das vagas (212, FR-11613).
         "aMais": pessoas_a_mais(contexto),
     }
