@@ -693,6 +693,9 @@ def _recusar_por_deficit(contexto, *, especie, inscricao, apuracao, sucede):
     aceitariam, o conjunto de ocupantes passaria do teto, e o `min` da contagem devolveria o número
     certo escondendo o fato — que é o pior desfecho possível, porque nada acusaria.
 
+    **E a vaga precisa estar sem pessoa agora** (133, FR-4547): a faixa seguinte pode ter trazido um
+    titular depois da apuração, e a vaga que ela registra como faltante já é dele, chamado ou não.
+
     A própria chamada em aberto da pessoa que se está corrigindo não conta contra ela: corrigir uma
     convocação não é abrir uma segunda.
 
@@ -709,20 +712,23 @@ def _recusar_por_deficit(contexto, *, especie, inscricao, apuracao, sucede):
     acrescentam = {i for i in contexto["emAberto"] if chave_da_inscricao(i) not in ocupando}
     if sucede is not None:
         acrescentam.discard(sucede.inscricao_id)
-    if apuracao.faltando - len(acrescentam) > 0:
+    corrigida = sucede.inscricao_id if sucede is not None else None
+    faltam = apuracao.faltando - len(acrescentam)
+    if faltam > 0 and selectors.vagas_sem_pessoa(contexto, menos=corrigida):
         return
-    raise DomainError(
-        nomes.SEM_DEFICIT,
-        (
-            "A apuração vigente deste recorte não registra vaga faltante."
-            if apuracao.faltando == 0
-            else (
-                f"As {apuracao.faltando} vaga(s) faltante(s) deste recorte já estão cobertas por "
-                f"{len(acrescentam)} convocação(ões) aguardando resposta."
-            )
-        ),
-        409,
-    )
+    if apuracao.faltando == 0:
+        detalhe = "A apuração vigente deste recorte não registra vaga faltante."
+    elif faltam <= 0:
+        detalhe = (
+            f"As {apuracao.faltando} vaga(s) faltante(s) deste recorte já estão cobertas por "
+            f"{len(acrescentam)} convocação(ões) aguardando resposta."
+        )
+    else:
+        detalhe = (
+            "Cada vaga deste recorte já tem uma pessoa: quem a faixa seguinte alcançou conta para "
+            "a vaga que faltava, já chamado ou à espera da chamada."
+        )
+    raise DomainError(nomes.SEM_DEFICIT, detalhe, 409)
 
 
 def _recusar_por_regularizacao(contexto, *, inscricao, sucede, justifica_precedencia):

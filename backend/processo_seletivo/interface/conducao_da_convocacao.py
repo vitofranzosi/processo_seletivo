@@ -813,9 +813,14 @@ def chamadas_que_nao_ocupam(linhas):
 
 
 def vagas_sem_chamada(leitura):
-    """As vagas que a apuração vigente dá como faltando e que nenhuma chamada em aberto cobre."""
+    """As vagas que a apuração vigente dá como faltando e que nenhuma chamada em aberto cobre.
+
+    **Nunca mais do que as que estão sem pessoa agora** (FR-4547): o titular que a faixa seguinte
+    trouxe depois da apuração não está na conta dela, e a chamada dele cobre a vaga.
+    """
     faltando = (leitura.get("ocupacao") or {}).get("faltando") or 0
-    return max(faltando - chamadas_que_nao_ocupam(leitura["linhas"]), 0)
+    sem_chamada = max(faltando - chamadas_que_nao_ocupam(leitura["linhas"]), 0)
+    return min(sem_chamada, leitura["vagasSemPessoa"])
 
 
 def _vaga_sem_chamada(leitura, quantas, *, pode_convocar):

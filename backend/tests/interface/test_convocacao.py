@@ -510,3 +510,28 @@ def test_com_reclassificado_e_classificados_a_espera_a_tela_manda_pedir_a_faixa(
     assert "próxima da fila</strong>" not in tela
     assert "Pedir a faixa seguinte" in centro
     assert "Chamar a próxima da fila" not in centro
+
+
+def test_a_vaga_nova_ja_chamada_nao_pede_outra_faixa(
+    client, seletor_ligado, gestor, api_client, manager_headers, process_payload, raiz_de_arquivos
+):
+    """Todos aceitaram, surgiu uma vaga e a pessoa dela já foi chamada: nem o Centro nem a
+    convocação mandam trazer mais alguém (133, FR-4547). Mandavam, e a segunda chamada saía."""
+    from tests.fixtures.convocacao import montar_o_69
+    from tests.integration.convocacao.test_chamada_alem_das_vagas import pedir_a_faixa_seguinte
+    from tests.integration.convocacao.test_reclassificacao_integrada import chamar_e_responder
+    from tests.integration.ocupacao.test_acrescimo import acrescentar
+
+    edital = montar_o_69(gestor, api_client, manager_headers, process_payload, reserva="UNLIMITED")
+    identificar(client, "carlos", ["gestor"])
+    chamar_e_responder(edital, gestor, proximo(edital), nomes.ACEITE, "tela-alem")
+    acrescentar(edital, gestor, chave="tela-alem-vaga")
+    pedir_a_faixa_seguinte(edital, gestor, "tela-alem-faixa")
+    convocar(edital, gestor, proximo(edital), idempotency_key="tela-alem-2")
+
+    tela = abrir(client, edital).content.decode()
+    centro = client.get(reverse("interface:detalhe", args=[edital.id])).content.decode()
+
+    assert "sem chamada em aberto" not in tela
+    assert "Pedir a faixa seguinte" not in centro
+    assert "Chamar a próxima da fila" not in centro

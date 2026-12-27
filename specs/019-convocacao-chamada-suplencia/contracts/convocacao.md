@@ -38,7 +38,7 @@ registrado na trilha sem mover o relógio (`FR-288b`).
 |---|---|
 | `apuracao_ausente` | o recorte não tem apuração emitida — chamar para vaga que ninguém apurou é prometer o que não se sabe existir |
 | `apuracao_obsoleta` | a apuração vigente já se sabe para trás; a mensagem nomeia a causa |
-| `sem_deficit` | a apuração vigente não registra vaga faltante |
+| `sem_deficit` | a apuração vigente não registra vaga faltante, ou a que ela registra já tem pessoa: chamada em aberto, ou titular que a faixa seguinte trouxe depois da apuração (`FR-4547` da `133`) |
 | `fora_da_faixa` | a Inscrição não está na faixa vigente — convocar fora dela é selecionar, e seleção é da `014` |
 | `ordem_nao_vigente` | o ato de ordenação do recorte foi sucedido |
 | `precedencia_na_ordem` | existe habilitado antes dela, sem convocação e sem desfecho, e o ato não traz fundamento |

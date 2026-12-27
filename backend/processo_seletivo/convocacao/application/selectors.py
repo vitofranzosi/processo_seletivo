@@ -582,6 +582,25 @@ def pessoas_a_mais(contexto):
     return max(len(pessoas) - vagas_a_preencher(apuracao), 0)
 
 
+def vagas_sem_pessoa(contexto, *, menos=None):
+    """As vagas do recorte que ninguém ocupa e que nenhuma chamada em aberto cobre, contadas agora.
+
+    **A faixa seguinte sai depois da apuração, e não a refaz** (133, FR-4547). Quem ela alcança
+    dentro das vagas passa a titular, e a apuração vigente continua dizendo que falta alguém. Lida
+    sozinha, ela mandava chamar outra pessoa para a mesma vaga: cinco aceites para três vagas, na
+    simulação de 27/12/2026.
+
+    `menos` é a inscrição cuja chamada se corrige: ela não conta contra si mesma.
+    """
+    apuracao = contexto["apuracao"]
+    if apuracao is None:
+        return 0
+    em_aberto = {calculo.chave_da_inscricao(i) for i in contexto["emAberto"]}
+    if menos is not None:
+        em_aberto.discard(calculo.chave_da_inscricao(menos))
+    return max(vagas_a_preencher(apuracao) - len(contexto["ocupando"] | em_aberto), 0)
+
+
 def vagas_a_preencher(apuracao):
     """As vagas do recorte menos as declaradas não preenchidas, que ninguém pode ocupar."""
     return apuracao.efetivas - apuracao.nao_preenchidas
@@ -911,6 +930,8 @@ def leitura_do_recorte(*, edital, perfil_id, marco_id, lista_id=None, at=None):
         or bool(contexto["alemDaFaixa"] and _so_aceitos_noutra_lista(contexto)),
         # Quem ocupa e quem tem chamada em aberto, além das vagas (212, FR-11613).
         "aMais": pessoas_a_mais(contexto),
+        # E o inverso: as que ninguém ocupa nem foi chamado a ocupar (133, FR-4547).
+        "vagasSemPessoa": vagas_sem_pessoa(contexto),
     }
 
 

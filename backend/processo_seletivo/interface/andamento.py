@@ -3443,6 +3443,7 @@ class _Leitor:
             lin["envio"] = envios.get(lin["convocacao"].id)
         destinos = self._destinos_da_convocacao(marco_id, lista, linhas)
         confere = self.alcance.conduz or self._confere(perfil)
+        faltando = (leitura.get("ocupacao") or {}).get("faltando") or 0
         fatos = {
             "apuracao": apuracao,
             "impedimento": titulares.get("impedimento"),
@@ -3464,9 +3465,10 @@ class _Leitor:
             ),
             # **Só a chamada que ainda não ocupa** (133, FR-4547, CV-03): o titular conta como
             # ocupado desde a apuração, e descontá-lo de novo de `faltando` escondia a próxima da
-            # fila depois de uma desistência. A conta é a do índice da convocação, e mora lá.
-            "em_aberto": conducao_da_convocacao.chamadas_que_nao_ocupam(linhas),
-            "faltando": (leitura.get("ocupacao") or {}).get("faltando") or 0,
+            # fila depois de uma desistência. A conta é a do índice da convocação, e mora lá — com o
+            # titular que a faixa seguinte trouxe depois da apuração, que também cobre a vaga.
+            "em_aberto": max(faltando - conducao_da_convocacao.vagas_sem_chamada(leitura), 0),
+            "faltando": faltando,
             "fila": 0 if leitura.get("esgotou") else len(leitura.get("fila") or []),
             "esgotou": leitura.get("esgotou"),
             "corte_vigente": corte is not None and corte.situacao == FEITO,

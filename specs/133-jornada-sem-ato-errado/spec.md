@@ -390,6 +390,10 @@ publicação. Conferir que um Edital já publicado continua com o documento que 
   descontar só as convocações em aberto cujo aceite ocuparia uma vaga ainda não contada como ocupada:
   as chamadas para a vaga que vagou e de regularização. As convocações em aberto de **titulares** MUST
   NOT ser descontadas, porque o titular já conta como ocupado.
+  *Emendada em 27/12/2026*: o titular que a faixa seguinte trouxe **depois** da apuração não está na
+  conta dela, e MUST cobrir a vaga, chamado ou não. As vagas sem chamada MUST NOT passar das que
+  ninguém ocupa nem foi chamado a ocupar, e a convocação que passaria delas MUST ser recusada
+  (`sem_deficit`). Sem isso, a vaga surgida depois da publicação chamava duas pessoas.
 - **FR-4548**: Com vaga a ocupar sem chamada e próxima da fila disponível, "Chamar a próxima da fila"
   MUST ser providência de quem conduz, e as respostas em aberto MUST continuar em espera, à parte.
 - **FR-4549**: O cartão e a tela da convocação MUST apontar a mesma próxima ação para a lista, no mesmo
