@@ -51,7 +51,7 @@ def test_a_etapa_de_que_nada_depende_e_dita_antes_de_publicar():
     assert achados[0].severity == Severity.WARNING
     frase = achados[0].message
     assert "«Análise de recurso da prova de títulos»" in frase
-    assert "nenhum ato do GPS depende do resultado dela" in frase
+    assert "nenhuma classificação, corte ou sorteio lê o resultado dela" in frase
     assert "etapa Classificação" in frase and "Evento no Cronograma" in frase
 
 
@@ -68,13 +68,11 @@ def test_a_resposta_e_a_mesma_do_andamento():
 
 
 @pytest.mark.parametrize("publicacao_propria", [False, True])
-def test_a_verificacao_que_nenhum_marco_le_diz_que_o_indeferido_continua_nas_listas(
+def test_a_verificacao_depois_da_classificacao_diz_que_o_indeferido_continua_na_lista(
     publicacao_propria,
 ):
-    """Depois da Etapa que o corte alimenta, a retirada não chega à ocupação (164, FR-7027).
-
-    A publicação própria faz o andamento esperar o resultado, e não faz ninguém sair da reserva.
-    """
+    """Depois da Etapa que o corte alimenta, a retirada vale para a vaga, e não para a lista já
+    classificada (164, FR-7027, emendada). A publicação própria não muda isso."""
 
     def _conteudo(ordem_da_verificacao):
         return conteudo(
@@ -94,7 +92,8 @@ def test_a_verificacao_que_nenhum_marco_le_diz_que_o_indeferido_continua_nas_lis
     depois = _da(ETAPA_SEM_ATO_DEPENDENTE, _conteudo(3))
 
     assert [achado.path for achado in depois] == ["/stages/id=v"]
-    assert "continua nas listas" in depois[0].message
+    assert "não é chamado pela vaga reservada" in depois[0].message
+    assert "continua na lista classificada" in depois[0].message
     assert "antes da que o corte do marco alimenta" in depois[0].message
     assert _da(ETAPA_SEM_ATO_DEPENDENTE, _conteudo(1)) == []
 

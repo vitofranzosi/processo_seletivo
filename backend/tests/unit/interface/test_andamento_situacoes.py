@@ -840,12 +840,14 @@ def test_a_homologacao_com_analise_espera_o_prazo_e_os_recursos_do_preliminar():
     ]
 
 
-def test_com_a_analise_so_depois_da_classificacao_so_a_relacao_e_devida():
-    """Opção A do usuário (18/12): a tela da `148` recusa o preliminar e a homologação ali."""
-    assert publicacao_das_inscricoes(analise=a.ANALISE_DEPOIS, analise_concluida=True) == [
-        (a.PENDENTE, RECEBIDAS, "/pub?natureza=RECEBIDAS")
-    ]
-    assert publicacao_das_inscricoes(analise=a.ANALISE_DEPOIS, vigente="RECEBIDAS") == []
+def test_com_a_analise_depois_da_classificacao_o_preliminar_e_devido_a_cada_leva():
+    """148, D-007, revista em 27/12: há gente analisada por publicar, e a homologação não existe."""
+    preliminar = (a.PENDENTE, PRELIMINAR, "/pub?natureza=PRELIMINAR")
+    for vigente in ("RECEBIDAS", "PRELIMINAR"):
+        assert publicacao_das_inscricoes(
+            analise=a.ANALISE_DEPOIS, vigente=vigente, analise_concluida=True
+        ) == [preliminar]
+        assert publicacao_das_inscricoes(analise=a.ANALISE_DEPOIS, vigente=vigente) == []
 
 
 def _etapa_de_analise(eid, **campos):
@@ -869,7 +871,7 @@ def test_a_analise_antes_da_classificacao_e_a_que_nenhum_corte_governa():
         ("e1",),
     )
     governada = {"stages": [_etapa_de_analise("e1")], **_governada_por("e1")}
-    assert a.analise_das_inscricoes(governada) == (a.ANALISE_DEPOIS, ())
+    assert a.analise_das_inscricoes(governada) == (a.ANALISE_DEPOIS, ("e1",))
     as_duas = {
         "stages": [_etapa_de_analise("e1"), _etapa_de_analise("e2", order=2)],
         **_governada_por("e2"),

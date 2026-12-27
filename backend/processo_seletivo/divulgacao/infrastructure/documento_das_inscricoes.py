@@ -78,7 +78,7 @@ def _moldura(composicao, cabecalho):
 
 
 def _explicacao(composicao, cabecalho, grupos):
-    frase = frase_da_natureza(cabecalho["natureza"])
+    frase = frase_da_natureza(cabecalho["natureza"], pelo_corte=cabecalho.get("pelo_corte", False))
     if tem_lista_reservada(grupos):
         frase = f"{frase} {FRASE_DAS_LISTAS}"
     composicao.escrever(frase, tamanho=CORPO_NOTA, antes=ENTRE_SECOES, justificar=True)
@@ -145,8 +145,19 @@ def _lista(composicao, lista, conteudo):
 # ---------------------------------------------------------------------------
 
 
-def frase_da_natureza(natureza):
-    """O que o ato é, e o que ele não é — dito em uma frase (UX-462)."""
+def frase_da_natureza(natureza, *, pelo_corte=False):
+    """O que o ato é, e o que ele não é — dito em uma frase (UX-462).
+
+    `pelo_corte` é o ato da análise que vem depois da classificação: ele diz de quem não fala, para
+    que ninguém leia a ausência do próprio nome como indeferimento.
+    """
+    if pelo_corte and natureza == "PRELIMINAR":
+        return (
+            "Este é o resultado preliminar da análise das inscrições, e pode mudar em razão de "
+            "recurso. A análise recebe só quem a classificação alcançou até aqui: quem não consta "
+            "nem foi indeferido não foi analisado, e continua na classificação. O prazo de recurso "
+            "é o da primeira publicação em que o resultado da pessoa saiu."
+        )
     return {
         "RECEBIDAS": "Esta relação lista as inscrições enviadas dentro do prazo. Constar nela "
         "significa que a inscrição foi recebida, e não que foi deferida ou homologada.",

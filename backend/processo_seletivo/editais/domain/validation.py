@@ -1798,6 +1798,7 @@ def _etapa_sem_ato_dependente(snapshot: dict, *, ato: str) -> list[ValidationFin
     """
     from processo_seletivo.editais.domain import alcance, expectativa
     from processo_seletivo.editais.domain.etapas import PUBLICACAO_PROPRIA
+    from processo_seletivo.resultados.domain import efeito
     from processo_seletivo.resultados.domain.regra import impedimento_da_regra
 
     if ato != ATO_DE_PUBLICACAO or not isinstance(snapshot.get("stages"), list):
@@ -1835,16 +1836,28 @@ def _etapa_sem_ato_dependente(snapshot: dict, *, ato: str) -> list[ValidationFin
         ):
             continue
         nome = str(item.get("name") or "").strip() or f"{posicao + 1}ª"
-        mensagem = (
-            f"A Etapa «{nome}» alcança só algumas Modalidades, e nenhum marco lê o resultado dela: "
-            "quem tiver resultado desfavorável continua nas listas, e a ocupação e a convocação o "
-            "contam. Para que ele saia da lista reservada, a Etapa precisa vir antes da que o "
-            "corte do marco alimenta, ou da última que a classificação enumera."
-            if alcance.restrita(item)
-            else f"A Etapa «{nome}» {expectativa.SEM_EFEITO_NO_GPS}. Se ela deve decidir algo, "
-            "ligue-a a um marco na etapa Classificação; se é só uma data do certame, como recurso "
-            "ou convocação, declare-a como Evento no Cronograma, e não como Etapa."
-        )
+        if efeito.declara_efeito(item):
+            # **Depois da classificação, ela vale para a vaga e para a chamada** (164, FR-7014), e
+            # não para a lista já publicada: é a diferença que quem elabora precisa conhecer.
+            mensagem = (
+                f"A Etapa «{nome}» alcança só algumas Modalidades e vem depois da classificação: "
+                "quem tiver resultado desfavorável não é chamado pela vaga reservada, mas continua "
+                "na lista classificada que for publicada. Para que ele saia também da lista, a "
+                "Etapa precisa vir antes da que o corte do marco alimenta, ou da última que a "
+                "classificação enumera."
+            )
+        elif alcance.restrita(item):
+            mensagem = (
+                f"A Etapa «{nome}» alcança só algumas Modalidades, não é eliminatória, e nenhum "
+                "marco lê o resultado dela: quem tiver resultado desfavorável continua nas listas, "
+                "e a ocupação e a convocação o contam."
+            )
+        else:
+            mensagem = (
+                f"A Etapa «{nome}» {expectativa.SEM_EFEITO_NO_GPS}. Se ela deve decidir algo, "
+                "ligue-a a um marco na etapa Classificação; se é só uma data do certame, como "
+                "recurso ou convocação, declare-a como Evento no Cronograma, e não como Etapa."
+            )
         findings.append(
             ValidationFinding(Severity.WARNING, ETAPA_SEM_ATO_DEPENDENTE, mensagem, caminho)
         )

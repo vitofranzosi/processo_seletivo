@@ -28,7 +28,9 @@ from processo_seletivo.inscricoes.models import Inscricao
 from processo_seletivo.processos.models import Edital
 from processo_seletivo.resultados.application import comprovacao as comprovacao_do_grupo
 from processo_seletivo.resultados.application.prontidao import (
+    AGUARDANDO_O_CORTE,
     E_TAMBEM_FORA,
+    ESPERA_O_CORTE,
     FORA_DA_FAIXA,
     FORA_DO_ALCANCE,
     FORA_DO_ALCANCE_RECUSA,
@@ -117,6 +119,8 @@ def _inscricoes_da_selecao(edital, ids, panorama):
         # que não aconteceu: ele foi considerado, tem posição na ordem, e a norma publicada o
         # deixou de fora (014, FR-210, UX-025, E2E14-008).
         cortadas = [i for i in fora if panorama["estados"].get(i.id, (None,))[0] == FORA_DO_CORTE]
+        if any(panorama["estados"].get(i.id, (None, None))[1] == AGUARDANDO_O_CORTE for i in fora):
+            raise DomainError("inscricao_fora_da_etapa", ESPERA_O_CORTE, 422, campo="inscricao_id")
         # A 163, pela mesma razão: quem a Etapa não alcança ouve isso, e não a eliminação (FR-6976).
         if any(panorama["estados"].get(i.id, (None,))[0] == FORA_DO_ALCANCE for i in fora):
             raise DomainError(

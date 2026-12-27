@@ -1235,15 +1235,16 @@ class Montagem:
         self.resultado_divulgado = publicacao
         return publicacao
 
-    def cortar_e_apurar(self):
+    def cortar(self):
+        """A faixa vem antes da análise que ela alimenta: a Etapa só recebe quem o corte alcançou
+        (014, FR-214)."""
         from processo_seletivo.classificacao.application.corte import calcular_corte
         from processo_seletivo.classificacao.application.emissao_do_corte import (
             assinatura_da_proposta,
             emitir_corte,
         )
-        from processo_seletivo.ocupacao.application.emissao import emitir_apuracao
 
-        self.dizer("Emitindo a faixa de corte e apurando a ocupação…")
+        self.dizer("Emitindo a faixa de corte…")
         presidencia = self.ator(PRESIDENCIA)
         emitir_corte(
             actor=presidencia,
@@ -1259,8 +1260,19 @@ class Montagem:
                 )
             ),
         )
+
+    def participantes(self, etapa):
+        """As identidades de quem a Etapa recebe agora."""
+        from processo_seletivo.resultados.application.prontidao import participacao
+
+        return participacao(edital=self.edital, etapa_id=self.id(etapa))[0]
+
+    def apurar(self):
+        from processo_seletivo.ocupacao.application.emissao import emitir_apuracao
+
+        self.dizer("Apurando a ocupação…")
         emitir_apuracao(
-            actor=presidencia,
+            actor=self.ator(PRESIDENCIA),
             processo_id=self.processo.id,
             edital_id=self.edital.id,
             perfil_id=self.id(PERFIL),

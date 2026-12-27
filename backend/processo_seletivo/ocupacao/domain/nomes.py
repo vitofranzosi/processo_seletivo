@@ -84,6 +84,8 @@ CAUSA_ACRESCIMO_POSTERIOR = "acrescimo_posterior"
 # declaração, depois da apuração muda o "a ocupar" do recorte. O desenho das três anteriores:
 # obsolescência em vez de orquestração.
 CAUSA_DECLARACAO_POSTERIOR = "declaracao_posterior"
+#: A banca indeferiu, ou a ausência eliminou, alguém que a apuração contava (164, FR-7014).
+CAUSA_RESULTADO_POSTERIOR = "resultado_posterior"
 
 # --- Espécies de efeito de ocupação (019, R-003) ------------------------------------------------
 # **A porta por onde a `019` mexe na contagem, e ela mora aqui porque a tabela mora aqui.** A `016`

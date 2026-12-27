@@ -83,6 +83,8 @@ class TestOEfeitoPosterior:
             marco_id=MARCO,
             lista_id=lista_id,
             universo={"efeitosLidos": [str(i) for i in lidos]},
+            emitida_em=timezone.now(),
+            corte_id=None,
         )
 
     def test_efeito_que_a_apuracao_nao_leu_a_torna_obsoleta(self, edital):
@@ -120,6 +122,8 @@ class TestOEfeitoPosterior:
             marco_id=MARCO,
             lista_id=None,
             universo={"movimentosLidos": []},
+            emitida_em=timezone.now(),
+            corte_id=None,
         )
 
         assert selectors._efeito_posterior(antiga) is True

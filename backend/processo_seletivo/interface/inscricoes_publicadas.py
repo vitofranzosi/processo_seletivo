@@ -105,8 +105,11 @@ def _renderizar(request, ator, edital, pode_publicar, *, natureza, etapa_id, err
         # Edital não publicado: não há inscrição, e a tela não tem o que mostrar.
         raise Http404 from recusa
     etapas = dominio.etapas_de_analise(conteudo)
-    escolhida = natureza if natureza in dominio.ROTULOS else _sugerida(vigente, etapas)
-    opcoes = _opcoes(vigente, etapas, escolhida)
+    pelo_corte = bool(etapas) and all(
+        atos.analise_pelo_corte(edital, conteudo, etapa["id"]) for etapa in etapas
+    )
+    escolhida = natureza if natureza in dominio.ROTULOS else _sugerida(vigente, etapas, pelo_corte)
+    opcoes = _opcoes(vigente, etapas, escolhida, pelo_corte)
     disponivel = next(opcao for opcao in opcoes if opcao["valor"] == escolhida)["disponivel"]
     afericao = (
         atos.aferir(edital=edital, natureza=escolhida, etapa_id=etapa_id, at=agora)
@@ -140,7 +143,9 @@ def _renderizar(request, ator, edital, pode_publicar, *, natureza, etapa_id, err
                 "perfis_da_previa": dominio.grupos_publicados(
                     {"perfis": afericao.projecao.perfis if afericao is not None else []}
                 ),
-                "explicacao": frase_da_natureza(escolhida),
+                "explicacao": frase_da_natureza(
+                    escolhida, pelo_corte=afericao is not None and afericao.pelo_corte
+                ),
                 "constam": dominio.CONSTAM[escolhida],
                 "nao_constam": dominio.NAO_CONSTAM.get(escolhida, ""),
                 # A prévia avisa por que a soma das listas passa do total (FR-5444, FR-5445).
@@ -167,20 +172,21 @@ def _renderizar(request, ator, edital, pode_publicar, *, natureza, etapa_id, err
     )
 
 
-def _sugerida(vigente, etapas):
+def _sugerida(vigente, etapas, pelo_corte):
     """O próximo ato possível, dito pela cadeia — a comissão escolhe outro se quiser.
 
     Sem ato, a relação de recebidas, que todo Edital pode publicar. Depois dela, o preliminar quando
-    há análise, e a homologação quando não há. Depois do preliminar, a homologação.
+    há análise, e a homologação quando não há. Depois do preliminar, a homologação — salvo quando a
+    análise segue as chamadas: ali não há homologação, e vem outro preliminar, com gente nova.
     """
     if vigente is None:
         return dominio.RECEBIDAS
     if vigente.natureza == dominio.RECEBIDAS:
         return dominio.PRELIMINAR if etapas else dominio.HOMOLOGACAO
-    return dominio.HOMOLOGACAO
+    return dominio.PRELIMINAR if pelo_corte else dominio.HOMOLOGACAO
 
 
-def _opcoes(vigente, etapas, escolhida):
+def _opcoes(vigente, etapas, escolhida, pelo_corte):
     """As três naturezas, cada uma dizendo se está disponível e, se não, por quê (FR-5433)."""
     opcoes = []
     for valor, rotulo in dominio.ROTULOS.items():
@@ -189,6 +195,8 @@ def _opcoes(vigente, etapas, escolhida):
             motivo = "Já foi publicado um ato posterior a este."
         elif valor == dominio.PRELIMINAR and not etapas:
             motivo = "O Edital não declara Etapa decisória de análise das inscrições."
+        elif valor == dominio.HOMOLOGACAO and pelo_corte:
+            motivo = atos.MENSAGENS["inscricoes_homologacao_pelo_corte"]
         opcoes.append(
             {
                 "valor": valor,

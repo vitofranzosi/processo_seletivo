@@ -702,6 +702,11 @@ exatamente a mesma faixa, com a mesma última posição alcançada.
   verificação por linha em listagem alguma.
 - **FR-214**: Marco sem Regra de Corte declarada, ou com regra e sem corte emitido, MUST preservar
   exatamente o conjunto de participantes de hoje.
+  *Emendada em 27/12/2026, a pedido do usuário*: com regra e sem corte emitido, as inscrições do
+  recorte MUST **esperar o corte**, e não participar da Etapa que ele alimenta. Com vários Perfis, o
+  que cortava primeiro abria a Etapa para os inscritos inteiros dos outros. Continua como era o marco
+  cuja ordem lê a nota da própria Etapa, por enumeração ou desempate (`114`, D-007): ali é o corte que
+  espera a nota.
 
 **Obsolescência, reingresso e publicação**
 

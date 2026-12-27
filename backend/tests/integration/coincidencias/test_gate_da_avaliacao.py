@@ -10,9 +10,14 @@ def test_distribuicao_avaliacao_e_resultado_usam_a_mesma_porta():
         inspect.getsource(distribuicao._carentes),
         inspect.getsource(avaliacao.gravar),
         inspect.getsource(avaliacao.concluir),
-        inspect.getsource(prontidao.participacao_detalhada),
+        # Onde a porta mora: `participacao_detalhada` e o panorama passam os dois por ela.
+        inspect.getsource(prontidao._participacao),
         inspect.getsource(ocorrencia.registrar_ocorrencia),
         inspect.getsource(consolidacao.consolidar),
     )
 
     assert all("exigir" in fonte and "coincidencias" in fonte for fonte in fontes)
+    assert all(
+        "_participacao(" in inspect.getsource(leitora)
+        for leitora in (prontidao.participacao_detalhada, prontidao.panorama_da_etapa)
+    )

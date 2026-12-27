@@ -13,7 +13,9 @@ from processo_seletivo.editais.domain.etapas import declara_publicacao_propria
 ESPERADA, SEM_EFEITO = "esperada", "sem_efeito"
 
 #: O que se diz da Etapa "sem efeito" (127, D-010), antes e depois de publicar.
-SEM_EFEITO_NO_GPS = "está declarada no Edital, e nenhum ato do GPS depende do resultado dela"
+SEM_EFEITO_NO_GPS = (
+    "está declarada no Edital, e nenhuma classificação, corte ou sorteio lê o resultado dela"
+)
 
 
 def expectativa_das_etapas(conteudo, perfis=None):

@@ -1535,9 +1535,10 @@ class Command(BaseCommand):
         roteiro chegava ao resultado divulgado e parava ali.
 
         **Pelos mesmos commands da aplicação**, como o resto deste arquivo, e nesta ordem, que é a
-        do domínio: consolidar a Etapa **governada** (só quem habilitou ali ocupa vaga), emitir a
-        faixa, apurar a ocupação, e só então convocar. Pular um passo faz o seguinte recusar — e a
-        recusa é a regra funcionando, não obstáculo a contornar.
+        do domínio: emitir a faixa, consolidar a Etapa **governada** (que só recebe quem a faixa
+        alcançou, e só quem habilitou ali ocupa vaga), apurar a ocupação, e só então convocar. Pular
+        um passo faz o seguinte recusar — e a recusa é a regra funcionando, não obstáculo a
+        contornar.
 
         **Três habilitadas para duas vagas**, porque é a única forma de existir suplente: o alvo é
         dois e o excedente é um. É o recorte do 77/2026, e é o que torna visível a decisão que a
@@ -1555,6 +1556,23 @@ class Command(BaseCommand):
         from processo_seletivo.ocupacao.application.emissao import emitir_apuracao
         from processo_seletivo.publicacoes.application.selectors import effective_version
         from processo_seletivo.resultados.application.consolidacao import consolidar
+
+        self.stdout.write("Emitindo a faixa de corte…")
+        corte = emitir_corte(
+            actor=presidencia,
+            processo_id=edital.processo_id,
+            edital_id=edital.id,
+            perfil_id=perfil_id,
+            marco_id=marco_id,
+            idempotency_key=f"seed-demo-corte-{chave}",
+            correlation_id="seed-demo",
+            # **A confirmação é do cálculo que o ator viu.** Ela existe para que emitir não seja
+            # um clique sobre número que mudou entre a conferência e o ato — e semear sem ela
+            # exigiria contornar a guarda, que é o que este arquivo não faz.
+            confirmacao_do_calculo=assinatura_do_corte(
+                calcular_corte(edital=edital, perfil_id=perfil_id, marco_id=marco_id)
+            ),
+        )
 
         self.stdout.write("Habilitando na Etapa governada, para que haja quem ocupe vaga…")
         quem_avalia = ator("joana.avaliadora")
@@ -1593,22 +1611,7 @@ class Command(BaseCommand):
             correlation_id="seed-demo",
         )
 
-        self.stdout.write("Emitindo a faixa de corte e apurando a ocupação…")
-        corte = emitir_corte(
-            actor=presidencia,
-            processo_id=edital.processo_id,
-            edital_id=edital.id,
-            perfil_id=perfil_id,
-            marco_id=marco_id,
-            idempotency_key=f"seed-demo-corte-{chave}",
-            correlation_id="seed-demo",
-            # **A confirmação é do cálculo que o ator viu.** Ela existe para que emitir não seja
-            # um clique sobre número que mudou entre a conferência e o ato — e semear sem ela
-            # exigiria contornar a guarda, que é o que este arquivo não faz.
-            confirmacao_do_calculo=assinatura_do_corte(
-                calcular_corte(edital=edital, perfil_id=perfil_id, marco_id=marco_id)
-            ),
-        )
+        self.stdout.write("Apurando a ocupação…")
         emitir_apuracao(
             actor=presidencia,
             processo_id=edital.processo_id,

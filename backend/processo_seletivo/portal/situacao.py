@@ -125,9 +125,7 @@ NAO_ACEITA_NO_ATO = "NAO_ACEITA"
 RECEBIDA_NAO_E_ACEITA = (
     "Recebida quer dizer que a inscrição chegou dentro do prazo, e não que já foi aceita."
 )
-PRELIMINAR_DA_ANALISE_PODE_MUDAR = (
-    "Este resultado é preliminar e pode mudar até a relação final das inscrições aceitas."
-)
+PRELIMINAR_DA_ANALISE_PODE_MUDAR = "Este resultado é preliminar e pode mudar em razão de recurso."
 VER_O_ATO = "Ver a relação publicada"
 
 # --- As frases de consequência: estas duas, e nenhuma outra (FR-1177) --------------------------

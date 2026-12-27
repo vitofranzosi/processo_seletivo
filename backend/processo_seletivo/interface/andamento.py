@@ -628,10 +628,10 @@ def analise_das_inscricoes(conteudo):
 
     As candidatas são as da tela da `148` (`etapas_de_analise`: decisórias, eliminatórias e que
     alcançam todas). **"Antes da classificação" é não ser governada por corte**: a Etapa governada
-    só recebe a faixa, e por isso vem depois da ordem. Quando todas as candidatas são governadas, a
-    tela exige resultado de toda inscrição numa Etapa de que só a faixa participa, e recusa o
-    preliminar e a homologação — com e sem análise. O usuário decidiu (opção A, 18/12): nesse Edital
-    só a relação de recebidas é cobrada.
+    só recebe a faixa, e por isso vem depois da ordem. Quando todas as candidatas são governadas, o
+    preliminar contempla quem o corte alcançou e é devido a cada leva analisada, e a homologação não
+    existe. Até 27/12/2026 a tela recusava os dois, e só a relação de recebidas era cobrada (opção
+    A, 18/12): o indeferido não sabia que o fora, nem podia recorrer.
     """
     from processo_seletivo.divulgacao.domain.inscricoes import etapas_de_analise
 
@@ -639,7 +639,7 @@ def analise_das_inscricoes(conteudo):
     if not candidatas:
         return SEM_ANALISE, ()
     antes = tuple(e for e in candidatas if e not in etapas_governadas(conteudo))
-    return (ANALISE_ANTES, antes) if antes else (ANALISE_DEPOIS, ())
+    return (ANALISE_ANTES, antes) if antes else (ANALISE_DEPOIS, tuple(candidatas))
 
 
 def situacoes_da_publicacao_das_inscricoes(f):
@@ -682,6 +682,9 @@ def situacoes_da_publicacao_das_inscricoes(f):
     analise = f.get("analise")
     if analise == SEM_ANALISE:
         celulas.append(celula(PENDENTE, "HOMOLOGACAO"))
+    elif analise == ANALISE_DEPOIS:
+        if f.get("analise_concluida"):
+            celulas.append(celula(PENDENTE, "PRELIMINAR"))
     elif analise == ANALISE_ANTES:
         if vigente != "PRELIMINAR":
             if f.get("analise_concluida"):
@@ -1754,12 +1757,15 @@ def situacoes_da_convocacao(f):
         )
     titulares = f.get("titulares") or 0
     if titulares:
+        # Quem a banca ainda não ouviu não se chama: a convocação espera, com a frase da recusa.
+        sem_banca = impedimento.get("codigo") == nomes.SEM_A_VERIFICACAO
         providencias.append(
             _c(
-                PENDENTE,
+                AGUARDA if sem_banca else PENDENTE,
                 natureza=CONVOCACAO,
                 ato=f"Convocar {_n(titulares, 'titular', 'titulares')}",
                 responsavel=CONDUZ,
+                razao=_frase(impedimento.get("detalhe") or "") if sem_banca else "",
                 url=com_ancora(url, "titulares"),
                 contagem=titulares,
             )
@@ -3787,7 +3793,9 @@ class _Leitor:
             "vigente": vigente,
             "analise": analise,
             "analise_concluida": (
-                analise == ANALISE_ANTES
+                self._ha_analise_por_publicar(ids)
+                if analise == ANALISE_DEPOIS
+                else analise == ANALISE_ANTES
                 and vigente in (None, "RECEBIDAS")
                 and self._analise_concluida(ids, enviadas)
             ),
@@ -3836,6 +3844,41 @@ class _Leitor:
         return bool(
             participacao.aferir(edital_id=self.edital.id, instante=self.agora).casos_pendentes
         )
+
+    def _ha_analise_por_publicar(self, ids):
+        """A análise que segue as chamadas tem gente analisada que o ato vigente não publicou?
+
+        **Só com a leva inteira concluída** — a tela recusa enquanto alguém que o corte alcançou
+        está sem resultado (FR-5411, revista). Lê a participação que o Centro já leu, e só pergunta
+        ao banco quando há alguém com resultado consolidado.
+        """
+        from django.db.models import Exists, OuterRef
+
+        from processo_seletivo.divulgacao.models import InscricaoNaPublicacao
+        from processo_seletivo.resultados.models import ResultadoEtapa
+
+        for eid in ids:
+            lida = self.etapas_no_edital.get(eid)
+            if lida is None or not lida["participantes"]:
+                continue
+            estados = lida["estados"]
+            if any(
+                (estados.get(_uuid(i)) or estados.get(i) or ("",))[0] != "consolidada"
+                for i in lida["participantes"]
+            ):
+                continue
+            # Pelo resultado, e não só pela pessoa: o recurso deferido também se publica, porque
+            # ali não há homologação que o traga depois.
+            publicado = InscricaoNaPublicacao.objects.filter(
+                resultado_id=OuterRef("pk"), publicacao__sucessoras__isnull=True
+            )
+            if (
+                ResultadoEtapa.vigentes.filter(~Exists(publicado), etapa_id=eid)
+                .filter(edital=self.edital)
+                .exists()
+            ):
+                return True
+        return False
 
     def _analise_concluida(self, ids, enviadas):
         """Toda inscrição enviada tem resultado vigente numa Etapa de análise? (FR-5411 da `148`).
