@@ -21,8 +21,8 @@ foi enviado; o que acontece agora, antes do único botão; e como entrar.
 </table>
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" class="dados">
 <tr><td class="dado-rotulo">Perfil de vaga</td><td class="dado-valor">{{ perfil }}</td></tr>
-<tr><td class="dado-rotulo">Concorrência</td><td class="dado-valor">{{ modalidade }}</td></tr>
-<tr><td class="dado-rotulo">Enviada em</td><td class="dado-valor">{{ quando }}</td></tr>
+{% if modalidade %}<tr><td class="dado-rotulo">Concorrência</td><td class="dado-valor">{{ modalidade }}</td></tr>
+{% endif %}<tr><td class="dado-rotulo">Enviada em</td><td class="dado-valor">{{ quando }}</td></tr>
 </table>
 <p class="rotulo">Documentos enviados</p>
 {% if documentos %}<ul class="lista">

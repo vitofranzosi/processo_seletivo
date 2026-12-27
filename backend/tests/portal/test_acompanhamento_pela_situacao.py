@@ -255,6 +255,23 @@ class TestDuasListas:
         posicoes = [re.search(r"(\d+)º lugar", c).group(1) for c in cartoes(pagina)]
         assert posicoes == ["8", "2"], "a posição de cada cartão é a oficial da lista (SC-451)"
 
+    def test_a_ordem_sorteada_nao_anuncia_pontuacao(self, client, certame):
+        """No sorteio não há nota, e "8º lugar · pontuação —" sugeria uma que faltava."""
+        (pessoa,) = inscrever(certame[0], 1, primeiro=6311)
+        SituacaoDivulgada.objects.create(
+            publicacao=publicar(certame),
+            inscricao=pessoa,
+            situacao=SituacaoDivulgada.Situacao.CLASSIFICADA,
+            posicao=8,
+            compartilhada=False,
+            pontuacao="",
+        )
+
+        (cartao,) = cartoes(abrir(client, pessoa))
+
+        assert "8º lugar" in cartao
+        assert "pontuação" not in cartao
+
     def test_a_situacao_vem_antes_de_qualquer_evidencia(self, client, certame):
         pagina = abrir(client, edson(certame))
 

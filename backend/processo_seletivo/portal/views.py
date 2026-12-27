@@ -3021,6 +3021,17 @@ def _documentos(conteudo, inscricao):
         "total": len(obrigatorios),
         "recebidos": recebidos,
         "faltam": len(obrigatorios) - recebidos,
+        # Só importa quando a inscrição não pede nada: é quando a tela, calada sobre a convocação,
+        # faria a pessoa entender que documento nenhum será pedido.
+        "pede_na_convocacao": not linhas
+        and bool(
+            aplicaveis(
+                conteudo,
+                profile_id=str(inscricao.profile_id),
+                modality_id=str(inscricao.modality_id) if inscricao.modality_id else None,
+                momento=NA_CONVOCACAO,
+            )
+        ),
     }
 
 
