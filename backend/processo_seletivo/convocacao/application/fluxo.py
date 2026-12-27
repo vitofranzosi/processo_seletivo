@@ -51,6 +51,7 @@ from processo_seletivo.convocacao.application.convocar import (
     convocar,
     convocar_em_sequencia,
     declarado_da_convocacao,
+    recusar_sem_a_verificacao,
     verificar_chamada,
 )
 from processo_seletivo.convocacao.application.desfechar import (
@@ -320,6 +321,15 @@ def _impedimento(leitura, forma):
     return None
 
 
+def _verificacao_no_gesto(leitura, inscricoes):
+    """O lote para quando a banca ainda não ouviu um dos titulares da reserva (164, FR-7014)."""
+    try:
+        recusar_sem_a_verificacao(leitura["semVerificacao"], inscricoes)
+    except DomainError as recusa:
+        return {"codigo": recusa.code, "detalhe": recusa.detail}
+    return None
+
+
 def _renuncia_no_gesto(inscricoes):
     """O lote para quando um titular renunciou pelo portal (208, D-009), nomeando a pessoa.
 
@@ -422,7 +432,9 @@ def previa_dos_titulares(*, edital, perfil_id, marco_id, lista_id=None, at=None,
             else ""
         ),
         "forma": forma,
-        "impedimento": _impedimento(leitura, forma) or _renuncia_no_gesto(titulares.pessoas),
+        "impedimento": _impedimento(leitura, forma)
+        or _verificacao_no_gesto(leitura, titulares.pessoas)
+        or _renuncia_no_gesto(titulares.pessoas),
         "eventos": eventos_do_cronograma(versao, agora=agora),
         "versao": versao,
         "assinatura": alcance.assinatura(

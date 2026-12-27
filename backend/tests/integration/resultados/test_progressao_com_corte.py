@@ -22,8 +22,10 @@ from processo_seletivo.comissoes.domain.funcoes import Funcao
 from processo_seletivo.inscricoes.models import Inscricao
 from processo_seletivo.resultados.application.consolidacao import consolidar
 from processo_seletivo.resultados.application.prontidao import (
+    ESPERA_O_CORTE,
     contagens,
     fora_do_corte,
+    motivo_de_nao_participar,
     panorama_da_etapa,
     participa_da_etapa,
     participacao,
@@ -229,15 +231,22 @@ def test_marco_sem_regra_conduz_a_etapa_exatamente_como_antes(
     assert fora_do_corte(edital, ENTREVISTA, {item.id for item in inscricoes}) == set()
 
 
-def test_marco_com_regra_e_sem_corte_emitido_conduz_a_etapa_como_antes(
+def test_marco_com_regra_e_sem_corte_emitido_espera_o_corte(
     gestor, api_client, manager_headers, process_payload
 ):
-    """A condição é dormente enquanto ninguém emite: é o gate que impede a feature de esvaziar."""
+    """FR-214, emendada em 27/12/2026: a Etapa só recebe quem o corte alcançar, e ainda não há um.
+
+    Antes, o Perfil inteiro entrava: com vários polos, a comissão recebia para analisar quem a
+    classificação ainda não tinha alcançado."""
     edital, inscricoes = montar(
         gestor, api_client, manager_headers, process_payload, prefixo="sem-corte"
     )
 
-    assert participantes(edital) == {inscricoes[0].id, inscricoes[1].id, inscricoes[2].id}
+    _, _, aguardando = participacao(edital=edital, etapa_id=ENTREVISTA)
+    assert participantes(edital) == set()
+    assert {i.id for i in inscricoes[:3]} <= aguardando, "esperam, e não ficaram fora"
+    assert motivo_de_nao_participar(edital, ENTREVISTA, {inscricoes[0].id}) == ESPERA_O_CORTE
+    assert not participa_da_etapa(edital=edital, etapa_id=ENTREVISTA, inscricao_id=inscricoes[0].id)
 
 
 # --- T060 · o corte soma, e não revoga (FR-209) ----------------------------------------------
@@ -257,14 +266,14 @@ def test_a_etapa_anterior_continua_valendo_junto_com_o_corte(cortado):
 # --- o recorte é (Perfil, marco, lista), e não só o Perfil (FR-232, SC-075) -------------------
 
 
-def test_o_corte_de_uma_lista_nao_desperta_o_gate_para_as_outras(
+def test_o_corte_de_uma_lista_nao_corta_as_outras_e_elas_esperam_o_seu(
     gestor, api_client, manager_headers, process_payload
 ):
     """Um marco de cotas tem três atos raiz e três cortes, emitidos em instantes diferentes.
 
     **O cenário começa sem corte geral**, e é isso que o torna uma prova: um corte sem lista governa
     o Perfil inteiro e mascararia exatamente a dormência que se quer verificar. Aqui existe **só** o
-    corte da PPI — e quem declarou PcD tem de continuar participando, porque corte nenhum a cortou.
+    corte da PPI — e quem declarou PcD espera o corte da lista dela: não foi cortada por nenhum.
 
     O corte por lista é **construído aqui**, e não emitido: ordenar por lista exige a máquina de
     sorteio da `021`, e o que este teste verifica é a condição do gate, que é da `014`.
@@ -304,13 +313,11 @@ def test_o_corte_de_uma_lista_nao_desperta_o_gate_para_as_outras(
         consequencia=ItemDoCorte.Consequencia.PROGREDIU,
     )
 
-    participantes, _, _ = participacao(edital=edital, etapa_id=ENTREVISTA)
+    participantes, _, aguardando = participacao(edital=edital, etapa_id=ENTREVISTA)
 
     assert inscricoes[0].id in participantes, "alcançada pelo corte da própria lista"
-    assert inscricoes[1].id in participantes, (
-        "a lista PcD não tem corte: o recorte dela continua dormente"
-    )
-    assert inscricoes[2].id in participantes, "sem Modalidade declarada, e sem corte sem lista"
+    assert inscricoes[1].id in aguardando, "a lista PcD não tem corte: ela espera o seu"
+    assert inscricoes[2].id in aguardando, "sem Modalidade declarada, e sem corte sem lista"
 
 
 def test_a_particao_da_etapa_governada_fecha_com_o_total_submetido(cortado):
@@ -350,8 +357,6 @@ def test_a_recusa_de_distribuir_quem_ficou_fora_diz_o_corte_e_nao_a_eliminacao(c
     certame procurar uma eliminação que não existe — e é a diferença que o candidato lê como "não
     fui chamado" em vez de "não sei por quê" (FR-210, UX-025).
     """
-    from processo_seletivo.resultados.application.prontidao import motivo_de_nao_participar
-
     edital, inscricoes = cortado
 
     recusa = motivo_de_nao_participar(edital, ENTREVISTA, [inscricoes[2].id])

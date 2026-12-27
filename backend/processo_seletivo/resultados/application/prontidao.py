@@ -134,6 +134,17 @@ CONCLUSOES_DEMAIS = (
 
 
 def participacao_detalhada(*, edital, etapa_id, vigentes=None, conteudo=None, exigir_periodo=True):
+    """A partição de `_participacao` sem quem espera o corte, que já está em `aguardando`."""
+    return _participacao(
+        edital=edital,
+        etapa_id=etapa_id,
+        vigentes=vigentes,
+        conteudo=conteudo,
+        exigir_periodo=exigir_periodo,
+    )[:6]
+
+
+def _participacao(*, edital, etapa_id, vigentes=None, conteudo=None, exigir_periodo=True):
     """`(participantes, eliminadas, aguardando)` — as duas regras de D-003, nesta ordem.
 
     **É a única fonte da participação**, e é por isso que ela vive aqui e não em cada superfície.
@@ -187,6 +198,7 @@ def participacao_detalhada(*, edital, etapa_id, vigentes=None, conteudo=None, ex
                         OuterRef("profile_id"),
                         OuterRef("modality_id"),
                         _que_retiram(vigentes, etapa_id),
+                        _perfis_que_cortam(edital, etapa_id, conteudo),
                     ),
                     output_field=BooleanField(),
                 ),
@@ -215,7 +227,10 @@ def participacao_detalhada(*, edital, etapa_id, vigentes=None, conteudo=None, ex
             if not _satisfaz(modalidade, proprio, frozenset())
         }
     )
-    fora = {identidade for identidade, dentro, _, _ in linhas if not dentro}
+    fora = {identidade for identidade, dentro, existe, _ in linhas if not dentro and existe}
+    # **Sem faixa que a alcance e sem estar dentro, ela espera o corte** (FR-214, emendada), e não
+    # ficou fora de um: ninguém a cortou ainda.
+    esperam_o_corte = {i for i, dentro, existe, _ in linhas if not dentro and not existe}
     # **`None` quando não houve linha para perguntar**, e não `False`: com a coleção vazia a
     # anotação não responde nada, e tratar isso como "não há corte" faria a tela de uma Etapa sem
     # inscrição submetida afirmar que está em dia quando o corte dela está obsoleto. Quem precisar
@@ -224,7 +239,7 @@ def participacao_detalhada(*, edital, etapa_id, vigentes=None, conteudo=None, ex
     anteriores = [identidade for identidade, _ in etapas_anteriores(vigentes, etapa_id)]
     eliminadas = eliminadas_ate(edital=edital, etapas_ids=anteriores) & submetidas
 
-    aguardando = set()
+    aguardando = esperam_o_corte - eliminadas
     # O gate, e só ele: a exigência de habilitação fica dormente enquanto a Etapa anterior não
     # produziu Resultado nenhum, ou não pode produzir habilitação. A exclusão por eliminação, acima,
     # não tem gate. **A anterior é a que alcança a inscrição** (163, FR-6972): cada caso diz para
@@ -256,7 +271,15 @@ def participacao_detalhada(*, edital, etapa_id, vigentes=None, conteudo=None, ex
     aguardando -= fora_do_alcance
     fora -= fora_do_alcance
     participantes = submetidas - eliminadas - aguardando - fora - fora_do_alcance
-    return participantes, eliminadas, aguardando, fora, ha_corte, fora_do_alcance
+    return (
+        participantes,
+        eliminadas,
+        aguardando,
+        fora,
+        ha_corte,
+        fora_do_alcance,
+        esperam_o_corte & aguardando,
+    )
 
 
 CORTE_OBSOLETO = "corte-obsoleto"
@@ -332,6 +355,7 @@ def fora_do_corte(edital, etapa_id, candidatas):
                 # A mesma condição da participação (164, FR-7013): sem ela, a recusa diria que a
                 # retirada não está fora do corte, e a participação a excluiria sem motivo.
                 _que_retiram(vigentes, etapa_id),
+                _perfis_que_cortam(edital, etapa_id, conteudo),
             )
         )
         .values_list("pk", flat=True)
@@ -346,6 +370,12 @@ FORA_DA_FAIXA = (
     "Uma ou mais inscrições selecionadas estão fora do corte: a faixa publicada para esta Etapa "
     "não as alcançou. Elas continuam registradas no corte emitido, com posição e causa."
 )
+AGUARDANDO_O_CORTE = "aguardando o corte da lista dela"
+# Ninguém as deixou de fora: a classificação do Perfil delas ainda não disse até onde se chama.
+ESPERA_O_CORTE = (
+    "Uma ou mais inscrições selecionadas esperam o corte da lista delas: esta Etapa só recebe quem "
+    "a classificação do Perfil alcançar. Defina antes até onde se chama."
+)
 E_TAMBEM_FORA = " Outras estão fora do corte: a faixa publicada para esta Etapa não as alcançou."
 # A recusa da 163 (FR-6973). Vem primeiro: para quem a Etapa não alcança, as outras causas nem se
 # perguntam, e dizer "eliminada ou aguardando" a ela seria a mentira que a 014 corrigiu no corte.
@@ -353,6 +383,19 @@ FORA_DO_ALCANCE_RECUSA = (
     "Uma ou mais inscrições selecionadas estão fora do alcance desta Etapa: a Modalidade em que se "
     "inscreveram não está entre as que a Etapa alcança."
 )
+
+
+def a_espera_do_corte(edital, etapa_id, conteudo, candidatas):
+    """Quem é de Perfil que corta para esta Etapa, e nenhuma faixa vigente alcança o recorte."""
+    cortam = _perfis_que_cortam(edital, etapa_id, conteudo)
+    if not cortam:
+        return set()
+    faixas = faixas_que_governam(edital, etapa_id, conteudo=conteudo)
+    return set(
+        Inscricao.objects.filter(pk__in=candidatas, profile_id__in=cortam)
+        .exclude(Exists(_do_recorte(faixas, OuterRef("profile_id"), OuterRef("modality_id"))))
+        .values_list("pk", flat=True)
+    )
 
 
 def motivo_de_nao_participar(edital, etapa_id, candidatas):
@@ -373,6 +416,10 @@ def motivo_de_nao_participar(edital, etapa_id, candidatas):
         )
         if alheias:
             return FORA_DO_ALCANCE_RECUSA
+    conteudo = conteudo_vigente(edital)
+    a_espera = a_espera_do_corte(edital, etapa_id, conteudo, set(candidatas))
+    if a_espera:
+        return ESPERA_O_CORTE
     cortadas = fora_do_corte(edital, etapa_id, set(candidatas))
     if not cortadas:
         return NAO_PARTICIPA
@@ -445,7 +492,45 @@ def _do_recorte(faixas, perfil, modalidade):
     return faixas.filter(perfil_id=perfil).filter(Q(lista_id__isnull=True) | Q(lista_id=modalidade))
 
 
-def _dentro_da_faixa(faixas, referencia, perfil, modalidade, retiram=()):
+def _perfis_que_cortam(edital, etapa_id, conteudo):
+    """Os Perfis cuja norma vigente manda um corte alimentar esta Etapa (014, FR-214, emendada).
+
+    **Fora quem lê na ordem a nota da própria Etapa** (114, D-007: o 14/2026 desempata por ela):
+    com empate na fronteira o corte espera a nota, e a Etapa, se esperasse o corte, nunca a daria.
+    """
+    from processo_seletivo.classificacao.domain.desempate import etapas_que_a_ordem_le
+
+    def le_a_etapa(marco):
+        # No sorteio a Etapa enumerada só dá visibilidade: a ordem não a lê.
+        sorteia = marco.get("orderProduction") == "POR_SORTEIO" or marco.get("drawMethod")
+        return not sorteia and str(etapa_id) in {str(e) for e in etapas_que_a_ordem_le(marco)}
+
+    marcos = set(marcos_que_governam(edital, etapa_id, conteudo=conteudo))
+    return [
+        str(perfil.get("id"))
+        for perfil in conteudo.get("profiles") or []
+        if isinstance(perfil, dict)
+        and any(
+            isinstance(marco, dict) and str(marco.get("id")) in marcos and not le_a_etapa(marco)
+            for marco in perfil.get("classificationMilestones") or []
+        )
+    ]
+
+
+def _sem_corte_que_a_segure(faixas, referencia, perfil, modalidade, cortam):
+    """Nenhuma faixa alcança o recorte da inscrição, **e a norma do Perfil dela não manda cortar**.
+
+    Até 27/12/2026 bastava a primeira metade, e o polo com regra e sem corte emitido entrava inteiro
+    na Etapa: a comissão recebia para analisar quem a classificação ainda não tinha alcançado (014,
+    FR-214, emendada). Agora ele espera o corte dele.
+    """
+    sem_faixa = ~Exists(_do_recorte(faixas, perfil, modalidade))
+    if not cortam:
+        return sem_faixa
+    return sem_faixa & ~Exists(Inscricao.objects.filter(pk=referencia, profile_id__in=cortam))
+
+
+def _dentro_da_faixa(faixas, referencia, perfil, modalidade, retiram=(), cortam=()):
     """A condição inteira, **incluindo a dormência e o recorte** — sem perguntar antes se há corte.
 
     **A correlação com o Perfil é o que impede o corte de um alcançar os outros.** A Etapa é do
@@ -457,15 +542,15 @@ def _dentro_da_faixa(faixas, referencia, perfil, modalidade, retiram=()):
     `~Exists(...)` não é correlacionado à **linha**, mas é correlacionado ao Perfil dela, e o banco
     o resolve dentro da mesma consulta. A alternativa — um `.exists()` em Python para decidir se
     aplica o filtro — custaria a consulta a mais que os orçamentos não têm. É também o que faz a
-    condição ficar dormente onde ela deve ficar: Perfil sem regra, e Perfil com regra e sem corte
-    emitido, conduzem a Etapa exatamente como antes desta feature (FR-214).
+    condição ficar dormente onde ela deve ficar: o Perfil sem regra conduz a Etapa exatamente como
+    antes desta feature. O Perfil com regra e sem corte emitido, `cortam`, espera o corte (FR-214).
     """
     # **A correlação entra pelos campos do `corte`, e não filtrando o queryset de faixas antes.**
     # Um queryset já correlacionado, usado como `corte__in=...`, vira subconsulta de subconsulta: o
     # `OuterRef` passaria a resolver contra `ItemDoCorte`, e o Django recusa com `FieldError`. Aqui
     # cada `OuterRef` sobe exatamente um nível, que é o que ele sabe fazer.
     if not retiram:
-        return ~Exists(_do_recorte(faixas, perfil, modalidade)) | Exists(
+        return _sem_corte_que_a_segure(faixas, referencia, perfil, modalidade, cortam) | Exists(
             ItemDoCorte.objects.filter(
                 Q(corte__lista_id__isnull=True) | Q(corte__lista_id=modalidade),
                 inscricao_id=referencia,
@@ -491,7 +576,7 @@ def _dentro_da_faixa(faixas, referencia, perfil, modalidade, retiram=()):
         consequencia=ResultadoEtapa.Consequencia.RETIRADA_DA_RESERVA,
     )
     return (
-        ~Exists(_do_recorte(faixas, perfil, modalidade))
+        _sem_corte_que_a_segure(faixas, referencia, perfil, modalidade, cortam)
         | Exists(progrediu.filter(corte__lista_id__isnull=True))
         | (Exists(progrediu.filter(corte__lista_id=modalidade)) & ~Exists(retirada))
     )
@@ -716,6 +801,35 @@ def esperam_a_verificacao(*, edital, etapa_id, conteudo, lida=None):
     }
 
 
+def sem_a_verificacao(*, edital, conteudo, lista_id, inscricoes):
+    """`{inscrição: nome da Etapa}` de quem ainda não passou pela verificação da reserva (164).
+
+    É a pergunta da chamada, e vale para a verificação **em qualquer lugar** do Edital: a que vem
+    antes do corte já reteve a pessoa, e a que vem depois dele, não (FR-7014, emendada). Sem Etapa
+    de verificação para esta Modalidade, vazio e sem consulta.
+    """
+    verificacoes = {
+        UUID(str(etapa["id"])): etapa.get("name") or ""
+        for etapa in conteudo.get("stages") or []
+        if efeito_do_desfecho.declara_efeito(etapa)
+        and impedimento_da_regra(etapa) is None
+        and str(lista_id) in alcance_da_etapa.modalidades_alcancadas(conteudo, etapa)
+    }
+    if not verificacoes or not inscricoes:
+        return {}
+    feitas = set(
+        ResultadoEtapa.vigentes.filter(
+            edital=edital, etapa_id__in=list(verificacoes), inscricao_id__in=list(inscricoes)
+        ).values_list("inscricao_id", "etapa_id")
+    )
+    return {
+        inscricao: nome
+        for inscricao in inscricoes
+        for etapa, nome in verificacoes.items()
+        if (inscricao, etapa) not in feitas
+    }
+
+
 def etapas_que_formam_a_ordem(marco):
     """As Etapas de que depende **estar** na ordem do marco: quem uma delas não recebe não entra.
 
@@ -852,6 +966,8 @@ def restringir_a_participantes(
     # esta Etapa, que é o que preserva o comportamento de todo Edital anterior à feature (FR-214).
     perfil = OuterRef(f"{prefixo}__profile_id") if prefixo else OuterRef("profile_id")
     modalidade = OuterRef(f"{prefixo}__modality_id") if prefixo else OuterRef("modality_id")
+    # Uma leitura do conteúdo serve à faixa e aos Perfis que cortam.
+    conteudo = conteudo_vigente(edital) if conteudo is None else conteudo
     consulta = consulta.filter(
         _dentro_da_faixa(
             faixas_que_governam(edital, etapa_id, conteudo=conteudo),
@@ -859,6 +975,7 @@ def restringir_a_participantes(
             perfil,
             modalidade,
             retiram,
+            _perfis_que_cortam(edital, etapa_id, conteudo),
         )
     )
     return consulta
@@ -901,6 +1018,7 @@ def participa_da_etapa(
         ).exists()
     ):
         return False
+    conteudo = conteudo_vigente(edital) if conteudo is None else conteudo
     if (
         not Inscricao.objects.filter(pk=inscricao_id)
         .filter(
@@ -910,6 +1028,7 @@ def participa_da_etapa(
                 OuterRef("profile_id"),
                 OuterRef("modality_id"),
                 retiram,
+                _perfis_que_cortam(edital, etapa_id, conteudo),
             )
         )
         .exists()
@@ -947,7 +1066,15 @@ def panorama_da_etapa(*, edital, etapa, etapas_vigentes=None, conteudo=None, exi
     # governam esta Etapa, e `effective_version` custa duas consultas: lê-lo aqui de novo, quando
     # quem chamou já o tinha, é o que reprovou três orçamentos. Quem ainda passa só as Etapas
     # continua funcionando — e pagando a leitura.
-    participantes, eliminadas, aguardando, fora, ha_corte, fora_do_alcance = participacao_detalhada(
+    (
+        participantes,
+        eliminadas,
+        aguardando,
+        fora,
+        ha_corte,
+        fora_do_alcance,
+        esperam_o_corte,
+    ) = _participacao(
         edital=edital,
         etapa_id=etapa["id"],
         vigentes=etapas_vigentes,
@@ -987,6 +1114,8 @@ def panorama_da_etapa(*, edital, etapa, etapas_vigentes=None, conteudo=None, exi
         estados[identidade] = (ELIMINADA_ANTES, "eliminada em Etapa anterior")
     for identidade in aguardando:
         estados[identidade] = (AGUARDANDO_ANTERIOR, "aguardando o resultado da Etapa anterior")
+    for identidade in esperam_o_corte:
+        estados[identidade] = (AGUARDANDO_ANTERIOR, AGUARDANDO_O_CORTE)
     # **Quem ficou fora da faixa é nomeado, e não some da partição** (FR-210, UX-026). Sem esta
     # linha ele não ocuparia estado nenhum, e a soma dos estados deixaria de fechar com o total —
     # que é exatamente o defeito que este módulo existe para não ter.

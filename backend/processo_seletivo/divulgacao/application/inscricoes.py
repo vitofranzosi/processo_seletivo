@@ -88,6 +88,12 @@ MENSAGENS = {
     "seguinte usa a mesma.",
     "inscricoes_analise_incompleta": "{n} inscrição(ões) ainda sem conclusão consolidada na Etapa "
     "{etapa}. Conclua e consolide a análise antes de publicar.",
+    # A análise que o corte alimenta (148, D-007, revista em 27/12/2026).
+    "inscricoes_analise_sem_ninguem": "A Etapa {etapa} recebe só quem o corte alcançar, e ainda "
+    "não há ninguém nela.",
+    "inscricoes_homologacao_pelo_corte": "Neste Edital, a análise recebe só quem o corte alcançou, "
+    "e segue a cada chamada: não há homologação de todas as inscrições. Quando houver gente nova "
+    "analisada, publique de novo o resultado preliminar.",
     "inscricoes_prazo_obrigatorio": "Escolha no Cronograma o período de recurso contra este "
     "resultado, ou declare que o Edital não prevê recurso.",
     "inscricoes_prazo_invalido": "O Evento escolhido não está no Cronograma vigente ou já "
@@ -109,6 +115,8 @@ STATUS = {
     "inscricoes_etapa_invalida": 422,
     "inscricoes_etapa_divergente": 422,
     "inscricoes_analise_incompleta": 409,
+    "inscricoes_analise_sem_ninguem": 409,
+    "inscricoes_homologacao_pelo_corte": 409,
     "inscricoes_prazo_obrigatorio": 422,
     "inscricoes_prazo_invalido": 422,
     "inscricoes_recurso_pendente": 409,
@@ -130,6 +138,8 @@ class Afericao:
     anterior: object
     projecao: object
     participacao: object | None = None
+    # A Etapa de análise só recebe quem o corte alcançou, e o ato só contempla essas inscrições.
+    pelo_corte: bool = False
     impedimentos: list = field(default_factory=list)
 
     @property
@@ -220,6 +230,39 @@ def _resultados_vigentes(edital, etapa_id):
     }
 
 
+def analise_pelo_corte(edital, conteudo, etapa_id):
+    """A Etapa de análise só recebe quem um corte alcançou? (148, D-007, revista em 27/12/2026)."""
+    from processo_seletivo.resultados.application.prontidao import marcos_que_governam
+
+    return bool(etapa_id and marcos_que_governam(edital, etapa_id, conteudo=conteudo))
+
+
+def _so_quem_a_analise_recebeu(edital, conteudo, etapa_id, enviadas, resultados):
+    """As inscrições que o ato contempla quando a análise vem depois da classificação.
+
+    **Quem o corte não alcançou não tem o que concluir** (FR-5411, revista). Exigir resultado de
+    toda inscrição enviada recusava o ato para sempre, e o indeferido não sabia que o fora nem
+    tinha contra o que recorrer, com o Edital prometendo o recurso. Quem já tem resultado continua
+    contemplado: a faixa pode ter mudado depois dele.
+    """
+    if not analise_pelo_corte(edital, conteudo, etapa_id):
+        return enviadas
+    from processo_seletivo.resultados.application.prontidao import restringir_a_participantes
+
+    # **A participação sem a porta do CPF** (182): `aferir` já a pergunta e diz o que a impede. Por
+    # dentro da porta, o caso pendente derrubava a tela inteira, e a decisão que torna uma
+    # inscrição sem efeito exigia, para corrigir este ato, que ele já estivesse corrigido.
+    participantes = restringir_a_participantes(
+        Inscricao.objects.filter(edital=edital, status=Inscricao.Status.SUBMETIDA),
+        edital=edital,
+        etapa_id=etapa_id,
+        prefixo="",
+        conteudo=conteudo,
+    ).values_list("pk", flat=True)
+    contempladas = {str(i) for i in participantes} | set(resultados)
+    return [linha for linha in enviadas if str(linha["id"]) in contempladas]
+
+
 def _perfis(conteudo):
     return [
         (str(perfil.get("id")), perfil.get("name") or "")
@@ -287,6 +330,16 @@ def projetar_agora(
 ):
     """A projeção desta natureza agora — a conta da prévia, do ato e da divergência."""
     enviadas = _enviadas(edital)
+    # `None` só onde a natureza não lê Etapa: a relação de recebidas e a homologação **sem análise**
+    # (D-007). Sem Etapa resolvida em qualquer outro caso, o dicionário vazio faz toda inscrição
+    # contar como pendente — e a prévia não mostra deferida que ninguém deferiu.
+    if natureza == dominio.RECEBIDAS or sem_analise:
+        resultados = None
+    elif etapa_id is None:
+        resultados = {}
+    else:
+        resultados = _resultados_vigentes(edital, etapa_id)
+        enviadas = _so_quem_a_analise_recebeu(edital, conteudo, etapa_id, enviadas, resultados)
     do_grupo = _grupo_de_cada_uma(conteudo, enviadas, etapa_id=None if sem_analise else etapa_id)
     inscricoes = [
         {
@@ -299,15 +352,6 @@ def projetar_agora(
         }
         for linha in enviadas
     ]
-    # `None` só onde a natureza não lê Etapa: a relação de recebidas e a homologação **sem análise**
-    # (D-007). Sem Etapa resolvida em qualquer outro caso, o dicionário vazio faz toda inscrição
-    # contar como pendente — e a prévia não mostra deferida que ninguém deferiu.
-    if natureza == dominio.RECEBIDAS or sem_analise:
-        resultados = None
-    elif etapa_id is None:
-        resultados = {}
-    else:
-        resultados = _resultados_vigentes(edital, etapa_id)
     return dominio.projetar(
         natureza=natureza,
         inscricoes=inscricoes,
@@ -460,8 +504,15 @@ def aferir(*, edital, natureza, etapa_id=None, at):
                 "A publicação aguarda a conclusão institucional de coincidências de CPF.",
             )
         )
+    pelo_corte = analise_pelo_corte(edital, conteudo, (etapa or {}).get("id"))
+    if pelo_corte and natureza == dominio.HOMOLOGACAO:
+        impedimentos.append(_impedimento("inscricoes_homologacao_pelo_corte"))
     if not projecao.itens and not projecao.pendentes:
-        impedimentos.append(_impedimento("inscricoes_publicacao_vazia"))
+        impedimentos.append(
+            _impedimento("inscricoes_analise_sem_ninguem", etapa=etapa.get("name", ""))
+            if pelo_corte
+            else _impedimento("inscricoes_publicacao_vazia")
+        )
     if projecao.pendentes and etapa is not None:
         impedimentos.append(
             _impedimento(
@@ -483,6 +534,7 @@ def aferir(*, edital, natureza, etapa_id=None, at):
         anterior=anterior,
         projecao=projecao,
         participacao=participacao,
+        pelo_corte=pelo_corte,
         impedimentos=impedimentos,
     )
 
@@ -619,6 +671,7 @@ def publicar_inscricoes(
             processo=afericao.conteudo.get("processoTitle", "") or "",
             edital=edital_por_extenso(afericao.conteudo, edital),
             etapa=(afericao.etapa or {}).get("name", ""),
+            pelo_corte=afericao.pelo_corte,
             prazo=prazo_do_ato["publico"],
             publicado_em=agora,
             signatario=contexto.autoridade,

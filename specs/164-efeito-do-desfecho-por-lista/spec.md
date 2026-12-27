@@ -507,6 +507,12 @@ abaixo dizem, cada um, quais Resultados de retirada consideram, e a FR-7027 os a
   que tenha progredido na faixa reservada e sido habilitada na Etapa governada. Na ampla, ela DEVE ser
   contada e oferecida como qualquer inscrição da ampla, e a regra de hoje da concorrência concomitante
   DEVE continuar valendo.
+  *Emendada em 27/12/2026, a pedido do usuário*: a ocupação, a fila e a situação da vaga DEVEM
+  considerar a retirada, e em toda lista a eliminação, de **qualquer** Etapa, antes ou depois do
+  horizonte, inclusive quando a pessoa já tinha aceitado ou regularizado a vaga. O resultado que tira
+  alguém da lista depois da apuração, ou o recurso que a devolve, DEVE torná-la obsoleta, e pela
+  vaga reservada NÃO DEVE ser chamado quem ainda não tem resultado na verificação dela. Sem isso, o
+  Edital que verifica depois da classificação convocava pela cota quem a banca indeferiu.
 - **FR-7030**: A **relação de habilitados do sorteio** da lista reservada DEVE considerar os Resultados de
   retirada das Etapas anteriores à Etapa de habilitação ao sorteio, e NÃO DEVE incluir a inscrição
   com uma delas, ainda que habilitada na Etapa de habilitação. Na ampla, ela DEVE entrar como entra
@@ -517,7 +523,8 @@ abaixo dizem, cada um, quais Resultados de retirada consideram, e a FR-7027 os a
   na publicação dos convocados. É o mesmo alcance que a eliminação tem hoje, e o caso fica em
   *Achados*. Toda regra desta seção DEVE ler os Resultados **vigentes** no instante do ato. A reprodução
   de ato já emitido DEVE ler os Resultados pela proveniência que ele gravou, como a FR-062 da `018`
-  manda.
+  manda. *Emendada em 27/12/2026*: o horizonte continua valendo para a ordem, a faixa e o sorteio, e
+  deixa de valer para a vaga e a chamada (FR-7014).
 - **FR-7015**: A vaga reservada que fica sem ocupante por causa de uma retirada DEVE seguir o caminho
   que a vaga reservada sem ocupante já segue: suplência, continuação da ordem quando o Edital a
   admite, e destinação pela `155`. Esta spec NÃO DEVE criar caminho próprio para ela, nem reabrir a

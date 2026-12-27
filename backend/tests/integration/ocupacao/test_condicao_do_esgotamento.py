@@ -337,8 +337,8 @@ class TestV2Inabilitacao:
             fatos_externos=fatos_externos,
         )["situacao"]
 
-        assert {str(i) for i in perguntas[0]["eliminados"]} == {str(cotista.id)}
-        assert str(perguntas[0]["etapa_governada_id"]) == str(certame["etapa_governada"])
+        ((etapa, eliminados),) = perguntas[0]["eliminados"].items()
+        assert (str(etapa), eliminados) == (str(certame["etapa_governada"]), {str(cotista.id)})
         assert situacao["estado"] == destinacao.IMPEDIDA
         (impedimento,) = situacao["impedimentos"]
         assert (impedimento.codigo, impedimento.ate) == (

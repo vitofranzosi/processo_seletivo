@@ -55,7 +55,7 @@ INVENTARIO = {
         f"{TRATA_AS_TRES}: a retirada só explica a ausência na lista reservada"
     ),
     "ocupacao/application/selectors.py": (
-        f"{TRATA_AS_TRES}: `retiradas_da_reserva` na reserva, até o horizonte"
+        f"{TRATA_AS_TRES}: `fora_das_vagas` — a eliminação em toda lista, a retirada na reserva"
     ),
     "sorteios/application/habilitacao.py": (
         f"{TRATA_AS_TRES}: `para_o_recorte` tira a retirada da relação reservada"
@@ -66,7 +66,6 @@ INVENTARIO = {
         f"{SO_HABILITADA}: a correção contra Ocorrência habilita; o resto deriva da regra"
     ),
     # Os que leem Etapa sem reserva — a 163 impede a Etapa restrita nesses papéis.
-    "ocupacao/application/destinacao.py": f"{SO_ETAPA_SEM_RESERVA}: eliminados na Etapa governada",
     "convocacao/application/desfechar.py": f"{SO_ETAPA_SEM_RESERVA}: regularização na governada",
     "convocacao/application/fluxo.py": f"{SO_ETAPA_SEM_RESERVA}: indeferimento na governada",
     "convocacao/application/selectors.py": (

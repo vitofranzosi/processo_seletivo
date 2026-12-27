@@ -139,7 +139,8 @@ def test_nenhuma_sua():
 
 def test_a_atencao_numa_frase_so():
     assert p.frase_da_atencao([a.Atencao("Entrevista")]) == (
-        "Entrevista está declarada no Edital, e nenhum ato do GPS depende do resultado dela."
+        "Entrevista está declarada no Edital, e nenhuma classificação, corte ou sorteio lê o "
+        "resultado dela."
     )
     assert p.frase_da_atencao([a.Atencao("A"), a.Atencao("B")]).startswith("A e B estão")
 

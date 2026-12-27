@@ -4680,7 +4680,9 @@ def publicacao_das_inscricoes(request, publicacao_id):
             "quem_consulta": vocabulario_dos_atos.quem_consulta(conteudo),
             "grupos": grupos,
             "frase_das_listas": FRASE_DAS_LISTAS if tem_lista_reservada(grupos) else "",
-            "explicacao": frase_da_natureza(cabecalho["natureza"]),
+            "explicacao": frase_da_natureza(
+                cabecalho["natureza"], pelo_corte=cabecalho.get("pelo_corte", False)
+            ),
             "sucessao": frase_da_sucessao(cabecalho.get("sucede")),
             "sem_recurso": (cabecalho.get("prazo") or {}).get("admite") is False,
             "evento_do_prazo": (cabecalho.get("prazo") or {}).get("evento", ""),

@@ -336,6 +336,26 @@ def _desfecho_publicado_na_preliminar(resultado, *, primeira=False):
     )
 
 
+def _da_leva(edital, resultado, preliminares):
+    """O primeiro preliminar que publicou este resultado, preferindo o que abriu prazo; `None` fora
+    da análise que o corte alimenta."""
+    from processo_seletivo.comissoes.domain.etapas import conteudo_vigente
+    from processo_seletivo.divulgacao.application.inscricoes import analise_pelo_corte
+    from processo_seletivo.divulgacao.models import InscricaoNaPublicacao
+
+    if len(preliminares) < 2 or not analise_pelo_corte(
+        edital, conteudo_vigente(edital), resultado.etapa_id
+    ):
+        return None
+    em = set(
+        InscricaoNaPublicacao.objects.filter(
+            publicacao__in=preliminares, resultado_id=resultado.pk
+        ).values_list("publicacao_id", flat=True)
+    )
+    dela = [ato for ato in preliminares if ato.pk in em]
+    return next((ato for ato in dela if ato.admite_recurso), dela[0] if dela else None)
+
+
 def _janela_da_publicacao_das_inscricoes(edital, resultado, janelas, negados):
     """A janela do resultado preliminar da análise das inscrições, quando é desta Etapa (148).
 
@@ -346,6 +366,11 @@ def _janela_da_publicacao_das_inscricoes(edital, resultado, janelas, negados):
     o seu. Declarado "não prevê recurso", é negativa; homologação publicada sem preliminar algum
     também é: o Edital não abriu prazo contra a análise, e a homologação é definitiva. Sem ato que
     publique a Etapa, nada se acrescenta, e o comportamento de antes continua.
+
+    **Na análise que segue as chamadas, o prazo é o da leva da pessoa** (148, D-007, revista em
+    27/12/2026): o do primeiro preliminar que publicou este resultado abrindo prazo. Cada leva
+    republica as anteriores, e o prazo da nova reabriria, encurtaria ou fecharia o delas — a mesma
+    razão da FR-8716 da `185`.
     """
     from processo_seletivo.divulgacao.models import PublicacaoDasInscricoes
 
@@ -358,7 +383,7 @@ def _janela_da_publicacao_das_inscricoes(edital, resultado, janelas, negados):
         return
     preliminares = [ato for ato in atos if ato.natureza == "PRELIMINAR"]
     if preliminares:
-        ultimo = preliminares[-1]
+        ultimo = _da_leva(edital, resultado, preliminares) or preliminares[-1]
         if ultimo.admite_recurso and ultimo.recurso_ate is not None:
             janelas.append((ultimo.publicado_em, ultimo.recurso_ate))
             negados.append(False)
