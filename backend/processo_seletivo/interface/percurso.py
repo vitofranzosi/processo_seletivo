@@ -14,7 +14,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from processo_seletivo.classificacao.application import explicacao
-from processo_seletivo.classificacao.application.corte import geracao_sobre_o_ato
+from processo_seletivo.classificacao.application.corte import geracao_vigente
 from processo_seletivo.classificacao.application.selectors import ato_vigente, estado_do_marco
 from processo_seletivo.classificacao.domain import faixa as faixa_do_corte
 from processo_seletivo.classificacao.models import Corte, ItemDoCorte, PosicaoNaOrdem
@@ -125,6 +125,16 @@ class _Leitura:
         self.onde, self.esperas, self.ultimo_fato = {}, [], 0
         # A ordem da Etapa em que o percurso terminou, ou `None`.
         self.parou_em = None
+        # Quando a eliminação foi consolidada, e a última convocação: a mais nova é a que vale.
+        self.eliminada_em, self.ultima_convocacao = None, None
+        self.saida_da_reserva = next(
+            (
+                item
+                for item in self.resultados.values()
+                if item.consequencia == ResultadoEtapa.Consequencia.RETIRADA_DA_RESERVA
+            ),
+            None,
+        )
 
     # --- a montagem ---------------------------------------------------------------------------
 
@@ -142,13 +152,36 @@ class _Leitura:
             return "Inscrição cancelada por quem se inscreveu."
         if self.sem_efeito:
             return f"{explicacao.SEM_EFEITO}."
-        for chave in ("convocacao", "parou", "vaga", "fila"):
+        if frase := self._da_convocacao():
+            return frase
+        for chave in ("parou", "vaga", "fila"):
             if chave in self.onde:
                 return self.onde[chave]
         adiante = [frase for ordem, frase in sorted(self.esperas) if ordem > self.ultimo_fato]
         if adiante:
             return adiante[0]
         return self.onde.get("ordem") or "Inscrição enviada, sem resultado em nenhuma Etapa ainda."
+
+    def _da_convocacao(self):
+        """A convocação, se ela ainda é o fato mais adiantado; `""` quando não é.
+
+        **Um resultado posterior à resposta tira a vaga** (164, FR-7014, emendada): quem aceitou e
+        depois foi eliminado, ou saiu da reserva por que foi chamado, não está mais "com aceite". E
+        a chamada que terminou sem vaga não diz onde a pessoa está: ela pode esperar noutra fila.
+        """
+        ultima = self.ultima_convocacao
+        if ultima is None:
+            return ""
+        if self.eliminada_em is not None and self.eliminada_em > ultima["em"]:
+            return ""
+        saiu = self.saida_da_reserva
+        if saiu is not None and ultima["reservada"] and saiu.consolidado_em > ultima["em"]:
+            onde = self.onde.get("vaga") or self.onde.get("fila") or "Segue na ampla."
+            return f"Saiu da reserva depois da convocação por ela. {onde}"
+        if ultima["sem_vaga"]:
+            onde = self.onde.get("vaga") or self.onde.get("fila") or ""
+            return f"{ultima['frase']} {onde}".strip()
+        return ultima["frase"]
 
     def _do_envio(self):
         return {
@@ -214,6 +247,7 @@ class _Leitura:
             if resultado.motivo:
                 passo["textos"].append(f"Motivo: {resultado.motivo}")
             self.onde["parou"] = f"Eliminação na Etapa {nome}."
+            self.eliminada_em = resultado.consolidado_em
         elif resultado.consequencia == consequencias.RETIRADA_DA_RESERVA:
             passo.update(situacao=INFORMA, selo="Saiu da reserva")
             passo["textos"].append("Deixou de concorrer pela reserva, e segue na ampla.")
@@ -284,6 +318,7 @@ class _Leitura:
             "textos": [],
             "porque": None,
             "faixa": None,
+            "saiu": False,
             "url": _url("interface:ordenacao", self.edital, marco, lista),
             "posicao": None,
         }
@@ -311,12 +346,12 @@ class _Leitura:
             lido["textos"].append(self._por_que_nao_esta(ato, marco, lista, sorteia))
         elif posicao.posicao is None:
             # Sem consequência é quem espera resultado; definida a faixa, já não há o que esperar.
-            espera = not posicao.consequencia and not geracao_sobre_o_ato(ato)
+            espera = not posicao.consequencia and not self._faixa_em_vigor(marco, lista)
             lido.update(situacao=ESPERA if espera else PAROU)
             lido["textos"].append(f"Sem posição: {posicao.motivo}")
         else:
             lido["posicao"] = posicao.posicao
-            self._com_a_posicao(lido, marco, ato, posicao, sorteia)
+            self._com_a_posicao(lido, marco, lista, ato, posicao, sorteia)
         if not sorteia and self._desatualizada(marco, lista):
             lido["textos"].append(
                 "Esta classificação está desatualizada: algo mudou depois dela, e ela precisa ser "
@@ -335,7 +370,14 @@ class _Leitura:
         )
         return "Deixou de concorrer por esta lista." if saiu and lista is not None else ""
 
-    def _com_a_posicao(self, lido, marco, ato, posicao, sorteia):
+    def _faixa_em_vigor(self, marco, lista):
+        """A geração que ninguém sucedeu, ainda que tenha lido uma classificação anterior: ela
+        produz efeito até a sucessora."""
+        return geracao_vigente(
+            edital=self.edital, perfil_id=self.perfil_id, marco_id=marco["id"], lista_id=lista
+        )
+
+    def _com_a_posicao(self, lido, marco, lista, ato, posicao, sorteia):
         nota = (
             f", com {pontuacao(posicao.pontuacao_combinada)}"
             if posicao.pontuacao_combinada is not None
@@ -355,7 +397,7 @@ class _Leitura:
             lido["textos"].append(f"{posicao.posicao}º{nota}.")
             lido["porque"] = self._porque(ato)
         regra = faixa_do_corte.normalizar(marco.get("cutRule"))
-        geracao = geracao_sobre_o_ato(ato)
+        geracao = self._faixa_em_vigor(marco, lista)
         if regra and not geracao:
             lido.update(situacao=ESPERA)
             lido["textos"].append("Até onde vai a faixa ainda não foi definido.")
@@ -372,6 +414,15 @@ class _Leitura:
                 if ate
                 else "A faixa desta lista não alcançou ninguém."
             )
+            if geracao[0].ato_id != ato.id:
+                lido["textos"].append(
+                    "Esta faixa vale até ser refeita: ela leu a classificação anterior."
+                )
+            saida = self.saida_da_reserva
+            if dentro and lista is not None and saida is not None:
+                etapa = (self.etapas.get(str(saida.etapa_id)) or {}).get("name") or ""
+                lido.update(situacao=PAROU, faixa=None, saiu=True)
+                lido["textos"].append(f"Deixou de concorrer por esta lista na Etapa {etapa}.")
 
     def _porque(self, ato):
         """A mesma frase e a mesma conta da página do ato (228), sem a tabela dos empatados."""
@@ -430,7 +481,7 @@ class _Leitura:
             return ["Está na faixa das duas listas, e ocupa no máximo uma vaga."]
         if ampla["faixa"] is False and reserva["faixa"]:
             return [f"Fora da faixa da ampla, segue pela lista {reserva['rotulo']}."]
-        if ampla["faixa"] and reserva["faixa"] is False:
+        if ampla["faixa"] and (reserva["faixa"] is False or reserva["saiu"]):
             return ["Segue pela ampla concorrência."]
         return []
 
@@ -438,7 +489,7 @@ class _Leitura:
         """A vaga, por lista, pela apuração vigente — ou o que ainda falta para haver uma."""
         ocupa_pela_ampla, sem_apuracao, filas = False, [], []
         for (lista, _), lido in zip(self.listas, listas, strict=True):
-            if lido["posicao"] is None:
+            if lido["posicao"] is None or lido["saiu"]:
                 continue
             apuracao = apuracao_vigente(
                 edital=self.edital,
@@ -508,18 +559,31 @@ class _Leitura:
                     else ""
                 )
                 situacao, selo = ESPERA, "Em aberto"
-                self.onde["convocacao"] = f"Convocação em aberto pela lista {rotulo}{prazo}."
+                frase, em = (
+                    f"Convocação em aberto pela lista {rotulo}{prazo}.",
+                    convocacao.criado_em,
+                )
+                inclui = True
                 if prazo:
                     textos.append(f"Resposta até {_dia(convocacao.vencimento)}.")
             else:
                 inclui = desfecho.especie in nomes_da_convocacao.DESFECHOS_QUE_INCLUEM
-                situacao = SEGUE if inclui else PAROU
+                # A reclassificação move para o fim da fila, e não encerra (019, `D-008` dela).
+                adia = desfecho.especie == nomes_da_convocacao.RECLASSIFICACAO
+                situacao = SEGUE if inclui else INFORMA if adia else PAROU
                 selo = desfecho.get_especie_display()
                 textos.append(f"{selo} em {_dia(desfecho.registrado_em)}.")
-                self.onde["convocacao"] = (
+                frase, em = (
                     f"Convocação pela lista {rotulo}: {selo.lower()} em "
-                    f"{_dia(desfecho.registrado_em)}."
+                    f"{_dia(desfecho.registrado_em)}.",
+                    desfecho.registrado_em,
                 )
+            self.ultima_convocacao = {
+                "frase": frase,
+                "em": em,
+                "sem_vaga": not inclui,
+                "reservada": lista is not None,
+            }
             yield {
                 "nome": f"Convocação de {_dia(convocacao.criado_em)}",
                 "situacao": situacao,
@@ -536,12 +600,12 @@ def segue_por(edital, *, perfil_id, marco_id, lista_id, inscricoes, rotulos):
     """`{inscrição: rótulo}` de quem outra lista do mesmo marco já levou na faixa (FR-13207).
 
     A página do corte dizia "Fora da faixa" a quem seguia pela outra lista, e lia-se como o fim.
-    Quem saiu da reserva depois não segue mais por ela (164, FR-7013).
+    Quem saiu da reserva depois não segue mais por ela (164, FR-7013), e quem foi eliminado não
+    segue por nenhuma.
     """
-    saiu = ResultadoEtapa.vigentes.filter(
-        inscricao_id=OuterRef("inscricao_id"),
-        consequencia=ResultadoEtapa.Consequencia.RETIRADA_DA_RESERVA,
-    )
+    consequencias = ResultadoEtapa.Consequencia
+    da_pessoa = ResultadoEtapa.vigentes.filter(inscricao_id=OuterRef("inscricao_id"))
+    saiu = da_pessoa.filter(consequencia=consequencias.RETIRADA_DA_RESERVA)
     vigentes = Corte.objects.filter(edital=edital, perfil_id=perfil_id, marco_id=marco_id).filter(
         Q(raiz__isnull=True, sucessores__isnull=True)
         | Q(raiz__isnull=False, raiz__sucessores__isnull=True)
@@ -552,6 +616,7 @@ def segue_por(edital, *, perfil_id, marco_id, lista_id, inscricoes, rotulos):
             inscricao_id__in=inscricoes,
             consequencia=ItemDoCorte.Consequencia.PROGREDIU,
         )
+        .exclude(Exists(da_pessoa.filter(consequencia=consequencias.ELIMINADA)))
         .annotate(saiu=Exists(saiu))
         .values_list("inscricao_id", "corte__lista_id", "saiu")
     )

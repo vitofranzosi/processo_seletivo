@@ -54,6 +54,9 @@ INVENTARIO = {
     "classificacao/application/explicacao.py": (
         f"{TRATA_AS_TRES}: a retirada só explica a ausência na lista reservada"
     ),
+    "interface/percurso.py": (
+        f"{TRATA_AS_TRES}: a eliminação encerra o percurso, e a retirada, só a lista reservada"
+    ),
     "ocupacao/application/selectors.py": (
         f"{TRATA_AS_TRES}: `fora_das_vagas` — a eliminação em toda lista, a retirada na reserva"
     ),

@@ -17,6 +17,8 @@ from processo_seletivo.classificacao.application.emissao_do_corte import (
     assinatura_da_proposta as assinatura_do_corte,
 )
 from processo_seletivo.classificacao.application.emissao_do_corte import emitir_corte
+from processo_seletivo.convocacao.domain import nomes
+from processo_seletivo.convocacao.models import Convocacao
 from processo_seletivo.inscricoes.models import Inscricao
 from processo_seletivo.publicacoes.models_retificacao import VersaoConsolidada
 from processo_seletivo.resultados.models import ResultadoEtapa
@@ -26,8 +28,9 @@ from tests.fixtures.convocacao import (
     habilitar_na_etapa_governada,
     montar_cenario_da_convocacao,
 )
-from tests.fixtures.corte import MARCO
+from tests.fixtures.corte import ENTREVISTA, MARCO
 from tests.fixtures.divulgacao import emitir
+from tests.fixtures.documentos_da_convocacao import desfechar
 from tests.fixtures.edital import PROFILE_ID
 from tests.fixtures.recortes import (
     MODALIDADE_PCD,
@@ -302,3 +305,107 @@ def test_a_pagina_nao_mostra_cpf_nem_grava(presidencia, trio, gestor):  # noqa: 
     assert not [
         q["sql"] for q in consultas if re.match(r"(INSERT|UPDATE|DELETE)", q["sql"].strip())
     ]
+
+
+# --- a revisão de 27/12: o que veio depois --------------------------------------------------------
+
+
+def _resultado(inscricao, etapa, consequencia, motivo="Decisão da banca."):
+    """Um resultado consolidado agora, depois do que o cenário já praticou."""
+    versao = VersaoConsolidada.objects.filter(edital=inscricao.edital).latest("materialized_at")
+    return ResultadoEtapa.objects.create(
+        inscricao=inscricao,
+        edital=inscricao.edital,
+        versao=versao,
+        etapa_id=etapa,
+        origem=ResultadoEtapa.Origem.OCORRENCIA,
+        consequencia=consequencia,
+        motivo=motivo,
+        consolidado_em=timezone.now(),
+        consolidado_por="teste",
+    )
+
+
+def _primeira_etapa(edital):
+    return edital.versoes_consolidadas.latest("materialized_at").content["stages"][0]["id"]
+
+
+def test_a_eliminacao_depois_do_aceite_e_o_que_vale(
+    presidencia, gestor, api_client, manager_headers, process_payload
+):
+    """164, FR-7014, emendada: o resultado posterior tira a vaga de quem já tinha aceitado."""
+    edital, _, inscricoes = montar_cenario_da_convocacao(
+        gestor, api_client, manager_headers, process_payload
+    )
+    chamada = Convocacao.objects.get(id=convocar(edital, gestor, inscricoes[0])["id"])
+    desfechar(edital, gestor, chamada, nomes.ACEITE, "aceite-230")
+    assert "aceite em" in resumo(presidencia, edital, inscricoes[0])
+
+    _resultado(inscricoes[0], _primeira_etapa(edital), ResultadoEtapa.Consequencia.ELIMINADA)
+
+    assert resumo(presidencia, edital, inscricoes[0]).startswith("Eliminação na Etapa")
+
+
+def test_a_reclassificacao_nao_encerra_o_percurso(
+    presidencia, gestor, api_client, manager_headers, process_payload
+):
+    """Quem foi para o fim da fila continua nela, e a página diz as duas coisas."""
+    edital, _, inscricoes = montar_cenario_da_convocacao(
+        gestor, api_client, manager_headers, process_payload
+    )
+    chamada = Convocacao.objects.get(id=convocar(edital, gestor, inscricoes[0])["id"])
+    desfechar(edital, gestor, chamada, nomes.RECLASSIFICACAO, "reclassifica-230")
+
+    lido = abrir(presidencia, edital, inscricoes[0]).context["percurso"]
+
+    assert "reclassificação em" in lido["resumo"]
+    assert "Espera na fila, pela lista Ampla concorrência." in lido["resumo"]
+    assert lido["passos"][-1]["situacao"] == "informa"
+
+
+def test_quem_saiu_da_reserva_nao_segue_mais_por_ela(presidencia, com_cotas):
+    """164, FR-7013: a 605 estava só na faixa de PPI, e a banca a tirou da reserva."""
+    edital, inscricoes, _ = com_cotas
+    assert "segue pela lista Pretos" in passo(
+        presidencia, edital, inscricoes[4], "Classificação por títulos"
+    )
+
+    _resultado(
+        inscricoes[4], _primeira_etapa(edital), ResultadoEtapa.Consequencia.RETIRADA_DA_RESERVA
+    )
+
+    ordem = passo(presidencia, edital, inscricoes[4], "Classificação por títulos")
+    assert "Não segue" in ordem and "segue pela lista" not in ordem
+    assert "Deixou de concorrer por esta lista na Etapa" in ordem
+    # A 602 estava nas duas: continua pela ampla.
+    _resultado(
+        inscricoes[1], _primeira_etapa(edital), ResultadoEtapa.Consequencia.RETIRADA_DA_RESERVA
+    )
+    assert "Segue pela ampla concorrência." in passo(
+        presidencia, edital, inscricoes[1], "Classificação por títulos"
+    )
+
+
+def test_o_corte_nao_diz_que_segue_quem_foi_eliminado(presidencia, com_cotas):
+    edital, inscricoes, _ = com_cotas
+    _resultado(inscricoes[4], ENTREVISTA, ResultadoEtapa.Consequencia.ELIMINADA)
+
+    corpo = presidencia.get(reverse("interface:corte", args=[edital.id, MARCO])).content.decode()
+
+    linha = next(t for t in re.findall(r"<tr>.*?</tr>", corpo, re.S) if "Candidata 605" in t)
+    assert "segue pela lista" not in texto(linha)
+
+
+def test_a_faixa_em_vigor_vale_ate_ser_refeita(presidencia, com_cotas, gestor):
+    """A lista foi classificada de novo, e a faixa que está em vigor leu a ordem anterior."""
+    edital, inscricoes, _ = com_cotas
+    versao = VersaoConsolidada.objects.filter(edital=edital).latest("materialized_at")
+    superado = ResultadoEtapa.vigentes.get(inscricao=inscricoes[3], pontuacao="80.0000")
+    deferir_corrigindo(superado, versao=versao, pontuacao="82.0000", consequencia="HABILITADA")
+    emitir_recorte(edital, gestor, chave="ordem-230-de-novo", motivo="Recurso deferido.")
+
+    ordem = passo(presidencia, edital, inscricoes[0], "Classificação por títulos")
+
+    assert "Dentro da faixa, que vai até o 2º lugar." in ordem
+    assert "Esta faixa vale até ser refeita: ela leu a classificação anterior." in ordem
+    assert "ainda não foi definido" not in ordem

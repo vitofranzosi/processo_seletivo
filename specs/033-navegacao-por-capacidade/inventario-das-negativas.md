@@ -274,6 +274,7 @@ O que mudou desde então, e por quê:
 | **+2 funções** | a `112` acrescentou a porta do não publicado, em módulo próprio (`interface/porta_do_nao_publicado.py`), na varredura: 404 a quem não sabe que o Edital, a Retificação ou o Processo existe. É a única classe de autorização que responde 404 por decisão escrita, ao lado das sete de 18/09 |
 | **+2 funções** | a `197` acrescentou a tela própria de instrução do recurso, em módulo de view próprio (`interface/instrucao_do_recurso.py`), na varredura: a porta do recurso e a da lista do Edital. Nas duas, 404 só para o inexistente ou de outra unidade, e a falta de base é a recusa explicada (403). A rota do envio mudou de módulo e de porta, e não de endereço |
 | **+1 função** | a `229` tirou de `emitir_ordenacao` a conferência, que agora é `_conferir_a_ordenacao` e também a abre quando a recusa volta a ela. É a mesma propagação do 404 do domínio, sob a mesma porta (linhas do `emitir_ordenacao` acima) |
+| **+1 função** | a `230` acrescentou `percurso_da_inscricao`, o percurso de uma pessoa: objeto inexistente — rascunho, inscrição de outro Edital ou que não existe, dentro de Edital já autorizado. A falta de base é a recusa explicada da porta da classificação |
 
 **A linha da `031` é o detector funcionando, e na primeira oportunidade real.** Ela não veio desta
 feature: entrou pela `main`, no merge, e a `T038` reprovou a suíte pedindo que fosse classificada.

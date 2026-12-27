@@ -47,6 +47,9 @@ Na página do corte e na conferência dele, ao lado de "Fora da faixa" aparece a
 - **EC-5** Quem parou não "espera" as listas seguintes: não terá posição nelas.
 - **EC-6** Inscrição cancelada ou sem efeito pela análise de CPF: é o que a frase do alto diz.
 - **EC-7** Empate na última vaga: a página diz que não dá para afirmar quem a ocupa.
+- **EC-9** Resultado posterior à convocação, que elimina ou tira da reserva: é ele que a frase do alto diz, e não o aceite.
+- **EC-10** Convocação que terminou sem vaga, como a reclassificação: a página diz também a fila em que a pessoa espera.
+- **EC-11** Lista reclassificada com a faixa ainda não refeita: a faixa em vigor vale, e a página diz que ela leu a ordem anterior.
 - **EC-8** Rascunho, e inscrição de outro Edital: não existem para esta página.
 
 ## Requirements
