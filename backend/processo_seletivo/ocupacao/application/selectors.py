@@ -12,6 +12,7 @@ from processo_seletivo.classificacao.application.corte import (
     admite_continuacao,
     geracao_vigente,
     linha_do_quadro,
+    regra_do_marco,
 )
 from processo_seletivo.classificacao.application.selectors import ato_vigente, estado_do_marco
 from processo_seletivo.classificacao.models import ItemDoCorte
@@ -524,6 +525,43 @@ def progrediram_em_ordem(*, edital, perfil_id, marco_id, lista_id=None):
     return ordenadas, corte, empates
 
 
+def alem_da_faixa(*, edital, perfil_id, marco_id, lista_id=None, at=None):
+    """Quem a faixa seguinte ainda pode trazer neste recorte, na ordem. Vazia quando não há.
+
+    **A mesma pergunta da continuação** (`previa_da_continuacao`): só onde o Edital a admite, sobre
+    a ordem que a geração leu, e depois da última posição que ela alcançou. Responder outra coisa
+    faria alguém esperar por quem faixa nenhuma traz.
+
+    Fica de fora quem viria sem poder ser chamado: o eliminado na Etapa que o corte governa e o
+    retirado da reserva (164).
+    """
+    geracao = geracao_vigente(
+        edital=edital, perfil_id=perfil_id, marco_id=marco_id, lista_id=lista_id
+    )
+    if not geracao:
+        return []
+    corte = geracao[-1]
+    conteudo = effective_version(edital_id=edital.id, at=at).content
+    if not admite_continuacao(regra_do_marco(conteudo, perfil_id=perfil_id, marco_id=marco_id)):
+        return []
+    ato = ato_vigente(edital=edital, marco_id=marco_id, lista_id=lista_id)
+    if ato is None or corte.ato_id != ato.id:
+        return []
+    ultima = max((faixa.ultima_posicao or 0 for faixa in geracao), default=0)
+    fora = set(retiradas_da_reserva(edital=edital, corte=corte, conteudo=conteudo))
+    if corte.etapa_governada_id is not None:
+        fora |= set(
+            ResultadoEtapa.vigentes.filter(
+                edital=edital,
+                etapa_id=corte.etapa_governada_id,
+                consequencia=ResultadoEtapa.Consequencia.ELIMINADA,
+            ).values_list("inscricao_id", flat=True)
+        )
+    posicoes = [p for p in ato.posicoes.all() if p.posicao is not None and p.posicao > ultima]
+    posicoes.sort(key=lambda p: p.posicao)
+    return [p.inscricao_id for p in posicoes if p.inscricao_id not in fora]
+
+
 def dentro_da_faixa(*, edital, perfil_id, marco_id, lista_id=None):
     """O **conjunto** de quem progrediu, para quem não precisa da ordem.
 
@@ -904,6 +942,7 @@ def _efeito_posterior(apuracao):
 __all__ = [
     "acrescimos_do_recorte",
     "acrescimos_lidos_por",
+    "alem_da_faixa",
     "apuracao_vigente",
     "com_o_restante",
     "recortes_do_marco",

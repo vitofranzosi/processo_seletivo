@@ -17,7 +17,7 @@ from processo_seletivo.publicacoes.domain.vocabulario_da_regra import (
     FORMA_POR_MENSAGEM_INDIVIDUAL,
 )
 from processo_seletivo.resultados.models import ResultadoEtapa
-from tests.fixtures.corte import ENTREVISTA, MARCO
+from tests.fixtures.corte import ENTREVISTA, MARCO, regra
 from tests.fixtures.edital import PROFILE_ID
 from tests.fixtures.ocupacao import montar_cenario_da_ocupacao
 
@@ -74,6 +74,25 @@ def montar_cenario_da_convocacao(
     )
     apurar(edital, gestor, chave=f"{prefixo}-apurar")
     return edital, pontuada, inscricoes
+
+
+def montar_o_69(gestor, api_client, manager_headers, process_payload, *, prefixo="r69"):
+    """O 69/2026 em miniatura: três na ordem, faixa de um **sem suplente**, e continuação admitida.
+
+    O corte não governa Etapa: quem progride na faixa é chamável, sem Resultado posterior.
+    """
+    edital, _, _ = montar_cenario_da_ocupacao(
+        gestor,
+        api_client,
+        manager_headers,
+        process_payload,
+        prefixo=prefixo,
+        geral=1,
+        cut=regra(targetCount=1, governedStage="NONE", continuation="ALLOWED"),
+        forma=FORMA_POR_MENSAGEM_INDIVIDUAL,
+    )
+    apurar(edital, gestor, chave=f"{prefixo}-apura")
+    return edital
 
 
 def indeferir_na_etapa_governada(edital, inscricoes):

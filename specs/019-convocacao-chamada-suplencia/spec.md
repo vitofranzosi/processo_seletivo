@@ -671,6 +671,14 @@ comunicação é o candidato. A forma é a que o Edital declarar, e o prazo corr
   NOT ser chamável antes do esgotamento. A reclassificação é ato próprio desta feature, e MUST NOT
   afirmar que a pessoa deixou de estar habilitada (`D-008`).
 
+  *Emendado em 26/12/2026: onde o Edital admite continuação além da faixa, o esgotamento é o da
+  ordem, e não o da faixa. Enquanto a faixa seguinte ainda puder trazer alguém chamável, o
+  reclassificado MUST NOT ser oferecido nem chamado, e o sistema MUST indicar o pedido da faixa
+  seguinte. Sem continuação admitida, o fim da faixa continua sendo o esgotamento. Vale também para
+  quem foi reabilitado por recurso (FR-292b): reclassificado, já teve a vez devolvida, e vai para o
+  fim como os demais. Sem suplente declarado no corte, a fila acabava com classificados à espera, e
+  o reclassificado era chamado antes deles.*
+
 **A regularização**
 
 - **FR-284**: O sistema MUST permitir convocar para regularização, na ordem de classificação, quem

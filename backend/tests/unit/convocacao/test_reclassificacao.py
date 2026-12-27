@@ -87,7 +87,7 @@ class TestARecusaAntesDoEsgotamento:
     compareceu passaria à frente de quem estava esperando, e ela viraria vantagem.
     """
 
-    def recusar(self, *, inscricao, fila_atual, reclassificados, noutra_lista=()):
+    def recusar(self, *, inscricao, fila_atual, reclassificados, noutra_lista=(), alem_da_faixa=()):
         from processo_seletivo.convocacao.application.convocar import (
             _recusar_reclassificado_antes_do_esgotamento,
         )
@@ -97,6 +97,7 @@ class TestARecusaAntesDoEsgotamento:
                 "fila": fila_atual,
                 "reclassificados": reclassificados,
                 "noutraLista": dict.fromkeys(noutra_lista),
+                "alemDaFaixa": list(alem_da_faixa),
             },
             inscricao=inscricao,
         )
@@ -118,6 +119,22 @@ class TestARecusaAntesDoEsgotamento:
         self.recusar(
             inscricao="p1", fila_atual=["p2", "p1"], reclassificados={"p1"}, noutra_lista={"p2"}
         )
+
+    def test_quem_a_faixa_seguinte_ainda_traz_vem_antes(self):
+        """Nem com a precedência declarada: resta na fila só quem outra lista já chamou."""
+        from processo_seletivo.shared.api.problems import DomainError
+
+        with pytest.raises(DomainError) as erro:
+            self.recusar(
+                inscricao="p1",
+                fila_atual=["p2"],
+                reclassificados={"p1"},
+                noutra_lista={"p2"},
+                alem_da_faixa=["p5", "p6"],
+            )
+
+        assert erro.value.code == nomes.RECLASSIFICADO_ANTES_DO_ESGOTAMENTO
+        assert "faixa seguinte" in erro.value.detail
 
     def test_quem_nao_foi_reclassificado_nao_passa_por_esta_recusa(self):
         self.recusar(inscricao="p2", fila_atual=["p2", "p3", "p1"], reclassificados={"p1"})

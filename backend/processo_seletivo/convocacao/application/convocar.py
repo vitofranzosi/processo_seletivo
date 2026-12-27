@@ -825,10 +825,20 @@ def _recusar_reclassificado_antes_do_esgotamento(contexto, *, inscricao):
 
     Quem outra lista do curso já chamou não conta como "ainda chamável" (223, FR-12507): esperar por
     quem não pode ser chamado prenderia a vaga. A precedência declarada continua sendo exigida.
+
+    **Quem a faixa seguinte ainda pode trazer também vem antes** (`FR-283`, emendada).
     """
     reclassificados = {chave_da_inscricao(i) for i in contexto["reclassificados"]}
     if chave_da_inscricao(inscricao) not in reclassificados:
         return
+    if contexto["alemDaFaixa"]:
+        raise DomainError(
+            nomes.RECLASSIFICADO_ANTES_DO_ESGOTAMENTO,
+            f"Há {len(contexto['alemDaFaixa'])} Inscrição(ões) classificada(s) além da faixa que o "
+            "corte alcançou: quem foi reclassificado volta a ser chamável depois delas. Peça a "
+            "faixa seguinte, na ocupação.",
+            409,
+        )
     fora_da_espera = reclassificados | set(contexto["noutraLista"])
     ainda_chamaveis = [i for i in contexto["fila"] if chave_da_inscricao(i) not in fora_da_espera]
     if ainda_chamaveis:
