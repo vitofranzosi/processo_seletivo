@@ -1,6 +1,7 @@
-{% extends "interface/base.html" %}{% load interface_extras %}
+{% extends "interface/base.html" %}{% load interface_extras estaticos %}
 {% block titulo %}Conferir — {{ nome }}{% endblock %}
 {% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} {% include "interface/_ate_o_edital_na_trilha.html" %} <a href="{% url 'interface:marco' edital.id marco.id %}">{{ marco.name }}</a> › <span aria-current="page">Conferir</span></nav>{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/grupos/porque-da-ordem.css' %}">{% endblock %}
 {% block conteudo %}
 <h1>Confira antes de confirmar</h1>
 <p class="sub">{{ nome }} — {{ marco.name }}, {{ perfil.name }}, Edital {{ edital.number }}/{{ edital.year }}</p>
@@ -21,10 +22,16 @@ está feito, e o que o domínio impede agora. Esta tela não grava nada.
   mudou desde esta leitura —, os outros são praticados assim mesmo, e a tela seguinte diz qual foi
   e por quê.</p>
 
+{% include "interface/_alertas_da_ordem.html" with alertas=alertas_das_listas %}
+
 <section aria-labelledby="praticar-titulo" class="consequencias{% if a_praticar %} irreversivel{% endif %}">
   <h2 id="praticar-titulo">Serão praticados ({{ a_praticar|length }})</h2>
   {% if a_praticar %}
-  <ul>{% for item in a_praticar %}<li><strong>{{ item.rotulo }}</strong> — {{ item.resumo }}</li>{% endfor %}</ul>
+  <ul>{% for item in a_praticar %}<li><strong>{{ item.rotulo }}</strong> — {{ item.resumo }}{% if item.faixa.especie == "prevista" %}; {{ item.faixa.na_faixa|length|contagem:"pessoa,pessoas" }} na faixa prevista{% endif %}</li>{% endfor %}</ul>
+  {% if em_duas_faixas %}
+  {% comment %} As faixas somam mais lugares do que pessoas, e a soma se lia como vagas preenchidas (228, FR-13032). {% endcomment %}
+  <p>A <dfn>faixa</dfn> é o trecho da ordem que poderá seguir adiante, e estar nela não é ter vaga. São <strong>{{ em_duas_faixas.pessoas|contagem:"pessoa diferente,pessoas diferentes" }}</strong> nas faixas previstas, e {{ em_duas_faixas.repetidas|contagem:"aparece,aparecem" }} em mais de uma: quem concorre pela reserva está também na ampla, e ocupa no máximo uma vaga.</p>
+  {% endif %}
   {% else %}
   <p>Não há recorte a praticar neste marco.</p>
   {% endif %}

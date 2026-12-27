@@ -1,0 +1,9 @@
+{% comment %}
+**Antes de classificar, olhe** (228, FR-13020 a FR-13023). Só existe quando há o que olhar, e não pede
+confirmação: orienta a leitura, e o botão continua onde estava.
+{% endcomment %}{% if alertas %}
+<section class="aviso olhe-antes" aria-labelledby="{{ id_dos_alertas|default:"olhe-antes" }}">
+  <h2 id="{{ id_dos_alertas|default:"olhe-antes" }}">Antes de classificar, olhe</h2>
+  <ul>{% for alerta in alertas %}<li>{% if alerta.lista %}{{ alerta.lista }}: {% endif %}<strong>{{ alerta.forte }}</strong>{{ alerta.texto }}{% if alerta.url %} <a href="{{ alerta.url }}">{{ alerta.rotulo }}</a>{% endif %}</li>{% endfor %}</ul>
+</section>
+{% endif %}

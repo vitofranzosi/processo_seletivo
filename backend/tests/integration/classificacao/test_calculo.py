@@ -598,7 +598,9 @@ def test_consulta_nomeia_o_criterio_e_os_valores_que_separaram_vizinhas(
         reverse("interface:ato-de-ordenacao", args=[edital.id, MARCO, ato.id])
     ).content.decode()
 
-    assert corpo.count("Critério que separou") == 2
+    # A marca gravada é a do **último** critério do grupo, e a página o diz (228): o critério entre
+    # duas vizinhas, que a FR-050 pede, sai da explicação, no alto da página.
+    assert corpo.count("Último critério que separou alguém do grupo") == 2
     assert "MAIOR_VALOR_DE_FATO" in corpo
     assert "valor 42" in corpo
     assert "valor 0" in corpo

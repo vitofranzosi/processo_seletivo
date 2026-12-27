@@ -6,7 +6,7 @@ ampla concorrência: quem sobe a trilha de uma conferência de PPI cai noutro re
 abre é legítima — o que torna o desvio silencioso.
 {% endcomment %}
 {% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} {% include "interface/_ate_o_edital_na_trilha.html" %} <a href="{{ url_do_recorte }}">{{ marco.name }}</a> › <span aria-current="page">Conferir</span></nav>{% endblock %}
-{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/grupos/conducao-do-recorte.css' %}">{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/grupos/conducao-do-recorte.css' %}"><link rel="stylesheet" href="{% estatico 'interface/grupos/porque-da-ordem.css' %}">{% endblock %}
 {% block conteudo %}
 <h1>Confira antes de classificar a lista</h1>
 <p class="meta">no GPS: {% termo_do_ato "ordem" %}</p>
@@ -64,9 +64,13 @@ precisa ler isso aqui. A emissão continua possível: recusá-la é decisão de 
     {{ conferencia.sem_resultado|plural:"fica,ficam" }} sem posição por isso.</p>
   {% endif %}
   <ul>{% for nome, quantas in conferencia.por_etapa %}<li>{{ nome }}: {{ quantas }} sem resultado</li>{% endfor %}</ul>
+  {% comment %} Pelo nome, e não só por protocolo e contagem (228, FR-13030). {% endcomment %}
+  {% for alerta in alertas_da_ordem %}{% if alerta.especie == "sem_resultado" %}<p><strong>Quem falta na Etapa {{ alerta.etapa }}:</strong> {{ alerta.quem }}.</p>{% endif %}{% endfor %}
   <p>Quando os resultados forem consolidados, esta ordem ficará obsoleta, e sucedê-la exigirá motivo.</p>
 </section>
 {% endif %}
+
+{% include "interface/_alertas_da_ordem.html" with alertas=outros_alertas %}
 
 {% comment %}
 **O recorte entra no bloco, e as contagens viram números** (polimento de 11/11). O recorte era um
@@ -89,6 +93,11 @@ Os grupos sem posição continuam inteiros, com os protocolos: são o que a pess
         <li><strong>{{ sem_posicao|length }}</strong>sem posição</li>
       </ul>
       {% if sem_posicao %}<ul>{% for grupo in conferencia.grupos %}<li><strong>{{ grupo.protocolos|length }}</strong> — {% if grupo.consequencia %}{{ grupo.consequencia|lower }}: {% endif %}{{ grupo.motivo|default:"sem motivo registrado" }} <span class="protocolos">({{ grupo.protocolos|join:", " }})</span></li>{% endfor %}</ul>{% endif %}</dd>
+    {% if ultimo_da_faixa %}
+    {% comment %} A faixa prevista não é gravada aqui, e a linha diz isso (228, FR-13030, FR-13012). {% endcomment %}
+    <dt>Último na faixa prevista</dt>
+    <dd>{{ ultimo_da_faixa.nome }}, {{ ultimo_da_faixa.posicao }}º{% if ultimo_da_faixa.pontuacao is not None %}, com {{ ultimo_da_faixa.pontuacao|pontuacao }}{% endif %}. A <dfn>faixa</dfn> é o trecho da ordem que poderá seguir adiante: ela se define em outro ato, e estar nela não é ter vaga.</dd>
+    {% endif %}
     <dt>Este ato</dt>
     {% comment %}
     **"deste recorte", e não "deste marco"** (034, FR-490). O vigente passou a ser lido por recorte:

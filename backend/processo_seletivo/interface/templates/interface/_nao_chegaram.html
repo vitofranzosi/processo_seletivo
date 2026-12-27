@@ -1,0 +1,14 @@
+{% load interface_extras %}{% comment %}
+**Quem se inscreveu e não chegou à classificação** (228, FR-13050, FR-13051). Não está em posição nem
+entre os considerados, e a página não dizia que a pessoa existia. Recolhido: a pergunta é por um nome,
+e na maioria das conferências não se faz.
+{% endcomment %}{% if nao_chegaram %}
+<section aria-labelledby="titulo-nao-chegaram">
+  <h2 id="titulo-nao-chegaram">Quem não chegou a esta classificação</h2>
+  {% if ato %}<p class="nota">O ato guarda só quem ele considerou. Os motivos abaixo vêm dos registros até a data dele.</p>{% endif %}
+  {% for motivo, pessoas in nao_chegaram %}
+  <details class="nao-chegaram"><summary>{{ motivo }}: {{ pessoas|length|contagem:"pessoa,pessoas" }}</summary>
+    <ul>{% for pessoa in pessoas %}<li>{{ pessoa.nome }} <span class="protocolos">{{ pessoa.protocolo }}</span></li>{% endfor %}</ul></details>
+  {% endfor %}
+</section>
+{% endif %}
