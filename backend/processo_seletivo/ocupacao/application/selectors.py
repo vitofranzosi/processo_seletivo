@@ -664,14 +664,22 @@ def fora_das_vagas(*, edital, corte, noutra_etapa=False):
     **Um dono só**, pela razão de `habilitadas_pelo_corte`: a apuração, a situação da vaga, o
     acréscimo e a fila perguntam todos por ela.
     """
+    por_etapa = fora_das_vagas_por_etapa(edital=edital, corte=corte)
+    if noutra_etapa and corte is not None:
+        por_etapa.pop(corte.etapa_governada_id, None)
+    return set().union(*por_etapa.values())
+
+
+def fora_das_vagas_por_etapa(*, edital, corte):
+    """`{etapa: {inscrição}}` do mesmo conjunto: o prazo de recurso é o da Etapa que a tirou."""
     if corte is None:
-        return set()
-    resultados = ResultadoEtapa.vigentes.filter(
+        return {}
+    por_etapa = {}
+    for etapa, inscricao in ResultadoEtapa.vigentes.filter(
         _saida_da_lista(corte.lista_id), edital=edital, inscricao__profile_id=corte.perfil_id
-    )
-    if noutra_etapa and corte.etapa_governada_id is not None:
-        resultados = resultados.exclude(etapa_id=corte.etapa_governada_id)
-    return set(resultados.values_list("inscricao_id", flat=True))
+    ).values_list("etapa_id", "inscricao_id"):
+        por_etapa.setdefault(etapa, set()).add(inscricao)
+    return por_etapa
 
 
 def _quantidade(linha):
@@ -1007,6 +1015,7 @@ __all__ = [
     "progrediram_em_ordem",
     "habilitadas_na_etapa",
     "fora_das_vagas",
+    "fora_das_vagas_por_etapa",
     "habilitadas_pelo_corte",
     "historico_do_recorte",
     "movimentos_lidos_por",

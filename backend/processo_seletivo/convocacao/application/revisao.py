@@ -185,6 +185,8 @@ def a_vaga(desfecho, *, at=None):
             apuracao__marco_id=convocacao.marco_id,
             origem_lista_id=convocacao.lista_id,
             registrado_em__gte=desfecho.registrado_em,
+            # A destinação desfeita devolveu a vaga à lista (155).
+            desfazimentos__isnull=True,
         ).aggregate(total=Sum("quantidade"))["total"]
     return Vaga(
         pessoas=len(ocupando | {chave(i) for i in contexto["emAberto"]} | reaberta),

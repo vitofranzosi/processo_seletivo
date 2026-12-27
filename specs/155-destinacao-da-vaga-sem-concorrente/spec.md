@@ -43,7 +43,7 @@ código."*
 
 ## A segunda entrega
 
-*(26/12/2026, pela força-tarefa da `225`.)* A partir do código preservado, reescrito sobre a `main` de
+*(26/12/2026, pela força-tarefa da `225`, que a retirou da entrega dela; concluída em 27/12/2026.)* A partir do código preservado, reescrito sobre a `main` de
 dezembro. A redação de *Esta entrega*, abaixo, fica como registro da primeira.
 
 **Entra:**
@@ -66,10 +66,18 @@ dezembro. A redação de *Esta entrega*, abaixo, fica como registro da primeira.
   destinação; se ela não se desfaz mais, a recusa diz por quê, e a decisão é administrativa;
 - a lista de sorteio cujos inscritos foram todos eliminados até a Etapa de habilitação é lista sem quem
   concorra, e a eliminação ainda não publicada, ou com o prazo de recurso correndo, impede o ato;
-- o quadro retificado sobre vaga já destinada é avisado na Retificação, que continua livre. Enquanto uma cota
-  tiver mais ocupantes do que vagas, nenhuma apuração do marco é emitida, e a recusa manda desfazer a
-  destinação ou corrigir o quadro;
+- o quadro retificado sobre vaga já destinada é avisado na Retificação, que continua livre. Enquanto o quadro
+  menor não comportar quem ocupa a cota e mais a vaga que ela cedeu, nenhuma apuração do marco é emitida, e a
+  recusa manda desfazer a destinação ou corrigir o quadro;
 - o texto das declarações anteriores a esta entrega não vai a público: só o fato.
+
+**Corrigido em 27/12/2026:**
+- quem volta à cota sem vaga para ele — por recurso deferido, ou por deixar a ampla — para só a apuração
+  daquela cota, com frase própria. A trava acima parava o marco inteiro por isso, e um indeferimento comum na
+  ampla deixava todas as listas sem apuração;
+- o prazo e os recursos perguntados são os de **cada** Etapa que tirou alguém da lista, e não só os da que o
+  corte governa: a banca pode verificar depois da classificação (a FR-7027 da `164`, emendada);
+- enquanto alguém da lista espera a verificação dela, a vaga não se destina (a FR-12768 da `225`).
 
 **Não entra, e por quê:**
 - **a condição do saldo** (FR-6305) e **a passagem entre cotas** (FR-6317 a FR-6319, UX-603): dependem do

@@ -44,6 +44,9 @@ destinar_vaga(*, actor, processo_id, edital_id, perfil_id, marco_id, lista_id, a
 | `sem_saldo_a_destinar` | não há saldo, inclusive porque um movimento antigo já cedeu |
 | `leitura_do_recorte_mudou` | a assinatura da prévia não confere |
 
+Depois da destinação, `emitir_apuracao` recusa com `cedidas_alem_das_vagas`, em todas as listas do marco,
+quando o quadro encolheu; e com `volta_sem_vaga_na_cota`, só na própria cota, quando alguém voltou a ela.
+
 ### `desfazer_destinacao` *(próxima entrega)*
 
 - **Aceita**: um movimento de reversão sem desfazimento.

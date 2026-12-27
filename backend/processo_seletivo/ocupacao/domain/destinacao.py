@@ -43,6 +43,7 @@ RECURSO_PENDENTE = "recurso_pendente"
 ELIMINACAO_NAO_PUBLICADA = "eliminacao_nao_publicada"
 PRAZO_DA_ELIMINACAO_ABERTO = "prazo_da_eliminacao_aberto"
 RECURSO_DA_ELIMINACAO_PENDENTE = "recurso_da_eliminacao_pendente"
+VERIFICACAO_PENDENTE = "verificacao_pendente"
 CHAMADA_EM_CURSO = "chamada_em_curso"
 
 # A situação do prazo de quem foi chamado para a vaga, e como a frase a diz (216, FR-12154).
@@ -160,6 +161,7 @@ def impedimentos(fatos):
       ordem da reserva na Etapa que o corte governa — só pesam quando há eliminado nela;
     - `eliminacao_nao_publicada`: na lista de sorteio que a habilitação esvaziou, se nenhuma
       publicação abriu ainda o prazo contra a eliminação;
+    - `esperam_a_verificacao`: quantas pessoas da reserva a verificação dela ainda retém;
     - `chamadas_em_curso`: as pessoas da reserva chamadas para a vaga e ainda sem desfecho, como
       `[{"rotulo", "ate", "prazo"}]`, com `prazo` em `CORRENDO`, `VENCIDO` ou `NAO_COMUNICADA`;
     - `ocupam_a_ampla_sem_confirmacao`: quantas pessoas da reserva ocupam a ampla sem a ocupação
@@ -220,6 +222,17 @@ def impedimentos(fatos):
                 RECURSO_DA_ELIMINACAO_PENDENTE,
                 f"{_contagem(fatos['recursos_da_eliminacao'], 'recurso', 'recursos')} contra a "
                 "eliminação de alguém desta lista ainda sem decisão",
+                None,
+            )
+        )
+    if fatos.get("esperam_a_verificacao"):
+        quantas = fatos["esperam_a_verificacao"]
+        achados.append(
+            Impedimento(
+                VERIFICACAO_PENDENTE,
+                f"{_contagem(quantas, 'inscrição', 'inscrições')} desta lista ainda "
+                + ("espera" if quantas == 1 else "esperam")
+                + " a verificação",
                 None,
             )
         )

@@ -283,7 +283,9 @@ def test_com_o_quadro_menor_que_quem_ocupa_nada_se_apura_no_marco(
     from tests.fixtures.ocupacao_sorteada import LINHA_GERAL, LINHA_PPI
     from tests.fixtures.publicacao import retify
 
-    certame, _ = com_o_primeiro_eliminado("duas-quadro", reversao=nomes.REVERSAO_POR_ESGOTAMENTO)
+    certame, _ = com_o_primeiro_eliminado(
+        "duas-quadro", reversao=nomes.REVERSAO_POR_ESGOTAMENTO, pcd=1
+    )
     destinar(certame, gestor, LISTA_PPI, DEFINITIVO)
     quadro = f"/profiles/id={PROFILE_ID}/vacancyTable"
     retify(
@@ -300,7 +302,7 @@ def test_com_o_quadro_menor_que_quem_ocupa_nada_se_apura_no_marco(
         suffix="duasquadro",
     )
 
-    for lista in (None, LISTA_PPI):
+    for lista in (None, LISTA_PPI, LISTA_PCD):
         with pytest.raises(DomainError) as erro:
             apurar(certame, gestor, lista_id=lista, chave=f"duas-q-{lista}", motivo="Quadro")
         assert erro.value.code == nomes.CEDIDAS_ALEM_DAS_VAGAS

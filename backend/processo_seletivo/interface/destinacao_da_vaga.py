@@ -43,14 +43,13 @@ class Composicao:
         perfil_id,
         marco_id,
         lista_id,
-        etapa_governada_id=None,
-        eliminados=(),
+        eliminados=None,
         at=None,
     ):
         momento = at or self.at
         marco = self._marco(edital, perfil_id, marco_id, momento)
         lista = self._lista(edital, perfil_id, marco_id, lista_id, momento)
-        contra = {etapa_governada_id: eliminados} if eliminados and etapa_governada_id else {}
+        contra = eliminados or {}
         esvaziada = False
         if not contra and lista_id is not None and lista["natureza"] is None:
             # A lista de sorteio esvaziada antes da relação: o prazo é o da Etapa que a esvaziou.
@@ -241,7 +240,7 @@ class Composicao:
             }
         return self._do_sorteio[chave]
 
-    # --- o que é da eliminação na Etapa que o corte governa ------------------------------------
+    # --- o que é da eliminação, na Etapa que tirou a pessoa ------------------------------------
 
     def _eliminacao(self, edital, perfil_id, eliminados_por_etapa, at):
         """O prazo e os recursos contra a eliminação de quem está na ordem da reserva (FR-6306).

@@ -165,6 +165,8 @@ DESTINACAO_COM_DECLARACAO_DEPENDENTE = "destinacao_com_declaracao_dependente"
 NAO_PREENCHIDAS_ALEM_DAS_VAGAS = "nao_preenchidas_alem_das_vagas"
 # A lista cedeu à ampla mais do que o quadro retificado lhe deixa.
 CEDIDAS_ALEM_DAS_VAGAS = "cedidas_alem_das_vagas"
+# Alguém voltou à lista depois de a vaga dela ir à ampla: só a apuração desta lista espera.
+VOLTA_SEM_VAGA_NA_COTA = "volta_sem_vaga_na_cota"
 
 # A reversão que cederia a vaga reservada com gente da faixa à espera da verificação (FR-12768).
 CESSAO_ANTES_DA_VERIFICACAO = "cessao_antes_da_verificacao"

@@ -263,7 +263,12 @@ def _apurar(*, actor, edital, perfil, marco, lista, motivo, now, movimento_admit
     # Todo movimento do marco alcança a ampla: um dos dois é a lista inteira deles.
     do_marco = movimentos_da_ampla if lista is not None else movimentos
     destinacao.recusar_cota_alem_das_vagas(
-        edital=edital, perfil_id=perfil, marco_id=marco, versao=versao, movimentos=do_marco
+        edital=edital,
+        perfil_id=perfil,
+        marco_id=marco,
+        lista_id=lista,
+        versao=versao,
+        movimentos=do_marco,
     )
     cedidas_pelo_ato = destinacao.cedidas_pelo_ato(do_marco).get(lista, 0) if lista else 0
     try:

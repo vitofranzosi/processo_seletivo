@@ -41,3 +41,7 @@ tabelas), `tests/integration/test_database_permissions.py` (percorre `TABELAS_AP
 A revisão de 26/12/2026: `tests/integration/ocupacao/test_destinacao_com_duas_cotas.py` (uma cota muda quem
 ocupa a outra), `tests/integration/convocacao/test_volta_a_vaga_destinada.py` (o desfecho corrigido depois da
 destinação) e `tests/integration/ocupacao/test_destinacao.py` (o quadro retificado depois).
+
+A de 27/12/2026: `tests/integration/ocupacao/test_destinacao_caminhos.py` (a cota esvaziada por cada caminho,
+do Centro ao desfazimento, e quem volta a ela depois) e
+`tests/integration/resultados/test_espera_pela_verificacao.py` (a vaga que espera a verificação).

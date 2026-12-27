@@ -79,8 +79,8 @@ def frase_publicada(versao, declaracao):
 def leitura_da_vaga(*, edital, perfil_id, marco_id, lista_id, fatos_externos=None, at=None):
     """A situação da vaga do recorte, com tudo o que a conferência e o ato leem (155, R-004).
 
-    `fatos_externos(edital=, perfil_id=, marco_id=, lista_id=, etapa_governada_id=, eliminados=,
-    at=)` devolve o dicionário dos fatos que só outros módulos respondem (ver
+    `fatos_externos(edital=, perfil_id=, marco_id=, lista_id=, eliminados={etapa: inscrições}, at=)`
+    devolve o dicionário dos fatos que só outros módulos respondem (ver
     `domain.destinacao.impedimentos`), e mais `chamados` — as inscrições chamadas para a vaga e sem
     desfecho. `None` é ninguém para perguntar: a leitura sai só com a condição e os impedimentos
     que a ocupação responde sozinha.
@@ -165,8 +165,7 @@ def leitura_da_vaga(*, edital, perfil_id, marco_id, lista_id, fatos_externos=Non
             perfil_id=perfil_id,
             marco_id=marco_id,
             lista_id=lista_id,
-            etapa_governada_id=fatos["etapaGovernada"],
-            eliminados=fatos["eliminados"],
+            eliminados=fatos["eliminadosPorEtapa"],
             at=at,
         )
         if fatos_externos is not None
@@ -197,6 +196,9 @@ def leitura_da_vaga(*, edital, perfil_id, marco_id, lista_id, fatos_externos=Non
         {
             **externos,
             "ocupam_a_ampla_sem_confirmacao": len(sem_confirmacao),
+            "esperam_a_verificacao": _esperam_a_verificacao(
+                edital, versao, perfil_id, marco_id, lista_id, fatos["progrediram"], saldo
+            ),
             # **A causa nomeada, ou a conta de agora que não confere com a gravada** (achado da
             # revisão de 26/12/2026). As causas dizem por que a apuração ficou para trás; o saldo
             # que o ato decide depende de mais do que elas alcançam — quem ocupa pela ampla muda com
@@ -313,8 +315,7 @@ def _leitura_sem_relacao(
             perfil_id=perfil_id,
             marco_id=marco_id,
             lista_id=lista_id,
-            etapa_governada_id=None,
-            eliminados=(),
+            eliminados={},
             at=at,
         )
         if fatos_externos is not None
@@ -424,22 +425,47 @@ def _condicao(*, edital, perfil_id, marco_id, lista_id, versao, janela):
         if admite_continuacao(regra)
         else {conta.chave(i) for i in progrediram} | conta.incluidos_por_efeito(efeitos)
     )
-    etapa = corte.etapa_governada_id if corte is not None else None
     # Quem a conta das vagas deixa de fora também não responde por esta: o eliminado e, na reserva,
-    # o retirado dela, em qualquer Etapa.
-    eliminados = {
-        conta.chave(i) for i in selectors.fora_das_vagas(edital=edital, corte=corte)
-    } & membros
+    # o retirado dela, em qualquer Etapa. **Por Etapa**, porque o recurso corre contra ela: com só a
+    # governada, o prazo da banca que verifica depois da classificação não era perguntado.
+    eliminados_por_etapa = {
+        etapa: dela
+        for etapa, fora in selectors.fora_das_vagas_por_etapa(edital=edital, corte=corte).items()
+        if (dela := {conta.chave(i) for i in fora} & membros)
+    }
     return {
         "posicoes": posicoes,
         "excluidos": conta.excluidos_por_efeito(efeitos),
         "confirmadosNaAmpla": confirmados,
         "semConfirmacaoNaAmpla": (ocupantes_da_ampla & membros) - confirmados - sairam_do_perfil,
         "alcancaveis": alcancaveis,
-        "eliminados": eliminados,
+        "eliminados": set().union(*eliminados_por_etapa.values()),
+        "eliminadosPorEtapa": eliminados_por_etapa,
         "ocupantes": ocupantes,
-        "etapaGovernada": etapa,
+        "progrediram": progrediram,
     }
+
+
+def _esperam_a_verificacao(edital, versao, perfil_id, marco_id, lista_id, faixa, saldo):
+    """Quantas pessoas da reserva a verificação ainda retém (225, FR-12768).
+
+    Quem espera antes da ordem não está nela, e a lista parecia sem ninguém: é a mesma conta com que
+    a apuração por saldo recusa ceder a vaga (`emissao._recusar_cessao_antes_da_verificacao`).
+    """
+    if lista_id is None or not saldo:
+        return 0
+    from processo_seletivo.resultados.application.prontidao import esperam_na_lista
+
+    return len(
+        esperam_na_lista(
+            edital=edital,
+            conteudo=versao.content,
+            perfil_id=perfil_id,
+            marco_id=marco_id,
+            lista_id=lista_id,
+            faixa=faixa,
+        )
+    )
 
 
 def _destinadas(movimentos, lista_id):
@@ -1534,39 +1560,55 @@ def cedidas_pelo_ato(movimentos):
     return cedidas
 
 
-def recusar_cota_alem_das_vagas(*, edital, perfil_id, marco_id, versao, movimentos):
-    """Nenhuma apuração do marco enquanto uma cota tem mais gente do que lhe sobrou (155).
+def recusar_cota_alem_das_vagas(*, edital, perfil_id, marco_id, lista_id, versao, movimentos):
+    """A cota que destinou vaga e hoje tem mais gente do que lhe sobrou não se apura (155).
 
-    O quadro retificado depois da destinação — ou quem volta à lista por recurso — pode deixar a
-    cota com mais ocupantes do que vagas, e o piso da conta escondia isso: `ocupadas` parava nas
-    efetivas, e a ampla seguia chamando para a vaga que as duas contam. **A Retificação continua
-    livre**; o que para é a apuração, e com ela a chamada, até alguém resolver.
+    O piso da conta escondia isso: `ocupadas` parava nas efetivas, e a pessoa a mais sumia do
+    número. São duas causas, e cada uma para o que é dela:
+
+    - **o quadro da cota encolheu** depois da apuração vigente, ou não cobre nem o que ela cedeu:
+      para o marco inteiro. A vaga contaria duas vezes — no quadro novo e na destinação —, e a
+      ampla chamaria gente para ela;
+    - **alguém voltou à lista**, por recurso deferido ou por deixar a ampla: para só a apuração
+      desta cota. A vaga destinada conta uma vez só, e as outras listas não têm nada a esperar.
+      Antes, um indeferimento comum na ampla parava o certame inteiro.
+
+    A Retificação continua livre nos dois casos.
     """
     from processo_seletivo.classificacao.application.corte import linha_do_quadro
     from processo_seletivo.ocupacao.domain import acrescimo as conta_do_acrescimo
 
-    for lista, cedidas in cedidas_pelo_ato(movimentos).items():
+    for cota, cedidas in cedidas_pelo_ato(movimentos).items():
         recorte = {
             "edital": edital,
             "perfil_id": perfil_id,
             "marco_id": marco_id,
-            "lista_id": lista,
+            "lista_id": cota,
         }
-        publicadas = selectors._quantidade(
-            linha_do_quadro(versao.content, perfil_id=perfil_id, lista_id=lista)
+        publicadas = (
+            selectors._quantidade(
+                linha_do_quadro(versao.content, perfil_id=perfil_id, lista_id=cota)
+            )
+            or 0
         )
         efetivas = (
-            (publicadas or 0)
-            - _destinadas([m for m in movimentos if selectors.alcanca(m, lista)], lista)
+            publicadas
+            - _destinadas([m for m in movimentos if selectors.alcanca(m, cota)], cota)
             + conta_do_acrescimo.saldo(
                 (a.especie, a.quantidade) for a in selectors.acrescimos_do_recorte(**recorte)
             )
         )
         vigente = selectors.apuracao_vigente(**recorte)
-        # A janela maior das duas: quem era titular antes de o quadro encolher ainda conta.
-        janela = max(efetivas + cedidas, vigente.janela if vigente is not None else 0)
-        ocupantes = _condicao(**recorte, versao=versao, janela=janela)["ocupantes"]
-        if efetivas < 0 or len(ocupantes) > efetivas:
+        encolheu = vigente is not None and publicadas < vigente.publicadas
+        if efetivas >= 0:
+            if not encolheu and not calculo.mesma_lista(cota, lista_id):
+                continue
+            # A janela maior das duas: quem era titular antes de o quadro encolher ainda conta.
+            janela = max(efetivas + cedidas, vigente.janela if vigente is not None else 0)
+            ocupantes = _condicao(**recorte, versao=versao, janela=janela)["ocupantes"]
+            if len(ocupantes) <= efetivas:
+                continue
+        if efetivas < 0 or encolheu:
             raise DomainError(
                 nomes.CEDIDAS_ALEM_DAS_VAGAS,
                 "O quadro em vigor não comporta quem ocupa uma das listas reservadas deste Perfil "
@@ -1575,6 +1617,19 @@ def recusar_cota_alem_das_vagas(*, edital, perfil_id, marco_id, versao, moviment
                 "para a vaga, corrija o quadro por Retificação.",
                 409,
             )
+        raise DomainError(
+            nomes.VOLTA_SEM_VAGA_NA_COTA,
+            f"Esta lista tem {_pessoas(len(ocupantes))} para {_vagas(efetivas)}: alguém voltou a "
+            "ela depois de a vaga ser destinada à ampla concorrência. Desfaça a destinação, com "
+            "motivo, antes de apurar esta lista de novo; se ela não se desfaz por haver pessoa "
+            "chamada para a vaga, quem fica com ela é decisão administrativa. As outras listas "
+            "seguem.",
+            409,
+        )
+
+
+def _vagas(quantas):
+    return f"{quantas} vaga" if quantas == 1 else f"{quantas} vagas"
 
 
 def cotas_que_a_vaga_abriu(*, edital, movimento_id):
