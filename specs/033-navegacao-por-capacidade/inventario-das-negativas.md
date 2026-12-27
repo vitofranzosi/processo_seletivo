@@ -164,6 +164,7 @@ reprova**, e obrigar quem o escreveu a classificá-lo é o ponto.
 | 5287 | `_perfil_do_marco` | não | não | objeto inexistente | marco sem Perfil no conteúdo publicado |
 | 5318 | `emitir_ordenacao` | sim | não | propagação de 404 do domínio | idem |
 | 5381 | `emitir_ordenacao` | sim | não | propagação de 404 do domínio | idem |
+| 9535 | `_conferir_a_ordenacao` | sim | não | propagação de 404 do domínio | **acrescentada pela `229`** — a conferência que saiu de `emitir_ordenacao`, sob a mesma porta |
 | 5403 | `corte_historico` | sim | não | objeto inexistente | corte inexistente dentro de Edital já autorizado |
 | 5471 | `_identidade_ou_404` | não | não | objeto inexistente | identificador que não é UUID |
 | 5507 | `corte` | sim | não | propagação de 404 do domínio | idem |
@@ -172,6 +173,7 @@ reprova**, e obrigar quem o escreveu a classificá-lo é o ponto.
 | 6004 | `emitir_corte_view` | sim | não | propagação de 404 do domínio | idem |
 | 6036 | `continuar_corte_view` | sim | não | propagação de 404 do domínio | idem |
 | 6049 | `ato_de_ordenacao` | sim | não | objeto inexistente | ato inexistente dentro de Edital já autorizado |
+| 9764 | `percurso_da_inscricao` | sim | não | objeto inexistente | **acrescentada pela `230`** — rascunho, inscrição de outro Edital ou que não existe, dentro de Edital já autorizado; a falta de base é a recusa explicada |
 | 6124 | `_edital_para_publicar` | sim | sim | escopo institucional ∪ inexistente | **porta `_edital_para_publicar`** — consulta filtra por escopo; a recusa por capacidade dela já é 403 |
 | 6131 | `_ato_para_publicar` | não | não | objeto inexistente | `_ato_para_publicar` não recebe ator: não é porta |
 | 6181 | `_renderizar_previa` | sim | não | propagação de 404 do domínio | idem |
