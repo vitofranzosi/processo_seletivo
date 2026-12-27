@@ -339,7 +339,8 @@ Os casos-limite são requisitos: cada um tem requisito ou decisão que o cobre.
 - **FR-826**: O gesto de publicar MUST pedir uma vez a natureza e a autoridade signatária, e aplicá-las
   a cada publicação do alcance. Entram no alcance os recortes cujo ato vigente ainda não está
   divulgado na natureza escolhida; a publicação de cada um continua um ato próprio, com documento e
-  página pública próprios (`D-004`).
+  página pública próprios (`D-004`). *Emendado em 27/12/2026:* o gesto continua oferecido com o
+  preliminar divulgado em todos os recortes, quando algum definitivo já pode sair.
 - **FR-827**: Na definitiva, o gesto MUST pedir uma vez a declaração de encerramento do prazo quando
   algum ato do alcance não tiver janela recursal computável, e MUST gravá-la só nas publicações
   desses atos. A janela é **do ato** — a da versão que ele cita, salvo o que a vigente concede

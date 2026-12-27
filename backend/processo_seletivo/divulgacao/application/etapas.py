@@ -149,7 +149,11 @@ def _projetar(edital, etapa_id, versao, anterior):
     else:
         convocacao = publicacao(agenda)
         if not convocacao:
-            _recusar("etapa_sem_convocacao", "Publique a convocação da verificação primeiro.")
+            _recusar(
+                "etapa_sem_convocacao",
+                "Falta publicar a agenda desta Etapa, que é o que convoca cada pessoa. Quem conduz "
+                "a seleção a monta e publica pela distribuição da Etapa.",
+            )
         inscricoes = []
     ja_listadas = {inscricao.pk for inscricao in inscricoes}
     for horario in vigentes_da_agenda(agenda) if agenda is not None else []:

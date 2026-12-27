@@ -96,6 +96,51 @@ def _no_mapa(edital, ator):
     ]
 
 
+def _agenda_no_mapa(edital):
+    """`{etapa: (ato, url)}` das providências de agenda que a presidência vê no mapa do Edital."""
+    return {
+        str(item.chave[1]): (item.ato, item.url)
+        for item in andamento.do_edital(edital, ator_institucional("maria")).providencias
+        if item.natureza == andamento.AGENDA
+    }
+
+
+def test_o_mapa_manda_montar_a_agenda_de_que_o_resultado_depende(
+    gestor, api_client, manager_headers, client, seletor_ligado
+):
+    """FR-8715: o Centro calava, e o preliminar só era recusado depois das entrevistas."""
+    agora = timezone.localtime().replace(hour=8, minute=0, second=0, microsecond=0)
+    cenario = montar_com_alcance(
+        gestor,
+        api_client,
+        manager_headers,
+        seed=SEMENTE,
+        codigo="185",
+        completar_rascunho=lambda rascunho: _rascunho(rascunho, agora),
+    )
+    edital, etapa_id = cenario["edital"], cenario["hetero"]
+    (inscricao,) = inscrever(
+        edital, quantos=1, perfil=cenario["perfil"], modalidades={0: MODALIDADE_PPI}
+    )
+
+    # Só a Etapa com quem convocar: a da PcD não tem participante, e as sem resultado próprio não
+    # pedem agenda que ninguém configurou (D-001 da `167`).
+    montar = (
+        andamento.ATO_DE_MONTAR_A_AGENDA,
+        reverse("interface:agenda-configurar", args=[edital.pk, etapa_id]),
+    )
+    assert _agenda_no_mapa(edital) == {str(etapa_id): montar}
+
+    # Consolidada a Etapa, a cobrança continua: o resultado ainda não pode ser publicado.
+    _ausencia(cenario, [inscricao], chave="185-ausencia-sem-agenda")
+    assert _agenda_no_mapa(edital) == {str(etapa_id): montar}
+    identificar(client, "publicador", ["publicador"])
+    tela = client.get(
+        reverse("interface:publicar-resultado-da-etapa", args=[edital.pk, etapa_id])
+    ).content.decode()
+    assert "Falta publicar a agenda desta Etapa" in tela
+
+
 def test_convocacao_preliminar_e_definitiva_sem_ato_de_ordenacao(
     gestor, api_client, manager_headers, client, monkeypatch, seletor_ligado
 ):

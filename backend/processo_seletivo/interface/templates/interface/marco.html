@@ -122,7 +122,7 @@ que está impedido. Só a confirmação, lá, pratica — um ato por recorte, ca
     <p class="campo">
       <label for="natureza">Natureza do resultado</label>
       <select id="natureza" name="natureza" required>
-        {% for valor, rotulo in naturezas %}<option value="{{ valor }}">{{ rotulo }}</option>{% endfor %}
+        {% for valor, rotulo in naturezas %}<option value="{{ valor }}"{% if valor == natureza_sugerida %} selected{% endif %}>{{ rotulo }}</option>{% endfor %}
       </select>
     </p>
     {% include "interface/_escolha_da_autoridade.html" with escolha=escolha_da_autoridade campo="autoridade" rotulo="Autoridade signatária" ajuda="A mesma para todas as publicações deste gesto. Nome, cargo e ato de nomeação ficam gravados em cada uma." %}

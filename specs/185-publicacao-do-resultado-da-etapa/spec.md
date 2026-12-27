@@ -220,7 +220,9 @@ recurso deferido que restaure a reserva. Confirmar o desfecho individual e a lis
   publicação da preliminar quando ela puder sair, e a da definitiva, em espera enquanto o prazo de
   recurso correr ou houver recurso ou reavaliação por concluir, com a data ou a razão. A
   providência leva à tela de publicação da Etapa e repete a recusa dela. *(Acrescentado em
-  11/12/2026, depois do teste pela tela.)*
+  11/12/2026, depois do teste pela tela.)* Enquanto a agenda que convoca para a Etapa não estiver
+  configurada, quem conduz deve ver, como providência, montá-la, porque sem ela o resultado não se
+  publica. *(Acrescentado em 27/12/2026, depois da simulação do Edital com cotas.)*
 - **FR-8716** — A preliminar corrigida não deve reabrir o prazo de recurso para todas as
   inscrições: o prazo de cada uma é o da primeira preliminar que publicou o resultado dela. O
   documento, a página pública e a prévia da correção dizem a quem o prazo se aplica.
