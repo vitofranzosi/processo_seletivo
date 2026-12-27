@@ -15,6 +15,290 @@
 # ---- dezembro de 2026 ----------------------------------------------------------------------------
 
 [[nota]]
+id = "aviso-da-data-da-extracao"
+data = 2026-12-26
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "Errou o dia da extração da Loteria? O GPS avisa antes"
+resumo = """
+Ao conferir o sorteio, o GPS compara o número do concurso com a data e avisa se os dois não combinam. Você
+corrige antes de publicar, sem precisar de Retificação.
+"""
+exemplo = """
+No Edital 58/2026, você põe uma data que cai numa segunda. O GPS avisa que não há extração nesse dia, e você
+confere no calendário da Caixa e corrige.
+"""
+prs = [741]
+specs = ["227"]
+
+[[nota]]
+id = "presidencia-suspensa-nao-para"
+data = 2026-12-26
+categoria = "correcao"
+relevancia = "relevante"
+titulo = "Resolvido: a seleção não para se a presidência for suspensa"
+resumo = """
+Se a única pessoa na presidência tem o acesso suspenso, o que falta fazer aparece para a gestão da unidade,
+com o motivo na tela. Quando o acesso volta, tudo volta como era.
+"""
+exemplo = """
+A Marta preside a seleção do Edital 42/2026 e tem o acesso suspenso na véspera da entrevista. Você, na gestão,
+vê as tarefas dela em Minhas atividades e segue no mesmo dia.
+"""
+prs = [741]
+specs = ["227"]
+
+[[nota]]
+id = "quem-ficou-sem-entrevista-e-avisado"
+data = 2026-12-26
+categoria = "melhoria"
+relevancia = "incremental"
+titulo = "Avise também quem ficou sem entrevista"
+resumo = """
+Quem já tinha recebido a agenda e ficou sem nenhuma entrevista recebe um e-mail no próximo "Avisar as
+mudanças". Ninguém vai à toa.
+"""
+prs = [741]
+specs = ["227"]
+
+[[nota]]
+id = "edital-diz-onde-o-empate-conta"
+data = 2026-12-26
+categoria = "melhoria"
+relevancia = "incremental"
+titulo = "O Edital diz em que posição o empate conta"
+resumo = """
+O texto agora traz a posição, contando os suplentes: "na última das 15 posições". Vale para os próximos
+Editais; os já publicados não mudam.
+"""
+prs = [741]
+specs = ["227"]
+
+[[nota]]
+id = "lembrete-do-prazo-ao-convocado"
+data = 2026-12-26
+categoria = "novidade"
+relevancia = "transformadora"
+titulo = "O GPS lembra o convocado antes de o prazo acabar"
+resumo = """
+Dois dias antes do vencimento, quem ainda deve algum documento recebe um e-mail com o que falta e até
+quando. Quando a pessoa entrega tudo, recebe a confirmação. Você não precisa cobrar ninguém.
+"""
+exemplo = """
+No Edital 12/2026, o prazo vence na sexta. Na quarta, às 9h, a Ana recebe "falta 1 documento". Ela envia no
+mesmo dia, e o GPS confirma por e-mail o que recebeu, com data e hora.
+"""
+documentacao = "lembrete-da-convocacao"
+requer_configuracao = "AVISOS_AOS_CANDIDATOS"
+prs = [740]
+specs = ["213"]
+
+[[nota]]
+id = "verificacao-antes-da-analise"
+data = 2026-12-26
+categoria = "melhoria"
+relevancia = "transformadora"
+titulo = "Cotista verificado primeiro, vaga reservada protegida"
+resumo = """
+Os dois modelos de ingresso com reserva agora verificam a autodeclaração antes de analisar os documentos.
+Enquanto alguém espera a verificação, a vaga da reserva não passa para a ampla concorrência.
+"""
+exemplo = """
+No Edital 28/2026, três candidatos da reserva ainda não foram entrevistados. Você tenta fechar as vagas, e o
+GPS diz quantos faltam. Feitas as entrevistas, você segue com todos já verificados.
+"""
+documentacao = "espera-pela-verificacao"
+prs = [740]
+specs = ["201"]
+
+[[nota]]
+id = "desfazer-nao-atendimento"
+data = 2026-12-26
+categoria = "novidade"
+relevancia = "relevante"
+titulo = "Marcou um não atendimento por engano? Agora dá para desfazer"
+resumo = """
+Você torna o registro sem efeito, diz o motivo, e a convocação volta ao ponto em que estava, com os
+documentos já enviados. Quem foi chamado depois não perde a vaga.
+"""
+exemplo = """
+O João enviou tudo no prazo, mas entrou na lista dos que não responderam. Você abre a página dele, usa
+"Tornar sem efeito o não atendimento", e a análise continua de onde parou.
+"""
+documentacao = "revisao-do-nao-atendimento"
+prs = [740]
+specs = ["212"]
+
+[[nota]]
+id = "rascunho-so-com-quem-prepara"
+data = 2026-12-26
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "O Edital em preparação fica só com quem trabalha nele"
+resumo = """
+Antes da publicação, só quem elabora, homologa, publica ou faz a gestão lê o conteúdo. A comissão vê que o
+Edital existe, com o número e o título. Depois de publicado, toda a unidade lê, como sempre.
+"""
+exemplo = """
+O Edital 15/2027 ainda está sendo escrito. A presidência já monta a comissão, mas só lê o texto no dia em que
+ele sai. Ninguém comenta uma regra que ainda pode mudar.
+"""
+documentacao = "leitura-do-nao-publicado"
+prs = [740]
+specs = ["112"]
+
+[[nota]]
+id = "retificacao-encontra-o-campo"
+data = 2026-12-26
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "Ache o que precisa retificar sem percorrer a tela inteira"
+resumo = """
+Digite o nome ou o valor em "Encontrar", e o GPS leva você direto ao campo. A barra conta o que você já
+mudou, e a recusa diz o item e o campo pelo nome.
+"""
+exemplo = """
+O Edital 28/2026 tem sete polos, e você precisa corrigir as vagas do terceiro. Você busca o nome do polo,
+clica no resultado e corrige. A barra mostra "1 cartão alterado".
+"""
+documentacao = "retificacao-lacunas"
+prs = [740]
+specs = ["123"]
+
+[[nota]]
+id = "retificar-nao-para-a-avaliacao"
+data = 2026-12-26
+categoria = "correcao"
+relevancia = "relevante"
+titulo = "Resolvido: retificar um detalhe não trava mais a avaliação"
+resumo = """
+Quando a Retificação não muda quem participa, a relação de inscrições já publicada continua valendo. Você
+corrige o Edital e a comissão segue trabalhando.
+"""
+exemplo = """
+Você corrige a data de um evento do Edital 42/2026. Antes, era preciso publicar a relação de inscrições de
+novo. Agora, a avaliação continua no mesmo dia.
+"""
+documentacao = "publicacao-das-inscricoes"
+prs = [740]
+specs = ["148"]
+
+[[nota]]
+id = "avisar-quem-avalia"
+data = 2026-12-26
+categoria = "novidade"
+relevancia = "relevante"
+titulo = "Avise quem avalia dos dias das entrevistas, com um botão"
+resumo = """
+Com a agenda publicada, você avisa cada pessoa por e-mail de quantas entrevistas tem e em que dias. Se a
+agenda mudar, o GPS separa só quem teve mudança.
+"""
+exemplo = """
+Você publica a agenda da etapa e clica em "Avisar quem avalia". Na quinta, remarca duas entrevistas da Marta.
+O botão passa a dizer "Avisar as mudanças (1)".
+"""
+documentacao = "aviso-a-quem-avalia"
+requer_configuracao = "AVISOS_AOS_CANDIDATOS"
+prs = [740]
+specs = ["179"]
+
+[[nota]]
+id = "cronograma-em-ordem"
+data = 2026-12-26
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "Ponha o Cronograma em ordem de data com um clique"
+resumo = """
+O botão "Ordenar por data de início" arruma os eventos, e um quadro no alto mostra todos de uma vez, com o
+que sai ou não no PDF. Acabou mover evento por evento.
+"""
+exemplo = """
+Você acrescenta "Período de recurso" no fim de uma lista de 17 eventos. Um clique, e ele vai para o lugar
+certo.
+"""
+documentacao = "cronograma-pdf-ordem-previa"
+prs = [740]
+specs = ["144"]
+
+[[nota]]
+id = "aviso-de-resultado-da-convocacao"
+data = 2026-12-26
+categoria = "novidade"
+relevancia = "relevante"
+titulo = "Avise a pessoa de que o resultado da convocação saiu"
+resumo = """
+Ao registrar o resultado, você marca se quer avisar a pessoa por e-mail. A mensagem diz que há resultado,
+nunca qual, e leva à área do candidato.
+"""
+exemplo = """
+Você aceita a Ana no Edital 12/2026 e marca "Avisar a pessoa por e-mail". Ela lê que há um resultado, entra
+no portal e vê qual é, sem precisar conferir a página todo dia.
+"""
+documentacao = "aviso-do-desfecho"
+requer_configuracao = "AVISOS_DE_DESFECHO"
+prs = [740]
+specs = ["156"]
+
+[[nota]]
+id = "sequencia-de-convocacao-se-retifica"
+data = 2026-12-26
+categoria = "melhoria"
+relevancia = "incremental"
+titulo = "Corrija a ordem de convocação entre as listas por Retificação"
+resumo = """
+A sequência publicada no Edital agora se corrige pela tela. O que já foi chamado fica como está, e a ordem
+nova vale da próxima vaga em diante.
+"""
+documentacao = "retificar-a-sequencia"
+prs = [740]
+specs = ["184"]
+
+[[nota]]
+id = "comissao-pelo-email"
+data = 2026-12-26
+categoria = "melhoria"
+relevancia = "incremental"
+titulo = "Monte a comissão pelo e-mail de cada pessoa"
+resumo = """
+Você inclui alguém pelo e-mail institucional, e o GPS diz se já conhece a pessoa. Fica mais fácil notar um
+endereço digitado errado.
+"""
+documentacao = "comissao"
+prs = [740]
+specs = ["225"]
+
+[[nota]]
+id = "revisao-avisa-mais-cedo"
+data = 2026-12-26
+categoria = "melhoria"
+relevancia = "incremental"
+titulo = "A Revisão aponta a etapa que pode não ter efeito"
+resumo = """
+Antes de publicar, o GPS aponta a etapa de que nada depende, a eliminatória com nota mínima zero e a
+verificação que não tiraria ninguém da reserva. É aviso, e não impede publicar.
+"""
+prs = [740]
+specs = ["225"]
+
+[[nota]]
+id = "cenario-do-requerimento"
+data = 2026-12-26
+categoria = "novidade"
+relevancia = "incremental"
+titulo = "Treine o Requerimento de Matrícula do começo ao fim"
+resumo = """
+Um cenário novo vai da convocação ao setor que recebe os documentos, com pessoas fictícias.
+"""
+exemplo = """
+Você confere o Requerimento de uma candidata fictícia, aceita, e vê o pacote chegar ao setor. Se errar, é só
+recomeçar.
+"""
+documentacao = "cenarios-de-treinamento"
+requer_configuracao = "CENARIOS_DE_TREINAMENTO"
+prs = [740]
+specs = ["134"]
+
+[[nota]]
 id = "diagnostico-do-ambiente-na-tela"
 data = 2026-12-25
 categoria = "novidade"

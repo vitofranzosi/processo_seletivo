@@ -1140,7 +1140,7 @@ Descrita sobre a `main` em `cdc7b181`, depois dos dois merges. O #737 tem três 
 
 # Atualização de 26/12/2026 da Visão do Sistema: a força-tarefa de pendências (225)
 
-Descrita sobre a branch da 225, antes do merge. Nenhuma página nova: cada assunto foi corrigido onde já estava, com três subseções curtas para as specs 112, 212 e 213.
+Descrita sobre a branch da 225 (#740). As Novidades ganharam 13 notas. Nenhuma página nova: cada assunto foi corrigido onde já estava, com três subseções curtas para as specs 112, 212 e 213.
 
 - **Cronograma (144)** e **Retificação (123)** deixaram de ser *Previsto*. A sequência de convocação publicada se corrige por Retificação (`#retificar-a-sequencia`), e o contrato de mutabilidade foi recontado no código: 178 campos.
 - **Convocação:** a ciência do prazo no indeferimento (152), a prévia como o portal a mostra e o e-mail de que há resultado (156, `#aviso-do-desfecho`), **desligado em produção**.
@@ -1154,3 +1154,14 @@ Descrita sobre a branch da 225, antes do merge. Nenhuma página nova: cada assun
 - **Saíram das lacunas** as pendências resolvidas, inclusive a leitura do não publicado, o não atendimento sem conserto e a falta de lembrete ao convocado, a Retificação que invalidava a publicação das inscrições e a frase que chamava de previsto o *Quem faz o quê* (161).
 - **Pendente:** a segunda entrega da 155, em que a comissão destina à ampla a vaga reservada sem ocupante, pronta na branch `claude/225-destinacao-da-vaga` e à espera de revisão; a decisão do usuário de ligar em produção o e-mail do resultado da convocação; as duas perguntas da 111 antes de atribuir o papel Comunicação (P-1 e P-7); e as validações com pessoas. Os números da Maturidade não foram recontados.
 - Rótulos e frases foram conferidos no código. As telas do produto não foram abertas nesta atualização.
+
+# Atualização de 26/12/2026 da Visão do Sistema: as decisões da força-tarefa (227)
+
+Descrita sobre o #741. As Novidades ganharam quatro notas.
+
+- **Sorteio:** o aviso da data da extração (`#aviso-da-data-da-extracao`), e o que a tela faz quando a Caixa não tem o concurso. A declaração do concurso não realizado foi construída e retirada; está em `claude/227-concurso-nao-realizado`.
+- **Condução:** a presidência com o acesso suspenso não conta como quem conduz.
+- **Agenda (179):** quem ficou sem entrevista é avisado uma vez.
+- **Corte:** o rótulo "O corte espera resolver o empate"; saiu a lacuna de texto do anterior.
+- **Modelos do GPS:** a versão nova dos três por sorteio, sem o dia da semana.
+- As telas não foram abertas nesta atualização: foram vistas na verificação da 227.

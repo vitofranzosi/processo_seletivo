@@ -143,11 +143,17 @@ def test_o_registro_da_curadoria_da_a_cada_pr_um_destino_so():
             vistos.add(pr)
 
 
+#: Os PRs que levaram assuntos distintos de uma vez: a força-tarefa de pendências (225) e as
+#: decisões dela (227). Cada assunto é uma nota (`D-012`), e juntá-los numa só esconderia o que cada
+#: um vale.
+PRS_DE_VARIOS_ASSUNTOS = {740, 741}
+
+
 def test_um_pr_conta_uma_novidade_so():
     """Vários PRs viram uma nota; um PR não vira duas (Etapa D: sem duplicidade)."""
     vistos = {}
     for nota in NOTAS:
-        for pr in nota.prs:
+        for pr in set(nota.prs) - PRS_DE_VARIOS_ASSUNTOS:
             assert pr not in vistos, f"o PR {pr} está em {vistos.get(pr)} e em {nota.id}"
             vistos[pr] = nota.id
 
