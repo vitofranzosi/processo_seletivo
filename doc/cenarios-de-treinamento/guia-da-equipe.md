@@ -364,9 +364,10 @@ deste Edital não admite recurso, e por isso o definitivo veio direto.
 **Seu desafio:**
 
 1. Leia o resultado definitivo como o público lê.
-2. Como `treino.presidencia`, conclua a Etapa "Análise documental" (habilitar ou não cada um).
-3. Na tela do corte, clique em "Conferir antes de emitir", leia a faixa na conferência — quem
-   progride, quem fica fora e por quê — e só então emita o corte. Depois, apure a ocupação das vagas.
+2. Como `treino.presidencia`, na tela do corte, clique em "Conferir antes de emitir", leia a faixa na
+   conferência — quem progride, quem fica fora e por quê — e só então emita o corte.
+3. Conclua a Etapa "Análise documental" (habilitar ou não cada um): ela só recebe quem o corte
+   alcançou. Depois, apure a ocupação das vagas.
 
 **Resultado esperado:** apuração emitida, pronta para convocar.
 
