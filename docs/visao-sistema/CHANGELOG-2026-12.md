@@ -1211,3 +1211,14 @@ Descrita sobre a `main` em `9ba29460`, que já traz o PR #757. O PR não tem mig
 - **A nota das Novidades** nasce com o "Saiba mais".
 - **Pendente:** ler a carta no Gmail, no Outlook e num celular de verdade. Os números da Maturidade não foram recontados.
 - Rótulos e frases foram conferidos no código da `main`.
+
+# Atualização de 28/12/2026 da Visão do Sistema: a central de captação (232, 233 e 234)
+
+Descrita sobre a `main` com os PRs #763, #764 e #765. São três migrations (`captacao/0001`, `captacao/0002` e `identidade/0009`), um papel e duas permissões novas. A central nasce desligada em produção.
+
+- **Seção nova, `#central-de-captacao`**, em *Acompanhar e operar em escala*, depois da Visão Geral: as três telas, quem vê o quê, o convite por e-mail (`#convite-para-acompanhar`), o link da TV (`#link-da-tv`), o que ela não mostra e o que falta antes de ligar.
+- **Corrigidos** os trechos que ficaram falsos: são onze papéis, e não dez, e a lacuna da Diretoria tem agora uma parte coberta pelo papel Captação.
+- **Também mudaram** o menu da gestão, o cartão "Precisa fazer outra coisa?", os dois catálogos de e-mails, os dados pessoais, a trilha da unidade, as rotas, o catálogo de capacidades, o glossário e as pendências do encarregado de dados.
+- **Três notas das Novidades**, com `requer_configuracao`: só aparecem onde a central está ligada. Com elas, os três PRs saíram do registro dos que não levam nota.
+- **Pendente:** a resposta do encarregado de dados sobre os municípios, a origem dos dois sons, o teste das regras do nginx, uma televisão de verdade e caixas de e-mail reais. Os números da Maturidade não foram recontados.
+- Rótulos e frases foram conferidos no código e nas capturas das specs. As telas não foram abertas nesta atualização.
