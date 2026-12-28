@@ -83,25 +83,22 @@ def _numero(texto):
 def ler(*, agora, pedidos=(), unidade="", editais=frozenset(), encerradas=False):
     """O retrato inteiro, com todos os números do mesmo instante (FR-13406).
 
-    `unidade` e `editais` se somam; sem nenhum dos dois, valem todos, que é o caso da televisão.
-    `editais` são os que a pessoa acompanha um a um (233). `encerradas` mantém por trinta dias a
-    seleção que fechou, com o número final: é para quem trabalha com ela, e não para a televisão.
+    `unidade` e `editais` se somam; sem nenhum dos dois, nada se lê (234, D-003). `editais` são os
+    que a pessoa acompanha um a um (233) ou os escolhidos para a TV. `encerradas` mantém por trinta
+    dias a seleção que fechou, com o número final: é para quem trabalha com ela, e não para a TV.
     """
     with leitura_consistente():
         return _montar(agora, pedidos, unidade, editais, encerradas)
 
 
 def _montar(agora, pedidos, unidade, um_a_um, encerradas):
-    publicados = Edital.objects.filter(status=Edital.Status.PUBLICADO)
-    # O número do Edital só é único dentro da unidade: sem ela, dois campi com o mesmo 28/2026
-    # somariam na mesma tela (FR-13401).
-    if unidade or um_a_um:
-        alcance = Q(pk__in=um_a_um)
-        if unidade:
-            alcance |= Q(institution_scope__iexact=unidade)
-        publicados = publicados.filter(alcance)
+    alcance = Q(pk__in=um_a_um)
+    if unidade:
+        alcance |= Q(institution_scope__iexact=unidade)
     editais = list(
-        publicados.only("id", "number", "year", "institution_scope").order_by("year", "number")
+        Edital.objects.filter(alcance, status=Edital.Status.PUBLICADO)
+        .only("id", "number", "year", "institution_scope")
+        .order_by("year", "number")
     )
     achados = {(_numero(edital.number), edital.year) for edital in editais}
     if pedidos:
@@ -137,8 +134,6 @@ def _montar(agora, pedidos, unidade, um_a_um, encerradas):
     lugares = _localidades(acompanhados)
     siglas = dict(Unidade.objects.values_list("codigo", "sigla"))
     nao_encontrados = [f"{n}/{ano}" for n, ano in pedidos if (n, ano) not in achados]
-    if unidade and unidade.lower() not in {codigo.lower() for codigo in siglas}:
-        nao_encontrados.insert(0, f"unidade {unidade}")
     hoje = agora.astimezone(ZONA).date()
 
     selecoes = [

@@ -1,0 +1,94 @@
+{% extends "interface/base.html" %}{% load interface_extras estaticos %}
+{% block titulo %}Mostrar a central de captação numa TV{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'captacao/televisoes.css' %}">{% endblock %}
+{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} <a href="{% url 'interface:central-de-captacao' %}">Central de captação</a> › <span aria-current="page">Mostrar numa TV</span></nav>{% endblock %}
+{% block conteudo %}
+{% comment %}
+O link com que uma TV abre a central (234). O texto diz que TV é um aparelho porque a palavra foi lida como um papel (FR-13611).
+{% endcomment %}
+<h1>Mostrar a central numa TV</h1>
+<p class="sub">Aqui, TV é um aparelho na parede da sala, e não uma pessoa. Ela abre a central por um link próprio, e assim ninguém deixa a própria conta aberta num aparelho exposto.</p>
+<p class="aviso"><strong>Só em lugar de acesso restrito à equipe.</strong> Os números mostram onde há menos concorrência, e quem vai se inscrever não pode vê-los.</p>
+
+{% if retirada %}<p class="sucesso" role="status">Link de "{{ retirada }}" retirado. Se a TV estava ligada, ela para em alguns segundos.</p>{% endif %}
+{% if ja_trocado %}<p class="erro" role="alert">{{ ja_trocado.detail }}</p>{% endif %}
+
+{% if link %}
+<section class="link-da-tv" aria-labelledby="link-titulo">
+  <h2 id="link-titulo">Link de "{{ criada.nome }}"</h2>
+  <p><strong>Copie agora: ele não aparece de novo.</strong> Se o perder, gere outro na lista abaixo.</p>
+  <p class="endereco-da-tv"><code id="endereco-da-tv">{{ link }}</code>
+  <button type="button" class="botao" data-copiar="endereco-da-tv" aria-describedby="link-titulo">Copiar</button></p>
+  <p class="nota" data-situacao-da-copia aria-live="polite"></p>
+  <ol>
+    <li>Abra este endereço no navegador da TV.</li>
+    <li>Salve-o nos favoritos ou como página inicial: é ele que reabre a central quando a TV religa.</li>
+  </ol>
+  <p class="nota">Quem tiver este link vê a central sem login. Não o mande a grupos de mensagem. No seu navegador, em que você já entrou, ele abre a central como você a vê; para ver como na TV, use uma janela anônima.</p>
+</section>
+{% endif %}
+
+<section aria-labelledby="nova-titulo">
+  <h2 id="nova-titulo">{% if link %}Criar link para outra TV{% else %}Criar o link de uma TV{% endif %}</h2>
+  <form method="post" action="{% url 'interface:central-de-captacao-tvs' %}" class="nova-tv" novalidate>{% csrf_token %}
+    <div class="campo">
+      <label for="nome">Nome da TV</label>
+      <input type="text" id="nome" name="nome" value="{{ digitado.nome }}" maxlength="{{ limite_do_nome }}" autocomplete="off" required aria-describedby="ajuda-do-nome{% if erro %} erro-da-tv{% endif %}"{% if erro.code == "nome_invalido" or erro.code == "nome_repetido" %} aria-invalid="true"{% endif %}>
+      <p class="nota" id="ajuda-do-nome">Para reconhecer o aparelho na lista. Exemplo: TV da sala da direção.</p>
+    </div>
+    {% if erro %}<p class="erro" id="erro-da-tv" role="alert">{{ erro.detail }}</p>{% endif %}
+    {% if escolhas %}
+    <fieldset aria-describedby="ajuda-dos-editais">
+      <legend>Editais que ela mostra</legend>
+      <p class="nota" id="ajuda-dos-editais">Sem marcar nenhum, ela mostra todos os da unidade, inclusive os que abrirem depois. Isso inclui seleções de bolsistas e tutores.</p>
+      <ul class="editais-da-tv">
+        {% for edital in escolhas %}{% with id=edital.pk|stringformat:"s" %}
+        <li><label><input type="checkbox" name="edital" value="{{ id }}"{% if id in digitado.editais %} checked{% endif %}> <span>Edital {{ edital.number }}/{{ edital.year }}, {{ edital.title }}</span></label></li>
+        {% endwith %}{% endfor %}
+      </ul>
+    </fieldset>
+    {% else %}
+    <p class="nota">Nenhum Edital da unidade está com inscrições abertas ou por abrir. A TV mostrará os que abrirem.</p>
+    {% endif %}
+    <p class="opcao"><label><input type="checkbox" name="rodizio" value="1"{% if digitado.rodizio or not digitado %} checked{% endif %}> <span>Passar de uma tela a outra sozinha, a cada 15 segundos</span></label></p>
+    <button type="submit" class="botao">Criar link</button>
+  </form>
+</section>
+
+<section aria-labelledby="com-link-titulo">
+  <h2 id="com-link-titulo">TVs com link</h2>
+  {% if em_vigor %}
+  <div class="rolavel-no-estreito" tabindex="0" role="region" aria-labelledby="com-link-titulo">
+  <table>
+    <thead><tr><th scope="col">TV</th><th scope="col">Mostra</th><th scope="col">Última consulta</th><th scope="col"><span class="oculto">Ações</span></th></tr></thead>
+    <tbody>
+      {% for tv in em_vigor %}
+      <tr>
+        <td><strong>{{ tv.nome }}</strong><span class="detalhe-da-tv">Link de {{ tv.link_de|date:"d/m/Y H:i" }}. TV criada por {% nome_de_pessoa tv.criada_por %}</span></td>
+        <td>{% for edital in tv.editais.all %}Edital {{ edital.number }}/{{ edital.year }}{% if not forloop.last %}, {% endif %}{% empty %}Todos os Editais da unidade{% endfor %}<span class="detalhe-da-tv">{% if tv.rodizio %}Passando de uma tela a outra{% else %}Parada na primeira tela{% endif %}</span></td>
+        <td>{% if tv.consultou_em %}{{ tv.consultou_em|date:"d/m/Y H:i" }}{% else %}Ainda não abriu este link{% endif %}</td>
+        <td><div class="gestos-da-tv">
+          <form method="post" action="{% url 'interface:central-de-captacao-tv-gerar-outro' tv.pk %}">{% csrf_token %}<input type="hidden" name="link_de" value="{{ tv.link_de|date:'c' }}"><button type="submit" class="acao" aria-label="Gerar outro link para {{ tv.nome }}; o atual deixa de valer">Gerar outro link</button></form>
+          <form method="post" action="{% url 'interface:central-de-captacao-tv-retirar' tv.pk %}">{% csrf_token %}<button type="submit" class="acao" aria-label="Retirar o link de {{ tv.nome }}">Retirar link</button></form>
+        </div></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="nota">Ao gerar outro link, o atual deixa de valer, e a TV precisa abrir o novo.</p>
+  {% else %}
+  <p class="vazio">Nenhuma TV tem link.</p>
+  {% endif %}
+</section>
+
+{% if retiradas %}
+<section aria-labelledby="retiradas-titulo">
+  <h2 id="retiradas-titulo">Links retirados</h2>
+  <ul>
+    {% for tv in retiradas %}<li>{{ tv.nome }}, em {{ tv.retirada_em|date:"d/m/Y H:i" }}, por {% nome_de_pessoa tv.retirada_por %}</li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% if link %}<script src="{% estatico 'interface/kit-de-divulgacao.js' %}" defer></script>{% endif %}
+{% endblock %}

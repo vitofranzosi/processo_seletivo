@@ -35,7 +35,8 @@ def test_nenhum_app_importa_a_central():
 
 
 def test_o_painel_nao_grava_nada():
-    """FR-13414: consultar não escreve. O convite (233) grava, e mora nos módulos dele."""
+    """FR-13414: consultar não escreve. O convite (233) e o link da TV (234) gravam, e moram nos
+    módulos deles; a última consulta da TV é a exceção escrita da FR-13610, em `televisoes.py`."""
     escritas = {
         "save",
         "create",

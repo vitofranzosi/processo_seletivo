@@ -36,8 +36,8 @@ institucional e comemorativo. **Não é um painel administrativo**, e nada nela 
 
 ### O que fica fora
 
-Ifes ADS e atribuição; cadastro de metas; lista de seleções gravada; comparação com anos anteriores; convocação e matrícula; uma
-chave por televisão.
+Ifes ADS e atribuição; cadastro de metas; lista de seleções gravada; comparação com anos anteriores; convocação e matrícula. Uma
+chave por televisão ficou fora aqui e entrou na `234`.
 
 ## User Scenarios & Testing
 
@@ -97,8 +97,8 @@ televisão da sala abre a mesma página por um endereço com chave.
 
 - **FR-13400** *(precisada pela `233`)*: A central MUST mostrar os Editais publicados com as inscrições abertas ou suspensas, e MUST listar à parte as próximas aberturas.
   A que encerrou as inscrições há até 30 dias MUST continuar para quem não é a televisão (FR-13506 da `233`).
-- **FR-13401**: O endereço MUST aceitar a unidade e os Editais escolhidos, por número e ano. Sem escolha, valem todos os da FR-13400. O que não for
-  encontrado MUST ser dito na tela. O número só é único dentro da unidade: com mais de uma, é ela que separa dois Editais iguais.
+- **FR-13401** *(precisada pela `234`)*: O endereço MUST aceitar os Editais escolhidos, por número e ano. Sem escolha, valem todos os da FR-13400 que a pessoa ou a televisão
+  alcança. O que não for encontrado MUST ser dito na tela. A unidade saiu do endereço: é a da pessoa ou a do link (FR-13601 da `234`).
 - **FR-13402**: "Inscrições" MUST ser as enviadas menos as canceladas pela titular. Rascunho MUST NOT contar nem aparecer.
 - **FR-13403**: Vagas, nomes, período e ofertas MUST vir da versão vigente do Edital, e nunca da elaboração.
 - **FR-13404**: A razão por vaga MUST seguir a `040` e a `041`: só as inscrições em ofertas com vaga imediata, recalculada em cada nível, e *"não se
@@ -115,7 +115,8 @@ televisão da sala abre a mesma página por um endereço com chave.
   (`100`, FR-2587) MUST NOT ter a distribuição.
 - **FR-13412**: A mensagem de inscrição nova MUST NOT dizer o município.
 - **FR-13413**: Desligada, a central MUST responder como endereço inexistente. MUST nascer desligada em produção.
-- **FR-13414** *(precisada pela `233`)*: Consultar a central MUST NOT gravar nada no GPS. O convite, que grava, é da `233`.
+- **FR-13414** *(precisada pela `233` e pela `234`)*: Consultar a central MUST NOT gravar nada no GPS, salvo o instante da última consulta de uma televisão, no máximo uma vez por
+  minuto (FR-13610 da `234`). O convite, que grava, é da `233`; o link da televisão, da `234`.
 
 ### B2. Quem vê
 
@@ -125,8 +126,8 @@ televisão da sala abre a mesma página por um endereço com chave.
   Geral. Nenhum outro papel a ganha.
 - **FR-13442**: Com a permissão, a pessoa MUST ver só a unidade em que está, mesmo que o endereço peça outra.
 - **FR-13443**: O menu da gestão MUST oferecer a central a quem a alcança, e só com ela ligada.
-- **FR-13444**: A chave da televisão MUST vir de um arquivo fora do repositório, lido a cada consulta, com 32 caracteres ou mais. Sem arquivo, nenhuma
-  televisão entra. Trocar a chave MUST tirar as televisões que usam a antiga.
+- **FR-13444** *(substituída pela `234`, FR-13614)*: A chave da televisão é a do link criado na tela, e cada televisão tem a sua. Sem link em vigor, nenhuma entra. Retirá-lo ou
+  trocá-lo MUST tirar aquela televisão.
 - **FR-13445**: A chave MUST abrir só a central, MUST sair da barra de endereço depois de usada e MUST NOT aparecer em log nem na página.
 - **FR-13446**: A consulta automática da tela MUST NOT contar como atividade da pessoa na gestão.
 
@@ -157,7 +158,7 @@ televisão da sala abre a mesma página por um endereço com chave.
 
 ## Operação e ajuda
 
-1. **Cria responsabilidade operacional?** Uma, de quem implanta: guardar a chave da televisão e trocá-la quando preciso.
+1. **Cria responsabilidade operacional?** Não. A de guardar a chave da televisão no servidor deixou de existir com a `234`.
 2. **Gera pendência para Minhas atividades?** Não.
 3. **Altera um fluxo existente?** Não. O menu ganha um item, e o catálogo de papéis, um papel. Nenhum ato do certame conhece a central.
 4. **Muda tutorial ou ajuda?** Não.

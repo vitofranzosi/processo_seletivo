@@ -31,9 +31,9 @@ pytestmark = [pytest.mark.django_db, pytest.mark.integration]
 
 
 @pytest.fixture(autouse=True)
-def televisao(client, settings, tmp_path):
-    """Todo caso daqui lê como a televisão, que vê todas as unidades; quem entra é `test_acesso`."""
-    entrar_como_televisao(client, settings, tmp_path)
+def televisao(client):
+    """Todo caso daqui lê como uma TV da unidade; quem entra é `test_acesso`."""
+    return entrar_como_televisao(client)
 
 
 @pytest.fixture
@@ -151,8 +151,8 @@ def test_o_endereco_escolhe_os_editais_e_diz_o_que_nao_achou(ler, novo):
     assert retrato["nao_encontrados"] == ["sem-ano", "99/2026"]
 
 
-def test_a_unidade_separa_editais_de_mesmo_numero(ler, novo):
-    """FR-13401: o número só é único dentro da unidade."""
+def test_a_tv_so_ve_a_unidade_do_link_e_o_endereco_nao_a_amplia(ler, novo, televisao):
+    """234, FR-13601; e o número do Edital só é único dentro da unidade (FR-13401)."""
     do_cefor = novo("28", [oferta("A")])
     # Gravado direto: publicar pela outra unidade pediria autoridade e papéis dela, e o que se
     # prova é a leitura.
@@ -174,13 +174,22 @@ def test_a_unidade_separa_editais_de_mesmo_numero(ler, novo):
     versao.pk, versao.edital, versao._state.adding = uuid.uuid4(), da_serra, True
     versao.save()
 
-    assert len(ler("28/2026")["selecoes"]) == 2
-    so_cefor = ler("28/2026", unidade="CEFOR")
-    assert [s["id"] for s in so_cefor["selecoes"]] == [str(do_cefor.pk)]
-    assert so_cefor["totais"]["vagas"] == 40
-    nenhuma = ler(unidade="xyz")
-    assert nenhuma["selecoes"] == []
-    assert nenhuma["nao_encontrados"] == ["unidade xyz"]
+    for pedido in ({}, {"editais": "28/2026"}, {"unidade": "serra"}):
+        so_cefor = ler(**pedido)
+        assert [s["id"] for s in so_cefor["selecoes"]] == [str(do_cefor.pk)]
+        assert so_cefor["totais"]["vagas"] == 40
+
+    outro = novo("29", [oferta("B")])
+    televisao.editais.set([outro])
+    assert [s["numero"] for s in ler()["selecoes"]] == ["29"]
+    assert ler("28/2026")["selecoes"] == [], "o endereço restringe, e não amplia"
+
+
+def test_sem_alcance_nenhum_nada_se_le(novo):
+    """234, D-003: negar por padrão. Até a 233, sem unidade nem Edital valiam todos."""
+    novo("28", [oferta("A")])
+
+    assert leitura.ler(agora=timezone.now())["selecoes"] == []
 
 
 def test_o_conteudo_do_edital_encerrado_nao_e_lido(ler, novo, api_client, monkeypatch):
@@ -232,6 +241,8 @@ def test_o_numero_de_consultas_nao_cresce(client, novo):
             client.get(reverse("interface:central-de-captacao-dados"))
         return len(capturadas)
 
+    # A primeira consulta da TV grava o instante dela (234); as do minuto seguinte, não.
+    consultas()
     a = oferta("A")
     inscrever(novo("20", [a], pergunta=True), a["id"], 6, onde=("ES", "Serra"))
     com_um = consultas()

@@ -312,11 +312,13 @@ entre pedidos, 3 mensagens por hora, 7 dias de validade) foram confirmados pelo 
 (`diagnostico/domain/limites.py`), que no mesmo dia mandou **cortar o relatório em PDF**: o anexo do
 checklist é a saída do comando.
 
-**A central de captação (232, 233) tem três portas, e nenhuma é o proxy.** Mora em `/gestao/central-de-captacao/`, na app `captacao`, que ninguém importa (a
+**A central de captação (232, 233, 234) tem três portas, e nenhuma é o proxy.** Mora em `/gestao/central-de-captacao/`, na app `captacao`, que ninguém importa (a
 rota entra por `include`); vem ligada em desenvolvimento e desligada em produção (`CENTRAL_DE_CAPTACAO`). A pessoa entra com `captacao:consultar`, do papel
-Captação e do Gestor, e vê só a unidade dela; a televisão entra pela chave do arquivo `CENTRAL_DE_CAPTACAO_CHAVE_ARQUIVO`, que vira cookie e sai do endereço; e o
-convidado entra pelo código que chega ao e-mail dele, e vê todos os Editais em que aquele **e-mail** tem convite vigente, relido no banco a cada consulta (`captacao/convites.py`).
-Quem preside vê os Editais do Processo dele, sem convite. Cinco armadilhas: teste que lê os dados precisa de uma das três (`entrar_como_televisao`); a seleção encerrada fica
+Captação e do Gestor, e vê só a unidade dela; a TV, que é um aparelho e não uma pessoa, entra pelo link que o Gestor cria na tela (`captacao/televisoes.py`), cuja
+chave vira cookie e sai do endereço, e alcança só a unidade do link; e o convidado entra pelo código que chega ao e-mail dele, e vê todos os Editais em que aquele **e-mail** tem convite vigente, relido no banco a cada consulta (`captacao/convites.py`).
+Quem preside vê os Editais do Processo dele, sem convite. Sete armadilhas: teste que lê os dados precisa de uma das três (`entrar_como_televisao`); **a chave da TV só existe na
+resposta à criação** — a tela a mostra sem redirecionar, porque a sessão mora no banco, e quem a grava em sessão, log ou trilha quebra a FR-13605 —; a primeira consulta de cada
+minuto de uma TV grava o instante dela, a única escrita de uma leitura do painel, e por isso conta uma consulta a mais; a seleção encerrada fica
 30 dias no painel, menos no da televisão (`encerradas`, em `leitura.ler`); o retrato só traz agregados, e campo novo nele é dado exposto num
 corredor — `tests/captacao/test_central.py` procura nome, CPF, protocolo e instante de envio —; a localidade pequena se soma **no servidor**, com a omissão
 complementar do relatório (`100`); e a barra de progresso leva a largura em `data-largura`, porque `style` no texto é recusado pela política de conteúdo e a

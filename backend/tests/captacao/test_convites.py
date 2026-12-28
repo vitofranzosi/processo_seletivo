@@ -336,7 +336,7 @@ def test_retirar_vale_na_consulta_seguinte_e_so_naquele_edital(gestor, editais, 
 
 
 def test_a_encerrada_continua_por_trinta_dias_menos_na_televisao(
-    gestor, editais, client, encerrado_ha, settings, tmp_path
+    gestor, editais, client, encerrado_ha
 ):
     """FR-13506."""
     _convidar(gestor, editais["28"])
@@ -351,7 +351,7 @@ def test_a_encerrada_continua_por_trinta_dias_menos_na_televisao(
     totais = retrato["totais"]
     assert (totais["inscricoes"], totais["abertas"], totais["encerradas"]) == (7, 0, 1)
     televisao = Client()
-    entrar_como_televisao(televisao, settings, tmp_path)
+    entrar_como_televisao(televisao)
     assert _numeros(gestor) == ["58", "91", "28"], "ao gestor também, depois das abertas"
     assert _numeros(televisao) == ["58", "91"]
     da_unidade = gestor.get(DADOS).json()["totais"]

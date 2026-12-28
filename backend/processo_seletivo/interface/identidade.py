@@ -126,6 +126,10 @@ PAPEIS = {
             # só acompanha não lê o resto do panorama. A grafia é conferida por
             # `tests/captacao/test_acesso.py`.
             "captacao:consultar",
+            # Dar a uma TV o link que abre a central sem login (234, FR-13600). Permissão própria:
+            # o papel Captação olha os números, e não decide onde eles ficam à vista. A grafia é
+            # conferida por `tests/captacao/test_televisoes.py`.
+            "captacao:gerir_televisoes",
             # Manter as autoridades da própria unidade — cadastrar, corrigir e encerrar (060,
             # `D-005`). **Configuração administrativa da unidade, e não ato de publicação**: quem a
             # tem não publica por tê-la, e quem publica não a ganha por publicar. Permissão própria,

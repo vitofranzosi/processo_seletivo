@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-28
 
-**Status**: aprovada pelo usuário em 28/12/2026, com as quatro decisões abaixo
+**Status**: implementada na branch, sem merge; aprovada pelo usuário em 28/12/2026, com as quatro decisões abaixo
 
 > **Faixa de identificadores.** Esta spec abre em **FR-13600** e **SC-7005**; o teto anterior é o da `233`, FR-13510 e SC-7004.
 
