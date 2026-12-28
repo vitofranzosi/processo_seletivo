@@ -92,7 +92,8 @@ só lê quantas pessoas serão avisadas.
   Edital, o título com o primeiro nome e a frase de por que a pessoa foi chamada, a de hoje.
 - **FR-13311**: O painel MUST NOT aparecer na chamada para regularizar, na convocação corrigida, antes da comunicação, depois de a pessoa enviar o
   primeiro documento ou atender, com o prazo vencido, com o resultado registrado ou na volta de um envio. Nesses casos vale o título de hoje.
-- **FR-13312**: A ordem do resto da página MUST NOT mudar. No celular de 375 px, o prazo MUST começar na primeira tela.
+- **FR-13312**: A ordem do resto da página MUST NOT mudar. No celular de 375 px, o prazo e o botão da ação
+  MUST caber na primeira tela, como a `214` já pedia.
 - **FR-13313**: O desenho do caminho MUST ser decorativo e parado para quem pede menos movimento.
 
 ### C. A conferência
