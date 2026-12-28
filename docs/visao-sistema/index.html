@@ -11991,7 +11991,7 @@ há Impedimento declarado seu quanto a esta inscrição?        → impedido</pr
         <tbody>
           <tr><td><span class="rotulo-ui">Indeferir</span></td><td>A motivação</td><td>Nada muda</td><td>“Recurso indeferido”</td></tr>
           <tr><td><span class="rotulo-ui">Deferir fixando a correção</span></td><td>A <strong>conclusão</strong> — pontuação na Etapa pontuada (por critério, quando a Etapa tem <a href="#recurso-com-barema">barema</a>), sentido na decisória</td><td>Cria o <strong>Resultado sucessor na mesma transação</strong>. A consequência é <em>derivada</em> da regra, nunca digitada</td><td>“Recurso deferido — o resultado foi corrigido”</td></tr>
-          <tr><td><span class="rotulo-ui">Deferir determinando reavaliação</span></td><td>Que a Etapa seja reavaliada</td><td>A inscrição volta à distribuição com uma avaliação a mais; quem concluiu a original não reavalia. O sucessor nasce na consolidação</td><td>“Recurso deferido — a etapa será reavaliada”</td></tr>
+          <tr><td><span class="rotulo-ui">Deferir determinando reavaliação</span></td><td>Que a Etapa seja reavaliada</td><td>A inscrição volta à distribuição com uma avaliação a mais; quem concluiu a original não reavalia. O sucessor nasce na consolidação, ou ela <a href="#reavaliacao-que-sai-pior">mantém o resultado</a></td><td>“Recurso deferido — a etapa será reavaliada”; mantido o resultado, “… a etapa foi reavaliada”</td></tr>
           <tr><td><span class="rotulo-ui">Deferir determinando providência a jusante</span></td><td>Uma providência fora da Etapa</td><td>Fica pendente até que um ato do marco que <strong>cite a decisão</strong> (<span class="rotulo-ui">Decisões de recurso que este ato executa</span>) seja publicado</td><td>“Recurso deferido — a instituição praticará o ato corretivo”</td></tr>
         </tbody>
       </table>
@@ -12022,6 +12022,14 @@ não é    a posição na ordem cai porque OUTRA pessoa foi corrigida</pre>
         criado.”</em>
       </p>
     </div>
+    <p id="reavaliacao-que-sai-pior">
+      <strong>Quando a reavaliação sai pior (desde 28/12, #756)</strong>, a consolidação a <strong>encerra com o resultado
+      mantido</strong>: nenhum resultado pior nasce, a nova avaliação fica registrada e a decisão deixa de segurar o definitivo, o
+      encerramento do Edital e a vaga de cota. A conferência conta à parte <em>“1 reavaliação encerrada com o resultado
+      mantido”</em>, e quem recorreu lê que <em>“a reavaliação foi concluída em …, e o seu resultado foi mantido”</em>. A
+      avaliação que a encerrou não se reabre. Uma exceção continua recusada e pendente: a nota menor que, por uma
+      Retificação da nota mínima, melhoraria a situação da pessoa.
+    </p>
 
     <h3>Depois da decisão</h3>
     <ol class="fluxo">
@@ -12078,7 +12086,6 @@ não é    a posição na ordem cai porque OUTRA pessoa foi corrigida</pre>
     <h3>Lacunas do ciclo</h3>
     <div class="aviso aviso-lacuna"><span class="titulo">Lacunas prováveis <span class="selo selo-infer">Inferido</span></span>
       <ul>
-        <li><strong>Reavaliação que piora vira beco</strong> [a validar]: a consolidação recusa a nota pior, a decisão nunca fica cumprida, e o definitivo do marco fica impedido sem saída.</li>
         <li><strong>O prazo contra Resultado de Etapa ignora o recorte</strong> [a validar]: ele é contado pela publicação da ampla concorrência. Se só uma lista reservada foi publicada, o Resultado ficava recorrível sem prazo; com as duas publicadas, conta pela ampla. Desde a 209 não se recorre sem prazo aberto, e o que acontece neste caso não foi reconferido.</li>
         <li><strong>Recurso pendente impede o definitivo do marco inteiro</strong> [a validar], e não só do recorte que ele alcança — contrariando o que a Condução do marco promete.</li>
       </ul>
@@ -19127,6 +19134,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
       <table>
         <thead><tr><th>Data</th><th>Base</th><th>O que mudou</th></tr></thead>
         <tbody>
+          <tr><td>28/12/2026</td><td>A reavaliação que sai pior (018, #756)</td><td><a href="#reavaliacao-que-sai-pior">Ela termina, com o resultado mantido</a>; saiu da lista de lacunas. As Novidades ganharam as notas do #752 e do #756. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
           <tr><td>28/12/2026</td><td>A central de captação (232 a 234, #763 a #765)</td><td><a href="#central-de-captacao">As inscrições chegando, ao vivo</a>, seção nova: as três telas, quem vê, <a href="#convite-para-acompanhar">o convite por e-mail</a>, <a href="#link-da-tv">o link da TV</a> e o que falta antes de ligar. Também o papel Captação, o menu, os e-mails, os dados pessoais e a trilha da unidade. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
           <tr><td>28/12/2026</td><td>A carta da convocação (231, #757)</td><td><a href="#carta-da-convocacao">A convocação chega como carta</a>, seção nova: o e-mail, o painel verde da página e a mensagem como ela chega, na conferência. Corrigidos o que o e-mail leva da pessoa e o assunto da mensagem individual. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
           <tr><td>27/12/2026</td><td><code>main</code> em <code>9fe657e4</code>: a classificação que se explica (228 a 230, #749 a #751)</td><td><a href="#por-que-nesta-posicao">Por que cada pessoa está na posição</a>, seção nova: o motivo na lista e no ato, o que mudou durante a conferência e o percurso de uma pessoa. Corrigidos a recusa da emissão, o corte, o gesto do marco e o nome de um aviso. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>

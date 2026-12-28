@@ -97,6 +97,43 @@ prs = [757]
 specs = ["231"]
 
 [[nota]]
+id = "reavaliacao-que-saiu-pior-termina"
+data = 2026-12-28
+categoria = "correcao"
+relevancia = "relevante"
+titulo = "Resolvido: reavaliação com nota menor não trava mais o resultado"
+resumo = """
+O recurso não pode piorar a situação de quem recorreu. Se a nova avaliação sai pior, você consolida, o resultado de
+antes é mantido e a reavaliação termina. Ela deixa de segurar o resultado definitivo e o encerramento do Edital.
+"""
+exemplo = """
+O João tinha 70 pontos, recorreu, e a nova avaliação deu 65. Na conferência, você lê "1 reavaliação encerrada com o
+resultado mantido" e confirma. Ele continua com 70, e a página do recurso dele diz que a reavaliação foi concluída.
+"""
+documentacao = "reavaliacao-que-sai-pior"
+prs = [756]
+specs = ["018"]
+
+[[nota]]
+id = "vaga-de-cota-sem-ninguem"
+data = 2026-12-27
+categoria = "novidade"
+relevancia = "relevante"
+titulo = "Ninguém para a vaga da cota? Leve-a à ampla concorrência"
+resumo = """
+Quando a lista da cota acaba e o Edital manda passar a vaga à ampla concorrência, você mesmo faz a passagem, com uma
+conferência antes. A vaga não fica mais parada, e dá para desfazer se alguém voltar à cota por recurso.
+"""
+exemplo = """
+No Edital 12/2026, a única pessoa da lista de uma cota desistiu. Você usa "Destinar à ampla concorrência", confere de
+onde a vaga sai e para onde vai, e confirma. A página pública da seleção passa a dizer o que foi feito dela.
+"""
+onde = "Na página “Ocupação de vagas”, na lista da cota que ficou sem ninguém."
+documentacao = "vaga-sem-ocupante"
+prs = [752]
+specs = ["155"]
+
+[[nota]]
 id = "por-que-esta-nesta-posicao"
 data = 2026-12-27
 categoria = "novidade"
