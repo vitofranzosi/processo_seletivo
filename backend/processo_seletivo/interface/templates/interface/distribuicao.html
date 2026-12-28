@@ -130,7 +130,7 @@ O desfecho agrupado por motivo, e não uma linha por inscrição: vinte e sete r
 são três linhas. A informação — "o que impede" — some no meio da repetição.
 {% endcomment %}
 <div class="resultado-do-lote" role="status">
-  <p><strong>{{ consolidacao.feitas }}</strong> {{ consolidacao.feitas|plural:"consolidada,consolidadas" }}, <strong>{{ consolidacao.recusadas }}</strong> {{ consolidacao.recusadas|plural:"recusada,recusadas" }}.</p>
+  <p><strong>{{ consolidacao.feitas }}</strong> {{ consolidacao.feitas|plural:"consolidada,consolidadas" }}, <strong>{{ consolidacao.recusadas }}</strong> {{ consolidacao.recusadas|plural:"recusada,recusadas" }}.{% if consolidacao.mantidas %} {{ consolidacao.mantidas|contagem:"reavaliação terminou,reavaliações terminaram" }} com o resultado mantido.{% endif %}</p>
   {% if consolidacao.agrupados %}
   <ul>
     {% for grupo in consolidacao.agrupados %}

@@ -68,7 +68,7 @@ corrigido" é o que a pessoa precisa entender (FR-048, SC-021).
 apareceu. Quem julga não é quem avalia — o nome do avaliador continua fora da tela do candidato, e
 é essa a fronteira da FR-093.
 {% endcomment %}
-<p class="posicao"><strong>{% if mantido_em %}Recurso deferido — a etapa foi reavaliada{% else %}{{ recurso.decisao.especie_rotulo }}{% endif %}</strong>
+<p class="posicao"><strong>{% if mantido_em %}{{ etapa_reavaliada }}{% else %}{{ recurso.decisao.especie_rotulo }}{% endif %}</strong>
   · decidido por {{ recurso.decisao.quem }} em {{ recurso.decisao.quando|date:"d/m/Y" }}</p>
 <p class="meta">{{ recurso.decisao.motivacao|linebreaksbr }}</p>
 {% comment %} Sem isto, a página dizia para sempre que a etapa "será reavaliada" (018, FR-073). {% endcomment %}

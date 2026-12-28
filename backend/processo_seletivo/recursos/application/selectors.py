@@ -47,6 +47,9 @@ ESPECIES = {
     ),
 }
 
+# A mesma decisão, depois de a reavaliação terminar com o resultado mantido.
+ETAPA_REAVALIADA = "Recurso deferido — a etapa foi reavaliada"
+
 
 def recursos_do_titular(inscricao):
     """Os recursos da Inscrição, do mais recente para o mais antigo.
@@ -315,6 +318,7 @@ def proveniencia(peca):
     juizo = next(iter(peca.juizos.all()), None)
     decisao = next(iter(peca.decisoes.all()), None)
     superado = peca.resultado_atacado
+    mantido = mantido_em(peca)
     return {
         "interposto_por": peca.interposto_por,
         "interposto_em": peca.interposto_em,
@@ -328,10 +332,16 @@ def proveniencia(peca):
         "tempestividade_rotulo": TEMPESTIVIDADES[_tempestividade(peca)],
         "admissibilidade": juizo,
         "decisao": decisao,
-        "especie_rotulo": ESPECIES[decisao.especie] if decisao is not None else "",
+        "especie_rotulo": (
+            ETAPA_REAVALIADA
+            if mantido is not None
+            else ESPECIES[decisao.especie]
+            if decisao is not None
+            else ""
+        ),
         "resultado_superado": superado,
         "sucessor": _sucessor(superado),
-        "mantido_em": mantido_em(peca),
+        "mantido_em": mantido,
     }
 
 
@@ -424,6 +434,22 @@ def atos_que_mantiveram(decisoes_ids):
             operation=REAVALIACAO_MANTIDA,
         ).values_list("aggregate_id", "occurred_at")
     )
+
+
+def encerrou_uma_reavaliacao(avaliacao):
+    """Se foi esta a avaliação que a comissão leu ao encerrar com o resultado mantido.
+
+    A concluída depois da decisão e antes do ato: a consolidação só o pratica com uma, e só uma.
+    """
+    if avaliacao.concluida_em is None:
+        return False
+    decisoes = DecisaoRecurso.objects.filter(
+        especie=DecisaoRecurso.Especie.REAVALIACAO_DETERMINADA,
+        recurso__inscricao_id=avaliacao.inscricao_id,
+        etapa_id=avaliacao.etapa_id,
+        decidido_em__lt=avaliacao.concluida_em,
+    ).values_list("pk", flat=True)
+    return any(quando > avaliacao.concluida_em for quando in atos_que_mantiveram(decisoes).values())
 
 
 def reavaliacao_pendente_do_par(inscricao_id, etapa_id):

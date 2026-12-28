@@ -569,6 +569,7 @@ def consolidar(
                 actor, ctx, resultado, etapa, item, correlation_id, idempotency_key
             )
         declarado = resultado_declarado(criados, recusas, "consolidada")
+        declarado["mantidas"] = sum(item.mantido for item in consolidaveis)
         ctx.concluir_sem_resultado(201, declarado)
         return declarado
 

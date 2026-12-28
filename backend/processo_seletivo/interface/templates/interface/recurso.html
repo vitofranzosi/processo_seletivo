@@ -311,6 +311,11 @@ ler a peça, e separá-las obrigaria a decidir a espécie antes de escrever a mo
 <p class="julgado"><strong>{{ proveniencia.especie_rotulo }}</strong>
   · {% nome_de_pessoa proveniencia.decisao.decidido_por %} · {{ proveniencia.decisao.decidido_em|date:"d/m/Y H:i" }}</p>
 <p class="motivacao">{{ proveniencia.decisao.motivacao|linebreaksbr }}</p>
+{% comment %}
+Aqui, e não no bloco do efeito: aquele só existe no recurso contra o Resultado, e o interposto
+contra o que foi divulgado também determina reavaliação (018, FR-073).
+{% endcomment %}
+{% if proveniencia.mantido_em %}<p class="ajuda">Reavaliação concluída em {{ proveniencia.mantido_em|date:"d/m/Y H:i" }}: a nova avaliação saiu pior, e o resultado foi mantido.</p>{% endif %}
 {% endif %}
 
 {% if proveniencia.resultado_superado %}
@@ -326,7 +331,7 @@ alcançou o que a decisão determinou — e que o anterior continua registrado (
   {% if proveniencia.sucessor %}
     <dd class="destaque">{{ proveniencia.sucessor.get_consequencia_display }}{% if proveniencia.sucessor.pontuacao is not None %} · {{ proveniencia.sucessor.pontuacao }}{% endif %}</dd>
   {% else %}
-    <dd>{% if proveniencia.mantido_em %}Nenhum — a reavaliação foi concluída em {{ proveniencia.mantido_em|date:"d/m/Y H:i" }} com resultado pior, e o atacado foi mantido.{% else %}Nenhum — este recurso não produziu resultado sucessor.{% endif %}</dd>
+    <dd>Nenhum — este recurso não produziu resultado sucessor.</dd>
   {% endif %}</div>
   {% if proveniencia.sucessor %}
   <div><dt>Motivo da superação</dt><dd>{{ proveniencia.sucessor.motivo_da_superacao }}</dd></div>

@@ -163,6 +163,8 @@ def test_a_reavaliacao_pior_termina_com_o_resultado_mantido(
     consolidar = reverse("interface:consolidar-resultados", args=[edital.id, etapa])
     previa = client.post(consolidar, {"inscricao_id": [str(inscricao.id)]}).content.decode()
     assert "resultado mantido: a reavaliação saiu pior" in previa
+    assert "1 reavaliação encerrada com o resultado mantido" in previa
+    assert "1 eliminada" not in previa, "o ato não elimina ninguém"
     assert "40" not in previa[previa.index("<tbody>") : previa.index("</tbody>")]
     client.post(
         consolidar,
@@ -174,11 +176,15 @@ def test_a_reavaliacao_pior_termina_com_o_resultado_mantido(
     )
     organizacao = client.get(reverse("interface:distribuicao", args=[edital.id, etapa]))
     assert "ainda não cumprida" not in organizacao.content.decode()
+    assert "terminou com o resultado mantido" in " ".join(organizacao.content.decode().split())
     assert ResultadoEtapa.vigentes.get(inscricao=inscricao, etapa_id=etapa) == peca["superado"]
 
     identificar(client, JULGADORA, ["julgador"])
     peca_julgada = client.get(reverse("interface:recurso", args=[peca["recurso"].id]))
-    assert "com resultado pior, e o atacado foi mantido" in peca_julgada.content.decode()
+    decisao = peca_julgada.content.decode()
+    decisao = decisao[decisao.index("<h2>Decisão</h2>") : decisao.index("Efeito sobre o resultado")]
+    assert "a nova avaliação saiu pior, e o resultado foi mantido" in decisao
+    assert "será reavaliada" not in decisao
 
     entrar_como_titular(client, inscricao)
     do_titular = client.get(reverse("portal:recurso", args=[peca["recurso"].id])).content.decode()

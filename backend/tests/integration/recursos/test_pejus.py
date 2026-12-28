@@ -210,6 +210,7 @@ def test_a_reavaliacao_pior_e_registrada_e_nao_vira_sucessor(
     **E a reavaliação termina** (27/12/2026): a consolidação registra que o resultado foi mantido.
     Recusada, a decisão ficava pendente para sempre, e com ela o definitivo e o encerramento.
     """
+    from processo_seletivo.avaliacoes.application.avaliacao import reabrir
     from processo_seletivo.avaliacoes.models import Avaliacao
     from processo_seletivo.divulgacao.domain.publicabilidade import REAVALIACAO_PENDENTE, aferir
     from processo_seletivo.processos.models import AtoAdministrativo
@@ -289,6 +290,19 @@ def test_a_reavaliacao_pior_e_registrada_e_nao_vira_sucessor(
     assert consolidar_a_nova("consolidar-pejus") == declarado
     assert consolidar_a_nova("consolidar-pejus-2")["feitas"] == 0
     assert AtoAdministrativo.objects.filter(operation=selectors.REAVALIACAO_MANTIDA).count() == 1
+    # A que embasou o encerramento não se reabre: voltaria à Mesa sem poder ser concluída.
+    nova = Avaliacao.objects.get(inscricao_id=peca["inscricao"].id, concluida_por=outra)
+    with pytest.raises(DomainError) as recusa:
+        reabrir(
+            actor=_gestor(),
+            processo_id=cenario["edital"].processo_id,
+            avaliacao_id=nova.pk,
+            motivo="Erro de digitação.",
+            expected_revision=nova.revision,
+            idempotency_key="reabrir-pejus",
+            correlation_id="pejus",
+        )
+    assert recusa.value.code == "avaliacao_encerrou_reavaliacao"
     # A avaliação **existe**: o que não existe é o sucessor pior.
     assert Avaliacao.objects.filter(
         inscricao_id=peca["inscricao"].id, concluida_por=outra, pontuacao=Decimal("61.0000")
