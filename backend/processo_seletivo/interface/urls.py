@@ -716,6 +716,12 @@ urlpatterns = [
     ),
     # A classificação pende do marco publicado, e não de uma Etapa isolada: o mesmo ato serve
     # tanto ao marco intermediário quanto à combinação final de várias Etapas (015, D-001).
+    # O percurso de uma pessoa (230). Pende do Edital, e não do marco: atravessa todos.
+    path(
+        "editais/<uuid:edital_id>/percursos/<uuid:inscricao_id>",
+        views.percurso_da_inscricao,
+        name="percurso",
+    ),
     path(
         "editais/<uuid:edital_id>/marcos/<uuid:marco_id>",
         views.ordenacao,

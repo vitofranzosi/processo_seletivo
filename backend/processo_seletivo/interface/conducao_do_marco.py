@@ -72,7 +72,7 @@ from processo_seletivo.divulgacao.domain.publicabilidade import aferir as aferir
 from processo_seletivo.divulgacao.models import Natureza, PublicacaoResultado
 from processo_seletivo.editais.domain import marcos
 from processo_seletivo.editais.domain.recortes import recortes_do_perfil
-from processo_seletivo.interface import porque_da_ordem
+from processo_seletivo.interface import mudanca_do_calculo, porque_da_ordem
 from processo_seletivo.interface.templatetags.interface_extras import contagem
 from processo_seletivo.ocupacao.application.emissao import emitir_apuracao
 from processo_seletivo.ocupacao.application.selectors import (
@@ -604,6 +604,7 @@ def _alcance_da_ordem(edital, conteudo, perfil, marco):
                 com_posicao=com_posicao,
                 sem_posicao=sem_posicao,
                 faixa=lida,
+                retrato=mudanca_do_calculo.compor(proposta, lida),
             )
         )
     return itens
@@ -973,6 +974,7 @@ def praticar(
                     "rotulo": rotulo,
                     "feito": False,
                     "razao": recusa.detail,
+                    "codigo": recusa.code,
                     "url": _tela_do_recorte(edital, marco_id, operacao, lista_id),
                 }
             )

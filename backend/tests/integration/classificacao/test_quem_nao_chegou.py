@@ -193,7 +193,7 @@ def test_quem_a_faixa_nem_considerou_nao_aparece_como_pendente(
     etapas = {str(item["id"]): item for item in _conteudo(edital)["stages"]}
     [tardia] = inscrever(edital, 1, primeiro=699)
 
-    faixas = explicacao._fora_da_faixa(
+    faixas = explicacao.fora_da_faixa(
         edital,
         PROFILE_ID,
         {tardia.id: {"modality_id": None}},
@@ -256,7 +256,7 @@ def test_a_faixa_de_outro_perfil_nao_alcanca_ninguem_daqui(
     etapas = {str(item["id"]): item for item in _conteudo(edital)["stages"]}
 
     assert (
-        explicacao._fora_da_faixa(
+        explicacao.fora_da_faixa(
             edital,
             uuid.uuid4(),
             {inscricoes[0].id: {"modality_id": None}},
@@ -304,7 +304,7 @@ def test_o_motivo_do_cpf_e_o_da_decisao_que_valia_na_data(selecao):
     fora = {maria.id: {}, outra.id: {}}
 
     def sem_efeito(em=None):
-        return explicacao._sem_efeito_pelo_cpf(maria.edital, fora, em)
+        return explicacao.sem_efeito_pelo_cpf(maria.edital, fora, em)
 
     antes = timezone.now()
     decisao.confirmar(

@@ -91,7 +91,7 @@ contagem de quem foi empurrado. Uma nota corrigida desloca dezenas, e listar tod
     <tbody>
     {% for linha in linhas %}<tr{% if linha.empate_residual %} class="grupo-empatado"{% endif %}>
       <td>{% if linha.posicao %}{{ linha.posicao }}º{% if linha.empate_residual %}<span class="situacao s-EM_REVISAO">Empate residual</span>{% endif %}{% else %}Sem posição{% endif %}</td>
-      <td>{{ linha.inscricao.nome }}<span class="protocolo">{{ linha.inscricao.protocolo|default:linha.inscricao_id }}</span></td>
+      <td><a href="{% url 'interface:percurso' edital.id linha.inscricao_id %}">{{ linha.inscricao.nome }}</a><span class="protocolo">{{ linha.inscricao.protocolo|default:linha.inscricao_id }}</span></td>
       {% if tem_grupos_na_ordem %}<td>{{ linha.grupo|default:"—" }}</td>{% endif %}
       <td>{% if linha.modalidade_id %}{{ linha.modalidade|default:"Modalidade fora da versão deste ato" }}{% else %}<span class="nenhuma">Não declarada</span>{% endif %}</td>
       {% if not do_sorteio %}<td class="numero">{% if linha.pontuacao_combinada is None %}<span class="nenhuma">Não se aplica</span>{% else %}{{ linha.pontuacao_combinada|pontuacao }}{% endif %}</td>{% endif %}

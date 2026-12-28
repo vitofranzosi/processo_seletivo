@@ -64,6 +64,7 @@ está feito, e o que o domínio impede agora. Esta tela não grava nada.
   {% for item in a_praticar %}
   <input type="hidden" name="recorte" value="{{ item.campo }}">
   <input type="hidden" name="assinatura_{{ item.campo }}" value="{{ item.assinatura }}">
+  {% if item.retrato %}<input type="hidden" name="retrato_{{ item.campo }}" value="{{ item.retrato }}">{% endif %}
   {% endfor %}
   {% if operacao == "publicar" %}
   <input type="hidden" name="natureza" value="{{ natureza }}">

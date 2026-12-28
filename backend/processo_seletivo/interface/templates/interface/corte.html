@@ -160,8 +160,8 @@ divergência genérica uma vez.
     {% for item in proposta.itens %}
       <tr>
         <td>{% if item.posicao %}{{ item.posicao }}º{% else %}<span class="nenhuma">Sem posição</span>{% endif %}</td>
-        <td>{{ item.inscricao.protocolo|default:item.inscricao_id }}{% if item.inscricao.nome %} — {{ item.inscricao.nome }}{% endif %}</td>
-        <td>{% if item.consequencia == "PROGREDIU" %}Progride{% if item.excedente_por_empate %} <span class="situacao s-EM_REVISAO">Excedente por empate</span>{% endif %}{% else %}Fora da faixa{% endif %}</td>
+        <td>{{ item.inscricao.protocolo|default:item.inscricao_id }}{% if item.inscricao.nome %} — <a href="{% url 'interface:percurso' edital.id item.inscricao_id %}">{{ item.inscricao.nome }}</a>{% endif %}</td>
+        <td>{% if item.consequencia == "PROGREDIU" %}Progride{% if item.excedente_por_empate %} <span class="situacao s-EM_REVISAO">Excedente por empate</span>{% endif %}{% else %}Fora da faixa{% if item.outra_lista %}; segue pela lista {{ item.outra_lista }}{% endif %}{% endif %}</td>
         <td>{{ item.motivo }}</td>
       </tr>
     {% endfor %}

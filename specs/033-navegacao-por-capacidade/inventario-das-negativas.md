@@ -164,6 +164,7 @@ reprova**, e obrigar quem o escreveu a classificá-lo é o ponto.
 | 5287 | `_perfil_do_marco` | não | não | objeto inexistente | marco sem Perfil no conteúdo publicado |
 | 5318 | `emitir_ordenacao` | sim | não | propagação de 404 do domínio | idem |
 | 5381 | `emitir_ordenacao` | sim | não | propagação de 404 do domínio | idem |
+| 9535 | `_conferir_a_ordenacao` | sim | não | propagação de 404 do domínio | **acrescentada pela `229`** — a conferência que saiu de `emitir_ordenacao`, sob a mesma porta |
 | 5403 | `corte_historico` | sim | não | objeto inexistente | corte inexistente dentro de Edital já autorizado |
 | 5471 | `_identidade_ou_404` | não | não | objeto inexistente | identificador que não é UUID |
 | 5507 | `corte` | sim | não | propagação de 404 do domínio | idem |
@@ -172,6 +173,7 @@ reprova**, e obrigar quem o escreveu a classificá-lo é o ponto.
 | 6004 | `emitir_corte_view` | sim | não | propagação de 404 do domínio | idem |
 | 6036 | `continuar_corte_view` | sim | não | propagação de 404 do domínio | idem |
 | 6049 | `ato_de_ordenacao` | sim | não | objeto inexistente | ato inexistente dentro de Edital já autorizado |
+| 9764 | `percurso_da_inscricao` | sim | não | objeto inexistente | **acrescentada pela `230`** — rascunho, inscrição de outro Edital ou que não existe, dentro de Edital já autorizado; a falta de base é a recusa explicada |
 | 6124 | `_edital_para_publicar` | sim | sim | escopo institucional ∪ inexistente | **porta `_edital_para_publicar`** — consulta filtra por escopo; a recusa por capacidade dela já é 403 |
 | 6131 | `_ato_para_publicar` | não | não | objeto inexistente | `_ato_para_publicar` não recebe ator: não é porta |
 | 6181 | `_renderizar_previa` | sim | não | propagação de 404 do domínio | idem |
@@ -273,6 +275,8 @@ O que mudou desde então, e por quê:
 | **+3 funções** | a `201` pôs `interface/modelos_de_edital.py` na varredura: a biblioteca de modelos da `188` tinha duas negativas — a porta `_destino` e a aplicação sem destino — que a lista literal de módulos deixava passar caladas, e a `201` acrescentou a terceira, a aplicação de modelo do GPS sem destino. A chave de modelo do GPS inexistente responde pelo `not_found` do domínio |
 | **+2 funções** | a `112` acrescentou a porta do não publicado, em módulo próprio (`interface/porta_do_nao_publicado.py`), na varredura: 404 a quem não sabe que o Edital, a Retificação ou o Processo existe. É a única classe de autorização que responde 404 por decisão escrita, ao lado das sete de 18/09 |
 | **+2 funções** | a `197` acrescentou a tela própria de instrução do recurso, em módulo de view próprio (`interface/instrucao_do_recurso.py`), na varredura: a porta do recurso e a da lista do Edital. Nas duas, 404 só para o inexistente ou de outra unidade, e a falta de base é a recusa explicada (403). A rota do envio mudou de módulo e de porta, e não de endereço |
+| **+1 função** | a `229` tirou de `emitir_ordenacao` a conferência, que agora é `_conferir_a_ordenacao` e também a abre quando a recusa volta a ela. É a mesma propagação do 404 do domínio, sob a mesma porta (linhas do `emitir_ordenacao` acima) |
+| **+1 função** | a `230` acrescentou `percurso_da_inscricao`, o percurso de uma pessoa: objeto inexistente — rascunho, inscrição de outro Edital ou que não existe, dentro de Edital já autorizado. A falta de base é a recusa explicada da porta da classificação |
 
 **A linha da `031` é o detector funcionando, e na primeira oportunidade real.** Ela não veio desta
 feature: entrou pela `main`, no merge, e a `T038` reprovou a suíte pedindo que fosse classificada.

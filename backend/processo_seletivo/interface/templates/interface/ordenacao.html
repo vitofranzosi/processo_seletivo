@@ -169,7 +169,9 @@ divergência genérica uma vez.
   {% if recomputavel %}<p>A norma ou o universo atual produzem uma proposta diferente. O ato continua vigente e produzindo efeito até que um sucessor seja emitido.</p>
   {% else %}<p>Não há regra vigente com que comparar. O ato permanece íntegro, vigente e reproduzível pela versão histórica que o governou.</p>{% endif %}
   <ul>{% for item in divergencias %}<li>{{ item.descricao }}</li>{% endfor %}</ul>
+  {% if mudanca_no_ato %}{% include "interface/_o_que_mudou.html" with mudanca=mudanca_no_ato quando="No ato vigente" %}{% endif %}
   {% if posicoes_divergentes %}
+  <details class="nao-chegaram"><summary>Ver posição a posição</summary>
   <div class="tabela-rolavel">
   <table>
     <caption>Mudanças posição a posição</caption>
@@ -182,7 +184,7 @@ divergência genérica uma vez.
       <td>{% if item.agora %}{{ item.agora.pontuacao|pontuacao }}{% else %}<span class="nenhuma">—</span>{% endif %}</td>
     </tr>{% endfor %}</tbody>
   </table>
-  </div>
+  </div></details>
   {% endif %}
 </section>
 {% endif %}
@@ -213,7 +215,7 @@ divergência genérica uma vez.
     {% for item in posicoes %}
       <tr{% if item.empate_residual %} class="grupo-empatado"{% endif %}>
         <td>{{ item.posicao }}º{% if item.empate_residual %}<span class="situacao s-EM_REVISAO" aria-describedby="sobre-o-que-sobrou">Empate residual</span>{% endif %}</td>
-        <td>{{ item.nome }}<span class="protocolo">{{ item.protocolo|default:item.inscricao_id }}</span></td>
+        <td><a href="{% url 'interface:percurso' edital.id item.inscricao_id %}">{{ item.nome }}</a><span class="protocolo">{{ item.protocolo|default:item.inscricao_id }}</span></td>
         {% if tem_grupos_na_ordem %}<td>{{ item.grupo|default:"—" }}</td>{% endif %}
         <td>{% if item.modalidade_id %}{{ item.modalidade|default:"Modalidade fora da versão vigente" }}{% else %}<span class="nenhuma">Não declarada</span>{% endif %}</td>
         <td class="numero">{% if item.pontuacao is None %}<span class="nenhuma">Não se aplica</span>{% else %}{{ item.pontuacao|pontuacao }}{% endif %}</td>
@@ -261,7 +263,7 @@ divergência genérica uma vez.
   <table>
     <caption class="oculto">Participantes do universo sem posição classificatória</caption>
     <thead><tr><th scope="col">Inscrição</th><th scope="col">Participante</th><th scope="col">Consequência</th><th scope="col">Motivo</th></tr></thead>
-    <tbody>{% for item in sem_posicao %}<tr><td>{{ item.protocolo|default:item.inscricao_id }}</td><td>{{ item.nome }}</td><td>{{ item.consequencia_por_extenso|default:"Sem pontuação" }}</td><td>{{ item.motivo }}</td></tr>{% endfor %}</tbody>
+    <tbody>{% for item in sem_posicao %}<tr><td>{{ item.protocolo|default:item.inscricao_id }}</td><td><a href="{% url 'interface:percurso' edital.id item.inscricao_id %}">{{ item.nome }}</a></td><td>{{ item.consequencia_por_extenso|default:"Sem pontuação" }}</td><td>{{ item.motivo }}</td></tr>{% endfor %}</tbody>
   </table>
   </div>
 </section>
@@ -335,6 +337,7 @@ sucessora, e as citações vão com ela.
   <input type="hidden" name="lista" value="{{ lista_id|default_if_none:'' }}">
   <input type="hidden" name="chave_idempotencia" value="{{ chave_idempotencia }}">
   <input type="hidden" name="confirmacao_do_calculo" value="{{ confirmacao_do_calculo }}">
+  <input type="hidden" name="retrato" value="{{ retrato }}">
   {% comment %}A posição, a nota e o desempate nunca vêm do navegador. O POST só confirma que o servidor deve recalcular e constituir o ato.{% endcomment %}
   {% comment %}
   **O botão abre a conferência, e o rótulo o diz** (polimento de 11/11) — como o gesto dos titulares
