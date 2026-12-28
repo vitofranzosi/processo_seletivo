@@ -169,6 +169,11 @@ def chamar_na_ampla(certame, gestor, prefixo, quantas=3):
     **Três enchem a ampla destes cenários**, que publica duas e recebe uma: só com ela cheia a
     destinação deixa de se desfazer (155, R-005). Onde a faixa não chega a três, a seguinte é
     pedida, com todos já habilitados.
+
+    **A chave conta as faixas pedidas, e não as chamadas feitas.** Quando o sorteio põe em terceiro
+    a cotista que desistiu — uma vez em oito —, a faixa seguinte só alcança ela, e a fila continua
+    vazia: o segundo pedido, com o mesmo número de chamadas, repetia a chave com outro conteúdo e
+    caía em `idempotency_conflict`.
     """
     from processo_seletivo.convocacao.application.selectors import contexto_do_recorte
     from processo_seletivo.ocupacao.application.causar_faixa import causar_faixa_seguinte
@@ -185,20 +190,22 @@ def chamar_na_ampla(certame, gestor, prefixo, quantas=3):
     }
     apurar(certame, gestor, chave=f"{prefixo}-ampla-recebe", motivo="Vaga recebida")
     chamadas = []
+    faixas = 0
     while len(chamadas) < quantas:
         fila = contexto_do_recorte(**recorte)["fila"]
         if not fila:
+            faixas += 1
             causar_faixa_seguinte(
                 actor=gestor,
                 processo_id=certame["processo"].id,
                 **recorte,
-                idempotency_key=f"{prefixo}-faixa-{len(chamadas)}",
+                idempotency_key=f"{prefixo}-faixa-{faixas}",
                 correlation_id="teste-155",
             )
             apurar(
                 certame,
                 gestor,
-                chave=f"{prefixo}-ampla-recebe-{len(chamadas)}",
+                chave=f"{prefixo}-ampla-recebe-{faixas}",
                 motivo="Faixa seguinte",
             )
             continue
