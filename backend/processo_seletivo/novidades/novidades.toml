@@ -15,6 +15,59 @@
 # ---- dezembro de 2026 ----------------------------------------------------------------------------
 
 [[nota]]
+id = "por-que-esta-nesta-posicao"
+data = 2026-12-27
+categoria = "novidade"
+relevancia = "transformadora"
+titulo = "Saiba por que cada pessoa está naquela posição da lista"
+resumo = """
+Ligue a chave na lista de classificação, e cada linha diz o motivo: a nota ou o critério que desempatou. Antes
+de classificar, o GPS também avisa quem ainda falta avaliar. Você responde a quem perguntar sem refazer conta.
+"""
+exemplo = """
+No Edital 12/2026, a Ana e o Bruno têm 49 pontos. Na linha do Bruno, você lê que a Ana tem mais experiência: 76
+meses, contra 62. No alto da página, o aviso de que a avaliação do Caio ainda não saiu.
+"""
+onde = "Na página de classificação da lista, a chave “Mostrar por que cada pessoa está na posição”."
+prs = [749]
+specs = ["228"]
+
+[[nota]]
+id = "percurso-de-uma-pessoa"
+data = 2026-12-27
+categoria = "novidade"
+relevancia = "transformadora"
+titulo = "“Por que ela não está na lista?” A resposta numa página só"
+resumo = """
+Clique no nome de alguém na classificação e veja onde a pessoa está agora e por onde passou: notas, listas, vaga
+e convocação, com o motivo de cada passo. Acabou a busca de página em página.
+"""
+exemplo = """
+Perguntam pela Fátima, que concorre por cota. Você clica no nome dela e lê: ela ocupa vaga pela ampla
+concorrência, e por isso não conta nas vagas da reserva.
+"""
+onde = "Na página de classificação da lista, clique no nome da pessoa."
+prs = [751]
+specs = ["230"]
+
+[[nota]]
+id = "o-que-mudou-enquanto-voce-conferia"
+data = 2026-12-27
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "A lista mudou enquanto você conferia? Veja quem mudou e por quê"
+resumo = """
+Se uma nota entra no meio da conferência, o GPS não grava nada e mostra quem entrou, quem saiu e o motivo. Você
+decide ali mesmo, sem reler a lista inteira.
+"""
+exemplo = """
+Você vai classificar 62 pessoas, e a nota da Dora acaba de sair. O GPS mostra que ela entrou em 25º lugar, e que
+o Elias caiu para 26º porque ela passou à frente.
+"""
+prs = [750]
+specs = ["229"]
+
+[[nota]]
 id = "aviso-da-data-da-extracao"
 data = 2026-12-26
 categoria = "melhoria"
