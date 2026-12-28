@@ -8,7 +8,7 @@ e na maioria das conferências não se faz.
   {% if ato %}<p class="nota">O ato guarda só quem ele considerou. Os motivos abaixo vêm dos registros até a data dele.</p>{% endif %}
   {% for motivo, pessoas in nao_chegaram %}
   <details class="nao-chegaram"><summary>{{ motivo }}: {{ pessoas|length|contagem:"pessoa,pessoas" }}</summary>
-    <ul>{% for pessoa in pessoas %}<li>{{ pessoa.nome }} <span class="protocolos">{{ pessoa.protocolo }}</span></li>{% endfor %}</ul></details>
+    <ul>{% for pessoa in pessoas %}<li><a href="{% url 'interface:percurso' edital.id pessoa.id %}">{{ pessoa.nome }}</a> <span class="protocolos">{{ pessoa.protocolo }}</span></li>{% endfor %}</ul></details>
   {% endfor %}
 </section>
 {% endif %}

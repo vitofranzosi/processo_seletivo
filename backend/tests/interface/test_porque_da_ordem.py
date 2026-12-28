@@ -88,7 +88,7 @@ def razao_de(corpo, nome):
     linha = next(
         achado
         for achado in re.findall(r"<tr[^>]*>\s*<td>\d+º.*?</tr>", corpo, re.S)
-        if f"<td>{nome}<" in achado
+        if f">{nome}<" in achado
     )
     return texto(re.search(r'<td class="razao.*?</td>', linha, re.S).group(0))
 
@@ -217,7 +217,7 @@ def test_a_faixa_prevista_e_a_distincao(presidencia, trio):
     corpo, lido = resposta.content.decode(), texto(resposta)
 
     marca = corpo.index("Faixa prevista: até aqui, por 3 pessoas, número fixo do Edital")
-    assert corpo.index("<td>Candidata 2283<") < marca < corpo.index("<td>Candidata 2284<")
+    assert corpo.index(">Candidata 2283<") < marca < corpo.index(">Candidata 2284<")
     assert "Estar na faixa não é ter vaga." in lido
     assert "É previsão: quem a define é outro ato, depois deste." in lido
     assert "Quem ocupa cada vaga e quem é convocado se definem depois, cada um no seu ato" in lido

@@ -240,6 +240,7 @@ from processo_seletivo.interface import (
     orientacao_da_convocacao,
     origens,
     pagina_do_processo,
+    percurso,
     pessoa_da_conferencia,
     porque_da_ordem,
     providencias,
@@ -9759,6 +9760,65 @@ def _com_a_inscricao(itens):
     return itens
 
 
+@require_http_methods(["GET"])
+def percurso_da_inscricao(request, edital_id, inscricao_id):
+    """Onde uma pessoa está no certame, e por quê (230).
+
+    **A porta é a da classificação** (FR-13201): presidência, gestão da comissão ou auditoria. A
+    ficha da inscrição pede a permissão do Gestor e mostra os dados pessoais; aqui não há CPF, data
+    de nascimento nem documento.
+    """
+    from processo_seletivo.inscricoes.models import Inscricao
+
+    ator, edital, _ = _edital_para_classificar(request, edital_id)
+    if ator is None:
+        return identidade.pedir_identificacao(request)
+    # O rascunho não é participação, e quem o começou ainda não se apresentou à comissão.
+    inscricao = (
+        Inscricao.objects.filter(pk=inscricao_id, edital=edital)
+        .exclude(status=Inscricao.Status.RASCUNHO)
+        .first()
+    )
+    if inscricao is None:
+        raise Http404
+    return marcar_como_privada(
+        render(
+            request,
+            "interface/percurso.html",
+            {
+                "processo": edital.processo,
+                "edital": edital,
+                "inscricao": inscricao,
+                "percurso": percurso.montar(edital, inscricao),
+            },
+        )
+    )
+
+
+def _por_qual_lista_segue(edital, marco_id, lista_id, itens):
+    """Ao lado de "Fora da faixa", a outra lista que leva a pessoa (230, FR-13207)."""
+    fora = [item for item in itens if item["consequencia"] != "PROGREDIU"]
+    perfil, _ = _marco_publicado(edital, marco_id)
+    if not fora or perfil is None:
+        return
+    rotulos = dict(
+        recortes_do_perfil(effective_version(edital_id=edital.id).content, perfil_id=perfil["id"])
+    )
+    # Uma lista só: não há outra por onde seguir, e a consulta seria à toa.
+    if len(rotulos) < 2:
+        return
+    segue = percurso.segue_por(
+        edital,
+        perfil_id=perfil["id"],
+        marco_id=marco_id,
+        lista_id=lista_id,
+        inscricoes=[item["inscricao_id"] for item in fora],
+        rotulos=rotulos,
+    )
+    for item in fora:
+        item["outra_lista"] = segue.get(str(item["inscricao_id"]), "")
+
+
 def _identidade_ou_404(valor):
     """Uma identidade vinda da URL ou do formulário, ou `None` — e nunca lixo para o ORM.
 
@@ -9865,6 +9925,7 @@ def corte(request, edital_id, marco_id):
         codigo_da_recusa = erro.code
     if proposta:
         _com_a_inscricao(proposta["itens"])
+        _por_qual_lista_segue(edital, marco_id, lista_id, proposta["itens"])
     # O aviso só sai no formulário de emissão, que só quem emite vê: os outros não pagam a leitura.
     espera = (
         _espera_do_corte(edital, marco_id, lista_id)
@@ -14091,6 +14152,7 @@ def emitir_corte_view(request, edital_id, marco_id):
                 request, edital, marco_id, lista_id, destino=destino, recusa=recusa.detail
             )
         _com_a_inscricao(proposta["itens"])
+        _por_qual_lista_segue(edital, marco_id, lista_id, proposta["itens"])
         # **A assinatura é recomposta aqui**, pela razão de `emitir_ordenacao`: o que se confirma
         # é o que **esta** página declara, e a divergência com a tela anterior é dita.
         recomposta = assinatura_do_corte(proposta, geracao=geracao)

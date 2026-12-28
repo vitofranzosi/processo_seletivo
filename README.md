@@ -660,6 +660,7 @@ Incrementos, na ordem em que foram especificados:
 | [`227`](specs/227-seis-decisoes/spec.md) | **Cinco das seis decisões aprovadas em 26/12.** A presidência suspensa passa a condução ao Gestor; aviso na data da extração; a posição do empate no Edital; o aviso a quem ficou sem entrevista; e dois campos sem leitor que deixam de ser gravados |
 | [`228`](specs/228-classificacao-que-se-explica/spec.md) | **A lista se explica, aprovada em 27/12.** Cada posição diz o critério que a separou da vizinha; a presidência vê quem falta avaliar, as regras e a faixa prevista antes de classificar; e o ato antigo se explica com a regra e a nota da sua data. Os próximos incrementos estão no [`roadmap`](doc/roadmap-classificacao-explicavel.md) |
 | [`229`](specs/229-o-que-mudou-no-calculo/spec.md) | **O que mudou no cálculo, seguida em 27/12.** Quando uma nota entra no meio da conferência, a página diz quem mudou, o efeito na faixa e a causa, e a recusa volta à própria conferência. Quem decide se grava continua sendo a assinatura do cálculo |
+| [`230`](specs/230-uma-pessoa-do-comeco-ao-fim/spec.md) | **Uma pessoa, do começo ao fim, seguida em 27/12.** Do nome na lista abre-se o percurso dela: onde está agora, cada Etapa, cada lista, a faixa, a vaga e a convocação, com o motivo de cada passo. A página do corte diz por qual lista segue quem ficou fora |
 
 A [Constituição](.specify/memory/constitution.md) prevalece sobre todos.
 
