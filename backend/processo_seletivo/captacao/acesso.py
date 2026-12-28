@@ -73,10 +73,15 @@ class Confirmacao:
         return convites.editais_do_email(self.convite.email_canonico, agora, confirmado_em=self.em)
 
 
+def entra_pela_permissao(request):
+    ator = identidade.ator_da_sessao(request)
+    return ator is not None and ator.can(PERMISSAO)
+
+
 def da_requisicao(request, agora):
     """O `Visitante`, ou `None` a quem nada alcança."""
     ator = identidade.ator_da_sessao(request)
-    unidade = ator.institution_scope if ator is not None and ator.can(PERMISSAO) else ""
+    unidade = ator.institution_scope if entra_pela_permissao(request) else ""
     if not unidade and (televisao := _televisao(request)) is not None:
         escolhidos = frozenset(televisao.editais.values_list("pk", flat=True))
         return Visitante(

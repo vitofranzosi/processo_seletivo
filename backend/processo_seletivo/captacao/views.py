@@ -43,7 +43,12 @@ def central(request):
         resto = request.GET.copy()
         del resto[acesso.PARAMETRO]
         destino = request.path + (f"?{resto.urlencode()}" if resto else "")
-        return acesso.guardar(sem_guardar(redirect(destino)), televisao)
+        resposta = sem_guardar(redirect(destino))
+        if acesso.entra_pela_permissao(request):
+            # Quem criou o link e o experimenta no próprio navegador (234, EC-4). Guardado, o cookie
+            # deixaria a central aberta naquele computador depois que a sessão dele vencesse.
+            return resposta
+        return acesso.guardar(resposta, televisao)
     visitante = acesso.da_requisicao(request, timezone.now())
     if visitante is None:
         confirmacao = acesso.confirmacao_guardada(request)

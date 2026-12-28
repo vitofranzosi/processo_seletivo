@@ -65,7 +65,8 @@ Ninguém guardou o endereço, ou ele foi parar num grupo de mensagens. A gestora
 - **EC-1** Recarregar a página que mostrou o link: ele não é mostrado de novo, e não nasce outra TV.
 - **EC-2** Link retirado, trocado ou digitado errado, ao ser aberto: a página diz que ele não vale e a quem pedir outro. A TV que já estava ligada vai para a entrada da gestão.
 - **EC-3** Os Editais escolhidos encerraram as inscrições: a TV diz que não há seleção aberta.
-- **EC-4** Quem criou o link abre-o no próprio navegador: continua vendo a central como pessoa, com o caminho de volta à gestão.
+- **EC-4** Quem criou o link abre-o no próprio navegador: continua vendo a central como pessoa, com o caminho de volta à gestão, e o navegador dele não vira uma TV:
+  quando a sessão termina, a central pede o login.
 - **EC-5** Quem criou o link perde o papel: a TV continua, porque o link é da unidade, e outro Gestor o retira.
 - **EC-6** O botão de copiar não funciona naquele navegador: o endereço está escrito na tela, e se copia à mão. Ele é curto e sem letras que se confundem, porque às vezes é digitado no
   controle remoto.

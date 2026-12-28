@@ -11,7 +11,7 @@ from django.test import Client
 from django.urls import reverse
 
 from processo_seletivo.auditoria.models import RegistroAuditoria
-from processo_seletivo.captacao import televisoes
+from processo_seletivo.captacao import acesso, televisoes
 from processo_seletivo.captacao.models import Televisao
 from processo_seletivo.interface.identidade import PAPEIS
 from tests.fixtures.captacao import criar_tv, entrar_como_televisao, oferta, publicar
@@ -344,8 +344,10 @@ def test_quem_criou_o_link_continua_vendo_como_pessoa_no_proprio_navegador(gesto
     """EC-4."""
     link = _link(_criar(gestor, edital=[str(editais["58"].pk)]))
 
-    assert gestor.get(link).status_code == 302
+    entrada = gestor.get(link)
 
+    assert entrada.status_code == 302 and "chave" not in entrada["Location"]
+    assert acesso.COOKIE not in entrada.cookies, "saindo da gestão, a central não fica aberta"
     assert "Voltar à gestão" in gestor.get(CENTRAL).content.decode()
     assert _numeros(gestor) == ["28", "58"]
     assert Televisao.objects.get().consultou_em is None
