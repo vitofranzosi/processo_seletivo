@@ -1,0 +1,53 @@
+{% load estaticos %}<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Central de captação · Ifes</title>
+<link rel="stylesheet" href="{% estatico 'captacao/central.css' %}">
+</head>
+<body data-versao="{{ versao }}" data-dados="{% url 'interface:central-de-captacao-dados' %}" data-som-da-inscricao="{% estatico 'captacao/sons/inscricao.mp3' %}" data-som-da-meta="{% estatico 'captacao/sons/meta.mp3' %}">
+<main>
+  <header class="topo">
+    <p class="marca"><span aria-hidden="true"><i></i><i></i><i></i><i></i></span><b>ifes</b> Central de captação</p>
+    <div class="controles">
+      {% if da_gestao %}<a href="{% url 'interface:lista' %}">Voltar à gestão</a>{% endif %}
+      <span id="posicao" hidden></span>
+      <button id="rodizio" aria-pressed="false">Rodízio</button>
+      <button id="som" aria-pressed="false">Ligar o som</button>
+      <button id="tela-cheia">Tela cheia</button>
+    </div>
+  </header>
+  <div class="cabeca">
+    <div>
+      <nav id="trilha" aria-label="Onde estou"></nav>
+      <h1 id="titulo">Seleções em andamento</h1>
+      <p id="subtitulo"></p>
+    </div>
+    <p class="estado" id="estado"><span id="estado-texto">Conectando ao GPS</span></p>
+    <p class="relogio"><strong id="hora"></strong><span id="data"></span></p>
+  </div>
+  <div class="conteudo" id="conteudo"></div>
+  <footer id="fonte"></footer>
+</main>
+<div class="aviso" id="aviso" role="status">
+  <p><strong id="aviso-titulo"></strong><span id="aviso-onde"></span></p>
+  <p class="total"><strong id="aviso-total"></strong><span id="aviso-de-que"></span></p>
+</div>
+<div class="marco" id="marco" role="dialog" aria-labelledby="marco-titulo" hidden>
+  <div>
+    <h2 id="marco-titulo"></h2>
+    <p class="quantas" id="marco-quantas"></p>
+    <p id="marco-onde"></p>
+    <p>Mais gente a caminho de uma oportunidade de formação.</p>
+    <button id="marco-fechar">Voltar ao painel</button>
+  </div>
+</div>
+<template id="modelo-do-mapa"><svg viewBox="0 0 400 620" role="img" aria-label="Inscrições por município do Espírito Santo">
+{% include "captacao/_mapa_do_es.html" %}</svg>
+<p class="faixas"><span class="faixa-1">5 a 9</span><span class="faixa-2">10 a 19</span><span class="faixa-3">20 a 49</span><span class="faixa-4">50 ou mais</span></p>
+<small>Limites: IBGE, simplificados</small></template>
+<script src="{% estatico 'captacao/central.js' %}"></script>
+</body>
+</html>

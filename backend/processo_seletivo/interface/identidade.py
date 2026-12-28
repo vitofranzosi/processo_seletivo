@@ -121,6 +121,11 @@ PAPEIS = {
             # identidade e não deve conhecer quem a consome. A grafia é conferida por
             # `tests/authorization/test_visao_institucional.py`.
             "visao:consultar",
+            # A central de captação (232, FR-13441): os números de inscrição da unidade, que a visão
+            # acima já lhe mostra. Permissão própria, porque o papel Captação a tem sozinha, e quem
+            # só acompanha não lê o resto do panorama. A grafia é conferida por
+            # `tests/captacao/test_acesso.py`.
+            "captacao:consultar",
             # Manter as autoridades da própria unidade — cadastrar, corrigir e encerrar (060,
             # `D-005`). **Configuração administrativa da unidade, e não ato de publicação**: quem a
             # tem não publica por tê-la, e quem publica não a ganha por publicar. Permissão própria,
@@ -180,6 +185,10 @@ PAPEIS = {
     # corta todas as designações de uma vez. A grafia é conferida por
     # `tests/authorization/test_papel_da_formalizacao.py`.
     "formalizacao": ("Formalização", ["formalizacao:acessar"]),
+    # Quem acompanha as inscrições chegando — a direção, a comunicação — sem conduzir seleção (232,
+    # FR-13441). Papel **próprio e restrito**: abre a central de captação da unidade, que só traz
+    # totais, e nada mais da gestão. A grafia é conferida por `tests/captacao/test_acesso.py`.
+    "captacao": ("Captação", ["captacao:consultar"]),
 }
 
 
@@ -209,6 +218,7 @@ DESCRICOES = {
         "Consulta e exporta os documentos dos aptos para formalização nos Editais em que foi "
         "designado."
     ),
+    "captacao": "Acompanha, na central de captação, as inscrições em andamento da unidade.",
 }
 
 # A origem da identidade na sessão (075, `FR-1698`). A institucional é a segunda (106): é ela que
@@ -333,8 +343,8 @@ DURACAO_MAXIMA = "duracao_maxima"
 INATIVIDADE = "inatividade"
 
 # O cabeçalho com que a interface declara uma requisição que ela fez sozinha (107, `FR-3123`). Ele
-# só **tira** atividade: quem o forjasse encurtaria a própria sessão, e nada mais. Hoje nenhuma
-# requisição da gestão o envia — não há sondagem periódica —, e ele existe para a primeira que vier.
+# só **tira** atividade: quem o forjasse encurtaria a própria sessão, e nada mais. Quem o envia é a
+# consulta periódica da central de captação (232, FR-13446).
 CABECALHO_AUTOMATICA = "Requisicao-Automatica"
 
 

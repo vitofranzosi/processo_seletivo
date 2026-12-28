@@ -209,6 +209,8 @@ urlpatterns = [
     # A trilha da unidade (108): só leitura, sem identificador no endereço — a unidade é a do ator.
     path("trilha-da-unidade", trilha_da_unidade.trilha_da_unidade, name="trilha-da-unidade"),
     path("visao-geral", views.visao_geral, name="visao-geral"),
+    # A central de captação (232). Por `include`, e não por import: a app é ponta.
+    path("central-de-captacao/", include("processo_seletivo.captacao.urls")),
     # A Agenda dos Editais (101): só leitura, as duas visualizações na mesma rota.
     path("agenda", views.agenda, name="agenda"),
     # As Novidades do GPS (168): o que mudou no produto, e o que a identidade ainda não viu.

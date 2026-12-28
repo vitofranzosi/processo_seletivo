@@ -888,6 +888,9 @@ nomeia a variável.
 | `INTEGRACAO_IFES_ADS_URL` | obrigatória com a anterior | `https://<ifes-ads>/api/v1/processo-seletivo/eventos/` | Recusa sem `https://`, com credencial, consulta ou fragmento |
 | `INTEGRACAO_IFES_ADS_SEGREDO_ARQUIVO` | obrigatória com a anterior | `/etc/processoseletivo/integracao-ifes-ads.segredo` | **O caminho**, e não o segredo. O arquivo tem 32 bytes ou mais, é lido a cada execução e nunca aparece em log |
 | `INTEGRACAO_IFES_ADS_DESDE` | obrigatória com a anterior | um instante **anterior à primeira publicação de edital em produção**, ISO 8601 com fuso | O marco. Atos anteriores a ele nunca são enviados; por isso ele nasce antes da primeira publicação, e não no dia em que se liga a integração |
+| `CENTRAL_DE_CAPTACAO` | opcional | **ausente**, até as respostas a P-2 e P-3 da spec `232` | A página de televisão com as inscrições em andamento, no menu da gestão, para quem tem o papel Captação ou Gestor. Ligada sem o bloco `/static/captacao/` do §14, abre sem desenho |
+| `CENTRAL_DE_CAPTACAO_INSCRICOES_POR_VAGA` | opcional | `4` | A meta da central: quantas inscrições por vaga imediata se deseja. De 2 em diante |
+| `CENTRAL_DE_CAPTACAO_CHAVE_ARQUIVO` | opcional | `/etc/processoseletivo/central-de-captacao.chave` | **O caminho**, e não a chave. É com ela que a televisão entra, sem o login de ninguém. O arquivo tem 32 caracteres ou mais, é lido a cada consulta e nunca aparece em log. Ausente, nenhuma televisão entra |
 | `ARQUIVOS_CANDIDATOS_LIMITE_BYTES` | opcional | padrão, 10 MiB | Se mudar, ajuste o `client_max_body_size` de `/selecoes/` (§14) |
 | `EDITAL_ANEXOS_LIMITE_BYTES` | opcional | padrão, 5 MiB | Se mudar, ajuste o de `/gestao/` |
 | `SORTEIO_FONTE_TIMEOUT_SEGUNDOS`, `SORTEIO_FONTE_TENTATIVAS` | opcional | padrão, 10 e 3 | `base.py:160-161` |
@@ -1837,6 +1840,12 @@ server {
     # gestão, o portal e a página de erro perdem a paleta inteira.
     location ^~ /static/shared/ {
         alias /opt/processoseletivo/current/backend/processo_seletivo/shared/static/shared/;
+        add_header Cache-Control $cache_do_estatico always;
+        add_header X-Content-Type-Options "nosniff" always;
+        access_log off;
+    }
+    location ^~ /static/captacao/ {
+        alias /opt/processoseletivo/current/backend/processo_seletivo/captacao/static/captacao/;
         add_header Cache-Control $cache_do_estatico always;
         add_header X-Content-Type-Options "nosniff" always;
         access_log off;

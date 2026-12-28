@@ -31,6 +31,7 @@ ICONES = {
     "participante-piloto-assistente": "frasco",
     "comunicacao": "megafone",
     "formalizacao": "pacote",
+    "captacao": "televisao",
 }
 
 # Sujeitos da trilha que não são pessoas da equipe: o candidato tem eixo próprio, a implantação é
@@ -42,8 +43,8 @@ _FORA_DA_EQUIPE = ("cand:", "implantacao", "treino.")
 # A partir de quantas entradas a busca aparece (`FR-1695`). Abaixo disso, ela é um campo a mais
 # entre a pessoa e uma lista que cabe inteira na tela. Eram 8, os papéis de então; o nono, o da
 # comunicação (111), sobe o limiar junto, para que a lista só de papéis continue sem busca; e o
-# décimo, o da formalização (117), também.
-LIMIAR_DA_BUSCA = 10
+# décimo, o da formalização (117), e o da captação (232), também.
+LIMIAR_DA_BUSCA = 11
 
 
 def iniciais(subject):

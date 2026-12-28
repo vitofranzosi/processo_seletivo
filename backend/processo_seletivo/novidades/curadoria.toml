@@ -162,3 +162,7 @@ prs = [706]
 [[sem_nota]]
 motivo = "Os eventos de conversão ao ifes-ads estão desligados em todo ambiente e não têm tela: nada muda para quem opera o GPS."
 prs = [709]
+
+[[sem_nota]]
+motivo = "A central de captação está desligada em produção até duas respostas do Ifes: a nota sai quando ela for ligada."
+prs = [763]
