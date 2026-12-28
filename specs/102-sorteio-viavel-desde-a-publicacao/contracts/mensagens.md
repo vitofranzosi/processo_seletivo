@@ -88,7 +88,38 @@ Quando o método vigente já difere do comprometido (FR-2661):
 > Para sortear, nesta ordem:
 >
 > 1. Publique a relação nova, sucedendo esta, no formulário logo abaixo.
-> 2. Observe a nova ocorrência e realize o sorteio.
+> 2. Só depois observe a nova extração e realize o sorteio.
+
+Quando a extração mudou (revisão de 28/12/2026, em qualquer fonte), a primeira frase é seguida de:
+
+> Ela foi congelada em {data} às {hora} com a extração {antiga} de {fonte}, e o Edital declara agora a
+> {nova} de {fonte}.
+
+E, se os números da extração nova já foram obtidos, os passos são outros:
+
+> Os números da extração {nova} já foram obtidos, em {data} às {hora}, e por isso ela também não serve
+> para uma relação congelada agora.
+>
+> 1. Retifique o Edital de novo, trocando a extração por uma [a partir de **{amanhã}** (se a relação
+>    nova for congelada hoje) | que ainda não aconteceu].
+> 2. Publique a relação nova, sucedendo esta, no formulário logo abaixo.
+> 3. Só depois observe a nova extração e realize o sorteio.
+>
+> Publicar a relação nova sem retificar antes não resolve.
+
+Com as inscrições em curso, o passo de suceder é *"Depois do fim das inscrições, publique a relação
+nova, sucedendo esta."*, e o dia sugerido leva *"(contado do fim das inscrições)"*.
+
+Na anulação, quando a relação nova é a que ficou com a extração antiga, o bloco inteiro é outro:
+
+> **Esta relação nova não serve para anular o sorteio com a extração do Edital.** Ela foi congelada em
+> {data} às {hora} com a extração {antiga} de {fonte}, e uma relação congelada não acompanha
+> Retificações.
+>
+> **Não publique outra relação:** a anulação só aceita a que sucede diretamente a do sorteio anulado.
+> [Para anular, o Edital precisa voltar a declarar a extração {antiga} de {fonte}: retifique o Edital e
+> depois observe essa extração. | A extração desta relação também não serve, e por isso o GPS não tem
+> como concluir esta anulação.]
 
 E, se a extração retificada também for cedo demais para uma relação congelada hoje:
 
@@ -111,9 +142,27 @@ A frase inteira é desta feature desde a revisão de 30/10; o fuso dos instantes
 Com fonte que publica a hora, a primeira frase é *"…e a fonte situa a extração {referência} de
 {fonte} a partir de {data hora}, antes disso."*, e o passo 1 não traz data.
 
+## 6. A recusa `occurrence_not_declared` depois de uma Retificação (FR-2661, revisão de 28/12/2026)
+
+Só quando a extração é a do Edital vigente e a relação é da anterior; nos outros casos a frase é a da
+`021`.
+
+> A relação foi congelada em {data hora} com a extração {antiga} de {fonte}, e uma Retificação trocou a
+> extração do Edital pela {nova} de {fonte}. Uma relação congelada não acompanha Retificações, e os
+> números da extração nova já foram obtidos: ela também não serve para uma relação congelada agora.
+> Para sortear, nesta ordem: (1) retifique o Edital de novo, trocando a extração por uma {de dia
+> posterior… | que ainda não aconteceu}; (2) publique a relação nova, sucedendo esta; (3) só depois
+> observe a nova extração e realize o sorteio.
+
+Na anulação, a primeira parte é seguida de:
+
+> …: para anular com ela, a extração precisa ser a {antiga} de {fonte}. Publicar outra relação não
+> resolve, porque a anulação só aceita a que sucede diretamente a do sorteio anulado.
+
 ## Onde **não** aparece nada
 
-- Fonte que publica a data e a hora (D-006), inclusive a `Fonte de demonstração` atual.
+- Fonte que publica a data e a hora (D-006), inclusive a `Fonte de demonstração` atual — salvo a
+  extração trocada por Retificação (seções 4 e 6), que vale para toda fonte.
 - Período de inscrições sem designação, sem término ou cancelado, ou com mais de um Evento marcado.
 - Método com achado de forma, de fonte ou de instante.
 - Ocorrência substituta: a regra de substituição não publica instante.

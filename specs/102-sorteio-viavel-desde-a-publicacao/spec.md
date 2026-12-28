@@ -343,6 +343,8 @@ com inscrições encerradas (FR-346 da `028`).
 - **FR-2657**: A conferência de publicação e de Retificação, o aviso antes do congelamento
   (FR-2659) e o diagnóstico da relação congelada (FR-2660, FR-2661) MUST valer só para método cuja
   fonte publica só a data. Para fonte que publica a data e a hora, nenhum deles aparece (D-006).
+  *Revisão de 28/12/2026*: a exceção não alcança a extração trocada por Retificação (FR-2661), que
+  não depende de data nenhuma.
 
 #### Antes de congelar
 
@@ -365,6 +367,19 @@ com inscrições encerradas (FR-346 da `028`).
 - **FR-2661**: Quando o método já foi retificado e a relação congelada ainda cita a versão anterior,
   a tela MUST dizer que falta o passo de suceder a relação. A relação congelada não lê o método
   vigente.
+  *Revisão de 28/12/2026, pedida pelo usuário*: vale para **toda fonte**, e também quando a extração
+  da relação é viável. O que decide é a extração que cada método manda usar agora, já com a regra de
+  substituição: retificar só o texto da semente, ou declarar a substituta da vez, não prende a
+  relação. Se os números da extração nova já foram obtidos, a tela MUST dizer que a saída começa por
+  retificar de novo, porque uma relação congelada agora nasceria depois deles. A recusa
+  `occurrence_not_declared`, nesse caso, MUST dizer que a relação é que ficou com a extração antiga,
+  e dar os mesmos passos. O caso é o Edital 005/2027: a tela dizia "Pendente", oferecia o botão, e a
+  recusa afirmava que o Edital declarava o concurso que acabara de ser trocado.
+  Três limites da mesma revisão. Observada a extração da relação, a data que a fonte devolveu MUST
+  prevalecer sobre a prevista. Com as inscrições em curso, a tela MUST dizer que a relação nova só
+  pode ser publicada depois do fim delas, e contar dali o primeiro dia. E, na anulação, MUST NOT
+  mandar suceder a relação nova: o sorteio sucessor só aceita a que sucede diretamente a do anulado,
+  e a saída, quando há, é o Edital voltar a declarar a extração dela.
 
 #### A recusa
 

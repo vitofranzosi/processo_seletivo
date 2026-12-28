@@ -110,6 +110,19 @@ def proxima_a_observar(metodo, indisponiveis):
     )
 
 
+def da_vez(metodo, indisponiveis):
+    """`(fonte, referência)` que este método manda usar agora — ou `None`, se não aponta nenhuma.
+
+    É o que se compara entre o método que a relação comprometeu e o vigente: diferentes, a relação
+    está presa à extração antiga, e a que o Edital declara hoje não a sorteia. **Os dois resumos não
+    servem para isso**: retificar só o texto da semente muda o resumo e não muda a extração.
+    """
+    try:
+        return str((metodo or {}).get("source") or ""), proxima_a_observar(metodo, indisponiveis)
+    except DomainError:
+        return None
+
+
 def derivavel(referencia, *, regra=OCORRENCIA_SEGUINTE_DA_MESMA_FONTE) -> bool:
     """Se a regra publicada **sabe derivar** a seguinte a partir desta referência (035, FR-515).
 
@@ -157,6 +170,7 @@ __all__ = [
     "REGRAS",
     "admissivel",
     "cadeia",
+    "da_vez",
     "derivavel",
     "proxima_a_observar",
     "regra_publicada",

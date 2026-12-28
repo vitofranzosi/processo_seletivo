@@ -276,17 +276,45 @@ botão de simular, e não há o que simular antes da semente (FR-030, D-010).
     {% endcomment %}
     {% with d=recorte.diagnostico_da_relacao %}
     <div class="erro">
-      {% if d.metodo_retificado %}
+      {% if d.na_anulacao %}
+      {% comment %} **Suceder de novo não é saída aqui**: a anulação só aceita a relação que sucede
+      diretamente a do sorteio anulado, e a terceira da cadeia inutilizaria esta (021, FR-054). {% endcomment %}
+      <p><strong>Esta relação nova não serve para anular o sorteio com a extração do Edital.</strong>
+        Ela foi congelada em {{ d.congelada_em|date:"d/m/Y" }} às {{ d.congelada_em|date:"H:i" }}
+        com a extração {{ d.referencia }} de {{ d.fonte }}, e uma relação congelada não acompanha Retificações.</p>
+      <p><strong>Não publique outra relação:</strong> a anulação só aceita a que sucede diretamente a do sorteio anulado.
+        {% if d.volta_para %}Para anular, o Edital precisa voltar a declarar a extração {{ d.volta_para.referencia }} de {{ d.volta_para.fonte }}:
+        {% if pode_retificar %}<a href="{% url 'interface:retificar' edital.id %}">retifique o Edital</a>{% else %}peça a quem elabora as Retificações deste Edital que o retifique{% endif %} e depois observe essa extração.
+        {% else %}A extração desta relação também não serve, e por isso o GPS não tem como concluir esta anulação.{% endif %}</p>
+      {% elif d.metodo_retificado %}
       <p><strong>A extração já foi trocada por Retificação, mas esta relação continua presa à extração antiga.</strong>
-        Uma relação congelada não acompanha Retificações.</p>
+        {% if d.extracao_nova %}Ela foi congelada em {{ d.congelada_em|date:"d/m/Y" }} às {{ d.congelada_em|date:"H:i" }}
+        com a extração {{ d.referencia }} de {{ d.fonte }}, e o Edital declara agora a {{ d.extracao_nova.referencia }} de {{ d.extracao_nova.fonte }}. {% endif %}Uma
+        relação congelada não acompanha Retificações.</p>
+      {% if d.nova_ja_observada %}
+      {% comment %} Os números já saíram: a relação nova, congelada agora, nasceria depois deles, e o
+      sorteio a recusaria também. Mandar só suceder repetiria a recusa. {% endcomment %}
+      <p>Os números da extração {{ d.nova_ja_observada.referencia }} já foram obtidos, em {{ d.nova_ja_observada.observada_em|date:"d/m/Y" }} às {{ d.nova_ja_observada.observada_em|date:"H:i" }}, e por
+        isso ela também não serve para uma relação congelada agora.</p>
       <p>Para sortear, nesta ordem:</p>
       <ol>
-        <li>Publique a relação nova, sucedendo esta, no formulário logo abaixo.</li>
-        <li>Observe a nova extração e realize o sorteio.</li>
+        <li>{% if pode_retificar %}<a href="{% url 'interface:retificar' edital.id %}">Retifique o Edital de novo</a>{% else %}Peça a quem elabora as Retificações deste Edital que o retifique de novo{% endif %},
+          trocando a extração por uma {% if d.nova_ja_observada.so_a_data %}a partir de <strong>{{ d.primeiro_dia|date:"d/m/Y" }}</strong>
+          {% if inscricoes_em_curso %}(contado do fim das inscrições){% else %}(se a relação nova for congelada hoje){% endif %}{% else %}que ainda não aconteceu{% endif %}.</li>
+        <li>{% include "interface/_suceder_a_relacao.html" %}</li>
+        <li>Só depois observe a nova extração e realize o sorteio.</li>
       </ol>
-      {% if d.nova_cedo_demais %}
+      <p>Publicar a relação nova sem retificar antes não resolve.</p>
+      {% else %}
+      <p>Para sortear, nesta ordem:</p>
+      <ol>
+        <li>{% include "interface/_suceder_a_relacao.html" %}</li>
+        <li>Só depois observe a nova extração e realize o sorteio.</li>
+      </ol>
+      {% endif %}
+      {% if d.nova_cedo_demais and not d.nova_ja_observada %}
       <p><strong>Atenção:</strong> a extração nova ({{ d.nova_cedo_demais.referencia }}, de {{ d.nova_cedo_demais.dia|date:"d/m/Y" }})
-        também é cedo demais para uma relação congelada hoje. Retifique de novo, para uma extração a
+        também é cedo demais para uma relação congelada {% if d.nova_cedo_demais.inscricoes_correndo %}depois do fim das inscrições{% else %}hoje{% endif %}. Retifique de novo, para uma extração a
         partir de {{ d.nova_cedo_demais.primeiro_dia|date:"d/m/Y" }}, antes de publicar a relação nova.</p>
       {% endif %}
       {% else %}
@@ -298,8 +326,8 @@ botão de simular, e não há o que simular antes da semente (FR-030, D-010).
       <ol>
         <li>{% if pode_retificar %}<a href="{% url 'interface:retificar' edital.id %}">Retifique o Edital</a>{% else %}Peça a quem elabora as Retificações deste Edital que o retifique{% endif %},
           trocando a extração por uma a partir de <strong>{{ d.primeiro_dia|date:"d/m/Y" }}</strong>
-          (se a relação nova for congelada hoje).</li>
-        <li>Publique a relação nova, sucedendo esta, no formulário logo abaixo.</li>
+          {% if inscricoes_em_curso %}(contado do fim das inscrições){% else %}(se a relação nova for congelada hoje){% endif %}.</li>
+        <li>{% include "interface/_suceder_a_relacao.html" %}</li>
         <li>Observe a nova extração e realize o sorteio.</li>
       </ol>
       <p>Publicar a relação nova sem retificar antes não resolve.</p>
@@ -325,7 +353,7 @@ botão de simular, e não há o que simular antes da semente (FR-030, D-010).
     aviso de congelamento inviável quando ele vale só para a sucessão (FR-4032): a relação nova
     seria congelada na hora.
     {% endcomment %}
-    <details class="sucessao"{% if recorte.diagnostico_da_relacao %} open{% endif %}>
+    <details class="sucessao"{% if recorte.diagnostico_da_relacao and not recorte.diagnostico_da_relacao.na_anulacao %} open{% endif %}>
     <summary>Suceder esta relação (exige motivo)</summary>
     {% if congelar_agora_inviavel and not recorte.diagnostico_da_relacao %}
     {% include "interface/_congelamento_inviavel.html" with para_a_sucessao=True %}

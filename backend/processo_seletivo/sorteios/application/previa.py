@@ -101,11 +101,27 @@ def recortes_do_marco(*, edital, perfil_id, marco_id, at=None):
             continue
         # **A data concreta da saída**, supondo a relação nova congelada hoje: é o dia que quem
         # retifica precisa escolher, e fazer a conta ao vivo era o que a primeira versão pedia.
-        diagnostico["primeiro_dia"] = viabilidade.primeiro_dia_possivel(agora)
+        #
+        # **Com as inscrições em curso, a conta parte do fim delas**: hoje a relação não se congela.
+        diagnostico["primeiro_dia"] = viabilidade.primeiro_dia_possivel(
+            _congelamento_mais_cedo(versao.content, agora, suspensao=suspensao)
+        )
         # **E se a extração já retificada também for cedo demais**, o operador precisa saber antes
         # de suceder: a relação nova seria condenada do mesmo jeito.
         diagnostico["nova_cedo_demais"] = (
             congelar_agora_inviavel if diagnostico["metodo_retificado"] else None
+        )
+        # **E se os números da extração nova já saíram**, suceder agora também não resolve: a
+        # relação nova nasceria depois deles. Foi o que faltou dizer no Edital 005/2027 (28/12):
+        # retificado o concurso, a extração nova foi obtida antes de a relação ser sucedida.
+        diagnostico["nova_ja_observada"] = (
+            _ja_observada(ocorrencia_da_vez, agora) if diagnostico["metodo_retificado"] else None
+        )
+        # O primeiro passo da saída: retificar (de novo), ou já publicar a relação nova.
+        diagnostico["falta_retificar"] = (
+            not diagnostico["metodo_retificado"]
+            or diagnostico["nova_cedo_demais"] is not None
+            or diagnostico["nova_ja_observada"] is not None
         )
     return {
         "perfil": perfil,
@@ -274,7 +290,6 @@ def _congelar_agora_inviavel(conteudo, metodo, proxima_referencia, agora, *, sus
     **Só a ocorrência declarada** (FR-2659). A substituta não tem instante publicado, e prever o dia
     dela seria inventar o que o Edital não diz.
     """
-    from processo_seletivo.inscricoes.domain.periodo import periodo_de_inscricoes
     from processo_seletivo.sorteios.infrastructure.fontes import publica_so_a_data
 
     if not metodo or proxima_referencia != str(metodo.get("occurrence") or ""):
@@ -283,9 +298,7 @@ def _congelar_agora_inviavel(conteudo, metodo, proxima_referencia, agora, *, sus
     limite = viabilidade.limite_previsto(
         metodo.get("occurrenceAt"), so_a_data=publica_so_a_data(fonte)
     )
-    periodo = periodo_de_inscricoes(conteudo, agora, suspensao=suspensao)
-    fim = None if periodo.cancelado else periodo.fim
-    mais_cedo = viabilidade.congelamento_mais_cedo(agora=agora, fim_das_inscricoes=fim)
+    mais_cedo = _congelamento_mais_cedo(conteudo, agora, suspensao=suspensao)
     if not viabilidade.inviavel(limite, mais_cedo):
         return None
     return {
@@ -297,13 +310,49 @@ def _congelar_agora_inviavel(conteudo, metodo, proxima_referencia, agora, *, sus
     }
 
 
+def _congelamento_mais_cedo(conteudo, agora, *, suspensao):
+    from processo_seletivo.inscricoes.domain.periodo import periodo_de_inscricoes
+
+    periodo = periodo_de_inscricoes(conteudo, agora, suspensao=suspensao)
+    fim = None if periodo.cancelado else periodo.fim
+    return viabilidade.congelamento_mais_cedo(agora=agora, fim_das_inscricoes=fim)
+
+
+def _ja_observada(ocorrencia, agora):
+    """A extração vigente que aconteceu antes de qualquer congelamento feito a partir de agora."""
+    from processo_seletivo.sorteios.infrastructure.fontes import publica_so_a_data
+
+    if ocorrencia is None or ocorrencia.indisponivel:
+        return None
+    if ocorrencia.ocorrida_nao_antes_de is None or ocorrencia.ocorrida_nao_antes_de > agora:
+        return None
+    return {
+        "fonte": ocorrencia.fonte,
+        "referencia": ocorrencia.referencia,
+        "observada_em": ocorrencia.observada_em,
+        "so_a_data": publica_so_a_data(ocorrencia.fonte) is True,
+    }
+
+
 def _diagnostico_da_relacao(vigente, sorteio, metodo_vigente):
     """Por que esta relação congelada nunca sorteará com a extração dela — ou `None` (102).
+
+    **São duas razões.** A extração que ela comprometeu é cedo demais (FR-2660), que só se prevê
+    para fonte que publica só a data; ou uma Retificação trocou a extração depois do congelamento
+    (FR-2661), e aí vale para toda fonte: a tela oferece a extração nova, e o sorteio a recusa
+    porque a relação é da antiga. A segunda só aparecia junto da primeira, e o Edital 005/2027
+    mostrava "Pendente" e o botão, sem dizer nada (28/12).
 
     **O método é o da versão que a relação cita, e não o vigente** (FR-2660, FR-2661, R-006). É o
     que o sorteio lê: a relação comprometeu um método ao congelar, e uma Retificação posterior não
     o muda. Ler o vigente aqui repetiria, na explicação, o engano que a tela já comete com a
     ocorrência da vez — e diria "viável" a uma relação que a constituição vai recusar.
+
+    **Observada a extração da relação, vale o que a fonte disse, e não a previsão**: o Edital que
+    errou a data do concurso sorteia com ela se o concurso aconteceu depois do congelamento.
+
+    **Na anulação, suceder de novo não é saída**: o sorteio sucessor só aceita a relação que sucede
+    diretamente a do anulado (021, FR-054), e a terceira da cadeia inutilizaria a segunda.
     """
     from processo_seletivo.sorteios.infrastructure.fontes import publica_so_a_data
     from processo_seletivo.sorteios.models import OcorrenciaDaFonte
@@ -317,24 +366,70 @@ def _diagnostico_da_relacao(vigente, sorteio, metodo_vigente):
         return None
     fonte = comprometido.get("source")
     declarada = str(comprometido.get("occurrence") or "")
-    if OcorrenciaDaFonte.objects.filter(
-        fonte=fonte, referencia=declarada, indisponivel=True
-    ).exists():
-        # A substituta não tem instante publicado (FR-2660): a recusa, se vier, é a de sempre.
-        return None
-    limite = viabilidade.limite_previsto(
-        comprometido.get("occurrenceAt"), so_a_data=publica_so_a_data(fonte)
+    indisponiveis = set(
+        OcorrenciaDaFonte.objects.filter(
+            fonte__in={fonte, (metodo_vigente or {}).get("source")}, indisponivel=True
+        ).values_list("fonte", "referencia")
     )
-    if not viabilidade.inviavel(limite, vigente.publicada_em):
+    # A substituta não tem instante publicado (FR-2660): a recusa por ela, se vier, é a de sempre.
+    limite = (
+        None
+        if (fonte, declarada) in indisponiveis
+        else viabilidade.limite_previsto(
+            comprometido.get("occurrenceAt"), so_a_data=publica_so_a_data(fonte)
+        )
+    )
+    # **O que decide é a extração da vez de cada método, e não o resumo**: retificar o concurso para
+    # a substituta que a regra já apontava, ou só o texto da semente, não prende a relação a nada.
+    nova = _da_vez(metodo_vigente, indisponiveis)
+    antiga = _da_vez(comprometido, indisponiveis)
+    presa = nova is not None and nova != antiga
+    cedo = viabilidade.inviavel(limite, vigente.publicada_em)
+    if not presa and not cedo:
+        return None
+    observada = (
+        OcorrenciaDaFonte.objects.filter(
+            fonte=antiga[0], referencia=antiga[1], ocorrida_nao_antes_de__isnull=False
+        ).first()
+        if antiga is not None
+        else None
+    )
+    if observada is not None:
+        cedo = observada.ocorrida_nao_antes_de <= vigente.publicada_em
+    na_anulacao = sorteio is not None
+    do_anulado = na_anulacao and antiga == (sorteio.ocorrencia.fonte, sorteio.ocorrencia.referencia)
+    if not cedo and not presa:
+        return None
+    if na_anulacao and not cedo and observada is not None and not do_anulado:
+        # A anulação escolhe a extração entre as observadas, e a desta relação está entre elas.
         return None
     return {
         "fonte": fonte,
         "referencia": declarada,
         "dia": limite,
         "congelada_em": vigente.publicada_em,
-        "metodo_retificado": bool(metodo_vigente)
-        and dominio_do_metodo.resumo_do_metodo(metodo_vigente) != vigente.metodo_hash,
+        # A extração, ou a data dela. O texto da semente não conta: não foi o que mudou o sorteio.
+        "metodo_retificado": presa
+        or (
+            bool(metodo_vigente)
+            and _instante_declarado(metodo_vigente) != _instante_declarado(comprometido)
+        ),
+        "na_anulacao": na_anulacao,
+        # Na anulação, a única saída: o Edital voltar a declarar a extração desta relação.
+        "volta_para": (
+            {"fonte": antiga[0], "referencia": antiga[1]}
+            if na_anulacao and antiga is not None and not cedo and not do_anulado
+            else None
+        ),
+        # `(fonte, referência)` que o Edital declara hoje, quando não é a da relação.
+        "extracao_nova": {"fonte": nova[0], "referencia": nova[1]} if presa else None,
     }
+
+
+def _da_vez(metodo, indisponiveis):
+    """`substituicao.da_vez`, com as indisponíveis só da fonte deste método."""
+    fonte = (metodo or {}).get("source")
+    return substituicao.da_vez(metodo, {ref for de, ref in indisponiveis if de == fonte})
 
 
 def _recorte(
