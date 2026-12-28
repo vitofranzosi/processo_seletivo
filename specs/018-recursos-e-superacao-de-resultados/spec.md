@@ -434,7 +434,7 @@ A situação exibida deriva de quais atos existem, e não de coluna a manter coe
 | inadmitido | juízo de admissibilidade negativo — terminal |
 | aguardando julgamento | admitido, sem decisão |
 | decidido | decisão existente |
-| reavaliação determinada, não cumprida | decisão da terceira espécie, sem Resultado sucessor do par posterior a ela |
+| reavaliação determinada, não cumprida | decisão da terceira espécie, sem Resultado sucessor do par posterior a ela nem o ato que a encerrou com o resultado mantido |
 | providência determinada, não cumprida | decisão da quarta espécie que, para o marco pertinente, nenhum ato publicado cita |
 
 É o mesmo idioma de `PENDENTE`/`CONSOLIDADO` na 013 e de vigência na 015 e na 017: **pendência
@@ -1068,8 +1068,9 @@ acaso.
 #### Reavaliação determinada
 
 - **FR-065**: Deferimento com reavaliação determinada MUST NOT criar Resultado sucessor.
-- **FR-066**: A pendência de reavaliação MUST ser derivada — decisão dessa espécie sem Resultado
-  sucessor do par posterior a ela —, e MUST NOT ser coluna de workflow.
+- **FR-066** *(emendada em 27/12/2026)*: A pendência de reavaliação MUST ser derivada — decisão dessa
+  espécie sem Resultado sucessor do par posterior a ela, e sem o ato que a encerrou com o resultado
+  mantido (FR-073) —, e MUST NOT ser coluna de workflow.
 - **FR-067**: A organização da Etapa MUST apresentar a inscrição com reavaliação determinada como
   pendência nomeada, e não como já consolidada, e MUST permitir distribuir, avaliar e consolidar.
 - **FR-068**: A consolidação praticada **em cumprimento de decisão que determinou reavaliação** MUST
@@ -1088,9 +1089,12 @@ acaso.
 - **FR-071**: A posição classificatória MUST NOT compor a comparação de piora.
 - **FR-072**: Concluindo o julgamento por situação pior, o desfecho MUST ser indeferimento, o
   Resultado vigente MUST permanecer e nenhum sucessor MUST nascer.
-- **FR-073**: A vedação MUST alcançar o sucessor produzido pela reavaliação determinada em recurso:
+- **FR-073** *(emendada em 27/12/2026)*: A vedação MUST alcançar o sucessor produzido pela reavaliação determinada em recurso:
   a nova Avaliação MUST poder ser registrada, e o seu Resultado MUST NOT ser consolidado como
-  sucessor quando for pior que o superado protegido.
+  sucessor quando for pior que o superado protegido. Nesse caso a consolidação MUST registrar, por ato
+  sobre a decisão, que a reavaliação terminou com o resultado mantido, e a pendência MUST cessar: sem
+  isso ela segurava o resultado definitivo e o encerramento do Edital para sempre. Quem recorreu MUST
+  ler que a reavaliação foi concluída e o resultado, mantido.
 - **FR-074**: A vedação MUST ser regra de comando e de teste, e MUST NOT ser constraint de esquema.
 
 #### Progressão retroativa

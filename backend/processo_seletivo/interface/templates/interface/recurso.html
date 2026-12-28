@@ -326,7 +326,7 @@ alcançou o que a decisão determinou — e que o anterior continua registrado (
   {% if proveniencia.sucessor %}
     <dd class="destaque">{{ proveniencia.sucessor.get_consequencia_display }}{% if proveniencia.sucessor.pontuacao is not None %} · {{ proveniencia.sucessor.pontuacao }}{% endif %}</dd>
   {% else %}
-    <dd>Nenhum — este recurso não produziu resultado sucessor.</dd>
+    <dd>{% if proveniencia.mantido_em %}Nenhum — a reavaliação foi concluída em {{ proveniencia.mantido_em|date:"d/m/Y H:i" }} com resultado pior, e o atacado foi mantido.{% else %}Nenhum — este recurso não produziu resultado sucessor.{% endif %}</dd>
   {% endif %}</div>
   {% if proveniencia.sucessor %}
   <div><dt>Motivo da superação</dt><dd>{{ proveniencia.sucessor.motivo_da_superacao }}</dd></div>

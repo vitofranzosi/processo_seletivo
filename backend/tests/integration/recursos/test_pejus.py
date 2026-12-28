@@ -205,12 +205,17 @@ def test_a_reavaliacao_pior_e_registrada_e_nao_vira_sucessor(
     tivesse decidido piorar a situação de quem recorreu.
 
     **A nova Avaliação fica registrada.** Ela é o juízo do avaliador, e apagá-la seria mentir sobre
-    o que ele concluiu — o que não acontece é a consolidação dela como sucessor. A recusa nomeia a
-    vedação, para que quem opera não a confunda com um erro de sistema.
+    o que ele concluiu — o que não acontece é a consolidação dela como sucessor.
+
+    **E a reavaliação termina** (27/12/2026): a consolidação registra que o resultado foi mantido.
+    Recusada, a decisão ficava pendente para sempre, e com ela o definitivo e o encerramento.
     """
     from processo_seletivo.avaliacoes.models import Avaliacao
+    from processo_seletivo.divulgacao.domain.publicabilidade import REAVALIACAO_PENDENTE, aferir
+    from processo_seletivo.processos.models import AtoAdministrativo
+    from processo_seletivo.recursos.application import selectors
     from processo_seletivo.recursos.application.julgar import julgar
-    from processo_seletivo.resultados.application.consolidacao import consolidar
+    from processo_seletivo.resultados.application.consolidacao import MANTIDO, consolidar, prever
     from tests.fixtures.mesa import concluir_como, distribuir_para
 
     peca = cenario_julgavel(
@@ -237,19 +242,53 @@ def test_a_reavaliacao_pior_e_registrada_e_nao_vira_sucessor(
     distribuir_para(cenario, _gestor(), [outra], [peca["inscricao"]], chave="lote-pejus")
     concluir_como(cenario, outra, peca["inscricao"], pontuacao="61.0000")
 
-    declarado = consolidar(
-        actor=_gestor(),
-        processo_id=cenario["edital"].processo_id,
-        edital_id=cenario["edital"].id,
-        etapa_id=cenario["etapa"],
-        inscricao_ids=[peca["inscricao"].id],
-        idempotency_key="consolidar-pejus",
-        correlation_id="pejus",
-    )
+    alvo = {
+        "edital": cenario["edital"],
+        "etapa_id": cenario["etapa"],
+        "inscricao_ids": [peca["inscricao"].id],
+    }
+    _etapa, (previsto,), recusas = prever(**alvo)
+    assert (previsto.efeito, previsto.causa, recusas) == ("HABILITADA", MANTIDO, [])
+    assert selectors.reavaliacoes_pendentes(cenario["edital"]), "conferir não encerra nada"
 
-    assert declarado["feitas"] == 0
-    assert declarado["recusadas"] == 1
-    assert "não pode agravar" in " ".join(item["motivo"] for item in declarado["motivos"])
+    def consolidar_a_nova(chave):
+        return consolidar(
+            actor=_gestor(),
+            processo_id=cenario["edital"].processo_id,
+            edital_id=cenario["edital"].id,
+            etapa_id=cenario["etapa"],
+            inscricao_ids=[peca["inscricao"].id],
+            idempotency_key=chave,
+            correlation_id="pejus",
+        )
+
+    def impede_o_definitivo():
+        lido = aferir(
+            edital=cenario["edital"],
+            marco_id=cenario["marco"],
+            ato=cenario["ato"],
+            natureza="DEFINITIVA",
+        )
+        return lido.codigo == REAVALIACAO_PENDENTE
+
+    assert impede_o_definitivo()
+
+    declarado = consolidar_a_nova("consolidar-pejus")
+
+    assert not impede_o_definitivo()
+
+    assert (declarado["feitas"], declarado["recusadas"]) == (1, 0)
+    decisao = DecisaoRecurso.objects.get(recurso=peca["recurso"])
+    ato = AtoAdministrativo.objects.get(operation=selectors.REAVALIACAO_MANTIDA)
+    assert ato.aggregate_id == decisao.pk
+    assert "61" not in ato.reason, "a nota não vai à trilha"
+    assert selectors.reavaliacoes_pendentes(cenario["edital"]) == {}
+    assert selectors.reavaliacao_pendente_do_par(peca["inscricao"].id, cenario["etapa"]) is None
+    assert selectors.mantido_em(peca["recurso"]) == ato.occurred_at
+    # A mesma chave devolve o mesmo desfecho; outra encontra a inscrição já consolidada.
+    assert consolidar_a_nova("consolidar-pejus") == declarado
+    assert consolidar_a_nova("consolidar-pejus-2")["feitas"] == 0
+    assert AtoAdministrativo.objects.filter(operation=selectors.REAVALIACAO_MANTIDA).count() == 1
     # A avaliação **existe**: o que não existe é o sucessor pior.
     assert Avaliacao.objects.filter(
         inscricao_id=peca["inscricao"].id, concluida_por=outra, pontuacao=Decimal("61.0000")
@@ -283,3 +322,28 @@ def _outro_avaliador(cenario):
         chave="aloc-pejus-us5",
     )
     return "ana"
+
+
+def test_a_segunda_reavaliacao_nao_se_encerra_com_a_avaliacao_da_primeira():
+    """A avaliação que saiu pior continua elegível, e é anterior à segunda decisão."""
+    from datetime import timedelta
+    from types import SimpleNamespace
+
+    from django.utils import timezone
+
+    from processo_seletivo.resultados.application.consolidacao import _conclusao_a_consolidar
+    from processo_seletivo.resultados.application.prontidao import Conclusao
+
+    agora = timezone.now()
+    pessoa = SimpleNamespace(id="ana")
+    decisao = SimpleNamespace(
+        resultado_protegido=SimpleNamespace(avaliacao_id="original"), decidido_em=agora
+    )
+    antiga = Conclusao("primeira", "PONTUADA", 61, "", "v1", concluida_em=agora - timedelta(days=1))
+    nova = antiga._replace(avaliacao_id="segunda", concluida_em=agora + timedelta(days=1))
+
+    def escolhida(*conclusoes):
+        return _conclusao_a_consolidar({"elegiveis": {"ana": list(conclusoes)}}, pessoa, decisao)
+
+    assert escolhida(antiga) is None
+    assert escolhida(antiga, nova) == nova

@@ -19,9 +19,12 @@ import pytest
 from django.urls import reverse
 
 from processo_seletivo.avaliacoes.models import Atribuicao
+from processo_seletivo.recursos.application.julgar import julgar
 from processo_seletivo.recursos.models import DecisaoRecurso
 from processo_seletivo.resultados.models import ResultadoEtapa
-from tests.fixtures.recursos_us4 import JULGADORA, cenario_julgavel
+from tests.fixtures.divulgacao import entrar_como_titular
+from tests.fixtures.mesa import concluir_como, distribuir_para
+from tests.fixtures.recursos_us4 import JULGADORA, cenario_julgavel, julgador
 from tests.interface.conftest import identificar
 
 pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.integration]
@@ -132,6 +135,56 @@ def test_a_reavaliacao_determinada_se_cumpre_pelas_telas(
     assert vigente.resultado_anterior_id == peca["superado"].id
     assert vigente.decisao_id == decisao.id
     assert vigente.consequencia == ResultadoEtapa.Consequencia.HABILITADA
+
+
+def test_a_reavaliacao_pior_termina_com_o_resultado_mantido(
+    client, seletor_ligado, gestor, api_client, manager_headers, process_payload
+):
+    """A comissão lê, antes e depois, que o resultado foi mantido; e quem recorreu também."""
+    peca = cenario_julgavel(
+        gestor, api_client, manager_headers, process_payload, seed=165, codigo="0865"
+    )
+    cenario, inscricao = peca["cenario"], peca["inscricao"]
+    edital, etapa = cenario["edital"], cenario["etapa"]
+    julgar(
+        actor=julgador(),
+        recurso_id=peca["recurso"].id,
+        especie=DecisaoRecurso.Especie.REAVALIACAO_DETERMINADA,
+        motivacao="Reavalie-se a prova didática por avaliador diverso.",
+        etapa_id=etapa,
+        assinatura_do_resultado=str(peca["superado"].id),
+        idempotency_key="reav-telas-pior",
+    )
+    cenario["membros"]["ana"] = _avaliadora_diversa(cenario)
+    distribuir_para(cenario, gestor, ["ana"], [inscricao], chave="reav-telas-pior")
+    concluir_como(cenario, "ana", inscricao, pontuacao="40.0000")
+
+    identificar(client, "carlos", ["gestor"])
+    consolidar = reverse("interface:consolidar-resultados", args=[edital.id, etapa])
+    previa = client.post(consolidar, {"inscricao_id": [str(inscricao.id)]}).content.decode()
+    assert "resultado mantido: a reavaliação saiu pior" in previa
+    assert "40" not in previa[previa.index("<tbody>") : previa.index("</tbody>")]
+    client.post(
+        consolidar,
+        {
+            "confirmar": "1",
+            "chave_idempotencia": _campo(previa, "chave_idempotencia"),
+            "inscricoes": _campo(previa, "inscricoes"),
+        },
+    )
+    organizacao = client.get(reverse("interface:distribuicao", args=[edital.id, etapa]))
+    assert "ainda não cumprida" not in organizacao.content.decode()
+    assert ResultadoEtapa.vigentes.get(inscricao=inscricao, etapa_id=etapa) == peca["superado"]
+
+    identificar(client, JULGADORA, ["julgador"])
+    peca_julgada = client.get(reverse("interface:recurso", args=[peca["recurso"].id]))
+    assert "com resultado pior, e o atacado foi mantido" in peca_julgada.content.decode()
+
+    entrar_como_titular(client, inscricao)
+    do_titular = client.get(reverse("portal:recurso", args=[peca["recurso"].id])).content.decode()
+    assert "A reavaliação foi concluída em" in do_titular
+    assert "o seu resultado foi mantido" in do_titular
+    assert "pior" not in do_titular
 
 
 def test_o_julgamento_volta_com_o_gravado_o_que_vem_depois_e_a_volta(

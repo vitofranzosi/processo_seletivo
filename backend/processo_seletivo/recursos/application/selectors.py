@@ -105,6 +105,17 @@ def resumo(peca):
     }
 
 
+def mantido_em(peca):
+    """Quando a reavaliação desta peça terminou com o resultado mantido, ou `None`.
+
+    Fora de `resumo`, que a lista do titular chama por peça: só a página do recurso pergunta.
+    """
+    decisao = next(iter(peca.decisoes.all()), None)
+    if decisao is None or decisao.especie != DecisaoRecurso.Especie.REAVALIACAO_DETERMINADA:
+        return None
+    return atos_que_mantiveram([decisao.pk]).get(decisao.pk)
+
+
 def _situacao(juizo, decisao):
     if juizo is None:
         return AGUARDANDO_ADMISSIBILIDADE
@@ -320,6 +331,7 @@ def proveniencia(peca):
         "especie_rotulo": ESPECIES[decisao.especie] if decisao is not None else "",
         "resultado_superado": superado,
         "sucessor": _sucessor(superado),
+        "mantido_em": mantido_em(peca),
     }
 
 
@@ -354,13 +366,14 @@ def reavaliacoes_pendentes(edital, etapa_id=None):
     de perda que não produz erro nenhum: o dicionário simplesmente fica menor.
 
     Pendente é **derivado**, e não coluna (D-010): a decisão determinou reavaliar, e o cumprimento
-    é a existência de um sucessor do Resultado protegido. Uma coluna `cumprida` seria estado a
-    manter coerente onde a existência de linha já responde — e o primeiro lugar onde ela apareceria
-    é justamente aqui, por conveniência de uma tela de organização da Etapa (FR-066).
+    é a existência de um sucessor do Resultado protegido — ou do ato que o manteve, quando a nova
+    avaliação saiu pior (`atos_que_mantiveram`). Uma coluna `cumprida` seria estado a manter
+    coerente onde a existência de linha já responde — e o primeiro lugar onde ela apareceria é
+    justamente aqui, por conveniência de uma tela de organização da Etapa (FR-066).
 
-    Duas consultas, e não uma por inscrição: as decisões da espécie vêm em bloco, e os sucessores
-    dos Resultados que elas protegem vêm em outra. Perguntar por linha seria o custo que a 012
-    recusou.
+    Três consultas, e não uma por inscrição: as decisões da espécie, os sucessores dos Resultados
+    que elas protegem e os atos que os mantiveram vêm em bloco. Perguntar por linha seria o custo
+    que a 012 recusou.
     """
     decisoes = (
         DecisaoRecurso.objects.filter(
@@ -383,11 +396,34 @@ def reavaliacoes_pendentes(edital, etapa_id=None):
             resultado_anterior_id__in=[item.resultado_protegido_id for item in decisoes]
         ).values_list("resultado_anterior_id", flat=True)
     )
+    mantidas = atos_que_mantiveram(item.pk for item in decisoes)
     pendentes = {}
     for decisao in decisoes:
-        if decisao.resultado_protegido_id not in cumpridas:
+        if decisao.resultado_protegido_id not in cumpridas and decisao.pk not in mantidas:
             pendentes[(decisao.recurso.inscricao_id, decisao.etapa_id)] = decisao
     return pendentes
+
+
+# O ato que encerra a reavaliação sem Resultado novo (018, FR-073).
+REAVALIACAO_MANTIDA = "recurso:reavaliacao-mantida"
+
+
+def atos_que_mantiveram(decisoes_ids):
+    """`{decisao_id: instante}` das reavaliações concluídas com o Resultado protegido mantido.
+
+    A nova avaliação saiu pior, e a vedação de piora impede o sucessor. Sem este ato a decisão
+    ficava pendente para sempre: segurava o resultado definitivo, o encerramento do Edital e a vaga
+    de cota, e a única saída era o avaliador mudar o que concluiu.
+    """
+    from processo_seletivo.processos.models import AtoAdministrativo
+
+    return dict(
+        AtoAdministrativo.objects.filter(
+            aggregate_type=DecisaoRecurso.__name__,
+            aggregate_id__in=list(decisoes_ids),
+            operation=REAVALIACAO_MANTIDA,
+        ).values_list("aggregate_id", "occurred_at")
+    )
 
 
 def reavaliacao_pendente_do_par(inscricao_id, etapa_id):
@@ -414,7 +450,7 @@ def reavaliacao_pendente_do_par(inscricao_id, etapa_id):
     cumprida = ResultadoEtapa.objects.filter(
         resultado_anterior_id=decisao.resultado_protegido_id
     ).exists()
-    return None if cumprida else decisao
+    return None if cumprida or atos_que_mantiveram([decisao.pk]) else decisao
 
 
 # ---------------------------------------------------------------------------

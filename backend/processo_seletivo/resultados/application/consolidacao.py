@@ -26,6 +26,7 @@ from processo_seletivo.comissoes.application.comissao import identificador
 from processo_seletivo.inscricoes.application.rascunho import nome_da_modalidade
 from processo_seletivo.inscricoes.models import Inscricao
 from processo_seletivo.processos.models import Edital
+from processo_seletivo.recursos.application.selectors import REAVALIACAO_MANTIDA
 from processo_seletivo.resultados.application import comprovacao as comprovacao_do_grupo
 from processo_seletivo.resultados.application.prontidao import (
     AGUARDANDO_O_CORTE,
@@ -143,9 +144,9 @@ SEM_REAVALIACAO = "a reavaliação determinada por recurso ainda não foi conclu
 REAVALIACAO_COLEGIADA = (
     "a reavaliação determinada não está disponível contra o Resultado de uma Etapa colegiada"
 )
-PIORARIA = (
-    "a reavaliação produziu resultado pior que o protegido pela decisão, e o recurso não pode "
-    "agravar a situação de quem recorreu; a avaliação fica registrada e o resultado não é superado"
+MANTIDO = (
+    "resultado mantido: a reavaliação saiu pior, e o recurso não pode agravar a situação de quem "
+    "recorreu; a avaliação fica registrada e a reavaliação, concluída"
 )
 MOTIVO_DA_REAVALIACAO = (
     "Resultado corrigido em cumprimento da decisão de reavaliação no recurso {protocolo}"
@@ -179,13 +180,20 @@ def _conclusao_a_consolidar(panorama, inscricao, cumprindo):
     cumprimento reconsolidaria a mesma nota como se fosse a reavaliação, e o que chegaria ao
     operador seria um erro de banco em vez da frase que diz o que falta.
 
+    **E só a concluída depois da decisão**: a que encerrou uma reavaliação anterior com o resultado
+    mantido continua elegível, e contada aqui encerraria a segunda sem ninguém reavaliar.
+
     Mais de uma nova é o mesmo caso ambíguo de sempre — escolher uma seria o sistema decidindo qual
     nota vale.
     """
     conclusoes = panorama["elegiveis"].get(inscricao.id, [])
     if cumprindo is not None:
         original = getattr(cumprindo.resultado_protegido, "avaliacao_id", None)
-        conclusoes = [item for item in conclusoes if item.avaliacao_id != original]
+        conclusoes = [
+            item
+            for item in conclusoes
+            if item.avaliacao_id != original and item.concluida_em > cumprindo.decidido_em
+        ]
     if len(conclusoes) != 1:
         return None
     return conclusoes[0]
@@ -203,7 +211,17 @@ def _pioraria(cumprindo, efeito, conclusao):
 class Consolidavel:
     """Uma inscrição que virará Resultado, com o que dela já está decidido."""
 
-    def __init__(self, inscricao, conclusao, cumprindo, efeito, causa, linha="", comprovacao=None):
+    def __init__(
+        self,
+        inscricao,
+        conclusao,
+        cumprindo,
+        efeito,
+        causa,
+        linha="",
+        comprovacao=None,
+        mantido=False,
+    ):
         self.inscricao = inscricao
         self.conclusao = conclusao
         self.cumprindo = cumprindo
@@ -214,6 +232,8 @@ class Consolidavel:
         # O que se pode registrar sobre o grupo de prioridade (204): `None` fora da Etapa que o
         # Edital indicou para comprová-lo.
         self.comprovacao = comprovacao
+        # A reavaliação que saiu pior: o ato a encerra, e nenhum Resultado nasce (018, FR-073).
+        self.mantido = mantido
 
     def __repr__(self):
         return f"Consolidavel({self.inscricao}, {self.efeito!r})"
@@ -280,7 +300,19 @@ def _planejar(etapa, panorama, inscricoes, conteudo=None):
             # registrada — ela é o juízo do avaliador, e apagá-la seria mentir sobre o que ele
             # concluiu —, mas o seu Resultado não vira sucessor. Sem isto, a reavaliação
             # ordenada seria a porta dos fundos da *non reformatio*.
-            recusas.append(Recusa(inscricao, PIORARIA))
+            #
+            # **Mas a reavaliação terminou**, e isso também é consolidado: recusar aqui deixava a
+            # decisão pendente para sempre, e com ela o definitivo e o encerramento do Edital.
+            consolidaveis.append(
+                Consolidavel(
+                    inscricao,
+                    conclusao,
+                    cumprindo,
+                    cumprindo.resultado_protegido.consequencia,
+                    MANTIDO,
+                    mantido=True,
+                )
+            )
             continue
         linha = (
             deliberacao.linha_da_conferencia(etapa, conclusao)
@@ -467,6 +499,10 @@ def consolidar(
 
             versao_vigente = selecao_publica(edital_id=edital.id)
         for item in consolidaveis:
+            if item.mantido:
+                _manter(item, etapa, ctx, actor, correlation_id, idempotency_key)
+                criados.append(item.cumprindo.resultado_protegido)
+                continue
             grupo, motivo_do_grupo = comprovacao_do_grupo.decidir(
                 item.comprovacao, grupos.get(str(item.inscricao.id)), item.inscricao
             )
@@ -538,6 +574,30 @@ __all__ = [
     "prever",
     "prever_as_prontas",
 ]
+
+
+def _manter(item, etapa, ctx, actor, correlation_id, idempotency_key):
+    """Encerra a reavaliação que saiu pior, com o Resultado protegido intacto (018, FR-073).
+
+    **Um ato sobre a decisão, e não um Resultado sucessor**: a fonte dele seria a nova avaliação,
+    com a nota pior, e o banco exige que os dois digam o mesmo. A nota não entra no motivo, pela
+    mesma razão do resto da trilha (FR-040 da `013`).
+    """
+    auditar(
+        actor=actor,
+        permissao=ctx.base.permissao,
+        operation=REAVALIACAO_MANTIDA,
+        aggregate=item.cumprindo,
+        now=ctx.now,
+        correlation_id=correlation_id,
+        reason=(
+            f"Reavaliação determinada no recurso {item.cumprindo.recurso.protocolo} concluída na "
+            f"Etapa {etapa.get('name') or etapa['id']}, com o resultado mantido: a nova avaliação "
+            "não pode agravar a situação de quem recorreu."
+        ),
+        idempotency_key=idempotency_key,
+        com_ato_administrativo=True,
+    )
 
 
 def _criar_deliberado(item, edital, etapa, versao, ctx, actor):
