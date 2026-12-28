@@ -85,7 +85,9 @@ def encerrar_o_prazo(monkeypatch):
     )
 
 
-def pela_desistencia(gestor, api_client, manager_headers, process_payload, prefixo, *, reversao):
+def pela_desistencia(
+    gestor, api_client, manager_headers, process_payload, prefixo, *, reversao, geral=1
+):
     """A V-1 pelo caminho do ator: a cotista é chamada e desiste, e o desfecho emite a apuração.
 
     **Todos habilitados na Etapa que o corte governa**: com a Etapa por consolidar, o Centro diz que
@@ -108,7 +110,7 @@ def pela_desistencia(gestor, api_client, manager_headers, process_payload, prefi
         prefixo=prefixo,
         com_corte=True,
         quantos=8,
-        geral=1,
+        geral=geral,
         reversao=reversao,
     )
     cotista = certame["cotista_ppi"]
@@ -127,9 +129,13 @@ def pela_desistencia(gestor, api_client, manager_headers, process_payload, prefi
     return certame
 
 
-def reversao_que_nao_sai(gestor, api_client, manager_headers, process_payload):
-    """A V-1 sob a reversão por esgotamento: a apuração conta a posição de quem desistiu e não
-    cede, e o resultado definitivo está publicado."""
+def reversao_por_esgotamento(gestor, api_client, manager_headers, process_payload):
+    """A V-1 sob a reversão por esgotamento, com o resultado definitivo publicado: a vaga da
+    reserva pode ser destinada à ampla concorrência (155, FR-6308).
+
+    **Duas vagas na ampla**, e não uma: a faixa tem o tamanho delas, e com uma só a cotista que
+    desistiu às vezes é a única alcançada — o sorteio decide —, e não sobra quem chamar para a vaga
+    recebida."""
     from processo_seletivo.ocupacao.domain import nomes
     from tests.integration.ocupacao.test_condicao_do_esgotamento import publicar_definitivo
 
@@ -140,6 +146,7 @@ def reversao_que_nao_sai(gestor, api_client, manager_headers, process_payload):
         process_payload,
         "tela-rev-155",
         reversao=nomes.REVERSAO_POR_ESGOTAMENTO,
+        geral=2,
     )
     publicar_definitivo(certame)
     return certame
@@ -154,3 +161,55 @@ def silente(gestor, api_client, manager_headers, process_payload):
     )
     publicar_definitivo(certame)
     return certame
+
+
+def chamar_na_ampla(certame, gestor, prefixo, quantas=3):
+    """Chama `quantas` pessoas pela ampla, na ordem da fila, depois de ela receber a vaga.
+
+    **Três enchem a ampla destes cenários**, que publica duas e recebe uma: só com ela cheia a
+    destinação deixa de se desfazer (155, R-005). Onde a faixa não chega a três, a seguinte é
+    pedida, com todos já habilitados.
+    """
+    from processo_seletivo.convocacao.application.selectors import contexto_do_recorte
+    from processo_seletivo.ocupacao.application.causar_faixa import causar_faixa_seguinte
+    from tests.fixtures.edital import PROFILE_ID
+    from tests.fixtures.sorteio import MARCO
+    from tests.integration.convocacao.test_suplencia import chamar
+    from tests.integration.ocupacao.test_concomitancia import apurar
+
+    recorte = {
+        "edital": certame["edital"],
+        "perfil_id": PROFILE_ID,
+        "marco_id": MARCO,
+        "lista_id": None,
+    }
+    apurar(certame, gestor, chave=f"{prefixo}-ampla-recebe", motivo="Vaga recebida")
+    chamadas = []
+    while len(chamadas) < quantas:
+        fila = contexto_do_recorte(**recorte)["fila"]
+        if not fila:
+            causar_faixa_seguinte(
+                actor=gestor,
+                processo_id=certame["processo"].id,
+                **recorte,
+                idempotency_key=f"{prefixo}-faixa-{len(chamadas)}",
+                correlation_id="teste-155",
+            )
+            apurar(
+                certame,
+                gestor,
+                chave=f"{prefixo}-ampla-recebe-{len(chamadas)}",
+                motivo="Faixa seguinte",
+            )
+            continue
+        chamadas.append(
+            chamar(
+                certame,
+                gestor,
+                fila[0],
+                lista_id=None,
+                chave=f"{prefixo}-chamar-{len(chamadas)}",
+                especie=None,
+            )
+        )
+    return chamadas

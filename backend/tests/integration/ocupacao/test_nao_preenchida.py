@@ -214,7 +214,7 @@ class TestRecusas:
         self, db, gestor, api_client, manager_headers, process_payload, raiz_de_arquivos, especie
     ):
         """FR-6327: onde o Edital declara a reversão, a vaga da reserva não é declarada não
-        preenchida — nas duas espécies, cuja reversão nesta entrega é a da apuração."""
+        preenchida: por esgotamento o caminho é a destinação; por saldo, a apuração da lista."""
         certame = esgotado(
             gestor,
             api_client,
@@ -225,7 +225,10 @@ class TestRecusas:
         )
         erro = recusa(certame, gestor)
         assert erro.code == nomes.O_EDITAL_MANDA_DESTINAR
-        assert "aplicada pela apuração" in erro.detail
+        assert {
+            nomes.REVERSAO_POR_ESGOTAMENTO: "O caminho é a destinação à ampla concorrência",
+            nomes.REVERSAO_POR_SALDO: "aplicada pela apuração",
+        }[especie] in erro.detail
         assert VagaNaoPreenchida.objects.count() == 0
 
     def test_ainda_ha_quem_ocupar(

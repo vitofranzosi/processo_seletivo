@@ -64,7 +64,8 @@ nao completa nem infere nada; o que nao fecha com o quadro deste Perfil volta co
   </p>
   <p class="campo">
     <label for="fundamento">Item do Edital de onde a sequência vem</label>
-    <input type="text" id="fundamento" name="fundamento" value="{{ campos.fundamento }}" required>
+    <input type="text" id="fundamento" name="fundamento" value="{{ campos.fundamento }}" required aria-describedby="ajuda-fundamento">
+    <span class="ajuda" id="ajuda-fundamento">Se uma vaga desta sequência for destinada à ampla concorrência, este texto aparece na página pública da seleção: escreva só o item do Edital.</span>
   </p>
   {% if not leitura.reversaoPublicada %}
   <p class="campo">

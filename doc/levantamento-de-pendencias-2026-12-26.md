@@ -18,10 +18,10 @@ fora. O controle está no [`tasks.md`](../specs/225-forca-tarefa-de-pendencias/t
 atendimento (`212`) e o lembrete (`213`), aprovadas pelo usuário em 26/12; o e-mail do desfecho (`156`, desligado em
 produção), o aviso a quem avalia (`179`), a ordem e a prévia do cronograma (`144`), a ciência do prazo
 (`152`), a tela da Retificação (`123`), a sequência de convocação retificável (`184`), as telas da renúncia (`208`), o que faltava da `214`, e os testes da `131` e
-da `150`. **Continuam:** a destinação da vaga (`155`), feita e retirada da entrega à
-espera de mais uma revisão; `158`, `169` e `039`; o alto contraste
+da `150`. **Continuam:** `158`, `169` e `039`; o alto contraste
 do sistema operacional entrou, e o tema próprio da `002` depende do design system do SUAP; os tutoriais do
-Guia são da equipe; os modelos 5 e 7.
+Guia são da equipe; os modelos 5 e 7. A destinação da vaga (`155`), feita e retirada da `225` à espera de
+mais uma revisão, entrou em 27/12, corrigida.
 
 **Seção 2, problema sem correção.** Continuam, dos dez da tabela: a regra de combinar notas; o setor da
 formalização sem devolver impedimento nem receber aviso, por não haver caso real; a prorrogação coletiva
@@ -29,11 +29,12 @@ de prazo, a planilha da entrega e o e-mail de documentos recebidos, que são do 
 auditoria, o gesto único da lista vazia. O aceito numa lista e indeferido noutra não nasce mais desde a
 `223`.
 
-**Seção 2.1, os 20 achados abertos.** Continuam: a cota vazia que não reverte; marco esquecido na publicação; a base da Retificação sob
+**Seção 2.1, os 20 achados abertos.** Continuam: marco esquecido na publicação; a base da Retificação sob
 vigência futura (hoje a tela avisa antes); o concurso que a Caixa não realiza; a frase do Edital sobre o
 empate; o presidente suspenso; o sorteio condicionado; a combinação de notas; o requisito sem comprovante;
 os dois campos do Edital sem forma; sete dos dez itens do Edital de bolsista; a release do assistente; a
-câmera real. Os números de requisito repetidos ficam numa lista fechada, que um guardião impede de crescer.
+câmera real. A cota vazia que não revertia ficou resolvida em 27/12 na reversão por esgotamento; por saldo,
+espera a D-015 da `155`. Os números de requisito repetidos ficam numa lista fechada, que um guardião impede de crescer.
 
 **O que a própria força-tarefa achou, e não estava aqui.** Dois modelos do GPS trazem a verificação de PPI
 e PcD numa ordem em que o indeferido continua ocupando vaga reservada. Incluir alguém na comissão pelo

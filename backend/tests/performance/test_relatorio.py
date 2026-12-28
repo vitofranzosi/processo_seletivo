@@ -49,7 +49,10 @@ pytestmark = [pytest.mark.django_db, pytest.mark.performance]
 #
 # 131 desde a `212`: o desfecho vigente é lido por `desfecho_de`, que não precisa do `prefetch` dos
 # sucessores; a última revisão vem na mesma consulta dos desfechos.
-ORCAMENTO = 131
+#
+# 133 desde a segunda entrega da `155` (FR-6338): para onde foi a vaga reservada — os movimentos e
+# as declarações de não preenchida, uma consulta cada, que não crescem com atos nem inscrições.
+ORCAMENTO = 133
 
 
 @pytest.mark.parametrize("escala", [1, 10])

@@ -301,6 +301,7 @@ def contar(
     efeitos_lidos=(),
     empates_residuais=None,
     acrescidas=0,
+    cedidas_pelo_ato=0,
     sairam=(),
 ):
     """`(publicadas, efetivas, quantas pessoas ocupam)` para um recorte, **sem teto**.
@@ -346,12 +347,15 @@ def contar(
     recebidas = sum(q for _, recebida, q in movimentos_lidos if recebida)
     cedidas = sum(q for _, recebida, q in movimentos_lidos if not recebida)
     efetivas = int(publicadas) + recebidas - cedidas + int(acrescidas)
+    # **A destinação não encolhe a janela** (155): a vaga que ela levou era a que ninguém podia
+    # ocupar, e recortar a ordem sem ela tiraria a vaga da última pessoa habilitada. Só a do ato: a
+    # que a apuração cede por saldo continua como era (D-015).
     # O suplente está na faixa, habilitou, e não ocupa vaga nenhuma até que uma vagueie. Quem chama
     # para a vaga vaga é a `019` — e o que ela devolve, quando a suplente aceita, entra por
     # `efeitos_lidos`, e não por uma segunda contagem.
     titulares = titulares_iniciais(
         progrediram_em_ordem=progrediram_em_ordem,
-        efetivas=efetivas,
+        efetivas=efetivas + int(cedidas_pelo_ato),
         ocupantes_da_ampla=ocupantes_da_ampla,
         empates_residuais=empates_residuais,
         habilitadas=habilitadas,
