@@ -661,6 +661,7 @@ Incrementos, na ordem em que foram especificados:
 | [`228`](specs/228-classificacao-que-se-explica/spec.md) | **A lista se explica, aprovada em 27/12.** Cada posição diz o critério que a separou da vizinha; a presidência vê quem falta avaliar, as regras e a faixa prevista antes de classificar; e o ato antigo se explica com a regra e a nota da sua data. Os próximos incrementos estão no [`roadmap`](doc/roadmap-classificacao-explicavel.md) |
 | [`229`](specs/229-o-que-mudou-no-calculo/spec.md) | **O que mudou no cálculo, seguida em 27/12.** Quando uma nota entra no meio da conferência, a página diz quem mudou, o efeito na faixa e a causa, e a recusa volta à própria conferência. Quem decide se grava continua sendo a assinatura do cálculo |
 | [`230`](specs/230-uma-pessoa-do-comeco-ao-fim/spec.md) | **Uma pessoa, do começo ao fim, seguida em 27/12.** Do nome na lista abre-se o percurso dela: onde está agora, cada Etapa, cada lista, a faixa, a vaga e a convocação, com o motivo de cada passo. A página do corte diz por qual lista segue quem ficou fora |
+| [`231`](specs/231-carta-da-convocacao/spec.md) | **A carta da convocação, aprovada em 27/12.** O e-mail de quem é chamado para uma vaga vira uma carta com o primeiro nome, assinada por quem assina a publicação; a página da convocação abre com um painel verde; e a comissão lê o e-mail antes de convocar. Quem é chamado para regularizar e quem recebe correção continuam com o texto de antes |
 
 A [Constituição](.specify/memory/constitution.md) prevalece sobre todos.
 

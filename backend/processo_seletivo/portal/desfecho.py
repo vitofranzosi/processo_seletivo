@@ -19,6 +19,7 @@ chamada, e não sobre o certame (FR-1177 da `063`, acrescida pela `156`).
 
 from django.utils import formats, timezone
 
+from processo_seletivo.avisos.domain.convocacao import primeiro_nome
 from processo_seletivo.convocacao.domain import nomes
 
 #: Os rótulos sob os quais o fundamento fica recolhido (FR-6400): o do desfecho e o da convocação.
@@ -122,6 +123,19 @@ def frase_da_convocacao(especie, *, lista=""):
         na_lista = f"na lista {lista}" if lista else "na sua lista"
         return f"A comissão chamou você para regularizar a sua situação {na_lista}, porque há vaga."
     return ""
+
+
+def titulo_do_painel(especie, *, nome):
+    """O título do painel verde (231, FR-13310), ou vazio na chamada para regularizar.
+
+    Continua dizendo o estado — *"Você tem uma convocação"* —, e não que a vaga é da pessoa
+    (FR-3858 da `121`).
+    """
+    if especie not in nomes.ESPECIES_QUE_CELEBRAM:
+        return ""
+    saudacao = "Chegou a sua vez" if especie == nomes.SUPLENCIA else "Parabéns"
+    quem = primeiro_nome(nome)
+    return f"{saudacao}{', ' + quem if quem else ''}! Você tem uma convocação."
 
 
 def do_desfecho(desfecho, convocacao):

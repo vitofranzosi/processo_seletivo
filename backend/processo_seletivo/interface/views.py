@@ -333,6 +333,12 @@ from processo_seletivo.shared.api.problems import DomainError
 from processo_seletivo.shared.application.commands import command_context
 from processo_seletivo.shared.arquivos import aceitar, tamanho_legivel
 from processo_seletivo.shared.http import marcar_como_privada
+from processo_seletivo.shared.politica_de_conteudo import (
+    CABECALHO as CABECALHO_DA_POLITICA,
+)
+from processo_seletivo.shared.politica_de_conteudo import (
+    POLITICA_DA_PREVIA_DO_EMAIL,
+)
 from processo_seletivo.shared.tempo import ZONA as ZONA_INSTITUCIONAL
 from processo_seletivo.sorteios.application import conferencia as conferencia_do_sorteio
 from processo_seletivo.unidades.application import selectors as unidades_selectors
@@ -12426,6 +12432,8 @@ def _conferir_a_chamada(request, ator, edital, marco_id, lista_id, chave, recusa
             complemento=complemento,
             justifica_precedencia=justifica,
             orientar=_orientar(request, edital, marco_id, evento_id),
+            assina=_quem_assina_a_carta(request, edital),
+            endereco_do_portal=request.build_absolute_uri(reverse("portal:inscricoes")),
         )
 
     conferencia, prazo, recusa_do_prazo = _conferencia_com_o_prazo(request, compor)
@@ -12485,6 +12493,30 @@ def _orientar(request, edital, marco_id, evento_id):
         )
 
     return orientar
+
+
+def _quem_assina_a_carta(request, edital):
+    """A autoridade marcada, ou a única vigente, para a prévia do e-mail (231). Só para ler: quem
+    confere a que assina é o comando."""
+    from processo_seletivo.convocacao.application.avisar import assinatura_de
+
+    hoje = timezone.now().astimezone(ZONA_INSTITUCIONAL).date()
+    vigentes = unidades_selectors.autoridades_vigentes(edital.institution_scope, hoje)
+    marcada = request.POST.get("autoridade") or ""
+    escolhidas = [a for a in vigentes if str(a.pk) == marcada] or list(vigentes)
+    if len(escolhidas) != 1:
+        return None
+    return assinatura_de(escolhidas[0].nome, escolhidas[0].cargo)
+
+
+def _email_como_chega(conferencia, qual):
+    """O e-mail na forma em que sai, numa página só dele (231, FR-13321). Não grava nada."""
+    emails = [*conferencia["mensagens"], *conferencia["cartas"]]
+    if not qual.isdigit() or int(qual) >= len(emails):
+        raise Http404
+    resposta = HttpResponse(emails[int(qual)]["html"])
+    resposta[CABECALHO_DA_POLITICA] = POLITICA_DA_PREVIA_DO_EMAIL
+    return marcar_como_privada(resposta)
 
 
 def _com_a_orientacao(texto, orientacao):
@@ -12840,6 +12872,8 @@ def convocar_titulares_view(request, edital_id, marco_id):
             complemento=complemento,
             agora=timezone.now(),
             orientar=_orientar(request, edital, marco_id, evento_id),
+            assina=_quem_assina_a_carta(request, edital),
+            endereco_do_portal=request.build_absolute_uri(reverse("portal:inscricoes")),
         )
 
     def conferir(recusa=None):
@@ -12923,6 +12957,8 @@ def _pagina_da_conferencia(
     """
     from processo_seletivo.convocacao.application.fluxo import rotulos
 
+    if "ver_o_email" in request.POST and conferencia["recusa"] is None:
+        return _email_como_chega(conferencia, request.POST["ver_o_email"])
     versao = conferencia.get("versao") or effective_version(edital_id=edital.id)
     rotulo_do_edital, rotulo_do_recorte = rotulos(
         edital, versao, perfil_id=_perfil_do_marco(edital, marco_id), lista_id=lista_id

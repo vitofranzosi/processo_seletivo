@@ -39,7 +39,7 @@ from processo_seletivo.comissoes.application import comando_de_comissao, exigir_
 from processo_seletivo.comissoes.application.comissao import identificador
 from processo_seletivo.convocacao.application import grupos as grupos_da_convocacao
 from processo_seletivo.convocacao.application import lugar, noutra_lista, resposta, selectors
-from processo_seletivo.convocacao.application.avisar import previsao
+from processo_seletivo.convocacao.application.avisar import previa_dos_avisos, previsao
 from processo_seletivo.convocacao.application.comunicar import (
     SEM_FORMA_DECLARADA,
     comunicar,
@@ -511,6 +511,8 @@ def conferencia_dos_titulares(
     complemento="",
     agora=None,
     orientar=None,
+    assina=None,
+    endereco_do_portal="",
 ):
     """O que a confirmação do gesto praticaria agora, **sem praticar nada** (140, FR-4800 a 4811).
 
@@ -573,6 +575,7 @@ def conferencia_dos_titulares(
                 vencimento=instante,
                 agora=agora,
                 orientacao=orientacao["efetiva"] if orientacao else None,
+                especie=nomes.VAGA_INICIAL,
             )
         ]
     return {
@@ -585,6 +588,19 @@ def conferencia_dos_titulares(
         "orientacao": orientacao,
         "mensagens": mensagens,
         "avisos": previsao([pessoa["id"] for pessoa in pessoas]) if canal.publicacao else None,
+        "cartas": _avisos_da_conferencia(
+            canal,
+            nome_de,
+            edital=edital,
+            versao=previa["versao"],
+            inscricoes=[pessoa["id"] for pessoa in pessoas],
+            vencimento=instante,
+            agora=agora,
+            orientacao=orientacao["efetiva"] if orientacao else None,
+            especie=nomes.VAGA_INICIAL,
+            assina=assina,
+            portal=endereco_do_portal,
+        ),
         "prazo": _prazo_da_conferencia(instante, origem, agora),
         "eventos": previa["eventos"],
         "por_que": {
@@ -606,6 +622,21 @@ def conferencia_dos_titulares(
         # mostra como público é o que a publicação imprime, e não o rótulo da gestão.
         "publico": _nomes_publicos(previa["versao"], perfil, marco_id, lista),
     }
+
+
+def _avisos_da_conferencia(canal, nome_de, **argumentos):
+    """O e-mail que a publicação cria, para ler antes de confirmar (231, FR-13320).
+
+    Na mensagem individual ele já está em `mensagens`; com os avisos desligados, nada sai.
+    """
+    from processo_seletivo.avisos.application.comando import envio_habilitado
+
+    if not canal.publicacao or not envio_habilitado():
+        return []
+    return [
+        {**grupo, "pessoas": [nome_de[inscricao] for inscricao in grupo["inscricoes"]]}
+        for grupo in previa_dos_avisos(**argumentos)
+    ]
 
 
 def _desistencias_anteriores(edital, versao, perfil_id, inscricoes):
@@ -781,6 +812,8 @@ def conferencia_da_chamada(
     justifica_precedencia=False,
     agora=None,
     orientar=None,
+    assina=None,
+    endereco_do_portal="",
 ):
     """O que a chamada individual praticaria agora, **sem praticar nada** (152, FR-5810 a FR-5817).
 
@@ -864,6 +897,7 @@ def conferencia_da_chamada(
                 vencimento=instante,
                 agora=agora,
                 orientacao=orientacao["efetiva"] if orientacao else None,
+                especie=especie,
             )
         ]
     return {
@@ -891,6 +925,19 @@ def conferencia_da_chamada(
         "orientacao": orientacao,
         "mensagens": mensagens,
         "avisos": previsao([inscricao]) if canal.publicacao else None,
+        "cartas": _avisos_da_conferencia(
+            canal,
+            {str(inscricao): f"{pessoa['protocolo']} — {pessoa['nome']}"},
+            edital=edital,
+            versao=verificada.versao,
+            inscricoes=[inscricao],
+            vencimento=instante,
+            agora=agora,
+            orientacao=orientacao["efetiva"] if orientacao else None,
+            especie=especie,
+            assina=assina,
+            portal=endereco_do_portal,
+        ),
         "prazo": _prazo_da_conferencia(instante, origem, agora),
         "eventos": eventos_do_cronograma(verificada.versao, agora=agora),
         "por_que": _por_que(especie, len(anteriores) + 1, verificada.apuracao),

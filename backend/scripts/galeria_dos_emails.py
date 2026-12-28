@@ -31,11 +31,13 @@ django.setup()
 
 from django.core.mail import EmailMultiAlternatives  # noqa: E402
 
+from processo_seletivo.avisos.domain import convocacao as da_convocacao  # noqa: E402
 from processo_seletivo.avisos.domain import mensagem as aviso  # noqa: E402
 from processo_seletivo.avisos.domain import pendencia  # noqa: E402
 from processo_seletivo.avisos.domain.modelos_iniciais import MODELOS_INICIAIS  # noqa: E402
 from processo_seletivo.convocacao.application import comunicar  # noqa: E402
 from processo_seletivo.convocacao.domain.mensagem import (  # noqa: E402
+    CARTA,
     CORRECAO,
     INICIAL,
     Citada,
@@ -75,6 +77,9 @@ def _convocacao(
     unidade="Cefor",
     assinatura="Cefor/Ifes",
     edital="72/2026",
+    seguinte=False,
+    vaga="",
+    nome="",
 ):
     html, assunto, texto = comunicar._renderizar(
         *comunicar._modelos(modelo),
@@ -84,14 +89,42 @@ def _convocacao(
             "vencimento": vencimento,
             "enviado_em": AGORA,
             "link": LINK,
-            "escolha": EscolhaDaMensagem(modelo=modelo, variante=variante, citada=citada),
+            "escolha": EscolhaDaMensagem(modelo, variante, citada=citada, seguinte=seguinte),
             "requerimento_exigido": requerimento,
             "atendimento": CANAL,
             "assinatura": assinatura,
             "unidade": unidade,
+            "vaga": vaga,
+            "nome": nome,
         },
     )
     return correio.Mensagem(assunto=assunto, texto=texto, html=html)
+
+
+def _aviso_da_convocacao(passo, *, vaga=PROCESSO, prazo=True, **carta):
+    """O aviso da convocação publicada (214), na forma de carta (231)."""
+    assunto, corpo = da_convocacao.compor(
+        instituicao="Ifes",
+        assinatura="Cefor/Ifes",
+        edital="Edital 72/2026",
+        curso=vaga,
+        processo="Processo Seletivo 2027/1",
+        passo=passo,
+        prazo=apresentar(VENCIMENTO, AGORA, FUSO) if prazo else None,
+        link=LINK,
+        oficial=(
+            "A convocação oficial é a 1ª publicação de convocados, de 13/11/2026: "
+            f"{PORTAL}convocados/1f0c7a52-3b1e-4c7e-9d3b-0f7f6d9f0a11"
+        ),
+        atendimento=CANAL,
+        carta=da_convocacao.Carta(
+            primeiro_nome="Maria",
+            assina=("Helena Duarte Prado", "Diretora-Geral do Cefor"),
+            **carta,
+        ),
+    )
+    html = correio.html_do_aviso(assunto=assunto, corpo=corpo, e_convocacao=True)
+    return correio.Mensagem(assunto, corpo, html)
 
 
 def _comprovante(**trocas):
@@ -244,7 +277,7 @@ CATALOGO = [
     ),
     (
         "05-convocacao",
-        "Convocação — documentos e Requerimento",
+        "Convocação para regularizar — documentos e Requerimento",
         "Candidato convocado",
         "Comissão comunica a convocação (Edital por mensagem)",
         "Ação + prazo",
@@ -253,7 +286,7 @@ CATALOGO = [
     ),
     (
         "05b-convocacao-sem-prazo-titulo-longo",
-        "Convocação — sem vencimento, título longo",
+        "Convocação para regularizar — sem vencimento, título longo",
         "Candidato convocado",
         "Idem",
         "Ação",
@@ -262,12 +295,73 @@ CATALOGO = [
     ),
     (
         "05c-convocacao-so-requerimento-varias-unidades",
-        "Convocação — só o Requerimento, sem unidade no cabeçalho",
+        "Convocação para regularizar — só o Requerimento, sem unidade no cabeçalho",
         "Candidato convocado",
         "Idem",
         "Ação + prazo",
         None,
         lambda: _convocacao("so_requerimento", unidade="", assinatura="Ifes"),
+    ),
+    (
+        "05d-carta-por-mensagem",
+        "Carta da convocação — por mensagem individual",
+        "Candidato convocado",
+        "Comissão comunica a convocação (Edital por mensagem)",
+        "Ação + prazo",
+        None,
+        lambda: _convocacao("documento_e_requerimento", modelo=CARTA, vaga=PROCESSO, nome="Maria"),
+    ),
+    (
+        "05e-carta-da-publicacao",
+        "Carta da convocação — publicada, entrega pessoal",
+        "Candidato convocado",
+        "Comissão publica a convocação; o despacho envia",
+        "Ação + prazo",
+        None,
+        lambda: _aviso_da_convocacao(
+            da_convocacao.Passo(
+                "Entregar os documentos pessoalmente",
+                (
+                    "Onde: Secretaria Acadêmica, Rua Exemplo, 30, Vitória",
+                    "A lista dos documentos e as instruções estão na sua convocação.",
+                ),
+            )
+        ),
+    ),
+    (
+        "05f-carta-da-chamada-seguinte",
+        "Carta da convocação — vaga que ficou livre",
+        "Candidato convocado",
+        "Idem, numa chamada seguinte",
+        "Ação + prazo",
+        None,
+        lambda: _aviso_da_convocacao(
+            da_convocacao.Passo(
+                "Enviar documentos e preencher o Requerimento de Matrícula",
+                (
+                    "Esta convocação pede documentos e o Requerimento de Matrícula, que você "
+                    "envia pela sua área do candidato.",
+                ),
+            ),
+            seguinte=True,
+            requerimento=True,
+        ),
+    ),
+    (
+        "05g-carta-sem-nada-a-fazer",
+        "Carta da convocação — nada a fazer",
+        "Candidato convocado",
+        "Idem, num Edital que não pede nada na convocação",
+        "Informação",
+        None,
+        lambda: _aviso_da_convocacao(
+            da_convocacao.Passo(
+                "Você não precisa fazer nada",
+                ("A comissão registra o resultado, que aparece na sua convocação.",),
+                nada=True,
+            ),
+            vaga="Professor substituto — Informática",
+        ),
     ),
     (
         "06-correcao",

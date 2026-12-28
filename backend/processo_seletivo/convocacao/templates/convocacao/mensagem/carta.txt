@@ -1,0 +1,63 @@
+{% autoescape off %}{% comment %}
+A carta da convocação por mensagem individual, em texto puro (231, FR-13300 a FR-13306).
+
+Sai para vaga inicial e para vaga que ficou livre, quando nada foi comunicado antes. Aqui o e-mail É a
+convocação, e o prazo corre dele. Quem é chamado para regularizar continua com a `inicial`.
+
+A PRIMEIRA LINHA É O ASSUNTO, o mesmo da inicial. O envio a separa do corpo.
+
+Este arquivo e o carta.html dizem as mesmas frases (FR-3882). As que o aviso da convocação publicada também
+diz estão em `avisos/domain/convocacao.py`, e um teste compara as duas cartas (SC-6900): o resumo gravado
+em cada envio só cobre o que está no arquivo, e por isso elas não vêm de lá.
+
+De dado pessoal, só o primeiro nome (FR-13302): sem sobrenome, CPF, documento, motivo ou modalidade.
+Assina a unidade: a relação publicada sai depois da mensagem (D-003).
+{% endcomment %}{{ instituicao }} · Convocação no {{ edital }}{% if prazo and not orientacao.nada %}: {% if variante == "documento_e_requerimento" or variante == "so_documento" %}envie seus documentos{% elif variante == "so_requerimento" %}preencha o Requerimento{% else %}prazo{% endif %} até {{ prazo.data_curta }}{% endif %}
+
+{{ instituicao_por_extenso }}
+{% if unidade %}{{ unidade }} · Seleções
+{% endif %}
+{% if primeiro_nome %}{{ primeiro_nome }},
+
+{% endif %}{% if seguinte %}Chegou a sua vez!{% else %}Parabéns!{% endif %}
+
+{% if seguinte %}Uma vaga ficou livre no {{ edital }}, e o {{ instituicao }} tem a alegria de chamar você para ela:{% else %}É com alegria que o {{ instituicao }} chama você para uma vaga do {{ edital }}:{% endif %}
+{% if vaga %}{{ vaga }}
+{% endif %}{{ processo }}
+
+{% if seguinte %}Você se inscreveu, acompanhou a seleção e esperou a sua chamada.{% else %}Você se inscreveu, acompanhou a seleção e chegou até aqui.{% endif %} O Ifes é uma instituição pública de educação, e é por momentos como este que trabalhamos.
+
+Seu próximo passo: {% if orientacao.nada %}Você não precisa fazer nada{% elif variante == "documento_e_requerimento" %}Enviar documentos e preencher o Requerimento de Matrícula{% elif variante == "so_documento" %}Enviar documentos{% elif variante == "so_requerimento" %}Preencher e enviar o Requerimento de Matrícula{% elif variante == "so_opcional" %}Nada obrigatório a enviar{% elif orientacao %}{{ orientacao.titulo }}{% else %}Ver no Edital se há algo a fazer{% endif %}.
+
+{% if orientacao.nada %}{% elif prazo %}Prazo para atender: até {{ prazo.por_extenso }}.{% else %}O prazo para atender é o que o Edital publica.{% endif %}
+
+{% if orientacao.nada %}A comissão registra o resultado, que aparece na sua convocação.{% elif variante == "documento_e_requerimento" %}Esta convocação pede documentos e o Requerimento de Matrícula. Você envia tudo pela sua área do candidato.{% elif variante == "so_documento" %}Esta convocação pede documentos, que você envia pela sua área do candidato.{% elif variante == "so_requerimento" %}Esta convocação pede o Requerimento de Matrícula, que você preenche pela sua área do candidato.{% elif variante == "so_opcional" %}Esta convocação só pede documento opcional, que você pode enviar pela sua área do candidato.{% elif not orientacao %}Esta convocação não pede envio pelo portal. Veja na sua convocação o que o Edital diz.{% endif %}
+{% if orientacao and not orientacao.nada %}{% if variante != "nenhum" %}Além do envio pelo portal: {{ orientacao.titulo }}.
+{% endif %}{% for rotulo, texto in orientacao.linhas %}{{ rotulo }}: {{ texto }}
+{% endfor %}{% if orientacao.leva %}A lista dos documentos e as instruções estão na sua convocação.
+{% elif orientacao.ha_mais %}O que levar e as outras instruções estão na sua convocação.
+{% endif %}{% endif %}
+
+Acessar minha convocação:
+{{ link }}
+
+{% if requerimento_exigido %}Esta convocação é o chamado para a vaga, e ainda não é a matrícula: a comissão registra o resultado depois, e ele aparece na sua área do candidato.{% else %}Esta convocação é o chamado para a vaga, e ainda não é o resultado: a comissão o registra depois, e ele aparece na sua área do candidato.{% endif %}
+
+{% if seguinte %}Parabéns por este momento.{% else %}Mais uma vez, parabéns.{% endif %}
+
+{{ assinatura }} — Seleções
+
+Como entrar: informe o seu e-mail na tela de acesso e digite o código de seis dígitos que enviaremos numa mensagem separada.
+
+{% if atendimento %}Em caso de dúvida, fale com {{ atendimento }}.{% endif %}
+
+Para a sua segurança
+- O {{ instituicao }} não pede senha, pagamento nem documentos por e-mail.
+- {% if orientacao.fora %}Não mande documentos em resposta a esta mensagem.{% else %}Os documentos vão só pela sua área do candidato.{% endif %}
+- O código de acesso só chega quando você o pede. Não o repasse a ninguém.
+
+O caminho até a sua vaga.
+{{ assinatura }} — Seleções
+Esta mensagem é automática; não responda.
+Você a recebe porque tem uma convocação num processo seletivo em que se inscreveu.
+{% endautoescape %}

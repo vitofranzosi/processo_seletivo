@@ -1,0 +1,41 @@
+/* Proposta: o cabeçalho da convocação aberta. Só se acrescenta à folha do portal. */
+.carta-da-convocacao{position:relative;overflow:hidden;background:var(--verde-escuro);color:var(--branco);
+  border-radius:var(--raio);padding:1.25rem 1.25rem 1.4rem;margin:0 0 1.25rem;grid-column:1/-1}
+.carta-da-convocacao>*{position:relative}
+.carta-da-convocacao .contexto-da-chamada{color:#cfe8d8;font-size:.9375rem;margin:0 0 .6rem}
+.carta-da-convocacao h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:1.75rem;line-height:1.2;margin:0 0 .6rem;
+  max-width:24ch}
+.carta-da-convocacao p{margin:0;max-width:52ch}
+.carta-da-convocacao .contexto-da-chamada{max-width:none}
+.caminho-da-carta{position:absolute;display:none}
+.caminho-da-carta path{stroke-dasharray:1;stroke-dashoffset:0}
+@media (min-width:64rem){
+  .carta-da-convocacao{padding:2rem 2.25rem 2.1rem;margin-bottom:1.75rem}
+  .carta-da-convocacao h1{font-size:2.5rem}
+  .carta-da-convocacao p{font-size:1.0625rem}
+  .caminho-da-carta{display:block;right:-1rem;top:0;height:100%;width:24rem}
+  .pagina-da-convocacao.com-passos>.carta-da-convocacao{grid-row:1}
+  .pagina-da-convocacao.com-carta>.chamada-da-convocacao{grid-row:2}
+  .pagina-da-convocacao.com-carta>.passos-da-convocacao{grid-row:2;margin-top:0}
+}
+@media (prefers-reduced-motion:no-preference){
+  .caminho-da-carta path{animation:percorrer 1.4s ease-out both}
+  .caminho-da-carta circle{animation:chegar .35s 1.3s ease-out both}
+  @keyframes percorrer{from{stroke-dashoffset:1}}
+  @keyframes chegar{from{opacity:0}}
+}
+
+/* A mesma carta, assinada, no portal. */
+.papel-da-convocacao{grid-column:1/-1;background:var(--branco);border:1px solid var(--borda);border-top:6px solid var(--verde-escuro);
+  border-radius:var(--raio);padding:1.1rem 1.25rem 1.2rem;margin:0 0 1.25rem}
+.papel-da-convocacao p{margin:0 0 .6rem;max-width:var(--leitura)}
+.papel-da-convocacao .contexto-da-chamada{font-size:.9375rem}
+.papel-da-convocacao h1{font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:1.9rem;line-height:1.2;color:var(--verde-escuro);margin:0 0 .5rem}
+.papel-da-convocacao .assinatura-da-carta{margin:.8rem 0 0;line-height:1.45;font-size:.9375rem;color:var(--texto-fraco)}
+.papel-da-convocacao .assinatura-da-carta strong{display:block;font-family:Georgia,"Times New Roman",serif;font-weight:400;font-size:1.125rem;color:var(--texto)}
+@media (min-width:64rem){
+  .papel-da-convocacao{padding:1.75rem 2.25rem;margin-bottom:1.75rem}
+  .papel-da-convocacao h1{font-size:2.4rem}
+  .papel-da-convocacao p{font-size:1.0625rem}
+  .pagina-da-convocacao.com-passos>.papel-da-convocacao{grid-row:1}
+}

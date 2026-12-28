@@ -13,6 +13,7 @@ aviso dela (FR-11848). O aviso não a cita — cita a convocação —, e por is
 """
 
 import logging
+from types import SimpleNamespace
 from urllib.parse import urljoin
 from zoneinfo import ZoneInfo
 
@@ -25,6 +26,7 @@ from processo_seletivo.avisos.domain import nomes as avisos
 from processo_seletivo.convocacao.domain import nomes, o_que_fazer, prazo
 from processo_seletivo.convocacao.domain import orientacao as da_orientacao
 from processo_seletivo.convocacao.domain.prazo_apresentado import apresentar
+from processo_seletivo.shared import correio
 
 logger = logging.getLogger("processo_seletivo.convocacao")
 
@@ -202,6 +204,12 @@ class _Contexto:
         self.instituicao = identificacao.SIGLA_DA_INSTITUICAO
         self.conteudo = effective_version(edital_id=edital.id, at=agora).content or {}
         self.oficial = self._oficial(referencia, publicacao)
+        # Assina a carta quem assina a publicação que convoca; sem ela, a unidade (231, D-003).
+        self.assina = (
+            assinatura_de(publicacao.signatario_nome, publicacao.signatario_cargo)
+            if publicacao is not None
+            else None
+        )
         self.enderecos = enderecos_das_inscricoes([c.inscricao for c in convocacoes])
         self.respostas = respostas_das(convocacoes)
         # Com a leitura de cada pessoa: o título diz o que falta a ela, como a página (217).
@@ -237,11 +245,12 @@ class _Contexto:
         from processo_seletivo.convocacao.application.comunicar import link_da_convocacao
 
         atendimento = self.unidade.canal()
+        correcao = self._correcao(convocacao)
         return texto.compor(
             instituicao=self.instituicao,
             assinatura=self.unidade.rotulo,
             edital=f"Edital {self.edital.number}/{self.edital.year}",
-            curso=self._curso(convocacao),
+            curso=curso_do_perfil(self.conteudo, convocacao.perfil_id),
             processo=self.conteudo.get("processoTitle") or "",
             passo=passo_no_email(
                 self.respostas[convocacao.id],
@@ -255,22 +264,17 @@ class _Contexto:
             link=link_da_convocacao(self.portal, convocacao.inscricao_id),
             oficial=self.oficial,
             atendimento=atendimento,
-            correcao=self._correcao(convocacao),
+            correcao=correcao,
+            carta=carta_de(
+                convocacao.especie,
+                conteudo=self.conteudo,
+                nome=convocacao.inscricao.nome,
+                assina=self.assina,
+            ),
         )
 
     def _prazo(self, vencimento):
         return apresentar(vencimento, self.agora, self.fuso) if vencimento else None
-
-    def _curso(self, convocacao):
-        perfil = next(
-            (
-                p
-                for p in self.conteudo.get("profiles") or []
-                if str(p.get("id")) == str(convocacao.perfil_id)
-            ),
-            {},
-        )
-        return perfil.get("name") or ""
 
     def _correcao(self, convocacao):
         """A última comunicada da cadeia, ou `None`: sem ela, a pessoa nada leu antes (FR-11840)."""
@@ -296,6 +300,30 @@ class _Contexto:
             ja_enviou=self.respostas[convocacao.id].enviou,
             devolvido=self.respostas[convocacao.id].documentos.ha_devolvido,
         )
+
+
+def curso_do_perfil(conteudo, perfil_id):
+    perfis = (conteudo or {}).get("profiles") or []
+    return next((p.get("name") or "" for p in perfis if str(p.get("id")) == str(perfil_id)), "")
+
+
+def assinatura_de(nome, cargo):
+    """O nome e o cargo, um por linha; a autoridade pode ter só o cargo (060)."""
+    return tuple(linha for linha in (nome, cargo) if linha) or None
+
+
+def carta_de(especie, *, conteudo, nome, assina):
+    """A carta da espécie, ou `None` na chamada para regularizar (231, FR-13300, D-001)."""
+    from processo_seletivo.requerimentos.domain.disponibilidade import momento_declarado
+
+    if especie not in nomes.ESPECIES_QUE_CELEBRAM:
+        return None
+    return texto.Carta(
+        seguinte=especie == nomes.SUPLENCIA,
+        primeiro_nome=texto.primeiro_nome(nome),
+        assina=assina,
+        requerimento=bool(momento_declarado(conteudo)),
+    )
 
 
 def _minuto(instante):
@@ -332,10 +360,15 @@ def passo_no_email(resposta, orientacao, *, conteudo, vencimento, atendimento, f
     if trechos_do_edital(conteudo):
         return texto.Passo(
             o_que_fazer.VER_NO_EDITAL,
-            ("Ela não pede envio pelo portal. Veja na sua convocação o que o Edital diz.",),
+            (
+                "Esta convocação não pede envio pelo portal. Veja na sua convocação o que o Edital "
+                "diz.",
+            ),
         )
     a_quem = f" Fale com {atendimento}." if atendimento else ""
-    return texto.Passo(o_que_fazer.PERGUNTAR, (f"Ela não pede envio pelo portal.{a_quem}",))
+    return texto.Passo(
+        o_que_fazer.PERGUNTAR, (f"Esta convocação não pede envio pelo portal.{a_quem}",)
+    )
 
 
 def _passo_do_portal(resposta):
@@ -351,8 +384,8 @@ def _passo_do_portal(resposta):
         return texto.Passo(
             "Enviar documentos e preencher o Requerimento de Matrícula",
             (
-                "Ela pede documentos e o Requerimento de Matrícula, que você envia pela sua área "
-                "do candidato.",
+                "Esta convocação pede documentos e o Requerimento de Matrícula, que você envia "
+                "pela sua área do candidato.",
             ),
         )
     if devidos:
@@ -360,7 +393,7 @@ def _passo_do_portal(resposta):
         return texto.Passo(
             "Enviar documentos" + (o_que_fazer.SE_FOR_O_SEU_CASO if condicional else ""),
             (
-                "Ela pede documentos, que você envia pela sua área do candidato."
+                "Esta convocação pede documentos, que você envia pela sua área do candidato."
                 + (f" {o_que_fazer.SE_NAO_FOR_O_SEU_CASO}" if condicional else ""),
             ),
         )
@@ -368,22 +401,25 @@ def _passo_do_portal(resposta):
         return texto.Passo(
             o_que_fazer.PREENCHER_E_ENVIAR,
             (
-                "Ela pede o Requerimento de Matrícula, que você preenche pela sua área do "
-                "candidato.",
+                "Esta convocação pede o Requerimento de Matrícula, que você preenche pela sua "
+                "área do candidato.",
             ),
         )
     if resposta.requerimento.pedido_na_chamada or any(lido.obrigatorio for lido in pedidos):
         return texto.Passo(
             o_que_fazer.AGUARDAR_A_ANALISE,
             (
-                "O que ela pede pelo portal você já enviou. A comissão ainda vai concluir a "
-                "análise.",
+                "O que esta convocação pede pelo portal você já enviou. A comissão ainda vai "
+                "concluir a análise.",
             ),
         )
     if pedidos:
         return texto.Passo(
             o_que_fazer.NADA_OBRIGATORIO,
-            ("Ela só pede documento opcional, que você pode enviar pela sua área do candidato.",),
+            (
+                "Esta convocação só pede documento opcional, que você pode enviar pela sua área do "
+                "candidato.",
+            ),
         )
     return None
 
@@ -418,6 +454,108 @@ def _com_a_orientacao(do_portal, orientacao, *, vencimento, fuso, resposta):
         )
     antes = do_portal.paragrafos if do_portal is not None else ()
     return texto.Passo(titulo, (*linhas, *mais, *antes))
+
+
+# --- O e-mail, antes de confirmar (231, FR-13320, FR-13321) --------------------------------------
+
+#: O que só existe depois do ato, ou é de cada pessoa, dito como lugar marcado.
+NOME_NA_CONFERENCIA = "[primeiro nome]"
+ASSINA_NA_CONFERENCIA = "[quem assinar a publicação]"
+OFICIAL_NA_CONFERENCIA = "A convocação oficial é a publicação que este ato vai fazer: [o link dela]"
+SEM_INSCRICAO = "00000000-0000-0000-0000-000000000000"
+
+
+def previa_dos_avisos(
+    *, edital, versao, inscricoes, vencimento, agora, orientacao, especie, assina, portal
+):
+    """Os avisos que a publicação criaria agora, **sem criar nenhum**, pela composição do envio.
+
+    Um item por texto distinto, como `previa_das_mensagens`: o que muda de uma pessoa para outra é o
+    que a chamada pede. Lê o que a convocação **pediria**; o que a pessoa já tenha enviado noutra
+    chamada só o envio sabe.
+    """
+    from processo_seletivo.convocacao.application.comunicar import link_da_convocacao
+    from processo_seletivo.convocacao.application.documentos import recebe_arquivo
+    from processo_seletivo.convocacao.domain import documentos as do_documento
+    from processo_seletivo.convocacao.domain import resposta as dominio
+    from processo_seletivo.editais.domain.documentos import (
+        NA_CONVOCACAO,
+        aplicabilidade,
+        condicao_de,
+    )
+    from processo_seletivo.inscricoes.models import Inscricao
+    from processo_seletivo.requerimentos.domain import nomes as do_requerimento
+    from processo_seletivo.requerimentos.domain.disponibilidade import momento_declarado
+    from processo_seletivo.unidades.application import identificacao
+
+    conteudo, fuso = versao.content or {}, ZoneInfo(settings.TIME_ZONE)
+    unidade = identificacao.da_unidade(edital.institution_scope)
+    momento = momento_declarado(conteudo)
+    requerimento = dominio.Requerimento(
+        exigido=bool(momento), pedido_na_chamada=momento == do_requerimento.NA_CONVOCACAO
+    )
+    grupos = {}
+    for inscricao, perfil, modalidade in Inscricao.objects.filter(
+        id__in=list(inscricoes)
+    ).values_list("id", "profile_id", "modality_id"):
+        pedidos = [
+            SimpleNamespace(
+                obrigatorio=veredito.situacao == do_documento.OBRIGATORIO,
+                condicional=condicao_de(veredito.requisito) is not None,
+                estado=nomes.ITEM_A_APRESENTAR,
+            )
+            for veredito in aplicabilidade(
+                conteudo,
+                profile_id=str(perfil),
+                modality_id=None if modalidade is None else str(modalidade),
+                momento=NA_CONVOCACAO,
+            )
+            if veredito.situacao != do_documento.NAO_SE_APLICA
+        ]
+        documentos = SimpleNamespace(
+            pedidos=pedidos,
+            recebe_arquivo=recebe_arquivo(versao, perfil),
+            entrega_registrada=False,
+        )
+        composto = texto.compor(
+            instituicao=identificacao.SIGLA_DA_INSTITUICAO,
+            assinatura=unidade.rotulo,
+            edital=f"Edital {edital.number}/{edital.year}",
+            curso=curso_do_perfil(conteudo, perfil),
+            processo=conteudo.get("processoTitle") or "",
+            passo=passo_no_email(
+                SimpleNamespace(documentos=documentos, requerimento=requerimento),
+                orientacao,
+                conteudo=conteudo,
+                vencimento=vencimento,
+                atendimento=unidade.canal(),
+                fuso=fuso,
+            ),
+            prazo=apresentar(vencimento, agora, fuso) if vencimento else None,
+            link=link_da_convocacao(portal, SEM_INSCRICAO),
+            oficial=OFICIAL_NA_CONFERENCIA,
+            atendimento=unidade.canal(),
+            carta=carta_de(
+                especie, conteudo=conteudo, nome="", assina=assina or (ASSINA_NA_CONFERENCIA,)
+            ),
+        )
+        grupos.setdefault(composto, []).append(str(inscricao))
+    return [_na_conferencia(*composto, quem) for composto, quem in grupos.items()]
+
+
+def _na_conferencia(assunto, corpo, inscricoes):
+    """O texto como sai do despacho, com o nome por preencher, e o HTML dele."""
+    from processo_seletivo.avisos.domain.mensagem import para_a_pessoa
+
+    assunto, corpo = para_a_pessoa(assunto=assunto, corpo=corpo, nome_do_candidato="")
+    if corpo.startswith(correio.TITULOS_DA_CARTA):
+        corpo = f"{NOME_NA_CONFERENCIA},\n\n{corpo}"
+    return {
+        "assunto": assunto,
+        "corpo": corpo,
+        "html": correio.html_do_aviso(assunto=assunto, corpo=corpo, e_convocacao=True),
+        "inscricoes": inscricoes,
+    }
 
 
 # --- Quantas pessoas, antes de confirmar (FR-11831) ----------------------------------------------
@@ -674,6 +812,7 @@ __all__ = [
     "frase_da_trilha",
     "motivo_para_nao_enviar",
     "passo_no_email",
+    "previa_dos_avisos",
     "previsao",
     "previsao_de_cada",
     "reenviar",

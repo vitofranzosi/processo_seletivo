@@ -30,9 +30,12 @@ Toda frase vem de `portal/atendimento.py` e de `portal/obrigacoes.py`; o templat
   </div>
   {% endif %}
 
+  {% comment %}Com o painel verde (231), ele já trouxe o contexto, o título e por que a pessoa foi chamada.{% endcomment %}
+  {% if not titulo_do_painel %}
   {% if contexto_da_chamada %}<p class="contexto-da-chamada">{{ contexto_da_chamada }}</p>{% endif %}
   <h1 id="titulo-da-chamada">{{ titulo_da_chamada }}</h1>
   {% if frase_da_convocacao %}<p class="motivo-da-chamada">{{ frase_da_convocacao }}</p>{% endif %}
+  {% endif %}
 
   {% if cartao_do_prazo %}
   <div class="cartao-do-prazo">

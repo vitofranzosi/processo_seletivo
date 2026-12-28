@@ -26,17 +26,25 @@ from django.urls import reverse
 from django.utils import timezone
 
 from processo_seletivo.avaliacoes.application.trilha import auditar
+from processo_seletivo.avisos.domain.convocacao import primeiro_nome
 from processo_seletivo.comissoes.application import comando_de_comissao
 from processo_seletivo.comissoes.application.comissao import identificador
-from processo_seletivo.convocacao.application.avisar import avisar, frase_da_trilha
+from processo_seletivo.convocacao.application.avisar import (
+    NOME_NA_CONFERENCIA,
+    avisar,
+    curso_do_perfil,
+    frase_da_trilha,
+)
 from processo_seletivo.convocacao.domain import nomes, prazo, vocabulario_do_canal
 from processo_seletivo.convocacao.domain import orientacao as da_orientacao
 from processo_seletivo.convocacao.domain.forma_de_atender import ENTREGAR, ENTREGAR_SE_FOR_O_CASO
 from processo_seletivo.convocacao.domain.mensagem import (
+    CARTA,
     CORRECAO,
     INICIAL,
     escolha_da_mensagem,
     identificacao_do_modelo,
+    primeira_mensagem,
 )
 from processo_seletivo.convocacao.domain.prazo_apresentado import apresentar
 from processo_seletivo.convocacao.models import (
@@ -65,9 +73,10 @@ ATO = "convocacao:comunicar"
 # o assunto também mora no modelo, na primeira linha do texto puro.
 #
 # O mínimo necessário continua (`FR-290`, revista pela `121`): o que a chamada pede, sem nomear nem
-# contar documentos, até quando, como entrar e por onde falar. Sem CPF, sem nome, sem posição na
-# ordem; e sem afirmar direito à vaga (`FR-292c`).
+# contar documentos, até quando, como entrar e por onde falar. Sem CPF, sem posição na ordem, e sem
+# afirmar direito à vaga (`FR-292c`). Do nome, só o primeiro, e só na carta (231, FR-13302).
 MODELOS = {
+    CARTA: ("convocacao/mensagem/carta.html", "convocacao/mensagem/carta.txt"),
     INICIAL: ("convocacao/mensagem/inicial.html", "convocacao/mensagem/inicial.txt"),
     CORRECAO: ("convocacao/mensagem/correcao.html", "convocacao/mensagem/correcao.txt"),
 }
@@ -433,6 +442,7 @@ def escolha_de(convocacao, *, instante):
             momento_declarado(convocacao.versao.content) == requerimento_nomes.NA_CONVOCACAO
         ),
         anteriores=anteriores,
+        especie=convocacao.especie,
     )
 
 
@@ -481,6 +491,8 @@ def _enviar(convocacao, *, destinatario, endereco_do_portal, agora=None, escolha
             escolha=escolha,
             orientacao=orientacao,
             devolvido=leitura.ha_devolvido,
+            vaga=curso_do_perfil(conteudo, convocacao.perfil_id),
+            nome=primeiro_nome(convocacao.inscricao.nome),
         ),
     )
 
@@ -496,6 +508,8 @@ def _dados_da_mensagem(
     escolha,
     orientacao=None,
     devolvido=False,
+    vaga="",
+    nome="",
 ):
     """O que o modelo recebe, montado num lugar só para o envio e para a conferência (140)."""
     return {
@@ -511,6 +525,8 @@ def _dados_da_mensagem(
         "unidade": unidade.sigla,
         "orientacao": orientacao,
         "devolvido": devolvido,
+        "vaga": vaga,
+        "nome": nome,
     }
 
 
@@ -547,6 +563,9 @@ def _contexto(dados):
         "edital": dados["edital"],
         "processo": dados.get("processo", ""),
         "variante": escolha.variante,
+        "seguinte": escolha.seguinte,
+        "vaga": dados.get("vaga", ""),
+        "primeiro_nome": dados.get("nome", ""),
         "devolvido": dados.get("devolvido", False),
         "prazo": (
             apresentar(dados["vencimento"], enviado_em, fuso) if dados.get("vencimento") else None
@@ -598,20 +617,23 @@ def _renderizar(html_do_modelo, texto_do_modelo, dados):
 LINK_NA_CONFERENCIA = "[o link da convocação de cada pessoa, na área do candidato]"
 
 
-def previa_das_mensagens(*, edital, versao, inscricoes, vencimento, agora, orientacao=None):
+def previa_das_mensagens(
+    *, edital, versao, inscricoes, vencimento, agora, especie, orientacao=None
+):
     """As mensagens que o gesto dos titulares enviaria agora, **sem enviar nada** (140, D-003).
 
     **A variante sai do que o ato gravaria**: a lista da chamada é a aplicabilidade da versão
     vigente, no momento da convocação, para o Perfil e a Modalidade de cada pessoa
     (`gravar_lista_da_chamada`), e o Requerimento é o que a versão declara para esse momento. O
-    modelo é o inicial: o gesto só alcança quem ainda não foi chamado, e quem não foi chamado não
-    tem mensagem anterior a citar (D-008 da `121`, pelo assunto).
+    modelo é o da primeira mensagem — a carta, ou a inicial de quem regulariza (231) —: o gesto só
+    alcança quem ainda não foi chamado, e quem não foi chamado não tem mensagem anterior a citar
+    (D-008 da `121`, pelo assunto).
 
     Devolve um item por mensagem distinta, com quantas pessoas a receberiam e quem são, na ordem em
     que vieram. Nenhuma consulta por pessoa: uma para as inscrições, uma para a unidade.
     """
     from processo_seletivo.convocacao.application.documentos import recebe_arquivo
-    from processo_seletivo.convocacao.domain.mensagem import EscolhaDaMensagem, variante_de
+    from processo_seletivo.convocacao.domain.mensagem import variante_de
     from processo_seletivo.editais.domain.documentos import NA_CONVOCACAO, aplicabilidade
     from processo_seletivo.inscricoes.models import Inscricao
 
@@ -624,7 +646,6 @@ def previa_das_mensagens(*, edital, versao, inscricoes, vencimento, agora, orien
             "id", "profile_id", "modality_id"
         )
     }
-    modelos = _modelos(INICIAL)
     grupos = {}
     for inscricao in inscricoes:
         linha = por_id[str(inscricao)]
@@ -641,8 +662,9 @@ def previa_das_mensagens(*, edital, versao, inscricoes, vencimento, agora, orien
         )
         variante = variante_de(itens=itens, instante=agora, requerimento_na_chamada=requerimento)
         if variante not in grupos:
-            _, assunto, corpo = _renderizar(
-                *modelos,
+            escolha = primeira_mensagem(especie, variante=variante)
+            html, assunto, corpo = _renderizar(
+                *_modelos(escolha.modelo),
                 _dados_da_mensagem(
                     edital=edital,
                     conteudo=conteudo,
@@ -650,11 +672,18 @@ def previa_das_mensagens(*, edital, versao, inscricoes, vencimento, agora, orien
                     vencimento=vencimento,
                     enviado_em=agora,
                     link=LINK_NA_CONFERENCIA,
-                    escolha=EscolhaDaMensagem(modelo=INICIAL, variante=variante),
+                    escolha=escolha,
                     orientacao=orientacao,
+                    vaga=curso_do_perfil(conteudo, linha["profile_id"]),
+                    nome=NOME_NA_CONFERENCIA,
                 ),
             )
-            grupos[variante] = {"assunto": assunto, "corpo": corpo, "inscricoes": []}
+            grupos[variante] = {
+                "assunto": assunto,
+                "corpo": corpo,
+                "html": html,
+                "inscricoes": [],
+            }
         grupos[variante]["inscricoes"].append(str(inscricao))
     return list(grupos.values())
 

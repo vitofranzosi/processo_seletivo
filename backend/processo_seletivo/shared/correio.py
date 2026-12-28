@@ -131,6 +131,14 @@ ROTULOS_DAS_ROTAS = {
     "interface:minha-etapa": "Ver minha programação",
 }
 
+# --- A carta da convocação (231) -----------------------------------------------------------------
+#: Os dois títulos da carta: um parágrafo só, que nenhum outro texto do sistema tem. É por ele que o
+#: HTML a reconhece no texto congelado (D-004).
+PARABENS = "Parabéns!"
+CHEGOU_A_SUA_VEZ = "Chegou a sua vez!"
+TITULOS_DA_CARTA = (PARABENS, CHEGOU_A_SUA_VEZ)
+SEU_PROXIMO_PASSO = "Seu próximo passo:"
+
 SEPARADOR_DO_RODAPE = "—"
 _ENDERECO = re.compile(r"https?://\S+")
 _ENDERECO_NO_FIM = re.compile(r"^(?P<frase>.*?)\s*(?P<endereco>https?://\S+?)[.)]?$", re.S)
@@ -198,6 +206,65 @@ def blocos_do_aviso(corpo):
     }
 
 
+@dataclass(frozen=True)
+class Carta:
+    """A carta da convocação (231), lida do texto que o aviso congelou."""
+
+    saudacao: str
+    titulo: str
+    abertura: str
+    vaga: str
+    processo: str
+    historia: str
+    passo: str
+    prazo: Bloco
+    detalhes: tuple
+    acao: Bloco
+    ressalva: str
+    despedida: str
+    assina: tuple
+    depois: tuple
+
+
+def carta_da_convocacao(corpo):
+    """A carta do texto, ou `None` quando ele não é uma: o aviso segue na forma comum.
+
+    **Pela ordem em que `avisos/domain/convocacao.py` a escreve.** Texto que não a cumpra inteira
+    não é adivinhado: a mensagem sai na forma comum, com todas as frases.
+    """
+    partes = blocos_do_aviso(corpo)
+    blocos = list(partes["blocos"])
+    saudacao = ""
+    if len(blocos) > 1 and blocos[1].linhas[:1] in [(t,) for t in TITULOS_DA_CARTA]:
+        saudacao = blocos.pop(0).linhas[0]
+    if not blocos or blocos[0].linhas not in [(t,) for t in TITULOS_DA_CARTA]:
+        return None
+    onde = next((i for i, bloco in enumerate(blocos) if bloco.tipo == "acao"), None)
+    if onde is None or onde < 4 or len(blocos) != onde + 5:
+        return None
+    titulo, abertura, historia, passo, *detalhes = blocos[:onde]
+    if len(abertura.linhas) < 2 or not passo.linhas[0].startswith(SEU_PROXIMO_PASSO):
+        return None
+    prazo = detalhes.pop(0) if detalhes and detalhes[0].tipo == "prazo" else None
+    ressalva, despedida, assina, como_entrar = blocos[onde + 1 :]
+    return Carta(
+        saudacao=saudacao,
+        titulo=titulo.linhas[0],
+        abertura=abertura.linhas[0],
+        vaga=abertura.linhas[1],
+        processo=" ".join(abertura.linhas[2:]),
+        historia=" ".join(historia.linhas),
+        passo=" ".join(passo.linhas).removeprefix(SEU_PROXIMO_PASSO).strip(),
+        prazo=prazo,
+        detalhes=tuple(linha for bloco in detalhes for linha in bloco.linhas),
+        acao=blocos[onde],
+        ressalva=" ".join(ressalva.linhas),
+        despedida=" ".join(despedida.linhas),
+        assina=assina.linhas,
+        depois=(*como_entrar.linhas, *partes["nota"]),
+    )
+
+
 def resumo_para_o_preheader(blocos, limite=140):
     """A primeira frase de conteúdo, sem a saudação: o que aparece ao lado do assunto na caixa."""
     for bloco in blocos:
@@ -210,15 +277,22 @@ def resumo_para_o_preheader(blocos, limite=140):
     return ""
 
 
-def unidade_da_assinatura(assinatura):
-    """ "Cefor/Ifes — Seleções" → "Cefor"; "Ifes — Seleções" → `""` (só a instituição)."""
-    rotulo = assinatura.split(" — ")[0].strip()
+def unidade_da_assinatura(linhas):
+    """ "Cefor/Ifes — Seleções" → "Cefor"; "Ifes — Seleções" → `""` (só a instituição).
+
+    A linha que assina, e não a primeira: na carta, o lema vem antes dela (231).
+    """
+    assina = next((linha for linha in linhas if linha.endswith(" — Seleções")), "")
+    rotulo = assina.split(" — ")[0].strip()
     sigla, _, instituicao = rotulo.partition("/")
     return sigla if instituicao else ""
 
 
-def html_do_aviso(*, assunto, corpo, estado="informacao"):
+def html_do_aviso(*, assunto, corpo, estado="informacao", e_convocacao=False):
     """O HTML de um aviso a partir do texto que ele congelou — e só dele.
+
+    `e_convocacao` é o aviso da convocação publicada, cujo texto é todo do sistema: só nele se
+    procura a carta (231). No que a comissão escreve, *"Parabéns!"* num parágrafo só é texto.
 
     **A unidade do cabeçalho sai da assinatura do texto**, e não de uma consulta: o despacho envia
     dezenas por minuto, e o texto já diz quem assina (109, FR-3209).
@@ -226,13 +300,21 @@ def html_do_aviso(*, assunto, corpo, estado="informacao"):
     from processo_seletivo.unidades.application import identificacao
 
     partes = blocos_do_aviso(corpo)
+    carta = carta_da_convocacao(corpo) if e_convocacao else None
+    # O preheader da carta é o título com a vaga, e não a primeira frase longa.
+    preheader = (
+        f"{carta.titulo} {carta.abertura} {carta.vaga}"
+        if carta
+        else resumo_para_o_preheader(partes["blocos"])
+    )
     return estilizar(
-        get_template("correio/aviso.html").render(
+        get_template("correio/carta.html" if carta else "correio/aviso.html").render(
             {
+                "carta": carta,
                 "instituicao_por_extenso": identificacao.NOME_DA_INSTITUICAO,
-                "unidade": unidade_da_assinatura(" ".join(partes["assinatura"][:1])),
+                "unidade": unidade_da_assinatura(partes["assinatura"]),
                 "assunto": assunto,
-                "preheader": resumo_para_o_preheader(partes["blocos"]),
+                "preheader": preheader,
                 "estado": estado if estado in ESTADOS else "informacao",
                 **partes,
             }
@@ -243,13 +325,18 @@ def html_do_aviso(*, assunto, corpo, estado="informacao"):
 __all__ = [
     "CABECALHOS",
     "CAMINHO_DOS_ESTILOS",
+    "CHEGOU_A_SUA_VEZ",
+    "Carta",
     "ESTADOS",
     "ESTILOS",
     "FONTE_DOS_ESTILOS",
     "Mensagem",
+    "PARABENS",
     "ROTULOS_DAS_ROTAS",
+    "SEU_PROXIMO_PASSO",
     "assunto_e_corpo",
     "blocos_do_aviso",
+    "carta_da_convocacao",
     "compor",
     "estilizar",
     "html_do_aviso",
