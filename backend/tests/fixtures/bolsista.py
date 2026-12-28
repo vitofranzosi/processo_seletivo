@@ -51,14 +51,14 @@ def montar_bolsista(
     return certame
 
 
-def emitir_cortes(certame, gestor, prefixo="184"):
+def emitir_cortes(certame, gestor, prefixo="184", listas=RECORTES):
     from processo_seletivo.classificacao.application.corte import calcular_corte
     from processo_seletivo.classificacao.application.emissao_do_corte import (
         assinatura_da_proposta,
         emitir_corte,
     )
 
-    for indice, lista in enumerate(RECORTES):
+    for indice, lista in enumerate(listas):
         proposta = calcular_corte(
             edital=certame["edital"], perfil_id=PROFILE_ID, marco_id=MARCO, lista_id=lista
         )

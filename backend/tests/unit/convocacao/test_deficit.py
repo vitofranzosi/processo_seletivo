@@ -15,6 +15,7 @@ import pytest
 
 from processo_seletivo.convocacao.application.convocar import _recusar_por_deficit
 from processo_seletivo.convocacao.domain import nomes
+from processo_seletivo.ocupacao.domain.nomes import VOLTA_SEM_VAGA_NA_COTA
 from processo_seletivo.shared.api.problems import DomainError
 
 TITULAR = "p1"
@@ -22,10 +23,12 @@ SUPLENTE = "p2"
 OUTRO_SUPLENTE = "p3"
 
 
-def apuracao(faltando, efetivas=None):
+def apuracao(faltando, efetivas=None, destinadas=0):
     """A apuração contou o titular: as efetivas são ele e as que faltam."""
     efetivas = 1 + faltando if efetivas is None else efetivas
-    return SimpleNamespace(faltando=faltando, efetivas=efetivas, nao_preenchidas=0)
+    return SimpleNamespace(
+        faltando=faltando, efetivas=efetivas, nao_preenchidas=0, janela=efetivas + destinadas
+    )
 
 
 def contexto(*, ocupando=(TITULAR,), em_aberto=(), faltando=1):
@@ -54,6 +57,25 @@ def test_o_titular_passa_mesmo_sem_vaga_faltante():
     já tem a vaga — que é exatamente o ato que a `US1` existe para praticar.
     """
     recusar(especie=nomes.VAGA_INICIAL, inscricao=TITULAR, faltando=0)
+
+
+@pytest.mark.parametrize(
+    ("ocupando", "destinadas", "recusa"),
+    [((TITULAR, SUPLENTE), 1, True), ((TITULAR,), 1, False), ((TITULAR, SUPLENTE), 0, False)],
+    ids=["voltou-alguem", "cabem-todos", "sem-destinacao"],
+)
+def test_com_a_vaga_destinada_o_titular_so_passa_se_todos_cabem(ocupando, destinadas, recusa):
+    """A janela não encolhe com a vaga que foi à ampla, e quem volta por recurso é titular de novo
+    (155). Sem destinação, a conta de titulares continua como era."""
+    lida = apuracao(0, efetivas=1, destinadas=destinadas)
+    chamada = {"especie": nomes.VAGA_INICIAL, "inscricao": TITULAR, "sucede": None}
+    dados = {**contexto(ocupando=ocupando), "apuracao": lida}
+    if not recusa:
+        _recusar_por_deficit(dados, apuracao=lida, **chamada)
+        return
+    with pytest.raises(DomainError) as erro:
+        _recusar_por_deficit(dados, apuracao=lida, **chamada)
+    assert erro.value.code == VOLTA_SEM_VAGA_NA_COTA
 
 
 def test_o_suplente_passa_quando_ha_vaga_faltante():

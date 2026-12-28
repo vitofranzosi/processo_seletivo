@@ -102,6 +102,16 @@ dita como traço e motivo, e nunca como zero.
 {% if perfis|length > 1 %}<p class="nota">Os totais contam inscrições: quem se inscreve em mais de um perfil conta uma vez em cada um.</p>{% endif %}
 </section>
 
+{% comment %} O que a página pública da seleção diz (155, FR-6338). Só na tela: o PDF não muda (FR-6339). {% endcomment %}
+{% if relatorio.destinacoes %}
+<section class="secao-do-relatorio" aria-labelledby="titulo-destinacao">
+<h2 id="titulo-destinacao">Destinação das vagas reservadas</h2>
+<ul>{% for item in relatorio.destinacoes %}
+  <li>{{ item.frase }}{% if item.fundamento %} Fundamento: {{ item.fundamento }}{% endif %}</li>
+{% endfor %}</ul>
+</section>
+{% endif %}
+
 {% if semanas %}
 <section class="secao-do-relatorio" aria-labelledby="titulo-procura">
 <h2 id="titulo-procura">Procura</h2>

@@ -82,7 +82,16 @@ class Certame:
     """Duas pessoas da ampla e três PPI; uma vaga de cada, e a de PPI reverte pelo saldo."""
 
     def __init__(
-        self, etapas, *, le, alimenta, fixtures, alvo=2, vagas_da_ppi=1, sorteia_quem_passou_em=None
+        self,
+        etapas,
+        *,
+        le,
+        alimenta,
+        fixtures,
+        alvo=2,
+        vagas_da_ppi=1,
+        sorteia_quem_passou_em=None,
+        reversao="ON_BALANCE",
     ):
         self.gestor, api_client, manager_headers, process_payload = fixtures
         self.passos = 0
@@ -97,7 +106,7 @@ class Certame:
             {"id": f"{PPI[:-4]}9002", "modalityId": PPI, "immediateVacancies": vagas_da_ppi},
         ]
         perfil["immediateVacancies"] = 1 + vagas_da_ppi
-        perfil["vacancyReversion"] = {"kind": "ON_BALANCE"}
+        perfil["vacancyReversion"] = {"kind": reversao}
         perfil["classificationMilestones"] = [
             {
                 "id": MARCO,
@@ -415,3 +424,34 @@ def test_sem_verificacao_nada_muda(montar):
     assert c.celula(andamento.APURACAO).situacao == andamento.PENDENTE
     assert c.celula(andamento.APURACAO, PPI).situacao == andamento.PENDENTE
     assert c.apurar(PPI).efetivas == 0
+
+
+def test_por_esgotamento_a_vaga_nao_se_destina_antes_da_verificacao(montar, monkeypatch):
+    """A segunda entrega da `155`: quem espera antes da ordem não está nela, e a lista parecia sem
+    ninguém. A apuração não cede mais a vaga, e o ato que a leva à ampla espera do mesmo jeito."""
+    from processo_seletivo.ocupacao.application.destinacao import previa_da_destinacao
+    from processo_seletivo.ocupacao.domain import destinacao, nomes
+    from tests.integration.ocupacao.test_condicao_do_esgotamento import DEFINITIVO
+
+    c = montar(
+        [_de_nota("P", 1), _verificacao(2), _de_nota("X", 3)],
+        le="X",
+        alimenta=None,
+        sorteia_quem_passou_em="X",
+        vagas_da_ppi=2,
+        alvo=3,
+        reversao="ON_EXHAUSTION",
+    )
+    c.avaliar("V", {c.ppi[0]: FAVORAVEL})
+    c.avaliar("X", {**dict.fromkeys(c.ampla, "90"), c.ppi[0]: "90"})
+    with monkeypatch.context() as antes:
+        antes.setattr(ordem_antes_da_verificacao, "recusar", lambda **_: None)
+        c.sortear(None, PPI)
+    c.cortar(None, PPI)
+    c.apurar(PPI)
+
+    previa = previa_da_destinacao(edital=c.edital, **c._recorte(PPI), fatos_externos=DEFINITIVO)
+
+    assert destinacao.VERIFICACAO_PENDENTE in [i.codigo for i in previa["situacao"]["impedimentos"]]
+    codigo, _ = previa["recusa"]
+    assert codigo == nomes.DESTINACAO_IMPEDIDA

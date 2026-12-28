@@ -211,18 +211,17 @@ class TestSituacao:
         impedimento = destinacao.Impedimento(destinacao.RESULTADO_NAO_DEFINITIVO, "x", None)
         assert self.situacao(impedimentos=[impedimento])["estado"] == destinacao.IMPEDIDA
 
-    def test_reversao_declarada_na_reserva_e_da_apuracao_nas_duas_especies(self):
-        """FR-6327: onde o Edital declara a reversão, nenhum ato é oferecido — ela é da apuração,
-        pela regra de antes da `155`, e a destinação por ato próprio fica para a próxima entrega."""
-        for especie in nomes.ESPECIES_DE_REVERSAO:
-            estado = self.situacao(declaracao=especie)
-            assert (estado["estado"], estado["quantidade"]) == (
-                destinacao.REVERSAO_PELA_APURACAO,
-                1,
-            )
+    def test_por_esgotamento_e_a_destinacao_e_por_saldo_e_da_apuracao(self):
+        """FR-6307, FR-6308: cada gatilho com o seu caminho; o do saldo espera a D-015."""
+        esgotamento = self.situacao(declaracao=nomes.REVERSAO_POR_ESGOTAMENTO)
+        assert (esgotamento["estado"], esgotamento["quantidade"]) == (
+            destinacao.DESTINACAO_DISPONIVEL,
+            1,
+        )
+        saldo = self.situacao(declaracao=nomes.REVERSAO_POR_SALDO)
+        assert (saldo["estado"], saldo["quantidade"]) == (destinacao.REVERSAO_PELA_APURACAO, 1)
 
-    def test_reversao_declarada_com_impedimento_continua_da_apuracao(self):
-        """O impedimento vai junto, para a frase dizê-lo; o estado continua sem ato."""
+    def test_por_esgotamento_com_impedimento_nao_destina(self):
         impedimento = destinacao.Impedimento(destinacao.CHAMADA_EM_CURSO, "x", None)
         estado = self.situacao(
             declaracao=nomes.REVERSAO_POR_ESGOTAMENTO,
@@ -230,8 +229,7 @@ class TestSituacao:
             pendentes=["p2"],
             impedimentos=[impedimento],
         )
-        assert estado["estado"] == destinacao.REVERSAO_PELA_APURACAO
-        assert estado["impedimentos"] == [impedimento]
+        assert (estado["estado"], estado["quantidade"]) == (destinacao.IMPEDIDA, 0)
 
     def test_reversao_declarada_com_alguem_livre_o_caminho_e_chamar(self):
         estado = self.situacao(declaracao=nomes.REVERSAO_POR_ESGOTAMENTO, restantes=["p2"])

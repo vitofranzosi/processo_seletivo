@@ -479,7 +479,56 @@ def _perfil_e_marco(conteudo, perfil_id, marco_id):
     raise DomainError("not_found", "Recurso não encontrado.", 404)
 
 
-__all__ = ["recortes_do_marco", "recortes_sem_inscrito"]
+__all__ = ["eliminadas_antes_do_sorteio", "recortes_do_marco", "recortes_sem_inscrito"]
+
+
+def eliminadas_antes_do_sorteio(*, edital, conteudo, perfil_id, marco_id):
+    """`{lista: {etapa: {inscrição}}}` das listas que perderam **todos** os inscritos até a Etapa de
+    habilitação do sorteio (155). Vazio, sem consulta, no sorteio que não a declara.
+
+    Eliminados, ou retirados da reserva (164): o retirado continua na ampla, e já não concorre por
+    esta lista.
+
+    A Etapa vai junto porque é contra ela que o recurso corre: enquanto o prazo está aberto, a lista
+    ainda pode voltar a ter quem concorra.
+    """
+    from processo_seletivo.resultados.models import ResultadoEtapa
+
+    metodo = (
+        dominio_do_metodo.metodo_declarado(conteudo, perfil_id=perfil_id, marco_id=marco_id) or {}
+    )
+    ordem = {str(e.get("id")): e.get("order") or 0 for e in conteudo.get("stages") or []}
+    habilitacao = str(metodo.get("qualifyingStageId") or "")
+    if habilitacao not in ordem:
+        return {}
+    ate_ela = [etapa for etapa, posicao in ordem.items() if posicao <= ordem[habilitacao]]
+    eliminadas = dict(
+        ResultadoEtapa.vigentes.filter(
+            edital=edital,
+            etapa_id__in=ate_ela,
+            consequencia__in=(
+                ResultadoEtapa.Consequencia.ELIMINADA,
+                ResultadoEtapa.Consequencia.RETIRADA_DA_RESERVA,
+            ),
+            inscricao__profile_id=perfil_id,
+        ).values_list("inscricao_id", "etapa_id")
+    )
+    if not eliminadas:
+        return {}
+    listas, restam = {}, set()
+    for inscricao, lista in Inscricao.objects.filter(
+        edital=edital,
+        profile_id=perfil_id,
+        status=Inscricao.Status.SUBMETIDA,
+        modality_id__isnull=False,
+    ).values_list("id", "modality_id"):
+        if inscricao in eliminadas:
+            listas.setdefault(str(lista), {}).setdefault(eliminadas[inscricao], set()).add(
+                inscricao
+            )
+        else:
+            restam.add(str(lista))
+    return {lista: etapas for lista, etapas in listas.items() if lista not in restam}
 
 
 def recortes_sem_inscrito(*, edital, conteudo, perfil_id, marco_id, agora=None):
@@ -498,8 +547,9 @@ def recortes_sem_inscrito(*, edital, conteudo, perfil_id, marco_id, agora=None):
     - **inscrições que não chegam mais**: o período encerrado, ou não designado — o Edital que não
       recebe inscrição por este sistema (`periodo_de_inscricoes`); aberto ou por abrir, alguém ainda
       pode declarar a lista;
-    - **sem o filtro da Etapa de habilitação**: com ela, a projeção é zero enquanto a Etapa não é
-      consolidada, e zero por espera não é "ninguém se inscreveu";
+    - **com a Etapa de habilitação, só sai quem já foi eliminado** (155): a projeção é zero enquanto
+      a Etapa não é consolidada, e zero por espera não é ausência. Eliminados todos os da lista,
+      porém, ninguém concorre por ela, e a relação é recusada do mesmo jeito;
     - **sem relação nem ordem vigente**: ato que exista não se esconde — um Edital retificado de
       pontuação para sorteio pode ter ordem vazia emitida antes.
 
@@ -529,10 +579,16 @@ def recortes_sem_inscrito(*, edital, conteudo, perfil_id, marco_id, agora=None):
         .values_list("modality_id", flat=True)
         .distinct()
     }
+    # A reservada pergunta por quem ainda concorre; a ampla, por quem se inscreveu.
+    concorrem = declaradas - set(
+        eliminadas_antes_do_sorteio(
+            edital=edital, conteudo=conteudo, perfil_id=perfil_id, marco_id=marco_id
+        )
+    )
     vazios = set()
     for lista_id, _ in recortes_do_perfil(conteudo, perfil_id=perfil_id):
         # A ampla reúne todos os inscritos; a lista, quem a declarou (`projecao.elegiveis`).
-        if declaradas if lista_id is None else str(lista_id) in declaradas:
+        if declaradas if lista_id is None else str(lista_id) in concorrem:
             continue
         if relacao_vigente(
             edital=edital, perfil_id=perfil_id, marco_id=marco_id, lista_id=lista_id
