@@ -267,7 +267,7 @@ def test_a_conferencia_avisa_de_quem_ja_foi_chamado_por_outra_cota(
 
     pagina = conferencia()
 
-    assert "1 pessoa com convocação ou aceite por outra lista também contará" in pagina
+    assert "1 pessoa já chamada por outra lista também contará" in pagina
     assert "Destinar 1 vaga à ampla concorrência" in pagina, "o ato continua"
 
 
@@ -327,7 +327,12 @@ def test_o_aceite_na_ampla_nao_tira_a_vaga_da_ultima_habilitada_da_cota(
     apurar(certame, gestor, chave="duas-aceite-a2", motivo="Vaga recebida")
     antes = selectors.apuracao_vigente(**recorte(certame, LISTA_PPI))
 
-    (alvo, *_) = contexto_do_recorte(**recorte(certame, None))["fila"]
+    # Outra pessoa: aceitando pela ampla, a própria habilitada sairia da cota, com razão.
+    alvo = next(
+        i
+        for i in contexto_do_recorte(**recorte(certame, None))["fila"]
+        if str(i) != str(habilitada.id)
+    )
     chamada = chamar_a_frente(certame, gestor, alvo, None, "duas-aceite-chamar")
     aceitar(certame, gestor, chamada, "duas-aceite-aceite")
 
