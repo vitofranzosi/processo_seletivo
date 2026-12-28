@@ -119,7 +119,8 @@ def _espera_restante(email_canonico: str, finalidade: str, agora) -> int:
     a participação anterior era mandado para a tela do código sem código nenhum, porque o pedido
     anterior — de outra finalidade, feito segundos antes — ainda ocupava a janela.
 
-    Alternar finalidades não é atalho para quem ataca: a única alcançável sem sessão é `ENTRAR`.
+    Alternar finalidades não é atalho para quem ataca: sem sessão alcançam-se só `ENTRAR` e
+    `ACOMPANHAR` (233), que exige um convite vigente, e o teto por hora é um só para as duas.
     """
     ultimo = (
         DesafioDeAcesso.objects.filter(email_canonico=email_canonico, finalidade=finalidade)

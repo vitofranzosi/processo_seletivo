@@ -49,12 +49,15 @@ MODELO_DA_MUDANCA = "identidade/mensagem/mudanca"
 MODELO_DO_CANCELAMENTO = "identidade/mensagem/cancelamento"
 # Renunciar à vaga (208): o risco é perder a vaga no curso inteiro, sem volta.
 MODELO_DA_RENUNCIA = "identidade/mensagem/renuncia"
+# Acompanhar as inscrições (233): o risco é repassar o código, e o texto diz isso.
+MODELO_DO_ACOMPANHAMENTO = "identidade/mensagem/acompanhamento"
 
 #: O modelo de cada finalidade; a que não está aqui usa o do código de acesso.
 MODELO_POR_FINALIDADE = {
     DesafioDeAcesso.Finalidade.ADICIONAR_CREDENCIAL: MODELO_DO_VINCULO,
     DesafioDeAcesso.Finalidade.CANCELAR_INSCRICAO: MODELO_DO_CANCELAMENTO,
     DesafioDeAcesso.Finalidade.RENUNCIAR_A_VAGA: MODELO_DA_RENUNCIA,
+    DesafioDeAcesso.Finalidade.ACOMPANHAR: MODELO_DO_ACOMPANHAMENTO,
 }
 
 
@@ -142,13 +145,16 @@ def enviar_codigo(*, para: str, codigo: str, finalidade: str = "") -> bool:
                 finalidade=finalidade,
             ),
         )
-    except Exception:
-        # Sem o endereço e sem o código: o registro técnico diz que falhou, e nada além disso. O
+    except Exception as erro:
+        # Sem o endereço e sem o código: o registro técnico diz que falhou, e nada além disso. **Só
+        # a classe do erro, e não a exceção** (233, FR-13509): a resposta do servidor de correio
+        # repete o destinatário, e com ela o endereço ia ao log que promete não tê-lo. O
         # `code` é o que separa a falha do correio das recusas por limite, que `desafio.py` registra
         # com os seus — antes, as duas eram silêncio igual do lado do candidato e só esta deixava
         # rastro.
-        logger.exception(
-            "Falha ao enviar código de acesso.",
+        logger.error(
+            "Falha ao enviar código de acesso (%s).",
+            type(erro).__name__,
             extra={
                 "code": "envio_de_codigo_falhou",
                 "operation": f"identidade.solicitar_codigo.{(finalidade or 'entrar').lower()}",

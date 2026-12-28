@@ -13,6 +13,7 @@ import pytest
 
 pytest.importorskip("playwright.sync_api")
 
+from django.core import mail  # noqa: E402
 from django.urls import reverse  # noqa: E402
 from django.utils import timezone  # noqa: E402
 
@@ -295,3 +296,75 @@ def test_a_pessoa_entra_pela_gestao_e_volta_a_ela(
     item.click()
     pagina.locator(".protagonista > strong", has_text="12").wait_for()
     contexto.close()
+
+
+def test_o_convidado_entra_pelo_celular(
+    navegador, live_server, api_client, manager_headers, settings
+):
+    """FR-13508, SC-7003: o convite, o código e o painel, na largura de um telefone."""
+    settings.INTERFACE_SELETOR_IDENTIDADE = True
+    settings.ENDERECO_DO_PORTAL = live_server.url
+    polos = [oferta("Polo Iúna"), oferta("Polo Piúma")]
+    edital = publicar(api_client, manager_headers, "28", polos, titulo=LONGO)
+    inscrever(edital, polos[0]["id"], 12)
+    mesa = navegador.new_context(viewport={"width": 1280, "height": 800})
+    gestao = mesa.new_page()
+    gestao.set_default_timeout(10_000)
+    convidar = reverse("interface:central-de-captacao-quem-acompanha", args=[edital.pk])
+    gestao.goto(live_server.url + convidar)
+    gestao.get_by_text("Acessar ambiente de demonstração").click()
+    gestao.locator(".identidade-da-demonstracao", has_text="Conduz os Processos").click()
+    gestao.goto(live_server.url + reverse("interface:detalhe", args=[edital.pk]))
+    gestao.get_by_role("link", name="Convidar para acompanhar as inscrições").click()
+    gestao.get_by_label("Nome").fill("Coordenação da Universidade Aberta Capixaba")
+    gestao.get_by_label("E-mail").fill("coordenacao@programa.es.gov.br")
+    gestao.get_by_role("button", name="Enviar convite").click()
+    gestao.get_by_text("Convite enviado para").wait_for()
+    capturar(gestao, "quem-acompanha")
+
+    celular = navegador.new_context(viewport={"width": 375, "height": 740})
+    pagina = celular.new_page()
+    pagina.set_default_timeout(10_000)
+    pagina.goto(re.search(r"http\S+/convite/\S+", mail.outbox[-1].body)[0])
+    capturar(pagina, "convite")
+    pagina.get_by_role("button", name="Enviar o código").click()
+    pagina.get_by_label("Código", exact=True).fill(re.search(r"\b\d{6}\b", mail.outbox[-1].body)[0])
+    capturar(pagina, "convite-codigo")
+    pagina.get_by_role("button", name="Abrir o painel").click()
+    pagina.locator(".protagonista > strong", has_text="12").wait_for()
+    # Um Edital só: já abre nele, com os polos.
+    pagina.get_by_text("Inscrições por polo").wait_for()
+    pagina.get_by_text("Acesso pessoal de Coordenação da Universidade").wait_for()
+    assert pagina.evaluate("document.documentElement.scrollWidth") <= 375
+    cortadas = "els => els.filter(el => el.scrollHeight > el.clientHeight + 3).length"
+    assert pagina.locator(".oferta, .painel").evaluate_all(cortadas) == 0
+    capturar(pagina, "convidado-no-celular")
+    pagina.set_viewport_size({"width": 1280, "height": 720})
+    pagina.wait_for_timeout(300)
+    capturar(pagina, "convidado")
+    pagina.get_by_role("button", name="Sair").click()
+    pagina.get_by_role("button", name="Enviar o código").wait_for()
+    mesa.close()
+    celular.close()
+
+
+def test_o_periodo_cancelado_nao_diz_a_data_que_nao_chegou(
+    televisao, api_client, manager_headers, monkeypatch
+):
+    """EC-8 da 233: encerrado pela Retificação, antes do fim que o Edital dizia."""
+    from processo_seletivo.captacao import leitura
+
+    publicar(api_client, manager_headers, "28", [oferta("Polo Iúna")])
+    real = leitura.ler
+
+    def encerrada(**argumentos):
+        retrato = real(**argumentos)
+        for selecao in retrato["selecoes"]:
+            selecao["periodo"]["estado"] = "encerrado"
+        return retrato
+
+    monkeypatch.setattr(leitura, "ler", encerrada)
+    _abrir(televisao)
+
+    televisao.locator(".selecao", has_text="Encerradas").wait_for()
+    assert "encerradas em" not in televisao.locator(".selecao .prazo").inner_text()

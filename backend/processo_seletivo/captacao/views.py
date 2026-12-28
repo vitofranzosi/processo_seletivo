@@ -13,15 +13,13 @@ from django.utils import timezone
 from django.views.decorators.http import require_safe
 
 from processo_seletivo.captacao import acesso, leitura
-from processo_seletivo.interface import identidade
-from processo_seletivo.shared.api.problems import DomainError
 from processo_seletivo.shared.estaticos import estatico
 
 SCRIPT = "captacao/central.js"
 FOLHA = "captacao/central.css"
 
 
-def _exigir_ligada():
+def exigir_ligada():
     if not settings.CENTRAL_DE_CAPTACAO:
         raise Http404
 
@@ -31,43 +29,49 @@ def _versao():
     return "-".join(estatico(caminho).rpartition("?v=")[2] for caminho in (SCRIPT, FOLHA))
 
 
-def _sem_guardar(resposta):
+def sem_guardar(resposta):
     resposta["Cache-Control"] = "no-store"
     return resposta
 
 
 @require_safe
 def central(request):
-    _exigir_ligada()
+    exigir_ligada()
     if acesso.PARAMETRO in request.GET:
         # A chave sai do endereço antes de a página existir: numa televisão, ele fica à vista.
         resumo = acesso.conferir_a_chave(request.GET[acesso.PARAMETRO])
         resto = request.GET.copy()
         del resto[acesso.PARAMETRO]
         destino = request.path + (f"?{resto.urlencode()}" if resto else "")
-        return acesso.guardar(_sem_guardar(redirect(destino)), resumo)
-    visitante = acesso.da_requisicao(request)
+        return acesso.guardar(sem_guardar(redirect(destino)), resumo)
+    visitante = acesso.da_requisicao(request, timezone.now())
     if visitante is None:
-        return identidade.pedir_identificacao(request)
-    contexto = {"versao": _versao(), "da_gestao": visitante.da_gestao}
-    return _sem_guardar(render(request, "captacao/central.html", contexto))
+        confirmacao = acesso.confirmacao_guardada(request)
+        if confirmacao is not None:
+            # Passaram os sete dias, ou o acesso terminou: a página do convite diz qual dos dois.
+            return redirect("interface:central-de-captacao-convite", confirmacao.convite.pk)
+        return acesso.recusar(request)
+    return sem_guardar(
+        render(request, "captacao/central.html", {"versao": _versao(), "visitante": visitante})
+    )
 
 
 @require_safe
 def dados(request):
-    _exigir_ligada()
-    try:
-        visitante = acesso.da_requisicao(request)
-    except DomainError:
-        visitante = None
+    exigir_ligada()
+    agora = timezone.now()
+    visitante = acesso.da_requisicao(request, agora)
     if visitante is None:
         # JSON, e não a página de login: a tela se recarrega, e a página diz o que falta.
-        return _sem_guardar(JsonResponse({"erro": "sem_acesso"}, status=403))
+        return sem_guardar(JsonResponse({"erro": "sem_acesso"}, status=403))
     pedidos, ilegiveis = leitura.editais_pedidos(request.GET.get("editais", ""))
+    da_televisao = request.GET.get("unidade", "").strip()[:100] if visitante.televisao else ""
     retrato = leitura.ler(
-        agora=timezone.now(),
+        agora=agora,
         pedidos=pedidos,
-        unidade=visitante.unidade or request.GET.get("unidade", "").strip()[:100],
+        unidade=visitante.unidade or da_televisao,
+        editais=visitante.editais,
+        encerradas=not visitante.televisao,
     )
     retrato["nao_encontrados"] = [*ilegiveis, *retrato["nao_encontrados"]]
-    return _sem_guardar(JsonResponse({"versao": _versao(), **retrato}))
+    return sem_guardar(JsonResponse({"versao": _versao(), **retrato}))

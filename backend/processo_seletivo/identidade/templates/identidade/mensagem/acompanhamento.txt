@@ -1,0 +1,18 @@
+{% autoescape off %}{% comment %}
+O código para acompanhar as inscrições (233, FR-13504; 010, FR-082a). A PRIMEIRA LINHA É O ASSUNTO.
+O risco é o de repassá-lo: quem o digitar vê os números no lugar de quem foi convidado.
+{% endcomment %}Código para acompanhar as inscrições — Seleções {{ assinatura }}
+
+Seu código para abrir o painel de inscrições é:
+
+    {{ codigo }}
+
+Digite-o na tela em que você o pediu. Ele vale por {{ validade }} minutos e só pode ser usado uma vez.
+
+O acesso é pessoal: não repasse este código. Quem o digitar vê os números no seu lugar.
+
+Se não foi você que pediu, ignore esta mensagem: ninguém entra sem ele.
+
+{{ assinatura }} — Seleções
+Esta mensagem é automática; não responda.
+{% endautoescape %}

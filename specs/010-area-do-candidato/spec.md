@@ -577,9 +577,9 @@ remover o antigo e corrigir o nome.
 - **FR-084** *(revisada pela `019` em 2026-09-12, pela `066` em 2026-10-09,
   pela `134` em 2026-11-08, pela `156` em 2026-11-11, pela `167` em 2026-11-14, pela `182` em
   2026-11-26, pela `190` em 2026-12-15, pela `208` em 2026-12-22, pela `214` em 2026-12-23,
-  pela `224` em 2026-12-24, pela `179` em 2026-12-26 e pela `213` em 2026-12-26, com vigência na
-  implementação de cada uma — as redações anteriores estão ao fim desta alínea)*: Além do desafio, o sistema envia mensagem em exatamente
-  **dezesseis** situações, todas nominais: a
+  pela `224` em 2026-12-24, pela `179` em 2026-12-26, pela `213` em 2026-12-26 e pela `233` em
+  2026-12-28, com vigência na implementação de cada uma — as redações anteriores estão ao fim desta alínea)*: Além do desafio, o sistema envia mensagem em exatamente
+  **dezessete** situações, todas nominais: a
   confirmação do envio da inscrição, endereçada à credencial que praticou o ato; o aviso de que um
   endereço passou a alcançar — ou deixou de alcançar — a conta, endereçado à credencial principal
   (`FR-018b`); a **convocação**, quando o Perfil publicado declara que este Edital comunica por
@@ -602,12 +602,19 @@ remover o antigo e corrigir o nome.
   programação** (`179`), que diz a quem avalia numa Etapa que a sua programação de entrevistas está
   disponível no GPS, ou que mudou, e que a comissão decide enviar depois de ver quem recebe; o **lembrete da
   convocação** (`213`), que o sistema envia sozinho, uma vez por vencimento, a quem foi convocado e
-  ainda precisa agir; e o **comprovante de recebimento** (`213`), que o sistema envia à pessoa convocada
-  quando o que ela mandou completa a entrega. O canal passar
+  ainda precisa agir; o **comprovante de recebimento** (`213`), que o sistema envia à pessoa convocada
+  quando o que ela mandou completa a entrega; e o **convite
+  para acompanhar as inscrições** (`233`), a quem a equipe do Processo dá acesso ao painel de um Edital. O canal passar
   a existir não torna comunicação
   transacional escopo implícito: outro lembrete que não o da convocação, campanha, aviso que nenhum ato
   oficial fundamente e aviso disparado pela publicação, pela conferência ou pelo registro do desfecho sem
-  decisão humana continuam fora, e acrescentar uma décima sétima situação exige revisar esta regra de novo.
+  decisão humana continuam fora, e acrescentar uma décima oitava situação exige revisar esta regra de novo.
+
+  **A décima sétima não vai a candidato, e o endereço é digitado por quem convida.** O destinatário é
+  quem vai acompanhar os números de um Edital sem ter conta no GPS, e só o Gestor ou a presidência do
+  Processo convida. O link não autentica: abre a página que manda o código para o mesmo e-mail. A
+  mensagem não leva dado de candidato nem número de inscrição. Sai por gesto, uma por convite ou
+  reenvio, e a falha dela não desfaz o convite. As regras são da `233` (FR-13500 a FR-13510).
 
   **A décima quinta e a décima sexta são as únicas do despacho que saem sem gesto da comissão, e é isso que
   as delimita.** O que admite o lembrete é o prazo que a comissão fixou ao convocar: ele decorre desse ato, e
@@ -681,6 +688,40 @@ remover o antigo e corrigir o nome.
   cria aviso de ato anterior. É o único texto que leva o endereço da sala virtual, e o de uma pessoa
   só: a dela. As regras de conteúdo, de quem recebe e de envio são da `167`, e o envio é o mesmo
   despacho da `066`.
+
+  > **Redação anterior, da revisão da `213` em 2026-12-26, preservada porque a regra mandava
+  > revisá-la e não substituí-la em silêncio:**
+  >
+  > Além do desafio, o sistema envia mensagem em exatamente
+  > **dezesseis** situações, todas nominais: a
+  > confirmação do envio da inscrição, endereçada à credencial que praticou o ato; o aviso de que um
+  > endereço passou a alcançar — ou deixou de alcançar — a conta, endereçado à credencial principal
+  > (`FR-018b`); a **convocação**, quando o Perfil publicado declara que este Edital comunica por
+  > mensagem individual (`019`, `FR-287`); o **aviso complementar vinculado a ato oficial** (`066`),
+  > que a equipe do certame redige e decide enviar aos destinatários que um ato já publicado identifica;
+  > o **aviso de pendência documental** (`134`), que quem confere os documentos da convocação decide
+  > enviar, num gesto, às pessoas convocadas que têm documento pendente e prazo em curso; o **aviso
+  > do desfecho da convocação** (`156`), que quem registra o desfecho pede, de forma explícita, na
+  > confirmação do registro; o **aviso de agenda** (`167`), com o horário de cada pessoa na agenda
+  > publicada de uma Etapa, que a comissão gera ao confirmar a publicação da agenda, a remarcação ou a
+  > inclusão de uma pessoa; o **aviso operacional de abertura de caso de CPF coincidente** (`182`),
+  > dirigido à presidência ativa ou, sem ela, aos Gestores do escopo, sempre também à caixa
+  > institucional publicada; o **aviso de cancelamento da inscrição** (`190`), endereçado a toda
+  > credencial da conta da titular que cancelou; o **recibo da renúncia à vaga** (`208`), endereçado a
+  > toda credencial da conta da titular que renunciou; o **aviso de renúncia sem efeito** (`208`), às
+  > mesmas credenciais, quando a comissão decide que a renúncia não vale; o **aviso da convocação
+  > publicada** (`214`), a cada pessoa convocada por publicação, criado pela confirmação da publicação ou
+  > do registro dela; a **mensagem de teste do ambiente** (`224`), que quem administra a instituição
+  > pede pela página de diagnóstico e que vai só à caixa institucional de quem a pediu; o **aviso de
+  > programação** (`179`), que diz a quem avalia numa Etapa que a sua programação de entrevistas está
+  > disponível no GPS, ou que mudou, e que a comissão decide enviar depois de ver quem recebe; o **lembrete da
+  > convocação** (`213`), que o sistema envia sozinho, uma vez por vencimento, a quem foi convocado e
+  > ainda precisa agir; e o **comprovante de recebimento** (`213`), que o sistema envia à pessoa convocada
+  > quando o que ela mandou completa a entrega. O canal passar
+  > a existir não torna comunicação
+  > transacional escopo implícito: outro lembrete que não o da convocação, campanha, aviso que nenhum ato
+  > oficial fundamente e aviso disparado pela publicação, pela conferência ou pelo registro do desfecho sem
+  > decisão humana continuam fora, e acrescentar uma décima sétima situação exige revisar esta regra de novo.
 
   > **Redação anterior, da revisão da `179` em 2026-12-26, preservada porque a regra mandava
   > revisá-la e não substituí-la em silêncio:**

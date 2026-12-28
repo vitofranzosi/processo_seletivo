@@ -34,13 +34,21 @@ def test_nenhum_app_importa_a_central():
     assert culpados == []
 
 
-def test_a_central_nao_grava_nada():
-    """FR-13414: nem modelo, nem escrita."""
-    assert not (RAIZ / "captacao" / "models.py").exists()
-    escritas = {"save", "create", "bulk_create", "update_or_create", "get_or_create", "delete"}
+def test_o_painel_nao_grava_nada():
+    """FR-13414: consultar não escreve. O convite (233) grava, e mora nos módulos dele."""
+    escritas = {
+        "save",
+        "create",
+        "bulk_create",
+        "update_or_create",
+        "get_or_create",
+        "delete",
+    }
     achadas = {
         no.func.attr
-        for caminho in (RAIZ / "captacao").rglob("*.py")
+        for caminho in (
+            RAIZ / "captacao" / nome for nome in ("views.py", "leitura.py", "acesso.py")
+        )
         for no in ast.walk(ast.parse(caminho.read_text(encoding="utf-8")))
         if isinstance(no, ast.Call) and isinstance(no.func, ast.Attribute)
     }

@@ -40,6 +40,8 @@ FORA_ADMINISTRACAO = "administração da unidade, sem Edital"
 FORA_SESSAO = "entrada, saída e escolha de unidade da sessão"
 FORA_ASSISTENTE = "conversa com o assistente, que não é ato do certame"
 FORA_RASCUNHO = "grava rascunho, e não ato publicado"
+FORA_ACOMPANHAMENTO = "quem acompanha as inscrições (233): não é ato do certame, e volta à lista"
+FORA_CONVIDADO = "a porta de quem foi convidado (233), que não tem conta nem Centro"
 
 #: A tela da convocação e a página da pessoa (216): cada ato volta para onde foi praticado.
 DA_CONVOCACAO = ("interface/convocacao.html", "interface/convocacao_pessoa.html")
@@ -201,6 +203,12 @@ INVENTARIO = {
         "consulta registrada (o CPF com motivo, 180); não muda o andamento do Edital",
     ),
     "agenda-capacidade": (FORA, "devolve um pedaço de tela, e não é ato"),
+    "central-de-captacao-quem-acompanha": (FORA, FORA_ACOMPANHAMENTO),
+    "central-de-captacao-convite-reenviar": (FORA, FORA_ACOMPANHAMENTO),
+    "central-de-captacao-convite-retirar": (FORA, FORA_ACOMPANHAMENTO),
+    "central-de-captacao-convite": (FORA, FORA_CONVIDADO),
+    "central-de-captacao-convite-codigo": (FORA, FORA_CONVIDADO),
+    "central-de-captacao-sair": (FORA, FORA_CONVIDADO),
     "acessos-conceder": (FORA, FORA_ADMINISTRACAO),
     "acessos-revogar": (FORA, FORA_ADMINISTRACAO),
     "acessos-formalizacao": (FORA, FORA_ADMINISTRACAO),

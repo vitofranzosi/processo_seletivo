@@ -18,12 +18,14 @@ from django.conf import settings
 from django.db.models import Count, FilteredRelation, Q
 from django.db.models.functions import TruncHour
 
+from processo_seletivo.captacao.convites import ainda_se_acompanha
 from processo_seletivo.editais.domain import residencia as pergunta
 from processo_seletivo.editais.domain.quadro import vagas_do_conteudo
 from processo_seletivo.inscricoes.application.suspensao import suspensoes_abertas
 from processo_seletivo.inscricoes.domain import residencia
 from processo_seletivo.inscricoes.domain.periodo import (
     ABERTO,
+    ENCERRADO,
     FUTURO,
     SUSPENSO,
     periodo_de_inscricoes,
@@ -47,6 +49,8 @@ ZONA = ZoneInfo("America/Sao_Paulo")
 
 #: As que recebem ou podem voltar a receber. A futura aparece só como próxima abertura (FR-13400).
 EM_ANDAMENTO = (ABERTO, SUSPENSO)
+#: Com a encerrada há pouco, que a televisão não mostra (233, FR-13506).
+ACOMPANHADAS = (*EM_ANDAMENTO, ENCERRADO)
 
 # As respostas que não são município, nas chaves da contagem por localidade.
 FORA_DO_BRASIL = "fora_do_brasil"
@@ -76,18 +80,26 @@ def _numero(texto):
     return texto.strip().lstrip("0") or "0"
 
 
-def ler(*, agora, pedidos=(), unidade=""):
-    """O retrato inteiro, com todos os números do mesmo instante (FR-13406)."""
+def ler(*, agora, pedidos=(), unidade="", editais=frozenset(), encerradas=False):
+    """O retrato inteiro, com todos os números do mesmo instante (FR-13406).
+
+    `unidade` e `editais` se somam; sem nenhum dos dois, valem todos, que é o caso da televisão.
+    `editais` são os que a pessoa acompanha um a um (233). `encerradas` mantém por trinta dias a
+    seleção que fechou, com o número final: é para quem trabalha com ela, e não para a televisão.
+    """
     with leitura_consistente():
-        return _montar(agora, pedidos, unidade)
+        return _montar(agora, pedidos, unidade, editais, encerradas)
 
 
-def _montar(agora, pedidos, unidade):
+def _montar(agora, pedidos, unidade, um_a_um, encerradas):
     publicados = Edital.objects.filter(status=Edital.Status.PUBLICADO)
     # O número do Edital só é único dentro da unidade: sem ela, dois campi com o mesmo 28/2026
     # somariam na mesma tela (FR-13401).
-    if unidade:
-        publicados = publicados.filter(institution_scope__iexact=unidade)
+    if unidade or um_a_um:
+        alcance = Q(pk__in=um_a_um)
+        if unidade:
+            alcance |= Q(institution_scope__iexact=unidade)
+        publicados = publicados.filter(alcance)
     editais = list(
         publicados.only("id", "number", "year", "institution_scope").order_by("year", "number")
     )
@@ -105,7 +117,15 @@ def _montar(agora, pedidos, unidade):
         )
         for edital_id, cronograma in cronogramas.items()
     }
-    ids = [pk for pk in ids if pk in periodos and periodos[pk].estado in (*EM_ANDAMENTO, FUTURO)]
+    ids = [
+        pk
+        for pk in ids
+        if pk in periodos
+        and (
+            periodos[pk].estado in (*EM_ANDAMENTO, FUTURO)
+            or (encerradas and ainda_se_acompanha(periodos[pk], agora))
+        )
+    ]
     versoes = versoes_vigentes(edital_ids=ids, at=agora)
     acompanhados = [
         (edital, versoes[edital.pk].content, periodos[edital.pk])
@@ -133,6 +153,8 @@ def _montar(agora, pedidos, unidade):
         )
         for edital, conteudo, periodo in acompanhados
     ]
+    # O que ainda recebe inscrição vem antes; a ordenação é estável, e o resto fica como estava.
+    selecoes.sort(key=lambda selecao: selecao["periodo"]["estado"] == ENCERRADO)
     return {
         "lido_em": agora.astimezone(ZONA).isoformat(timespec="seconds"),
         "inscricoes_por_vaga_desejadas": settings.CENTRAL_DE_CAPTACAO_INSCRICOES_POR_VAGA,
@@ -252,8 +274,8 @@ def _instante(valor):
 
 
 def _totais(selecoes, lugares):
-    em_andamento = [s for s in selecoes if s["periodo"]["estado"] in EM_ANDAMENTO]
-    que_perguntam = [s for s in em_andamento if s["territorio"] is not None]
+    acompanhadas = [s for s in selecoes if s["periodo"]["estado"] in ACOMPANHADAS]
+    que_perguntam = [s for s in acompanhadas if s["territorio"] is not None]
     # O Edital omitido não entra no total: com ele e sem ele, a diferença diria o que ele esconde.
     com_distribuicao = [s for s in que_perguntam if not s["territorio"]["omitido"]]
     localidades = _somar(
@@ -263,15 +285,16 @@ def _totais(selecoes, lugares):
         for contagem in por_oferta.values()
     )
     return {
-        "selecoes": len(em_andamento),
-        "abertas": sum(s["periodo"]["estado"] == ABERTO for s in em_andamento),
-        "suspensas": sum(s["periodo"]["estado"] == SUSPENSO for s in em_andamento),
+        "selecoes": len(acompanhadas),
+        "abertas": sum(s["periodo"]["estado"] == ABERTO for s in acompanhadas),
+        "suspensas": sum(s["periodo"]["estado"] == SUSPENSO for s in acompanhadas),
+        "encerradas": sum(s["periodo"]["estado"] == ENCERRADO for s in acompanhadas),
         "selecoes_com_municipio": len(que_perguntam),
         **{
-            campo: sum(s[campo] for s in em_andamento)
+            campo: sum(s[campo] for s in acompanhadas)
             for campo in ("inscricoes", "hoje", "vagas", "elegiveis")
         },
-        "cadastro_de_reserva": any(s["cadastro_de_reserva"] for s in em_andamento),
+        "cadastro_de_reserva": any(s["cadastro_de_reserva"] for s in acompanhadas),
         "territorio": _territorio(localidades, not com_distribuicao) if que_perguntam else None,
     }
 

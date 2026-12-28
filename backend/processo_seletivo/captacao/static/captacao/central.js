@@ -66,19 +66,21 @@
   }
 
   const pertoDoFim = (selecao, agora) =>
-    selecao.periodo.estado === "aberto" &&
-    selecao.periodo.fim !== null &&
-    Date.parse(selecao.periodo.fim) - agora <= TRES_DIAS;
+    selecao.periodo.estado === "encerrado" ||
+    (selecao.periodo.estado === "aberto" &&
+      selecao.periodo.fim !== null &&
+      Date.parse(selecao.periodo.fim) - agora <= TRES_DIAS);
 
-  const emAndamento = (retrato) =>
-    retrato.selecoes.filter((s) => ["aberto", "suspenso"].includes(s.periodo.estado));
+  /** A encerrada fica por 30 dias, e não chega à televisão (233, FR-13506). */
+  const acompanhadas = (retrato) =>
+    retrato.selecoes.filter((s) => ["aberto", "suspenso", "encerrado"].includes(s.periodo.estado));
 
   /** O nome que distingue a oferta: um curso em quatro polos tem o mesmo nome nas quatro. */
   const nomeDaOferta = (o) => (o.localidade && !o.nome.includes(o.localidade) ? `${o.nome} · ${o.localidade}` : o.nome);
 
   /** Os recortes que têm marco: cada oferta e, havendo mais de uma, a seleção. */
   function recortesComMarco(retrato) {
-    return emAndamento(retrato).flatMap((selecao) => {
+    return acompanhadas(retrato).flatMap((selecao) => {
       const edital = `Edital ${selecao.numero}/${selecao.ano}`;
       const ofertas = selecao.ofertas.map((o) => ({ chave: `o:${selecao.id}:${o.id}`, recorte: o, onde: `${nomeDaOferta(o)} · ${edital}` }));
       if (ofertas.length < 2) return ofertas;
@@ -115,7 +117,7 @@
     const antes = new Map(
       anterior.selecoes.flatMap((s) => s.ofertas.map((o) => [`${s.id}:${o.id}`, o.inscricoes])),
     );
-    const chegadas = emAndamento(novo).flatMap((selecao) =>
+    const chegadas = acompanhadas(novo).flatMap((selecao) =>
       selecao.ofertas
         .filter((o) => antes.has(`${selecao.id}:${o.id}`) && o.inscricoes > antes.get(`${selecao.id}:${o.id}`))
         .map((o) => ({ selecao, oferta: o, quantas: o.inscricoes - antes.get(`${selecao.id}:${o.id}`) })),
@@ -126,9 +128,9 @@
   /** As telas do rodízio, na ordem: as páginas do conjunto e, de cada aberta, ela e as ofertas. */
   function vistasDoRodizio(retrato) {
     const paginas = (n, porPagina) => [...Array(Math.max(1, Math.ceil(n / porPagina))).keys()];
-    const todas = emAndamento(retrato);
+    const todas = acompanhadas(retrato);
     const vistas = paginas(todas.length, SELECOES_POR_PAGINA).map((pagina) => ({ nivel: "geral", pagina }));
-    for (const s of todas.filter((x) => x.periodo.estado === "aberto")) {
+    for (const s of todas.filter((x) => x.periodo.estado !== "suspenso")) {
       for (const pagina of paginas(s.ofertas.length, OFERTAS_POR_PAGINA)) vistas.push({ nivel: "selecao", selecao: s.id, pagina });
       if (s.ofertas.length > 1) for (const o of s.ofertas) vistas.push({ nivel: "oferta", selecao: s.id, oferta: o.id, pagina: 0 });
     }
@@ -239,34 +241,46 @@
 
   // --- O conjunto
 
+  function prazoEmTexto({ periodo }) {
+    if (periodo.estado === "suspenso") return "sem prazo correndo";
+    // O período cancelado encerra antes da data que o Edital dizia: "encerradas em" e o futuro não se dizem.
+    if (!periodo.fim || (periodo.estado === "encerrado" && Date.parse(periodo.fim) > agora())) return "";
+    return `${periodo.estado === "aberto" ? "até" : "encerradas em"} ${emDia.format(new Date(periodo.fim))}`;
+  }
+
   function linhaDaSelecao(s) {
     const aberta = s.periodo.estado === "aberto";
     const tom = demanda(s, retrato.inscricoes_por_vaga_desejadas, pertoDoFim(s, agora())).tom;
     return (
       `<button class="selecao tom-${tom}" id="selecao-${s.id}" data-selecao="${s.id}">` +
       `<span class="de-que"><small>Edital ${texto(s.numero)}/${s.ano} · ${texto(s.unidade)} · ${plural(s.ofertas.length, "oferta", "ofertas")}` +
-      (aberta ? "" : ' <em class="selo">Suspensas</em>') +
+      (aberta ? "" : ` <em class="selo">${s.periodo.estado === "suspenso" ? "Suspensas" : "Encerradas"}</em>`) +
       `</small><strong>${texto(s.titulo)}</strong></span>` +
       `<strong class="inscricoes">${inteiro(s.inscricoes)}</strong>` +
       `<strong>${comSinal(s.hoje)}</strong>` +
       `<strong class="${s.vagas ? "" : "por-extenso"}">${vagasEmTexto(s)}</strong>` +
       celulaDaDemanda(s, s) +
-      `<span class="prazo ${pertoDoFim(s, agora()) ? "perto" : ""}"><strong>${aberta ? restante(s.periodo.fim, agora()) : "—"}</strong>` +
-      `<small>${aberta && s.periodo.fim ? `até ${emDia.format(new Date(s.periodo.fim))}` : aberta ? "" : "sem prazo correndo"}</small></span>` +
+      `<span class="prazo ${aberta && pertoDoFim(s, agora()) ? "perto" : ""}"><strong>${aberta ? restante(s.periodo.fim, agora()) : "—"}</strong>` +
+      `<small>${prazoEmTexto(s)}</small></span>` +
       `</button>`
     );
   }
 
+  const notaDasAbertas = (t) =>
+    [t.suspensas && plural(t.suspensas, "suspensa", "suspensas"), t.encerradas && plural(t.encerradas, "encerrada", "encerradas")]
+      .filter(Boolean)
+      .join(" · ") || "Inscrições em andamento";
+
   function aGeral() {
     const t = retrato.totais;
-    const todas = emAndamento(retrato);
+    const todas = acompanhadas(retrato);
     const paginas = Math.max(1, Math.ceil(todas.length / SELECOES_POR_PAGINA));
     vista.pagina = Math.min(vista.pagina, paginas - 1);
     const lugar = t.territorio;
     const resumo =
       `<section class="painel resumo">` +
       numero("Inscrições enviadas", inteiro(t.inscricoes), `<b>${comSinal(t.hoje)} hoje</b>`, "protagonista") +
-      numero("Seleções abertas", inteiro(t.abertas), t.suspensas ? plural(t.suspensas, "suspensa", "suspensas") : "Inscrições em andamento") +
+      numero("Seleções abertas", inteiro(t.abertas), notaDasAbertas(t)) +
       numero("Vagas imediatas", inteiro(t.vagas), t.cadastro_de_reserva ? "E cadastro de reserva" : "Oferta publicada") +
       (t.selecoes_com_municipio
         ? numero(
@@ -529,7 +543,7 @@
   function desenhar() {
     desenharFonte();
     if (!retrato) return;
-    if (vista.nivel !== "geral" && !emAndamento(retrato).some((s) => s.id === vista.selecao)) vista = { nivel: "geral", pagina: 0 };
+    if (vista.nivel !== "geral" && !acompanhadas(retrato).some((s) => s.id === vista.selecao)) vista = { nivel: "geral", pagina: 0 };
     if (vista.nivel === "oferta" && !aOferta()) vista = { ...vista, nivel: "selecao" };
     const foco = document.activeElement?.id;
     const selecao = vista.nivel === "geral" ? null : aSelecao();
@@ -648,6 +662,10 @@
     falhou = false;
     const { chegadas, marcos } = emSilencio ? { chegadas: [], marcos: [] } : comparar(anterior, novo, comemorados);
     for (const marco of marcosAlcancados(novo)) comemorados.add(marco.chave);
+    // Quem foi convidado para um Edital só já chega nele.
+    if (!anterior && "convidado" in pagina && rodizioAte === null && acompanhadas(novo).length === 1) {
+      vista = { nivel: "selecao", selecao: acompanhadas(novo)[0].id, pagina: 0 };
+    }
     desenhar();
     fila.push(...marcos);
     if (marcos.length && !comemorando()) comemorar();

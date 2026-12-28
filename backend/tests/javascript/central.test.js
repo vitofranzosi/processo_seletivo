@@ -111,6 +111,12 @@ test("o rodízio passa pela visão geral e por toda oferta das abertas", () => {
   assert.equal(contar("selecao", "3"), 0, "a suspensa fica só na visão geral");
 });
 
+test("a encerrada entra no rodízio, sem prazo a cumprir, e diz que faltou procura (233)", () => {
+  const encerrada = selecao("1", [oferta("a", 7)], "encerrado");
+  assert.deepEqual(regras.vistasDoRodizio(retrato(encerrada)).map((v) => v.nivel), ["geral", "selecao"]);
+  assert.equal(regras.pertoDoFim(encerrada, Date.parse("2027-05-20T00:00:00-03:00")), true);
+});
+
 test("a curva repete o saldo do dia sem movimento", () => {
   const agora = Date.parse("2027-04-05T10:00:00-03:00");
   const curva = regras.curvaDosDias([{ dia: "2027-04-02", saldo: 5 }, { dia: "2027-04-04", saldo: 8 }], "2027-04-01T00:00:00-03:00", agora);

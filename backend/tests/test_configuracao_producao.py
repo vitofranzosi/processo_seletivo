@@ -181,6 +181,14 @@ def test_a_central_de_captacao_vem_desligada_e_a_meta_comeca_em_duas_por_vaga():
         _carregar(CENTRAL_DE_CAPTACAO="true", CENTRAL_DE_CAPTACAO_INSCRICOES_POR_VAGA="1")
 
 
+def test_a_central_ligada_exige_o_nome_publico_do_portal():
+    """O link do convite (233, FR-13503) não abriria fora do servidor."""
+    interno = {"DJANGO_ALLOWED_HOSTS": "gps.intranet.local", "AVISOS_AOS_CANDIDATOS": "false"}
+    assert _carregar(**interno).ENDERECO_DO_PORTAL == ""
+    with pytest.raises(ImproperlyConfigured, match="DJANGO_ALLOWED_HOSTS"):
+        _carregar(CENTRAL_DE_CAPTACAO="true", **interno)
+
+
 def test_a_chave_da_televisao_e_conferida_na_subida(tmp_path):
     """FR-13444: só quando a central está ligada e há arquivo apontado."""
     arquivo = tmp_path / "central.chave"

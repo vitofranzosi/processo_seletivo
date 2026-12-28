@@ -7,16 +7,17 @@
 <title>Central de captação · Ifes</title>
 <link rel="stylesheet" href="{% estatico 'captacao/central.css' %}">
 </head>
-<body data-versao="{{ versao }}" data-dados="{% url 'interface:central-de-captacao-dados' %}" data-som-da-inscricao="{% estatico 'captacao/sons/inscricao.mp3' %}" data-som-da-meta="{% estatico 'captacao/sons/meta.mp3' %}">
+<body data-versao="{{ versao }}" data-dados="{% url 'interface:central-de-captacao-dados' %}" data-som-da-inscricao="{% estatico 'captacao/sons/inscricao.mp3' %}" data-som-da-meta="{% estatico 'captacao/sons/meta.mp3' %}"{% if visitante.convidado %} data-convidado{% endif %}>
 <main>
   <header class="topo">
     <p class="marca"><span aria-hidden="true"><i></i><i></i><i></i><i></i></span><b>ifes</b> Central de captação</p>
     <div class="controles">
-      {% if da_gestao %}<a href="{% url 'interface:lista' %}">Voltar à gestão</a>{% endif %}
+      {% if visitante.da_gestao %}<a href="{% url 'interface:lista' %}">Voltar à gestão</a>{% endif %}
       <span id="posicao" hidden></span>
       <button id="rodizio" aria-pressed="false">Rodízio</button>
       <button id="som" aria-pressed="false">Ligar o som</button>
       <button id="tela-cheia">Tela cheia</button>
+      {% if visitante.convidado %}<form method="post" action="{% url 'interface:central-de-captacao-sair' %}">{% csrf_token %}<button type="submit">Sair</button></form>{% endif %}
     </div>
   </header>
   <div class="cabeca">
@@ -29,7 +30,7 @@
     <p class="relogio"><strong id="hora"></strong><span id="data"></span></p>
   </div>
   <div class="conteudo" id="conteudo"></div>
-  <footer id="fonte"></footer>
+  <footer>{% if visitante.convidado %}<p class="reservado">Acesso pessoal de {{ visitante.convidado }}. Não divulgue estes números durante as inscrições.</p>{% endif %}<p id="fonte"></p></footer>
 </main>
 <div class="aviso" id="aviso" role="status">
   <p><strong id="aviso-titulo"></strong><span id="aviso-onde"></span></p>
