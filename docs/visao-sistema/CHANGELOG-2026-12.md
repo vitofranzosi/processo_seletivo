@@ -1222,3 +1222,12 @@ Descrita sobre a `main` com os PRs #763, #764 e #765. São três migrations (`ca
 - **Três notas das Novidades**, com `requer_configuracao`: só aparecem onde a central está ligada. Com elas, os três PRs saíram do registro dos que não levam nota.
 - **Pendente:** a resposta do encarregado de dados sobre os municípios, a origem dos dois sons, o teste das regras do nginx, uma televisão de verdade e caixas de e-mail reais. Os números da Maturidade não foram recontados.
 - Rótulos e frases foram conferidos no código e nas capturas das specs. As telas não foram abertas nesta atualização.
+
+# Atualização de 28/12/2026 da Visão do Sistema: a reavaliação que sai pior (018)
+
+Descrita sobre a `main` em `4c2ac6ef`, que já traz o PR #756. O PR não tem migration.
+
+- **Parágrafo novo, `#reavaliacao-que-sai-pior`**, junto da regra de que o recurso não piora a situação de quem recorreu: a consolidação encerra a reavaliação com o resultado mantido, e o caso que continua pendente.
+- **Corrigidos** os trechos que ficaram falsos: a lacuna "Reavaliação que piora vira beco" saiu, e a tabela das decisões diz o que o candidato lê depois.
+- **Duas notas das Novidades**, do #752 (a vaga de cota sem ninguém) e do #756.
+- Rótulos e frases foram conferidos no código. As telas não foram abertas nesta atualização.
