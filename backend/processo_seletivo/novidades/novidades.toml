@@ -15,6 +15,68 @@
 # ---- dezembro de 2026 ----------------------------------------------------------------------------
 
 [[nota]]
+id = "inscricoes-ao-vivo"
+data = 2026-12-28
+categoria = "novidade"
+relevancia = "transformadora"
+titulo = "Veja as inscrições chegando, ao vivo"
+resumo = """
+A central de captação mostra quantas inscrições cada curso ou polo já recebeu e quanto falta para a meta. A página se
+atualiza sozinha, e você percebe a tempo onde a divulgação precisa de reforço.
+"""
+exemplo = """
+Faltam 10 dias para o fim das inscrições do Edital 28/2026. Você vê que o Polo São Mateus está quase na meta e que o
+Polo Cachoeiro tem 12 inscrições para 40 vagas. Ainda dá tempo de divulgar lá.
+"""
+destino = "interface:central-de-captacao"
+documentacao = "central-de-captacao"
+requer_configuracao = "CENTRAL_DE_CAPTACAO"
+para_capacidade = "captacao:consultar"
+prs = [763]
+specs = ["232"]
+
+[[nota]]
+id = "convidar-para-acompanhar"
+data = 2026-12-28
+categoria = "novidade"
+relevancia = "relevante"
+titulo = "Convide por e-mail quem precisa acompanhar as inscrições"
+resumo = """
+Quem coordena um programa parceiro vê as inscrições do Edital sem ter conta no GPS: você informa o nome e o e-mail, e a
+pessoa entra com um código. Você para de montar planilha para mandar os números.
+"""
+exemplo = """
+A Marta coordena o programa do Edital 28/2026. Você a convida, ela digita o código que chegou ao e-mail dela e vê os
+números daquele Edital, e nada mais. Se deixar de precisar, você retira o acesso com um clique.
+"""
+onde = "Na página do Edital publicado, em “Precisa fazer outra coisa?”, para o Gestor e a presidência da comissão."
+documentacao = "convite-para-acompanhar"
+requer_configuracao = "CENTRAL_DE_CAPTACAO"
+prs = [764]
+specs = ["233"]
+
+[[nota]]
+id = "inscricoes-na-tv-da-sala"
+data = 2026-12-28
+categoria = "novidade"
+relevancia = "relevante"
+titulo = "Ponha as inscrições na TV da sala, sem deixar sua conta aberta"
+resumo = """
+Você cria um link para a TV da equipe, e ela mostra as inscrições sozinha, passando de uma tela a outra. Ninguém
+precisa entrar com a própria conta num aparelho que todos usam.
+"""
+exemplo = """
+Você dá o nome "TV da sala da direção", escolhe dois Editais e copia o link. Aberto na TV, ele fica no ar até você
+retirá-lo. Use só em sala de acesso restrito à equipe.
+"""
+onde = "Na Central de captação, o botão “Mostrar numa TV”."
+documentacao = "link-da-tv"
+requer_configuracao = "CENTRAL_DE_CAPTACAO"
+para_capacidade = "captacao:gerir_televisoes"
+prs = [765]
+specs = ["234"]
+
+[[nota]]
 id = "convocacao-chega-como-carta"
 data = 2026-12-28
 categoria = "melhoria"

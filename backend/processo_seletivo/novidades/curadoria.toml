@@ -15,7 +15,7 @@ inicio = 2026-09-15
 
 [[sem_nota]]
 motivo = "Só testes, CI, desempenho da suíte ou o filme de lançamento: nada muda para quem usa."
-prs = [295, 296, 313, 379, 444, 460, 474, 478, 517, 523, 650, 738, 760]
+prs = [295, 296, 313, 379, 444, 460, 474, 478, 517, 523, 650, 738, 739, 759, 760]
 
 [[sem_nota]]
 motivo = "Estrutura interna sem efeito visível: o estilo em arquivo e a política de conteúdo."
@@ -153,7 +153,7 @@ prs = [678]
 
 [[sem_nota]]
 motivo = "A Visão do Sistema e as notas das próprias Novidades: a nota de cada capacidade cita o PR do código, e a página já diz o que mudou."
-prs = [681, 683, 698, 699, 703, 707, 715, 716, 718, 720, 728, 735, 742, 753, 754]
+prs = [681, 683, 698, 699, 703, 707, 715, 716, 718, 720, 728, 735, 742, 753, 754, 755, 758, 761]
 
 [[sem_nota]]
 motivo = "Operação do servidor: a verificação de prontidão acusa a falta do volume de arquivos, e o manual de implantação foi corrigido. Quem opera o GPS não vê diferença."
@@ -162,7 +162,3 @@ prs = [706]
 [[sem_nota]]
 motivo = "Os eventos de conversão ao ifes-ads estão desligados em todo ambiente e não têm tela: nada muda para quem opera o GPS."
 prs = [709]
-
-[[sem_nota]]
-motivo = "A central de captação está desligada em produção até uma resposta do Ifes: a nota sai quando ela for ligada."
-prs = [763, 764, 765]
