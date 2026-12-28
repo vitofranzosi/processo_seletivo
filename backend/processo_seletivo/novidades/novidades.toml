@@ -29,6 +29,7 @@ No Edital 12/2026, a Ana e o Bruno têm 49 pontos. Na linha do Bruno, você lê 
 meses, contra 62. No alto da página, o aviso de que a avaliação do Caio ainda não saiu.
 """
 onde = "Na página de classificação da lista, a chave “Mostrar por que cada pessoa está na posição”."
+documentacao = "explicar-a-ordem"
 prs = [749]
 specs = ["228"]
 
@@ -47,6 +48,7 @@ Perguntam pela Fátima, que concorre por cota. Você clica no nome dela e lê: e
 concorrência, e por isso não conta nas vagas da reserva.
 """
 onde = "Na página de classificação da lista, clique no nome da pessoa."
+documentacao = "percurso-da-pessoa"
 prs = [751]
 specs = ["230"]
 
@@ -64,8 +66,154 @@ exemplo = """
 Você vai classificar 62 pessoas, e a nota da Dora acaba de sair. O GPS mostra que ela entrou em 25º lugar, e que
 o Elias caiu para 26º porque ela passou à frente.
 """
+documentacao = "o-que-mudou-no-calculo"
 prs = [750]
 specs = ["229"]
+
+[[nota]]
+id = "vaga-da-cota-de-quem-foi-confirmado"
+data = 2026-12-27
+categoria = "correcao"
+relevancia = "relevante"
+titulo = "Resolvido: vaga da cota é de quem teve a cota confirmada"
+resumo = """
+Quem tem a autodeclaração indeferida não é mais chamado pela vaga reservada, mesmo quando a verificação vem
+depois da classificação. E ninguém é chamado por ela antes de passar pela banca.
+"""
+exemplo = """
+Na seleção de tutores do Edital 12/2026, a banca indefere a autodeclaração do Caio. Ele segue na ampla
+concorrência, e a vaga da cota fica para a próxima pessoa da lista reservada.
+"""
+prs = [748]
+specs = ["164"]
+
+[[nota]]
+id = "indeferido-na-analise-pode-recorrer"
+data = 2026-12-27
+categoria = "correcao"
+relevancia = "relevante"
+titulo = "Resolvido: quem é indeferido na análise fica sabendo e pode recorrer"
+resumo = """
+Quando só parte dos inscritos tem os documentos analisados, você publica o resultado preliminar de cada
+leva. Antes, ele não saía, e a pessoa indeferida ficava sem saber e sem poder recorrer.
+"""
+exemplo = """
+No Edital 12/2026, você analisa os 25 primeiros de 300 inscritos e publica o preliminar. O Bruno, indeferido,
+lê o resultado e pode recorrer. A cada nova leva, o GPS lembra você de publicar de novo.
+"""
+prs = [748]
+specs = ["148"]
+
+[[nota]]
+id = "cada-polo-na-sua-vez"
+data = 2026-12-27
+categoria = "correcao"
+relevancia = "relevante"
+titulo = "Resolvido: cada polo entra na análise na sua vez"
+resumo = """
+Definir até onde se chama num polo não leva mais todos os inscritos dos outros para a análise. Cada um espera
+a sua vez, e a comissão não perde tempo com documentos que talvez nem precise ler.
+"""
+exemplo = """
+No Edital 12/2026, você define quem segue em Vitória. Os inscritos de Serra continuam esperando, em vez de
+aparecerem todos na fila da análise.
+"""
+prs = [748]
+specs = ["014"]
+
+[[nota]]
+id = "ninguem-chamado-alem-das-vagas"
+data = 2026-12-27
+categoria = "correcao"
+relevancia = "relevante"
+titulo = "Resolvido: ninguém é chamado além das vagas"
+resumo = """
+Quando surgia uma vaga e você trazia mais gente da lista, o GPS podia mandar chamar duas pessoas para o mesmo
+lugar. Agora ele confere, na hora, se a vaga ainda está livre e recusa a chamada a mais.
+"""
+exemplo = """
+Surge uma vaga no Edital 12/2026, e você chama a Dora. Enquanto ela não responde, o GPS não deixa chamar outra
+pessoa para o mesmo lugar. Se ela desistir, a vaga volta a ficar livre.
+"""
+prs = [747]
+specs = ["133"]
+
+[[nota]]
+id = "publicar-o-definitivo-de-varias-listas"
+data = 2026-12-27
+categoria = "correcao"
+relevancia = "relevante"
+titulo = "Resolvido: publique o definitivo de todas as listas de uma vez"
+resumo = """
+Com mais de uma lista, o Edital mandava publicar o resultado definitivo, e a tela não mostrava o botão. Ele
+voltou, já com “Resultado definitivo” escolhido, quando algum deles já pode sair.
+"""
+prs = [746]
+specs = ["049"]
+
+[[nota]]
+id = "agenda-lembrada-antes-das-entrevistas"
+data = 2026-12-27
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "Descubra antes das entrevistas que falta publicar a agenda"
+resumo = """
+Na etapa que publica o próprio resultado, ele só sai depois de publicada a agenda que convoca as pessoas.
+Agora o GPS lembra você de montá-la, em vez de avisar só quando as entrevistas já passaram.
+"""
+exemplo = """
+Você abre o Edital 12/2026 e lê “Montar a agenda”. Publica os horários, faz as entrevistas e, no fim, o
+resultado sai sem surpresa.
+"""
+prs = [746]
+specs = ["185"]
+
+[[nota]]
+id = "ausencia-diz-o-que-o-edital-preve"
+data = 2026-12-27
+categoria = "correcao"
+relevancia = "incremental"
+titulo = "A tela da ausência diz o que o Edital prevê"
+resumo = """
+Quando a falta só tira a pessoa da reserva, a tela não diz mais que ela será eliminada: você lê que ela segue
+na ampla concorrência.
+"""
+prs = [746]
+specs = ["164"]
+
+[[nota]]
+id = "documentos-so-na-convocacao"
+data = 2026-12-27
+categoria = "correcao"
+relevancia = "relevante"
+titulo = "Na inscrição, a pessoa já sabe que terá documentos a entregar"
+resumo = """
+Quando o Edital só pede documentos na convocação, a inscrição agora diz isso e leva à lista deles. Antes, a tela
+dizia que nada era exigido, e quem fosse convocado era pego de surpresa.
+"""
+exemplo = """
+A Ana se inscreve num curso com vagas por sorteio e lê que, se for convocada, terá de apresentar documentos.
+Ela abre a lista e já separa o diploma.
+"""
+prs = [745]
+specs = ["152"]
+
+[[nota]]
+id = "fim-da-lista-e-o-fim"
+data = 2026-12-27
+categoria = "correcao"
+relevancia = "relevante"
+titulo = "Resolvido: quem foi para o fim da lista espera a sua vez"
+resumo = """
+Quem não entrega os documentos e vai para o fim da lista só volta a ser chamado depois de todos os que ainda
+podem vir. Antes, o GPS podia mandar chamá-lo de novo com outros sorteados à espera.
+"""
+exemplo = """
+No sorteio do Edital 12/2026, o Elias não entrega os documentos. O GPS pede que você traga os próximos
+sorteados, e só volta ao Elias quando a lista acabar.
+"""
+prs = [744]
+specs = ["019"]
 
 [[nota]]
 id = "aviso-da-data-da-extracao"
@@ -289,7 +437,7 @@ no portal e vê qual é, sem precisar conferir a página todo dia.
 """
 documentacao = "aviso-do-desfecho"
 requer_configuracao = "AVISOS_DE_DESFECHO"
-prs = [740]
+prs = [740, 743]
 specs = ["156"]
 
 [[nota]]

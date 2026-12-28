@@ -143,10 +143,10 @@ def test_o_registro_da_curadoria_da_a_cada_pr_um_destino_so():
             vistos.add(pr)
 
 
-#: Os PRs que levaram assuntos distintos de uma vez: a força-tarefa de pendências (225) e as
-#: decisões dela (227). Cada assunto é uma nota (`D-012`), e juntá-los numa só esconderia o que cada
-#: um vale.
-PRS_DE_VARIOS_ASSUNTOS = {740, 741}
+#: Os PRs que levaram assuntos distintos de uma vez: a força-tarefa de pendências (225), as decisões
+#: dela (227) e as correções achadas nas simulações dos modelos (#746 e #748). Cada assunto é uma
+#: nota (`D-012`), e juntá-los numa só esconderia o que cada um vale.
+PRS_DE_VARIOS_ASSUNTOS = {740, 741, 746, 748}
 
 
 def test_um_pr_conta_uma_novidade_so():
