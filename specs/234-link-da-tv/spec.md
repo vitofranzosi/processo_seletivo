@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-28
 
-**Status**: em especificação
+**Status**: aprovada pelo usuário em 28/12/2026, com as quatro decisões abaixo
 
 > **Faixa de identificadores.** Esta spec abre em **FR-13600** e **SC-7005**; o teto anterior é o da `233`, FR-13510 e SC-7004.
 
@@ -15,12 +15,17 @@ um arquivo e de montar o texto à mão, a chave é uma só para todas as TVs, e 
 
 Aqui, **TV** é um aparelho ligado à parede, e não uma pessoa nem um papel. O usuário confundiu as duas coisas ao ler a palavra, e a tela precisa dizer isso.
 
-### Decisões do usuário
+### O que ficou decidido (28/12/2026)
 
-1. **Quem cria o link.** [A DECIDIR. Recomendação: o Gestor da unidade]
-2. **O alcance.** [A DECIDIR. Recomendação: só a unidade de quem o criou]
-3. **A validade.** [A DECIDIR. Recomendação: até ser retirado]
-4. **A chave por arquivo.** [A DECIDIR. Recomendação: deixa de existir]
+1. **Quem cria o link**: o Gestor da unidade, e só ele. A TV mostra a unidade inteira, e a presidência da comissão só vê os Editais do próprio Processo.
+2. **O alcance**: a unidade de quem o criou, conferida no servidor. Mexer no endereço da TV não mostra outra.
+3. **A validade**: até ser retirado. Com vencimento, a TV da parede apagaria sozinha um dia.
+4. **A chave por arquivo**: deixa de existir. Não há produção nem acervo a preservar, e dois mecanismos seriam dois lugares para retirar uma TV.
+
+### O tamanho disto
+
+A parte grande é a tela: o formulário, a lista, retirar e gerar outro, com uma tabela. A entrada da TV quase não muda, porque a chave passa a ser conferida na tabela, e não no arquivo.
+A opção mais simples, só criar e retirar, economizaria pouco e tiraria a escolha dos Editais e a última consulta, que o pedido trazia.
 
 ### O que fica fora
 
@@ -40,7 +45,7 @@ navegador da TV, e a central aparece.
 1. **Given** quem pode criar, **When** cria com um nome, **Then** a tela mostra o endereço completo uma vez, com o botão de copiar.
 2. **Given** o link aberto na TV, **When** a página aparece, **Then** a chave não está na barra de endereço, e a TV não abre nenhuma outra tela da gestão.
 3. **Given** um link sem Editais marcados, **When** outro Edital da unidade abre as inscrições, **Then** ele aparece na TV sozinho.
-4. **Given** um link da unidade A, **When** o endereço da TV é alterado para pedir a unidade B ou outro Edital, **Then** nada muda.
+4. **Given** um link da unidade A com um Edital escolhido, **When** o endereço da TV é alterado para pedir outra unidade ou outro Edital, **Then** nada além do escolhido aparece.
 
 ### User Story 2: saber quais TVs têm link e retirar uma (Priority: P1)
 
@@ -58,11 +63,13 @@ Ninguém guardou o endereço, ou ele foi parar num grupo de mensagens. A gestora
 ### Edge Cases
 
 - **EC-1** Recarregar a página que mostrou o link: ele não é mostrado de novo, e não nasce outra TV.
-- **EC-2** Link retirado, trocado ou digitado errado: a TV diz que ele não vale e a quem pedir outro.
+- **EC-2** Link retirado, trocado ou digitado errado, ao ser aberto: a página diz que ele não vale e a quem pedir outro. A TV que já estava ligada vai para a entrada da gestão.
 - **EC-3** Os Editais escolhidos encerraram as inscrições: a TV diz que não há seleção aberta.
 - **EC-4** Quem criou o link abre-o no próprio navegador: continua vendo a central como pessoa, com o caminho de volta à gestão.
 - **EC-5** Quem criou o link perde o papel: a TV continua, porque o link é da unidade, e outro Gestor o retira.
-- **EC-6** O botão de copiar não funciona naquele navegador: o endereço está num campo, e se copia à mão.
+- **EC-6** O botão de copiar não funciona naquele navegador: o endereço está escrito na tela, e se copia à mão. Ele é curto e sem letras que se confundem, porque às vezes é digitado no
+  controle remoto.
+- **EC-7** Dois cliques em *"Gerar outro link"*, ou a página recarregada depois dele: não se gera um terceiro em silêncio, o que mataria o link já copiado.
 
 ## Requirements
 
@@ -70,7 +77,7 @@ Ninguém guardou o endereço, ou ele foi parar num grupo de mensagens. A gestora
 
 - **FR-13600**: Criar, trocar, ver e retirar links de TV MUST exigir a permissão própria `captacao:gerir_televisoes`, que MUST ser só do Gestor. O papel Captação e a presidência
   MUST NOT ganhá-la.
-- **FR-13601**: O link MUST mostrar só a unidade de quem o criou, conferida no servidor a cada consulta. A unidade e os Editais pedidos no endereço MUST NOT mudar o que a TV recebe.
+- **FR-13601**: O link MUST mostrar só a unidade de quem o criou, conferida no servidor a cada consulta. O que o endereço pedir MAY restringir e MUST NOT ampliar o que a TV recebe.
 - **FR-13602**: Cada pessoa MUST ver e retirar só as TVs da própria unidade. A de outra MUST responder como inexistente.
 
 ### B. Criar
@@ -86,7 +93,7 @@ Ninguém guardou o endereço, ou ele foi parar num grupo de mensagens. A gestora
 
 - **FR-13607**: A chave MUST sair da barra de endereço ao abrir e MUST abrir só a central (FR-13445 da `232`, que continua).
 - **FR-13608**: Retirar MUST valer na consulta seguinte, sem afetar as outras TVs, e MUST NOT apagar o registro do link.
-- **FR-13609**: O link MUST valer até ser retirado.
+- **FR-13609**: O link MUST valer até ser retirado ou trocado, sem prazo.
 - **FR-13610**: O GPS MUST registrar quando a TV consultou pela última vez, no máximo uma vez por minuto. É a única escrita que uma consulta à central provoca, e só a da TV: a FR-13414
   da `232` fica precisada.
 
