@@ -14,7 +14,7 @@ Um só lugar: frente, situação, decisões tomadas por delegação e verificaç
 | H — `179`, aviso ao avaliador | 2 | integrada; 37 casos novos, C20 no navegador e e-mail entregue de verdade |
 | L — restos pequenos | 2 | integrada; 262 páginas medidas a 375 e 1280 px, nenhuma rola de lado |
 | I — `123`, UX da Retificação | 2 | integrada; 8.548 testes da frente, e a jornada no navegador a 1440 e 375 px |
-| J — `155`, destinação da vaga | 2 | **retirada da entrega**; pronta em `claude/225-destinacao-da-vaga`, com um achado por corrigir |
+| J — `155`, destinação da vaga | 2 | retirada desta entrega; **concluída em 27/12**, no PR #752, com o achado corrigido |
 | K — cenário com Requerimento | 2 | integrada; C26, percorrido no portal, na gestão e no setor |
 
 ## Decisões tomadas por delegação
@@ -56,6 +56,9 @@ Um só lugar: frente, situação, decisões tomadas por delegação e verificaç
 - **Revisão independente**, em 26/12, por quem não escreveu o código: sete defeitos reproduzidos e corrigidos, cada um com teste que falhava antes. Um era grave: com o Processo encerrado, o portal prometeria ao suplente uma chamada que o GPS recusa. As recusas de produção foram comparadas em 1.242 configurações, antes e depois, com o mesmo resultado.
 - **A destinação da vaga saiu da entrega.** Três revisões independentes, cada uma com achado sério: com duas cotas, destinar uma mudava quem ocupa a outra; a correção mexia na reversão por saldo; e a trava seguinte paralisava o certame depois de um indeferimento comum. As duas primeiras estão corrigidas; a terceira tem a correção descrita abaixo. É código que decide quem ocupa vaga pública, e a coordenação preferiu não o entregar na pressa. A suíte passava em todas as rodadas: quem achou foi a revisão.
   - **O que falta na branch**, em `recusar_cota_alem_das_vagas`: parar o marco inteiro só com efetiva negativa ou quando o quadro da cota encolheu desde a apuração vigente; quando alguém volta à lista, recusar só a apuração daquela cota, com frase própria. Depois, nova revisão.
+  - **Corrigido em 27/12**, no PR #752: a trava ficou como descrita acima, com teste de cada
+    caso. A destinação também passou a perguntar o prazo de toda Etapa que tirou alguém da lista, e a esperar
+    a verificação da reserva, regras que entraram na `main` depois dela.
   - **O que já está provado nela**: 100 certames, por saldo e silentes, apuram os mesmos números que antes.
 - **Suíte inteira sobre a versão da entrega**, em 26/12, contra PostgreSQL, com o navegador e o LDAP: 29.723 passam, 36 pulados, nenhuma falha. Lint limpo e nenhuma migration faltando.
 

@@ -3,7 +3,11 @@
 **Encontrado em**: 21/10/2026, escrevendo a equivalência da prévia do sorteio
 ([`098`](../specs/098-previa-do-sorteio/spec.md), T009), contra a `main` em `14efe941`.
 
-**Estado**: **decidido pelo usuário em 11/11/2026, na
+**Estado**: **resolvido em 27/12/2026 para a reversão por esgotamento**, pela segunda entrega da `155`:
+com a relação da ampla congelada, a comissão destina a vaga por ato próprio, sem apuração. **Por saldo — o
+caso medido abaixo —, continua aberto**: o ato espera a D-015 da `155`, e a tela diz o limite do GPS.
+
+*Estado anterior, preservado:* **decidido pelo usuário em 11/11/2026, na
 [`155`](../specs/155-destinacao-da-vaga-sem-concorrente/spec.md)**, e ainda não implementado. A resposta
 não é nenhuma das duas primeiras perguntas abaixo: a relação vazia continua recusada, e não se cria
 apuração de lista sem ordem. A destinação passa a ser ato próprio, separado da apuração, e no sorteio

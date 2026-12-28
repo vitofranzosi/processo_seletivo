@@ -16,7 +16,7 @@ from processo_seletivo.convocacao.application.convocar import convocar as pratic
 from processo_seletivo.convocacao.application.desfechar import desfechar as registrar_desfecho
 from processo_seletivo.convocacao.domain import nomes as nomes_da_convocacao
 from processo_seletivo.ocupacao.application import acrescimo_do_perfil as perfil
-from processo_seletivo.ocupacao.application import selectors, sequencia
+from processo_seletivo.ocupacao.application import destinacao, selectors, sequencia
 from processo_seletivo.ocupacao.domain import nomes
 from processo_seletivo.ocupacao.domain.apuracao import chave_da_inscricao
 from processo_seletivo.ocupacao.models import (
@@ -541,36 +541,78 @@ class TestAFaltaDeCandidato:
         )
         assert leitura["consumidas"] == 2, "a reversão não devolve nem consome posição"
 
-    def test_com_reversao_publicada_por_esgotamento_a_vaga_sai_pela_apuracao(
-        self, db, gestor, api_client, manager_headers, process_payload, raiz_de_arquivos
+    @pytest.mark.parametrize("publicada", [True, False], ids=["publicada", "transcrita"])
+    def test_com_reversao_por_esgotamento_a_vaga_sai_pela_destinacao(
+        self,
+        db,
+        gestor,
+        api_client,
+        manager_headers,
+        process_payload,
+        raiz_de_arquivos,
+        publicada,
     ):
-        """A reversão **publicada** no Perfil, por esgotamento: o modelo 6 da `201` (89/2026, 7.6).
+        """A reversão por esgotamento, publicada (o modelo 6 da `201`; 89/2026, 7.6) ou transcrita.
 
-        O caso de cima transcreve a reversão; o modelo do GPS a publica, e a publicada vence sempre
-        (`emissao.py`). A pergunta é a mesma: a vaga sem candidato sai pela apuração, e a posição
-        que a destinou continua consumida — nem devolvida, nem outra tomada (FR-8611).
+        **A apuração não a cede mais** (155, FR-6315): a vaga sem candidato vai à ampla pelo ato
+        próprio, que conhece as mesmas duas fontes. A posição que a destinou continua consumida —
+        nem devolvida, nem outra tomada (FR-8611).
         """
+        from tests.integration.ocupacao.test_condicao_do_esgotamento import definitivo
+
         certame = montar_bolsista(
             gestor,
             api_client,
             manager_headers,
             process_payload,
-            reversao=nomes.REVERSAO_POR_ESGOTAMENTO,
+            reversao=nomes.REVERSAO_POR_ESGOTAMENTO if publicada else None,
         )
-        transcrever(certame, gestor, "PCD", "PCD", "AC")
+        transcrever(
+            certame,
+            gestor,
+            "PCD",
+            "PCD",
+            "AC",
+            **({} if publicada else {"reversao_transcrita_": nomes.REVERSAO_POR_ESGOTAMENTO}),
+        )
 
         conferencia = previa(certame, 2)
         acrescentar(certame, gestor, 2, chave="184-pcd")
 
         assert [v["falta"] for v in conferencia["vagas"]] == [False, True]
         assert conferencia["vagas"][1]["reversao"] == nomes.REVERSAO_POR_ESGOTAMENTO
-        assert conferencia["vagas"][1]["reversaoTranscrita"] is False
-        apurar(certame, gestor, LISTA_PCD, chave="184-cede", motivo="Reversão publicada")
-        assert MovimentoDeVaga.objects.count() == 1
+        assert conferencia["vagas"][1]["reversaoTranscrita"] is not publicada
+        assert MovimentoDeVaga.objects.count() == 0
+        recorte = {"perfil_id": PROFILE_ID, "marco_id": MARCO, "lista_id": LISTA_PCD}
+        da_vaga = destinacao.previa_da_destinacao(
+            edital=certame["edital"], **recorte, fatos_externos=definitivo()
+        )
+        destinacao.destinar_vaga(
+            actor=gestor,
+            processo_id=certame["processo"].id,
+            edital_id=certame["edital"].id,
+            **recorte,
+            assinatura=da_vaga["assinatura"],
+            fatos_externos=definitivo(),
+            idempotency_key="184-destina",
+            correlation_id="teste-184",
+        )
+        movimento = MovimentoDeVaga.objects.get()
+        assert movimento.quantidade == 1
+        if not publicada:
+            assert "Item 10.5 do Edital" in movimento.fundamento
         leitura = sequencia.leitura_da_sequencia(
             edital=certame["edital"], perfil_id=PROFILE_ID, marco_id=MARCO
         )
         assert leitura["consumidas"] == 2, "a reversão não devolve nem consome posição"
+
+        # A vaga já não está na PcD, e a recusa diz isso, em vez de "0 pessoa(s) chamada(s)".
+        lote = AcrescimoDeVagas.objects.values_list("lote", flat=True).distinct().get()
+        with pytest.raises(DomainError) as erro:
+            desfazer(certame, gestor, lote, 2, chave="184-desfaz-destinada")
+        assert erro.value.code == nomes.DESFAZIMENTO_COM_PESSOAS_CHAMADAS
+        assert "já foi destinada à ampla concorrência" in erro.value.detail
+        assert "Desfaça antes a destinação" in erro.value.detail
 
 
 class TestODesfazimento:

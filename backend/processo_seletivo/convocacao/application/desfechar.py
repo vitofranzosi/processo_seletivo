@@ -28,6 +28,7 @@ from processo_seletivo.avisos.domain import nomes as nomes_do_aviso
 from processo_seletivo.comissoes.application import comando_de_comissao
 from processo_seletivo.comissoes.application.comissao import identificador
 from processo_seletivo.convocacao.application import liberacao, noutra_lista, selectors
+from processo_seletivo.convocacao.application.dependentes import chamadas_dependentes
 from processo_seletivo.convocacao.domain import desfechos_cabiveis, nomes, prazo
 from processo_seletivo.convocacao.models import (
     AtestadoDeFatoExterno,
@@ -407,6 +408,7 @@ def registrar(
         agora=ctx.now,
     )
     _recusar_segundo_aceite(convocacao, especie=especie, agora=ctx.now)
+    _recusar_volta_a_vaga_destinada(convocacao, especie=especie, agora=ctx.now)
     cientes = _recusar_inclusao_sem_documentos(
         convocacao, especie=especie, ciencia=ciencia, resposta=resposta, agora=ctx.now
     )
@@ -569,6 +571,62 @@ def _recusar_segundo_aceite(convocacao, *, especie, agora):
         desfechos_cabiveis.segundo_aceite(
             especie=especie, noutra=noutra_lista.do_aceite(convocacao, at=agora)
         ),
+        409,
+    )
+
+
+def _recusar_volta_a_vaga_destinada(convocacao, *, especie, agora):
+    """Quem saiu da lista não volta à vaga que já foi destinada à ampla (155).
+
+    O indeferimento corrigido por um aceite depois da destinação gravava em silêncio, e ficavam mais
+    pessoas do que vagas: a da lista já era de outra. **Só a vaga destinada por ato próprio**, só
+    quem um desfecho tirou da lista, e só quando não sobra vaga nela: o resto continua como estava.
+    """
+    if especie not in nomes.DESFECHOS_QUE_INCLUEM or convocacao.lista_id is None:
+        return
+    from processo_seletivo.ocupacao.application import destinacao, efeitos
+    from processo_seletivo.ocupacao.application.selectors import apuracao_vigente
+    from processo_seletivo.ocupacao.domain import destinacao as conta
+
+    recorte = {
+        "edital": convocacao.edital,
+        "perfil_id": convocacao.perfil_id,
+        "marco_id": convocacao.marco_id,
+        "lista_id": convocacao.lista_id,
+    }
+    destinadas = destinacao.destinacoes_de_pe(**recorte)
+    if not destinadas:
+        return
+    sairam = conta.excluidos_por_efeito(
+        efeitos.efeitos_lidos_por(efeitos.efeitos_do_recorte(**recorte))
+    )
+    if conta.chave(convocacao.inscricao_id) not in sairam:
+        return
+    vigente = apuracao_vigente(**recorte)
+    if vigente is not None and vigente.faltando:
+        return
+    impedidas = [
+        destinacao.previa_do_desfazimento_da_destinacao(
+            edital=convocacao.edital,
+            movimento_id=movimento.id,
+            chamadas_dependentes=chamadas_dependentes,
+            at=agora,
+        )["recusa"]
+        for movimento in destinadas
+    ]
+    if None in impedidas:
+        raise DomainError(
+            nomes.VAGA_JA_DESTINADA,
+            "A vaga desta lista já foi destinada à ampla concorrência, e aqui não sobra vaga para "
+            "esta pessoa. Desfaça antes a destinação, com motivo, na ocupação; depois registre "
+            "este desfecho.",
+            409,
+        )
+    raise DomainError(
+        nomes.VAGA_JA_DESTINADA,
+        "A vaga desta lista já foi destinada à ampla concorrência, e a destinação não se desfaz "
+        f"agora. {impedidas[-1][1]} Dar a vaga a esta pessoa é decisão administrativa, que o GPS "
+        "não toma.",
         409,
     )
 

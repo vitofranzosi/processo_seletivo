@@ -24,7 +24,7 @@ O número gravado na primeira apuração está certo, e só a reapuração, ou a
 ## A correção sugerida pelo revisor
 
 Recortar a janela sobre as vagas **antes** das cedidas, e não sobre as que sobraram: a vaga cedida é a que
-ninguém ocupava, e quem ocupa a outra continua no lugar dele. É o que a segunda
-entrega da `155`, em branch própria (`claude/225-destinacao-da-vaga`), faz com a vaga destinada por ato.
+ninguém ocupava, e quem ocupa a outra continua no lugar dele. É o que a `155` faz com a vaga que a comissão
+destina por ato próprio, na reversão por esgotamento (`ApuracaoDeOcupacao.janela`).
 
 Aplicá-la por saldo muda quem ocupa vaga em Edital já publicado, e por isso vai junto da resposta à D-015.
