@@ -23,7 +23,8 @@ trabalha fora da rede não a veria.
 - **Pessoa**: o login, os prazos de sessão, a unidade ativa e a recusa são os da gestão. Por isso o endereço mora em `/gestao/`.
 - **Televisão**: não usa o login de ninguém, porque uma sessão aberta num corredor daria a gestão a quem passasse. A chave vira um cookie assinado, só desta
   página, e some do endereço. O cookie guarda o resumo da chave: trocá-la o invalida.
-- **Uma chave só, em arquivo**, como o segredo da `210`. Uma por televisão pediria tabela e tela, e só compensa com muitas.
+- ~~**Uma chave só, em arquivo**, como o segredo da `210`. Uma por televisão pediria tabela e tela, e só compensa com muitas.~~ **Revisto pela `234` no mesmo dia**: o custo
+  estava em outro lugar. Cada televisão dependia de alguém no servidor, e retirar uma derrubava todas.
 
 ## D-005: Enviadas menos canceladas, por hora
 

@@ -231,6 +231,9 @@ def _linha(registro, editais, papeis, nome_da_unidade):
     elif tipo == "HabilitacaoDoAssistente":
         # O Edital cuja página pública abriu ou fechou, pelo rótulo gravado no ato (170, R-8).
         linha["sobre"] = detalhe.get("rotulo", "")
+    elif tipo == "Televisao":
+        # O nome do aparelho, gravado no ato (234, FR-13612).
+        linha["sobre"] = detalhe.get("nome", "")
     elif tipo == "Vinculo":
         linha["pessoa"] = detalhe.get("pessoa", "")
         papel = detalhe.get("papel", "")

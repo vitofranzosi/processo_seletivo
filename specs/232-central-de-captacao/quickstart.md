@@ -4,39 +4,29 @@
 
 - **Pessoas**: o item "Central de captação" do menu da gestão, para quem tem o papel **Captação** ou **Gestor**. Cada uma vê a unidade em que está. O papel se
   concede em "Acessos da unidade".
-- **Televisões**: o endereço com a chave. Não use o login de ninguém numa televisão.
+- **TVs**: um link próprio para cada aparelho, que o Gestor cria pela tela. Não use o login de ninguém numa TV.
 
 ## Ver em desenvolvimento
 
 Entre na gestão pelo seletor com o papel Captação e abra "Central de captação". Sem seleção aberta, a tela diz isso. Envie uma inscrição pelo portal e veja o
 número subir em até 10 segundos.
 
-## O endereço da televisão
+## O link da TV
 
-`https://<DOMINIO>/gestao/central-de-captacao/?chave=<CHAVE>&rodizio&unidade=cefor`
+Na central, o Gestor escolhe *"Mostrar numa TV"*, dá um nome ao aparelho, marca os Editais e o rodízio e copia o link. Os passos estão no
+[quickstart da `234`](../234-link-da-tv/quickstart.md).
 
-| Parte | O que faz |
-|---|---|
-| `chave=…` | abre a central. Some da barra de endereço, mas salve o endereço **com** ela: é o que reabre depois de limpar o navegador |
-| `rodizio` | passa de tela a cada 15 segundos |
-| `unidade=cefor` | só as seleções da unidade. Sem ela, aparecem as de todas |
-| `editais=28/2026,58/2026` | só estes |
-
-- **Escolha os editais.** O GPS não distingue seleção de estudantes de seleção de bolsistas ou tutores: sem escolha, entram todas.
+- **Escolha os Editais.** O GPS não distingue seleção de estudantes de seleção de bolsistas ou tutores: sem escolha, entram todas.
 - **O som** começa desligado, e o navegador só o libera depois de um clique.
-- Para ligar sozinha, abra o navegador da televisão em modo quiosque com esse endereço.
+- Para ligar sozinha, abra o navegador da TV em modo quiosque com esse link.
 
 ## Ligar em produção
 
 1. Obtenha a resposta que falta na spec: o encarregado de dados aceita os municípios (P-3). A meta de 4 por vaga (P-1) está decidida, e a procura não
    fica à vista de candidatos (P-2): ponha a televisão só em lugar de acesso restrito à equipe.
 2. No nginx, acrescente o bloco `location ^~ /static/captacao/` (manual de implantação, §14). Sem ele, a página abre sem desenho.
-3. Só se houver televisão, grave a chave num arquivo e aponte-o em `CENTRAL_DE_CAPTACAO_CHAVE_ARQUIVO`:
-   `openssl rand -hex 32 | sudo install -m 640 -o root -g processoseletivo /dev/stdin /etc/processoseletivo/central-de-captacao.chave`
-4. Ponha `CENTRAL_DE_CAPTACAO=true` e, se for o caso, `CENTRAL_DE_CAPTACAO_INSCRICOES_POR_VAGA`. Reinicie.
-5. Conceda o papel Captação a quem for acompanhar.
-
-**Trocar a chave** não pede reinício: grave outra no arquivo. As televisões com a antiga param na consulta seguinte.
+3. Ponha `CENTRAL_DE_CAPTACAO=true` e, se for o caso, `CENTRAL_DE_CAPTACAO_INSCRICOES_POR_VAGA`. Reinicie.
+4. Conceda o papel Captação a quem for acompanhar. O link das TVs, quem cria é o Gestor, pela tela.
 
 ## O que confirmar antes
 

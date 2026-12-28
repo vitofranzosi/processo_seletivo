@@ -729,6 +729,7 @@
     if (rodizioAte !== null && retrato && Date.now() >= rodizioAte && !comemorando()) avancar();
   }, 1000);
 
-  alternarRodizio(new URLSearchParams(location.search).has("rodizio"));
+  // O da TV vem do link dela (234); no endereço, serve a quem abre a central de outro jeito.
+  alternarRodizio("rodizio" in pagina || new URLSearchParams(location.search).has("rodizio"));
   consultar();
 })();

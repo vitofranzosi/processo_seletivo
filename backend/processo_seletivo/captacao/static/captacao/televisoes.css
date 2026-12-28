@@ -1,0 +1,11 @@
+/* O link das TVs (234). Os componentes são os da folha comum da gestão. */
+.link-da-tv{border:1px solid var(--verde);border-radius:6px;padding:1rem 1.25rem;background:var(--branco)}
+.link-da-tv h2{margin-top:0}
+.endereco-da-tv{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem}
+.endereco-da-tv code{overflow-wrap:anywhere;font-size:1.0625rem;user-select:all}
+.nova-tv{margin:0 0 .75rem}
+.nova-tv label:has(input[type=checkbox]){display:flex;align-items:baseline;gap:.5rem;margin:0}
+.editais-da-tv{list-style:none;margin:.5rem 0 0;padding:0;display:grid;gap:.4rem}
+.detalhe-da-tv{display:block;color:var(--texto-fraco);font-size:.8125rem}
+.gestos-da-tv{display:flex;flex-wrap:wrap;gap:.35rem .75rem;justify-content:flex-end}
+.gestos-da-tv form{margin:0}

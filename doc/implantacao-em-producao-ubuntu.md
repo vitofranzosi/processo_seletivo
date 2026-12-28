@@ -888,9 +888,8 @@ nomeia a variável.
 | `INTEGRACAO_IFES_ADS_URL` | obrigatória com a anterior | `https://<ifes-ads>/api/v1/processo-seletivo/eventos/` | Recusa sem `https://`, com credencial, consulta ou fragmento |
 | `INTEGRACAO_IFES_ADS_SEGREDO_ARQUIVO` | obrigatória com a anterior | `/etc/processoseletivo/integracao-ifes-ads.segredo` | **O caminho**, e não o segredo. O arquivo tem 32 bytes ou mais, é lido a cada execução e nunca aparece em log |
 | `INTEGRACAO_IFES_ADS_DESDE` | obrigatória com a anterior | um instante **anterior à primeira publicação de edital em produção**, ISO 8601 com fuso | O marco. Atos anteriores a ele nunca são enviados; por isso ele nasce antes da primeira publicação, e não no dia em que se liga a integração |
-| `CENTRAL_DE_CAPTACAO` | opcional | **ausente**, até a resposta a P-3 da spec `232` | A página de televisão com as inscrições em andamento, no menu da gestão, para quem tem o papel Captação ou Gestor, e para quem for convidado a acompanhar um Edital (`233`). Televisão, só em lugar de acesso restrito à equipe. Ligada sem o bloco `/static/captacao/` do §14, abre sem desenho |
+| `CENTRAL_DE_CAPTACAO` | opcional | **ausente**, até a resposta a P-3 da spec `232` | A página de televisão com as inscrições em andamento, no menu da gestão, para quem tem o papel Captação ou Gestor, e para quem for convidado a acompanhar um Edital (`233`). O link de uma TV, o Gestor cria pela própria tela, em "Mostrar numa TV" (`234`): nada se configura aqui. TV, só em lugar de acesso restrito à equipe. Ligada sem o bloco `/static/captacao/` do §14, abre sem desenho |
 | `CENTRAL_DE_CAPTACAO_INSCRICOES_POR_VAGA` | opcional | `4` | A meta da central: quantas inscrições por vaga imediata se deseja. De 2 em diante |
-| `CENTRAL_DE_CAPTACAO_CHAVE_ARQUIVO` | opcional | `/etc/processoseletivo/central-de-captacao.chave` | **O caminho**, e não a chave. É com ela que a televisão entra, sem o login de ninguém. O arquivo tem 32 caracteres ou mais, é lido a cada consulta e nunca aparece em log. Ausente, nenhuma televisão entra |
 | `ARQUIVOS_CANDIDATOS_LIMITE_BYTES` | opcional | padrão, 10 MiB | Se mudar, ajuste o `client_max_body_size` de `/selecoes/` (§14) |
 | `EDITAL_ANEXOS_LIMITE_BYTES` | opcional | padrão, 5 MiB | Se mudar, ajuste o de `/gestao/` |
 | `SORTEIO_FONTE_TIMEOUT_SEGUNDOS`, `SORTEIO_FONTE_TENTATIVAS` | opcional | padrão, 10 e 3 | `base.py:160-161` |
@@ -1882,6 +1881,14 @@ server {
         include snippets/processoseletivo-proxy.conf;
     }
     # Gestão: a Retificação envia vários anexos de até 5 MiB num POST só (interface/views.py, _artefatos_enviados).
+    # A central de captação: o link da TV traz a chave no endereço (234), e o log de erros grava o pedido
+    # inteiro, com ela, a cada GPS fora do ar ou limite atingido. `crit` cala esses dois só nesta página; o
+    # status e a hora continuam no log de acesso, que não traz a consulta do endereço.
+    location = /gestao/central-de-captacao/ {
+        error_log /var/log/nginx/processoseletivo.error.log crit;
+        limit_req zone=ps_paginas burst=100 nodelay;
+        include snippets/processoseletivo-proxy.conf;
+    }
     location ^~ /gestao/ {
         client_max_body_size 60m;
         limit_req zone=ps_paginas burst=100 nodelay;

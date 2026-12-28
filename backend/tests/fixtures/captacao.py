@@ -11,6 +11,8 @@ from datetime import timedelta
 from django.urls import reverse
 from django.utils import timezone
 
+from processo_seletivo.captacao import televisoes
+from processo_seletivo.captacao.models import Televisao
 from processo_seletivo.inscricoes.domain import residencia
 from processo_seletivo.inscricoes.models import CancelamentoDaInscricao, Inscricao
 from processo_seletivo.processos.models import Edital
@@ -112,17 +114,27 @@ def cancelar(inscricoes, *, quando=None):
         )
 
 
-CHAVE = "chave-da-televisao-de-teste-0123456789"
+CHAVE = "chavedatvdeteste2345678abc"
 
 
-def gravar_a_chave(settings, pasta, chave=CHAVE):
-    arquivo = pasta / "central.chave"
-    arquivo.write_text(f"{chave}\n", encoding="utf-8")
-    settings.CENTRAL_DE_CAPTACAO_CHAVE_ARQUIVO = str(arquivo)
-    return arquivo
+def criar_tv(chave=CHAVE, *, nome="TV da sala", unidade="cefor", editais=(), rodizio=False):
+    """A linha que a tela grava, com uma chave que o teste conhece."""
+    agora = timezone.now()
+    televisao = Televisao.objects.create(
+        nome=nome,
+        unidade=unidade,
+        rodizio=rodizio,
+        resumo=televisoes.resumir(chave),
+        link_de=agora,
+        criada_por="gestora",
+        criada_em=agora,
+    )
+    televisao.editais.set(editais)
+    return televisao
 
 
-def entrar_como_televisao(client, settings, pasta):
-    gravar_a_chave(settings, pasta)
-    resposta = client.get(reverse("interface:central-de-captacao"), {"chave": CHAVE})
+def entrar_como_televisao(client, chave=CHAVE, **campos):
+    televisao = criar_tv(chave, **campos)
+    resposta = client.get(reverse("interface:central-de-captacao"), {"chave": chave})
     assert resposta.status_code == 302, resposta.content
+    return televisao

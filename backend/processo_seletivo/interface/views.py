@@ -6656,6 +6656,10 @@ OPERACOES = {
     # Quem acompanha as inscrições de um Edital (233, FR-13509). Escritas, porque a central é ponta.
     "acompanhamento.convidar": "Convite para acompanhar as inscrições",
     "acompanhamento.retirar": "Retirada de acesso ao acompanhamento das inscrições",
+    # O link com que uma TV abre a central de captação (234).
+    "televisao.criar": "Criação do link de uma TV para a central de captação",
+    "televisao.trocar": "Troca do link de uma TV da central de captação",
+    "televisao.retirar": "Retirada do link de uma TV da central de captação",
     # A entrega documental à formalização (117, FR-3699): a definição, a designação, a consulta e o
     # download de cada documento, a verificação, o pacote e as recusas. Os rótulos moram no
     # vocabulário da feature, e dizem só o que o GPS fez — nenhum diz obtido, encaminhado ou
