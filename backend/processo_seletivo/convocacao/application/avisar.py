@@ -494,10 +494,14 @@ def previa_dos_avisos(
     requerimento = dominio.Requerimento(
         exigido=bool(momento), pedido_na_chamada=momento == do_requerimento.NA_CONVOCACAO
     )
+    # Uma composição por Perfil e Modalidade, que é o que muda o pedido, e não uma por pessoa.
+    concorrencias = {}
+    for inscricao, *concorrencia in Inscricao.objects.filter(id__in=list(inscricoes)).values_list(
+        "id", "profile_id", "modality_id"
+    ):
+        concorrencias.setdefault(tuple(concorrencia), []).append(str(inscricao))
     grupos = {}
-    for inscricao, perfil, modalidade in Inscricao.objects.filter(
-        id__in=list(inscricoes)
-    ).values_list("id", "profile_id", "modality_id"):
+    for (perfil, modalidade), quem in concorrencias.items():
         pedidos = [
             SimpleNamespace(
                 obrigatorio=veredito.situacao == do_documento.OBRIGATORIO,
@@ -539,7 +543,7 @@ def previa_dos_avisos(
                 especie, conteudo=conteudo, nome="", assina=assina or (ASSINA_NA_CONFERENCIA,)
             ),
         )
-        grupos.setdefault(composto, []).append(str(inscricao))
+        grupos.setdefault(composto, []).extend(quem)
     return [_na_conferencia(*composto, quem) for composto, quem in grupos.items()]
 
 

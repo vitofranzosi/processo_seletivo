@@ -25,6 +25,7 @@ acontece dentro da transação que trava o Processo, e cada pessoa tem a sua cha
 do gesto: repetir a confirmação completa os envios que não começaram e não reenvia nenhum.
 """
 
+import logging
 from zoneinfo import ZoneInfo
 
 from django.conf import settings
@@ -88,6 +89,8 @@ from processo_seletivo.publicacoes.domain.vocabulario_da_regra import (
 )
 from processo_seletivo.publicacoes.models import VersaoConsolidada
 from processo_seletivo.shared.api.problems import DomainError
+
+logger = logging.getLogger("processo_seletivo.convocacao")
 
 GESTO_TITULARES = "convocacao:convocar_titulares"
 #: A chamada individual e a para regularizar: a operação do próprio comando (152, FR-5818).
@@ -628,14 +631,22 @@ def _avisos_da_conferencia(canal, nome_de, **argumentos):
     """O e-mail que a publicação cria, para ler antes de confirmar (231, FR-13320).
 
     Na mensagem individual ele já está em `mensagens`; com os avisos desligados, nada sai.
+
+    **A falha dele não impede de convocar**, como a do aviso não impede a publicação (FR-11833 da
+    `214`): a conferência segue sem o e-mail para ler, e o motivo vai ao log.
     """
     from processo_seletivo.avisos.application.comando import envio_habilitado
 
     if not canal.publicacao or not envio_habilitado():
         return []
+    try:
+        previas = previa_dos_avisos(**argumentos)
+    except Exception:  # noqa: BLE001 — a prévia é leitura, e o ato não depende dela
+        logger.exception("O e-mail da convocação não se compôs para a conferência.")
+        return []
     return [
         {**grupo, "pessoas": [nome_de[inscricao] for inscricao in grupo["inscricoes"]]}
-        for grupo in previa_dos_avisos(**argumentos)
+        for grupo in previas
     ]
 
 

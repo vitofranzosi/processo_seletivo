@@ -8,6 +8,7 @@ from django.core import mail
 from processo_seletivo.auditoria.models import IdempotencyRecord, RegistroAuditoria
 from processo_seletivo.avisos.application.despacho import despachar
 from processo_seletivo.avisos.models import Aviso
+from processo_seletivo.convocacao.application import fluxo
 from processo_seletivo.convocacao.application.avisar import carta_de
 from processo_seletivo.convocacao.domain import nomes
 from processo_seletivo.convocacao.models import Convocacao, PublicacaoDeConvocados
@@ -130,6 +131,13 @@ def test_o_email_como_ele_chega_nao_grava_nada(client, montar, forma):  # noqa: 
 def test_com_os_avisos_desligados_nao_ha_email_para_ler(client, montar, settings):  # noqa: F811
     settings.AVISOS_AOS_CANDIDATOS = False
     assert "Ler o e-mail" not in abrir(client, montar(), **ASSINADA).content.decode()
+
+
+def test_a_falha_da_previa_nao_impede_de_convocar(client, montar, monkeypatch):  # noqa: F811
+    """O e-mail que não se compõe some da conferência, e a conferência continua."""
+    monkeypatch.setattr(fluxo, "previa_dos_avisos", lambda **k: 1 / 0)
+    pagina = abrir(client, montar(), **ASSINADA).content.decode()
+    assert "Ler o e-mail" not in pagina and 'value="confirmar"' in pagina
 
 
 # --- O painel ------------------------------------------------------------------------------------
