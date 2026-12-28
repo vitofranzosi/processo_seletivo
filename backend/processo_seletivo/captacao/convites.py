@@ -75,9 +75,20 @@ def vigentes():
     return ConviteParaAcompanhar.objects.filter(retirado_em__isnull=True)
 
 
-def editais_do_email(email_canonico, agora):
-    """Todos os que este e-mail acompanha, e não só o do convite pelo qual entrou (FR-13501)."""
+def editais_do_email(email_canonico, agora, *, confirmado_em=None):
+    """Todos os que este e-mail acompanha, e não só o do convite pelo qual entrou (FR-13501).
+
+    `confirmado_em` é quando o aparelho provou o e-mail. O Edital de que o acesso foi retirado
+    depois disso pede outro código, ainda que o mesmo e-mail tenha sido convidado de novo: quem
+    retira e reconvida quer justamente deixar de fora o aparelho que ficou com o código (FR-13505).
+    """
     do_email = vigentes().filter(email_canonico=email_canonico)
+    if confirmado_em is not None:
+        do_email = do_email.exclude(
+            edital_id__in=ConviteParaAcompanhar.objects.filter(
+                email_canonico=email_canonico, retirado_em__gte=confirmado_em
+            ).values("edital_id")
+        )
     return _que_se_acompanham(do_email.values_list("edital_id", flat=True), agora)
 
 

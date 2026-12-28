@@ -145,13 +145,16 @@ def enviar_codigo(*, para: str, codigo: str, finalidade: str = "") -> bool:
                 finalidade=finalidade,
             ),
         )
-    except Exception:
-        # Sem o endereço e sem o código: o registro técnico diz que falhou, e nada além disso. O
+    except Exception as erro:
+        # Sem o endereço e sem o código: o registro técnico diz que falhou, e nada além disso. **Só
+        # a classe do erro, e não a exceção** (233, FR-13509): a resposta do servidor de correio
+        # repete o destinatário, e com ela o endereço ia ao log que promete não tê-lo. O
         # `code` é o que separa a falha do correio das recusas por limite, que `desafio.py` registra
         # com os seus — antes, as duas eram silêncio igual do lado do candidato e só esta deixava
         # rastro.
-        logger.exception(
-            "Falha ao enviar código de acesso.",
+        logger.error(
+            "Falha ao enviar código de acesso (%s).",
+            type(erro).__name__,
             extra={
                 "code": "envio_de_codigo_falhou",
                 "operation": f"identidade.solicitar_codigo.{(finalidade or 'entrar').lower()}",

@@ -1,5 +1,6 @@
 """O convite para acompanhar as inscrições de um Edital (233)."""
 
+import logging
 import re
 from datetime import timedelta
 
@@ -13,8 +14,11 @@ from processo_seletivo.auditoria.models import RegistroAuditoria
 from processo_seletivo.captacao import acesso, convites, leitura, mensagem
 from processo_seletivo.captacao.models import ConviteParaAcompanhar
 from processo_seletivo.comissoes.models import Funcao
+from processo_seletivo.identidade.models import DesafioDeAcesso
+from processo_seletivo.interface.relatorio_trilha import posteriores
 from processo_seletivo.processos.models import Edital
 from processo_seletivo.publicacoes.models_retificacao import VersaoConsolidada
+from processo_seletivo.shared.observability import JsonFormatter
 from tests.conftest import ator_institucional
 from tests.fixtures.captacao import inscrever, oferta, publicar
 from tests.fixtures.comissao import constituir
@@ -166,7 +170,7 @@ def test_o_codigo_errado_diz_quantas_restam_e_o_esgotado_nao_vale(gestor, editai
     assert client.get(DADOS).status_code == 403
 
 
-def test_o_codigo_de_um_convite_nao_entra_por_outro(gestor, editais, client):
+def test_o_codigo_de_um_email_nao_entra_por_outro(gestor, editais, client):
     _convidar(gestor, editais["28"])
     client.post(_link())
     codigo = _codigo()
@@ -177,13 +181,98 @@ def test_o_codigo_de_um_convite_nao_entra_por_outro(gestor, editais, client):
     assert client.get(DADOS).status_code == 403
 
 
+def test_o_codigo_vale_pelo_link_de_qualquer_convite_do_mesmo_email(gestor, editais, client):
+    """FR-13501: os dois links abertos no mesmo minuto, e um código só."""
+    _convidar(gestor, editais["28"])
+    primeiro = _link()
+    _convidar(gestor, editais["58"])
+    segundo = _link()
+    client.post(primeiro)
+    codigo = _codigo()
+
+    pedido = client.post(segundo)
+
+    assert client.post(pedido["Location"], {"codigo": codigo})["Location"] == CENTRAL
+    assert _numeros(client) == ["28", "58"]
+
+
+def _correio_que_falha(monkeypatch):
+    def entregar(*, para, mensagem):
+        raise OSError(f"recusado: {para}")
+
+    monkeypatch.setattr("processo_seletivo.identidade.application.mensagem.entregar", entregar)
+
+
+def test_a_tela_nao_diz_que_enviou_o_codigo_que_nao_saiu(gestor, editais, client, monkeypatch):
+    """EC-7: nem na primeira vez, nem no clique seguinte, dentro do minuto de espera."""
+    _convidar(gestor, editais["28"])
+    link = _link()
+    _correio_que_falha(monkeypatch)
+
+    assert "não saiu" in client.post(link).content.decode()
+    outra_vez = client.post(link)
+
+    assert outra_vez.status_code == 200
+    assert "Não enviamos outro código agora" in outra_vez.content.decode()
+
+
+def test_o_codigo_que_nao_sai_nao_leva_o_email_ao_log(gestor, editais, client, monkeypatch):
+    """FR-13509: a resposta do servidor de correio repete o destinatário."""
+    _convidar(gestor, editais["28"])
+    link = _link()
+    _correio_que_falha(monkeypatch)
+    linhas = []
+    registro = logging.getLogger("processo_seletivo.identidade")
+    leitor = logging.Handler()
+    leitor.emit = lambda evento: linhas.append(JsonFormatter().format(evento))
+    registro.addHandler(leitor)
+    try:
+        client.post(link)
+    finally:
+        registro.removeHandler(leitor)
+
+    assert any("OSError" in linha for linha in linhas)
+    assert EMAIL not in "".join(linhas)
+
+
+def test_o_codigo_ja_usado_nao_e_anunciado_de_novo(gestor, editais, client):
+    """EC-7: entrou no celular e, no mesmo minuto, tenta no computador."""
+    _convidar(gestor, editais["28"])
+    link = _link()
+    _entrar(client, link)
+
+    assert "Não enviamos outro código agora" in Client().post(link).content.decode()
+
+
+def test_retirado_e_reconvidado_o_aparelho_antigo_pede_outro_codigo(gestor, editais, client):
+    """FR-13505: retira-se e convida-se de novo para deixar de fora quem ficou com o código."""
+    _convidar(gestor, editais["28"])
+    _convidar(gestor, editais["58"])
+    _entrar(client, _link())
+    convite = ConviteParaAcompanhar.objects.get(edital=editais["28"])
+    gestor.post(
+        reverse(
+            "interface:central-de-captacao-convite-retirar", args=[editais["28"].pk, convite.pk]
+        )
+    )
+    _convidar(gestor, editais["28"])
+    novo = _link()
+
+    assert _numeros(client) == ["58"]
+    assert "Enviar o código" in client.get(novo).content.decode()
+
+    DesafioDeAcesso.objects.update(criado_em=timezone.now() - timedelta(minutes=2))
+    _entrar(client, novo)
+    assert _numeros(client) == ["28", "58"]
+
+
 def test_depois_de_sete_dias_o_codigo_e_pedido_de_novo(gestor, editais, client, monkeypatch):
     """FR-13504."""
     _convidar(gestor, editais["28"])
     link = _link()
     _entrar(client, link)
 
-    monkeypatch.setattr(acesso, "VALIDADE_DO_CODIGO", timedelta(seconds=-1))
+    monkeypatch.setattr(acesso, "VALIDADE_DO_CODIGO", timedelta(0))
 
     assert client.get(DADOS).status_code == 403
     assert client.get(CENTRAL)["Location"] == link
@@ -406,6 +495,14 @@ def test_a_trilha_diz_quem_convidou_e_nao_leva_nome_nem_email(gestor, editais):
     for ato in atos:
         assert (ato.actor_subject, ato.aggregate_id) == ("gestora", editais["28"].pk)
         assert ato.detalhe == {"convite": str(convite.pk)}
+    auditor = Client()
+    identificar(auditor, "auditor", ["auditor"])
+    tela = auditor.get(reverse("interface:auditoria", args=[editais["28"].pk])).content.decode()
+    assert "Convite para acompanhar as inscrições" in tela
+    assert "Retirada de acesso ao acompanhamento das inscrições" in tela
+    # Acesso a um painel não é registro do certame: o relatório do Edital não o conta (099).
+    desde = min(ato.occurred_at for ato in atos) - timedelta(milliseconds=1)
+    assert posteriores(editais["28"], desde, timezone.now()) == []
 
 
 def test_o_centro_do_edital_leva_ao_convite_quem_convida(gestor, editais, settings):

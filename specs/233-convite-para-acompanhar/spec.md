@@ -59,6 +59,8 @@ seguinte.
 - **EC-3** O prazo é prorrogado por Retificação: o acesso acompanha a data nova.
 - **EC-4** O Edital é encerrado ou cancelado: sai do painel na consulta seguinte.
 - **EC-5** O convidado também tem login na gestão: vê a soma do que alcança por um caminho e por outro.
+- **EC-7** O correio falha, ou o código já foi usado, e a pessoa pede outro no mesmo minuto: a tela diz quanto falta, e não que enviou.
+- **EC-8** O período de inscrições é cancelado por Retificação: o painel diz que encerrou, sem a data que não chegou.
 - **EC-6** Todos os acessos do e-mail terminaram: o link diz que terminou e a quem falar, e nenhum código é enviado.
 
 ## Requirements
@@ -76,6 +78,7 @@ seguinte.
 - **FR-13504**: O link MUST NOT autenticar. O código MUST ir só ao e-mail do convite, por gesto na página, sob os limites do código de acesso da `010`. Confirmado, MUST valer 7 dias
   naquele aparelho.
 - **FR-13505**: Retirar MUST valer na consulta seguinte da tela aberta, e MUST NOT apagar quem teve acesso, de quando até quando.
+  Convidado de novo, o e-mail MUST passar por outro código naquele Edital, em todo aparelho.
 - **FR-13506**: O acesso MUST terminar 30 dias depois do fim das inscrições da versão vigente. Até lá, o Edital encerrado MUST aparecer, como encerrado, só a quem o acompanha
   um a um.
 - **FR-13507**: A presidência MUST ver os Editais publicados do Processo que preside, sem convite e sem a permissão `captacao:consultar`.

@@ -34,6 +34,7 @@ que ela prova é o e-mail do convite, por um código digitado.
   {% else %}
   <h1>Acompanhe as inscrições</h1>
   {% if teto %}<p class="erro" role="alert">Foram pedidos muitos códigos em pouco tempo. Tente de novo em {{ teto }} minuto{{ teto|pluralize }}.</p>{% endif %}
+  {% if espera %}<p class="erro" role="alert">Não enviamos outro código agora, porque o último pedido foi há pouco. Tente de novo em {{ espera }} segundo{{ espera|pluralize }}.</p>{% endif %}
   {% if nao_saiu %}<p class="erro" role="alert">O e-mail com o código não saiu. Tente de novo em alguns minutos.</p>{% endif %}
   <p>Para abrir o painel, enviamos um código para <strong>{{ para }}</strong>. Neste aparelho, ele vale por {{ dias }} dias.</p>
   <form method="post">{% csrf_token %}

@@ -243,7 +243,8 @@
 
   function prazoEmTexto({ periodo }) {
     if (periodo.estado === "suspenso") return "sem prazo correndo";
-    if (!periodo.fim) return "";
+    // O período cancelado encerra antes da data que o Edital dizia: "encerradas em" e o futuro não se dizem.
+    if (!periodo.fim || (periodo.estado === "encerrado" && Date.parse(periodo.fim) > agora())) return "";
     return `${periodo.estado === "aberto" ? "até" : "encerradas em"} ${emDia.format(new Date(periodo.fim))}`;
   }
 

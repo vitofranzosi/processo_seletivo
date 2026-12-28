@@ -46,10 +46,10 @@ def central(request):
         return acesso.guardar(sem_guardar(redirect(destino)), resumo)
     visitante = acesso.da_requisicao(request, timezone.now())
     if visitante is None:
-        convite = acesso.convite_guardado(request)
-        if convite is not None:
+        confirmacao = acesso.confirmacao_guardada(request)
+        if confirmacao is not None:
             # Passaram os sete dias, ou o acesso terminou: a página do convite diz qual dos dois.
-            return redirect("interface:central-de-captacao-convite", convite.pk)
+            return redirect("interface:central-de-captacao-convite", confirmacao.convite.pk)
         return acesso.recusar(request)
     return sem_guardar(
         render(request, "captacao/central.html", {"versao": _versao(), "visitante": visitante})

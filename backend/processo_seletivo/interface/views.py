@@ -6653,6 +6653,9 @@ OPERACOES = {
     "CONFIRMAR_POR_EMAIL": "Tentativa da confirmação da inscrição por e-mail",
     "ACESSO_CONCEDER": "Concessão de acesso",
     "ACESSO_REVOGAR": "Revogação de acesso",
+    # Quem acompanha as inscrições de um Edital (233, FR-13509). Escritas, porque a central é ponta.
+    "acompanhamento.convidar": "Convite para acompanhar as inscrições",
+    "acompanhamento.retirar": "Retirada de acesso ao acompanhamento das inscrições",
     # A entrega documental à formalização (117, FR-3699): a definição, a designação, a consulta e o
     # download de cada documento, a verificação, o pacote e as recusas. Os rótulos moram no
     # vocabulário da feature, e dizem só o que o GPS fez — nenhum diz obtido, encaminhado ou

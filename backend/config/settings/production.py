@@ -117,6 +117,13 @@ if _sem_falta_em("DJANGO_ALLOWED_HOSTS"):
         "com os avisos aos candidatos ligados, precisa trazer o nome público do portal: é ele que "
         "vai no link dos e-mails. Só há nomes locais, IPs ou curingas.",
     )
+    # O convite para acompanhar as inscrições (233) leva o mesmo endereço, e não segue aquela chave.
+    _exigir(
+        bool(ENDERECO_DO_PORTAL) or not _booleano("CENTRAL_DE_CAPTACAO", "false"),
+        "DJANGO_ALLOWED_HOSTS",
+        "com a central de captação ligada, precisa trazer o nome público do portal: é ele que vai "
+        "no link do convite. Só há nomes locais, IPs ou curingas.",
+    )
 
 _exigir(
     not INTERFACE_SELETOR_IDENTIDADE,

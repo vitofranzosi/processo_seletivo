@@ -14,7 +14,11 @@ from processo_seletivo.captacao.views import exigir_ligada
 from processo_seletivo.identidade.application import desafio
 from processo_seletivo.identidade.application.mensagem import enviar_codigo
 from processo_seletivo.identidade.domain.codigo import formato_aceitavel
-from processo_seletivo.identidade.models import VALIDADE_EM_MINUTOS, DesafioDeAcesso
+from processo_seletivo.identidade.models import (
+    TETO_DE_TENTATIVAS,
+    VALIDADE_EM_MINUTOS,
+    DesafioDeAcesso,
+)
 from processo_seletivo.interface import identidade
 from processo_seletivo.shared.api.problems import DomainError
 from processo_seletivo.shared.http import marcar_como_privada
@@ -142,28 +146,57 @@ def _tela(request, convite, **contexto):
     return marcar_como_privada(resposta)
 
 
+def _ja_abre(request, guardado, alcance, agora):
+    """Se este aparelho já vê o Edital do link; o reconvidado, só depois de outro código."""
+    confirmacao = acesso.confirmacao_guardada(request)
+    if confirmacao is None or confirmacao.convite.email_canonico != guardado.email_canonico:
+        return False
+    abertos = confirmacao.editais(agora)
+    return bool(abertos) and (guardado.edital_id in abertos or guardado.edital_id not in alcance)
+
+
+def _tem_codigo_a_usar(guardado, agora):
+    ultimo = (
+        DesafioDeAcesso.objects.filter(
+            email_canonico=guardado.email_canonico, finalidade=FINALIDADE
+        )
+        .order_by("-criado_em")
+        .first()
+    )
+    return (
+        ultimo is not None
+        and ultimo.envio != DesafioDeAcesso.Envio.NAO_ENVIADO
+        and ultimo.consumido_em is None
+        and ultimo.expira_em > agora
+        and ultimo.tentativas_codigo < TETO_DE_TENTATIVAS
+    )
+
+
 @require_http_methods(["GET", "POST"])
 def convite(request, convite_id):
     """O link do e-mail: abrir não envia nada; o código sai no botão (FR-13504)."""
     exigir_ligada()
     guardado = _convite(convite_id)
     agora = timezone.now()
-    if not convites.editais_do_email(guardado.email_canonico, agora):
+    alcance = convites.editais_do_email(guardado.email_canonico, agora)
+    if not alcance:
         return _tela(request, guardado, terminou=True)
     if request.method == "GET":
-        confirmado = acesso.convite_guardado(request, max_age=acesso.VALIDADE_DO_CODIGO)
-        if confirmado and confirmado.email_canonico == guardado.email_canonico:
+        if _ja_abre(request, guardado, alcance, agora):
             return redirect("interface:central-de-captacao")
         return _tela(request, guardado)
+    # Sem alvo: o que o código prova é o e-mail, e não um dos convites dele (D-001).
     recibo, codigo = desafio.solicitar(
         email_canonico=guardado.email_canonico,
         finalidade=FINALIDADE,
         origem=origem_confiavel(request),
-        alvo=guardado.pk,
     )
     if recibo.bloqueio is not None and recibo.bloqueio.e_teto:
         minutos = -(-recibo.bloqueio.segundos // 60)
         return _tela(request, guardado, teto=minutos)
+    if recibo.bloqueio is not None and not _tem_codigo_a_usar(guardado, agora):
+        # O último já foi usado, esgotou as tentativas ou nem saiu: dizer "enviamos" seria mentira.
+        return _tela(request, guardado, espera=recibo.bloqueio.segundos)
     if recibo.bloqueio is None:
         saiu = enviar_codigo(para=guardado.email_canonico, codigo=codigo, finalidade=FINALIDADE)
         desafio.registrar_envio(recibo, saiu)
@@ -189,12 +222,9 @@ def convite_codigo(request, convite_id):
         email_canonico=guardado.email_canonico,
         finalidade=FINALIDADE,
         codigo=digitado,
-        alvo=guardado.pk,
     )
     if autorizado is None:
-        estado = desafio.estado_atual(
-            email_canonico=guardado.email_canonico, finalidade=FINALIDADE, alvo=guardado.pk
-        )
+        estado = desafio.estado_atual(email_canonico=guardado.email_canonico, finalidade=FINALIDADE)
         erro = (
             f"Código incorreto. Tentativas restantes: {estado.tentativas_restantes}."
             if estado.motivo == desafio.CODIGO_ERRADO
@@ -203,17 +233,17 @@ def convite_codigo(request, convite_id):
         return _tela(request, guardado, pede_codigo=True, erro=erro)
     # Em todos os convites dele: é o e-mail que se provou, e a equipe de cada Edital quer saber.
     convites.vigentes().filter(email_canonico=guardado.email_canonico).update(entrou_em=agora)
-    return acesso.guardar_convite(redirect("interface:central-de-captacao"), guardado)
+    return acesso.guardar_convite(redirect("interface:central-de-captacao"), guardado, agora)
 
 
 @require_POST
 def sair(request):
     """O computador emprestado: esquece o convite neste aparelho, e pede o código de novo."""
     exigir_ligada()
-    guardado = acesso.convite_guardado(request)
+    confirmacao = acesso.confirmacao_guardada(request)
     destino = (
-        redirect("interface:central-de-captacao-convite", guardado.pk)
-        if guardado
+        redirect("interface:central-de-captacao-convite", confirmacao.convite.pk)
+        if confirmacao
         else redirect("interface:central-de-captacao")
     )
     return acesso.esquecer_convite(destino)

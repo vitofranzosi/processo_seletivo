@@ -76,6 +76,9 @@ OPERACOES_QUE_NAO_CONTAM = frozenset(
         instruir.OPERACAO_DE_ACESSO,
         "COMUNICADO_RASCUNHO_CRIAR",
         "COMUNICADO_RASCUNHO_DESCARTAR",
+        # Quem acompanha as inscrições (233): acesso a um painel, e não registro do certame.
+        "acompanhamento.convidar",
+        "acompanhamento.retirar",
     }
 )
 

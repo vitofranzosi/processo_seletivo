@@ -346,3 +346,25 @@ def test_o_convidado_entra_pelo_celular(
     pagina.get_by_role("button", name="Enviar o código").wait_for()
     mesa.close()
     celular.close()
+
+
+def test_o_periodo_cancelado_nao_diz_a_data_que_nao_chegou(
+    televisao, api_client, manager_headers, monkeypatch
+):
+    """EC-8 da 233: encerrado pela Retificação, antes do fim que o Edital dizia."""
+    from processo_seletivo.captacao import leitura
+
+    publicar(api_client, manager_headers, "28", [oferta("Polo Iúna")])
+    real = leitura.ler
+
+    def encerrada(**argumentos):
+        retrato = real(**argumentos)
+        for selecao in retrato["selecoes"]:
+            selecao["periodo"]["estado"] = "encerrado"
+        return retrato
+
+    monkeypatch.setattr(leitura, "ler", encerrada)
+    _abrir(televisao)
+
+    televisao.locator(".selecao", has_text="Encerradas").wait_for()
+    assert "encerradas em" not in televisao.locator(".selecao .prazo").inner_text()

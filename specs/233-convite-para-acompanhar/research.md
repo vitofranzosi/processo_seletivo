@@ -7,12 +7,12 @@ Edital à mesma pessoa.
 
 ## D-002 O código é o da `010`, com finalidade própria
 
-O desafio já tem validade, tentativas, limite por endereço e por origem, e consumo atômico. A finalidade `ACOMPANHAR` impede que um código de candidato abra o painel, e o contrário. O alvo é o
-convite. O convidado **não** ganha identidade de candidato.
+O desafio já tem validade, tentativas, limite por endereço e por origem, e consumo atômico. A finalidade `ACOMPANHAR` impede que um código de candidato abra o painel, e o contrário. Sem alvo: a
+prova é do e-mail, e um código preso a um convite seria recusado no link do outro. O convidado **não** ganha identidade de candidato.
 
 ## D-003 O cookie, e não a sessão da gestão
 
-Um cookie assinado, restrito ao caminho da central, com o identificador do convite. Não leva o e-mail, não abre nenhuma outra página e não autoriza sozinho: a cada consulta o convite é relido.
+Um cookie assinado, restrito ao caminho da central, com o identificador do convite e o instante do código. Não leva o e-mail, não abre nenhuma outra página e não autoriza sozinho: a cada consulta o convite é relido.
 A sessão do Django serviria à gestão inteira, e o prazo dela é o de quem trabalha ali.
 
 ## D-004 Convida quem gere a comissão
