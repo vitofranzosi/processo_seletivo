@@ -1093,7 +1093,9 @@ acaso.
   a nova Avaliação MUST poder ser registrada, e o seu Resultado MUST NOT ser consolidado como
   sucessor quando for pior que o superado protegido. Nesse caso a consolidação MUST registrar, por ato
   sobre a decisão, que a reavaliação terminou com o resultado mantido, e a pendência MUST cessar: sem
-  isso ela segurava o resultado definitivo e o encerramento do Edital para sempre. Quem recorreu MUST
+  isso ela segurava o resultado definitivo e o encerramento do Edital para sempre. A pontuação menor
+  que **melhora** a consequência, com a regra da Etapa retificada depois do resultado, MUST NOT ser
+  encerrada assim: continua recusada e pendente. Quem recorreu MUST
   ler que a reavaliação foi concluída e o resultado, mantido.
 - **FR-074**: A vedação MUST ser regra de comando e de teste, e MUST NOT ser constraint de esquema.
 

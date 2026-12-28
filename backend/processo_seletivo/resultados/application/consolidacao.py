@@ -148,6 +148,11 @@ MANTIDO = (
     "resultado mantido: a reavaliação saiu pior, e o recurso não pode agravar a situação de quem "
     "recorreu; a avaliação fica registrada e a reavaliação, concluída"
 )
+MENOR_E_MAIS_FAVORAVEL = (
+    "a reavaliação deu pontuação menor que a do resultado protegido, e mesmo assim melhoraria a "
+    "situação de quem recorreu, porque a regra da Etapa mudou; o resultado não é superado nem a "
+    "reavaliação, encerrada"
+)
 MOTIVO_DA_REAVALIACAO = (
     "Resultado corrigido em cumprimento da decisão de reavaliação no recurso {protocolo}"
 )
@@ -303,6 +308,12 @@ def _planejar(etapa, panorama, inscricoes, conteudo=None):
             #
             # **Mas a reavaliação terminou**, e isso também é consolidado: recusar aqui deixava a
             # decisão pendente para sempre, e com ela o definitivo e o encerramento do Edital.
+            #
+            # A exceção é a nota menor que melhora a consequência, com a mínima retificada no meio:
+            # dizer "saiu pior" seria falso, e o ato não se desfaz. Essa continua pendente.
+            if efeito_do_desfecho.mais_grave(cumprindo.resultado_protegido.consequencia, efeito):
+                recusas.append(Recusa(inscricao, MENOR_E_MAIS_FAVORAVEL))
+                continue
             consolidaveis.append(
                 Consolidavel(
                     inscricao,

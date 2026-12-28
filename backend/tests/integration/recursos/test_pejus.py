@@ -347,3 +347,51 @@ def test_a_segunda_reavaliacao_nao_se_encerra_com_a_avaliacao_da_primeira():
 
     assert escolhida(antiga) is None
     assert escolhida(antiga, nova) == nova
+
+
+def test_a_nota_menor_que_habilitaria_nao_encerra_a_reavaliacao(
+    gestor, api_client, manager_headers, process_payload, monkeypatch
+):
+    """A mínima baixou por Retificação depois do resultado: eliminada com 55, a nova nota é 52 e
+    habilita. "Saiu pior" seria falso, e o ato não se desfaz: a pendência continua."""
+    from processo_seletivo.recursos.application import selectors
+    from processo_seletivo.recursos.application.julgar import julgar
+    from processo_seletivo.resultados.application import consolidacao
+    from tests.fixtures.mesa import concluir_como, distribuir_para
+
+    peca = cenario_julgavel(
+        gestor, api_client, manager_headers, process_payload, seed=119, codigo="0819"
+    )
+    cenario = peca["cenario"]
+    julgar(
+        actor=julgador(),
+        recurso_id=peca["recurso"].id,
+        especie=DecisaoRecurso.Especie.REAVALIACAO_DETERMINADA,
+        motivacao="Reavalie-se a prova didática por avaliador diverso.",
+        etapa_id=cenario["etapa"],
+        assinatura_do_resultado=str(peca["superado"].id),
+        idempotency_key="reavaliar-minima",
+    )
+    outra = _outro_avaliador(cenario)
+    distribuir_para(cenario, _gestor(), [outra], [peca["inscricao"]], chave="lote-minima")
+    concluir_como(cenario, outra, peca["inscricao"], pontuacao="52.0000")
+    original = consolidacao.consequencia
+    monkeypatch.setattr(
+        consolidacao,
+        "consequencia",
+        lambda etapa, conclusao: original({**etapa, "minimumScore": "50.0000"}, conclusao),
+    )
+
+    declarado = consolidacao.consolidar(
+        actor=_gestor(),
+        processo_id=cenario["edital"].processo_id,
+        edital_id=cenario["edital"].id,
+        etapa_id=cenario["etapa"],
+        inscricao_ids=[peca["inscricao"].id],
+        idempotency_key="consolidar-minima",
+        correlation_id="minima",
+    )
+
+    assert (declarado["feitas"], declarado["recusadas"]) == (0, 1)
+    assert declarado["motivos"][0]["motivo"] == consolidacao.MENOR_E_MAIS_FAVORAVEL
+    assert selectors.reavaliacoes_pendentes(cenario["edital"])

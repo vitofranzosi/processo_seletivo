@@ -184,6 +184,7 @@ def test_a_reavaliacao_pior_termina_com_o_resultado_mantido(
     do_titular = client.get(reverse("portal:recurso", args=[peca["recurso"].id])).content.decode()
     assert "A reavaliação foi concluída em" in do_titular
     assert "o seu resultado foi mantido" in do_titular
+    assert "será reavaliada" not in do_titular
     assert "pior" not in do_titular
 
 
