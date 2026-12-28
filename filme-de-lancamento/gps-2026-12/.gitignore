@@ -1,0 +1,33 @@
+node_modules/
+
+# out/ é o que as ferramentas produzem, e não entra: refaz-se por comando.
+# A exceção é o som gerado no ElevenLabs — a narração, os efeitos e a música. Gerar de novo gasta
+# créditos e devolve outro som, e não o que foi aprovado de ouvido; por isso os originais ficam
+# aqui, e só eles: o que se corta e se monta a partir deles (as falas, a trilha montada, as
+# mixagens) continua fora.
+out/*
+
+!out/voz-eleven/
+out/voz-eleven/*
+!out/voz-eleven/blocos/
+!out/voz-eleven/blocos-take2/
+!out/voz-eleven/tempos.json
+!out/voz-eleven/tempos-v11.json
+!out/voz-eleven/retomadas/
+out/voz-eleven/retomadas/*
+!out/voz-eleven/retomadas/*.mp3
+!out/voz-eleven/retomadas/tempos.json
+
+!out/efeitos/
+out/efeitos/*
+!out/efeitos/bruto/
+!out/efeitos/geracoes.json
+!out/efeitos/medidas.json
+
+!out/musica/
+out/musica/*
+!out/musica/trilha-1.mp3
+
+*.mp4
+*.wav
+*.aiff
