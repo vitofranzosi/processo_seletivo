@@ -1,0 +1,207 @@
+{
+ "nota": "Efeitos sonoros do filme, gerados no ElevenLabs em 25/12/2026: modelo eleven_text_to_sound_v3, prompt_influence 0,6, tres variacoes de cada som. O pedido de cada som e o do ROTEIRO-DE-SOM.md (secao 6), enxuto para o modelo; a duracao pedida tem folga sobre a do roteiro, e o corte fino e feito na montagem. Fluxo no ElevenLabs: 3dc4IcU84Itp24FaUv3N. em_uso: a variacao que entra no filme, escolhida pela medida (tools/medir-efeitos.py) e nao pelo ouvido: numero de ataques, direcao das notas, duracao e, nos sons com nota, o tom. A musica nova do filme saiu em Si maior (a anterior estava em Do menor); tom (em semitons) afina o som para ela.",
+ "fluxo": "3dc4IcU84Itp24FaUv3N",
+ "sons": {
+  "E01": {
+   "nome": "caminho",
+   "duracao": 1.5,
+   "pedido": "Three soft ascending felt piano notes with a marimba layer, like climbing three steps, warm and gentle, short natural decay, dry",
+   "para": "a marca do GPS se desenha: o caminho sobe em degraus"
+  },
+  "E02": {
+   "nome": "chegada",
+   "duracao": 3.0,
+   "pedido": "One warm low bloom with a soft bell on top, a gentle arrival, round attack, two-second decay, not a hit",
+   "para": "o ponto vermelho chega: o destino"
+  },
+  "E03": {
+   "nome": "aproxima",
+   "duracao": 1.5,
+   "pedido": "Three quick soft plucked string notes converging to a single clear note, light and friendly, dry",
+   "para": "a marca do Ifes Ads se forma: linhas chegam a um ponto"
+  },
+  "E04": {
+   "nome": "toque de madeira",
+   "duracao": 0.6,
+   "pedido": "A single soft wooden tap, like a fingertip on a small wooden block, dry, warm, very short, no reverb",
+   "para": "um item que acende numa enumeração (comissão)"
+  },
+  "E05": {
+   "nome": "batida",
+   "duracao": 1.8,
+   "pedido": "A soft deep sub thump with a breath of air, like a heavy book closing gently in a quiet room, no click, short tail",
+   "para": "uma frase grande entra sozinha na tela"
+  },
+  "E06": {
+   "nome": "impedimento",
+   "duracao": 1.0,
+   "pedido": "Two muted low wooden knocks, the second slightly lower, sober and restrained, no alarm, no buzzer",
+   "para": "o GPS aponta o que impede a publicação"
+  },
+  "E07": {
+   "nome": "escrita",
+   "duracao": 6.0,
+   "pedido": "A fine continuous texture of paper and soft mechanical typesetting, steady and delicate, like a quiet printing press, close-mic",
+   "para": "um documento se escreve sozinho"
+  },
+  "E08": {
+   "nome": "selo",
+   "duracao": 1.5,
+   "pedido": "A firm wooden stamp pressed on paper followed by a small solid lock click, weighty and final, dry room, one short low resonance",
+   "para": "\"Publicado\": o ato que não se altera"
+  },
+  "E09": {
+   "nome": "fio",
+   "duracao": 1.0,
+   "pedido": "A thin airy glass tone gliding smoothly upward, like a taut thread being drawn, light, short, no whoosh",
+   "para": "o fio liga uma tela à outra"
+  },
+  "E10a": {
+   "nome": "chegou, vidro",
+   "duracao": 1.0,
+   "pedido": "A soft two-note glass chime, like a gentle phone notification, clear and friendly, quick decay",
+   "para": "algo chega a quem se candidata"
+  },
+  "E10b": {
+   "nome": "chegou, madeira",
+   "duracao": 1.0,
+   "pedido": "A soft two-note wooden chime on a small marimba, warm and dry, quick decay",
+   "para": "algo chega à comissão"
+  },
+  "E11": {
+   "nome": "clique",
+   "duracao": 0.5,
+   "pedido": "A single clean computer mouse click, close and dry, natural, no processing",
+   "para": "o cursor clica"
+  },
+  "E12a": {
+   "nome": "feito, vidro",
+   "duracao": 1.0,
+   "pedido": "A short rising two-note glass confirmation chime, small and satisfied, soft",
+   "para": "a inscrição foi enviada"
+  },
+  "E12b": {
+   "nome": "feito, madeira",
+   "duracao": 1.0,
+   "pedido": "A short rising two-note wooden marimba confirmation, small and satisfied, dry",
+   "para": "a comissão confirmou um ato"
+  },
+  "E13": {
+   "nome": "resposta",
+   "duracao": 1.2,
+   "pedido": "A single soft felt piano note with a light airy shimmer, gentle, human, not electronic",
+   "para": "o assistente responde"
+  },
+  "E14": {
+   "nome": "preenche",
+   "duracao": 2.2,
+   "pedido": "About eight light paper cards laid down one after another on a wooden table, quick even rhythm, dry, close-mic",
+   "para": "as linhas de uma tabela aparecem em sequência"
+  },
+  "E15": {
+   "nome": "calendário",
+   "duracao": 0.6,
+   "pedido": "A single small mechanical flip of a flip-clock panel, crisp and light, dry",
+   "para": "o dia muda: as inscrições abrem e fecham sozinhas"
+  },
+  "E16": {
+   "nome": "a vaga",
+   "duracao": 4.5,
+   "pedido": "Three warm ascending felt piano notes resolving into a full, soft major chord with gentle strings, a quiet moment of joy and relief, long warm decay, no cymbals, no fanfare",
+   "para": "a notícia mais esperada"
+  },
+  "E17": {
+   "nome": "assinatura",
+   "duracao": 3.0,
+   "pedido": "A soft low swell of strings rising for one second and landing on a warm sustained note, calm and assured",
+   "para": "a marca cresce e vira a assinatura"
+  }
+ },
+ "em_uso": {
+  "E01": {
+   "arquivo": "E01-3",
+   "tom": -0.2,
+   "porque": "duas notas que sobem (Sol sustenido 4 e Ré sustenido 5), que estão no tom da música"
+  },
+  "E02": {
+   "arquivo": "E02-2",
+   "tom": -0.59,
+   "porque": "a única com corpo grave; um ataque só; afinada de Mi baixo para Ré sustenido, a terça do tom"
+  },
+  "E03": {
+   "arquivo": "E03-3",
+   "porque": "no tom (Sol sustenido, com oitava e quinta), sem pico acima do teto"
+  },
+  "E04": {
+   "arquivo": "E04-1",
+   "porque": "um toque seco de 0,08 s; as outras duram meio segundo"
+  },
+  "E05": {
+   "arquivo": "E05-1",
+   "porque": "a mais grave e a de menos brilho"
+  },
+  "E06": {
+   "arquivo": "E06-1",
+   "porque": "batidas distintas, seca, some em meio segundo"
+  },
+  "E07": {
+   "arquivo": "E07-1",
+   "porque": "toques regulares de composição, sem começo marcado; a 3 é um chiado contínuo"
+  },
+  "E08": {
+   "arquivo": "E08-1",
+   "porque": "carimbo e trinco a 0,4 s um do outro, com mais peso nos graves"
+  },
+  "E09": {
+   "arquivo": "E09-3",
+   "porque": "a que sobe de modo contínuo, sem degraus"
+  },
+  "E10a": {
+   "arquivo": "E10a-3",
+   "porque": "duas notas de vidro que sobem; subida um semitom, para Sol sustenido e Ré sustenido",
+   "tom": 1.2
+  },
+  "E10b": {
+   "arquivo": "E10b-2",
+   "tom": -1,
+   "porque": "a única com duas notas nítidas; em Dó maior, descida um semitom para Si maior"
+  },
+  "E11": {
+   "arquivo": "E11-3",
+   "porque": "um clique só; as outras têm dois ataques"
+  },
+  "E12a": {
+   "arquivo": "E10a-1",
+   "tom": -5.85,
+   "porque": "nenhuma variação de E12a sobe; entra a outra subida de vidro (E10a-1), uma quinta abaixo do \"chegou\", para não se confundir com ele"
+  },
+  "E12b": {
+   "arquivo": "E12b-1",
+   "tom": -1.2,
+   "porque": "três notas de madeira que sobem; em Dó maior, descida um semitom para Si maior"
+  },
+  "E13": {
+   "arquivo": "E13-1",
+   "porque": "uma nota só; em Dó, descida um semitom para Si",
+   "tom": -1
+  },
+  "E14": {
+   "arquivo": "E14-2",
+   "porque": "oito ataques em 1,6 s, como pedido"
+  },
+  "E15": {
+   "arquivo": "E15-1",
+   "porque": "um estalo só, de 0,06 s"
+  },
+  "E16": {
+   "arquivo": "E16-1",
+   "porque": "a única em que as notas sobem e pousam num acorde sem terça; descida um semitom, para Si, Fá sustenido e Dó sustenido; cauda de 3,6 s",
+   "tom": -1
+  },
+  "E17": {
+   "arquivo": "E17-1",
+   "porque": "cresce e pousa; descida um semitom, para acabar em Si; a 3 desce",
+   "tom": -1
+  }
+ }
+}

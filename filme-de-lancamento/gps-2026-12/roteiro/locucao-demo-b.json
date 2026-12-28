@@ -1,0 +1,16 @@
+{
+ "voz": "Luciana",
+ "taxa": 160,
+ "nota": "Locução-guia (voz sintética do macOS), só para ritmo e sincronia. Não é a voz do filme.",
+ "falas": [
+  {"id": "b1", "texto": "Toda seleção é um caminho."},
+  {"id": "b2", "texto": "Para quem conduz."},
+  {"id": "b3", "texto": "E para quem busca uma vaga."},
+  {"id": "b4", "texto": "A comissão avalia com o documento ao lado, item a item."},
+  {"id": "b5", "texto": "O sistema calcula."},
+  {"id": "b6", "texto": "Quem decide é a comissão."},
+  {"id": "b7", "texto": "Agora, o mesmo caminho."},
+  {"id": "b8", "texto": "Do outro lado."},
+  {"id": "b9", "texto": "Para Helena, cada ato chega como um próximo passo."}
+ ]
+}
