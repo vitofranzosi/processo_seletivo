@@ -93,7 +93,7 @@
 <section id="inicio">
   <!-- Só a data muda aqui. A entrega nova entra na tabela de Revisões (#revisoes) e no CHANGELOG do
        mês: acrescentada a esta linha, ela já passou de 4 mil caracteres antes do título. -->
-  <p class="trilha">Atualizada em 26/12/2026 · <a href="#revisoes">Histórico das revisões</a></p>
+  <p class="trilha">Atualizada em 27/12/2026 · <a href="#revisoes">Histórico das revisões</a></p>
   <h1>GPS — Gestão de Processos Seletivos</h1>
   <p class="lead">
     O GPS é o sistema em que o Cefor/Ifes prepara, publica, conduz e conclui os seus processos
@@ -9214,7 +9214,7 @@ Depois das Etapas consolidadas:
       <header><h3>Ato de ordenação</h3><span class="selo selo-impl">Implementado</span>
         <p class="frase">A ordem de um recorte de um marco, emitida por alguém, sob uma versão do Edital, e que não se altera nunca mais.</p></header>
       <dl>
-        <dt>O que representa</dt><dd>A classificação oficial daquele recorte: cada participante considerado com a sua posição — ou sem posição, com o motivo —, a pontuação combinada, o valor usado em cada critério de desempate e qual critério o separou.</dd>
+        <dt>O que representa</dt><dd>A classificação oficial daquele recorte: cada participante considerado com a sua posição — ou sem posição, com o motivo —, a pontuação combinada, o valor usado em cada critério de desempate e o último critério que separou alguém no grupo empatado. O <a href="#explicar-a-ordem">motivo de cada posição</a> não sai dessa marca, e sim da comparação com quem está logo à frente.</dd>
         <dt>Quando nasce</dt><dd>Quando alguém clica <span class="rotulo-ui">Conferir antes de classificar</span> e depois confirma <span class="rotulo-ui">Classificar a lista</span> — ou pelo gesto <span class="rotulo-ui">Classificar as listas do marco…</span>. O botão não é oferecido, e o comando recusa, enquanto nenhuma inscrição do recorte tem resultado numa Etapa que o marco enumera (128, <a href="#ordem-sem-resultado">ver</a>). No marco de sorteio, nasce do <span class="rotulo-ui">Realizar o sorteio</span>, com origem “Constituído por sorteio”.</dd>
         <dt>Quem cria</dt><dd>Quem gere a comissão (<code>comissao:gerir</code>) ou preside <em>aquele</em> Processo. Publicar é de outra autoridade.</dd>
         <dt>Efeito</dt><dd>Passa a existir uma ordem oficial daquele recorte, que pode ser <a href="#resultados">publicada</a> e <a href="#corte">cortada</a>. Emitir não publica nada e não chama ninguém.</dd>
@@ -9278,8 +9278,8 @@ Marco ─ pontuação ─► [Emitir ordem] ──┐
       a mostra ao lado do ato vigente. <span class="rotulo-ui">Conferir antes de classificar</span> leva a
       <span class="rotulo-ui">Confira antes de classificar a lista</span>, que diz quantos recebem posição, quantos
       ficam sem, o que o ato sucede e quais decisões de recurso ele executa. A confirmação carrega uma
-      assinatura do que foi lido: se o cálculo mudou no meio, a emissão é recusada
-      (“A ordem mudou desde a sua leitura; confira o cálculo atual antes de emitir.”). A confirmação também diz quantas inscrições estão sem resultado em cada Etapa que o marco enumera (126); e, se nenhuma tem resultado, a tela não oferece o botão (128, <a href="#ordem-sem-resultado">ver</a>).
+      assinatura do que foi lido: se o cálculo mudou no meio, nada é gravado, e a página
+      <a href="#o-que-mudou-no-calculo">diz quem mudou, com que efeito e por quê</a> (229). A confirmação também diz quantas inscrições estão sem resultado em cada Etapa que o marco enumera (126); e, se nenhuma tem resultado, a tela não oferece o botão (128, <a href="#ordem-sem-resultado">ver</a>).
     </p>
     <div class="aviso aviso-nota">
       <span class="titulo">Obsolescência é comparação, não estado a manter</span>
@@ -9341,12 +9341,12 @@ Marco ─ pontuação ─► [Emitir ordem] ──┐
       recusado não ganha ato e os outros seguem, cada um na sua transação. A recusa não grava ato, posição,
       citação nem trilha de emissão. Repetir um pedido já atendido devolve o desfecho do primeiro. E a
       recusa vem <em>antes</em> da assinatura, para que quem tem o formulário antigo aberto leia “ainda não
-      há resultado”, e não “a ordem mudou desde a sua leitura”.
+      há resultado”, e não que o cálculo mudou.
     </p>
     <ul>
       <li><strong>A tela da ordem</strong> mantém a ordem calculada e a lista dos sem posição, com o motivo,
         e no lugar do formulário de emissão e do bloco de sucessão mostra
-        <span class="rotulo-ui">A ordem ainda não pode ser emitida</span> (com uma ordem do acervo,
+        <span class="rotulo-ui">A lista ainda não pode ser classificada</span> (com uma ordem do acervo,
         <span class="rotulo-ui">A ordem vigente ainda não pode ser sucedida</span>), com a frase da recusa.
         Quem gere a comissão ainda vê um link <span class="rotulo-ui">Distribuir ‹Etapa›</span> por Etapa
         enumerada; quem não gere lê a frase, sem o link e sem o pedido “peça a alguém que a emita”.</li>
@@ -9396,6 +9396,116 @@ Marco ─ pontuação ─► [Emitir ordem] ──┐
       <dt>Universo e obsolescência</dt><dd><code>classificacao/domain/universo.py</code> · <code>classificacao/application/selectors.py</code> (<code>estado_do_marco</code>)</dd>
       <dt>Reprodução de ato histórico</dt><dd><code>classificacao/application/reproducao.py</code></dd>
       <dt>Telas</dt><dd><code>ordenacao.html</code> · <code>ordenacao_confirmar.html</code> · <code>ato_ordenacao.html</code></dd>
+    </dl></div></details>
+  </section>
+
+  <!-- ============================================================ -->
+  <section id="por-que-nesta-posicao">
+    <h2>Por que cada pessoa está na posição <span class="selo selo-impl">Implementado</span></h2>
+    <p class="lead">
+      A comissão responde a três perguntas sem refazer conta: <em>por que esta pessoa está neste lugar?</em>,
+      <em>o que mudou desde que eu conferi?</em> e <em>onde está fulana, e por quê?</em>. As três respostas só
+      <strong>leem</strong>: nenhuma muda ordem, faixa, vaga ou convocação, nem acrescenta passo a quem classifica.
+    </p>
+
+    <h3 id="explicar-a-ordem">O motivo, na própria lista (228)</h3>
+    <p>
+      Na tela da ordem, a chave <span class="rotulo-ui">Mostrar por que cada pessoa está na posição</span> abre a coluna
+      <span class="rotulo-ui">Por que nesta posição</span>. Ela começa desligada, e o navegador guarda a escolha.
+    </p>
+<pre class="arte">25º  Ana    49   Mesma nota de outra pessoa; está à frente por
+                 <strong>mais meses de experiência</strong>: 76
+──── Faixa prevista: até aqui. Estar na faixa não é ter vaga. ────
+26º  Bruno  49   Mesma nota de Ana, que tem
+                 <strong>mais meses de experiência</strong>: 76, contra 62</pre>
+    <div class="rolagem">
+      <table>
+        <thead><tr><th>O que a tela mostra</th><th>O que responde</th><th>Depende da chave?</th></tr></thead>
+        <tbody>
+          <tr><td>O motivo de cada posição</td><td>A nota; ou quem está logo à frente com a mesma nota, o critério que separou as duas e os valores; ou com quem a pessoa divide a posição. Com <a href="#grupos-de-prioridade">grupos de prioridade</a>, a mudança de grupo vem antes da nota</td><td>Sim</td></tr>
+          <tr><td>O detalhe, ao abrir a linha</td><td><span class="rotulo-ui">Como a nota chegou a…</span>: cada Etapa com nota e peso, o arredondamento e a ficha de critérios. E a comparação de quem tem a mesma nota, critério a critério</td><td>Sim</td></tr>
+          <tr><td><span class="rotulo-ui">Antes de classificar, olhe</span></td><td>Quem ainda está sem resultado numa Etapa, o último lugar decidido no desempate e o empate que atravessa o fim da faixa. Só aparece quando há o que olhar, e não impede nada</td><td>Não</td></tr>
+          <tr><td><span class="rotulo-ui">Como esta ordem se forma</span></td><td>Quem entra na lista, como a nota se forma, como se desempata e até onde vai a faixa, com as frases do Edital</td><td>Não</td></tr>
+          <tr><td>A marca da faixa</td><td>Até onde a faixa iria, pela regra publicada. Depois do <a href="#corte">corte</a>, até onde ele a definiu</td><td>Não</td></tr>
+          <tr><td><span class="rotulo-ui">Quem não chegou a esta classificação</span></td><td>As pessoas da lista que ficaram pelo caminho, agrupadas pelo motivo</td><td>Não</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="aviso aviso-confunda"><span class="titulo">Não confunda</span>
+      <p><strong>Faixa prevista não é faixa definida, e nenhuma das duas é vaga.</strong> A prevista é uma leitura de agora, que nada
+        grava. Quem define a faixa é o <a href="#corte">corte</a>; quem ocupa a vaga sai da <a href="#ocupacao">apuração</a>; quem é
+        chamado, da <a href="#convocacao">convocação</a>.</p>
+    </div>
+    <ul>
+      <li><strong>Na conferência</strong>, a tela nomeia quem falta avaliar e o <span class="rotulo-ui">Último na faixa prevista</span>. No
+        gesto <span class="rotulo-ui">Classificar as listas do marco…</span>, os mesmos alertas vêm por lista, com quantas pessoas
+        diferentes estariam em alguma faixa.</li>
+      <li><strong>No ato emitido</strong>, o motivo está sempre à vista, e sai da versão do Edital e dos resultados que o ato citou, mesmo
+        que ele já tenha sido sucedido. O sucessor diz <span class="rotulo-ui">O que mudou em relação à classificação anterior</span>. Os
+        motivos de quem não chegou vêm dos registros até a data do ato, que só guarda quem considerou.</li>
+      <li><strong>No sorteio</strong>, o ato diz que a ordem veio dele, sem nota nem desempate.</li>
+      <li><strong>Se a explicação não bater com a ordem</strong>, a página mostra a ordem sem os motivos e avisa. Ela nunca explica com um
+        motivo que não confirmou.</li>
+    </ul>
+
+    <h3 id="o-que-mudou-no-calculo">O que mudou enquanto você conferia (229)</h3>
+    <p>
+      O GPS já recusava classificar quando o cálculo mudava entre a leitura e o clique. Agora ele diz quem mudou. A tabela traz
+      <span class="rotulo-ui">Quem</span>, <span class="rotulo-ui">Quando você leu</span>, <span class="rotulo-ui">Agora</span> e
+      <span class="rotulo-ui">Por quê</span>, só com quem entrou, saiu, mudou de nota ou trocou de lado na faixa. Quem só mudou de
+      posição é contado numa frase.
+    </p>
+<pre class="arte">Quem   Quando você leu  Agora                        Por quê
+Dora   Sem posição      25º, com 49; entra na faixa  Resultado da Etapa
+Elias  25º, com 49      26º, com 49; sai da faixa    Dora passou à frente</pre>
+    <div class="rolagem">
+      <table>
+        <thead><tr><th>Quando o cálculo muda</th><th>O que acontece</th></tr></thead>
+        <tbody>
+          <tr><td>Entre a lista e a conferência</td><td>A conferência abre com <span class="rotulo-ui">O cálculo mudou desde que você abriu a ordem</span> e a tabela</td></tr>
+          <tr><td>Entre a conferência e o clique</td><td><span class="rotulo-ui">Nada foi gravado: o cálculo mudou depois da sua conferência</span>. A pessoa fica na conferência, já com o cálculo de agora, e confirma ali mesmo</td></tr>
+          <tr><td>No gesto de todas as listas</td><td>A lista recusada diz numa frase quem mudou; as outras são classificadas</td></tr>
+          <tr><td>Depois do ato emitido</td><td>O <a href="#ato">ato obsoleto</a> mostra a mesma tabela em relação a ele, com a coluna <span class="rotulo-ui">No ato vigente</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="miudo">
+      Quem decide a recusa continua sendo a assinatura do cálculo. A tabela sai de um retrato da leitura, assinado pelo servidor, que o
+      formulário leva. Sem ele, ou com ele adulterado, a página diz só que o cálculo mudou.
+    </p>
+
+    <h3 id="percurso-da-pessoa">Uma pessoa, do começo ao fim (230)</h3>
+    <p>
+      O nome na lista, no ato, no corte ou entre quem não chegou leva ao percurso daquela inscrição. No alto,
+      <span class="rotulo-ui">Onde está agora</span> responde numa frase. Abaixo, <span class="rotulo-ui">O percurso</span> traz cada
+      Etapa, classificação, faixa, vaga e convocação, com o motivo e o link de cada lista.
+    </p>
+    <div class="rolagem">
+      <table>
+        <thead><tr><th>A pergunta</th><th>O que a página responde</th></tr></thead>
+        <tbody>
+          <tr><td>Por que ela não está na lista?</td><td><em>“Eliminação na Etapa Títulos.”</em>, com a nota e a mínima no passo da Etapa</td></tr>
+          <tr><td>Ela passou para a Etapa seguinte?</td><td>Dentro ou fora da faixa que leva à Etapa, ou <em>à espera</em> dela, quando ainda não foi definida</td></tr>
+          <tr><td>Ela é cotista: por qual lista segue?</td><td><em>“Fora da faixa da ampla, segue pela lista PPI.”</em> Quem já ocupa vaga pela ampla não conta nas vagas da reserva</td></tr>
+          <tr><td>Ela já foi chamada?</td><td>Cada convocação, a lista dela, o prazo e o que aconteceu</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      Abre para quem já abre a classificação: quem preside ou gere a comissão, e o Auditor. Não mostra CPF, data de nascimento, contato nem
+      documento. É página de consulta, e não peça da instrução de um <a href="#recursos">recurso</a>.
+    </p>
+
+    <div class="aviso aviso-lacuna"><span class="titulo">O que ainda falta confirmar</span>
+      <p>Ninguém da comissão usou estas telas ainda. Falta ver se alguém, sem ajuda, explica três posições de uma lista com empate na última
+        vaga e responde pelos três casos do percurso (SC-6604 e SC-6801).</p>
+    </div>
+
+    <details class="evidencia"><summary>Onde isso mora no código</summary><div class="evidencia-corpo"><dl>
+      <dt>O motivo e a conta (228)</dt><dd><code>classificacao/domain/explicacao.py</code> · <code>classificacao/application/explicacao.py</code> · <code>interface/porque_da_ordem.py</code> · <code>explicacao-da-ordem.js</code></dd>
+      <dt>O que mudou (229)</dt><dd><code>classificacao/domain/mudanca.py</code> · <code>interface/mudanca_do_calculo.py</code></dd>
+      <dt>O percurso (230)</dt><dd><code>interface/percurso.py</code> · <code>percurso.html</code></dd>
+      <dt>Specs</dt><dd><code>specs/228-classificacao-que-se-explica/</code> · <code>specs/229-o-que-mudou-no-calculo/</code> · <code>specs/230-uma-pessoa-do-comeco-ao-fim/</code></dd>
     </dl></div></details>
   </section>
 
@@ -9655,7 +9765,7 @@ Empate na posição 32 (fronteira do alvo) não interessa ao corte:
       <span class="rotulo-ui">Alvo declarado</span>, <span class="rotulo-ui">Alvo apurado</span>,
       <span class="rotulo-ui">Suplentes</span>, <span class="rotulo-ui">Progridem</span>,
       <span class="rotulo-ui">Ficam fora</span>, <span class="rotulo-ui">Última posição alcançada</span> e a
-      tabela Posição / Inscrição / Consequência / Causa. O clique em <span class="rotulo-ui">Conferir antes de definir</span> abre a página <em>“Confira antes de definir até onde se chama”</em> (152), onde está <span class="rotulo-ui">Definir até onde se chama</span> (no GPS: emitir o corte) com o aviso
+      tabela Posição / Inscrição / Consequência / Causa. Quem ficou fora e está na faixa de outra lista do mesmo marco tem isso dito ao lado: <em>Fora da faixa; segue pela lista PPI</em> (230). O clique em <span class="rotulo-ui">Conferir antes de definir</span> abre a página <em>“Confira antes de definir até onde se chama”</em> (152), onde está <span class="rotulo-ui">Definir até onde se chama</span> (no GPS: emitir o corte) com o aviso
           <em>“Emitir é irreversível.”</em> Quem emite é quem gere a comissão ou preside.
     </p>
     <ul>
@@ -10266,7 +10376,7 @@ FILA        = chamáveis
       <li><span class="passo">1 · Escolher</span><span class="titulo">Conduzir o marco inteiro</span>
         <p><span class="rotulo-ui">Classificar as listas do marco…</span>, <span class="rotulo-ui">Definir até onde se chama no marco…</span>, <span class="rotulo-ui">Definir quem ocupa cada vaga no marco…</span> ou <span class="rotulo-ui">Publicar o resultado do marco…</span> — este com <span class="rotulo-ui">Natureza do resultado</span> e <span class="rotulo-ui">Autoridade signatária</span>, “a mesma para todas as publicações deste gesto”.</p></li>
       <li><span class="passo">2 · Conferir</span><span class="titulo">Confira antes de confirmar — nada é gravado</span>
-        <p>Três grupos: <span class="rotulo-ui">Serão praticados (N)</span>, <span class="rotulo-ui">Ficam de fora (N)</span> e <span class="rotulo-ui">Impedidos (N)</span>, cada recorte com a razão. Desde a 209, a definitiva não pede declaração de encerramento do prazo de recurso: o campo saiu.</p></li>
+        <p>Três grupos: <span class="rotulo-ui">Serão praticados (N)</span>, <span class="rotulo-ui">Ficam de fora (N)</span> e <span class="rotulo-ui">Impedidos (N)</span>, cada recorte com a razão. Ao classificar, vêm também os <a href="#explicar-a-ordem">alertas de cada lista</a> (228). Desde a 209, a definitiva não pede declaração de encerramento do prazo de recurso: o campo saiu.</p></li>
       <li><span class="passo">3 · Confirmar</span><span class="titulo">O botão diz o que faz</span>
         <p><span class="rotulo-ui">Classificar 3 listas</span>, <span class="rotulo-ui">Definir até onde se chama em 3 listas</span>, <span class="rotulo-ui">Definir quem ocupa cada vaga em 3 listas</span>, <span class="rotulo-ui">Publicar 3 resultados</span>.</p></li>
       <li><span class="passo">4 · Desfecho</span><span class="titulo">A contagem primeiro, os recusados antes</span>
@@ -10277,7 +10387,7 @@ FILA        = chamáveis
       <ul>
         <li><strong>O mesmo ato de sempre.</strong> Cada recorte passa pelo mesmo comando da tela do recorte: mesmas validações, mesma autoria (quem confirmou), mesmo documento. Os atos de um gesto levam uma identificação comum na trilha de auditoria.</li>
         <li><strong>Só o primeiro ato.</strong> Recorte que já tem ato — obsoleto ou não — fica de fora: <em>“Suceder uma ordem exige motivo e se faz na tela do recorte, um de cada vez.”</em></li>
-        <li><strong>Falha não apaga acerto.</strong> Um recorte recusado na confirmação (porque mudou desde a conferência) não desfaz os outros. Repetir o envio não pratica nada duas vezes.</li>
+        <li><strong>Falha não apaga acerto.</strong> Um recorte recusado na confirmação (porque mudou desde a conferência) não desfaz os outros, e o desfecho <a href="#o-que-mudou-no-calculo">diz quem mudou</a> (229). Repetir o envio não pratica nada duas vezes.</li>
         <li><strong>Cada um vê o que pratica.</strong> Ordenar, cortar e apurar são de quem gere a comissão ou preside; publicar é de quem tem a permissão de publicar resultado. A tela diz a quem pedir o resto.</li>
       </ul>
     </div>
@@ -16772,6 +16882,9 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
 <tr data-marca="impl"><td><a href="#marco">Soma ou média ponderada, normalização, arredondamento</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td></td></tr>
 <tr data-marca="impl"><td><a href="#ato">Ordem emitida por recorte (ampla e cada cota)</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td></td></tr>
 <tr data-marca="impl"><td><a href="#ato">Obsolescência e ordem sucessora</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td></td></tr>
+<tr data-marca="impl"><td><a href="#explicar-a-ordem">Motivo de cada posição, na lista e no ato</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Com a nota, o desempate e a faixa prevista (228). O uso pela comissão ainda não foi observado.</td></tr>
+<tr data-marca="impl"><td><a href="#o-que-mudou-no-calculo">Quem mudou, e por quê, quando o cálculo muda no meio da conferência</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Uma lista, todas as listas e o ato obsoleto (229).</td></tr>
+<tr data-marca="impl"><td><a href="#percurso-da-pessoa">O percurso de uma pessoa numa página</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Só consulta, sem CPF nem data de nascimento (230).</td></tr>
 <tr data-marca="impl"><td><a href="#operar-por-marco">Operar o marco inteiro num gesto</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Só o primeiro ato de cada recorte.</td></tr>
 <tr data-marca="impl"><td><a href="#operar-por-marco">Tabela do conjunto na etapa Classificação</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td></td></tr>
 <tr data-marca="impl"><td><a href="#ocupacao">Apuração de ocupação por recorte</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td></td></tr>
@@ -16902,6 +17015,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
     <details class="pergunta"><summary>O que é uma Etapa?</summary><div><p>Um trabalho de análise de cada inscrição, declarado no Edital e válido para todos os Perfis: conclui com pontuação ou com decisão, e produz um Resultado (habilitada ou eliminada). A Etapa não abre nem fecha: a inscrição é que tem uma situação em cada Etapa. <a href="#etapas">Mais</a></p></div></details>
     <details class="pergunta"><summary>O que é um Marco Classificatório?</summary><div><p>A regra, no Perfil, de como uma ordem se forma — pela pontuação combinada de Etapas ou por sorteio — e do que vem com ela: desempates, prazo de recurso, corte. Não avalia ninguém e não calcula sozinho: a ordem nasce quando alguém a emite, uma por lista. <a href="#classificacao">Mais</a></p></div></details>
     <details class="pergunta"><summary>O que é um Ato?</summary><div><p>Um registro de decisão com autor, instante e a norma citada, que nunca muda: publicação, Resultado, ordem, corte, apuração, convocação, desfecho. Corrige-se por sucessor. O “Ato de ordenação” é, especificamente, a ordem emitida de um recorte. <a href="#ato">Mais</a></p></div></details>
+    <details class="pergunta"><summary>Por que esta pessoa está nesta posição?</summary><div><p>Na lista, ligue “Mostrar por que cada pessoa está na posição”: cada linha diz a nota ou o critério que a separou de quem está à frente. Para quem não aparece, clique no nome em “Quem não chegou a esta classificação”: a página da pessoa diz onde ela parou e por quê. <a href="#por-que-nesta-posicao">Mais</a></p></div></details>
     <details class="pergunta"><summary>Qual a diferença entre classificação e convocação?</summary><div><p>Classificação diz a ordem de todos numa lista. Convocação chama uma pessoa da fila para uma vaga que falta, com prazo — e só vem depois do corte e da apuração de vagas. <a href="#nc-cadeia">Mais</a></p></div></details>
     <details class="pergunta"><summary>O que é cadastro de reserva?</summary><div><p>O que o Edital declara oferecer além das vagas imediatas (não há, limitado, ilimitado). Desde a 162, o número do limitado é o que o corte do marco que convoca alcança além das vagas — os <em>suplentes</em> —, e a Revisão recusa a espécie incoerente com a continuação do corte. <a href="#cadastro-de-reserva">Mais</a></p></div></details>
     <details class="pergunta"><summary>Como funciona a reserva de vagas (cotas)?</summary><div><p>Cada cota é uma Modalidade do Perfil, com percentual e fundamento. O quadro de vagas diz quantas vagas cada lista tem — números digitados, que o percentual sugere. A ampla concorrência inclui todos, inclusive os cotistas; cada lista tem ordem e vagas próprias; quem já ocupa pela ampla sai da conta da cota; e, se declarado, o que sobrar da cota reverte para a ampla. <a href="#reservas">Mais</a></p></div></details>
@@ -18295,6 +18409,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
         <tr><td>Conferir — ordenar, cortar, apurar ou publicar todos os recortes <span class="selo selo-impl">nova</span></td><td><code>…/conducao/&lt;operação&gt;</code></td><td>idem; publicar exige o Publicador</td></tr>
         <tr><td>Classificação · Conferir emissão · Ato de classificação</td><td><code>…</code> · <code>…/emitir</code> · <code>…/atos/&lt;ato&gt;</code></td><td>emite quem gere a comissão ou a preside; Auditor lê</td></tr>
         <tr><td>Corte — progressão para a Etapa seguinte · emitir · continuar</td><td><code>…/corte</code> · <code>…/corte/emitir</code> · <code>…/corte/continuar</code></td><td>idem</td></tr>
+        <tr><td>O percurso de uma pessoa <span class="selo selo-impl">nova</span></td><td><code>/gestao/editais/&lt;id&gt;/percursos/&lt;inscrição&gt;</code></td><td>quem gere a comissão ou a preside; Auditor</td></tr>
         <tr><td>Corte histórico</td><td><code>/gestao/editais/&lt;id&gt;/cortes/&lt;corte&gt;</code></td><td>idem</td></tr>
         <tr><td>Ocupação de vagas · apurar · faixa seguinte · histórico · acrescentar e desfazer vaga <span class="selo selo-impl">nova</span></td><td><code>…/ocupacao</code> e sub-rotas</td><td>idem</td></tr>
         <tr><td>Sequência de convocação · acrescentar vagas ao Perfil · desfazer o acréscimo do Perfil · dar a história por registrada · registrar chamada feita fora do sistema (184) <span class="selo selo-impl">nova</span></td><td><code>…/ocupacao/sequencia</code> · <code>…/acrescimo-no-perfil</code> · <code>…/desfazer-lote</code> · <code>…/historia</code> · <code>…/chamada-externa</code></td><td>idem</td></tr>
@@ -18780,6 +18895,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
       <table>
         <thead><tr><th>Data</th><th>Base</th><th>O que mudou</th></tr></thead>
         <tbody>
+          <tr><td>27/12/2026</td><td><code>main</code> em <code>9fe657e4</code>: a classificação que se explica (228 a 230, #749 a #751)</td><td><a href="#por-que-nesta-posicao">Por que cada pessoa está na posição</a>, seção nova: o motivo na lista e no ato, o que mudou durante a conferência e o percurso de uma pessoa. Corrigidos a recusa da emissão, o corte, o gesto do marco e o nome de um aviso. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
           <tr><td>26/12/2026</td><td>As decisões da força-tarefa (227, #741)</td><td><a href="#aviso-da-data-da-extracao">O aviso da data da extração</a>; a presidência suspensa; <a href="#aviso-a-quem-avalia">o aviso a quem ficou sem entrevista</a>; o corte que espera resolver o empate; e a versão nova dos três <a href="#modelos-do-gps">modelos por sorteio</a>. As Novidades ganharam quatro notas. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
           <tr><td>26/12/2026</td><td>A força-tarefa de pendências (225, 112, 212 e 213, #740)</td><td><a href="#cronograma-pdf-ordem-previa">Ordenar o Cronograma e a prévia</a>; <a href="#retificacao-lacunas">achar o campo, voltar a ele e saber da recusa antes</a> na Retificação, que também <a href="#retificar-a-sequencia">corrige a sequência de convocação</a>; <a href="#conferencia-nos-atos-irreversiveis">a ciência do prazo no indeferimento</a>; <a href="#aviso-a-quem-avalia">avisar quem avalia</a> e <a href="#aviso-do-desfecho">avisar que há resultado</a>, este desligado em produção; <a href="#leitura-do-nao-publicado">quem lê o que não foi publicado</a> (112); <a href="#revisao-do-nao-atendimento">tornar sem efeito um não atendimento</a> (212); <a href="#lembrete-da-convocacao">o lembrete do prazo e o comprovante de recebimento</a> (213); os avisos novos da Revisão, o que o portal passou a dizer e o diagnóstico diário. Saíram das lacunas as pendências resolvidas. E <a href="#espera-pela-verificacao">a verificação da reserva exigida desde o começo</a>. As Novidades ganharam 13 notas. A Maturidade não foi recontada. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
           <tr><td>25/12/2026</td><td><code>main</code> em <code>cdc7b181</code>: a marca do GPS (#736) e o diagnóstico do ambiente (222 e 224, #737)</td><td><a href="#diagnostico-do-ambiente">O diagnóstico do ambiente</a> e <a href="#marca-do-gps">a marca do GPS</a>, seções novas; a permissão, a rota, a mensagem de teste e o endereço do monitor nas tabelas; e o que estava escrito sobre o símbolo provisório e as unidades do systemd, corrigido. As Novidades ganharam duas notas. A Maturidade não foi recontada. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>

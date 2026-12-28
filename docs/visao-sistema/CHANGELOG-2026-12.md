@@ -1165,3 +1165,14 @@ Descrita sobre o #741. As Novidades ganharam quatro notas.
 - **Corte:** o rótulo "O corte espera resolver o empate"; saiu a lacuna de texto do anterior.
 - **Modelos do GPS:** a versão nova dos três por sorteio, sem o dia da semana.
 - As telas não foram abertas nesta atualização: foram vistas na verificação da 227.
+
+# Atualização de 27/12/2026 da Visão do Sistema: a classificação que se explica (228 a 230, #749 a #751)
+
+Descrita sobre a `main` em `9fe657e4`. Nenhum dos três PRs tem migration, permissão ou etapa nova.
+
+- **Seção nova, `#por-que-nesta-posicao`**, entre a ficha do ato e o desempate, com três partes: o motivo na lista e no ato (`#explicar-a-ordem`), o que mudou durante a conferência (`#o-que-mudou-no-calculo`) e o percurso de uma pessoa (`#percurso-da-pessoa`).
+- **Tabelas:** três capacidades no catálogo, a rota do percurso e uma pergunta nas frequentes.
+- **Corrigidos** os trechos que ficaram falsos: a recusa quando o cálculo muda, que citava uma frase que a tela não mostra mais; a marca do critério gravada no ato, que é a do grupo e não a da pessoa; quem fica fora da faixa e segue por outra lista; os alertas e o desfecho do gesto do marco; e o nome do aviso da lista que ainda não pode ser classificada.
+- **As três notas das Novidades** ganharam o "Saiba mais".
+- **Pendente:** ninguém da comissão usou as telas (SC-6604 e SC-6801). Os números da Maturidade não foram recontados.
+- Rótulos e frases foram conferidos no código da `main`.

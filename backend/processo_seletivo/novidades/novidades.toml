@@ -29,6 +29,7 @@ No Edital 12/2026, a Ana e o Bruno têm 49 pontos. Na linha do Bruno, você lê 
 meses, contra 62. No alto da página, o aviso de que a avaliação do Caio ainda não saiu.
 """
 onde = "Na página de classificação da lista, a chave “Mostrar por que cada pessoa está na posição”."
+documentacao = "explicar-a-ordem"
 prs = [749]
 specs = ["228"]
 
@@ -47,6 +48,7 @@ Perguntam pela Fátima, que concorre por cota. Você clica no nome dela e lê: e
 concorrência, e por isso não conta nas vagas da reserva.
 """
 onde = "Na página de classificação da lista, clique no nome da pessoa."
+documentacao = "percurso-da-pessoa"
 prs = [751]
 specs = ["230"]
 
@@ -64,6 +66,7 @@ exemplo = """
 Você vai classificar 62 pessoas, e a nota da Dora acaba de sair. O GPS mostra que ela entrou em 25º lugar, e que
 o Elias caiu para 26º porque ela passou à frente.
 """
+documentacao = "o-que-mudou-no-calculo"
 prs = [750]
 specs = ["229"]
 
