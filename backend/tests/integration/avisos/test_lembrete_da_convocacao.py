@@ -51,10 +51,13 @@ BRASILIA = ZoneInfo("America/Sao_Paulo")
 OS_QUATRO = (d.CERTIDAO, d.HISTORICO, d.CERTIFICADO_DO_MEDIO, d.RESIDENCIA)
 
 
+# Lido uma vez: na suíte que atravessa a meia-noite, `HORA` ficava num dia e `dia()`, no outro.
+HOJE = timezone.localtime(timezone.now(), BRASILIA).date()
+
+
 def dia(dias, hora=17, minuto=0):
-    """`dias` a partir de hoje, no calendário de Brasília."""
-    hoje = timezone.localtime(timezone.now(), BRASILIA).date()
-    return datetime.combine(hoje + timedelta(days=dias), time(hora, minuto), tzinfo=BRASILIA)
+    """`dias` a partir de `HOJE`, no calendário de Brasília."""
+    return datetime.combine(HOJE + timedelta(days=dias), time(hora, minuto), tzinfo=BRASILIA)
 
 
 VENCIMENTO = dia(6)
@@ -590,9 +593,8 @@ def test_no_dia_em_que_a_convocacao_chega_ninguem_e_lembrado(fx, correio, quando
     A de três dias, comunicada à tarde, tem lembrete: com 24 horas corridas ela não tinha.
     """
     cenario = j.certame(fx, prefixo="lembrete-perto", documentos=d.documentos_do_aluno())
-    fim = dia(6, 23, 59)  # antes de adiantar o relógio, que é de onde `dia` conta
     with em(quando):
-        j.convocar(cenario, fx.gestor, letra="p213", vencimento_em=None, vencimento=fim)
+        j.convocar(cenario, fx.gestor, letra="p213", vencimento_em=None, vencimento=dia(6, 23, 59))
     assert rodar().lembretes == sai
 
 
