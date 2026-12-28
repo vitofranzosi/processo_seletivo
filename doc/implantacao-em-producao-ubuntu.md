@@ -1881,6 +1881,14 @@ server {
         include snippets/processoseletivo-proxy.conf;
     }
     # Gestão: a Retificação envia vários anexos de até 5 MiB num POST só (interface/views.py, _artefatos_enviados).
+    # A central de captação: o link da TV traz a chave no endereço (234), e o log de erros grava o pedido
+    # inteiro, com ela, a cada GPS fora do ar ou limite atingido. `crit` cala esses dois só nesta página; o
+    # status e a hora continuam no log de acesso, que não traz a consulta do endereço.
+    location = /gestao/central-de-captacao/ {
+        error_log /var/log/nginx/processoseletivo.error.log crit;
+        limit_req zone=ps_paginas burst=100 nodelay;
+        include snippets/processoseletivo-proxy.conf;
+    }
     location ^~ /gestao/ {
         client_max_body_size 60m;
         limit_req zone=ps_paginas burst=100 nodelay;

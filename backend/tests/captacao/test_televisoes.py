@@ -6,15 +6,20 @@ from datetime import timedelta
 
 import pytest
 from django.contrib.sessions.models import Session
+from django.core import mail
 from django.db import connection
 from django.test import Client
 from django.urls import reverse
+from django.utils import timezone
 
 from processo_seletivo.auditoria.models import RegistroAuditoria
 from processo_seletivo.captacao import acesso, televisoes
 from processo_seletivo.captacao.models import Televisao
+from processo_seletivo.comissoes.models import Funcao
 from processo_seletivo.interface.identidade import PAPEIS
+from tests.conftest import ator_institucional
 from tests.fixtures.captacao import criar_tv, entrar_como_televisao, oferta, publicar
+from tests.fixtures.comissao import constituir
 from tests.interface.conftest import identificar
 
 pytestmark = [pytest.mark.django_db, pytest.mark.integration]
@@ -312,6 +317,43 @@ def test_o_segundo_clique_em_gerar_outro_nao_mata_o_link_ja_copiado(gestor):
     assert gestor.get(_rota("gerar-outro", tv))["Location"] == TVS
 
 
+def test_a_consulta_com_o_link_antigo_nao_conta_para_o_novo(gestor):
+    """FR-13606: a TV consultava no instante da troca."""
+    lida_antes = criar_tv()
+    _link(_gerar_outro(gestor, lida_antes))
+
+    televisoes.registrar_consulta(lida_antes, timezone.now())
+
+    assert Televisao.objects.get().consultou_em is None
+
+
+def test_o_navegador_que_abriu_uma_tv_mostra_a_pessoa_os_editais_dela(gestor, editais):
+    """EC-8: por convite e pela presidência, e a TV continua para quem não é ninguém ali."""
+    link = _link(_criar(gestor, edital=[str(editais["58"].pk)]))
+    navegador = _ligar(link)
+    assert _numeros(navegador) == ["58"]
+
+    acompanhar = reverse("interface:central-de-captacao-quem-acompanha", args=[editais["28"].pk])
+    gestor.post(acompanhar, {"nome": "Coordenação", "email": "coordenacao@exemplo.br"})
+    convite = re.search(r"https?://[^/\s]+(/\S*convite/\S+)", mail.outbox[-1].body)[1]
+    pedido = navegador.post(convite)
+    codigo = re.search(r"\b\d{6}\b", mail.outbox[-1].body)[0]
+    navegador.post(pedido["Location"], {"codigo": codigo})
+
+    assert _numeros(navegador) == ["28"]
+    assert "Acesso pessoal de Coordenação" in navegador.get(CENTRAL).content.decode()
+    navegador.post(reverse("interface:central-de-captacao-sair"))
+    assert _numeros(navegador) == ["58"], "quem saiu foi a pessoa, e não a TV"
+
+    constituir(
+        ator_institucional("gestora", "comissao:gerir"),
+        editais["28"].processo,
+        [("paula", Funcao.PRESIDENTE)],
+    )
+    identificar(navegador, "paula", ["elaborador"])
+    assert _numeros(navegador) == ["28"]
+
+
 # --- A última consulta ----------------------------------------------------------------------------
 
 
@@ -360,6 +402,14 @@ def test_a_tela_diz_que_tv_e_um_aparelho_e_onde_ela_pode_ficar(gestor):
     assert "TV é um aparelho na parede da sala, e não uma pessoa" in corpo
     assert "Só em lugar de acesso restrito à equipe" in corpo
     assert "sem login" in _criar(gestor).content.decode()
+
+
+def test_a_instrucao_nao_manda_favoritar_depois_de_abrir(gestor):
+    """FR-13611: aberta a página, a chave já saiu do endereço."""
+    corpo = _criar(gestor).content.decode()
+
+    assert "este endereço inteiro como página inicial" in corpo
+    assert "Não favorite a página depois de aberta" in corpo
 
 
 def test_o_edital_escolhido_que_encerrou_sai_da_tela_sem_virar_nao_encontrado(gestor, editais):

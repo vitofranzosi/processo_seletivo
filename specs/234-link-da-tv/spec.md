@@ -70,6 +70,7 @@ Ninguém guardou o endereço, ou ele foi parar num grupo de mensagens. A gestora
 - **EC-5** Quem criou o link perde o papel: a TV continua, porque o link é da unidade, e outro Gestor o retira.
 - **EC-6** O botão de copiar não funciona naquele navegador: o endereço está escrito na tela, e se copia à mão. Ele é curto e sem letras que se confundem, porque às vezes é digitado no
   controle remoto.
+- **EC-8** Um navegador que já abriu um link de TV é usado por quem tem convite (`233`) ou preside a comissão: a pessoa vê os Editais dela, e não o que a TV mostra.
 - **EC-7** Dois cliques em *"Gerar outro link"*, ou a página recarregada depois dele: não se gera um terceiro em silêncio, o que mataria o link já copiado.
 
 ## Requirements
@@ -87,7 +88,7 @@ Ninguém guardou o endereço, ou ele foi parar num grupo de mensagens. A gestora
 - **FR-13604**: Quem cria MUST poder escolher os Editais, entre os publicados da unidade com inscrições abertas, suspensas ou por abrir, e o rodízio. Sem escolha, MUST valer todos,
   inclusive os que abrirem depois.
 - **FR-13605**: O endereço completo MUST aparecer uma vez só, na resposta à criação. O GPS MUST guardar só o resumo da chave, e a chave MUST NOT ir à trilha, ao log, à sessão nem a
-  mensagem de erro.
+  mensagem de erro. O log de erros do nginx, que grava o pedido inteiro, MUST NOT registrar os da página da central.
 - **FR-13606**: MUST ser possível gerar outro link para a mesma TV. O anterior MUST deixar de valer na consulta seguinte, e o nome e as escolhas MUST ficar.
 
 ### C. Na TV

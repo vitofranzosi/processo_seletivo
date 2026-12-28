@@ -79,27 +79,31 @@ def entra_pela_permissao(request):
 
 
 def da_requisicao(request, agora):
-    """O `Visitante`, ou `None` a quem nada alcança."""
+    """O `Visitante`, ou `None` a quem nada alcança.
+
+    **A pessoa antes do aparelho** (234, EC-8). O navegador que abriu um link de TV guarda o cookie
+    dela por um ano, e quem depois entra ali por convite ou pela presidência não pode ficar preso ao
+    que aquela TV mostra.
+    """
     ator = identidade.ator_da_sessao(request)
     unidade = ator.institution_scope if entra_pela_permissao(request) else ""
-    if not unidade and (televisao := _televisao(request)) is not None:
-        escolhidos = frozenset(televisao.editais.values_list("pk", flat=True))
-        return Visitante(
-            unidade="" if escolhidos else televisao.unidade,
-            editais=escolhidos,
-            televisao=televisao,
-        )
     confirmacao = confirmacao_guardada(request)
     do_convite = confirmacao.editais(agora) if confirmacao else frozenset()
     editais = do_convite | convites.editais_que_preside(ator, agora)
-    if not (unidade or editais):
+    if unidade or editais:
+        return Visitante(
+            unidade=unidade,
+            editais=editais,
+            da_gestao=ator is not None,
+            cria_link_de_tv=ator is not None and ator.can(televisoes.PERMISSAO),
+            convidado=confirmacao.convite.nome if do_convite else "",
+        )
+    televisao = _televisao(request)
+    if televisao is None:
         return None
+    escolhidos = frozenset(televisao.editais.values_list("pk", flat=True))
     return Visitante(
-        unidade=unidade,
-        editais=editais,
-        da_gestao=ator is not None,
-        cria_link_de_tv=ator is not None and ator.can(televisoes.PERMISSAO),
-        convidado=confirmacao.convite.nome if do_convite else "",
+        unidade="" if escolhidos else televisao.unidade, editais=escolhidos, televisao=televisao
     )
 
 

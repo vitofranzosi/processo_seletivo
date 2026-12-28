@@ -192,4 +192,6 @@ def retirar(*, ator, televisao_id, agora, correlation_id=""):
 def registrar_consulta(televisao, agora):
     ultima = televisao.consultou_em
     if ultima is None or agora - ultima >= INTERVALO_DO_REGISTRO:
-        em_vigor().filter(pk=televisao.pk).update(consultou_em=agora)
+        # Pelo resumo, e não só pela TV: a consulta que estava em curso com o link antigo não pode
+        # dizer que o novo, gerado no meio dela, já foi aberto.
+        em_vigor().filter(pk=televisao.pk, resumo=televisao.resumo).update(consultou_em=agora)
