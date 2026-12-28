@@ -123,7 +123,17 @@ para os titulares.
       <details class="ler-mais"{% if texto_mudou %} open{% endif %}><summary>Ler a mensagem{% if conferencia.mensagens|length > 1 %} para {{ mensagem.pessoas|join:", " }}{% endif %}</summary>
         <div><p><strong>Assunto:</strong> {{ mensagem.assunto }}</p>
         <pre class="texto-do-aviso">{{ mensagem.corpo }}</pre>
-        <p>No lugar indicado, cada pessoa recebe o link da própria convocação.</p></div>
+        <p>No lugar indicado, cada pessoa recebe o link da própria convocação.</p>
+        {% include "interface/_ver_o_email.html" with qual=forloop.counter0 %}</div>
+      </details>
+      {% endfor %}
+      {% comment %} O e-mail da convocação publicada no GPS, que nasce na confirmação (231, FR-13320). {% endcomment %}
+      {% for carta in conferencia.cartas %}
+      <details class="ler-mais so-no-gps"{% if texto_mudou %} open{% endif %}><summary>Ler o e-mail{% if conferencia.cartas|length > 1 %} para {{ carta.pessoas|join:", " }}{% endif %}</summary>
+        <div><p><strong>Assunto:</strong> {{ carta.assunto }}</p>
+        <pre class="texto-do-aviso">{{ carta.corpo }}</pre>
+        <p>Cada pessoa recebe o próprio primeiro nome e o link da própria convocação.</p>
+        {% include "interface/_ver_o_email.html" with qual=forloop.counter0 %}</div>
       </details>
       {% endfor %}
       <details class="ler-mais"{% if texto_mudou or complemento %} open{% endif %}><summary>Ler a explicação, ou acrescentar uma frase</summary>

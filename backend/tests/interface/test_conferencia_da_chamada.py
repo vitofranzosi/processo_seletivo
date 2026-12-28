@@ -20,6 +20,7 @@ from processo_seletivo.convocacao.application import fluxo, selectors
 from processo_seletivo.convocacao.application.comunicar import LINK_NA_CONFERENCIA
 from processo_seletivo.convocacao.domain import nomes
 from processo_seletivo.convocacao.models import ComunicacaoEmitida, Convocacao
+from processo_seletivo.inscricoes.models import Inscricao
 from processo_seletivo.publicacoes.domain.vocabulario_da_regra import FORMA_POR_PUBLICACAO
 from tests.fixtures.convocacao import convocar, montar_cenario_da_convocacao
 from tests.fixtures.corte import MARCO, regra
@@ -185,7 +186,9 @@ def test_a_mensagem_conferida_e_a_que_sai(client, seletor_ligado, cenario_da_tel
     (enviada,) = mail.outbox
     link = next(linha for linha in enviada.body.splitlines() if "/convocacao" in linha)
     assert enviada.subject == mensagem["assunto"]
-    assert enviada.body.replace(link.strip(), LINK_NA_CONFERENCIA) == mensagem["corpo"]
+    sem_o_link = enviada.body.replace(link.strip(), LINK_NA_CONFERENCIA)
+    nome = Inscricao.objects.get(email=enviada.to[0]).nome.split()[0]
+    assert sem_o_link.replace(f"\n{nome},\n", "\n[primeiro nome],\n") == mensagem["corpo"]
 
 
 def test_quem_passa_a_frente_e_dito_e_sem_a_marca_e_recusado(
@@ -254,7 +257,8 @@ def test_por_publicacao_a_conferencia_nao_promete_envio(
     pagina = _pedir(client, edital, proxima["id"]).content.decode()
 
     assert "1 pessoa será avisada por e-mail." in pagina
-    assert "Assunto:" not in pagina
+    # O e-mail que a publicação cria está ali para ler (231), e o botão não fala em enviar.
+    assert "Ler o e-mail" in pagina and "[primeiro nome]," in pagina
     # Desde a `215`, um botão, e o lugar é escolha da página (FR-11910, FR-11931).
     assert pagina.count('value="confirmar"') == 1
     assert f">Convocar {proxima['nome']}<span" in pagina

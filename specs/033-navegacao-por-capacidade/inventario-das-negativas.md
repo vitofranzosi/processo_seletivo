@@ -165,6 +165,7 @@ reprova**, e obrigar quem o escreveu a classificá-lo é o ponto.
 | 5318 | `emitir_ordenacao` | sim | não | propagação de 404 do domínio | idem |
 | 5381 | `emitir_ordenacao` | sim | não | propagação de 404 do domínio | idem |
 | 9535 | `_conferir_a_ordenacao` | sim | não | propagação de 404 do domínio | **acrescentada pela `229`** — a conferência que saiu de `emitir_ordenacao`, sob a mesma porta |
+| 12512 | `_email_como_chega` | sim | não | referência ∪ inexistente | **acrescentada pela `231`** — a prévia do e-mail na conferência de convocar, com um número de mensagem que a conferência não tem. Fica atrás da porta do ato (`_edital_para_classificar`) |
 | 5403 | `corte_historico` | sim | não | objeto inexistente | corte inexistente dentro de Edital já autorizado |
 | 5471 | `_identidade_ou_404` | não | não | objeto inexistente | identificador que não é UUID |
 | 5507 | `corte` | sim | não | propagação de 404 do domínio | idem |

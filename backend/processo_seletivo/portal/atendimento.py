@@ -39,6 +39,9 @@ RECEBIDA = "RECEBIDA"
 A_LEVAR = "A_LEVAR"
 #: As situações em que ainda se espera algo da pessoa, ou não se sabe se há.
 A_FAZER = frozenset({TAREFA_NO_GPS, ORIENTADA, SO_NO_EDITAL, A_LEVAR})
+#: As em que a página abre com o painel verde (231, FR-13311): ainda se espera a pessoa, ou não há o
+#: que fazer. Quem já foi ao balcão e precisa voltar com algo lê primeiro o que falta.
+COM_O_PAINEL = frozenset({TAREFA_NO_GPS, ORIENTADA, SO_NO_EDITAL, NADA_A_FAZER})
 ABERTAS = A_FAZER | {PARTE_FEITA, NADA_A_FAZER, RECEBIDA}
 
 TITULOS = {

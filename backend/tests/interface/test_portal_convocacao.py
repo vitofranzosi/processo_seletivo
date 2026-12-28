@@ -376,7 +376,7 @@ class TestAChamada:
         assert pagina.index('id="onde-voce-esta"') < pagina.index('id="o-que-falta"')
         assert pagina.index('id="o-que-falta"') < pagina.index('id="sobre-esta-convocacao"')
         assert pagina.count("<h1") == 1
-        assert "Você tem uma convocação!" in _texto(pagina)
+        assert "! Você tem uma convocação." in _texto(pagina)
         contexto = pagina.split('class="contexto-da-chamada">', 1)[1].split("</p>", 1)[0]
         edital = cenario.edital
         assert contexto.endswith(f" · Edital {edital.number}/{edital.year}"), contexto
@@ -437,7 +437,8 @@ class TestAChamada:
         """FR-3868: o título e o cartão do prazo, sem "Você foi convocada(o)"."""
         pagina = _main(client, _montar(fx, "B"))
 
-        assert '<h1 id="titulo-da-chamada">Você tem uma convocação!</h1>' in pagina
+        assert '<h1 id="titulo-da-chamada">Parabéns, ' in pagina
+        assert "! Você tem uma convocação.</h1>" in pagina
         assert 'class="cartao-do-prazo"' in pagina
         assert "Você foi convocada(o)" not in pagina
 
@@ -571,7 +572,7 @@ def _frases_da_sc_1150(letra):
     aberta = [situacao.NAO_ATENDIMENTO_PODE_SER_REGISTRADO, obrigacoes.RESSALVA_DA_MATRICULA]
     return {
         "C1": [
-            "Você tem uma convocação!",
+            "! Você tem uma convocação.",
             "Seu próximo passo",
             "Prazo desta convocação",
             "Enviar 4 documentos e preencher o Requerimento de Matrícula",

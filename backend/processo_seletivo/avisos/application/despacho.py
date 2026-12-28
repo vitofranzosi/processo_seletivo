@@ -440,6 +440,7 @@ def _html(assunto, corpo, *, origem):
             assunto=assunto,
             corpo=corpo,
             estado="pendencia" if origem in (nomes.PENDENCIA, nomes.LEMBRETE) else "informacao",
+            e_convocacao=origem == nomes.CONVOCACAO,
         )
     except Exception:  # noqa: BLE001 — sem a forma HTML, o texto sai sozinho, como antes
         logger.exception("O aviso saiu sem a forma HTML, que não se compôs.")

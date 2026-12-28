@@ -3421,6 +3421,7 @@ def convocacao(request, inscricao_id):
         agora=agora,
     )
     selecao = _selecao(versao)
+    volta = _volta_do_envio(request, registro, projecao)
     return render(
         request,
         "portal/convocacao.html",
@@ -3445,7 +3446,14 @@ def convocacao(request, inscricao_id):
             "como_atender": como_atender,
             # A lista do que se apresenta fora do portal, sem campo de envio (217, FR-12052).
             "a_levar": como_se_atende["a_levar"] if como_atender and como_atender.aberta else None,
-            **_volta_do_envio(request, registro, projecao),
+            **volta,
+            "titulo_do_painel": (
+                ""
+                if volta["confirmacao_do_envio"] or volta["recusas_do_envio"]
+                else _titulo_do_painel(
+                    registro, chamada, como_atender, da_convocacao, documentos=documentos
+                )
+            ),
             "houve_convocacao_no_recorte": houve_convocacao_no_recorte,
             "novas_chamadas": situacao_da_inscricao.NOVAS_CHAMADAS,
             # Com o Processo em estado final, nenhuma das duas frases de espera vale (225).
@@ -3496,6 +3504,25 @@ def _convocacao_em_duas_camadas(chamada, versao):
         "frase_da_convocacao": desfecho_em_frases.frase_da_convocacao(chamada.especie, lista=lista),
         "rotulo_do_fundamento_da_convocacao": desfecho_em_frases.FUNDAMENTO_DA_CONVOCACAO,
     }
+
+
+def _titulo_do_painel(registro, chamada, como_atender, da_convocacao, *, documentos):
+    """O painel verde no alto da página (231, FR-13310, FR-13311), ou vazio.
+
+    Só com a convocação comunicada: antes disso a notícia não foi dada a ninguém. Nunca na que
+    corrige outra, que precisa dizer o que mudou. E só até a pessoa começar a responder: quem volta
+    para corrigir um documento devolvido não vem ler parabéns.
+    """
+    leitura = documentos.get("documentos_da_convocacao")
+    if chamada is None or not da_convocacao["enviada_em"]:
+        return ""
+    if chamada.convocacao_anterior_id is not None:
+        return ""
+    if leitura and leitura.houve_apresentacao:
+        return ""
+    if como_atender.situacao not in atendimento_da_convocacao.COM_O_PAINEL:
+        return ""
+    return desfecho_em_frases.titulo_do_painel(chamada.especie, nome=registro.nome)
 
 
 def _publicacao_no_gps(chamada, da_convocacao):

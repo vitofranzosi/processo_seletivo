@@ -92,6 +92,14 @@ def com_midia_local(resposta, compilar_wasm=False):
     return resposta
 
 
+# **A prévia do e-mail da convocação** (231, FR-13321, D-006). A mensagem depende de estilo em
+# linha, que é o que o leitor de e-mail respeita, e a política comum o recusa. A resposta é só a
+# mensagem, numa página dela: nada de script, imagem, quadro ou formulário, e nenhum carregamento.
+POLITICA_DA_PREVIA_DO_EMAIL = (
+    "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+)
+
+
 # O `<meta>` que os modelos de depuração do Django (`technical_404.html`, `technical_500.html`)
 # trazem no `<head>`, e que os modelos do sistema não trazem.
 _MARCA_DA_DEPURACAO = b'<meta name="robots" content="NONE,NOARCHIVE">'

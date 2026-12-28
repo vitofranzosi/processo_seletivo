@@ -81,7 +81,9 @@ def abrir_convocacao(pagina, servidor, pessoa):
     # Com a chamada aberta e nada a fazer, o título é o de acompanhar (154, FR-6202): o certificado
     # aproveitado da inscrição, por exemplo, não deixa tarefa.
     titulos = (*obrigacoes.TITULOS.values(), obrigacoes.TITULO_SEM_PROVIDENCIA)
-    assert titulo.inner_text() in titulos, titulo.inner_text()
+    # Ou o do painel, até a pessoa começar a responder (231).
+    lido = titulo.inner_text()
+    assert lido in titulos or lido.endswith("! Você tem uma convocação."), lido
 
 
 def enviar(pagina, item_id, arquivo):
@@ -230,7 +232,7 @@ def test_aluno_envia_corrige_a_pendencia_e_fica_apto(
     # Os blocos da `118` (FR-3735) no lugar da lista única; "Falta enviar." continua.
     # A chamada da 121 no lugar de "O que fazer agora" (FR-3735 da 118, revista).
     expect(
-        candidata.get_by_role("heading", name="Você tem uma convocação!", level=1)
+        candidata.get_by_role("heading", name=re.compile("Você tem uma convocação"), level=1)
     ).to_be_visible()
     expect(candidata.get_by_text("Falta enviar")).to_have_count(4)
     sem_rolagem_horizontal(candidata)

@@ -1,0 +1,86 @@
+{% comment %}
+A carta da convocação por mensagem individual, em HTML (231, FR-13300 a FR-13306).
+
+O desenho é o de `shared/templates/correio/carta.html`, do aviso da convocação publicada, repetido aqui
+por inteiro: o resumo gravado em cada envio (FR-3889) é o destes dois arquivos e do mapa de estilos, e uma
+moldura herdada mudaria o texto que saiu sem mudar o resumo. Mudou uma? Mude a outra.
+
+**Classe no modelo, estilo na mensagem**, sem imagem e sem endereço de fora (FR-3886), como na `inicial`.
+
+Este arquivo e o `carta.txt` dizem as mesmas frases (FR-3882); o assunto mora na primeira linha do texto.
+{% endcomment %}<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
+<title>Convocação no {{ edital }}</title>
+</head>
+<body>
+<div class="preheader">{% if seguinte %}Chegou a sua vez!{% else %}Parabéns!{% endif %} {% if seguinte %}Uma vaga ficou livre no {{ edital }}, e o {{ instituicao }} tem a alegria de chamar você para ela:{% else %}É com alegria que o {{ instituicao }} chama você para uma vaga do {{ edital }}:{% endif %} {% if vaga %}{{ vaga }}{% else %}{{ processo }}{% endif %}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f3f4f2" class="fundo">
+<tr><td align="center" class="moldura">
+<!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#ffffff" class="cartao">
+<tr><td class="carta-topo" bgcolor="#0b5a2a">
+<p class="carta-marca">{{ instituicao_por_extenso }}</p>
+<p class="carta-unidade">{% if unidade %}{{ unidade }} · {% endif %}Seleções</p>
+</td></tr>
+<tr><td class="conteudo">
+{% if primeiro_nome %}<p class="carta-texto">{{ primeiro_nome }},</p>{% endif %}
+<h1 class="carta-titulo">{% if seguinte %}Chegou a sua vez!{% else %}Parabéns!{% endif %}</h1>
+<p class="carta-texto">{% if seguinte %}Uma vaga ficou livre no {{ edital }}, e o {{ instituicao }} tem a alegria de chamar você para ela:{% else %}É com alegria que o {{ instituicao }} chama você para uma vaga do {{ edital }}:{% endif %}</p>
+<p class="carta-vaga">{% if vaga %}{{ vaga }}{% else %}{{ processo }}{% endif %}</p>
+{% if vaga %}<p class="carta-processo">{{ processo }}</p>{% endif %}
+<p class="carta-texto">{% if seguinte %}Você se inscreveu, acompanhou a seleção e esperou a sua chamada.{% else %}Você se inscreveu, acompanhou a seleção e chegou até aqui.{% endif %} O Ifes é uma instituição pública de educação, e é por momentos como este que trabalhamos.</p>
+
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" class="quadro">
+<tr><td class="carta-passo" bgcolor="#f1f5f2"><p class="rotulo">Seu próximo passo:</p>
+<p class="carta-acao">{% if orientacao.nada %}Você não precisa fazer nada{% elif variante == "documento_e_requerimento" %}Enviar documentos e preencher o Requerimento de Matrícula{% elif variante == "so_documento" %}Enviar documentos{% elif variante == "so_requerimento" %}Preencher e enviar o Requerimento de Matrícula{% elif variante == "so_opcional" %}Nada obrigatório a enviar{% elif orientacao %}{{ orientacao.titulo }}{% else %}Ver no Edital se há algo a fazer{% endif %}.</p>
+{% if orientacao.nada %}{% elif prazo %}<p class="texto fim">Prazo para atender: <strong>até {{ prazo.por_extenso }}.</strong></p>{% else %}<p class="texto fim">O prazo para atender é o que o Edital publica.</p>{% endif %}
+<p class="texto fim">{% if orientacao.nada %}A comissão registra o resultado, que aparece na sua convocação.{% elif variante == "documento_e_requerimento" %}Esta convocação pede documentos e o Requerimento de Matrícula. Você envia tudo pela sua área do candidato.{% elif variante == "so_documento" %}Esta convocação pede documentos, que você envia pela sua área do candidato.{% elif variante == "so_requerimento" %}Esta convocação pede o Requerimento de Matrícula, que você preenche pela sua área do candidato.{% elif variante == "so_opcional" %}Esta convocação só pede documento opcional, que você pode enviar pela sua área do candidato.{% elif not orientacao %}Esta convocação não pede envio pelo portal. Veja na sua convocação o que o Edital diz.{% endif %}</p>
+{% if orientacao and not orientacao.nada %}{% if variante != "nenhum" %}<p class="texto fim">Além do envio pelo portal: {{ orientacao.titulo }}.</p>{% endif %}
+{% for rotulo, texto in orientacao.linhas %}<p class="texto fim">{{ rotulo }}: {{ texto }}</p>
+{% endfor %}{% if orientacao.leva %}<p class="texto fim">A lista dos documentos e as instruções estão na sua convocação.</p>{% elif orientacao.ha_mais %}<p class="texto fim">O que levar e as outras instruções estão na sua convocação.</p>{% endif %}{% endif %}
+</td></tr>
+</table>
+
+<!--[if mso]><table role="presentation" width="340" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="acao">
+<tr><td class="botao-celula" bgcolor="#15803d" align="center"><a class="botao" href="{{ link }}">Acessar minha convocação</a></td></tr>
+</table>
+<!--[if mso]></td></tr></table><![endif]-->
+<p class="endereco">{{ link }}</p>
+
+<p class="carta-texto">{% if requerimento_exigido %}Esta convocação é o chamado para a vaga, e ainda não é a matrícula: a comissão registra o resultado depois, e ele aparece na sua área do candidato.{% else %}Esta convocação é o chamado para a vaga, e ainda não é o resultado: a comissão o registra depois, e ele aparece na sua área do candidato.{% endif %}</p>
+<p class="carta-texto">{% if seguinte %}Parabéns por este momento.{% else %}Mais uma vez, parabéns.{% endif %}</p>
+<p class="carta-assina">{{ assinatura }} — Seleções</p>
+<div class="depois-da-carta">
+<p class="fraco">Como entrar: informe o seu e-mail na tela de acesso e digite o código de seis dígitos que enviaremos numa mensagem separada.</p>
+{% if atendimento %}<p class="fraco">Em caso de dúvida, fale com {{ atendimento }}.</p>{% endif %}
+</div>
+
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" class="seguranca">
+<tr><td class="seguranca-celula">
+<p class="rotulo">Para a sua segurança</p>
+<ul class="seguranca-lista">
+<li class="item">O {{ instituicao }} não pede senha, pagamento nem documentos por e-mail.</li>
+<li class="item">{% if orientacao.fora %}Não mande documentos em resposta a esta mensagem.{% else %}Os documentos vão só pela sua área do candidato.{% endif %}</li>
+<li class="item">O código de acesso só chega quando você o pede. Não o repasse a ninguém.</li>
+</ul>
+</td></tr>
+</table>
+</td></tr>
+<tr><td class="rodape">
+<p class="lema">O caminho até a sua vaga.</p>
+<p class="assinatura">{{ assinatura }} — Seleções</p>
+<p class="nota">Esta mensagem é automática; não responda.</p>
+<p class="nota">Você a recebe porque tem uma convocação num processo seletivo em que se inscreveu.</p>
+</td></tr>
+</table>
+<!--[if mso]></td></tr></table><![endif]-->
+</td></tr>
+</table>
+</body>
+</html>

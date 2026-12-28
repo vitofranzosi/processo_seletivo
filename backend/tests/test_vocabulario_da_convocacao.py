@@ -117,6 +117,12 @@ DA_019 = [
     RAIZ / "convocacao/templates/convocacao/mensagem/correcao.html",
     RAIZ / "convocacao/templates/convocacao/mensagem/correcao.txt",
     RAIZ / "convocacao/domain/mensagem.py",
+    # A `231`: a carta, nas duas formas de convocar, e o painel da página.
+    RAIZ / "convocacao/templates/convocacao/mensagem/carta.html",
+    RAIZ / "convocacao/templates/convocacao/mensagem/carta.txt",
+    RAIZ / "avisos/domain/convocacao.py",
+    RAIZ / "shared/templates/correio/carta.html",
+    PORTAL / "_painel_da_convocacao.html",
     RAIZ / "convocacao/domain/prazo_apresentado.py",
     # A `149`: a publicação de convocados no GPS. A página pública e o documento são lidos por
     # quem foi convocado e por quem não foi, e é ali que "estar convocado" mais tenta virar

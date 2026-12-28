@@ -14,6 +14,7 @@ import pytest
 
 from processo_seletivo.convocacao.domain import mensagem
 from processo_seletivo.convocacao.domain.mensagem import (
+    CARTA,
     CORRECAO,
     DOCUMENTO_E_REQUERIMENTO,
     INICIAL,
@@ -47,12 +48,15 @@ def item(situacao="OBRIGATORIO", gravada_em=T0):
     return SimpleNamespace(situacao=situacao, gravada_em=gravada_em)
 
 
-def escolher(anteriores, *, itens=(), requerimento=False, instante=ENVIO_DE_C):
+def escolher(
+    anteriores, *, itens=(), requerimento=False, instante=ENVIO_DE_C, especie="PARA_REGULARIZAR"
+):
     return escolha_da_mensagem(
         itens=list(itens),
         instante=instante,
         requerimento_na_chamada=requerimento,
         anteriores=anteriores,
+        especie=especie,
     )
 
 
@@ -121,6 +125,17 @@ class TestACadeia:
 
     def test_sem_anterior_e_a_inicial(self):
         assert escolher([]).modelo == INICIAL
+
+    @pytest.mark.parametrize(
+        ("especie", "seguinte"), [("VAGA_INICIAL", False), ("SUPLENCIA", True)]
+    )
+    def test_quem_e_chamado_para_vaga_recebe_a_carta(self, especie, seguinte):
+        """231, FR-13300: na primeira mensagem. A correção vence a carta."""
+        escolha = escolher([], especie=especie)
+        assert (escolha.modelo, escolha.seguinte) == (CARTA, seguinte)
+
+        a = elo(5, comunicacao("ENVIADA", A_ENVIADA))
+        assert escolher([a], especie=especie).modelo == CORRECAO
 
     def test_envio_posterior_ao_instante_nao_conta(self):
         """A reconstrução lê os registros até o instante do envio, e nada gravado depois."""

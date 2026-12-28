@@ -370,7 +370,7 @@ pessoa recebe um e-mail que diz qual informação vale agora.
   na área autenticada e como entrar; a publicação oficial, com link quando for no GPS; e o contato.
 - **FR-11838**: O aviso MUST NOT conter modalidade, lista de concorrência, posição, nome, CPF, protocolo, nome de
   documento nem motivo de correção no texto do sistema, e o link MUST NOT autenticar. A orientação é texto da comissão, já
-  público, e entra como foi escrita.
+  público, e entra como foi escrita. *(Revista pela `231` em 2026-12-27: a carta leva o primeiro nome, e só ele.)*
 - **FR-11839**: O aviso MUST dizer que não é a convocação e que a convocação oficial é a publicação. MUST dizer o
   prazo como data, e MUST NOT dizer de onde ele se conta: há Edital vigente que o diz de outro modo.
 - **FR-11840**: O aviso é **de correção** quando alguma convocação anterior da cadeia já tinha sido comunicada; senão, é o

@@ -25,8 +25,13 @@ import hashlib
 from dataclasses import dataclass
 from datetime import datetime
 
+from processo_seletivo.convocacao.domain import nomes
+
 INICIAL = "inicial"
 CORRECAO = "correcao"
+#: A carta da `231`: a primeira mensagem de quem é chamado para vaga. A inicial fica para quem é
+#: chamado para regularizar.
+CARTA = "carta"
 
 # A variante de obrigação (FR-3884). *Documento* é documento obrigatório (D-007): uma chamada só
 # com facultativo não pede documento, e "envie seus documentos" convidaria a um envio que não é
@@ -58,6 +63,8 @@ class EscolhaDaMensagem:
     variante: str
     #: Na correção, a última mensagem enviada com sucesso na cadeia; na inicial, `None`.
     citada: Citada | None = None
+    #: Só na carta: para vaga que ficou livre, e não para vaga inicial.
+    seguinte: bool = False
 
     @property
     def correcao(self):
@@ -107,14 +114,21 @@ def citada_na_cadeia(anteriores, *, instante):
     return Citada(enviado_em=enviado_em, vencimento=vencimento)
 
 
-def escolha_da_mensagem(*, itens, instante, requerimento_na_chamada, anteriores):
+def primeira_mensagem(especie, *, variante):
+    """A de quem ainda não recebeu nenhuma: a carta ou a inicial, pela espécie (231, D-001)."""
+    if especie in nomes.ESPECIES_QUE_CELEBRAM:
+        return EscolhaDaMensagem(CARTA, variante, seguinte=especie == nomes.SUPLENCIA)
+    return EscolhaDaMensagem(INICIAL, variante)
+
+
+def escolha_da_mensagem(*, itens, instante, requerimento_na_chamada, anteriores, especie):
     """O modelo, a variante e a citada, só de registros gravados (R-002, FR-3884, FR-3885)."""
     variante = variante_de(
         itens=itens, instante=instante, requerimento_na_chamada=requerimento_na_chamada
     )
     citada = citada_na_cadeia(anteriores, instante=instante)
     if citada is None:
-        return EscolhaDaMensagem(modelo=INICIAL, variante=variante)
+        return primeira_mensagem(especie, variante=variante)
     return EscolhaDaMensagem(modelo=CORRECAO, variante=variante, citada=citada)
 
 
@@ -155,6 +169,7 @@ def identificacao_do_modelo(nome, html, texto, *, estilos):
 
 
 __all__ = [
+    "CARTA",
     "CORRECAO",
     "REGRA_DO_RESUMO",
     "DOCUMENTO_E_REQUERIMENTO",
@@ -168,5 +183,6 @@ __all__ = [
     "citada_na_cadeia",
     "escolha_da_mensagem",
     "identificacao_do_modelo",
+    "primeira_mensagem",
     "variante_de",
 ]

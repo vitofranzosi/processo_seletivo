@@ -116,7 +116,7 @@ def test_na_mensagem_individual_a_orientacao_vai_no_texto(client, montar):  # no
     """FR-11876: a conferência mostra a mensagem que sairá, e ela diz onde."""
     edital = montar(forma=FORMA_POR_MENSAGEM_INDIVIDUAL)
     conferencia = abrir(client, edital, **PRESENCIAL)
-    assert "O que você precisa fazer: Comparecer pessoalmente." in texto(conferencia)
+    assert "Seu próximo passo: Comparecer pessoalmente." in texto(conferencia)
     mail.outbox.clear()
     assert confirmar(client, edital, conferencia).status_code == 302
     [mensagem] = mail.outbox

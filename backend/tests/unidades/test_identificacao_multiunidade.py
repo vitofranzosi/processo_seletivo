@@ -104,6 +104,9 @@ def _convocacao(edital):
         vencimento=timezone.now() + timezone.timedelta(days=3),
         # Desde a 121, o link é o da convocação da inscrição, e o Processo vem da versão citada.
         inscricao_id=uuid.uuid4(),
+        # O primeiro nome e a vaga são da carta (231).
+        inscricao=SimpleNamespace(nome="Ana Ribeiro"),
+        perfil_id=uuid.uuid4(),
         versao=SimpleNamespace(content={"processoTitle": "Processo Seletivo"}),
         orientacao=None,
     )

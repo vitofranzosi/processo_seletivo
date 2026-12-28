@@ -367,6 +367,9 @@ Cada caso abaixo é requisito, e entra na verificação como os `FR-`.
   `118`; UX-155 a UX-158 da `063`). O título por estado **absorve** o título do bloco 1 da FR-3741 e
   da FR-3742 da `118`, que não se repete abaixo dele (D-005).
 
+  **Revista pela `231` (2026-12-27).** Enquanto a página abre com o painel (FR-13310), o título é *"Parabéns, ‹primeiro nome›! Você tem
+  uma convocação."*, ou *"Chegou a sua vez, ‹primeiro nome›! …"* para vaga que ficou livre.
+
   > **Redação anterior à `154`, preservada:** a primeira linha da tabela era uma só — *chamada
   > aberta, prazo correndo, sem vencimento ou com a comunicação não enviada* → *"Você foi
   > convocado!"*. *Por que mudou:* o título de chamada continuava para quem já tinha enviado tudo
@@ -596,6 +599,9 @@ Cada caso abaixo é requisito, e entra na verificação como os `FR-`.
     repassa;
   - o rodapé: mensagem automática, não responda, e por que a pessoa a recebe.
 
+  **Revista pela `231` (2026-12-27).** Para vaga inicial e para vaga que ficou livre, a mensagem é a carta da `231`
+  (FR-13300, FR-13301). A lista acima vale para a chamada para regularizar.
+
   > **Redação anterior à `156`, preservada:**
   > A mensagem inicial MUST ter, de cima para baixo:
   > - a identificação institucional por extenso, em texto (FR-3887);
@@ -657,6 +663,9 @@ Cada caso abaixo é requisito, e entra na verificação como os `FR-`.
   (6ª decisão do estudo). O identificador da inscrição só vai no link (FR-1102 da `059`).
 
   **Acréscimo da `214` (2026-12-23, Entrega C).** A lista vale para o texto do sistema. A orientação de atendimento é da comissão, já é pública, e entra como foi escrita.
+
+  **Revista pela `231` (2026-12-27).** A carta leva o primeiro nome, e só ele (FR-13302), por decisão do usuário, que reviu a de
+  05/11/2026.
 
 - **FR-3887**: A identificação institucional MUST sair da identidade da unidade que já se resolve
   para a mensagem (a da `109` e da `110`): o nome da instituição por extenso e, abaixo, a unidade. Ela

@@ -36,7 +36,7 @@ pytestmark = pytest.mark.django_db(transaction=True)
 RAIZ = Path(__file__).resolve().parents[3]
 MODELOS = RAIZ / "processo_seletivo/convocacao/templates/convocacao/mensagem"
 ESTILOS = RAIZ / "processo_seletivo/shared/templates/correio/estilos.json"
-FORMATO = re.compile(r"(inicial|correcao):sha256-com-estilos:[0-9a-f]{64}")
+FORMATO = re.compile(r"(carta|inicial|correcao):sha256-com-estilos:[0-9a-f]{64}")
 
 
 @pytest.fixture
@@ -105,7 +105,7 @@ class TestAGravacao:
         valor = gravada(comunicar(edital, gestor, a, "v-env-com"))
 
         assert FORMATO.fullmatch(valor)
-        assert valor == do_carregador("inicial") == do_disco("inicial")
+        assert valor == do_carregador("carta") == do_disco("carta")
 
     def test_falha_do_correio_grava_o_que_se_tentou(self, caixa, cenario, gestor, settings):
         edital, _, _ = cenario
@@ -115,7 +115,7 @@ class TestAGravacao:
         declarado = comunicar(edital, gestor, a, "v-falha-com")
 
         assert declarado["resultado"] == "FALHA"
-        assert gravada(declarado) == do_carregador("inicial")
+        assert gravada(declarado) == do_carregador("carta")
 
     def test_falha_sem_destinatario_tambem_grava(self, caixa, cenario, gestor, monkeypatch):
         """A renderização vem antes da conferência do destinatário (plano, seção 5)."""
@@ -128,7 +128,7 @@ class TestAGravacao:
         declarado = comunicar(edital, gestor, a, "v-sem-com")
 
         assert declarado["resultado"] == "FALHA"
-        assert gravada(declarado) == do_carregador("inicial")
+        assert gravada(declarado) == do_carregador("carta")
         assert len(caixa) == 0, "sem endereço, nada sai"
 
     def test_a_correcao_grava_o_modelo_da_correcao(self, caixa, cenario, gestor):
@@ -177,7 +177,7 @@ class TestAPreservacao:
         pasta.mkdir(parents=True)
         for arquivo in MODELOS.iterdir():
             shutil.copy(arquivo, pasta / arquivo.name)
-        alterado = pasta / "inicial.html"
+        alterado = pasta / "carta.html"
         alterado.write_text(
             alterado.read_text(encoding="utf-8").replace("Para a sua segurança", "Segurança"),
             encoding="utf-8",
@@ -188,9 +188,9 @@ class TestAPreservacao:
         with override_settings(TEMPLATES=modelos):
             segunda = comunicar(edital, gestor, a, "v-pre-de-novo")
             esperado = resumo(
-                "inicial",
+                "carta",
                 alterado.read_text(encoding="utf-8"),
-                (pasta / "inicial.txt").read_text(encoding="utf-8"),
+                (pasta / "carta.txt").read_text(encoding="utf-8"),
             )
 
         assert gravada(segunda) == esperado != original
@@ -238,7 +238,14 @@ class TestRecuperavelPeloGit:
     ARQUIVOS = (
         *(
             MODELOS / nome
-            for nome in ("inicial.html", "inicial.txt", "correcao.html", "correcao.txt")
+            for nome in (
+                "carta.html",
+                "carta.txt",
+                "inicial.html",
+                "inicial.txt",
+                "correcao.html",
+                "correcao.txt",
+            )
         ),
         ESTILOS,
     )
@@ -298,14 +305,14 @@ class TestAFalhaNaMontagem:
 
         emitida = ComunicacaoEmitida.objects.get(id=declarado["id"])
         assert emitida.resultado == "FALHA"
-        assert emitida.modelo_da_mensagem == do_carregador("inicial"), "o modelo carregou"
+        assert emitida.modelo_da_mensagem == do_carregador("carta"), "o modelo carregou"
 
     def test_o_modelo_que_nao_carrega_vira_falha(self, caixa, cenario, gestor, tmp_path):
         edital, _, _ = cenario
         a = chamar(edital, gestor, chave="m-modelo")
         pasta = tmp_path / "convocacao" / "mensagem"
         pasta.mkdir(parents=True)
-        (pasta / "inicial.html").write_text("{% if %}", encoding="utf-8")
+        (pasta / "carta.html").write_text("{% if %}", encoding="utf-8")
         modelos = [dict(django_settings.TEMPLATES[0])]
         modelos[0]["DIRS"] = [tmp_path, *modelos[0]["DIRS"]]
 
@@ -331,11 +338,11 @@ class TestOsEstilosEntramNoResumo:
         edital, _, _ = cenario
         declarado = comunicar(edital, gestor, chamar(edital, gestor, chave="estilos"), "estilos-c")
 
-        assert gravada(declarado) == do_disco("inicial")
+        assert gravada(declarado) == do_disco("carta")
         assert gravada(declarado) != resumo(
-            "inicial",
-            (MODELOS / "inicial.html").read_text(encoding="utf-8"),
-            (MODELOS / "inicial.txt").read_text(encoding="utf-8"),
+            "carta",
+            (MODELOS / "carta.html").read_text(encoding="utf-8"),
+            (MODELOS / "carta.txt").read_text(encoding="utf-8"),
             estilos="",
         )
 

@@ -16,11 +16,13 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
+from processo_seletivo.avisos.domain import convocacao as da_convocacao
 from processo_seletivo.avisos.domain import mensagem as aviso
 from processo_seletivo.avisos.domain import pendencia
 from processo_seletivo.avisos.domain.modelos_iniciais import MODELOS_INICIAIS
 from processo_seletivo.convocacao.application import comunicar
 from processo_seletivo.convocacao.domain.mensagem import (
+    CARTA,
     CORRECAO,
     INICIAL,
     Citada,
@@ -39,6 +41,7 @@ AGORA = datetime(2026, 11, 13, 10, 0, tzinfo=FUSO)
 VENCIMENTO = datetime(2026, 11, 19, 17, 0, tzinfo=FUSO)
 PORTAL = "https://selecoes.exemplo.test/selecoes/"
 LINK = PORTAL + "inscricoes/7f3c0e2a-1b2c-4d5e-8f90-123456789abc/convocacao"
+PUBLICACAO = PORTAL + "convocados/1f0c7a52-3b1e-4c7e-9d3b-0f7f6d9f0a11"
 CANAL = "selecao@exemplo.test"
 CEFOR = Identificacao(sigla="Cefor", atendimento=CANAL)
 TITULO_LONGO = "Curso de Pós-Graduação Lato Sensu em Práticas Pedagógicas Inclusivas " * 3
@@ -76,6 +79,8 @@ def _convocacao(
     processo="Especialização em Docência",
     unidade="Cefor",
     assinatura="Cefor/Ifes",
+    seguinte=False,
+    **mais,
 ):
     citada = (
         Citada(enviado_em=AGORA - timedelta(days=2), vencimento=VENCIMENTO - timedelta(days=3))
@@ -90,14 +95,34 @@ def _convocacao(
             "vencimento": vencimento,
             "enviado_em": AGORA,
             "link": LINK,
-            "escolha": EscolhaDaMensagem(modelo=modelo, variante=variante, citada=citada),
+            "escolha": EscolhaDaMensagem(modelo, variante, citada=citada, seguinte=seguinte),
             "requerimento_exigido": True,
             "atendimento": CANAL,
             "assinatura": assinatura,
             "unidade": unidade,
+            **mais,
         },
     )
     return correio.Mensagem(assunto, texto, html)
+
+
+def _aviso_da_convocacao(**carta):
+    """O aviso da convocação publicada, na forma de carta (231)."""
+    assunto, corpo = da_convocacao.compor(
+        instituicao="Ifes",
+        assinatura="Cefor/Ifes",
+        edital="Edital 72/2026",
+        curso=TITULO_LONGO.strip(),
+        processo="Processo Seletivo 2027/1",
+        passo=da_convocacao.Passo("Entregar os documentos pessoalmente", ("Onde: Sala 12",)),
+        prazo=apresentar(VENCIMENTO, AGORA, FUSO),
+        link=LINK,
+        oficial=f"A convocação oficial é a 1ª publicação de convocados: {PUBLICACAO}",
+        atendimento=CANAL,
+        carta=da_convocacao.Carta(primeiro_nome="Ana", **carta),
+    )
+    html = correio.html_do_aviso(assunto=assunto, corpo=corpo, e_convocacao=True)
+    return correio.Mensagem(assunto, corpo, html)
 
 
 def _aviso(indice=0, origem="RESULTADO"):
@@ -165,6 +190,12 @@ MENSAGENS = {
         "nenhum", vencimento=None, processo=TITULO_LONGO, unidade="", assinatura="Ifes"
     ),
     "correcao": lambda: _convocacao("so_documento", modelo=CORRECAO),
+    "carta": lambda: _convocacao(modelo=CARTA, vaga="Pós em Docência", nome="Ana"),
+    "carta-seguinte-sem-vaga": lambda: _convocacao(
+        "nenhum", modelo=CARTA, seguinte=True, vencimento=None, processo=TITULO_LONGO
+    ),
+    "aviso-carta": lambda: _aviso_da_convocacao(assina=("Helena Prado", "Diretora-Geral")),
+    "aviso-carta-seguinte": lambda: _aviso_da_convocacao(seguinte=True, requerimento=True),
     "aviso-resultado": _aviso,
     "aviso-chamada": lambda: _aviso(2, origem="CHAMADA"),
     "pendencia": _pendencia,
@@ -355,7 +386,12 @@ def test_o_preheader_pula_a_saudacao():
 
 @pytest.mark.parametrize(
     ("assinatura", "unidade"),
-    [("Cefor/Ifes — Seleções", "Cefor"), ("Ifes — Seleções", ""), ("", "")],
+    [
+        (["Cefor/Ifes — Seleções", "Esta mensagem é automática."], "Cefor"),
+        (["O caminho até a sua vaga.", "Cefor/Ifes — Seleções"], "Cefor"),
+        (["Ifes — Seleções"], ""),
+        ([], ""),
+    ],
 )
 def test_a_unidade_do_cabecalho_vem_da_assinatura(assinatura, unidade):
     assert correio.unidade_da_assinatura(assinatura) == unidade

@@ -306,7 +306,7 @@ def test_a_correcao_nunca_comunicada_sai_como_a_primeira(montar, gestor):
     titulares(edital, gestor, veiculo=fluxo.VEICULO_EXTERNO)
     sucessora = corrigir(edital, gestor, Convocacao.objects.first())
     corpo = daconvocacao().get(destinatarios__convocacao=sucessora).corpo
-    assert corpo.startswith("Você tem uma convocação") and "não vale mais" not in corpo
+    assert "\n\nParabéns!\n\n" in corpo and "não vale mais" not in corpo
 
 
 # --- Relido antes de cada tentativa --------------------------------------------------------------

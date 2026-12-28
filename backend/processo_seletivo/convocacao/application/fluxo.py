@@ -25,6 +25,7 @@ acontece dentro da transação que trava o Processo, e cada pessoa tem a sua cha
 do gesto: repetir a confirmação completa os envios que não começaram e não reenvia nenhum.
 """
 
+import logging
 from zoneinfo import ZoneInfo
 
 from django.conf import settings
@@ -39,7 +40,7 @@ from processo_seletivo.comissoes.application import comando_de_comissao, exigir_
 from processo_seletivo.comissoes.application.comissao import identificador
 from processo_seletivo.convocacao.application import grupos as grupos_da_convocacao
 from processo_seletivo.convocacao.application import lugar, noutra_lista, resposta, selectors
-from processo_seletivo.convocacao.application.avisar import previsao
+from processo_seletivo.convocacao.application.avisar import previa_dos_avisos, previsao
 from processo_seletivo.convocacao.application.comunicar import (
     SEM_FORMA_DECLARADA,
     comunicar,
@@ -89,6 +90,8 @@ from processo_seletivo.publicacoes.domain.vocabulario_da_regra import (
 )
 from processo_seletivo.publicacoes.models import VersaoConsolidada
 from processo_seletivo.shared.api.problems import DomainError
+
+logger = logging.getLogger("processo_seletivo.convocacao")
 
 GESTO_TITULARES = "convocacao:convocar_titulares"
 #: A chamada individual e a para regularizar: a operação do próprio comando (152, FR-5818).
@@ -524,6 +527,8 @@ def conferencia_dos_titulares(
     complemento="",
     agora=None,
     orientar=None,
+    assina=None,
+    endereco_do_portal="",
 ):
     """O que a confirmação do gesto praticaria agora, **sem praticar nada** (140, FR-4800 a 4811).
 
@@ -586,6 +591,7 @@ def conferencia_dos_titulares(
                 vencimento=instante,
                 agora=agora,
                 orientacao=orientacao["efetiva"] if orientacao else None,
+                especie=nomes.VAGA_INICIAL,
             )
         ]
     return {
@@ -598,6 +604,19 @@ def conferencia_dos_titulares(
         "orientacao": orientacao,
         "mensagens": mensagens,
         "avisos": previsao([pessoa["id"] for pessoa in pessoas]) if canal.publicacao else None,
+        "cartas": _avisos_da_conferencia(
+            canal,
+            nome_de,
+            edital=edital,
+            versao=previa["versao"],
+            inscricoes=[pessoa["id"] for pessoa in pessoas],
+            vencimento=instante,
+            agora=agora,
+            orientacao=orientacao["efetiva"] if orientacao else None,
+            especie=nomes.VAGA_INICIAL,
+            assina=assina,
+            portal=endereco_do_portal,
+        ),
         "prazo": _prazo_da_conferencia(instante, origem, agora),
         "eventos": previa["eventos"],
         "por_que": {
@@ -619,6 +638,29 @@ def conferencia_dos_titulares(
         # mostra como público é o que a publicação imprime, e não o rótulo da gestão.
         "publico": _nomes_publicos(previa["versao"], perfil, marco_id, lista),
     }
+
+
+def _avisos_da_conferencia(canal, nome_de, **argumentos):
+    """O e-mail que a publicação cria, para ler antes de confirmar (231, FR-13320).
+
+    Na mensagem individual ele já está em `mensagens`; com os avisos desligados, nada sai.
+
+    **A falha dele não impede de convocar**, como a do aviso não impede a publicação (FR-11833 da
+    `214`): a conferência segue sem o e-mail para ler, e o motivo vai ao log.
+    """
+    from processo_seletivo.avisos.application.comando import envio_habilitado
+
+    if not canal.publicacao or not envio_habilitado():
+        return []
+    try:
+        previas = previa_dos_avisos(**argumentos)
+    except Exception:  # noqa: BLE001 — a prévia é leitura, e o ato não depende dela
+        logger.exception("O e-mail da convocação não se compôs para a conferência.")
+        return []
+    return [
+        {**grupo, "pessoas": [nome_de[inscricao] for inscricao in grupo["inscricoes"]]}
+        for grupo in previas
+    ]
 
 
 def _desistencias_anteriores(edital, versao, perfil_id, inscricoes):
@@ -794,6 +836,8 @@ def conferencia_da_chamada(
     justifica_precedencia=False,
     agora=None,
     orientar=None,
+    assina=None,
+    endereco_do_portal="",
 ):
     """O que a chamada individual praticaria agora, **sem praticar nada** (152, FR-5810 a FR-5817).
 
@@ -877,6 +921,7 @@ def conferencia_da_chamada(
                 vencimento=instante,
                 agora=agora,
                 orientacao=orientacao["efetiva"] if orientacao else None,
+                especie=especie,
             )
         ]
     return {
@@ -904,6 +949,19 @@ def conferencia_da_chamada(
         "orientacao": orientacao,
         "mensagens": mensagens,
         "avisos": previsao([inscricao]) if canal.publicacao else None,
+        "cartas": _avisos_da_conferencia(
+            canal,
+            {str(inscricao): f"{pessoa['protocolo']} — {pessoa['nome']}"},
+            edital=edital,
+            versao=verificada.versao,
+            inscricoes=[inscricao],
+            vencimento=instante,
+            agora=agora,
+            orientacao=orientacao["efetiva"] if orientacao else None,
+            especie=especie,
+            assina=assina,
+            portal=endereco_do_portal,
+        ),
         "prazo": _prazo_da_conferencia(instante, origem, agora),
         "eventos": eventos_do_cronograma(verificada.versao, agora=agora),
         "por_que": _por_que(especie, len(anteriores) + 1, verificada.apuracao),

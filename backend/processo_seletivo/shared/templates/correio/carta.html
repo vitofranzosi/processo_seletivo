@@ -1,0 +1,40 @@
+{% extends "correio/base.html" %}
+{% comment %}
+A carta da convocação publicada (231), em HTML: o texto congelado do aviso, nos lugares da carta, e
+nenhuma frase que o texto não tenha. `shared/correio.py` lê os lugares; aqui só se desenha.
+
+**Só a faixa muda de cor**, e a letra da carta é a com serifa que todo computador tem. Sem logomarca,
+sem imagem da assinatura e sem fonte de fora: o leitor de e-mail as bloqueia.
+
+A mensagem individual tem a mesma forma em `convocacao/mensagem/carta.html`. Mudou uma? Mude a outra.
+{% endcomment %}
+{% block titulo_do_documento %}{{ assunto }}{% endblock %}
+{% block preheader %}{{ preheader }}{% endblock %}
+{% block topo %}<tr><td class="carta-topo" bgcolor="#0b5a2a">
+<p class="carta-marca">{{ instituicao_por_extenso }}</p>
+<p class="carta-unidade">{% if unidade %}{{ unidade }} · {% endif %}Seleções</p>
+</td></tr>{% endblock %}
+{% block conteudo %}
+{% if carta.saudacao %}<p class="carta-texto">{{ carta.saudacao }}</p>{% endif %}
+<h1 class="carta-titulo">{{ carta.titulo }}</h1>
+<p class="carta-texto">{{ carta.abertura }}</p>
+<p class="carta-vaga">{{ carta.vaga }}</p>
+{% if carta.processo %}<p class="carta-processo">{{ carta.processo }}</p>{% endif %}
+<p class="carta-texto">{{ carta.historia }}</p>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" class="quadro">
+<tr><td class="carta-passo" bgcolor="#f1f5f2"><p class="rotulo">Seu próximo passo:</p>
+<p class="carta-acao">{{ carta.passo }}</p>
+{% if carta.prazo %}<p class="texto fim">{{ carta.prazo.rotulo }} <strong>{{ carta.prazo.linhas.0 }}</strong></p>
+{% endif %}{% for linha in carta.detalhes %}<p class="texto fim">{{ linha|urlize }}</p>
+{% endfor %}</td></tr>
+</table>
+{% include "correio/_botao.html" with endereco=carta.acao.endereco rotulo=carta.acao.rotulo %}
+<p class="carta-texto">{{ carta.ressalva }}</p>
+<p class="carta-texto">{{ carta.despedida }}</p>
+{% for linha in carta.assina %}<p class="{% if forloop.first %}carta-assina{% else %}carta-cargo{% endif %}">{{ linha }}</p>
+{% endfor %}<div class="depois-da-carta">
+{% for linha in carta.depois %}<p class="fraco">{{ linha|urlize }}</p>
+{% endfor %}</div>
+{% endblock %}
+{% block rodape %}{% for linha in assinatura %}<p class="{% if assinatura|length > 2 and forloop.first %}lema{% elif forloop.last %}nota{% else %}assinatura{% endif %}">{{ linha }}</p>
+{% endfor %}{% endblock %}

@@ -25,6 +25,9 @@ VAGA_INICIAL = "VAGA_INICIAL"
 SUPLENCIA = "SUPLENCIA"
 PARA_REGULARIZAR = "PARA_REGULARIZAR"
 ESPECIES_DE_CONVOCACAO = (VAGA_INICIAL, SUPLENCIA, PARA_REGULARIZAR)
+#: As que a pessoa recebe como boa notícia (231). Quem é chamado para regularizar teve resultado
+#: indeferido, e "parabéns" se leria como aprovação.
+ESPECIES_QUE_CELEBRAM = (VAGA_INICIAL, SUPLENCIA)
 
 # --- Espécies de desfecho (019, R-006) ----------------------------------------------------------
 # **Sete, e os dois últimos de exclusão são distintos de propósito** (`D-011`). *Não atendimento à

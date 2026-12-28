@@ -55,7 +55,8 @@ fazer.
 passos sobem para o lado da chamada, e os cartões ocupam a largura que a coluna de leitura deixava
 vazia. A ordem do documento não muda: é a do leitor de tela e do Tab — a grade só move as caixas.
 {% endcomment %}
-<div class="pagina-da-convocacao com-passos">
+<div class="pagina-da-convocacao com-passos{% if titulo_do_painel %} com-painel{% endif %}">
+{% if titulo_do_painel %}{% include "portal/_painel_da_convocacao.html" %}{% endif %}
 {% include "portal/_chamada_da_convocacao.html" %}
 {% include "portal/_onde_voce_esta.html" %}
 {% if obrigacoes %}{% include "portal/_obrigacoes_da_convocacao.html" %}{% endif %}

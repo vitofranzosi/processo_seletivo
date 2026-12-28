@@ -27,6 +27,8 @@ from tests.interface.test_portal_convocacao import entrar_como
 
 ADVERTENCIA = situacao.NAO_ATENDIMENTO_PODE_SER_REGISTRADO
 CONVOCADO = "Você tem uma convocação!"
+#: O painel verde, até a pessoa começar a responder (231, FR-13310); o nome é o da inscrição.
+PAINEL = "Parabéns, ‹nome›! Você tem uma convocação."
 ACOMPANHE = "Acompanhe sua convocação"
 
 
@@ -67,7 +69,7 @@ def _situacao(pagina):
 # (cenário, título, advertências na convocação, advertências no acompanhamento)
 CENARIOS = [
     # Com providência pendente: o título de hoje e a advertência uma vez em cada tela.
-    ("C1", CONVOCADO, 1, 1),
+    ("C1", PAINEL, 1, 1),
     ("F", CONVOCADO, 1, 1),
     ("T-pendencia-nova", CONVOCADO, 1, 1),
     # Sem providência: o título novo e nenhuma advertência (SC-2000).
@@ -78,9 +80,9 @@ CENARIOS = [
     ("T-sem-vencimento", ACOMPANHE, 0, 0),
     ("T-prazo-nao-iniciado", ACOMPANHE, 0, 0),
     # Sem documento, a página também a diz (214, FR-11801).
-    ("B", CONVOCADO, 1, 1),
+    ("B", PAINEL, 1, 1),
     ("B2", ACOMPANHE, 0, 0),
-    ("sem-documento-nem-requerimento", CONVOCADO, 1, 1),
+    ("sem-documento-nem-requerimento", PAINEL, 1, 1),
     # Controle: com providência, mas o prazo não começou — nenhuma advertência, como hoje.
     ("K", CONVOCADO, 0, 0),
 ]
@@ -96,7 +98,7 @@ def test_o_titulo_e_a_advertencia_seguem_a_providencia(
     convocacao = _main(client, cenario, "portal:convocacao")
     acompanhamento = _main(client, cenario, "portal:acompanhamento")
 
-    assert _titulo(convocacao) == titulo
+    assert _titulo(convocacao) == titulo.replace("‹nome›", cenario.pessoa.nome.split()[0])
     assert _texto(convocacao).count(ADVERTENCIA) == na_convocacao
     assert _texto(_situacao(acompanhamento)).count(ADVERTENCIA) == no_acompanhamento
 

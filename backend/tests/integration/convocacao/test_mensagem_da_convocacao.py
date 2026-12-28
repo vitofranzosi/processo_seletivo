@@ -24,7 +24,7 @@ from django.utils import timezone
 from processo_seletivo.convocacao.application import comunicar as modulo_do_envio
 from processo_seletivo.convocacao.application.comunicar import comunicar as emitir
 from processo_seletivo.convocacao.application.comunicar import escolha_de
-from processo_seletivo.convocacao.domain.mensagem import CORRECAO, INICIAL
+from processo_seletivo.convocacao.domain.mensagem import CARTA, CORRECAO
 from processo_seletivo.convocacao.domain.prazo_apresentado import apresentar
 from processo_seletivo.convocacao.models import ComunicacaoEmitida, Convocacao
 from tests.fixtures import jornada_do_convocado as jornada
@@ -232,14 +232,14 @@ class TestAsVariantes:
         jornada.montar("A", fx)
         texto, _ = partes(caixa[-1])
 
-        assert "Esta convocação ainda não é o resultado:" in texto
+        assert "e ainda não é o resultado:" in texto
         assert "matrícula" not in texto.lower()
 
     def test_a_ressalva_com_o_requerimento(self, caixa, fx):
         jornada.montar("C1", fx)
         texto, _ = partes(caixa[-1])
 
-        assert "Esta convocação ainda não é a matrícula:" in texto
+        assert "e ainda não é a matrícula:" in texto
 
     def test_sem_vencimento_o_assunto_nao_leva_data(self, caixa, fx):
         """Caso-limite: sem vencimento registrado, o prazo é o que o Edital publica."""
@@ -465,7 +465,7 @@ class TestAReconstrucao:
         corrigir(edital, gestor, b, chave="r1-c", vencimento=timezone.now() + timedelta(days=9))
         c = Convocacao.objects.get(convocacao_anterior=b)
 
-        for convocacao, modelo in ((a, INICIAL), (c, CORRECAO)):
+        for convocacao, modelo in ((a, CARTA), (c, CORRECAO)):
             enviada = _comunicacao(convocacao)
             relida = Convocacao.objects.get(id=convocacao.id)
             escolha = escolha_de(relida, instante=enviada.enviado_em)
@@ -476,14 +476,14 @@ class TestAReconstrucao:
         assert escolha_de_c.citada.vencimento == a.vencimento
 
     def test_sem_anterior_nao_le_a_cadeia(self, caixa, cenario, gestor, django_assert_num_queries):
-        """A primeira chamada é a inicial sem consultar a cadeia: só a lista da chamada é lida."""
+        """A primeira chamada é a carta sem consultar a cadeia: só a lista da chamada é lida."""
         edital, _, _ = cenario
         a = Convocacao.objects.select_related("versao").get(id=chamar(edital, gestor, chave="q").id)
 
         with django_assert_num_queries(1):
             escolha = escolha_de(a, instante=timezone.now())
 
-        assert escolha.modelo == INICIAL
+        assert escolha.modelo == CARTA
 
     def test_a_variante_se_refaz(self, caixa, fx):
         cenario = jornada.montar("C1", fx)
@@ -492,7 +492,7 @@ class TestAReconstrucao:
 
         escolha = escolha_de(relida, instante=enviada.enviado_em)
 
-        assert (escolha.modelo, escolha.variante) == (INICIAL, "documento_e_requerimento")
+        assert (escolha.modelo, escolha.variante) == (CARTA, "documento_e_requerimento")
 
 
 def test_o_envio_da_convocacao_continua_em_comunicar():

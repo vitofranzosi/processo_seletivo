@@ -259,7 +259,13 @@ def test_b_e_b2_sem_documento_dizem_o_que_fazer(fx, client, letra):
     # O título de primeiro nível passou a ser o da chamada (121, FR-3868), e "O que fazer" subiu um
     # nível, para não pular do h1 ao h3. Com o Requerimento — o único pedido da chamada — já
     # enviado, não há providência pendente, e o título é o de acompanhar (154, FR-6201, D-006).
-    esperado = obrigacoes.TITULO_ABERTA if letra == "B" else obrigacoes.TITULO_SEM_PROVIDENCIA
+    # Antes de a pessoa responder, o título é o do painel (231).
+    primeiro_nome = cenario.pessoa.nome.split()[0]
+    esperado = (
+        f"Parabéns, {primeiro_nome}! Você tem uma convocação."
+        if letra == "B"
+        else obrigacoes.TITULO_SEM_PROVIDENCIA
+    )
     assert titulo_da_pagina(pagina) == esperado
     bloco_do_que_fazer = frases.PREENCHER_E_ENVIAR if letra == "B" else frases.AGUARDAR_A_ANALISE
     assert titulos(pagina)[0] == bloco_do_que_fazer

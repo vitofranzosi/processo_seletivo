@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carta da convocação: protótipos</title>
+<style>
+/*TOKENS*/
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo-p);color:var(--texto);font:16px/1.55 "Open Sans","Segoe UI",system-ui,sans-serif}
+.topo{background:var(--branco);border-bottom:1px solid var(--linha-forte);padding:18px 24px 0}
+.topo h1{margin:0;font-size:22px;line-height:1.3}
+.topo p{margin:2px 0 12px;color:var(--texto-fraco);max-width:90ch}
+[role=tablist]{display:flex;gap:4px;overflow-x:auto}
+[role=tab]{flex:none;min-height:44px;border:0;border-bottom:3px solid transparent;background:none;font:inherit;font-weight:600;color:var(--texto-fraco);padding:8px 14px;cursor:pointer}
+[role=tab][aria-selected=true]{color:var(--verde-texto);border-color:var(--verde)}
+:focus-visible{outline:3px solid var(--verde);outline-offset:2px}
+[role=tabpanel]{display:grid;grid-template-columns:300px minmax(0,1fr);gap:24px;padding:24px;max-width:1640px;margin:0 auto}
+[hidden]{display:none!important}
+.casos{display:grid;gap:4px;align-content:start}
+.casos button{display:block;width:100%;text-align:left;min-height:44px;padding:8px 12px;border:1px solid transparent;border-radius:8px;background:none;font:inherit;cursor:pointer;color:var(--texto)}
+.casos button:hover{background:var(--branco)}
+.casos button[aria-pressed=true]{background:var(--branco);border-color:var(--verde);font-weight:600}
+.casos h2{font-size:14px;margin:14px 0 2px 12px;color:var(--texto-fraco);font-weight:600}
+.casos h2:first-child{margin-top:0}
+.nota{margin:0 0 14px;max-width:88ch}
+.nota b{display:inline-block;margin-right:6px;padding:1px 8px;border-radius:99px;background:var(--verde-claro);color:var(--verde-texto);font-size:14px}
+.nota b.hoje{background:var(--cinza-fundo);color:var(--texto)}
+.nota b.depois{background:var(--azul-fundo);color:var(--azul)}
+.barra{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:0 0 12px}
+.par{display:inline-flex;border:1px solid var(--linha-forte);border-radius:8px;overflow:hidden;background:var(--branco)}
+.par button{min-height:40px;border:0;background:none;padding:6px 14px;font:inherit;font-size:15px;cursor:pointer;color:var(--texto)}
+.par button[aria-pressed=true]{background:var(--verde-escuro);color:#fff}
+.barra label{display:inline-flex;gap:8px;align-items:center;min-height:40px}
+.assunto{margin:0 0 10px;padding:10px 14px;background:var(--branco);border:1px solid var(--linha);border-radius:8px;overflow-wrap:anywhere}
+.palco{overflow-x:auto}
+iframe{display:block;border:1px solid var(--linha-forte);border-radius:8px;background:#fff;width:100%;height:600px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--branco);border:1px solid var(--linha);border-radius:8px;padding:16px;font:14px/1.6 ui-monospace,Menlo,monospace;margin:0;max-width:760px}
+/* gestão */
+.gestao{display:grid;grid-template-columns:212px minmax(0,1fr);background:#f8f8f8;border:1px solid var(--linha-forte);border-radius:8px;overflow:hidden}
+.lado{background:#fff;border-right:1px solid var(--borda);padding:14px 8px;font-size:15px}
+.lado svg{display:block;height:28px;width:auto;margin:0 8px 16px}
+.lado small{display:block;margin:12px 10px 4px;color:var(--texto-fraco);font-weight:600;font-size:13px}
+.lado span{display:block;padding:7px 10px;border-radius:6px}
+.lado .aqui{background:var(--verde-claro);color:var(--verde-texto);font-weight:600}
+.miolo{padding:20px 24px 28px;min-width:0}
+.miolo h2{font-size:24px;margin:0 0 2px;line-height:1.3}
+.miolo .sub{color:var(--texto-fraco);margin:0 0 16px}
+.cartao{background:#fff;border:1px solid var(--borda);border-radius:10px;padding:16px;margin:0 0 16px}
+.cartao h3{margin:0 0 8px;font-size:18px}
+.quatro{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.canais:last-child{margin:0}.quatro small,.canais dt{display:block;font-size:13px;font-weight:600;color:var(--texto-fraco)}
+.quatro strong{display:block}
+.dois{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px;align-items:start}
+.canais{margin:0 0 10px}.canais dd{margin:0 0 8px}
+.campo label,.campo .rot{display:block;font-weight:600;margin:0 0 4px}
+.campo textarea,.campo select{width:100%;font:inherit;padding:9px 10px;border:1px solid #8a8a8a;border-radius:6px;background:#fff;color:inherit}
+.campo{margin:0 0 16px}.campo p{margin:4px 0 0;font-size:14px;color:var(--texto-fraco)}
+.campo .aviso{color:var(--amarelo);font-weight:600}
+.fixo{margin:0;padding:0 0 0 20px}.fixo li{margin:0 0 4px}
+.b{display:inline-block;min-height:42px;padding:8px 16px;border-radius:6px;border:1px solid var(--verde);background:var(--verde);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+.b.s{background:#fff;color:var(--verde-texto)}
+.b.r{background:var(--vermelho);border-color:var(--vermelho)}
+.acoes{display:flex;flex-wrap:wrap;gap:10px;margin:0}
+.dito{margin:10px 0 0;padding:10px 12px;background:var(--verde-claro);border-radius:6px}
+@media(max-width:1000px){[role=tabpanel]{grid-template-columns:minmax(0,1fr);padding:16px}.casos{display:flex;overflow-x:auto;align-items:center;padding-bottom:6px}.casos button{flex:none;width:auto}.casos h2{flex:none;margin:0 4px 0 12px}.casos h2:first-child{margin-left:0}.gestao{grid-template-columns:minmax(0,1fr)}.lado{display:none}.dois,.quatro{grid-template-columns:minmax(0,1fr)}.quatro{gap:10px}}
+</style>
+</head>
+<body>
+<header class="topo">
+<h1>Carta da convocação: protótipos</h1>
+<p>Estudo de 27/12/2026. Nada foi implementado. Pessoas, Editais e endereços são fictícios.</p>
+<div role="tablist" aria-label="Protótipos">
+<button role="tab" id="t-email" aria-controls="email" aria-selected="true">E-mail</button>
+<button role="tab" id="t-portal" aria-controls="portal" aria-selected="false">Portal do candidato</button>
+<button role="tab" id="t-gestao" aria-controls="gestao" aria-selected="false">Gestão</button>
+</div>
+</header>
+<main>
+<section role="tabpanel" id="email" aria-labelledby="t-email">
+<nav class="casos" id="casos-email" aria-label="E-mails"></nav>
+<div>
+<p class="nota" id="nota-email"></p>
+<div class="barra">
+<span class="par" id="forma-email"><button data-f="carta-" aria-pressed="true">Carta assinada</button><button data-f="" aria-pressed="false">Painel</button></span>
+<span class="par" id="largura-email"><button data-l="640" aria-pressed="true">Computador</button><button data-l="375" aria-pressed="false">Celular</button><button data-l="0" aria-pressed="false">Só texto</button></span>
+<label id="com-nome"><input type="checkbox" id="nome" checked> Com o primeiro nome (decisão 2)</label>
+</div>
+<p class="assunto"><strong>Assunto:</strong> <span id="assunto"></span></p>
+<div class="palco"><iframe id="quadro-email" title="E-mail"></iframe><pre id="texto" hidden></pre></div>
+</div>
+</section>
+<section role="tabpanel" id="portal" aria-labelledby="t-portal" hidden>
+<nav class="casos" id="casos-portal" aria-label="Situações da convocação"></nav>
+<div>
+<p class="nota" id="nota-portal"></p>
+<div class="barra"><span class="par" id="forma-portal"><button data-f="" aria-pressed="true">Painel</button><button data-f="carta" aria-pressed="false">Carta assinada</button></span><span class="par" id="largura-portal"><button data-l="375" aria-pressed="true">Celular</button><button data-l="1240" aria-pressed="false">Computador</button></span></div>
+<div class="palco"><iframe id="quadro-portal" title="Portal do candidato"></iframe></div>
+</div>
+</section>
+<section role="tabpanel" id="gestao" aria-labelledby="t-gestao" hidden>
+<nav class="casos" id="casos-gestao" aria-label="Telas da gestão"></nav>
+<div>
+<p class="nota" id="nota-gestao"></p>
+<div class="gestao">
+<div class="lado"><!--LOGO--><small>Trabalho</small><span id="l-processos">Processos Seletivos</span><span>Minhas atividades</span><span>Agenda</span><small>Unidade</small><span>Autoridades da unidade</span><span id="l-modelos">Modelos de aviso</span></div>
+<div class="miolo" id="conferir">
+<h2>Convocar os titulares</h2><p class="sub">Confira e confirme. Nada foi gravado nem enviado até aqui.</p>
+<div class="cartao quatro">
+<div><small>Quem</small><strong>12 titulares</strong>Um ato só, com uma convocação para cada pessoa.</div>
+<div><small>Vaga</small><strong>Especialização em Docência para a Educação Profissional</strong>Edital 57/2026</div>
+<div><small>Por quê</small><strong>Estão entre as vagas</strong>São as próximas pessoas da fila.</div>
+<div><small>Prazo para atender</small><strong>Até terça-feira, 19/01/2027, às 17h00</strong>Vence em 7 dias.</div>
+</div>
+<div class="dois">
+<div>
+<div class="cartao"><h3>Onde será publicada</h3><p><strong>Na página desta seleção, no GPS.</strong> Definido no Edital.</p><p><strong>Quem assina a publicação e a carta</strong><br>Helena Duarte Prado, Diretora-Geral do Cefor</p></div>
+<div class="cartao"><h3>O que cada pessoa recebe</h3>
+<dl class="canais"><dt>E-mail</dt><dd>A carta da convocação. 12 pessoas serão avisadas por e-mail.</dd><dt>Área do candidato</dt><dd>A convocação, o prazo e a explicação, a partir da publicação.</dd></dl>
+<p><strong>Entregar os documentos pessoalmente.</strong> Definido no Edital.</p></div>
+<div class="cartao"><h3>Ao confirmar</h3><p>As 12 pessoas são convocadas, a relação vai para a página pública, e o prazo começa a contar.</p><p class="acoes"><button class="b r" type="button">Convocar e publicar</button><button class="b s" type="button">Cancelar</button></p></div>
+</div>
+<div class="cartao"><h3>O e-mail, como a pessoa o verá</h3>
+<div class="barra"><span class="par" id="largura-conferir"><button data-l="640" aria-pressed="true">Computador</button><button data-l="375" aria-pressed="false">Celular</button></span></div>
+<div class="palco"><iframe id="quadro-conferir" title="E-mail da convocação"></iframe></div></div>
+</div>
+</div>
+<div class="miolo" id="modelo" hidden>
+<h2>Carta da convocação</h2><p class="sub">A palavra da unidade na carta que o GPS envia a cada pessoa convocada. Vale para as próximas convocações da unidade.</p>
+<div class="dois">
+<div>
+<div class="cartao">
+<div class="campo"><label for="palavra">Palavra da unidade</label>
+<textarea id="palavra" rows="5" maxlength="300" aria-describedby="ajuda-palavra">No Cefor, a educação a distância aproxima pessoas de todo o Espírito Santo. Será um prazer ter você por perto nas próximas etapas.</textarea>
+<p id="ajuda-palavra"><span id="conta"></span> Vai a estudantes, bolsistas e servidores: escreva o que serve a todos. Em branco, a carta sai só com o texto do GPS.</p>
+<p class="aviso" id="promessa" role="status"></p></div>
+<div class="campo"><span class="rot">Quem assina</span>Quem assinar a publicação de cada convocação.<p>Escolhe-se ao convocar, como hoje. Nada a configurar aqui.</p></div>
+<p class="acoes"><button class="b" type="button" id="salvar">Salvar</button><button class="b s" type="button" id="testar">Enviar teste para mim</button></p>
+<p class="dito" id="dito" role="status" hidden></p>
+</div>
+<div class="cartao"><h3>O que não se edita aqui</h3>
+<ul class="fixo"><li>O título e a abertura, que mudam com a chamada</li><li>A vaga, o Edital, o próximo passo, o local e o prazo</li><li>O link, a referência à publicação oficial e as ressalvas</li><li>A correção e a chamada para regularizar, que não levam a palavra da unidade</li></ul></div>
+</div>
+<div class="cartao"><h3>Prévia</h3>
+<div class="barra"><span class="par" id="caso-modelo"><button data-c="primeira" aria-pressed="true">Primeira chamada</button><button data-c="seguinte" aria-pressed="false">Chamada seguinte</button></span>
+<span class="par" id="largura-modelo"><button data-l="640" aria-pressed="true">Computador</button><button data-l="375" aria-pressed="false">Celular</button></span></div>
+<div class="palco"><iframe id="quadro-modelo" title="Prévia da carta"></iframe></div></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<script>
+{
+const EMAILS=/*EMAILS*/, CSS=/*CSS*/, LOGO=/*LOGOJS*/;
+const $=i=>document.getElementById(i);
+const ajustar=(q,l)=>{q.style.width=l+'px';q.style.zoom=1;const cabe=q.parentElement.clientWidth;if(cabe)q.style.zoom=Math.min(1,cabe/l);const f=()=>{const d=q.contentDocument;if(d&&d.body)q.style.height=Math.ceil(d.documentElement.getBoundingClientRect().height)+2+'px'};q.onload=()=>{f();setTimeout(f,60)};if(q.contentDocument&&q.contentDocument.readyState==='complete')setTimeout(f,60)};
+const marcar=(g,b)=>g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+const MVP='<b>Proposto</b>',HOJE='<b class="hoje">Como é hoje</b>',DEPOIS='<b class="depois">Evolução</b>';
+const casos=(id,lista,ver)=>{const n=$(id);n.innerHTML=lista.map(c=>c.h?`<h2>${c.h}</h2>`:`<button data-c="${c.id}" aria-pressed="false">${c.n}</button>`).join('');
+ n.onclick=e=>{const b=e.target.closest('button');if(b){marcar(n,b);ver(b.dataset.c)}};const p=n.querySelector('button');marcar(n,p);ver(p.dataset.c)};
+
+// abas
+const abas=[...document.querySelectorAll('[role=tab]')];
+const abrir=t=>{abas.forEach(x=>{const s=x===t;x.setAttribute('aria-selected',s);x.tabIndex=s?0:-1;$(x.getAttribute('aria-controls')).hidden=!s});dispatchEvent(new Event('reajustar'))};
+abas.forEach((t,i)=>{t.onclick=()=>abrir(t);t.onkeydown=e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){const n=abas[(i+d+abas.length)%abas.length];abrir(n);n.focus()}}});
+
+// e-mail
+const NOTAS={
+primeira:MVP+'O mesmo e-mail de hoje, com abertura de carta. O próximo passo, o prazo e a referência à publicação oficial continuam.',
+seguinte:MVP+'Quem esperou lê que chegou a sua vez. O texto vem da espécie da convocação, que o GPS já registra.',
+nada:MVP+'É o caso em que não há nada a fazer. Hoje o e-mail quase não diz o que aconteceu (veja em “Como é hoje”).',
+professor:MVP+'A mesma carta em outro tipo de seleção. O nome da vaga fica numa linha própria, e nenhuma frase fala em curso ou estudante.',
+hoje:HOJE+'O e-mail que sai na publicação dos convocados, composto pelo código atual.',
+'hoje-nada':HOJE+'O mesmo e-mail quando a convocação não pede nada da pessoa.',
+regularizar:HOJE+'Continua sóbrio, de propósito: a pessoa teve um resultado indeferido e precisa resolvê-lo. Celebrar aqui se leria como aprovação.',
+correcao:HOJE+'Também não muda: a carta corrigida precisa dizer o que deixou de valer, e não celebrar de novo.'};
+let caso='primeira',larg=640,forma='carta-';
+const DA_CARTA={primeira:MVP+'Recomendada, a partir das cartas da NYU e de Princeton: saudação, texto corrido e assinatura. Quem assina é quem já assina a publicação dos convocados.',seguinte:MVP+'Quem esperou lê que chegou a sua vez. O texto vem da espécie da convocação, que o GPS já registra.'};
+const verEmail=()=>{const dupla=!!EMAILS['carta-'+caso],k=(dupla?forma:'')+caso;const par=$('nome').checked&&EMAILS[k+'-nome']?EMAILS[k+'-nome']:EMAILS[k];$('forma-email').hidden=!dupla;
+ $('com-nome').hidden=!EMAILS[caso+'-nome'];$('nota-email').innerHTML=forma&&DA_CARTA[caso]||NOTAS[caso];$('assunto').textContent=par.assunto;
+ $('texto').hidden=larg!==0;$('quadro-email').hidden=larg===0;$('texto').textContent=par.texto;
+ if(larg){ajustar($('quadro-email'),larg);$('quadro-email').srcdoc=par.html}};
+casos('casos-email',[{h:'Proposta'},{id:'primeira',n:'Primeira chamada'},{id:'seguinte',n:'Chamada seguinte'},{id:'nada',n:'Nada a fazer'},{id:'professor',n:'Professor substituto'},{h:'Sem celebração'},{id:'regularizar',n:'Chamada para regularizar'},{id:'correcao',n:'Convocação corrigida'},{h:'Como é hoje'},{id:'hoje',n:'Primeira chamada'},{id:'hoje-nada',n:'Nada a fazer'}],c=>{caso=c;verEmail()});
+$('largura-email').onclick=e=>{const b=e.target.closest('button');if(b){marcar($('largura-email'),b);larg=+b.dataset.l;verEmail()}};
+$('nome').onchange=verEmail;
+$('forma-email').onclick=e=>{const b=e.target.closest('button');if(b){marcar($('forma-email'),b);forma=b.dataset.f;verEmail()}};
+
+// portal
+const VAGA='Especialização em Docência para a Educação Profissional';
+const caminho='<svg class="caminho-da-carta" viewBox="0 0 384 260" preserveAspectRatio="xMaxYMid slice" aria-hidden="true"><path pathLength="1" d="M30 300 V200 Q30 172 58 172 H128 Q156 172 156 144 V92 Q156 64 184 64 H262" fill="none" stroke="#2F9E41" stroke-width="34"/><circle cx="306" cy="64" r="26" fill="#FF373E"/></svg>';
+const passos=(l)=>`<section class="passos-da-convocacao"><h2>Onde você está</h2><ol>${l.map(p=>`<li class="${p[2]||''}"><strong>${p[0]}</strong> <span class="estado">${p[1]}</span>${p[3]?` <span class="detalhe-do-passo">${p[3]}</span>`:''}</li>`).join('')}</ol></section>`;
+const prazo=(v)=>`<div class="cartao-do-prazo"${v?'':' style="border-left-color:var(--borda)"'}><p class="rotulo-do-prazo">Prazo desta convocação</p><p class="data-do-prazo">até 19/01/2027, às 17h00</p><p class="contagem-do-prazo">terça-feira · faltam 7 dias</p></div>`;
+const entrega=`<section class="o-que-fazer"><p class="rotulo-do-passo">Seu próximo passo</p><h2>Entregar os documentos pessoalmente</h2><dl class="como-atender"><dt>Quando</dt><dd>Até 19/01/2027, às 17h00. Atendimento: das 9h às 12h.</dd><dt>Onde</dt><dd>Secretaria Acadêmica, Rua Exemplo, 30, Vitória</dd></dl><p class="acao-da-chamada"><a class="principal" href="#">Ver o que levar</a></p><h3 class="o-que-vem-depois">O que vem depois</h3><p>A comissão confere os documentos e registra o resultado, que aparece nesta página.</p></section>`;
+const fim='<p class="consequencia">Se você não atender no prazo, a comissão poderá registrar o não atendimento desta convocação. Se não quiser a vaga, você pode <a href="#">desistir dela</a>.</p><p class="ressalva">Esta convocação ainda não é o resultado: a comissão o registra depois.</p>';
+const carta=(t,p)=>`<header class="carta-da-convocacao">${caminho}<p class="contexto-da-chamada">${VAGA} · Edital 57/2026</p><h1>${t}</h1><p>${p}</p></header>`;
+const papel=(t,p)=>`<header class="papel-da-convocacao"><p class="contexto-da-chamada">${VAGA} · Edital 57/2026</p><h1>${t}</h1><p>É com alegria que o Ifes chama você para esta vaga. ${p}</p><p class="assinatura-da-carta"><strong>Helena Duarte Prado</strong>Diretora-Geral do Cefor</p></header>`;
+const TIT={primeira:'Parabéns, Ana! Você tem uma convocação.',nada:'Parabéns, Ana! Você tem uma convocação.',seguinte:'Chegou a sua vez, Ana! Você tem uma convocação.'};
+const antes=(t,p)=>`<p class="contexto-da-chamada">${VAGA} · Edital 57/2026</p><h1>${t}</h1><p class="motivo-da-chamada">${p}</p>`;
+const AGORA=[['Convocação','Feito','feito'],['Entrega pessoal dos documentos','Agora · com você','agora'],['Análise pela comissão','Depois · com a comissão','',''],['Resultado da convocação','Depois','','Aparece nesta página.']];
+const MOTIVO='A comissão chamou você para uma das vagas da lista Ampla concorrência, pela sua posição na classificação.';
+const P={
+primeira:{nota:MVP+'O cabeçalho vira carta, com o primeiro nome, porque aqui a pessoa já entrou. Abaixo dele, a página é a mesma de hoje, na mesma ordem.',
+ h:carta('Parabéns, Ana! Você tem uma convocação.',MOTIVO)+`<section class="chamada-da-convocacao">${prazo(1)}${entrega}${fim}</section>`+passos(AGORA),c:1},
+seguinte:{nota:MVP+'A chamada seguinte diz que chegou a vez da pessoa, com a mesma explicação que a página já dá hoje.',
+ h:carta('Chegou a sua vez, Ana! Você tem uma convocação.','A comissão chamou você porque uma vaga da lista Ampla concorrência ficou livre, e você é a próxima pessoa na classificação.')+`<section class="chamada-da-convocacao">${prazo(1)}${entrega}${fim}</section>`+passos(AGORA),c:1},
+nada:{nota:MVP+'Sem nada a fazer, a carta é a página: a pessoa entra, entende o que aconteceu e sabe o que vem depois.',
+ h:carta('Parabéns, Ana! Você tem uma convocação.',MOTIVO)+`<section class="chamada-da-convocacao"><section class="o-que-fazer nada-a-fazer"><p class="rotulo-do-passo">Seu próximo passo</p><h2>Você não precisa fazer nada</h2><p>Sua matrícula usa os documentos que você enviou na inscrição.</p><h3 class="o-que-vem-depois">O que vem depois</h3><p>A comissão registra o resultado, que aparece nesta página.</p></section><p class="ressalva">Esta convocação ainda não é o resultado: a comissão o registra depois.</p></section>`+passos([['Convocação','Feito','feito'],['Documentos da inscrição','Já enviados','feito'],['Análise pela comissão','Agora · com a comissão','agora'],['Resultado da convocação','Depois','','Aparece nesta página.']]),c:1},
+feita:{nota:HOJE+'Depois que a pessoa faz a parte dela, a carta sai e a página volta a ser a de hoje. O mesmo vale para o prazo vencido e para o resultado.',
+ h:`<section class="chamada-da-convocacao">${antes('Acompanhe sua convocação',MOTIVO)}${prazo(0)}<section class="o-que-fazer nada-a-fazer"><p class="rotulo-do-passo">Seu próximo passo</p><h2>Aguardar o resultado</h2><p>A comissão já recebeu os seus documentos. Não falta nada seu.</p></section></section>`+passos([['Convocação','Feito','feito'],['Entrega pessoal dos documentos','Feito','feito'],['Análise pela comissão','Agora · com a comissão','agora'],['Resultado da convocação','Depois','','Aparece nesta página.']])},
+regularizar:{nota:HOJE+'Na chamada para regularizar, nada muda.',
+ h:`<section class="chamada-da-convocacao">${antes('Você tem uma convocação!','A comissão chamou você para regularizar a sua situação na lista Ampla concorrência, porque há vaga.')}${prazo(1)}<section class="o-que-fazer"><p class="rotulo-do-passo">Seu próximo passo</p><h2>Enviar 1 documento</h2><p class="acao-da-chamada"><a class="principal" href="#">Ver o que falta</a></p></section>${fim}</section>`+passos([['Convocação','Feito','feito'],['Enviar documento','Agora · com você','agora'],['Análise pela comissão','Depois · com a comissão'],['Resultado da convocação','Depois','','Aparece nesta página.']])}};
+let cp='primeira',lp=375,fp='';
+const DO_PAPEL='Alternativa: a carta que chegou por e-mail continua aqui, mais curta e com a mesma assinatura. O resto da página é o de hoje, na mesma ordem.';
+const verPortal=()=>{const p=P[cp],q=$('quadro-portal');$('forma-portal').hidden=!p.c;let h=p.h;if(p.c&&fp){const m=h.match(/<header class="carta-da-convocacao">.*?<\/h1><p>(.*?)<\/p><\/header>/s);h=h.replace(m[0],()=>papel(TIT[cp],m[1]))}$('nota-portal').innerHTML=p.c&&fp?MVP+DO_PAPEL:p.nota;ajustar(q,lp);
+ q.srcdoc=`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>${CSS}</style></head><body><header class="topo"><a class="marca" href="#">${LOGO}<span class="area-do-portal"><strong>Portal do candidato</strong> <span class="de-quem-e">Cefor/Ifes</span></span></a><nav class="acessos"><span class="quem-esta"><a class="no-topo" href="#">Minhas inscrições</a><span class="nome">Ana Ribeiro</span><button class="sair" type="button">Sair</button></span></nav></header><main id="conteudo"><div class="pagina-da-convocacao com-passos${p.c?' com-carta':''}">${h}</div></main></body></html>`};
+casos('casos-portal',[{h:'Proposta'},{id:'primeira',n:'Primeira chamada'},{id:'seguinte',n:'Chamada seguinte'},{id:'nada',n:'Nada a fazer'},{h:'Sem mudança'},{id:'feita',n:'Depois de atender'},{id:'regularizar',n:'Chamada para regularizar'}],c=>{cp=c;verPortal()});
+$('largura-portal').onclick=e=>{const b=e.target.closest('button');if(b){marcar($('largura-portal'),b);lp=+b.dataset.l;verPortal()}};
+
+$('forma-portal').onclick=e=>{const b=e.target.closest('button');if(b){marcar($('forma-portal'),b);fp=b.dataset.f;verPortal()}};
+
+// gestão
+let lc=640,lm=640,cm='primeira';
+const verConferir=()=>{ajustar($('quadro-conferir'),lc);$('quadro-conferir').srcdoc=EMAILS['carta-primeira'].html};
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const verModelo=()=>{const t=$('palavra').value.trim();let h=EMAILS['carta-'+cm].html;
+ const m=h.match(/<p style="[^"]*">[^<]*que trabalhamos\.<\/p>/);
+ if(m&&t){const est=m[0].match(/style="[^"]*"/)[0];h=h.replace(m[0],()=>m[0]+(t?`<p ${est}>${esc(t)}</p>`:''))}
+ ajustar($('quadro-modelo'),lm);$('quadro-modelo').srcdoc=h;$('conta').textContent=t.length+' de 300 caracteres.';
+ const p=t.match(/aprovad[oa]s?|matriculad[oa]s?|contratad[oa]s?|vaga (é|está) (sua|garantida)|bem-vind[oa]s? ao (curso|ifes)/i);
+ $('promessa').textContent=p?`“${p[0]}” diz mais do que a convocação decide: o resultado ainda será registrado. Confira antes de salvar.`:''};
+const NG={conferir:MVP+'Hoje, quando a convocação é por publicação, esta tela não mostra o e-mail que vai sair. A mudança é a prévia à direita. Quem assina já se escolhe hoje; passa a assinar também a carta.',
+modelo:DEPOIS+'Fora do MVP. É uma linha a mais em “Modelos de aviso”, e não uma área nova. Só vale construir se as unidades pedirem voz própria. Os campos funcionam: experimente escrever “você está matriculado”.'};
+casos('casos-gestao',[{h:'Proposta'},{id:'conferir',n:'Conferir antes de convocar'},{h:'Evolução possível'},{id:'modelo',n:'A palavra da unidade'}],c=>{$('nota-gestao').innerHTML=NG[c];$('conferir').hidden=c!=='conferir';$('modelo').hidden=c!=='modelo';$('l-processos').className=c==='conferir'?'aqui':'';$('l-modelos').className=c==='modelo'?'aqui':'';c==='conferir'?verConferir():verModelo()});
+$('largura-conferir').onclick=e=>{const b=e.target.closest('button');if(b){marcar($('largura-conferir'),b);lc=+b.dataset.l;verConferir()}};
+$('largura-modelo').onclick=e=>{const b=e.target.closest('button');if(b){marcar($('largura-modelo'),b);lm=+b.dataset.l;verModelo()}};
+$('caso-modelo').onclick=e=>{const b=e.target.closest('button');if(b){marcar($('caso-modelo'),b);cm=b.dataset.c;verModelo()}};
+$('palavra').oninput=verModelo;
+$('salvar').onclick=()=>{$('dito').hidden=false;$('dito').textContent='Salvo (demonstração). Vale para as próximas convocações; as cartas já enviadas não mudam.'};
+$('testar').onclick=()=>{$('dito').hidden=false;$('dito').textContent='Teste enviado (demonstração) ao seu e-mail institucional, com dados fictícios e “[TESTE]” no assunto.'};
+const refazer=()=>['quadro-email','quadro-portal','quadro-conferir','quadro-modelo'].forEach(i=>{const q=$(i);if(q.offsetParent){ajustar(q,parseInt(q.style.width));q.srcdoc=q.srcdoc}});
+addEventListener('reajustar',refazer);let espera;addEventListener('resize',()=>{clearTimeout(espera);espera=setTimeout(refazer,200)});
+}
+</script>
+</body>
+</html>
