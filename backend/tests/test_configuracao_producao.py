@@ -172,6 +172,15 @@ def test_a_renuncia_a_vaga_vem_desligada_e_so_liga_com_a_referencia_das_validaco
     assert ligada.RENUNCIA_A_VAGA is True
 
 
+def test_a_central_de_captacao_vem_desligada_e_a_meta_comeca_em_duas_por_vaga():
+    """As chaves da 232 (FR-13405, FR-13413)."""
+    assert _carregar().CENTRAL_DE_CAPTACAO is False
+    ligada = _carregar(CENTRAL_DE_CAPTACAO="true")
+    assert (ligada.CENTRAL_DE_CAPTACAO, ligada.CENTRAL_DE_CAPTACAO_INSCRICOES_POR_VAGA) == (True, 4)
+    with pytest.raises(ImproperlyConfigured, match="CENTRAL_DE_CAPTACAO_INSCRICOES_POR_VAGA"):
+        _carregar(CENTRAL_DE_CAPTACAO="true", CENTRAL_DE_CAPTACAO_INSCRICOES_POR_VAGA="1")
+
+
 def _integracao_ifes_ads(tmp_path, **alteracoes):
     segredo = tmp_path / "integracao-ifes-ads.segredo"
     segredo.write_text("s" * 48, encoding="utf-8")

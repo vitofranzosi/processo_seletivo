@@ -36,6 +36,7 @@ LEITORES = {
     "inscricoes/application/consulta.py": "o detalhe de quem já consulta inscrições",
     "requerimentos/application/residencia.py": "o ponto de partida do requerimento",
     "interface/distribuicao_geografica.py": "a contagem do relatório",
+    "captacao/leitura.py": "a contagem da central de captação, com o mínimo de 5 (232)",
     "portal/views.py": "a tela da própria pessoa",
 }
 _LEITURA = re.compile(

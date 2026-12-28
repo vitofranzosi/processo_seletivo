@@ -312,6 +312,12 @@ entre pedidos, 3 mensagens por hora, 7 dias de validade) foram confirmados pelo 
 (`diagnostico/domain/limites.py`), que no mesmo dia mandou **cortar o relatório em PDF**: o anexo do
 checklist é a saída do comando.
 
+**A central de captação (232) é página pública sem login, e quem a restringe é o nginx.** Mora em `/central/`, na app `captacao`, que ninguém
+importa; vem ligada em desenvolvimento e desligada em produção (`CENTRAL_DE_CAPTACAO`). Três armadilhas: o retrato só traz agregados, e campo novo
+nele é dado exposto num corredor — `tests/captacao/test_central.py` procura nome, CPF, protocolo e instante de envio —; a localidade pequena se soma
+**no servidor**, com a omissão complementar do relatório (`100`); e a barra de progresso leva a largura em `data-largura`, porque `style` no texto é
+recusado pela política de conteúdo e a barra sai cheia, sem erro no servidor.
+
 **O vencimento não prova que a pessoa deixou de atender (211).** O lote do não atendimento só alcança
 quem devia algo **pelo GPS** nesta chamada e nada enviou; o registro um a um é recusado a quem respondeu,
 sem marca que dispense, e o aceite, a quem não enviou o Requerimento que o Edital exige. Três armadilhas da

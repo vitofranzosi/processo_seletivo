@@ -573,6 +573,16 @@ _exigir(
     "institucionais (PN-1 a PN-4 e PN-6 da spec 208).",
 )
 
+# A central de captação (232, FR-13413): **desligada em produção** até o Ifes responder se a meta é
+# oficial, se a procura pode ficar à vista durante as inscrições e se os municípios podem ir à
+# televisão. A meta de uma por vaga se confundiria com o marco anterior a ela.
+CENTRAL_DE_CAPTACAO = _booleano("CENTRAL_DE_CAPTACAO", "false")
+_exigir(
+    not CENTRAL_DE_CAPTACAO or CENTRAL_DE_CAPTACAO_INSCRICOES_POR_VAGA > 1,  # noqa: F405
+    "CENTRAL_DE_CAPTACAO_INSCRICOES_POR_VAGA",
+    "a meta da central de captação é um número inteiro a partir de 2.",
+)
+
 # A integração com o ifes-ads (210, D-011). **Desligada por padrão**, como na base, e nada é exigido
 # enquanto estiver. Ligada, a configuração errada aparece na subida, e não no primeiro minuto do
 # timer: endereço `https://` sem credencial, arquivo do segredo regular e não vazio, fora do

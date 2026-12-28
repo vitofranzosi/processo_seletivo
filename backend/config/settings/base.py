@@ -183,6 +183,9 @@ INSTALLED_APPS = [
     # impedir nem desfazer uma inscrição (FR-12400). Só os comandos de rotina importam
     # `diagnostico.rotinas`, para gravar que rodaram.
     "processo_seletivo.diagnostico",
+    # A central de captação (232): a leitura agregada das inscrições em andamento e a página de
+    # televisão. Ponta, como a de cima: lê os outros apps, nenhum a importa, e não tem modelo.
+    "processo_seletivo.captacao",
 ]
 
 # **Só o *acesso* à fonte da semente mora aqui**: quanto tempo esperar e quantas vezes tentar são
@@ -397,6 +400,13 @@ SUSPENSAO_DAS_INSCRICOES = os.getenv("SUSPENSAO_DAS_INSCRICOES", "true").lower()
 # produção**, até as validações institucionais da spec. Governa o que se grava daqui em diante: a
 # renúncia já confirmada continua legível e registrável com ela desligada (FR-11283).
 RENUNCIA_A_VAGA = os.getenv("RENUNCIA_A_VAGA", "true").lower() == "true"
+# A central de captação (232): a página de televisão com as inscrições em andamento, sem login e
+# restrita pelo proxy. Ligada aqui e **desligada em produção** até as respostas a P-1, P-2 e P-3 da
+# spec. A meta é uma só para todos os Editais: quantas inscrições por vaga imediata se deseja.
+CENTRAL_DE_CAPTACAO = os.getenv("CENTRAL_DE_CAPTACAO", "true").lower() == "true"
+CENTRAL_DE_CAPTACAO_INSCRICOES_POR_VAGA = int(
+    os.getenv("CENTRAL_DE_CAPTACAO_INSCRICOES_POR_VAGA", "").strip() or "4"
+)
 # O envio dos eventos de conversão ao ifes-ads (210, D-011). **Desligado por padrão em todo
 # ambiente** (FR-11421): ligar em produção espera o encarregado de dados e a menção na política de
 # privacidade institucional (FR-11427). Desligado, nada se envia e nada se perde: os atos desde o

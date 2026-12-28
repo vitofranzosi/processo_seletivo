@@ -421,22 +421,35 @@ def versoes_vigentes(*, edital_ids, at=None):
     }
 
 
+def _campo_vigente(campo, *, edital_ids, at):
+    """Um campo só do conteúdo vigente de cada Edital, numa consulta: `{edital_id: valor}`.
+
+    A mesma regra de desempate de `versoes_vigentes`, logo acima — e por isso mora aqui, ao lado
+    dela. Ler a versão inteira de cada Edital da unidade seria megabytes para uma resposta curta.
+    """
+    vigentes = {}
+    for edital_id, valor in (
+        VersaoConsolidada.objects.filter(
+            edital_id__in=list(edital_ids), valid_from__lte=at or timezone.now()
+        )
+        .order_by("edital_id", "-valid_from", "-materialized_at")
+        .values_list("edital_id", f"content__{campo}")
+    ):
+        vigentes.setdefault(edital_id, valor)
+    return vigentes
+
+
+def cronogramas_vigentes(*, edital_ids, at=None):
+    """O Cronograma vigente de cada Edital: o que basta para saber o período de inscrições (232)."""
+    return _campo_vigente("schedule", edital_ids=edital_ids, at=at)
+
+
 def validades_vigentes(*, edital_ids, at=None):
     """A regra de validade (187) da versão vigente de cada Edital, numa consulta (T-017).
 
-    A mesma regra de desempate de `versoes_vigentes`, logo acima — e por isso mora aqui, ao lado
-    dela —, lendo só `content.validity`: a versão inteira de cada Edital da unidade seria megabytes
-    para uma frase por linha. Devolve `{edital_id: regra}`, com `None` onde não há regra.
+    `None` onde não há regra.
     """
-    moment = at or timezone.now()
-    vigentes = {}
-    for edital_id, regra in (
-        VersaoConsolidada.objects.filter(edital_id__in=list(edital_ids), valid_from__lte=moment)
-        .order_by("edital_id", "-valid_from", "-materialized_at")
-        .values_list("edital_id", "content__validity")
-    ):
-        vigentes.setdefault(edital_id, regra)
-    return vigentes
+    return _campo_vigente("validity", edital_ids=edital_ids, at=at)
 
 
 def selecoes_publicas(*, at=None):

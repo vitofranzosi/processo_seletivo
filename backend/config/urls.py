@@ -15,6 +15,8 @@ urlpatterns = [
     # O canal do candidato (009). Fora de `gestao/` porque é outro ator, com outra sessão e
     # nenhuma capacidade de gestão — e fora de `api/` porque é página, não contrato.
     path("selecoes/", include("processo_seletivo.portal.urls")),
+    # A central de captação, para televisão (232). Sem login: restrita no proxy, como o diagnóstico.
+    path("central/", include("processo_seletivo.captacao.urls")),
     path("health", HealthView.as_view(), name="health"),
     path("readiness", ReadinessView.as_view(), name="readiness"),
     path("metrics", MetricsView.as_view(), name="metrics"),

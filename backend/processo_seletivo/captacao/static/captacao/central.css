@@ -1,0 +1,853 @@
+/* A central de captação (232), desenhada para uma televisão em 1920 × 1080 vista de longe.
+
+   Tudo escala com a tela, sem mínimo: a televisão que se apresenta como 960 × 540 mostra o mesmo
+   desenho, e a janela mais baixa que 16:9 também. O celular tem o corpo dele, no fim. E .8rem é o menor corpo: 14 px naquela medida (FR-13428). A paleta
+   é a do protótipo, e não a do produto: por isso os nomes próprios, que não redeclaram nenhum token. */
+
+:root {
+  --central-tinta: #1d3239;
+  --central-tinta-suave: #51685f;
+  --central-verde: #176b43;
+  --central-verde-vivo: #287d4a;
+  --central-risco: #d5e3dc;
+  --central-papel: #fff;
+  font: min(0.93vw, 1.65vh) / 1.25 Inter, ui-sans-serif, -apple-system, "Segoe UI", Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: var(--central-tinta);
+  background: #edf3ef;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+main {
+  /* `dvh` falta no navegador de muita televisão, e sem altura nenhuma a página rolaria (FR-13429). */
+  height: 100vh;
+  height: 100dvh;
+  min-height: 40rem;
+  padding: 0.9rem 2.1rem 0.7rem;
+  display: grid;
+  grid-template: auto auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  gap: 0.8rem;
+}
+
+small,
+footer {
+  font-size: 0.8rem;
+  color: var(--central-tinta-suave);
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 3px solid var(--central-verde-vivo);
+  outline-offset: 2px;
+}
+
+/* --- O alto da tela --- */
+
+.topo,
+.cabeca,
+.controles,
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.topo {
+  justify-content: space-between;
+  border-bottom: 1px solid #c9d9d0;
+  padding-bottom: 0.6rem;
+}
+
+.marca b {
+  font-size: 1.4rem;
+  letter-spacing: -0.05em;
+}
+
+.marca > span {
+  display: grid;
+  grid-template-columns: repeat(2, 0.43rem);
+  gap: 0.12rem;
+}
+
+.marca i {
+  height: 0.43rem;
+  background: #268447;
+  border-radius: 0.1rem;
+}
+
+.marca i:first-child {
+  background: #b8463c;
+}
+
+.controles button,
+.paginador button,
+.evolucao header button,
+.marco button {
+  border: 1px solid #cbdad0;
+  border-radius: 0.5rem;
+  background: var(--central-papel);
+  padding: 0.35rem 0.75rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.controles [aria-pressed="true"],
+.evolucao header [aria-pressed="true"] {
+  color: #fff;
+  background: var(--central-verde);
+  border-color: var(--central-verde);
+}
+
+.cabeca {
+  gap: 2rem;
+}
+
+.cabeca > div {
+  flex: 1;
+  min-width: 0;
+}
+
+#trilha {
+  font-size: 0.85rem;
+}
+
+#trilha button {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--central-verde);
+  font-weight: 650;
+}
+
+h1 {
+  font-size: 1.9rem;
+  line-height: 1.12;
+  letter-spacing: -0.04em;
+}
+
+/* O título do Edital é uma frase, e às vezes duas linhas dela. */
+h1.longo {
+  font-size: 1.4rem;
+  letter-spacing: -0.025em;
+}
+
+#subtitulo {
+  color: var(--central-tinta-suave);
+  font-size: 0.95rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.estado {
+  color: var(--central-verde);
+  font-weight: 650;
+}
+
+.estado::before {
+  content: "";
+  display: inline-block;
+  width: 0.6rem;
+  height: 0.6rem;
+  margin-right: 0.45rem;
+  border-radius: 50%;
+  background: currentcolor;
+}
+
+.estado.parado {
+  color: #995c24;
+}
+
+.relogio {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.relogio strong {
+  display: block;
+  font-size: 1.7rem;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.relogio span {
+  font-size: 0.85rem;
+  color: var(--central-tinta-suave);
+}
+
+/* --- Os painéis e os números --- */
+
+.conteudo {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.painel {
+  background: var(--central-papel);
+  border: 1px solid var(--central-risco);
+  border-radius: 0.85rem;
+  padding: 0.85rem 1.1rem;
+  min-width: 0;
+  min-height: 0;
+}
+
+.painel h2 {
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
+}
+
+.painel > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem;
+}
+
+.resumo {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 1fr 1.15fr;
+  border-top: 4px solid var(--central-verde-vivo);
+}
+
+.numero {
+  padding: 0 1.1rem;
+  border-left: 1px solid #deebe1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.25rem;
+}
+
+.numero:first-child {
+  border-left: 0;
+  padding-left: 0.2rem;
+}
+
+.numero h2 {
+  font-size: 0.95rem;
+  color: #4e6b58;
+  letter-spacing: 0;
+}
+
+.numero > strong {
+  font-size: 3rem;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+
+.numero.protagonista > strong {
+  font-size: 5rem;
+  color: var(--central-verde);
+}
+
+.numero small {
+  font-size: 0.9rem;
+}
+
+.numero b {
+  color: var(--central-verde);
+}
+
+.por-extenso,
+.selecao > strong.por-extenso {
+  font-size: 1.15rem;
+  line-height: 1.15;
+  letter-spacing: 0;
+}
+
+.vazio {
+  flex: 1;
+  display: grid;
+  place-content: center;
+  gap: 0.6rem;
+  text-align: center;
+}
+
+/* --- A procura: o tom diz o ponto em que está, e o texto diz o mesmo --- */
+
+.tom-inicio {
+  --tom: #44697a;
+  --tom-barra: #7d9fae;
+}
+
+.tom-baixo {
+  --tom: #a13534;
+  --tom-barra: #c45250;
+}
+
+.tom-medio {
+  --tom: #835508;
+  --tom-barra: #d1a034;
+}
+
+.tom-alto {
+  --tom: #176c43;
+  --tom-barra: #318754;
+}
+
+.tom-sem-vaga {
+  --tom: #5d7067;
+  --tom-barra: #a9b8ad;
+}
+
+.demanda {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.demanda strong {
+  color: var(--tom);
+  font-size: 1.05rem;
+}
+
+.demanda small {
+  font-size: 0.85rem;
+}
+
+.procura > strong {
+  color: var(--tom);
+}
+
+.barra {
+  display: block;
+  position: relative;
+  height: 0.4rem;
+  border-radius: 1rem;
+  background: #e2ebe4;
+}
+
+.barra > i {
+  display: block;
+  height: 100%;
+  border-radius: 1rem;
+  background: var(--tom-barra, #7bad87);
+}
+
+/* Onde fica uma inscrição por vaga, no caminho até a meta. */
+.barra > b {
+  position: absolute;
+  inset-block: -0.12rem;
+  width: 2px;
+  background: #61756b;
+}
+
+.proximas {
+  font-size: 0.95rem;
+}
+
+.legenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1.2rem;
+  font-size: 0.85rem;
+  color: var(--central-tinta-suave);
+}
+
+.legenda span::before {
+  content: "";
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-right: 0.35rem;
+  border-radius: 0.2rem;
+  background: var(--tom-barra);
+}
+
+/* --- As duas listas: seleções e ofertas --- */
+
+.lista,
+.ofertas {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.lista {
+  min-height: 0;
+}
+
+.cabecalho,
+.selecao,
+.oferta {
+  display: grid;
+  align-items: center;
+  gap: 1rem;
+  padding: 0 1.1rem;
+  text-align: left;
+}
+
+.lista .cabecalho,
+.selecao {
+  grid-template-columns: minmax(0, 3.6fr) 1.1fr 0.75fr 1.15fr 1.9fr 1fr;
+}
+
+.ofertas .cabecalho,
+.oferta {
+  grid-template-columns: minmax(0, 1.7fr) 0.75fr 0.8fr minmax(0, 1.5fr);
+  gap: 0.7rem;
+  padding: 0 0.8rem;
+}
+
+.cabecalho {
+  font-size: 0.85rem;
+  font-weight: 650;
+  color: var(--central-tinta-suave);
+}
+
+.selecao,
+.oferta {
+  flex: 1 1 0;
+  min-height: 0;
+  background: var(--central-papel);
+  border: 1px solid var(--central-risco);
+  border-left: 5px solid var(--tom-barra);
+  border-radius: 0.6rem;
+}
+
+/* Poucas linhas não viram blocos enormes. */
+.selecao {
+  max-height: 9rem;
+}
+
+.oferta {
+  max-height: 5rem;
+}
+
+.selecao:hover,
+.oferta:hover {
+  background: #f8fcf9;
+}
+
+.selecao > strong,
+.selecao .prazo strong {
+  font-size: 1.5rem;
+  letter-spacing: -0.03em;
+}
+
+.oferta > strong {
+  font-size: 1.1rem;
+}
+
+.selecao > .inscricoes {
+  font-size: 2.8rem;
+  line-height: 1;
+  color: var(--central-verde);
+}
+
+.oferta > .inscricoes {
+  font-size: 1.7rem;
+  line-height: 1;
+  color: var(--central-verde);
+}
+
+.de-que {
+  min-width: 0;
+  display: grid;
+  gap: 0.15rem;
+}
+
+.de-que strong {
+  font-size: 1.15rem;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+.oferta .de-que strong {
+  font-size: 1rem;
+}
+
+.de-que small {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.selo {
+  font-style: normal;
+  font-weight: 650;
+  color: #8e561d;
+  background: #faefdc;
+  border-radius: 0.3rem;
+  padding: 0.05rem 0.4rem;
+}
+
+.prazo {
+  display: grid;
+}
+
+.prazo.perto strong {
+  color: #835508;
+}
+
+.abaixo-da-lista,
+.paginador {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  font-size: 0.85rem;
+}
+
+/* --- Os dois painéis do detalhe --- */
+
+.dois {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.territorio {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.6rem 1.1rem;
+}
+
+.territorio header {
+  grid-column: 1 / -1;
+}
+
+.territorio header strong {
+  font-size: 1.6rem;
+  color: var(--central-verde);
+}
+
+.mapa {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.mapa svg {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+.municipio {
+  fill: #e2eae3;
+  stroke: #fff;
+  stroke-width: 1.3;
+}
+
+.faixa-1 {
+  --faixa: #b7d7be;
+}
+
+.faixa-2 {
+  --faixa: #83b792;
+}
+
+.faixa-3 {
+  --faixa: #4b9568;
+}
+
+.faixa-4 {
+  --faixa: #236d43;
+}
+
+.municipio[class*="faixa-"] {
+  fill: var(--faixa);
+}
+
+.faixas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.1rem 0.7rem;
+  font-size: 0.8rem;
+}
+
+.faixas span::before {
+  content: "";
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-right: 0.3rem;
+  background: var(--faixa);
+}
+
+.lugares {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.lugares p {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.15rem 0.6rem;
+}
+
+.lugares .barra {
+  grid-column: 1 / -1;
+  height: 0.25rem;
+}
+
+.lugares .resto {
+  font-size: 0.9rem;
+  color: var(--central-tinta-suave);
+  border-top: 1px solid #e5ece5;
+  padding-top: 0.35rem;
+}
+
+.evolucao {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.evolucao header div {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.grafico {
+  flex: 1;
+  min-height: 9rem;
+  font-size: 0.9rem;
+  display: grid;
+  place-items: center;
+}
+
+/* Fora do fluxo de altura: o desenho mede o lugar, e não pode ser quem o estica. */
+.evolucao .grafico {
+  position: relative;
+}
+
+.grafico svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.grafico line {
+  stroke: #e1eae3;
+}
+
+.grafico text {
+  font-size: 0.9rem;
+  fill: var(--central-tinta-suave);
+}
+
+.grafico .eixo-y {
+  text-anchor: end;
+  dominant-baseline: middle;
+}
+
+.grafico .eixo-x,
+.grafico .valor.meio {
+  text-anchor: middle;
+}
+
+.grafico .eixo-x.ultimo,
+.grafico .valor {
+  text-anchor: end;
+}
+
+.grafico .valor {
+  font-size: 1.1rem;
+  font-weight: 750;
+  fill: var(--central-verde);
+}
+
+.grafico .area {
+  fill: #257e4d;
+  fill-opacity: 0.12;
+}
+
+.grafico .linha {
+  fill: none;
+  stroke: #23784a;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+}
+
+.grafico circle,
+.grafico rect {
+  fill: #2d8553;
+}
+
+.grafico .parcial {
+  fill: #8cbf9a;
+}
+
+/* --- A inscrição nova e o marco --- */
+
+.aviso {
+  position: fixed;
+  z-index: 2;
+  top: 2.5%;
+  left: 50%;
+  width: min(56rem, 94vw);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 0.9rem 1.4rem;
+  background: var(--central-papel);
+  border: 1px solid #a5c7aa;
+  border-left: 0.5rem solid var(--central-verde-vivo);
+  border-radius: 0.75rem;
+  box-shadow: 0 0.75rem 3rem #174b2a33;
+  transform: translate(-50%, -0.8rem);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.3s,
+    transform 0.3s,
+    visibility 0.3s;
+}
+
+.aviso.visivel {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+
+.aviso strong {
+  display: block;
+  font-size: 1.6rem;
+  letter-spacing: -0.03em;
+  color: #1a4b2d;
+}
+
+.aviso .total {
+  text-align: center;
+}
+
+.aviso .total strong {
+  font-size: 2.1rem;
+  line-height: 1;
+}
+
+.marco {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  background: #173a2ac7;
+}
+
+.marco > div {
+  width: min(46rem, 90vw);
+  display: grid;
+  justify-items: center;
+  gap: 0.9rem;
+  padding: 2.6rem 2.2rem;
+  text-align: center;
+  background: #fafdfa;
+  border-top: 7px solid var(--central-verde-vivo);
+  border-radius: 1rem;
+}
+
+.marco[data-tipo="vaga"] > div {
+  border-top-color: #c59128;
+}
+
+.marco h2 {
+  font-size: 3.4rem;
+  line-height: 1.05;
+  letter-spacing: -0.05em;
+  color: var(--central-verde);
+}
+
+.marco .quantas {
+  font-size: 1.7rem;
+  font-weight: 750;
+}
+
+/* --- Fora da televisão --- */
+
+@media (max-width: 900px) {
+  :root {
+    font-size: 13px;
+  }
+
+  main {
+    height: auto;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .topo,
+  .cabeca {
+    flex-wrap: wrap;
+  }
+
+  .cabeca > div {
+    flex-basis: 100%;
+  }
+
+  #subtitulo {
+    white-space: normal;
+  }
+
+  .resumo {
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem 0;
+  }
+
+  .lista .cabecalho,
+  .ofertas .cabecalho {
+    display: none;
+  }
+
+  .selecao,
+  .oferta {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    max-height: none;
+    padding: 0.8rem;
+  }
+
+  .de-que {
+    grid-column: 1 / -1;
+  }
+
+  .dois {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .grafico {
+    min-height: 16rem;
+  }
+
+  .mapa {
+    height: 24rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -888,6 +888,8 @@ nomeia a variável.
 | `INTEGRACAO_IFES_ADS_URL` | obrigatória com a anterior | `https://<ifes-ads>/api/v1/processo-seletivo/eventos/` | Recusa sem `https://`, com credencial, consulta ou fragmento |
 | `INTEGRACAO_IFES_ADS_SEGREDO_ARQUIVO` | obrigatória com a anterior | `/etc/processoseletivo/integracao-ifes-ads.segredo` | **O caminho**, e não o segredo. O arquivo tem 32 bytes ou mais, é lido a cada execução e nunca aparece em log |
 | `INTEGRACAO_IFES_ADS_DESDE` | obrigatória com a anterior | um instante **anterior à primeira publicação de edital em produção**, ISO 8601 com fuso | O marco. Atos anteriores a ele nunca são enviados; por isso ele nasce antes da primeira publicação, e não no dia em que se liga a integração |
+| `CENTRAL_DE_CAPTACAO` | opcional | **ausente**, até as respostas a P-1, P-2 e P-3 da spec `232` | A página de televisão com as inscrições em andamento, em `/central/`. **Sem login: instale antes o bloco `location ^~ /central/` do §14.** Sem ele, `/central/` cai em `location /` e fica aberta à internet |
+| `CENTRAL_DE_CAPTACAO_INSCRICOES_POR_VAGA` | opcional | `4` | A meta da central: quantas inscrições por vaga imediata se deseja. De 2 em diante |
 | `ARQUIVOS_CANDIDATOS_LIMITE_BYTES` | opcional | padrão, 10 MiB | Se mudar, ajuste o `client_max_body_size` de `/selecoes/` (§14) |
 | `EDITAL_ANEXOS_LIMITE_BYTES` | opcional | padrão, 5 MiB | Se mudar, ajuste o de `/gestao/` |
 | `SORTEIO_FONTE_TIMEOUT_SEGUNDOS`, `SORTEIO_FONTE_TENTATIVAS` | opcional | padrão, 10 e 3 | `base.py:160-161` |
@@ -1841,6 +1843,12 @@ server {
         add_header X-Content-Type-Options "nosniff" always;
         access_log off;
     }
+    location ^~ /static/captacao/ {
+        alias /opt/processoseletivo/current/backend/processo_seletivo/captacao/static/captacao/;
+        add_header Cache-Control $cache_do_estatico always;
+        add_header X-Content-Type-Options "nosniff" always;
+        access_log off;
+    }
     location ^~ /static/ { return 404; }
 
     # Operacionais: /readiness revela o estado do banco e das migrations, e fica restrito. /metrics
@@ -1864,6 +1872,15 @@ server {
         include snippets/processoseletivo-proxy.conf;
     }
     location = /metrics { deny all; }
+    # A central de captação, para televisão (232). Não pede login, e por isso é aqui que se decide
+    # quem a vê: só a rede em que ficam as televisões. Com a chave desligada, responde 404.
+    location ^~ /central/ {
+        # allow <REDE_DAS_TELEVISOES>;
+        allow 127.0.0.1;
+        allow ::1;
+        deny all;
+        include snippets/processoseletivo-proxy.conf;
+    }
 
     # Portal do candidato: um PDF de até 10 MiB por envio (ARQUIVOS_CANDIDATOS_LIMITE_BYTES).
     location ^~ /selecoes/ {

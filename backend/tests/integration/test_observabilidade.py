@@ -231,6 +231,9 @@ def test_operational_endpoints_stay_outside_the_business_contract():
     `diagnostico` entrou com a `222` (FR-12461, D-010): o veredito do ambiente, para o monitor
     externo, restrito no proxy como o `/readiness`. É operacional pela mesma razão dos outros três —
     responde uma palavra e uma idade, e não é contrato institucional.
+
+    `central/` entrou com a `232` (D-004): a página de televisão da captação, também restrita no
+    proxy. É página, como as duas do fim da lista, e o ator é ninguém: não há login nem ato.
     """
     from django.urls import get_resolver
 
@@ -239,4 +242,5 @@ def test_operational_endpoints_stay_outside_the_business_contract():
         for pattern in get_resolver().url_patterns
         if not str(pattern.pattern).startswith("api/")
     }
-    assert raiz == {"", "health", "readiness", "metrics", "diagnostico", "gestao/", "selecoes/"}
+    operacionais = {"health", "readiness", "metrics", "diagnostico"}
+    assert raiz == {"", *operacionais, "gestao/", "selecoes/", "central/"}

@@ -74,3 +74,8 @@ KIT_DE_DIVULGACAO_TEMPLATES = liberacao_do_kit(
 # `.env` não decide a suíte. Os casos da `210` a ligam por `settings`, contra o servidor falso do
 # contrato.
 INTEGRACAO_IFES_ADS = False
+
+# A central de captação (232) ligada e com a meta da base, pela mesma razão: o `.env` não decide a
+# suíte.
+CENTRAL_DE_CAPTACAO = True
+CENTRAL_DE_CAPTACAO_INSCRICOES_POR_VAGA = 4
