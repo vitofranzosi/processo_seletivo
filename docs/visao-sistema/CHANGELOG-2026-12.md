@@ -1165,3 +1165,13 @@ Descrita sobre o #741. As Novidades ganharam quatro notas.
 - **Corte:** o rótulo "O corte espera resolver o empate"; saiu a lacuna de texto do anterior.
 - **Modelos do GPS:** a versão nova dos três por sorteio, sem o dia da semana.
 - As telas não foram abertas nesta atualização: foram vistas na verificação da 227.
+
+# Atualização de 27/12/2026 da Visão do Sistema: a destinação da vaga (155)
+
+Descrita sobre a branch do PR #752.
+
+- **Vaga reservada sem ocupante (155)**, `#vaga-sem-ocupante` e `#reversao`: ao esgotar, a apuração não cede mais a vaga sozinha; a comissão a destina à ampla, com conferência, fundamento e desfazimento. O silêncio do Edital e a reversão pelo saldo seguem como antes. Corrigidos também o tutorial, a configuração, as prévias, a sequência de convocação, a página pública, o relatório, o catálogo e o glossário.
+- **A trava depois da destinação:** se alguém volta à cota sem vaga para ele, só a apuração daquela cota espera; o quadro que encolheu para todas as listas do marco.
+- **O que ainda segura a vaga:** o indeferimento que pode ser publicado e não foi, e a reavaliação que o recurso mandou fazer.
+- **Pendente:** a condição da reversão pelo saldo (D-015 da 155), e em que lista fica quem aceitou por uma cota e virou titular da ampla.
+- As telas do produto não foram abertas nesta atualização.

@@ -53,6 +53,7 @@ from processo_seletivo.convocacao.application.convocar import (
     convocar_em_sequencia,
     declarado_da_convocacao,
     recusar_sem_a_verificacao,
+    recusar_volta_sem_vaga,
     verificar_chamada,
 )
 from processo_seletivo.convocacao.application.desfechar import (
@@ -333,6 +334,17 @@ def _verificacao_no_gesto(leitura, inscricoes):
     return None
 
 
+def _volta_no_gesto(leitura, inscricoes):
+    """O lote para quando alguém voltou à cota cuja vaga já foi destinada à ampla (155)."""
+    if not inscricoes:
+        return None
+    try:
+        recusar_volta_sem_vaga(leitura)
+    except DomainError as recusa:
+        return {"codigo": recusa.code, "detalhe": recusa.detail}
+    return None
+
+
 def _renuncia_no_gesto(inscricoes):
     """O lote para quando um titular renunciou pelo portal (208, D-009), nomeando a pessoa.
 
@@ -437,6 +449,7 @@ def previa_dos_titulares(*, edital, perfil_id, marco_id, lista_id=None, at=None,
         "forma": forma,
         "impedimento": _impedimento(leitura, forma)
         or _verificacao_no_gesto(leitura, titulares.pessoas)
+        or _volta_no_gesto(leitura, titulares.pessoas)
         or _renuncia_no_gesto(titulares.pessoas),
         "eventos": eventos_do_cronograma(versao, agora=agora),
         "versao": versao,

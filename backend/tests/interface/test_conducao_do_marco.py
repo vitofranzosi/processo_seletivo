@@ -374,6 +374,25 @@ def test_recorte_vazio_entra_declarado_e_recebe_a_ordem_vazia(client, com_pcd_va
     assert not ato.posicoes.exists()
 
 
+def test_a_lista_vazia_vai_com_as_outras_ate_a_publicacao(client, com_pcd_vazio):
+    """155, SC-2105: nenhuma confirmação é só da lista em que ninguém concorreu — a ordem, o corte e
+    a publicação dela saem na confirmação das outras, e a conferência a diz como ela é."""
+    edital, _ = com_pcd_vazio
+    gerir(client)
+    for operacao in ("ordenar", "cortar"):
+        pagina = conferir(client, edital, operacao).content.decode()
+        assert "Serão praticados (3)" in pagina, operacao
+        confirmar(client, edital, operacao, pagina)
+    publicar(client)
+    escolhas = {"natureza": "PRELIMINAR", "autoridade": str(AUTORIDADE_DO_RESULTADO)}
+    pagina = conferir(client, edital, "publicar", **escolhas).content.decode()
+    assert "Serão praticados (3)" in pagina
+    assert "ninguém concorreu — a lista vazia é divulgada" in pagina
+    confirmar(client, edital, "publicar", pagina, **escolhas)
+
+    assert estados(tela(client, edital).content.decode(), "publicar") == ["feito"] * 3
+
+
 def test_recorte_que_o_calculo_recusa_e_impedido(client, cenario, monkeypatch):
     """`FR-818`: a recusa do domínio aparece na conferência, e o recorte não entra no alcance."""
     edital, _ = cenario

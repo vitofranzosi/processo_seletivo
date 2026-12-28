@@ -9,11 +9,10 @@ duas contas divergiriam na primeira regra nova, e a tela ofereceria o ato que o 
 ordem, os efeitos da `019`, quem a faixa alcança e o que a divulgação, os recursos e a condução
 disseram.
 
-**Esta entrega lê a condição e não move vaga** (155, "Esta entrega"). Onde o Edital declara a
-reversão, quem a aplica continua sendo a apuração da lista, pela regra de antes da `155`
-(`reversao.quantidade_a_reverter`); a conta daqui só diz por que a vaga ainda não saiu. O ato que a
-destina por conta própria, com a condição de cada gatilho (FR-6305, FR-6308), ficou para a próxima
-entrega, preservada na branch `claude/155-destinacao-completa`.
+**Cada gatilho com a sua condição** (155, D-009, FR-6307). Só o esgotamento tem condição escrita
+aqui: a do saldo espera a decisão do usuário (D-015), e até ela quem cede a vaga por saldo continua
+sendo a apuração da lista (`reversao.quantidade_a_reverter`). Fazer o saldo cair na condição do
+esgotamento seria escolher, no código, uma das opções que a spec deixou em aberto.
 """
 
 from collections import namedtuple
@@ -25,12 +24,13 @@ from processo_seletivo.ocupacao.domain import nomes
 # **Derivados, e não gravados**: a situação muda com o mundo em volta (um desfecho, um recurso, a
 # publicação do definitivo), e guardá-la exigiria `UPDATE` numa tabela append-only.
 SEM_VAGA_A_DESTINAR = "sem_vaga_a_destinar"
+DESTINACAO_DISPONIVEL = "destinacao_disponivel"
 NAO_PREENCHIDA_DISPONIVEL = "nao_preenchida_disponivel"
 IMPEDIDA = "impedida"
-# **A vaga da reserva que o Edital manda reverter e que a apuração ainda não cedeu.** Nenhum ato
-# é oferecido: a reversão é da apuração, e a declaração de não preenchida é recusada onde o Edital
-# declara para onde a vaga vai (FR-6327). O estado existe para que a tela diga por que a vaga não
-# sai e qual é o próximo passo, em vez de calar ou de oferecer o que o comando recusaria (FR-6302).
+# **A vaga da reserva que o Edital manda reverter por saldo e que a apuração ainda não cedeu.**
+# Nenhum ato é oferecido: ali a reversão ainda é da apuração (R-010), e a declaração de não
+# preenchida é recusada onde o Edital declara para onde a vaga vai (FR-6327). O estado existe para
+# que a tela diga por que a vaga não sai e qual é o próximo passo (FR-6302).
 REVERSAO_PELA_APURACAO = "reversao_pela_apuracao"
 
 # --- Os impedimentos da FR-6306 -----------------------------------------------------------------
@@ -40,8 +40,10 @@ REVERSAO_PELA_APURACAO = "reversao_pela_apuracao"
 RESULTADO_NAO_DEFINITIVO = "resultado_nao_definitivo"
 PRAZO_RECURSAL_ABERTO = "prazo_recursal_aberto"
 RECURSO_PENDENTE = "recurso_pendente"
+ELIMINACAO_NAO_PUBLICADA = "eliminacao_nao_publicada"
 PRAZO_DA_ELIMINACAO_ABERTO = "prazo_da_eliminacao_aberto"
 RECURSO_DA_ELIMINACAO_PENDENTE = "recurso_da_eliminacao_pendente"
+VERIFICACAO_PENDENTE = "verificacao_pendente"
 CHAMADA_EM_CURSO = "chamada_em_curso"
 
 # A situação do prazo de quem foi chamado para a vaga, e como a frase a diz (216, FR-12154).
@@ -157,6 +159,9 @@ def impedimentos(fatos):
     - `recursos_pendentes`: quantos recursos sobre o marco estão sem decisão;
     - `prazo_da_eliminacao_ate` e `recursos_da_eliminacao`: o mesmo, sobre a eliminação de alguém da
       ordem da reserva na Etapa que o corte governa — só pesam quando há eliminado nela;
+    - `eliminacao_nao_publicada`: se alguém foi eliminado, e nenhuma publicação lhe disse isso
+      ainda, tendo como dizer;
+    - `esperam_a_verificacao`: quantas pessoas da reserva a verificação dela ainda retém;
     - `chamadas_em_curso`: as pessoas da reserva chamadas para a vaga e ainda sem desfecho, como
       `[{"rotulo", "ate", "prazo"}]`, com `prazo` em `CORRENDO`, `VENCIDO` ou `NAO_COMUNICADA`;
     - `ocupam_a_ampla_sem_confirmacao`: quantas pessoas da reserva ocupam a ampla sem a ocupação
@@ -190,7 +195,16 @@ def impedimentos(fatos):
             Impedimento(
                 RECURSO_PENDENTE,
                 f"{_contagem(fatos['recursos_pendentes'], 'recurso', 'recursos')} sobre este "
-                "marco ainda sem decisão",
+                "marco ainda sem decisão ou reavaliação por fazer",
+                None,
+            )
+        )
+    if fatos.get("eliminacao_nao_publicada"):
+        achados.append(
+            Impedimento(
+                ELIMINACAO_NAO_PUBLICADA,
+                "a eliminação de alguém desta lista ainda não foi publicada, e o prazo "
+                "de recurso contra ela não começou a correr",
                 None,
             )
         )
@@ -207,7 +221,18 @@ def impedimentos(fatos):
             Impedimento(
                 RECURSO_DA_ELIMINACAO_PENDENTE,
                 f"{_contagem(fatos['recursos_da_eliminacao'], 'recurso', 'recursos')} contra a "
-                "eliminação de alguém desta lista ainda sem decisão",
+                "eliminação de alguém desta lista ainda sem decisão ou reavaliação por fazer",
+                None,
+            )
+        )
+    if fatos.get("esperam_a_verificacao"):
+        quantas = fatos["esperam_a_verificacao"]
+        achados.append(
+            Impedimento(
+                VERIFICACAO_PENDENTE,
+                f"{_contagem(quantas, 'inscrição', 'inscrições')} desta lista ainda "
+                + ("espera" if quantas == 1 else "esperam")
+                + " a verificação",
                 None,
             )
         )
@@ -286,8 +311,7 @@ def situacao(
 ):
     """O estado da vaga sem quem a ocupe, com o que a tela precisa para dizê-lo (155, R-008).
 
-    - `declaracao`: a espécie de reversão que o Perfil declara (`reversao.declarada`), `None`
-      quando nada;
+    - `declaracao`: a espécie de reversão que vale para o Perfil, `None` quando nenhuma;
     - `lista_id`: o recorte, `None` na linha geral;
     - `saldo`: as vagas a ocupar da apuração vigente, `None` sem apuração;
     - `restantes`: quem ainda pode ocupar (`quem_ainda_pode_ocupar`);
@@ -297,9 +321,9 @@ def situacao(
       "chame o próximo".
 
     **A ordem das perguntas** é a que impede a tela de oferecer o que o comando recusa: sem vaga a
-    ocupar não há nada a dizer; com alguém livre na ordem, o caminho é chamá-lo; com reversão
-    declarada na reserva, a vaga é da apuração, e nenhum ato é oferecido; e só então o impedimento,
-    que separa a vaga sem quem a ocupe da que ainda pode ser ocupada.
+    ocupar não há nada a dizer; com alguém livre na ordem, o caminho é chamá-lo; com reversão por
+    saldo na reserva, a vaga é da apuração, e nenhum ato é oferecido; e só então o impedimento, que
+    separa a vaga sem quem a ocupe da que ainda pode ser ocupada.
     """
     restantes = list(restantes)
     pendentes = {chave(i) for i in pendentes}
@@ -316,16 +340,30 @@ def situacao(
         return {**base, "estado": SEM_VAGA_A_DESTINAR}
     if livres:
         return {**base, "estado": SEM_VAGA_A_DESTINAR}
-    if declaracao in nomes.ESPECIES_DE_REVERSAO and lista_id is not None:
+    if declaracao == nomes.REVERSAO_POR_SALDO and lista_id is not None:
         return {**base, "estado": REVERSAO_PELA_APURACAO, "quantidade": int(saldo)}
     if impedimentos or restantes:
         # `restantes` sem livres e sem impedimento não acontece com os fatos completos — os
         # pendentes nascem dos mesmos fatos que os impedimentos —, mas a guarda fica: oferecer a
-        # declaração com alguém ainda na reserva é o defeito que esta feature corrige (V-1).
+        # destinação ou a declaração com alguém ainda na reserva é o defeito que esta feature
+        # corrige (V-1).
         return {**base, "estado": IMPEDIDA}
+    if declaracao == nomes.REVERSAO_POR_ESGOTAMENTO and lista_id is not None:
+        return {**base, "estado": DESTINACAO_DISPONIVEL, "quantidade": int(saldo)}
     # Sem reversão declarada, ou na linha geral: a declaração de vaga não preenchida (155, D-006,
     # D-014).
     return {**base, "estado": NAO_PREENCHIDA_DISPONIVEL, "quantidade": int(saldo)}
+
+
+def frase_da_volta_sem_vaga(pessoas, vagas, antes_de):
+    """Alguém voltou à lista depois de a vaga dela ir à ampla: a apuração e a chamada param aqui."""
+    return (
+        f"Esta lista tem {_contagem(pessoas, 'pessoa', 'pessoas')} para "
+        f"{_contagem(vagas, 'vaga', 'vagas')}: alguém voltou a ela depois de a vaga ser destinada "
+        f"à ampla concorrência. Desfaça a destinação, com motivo, antes de {antes_de}; se ela não "
+        "se desfaz por haver pessoa chamada para a vaga, corrija o quadro de vagas por "
+        "Retificação. As outras listas seguem."
+    )
 
 
 def _contagem(quantidade, singular, plural):
@@ -333,6 +371,7 @@ def _contagem(quantidade, singular, plural):
 
 
 __all__ = [
+    "DESTINACAO_DISPONIVEL",
     "IMPEDIDA",
     "Impedimento",
     "NAO_PREENCHIDA_DISPONIVEL",
@@ -340,6 +379,7 @@ __all__ = [
     "SEM_VAGA_A_DESTINAR",
     "ainda_podem_ocupar",
     "excluidos_por_efeito",
+    "frase_da_volta_sem_vaga",
     "impedimentos",
     "incluidos_por_efeito",
     "quem_ainda_pode_ocupar",

@@ -1399,24 +1399,39 @@ def advertencias_do_ato(retificacao):
         # Conteúdo que nem se monta é assunto do ato, que recusa e diz por quê. Aqui a resposta é a
         # lista vazia: conselho sobre conteúdo impossível não ajuda ninguém.
         return []
+    from processo_seletivo.ocupacao.application.destinacao import avisos_do_quadro_retificado
     from processo_seletivo.ocupacao.application.sequencia import avisos_da_retificacao
 
     # Depende da ocupação, e não só do conteúdo: por isso não está em `validate_for_publication`.
-    return [
-        *_advertencias_do_conteudo(retificacao, content),
-        # O dia da semana da extração introduzida, sem consultar a Caixa (227, FR-12905).
-        *conferencia.avisos_do_dia_da_semana(content, base=vigente),
-    ] + [
-        ValidationFinding(
-            Severity.WARNING,
-            "convocation_sequence_already_consumed",
-            frase,
-            f"/profiles/id={perfil_id}/convocationSequence",
-        )
-        for perfil_id, frase in avisos_da_retificacao(
-            edital=retificacao.edital, antes=vigente, depois=content
-        )
-    ]
+    return (
+        [
+            *_advertencias_do_conteudo(retificacao, content),
+            # O dia da semana da extração introduzida, sem consultar a Caixa (227, FR-12905).
+            *conferencia.avisos_do_dia_da_semana(content, base=vigente),
+        ]
+        + [
+            ValidationFinding(
+                Severity.WARNING,
+                "convocation_sequence_already_consumed",
+                frase,
+                f"/profiles/id={perfil_id}/convocationSequence",
+            )
+            for perfil_id, frase in avisos_da_retificacao(
+                edital=retificacao.edital, antes=vigente, depois=content
+            )
+        ]
+        + [
+            ValidationFinding(
+                Severity.WARNING,
+                "vacancy_already_destined",
+                frase,
+                f"/profiles/id={perfil_id}/vacancyTable",
+            )
+            for perfil_id, frase in avisos_do_quadro_retificado(
+                edital=retificacao.edital, antes=vigente, depois=content
+            )
+        ]
+    )
 
 
 def advertencias_do_vigente(retificacao):

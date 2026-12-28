@@ -7,11 +7,9 @@ desfecho, o inabilitado e quem ocupa pela ampla contavam como "quem ocupar". Est
 mesmos cenários, com a condição que a FR-6304 manda — e com os fatos externos lidos de verdade,
 pela composição da interface, sobre o resultado definitivo publicado.
 
-**Nesta entrega a condição serve à declaração de vaga não preenchida**, no Edital silente: é nele
-que os cenários correm. Onde o Edital declara a reversão por esgotamento, a apuração continua
-aplicando a regra de antes da `155`, e a V-1 prova que a vaga não sai — a tela diz por quê, sem ato
-(`TestV1Desistencia::test_com_reversao_declarada_a_apuracao_nao_cede_e_a_vaga_nao_sai`). A
-destinação por ato próprio ficou para a próxima entrega (`claude/155-destinacao-completa`).
+**A condição é a mesma para os dois atos**: a declaração de vaga não preenchida, no Edital silente,
+em que os cenários correm, e a destinação à ampla, onde o Edital declara a reversão por esgotamento
+(`TestV1Desistencia::test_com_reversao_declarada_a_apuracao_nao_cede_e_a_destinacao_cabe`).
 
 **V-5** — todos eliminados antes da ordem — não tem caminho oficial no sorteio, que não elimina: o
 caso puro está em `tests/unit/ocupacao/test_destinacao_dominio.py::test_posicao_vazia_nao_conta`.
@@ -246,12 +244,11 @@ class TestV1Desistencia:
         assert situacao["estado"] == destinacao.NAO_PREENCHIDA_DISPONIVEL, situacao
         assert situacao["quantidade"] == 1
 
-    def test_com_reversao_declarada_a_apuracao_nao_cede_e_a_vaga_nao_sai(
+    def test_com_reversao_declarada_a_apuracao_nao_cede_e_a_destinacao_cabe(
         self, db, gestor, api_client, manager_headers, process_payload, raiz_de_arquivos
     ):
-        """V-1 com a reversão por esgotamento: a regra de antes da `155` conta a posição de quem
-        desistiu, e a apuração não cede. A vaga fica, sem ato a oferecer — a declaração é recusada
-        onde o Edital declara a reversão (FR-6327) —, e a situação o diz."""
+        """V-1 com a reversão por esgotamento: a apuração informa a ocupação e não move vaga
+        (FR-6315); quem a leva à ampla é o ato próprio (FR-6308)."""
         certame = esgotado(
             gestor,
             api_client,
@@ -266,9 +263,9 @@ class TestV1Desistencia:
             edital=certame["edital"], perfil_id=PROFILE_ID, marco_id=MARCO, lista_id=LISTA_PPI
         )
         assert (vigente.ocupadas, vigente.faltando) == (0, 1)
-        assert MovimentoDeVaga.objects.count() == 0, "a reversão da apuração não se aplica"
+        assert MovimentoDeVaga.objects.count() == 0, "a emissão não move vaga por esgotamento"
         situacao = ler(certame)["situacao"]
-        assert situacao["estado"] == destinacao.REVERSAO_PELA_APURACAO, situacao
+        assert situacao["estado"] == destinacao.DESTINACAO_DISPONIVEL, situacao
         assert situacao["quantidade"] == 1
 
     def test_sem_o_definitivo_a_declaracao_esta_impedida(self, certame, gestor):
@@ -295,7 +292,10 @@ class TestV2Inabilitacao:
         )
 
     def test_o_inabilitado_sem_recurso_nem_prazo_nao_ocupa(self, certame, gestor):
-        """V-2: inabilitação é eliminação (155, D-007); sem prazo nem recurso, a lista esgota."""
+        """V-2: inabilitação é eliminação (155, D-007); sem prazo nem recurso, a lista esgota.
+
+        A Etapa daqui é de nota e não tem publicação própria: nenhum ato diria a eliminação, e
+        esperá-lo não teria fim. A que tem, espera (`test_destinacao_e_a_publicacao.py`)."""
         cotista = certame["cotista_ppi"]
         emitir_cortes(certame, gestor)
         eliminar(certame, [cotista])

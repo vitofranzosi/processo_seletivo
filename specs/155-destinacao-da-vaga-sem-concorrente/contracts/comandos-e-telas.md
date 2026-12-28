@@ -13,6 +13,11 @@ Processo, idempotência por chave) e gravam evento de trilha com correlação (F
 vem de dois passos — prévia com assinatura e confirmação —, e a confirmação com leitura divergente é
 recusada com `leitura_do_recorte_mudou`, como no acréscimo.
 
+> **Segunda entrega (26/12/2026).** Valem também `destinar_vaga`, `desfazer_destinacao`, a página pública e o
+> relatório, mesmo onde o texto abaixo os marca como próxima entrega. Continuam fora a lista sem
+> concorrente, a publicação conjunta e a passagem entre cotas. As conferências moram em
+> `ocupacao_nao_preenchida.html` e `views_da_nao_preenchida.py`.
+
 ## Comandos
 
 ### `ocupacao.application.destinacao.destinar_vaga` *(próxima entrega)*
@@ -38,6 +43,10 @@ destinar_vaga(*, actor, processo_id, edital_id, perfil_id, marco_id, lista_id, a
 | `destinacao_impedida` | algum impedimento da FR-6306; diz qual e até quando |
 | `sem_saldo_a_destinar` | não há saldo, inclusive porque um movimento antigo já cedeu |
 | `leitura_do_recorte_mudou` | a assinatura da prévia não confere |
+
+Depois da destinação, `emitir_apuracao` recusa com `cedidas_alem_das_vagas`, em todas as listas do marco,
+quando o quadro encolheu; e com `volta_sem_vaga_na_cota`, só na própria cota, quando alguém voltou a ela. Com o mesmo código, a
+convocação recusa chamada nova por essa cota.
 
 ### `desfazer_destinacao` *(próxima entrega)*
 

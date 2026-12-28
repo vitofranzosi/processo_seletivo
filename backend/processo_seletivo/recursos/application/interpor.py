@@ -336,24 +336,55 @@ def _desfecho_publicado_na_preliminar(resultado, *, primeira=False):
     )
 
 
-def _da_leva(edital, resultado, preliminares):
-    """O primeiro preliminar que publicou este resultado, preferindo o que abriu prazo; `None` fora
-    da análise que o corte alimenta."""
+def _das_levas(edital, etapa_id, resultados, preliminares):
+    """`{resultado: ato}`, com o primeiro preliminar que publicou cada resultado, preferindo o que
+    abriu prazo; `None` fora da análise que o corte alimenta."""
     from processo_seletivo.comissoes.domain.etapas import conteudo_vigente
     from processo_seletivo.divulgacao.application.inscricoes import analise_pelo_corte
     from processo_seletivo.divulgacao.models import InscricaoNaPublicacao
 
-    if len(preliminares) < 2 or not analise_pelo_corte(
-        edital, conteudo_vigente(edital), resultado.etapa_id
-    ):
+    if not analise_pelo_corte(edital, conteudo_vigente(edital), etapa_id):
         return None
-    em = set(
-        InscricaoNaPublicacao.objects.filter(
-            publicacao__in=preliminares, resultado_id=resultado.pk
-        ).values_list("publicacao_id", flat=True)
+    em = {}
+    for resultado, ato in InscricaoNaPublicacao.objects.filter(
+        publicacao__in=preliminares, resultado_id__in=resultados
+    ).values_list("resultado_id", "publicacao_id"):
+        em.setdefault(resultado, set()).add(ato)
+    levas = {}
+    for resultado, publicados in em.items():
+        dela = [ato for ato in preliminares if ato.pk in publicados]
+        levas[resultado] = next((ato for ato in dela if ato.admite_recurso), dela[0])
+    return levas
+
+
+def _da_leva(edital, resultado, preliminares):
+    if len(preliminares) < 2:
+        return None
+    levas = _das_levas(edital, resultado.etapa_id, [resultado.pk], preliminares)
+    return (levas or {}).get(resultado.pk)
+
+
+def prazos_da_analise(edital, etapa_id, resultados):
+    """Até quando se recorre destes resultados da análise das inscrições (148), um por ato.
+
+    **A mesma regra da interposição, para quem espera o prazo de várias pessoas** (155, FR-6306): o
+    da leva de cada uma, ou, na análise que não segue o corte, o do último preliminar. O resultado
+    que nenhum ato publicou não tem prazo a contar, e o de outra leva não é o dele.
+    """
+    from processo_seletivo.divulgacao.models import PublicacaoDasInscricoes
+
+    preliminares = list(
+        PublicacaoDasInscricoes.objects.filter(
+            edital=edital, etapa_id=etapa_id, natureza="PRELIMINAR"
+        )
+        .defer("documento", "conteudo_publico")
+        .order_by("publicado_em")
     )
-    dela = [ato for ato in preliminares if ato.pk in em]
-    return next((ato for ato in dela if ato.admite_recurso), dela[0] if dela else None)
+    if not preliminares:
+        return []
+    levas = _das_levas(edital, etapa_id, resultados, preliminares)
+    atos = [preliminares[-1]] if levas is None else levas.values()
+    return [ato.recurso_ate for ato in atos if ato.admite_recurso and ato.recurso_ate]
 
 
 def _janela_da_publicacao_das_inscricoes(edital, resultado, janelas, negados):

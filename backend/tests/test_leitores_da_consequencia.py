@@ -63,6 +63,9 @@ INVENTARIO = {
     "sorteios/application/habilitacao.py": (
         f"{TRATA_AS_TRES}: `para_o_recorte` tira a retirada da relação reservada"
     ),
+    "sorteios/application/previa.py": (
+        f"{TRATA_AS_TRES}: a retirada, como a eliminação, esvazia a lista reservada do sorteio"
+    ),
     # O recurso.
     "recursos/domain/pejus.py": f"{TRATA_AS_TRES}: a ordem de gravidade",
     "recursos/application/julgar.py": (
@@ -80,6 +83,9 @@ INVENTARIO = {
     "interface/relatorio_do_edital.py": f"{TRATA_AS_TRES}: as retiradas contadas à parte",
     "divulgacao/application/etapas.py": (
         f"{TRATA_AS_TRES}: o desfecho por extenso na lista da publicação própria da Etapa (185)"
+    ),
+    "interface/destinacao_da_vaga.py": (
+        f"{TRATA_AS_TRES}: a eliminação e a retirada publicadas, contra as quais corre o recurso"
     ),
     "interface/views.py": f"{TRATA_AS_TRES}: os nomes das três na confirmação da consolidação",
     "interface/previa_da_classificacao.py": (

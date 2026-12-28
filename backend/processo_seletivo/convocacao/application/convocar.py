@@ -31,7 +31,9 @@ from processo_seletivo.convocacao.domain import fila, nomes
 from processo_seletivo.convocacao.domain import fundamento as fundamentar
 from processo_seletivo.convocacao.domain import orientacao as da_orientacao
 from processo_seletivo.convocacao.models import Convocacao
+from processo_seletivo.ocupacao.domain import nomes as nomes_da_ocupacao
 from processo_seletivo.ocupacao.domain.apuracao import chave_da_inscricao
+from processo_seletivo.ocupacao.domain.destinacao import frase_da_volta_sem_vaga
 from processo_seletivo.processos.models import Edital
 from processo_seletivo.publicacoes.application.selectors import effective_version
 from processo_seletivo.shared.api.problems import DomainError
@@ -706,6 +708,8 @@ def _recusar_por_deficit(contexto, *, especie, inscricao, apuracao, sucede):
     ocupando = contexto["ocupando"]
     alvo = chave_da_inscricao(inscricao)
     if alvo in ocupando:
+        if sucede is None:
+            recusar_volta_sem_vaga(contexto)
         return
     # As chamadas em aberto que **também** acrescentariam alguém. As de titulares não disputam
     # vaga faltante nenhuma, e contá-las bloquearia a suplência sem razão.
@@ -729,6 +733,23 @@ def _recusar_por_deficit(contexto, *, especie, inscricao, apuracao, sucede):
             "a vaga que faltava, já chamado ou à espera da chamada."
         )
     raise DomainError(nomes.SEM_DEFICIT, detalhe, 409)
+
+
+def recusar_volta_sem_vaga(contexto):
+    """A cota que destinou vaga e tem mais titulares do que lhe sobrou não chama mais ninguém (155).
+
+    A janela dos titulares não encolhe com a vaga destinada, e quem volta por recurso deferido é
+    titular de novo: chamado como tal, eram duas pessoas para uma vaga. **Nenhuma chamada nova**, e
+    não só a dele: quem fica com a vaga que resta é o que falta resolver.
+    """
+    apuracao = contexto["apuracao"]
+    vagas = selectors.vagas_a_preencher(apuracao)
+    if apuracao.janela > apuracao.efetivas and len(contexto["ocupando"]) > vagas:
+        raise DomainError(
+            nomes_da_ocupacao.VOLTA_SEM_VAGA_NA_COTA,
+            frase_da_volta_sem_vaga(len(contexto["ocupando"]), vagas, "convocar por esta lista"),
+            409,
+        )
 
 
 def _recusar_por_regularizacao(contexto, *, inscricao, sucede, justifica_precedencia):
