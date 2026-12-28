@@ -101,7 +101,15 @@ def constituir_sorteio(
             marco_id=relacao.marco_id,
             metodo_hash=relacao.metodo_hash,
         )
-        _recusar_o_que_nao_pode_sortear(relacao, ocorrencia, metodo)
+        _recusar_o_que_nao_pode_sortear(
+            relacao,
+            ocorrencia,
+            metodo,
+            vigente=dominio_do_metodo.metodo_declarado(
+                conteudo_vigente, perfil_id=relacao.perfil_id, marco_id=relacao.marco_id
+            ),
+            na_anulacao=anterior is not None,
+        )
         _recusar_ato_ja_existente(edital, relacao, ocorrencia, anterior)
         semente = normalizacao.normalizar(
             material_bruto=ocorrencia.material_bruto,
@@ -199,7 +207,7 @@ def anular_sorteio(
     )
 
 
-def _recusar_o_que_nao_pode_sortear(relacao, ocorrencia, metodo):
+def _recusar_o_que_nao_pode_sortear(relacao, ocorrencia, metodo, *, vigente, na_anulacao):
     if relacao.sucessoras.exists():
         raise DomainError(
             "relation_superseded",
@@ -218,12 +226,19 @@ def _recusar_o_que_nao_pode_sortear(relacao, ocorrencia, metodo):
     # identidade, e fonte e referência nunca eram comparadas com o método congelado: bastava passar
     # outro UUID para sortear com uma extração que ninguém publicou. A regra de substituição é a
     # única coisa que desloca essa referência, e ela é mecânica.
-    indisponiveis = set(
-        OcorrenciaDaFonte.objects.filter(
-            fonte=str((metodo or {}).get("source") or ""), indisponivel=True
-        ).values_list("referencia", flat=True)
-    )
+    indisponiveis = _indisponiveis(metodo)
     if not substituicao.admissivel(metodo, ocorrencia, indisponiveis):
+        if substituicao.da_vez(vigente, _indisponiveis(vigente)) == (
+            ocorrencia.fonte,
+            ocorrencia.referencia,
+        ):
+            raise _recusa_por_retificacao(
+                relacao,
+                ocorrencia,
+                metodo,
+                esperada=substituicao.da_vez(metodo, indisponiveis),
+                na_anulacao=na_anulacao,
+            )
         esperada = substituicao.proxima_a_observar(metodo, indisponiveis)
         raise DomainError(
             "occurrence_not_declared",
@@ -256,6 +271,62 @@ def _recusar_o_que_nao_pode_sortear(relacao, ocorrencia, metodo):
         # 03:00 e 14:20 sob uma tela que dizia 00:00 e 11:20, e quem lia concluía que a fonte
         # informara um horário (doc/achado-sorteio-com-extracao-no-dia-do-congelamento.md).
         raise _recusa_por_precedencia(relacao, ocorrencia)
+
+
+def _indisponiveis(metodo):
+    return set(
+        OcorrenciaDaFonte.objects.filter(
+            fonte=str((metodo or {}).get("source") or ""), indisponivel=True
+        ).values_list("referencia", flat=True)
+    )
+
+
+def _recusa_por_retificacao(relacao, ocorrencia, metodo, *, esperada, na_anulacao):
+    """A extração é a do Edital de hoje; a relação é que ficou presa à de antes (102, FR-2661).
+
+    A frase geral dizia "o Edital declara a extração '6117'" a quem acabara de retificá-lo para o
+    6128, e não dizia saída nenhuma (Edital 005/2027, 28/12). O código continua o mesmo: a regra não
+    mudou, só o que se diz dela.
+
+    **O primeiro passo é sempre retificar de novo**: a extração que chega aqui já aconteceu, e a
+    relação nova, congelada agora, nasceria depois dela.
+
+    **Menos na anulação**: o sucessor só aceita a relação que sucede diretamente a do sorteio
+    anulado, e mandar suceder outra vez inutilizaria a que existe.
+    """
+    from processo_seletivo.sorteios.domain import viabilidade
+    from processo_seletivo.sorteios.infrastructure.fontes import publica_so_a_data
+
+    por_qual = (
+        "de dia posterior ao congelamento da relação nova — se ela for congelada hoje, a partir de "
+        f"{viabilidade.primeiro_dia_possivel(timezone.now()):%d/%m/%Y}"
+        if publica_so_a_data(ocorrencia.fonte)
+        else "que ainda não aconteceu"
+    )
+    o_que_houve = (
+        f"A relação foi congelada em {timezone.localtime(relacao.publicada_em):%d/%m/%Y %H:%M} com "
+        f"a extração {metodo.get('occurrence')} de {metodo.get('source')}, e uma Retificação "
+        f"trocou a extração do Edital pela {ocorrencia.referencia} de {ocorrencia.fonte}. Uma "
+        "relação congelada não acompanha Retificações"
+    )
+    if na_anulacao:
+        qual = f"a {esperada[1]} de {esperada[0]}" if esperada else "a que ela comprometeu"
+        return DomainError(
+            "occurrence_not_declared",
+            f"{o_que_houve}: para anular com ela, a extração precisa ser {qual}. Publicar outra "
+            "relação não resolve, porque a anulação só aceita a que sucede diretamente a do "
+            "sorteio anulado.",
+            409,
+        )
+    return DomainError(
+        "occurrence_not_declared",
+        f"{o_que_houve}, e os números da extração nova já foram "
+        "obtidos: ela também não serve para uma relação congelada agora. Para sortear, nesta "
+        f"ordem: (1) retifique o Edital de novo, trocando a extração por uma {por_qual}; "
+        "(2) publique a relação nova, sucedendo esta; (3) só depois observe a nova extração e "
+        "realize o sorteio.",
+        409,
+    )
 
 
 def _recusa_por_precedencia(relacao, ocorrencia):

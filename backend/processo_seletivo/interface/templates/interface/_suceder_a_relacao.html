@@ -1,0 +1,6 @@
+{% comment %}
+O passo de suceder, numa redação só (102, FR-2661). **Com as inscrições em curso não há formulário
+abaixo**: congelar é recusado até o fim delas, e mandar a um formulário que não existe foi o que a
+revisão de 28/12 encontrou.
+{% endcomment %}
+{% if inscricoes_em_curso %}Depois do fim das inscrições, publique a relação nova, sucedendo esta.{% else %}Publique a relação nova, sucedendo esta, no formulário logo abaixo.{% endif %}

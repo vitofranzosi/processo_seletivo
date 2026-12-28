@@ -14,6 +14,7 @@ from datetime import timedelta
 import pytest
 from django.utils import timezone
 
+from processo_seletivo.publicacoes.models_retificacao import VersaoConsolidada
 from processo_seletivo.shared.api.problems import DomainError
 from processo_seletivo.shared.tempo import ZONA
 from processo_seletivo.sorteios.application.ocorrencia import observar_ocorrencia
@@ -21,6 +22,7 @@ from processo_seletivo.sorteios.application.relacao import publicar_relacao
 from processo_seletivo.sorteios.application.sorteio import constituir_sorteio
 from processo_seletivo.sorteios.infrastructure.fontes import Observacao
 from processo_seletivo.sorteios.models import OcorrenciaDaFonte, RelacaoDeHabilitados
+from tests.fixtures.publicacao import retify
 from tests.fixtures.sorteio import METODO, certame_de_sorteio, presidente
 
 pytestmark = [pytest.mark.integration, pytest.mark.django_db(transaction=True)]
@@ -58,14 +60,14 @@ def _congelado(gestor, api_client, manager_headers, process_payload, *, fonte):
     return certame, relacao, metodo
 
 
-def _sortear(certame, relacao, metodo, limite):
+def _sortear(certame, relacao, metodo, limite, *, chave="saida"):
     ocorrencia = OcorrenciaDaFonte.objects.get(
         pk=observar_ocorrencia(
             actor=presidente(),
             processo_id=certame["processo"].id,
             fonte=metodo["source"],
             referencia=metodo["occurrence"],
-            idempotency_key="saida-obs",
+            idempotency_key=f"{chave}-obs",
             correlation_id="teste-102",
             fonte_externa=_Fonte(limite),
         )["ocorrencia"]
@@ -76,7 +78,7 @@ def _sortear(certame, relacao, metodo, limite):
         edital_id=certame["edital"].id,
         relacao_id=relacao.id,
         ocorrencia_id=ocorrencia.id,
-        idempotency_key="saida-sorteio",
+        idempotency_key=f"{chave}-sorteio",
         correlation_id="teste-102",
     )
 
@@ -142,3 +144,71 @@ def test_limite_um_microssegundo_depois_do_congelamento_sorteia(
 
     assert declarado["quantidade"] == relacao.quantidade
     assert timezone.now() > relacao.publicada_em
+
+
+def _trocar_o_concurso(api_client, certame, referencia):
+    conteudo = (
+        VersaoConsolidada.objects.filter(edital=certame["edital"]).latest("materialized_at").content
+    )
+    perfil = conteudo["profiles"][0]
+    retify(
+        api_client,
+        certame["edital"],
+        [
+            {
+                "targetPath": (
+                    f"/profiles/id={perfil['id']}/classificationMilestones/id={certame['marco']}"
+                    "/drawMethod/occurrence"
+                ),
+                "operation": "REPLACE",
+                "newValue": referencia,
+            }
+        ],
+        suffix=f"concurso-{referencia}",
+    )
+
+
+def _suceder(certame):
+    return RelacaoDeHabilitados.objects.get(
+        pk=publicar_relacao(
+            actor=presidente(),
+            processo_id=certame["processo"].id,
+            edital_id=certame["edital"].id,
+            perfil_id=certame["perfil"],
+            marco_id=certame["marco"],
+            motivo="Concurso retificado.",
+            idempotency_key="saida-sucessora",
+            correlation_id="teste-102",
+        )["relacao"]
+    )
+
+
+def test_com_o_concurso_retificado_a_recusa_diz_que_a_relacao_e_da_extracao_antiga(
+    gestor, api_client, manager_headers, process_payload
+):
+    """O Edital 005/2027 (28/12): "o Edital declara a extração '6117'", a quem acabara de trocá-la.
+
+    E a saída que a mensagem dá é percorrida até o fim, porque a mais curta — só suceder — é
+    recusada também: os números novos já saíram.
+    """
+    fonte = "Fonte de demonstração"
+    certame, relacao, metodo = _congelado(
+        gestor, api_client, manager_headers, process_payload, fonte=fonte
+    )
+    _trocar_o_concurso(api_client, certame, "6128")
+
+    with pytest.raises(DomainError) as recusa:
+        _sortear(certame, relacao, {**metodo, "occurrence": "6128"}, timezone.now())
+
+    assert recusa.value.code == "occurrence_not_declared"
+    assert f"com a extração 6113 de {fonte}" in recusa.value.detail
+    assert f"trocou a extração do Edital pela 6128 de {fonte}" in recusa.value.detail
+    assert "(1) retifique o Edital de novo" in recusa.value.detail
+    assert "O Edital declara a extração" not in recusa.value.detail
+
+    _trocar_o_concurso(api_client, certame, "7315")
+    nova = _suceder(certame)
+    declarado = _sortear(
+        certame, nova, {**metodo, "occurrence": "7315"}, timezone.now(), chave="saida-refeita"
+    )
+    assert declarado["quantidade"] == nova.quantidade

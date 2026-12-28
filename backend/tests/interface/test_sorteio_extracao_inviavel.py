@@ -18,10 +18,13 @@ from django.urls import reverse
 from django.utils import timezone
 
 from processo_seletivo.publicacoes.models_retificacao import VersaoConsolidada
+from processo_seletivo.shared.api.problems import DomainError
 from processo_seletivo.shared.tempo import ZONA
 from processo_seletivo.sorteios.application.ocorrencia import observar_ocorrencia
 from processo_seletivo.sorteios.application.relacao import publicar_relacao
+from processo_seletivo.sorteios.application.sorteio import anular_sorteio, constituir_sorteio
 from processo_seletivo.sorteios.infrastructure.fontes import Observacao
+from processo_seletivo.sorteios.models import OcorrenciaDaFonte, RelacaoDeHabilitados, Sorteio
 from tests.fixtures.publicacao import encerrar_inscricoes, retify
 from tests.fixtures.sorteio import METODO, certame_de_sorteio, presidente
 from tests.interface.conftest import identificar
@@ -306,7 +309,7 @@ def test_a_relacao_congelada_no_dia_da_extracao_recebe_o_diagnostico_e_a_saida(
     assert f"por uma a partir de <strong>{_amanha()}</strong>" in corpo
     passos = [
         "trocando a extração por uma",
-        "<li>Publique a relação nova, sucedendo esta",
+        "<li> Publique a relação nova, sucedendo esta",
         "<li>Observe a nova extração e realize o sorteio.",
     ]
     assert all(passo in corpo for passo in passos)
@@ -327,7 +330,7 @@ def test_depois_de_retificado_o_metodo_falta_suceder_a_relacao(
     corpo = _abrir(client, certame)
 
     assert RETIFICADO in corpo
-    assert "<li>Publique a relação nova, sucedendo esta" in corpo
+    assert "<li> Publique a relação nova, sucedendo esta" in corpo
     assert "também é cedo demais" not in corpo, "a extração nova, amanhã, serve"
 
 
@@ -394,3 +397,312 @@ def test_quem_so_le_continua_vendo_o_aviso_da_sucessao_no_topo(
     assert '<details class="sucessao"' not in corpo, "quem só lê não sucede"
     assert f"Não congele a relação hoje: {AVISO}" in corpo
     assert "Vale também para publicar relação nova, sucedendo a atual" in corpo
+
+
+# --- a extração trocada depois do congelamento, em qualquer fonte (FR-2661, revisão de 28/12) ----
+
+
+def _retificar_o_metodo(api_client, certame, campo, valor, *, suffix):
+    conteudo = (
+        VersaoConsolidada.objects.filter(edital=certame["edital"]).latest("materialized_at").content
+    )
+    perfil = conteudo["profiles"][0]
+    retify(
+        api_client,
+        certame["edital"],
+        [
+            {
+                "targetPath": (
+                    f"/profiles/id={perfil['id']}/classificationMilestones/id={certame['marco']}"
+                    f"/drawMethod/{campo}"
+                ),
+                "operation": "REPLACE",
+                "newValue": valor,
+            }
+        ],
+        suffix=suffix,
+    )
+
+
+def _observar(certame, referencia, *, fonte="Fonte de demonstração", fonte_externa=None):
+    observar_ocorrencia(
+        actor=presidente(),
+        processo_id=certame["processo"].id,
+        fonte=fonte,
+        referencia=referencia,
+        idempotency_key=f"trocada-obs-{referencia}",
+        correlation_id="teste-102",
+        fonte_externa=fonte_externa,
+    )
+
+
+def _congelado_e_depois_trocado(gestor, api_client, manager_headers, process_payload, *, fonte):
+    """O Edital 005/2027: a relação congelada com uma extração, e o concurso retificado depois."""
+    certame = _certame(gestor, api_client, manager_headers, process_payload, fonte=fonte)
+    encerrar_inscricoes(api_client, certame["edital"], timezone.now() - timedelta(minutes=1))
+    _congelar(certame)
+    _retificar_o_metodo(api_client, certame, "occurrence", "6128", suffix="concurso")
+    return certame
+
+
+@pytest.mark.parametrize("fonte", ["Fonte de demonstração", "Loteria Federal"])
+def test_com_o_concurso_trocado_depois_de_congelar_a_tela_manda_suceder(
+    fonte, gestor, api_client, manager_headers, process_payload, seletor_ligado, client
+):
+    """A extração da relação é viável, e mesmo assim ela não sorteia com a do Edital de hoje."""
+    certame = _congelado_e_depois_trocado(
+        gestor, api_client, manager_headers, process_payload, fonte=fonte
+    )
+
+    corpo = _abrir(client, certame)
+
+    assert RETIFICADO in corpo
+    assert f"com a extração 6113 de {fonte}, e o Edital declara agora a 6128 de {fonte}." in corpo
+    suceder = corpo.index("<li> Publique a relação nova, sucedendo esta")
+    assert suceder < corpo.index("<li>Só depois observe a nova extração e realize o sorteio.")
+    assert "já foram obtidos" not in corpo
+    assert "falta publicar a relação nova" in corpo
+    assert "outra Retificação" not in corpo, "a extração nova serve: ninguém precisa retificar"
+    assert '<details class="sucessao" open>' in corpo
+
+
+def test_com_os_numeros_novos_ja_obtidos_a_saida_comeca_por_retificar_de_novo(
+    gestor, api_client, manager_headers, process_payload, seletor_ligado, client
+):
+    """Suceder agora repetiria a recusa: a relação nova nasceria depois dos números."""
+    certame = _congelado_e_depois_trocado(
+        gestor, api_client, manager_headers, process_payload, fonte="Fonte de demonstração"
+    )
+    _observar(certame, "6128")
+
+    corpo = _abrir(client, certame)
+
+    assert RETIFICADO in corpo
+    assert "Os números da extração 6128 já foram obtidos, em " in corpo
+    passos = [
+        "que o retifique de novo, trocando a extração por uma que ainda não aconteceu.",
+        "<li> Publique a relação nova, sucedendo esta",
+        "<li>Só depois observe a nova extração e realize o sorteio.",
+    ]
+    assert [corpo.index(p) for p in passos] == sorted(corpo.index(p) for p in passos)
+    assert "Publicar a relação nova sem retificar antes não resolve." in corpo
+    execucao = corpo[corpo.index('id="titulo-execucao"') :]
+    assert "a relação congelada está presa à extração antiga, e o sorteio seria" in execucao
+    assert "Ver o que fazer, no cartão da lista" in execucao
+
+
+def test_na_fonte_que_publica_so_a_data_a_nova_retificacao_diz_o_dia(
+    gestor, api_client, manager_headers, process_payload, seletor_ligado, client
+):
+    certame = _congelado_e_depois_trocado(
+        gestor, api_client, manager_headers, process_payload, fonte="Loteria Federal"
+    )
+
+    class DeHoje:
+        def observar(self, *, fonte, referencia):
+            return Observacao(material_bruto="1 2 3 4 5", ocorrida_nao_antes_de=_hoje(0))
+
+    _observar(certame, "6128", fonte="Loteria Federal", fonte_externa=DeHoje())
+
+    corpo = _abrir(client, certame, ["elaborador"])
+
+    assert "Retifique o Edital de novo</a>, trocando a extração por uma a partir de" in corpo
+    assert f"a partir de <strong>{_amanha()}</strong> (se a relação nova for congelada" in corpo
+
+
+def test_sucedida_a_relacao_com_a_extracao_por_acontecer_o_aviso_some(
+    gestor, api_client, manager_headers, process_payload, seletor_ligado, client
+):
+    certame = _congelado_e_depois_trocado(
+        gestor, api_client, manager_headers, process_payload, fonte="Fonte de demonstração"
+    )
+    _congelar(certame, chave="trocada-sucessora", motivo="Concurso retificado.")
+
+    assert RETIFICADO not in _abrir(client, certame)
+
+    _observar(certame, "6128")
+
+    assert RETIFICADO not in _abrir(client, certame)
+
+
+def test_retificar_so_o_texto_da_semente_nao_prende_a_relacao(
+    gestor, api_client, manager_headers, process_payload, seletor_ligado, client
+):
+    """O resumo do método muda, e a extração não: a relação continua sorteando com a dela."""
+    certame = _certame(
+        gestor, api_client, manager_headers, process_payload, fonte="Fonte de demonstração"
+    )
+    encerrar_inscricoes(api_client, certame["edital"], timezone.now() - timedelta(minutes=1))
+    _congelar(certame)
+    _retificar_o_metodo(
+        api_client, certame, "normalization/text", "Os cinco prêmios, em ordem.", suffix="texto"
+    )
+
+    assert RETIFICADO not in _abrir(client, certame)
+
+
+def test_retificar_para_a_substituta_da_vez_nao_prende_a_relacao(
+    gestor, api_client, manager_headers, process_payload, seletor_ligado, client
+):
+    """A regra publicada já mandava a relação usar o 6114: declará-lo não troca a extração dela."""
+    certame = _certame(
+        gestor, api_client, manager_headers, process_payload, fonte="Fonte de demonstração"
+    )
+    encerrar_inscricoes(api_client, certame["edital"], timezone.now() - timedelta(minutes=1))
+    _congelar(certame)
+
+    class Indisponivel:
+        def observar(self, *, fonte, referencia):
+            return Observacao(indisponivel=True, evidencia=f"Concurso {referencia}: sem extração.")
+
+    _observar(certame, "6113", fonte_externa=Indisponivel())
+    _retificar_o_metodo(api_client, certame, "occurrence", "6114", suffix="substituta")
+
+    assert RETIFICADO not in _abrir(client, certame)
+
+
+def test_retificar_so_o_texto_nao_vira_extracao_trocada_na_relacao_inviavel(
+    gestor, api_client, manager_headers, process_payload, seletor_ligado, client
+):
+    """A relação continua inviável pela data, e é isso que a tela e o andamento dizem."""
+    certame = _encerrado_com_a_extracao_hoje(gestor, api_client, manager_headers, process_payload)
+    _congelar(certame)
+    _retificar_o_metodo(
+        api_client, certame, "normalization/text", "Os cinco prêmios, em ordem.", suffix="texto"
+    )
+
+    corpo = _abrir(client, certame)
+
+    assert DIAGNOSTICO in corpo
+    assert RETIFICADO not in corpo
+    assert "a extração foi trocada por Retificação" not in corpo
+
+
+def test_observada_depois_do_congelamento_a_extracao_vale_mais_que_a_data_prevista(
+    gestor, api_client, manager_headers, process_payload, seletor_ligado, client
+):
+    """O Edital errou a data do concurso, e ele aconteceu depois do congelamento: ela sorteia."""
+    certame = _encerrado_com_a_extracao_hoje(gestor, api_client, manager_headers, process_payload)
+    _congelar(certame)
+    assert DIAGNOSTICO in _abrir(client, certame)
+
+    class DepoisDeCongelar:
+        def observar(self, *, fonte, referencia):
+            return Observacao(material_bruto="1 2 3 4 5", ocorrida_nao_antes_de=timezone.now())
+
+    _observar(certame, "6113", fonte="Loteria Federal", fonte_externa=DepoisDeCongelar())
+
+    assert DIAGNOSTICO not in _abrir(client, certame)
+
+    _retificar_a_extracao(api_client, certame, _hoje(20, 5) + timedelta(days=1), suffix="certa")
+
+    corpo = _abrir(client, certame)
+    assert RETIFICADO not in corpo
+    assert "de novo" not in corpo[corpo.index('id="titulo-recortes"') :]
+
+
+def test_com_as_inscricoes_reabertas_a_tela_nao_manda_a_um_formulario_que_nao_existe(
+    gestor, api_client, manager_headers, process_payload, seletor_ligado, client
+):
+    certame = _congelado_e_depois_trocado(
+        gestor, api_client, manager_headers, process_payload, fonte="Loteria Federal"
+    )
+    fim = timezone.now() + timedelta(days=3)
+    encerrar_inscricoes(api_client, certame["edital"], fim, suffix="reabre")
+
+    corpo = _abrir(client, certame)
+
+    assert RETIFICADO in corpo
+    assert "<li> Depois do fim das inscrições, publique a relação nova" in corpo
+    assert "no formulário logo abaixo" not in corpo
+    assert "a relação nova só pode ser publicada depois do fim das inscrições" in corpo
+
+    class DeHoje:
+        def observar(self, *, fonte, referencia):
+            return Observacao(material_bruto="1 2 3 4 5", ocorrida_nao_antes_de=_hoje(0))
+
+    _observar(certame, "6128", fonte="Loteria Federal", fonte_externa=DeHoje())
+    dia = (timezone.localdate(fim, ZONA) + timedelta(days=1)).strftime("%d/%m/%Y")
+
+    assert f"a partir de <strong>{dia}</strong> (contado do fim das inscrições)" in _abrir(
+        client, certame
+    )
+
+
+# --- a anulação, em que suceder de novo não é saída (021, FR-054) ---------------------------------
+
+
+def _sorteado(gestor, api_client, manager_headers, process_payload):
+    certame = _certame(
+        gestor, api_client, manager_headers, process_payload, fonte="Fonte de demonstração"
+    )
+    encerrar_inscricoes(api_client, certame["edital"], timezone.now() - timedelta(minutes=1))
+    _congelar(certame)
+    _observar(certame, "6113")
+    constituir_sorteio(
+        actor=presidente(),
+        processo_id=certame["processo"].id,
+        edital_id=certame["edital"].id,
+        relacao_id=RelacaoDeHabilitados.objects.get().id,
+        ocorrencia_id=OcorrenciaDaFonte.objects.get(referencia="6113").id,
+        idempotency_key="trocada-sorteio",
+        correlation_id="teste-102",
+    )
+    return certame
+
+
+def _anular(certame, referencia):
+    return anular_sorteio(
+        actor=presidente(),
+        processo_id=certame["processo"].id,
+        edital_id=certame["edital"].id,
+        sorteio_anterior_id=Sorteio.objects.get(sucessores__isnull=True).id,
+        relacao_id=RelacaoDeHabilitados.objects.get(sucessoras__isnull=True).id,
+        ocorrencia_id=OcorrenciaDaFonte.objects.get(referencia=referencia).id,
+        motivo="Erro na relação.",
+        idempotency_key=f"trocada-anular-{referencia}",
+        correlation_id="teste-102",
+    )
+
+
+def test_na_anulacao_a_saida_e_voltar_a_extracao_da_relacao_nova(
+    gestor, api_client, manager_headers, process_payload, seletor_ligado, client
+):
+    """A terceira relação da cadeia inutilizaria a segunda: a tela diz para não a publicar."""
+    certame = _sorteado(gestor, api_client, manager_headers, process_payload)
+    _retificar_o_metodo(api_client, certame, "occurrence", "6128", suffix="nova")
+    _congelar(certame, chave="trocada-segunda", motivo="Anulação.")
+    _retificar_o_metodo(api_client, certame, "occurrence", "6200", suffix="outra")
+
+    corpo = _abrir(client, certame)
+
+    assert RETIFICADO not in corpo
+    assert "<strong>Não publique outra relação:</strong>" in corpo
+    assert "voltar a declarar a extração 6128 de Fonte de demonstração" in corpo
+    assert "<li> Publique a relação nova" not in corpo
+    assert '<details class="sucessao" open>' not in corpo
+
+    _observar(certame, "6200")
+    with pytest.raises(DomainError) as recusa:
+        _anular(certame, "6200")
+    assert recusa.value.code == "occurrence_not_declared"
+    assert "a extração precisa ser a 6128 de Fonte de demonstração" in recusa.value.detail
+
+    # A saída, percorrida: de volta à 6128, observada depois do congelamento, a anulação sai.
+    _retificar_o_metodo(api_client, certame, "occurrence", "6128", suffix="volta")
+    _observar(certame, "6128")
+    assert "Não publique outra relação" not in _abrir(client, certame)
+    assert _anular(certame, "6128")["quantidade"]
+
+
+def test_na_anulacao_com_a_relacao_publicada_antes_de_retificar_a_tela_nao_inventa_saida(
+    gestor, api_client, manager_headers, process_payload, seletor_ligado, client
+):
+    certame = _sorteado(gestor, api_client, manager_headers, process_payload)
+    _congelar(certame, chave="trocada-segunda", motivo="Anulação.")
+    _retificar_o_metodo(api_client, certame, "occurrence", "6128", suffix="tarde")
+
+    corpo = _abrir(client, certame)
+
+    assert "<strong>Não publique outra relação:</strong>" in corpo
+    assert "o GPS não tem como concluir esta anulação" in corpo

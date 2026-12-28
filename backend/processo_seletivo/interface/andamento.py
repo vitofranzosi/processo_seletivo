@@ -947,7 +947,61 @@ def situacao_da_relacao(f):
     """
     url = f.get("url") or ""
     if f.get("congelada"):
-        if f.get("diagnostico"):
+        diagnostico = f.get("diagnostico")
+        if diagnostico and diagnostico.get("na_anulacao"):
+            # A relação nova da anulação não se sucede: a cadeia só aceita uma (021, FR-054).
+            return _c(
+                IMPEDIDO,
+                natureza=RELACAO,
+                ato="Anular e sortear de novo",
+                responsavel=CONDUZ,
+                razao=(
+                    "a relação nova desta anulação não serve para a extração do Edital, e publicar "
+                    "outra não resolve"
+                ),
+                url=url,
+                quem_resolve=RETIFICA if diagnostico.get("volta_para") else "",
+            )
+        if (
+            diagnostico
+            and diagnostico.get("metodo_retificado")
+            and not diagnostico.get("falta_retificar")
+            and f.get("inscricoes_em_curso")
+        ):
+            return _c(
+                AGUARDA,
+                natureza=RELACAO,
+                ato="Congelar a relação sucessora",
+                razao=(
+                    "a extração foi trocada por Retificação, e a relação nova só pode ser "
+                    "publicada depois do fim das inscrições"
+                ),
+                url=url,
+                ate=f.get("fim_das_inscricoes"),
+                origem=ORIGEM_FIM_DAS_INSCRICOES,
+            )
+        if diagnostico and diagnostico.get("metodo_retificado"):
+            # Já retificado, o passo que falta é de quem conduz — a não ser que a extração nova
+            # também não sirva a uma relação congelada agora (102, FR-2661).
+            de_novo = diagnostico.get("falta_retificar")
+            return _c(
+                OBSOLETO,
+                natureza=RELACAO,
+                ato="Congelar a relação sucessora",
+                responsavel=CONDUZ,
+                razao=(
+                    "a extração foi trocada por Retificação, e a relação congelada continua presa "
+                    "à antiga: "
+                    + (
+                        "a extração nova também não serve, e o caminho começa por outra Retificação"
+                        if de_novo
+                        else "falta publicar a relação nova"
+                    )
+                ),
+                url=url,
+                quem_resolve=RETIFICA if de_novo else "",
+            )
+        if diagnostico:
             return _c(
                 OBSOLETO,
                 natureza=RELACAO,
@@ -1069,7 +1123,8 @@ def situacao_da_semente(f):
 
 def situacao_do_sorteio(f):
     """O sorteio de uma lista (FR-4067). `f`: `relacao`, `semente` (células), `ordem` (a célula da
-    ordem do indicador da condução), `url`."""
+    ordem do indicador da condução), `extracao_retificada` (a relação é da extração antiga) e
+    `url`."""
     relacao, semente, ordem = f["relacao"], f["semente"], f.get("ordem") or {}
     url = f.get("url") or ""
     estado = ordem.get("estado")
@@ -1107,9 +1162,14 @@ def situacao_do_sorteio(f):
             natureza=SORTEIO,
             ato="Realizar o sorteio",
             responsavel=CONDUZ,
-            razao="a extração é anterior ao congelamento da relação, e o sorteio seria recusado",
+            razao=(
+                "a relação congelada está presa à extração antiga, e o sorteio seria recusado"
+                if f.get("extracao_retificada")
+                else "a extração é anterior ao congelamento da relação, e o sorteio seria recusado"
+            ),
             url=url,
-            quem_resolve=RETIFICA,
+            # Quem destrava a relação destrava o sorteio dela.
+            quem_resolve=relacao.quem_resolve or CONDUZ,
         )
     if relacao.situacao != FEITO or semente.situacao != FEITO:
         return _c(
@@ -3120,6 +3180,7 @@ class _Leitor:
                         "semente": semente,
                         "ordem": celulas.get("ordenar"),
                         "anulavel": sorteio_lido["anulavel"].get(chave, False),
+                        "extracao_retificada": chave in sorteio_lido["presas_a_antiga"],
                         "url": sorteio_lido["url"](lista),
                     }
                 )
@@ -3285,6 +3346,7 @@ class _Leitor:
                 "relacoes": {},
                 "url": url_do_sorteio,
                 "anulavel": {},
+                "presas_a_antiga": set(),
                 "chave_da_semente": None,
             }
         metodo = lido.get("metodo") or {}
@@ -3327,7 +3389,9 @@ class _Leitor:
         )
         anulavel = {
             _chave(r["lista_id"] or None): bool(
-                r.get("relacoes_sucessoras") and r.get("ocorrencias_disponiveis")
+                r.get("relacoes_sucessoras")
+                and r.get("ocorrencias_disponiveis")
+                and r["diagnostico_da_relacao"] is None
             )
             for r in lido["recortes"]
         }
@@ -3337,6 +3401,11 @@ class _Leitor:
             "relacoes": relacoes,
             "url": url_do_sorteio,
             "anulavel": anulavel,
+            "presas_a_antiga": {
+                _chave(r["lista_id"] or None)
+                for r in lido["recortes"]
+                if (r["diagnostico_da_relacao"] or {}).get("metodo_retificado")
+            },
             # Uma observação serve a todo marco da mesma fonte e referência (item 14 da revisão).
             "chave_da_semente": (SEMENTE, metodo.get("source") or "", semente.nota or ""),
         }

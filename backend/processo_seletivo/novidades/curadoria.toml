@@ -42,6 +42,10 @@ motivo = "Registro de um achado com uma correção de fuso na mensagem de recusa
 prs = [335]
 
 [[sem_nota]]
+motivo = "O aviso da relação presa à extração antiga passa a valer em todos os casos; a capacidade já está na nota do sorteio viável."
+prs = [762]
+
+[[sem_nota]]
 motivo = "Estudo, com protótipo e entradas do launch.json: não muda o produto."
 prs = [445]
 
