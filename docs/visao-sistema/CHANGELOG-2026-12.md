@@ -1200,3 +1200,14 @@ Descrita sobre a `main` em `680edc43`. Nenhuma seção nova: cada mudança foi c
 - **As notas das Novidades** destes PRs ganharam o "Saiba mais".
 - **Pendente:** os números da Maturidade não foram recontados, e os cenários de treinamento, que passaram a cortar antes de analisar, não foram relidos aqui.
 - Rótulos e frases foram conferidos no código. As telas do produto não foram abertas nesta atualização.
+
+# Atualização de 28/12/2026 da Visão do Sistema: a carta da convocação (231)
+
+Descrita sobre a `main` em `9ba29460`, que já traz o PR #757. O PR não tem migration, permissão nem chave nova.
+
+- **Seção nova, `#carta-da-convocacao`**, entre o aviso da convocação publicada e o lembrete: quem recebe a carta e quem continua com o texto de antes, a ressalva, quem assina, o painel verde da página e a leitura do e-mail na conferência.
+- **Corrigidos** os trechos que ficaram falsos: o e-mail da convocação não levava nome nenhum, e agora leva o primeiro. O assunto da mensagem individual, no catálogo de e-mails, já estava desatualizado.
+- **Também mudaram** a tabela das formas de comunicar, a conferência, a página da convocação e o catálogo de capacidades, com uma linha a mais.
+- **A nota das Novidades** nasce com o "Saiba mais".
+- **Pendente:** ler a carta no Gmail, no Outlook e num celular de verdade. Os números da Maturidade não foram recontados.
+- Rótulos e frases foram conferidos no código da `main`.

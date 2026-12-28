@@ -15,6 +15,26 @@
 # ---- dezembro de 2026 ----------------------------------------------------------------------------
 
 [[nota]]
+id = "convocacao-chega-como-carta"
+data = 2026-12-28
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "A convocação agora chega como a boa notícia que é"
+resumo = """
+Quem é chamado para uma vaga recebe por e-mail uma carta com os parabéns, o próximo passo e o prazo. A página da
+convocação abre no mesmo tom. E você lê o e-mail como ele chega, antes de confirmar.
+"""
+exemplo = """
+A Ana é chamada no Edital 12/2026 e lê: “Parabéns! É com alegria que o Ifes chama você para uma vaga”. Logo
+abaixo, o que fazer e até quando. Quem é chamado para regularizar recebe a mensagem de sempre.
+"""
+onde = "Na conferência da convocação, o botão “Ver o e-mail como ele chega”."
+documentacao = "carta-da-convocacao"
+requer_configuracao = "AVISOS_AOS_CANDIDATOS"
+prs = [757]
+specs = ["231"]
+
+[[nota]]
 id = "por-que-esta-nesta-posicao"
 data = 2026-12-27
 categoria = "novidade"
