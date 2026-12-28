@@ -20,7 +20,7 @@ from processo_seletivo.processos.models import Edital
 from processo_seletivo.publicacoes.models_retificacao import VersaoConsolidada
 from processo_seletivo.shared.observability import JsonFormatter
 from tests.conftest import ator_institucional
-from tests.fixtures.captacao import inscrever, oferta, publicar
+from tests.fixtures.captacao import entrar_como_televisao, inscrever, oferta, publicar
 from tests.fixtures.comissao import constituir
 from tests.interface.conftest import identificar
 
@@ -335,8 +335,8 @@ def test_retirar_vale_na_consulta_seguinte_e_so_naquele_edital(gestor, editais, 
     assert _convidar(gestor, editais["28"]).status_code == 302, "retirado, pode ser convidado"
 
 
-def test_a_encerrada_continua_por_trinta_dias_e_so_para_quem_a_acompanha(
-    gestor, editais, client, encerrado_ha
+def test_a_encerrada_continua_por_trinta_dias_menos_na_televisao(
+    gestor, editais, client, encerrado_ha, settings, tmp_path
 ):
     """FR-13506."""
     _convidar(gestor, editais["28"])
@@ -350,10 +350,17 @@ def test_a_encerrada_continua_por_trinta_dias_e_so_para_quem_a_acompanha(
     assert [s["periodo"]["estado"] for s in retrato["selecoes"]] == ["encerrado"]
     totais = retrato["totais"]
     assert (totais["inscricoes"], totais["abertas"], totais["encerradas"]) == (7, 0, 1)
-    assert _numeros(gestor) == ["58", "91"], "à unidade, a encerrada continua de fora"
+    televisao = Client()
+    entrar_como_televisao(televisao, settings, tmp_path)
+    assert _numeros(gestor) == ["58", "91", "28"], "ao gestor também, depois das abertas"
+    assert _numeros(televisao) == ["58", "91"]
+    da_unidade = gestor.get(DADOS).json()["totais"]
+    assert (da_unidade["abertas"], da_unidade["encerradas"]) == (2, 1)
+    assert da_unidade["inscricoes"] == 7, "o total é o do que está na tela"
 
     encerrado_ha(editais["28"], timedelta(days=31))
     assert client.get(DADOS).status_code == 403
+    assert _numeros(gestor) == ["58", "91"]
     assert "Este acesso terminou" in client.get(link).content.decode()
     tela = gestor.get(_tela(editais["28"]))
     assert "Tiveram acesso" in tela.content.decode()

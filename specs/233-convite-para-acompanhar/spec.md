@@ -19,6 +19,7 @@ acesso, Edital a Edital, a quem precisa acompanhar: o coordenador de um programa
 5. A presidência vê os Editais do próprio Processo sem convite. Os demais membros, só convidados.
 6. O papel Captação fica para quem precisa ver a unidade inteira.
 7. Isto responde a P-2 da `232`: a procura não fica à vista de candidatos. Televisão, só em lugar de acesso restrito à equipe.
+8. A seleção encerrada fica 30 dias no painel de todos, com o número final, menos na televisão, que mostra só o que está em andamento.
 
 ### O que não resolve
 
@@ -79,8 +80,8 @@ seguinte.
   naquele aparelho.
 - **FR-13505**: Retirar MUST valer na consulta seguinte da tela aberta, e MUST NOT apagar quem teve acesso, de quando até quando.
   Convidado de novo, o e-mail MUST passar por outro código naquele Edital, em todo aparelho.
-- **FR-13506**: O acesso MUST terminar 30 dias depois do fim das inscrições da versão vigente. Até lá, o Edital encerrado MUST aparecer, como encerrado, só a quem o acompanha
-  um a um.
+- **FR-13506**: O acesso MUST terminar 30 dias depois do fim das inscrições da versão vigente. Até lá, a seleção encerrada MUST
+  aparecer, marcada como encerrada e depois das abertas, a quem entra na central por convite, pela presidência ou pela permissão. A televisão MUST NOT mostrá-la.
 - **FR-13507**: A presidência MUST ver os Editais publicados do Processo que preside, sem convite e sem a permissão `captacao:consultar`.
 - **FR-13508**: A tela do convidado MUST mostrar o nome dele e o pedido de não divulgar, e MUST oferecer a saída do aparelho.
 

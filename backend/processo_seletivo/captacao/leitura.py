@@ -18,6 +18,7 @@ from django.conf import settings
 from django.db.models import Count, FilteredRelation, Q
 from django.db.models.functions import TruncHour
 
+from processo_seletivo.captacao.convites import ainda_se_acompanha
 from processo_seletivo.editais.domain import residencia as pergunta
 from processo_seletivo.editais.domain.quadro import vagas_do_conteudo
 from processo_seletivo.inscricoes.application.suspensao import suspensoes_abertas
@@ -48,7 +49,7 @@ ZONA = ZoneInfo("America/Sao_Paulo")
 
 #: As que recebem ou podem voltar a receber. A futura aparece só como próxima abertura (FR-13400).
 EM_ANDAMENTO = (ABERTO, SUSPENSO)
-#: Com a encerrada, que só chega a quem acompanha o Edital um a um (233, FR-13506).
+#: Com a encerrada há pouco, que a televisão não mostra (233, FR-13506).
 ACOMPANHADAS = (*EM_ANDAMENTO, ENCERRADO)
 
 # As respostas que não são município, nas chaves da contagem por localidade.
@@ -79,18 +80,18 @@ def _numero(texto):
     return texto.strip().lstrip("0") or "0"
 
 
-def ler(*, agora, pedidos=(), unidade="", editais=frozenset()):
+def ler(*, agora, pedidos=(), unidade="", editais=frozenset(), encerradas=False):
     """O retrato inteiro, com todos os números do mesmo instante (FR-13406).
 
     `unidade` e `editais` se somam; sem nenhum dos dois, valem todos, que é o caso da televisão.
-    `editais` são os que a pessoa acompanha um a um (233), já conferidos por `convites`: por isso
-    entram também os que encerraram as inscrições há pouco, e por mais ninguém.
+    `editais` são os que a pessoa acompanha um a um (233). `encerradas` mantém por trinta dias a
+    seleção que fechou, com o número final: é para quem trabalha com ela, e não para a televisão.
     """
     with leitura_consistente():
-        return _montar(agora, pedidos, unidade, editais)
+        return _montar(agora, pedidos, unidade, editais, encerradas)
 
 
-def _montar(agora, pedidos, unidade, um_a_um):
+def _montar(agora, pedidos, unidade, um_a_um, encerradas):
     publicados = Edital.objects.filter(status=Edital.Status.PUBLICADO)
     # O número do Edital só é único dentro da unidade: sem ela, dois campi com o mesmo 28/2026
     # somariam na mesma tela (FR-13401).
@@ -122,7 +123,7 @@ def _montar(agora, pedidos, unidade, um_a_um):
         if pk in periodos
         and (
             periodos[pk].estado in (*EM_ANDAMENTO, FUTURO)
-            or (pk in um_a_um and periodos[pk].estado == ENCERRADO)
+            or (encerradas and ainda_se_acompanha(periodos[pk], agora))
         )
     ]
     versoes = versoes_vigentes(edital_ids=ids, at=agora)
@@ -152,6 +153,8 @@ def _montar(agora, pedidos, unidade, um_a_um):
         )
         for edital, conteudo, periodo in acompanhados
     ]
+    # O que ainda recebe inscrição vem antes; a ordenação é estável, e o resto fica como estava.
+    selecoes.sort(key=lambda selecao: selecao["periodo"]["estado"] == ENCERRADO)
     return {
         "lido_em": agora.astimezone(ZONA).isoformat(timespec="seconds"),
         "inscricoes_por_vaga_desejadas": settings.CENTRAL_DE_CAPTACAO_INSCRICOES_POR_VAGA,

@@ -71,6 +71,7 @@ def dados(request):
         pedidos=pedidos,
         unidade=visitante.unidade or da_televisao,
         editais=visitante.editais,
+        encerradas=not visitante.televisao,
     )
     retrato["nao_encontrados"] = [*ilegiveis, *retrato["nao_encontrados"]]
     return sem_guardar(JsonResponse({"versao": _versao(), **retrato}))

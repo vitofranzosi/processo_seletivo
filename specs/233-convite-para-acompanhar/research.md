@@ -23,10 +23,11 @@ A pergunta "quem conduz este Processo?" já tem dono (`pode_gerir_comissao`, da 
 
 A app continua ponta: nenhuma outra a importa. A consulta do painel continua sem gravar nada (FR-13414 da `232`), e o que grava está nos módulos do convite.
 
-## D-006 A encerrada só para quem a acompanha
+## D-006 A encerrada fica por 30 dias, menos na televisão
 
-A central tira da tela a seleção que encerrou. Para o convidado, isso deixaria o painel vazio no dia em que o número final interessa. Ela fica por 30 dias, marcada como encerrada, só para quem tem
-o Edital um a um. A televisão e a unidade continuam como estavam.
+A `232` tirava da tela a seleção que encerrou. Isso deixaria o painel vazio no dia em que o número final interessa a quem trabalha com ele. Ela fica por 30 dias, marcada como encerrada e depois das
+abertas, para o convidado, a presidência, o Gestor e o papel Captação. Primeiro só os dois primeiros a viam, e o usuário a estendeu a todos em 28/12/2026. Os totais são os do que está na lista. A
+televisão continua só com o que está em andamento.
 
 ## D-007 O link abre a página, e o código sai por um botão
 

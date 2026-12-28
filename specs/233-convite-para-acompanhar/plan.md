@@ -26,5 +26,5 @@ Nada é excluído: retirar marca a linha (II). Nega por padrão: sem convite vig
 | `captacao/mensagem.py` | o e-mail do convite |
 | `captacao/views_dos_convites.py` | as telas de quem convida e de quem foi convidado |
 | `captacao/acesso.py` | a soma da permissão, da presidência e do convite |
-| `captacao/leitura.py`, `static/captacao/central.js` | a seleção encerrada, para quem a acompanha |
+| `captacao/leitura.py`, `static/captacao/central.js` | a seleção encerrada, por 30 dias |
 | `interface/acoes.py`, `centro_do_edital.py` | a linha no Centro do Edital |

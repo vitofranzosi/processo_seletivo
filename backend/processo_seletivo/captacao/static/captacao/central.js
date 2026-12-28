@@ -71,7 +71,7 @@
       selecao.periodo.fim !== null &&
       Date.parse(selecao.periodo.fim) - agora <= TRES_DIAS);
 
-  /** A encerrada só chega a quem acompanha o Edital um a um, por 30 dias (233, FR-13506). */
+  /** A encerrada fica por 30 dias, e não chega à televisão (233, FR-13506). */
   const acompanhadas = (retrato) =>
     retrato.selecoes.filter((s) => ["aberto", "suspenso", "encerrado"].includes(s.periodo.estado));
 

@@ -95,7 +95,8 @@ televisão da sala abre a mesma página por um endereço com chave.
 
 ### A. O que entra e como se conta
 
-- **FR-13400**: A central MUST mostrar os Editais publicados com as inscrições abertas ou suspensas, e MUST listar à parte as próximas aberturas.
+- **FR-13400** *(precisada pela `233`)*: A central MUST mostrar os Editais publicados com as inscrições abertas ou suspensas, e MUST listar à parte as próximas aberturas.
+  A que encerrou as inscrições há até 30 dias MUST continuar para quem não é a televisão (FR-13506 da `233`).
 - **FR-13401**: O endereço MUST aceitar a unidade e os Editais escolhidos, por número e ano. Sem escolha, valem todos os da FR-13400. O que não for
   encontrado MUST ser dito na tela. O número só é único dentro da unidade: com mais de uma, é ela que separa dois Editais iguais.
 - **FR-13402**: "Inscrições" MUST ser as enviadas menos as canceladas pela titular. Rascunho MUST NOT contar nem aparecer.
