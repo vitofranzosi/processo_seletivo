@@ -1,10 +1,11 @@
-{% extends "interface/base.html" %}{% load interface_extras %}
+{% extends "interface/base.html" %}{% load interface_extras estaticos %}
 {% block titulo %}Ato de classificação{% endblock %}
 {% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} {% include "interface/_ate_o_edital_na_trilha.html" %} <a href="{{ url_da_classificacao }}">Classificação</a> › <span aria-current="page">Ato {{ ato.id }}</span></nav>{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/grupos/porque-da-ordem.css' %}">{% endblock %}
 {% block conteudo %}
 <h1>Ato de classificação</h1>
 <p class="sub">{{ nomes.edital }}{% if nomes.perfil %} — {{ nomes.perfil }}{% endif %}{% if nomes.marco %} — {{ nomes.marco }}{% endif %}. Emitido por {% nome_de_pessoa ato.emitido_por %} em {{ ato.emitido_em|date:"d/m/Y H:i" }}.</p>
-<p class="imutavel">Este snapshot é imutável. A consulta abaixo lê o que foi registrado; não recalcula o passado.</p>
+<p class="imutavel"><strong>Este registro não muda.</strong> As posições{% if not do_sorteio %} e as notas{% endif %} abaixo são as gravadas{% if explicada %}, e o motivo de cada uma sai das regras e dos dados que o ato guardou{% endif %}.</p>
 
 {% comment %}
 E2E15-010. O aviso vem **antes** dos valores, e não ao lado do histórico: quem chega aqui por um
@@ -50,6 +51,71 @@ de ausência deriva do mesmo conjunto que a lista, e não de um `if` separado.
   </ul>
 </section>
 
+{% if do_sorteio %}
+{% comment %} A ordem sorteada não tem nota nem desempate, e nada aqui a antecipa: o ato já existe (228, FR-13044). {% endcomment %}
+<p class="aviso" role="note"><strong>Esta ordem veio do sorteio.</strong> Ela não tem nota nem desempate: a posição de cada pessoa nasce do número dela na relação e da semente pública. <a href="{% url 'interface:sorteio' edital.id ato.marco_id %}">Ver o sorteio</a>.</p>
+{% elif not explicada %}
+<p class="aviso" role="note"><strong>Não foi possível explicar esta ordem.</strong> Refeita com o que o ato guardou, ela não saiu igual à gravada. As posições abaixo são as gravadas, e o ato continua valendo; avise o suporte.</p>
+{% endif %}
+
+{% if mudancas %}
+{% comment %}
+O que este ato mudou no que sucedeu (228, FR-13042): primeiro quem mudou de nota, entrou ou saiu, e só a
+contagem de quem foi empurrado. Uma nota corrigida desloca dezenas, e listar todas esconderia a única.
+{% endcomment %}
+<section aria-labelledby="titulo-mudancas">
+  <h2 id="titulo-mudancas">O que mudou em relação à classificação anterior</h2>
+  <p>Sucede a de <a href="{% url 'interface:ato-de-ordenacao' edital.id ato.marco_id ato.ato_anterior_id %}">{{ ato.ato_anterior.emitido_em|date:"d/m/Y H:i" }}</a>. Motivo declarado: {{ ato.motivo_da_sucessao }}</p>
+  {% if mudancas.pessoas %}
+  <div class="tabela-rolavel"><table class="tabela">
+    <caption class="oculto">Quem mudou de nota, entrou ou saiu</caption>
+    <thead><tr><th scope="col">Participante</th><th scope="col">Na anterior</th><th scope="col">Nesta</th></tr></thead>
+    <tbody>{% for pessoa in mudancas.pessoas %}<tr>
+      <td>{{ pessoa.nome }}<span class="protocolo">{{ pessoa.protocolo }}</span></td>
+      <td>{% if pessoa.antes.posicao %}{{ pessoa.antes.posicao }}º{% if pessoa.antes.pontuacao is not None %}, com {{ pessoa.antes.pontuacao|pontuacao }}{% endif %}{% elif pessoa.antes %}Sem posição — {{ pessoa.antes.motivo }}{% else %}Não estava{% endif %}</td>
+      <td>{% if pessoa.nesta.posicao %}{{ pessoa.nesta.posicao }}º{% if pessoa.nesta.pontuacao is not None %}, com {{ pessoa.nesta.pontuacao|pontuacao }}{% endif %}{% elif pessoa.nesta %}Sem posição — {{ pessoa.nesta.motivo }}{% else %}Não está mais{% endif %}</td>
+    </tr>{% endfor %}</tbody>
+  </table></div>
+  {% endif %}
+  {% if mudancas.so_de_posicao %}<p class="nota">{% if mudancas.pessoas %}{{ mudancas.so_de_posicao|plural:"Outra,Outras" }} {% endif %}{{ mudancas.so_de_posicao|contagem:"pessoa mudou,pessoas mudaram" }} só de posição, com a mesma nota.</p>{% elif not mudancas.pessoas %}<p class="nota">Nenhuma posição e nenhuma nota mudaram.</p>{% endif %}
+</section>
+{% endif %}
+
+{% include "interface/_regras_da_ordem.html" %}
+
+<section aria-labelledby="titulo-ordem-do-ato">
+  <h2 id="titulo-ordem-do-ato">A ordem deste ato</h2>
+  <div class="ordem-explicada"><div class="tabela-rolavel"><table class="tabela">
+    <caption class="oculto">A ordem emitida{% if explicada %}, com o motivo de cada posição{% endif %}</caption>
+    <thead><tr><th scope="col">Posição</th><th scope="col">Participante</th>{% if tem_grupos_na_ordem %}<th scope="col">Grupo</th>{% endif %}<th scope="col">Modalidade</th>{% if not do_sorteio %}<th scope="col" class="numero">Pontuação</th>{% endif %}{% if explicada %}<th scope="col">Por que nesta posição</th>{% endif %}</tr></thead>
+    <tbody>
+    {% for linha in linhas %}<tr{% if linha.empate_residual %} class="grupo-empatado"{% endif %}>
+      <td>{% if linha.posicao %}{{ linha.posicao }}º{% if linha.empate_residual %}<span class="situacao s-EM_REVISAO">Empate residual</span>{% endif %}{% else %}Sem posição{% endif %}</td>
+      <td>{{ linha.inscricao.nome }}<span class="protocolo">{{ linha.inscricao.protocolo|default:linha.inscricao_id }}</span></td>
+      {% if tem_grupos_na_ordem %}<td>{{ linha.grupo|default:"—" }}</td>{% endif %}
+      <td>{% if linha.modalidade_id %}{{ linha.modalidade|default:"Modalidade fora da versão deste ato" }}{% else %}<span class="nenhuma">Não declarada</span>{% endif %}</td>
+      {% if not do_sorteio %}<td class="numero">{% if linha.pontuacao_combinada is None %}<span class="nenhuma">Não se aplica</span>{% else %}{{ linha.pontuacao_combinada|pontuacao }}{% endif %}</td>{% endif %}
+      {% if linha.posicao %}{% include "interface/_porque_da_posicao.html" %}{% elif explicada %}<td class="razao">{% if linha.consequencia %}{{ linha.consequencia_por_extenso }}: {% endif %}{{ linha.motivo }}</td>{% endif %}
+    </tr>{% if not linha.posicao and not explicada %}<tr><td colspan="{{ colunas_da_ordem }}">{{ linha.motivo }}</td></tr>{% endif %}
+    {% include "interface/_detalhe_da_posicao.html" with colunas=colunas_da_ordem %}{% endfor %}
+    </tbody>
+  </table></div></div>
+</section>
+
+{% if pagina.has_other_pages %}<nav class="paginacao" aria-label="Páginas do ato">
+  {% if pagina.has_previous %}<a href="?pagina={{ pagina.previous_page_number }}">Anterior</a>{% endif %}
+  <span aria-current="page">Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+  {% if pagina.has_next %}<a href="?pagina={{ pagina.next_page_number }}">Próxima</a>{% endif %}
+</nav>{% endif %}
+
+{% include "interface/_nao_chegaram.html" %}
+
+{% comment %}
+**A proveniência inteira continua aqui** (015, FR-048), e recolhida (228, FR-13043): eram 349 identificadores
+antes e entre as posições, e quem abre a página para responder a um recurso procura a pessoa.
+{% endcomment %}
+<details class="dados-do-ato">
+<summary>Dados técnicos deste ato: proveniência, identificadores e valores gravados</summary>
 <section aria-labelledby="titulo-universo">
   <h2 id="titulo-universo">Proveniência do ato</h2>
   <dl class="participantes">
@@ -78,6 +144,7 @@ de ausência deriva do mesmo conjunto que a lista, e não de um `if` separado.
 
 <section aria-labelledby="titulo-posicoes">
   <h2 id="titulo-posicoes">Posições e valores de desempate</h2>
+  <p class="nota">Os valores de todos os critérios, como o ato os gravou, inclusive os que não foram precisos. Por que cada pessoa está na posição dela está no alto da página.</p>
   <div class="tabela-rolavel"><table>
     <caption class="oculto">Snapshot da ordem emitida</caption>
     <thead><tr><th scope="col">Posição</th><th scope="col">Inscrição</th>{% if tem_grupos_na_ordem %}<th scope="col">Grupo</th>{% endif %}<th scope="col">Pontuação</th><th scope="col">Desempate</th></tr></thead>
@@ -92,15 +159,10 @@ de ausência deriva do mesmo conjunto que a lista, e não de um `if` separado.
       é o que a FR-050 pede que a consulta mostre; o enum e o `criterionId` continuam à vista
       logo abaixo, como detalhe técnico, porque é por eles que se confere o ato contra a base.
       {% endcomment %}
-      <td>{% if linha.desempate %}<ol>{% for criterio in linha.desempate %}<li>{% if criterio.separated %}<strong>Critério que separou:</strong> {% endif %}{{ criterio.rotulo|default:criterio.type }} — valor {% if criterio.value is None %}ausente{% else %}{{ criterio.value|pontuacao }}{% endif %}<span class="ajuda">{{ criterio.type }} · {{ criterio.criterionId }}</span></li>{% endfor %}</ol>{% else %}<span class="nenhuma">Nenhum critério aplicado</span>{% endif %}</td>
+      <td>{% if linha.desempate %}<ol>{% for criterio in linha.desempate %}<li>{% if criterio.separated %}<strong>Último critério que separou alguém do grupo:</strong> {% endif %}{{ criterio.rotulo|default:criterio.type }} — valor {% if criterio.value is None %}ausente{% else %}{{ criterio.value|pontuacao }}{% endif %}<span class="ajuda">{{ criterio.type }} · {{ criterio.criterionId }}</span></li>{% endfor %}</ol>{% else %}<span class="nenhuma">Nenhum critério aplicado</span>{% endif %}</td>
     </tr>{% endfor %}
     </tbody>
   </table></div>
 </section>
-
-{% if pagina.has_other_pages %}<nav class="paginacao" aria-label="Páginas do ato">
-  {% if pagina.has_previous %}<a href="?pagina={{ pagina.previous_page_number }}">Anterior</a>{% endif %}
-  <span aria-current="page">Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
-  {% if pagina.has_next %}<a href="?pagina={{ pagina.next_page_number }}">Próxima</a>{% endif %}
-</nav>{% endif %}
+</details>
 {% endblock %}

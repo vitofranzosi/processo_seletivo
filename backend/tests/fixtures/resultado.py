@@ -145,6 +145,9 @@ def semear_prontas(cenario, quantas, *, primeiro, avaliador="joao", pontuacao="7
     de **montar** o cenário, que não é o que se quer medir, e faria a suíte levar minutos para
     responder uma pergunta sobre a consolidação. As invariantes desses comandos têm testes
     próprios; aqui o que interessa é o estado de onde a consolidação parte.
+
+    `pontuacao` pode ser uma função da inscrição (228): a lista em que todos têm a mesma nota não
+    mede o desempate. A avaliação concluída é imutável, e a nota precisa nascer certa.
     """
     from decimal import Decimal
 
@@ -193,7 +196,9 @@ def semear_prontas(cenario, quantas, *, primeiro, avaliador="joao", pontuacao="7
         for inscricao in inscricoes
     )
     atribuicoes = list(
-        Atribuicao.objects.filter(edital=edital, etapa_id=cenario["primeira"], ativo=True)
+        Atribuicao.objects.filter(
+            edital=edital, etapa_id=cenario["primeira"], ativo=True
+        ).select_related("inscricao")
     )
     Avaliacao.objects.bulk_create(
         Avaliacao(
@@ -203,7 +208,9 @@ def semear_prontas(cenario, quantas, *, primeiro, avaliador="joao", pontuacao="7
             inscricao_id=atribuicao.inscricao_id,
             estado=Avaliacao.Estado.CONCLUIDA,
             forma=Forma.PONTUADA,
-            pontuacao=Decimal(pontuacao),
+            pontuacao=Decimal(
+                pontuacao(atribuicao.inscricao) if callable(pontuacao) else pontuacao
+            ),
             parecer="Atende.",
             versao=versao,
             concluida_em=agora,

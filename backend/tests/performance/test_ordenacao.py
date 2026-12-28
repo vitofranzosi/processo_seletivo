@@ -231,3 +231,93 @@ def test_o_numero_de_consultas_do_recorte_nao_cresce_com_o_universo(edital_em_es
         f"{len(pequeno)} → {len(grande)} consultas"
     )
     assert len(grande) == len(pequeno)
+
+
+# --- A explicação de cada posição (228, FR-13060, SC-6603) ------------------------
+#
+# Os casos acima medem mil participantes **sem posição**, que é o universo antes da avaliação. O que
+# a explicação pode encarecer é a lista cheia: mil posições, todas em empate, cada uma com a conta e
+# a comparação na página.
+
+
+@pytest.fixture
+def lista_cheia(gestor, api_client, manager_headers, process_payload):
+    """Metade agora e metade depois, em notas inteiras: vinte notas para mil pessoas."""
+    from processo_seletivo.inscricoes.models import ValorDeFato
+    from processo_seletivo.resultados.application.consolidacao import consolidar
+    from tests.fixtures.divulgacao import montar_marco
+    from tests.fixtures.resultado import semear_prontas
+
+    fato = "00000000-0000-4000-8000-000000022801"
+    cenario = montar_marco(
+        gestor,
+        api_client,
+        manager_headers,
+        process_payload,
+        codigo="0228",
+        fatos=[{"id": fato, "code": "MESES", "label": "Meses", "type": "INTEIRO"}],
+        criterios=[
+            {
+                "id": "00000000-0000-4000-8000-000000022802",
+                "order": 1,
+                "type": "MAIOR_VALOR_DE_FATO",
+                "parameters": {"factId": fato},
+                "whenMissing": "ULTIMO_NO_CRITERIO",
+            }
+        ],
+    )
+    cenario["primeira"] = cenario["etapa"]
+    todas = semear_prontas(
+        cenario, ESCALA, primeiro=1, pontuacao=lambda inscricao: 70 + int(inscricao.protocolo) % 20
+    )
+    versao = VersaoConsolidada.objects.filter(edital=cenario["edital"]).latest("materialized_at")
+    ValorDeFato.objects.bulk_create(
+        ValorDeFato(
+            inscricao=i,
+            fato_id=fato,
+            valor_inteiro=int(i.protocolo) // 40,
+            congelado_em=timezone.now(),
+            versao=versao,
+        )
+        for i in todas
+    )
+
+    def consolidar_as(inscricoes, chave):
+        consolidar(
+            actor=gestor,
+            processo_id=cenario["processo"].id,
+            edital_id=cenario["edital"].id,
+            etapa_id=cenario["primeira"],
+            inscricao_ids=[i.id for i in inscricoes],
+            idempotency_key=f"consolidar-228-{chave}",
+            correlation_id="teste",
+        )
+
+    consolidar_as(todas[:SEMENTE], "a")
+    return cenario, lambda: consolidar_as(todas[SEMENTE:], "b")
+
+
+def test_mil_posicoes_explicadas_no_mesmo_teto_e_com_as_mesmas_consultas(
+    lista_cheia, client, seletor_ligado
+):
+    cenario, consolidar_o_resto = lista_cheia
+    url = reverse("interface:ordenacao", args=[cenario["edital"].id, cenario["marco"]])
+    identificar(client, "gestora", ["gestor"])
+    client.get(url)
+    with CaptureQueriesContext(connection) as pequena:
+        client.get(url)
+    consolidar_o_resto()
+
+    with CaptureQueriesContext(connection) as grande:
+        inicio = time.monotonic()
+        resposta = client.get(url)
+        duracao = time.monotonic() - inicio
+
+    corpo = resposta.content.decode()
+    assert corpo.count('<td class="razao') == ESCALA, "a premissa: todas têm posição e motivo"
+    print(
+        f"\n[escala] lista explicada: {ESCALA} posições em {duracao:.3f}s, "
+        f"{len(corpo) // 1024} KB, {len(pequena)} → {len(grande)} consultas"
+    )
+    assert len(grande) == len(pequena)
+    assert duracao < BUDGET_SECONDS, f"a tela levou {duracao:.3f}s com {ESCALA} posições"

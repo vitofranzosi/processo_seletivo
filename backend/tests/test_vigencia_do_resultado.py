@@ -49,6 +49,12 @@ EXCECOES = {
     "classificacao/application/reproducao.py": (
         "reprodução histórica: lê por id do universo gravado, e o superado é entrada legítima"
     ),
+    # A explicação do ato (228) lê os Resultados que ele citou, por identidade, e, para quem não
+    # chegou, os que valiam na data dele: nos dois casos o superado depois é a resposta certa, e o
+    # vigente explicaria o passado com a nota de hoje. Quem falta agora é lido por `vigentes`.
+    "classificacao/application/explicacao.py": (
+        "explicação do ato: lê por id do universo gravado e pela data do ato, superado inclusive"
+    ),
     # A recusa de reabertura protege a Avaliação que fundamentou **qualquer** Resultado, superado
     # inclusive: reabrir mudaria a conclusão histórica que aquele Resultado afirma, e ele continua
     # existindo e sendo consultável (013, D-002).

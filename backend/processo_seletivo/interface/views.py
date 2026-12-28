@@ -62,6 +62,7 @@ from processo_seletivo.avaliacoes.domain.previsao import (
 )
 from processo_seletivo.avisos.application import lembretes
 from processo_seletivo.avisos.application import pendencias as avisos_pendencias
+from processo_seletivo.classificacao.application import explicacao as explicacao_da_ordem
 from processo_seletivo.classificacao.application import ordem_sem_resultado
 from processo_seletivo.classificacao.application.corte import (
     calcular_corte,
@@ -69,6 +70,7 @@ from processo_seletivo.classificacao.application.corte import (
     divergencias_da_reproducao,
     estado_do_corte,
     geracao_do_corte,
+    geracao_sobre_o_ato,
     linha_do_quadro,
     nomes_do_corte,
     reproduzir_corte,
@@ -86,6 +88,7 @@ from processo_seletivo.classificacao.application.selectors import (
     ato_por_id,
     ato_vigente,
     estado_do_marco,
+    mudancas_desde_o_anterior,
     nomear_criterios,
     nomear_grupos,
     nomes_do_ato,
@@ -96,6 +99,7 @@ from processo_seletivo.classificacao.application.selectors import (
     historico as historico_da_ordenacao,
 )
 from processo_seletivo.classificacao.domain import faixa
+from processo_seletivo.classificacao.domain.nomes import nomes_do_marco
 from processo_seletivo.comissoes.application import alocacao as alocacao_app
 from processo_seletivo.comissoes.application import comissao as comissao_app
 from processo_seletivo.comissoes.application import selectors as comissao_selectors
@@ -180,7 +184,10 @@ from processo_seletivo.editais.domain.modelos_de_etapa import (
 )
 from processo_seletivo.editais.domain.perfis import listas_reservadas
 from processo_seletivo.editais.domain.reaproveitamento import ReferenciaNaoMapeada
-from processo_seletivo.editais.domain.recortes import FRASE_DA_MODALIDADE_APONTADA
+from processo_seletivo.editais.domain.recortes import (
+    FRASE_DA_MODALIDADE_APONTADA,
+    recortes_do_perfil,
+)
 from processo_seletivo.editais.domain.regras_usuais_do_sorteio import REGRAS_USUAIS
 from processo_seletivo.editais.domain.teto import CAMPO as CAMPO_DO_TETO
 from processo_seletivo.editais.domain.validation import (
@@ -232,6 +239,7 @@ from processo_seletivo.interface import (
     origens,
     pagina_do_processo,
     pessoa_da_conferencia,
+    porque_da_ordem,
     providencias,
     quadro_da_convocacao,
     relatorio_do_edital,
@@ -296,6 +304,7 @@ from processo_seletivo.publicacoes.domain.changes import apply_changes
 from processo_seletivo.publicacoes.domain.elevacao import elevar
 from processo_seletivo.publicacoes.domain.fusao import aplicar as aplicar_alteracoes
 from processo_seletivo.publicacoes.domain.fusao import fundir
+from processo_seletivo.publicacoes.domain.vocabulario_da_regra import REDACAO_VIGENTE
 from processo_seletivo.publicacoes.infrastructure import humano
 from processo_seletivo.publicacoes.infrastructure.pdf import MODO_PREVIA, render_edital_pdf
 from processo_seletivo.publicacoes.models_retificacao import Retificacao, VersaoConsolidada
@@ -3973,7 +3982,6 @@ def fragmento_previa_da_classificacao(request, indice, sub):
     """
     from processo_seletivo.classificacao.application.corte import linha_do_quadro
     from processo_seletivo.classificacao.domain.universo import por_identidade
-    from processo_seletivo.editais.domain.recortes import recortes_do_perfil
     from processo_seletivo.interface import previa_da_classificacao as previa
     from processo_seletivo.ocupacao.domain import reversao
 
@@ -9018,7 +9026,6 @@ def _recortes_navegaveis(edital, marco_id, *, rota, atual):
     navegação nova — é a contraprova da `FR-493` vista na tela, e oferecer um seletor de um item
     seria dizer que há escolha onde não há.
     """
-    from processo_seletivo.editais.domain.recortes import recortes_do_perfil
     from processo_seletivo.publicacoes.application.selectors import effective_version
 
     perfil, _ = _marco_publicado(edital, marco_id)
@@ -9126,6 +9133,7 @@ def ordenacao(request, edital_id, marco_id):
     navegacao = _navegacao_do_recorte(edital, marco_id, rota="interface:ordenacao", atual=lista_id)
     sem_resultado = _ordem_sem_resultado(edital, estado, pode_emitir)
     erro = request.session.pop("erro_da_ordenacao", None)
+    corte = _corte_do_marco(edital, marco_id, estado["marco"], lista_id=lista_id)
     return marcar_como_privada(
         render(
             request,
@@ -9158,8 +9166,10 @@ def ordenacao(request, edital_id, marco_id):
                     else None
                 ),
                 "posicoes": proposta["posicoes"],
-                "sem_posicao": proposta["sem_posicao"],
+                "sem_posicao": _com_a_consequencia_por_extenso(proposta["sem_posicao"]),
                 "tem_grupos_na_ordem": grupos_de_prioridade.prioriza(estado["marco"]),
+                # Por que cada um está onde está, as regras, a faixa e o que olhar antes (228).
+                **_porque_da_lista(edital, estado, lista_id, corte, pode_emitir, sem_resultado),
                 # O que se esgotou quando a ordem deixa gente empatada. Vem do marco e não da
                 # linha, e por isso é uma leitura só para a tela inteira (015, FR-072).
                 "criterios_do_desempate": estado.get("criterios_do_desempate") or [],
@@ -9221,10 +9231,100 @@ def ordenacao(request, edital_id, marco_id):
                 # quem sucede a ordem não fica sabendo que a faixa emitida leu o ato anterior:
                 # descobriria ao tentar conduzir a Etapa governada, e a recusa chegaria no meio do
                 # trabalho em vez de na tela que existe para conferir o marco.
-                **_corte_do_marco(edital, marco_id, estado["marco"], lista_id=lista_id),
+                **corte,
             },
         )
     )
+
+
+def _com_a_consequencia_por_extenso(sem_posicao):
+    """O rótulo, e não o nome interno: a tabela imprimia `ELIMINADA` (228, UX-4000)."""
+    for item in sem_posicao:
+        item["consequencia_por_extenso"] = conferencia_da_ordem.rotulo_da_consequencia(
+            item["consequencia"]
+        )
+    return sem_posicao
+
+
+def _porque_da_lista(edital, estado, lista_id, corte, pode_emitir, sem_resultado):
+    """O que a página da lista diz além da ordem (228, FR-13000 a FR-13023, FR-13050).
+
+    Nada recalcula a ordem: a explicação confere-se com a proposta que a página já tem, e a faixa é
+    a definida, quando foi emitida sobre esta mesma ordem, ou a prevista.
+    """
+    proposta = estado["proposta"]
+    if proposta is None or not estado["recomputavel"]:
+        return {}
+    versao, marco, perfil = proposta["versao"], proposta["marco"], proposta["perfil"]
+    conteudo = versao.content
+    explicada = explicacao_da_ordem.da_proposta(proposta)
+    textos = porque_da_ordem.textos_dos_criterios(
+        conteudo, perfil_id=perfil["id"], marco_id=marco["id"]
+    )
+    # A faixa definida só vale na linha quando a ordem mostrada é a que ela leu: com o ato obsoleto,
+    # o que a tabela mostra é o cálculo novo, e a faixa dele ainda não existe. **O corte obsoleto
+    # por outra causa continua valendo** até a geração que o suceda, e a página já avisa dele.
+    geracao = corte["geracao_do_corte"]
+    vigente = estado["vigente"]
+    if geracao and (
+        estado["obsoleto"] or vigente is None or str(geracao[0].ato_id) != str(vigente.id)
+    ):
+        geracao = ()
+    lida = porque_da_ordem.faixa_da_ordem(
+        conteudo=conteudo,
+        marco=marco,
+        perfil_id=perfil["id"],
+        lista_id=lista_id,
+        posicoes=proposta["posicoes"],
+        sem_posicao=proposta["sem_posicao"],
+        geracao=geracao,
+    )
+    participantes = {str(item) for item in proposta["universo"]["participants"]}
+    a_classificar = estado["vigente"] is None or estado["obsoleto"]
+    porques = porque_da_ordem.porques(
+        explicada,
+        proposta["posicoes"],
+        textos,
+        {str(item["inscricao_id"]): item["nome"] for item in proposta["posicoes"]},
+        conteudo,
+    )
+    porque_da_ordem.acomodar(proposta["posicoes"], porques, lida)
+    nao_chegaram = explicacao_da_ordem.quem_nao_chegou(
+        edital=edital,
+        conteudo=conteudo,
+        perfil_id=perfil["id"],
+        marco=marco,
+        lista_id=lista_id,
+        participantes=participantes,
+    )
+    return {
+        "explicada": explicada is not None,
+        "colunas_da_ordem": 4 + (explicada is not None) + grupos_de_prioridade.prioriza(marco),
+        "numeros_da_ordem": porque_da_ordem.numeros(proposta, porques, lida)
+        if proposta["posicoes"]
+        else [],
+        "regras_da_ordem": porque_da_ordem.regras(
+            conteudo=conteudo,
+            perfil=perfil,
+            marco=marco,
+            lista_id=lista_id,
+            consideradas=len(participantes),
+            textos=textos,
+            lida=lida if proposta["posicoes"] else None,
+            tem_reservas=len(recortes_do_perfil(conteudo, perfil_id=perfil["id"])) > 1,
+            de_fora=sum(len(pessoas) for _, pessoas in nao_chegaram),
+        )
+        if participantes
+        else [],
+        "faixa": lida,
+        "marca_da_faixa": porque_da_ordem.marca_da_faixa(lida),
+        "alertas_da_ordem": porque_da_ordem.alertas(
+            proposta, lida, explicada, textos, edital=edital, pode_distribuir=pode_emitir
+        )
+        if a_classificar and not sem_resultado
+        else [],
+        "nao_chegaram": nao_chegaram,
+    }
 
 
 def _divulgacao_do_marco(edital, marco_id, ato_vigente, *, lista_id=None):
@@ -9278,14 +9378,14 @@ def _corte_do_marco(edital, marco_id, marco, *, lista_id=None):
     anunciaria a obsolescência da faixa da ampla, que é de outra cadeia.
     """
     if not (marco or {}).get("cutRule"):
-        return {"corte_obsoleto": False, "causas_do_corte": []}
+        return {"corte_obsoleto": False, "causas_do_corte": [], "geracao_do_corte": []}
     # **O marco removido chega aqui com a regra que tinha** (046): `estado_do_marco` devolve o marco
     # histórico, para a tela do ato que a norma vigente já não conhece (`015`, `E2E15-010`). Ele não
     # tem faixa vigente a mostrar, e resolver o Perfil pela norma vigente devolvia 404 — a tela do
     # ato histórico quebrava justamente quando o marco cortava, que a `046` tornou o caso comum.
     perfil, _ = _marco_publicado(edital, marco_id)
     if perfil is None:
-        return {"corte_obsoleto": False, "causas_do_corte": []}
+        return {"corte_obsoleto": False, "causas_do_corte": [], "geracao_do_corte": []}
     estado = estado_do_corte(
         edital=edital,
         perfil_id=perfil["id"],
@@ -9296,6 +9396,7 @@ def _corte_do_marco(edital, marco_id, marco, *, lista_id=None):
         "corte_obsoleto": estado["obsoleto"],
         "causas_do_corte": estado["causas"],
         "tem_corte": bool(estado["geracao"]),
+        "geracao_do_corte": estado["geracao"],
     }
 
 
@@ -9421,6 +9522,8 @@ def emitir_ordenacao(request, edital_id, marco_id):
                     "sem_posicao": proposta["sem_posicao"],
                     # **Por que ficam sem posição, dito onde se decide** (126, FR-4035 a FR-4037).
                     "conferencia": conferencia_da_ordem.resumo(proposta),
+                    # Quem falta avaliar, pelo nome, e até onde iria a faixa (228, FR-13030).
+                    **_o_que_a_conferencia_antecipa(edital, estado["proposta"], lista_id),
                     "ato_vigente": estado["vigente"],
                     "obsoleto": estado["obsoleto"],
                     "decisoes": escolhidas,
@@ -9463,6 +9566,21 @@ def emitir_ordenacao(request, edital_id, marco_id):
         **_posicoes_do_ato_emitido(resultado),
     }
     return redirect(destino)
+
+
+def _o_que_a_conferencia_antecipa(edital, proposta, lista_id):
+    """Os alertas e o último da faixa prevista, na conferência de uma lista (228, FR-13030)."""
+    if proposta is None:
+        return {}
+    alertas, lida = conducao_do_marco.o_que_olhar(edital, proposta, lista_id)
+    return {
+        "alertas_da_ordem": alertas,
+        # O de avaliação pendente já tem bloco próprio nesta página (126), e sai nele, com o nome.
+        "outros_alertas": [
+            item for item in alertas if item.get("especie") != porque_da_ordem.SEM_RESULTADO
+        ],
+        "ultimo_da_faixa": porque_da_ordem.ultimo_da_faixa(proposta, lida),
+    }
 
 
 def _ordem_sem_resultado(edital, estado, pode_emitir):
@@ -14107,6 +14225,7 @@ def ato_de_ordenacao(request, edital_id, marco_id, ato_id):
         ato=ato,
         pagina=request.GET.get("pagina") or 1,
     )
+    linhas = nomear_grupos(nomear_criterios(list(pagina), ato), ato)
     return marcar_como_privada(
         render(
             request,
@@ -14133,7 +14252,9 @@ def ato_de_ordenacao(request, edital_id, marco_id, ato_id):
                 "frase_do_excedente": frase_do_ato(ato),
                 # O critério de desempate é nomeado pela versão que o ato cita, como tudo o mais
                 # nesta tela: o snapshot guarda o enum, e a FR-050 pede a frase (E2E15-006).
-                "linhas": nomear_grupos(nomear_criterios(list(pagina), ato), ato),
+                "linhas": linhas,
+                # Por que cada um ficou onde ficou, pelo que o ato congelou (228, FR-13040).
+                **_porque_do_ato(edital, ato, linhas, primeira=pagina.start_index()),
                 # O ato do marco com prioridade gravou o grupo de cada um (204, FR-10818).
                 "tem_grupos_na_ordem": "participantGroups" in ato.universo,
                 "pagina": pagina,
@@ -14144,6 +14265,105 @@ def ato_de_ordenacao(request, edital_id, marco_id, ato_id):
             },
         )
     )
+
+
+def _porque_do_ato(edital, ato, linhas, *, primeira):
+    """A explicação do ato, da versão que ele cita e dos dados que ele congelou (228, FR-13040).
+
+    **Posição, nota e motivo mostrados são os gravados** (FR-13041): `linhas` vem do snapshot, e a
+    explicação entra ao lado. Sem ela — porque a refeitura não bateu —, a página mostra o gravado e
+    avisa (FR-13005).
+    """
+    from processo_seletivo.classificacao.models import PosicaoNaOrdem
+
+    conteudo = ato.versao.content
+    nomes_da_versao = nomes_do_marco(conteudo, perfil_id=ato.perfil_id, marco_id=ato.marco_id)
+    for linha in linhas:
+        linha.modalidade = nomes_da_versao["modalidades"].get(str(linha.modalidade_id), "")
+        linha.consequencia_por_extenso = conferencia_da_ordem.rotulo_da_consequencia(
+            linha.consequencia
+        )
+    if (ato.universo or {}).get("origem") == explicacao_da_ordem.ORIGEM_SORTEIO:
+        # Sem nota nem critério: a posição vem do sorteio, e a página dele é que a confere.
+        return {"do_sorteio": True, "colunas_da_ordem": 3}
+    perfil, marco = nomes_da_versao["perfil"], nomes_da_versao["marco"]
+    origem = getattr(ato.versao, "source_publication", None)
+    textos = porque_da_ordem.textos_dos_criterios(
+        conteudo,
+        perfil_id=ato.perfil_id,
+        marco_id=ato.marco_id,
+        redacao=getattr(origem, "redacao_do_documento", None) or REDACAO_VIGENTE,
+    )
+    explicada = explicacao_da_ordem.do_ato(ato)
+    na_pagina = {str(linha.inscricao_id) for linha in linhas if linha.posicao}
+    porques = None
+    if explicada is not None:
+        porques = porque_da_ordem.porques(
+            explicada,
+            [item for item in explicada["linhas"] if str(item["inscricao_id"]) in na_pagina],
+            textos,
+            {
+                str(identidade): nome
+                for identidade, nome in PosicaoNaOrdem.objects.filter(ato=ato).values_list(
+                    "inscricao_id", "inscricao__nome"
+                )
+            },
+            conteudo,
+        )
+    # Só a faixa emitida sobre **este** ato: a previsão é de quem ainda vai classificar.
+    lida = porque_da_ordem.faixa_da_ordem(
+        conteudo=conteudo,
+        marco=marco,
+        perfil_id=ato.perfil_id,
+        lista_id=ato.lista_id,
+        posicoes=[],
+        sem_posicao=[],
+        geracao=geracao_sobre_o_ato(ato),
+    )
+    if lida is not None and "emitida_em" not in lida:
+        lida = None
+    participantes = {str(item) for item in ato.universo.get("participants") or []}
+    nao_chegaram = explicacao_da_ordem.quem_nao_chegou(
+        edital=edital,
+        conteudo=conteudo,
+        perfil_id=ato.perfil_id,
+        marco=marco,
+        lista_id=ato.lista_id,
+        participantes=participantes,
+        em=ato.emitido_em,
+    )
+    porque_da_ordem.acomodar(
+        linhas,
+        porques,
+        lida,
+        primeira=primeira,
+        ate_a_faixa=(
+            PosicaoNaOrdem.objects.filter(ato=ato, posicao__lte=lida["ultima"]).count()
+            if lida and lida["ultima"]
+            else None
+        ),
+    )
+    return {
+        "explicada": explicada is not None,
+        "colunas_da_ordem": 4 + (explicada is not None) + ("participantGroups" in ato.universo),
+        "marca_da_faixa": porque_da_ordem.marca_da_faixa(lida),
+        "faixa": lida,
+        "regras_da_ordem": porque_da_ordem.regras(
+            conteudo=conteudo,
+            perfil=perfil,
+            marco=marco,
+            lista_id=ato.lista_id,
+            consideradas=len(participantes),
+            textos=textos,
+            lida=lida,
+            tem_reservas=len(recortes_do_perfil(conteudo, perfil_id=perfil["id"])) > 1,
+            de_fora=sum(len(pessoas) for _, pessoas in nao_chegaram),
+        )
+        if participantes
+        else [],
+        "mudancas": mudancas_desde_o_anterior(ato),
+        "nao_chegaram": nao_chegaram,
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -14727,6 +14947,14 @@ def gesto_do_marco(request, edital_id, marco_id, operacao):
                     "fora": grupos[conducao_do_marco.FORA],
                     "impedidos": grupos[conducao_do_marco.IMPEDIDO],
                     "verbo": conducao_do_marco.verbo_da_confirmacao(operacao, len(a_praticar)),
+                    # Quantas pessoas estão em mais de uma faixa prevista (228, FR-13032).
+                    # Os alertas de cada lista, com o nome dela (228, FR-13031).
+                    "alertas_das_listas": [
+                        {**alerta, "lista": item["rotulo"]}
+                        for item in a_praticar
+                        for alerta in item.get("alertas") or []
+                    ],
+                    "em_duas_faixas": conducao_do_marco.em_mais_de_uma_faixa(a_praticar),
                     "natureza": natureza,
                     "natureza_rotulo": dict(Natureza.choices).get(natureza, ""),
                     # Relida pelo identificador, na unidade do Edital: a de outra unidade não se

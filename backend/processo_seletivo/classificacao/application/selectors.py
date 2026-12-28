@@ -494,6 +494,50 @@ def nomear_grupos(linhas, ato):
     return linhas
 
 
+def mudancas_desde_o_anterior(ato):
+    """O que este ato mudou em relação ao que ele sucedeu, dos dois snapshots (228, FR-13042).
+
+    `{"pessoas": [...], "so_de_posicao": n}`, ou `None` no primeiro ato da lista. **Separa quem
+    mudou de quem foi deslocado**: um recurso que corrige uma nota empurra dezenas de pessoas uma
+    posição, e listá-las todas esconderia a única que mudou. A causa é o motivo que o ato declara.
+    """
+    if ato.ato_anterior_id is None:
+        return None
+    lados = {}
+    for linha in PosicaoNaOrdem.objects.filter(ato_id__in=[ato.ato_anterior_id, ato.id]).values(
+        "ato_id",
+        "inscricao_id",
+        "inscricao__nome",
+        "inscricao__protocolo",
+        "posicao",
+        "pontuacao_combinada",
+        "motivo",
+    ):
+        lado = "nesta" if linha["ato_id"] == ato.id else "antes"
+        lados.setdefault(linha["inscricao_id"], {})[lado] = linha
+    pessoas, deslocadas = [], 0
+    for lido in lados.values():
+        antes, nesta = lido.get("antes"), lido.get("nesta")
+        if antes and nesta:
+            if (antes["pontuacao_combinada"], antes["motivo"]) == (
+                nesta["pontuacao_combinada"],
+                nesta["motivo"],
+            ):
+                deslocadas += antes["posicao"] != nesta["posicao"]
+                continue
+        quem = nesta or antes
+        pessoas.append(
+            {
+                "nome": quem["inscricao__nome"],
+                "protocolo": quem["inscricao__protocolo"],
+                "antes": _lado(antes, "pontuacao_combinada"),
+                "nesta": _lado(nesta, "pontuacao_combinada"),
+            }
+        )
+    pessoas.sort(key=lambda p: ((p["nesta"] or {}).get("posicao") or 10**9, p["nome"]))
+    return {"pessoas": pessoas, "so_de_posicao": deslocadas}
+
+
 def _divergencias_das_posicoes(ato, proposta):
     """Mudanças linha a linha entre o snapshot e a proposta calculada agora."""
     antes = {
@@ -509,6 +553,8 @@ def _divergencias_das_posicoes(ato, proposta):
             # **saiu** do universo: essa inscrição não tem linha na proposta de agora, e sem isto
             # a tela só teria o UUID dela para mostrar (E2E15-006).
             "inscricao__protocolo",
+            # O nome ao lado do protocolo (228): quem confere a mudança procura a pessoa por ele.
+            "inscricao__nome",
         )
     }
     depois = {item["inscricao_id"]: item for item in proposta["posicoes"] + proposta["sem_posicao"]}
@@ -547,6 +593,9 @@ def _divergencias_das_posicoes(ato, proposta):
                         or (atual or {}).get("protocolo")
                         or ""
                     ),
+                    "nome": (
+                        (anterior or {}).get("inscricao__nome") or (atual or {}).get("nome") or ""
+                    ),
                     "antes": _lado(anterior, "pontuacao_combinada"),
                     "agora": _lado(atual, "pontuacao"),
                 }
@@ -577,6 +626,7 @@ __all__ = [
     "ato_vigente",
     "estado_do_marco",
     "historico",
+    "mudancas_desde_o_anterior",
     "nomear_criterios",
     "nomear_grupos",
     "nomes_do_ato",

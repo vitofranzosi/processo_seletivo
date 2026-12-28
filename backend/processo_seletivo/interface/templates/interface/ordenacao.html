@@ -1,7 +1,7 @@
 {% extends "interface/base.html" %}{% load interface_extras estaticos %}
 {% block titulo %}Classificação — {{ marco.name }}{% endblock %}
 {% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} {% include "interface/_ate_o_edital_na_trilha.html" %} <span aria-current="page">{{ marco.name }}</span></nav>{% endblock %}
-{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/grupos/conducao-do-recorte.css' %}">{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/grupos/conducao-do-recorte.css' %}"><link rel="stylesheet" href="{% estatico 'interface/grupos/porque-da-ordem.css' %}">{% endblock %}
 {% block conteudo %}
 <h1>{{ marco.name }}</h1>
 <div class="conducao">
@@ -175,7 +175,7 @@ divergência genérica uma vez.
     <caption>Mudanças posição a posição</caption>
     <thead><tr><th scope="col">Inscrição</th><th scope="col">No ato</th><th scope="col">Pontuação no ato</th><th scope="col">Agora</th><th scope="col">Pontuação agora</th></tr></thead>
     <tbody>{% for item in posicoes_divergentes %}<tr>
-      <td>{{ item.protocolo|default:item.inscricao_id }}</td>
+      <td>{{ item.nome }}<span class="protocolo">{{ item.protocolo|default:item.inscricao_id }}</span></td>
       <td>{% if item.antes.posicao %}{{ item.antes.posicao }}º{% elif item.antes %}Sem posição — {{ item.antes.motivo }}{% else %}<span class="nenhuma">Fora do ato</span>{% endif %}</td>
       <td>{% if item.antes %}{{ item.antes.pontuacao|pontuacao }}{% else %}<span class="nenhuma">—</span>{% endif %}</td>
       <td>{% if item.agora.posicao %}{{ item.agora.posicao }}º{% elif item.agora %}Sem posição — {{ item.agora.motivo|default:"fora do universo" }}{% else %}<span class="nenhuma">Fora do universo</span>{% endif %}</td>
@@ -187,27 +187,43 @@ divergência genérica uma vez.
 </section>
 {% endif %}
 
+{% if numeros_da_ordem %}<ul class="resumo" aria-label="Esta lista, em números">{% for quantos, oque in numeros_da_ordem %}<li><strong>{{ quantos }}</strong>{{ oque }}</li>{% endfor %}</ul>{% endif %}
+{% include "interface/_alertas_da_ordem.html" with alertas=alertas_da_ordem %}
+{% include "interface/_regras_da_ordem.html" %}
+
 <section aria-labelledby="titulo-ordem">
   <h2 id="titulo-ordem">Ordem calculada{% if recorte_atual %} — {{ recorte_atual.rotulo }}{% endif %}</h2>
   {% if posicoes %}
+  {% if explicada is False %}<p class="aviso" role="note">Não foi possível explicar esta ordem: refeita com o motivo de cada posição, ela não saiu igual. A ordem abaixo é a calculada; antes de classificar, avise o suporte.</p>{% endif %}
+  <div class="ordem-explicada">
+  {% if explicada %}
+  {% comment %}
+  **O operador decide se quer o motivo de cada posição** (228, FR-13014). A chave começa desligada e só
+  esconde a coluna e o detalhe: os alertas, as regras e a marca da faixa ficam, porque o que falta avaliar
+  não é detalhe. Sem JavaScript ela funciona, e só não é lembrada.
+  {% endcomment %}
+  <label class="chave"><input type="checkbox" role="switch" data-explicar-a-ordem autocomplete="off"> Mostrar por que cada pessoa está na posição</label>
+  <script src="{% estatico 'interface/explicacao-da-ordem.js' %}"></script>
+  {% endif %}
   <div class="tabela-rolavel">
   <table class="tabela">
     <caption class="oculto">Participantes com posição classificatória</caption>
-    <thead><tr><th scope="col">Posição</th><th scope="col">Inscrição</th><th scope="col">Participante</th>{% if tem_grupos_na_ordem %}<th scope="col">Grupo</th>{% endif %}<th scope="col" class="numero">Pontuação combinada</th><th scope="col">Modalidade</th></tr></thead>
+    <thead><tr><th scope="col">Posição</th><th scope="col">Participante</th>{% if tem_grupos_na_ordem %}<th scope="col">Grupo</th>{% endif %}<th scope="col">Modalidade</th><th scope="col" class="numero">Pontuação combinada</th>{% if explicada %}<th scope="col" class="razao">Por que nesta posição</th>{% endif %}</tr></thead>
     <tbody>
     {% for item in posicoes %}
       <tr{% if item.empate_residual %} class="grupo-empatado"{% endif %}>
         <td>{{ item.posicao }}º{% if item.empate_residual %}<span class="situacao s-EM_REVISAO" aria-describedby="sobre-o-que-sobrou">Empate residual</span>{% endif %}</td>
-        <td>{{ item.protocolo|default:item.inscricao_id }}</td>
-        <td>{{ item.nome }}</td>
+        <td>{{ item.nome }}<span class="protocolo">{{ item.protocolo|default:item.inscricao_id }}</span></td>
         {% if tem_grupos_na_ordem %}<td>{{ item.grupo|default:"—" }}</td>{% endif %}
-        <td class="numero">{% if item.pontuacao is None %}<span class="nenhuma">Não se aplica</span>{% else %}{{ item.pontuacao|pontuacao }}{% endif %}</td>
         <td>{% if item.modalidade_id %}{{ item.modalidade|default:"Modalidade fora da versão vigente" }}{% else %}<span class="nenhuma">Não declarada</span>{% endif %}</td>
+        <td class="numero">{% if item.pontuacao is None %}<span class="nenhuma">Não se aplica</span>{% else %}{{ item.pontuacao|pontuacao }}{% endif %}</td>
+        {% include "interface/_porque_da_posicao.html" with linha=item %}
       </tr>
+      {% include "interface/_detalhe_da_posicao.html" with linha=item colunas=colunas_da_ordem %}
     {% endfor %}
     </tbody>
   </table>
-  </div>
+  </div></div>
   {% comment %}
   **A pastilha dizia que sobrou empate, e não dizia o que se esgotou.** Quem emite a ordem lia
   "Empate residual" e não sabia distinguir três situações que pedem providências diferentes: o
@@ -245,11 +261,13 @@ divergência genérica uma vez.
   <table>
     <caption class="oculto">Participantes do universo sem posição classificatória</caption>
     <thead><tr><th scope="col">Inscrição</th><th scope="col">Participante</th><th scope="col">Consequência</th><th scope="col">Motivo</th></tr></thead>
-    <tbody>{% for item in sem_posicao %}<tr><td>{{ item.protocolo|default:item.inscricao_id }}</td><td>{{ item.nome }}</td><td>{{ item.consequencia|default:"Sem pontuação" }}</td><td>{{ item.motivo }}</td></tr>{% endfor %}</tbody>
+    <tbody>{% for item in sem_posicao %}<tr><td>{{ item.protocolo|default:item.inscricao_id }}</td><td>{{ item.nome }}</td><td>{{ item.consequencia_por_extenso|default:"Sem pontuação" }}</td><td>{{ item.motivo }}</td></tr>{% endfor %}</tbody>
   </table>
   </div>
 </section>
 {% endif %}
+
+{% include "interface/_nao_chegaram.html" %}
 
 {% if sem_resultado %}
 {% comment %}

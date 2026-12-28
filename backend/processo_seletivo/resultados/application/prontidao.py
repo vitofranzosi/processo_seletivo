@@ -198,7 +198,7 @@ def _participacao(*, edital, etapa_id, vigentes=None, conteudo=None, exigir_peri
                         OuterRef("profile_id"),
                         OuterRef("modality_id"),
                         _que_retiram(vigentes, etapa_id),
-                        _perfis_que_cortam(edital, etapa_id, conteudo),
+                        perfis_que_cortam(edital, etapa_id, conteudo),
                     ),
                     output_field=BooleanField(),
                 ),
@@ -355,7 +355,7 @@ def fora_do_corte(edital, etapa_id, candidatas):
                 # A mesma condição da participação (164, FR-7013): sem ela, a recusa diria que a
                 # retirada não está fora do corte, e a participação a excluiria sem motivo.
                 _que_retiram(vigentes, etapa_id),
-                _perfis_que_cortam(edital, etapa_id, conteudo),
+                perfis_que_cortam(edital, etapa_id, conteudo),
             )
         )
         .values_list("pk", flat=True)
@@ -387,7 +387,7 @@ FORA_DO_ALCANCE_RECUSA = (
 
 def a_espera_do_corte(edital, etapa_id, conteudo, candidatas):
     """Quem é de Perfil que corta para esta Etapa, e nenhuma faixa vigente alcança o recorte."""
-    cortam = _perfis_que_cortam(edital, etapa_id, conteudo)
+    cortam = perfis_que_cortam(edital, etapa_id, conteudo)
     if not cortam:
         return set()
     faixas = faixas_que_governam(edital, etapa_id, conteudo=conteudo)
@@ -492,7 +492,7 @@ def _do_recorte(faixas, perfil, modalidade):
     return faixas.filter(perfil_id=perfil).filter(Q(lista_id__isnull=True) | Q(lista_id=modalidade))
 
 
-def _perfis_que_cortam(edital, etapa_id, conteudo):
+def perfis_que_cortam(edital, etapa_id, conteudo):
     """Os Perfis cuja norma vigente manda um corte alimentar esta Etapa (014, FR-214, emendada).
 
     **Fora quem lê na ordem a nota da própria Etapa** (114, D-007: o 14/2026 desempata por ela):
@@ -975,7 +975,7 @@ def restringir_a_participantes(
             perfil,
             modalidade,
             retiram,
-            _perfis_que_cortam(edital, etapa_id, conteudo),
+            perfis_que_cortam(edital, etapa_id, conteudo),
         )
     )
     return consulta
@@ -1028,7 +1028,7 @@ def participa_da_etapa(
                 OuterRef("profile_id"),
                 OuterRef("modality_id"),
                 retiram,
-                _perfis_que_cortam(edital, etapa_id, conteudo),
+                perfis_que_cortam(edital, etapa_id, conteudo),
             )
         )
         .exists()

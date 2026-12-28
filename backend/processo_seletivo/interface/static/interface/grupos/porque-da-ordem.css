@@ -1,0 +1,80 @@
+/* O porquê da ordem (228): a lista calculada, o ato emitido e as duas conferências antes de classificar.
+
+   A tabela mantém uma linha por pessoa (UX-4002). O detalhe mora na linha seguinte, que nasce fora da
+   vista e aparece quando o `<details>` da célula se abre: sem script, e com a largura da tabela
+   inteira, que a célula não tem. */
+.protocolo{display:block;color:var(--texto-fraco);font-size:.8125rem;white-space:nowrap}
+.ordem-explicada>.tabela-rolavel>.tabela>tbody>tr>td{vertical-align:top}
+.ordem-explicada .razao{min-width:16rem}
+.razao .porque summary{cursor:pointer;margin-left:1rem;list-style-position:outside}
+.razao .porque summary:hover{text-decoration:underline}
+.de-empate .porque summary{color:var(--verde-texto)}
+
+.detalhe-da-posicao{display:none}
+tr:has(>.razao>.porque[open])+.detalhe-da-posicao{display:table-row}
+/* Quem não tem `:has()` vê o detalhe sempre: mais comprido, e nada escondido sem saída. */
+@supports not selector(tr:has(td)){
+  .detalhe-da-posicao{display:table-row}
+}
+.detalhe-da-posicao>td{padding:.9rem 1.1rem;background:var(--branco)}
+
+/* A chave da explicação (FR-13014), em forma de interruptor. Quem esconde é a caixa desmarcada, sem
+   script. O trilho desligado tem contraste com a página: o cinza claro do desenho original não o teria. */
+.chave{display:inline-flex;align-items:center;gap:.6rem;margin:0 0 .75rem;cursor:pointer;font-weight:600}
+.chave input{appearance:none;position:relative;flex:none;width:2.75rem;height:1.625rem;margin:0;padding:0;
+  border:0;border-radius:999px;background:var(--texto-fraco);cursor:pointer;transition:background .15s}
+.chave input::after{content:"";position:absolute;top:.1875rem;left:.1875rem;width:1.25rem;height:1.25rem;
+  border-radius:50%;background:var(--branco);transition:transform .15s}
+.chave input:checked{background:var(--verde)}
+.chave input:checked::after{transform:translateX(1.125rem)}
+.chave input:focus-visible{outline:3px solid var(--verde-texto);outline-offset:2px}
+.ordem-explicada:has(.chave input:not(:checked)) :is(.razao,.detalhe-da-posicao){display:none}
+@supports not selector(tr:has(td)){
+  .chave{display:none}
+}
+/* Sem a coluna do motivo há largura para o protocolo ao lado do nome, e cada pessoa ocupa uma linha. */
+@media (min-width:64rem){
+  .ordem-explicada:has(.chave input:not(:checked)) .protocolo{display:inline;margin-left:.6rem}
+}
+@media (prefers-reduced-motion:reduce){
+  .chave input,.chave input::after{transition:none}
+}
+@media (forced-colors:active){
+  .chave input{appearance:auto;width:auto;height:auto}
+  .chave input::after{content:none}
+}
+
+/* Lado a lado quando cabem; uma embaixo da outra na janela estreita. */
+.como-se-formou{display:flex;flex-wrap:wrap;gap:1rem 1.5rem;align-items:flex-start}
+.como-se-formou>div{flex:1 1 min(100%,24rem);min-width:0}
+.como-se-formou table{width:100%;border-collapse:collapse;border:1px solid var(--borda);font-size:.875rem}
+.como-se-formou caption{text-align:left;font-weight:600;padding:0 0 .4rem;caption-side:top}
+.como-se-formou :is(th,td){padding:.4rem .6rem;text-align:left;vertical-align:top;font-size:.875rem;
+  font-weight:400;text-transform:none;letter-spacing:0;color:var(--texto);background:none;
+  border-bottom:1px solid var(--borda)}
+.como-se-formou thead th{color:var(--texto-fraco)}
+.como-se-formou .numero{text-align:right;font-variant-numeric:tabular-nums}
+.conta-da-nota tbody th,.conta-da-nota tfoot :is(th,td){font-weight:600}
+.conta-da-nota .da-ficha td:first-child{padding-left:1.4rem}
+.de-quanto{color:var(--texto-fraco);white-space:nowrap}
+.mesma-nota .esta :is(th,td){background:var(--verde-claro);font-weight:600}
+.mesma-nota .esta .nenhuma{font-weight:400}
+.mesma-nota tfoot :is(th,td){color:var(--texto-fraco)}
+
+/* A marca da faixa: uma linha entre pessoas, e não uma pessoa. */
+.marca-da-faixa>td{border-top:2px dashed var(--verde);background:var(--verde-claro);
+  color:var(--verde-texto);font-size:.875rem;font-weight:600;padding:.45rem .75rem}
+
+/* Rótulo e valor na mesma linha. */
+.regras-da-ordem{margin:0}
+.regras-da-ordem>div{display:block;margin:.25rem 0}
+.regras-da-ordem :is(dt,dd){display:inline;margin:0;padding:0}
+.regras-da-ordem dt{color:var(--texto-fraco);font-weight:600}
+
+.olhe-antes h2{margin:0 0 .4rem;font-size:1.0625rem}
+.olhe-antes ul{margin:0;padding-left:1.2rem}
+.olhe-antes li{margin:.35rem 0}
+.nao-chegaram{margin:.35rem 0}
+.nao-chegaram summary{cursor:pointer}
+.dados-do-ato{margin-top:2rem}
+.dados-do-ato>summary{cursor:pointer;color:var(--verde-texto);font-weight:600}
