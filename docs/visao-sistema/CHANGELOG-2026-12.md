@@ -1186,3 +1186,17 @@ Descrita sobre a branch do PR #752.
 - **O que ainda segura a vaga:** o indeferimento que pode ser publicado e não foi, e a reavaliação que o recurso mandou fazer.
 - **Pendente:** a condição da reversão pelo saldo (D-015 da 155), e em que lista fica quem aceitou por uma cota e virou titular da ampla.
 - As telas do produto não foram abertas nesta atualização.
+
+# Atualização de 27/12/2026 da Visão do Sistema: as correções das simulações dos modelos (#744 a #748)
+
+Descrita sobre a `main` em `680edc43`. Nenhuma seção nova: cada mudança foi corrigida onde o assunto já estava. Nenhum dos cinco PRs tem migration.
+
+- **Análise depois da classificação (#748)**, `#analise-por-leva`: o preliminar sai a cada leva e não há homologação. O texto dizia que a tela recusava os dois.
+- **Cada Perfil espera o próprio corte (#748)**, `#cada-perfil-espera-o-corte`. O texto dizia que o Perfil sem corte emitido não era afetado. A tabela da prontidão ganhou essa espera.
+- **Vaga reservada (#748)**, `#saida-da-lista-em-qualquer-etapa`: quem saiu da lista em qualquer Etapa não a ocupa, e ninguém é chamado por ela antes da verificação.
+- **Vaga e chamada (#747)**, `#nenhuma-chamada-alem-das-vagas`.
+- **Reclassificado (#744)**, `#reclassificado-por-ultimo`, com os dois limites que o PR registra.
+- **Textos e caminhos (#745 e #746):** os documentos ditos na inscrição (`#documentos-ditos-na-inscricao`), o corte que não alimenta Etapa, o lugar sem pontuação no sorteio, a concorrência no e-mail, a ausência que só tira da reserva, a agenda lembrada antes e o definitivo de todas as listas.
+- **As notas das Novidades** destes PRs ganharam o "Saiba mais".
+- **Pendente:** os números da Maturidade não foram recontados, e os cenários de treinamento, que passaram a cortar antes de analisar, não foram relidos aqui.
+- Rótulos e frases foram conferidos no código. As telas do produto não foram abertas nesta atualização.

@@ -84,6 +84,7 @@ exemplo = """
 Na seleção de tutores do Edital 12/2026, a banca indefere a autodeclaração do Caio. Ele segue na ampla
 concorrência, e a vaga da cota fica para a próxima pessoa da lista reservada.
 """
+documentacao = "saida-da-lista-em-qualquer-etapa"
 prs = [748]
 specs = ["164"]
 
@@ -101,6 +102,7 @@ exemplo = """
 No Edital 12/2026, você analisa os 25 primeiros de 300 inscritos e publica o preliminar. O Bruno, indeferido,
 lê o resultado e pode recorrer. A cada nova leva, o GPS lembra você de publicar de novo.
 """
+documentacao = "analise-por-leva"
 prs = [748]
 specs = ["148"]
 
@@ -118,6 +120,7 @@ exemplo = """
 No Edital 12/2026, você define quem segue em Vitória. Os inscritos de Serra continuam esperando, em vez de
 aparecerem todos na fila da análise.
 """
+documentacao = "cada-perfil-espera-o-corte"
 prs = [748]
 specs = ["014"]
 
@@ -135,6 +138,7 @@ exemplo = """
 Surge uma vaga no Edital 12/2026, e você chama a Dora. Enquanto ela não responde, o GPS não deixa chamar outra
 pessoa para o mesmo lugar. Se ela desistir, a vaga volta a ficar livre.
 """
+documentacao = "nenhuma-chamada-alem-das-vagas"
 prs = [747]
 specs = ["133"]
 
@@ -148,6 +152,7 @@ resumo = """
 Com mais de uma lista, o Edital mandava publicar o resultado definitivo, e a tela não mostrava o botão. Ele
 voltou, já com “Resultado definitivo” escolhido, quando algum deles já pode sair.
 """
+documentacao = "operar-por-marco"
 prs = [746]
 specs = ["049"]
 
@@ -165,6 +170,7 @@ exemplo = """
 Você abre o Edital 12/2026 e lê “Montar a agenda”. Publica os horários, faz as entrevistas e, no fim, o
 resultado sai sem surpresa.
 """
+documentacao = "resultado-proprio-convocacao"
 prs = [746]
 specs = ["185"]
 
@@ -178,6 +184,7 @@ resumo = """
 Quando a falta só tira a pessoa da reserva, a tela não diz mais que ela será eliminada: você lê que ela segue
 na ampla concorrência.
 """
+documentacao = "ocorrencia"
 prs = [746]
 specs = ["164"]
 
@@ -195,6 +202,7 @@ exemplo = """
 A Ana se inscreve num curso com vagas por sorteio e lê que, se for convocada, terá de apresentar documentos.
 Ela abre a lista e já separa o diploma.
 """
+documentacao = "documentos-ditos-na-inscricao"
 prs = [745]
 specs = ["152"]
 
@@ -212,6 +220,7 @@ exemplo = """
 No sorteio do Edital 12/2026, o Elias não entrega os documentos. O GPS pede que você traga os próximos
 sorteados, e só volta ao Elias quando a lista acabar.
 """
+documentacao = "reclassificado-por-ultimo"
 prs = [744]
 specs = ["019"]
 

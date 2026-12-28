@@ -8514,6 +8514,7 @@ Se já houver Resultado
         <tbody>
           <tr><td><code>eliminada-antes</code></td><td>Eliminada em qualquer Etapa anterior</td><td><em>“eliminada em Etapa anterior”</em></td><td>Nada: não é trabalho desta Etapa</td></tr>
           <tr><td><code>aguardando-anterior</code></td><td>A Etapa imediatamente anterior já tem Resultado, pode habilitar, e esta inscrição ainda não foi habilitada lá; ou falta o resultado dela na verificação da reserva</td><td><em>“aguardando o resultado da Etapa anterior”</em></td><td>Consolidar a anterior</td></tr>
+          <tr><td><code>aguardando-anterior</code>, à espera do corte</td><td>O corte da lista dela alimenta esta Etapa e ainda não foi emitido</td><td><em>“aguardando o corte da lista dela”</em></td><td>Definir até onde se chama no Perfil dela</td></tr>
           <tr><td><code>fora-do-corte</code></td><td>A faixa do corte que governa esta Etapa não a alcançou</td><td><em>“fora da faixa que progride para esta Etapa”</em></td><td>Nada: ela tem posição, e a norma a deixou de fora</td></tr>
           <tr><td><code>reavaliacao-determinada</code></td><td>Tem Resultado, e um recurso determinou reavaliação ainda não cumprida</td><td><em>“reavaliação determinada por recurso, ainda não cumprida”</em></td><td>Distribuir a outro avaliador, avaliar, consolidar</td></tr>
           <tr><td><code>consolidada</code></td><td>Tem Resultado vigente</td><td><em>“esta inscrição já possui Resultado nesta Etapa”</em></td><td>—</td></tr>
@@ -8705,7 +8706,8 @@ Se já houver Resultado
           ocorrência</span> (<code>/gestao/editais/&lt;id&gt;/distribuicao/&lt;etapa&gt;/ocorrencia</code>):
           <span class="rotulo-ui">O que aconteceu</span> → <span class="rotulo-ui">Revisar antes de
           registrar</span> → <em>“Confirme antes de registrar. N inscrições serão eliminadas…”</em> →
-          <span class="rotulo-ui">Registrar mesmo assim</span>.</dd>
+          <span class="rotulo-ui">Registrar mesmo assim</span>. Quando, nessa Etapa, a ausência só tira a pessoa da
+          reserva, a tela diz isso: <em>“deixará de concorrer pela reserva e continuará na ampla concorrência”</em>.</dd>
         <dt>Evidência técnica</dt><dd><code>resultados/application/ocorrencia.py</code> ·
           <code>ResultadoEtapa.Origem.OCORRENCIA</code></dd>
       </dl>
@@ -8769,7 +8771,9 @@ Se já houver Resultado
           A Etapa restrita a Modalidades e eliminatória, como a de PPI ou PcD, retém quem ela alcança em
           toda Etapa seguinte, haja ou não o primeiro Resultado. Enquanto alguém espera, a ordem que lê
           a Etapa seguinte e a relação do sorteio com Etapa de habilitação são recusadas, e a vaga
-          reservada não vai à ampla. Quem não é da reserva segue sem esperar.</li>
+          reservada não vai à ampla. Quem não é da reserva segue sem esperar.
+          <strong>Se a verificação vem depois da classificação</strong>, a pessoa indeferida continua na lista
+          publicada, mas <a href="#saida-da-lista-em-qualquer-etapa">não conta na vaga reservada nem é chamada por ela</a> (#748).</li>
       </ol>
       <p class="miudo">Fundi-las custou um buraco concreto: eliminada na Etapa 1, com a Etapa 2 ainda
         não consolidada, a inscrição reaparecia na Etapa 3. E a condição “pode habilitar” fecha o
@@ -8787,7 +8791,10 @@ Se já houver Resultado
           sobre a ordem vigente de um recorte; a regra publicada diz o alvo, os excedentes, o que fazer
           com empate na fronteira e qual Etapa a faixa governa.</dd>
         <dt>Efeito aqui</dt><dd>Na Etapa governada, quem do recorte não está na faixa fica
-          <code>fora-do-corte</code>. Perfil ou lista sem corte emitido não é afetado. Corte obsoleto
+          <code>fora-do-corte</code>. <span id="cada-perfil-espera-o-corte">Desde 27/12, o Perfil que declara o corte e ainda
+          não o emitiu <strong>espera</strong>: nenhuma inscrição dele entra na Etapa por outro Perfil ter cortado antes.</span>
+          Num Edital de vários polos, cada um entra na sua vez. A exceção é o marco cuja ordem lê a nota da própria Etapa,
+          como no desempate por ela: ali é o corte que espera a nota. O Perfil sem regra de corte não é afetado. Corte obsoleto
           bloqueia distribuir, concluir e consolidar na Etapa até emitir a geração sucessora.</dd>
         <dt>Em detalhes</dt><dd>Campos da regra, contagem por pessoas, empate e continuação:
           <a href="#corte">Corte, em Marcos e classificação</a>.</dd>
@@ -9767,7 +9774,7 @@ Empate na posição 32 (fronteira do alvo) não interessa ao corte:
       <span class="rotulo-ui">Alvo declarado</span>, <span class="rotulo-ui">Alvo apurado</span>,
       <span class="rotulo-ui">Suplentes</span>, <span class="rotulo-ui">Progridem</span>,
       <span class="rotulo-ui">Ficam fora</span>, <span class="rotulo-ui">Última posição alcançada</span> e a
-      tabela Posição / Inscrição / Consequência / Causa. Quem ficou fora e está na faixa de outra lista do mesmo marco tem isso dito ao lado: <em>Fora da faixa; segue pela lista PPI</em> (230). O clique em <span class="rotulo-ui">Conferir antes de definir</span> abre a página <em>“Confira antes de definir até onde se chama”</em> (152), onde está <span class="rotulo-ui">Definir até onde se chama</span> (no GPS: emitir o corte) com o aviso
+      tabela Posição / Inscrição / Consequência / Causa. Se o corte não alimenta Etapa, como no Edital só de sorteio, a tela fala de quem <em>pode ser convocado</em>, e não de quem progride para a Etapa seguinte. Quem ficou fora e está na faixa de outra lista do mesmo marco tem isso dito ao lado: <em>Fora da faixa; segue pela lista PPI</em> (230). O clique em <span class="rotulo-ui">Conferir antes de definir</span> abre a página <em>“Confira antes de definir até onde se chama”</em> (152), onde está <span class="rotulo-ui">Definir até onde se chama</span> (no GPS: emitir o corte) com o aviso
           <em>“Emitir é irreversível.”</em> Quem emite é quem gere a comissão ou preside.
     </p>
     <ul>
@@ -9837,8 +9844,10 @@ Empate na posição 32 (fronteira do alvo) não interessa ao corte:
     <pre class="arte">TITULARES   = as primeiras EFETIVAS pessoas da faixa, na ordem
               (habilitadas ou não: titular eliminado NÃO promove o seguinte —
                a vaga dele aparece em “A ocupar”)
-OCUPANTES   = titulares habilitados na Etapa governada, com os efeitos aplicados
+OCUPANTES   = titulares habilitados, com os efeitos aplicados
 CHAMÁVEIS   = faixa ∩ habilitados, na ordem (menos quem já ocupa pela ampla)
+              (habilitado = na Etapa governada, e sem ter saído da lista
+               em nenhuma outra)
 SUPLENTES   = chamáveis que não são titulares
 FILA        = chamáveis
               − já servidos (aceitou ou regularizou)
@@ -9849,9 +9858,17 @@ FILA        = chamáveis
       <span class="titulo">Duas sutilezas da fila</span>
       <ul>
         <li><strong>O reabilitado por recurso vem primeiro</strong>: chamá-lo depois de quem passou à frente enquanto o recurso corria seria cumprir a decisão pela metade.</li>
-        <li><strong>O reclassificado vem por último</strong>: não perdeu habilitação, mas abriu mão da vez.</li>
+        <li><strong>O reclassificado vem por último</strong>: não perdeu habilitação, mas abriu mão da vez. Onde o Edital admite faixa seguinte, <a href="#reclassificado-por-ultimo">o último é o da ordem</a>, e não o da faixa.</li>
       </ul>
     </div>
+    <p id="saida-da-lista-em-qualquer-etapa">
+      <strong>Quem saiu da lista não ocupa a vaga dela, seja qual for a Etapa que o tirou</strong> (#748, 27/12). A
+      eliminação vale em toda lista, e a retirada da reserva, na reservada — também quando a verificação vem depois da
+      classificação e quando a pessoa já tinha aceitado a vaga. Antes, o Edital que verificava depois, como o de tutores,
+      chamava pela cota quem a banca tinha indeferido. Se o resultado chega depois da apuração, ela fica obsoleta. E
+      ninguém é chamado pela vaga reservada antes de passar pela verificação: <em>“Falta o resultado da Etapa «…» de quem
+      seria chamado por esta lista.”</em> A lista classificada já publicada não muda, e a Revisão avisa disso.
+    </p>
     <p class="miudo">
       Com <span class="rotulo-ui">Não governa Etapa alguma</span>, quem progrediu conta como habilitado.
       Na apuração de uma cota, quem já é titular pela ampla sai da conta — o cotista concorre nas duas
@@ -9908,7 +9925,7 @@ FILA        = chamáveis
     <ul>
       <li><em>“Este Edital não publicou quadro de vagas para este recorte…”</em>, com o caminho da Retificação;</li>
       <li><em>“Ocupação ainda não apurada.”</em>, só com as publicadas, e o botão <span class="rotulo-ui">Definir quem ocupa cada vaga desta lista</span>;</li>
-      <li><em>“Esta apuração está obsoleta.”</em>, com as causas (ordem sucedida, corte obsoleto, quadro retificado, movimento de vaga, efeito de convocação, vaga acrescida ou desfeita — e, na lista reservada, o efeito ou a vaga acrescida na ampla, desde a 184) e <span class="rotulo-ui">Motivo da nova apuração</span> + <span class="rotulo-ui">Definir quem ocupa cada vaga de novo</span>;</li>
+      <li><em>“Esta apuração está obsoleta.”</em>, com as causas (ordem sucedida, corte obsoleto, quadro retificado, movimento de vaga, efeito de convocação, resultado registrado depois, vaga acrescida ou desfeita — e, na lista reservada, o efeito ou a vaga acrescida na ampla, desde a 184) e <span class="rotulo-ui">Motivo da nova apuração</span> + <span class="rotulo-ui">Definir quem ocupa cada vaga de novo</span>;</li>
       <li>os quatro números, com <span class="rotulo-ui">Ver o histórico deste recorte</span> e <span class="rotulo-ui">Abrir a convocação deste recorte</span>;</li>
       <li>com mais pessoas do que vagas, também <em>“Esta lista tem N pessoas além das vagas dela.”</em> e as duas saídas: a <a href="#vaga-acrescida">vaga acrescida</a> ou a próxima que se abrir. A tela da convocação dá o mesmo aviso, contando quem tem chamada em aberto;</li>
       <li><span class="rotulo-ui">Não se aplica</span>, para a lista que nenhuma inscrição enviada declarou, sem ação (126);</li>
@@ -9917,7 +9934,8 @@ FILA        = chamáveis
     <p>
       Com vagas faltando, aparece <span class="rotulo-ui">Pedir a faixa seguinte com este déficit</span>:
       um ato humano, que emite a continuação do corte com o déficit como quantidade e motivo. Não é
-      automático.
+      automático. Depois de pedida, a tela ainda mostra o número e o botão da apuração anterior, até a próxima
+      apuração. Usá-lo de novo não chama ninguém a mais: <a href="#nenhuma-chamada-alem-das-vagas">a convocação confere a vaga na hora</a>.
     </p>
     <h3 id="vaga-sem-ocupante">A vaga reservada sem ocupante: destinar à ampla ou declarar não preenchida (155) <span class="selo selo-parc">Parcial</span></h3>
     <p>
@@ -10409,6 +10427,7 @@ FILA        = chamáveis
           <tr><td>Recorte sem nenhum resultado nas Etapas que o marco enumera</td><td>Fica entre os <span class="rotulo-ui">Impedidos</span> no gesto <span class="rotulo-ui">Classificar as listas do marco…</span> (128, <a href="#ordem-sem-resultado">ver</a>)</td></tr>
           <tr><td>Marco intermediário</td><td>No gesto de apurar a ocupação, todo recorte fica entre os <span class="rotulo-ui">Impedidos</span>, com a frase da recusa (133, <a href="#marco-intermediario">ver</a>)</td></tr>
           <tr><td>Preliminar pedida onde já há definitiva</td><td>Fica de fora: um preliminar não sucede um definitivo</td></tr>
+          <tr><td>Preliminar publicado em todas as listas</td><td>O gesto de publicar volta, com <span class="rotulo-ui">Resultado definitivo</span> já escolhido, quando algum definitivo pode sair. Com o prazo de recurso correndo, não aparece (27/12)</td></tr>
           <tr><td>Recurso deferido depois de publicar</td><td>Só o recorte alcançado fica obsoleto; a sucessão é na tela dele, e o gesto seguinte publica só o ato novo</td></tr>
         </tbody>
       </table>
@@ -10984,8 +11003,8 @@ FILA        = chamáveis
         <thead><tr><th>Natureza</th><th>Quando se publica</th><th>O que diz</th></tr></thead>
         <tbody>
           <tr><td><strong>Relação de inscrições recebidas</strong></td><td>Só depois do fim do período: <em>“A relação das inscrições só se publica depois que o período termina.”</em></td><td>Todas as inscrições enviadas, sem dizer se foram aceitas. Nasce sem Etapa</td></tr>
-          <tr><td><strong>Resultado preliminar da análise das inscrições</strong></td><td>Com a análise toda consolidada (<em>“N inscrição(ões) ainda sem conclusão consolidada…”</em>) e o período de recurso escolhido entre os Eventos do Cronograma ainda não terminados — ou declarado <em>“O Edital não prevê recurso contra este resultado”</em></td><td>Lê o resultado vigente da Etapa decisória e eliminatória do Edital (habilitada = deferida; eliminada = indeferida). O término do recurso é congelado no ato</td></tr>
-          <tr><td><strong>Homologação das inscrições</strong></td><td>Impedida por recurso sem decisão, reavaliação não cumprida ou prazo do preliminar ainda correndo</td><td>A situação vigente, com as correções. Sem Etapa de análise no Edital, contempla todas as recebidas (D-007)</td></tr>
+          <tr><td><strong>Resultado preliminar da análise das inscrições</strong></td><td>Com a análise toda consolidada (<em>“N inscrição(ões) ainda sem conclusão consolidada…”</em>) — a de todas as inscrições, ou, na <a href="#analise-por-leva">análise depois da classificação</a>, a de quem o corte alcançou — e o período de recurso escolhido entre os Eventos do Cronograma ainda não terminados — ou declarado <em>“O Edital não prevê recurso contra este resultado”</em></td><td>Lê o resultado vigente da Etapa decisória e eliminatória do Edital (habilitada = deferida; eliminada = indeferida). O término do recurso é congelado no ato</td></tr>
+          <tr><td><strong>Homologação das inscrições</strong></td><td>Impedida por recurso sem decisão, reavaliação não cumprida ou prazo do preliminar ainda correndo. Não existe na análise depois da classificação</td><td>A situação vigente, com as correções. Sem Etapa de análise no Edital, contempla todas as recebidas (D-007)</td></tr>
         </tbody>
       </table>
     </div>
@@ -11001,10 +11020,21 @@ FILA        = chamáveis
           <tr><td>Todo Edital, com o período encerrado, inscrição enviada e nada publicado</td><td><em>“Publicar a relação de inscrições recebidas”</em></td></tr>
           <tr><td>Sem Etapa de análise</td><td>Também <em>“Publicar a homologação das inscrições”</em>, direta</td></tr>
           <tr><td>Com análise antes da classificação — decisória, eliminatória, que alcança todas e que nenhum corte governa</td><td><em>“Publicar o resultado preliminar da análise das inscrições”</em> quando toda inscrição enviada tem resultado; depois dele, a homologação em <em>Aguardando prazo</em> até o fim do prazo de recurso, com a data, e enquanto houver recurso ou reavaliação por concluir</td></tr>
-          <tr><td>Com a análise só depois da classificação, governada pelo corte — a análise documental depois do sorteio, como no 77/2026</td><td>Só a relação de recebidas: esta tela recusa ali o preliminar e a homologação, e a regra delas não mudou</td></tr>
+          <tr><td>Com a análise só depois da classificação, governada pelo corte — a análise documental depois do sorteio, como no 77/2026</td><td>A relação de recebidas e, <strong>a cada leva analisada</strong>, <em>“Publicar o resultado preliminar da análise das inscrições”</em>. A homologação não existe (<a href="#analise-por-leva">ver</a>)</td></tr>
         </tbody>
       </table>
     </div>
+    <p id="analise-por-leva">
+      <strong>Quando a análise vem depois da classificação</strong> (#748, 27/12). Até ali, o preliminar esperava a conclusão de
+      todos os inscritos e nunca saía: o indeferido não sabia que o fora nem tinha contra o que recorrer. Agora:
+    </p>
+    <ul>
+      <li>o preliminar traz só quem o corte alcançou, e diz que quem não consta não foi analisado e continua na classificação;</li>
+      <li>a cada leva analisada, ele é devido de novo e republica as anteriores. O <strong>prazo de recurso de cada pessoa é o da
+        primeira publicação</strong> em que o resultado dela saiu: a leva nova não o reabre nem o encurta;</li>
+      <li>não há homologação de todas as inscrições, porque a análise segue as chamadas, e a tela diz por quê;</li>
+      <li>o prazo de cada leva precisa estar no Cronograma. A leva que cai depois do período previsto pede Retificação.</li>
+    </ul>
     <p class="miudo">A publicação de natureza posterior dispensa as anteriores, e os Editais que já avançaram sem publicar também recebem a
       cobrança. No <a href="#centro-de-controle">Centro</a>, ela fica na fase Inscrições; para quem não tem ação própria no Edital, o
       Centro passa a abrir nessa fase enquanto a publicação estiver devida.</p>
@@ -11152,7 +11182,7 @@ FILA        = chamáveis
         <tbody>
           <tr><td><strong>Só sorteio</strong></td><td><span class="m m-sim">✓</span> <span class="selo selo-impl">Implementado</span></td><td>Um marco <span class="rotulo-ui">Por sorteio</span> sem Etapas. Regra de corte com <span class="rotulo-ui">Não governa Etapa alguma</span>: sorteia, publica, convoca — sem análise entre a ordem e a chamada.</td></tr>
           <tr><td><strong>Análise documental → sorteio</strong></td><td><span class="m m-parc">◐</span> <span class="selo selo-parc">Parcial</span></td><td>A análise documental (decisória, marcada como classificatória) é enumerada no marco e escolhida em <span class="rotulo-ui">Etapa que habilita a participar do sorteio</span>. A relação traz a frase “Entram apenas as inscrições com resultado vigente favorável na Etapa …”. Parcial porque nada confere se a Etapa já foi consolidada para todos antes de congelar (ver a lacuna no rito).</td></tr>
-          <tr><td><strong>Sorteio → análise documental</strong></td><td><span class="m m-sim">✓</span> <span class="selo selo-impl">Implementado</span></td><td>O marco sorteia, e a regra de corte governa a análise documental (<span class="rotulo-ui">Etapa que o corte alimenta</span>): só a faixa sorteada é analisada. No sorteio, governar uma Etapa que o marco enumera é permitido — não há laço, porque a ordem não vem de nota.</td></tr>
+          <tr><td><strong>Sorteio → análise documental</strong></td><td><span class="m m-sim">✓</span> <span class="selo selo-impl">Implementado</span></td><td>O marco sorteia, e a regra de corte governa a análise documental (<span class="rotulo-ui">Etapa que o corte alimenta</span>): só a faixa sorteada é analisada, e cada Perfil <a href="#cada-perfil-espera-o-corte">espera o próprio corte</a>. No sorteio, governar uma Etapa que o marco enumera é permitido — não há laço, porque a ordem não vem de nota.</td></tr>
           <tr><td><strong>Sorteio com cotas</strong></td><td><span class="m m-sim">✓</span> <span class="selo selo-impl">Implementado</span></td><td>Uma relação e um sorteio por recorte, todos com a mesma extração. O cotista participa da relação da ampla e da sua lista.</td></tr>
           <tr><td><strong>Marcos diferentes no mesmo Perfil</strong> (um por nota, outro por sorteio)</td><td><span class="m m-parc">◐</span> <span class="selo selo-infer">Inferido</span></td><td>Cada marco tem os seus atos; um alcança o outro só pelo corte que governa uma Etapa ou pela Etapa de habilitação. O sorteio não lê a faixa de outro marco diretamente.</td></tr>
           <tr><td><strong>Nota + sorteio no mesmo marco</strong></td><td><span class="m m-nao">—</span> <span class="selo selo-na">Não se aplica</span></td><td>Recusado na publicação: <em>“As duas coisas não valem ao mesmo tempo.”</em></td></tr>
@@ -11372,8 +11402,7 @@ FILA        = chamáveis
     <h3>O que o candidato vê</h3>
     <p>
       No acompanhamento da inscrição, <span class="rotulo-ui">Classificação por lista</span>: um cartão
-      <em>“{lista} — {marco}”</em> por lista em que concorre, com “<strong>35º lugar</strong> · pontuação …”
-      ou <em>“Sem posição nesta lista”</em> e o motivo, e <span class="rotulo-ui">Ver o resultado
+      <em>“{lista} — {marco}”</em> por lista em que concorre, com “<strong>35º lugar</strong> · pontuação …” (na ordem sorteada, só o lugar) ou <em>“Sem posição nesta lista”</em> e o motivo, e <span class="rotulo-ui">Ver o resultado
       completo</span>. O prazo sobe para o topo: <em>“Se você discordar de {lista — marco}, pode recorrer
       até …”</em> (063). Ver <a href="#area-do-candidato">Área do candidato</a>.
     </p>
@@ -11535,7 +11564,7 @@ FILA        = chamáveis
       (<code>resultado:publicar</code>), no escopo do Edital.
     </p>
     <ul>
-      <li><strong>Parte da convocação.</strong> A preliminar lista quem a agenda vigente chamou, com o Resultado vigente de cada um. Sem convocação publicada, <em>“Publique a convocação da verificação primeiro.”</em>; com convocado sem desfecho consolidado, <em>“Há inscrições convocadas sem desfecho.”</em> Nada se publica pela metade.</li>
+      <li><strong>Parte da convocação.</strong> A preliminar lista quem a agenda vigente chamou, com o Resultado vigente de cada um. Sem convocação publicada, <em>“Falta publicar a agenda desta Etapa, que é o que convoca cada pessoa.”</em>, com quem a monta. Desde 27/12, o Centro lembra antes: <span class="rotulo-ui">Montar a agenda</span> é providência de quem conduz desde que a Etapa tem participantes, e não só na recusa depois das entrevistas; com convocado sem desfecho consolidado, <em>“Há inscrições convocadas sem desfecho.”</em> Nada se publica pela metade.</li>
       <li><strong>A lista</strong> é <em>protocolo · Perfil · desfecho</em>, sem nota nem posição, com um de três desfechos: <em>“Permanece na reserva”</em>, <em>“Segue apenas na ampla concorrência”</em> (a retirada da reserva da 164, que preserva a Modalidade declarada) e <em>“Eliminada do processo seletivo”</em>, quando o Edital prevê e a regra a aplicou. Parecer, motivo individual, laudo, condição de deficiência e documento comprobatório ficam fora (FR-8710).</li>
       <li><strong>O prazo.</strong> A preliminar abre o recurso da Etapa. O prazo abre no início do período publicado, e não antes — a preliminar que sai cedo não dá prazo mais longo que o do Edital —; atrasada, abre na publicação, e o fim é deslocado pelo mesmo atraso. O documento oficial diz o período inteiro.</li>
       <li><strong>O ato</strong> grava operador, autoridade signatária, momento, a versão do Edital que o rege, a convocação de origem e o documento oficial em PDF, gerado uma vez e gravado no ato. Confirmações repetidas ou simultâneas produzem uma publicação só; a prévia que mudou antes da confirmação pede nova conferência.</li>
@@ -12053,8 +12082,7 @@ Em paralelo, se o Edital pede:
         <strong>servido</strong> (aceite ou regularização), quem tem <strong>chamada em aberto</strong> e
         quem <strong>encerrou</strong> (indeferimento, desistência, não atendimento, inércia). O
         <strong>reabilitado por recurso deferido</strong> vai ao topo — a decisão recursal devolveu a
-        vez, e não só a habilitação; o <strong>reclassificado</strong> vai ao fim, depois do último
-        suplente. O teto é a faixa, e não o quadro: chamar quem está fora dela seria selecionar, e
+        vez, e não só a habilitação; o <strong>reclassificado</strong> <a href="#reclassificado-por-ultimo">vai ao fim</a>. O teto é a faixa, e não o quadro: chamar quem está fora dela seria selecionar, e
         seleção é ato do corte.</p>
         <p>Nas listas reservadas, quem já ocupa pela ampla concorrência sai da fila da reserva
         (<a href="#reservas">concomitância</a>). Não há coluna “posição na fila”: guardá-la exigiria
@@ -12092,7 +12120,7 @@ Em paralelo, se o Edital pede:
         <dt>Exemplo</dt><dd>Fundamento derivado de uma vaga inicial: <em>“Convocação para vaga inicial no Edital nº 41/2026, Perfil «ESP-SERRA», recorte «Ampla concorrência»: a posição da pessoa na ordem de classificação vigente está dentro das vagas que a apuração de ocupação emitida em dd/mm/aaaa considerou, na faixa vigente deste recorte.”</em> O <span class="rotulo-ui">Complemento do fundamento</span> entra depois, nunca no lugar.</dd>
         <dt>Quando configurar</dt><dd>Na composição, só a <strong>forma de comunicar</strong>: etapa Perfis › <span class="rotulo-ui">Como a convocação é comunicada</span> (<span class="rotulo-ui">Por publicação no endereço eletrônico do certame</span> ou <span class="rotulo-ui">Por mensagem individual à pessoa convocada</span>). Perfil que corta e não a declara não publica.</dd>
         <dt>O que posso fazer</dt><dd>Convocar os titulares num gesto; chamar um a um (suplente e exceções); convocar à frente com justificativa; convocar para regularizar.</dd>
-        <dt>O que não posso</dt><dd>Convocar fora da faixa, com a lista esgotada, sem apuração ou com apuração obsoleta; convocar alguém que já tem chamada em aberto; chamar suplente para vaga já coberta por outra chamada em aberto; passar à frente de um reabilitado por recurso ou chamar um reclassificado antes do último suplente. Num recorte com zero vagas no quadro (o Edital “só de cadastro de reserva”), não há quem convocar enquanto nenhuma vaga for acrescida: não há titular nem vaga faltante apurada. Com o <a href="#cadastro-de-reserva">cadastro de reserva</a> publicado, a <a href="#vaga-acrescida">vaga acrescida</a> na ocupação cria a vaga que falta (097). Com a <a href="#validade">validade do processo seletivo</a> estruturada, chamada nova depois do término, ou num recorte com resultado definitivo antes do registro do início (187).</dd>
+        <dt>O que não posso</dt><dd>Convocar fora da faixa, com a lista esgotada, sem apuração ou com apuração obsoleta; convocar alguém que já tem chamada em aberto; chamar alguém para vaga que <a href="#nenhuma-chamada-alem-das-vagas">já tem uma pessoa</a>; chamar pela vaga reservada quem ainda não passou pela verificação dela; passar à frente de um reabilitado por recurso ou chamar um <a href="#reclassificado-por-ultimo">reclassificado antes dos demais</a>. Num recorte com zero vagas no quadro (o Edital “só de cadastro de reserva”), não há quem convocar enquanto nenhuma vaga for acrescida: não há titular nem vaga faltante apurada. Com o <a href="#cadastro-de-reserva">cadastro de reserva</a> publicado, a <a href="#vaga-acrescida">vaga acrescida</a> na ocupação cria a vaga que falta (097). Com a <a href="#validade">validade do processo seletivo</a> estruturada, chamada nova depois do término, ou num recorte com resultado definitivo antes do registro do início (187).</dd>
         <dt>Relaciona-se com</dt><dd><a href="#classificacao">Classificação</a> · <a href="#corte">Corte</a> · <a href="#ocupacao">Ocupação</a> · <a href="#reservas">Reservas</a> · <a href="#recursos">Recursos</a> · <a href="#matricula">Requerimento de Matrícula</a></dd>
         <dt>Na interface</dt><dd>Página do Edital › destino <span class="rotulo-ui">convocação</span> de cada marco, ou Ocupação › <span class="rotulo-ui">Abrir a convocação deste recorte</span> (<code>/gestao/editais/&lt;edital&gt;/marcos/&lt;marco&gt;/convocacao?lista=…</code>)</dd>
         <dt>Evidência técnica</dt><dd><code>convocacao/models.py</code> (<code>Convocacao</code>) · <code>convocacao/domain/especie.py</code> · <code>convocacao/domain/fundamento.py</code></dd>
@@ -12168,6 +12196,19 @@ Em paralelo, se o Edital pede:
       estão cobertas por N convocação(ões) aguardando resposta.”</em> Esgotada a faixa de um recorte com corte vigente, a tela diz
       <em>“Não há mais quem chamar dentro da faixa que o corte alcançou. Ampliar a faixa é ato do
       corte, e não desta tela.”</em> e leva à <a href="#ocupacao">ocupação</a>. Sem corte e com a fila vazia, diz <em>“Não há mais quem chamar na ordem deste recorte.”</em>, sem caminho para a faixa seguinte (126). Num Edital com regra de corte que <strong>não publicou continuação</strong> além da faixa, o botão não é oferecido e a frase muda para <em>“…e este Edital não publicou continuação além dela. A vaga que sobrar fica a ocupar; o que fazer com ela é o que o Edital disser.”</em>, sem link para a ocupação; o Centro diz <em>“Ocupar a vaga — impedida: …”</em> (#477).
+    </p>
+    <p id="nenhuma-chamada-alem-das-vagas">
+      <strong>Uma vaga, uma chamada</strong> (#747, 27/12). Quem a faixa seguinte trouxe conta para a vaga, chamado ou não, mesmo
+      que a apuração seja anterior a ela: <em>“Cada vaga deste recorte já tem uma pessoa…”</em> Antes, a mesma vaga podia levar a duas
+      chamadas. Se a pessoa desiste, a vaga volta a ficar livre. Chamadas a mais já registradas continuam como estão, com o aviso de
+      sempre.
+    </p>
+    <p id="reclassificado-por-ultimo">
+      <strong>O reclassificado espera a ordem acabar</strong> (#744, 27/12). Onde o Edital admite faixa seguinte, ele só volta a ser
+      chamável depois de todos os que a ordem ainda pode trazer, e a tela manda <strong>pedir a faixa seguinte</strong>. Antes, num
+      sorteio sem suplentes no corte, o GPS o chamava de novo com outros sorteados à espera. Sem faixa seguinte, vale o fim da faixa.
+      Quem foi reabilitado por recurso e depois reclassificado também vai para o fim. Dois limites continuam: quem já está na faixa e
+      ainda espera resultado na Etapa que o corte alimenta não segura a vez dele; nem quem está numa ordem nova sem o corte dela.
     </p>
     <p>
       Quem a faixa alcançou com Resultado eliminado aparece em <span class="rotulo-ui">Quem pode ser
@@ -12693,7 +12734,9 @@ Em paralelo, se o Edital pede:
       inscrição</span>: quem já o enviou na inscrição não precisa enviar de novo. Nenhum dos dois se
       retifica depois de publicado. A inscrição lê só os documentos da inscrição; o PDF publica a subseção
       <em>“Documentos exigidos na convocação”</em>, e a página pública avisa <em>“Se for convocado, a
-      convocação pedirá também:”</em>.
+      convocação pedirá também:”</em>. <span id="documentos-ditos-na-inscricao">Quando a inscrição não pede nenhum, ela diz <em>“Nenhum documento é pedido na
+      inscrição para esta vaga.”</em> e, se a convocação pedir, <em>“Se houver convocação, será preciso apresentar documentos.”</em>, com
+      o link da lista. Até 27/12, a tela afirmava que o Edital não exigia documentos.</span>
     </p>
 
     <h3>A lista da chamada, a apresentação e a conferência</h3>
@@ -13060,7 +13103,7 @@ Em paralelo, se o Edital pede:
           <tr><td><span class="rotulo-ui">Desistência expressa</span></td><td>todas</td><td>Exclusão</td><td>Encerra</td><td>—</td></tr>
           <tr><td><span class="rotulo-ui">Não atendimento à convocação</span></td><td>todas</td><td>Exclusão</td><td>Encerra</td><td>Comunicação enviada com sucesso; havendo vencimento, que ele tenha passado; e que a pessoa <strong>não tenha respondido</strong> pelo GPS (<a href="#nao-atendimento-sem-resposta">211</a>). É o único que se <a href="#revisao-do-nao-atendimento">torna sem efeito</a> pela tela (212)</td></tr>
           <tr><td><span class="rotulo-ui">Cancelamento de matrícula por inércia</span></td><td>vaga inicial, vaga que vagou</td><td>Exclusão</td><td>Encerra</td><td>Atestado de fato externo <strong>da mesma Inscrição</strong>, e a pessoa ocupando vaga</td></tr>
-          <tr><td><span class="rotulo-ui">Reclassificação</span></td><td>todas</td><td>Exclusão</td><td><strong>Não encerra</strong>: volta ao fim da fila. Não perdeu habilitação — abriu mão da vez, e pode ser chamada de novo quando não houver mais ninguém antes</td><td>—</td></tr>
+          <tr><td><span class="rotulo-ui">Reclassificação</span></td><td>todas</td><td>Exclusão</td><td><strong>Não encerra</strong>: volta ao fim da fila. Não perdeu habilitação — abriu mão da vez, e pode ser chamada de novo <a href="#reclassificado-por-ultimo">quando a ordem não puder trazer mais ninguém</a></td><td>—</td></tr>
         </tbody>
       </table>
     </div>
@@ -14984,7 +15027,7 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
         <tbody>
           <tr><td>Código de acesso (entrar ou adicionar e-mail)</td><td><em>“Seu código de acesso — Seleções Cefor/Ifes”</em> / <em>“Confirme este e-mail — Seleções Cefor/Ifes”</em></td><td>O endereço que pediu</td><td>O código e a validade. Sem link que autentica, sem CPF, sem dado de inscrição — a caixa ainda não se sabe de quem é</td></tr>
           <tr><td>Mudança de acesso à conta</td><td><em>“Mudança no acesso à sua conta — Seleções Cefor/Ifes”</em></td><td>O e-mail principal</td><td>Qual endereço foi acrescentado ou removido, e com quem falar se não foi a pessoa</td></tr>
-          <tr><td>Inscrição enviada</td><td><em>“Sua inscrição foi enviada — Edital NN/AAAA”</em></td><td>O e-mail gravado na Inscrição</td><td>Protocolo, código de verificação, Perfil, concorrência, documentos recebidos, <em>“O que acontece agora”</em> (<em>“Enviada não quer dizer aceita”</em>) e o botão <span class="rotulo-ui">Ver meu comprovante</span>. Sem CPF, telefone, data de nascimento, anexo e link que autentica. Enviado depois de gravar, <strong>uma vez só</strong>, com cada tentativa na trilha — falha de envio não custa a inscrição. Ver <a href="#confirmacao-da-inscricao">a confirmação da inscrição</a></td></tr>
+          <tr><td>Inscrição enviada</td><td><em>“Sua inscrição foi enviada — Edital NN/AAAA”</em></td><td>O e-mail gravado na Inscrição</td><td>Protocolo, código de verificação, Perfil, concorrência (só no Perfil com Modalidades), documentos recebidos, <em>“O que acontece agora”</em> (<em>“Enviada não quer dizer aceita”</em>) e o botão <span class="rotulo-ui">Ver meu comprovante</span>. Sem CPF, telefone, data de nascimento, anexo e link que autentica. Enviado depois de gravar, <strong>uma vez só</strong>, com cada tentativa na trilha — falha de envio não custa a inscrição. Ver <a href="#confirmacao-da-inscricao">a confirmação da inscrição</a></td></tr>
           <tr><td>Cancelamento da inscrição pela titular (190)</td><td><em>“Sua inscrição foi cancelada — Edital NN/AAAA”</em></td><td>Toda credencial da conta</td><td>A seleção, o protocolo, o Perfil, o instante do cancelamento, que outra inscrição pode ser feita até o fim do período, e o que fazer se não foi a pessoa. Sem CPF, nome, documento nem link que autentica. A falha de entrega não desfaz o cancelamento e fica registrada</td></tr>
           <tr><td>Suspensão das inscrições (194)</td><td><em>“Inscrições suspensas — Edital NN/AAAA”</em></td><td>Quem tem rascunho e as titulares de inscrição enviada no Edital, um aviso por pessoa</td><td>Desde quando, que o rascunho fica guardado ou que a inscrição enviada continua enviada e pode ser cancelada, e o endereço da página da seleção, onde está o documento. Sem o motivo inteiro e sem dado de outra pessoa. A falha de entrega não desfaz a suspensão</td></tr>
           <tr><td>Retomada das inscrições (194)</td><td><em>“Inscrições retomadas — Edital NN/AAAA”</em></td><td>Quem tem rascunho no Edital</td><td>Até quando as inscrições voltam a ser recebidas, que o rascunho está guardado, e o endereço da página da seleção, onde está o documento</td></tr>
@@ -17406,7 +17449,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
   <dd class="rel"><a href="#g-criterio-de-desempate">Critério de desempate</a> · <a href="#g-perfil">Perfil de Vaga</a></dd>
   <dd class="mais"><a href="#desempate">Saiba mais →</a></dd>
   <dt id="g-fila" data-letra="F">Fila de chamada</dt>
-  <dd class="def">A ordem em que as pessoas de um recorte devem ser chamadas, derivada a cada leitura: faixa ∩ habilitados, menos quem já foi servido, tem chamada aberta ou encerrou. Reabilitado por recurso vai ao topo; reclassificado, ao fim.</dd>
+  <dd class="def">A ordem em que as pessoas de um recorte devem ser chamadas, derivada a cada leitura: faixa ∩ habilitados, menos quem já foi servido, tem chamada aberta ou encerrou. Reabilitado por recurso vai ao topo; reclassificado, ao fim da ordem.</dd>
   <dd class="ex">Bruno é o “próximo da fila” depois de duas desistências.</dd>
   <dd class="rel"><a href="#g-convocacao">Convocação</a> · <a href="#g-suplente">Titular e suplente</a></dd>
   <dd class="mais"><a href="#convocacao">Saiba mais →</a></dd>
@@ -18903,6 +18946,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
         <thead><tr><th>Data</th><th>Base</th><th>O que mudou</th></tr></thead>
         <tbody>
           <tr><td>27/12/2026</td><td><code>main</code> em <code>9fe657e4</code>: a classificação que se explica (228 a 230, #749 a #751)</td><td><a href="#por-que-nesta-posicao">Por que cada pessoa está na posição</a>, seção nova: o motivo na lista e no ato, o que mudou durante a conferência e o percurso de uma pessoa. Corrigidos a recusa da emissão, o corte, o gesto do marco e o nome de um aviso. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
+          <tr><td>27/12/2026</td><td>As correções das simulações dos modelos (#744 a #748)</td><td><a href="#analise-por-leva">O preliminar da análise a cada leva</a>; <a href="#cada-perfil-espera-o-corte">cada Perfil espera o próprio corte</a>; <a href="#saida-da-lista-em-qualquer-etapa">a vaga da cota sem quem foi indeferido</a>; <a href="#nenhuma-chamada-alem-das-vagas">nenhuma chamada além das vagas</a>; <a href="#reclassificado-por-ultimo">o reclassificado por último</a>; e textos da inscrição, do corte e da ocorrência. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
           <tr><td>27/12/2026</td><td>A destinação da vaga reservada sem ocupante (155)</td><td>Ao esgotar, a comissão <a href="#vaga-sem-ocupante">destina a vaga à ampla</a>, com conferência, fundamento e desfazimento. As telas não foram abertas nesta atualização. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
           <tr><td>26/12/2026</td><td>As decisões da força-tarefa (227, #741)</td><td><a href="#aviso-da-data-da-extracao">O aviso da data da extração</a>; a presidência suspensa; <a href="#aviso-a-quem-avalia">o aviso a quem ficou sem entrevista</a>; o corte que espera resolver o empate; e a versão nova dos três <a href="#modelos-do-gps">modelos por sorteio</a>. As Novidades ganharam quatro notas. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
           <tr><td>26/12/2026</td><td>A força-tarefa de pendências (225, 112, 212 e 213, #740)</td><td><a href="#cronograma-pdf-ordem-previa">Ordenar o Cronograma e a prévia</a>; <a href="#retificacao-lacunas">achar o campo, voltar a ele e saber da recusa antes</a> na Retificação, que também <a href="#retificar-a-sequencia">corrige a sequência de convocação</a>; <a href="#conferencia-nos-atos-irreversiveis">a ciência do prazo no indeferimento</a>; <a href="#aviso-a-quem-avalia">avisar quem avalia</a> e <a href="#aviso-do-desfecho">avisar que há resultado</a>, este desligado em produção; <a href="#leitura-do-nao-publicado">quem lê o que não foi publicado</a> (112); <a href="#revisao-do-nao-atendimento">tornar sem efeito um não atendimento</a> (212); <a href="#lembrete-da-convocacao">o lembrete do prazo e o comprovante de recebimento</a> (213); os avisos novos da Revisão, o que o portal passou a dizer e o diagnóstico diário. Saíram das lacunas as pendências resolvidas. E <a href="#espera-pela-verificacao">a verificação da reserva exigida desde o começo</a>. As Novidades ganharam 13 notas. A Maturidade não foi recontada. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
