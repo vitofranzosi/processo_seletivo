@@ -119,3 +119,23 @@ def test_universo_vazio_nao_e_nenhuma_com_resultado():
 
     assert lido["consideradas"] == 0
     assert lido["nenhuma_com_resultado"] is False
+
+
+def test_a_etapa_que_nao_alcanca_a_pessoa_nao_entra_na_contagem():
+    """228: a conferência contava a heteroidentificação como pendente para a ampla."""
+    from types import SimpleNamespace
+
+    restrita = {**ETAPAS[ENTREVISTA], "modalityCodes": ["PPI"]}
+    conteudo = {"profiles": [{"competitionModalities": [{"id": "ppi", "code": "PPI"}]}]}
+    da_ampla = {**_sem("INS-1"), "modalidade_id": None}
+    da_reserva = {**_sem("INS-2"), "modalidade_id": "ppi"}
+
+    lido = resumo(
+        {
+            **_proposta(sem_posicao=[da_ampla, da_reserva]),
+            "versao": SimpleNamespace(content=conteudo),
+            "etapas": {**ETAPAS, ENTREVISTA: restrita},
+        }
+    )
+
+    assert lido["por_etapa"] == [("Análise curricular", 2), ("Entrevista", 1)]

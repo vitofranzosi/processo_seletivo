@@ -309,6 +309,13 @@ QUEM_CARREGA = {
         "ordenacao.html",
         "ordenacao_confirmar.html",
     },
+    # O porquê da ordem (228): a lista, o ato e as duas conferências antes de classificar.
+    "interface/grupos/porque-da-ordem.css": {
+        "ordenacao.html",
+        "ordenacao_confirmar.html",
+        "ato_ordenacao.html",
+        "marco_conferir.html",
+    },
     # A ficha do barema (146): na Mesa, resumida nas conclusões preservadas, e no julgamento.
     "interface/grupos/ficha-do-barema.css": {
         "mesa_inscricao.html",

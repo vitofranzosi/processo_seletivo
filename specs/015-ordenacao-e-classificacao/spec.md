@@ -492,6 +492,8 @@ que o anterior permanece íntegro e consultável.
 - **FR-047**: A reprodução MUST ser verificada por teste sobre atos reais, e MUST NOT ser exposta
   como operação administrativa: não existe, nesta feature, ato de recalcular o passado, e portanto
   não existe autoridade para exercê-lo.
+  > **Esclarecido pela `228` (FR-13041, 27/12/2026):** a página do ato lê a reprodução só para dizer o
+  > motivo de cada posição. Não há botão, rota nem gravação, e a posição mostrada é a gravada.
 - **FR-048**: A consulta de um ato MUST expor a proveniência **inteira** — entradas, versão
   normativa e valores de desempate —, de modo que a conferência humana seja possível pela tela, sem
   banco, shell ou exportação.
@@ -499,6 +501,8 @@ que o anterior permanece íntegro e consultável.
   históricos; divergência entre o reproduzido e o snapshot MUST ser detectável.
 - **FR-050**: A consulta MUST mostrar, para duas posições vizinhas separadas por desempate, qual
   critério as separou e com quais valores.
+  > **Corrigido pela `228` (FR-13001, 27/12/2026):** até ali a página dizia o último critério que
+  > separou alguém no grupo, que com três empatados podia não ser o do par.
 
 #### Jornada e proteção de dados
 

@@ -24,11 +24,14 @@ segunda lista: o recorte excedente que o sorteio dá à Modalidade declarada com
 não entra aqui, pela mesma razão que não entra na ocupação.
 """
 
+from collections import Counter
+
 from django.db import transaction
 from django.urls import reverse
 from django.utils import timezone
 
 from processo_seletivo.auditoria.models import IdempotencyRecord
+from processo_seletivo.classificacao.application import explicacao as explicacao_da_ordem
 from processo_seletivo.classificacao.application import (
     marco_intermediario,
     ordem_antes_da_verificacao,
@@ -69,6 +72,7 @@ from processo_seletivo.divulgacao.domain.publicabilidade import aferir as aferir
 from processo_seletivo.divulgacao.models import Natureza, PublicacaoResultado
 from processo_seletivo.editais.domain import marcos
 from processo_seletivo.editais.domain.recortes import recortes_do_perfil
+from processo_seletivo.interface import porque_da_ordem
 from processo_seletivo.interface.templatetags.interface_extras import contagem
 from processo_seletivo.ocupacao.application.emissao import emitir_apuracao
 from processo_seletivo.ocupacao.application.selectors import (
@@ -538,8 +542,10 @@ def _item(
     razao="",
     resumo="",
     assinatura="",
+    **detalhe,
 ):
     return {
+        **detalhe,
         "lista_id": lista_id,
         "campo": lista_para_o_formulario(lista_id),
         "rotulo": rotulo,
@@ -582,6 +588,7 @@ def _alcance_da_ordem(edital, conteudo, perfil, marco):
             continue
         com_posicao, sem_posicao = len(proposta["posicoes"]), len(proposta["sem_posicao"])
         vazio = not com_posicao and not sem_posicao
+        alertas, lida = o_que_olhar(edital, proposta, lista_id)
         itens.append(
             _item(
                 lista_id,
@@ -593,9 +600,48 @@ def _alcance_da_ordem(edital, conteudo, perfil, marco):
                     else f"{com_posicao} com posição, {sem_posicao} sem posição"
                 ),
                 assinatura=assinatura_da_proposta(proposta, ato_vigente=None),
+                alertas=alertas,
+                com_posicao=com_posicao,
+                sem_posicao=sem_posicao,
+                faixa=lida,
             )
         )
     return itens
+
+
+def o_que_olhar(edital, proposta, lista_id):
+    """`(alertas, faixa prevista)` de uma lista ainda por classificar (228, FR-13030, FR-13031).
+
+    Uma função para as duas conferências: a de uma lista avisava da avaliação pendente e a de todas,
+    que grava mais, só contava "1 sem posição". Os alertas da página da lista são os mesmos.
+    """
+    conteudo, perfil, marco = proposta["versao"].content, proposta["perfil"], proposta["marco"]
+    textos = porque_da_ordem.textos_dos_criterios(
+        conteudo, perfil_id=perfil["id"], marco_id=marco["id"]
+    )
+    lida = porque_da_ordem.faixa_da_ordem(
+        conteudo=conteudo,
+        marco=marco,
+        perfil_id=perfil["id"],
+        lista_id=lista_id,
+        posicoes=proposta["posicoes"],
+        sem_posicao=proposta["sem_posicao"],
+    )
+    explicada = explicacao_da_ordem.da_proposta(proposta)
+    return porque_da_ordem.alertas(proposta, lida, explicada, textos, edital=edital), lida
+
+
+def em_mais_de_uma_faixa(itens):
+    """`{pessoas, repetidas}` das faixas previstas, ou `None` sem ninguém em duas (FR-13032).
+
+    As faixas somam mais lugares do que pessoas, porque quem concorre pela reserva está também na
+    ampla, e o número somado se lia como o de vagas preenchidas.
+    """
+    vezes = Counter(
+        pessoa for item in itens for pessoa in ((item.get("faixa") or {}).get("na_faixa") or ())
+    )
+    repetidas = sum(1 for quantas in vezes.values() if quantas > 1)
+    return {"pessoas": len(vezes), "repetidas": repetidas} if repetidas else None
 
 
 def _alcance_do_corte(edital, conteudo, perfil, marco):

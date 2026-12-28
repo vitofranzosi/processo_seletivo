@@ -1,0 +1,6 @@
+{% comment %}As regras da ordem, em uma linha cada, com as frases do documento (228, FR-13010, FR-13012).{% endcomment %}{% if regras_da_ordem %}
+<section aria-labelledby="titulo-regras">
+  <h2 id="titulo-regras">Como esta ordem se {% if ato %}formou{% else %}forma{% endif %}</h2>
+  <dl class="regras-da-ordem">{% for rotulo, texto in regras_da_ordem %}<div><dt>{{ rotulo }}:</dt> <dd>{{ texto }}</dd></div>{% endfor %}</dl>
+</section>
+{% endif %}

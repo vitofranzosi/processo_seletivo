@@ -51,6 +51,9 @@ INVENTARIO = {
         f"{TRATA_AS_TRES}: `_sem_retirada_anterior` no universo reservado"
     ),
     "classificacao/application/reproducao.py": f"{TRATA_AS_TRES}: `que_tiram` do recorte do ato",
+    "classificacao/application/explicacao.py": (
+        f"{TRATA_AS_TRES}: a retirada só explica a ausência na lista reservada"
+    ),
     "ocupacao/application/selectors.py": (
         f"{TRATA_AS_TRES}: `fora_das_vagas` — a eliminação em toda lista, a retirada na reserva"
     ),

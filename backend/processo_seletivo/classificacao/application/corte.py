@@ -279,6 +279,7 @@ __all__ = [
     "calcular_corte",
     "divergencias_da_reproducao",
     "estado_do_corte",
+    "geracao_sobre_o_ato",
     "geracao_vigente",
     "linha_do_quadro",
     "regra_do_marco",
@@ -490,6 +491,16 @@ def geracao_do_corte(corte):
             "emitido_em", "primeira_posicao"
         )
     )
+
+
+def geracao_sobre_o_ato(ato):
+    """As faixas emitidas sobre **este** ato de ordenação, da última geração que o leu (228).
+
+    Pelo ato, e não pelo recorte: a página do ato sucedido precisa da faixa que valeu sobre ele, e a
+    vigente pode já ser a de outra ordem.
+    """
+    raiz = Corte.objects.filter(ato=ato, raiz__isnull=True).order_by("-emitido_em").first()
+    return geracao_do_corte(raiz) if raiz is not None else []
 
 
 def reproduzir_corte(corte):

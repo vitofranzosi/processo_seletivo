@@ -1,0 +1,28 @@
+{% load interface_extras %}{% comment %}
+O detalhe de uma posição (228, FR-13006 a FR-13008): a conta da nota e quem tem a mesma. A coluna do
+critério que não entrou na conta da pessoa fica sem o valor: data de nascimento que não desempatou
+ninguém não explica nada, e não aparece.
+{% endcomment %}{% if linha.porque.tem_detalhe %}<tr class="detalhe-da-posicao" id="porque-{{ linha.inscricao_id }}"><td colspan="{{ colunas }}">
+<div class="como-se-formou">
+{% with conta=linha.porque.conta %}{% if conta %}
+<div class="tabela-rolavel"><table class="conta-da-nota">
+  <caption>Como a nota chegou a {{ conta.pontuacao|pontuacao }}</caption>
+  <thead><tr><th scope="col">Etapa</th><th scope="col" class="numero">Nota</th>{% if conta.com_peso %}<th scope="col" class="numero">Peso</th><th scope="col" class="numero">Nota × peso</th>{% endif %}</tr></thead>
+  <tbody>
+  {% for parcela in conta.parcelas %}
+    <tr><th scope="row">{{ parcela.nome }}{% if parcela.de_recurso %}<span class="ajuda">Nota corrigida em recurso</span>{% endif %}</th><td class="numero">{{ parcela.nota|pontuacao }}</td>{% if conta.com_peso %}<td class="numero">{{ parcela.peso|pontuacao }}</td><td class="numero">{{ parcela.produto|pontuacao }}</td>{% endif %}</tr>
+    {% for criterio in parcela.ficha %}<tr class="da-ficha"><td>{{ criterio.nome }}{% if criterio.quantidade is not None %} <span class="ajuda">{{ criterio.quantidade }}{% if criterio.unidade %}, por {{ criterio.unidade }}{% endif %}</span>{% endif %}</td><td class="numero">{{ criterio.parcela|pontuacao }} <span class="de-quanto">de {{ criterio.maxima|pontuacao }}</span></td>{% if conta.com_peso %}<td></td><td></td>{% endif %}</tr>{% endfor %}
+  {% endfor %}
+  </tbody>
+  {% if conta.com_peso %}<tfoot><tr><th scope="row" colspan="3">{% if conta.divisor %}{{ conta.total|pontuacao }} ÷ {{ conta.divisor|pontuacao }}, a soma dos pesos{% else %}Soma{% endif %}{% if conta.arredondou %}, com o arredondamento do Edital{% endif %}</th><td class="numero">{{ conta.pontuacao|pontuacao }}</td></tr></tfoot>{% endif %}
+</table></div>
+{% endif %}{% endwith %}
+{% with comparacao=linha.porque.comparacao %}{% if comparacao %}
+<div class="tabela-rolavel"><table class="mesma-nota">
+  <caption>{% if linha.porque.conta or linha.tem_nota %}Quem tem a mesma nota{% else %}Quem está empatado{% endif %}, critério a critério</caption>
+  <thead><tr><th scope="col">Pessoa</th>{% for criterio in comparacao.criterios %}<th scope="col">{{ forloop.counter }}º {{ criterio }}</th>{% endfor %}</tr></thead>
+  <tbody>{% for outra in comparacao.linhas %}<tr{% if outra.esta %} class="esta"{% endif %}><th scope="row">{{ outra.posicao }}º {{ outra.nome }}</th>{% for valor in outra.valores %}<td>{% if valor is None %}<span class="nenhuma">não foi preciso</span>{% else %}{{ valor }}{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody>
+  {% if comparacao.criterios %}<tfoot><tr><th scope="row">Efeito</th>{% for efeito in comparacao.efeitos %}<td>{{ efeito }}</td>{% endfor %}</tr></tfoot>{% endif %}
+</table>{% if comparacao.outras %}<p class="nota">Só as posições vizinhas: outras {{ comparacao.outras }} têm a mesma nota.</p>{% endif %}</div>
+{% endif %}{% endwith %}
+</div></td></tr>{% endif %}{% if linha.fecha_a_faixa %}<tr class="marca-da-faixa"><td colspan="{{ colunas }}">{{ marca_da_faixa }}</td></tr>{% endif %}

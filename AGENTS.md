@@ -321,6 +321,13 @@ convocação; não atendimento registrado nesse cenário leva `outros_canais=Tru
 chamada num Edital com requerimento usa o indeferimento, e não o aceite. `manage.py
 inventariar_desfechos_sem_lastro` lista, sem gravar, os desfechos anteriores que a regra não deixaria nascer.
 
+**O motivo de uma posição sai do par, e não da marca gravada (228).** `PosicaoNaOrdem.desempate` marca o último critério que separou
+alguém **no grupo**; com três empatados, ele pode não ser o que separou a pessoa de quem está à frente. Quem dá o motivo é
+`classificacao/domain/explicacao.py`, e tela nova o pede a `classificacao/application/explicacao.py`, em vez de ler a marca. Três
+armadilhas: `None` ali quer dizer que a ordem refeita não bateu com a mostrada, e a página avisa em vez de explicar; no ato antigo, tudo
+sai da versão e dos resultados que ele citou, e quem não chegou, dos registros até a data dele; e a faixa **prevista** só existe
+antes do corte — sobre um ato emitido, só se mostra a faixa que alguém definiu.
+
 **Ninguém é chamado por duas listas do mesmo curso (223).** Quem tem convocação em aberto ou aceite por uma lista do Perfil não recebe
 convocação nova por outra, e o segundo aceite do par antigo é recusado. A regra mora em `convocacao/application/noutra_lista.py`, e o
 contexto do recorte a traz em `noutraLista`. Três armadilhas: a pessoa impedida **continua na fila**, e quem vem depois só é chamado com a
