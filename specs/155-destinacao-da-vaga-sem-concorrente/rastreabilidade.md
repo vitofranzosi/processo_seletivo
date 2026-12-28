@@ -10,7 +10,7 @@ A primeira entrega é de 12/11/2026, e a segunda, de 26/12/2026 (*A segunda entr
 | FR-6300 a FR-6303 | `tests/unit/ocupacao/test_destinacao_dominio.py`, `tests/interface/test_destinacao_na_ocupacao.py`, `tests/unit/interface/test_andamento_situacoes.py` | uma conta só para ocupação, Centro e convocação; onde a vaga não sai, a frase diz por quê, sem botão |
 | FR-6304 | `tests/unit/ocupacao/test_destinacao_dominio.py`, `tests/integration/ocupacao/test_condicao_do_esgotamento.py` | V-1, V-2, V-4 e V-5, no Edital silente e com a reversão declarada |
 | FR-6305 | — | bloqueada pela D-015: nenhuma regra do saldo foi escrita |
-| FR-6306 e FR-6307 | `tests/unit/ocupacao/test_destinacao_dominio.py`, `tests/integration/ocupacao/test_condicao_do_esgotamento.py` | resultado provisório, recurso, chamada em curso, ampla sem aceite, apuração obsoleta |
+| FR-6306 e FR-6307 | `tests/unit/ocupacao/test_destinacao_dominio.py`, `tests/integration/ocupacao/test_condicao_do_esgotamento.py` | resultado provisório, recurso, reavaliação determinada e a nova eliminação (`test_destinacao_e_a_publicacao.py`), chamada em curso, ampla sem aceite, apuração obsoleta |
 | FR-6308 a FR-6314 | `tests/integration/ocupacao/test_destinacao.py`, `tests/integration/ocupacao/test_acrescimo_no_perfil.py`, `tests/interface/test_destinacao_na_ocupacao.py` | o ato, a conferência e as recusas; no acréscimo, a reversão publicada e a transcrita |
 | FR-6315 e FR-6316 | `tests/integration/ocupacao/test_condicao_do_esgotamento.py`, `tests/integration/ocupacao/test_destinacao.py`, `tests/test_gravacao_da_destinacao.py` | por esgotamento; por saldo a apuração ainda cede |
 | FR-6317 a FR-6319 | — | **não entrou**: a passagem entre cotas é da `158`, à espera do usuário |

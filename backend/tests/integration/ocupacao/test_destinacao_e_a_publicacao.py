@@ -11,6 +11,7 @@ from uuid import uuid4
 import pytest
 from django.utils import timezone
 
+from processo_seletivo.avaliacoes.application.avaliacao import concluir
 from processo_seletivo.divulgacao.application.inscricoes import SEM_RECURSO, aferir
 from processo_seletivo.divulgacao.models import InscricaoNaPublicacao
 from processo_seletivo.interface.destinacao_da_vaga import Composicao
@@ -18,14 +19,22 @@ from processo_seletivo.ocupacao.application import destinacao
 from processo_seletivo.ocupacao.application.efeitos import registrar_efeito
 from processo_seletivo.ocupacao.domain import destinacao as conta
 from processo_seletivo.ocupacao.domain import nomes
+from processo_seletivo.recursos.application.julgar import julgar
+from processo_seletivo.recursos.models import DecisaoRecurso
+from processo_seletivo.resultados.application.consolidacao import consolidar
+from tests.conftest import ator_institucional
 from tests.fixtures.inscricoes_publicadas import publicar
+from tests.fixtures.mesa import distribuir_para
 from tests.fixtures.modelos_de_edital import vazio_sem_publicado
 from tests.fixtures.ocupacao_da_tela import encerrar_o_prazo
+from tests.fixtures.recursos import admitir, interpor
+from tests.fixtures.recursos_us4 import julgador
 from tests.integration.editais.test_verificacao_antes_da_analise_nos_modelos import (
     SORTEIO,
     certame,
 )
 from tests.integration.ocupacao.test_destinacao_no_sorteio import publicar_a_analise
+from tests.integration.resultados.test_reavaliacao import _segundo_avaliador
 
 __all__ = ["certame", "vazio_sem_publicado"]
 
@@ -41,13 +50,14 @@ def impedimentos(c, at=None):
     return {i.codigo for i in lida["situacao"]["impedimentos"]}
 
 
-def publicar_a_leva(c, chave, *, sem_recurso=False):
+def publicar_a_leva(c, chave, *, sem_recurso=False, **campos):
     eventos = aferir(edital=c.edital, natureza="PRELIMINAR", at=timezone.now()).eventos
     return publicar(
         {"edital": c.edital},
         "PRELIMINAR",
         chave=chave,
         prazo=SEM_RECURSO if sem_recurso else eventos[-1]["id"],
+        **campos,
     )
 
 
@@ -140,3 +150,85 @@ def test_a_leva_seguinte_nao_adia_o_prazo_de_quem_saiu_na_primeira(indeferidas):
     )
 
     assert not impedimentos(c) & {conta.ELIMINACAO_NAO_PUBLICADA, conta.PRAZO_DA_ELIMINACAO_ABERTO}
+
+
+# --- a reavaliação que o recurso mandou fazer -----------------------------------------------------
+
+
+def _reavaliar(c, gestor, inscricao, sentido):
+    """Cumpre a reavaliação com outra pessoa avaliando, como a decisão pede."""
+    cenario = {
+        "edital": c.edital,
+        "processo": c.processo,
+        "membros": c.membros,
+        "etapa": c.governada["id"],
+    }
+    outra = _segundo_avaliador(cenario)
+    distribuir_para(cenario, gestor, [outra], [inscricao], chave="reavaliacao")
+    concluir(
+        ator=ator_institucional(outra),
+        edital=c.edital,
+        etapa_id=c.governada["id"],
+        inscricao_id=inscricao.id,
+        pontuacao=None,
+        sentido=sentido,
+        criterios=None,
+        parecer="Reavaliado.",
+        expected_revision=1,
+        versao_reconhecida=c.edital.versoes_consolidadas.latest("materialized_at").id,
+        correlation_id="teste",
+    )
+    c._ato(
+        consolidar,
+        edital_id=c.edital.id,
+        etapa_id=c.governada["id"],
+        inscricao_ids=[inscricao.id],
+    )
+
+
+@pytest.fixture
+def em_reavaliacao(indeferidas):
+    """A única da PPI indeferida, publicada, com o prazo vencido e a reavaliação determinada."""
+    c, (pessoa,) = indeferidas(1)
+    publicar_a_analise(c.edital, c.governada["id"], timezone.now() - timedelta(days=1), pessoa)
+    assert not impedimentos(c) & {conta.ELIMINACAO_NAO_PUBLICADA, conta.PRAZO_DA_ELIMINACAO_ABERTO}
+    resultado = pessoa.resultados.get(etapa_id=c.governada["id"])
+    recurso = interpor(
+        inscricao=pessoa,
+        versao=c.edital.versoes_consolidadas.latest("materialized_at"),
+        resultado=resultado,
+    )
+    admitir(recurso)
+    julgar(
+        actor=julgador(),
+        recurso_id=recurso.id,
+        especie=DecisaoRecurso.Especie.REAVALIACAO_DETERMINADA,
+        motivacao="Reavalie-se.",
+        etapa_id=c.governada["id"],
+        assinatura_do_resultado=str(resultado.id),
+        idempotency_key="reavaliacao-determinada",
+    )
+    return c, pessoa
+
+
+def test_a_reavaliacao_determinada_segura_a_vaga(em_reavaliacao):
+    """O recurso já tem decisão, e a pessoa ainda consta eliminada: ela pode voltar."""
+    c, _ = em_reavaliacao
+
+    assert conta.RECURSO_DA_ELIMINACAO_PENDENTE in impedimentos(c)
+
+
+def test_a_nova_eliminacao_espera_a_publicacao_dela(em_reavaliacao, gestor):
+    """A pessoa estava num ato antigo, mas com o resultado que a reavaliação substituiu."""
+    c, pessoa = em_reavaliacao
+
+    _reavaliar(c, gestor, pessoa, "DESFAVORAVEL")
+
+    achados = impedimentos(c)
+    assert conta.RECURSO_DA_ELIMINACAO_PENDENTE not in achados
+    assert conta.ELIMINACAO_NAO_PUBLICADA in achados
+
+    publicar_a_leva(c, "depois-da-reavaliacao", motivo="Reavaliação cumprida.")
+    achados = impedimentos(c)
+    assert conta.ELIMINACAO_NAO_PUBLICADA not in achados
+    assert conta.PRAZO_DA_ELIMINACAO_ABERTO in achados, "e o prazo do resultado novo corre"

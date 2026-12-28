@@ -313,6 +313,13 @@ class Composicao:
                 contra += Recurso.objects.filter(
                     pk__in=pendentes, inscricao_id__in=list(eliminados)
                 ).count()
+            # **O recurso decidido por reavaliar ainda não terminou**: a pessoa consta eliminada até
+            # a banca avaliar de novo, e pode voltar.
+            contra += sum(
+                1
+                for inscricao, _ in recursos.reavaliacoes_pendentes(edital, etapa_id=etapa_id)
+                if conta.chave(inscricao) in {conta.chave(i) for i in eliminados}
+            )
         abertos = [fecha for fecha in prazos if fecha is not None and momento <= fecha]
         return {
             "prazo_da_eliminacao_ate": max(abertos) if abertos else None,
@@ -328,6 +335,9 @@ class Composicao:
         **A inscrição no ato, e não só o ato da Etapa** (148, D-007, revista): a análise que segue
         as chamadas publica uma leva por vez, e a segunda não estava na primeira. A preliminar que
         nega o recurso conta: ela disse o resultado, e não há prazo a esperar.
+
+        **E com o resultado que vale agora**: a reavaliação que elimina de novo produz outro, com
+        prazo próprio, e o ato antigo publicou o que ela substituiu.
         """
         from processo_seletivo.divulgacao.models import (
             DesfechoPublicadoDaEtapa,
@@ -336,7 +346,11 @@ class Composicao:
         )
         from processo_seletivo.resultados.domain.efeito import etapas_lidas_pelo_marco
 
-        da_etapa = {"publicacao__edital": edital, "publicacao__etapa_id": etapa_id}
+        da_etapa = {
+            "publicacao__edital": edital,
+            "publicacao__etapa_id": etapa_id,
+            "resultado__sucessor__isnull": True,
+        }
         ditos = {
             conta.chave(i)
             for i in InscricaoNaPublicacao.objects.filter(

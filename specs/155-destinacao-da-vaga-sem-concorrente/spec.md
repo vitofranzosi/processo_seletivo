@@ -492,7 +492,8 @@ da seleção e o relatório mostram as duas, com os quatro dados, sem documento 
   for definitivo; houver prazo recursal aberto ou recurso pendente sobre o marco, ou sobre a eliminação
   ou a inabilitação de alguém da ordem da reserva; houver chamada em curso para a reserva; alguém da
   reserva ocupar a ampla sem aceite registrado; ou a apuração vigente da reserva estiver
-  obsoleta.
+  obsoleta. O recurso decidido por **reavaliar** continua impedindo até a reavaliação ser cumprida, e
+  a nova eliminação que ela produzir impede até ser publicada e o prazo dela vencer.
 - **FR-6307**: As condições da FR-6304 e da FR-6305 MUST continuar distintas: nenhuma leitura MUST
   aplicar a um gatilho a condição do outro.
 

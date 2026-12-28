@@ -221,7 +221,7 @@ def impedimentos(fatos):
             Impedimento(
                 RECURSO_DA_ELIMINACAO_PENDENTE,
                 f"{_contagem(fatos['recursos_da_eliminacao'], 'recurso', 'recursos')} contra a "
-                "eliminação de alguém desta lista ainda sem decisão",
+                "eliminação de alguém desta lista ainda sem decisão ou reavaliação por fazer",
                 None,
             )
         )
