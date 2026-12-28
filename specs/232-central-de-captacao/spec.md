@@ -29,7 +29,7 @@ institucional e comemorativo. **Não é um painel administrativo**, e nada nela 
 
 ### Em aberto, e por isso desligada em produção
 
-- **P-1**: a meta de 4 inscrições por vaga é oficial? É o valor do protótipo, e é configurável.
+- **P-1**: respondida pelo usuário em 28/12/2026. A meta é de 4 inscrições por vaga, e continua configurável.
 - **P-2**: a procura pode ficar à vista de candidatos durante as inscrições? Pode influir na escolha do polo.
 - **P-3**: o encarregado de dados aceita os municípios na televisão, com o mínimo de 5 inscrições? É a mesma consulta pendente da `205`.
 
@@ -159,4 +159,4 @@ televisão da sala abre a mesma página por um endereço com chave.
 2. **Gera pendência para Minhas atividades?** Não.
 3. **Altera um fluxo existente?** Não. O menu ganha um item, e o catálogo de papéis, um papel. Nenhum ato do certame conhece a central.
 4. **Muda tutorial ou ajuda?** Não.
-5. **Pede procedimento novo?** Ligar a chave depois das respostas a P-1, P-2 e P-3. Está no [quickstart](quickstart.md).
+5. **Pede procedimento novo?** Ligar a chave depois das respostas a P-2 e P-3 (a P-1 já foi respondida). Está no [quickstart](quickstart.md).
