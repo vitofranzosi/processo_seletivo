@@ -401,7 +401,7 @@ SUSPENSAO_DAS_INSCRICOES = os.getenv("SUSPENSAO_DAS_INSCRICOES", "true").lower()
 # renúncia já confirmada continua legível e registrável com ela desligada (FR-11283).
 RENUNCIA_A_VAGA = os.getenv("RENUNCIA_A_VAGA", "true").lower() == "true"
 # A central de captação (232): a página de televisão com as inscrições em andamento, dentro da
-# gestão. Ligada aqui e **desligada em produção** até as respostas a P-2 e P-3 da spec. A meta
+# gestão. Ligada aqui e **desligada em produção** até a resposta a P-3 da spec. A meta
 # é uma só para todos os Editais: quantas inscrições por vaga imediata se deseja. O arquivo guarda a
 # chave com que a televisão entra sem o login de ninguém; vazio, só entra quem tem a permissão.
 CENTRAL_DE_CAPTACAO = os.getenv("CENTRAL_DE_CAPTACAO", "true").lower() == "true"

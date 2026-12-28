@@ -124,6 +124,9 @@ class DesafioDeAcesso(models.Model):
         CANCELAR_INSCRICAO = "CANCELAR_INSCRICAO"
         # Renunciar à vaga (208, FR-11222), pela mesma razão e com o mesmo alvo: a inscrição.
         RENUNCIAR_A_VAGA = "RENUNCIAR_A_VAGA"
+        # Acompanhar as inscrições de um Edital (233, FR-13504): quem pede não é candidato, e o
+        # código não abre conta nenhuma. O alvo é o convite pelo qual a pessoa entrou.
+        ACOMPANHAR = "ACOMPANHAR"
 
     class Envio(models.TextChoices):
         # O desfecho do envio do código (222, FR-12429). Antes, a falha do correio só existia numa

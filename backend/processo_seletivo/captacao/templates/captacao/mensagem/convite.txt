@@ -1,0 +1,22 @@
+{% autoescape off %}{% comment %}
+O convite para acompanhar as inscrições (233, FR-13503). A PRIMEIRA LINHA É O ASSUNTO.
+{% endcomment %}Acompanhe as inscrições do Edital {{ edital }} — Seleções {{ assinatura }}
+
+Olá, {{ nome }}.
+
+Você foi convidado(a) para acompanhar, em tempo real, as inscrições desta seleção:
+
+    Edital {{ edital }} — {{ titulo }}
+
+Abra o painel:
+{{ link }}
+
+Para entrar, você pede um código, que chega a este e-mail. Em cada aparelho, ele é pedido de novo depois de 7 dias.
+
+O acesso é pessoal. Não repasse o código nem divulgue os números durante as inscrições: saber onde há menos concorrência pode mudar a escolha de quem ainda vai se inscrever.
+
+O acesso termina 30 dias depois do fim das inscrições. Se este e-mail acompanha mais de um Edital, todos aparecem no mesmo painel.
+
+{{ assinatura }} — Seleções
+Esta mensagem é automática; não responda.
+{% endautoescape %}

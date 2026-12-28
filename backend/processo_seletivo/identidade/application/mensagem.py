@@ -49,12 +49,15 @@ MODELO_DA_MUDANCA = "identidade/mensagem/mudanca"
 MODELO_DO_CANCELAMENTO = "identidade/mensagem/cancelamento"
 # Renunciar à vaga (208): o risco é perder a vaga no curso inteiro, sem volta.
 MODELO_DA_RENUNCIA = "identidade/mensagem/renuncia"
+# Acompanhar as inscrições (233): o risco é repassar o código, e o texto diz isso.
+MODELO_DO_ACOMPANHAMENTO = "identidade/mensagem/acompanhamento"
 
 #: O modelo de cada finalidade; a que não está aqui usa o do código de acesso.
 MODELO_POR_FINALIDADE = {
     DesafioDeAcesso.Finalidade.ADICIONAR_CREDENCIAL: MODELO_DO_VINCULO,
     DesafioDeAcesso.Finalidade.CANCELAR_INSCRICAO: MODELO_DO_CANCELAMENTO,
     DesafioDeAcesso.Finalidade.RENUNCIAR_A_VAGA: MODELO_DA_RENUNCIA,
+    DesafioDeAcesso.Finalidade.ACOMPANHAR: MODELO_DO_ACOMPANHAMENTO,
 }
 
 

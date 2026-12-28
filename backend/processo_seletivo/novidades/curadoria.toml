@@ -160,5 +160,5 @@ motivo = "Os eventos de conversão ao ifes-ads estão desligados em todo ambient
 prs = [709]
 
 [[sem_nota]]
-motivo = "A central de captação está desligada em produção até duas respostas do Ifes: a nota sai quando ela for ligada."
+motivo = "A central de captação está desligada em produção até uma resposta do Ifes: a nota sai quando ela for ligada."
 prs = [763]

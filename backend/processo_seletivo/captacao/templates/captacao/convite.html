@@ -1,0 +1,46 @@
+{% load estaticos %}<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="same-origin">
+<title>Acompanhar as inscrições · Ifes</title>
+<link rel="stylesheet" href="{% estatico 'captacao/convite.css' %}">
+</head>
+<body>
+{% comment %}
+A porta de quem foi convidado (233, FR-13504). Não é a entrada da gestão: a pessoa não tem conta, e o
+que ela prova é o e-mail do convite, por um código digitado.
+{% endcomment %}
+<main>
+  <p class="marca"><span aria-hidden="true"><i></i><i></i><i></i><i></i></span><b>ifes</b> Central de captação</p>
+  {% if terminou %}
+  <h1>Este acesso terminou</h1>
+  <p>As inscrições encerraram há mais de 30 dias, ou o acesso foi retirado. Se ainda precisa dele, fale com quem convidou você.</p>
+  {% elif pede_codigo %}
+  <h1>Digite o código</h1>
+  <p>Enviamos um código de seis dígitos para <strong>{{ para }}</strong>. Ele vale por {{ validade }} minutos.</p>
+  <form method="post">{% csrf_token %}
+    <label for="codigo">Código</label>
+    <input type="text" id="codigo" name="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="9" autofocus required{% if erro %} aria-invalid="true" aria-describedby="erro"{% endif %}>
+    {% if erro %}<p class="erro" id="erro" role="alert">{{ erro }}</p>{% endif %}
+    <button type="submit">Abrir o painel</button>
+  </form>
+  <form method="post" action="{% url 'interface:central-de-captacao-convite' convite.pk %}">{% csrf_token %}
+    <p class="nota">Não chegou? Confira o spam. Depois de um minuto, você pode pedir outro.</p>
+    <button type="submit" class="discreto">Pedir outro código</button>
+  </form>
+  {% else %}
+  <h1>Acompanhe as inscrições</h1>
+  {% if teto %}<p class="erro" role="alert">Foram pedidos muitos códigos em pouco tempo. Tente de novo em {{ teto }} minuto{{ teto|pluralize }}.</p>{% endif %}
+  {% if nao_saiu %}<p class="erro" role="alert">O e-mail com o código não saiu. Tente de novo em alguns minutos.</p>{% endif %}
+  <p>Para abrir o painel, enviamos um código para <strong>{{ para }}</strong>. Neste aparelho, ele vale por {{ dias }} dias.</p>
+  <form method="post">{% csrf_token %}
+    <button type="submit">Enviar o código</button>
+  </form>
+  {% endif %}
+  {% if not terminou %}<p class="nota">O acesso é pessoal. Não divulgue os números durante as inscrições: saber onde há menos concorrência pode mudar a escolha de quem ainda vai se inscrever.</p>{% endif %}
+</main>
+</body>
+</html>

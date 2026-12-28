@@ -28,8 +28,8 @@ número subir em até 10 segundos.
 
 ## Ligar em produção
 
-1. Obtenha as duas respostas que faltam na spec: a procura pode ficar à vista durante as inscrições (P-2) e o encarregado de dados aceita os municípios
-   (P-3). A meta de 4 por vaga (P-1) está decidida.
+1. Obtenha a resposta que falta na spec: o encarregado de dados aceita os municípios (P-3). A meta de 4 por vaga (P-1) está decidida, e a procura não
+   fica à vista de candidatos (P-2): ponha a televisão só em lugar de acesso restrito à equipe.
 2. No nginx, acrescente o bloco `location ^~ /static/captacao/` (manual de implantação, §14). Sem ele, a página abre sem desenho.
 3. Só se houver televisão, grave a chave num arquivo e aponte-o em `CENTRAL_DE_CAPTACAO_CHAVE_ARQUIVO`:
    `openssl rand -hex 32 | sudo install -m 640 -o root -g processoseletivo /dev/stdin /etc/processoseletivo/central-de-captacao.chave`

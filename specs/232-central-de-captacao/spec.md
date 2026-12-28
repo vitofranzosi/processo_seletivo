@@ -30,7 +30,8 @@ institucional e comemorativo. **Não é um painel administrativo**, e nada nela 
 ### Em aberto, e por isso desligada em produção
 
 - **P-1**: respondida pelo usuário em 28/12/2026. A meta é de 4 inscrições por vaga, e continua configurável.
-- **P-2**: a procura pode ficar à vista de candidatos durante as inscrições? Pode influir na escolha do polo.
+- **P-2**: respondida pelo usuário em 28/12/2026. **Não**: a procura pode mudar a escolha do polo, e o painel é da equipe e de quem ela convidar (`233`).
+  Televisão, só em lugar de acesso restrito à equipe.
 - **P-3**: o encarregado de dados aceita os municípios na televisão, com o mínimo de 5 inscrições? É a mesma consulta pendente da `205`.
 
 ### O que fica fora
@@ -113,7 +114,7 @@ televisão da sala abre a mesma página por um endereço com chave.
   (`100`, FR-2587) MUST NOT ter a distribuição.
 - **FR-13412**: A mensagem de inscrição nova MUST NOT dizer o município.
 - **FR-13413**: Desligada, a central MUST responder como endereço inexistente. MUST nascer desligada em produção.
-- **FR-13414**: A central MUST NOT gravar nada no GPS.
+- **FR-13414** *(precisada pela `233`)*: Consultar a central MUST NOT gravar nada no GPS. O convite, que grava, é da `233`.
 
 ### B2. Quem vê
 
@@ -159,4 +160,4 @@ televisão da sala abre a mesma página por um endereço com chave.
 2. **Gera pendência para Minhas atividades?** Não.
 3. **Altera um fluxo existente?** Não. O menu ganha um item, e o catálogo de papéis, um papel. Nenhum ato do certame conhece a central.
 4. **Muda tutorial ou ajuda?** Não.
-5. **Pede procedimento novo?** Ligar a chave depois das respostas a P-2 e P-3 (a P-1 já foi respondida). Está no [quickstart](quickstart.md).
+5. **Pede procedimento novo?** Ligar a chave depois da resposta a P-3 (a P-1 e a P-2 já foram respondidas). Está no [quickstart](quickstart.md).

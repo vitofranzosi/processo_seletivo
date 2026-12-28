@@ -1,0 +1,21 @@
+{% extends "correio/base.html" %}
+{% comment %}
+O convite para acompanhar as inscrições, em HTML (233, FR-13503). O link não autentica.
+{% endcomment %}
+{% block titulo_do_documento %}Acompanhe as inscrições do Edital {{ edital }}{% endblock %}
+{% block preheader %}Para entrar, você pede um código, que chega a este e-mail.{% endblock %}
+{% block conteudo %}
+<h1 class="titulo">Acompanhe as inscrições</h1>
+<p class="texto">Olá, {{ nome }}.</p>
+<p class="texto">Você foi convidado(a) para acompanhar, em tempo real, as inscrições desta seleção:</p>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" class="quadro">
+<tr><td class="destaque-informacao"><p class="forte">Edital {{ edital }} — {{ titulo }}</p></td></tr>
+</table>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="acao">
+<tr><td class="botao-celula" bgcolor="#15803d" align="center"><a class="botao" href="{{ link }}">Abrir o painel</a></td></tr>
+</table>
+<p class="endereco">{{ link }}</p>
+<p class="texto">Para entrar, você pede um código, que chega a este e-mail. Em cada aparelho, ele é pedido de novo depois de 7 dias.</p>
+<p class="texto">O acesso é pessoal. Não repasse o código nem divulgue os números durante as inscrições: saber onde há menos concorrência pode mudar a escolha de quem ainda vai se inscrever.</p>
+<p class="fraco">O acesso termina 30 dias depois do fim das inscrições. Se este e-mail acompanha mais de um Edital, todos aparecem no mesmo painel.</p>
+{% endblock %}

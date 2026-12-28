@@ -1,0 +1,6 @@
+/* Quem acompanha as inscrições de um Edital (233). Os componentes são os da folha comum da gestão. */
+.convidar-para-acompanhar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:.75rem 1rem;margin:0 0 .75rem}
+.convidar-para-acompanhar .campo{flex:1 1 16rem;margin:0}
+.email-de-quem-acompanha{display:block;color:var(--texto-fraco);font-size:.8125rem;overflow-wrap:anywhere}
+.gestos-do-convite{display:flex;flex-wrap:wrap;gap:.35rem .75rem;justify-content:flex-end}
+.gestos-do-convite form{margin:0}

@@ -1,0 +1,73 @@
+{% extends "interface/base.html" %}{% load interface_extras estaticos %}
+{% block titulo %}Quem acompanha as inscrições — Edital {{ edital.number }}/{{ edital.year }}{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'captacao/quem-acompanha.css' %}">{% endblock %}
+{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} {% include "interface/_ate_o_edital_na_trilha.html" %} <span aria-current="page">Quem acompanha as inscrições</span></nav>{% endblock %}
+{% block conteudo %}
+{% comment %}
+Quem acompanha as inscrições deste Edital (233): o convite por e-mail, e quem já o tem.
+{% endcomment %}
+<h1>Quem acompanha as inscrições</h1>
+<p class="sub">Quem você convidar vê, em tempo real, as inscrições deste Edital, e nada mais do GPS. A pessoa entra com um código que chega ao e-mail dela.</p>
+
+{% if feito.gesto == "enviado" %}<p class="sucesso" role="status">Convite enviado para {{ feito.email }}.</p>{% endif %}
+{% if feito.gesto == "nao_enviado" %}<p class="aviso" role="alert"><strong>O e-mail não saiu.</strong> {{ feito.email }} já tem acesso, mas ainda não recebeu o link. Tente "Enviar de novo" em alguns minutos.</p>{% endif %}
+{% if feito.gesto == "retirado" %}<p class="sucesso" role="status">Acesso de {{ feito.email }} retirado.</p>{% endif %}
+
+<p><a href="{% url 'interface:central-de-captacao' %}">Abrir a central de captação</a></p>
+
+{% if aceita %}
+<section aria-labelledby="convidar-titulo">
+  <h2 id="convidar-titulo">Convidar</h2>
+  <form method="post" class="convidar-para-acompanhar" novalidate>{% csrf_token %}
+    <div class="campo">
+      <label for="nome">Nome</label>
+      <input type="text" id="nome" name="nome" value="{{ digitado.nome }}" maxlength="150" autocomplete="off" required{% if erro.code == "nome_invalido" %} aria-invalid="true" aria-describedby="erro-do-convite"{% endif %}>
+    </div>
+    <div class="campo">
+      <label for="email">E-mail</label>
+      <input type="email" id="email" name="email" value="{{ digitado.email }}" maxlength="254" autocomplete="off" required{% if erro.code == "email_invalido" or erro.code == "convite_repetido" %} aria-invalid="true" aria-describedby="erro-do-convite"{% endif %}>
+    </div>
+    <button type="submit" class="botao">Enviar convite</button>
+  </form>
+  {% if erro %}<p class="erro" id="erro-do-convite" role="alert">{{ erro.detail }}</p>{% endif %}
+  <p class="nota">Não convide quem vai concorrer nesta seleção: os números mostram onde há menos concorrência.{% if termina %} Os acessos terminam em {{ termina|date:"d/m/Y" }}, 30 dias depois do fim das inscrições.{% endif %}</p>
+</section>
+{% else %}
+<p class="aviso">Só se convida para acompanhar um Edital publicado, até 30 dias depois do fim das inscrições.</p>
+{% endif %}
+
+<section aria-labelledby="com-acesso-titulo">
+  <h2 id="com-acesso-titulo">{% if aceita %}Com acesso{% else %}Tiveram acesso{% endif %}</h2>
+  {% if vigentes %}
+  <div class="rolavel-no-estreito" tabindex="0" role="region" aria-labelledby="com-acesso-titulo">
+  <table>
+    <thead><tr><th scope="col">Pessoa</th><th scope="col">Convite</th><th scope="col">Última entrada com código</th><th scope="col"><span class="oculto">Ações</span></th></tr></thead>
+    <tbody>
+      {% for c in vigentes %}
+      <tr>
+        <td><strong>{{ c.nome }}</strong><span class="email-de-quem-acompanha">{{ c.email_canonico }}</span></td>
+        <td>{% if c.enviado_em %}Enviado em {{ c.enviado_em|date:"d/m/Y H:i" }}{% else %}<strong>O e-mail não saiu</strong>{% endif %}<span class="email-de-quem-acompanha">por {% nome_de_pessoa c.convidado_por %}</span></td>
+        <td>{% if c.entrou_em %}{{ c.entrou_em|date:"d/m/Y H:i" }}{% else %}Ainda não entrou{% endif %}</td>
+        <td><div class="gestos-do-convite">
+          {% if aceita %}<form method="post" action="{% url 'interface:central-de-captacao-convite-reenviar' edital.id c.pk %}">{% csrf_token %}<button type="submit" class="acao" aria-label="Enviar de novo o convite a {{ c.nome }}">Enviar de novo</button></form>{% endif %}
+          <form method="post" action="{% url 'interface:central-de-captacao-convite-retirar' edital.id c.pk %}">{% csrf_token %}<button type="submit" class="acao" aria-label="Retirar o acesso de {{ c.nome }}">Retirar acesso</button></form>
+        </div></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <p class="vazio">Ninguém foi convidado. A gestão da unidade e a presidência da comissão já acompanham sem convite.</p>
+  {% endif %}
+</section>
+
+{% if retirados %}
+<section aria-labelledby="retirados-titulo">
+  <h2 id="retirados-titulo">Acessos retirados</h2>
+  <ul>
+    {% for c in retirados %}<li>{{ c.nome }} ({{ c.email_canonico }}), em {{ c.retirado_em|date:"d/m/Y H:i" }}, por {% nome_de_pessoa c.retirado_por %}</li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}

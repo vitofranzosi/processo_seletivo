@@ -13,6 +13,7 @@ conjunto de ações, as Retificações em curso, o andamento e os destinos do ma
 recusa: prever não é autorizar.
 """
 
+from django.conf import settings
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_http_methods
@@ -58,6 +59,11 @@ def _por_intencao(leitura):
         aviso=aviso,
         conduz=alcance.conduz,
         suspensoes=(leitura.suspensao_no_centro or {}).get("historico"),
+        acompanhamento=(
+            settings.CENTRAL_DE_CAPTACAO
+            and alcance.conduz
+            and edital.status == type(edital).Status.PUBLICADO
+        ),
     )
 
 

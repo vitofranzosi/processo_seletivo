@@ -617,7 +617,9 @@ class PorIntencao:
         return [acao for acao in conjunto if id(acao) not in self.movidas]
 
 
-def por_intencao(edital, conjunto, *, comunicado, aviso, conduz, suspensoes=None):
+def por_intencao(
+    edital, conjunto, *, comunicado, aviso, conduz, suspensoes=None, acompanhamento=False
+):
     """O mesmo conjunto da `104`, repartido pela intenção (198, FR-10016 a FR-10023, D-005).
 
     **Reparte e nomeia, e não decide** (FR-10017). O que a pessoa pratica é o que `do_edital` já
@@ -685,6 +687,14 @@ def por_intencao(edital, conjunto, *, comunicado, aviso, conduz, suspensoes=None
         intencoes.append(
             Intencao("inscricoes", rotulo, (LinhaDaIntencao(rotulo, quem_pode=QUEM_CONSULTA),))
         )
+
+    # Quem acompanha as inscrições sem ser da gestão (233, FR-13500). A central é ponta, e daqui sai
+    # só o endereço. Quem não convida não lê a linha: não é ato do certame, e não há a quem pedir.
+    if acompanhamento:
+        rotulo = "Convidar para acompanhar as inscrições"
+        endereco = reverse("interface:central-de-captacao-quem-acompanha", args=[edital.id])
+        uma = LinhaDaIntencao(rotulo, "só os números, sem dado de candidato", endereco)
+        intencoes.append(Intencao("acompanhamento", rotulo, (uma,)))
 
     suspensao = pode.get("suspender") or pode.get("retomar")
     if suspensao is not None:
