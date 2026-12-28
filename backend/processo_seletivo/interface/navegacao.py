@@ -13,6 +13,7 @@ endereço (`R-003`), que é hierárquico de propósito: as rotas da Mesa pendem 
 import re
 from dataclasses import dataclass
 
+from django.conf import settings
 from django.urls import reverse
 from django.utils.functional import SimpleLazyObject
 
@@ -25,6 +26,12 @@ from processo_seletivo.unidades.domain.nomes import GERIR as GERIR_AUTORIDADES
 def pode_ver_visao(ator):
     # Sem consulta nova: a capacidade já veio na sessão (040, FR-605).
     return ator.can(visao_institucional.CONSULTAR)
+
+
+def pode_ver_central(ator):
+    # A central de captação (232, FR-13443): a permissão, e a chave que a liga no ambiente. Escrita,
+    # e não importada: nenhum app importa `captacao`, que é ponta.
+    return settings.CENTRAL_DE_CAPTACAO and ator.can("captacao:consultar")
 
 
 def pode_gerir_autoridades(ator):
@@ -131,6 +138,15 @@ SECOES = (
         "Minhas atividades", "interface:minhas-etapas", TRABALHO, _toda_identidade, "i-prancheta"
     ),
     Secao("Visão Geral", "interface:visao-geral", TRABALHO, pode_ver_visao, "i-grafico"),
+    # A central de captação (232): ao lado da Visão Geral, porque são os mesmos números, ao vivo.
+    # Abre fora da moldura da gestão, como o manual, e traz o caminho de volta.
+    Secao(
+        "Central de captação",
+        "interface:central-de-captacao",
+        TRABALHO,
+        pode_ver_central,
+        "i-televisao",
+    ),
     # A biblioteca de Modelos de Edital (188): no trabalho, porque é de onde se parte para compor,
     # e ao lado da lista, que é onde o Edital vazio está. Ícone próprio, as duas folhas
     # sobrepostas: cada seção tem o seu (`FR-1731`), e o documento já é do arquivo de configuração.

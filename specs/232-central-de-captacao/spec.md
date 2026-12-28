@@ -21,9 +21,11 @@ institucional e comemorativo. **Não é um painel administrativo**, e nada nela 
 
 1. Esta entrega é **só com o GPS**. A faixa do Ifes ADS fica fora até a outra equipe expor as atribuições e o encarregado de dados liberar a
    integração.
-2. **Sem cadastro novo.** O acesso é restrito pela rede, como o de `/diagnostico`; as seleções que aparecem se escolhem no endereço; e a meta é
-   uma regra só, quantas inscrições por vaga.
+2. **Sem cadastro novo.** As seleções que aparecem se escolhem no endereço, e a meta é uma regra só, quantas inscrições por vaga.
 3. Uma seleção que acabou de abrir não aparece em vermelho.
+4. **A central é parte da gestão, com permissão própria.** Entra no menu, pede o login da gestão e mostra a cada pessoa a unidade dela. A televisão abre a
+   mesma página por um endereço com chave, sem o login de ninguém. Isto revê a primeira versão desta spec, em que a página não tinha login e só o proxy a
+   restringia.
 
 ### Em aberto, e por isso desligada em produção
 
@@ -33,8 +35,8 @@ institucional e comemorativo. **Não é um painel administrativo**, e nada nela 
 
 ### O que fica fora
 
-Ifes ADS e atribuição; cadastro de metas; lista de seleções gravada; comparação com anos anteriores; convocação e matrícula; ligação a partir da
-gestão.
+Ifes ADS e atribuição; cadastro de metas; lista de seleções gravada; comparação com anos anteriores; convocação e matrícula; uma
+chave por televisão.
 
 ## User Scenarios & Testing
 
@@ -62,6 +64,19 @@ pergunta, os municípios.
 A televisão liga com o endereço salvo e passa de uma tela a outra. Se o GPS sai do ar, os últimos números ficam, com o aviso. Quando ele volta, a
 tela se atualiza sem comemorar tudo o que perdeu.
 
+### User Story 4: quem acompanha entra pela gestão (Priority: P1)
+
+A diretora tem só o papel Captação. Ela entra na gestão e abre "Central de captação" no menu: vê as seleções da unidade dela, e nada mais da gestão. A
+televisão da sala abre a mesma página por um endereço com chave.
+
+**Acceptance Scenarios**:
+
+1. **Given** uma pessoa com a permissão, **When** abre a central pelo menu, **Then** vê só a unidade dela e tem o caminho de volta.
+2. **Given** uma pessoa sem a permissão, **When** cola o endereço, **Then** a recusa diz qual permissão falta, e o menu não oferece a central.
+3. **Given** ninguém identificado, **When** abre o endereço, **Then** vai para o login e volta à central.
+4. **Given** a televisão com o endereço da chave, **When** ele abre, **Then** a central aparece, e a chave some da barra de endereço.
+5. **Given** a chave trocada, **When** a televisão consulta, **Then** ela deixa de receber os números.
+
 ### Edge Cases
 
 - **EC-1** Edital com uma oferta só: a página do Edital já é a da oferta.
@@ -72,6 +87,7 @@ tela se atualiza sem comemorar tudo o que perdeu.
 - **EC-6** Edital pedido no endereço e não encontrado: a tela diz qual.
 - **EC-7** Nenhuma seleção aberta: a tela diz isso e mostra as próximas aberturas.
 - **EC-8** Meta alcançada, perdida por um cancelamento e alcançada de novo: não se comemora outra vez.
+- **EC-10** A sessão da pessoa vence com a central aberta: a página volta ao login. A consulta automática não prolonga a sessão.
 - **EC-9** O GPS foi atualizado com a televisão ligada: a página se recarrega sozinha.
 
 ## Requirements
@@ -98,6 +114,19 @@ tela se atualiza sem comemorar tudo o que perdeu.
 - **FR-13412**: A mensagem de inscrição nova MUST NOT dizer o município.
 - **FR-13413**: Desligada, a central MUST responder como endereço inexistente. MUST nascer desligada em produção.
 - **FR-13414**: A central MUST NOT gravar nada no GPS.
+
+### B2. Quem vê
+
+- **FR-13440**: A central MUST exigir a permissão `captacao:consultar` ou a chave da televisão. Sem nenhuma das duas, MUST recusar, qualquer que seja a
+  configuração do proxy.
+- **FR-13441**: A permissão MUST ser própria. MUST tê-la o papel novo Captação, que não dá mais nada, e o Gestor, que já lê os mesmos números na Visão
+  Geral. Nenhum outro papel a ganha.
+- **FR-13442**: Com a permissão, a pessoa MUST ver só a unidade em que está, mesmo que o endereço peça outra.
+- **FR-13443**: O menu da gestão MUST oferecer a central a quem a alcança, e só com ela ligada.
+- **FR-13444**: A chave da televisão MUST vir de um arquivo fora do repositório, lido a cada consulta, com 32 caracteres ou mais. Sem arquivo, nenhuma
+  televisão entra. Trocar a chave MUST tirar as televisões que usam a antiga.
+- **FR-13445**: A chave MUST abrir só a central, MUST sair da barra de endereço depois de usada e MUST NOT aparecer em log nem na página.
+- **FR-13446**: A consulta automática da tela MUST NOT contar como atividade da pessoa na gestão.
 
 ### C. A tela
 
@@ -126,8 +155,8 @@ tela se atualiza sem comemorar tudo o que perdeu.
 
 ## Operação e ajuda
 
-1. **Cria responsabilidade operacional?** Uma, de quem implanta: liberar o endereço só para a rede escolhida.
+1. **Cria responsabilidade operacional?** Uma, de quem implanta: guardar a chave da televisão e trocá-la quando preciso.
 2. **Gera pendência para Minhas atividades?** Não.
-3. **Altera um fluxo existente?** Não. Nenhum ato do certame conhece a central.
+3. **Altera um fluxo existente?** Não. O menu ganha um item, e o catálogo de papéis, um papel. Nenhum ato do certame conhece a central.
 4. **Muda tutorial ou ajuda?** Não.
 5. **Pede procedimento novo?** Ligar a chave depois das respostas a P-1, P-2 e P-3. Está no [quickstart](quickstart.md).

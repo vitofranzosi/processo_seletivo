@@ -181,6 +181,20 @@ def test_a_central_de_captacao_vem_desligada_e_a_meta_comeca_em_duas_por_vaga():
         _carregar(CENTRAL_DE_CAPTACAO="true", CENTRAL_DE_CAPTACAO_INSCRICOES_POR_VAGA="1")
 
 
+def test_a_chave_da_televisao_e_conferida_na_subida(tmp_path):
+    """FR-13444: só quando a central está ligada e há arquivo apontado."""
+    arquivo = tmp_path / "central.chave"
+    com = {"CENTRAL_DE_CAPTACAO_CHAVE_ARQUIVO": str(arquivo)}
+    assert _carregar(**com).CENTRAL_DE_CAPTACAO is False
+    for conteudo in (None, "curta"):
+        if conteudo is not None:
+            arquivo.write_text(conteudo, encoding="utf-8")
+        with pytest.raises(ImproperlyConfigured, match="CENTRAL_DE_CAPTACAO_CHAVE_ARQUIVO"):
+            _carregar(CENTRAL_DE_CAPTACAO="true", **com)
+    arquivo.write_text("c" * 64, encoding="utf-8")
+    assert _carregar(CENTRAL_DE_CAPTACAO="true", **com).CENTRAL_DE_CAPTACAO is True
+
+
 def _integracao_ifes_ads(tmp_path, **alteracoes):
     segredo = tmp_path / "integracao-ifes-ads.segredo"
     segredo.write_text("s" * 48, encoding="utf-8")

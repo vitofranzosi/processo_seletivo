@@ -13,9 +13,17 @@ import pytest
 
 pytest.importorskip("playwright.sync_api")
 
+from django.urls import reverse  # noqa: E402
 from django.utils import timezone  # noqa: E402
 
-from tests.fixtures.captacao import cancelar, inscrever, oferta, publicar  # noqa: E402
+from tests.fixtures.captacao import (  # noqa: E402
+    CHAVE,
+    cancelar,
+    gravar_a_chave,
+    inscrever,
+    oferta,
+    publicar,
+)
 from tests.fixtures.suspensao import suspender  # noqa: E402
 
 pytestmark = pytest.mark.django_db(transaction=True)
@@ -34,7 +42,7 @@ POLOS = (
     ("Polo Vargem Alta", 31),
     ("Polo Cachoeiro de Itapemirim", 12),
 )
-DADOS = re.compile(r"/central/dados")
+DADOS = re.compile(r"/central-de-captacao/dados")
 CIDADES = ("Serra", "Vitória", "Vila Velha", "Iúna", "Piúma", "São Mateus", "Montanha")
 
 # O que transborda ou se corta: quem rola sem querer, e o texto maior que a própria caixa. O nome
@@ -67,7 +75,7 @@ DEFEITOS = """() => {
 
 
 @pytest.fixture
-def televisao(navegador, live_server):
+def televisao(navegador, live_server, settings, tmp_path):
     contexto = navegador.new_context(viewport={"width": 1920, "height": 1080})
     pagina = contexto.new_page()
     pagina.set_default_timeout(10_000)
@@ -77,7 +85,8 @@ def televisao(navegador, live_server):
         lambda m: pagina.recusas.append(m.text) if m.type in ("error", "warning") else None,
     )
     pagina.on("pageerror", lambda erro: pagina.recusas.append(str(erro)))
-    pagina.central = live_server.url + "/central/"
+    gravar_a_chave(settings, tmp_path)
+    pagina.central = live_server.url + reverse("interface:central-de-captacao")
     yield pagina
     contexto.close()
 
@@ -88,7 +97,9 @@ def capturar(pagina, nome):
 
 
 def _abrir(pagina, consulta=""):
-    pagina.goto(pagina.central + consulta)
+    # O endereço salvo na televisão: a chave some da barra antes de a página existir (FR-13445).
+    pagina.goto(f"{pagina.central}?chave={CHAVE}{consulta.replace('?', '&')}")
+    assert "chave" not in pagina.url
     pagina.locator(".resumo").first.wait_for()
 
 
@@ -245,3 +256,42 @@ def test_sem_resposta_os_numeros_ficam_e_o_rodizio_comeca_pelo_endereco(
     televisao.locator("#estado:not(.parado)").wait_for(timeout=15_000)
     televisao.locator("h1", has_text="Seleção").wait_for(timeout=20_000)
     assert televisao.locator("#posicao").inner_text() == "2 de 2"
+
+
+def test_trocada_a_chave_a_televisao_para_e_vai_para_a_entrada(
+    televisao, api_client, manager_headers, settings, tmp_path
+):
+    """FR-13444, EC-10."""
+    settings.INTERFACE_SELETOR_IDENTIDADE = True
+    publicar(api_client, manager_headers, "28", [oferta("Polo Iúna", 3)])
+    _abrir(televisao)
+
+    gravar_a_chave(settings, tmp_path, "outra-chave-da-televisao-0123456789abc")
+
+    televisao.wait_for_url("**/gestao/identificar*", timeout=15_000)
+
+
+def test_a_pessoa_entra_pela_gestao_e_volta_a_ela(
+    navegador, live_server, api_client, manager_headers, settings
+):
+    """FR-13440, FR-13441, FR-13443: do endereço ao login, do login à central, dela ao menu."""
+    settings.INTERFACE_SELETOR_IDENTIDADE = True
+    polo = oferta("Polo Iúna")
+    inscrever(publicar(api_client, manager_headers, "28", [polo]), polo["id"], 12)
+    contexto = navegador.new_context(viewport={"width": 1280, "height": 800})
+    pagina = contexto.new_page()
+    pagina.set_default_timeout(10_000)
+
+    pagina.goto(live_server.url + reverse("interface:central-de-captacao"))
+    pagina.get_by_text("Acessar ambiente de demonstração").click()
+    capturar(pagina, "entrada-da-pessoa")
+    pagina.locator(".identidade-da-demonstracao", has_text="Acompanha, na central").click()
+    pagina.locator(".protagonista > strong", has_text="12").wait_for()
+    capturar(pagina, "pessoa")
+
+    pagina.get_by_role("link", name="Voltar à gestão").click()
+    item = pagina.locator(".barra-lateral").get_by_role("link", name="Central de captação")
+    capturar(pagina, "menu")
+    item.click()
+    pagina.locator(".protagonista > strong", has_text="12").wait_for()
+    contexto.close()

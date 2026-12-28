@@ -8,6 +8,7 @@ candidato.
 import uuid
 from datetime import timedelta
 
+from django.urls import reverse
 from django.utils import timezone
 
 from processo_seletivo.inscricoes.domain import residencia
@@ -109,3 +110,19 @@ def cancelar(inscricoes, *, quando=None):
         Inscricao.objects.filter(pk=inscricao.pk).update(
             status="CANCELADA", revision=inscricao.revision + 1
         )
+
+
+CHAVE = "chave-da-televisao-de-teste-0123456789"
+
+
+def gravar_a_chave(settings, pasta, chave=CHAVE):
+    arquivo = pasta / "central.chave"
+    arquivo.write_text(f"{chave}\n", encoding="utf-8")
+    settings.CENTRAL_DE_CAPTACAO_CHAVE_ARQUIVO = str(arquivo)
+    return arquivo
+
+
+def entrar_como_televisao(client, settings, pasta):
+    gravar_a_chave(settings, pasta)
+    resposta = client.get(reverse("interface:central-de-captacao"), {"chave": CHAVE})
+    assert resposta.status_code == 302, resposta.content

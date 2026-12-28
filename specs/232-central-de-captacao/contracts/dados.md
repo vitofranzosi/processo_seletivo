@@ -1,10 +1,13 @@
-# `GET /central/dados`
+# `GET /gestao/central-de-captacao/dados`
 
 Leitura da tela, e não contrato com outro sistema: muda junto com a página. Parâmetros opcionais: `unidade=cefor` e
 `editais=28/2026,58/2026`.
 
 - `200` com o retrato, `Cache-Control: no-store`.
+- `403` sem a permissão nem a chave, com o corpo `{"erro": "sem_acesso"}`. A tela se recarrega, e a página decide o que mostrar.
 - `404` com a central desligada.
+
+Com a permissão, a unidade é a da pessoa, e o parâmetro `unidade` não vale.
 
 ```json
 {

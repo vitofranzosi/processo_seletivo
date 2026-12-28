@@ -582,6 +582,17 @@ _exigir(
     "CENTRAL_DE_CAPTACAO_INSCRICOES_POR_VAGA",
     "a meta da central de captação é um número inteiro a partir de 2.",
 )
+_chave_da_central = CENTRAL_DE_CAPTACAO_CHAVE_ARQUIVO if CENTRAL_DE_CAPTACAO else ""  # noqa: F405
+if _chave_da_central:
+    try:
+        _chave_lida = Path(_chave_da_central).read_text(encoding="utf-8").strip()
+    except (OSError, UnicodeDecodeError):
+        _chave_lida = ""
+    _exigir(
+        len(_chave_lida) >= 32,
+        "CENTRAL_DE_CAPTACAO_CHAVE_ARQUIVO",
+        "deve apontar para arquivo legível, fora do repositório, com 32 caracteres ou mais.",
+    )
 
 # A integração com o ifes-ads (210, D-011). **Desligada por padrão**, como na base, e nada é exigido
 # enquanto estiver. Ligada, a configuração errada aparece na subida, e não no primeiro minuto do

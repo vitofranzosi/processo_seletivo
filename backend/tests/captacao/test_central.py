@@ -17,11 +17,23 @@ from processo_seletivo.captacao import leitura
 from processo_seletivo.interface import visao_geral
 from processo_seletivo.processos.models import Edital, ProcessoSeletivo
 from processo_seletivo.publicacoes.models_retificacao import VersaoConsolidada
-from tests.fixtures.captacao import cancelar, inscrever, oferta, publicar
+from tests.fixtures.captacao import (
+    cancelar,
+    entrar_como_televisao,
+    inscrever,
+    oferta,
+    publicar,
+)
 from tests.fixtures.publicacao import encerrar_inscricoes, retify
 from tests.fixtures.suspensao import suspender
 
 pytestmark = [pytest.mark.django_db, pytest.mark.integration]
+
+
+@pytest.fixture(autouse=True)
+def televisao(client, settings, tmp_path):
+    """Todo caso daqui lê como a televisão, que vê todas as unidades; quem entra é `test_acesso`."""
+    entrar_como_televisao(client, settings, tmp_path)
 
 
 @pytest.fixture
@@ -29,7 +41,7 @@ def ler(client):
     def _ler(editais="", **parametros):
         if editais:
             parametros["editais"] = editais
-        resposta = client.get(reverse("captacao:dados"), parametros)
+        resposta = client.get(reverse("interface:central-de-captacao-dados"), parametros)
         assert resposta.status_code == 200
         return resposta.json()
 
@@ -217,7 +229,7 @@ def test_o_numero_de_consultas_nao_cresce(client, novo):
 
     def consultas():
         with CaptureQueriesContext(connection) as capturadas:
-            client.get(reverse("captacao:dados"))
+            client.get(reverse("interface:central-de-captacao-dados"))
         return len(capturadas)
 
     a = oferta("A")
@@ -242,7 +254,7 @@ def test_nenhum_dado_de_pessoa_nem_instante_de_envio_sai(client, novo):
     quando = timezone.now().replace(minute=37, second=41, microsecond=0)
     pessoas = inscrever(edital, a["id"], 6, quando=quando, onde=("ES", "Iúna"))
 
-    retrato = client.get(reverse("captacao:dados")).json()
+    retrato = client.get(reverse("interface:central-de-captacao-dados")).json()
     selecao = _um(retrato, edital)
     assert selecao["por_hora"] == [{"hora": timezone.localtime(quando).hour, "saldo": 6}]
     # O resumo do script e os instantes do próprio Edital trazem qualquer algarismo, por acaso.
@@ -331,22 +343,22 @@ def test_sem_a_pergunta_nao_ha_territorio(ler, novo):
 # --- As rotas -------------------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("rota", ["captacao:central", "captacao:dados"])
+@pytest.mark.parametrize("rota", ["central-de-captacao", "central-de-captacao-dados"])
 def test_desligada_a_central_nao_existe(client, settings, rota):
     """FR-13413."""
     settings.CENTRAL_DE_CAPTACAO = False
-    assert client.get(reverse(rota)).status_code == 404
+    assert client.get(reverse(f"interface:{rota}")).status_code == 404
 
 
-@pytest.mark.parametrize("rota", ["captacao:central", "captacao:dados"])
+@pytest.mark.parametrize("rota", ["central-de-captacao", "central-de-captacao-dados"])
 def test_so_se_le(client, rota):
     """FR-13414."""
-    assert client.post(reverse(rota)).status_code == 405
+    assert client.post(reverse(f"interface:{rota}")).status_code == 405
 
 
 def test_a_pagina_nao_traz_estilo_nem_script_no_documento(client):
     """FR-13427."""
-    resposta = client.get(reverse("captacao:central"))
+    resposta = client.get(reverse("interface:central-de-captacao"))
     corpo = resposta.content.decode()
 
     assert resposta.status_code == 200
@@ -356,8 +368,8 @@ def test_a_pagina_nao_traz_estilo_nem_script_no_documento(client):
 
 def test_a_pagina_e_os_dados_dizem_a_mesma_versao(client):
     """EC-9: diferentes, a televisão se recarregaria a cada consulta."""
-    corpo = client.get(reverse("captacao:central")).content.decode()
-    dados = client.get(reverse("captacao:dados"))
+    corpo = client.get(reverse("interface:central-de-captacao")).content.decode()
+    dados = client.get(reverse("interface:central-de-captacao-dados"))
 
     assert f'data-versao="{dados.json()["versao"]}"' in corpo
     assert dados["Cache-Control"] == "no-store"

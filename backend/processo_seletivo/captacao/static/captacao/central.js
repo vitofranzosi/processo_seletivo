@@ -659,7 +659,14 @@
     const limite = new AbortController();
     const desistir = setTimeout(() => limite.abort(), LIMITE_DA_CONSULTA);
     try {
-      const resposta = await fetch(pagina.dados + location.search, { cache: "no-store", signal: limite.signal });
+      const resposta = await fetch(pagina.dados + location.search, {
+        cache: "no-store",
+        signal: limite.signal,
+        // A tela aberta não é a pessoa trabalhando: a consulta não prolonga a sessão (FR-13446).
+        headers: { "Requisicao-Automatica": "1" },
+      });
+      // A sessão venceu ou a chave mudou: a página sabe pedir o que falta (EC-10).
+      if (resposta.status === 403) return location.reload();
       if (!resposta.ok) throw new Error(String(resposta.status));
       receber(await resposta.json());
     } catch (erro) {

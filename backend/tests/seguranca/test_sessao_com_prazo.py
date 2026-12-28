@@ -6,8 +6,10 @@ decidiu em 30/10 (P4 da spec).
 """
 
 from datetime import timedelta
+from pathlib import Path
 
 import pytest
+from django.contrib.staticfiles import finders
 from django.urls import reverse
 
 from processo_seletivo.auditoria.models import RegistroAuditoria
@@ -163,3 +165,21 @@ def test_o_portal_do_candidato_nao_e_alcancado(client, agora):
     client.get(LISTA)
 
     assert client.session.get(CHAVE_DO_PORTAL) == "registro-do-candidato"
+
+
+def test_a_central_de_captacao_aberta_nao_prolonga_a_sessao(client, provedor, agora):
+    """A tela consulta sozinha a cada dez segundos, e isso não é a pessoa trabalhando (232,
+    FR-13446)."""
+    alguem = pessoa("diretora", nome="Diretora")
+    vincular(alguem, "cefor", "captacao")
+    entrar(client, "diretora", nome="Diretora")
+    dados = reverse("interface:central-de-captacao-dados")
+    consulta = {identidade.CABECALHO_AUTOMATICA: "1"}
+    script = Path(finders.find("captacao/central.js")).read_text(encoding="utf-8")
+    assert f'"{identidade.CABECALHO_AUTOMATICA}": "1"' in script
+
+    agora.avancar(minutes=29)
+    assert client.get(dados, headers=consulta).status_code == 200
+    agora.avancar(minutes=1)
+    assert client.get(dados, headers=consulta).status_code == 403
+    assert client.get(reverse("interface:central-de-captacao")).status_code == 302

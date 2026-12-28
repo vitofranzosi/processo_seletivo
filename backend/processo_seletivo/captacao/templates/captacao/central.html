@@ -7,11 +7,12 @@
 <title>Central de captação · Ifes</title>
 <link rel="stylesheet" href="{% estatico 'captacao/central.css' %}">
 </head>
-<body data-versao="{{ versao }}" data-dados="{% url 'captacao:dados' %}" data-som-da-inscricao="{% estatico 'captacao/sons/inscricao.mp3' %}" data-som-da-meta="{% estatico 'captacao/sons/meta.mp3' %}">
+<body data-versao="{{ versao }}" data-dados="{% url 'interface:central-de-captacao-dados' %}" data-som-da-inscricao="{% estatico 'captacao/sons/inscricao.mp3' %}" data-som-da-meta="{% estatico 'captacao/sons/meta.mp3' %}">
 <main>
   <header class="topo">
     <p class="marca"><span aria-hidden="true"><i></i><i></i><i></i><i></i></span><b>ifes</b> Central de captação</p>
     <div class="controles">
+      {% if da_gestao %}<a href="{% url 'interface:lista' %}">Voltar à gestão</a>{% endif %}
       <span id="posicao" hidden></span>
       <button id="rodizio" aria-pressed="false">Rodízio</button>
       <button id="som" aria-pressed="false">Ligar o som</button>

@@ -8,4 +8,6 @@
 - [x] T006 [US3] O rodízio pelo endereço, a falha e a volta
 - [x] T007 Os testes, a ponta e o orçamento de consultas
 - [x] T008 A conferência em 1920 × 1080
+- [x] T010 [US4] A permissão, o papel, o menu e a unidade da pessoa
+- [x] T011 [US4] A chave da televisão
 - [x] T009 README, AGENTS, `.env.example` e manual de implantação

@@ -400,13 +400,15 @@ SUSPENSAO_DAS_INSCRICOES = os.getenv("SUSPENSAO_DAS_INSCRICOES", "true").lower()
 # produção**, até as validações institucionais da spec. Governa o que se grava daqui em diante: a
 # renúncia já confirmada continua legível e registrável com ela desligada (FR-11283).
 RENUNCIA_A_VAGA = os.getenv("RENUNCIA_A_VAGA", "true").lower() == "true"
-# A central de captação (232): a página de televisão com as inscrições em andamento, sem login e
-# restrita pelo proxy. Ligada aqui e **desligada em produção** até as respostas a P-1, P-2 e P-3 da
-# spec. A meta é uma só para todos os Editais: quantas inscrições por vaga imediata se deseja.
+# A central de captação (232): a página de televisão com as inscrições em andamento, dentro da
+# gestão. Ligada aqui e **desligada em produção** até as respostas a P-1, P-2 e P-3 da spec. A meta
+# é uma só para todos os Editais: quantas inscrições por vaga imediata se deseja. O arquivo guarda a
+# chave com que a televisão entra sem o login de ninguém; vazio, só entra quem tem a permissão.
 CENTRAL_DE_CAPTACAO = os.getenv("CENTRAL_DE_CAPTACAO", "true").lower() == "true"
 CENTRAL_DE_CAPTACAO_INSCRICOES_POR_VAGA = int(
     os.getenv("CENTRAL_DE_CAPTACAO_INSCRICOES_POR_VAGA", "").strip() or "4"
 )
+CENTRAL_DE_CAPTACAO_CHAVE_ARQUIVO = os.getenv("CENTRAL_DE_CAPTACAO_CHAVE_ARQUIVO", "").strip()
 # O envio dos eventos de conversão ao ifes-ads (210, D-011). **Desligado por padrão em todo
 # ambiente** (FR-11421): ligar em produção espera o encarregado de dados e a menção na política de
 # privacidade institucional (FR-11427). Desligado, nada se envia e nada se perde: os atos desde o
