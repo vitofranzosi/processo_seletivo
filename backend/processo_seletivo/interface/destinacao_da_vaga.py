@@ -80,6 +80,7 @@ class Composicao:
         chave = (str(perfil_id), str(marco_id))
         if chave not in self._do_marco:
             from processo_seletivo.divulgacao.models import PublicacaoResultado
+            from processo_seletivo.inscricoes.models import Inscricao
             from processo_seletivo.recursos.application import selectors as recursos
 
             conteudo = _marco_publicado(edital, perfil_id, marco_id, at)
@@ -98,9 +99,22 @@ class Composicao:
                 if publicacoes
                 else []
             )
+            # **A nota em reavaliação pesa como o recurso sem decisão**: ela pode subir e devolver à
+            # lista quem a faixa não alcançou. Só a de quem concorre neste Perfil, porque a Etapa
+            # pode ser comum a vários.
+            reavaliacoes = {
+                inscricao
+                for inscricao, _ in recursos.reavaliacoes_pendentes_do_marco(
+                    edital=edital, marco=conteudo
+                )
+            }
+            if reavaliacoes:
+                reavaliacoes = Inscricao.objects.filter(
+                    pk__in=reavaliacoes, profile_id=perfil_id
+                ).values_list("pk", flat=True)
             self._do_marco[chave] = {
                 "conteudo": conteudo,
-                "recursos": len(pendentes),
+                "recursos": len(pendentes) + len(reavaliacoes),
                 "divulgado": bool(publicacoes),
             }
         return self._do_marco[chave]

@@ -31,6 +31,7 @@ from tests.fixtures.recursos import admitir, interpor
 from tests.fixtures.recursos_us4 import julgador
 from tests.integration.editais.test_verificacao_antes_da_analise_nos_modelos import (
     SORTEIO,
+    TITULOS,
     certame,
 )
 from tests.integration.ocupacao.test_destinacao_no_sorteio import publicar_a_analise
@@ -192,7 +193,12 @@ def em_reavaliacao(indeferidas):
     c, (pessoa,) = indeferidas(1)
     publicar_a_analise(c.edital, c.governada["id"], timezone.now() - timedelta(days=1), pessoa)
     assert not impedimentos(c) & {conta.ELIMINACAO_NAO_PUBLICADA, conta.PRAZO_DA_ELIMINACAO_ABERTO}
-    resultado = pessoa.resultados.get(etapa_id=c.governada["id"])
+    _determinar_a_reavaliacao(c, pessoa, c.governada["id"])
+    return c, pessoa
+
+
+def _determinar_a_reavaliacao(c, pessoa, etapa_id):
+    resultado = pessoa.resultados.get(etapa_id=etapa_id)
     recurso = interpor(
         inscricao=pessoa,
         versao=c.edital.versoes_consolidadas.latest("materialized_at"),
@@ -204,11 +210,10 @@ def em_reavaliacao(indeferidas):
         recurso_id=recurso.id,
         especie=DecisaoRecurso.Especie.REAVALIACAO_DETERMINADA,
         motivacao="Reavalie-se.",
-        etapa_id=c.governada["id"],
+        etapa_id=etapa_id,
         assinatura_do_resultado=str(resultado.id),
         idempotency_key="reavaliacao-determinada",
     )
-    return c, pessoa
 
 
 def test_a_reavaliacao_determinada_segura_a_vaga(em_reavaliacao):
@@ -232,3 +237,17 @@ def test_a_nova_eliminacao_espera_a_publicacao_dela(em_reavaliacao, gestor):
     achados = impedimentos(c)
     assert conta.ELIMINACAO_NAO_PUBLICADA not in achados
     assert conta.PRAZO_DA_ELIMINACAO_ABERTO in achados, "e o prazo do resultado novo corre"
+
+
+def test_a_nota_em_reavaliacao_segura_a_vaga(certame):
+    """A nota pode subir e devolver à lista quem a faixa não alcançou: o recurso contra ela já tem
+    decisão, e o que a decisão manda fazer ainda não foi feito."""
+    c = certame(TITULOS, quantos_ppi=2)
+    c.classificar()
+    pessoa = c.ordem("PPI")[-1]
+    alvo = {"edital": c.edital, **c._recorte("PPI")}
+    assert Composicao()(**alvo)["recursos_pendentes"] == 0
+
+    _determinar_a_reavaliacao(c, pessoa, c.titulos["id"])
+
+    assert Composicao()(**alvo)["recursos_pendentes"] == 1

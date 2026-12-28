@@ -195,7 +195,7 @@ def impedimentos(fatos):
             Impedimento(
                 RECURSO_PENDENTE,
                 f"{_contagem(fatos['recursos_pendentes'], 'recurso', 'recursos')} sobre este "
-                "marco ainda sem decisão",
+                "marco ainda sem decisão ou reavaliação por fazer",
                 None,
             )
         )
