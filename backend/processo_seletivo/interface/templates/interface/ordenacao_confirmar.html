@@ -32,8 +32,11 @@ que a tela anterior mostrou; quem abriu aquela conferiu outra coisa. A divergên
 que a confirmação seja sobre o que **esta** tela declara.
 {% endcomment %}
 {% if calculo_mudou %}
-<p class="aviso" role="status"><strong>O cálculo mudou desde que você abriu a ordem.</strong>
-  O que está declarado abaixo é o resultado de agora — confira antes de classificar.</p>
+<section class="aviso" {% if recusada %}role="alert" tabindex="-1" autofocus{% else %}role="status"{% endif %} aria-labelledby="o-que-mudou">
+  <h2 id="o-que-mudou">{% if recusada %}Nada foi gravado: o cálculo mudou depois da sua conferência{% else %}O cálculo mudou desde que você abriu a ordem{% endif %}</h2>
+  {% if mudanca %}{% include "interface/_o_que_mudou.html" with quando="Quando você leu" %}{% endif %}
+  <p>O que está declarado abaixo é o resultado de agora — confira antes de classificar.</p>
+</section>
 {% endif %}
 
 {% if obsoleto %}
@@ -124,6 +127,7 @@ Os grupos sem posição continuam inteiros, com os protocolos: são o que a pess
   <input type="hidden" name="confirmar" value="1">
   <input type="hidden" name="chave_idempotencia" value="{{ chave_idempotencia }}">
   <input type="hidden" name="confirmacao_do_calculo" value="{{ confirmacao_do_calculo }}">
+  <input type="hidden" name="retrato" value="{{ retrato }}">
   {% comment %}
   **Campo, e não valor escondido.** O motivo da sucessão é exigido quando há ato vigente, e a tela
   anterior só o pede quando **ela** viu um: se o vigente nasce entre aquela leitura e esta, o
