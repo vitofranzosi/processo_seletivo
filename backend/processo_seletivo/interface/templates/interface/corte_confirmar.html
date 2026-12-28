@@ -57,7 +57,7 @@ mudou entre esta página e o clique é recusada sem emitir.
   {% if not continuacao %}
   <h3>Ficam fora ({{ ficam_fora|length }})</h3>
   {% if ficam_fora %}
-  <ul class="consequencias">{% for item in ficam_fora %}<li>{% if item.posicao %}{{ item.posicao }}º{% else %}Sem posição{% endif %} — {{ item.inscricao.protocolo|default:item.inscricao_id }}{% if item.inscricao.nome %} — {{ item.inscricao.nome }}{% endif %}: {{ item.motivo }}{% if item.segue_por %}; segue pela lista {{ item.segue_por }}{% endif %}</li>{% endfor %}</ul>
+  <ul class="consequencias">{% for item in ficam_fora %}<li>{% if item.posicao %}{{ item.posicao }}º{% else %}Sem posição{% endif %} — {{ item.inscricao.protocolo|default:item.inscricao_id }}{% if item.inscricao.nome %} — {{ item.inscricao.nome }}{% endif %}: {{ item.motivo }}{% if item.outra_lista %}; segue pela lista {{ item.outra_lista }}{% endif %}</li>{% endfor %}</ul>
   {% else %}
   <p>Ninguém fica fora.</p>
   {% endif %}

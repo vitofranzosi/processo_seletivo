@@ -9816,7 +9816,7 @@ def _por_qual_lista_segue(edital, marco_id, lista_id, itens):
         rotulos=rotulos,
     )
     for item in fora:
-        item["segue_por"] = segue.get(str(item["inscricao_id"]), "")
+        item["outra_lista"] = segue.get(str(item["inscricao_id"]), "")
 
 
 def _identidade_ou_404(valor):
