@@ -540,6 +540,17 @@ def _recusar_se_fundamenta_resultado(avaliacao):
             .first()
         )
     if resultado is None:
+        from processo_seletivo.recursos.application.selectors import encerrou_uma_reavaliacao
+
+        if encerrou_uma_reavaliacao(avaliacao):
+            # **Ela não fundamenta Resultado, e fundamenta o ato que manteve um** (018, FR-073).
+            # Reaberta, voltaria à Mesa sem poder ser concluída, porque a pendência já terminou.
+            raise DomainError(
+                "avaliacao_encerrou_reavaliacao",
+                "Esta avaliação encerrou uma reavaliação determinada por recurso, com o resultado "
+                "mantido, e não pode ser reaberta.",
+                409,
+            )
         return
     protocolo = resultado.inscricao.protocolo or str(resultado.inscricao_id)
     nome_da_etapa = _nome_da_etapa(resultado)

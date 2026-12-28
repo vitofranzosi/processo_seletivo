@@ -155,8 +155,8 @@ consegue concluir de novo — garantia estrutural, não regra nova.
 Consolidar a nova Avaliação: nasce o sucessor, citando a decisão.
 
 **A porta de trás**: repetir com uma reavaliação que produza resultado **pior** que o protegido. A
-Avaliação é registrada; a consolidação é **recusada** nomeando a vedação, e nenhum sucessor pior
-nasce (FR-073, SC-008).
+Avaliação é registrada; a consolidação **encerra a reavaliação com o resultado mantido**, e nenhum
+sucessor pior nasce (FR-073, SC-008).
 
 ## 10 — A definitividade ganha lastro
 

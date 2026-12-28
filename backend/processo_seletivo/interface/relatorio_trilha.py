@@ -46,6 +46,7 @@ ROTULOS_DAS_OPERACOES = {
     "recurso:interpor": "recurso apresentado",
     "recurso:admitir": "juízo de admissibilidade de recurso",
     "recurso:julgar": "julgamento de recurso",
+    "recurso:reavaliacao-mantida": "reavaliação concluída com o resultado mantido",
     instruir.OPERACAO: "instrução de recurso",
     comunicar.COMUNICAR: "comunicação de convocação",
     atestar.ATESTAR: "atestado de fato externo",

@@ -187,8 +187,9 @@ Duas coisas que se ganham de graça, e vale registrá-las:
 
 **A vedação de piora alcança este caminho** (FR-073): a nova Avaliação é registrada — ela é o juízo
 do avaliador, e apagá-la seria mentir sobre o que ele concluiu —, mas o seu Resultado não é
-consolidado como sucessor quando for pior que o `resultado_protegido` citado pela decisão. A recusa
-nomeia a vedação.
+consolidado como sucessor quando for pior que o `resultado_protegido` citado pela decisão. Desde
+27/12/2026 a consolidação não o recusa: registra o ato `recurso:reavaliacao-mantida` sobre a decisão,
+e a pendência cessa.
 
 ---
 

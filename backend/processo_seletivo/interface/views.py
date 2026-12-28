@@ -8005,9 +8005,12 @@ def consolidar_resultados(request, edital_id, etapa_id):
                     # Centenas de linhas não se conferem uma a uma: o total por consequência é
                     # o que a presidência compara com o que esperava da Etapa, antes de descer
                     # à tabela. Sai do mesmo plano que o ato relê, e não de uma contagem à parte.
+                    # A reavaliação encerrada com o resultado mantido conta à parte (018, FR-073):
+                    # "1 eliminada" diria que o ato elimina alguém, e ele não muda nada.
                     "por_consequencia": _por_consequencia(
-                        Counter(item.efeito for item in consolidaveis)
-                    ),
+                        Counter(item.efeito for item in consolidaveis if not item.mantido)
+                    )
+                    + _reavaliacoes_mantidas(sum(item.mantido for item in consolidaveis)),
                     "chave_idempotencia": chave,
                     "comprova_o_grupo": any(item.comprovacao is not None for item in consolidaveis),
                     "recusa_do_grupo": recusa_do_grupo,
@@ -17027,6 +17030,13 @@ NOMES_DAS_CONSEQUENCIAS = {
     "RETIRADA_DA_RESERVA": ("retirada da reserva", "retiradas da reserva"),
     "ELIMINADA": ("eliminada", "eliminadas"),
 }
+
+
+def _reavaliacoes_mantidas(quantas):
+    if not quantas:
+        return []
+    termo = "reavaliação encerrada" if quantas == 1 else "reavaliações encerradas"
+    return [f"{quantas} {termo} com o resultado mantido"]
 
 
 def _por_consequencia(contagem):

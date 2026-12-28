@@ -104,8 +104,8 @@ FORA_DO_ALCANCE_MOTIVO = "a Modalidade da inscrição está fora do alcance dest
 # conteúdo (D-1).
 Conclusao = namedtuple(
     "Conclusao",
-    ("avaliacao_id", "forma", "pontuacao", "sentido", "versao_id", "conteudo"),
-    defaults=(None, None),
+    ("avaliacao_id", "forma", "pontuacao", "sentido", "versao_id", "conteudo", "concluida_em"),
+    defaults=(None, None, None),
 )
 
 SEM_CONCLUSAO = "ainda não há avaliação concluída para esta inscrição"
@@ -1098,14 +1098,26 @@ def panorama_da_etapa(*, edital, etapa, etapas_vigentes=None, conteudo=None, exi
         # duas ou três por Edital —, e não uma por avaliação.
         linhas = list(
             avaliacoes_elegiveis(edital=edital, etapa_id=etapa["id"]).values_list(
-                "inscricao_id", "id", "forma", "pontuacao", "sentido", "versao_id"
+                "inscricao_id",
+                "id",
+                "forma",
+                "pontuacao",
+                "sentido",
+                "versao_id",
+                "concluida_em",
             )
         )
-        conteudos = conteudos_das_versoes({linha[-1] for linha in linhas})
-        for inscricao_id, avaliacao_id, forma, pontuacao, sentido, versao_id in linhas:
+        conteudos = conteudos_das_versoes({linha[-2] for linha in linhas})
+        for inscricao_id, avaliacao_id, forma, nota, sentido, versao_id, quando in linhas:
             elegiveis.setdefault(inscricao_id, []).append(
                 Conclusao(
-                    avaliacao_id, forma, pontuacao, sentido, versao_id, conteudos.get(versao_id)
+                    avaliacao_id,
+                    forma,
+                    nota,
+                    sentido,
+                    versao_id,
+                    conteudos.get(versao_id),
+                    quando,
                 )
             )
 

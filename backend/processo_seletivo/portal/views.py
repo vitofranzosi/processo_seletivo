@@ -2907,7 +2907,11 @@ def recurso(request, recurso_id):
     não de coluna (D-010). A titularidade é verificada pela **Inscrição** do recurso: é ela que
     responde "este registro é dele?".
     """
-    from processo_seletivo.recursos.application.selectors import resumo
+    from processo_seletivo.recursos.application.selectors import (
+        ETAPA_REAVALIADA,
+        mantido_em,
+        resumo,
+    )
     from processo_seletivo.recursos.models import Recurso
 
     peca = (
@@ -2929,6 +2933,8 @@ def recurso(request, recurso_id):
             # seleção de hoje, enquanto a peça guarda a regra sob a qual foi interposta (FR-024).
             "selecao": _selecao(selectors.selecao_publica(edital_id=peca.inscricao.edital_id)),
             "recurso": resumo(peca),
+            "mantido_em": mantido_em(peca),
+            "etapa_reavaliada": ETAPA_REAVALIADA,
         },
     )
 
