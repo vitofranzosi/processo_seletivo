@@ -42,8 +42,9 @@ FORA_DA_UNIDADE = "fora_da_unidade"
 
 APROVACAO_VENCIDA = "Aprovação vencida"
 
-#: O que fazer com o arquivo que não serve. A regra é a de todo PDF do GPS; o conselho dela, não:
-#: converter a foto ou reduzir o arquivo regravaria o requerimento, e a assinatura se perderia (240).
+#: O que fazer com o arquivo que não serve. A regra é a de todo PDF do GPS, e o conselho dela não
+#: serve aqui: converter a foto ou reduzir o arquivo regravaria o requerimento, e a assinatura se
+#: perderia (240).
 _PECA_O_ORIGINAL = (
     "Peça à pessoa o PDF original, com a assinatura eletrônica dentro: foto, impressão e arquivo "
     "convertido ou reduzido não a trazem."
