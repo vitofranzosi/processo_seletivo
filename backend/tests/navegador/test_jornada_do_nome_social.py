@@ -52,7 +52,7 @@ def test_lia_informa_e_quem_confere_ve_os_dois(tela, fx, largura):  # noqa: F811
     pagina.get_by_label("Nome social (opcional)").fill(LIA)
     expect(pagina.get_by_label("Nome do responsável legal")).to_be_hidden()
     pagina.get_by_text("O que muda com o nome social").click()
-    expect(pagina.get_by_text("Registro Acadêmico, na matrícula")).to_be_visible()
+    expect(pagina.get_by_text("Registro Acadêmico na matrícula")).to_be_visible()
     sem_rolagem_horizontal(pagina)
     tela.capturar(pagina, f"243-1-seus-dados-{largura}")
     pagina.get_by_role("button", name="Continuar").click()

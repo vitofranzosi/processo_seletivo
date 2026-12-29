@@ -23,7 +23,7 @@ O nome aparece em cerca de cem pontos do código e em cinco publicações. Por i
 
 ## O fluxo
 
-1. **Onde se informa.** Em "Seus dados", logo depois do nome civil, com o mesmo destaque. É facultativo, diz para quem é, e não pede prova nem motivo.
+1. **Onde se informa.** Em "Seus dados", logo depois do nome civil, com o mesmo destaque. É facultativo, cita o decreto que o garante, e não pede prova nem motivo.
 2. **Quando vale.** Na hora, para tudo o que o GPS mostrar dali em diante, inclusive nas inscrições já enviadas. Pode ser mudado ou retirado a qualquer momento.
 3. **O que as pessoas veem.** Só o nome social, em toda tela, lista, e-mail e documento. O civil aparece ao lado apenas a quem precisa dele para um ato (FR-14503).
 4. **O que já saiu.** Publicação feita não muda. As seguintes trazem o nome social.
@@ -78,7 +78,7 @@ Marta abre a identidade de Lia. O nome no documento é outro, e a página diz os
 ### Edge Cases
 
 - **EC-1 A pessoa tira o nome social.** Vale daí em diante, e o publicado com ele não muda.
-- **EC-2 Alguém escreve um apelido.** O GPS não julga. A tela diz para quem é.
+- **EC-2 Alguém escreve um apelido.** O GPS não julga, e a tela não adverte (D-007).
 - **EC-3 Duas pessoas ficam com o mesmo nome na lista.** O protocolo as distingue, como hoje.
 - **EC-4 A equipe procura pelo nome civil.** Quem vê os dois acha pelos dois. Quem só vê o social não acha, e a busca não diz por quê.
 - **EC-5 A pessoa retificou o registro civil.** Não é nome social: ela corrige o nome civil, e o GPS não guarda o anterior à vista.
@@ -150,6 +150,10 @@ O civil aparece em "Conferir identidade", que já pede motivo e deixa registro. 
 ### D-006 — O Apoio não fica sabendo
 
 Informar, mudar e retirar vão à trilha, e não à linha do tempo do Apoio: "informou o nome social", ali, revelaria o que a P-4 protege. Na recuperação de acesso (`240`), quem aprova compara um documento assinado com a conta, e é o único lugar em que o Apoio lê que há nome social: a página diz que o documento pode trazer outro nome e manda conferir pelo CPF, sem mostrar o civil.
+
+### D-007 — A dica do campo é só o decreto
+
+Decisão do usuário em 2026-12-29. A primeira redação listava as identidades a que o nome social se destina, e fazia a pessoa se enquadrar numa lista para usar um direito. O aviso de que não é apelido também foi dispensado. O que muda com o nome social fica num bloco recolhido.
 
 ## Operação e ajuda *(mandatory)*
 

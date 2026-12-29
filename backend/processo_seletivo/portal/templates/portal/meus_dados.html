@@ -31,24 +31,23 @@ coleta, como a `072` pede para nome e CPF.
     {% if erros.nome %}<span class="recusa" id="erro-nome">{{ erros.nome }}</span>{% endif %}
   </div>
   {% comment %}
-  **O nome social, com o mesmo destaque do civil** (243, FR-14500; Decreto 8.727/2016, art. 3º). A dica diz
-  para quem é, porque quem não tem costuma repetir o nome. Não pede prova, motivo nem identidade de gênero.
+  **O nome social, com o mesmo destaque do civil** (243, FR-14500; Decreto 8.727/2016, art. 3º). A
+  referência basta: listar para quem é faria a pessoa se enquadrar para usar um direito. Não pede prova, motivo
+  nem identidade de gênero, e quem repete o nome civil é avisado ao guardar.
   {% endcomment %}
   <div class="campo">
     <label for="nome_social">Nome social <span class="ajuda">(opcional)</span></label>
-    <span class="sub" id="dica-nome_social">Para pessoas travestis, transexuais, transgênero ou intersexuais: o nome pelo qual
-      você se identifica. Se não é o seu caso, deixe em branco.</span>
+    <span class="sub" id="dica-nome_social">Garantido pelo <a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2016/decreto/d8727.htm" target="_blank" rel="noopener">Decreto nº 8.727/2016</a>.</span>
     <input type="text" id="nome_social" name="nome_social" value="{{ dados.nome_social }}" autocomplete="off"
            data-guardado="{{ nome_social_guardado }}"
            {% if erros.nome_social and foco_no_nome_social %}autofocus{% endif %}
            {% if erros.nome_social %}aria-invalid="true" aria-describedby="dica-nome_social erro-nome_social"{% else %}aria-describedby="dica-nome_social"{% endif %}>
     {% if erros.nome_social %}<span class="recusa" id="erro-nome_social">{{ erros.nome_social }}</span>{% endif %}
     <details class="trecho-do-edital"><summary>O que muda com o nome social</summary>
-      <p class="instrucao">Tratamos você só por ele, nas telas, nos e-mails e nas listas que saírem daqui em diante. O que já
-        foi publicado não muda. O nome civil só aparece para você e para quem precisa conferir seu documento ou
-        fazer sua matrícula.</p>
-      <p class="instrucao">Você pode mudar ou retirar quando quiser. O registro do nome social no Ifes é pedido ao Registro
-        Acadêmico, na matrícula.</p>
+      <p class="instrucao">Usamos só este nome nas telas, nos e-mails e nas próximas listas. O que já foi publicado não
+        muda. O nome civil aparece só para você e para quem confere seus documentos ou faz sua matrícula.</p>
+      <p class="instrucao">Você pode mudar ou retirar quando quiser. Para usá-lo nos registros do Ifes, peça ao Registro
+        Acadêmico na matrícula.</p>
     </details>
   </div>
   <div class="campo curto">
