@@ -15,6 +15,46 @@
 # ---- dezembro de 2026 ----------------------------------------------------------------------------
 
 [[nota]]
+id = "apoio-ao-atendimento"
+data = 2026-12-29
+categoria = "novidade"
+relevancia = "transformadora"
+titulo = "Responda ao candidato sabendo o que aconteceu"
+resumo = """
+Quando alguém escreve dizendo que não conseguiu, você procura a pessoa e vê o que ela tentou, quais mensagens saíram e
+o que ainda pode fazer. A resposta já vem sugerida: você confere, copia e envia pelo e-mail de sempre.
+"""
+exemplo = """
+O Bernardo escreve que o código não chega. Você procura pelo e-mail dele, vê que o endereço foi recusado e que o prazo
+da convocação termina na sexta. O telefone está na mesma página, e você liga a tempo.
+"""
+destino = "interface:apoio"
+documentacao = "apoio-ao-atendimento"
+para_capacidade = "apoio:consultar"
+prs = [768]
+specs = ["235", "236"]
+
+[[nota]]
+id = "recuperar-o-acesso"
+data = 2026-12-29
+categoria = "novidade"
+relevancia = "relevante"
+titulo = "Devolva o acesso a quem perdeu o e-mail"
+resumo = """
+Quem enviou a inscrição e não abre mais o e-mail pode voltar à conta. Você confere quem é e registra o pedido, um
+Gestor aprova, e só a própria pessoa conclui, com o e-mail novo. Nenhuma inscrição, vaga ou prazo muda.
+"""
+exemplo = """
+A Ana saiu da empresa e perdeu o e-mail de lá. Ela mostra o documento com foto, você registra o e-mail novo e a gestora
+aprova. No mesmo dia, a Ana entra com o código e o CPF e responde à convocação.
+"""
+onde = "No Apoio ao atendimento, na página da pessoa: “Perdeu todos os e-mails? Recuperar o acesso”."
+documentacao = "recuperacao-de-acesso"
+para_capacidade = ["recuperacao:pedir", "recuperacao:aprovar"]
+prs = [769]
+specs = ["237"]
+
+[[nota]]
 id = "inscricoes-ao-vivo"
 data = 2026-12-28
 categoria = "novidade"
