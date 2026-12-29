@@ -1,0 +1,81 @@
+{% extends "interface/base.html" %}{% load estaticos %}
+{% block titulo %}Apoio ao atendimento{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/telas/apoio.css' %}">{% endblock %}
+{% block conteudo %}
+{% comment %}
+A procura (236): do que veio no e-mail até a pessoa. O termo vai por POST e fica na sessão, porque pode ser um
+CPF, e o endereço da página fica no histórico e no registro de acesso (FR-13811).
+{% endcomment %}
+<h1>Apoio ao atendimento</h1>
+<p class="sub">Quem escreveu pedindo ajuda, e o que o GPS registrou sobre a pessoa. Aqui só se consulta: nada muda na inscrição nem na conta.</p>
+
+{% if falha_no_envio %}<p class="aviso" role="status"><strong>Os códigos de acesso podem não estar saindo.</strong> Na última hora, {{ falha_no_envio.falharam }} de {{ falha_no_envio.total }} não foram aceitos pelo servidor de correio. Se for geral, mais gente vai escrever pelo mesmo motivo; avise a equipe de infraestrutura.</p>{% endif %}
+
+<form method="post" action="{% url 'interface:apoio' %}" class="procura-de-pessoa" role="search">{% csrf_token %}
+  <label for="termo">Procurar</label>
+  <div class="linha-da-procura">
+    <input type="search" id="termo" name="termo" value="{{ termo }}" maxlength="254" autocomplete="off" aria-describedby="ajuda-da-procura">
+    <button type="submit" class="botao">Procurar</button>
+  </div>
+  <p class="ajuda" id="ajuda-da-procura">Nome, e-mail, CPF inteiro, protocolo (inscrição, recurso ou renúncia) ou código de referência da página de erro.</p>
+</form>
+
+{% if achados %}
+{% if achados.curto %}<p class="vazio">Digite ao menos três letras.</p>
+{% elif achados.vazio %}
+<div class="vazio">
+  <p><strong>Nada encontrado para “{{ termo }}”.</strong></p>
+  <ul>
+    <li>Confira a grafia, ou procure por parte do nome.</li>
+    <li>A pessoa pode ter se inscrito com outro e-mail.</li>
+    <li>Quem só tem inscrição em outra unidade não aparece aqui.</li>
+    <li>Se ela diz que tentou entrar, o pedido pode não ter chegado ao GPS, ou ter mais de 30 dias.</li>
+  </ul>
+</div>
+{% else %}
+
+{% if achados.referencia %}<p class="aviso">“{{ termo }}” pode ser um código de referência. <a href="{% url 'interface:apoio-codigo' achados.referencia %}">Abrir o código {{ achados.referencia }}</a></p>{% endif %}
+
+{% if achados.pessoas %}
+<section aria-labelledby="titulo-pessoas">
+  <h2 id="titulo-pessoas">Candidatos</h2>
+  <ul class="achados-da-procura">
+    {% for achado in achados.pessoas %}
+    <li>
+      <a class="quem-se-achou" href="{% url 'interface:apoio-pessoa' achado.conta.pk %}">{{ achado.conta.nome|default:"Sem nome informado" }}</a>
+      <span class="dados-de-quem-se-achou">{% if achado.email %}{{ achado.email }}{% endif %}{% if achado.cpf %} · CPF {{ achado.cpf }}{% endif %}</span>
+      <span class="inscricoes-de-quem-se-achou">{% for situacao in achado.situacoes|slice:":3" %}{% if not forloop.first %}; {% endif %}{{ situacao }}{% empty %}Tem conta, e nenhuma inscrição{% endfor %}{% if achado.inscricoes|length > 3 %} e mais {{ achado.inscricoes|length|add:"-3" }}{% endif %}</span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% if achados.ha_mais %}<p class="nota">Mostrando 20. Havia mais: escreva mais do nome, ou procure pelo e-mail.</p>{% endif %}
+</section>
+{% endif %}
+
+{% if achados.enderecos %}
+<section aria-labelledby="titulo-enderecos">
+  <h2 id="titulo-enderecos">Endereços que pediram código e nunca entraram</h2>
+  <p class="nota">Não se sabe de quem são. O registro dura 30 dias.</p>
+  <ul class="achados-da-procura">
+    {% for achado in achados.enderecos %}
+    <li>
+      <a class="quem-se-achou" href="{% url 'interface:apoio-endereco' achado.chave %}">{{ achado.endereco }}</a>
+      <span class="dados-de-quem-se-achou">{{ achado.pedidos }} pedido{{ achado.pedidos|pluralize }} de código · último em {{ achado.ultimo_em|date:"d/m/Y" }} às {{ achado.ultimo_em|date:"H\hi" }}</span>
+      {% if achado.dominio_provavel %}<span class="inscricoes-de-quem-se-achou">Pode ser erro de digitação de <strong>@{{ achado.dominio_provavel }}</strong>.</span>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if achados.equipe %}
+<section aria-labelledby="titulo-equipe">
+  <h2 id="titulo-equipe">Equipe</h2>
+  <ul class="achados-da-procura">
+    {% for subject, nome in achados.equipe %}<li><a class="quem-se-achou" href="{% url 'interface:apoio-equipe' subject %}">{{ nome }}</a></li>{% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endif %}
+{% endif %}
+{% endblock %}

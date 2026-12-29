@@ -28,6 +28,8 @@ import logging
 from django.conf import settings
 from django.core.mail import EmailMultiAlternatives
 
+from processo_seletivo.apoio.application import envios
+from processo_seletivo.apoio.domain import nomes as dos_envios
 from processo_seletivo.identidade.models import VALIDADE_EM_MINUTOS, DesafioDeAcesso
 from processo_seletivo.shared import correio
 from processo_seletivo.unidades.application import identificacao
@@ -61,7 +63,7 @@ MODELO_POR_FINALIDADE = {
 }
 
 
-def entregar(*, para, mensagem):
+def entregar(*, para, mensagem, tipo="", pessoa="", pedido_id=None):
     """Põe a mensagem na fila do correio: texto puro, HTML e os cabeçalhos de mensagem automática.
 
     **Um destinatário só, sem cópia.** `EmailMultiAlternatives`, e não `send_mail`, porque só ela
@@ -76,7 +78,10 @@ def entregar(*, para, mensagem):
         headers=dict(correio.CABECALHOS),
     )
     email.attach_alternative(mensagem.html, "text/html")
-    email.send(fail_silently=False)
+    if not tipo:
+        # Não é mensagem a candidato: o código de quem foi convidado a acompanhar um Edital (233).
+        return email.send(fail_silently=False)
+    return envios.enviar(email, tipo=tipo, pessoa=pessoa, pedido_id=pedido_id)
 
 
 def enviar_a_toda_credencial(*, destinatarios, mensagem, entregar, registro, descricao, numero):
@@ -124,7 +129,7 @@ def compor_mudanca(*, endereco, acao, atendimento, identificacao_da_implantacao)
     )
 
 
-def enviar_codigo(*, para: str, codigo: str, finalidade: str = "") -> bool:
+def enviar_codigo(*, para: str, codigo: str, finalidade: str = "", pedido_id=None) -> bool:
     """Envia — e, se falhar, some em silêncio para quem está do outro lado.
 
     A falha não pode ser visível: uma mensagem de erro que só aparece para endereços existentes
@@ -144,6 +149,12 @@ def enviar_codigo(*, para: str, codigo: str, finalidade: str = "") -> bool:
                 identificacao_da_implantacao=identificacao.da_implantacao(),
                 finalidade=finalidade,
             ),
+            tipo=(
+                ""
+                if finalidade == DesafioDeAcesso.Finalidade.ACOMPANHAR
+                else dos_envios.CODIGO_DE_ACESSO
+            ),
+            pedido_id=pedido_id,
         )
     except Exception as erro:
         # Sem o endereço e sem o código: o registro técnico diz que falhou, e nada além disso. **Só
@@ -164,7 +175,9 @@ def enviar_codigo(*, para: str, codigo: str, finalidade: str = "") -> bool:
     return True
 
 
-def avisar_mudanca_de_credencial(*, para: str, endereco: str, acao: str, atendimento: str) -> None:
+def avisar_mudanca_de_credencial(
+    *, para: str, endereco: str, acao: str, atendimento: str, pessoa: str = ""
+) -> None:
     """Avisa a caixa principal de que outra passou a alcançar — ou deixou de alcançar — a conta.
 
     Sem senha, a lista de credenciais **é** a conta: quem consegue anexar um endereço a ela entra
@@ -185,6 +198,8 @@ def avisar_mudanca_de_credencial(*, para: str, endereco: str, acao: str, atendim
                 atendimento=atendimento,
                 identificacao_da_implantacao=identificacao.da_implantacao(),
             ),
+            tipo=dos_envios.MUDANCA_NO_ACESSO,
+            pessoa=pessoa,
         )
     except Exception:
         logger.exception("Falha ao avisar mudança de credencial.")

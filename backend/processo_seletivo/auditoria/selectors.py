@@ -124,6 +124,9 @@ ASSUNTOS_DA_UNIDADE = {
     # ato é do Administrador institucional, e é gravado no escopo da unidade do Edital, como o
     # registro de Unidades da 110 — é aqui que quem fiscaliza a unidade o procura.
     "assistente": ("HabilitacaoDoAssistente",),
+    # Quem consultou uma pessoa no Apoio ao atendimento (236, FR-13802): é o que se fiscaliza de um
+    # papel que só lê.
+    "apoio": ("CandidateIdentity", "EnderecoSemConta", "PessoaDaEquipe", "CodigoDeReferencia"),
 }
 
 

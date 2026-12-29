@@ -70,6 +70,8 @@ def enviar_recibo(renuncia, *, endereco_do_portal):
             endereco_do_portal=endereco_do_portal,
         ),
         renuncia_id=renuncia.pk,
+        inscricao_id=renuncia.inscricao_id,
+        pessoa=renuncia.identity_subject,
     )
 
 
@@ -84,6 +86,8 @@ def avisar_sem_efeito(decisao, *, endereco_do_portal):
             endereco_do_portal=endereco_do_portal,
         ),
         renuncia_id=decisao.renuncia_id,
+        inscricao_id=decisao.renuncia.inscricao_id,
+        pessoa=decisao.renuncia.identity_subject,
     )
 
 

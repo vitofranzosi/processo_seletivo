@@ -36,6 +36,7 @@ from processo_seletivo.inscricoes.domain.pessoais import (
     ler_data_de_nascimento,
 )
 from processo_seletivo.inscricoes.models import ENVIADAS, Inscricao
+from processo_seletivo.shared import requisicao
 
 LIMITE_DO_NOME = 255
 
@@ -125,9 +126,23 @@ def gravar_nucleo(
         campos["cpf_normalizado"] = digitos(cpf)
     if data_nascimento and data_editavel(identidade):
         campos["data_nascimento"] = ler_data_de_nascimento(data_nascimento, timezone.localdate())
-    CandidateIdentity.objects.filter(pk=identidade.pk).update(**campos)
+    mudaram = [campo for campo, valor in campos.items() if getattr(identidade, campo) != valor]
+    if not mudaram:
+        return identidade
+    with transaction.atomic():
+        CandidateIdentity.objects.filter(pk=identidade.pk).update(**campos)
+        # Quais campos, e nunca o valor antigo nem o novo (235, FR-13751).
+        registrar_ato(
+            identidade,
+            operacao="ALTERAR_CADASTRO",
+            detalhe={"campos": [NOME_DO_CAMPO[campo] for campo in mudaram]},
+        )
     identidade.refresh_from_db()
     return identidade
+
+
+#: O campo como a trilha o nomeia: `cpf_normalizado` é nome de coluna, e não do que a pessoa mudou.
+NOME_DO_CAMPO = {"nome": "nome", "cpf_normalizado": "cpf", "data_nascimento": "data_nascimento"}
 
 
 # ---------------------------------------------------------------------------
@@ -155,6 +170,18 @@ def adicionar(
     return credencial
 
 
+def reconciliar(identidade, *, email_canonico: str, email_como_informado: str) -> CandidateEmail:
+    """Liga à conta de antes o endereço que a pessoa acaba de provar, com o CPF conferido (235).
+
+    É o mesmo efeito de `adicionar`, por outra porta: quem reconcilia ainda não está dentro. O nome
+    próprio do evento é o que diz, depois, por onde o endereço entrou na conta.
+    """
+    with transaction.atomic():
+        credencial = associar_credencial(identidade, email_canonico, email_como_informado)
+        registrar_ato(identidade, operacao="RECONCILIAR_CONTA")
+    return credencial
+
+
 def pertence_a_outra(identidade, email_canonico: str) -> bool:
     dona = identidade_da_credencial(email_canonico)
     return dona is not None and dona.pk != identidade.pk
@@ -171,8 +198,12 @@ def tornar_principal(identidade, credencial_id) -> bool:
         nova = identidade.credenciais.select_for_update().filter(pk=credencial_id).first()
         if nova is None:
             return False
+        if nova.principal:
+            # Já era: nada muda, e a trilha não conta uma troca que não houve (235, FR-13751).
+            return True
         identidade.credenciais.filter(principal=True).update(principal=False)
         identidade.credenciais.filter(pk=nova.pk).update(principal=True)
+        registrar_ato(identidade, operacao="TROCAR_EMAIL_PRINCIPAL")
     return True
 
 
@@ -214,7 +245,9 @@ def remover(identidade, credencial_id, *, correlation_id: str = "") -> str:
     return REMOVIDA
 
 
-def registrar_ato(identidade, *, operacao: str, correlation_id: str = "") -> None:
+def registrar_ato(
+    identidade, *, operacao: str, correlation_id: str = "", detalhe: dict | None = None
+) -> None:
     """Associação e remoção de credencial entram na trilha existente (FR-089).
 
     **Sem `record_event`, e o motivo é honesto**: aquele auxiliar lê `status` e `revision` do
@@ -235,5 +268,6 @@ def registrar_ato(identidade, *, operacao: str, correlation_id: str = "") -> Non
         operation=operacao,
         aggregate_type=CandidateIdentity.__name__,
         aggregate_id=identidade.pk,
-        correlation_id=correlation_id,
+        correlation_id=correlation_id or requisicao.correlacao(),
+        detalhe=detalhe,
     )

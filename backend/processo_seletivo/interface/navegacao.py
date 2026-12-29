@@ -98,6 +98,11 @@ def pode_ver_formalizacao(ator):
     return ator.can("formalizacao:acessar")
 
 
+def pode_ver_apoio(ator):
+    # A consulta de quem responde ao candidato (236): permissão própria, que não abre ficha nem ato.
+    return ator.can("apoio:consultar")
+
+
 def _ha_tutorial_disponivel(ator):
     # Não depende do ator (`Q-GUIA-2`): todos veem todos os tutoriais. Nem do banco: o catálogo é um
     # arquivo da release, lido uma vez.
@@ -162,6 +167,8 @@ SECOES = (
     # O setor que formaliza (117): no grupo do trabalho, porque é onde ele trabalha. Pelo papel,
     # que o seletor de demonstração oferece como os demais do `PAPEIS`.
     Secao("Formalização", "interface:formalizacao", TRABALHO, pode_ver_formalizacao, "i-pacote"),
+    # O Apoio ao atendimento (236): no trabalho, porque é onde se responde a quem escreve.
+    Secao("Apoio ao atendimento", "interface:apoio", TRABALHO, pode_ver_apoio, "i-apoio"),
     Secao(
         "Autoridades da unidade",
         "interface:autoridades",

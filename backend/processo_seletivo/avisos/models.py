@@ -429,6 +429,8 @@ class ResultadoDaTentativa(_AppendOnly):
     resultado = models.CharField(max_length=24, choices=_escolhas(nomes.RESULTADOS))
     registrado_em = models.DateTimeField()
     detalhe_tecnico = models.TextField(blank=True, default="")
+    #: O `Message-ID` (235, FR-13734): por ele o setor de correio acha a mensagem.
+    identificador_da_mensagem = models.CharField(max_length=255, blank=True, default="")
 
     class Meta:
         constraints = [

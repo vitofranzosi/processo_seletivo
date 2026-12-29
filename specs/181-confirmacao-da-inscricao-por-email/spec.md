@@ -252,7 +252,7 @@ enviada, sem endereço, nome nem protocolo.
   pedido antes disso não chega ao servidor de correio, e a tela diz que é preciso esperar. Cada
   tentativa pode levar até o limite de tempo do correio, e sem o intervalo os cliques de quem espera um
   servidor fora do ar viram carga sobre o portal inteiro.
-- **FR-8364**: Só a titular de uma inscrição enviada PODE pedir nova tentativa. Pedido de outra pessoa,
+- **FR-8364** *(revista pela `236`, FR-13851: o Gestor também pode, no Apoio ao atendimento, depois de uma tentativa que falhou, e a mensagem vai ao e-mail da inscrição)*: Pelo portal, só a titular de uma inscrição enviada PODE pedir nova tentativa. Pedido de outra pessoa,
   sem sessão ou sobre rascunho DEVE ter a mesma resposta de inscrição inexistente, e nada sai (FR-085 e
   FR-086 da `010`).
 - **FR-8365**: A situação no topo do comprovante DEVE usar o mesmo rótulo da área do candidato e da

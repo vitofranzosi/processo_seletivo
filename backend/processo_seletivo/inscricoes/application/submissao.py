@@ -155,6 +155,7 @@ def reconhecer_versao(*, identidade, inscricao, versao, correlation_id=""):
             ],
         ):
             caminhos.append(documento.arquivo.name)
+            qual = {"tamanho": documento.tamanho, "resumo": documento.content_hash}
             documento.delete()
             record_event(
                 actor=ator_do_candidato(identidade, travada.edital),
@@ -164,6 +165,7 @@ def reconhecer_versao(*, identidade, inscricao, versao, correlation_id=""):
                 now=agora,
                 correlation_id=correlation_id,
                 reason=f"requisito {documento.requirement_id}",
+                detalhe=qual,
             )
         compare_and_swap(
             Inscricao.objects,
@@ -179,12 +181,16 @@ def reconhecer_versao(*, identidade, inscricao, versao, correlation_id=""):
 
 def pendencias_para_enviar(conteudo, inscricao) -> list[str]:
     """Os requisitos obrigatórios sem documento — o que impede enviar, nomeado (FR-056)."""
+    return [requisito.get("name", "") for requisito in _requisitos_pendentes(conteudo, inscricao)]
+
+
+def _requisitos_pendentes(conteudo, inscricao):
     enviados = {
         str(documento.requirement_id)
         for documento in DocumentoSubmetido.objects.filter(inscricao=inscricao)
     }
     return [
-        requisito.get("name", "")
+        requisito
         for requisito in requisitos_da_inscricao(conteudo, inscricao)
         if requisito.get("required", True) and str(requisito["id"]) not in enviados
     ]
@@ -269,12 +275,14 @@ def enviar_inscricao(
             raise DomainError("residence_required", residencia.FALTA_RESPONDER, 422)
         # 6 e 7 — só documentos aplicáveis, e todos os obrigatórios presentes.
         _conferir_documentos(conteudo, travada)
-        pendentes = pendencias_para_enviar(conteudo, travada)
+        pendentes = _requisitos_pendentes(conteudo, travada)
         if pendentes:
             raise DomainError(
                 "missing_required_documents",
-                "Falta enviar: " + ", ".join(pendentes) + ".",
+                "Falta enviar: " + ", ".join(item.get("name", "") for item in pendentes) + ".",
                 422,
+                # Para o registro da tentativa dizer quais faltavam (235, FR-13702).
+                achados=tuple(str(item["id"]) for item in pendentes),
             )
         # 8 — formato, tamanho e integridade do que está guardado.
         _conferir_arquivos(travada)

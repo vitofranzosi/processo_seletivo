@@ -18,6 +18,7 @@ from zoneinfo import ZoneInfo
 import pytest
 from django.conf import settings as django_settings
 from django.core import mail
+from django.core.mail.backends.base import BaseEmailBackend
 from django.urls import reverse
 from django.utils import timezone
 
@@ -43,7 +44,7 @@ PROIBIDOS_NA_CORRECAO = ("recebeu", "recebida", "novo prazo", "prorrogação", "
 HH_MM = re.compile(r"\b\d{2}:\d{2}\b")
 
 
-class CorreioQueGuardaEFalha:
+class CorreioQueGuardaEFalha(BaseEmailBackend):
     """Aceita a chamada, guarda o que recebeu, e devolve zero: a mensagem não saiu."""
 
     guardadas = []

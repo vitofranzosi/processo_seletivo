@@ -13,3 +13,7 @@ header.topo .marca{padding-left:.75rem;border-left:1px solid var(--borda);font-s
 main{max-width:var(--leitura);margin:0 auto;padding:2.5rem 1.5rem}
 h1{font-size:1.6rem;margin:0 0 .5rem;font-weight:600}
 p{margin:0 0 1rem}
+/* O código de referência (235): copiado e ditado, por isso grande, espaçado e selecionável. */
+.referencia{display:inline-block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:1.35rem;
+  letter-spacing:.08em;background:var(--branco);border:1px solid var(--borda);border-radius:4px;
+  padding:.3rem .75rem;user-select:all}

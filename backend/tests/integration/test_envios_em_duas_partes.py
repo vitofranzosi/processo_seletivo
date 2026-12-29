@@ -74,7 +74,7 @@ def test_uma_mensagem_ao_mesmo_destinatario_com_texto_e_html(caixa, enviar):
     assert html.startswith("<!doctype html>")
     assert mensagem.body.endswith("Esta mensagem é automática; não responda.\n")
     assert "{{" not in mensagem.body + html and "{%" not in mensagem.body + html
-    assert mensagem.extra_headers == {"Auto-Submitted": "auto-generated"}
+    _cabecalhos_da_mensagem_automatica(mensagem)
     assert "Auto-Submitted: auto-generated" in mensagem.message().as_string()
 
 
@@ -96,7 +96,14 @@ def test_a_convocacao_tambem_se_declara_automatica(caixa):
     assert envio.detalhe == ""
     (mensagem,) = caixa
     assert mensagem.to == ["pessoa@exemplo.test"]
-    assert mensagem.extra_headers == {"Auto-Submitted": "auto-generated"}
+    _cabecalhos_da_mensagem_automatica(mensagem)
+
+
+def _cabecalhos_da_mensagem_automatica(mensagem):
+    """A declaração de automática, o identificador que o registro guarda (235), e mais nada."""
+    cabecalhos = dict(mensagem.extra_headers)
+    assert cabecalhos.pop("Message-ID").startswith("<")
+    assert cabecalhos == {"Auto-Submitted": "auto-generated"}
 
 
 def test_sem_destinatario_nada_sai(caixa):

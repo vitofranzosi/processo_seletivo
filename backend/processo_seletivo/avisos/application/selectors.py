@@ -167,6 +167,20 @@ def despacho_parado(aviso, estados, *, agora):
     return agora >= limite and any(estado == nomes.PENDENTE for _, estado, _ in estados)
 
 
+_NAO_SAIU = (nomes.ESTADO_FALHA_DEFINITIVA, nomes.ESTADO_FALHA_TEMPORARIA)
+
+
+def _recusa(destinatario, estado):
+    """O motivo da última tentativa em palavras, só quando ela não saiu."""
+    from processo_seletivo.avisos.domain.detalhe import explicar
+
+    if estado not in _NAO_SAIU:
+        return ""
+    ultima = list(destinatario.tentativas.all())[-1]
+    resultado = getattr(ultima, "resultado", None)
+    return explicar(resultado.detalhe_tecnico) if resultado else ""
+
+
 def historico(aviso, *, agora):
     """O que a tela do aviso mostra (contracts/telas.md): texto, ato, contagens, linhas e alerta."""
     estados = estados_do_aviso(aviso, agora=agora)
@@ -181,6 +195,10 @@ def historico(aviso, *, agora):
                 "rotulo": nomes.ROTULO_DO_ESTADO[estado],
                 "motivo": nomes.MOTIVO_DA_INELEGIBILIDADE.get(destinatario.elegibilidade, ""),
                 "tentativas": len(tentativas),
+                # 236 (FR-13861): o endereço usado, quando foi a última, e por que não saiu.
+                "endereco": destinatario.endereco,
+                "ultima_em": tentativas[-1].iniciada_em if tentativas else None,
+                "recusa": _recusa(destinatario, estado),
             }
             for destinatario, estado, tentativas in estados
         ],

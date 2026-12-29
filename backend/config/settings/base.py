@@ -186,6 +186,10 @@ INSTALLED_APPS = [
     # A central de captação (232): a leitura agregada das inscrições em andamento e a página de
     # televisão. Ponta, como a de cima: lê os outros apps, nenhum a importa, e não tem modelo.
     "processo_seletivo.captacao",
+    # O apoio ao atendimento (235): o que aconteceu com uma pessoa no GPS — as tentativas que não se
+    # concluíram e as mensagens que saíram fora da fila dos avisos. **Só registro com prazo**, e
+    # nenhum domínio o lê para decidir nada (`tests/test_apoio_nao_decide.py`).
+    "processo_seletivo.apoio",
 ]
 
 # **Só o *acesso* à fonte da semente mora aqui**: quanto tempo esperar e quantas vezes tentar são
@@ -432,6 +436,23 @@ INTEGRACAO_IFES_ADS_INTERVALOS = tuple(
     if item.strip()
 )
 INTEGRACAO_IFES_ADS_PRAZO_HORAS = int(os.getenv("INTEGRACAO_IFES_ADS_PRAZO_HORAS", "168"))
+
+
+# Por quantos dias se guardam as tentativas não concluídas, os pedidos de código e os envios de
+# mensagem (235, FR-13740). Dois prazos: o de quem tem conta, e o do endereço que pediu código e
+# nunca o usou, que pode ser de um terceiro por erro de digitação. **Vazio vale a referência, e zero
+# ou negativo recusa a subida**: um descarte desligado por engano guardaria dado pessoal sem fim.
+def _dias_de_guarda(nome, referencia):
+    informado = os.getenv(nome, "").strip()
+    if not informado:
+        return referencia
+    if not informado.isdigit() or int(informado) == 0:
+        raise ImproperlyConfigured(f"{nome}: informe um número de dias maior que zero.")
+    return int(informado)
+
+
+APOIO_RETENCAO_DIAS = _dias_de_guarda("APOIO_RETENCAO_DIAS", 365)
+APOIO_RETENCAO_SEM_CONTA_DIAS = _dias_de_guarda("APOIO_RETENCAO_SEM_CONTA_DIAS", 30)
 # Quanto tempo uma execução continua iniciando tentativas, para caber no minuto do timer (D-009).
 INTEGRACAO_IFES_ADS_DURACAO_MAXIMA_SEGUNDOS = 45
 # A peça visual do kit de divulgação (111, `D-010`). **Desligada por padrão**, e é produção quem

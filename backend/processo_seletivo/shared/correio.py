@@ -21,9 +21,11 @@ que não é do GPS (FR-3886 da `121`). Nenhum recurso é carregado de fora.
 import json
 import re
 from dataclasses import dataclass
+from email.utils import make_msgid
 from pathlib import Path
 from urllib.parse import urlparse
 
+from django.conf import settings
 from django.template.loader import get_template
 from django.urls import Resolver404, resolve
 
@@ -56,6 +58,18 @@ ESTADOS = tuple(
 #: as respostas de férias e os avisos de ausência não voltam para uma caixa que ninguém lê.
 #: Era só dos avisos (066); toda mensagem do sistema é automática, e o rodapé de todas já o diz.
 CABECALHOS = {"Auto-Submitted": "auto-generated"}
+
+
+def novo_identificador():
+    """O `Message-ID` da mensagem, no domínio do remetente (235, FR-13731, FR-13734).
+
+    Escolhido aqui, e não pelo Django na hora do envio, para poder ser guardado: é por ele que o
+    setor de correio acha uma mensagem nos registros dele. E no domínio de quem envia, porque o
+    padrão leva o nome do servidor.
+    """
+    dominio = str(settings.DEFAULT_FROM_EMAIL or "").rpartition("@")[2].strip("<> ")
+    return make_msgid(domain=dominio or "gps.invalid")
+
 
 _CLASSE = re.compile(r'\sclass="([^"]*)"')
 
@@ -341,6 +355,7 @@ __all__ = [
     "estilizar",
     "html_do_aviso",
     "moldura",
+    "novo_identificador",
     "resumo_para_o_preheader",
     "rotulo_da_rota",
     "unidade_da_assinatura",

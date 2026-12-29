@@ -235,5 +235,11 @@ def retomar(*, vazia: CandidateIdentity, destino: CandidateIdentity) -> bool:
             primeira = destino.credenciais.order_by("created_at").first()
             if primeira is not None:
                 destino.credenciais.filter(pk=primeira.pk).update(principal=True)
+        # Na conta que fica, com o identificador da que sai (235, FR-13750): é o único rastro dela.
+        from processo_seletivo.identidade.application.credenciais import registrar_ato
+
+        registrar_ato(
+            destino, operacao="RETOMAR_CONTA", detalhe={"conta_descartada": str(travada.pk)}
+        )
         travada.delete()
     return True
