@@ -1242,3 +1242,12 @@ Descrita sobre a `main` em `f10d48f3`, que traz os PRs #768 e #769, e com o text
 - **Duas notas das Novidades**, uma do #768 e outra do #769, só para quem tem a capacidade.
 - **Pendente:** a validação institucional das provas, dos representantes, da guarda do requerimento, da regra do prazo e dos prazos do registro; e a medida, com duas pessoas da equipe, do tempo de pedir e aprovar. Os números da Maturidade não foram recontados.
 - Rótulos e frases foram conferidos no código. As telas não foram abertas nesta atualização.
+
+# Atualização de 29/12/2026 da Visão do Sistema: o rastro de todo e-mail (239)
+
+Descrita sobre o PR #772. A única migration dá nome a três tipos de mensagem.
+
+- **Trecho novo, `#rastro-de-todo-email`**, na seção do Apoio ao atendimento: o que se registra, a falta de conexão e onde está a matriz completa.
+- **Também mudaram**, na mesma seção, o que se lê ao abrir uma mensagem e a página de alguém da equipe.
+- **Uma nota das Novidades**, só para quem tem o Apoio.
+- Rótulos conferidos no código e nas telas, com dados fictícios.
