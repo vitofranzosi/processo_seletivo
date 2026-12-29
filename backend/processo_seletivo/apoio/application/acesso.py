@@ -12,6 +12,7 @@ from django.db.models import Q, Value
 from django.db.models.functions import Coalesce, NullIf
 
 from processo_seletivo.apoio.application.mensagens import codigo_de_outra_unidade
+from processo_seletivo.apoio.domain import nomes
 from processo_seletivo.apoio.models import EnvioDeMensagem
 from processo_seletivo.avisos.domain import nomes as dos_avisos
 from processo_seletivo.avisos.domain.detalhe import recusou_o_destinatario
@@ -135,6 +136,7 @@ def _noticias(enderecos, inscricoes):
 
     anotar(
         EnvioDeMensagem.objects.filter(endereco__in=enderecos)
+        .exclude(tipo__in=nomes.FORA_DO_CANDIDATO)
         .filter(Q(inscricao__isnull=True) | Q(inscricao__in=inscricoes))
         .exclude(codigo_de_outra_unidade(inscricoes))
         .order_by("-iniciado_em")

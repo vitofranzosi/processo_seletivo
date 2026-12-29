@@ -200,6 +200,8 @@ OPERACAO_ENVIO_DA_PENDENCIA = "AVISO_PENDENCIA_ENVIO"
 ATO_AVISAR_PENDENCIAS = "aviso:pendencias"
 # 213: cada lembrete que o despacho gera sozinho (FR-11709).
 OPERACAO_LEMBRETE = "AVISO_LEMBRETE"
+# O servidor de correio não abriu a conexão, e o aviso ficou esperando (239, FR-14111).
+OPERACAO_SEM_CONEXAO = "AVISO_SEM_CONEXAO"
 #: Quem assina, na trilha, o que o despacho registra: ele roda num timer, e não há pessoa.
 SUJEITO_DO_DESPACHO = "sistema:despacho-de-avisos"
 ATO_INTERROMPER = "aviso:interromper"

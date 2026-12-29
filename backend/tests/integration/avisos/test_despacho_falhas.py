@@ -14,6 +14,7 @@ from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.utils import timezone
 
+from processo_seletivo.auditoria.models import RegistroAuditoria
 from processo_seletivo.avisos.application import selectors
 from processo_seletivo.avisos.application.despacho import ConexaoNaoAbriu, despachar
 from processo_seletivo.avisos.domain import nomes
@@ -67,6 +68,53 @@ def test_conexao_que_nao_abre_nao_registra_tentativa(avisado, settings):
 
     assert TentativaDeEnvio.objects.count() == 0
     assert mail.outbox == []
+
+
+def _quedas(aviso):
+    return RegistroAuditoria.objects.filter(
+        operation=nomes.OPERACAO_SEM_CONEXAO, aggregate_id=aviso.pk
+    ).order_by("occurred_at")
+
+
+def _cai(settings):
+    correio.usar(settings, abertura=ConnectionRefusedError("maria@exemplo.test"))
+    with pytest.raises(ConexaoNaoAbriu):
+        despachar()
+
+
+def test_a_falta_de_conexao_fica_na_trilha_uma_vez_por_queda(avisado, settings, relogio):
+    """239, FR-14111 e SC-7502: o despacho roda a cada minuto, e uma queda é uma linha."""
+    aviso = avisado["aviso"]
+    for minuto in range(4):
+        relogio(minutes=minuto)
+        _cai(settings)
+    (queda,) = _quedas(aviso)
+    assert queda.detalhe == {"erro": "ConnectionRefusedError"}
+    assert "maria@" not in queda.reason
+    assert TentativaDeEnvio.objects.count() == 0
+    assert selectors.historico(aviso, agora=timezone.now())["sem_conexao_desde"]
+
+    # Voltou: sai com a primeira tentativa inteira, e o registro da queda continua.
+    correio.usar(settings)
+    relogio(minutes=5)
+    despachar(limite=1)
+    assert TentativaDeEnvio.objects.get().numero == 1
+    assert _quedas(aviso).count() == 1
+
+    # Caiu de novo, depois de algo ter saído: é outra queda (EC-4).
+    relogio(minutes=6)
+    _cai(settings)
+    relogio(minutes=7)
+    _cai(settings)
+    assert _quedas(aviso).count() == 2
+
+
+def test_se_a_trilha_falha_a_queda_continua_sendo_dita(avisado, settings, monkeypatch):
+    def quebrada(*_a, **_k):
+        raise RuntimeError
+
+    monkeypatch.setattr("processo_seletivo.auditoria.application.record_event", quebrada)
+    _cai(settings)
 
 
 def test_no_correio_de_homologacao_o_real_que_nao_abre_tambem_nao_registra_tentativa(

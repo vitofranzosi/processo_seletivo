@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 
 from django.contrib.auth import get_user_model
 
+from processo_seletivo.apoio.application import mensagens
 from processo_seletivo.comissoes.application import selectors as comissoes
 from processo_seletivo.publicacoes.models import VersaoConsolidada
 from processo_seletivo.seguranca.application import acessos, suspensao
@@ -45,6 +46,7 @@ class PessoaDaEquipe:
     ha_nao_publicado: bool = False
     #: Editais cuja leitura falhou agora: sem eles, "nada" seria falso (FR-6874 da `160`).
     nao_lidos: list = field(default_factory=list)
+    mensagens: list = field(default_factory=list)
 
 
 def ler(ator, subject):
@@ -85,6 +87,7 @@ def ler(ator, subject):
             if filtro.edital(edital.id)
         ],
         ha_nao_publicado=filtro.escondeu,
+        mensagens=mensagens.da_equipe(ator, subject),
     )
 
 

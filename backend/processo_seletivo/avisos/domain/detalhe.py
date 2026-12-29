@@ -15,6 +15,8 @@ def explicar(detalhe_tecnico):
         return ""
     if "não se abriu" in detalhe_tecnico:
         return "O servidor de correio não respondeu."
+    if "não se compôs" in detalhe_tecnico:
+        return "O GPS não conseguiu montar a mensagem."
     codigo = next(
         (parte for parte in detalhe_tecnico.replace(":", " ").split() if parte.isdigit()), ""
     )

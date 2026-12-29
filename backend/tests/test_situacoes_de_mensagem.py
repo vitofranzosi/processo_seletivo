@@ -52,6 +52,7 @@ inscrições de um Edital, a quem não é candidato nem tem conta no GPS.
 credencial da conta. A conclusão dela é o aviso de mudança de credencial, que já existia.
 """
 
+import ast
 import io
 import tokenize
 from pathlib import Path
@@ -169,6 +170,105 @@ def test_todo_remetente_diz_a_quem_se_responde():
         if "responder_a" not in _nomes_do_codigo(RAIZ / modulo)
     }
     assert sem_a_regra == set()
+
+
+# --- Todo envio deixa rastro (239) ----------------------------------------------------------------
+# Compor uma mensagem não basta para enviá-la: quem a entrega ao servidor é um destes três, e cada
+# um grava antes de entregar e depois da resposta. A lista de cima diz **o que** o GPS manda; esta,
+# que nada sai sem registro. O aviso de CPF coincidente (182) e o convite (233) estavam na primeira
+# e saíam sem deixar nada.
+
+ENTREGAM = {
+    "apoio/application/envios.py": "EnvioDeMensagem",
+    "avisos/application/despacho.py": "TentativaDeEnvio",
+    "diagnostico/application/mensagem_de_teste.py": "MensagemDeTeste",
+}
+#: Falam com o servidor e não mandam mensagem do GPS: a sonda abre e fecha, e o de homologação é o
+#: próprio mecanismo de envio, que recebe a mensagem de um dos três.
+SO_CONECTAM = {"diagnostico/sondas/correio.py", "shared/correio_de_homologacao.py"}
+#: Os atalhos do Django: compõem e entregam numa chamada, e não passam por registro nenhum.
+ATALHOS = {"send_mail", "send_mass_mail", "mail_admins", "mail_managers", "AdminEmailHandler"}
+#: O que entrega ou abre a conexão, como método ou função.
+ENTREGA = {
+    "send",
+    "send_messages",
+    "sendmail",
+    "send_message",
+    "get_connection",
+    "SMTP",
+    "SMTP_SSL",
+}
+
+
+def _entregas(arvore):
+    """As chamadas que entregam mensagem ou abrem conexão com o servidor de correio."""
+    achadas = set()
+    for no in ast.walk(arvore):
+        if isinstance(no, ast.Call):
+            nome = getattr(no.func, "attr", getattr(no.func, "id", ""))
+            if nome in ENTREGA:
+                achadas.add(nome)
+    return achadas
+
+
+def _os_modulos():
+    for arquivo in RAIZ.rglob("*.py"):
+        if "migrations" not in arquivo.parts:
+            yield str(arquivo.relative_to(RAIZ)), arquivo
+
+
+def test_nenhuma_mensagem_vai_ao_servidor_sem_registro():
+    """O envio novo que falhar aqui passa por `apoio.application.envios.enviar`, com um tipo seu."""
+    fora = {
+        modulo: sorted(achadas)
+        for modulo, arquivo in _os_modulos()
+        if modulo not in ENTREGAM.keys() | SO_CONECTAM
+        and (achadas := _entregas(ast.parse(arquivo.read_text(encoding="utf-8"))))
+    }
+    assert fora == {}, "mensagem entregue ao servidor sem deixar registro (239, FR-14130)"
+
+
+def test_ninguem_usa_os_atalhos_do_django():
+    culpados = {
+        modulo: sorted(usados)
+        for modulo, arquivo in _os_modulos()
+        if (usados := _nomes_do_codigo(arquivo) & ATALHOS)
+    }
+    assert culpados == {}
+    ajustes = RAIZ.parent / "config" / "settings"
+    for arquivo in ajustes.rglob("*.py"):
+        assert not _nomes_do_codigo(arquivo) & (ATALHOS | {"ADMINS", "MANAGERS"}), arquivo.name
+
+
+@pytest.mark.parametrize("modulo, registro", ENTREGAM.items())
+def test_quem_entrega_grava_o_registro(modulo, registro):
+    assert registro in _nomes_do_codigo(RAIZ / modulo)
+
+
+@pytest.mark.parametrize(
+    "codigo",
+    [
+        "mensagem.send(fail_silently=False)",
+        "conexao.send_messages([mensagem])",
+        "get_connection().open()",
+        "smtplib.SMTP('servidor')",
+    ],
+)
+def test_a_guarda_ve_o_envio_direto(codigo):
+    assert _entregas(ast.parse(codigo))
+
+
+@pytest.mark.skipif(not SPEC_DA_010.exists(), reason="a árvore de specs não está neste checkout")
+def test_toda_mensagem_esta_na_matriz():
+    """A matriz é o que o usuário lê: tipo novo no código que não esteja nela falha (FR-14131)."""
+    from processo_seletivo.apoio.domain import nomes as dos_envios
+    from processo_seletivo.avisos.domain import nomes as dos_avisos
+
+    matriz = (
+        SPEC_DA_010.parents[1] / "239-rastro-de-todo-email" / "contracts" / "matriz.md"
+    ).read_text(encoding="utf-8")
+    faltam = {t for t in (*dos_envios.MENSAGENS, *dos_avisos.ORIGENS) if f"| `{t}` |" not in matriz}
+    assert faltam == set()
 
 
 def test_a_varredura_le_o_codigo_e_nao_a_prosa(tmp_path):

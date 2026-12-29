@@ -1,21 +1,25 @@
-"""Toda mensagem ao candidato fora da fila dos avisos deixa registro (235, US4).
+"""Toda mensagem fora da fila dos avisos deixa registro (235, US4; 239, FR-14100).
 
-Sete mensagens e três desfechos do correio: aceita, recusada em definitivo e fora do ar (SC-7103).
+Onze mensagens e três desfechos do correio: aceita, recusada em definitivo e fora do ar (SC-7103).
 """
 
 import re
 from contextlib import suppress
 from types import SimpleNamespace
+from uuid import uuid4
 
 import pytest
 from django.core import mail
 from django.core.mail import EmailMultiAlternatives
 from django.urls import reverse
+from django.utils import timezone
 
 from processo_seletivo.apoio.application import envios as servico
 from processo_seletivo.apoio.domain import nomes
 from processo_seletivo.apoio.models import EnvioDeMensagem
 from processo_seletivo.avisos.domain import nomes as dos_avisos
+from processo_seletivo.captacao import mensagem as do_convite
+from processo_seletivo.coincidencias.application import notificacoes
 from processo_seletivo.convocacao.application import comunicar
 from processo_seletivo.identidade.application import mensagem as do_acesso
 from processo_seletivo.identidade.models import DesafioDeAcesso
@@ -52,7 +56,37 @@ def _convocacao(monkeypatch):
     )
 
 
+def _a_equipe(monkeypatch):
+    monkeypatch.setattr(notificacoes, "_uma_inscricao", lambda _caso: None)
+    monkeypatch.setattr(notificacoes, "_quem_e", lambda _email: "presidente.real")
+    monkeypatch.setattr(notificacoes, "destinatarios", lambda **_k: (DESTINO,))
+    caso = SimpleNamespace(edital=SimpleNamespace(pk=uuid4(), number="1", year=2026))
+    with suppress(Exception):
+        notificacoes._entregar(para=DESTINO, caso=caso)
+
+
+def _convite(monkeypatch):
+    monkeypatch.setattr(
+        do_convite,
+        "compor",
+        lambda *_a: SimpleNamespace(assunto="assunto", texto="corpo", html="<p>x</p>"),
+    )
+
+    class Convite:
+        pk = None
+        edital_id = uuid4()
+        email_canonico = DESTINO
+        objects = SimpleNamespace(filter=lambda **_k: SimpleNamespace(update=lambda **_u: 1))
+
+    do_convite.enviar(Convite(), None)
+
+
 MENSAGENS = {
+    nomes.CPF_COINCIDENTE_A_EQUIPE: _a_equipe,
+    nomes.CONVITE_PARA_ACOMPANHAR: _convite,
+    nomes.CODIGO_PARA_ACOMPANHAR: lambda _m: do_acesso.enviar_codigo(
+        para=DESTINO, codigo="123456", finalidade=DesafioDeAcesso.Finalidade.ACOMPANHAR
+    ),
     nomes.CODIGO_DE_ACESSO: lambda _m: do_acesso.enviar_codigo(para=DESTINO, codigo="123456"),
     nomes.MUDANCA_NO_ACESSO: lambda _m: do_acesso.avisar_mudanca_de_credencial(
         para=DESTINO, endereco="x@y.test", acao="adicionado", atendimento="", pessoa=MARIA.subject
@@ -76,7 +110,16 @@ MENSAGENS = {
 }
 
 
-def test_sao_as_oito_mensagens_do_vocabulario():
+#: De quem é cada uma, quando não é da candidata.
+SEM_PESSOA = {
+    nomes.CODIGO_DE_ACESSO,
+    nomes.CODIGO_PARA_ACOMPANHAR,
+    nomes.CONVITE_PARA_ACOMPANHAR,
+}
+DE_OUTRA_PESSOA = {nomes.CPF_COINCIDENTE_A_EQUIPE: "presidente.real"}
+
+
+def test_sao_as_mensagens_do_vocabulario():
     assert set(MENSAGENS) == set(nomes.MENSAGENS)
 
 
@@ -97,7 +140,8 @@ def test_aceita_recusada_e_fora_do_ar(tipo, correio_falso, settings, envios, mon
     assert "não se abriu" in fora.detalhe_tecnico
     for registro in (aceita, recusada, fora):
         assert registro.endereco == DESTINO.lower()
-        assert registro.pessoa == ("" if tipo == nomes.CODIGO_DE_ACESSO else MARIA.subject)
+        dela = DE_OUTRA_PESSOA.get(tipo, MARIA.subject)
+        assert registro.pessoa == ("" if tipo in SEM_PESSOA else dela)
         assert DESTINO.lower() not in registro.detalhe_tecnico.lower()
         assert re.fullmatch(r"<.+@exemplo\.test>", registro.identificador)
     # O identificador guardado é o que saiu na mensagem: é por ele que o correio a acha.
@@ -142,12 +186,49 @@ def test_o_codigo_pelo_portal_liga_o_envio_ao_pedido(client, envios):
     assert registro.correlacao
 
 
-def test_o_codigo_de_quem_acompanha_nao_e_mensagem_a_candidato(envios):
-    do_acesso.enviar_codigo(
-        para=DESTINO, codigo="123456", finalidade=DesafioDeAcesso.Finalidade.ACOMPANHAR
+def test_o_que_nao_vai_a_candidato_nao_aparece_a_quem_atende_um(envios, db):
+    """O mesmo e-mail é de candidato e de convidado: a página dele não conta o convite (239)."""
+    from processo_seletivo.apoio.application import acesso, mensagens
+    from processo_seletivo.identidade.models import CandidateEmail, CandidateIdentity
+
+    conta = CandidateIdentity.objects.create(
+        subject=MARIA.subject, nome=MARIA.nome, created_at=timezone.now()
     )
-    assert len(mail.outbox) == 1
-    assert envios() == []
+    credencial = CandidateEmail.objects.create(
+        identidade=conta,
+        email_canonico=DESTINO.lower(),
+        email_como_informado=DESTINO,
+        principal=True,
+        verified_at=timezone.now(),
+        created_at=timezone.now(),
+    )
+    for tipo in nomes.FORA_DO_CANDIDATO:
+        EnvioDeMensagem.objects.create(
+            tipo=tipo,
+            endereco=DESTINO.lower(),
+            iniciado_em=timezone.now(),
+            resultado=dos_avisos.FALHA_DEFINITIVA,
+            detalhe_tecnico="SMTPRecipientsRefused 550: recusa definitiva",
+        )
+    assert mensagens.da_pessoa(conta, [DESTINO.lower()], []) == []
+    assert mensagens.do_endereco(DESTINO.lower()) == []
+    assert acesso.ler([credencial], []).veredito == acesso.SEM_NOTICIA
+
+
+def test_reenviar_o_convite_guarda_os_dois_envios(correio_falso, envios, monkeypatch):  # noqa: F811
+    correio_falso()
+    _convite(monkeypatch)
+    correio_falso(aceita_o_destinatario=False)
+    _convite(monkeypatch)
+    primeiro, segundo = envios(tipo=nomes.CONVITE_PARA_ACOMPANHAR)
+    assert primeiro.resultado == dos_avisos.ACEITA
+    assert segundo.resultado == dos_avisos.FALHA_DEFINITIVA
+
+
+def test_o_que_cada_mensagem_leva_esta_escrito():
+    """O texto não se guarda: a frase é tudo o que a tela tem a dizer (239, FR-14121)."""
+    assert set(nomes.O_QUE_LEVA) == set(nomes.MENSAGENS)
+    assert set(nomes.FORA_DO_CANDIDATO) <= set(nomes.MENSAGENS)
 
 
 def test_o_registro_nao_guarda_assunto_corpo_nem_codigo(envios):
