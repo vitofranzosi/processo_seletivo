@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-28
 
-**Status**: aprovada pelo usuário em 28/12/2026 ("Aprovo o conjunto, e o Apoio pode registrar o pedido"), com plano, tarefas e análise
+**Status**: aprovada pelo usuário em 28/12/2026 ("Aprovo o conjunto, e o Apoio pode registrar o pedido"), com plano, tarefas e análise, e implementada no mesmo dia. Pendentes: a medida humana da SC-7306 e a validação institucional
 
 **Input**: o [estudo](../../doc/estudo-recuperacao-de-acesso-2026-12-28.md), as decisões do usuário e a redução de escopo, todos de 28/12/2026: "Priorize o autosserviço e a prevenção. A recuperação institucional deve ser o último recurso, para quem realmente precisa
 recuperar uma participação existente."

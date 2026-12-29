@@ -338,6 +338,12 @@ linha, e a frase dele, em `apoio/domain/frases.py` (operação da trilha fora de
 equipe monta o ator da pessoa e chama `atividades.ler`, e não abre sessão em nome dela; o termo da busca fica na sessão, e nunca no endereço; e a folha é
 `interface/telas/apoio.css`, porque o nginx só serve as pastas de estáticos que o §14 do manual nomeia, e os templates, `interface/apoio/`, onde os guardiões os leem.
 
+**O e-mail que saiu da conta não a abre mais, e a recuperação de acesso (237) é a única porta sem ele.** A regra mora em
+`identidade/application/associacao.py`: o endereço gravado numa inscrição só alcança conta **sem** e-mail provado, ou com recuperação aprovada. Cinco armadilhas: **quem envia ao candidato pergunta a `endereco_da_inscricao`**, e nunca lê
+`inscricao.email`, que é o da época (`tests/unit/inscricoes/test_quem_le_o_email.py` reprova o leitor novo); o destino de um aviso na fila se relê a cada tentativa, e o que se mostra é `para_onde_foi`, e não `endereco`; **a sessão do portal guarda
+o instante da prova do e-mail**, e `abrir_sessao` e `adicionar` o exigem — com o de agora, um convite deixado aberto noutro computador entraria depois do corte; todo ato que muda credencial trava a conta **antes** delas; e, nos testes,
+`identificar` volta a acrescentar o e-mail da fixture à conta que já o perdeu.
+
 **O vencimento não prova que a pessoa deixou de atender (211).** O lote do não atendimento só alcança
 quem devia algo **pelo GPS** nesta chamada e nada enviou; o registro um a um é recusado a quem respondeu,
 sem marca que dispense, e o aceite, a quem não enviou o Requerimento que o Edital exige. Três armadilhas da

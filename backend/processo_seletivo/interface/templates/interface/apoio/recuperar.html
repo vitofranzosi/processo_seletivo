@@ -13,6 +13,7 @@ e **não calcula nem sugere prazo** (FR-13928): essa decisão é de outra autori
 
 {% if recusa %}<p class="erro" role="alert" tabindex="-1" autofocus id="recusa"><strong>Não foi possível concluir:</strong> {{ recusa.detail }}</p>{% endif %}
 
+{% if not aberta %}{% include "interface/apoio/_recuperacoes_anteriores.html" %}{% endif %}
 {% if aberta %}{% with registro=aberta.registro %}
 <section aria-labelledby="titulo-do-pedido" class="consequencias">
   <h2 id="titulo-do-pedido">{% if aberta.situacao == "APROVADA" %}Aprovado: falta a pessoa entrar{% else %}Pedido à espera de aprovação{% endif %}</h2>
@@ -118,24 +119,6 @@ e **não calcula nem sugere prazo** (FR-13928): essa decisão é de outra autori
 <p class="vazio">Nenhum pedido em aberto. Quem registra é uma pessoa com o papel de Apoio ao atendimento ou de Gestor.</p>
 {% endif %}
 
-{% if terminadas %}
-<section aria-labelledby="titulo-das-anteriores">
-  <h2 id="titulo-das-anteriores">Pedidos anteriores</h2>
-  {% for item in terminadas %}{% with registro=item.registro %}
-  <article class="inscricao-no-apoio">
-    <h3>{{ item.situacao.label }}</h3>
-    <dl class="dados-do-ato">
-      <dt>A pessoa pediu</dt><dd>{{ registro.recebido_em|date:"d/m/Y \à\s H\hi" }}</dd>
-      <dt>Registrado</dt><dd>{{ registro.pedido_em|date:"d/m/Y \à\s H\hi" }}, por {% nome_de_pessoa registro.pedido_por %}</dd>
-      {% if registro.aprovado_em %}<dt>Aprovado</dt><dd>{{ registro.aprovado_em|date:"d/m/Y \à\s H\hi" }}, por {% nome_de_pessoa registro.aprovado_por %}</dd>{% endif %}
-      {% if registro.efetivado_em %}<dt>A pessoa entrou</dt><dd>{{ registro.efetivado_em|date:"d/m/Y \à\s H\hi" }}</dd>{% endif %}
-      {% if registro.encerrado_em %}<dt>Encerrado</dt><dd>{{ registro.encerrado_em|date:"d/m/Y \à\s H\hi" }}, por {% nome_de_pessoa registro.encerrado_por %}. {{ registro.motivo_do_encerramento }}</dd>{% endif %}
-      <dt>Prova</dt><dd>{{ registro.get_prova_display }}</dd>
-      <dt>Motivo</dt><dd>{{ registro.motivo|linebreaksbr }}</dd>
-    </dl>
-  </article>
-  {% endwith %}{% endfor %}
-</section>
-{% endif %}
+{% if aberta %}{% include "interface/apoio/_recuperacoes_anteriores.html" %}{% endif %}
 <p class="nota">Cada passo vai à trilha, com o nome de quem o deu. Os e-mails da conta são avisados quando o pedido é registrado e quando a pessoa entra.</p>
 {% endblock %}

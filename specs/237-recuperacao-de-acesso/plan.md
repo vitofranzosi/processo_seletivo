@@ -15,7 +15,7 @@ Três partes, nesta ordem, cada uma com valor próprio:
 ## Technical Context
 
 **Language/Version**: Python 3.13, Django 5.2, sobre PostgreSQL. **Dependências novas**: nenhuma.
-**Storage**: uma tabela e duas colunas, em duas migrations de acréscimo.
+**Storage**: uma tabela e duas colunas. Três migrations de acréscimo; a de `apoio` só nomeia um tipo de mensagem.
 **Testing**: pytest contra PostgreSQL; Playwright para a jornada.
 **Performance**: uma leitura curta a mais no comprovante, na convocação, no cancelamento e na renúncia, que decidem pela sessão antes de ler a inscrição. O despacho ganha uma consulta por mensagem, limitada pelo teto por minuto.
 **Constraints**: a política de conteúdo recusa estilo e script no template; toda classe citada precisa de regra na folha.
@@ -58,7 +58,7 @@ Refeita depois do desenho: sem violação.
 | Um remetente novo lê `inscricao.email` | O guardião da D-004 |
 | Sessão encerrada virar página não encontrada | Tratada em `portal/identidade.py`, com teste (D-003) |
 | O PR #768 mudar na homologação | A lista do fim do [research.md](research.md), reconferida na primeira tarefa |
-| Outra branch criar `identidade/0010` ou `avisos/0013` | Renumerar antes do PR |
+| Outra branch criar `identidade/0010`, `avisos/0013` ou `apoio/0002` | Renumerar antes do PR |
 
 ## Complexity Tracking
 

@@ -1,0 +1,23 @@
+{% load interface_extras %}{% comment %}
+Os pedidos que terminaram (237). Sem nenhum em aberto, vêm antes do formulário: quem volta à página quer saber o
+que aconteceu com o último, e não começar outro.
+{% endcomment %}
+{% if terminadas %}
+<section aria-labelledby="titulo-das-anteriores">
+  <h2 id="titulo-das-anteriores">Pedidos anteriores</h2>
+  {% for item in terminadas %}{% with registro=item.registro %}
+  <article class="inscricao-no-apoio">
+    <h3>{{ item.situacao.label }}</h3>
+    <dl class="dados-do-ato">
+      <dt>A pessoa pediu</dt><dd>{{ registro.recebido_em|date:"d/m/Y \à\s H\hi" }}</dd>
+      <dt>Registrado</dt><dd>{{ registro.pedido_em|date:"d/m/Y \à\s H\hi" }}, por {% nome_de_pessoa registro.pedido_por %}</dd>
+      {% if registro.aprovado_em %}<dt>Aprovado</dt><dd>{{ registro.aprovado_em|date:"d/m/Y \à\s H\hi" }}, por {% nome_de_pessoa registro.aprovado_por %}</dd>{% endif %}
+      {% if registro.efetivado_em %}<dt>A pessoa entrou</dt><dd>{{ registro.efetivado_em|date:"d/m/Y \à\s H\hi" }}</dd>{% endif %}
+      {% if registro.encerrado_em %}<dt>Encerrado</dt><dd>{{ registro.encerrado_em|date:"d/m/Y \à\s H\hi" }}, por {% nome_de_pessoa registro.encerrado_por %}. {{ registro.motivo_do_encerramento }}</dd>{% endif %}
+      <dt>Prova</dt><dd>{{ registro.get_prova_display }}</dd>
+      <dt>Motivo</dt><dd>{{ registro.motivo|linebreaksbr }}</dd>
+    </dl>
+  </article>
+  {% endwith %}{% endfor %}
+</section>
+{% endif %}

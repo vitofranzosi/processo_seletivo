@@ -3533,6 +3533,8 @@ OPERAÇÃO
 [ ] Procedimento de atualização e de rollback lido pela equipe (§22, §23)
 [ ] Runbook (§24) acessível fora da VM
 [ ] Canal PORTAL_ATENDIMENTO atendido por alguém
+[ ] Recuperação de acesso (237): provas, representantes, guarda do requerimento e regra do prazo validados pela instituição; procedimento lido
+    (specs/237-recuperacao-de-acesso/procedimento.md); em cada unidade, alguém que registre o pedido e OUTRA pessoa com o papel de Gestor
 [ ] Calendário de congelamento: sem deploy no último dia de inscrições nem na publicação
 
 Assinaturas:  Infraestrutura ______________   Sistema ______________   Encarregado de dados ______________

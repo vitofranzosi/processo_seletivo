@@ -15,7 +15,6 @@ esquerda, com a página vazia à direita (achado E7 do estudo de design system d
   <a class="acesso-a-conta" href="{% url 'portal:conta' %}">Acesso à conta</a>
 </div>
 {% include "portal/_mensagens.html" %}
-{% include "portal/_convite_do_segundo_email.html" %}
 {% comment %}
 **A pendência de identificação antes da lista** (191, FR-9321): depois do redirecionamento da
 primeira abertura, é aqui que ela continua visível, com o prazo, na ordem da FR-9322. A moldura é a
@@ -113,6 +112,7 @@ para esta apagava a cor de estado daquela. Nome próprio no lugar de disputa de 
   </li>
   {% endfor %}
 </ul>
+{% include "portal/_convite_do_segundo_email.html" %}
 {% else %}
 {% comment %} Estado vazio, e não erro: é o estado normal de todo candidato novo, no minuto seguinte ao
    primeiro acesso (FR-061). {% endcomment %}

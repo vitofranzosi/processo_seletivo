@@ -1,6 +1,6 @@
 # Modelo de dados: Recuperação de acesso (237)
 
-Uma tabela nova e duas colunas. Duas migrations, só de acréscimo.
+Uma tabela nova e duas colunas. Três migrations, só de acréscimo; a terceira, `apoio/0002`, só nomeia mais um tipo de mensagem.
 
 ## `RecuperacaoDeAcesso` (`identidade/0010`)
 

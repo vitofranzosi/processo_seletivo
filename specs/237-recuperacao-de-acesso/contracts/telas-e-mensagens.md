@@ -15,7 +15,7 @@
 | Situação | Conteúdo |
 |---|---|
 | Não cabe recuperar | por quê, e o que a pessoa faz |
-| Nenhuma em aberto | o formulário do pedido |
+| Nenhuma em aberto | os pedidos anteriores, se houver, e o formulário de um novo |
 | À espera | o pedido, os fatos, "Aprovar" para quem pode e não pediu, e "Encerrar" |
 | Aprovada | até quando vale, e "Encerrar" |
 | Terminadas | as anteriores, com data, hora e autor de cada passo |
@@ -44,13 +44,13 @@ Ato aceito redireciona para a página. `recuperacao` diz sobre qual o ato recai:
 
 - **Página da pessoa**: "Perdeu todos os e-mails? Recuperar o acesso", junto de "Consegue entrar no portal?", a quem tem uma das duas permissões; e "Reenviar a confirmação a" com o endereço que será usado.
 - **Página do aviso**: o endereço para onde a mensagem foi, e não o da confirmação, quando diferem.
-- **Ficha da inscrição e do CPF coincidente**: o rótulo "E-mail" vira "E-mail na inscrição".
+- **Ficha da inscrição**: o rótulo "E-mail" vira "E-mail na inscrição". A do CPF coincidente fica: a coluna já se chama "Dados declarados".
 
 ## Portal: telas alteradas
 
 | Tela | O que muda |
 |---|---|
-| Comprovante e Minhas inscrições | o convite do segundo e-mail, um trecho só para as duas |
+| Comprovante e Minhas inscrições | o convite do segundo e-mail, um trecho só para as duas, depois do que a pessoa veio ver e sem cor de aviso |
 | Minhas inscrições, vazia | "Já se inscreveu com outro e-mail? Entre com ele. Se o perdeu, fale com…" |
 | Código de acesso | "Não abre mais este e-mail?", com os três caminhos |
 | Participação anterior | com recuperação aprovada: "A instituição aprovou este e-mail para uma conta que já existe. Para entrar nela, confirme o CPF da inscrição." |

@@ -79,7 +79,7 @@ conta, e a sessão que não vale perde a chave: fica **igual a não ter sessão*
 | `avisos/application/despacho.py`, ao iniciar a tentativa | a função nova |
 
 O endereço do destinatário é append-only e não se troca. A tentativa ganha `endereco_usado`, preenchido só quando difere; leem os dois só os três pontos que mostram ou procuram o endereço (`avisos/application/selectors.py:199`,
-`apoio/application/mensagens.py:194`, `apoio/application/acesso.py:144`). A ficha da inscrição e a do CPF coincidente passam a chamar o gravado de "E-mail na inscrição", para ninguém escrever ao perdido. O comprovante diz "Enviamos a confirmação" sem o endereço quando o da inscrição já não é da conta.
+`apoio/application/mensagens.py:194`, `apoio/application/acesso.py:144`). A ficha da inscrição passa a chamar o gravado de "E-mail na inscrição", para ninguém escrever ao perdido. O comprovante diz "Enviamos a confirmação" sem o endereço quando o da inscrição já não é da conta.
 
 **Um guardião** lista quem pode ler `inscricao.email`, no molde de `tests/unit/inscricoes/test_quem_le_o_telefone.py`: sem ele, o próximo remetente reabre a porta em silêncio.
 
@@ -110,7 +110,7 @@ recuperar. A conta vazia só tem CPF se a pessoa o informou; quando não tem, ac
 
 ## D-008 — Os avisos
 
-**Decisão**: um aviso novo, do pedido, e o de mudança de credencial que já existe, com o texto próprio da recuperação. Os dois saem depois do commit, pelo `entregar` da `235`, que registra o envio. A lista de situações da FR-084 passa a dezoito.
+**Decisão**: um aviso novo, do pedido, e o de mudança de credencial que já existe, com o texto próprio da recuperação. Os dois saem depois do commit, pelo `entregar` da `235`, que registra o envio. O primeiro ganha tipo próprio no registro, para a página da pessoa não dizer "mudança no acesso" quando nada mudou. A lista de situações da FR-084 passa a dezoito.
 
 O e-mail novo encoberto usa a forma de `portal/renuncia.py` (`_oculto`), movida para onde os dois a leiam.
 
