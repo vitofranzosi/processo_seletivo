@@ -1606,7 +1606,12 @@ def acesso_reconciliar(request):
     identidade = associacao.confirmar_cpf(desafio, request.POST.get("cpf", ""))
     if identidade is not None:
         vazia = identidade_do_candidato.identidade_autenticada(request)
+        # Lida **antes** do ato: é a caixa que a titular já usava que precisa saber (FR-018b).
+        principal = identidade.credenciais.filter(principal=True).first()
+        entraram = [informado]
         if desafio.finalidade == DesafioDeAcesso.Finalidade.RETOMAR and vazia is not None:
+            # A retomada leva todos os endereços da conta vazia, e não só o provado agora (FR-054).
+            entraram = [c.email_como_informado for c in vazia.credenciais.order_by("created_at")]
             if not associacao.retomar(vazia=vazia, destino=identidade):
                 # A premissa caiu dentro do bloqueio: nasceu inscrição no intervalo. Nada se move.
                 contexto["erro"] = (
@@ -1621,6 +1626,10 @@ def acesso_reconciliar(request):
                 email_como_informado=informado,
             )
         associacao.encerrar_reconciliacao(desafio)
+        # O CPF não é segredo: quem o sabe e controla um endereço de inscrição antiga entra por
+        # aqui, e sem este aviso a titular nunca saberia que outra caixa passou a abrir a conta.
+        for endereco in entraram:
+            _avisar_que_entrou(identidade, principal, endereco)
         # O momento mais aliviante da jornada acontecia em silêncio: a pessoa confirmava o CPF e
         # caía numa lista que, para ela, podia ser a de sempre. Dizer o que aconteceu é o mínimo.
         _avisar(request, "Pronto: sua participação anterior está aqui.")
@@ -2060,6 +2069,19 @@ def conta_adicionar(request):
     return redirect(reverse("portal:acesso-codigo"))
 
 
+def _avisar_que_entrou(registro, principal, endereco):
+    """Avisa a caixa principal de que `endereco` passou a abrir a conta (FR-018b da `010`)."""
+    if principal is None:
+        return
+    avisar_mudanca_de_credencial(
+        para=principal.email_como_informado,
+        endereco=endereco,
+        acao="adicionado",
+        atendimento=getattr(settings, "PORTAL_ATENDIMENTO", ""),
+        pessoa=registro.subject,
+    )
+
+
 def _concluir_adicao(request, desafio):
     """Provado o endereço, ele passa a ser credencial de quem está na sessão (FR-016)."""
     registro = identidade_do_candidato.identidade_autenticada(request)
@@ -2083,13 +2105,7 @@ def _concluir_adicao(request, desafio):
         # por ele para sempre. Este aviso é o único sinal que a titular teria disso.
         principal = next((item for item in registro.credenciais.all() if item.principal), None)
         if principal and principal.email_canonico != desafio.email_canonico:
-            avisar_mudanca_de_credencial(
-                para=principal.email_como_informado,
-                endereco=endereco,
-                acao="adicionado",
-                atendimento=getattr(settings, "PORTAL_ATENDIMENTO", ""),
-                pessoa=registro.subject,
-            )
+            _avisar_que_entrou(registro, principal, endereco)
     for chave in (CHAVE_DO_ENDERECO, CHAVE_DA_FINALIDADE, CHAVE_DO_ENVIO, CHAVE_DO_TETO):
         request.session.pop(chave, None)
     return redirect(reverse("portal:conta"))
