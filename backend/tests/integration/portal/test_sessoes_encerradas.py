@@ -110,17 +110,46 @@ def test_o_convite_deixado_aberto_nao_entra_depois(duas_caixas):
     assert dentro(largado) is None
 
 
-def test_acrescimo_com_prova_de_antes_e_recusado(duas_caixas):
+def test_o_ato_que_esperava_a_trava_rele_a_sessao(duas_caixas):
+    """A sessão valia no começo da requisição, e o corte veio antes da gravação.
+
+    O código do endereço novo é recente: quem decide é a prova que abriu a **sessão**.
+    """
     conta, _ = duas_caixas
+    antes = timezone.now() - timedelta(minutes=1)
+    alvo = conta.credenciais.get(email_canonico=PERDIDO)
+    novo = {"email_canonico": "intruso@exemplo.test", "email_como_informado": "Intruso"}
     credenciais.encerrar_sessoes(conta, timezone.now())
-    recusado = credenciais.adicionar(
-        conta,
-        email_canonico="intruso@exemplo.test",
-        email_como_informado="intruso@exemplo.test",
-        provado_em=timezone.now() - timedelta(minutes=1),
-    )
-    assert recusado is None
-    assert "intruso@exemplo.test" not in dict(enderecos(conta))
+    for sessao in (antes, None):
+        for ato in (
+            lambda s=sessao: credenciais.adicionar(conta, sessao=s, **novo),
+            lambda s=sessao: credenciais.tornar_principal(conta, alvo.pk, sessao=s),
+            lambda s=sessao: credenciais.remover(conta, alvo.pk, sessao=s),
+        ):
+            with pytest.raises(credenciais.SessaoEncerrada):
+                ato()
+    assert enderecos(conta) == sorted([(NOVO, True), (PERDIDO, False)])
+
+
+def test_pela_tela_o_ato_da_sessao_antiga_leva_a_entrada(duas_caixas, monkeypatch):
+    """A conferência do começo passa, e o corte chega antes da trava."""
+    conta, _ = duas_caixas
+    colega = Client()
+    provar(colega, PERDIDO)
+    original = credenciais._travar_a_conta
+
+    def corta_antes(identidade, sessao=credenciais.FORA_DE_SESSAO):
+        CandidateIdentity.objects.filter(pk=identidade.pk).update(sessoes_desde=timezone.now())
+        return original(identidade, sessao)
+
+    monkeypatch.setattr(credenciais, "_travar_a_conta", corta_antes)
+    alvo = conta.credenciais.get(email_canonico=NOVO)
+    for rota in ("portal:conta-principal", "portal:conta-remover"):
+        colega = Client()
+        provar(colega, PERDIDO)
+        resposta = colega.post(reverse(rota, args=[alvo.pk]))
+        assert resposta["Location"] == reverse("portal:acesso"), rota
+    assert enderecos(conta) == sorted([(NOVO, True), (PERDIDO, False)])
 
 
 def test_o_acrescimo_comum_continua(duas_caixas):

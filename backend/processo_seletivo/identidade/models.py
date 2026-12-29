@@ -297,6 +297,10 @@ class RecuperacaoDeAcesso(models.Model):
             return self.Situacao.A_ESPERA
         return self.Situacao.APROVADA if agora < self.vence_em else self.Situacao.VENCIDA
 
+    def em_aberto(self, agora) -> bool:
+        """À espera, ou aprovada e no prazo: a que ainda pede um passo de alguém."""
+        return self.situacao(agora) in (self.Situacao.A_ESPERA, self.Situacao.APROVADA)
+
     @classmethod
     def aprovadas(cls, agora):
         """As que ainda abrem uma conta: aprovadas, não usadas, não encerradas e no prazo."""

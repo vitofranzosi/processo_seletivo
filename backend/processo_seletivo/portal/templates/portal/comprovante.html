@@ -55,7 +55,7 @@ como estavam (FR-8366). "Enviamos" é o que o sistema sabe — o servidor de cor
 a mensagem chegou (FR-8359): por isso a lembrança da caixa de spam.
 {% endcomment %}
 {% if confirmacao.enviada %}
-{% comment %} O endereço só aparece se ainda é da conta: depois de trocado, a que saiu de novo foi a outro (237). {% endcomment %}
+{% comment %} O endereço só aparece se ainda é o principal: depois de trocado, a que saiu de novo foi a outro (237). {% endcomment %}
 <p class="nao-imprime ajuda">Enviamos a confirmação{% if endereco_da_confirmacao %} para <strong>{{ endereco_da_confirmacao }}</strong>{% endif %} em
   {{ confirmacao.em|date:"d/m/Y \à\s H\hi" }}. Se não a encontrar, procure na caixa de spam.</p>
 {% else %}

@@ -7,7 +7,7 @@ Anexo da [spec](spec.md). As provas, a representação e a guarda do requeriment
 1. **Não confirme nada a quem escreve.** Pode não ser a pessoa. Não diga se há inscrição, nem quais e-mails a conta tem.
 2. **Veja se a pessoa resolve sozinha.** A maioria dos casos termina aqui:
    - A caixa se recupera? Pode estar cheia, ou a senha, esquecida.
-   - O portal ainda está aberto em algum aparelho, ou ela cadastrou outro e-mail? Em "Acesso à conta", ela cadastra o novo, torna-o principal e remove o antigo.
+   - O portal ainda está aberto em algum aparelho, ou ela cadastrou outro e-mail? Em "Acesso à conta", ela cadastra o novo, torna-o principal e remove o antigo. Se havia pedido registrado, encerre-o.
    - Ainda não enviou inscrição? Entra com outro e-mail e começa de novo.
 3. **Diga que o pedido não suspende prazo nem reserva vaga.** Com prazo correndo, atenda no mesmo dia; sem prazo, em até três dias úteis.
 4. **Peça uma das provas:**

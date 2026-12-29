@@ -39,6 +39,8 @@ def ao_mesmo_tempo(**atos):
             desfechos[nome] = ato()
         except DomainError as recusa:
             desfechos[nome] = recusa.code
+        except credenciais.SessaoEncerrada:
+            desfechos[nome] = "sessao_encerrada"
         finally:
             encerrar_conexoes_da_thread()
 
@@ -97,16 +99,16 @@ def test_entrar_com_remover_e_com_acrescentar_nao_trava(selecao):
     antes = timezone.now()
     ao_mesmo_tempo(
         entra=entrar(conta),
-        remove=lambda: credenciais.remover(conta, segundo.pk),
-        principal=lambda: credenciais.tornar_principal(conta, segundo.pk),
+        remove=lambda: credenciais.remover(conta, segundo.pk, sessao=antes),
+        principal=lambda: credenciais.tornar_principal(conta, segundo.pk, sessao=antes),
         acrescenta=lambda: credenciais.adicionar(
             conta,
             email_canonico="c@exemplo.test",
             email_como_informado="c@exemplo.test",
-            provado_em=antes,
+            sessao=antes,
         ),
     )
-    # Seja qual for a ordem, só o aprovado fica: o acréscimo de prova antiga ou é apagado pela
+    # Seja qual for a ordem, só o aprovado fica: o que a sessão antiga pediu ou é apagado pela
     # efetivação, ou é recusado depois dela.
     assert enderecos(conta) == [(NOVO, True)]
 

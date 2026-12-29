@@ -39,6 +39,21 @@ def identidade_da_credencial(email_canonico: str) -> CandidateIdentity | None:
     return credencial.identidade if credencial else None
 
 
+def quem_entra_por(email_canonico: str) -> CandidateIdentity | None:
+    """A conta que o e-mail provado abre, relida com ela travada (237, FR-13931).
+
+    Entre provar o código e abrir a sessão, a conta pode estar sendo recuperada: o e-mail ainda
+    aparece nela, e a sessão nasceria com prova posterior ao corte. A trava espera o ato terminar, e
+    a segunda leitura diz se o e-mail ficou.
+    """
+    with transaction.atomic():
+        dona = identidade_da_credencial(email_canonico)
+        if dona is None:
+            return None
+        CandidateIdentity.objects.select_for_update().filter(pk=dona.pk).first()
+        return identidade_da_credencial(email_canonico)
+
+
 def correspondencia_historica(email_canonico: str) -> list[CandidateIdentity]:
     """As identidades que aquele endereço, provado, pode convidar a retomar.
 

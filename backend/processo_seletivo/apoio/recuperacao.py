@@ -101,11 +101,7 @@ def _contexto(request, ator, conta, recusa):
             "-pedido_em"
         )
     ]
-    nomes = RecuperacaoDeAcesso.Situacao
-    aberta = next(
-        (i for i in todas if i["situacao"] in (nomes.A_ESPERA, nomes.APROVADA)),
-        None,
-    )
+    aberta = next((i for i in todas if i["registro"].em_aberto(agora)), None)
     impedimento = recuperacao.impedimento(conta, ator.institution_scope)
     return {
         "pessoa": lida,

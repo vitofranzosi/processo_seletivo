@@ -179,10 +179,12 @@ def efetivar(conta, *, email_canonico, email_como_informado, agora=None):
     **A conta vazia se acha pela credencial, e não pela sessão**: a mesma pessoa pode ter o convite
     aberto em dois navegadores, e só um deles estar nela.
     """
-    agora = agora or timezone.now()
     try:
         with transaction.atomic():
             conta = CandidateIdentity.objects.select_for_update().get(pk=conta.pk)
+            # Lido já com a trava: é o corte das sessões, e o que se provou enquanto se esperava por
+            # ela é de antes dele.
+            agora = agora or timezone.now()
             recuperacao = (
                 RecuperacaoDeAcesso.aprovadas(agora)
                 .select_for_update()

@@ -30,8 +30,16 @@ A segunda passada deu 15 dos 16 por fechados e apontou mais cinco acertos de red
 - **Complexidade:** o revisor não achou excesso na tabela, nas permissões nem nas duas colunas. Saiu do plano o código do PR #768 que perde a função com a D-001.
 - **Números:** a faixa da `237` está livre na `main`, nas branches e em todas as worktrees.
 
+## Depois da implementação
+
+Uma revisão independente do código, em 28/12/2026, não achou caminho de tomada de conta em uso normal. Achou sete pontos:
+
+- **Um alto, corrigido:** a trilha da unidade não mostrava quem pediu, aprovou ou encerrou uma recuperação. Os eventos eram gravados, e a tela os filtrava.
+- **Três janelas de corrida, de milissegundos, corrigidas:** a sessão, o e-mail que entra e o instante do corte se releem com a conta travada.
+- **Dois de tela, corrigidos:** a aprovação vencida aparecia como pedido em aberto, e o comprovante podia nomear o e-mail errado.
+- **Um deixado para o procedimento:** a pessoa que acrescenta o e-mail novo de dentro, por um aparelho ainda aberto, entra por ele sem efetivar o pedido. Os e-mails antigos ficam, e a orientação na tela manda removê-los.
+
 ## O que a análise não cobre
 
 - O PR #768 está em homologação e pode mudar. Reconferido em `3360dca76`: nenhuma função usada mudou de forma, três linhas citadas foram corrigidas, e a página passou a aproveitar o aviso de segunda conta que ele trouxe. A T001 reconfere de novo.
-- Nada foi implementado. A D-001 foi experimentada num banco de teste; as outras decisões foram conferidas por leitura.
 - O conteúdo jurídico.

@@ -8,6 +8,7 @@ ele ficaria no histórico do navegador e no registro de acesso do servidor (FR-1
 from uuid import UUID
 
 from django.shortcuts import redirect, render
+from django.utils import timezone
 from django.views.decorators.http import require_http_methods, require_POST
 
 from processo_seletivo.apoio import recuperacao
@@ -93,11 +94,10 @@ def pessoa(request, conta_id):
             # A recuperação de quem perdeu todos os e-mails tem página e permissões próprias (237):
             # esta continua só lendo.
             "pode_recuperar": recuperacao.pode_abrir(ator),
-            "recuperacao_aberta": conta.recuperacoes.filter(
-                institution_scope=ator.institution_scope,
-                encerrado_em__isnull=True,
-                efetivado_em__isnull=True,
-            ).exists(),
+            "recuperacao_aberta": any(
+                item.em_aberto(timezone.now())
+                for item in conta.recuperacoes.filter(institution_scope=ator.institution_scope)
+            ),
         },
     )
 

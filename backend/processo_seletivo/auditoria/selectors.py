@@ -125,8 +125,15 @@ ASSUNTOS_DA_UNIDADE = {
     # registro de Unidades da 110 — é aqui que quem fiscaliza a unidade o procura.
     "assistente": ("HabilitacaoDoAssistente",),
     # Quem consultou uma pessoa no Apoio ao atendimento (236, FR-13802): é o que se fiscaliza de um
-    # papel que só lê.
-    "apoio": ("CandidateIdentity", "EnderecoSemConta", "PessoaDaEquipe", "CodigoDeReferencia"),
+    # papel que só lê. E quem pediu, aprovou ou encerrou a recuperação do acesso de um candidato
+    # (237, FR-13950): duas pessoas abrem a conta de alguém, e é aqui que quem fiscaliza as acha.
+    "apoio": (
+        "CandidateIdentity",
+        "EnderecoSemConta",
+        "PessoaDaEquipe",
+        "CodigoDeReferencia",
+        "RecuperacaoDeAcesso",
+    ),
 }
 
 

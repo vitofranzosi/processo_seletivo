@@ -1367,7 +1367,7 @@ def _abrir_retomada(request, desafio):
 def _decidir_a_quem_pertence(request, desafio, email_como_informado):
     """A decisão da FR-052, tomada **antes** de qualquer vínculo existir."""
     canonico = desafio.email_canonico
-    ja_verificado = associacao.identidade_da_credencial(canonico)
+    ja_verificado = associacao.quem_entra_por(canonico)
     if ja_verificado is not None:
         return _entrar(request, ja_verificado, provado_em=desafio.consumido_em)
 
@@ -2144,15 +2144,15 @@ def _concluir_adicao(request, desafio):
         _recusar(request, "Não foi possível usar este endereço. Tente outro.")
     else:
         endereco = _endereco_do_desafio(request, desafio)
-        credencial = nucleo_da_identidade.adicionar(
-            registro,
-            email_canonico=desafio.email_canonico,
-            email_como_informado=endereco,
-            provado_em=desafio.consumido_em,
-            correlation_id=getattr(request, "correlation_id", ""),
-        )
-        if credencial is None:
-            # As sessões da conta se encerraram com o pedido a caminho (237): esta é uma delas.
+        try:
+            nucleo_da_identidade.adicionar(
+                registro,
+                email_canonico=desafio.email_canonico,
+                email_como_informado=endereco,
+                sessao=identidade_do_candidato.prova_da_sessao(request),
+                correlation_id=getattr(request, "correlation_id", ""),
+            )
+        except nucleo_da_identidade.SessaoEncerrada:
             return redirect(reverse("portal:acesso"))
         _avisar(request, f"{endereco} foi adicionado. Você já pode entrar por ele.")
         # Sem senha, a lista de credenciais **é** a conta: quem consegue anexar um endereço entra
@@ -2170,7 +2170,13 @@ def conta_principal(request, credencial_id):
     registro = identidade_do_candidato.identidade_autenticada(request)
     if registro is None:
         return redirect(reverse("portal:acesso"))
-    if not nucleo_da_identidade.tornar_principal(registro, credencial_id):
+    try:
+        feito = nucleo_da_identidade.tornar_principal(
+            registro, credencial_id, sessao=identidade_do_candidato.prova_da_sessao(request)
+        )
+    except nucleo_da_identidade.SessaoEncerrada:
+        return redirect(reverse("portal:acesso"))
+    if not feito:
         raise Http404
     _avisar(request, "Pronto: é por este endereço que a instituição vai falar com você.")
     return redirect(reverse("portal:conta"))
@@ -2204,9 +2210,15 @@ def conta_remover(request, credencial_id):
         )
 
     endereco = alvo.email_como_informado
-    desfecho = nucleo_da_identidade.remover(
-        registro, credencial_id, correlation_id=getattr(request, "correlation_id", "")
-    )
+    try:
+        desfecho = nucleo_da_identidade.remover(
+            registro,
+            credencial_id,
+            correlation_id=getattr(request, "correlation_id", ""),
+            sessao=identidade_do_candidato.prova_da_sessao(request),
+        )
+    except nucleo_da_identidade.SessaoEncerrada:
+        return redirect(reverse("portal:acesso"))
     if desfecho == nucleo_da_identidade.NAO_E_SUA:
         # Credencial de outra identidade não existe para esta — a mesma recusa que a titularidade
         # produz em toda a área, e não uma mensagem sobre a última credencial dela.
@@ -4670,7 +4682,7 @@ def comprovante(request, inscricao_id):
                 else None
             ),
             "endereco_da_confirmacao": registro.email
-            if canonizar(registro.email) in da_conta
+            if canonizar(registro.email) == canonizar(identidade.email)
             else "",
             "endereco_da_proxima": identidade.email or registro.email,
             "convidar_segundo_email": len(da_conta) == 1

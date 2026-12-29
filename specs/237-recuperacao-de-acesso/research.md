@@ -60,7 +60,7 @@ guardou o seu. Conta sem instante aceita toda sessão, como hoje. Efetivar e rem
 gravam o instante e renovam, com o mesmo valor, a sessão de quem praticou o ato.
 
 **O instante guardado na entrada é o da prova do e-mail (`consumido_em`), e não o de agora.** Um convite deixado aberto noutro computador, vencido ou recusado, entra na conta que o e-mail abre naquele momento. Com o instante da prova, a que veio antes
-da recuperação já nasce sem valer. A mesma regra fecha o acréscimo de e-mail que estava a caminho: `adicionar` trava a conta e recusa prova anterior a `sessoes_desde`.
+da recuperação já nasce sem valer. A mesma regra fecha o acréscimo de e-mail que estava a caminho: acrescentar, trocar o principal e remover releem a sessão já com a conta travada, e a entrada relê o e-mail do mesmo jeito.
 
 **Recusado**: apagar as sessões no banco, que não dizem de quem são sem abrir uma a uma.
 

@@ -150,18 +150,34 @@ NOME_DO_CAMPO = {"nome": "nome", "cpf_normalizado": "cpf", "data_nascimento": "d
 # ---------------------------------------------------------------------------
 
 
-def _travar_a_conta(identidade):
+class SessaoEncerrada(Exception):
+    """A sessão que praticava o ato deixou de valer enquanto ele esperava a trava (237)."""
+
+
+#: O ato não veio de uma sessão do portal: não há o que reler.
+FORA_DE_SESSAO = object()
+
+
+def _travar_a_conta(identidade, sessao=FORA_DE_SESSAO):
     """A conta, travada — **antes** das credenciais dela, em todo ato que as altera (237).
 
     A efetivação da recuperação trava a conta e apaga credenciais; quem travasse a credencial
     primeiro e a conta depois esperaria por ela, e ela por ele.
+
+    **E a sessão se relê aqui, já com a trava.** `sessao` é o instante da prova do e-mail que a
+    abriu: a conferência do começo da requisição pode ser de antes do corte, e o ato que ficou
+    esperando gravaria, na conta que a titular acaba de recuperar, o que a sessão antiga pediu.
     """
-    return CandidateIdentity.objects.select_for_update().get(pk=identidade.pk)
+    conta = CandidateIdentity.objects.select_for_update().get(pk=identidade.pk)
+    if sessao is not FORA_DE_SESSAO and conta.sessoes_desde is not None:
+        if sessao is None or sessao < conta.sessoes_desde:
+            raise SessaoEncerrada
+    return conta
 
 
 def adicionar(
-    identidade, *, email_canonico: str, email_como_informado: str, provado_em, correlation_id=""
-) -> CandidateEmail | None:
+    identidade, *, email_canonico: str, email_como_informado: str, sessao, correlation_id=""
+) -> CandidateEmail:
     """Liga um endereço já provado à identidade, **e registra o ato junto** (FR-016, FR-089).
 
     Não pede CPF: quem já está dentro não precisa provar de novo quem é — precisa provar que
@@ -173,14 +189,11 @@ def adicionar(
     `command_context()` abre a transação e `record_event` é chamado lá dentro — e sair do auxiliar
     fez perder, sem anunciar, a garantia que vinha com ele (Princípio IV).
 
-    **Prova de antes do corte das sessões não acrescenta** (237, FR-13931): o pedido que estava a
-    caminho quando a recuperação se efetivou veio de uma sessão que já não vale, e gravaria nela um
-    endereço que ninguém aprovou. Devolve `None`, e nada muda.
+    **`sessao` é obrigatória, e é a prova que abriu a sessão, e não a do endereço novo** (237,
+    FR-13931): o código que a sessão antiga acaba de validar é recente, e passaria.
     """
     with transaction.atomic():
-        desde = _travar_a_conta(identidade).sessoes_desde
-        if desde is not None and provado_em < desde:
-            return None
+        _travar_a_conta(identidade, sessao)
         credencial = associar_credencial(identidade, email_canonico, email_como_informado)
         registrar_ato(identidade, operacao="ASSOCIAR_CREDENCIAL", correlation_id=correlation_id)
     return credencial
@@ -203,7 +216,7 @@ def pertence_a_outra(identidade, email_canonico: str) -> bool:
     return dona is not None and dona.pk != identidade.pk
 
 
-def tornar_principal(identidade, credencial_id) -> bool:
+def tornar_principal(identidade, credencial_id, *, sessao=FORA_DE_SESSAO) -> bool:
     """Troca qual credencial alimenta a Inscrição (FR-013).
 
     Numa transação só: entre baixar a antiga e levantar a nova existe um instante em que a
@@ -211,7 +224,7 @@ def tornar_principal(identidade, credencial_id) -> bool:
     recusa. Fazer as duas coisas juntas é o que impede a troca de falhar pela metade.
     """
     with transaction.atomic():
-        _travar_a_conta(identidade)
+        _travar_a_conta(identidade, sessao)
         nova = identidade.credenciais.select_for_update().filter(pk=credencial_id).first()
         if nova is None:
             return False
@@ -233,7 +246,7 @@ E_A_ULTIMA = "e_a_ultima"
 NAO_E_SUA = "nao_e_sua"
 
 
-def remover(identidade, credencial_id, *, correlation_id: str = "") -> str:
+def remover(identidade, credencial_id, *, correlation_id: str = "", sessao=FORA_DE_SESSAO) -> str:
     """Remove uma credencial — nunca a última, e nunca deixando a identidade sem principal.
 
     Remover a última é apagar o próprio acesso (FR-018), e nenhuma tela deveria oferecer isso. A
@@ -249,7 +262,7 @@ def remover(identidade, credencial_id, *, correlation_id: str = "") -> str:
     O registro do ato fica dentro da mesma transação, pela razão de `adicionar`.
     """
     with transaction.atomic():
-        _travar_a_conta(identidade)
+        _travar_a_conta(identidade, sessao)
         credenciais = list(identidade.credenciais.select_for_update())
         alvo = next((item for item in credenciais if str(item.pk) == str(credencial_id)), None)
         if alvo is None:

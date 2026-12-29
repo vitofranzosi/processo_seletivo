@@ -133,12 +133,18 @@ def renovar_sessao(request, instante) -> None:
     request.session[CHAVE_DA_PROVA] = instante.isoformat()
 
 
+def prova_da_sessao(request):
+    """Quando se provou o e-mail que abriu esta sessão; `None`, na de antes da `237`."""
+    provada_em = request.session.get(CHAVE_DA_PROVA)
+    return datetime.fromisoformat(provada_em) if provada_em else None
+
+
 def _vale(request, sessoes_desde) -> bool:
     """A sessão é de depois do corte da conta? Sem corte, toda sessão vale, como sempre valeu."""
     if sessoes_desde is None:
         return True
-    provada_em = request.session.get(CHAVE_DA_PROVA)
-    return bool(provada_em) and datetime.fromisoformat(provada_em) >= sessoes_desde
+    provada_em = prova_da_sessao(request)
+    return provada_em is not None and provada_em >= sessoes_desde
 
 
 def ha_sessao(request) -> bool:

@@ -135,7 +135,7 @@ def test_o_ato_e_o_registro_commitam_juntos(client, dentro, monkeypatch):
 
     with pytest.raises(RuntimeError):
         nucleo.adicionar(
-            dentro, email_canonico=NOVO, email_como_informado=NOVO, provado_em=timezone.now()
+            dentro, email_canonico=NOVO, email_como_informado=NOVO, sessao=timezone.now()
         )
 
     assert not CandidateEmail.objects.filter(email_canonico=NOVO).exists(), (

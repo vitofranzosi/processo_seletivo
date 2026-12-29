@@ -15,6 +15,7 @@ from processo_seletivo.interface.identidade import PAPEIS
 from tests.fixtures.candidato import MARIA, registrar
 from tests.fixtures.recuperacao import (
     NOVO,
+    PAULO,
     PERDIDO,
     aprovada,
     conta_com_inscricao,
@@ -222,3 +223,26 @@ def test_o_reenvio_diz_para_onde_vai(equipe, conta):
         corpo = texto(equipe("gestor").get(reverse("interface:apoio-pessoa", args=[conta.pk])))
     assert f"Reenviar a confirmação a {NOVO}" in corpo
     assert inscricao.email == PERDIDO
+
+
+def test_a_trilha_da_unidade_mostra_quem_pediu_e_quem_aprovou(equipe, conta):
+    """Duas pessoas abrem a conta de alguém: quem fiscaliza a unidade tem de as achar."""
+    feito = aprovada(conta, motivo="Conferido no polo.")
+    recuperacao.encerrar(PAULO, feito.pk, motivo="A titular não pediu.")
+    corpo = texto(equipe("auditor").get(reverse("interface:trilha-da-unidade") + "?assunto=apoio"))
+    for rotulo in ("Pedido", "Aprovação", "Encerramento"):
+        assert f"{rotulo} de recuperação de acesso de candidato" in corpo, rotulo
+    assert "O acesso de um candidato" in corpo and "À espera de aprovação" in corpo
+    assert "Conferido no polo." in corpo and "A titular não pediu." in corpo
+    assert "A_ESPERA" not in corpo and NOVO not in corpo
+
+
+def test_a_aprovacao_vencida_nao_e_pedido_em_aberto(equipe, conta):
+    feito = aprovada(conta)
+    ficha = reverse("interface:apoio-pessoa", args=[conta.pk])
+    aviso = "Há um pedido de recuperação de acesso em aberto"
+    assert aviso in texto(equipe("apoio").get(ficha))
+    antes = timezone.now() - timedelta(days=6)
+    RecuperacaoDeAcesso.objects.filter(pk=feito.pk).update(aprovado_em=antes)
+    assert aviso not in texto(equipe("apoio").get(ficha))
+    assert "Aprovação vencida" in texto(equipe("apoio").get(pagina(conta)))
