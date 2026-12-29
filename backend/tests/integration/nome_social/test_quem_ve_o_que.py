@@ -193,7 +193,10 @@ def test_o_setor_acha_pelo_civil_quem_deixou_de_ser_apta(cenario, gestor, client
     tirar_a_aptidao(cenario.edital, gestor, convocacao)
     identificar(client, "rui", ["formalizacao"])
     pagina = reverse("interface:formalizacao-edital", args=[cenario.edital.id])
-    assert LIA in client.post(pagina, {"q": "Quintela"}).content.decode()
+    corpo = client.post(pagina, {"q": "Quintela"}).content.decode()
+    # Até o histórico, que cita todo mundo de cada pacote.
+    achadas = corpo.split('id="historico-de-exportacoes"')[0]
+    assert LIA in achadas and "Ninguém com esse nome" not in achadas
 
 
 def test_quem_so_acompanha_nao_ve_o_civil_nos_documentos(cenario, client):
