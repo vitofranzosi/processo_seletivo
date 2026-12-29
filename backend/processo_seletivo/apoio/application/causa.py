@@ -29,6 +29,16 @@ RECUSADO = Causa(
         "peça o código com outro e-mail.",
     ),
 )
+ADIADO = Causa(
+    "O servidor de correio não aceitou, naquele momento, mensagem para este endereço, e o código "
+    "não saiu. Pode ser caixa cheia ou uma recusa passageira. O GPS não tenta de novo sozinho.",
+    (
+        "O código não chegou a sair: o servidor de correio não aceitou, naquele momento, mensagem "
+        "para o e-mail informado.",
+        "Veja se a caixa está cheia e peça um novo código mais tarde. Se não puder esperar, peça o "
+        "código com outro e-mail.",
+    ),
+)
 NAO_SAIU = Causa(
     "O código não saiu, por problema no serviço de correio. Não foi erro da pessoa.",
     (
@@ -86,6 +96,7 @@ _PELO_LIMITE = {
 }
 _PELO_ENVIO = {
     mensagens.RECUSADA: RECUSADO,
+    mensagens.ADIADA: ADIADO,
     mensagens.NAO_SAIU: NAO_SAIU,
     mensagens.INCERTA: INCERTO,
 }

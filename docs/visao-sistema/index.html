@@ -93,7 +93,7 @@
 <section id="inicio">
   <!-- Só a data muda aqui. A entrega nova entra na tabela de Revisões (#revisoes) e no CHANGELOG do
        mês: acrescentada a esta linha, ela já passou de 4 mil caracteres antes do título. -->
-  <p class="trilha">Atualizada em 28/12/2026 · <a href="#revisoes">Histórico das revisões</a></p>
+  <p class="trilha">Atualizada em 29/12/2026 · <a href="#revisoes">Histórico das revisões</a></p>
   <h1>GPS — Gestão de Processos Seletivos</h1>
   <p class="lead">
     O GPS é o sistema em que o Cefor/Ifes prepara, publica, conduz e conclui os seus processos
@@ -397,6 +397,7 @@
     <a class="cartao" href="#conferencia-nos-atos-irreversiveis"><span class="etiqueta">Prevenir <span class="selo selo-parc">Parcial</span></span><h4>Conferências antes do irreversível</h4><p>Prévia do alcance antes de publicar, ordenar, cortar e convocar; o desfecho oferece só o que cabe; o texto que chega ao candidato é conferido antes do envio.</p></a>
     <a class="cartao" href="#painel"><span class="etiqueta">Acompanhar <span class="selo selo-impl">Implementado</span></span><h4>Painel, Visão Geral e Agenda</h4><p>Pulso de inscrições e sinais de atenção por Processo, panorama da unidade por Perfil, cronogramas num mês.</p></a>
     <a class="cartao" href="#central-de-captacao"><span class="etiqueta">Acompanhar ao vivo <span class="selo selo-parc">Parcial</span></span><h4>Central de captação</h4><p>As inscrições chegando, por Edital e por oferta, no computador ou numa televisão. Desligada em produção até a resposta do encarregado de dados.</p></a>
+    <a class="cartao" href="#apoio-ao-atendimento"><span class="etiqueta">Atender <span class="selo selo-impl">Implementado</span></span><h4>Apoio ao atendimento</h4><p>O que aconteceu com quem escreveu pedindo ajuda, o que ela ainda pode fazer e uma resposta sugerida. E a recuperação do acesso de quem perdeu o e-mail.</p></a>
     <a class="cartao" href="#relatorio-do-edital"><span class="etiqueta">Relatar <span class="selo selo-impl">Implementado</span></span><h4>Relatórios do Edital e da unidade</h4><p>Página e PDF para quem não opera o sistema. O consolidado da unidade é parcial.</p></a>
     <a class="cartao" href="#resultados"><span class="etiqueta">Avisar <span class="selo selo-parc">Parcial</span></span><h4>E-mails aos candidatos</h4><p>Código de acesso, comprovante e convocação por mensagem sempre; o aviso de cada pessoa convocada, quando a convocação é publicada (214); avisos de resultado, de chamada, de pendência documental, de agenda e do passo por gesto de quem conduz, ligados por padrão desde 15/11 (a validação de LGPD segue recomendada).</p></a>
     <a class="cartao" href="#kit-de-divulgacao"><span class="etiqueta">Divulgar <span class="selo selo-parc">Parcial</span></span><h4>Kit de divulgação</h4><p>Textos prontos, peças por família e formato e o pacote .zip, tirados do Edital publicado. A peça espera a comunicação.</p></a>
@@ -3327,6 +3328,86 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       <dt>TV</dt><dd><code>captacao/televisoes.py</code> · <code>captacao/views_das_televisoes.py</code></dd>
       <dt>Isolamento</dt><dd>Nenhum app importa a central: <code>backend/tests/test_captacao_e_ponta.py</code></dd>
       <dt>Especificação</dt><dd><code>specs/232-central-de-captacao/</code> · <code>233-convite-para-acompanhar/</code> · <code>234-link-da-tv/</code></dd>
+    </dl></div></details>
+  </section>
+
+  <!-- ============================================================ APOIO AO ATENDIMENTO -->
+  <section id="apoio-ao-atendimento">
+    <h2>O Apoio ao atendimento: o que aconteceu com quem escreveu <span class="selo selo-impl">Implementado</span></h2>
+    <p class="lead">
+      Uma pessoa escreve ao e-mail do Edital dizendo que não conseguiu entrar, enviar ou receber. Quem responde procura por ela no GPS e vê o que ela tentou, o que saiu por e-mail e o que ainda pode fazer
+      (235 e 236, desde 29/12).
+    </p>
+    <div class="aviso aviso-chave"><span class="titulo">É uma consulta, e não um sistema de chamados</span>
+      <p>A pessoa continua escrevendo por e-mail, e a equipe continua respondendo por e-mail. A tela não guarda conversa, não abre protocolo de atendimento e não pratica ato em nome de ninguém.</p>
+    </div>
+
+    <h3 id="apoio-o-que-mostra">O que se procura e o que se vê</h3>
+    <p>
+      A procura aceita nome, e-mail, CPF inteiro, protocolo ou o código de referência de uma página de erro. O nome se acha sem acento e por partes. O termo não vai no endereço da página.
+    </p>
+    <div class="rolagem">
+      <table>
+        <thead><tr><th>Página</th><th>O que responde</th></tr></thead>
+        <tbody>
+          <tr><td>A pessoa</td><td><span class="rotulo-ui">Em resumo</span>; se <span class="rotulo-ui">Consegue entrar no portal?</span>, com cada e-mail da conta; o que ela pode fazer agora em cada inscrição, e por que não pode; as mensagens que o GPS enviou; e a <span class="rotulo-ui">Linha do tempo</span>, com as tentativas recusadas</td></tr>
+          <tr><td>Um e-mail que pediu código e nunca entrou</td><td>O que pode ter acontecido, pela causa registrada: recusa do servidor, caixa que pode estar cheia, falha do nosso envio, limite de pedidos ou código errado</td></tr>
+          <tr><td>Um código de referência</td><td>O que falhou, quando e em que página. É o código que a página de erro mostra a quem estava usando o portal ou a gestão</td></tr>
+          <tr><td>Alguém da equipe</td><td>O que depende da pessoa agora, o que ela pode fazer, o que ainda não pode, e por quê</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li><strong>A resposta vem sugerida</strong>, só com fatos registrados, para conferir, copiar e enviar pelo e-mail de sempre. O GPS não a envia nem a guarda.</li>
+      <li><strong>O aviso de prazo vem primeiro.</strong> Se os e-mails da pessoa voltam e há prazo correndo, a página abre com isso e com o telefone informado na inscrição.</li>
+      <li><strong>Duas contas com o mesmo CPF</strong> aparecem uma na página da outra: quem entra com outro e-mail abre outra conta e não vê as inscrições da primeira.</li>
+      <li><strong>Da equipe, o Gestor pode reenviar a confirmação da inscrição</strong> que não saiu. É o único gesto da página da pessoa.</li>
+      <li><em>“Aceita pelo servidor de correio”</em> não quer dizer entregue. Só o código digitado prova que a mensagem chegou.</li>
+    </ul>
+
+    <h3 id="apoio-o-que-se-registra">O que o GPS passou a registrar (235)</h3>
+    <p>
+      Antes, a tentativa recusada não deixava registro: a tela dizia o motivo, e ninguém mais sabia. Agora ficam a tentativa que uma regra recusou ou que falhou, o pedido de código e cada mensagem enviada, com o que o servidor respondeu.
+      O registro <strong>não leva</strong> o que a pessoa digitou, o nome do arquivo nem o código de acesso. Dura um ano, ou 30 dias quando o e-mail não é de conta nenhuma, e nenhuma regra do certame o lê.
+      <span class="selo selo-parc">Parcial</span>: os prazos são provisórios, até a validação institucional.
+    </p>
+
+    <h3 id="apoio-quem-ve">Quem vê</h3>
+    <p>
+      O Gestor e o papel <strong>Apoio ao atendimento</strong>, para quem só responde os e-mails. Os dois alcançam as pessoas com inscrição na unidade em que atuam; a que só tem inscrição noutra unidade responde como inexistente. O CPF aparece mascarado, e cada
+      página consultada vai à <a href="#trilha-da-unidade">trilha da unidade</a>.
+    </p>
+
+    <h3 id="recuperacao-de-acesso">Recuperar o acesso de quem perdeu o e-mail (237) <span class="selo selo-parc">Parcial</span></h3>
+    <p>
+      Sem senha, o e-mail é a única entrada do candidato. Quem enviou a inscrição e perdeu todos os e-mails da conta não consegue responder a uma convocação. A recuperação lhe devolve a conta com um e-mail novo.
+    </p>
+    <ol class="linha-tempo">
+      <li><span class="passo">1</span><span class="titulo">A equipe confere quem é e registra o pedido</span>
+        <p>O Apoio ou um Gestor, na página da pessoa, em <span class="rotulo-ui">Perdeu todos os e-mails? Recuperar o acesso</span>. Valem duas provas: documento oficial original com foto, mostrado pessoalmente, ou requerimento com assinatura eletrônica verificada. Nenhum
+        dos dois entra no GPS. Todos os e-mails da conta são avisados.</p></li>
+      <li><span class="passo">2</span><span class="titulo">Outra pessoa aprova</span>
+        <p>Só um Gestor, e nunca quem registrou. A página mostra a prova, o motivo, os prazos correndo e a última notícia de cada e-mail.</p></li>
+      <li><span class="passo">3</span><span class="titulo">A própria pessoa conclui</span>
+        <p>Em até cinco dias, ela entra no portal com o e-mail novo, informa o código e confirma o CPF. Só então a conta muda: os e-mails antigos saem, e quem estava com ela aberta precisa entrar de novo.</p></li>
+    </ol>
+    <ul>
+      <li><strong>Nenhuma inscrição, vaga ou prazo muda.</strong> A página não calcula nem sugere devolução de prazo: essa decisão é de outra autoridade.</li>
+      <li><strong>Até a conclusão, dá para encerrar</strong> o pedido, com motivo. Depois, não há como reverter: a titular que prove quem é passa por outra recuperação.</li>
+      <li><strong>Só para quem tem inscrição enviada</strong>, e com todas as inscrições na mesma unidade. Quem nada enviou pode entrar com outro e-mail e começar de novo.</li>
+      <li><strong>O portal previne.</strong> Quem entra por um e-mail só é convidado a cadastrar um segundo, e a tela do código diz o que fazer a quem não abre mais a caixa.</li>
+      <li><strong>O e-mail que saiu da conta não a abre mais</strong>, por caminho nenhum, nem recebe avisos dela. Vale também quando a própria pessoa o remove, em <span class="rotulo-ui">Acesso à conta</span>.</li>
+    </ul>
+    <div class="aviso aviso-lacuna"><span class="titulo">O que a instituição precisa validar antes da produção</span>
+      <p>Que provas e assinaturas valem, quem pode pedir por outra pessoa, onde e por quanto tempo se guarda o requerimento, e a regra do prazo de quem ficou sem acesso. Nenhuma chave impede o uso antes disso: o item está na lista do manual de implantação.</p>
+    </div>
+
+    <details class="evidencia"><summary>Onde isso mora no código</summary><div class="evidencia-corpo"><dl>
+      <dt>O registro das tentativas e das mensagens</dt><dd><code>apoio/application/tentativas.py</code> · <code>apoio/application/envios.py</code> · <code>apoio/application/retencao.py</code></dd>
+      <dt>A consulta</dt><dd><code>apoio/views.py</code> · <code>apoio/application/procura.py</code> · <code>apoio/application/pessoa.py</code> · <code>apoio/application/possibilidades.py</code></dd>
+      <dt>A recuperação</dt><dd><code>identidade/application/recuperacao.py</code> · <code>apoio/recuperacao.py</code></dd>
+      <dt>Isolamento</dt><dd>Nada do certame lê o registro: <code>backend/tests/test_apoio_nao_decide.py</code></dd>
+      <dt>Especificação</dt><dd><code>specs/235-registro-do-que-se-perde/</code> · <code>236-apoio-ao-atendimento/</code> · <code>237-recuperacao-de-acesso/</code></dd>
     </dl></div></details>
   </section>
 
@@ -15193,7 +15274,9 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
         <thead><tr><th>Situação</th><th>Assunto</th><th>Para quem</th><th>O que leva — e o que não leva</th></tr></thead>
         <tbody>
           <tr><td>Código de acesso (entrar ou adicionar e-mail)</td><td><em>“Seu código de acesso — Seleções Cefor/Ifes”</em> / <em>“Confirme este e-mail — Seleções Cefor/Ifes”</em></td><td>O endereço que pediu</td><td>O código e a validade. Sem link que autentica, sem CPF, sem dado de inscrição — a caixa ainda não se sabe de quem é</td></tr>
-          <tr><td>Mudança de acesso à conta</td><td><em>“Mudança no acesso à sua conta — Seleções Cefor/Ifes”</em></td><td>O e-mail principal</td><td>Qual endereço foi acrescentado ou removido, e com quem falar se não foi a pessoa</td></tr>
+          <tr><td>Mudança de acesso à conta</td><td><em>“Mudança no acesso à sua conta — Seleções Cefor/Ifes”</em></td><td>O e-mail principal</td><td>Qual endereço foi acrescentado ou removido, e com quem falar se não foi a pessoa. Desde 29/12, também quando o endereço entra pela confirmação do CPF</td></tr>
+          <tr><td>Pedido de recuperação de acesso (237)</td><td><em>“Pediram para trocar o e-mail da sua conta — Seleções …”</em></td><td>Todos os e-mails da conta</td><td>O e-mail novo, que nada mudou ainda e com quem falar se não foi a pessoa. Sem link e sem CPF. Ver <a href="#recuperacao-de-acesso">a recuperação</a></td></tr>
+          <tr><td>Recuperação de acesso concluída (237)</td><td><em>“O e-mail da sua conta mudou — Seleções …”</em></td><td>Os e-mails que saíram da conta. É a última mensagem que recebem dela</td><td>O e-mail que passou a abrir a conta e com quem falar. Sem link e sem CPF</td></tr>
           <tr><td>Inscrição enviada</td><td><em>“Sua inscrição foi enviada — Edital NN/AAAA”</em></td><td>O e-mail gravado na Inscrição</td><td>Protocolo, código de verificação, Perfil, concorrência (só no Perfil com Modalidades), documentos recebidos, <em>“O que acontece agora”</em> (<em>“Enviada não quer dizer aceita”</em>) e o botão <span class="rotulo-ui">Ver meu comprovante</span>. Sem CPF, telefone, data de nascimento, anexo e link que autentica. Enviado depois de gravar, <strong>uma vez só</strong>, com cada tentativa na trilha — falha de envio não custa a inscrição. Ver <a href="#confirmacao-da-inscricao">a confirmação da inscrição</a></td></tr>
           <tr><td>Cancelamento da inscrição pela titular (190)</td><td><em>“Sua inscrição foi cancelada — Edital NN/AAAA”</em></td><td>Toda credencial da conta</td><td>A seleção, o protocolo, o Perfil, o instante do cancelamento, que outra inscrição pode ser feita até o fim do período, e o que fazer se não foi a pessoa. Sem CPF, nome, documento nem link que autentica. A falha de entrega não desfaz o cancelamento e fica registrada</td></tr>
           <tr><td>Suspensão das inscrições (194)</td><td><em>“Inscrições suspensas — Edital NN/AAAA”</em></td><td>Quem tem rascunho e as titulares de inscrição enviada no Edital, um aviso por pessoa</td><td>Desde quando, que o rascunho fica guardado ou que a inscrição enviada continua enviada e pode ser cancelada, e o endereço da página da seleção, onde está o documento. Sem o motivo inteiro e sem dado de outra pessoa. A falha de entrega não desfaz a suspensão</td></tr>
@@ -15639,9 +15722,9 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
   <section id="papeis">
     <h2>Os papéis que existem hoje <span class="selo selo-impl">Implementado</span></h2>
     <p class="miudo">
-      São <strong>onze papéis</strong> de operação em <code>PAPEIS</code> — o oitavo, do piloto do
+      São <strong>doze papéis</strong> de operação em <code>PAPEIS</code> — o oitavo, do piloto do
       assistente, desde a 071; o nono, Comunicação, desde a 111; o décimo, Formalização, desde a 117;
-      o décimo primeiro, Captação, desde a 232 —, e mais três de acesso, que só dão o
+      o décimo primeiro, Captação, desde a 232; o décimo segundo, Apoio ao atendimento, desde a 236 —, e mais três de acesso, que só dão o
       poder de conceder acesso (<a href="#gestao-de-acessos">ver abaixo</a>). Há duas maneiras de
       receber um papel. Na <strong>escolha de identidade do ambiente de demonstração</strong>, que só
       existe fora de produção, cada responsabilidade entra com aquele papel e só ele, e a entrada de
@@ -15658,13 +15741,14 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
           <tr><td><strong>Elaborador</strong></td><td><code>edital:elaborar</code>, <code>edital:submeter</code>, <code>retificacao:elaborar</code>, <code>retificacao:submeter</code>, <code>rascunho:ler</code></td><td>Quem escreve não conclui sozinho</td></tr>
           <tr><td><strong>Homologador</strong></td><td><code>edital:homologar</code>, <code>retificacao:homologar</code>, <code>rascunho:ler</code></td><td>A segunda assinatura</td></tr>
           <tr><td><strong>Publicador</strong></td><td><code>edital:publicar</code>, <code>retificacao:publicar</code>, <code>resultado:publicar</code>, <code>aviso:enviar</code>, <code>rascunho:ler</code></td><td>Divulgar resultado é capacidade <em>própria</em>: emitir a ordem não dá o poder de publicá-la. Avisar os candidatos também: quem avisa não ganha, por avisar, o poder de publicar (066)</td></tr>
-          <tr><td><strong>Gestor</strong></td><td><code>processo:criar|ativar|encerrar|cancelar</code>, <code>edital:criar|encerrar|cancelar</code>, <code>retificacao:cancelar</code>, <code>comissao:gerir</code>, <code>inscricao:consultar</code>, <code>visao:consultar</code>, <code>captacao:consultar</code>, <code>captacao:gerir_televisoes</code>, <code>autoridade:gerir</code>, <code>aviso:enviar</code>, <code>rascunho:ler</code></td><td>Conduz o certame. Ler dado pessoal de candidato é permissão própria; ler o panorama institucional também — está no Gestor porque é ele quem conduz os Processos do escopo. Manter as autoridades da unidade é configuração administrativa, e não dá o poder de publicar (060)</td></tr>
+          <tr><td><strong>Gestor</strong></td><td><code>processo:criar|ativar|encerrar|cancelar</code>, <code>edital:criar|encerrar|cancelar</code>, <code>retificacao:cancelar</code>, <code>comissao:gerir</code>, <code>inscricao:consultar</code>, <code>visao:consultar</code>, <code>captacao:consultar</code>, <code>captacao:gerir_televisoes</code>, <code>apoio:consultar</code>, <code>apoio:reenviar</code>, <code>recuperacao:pedir</code>, <code>recuperacao:aprovar</code>, <code>autoridade:gerir</code>, <code>aviso:enviar</code>, <code>rascunho:ler</code></td><td>Conduz o certame. Ler dado pessoal de candidato é permissão própria; ler o panorama institucional também — está no Gestor porque é ele quem conduz os Processos do escopo. Manter as autoridades da unidade é configuração administrativa, e não dá o poder de publicar (060)</td></tr>
           <tr><td><strong>Julgador de recursos</strong></td><td><code>recurso:julgar</code></td><td>Papel <strong>próprio</strong>: pendurá-lo em qualquer papel existente concederia o julgamento, por construção, a quem tende a estar impedido</td></tr>
           <tr><td><strong>Auditor</strong></td><td><code>auditoria:consultar</code></td><td>Lê a trilha e o que ela sustenta — e consulta, sem agir, o trabalho das Etapas e dos marcos. Desde a 108, lê também a <a href="#trilha-da-unidade">Trilha da unidade</a></td></tr>
           <tr><td><strong>Exportador de matrículas</strong></td><td><code>matricula:exportar</code></td><td>Papel <strong>próprio</strong>: ler um dossiê por vez e baixar o conjunto inteiro são atos distintos. Nenhum outro papel exporta</td></tr>
           <tr><td><strong>Comunicação</strong></td><td><code>material:gerar</code></td><td>Papel <strong>próprio</strong> (111): gera os textos, as peças por família e formato e o pacote do <a href="#kit-de-divulgacao">Kit de divulgação</a> de um Edital publicado, e não concede mais nada. Desde a <a href="#leitura-do-nao-publicado">112</a>, quem só tem este papel não sabe de Edital nem de Retificação antes da publicação</td></tr>
           <tr><td><strong>Formalização</strong></td><td><code>formalizacao:acessar</code></td><td>Papel <strong>próprio</strong> (117): sem designação para um Edital, não dá nada; com ela, vê os aptos daquele Edital, a página de cada um e quem deixou de ser apto, e exporta os documentos definidos (<a href="#formalizacao">ver</a>). Não confere nem registra desfecho. Quem designa é a presidência do Processo ou o Administrador de acessos da unidade</td></tr>
           <tr><td><strong>Captação</strong></td><td><code>captacao:consultar</code></td><td>Papel <strong>próprio</strong> (232): abre a <a href="#central-de-captacao">central de captação</a> da unidade, que só traz totais, e mais nada da gestão. Não convida ninguém nem cria link de TV</td></tr>
+          <tr><td><strong>Apoio ao atendimento</strong></td><td><code>apoio:consultar</code>, <code>recuperacao:pedir</code></td><td>Papel <strong>próprio</strong> (236, 237): <a href="#apoio-ao-atendimento">consulta</a> o que o GPS registrou de quem escreveu, com o CPF mascarado, e registra o pedido de <a href="#recuperacao-de-acesso">recuperação de acesso</a>, que outra pessoa aprova. Não abre a ficha nem os documentos</td></tr>
           <tr><td><strong>Participante do piloto do assistente</strong></td><td><code>assistente:piloto</code></td><td>Papel <strong>próprio</strong> (071): o piloto tem participantes escolhidos, e cada pergunta chama um serviço com custo. Nenhum outro papel conversa com o assistente, e este não concede mais nada. Os registros do piloto não têm tela, e por isso não há segunda permissão. Ver <a href="#assistente-do-edital">o assistente de dúvidas</a></td></tr>
           <tr><td><strong>Presidente da comissão</strong></td><td>— <em>não é papel</em></td><td>É vínculo, na linha do membro. Autoriza gerir a comissão <em>daquele</em> Processo e conduzir o trabalho dele</td></tr>
           <tr><td><strong>Membro da comissão</strong></td><td>— <em>não é papel</em></td><td>Autoriza atuar nas Etapas a que estiver <strong>alocado</strong>, e só nelas</td></tr>
@@ -15852,6 +15936,7 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
         <tr><td><span class="rotulo-ui">Central de captação</span> (232)</td><td>Trabalho</td><td>Gestor e Captação (<code>captacao:consultar</code>), onde a central está ligada. Abre fora da moldura da gestão</td></tr>
         <tr><td><span class="rotulo-ui">Agenda</span> (101)</td><td>Trabalho</td><td>Toda identidade</td></tr>
         <tr><td><span class="rotulo-ui">Formalização</span> (117)</td><td>Trabalho</td><td>Formalização (<code>formalizacao:acessar</code>)</td></tr>
+        <tr><td><span class="rotulo-ui">Apoio ao atendimento</span> (236)</td><td>Trabalho</td><td>Gestor e Apoio ao atendimento (<code>apoio:consultar</code>)</td></tr>
         <tr><td><span class="rotulo-ui">Modelos de Edital</span> (188)</td><td>Trabalho</td><td>Quem elabora (<code>edital:elaborar</code>), em qualquer unidade, e quem cura (<code>modelo:curar</code>)</td></tr>
         <tr><td><span class="rotulo-ui">Autoridades da unidade</span></td><td>Unidade</td><td>Gestor (<code>autoridade:gerir</code>)</td></tr>
         <tr><td><span class="rotulo-ui">Modelos de aviso</span></td><td>Unidade</td><td>Publicador e Gestor (<code>aviso:enviar</code>)</td></tr>
@@ -15866,10 +15951,10 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
         <tr><td><span class="rotulo-ui">Documentação do Sistema</span> (105)</td><td>Ajuda</td><td>Toda identidade</td></tr>
       </tbody>
     </table></div>
-    <p>O Gestor vê Processos Seletivos, Minhas atividades, Visão Geral, a Central de captação onde ela está ligada, Agenda, Autoridades da unidade e
+    <p>O Gestor vê Processos Seletivos, Minhas atividades, Visão Geral, a Central de captação onde ela está ligada, Agenda, Apoio ao atendimento, Autoridades da unidade e
       Modelos de aviso; o Publicador, Processos Seletivos, Minhas atividades, Agenda e Modelos de aviso; o
       Auditor, a Trilha da unidade além das três comuns. Os demais papéis, e quem só tem vínculo de
-      comissão, veem Processos Seletivos, Minhas atividades e Agenda (a Formalização e a Captação veem também a seção delas), sem o grupo Unidade. Toda identidade vê
+      comissão, veem Processos Seletivos, Minhas atividades e Agenda (a Formalização, a Captação e o Apoio ao atendimento veem também a seção deles), sem o grupo Unidade. Toda identidade vê
       <span class="rotulo-ui">Arquivo de configuração</span>, a orientação da <a href="#arquivo-de-configuracao">importação</a>,
       <span class="rotulo-ui">Novidades</span> e a <span class="rotulo-ui">Documentação do Sistema</span>, no grupo Ajuda, esta por último: ela abre
       esta página, fora da moldura da gestão, com um <span class="rotulo-ui">Voltar</span> no pé da barra
@@ -15931,7 +16016,7 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
       <thead><tr><th>Papel de acesso</th><th>Capacidades</th><th>Concede</th><th>Quem o concede</th></tr></thead>
       <tbody>
         <tr><td><strong>Integrante da unidade</strong></td><td>nenhuma</td><td>—</td><td>O Administrador de acessos. Serve a quem só atua em comissão: dá a entrada na unidade, e nada mais</td></tr>
-        <tr><td><strong>Administrador de acessos da unidade</strong></td><td><code>acesso:gerir</code>, <code>acesso:consultar</code></td><td>Os onze papéis de operação e o Integrante, na unidade dele; e designa para a formalização (117)</td><td>O Administrador institucional</td></tr>
+        <tr><td><strong>Administrador de acessos da unidade</strong></td><td><code>acesso:gerir</code>, <code>acesso:consultar</code></td><td>Os doze papéis de operação e o Integrante, na unidade dele; e designa para a formalização (117)</td><td>O Administrador institucional</td></tr>
         <tr><td><strong>Administrador institucional</strong></td><td><code>acesso:administrar</code>, <code>unidade:administrar</code> (110), <code>assistente:habilitar</code> (170), <code>modelo:curar</code> (188), <code>ambiente:diagnosticar</code> (224)</td><td>O Administrador de acessos de cada unidade; suspende e reativa pessoas; cadastra unidades; habilita o assistente do Edital; cura a biblioteca de Modelos de Edital; vê o <a href="#diagnostico-do-ambiente">diagnóstico do ambiente</a> — e continua sem permissão sobre Processo, Edital ou resultado</td><td>Ninguém pela tela: é designado por ato, e entra pelos comandos <code>conceder_</code>, <code>retirar_</code> e <code>substituir_administracao_institucional</code></td></tr>
       </tbody>
     </table></div>
@@ -16692,11 +16777,12 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
       o quê, sobre o quê, por quem — pelo nome, ou <em>“Implantação”</em> —, a transição, os dados
       antes→depois e o motivo. Só lê: nada se grava, e nenhuma migration entrou. Desde 28/12, criar, trocar e retirar o
       <a href="#link-da-tv">link de uma TV</a> aparece em <em>Acessos</em>, com o nome do aparelho e sem a chave; o convite para acompanhar um Edital fica na trilha do Edital, sem o nome nem o e-mail.
+      Desde 29/12, há também o assunto <em>Apoio ao atendimento</em>: quem consultou a página de que pessoa, e cada passo de uma <a href="#recuperacao-de-acesso">recuperação de acesso</a>.
     </p>
     <p>
       Abre para quem tem <code>auditoria:consultar</code> na unidade ativa — o Auditor —; os demais recebem
       a recusa explicada, e o Gestor também. Não aparecem: o texto do modelo e do aviso, nenhum dado de
-      candidato, a suspensão de pessoa, as entradas e saídas de sessão, os atos do nível institucional e os
+      candidato além do nome de quem foi consultado no Apoio, a suspensão de pessoa, as entradas e saídas de sessão, os atos do nível institucional e os
       atos de Processo, Edital e comissão, que estão na trilha de cada um. Quem audita o nível
       institucional, e se as sessões e o Gestor entram aqui, são decisões que a 108 deixou ao usuário.
     </p>
@@ -16763,6 +16849,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
           <tr><td>Exportação em massa</td><td>Papel próprio, população escolhida explicitamente, arquivo não retido, registro append-only sem dado de candidato</td></tr>
           <tr><td>Relatórios do Edital e da unidade</td><td>Nenhum nome de candidato; os fatos não públicos — eliminação, recurso, convocação, ocupação — só por Perfil, e omitidos abaixo de 5 inscrições enviadas, com a supressão complementar que impede recuperá-los por diferença (099, 100). Cada emissão fica na trilha com o resumo do arquivo, e o arquivo não é guardado. O limiar espera o encarregado de dados</td></tr>
           <tr><td>Central de captação</td><td>Só totais: nenhum nome, CPF, e-mail, protocolo, modalidade ou instante de envio, e o município com menos de 5 inscrições somado sem nome, já no servidor (232). De quem foi convidado ficam guardados o nome e o e-mail, mesmo depois de retirado o acesso, fora da trilha e do log (233). Da TV, o GPS guarda só o resumo da chave (234). Os municípios na televisão esperam o encarregado de dados. Ver <a href="#central-nao-mostra">o que ela não mostra</a></td></tr>
+          <tr><td>Apoio ao atendimento</td><td>CPF mascarado, sem abrir a ficha nem os documentos, só de quem tem inscrição na unidade, e cada consulta na trilha (236). O registro das tentativas e das mensagens não leva o que a pessoa digitou nem nome de arquivo, e dura um ano, ou 30 dias sem conta (235). A prova da recuperação de acesso não entra no GPS (237). Os prazos esperam a validação institucional. Ver <a href="#apoio-ao-atendimento">o Apoio</a></td></tr>
           <tr><td>Respostas de erro</td><td><code>application/problem+json</code>, sem <em>stack trace</em>, credencial ou detalhe interno. O erro interno tem página própria, que não depende do banco nem da sessão e pede para conferir se o envio foi registrado antes de repetir</td></tr>
           <tr><td>Perguntas do piloto do assistente</td><td>CPF, e-mail e telefone mascarados na pergunta gravada, e o CPF também na resposta — o que o próprio código diz não ser anonimização; nenhuma coluna diz quem perguntou. Com serviço de inferência externo, a pergunta que traz um desses dados é recusada, e não mascarada. As trocas se excluem 90 dias depois do relatório final do piloto. Ver <a href="#assistente-do-edital">o assistente</a></td></tr>
           <tr><td>Tamanho do envio</td><td>Um formulário aceita até 13.000 campos, limite medido para o maior Edital previsto (66 Perfis). O limite é global — vale também no portal —, e o corpo continua preso a 2,5 MB. Acima dele, a composição volta à etapa com recusa legível, em vez de uma página de erro</td></tr>
@@ -16777,6 +16864,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
         <tbody>
           <tr><td>Código de acesso</td><td>É o fator de acesso do candidato. Não leva CPF nem dado de inscrição: a caixa ainda não se sabe de quem é</td></tr>
           <tr><td>Aviso de mudança de credencial</td><td>Diz à caixa principal que outra passou a alcançar a conta, ou deixou de alcançar</td></tr>
+          <tr><td>Avisos da recuperação de acesso (237)</td><td>Dizem à titular que alguém pediu para trocar o e-mail da conta, a tempo de contestar, e depois que ele mudou. São dois: um no pedido, outro na conclusão. Ver <a href="#recuperacao-de-acesso">a recuperação</a></td></tr>
           <tr><td>Confirmação do envio da inscrição</td><td>Recibo do ato mais importante da pessoa, com o protocolo; sem CPF e sem telefone. Sai depois de gravar: falha de envio não custa a inscrição</td></tr>
           <tr><td>Convocação por mensagem individual</td><td>Ato da Administração dirigido à pessoa, admitido porque o Edital declara que comunica assim</td></tr>
           <tr><td>Aviso de pendência documental (134, aviso)</td><td>Diz a quem tem documento pendente na convocação que há o que revisar e, à parte, o que ainda não enviou, sem o motivo, que fica no portal. Enviado por gesto da comissão, nunca pela conferência</td></tr>
@@ -17215,6 +17303,8 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
 <tr data-marca="parc"><td><a href="#central-de-captacao">Acompanhar ao vivo as inscrições em andamento, no computador ou numa televisão</a></td><td><span class="selo selo-parc">Parcial</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Por unidade, Edital e oferta, só com totais. Gestor e papel Captação (232). Desligada em produção até a resposta do encarregado de dados.</td></tr>
 <tr data-marca="parc"><td><a href="#convite-para-acompanhar">Convidar por e-mail quem precisa acompanhar as inscrições de um Edital</a></td><td><span class="selo selo-parc">Parcial</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Sem conta no GPS, com um código a cada 7 dias (233). Desligada em produção, com a central.</td></tr>
 <tr data-marca="parc"><td><a href="#link-da-tv">Criar pela tela o link com que uma TV mostra a central</a></td><td><span class="selo selo-parc">Parcial</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Só o Gestor; vale até ser retirado (234). Não aberto numa televisão de verdade. Desligada em produção, com a central.</td></tr>
+<tr data-marca="impl"><td><a href="#apoio-ao-atendimento">Consultar o que aconteceu com quem pediu ajuda, com resposta sugerida</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Gestor e papel Apoio ao atendimento (235 e 236). Não é sistema de chamados.</td></tr>
+<tr data-marca="parc"><td><a href="#recuperacao-de-acesso">Recuperar o acesso de quem perdeu todos os e-mails da conta</a></td><td><span class="selo selo-parc">Parcial</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Duas pessoas da equipe, e a titular conclui (237). Espera a validação institucional das provas e da guarda.</td></tr>
 <tr data-marca="lacun"><td><a href="#painel">Progresso da avaliação no painel</a></td><td><span class="selo selo-lacun">Lacuna</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td></td></tr>
       </tbody>
     </table></div>
@@ -17296,6 +17386,8 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
 
   <section id="perguntas-operar">
     <h2>Pessoas e operação</h2>
+    <details class="pergunta"><summary>Um candidato escreveu que não conseguiu entrar ou enviar. Onde vejo o que houve?</summary><div><p>Em <span class="rotulo-ui">Apoio ao atendimento</span>, na barra. Procure pelo nome, pelo e-mail, pelo CPF ou pelo protocolo: a página diz o que a pessoa tentou, o que ela pode fazer e sugere a resposta. <a href="#apoio-ao-atendimento">Mais</a></p></div></details>
+    <details class="pergunta"><summary>E se o candidato perdeu o e-mail da conta?</summary><div><p>Se enviou inscrição, a equipe registra o pedido de recuperação, outra pessoa aprova, e o candidato entra com o e-mail novo, o código e o CPF. <a href="#recuperacao-de-acesso">Mais</a></p></div></details>
     <details class="pergunta"><summary>Como entro na gestão?</summary><div><p>Pelo portal, <span class="rotulo-ui">Área de gestão</span> › <span class="rotulo-ui">Acessar ambiente de demonstração</span> › a identidade, com o seletor de identidade ligado. Onde houver provedor institucional, <span class="rotulo-ui">Entrar com a conta institucional</span>, e os papéis vêm dos acessos que a unidade concedeu. Sem nenhum dos dois, a página de acesso responde <code>503</code>. <a href="#entrar-e-navegar">Mais</a></p></div></details>
     <details class="pergunta"><summary>Por que não vejo a Visão Geral na barra?</summary><div><p>Porque a barra só mostra o que a autorização abriria: Visão Geral e Autoridades da unidade são do Gestor; Modelos de aviso, do Publicador e do Gestor. <a href="#barra-da-gestao">Mais</a></p></div></details>
     <details class="pergunta"><summary>Como a TI configura e comprova o correio e o Ollama?</summary><div><p>Pelo §10.4 de <code>doc/implantacao-em-producao-ubuntu.md</code> (073), em nove passos, cada um dizendo o que prova: ler a configuração não contata ninguém; o teste de conexão do correio e as leituras do Ollama não enviam nem inferem; o envio de teste e a verificação do serviço de inferência são a ação real. Uma tabela lista, para cada erro, as causas possíveis e como separá-las. Nada disso tem tela. <a href="#maturidade">Maturidade</a></p></div></details>
@@ -17398,6 +17490,10 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
   <dd class="ex">Aplicar a Modalidade PcD do Perfil de Vitória aos outros seis Perfis.</dd>
   <dd class="rel"><a href="#g-duplicar">Duplicar Perfil</a> · <a href="#g-padrao">Padrão</a> · <a href="#g-excecao">Exceção (configuração)</a></dd>
   <dd class="mais"><a href="#heranca">Saiba mais →</a></dd>
+  <dt id="g-apoio-ao-atendimento" data-letra="A">Apoio ao atendimento</dt>
+  <dd class="def">A consulta de quem responde ao candidato: o que ele tentou, as mensagens que saíram e o que ainda pode fazer. É também o papel de quem só faz isso.</dd>
+  <dd class="ex">O código não chegou porque o servidor de correio recusou o endereço.</dd>
+  <dd class="mais"><a href="#apoio-ao-atendimento">Saiba mais →</a></dd>
   <dt id="g-apresentacao-por-perguntas" data-letra="A">Apresentação por perguntas</dt>
   <dd class="def">A forma do documento do Edital nascido depois da 069: as seções reunidas sob a pergunta do candidato a que respondem, com subseções numeradas, precedidas de resumo e sumário. Decidida pela assinatura do catálogo gravada no Edital; o Edital anterior mantém a forma plana.</dd>
   <dd class="ex">“Quem pode se inscrever?” reúne Público-alvo, Requisitos gerais e os requisitos dos Perfis.</dd>
@@ -17853,6 +17949,10 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
   <dd class="ex">INF-VIT tem três recortes: ampla, PPI, PcD.</dd>
   <dd class="rel"><a href="#g-perfil">Perfil de Vaga</a> · <a href="#g-modalidade">Modalidade de Concorrência</a> · <a href="#g-ato-de-ordenacao">Ato de ordenação</a></dd>
   <dd class="mais"><a href="#classificacao">Saiba mais →</a></dd>
+  <dt id="g-recuperacao-de-acesso" data-letra="R">Recuperação de acesso</dt>
+  <dd class="def">O caminho de volta de quem enviou inscrição e perdeu todos os e-mails da conta: uma pessoa registra, outra aprova, e a titular conclui com o e-mail novo, o código e o CPF.</dd>
+  <dd class="rel"><a href="#g-apoio-ao-atendimento">Apoio ao atendimento</a></dd>
+  <dd class="mais"><a href="#recuperacao-de-acesso">Saiba mais →</a></dd>
   <dt id="g-recurso" data-letra="R">Recurso</dt>
   <dd class="def">A peça do candidato contra um resultado divulgado ou um Resultado de Etapa seu, dentro da janela. Admissibilidade e mérito; quatro espécies de decisão; sem anexo por decisão.</dd>
   <dd class="ex">REC-2026-8H3K2MXQ.</dd>
@@ -18612,6 +18712,8 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
         <tr><td>Unidades · cadastrar · ficha · editar · desativar · reativar <span class="selo selo-impl">nova</span></td><td><code>/gestao/administracao-de-unidades</code> e sub-rotas</td><td>Administrador institucional (<code>unidade:administrar</code>)</td></tr>
         <tr><td>Assistente do Edital · habilitar e desabilitar o piloto · habilitar e desabilitar a página pública de um Edital <span class="selo selo-impl">nova</span></td><td><code>/gestao/administracao-do-assistente</code> · <code>…/piloto/&lt;habilitar|desabilitar&gt;</code> · <code>…/editais/&lt;id&gt;/&lt;habilitar|desabilitar&gt;</code></td><td>Administrador institucional (<code>assistente:habilitar</code>), só pela entrada institucional</td></tr>
         <tr><td>Diagnóstico do ambiente · verificar · mensagem de teste · recebimento <span class="selo selo-impl">nova</span></td><td><code>/gestao/administracao-do-ambiente</code> e sub-rotas</td><td>Administrador institucional (<code>ambiente:diagnosticar</code>), só pela entrada institucional</td></tr>
+        <tr><td>Apoio ao atendimento · pessoa · e-mail sem conta · equipe · código de referência · reenviar a confirmação <span class="selo selo-impl">nova</span></td><td><code>/gestao/apoio-ao-atendimento/</code> e sub-rotas</td><td>Gestor e Apoio ao atendimento (<code>apoio:consultar</code>); o reenvio, só o Gestor</td></tr>
+        <tr><td>Recuperar o acesso de uma pessoa <span class="selo selo-impl">nova</span></td><td><code>/gestao/apoio-ao-atendimento/pessoas/&lt;id&gt;/recuperar</code></td><td>Gestor e Apoio registram e encerram; só o Gestor aprova, e nunca o próprio pedido</td></tr>
         <tr><td>Novidades do GPS <span class="selo selo-impl">nova</span></td><td><code>/gestao/novidades</code></td><td>toda identidade</td></tr>
         <tr><td>Trilha da unidade <span class="selo selo-impl">nova</span></td><td><code>/gestao/trilha-da-unidade</code></td><td>Auditor, fora do nível institucional; os demais, recusa explicada</td></tr>
         <tr><td>Documentação do Sistema (esta página) <span class="selo selo-impl">nova</span></td><td><code>/gestao/documentacao/</code> · <code>…/&lt;arquivo&gt;</code></td><td>toda identidade; arquivo fora da lista, 404</td></tr>
@@ -19134,6 +19236,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
       <table>
         <thead><tr><th>Data</th><th>Base</th><th>O que mudou</th></tr></thead>
         <tbody>
+          <tr><td>29/12/2026</td><td>O Apoio ao atendimento e a recuperação de acesso (235 a 237, #768 e #769)</td><td><a href="#apoio-ao-atendimento">O que aconteceu com quem escreveu</a>, seção nova, com <a href="#recuperacao-de-acesso">a recuperação de acesso</a>. Também o papel novo, o menu, os e-mails, os dados pessoais e a trilha da unidade. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
           <tr><td>28/12/2026</td><td>A reavaliação que sai pior (018, #756)</td><td><a href="#reavaliacao-que-sai-pior">Ela termina, com o resultado mantido</a>; saiu da lista de lacunas. As Novidades ganharam as notas do #752 e do #756. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
           <tr><td>28/12/2026</td><td>A central de captação (232 a 234, #763 a #765)</td><td><a href="#central-de-captacao">As inscrições chegando, ao vivo</a>, seção nova: as três telas, quem vê, <a href="#convite-para-acompanhar">o convite por e-mail</a>, <a href="#link-da-tv">o link da TV</a> e o que falta antes de ligar. Também o papel Captação, o menu, os e-mails, os dados pessoais e a trilha da unidade. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
           <tr><td>28/12/2026</td><td>A carta da convocação (231, #757)</td><td><a href="#carta-da-convocacao">A convocação chega como carta</a>, seção nova: o e-mail, o painel verde da página e a mensagem como ela chega, na conferência. Corrigidos o que o e-mail leva da pessoa e o assunto da mensagem individual. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
