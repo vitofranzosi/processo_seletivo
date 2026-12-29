@@ -633,13 +633,7 @@ def replace_draft(
             )
         # O contato (238), com a mesma distinção e a conferência de quem cria e de quem compõe.
         if contato is not None:
-            atualizacao |= regra_do_contato.colunas(
-                regra_do_contato.conferir(
-                    contato.get(regra_do_contato.EMAIL),
-                    contato.get(regra_do_contato.TELEFONE),
-                    contato.get(regra_do_contato.WHATSAPP),
-                )
-            )
+            atualizacao |= regra_do_contato.colunas(regra_do_contato.conferir_dados(contato))
         compare_and_swap(
             Edital.objects,
             pk=edital.pk,

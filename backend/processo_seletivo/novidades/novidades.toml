@@ -21,8 +21,8 @@ categoria = "novidade"
 relevancia = "relevante"
 titulo = "As dúvidas dos candidatos chegam a quem cuida do Edital"
 resumo = """
-Cada Edital novo tem o seu e-mail de contato e, se você quiser, um telefone ou WhatsApp. Ele sai no documento e
-na página da seleção. E quem responder a um e-mail do GPS escreve direto para lá.
+Cada Edital novo tem o seu e-mail de contato e, se você quiser, telefone ou WhatsApp e horário de atendimento. Ele sai no
+documento e na página da seleção. E quem responder a um e-mail do GPS escreve direto para lá.
 """
 exemplo = """
 A Ana recebe a convocação do Edital 12/2026 e responde ao e-mail com uma dúvida. A mensagem chega à caixa da

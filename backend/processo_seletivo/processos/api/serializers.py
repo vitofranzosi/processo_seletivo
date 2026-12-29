@@ -13,6 +13,7 @@ class CreateEditalSerializer(serializers.Serializer):
     contactEmail = serializers.CharField(max_length=254)
     contactPhone = serializers.CharField(required=False, allow_blank=True, max_length=40)
     contactPhoneIsWhatsapp = serializers.BooleanField(required=False)
+    contactHours = serializers.CharField(required=False, allow_blank=True, max_length=150)
 
 
 class CreateProcessSerializer(serializers.Serializer):

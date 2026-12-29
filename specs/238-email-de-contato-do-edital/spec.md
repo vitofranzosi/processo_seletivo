@@ -6,9 +6,9 @@
 
 **Status**: Aprovada pelo usuário em 28/12/2026, na 3ª versão, com ordem de implementar. Implementada na branch em 28/12/2026; falta o SC-7407, que é humano.
 
-**Input**: Cada Edital passa a declarar o seu contato: um e-mail obrigatório e um telefone opcional, que pode ser WhatsApp. O contato é
-conteúdo normativo: gera um item do Edital, entra no resumo do PDF e, depois da publicação, só muda por Retificação. O sistema continua
-enviando por uma conta SMTP institucional única, e a resposta do candidato vai ao e-mail do contato, pelo cabeçalho `Reply-To`. Edital sem
+**Input**: Cada Edital passa a declarar o seu contato: um e-mail obrigatório, um telefone opcional, que pode ser WhatsApp, e um
+horário de atendimento opcional. O contato é conteúdo normativo: gera um item do Edital, entra no resumo do PDF e, depois da publicação, só
+muda por Retificação. O sistema continua enviando por uma conta SMTP institucional única, e a resposta do candidato vai ao e-mail do contato, pelo cabeçalho `Reply-To`. Edital sem
 contato e mensagem sem Edital usam no `Reply-To` o endereço do `From`. O `PORTAL_ATENDIMENTO` deixa de existir: o atendimento é o do Edital
 ou, na falta dele, o da unidade.
 
@@ -62,6 +62,7 @@ mensagens e o `Reply-To`.
    ganham acesso a ela.
 9. O item **mantém a palavra "exclusivamente"**, ciente do efeito no assistente de dúvidas.
 10. O `PORTAL_ATENDIMENTO` é **eliminado**. Vale o contato do Edital e, quando não houver, o canal da unidade.
+11. O contato ganha um campo opcional de **horário de atendimento** (29/12/2026). A versão anterior desta spec o deixava fora do escopo.
 
 O exemplo institucional que serve de modelo ao item:
 
@@ -136,6 +137,8 @@ como sairá no documento. Publicado, o PDF traz o item em "Informações gerais"
    campo.
 7. **Given** um Edital publicado com contato, **When** se lê o resumo do PDF, **Then** há uma linha de dúvidas com o contato e o número do
    item.
+8. **Given** o horário de atendimento informado, com ou sem telefone, **When** o documento é gerado, **Then** o item termina com a frase do
+   horário, e a linha do resumo também o traz.
 
 ---
 
@@ -244,7 +247,9 @@ inscreveu. Bruno ainda não tem inscrição e esbarra no limite de códigos: a t
   vínculo mais certo da pessoa.
 - **O texto livre já traz a frase das dúvidas.** Vários Editais e cinco modelos do GPS a trazem. O documento diria duas vezes, talvez com
   endereços diferentes. A Revisão adverte e mostra os dois lado a lado (FR-14017), sem impedir.
-- **Horário de atendimento** (*"no horário de 08h às 17h"*). Não é campo. A equipe o escreve no texto livre da seção.
+- **Horários diferentes para o e-mail e para o WhatsApp.** O campo é um só, em texto livre, e a frase vale para o contato inteiro. Quem precisa
+  distinguir escreve nele, como em *"WhatsApp: das 8h às 17h"*.
+- **Horário já com ponto final.** O item não o repete.
 - **Telefone fixo com WhatsApp.** É aceito: o número do exemplo institucional é um.
 - **0800, ramal ou número de fora do Brasil.** Não cabem no campo. Vão no texto livre.
 - **Telefone retirado.** A marca de WhatsApp sai junto.
@@ -271,7 +276,7 @@ inscreveu. Bruno ainda não tem inscrição e esbarra no limite de códigos: a t
 #### A. Os dados do contato
 
 - **FR-14000**: Cada Edital DEVE ter o seu contato, com um **e-mail**, um **telefone** opcional e a indicação de que o telefone **é
-  WhatsApp**. Editais diferentes PODEM ter contatos diferentes ou o mesmo.
+  WhatsApp**, e um **horário de atendimento** opcional. Editais diferentes PODEM ter contatos diferentes ou o mesmo.
 - **FR-14001**: Criar Edital DEVE exigir o e-mail em todos os caminhos: a criação do Processo com o primeiro Edital, a criação de outro
   Edital e a API. A recusa DEVE ser do domínio, e NÃO DEVE deixar nada gravado.
 - **FR-14002**: O e-mail DEVE ser um único endereço válido, sem nome de exibição, de até 254 caracteres e sem quebra de linha. Espaços nas
@@ -285,6 +290,8 @@ inscreveu. Bruno ainda não tem inscrição e esbarra no limite de códigos: a t
 - **FR-14006**: O sistema NÃO DEVE pedir nem guardar credencial, servidor ou permissão de envio associados ao contato.
 - **FR-14007**: Reaproveitamento, importação e modelo de Edital NÃO DEVEM levar o contato da origem nem substituir o do destino.
 - **FR-14008**: Os dados de demonstração e de treinamento DEVEM usar e-mails de domínio reservado, que não alcancem caixa real.
+- **FR-14009**: O horário de atendimento DEVE ser texto livre, numa linha só, de até 150 caracteres, e NÃO DEVE depender do telefone. Espaços a
+  mais e quebras de linha digitados DEVEM virar um espaço. O sistema NÃO DEVE interpretar o horário nem usá-lo em prazo ou envio.
 
 #### B. O item do Edital, a prévia e o resumo
 
@@ -297,13 +304,14 @@ inscreveu. Bruno ainda não tem inscrição e esbarra no limite de códigos: a t
   | Só o e-mail | *"Quaisquer dúvidas sobre o Processo Seletivo e sobre este Edital deverão ser esclarecidas exclusivamente pelo e-mail: ‹e-mail›."* |
   | E-mail e telefone | *"… exclusivamente pelo e-mail: ‹e-mail› ou pelo telefone: ‹número›."* |
   | E-mail e WhatsApp | *"… exclusivamente pelo e-mail: ‹e-mail› ou pelo WhatsApp: ‹número›."* |
+  | Horário, em qualquer dos casos | O texto acima, seguido de *"Horário de atendimento: ‹horário›."* |
 
 - **FR-14012**: O número DEVE sair formatado, como em *(27) 3198-0925*.
 - **FR-14013**: A composição DEVE mostrar a prévia do item, gerada pela mesma regra que o documento usa.
-- **FR-14014**: O **resumo do Edital** no PDF DEVE ganhar a linha **"Dúvidas"**, com o e-mail, o telefone ou WhatsApp quando houver, e a
-  remissão ao número do item, como as demais linhas (FR-1370 da `069`).
+- **FR-14014**: O **resumo do Edital** no PDF DEVE ganhar a linha **"Dúvidas"**, com o e-mail, o telefone ou WhatsApp e o horário quando
+  houver, e a remissão ao número do item, como as demais linhas (FR-1370 da `069`).
 - **FR-14015**: Sem contato declarado, item e linha do resumo NÃO DEVEM sair, e o documento DEVE ser igual ao de hoje.
-- **FR-14016**: O texto do item NÃO DEVE ser editável. Complemento, como o horário, DEVE ir no texto livre da seção.
+- **FR-14016**: O texto do item NÃO DEVE ser editável. Complemento DEVE ir no texto livre da seção.
 - **FR-14017**: A Revisão DEVE advertir, sem impedir, quando um texto livre do Edital trouxer e-mail ou telefone de dúvidas, repetido ou
   diferente do contato, e DEVE mostrar os dois lado a lado.
 - **FR-14018**: Os modelos de Edital do GPS que trazem essa frase DEVEM ganhar versão nova sem ela. A versão já lançada NÃO DEVE mudar.
@@ -321,7 +329,7 @@ inscreveu. Bruno ainda não tem inscrição e esbarra no limite de códigos: a t
 - **FR-14024**: Edital publicado antes desta entrega DEVE ser lido como **contato não declarado**, sem valor inventado. A falta NÃO DEVE
   impedir leitura, inscrição, envio nem Retificação de outro assunto.
 - **FR-14025**: A Retificação DEVE poder declarar o contato num Edital publicado sem ele. Declarado, o e-mail NÃO DEVE poder ser apagado, só
-  substituído; o telefone PODE ser acrescentado, trocado ou retirado.
+  substituído; o telefone e o horário PODEM ser acrescentados, trocados ou retirados.
 - **FR-14026**: Publicações, versões e documentos anteriores NÃO DEVEM mudar.
 
 #### D. O `Reply-To`
@@ -344,10 +352,11 @@ inscreveu. Bruno ainda não tem inscrição e esbarra no limite de códigos: a t
   mencionar o `Reply-To`.
 - **FR-14041**: Onde uma mensagem ou tela de um Edital cita o canal de atendimento, a ordem DEVE ser: o contato do Edital, o canal da
   unidade dele. Isto alcança a carta da convocação e o aviso de cancelamento da inscrição.
-- **FR-14042**: Nas mensagens e nas telas da conta, a frase DEVE citar o e-mail do contato. O telefone fica no documento e nas páginas (D-005).
+- **FR-14042**: Nas mensagens e nas telas da conta, a frase DEVE citar o e-mail do contato. O telefone e o horário ficam no documento e nas páginas
+  (D-005).
 - **FR-14043**: O texto de aviso já confirmado NÃO DEVE mudar (FR-3216 da `109`).
-- **FR-14044**: A página pública da seleção DEVE mostrar o contato da versão vigente, com o telefone ou WhatsApp quando houver. Sem contato,
-  NÃO DEVE mudar.
+- **FR-14044**: A página pública da seleção DEVE mostrar o contato da versão vigente, com o telefone ou WhatsApp e o horário quando
+  houver. Sem contato, NÃO DEVE mudar.
 - **FR-14045**: O assistente de dúvidas DEVE usar o contato declarado como canal do Edital, antes do que encontrar no texto. Texto com canal
   diferente DEVE continuar gerando ponto para revisão (FR-1440 da `070`).
 
@@ -369,8 +378,8 @@ inscreveu. Bruno ainda não tem inscrição e esbarra no limite de códigos: a t
 
 ### Requisitos de experiência
 
-- **UX-4100**: Na criação, o e-mail aparece junto dos dados do Edital, marcado como obrigatório, com a ajuda e o erro ao lado. Telefone e
-  WhatsApp aparecem ali como opcionais.
+- **UX-4100**: Na criação, o e-mail aparece junto dos dados do Edital, marcado como obrigatório, com a ajuda e o erro ao lado. Telefone,
+  WhatsApp e horário aparecem ali como opcionais.
 - **UX-4101**: O telefone é formatado durante a digitação e aceita número colado. Sem JavaScript, o campo funciona, e a conferência é do
   servidor.
 - **UX-4102**: A marca de WhatsApp é uma caixa de seleção, *"Este número é WhatsApp"*, ligada ao telefone e sem efeito enquanto ele está vazio.
@@ -379,8 +388,8 @@ inscreveu. Bruno ainda não tem inscrição e esbarra no limite de códigos: a t
 
 ### Key Entities
 
-- **Contato do Edital**: e-mail, telefone opcional e a indicação de WhatsApp. Conteúdo normativo do Edital, presente em toda publicação nova e
-  "não declarado" nas anteriores.
+- **Contato do Edital**: e-mail, telefone opcional, a indicação de WhatsApp e horário de atendimento opcional. Conteúdo
+  normativo do Edital, presente em toda publicação nova e "não declarado" nas anteriores.
 - **Unidade**: o canal de atendimento, que já existe, passa a ser obrigatório na unidade ativa.
 - **Remetente**: a configuração de envio da instalação, sem mudança.
 
@@ -524,7 +533,7 @@ As notas de revisão nessas specs entram com a implementação, e não com este 
 - Receber, guardar ou responder no GPS as respostas dos candidatos.
 - Enviar mensagem por WhatsApp ou SMS.
 - Verificar se a caixa ou o número existe, é lido ou tem WhatsApp.
-- Campo para horário de atendimento.
+- Horário estruturado por dia da semana, ou um horário para cada meio de contato.
 - Mais de um e-mail ou telefone por Edital, por assunto ou por Perfil.
 - O contato nas peças de divulgação, que usam o canal da unidade (FR-3820 da `119`).
 

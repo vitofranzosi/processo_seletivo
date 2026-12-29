@@ -22,7 +22,7 @@ from processo_seletivo.shared.concurrency import compare_and_swap
 def update_edital_identification(
     *, actor, edital_id, expected_revision, title, description, correlation_id, contato=None
 ):
-    """`contato` é `{contactEmail, contactPhone, contactPhoneIsWhatsapp}`; `None` o deixa como está.
+    """`contato` traz as chaves de `contato.CHAVES`; `None` o deixa como está.
 
     Quem grava o contato informa o e-mail: o Edital não volta a ficar sem ele (238, FR-14001).
     """
@@ -39,13 +39,7 @@ def update_edital_identification(
         )
     colunas = {}
     if contato is not None:
-        colunas = regra_do_contato.colunas(
-            regra_do_contato.conferir(
-                contato.get(regra_do_contato.EMAIL),
-                contato.get(regra_do_contato.TELEFONE),
-                contato.get(regra_do_contato.WHATSAPP),
-            )
-        )
+        colunas = regra_do_contato.colunas(regra_do_contato.conferir_dados(contato))
     with command_context() as now:
         try:
             edital = (

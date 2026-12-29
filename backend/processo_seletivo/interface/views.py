@@ -761,7 +761,9 @@ def _recusas_do_contato(dados):
             "ancora": CONTROLE_DO_CAMPO_DE_RAIZ[regra_do_contato.CHAVE_DA_RECUSA[codigo]],
         }
         for codigo, frase in regra_do_contato.problemas(
-            contato[regra_do_contato.EMAIL], contato[regra_do_contato.TELEFONE]
+            contato[regra_do_contato.EMAIL],
+            contato[regra_do_contato.TELEFONE],
+            contato[regra_do_contato.HORARIO],
         )
     ]
 
@@ -1560,6 +1562,7 @@ CONTROLE_DO_CAMPO_DE_RAIZ = {
     CAMPO_DO_TETO: "teto-inscricoes",
     regra_do_contato.EMAIL: "contato_email",
     regra_do_contato.TELEFONE: "contato_telefone",
+    regra_do_contato.HORARIO: "contato_horario",
 }
 
 #: O bloco dos grupos de prioridade na etapa Classificação (204).
@@ -1571,6 +1574,7 @@ def _contato_para_a_tela(contato):
         regra_do_contato.EMAIL: contato.email,
         regra_do_contato.TELEFONE: contato.telefone,
         regra_do_contato.WHATSAPP: contato.whatsapp,
+        regra_do_contato.HORARIO: contato.horario,
     }
 
 

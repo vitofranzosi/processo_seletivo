@@ -15,13 +15,7 @@ from processo_seletivo.unidades.application.selectors import exigir_unidade
 
 def _contato(data):
     """As colunas do contato, ou a recusa: Edital não nasce sem e-mail (238, FR-14001)."""
-    return regra_do_contato.colunas(
-        regra_do_contato.conferir(
-            data.get(regra_do_contato.EMAIL),
-            data.get(regra_do_contato.TELEFONE),
-            data.get(regra_do_contato.WHATSAPP),
-        )
-    )
+    return regra_do_contato.colunas(regra_do_contato.conferir_dados(data))
 
 
 def create_process_with_first_edital(*, actor, data, idempotency_key, correlation_id):

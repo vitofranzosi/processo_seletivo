@@ -5221,8 +5221,8 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
     <p id="modelos-sem-o-contato">
       <strong>Cinco modelos deixaram de trazer o contato no texto</strong> (238): todos, menos a chamada pública, que não o trazia. O contato
       passou a ser <a href="#contato-do-edital">campo do Edital</a>, e a frase com a caixa do Cefor ou da UAB o diria duas vezes. Quem cria o
-      Edital informa o dele. No sorteio com reserva saiu também o horário do WhatsApp, <em>“08h às 17h”</em>, que não tem campo próprio: quem o
-      quiser escreve em <em>Informações gerais</em>. O texto foi proposto pelo agente e está em
+      Edital informa o dele. No sorteio com reserva saiu também o horário do WhatsApp, <em>“08h às 17h”</em>, que hoje vai no
+      campo <span class="rotulo-ui">Horário de atendimento</span> do contato. O texto foi proposto pelo agente e está em
       <code>doc/revisao-de-dominio-dos-modelos-de-referencia/contato-do-edital.md</code>.
     </p>
     <p>
@@ -5594,7 +5594,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
     <h3 id="contato-do-edital">O contato do Edital, e quem recebe as respostas aos e-mails (238) <span class="selo selo-impl">Implementado</span></h3>
     <p>
       Todo Edital novo diz a quem o candidato pergunta: um <strong>e-mail, obrigatório</strong>, e, se houver, um <strong>telefone</strong>, com
-      a marca <span class="rotulo-ui">Este número é WhatsApp</span>. Os campos aparecem ao criar o Processo, ao criar o Edital e na etapa
+      a marca <span class="rotulo-ui">Este número é WhatsApp</span>, e um <strong>horário de atendimento</strong>, em texto livre. Os campos aparecem ao criar o Processo, ao criar o Edital e na etapa
       Identificação, que mostra a frase como ela sai no documento. A tela pede uma caixa institucional, e não o e-mail de uma pessoa, mas aceita
       endereço de fora do Ifes.
     </p>
@@ -5602,7 +5602,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       <table>
         <thead><tr><th>Onde o contato aparece</th><th>Como</th></tr></thead>
         <tbody>
-          <tr><td>No documento do Edital</td><td>No item <em>“Dúvidas e contato”</em>, dentro de <em>Informações gerais</em>: <em>“Quaisquer dúvidas sobre o Processo Seletivo e sobre este Edital deverão ser esclarecidas exclusivamente pelo e-mail: … ou pelo WhatsApp: ….”</em>, e na linha <em>Dúvidas</em> do resumo</td></tr>
+          <tr><td>No documento do Edital</td><td>No item <em>“Dúvidas e contato”</em>, dentro de <em>Informações gerais</em>: <em>“Quaisquer dúvidas sobre o Processo Seletivo e sobre este Edital deverão ser esclarecidas exclusivamente pelo e-mail: … ou pelo WhatsApp: ….”</em>, seguido de <em>“Horário de atendimento: ….”</em> quando informado, e na linha <em>Dúvidas</em> do resumo</td></tr>
           <tr><td>Na página pública da seleção</td><td><em>“Dúvidas sobre este Edital: …”</em>, com o contato em vigor</td></tr>
           <tr><td>Na página do Edital, na gestão</td><td><span class="rotulo-ui">Contato do Edital</span>, com a frase que diz como ele se altera</td></tr>
           <tr><td>Nas mensagens e telas daquele Edital</td><td>É o endereço que elas indicam para dúvidas. Sem contato no Edital, vale o <span class="rotulo-ui">Canal de atendimento</span> da <a href="#cadastro-de-unidades">unidade</a></td></tr>
@@ -5611,7 +5611,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
     </div>
     <ul>
       <li><strong>É norma, e não configuração.</strong> Depois de publicado, o contato só muda por <a href="#retificacao">Retificação</a>, com a
-        mesma cadeia de sempre: quem elabora, quem homologa e quem publica. O e-mail se troca, mas não se apaga.</li>
+        mesma cadeia de sempre: quem elabora, quem homologa e quem publica. O e-mail se troca, mas não se apaga; o telefone e o horário podem ser retirados.</li>
       <li><strong>O Edital publicado antes não muda.</strong> Continua sem contato, com o documento que tinha, e pode declarar o dele por
         Retificação. Já o Edital que estava em elaboração precisa informá-lo para ser publicado.</li>
       <li><strong>As mensagens continuam automáticas</strong>, e continuam pedindo que não se responda. Quem responde mesmo assim escreve ao contato
@@ -5636,7 +5636,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       <dt>A regra e a frase</dt><dd><code>editais/domain/contato.py</code></dd>
       <dt>O contato em vigor e a recaída na unidade</dt><dd><code>publicacoes/application/atendimento.py</code> · <code>portal/canal_da_conta.py</code></dd>
       <dt>A quem se responde</dt><dd><code>shared/correio.py</code> (<code>responder_a</code>) · <code>tests/test_situacoes_de_mensagem.py</code></dd>
-      <dt>O dado</dt><dd><code>processos/migrations/0009_contato_do_edital.py</code> · <code>SCHEMA_VERSION</code> 33 em <code>shared/canonical.py</code></dd>
+      <dt>O dado</dt><dd><code>processos/migrations/0009_contato_do_edital.py</code> e <code>0010_horario_do_contato.py</code> · <code>SCHEMA_VERSION</code> 34 em <code>shared/canonical.py</code></dd>
       <dt>Especificação</dt><dd><code>specs/238-email-de-contato-do-edital/</code></dd>
     </dl></div></details>
 
@@ -14684,7 +14684,7 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
           <tr><td>O que esta seleção oferece</td><td>Logo no cabeçalho (072): cada Perfil com a quantidade, cada um com link para o próprio cartão na seção Vagas (no máximo cinco, depois <em>“e mais N”</em>), e o botão <span class="rotulo-ui">Ver vagas e inscrever-se</span> — ou <span class="rotulo-ui">Ver vagas</span>, quando não recebe inscrição. A vaga indicada no endereço aparece destacada</td><td><span class="selo selo-impl">Implementado</span></td></tr>
           <tr><td>Situação</td><td>A etiqueta no alto é a da vitrine — <em>“Aberta”</em>, <em>“Em breve”</em>, <em>“Em andamento”</em> (inscrições fechadas, sem desfecho), <em>“Edital encerrado”</em>, <em>“Período cancelado”</em>, <em>“Consulta”</em>. Na frase, o desfecho vence o período: <em>“Edital cancelado em …”</em>, <em>“Processo seletivo encerrado em …”</em>; senão, o período — <em>“Faltam N dias.”</em>, <em>“Último dia.”</em>, <em>“Inscrições encerradas em …”</em>, <em>“Período de inscrições cancelado. Não recebe inscrições.”</em>. O motivo do ato de encerramento não é exibido</td><td><span class="selo selo-impl">Implementado</span></td></tr>
           <tr><td>Validade do processo seletivo</td><td>Só quando o Edital estrutura a validade (187): uma linha logo depois do período — <em>“Validade: 2 anos a partir da publicação da homologação do resultado final”</em> antes do início, <em>“Validade: até dd/mm/aaaa”</em> (com <em>“(prorrogada em dd/mm/aaaa)”</em>, se houver) ou <em>“Validade encerrada em dd/mm/aaaa”</em>. É por ela que <em>“Edital encerrado”</em> não aparece sozinho quando a reserva ainda vale. <a href="#validade-telas">Mais</a></td><td><span class="selo selo-impl">Implementado</span></td></tr>
-          <tr><td>Dúvidas sobre este Edital</td><td>O e-mail do <a href="#contato-do-edital">contato</a> em vigor, com link, e o telefone ou WhatsApp, quando houver (238). O Edital publicado sem contato não tem a linha</td><td><span class="selo selo-impl">Implementado</span></td></tr>
+          <tr><td>Dúvidas sobre este Edital</td><td>O e-mail do <a href="#contato-do-edital">contato</a> em vigor, com link, o telefone ou WhatsApp e o horário de atendimento, quando houver (238). O Edital publicado sem contato não tem a linha</td><td><span class="selo selo-impl">Implementado</span></td></tr>
           <tr><td>Agora e próximo</td><td><em>“Acontecendo agora, até …: {Evento}”</em> e <em>“Próximo, em …: {Evento}”</em>, pela mesma régua que a gestão usa; Evento cancelado é dito cancelado. Sem Evento, nada é dito; nem com o Edital cancelado ou encerrado, que fala pelo Cronograma (#612). O Evento que ainda aguarda publicação não é dito como em curso</td><td><span class="selo selo-impl">Implementado</span></td></tr>
           <tr><td>Inscrições</td><td>Só com publicação vigente, antes de <em>Resultados divulgados</em> (148): o ato vigente — relação de recebidas, resultado preliminar ou homologação —, <em>“recurso até …”</em> enquanto o prazo está aberto e <em>“Publicações anteriores (N)”</em>. Cada ato tem página e PDF em endereço estável (<code>/selecoes/inscricoes-publicadas/&lt;id&gt;/</code>), só com protocolo e nome de quem consta; quem foi indeferido é só contado</td><td><span class="selo selo-impl">Implementado</span></td></tr>
           <tr><td>Resultados divulgados</td><td>Por Perfil, depois por etapa, depois por lista (062). Os Perfis na ordem da seção Vagas, com o nome vigente; o que saiu por Retificação vai para o fim, com o nome publicado. As etapas na ordem do certame. Em cada etapa, a ampla primeiro e as cotas na ordem das Modalidades; o <strong>texto do link é o nome da lista</strong>, com <em>“{natureza} · publicado em …”</em> e <em>“recurso até …”</em> enquanto o prazo corre. Um só <span class="rotulo-ui">Publicações anteriores (N)</span> por etapa, cada item com a lista e <em>“sucedido”</em>. Abaixo, <em>“Participou deste processo seletivo?”</em>: <span class="rotulo-ui">Entrar para ver minha situação</span>, <span class="rotulo-ui">Ver minha situação</span> ou <span class="rotulo-ui">Ver minhas inscrições</span>, conforme quem lê; sem inscrição enviada, o convite não aparece</td><td><span class="selo selo-impl">Implementado</span></td></tr>
@@ -17087,7 +17087,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
 <tr data-marca="impl"><td><a href="#modelos-do-gps">Modelos do GPS: partir de um modelo que vem com o sistema</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Seis modelos em toda instalação, sem Edital publicado nenhum, com as datas calculadas a partir da abertura das inscrições (201). Sem validação com a equipe (SC-4209).</td></tr>
 <tr data-marca="impl"><td><a href="#importar-configuracao">Partir de um arquivo de configuração</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Conferência sem gravar, decisões humanas e painel “Da importação” (183). Sem validação com a equipe (SC-2967, SC-2968).</td></tr>
 <tr data-marca="impl"><td><a href="#composicao">Seções de texto de catálogo fixo</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>22 seções desde a spec 054, sem redação padrão; a vazia não sai. Quem elabora não acrescenta seção.</td></tr>
-<tr data-marca="impl"><td><a href="#contato-do-edital">Contato do Edital, no documento e nas respostas aos e-mails</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>E-mail obrigatório no Edital novo, telefone opcional; muda por Retificação (238). Falta conferir a resposta numa caixa de e-mail real.</td></tr>
+<tr data-marca="impl"><td><a href="#contato-do-edital">Contato do Edital, no documento e nas respostas aos e-mails</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>E-mail obrigatório no Edital novo, telefone e horário opcionais; muda por Retificação (238). Falta conferir a resposta numa caixa de e-mail real.</td></tr>
 <tr data-marca="impl"><td><a href="#publicacao">Fecho do ato: local, data e autoridade</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>O local vem da Unidade, e a autoridade, do registro da unidade (060).</td></tr>
 <tr data-marca="impl"><td><a href="#retificacao">Documento consolidado da Retificação com data</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>“Versão consolidada”, com a data original e a de cada Retificação.</td></tr>
 <tr data-marca="impl"><td><a href="#publicacao">Unidade: cabeçalho e local do documento</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Declarada em arquivo pela implantação, sem tela (060).</td></tr>
@@ -17573,7 +17573,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
   <dd class="rel"><a href="#g-resultado-etapa">Resultado da Etapa</a> · <a href="#g-avaliacao">Avaliação</a></dd>
   <dd class="mais"><a href="#consolidacao">Saiba mais →</a></dd>
   <dt id="g-contato-do-edital" data-letra="C">Contato do Edital</dt>
-  <dd class="def">O e-mail, e o telefone se houver, que o Edital manda procurar em caso de dúvida. Sai no documento, muda por Retificação e recebe as respostas às mensagens daquele Edital.</dd>
+  <dd class="def">O e-mail, com o telefone e o horário de atendimento se houver, que o Edital manda procurar em caso de dúvida. Sai no documento, muda por Retificação e recebe as respostas às mensagens daquele Edital.</dd>
   <dd class="ex">“… exclusivamente pelo e-mail: selecao@exemplo.edu.br ou pelo WhatsApp: (27) 3333-4444.”</dd>
   <dd class="rel"><a href="#g-unidade">Unidade</a> · <a href="#g-retificacao">Retificação</a></dd>
   <dd class="mais"><a href="#contato-do-edital">Saiba mais →</a></dd>

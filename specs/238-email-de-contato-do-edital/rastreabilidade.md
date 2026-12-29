@@ -11,13 +11,14 @@ Caminhos relativos a `backend/tests/`. `regra` = `unit/editais/test_contato_do_e
 | FR-14006 | T001 | Por inspeção: não há campo de credencial no modelo nem nas telas |
 | FR-14007 | T015 | `interface/test_reaproveitar.py::test_a_escolha_lista_a_origem_elegivel_e_a_copia_preenche_o_assistente` |
 | FR-14008 | T015 | `test_sem_dado_pessoal_da_amostra.py`, `integration/test_seed_demo.py` |
+| FR-14009 | T018 | `regra::test_o_contato_se_guarda_numa_forma_so`, `regra::test_horario_longo_demais_e_recusado`, `regra::test_horario_sem_e_mail_nao_entra_por_retificacao`, `jornada::test_o_horario_entra_e_sai_por_retificacao` |
 | FR-14010, FR-14011, FR-14012, FR-14014 | T005 | `regra::test_o_item_e_a_linha_do_resumo`, `jornada::test_o_documento_traz_o_item_e_a_linha_do_resumo` |
 | FR-14015, FR-14024, FR-14026 | T002, T005 | `regra::test_sem_contato_nao_ha_item_nem_linha`, `jornada::test_o_acervo_sem_contato_fica_como_estava`, `integration/publicacoes/test_elevacao_de_versao.py` |
 | FR-14016 | T004 | Por construção: o item sai do dado, e nenhuma tela o edita |
 | FR-14017 | T007 | `regra::test_o_contato_escrito_no_texto_adverte_e_nao_impede` |
 | FR-14018 | T014 | `integration/editais/test_atendimento_nos_modelos_do_gps.py::test_a_versao_anterior_fica_e_so_muda_o_que_o_registro_diz`, `modelos_de_referencia/` |
 | FR-14020 | T002 | `contract/test_mutabilidade.py`, `contract/test_forma_publicada.py` |
-| FR-14022, FR-14025 | T008 | `jornada::test_a_retificacao_troca_e_o_documento_publicado_nao_muda`, `jornada::test_o_acervo_declara_o_contato_por_retificacao`, `jornada::test_o_e_mail_declarado_nao_se_apaga`, `regra::test_telefone_sem_e_mail_nao_entra_por_retificacao` |
+| FR-14022, FR-14025 | T008, T018 | `jornada::test_a_retificacao_troca_e_o_documento_publicado_nao_muda`, `jornada::test_o_acervo_declara_o_contato_por_retificacao`, `jornada::test_o_e_mail_declarado_nao_se_apaga`, `regra::test_telefone_sem_e_mail_nao_entra_por_retificacao`, `jornada::test_o_horario_entra_e_sai_por_retificacao` |
 | FR-14023 | T007 | `regra::test_a_falta_so_impede_a_publicacao`, `jornada::test_a_publicacao_recusa_o_edital_sem_contato` |
 | FR-14030, FR-14031, FR-14032, FR-14035 | T009 | `regra::test_a_resposta_vai_ao_contato_ou_a_quem_envia`, `jornada::test_a_resposta_vai_ao_contato_do_edital_e_a_dos_demais_a_quem_envia` |
 | FR-14033 | T009 | `integration/avisos/test_despacho.py::test_a_resposta_vai_ao_contato_em_vigor_na_hora_do_envio` |

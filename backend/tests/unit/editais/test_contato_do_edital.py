@@ -14,6 +14,7 @@ from processo_seletivo.shared.api.problems import DomainError
 from processo_seletivo.shared.correio import responder_a
 
 EMAIL = "selecao@exemplo.test"
+HORARIO = "segunda a sexta, das 8h às 17h"
 FRASE = (
     "Quaisquer dúvidas sobre o Processo Seletivo e sobre este Edital deverão ser esclarecidas "
     "exclusivamente pelo e-mail: selecao@exemplo.test"
@@ -26,8 +27,10 @@ def _codigos(ato=ATO_DE_PUBLICACAO, **conteudo):
 
 def test_o_contato_se_guarda_numa_forma_so():
     """FR-14002, FR-14003: pontas aparadas, minúsculas e o telefone formatado."""
-    guardado = contato.conferir("  Selecao@Exemplo.TEST ", "27 3198 0925", True)
-    assert guardado == Contato(EMAIL, "(27) 3198-0925", True)
+    guardado = contato.conferir(
+        "  Selecao@Exemplo.TEST ", "27 3198 0925", True, " segunda a sexta,\n das 8h  às 17h "
+    )
+    assert guardado == Contato(EMAIL, "(27) 3198-0925", True, HORARIO)
 
 
 @pytest.mark.parametrize("email", [None, "", "   "])
@@ -66,6 +69,14 @@ def test_telefone_invalido_e_recusado_e_nao_corrigido(telefone):
     assert recusa.value.code == contato.TELEFONE_INVALIDO
 
 
+def test_horario_longo_demais_e_recusado():
+    """FR-14009."""
+    assert contato.conferir(EMAIL, horario="h" * 150).horario == "h" * 150
+    with pytest.raises(DomainError) as recusa:
+        contato.conferir(EMAIL, horario="h" * 151)
+    assert recusa.value.code == contato.HORARIO_INVALIDO
+
+
 def test_a_marca_de_whatsapp_cai_sem_telefone():
     """FR-14004: a caixa que ficou marcada depois de apagado o número."""
     assert contato.conferir(EMAIL, "", True).whatsapp is False
@@ -85,8 +96,18 @@ def test_a_marca_de_whatsapp_cai_sem_telefone():
             " ou pelo WhatsApp: (27) 3198-0925.",
             f"{EMAIL} ou WhatsApp (27) 3198-0925",
         ),
+        (
+            Contato(EMAIL, horario=HORARIO),
+            f". Horário de atendimento: {HORARIO}.",
+            f"{EMAIL}; horário de atendimento: {HORARIO}",
+        ),
+        (
+            Contato(EMAIL, "(27) 3198-0925", True, f"{HORARIO}."),
+            f" ou pelo WhatsApp: (27) 3198-0925. Horário de atendimento: {HORARIO}.",
+            f"{EMAIL} ou WhatsApp (27) 3198-0925; horário de atendimento: {HORARIO}",
+        ),
     ],
-    ids=["e-mail", "telefone", "whatsapp"],
+    ids=["e-mail", "telefone", "whatsapp", "horario", "horario-com-ponto-final"],
 )
 def test_o_item_e_a_linha_do_resumo(dados, fim, resumo):
     """FR-14011, FR-14014."""
@@ -115,6 +136,9 @@ def test_a_falta_so_impede_a_publicacao():
         ({"contactEmail": EMAIL, "contactPhone": "2731980925"}, "contact_phone_invalid"),
         ({"contactEmail": EMAIL, "contactPhoneIsWhatsapp": True}, "contact_whatsapp_without_phone"),
         ({"contactEmail": EMAIL, "contactPhoneIsWhatsapp": "sim"}, "contact_whatsapp_invalid"),
+        ({"contactEmail": EMAIL, "contactHours": "h" * 151}, "contact_hours_invalid"),
+        ({"contactEmail": EMAIL, "contactHours": "8h\n17h"}, "contact_hours_invalid"),
+        ({"contactEmail": EMAIL, "contactHours": 8}, "contact_hours_invalid"),
     ],
 )
 def test_a_forma_errada_impede_os_dois_atos(ato, conteudo, codigo):
@@ -125,6 +149,11 @@ def test_a_forma_errada_impede_os_dois_atos(ato, conteudo, codigo):
 def test_telefone_sem_e_mail_nao_entra_por_retificacao():
     codigos = _codigos(ATO_DE_RETIFICACAO, contactEmail=None, contactPhone="(27) 3198-0925")
     assert codigos == ["contact_phone_without_email"]
+
+
+def test_horario_sem_e_mail_nao_entra_por_retificacao():
+    codigos = _codigos(ATO_DE_RETIFICACAO, contactEmail=None, contactHours=HORARIO)
+    assert codigos == ["contact_hours_without_email"]
 
 
 def test_o_contato_escrito_no_texto_adverte_e_nao_impede():

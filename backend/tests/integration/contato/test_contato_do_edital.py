@@ -33,6 +33,7 @@ EMAIL = "selecao@exemplo.test"
 NOVO = "nova.caixa@exemplo.test"
 UNIDADE = "unidade@exemplo.test"
 NUMERO = "(27) 3198-0925"
+HORARIO = "segunda a sexta, das 8h às 17h"
 
 
 def _troca(valor, campo="contactEmail"):
@@ -90,10 +91,15 @@ def test_o_rascunho_troca_o_contato_e_o_silencio_o_preserva(
         edital.refresh_from_db()
         return resposta
 
-    declarado = {"contactEmail": NOVO, "contactPhone": "2731980925", "contactPhoneIsWhatsapp": True}
+    declarado = {
+        "contactEmail": NOVO,
+        "contactPhone": "2731980925",
+        "contactPhoneIsWhatsapp": True,
+        "contactHours": HORARIO,
+    }
     assert gravar(**declarado).status_code == 200
     assert gravar().status_code == 200
-    assert contato.do_edital_em_elaboracao(edital) == Contato(NOVO, NUMERO, True)
+    assert contato.do_edital_em_elaboracao(edital) == Contato(NOVO, NUMERO, True, HORARIO)
     assert gravar(contactPhone=NUMERO).status_code == 422, "quem fala do contato diz o e-mail"
 
 
@@ -180,6 +186,21 @@ def test_a_pagina_da_gestao_diz_o_contato_e_como_ele_muda(client, settings, requ
 
 
 # --- A Retificação --------------------------------------------------------------------------------
+
+
+def test_o_horario_entra_e_sai_por_retificacao(client, api_client, publicado):
+    """FR-14009, FR-14025: sai no documento e na página, e sai deles quando retirado."""
+    endereco = reverse("portal:selecao", args=[publicado.id])
+    assert "Horário de atendimento" not in _documento(publicado)
+    retify(api_client, publicado, [_troca(HORARIO, "contactHours")])
+    documento = _documento(publicado)
+    assert f"pelo e-mail: {EMAIL}. Horário de atendimento: {HORARIO}." in documento
+    assert f"{EMAIL}; horário de atendimento: {HORARIO}" in documento
+    assert f"Horário de atendimento: {HORARIO}" in client.get(endereco).content.decode()
+    retify(api_client, publicado, [_troca("", "contactHours")], suffix="b")
+    assert "Horário de atendimento" not in _documento(publicado)
+    # A lista do que a Retificação mudou segue dizendo o nome do campo; o horário é que sai.
+    assert "Horário de atendimento:" not in client.get(endereco).content.decode()
 
 
 def test_o_acervo_declara_o_contato_por_retificacao(api_client, do_acervo):

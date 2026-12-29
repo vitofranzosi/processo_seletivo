@@ -4,12 +4,12 @@
 
 ## Summary
 
-O Edital ganha três campos de raiz, que entram no conteúdo publicado no degrau 33. Deles saem o item e a linha do resumo do PDF, a página
+O Edital ganha quatro campos de raiz, que entram no conteúdo publicado nos degraus 33 e 34 (o horário veio depois, na decisão 11). Deles saem o item e a linha do resumo do PDF, a página
 pública, a linha de dúvidas das mensagens e o `Reply-To`. O `PORTAL_ATENDIMENTO` sai, e o canal passa a ser o do Edital ou o da unidade.
 
 ## Technical Context
 
-Python 3.13, Django 5.2, PostgreSQL. Uma migration que só acrescenta colunas com padrão constante. Sem dependência, permissão ou chave novas.
+Python 3.13, Django 5.2, PostgreSQL. Duas migrations que só acrescentam colunas com padrão constante. Sem dependência, permissão ou chave novas.
 
 ## Constitution Check
 

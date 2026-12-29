@@ -3468,7 +3468,7 @@ def _contato_do_edital(snapshot, *, ato):
     Retificação pela API não passa por tela nenhuma.
     """
     email, telefone = snapshot.get(contato.EMAIL), snapshot.get(contato.TELEFONE)
-    whatsapp = snapshot.get(contato.WHATSAPP)
+    whatsapp, horario = snapshot.get(contato.WHATSAPP), snapshot.get(contato.HORARIO)
     achados = []
     if not str(email or "").strip():
         if ato == ATO_DE_PUBLICACAO:
@@ -3487,6 +3487,15 @@ def _contato_do_edital(snapshot, *, ato):
                     "contact_phone_without_email",
                     "O telefone de contato acompanha um e-mail, e este Edital não informa nenhum. "
                     "Informe o e-mail de contato.",
+                    f"/{contato.EMAIL}",
+                )
+            )
+        elif horario:
+            achados.append(
+                _impeditivo(
+                    "contact_hours_without_email",
+                    "O horário de atendimento acompanha um e-mail de contato, e este Edital não "
+                    "informa nenhum. Informe o e-mail de contato.",
                     f"/{contato.EMAIL}",
                 )
             )
@@ -3523,6 +3532,12 @@ def _contato_do_edital(snapshot, *, ato):
                 "A indicação de WhatsApp precisa de um telefone de contato. Informe o número, ou "
                 "diga que não é WhatsApp.",
                 f"/{contato.WHATSAPP}",
+            )
+        )
+    if horario and not contato.horario_aceitavel(horario):
+        achados.append(
+            _impeditivo(
+                contato.HORARIO_INVALIDO, contato.FRASE_DO_HORARIO_INVALIDO, f"/{contato.HORARIO}"
             )
         )
     return achados
@@ -5456,6 +5471,7 @@ def _textos_impressos(snapshot: dict):
         ("title", "no título do Edital"),
         # Um endereço pode trazer letra acentuada, e o documento o imprime (238).
         ("contactEmail", "no e-mail de contato"),
+        ("contactHours", "no horário de atendimento do contato"),
         # O documento o imprime na frase da convocação (217).
         ("callVenueAddress", "no endereço em que a convocação é publicada"),
         ("number", "no número do Edital"),

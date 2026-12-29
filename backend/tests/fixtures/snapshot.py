@@ -261,6 +261,7 @@ def conteudo_normativo():
         "contactEmail": "selecao@exemplo.test",
         "contactPhone": "",
         "contactPhoneIsWhatsapp": False,
+        "contactHours": "",
         "callVenueAddress": "",
     }
 
@@ -558,6 +559,7 @@ def rascunho_completo():
     base["schedule"][1]["location"] = "Campus Serra — Auditório"
     base["contactEmail"] = "selecao@exemplo.test"
     base["contactPhone"], base["contactPhoneIsWhatsapp"] = "(27) 3198-0925", True
+    base["contactHours"] = "segunda a sexta, das 8h às 17h"
     base["callVenue"] = "OTHER"
     base["callVenueAddress"] = "https://cefor.ifes.edu.br/processo-seletivo"
     for perfil_ in base["profiles"]:

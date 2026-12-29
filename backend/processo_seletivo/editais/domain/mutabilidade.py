@@ -251,6 +251,7 @@ CONTRATO: dict[tuple[str, str], Mutabilidade] = {
     (RAIZ, "contactEmail"): retificavel(),
     (RAIZ, "contactPhone"): retificavel(),
     (RAIZ, "contactPhoneIsWhatsapp"): retificavel(),
+    (RAIZ, "contactHours"): retificavel(),
     # ---- priorityGroups (204, FR-10806) -------------------------------------------------------
     # **Todos retificáveis, menos a identidade.** Nome e definição se corrigem a qualquer tempo. A
     # lista — acrescentar, retirar e reordenar — se corrige até a primeira inscrição enviada, e quem

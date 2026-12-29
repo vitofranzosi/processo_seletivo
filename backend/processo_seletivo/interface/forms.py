@@ -791,6 +791,7 @@ def contato_do_formulario(dados):
         "contactEmail": _texto(dados, "contato_email"),
         "contactPhone": _texto(dados, "contato_telefone"),
         "contactPhoneIsWhatsapp": dados.get("contato_whatsapp") == "1",
+        "contactHours": _texto(dados, "contato_horario"),
     }
 
 

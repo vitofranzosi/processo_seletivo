@@ -234,6 +234,7 @@ CAMPOS_RAIZ = [
     ("contactEmail", "E-mail de contato", TEXTO),
     ("contactPhone", "Telefone de contato", TELEFONE),
     ("contactPhoneIsWhatsapp", "O telefone de contato é WhatsApp", BOOLEANO),
+    ("contactHours", "Horário de atendimento do contato", TEXTO),
     # O texto da declaração de veracidade do Requerimento de Matrícula (029, `D-011`). **Retificável
     # como todo texto normativo**, e sem risco para quem já aceitou: o aceite guarda o **resumo do
     # texto exibido**, de modo que corrigi-lo aqui não reescreve o que ninguém leu.
@@ -1686,6 +1687,7 @@ def campos_editaveis(conteudo, *, descricao_do_artefato=None):
             rotulos_do_vazio={
                 "callVenue": "Não declarado — quem convoca responde em cada ato",
                 "contactPhone": "Em branco, o Edital fica sem telefone de contato",
+                "contactHours": "Em branco, o Edital não diz o horário de atendimento",
                 "validity/anchor": "Não estruturada — a validade fica só no texto do Edital",
                 "validity/duration/unit": "Não declarada",
                 "validity/extension": "Não declarada",

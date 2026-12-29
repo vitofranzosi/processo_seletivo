@@ -609,6 +609,7 @@ components:
         contactEmail: { type: string, format: email, maxLength: 254 }
         contactPhone: { type: string, maxLength: 20 }
         contactPhoneIsWhatsapp: { type: boolean }
+        contactHours: { type: string, maxLength: 150 }
     EditalDraftRequest:
       type: object
       required: [profiles, schedule]
@@ -620,11 +621,12 @@ components:
         # "este envio não fala disso", e preserva o que já estava.
         callVenue: { type: [string, 'null'], enum: [GPS, OTHER, null] }
         callVenueAddress: { type: [string, 'null'], maxLength: 500 }
-        # O contato (238). Nenhuma das três chaves preserva o que já estava; qualquer delas o
+        # O contato (238). Nenhuma das quatro chaves preserva o que já estava; qualquer delas o
         # substitui inteiro, e então o e-mail é obrigatório.
         contactEmail: { type: string, format: email, maxLength: 254 }
         contactPhone: { type: string, maxLength: 20 }
         contactPhoneIsWhatsapp: { type: boolean }
+        contactHours: { type: string, maxLength: 150 }
         sections: { type: array, items: { $ref: '#/components/schemas/SecaoInput' } }
       additionalProperties: false
     PerfilInput:

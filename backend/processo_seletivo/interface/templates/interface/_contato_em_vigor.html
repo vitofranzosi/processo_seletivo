@@ -3,7 +3,7 @@ O contato que o candidato usa (238, UX-4103), e como ele muda: por Retificação
 na etapa Identificação antes.
 {% endcomment %}
 {% if contato.declarado %}
-<p>{{ contato.email }}{% if contato.telefone %}<br>{{ contato.rotulo_do_telefone }}: {{ contato.telefone }}{% endif %}</p>
+<p>{{ contato.email }}{% if contato.telefone %}<br>{{ contato.rotulo_do_telefone }}: {{ contato.telefone }}{% endif %}{% if contato.horario %}<br>Horário de atendimento: {{ contato.horario }}{% endif %}</p>
 {% else %}
 <p>Não foi declarado neste Edital.{% if edital.status == 'PUBLICADO' or edital.status == 'ENCERRADO' %} As mensagens do GPS citam o canal da unidade, e as respostas a elas vão para o endereço que as envia.{% endif %}</p>
 {% endif %}

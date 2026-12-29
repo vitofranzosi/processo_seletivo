@@ -17,8 +17,8 @@ vezes, e uma Retificação do campo deixaria a cópia antiga no texto.
 | **CT-4** | Bolsista por carta e entrevista | 4 → 5 | "Contatos e informações adicionais relacionadas ao processo seletivo serão obtidas, exclusivamente, pelo e-mail: selecaoextensao.cefor@ifes.edu.br" |
 | **CT-5** | Cadastro de reserva por títulos | 3 → 4 | "Contatos e informações adicionais relacionadas ao processo seletivo serão obtidas, exclusivamente, pelo e-mail: selecaouab@ifes.edu.br" |
 
-**O ponto a conferir na CT-1.** O parágrafo dizia também o horário do WhatsApp, "de 08h às 17h", e o contato não tem campo de horário. Quem
-quiser mantê-lo o escreve em "Informações gerais".
+**O horário da CT-1.** O parágrafo dizia também o horário, "de 08h às 17h". Desde 29/12/2026 o contato tem um campo opcional de horário de
+atendimento, e quem cria o Edital o informa ali, como faz com o e-mail e o telefone.
 
 **O que ficou.** Os endereços que servem a outra coisa continuam no texto: o do Napne, o da Secretaria Acadêmica e, em dois modelos, o do próprio
 setor de seleção, para quem não recebeu o login do curso (sorteio com reserva) e para o reagendamento da entrevista (cadastro de reserva).

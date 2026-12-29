@@ -163,6 +163,9 @@ DEGRAUS_DA_RAIZ = {
     # **O degrau 33 é o contato do Edital** (238, FR-14024). "Não declarado" é verdade sobre todo
     # Edital anterior: o texto de muitos o diz, e o sistema nunca o leu de lá.
     33: {"contactEmail": None, "contactPhone": "", "contactPhoneIsWhatsapp": False},
+    # **O degrau 34 é o horário de atendimento desse contato** (238, FR-14009). Vazio diz "não
+    # informado", e é verdade sobre todo Edital anterior.
+    34: {"contactHours": ""},
 }
 
 # **O degrau 9 é o quarto nível**, e o primeiro dentro de `documentRequirements`. `attachmentId`

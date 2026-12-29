@@ -456,6 +456,7 @@ def edital_snapshot(edital: Edital) -> dict:
         "contactEmail": edital.contato_email or None,
         "contactPhone": edital.contato_telefone,
         "contactPhoneIsWhatsapp": edital.contato_whatsapp,
+        "contactHours": edital.contato_horario,
         # Os grupos de prioridade (204, FR-10805), na ordem de prioridade. **Sempre presente**, e
         # vazia no Edital que não os declara: é o que dá à Retificação onde escrever.
         "priorityGroups": [

@@ -5690,7 +5690,7 @@ def _norma_da_secao(secao, snapshot, redacao=REDACAO_VIGENTE):
             for marcador, texto in grupos.clausula(snapshot)
         ]
     if secao.get("key") == SECAO_DAS_INFORMACOES_GERAIS:
-        # O contato (238, FR-14010): depois do texto, que pode trazer o horário de atendimento.
+        # O contato (238, FR-14010): depois do texto.
         frase = contato_do_edital.clausula(contato_do_edital.do_conteudo(snapshot))
         return [(frase, 0.0)] if frase else []
     return []

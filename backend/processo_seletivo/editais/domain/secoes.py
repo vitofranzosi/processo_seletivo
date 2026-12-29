@@ -244,8 +244,7 @@ REQUERIMENTO = "Requerimento de Matrícula"
 # A cláusula de validade gerada da regra estruturada (187, FR-8907): abre a seção, antes do
 # complemento que quem redige escreve — a regra é a fonte primária da disposição (D-006).
 VALIDADE = "validade do processo seletivo"
-# O item do contato (238, FR-14010): fecha "Informações gerais", depois do texto de quem redige, que
-# é onde cabe o complemento, como o horário de atendimento.
+# O item do contato (238, FR-14010): fecha "Informações gerais", depois do texto de quem redige.
 CONTATO = "contato do Edital"
 
 

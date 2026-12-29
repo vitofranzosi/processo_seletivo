@@ -116,6 +116,7 @@ class Edital(models.Model):
     contato_email = models.CharField(max_length=254, blank=True, default="")
     contato_telefone = models.CharField(max_length=20, blank=True, default="")
     contato_whatsapp = models.BooleanField(default=False)
+    contato_horario = models.CharField(max_length=150, blank=True, default="")
     # O método do sorteio comum a este Edital (030, FR-429). **`{}` significa não declarado**, como
     # no marco — Edital sem sorteio nunca o preenche, e Edital publicado antes desta feature não o
     # tem: cada marco dele continua carregando o método literal, e a resolução só alcança marco

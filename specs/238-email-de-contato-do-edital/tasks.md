@@ -17,3 +17,4 @@
 - [X] T015 Semente, treinamento, reaproveitamento, importação e ajuda
 - [X] T016 As notas de revisão nas specs `066`, `069`, `070`, `109` e `156`
 - [X] T017 Testes ligados à spec, rastreabilidade e verificação
+- [X] T018 [US1] O horário de atendimento, opcional: coluna, degrau 34, telas, item, resumo, página e Retificação (decisão 11)

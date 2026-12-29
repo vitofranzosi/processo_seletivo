@@ -450,6 +450,7 @@ class EditalDraftSerializer(serializers.Serializer):
     contactEmail = serializers.CharField(required=False, allow_blank=True, max_length=254)
     contactPhone = serializers.CharField(required=False, allow_blank=True, max_length=20)
     contactPhoneIsWhatsapp = serializers.BooleanField(required=False)
+    contactHours = serializers.CharField(required=False, allow_blank=True, max_length=150)
     stages = StageSerializer(many=True, required=False)
     sections = SectionSerializer(many=True, required=False)
     documentRequirements = DocumentRequirementSerializer(many=True, required=False)

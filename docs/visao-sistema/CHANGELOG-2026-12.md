@@ -1234,7 +1234,7 @@ Descrita sobre a `main` em `4c2ac6ef`, que já traz o PR #756. O PR não tem mig
 
 # Atualização de 29/12/2026 da Visão do Sistema: o contato do Edital (238)
 
-Descrita na própria branch do PR #770, a pedido do usuário, e não depois do merge. O PR traz uma migration (`processos/0009`) e retira a configuração `PORTAL_ATENDIMENTO`.
+Descrita na própria branch do PR #770, a pedido do usuário, e não depois do merge. O PR traz duas migrations (`processos/0009` e `processos/0010`, a do horário de atendimento) e retira a configuração `PORTAL_ATENDIMENTO`.
 
 - **Seção nova, `#contato-do-edital`**, em *Processo, Edital e publicação*, antes da Autoridade Signatária e da Unidade: os campos, onde o contato aparece, como muda, o que acontece com o Edital já publicado e a quem vai a resposta a um e-mail.
 - **Corrigidos** os trechos que ficaram falsos: o canal de atendimento da unidade era opcional e recaía no `PORTAL_ATENDIMENTO`; as versões de cinco modelos do GPS; as linhas do resumo do documento; e o número de verificações do diagnóstico, que são vinte e oito.

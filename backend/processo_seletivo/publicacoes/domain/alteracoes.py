@@ -251,6 +251,7 @@ CAMPOS_DO_EDITAL = {
     "contactEmail": "E-mail de contato",
     "contactPhone": "Telefone de contato",
     "contactPhoneIsWhatsapp": "O telefone de contato é WhatsApp",
+    "contactHours": "Horário de atendimento do contato",
     "coincidentCpfRule/institutionalEmail": "E-mail institucional para manifestação",
     "coincidentCpfRule/instructions": "Orientações sobre CPF coincidente",
     # A regra de validade (187): o objeto, quando nasce no Edital legado, e os quatro campos.

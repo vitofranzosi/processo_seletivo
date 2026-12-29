@@ -21,7 +21,7 @@ decide o que a resposta mostra sem ser mostrado; e `EXCLUIDO`, com o motivo.
 from __future__ import annotations
 
 #: A versão do conteúdo publicado que esta tabela classifica (`shared/canonical.py`).
-VERSAO_DO_ESQUEMA = 33
+VERSAO_DO_ESQUEMA = 34
 
 LOCALIZACAO = "LOCALIZACAO"
 #: O campo decide **o que** a resposta mostra, sem ser mostrado: a aplicabilidade do documento, o
@@ -77,6 +77,7 @@ COBERTURA = {
     "/contactEmail": ("P-11",),
     "/contactPhone": ("P-11",),
     "/contactPhoneIsWhatsapp": ("P-11",),
+    "/contactHours": ("P-11",),
     # Os grupos de prioridade (204): nenhuma pergunta fixa trata deles. Chegam ao modelo pela
     # cláusula que o documento publica, na fonte da pergunta livre (`fontes.py`).
     "/priorityGroups": SEM_PERGUNTA,

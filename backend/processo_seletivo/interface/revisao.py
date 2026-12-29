@@ -1135,6 +1135,7 @@ _LIDOS_POR_COLECAO = {
         "contactEmail",
         "contactPhone",
         "contactPhoneIsWhatsapp",
+        "contactHours",
         *(f"drawMethod/{campo}" for campo in _METODO_LIDO),
         "validity/anchor",
         "validity/duration/amount",
