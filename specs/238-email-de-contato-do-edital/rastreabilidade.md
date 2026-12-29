@@ -41,10 +41,10 @@ Caminhos relativos a `backend/tests/`. `regra` = `unit/editais/test_contato_do_e
 | SC-7402 | T004, T005, T006 | `regra::test_o_item_e_a_linha_do_resumo`, `jornada::test_a_pagina_publica_mostra_o_contato_vigente`; prévia, papel e página leem a mesma regra |
 | SC-7405 | T002 | `jornada::test_a_retificacao_troca_e_o_documento_publicado_nao_muda` |
 | SC-7406, SC-7408 | T010 | `jornada::test_o_canal_e_o_do_edital_senao_o_da_unidade` |
-| SC-7407 | — | Humano, na homologação (abaixo) |
+| SC-7407 | — | Humano, na homologação: conferido em 29/12/2026 (abaixo) |
 | SC-7409 | T011, T012 | `test_configuracao_producao.py::test_o_canal_de_atendimento_deixou_de_ser_configuracao`, `canal` |
 
-**Falta, e é humano:** o SC-7407. Na homologação, responder a uma mensagem real, num programa de e-mail comum, e conferir que a resposta abre
-endereçada ao contato do Edital. É também o que prova que o servidor institucional aceita `Reply-To` diferente do `From`.
+**Conferência humana:** o SC-7407. O usuário respondeu a uma mensagem real da homologação e a resposta saiu endereçada ao contato do Edital,
+conforme informou em 29/12/2026. É também o que prova que o servidor institucional aceita `Reply-To` diferente do `From`.
 
 **Antes de atualizar cada ambiente:** o canal de atendimento do Cefor, na tela Unidades.

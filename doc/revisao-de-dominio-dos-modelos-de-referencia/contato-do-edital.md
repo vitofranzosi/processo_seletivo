@@ -1,7 +1,7 @@
 # Revisão de domínio — o contato do Edital nos modelos que o escreviam no texto
 
-Versões de 28/12/2026, da [`238`](../../specs/238-email-de-contato-do-edital/spec.md). **Texto proposto pelo agente; a aprovação é do
-usuário, na revisão do PR que traz estas versões.**
+Versões de 28/12/2026, da [`238`](../../specs/238-email-de-contato-do-edital/spec.md). **Status: texto proposto pelo agente em
+28/12/2026 e aprovado pelo usuário em 29/12/2026.**
 
 **O problema.** O contato passou a ser dado do Edital: a comissão informa e-mail e telefone, e o documento gera o item "Dúvidas e contato".
 Cinco modelos ainda traziam a frase no texto, com a caixa do setor de seleção do Cefor ou a da UAB. Todo Edital derivado diria o contato duas
