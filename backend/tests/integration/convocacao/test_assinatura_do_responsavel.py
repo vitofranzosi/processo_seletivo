@@ -365,6 +365,26 @@ def test_o_enviado_mais_recente_vale_mesmo_com_rascunho_do_legado(fx):
     assert leitura(cenario).assinatura.requerimento == exigencia.vigente_de(cenario.pessoa)
 
 
+# --- Outra chamada da mesma pessoa ---------------------------------------------------------------
+
+
+@pytest.mark.parametrize("atualizou", [False, True])
+def test_a_chamada_seguinte_so_aproveita_a_assinatura_que_ainda_vale(fx, atualizou):
+    """FR-14464: aproveitada, a de uma versão superada pareceria assinar o envio seguinte."""
+    from processo_seletivo.convocacao.models import ApresentacaoDeDocumento
+
+    cenario = r.montar(fx, f"outra-{atualizou}")
+    enviado = r.enviar(cenario.pessoa, **r.RESPONSAVEL)
+    d.apresentar(cenario.pessoa, cenario.convocacao, r.ASSINATURA, corpo=b"assinado")
+    if atualizou:
+        r.atualizar(cenario.pessoa, enviado, bairro="Outro bairro")
+    anterior = d.item(cenario.convocacao, r.ASSINATURA)
+    assert ApresentacaoDeDocumento.objects.filter(item=anterior).count() == 1
+    assert servico._assinatura_ainda_vale(anterior) is not atualizou
+    # Nos demais documentos, a regra de aproveitar continua a de sempre.
+    assert servico._assinatura_ainda_vale(d.item(cenario.convocacao, d.CERTIDAO))
+
+
 # --- O setor que formaliza ------------------------------------------------------------------------
 
 

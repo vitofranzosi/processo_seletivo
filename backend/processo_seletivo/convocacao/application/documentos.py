@@ -231,6 +231,8 @@ def _aproveitar(itens, raiz):
         if item.situacao == ItemDaListaDaConvocacao.Situacao.NAO_SE_APLICA:
             continue
         item_anterior = do_anterior.get(str(item.requisito_id))
+        if item_anterior is not None and not _assinatura_ainda_vale(item_anterior):
+            continue
         origem = _origem_aproveitavel(item_anterior)
         documento = None
         if origem is None and item.aproveita_requisito_id is not None:
@@ -259,6 +261,16 @@ def _aproveitar(itens, raiz):
             unidade_de_atuacao=raiz.edital.institution_scope,
             apresentado_em=raiz.criado_em,
         )
+
+
+def _assinatura_ainda_vale(item_anterior):
+    """Se o requerimento assinado na chamada anterior assina o Requerimento de hoje (242, FR-14464).
+
+    A cópia nasce com a data da chamada nova, e a assinatura de uma versão superada passaria a
+    parecer posterior ao envio que ela não assinou. Nos demais documentos, nada muda.
+    """
+    papel, _, apresentacoes, _ = do_item_para_a_pessoa(item_anterior)
+    return papel is None or bool(apresentacoes)
 
 
 def _hashes_pendentes(item_anterior):

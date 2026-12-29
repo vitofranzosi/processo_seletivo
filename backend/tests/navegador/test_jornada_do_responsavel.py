@@ -49,6 +49,7 @@ def responder(pagina, idade, *, emancipada=False):
     if emancipada:
         pagina.get_by_label("Sou uma pessoa emancipada.").check()
         expect(pagina.locator("#responsavel_nome")).to_be_hidden()
+        expect(pagina.locator("#aviso-da-assinatura")).to_be_hidden()
     elif idade < 18:
         pagina.locator("#responsavel_nome").fill(HELENA)
         pagina.locator("#responsavel_cpf").fill("390.533.447-05")

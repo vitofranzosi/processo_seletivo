@@ -95,7 +95,11 @@ class TestOQueNaoSePergunta:
 
         oferecidos = controles(corpo) - administrativos
 
-        assert oferecidos == {campo.nome for campo in formulario.CAMPOS}
+        # Os do responsável legal existem na página de todos, escondidos e desabilitados: quem os
+        # mostra é a data de nascimento de quem tem menos de 18 anos (242, FR-14451).
+        do_menor = {campo.nome for campo in formulario.CAMPOS_DO_RESPONSAVEL} | {"emancipado"}
+        assert oferecidos == {campo.nome for campo in formulario.CAMPOS} | do_menor
+        assert re.search(r'<fieldset[^>]*id="responsavel-legal"[^>]* hidden>', corpo)
 
 
 class TestOQueSeInformaSemPerguntar:

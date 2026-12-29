@@ -115,8 +115,8 @@ CAMPOS_FORA_DO_SETOR = (
     "renda_familiar_faixa",
 )
 AVISO_DO_REQUERIMENTO = (
-    "Leva CPF, filiação, documento de identidade, contato e endereço. Cor ou raça, necessidade "
-    "específica e renda não vão."
+    "Leva CPF, filiação, documento de identidade, contato e endereço e, de quem tem menos de 18 "
+    "anos, os dados do responsável legal. Cor ou raça, necessidade específica e renda não vão."
 )
 DECLARADO = "declarado pela pessoa; sem conferência"
 

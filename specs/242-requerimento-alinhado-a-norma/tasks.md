@@ -20,5 +20,6 @@
 - [x] T015 [US4] Registro no recebimento e bloqueio do aceite (FR-14462, FR-14463)
 - [x] T016 Saber antes: convocação, Requerimento, seleção e comissão (FR-14480 a FR-14482)
 - [x] T017 Setor que formaliza (FR-14466)
-- [ ] T018 Testes de ponta a ponta no navegador, com as capturas
-- [ ] T019 Rastreabilidade, revisões datadas, Visão do Sistema e suíte
+- [x] T018 Testes de ponta a ponta no navegador, com as capturas
+- [x] T019 Rastreabilidade, revisões datadas e suíte
+- [ ] T020 Visão do Sistema e nota nas Novidades, depois do merge, em PR de documentação, como na `240`

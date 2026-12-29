@@ -202,4 +202,9 @@ class TestNaoHaListagem:
 
         assert de_requerimento, "o rastreio quebrou: nenhuma rota de requerimento encontrada"
         for rota in de_requerimento:
-            assert "inscricoes/<uuid:inscricao_id>" in rota or rota == "requerimento/cep", rota
+            assert (
+                "inscricoes/<uuid:inscricao_id>" in rota
+                # O PDF a assinar, de **uma** pessoa convocada, pela porta da conferência (242).
+                or rota.endswith("/convocacao/<uuid:convocacao_id>/requerimento-para-assinar")
+                or rota == "requerimento/cep"
+            ), rota

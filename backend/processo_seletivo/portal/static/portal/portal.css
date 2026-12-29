@@ -519,7 +519,7 @@ details.fundamento-do-ato p{margin:.25rem 0 0;font-size:.9375rem;color:var(--tex
    `hidden`. */
 .onde-mora{margin:1rem 0 0}
 .onde-mora .ajuda{margin:0 0 .75rem}
-.onde-mora .campo[hidden],.grade-de-campos .campo[hidden],.campo .dica[hidden],.grade-de-campos[hidden]{display:none}
+.onde-mora .campo[hidden],.grade-de-campos .campo[hidden],.campo .dica[hidden],.grade-de-campos[hidden],.aviso[hidden]{display:none}
 /* Os três passos da assinatura do responsável (242), com o número à vista. */
 .passos-da-assinatura{margin:.5rem 0;padding-left:1.5rem;list-style:decimal}
 .passos-da-assinatura li{margin:.25rem 0}

@@ -12,6 +12,7 @@
   var emancipacao = grupo.querySelector("[data-emancipacao]");
   var emancipado = document.getElementById("emancipado");
   var dados = grupo.querySelector("[data-dados-do-responsavel]");
+  var aviso = grupo.querySelector("[data-aviso-da-assinatura]");
 
   function idade(iso) {
     var partes = String(iso || "").split("-");
@@ -41,7 +42,11 @@
     var eMenor = menor !== null && menor < 18;
     grupo.hidden = !eMenor;
     habilitar(emancipacao, eMenor && menor >= 16);
-    habilitar(dados, eMenor && !(menor >= 16 && emancipado.checked));
+    var respondePorSi = menor >= 16 && emancipado.checked;
+    habilitar(dados, eMenor && !respondePorSi);
+    if (aviso) {
+      aviso.hidden = respondePorSi;
+    }
   }
 
   data.addEventListener("change", ajustar);
