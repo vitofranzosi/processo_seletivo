@@ -423,7 +423,7 @@ def escolha_de(convocacao, *, instante):
         if convocacao.convocacao_anterior_id is not None
         else {}
     )
-    anteriores, raiz_id = [], convocacao.id
+    anteriores, raiz = [], convocacao
     atual = da_inscricao.get(convocacao.convocacao_anterior_id)
     while atual is not None:
         anteriores.append(
@@ -431,9 +431,9 @@ def escolha_de(convocacao, *, instante):
                 vencimento=atual.vencimento, comunicacoes=list(atual.comunicacoes.all())
             )
         )
-        raiz_id = atual.id
+        raiz = atual
         atual = da_inscricao.get(atual.convocacao_anterior_id)
-    itens = ItemDaListaDaConvocacao.objects.filter(chamada_id=raiz_id).only(
+    itens = ItemDaListaDaConvocacao.objects.filter(chamada_id=raiz.id).only(
         "situacao", "gravada_em"
     )
     from processo_seletivo.convocacao.application.documentos import (
@@ -442,7 +442,8 @@ def escolha_de(convocacao, *, instante):
     )
     from processo_seletivo.editais.domain.documentos import exige_a_assinatura
 
-    if exige_a_assinatura(convocacao.versao.content):
+    # Pela versão da original, que é a da lista: a correção pode citar outra, já sem o documento.
+    if exige_a_assinatura(raiz.versao.content):
         # A lista gravada traz o requerimento assinado de todos; a mensagem fala só do que esta
         # pessoa deve (242, FR-14460).
         itens = [lido.item for lido in leitura_da_chamada(convocacao).itens]

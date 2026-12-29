@@ -1163,6 +1163,14 @@ def conferir(
         julgada = atual
         if apresentacao_id:
             julgada = next((a for a in apresentacoes if str(a.id) == str(apresentacao_id)), None)
+            if julgada is None and item.apresentacoes.filter(pk=apresentacao_id).exists():
+                # O arquivo existe, e deixou de valer: assinava o envio anterior (242, FR-14464).
+                raise DomainError(
+                    nomes.VERSAO_SUPERADA,
+                    "A pessoa atualizou o Requerimento de Matrícula depois de enviar este arquivo, "
+                    "e ele não vale mais. Espere o documento assinado de novo.",
+                    409,
+                )
             if julgada is None:
                 raise nao_encontrado()
             if atual is not None and julgada.id != atual.id:

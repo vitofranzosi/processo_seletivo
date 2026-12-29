@@ -8,7 +8,7 @@ recebe não sabe se eram devidos.
 O campo do motivo aparece por CSS com o item desmarcado; quem o exige é o servidor. Recebe: `linha`, `n`,
 `recusa_do_recebimento`.
 {% endcomment %}{% with leitura=linha.documentos registro=linha.documentos.recebimento recusa=linha.recusaDoRecebimento %}
-{% if registro %}<p class="nota"><strong>Recebido em {{ registro.conferido_em|date:"d/m/Y H:i" }}, por {% nome_de_pessoa registro.conferido_por %}.</strong> {% if linha.documentos.pendencias_para_incluir %}Faltou: {% for lido in linha.documentos.pendencias_para_incluir %}{{ lido.nome }}{% if not forloop.last %}; {% endif %}{% endfor %}.{% else %}Nada ficou pendente.{% endif %}</p>
+{% if registro %}<p class="nota"><strong>Recebido em {{ registro.conferido_em|date:"d/m/Y H:i" }}, por {% nome_de_pessoa registro.conferido_por %}.</strong> {% if linha.documentos.pendencias_para_incluir %}Faltou: {% for lido in linha.documentos.pendencias_para_incluir %}{{ lido.nome }}{% if not forloop.last %}; {% endif %}{% endfor %}.{% elif linha.documentos.falta_receber %}Os demais documentos vão por outro canal, e o sistema não os acompanha.{% else %}Nada ficou pendente.{% endif %}</p>
 {% else %}<p class="nota">Nenhum recebimento registrado. {% if linha.itensDoRecebimento.assinatura %}O dos documentos é opcional. <strong>A assinatura do responsável precisa ser registrada antes do aceite.</strong>{% else %}O registro é opcional: serve para a pessoa ver que os documentos chegaram.{% endif %}</p>{% endif %}
 {% if confere and not linha.desfecho and not linha.renuncia and not correcao_fechada %}
 <details class="como-preencher recebimento-pessoal"{% if recusa %} open{% endif %}>
@@ -40,7 +40,7 @@ O campo do motivo aparece por CSS com o item desmarcado; quem o exige é o servi
     <fieldset class="itens-recebidos">
       <legend>Quem tem menos de 18 anos</legend>
       {% include "interface/_responsavel_a_conferir.html" with lido=item.lido convocacao_da_assinatura=linha.convocacao.id %}
-      {% if item.lido.requerimento %}{% include "interface/_item_do_recebimento.html" %}{% endif %}
+      {% if item.lido.requerimento %}<input type="hidden" name="envio_conferido" value="{{ item.lido.requerimento.id }}">{% include "interface/_item_do_recebimento.html" %}{% endif %}
     </fieldset>
     {% endfor %}
     {% if registro %}<p class="campo"><label for="mudar-recebimento-{{ n }}">Por que mudar o registro</label>

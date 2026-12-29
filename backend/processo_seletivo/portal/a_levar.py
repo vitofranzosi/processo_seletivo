@@ -45,6 +45,8 @@ class ALevar:
     registrado_em: object = None
     #: Algo que veio da inscrição ainda espera a comissão.
     em_analise: bool = False
+    #: No balcão. Por outro canal não há "local" onde assinar (242).
+    presencial: bool = True
 
     @property
     def recebida(self):
@@ -85,7 +87,7 @@ def da_leitura(leitura, *, presencial):
             instrucao=lido.instrucao,
             condicao=lido.condicao or "",
             modelo=lido.modelo,
-            recebido=_recebido(lido),
+            recebido=_recebido(lido, presencial=presencial),
             motivo=lido.conferencia.motivo if lido.estado == nomes.ITEM_PENDENTE else "",
             assinatura=lido if lido.e_a_assinatura else None,
         )
@@ -103,13 +105,15 @@ def da_leitura(leitura, *, presencial):
         titulo=O_QUE_LEVAR if presencial else O_QUE_TER_EM_MAOS,
         registrado_em=getattr(leitura.recebimento, "conferido_em", None),
         em_analise=bool(leitura.aguardando_conferencia),
+        presencial=presencial,
         **{nome: tuple(documentos) for nome, documentos in grupos.items()},
     )
 
 
-def _recebido(lido):
+def _recebido(lido, *, presencial):
     if lido.recebido_no_local:
-        return f"Recebido no local, em {obrigacoes.data(lido.conferencia.conferido_em)}."
+        quando = obrigacoes.data(lido.conferencia.conferido_em)
+        return f"Recebido no local, em {quando}." if presencial else f"Recebido em {quando}."
     aproveitada = lido.aproveitada
     if aproveitada is None or lido.estado == nomes.ITEM_PENDENTE:
         return ""

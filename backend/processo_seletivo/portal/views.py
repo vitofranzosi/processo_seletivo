@@ -5228,9 +5228,18 @@ def _responsavel_para_a_tela(registro, conteudo, exibido):
     idade = menoridade.idade_considerada(hoje, exibida, cadastro)
     menor, pode = menoridade.e_menor(idade), menoridade.pode_ser_emancipado(idade)
     emancipado = pode and getattr(exibido, "emancipado", False) in (True, "1")
-    fora_do_portal = (
-        forma_declarada(conteudo, registro.profile_id)
-        in vocabulario_da_regra.ATENDEM_FORA_DO_PORTAL
+    como = {
+        vocabulario_da_regra.ATENDE_PESSOALMENTE: (
+            "ele ou ela assina o documento no local, ou você o leva já assinado."
+        ),
+        vocabulario_da_regra.ATENDE_POR_OUTRO_CANAL: (
+            "você baixa o documento, ele ou ela assina, e você o entrega pelo canal indicado na "
+            "convocação."
+        ),
+    }.get(
+        forma_declarada(conteudo, registro.profile_id),
+        "você baixa o documento, ele ou ela assina, e você envia o PDF pela página da convocação, "
+        "no prazo dela.",
     )
     return {
         "hoje": hoje.isoformat(),
@@ -5241,12 +5250,7 @@ def _responsavel_para_a_tela(registro, conteudo, exibido):
         # Escondido, o campo não viaja: o script tira e põe o mesmo atributo.
         "fechado": not menor or emancipado,
         "exige": exige_a_assinatura(conteudo),
-        "como": (
-            "ele ou ela assina o documento no local, ou você o leva já assinado."
-            if fora_do_portal
-            else "você baixa o documento, ele ou ela assina, e você envia o PDF pela página da "
-            "convocação, no prazo dela."
-        ),
+        "como": como,
         "provas": assinatura.PROVAS,
         "campos": [
             {"campo": campo, "valor": _valor_do_campo(exibido, campo)}

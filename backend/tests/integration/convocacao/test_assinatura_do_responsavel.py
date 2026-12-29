@@ -405,3 +405,109 @@ def test_o_setor_recebe_o_assinado_do_menor_e_le_nao_se_aplica_no_maior(fx, idad
     definicao = definir_documentos(cenario.edital, fx.gestor, [r.ASSINATURA])
     [pessoa] = conjunto.aptos(cenario.edital, definicao=definicao)
     assert [(doc.nome, doc.situacao) for doc in pessoa.documentos] == [(r.NOME, situacao)]
+
+
+# --- O que a revisão do código achou --------------------------------------------------------------
+
+
+def test_o_registro_do_balcao_vale_para_o_envio_que_a_tela_mostrou(fx):
+    """FR-14464: quem comparou o papel com o envio de antes não dá o de agora por assinado."""
+    cenario = r.montar(fx, "duas-telas", forma=a.PESSOALMENTE)
+    exibido = r.enviar(cenario.pessoa, **r.RESPONSAVEL)
+    vale = r.atualizar(cenario.pessoa, exibido, responsavel_nome="Outra Pessoa")
+
+    erro = recusa(lambda: receber(fx, cenario, assinou=True, envio_conferido=str(exibido.id)))
+    assert erro.code == nomes.VERSAO_SUPERADA
+    assert leitura(cenario).assinatura.estado == nomes.ITEM_A_APRESENTAR
+    receber(fx, cenario, assinou=True, envio_conferido=str(vale.id), chave="de-novo")
+    assert leitura(cenario).assinatura.estado == nomes.ITEM_CONFORME
+
+
+def test_conferir_o_arquivo_de_antes_da_atualizacao_explica_a_recusa(fx):
+    cenario = r.montar(fx, "conferir-velho")
+    enviado = r.enviar(cenario.pessoa, **r.RESPONSAVEL)
+    velha = d.apresentar(cenario.pessoa, cenario.convocacao, r.ASSINATURA, corpo=b"v1").apresentacao
+    r.atualizar(cenario.pessoa, enviado, bairro="Outro bairro")
+
+    erro = recusa(
+        lambda: servico.conferir(
+            actor=fx.gestor,
+            item_id=velha.item_id,
+            apresentacao_id=velha.id,
+            resultado="CONFORME",
+            idempotency_key="velha",
+            correlation_id="teste-242",
+        )
+    )
+    assert erro.code == nomes.VERSAO_SUPERADA
+
+
+def test_por_outro_canal_so_a_assinatura_nao_e_ter_atendido_a_tudo(fx):
+    """Os demais documentos ninguém registra nessa forma: o sistema não diz que chegaram."""
+    from processo_seletivo.portal import a_levar
+
+    cenario = r.montar(fx, "oc-so-ela", forma=a.OUTRO_CANAL)
+    r.enviar(cenario.pessoa, **r.RESPONSAVEL)
+    receber(fx, cenario, assinou=True)
+    assert resposta_da(cenario.convocacao).situacao == "ENVIOU"
+    recebidos = a_levar.da_leitura(leitura(cenario), presencial=False).ja_recebidos
+    assert [("no local" in item.recebido) for item in recebidos] == [False]
+    aceitar(fx, cenario)
+
+
+@pytest.mark.parametrize(
+    ("forma", "diz", "cala"),
+    [
+        (a.PESSOALMENTE, "assinar no local", "canal indicado"),
+        (a.OUTRO_CANAL, "pelo canal indicado nesta convocação", "no local"),
+    ],
+)
+def test_a_pessoa_le_onde_a_assinatura_se_entrega(fx, forma, diz, cala):
+    """FR-14480: por outro canal não existe local onde assinar."""
+    from django.template.loader import render_to_string
+
+    from processo_seletivo.portal import a_levar
+
+    cenario = r.montar(fx, f"onde-{forma}", forma=forma)
+    r.enviar(cenario.pessoa, **r.RESPONSAVEL)
+    lista = a_levar.da_leitura(leitura(cenario), presencial=forma == a.PESSOALMENTE)
+    texto = render_to_string(
+        "portal/_o_que_levar.html", {"a_levar": lista, "inscricao": cenario.pessoa}
+    )
+    assert diz in texto
+    assert cala not in texto
+
+
+def test_a_correcao_que_cita_versao_sem_o_documento_nao_pede_nada_ao_adulto(fx, monkeypatch):
+    """A lista é a da convocação original, e é a versão dela que diz se há o que filtrar."""
+    from types import SimpleNamespace
+
+    from processo_seletivo.convocacao.application import comunicar
+    from processo_seletivo.convocacao.models import Convocacao
+
+    cenario = r.montar(
+        fx,
+        "correcao",
+        idade=30,
+        documentos=[d._documento(d.IDENTIDADE, "identidade", "Documento de identificação", 1)],
+    )
+    original = Convocacao.objects.get(pk=cenario.convocacao.pk)
+    sem_o_documento = {
+        **original.versao.content,
+        "documentRequirements": original.versao.content["documentRequirements"][:1],
+    }
+    vistos = {}
+    monkeypatch.setattr(
+        comunicar, "escolha_da_mensagem", lambda *, itens, **_: vistos.update(itens=itens)
+    )
+    corrigida = SimpleNamespace(
+        id=None,
+        inscricao_id=original.inscricao_id,
+        convocacao_anterior_id=original.id,
+        versao=SimpleNamespace(content=sem_o_documento),
+        perfil_id=original.perfil_id,
+        especie=original.especie,
+    )
+    monkeypatch.setattr(servico, "raiz_da_chamada", lambda _: original)
+    comunicar.escolha_de(corrigida, instante=timezone.now())
+    assert vistos["itens"] == []

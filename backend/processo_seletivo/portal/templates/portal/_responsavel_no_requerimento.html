@@ -8,9 +8,10 @@ anunciada onde o Edital a exige, e antes de a pessoa começar, porque depende de
   <legend>Responsável legal</legend>
   <p class="sub">Você tem menos de 18 anos. Informe quem responde por você: mãe, pai, tutor ou guardião. Uma pessoa basta. A instituição usa estes dados só na sua matrícula.</p>
   {% if responsavel.exige %}<p class="aviso" id="aviso-da-assinatura" data-aviso-da-assinatura{% if responsavel.emancipado %} hidden{% endif %}>Este Edital pede a assinatura do seu responsável. Depois que você enviar, {{ responsavel.como }}</p>{% endif %}
+  {% comment %}Fora do bloco que o script desabilita: quem corrige a data para menos de 16 anos precisa desfazer a emancipação que guardou.{% endcomment %}
+  <input type="hidden" name="emancipado" value="0">
   <div data-emancipacao{% if not responsavel.pode_emancipar %} hidden{% endif %}>
   <p class="papel">
-    <input type="hidden" name="emancipado" value="0">
     <input type="checkbox" id="emancipado" name="emancipado" value="1"{% if responsavel.emancipado %} checked{% endif %} aria-describedby="ajuda-emancipado">
     <label for="emancipado">Sou uma pessoa emancipada.</label>
   </p>

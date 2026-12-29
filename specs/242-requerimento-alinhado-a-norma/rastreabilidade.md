@@ -26,9 +26,9 @@ Caminhos relativos a `backend/tests/`. `norma` é `integration/requerimentos/tes
 | FR-14459 | `elab::test_o_nome_e_o_texto_nao_fazem_a_exigencia`, `resp::test_onde_o_edital_dispensa_o_menor_segue_como_o_adulto` |
 | FR-14460 | `resp::test_o_maior_no_mesmo_edital_nao_encontra_nada_disto`, `resp::test_o_menor_assina_envia_a_comissao_confere_e_so_entao_aceita` |
 | FR-14461 | `resp::test_o_menor_assina_envia_a_comissao_confere_e_so_entao_aceita`, `resp::test_a_assinatura_recusada_volta_com_o_motivo_e_se_corrige` |
-| FR-14462 | `resp::test_fora_do_portal_a_assinatura_se_registra_e_segura_o_aceite`, `resp::test_a_trilha_diz_quem_registrou_e_nada_do_responsavel`, `nav::test_no_balcao_a_assinatura_se_registra_a_parte` |
+| FR-14462 | `resp::test_fora_do_portal_a_assinatura_se_registra_e_segura_o_aceite`, `resp::test_a_trilha_diz_quem_registrou_e_nada_do_responsavel`, `resp::test_a_pessoa_le_onde_a_assinatura_se_entrega`, `resp::test_por_outro_canal_so_a_assinatura_nao_e_ter_atendido_a_tudo`, `nav::test_no_balcao_a_assinatura_se_registra_a_parte` |
 | FR-14463 | `resp::test_fora_do_portal_a_assinatura_se_registra_e_segura_o_aceite`, `resp::test_vencido_o_prazo_a_pessoa_respondeu_e_nada_e_condicional` |
-| FR-14464 | `resp::test_atualizar_o_requerimento_pede_outra_assinatura` |
+| FR-14464 | `resp::test_atualizar_o_requerimento_pede_outra_assinatura`, `resp::test_a_chamada_seguinte_so_aproveita_a_assinatura_que_ainda_vale`, `resp::test_o_registro_do_balcao_vale_para_o_envio_que_a_tela_mostrou`, `resp::test_conferir_o_arquivo_de_antes_da_atualizacao_explica_a_recusa` |
 | FR-14465 | `nav::test_pelo_gps_a_mae_assina_e_a_comissao_confere` |
 | FR-14466 | `resp::test_o_setor_recebe_o_assinado_do_menor_e_le_nao_se_aplica_no_maior` |
 | FR-14470 | `resp::test_antes_dos_dezesseis_nao_se_declara_emancipacao`, `nav::test_a_data_diz_se_o_grupo_aparece` |

@@ -223,9 +223,10 @@ def _situacao(documentos, requerimento, *, lista_completa, orientacao):
     if recebimento is not None:
         # A comissão registrou a entrega (217, FR-12066): houve resposta, e nada cabe ao lote.
         com_pendencia = any(lido.estado == nomes.ITEM_PENDENTE for lido in documentos.pedidos)
-        # A assinatura do responsável que ninguém registrou ainda é devida (242, FR-14463).
-        falta_a_assinatura = getattr(documentos, "falta_a_assinatura", False)
-        if com_pendencia or requerimento.falta_na_chamada or falta_a_assinatura:
+        # **O que ninguém registrou não foi atendido** (242): no balcão, a assinatura;
+        # por outro canal, onde só ela se registra, todos os demais.
+        falta_receber = getattr(documentos, "falta_receber", ())
+        if com_pendencia or requerimento.falta_na_chamada or falta_receber:
             return ENVIOU
         return NA_COMISSAO if documentos.aguardando_conferencia else ATENDIDA
     if documentos.houve_apresentacao or requerimento.nesta_chamada:

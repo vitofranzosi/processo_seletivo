@@ -33,13 +33,15 @@ def registrar_recebimento(
     faltaram=None,
     condicionais_recebidos=(),
     motivo_da_substituicao="",
+    envio_conferido=None,
     idempotency_key,
     correlation_id,
 ):
     """Grava o recebimento de uma pessoa e devolve `{"recebidos", "faltaram"}`, em nomes.
 
     `faltaram` é `{id do item: motivo}`; `condicionais_recebidos`, os ids dos que só se devem em
-    certo caso — e dos facultativos — que a pessoa entregou.
+    certo caso — e dos facultativos — que a pessoa entregou. `envio_conferido` é o Requerimento que
+    a tela mostrou a quem comparou a assinatura (242, FR-14464); `None`, de quem não tem tela.
 
     **Trava o Processo e depois a Inscrição**, na ordem de `documentos.conferir`: o registro fica
     serializado com o desfecho e com a renúncia.
@@ -118,6 +120,7 @@ def registrar_recebimento(
             faltaram,
             condicionais,
             motivo_da_substituicao,
+            envio_conferido,
         )
         gravadas = [
             ConferenciaDeDocumento.objects.create(
@@ -179,7 +182,7 @@ def itens_a_registrar(leitura, forma):
     return []
 
 
-def _a_gravar(a_receber, faltaram, condicionais, motivo_da_substituicao):
+def _a_gravar(a_receber, faltaram, condicionais, motivo_da_substituicao, envio_conferido=None):
     """`[(item lido, motivo)]` do que muda, com as recusas. Motivo vazio é *recebido*.
 
     **A assinatura do responsável só se grava marcada** (242, FR-14462), como o condicional: ela
@@ -195,15 +198,20 @@ def _a_gravar(a_receber, faltaram, condicionais, motivo_da_substituicao):
     a_gravar = []
     for identidade, lido in apresentaveis.items():
         incondicional = lido.obrigatorio and not lido.condicional and not lido.e_a_assinatura
-        if (
-            lido.e_a_assinatura
-            and lido.requerimento is None
-            and (identidade in condicionais or identidade in faltaram)
-        ):
+        marcada = lido.e_a_assinatura and (identidade in condicionais or identidade in faltaram)
+        if marcada and lido.requerimento is None:
             raise DomainError(
                 assinatura.SEM_REQUERIMENTO,
                 "Esta pessoa ainda não enviou o Requerimento de Matrícula, e é ele que o "
                 "responsável assina. Os demais documentos podem ser registrados.",
+                409,
+            )
+        if marcada and envio_conferido is not None and envio_conferido != str(lido.requerimento.id):
+            # Quem comparou viu outro envio, e talvez outro responsável.
+            raise DomainError(
+                nomes.VERSAO_SUPERADA,
+                "A pessoa atualizou o Requerimento de Matrícula depois que você abriu esta página. "
+                "Compare o documento assinado com os dados de agora antes de registrar.",
                 409,
             )
         if identidade in faltaram:

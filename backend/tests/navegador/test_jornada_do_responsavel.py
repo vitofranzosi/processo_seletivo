@@ -225,3 +225,16 @@ def test_a_data_diz_se_o_grupo_aparece(tela, fx):  # noqa: F811
     data.fill(r.nascimento(18).isoformat())
     data.dispatch_event("change")
     expect(grupo).to_be_hidden()
+
+
+def test_quem_corrige_a_data_para_menos_de_dezesseis_nao_fica_preso(tela, fx):  # noqa: F811
+    """FR-14470: a emancipação guardada saía da tela e ficava no rascunho, e o envio a recusava."""
+    cenario = r.montar(fx, "nav-corrige", idade=None)
+    pagina = tela.candidato(cenario.pessoa, viewport=LARGURAS[1280])
+    pagina.goto(endereco(tela, "portal:requerimento", cenario.pessoa.id))
+    responder(pagina, 17, emancipada=True)
+    pagina.get_by_role("button", name="Guardar e voltar à convocação").click()
+    pagina.goto(endereco(tela, "portal:requerimento", cenario.pessoa.id))
+    responder(pagina, 15)
+    enviar_o_requerimento(pagina)
+    expect(pagina.locator("main")).to_contain_text(HELENA)

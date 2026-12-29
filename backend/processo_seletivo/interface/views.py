@@ -13770,6 +13770,7 @@ def registrar_recebimento_view(request, edital_id, marco_id, convocacao_id):
             faltaram={item: motivos[item] for item in faltaram},
             condicionais_recebidos=(recebidos & set(motivos)) - de_todos,
             motivo_da_substituicao=request.POST.get("motivo_da_substituicao") or "",
+            envio_conferido=request.POST.get("envio_conferido", ""),
             idempotency_key=request.POST.get("chave") or uuid4().hex,
             correlation_id=request.correlation_id,
         )
