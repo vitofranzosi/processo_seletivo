@@ -1,0 +1,3 @@
+# Estado da 092
+
+A folha do portal em arquivo e o portal sob a política de segurança de conteúdo (o passo que a `091` deixou registrado): o `<style>` de ≈ 66 KB do `portal/base.html` vai, na mesma ordem e provado igual byte a byte, para `portal/static/portal/portal.css`; o `style=""` da barra de documentos vira classe por percentual; os guardiões que liam a folha no modelo passam a ler o arquivo, provados por mutação; e a política vale em recusa em toda resposta HTML, sem modo de observação. Cada página do portal perde 66.724 bytes; o [inventário](../../doc/inventario-visual-da-gestao-2026-10-16/depois-da-092/) de 103 telas do portal, das bases e do papel não muda medida, regra aplicada nem pixel fora do ruído, e nenhuma tela registra violação

@@ -1,0 +1,3 @@
+# Estado da 187
+
+**Em implementação em 15/12, sem PR.** A validade do processo seletivo passa a ser regra do Edital: declarada na composição (contada do resultado final ou da homologação dele, em meses ou anos, com prorrogação não prevista, uma única vez ou sem número de vezes declarado), publicada como cláusula gerada, com o início registrado pela comissão e a prorrogação como ato publicado. Depois do término, o GPS recusa ato novo de provimento e preserva os atos de continuidade. Origem: a auditoria de 15/12 e as decisões do usuário registradas nela. Faixa: FR-8900 a 8949, SC-3100 a 3108, UX-1100 a 1106.

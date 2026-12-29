@@ -1,0 +1,3 @@
+# Estado da 100
+
+**Implementada; produção não autorizada, e a conversa com destinatários (SC-945) espera o piloto.** O relatório consolidado da unidade: a partir da Visão Geral, um conjunto de Editais escolhido pela primeira publicação (ano ou semestre), pelo ano do número ou à mão, com a camada executiva — oferta, procura, resultados e providências — e o anexo técnico, em página e PDF com emissão auditada. Os números são a soma dos fatos de cada relatório do Edital (`099`), separados da redação; cancelados ficam fora de todo número. Corrige na `099` a supressão por diferença entre totais e a pendência de Perfil sem inscrição. Estudo e maquete em [`doc/`](../../doc/estudo-relatorio-consolidado-de-gestao-2026-10-24.md)

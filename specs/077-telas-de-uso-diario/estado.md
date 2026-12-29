@@ -1,0 +1,3 @@
+# Estado da 077
+
+As telas de uso diário, primeiro incremento da etapa 4 do [estudo de 16/10](../../doc/estudo-acesso-a-gestao-2026-10-16.md): a lista de Processos fica só com "Novo Processo Seletivo", porque as outras três seções já estão na barra; os cinco estouros a 375 px do inventário são corrigidos, cada um na folha da própria tela, sem mudar o conteúdo; na lista, em Minhas Etapas e na Mesa, a trilha sai do conteúdo e vai para o cabeçalho de contexto, uma só por página. O [inventário](../../doc/inventario-visual-da-gestao-2026-10-16.md) refeito tem zero estouros, e só as nove telas tocadas mudam

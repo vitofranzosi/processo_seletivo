@@ -7,6 +7,7 @@ repositório é público, de modo que o runner a mais não custa.
 
 **Por hash do nodeid, e não por ordem de coleta nem por arquivo.** Simulado sobre os tempos de
 11/11/2026, o hash deixa a fatia mais cara 3% acima da média com três fatias; o hash do arquivo, 7%.
+Com oito, que é o que o CI usa desde 29/12/2026, a que tem mais casos de banco fica 4,5% acima.
 E a fatia de um caso não muda quando entra caso novo — a ordem de coleta mudaria a de todos os
 seguintes. O caso cai inteiro numa fatia, e o `worksteal` já reparte um mesmo módulo entre workers:
 fatiar por caso não separa nada que o paralelismo de hoje mantenha junto.

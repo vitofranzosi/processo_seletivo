@@ -1,0 +1,3 @@
+# Estado da 072
+
+A jornada pública do portal — encontrar, começar, preparar e acompanhar (alternativa A da auditoria de UX de 12/10): a vitrine titula o cartão pelo Edital, diz a oferta por Perfil e o lugar, recolhe os filtros no celular com a busca à vista e resume resultado e prazo de recurso sem fazer um prazo valer para todos; a página da seleção resume a oferta com atalho para as vagas e anuncia o Requerimento pedido na inscrição; as telas de acesso nomeiam a vaga do destino, e a volta à vaga explica a confirmação, que continua sendo POST. Sem domínio novo, sem instrumentação; percurso com cinco pessoas e texto de finalidade de nome e CPF pendentes de validação humana

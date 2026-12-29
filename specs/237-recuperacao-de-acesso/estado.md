@@ -1,0 +1,3 @@
+# Estado da 237
+
+**Recuperação de acesso de quem perdeu o e-mail, especificada, planejada, com tarefas e analisada em 28/12, a partir do [estudo](../../doc/estudo-recuperacao-de-acesso-2026-12-28.md) do mesmo dia, no escopo reduzido pelo usuário; e aprovada e implementada no mesmo dia, sobre a `236`; três migrations (`identidade/0010`, `avisos/0013`, `apoio/0002`). Pendentes: a validação institucional das provas e uma medida com duas pessoas.** Convida a ter um segundo e-mail; faz o e-mail que saiu da conta deixar de abri-la, o que até então não acontecia; e, para quem enviou inscrição e perdeu todos, uma pessoa da equipe pede, outra aprova, e a titular entra pelo e-mail novo com o código e o CPF

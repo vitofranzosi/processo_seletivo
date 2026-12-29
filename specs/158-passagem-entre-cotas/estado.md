@@ -1,0 +1,3 @@
+# Estado da 158
+
+**Especificada em 11/11, só a spec (#492); sem plano nem código; oito perguntas ao usuário abertas (P-1 a P-8).** A passagem da vaga reservada sem ocupante entre cotas antes da ampla, encaminhada pela `155`: a declaração da ordem por Modalidade de origem (o 173/2025 manda a PcD direto à ampla e os subgrupos de PPIQ em cascata, no mesmo Perfil), a condição de salto em cada degrau, um ato que percorre a ordem, a vaga recebida que segue a ordem da origem, a concomitância no destino, as prévias da `095` e da `098`, o documento e a Retificação. Lidos o 173/2025, o 140/2025, o 90/2026 e o Anexo 7 do 33/2026 do IFFluminense.

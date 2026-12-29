@@ -1,0 +1,3 @@
+# Estado da 113
+
+**Implementada (PR 362); verificação em `specs/113-encerramento-seguro-do-edital/verificacao.md`; o efeito do cancelamento sobre o que está pendente e a janela de impasse com a publicação de Retificação esperam o usuário.** Encerrar o Edital passa a recusar o que torna a conclusão regular falsa — período de inscrições aberto ou por abrir, prazo de recurso declarado em curso, recurso ou reavaliação pendente, Retificação homologada não publicada —, e a confirmação lista, como ciência, o que continua depois do ato, pela mesma regra das providências do relatório da `099`. Cancelar nunca é recusado por pendência, só adverte. Origem: A-11 da auditoria de prontidão; o diagnóstico em [`doc/`](../../doc/parecer-a11-encerramento-do-edital-2026-11-01.md).
