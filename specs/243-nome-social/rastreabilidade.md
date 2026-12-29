@@ -11,7 +11,8 @@ Caminhos relativos a `backend/tests/`. `ato` é `integration/nome_social/test_o_
 | FR-14504 | `saiu::test_a_lista_publicada_depois_traz_so_o_social`, `ve::test_o_pacote_do_setor_traz_os_dois_na_relacao_e_o_social_nas_pastas` |
 | FR-14505 | `saiu::test_a_relacao_do_sorteio_continua_conferindo`, `saiu::test_a_pagina_da_agenda_continua_a_que_o_pdf_publicou`, `saiu::test_o_comprovante_e_o_do_dia_do_envio`, `ato::test_a_enviada_so_aceita_o_nome_da_conta`, `ato::test_o_historico_nao_se_reescreve` |
 | FR-14506 | `integration/matriculas/test_lacunas.py::test_a_planilha_leva_o_civil_e_o_relatorio_diz_o_social` |
-| FR-14507 | `ve::test_o_setor_acha_pelos_dois_nomes_e_a_comissao_so_pelo_social` |
+| FR-14507 | `ve::test_o_setor_acha_pelos_dois_nomes_e_a_comissao_so_pelo_social`, `ve::test_o_setor_acha_pelo_civil_quem_deixou_de_ser_apta` |
+| EC-7 | `ato::test_a_aba_aberta_antes_nao_retira_o_nome_informado_noutra`, `ato::test_retirar_e_de_quem_ve_o_nome_na_tela` |
 | FR-14508 | `ato::test_mudar_e_retirar_deixam_historico_e_a_trilha_nao_diz_o_nome` |
 | FR-14509 | `ato::test_o_menor_diz_com_quem_pede_e_vale_na_hora`, `ato::test_o_menor_corrige_outro_dado_ou_retira_sem_o_responsavel`, `ato::test_do_adulto_nao_se_guarda_responsavel`, `nav::test_teo_tem_dezesseis_anos` |
 | FR-14510 | `nav::test_lia_informa_e_quem_confere_ve_os_dois` |

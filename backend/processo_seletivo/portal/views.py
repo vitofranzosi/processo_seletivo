@@ -2009,6 +2009,7 @@ def meus_dados(request):
     dados = {
         "nome": registro.nome_civil,
         "nome_social": registro.nome_social,
+        "nome_social_exibido": registro.nome_social,
         "cpf": formatar_cpf(registro.cpf_normalizado) if registro.cpf_normalizado else "",
         "data_nascimento": formatar_data(registro.data_nascimento),
     }
@@ -2027,7 +2028,6 @@ def meus_dados(request):
         "vaga": _vaga_do_destino(request.session.get(CHAVE_DO_DESTINO, "")),
         # O responsável só se pede a quem tem menos de 18 anos e informa ou muda o nome social (243,
         # FR-14509). O script o mostra quando é o caso; sem ele, a recusa o traz.
-        "nome_social_guardado": registro.nome_social,
         "hoje": timezone.localdate(),
         "pede_o_responsavel": False,
     }
@@ -2048,6 +2048,13 @@ def meus_dados(request):
         campo: request.POST.get(campo, "").strip() for campo in ("nome", "cpf", "data_nascimento")
     }
     dados["nome_social"] = nome_social_da_conta.limpo(request.POST.get("nome_social"))
+    # **Só muda o nome social quem o mudou nesta tela** (243). A aba aberta antes traz o valor
+    # antigo, e guardar nela outro dado retiraria, sem aviso, o nome informado noutra.
+    dados["nome_social_exibido"] = nome_social_da_conta.limpo(
+        request.POST.get("nome_social_exibido")
+    )
+    if dados["nome_social"] == dados["nome_social_exibido"]:
+        dados["nome_social"] = dados["nome_social_exibido"] = registro.nome_social
     dados["responsavel_do_nome"] = nome_social_da_conta.limpo(
         request.POST.get("responsavel_do_nome")
     )

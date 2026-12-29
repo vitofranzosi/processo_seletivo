@@ -226,7 +226,7 @@ def montar(leitura, *, grupo="", perfil="", busca=""):
             # Pelos dois nomes: o setor vê os dois (243, FR-14507).
             if _procura(busca, p.nome, p.nome_civil, p.protocolo)
         ]
-        saidas = [x for x in leitura.saidas if _procura(busca, x.nome, x.protocolo)]
+        saidas = [x for x in leitura.saidas if _procura(busca, x.nome, x.nome_civil, x.protocolo)]
     elif aberto == s.DEIXARAM:
         pessoas, saidas = [], leitura.saidas
     else:

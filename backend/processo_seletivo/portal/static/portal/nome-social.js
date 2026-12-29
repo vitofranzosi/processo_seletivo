@@ -23,7 +23,7 @@
 
   function ajustar() {
     var novo = social.value.trim();
-    var cabe = novo !== "" && novo !== social.getAttribute("data-guardado") && menor();
+    var cabe = novo !== "" && novo !== social.getAttribute("data-exibido") && menor();
     grupo.hidden = !cabe;
     Array.prototype.forEach.call(grupo.querySelectorAll("input"), function (controle) {
       controle.disabled = !cabe;

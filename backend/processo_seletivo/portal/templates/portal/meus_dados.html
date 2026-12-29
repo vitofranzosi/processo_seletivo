@@ -39,9 +39,10 @@ coleta, como a `072` pede para nome e CPF.
     <label for="nome_social">Nome social <span class="ajuda">(opcional)</span></label>
     <span class="sub" id="dica-nome_social">Garantido pelo <a href="https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2016/decreto/d8727.htm" target="_blank" rel="noopener">Decreto nº 8.727/2016</a>.</span>
     <input type="text" id="nome_social" name="nome_social" value="{{ dados.nome_social }}" autocomplete="off"
-           data-guardado="{{ nome_social_guardado }}"
+           data-exibido="{{ dados.nome_social_exibido }}"
            {% if erros.nome_social and foco_no_nome_social %}autofocus{% endif %}
            {% if erros.nome_social %}aria-invalid="true" aria-describedby="dica-nome_social erro-nome_social"{% else %}aria-describedby="dica-nome_social"{% endif %}>
+    <input type="hidden" name="nome_social_exibido" value="{{ dados.nome_social_exibido }}">
     {% if erros.nome_social %}<span class="recusa" id="erro-nome_social">{{ erros.nome_social }}</span>{% endif %}
     <details class="trecho-do-edital"><summary>O que muda com o nome social</summary>
       <p class="instrucao">Usamos só este nome nas telas, nos e-mails e nas próximas listas. O que já foi publicado não

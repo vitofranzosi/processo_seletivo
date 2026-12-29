@@ -82,6 +82,7 @@ Marta abre a identidade de Lia. O nome no documento é outro, e a página diz os
 - **EC-3 Duas pessoas ficam com o mesmo nome na lista.** O protocolo as distingue, como hoje.
 - **EC-4 A equipe procura pelo nome civil.** Quem vê os dois acha pelos dois. Quem só vê o social não acha, e a busca não diz por quê.
 - **EC-5 A pessoa retificou o registro civil.** Não é nome social: ela corrige o nome civil, e o GPS não guarda o anterior à vista.
+- **EC-7 "Seus dados" aberto em duas abas.** O nome social só muda na aba em que a pessoa o mudou. Guardar outro dado na aba antiga não o retira.
 - **EC-6 A lista publicada traz o nome civil, e a pessoa pede que mude.** Publicação é imutável. É decisão da instituição (L-1).
 
 ## Requirements *(mandatory)*
@@ -149,7 +150,7 @@ O civil aparece em "Conferir identidade", que já pede motivo e deixa registro. 
 
 ### D-006 — O Apoio não fica sabendo
 
-Informar, mudar e retirar vão à trilha, e não à linha do tempo do Apoio: "informou o nome social", ali, revelaria o que a P-4 protege. Na recuperação de acesso (`240`), quem aprova compara um documento assinado com a conta, e é o único lugar em que o Apoio lê que há nome social: a página diz que o documento pode trazer outro nome e manda conferir pelo CPF, sem mostrar o civil.
+Informar, mudar e retirar vão à trilha, e não à linha do tempo do Apoio: "informou o nome social", ali, revelaria o que a P-4 protege. Na recuperação de acesso (`240`), quem registra e quem aprova comparam um documento com a conta, e é o único lugar em que o Apoio lê que há nome social: a página diz que o documento pode trazer outro nome e manda conferir pelo CPF, sem mostrar o civil.
 
 ### D-007 — A dica do campo é só o decreto
 

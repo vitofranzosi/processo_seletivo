@@ -121,6 +121,25 @@ def test_quem_nao_tem_nome_social_nao_nota_diferenca(client):
     assert conta.nome == MARIA.nome
 
 
+@pytest.mark.parametrize("campos", [{"nome_social": "", "nome_social_exibido": ""}, {}])
+def test_a_aba_aberta_antes_nao_retira_o_nome_informado_noutra(client, campos):
+    """A aba velha guarda outro dado com o campo vazio, ou o formulário nem o traz."""
+    conta = identificar(client, MARIA)
+    nome_social.gravar(conta, LIA)
+    assert enviar(client, nome="Maria Souza", **campos).status_code == 302
+    conta.refresh_from_db()
+    assert (conta.nome, conta.nome_civil) == (LIA, "Maria Souza")
+
+
+def test_retirar_e_de_quem_ve_o_nome_na_tela(client):
+    conta = identificar(client, MARIA)
+    nome_social.gravar(conta, LIA)
+    assert f'name="nome_social_exibido" value="{LIA}"' in client.get(reverse(TELA)).content.decode()
+    assert enviar(client, nome_social="", nome_social_exibido=LIA).status_code == 302
+    conta.refresh_from_db()
+    assert conta.nome == MARIA.nome
+
+
 # --- Quem tem menos de 18 anos --------------------------------------------------------------------
 
 
@@ -155,8 +174,11 @@ def test_o_menor_diz_com_quem_pede_e_vale_na_hora(client, teo):
 
 def test_o_menor_corrige_outro_dado_ou_retira_sem_o_responsavel(client, teo):
     nome_social.gravar(teo, "Téo", responsavel="Helena Prado")
-    assert do_teo(client, nome_social="Téo", nome="Maria Souza").status_code == 302
-    assert do_teo(client, nome_social="", nome="Maria Souza").status_code == 302
+    na_tela = {"nome": "Maria Souza", "nome_social_exibido": "Téo"}
+    assert do_teo(client, nome_social="Téo", **na_tela).status_code == 302
+    assert do_teo(client, nome_social="", **na_tela).status_code == 302
+    teo.refresh_from_db()
+    assert (teo.nome, teo.nome_social) == ("Maria Souza", "")
 
 
 def test_do_adulto_nao_se_guarda_responsavel(client):

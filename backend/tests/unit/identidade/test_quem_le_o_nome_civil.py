@@ -35,6 +35,7 @@ LEITORES = {
     "interface/templates/interface/coincidencias/detalhe.html": CONFERE + ": o caso de CPF",
     "requerimentos/application/documento_da_pessoa.py": SETOR + ": o Requerimento",
     "formalizacao/application/conjunto.py": SETOR,
+    "formalizacao/application/situacao.py": SETOR + ": quem deixou de ser apta, para a busca",
     "formalizacao/application/exportar.py": SETOR + ": a relação do pacote",
     "interface/quadro_da_formalizacao.py": SETOR + ": a busca",
     "matriculas/application/exportar.py": SETOR + ": a planilha",

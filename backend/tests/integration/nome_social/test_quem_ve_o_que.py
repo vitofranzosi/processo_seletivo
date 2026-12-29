@@ -18,8 +18,10 @@ from tests.fixtures.formalizacao import (
     convocar_direto,
     definir_documentos,
     designar_direto,
+    gerar_pacote,
     inscrever,
     montar_cenario_da_formalizacao,
+    tirar_a_aptidao,
 )
 from tests.fixtures.nome_social import LIA, conta_de, informar
 from tests.integration.formalizacao.apoio import (
@@ -182,6 +184,16 @@ def test_o_setor_acha_pelos_dois_nomes_e_a_comissao_so_pelo_social(cenario, clie
     }
     # A página cita a pessoa noutros blocos; a busca pelo civil não acha nada.
     assert vezes["lia prado"] > vezes["Quintela"] == vezes["ninguém com este nome"]
+
+
+def test_o_setor_acha_pelo_civil_quem_deixou_de_ser_apta(cenario, gestor, client):
+    """Matriculada pelo civil, e procurada por ele quando desistiu."""
+    inscricao, convocacao = cenario.aptas[0]
+    gerar_pacote(cenario.edital, inscricao)
+    tirar_a_aptidao(cenario.edital, gestor, convocacao)
+    identificar(client, "rui", ["formalizacao"])
+    pagina = reverse("interface:formalizacao-edital", args=[cenario.edital.id])
+    assert LIA in client.post(pagina, {"q": "Quintela"}).content.decode()
 
 
 def test_quem_so_acompanha_nao_ve_o_civil_nos_documentos(cenario, client):

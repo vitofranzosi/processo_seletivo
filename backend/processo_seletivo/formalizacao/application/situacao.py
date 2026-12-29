@@ -74,6 +74,8 @@ class Saida:
     #: O nome de quem o gerou, já legível, e não o identificador.
     autor_do_pacote: str
     outros_pacotes: int
+    #: Só de quem tem nome social: o setor pode tê-la matriculado pelo civil (243, FR-14507).
+    nome_civil: str = ""
 
     @property
     def em_aberto(self):
@@ -284,6 +286,7 @@ def _saidas(edital, pacotes, aptas, perfis, *, com_autores):
                 pacote_em=ultimo.exportado_em,
                 autor_do_pacote=autores.get(ultimo.exportado_por, ultimo.exportado_por),
                 outros_pacotes=len(outros),
+                nome_civil=vigente.inscricao.nome_civil if vigente.inscricao.nome_social else "",
             )
         )
     # A mais recente primeiro: é a que o setor ainda não sabe.
