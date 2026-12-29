@@ -22,9 +22,20 @@ pergunta real depende dele; o que não respondia a nenhuma ficou de fora.
 ## Quem lê
 
 - No banco, só quem opera o servidor.
-- Com o Apoio ao atendimento (`236`): o Gestor e quem receber o papel do mesmo nome, só das pessoas com inscrição na unidade, com CPF mascarado. O telefone só aparece quando a pessoa não consegue entrar e há prazo correndo. Cada consulta fica
-  na Trilha da unidade, com quem abriu e quando, sem o endereço consultado.
+- Com o Apoio ao atendimento (`236`), o Gestor e quem receber o papel do mesmo nome, cada um na própria unidade. O alcance é este:
+
+| Quem se acha | Por qual dado | O que se vê |
+|---|---|---|
+| Pessoa com inscrição na unidade | nome, e-mail, CPF inteiro ou protocolo | a conta, as inscrições **na unidade**, as mensagens e as tentativas |
+| **Pessoa com conta e nenhuma inscrição**, em unidade nenhuma | **só o e-mail inteiro** | a conta, as mensagens e os pedidos de código |
+| **Endereço que pediu código e nunca entrou** | parte do endereço, por até 30 dias | o endereço, os pedidos e as mensagens. Pode ser de um terceiro, por erro de digitação |
+| Pessoa que só tem inscrição em outra unidade | — | nada: responde como inexistente |
+| Pessoa da equipe com papel ou comissão na unidade | nome ou e-mail | os papéis, as comissões, a última entrada e o que depende dela |
+
+- **A segunda e a terceira linhas valem para qualquer unidade**, porque conta e endereço não pertencem a nenhuma. A razão é atender quem entrou e não chegou a se inscrever, e quem não consegue entrar.
+- O CPF aparece mascarado. O telefone só aparece quando a pessoa não consegue entrar e há prazo correndo.
 - O papel de apoio não abre documento, não vê a ficha completa e não altera nada.
+- **Abrir a página de alguém fica na Trilha da unidade**, com quem abriu e quando, sem o endereço consultado. A procura em si, que mostra nome, e-mail e CPF mascarado de até 20 pessoas, não fica.
 
 ## Descarte
 
@@ -35,3 +46,4 @@ para o que já estava gravado.
 
 1. Confirmar a finalidade e os dois prazos.
 2. Dizer se o aviso de privacidade do portal precisa citar estes registros.
+3. Confirmar o alcance da consulta sobre quem tem conta e nenhuma inscrição, e sobre o endereço que nunca entrou.

@@ -79,7 +79,8 @@ Rafael, da comissão, diz que a tarefa dele não aparece. A página diz de que e
 ### A. Quem consulta
 
 - **FR-13800**: A consulta MUST pedir permissão própria, `apoio:consultar`, dada ao papel novo **Apoio ao atendimento** e ao Gestor. O papel novo MUST NOT ter outra permissão.
-- **FR-13801**: O alcance MUST ser a unidade de quem consulta: a pessoa com inscrição em Edital dela, e só essas inscrições. Quem só tem inscrição em outra unidade MUST responder como inexistente.
+- **FR-13801**: O alcance MUST ser a unidade de quem consulta: a pessoa com inscrição em Edital dela, e só essas inscrições. Quem só tem inscrição em outra unidade MUST responder como inexistente. A conta sem inscrição em unidade nenhuma MUST ser alcançada só pelo
+  e-mail inteiro (decisão 002 do `research.md`): é quem entrou e não começou.
 - **FR-13802**: Abrir a página de uma pessoa, de um endereço, de alguém da equipe ou de um código MUST ir à trilha, com quem abriu e quando, e MUST aparecer na Trilha da unidade. O endereço MUST NOT ir à trilha. Reabrir em 15 minutos
   MUST NOT repetir o registro.
 - **FR-13803**: Nada nas páginas de consulta MUST alterar inscrição, documento, prazo, conta ou acesso.
@@ -143,7 +144,7 @@ Rafael, da comissão, diz que a tarefa dele não aparece. A página diz de que e
 ## Avaliação de LGPD *(exigida pela Constituição, princípio III)*
 
 - **Finalidade:** responder ao titular e instruir recurso. Nenhum dado novo é coletado.
-- **Acesso:** permissão própria, restrita à unidade, com registro de cada consulta. O papel de apoio não lê documento, não vê CPF completo e não decide nada.
+- **Acesso:** permissão própria, restrita à unidade, com registro de cada página aberta. Conta sem inscrição alguma e endereço que nunca entrou não têm unidade, e qualquer uma os alcança. O papel de apoio não lê documento, não vê CPF completo e não decide nada.
 - **Minimização:** CPF mascarado; telefone só quando há impedimento com prazo; termo de busca fora do endereço e fora da trilha.
 - **Terceiros:** o endereço sem conta pode ser de outra pessoa; aparece por no máximo 30 dias. A resposta sugerida lembra que quem escreve pode não ser o titular.
 
