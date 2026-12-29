@@ -452,7 +452,7 @@ def _dias_de_guarda(nome, referencia):
 
 
 APOIO_RETENCAO_DIAS = _dias_de_guarda("APOIO_RETENCAO_DIAS", 365)
-APOIO_RETENCAO_SEM_CONTA_DIAS = _dias_de_guarda("APOIO_RETENCAO_SEM_CONTA_DIAS", 30)
+APOIO_RETENCAO_SEM_CONTA_DIAS = _dias_de_guarda("APOIO_RETENCAO_SEM_CONTA_DIAS", 60)
 # Quanto tempo uma execução continua iniciando tentativas, para caber no minuto do timer (D-009).
 INTEGRACAO_IFES_ADS_DURACAO_MAXIMA_SEGUNDOS = 45
 # A peça visual do kit de divulgação (111, `D-010`). **Desligada por padrão**, e é produção quem

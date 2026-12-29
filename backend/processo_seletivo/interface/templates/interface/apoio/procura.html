@@ -29,7 +29,7 @@ CPF, e o endereço da página fica no histórico e no registro de acesso (FR-138
     <li>Confira a grafia, ou procure por parte do nome.</li>
     <li>A pessoa pode ter se inscrito com outro e-mail.</li>
     <li>Quem só tem inscrição em outra unidade não aparece aqui.</li>
-    <li>Se ela diz que tentou entrar, o pedido pode não ter chegado ao GPS, ou ter mais de 30 dias.</li>
+    <li>Se ela diz que tentou entrar, o pedido pode não ter chegado ao GPS, ou ter mais de {{ dias_de_guarda }} dias.</li>
   </ul>
 </div>
 {% else %}
@@ -55,7 +55,7 @@ CPF, e o endereço da página fica no histórico e no registro de acesso (FR-138
 {% if achados.enderecos %}
 <section aria-labelledby="titulo-enderecos">
   <h2 id="titulo-enderecos">Endereços que pediram código e nunca entraram</h2>
-  <p class="nota">Não se sabe de quem são. O registro dura 30 dias.</p>
+  <p class="nota">Não se sabe de quem são. O registro dura {{ dias_de_guarda }} dias.</p>
   <ul class="achados-da-procura">
     {% for achado in achados.enderecos %}
     <li>

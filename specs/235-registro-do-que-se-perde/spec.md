@@ -52,6 +52,10 @@ para alguém nesta entrega é a página de erro, que passa a dar ao candidato um
 - **Produção.** Implementa-se já, para gravar desde o primeiro dia de produção. O dossiê de dados ([dados-pessoais.md](dados-pessoais.md)) serve à avaliação do encarregado, em paralelo ao desenvolvimento e antes da ativação.
 - **Nomes.** A tela é **Apoio ao atendimento**, porque também servirá a dúvidas da equipe. O identificador das páginas de erro é **código de referência**.
 - **Recuperação de acesso.** Frente independente, que não bloqueia esta.
+
+### Session 2026-12-29
+
+- **Prazo do endereço sem conta.** Passa de 30 para **60 dias**, por decisão do usuário; o de um ano fica como está. Os textos das telas leem o prazo configurado. A validade do código e a guarda do segredo dele não mudam.
 - **Continuidade.** A tela vem logo em seguida, na spec seguinte.
 
 ## User Scenarios & Testing *(mandatory)*
@@ -211,7 +215,7 @@ Carla trocou o e-mail principal e diz que os avisos vão para o endereço errado
 
 ### E. Por quanto tempo
 
-- **FR-13740**: Tentativas não concluídas, pedidos de código e registros de envio MUST ser apagados depois de **365 dias**, e os de endereço que nunca concluiu a autenticação, depois de **30 dias**. Os dois prazos MUST ser
+- **FR-13740**: Tentativas não concluídas, pedidos de código e registros de envio MUST ser apagados depois de **365 dias**, e os de endereço que nunca concluiu a autenticação, depois de **60 dias**. Os dois prazos MUST ser
   configuráveis no ambiente, e valor ausente, zero ou negativo MUST NOT desligar o descarte: vale a referência, ou a aplicação recusa subir.
 - **FR-13741**: A limpeza diária MUST fazê-lo, como partes próprias, e a falha de uma MUST NOT impedir as outras (`FR-12439` da `222`).
 - **FR-13742**: Esses registros MUST NOT ser append-only nem ato do certame. O que é ato continua na trilha, sem prazo.
@@ -236,7 +240,7 @@ Carla trocou o e-mail principal e diz que os avisos vão para o endereço errado
 ## Success Criteria *(mandatory)*
 
 - **SC-7100**: Refeito o roteiro da auditoria, as cinco recusas de envio e de anexo da candidata fictícia ficam registradas, contra nenhuma hoje, e as telas são iguais às de antes. O telefone incompleto fica fora, de propósito.
-- **SC-7101**: Um pedido de código de até 30 dias é encontrado pelo endereço, com hora, resultado do envio e uso.
+- **SC-7101**: Um pedido de código de até 60 dias é encontrado pelo endereço, com hora, resultado do envio e uso.
 - **SC-7102**: Dado o código mostrado na página de erro, a linha do erro é encontrada com uma busca só, com o banco no ar ou fora dele.
 - **SC-7103**: Para as sete mensagens que saem fora da fila, nos três desfechos do correio, há 21 registros em 21 envios.
 - **SC-7104**: Nenhum registro novo traz nome de arquivo, CPF, telefone, código de acesso ou texto digitado, conferido por teste em todos os atos.

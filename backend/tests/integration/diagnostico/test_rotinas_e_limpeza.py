@@ -199,8 +199,8 @@ def test_a_limpeza_apaga_os_pedidos_de_codigo_encerrados(banco):
         email_canonico="antiga@exemplo.test",
         finalidade=DesafioDeAcesso.Finalidade.ENTRAR,
         codigo_hash="x",
-        expira_em=agora - timedelta(days=31),
-        criado_em=agora - timedelta(days=31),
+        expira_em=agora - timedelta(days=61),
+        criado_em=agora - timedelta(days=61),
     )
     call_command("limpar_registros_expirados", "--banco", banco, stdout=StringIO())
     assert not DesafioDeAcesso.objects.exists()

@@ -2577,7 +2577,7 @@ journalctl -u processoseletivo -o cat | grep '"reference": "<CODIGO>"'
 **O que aconteceu com uma pessoa** (`235`, `236`). A tela é o Apoio ao atendimento, no menu da gestão, para o Gestor
 e para quem tem o papel do mesmo nome, que se concede em Acessos da unidade a quem lê o e-mail do Edital. Quem escreve
 para a infraestrutura com o código de referência já o consultou ali, e manda o identificador da requisição. No banco, os três
-registros têm prazo (`APOIO_RETENCAO_DIAS`, 365; `APOIO_RETENCAO_SEM_CONTA_DIAS`, 30, para o endereço
+registros têm prazo (`APOIO_RETENCAO_DIAS`, 365; `APOIO_RETENCAO_SEM_CONTA_DIAS`, 60, para o endereço
 que nunca entrou) e saem na limpeza diária:
 
 - `apoio_tentativanaoconcluida` — o que ela mandou fazer e o GPS recusou ou não concluiu, com o motivo;
