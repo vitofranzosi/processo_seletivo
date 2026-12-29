@@ -15,6 +15,24 @@
 # ---- dezembro de 2026 ----------------------------------------------------------------------------
 
 [[nota]]
+id = "cep-preenche-o-endereco"
+data = 2026-12-29
+categoria = "correcao"
+relevancia = "relevante"
+titulo = "Resolvido: o CEP agora preenche o endereço do candidato"
+resumo = """
+No Requerimento de Matrícula, o candidato digita o CEP e já vê rua, bairro, município e UF. Antes, o campo podia não
+preencher nada. É menos digitação para ele e menos endereço errado para você corrigir.
+"""
+exemplo = """
+A Marta digita 29900-010 e a página mostra Avenida João Felipe Calmon, Centro, Linhares, ES. Ela só completa o número.
+Se o CEP vale para a cidade inteira, ela escreve a rua e envia do mesmo jeito.
+"""
+documentacao = "matricula"
+prs = [787]
+specs = ["245"]
+
+[[nota]]
 id = "reprogramar-o-cronograma"
 data = 2026-12-29
 categoria = "novidade"

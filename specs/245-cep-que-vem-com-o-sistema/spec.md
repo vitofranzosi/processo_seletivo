@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-29
 
-**Status**: Implementada, sem merge
+**Status**: Implementada e mergeada em 29/12/2026 (#787)
 
 **Input**: "Esse lance do CEP TEM QUE SER ALGO MAIS PRÁTICO NO SERVIDOR. NÃO QUERO FAZER NADA NO TERMINAL."
 
