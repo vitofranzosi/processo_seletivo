@@ -15,6 +15,25 @@
 # ---- dezembro de 2026 ----------------------------------------------------------------------------
 
 [[nota]]
+id = "reprogramar-o-cronograma"
+data = 2026-12-29
+categoria = "novidade"
+relevancia = "transformadora"
+titulo = "Vai repetir um Edital? Mude todas as datas de uma vez"
+resumo = """
+Você informa quando abrem as inscrições, e o GPS calcula as outras datas com os mesmos intervalos do Edital anterior.
+Antes de gravar, você confere uma por uma e ajusta o que quiser. Acabou trocar data por data.
+"""
+exemplo = """
+Você importa o Edital de 2025 e informa que, em 2027, as inscrições abrem em 1º de março. As 13 linhas do cronograma
+aparecem com a data nova. Você empurra o recurso que caiu no feriado de Tiradentes e grava.
+"""
+onde = "No passo Cronograma, em “Reprogramar o Cronograma”, ou ao importar o arquivo. As datas escritas no texto do Edital não mudam."
+documentacao = "reprogramar-cronograma"
+prs = [785]
+specs = ["244"]
+
+[[nota]]
 id = "vaga-confirmada-com-proximos-passos"
 data = 2026-12-29
 categoria = "melhoria"

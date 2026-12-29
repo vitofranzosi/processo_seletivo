@@ -18,7 +18,7 @@
 - [x] T014 Jornadas no navegador
 - [x] T015 Lint, suíte, revisão do código e rastreabilidade
 - [ ] T016 Teste com uma pessoa da equipe (SC-7956)
-- [ ] T017 Depois do merge: nota das Novidades e Visão do Sistema
+- [x] T017 Nota das Novidades e Visão do Sistema, num PR próprio, depois do merge
 
 ## Postergado, sem data
 
