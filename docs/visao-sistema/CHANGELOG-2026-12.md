@@ -1260,7 +1260,7 @@ Descrita na própria branch do PR #770, a pedido do usuário, e não depois do m
 - **Corrigidos** os trechos que ficaram falsos: o canal de atendimento da unidade era opcional e recaía no `PORTAL_ATENDIMENTO`; as versões de cinco modelos do GPS; as linhas do resumo do documento; e o número de verificações do diagnóstico, que são vinte e oito.
 - **Também mudaram** a etapa Identificação, as seções de conteúdo, o alcance da Retificação, a página pública, o catálogo de e-mails (`#a-quem-se-responde`), o catálogo de capacidades e o glossário.
 - **Uma nota das Novidades**, com o "Saiba mais".
-- **Pendente:** responder a uma mensagem num cliente de e-mail real e ver se a resposta abre endereçada ao contato (SC-7407), e a aprovação do texto dos cinco modelos. Os números da Maturidade não foram recontados.
+- **Concluído em 29/12/2026, pelo usuário:** a resposta a um e-mail real da homologação saiu endereçada ao contato (SC-7407), e o texto dos cinco modelos foi aprovado. Os números da Maturidade não foram recontados.
 - Rótulos e frases foram conferidos no código, e a criação do Processo e a página do Edital publicado, no navegador.
 
 # Atualização de 29/12/2026 da Visão do Sistema: o requerimento assinado (240) e o prazo do e-mail sem conta (235)
