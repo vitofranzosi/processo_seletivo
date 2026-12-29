@@ -414,7 +414,7 @@ def test_o_requerimento_fechado_diz_a_causa_e_nao_so_prazo(monkeypatch, pronta):
     assert "o processo seletivo foi encerrado" in possibilidades._requerimento(pronta, {}).frase
 
 
-def _leitura(monkeypatch, *itens, recebe_arquivo=True):
+def _leitura(monkeypatch, *itens, recebe_arquivo=True, ditos=()):
     from types import SimpleNamespace
 
     pedidos = [
@@ -429,7 +429,7 @@ def _leitura(monkeypatch, *itens, recebe_arquivo=True):
     ]
     leitura = SimpleNamespace(recebe_arquivo=recebe_arquivo, pedidos=pedidos)
     monkeypatch.setattr(possibilidades.documentos, "leitura_da_chamada", lambda _: leitura)
-    return possibilidades._documentos(object())
+    return possibilidades._documentos(object(), ditos)
 
 
 def test_os_documentos_da_convocacao_dizem_o_que_falta_e_o_motivo(monkeypatch):
@@ -444,6 +444,15 @@ def test_os_documentos_da_convocacao_dizem_o_que_falta_e_o_motivo(monkeypatch):
     assert "falta enviar: Residência" in item.frase
     assert "devolvido pela comissão: Diploma (motivo: Falta o verso)" in item.frase
     assert "Observação interna" not in item.frase
+
+
+def test_o_devolvido_que_a_convocacao_ja_disse_nao_se_repete(monkeypatch):
+    diploma = ("Diploma", da_convocacao.ITEM_PENDENTE, {"motivo": "Falta o verso."})
+    rg = ("RG", da_convocacao.ITEM_CONFORME, {})
+    ditos = ("Diploma (Falta o verso)",)
+    assert _leitura(monkeypatch, diploma, ditos=ditos) is None
+    item = _leitura(monkeypatch, diploma, rg, ditos=ditos)
+    assert item.pode and item.frase == "Documentos da convocação — conferido: RG."
 
 
 def test_o_opcional_e_o_condicional_nao_sao_ditos_como_falta(monkeypatch):

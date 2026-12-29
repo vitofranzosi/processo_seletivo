@@ -80,7 +80,7 @@ def test_o_documento_devolvido_e_dito_no_resumo_e_na_resposta(client, gestor, co
         chave="devolver-236",
         motivo="Falta a assinatura na segunda página.",
     )
-    _, item, texto = _ler(inscricao)
+    situacao, item, texto = _ler(inscricao)
     devolvido = (
         "Ficha de Cadastramento e Termo de Compromisso do Bolsista "
         "(Falta a assinatura na segunda página)."
@@ -89,6 +89,16 @@ def test_o_documento_devolvido_e_dito_no_resumo_e_na_resposta(client, gestor, co
     assert f"A comissão devolveu: {devolvido}" in item.frase
     assert f"A comissão pediu correção: {devolvido}" in texto
     assert "Corrigir 1 documento" in _portal(client, inscricao)
+    # Uma vez só: a linha dos documentos repetia o nome e o motivo logo abaixo.
+    assert sum("Falta a assinatura" in lido.frase for lido in situacao.itens) == 1
+    # Vencido o prazo, a convocação não diz os devolvidos, e a dos documentos os diz.
+    vencida, item, _ = _ler(inscricao, agora=chamada_vencida(chamada))
+    assert "Falta a assinatura" not in item.frase
+    assert sum("Falta a assinatura" in lido.frase for lido in vencida.itens) == 1
+
+
+def chamada_vencida(chamada):
+    return Convocacao.objects.get(pk=chamada.pk).vencimento + timedelta(days=1)
 
 
 @pytest.mark.parametrize("entregou", [True, False])
