@@ -128,7 +128,7 @@ class TestAsDatas:
 class TestEspacoEmBrancoEAusencia:
     def test_municipio_com_espacos_conta_como_faltando(self, rascunho_aberto, campos_declarados):
         """`"   "` é verdadeiro, e era assim que ele passava por preenchido."""
-        gravado = gravar(rascunho_aberto, campos_declarados, municipio="   ")
+        gravado = gravar(rascunho_aberto, campos_declarados, cep="", municipio="   ")
 
         assert gravado.municipio == "", "o espaço não é guardado como se fosse nome"
         assert "o município" in preencher.faltando_para_enviar(gravado)

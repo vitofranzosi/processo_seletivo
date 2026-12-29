@@ -48,7 +48,7 @@ def _linhas(secao):
 
 def test_cada_verificacao_do_contrato_esta_no_catalogo_como_o_contrato_diz():
     linhas = _linhas(_secao("## 1. As verificações"))
-    assert len(linhas) == 28
+    assert len(linhas) == 27
     do_contrato = {
         linha[0].strip("`"): {
             "nome": linha[1],
@@ -139,5 +139,5 @@ def test_a_continua_nao_le_arquivo_de_candidato_nem_consulta_terceiro():
     assert "documentos-integridade" not in continuas
     assert "fonte-do-sorteio" not in continuas
     assert "rotina-verificacao-continua" not in continuas
-    assert len(catalogo.do_conjunto(nomes.COMPLETA)) == 28
-    assert len(continuas) == 25
+    assert len(catalogo.do_conjunto(nomes.COMPLETA)) == 27
+    assert len(continuas) == 24

@@ -14208,8 +14208,8 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
       divergem.</p>
     </div>
 
-    <h4>O endereço, e a base local de CEP</h4>
-    <p>Há uma base de referência de CEP <strong>carregada na instituição</strong> por comando, em gerações versionadas, com uma vigente por vez. Dado um CEP, ela preenche município e UF (<em>“Preenchemos município e UF.”</em>) e o requerimento marca se o endereço foi conferido por referência. O sistema funciona com a base vazia. O CEP viaja no <strong>corpo</strong> da requisição, nunca no endereço: endereço em URL viaja para log, histórico e cabeçalho de referência sem que ninguém decida isso.</p>
+    <h4>O endereço, e a base de CEP</h4>
+    <p>A base de CEP <strong>vem com o sistema</strong> (245): ninguém a carrega nem agenda, e ela muda quando o sistema é atualizado. Dado um CEP, a página preenche rua, bairro, município e UF, e o requerimento marca se o endereço foi conferido por referência. CEP que a base não tem se preenche à mão, sem impedir o envio. O CEP viaja no <strong>corpo</strong> da requisição, nunca no endereço: endereço em URL viaja para log, histórico e cabeçalho de referência sem que ninguém decida isso.</p>
 
     <h4>Versionamento</h4>
     <p>Um requerimento enviado é <strong>imutável</strong>. Corrigir é criar um <strong>sucessor</strong>, que cita o anterior e a convocação que autorizou a correção — e ele só nasce se há <strong>chamada em aberto</strong> e se algo mudou. É assim que quem declarou na inscrição, em março, confere o endereço ao ser convocado em setembro. O anterior continua legível em <span class="rotulo-ui">Ver o requerimento anterior</span>, buscado <em>dentro da cadeia da inscrição do titular</em>, nunca por identificador solto.</p>
@@ -14369,7 +14369,7 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
       <dt>A metade que a submissão da inscrição alcança</dt><dd><a href="https://github.com/vitofranzosi/processo_seletivo/blob/main/backend/processo_seletivo/requerimentos/application/exigencia.py">application/exigencia.py</a></dd>
       <dt>Abrir, copiar, gravar, enviar, suceder</dt><dd><a href="https://github.com/vitofranzosi/processo_seletivo/blob/main/backend/processo_seletivo/requerimentos/application/preencher.py">application/preencher.py</a></dd>
       <dt>Declaração, saneamento e conferência</dt><dd><a href="https://github.com/vitofranzosi/processo_seletivo/blob/main/backend/processo_seletivo/requerimentos/domain/declaracao.py">domain/declaracao.py</a></dd>
-      <dt>Porta do endereço e base de CEP</dt><dd><a href="https://github.com/vitofranzosi/processo_seletivo/blob/main/backend/processo_seletivo/requerimentos/domain/endereco.py">domain/endereco.py</a> · <a href="https://github.com/vitofranzosi/processo_seletivo/blob/main/backend/processo_seletivo/requerimentos/infrastructure/referencia_local.py">infrastructure/referencia_local.py</a> · comando <code>carregar_ceps</code></dd>
+      <dt>Porta do endereço e base de CEP</dt><dd><a href="https://github.com/vitofranzosi/processo_seletivo/blob/main/backend/processo_seletivo/requerimentos/domain/endereco.py">domain/endereco.py</a> · <a href="https://github.com/vitofranzosi/processo_seletivo/blob/main/backend/processo_seletivo/requerimentos/infrastructure/referencia_embutida.py">infrastructure/referencia_embutida.py</a> · <code>dados/ceps.zip</code></dd>
       <dt>O destino de volta e a mensagem no cartão (189)</dt><dd><a href="https://github.com/vitofranzosi/processo_seletivo/blob/main/backend/processo_seletivo/portal/requerimento_na_jornada.py">portal/requerimento_na_jornada.py</a></dd>
       <dt>Diagnóstico das atualizações em rascunho (189)</dt><dd><a href="https://github.com/vitofranzosi/processo_seletivo/blob/main/backend/processo_seletivo/requerimentos/management/commands/diagnosticar_atualizacoes_nao_enviadas.py">comando <code>diagnosticar_atualizacoes_nao_enviadas</code></a></dd>
       <dt>Vocabulário fechado</dt><dd><a href="https://github.com/vitofranzosi/processo_seletivo/blob/main/backend/processo_seletivo/requerimentos/domain/nomes.py">domain/nomes.py</a></dd>
@@ -17093,7 +17093,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
     <h3 id="diagnostico-do-ambiente">O diagnóstico do ambiente: o que o GPS consegue provar sobre o lugar onde roda (222 e 224) <span class="selo selo-parc">Parcial</span></h3>
     <p class="miudo">Specs 222 (o núcleo) e 224 (a página), mergeadas em 25/12/2026 (#737), com três migrations. Da <a href="https://github.com/vitofranzosi/processo_seletivo/blob/main/doc/auditoria-prontidao-para-producao-2026-12-24.md">auditoria de prontidão para produção</a>, de 24/12, que mostrou o GPS respondendo <em>pronto</em> com o correio e o diretório institucional fora do ar.</p>
     <p>
-      São <strong>vinte e oito verificações (a última, da 238, confere se toda unidade ativa tem canal de atendimento), todas só de leitura para o certame</strong>: nenhuma cria, altera ou exclui dado de Edital, e
+      São <strong>vinte e sete verificações (a última, da 238, confere se toda unidade ativa tem canal de atendimento), todas só de leitura para o certame</strong>: nenhuma cria, altera ou exclui dado de Edital, e
       nenhuma escreve a candidato. Elas viram um <strong>veredito</strong> e a situação de <strong>oito capacidades</strong> do GPS, da
       inscrição à recuperação de dados.
     </p>
@@ -17138,7 +17138,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
         pronto, não comprovado, comprometido e execução impossível.</li>
       <li><code>/diagnostico</code> responde só o veredito e a idade dele, para um monitor externo. É por ali que se sabe do correio fora do ar sem
         depender do correio. A restrição de quem o alcança é do servidor web.</li>
-      <li><strong>Cada rotina agendada passa a registrar que rodou</strong>, mesmo sem trabalho a fazer: os avisos, os eventos ao ifes-ads, a base de CEP
+      <li><strong>Cada rotina agendada passa a registrar que rodou</strong>, mesmo sem trabalho a fazer: os avisos, os eventos ao ifes-ads
         e a limpeza, que virou um comando só (<code>limpar_registros_expirados</code>).</li>
       <li><strong>O pedido de código de acesso guarda se o servidor de correio o aceitou.</strong> O candidato vê a mesma tela nos dois casos.</li>
       <li><strong>A confirmação de inscrição que não saiu também é acusada</strong>, pelas inscrições das últimas 24 horas.</li>

@@ -50,7 +50,7 @@ Monólito modular em Python 3.13 / Django 5.2 LTS / DRF, sobre PostgreSQL. Cada 
 | `divulgacao` | Publicação de resultado, a porta da definitividade, a situação individual divulgada e o documento dela |
 | `recursos` | Recurso, juízo de admissibilidade, instrução e decisão |
 | `convocacao` | Convocação, chamada, suplência e desfecho |
-| `requerimentos` | Requerimento de Matrícula e base local de referência de CEP |
+| `requerimentos` | Requerimento de Matrícula e a base de CEP que vem com o sistema |
 | `matriculas` | Exportação para o Registro Acadêmico — registra a geração, e não guarda o arquivo |
 | `formalizacao` | Entrega documental ao setor que formaliza: a definição dos documentos por Edital, a designação do setor e o registro de cada pacote exportado, montado das fontes num temporário sem nome e nunca guardado |
 | `agendamento` | Agenda da Etapa: a configuração dos horários de atendimento (dias, janelas, duração, intervalo, bancas) e quem está em que horário agora. Os horários são derivados, e não gravados; a participação é lida da prontidão a cada vez, sem lista própria |
@@ -163,12 +163,9 @@ aplicá-la e oculta as senhas.
 cd backend && make runserver
 ```
 
-A base local de referência de CEP, que o Requerimento de Matrícula consulta, **não entra no
-`preparar`**, e de propósito: são 379 MB que não cabem em cada máquina de desenvolvimento nem em
-cada banco de teste. Sem ela nada bloqueia: o candidato digita o endereço inteiro, o código IBGE do
-município fica vazio, e o envio conclui. Quem precisa dela roda `make ceps` uma vez, com o arquivo da base em `CEPS_ZIP`; a
-origem do arquivo, a atualização mensal e a conferência estão em
-[`doc/runbook-base-de-cep.md`](doc/runbook-base-de-cep.md).
+A base de CEP, que o Requerimento de Matrícula consulta, vem com o sistema: não há nada a carregar.
+Quem a troca por dados mais novos roda `backend/scripts/atualizar_base_de_cep.py` na própria máquina
+e entrega o arquivo num PR.
 
 ### Ver o sistema no ar
 

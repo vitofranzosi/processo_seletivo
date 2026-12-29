@@ -20,6 +20,14 @@ if [ -d "$NOVA/implantacao" ]; then
   install -o root -g root -m 0750 "$NOVA"/implantacao/sbin/ps-* /usr/local/sbin/
   install -o root -g root -m 0644 "$NOVA"/implantacao/systemd/*.service \
     "$NOVA"/implantacao/systemd/*.timer /etc/systemd/system/
+  # A unidade que o sistema aposentou sai sozinha: ligada, ela chamaria um comando que não existe
+  # mais e alertaria todo mês (245). A base de CEP passou a vir dentro da release.
+  for aposentada in ps-ceps.timer ps-ceps.service; do
+    if [ -e "/etc/systemd/system/$aposentada" ] && [ ! -e "$NOVA/implantacao/systemd/$aposentada" ]; then
+      systemctl disable --now "$aposentada" || true
+      rm -f "/etc/systemd/system/$aposentada"
+    fi
+  done
   systemctl daemon-reload
 else
   # Release construída antes da 222, num rollback: o código volta, e os scripts e as unidades não.

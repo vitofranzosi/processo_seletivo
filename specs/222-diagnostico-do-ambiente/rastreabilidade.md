@@ -34,10 +34,10 @@ Escrita depois da implementação, com o nome real de cada teste. `app/` é
 | FR-12429 | `identidade/models.py` (`DesafioDeAcesso.envio`), `identidade/application/desafio.py::registrar_envio`, `mensagem.py::enviar_codigo` | `i/test_envio_do_codigo.py` (os seis casos) |
 | FR-12430 | `app/sondas/diretorio.py` | `i/test_sondas.py::test_o_diretorio_reaproveita_a_verificacao_por_endereco`, `::test_sem_o_diretorio_declarado_e_nao_configurado` |
 | FR-12431 | `app/sondas/correio.py::fila_dos_avisos` | `i/test_correio.py::test_a_fila_vazia_e_operacional`, `::test_aviso_parado_alem_do_limite_e_atencao`, `::test_a_fila_desligada_nao_se_aplica` |
-| FR-12432 | `app/sondas/rotinas.py::base_de_cep` | `i/test_sondas.py::test_sem_base_de_cep_a_base_e_a_rotina_dela_nao_se_aplicam`, `::test_a_base_de_cep_velha_e_atencao` |
+| FR-12432 | `app/sondas/documentos.py::base_de_cep` | `i/test_sondas.py::test_a_base_de_cep_responde_sem_ninguem_ter_carregado_nada`, `::test_a_base_de_cep_ausente_ou_ilegivel_e_falha` |
 | FR-12433 | `app/sondas/sorteio.py` | `i/test_sondas.py::test_sem_edital_que_sorteie_a_fonte_nao_se_aplica`, `::test_com_edital_que_sorteia_a_fonte_e_consultada_sem_gravar`, `::test_a_condicao_do_sorteio_le_a_versao_vigente_dos_editais_publicados` |
 | FR-12434, FR-12435 | `app/rotinas.py::registrar` | `i/test_sondas.py::test_o_registro_grava_com_trabalho_sem_trabalho_e_com_falha`, `::test_a_falha_ao_gravar_o_registro_nao_se_propaga`, `i/test_rotinas_e_limpeza.py::test_a_falha_do_registro_nao_muda_o_desfecho_do_despacho` |
-| FR-12436 | os comandos `despachar_avisos`, `enviar_eventos_ao_ifes_ads`, `carregar_ceps` e `limpar_registros_expirados` | `i/test_rotinas_e_limpeza.py` (um caso por caminho de saída de cada comando) |
+| FR-12436 | os comandos `despachar_avisos`, `enviar_eventos_ao_ifes_ads` e `limpar_registros_expirados` | `i/test_rotinas_e_limpeza.py` (um caso por caminho de saída de cada comando) |
 | FR-12437, FR-12438 | `app/sondas/rotinas.py`, `app/domain/tolerancias.py::da_rotina` | `u/test_tolerancias.py::test_cada_rotina_tem_a_tolerancia_da_tabela`, `i/test_sondas.py::test_o_despacho_segue_a_tolerancia_dele`, `::test_a_rotina_que_nunca_registrou_execucao_e_nao_verificada`, `::test_a_rotina_desligada_nao_se_aplica` |
 | FR-12439 | `seguranca/management/commands/limpar_registros_expirados.py`; `implantacao/systemd/ps-limpeza.service` | `i/test_rotinas_e_limpeza.py::test_a_limpeza_roda_as_quatro_partes_e_registra`, `::test_a_falha_de_uma_parte_nao_impede_as_outras_e_o_registro_diz_qual`, `test_scripts_de_implantacao.py` |
 | FR-12440 a FR-12442 | `app/domain/evidencia.py`, `app/sondas/infraestrutura.py` | `u/test_evidencia.py` (as recusas do contrato, uma a uma), `i/test_sondas.py::test_as_quatro_evidencias_sao_lidas_e_marcadas_como_fornecidas`, `::test_sem_evidencia_nenhuma_as_quatro_sao_nao_verificadas` |
@@ -61,7 +61,7 @@ Escrita depois da implementação, com o nome real de cada teste. `app/` é
 | FR-12465 a FR-12467 | `implantacao/sbin/`, `implantacao/systemd/`, o manual, `.github/workflows/backend.yml` | `test_scripts_de_implantacao.py`; o `shellcheck` só roda no CI |
 | FR-12468 | `implantacao/sbin/ps-gravar-evidencia`, `ps-registrar-restauracao`, `ps-backup`, `ps-verificar` | `i/test_cenarios.py::test_a_evidencia_gravada_pelos_scripts_e_lida_sem_recusa`, `::test_o_script_recusa_evidencia_que_a_aplicacao_recusaria`; `ps-backup` e `ps-verificar` não foram executados |
 | FR-12469 | `implantacao/sbin/ps-verificar` | `test_scripts_de_implantacao.py` (sintaxe e referências); o comportamento, só em servidor — quickstart C e D |
-| FR-12470 | `implantacao/systemd/ps-ceps.service` | `test_scripts_de_implantacao.py` |
+| FR-12470 | substituída pela `245`: a rotina deixou de existir | `integration/requerimentos/test_base_de_cep.py::test_nao_sobrou_tabela_nem_comando_nem_temporizador` |
 | FR-12471 | `doc/implantacao-em-producao-ubuntu.md`, Apêndice B | leitura do manual |
 
 ## Critérios de sucesso

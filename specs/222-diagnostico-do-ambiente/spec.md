@@ -262,8 +262,8 @@ automática antes de chegar ao servidor.
 
 1. **Given** um script com erro de sintaxe, **When** a conferência automática roda, **Then** a
    mudança é reprovada.
-2. **Given** a base de CEP ausente ou vencida, **When** a rotina dela termina, **Then** o alerta da
-   operação é acionado.
+2. *Substituído pela `245`: a base de CEP vem com o sistema, e quem acusa a falta dela é o
+   diagnóstico, e não mais uma rotina.*
 3. **Given** a limpeza de sessões falhando, **When** a rotina de limpeza roda, **Then** a limpeza
    dos pedidos de código e a das reservas de entrada rodam mesmo assim.
 4. **Given** o backup concluído pelo script versionado, **When** ele termina, **Then** a evidência
@@ -413,9 +413,10 @@ automática antes de chegar ao servidor.
 - **FR-12431**: **Fila dos avisos.** Diz, para o sistema inteiro, se há aviso pendente além do
   limite de alerta já configurado, e quantos avisos das últimas 24 horas foram aceitos, estão em
   nova tentativa ou não saíram.
-- **FR-12432**: **Base de CEP.** Diz se há base carregada e a idade dela. Sem base carregada, a
-  verificação e a rotina que a atualiza são "não se aplica": o endereço digitado à mão é um modo de
-  operar previsto.
+- **FR-12432** *(revisada pela `245`)*: **Base de CEP.** Diz se a base que vem com o sistema abre e
+  responde, e de quando são os dados. Base que não pode ser lida é falha: a release está incompleta.
+  *A redação anterior tratava a base ausente como "não se aplica", porque ela dependia de alguém
+  carregá-la.*
 - **FR-12433**: **Fonte pública do sorteio.** Lê, sem gravar, o último concurso da fonte da Loteria
   Federal. Pertence só à verificação completa, e só se aplica quando existe Edital vigente que
   declare sorteio por essa fonte.
@@ -428,7 +429,8 @@ automática antes de chegar ao servidor.
 - **FR-12435**: A falha ao gravar o registro NÃO PODE mudar o desfecho da rotina nem o trabalho que
   ela fez.
 - **FR-12436**: As rotinas com registro são: o despacho dos avisos, o envio dos eventos de
-  conversão, a limpeza, a atualização da base de CEP e a própria verificação contínua.
+  conversão, a limpeza e a própria verificação contínua. *A atualização da base de CEP saiu com a
+  `245`: não há mais rotina.*
 - **FR-12437**: Cada rotina tem tolerância própria de atenção e de falha, declarada na seção
   "Tolerâncias e limites". A situação é dada pela idade da última execução bem-sucedida. Quando a
   execução mais recente falhou, a situação é, no mínimo, atenção.
@@ -530,8 +532,8 @@ automática antes de chegar ao servidor.
   disponibilidade; e um script próprio registra o teste de restauração, com o nome de quem o fez.
 - **FR-12469**: A verificação local do servidor DEVE chamar o comando desta feature e alertar pelo
   código de saída dele.
-- **FR-12470**: A rotina da base de CEP DEVE acionar o alerta da operação quando a base está
-  ausente ou vencida.
+- **FR-12470** *(substituída pela `245`)*: A rotina da base de CEP deixou de existir. Quem acusa a
+  base ausente é a verificação da FR-12432.
 - **FR-12471**: O checklist de entrada em produção do manual DEVE trazer os sete critérios do
   parecer de 24/12/2026: ensaio completo em homologação com a mesma release; validação da
   infraestrutura real; teste de restauração de backup; validação das comunicações; validação dos
@@ -549,7 +551,6 @@ homologação com a infraestrutura pedir entra por mudança revisada, e esta tab
 | Verificação contínua | 5 minutos | 15 minutos | 30 minutos | crítica |
 | Envio dos eventos de conversão | 1 minuto | 15 minutos | 2 horas | importante |
 | Limpeza | 1 dia | 26 horas | 74 horas | importante |
-| Atualização da base de CEP | 1 mês | 35 dias | 65 dias | informativa |
 
 | Evidência da infraestrutura | Atenção | Falha | Sem evidência | Criticidade |
 |---|---|---|---|---|

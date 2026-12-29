@@ -120,11 +120,10 @@ def _admitido(nome):
 
 
 def test_o_registro_das_rotinas_e_importado_pelos_comandos_que_devem():
-    """A exceção existe para alguém: os quatro comandos de rotina gravam o registro."""
+    """A exceção existe para alguém: os três comandos de rotina gravam o registro."""
     comandos = {
         "avisos/management/commands/despachar_avisos.py",
         "integracao_ifes_ads/management/commands/enviar_eventos_ao_ifes_ads.py",
-        "requerimentos/management/commands/carregar_ceps.py",
         "seguranca/management/commands/limpar_registros_expirados.py",
     }
     for comando in comandos:

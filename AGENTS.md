@@ -301,6 +301,14 @@ fila, a quem for, sai por `envios.enviar`**, com um tipo e uma frase em `apoio/d
 pedido de código dura até o prazo de guarda, e a limpeza diária só lhe tira os resumos; e o log leva a correlação de toda linha escrita dentro de
 uma requisição, com o código de referência da página de erro nas de erro — `raise_request_exception = False` no cliente de teste mostra a página.
 
+**A base de CEP vem com o sistema (245), e responde também na suíte.** É o arquivo
+`requerimentos/dados/ceps.zip`, lido por faixa a cada consulta: não há tabela, carga nem rotina, e
+ninguém roda nada no servidor. Trocar os dados é rodar `backend/scripts/atualizar_base_de_cep.py` na
+máquina de quem desenvolve e entregar o arquivo num PR. Duas armadilhas: caso que grava um CEP real tem
+o município e a UF **trocados pelos do CEP**, e quem precisa do endereço digitado usa CEP vazio ou
+`sem_base(monkeypatch)` (`tests/fixtures/cep.py`); e, na jornada de navegador, município e UF ficam
+fechados depois do CEP — `preencher`, de `tests/navegador/test_jornada_do_requerimento.py`, já trata.
+
 **A página do diagnóstico (224) só abre na entrada institucional, e a mensagem de teste é a décima
 terceira situação de envio.** "Diagnóstico do ambiente" fica na gestão, ao lado de Unidades e do
 Assistente do Edital, com a permissão `ambiente:diagnosticar` do Administrador institucional; com o
