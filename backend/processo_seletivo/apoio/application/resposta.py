@@ -40,13 +40,13 @@ def da_inscricao(situacao, *, confirmacao_nao_saiu=False):
             "O comprovante pode ser baixado no portal, em “Minhas inscrições”, com o e-mail "
             "cadastrado."
         )
-        paragrafos += _da_convocacao(situacao.passo, pode.get("convocacao"))
+        paragrafos += _da_convocacao(situacao, pode.get("convocacao"))
         recurso = pode.get("recorrer")
         if recurso and recurso.pode:
-            paragrafos.append(
-                f"O recurso pode ser apresentado na página da inscrição até "
-                f"{instante(recurso.prazo)}."
-            )
+            texto = f"Cabe recurso, pela página da inscrição, {recurso.recursos}."
+            if situacao.resultado:
+                texto += " Ele não é contra o resultado da convocação."
+            paragrafos.append(texto)
     elif inscricao.status == Inscricao.Status.CANCELADA:
         paragrafos.append(
             f"Sua inscrição no {onde}, protocolo {inscricao.protocolo}, foi cancelada."
@@ -73,8 +73,19 @@ def da_inscricao(situacao, *, confirmacao_nao_saiu=False):
     return "\n\n".join(paragrafos)
 
 
-def _da_convocacao(passo, convocacao):
-    """O mesmo que o portal diz a ela: aguardar, ou o próximo passo e o que a comissão devolveu."""
+def _da_convocacao(situacao, convocacao):
+    """O mesmo que o portal diz a ela: a renúncia, o resultado, aguardar ou o próximo passo."""
+    if situacao.renunciou:
+        return [
+            "Consta a sua renúncia à vaga, feita pelo portal com o código enviado ao seu e-mail. "
+            "O comprovante está na página da inscrição."
+        ]
+    if situacao.resultado:
+        return [
+            "A comissão registrou o resultado da sua convocação. Na página da inscrição ele "
+            f"aparece como “{situacao.resultado}”, com a explicação."
+        ]
+    passo = situacao.passo
     if passo is None:
         return []
     if passo.aguarda_a_comissao:

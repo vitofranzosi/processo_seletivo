@@ -30,6 +30,8 @@ class Possibilidade:
     frase: str
     #: Até quando, só no que corre contra a pessoa: é daqui que sai o aviso com prazo (FR-13822).
     prazo: object = None
+    #: "até ‹prazo›, de ‹resultados›", para a resposta sugerida dizer de que se recorre.
+    recursos: str = ""
 
 
 @dataclass(frozen=True)
@@ -53,6 +55,10 @@ class DaInscricao:
     passo: PassoDaConvocacao | None = None
     #: A decisão sobre CPF coincidente que tirou o efeito desta inscrição, nas palavras do portal.
     efeito: str = ""
+    #: O resultado da convocação como o portal o nomeia ("Vaga confirmada"); vazio sem resultado.
+    resultado: str = ""
+    #: Renunciou à vaga, com ou sem o registro da comissão: vence o resultado, como no portal.
+    renunciou: bool = False
 
     @property
     def prazos(self):
@@ -85,17 +91,21 @@ def ler(inscricoes, *, agora=None):
         chamada = chamadas.get(inscricao.pk)
         # Quem renunciou já respondeu à chamada, mesmo antes de a comissão registrar (208): dali em
         # diante nada da convocação espera por ela.
-        renunciou = chamada is not None and inscricao.pk in renuncias
+        ato = renuncias.get(inscricao.pk) if chamada is not None else None
+        renunciou = ato is not None
+        desfecho = convocacoes.desfecho_de(chamada) if chamada is not None else None
         passo = None if renunciou else _passo_da_convocacao(inscricao, versao, chamada, agora)
-        da_chamada = _convocacao(chamada, agora, passo, renunciou=renunciou)
+        da_chamada = _convocacao(chamada, agora, passo, desfecho=desfecho, ato=ato)
+        # Com resultado, ou com o Processo terminado, ninguém mais confere nem espera documento.
+        concluida = desfecho is not None or (passo is not None and passo.encerrada)
         # Só a linha da convocação em aberto diz os devolvidos; vencido o prazo, ela não os diz.
         ditos = passo.devolvidos if passo is not None and da_chamada.pode else ()
         candidatas = (
             _enviar(inscricao, versao.content, agora),
             _cancelar(inscricao, versao.content, agora),
-            _recorrer(inscricao),
+            _recorrer(inscricao, com_resultado=desfecho is not None),
             da_chamada,
-            None if renunciou else _documentos(chamada, ditos),
+            None if renunciou else _documentos(chamada, ditos, concluida=concluida),
             None if renunciou else _requerimento(inscricao, versao.content),
             _renunciar(inscricao, agora),
             _identificar_se(identificacoes.get(inscricao.pk)),
@@ -107,9 +117,20 @@ def ler(inscricoes, *, agora=None):
                 chamada,
                 passo=passo,
                 efeito=efeitos.get(inscricao.pk, ""),
+                resultado=_resultado(desfecho),
+                renunciou=renunciou,
             )
         )
     return lidas
+
+
+def _resultado(desfecho):
+    if desfecho is None:
+        return ""
+    # Local: o portal importa este app para registrar as tentativas.
+    from processo_seletivo.portal.situacao import DESFECHOS
+
+    return DESFECHOS.get(desfecho.especie, desfecho.get_especie_display())
 
 
 def _da_coincidencia(inscricoes, agora):
@@ -197,7 +218,7 @@ def _cancelar(inscricao, conteudo, agora):
     return Possibilidade("cancelar", False, f"Não pode cancelar a inscrição: {porque}.")
 
 
-def _recorrer(inscricao):
+def _recorrer(inscricao, *, com_resultado=False):
     if inscricao.status != Inscricao.Status.SUBMETIDA:
         return None
     abertos = objetos_recorriveis(inscricao)
@@ -209,7 +230,15 @@ def _recorrer(inscricao):
     frase = "; ".join(
         f"até {instante(fecha)}, de {', '.join(rotulos)}" for fecha, rotulos in por_prazo.items()
     )
-    return Possibilidade("recorrer", True, f"Pode recorrer {frase}.", min(por_prazo))
+    # O prazo é o da classificação e das Etapas. Ao lado de um indeferimento, parecia ser dele.
+    ressalva = " Não é recurso contra o resultado da convocação." if com_resultado else ""
+    return Possibilidade(
+        "recorrer",
+        True,
+        f"Pode recorrer {frase}.{ressalva}",
+        min(por_prazo),
+        frase,
+    )
 
 
 def _passo_da_convocacao(inscricao, versao, chamada, agora):
@@ -247,21 +276,26 @@ def _devolvido(nome, motivo):
     return f"{nome} ({motivo})" if motivo else nome
 
 
-def _convocacao(chamada, agora, passo=None, *, renunciou=False):
+def _convocacao(chamada, agora, passo=None, *, desfecho=None, ato=None):
     if chamada is None:
         return None
-    if desfecho := convocacoes.desfecho_de(chamada):
+    # **Antes do resultado, como no portal**: a renúncia pode vir depois do aceite, e dizer só o
+    # aceite faria a equipe responder que a vaga é dela.
+    if ato is not None:
+        fim = (
+            ", e a comissão já registrou."
+            if ato.desfechos.all()
+            else ". Falta a comissão registrar."
+        )
+        return Possibilidade(
+            "convocacao", False, f"Foi convocada, e já renunciou à vaga pelo portal{fim}"
+        )
+    if desfecho is not None:
         return Possibilidade(
             "convocacao",
             False,
             "Foi convocada, e a convocação já tem resultado registrado: "
             f"{desfecho.get_especie_display().lower()}.",
-        )
-    if renunciou:
-        return Possibilidade(
-            "convocacao",
-            False,
-            "Foi convocada, e já renunciou à vaga pelo portal. Falta a comissão registrar.",
         )
     if passo is not None and passo.encerrada:
         return Possibilidade(
@@ -308,9 +342,14 @@ _ESTADO_DO_DOCUMENTO = (
     (da_convocacao.ITEM_COMPLEMENTADO, "reenviado, à espera de conferência"),
     (da_convocacao.ITEM_CONFORME, "conferido"),
 )
+#: Os mesmos, depois do resultado: a conferência não vem mais.
+_ESTADO_NA_CONCLUIDA = {
+    da_convocacao.ITEM_RECEBIDO: "enviado, sem conferência registrada",
+    da_convocacao.ITEM_COMPLEMENTADO: "reenviado, sem conferência registrada",
+}
 
 
-def _sem_registro(leitura):
+def _sem_registro(leitura, *, concluida=False):
     """O que não tem arquivo nem recebimento: só o obrigatório pedido pelo portal é que falta.
 
     Fora do portal, a ausência quer dizer que a comissão não registrou, e não que a pessoa não levou
@@ -325,6 +364,8 @@ def _sem_registro(leitura):
         if leitura.recebe_arquivo
         else "a entregar no local que o Edital indica, sem recebimento registrado"
     )
+    if concluida:
+        falta = "não enviado" if leitura.recebe_arquivo else "sem recebimento registrado"
     return [
         f"{rotulo}: {', '.join(nomes)}"
         for rotulo, nomes in (
@@ -336,7 +377,7 @@ def _sem_registro(leitura):
     ]
 
 
-def _documentos(chamada, ditos=()):
+def _documentos(chamada, ditos=(), *, concluida=False):
     """Como está cada documento da convocação, com o motivo que a comissão escreveu.
 
     `ditos` são os devolvidos que a linha da convocação já traz: repeti-los aqui punha o mesmo
@@ -347,8 +388,10 @@ def _documentos(chamada, ditos=()):
     leitura = documentos.leitura_da_chamada(chamada)
     if not leitura.pedidos:
         return None
-    partes = _sem_registro(leitura)
+    partes = _sem_registro(leitura, concluida=concluida)
     for estado, rotulo in _ESTADO_DO_DOCUMENTO:
+        if concluida:
+            rotulo = _ESTADO_NA_CONCLUIDA.get(estado, rotulo)
         deles = [
             _com_o_motivo(lido)
             for lido in leitura.pedidos
@@ -364,7 +407,9 @@ def _documentos(chamada, ditos=()):
         for lido in leitura.pedidos
     )
     return Possibilidade(
-        "documentos", not falta, f"Documentos da convocação — {'; '.join(partes)}."
+        "documentos",
+        not falta and not concluida,
+        f"Documentos da convocação — {'; '.join(partes)}.",
     )
 
 

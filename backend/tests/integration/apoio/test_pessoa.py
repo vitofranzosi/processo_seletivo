@@ -370,12 +370,56 @@ def test_quem_renunciou_nao_e_mandado_atender(monkeypatch, enviada):
     )
     monkeypatch.setattr(possibilidades.convocacoes, "desfecho_de", lambda _: None)
     monkeypatch.setattr(
-        possibilidades.renuncia, "validas_por_inscricao", lambda _: {enviada.pk: object()}
+        possibilidades.renuncia,
+        "validas_por_inscricao",
+        lambda _: {enviada.pk: SimpleNamespace(desfechos=SimpleNamespace(all=list))},
     )
     (situacao,) = possibilidades.ler([enviada])
     assert situacao.prazos == []
     assert "já renunciou à vaga pelo portal" in " ".join(i.frase for i in situacao.itens)
     assert "Há uma convocação" not in resposta.da_inscricao(situacao)
+
+
+def _situacao(numero, *itens):
+    """Uma inscrição de mentira: o que se prova é a ordem das frases, e não a regra de cada uma."""
+    from types import SimpleNamespace
+
+    edital = SimpleNamespace(number=numero, year=2026)
+    return possibilidades.DaInscricao(SimpleNamespace(edital=edital), itens)
+
+
+def _item(ato, frase, dias=None, *, pode=True):
+    prazo = None if dias is None else timezone.now() + timedelta(days=dias)
+    return possibilidades.Possibilidade(ato, pode, frase, prazo)
+
+
+def test_o_resumo_nunca_deixa_a_convocacao_de_fora():
+    """Só os dois prazos mais próximos cabiam: dois recursos a escondiam, e sem dizer o Edital."""
+    recurso = _item("recorrer", "Pode recorrer até amanhã, de Prova.", 1)
+    frases = pessoa.frases_da_situacao(
+        [
+            _situacao("10", recurso),
+            _situacao("11", recurso, _item("convocacao", "Está convocada até o dia 8.", 8)),
+            _situacao("12", _item("enviar", "Pode enviar a inscrição.", 20)),
+            _situacao("13", _item("convocacao", "Foi convocada, e já respondeu.", pode=False)),
+        ]
+    )
+    assert frases == [
+        "Edital 11/2026: Está convocada até o dia 8.",
+        "Edital 12/2026: Pode enviar a inscrição.",
+        "Edital 13/2026: Foi convocada, e já respondeu.",
+        "Há prazo de recurso aberto em 2 inscrições. O que vence antes, Edital 10/2026: Pode "
+        "recorrer até amanhã, de Prova.",
+    ]
+
+
+def test_com_uma_inscricao_so_o_resumo_nao_repete_o_edital():
+    recurso = _item("recorrer", "Pode recorrer até amanhã, de Prova.", 1)
+    convocada = _item("convocacao", "Está convocada até o dia 8.", 8)
+    unica = [_situacao("11", recurso, convocada)]
+    assert pessoa.frases_da_situacao(unica) == [convocada.frase, recurso.frase]
+    # Com o impedimento, o prazo já está no aviso, antes de tudo: aqui não se repete.
+    assert pessoa.frases_da_situacao(unica, so_sem_prazo=True) == []
 
 
 def test_edital_sem_data_de_termino_nao_inventa_prazo(ler, pronta, monkeypatch):
