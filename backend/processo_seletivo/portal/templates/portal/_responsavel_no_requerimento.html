@@ -1,35 +1,28 @@
 {% comment %}
 O responsável legal de quem tem menos de 18 anos (242, FR-14450 a FR-14452, FR-14470, FR-14480).
 
-**A pessoa não diz que é menor**: a data diz. Quem é maior não vê nada disto. A assinatura só é
-anunciada onde o Edital a exige, e antes de a pessoa começar, porque depende de outra pessoa.
+**A pessoa não diz que é menor**: a data diz. A assinatura só é anunciada onde o Edital a exige, e antes
+de a pessoa seguir, porque depende de outra pessoa. Parte própria desde a `246`; na atualização, bloco
+da mesma página, que o script mostra ou esconde quando a data muda.
 {% endcomment %}
-<fieldset class="grupo-de-campos" id="responsavel-legal" data-responsavel data-hoje="{{ responsavel.hoje }}" data-cadastro="{{ responsavel.cadastro }}"{% if not responsavel.menor %} hidden{% endif %}>
-  <legend>Responsável legal</legend>
-  <p class="sub">Você tem menos de 18 anos. Informe quem responde por você: mãe, pai, tutor ou guardião. Uma pessoa basta. A instituição usa estes dados só na sua matrícula.</p>
+<div id="responsavel-legal" data-responsavel data-hoje="{{ responsavel.hoje }}" data-cadastro="{{ responsavel.cadastro }}" data-nascimento="{{ campos.data_de_nascimento.valor }}">
+  <p class="explicacao-da-parte">Você tem menos de 18 anos. Informe quem responde por você: mãe, pai, tutor ou guardião. Uma pessoa basta. A instituição usa estes dados só na sua matrícula.</p>
   {% if responsavel.exige %}<p class="aviso" id="aviso-da-assinatura" data-aviso-da-assinatura{% if responsavel.emancipado %} hidden{% endif %}>Este Edital pede a assinatura do seu responsável. Depois que você enviar, {{ responsavel.como }}</p>{% endif %}
+  <div data-dados-do-responsavel{% if responsavel.emancipado %} hidden{% endif %}>
+    <div class="linha-de-campos">
+      {% include "portal/_campo_do_requerimento.html" with linha=campos.responsavel_nome %}
+      {% include "portal/_campo_do_requerimento.html" with linha=campos.responsavel_vinculo %}
+    </div>
+    <div class="linha-de-campos">
+      {% include "portal/_campo_do_requerimento.html" with linha=campos.responsavel_cpf %}
+      {% include "portal/_campo_do_requerimento.html" with linha=campos.responsavel_telefone %}
+    </div>
+  </div>
   {% comment %}Fora do bloco que o script desabilita: quem corrige a data para menos de 16 anos precisa desfazer a emancipação que guardou.{% endcomment %}
   <input type="hidden" name="emancipado" value="0">
   <div data-emancipacao{% if not responsavel.pode_emancipar %} hidden{% endif %}>
-  <p class="papel">
-    <input type="checkbox" id="emancipado" name="emancipado" value="1"{% if responsavel.emancipado %} checked{% endif %} aria-describedby="ajuda-emancipado">
-    <label for="emancipado">Sou uma pessoa emancipada.</label>
-  </p>
-  <p class="dica" id="ajuda-emancipado">{% if responsavel.exige %}Você vai precisar apresentar a prova: {{ responsavel.provas }}.{% else %}Marque só se você tem a prova: {{ responsavel.provas }}.{% endif %}</p>
+    <p class="marcar"><input type="checkbox" id="emancipado" name="emancipado" value="1"{% if responsavel.emancipado %} checked{% endif %} aria-describedby="ajuda-emancipado{% if responsavel.erro_da_emancipacao %} erro-emancipado{% endif %}"{% if responsavel.erro_da_emancipacao %} aria-invalid="true"{% endif %}> <label for="emancipado">Sou uma pessoa emancipada</label></p>
+    {% if responsavel.erro_da_emancipacao %}<p class="recusa" id="erro-emancipado">{{ responsavel.erro_da_emancipacao }}</p>{% endif %}
+    <p class="explicacao-da-parte" id="ajuda-emancipado">{% if responsavel.exige %}Nesse caso, você responde por si e precisa apresentar a prova: {{ responsavel.provas }}.{% else %}Marque só se você tem a prova: {{ responsavel.provas }}.{% endif %}</p>
   </div>
-  <div class="grade-de-campos" data-dados-do-responsavel{% if responsavel.emancipado %} hidden{% endif %}>
-    {% for linha in responsavel.campos %}
-    <div class="campo{% if linha.campo.largura %} {{ linha.campo.largura }}{% endif %}">
-      <label for="{{ linha.campo.nome }}">{{ linha.campo.rotulo }}</label>
-      {% if linha.campo.tipo == "escolha" %}
-      <select id="{{ linha.campo.nome }}" name="{{ linha.campo.nome }}"{% if responsavel.fechado %} disabled{% endif %}>
-        <option value="">—</option>
-        {% for valor, rotulo in linha.campo.opcoes %}<option value="{{ valor }}"{% if valor == linha.valor %} selected{% endif %}>{{ rotulo }}</option>{% endfor %}
-      </select>
-      {% else %}
-      <input id="{{ linha.campo.nome }}" name="{{ linha.campo.nome }}" value="{{ linha.valor }}" type="{% if linha.campo.tipo == 'telefone' %}tel{% else %}text{% endif %}" autocomplete="off"{% if linha.campo.nome == "responsavel_cpf" %} inputmode="numeric"{% endif %}{% if responsavel.fechado %} disabled{% endif %}>
-      {% endif %}
-    </div>
-    {% endfor %}
-  </div>
-</fieldset>
+</div>

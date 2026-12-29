@@ -1,0 +1,29 @@
+{% comment %}
+Uma parte do Requerimento, para preencher (246). *Continuar* salva sempre, inclusive incompleta: o que
+falta não impede de guardar o que há.
+{% endcomment %}
+{% if not corrigindo %}{% include "portal/_progresso_do_requerimento.html" %}{% endif %}
+<form method="post" action="{% url 'portal:requerimento' inscricao.id %}" id="formulario-do-requerimento" novalidate data-sem-recarregar>
+  {% csrf_token %}
+  {% comment %}
+  A revisão que esta tela exibe. Ela volta no POST para o comando recusar quando outra aba tiver
+  gravado no meio — sem ela, duas abas da mesma pessoa se sobrescrevem em silêncio.
+  {% endcomment %}
+  <input type="hidden" id="revisao-exibida" name="revisao" value="{{ revisao }}">
+  <input type="hidden" name="parte" value="{{ parte }}">
+  {% if corrigindo %}<input type="hidden" name="conferindo" value="1">{% endif %}
+  <section class="painel passo" aria-labelledby="titulo-da-parte">
+    <h2 id="titulo-da-parte" tabindex="-1">{% if parte == "pessoais" %}Dados pessoais{% elif parte == "responsavel" %}Responsável legal{% elif parte == "contato" %}Contato e endereço{% else %}Renda e atendimento{% endif %}</h2>
+    {% if de_antes %}<p class="explicacao-da-parte">Preenchemos com o que você informou no seu último requerimento. Confira e mude o que for preciso.</p>{% endif %}
+    {% if parte == "pessoais" %}{% include "portal/_parte_pessoais.html" %}{% elif parte == "responsavel" %}{% include "portal/_responsavel_no_requerimento.html" %}{% elif parte == "contato" %}{% include "portal/_parte_contato.html" %}{% else %}{% include "portal/_parte_renda.html" %}{% endif %}
+  </section>
+  {% comment %}A contagem fica junto do botão que a pessoa acabou de usar; o cursor já está no primeiro que falta.{% endcomment %}
+  {% if faltam %}<p class="faltam" role="alert"><span data-quantas>{% if faltam == 1 %}Falta 1 resposta.{% else %}Faltam {{ faltam }} respostas.{% endif %}</span> O que você respondeu está salvo.</p>{% endif %}
+  <div class="recado-do-salvamento" id="recado-do-salvamento" role="alert" hidden></div>
+  <div class="acoes-do-passo">
+    <button type="submit" name="continuar" value="1" class="principal">{% if corrigindo %}Salvar e conferir{% else %}Continuar{% endif %}</button>
+    {% if not corrigindo and progresso.numero > 1 %}<button type="submit" name="voltar" value="1" class="discreto">Voltar</button>{% endif %}
+    <button type="submit" name="guardar" value="1" class="discreto">Salvar e sair</button>
+  </div>
+  {% if salvo %}<p class="salvo feito">✓ Salvo às {{ salvo|date:"H\hi" }}.</p>{% elif ja_havia_respostas %}<p class="salvo feito">✓ O que você respondeu antes está salvo.</p>{% else %}<p class="salvo">Suas respostas são salvas quando você continua.</p>{% endif %}
+</form>

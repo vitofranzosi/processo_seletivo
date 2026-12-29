@@ -15,7 +15,7 @@ Caminhos relativos a `backend/tests/`. `norma` é `integration/requerimentos/tes
 | FR-14433 | `col::test_renda_traz_a_faixa_por_pessoa`, `integration/matriculas/test_lacunas.py::test_o_aviso_da_renda_so_vem_com_quem_declarou_a_soma` |
 | FR-14440 | `norma::test_cada_nacionalidade_envia_sem_rg_e_sem_declarar_nada_falso` |
 | FR-14441 | `norma::test_o_rg_pela_metade_e_aceito`, `pdf::test_sem_rg_o_documento_diz_nao_informado` |
-| FR-14450 | `resp::test_o_menor_nao_envia_sem_responsavel_em_qualquer_edital`, `resp::test_trocar_a_data_no_requerimento_nao_dispensa_o_responsavel`, `nav::test_a_data_diz_se_o_grupo_aparece` |
+| FR-14450 | `resp::test_o_menor_nao_envia_sem_responsavel_em_qualquer_edital`, `resp::test_trocar_a_data_no_requerimento_nao_dispensa_o_responsavel`, `nav::test_a_data_diz_se_a_parte_aparece` |
 | FR-14451 | `resp::test_do_maior_nada_se_grava`, `resp::test_o_cpf_do_responsavel_e_conferido_e_nao_e_o_da_propria_pessoa` |
 | FR-14452 | `nav::test_pelo_gps_a_mae_assina_e_a_comissao_confere`; há campos para uma pessoa só |
 | FR-14453 | `pdf::test_o_do_menor_traz_o_responsavel_e_o_campo_de_assinatura` |
@@ -31,7 +31,7 @@ Caminhos relativos a `backend/tests/`. `norma` é `integration/requerimentos/tes
 | FR-14464 | `resp::test_atualizar_o_requerimento_pede_outra_assinatura`, `resp::test_a_chamada_seguinte_so_aproveita_a_assinatura_que_ainda_vale`, `resp::test_o_registro_do_balcao_vale_para_o_envio_que_a_tela_mostrou`, `resp::test_conferir_o_arquivo_de_antes_da_atualizacao_explica_a_recusa` |
 | FR-14465 | `nav::test_pelo_gps_a_mae_assina_e_a_comissao_confere` |
 | FR-14466 | `resp::test_o_setor_recebe_o_assinado_do_menor_e_le_nao_se_aplica_no_maior` |
-| FR-14470 | `resp::test_antes_dos_dezesseis_nao_se_declara_emancipacao`, `nav::test_a_data_diz_se_o_grupo_aparece` |
+| FR-14470 | `resp::test_antes_dos_dezesseis_nao_se_declara_emancipacao`, `nav::test_a_data_diz_se_a_parte_aparece` |
 | FR-14471 | `resp::test_a_declaracao_de_emancipacao_nao_libera_sozinha`, `resp::test_a_prova_recusada_admite_voltar_ao_responsavel` |
 | FR-14472 | `nav::test_a_emancipada_apresenta_a_prova` |
 | FR-14473 | O dossiê diz "Declarada pelo estudante; a declaração não é prova" (`requerimentos/domain/rotulos.py`) |

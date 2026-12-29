@@ -1,0 +1,26 @@
+{% comment %}
+Onde a pessoa está no Requerimento (246, UX-4172). **Um contador numerado por página.** Dentro da
+inscrição ele é o dela, e as partes daqui viram uma linha de texto sem número; na convocação, a barra
+é a do Requerimento, com o desenho da barra da inscrição.
+
+No celular os nomes não cabem lado a lado: ficam os traços e a posição, e o nome é o título do painel.
+{% endcomment %}
+{% if destino.na_inscricao %}
+<ol class="trilha-do-requerimento" aria-label="Partes do Requerimento">
+  {% for passo in progresso.partes %}<li class="{{ passo.estado }}"{% if passo.estado == "atual" %} aria-current="step"{% endif %}>{{ passo.nome }}</li>{% endfor %}
+</ol>
+<p class="posicao-no-celular">{% if progresso.depois %}Depois desta parte: {{ progresso.depois|join:", " }}.{% else %}Última parte.{% endif %}</p>
+{% else %}
+<nav class="etapas compacta" aria-label="Etapas do Requerimento">
+  <ol>
+    {% for passo in progresso.partes %}
+    <li class="{{ passo.estado }}"{% if passo.estado == "atual" %} aria-current="step"{% endif %}>
+      <span class="numero" aria-hidden="true">{% if passo.estado == "concluida" %}✓{% else %}{{ forloop.counter }}{% endif %}</span>
+      <span class="rotulo">{{ passo.nome }}</span>
+      {% if passo.estado == "atual" %}<span class="posicao">Etapa {{ progresso.numero }} de {{ progresso.total }}</span>{% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+</nav>
+<p class="posicao-no-celular" aria-hidden="true">Etapa {{ progresso.numero }} de {{ progresso.total }}</p>
+{% endif %}

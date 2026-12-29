@@ -1,0 +1,138 @@
+/* O que o desenho acrescenta à folha do portal. Tudo o mais é componente que já existe:
+   `.etapas`, `.painel`, `.campo`, `.identificacao`, `.barra-de-acao`, `.passos-da-convocacao`,
+   `.o-que-fazer`, `.papel`, `.principal` e `.secundario`. */
+
+/* --- Os campos na medida do que se escreve neles ------------------------------------------- */
+/* Seis colunas estreitas, sempre as mesmas: o campo ocupa uma, duas ou três, e o começo de cada um se
+   alinha com o de cima. A largura total acompanha o conteúdo, e não a janela. */
+.linha{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 .8rem;align-items:start}
+.linha .campo,.painel .linha .campo:last-child{grid-column:1/-1;max-width:none;min-width:0;margin:0 0 1.1rem}
+.linha .campo.metade,.painel .linha .campo.metade:last-child{grid-column:span 1}
+.linha .campo.dois.metade,.painel .linha .campo.dois.metade:last-child{grid-column:span 2}
+.linha .campo.curto,.linha .campo.curto.metade{max-width:none}
+.linha .cep input{max-width:9rem}
+.linha .campo[hidden],.linha[hidden],.bloco[hidden]{display:none}
+@media (min-width:40rem){
+  .linha{grid-template-columns:repeat(6,minmax(0,9.5rem));gap:0 1.25rem}
+  .linha .um,.linha .campo.um.metade{grid-column:span 1} .linha .campo.dois,.painel .linha .campo.dois:last-child{grid-column:span 2}
+  .linha .tres,.painel .linha .campo.tres:last-child{grid-column:span 3}
+  .linha .campo.nova-linha{grid-column:1/span 2}
+}
+.campo .opcional{font-weight:400;color:var(--texto-fraco)}
+fieldset.campo{border:0;padding:0;min-width:0}
+fieldset.campo legend{font-weight:600;padding:0;margin:0 0 .35rem}
+.opcoes{display:flex;gap:.5rem}
+.opcoes label{display:flex;align-items:center;gap:.4rem;height:2.625rem;padding:0 .55rem 0 .5rem;
+  border:1px solid var(--borda);border-radius:4px;background:var(--branco);font-weight:400;cursor:pointer}
+.opcoes label:has(:checked){border-color:var(--verde);background:var(--verde-claro);font-weight:600}
+.campo .opcoes input{width:auto;margin:0;accent-color:var(--verde)}
+.campo.com-erro :is(input,select,textarea),.campo.com-erro .opcoes label{border-color:var(--vermelho)}
+.campo .recusa{font-size:.875rem;margin:0}
+/* O que ficou em branco se diz ao lado do rótulo: uma palavra, sem frase embaixo de cada campo e sem a
+   página crescer. A frase fica para o que precisa de explicação, como uma data que não existe. */
+.falta{margin-left:.5rem;padding:.05rem .45rem;border-radius:var(--raio-pilula);background:var(--vermelho-fundo);
+  color:var(--vermelho);font-size:.8125rem;font-weight:700;white-space:nowrap}
+
+/* --- O painel de uma etapa ------------------------------------------------------------------- */
+.painel.passo{padding:1.1rem 1rem .4rem}
+.painel.passo>h2{font-size:1.2rem;border:0;padding:0;margin:0 0 .9rem}
+.painel.passo>h2:focus{outline:none}
+.ja-se-sabe{margin:-.5rem 0 1.1rem;color:var(--texto-fraco);font-size:.9375rem}
+.ja-se-sabe strong{color:var(--texto);font-weight:600}
+@media (min-width:40rem){.painel.passo{padding:1.4rem 1.5rem .6rem}}
+.recolhido{margin:0 0 1rem}
+.recolhido>summary{cursor:pointer;color:var(--verde-texto);font-weight:600;padding:.6rem 0;width:fit-content}
+.recolhido>summary:hover{text-decoration:underline}
+.recolhido[open]>summary{margin-bottom:.4rem}
+.marcar{display:flex;gap:.6rem;align-items:flex-start;margin:.25rem 0 .2rem;font-weight:600}
+.marcar input{width:1.2rem;height:1.2rem;margin:.2rem 0 0;flex:none;accent-color:var(--verde)}
+.explica{margin:0 0 1rem;color:var(--texto-fraco);font-size:.9375rem;max-width:var(--leitura)}
+.marcar+.explica{margin-left:1.8rem}
+.marcar+.explica+.bloco{margin-left:1.8rem}
+
+/* --- A conta da renda -------------------------------------------------------------------------- */
+.conta{border-left:3px solid var(--borda);padding:.25rem 0 .1rem 1rem;margin:0 0 1rem}
+.resultado-da-conta{margin:0 0 1rem;font-weight:600}
+
+/* --- As ações: a que avança primeiro, e o que está salvo ao lado ------------------------------- */
+.acoes-do-passo{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1.25rem;margin:1.1rem 0 0}
+.acoes-do-passo .principal{width:auto;min-width:11rem}
+.discreto{border:0;background:none;padding:.7rem .1rem;font:inherit;font-weight:600;color:var(--verde-texto);
+  cursor:pointer;text-decoration:none}
+.discreto:hover{text-decoration:underline}
+.salvo{margin:.4rem 0 0;color:var(--texto-fraco);font-size:.9375rem}
+.salvo.feito{color:var(--sucesso)}
+.faltam{margin:1rem 0 0;font-weight:600;color:var(--vermelho)}
+@media (max-width:39.99rem){
+  .acoes-do-passo{justify-content:space-between}
+  .acoes-do-passo .principal{width:100%;order:-1;min-height:var(--controle-g)}
+}
+
+/* --- O progresso ------------------------------------------------------------------------------- */
+.so-no-celular{display:none}
+.etapas li a{color:inherit}
+/* Quatro rótulos não cabem em 375 px: ficam as barras, e o nome da etapa é o título do painel. */
+@media (max-width:39.99rem){
+  .etapas.compacta{margin:0 0 .6rem}
+  .etapas.compacta li>*{display:none}
+  .etapas.compacta li{padding:0}
+  .etapas.compacta li.concluida{border-top-color:var(--sucesso)}
+  .so-no-celular{display:block}
+  .posicao-no-celular{margin:.35rem 0 .6rem;font-size:.875rem;color:var(--texto-fraco)}
+  .cabeca-do-requerimento h1{font-size:1.25rem}
+}
+.cabeca-do-requerimento{margin:0 0 1.1rem}
+.cabeca-do-requerimento .sub{margin:0}
+.cabeca-do-requerimento .prazo{margin:.15rem 0 0}
+/* Dentro da inscrição, a barra de etapas é a dela. A do Requerimento é texto, sem número. */
+.trilha{list-style:none;display:flex;flex-wrap:wrap;gap:.2rem .55rem;margin:0 0 .8rem;padding:0;
+  font-size:.9375rem;color:var(--texto-fraco)}
+.trilha li+li::before{content:"›";margin-right:.55rem;color:var(--texto-fraco)}
+.trilha .atual{color:var(--texto);font-weight:700}
+@media (max-width:39.99rem){.trilha{display:none}}
+
+/* --- A coluna e o trilho da convocação ----------------------------------------------------------- */
+.em-coluna{max-width:76rem}
+.em-coluna .passos-da-convocacao{display:none}
+@media (min-width:64rem){
+  .em-coluna{display:grid;grid-template-columns:minmax(0,48rem) minmax(15rem,19rem);gap:0 2rem;align-items:start}
+  .em-coluna .passos-da-convocacao{display:block;margin:0}
+  .em-coluna .etapas.compacta,.em-coluna .trilha{display:none}
+  .em-coluna .linha{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+.passos-da-convocacao li a{color:var(--verde-texto);font-weight:600}
+
+/* --- A revisão ------------------------------------------------------------------------------------ */
+.parte{border-top:1px solid var(--borda);padding:1rem 0 .4rem}
+.parte:first-of-type{border-top:0;padding-top:0}
+.cabeca-da-parte{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;margin:0 0 .5rem}
+.cabeca-da-parte h3{margin:0;font-size:1.0625rem}
+.cabeca-da-parte .discreto{padding:.2rem 0}
+.respostas{display:grid;grid-template-columns:minmax(7.5rem,auto) 1fr;gap:.3rem .9rem;margin:0 0 .6rem}
+.respostas>div{display:contents}
+.respostas dt{color:var(--texto-fraco);font-size:.9375rem}
+.respostas dd{margin:0;overflow-wrap:anywhere}
+@media (min-width:48rem){
+  .respostas{grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:.8rem 1.25rem}
+  .respostas>div{display:block}
+  .respostas dt{font-size:.8125rem}
+}
+.mudou{display:block;color:var(--amarelo);font-size:.875rem}
+.nao-informados{margin:0 0 .6rem;color:var(--texto-fraco);font-size:.9375rem}
+.declaracao{margin:.2rem 0 1rem}
+.paginas-de-volta{max-width:var(--leitura)}
+
+/* --- Os controles do protótipo: fora do produto ---------------------------------------------------- */
+.barra-do-prototipo{display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:center;padding:.5rem 1rem;
+  background:#1f2937;color:#fff;font-size:.8125rem}
+.barra-do-prototipo label{display:flex;gap:.35rem;align-items:center}
+.barra-do-prototipo :is(select,button){font:inherit;padding:.25rem .4rem;border-radius:4px;border:0;max-width:16rem}
+.barra-do-prototipo span{opacity:.85}
+.limpo .barra-do-prototipo{display:none}
+
+@media (max-width:39.99rem){.ja-se-sabe .cpf{display:block}}
+.cabeca-do-requerimento .prazo{display:block}
+@media (min-width:64rem){.cabeca-do-requerimento .sub,.cabeca-do-requerimento .prazo-de-envio{display:inline}
+  .cabeca-do-requerimento .prazo-de-envio::before{content:" · ";color:var(--texto-fraco)}}
+.explica.da-linha{margin:-.7rem 0 1.1rem;font-size:.875rem}
+.ajuda-no-fim{margin:1.5rem 0 0;font-size:.9375rem;color:var(--texto-fraco)}

@@ -1,0 +1,21 @@
+{% comment %}
+O endereço aparece depois do CEP, já preenchido (246, FR-14809). **Quem o recolhe é o script**: sem
+ele, todos os campos estão à vista, e o CEP se resolve ao salvar.
+{% endcomment %}
+<div class="linha-de-campos">{% include "portal/_campo_do_requerimento.html" with linha=campos.telefone_celular %}</div>
+{% for item in sabidos.contato %}<p class="quem-e">Os avisos vão para <strong>{{ item.valor }}</strong> <a href="{{ item.caminho }}">Trocar em {{ item.onde }}</a></p>{% endfor %}
+{% for nota in notas_do_endereco %}<p class="explicacao-da-parte">{{ nota }}</p>{% endfor %}
+<div class="linha-de-campos">{% include "portal/_campo_do_requerimento.html" with linha=campos.cep %}</div>
+<div data-endereco>
+  <div class="linha-de-campos">
+    {% include "portal/_campo_do_requerimento.html" with linha=campos.logradouro %}
+    {% include "portal/_campo_do_requerimento.html" with linha=campos.numero %}
+    {% include "portal/_campo_do_requerimento.html" with linha=campos.complemento %}
+    <p class="explicacao-da-parte" id="ajuda-numero">Casa sem número? Escreva s/n.</p>
+  </div>
+  <div class="linha-de-campos">
+    {% include "portal/_campo_do_requerimento.html" with linha=campos.bairro %}
+    {% include "portal/_campo_do_requerimento.html" with linha=campos.municipio %}
+    {% include "portal/_campo_do_requerimento.html" with linha=campos.uf %}
+  </div>
+</div>

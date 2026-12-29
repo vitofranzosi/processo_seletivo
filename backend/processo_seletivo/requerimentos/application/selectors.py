@@ -60,11 +60,11 @@ _FRASES = {
     ),
     nomes.DISPONIVEL: (
         "O que falta você informar",
-        "Você pode guardar o que preencher e voltar depois.",
+        "Você pode salvar o que preencher e voltar depois.",
     ),
     nomes.EM_PREENCHIMENTO: (
         "O que falta você informar",
-        "Você pode guardar o que preencher e voltar depois.",
+        "Você pode salvar o que preencher e voltar depois.",
     ),
     nomes.ESTADO_ENVIADO: (
         "Enviado",

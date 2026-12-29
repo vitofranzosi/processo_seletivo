@@ -1,0 +1,40 @@
+{% comment %}
+Seis colunas, e toda linha fecha na mesma margem direita, com dois ou com três campos (UX-4170). O CPF
+vai inteiro: é a pessoa conferindo o próprio número, que entra na matrícula, como na inscrição.
+{% endcomment %}
+{% if sabidos.pessoais %}
+<p class="quem-e">{% for item in sabidos.pessoais %}{% if item.rotulo == "CPF" %}<span>CPF {{ item.valor }}</span>{% else %}<strong class="de-quem">{{ item.valor }}</strong>{% endif %}{% endfor %}
+  <a href="{{ sabidos.pessoais.0.caminho }}">Alterar dados cadastrais</a></p>
+{% endif %}
+<div class="linha-de-campos linha-da-nacionalidade">
+  {% include "portal/_campo_do_requerimento.html" with linha=campos.data_de_nascimento %}
+  {% include "portal/_campo_do_requerimento.html" with linha=campos.nacionalidade %}
+  {% include "portal/_campo_do_requerimento.html" with linha=campos.pais_da_nacionalidade %}
+</div>
+<div class="linha-de-campos linha-do-nascimento">
+  {% include "portal/_campo_do_requerimento.html" with linha=campos.uf_natal %}
+  {% include "portal/_campo_do_requerimento.html" with linha=campos.municipio_natal %}
+</div>
+<div class="linha-de-campos">
+  {% include "portal/_campo_do_requerimento.html" with linha=campos.sexo %}
+  {% include "portal/_campo_do_requerimento.html" with linha=campos.estado_civil %}
+  {% include "portal/_campo_do_requerimento.html" with linha=campos.cor_raca %}
+</div>
+<div class="linha-de-campos">
+  {% include "portal/_campo_do_requerimento.html" with linha=campos.nome_da_mae %}
+  {% include "portal/_campo_do_requerimento.html" with linha=campos.nome_do_pai %}
+</div>
+<details class="documentos-recolhidos"{% if documentos_abertos %} open{% endif %}>
+  <summary>Informar RG e título de eleitor (opcional)</summary>
+  <p class="explicacao-da-parte">Seu CPF já identifica você: preencha só o que tiver em mãos. Na carteira de identidade nova, o número é o do próprio CPF.</p>
+  <div class="linha-de-campos">
+    {% include "portal/_campo_do_requerimento.html" with linha=campos.rg %}
+    {% include "portal/_campo_do_requerimento.html" with linha=campos.rg_orgao_emissor %}
+    {% include "portal/_campo_do_requerimento.html" with linha=campos.rg_expedido_em %}
+  </div>
+  <div class="linha-de-campos">
+    {% include "portal/_campo_do_requerimento.html" with linha=campos.titulo_eleitoral %}
+    {% include "portal/_campo_do_requerimento.html" with linha=campos.zona_eleitoral %}
+    {% include "portal/_campo_do_requerimento.html" with linha=campos.secao_eleitoral %}
+  </div>
+</details>

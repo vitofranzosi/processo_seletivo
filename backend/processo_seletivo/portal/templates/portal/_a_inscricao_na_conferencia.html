@@ -1,0 +1,6 @@
+{% if sabidos.inscricao %}
+<section class="parte-lida" aria-labelledby="lida-inscricao">
+  {% if parte or conferindo %}<h3 id="lida-inscricao">Sua inscrição</h3>{% else %}<h4 id="lida-inscricao">Sua inscrição</h4>{% endif %}
+  <dl class="respostas">{% for item in sabidos.inscricao %}<div><dt>{{ item.rotulo }}</dt><dd>{{ item.valor }}</dd></div>{% endfor %}</dl>
+</section>
+{% endif %}

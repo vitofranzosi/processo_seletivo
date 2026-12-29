@@ -1,0 +1,10 @@
+{% comment %}
+O que a pessoa respondeu numa parte, para conferir (246). O servidor a desenha nas três telas e também
+quando o script pede como ficaria uma mudança: uma forma só de ler cada valor.
+{% endcomment %}
+<dl class="respostas">
+  {% for linha in lida.linhas %}
+  <div><dt>{{ linha.rotulo }}</dt><dd>{{ linha.valor|default:"não informado" }}{% if linha.mudou %}<span class="mudou">Alterado. Antes: {{ linha.antes }}</span>{% endif %}</dd></div>
+  {% endfor %}
+</dl>
+{% if lida.vazias %}<p class="nao-informados">Não informado: {{ lida.vazias|join:", "|lower }}.</p>{% endif %}

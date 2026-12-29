@@ -15,17 +15,25 @@ o valor declarado sob o mesmo nome. Escrevê-los duas vezes os faria divergir na
 e a divergência apareceria justamente numa conversa em que as duas pessoas olham telas diferentes do
 mesmo dado. O que mora aqui é o que é **só desta tela**: tipo de controle, largura, `autocomplete` e
 o que fecha quando o CEP é reconhecido.
+
+**Um campo por linha até a `246`; desde ela, seis colunas.** A página se divide em partes, e o que
+diz em qual cada campo está é `requerimento_em_partes.py`.
 """
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
+from processo_seletivo.requerimentos.application.preencher import PODEM_SER_EXIGIDOS
 from processo_seletivo.requerimentos.domain import nomes, paises, rotulos
+from processo_seletivo.shared.municipios import nome_do_estado
 
 TEXTO = "texto"
 DATA = "data"
 ESCOLHA = "escolha"
 TELEFONE = "telefone"
 LONGO = "longo"
+CPF = "cpf"
+OPCOES = "opcoes"
+CIDADE = "cidade"
 
 
 @dataclass(frozen=True)
@@ -34,21 +42,18 @@ class Campo:
     rotulo: str
     tipo: str = TEXTO
     opcoes: tuple = ()
-    # **Texto permanente abaixo do campo, e ele é caro.** Cada linha aqui empurra tudo o que vem
-    # depois para baixo, e num formulário de vinte campos isso é tela de rolagem. A régua: só
-    # sobrevive o que muda uma **decisão** — não o que ensina a digitar, que vai para `exemplo`.
+    # **Texto permanente abaixo do campo, e ele é caro.** A régua: só sobrevive o que muda uma
+    # **decisão** — não o que ensina a digitar, que vai para `exemplo`.
     ajuda: str = ""
-    # O exemplo de formato, **dentro** do campo. `placeholder` curto, porque 375px o corta no meio —
-    # é a lição que `_consulta.html` já registra, junto com a de que ele não repete o rótulo.
+    # O exemplo de formato, **dentro** do campo. `placeholder` curto, porque 375px o corta no meio.
     exemplo: str = ""
-    # Três valores, e os três existem na folha do portal: `""` é uma coluna da grade, `curto`
-    # encolhe dentro dela, e `largo` toma a linha inteira. Inventar um quarto quebraria a varredura
-    # de classes órfãs — ela confere que toda classe citada tem regra escrita.
-    #
-    # **`largo` é para o que não cabe em meia coluna sem cortar o que a pessoa digitou**: nome
-    # completo de mãe e pai, logradouro, e as opções de renda, que são frases.
-    largura: str = ""
+    # Quantas das seis colunas o campo ocupa (246, UX-4170): `um`, `dois`, `tres`, `quatro` ou
+    # `seis`. **As linhas fecham todas na mesma margem direita**, com dois ou com três campos. No
+    # celular cada campo toma a linha, salvo os de `metade`, que dividem uma.
+    medida: str = "dois"
     autocomplete: str = ""
+    # O teclado de números no celular.
+    numerico: bool = False
     # Somente leitura **enquanto o CEP for reconhecido** (T030). Não é o mesmo que derivado: o
     # código IBGE nunca é editável, e estes voltam a abrir quando a referência não responde.
     fecha_com_o_cep: bool = False
@@ -57,13 +62,11 @@ class Campo:
     # comando descarta o que não cabe.
     mostrar_se: tuple = ()
 
-
-@dataclass(frozen=True)
-class Grupo:
-    titulo: str
-    campos: tuple
-    nota: str = ""
-    campos_extras: tuple = field(default=())
+    @property
+    def opcional(self) -> bool:
+        """A marca do rótulo (246, FR-14807). O número da casa não a leva: ele não é exigido porque
+        há casa sem número, e chamá-lo de opcional convidaria a esquecê-lo."""
+        return self.nome not in PODEM_SER_EXIGIDOS and self.nome != "numero"
 
 
 def _opcoes(valores, rotulos):
@@ -75,7 +78,8 @@ SEXO = _opcoes(nomes.SEXOS, rotulos.SEXO)
 NACIONALIDADE = _opcoes(nomes.NACIONALIDADES, rotulos.NACIONALIDADE)
 PAIS = tuple(paises.PAISES.items())
 ESTADO_CIVIL = _opcoes(nomes.ESTADOS_CIVIS, rotulos.ESTADO_CIVIL)
-UF = tuple((sigla, sigla) for sigla in nomes.UFS)
+# O nome por extenso na escolha, e a sigla no que se guarda e se lê (246).
+UF = tuple((sigla, nome_do_estado(sigla)) for sigla in nomes.UFS)
 
 # **Duas opções são ditas do lado de quem escolhe.** No dossiê, `NAO_DECLARADA` se lê *"não
 # declarada"* — um fato registrado. Aqui ela é uma **escolha que se oferece**, e oferecer "não
@@ -94,120 +98,68 @@ def _campo(nome, **extras):
     return Campo(nome, rotulos.ROTULOS[nome], **extras)
 
 
-GRUPO_DO_ENDERECO = "Endereço"
-
-# **Fora de `GRUPOS`, porque não é de todos** (242): a tela o desenha num bloco próprio, que só
-# existe para quem tem menos de 18 anos.
-CAMPOS_DO_RESPONSAVEL = (
-    _campo("responsavel_nome", largura="largo"),
-    _campo("responsavel_cpf", largura="curto"),
-    _campo("responsavel_vinculo", tipo=ESCOLHA, opcoes=tuple(rotulos.VINCULO.items())),
-    _campo("responsavel_telefone", tipo=TELEFONE, largura="curto"),
+# **Os campos, na ordem em que a página os pergunta.** Em que parte cada um está é de
+# `requerimento_em_partes.py`; a linha em que aparece, do modelo da parte.
+CAMPOS_PESSOAIS = (
+    _campo("data_de_nascimento", tipo=DATA, autocomplete="bday"),
+    # **Lista, e não texto livre** (`031`, `D-008`), e antes do lugar de nascimento desde a `242`: é
+    # a resposta dela que diz se a UF se pergunta, e se o país se pergunta.
+    _campo("nacionalidade", tipo=ESCOLHA, opcoes=NACIONALIDADE, medida="quatro"),
+    _campo(
+        "pais_da_nacionalidade",
+        tipo=ESCOLHA,
+        opcoes=PAIS,
+        ajuda="Só para nacionalidade estrangeira.",
+        mostrar_se=("nacionalidade", (nomes.ESTRANGEIRA,)),
+    ),
+    _campo(
+        "uf_natal",
+        tipo=ESCOLHA,
+        opcoes=UF,
+        ajuda="Só para quem nasceu no Brasil.",
+        mostrar_se=("nacionalidade", ("", nomes.BRASIL)),
+    ),
+    _campo("municipio_natal", tipo=CIDADE, medida="quatro"),
+    # Duas opções se escolhem num toque; a lista pedia três.
+    _campo("sexo", tipo=OPCOES, opcoes=SEXO),
+    _campo("estado_civil", tipo=ESCOLHA, opcoes=ESTADO_CIVIL),
+    # Sem ajuda: *"declarar é opcional"* já está dito pela opção **Prefiro não declarar**.
+    _campo("cor_raca", tipo=ESCOLHA, opcoes=COR_RACA),
+    # **À vista, embora opcionais** (246, D-006): a planilha de matrícula tem coluna para os dois, e
+    # recolhê-los faria menos gente informar. A ausência continua sendo legítima (`FR-384`).
+    _campo("nome_da_mae", medida="tres", autocomplete="off"),
+    _campo("nome_do_pai", medida="tres", autocomplete="off"),
+    # **Os seis de documento são facultativos desde a `242`** (FR-14440), e nascem recolhidos.
+    _campo("rg"),
+    _campo("rg_orgao_emissor", exemplo="SSP"),
+    _campo("rg_expedido_em", tipo=DATA),
+    # Aceitos com a pontuação do cartão, e guardados sem ela (`FR-387`).
+    _campo("titulo_eleitoral", exemplo="0123 4567 8901", numerico=True),
+    _campo("zona_eleitoral", exemplo="034", numerico=True),
+    _campo("secao_eleitoral", exemplo="0128", numerico=True),
 )
 
-GRUPOS = (
-    Grupo(
-        "Sobre você",
-        (
-            _campo("data_de_nascimento", tipo=DATA, largura="curto", autocomplete="bday"),
-            # **Lista, e não mais texto livre** (`031`, `D-008`). O exemplo *"Brasileira"* que
-            # estava aqui é justamente o que a lista fechada elimina: ele produzia *"Brasileira"*,
-            # *"Brasil"* e *"BRASIL"* na mesma coluna.
-            #
-            # **Antes do lugar de nascimento desde a `242`**: é a resposta dela que diz se a UF se
-            # pergunta, e se o país se pergunta.
-            _campo("nacionalidade", tipo=ESCOLHA, opcoes=NACIONALIDADE),
-            _campo(
-                "pais_da_nacionalidade",
-                tipo=ESCOLHA,
-                opcoes=PAIS,
-                ajuda="Só para nacionalidade estrangeira.",
-                mostrar_se=("nacionalidade", (nomes.ESTRANGEIRA,)),
-            ),
-            _campo("municipio_natal"),
-            _campo(
-                "uf_natal",
-                tipo=ESCOLHA,
-                opcoes=UF,
-                largura="curto",
-                ajuda="Só para quem nasceu no Brasil.",
-                mostrar_se=("nacionalidade", ("", nomes.BRASIL)),
-            ),
-            _campo("sexo", tipo=ESCOLHA, opcoes=SEXO, largura="curto"),
-            # Sem ajuda: *"as categorias são as do IBGE"* é curiosidade, e *"declarar é opcional"*
-            # já está dito pela opção **Prefiro não declarar**, que a pessoa lê ao abrir a lista.
-            _campo("cor_raca", tipo=ESCOLHA, opcoes=COR_RACA),
-            _campo("estado_civil", tipo=ESCOLHA, opcoes=ESTADO_CIVIL, largura="curto"),
-        ),
-    ),
-    Grupo(
-        "Filiação",
-        (
-            _campo("nome_da_mae", largura="largo", autocomplete="off"),
-            _campo("nome_do_pai", largura="largo", autocomplete="off"),
-        ),
-        # **A ausência é a regra, e não a exceção** (`FR-384`). Dizê-lo aqui evita que a pessoa
-        # procure um documento que não existe, ou invente um nome para passar da tela.
-        nota="Deixe em branco o que não constar do seu registro de nascimento.",
-    ),
-    Grupo(
-        "Documento de identidade",
-        (
-            _campo("rg", largura="curto"),
-            _campo("rg_orgao_emissor", largura="curto", exemplo="SSP"),
-            _campo("rg_expedido_em", tipo=DATA, largura="curto"),
-            # **Os três eleitorais** (`031`, `D-007`). `curto` nos três: são números de até doze
-            # dígitos, e um campo de linha inteira para quatro dígitos convida a digitar outra
-            # coisa. O exemplo mostra a pontuação que a pessoa vê no cartão — ela é aceita e
-            # descartada na gravação, porque o que se guarda é uma forma só (`FR-387`).
-            _campo("titulo_eleitoral", largura="curto", exemplo="0123 4567 8901"),
-            _campo("zona_eleitoral", largura="curto", exemplo="034"),
-            _campo("secao_eleitoral", largura="curto", exemplo="0128"),
-        ),
-        # **Tudo aqui é facultativo desde a `242`** (FR-14440): o CPF já identifica. Dizê-lo evita
-        # que alguém pare o preenchimento para procurar o documento, e a frase da carteira nova
-        # responde a quem não acha número nenhum além do CPF.
-        nota="Seu CPF já identifica você: preencha só o que tiver em mãos. Na carteira de "
-        "identidade nova, o número é o do próprio CPF.",
-    ),
-    Grupo(
-        "Contato",
-        (_campo("telefone_celular", tipo=TELEFONE, largura="curto", autocomplete="tel"),),
-    ),
-    Grupo(
-        "Atendimento durante o curso",
-        (_campo("necessidade_especifica", tipo=LONGO, largura="largo"),),
-        # **Distinto da cota de pessoa com deficiência** (`FR-385`). Colapsar os dois faria quem
-        # precisa de acessibilidade achar que está declarando cota — e quem concorre pela cota
-        # achar que já pediu atendimento.
-        # **A única nota que cresce em vez de encolher, e a razão é o custo do mal-entendido.** Sem
-        # ela, alguém declara aqui achando que está pedindo a cota — e descobre tarde demais, quando
-        # a concorrência já foi decidida por outro critério. As demais notas economizam rolagem;
-        # esta economiza um recurso.
-        nota="Não é a cota para pessoa com deficiência, e não muda a sua concorrência: é para a "
-        "instituição se preparar para receber você.",
-    ),
-    Grupo(
-        "Renda",
-        (_campo("renda_por_pessoa_faixa", tipo=ESCOLHA, opcoes=RENDA, largura="largo"),),
-        # A conta inteira, porque é ela que erra (242, FR-14430): quem soma e não divide declara
-        # três faixas acima. **Crianças e quem não tem renda** entram na divisão.
-        nota="Some a renda de todas as pessoas da casa, inclusive a sua, e divida pelo número de "
-        "pessoas. Conte também as crianças e quem não tem renda. Exemplo: 2 salários mínimos "
-        "para 4 pessoas dão meio salário mínimo por pessoa.",
-    ),
-    Grupo(
-        GRUPO_DO_ENDERECO,
-        (
-            _campo("cep", largura="curto", autocomplete="postal-code"),
-            _campo("logradouro", largura="largo", autocomplete="address-line1"),
-            _campo("numero", largura="curto", exemplo="s/n"),
-            _campo("complemento", largura="curto"),
-            _campo("bairro"),
-            _campo("municipio", fecha_com_o_cep=True),
-            _campo("uf", tipo=ESCOLHA, opcoes=UF, largura="curto", fecha_com_o_cep=True),
-        ),
-    ),
+CAMPOS_DO_RESPONSAVEL = (
+    _campo("responsavel_nome", medida="quatro", autocomplete="off"),
+    _campo("responsavel_vinculo", tipo=ESCOLHA, opcoes=tuple(rotulos.VINCULO.items())),
+    _campo("responsavel_cpf", tipo=CPF, medida="tres", autocomplete="off"),
+    _campo("responsavel_telefone", tipo=TELEFONE, medida="tres", autocomplete="off"),
+)
+
+CAMPOS_DO_CONTATO = (
+    _campo("telefone_celular", tipo=TELEFONE, autocomplete="tel"),
+    _campo("cep", autocomplete="postal-code", numerico=True),
+    _campo("logradouro", medida="tres", autocomplete="address-line1"),
+    _campo("numero", medida="um metade"),
+    _campo("complemento", medida="dois metade"),
+    _campo("bairro"),
+    _campo("municipio", fecha_com_o_cep=True),
+    _campo("uf", tipo=ESCOLHA, opcoes=UF, fecha_com_o_cep=True),
+)
+
+CAMPOS_DA_RENDA = (
+    _campo("renda_por_pessoa_faixa", tipo=ESCOLHA, opcoes=RENDA, medida="quatro"),
+    _campo("necessidade_especifica", tipo=LONGO, medida="seis"),
 )
 
 # As duas notas do endereço que dependem do caso, e não do formulário (205, contrato de telas, 4).
@@ -217,5 +169,16 @@ FINALIDADE_DO_MUNICIPIO = (
     "classificação."
 )
 
-CAMPOS = tuple(campo for grupo in GRUPOS for campo in grupo.campos)
-POR_NOME = {campo.nome: campo for campo in CAMPOS}
+CAMPOS = (*CAMPOS_PESSOAIS, *CAMPOS_DO_CONTATO, *CAMPOS_DA_RENDA)
+POR_NOME = {campo.nome: campo for campo in (*CAMPOS, *CAMPOS_DO_RESPONSAVEL)}
+
+# A ordem em que a página os mostra, para o cursor ir ao primeiro que falta (246, FR-14806).
+ORDEM_NA_TELA = tuple(
+    campo.nome
+    for campo in (
+        *CAMPOS_PESSOAIS,
+        *CAMPOS_DO_RESPONSAVEL,
+        *CAMPOS_DO_CONTATO,
+        *CAMPOS_DA_RENDA,
+    )
+) + ("emancipado", "aceite")

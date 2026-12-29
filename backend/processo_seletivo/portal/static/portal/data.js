@@ -354,6 +354,9 @@
     function preencher(dia) {
       campo.value = dois(dia) + "/" + dois(estado.mes) + "/" + estado.ano;
       escolha.textContent = "";
+      // Preencher por script não avisa ninguém: no Requerimento, é a data que mostra o responsável
+      // legal a quem tem menos de 18 anos (246).
+      campo.dispatchEvent(new Event("change", { bubbles: true }));
       dialogo.close("escolhida");
     }
 

@@ -144,7 +144,7 @@ class TestOPreenchimento:
         assert preencher.vigente_de(inscricao) is not None, "o GET abriu o rascunho"
 
     def test_antes_do_envio_da_inscricao_nao_ha_linha_de_protocolo(
-        self, client, selecao_na_inscricao, candidatos_registrados
+        self, client, selecao_na_inscricao, candidatos_registrados, campos_declarados
     ):
         """PV-05 da auditoria de 15/10: a linha "Protocolo" aparecia sem valor antes do envio.
 
@@ -156,21 +156,25 @@ class TestOPreenchimento:
         assert inscricao.protocolo == "", "a premissa: inscrição ainda não enviada"
         entrar_como(client, inscricao)
 
+        abrir(client, inscricao)
+        client.post(endereco(inscricao), campos_declarados)
         corpo = abrir(client, inscricao).content.decode()
-        ja_sabemos = corpo.split('<dl class="ja-sabemos">', 1)[1].split("</dl>", 1)[0]
+        ja_sabemos = corpo.split('id="lida-inscricao"', 1)[1].split("</dl>", 1)[0]
 
         assert "<dt>Vaga</dt>" in ja_sabemos, "a lista é a que se esperava"
         assert "<dt>Protocolo</dt>" not in ja_sabemos
 
     def test_com_protocolo_a_linha_aparece_com_o_valor(
-        self, client, selecao_na_inscricao, candidatos_registrados
+        self, client, selecao_na_inscricao, candidatos_registrados, campos_declarados
     ):
         inscricao = pronta_para_enviar(selecao_na_inscricao)
         type(inscricao).objects.filter(pk=inscricao.pk).update(protocolo="INS-2026-0917")
         entrar_como(client, inscricao)
 
+        abrir(client, inscricao)
+        client.post(endereco(inscricao), campos_declarados)
         corpo = abrir(client, inscricao).content.decode()
-        ja_sabemos = corpo.split('<dl class="ja-sabemos">', 1)[1].split("</dl>", 1)[0]
+        ja_sabemos = corpo.split('id="lida-inscricao"', 1)[1].split("</dl>", 1)[0]
 
         assert "<dt>Protocolo</dt>" in ja_sabemos
         assert "INS-2026-0917" in ja_sabemos
@@ -257,7 +261,7 @@ class TestOEstadoEnviado:
         corpo = abrir(client, inscricao).content.decode()
 
         assert campos_declarados["nome_da_mae"] in corpo, "o que foi enviado continua legível"
-        assert "Recebemos em" in corpo
+        assert "Enviado em" in corpo
         assert 'id="nome_da_mae"' not in corpo, "sem campo editável no estado enviado"
         assert "Enviar requerimento" not in corpo
 
@@ -393,7 +397,7 @@ class TestOEnderecoGravadoQueVeioDoCep:
         campos = {**campos_declarados, "cep": "29040860", "logradouro": "Rua Barão de Mauá"}
         client.post(endereco(inscricao), {**campos, "bairro": "Como eu escrevo"})
 
-        corpo = abrir(client, inscricao).content.decode()
+        corpo = client.get(endereco(inscricao), {"parte": "contato"}).content.decode()
 
         assert self.marcados(corpo) == {"logradouro", "municipio", "uf"}
 
@@ -406,8 +410,9 @@ class TestOEnderecoGravadoQueVeioDoCep:
         abrir(client, inscricao)
         client.post(endereco(inscricao), campos_declarados)
 
-        corpo = abrir(client, inscricao).content.decode()
+        corpo = client.get(endereco(inscricao), {"parte": "contato"}).content.decode()
 
+        assert 'id="cep"' in corpo
         assert self.marcados(corpo) == set()
         assert "Veio do CEP." not in corpo
 
@@ -577,7 +582,7 @@ class TestOControleOtimistaNoPortal:
             {**campos_declarados, "bairro": "Outro", "revisao": str(da_primeira_aba)},
         ).content.decode()
 
-        assert "Alguém alterou este requerimento enquanto você preenchia" in corpo
+        assert "O requerimento mudou em outra janela" in corpo
         assert preencher.vigente_de(inscricao).bairro != "Outro", "a segunda não sobrescreveu"
 
     def test_gravar_com_a_revisao_corrente_conclui(

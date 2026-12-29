@@ -39,7 +39,8 @@ NUNCA_PERGUNTADOS = (
 
 
 @pytest.fixture
-def tela(client, selecao_na_inscricao, candidatos_registrados):
+def tela(client, selecao_na_inscricao, candidatos_registrados, campos_declarados):
+    """As páginas que a pessoa percorre, juntas: desde a `246`, uma por parte e a conferência."""
     inscricao = pronta_para_enviar(selecao_na_inscricao)
     registro, _ = CandidateIdentity.objects.get_or_create(
         subject=inscricao.identity_subject, defaults={"created_at": timezone.now()}
@@ -47,8 +48,11 @@ def tela(client, selecao_na_inscricao, candidatos_registrados):
     sessao = client.session
     sessao[CHAVE_SESSAO] = str(registro.pk)
     sessao.save()
-    resposta = client.get(reverse("portal:requerimento", args=[inscricao.id]))
-    return inscricao, resposta.content.decode()
+    aqui = reverse("portal:requerimento", args=[inscricao.id])
+    client.get(aqui)
+    client.post(aqui, {**campos_declarados, "guardar": "1"})
+    partes = ("pessoais", "contato", "renda", "conferir")
+    return inscricao, "".join(client.get(aqui, {"parte": p}).content.decode() for p in partes)
 
 
 def controles(corpo):
@@ -89,17 +93,17 @@ class TestOQueNaoSePergunta:
             "versao_exibida",
             "declaracao_exibida",
             "revisao",
-            "atualizando",
             "aceite",
+            # Em que parte a pessoa está, e se veio da conferência (246).
+            "parte",
+            "conferindo",
         }
 
         oferecidos = controles(corpo) - administrativos
 
-        # Os do responsável legal existem na página de todos, escondidos e desabilitados: quem os
-        # mostra é a data de nascimento de quem tem menos de 18 anos (242, FR-14451).
-        do_menor = {campo.nome for campo in formulario.CAMPOS_DO_RESPONSAVEL} | {"emancipado"}
-        assert oferecidos == {campo.nome for campo in formulario.CAMPOS} | do_menor
-        assert re.search(r'<fieldset[^>]*id="responsavel-legal"[^>]* hidden>', corpo)
+        # Os do responsável legal são de uma parte que só existe para quem tem menos de 18 anos
+        # (242, FR-14451; 246): a quem é maior, nem escondidos.
+        assert oferecidos == {campo.nome for campo in formulario.CAMPOS}
 
 
 class TestOQueSeInformaSemPerguntar:

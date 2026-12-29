@@ -108,6 +108,11 @@
     if (alvo) {
       alvo.value = valor;
       postos[nome] = valor;
+      /* Preencher por script não avisa ninguém, e a frase da recusa ficava ao lado do município já
+         preenchido (246). */
+      if (window.Requerimento) {
+        window.Requerimento.limpar(nome);
+      }
     }
   }
 
@@ -139,6 +144,7 @@
   }
 
   function aplicar(numero, resposta) {
+    mostrarOEndereco();
     if (!resposta.conferido) {
       retirar();
       dizer("CEP não encontrado. Preencha o endereço à mão — isso não impede o envio.");
@@ -174,6 +180,41 @@
       frase += " Confira " + enumerar(mantidos) + ": mantivemos o que você escreveu.";
     }
     dizer(frase);
+    levarAoQueFalta();
+  }
+
+  /* O endereço aparece depois do CEP (246, FR-14809). Nasce recolhido só para quem não tem nada dele:
+     o município que veio da inscrição, ou o que já foi respondido, fica à vista. */
+  var bloco = document.querySelector("[data-endereco]");
+
+  function recolher() {
+    if (!bloco || digitos(cep.value) || document.querySelector("[data-endereco] [aria-invalid]")) {
+      return;
+    }
+    bloco.hidden = TODOS.every(function (nome) {
+      var alvo = campo(nome);
+      return !alvo || !alvo.value;
+    });
+  }
+
+  function mostrarOEndereco() {
+    if (bloco) {
+      bloco.hidden = false;
+    }
+  }
+
+  /* O cursor vai ao próximo dado que só a pessoa sabe: o número da casa, ou a rua, quando o CEP é da
+     cidade inteira. **Só se ela ainda está no campo**: com a rede lenta, quem já seguiu em frente
+     seria puxado de volta (246). */
+  function levarAoQueFalta() {
+    if (document.activeElement !== cep) {
+      return;
+    }
+    var rua = campo("logradouro");
+    var alvo = rua && !rua.value ? rua : campo("numero");
+    if (alvo) {
+      alvo.focus();
+    }
   }
 
   function consultar() {
@@ -222,6 +263,7 @@
           return;
         }
         ultimo = "";
+        mostrarOEndereco();
         abrir();
         dizer("Não conseguimos consultar o CEP agora. Preencha à mão — isso não impede o envio.");
       });
@@ -237,6 +279,16 @@
     }
   });
 
+  /* No oitavo número, sem esperar a pessoa sair do campo (246, FR-14809): quem digita o CEP olha para
+     a rua logo abaixo, e ela continuava vazia. Antes do oitavo, nada: cobrar "oito números" de quem
+     ainda digita o quarto é ruído. */
+  cep.addEventListener("input", function () {
+    if (digitos(cep.value).length === 8) {
+      consultar();
+    }
+  });
   cep.addEventListener("blur", consultar);
   cep.addEventListener("change", consultar);
+
+  recolher();
 })();

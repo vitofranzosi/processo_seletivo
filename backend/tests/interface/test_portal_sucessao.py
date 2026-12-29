@@ -138,7 +138,7 @@ class TestAOfertaDeAtualizar:
         corpo = tela(client, convocado_com_envio["pessoa"])
 
         assert "Conferir e atualizar" not in corpo
-        assert "Recebemos em" in corpo, "o enviado continua legível"
+        assert "Enviado em" in corpo, "o enviado continua legível"
 
     def test_o_comando_recusa_mesmo_sem_a_tela_oferecer(
         self, client, convocado_com_envio, gestor, campos_declarados

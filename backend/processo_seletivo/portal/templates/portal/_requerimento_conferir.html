@@ -1,0 +1,31 @@
+{% comment %}
+A conferência, que sai **do que está gravado** (246, FR-14804): o que a pessoa lê aqui é o que ela
+envia, venha de que aba vier. Se outra janela gravar no meio, o envio é recusado e a página se refaz.
+{% endcomment %}
+{% include "portal/_progresso_do_requerimento.html" %}
+<form method="post" action="{% url 'portal:requerimento' inscricao.id %}" id="formulario-do-requerimento" novalidate data-sem-recarregar>
+  {% csrf_token %}
+  <input type="hidden" id="versao-exibida" name="versao_exibida" value="{{ versao_exibida }}">
+  <input type="hidden" id="revisao-exibida" name="revisao" value="{{ revisao }}">
+  <input type="hidden" id="declaracao-exibida" name="declaracao_exibida" value="{{ declaracao }}">
+  <input type="hidden" name="parte" value="conferir">
+  <section class="painel passo" aria-labelledby="titulo-da-parte">
+    <h2 id="titulo-da-parte" tabindex="-1">Confira antes de enviar</h2>
+    {% if de_antes %}<p class="explicacao-da-parte">Estas respostas vieram do seu último requerimento. Mude o que não vale mais.</p>{% endif %}
+    {% for lida in partes_lidas %}
+    <section class="parte-lida" aria-labelledby="lida-{{ lida.chave }}">
+      <div class="cabeca-da-parte"><h3 id="lida-{{ lida.chave }}">{{ lida.nome }}</h3>
+        <a class="discreto" href="?parte={{ lida.chave }}&amp;conferindo=1">Editar<span class="oculto"> {{ lida.nome|lower }}</span></a></div>
+      {% include "portal/_parte_lida.html" %}
+    </section>
+    {% endfor %}
+    {% include "portal/_a_inscricao_na_conferencia.html" %}
+    {% include "portal/_declaracao_do_requerimento.html" %}
+  </section>
+  <div class="recado-do-salvamento" id="recado-do-salvamento" role="alert" hidden></div>
+  <div class="acoes-do-passo">
+    <button type="submit" name="enviar" value="1" class="principal">Enviar requerimento</button>
+    <a class="discreto" href="?parte=renda">Voltar</a>
+  </div>
+  <p class="salvo feito">✓ {% if salvo %}Salvo às {{ salvo|date:"H\hi" }}{% else %}Suas respostas estão salvas{% endif %}. O requerimento ainda não foi enviado.</p>
+</form>

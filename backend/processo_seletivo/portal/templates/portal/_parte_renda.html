@@ -1,0 +1,13 @@
+{% comment %}
+A conta da renda se explica antes da pergunta, porque é ela que erra (242, FR-14430): quem soma e não
+divide declara três faixas acima.
+
+O campo do atendimento só abre para quem marca que precisa. **A caixa não é dado** (246, D-005): não
+viaja com nome que o sistema leia, e desmarcá-la esvazia o texto. A frase sobre a cota fica à vista de
+todos: sem ela, alguém declara aqui achando que pediu a cota, e descobre tarde demais (`FR-385`).
+{% endcomment %}
+<p class="explicacao-da-parte">Some a renda de todas as pessoas da casa, inclusive a sua, e divida pelo número de pessoas. Conte também as crianças e quem não tem renda. Exemplo: 2 salários mínimos para 4 pessoas dão meio salário mínimo por pessoa.</p>
+<div class="linha-de-campos">{% include "portal/_campo_do_requerimento.html" with linha=campos.renda_por_pessoa_faixa %}</div>
+<p class="marcar" data-pergunta-do-atendimento hidden><input type="checkbox" id="precisa-de-atendimento"{% if campos.necessidade_especifica.valor %} checked{% endif %} aria-describedby="sobre-o-atendimento"> <label for="precisa-de-atendimento">Preciso de atendimento específico durante o curso</label></p>
+<p class="explicacao-da-parte" id="sobre-o-atendimento">Serve para o Ifes se preparar para receber você. Não é a cota para pessoa com deficiência, e não muda a sua concorrência.</p>
+<div class="linha-de-campos" data-texto-do-atendimento>{% include "portal/_campo_do_requerimento.html" with linha=campos.necessidade_especifica %}</div>

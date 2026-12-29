@@ -66,12 +66,22 @@
     return String(elemento.tagName || "").toUpperCase();
   }
 
+  /* O bloco fechado (246, FR-14808) guarda campos que ninguém vê: ENTER passa por ele. */
+  function estaRecolhido(elemento) {
+    for (var pai = elemento.parentNode; pai; pai = pai.parentNode) {
+      if (nomeDe(pai) === "DETAILS" && !pai.open) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   function focaveis() {
     return Array.prototype.filter.call(formulario.elements, function (elemento) {
       if (CONTROLES.indexOf(nomeDe(elemento)) === -1) {
         return false;
       }
-      if (elemento.type === "hidden" || elemento.disabled) {
+      if (elemento.type === "hidden" || elemento.disabled || estaRecolhido(elemento)) {
         return false;
       }
       /* Campo escondido por qualquer razão não recebe foco: mandar o foco para o que não se vê é
@@ -112,4 +122,153 @@
       }
     }
   });
+
+  // --- A falta e a recusa, no campo -------------------------------------------------------------
+
+  function doCampo(nome) {
+    return document.getElementById("erro-" + nome);
+  }
+
+  function controles(nome) {
+    return Array.prototype.filter.call(formulario.elements, function (elemento) {
+      return elemento.name === nome && elemento.type !== "hidden";
+    });
+  }
+
+  /* Quantas ainda faltam, ao lado do botão: quem está respondendo vê o número cair (246, FR-14806). */
+  function recontar() {
+    var linha = document.querySelector("[data-quantas]");
+    if (!linha) {
+      return;
+    }
+    /* Só o que está à vista: declarar-se emancipada esconde o responsável, e ele deixa de faltar. */
+    var quantas = Array.prototype.filter.call(formulario.querySelectorAll(".falta"), function (marca) {
+      return marca.offsetParent !== null;
+    }).length;
+    linha.parentNode.hidden = !quantas;
+    linha.textContent = quantas === 1 ? "Falta 1 resposta." : "Faltam " + quantas + " respostas.";
+  }
+
+  /* A frase pode já ter saído — o `cpf.js` tira a dele enquanto a pessoa digita —, e a borda do campo
+     sai junto do mesmo jeito. */
+  function limpar(nome) {
+    var frase = doCampo(nome);
+    var marcados = controles(nome).filter(function (controle) {
+      return frase || controle.closest(".campo.com-erro");
+    });
+    if (frase) {
+      frase.remove();
+    }
+    marcados.forEach(function (controle) {
+      controle.removeAttribute("aria-invalid");
+      var descrito = (controle.getAttribute("aria-describedby") || "").split(" ").filter(function (id) {
+        return id && id !== "erro-" + nome;
+      });
+      if (descrito.length) {
+        controle.setAttribute("aria-describedby", descrito.join(" "));
+      } else {
+        controle.removeAttribute("aria-describedby");
+      }
+      var caixa = controle.closest(".campo");
+      if (caixa) {
+        caixa.classList.remove("com-erro");
+      }
+    });
+    recontar();
+  }
+
+  /* A marca é do que estava no campo: mexeu, ela sai. Se ainda faltar, o próximo salvamento a traz de
+     volta — quem decide é o servidor. */
+  function mexeram(evento) {
+    if (evento.target && evento.target.name) {
+      limpar(evento.target.name);
+    }
+  }
+  formulario.addEventListener("input", mexeram);
+  formulario.addEventListener("change", mexeram);
+
+  /* Marca o campo e leva o cursor a ele. Sem frase, é o que ficou em branco: a palavra "Falta" ao lado
+     do rótulo. Devolve `false` se o campo não está nesta página. */
+  function marcar(nome, frase) {
+    var primeiro = controles(nome)[0];
+    if (!primeiro) {
+      return false;
+    }
+    limpar(nome);
+    var caixa = primeiro.closest(".campo") || primeiro.parentNode;
+    var marca = document.createElement("span");
+    marca.id = "erro-" + nome;
+    marca.className = frase ? "recusa" : "falta";
+    marca.textContent = frase || "Falta";
+    if (frase) {
+      /* Embaixo do controle — que pode estar dentro do contorno do calendário (`data.js`), e aí o
+         vizinho dele não é filho da caixa. */
+      var envolto = primeiro;
+      while (envolto.parentNode !== caixa) {
+        envolto = envolto.parentNode;
+      }
+      caixa.insertBefore(marca, envolto.nextSibling);
+    } else {
+      caixa.querySelector("label, legend").appendChild(marca);
+    }
+    caixa.classList.add("com-erro");
+    controles(nome).forEach(function (controle) {
+      controle.setAttribute("aria-invalid", "true");
+      var descrito = (controle.getAttribute("aria-describedby") || "").split(" ").filter(Boolean);
+      if (descrito.indexOf(marca.id) === -1) {
+        controle.setAttribute("aria-describedby", [marca.id].concat(descrito).join(" "));
+      }
+    });
+    if (window.Requerimento.abrirParte) {
+      window.Requerimento.abrirParte(primeiro);
+    }
+    var recolhido = primeiro.closest("details:not([open])");
+    if (recolhido) {
+      recolhido.open = true;
+    }
+    primeiro.focus();
+    return true;
+  }
+  window.Requerimento = { limpar: limpar, marcar: marcar };
+
+  // --- O atendimento: o texto só para quem marca que precisa (246, D-005) -----------------------
+
+  var precisa = document.getElementById("precisa-de-atendimento");
+  var texto = document.getElementById("necessidade_especifica");
+  if (precisa && texto) {
+    var linhaDoTexto = document.querySelector("[data-texto-do-atendimento]");
+    var guardado = texto.value;
+    document.querySelector("[data-pergunta-do-atendimento]").hidden = false;
+    /* Com a caixa à vista, opcional é marcá-la: marcada, o texto é pedido. */
+    var opcional = linhaDoTexto.querySelector(".opcional");
+    if (opcional) {
+      opcional.hidden = true;
+    }
+    linhaDoTexto.hidden = !precisa.checked;
+    precisa.addEventListener("change", function () {
+      if (precisa.checked) {
+        texto.value = guardado;
+      } else {
+        /* Vazio, e não desabilitado: o campo precisa viajar para apagar o que estava gravado. */
+        guardado = texto.value;
+        texto.value = "";
+        limpar(texto.name);
+      }
+      linhaDoTexto.hidden = !precisa.checked;
+      if (precisa.checked) {
+        texto.focus();
+      }
+    });
+    /* Só o script sabe que a caixa está marcada: para o servidor, atendimento em branco é não precisar.
+       *Continuar* com ela marcada e nada escrito perderia o pedido em silêncio. */
+    window.Requerimento.podeSeguir = function (botao) {
+      if (!precisa.checked || texto.value.trim() || /^(voltar|guardar)$/.test(botao.name)) {
+        return true;
+      }
+      if (!texto.offsetParent) {
+        return true;
+      }
+      return !marcar(texto.name, "Conte do que você precisa, ou desmarque a opção acima.");
+    };
+  }
 })();

@@ -7,6 +7,7 @@ tem o destino afirmado pelo `Location` (FR-9131), e cada estado o caminho de vol
 Sem JavaScript: o cliente HTTP não roda script, e todo caminho de continuidade é link ou formulário.
 """
 
+import re
 from datetime import timedelta
 from unittest import mock
 
@@ -78,7 +79,7 @@ class TestNaInscricaoOsDestinos:
         assert resposta.status_code == 302
         assert resposta["Location"] == da_inscricao(na_inscricao) + "#requerimento"
         pagina = corpo(client, resposta["Location"])
-        assert "Requerimento de Matrícula guardado. Ele ainda não foi enviado." in pagina
+        assert "Requerimento de Matrícula salvo. Ele ainda não foi enviado." in pagina
         assert "Continuar o requerimento" in pagina
         assert exigencia.vigente_de(na_inscricao).status == nomes.RASCUNHO
 
@@ -117,7 +118,7 @@ class TestNaInscricaoOsDestinos:
         assert resposta.status_code == 302
         assert resposta["Location"] == endereco(na_inscricao)
         pagina = corpo(client, endereco(na_inscricao))
-        assert "é preciso aceitar a declaração" in pagina
+        assert "Marque a caixa para aceitar a declaração." in pagina
         assert campos_declarados["nome_da_mae"] in pagina, "o que foi gravado volta à tela"
 
     def test_a_recusa_que_impede_gravar_devolve_o_que_foi_digitado(
@@ -126,31 +127,40 @@ class TestNaInscricaoOsDestinos:
         """FR-9118 aplicada à revisão obsoleta: nada foi gravado, e o digitado não some."""
         resposta = client.post(
             endereco(na_inscricao),
-            {**campos_declarados, "guardar": "1", "revisao": "999", "bairro": "Digitado Agora"},
+            {
+                **campos_declarados,
+                "guardar": "1",
+                "parte": "contato",
+                "revisao": "999",
+                "bairro": "Digitado Agora",
+            },
         )
 
         assert resposta.status_code == 200
         pagina = resposta.content.decode()
-        assert "Alguém alterou este requerimento" in pagina
+        assert "O requerimento mudou em outra janela" in pagina
         assert 'value="Digitado Agora"' in pagina
 
 
 class TestNaInscricaoAPagina:
-    def test_o_formulario_tem_etapa_contexto_volta_e_rotulos_do_destino(self, client, na_inscricao):
-        """FR-9105, FR-9106, FR-9114, UX-1141."""
+    def test_o_formulario_tem_etapa_contexto_volta_e_um_contador_so(self, client, na_inscricao):
+        """FR-9105, FR-9106, FR-9114, UX-1141, e um contador numerado por página (246, UX-4172)."""
         pagina = corpo(client, endereco(na_inscricao))
 
         assert 'aria-label="Etapas da inscrição"' in pagina
         assert "Etapa 1 de 3" in pagina
         assert f'<a href="{da_inscricao(na_inscricao)}">← Voltar à sua inscrição</a>' in pagina
         assert "Este requerimento faz parte da sua inscrição" in pagina
-        assert "Guardar e voltar à inscrição" in pagina
-        assert "Guardar e continuar depois" not in pagina
+        assert "Salvar e sair" in pagina
         assert pagina.count('class="principal"') == 1, "uma ação principal só"
-        assert "gravam o que está nesta página" in pagina
+        assert "Suas respostas são salvas quando você continua." in pagina
+        assert 'aria-label="Etapas do Requerimento"' not in pagina
+        assert 'aria-label="Partes do Requerimento"' in pagina
+        assert len(re.findall(r"Etapa \d de \d", pagina)) == 1
 
-    def test_o_aceite_esta_no_padrao_das_declaracoes(self, client, na_inscricao):
+    def test_o_aceite_esta_no_padrao_das_declaracoes(self, client, na_inscricao, campos_declarados):
         """FR-9113: a caixa ao lado do rótulo, e não dentro de um campo de texto."""
+        client.post(endereco(na_inscricao), {**campos_declarados, "guardar": "1"})
         pagina = corpo(client, endereco(na_inscricao))
 
         trecho = pagina[pagina.index('<p class="papel">') :]
@@ -188,7 +198,7 @@ class TestNaInscricaoAPagina:
         enviada = corpo(client, da_inscricao(na_inscricao))
         assert f'href="{endereco(na_inscricao)}">Conferir o que você enviou</a>' in enviada
         pagina = corpo(client, endereco(na_inscricao))
-        assert f'<a href="{da_inscricao(na_inscricao)}">Voltar à sua inscrição</a>' in pagina
+        assert f'<a class="principal" href="{da_inscricao(na_inscricao)}">Voltar à sua' in pagina
         assert "Enviado não é alterado." in pagina
         assert "Falta enviar a inscrição" not in pagina
 
@@ -255,7 +265,8 @@ class TestNaConvocacao:
         pessoa = convocada.pessoa
         pagina = corpo(client, endereco(pessoa))
         assert f'<a href="{da_convocacao(pessoa)}">← Voltar à convocação</a>' in pagina
-        assert "Guardar e voltar à convocação" in pagina
+        assert "Salvar e sair" in pagina
+        assert "Etapa 1 de 4" in pagina, "fora da inscrição, o contador é o do Requerimento"
         assert 'aria-label="Etapas da inscrição"' not in pagina
 
         resposta = client.post(endereco(pessoa), {**campos_declarados, "guardar": "1"})
@@ -264,21 +275,28 @@ class TestNaConvocacao:
         convocacao = corpo(client, da_convocacao(pessoa))
         assert (
             '<p class="situacao aberto" role="status"><span aria-hidden="true">✓</span> '
-            "Requerimento de Matrícula guardado. Ele ainda não foi enviado.</p>"
+            "Requerimento de Matrícula salvo. Ele ainda não foi enviado.</p>"
         ) in convocacao
 
-    def test_enviar_mantem_a_conclusao_da_118(self, client, convocada, campos_declarados):
-        """FR-9111: fica no enviado, com Voltar à convocação."""
+    def test_enviar_volta_a_convocacao_que_diz_o_proximo_passo(
+        self, client, convocada, campos_declarados
+    ):
+        """246, FR-14814: o enviado mandava "ver na convocação"; agora a pessoa chega lá."""
         pessoa = convocada.pessoa
         resposta = client.post(
             endereco(pessoa),
             {**campos_declarados, **declaracao(pessoa), "enviar": "1", "aceite": "1"},
         )
 
-        assert resposta["Location"] == endereco(pessoa)
-        pagina = corpo(client, endereco(pessoa))
+        assert resposta["Location"] == da_convocacao(pessoa)
+        pagina = corpo(client, da_convocacao(pessoa))
         assert "Requerimento de Matrícula enviado." in pagina
-        assert f'<a href="{da_convocacao(pessoa)}">Voltar à convocação</a>' in pagina
+        assert "Preencher o Requerimento de Matrícula" not in pagina
+        enviado = corpo(client, endereco(pessoa))
+        assert (
+            f'<a class="principal" href="{da_convocacao(pessoa)}">Voltar à convocação</a>'
+            in enviado
+        )
 
 
 class TestAAtualizacaoNaTela:
@@ -308,7 +326,7 @@ class TestAAtualizacaoNaTela:
 
         assert 'id="aceite"' in pagina
         assert "Enviar atualização" in pagina
-        assert f'<a class="secundario" href="{endereco(pessoa)}">Cancelar</a>' in pagina
+        assert f'data-descarta href="{endereco(pessoa)}">Cancelar</a>' in pagina
         assert "Salvar a atualização" not in pagina
 
     def test_abrir_e_desistir_nao_desfaz_a_obrigacao(self, client, enviado):
@@ -328,22 +346,22 @@ class TestAAtualizacaoNaTela:
 
         assert resposta.status_code == 200
         pagina = resposta.content.decode()
-        assert "é preciso aceitar a declaração" in pagina
+        assert "Marque a caixa para aceitar a declaração." in pagina
         assert 'value="Bairro Corrigido"' in pagina
         assert "Enviar atualização" in pagina
 
     def test_enviar_a_atualizacao_e_a_obrigacao_continua_cumprida(
         self, client, enviado, campos_declarados
     ):
-        """FR-9117, FR-9120: o destino é o enviado, e a convocação continua dizendo enviado."""
+        """FR-9117, FR-9120, e a volta é à convocação (246, FR-14814), que diz enviado."""
         pessoa = enviado.pessoa
         resposta = self.atualizar(client, pessoa, campos_declarados, bairro="Bairro Corrigido")
 
-        assert resposta["Location"] == endereco(pessoa)
-        pagina = corpo(client, endereco(pessoa))
-        assert "Atualização do Requerimento de Matrícula enviada." in pagina
-        assert "que este corrigiu" in pagina, "o anterior continua a um clique (UX-059 da 029)"
+        assert resposta["Location"] == da_convocacao(pessoa)
         convocacao = corpo(client, da_convocacao(pessoa))
+        assert "Atualização do Requerimento de Matrícula enviada." in convocacao
+        pagina = corpo(client, endereco(pessoa))
+        assert "que este corrigiu" in pagina, "o anterior continua a um clique (UX-059 da 029)"
         assert "Conferir o Requerimento de Matrícula enviado" in convocacao
         assert "Preencher o Requerimento de Matrícula" not in convocacao
 
@@ -358,4 +376,5 @@ class TestAAtualizacaoNaTela:
 
         assert "Atualização iniciada e não enviada" in pagina
         assert "Ver o requerimento que você enviou antes" in pagina
+        assert "Etapa 4 de 4" in pagina, "copiado do enviado, nada falta: abre na conferência"
         assert "Enviar requerimento" in pagina

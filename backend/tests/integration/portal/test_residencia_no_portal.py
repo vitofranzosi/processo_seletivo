@@ -40,8 +40,8 @@ def titular(client):
     return client
 
 
-def _tela(client, inscricao, rota="portal:inscricao"):
-    return client.get(reverse(rota, args=[inscricao.id])).content.decode()
+def _tela(client, inscricao, rota="portal:inscricao", **consulta):
+    return client.get(reverse(rota, args=[inscricao.id]), consulta).content.decode()
 
 
 def _enviar(client, inscricao, **campos):
@@ -252,10 +252,10 @@ class TestComORequerimentoNaInscricao:
         assert recusa.value.code != "residence_required", "falta o requerimento, e só ele"
 
     def test_o_endereco_do_requerimento_diz_a_segunda_finalidade(self, titular, edital):
-        corpo = _tela(titular, abrir(edital), "portal:requerimento")
+        corpo = _tela(titular, abrir(edital), "portal:requerimento", parte="contato")
 
         nota = "O município também ajuda o Ifes a conhecer de onde vêm os inscritos."
-        assert corpo.index("<legend>Endereço</legend>") < corpo.index(nota)
+        assert corpo.index("Contato e endereço</h2>") < corpo.index(nota)
         assert corpo.index(nota) < corpo.index('id="municipio"')
 
 
@@ -267,7 +267,8 @@ def test_sem_a_escolha_o_requerimento_nao_ganha_finalidade(
     edital = publicar_com_requerimento(
         api_client, manager_headers, process_payload, "AT_ENROLLMENT"
     )
-    corpo = _tela(titular, abrir(edital), "portal:requerimento")
+    corpo = _tela(titular, abrir(edital), "portal:requerimento", parte="contato")
 
+    assert 'id="municipio"' in corpo
     assert "de onde vêm os inscritos" not in corpo
     assert Inscricao.objects.get().residencia_especie == ""

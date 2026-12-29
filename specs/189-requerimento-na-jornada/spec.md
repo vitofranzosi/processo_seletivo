@@ -200,7 +200,7 @@ Requerimento pela tela e pelo comando.
   levar à *Sua inscrição*, e ali a pessoa MUST ler, junto do cartão do Requerimento e da ação
   *Revisar inscrição*, que o Requerimento foi enviado, que a inscrição ainda não foi, e que o próximo
   passo é revisá-la e enviá-la.
-- **FR-9103**: *Guardar* MUST gravar e levar ao destino de volta (FR-9101), dizendo que o Requerimento
+- **FR-9103** *(revista pela `246` em 2026-12-29: o botão é *Salvar e sair*, e a mensagem diz "salvo")*: *Guardar* MUST gravar e levar ao destino de volta (FR-9101), dizendo que o Requerimento
   foi guardado e ainda não foi enviado. O rótulo MUST nomear o destino: *Guardar e voltar à
   inscrição* ou *Guardar e voltar à convocação*.
 - **FR-9104**: A recusa de envio que acontece **depois** de o preenchimento ter sido gravado MUST
@@ -227,14 +227,14 @@ Requerimento pela tela e pelo comando.
   resumo da revisão, com caminho para conferi-lo.
 - **FR-9110**: Com a inscrição enviada, a tela da inscrição enviada MUST oferecer o caminho para
   conferir o Requerimento enviado *na inscrição*, haja ou não convocação.
-- **FR-9111**: *Na convocação*, o envio MUST manter a conclusão da `118` (a página do enviado, a frase
+- **FR-9111** *(revista pela `246` em 2026-12-29: o envio leva à página da convocação, com a confirmação)*: *Na convocação*, o envio MUST manter a conclusão da `118` (a página do enviado, a frase
   que manda olhar os documentos e *Voltar à convocação*); o formulário MUST ganhar o caminho de volta
   à convocação, e *Guardar* MUST levar à convocação.
 - **FR-9112**: Confirmação de ato bem-sucedido no percurso do Requerimento MUST usar o tratamento
   visual de sucesso do portal, e não o de pendência; pendência e recusa mantêm os seus.
 - **FR-9113**: A caixa do aceite MUST ter a largura do controle e ficar ao lado do rótulo, no mesmo
   padrão das declarações da revisão, a 375, 768 e 1280 px.
-- **FR-9114**: A página MUST dizer, junto das ações, que só *Guardar* e *Enviar* gravam. Sair pelo
+- **FR-9114** *(revista pela `246` em 2026-12-29: *Continuar* e *Voltar* também gravam, e sair com resposta por salvar pede confirmação)*: A página MUST dizer, junto das ações, que só *Guardar* e *Enviar* gravam. Sair pelo
   caminho de volta sem guardar MUST NOT pedir confirmação (decisão D-004 da pesquisa).
 
 ### 5.2 Atualização (História 2)
@@ -299,7 +299,7 @@ Requerimento pela tela e pelo comando.
 
 ### 5.5 Experiência
 
-- **UX-1141**: Cada tela do percurso MUST ter uma ação principal só; no Requerimento, *Enviar
+- **UX-1141** *(revista pela `246` em 2026-12-29: nas partes do Requerimento, a ação principal é *Continuar*)*: Cada tela do percurso MUST ter uma ação principal só; no Requerimento, *Enviar
   requerimento* (ou *Enviar atualização*); na *Sua inscrição*, *Revisar inscrição*.
 - **UX-1142**: A 375 px, depois do envio do Requerimento *na inscrição*, a mensagem e *Revisar
   inscrição* MUST estar visíveis juntas na tela em que a pessoa cai, sem rolagem.
