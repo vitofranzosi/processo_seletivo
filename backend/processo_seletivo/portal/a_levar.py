@@ -28,6 +28,8 @@ class Documento:
     recebido: str = ""
     #: O que a comissão escreveu do que faltou (217, FR-12065, FR-12067): só a própria pessoa lê.
     motivo: str = ""
+    #: O item do requerimento assinado, que diz quem assina (242); `None` nos demais.
+    assinatura: object = None
 
 
 @dataclass(frozen=True)
@@ -85,6 +87,7 @@ def da_leitura(leitura, *, presencial):
             modelo=lido.modelo,
             recebido=_recebido(lido),
             motivo=lido.conferencia.motivo if lido.estado == nomes.ITEM_PENDENTE else "",
+            assinatura=lido if lido.e_a_assinatura else None,
         )
         if lido.estado == nomes.ITEM_PENDENTE:
             grupos["pendentes"].append(documento)

@@ -515,7 +515,8 @@ def renda(dossie: Dossie) -> Celula:
     (`D-002`), com o aviso no relatório. O que segue é sobre essa medida.
 
     O sistema media a soma da família (`FR-412`); o destino define a coluna como valor **por
-    pessoa**. Os limites das duas listas são idênticos — e é essa coincidência que torna a conversão natural de se fazer e errada.
+    pessoa**. Os limites das duas listas são idênticos, e é essa
+    coincidência que torna a conversão natural de se fazer e errada.
 
     **Não há conversão possível sem o denominador**: dividir uma faixa por um número não produz uma
     faixa, e o tamanho do domicílio não é coletado — a `FR-382` o recusou por nome (`Q-6`).

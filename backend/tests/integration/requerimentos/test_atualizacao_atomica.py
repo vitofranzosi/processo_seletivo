@@ -192,9 +192,9 @@ class TestConcorrencia:
         anterior = exigencia.vigente_de(pessoa)
         original = preencher.faltando_para_enviar
 
-        def a_outra_aba_chegou_antes(requerimento):
+        def a_outra_aba_chegou_antes(requerimento, **kwargs):
             sucessor_em_rascunho_legado(anterior, enviado.convocacao, numero="99")
-            return original(requerimento)
+            return original(requerimento, **kwargs)
 
         with (
             mock.patch.object(preencher, "faltando_para_enviar", a_outra_aba_chegou_antes),

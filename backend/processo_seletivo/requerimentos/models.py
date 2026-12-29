@@ -29,7 +29,7 @@ from django.db.models import Q
 from processo_seletivo.convocacao.models import Convocacao
 from processo_seletivo.inscricoes.models import Inscricao
 from processo_seletivo.publicacoes.models_retificacao import VersaoConsolidada
-from processo_seletivo.requerimentos.domain import nomes
+from processo_seletivo.requerimentos.domain import menoridade, nomes
 
 
 def _escolhas(valores):
@@ -108,6 +108,22 @@ class RequerimentoDeMatricula(models.Model):
     # faz.
     nome_da_mae = models.CharField(max_length=255, blank=True, default="")
     nome_do_pai = models.CharField(max_length=255, blank=True, default="")
+
+    # --- Responsável legal (242) --------------------------------------------------------------
+    # **Vazios no maior, sempre**: o comando os limpa no envio (FR-14451). É dado de terceiro, e só
+    # existe enquanto o ato precisa dele.
+    responsavel_nome = models.CharField(max_length=255, blank=True, default="")
+    # Só algarismos, como o título: uma forma na coluna, a pontuação na leitura.
+    responsavel_cpf = models.CharField(max_length=11, blank=True, default="")
+    responsavel_vinculo = models.CharField(
+        max_length=10, choices=_escolhas(menoridade.VINCULOS), blank=True, default=""
+    )
+    responsavel_telefone = models.CharField(max_length=30, blank=True, default="")
+    # **Declaração, e não fato** (FR-14471): troca o que se pede, e não dispensa ninguém.
+    emancipado = models.BooleanField(default=False)
+    # A idade do dia do envio, gravada nele (FR-14450). Nulo no rascunho e no que se enviou antes da
+    # `242`, que não perguntava.
+    menor_no_envio = models.BooleanField(null=True, blank=True)
 
     # --- Documento de identidade ------------------------------------------------------------
     rg = models.CharField(max_length=30, blank=True, default="")
@@ -223,6 +239,24 @@ class RequerimentoDeMatricula(models.Model):
             ),
             models.CheckConstraint(
                 condition=Q(status__in=list(nomes.ESTADOS)), name="ck_requerimento_status"
+            ),
+            # O menor enviado tem responsável, ou se declarou emancipado; o maior não tem nem um nem
+            # outro (242, FR-14451). No banco, porque é o que sustenta a validade do ato.
+            models.CheckConstraint(
+                condition=Q(status=nomes.RASCUNHO)
+                | Q(menor_no_envio__isnull=True)
+                | (
+                    Q(menor_no_envio=False, emancipado=False, responsavel_nome="")
+                    & Q(responsavel_cpf="", responsavel_vinculo="", responsavel_telefone="")
+                )
+                | Q(menor_no_envio=True, emancipado=True, responsavel_nome="")
+                | (
+                    Q(menor_no_envio=True, emancipado=False)
+                    & ~Q(responsavel_nome="")
+                    & ~Q(responsavel_cpf="")
+                    & ~Q(responsavel_vinculo="")
+                ),
+                name="ck_requerimento_responsavel_do_menor",
             ),
         ]
         indexes = [models.Index(fields=["inscricao", "status"])]

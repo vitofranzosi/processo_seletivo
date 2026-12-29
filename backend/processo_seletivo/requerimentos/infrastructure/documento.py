@@ -11,6 +11,8 @@ mostrou — e por isso o instante da geração não entra em lugar nenhum dele.
 quem formaliza leem o mesmo campo com o mesmo nome.
 """
 
+from dataclasses import dataclass
+
 from processo_seletivo.publicacoes.infrastructure.pdf import (
     ANTES_DE_LINHA,
     CENTRO,
@@ -26,6 +28,22 @@ from processo_seletivo.publicacoes.infrastructure.pdf import (
 from processo_seletivo.requerimentos.domain import rotulos
 
 TITULO = "Requerimento de Matrícula"
+
+
+@dataclass(frozen=True)
+class Assinatura:
+    """O que se escreve junto do campo de assinatura do responsável legal (242, FR-14453)."""
+
+    declaracao: str
+    estudante: str
+    aceita_em: str
+    responsavel: str
+    cpf: str
+    vinculo: str
+    #: Distingue este envio do anterior: a assinatura vale para um só.
+    codigo: str
+
+
 NAO_INFORMADO = "não informado"
 # Apertados de propósito: com todos os campos numa linha, o documento cabe numa página só, e quem
 # formaliza não vira a folha para ler o envio.
@@ -33,6 +51,8 @@ ENTRE_GRUPOS = 7.0
 ENTRE_PARES = 0.0
 RECUO_DO_VALOR = 205.0
 SUBIR_PARA_A_LINHA = -11.5
+# Cabe a assinatura à mão e o selo da eletrônica.
+ESPACO_PARA_ASSINAR = 52.0
 
 
 def _par(composicao, rotulo, valor):
@@ -51,7 +71,43 @@ def _lista(itens):
     return itens[0] if len(itens) == 1 else f"{', '.join(itens[:-1])} e {itens[-1]}"
 
 
-def render_pdf(requerimento, *, protocolo, identificacao, envio, fora=()) -> bytes:
+def _campo_de_assinatura(composicao, assinatura):
+    """A declaração, quem já a aceitou e a linha do responsável, num bloco que não se parte.
+
+    **O estudante não assina de novo** (D-003): o aceite dele, na conta dele, está dito com dia e
+    hora. A linha é de quem o representa ou assiste.
+    """
+    with composicao.bloco():
+        composicao.escrever(
+            "Assinatura do responsável legal",
+            tamanho=CORPO_SECAO,
+            fonte=NEGRITO,
+            antes=ENTRE_GRUPOS,
+            junto=True,
+        )
+        composicao.escrever(assinatura.declaracao, tamanho=CORPO_TEXTO, antes=ANTES_DE_LINHA)
+        composicao.escrever(
+            f"{assinatura.estudante} aceitou esta declaração em {assinatura.aceita_em}.",
+            tamanho=CORPO_NOTA,
+            antes=ANTES_DE_LINHA + 3,
+        )
+        composicao.espaco(ESPACO_PARA_ASSINAR)
+        composicao.regua()
+        composicao.escrever(assinatura.responsavel, tamanho=CORPO_TEXTO, antes=ANTES_DE_LINHA + 3)
+        composicao.escrever(
+            f"{assinatura.vinculo} · CPF {assinatura.cpf}",
+            tamanho=CORPO_NOTA,
+            antes=ANTES_DE_LINHA,
+        )
+        composicao.escrever(
+            f"Vale para o envio {assinatura.codigo}. Se o Requerimento for atualizado, é preciso "
+            "assinar de novo.",
+            tamanho=CORPO_NOTA,
+            antes=ANTES_DE_LINHA + 3,
+        )
+
+
+def render_pdf(requerimento, *, protocolo, identificacao, envio, fora=(), assinatura=None) -> bytes:
     """O PDF do requerimento enviado.
 
     `protocolo` vai no rodapé. `identificacao` e `envio` são listas de pares já legíveis: o Edital,
@@ -74,6 +130,8 @@ def render_pdf(requerimento, *, protocolo, identificacao, envio, fora=()) -> byt
         if pares:
             _grupo(composicao, titulo, pares)
     _grupo(composicao, "Envio", envio)
+    if assinatura is not None:
+        _campo_de_assinatura(composicao, assinatura)
     composicao.espaco(ENTRE_GRUPOS)
     composicao.regua()
     composicao.escrever(

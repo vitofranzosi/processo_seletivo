@@ -436,7 +436,16 @@ def escolha_de(convocacao, *, instante):
     itens = ItemDaListaDaConvocacao.objects.filter(chamada_id=raiz_id).only(
         "situacao", "gravada_em"
     )
-    from processo_seletivo.convocacao.application.documentos import recebe_arquivo
+    from processo_seletivo.convocacao.application.documentos import (
+        leitura_da_chamada,
+        recebe_arquivo,
+    )
+    from processo_seletivo.editais.domain.documentos import exige_a_assinatura
+
+    if exige_a_assinatura(convocacao.versao.content):
+        # A lista gravada traz o requerimento assinado de todos; a mensagem fala só do que esta
+        # pessoa deve (242, FR-14460).
+        itens = [lido.item for lido in leitura_da_chamada(convocacao).itens]
 
     return escolha_da_mensagem(
         # O que não se envia pelo portal não é pedido de envio (217, FR-12057).

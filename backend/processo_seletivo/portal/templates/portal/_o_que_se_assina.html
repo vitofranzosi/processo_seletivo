@@ -1,0 +1,22 @@
+{% comment %}
+O requerimento assinado, no cartão dele (242, FR-14461, FR-14462, FR-14464): quem assina, o que baixar e,
+se for o caso, por que se pede de novo. Recebe `lido` e `presencial`. O prazo é o da convocação, que a
+página já mostra no alto.
+{% endcomment %}
+{% if lido.pede_o_requerimento_antes %}
+<p class="instrucao">Primeiro, <a href="{% url 'portal:requerimento' inscricao.id %}">envie o Requerimento de Matrícula</a>. Depois você baixa o documento, e seu responsável legal assina.</p>
+{% elif lido.a_assinar %}
+{% if lido.assinatura_superada %}<p class="instrucao"><strong>Você atualizou o Requerimento depois da última assinatura.</strong> É preciso assinar de novo.</p>{% endif %}
+{% if presencial %}
+<p class="instrucao">{{ lido.requerimento.responsavel_nome }} precisa assinar o Requerimento. Pode assinar no local, ou você leva o documento já assinado.</p>
+{% else %}
+<ol class="passos-da-assinatura">
+  <li>Baixe o Requerimento.</li>
+  <li>Peça a assinatura de {{ lido.requerimento.responsavel_nome }}.</li>
+  <li>Envie o PDF assinado aqui, com todas as páginas.</li>
+</ol>
+{% endif %}
+<p class="instrucao"><a class="documento secundaria" href="{% url 'portal:requerimento-para-assinar' inscricao.id %}">Baixar o Requerimento para assinar</a></p>
+{% elif lido.e_a_prova %}
+<p class="instrucao">Você declarou que é uma pessoa emancipada. A prova entra no lugar da assinatura do responsável.{% if lido.assinatura_superada %} Você atualizou o Requerimento, e por isso ela é pedida de novo.{% endif %}</p>
+{% endif %}

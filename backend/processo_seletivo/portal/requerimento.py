@@ -96,6 +96,15 @@ def _campo(nome, **extras):
 
 GRUPO_DO_ENDERECO = "Endereço"
 
+# **Fora de `GRUPOS`, porque não é de todos** (242): a tela o desenha num bloco próprio, que só
+# existe para quem tem menos de 18 anos.
+CAMPOS_DO_RESPONSAVEL = (
+    _campo("responsavel_nome", largura="largo"),
+    _campo("responsavel_cpf", largura="curto"),
+    _campo("responsavel_vinculo", tipo=ESCOLHA, opcoes=tuple(rotulos.VINCULO.items())),
+    _campo("responsavel_telefone", tipo=TELEFONE, largura="curto"),
+)
+
 GRUPOS = (
     Grupo(
         "Sobre você",

@@ -26,7 +26,9 @@ preenchido a quem lesse o dossiê.
 
 from datetime import date
 
-from processo_seletivo.requerimentos.domain import endereco, nomes, paises
+from processo_seletivo.inscricoes.domain.pessoais import cpf_valido
+from processo_seletivo.inscricoes.domain.pessoais import digitos as so_digitos
+from processo_seletivo.requerimentos.domain import endereco, menoridade, nomes, paises
 from processo_seletivo.shared.api.problems import DomainError
 
 # Campo → vocabulário fechado. **A UF entra porque é lista**, ainda que a tela a ofereça como
@@ -40,6 +42,7 @@ LISTAS = {
     "pais_da_nacionalidade": (tuple(paises.PAISES), "o país da nacionalidade"),
     "cor_raca": (nomes.CORES, "a cor ou raça"),
     "estado_civil": (nomes.ESTADOS_CIVIS, "o estado civil"),
+    "responsavel_vinculo": (menoridade.VINCULOS, "o vínculo do responsável"),
     "renda_por_pessoa_faixa": (nomes.FAIXAS_DE_RENDA, "a faixa de renda"),
     "uf": (nomes.UFS, "a UF"),
     "uf_natal": (nomes.UFS, "a UF de nascimento"),
@@ -167,6 +170,26 @@ def _conferir_digitos(campo, valor, limite, completa, rotulo):
     return digitos.rjust(limite, "0")
 
 
+#: A caixa marcada chega como `"1"`, e a desmarcada não chega: a tela manda `"0"` por ela.
+BOOLEANOS = ("emancipado",)
+
+
+def _conferir_cpf(campo, valor):
+    """O CPF do responsável, só com algarismos e com os verificadores certos (242, FR-14451).
+
+    É ele que quem confere compara com a assinatura; um dígito trocado faria a assinatura certa
+    parecer de outra pessoa.
+    """
+    if valor and not cpf_valido(valor):
+        raise DomainError(
+            "field_constraint_violated",
+            "Confira o CPF do responsável legal: o número informado não é válido.",
+            422,
+            campo=campo,
+        )
+    return so_digitos(valor)
+
+
 def sanear(modelo, dados: dict, campos) -> dict:
     """Os valores prontos para gravar, ou a primeira recusa legível.
 
@@ -181,7 +204,13 @@ def sanear(modelo, dados: dict, campos) -> dict:
         if campo in DATAS:
             saneados[campo] = _conferir_data(campo, dados[campo], DATAS[campo])
             continue
+        if campo in BOOLEANOS:
+            saneados[campo] = dados[campo] in (True, "1", "on")
+            continue
         valor = _texto(dados[campo])
+        if campo == "responsavel_cpf":
+            saneados[campo] = _conferir_cpf(campo, valor)
+            continue
         if campo in DIGITOS:
             limite, completa, rotulo = DIGITOS[campo]
             saneados[campo] = _conferir_digitos(campo, valor, limite, completa, rotulo)

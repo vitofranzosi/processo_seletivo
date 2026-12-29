@@ -112,7 +112,7 @@ Nina tem 17 anos e é casada. Declara que é emancipada, não informa responsáv
 - **EC-7 O prazo venceu com a assinatura pendente.** A pessoa respondeu, e o lote do não atendimento não a alcança (`211`). Não há aceite condicional: a comissão corrige a convocação, com prazo novo, ou indefere com o fundamento.
 - **EC-8 O Edital diz "nada a fazer" na convocação.** Não pode exigir a assinatura: a publicação recusa a contradição, como já faz com qualquer documento (`FR-12013`).
 - **EC-9 O menor concorre a uma pós-graduação.** Quem colou grau está emancipado pelo Código Civil. Declara, e o diploma é a prova.
-- **EC-10 Emancipação declarada num Edital que não exige a assinatura.** Não há documento a pedir. Quem confere lê que ela foi declarada e que o Edital não pediu a prova.
+- **EC-10 Emancipação declarada num Edital que não exige a assinatura.** Não há documento a pedir. O dossiê diz que ela foi declarada, e que a declaração não é prova.
 - **EC-11 O menor não tem pai nem mãe que o represente.** Tutor e guardião estão entre os vínculos. A prova da tutela é documento do Edital, e não do GPS.
 - **EC-12 Maior de idade representado por outra causa.** Fora desta feature: o GPS não pergunta sobre capacidade civil.
 
@@ -142,13 +142,13 @@ Nina tem 17 anos e é casada. Declara que é emancipada, não informa responsáv
 - **FR-14450**: O GPS MUST calcular a menoridade pela data de nascimento, no dia do envio, em horário de Brasília. MUST NOT perguntar se a pessoa é menor. Entre a data do Requerimento e a do cadastro, MUST valer a que indicar menoridade.
 - **FR-14451**: Do menor, em qualquer Edital, MUST ser obrigatórios o nome, o CPF, o vínculo e o telefone do responsável legal. O vínculo MUST ser escolhido entre mãe, pai, tutor ou tutora, e guardião ou guardiã. Do maior, nada disso MUST ser gravado.
 - **FR-14452**: Um responsável basta. O GPS MUST NOT pedir os dois pais.
-- **FR-14453**: O PDF do Requerimento do menor MUST trazer os dados do responsável, a declaração aceita, o dia do aceite e o campo de assinatura do responsável. MUST ser o mesmo documento da `221`, com esses acréscimos, e MUST NOT haver autorização à parte. O do maior MUST continuar sem campo de assinatura.
-- **FR-14454**: O estudante MUST poder baixá-lo depois do envio. O PDF MUST dizer a que envio corresponde, para que se perceba a assinatura de uma versão superada.
+- **FR-14453**: O PDF do Requerimento do menor MUST trazer os dados do responsável. Onde o Edital exige a assinatura, o que se baixa para assinar MUST trazer também a declaração aceita, o dia do aceite e o campo de assinatura. MUST ser o mesmo documento da `221`, com esses acréscimos, e MUST NOT haver autorização à parte. O do maior MUST continuar sem campo de assinatura.
+- **FR-14454**: Onde o Edital exige, o estudante convocado e quem confere MUST poder baixá-lo depois do envio. O PDF MUST dizer a que envio corresponde, para que se perceba a assinatura de uma versão superada.
 
 ### E. A exigência da assinatura
 
 - **FR-14456**: A assinatura MUST ser exigida só pelo Edital cuja versão publicada, a que a convocação citou, traz o Documento Exigido com a finalidade *requerimento assinado pelo responsável legal*. MUST NOT ser deduzida da forma de atender, do nome do documento nem do texto.
-- **FR-14457**: Essa finalidade MUST vir do modelo de edital e acompanhar o documento em toda gravação, cópia e publicação. A elaboração MUST NOT perguntar por ela. Retirar o documento MUST ser o que dispensa a assinatura.
+- **FR-14457**: Essa finalidade MUST vir do modelo de edital e acompanhar o documento em toda gravação, cópia e publicação. A elaboração MUST mostrá-la, MUST NOT perguntar por ela e MUST NOT perdê-la ao gravar. Retirar o documento MUST ser o que dispensa a assinatura.
 - **FR-14458**: O documento MUST ser obrigatório, pedido na convocação e com a condição publicada, e o Edital MUST pedir o Requerimento de Matrícula. Fora disso, a publicação MUST ser recusada, dizendo o que falta.
 - **FR-14459**: Nenhum Edital publicado MUST passar a exigir a assinatura por causa desta feature.
 
@@ -167,7 +167,7 @@ Nina tem 17 anos e é casada. Declara que é emancipada, não informa responsáv
 - **FR-14470**: Quem tem 16 ou 17 anos MUST poder declarar que é emancipado. O responsável deixa de ser pedido. Abaixo de 16 anos, a declaração MUST ser recusada.
 - **FR-14471**: Quando o Edital exige a assinatura, a prova da emancipação MUST ocupar o lugar dela, com as mesmas regras da FR-14461 à FR-14465. A declaração, sozinha, MUST NOT liberar o aceite.
 - **FR-14472**: A tela MUST dizer que provas servem: escritura pública ou sentença, certidão de casamento, posse em emprego público efetivo, diploma de curso superior, ou emprego e negócio que deem economia própria. Quem decide se serve é quem confere.
-- **FR-14473**: Quando o Edital não exige a assinatura, quem confere MUST ler que a emancipação foi declarada e que a prova não foi pedida.
+- **FR-14473**: O dossiê e o PDF MUST dizer que a emancipação foi declarada e que a declaração não é prova.
 
 ### H. Saber antes
 
@@ -208,7 +208,7 @@ Aos 16 e 17 anos o menor é assistido: manifesta a própria vontade, e o respons
 ### D-004 — Exigir a assinatura e entregá-la são duas perguntas
 
 O Edital 76/2026 é digital e dispensa a assinatura; Cariacica é on-line e a exige. **Exigir** é do Edital, e se diz com um Documento Exigido, que já tem condição publicada, conferência, pendência e bloqueio. **Entregar** é da forma de atender. O GPS reconhece o documento pela finalidade estruturada, que
-nenhuma tela pergunta e que o modelo traz. Assim a dispensa é a ausência, o publicado não muda, e a comissão não responde nada. Rejeitados: uma pergunta nova no Edital; e deduzir da forma de atender, que era a proposta anterior desta spec.
+vem do modelo e que a elaboração mostra sem perguntar. Assim a dispensa é a ausência, o publicado não muda, e a comissão não responde nada. Rejeitados: uma pergunta nova no Edital; e deduzir da forma de atender, que era a proposta anterior desta spec.
 
 ### D-005 — O bloqueio fica no aceite
 

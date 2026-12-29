@@ -19,7 +19,8 @@ de cada canal, e mora com ele — em `portal/requerimento.py` para quem preenche
 mantém essa recusa real.
 """
 
-from processo_seletivo.requerimentos.domain import nomes, paises
+from processo_seletivo.inscricoes.domain.pessoais import formatar_cpf
+from processo_seletivo.requerimentos.domain import menoridade, nomes, paises
 
 # --- Rótulos de campo ---------------------------------------------------------------------------
 ROTULOS = {
@@ -33,6 +34,12 @@ ROTULOS = {
     "estado_civil": "Estado civil",
     "nome_da_mae": "Nome da mãe",
     "nome_do_pai": "Nome do pai",
+    # O responsável de quem tem menos de 18 anos (242, FR-14451).
+    "emancipado": "Emancipação",
+    "responsavel_nome": "Nome do responsável legal",
+    "responsavel_cpf": "CPF do responsável legal",
+    "responsavel_vinculo": "Vínculo com o estudante",
+    "responsavel_telefone": "Telefone do responsável legal",
     "rg": "Número do documento de identidade",
     "rg_orgao_emissor": "Órgão emissor",
     "rg_expedido_em": "Data de expedição",
@@ -105,7 +112,18 @@ RENDA = {
     nomes.RENDA_NAO_DECLARADA: "Não declarada",
 }
 
+VINCULO = {
+    menoridade.MAE: "Mãe",
+    menoridade.PAI: "Pai",
+    menoridade.TUTOR: "Tutor ou tutora",
+    menoridade.GUARDIAO: "Guardião ou guardiã",
+}
+
+#: **"Declarada", e nunca "emancipado"**: a declaração não prova nada (FR-14471).
+EMANCIPACAO_DECLARADA = "Declarada pelo estudante; a declaração não é prova"
+
 VALORES = {
+    "responsavel_vinculo": VINCULO,
     "sexo": SEXO,
     "nacionalidade": NACIONALIDADE,
     "pais_da_nacionalidade": paises.PAISES,
@@ -135,6 +153,16 @@ GRUPOS = (
             "sexo",
             "cor_raca",
             "estado_civil",
+        ),
+    ),
+    (
+        "Responsável legal",
+        (
+            "emancipado",
+            "responsavel_nome",
+            "responsavel_cpf",
+            "responsavel_vinculo",
+            "responsavel_telefone",
         ),
     ),
     ("Filiação", ("nome_da_mae", "nome_do_pai")),
@@ -180,6 +208,11 @@ def cabe(campo: str, requerimento) -> bool:
         return requerimento.nacionalidade not in (nomes.BRASILEIRA_DO_EXTERIOR, nomes.ESTRANGEIRA)
     if campo == "pais_da_nacionalidade":
         return requerimento.nacionalidade == nomes.ESTRANGEIRA
+    if campo == "emancipado":
+        return bool(requerimento.emancipado)
+    if campo.startswith("responsavel_"):
+        # Do maior nada se grava, e o grupo inteiro não aparece (FR-14451).
+        return any(getattr(requerimento, nome) for nome, _ in menoridade.DO_RESPONSAVEL)
     return True
 
 
@@ -198,7 +231,8 @@ def grupos_de(requerimento):
             for campo in campos
             if cabe(campo, requerimento)
         )
-        lidos.append((titulo, cabiveis))
+        if cabiveis:
+            lidos.append((titulo, cabiveis))
     return tuple(lidos)
 
 
@@ -211,6 +245,10 @@ def legivel(campo: str, valor) -> str:
     """
     if valor in (None, ""):
         return ""
+    if campo == "emancipado":
+        return EMANCIPACAO_DECLARADA
+    if campo == "responsavel_cpf":
+        return formatar_cpf(valor)
     if campo in VALORES:
         return VALORES[campo].get(valor, valor)
     # **Data em dd/mm/aaaa, e não em ISO.** O formato ISO é o que o controle `<input type="date">`

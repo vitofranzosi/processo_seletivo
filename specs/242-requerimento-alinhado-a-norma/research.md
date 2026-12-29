@@ -50,7 +50,7 @@ Digital e presencial não respondem à pergunta: Cariacica é on-line e exige a 
 
 ## O que o GPS já tem
 
-- O Documento Exigido leva no conteúdo publicado uma finalidade estruturada (`182`), que a gravação preserva e nenhuma tela pergunta.
+- O Documento Exigido leva no conteúdo publicado uma finalidade estruturada (`182`), com três valores de identificação escolhidos na elaboração. O novo não entra nessa escolha.
 - Os seis modelos do GPS têm o Requerimento de Matrícula **desligado**. Os três de ingresso dizem "nada a fazer" na convocação, um atende pessoalmente, e nos outros dois a comissão diz em cada uma.
 
 ## Não lido

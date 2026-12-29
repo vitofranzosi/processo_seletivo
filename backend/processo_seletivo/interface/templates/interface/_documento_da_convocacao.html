@@ -17,7 +17,7 @@ Lê `lido` (a leitura do item) e o contexto de `_contexto_do_cartao` na vista.
   {% if confirmacao %}{% include "interface/_confirmacao_da_conferencia.html" %}{% endif %}
   {% if lido.condicao %}<p class="condicao-publicada">Condição publicada: {{ lido.condicao }}.</p>{% endif %}
   {% if lido.sem_condicao_publicada and not desfecho %}<p class="nota">Este "não se aplica" foi registrado num documento que o Edital exige de todos, e não atende ao aceite. Registre outra conferência: conforme ou pendente.</p>{% endif %}
-  {% if lido.instrucao %}<p class="nota">{{ lido.instrucao }}</p>{% endif %}
+  {% if lido.e_a_assinatura %}{% include "interface/_responsavel_a_conferir.html" with convocacao_da_assinatura=raiz.id %}{% elif lido.instrucao %}<p class="nota">{{ lido.instrucao }}</p>{% endif %}
   {% if lido.exigencia_mudou %}<p class="nota">A exigência deste documento mudou desde a apresentação de origem.</p>{% endif %}
 
   {% comment %}

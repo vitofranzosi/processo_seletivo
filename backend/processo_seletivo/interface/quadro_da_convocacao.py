@@ -49,6 +49,7 @@ NAO_SE_APLICA = "nao_se_aplica"
 NAO_EXIGIDO = "nao_exigido"
 SEM_REGISTRO = "sem_registro"
 FORA_DO_PORTAL = "fora_do_portal"
+A_REGISTRAR = "a_registrar"
 
 
 @dataclass(frozen=True)
@@ -78,6 +79,8 @@ SINAIS = {
         Sinal(NAO_EXIGIDO, "—", "Não exigido", "o Edital não o pede a esta pessoa"),
         Sinal(SEM_REGISTRO, "—", "Lista incompleta", "por falha do registro da convocação"),
         Sinal(FORA_DO_PORTAL, "↗", "Fora do portal", "o Edital manda entregar em outro lugar"),
+        # A única entrega de fora que o sistema espera (242, FR-14482).
+        Sinal(A_REGISTRAR, "✎", "Falta registrar", "o aceite espera pela assinatura"),
     )
 }
 
@@ -98,7 +101,7 @@ def sinal_do_item(lido, *, recebe=True):
         return SINAIS[NAO_EXIGIDO]
     if lido.estado == nomes.ITEM_A_APRESENTAR:
         if not recebe:
-            return SINAIS[FORA_DO_PORTAL]
+            return SINAIS[A_REGISTRAR if lido.e_a_assinatura else FORA_DO_PORTAL]
         if not lido.obrigatorio:
             return SINAIS[FACULTATIVO]
         return SINAIS[A_VERIFICAR if lido.condicional else NAO_ENVIADO]
@@ -628,7 +631,8 @@ def entrega(linha):
         lido
         for lido in _itens(linha).values()
         if lido.obrigatorio
-        and sinal_do_item(lido, recebe=recebe).codigo not in (A_VERIFICAR, FORA_DO_PORTAL)
+        and sinal_do_item(lido, recebe=recebe).codigo
+        not in (A_VERIFICAR, FORA_DO_PORTAL, A_REGISTRAR)
     ]
     faltam = [lido.nome for lido in lidos if nao_chegou(lido, recebe=recebe)]
     pendentes = [
@@ -646,7 +650,7 @@ def entrega(linha):
         "documentos": len(lidos),
         # O que falta vir por outro lugar, que nenhuma conta daqui alcança (217).
         "fora_do_portal": any(
-            sinal_do_item(lido, recebe=recebe).codigo == FORA_DO_PORTAL
+            sinal_do_item(lido, recebe=recebe).codigo in (FORA_DO_PORTAL, A_REGISTRAR)
             for lido in _itens(linha).values()
         ),
         "enviados": devidos - len(faltam),

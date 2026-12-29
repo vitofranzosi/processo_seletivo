@@ -1,0 +1,19 @@
+{% comment %}
+O que se compara com a assinatura, ou com a prova da emancipação (242, FR-14465, FR-14473). O GPS não
+valida assinatura nenhuma e não diz que é válida: mostra o que a pessoa declarou, e quem confere decide.
+Recebe `lido`.
+{% endcomment %}
+{% if lido.e_a_assinatura %}
+{% if lido.requerimento is None %}<p class="nota">Pedido porque a pessoa tem menos de 18 anos. Ela ainda não enviou o Requerimento de Matrícula, e é ele que o responsável assina.</p>
+{% elif lido.a_assinar %}
+<dl class="responsavel-declarado">
+  <div><dt>Responsável declarado</dt><dd>{{ lido.requerimento.responsavel_nome }} ({{ lido.vinculo_do_responsavel }})</dd></div>
+  <div><dt>CPF</dt><dd>{{ lido.cpf_do_responsavel }}</dd></div>
+  <div><dt>Envio que vale</dt><dd>{{ lido.codigo_do_envio }}, de {{ lido.requerimento.enviado_em|date:"d/m/Y H:i" }}</dd></div>
+</dl>
+<p class="nota">Compare o nome, o CPF e o código do envio com o documento assinado. O sistema não valida a assinatura. <a href="{% url 'interface:requerimento-para-assinar' edital.id marco_id convocacao_da_assinatura %}" target="_blank" rel="noopener">Abrir o Requerimento sem assinatura</a></p>
+{% else %}
+<p class="nota">A pessoa tem menos de 18 anos e declarou que é emancipada. A declaração não basta: confira a prova. Serve {{ lido.provas }}.</p>
+{% endif %}
+{% if lido.assinatura_superada %}<p class="nota"><strong>O que havia aqui é de antes da última atualização do Requerimento, e não conta mais.</strong></p>{% endif %}
+{% endif %}

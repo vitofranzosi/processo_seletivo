@@ -153,6 +153,15 @@ def passo_da_chamada(
     espera = _espera_do_candidato(documentos, resposta)
     if espera is not None:
         return espera
+    if documentos is not None and not documentos.recebe_arquivo and documentos.falta_a_assinatura:
+        # O que se entrega fora do portal ninguém cobra (217), menos isto (242, FR-14482): é o
+        # registro que falta, e ele é da comissão.
+        return Passo(
+            AGUARDANDO_RESPOSTA,
+            f"Registrar a entrega de «{documentos.assinatura.nome}», quando ela acontecer. O "
+            "aceite espera por esse registro.",
+            "espera",
+        )
     if vencimento:
         frase = f"Aguardando a resposta do candidato, até {_quando(vencimento)}."
     else:

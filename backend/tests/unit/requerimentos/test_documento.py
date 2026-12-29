@@ -99,3 +99,35 @@ def test_o_tamanho_previsto_cobre_o_real():
 
     longo = {campo: "Rua Barão de Mauá, próximo à praça " * 3 for campo in ("logradouro", "bairro")}
     assert len(render_pdf(requerimento(**longo), **argumentos())) < TAMANHO_PREVISTO
+
+
+def test_o_do_menor_traz_o_responsavel_e_o_campo_de_assinatura():
+    """242, FR-14453, FR-14454: quem assina, o aceite do estudante e a que envio corresponde."""
+    from processo_seletivo.requerimentos.infrastructure.documento import Assinatura
+
+    menor = requerimento(
+        responsavel_nome="Helena Prado Nunes",
+        responsavel_cpf="39053344705",
+        responsavel_vinculo="MAE",
+        responsavel_telefone="(27) 98888-0000",
+    )
+    assinatura = Assinatura(
+        declaracao="Declaro que é verdade.",
+        estudante="Bernardo Lima",
+        aceita_em="24/12/2026, às 07h39",
+        responsavel="Helena Prado Nunes",
+        cpf="390.533.447-05",
+        vinculo="Mãe",
+        codigo="2CDCE440",
+    )
+    lido = " ".join(texto_de(render_pdf(menor, **argumentos(), assinatura=assinatura)).split())
+    for esperado in (
+        "CPF do responsável legal 390.533.447-05",
+        "Assinatura do responsável legal Declaro que é verdade.",
+        "Bernardo Lima aceitou esta declaração em 24/12/2026, às 07h39.",
+        "Mãe · CPF 390.533.447-05",
+        "Vale para o envio 2CDCE440.",
+    ):
+        assert esperado in lido, esperado
+    # O do maior, e o que vai ao setor, não têm o campo (FR-14453).
+    assert "Assinatura do responsável" not in texto()

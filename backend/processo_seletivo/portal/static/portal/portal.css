@@ -519,7 +519,10 @@ details.fundamento-do-ato p{margin:.25rem 0 0;font-size:.9375rem;color:var(--tex
    `hidden`. */
 .onde-mora{margin:1rem 0 0}
 .onde-mora .ajuda{margin:0 0 .75rem}
-.onde-mora .campo[hidden],.grade-de-campos .campo[hidden],.campo .dica[hidden]{display:none}
+.onde-mora .campo[hidden],.grade-de-campos .campo[hidden],.campo .dica[hidden],.grade-de-campos[hidden]{display:none}
+/* Os três passos da assinatura do responsável (242), com o número à vista. */
+.passos-da-assinatura{margin:.5rem 0;padding-left:1.5rem;list-style:decimal}
+.passos-da-assinatura li{margin:.25rem 0}
 .onde-mora select:disabled{color:var(--texto-fraco);background:var(--cinza-fundo);opacity:1;cursor:not-allowed}
 /* O campo de razão do recurso é o único texto longo que o candidato escreve no portal, e herda a
    moldura dos demais controles: nada aqui é especial por ser recurso. */

@@ -142,6 +142,15 @@
   numa linha de dois, e quem preenche o resto dela é a marcação de obrigatório, que não tem largura
   própria a defender.
   {% endcomment %}
+  {% comment %}
+  **O requerimento assinado pelo responsável veio do modelo, e não se escolhe aqui** (242, FR-14457): a
+  finalidade viaja escondida, para que gravar a etapa não a apague, e a linha diz o que ela faz. Dispensar
+  a assinatura é remover o documento.
+  {% endcomment %}
+  {% if documento.identityEvidenceKind == "GUARDIAN_SIGNED_REQUEST" %}
+  <input type="hidden" name="documento-{{ indice }}-identityEvidenceKind" value="GUARDIAN_SIGNED_REQUEST">
+  <p class="nota">Este documento é o Requerimento de Matrícula assinado pelo responsável legal. O sistema o pede só a quem tem menos de 18 anos, e o aceite espera por ele. Para dispensar a assinatura, remova o documento.</p>
+  {% else %}
   <div class="campos">
     <p class="campo">
       <label for="documento-{{ indice }}-identityEvidenceKind">Uso na conferência de identidade</label>
@@ -156,6 +165,7 @@
       <span class="oculto" id="ajuda-finalidade-identidade-{{ indice }}">Permite reaproveitar este arquivo quando houver CPF coincidente, sem pedir o mesmo documento outra vez.</span>
     </p>
   </div>
+  {% endif %}
   <div class="campos">
     <p class="campo">
       <label for="documento-{{ indice }}-attachmentId">Modelo que o Edital fornece</label>
