@@ -1,0 +1,16 @@
+"""Troca de e-mail, e-mail novo digitado errado, conta dupla e reconciliação, duas unidades, só outra unidade."""
+from hom import *
+correio("normal")
+regras(c550=["osvaldo.leite@exemplo.test","cefor-c26r1p03@treinamento.exemplo.test","nadia.nova@exemplo.tset"], c452=["dirce.campos@exemplo.test"])
+def t(rot,r,n=160): print(f"  {rot}: {r.status} {r.path} | {r.texto()[:n]}")
+n=Candidato("nadia.quintela@exemplo.test"); r=n.entrar(); print(r.path)
+print("acrescenta endereço que o correio recusa"); t("",n.post("/selecoes/conta/emails",{"email":"nadia.nova@exemplo.tset"}))
+print("acrescenta o certo"); n.post("/selecoes/conta/emails",{"email":"nadia.nova@exemplo.test"}); t("",n.digitar(codigo("nadia.nova@exemplo.test")))
+c=sql("select id from identidade_candidateemail where email_canonico='nadia.nova@exemplo.test'")[0][0]; t("principal",n.post(f"/selecoes/conta/emails/{c}/principal"))
+print("só na Serra: Otávio"); o=Candidato("otavio.serrano@exemplo.test"); o.entrar(); i,req,b=inscrever(o,"SIM02","serra",nome="Otávio Serrano Dias",semente=141421356); enviar(o,b); anexar(o,b,req[0]); enviar(o,b)
+print("nas duas: Beatriz"); d=Candidato("beatriz.duas@exemplo.test"); d.entrar()
+i,req,b=inscrever(d,"SIM02","cefor",nome="Beatriz Duas Unidades",semente=173205080); anexar(d,b,req[0]); enviar(d,b)
+i,req,b=inscrever(d,"SIM02","serra"); enviar(d,b); anexar(d,b,req[0]); enviar(d,b)
+r=d.post(b+"/cancelar",{"motivo":""}); t("cancelar na Serra: pede código",r)
+print("conta dupla: Tadeu entra com outro e-mail"); x=Candidato("tadeu.outro@exemplo.test"); t("",x.entrar())
+r=x.post("/selecoes/meus-dados",{"nome":"Tadeu Gusmão Neves","cpf":cpf(271828182),"data_nascimento":"1994-05-17"}); t("mesmo CPF",r,400)
