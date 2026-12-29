@@ -266,6 +266,7 @@ def _atos_da_conducao(edital):
         RenunciaAVaga,
         RenunciaSemEfeito,
         RevisaoDoNaoAtendimento,
+        TextoDepoisDaVaga,
     )
     from processo_seletivo.divulgacao.models import InicioDaValidade, ProrrogacaoDaValidade
     from processo_seletivo.formalizacao.models import DesignacaoParaFormalizacao
@@ -350,6 +351,8 @@ def _atos_da_conducao(edital):
             RevisaoDoNaoAtendimento.objects.filter(desfecho__convocacao__edital=edital).values_list(
                 "id", flat=True
             ),
+            # O que a comissão escreveu para depois da vaga confirmada (241). Na mesma união.
+            TextoDepoisDaVaga.objects.filter(edital=edital).values_list("id", flat=True),
         ),
     ]
 

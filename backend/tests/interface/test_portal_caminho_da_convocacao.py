@@ -222,7 +222,7 @@ class TestMinhasInscricoes:
 
         assert "Convocação aberta" not in item
         # O rótulo da FR-1172 da `063`, e não a espécie crua (156, FR-6405).
-        assert "Convocação: Vaga aceita" in item
+        assert "Convocação: Vaga confirmada" in item
         assert acao_principal(item) == (
             reverse("portal:acompanhamento", args=[pessoa.id]),
             "Acompanhar",
@@ -430,7 +430,7 @@ class TestAcompanhamento:
 
         pagina = self.abrir(client, pessoa)
 
-        assert "Vaga aceita" in self.topo(pagina), "o desfecho em linguagem simples (FR-1172)"
+        assert "Vaga confirmada" in self.topo(pagina), "o desfecho em linguagem simples (FR-1172)"
         assert reverse("portal:convocacao", args=[pessoa.id]) in self.secao(pagina)
 
     def test_a_sucessora_ocupa_o_lugar_da_sucedida(self, client, certame, gestor):

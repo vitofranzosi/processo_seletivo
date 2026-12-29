@@ -382,6 +382,7 @@ todas as listas, e recém-enviada —, cada uma com o seu topo.
 - **FR-1171**: O resultado individual do corte (`014`) NÃO DEVE aparecer na tela — nem na
   situação, nem no porquê, nem nos cartões —, porque o corte não é ato divulgado ao candidato (L-2).
 - **FR-1172** *(revista pela `156` em 2026-11-11, que vigora com a implementação dela — a redação anterior está ao fim desta alínea)*:
+  *(Revista pela `241` em 2026-12-29: o rótulo do aceite passa a ser *"Vaga confirmada"*, onde a tabela diz *"Vaga aceita"*.)*
   Quando a situação vier de desfecho da convocação vigente, o rótulo DEVE ser o desta
   tabela, e o porquê DEVE vir em duas camadas: primeiro a frase simples da espécie, da FR-6406 da
   `156`, com a data do registro; depois, recolhido sob *"Fundamento do registro"*, o fundamento

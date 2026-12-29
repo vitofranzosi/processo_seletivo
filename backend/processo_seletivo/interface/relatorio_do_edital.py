@@ -131,7 +131,7 @@ FRASE_COMPLEMENTAR = (
 FRASE_DO_EDITAL = f"detalhe omitido: menos de {MINIMO_PARA_DETALHAR} inscrições neste Edital"
 
 #: O rótulo de cada desfecho é o que o candidato já lê no portal (FR-2545), **com uma troca**: o
-#: candidato lê "Vaga aceita", e quem dirige leria vaga preenchida. Para a gestão, o aceite é da
+#: candidato lê "Vaga confirmada", e quem dirige leria vaga preenchida. Para a gestão, o aceite é da
 #: convocação (decisão do usuário de 24/10/2026, ajuste C).
 ROTULOS_DOS_DESFECHOS = {**DESFECHOS, nomes_da_convocacao.ACEITE: "Convocação aceita"}
 

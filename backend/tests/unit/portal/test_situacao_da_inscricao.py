@@ -144,22 +144,23 @@ EM_CURSO = convocacao_nomes.CONVOCADO_PRAZO_EM_CURSO
 
 
 class TestCadaDegrau:
-    def test_desfecho_aceite_e_vaga_aceita(self):
+    def test_desfecho_aceite_e_vaga_confirmada(self):
         resultado = calcular(
             convocacao=convocacao(),
             desfecho=desfecho(convocacao_nomes.ACEITE),
             estado=convocacao_nomes.DESFECHADO,
         )
-        assert resultado.rotulo == "Vaga aceita"
+        assert resultado.rotulo == "Vaga confirmada"
         # Duas camadas (156, FR-1172 revista): a frase simples no texto, e o fundamento gravado,
         # com a data do registro, só no recolhido.
-        assert "A comissão registrou o resultado da sua convocação em 23/09/2026." in textos(
-            resultado
-        )
+        assert "A comissão confirmou a sua vaga em 23/09/2026." in textos(resultado)
         assert "Registro da comissão." not in textos(resultado)
         assert resultado.porque[0].fundamento == "Registrado em 23/09/2026: Registro da comissão."
         assert resultado.porque[0].rotulo_do_fundamento == "Fundamento do registro"
-        assert resultado.o_que_fazer.principal == situacao.NADA_POR_ENQUANTO
+        # Diz e leva (241, FR-14306): "Nada por enquanto." calava o que vem depois.
+        assert resultado.o_que_fazer.principal == "Você não precisa enviar mais nada por aqui."
+        assert resultado.o_que_fazer.link_rotulo == "Ver o que vem depois"
+        assert resultado.o_que_fazer.link.endswith("/convocacao")
         assert not resultado.provisoria
 
     @pytest.mark.parametrize("especie", convocacao_nomes.ESPECIES_DE_DESFECHO)
@@ -179,7 +180,7 @@ class TestCadaDegrau:
             desfecho=desfecho(especie, atestado=convocacao_nomes.ATESTADO_NAO_ENTREGA_PRESENCIAL),
         )
         primeira = resultado.porque[0]
-        assert primeira.texto.startswith(("A comissão registrou", "O prazo desta convocação"))
+        assert primeira.texto.startswith(("A comissão ", "O prazo desta convocação"))
         assert "23/09/2026" in primeira.texto
         assert primeira.fundamento.endswith("Registro da comissão.")
 
@@ -551,11 +552,18 @@ class TestAcaoComDocumento:
         acao = self.acao(
             projetada, desfecho_=desfecho(convocacao_nomes.ACEITE), requerimento="conferir"
         )
-        assert acao.principal == situacao.NADA_POR_ENQUANTO
-        assert acao.link_rotulo == situacao.VER_O_QUE_ENVIOU
+        # A vaga confirmada tem o seu próprio caminho (241, FR-14306), para a mesma página.
+        assert acao.principal == "Você não precisa enviar mais nada por aqui."
+        assert acao.link_rotulo == "Ver o que vem depois"
         assert acao.link.endswith("/convocacao")
         assert acao.secundaria == obrigacoes.REQUERIMENTO_ENVIADO
-        assert "Edital publicado" in acao.aceite, "o próximo passo vem do Edital (FR-6412)"
+        assert "ainda não é a matrícula" in acao.aceite
+
+    def test_linha_1_indeferida_leva_ao_que_foi_enviado(self):
+        projetada = self.projetar([self.lido(convocacao_nomes.ITEM_CONFORME)], obrigacoes.DECIDIDA)
+        acao = self.acao(projetada, desfecho_=desfecho(convocacao_nomes.INDEFERIMENTO))
+        assert acao.principal == situacao.NADA_POR_ENQUANTO
+        assert acao.link_rotulo == situacao.VER_O_QUE_ENVIOU
 
     def test_linha_2_processo_sem_prazo_vencido_nem_conferencia(self):
         projetada = self.projetar(

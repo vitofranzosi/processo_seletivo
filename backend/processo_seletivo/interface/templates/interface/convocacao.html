@@ -311,6 +311,14 @@ envio, ou do registro externo —, e a página de publicação diz isso antes do
   <p class="acoes"><a class="acao" href="{{ publicar_no_gps }}">Publicar no GPS</a></p>
 </section>
 {% endif %}
+{% if pode_emitir and not sem_inscrito %}{% if admite_texto_depois_da_vaga or texto_depois_da_vaga %}
+{% comment %} O próximo passo que o Edital não diz (241, FR-14315): escrito uma vez, para o Perfil inteiro. {% endcomment %}
+<section aria-labelledby="depois-da-vaga">
+  <h2 id="depois-da-vaga">Depois da vaga confirmada</h2>
+  <p>{% if texto_depois_da_vaga %}Quem tem a vaga confirmada lê o texto da comissão, publicado em {{ texto_depois_da_vaga.criado_em|date:"d/m/Y" }}.{% else %}Quem tem a vaga confirmada lê o que o Edital diz e a quem perguntar. Se o Edital não disser o próximo passo, escreva-o aqui.{% endif %}</p>
+  <p class="acoes"><a class="acao" href="{% url 'interface:depois-da-vaga' edital.id marco_id %}{% if lista_id %}?lista={{ lista_id }}{% endif %}">{% if not admite_texto_depois_da_vaga %}Ver o texto{% elif texto_depois_da_vaga %}Ver ou mudar o texto{% else %}Escrever o próximo passo{% endif %}</a></p>
+</section>
+{% endif %}{% endif %}
 {% if chamadas_publicadas.itens %}
 <section aria-labelledby="avisos-das-chamadas">
   <h2 id="avisos-das-chamadas">Avisar os convocados de uma chamada publicada</h2>

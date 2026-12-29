@@ -706,9 +706,10 @@ A mensagem da convocação e a da correção dizem *"Prazo para atender: até �
 
 #### B. O portal em cada desfecho
 
-- **FR-6405**: O rótulo de cada desfecho MUST continuar o da tabela da FR-1172 da `063`, e o título da
+- **FR-6405** *(revista pela `241` em 2026-12-29, no aceite e na regularização: FR-14300)*: O rótulo de cada desfecho MUST continuar o da tabela da FR-1172 da `063`, e o título da
   página o da FR-3858 da `121` (*"Resultado da sua convocação"*), como a `154` o deixou.
 - **FR-6406** *(revista em 2026-11-11, pelas decisões do usuário — a redação anterior está ao fim desta alínea)*:
+  *(Revista pela `241` em 2026-12-29: as linhas do aceite e da regularização dão lugar às frases da FR-14301 e da FR-14303.)*
   A frase simples de cada desfecho MUST ser a desta tabela, com ‹data› a data local do
   registro e ‹fim do prazo› o vencimento da convocação vigente:
 
@@ -779,6 +780,7 @@ A mensagem da convocação e a da correção dizem *"Prazo para atender: até �
   > *Por que mudou:* a 4ª decisão: orientar para o Edital publicado e o contato, sem inventar um próximo passo.
 
 - **FR-6411** *(revista em 2026-11-11, pelas decisões do usuário — a redação anterior está ao fim desta alínea)*:
+  *(Revista pela `241` em 2026-12-29: a página mostra o texto da seção, pela FR-14302, em vez de só apontá-la.)*
   A **seção aplicável** MUST ser a seção do catálogo que trata da etapa depois do resultado
   da convocação — a de chave `matricula` (*"Da Matrícula"*, ou *"Como será a matrícula?"* no catálogo
   da `069`, com as partes *Acesso ao curso* e *Homologação da matrícula* que esse catálogo lhe junta)
