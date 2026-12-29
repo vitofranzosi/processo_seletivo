@@ -15,6 +15,43 @@
 # ---- dezembro de 2026 ----------------------------------------------------------------------------
 
 [[nota]]
+id = "vaga-confirmada-com-proximos-passos"
+data = 2026-12-29
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "Quem conquista a vaga já vê os próximos passos"
+resumo = """
+A página da vaga confirmada agora dá os parabéns e mostra os próximos passos: as datas que vêm aí e o que o Edital diz,
+com o acesso ao curso em primeiro lugar. São menos dúvidas na sua caixa e menos vagas perdidas por prazo.
+"""
+exemplo = """
+A Ana abre a página e lê "Sua vaga está confirmada". Logo abaixo, vê que a senha chega um dia antes da aula e que tem
+cinco dias para entrar na sala virtual. Ela anota e não perde a vaga.
+"""
+documentacao = "vaga-confirmada"
+prs = [782]
+specs = ["241"]
+
+[[nota]]
+id = "texto-depois-da-vaga"
+data = 2026-12-29
+categoria = "novidade"
+relevancia = "relevante"
+titulo = "Escreva uma vez o que acontece depois da vaga confirmada"
+resumo = """
+O Edital não diz o próximo passo? Você escreve, e todos com a vaga confirmada leem na página deles, até quem já a
+tinha antes. Mudou alguma coisa? Atualize o texto quando quiser, sem responder um por um.
+"""
+exemplo = """
+No Edital 12/2026, você publica: "Até 10/01 você recebe por e-mail o termo de compromisso para assinar". Os oito
+bolsistas confirmados leem a mesma orientação, e ninguém precisa perguntar.
+"""
+onde = "Na tela da convocação, em “Depois da vaga confirmada”. Ninguém recebe e-mail quando o texto é publicado."
+documentacao = "texto-depois-da-vaga"
+prs = [781]
+specs = ["241"]
+
+[[nota]]
 id = "relatorio-sai-com-cpf-coincidente"
 data = 2026-12-29
 categoria = "correcao"

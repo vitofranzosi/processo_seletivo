@@ -358,7 +358,7 @@ ninguém sabe qual foi importado.
   nenhuma delas.
 - **FR-439**: A geração MUST produzir um **relatório de lacunas** junto do arquivo, nomeando cada
   coluna vazia, a razão e a quantidade de linhas afetadas.
-- **FR-452**: O relatório de lacunas MUST declarar, em **toda** geração, que
+- **FR-452** *(revista pela `242` em 2026-12-29: só quando houver alguém com a medida antiga)*: O relatório de lacunas MUST declarar, em **toda** geração, que
   `RENDA_PER_CAPITA_PNP` traz faixa da soma da família num campo que o destino define como por
   pessoa (`D-002`), e MUST NOT omitir o aviso quando não houver outras lacunas.
 - **FR-440**: Quando o valor declarado não tem correspondente no destino — o caso conhecido é a cor

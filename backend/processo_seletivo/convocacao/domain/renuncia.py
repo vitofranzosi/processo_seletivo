@@ -8,6 +8,8 @@ registrado um desfecho. Duas regras divergiriam na primeira mudança.
 append-only.
 """
 
+from processo_seletivo.shared.idade import e_menor as menor_em
+
 # --- A situação da renúncia ---------------------------------------------------------------------
 A_ESPERA = "A_ESPERA"
 REGISTRADA = "REGISTRADA"
@@ -29,8 +31,6 @@ ORIENTAM_AO_ATENDIMENTO = (DEPOIS_DA_PASSAGEM, MENOR_DE_IDADE)
 EM_ABERTO = "EM_ABERTO"
 COM_INCLUSAO = "COM_INCLUSAO"
 
-MAIORIDADE = 18
-
 
 def situacao(*, tornada_sem_efeito, registrada, processo_final):
     """Em qual das quatro situações a renúncia está, na precedência do `data-model.md`."""
@@ -47,10 +47,7 @@ def e_menor(nascimento, hoje):
     **Sem a data, não é menor**: as inscrições anteriores à `180` não a têm, e recusar todas
     trocaria um caso raro por uma recusa que a tela não saberia explicar.
     """
-    if nascimento is None:
-        return False
-    fez_aniversario = (hoje.month, hoje.day) >= (nascimento.month, nascimento.day)
-    return hoje.year - nascimento.year - (0 if fez_aniversario else 1) < MAIORIDADE
+    return menor_em(nascimento, hoje)
 
 
 def motivo_da_recusa(

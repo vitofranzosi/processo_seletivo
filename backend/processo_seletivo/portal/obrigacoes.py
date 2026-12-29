@@ -121,7 +121,7 @@ TITULO_ENCERRADA_PELO_PRAZO = "O prazo desta convocação terminou"
 TITULO_ENCERRADA_PELO_PROCESSO = "O envio pelo portal está encerrado"
 TITULO_DECIDIDA = "Resultado da sua convocação"
 # O resultado que inclui a pessoa diz o resultado já no título (241, FR-14300).
-TITULO_VAGA_CONFIRMADA = "Sua vaga foi confirmada"
+TITULO_VAGA_CONFIRMADA = "Sua vaga está confirmada"
 TITULOS = {
     ABERTA: TITULO_ABERTA,
     ENCERRADA_PELO_PRAZO: TITULO_ENCERRADA_PELO_PRAZO,

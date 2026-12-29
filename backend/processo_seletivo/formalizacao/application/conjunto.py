@@ -35,6 +35,7 @@ from dataclasses import dataclass, field
 from processo_seletivo.convocacao.application import documentos as documentos_da_convocacao
 from processo_seletivo.convocacao.application.selectors import a_que_vale, desfecho_de
 from processo_seletivo.convocacao.domain import nomes as nomes_da_convocacao
+from processo_seletivo.convocacao.domain.assinatura import DISPENSADO
 from processo_seletivo.convocacao.models import (
     ConferenciaDeDocumento,
     Convocacao,
@@ -167,6 +168,15 @@ def _instante_do_envio(fonte):
     return getattr(fonte, "apresentado_em", None) or getattr(fonte, "uploaded_at", None)
 
 
+def _os_da_lista(leitura):
+    """Os itens da chamada, com o requerimento assinado de quem é maior (242, FR-14466).
+
+    A leitura o deixa de fora porque ninguém o deve; aqui o setor lê *não se aplica*, como em todo
+    documento que a definição inclui e a pessoa não precisava apresentar.
+    """
+    return [] if leitura is None else [*leitura.itens, *leitura.dispensados]
+
+
 def _da_convocacao(lido, requisito, *, recebe_arquivo=True):
     """O documento de um item da lista, pela conferência vigente sobre a apresentação vigente."""
     base = {
@@ -176,7 +186,12 @@ def _da_convocacao(lido, requisito, *, recebe_arquivo=True):
         "momento": nomes.DA_CONVOCACAO,
         "ordem": requisito.ordem if requisito else int(lido.requisito.get("order") or 0),
     }
-    if lido.item.situacao == ItemDaListaDaConvocacao.Situacao.NAO_SE_APLICA:
+    if lido.e_a_prova:
+        base["nome"] = lido.nome
+    if (
+        lido.item.situacao == ItemDaListaDaConvocacao.Situacao.NAO_SE_APLICA
+        or lido.papel == DISPENSADO
+    ):
         return Documento(situacao=nomes.NAO_SE_APLICA, **base)
     apresentacao = lido.vigente
     conferencia = lido.conferencia
@@ -435,7 +450,7 @@ def aptos(
                     requisitos.get(str(lido.item.requisito_id)),
                     recebe_arquivo=leituras[raiz.id].recebe_arquivo,
                 )
-                for lido in getattr(leituras.get(raiz.id), "itens", [])
+                for lido in _os_da_lista(leituras.get(raiz.id))
                 if str(lido.item.requisito_id) in requisitos
             ]
             # O arquivo da inscrição que um item incluído aproveita sai uma vez, pelo item.

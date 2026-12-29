@@ -40,17 +40,32 @@ def test_as_tres_colunas_externas_aparecem_com_a_razao_e_nao_como_erro(cenario, 
         assert lacuna.quantidade == len(convocadas)
 
 
-def test_o_aviso_da_renda_vem_mesmo_sem_nenhuma_outra_lacuna(cenario, quem_exporta):
-    """`SC-153`: **em toda geração**, com as duas medidas nomeadas.
-
-    Se o aviso não estiver lá, o cenário falhou — mesmo com o arquivo perfeito. Ele é o que impede o
-    número de viajar sem etiqueta.
-    """
-    edital, _ = cenario
+def test_o_aviso_da_renda_so_vem_com_quem_declarou_a_soma(
+    db, gestor, api_client, manager_headers, process_payload, raiz_de_arquivos, quem_exporta
+):
+    """242, FR-14433: a pergunta de hoje é a da coluna, e só a medida antiga pede o aviso."""
+    edital, _ = montar_cenario_da_exportacao(
+        gestor,
+        api_client,
+        manager_headers,
+        process_payload,
+        prefixo="matriculas-242-soma",
+        declaracoes=[
+            {
+                "renda_por_pessoa_faixa": "",
+                "renda_familiar_faixa": requerimento_nomes.DE_UM_E_MEIO_A_DOIS_E_MEIO,
+            }
+        ],
+    )
     aviso = item(relatorio_de(quem_exporta, edital), "RENDA_PER_CAPITA_PNP")
     assert aviso.especie == nomes.DIVERGENCIA
     assert "soma" in aviso.razao
     assert "por pessoa" in aviso.razao
+
+
+def test_sem_a_medida_antiga_o_relatorio_nao_avisa_da_renda(cenario, quem_exporta):
+    edital, _ = cenario
+    assert "RENDA_PER_CAPITA_PNP" not in {i.coluna for i in relatorio_de(quem_exporta, edital)}
 
 
 def test_quem_declarou_cor_indigena_e_nomeado(

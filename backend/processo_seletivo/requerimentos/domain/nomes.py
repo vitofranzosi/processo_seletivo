@@ -54,7 +54,17 @@ CORES = (BRANCA, PRETA, PARDA, AMARELA, INDIGENA, COR_NAO_DECLARADA)
 # (`FR-453`). Respondida a `Q-7`, este é o ponto onde o país passa a ser perguntado.
 BRASIL = "BRASIL"
 OUTRO_PAIS = "OUTRO_PAIS"
-NACIONALIDADES = (BRASIL, OUTRO_PAIS)
+# **Três respostas desde a `242`** (FR-14420), que são as do Censo Escolar. As duas de antes não
+# distinguiam o estrangeiro da brasileira nascida em Lisboa, e as duas travavam no mesmo lugar: a UF
+# de nascimento era obrigatória, e a lista só tem as 27.
+BRASILEIRA_DO_EXTERIOR = "BRASILEIRA_DO_EXTERIOR"
+ESTRANGEIRA = "ESTRANGEIRA"
+NACIONALIDADES = (BRASIL, BRASILEIRA_DO_EXTERIOR, ESTRANGEIRA)
+# `OUTRO_PAIS` continua legível no que já foi enviado, e não se oferece mais: não diz o país, nem se
+# a pessoa é brasileira.
+NACIONALIDADES_GRAVADAS = (*NACIONALIDADES, OUTRO_PAIS)
+#: Quem é brasileiro, de um jeito ou do outro: a planilha emite `BR` para as duas.
+BRASILEIRAS = (BRASIL, BRASILEIRA_DO_EXTERIOR)
 
 # **As grafias que o texto livre produziu antes de a lista fechar**, comparadas sem acento e sem
 # caixa. Elas existem porque o campo foi texto livre de 16/09 a 18/09/2026, e o próprio formulário
@@ -89,6 +99,11 @@ VIUVO = "VIUVO"
 ESTADOS_CIVIS = (SOLTEIRO, CASADO, DIVORCIADO, VIUVO)
 
 # --- Faixa de renda familiar (`FR-412`) ---------------------------------------------------------
+# **As sete faixas servem às duas medidas, e cada medida tem o seu campo** (242, D-002). Desde a
+# `242` a pergunta é a renda **por pessoa** (`renda_por_pessoa_faixa`), que é a da Plataforma Nilo
+# Peçanha e a dos formulários de outros campi. O que segue descreve a medida anterior, que continua
+# legível em `renda_familiar_faixa`.
+#
 # **As sete faixas do formulário institucional, e elas medem a SOMA DA FAMÍLIA.** A coluna de
 # destino — `RENDA_PER_CAPITA_PNP` — significa o valor **por pessoa**, e a divergência é conhecida,
 # decidida em 16/09/2026 e registrada no contrato de saída (`R-7`). Não há conversão a fazer aqui:

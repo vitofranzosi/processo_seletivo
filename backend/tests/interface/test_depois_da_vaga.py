@@ -76,10 +76,9 @@ def test_quem_ja_tinha_a_vaga_confirmada_le_o_texto(carlos, aceito):
     pagina = no_portal(aceito)
     lido = texto(pagina)
     assert PASSO in lido and "Publicada em" in lido
-    assert lido.index(PASSO) < lido.index("O que o Edital diz em")
+    assert lido.index(PASSO) < lido.index("O que o Edital diz")
     assert '<details class="trecho-do-edital">' in pagina, "com a resposta dita, ele se recolhe"
-    assert atendimento.AINDA_COM_DUVIDA in lido and atendimento.SE_O_EDITAL_NAO_DISSER not in lido
-    assert "Esta confirmação ainda não é a matrícula" in lido
+    assert atendimento.SIGA_A_COMISSAO in lido and atendimento.LEIA_O_EDITAL not in lido
 
 
 def test_a_convocacao_da_gestao_diz_se_ha_texto_e_leva_a_ele(carlos, aceito):

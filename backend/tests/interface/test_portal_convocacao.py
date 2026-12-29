@@ -408,7 +408,7 @@ class TestAChamada:
         [
             ("G", "O prazo desta convocação terminou"),
             ("M", "O envio pelo portal está encerrado"),
-            ("I1", "Sua vaga foi confirmada"),
+            ("I1", "Parabéns, Candidata! Sua vaga está confirmada."),
         ],
     )
     def test_fechada_so_conta_o_que_houve(self, client, fx, letra, titulo):
@@ -593,13 +593,15 @@ def _frases_da_sc_1150(letra):
             "Até o prazo, ficou assim",
         ],
         "I1": [
-            # O que é, o que não é e o que vem depois, nesta ordem (241).
-            "Sua vaga foi confirmada",
+            # A notícia, o que já terminou, o que ler e, só no fim, a ressalva (241).
+            "Sua vaga está confirmada.",
             "A comissão confirmou a sua vaga em",
+            "Próximos passos",
             "Você não precisa enviar mais nada por aqui.",
-            "Esta confirmação ainda não é a matrícula, a bolsa nem o contrato",
+            "Veja no Edital se há outras providências.",
             "Fundamento do registro",
             "Conferido",
+            "A confirmação da vaga não substitui a matrícula",
         ],
         "corr": [
             "Você tem uma convocação!",

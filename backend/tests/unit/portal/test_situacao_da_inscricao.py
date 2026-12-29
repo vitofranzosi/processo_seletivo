@@ -159,7 +159,7 @@ class TestCadaDegrau:
         assert resultado.porque[0].rotulo_do_fundamento == "Fundamento do registro"
         # Diz e leva (241, FR-14306): "Nada por enquanto." calava o que vem depois.
         assert resultado.o_que_fazer.principal == "Você não precisa enviar mais nada por aqui."
-        assert resultado.o_que_fazer.link_rotulo == "Ver o que vem depois"
+        assert resultado.o_que_fazer.link_rotulo == "Ver os próximos passos"
         assert resultado.o_que_fazer.link.endswith("/convocacao")
         assert not resultado.provisoria
 
@@ -553,11 +553,11 @@ class TestAcaoComDocumento:
             projetada, desfecho_=desfecho(convocacao_nomes.ACEITE), requerimento="conferir"
         )
         # A vaga confirmada tem o seu próprio caminho (241, FR-14306), para a mesma página.
-        assert acao.principal == "Você não precisa enviar mais nada por aqui."
-        assert acao.link_rotulo == "Ver o que vem depois"
+        assert acao.principal == atendimento.NADA_MAIS_POR_AQUI
+        assert acao.link_rotulo == "Ver os próximos passos"
         assert acao.link.endswith("/convocacao")
         assert acao.secundaria == obrigacoes.REQUERIMENTO_ENVIADO
-        assert "ainda não é a matrícula" in acao.aceite
+        assert acao.aceite == ""
 
     def test_linha_1_indeferida_leva_ao_que_foi_enviado(self):
         projetada = self.projetar([self.lido(convocacao_nomes.ITEM_CONFORME)], obrigacoes.DECIDIDA)
@@ -732,19 +732,13 @@ class TestSemDocumento:
         assert obrigacoes.NUCLEO_DO_PRAZO not in acao.conclusao, "ninguém registra (D-015)"
         assert obrigacoes.REQUERIMENTO_NAO_ENVIADO_ENCERRADO in acao.conclusao
 
-    @pytest.mark.parametrize(
-        ("especie", "tem"),
-        [
-            (convocacao_nomes.ACEITE, True),
-            (convocacao_nomes.REGULARIZACAO, True),
-            (convocacao_nomes.INDEFERIMENTO, False),
-            (convocacao_nomes.NAO_ATENDIMENTO, False),
-        ],
-    )
-    def test_o_proximo_passo_so_nos_desfechos_que_incluem(self, especie, tem):
-        """Sem a seção de recursos no Edital, o indeferimento não fala de recurso (FR-6414)."""
+    @pytest.mark.parametrize("especie", convocacao_nomes.ESPECIES_DE_DESFECHO)
+    def test_os_proximos_passos_so_nos_desfechos_que_incluem(self, especie):
+        """241, FR-14306. Sem a seção de recursos, o indeferimento não fala de recurso (FR-6414)."""
         acao = calcular(convocacao=convocacao(), desfecho=desfecho(especie)).o_que_fazer
-        assert bool(acao.aceite) is tem
+        inclui = especie in convocacao_nomes.DESFECHOS_QUE_INCLUEM
+        assert (acao.link_rotulo == atendimento.VER_OS_PROXIMOS_PASSOS) is inclui
+        assert acao.aceite == ""
 
 
 class TestAConsequenciaSoComProvidencia:

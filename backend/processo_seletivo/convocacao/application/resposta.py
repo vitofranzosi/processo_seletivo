@@ -64,7 +64,9 @@ def respostas_das(convocacoes, *, raizes=None, leituras=None, ate=None):
         if chave not in pedidos:
             pedidos[chave] = _pedidos(conteudo, perfil, modalidade)
         documentos = leituras[raiz.id]
-        gravados = {str(lido.item.requisito_id) for lido in documentos.itens}
+        gravados = {
+            str(lido.item.requisito_id) for lido in (*documentos.itens, *documentos.dispensados)
+        }
         respostas[convocacao.id] = dominio.derivar(
             documentos,
             _requerimento(

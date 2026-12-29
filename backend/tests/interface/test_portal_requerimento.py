@@ -452,7 +452,7 @@ class TestOEnviadoELegivel:
 
         corpo = self.enviar(client, inscricao, campos_declarados)
 
-        for campo in ("sexo", "cor_raca", "estado_civil", "renda_familiar_faixa"):
+        for campo in ("sexo", "cor_raca", "estado_civil", "renda_por_pessoa_faixa"):
             codigo = campos_declarados[campo]
             assert rotulos.VALORES[campo][codigo] in corpo, f"{campo} não aparece por extenso"
             assert f">{codigo}<" not in corpo, f"{campo} vazou o código guardado para a tela"

@@ -229,6 +229,28 @@ def test_outro_pais_sai_vazio_e_nomeado():
     assert produzida.lacuna.valor_declarado == "Outro país"
 
 
+def test_a_brasileira_nascida_no_exterior_sai_como_br():
+    """242, FR-14423: a coluna é a nacionalidade, e a dela é brasileira."""
+    dossie = dossie_de_exemplo(
+        requerimento=requerimento_de_exemplo(
+            nacionalidade=requerimento_nomes.BRASILEIRA_DO_EXTERIOR, uf_natal=""
+        )
+    )
+    assert celula(dossie, "COD_NACIONALIDADE").texto == "BR"
+
+
+def test_o_estrangeiro_sai_nomeado_com_o_pais():
+    """242, FR-14423: vazia e nominal, e o relatório diz o país que falta preencher."""
+    dossie = dossie_de_exemplo(
+        requerimento=requerimento_de_exemplo(
+            nacionalidade=requerimento_nomes.ESTRANGEIRA, pais_da_nacionalidade="PT", uf_natal=""
+        )
+    )
+    produzida = celula(dossie, "COD_NACIONALIDADE")
+    assert produzida.texto == ""
+    assert produzida.lacuna.valor_declarado == "Portugal"
+
+
 def test_documento_de_identidade_sai_como_texto(dossie):
     assert celula(dossie, "RG").texto == "0123456"
     assert celula(dossie, "EMISSOR").texto == "SSP-ES"
@@ -284,13 +306,19 @@ def test_celular_sai_sem_pontuacao(dossie):
     assert celula(dossie, "CELULAR").texto == "27988887766"
 
 
-def test_renda_traz_a_faixa_da_familia_sem_conversao(dossie):
-    """`D-002`: a coluna recebe a faixa **da família**, e o relatório declara a divergência.
-
-    A pessoa do dossiê declarou *de 1,5 a 2,5* somados. A coluna recebe *1,5 a 2,5* — sem dividir
-    por ninguém, porque dividir uma faixa por um número não produz uma faixa.
-    """
+def test_renda_traz_a_faixa_por_pessoa(dossie):
+    """242, FR-14433: a pergunta passou a ser a da coluna."""
     assert celula(dossie, "RENDA_PER_CAPITA_PNP").texto == "1,5 a 2,5"
+
+
+def test_a_renda_declarada_como_soma_sai_sem_conversao():
+    """Dividir uma faixa por um número não produz uma faixa: quem a explica é o aviso."""
+    dossie = dossie_de_exemplo(
+        requerimento=requerimento_de_exemplo(
+            renda_por_pessoa_faixa="", renda_familiar_faixa=requerimento_nomes.ATE_MEIO
+        )
+    )
+    assert celula(dossie, "RENDA_PER_CAPITA_PNP").texto == "Até 0,5"
 
 
 def test_necessidades_especiais_e_texto_livre(dossie):

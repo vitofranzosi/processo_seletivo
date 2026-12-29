@@ -5,6 +5,8 @@ gravado, recolhido.
 {% endcomment %}
 <section class="bloco-da-convocacao sobre-esta-convocacao" id="sobre-esta-convocacao" aria-labelledby="bloco-sobre">
   <h2 id="bloco-sobre">Sobre esta convocação</h2>
+  {% comment %}Com a vaga confirmada, o alto da página diz a notícia, e o motivo da chamada desce para cá (241; FR-6442 da 156).{% endcomment %}
+  {% if como_atender.vaga_confirmada and frase_da_convocacao %}<p>{{ frase_da_convocacao }}</p>{% endif %}
   {% comment %}
   Em grade de pares, e não numa coluna de rótulos e valores: os seis dados curtos ficam lado a lado
   em tela larga, e a substituída, que é frase, toma a linha inteira. Tudo visível — é o ato que a
@@ -20,4 +22,5 @@ gravado, recolhido.
   </dl>
   {% comment %}O fundamento gravado, recolhido (156, FR-6400; FR-3740 da 118, revista): por que a pessoa foi chamada está no alto.{% endcomment %}
   {% include "portal/_fundamento_do_ato.html" with rotulo=rotulo_do_fundamento_da_convocacao texto=convocacao.fundamento %}
+  {% if ressalva_da_confirmacao %}<p class="ajuda">{{ ressalva_da_confirmacao }}</p>{% endif %}
 </section>

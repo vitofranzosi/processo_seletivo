@@ -45,8 +45,10 @@ from processo_seletivo.editais.domain.calendario import (
     vencido,
 )
 from processo_seletivo.editais.domain.documentos import (
+    ASSINATURA_DO_RESPONSAVEL,
     documentos_da_convocacao_do_perfil,
     perfis_que_o_documento_publicado_alcanca,
+    problemas_da_assinatura,
     problemas_da_condicao,
     problemas_do_momento,
     rotulo_da_modalidade,
@@ -273,7 +275,7 @@ DOCUMENTO_EXIGIDO_PUBLICADO = (
         "identityEvidenceKind",
         str,
         admite_nulo=True,
-        valores=("PHOTO_ID", "PHOTO_ID_WITH_CPF", "CPF_PROOF", None),
+        valores=("PHOTO_ID", "PHOTO_ID_WITH_CPF", "CPF_PROOF", ASSINATURA_DO_RESPONSAVEL, None),
     ),
 )
 
@@ -2746,6 +2748,7 @@ def validate_for_publication(
     findings.extend(_periodo_de_inscricoes_cancelado(snapshot, ato=ato, agora=agora))
     findings.extend(_coerencia_dos_documentos_exigidos(snapshot))
     findings.extend(_momento_dos_documentos_exigidos(snapshot))
+    findings.extend(_assinatura_do_responsavel(snapshot))
     findings.extend(_condicao_dos_documentos_exigidos(snapshot))
     findings.extend(_coerencia_dos_anexos(snapshot))
     findings.extend(_anexo_citado_sem_rotulo(snapshot, ato=ato))
@@ -4659,6 +4662,29 @@ def _condicao_dos_documentos_exigidos(snapshot: dict) -> list[ValidationFinding]
             f"/documentRequirements/{posicao.get(identidade, 0)}/{campo}",
         )
         for identidade, campo, mensagem in problemas_da_condicao(requisitos)
+    ]
+
+
+def _assinatura_do_responsavel(snapshot: dict) -> list[ValidationFinding]:
+    """O requerimento assinado que o GPS não teria como cobrar (242, FR-14458).
+
+    Só na conferência, e não no rascunho: a comissão liga o Requerimento e edita os documentos em
+    etapas diferentes, e recusar a gravação no meio travaria quem ainda vai fazer a outra.
+    """
+    requisitos = snapshot.get("documentRequirements")
+    if not isinstance(requisitos, list):
+        return []
+    posicao = {str(r.get("id")): i for i, r in enumerate(requisitos) if isinstance(r, dict)}
+    pede = bool((snapshot.get("matriculationRequest") or {}).get("moment"))
+    return [
+        _impeditivo(
+            "guardian_signature_incoherent",
+            mensagem,
+            f"/documentRequirements/{posicao.get(identidade, 0)}/{campo}",
+        )
+        for identidade, campo, mensagem in problemas_da_assinatura(
+            requisitos, pede_requerimento=pede
+        )
     ]
 
 

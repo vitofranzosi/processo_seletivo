@@ -8,9 +8,9 @@
 
 A página já mostrava trechos antes do resultado. *Descartado*: resumir o Edital, porque quem o interpreta não é o sistema.
 
-## D-003 — A pergunta à equipe antes do trecho
+## D-003 — O acesso ao curso primeiro, e a pergunta à equipe depois
 
-O trecho de aluno ocupa mais de uma tela de celular, e nem sempre responde.
+Nos três modelos de ingresso, quem não entra na sala virtual em 5 ou 6 dias tem a matrícula cancelada. No de sorteio com reserva, esse prazo ficava no meio de quase cinco mil caracteres. A seção já existe no Edital, e basta mostrá-la por si. Com um trecho curto aberto, a pergunta à equipe deixa de precisar vir antes. *Descartado*: extrair o prazo do texto, porque quem interpreta o Edital não é o sistema.
 
 ## D-004 — As datas do Cronograma
 
@@ -35,3 +35,7 @@ Uma tela com um campo por Perfil cresceria com o Edital. O caso comum é o mesmo
 ## D-009 — Sem conferência antes de gravar
 
 O ato se refaz a qualquer momento, e não muda prazo, vaga nem resultado. A tela diz quem lê e que ninguém é avisado.
+
+## D-010 — O painel da convocação volta na vaga confirmada
+
+A `231` pôs o parabéns em quem é chamado, e ele sumia quando a vaga se confirmava: a notícia maior tinha a página mais apagada. *Descartado*: "Sua participação foi concluída com sucesso", porque quem parasse de acompanhar perderia o prazo de acesso.

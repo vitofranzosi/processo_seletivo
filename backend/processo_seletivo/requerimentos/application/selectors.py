@@ -241,7 +241,7 @@ def para_o_dossie(inscricao):
                     for campo in campos
                 ],
             }
-            for titulo, campos in rotulos.GRUPOS
+            for titulo, campos in rotulos.grupos_de(requerimento)
         ],
         # **O endereço foi conferido contra a base, ou é o que a pessoa digitou?** Quem lê um
         # endereço para expedir documento precisa saber de qual dos dois se trata.

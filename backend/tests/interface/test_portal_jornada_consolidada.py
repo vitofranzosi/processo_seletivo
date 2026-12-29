@@ -127,7 +127,7 @@ def cartao(pagina, nome):
 
 
 # O Edital do cenário exige o Requerimento, e a seção da matrícula sai por ele (FR-6411 da `156`).
-PROXIMO_PASSO = "Esta confirmação ainda não é a matrícula, a bolsa nem o contrato"
+PROXIMO_PASSO = "Você não precisa enviar mais nada por aqui."
 
 
 def passos(pagina):
@@ -591,10 +591,12 @@ def test_i_depois_do_resultado_a_pagina_e_so_historico(fx, client, letra):
     # A vaga confirmada diz o resultado já no título (241, FR-14300).
     aceita = letra == "I1"
     assert titulo_da_pagina(pagina) == (
-        "Sua vaga foi confirmada" if aceita else "Resultado da sua convocação"
+        "Parabéns, Candidata! Sua vaga está confirmada."
+        if aceita
+        else "Resultado da sua convocação"
     )
     do_bloco, *seguintes = titulos(pagina)[:3]
-    assert do_bloco.startswith("Parabéns" if aceita else "Resultado registrado: Indeferido")
+    assert do_bloco.startswith("Próximos passos" if aceita else "Resultado registrado: Indeferido")
     assert seguintes == [
         "Onde você está",
         "O que você enviou nesta convocação",
@@ -611,7 +613,7 @@ def test_i_depois_do_resultado_a_pagina_e_so_historico(fx, client, letra):
     acompanhamento = main(abrir(client, cenario, "acompanhamento"))
     fazer = o_que_fazer(acompanhamento)
     assert links(fazer)[0][1] == (
-        "Ver o que vem depois" if aceita else "Ver o que você enviou nesta convocação"
+        "Ver os próximos passos" if aceita else "Ver o que você enviou nesta convocação"
     )
     if letra == "I1":
         assert "Vaga confirmada" in lido and PROXIMO_PASSO in lido

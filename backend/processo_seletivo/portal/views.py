@@ -12,6 +12,7 @@ inscrição, o acompanhamento, o recurso e a situação pública do Edital — c
 própria view.
 """
 
+import datetime
 import json
 import logging
 from contextlib import nullcontext
@@ -3552,11 +3553,19 @@ def convocacao(request, inscricao_id):
             "como_atender": como_atender,
             "proximas_datas": _proximas_datas(registro, versao, como_atender, agora=agora),
             "texto_da_comissao": _texto_da_comissao(registro, como_atender),
+            "ressalva_da_confirmacao": (
+                desfecho_em_frases.RESSALVA_DA_CONFIRMACAO
+                if como_atender is not None and como_atender.vaga_confirmada
+                else ""
+            ),
             # A lista do que se apresenta fora do portal, sem campo de envio (217, FR-12052).
             "a_levar": lida.a_levar if como_atender and como_atender.aberta else None,
             **volta,
             "titulo_do_painel": (
-                ""
+                # Na vaga confirmada o painel não depende da volta de um envio (241, FR-14301).
+                desfecho_em_frases.titulo_da_vaga_confirmada(registro.nome)
+                if como_atender is not None and como_atender.vaga_confirmada
+                else ""
                 if volta["confirmacao_do_envio"] or volta["recusas_do_envio"]
                 else _titulo_do_painel(
                     registro, chamada, como_atender, da_convocacao, documentos=documentos
@@ -3652,7 +3661,8 @@ def _texto_da_comissao(registro, como_atender):
     return {
         "texto": escrito.texto,
         "em": escrito.criado_em,
-        "contato": atendimento_da_convocacao.AINDA_COM_DUVIDA,
+        "guia": atendimento_da_convocacao.SIGA_A_COMISSAO,
+        "contato": atendimento_da_convocacao.FICOU_COM_DUVIDA,
     }
 
 
@@ -5240,8 +5250,116 @@ def _com_o_digitado(vigente, digitado):
         for grupo in formulario_do_requerimento.GRUPOS
         for campo in grupo.campos
     }
+    for campo in (*formulario_do_requerimento.CAMPOS_DO_RESPONSAVEL, None):
+        nome = campo.nome if campo is not None else "emancipado"
+        campos[nome] = getattr(vigente, nome, "") if vigente is not None else ""
     campos.update(digitado)
     return SimpleNamespace(**campos)
+
+
+def _responsavel_para_a_tela(registro, conteudo, exibido):
+    """O bloco do responsável legal: se aparece, com que valores e o que anuncia (242, FR-14451,
+    FR-14480).
+
+    A idade é a do comando (`menoridade.idade_considerada`): entre a data exibida e a do cadastro,
+    vale a que indica menoridade. A tela só antecipa; quem decide é o envio.
+    """
+    from processo_seletivo.convocacao.domain import assinatura
+    from processo_seletivo.convocacao.domain.forma_de_atender import forma_declarada
+    from processo_seletivo.editais.domain.documentos import exige_a_assinatura
+    from processo_seletivo.publicacoes.domain import vocabulario_da_regra
+    from processo_seletivo.requerimentos.domain import menoridade
+
+    hoje = timezone.localdate()
+    cadastro = preencher_requerimento.nascimento_do_cadastro(registro)
+    exibida = getattr(exibido, "data_de_nascimento", None) or None
+    if isinstance(exibida, str):
+        try:
+            exibida = datetime.date.fromisoformat(exibida)
+        except ValueError:
+            exibida = None
+    idade = menoridade.idade_considerada(hoje, exibida, cadastro)
+    menor, pode = menoridade.e_menor(idade), menoridade.pode_ser_emancipado(idade)
+    emancipado = pode and getattr(exibido, "emancipado", False) in (True, "1")
+    como = {
+        vocabulario_da_regra.ATENDE_PESSOALMENTE: (
+            "ele ou ela assina o documento no local, ou você o leva já assinado."
+        ),
+        vocabulario_da_regra.ATENDE_POR_OUTRO_CANAL: (
+            "você baixa o documento, ele ou ela assina, e você o entrega pelo canal indicado na "
+            "convocação."
+        ),
+    }.get(
+        forma_declarada(conteudo, registro.profile_id),
+        "você baixa o documento, ele ou ela assina, e você envia o PDF pela página da convocação, "
+        "no prazo dela.",
+    )
+    return {
+        "hoje": hoje.isoformat(),
+        "cadastro": cadastro.isoformat() if cadastro else "",
+        "menor": menor,
+        "pode_emancipar": pode,
+        "emancipado": emancipado,
+        # Escondido, o campo não viaja: o script tira e põe o mesmo atributo.
+        "fechado": not menor or emancipado,
+        "exige": exige_a_assinatura(conteudo),
+        "como": como,
+        "provas": assinatura.PROVAS,
+        "campos": [
+            {"campo": campo, "valor": _valor_do_campo(exibido, campo)}
+            for campo in formulario_do_requerimento.CAMPOS_DO_RESPONSAVEL
+        ],
+    }
+
+
+def _assinatura_que_falta(registro, chamada, desfecho):
+    """O item da assinatura ainda não atendido, com a convocação em aberto; senão `None` (242)."""
+    from processo_seletivo.convocacao.application import documentos as documentos_da_convocacao
+    from processo_seletivo.convocacao.domain import documentos as dominio_dos_documentos
+    from processo_seletivo.editais.domain.documentos import exige_a_assinatura
+
+    if chamada is None or desfecho is not None:
+        return None
+    raiz = documentos_da_convocacao.raiz_da_chamada(chamada)
+    if not exige_a_assinatura(raiz.versao.content):
+        return None
+    lido = documentos_da_convocacao.leitura_da_chamada(raiz).assinatura
+    if lido is None or lido.requerimento is None:
+        return None
+    return None if lido.vigente or lido.estado in dominio_dos_documentos.ATENDIDOS else lido
+
+
+@require_http_methods(["GET"])
+@resposta_privada
+def requerimento_para_assinar(request, inscricao_id):
+    """O PDF com o campo de assinatura do responsável legal (242, FR-14453, FR-14454).
+
+    **Só existe para quem deve a assinatura**: menor, com o Requerimento enviado e convocado por
+    Edital que a exige. Nos demais casos a rota é inexistente, e não um documento sem função.
+
+    Gerado a cada pedido, e nunca guardado: os mesmos bytes, sempre (FR-12323 da `221`).
+    """
+    from processo_seletivo.convocacao.application import documentos as documentos_da_convocacao
+    from processo_seletivo.requerimentos.application.documento_da_pessoa import para_assinar
+
+    registro, _, versao = _inscricao_do_titular(request, inscricao_id)
+    chamada, _ = _convocacao_do_requerimento(registro)
+    lido = (
+        documentos_da_convocacao.leitura_da_chamada(chamada).assinatura
+        if chamada is not None
+        else None
+    )
+    if lido is None or not lido.a_assinar:
+        raise Http404
+    perfil = _perfil_legivel(_perfil_do_conteudo(versao.content, registro.profile_id))
+    resposta = HttpResponse(
+        para_assinar(lido.requerimento, registro, registro.edital, perfil["nome"]),
+        content_type="application/pdf",
+    )
+    resposta["Content-Disposition"] = (
+        f'attachment; filename="requerimento-de-matricula-{registro.protocolo}.pdf"'
+    )
+    return resposta
 
 
 def _o_que_o_sistema_ja_sabe(registro, identidade, conteudo):
@@ -5366,6 +5484,7 @@ def _grupos_para_a_tela(requerimento, fechado, do_cep, notas_do_endereco=()):
                     # que é o caso em que ele mais precisa estar aberto (`FR-390`).
                     "fechado": campo.fecha_com_o_cep and fechado,
                     "do_cep": campo.nome in do_cep,
+                    "mostrar_se": campo.mostrar_se,
                 }
                 for campo in grupo.campos
             ],
@@ -5617,16 +5736,12 @@ def _aviso_do_envio(registro):
     """
     from processo_seletivo.convocacao.application import documentos as documentos_da_convocacao
     from processo_seletivo.convocacao.application.selectors import vigentes_por_inscricao
-    from processo_seletivo.convocacao.models import ItemDaListaDaConvocacao
 
     chamada = vigentes_por_inscricao([registro.id]).get(registro.id)
+    # Pela leitura, e não pela lista gravada: o requerimento assinado está na lista de todos, e só
+    # o menor o deve (242, FR-14460).
     pede_documento = (
-        chamada is not None
-        and ItemDaListaDaConvocacao.objects.filter(
-            chamada=documentos_da_convocacao.raiz_da_chamada(chamada)
-        )
-        .exclude(situacao=ItemDaListaDaConvocacao.Situacao.NAO_SE_APLICA)
-        .exists()
+        chamada is not None and documentos_da_convocacao.leitura_da_chamada(chamada).pedidos
     )
     if pede_documento:
         # Serve às duas formas: o documento que se envia e o que se leva (217).
@@ -5642,10 +5757,16 @@ def _declarado(request):
     A lista fechada é a do descritor, e não as chaves do `POST`: é o que impede um `POST` montado à
     mão de plantar coluna que a tela não expõe.
     """
+    nomes = [
+        campo.nome
+        for campo in (
+            *formulario_do_requerimento.CAMPOS,
+            *formulario_do_requerimento.CAMPOS_DO_RESPONSAVEL,
+        )
+    ]
+    # `get` devolve o último valor: a caixa marcada vence o `0` escondido que a acompanha (242).
     return {
-        campo.nome: request.POST.get(campo.nome, "")
-        for campo in formulario_do_requerimento.CAMPOS
-        if campo.nome in request.POST
+        nome: request.POST.get(nome, "") for nome in (*nomes, "emancipado") if nome in request.POST
     }
 
 
@@ -5783,8 +5904,10 @@ def _tela_do_requerimento(
     # uma chave `recusa` — a que um redirect deixou guardada —, e espalhá-la por último apagava em
     # silêncio a recusa que este `POST` acabou de produzir: a tela voltava sem dizer por quê.
     mensagens = _mensagens(request)
+    exibido, fechado, do_cep = _endereco_na_tela(vigente, digitado)
+    responsavel = _responsavel_para_a_tela(registro, conteudo, exibido)
     faltando = (
-        preencher_requerimento.faltando_para_enviar(vigente)
+        preencher_requerimento.faltando_para_enviar(vigente, menor=responsavel["menor"])
         if vigente is not None and not enviado
         else []
     )
@@ -5813,8 +5936,10 @@ def _tela_do_requerimento(
             "enviado": enviado,
             "ja_sabemos": _o_que_o_sistema_ja_sabe(registro, identidade, conteudo),
             "grupos": _grupos_para_a_tela(
-                *_endereco_na_tela(vigente, digitado), _notas_do_endereco(vigente, conteudo)
+                exibido, fechado, do_cep, _notas_do_endereco(vigente, conteudo)
             ),
+            "responsavel": responsavel,
+            "assinatura": _assinatura_que_falta(registro, chamada, desfecho) if enviado else None,
             # **O texto vem do conteúdo publicado, e nunca de literal de código** (`FR-392`).
             #
             # **E, no estado enviado, ele vem da versão *aceita*** — não da vigente. A redação
@@ -5962,7 +6087,7 @@ def _linhas_do_requerimento(requerimento):
                 for campo in campos
             ],
         }
-        for titulo, campos in rotulos_do_requerimento.GRUPOS
+        for titulo, campos in rotulos_do_requerimento.grupos_de(requerimento)
     ]
 
 

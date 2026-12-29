@@ -11,8 +11,6 @@ rascunho de atualização que a `189` ainda pode encontrar no legado não o esco
 import io
 from dataclasses import dataclass
 
-from django.utils import timezone
-
 from processo_seletivo.formalizacao.domain import nomes
 from processo_seletivo.requerimentos.domain import nomes as nomes_do_requerimento
 from processo_seletivo.requerimentos.models import RequerimentoDeMatricula
@@ -20,12 +18,6 @@ from processo_seletivo.requerimentos.models import RequerimentoDeMatricula
 #: O tamanho que se conta antes de gerar, para o limite da exportação (FR-12334). Folgado sobre o
 #: medido: depois da leitura vale o real.
 TAMANHO_PREVISTO = 96 * 1024
-
-
-def _instante(valor):
-    if valor is None:
-        return ""
-    return f"{timezone.localtime(valor):%d/%m/%Y, às %Hh%M}"
 
 
 @dataclass(frozen=True)
@@ -46,26 +38,14 @@ class Fonte:
         return self
 
     def open(self, modo="rb"):
-        from processo_seletivo.requerimentos.infrastructure.documento import render_pdf
+        from processo_seletivo.requerimentos.application.documento_da_pessoa import montar
 
         return io.BytesIO(
-            render_pdf(
+            montar(
                 self.requerimento,
-                protocolo=self.inscricao.protocolo,
-                identificacao=[
-                    ("Edital", f"{self.edital.number}/{self.edital.year}"),
-                    ("Perfil", self.perfil_nome),
-                    ("Nome", self.inscricao.nome),
-                    ("Inscrição", self.inscricao.protocolo),
-                    ("CPF", self.inscricao.cpf),
-                ],
-                envio=[
-                    ("Enviado em", _instante(self.requerimento.enviado_em)),
-                    (
-                        "Declaração de veracidade aceita em",
-                        _instante(self.requerimento.declaracao_aceita_em),
-                    ),
-                ],
+                self.inscricao,
+                self.edital,
+                self.perfil_nome,
                 fora=nomes.CAMPOS_FORA_DO_SETOR,
             )
         )
