@@ -16,13 +16,13 @@ import logging
 import uuid
 
 import pytest
-from django.apps import apps
 from django.db import connection
 from django.utils import timezone
 
 from processo_seletivo.identidade.models import CandidateIdentity
 from processo_seletivo.inscricoes.models import Inscricao
 from tests.fixtures.candidato import PERFIL_DOCENTE, PERFIL_TECNICO
+from tests.fixtures.nome_social import NaEpoca
 
 reconciliacao = importlib.import_module(
     "processo_seletivo.identidade.migrations.0002_reconciliacao"
@@ -109,7 +109,7 @@ def test_inscricao_enviada_sem_cpf_interrompe_a_implantacao(selecao, sem_a_restr
     registro = inscricao(selecao, subject="demo:um", cpf="", status="SUBMETIDA")
 
     with pytest.raises(RuntimeError) as recusa:
-        reconciliacao.reconciliar(apps, None)
+        reconciliacao.reconciliar(NaEpoca(), None)
 
     assert str(registro.id) in str(recusa.value)
     assert CandidateIdentity.objects.count() == 0, "nada é criado antes de a verificação passar"
@@ -120,13 +120,13 @@ def test_inscricao_enviada_com_cpf_invalido_tambem_interrompe(selecao, sem_a_res
     inscricao(selecao, subject="demo:um", cpf="11111111111", status="SUBMETIDA")
 
     with pytest.raises(RuntimeError):
-        reconciliacao.reconciliar(apps, None)
+        reconciliacao.reconciliar(NaEpoca(), None)
 
 
 def test_rascunho_sem_cpf_fica_intacto_e_nao_reconciliado(selecao, relato):
     registro = inscricao(selecao, subject="demo:um", cpf="")
 
-    reconciliacao.reconciliar(apps, None)
+    reconciliacao.reconciliar(NaEpoca(), None)
 
     registro.refresh_from_db()
     assert registro.identity_subject == "demo:um", "intacto"
@@ -139,7 +139,7 @@ def test_grupo_com_dois_identificadores_relata_sem_interromper(selecao, relato):
     uma = inscricao(selecao, subject="demo:antes", cpf=CPF_DE_MARIA)
     outra = inscricao(selecao, subject="demo:depois", cpf=CPF_DE_MARIA, perfil=PERFIL_TECNICO)
 
-    reconciliacao.reconciliar(apps, None)
+    reconciliacao.reconciliar(NaEpoca(), None)
 
     assert CandidateIdentity.objects.count() == 0, "não escolhe um dos dois donos"
     for registro in (uma, outra):
@@ -156,7 +156,7 @@ def test_o_relatorio_nao_menciona_cpf(selecao, relato):
     inscricao(selecao, subject="demo:antes", cpf=CPF_DE_MARIA)
     inscricao(selecao, subject="demo:depois", cpf=CPF_DE_MARIA, perfil=PERFIL_TECNICO)
 
-    reconciliacao.reconciliar(apps, None)
+    reconciliacao.reconciliar(NaEpoca(), None)
 
     assert CPF_DE_MARIA not in relato.texto
     assert "123.456.789-09" not in relato.texto
@@ -167,6 +167,6 @@ def test_um_grupo_irreconciliavel_nao_impede_os_demais(selecao, relato):
     inscricao(selecao, subject="demo:depois", cpf=CPF_DE_MARIA, perfil=PERFIL_TECNICO)
     inscricao(selecao, subject="demo:joao", cpf="98765432100", perfil=PERFIL_TECNICO)
 
-    reconciliacao.reconciliar(apps, None)
+    reconciliacao.reconciliar(NaEpoca(), None)
 
     assert [identidade.subject for identidade in CandidateIdentity.objects.all()] == ["demo:joao"]

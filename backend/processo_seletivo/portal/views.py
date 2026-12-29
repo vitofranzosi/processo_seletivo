@@ -4627,7 +4627,12 @@ def _nome_no_ato(registro, instante):
 
     A página mostra o resumo do arquivo, e o nome social informado depois mudaria os bytes dele.
     """
-    social = nome_social_da_conta.valia_em(registro.identity_subject, instante)
+    # Sem instante ainda não houve ato: vale o de agora.
+    social = (
+        nome_social_da_conta.valia_em(registro.identity_subject, instante)
+        if instante is not None
+        else registro.nome_social
+    )
     return linhas_do_nome(registro, social=social, rotulo="Candidato")
 
 
