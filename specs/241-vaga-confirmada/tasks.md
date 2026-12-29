@@ -12,4 +12,5 @@
 - [X] T011 [US3] A tela da comissão e o caminho a partir da convocação
 - [X] T012 [US3] O texto na página da vaga confirmada
 - [X] T013 [US3] Testes, `AGENTS.md`, `estado.md` e conferência no navegador
+- [X] T014 [US1, US2] O painel, os próximos passos pela origem da orientação e o acesso ao curso primeiro (P-2)
 - [ ] T008 SC-7702, com cinco pessoas

@@ -441,7 +441,7 @@ TITULOS = {
     "resultado": (
         dict(especie=nomes.ACEITE),
         "",
-        "Parabéns!",
+        "Próximos passos",
         "Atendimento à convocação",
     ),
     "resultado que encerra": (
@@ -585,22 +585,21 @@ class TestOProximoPasso:
         """241, FR-14302; FR-6412 da `156` sem seção nenhuma."""
         com = ler(especie=especie, conteudo=CONTEUDO)
         assert [t.titulo for t in com.trechos] == ["Da Matrícula"]
-        assert com.proximo_passo_no_edital is None
-        assert a.VER_O_EDITAL in [e.rotulo for e in com.secundarios]
+        assert (com.guia, com.contato) == (a.LEIA_O_EDITAL, a.FICOU_COM_DUVIDA)
         sem = ler(especie=especie)
         assert sem.trechos == ()
-        elo = sem.proximo_passo_no_edital
-        assert f"{sem.proximo_passo} {elo.rotulo}{sem.proximo_passo_fim}" == (
-            "Consulte o Edital publicado para saber o que vem depois."
-        )
+        assert (sem.guia, sem.contato) == (a.SEM_ORIENTACAO, a.PARA_SABER_O_QUE_VEM)
+        for lido_ in (com, sem):
+            assert a.VER_O_EDITAL in [e.rotulo for e in lido_.secundarios]
 
-    def test_fora_das_perguntas_o_acesso_ao_curso_tambem_vem(self):
-        """É nela que o Edital diz em quantos dias se perde a vaga por não acessar."""
+    def test_o_acesso_ao_curso_vem_primeiro(self):
+        """FR-14302: é nele que o Edital diz em quantos dias se perde a vaga por não acessar."""
         textos = {"matricula": "M.", "acesso-ao-curso": "A.", "convocacao": "C."}
         conteudo = {
             "sections": [{"key": k, "title": k, "content": texto} for k, texto in textos.items()]
         }
-        assert [t.texto for t in a.trechos_depois_da_vaga(conteudo)] == ["M.", "A."]
+        assert [t.texto for t in a.trechos_depois_da_vaga(conteudo)] == ["A.", "M."]
+        assert ler(especie=nomes.ACEITE, conteudo=conteudo).guia == a.LEIA_E_ANOTE
 
     def test_sem_a_da_matricula_vem_a_da_convocacao(self):
         """O Edital de bolsista diz ali como virão as orientações."""
@@ -612,17 +611,21 @@ class TestOProximoPasso:
         ofertas = catalogo.do_pacote().ofertas
         assert len(ofertas) >= 6
         for chave, oferta in ofertas.items():
-            assert a.trechos_depois_da_vaga(oferta.conteudo), chave
+            trechos = a.trechos_depois_da_vaga(oferta.conteudo)
+            assert trechos and all(t.titulo for t in trechos), chave
+            # Nos de ingresso, o que abre é o prazo de acesso, e não as regras da matrícula.
+            if chave.startswith("ingresso"):
+                assert trechos[0].titulo == "Acesso ao curso", chave
+                assert "será considerado desistente" in trechos[0].texto, chave
 
     def test_a_vaga_confirmada_diz_a_noticia_e_a_quem_perguntar(self):
         """241, FR-14300, FR-14301, FR-14303, FR-14304."""
         lido_ = ler(especie=nomes.ACEITE, conteudo=CONTEUDO)
         assert lido_.vaga_confirmada
-        assert lido_.titulo == "Sua vaga foi confirmada"
+        assert lido_.titulo == "Sua vaga está confirmada"
+        assert lido_.titulo_do_bloco == a.PROXIMOS_PASSOS
         assert a.NADA_MAIS_POR_AQUI in lido_.frases
-        assert lido_.contato == a.SE_O_EDITAL_NAO_DISSER
         assert "protocolo" in lido_.ao_perguntar
-        assert "ainda não é a matrícula" in lido_.proximo_passo_em_texto
 
     @pytest.mark.parametrize(
         "especie", sorted(set(nomes.ESPECIES_DE_DESFECHO) - set(nomes.DESFECHOS_QUE_INCLUEM))
@@ -635,7 +638,7 @@ class TestOProximoPasso:
         assert lido_.titulo_do_bloco.startswith("Resultado registrado: ")
 
     def test_por_perguntas_o_titulo_e_o_do_documento(self):
-        """R-003 da `156`: a seção sai pelo texto de qualquer parte dela."""
+        """R-003 da `156`; 241, FR-14302: cada parte com o nome que o documento lhe dá."""
         conteudo = {
             "sections": [
                 {
@@ -648,8 +651,7 @@ class TestOProximoPasso:
             ]
         }
         (trecho,) = ler(especie=nomes.ACEITE, conteudo=conteudo).trechos
-        assert trecho.titulo == "Como será a matrícula?"
-        assert "Pelo portal." in trecho.texto
+        assert (trecho.titulo, trecho.texto) == ("Acesso ao curso", "Pelo portal.")
 
     def test_o_indeferimento_aponta_o_recurso_que_o_edital_tem(self):
         com = ler(especie=nomes.INDEFERIMENTO, conteudo=CONTEUDO)

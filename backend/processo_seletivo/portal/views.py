@@ -3592,11 +3592,19 @@ def convocacao(request, inscricao_id):
             "como_atender": como_atender,
             "proximas_datas": _proximas_datas(registro, versao, como_atender, agora=agora),
             "texto_da_comissao": _texto_da_comissao(registro, como_atender),
+            "ressalva_da_confirmacao": (
+                desfecho_em_frases.RESSALVA_DA_CONFIRMACAO
+                if como_atender is not None and como_atender.vaga_confirmada
+                else ""
+            ),
             # A lista do que se apresenta fora do portal, sem campo de envio (217, FR-12052).
             "a_levar": lida.a_levar if como_atender and como_atender.aberta else None,
             **volta,
             "titulo_do_painel": (
-                ""
+                # Na vaga confirmada o painel não depende da volta de um envio (241, FR-14301).
+                desfecho_em_frases.titulo_da_vaga_confirmada(registro.nome)
+                if como_atender is not None and como_atender.vaga_confirmada
+                else ""
                 if volta["confirmacao_do_envio"] or volta["recusas_do_envio"]
                 else _titulo_do_painel(
                     registro, chamada, como_atender, da_convocacao, documentos=documentos
@@ -3692,7 +3700,8 @@ def _texto_da_comissao(registro, como_atender):
     return {
         "texto": escrito.texto,
         "em": escrito.criado_em,
-        "contato": atendimento_da_convocacao.AINDA_COM_DUVIDA,
+        "guia": atendimento_da_convocacao.SIGA_A_COMISSAO,
+        "contato": atendimento_da_convocacao.FICOU_COM_DUVIDA,
     }
 
 
