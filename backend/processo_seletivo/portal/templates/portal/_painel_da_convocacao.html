@@ -2,8 +2,9 @@
 O painel verde no alto da convocação (231, FR-13310 a FR-13313): a boa notícia, com o primeiro nome, e as
 mesmas três informações que abriam a página — a vaga, o título e por que a pessoa foi chamada.
 
-Existe só enquanto se espera algo da pessoa, ou quando não há nada a fazer. A condição mora em
-`portal/views.py::_titulo_do_painel`. O título continua sendo o de primeiro nível, e é ele que nomeia a
+Existe enquanto se espera algo da pessoa, ou quando não há nada a fazer, e volta com a vaga confirmada
+(241), que é a notícia que ela esperava: ali ele diz o registro, e não por que ela foi chamada. A condição
+mora em `portal/views.py`. O título continua sendo o de primeiro nível, e é ele que nomeia a
 chamada logo abaixo.
 
 O caminho é o da marca do GPS, e é enfeite: o leitor de tela não o anuncia.
@@ -12,5 +13,5 @@ O caminho é o da marca do GPS, e é enfeite: o leitor de tela não o anuncia.
   <svg class="caminho-do-painel" viewBox="0 0 384 260" preserveAspectRatio="xMaxYMid slice" aria-hidden="true" focusable="false"><path pathLength="1" d="M30 300V200Q30 172 58 172H128Q156 172 156 144V92Q156 64 184 64H262"/><circle cx="306" cy="64" r="26"/></svg>
   {% if contexto_da_chamada %}<p class="contexto-da-chamada">{{ contexto_da_chamada }}</p>{% endif %}
   <h1 id="titulo-da-chamada">{{ titulo_do_painel }}</h1>
-  {% if frase_da_convocacao %}<p class="motivo-da-chamada">{{ frase_da_convocacao }}</p>{% endif %}
+  {% if como_atender.vaga_confirmada %}<p class="motivo-da-chamada">{{ frase_do_desfecho }}</p>{% elif frase_da_convocacao %}<p class="motivo-da-chamada">{{ frase_da_convocacao }}</p>{% endif %}
 </div>

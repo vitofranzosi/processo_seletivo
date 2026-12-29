@@ -5,10 +5,10 @@ Caminhos relativos a `backend/tests/`. `unidade` é `unit/portal/test_atendiment
 | Requisito | Teste |
 |---|---|
 | FR-14300 | `unidade::test_a_vaga_confirmada_diz_a_noticia_e_a_quem_perguntar`, `situacao::test_desfecho_aceite_e_vaga_confirmada`, `interface/test_portal_caminho_da_convocacao.py` |
-| FR-14301 | `unit/portal/test_frases_do_desfecho.py`, `tela::test_externo_aceito_diz_o_que_vem_depois` |
-| FR-14302 | `unidade::test_o_trecho_da_matricula_ou_o_caminho_do_edital`, `unidade::test_fora_das_perguntas_o_acesso_ao_curso_tambem_vem`, `unidade::test_sem_a_da_matricula_vem_a_da_convocacao` |
+| FR-14301 | `interface/test_carta_da_convocacao.py::test_a_vaga_confirmada_tem_painel_com_a_noticia`, `unit/portal/test_frases_do_desfecho.py`, `tela::test_externo_aceito_diz_o_que_vem_depois` |
+| FR-14302 | `unidade::test_o_trecho_da_matricula_ou_o_caminho_do_edital`, `unidade::test_o_acesso_ao_curso_vem_primeiro`, `unidade::test_sem_a_da_matricula_vem_a_da_convocacao` |
 | FR-14303 | `tela::test_externo_aceito_diz_o_que_vem_depois` |
-| FR-14304 | `unidade::test_a_vaga_confirmada_diz_a_noticia_e_a_quem_perguntar`, `tela::test_externo_aceito_diz_o_que_vem_depois` |
+| FR-14304 | `unidade::test_o_trecho_da_matricula_ou_o_caminho_do_edital`, `unidade::test_a_vaga_confirmada_diz_a_noticia_e_a_quem_perguntar`, `tela::test_externo_aceito_diz_o_que_vem_depois` |
 | FR-14305 | `tela::test_a_vaga_confirmada_mostra_so_as_datas_por_vir`, `tela::test_com_o_edital_encerrado_nenhuma_data_se_anuncia`, `tela::test_antes_do_resultado_nenhuma_data_disputa_com_a_da_convocacao` |
 | FR-14306 | `situacao::test_desfecho_aceite_e_vaga_confirmada`, `situacao::test_linha_1_decidida_leva_ao_que_foi_enviado` |
 | FR-14307 | `unidade::test_a_situacao_e_sua_parte` |

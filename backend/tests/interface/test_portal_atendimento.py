@@ -97,12 +97,16 @@ def test_externo_aceito_diz_o_que_vem_depois(client, fx):
     for tela in ("convocacao", "acompanhamento"):
         lido = texto(abrir(client, cenario, tela))
         assert atendimento.NADA_MAIS_POR_AQUI in lido, tela
-        assert "Esta confirmação ainda não é a matrícula, a bolsa nem o contrato" in lido, tela
         assert "Vaga confirmada" in lido and "Vaga aceita" not in lido, tela
     pagina = abrir(client, cenario, "convocacao")
     lido = texto(pagina)
-    assert "Sua vaga foi confirmada" in lido and "Parabéns, " in lido
-    assert atendimento.SE_O_EDITAL_NAO_DISSER in lido
+    assert "painel-da-convocacao" in pagina and pagina.count("<h1") == 1
+    assert "! Sua vaga está confirmada." in lido and "Parabéns, " in lido
+    assert atendimento.LEIA_O_EDITAL in lido and atendimento.FICOU_COM_DUVIDA in lido
+    # FR-14303: a ressalva fica com os dados do ato, longe dos próximos passos.
+    ressalva = "A confirmação da vaga não substitui a matrícula"
+    assert ressalva in texto(pagina.split('id="sobre-esta-convocacao"')[1])
+    assert ressalva not in texto(secao(pagina, 'class="o-que-fazer'))
     assert cenario.pessoa.protocolo in lido
     assert "Nada pendente" in lido and atendimento.SEM_REGISTRO not in lido
 
@@ -138,7 +142,7 @@ def test_com_o_edital_encerrado_nenhuma_data_se_anuncia(client, fx, monkeypatch)
     _com_evento(monkeypatch, 20)
     Edital.objects.filter(pk=cenario.edital.pk).update(status=Edital.Status.ENCERRADO)
     lido = texto(abrir(client, cenario, "convocacao"))
-    assert "Sua vaga foi confirmada" in lido and "Próximas datas" not in lido
+    assert "Sua vaga está confirmada" in lido and "Próximas datas" not in lido
 
 
 def test_antes_do_resultado_nenhuma_data_disputa_com_a_da_convocacao(client, fx, monkeypatch):

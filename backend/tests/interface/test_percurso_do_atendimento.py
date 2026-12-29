@@ -77,7 +77,7 @@ def test_da_publicacao_ao_proximo_passo_sem_orientacao(client, montar, gestor): 
     assert "Ver o Edital publicado" in aberta
     assert "O prazo desta convocação terminou" in vencida
     assert "Seu próximo passo" not in vencida and "Aguardar o resultado" in vencida
-    assert "Sua vaga foi confirmada" in aceita and "O que vem depois" in aceita
+    assert "Sua vaga está confirmada." in aceita and "Próximos passos" in aceita
 
 
 def test_so_o_requerimento_do_email_ao_nada_a_fazer(client, montar, gestor):  # noqa: F811

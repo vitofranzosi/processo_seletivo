@@ -90,7 +90,7 @@ só lê quantas pessoas serão avisadas.
 
 - **FR-13310**: Com a convocação comunicada, aberta e ainda sem resposta da pessoa, ou sem nada a fazer, a página MUST abrir com o painel: a vaga e o
   Edital, o título com o primeiro nome e a frase de por que a pessoa foi chamada, a de hoje.
-- **FR-13311**: O painel MUST NOT aparecer na chamada para regularizar, na convocação corrigida, antes da comunicação, depois de a pessoa enviar o
+- **FR-13311** *(revista em 29/12/2026 pela FR-14301 da `241`: a vaga confirmada também tem painel)*: O painel MUST NOT aparecer na chamada para regularizar, na convocação corrigida, antes da comunicação, depois de a pessoa enviar o
   primeiro documento ou atender, com o prazo vencido, com o resultado registrado ou na volta de um envio. Nesses casos vale o título de hoje.
 - **FR-13312**: A ordem do resto da página MUST NOT mudar. No celular de 375 px, o prazo e o botão da ação
   MUST caber na primeira tela, como a `214` já pedia.

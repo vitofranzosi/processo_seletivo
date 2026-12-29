@@ -40,7 +40,7 @@ Ana abre a convocação depois do aceite e lê que a comissão confirmou a sua v
 
 **Independent Test**: registrar o aceite e abrir a convocação, o acompanhamento e "Minhas inscrições".
 
-1. **Given** um aceite, **When** ela abre a convocação, **Then** o título é *"Sua vaga foi confirmada"*, **and** a página não diz *"Vaga aceita"* nem *"Sem registro aqui"*.
+1. **Given** um aceite, **When** ela abre a convocação, **Then** o painel diz *"Parabéns, Ana! Sua vaga está confirmada."*, **and** a página não diz *"Vaga aceita"* nem *"Sem registro aqui"*.
 2. **Given** um indeferimento, **When** a pessoa abre a convocação, **Then** a página é a de antes.
 
 ### User Story 2 — Saber o que vem depois (Priority: P1)
@@ -49,7 +49,7 @@ Ana lê, na mesma página, as próximas datas do Edital, o que ele diz sobre a m
 
 **Independent Test**: o mesmo aceite num Edital com a seção da matrícula, num só com a da convocação e num sem nenhuma.
 
-1. **Given** a seção da matrícula publicada, **Then** o texto dela aparece aberto na página.
+1. **Given** as seções do acesso ao curso e da matrícula publicadas, **Then** o acesso ao curso vem primeiro e aberto, **and** a matrícula, recolhida.
 2. **Given** só a da convocação, **Then** aparece o dela.
 3. **Given** nenhuma, **Then** a página leva ao Edital publicado e à equipe de seleção.
 4. **Given** Eventos por vir no Cronograma, **Then** eles aparecem com a data; sem nenhum, o bloco não existe.
@@ -78,19 +78,19 @@ Num Edital de designer, que só publica o valor da bolsa, a presidente escreve *
 
 ## Requirements *(mandatory)*
 
-- **FR-14300**: Com aceite ou regularização vigente, o título da página da convocação MUST ser *"Sua vaga foi confirmada"*. O rótulo do aceite MUST ser *"Vaga confirmada"* na convocação, no acompanhamento e em "Minhas inscrições". Revê a FR-1172 da `063`, a FR-3750 da `118` e a FR-6405 da `156`. O da regularização não muda.
-- **FR-14301**: O bloco MUST abrir com *"Parabéns, ‹primeiro nome›!"* e dizer *"A comissão confirmou a sua vaga em ‹data›."* ou, na regularização, *"A comissão registrou a sua regularização e confirmou a sua vaga em ‹data›."*; e *"Você não precisa enviar mais nada por aqui."*. Revê a FR-6406 da `156`.
-- **FR-14302**: A página MUST mostrar, aberto e sem edição, o texto publicado da seção da matrícula, com o acesso ao curso e a homologação; sem ele, o da convocação. Revê a FR-6411 da `156`, que só apontava a seção. Sem nenhum dos dois, vale a FR-6412 dela.
-- **FR-14303**: Antes do que vem depois, a página MUST dizer *"Esta confirmação ainda não é a matrícula, a bolsa nem o contrato: o que vem depois acontece fora desta página."*. O *"ainda"* volta por decisão do usuário, que revê a redação de 11/11/2026 da FR-6406 da `156`. Nenhuma frase MUST dizer *"matriculado"*, *"contratado"* ou *"matrícula confirmada"*.
-- **FR-14304**: Com canal de atendimento, a página MUST dizer *"Se o Edital não disser o que você precisa fazer agora, pergunte a ‹contato›."*, com o protocolo a informar, antes do trecho.
+- **FR-14300**: Com aceite ou regularização vigente, o título da página da convocação MUST ser *"Sua vaga está confirmada"*. O rótulo do aceite MUST ser *"Vaga confirmada"* na convocação, no acompanhamento e em "Minhas inscrições". Revê a FR-1172 da `063`, a FR-3750 da `118` e a FR-6405 da `156`. O da regularização não muda.
+- **FR-14301**: A página MUST abrir com o painel verde da `231`, com o título *"Parabéns, ‹primeiro nome›! Sua vaga está confirmada."* e a frase *"A comissão confirmou a sua vaga em ‹data›."* ou, na regularização, *"A comissão registrou a sua regularização e confirmou a sua vaga em ‹data›."*. O motivo da chamada desce para os dados da convocação. Revê a FR-13311 da `231`, em que o painel sumia com qualquer resultado, e a FR-6406 da `156`.
+- **FR-14302**: A página MUST mostrar, sem edição, o texto publicado das seções do acesso ao curso, da homologação e da matrícula, nesta ordem e cada uma por si, com a primeira aberta e as outras recolhidas; sem nenhuma, o da convocação. Revê a FR-6411 da `156`, que só apontava a seção.
+- **FR-14303**: A ressalva *"A confirmação da vaga não substitui a matrícula, a concessão da bolsa nem a contratação."* MUST ficar no fim da página, com os dados do ato, fora do bloco dos próximos passos e do fundamento, que é o texto gravado. Nenhuma frase MUST dizer *"matriculado"*, *"contratado"* ou *"matrícula confirmada"*, nem que a participação da pessoa terminou.
+- **FR-14304**: O bloco *"Próximos passos"* MUST dizer *"Você não precisa enviar mais nada por aqui."* e, em destaque, de onde vem a orientação: *"Siga a orientação da comissão."*, com texto dela; *"Leia as orientações do Edital e anote os prazos."*, com a seção do acesso ao curso; *"Leia as orientações do Edital."*, com outra; *"Veja no Edital se há outras providências."*, sem nenhuma. Com canal, diz a quem perguntar e o protocolo a informar. MUST NOT dizer que nenhuma ação é necessária: a falta de texto não prova a falta de obrigação.
 - **FR-14305**: A página MUST listar os Eventos do Cronograma que ainda não aconteceram, com a data publicada, e nenhum quando o Edital está encerrado ou cancelado.
-- **FR-14306**: O acompanhamento MUST trocar *"Nada por enquanto."* por *"Você não precisa enviar mais nada por aqui."*, com a frase da FR-14303 e o link *"Ver o que vem depois"*, que leva à convocação. O Requerimento enviado continua a um clique.
+- **FR-14306**: O acompanhamento MUST trocar *"Nada por enquanto."* pela primeira frase da FR-14304 e pelo link *"Ver os próximos passos"*, que leva à convocação. O Requerimento enviado continua a um clique.
 - **FR-14307**: No passo do atendimento, com a vaga confirmada, *"Sem registro aqui"* e *"Envio encerrado"* MUST dar lugar a *"Nada pendente"*.
 - **FR-14308**: O sistema MUST NOT dizer o próximo passo por conta própria: nem que alguém entrará em contato, nem data ou setor que o Edital não publique. É a 4ª decisão da `156`, que fica: o texto da FR-14309 é da comissão, e a página o diz.
 - **FR-14309**: Quem gere a comissão MUST poder escrever, por Edital e Perfil, o que acontece depois da vaga confirmada, em até 2.000 caracteres, e atualizá-lo ou retirá-lo enquanto o Processo recebe atos e o Edital não está cancelado. O texto é opcional: a falta dele MUST NOT impedir ato nenhum.
 - **FR-14310**: Cada gravação MUST ser um registro novo, que não se altera nem se exclui, com autor, instante e trilha. Vale o último. Texto vazio retira o anterior. Gravar o mesmo texto, ou sobre um que mudou desde que a tela abriu, MUST ser recusado. A recusa por mudança mostra o texto que está publicado. Quando o ato vale para todos os Perfis, a conferência é dos textos de todos.
 - **FR-14311**: O ato MUST poder valer de uma vez para todos os Perfis do Edital, dizendo antes em quantos deles substitui texto.
-- **FR-14312**: Com texto vigente, a página da vaga confirmada MUST mostrá-lo inteiro, como orientação da comissão e com a data, antes das datas e do trecho do Edital, que passa a vir recolhido. A frase da FR-14304 vira *"Se ainda tiver dúvida, pergunte a ‹contato›."*. Vale para todas as vagas confirmadas, inclusive as anteriores ao texto.
+- **FR-14312**: Com texto vigente, a página da vaga confirmada MUST mostrá-lo inteiro, como orientação da comissão e com a data, antes das datas e do trecho do Edital, que passa a vir recolhido. Vale para todas as vagas confirmadas, inclusive as anteriores ao texto.
 - **FR-14313**: O texto MUST aparecer só a quem tem a vaga confirmada, e MUST NOT gerar e-mail. A tela da comissão MUST dizer as duas coisas.
 - **FR-14314**: A tela MUST mostrar o que o Edital publicado já diz, no trecho da FR-14302, e avisar que o texto não muda o Edital e não leva dado de candidato.
 - **FR-14315**: A tela da convocação MUST dizer se há texto, desde quando, e levar a ele. Onde nenhum ato cabe mais, ela não oferece escrever, e o texto publicado só se lê.
@@ -105,6 +105,8 @@ Num Edital de designer, que só publica o valor da bolsa, a presidente escreve *
 ## Decisão do usuário
 
 **P-1 — Quem escreve o próximo passo onde o Edital cala?** *(respondida em 29/12/2026: "Criar o campo")* A comissão, num texto por Edital e Perfil. É a User Story 3.
+
+**P-2 — O tom da página** *(29/12/2026, pelo usuário, sobre imagens da proposta: "Implementar")* A redação anterior dizia, sob "O que vem depois", que a confirmação *"ainda não é a matrícula, a bolsa nem o contrato"*. Punha dúvida na vaga, falava ao aluno de bolsa e contrato, e não dizia o que fazer. Trocá-la conforme o tipo de Edital não serve: o sistema não o conhece, e nenhum dos seis modelos exige o Requerimento de Matrícula. A frase passa a depender só da origem da orientação.
 
 ## Fora do escopo
 
