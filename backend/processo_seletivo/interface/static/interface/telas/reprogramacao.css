@@ -1,0 +1,31 @@
+/* A reprogramação do Cronograma (244): a nova data, a tabela de conferência e o que não muda. No
+   estreito cada linha vira um bloco, sem rolagem horizontal a 375 px (UX-4150). */
+.partida-do-cronograma{margin:0 0 1.25rem}
+.origem-suspeita{border:1px solid var(--amarelo);border-radius:6px;background:var(--amarelo-fundo);
+  padding:.5rem 1rem;margin:0 0 1rem;min-width:0}
+.origem-suspeita .opcao{display:flex;flex-wrap:wrap;gap:.4rem .6rem;align-items:center;margin:.4rem 0}
+.origem-suspeita .opcao input{width:auto}
+.origem-suspeita .recusa,.datas-reprogramadas .recusa{color:var(--vermelho);font-size:.875rem}
+.sintese-da-reprogramacao{border-left:4px solid var(--sucesso);background:var(--sucesso-fundo);
+  padding:.6rem 1rem;margin:0 0 1rem;max-width:none}
+.sintese-da-reprogramacao.a-conferir{border-left-color:var(--amarelo);background:var(--amarelo-fundo)}
+.datas-reprogramadas{margin:0 0 1.25rem}
+.datas-reprogramadas caption{text-align:left;font-weight:600;margin:0 0 .4rem}
+.datas-reprogramadas th,.datas-reprogramadas td{text-align:left;vertical-align:top;
+  overflow-wrap:break-word}
+.datas-reprogramadas tbody th{width:32%}
+.data-nova{display:flex;flex-wrap:wrap;gap:.2rem .5rem;align-items:center;margin:0 0 .3rem}
+.data-nova input{width:auto;max-width:100%}
+.data-nova span{font-size:.8125rem;color:var(--texto-fraco)}
+.marca-da-reprogramacao{display:inline-block;margin:.1rem .35rem .1rem 0;padding:.05rem .45rem;
+  font-size:.75rem;border:1px solid var(--amarelo);border-radius:10px;color:var(--texto)}
+.marca-da-reprogramacao.a-mao{border-color:var(--azul)}
+.o-que-nao-muda{margin:0;padding-left:1.25rem}
+.o-que-nao-muda li{margin:.3rem 0}
+.rotulo-no-estreito{display:none}
+@media (max-width:44rem){
+  .datas-reprogramadas thead{display:none;}
+  .datas-reprogramadas tr{display:block;padding:.5rem 0;border-bottom:1px solid var(--borda);}
+  .datas-reprogramadas tbody th,.datas-reprogramadas td{display:block;width:auto;border:0;padding:.15rem 0;}
+  .rotulo-no-estreito{display:inline;}
+}

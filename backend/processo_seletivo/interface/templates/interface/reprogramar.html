@@ -1,0 +1,107 @@
+{% extends "interface/base.html" %}{% load interface_extras estaticos %}
+{% block titulo %}Reprogramar o Cronograma — Edital {{ edital.number }}/{{ edital.year }}{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/telas/reprogramacao.css' %}">{% endblock %}
+{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} {% include "interface/_ate_o_edital_na_trilha.html" %} <a href="{{ voltar }}">Cronograma</a> › <span aria-current="page">Reprogramar</span></nav>{% endblock %}
+{% block conteudo %}
+<h1>Reprogramar o Cronograma</h1>
+<p class="sub">Edital {{ edital.number }}/{{ edital.year }} — {{ edital.title }}</p>
+
+{% comment %}
+A tela da 244. Um formulário só: o primeiro botão é "Calcular as datas", e por isso a tecla Enter
+nunca grava. Só "Gravar" escreve no rascunho; sair por "Cancelar" é um link, e nada muda.
+{% endcomment %}
+{% if aviso == "revisao" %}
+<p class="aviso" role="alert"><strong>O rascunho mudou enquanto você conferia.</strong> Nada foi gravado. A tabela
+  foi refeita sobre o rascunho de agora, com as datas que você mudou à mão. Confira de novo antes de gravar.</p>
+{% elif aviso == "partida" %}
+<p class="aviso" role="alert"><strong>A data de abertura mudou depois do cálculo.</strong> Nada foi gravado. As datas
+  abaixo já são as novas: confira antes de gravar.</p>
+{% elif aviso == "recusa" %}
+<p class="erro" role="alert"><strong>Nada foi gravado.</strong> Corrija as datas marcadas na tabela.</p>
+{% elif aviso == "nada" %}
+<p class="aviso" role="alert"><strong>Nenhuma data mudou.</strong> Informe outra abertura ou mude uma data na tabela.</p>
+{% elif aviso %}
+<p class="erro" role="alert">{{ aviso }}</p>
+{% endif %}
+
+<form method="post" action="{% url 'interface:reprogramar-cronograma' edital.id %}">
+  {% csrf_token %}
+  <input type="hidden" name="revisao" value="{{ edital.revision }}">
+
+  <section class="cartao partida-do-cronograma" aria-labelledby="partida-titulo">
+    <h2 id="partida-titulo">{% if da_inscricao %}Quando abrem as inscrições?{% else %}Quando começa «{{ partida.description }}»?{% endif %}</h2>
+    {% if suspeita %}
+    <fieldset class="origem-suspeita"{% if erros.origem %} aria-describedby="erro-origem"{% endif %}>
+      <legend>Confira a data atual antes de calcular</legend>
+      <p>Ela está em <strong>{{ atual|date:"d/m/Y" }}</strong>, e o Evento ao lado, «{{ vizinho.description }}», em
+        <strong>{{ vizinho.startAt|date:"d/m/Y" }}</strong>. A diferença é grande: pode ser um ano digitado errado, e
+        todas as datas seriam calculadas a partir dele.</p>
+      {% if erros.origem %}<p class="recusa" role="alert" id="erro-origem">{{ erros.origem }}</p>{% endif %}
+      <p class="opcao"><input type="radio" id="origem-corrigida" name="origem" value="corrigida"{% if origem == "corrigida" %} checked{% endif %}>
+        <label for="origem-corrigida">A data correta era</label>
+        <input type="date" name="corrigida" value="{{ corrigida }}" aria-label="Data atual correta"{% if erros.corrigida %} aria-invalid="true" aria-describedby="erro-corrigida"{% endif %}></p>
+      {% if erros.corrigida %}<p class="recusa" role="alert" id="erro-corrigida">{{ erros.corrigida }}</p>{% endif %}
+      <p class="opcao"><input type="radio" id="origem-certa" name="origem" value="certa"{% if origem == "certa" %} checked{% endif %}>
+        <label for="origem-certa">A data atual está certa</label></p>
+    </fieldset>
+    {% endif %}
+    <p class="campo">
+      <label for="para">Nova data</label>
+      <input type="date" id="para" name="para" value="{{ para_digitada }}" required aria-describedby="ajuda-para{% if erros.para %} erro-para{% endif %}"{% if erros.para %} aria-invalid="true"{% endif %}>
+      {% if erros.para %}<span class="recusa" role="alert" id="erro-para">{{ erros.para }}</span>{% endif %}
+      <span class="ajuda" id="ajuda-para">A data atual é {{ atual|date:"d/m/Y" }} ({{ dia_atual }}). Todas as datas andam o mesmo número de dias, e as horas não mudam.{% if not suspeita %} Para manter os dias da semana, escolha outra data que caia no mesmo dia: {{ dia_atual }}.{% endif %}</span>
+    </p>
+    <p class="acoes"><button type="submit" class="botao{% if linhas %} secundario{% endif %}" name="acao" value="calcular">Calcular as datas</button>
+      {% if not linhas %}<a class="acao" href="{{ voltar }}">Cancelar</a>{% endif %}</p>
+  </section>
+
+  {% if linhas %}
+  <input type="hidden" name="calculada_de" value="{{ de|date:'Y-m-d' }}">
+  <input type="hidden" name="calculada_para" value="{{ para|date:'Y-m-d' }}">
+  <p class="sintese-da-reprogramacao{% if sintese.a_conferir %} a-conferir{% endif %}" role="status">
+    <strong>{% if sintese.dias %}{{ linhas|length|contagem:"Evento,Eventos" }}: {{ sintese.dias|contagem:"dia,dias" }} para {% if sintese.para_tras %}trás{% else %}a frente{% endif %}{% if sintese.semanas %}, {{ sintese.semanas|contagem:"semana exata,semanas exatas" }}. Os dias da semana se mantêm.{% else %}. Os dias da semana mudam.{% endif %}{% else %}A data de abertura é a mesma: só muda o que você mudar na tabela.{% endif %}</strong>
+    {% if sintese.a_conferir %}{{ sintese.a_conferir|contagem:"Evento pede,Eventos pedem" }} conferência.{% endif %}
+    Nada foi gravado ainda.</p>
+
+  <table class="datas-reprogramadas">
+    <caption>Confira cada data. Você pode mudar qualquer uma aqui; calcule de novo para ver o dia da semana dela.</caption>
+    <thead><tr><th scope="col">Evento</th><th scope="col">Data atual</th><th scope="col">Nova data</th><th scope="col">Conferir</th></tr></thead>
+    <tbody>
+      {% for linha in linhas %}
+      <tr>
+        <th scope="row">{{ linha.descricao }}</th>
+        <td><span class="rotulo-no-estreito">Data atual: </span>{{ linha.inicio_atual|date:"d/m/Y" }} ({{ linha.dia_do_inicio_atual }}){% if linha.termino_atual %} até {{ linha.termino_atual|date:"d/m/Y" }} ({{ linha.dia_do_termino_atual }}){% endif %}
+          <input type="hidden" name="atual-inicio-{{ linha.id }}" value="{{ linha.inicio_atual|date:'Y-m-d' }}">
+          {% if linha.termino_atual %}<input type="hidden" name="atual-termino-{{ linha.id }}" value="{{ linha.termino_atual|date:'Y-m-d' }}">{% endif %}</td>
+        <td>
+          <p class="data-nova"><input type="date" name="inicio-{{ linha.id }}" value="{{ linha.inicio|date:'Y-m-d' }}" required aria-label="Novo início de {{ linha.descricao }}"{% if linha.recusa %} aria-invalid="true" aria-describedby="recusa-{{ linha.id }}"{% endif %}>
+            <span>{{ linha.dia_do_inicio }}, {{ linha.inicio_atual|date:"H:i" }}</span></p>
+          {% if linha.termino_atual %}<p class="data-nova"><input type="date" name="termino-{{ linha.id }}" value="{{ linha.termino|date:'Y-m-d' }}" required aria-label="Novo término de {{ linha.descricao }}"{% if linha.recusa %} aria-invalid="true" aria-describedby="recusa-{{ linha.id }}"{% endif %}>
+            <span>{{ linha.dia_do_termino }}, {{ linha.termino_atual|date:"H:i" }}</span></p>{% endif %}
+        </td>
+        <td>{% if linha.recusa %}<span class="recusa" id="recusa-{{ linha.id }}">{{ linha.recusa }}</span>{% endif %}
+          {% for marca in linha.marcas %}<span class="marca-da-reprogramacao">{{ marca }}</span>{% endfor %}
+          {% if linha.a_mao %}<span class="marca-da-reprogramacao a-mao">mudada por você</span>{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <section class="cartao" aria-labelledby="nao-muda-titulo">
+    <h2 id="nao-muda-titulo">O que não muda sozinho</h2>
+    <ul class="o-que-nao-muda">
+      <li><strong>O texto do Edital.</strong> Datas, anos e semestres escritos nas seções, nos Perfis e nos documentos ficam como estão. Confira a etapa Conteúdo.</li>
+      <li><strong>Feriados e recessos.</strong> O GPS não os conhece: compare com o calendário da sua unidade.</li>
+      <li><strong>As datas de leis e resoluções.</strong> São da norma citada.</li>
+      {% for extracao in extracoes %}<li><strong>A extração do sorteio</strong>, de {{ extracao|date:"d/m/Y" }}. Confira na etapa Classificação se ela ainda serve.</li>{% endfor %}
+    </ul>
+  </section>
+
+  <p class="navegacao-etapa">
+    <a href="{{ voltar }}">Cancelar</a>
+    {% if sintese.a_mao %}<button type="submit" class="botao secundario" name="acao" value="recalcular" formnovalidate>Recalcular também as que mudei ({{ sintese.a_mao }})</button>{% endif %}
+    <button type="submit" class="botao" name="acao" value="gravar">Gravar estas datas no rascunho</button>
+  </p>
+  {% endif %}
+</form>
+{% endblock %}

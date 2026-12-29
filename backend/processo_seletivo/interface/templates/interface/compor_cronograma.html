@@ -21,7 +21,9 @@
     <p class="aviso" role="status">Esta etapa fica <strong>pendente</strong> enquanto o Cronograma
       carregar Evento cuja data já passou —
       <strong>{{ cronograma_vencidos|length }} dele{{ cronograma_vencidos|length|pluralize:"s" }}</strong>
-      agora. Corrigir as datas abaixo é o que a conclui; o sistema não as altera nem as sugere.</p>
+      agora. Corrigir as datas abaixo é o que a conclui; o sistema não as altera nem as sugere.{% if editavel %}
+      Se este Edital é uma nova edição,
+      <a href="{% url 'interface:reprogramar-cronograma' edital.id %}">reprograme todas de uma vez</a>.{% endif %}</p>
     {% endif %}
     {% if pendencias_aqui %}
     <div class="pendencias" role="status">
@@ -77,6 +79,14 @@
       {% if editavel %}
       <button type="button" class="botao secundario" data-ordenar-por-inicio hidden>Ordenar por data de início&nbsp;<span aria-hidden="true">↑</span></button>
       <p class="resultado-da-ordem" role="status" data-anuncio-da-ordem></p>
+      {% if eventos %}
+      {% comment %}
+      A reprogramação (244): opcional, em tela própria. Um link, e não um botão do formulário: ela
+      parte do que está gravado, e o texto diz isso a quem ainda não salvou.
+      {% endcomment %}
+      <p class="ajuda"><a class="acao" href="{% url 'interface:reprogramar-cronograma' edital.id %}">Reprogramar o Cronograma</a>
+        Muda todas as datas de uma vez, com conferência. Salve antes o que você editou aqui.</p>
+      {% endif %}
       {% endif %}
     </div>
     <div id="eventos" data-ordenavel>

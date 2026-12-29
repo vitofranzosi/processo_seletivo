@@ -21,6 +21,7 @@ from processo_seletivo.interface import (
     novidades_do_gps,
     prototipo_do_assistente,
     relatorio,
+    reprogramacao,
     resultados_da_etapa,
     suspensao,
     trilha_da_unidade,
@@ -339,6 +340,13 @@ urlpatterns = [
     # Partir de um Edital anterior (023). Fora do POST da etapa porque não é gravação de etapa:
     # é um ato só, sobre um rascunho que precisa estar vazio.
     path("editais/<uuid:edital_id>/reaproveitar", views.reaproveitar, name="reaproveitar"),
+    # Reprogramar o Cronograma do rascunho (244): ver, calcular e gravar, numa rota só. Fora do POST
+    # da etapa porque é opcional: quem não a abre não encontra diferença nenhuma no passo.
+    path(
+        "editais/<uuid:edital_id>/reprogramar-cronograma",
+        reprogramacao.reprogramar,
+        name="reprogramar-cronograma",
+    ),
     # Partir de um arquivo de configuração (183): escolher e conferir, confirmar, e marcar um item
     # da importação como conferido. Fora do POST da etapa pela razão do reaproveitamento.
     path("editais/<uuid:edital_id>/importar", importacao.importar, name="importar"),
