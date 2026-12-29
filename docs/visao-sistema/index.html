@@ -446,7 +446,7 @@
   </p>
   <ul>
     <li><strong>Situação antes da evidência.</strong> O acompanhamento abre por um rótulo — convocado,
-      aguardando chamada, eliminado, vaga aceita —, o porquê e o que fazer; o fundamento normativo fica
+      aguardando chamada, eliminado, vaga confirmada —, o porquê e o que fazer; o fundamento normativo fica
       recolhido abaixo da frase simples.</li>
     <li><strong>A lista pública e a situação individual são coisas separadas.</strong> A lista nomeia
       só quem recebeu posição; quem não recebeu vê a própria situação dentro da própria inscrição
@@ -12994,7 +12994,7 @@ Em paralelo, se o Edital pede:
       <li><strong>De dado pessoal, só o primeiro nome.</strong> Sobrenome, CPF, protocolo, modalidade, lista e posição continuam fora.</li>
       <li><strong>Quem convoca lê antes.</strong> A conferência traz o texto em <span class="rotulo-ui">Ler o e-mail</span>, ou <span class="rotulo-ui">Ler a mensagem</span>, e
         <span class="rotulo-ui">Ver o e-mail como ele chega</span> o abre em outra aba, sem gravar nem enviar nada.</li>
-      <li><strong>O painel verde sai quando a pessoa começa a responder</strong>, e não aparece antes de a convocação ser comunicada, com o prazo vencido nem depois do resultado. Quem volta para corrigir
+      <li><strong>O painel verde sai quando a pessoa começa a responder</strong>, e não aparece antes de a convocação ser comunicada nem com o prazo vencido. Depois do resultado, ele só volta com a <a href="#vaga-confirmada">vaga confirmada</a> (241). Quem volta para corrigir
         um documento lê primeiro o que falta.</li>
       <li><strong>O texto é do sistema.</strong> Não há modelo de carta para editar: a comissão continua escrevendo só a orientação de atendimento.</li>
     </ul>
@@ -13027,6 +13027,25 @@ Em paralelo, se o Edital pede:
     <p class="miudo">
       Seguem a chave <code>AVISOS_AOS_CANDIDATOS</code> e dependem do temporizador que já envia os avisos. Não foram conferidos num servidor de correio real, e falta mostrar o
       comprovante a cinco leitores (SC-5504). Moram em <code>avisos/application/lembretes.py</code> e <code>avisos/application/recebimentos.py</code>; a especificação, em <code>specs/213-lembretes-e-notificacoes-da-convocacao/</code>.
+    </p>
+
+    <h3 id="texto-depois-da-vaga">A comissão diz o que acontece depois da vaga confirmada (241) <span class="selo selo-impl">Implementado</span></h3>
+    <p>
+      Em parte dos Editais o próximo passo não está escrito: no de designer, por exemplo, só há o valor da bolsa. Desde 29/12 (#781), a tela da convocação tem a parte
+      <span class="rotulo-ui">Depois da vaga confirmada</span>. Quem gere a comissão lê ali o que o Edital já diz, escreve o que falta e usa <span class="rotulo-ui">Publicar o texto</span>.
+      O texto aparece na <a href="#vaga-confirmada">página de quem tem a vaga confirmada</a>, como orientação da comissão e com a data.
+    </p>
+    <ul>
+      <li><strong>É do Perfil, e não da pessoa.</strong> Vale para quem já tinha a vaga confirmada e para quem vier a ter. Uma marca publica o mesmo texto nos outros Perfis do Edital, dizendo antes em quantos ele substitui outro.</li>
+      <li><strong>Muda e sai quando for preciso.</strong> Publicar de novo troca o texto; deixar o campo vazio e publicar o retira. Os anteriores continuam gravados, com autor e data, e cada mudança vai à trilha.</li>
+      <li><strong>Ninguém recebe e-mail por isso.</strong> A pessoa lê quando abrir a página, e a tela avisa a comissão.</li>
+      <li><strong>É opcional.</strong> A falta do texto não impede ato nenhum. São até 2.000 caracteres, iguais para todos, sem nome nem dado de candidato. O texto não muda o Edital.</li>
+      <li><strong>Duas pessoas ao mesmo tempo.</strong> Quem publica sobre um texto que mudou desde que a tela abriu é avisado e lê o que está publicado. Nada se grava por cima.</li>
+      <li><strong>Com o Processo encerrado ou o Edital cancelado</strong>, o texto só se lê. No Edital cancelado, ele também sai da página da pessoa.</li>
+    </ul>
+    <p class="miudo">
+      Uma tabela append-only nova, <code>convocacao_textodepoisdavaga</code> (<code>convocacao/0015</code>): o provisionamento passou a proteger 100. O ato mora em <code>convocacao/application/depois_da_vaga.py</code>; a tela, em
+      <code>interface/views_depois_da_vaga.py</code>.
     </p>
 
   </section>
@@ -14735,7 +14754,7 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
       <li><span class="passo">7 · Comprovante</span><span class="titulo">Protocolo legível, PDF autenticável e e-mail <span class="selo selo-impl">Implementado</span></span>
         <p><code>INS-2026-K7M4Q2PX</code>: opaco de propósito — uma sequência diria quantas inscrições existem —, e legível de propósito — sem <code>0</code>/<code>O</code> nem <code>1</code>/<code>I</code>/<code>L</code>, porque é ditado ao telefone. O ano é o do <em>envio</em>. O comprovante traz um código de verificação que só o servidor sabe gerar; quem confere é a gestão, na inscrição. Uma confirmação vai por e-mail (<em>“Sua inscrição foi enviada — Edital NN/AAAA”</em>), uma vez só, e o comprovante diz se ela saiu e permite pedi-la de novo (<a href="#confirmacao-da-inscricao">181</a>).</p></li>
       <li><span class="passo">8 · Acompanhamento</span><span class="titulo">Primeiro a situação, depois a evidência <span class="selo selo-impl">Implementado</span></span>
-        <p>Desde a 063, a página abre por <span class="rotulo-ui">Sua situação</span>: um rótulo, o <em>por quê</em> e o <em>o que fazer</em> — <em>“Convocado”</em>, <em>“Aguardando chamada”</em>, <em>“Aguardando resultado definitivo”</em>, <em>“Eliminado”</em>, ou o desfecho da convocação, como <em>“Vaga aceita”</em>. Logo abaixo, o prazo: <em>“Se você discordar de {lista — marco}, pode recorrer até …”</em>, também para Resultado de Etapa. Depois vêm a <span class="rotulo-ui">Classificação por lista</span> — um cartão <em>“{lista} — {marco}”</em> com <em>“Nº lugar”</em> ou <em>“Sem posição nesta lista”</em> e o motivo — e as Etapas: <em>“Habilitada · pontuação 8”</em> com o motivo e, no desfavorável, a <span class="rotulo-ui">Fundamentação escrita por quem avaliou</span>, só a do próprio candidato. Ver <a href="#g-situacao-da-inscricao">Situação da inscrição</a>.</p>
+        <p>Desde a 063, a página abre por <span class="rotulo-ui">Sua situação</span>: um rótulo, o <em>por quê</em> e o <em>o que fazer</em> — <em>“Convocado”</em>, <em>“Aguardando chamada”</em>, <em>“Aguardando resultado definitivo”</em>, <em>“Eliminado”</em>, ou o desfecho da convocação, como <em>“Vaga confirmada”</em>. Logo abaixo, o prazo: <em>“Se você discordar de {lista — marco}, pode recorrer até …”</em>, também para Resultado de Etapa. Depois vêm a <span class="rotulo-ui">Classificação por lista</span> — um cartão <em>“{lista} — {marco}”</em> com <em>“Nº lugar”</em> ou <em>“Sem posição nesta lista”</em> e o motivo — e as Etapas: <em>“Habilitada · pontuação 8”</em> com o motivo e, no desfavorável, a <span class="rotulo-ui">Fundamentação escrita por quem avaliou</span>, só a do próprio candidato. Ver <a href="#g-situacao-da-inscricao">Situação da inscrição</a>.</p>
         <p><strong>Com o Edital cancelado ou encerrado, a situação não promete resultado (#616, 16/12).</strong> A situação lê também o desfecho do Edital — o mesmo que já interrompe o Cronograma —, e a regra, decidida pelo usuário, é <em>o fato da pessoa fica, a promessa sai</em>. Antes, o topo do acompanhamento do Edital cancelado seguia dizendo <em>“Inscrição enviada · Nada por enquanto. O resultado será publicado conforme o Edital.”</em></p>
         <div class="rolagem"><table>
           <thead><tr><th>Caso</th><th>O que a tela diz</th></tr></thead>
@@ -14851,7 +14870,7 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
       <li><span class="passo">1</span><span class="titulo">O título por estado</span>
         <p>Sob o contexto curto (<em>“‹Perfil› · Edital NN/AAAA”</em>): <em>“Você tem uma convocação!”</em> (enquanto há o que fazer, ou o GPS não sabe se há), <em>“Acompanhe sua convocação”</em> (chamada aberta e <strong>sem</strong> providência pendente — 154), <em>“O prazo desta
           convocação terminou”</em>, <em>“O envio pelo portal está encerrado”</em> ou <em>“Resultado da sua convocação”</em>, e
-          por que a pessoa foi chamada, logo abaixo.</p></li>
+          por que a pessoa foi chamada, logo abaixo. Com a <a href="#vaga-confirmada">vaga confirmada</a>, o painel verde.</p></li>
       <li><span class="passo">2</span><span class="titulo">O cartão do prazo</span>
         <p>A data, a hora (<code>HHhMM</code>), o dia da semana e quantos dias faltam, no fuso das settings, pela mesma função
           que o e-mail usa. Numa chamada corrigida, o cartão diz <em>“Convocação corrigida: este é o prazo válido.”</em></p></li>
@@ -14864,8 +14883,8 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
         <p><span class="rotulo-ui">O que falta</span>, com um cartão por documento (<span class="rotulo-ui">Precisa de
           correção</span>, <span class="rotulo-ui">Aguardando conferência</span>, <span class="rotulo-ui">Reenviado — aguardando nova conferência</span>, <span class="rotulo-ui">Conferido</span>,
           <span class="rotulo-ui">Opcional</span>) e, com âncora própria, o Requerimento a preencher; o que você já apresentou;
-          e, com o desfecho, <span class="rotulo-ui">Resultado registrado</span>, com <em>“Este registro não é matrícula, bolsa
-          nem contrato.”</em> A sucessora traz, nos dados do ato, a linha <span class="rotulo-ui">Convocação
+          e, com o desfecho, <span class="rotulo-ui">Resultado registrado</span> ou, na <a href="#vaga-confirmada">vaga
+          confirmada</a>, <span class="rotulo-ui">Próximos passos</span>. A sucessora traz, nos dados do ato, a linha <span class="rotulo-ui">Convocação
           substituída</span>.</p></li>
     </ol>
     <p>
@@ -14919,8 +14938,8 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
     <h3 id="desfecho-comunicado">O desfecho comunicado ao candidato (156) <span class="selo selo-parc">Parcial</span></h3>
     <p>
       As telas são de novembro e de 23/12; o e-mail é de 26/12. <strong>O desfecho em duas camadas</strong>: o
-      acompanhamento e a convocação dizem uma frase simples por espécie — <em>“A comissão registrou o resultado da sua
-      convocação em ‹data›. Este registro não é matrícula, bolsa nem contrato.”</em>, ou, no não atendimento, que o prazo
+      acompanhamento e a convocação dizem uma frase simples por espécie — <em>“A comissão confirmou a sua
+      vaga em ‹data›.”</em> (241), ou, no não atendimento, que o prazo
       terminou sem que a convocação fosse atendida —, e o fundamento gravado no ato fica logo abaixo, palavra por palavra,
       recolhido em <span class="rotulo-ui">Fundamento do registro</span>. A frase é derivada a cada leitura e nunca se grava.
       <strong>Por que a pessoa foi chamada</strong>: a convocação aberta diz, por espécie, se ela foi chamada pela posição,
@@ -14947,7 +14966,7 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
     <p>
       A convocação que não pedia documento pelo GPS dizia só <em>“Siga as instruções do Edital”</em>, e o único botão da página era o de desistir.
       Agora há <strong>uma página só</strong>, e ela diz por que a pessoa foi chamada, até quando, o que fazer e em que passo está. Há no máximo uma ação principal, e desistir nunca é a única.
-      Desde a <a href="#carta-da-convocacao">231</a>, quem é chamado para vaga e ainda não respondeu encontra no alto o painel verde com a boa notícia.
+      Desde a <a href="#carta-da-convocacao">231</a>, quem é chamado para vaga e ainda não respondeu encontra no alto o painel verde com a boa notícia; ele volta com a <a href="#vaga-confirmada">vaga confirmada</a>.
     </p>
     <div class="rolagem">
       <table>
@@ -14961,7 +14980,8 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
           <tr><td>Tudo o que foi pedido chegou</td><td><em>“Aguardar a análise da comissão”</em> ou <em>“Aguardar o resultado”</em>, conforme o que falta do lado dela</td><td>Conferir o que enviou</td></tr>
           <tr><td>Prazo vencido, sem resultado</td><td>Que o prazo terminou e com quem falar. A página não manda mais atender</td><td>O Edital publicado</td></tr>
           <tr><td>Processo encerrado ou cancelado</td><td>Que o portal não recebe mais envios. <em>Minhas inscrições</em> deixou de chamá-la de aberta</td><td>O Edital publicado</td></tr>
-          <tr><td>Resultado registrado</td><td>O resultado e o próximo passo, pela seção do Edital que trata dele</td><td>O Edital publicado</td></tr>
+          <tr><td><a href="#vaga-confirmada">Vaga confirmada</a> (241)</td><td>O painel de parabéns e <span class="rotulo-ui">Próximos passos</span>: a orientação da comissão, as próximas datas e o que o Edital diz</td><td>O Edital publicado</td></tr>
+          <tr><td>Outro resultado registrado</td><td>O resultado; no indeferimento, a seção do Edital que trata dos recursos</td><td>O Edital publicado</td></tr>
           <tr><td>Não atendimento <a href="#revisao-do-nao-atendimento">tornado sem efeito</a> (212)</td><td>Antes de tudo, <em>“O registro de que você não atendeu a esta convocação, de ‹data›, foi tornado sem efeito em ‹data›. A comissão vai analisar a sua convocação e registrar o resultado.”</em>, com <span class="rotulo-ui">Motivo da revisão</span> recolhido. Com o Processo terminado ou o Edital cancelado, a página não anuncia análise</td><td>Conforme a situação em que a convocação voltou</td></tr>
         </tbody>
       </table>
@@ -14981,6 +15001,41 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
     <details class="evidencia"><summary>Onde isso mora no código</summary><div class="evidencia-corpo"><dl>
       <dt>A situação</dt><dd><code>portal/atendimento.py</code>, sem banco nem relógio · <code>convocacao/domain/o_que_fazer.py</code></dd>
       <dt>Especificação</dt><dd><code>specs/214-atendimento-da-convocacao/</code></dd>
+    </dl></div></details>
+
+    <h3 id="vaga-confirmada">Quem tem a vaga confirmada lê os próximos passos (241) <span class="selo selo-parc">Parcial</span></h3>
+    <p>
+      Quem cumpria o que a convocação pediu e tinha o aceite registrado lia <em>“Vaga aceita”</em>, que aquilo não era matrícula, bolsa nem contrato, e um link para o Edital inteiro.
+      Não sabia se a vaga era sua nem o que fazer. Desde 29/12 (#781 e #782), a página abre no painel verde, <em>“Parabéns, ‹primeiro nome›! Sua vaga está confirmada.”</em>, e segue com
+      <span class="rotulo-ui">Próximos passos</span>: <em>“Você não precisa enviar mais nada por aqui.”</em> e, em destaque, de onde vem a orientação.
+    </p>
+    <div class="rolagem">
+      <table>
+        <thead><tr><th>De onde vem a orientação</th><th>O que a página destaca</th></tr></thead>
+        <tbody>
+          <tr><td>A comissão escreveu <a href="#texto-depois-da-vaga">o texto dela</a></td><td><em>“Siga a orientação da comissão.”</em>, com o texto e a data; o Edital vem recolhido</td></tr>
+          <tr><td>O Edital tem a seção <em>Acesso ao curso</em></td><td><em>“Leia as orientações do Edital e anote os prazos.”</em></td></tr>
+          <tr><td>O Edital tem só a da matrícula, a da homologação ou, sem elas, a da convocação</td><td><em>“Leia as orientações do Edital.”</em></td></tr>
+          <tr><td>Não há texto a mostrar</td><td><em>“Veja no Edital se há outras providências.”</em> e a quem perguntar</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li><strong>O acesso ao curso vem primeiro, e aberto.</strong> Nos três modelos de ingresso do GPS, é nele que está em quantos dias a matrícula se cancela por falta de acesso à sala virtual. No de sorteio com reserva, esse
+        prazo ficava no meio de quase cinco mil caracteres. As outras seções vêm recolhidas. O texto é o publicado, sem resumo nem interpretação.</li>
+      <li><strong>As próximas datas</strong> são os Eventos do Cronograma que ainda não aconteceram. Com o Edital encerrado ou cancelado, nenhuma aparece.</li>
+      <li><strong>A página não diz que acabou.</strong> O sistema não sabe se ainda há o que fazer fora dele, e a falta de texto não prova a falta de obrigação. A ressalva <em>“A confirmação da vaga não substitui a matrícula, a
+        concessão da bolsa nem a contratação.”</em> fica no fim, em <span class="rotulo-ui">Sobre esta convocação</span>, com o motivo da chamada.</li>
+      <li><strong>O mesmo nome em todo lugar.</strong> <em>“Vaga confirmada”</em> substitui <em>“Vaga aceita”</em> no acompanhamento e em <em>Minhas inscrições</em>, e o acompanhamento leva por
+        <span class="rotulo-ui">Ver os próximos passos</span>. Quem foi regularizado lê a mesma página, com a frase da regularização. Os outros cinco resultados ficaram como eram.</li>
+    </ul>
+    <div class="aviso aviso-lacuna"><span class="titulo">O que falta é com pessoas</span>
+      <p>A página ainda não foi mostrada a cinco pessoas que não conhecem o sistema (SC-7702). <span class="selo selo-parc">Parcial</span></p>
+    </div>
+    <details class="evidencia"><summary>Onde isso mora no código</summary><div class="evidencia-corpo"><dl>
+      <dt>As frases e os trechos</dt><dd><code>portal/atendimento.py</code> (<code>_vaga_confirmada</code>, <code>trechos_depois_da_vaga</code>) · <code>portal/desfecho.py</code></dd>
+      <dt>A tela</dt><dd><code>portal/views.py</code> · <code>_painel_da_convocacao.html</code> · <code>_vaga_confirmada.html</code></dd>
+      <dt>Especificação</dt><dd><code>specs/241-vaga-confirmada/</code></dd>
     </dl></div></details>
 
     <h3 id="convocacao-pelo-link">O link leva à convocação, e o e-mail diz o que fazer <span class="selo selo-impl">Implementado</span></h3>
@@ -15294,7 +15349,7 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
           <li>O parecer de quem o avaliou, só o dele, no resultado desfavorável, enquanto cabe contestar.</li>
           <li>A própria posição em cada lista do resultado divulgado (<em>“Nº lugar”</em> ou <em>“Sem posição nesta lista”</em>) e a lista pública, com o prazo de recurso.</li>
           <li>Os documentos que enviou, o que era facultativo, o comprovante e o código de verificação.</li>
-          <li>A própria convocação — espécie, fundamento, vencimento, <em>“Comunicação enviada em”</em>, com a data da primeira mensagem se houve reenvio, e, depois, <em>“Resultado registrado: {Vaga aceita…}”</em>, a frase simples do desfecho e o fundamento recolhido (156); o prazo num formato só, <em>“O prazo ainda não começou a correr: ele conta a partir do envio da comunicação.”</em> e, vencido, <em>“O fim do prazo não decide nada sozinho: quem registra o resultado é a comissão.”</em>; com documentos, o que falta, o que está com a comissão e o motivo de cada pendência, sem o nome de quem conferiu (<a href="#convocado-no-portal">118</a>) — por <span class="rotulo-ui">Ver convocação</span>.</li>
+          <li>A própria convocação — espécie, fundamento, vencimento, <em>“Comunicação enviada em”</em>, com a data da primeira mensagem se houve reenvio, e, depois, o resultado: com a <a href="#vaga-confirmada">vaga confirmada</a>, o painel de parabéns e os próximos passos; nos demais, <em>“Resultado registrado: {Indeferido na convocação…}”</em>, a frase simples do desfecho; e, sempre, o fundamento recolhido (156); o prazo num formato só, <em>“O prazo ainda não começou a correr: ele conta a partir do envio da comunicação.”</em> e, vencido, <em>“O fim do prazo não decide nada sozinho: quem registra o resultado é a comissão.”</em>; com documentos, o que falta, o que está com a comissão e o motivo de cada pendência, sem o nome de quem conferiu (<a href="#convocado-no-portal">118</a>) — por <span class="rotulo-ui">Ver convocação</span>.</li>
           <li>O próprio requerimento, enviado e anterior.</li>
           <li><strong>Não vê:</strong> “titular”, “suplente”, “classificado”, “aprovado”, “dentro das vagas”, “lista de espera”, a posição na fila de chamada, os números da ocupação, o atestado de fato externo, parecer ou nota de terceiros.</li>
         </ul>
@@ -17366,6 +17421,8 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
 <tr data-marca="impl"><td><a href="#convocacao-fluxo">Avisar os convocados de uma chamada por publicação</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Provado pela suíte, não percorrido na tela (066).</td></tr>
 <tr data-marca="impl"><td><a href="#aviso-da-convocacao">Avisar cada convocado por e-mail quando a convocação é publicada, com reenvio do que não saiu</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Nasce com a publicação (214). Não conferido num servidor de correio real.</td></tr>
 <tr data-marca="impl"><td><a href="#carta-da-convocacao">Chamar para a vaga com uma carta, e ler o e-mail como ele chega antes de confirmar</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Vaga inicial e vaga que ficou livre, por publicação ou por mensagem individual (231). Não lida em Gmail, Outlook nem celular real.</td></tr>
+<tr data-marca="impl"><td><a href="#texto-depois-da-vaga">Escrever o que acontece depois da vaga confirmada, por Perfil</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Opcional, e sem e-mail (241).</td></tr>
+<tr data-marca="parc"><td><a href="#vaga-confirmada">Dizer à pessoa que a vaga está confirmada e quais são os próximos passos</a></td><td><span class="selo selo-parc">Parcial</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Pela orientação da comissão ou pelo Edital publicado (241). Falta mostrar a cinco pessoas (SC-7702).</td></tr>
 <tr data-marca="impl"><td><a href="#lembrete-da-convocacao">Lembrar o prazo da convocação e confirmar o que foi recebido, por e-mail</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Automáticos: o lembrete, às 9h do segundo dia antes do vencimento; o comprovante, quando a entrega se completa (213). Não conferidos num servidor de correio real.</td></tr>
 <tr data-marca="impl"><td><a href="#como-a-pessoa-atende">Declarar no Edital onde a convocação é publicada e como a pessoa atende</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Cinco respostas; sem elas, o Edital que convoca não publica (217). Falta o teste com pessoas.</td></tr>
 <tr data-marca="impl"><td><a href="#recebimento-presencial">Registrar os documentos recebidos no balcão</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Opcional, e só na entrega pessoal (217).</td></tr>
@@ -19159,7 +19216,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
         <tr><td>Custo de consulta num Processo grande</td><td>Medido em 28/09: linear, ~7 consultas por Edital + 3 por Etapa. Otimizar é decisão, não lacuna</td><td><code>doc/validacao-de-unidades-pre-piloto-2026-09-28.md</code></td></tr>
         <tr><td>Teste instável (CPF × token CSRF); README declarava 31 tabelas</td><td>O token é retirado antes de afirmar; o README deixou de fixar o número e um teste confere a tabela de incrementos</td><td><code>tests/integration/identidade/test_adicionar_credencial.py</code>; <code>tests/test_readme_acompanha_o_codigo.py</code></td></tr>
         <tr><td>“Qual Edital precisa de atenção?”: o recurso era agregado e o resto, lista plana</td><td>147: <em>“Precisa de atenção (N em M Editais)”</em>, agrupado por Edital, com o centro de controle (136, 138) e Minhas atividades (160)</td><td><code>interface/templates/interface/processo_detalhe.html</code></td></tr>
-        <tr><td>Duas grafias para o desfecho no portal (<em>“Aceite”</em> e <em>“Vaga aceita”</em>)</td><td>156 (FR-6405): a lista usa o mesmo rótulo</td><td><code>portal/views.py</code>; <code>portal/situacao.py</code></td></tr>
+        <tr><td>Duas grafias para o desfecho no portal (<em>“Aceite”</em> e <em>“Vaga aceita”</em>)</td><td>156 (FR-6405): a lista usa o mesmo rótulo, que desde a 241 é <em>“Vaga confirmada”</em></td><td><code>portal/views.py</code>; <code>portal/situacao.py</code></td></tr>
         <tr><td>O texto do portal para o <code>CR</code> só conferido no navegador</td><td>Testes automáticos (FR-2414 a FR-2416)</td><td><code>tests/integration/portal/test_detalhe_selecao.py</code></td></tr>
         <tr><td><code>pessoa-&lt;uuid&gt;</code> nos históricos</td><td>107, incremento 2: a tag <code>nome_de_pessoa</code> em 30 templates; só cai no identificador se a pessoa não resolve. O <code>doc/ativacao-do-sso-institucional.md</code> §3 está desatualizado ao dizer o contrário</td><td><code>interface/templatetags/interface_extras.py</code></td></tr>
         <tr><td>“Cinco das sete famílias do Kit não existem”</td><td>Hoje são oito (institucional, pós lato sensu, FIC, aperfeiçoamento, Libras, UAB, TMD e internos)</td><td><code>interface/kit_familias/__init__.py</code></td></tr>
@@ -19317,6 +19374,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
       <table>
         <thead><tr><th>Data</th><th>Base</th><th>O que mudou</th></tr></thead>
         <tbody>
+          <tr><td>29/12/2026</td><td>A vaga confirmada (241, #781 e #782)</td><td><a href="#vaga-confirmada">Quem tem a vaga confirmada lê os próximos passos</a> e <a href="#texto-depois-da-vaga">a comissão diz o que acontece depois</a>, seções novas. Também a página da convocação, o painel verde, o rótulo do aceite e o catálogo de capacidades. Registro em <code>CHANGELOG-2026-12-29-vaga-confirmada.md</code>.</td></tr>
           <tr><td>29/12/2026</td><td>O contato do Edital (238, #770)</td><td><a href="#contato-do-edital">O contato do Edital, e quem recebe as respostas aos e-mails</a>, seção nova. Também a etapa Identificação, a Retificação, a página pública, os e-mails, os modelos do GPS, o cadastro de unidades (canal obrigatório, sem o <code>PORTAL_ATENDIMENTO</code>), o diagnóstico e o glossário. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
           <tr><td>29/12/2026</td><td>O requerimento assinado (240, #776) e o prazo do e-mail sem conta (235, #774)</td><td><a href="#recuperacao-de-acesso">Recuperar o acesso</a>: o requerimento se anexa ao pedido, e quem aprova o abre. O registro de um e-mail que nunca entrou passou de 30 para 60 dias. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
           <tr><td>29/12/2026</td><td>O rastro de todo e-mail (239, #772)</td><td><a href="#rastro-de-todo-email">Todo e-mail deixa registro</a>, no Apoio ao atendimento: o texto dos avisos, a falta de conexão e as mensagens da equipe. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
