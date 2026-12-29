@@ -10,7 +10,7 @@ divergem: uma esquece o `for`, outra o `aria-describedby`, e a rubrica de acessi
 que ficar sem rótulo. Um laço sobre esta lista faz a marcação ser a mesma nos vinte.
 
 **Os rótulos vêm do domínio, e não daqui.** `requerimentos/domain/rotulos.py` os guarda porque os
-**dois** canais os leem: o candidato preenche *"Faixa de renda somada da família"* e quem conduz lê
+**dois** canais os leem: o candidato preenche *"Faixa de renda"* e quem conduz lê
 o valor declarado sob o mesmo nome. Escrevê-los duas vezes os faria divergir na primeira correção —
 e a divergência apareceria justamente numa conversa em que as duas pessoas olham telas diferentes do
 mesmo dado. O que mora aqui é o que é **só desta tela**: tipo de controle, largura, `autocomplete` e
@@ -19,7 +19,7 @@ o que fecha quando o CEP é reconhecido.
 
 from dataclasses import dataclass, field
 
-from processo_seletivo.requerimentos.domain import nomes, rotulos
+from processo_seletivo.requerimentos.domain import nomes, paises, rotulos
 
 TEXTO = "texto"
 DATA = "data"
@@ -52,6 +52,10 @@ class Campo:
     # Somente leitura **enquanto o CEP for reconhecido** (T030). Não é o mesmo que derivado: o
     # código IBGE nunca é editável, e estes voltam a abrir quando a referência não responde.
     fecha_com_o_cep: bool = False
+    # Só cabe a quem deu uma destas respostas a outro campo: `(campo, valores)` (242, FR-14421). O
+    # script esconde o resto; **sem ele tudo aparece**, com a `ajuda` dizendo a quem se dirige, e o
+    # comando descarta o que não cabe.
+    mostrar_se: tuple = ()
 
 
 @dataclass(frozen=True)
@@ -69,6 +73,7 @@ def _opcoes(valores, rotulos):
 
 SEXO = _opcoes(nomes.SEXOS, rotulos.SEXO)
 NACIONALIDADE = _opcoes(nomes.NACIONALIDADES, rotulos.NACIONALIDADE)
+PAIS = tuple(paises.PAISES.items())
 ESTADO_CIVIL = _opcoes(nomes.ESTADOS_CIVIS, rotulos.ESTADO_CIVIL)
 UF = tuple((sigla, sigla) for sigla in nomes.UFS)
 
@@ -96,12 +101,29 @@ GRUPOS = (
         "Sobre você",
         (
             _campo("data_de_nascimento", tipo=DATA, largura="curto", autocomplete="bday"),
-            _campo("municipio_natal"),
-            _campo("uf_natal", tipo=ESCOLHA, opcoes=UF, largura="curto"),
             # **Lista, e não mais texto livre** (`031`, `D-008`). O exemplo *"Brasileira"* que
             # estava aqui é justamente o que a lista fechada elimina: ele produzia *"Brasileira"*,
             # *"Brasil"* e *"BRASIL"* na mesma coluna.
-            _campo("nacionalidade", tipo=ESCOLHA, opcoes=NACIONALIDADE, largura="curto"),
+            #
+            # **Antes do lugar de nascimento desde a `242`**: é a resposta dela que diz se a UF se
+            # pergunta, e se o país se pergunta.
+            _campo("nacionalidade", tipo=ESCOLHA, opcoes=NACIONALIDADE),
+            _campo(
+                "pais_da_nacionalidade",
+                tipo=ESCOLHA,
+                opcoes=PAIS,
+                ajuda="Só para nacionalidade estrangeira.",
+                mostrar_se=("nacionalidade", (nomes.ESTRANGEIRA,)),
+            ),
+            _campo("municipio_natal"),
+            _campo(
+                "uf_natal",
+                tipo=ESCOLHA,
+                opcoes=UF,
+                largura="curto",
+                ajuda="Só para quem nasceu no Brasil.",
+                mostrar_se=("nacionalidade", ("", nomes.BRASIL)),
+            ),
             _campo("sexo", tipo=ESCOLHA, opcoes=SEXO, largura="curto"),
             # Sem ajuda: *"as categorias são as do IBGE"* é curiosidade, e *"declarar é opcional"*
             # já está dito pela opção **Prefiro não declarar**, que a pessoa lê ao abrir a lista.
@@ -133,9 +155,11 @@ GRUPOS = (
             _campo("zona_eleitoral", largura="curto", exemplo="034"),
             _campo("secao_eleitoral", largura="curto", exemplo="0128"),
         ),
-        # **Nem toda pessoa tem o título em mãos, e nenhum Edital o exige para matricular.** Dizê-lo
-        # aqui evita que alguém pare o preenchimento para procurar o documento.
-        nota="Deixe em branco se não tiver o título de eleitor em mãos.",
+        # **Tudo aqui é facultativo desde a `242`** (FR-14440): o CPF já identifica. Dizê-lo evita
+        # que alguém pare o preenchimento para procurar o documento, e a frase da carteira nova
+        # responde a quem não acha número nenhum além do CPF.
+        nota="Seu CPF já identifica você: preencha só o que tiver em mãos. Na carteira de "
+        "identidade nova, o número é o do próprio CPF.",
     ),
     Grupo(
         "Contato",
@@ -156,10 +180,12 @@ GRUPOS = (
     ),
     Grupo(
         "Renda",
-        (_campo("renda_familiar_faixa", tipo=ESCOLHA, opcoes=RENDA, largura="largo"),),
-        # O rótulo do campo já diz *somada da família*; o que a nota acrescenta é **inclusive a
-        # sua** — que é onde a conta erra.
-        nota="Some a renda de todas as pessoas do domicílio, inclusive a sua.",
+        (_campo("renda_por_pessoa_faixa", tipo=ESCOLHA, opcoes=RENDA, largura="largo"),),
+        # A conta inteira, porque é ela que erra (242, FR-14430): quem soma e não divide declara
+        # três faixas acima. **Crianças e quem não tem renda** entram na divisão.
+        nota="Some a renda de todas as pessoas da casa, inclusive a sua, e divida pelo número de "
+        "pessoas. Conte também as crianças e quem não tem renda. Exemplo: 2 salários mínimos "
+        "para 4 pessoas dão meio salário mínimo por pessoa.",
     ),
     Grupo(
         GRUPO_DO_ENDERECO,

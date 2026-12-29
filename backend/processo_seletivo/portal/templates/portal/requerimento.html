@@ -173,7 +173,7 @@ rolagem inteira de volta.
     {% for nota in grupo.notas_do_caso %}<p class="sub">{{ nota }}</p>{% endfor %}
     <div class="grade-de-campos">
     {% for linha in grupo.campos %}
-    <div class="campo{% if linha.campo.largura %} {{ linha.campo.largura }}{% endif %}">
+    <div class="campo{% if linha.campo.largura %} {{ linha.campo.largura }}{% endif %}"{% if linha.mostrar_se %} data-mostrar-se="{{ linha.mostrar_se.0 }}" data-valores="{{ linha.mostrar_se.1|join:' ' }}"{% if '' in linha.mostrar_se.1 %} data-sem-resposta{% endif %}{% endif %}>
       <label for="{{ linha.campo.nome }}">{{ linha.campo.rotulo }}</label>
       {% if linha.campo.tipo == "escolha" %}
       <select id="{{ linha.campo.nome }}" name="{{ linha.campo.nome }}"
@@ -251,5 +251,6 @@ rolagem inteira de volta.
 </form>
 {% load static %}<script src="{% static 'portal/cep.js' %}" defer></script>
 <script src="{% static 'portal/requerimento.js' %}" defer></script>
+<script src="{% static 'portal/condicionais.js' %}" defer></script>
 {% endif %}
 {% endblock %}

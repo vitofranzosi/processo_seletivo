@@ -75,21 +75,18 @@ class TestComAPermissao:
 
         assert rotulos.COR_RACA[campos_declarados["cor_raca"]] in corpo
         assert campos_declarados["cor_raca"] not in corpo, "o código guardado não vai para a tela"
-        assert rotulos.RENDA[campos_declarados["renda_familiar_faixa"]] in corpo
+        assert rotulos.RENDA[campos_declarados["renda_por_pessoa_faixa"]] in corpo
 
-    def test_o_rotulo_da_renda_diz_que_ela_e_somada(
+    def test_o_rotulo_da_renda_diz_que_ela_e_por_pessoa(
         self, client, seletor_ligado, inscricao_com_requerimento
     ):
-        """`FR-412` e `R-7`: a coluna de destino significa valor **por pessoa**, e a faixa não.
-
-        A divergência é conhecida e decidida. Escrever só "Renda familiar" a propagaria por
-        ambiguidade de redação — que é o modo de um achado registrado virar defeito silencioso.
-        """
+        """242, FR-14430: "Renda familiar" sozinho não diz se é a soma ou a de cada um."""
         identificar(client, "ana.gestora", ["gestor"])
 
         corpo = dossie(client, inscricao_com_requerimento).content.decode()
 
-        assert "somada da família" in corpo
+        assert "Faixa de renda da família, por pessoa" in corpo
+        assert "somada da família" not in corpo
 
     def test_o_instante_e_a_versao_aceita_aparecem(
         self, client, seletor_ligado, inscricao_com_requerimento

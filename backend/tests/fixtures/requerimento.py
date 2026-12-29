@@ -87,7 +87,7 @@ def campos_de_exemplo():
         "rg_orgao_emissor": "SSP-ES",
         "rg_expedido_em": "2015-06-01",
         "telefone_celular": "(27) 99999-0000",
-        "renda_familiar_faixa": nomes.DE_MEIO_A_UM,
+        "renda_por_pessoa_faixa": nomes.DE_MEIO_A_UM,
         "cep": "29040860",
         "logradouro": "Rua Barão de Mauá",
         "numero": "30",

@@ -257,7 +257,14 @@ def compor(*, ator, edital, especie: str, referencia: str) -> Composicao:
                 (quem, coluna, achada)
                 for _, lacunas, _ in ordenadas
                 for quem, coluna, achada in lacunas
-            ]
+            ],
+            # Só avisa do desvio quem ainda declarou a soma da família (242, FR-14433).
+            com_renda_da_familia=any(
+                declarado.renda_familiar_faixa and not declarado.renda_por_pessoa_faixa
+                for declarado in (
+                    declaracoes.por_inscricao[alcancado.inscricao.id] for alcancado in alcancados
+                )
+            ),
         ),
         requerimentos=requerimentos,
         versao_do_resultado=_versao_do_resultado(edital, escolhida),

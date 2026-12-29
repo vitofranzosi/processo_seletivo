@@ -37,7 +37,7 @@ def requerimento_de_exemplo(**sobrescritas):
         "secao_eleitoral": "0128",
         "telefone_celular": "(27) 98888-7766",
         "necessidade_especifica": "NENHUMA",
-        "renda_familiar_faixa": requerimento_nomes.DE_UM_E_MEIO_A_DOIS_E_MEIO,
+        "renda_por_pessoa_faixa": requerimento_nomes.DE_UM_E_MEIO_A_DOIS_E_MEIO,
         "cep": "29040860",
         "logradouro": "Rua das Palmeiras",
         "numero": "s/n",

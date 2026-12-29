@@ -92,7 +92,7 @@ class TestNadaMudaSemOEnvio:
         [
             ({"aceite": False}, nomes.DECLARACAO_NAO_ACEITA),
             ({"dados": campos_de_exemplo()}, nomes.SUCESSOR_NAO_AUTORIZADO),
-            ({"dados": {**campos_de_exemplo(), "numero": "31", "rg": ""}}, "field_required"),
+            ({"dados": {**campos_de_exemplo(), "numero": "31", "cep": ""}}, "field_required"),
         ],
         ids=["sem-aceite", "nada-mudou", "campo-faltando"],
     )

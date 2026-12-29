@@ -47,7 +47,7 @@ CAMPOS = {
     "rg_orgao_emissor": "SSP-ES",
     "rg_expedido_em": "2015-06-01",
     "telefone_celular": "(27) 99999-0000",
-    "renda_familiar_faixa": "DE_0_5_A_1",
+    "renda_por_pessoa_faixa": "DE_0_5_A_1",
     "cep": "29040860",
     "logradouro": "Rua Barão de Mauá",
     "numero": "30",
@@ -295,3 +295,39 @@ def test_trocar_o_cep_troca_o_endereco_que_veio_dele(
         "Rua, bairro, município e UF vieram do CEP."
     )
     tela.capturar(pagina, "endereco-depois-da-troca")
+
+
+def test_a_nacionalidade_diz_o_que_se_pergunta(
+    tela, gestor, api_client, manager_headers, process_payload
+):
+    """242, FR-14421, FR-14422: a UF é de quem nasceu aqui, e o país, do estrangeiro.
+
+    E o caso inteiro: quem nasceu em Lisboa, sem RG, envia sem declarar nada falso (SC-7802).
+    """
+    fx = jornada.Montagem(gestor, api_client, manager_headers, process_payload)
+    cenario = jornada.montar("B", fx)
+    pagina = tela.candidato(cenario.pessoa, viewport=LARGURAS["1280"])
+    pagina.goto(f"{tela.servidor.url}/selecoes/inscricoes/{cenario.pessoa.id}/requerimento")
+    uf, pais = pagina.locator("#uf_natal"), pagina.locator("#pais_da_nacionalidade")
+
+    expect(uf).to_be_visible()
+    expect(pais).to_be_hidden()
+    pagina.locator("#nacionalidade").select_option("BRASILEIRA_DO_EXTERIOR")
+    expect(uf).to_be_hidden()
+    expect(pais).to_be_hidden()
+    pagina.locator("#nacionalidade").select_option("ESTRANGEIRA")
+    expect(uf).to_be_hidden()
+    expect(pais).to_be_visible()
+    tela.capturar(pagina, "242-estrangeiro")
+
+    fora = ("uf_natal", "nacionalidade", "rg", "rg_orgao_emissor", "rg_expedido_em")
+    preencher(pagina, {c: v for c, v in CAMPOS.items() if c not in fora})
+    pais.select_option(label="Portugal")
+    pagina.locator("#municipio_natal").fill("Lisboa")
+    pagina.locator("#aceite").check()
+    pagina.get_by_role("button", name="Enviar requerimento").click()
+
+    expect(pagina.get_by_text("Requerimento de Matrícula enviado.").first).to_be_visible()
+    expect(pagina.get_by_text("Portugal")).to_be_visible()
+    expect(pagina.get_by_text("UF onde nasceu")).to_have_count(0)
+    tela.capturar(pagina, "242-estrangeiro-enviado")

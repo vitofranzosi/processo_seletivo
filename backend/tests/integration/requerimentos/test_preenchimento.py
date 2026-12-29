@@ -196,7 +196,8 @@ class TestACopiaParaAFrente:
             ("Brasil", nomes.BRASIL),
             ("Brasileira", nomes.BRASIL),
             ("BRASILEIRO", nomes.BRASIL),
-            ("Portugal", nomes.OUTRO_PAIS),
+            ("Portugal", ""),
+            (nomes.OUTRO_PAIS, ""),
         ],
     )
     def test_a_nacionalidade_historica_chega_traduzida_ao_rascunho_novo(
@@ -209,14 +210,11 @@ class TestACopiaParaAFrente:
     ):
         """`031`, `D-008`: o campo foi texto livre, e a lista fechou depois.
 
-        **Copiar ao pé da letra era o defeito**: `Brasileira` num `<select>` que só conhece
-        `BRASIL` e `OUTRO_PAIS` abre a tela com o campo em branco — a pessoa acha que nunca
-        declarou, e o reaproveitamento que esta cópia existe para oferecer vira um campo a
-        preencher de novo.
+        **Copiar ao pé da letra era o defeito**: `Brasileira` num `<select>` que não a conhece abre
+        a tela com o campo em branco, e o reaproveitamento vira um campo a preencher de novo.
 
-        **`OUTRO_PAIS` não apaga a declaração**: o país escrito continua no requerimento anterior,
-        que é imutável. O que se copia é ponto de partida a confirmar, e dizer *"não é o Brasil"* é
-        mais fiel do que copiar um texto que a lista não aceita.
+        **O que não era Brasil volta à pessoa em branco desde a `242`**: "outro país" não diz se ela
+        é brasileira nascida fora ou estrangeira. O que ela escreveu continua no anterior.
         """
         preencher.abrir_rascunho(inscricao=inscricao_na_inscricao)
         preencher.gravar(

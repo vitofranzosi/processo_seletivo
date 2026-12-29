@@ -5322,6 +5322,7 @@ def _grupos_para_a_tela(requerimento, fechado, do_cep, notas_do_endereco=()):
                     # que é o caso em que ele mais precisa estar aberto (`FR-390`).
                     "fechado": campo.fecha_com_o_cep and fechado,
                     "do_cep": campo.nome in do_cep,
+                    "mostrar_se": campo.mostrar_se,
                 }
                 for campo in grupo.campos
             ],
@@ -5918,7 +5919,7 @@ def _linhas_do_requerimento(requerimento):
                 for campo in campos
             ],
         }
-        for titulo, campos in rotulos_do_requerimento.GRUPOS
+        for titulo, campos in rotulos_do_requerimento.grupos_de(requerimento)
     ]
 
 

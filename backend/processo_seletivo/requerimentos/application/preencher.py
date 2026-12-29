@@ -62,6 +62,7 @@ from processo_seletivo.requerimentos.domain import (
     disponibilidade,
     endereco,
     nomes,
+    rotulos,
 )
 from processo_seletivo.requerimentos.models import RequerimentoDeMatricula
 from processo_seletivo.shared.api.problems import DomainError
@@ -74,6 +75,7 @@ CAMPOS_DECLARADOS = (
     "municipio_natal",
     "uf_natal",
     "nacionalidade",
+    "pais_da_nacionalidade",
     "sexo",
     "cor_raca",
     "estado_civil",
@@ -87,7 +89,9 @@ CAMPOS_DECLARADOS = (
     "secao_eleitoral",
     "telefone_celular",
     "necessidade_especifica",
-    "renda_familiar_faixa",
+    # A soma da família (`renda_familiar_faixa`) saiu com a `242`: não se pergunta mais, e por não
+    # estar aqui também não se copia para a frente (FR-14432).
+    "renda_por_pessoa_faixa",
     "cep",
     "logradouro",
     "numero",
@@ -441,19 +445,21 @@ def _nascimento_do_cadastro(inscricao):
 
 
 def _nacionalidade_na_lista(declarada: str) -> str:
-    """O valor histórico dito no vocabulário de hoje — e `OUTRO_PAIS` quando não era o Brasil.
+    """O valor histórico dito no vocabulário de hoje — e em branco quando ele não basta.
 
-    **`OUTRO_PAIS` não perde a declaração da pessoa**: o país que ela escreveu continua escrito no
-    requerimento anterior, que é imutável e continua legível. O que se copia para a frente é um
-    ponto de partida a confirmar, e afirmar *"não é o Brasil"* é mais fiel do que copiar um texto
-    que a lista não aceita — ou do que deixar em branco, que diria que ela não declarou nada.
+    **Em branco não perde a declaração da pessoa**: o que ela escreveu continua no requerimento
+    anterior, que é imutável e legível. Até a `242` o que não era Brasil virava *outro país*; com
+    três respostas, isso já não diz qual das duas marcar, e escolher por ela seria inventar.
     """
     valor = (declarada or "").strip()
     if not valor or valor in nomes.NACIONALIDADES:
         return valor
+    if valor == nomes.OUTRO_PAIS:
+        # Não diz se é a brasileira nascida fora ou o estrangeiro (242): a pessoa responde de novo.
+        return ""
     sem_acento = unicodedata.normalize("NFKD", valor)
     limpo = "".join(letra for letra in sem_acento if not unicodedata.combining(letra)).lower()
-    return nomes.BRASIL if limpo in nomes.GRAFIAS_HISTORICAS_DE_BRASIL else nomes.OUTRO_PAIS
+    return nomes.BRASIL if limpo in nomes.GRAFIAS_HISTORICAS_DE_BRASIL else ""
 
 
 def abrir_rascunho(*, inscricao, correlation_id=""):
@@ -503,6 +509,7 @@ def gravar(*, inscricao, dados, expected_revision, correlation_id=""):
             RequerimentoDeMatricula, dados, CAMPOS_DA_TELA
         ).items():
             setattr(requerimento, campo, valor)
+        _tirar_o_que_nao_cabe(requerimento)
         _enriquecer_o_endereco(requerimento)
         requerimento.revision += 1
         requerimento.save()
@@ -570,24 +577,49 @@ def _rascunho_para_escrita(inscricao, expected_revision):
 # situação comum e legítima, e travar o envio por isso inventaria exigência que Edital nenhum faz.
 # **O complemento também não**: nem todo endereço tem. **Nem o número**: "s/n" existe. E **nem o
 # código IBGE**, que o candidato não digita e que fica vazio quando o CEP não é reconhecido.
+#: Os que se exigem de todos. **Nascimento e nacionalidade têm regra própria** em
+#: `_do_nascimento`, e os três do RG deixaram de ser exigidos: o CPF basta para identificar, e a Lei
+#: 13.460, art. 10-A, § 1º, veda pedir outro número para isso (242, FR-14440).
 OBRIGATORIOS_PARA_ENVIAR = (
     ("data_de_nascimento", "a data de nascimento"),
-    ("municipio_natal", "o município de nascimento"),
-    ("uf_natal", "a UF de nascimento"),
     ("nacionalidade", "a nacionalidade"),
     ("sexo", "o sexo"),
     ("cor_raca", "a cor ou raça"),
     ("estado_civil", "o estado civil"),
-    ("rg", "o número do documento de identidade"),
-    ("rg_orgao_emissor", "o órgão emissor do documento"),
-    ("rg_expedido_em", "a data de expedição do documento"),
     ("telefone_celular", "o telefone celular"),
-    ("renda_familiar_faixa", "a faixa de renda familiar"),
+    ("renda_por_pessoa_faixa", "a faixa de renda por pessoa"),
     ("cep", "o CEP"),
     ("logradouro", "o logradouro"),
     ("municipio", "o município"),
     ("uf", "a UF"),
 )
+
+
+def _do_nascimento(requerimento):
+    """O que a nacionalidade declarada ainda pede (242, FR-14421, FR-14422).
+
+    Sem nacionalidade, nada: a falta dela já é dita, e cobrar a UF antes de saber se a pessoa nasceu
+    aqui seria repetir o defeito.
+    """
+    if requerimento.nacionalidade == nomes.BRASIL:
+        return (
+            ("municipio_natal", "o município de nascimento"),
+            ("uf_natal", "a UF de nascimento"),
+        )
+    if requerimento.nacionalidade == nomes.ESTRANGEIRA:
+        return (("pais_da_nacionalidade", "o país da nacionalidade"),)
+    return ()
+
+
+def _tirar_o_que_nao_cabe(requerimento):
+    """O campo que a resposta tornou descabido não se grava (242, FR-14421, FR-14422).
+
+    Sem script a tela mostra a UF e o país a todos, e quem trocou a nacionalidade depois de
+    preencher deixaria um requerimento dizendo que a pessoa é francesa e nasceu no Acre.
+    """
+    for campo in ("uf_natal", "pais_da_nacionalidade"):
+        if not rotulos.cabe(campo, requerimento):
+            setattr(requerimento, campo, "")
 
 
 def faltando_para_enviar(requerimento) -> list[str]:
@@ -598,7 +630,7 @@ def faltando_para_enviar(requerimento) -> list[str]:
     a quem fosse expedir documento de matrícula.
     """
     faltando = []
-    for campo, rotulo in OBRIGATORIOS_PARA_ENVIAR:
+    for campo, rotulo in (*OBRIGATORIOS_PARA_ENVIAR, *_do_nascimento(requerimento)):
         valor = getattr(requerimento, campo)
         if valor is None or (isinstance(valor, str) and not valor.strip()):
             faltando.append(rotulo)
@@ -855,6 +887,7 @@ def enviar_atualizacao(
             RequerimentoDeMatricula, dados, CAMPOS_DA_TELA
         ).items():
             setattr(sucessor, campo, valor)
+        _tirar_o_que_nao_cabe(sucessor)
         _enriquecer_o_endereco(sucessor)
         if _conteudo_declarado(sucessor) == _conteudo_declarado(anterior):
             raise DomainError(

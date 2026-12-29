@@ -26,7 +26,7 @@ preenchido a quem lesse o dossiê.
 
 from datetime import date
 
-from processo_seletivo.requerimentos.domain import endereco, nomes
+from processo_seletivo.requerimentos.domain import endereco, nomes, paises
 from processo_seletivo.shared.api.problems import DomainError
 
 # Campo → vocabulário fechado. **A UF entra porque é lista**, ainda que a tela a ofereça como
@@ -37,9 +37,10 @@ LISTAS = {
     # lista, e a razão — nada consumia o código institucional — expirou quando a exportação passou
     # a consumi-lo.
     "nacionalidade": (nomes.NACIONALIDADES, "a nacionalidade"),
+    "pais_da_nacionalidade": (tuple(paises.PAISES), "o país da nacionalidade"),
     "cor_raca": (nomes.CORES, "a cor ou raça"),
     "estado_civil": (nomes.ESTADOS_CIVIS, "o estado civil"),
-    "renda_familiar_faixa": (nomes.FAIXAS_DE_RENDA, "a faixa de renda"),
+    "renda_por_pessoa_faixa": (nomes.FAIXAS_DE_RENDA, "a faixa de renda"),
     "uf": (nomes.UFS, "a UF"),
     "uf_natal": (nomes.UFS, "a UF de nascimento"),
 }

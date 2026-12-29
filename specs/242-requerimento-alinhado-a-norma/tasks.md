@@ -2,13 +2,13 @@
 
 ## Entrega 1 — nascimento, renda e RG
 
-- [ ] T001 [US1] [US2] Campos, listas, saneamento e migration (FR-14420 a FR-14422, FR-14430, FR-14440)
-- [ ] T002 [US1] Completude que depende da nacionalidade; o que não se grava (FR-14421, FR-14422, FR-14441)
-- [ ] T003 [US2] Renda por pessoa, e a antiga legível e não copiada (FR-14430 a FR-14432)
-- [ ] T004 Planilha: nacionalidade, renda e aviso condicional (FR-14423, FR-14433)
-- [ ] T005 Portal: campos que aparecem conforme a resposta, com e sem script
-- [ ] T006 Dossiê, PDF, semente e cenários de treinamento
-- [ ] T007 Testes da entrega e contratos da `029` e da `031`
+- [x] T001 [US1] [US2] Campos, listas, saneamento e migration (FR-14420 a FR-14422, FR-14430, FR-14440)
+- [x] T002 [US1] Completude que depende da nacionalidade; o que não se grava (FR-14421, FR-14422, FR-14441)
+- [x] T003 [US2] Renda por pessoa, e a antiga legível e não copiada (FR-14430 a FR-14432)
+- [x] T004 Planilha: nacionalidade, renda e aviso condicional (FR-14423, FR-14433)
+- [x] T005 Portal: campos que aparecem conforme a resposta, com e sem script
+- [x] T006 Dossiê, PDF, semente e cenários de treinamento
+- [x] T007 Testes da entrega e contratos da `029` e da `031`
 
 ## Entrega 2 — menor de 18 anos
 

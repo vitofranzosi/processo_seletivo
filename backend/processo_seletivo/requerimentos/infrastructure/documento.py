@@ -62,7 +62,10 @@ def render_pdf(requerimento, *, protocolo, identificacao, envio, fora=()) -> byt
     composicao = Composicao(metrica=METRICA_DO_EDITAL)
     composicao.escrever(TITULO.upper(), tamanho=CORPO_ATO, fonte=NEGRITO, alinhamento=CENTRO)
     _grupo(composicao, "Identificação", identificacao)
-    for titulo, campos in rotulos.GRUPOS:
+    grupos = rotulos.grupos_de(requerimento)
+    # A renda sai na medida em que foi declarada (242), e só essa se nomeia entre os que faltam.
+    fora = tuple(campo for _, campos in grupos for campo in campos if campo in fora)
+    for titulo, campos in grupos:
         pares = [
             (rotulos.ROTULOS[campo], rotulos.legivel(campo, getattr(requerimento, campo)))
             for campo in campos

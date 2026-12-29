@@ -92,8 +92,10 @@ class RequerimentoDeMatricula(models.Model):
     # grafias de Brasil e preserva o resto: requerimento enviado é imutável, e converter à força
     # apagaria a declaração de quem já enviou.
     nacionalidade = models.CharField(
-        max_length=60, choices=_escolhas(nomes.NACIONALIDADES), blank=True, default=""
+        max_length=60, choices=_escolhas(nomes.NACIONALIDADES_GRAVADAS), blank=True, default=""
     )
+    # O país do estrangeiro, no código da ISO 3166-1, e `""` para os demais (242, FR-14422).
+    pais_da_nacionalidade = models.CharField(max_length=8, blank=True, default="")
     sexo = models.CharField(max_length=1, choices=_escolhas(nomes.SEXOS))
     cor_raca = models.CharField(
         max_length=20, choices=_escolhas(nomes.CORES), blank=True, default=""
@@ -142,7 +144,15 @@ class RequerimentoDeMatricula(models.Model):
     # --- Renda ------------------------------------------------------------------------------
     # **Mede a soma da família**, e o destino significa per capita. A divergência é conhecida,
     # decidida e registrada no contrato de saída (`R-7`); não há conversão a fazer.
-    renda_familiar_faixa = models.CharField(max_length=24, choices=_escolhas(nomes.FAIXAS_DE_RENDA))
+    #
+    # **Não se pergunta mais desde a `242`** (D-001, D-002). Fica para o que já foi enviado dizer o
+    # que a pessoa declarou; a resposta de agora é a de baixo.
+    renda_familiar_faixa = models.CharField(
+        max_length=24, choices=_escolhas(nomes.FAIXAS_DE_RENDA), blank=True, default=""
+    )
+    renda_por_pessoa_faixa = models.CharField(
+        max_length=24, choices=_escolhas(nomes.FAIXAS_DE_RENDA), blank=True, default=""
+    )
 
     # --- Endereço ---------------------------------------------------------------------------
     cep = models.CharField(max_length=8, blank=True, default="")
@@ -204,8 +214,9 @@ class RequerimentoDeMatricula(models.Model):
                     enviado_em__isnull=False,
                     versao_aceita__isnull=False,
                     declaracao_aceita_em__isnull=False,
+                    # A data de expedição do RG saiu daqui com a `242` (FR-14440): o CPF já
+                    # identifica, e os três dados do RG passaram a facultativos.
                     data_de_nascimento__isnull=False,
-                    rg_expedido_em__isnull=False,
                 )
                 & ~Q(declaracao_hash=""),
                 name="ck_requerimento_enviado_completo",
