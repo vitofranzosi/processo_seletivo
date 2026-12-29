@@ -8,4 +8,4 @@
 - [x] T006 [US1] Mensagens na página da equipe; convite fora da do candidato (FR-14123, FR-14124)
 - [x] T007 [US4] Guarda dos três registros, dos atalhos e da matriz (FR-14103, FR-14130, FR-14131)
 - [x] T008 Revisão datada na `235`, README, `AGENTS.md`, rastreabilidade
-- [ ] T009 Lint, suíte, conferência na tela e revisão do código
+- [x] T009 Lint, suíte, conferência na tela e revisão do código
