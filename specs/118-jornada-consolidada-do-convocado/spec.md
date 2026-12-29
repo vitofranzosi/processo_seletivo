@@ -834,6 +834,7 @@ Cada caso aponta o requisito que o rege. Os casos com letra são cenários da va
   > toda menção ao prazo: a data do vencimento MUST NOT aparecer como prazo em nenhum bloco, cartão,
   > opcional ou frase de conclusão; ela fica só no bloco *Sobre esta convocação*.
 - **FR-3750** *(revista pela `156` em 2026-11-11, que vigora com a implementação dela — a redação anterior está ao fim desta alínea)*:
+  *(Revista pela `241` em 2026-12-29: com aceite ou regularização, valem as frases da FR-14301 à FR-14306.)*
   O desfecho MUST ter, na tela da convocação e no acompanhamento, o mesmo rótulo: o da
   tabela da FR-1172 da `063` (por exemplo, *"Vaga aceita"*). Com aceite ou regularização, as duas
   telas MUST dizer a frase simples da FR-6406 da `156` — que termina em *"Este registro não é

@@ -408,7 +408,7 @@ class TestAChamada:
         [
             ("G", "O prazo desta convocação terminou"),
             ("M", "O envio pelo portal está encerrado"),
-            ("I1", "Resultado da sua convocação"),
+            ("I1", "Sua vaga foi confirmada"),
         ],
     )
     def test_fechada_so_conta_o_que_houve(self, client, fx, letra, titulo):
@@ -566,7 +566,6 @@ def _frases_da_sc_1150(letra):
     """As respostas que a chamada dá pelo próprio texto, por cenário (SC-1150): o título, a etapa
     (abertos), o prazo ou o estado dele, o resumo ou o desfecho, e, abertos, a consequência e a
     ressalva; em P7, o selo *"Conferido"* nos cartões."""
-    from processo_seletivo.convocacao.domain import nomes
     from processo_seletivo.portal import obrigacoes, situacao
 
     aberta = [situacao.NAO_ATENDIMENTO_PODE_SER_REGISTRADO, obrigacoes.RESSALVA_DA_MATRICULA]
@@ -594,14 +593,12 @@ def _frases_da_sc_1150(letra):
             "Até o prazo, ficou assim",
         ],
         "I1": [
-            "Resultado da sua convocação",
-            f"Resultado registrado: {situacao.DESFECHOS[nomes.ACEITE]}",
-            # A frase simples do aceite diz o que o registro não é (156, FR-6406; FR-6206 da `154`).
-            "A comissão registrou o resultado da sua convocação em",
-            "Este registro não é matrícula, bolsa nem contrato.",
+            # O que é, o que não é e o que vem depois, nesta ordem (241).
+            "Sua vaga foi confirmada",
+            "A comissão confirmou a sua vaga em",
+            "Você não precisa enviar mais nada por aqui.",
+            "Esta confirmação ainda não é a matrícula, a bolsa nem o contrato",
             "Fundamento do registro",
-            # O Edital do cenário exige o Requerimento, e a seção da matrícula sai por ele.
-            "O Edital explica o que vem depois em «Como será a matrícula?»",
             "Conferido",
         ],
         "corr": [

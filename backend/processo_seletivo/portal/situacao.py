@@ -93,7 +93,7 @@ ROTULOS = {
 # confirma matrícula ou contratação (L-3). O sexto diz "matrícula" porque é o nome que a `019` dá ao
 # desfecho, e não escolha desta tela por tipo de certame.
 DESFECHOS = {
-    convocacao_nomes.ACEITE: "Vaga aceita",
+    convocacao_nomes.ACEITE: "Vaga confirmada",
     convocacao_nomes.REGULARIZACAO: "Regularização registrada",
     convocacao_nomes.INDEFERIMENTO: "Indeferido na convocação",
     convocacao_nomes.DESISTENCIA_EXPRESSA: "Desistência registrada",
@@ -1003,6 +1003,19 @@ def _acao_do_desfecho(
     conferir = reverse("portal:requerimento", args=[inscricao.id])
     # O próximo passo, o mesmo da página da convocação (FR-6410 da `156`; 214, FR-11809).
     aceite = atendimento.proximo_passo_em_texto
+    if atendimento.vaga_confirmada:
+        # **Diz e leva** (241, FR-14306): "Nada por enquanto." calava o que vem depois, e a frase do
+        # Edital não tinha link nenhum.
+        return Acao(
+            da_pagina.NADA_MAIS_POR_AQUI,
+            link=reverse("portal:convocacao", args=[inscricao.id]),
+            link_rotulo=da_pagina.VER_O_QUE_VEM_DEPOIS,
+            recurso=recurso,
+            aceite=aceite,
+            **_requerimento_da_vaga_confirmada(
+                requerimento, politica, desfecho, obrigacoes, conferir
+            ),
+        )
     if obrigacoes is not None:
         return Acao(
             NADA_POR_ENQUANTO,
@@ -1028,6 +1041,23 @@ def _acao_do_desfecho(
             politica, desfecho=desfecho
         ),
     )
+
+
+def _requerimento_da_vaga_confirmada(requerimento, politica, desfecho, obrigacoes, conferir):
+    """O Requerimento enviado continua a um clique; o que não foi, na linha informativa (D-019)."""
+    if obrigacoes is not None:
+        return _secundaria(obrigacoes, conferir)
+    if requerimento == "conferir":
+        return {
+            "secundaria": obrigacoes_da_convocacao.REQUERIMENTO_ENVIADO,
+            "secundaria_link": conferir,
+            "secundaria_rotulo": CONFERIR_O_ENVIADO,
+        }
+    return {
+        "informativo": obrigacoes_da_convocacao.linha_informativa_do_requerimento(
+            politica, desfecho=desfecho
+        )
+    }
 
 
 def _secundaria(obrigacoes, conferir):

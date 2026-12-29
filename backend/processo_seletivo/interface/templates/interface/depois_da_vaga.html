@@ -1,0 +1,56 @@
+{% extends "interface/base.html" %}{% load interface_extras estaticos %}
+{% block titulo %}O que acontece depois da vaga confirmada{% endblock %}
+{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} {% include "interface/_ate_o_edital_na_trilha.html" %} <a href="{{ voltar }}">Convocação</a> › <span aria-current="page">Depois da vaga confirmada</span></nav>{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/grupos/piloto-ds.css' %}">{% endblock %}
+{% block conteudo %}<div class="piloto-ds">
+{% comment %}
+O texto da comissão para quem teve a vaga confirmada (241, FR-14309 a FR-14314). O que o Edital já diz
+vem antes do campo: é ele que mostra se falta alguma coisa.
+{% endcomment %}
+<h1>O que acontece depois da vaga confirmada</h1>
+<p>{{ contexto_do_recorte.edital }} · Perfil <strong>{{ contexto_do_recorte.perfil }}</strong></p>
+<p class="sub">Quem teve a vaga confirmada lê este texto na página da convocação. Use-o quando o Edital não disser o próximo passo, ou quando ele estiver espalhado.</p>
+
+{% if erro %}<p class="erro" role="alert" tabindex="-1" autofocus><strong>Nada foi gravado.</strong> {{ erro.detail }}</p>{% endif %}
+
+<h2>O que a pessoa já lê do Edital</h2>
+{% for trecho in trechos %}
+<details{% if forloop.first %} open{% endif %}>
+  <summary>{{ trecho.titulo }}</summary>
+  <blockquote>{{ trecho.texto|linebreaks }}</blockquote>
+</details>
+{% empty %}
+<p class="nota">Este Edital não tem seção sobre a matrícula nem sobre a convocação. Sem o seu texto, a página só manda a pessoa ler o Edital e perguntar à equipe.</p>
+{% endfor %}
+
+<h2>O texto da comissão</h2>
+<p class="nota">{% if publicado %}Publicado em {{ publicado.criado_em|date:"d/m/Y H:i" }}. {% if admite_escrita %}Para retirar, deixe o campo vazio e publique.{% endif %}{% else %}Nenhum texto publicado neste Perfil.{% endif %}</p>
+{% if mudou or not admite_escrita %}{% if publicado %}<blockquote>{{ publicado.texto|linebreaks }}</blockquote>{% endif %}{% endif %}
+{% if not admite_escrita %}
+<p class="nota">O processo seletivo ou o Edital não recebe mais atos, e o texto não pode mudar.</p>
+<p class="acoes"><a href="{{ voltar }}" class="acao">Voltar à convocação</a></p>
+{% else %}
+<form method="post" action="{% url 'interface:depois-da-vaga' edital.id marco_id %}" class="confirmar">
+  {% csrf_token %}
+  <input type="hidden" name="lista" value="{{ lista_id|default_if_none:'' }}">
+  <input type="hidden" name="chave" value="{{ chave_idempotencia }}">
+  <input type="hidden" name="lido" value="{{ lido }}">
+  <input type="hidden" name="lido_de_todos" value="{{ lido_de_todos }}">
+  <p class="campo">
+    <label for="texto">O que a pessoa precisa fazer, ou esperar</label>
+    <textarea id="texto" name="texto" rows="7" maxlength="{{ limite }}" aria-describedby="ajuda-texto"{% if erro.campo == "texto" %} aria-invalid="true"{% endif %}>{{ texto }}</textarea>
+    <span class="ajuda" id="ajuda-texto">Diga o que acontece, quando e por onde. Por exemplo: “Até 10/01 você recebe por e-mail o termo de compromisso para assinar.” O texto não muda o Edital, e é igual para todos: não cite nome nem dado de candidato.</span>
+  </p>
+  {% if outros_perfis %}
+  <div class="opcoes">
+    <p class="opcao"><input type="checkbox" id="em-todos" name="em_todos" value="1"{% if em_todos %} checked{% endif %}> <label for="em-todos">Publicar também {{ outros_perfis|plural:"no outro Perfil deste Edital,nos outros Perfis deste Edital" }} ({{ outros_perfis }}){% if outros_com_texto %}. Substitui o texto que já existe em {{ outros_com_texto }}{% endif %}</label></p>
+  </div>
+  {% endif %}
+  <p class="nota">Vale para quem já teve a vaga confirmada e para quem vier a ter. Ninguém recebe e-mail por isso: a pessoa lê quando abrir a página.</p>
+  <p class="salvar">
+    <button type="submit" class="botao">Publicar o texto</button>
+    <a href="{{ voltar }}" class="acao">Voltar à convocação</a>
+  </p>
+</form>
+{% endif %}
+</div>{% endblock %}

@@ -29,6 +29,7 @@ from processo_seletivo.interface import (
     views,
     views_da_nao_preenchida,
     views_da_sequencia,
+    views_depois_da_vaga,
     views_formalizacao,
 )
 
@@ -926,6 +927,12 @@ urlpatterns = [
         "editais/<uuid:edital_id>/marcos/<uuid:marco_id>/convocacao/<uuid:convocacao_id>",
         views.convocacao_da_pessoa,
         name="convocacao-da-pessoa",
+    ),
+    # O que a comissão diz a quem teve a vaga confirmada (241): do Perfil, a partir da convocação.
+    path(
+        "editais/<uuid:edital_id>/marcos/<uuid:marco_id>/convocacao/depois-da-vaga",
+        views_depois_da_vaga.depois_da_vaga,
+        name="depois-da-vaga",
     ),
     path(
         "editais/<uuid:edital_id>/marcos/<uuid:marco_id>/convocacao/historico",

@@ -28,7 +28,12 @@ FUNDAMENTO_DA_CONVOCACAO = "Fundamento da convocação"
 MOTIVO_DA_REVISAO = "Motivo da revisão"
 
 ENCERRADA = "Esta convocação está encerrada para você."
-NAO_E_MATRICULA = "Este registro não é matrícula, bolsa nem contrato."
+#: Logo antes do que vem depois, e não na frase do ato (241, FR-14303): com ela na mesma frase, a
+#: pessoa lia o que o registro não é sem ter lido o que ele é.
+AINDA_NAO_E_MATRICULA = (
+    "Esta confirmação ainda não é a matrícula, a bolsa nem o contrato: o que vem depois acontece "
+    "fora desta página."
+)
 
 #: O fato atestado, dito como a pessoa o diria (FR-6407): um por espécie de atestado da `019`.
 FATO_ATESTADO = {
@@ -47,12 +52,9 @@ def frase_do_desfecho(especie, *, registrado_em, fim_do_prazo=None, atestado="")
     """
     data = _data(registrado_em)
     if especie == nomes.ACEITE:
-        return f"A comissão registrou o resultado da sua convocação em {data}. {NAO_E_MATRICULA}"
+        return f"A comissão confirmou a sua vaga em {data}."
     if especie == nomes.REGULARIZACAO:
-        return (
-            "A comissão registrou a regularização da sua situação nesta convocação em "
-            f"{data}. {NAO_E_MATRICULA}"
-        )
+        return f"A comissão registrou a sua regularização e confirmou a sua vaga em {data}."
     if especie == nomes.INDEFERIMENTO:
         return (
             f"A comissão registrou o indeferimento desta convocação em {data}: ela concluiu que o "
@@ -138,6 +140,12 @@ def titulo_do_painel(especie, *, nome):
     return f"{saudacao}{', ' + quem if quem else ''}! Você tem uma convocação."
 
 
+def parabens(nome):
+    """O título do bloco de quem teve a vaga confirmada (241, FR-14301)."""
+    quem = primeiro_nome(nome)
+    return f"Parabéns{', ' + quem if quem else ''}!"
+
+
 def do_desfecho(desfecho, convocacao):
     """A frase de um desfecho lido, com a convocação a que ele pertence.
 
@@ -163,15 +171,16 @@ def _data(instante):
 
 
 __all__ = [
+    "AINDA_NAO_E_MATRICULA",
     "ENCERRADA",
     "FATO_ATESTADO",
     "FUNDAMENTO_DA_CONVOCACAO",
     "FUNDAMENTO_DO_REGISTRO",
     "MOTIVO_DA_REVISAO",
-    "NAO_E_MATRICULA",
     "do_desfecho",
     "frase_da_convocacao",
     "frase_da_revisao",
     "frase_do_desfecho",
     "fundamento_do_registro",
+    "parabens",
 ]

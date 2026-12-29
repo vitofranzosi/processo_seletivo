@@ -21,6 +21,7 @@ from processo_seletivo.convocacao.domain import nomes as convocacao_nomes
 from processo_seletivo.convocacao.domain import o_que_fazer
 from processo_seletivo.convocacao.domain import orientacao as da_orientacao
 from processo_seletivo.editais.domain import secoes
+from processo_seletivo.portal import desfecho as frases_do_desfecho
 from processo_seletivo.portal import obrigacoes as da_convocacao
 from processo_seletivo.processos.domain.finalizacao import PROCESSO_FINAL
 from processo_seletivo.publicacoes.infrastructure import apresentacao
@@ -85,6 +86,13 @@ SE_ATENDEU_FORA = (
 FALE_COM = "Fale com"
 # O começo da frase do contato; o endereço entra depois, como link (FR-6415 da `156`).
 DUVIDA = "Se tiver dúvida, fale com"
+# Depois da vaga confirmada (241, FR-14304). **O sistema não sabe se o Edital responde**: em parte
+# deles a seção existe e não diz o que fazer agora, e então perguntar é o que resta à pessoa.
+SE_O_EDITAL_NAO_DISSER = "Se o Edital não disser o que você precisa fazer agora, pergunte a"
+# Com o texto da comissão, o próximo passo já foi dito (241, FR-14312).
+AINDA_COM_DUVIDA = "Se ainda tiver dúvida, pergunte a"
+NADA_MAIS_POR_AQUI = "Você não precisa enviar mais nada por aqui."
+VER_O_QUE_VEM_DEPOIS = "Ver o que vem depois"
 NAO_CONSEGUIU = "Se não conseguiu atender, fale com"
 ENVIOU_E_NAO_APARECE = "Se você enviou algo que não aparece aqui, fale com"
 
@@ -157,6 +165,8 @@ ENVIO_ENCERRADO = "Envio encerrado"
 NADA_OBRIGATORIO = "Nada obrigatório"
 NADA_PEDIDO = "Nada pedido"
 SEM_REGISTRO = "Sem registro aqui"
+#: Com a vaga confirmada: *"sem registro"* faria a pessoa achar que algo dela não chegou.
+NADA_PENDENTE = "Nada pendente"
 
 # **"Não aparece aqui", e não "não recebemos"**: lido por quem não conhece o portal, o segundo
 # parecia dizer que o e-mail ou a entrega não chegou (leituras de 23/12/2026).
@@ -240,7 +250,14 @@ class Atendimento:
     tudo_recebido: bool = False
 
     @property
+    def vaga_confirmada(self):
+        """A comissão registrou um resultado que inclui a pessoa (241)."""
+        return self.situacao == RESULTADO and not self.encerrou_sem_incluir
+
+    @property
     def titulo(self):
+        if self.vaga_confirmada:
+            return da_convocacao.TITULO_VAGA_CONFIRMADA
         return TITULOS[self.situacao]
 
     @property
@@ -250,6 +267,8 @@ class Atendimento:
     @property
     def proximo_passo_em_texto(self):
         """O próximo passo sem link, para o acompanhamento, que já tem o seu."""
+        if self.vaga_confirmada:
+            return frases_do_desfecho.AINDA_NAO_E_MATRICULA
         if self.proximo_passo_no_edital is None:
             return ""
         elo = self.proximo_passo_no_edital
@@ -403,6 +422,14 @@ class _Lido:
     @property
     def linhas_da_orientacao(self):
         return da_orientacao.linhas(self.orientacao, vencimento=self.vencimento, fuso=self.fuso)
+
+    @property
+    def incluida(self):
+        """O resultado registrado confirma a vaga da pessoa (241)."""
+        return (
+            self.desfecho is not None
+            and self.desfecho.especie in convocacao_nomes.DESFECHOS_QUE_INCLUEM
+        )
 
     @property
     def trechos(self):
@@ -770,7 +797,40 @@ def _com_o_processo_encerrado(lido):
     }
 
 
+def _vaga_confirmada(lido):
+    """A vaga é da pessoa: o que ela não precisa mais fazer, e onde ler o que vem depois (241).
+
+    **O trecho na página, e não um link**: o link abria o documento inteiro, e a pessoa ainda
+    precisava achar nele a seção que o título prometia.
+    """
+    trechos = trechos_depois_da_vaga(lido.conteudo)
+    secundarios = () if lido.obrigacoes is not None else lido.conferir_o_requerimento
+    if trechos:
+        o_edital = {}
+        secundarios += (Elo(VER_O_EDITAL, lido.edital),)
+    else:
+        o_edital = {
+            "proximo_passo": "Consulte o",
+            "proximo_passo_no_edital": Elo("Edital publicado", lido.edital),
+            "proximo_passo_fim": " para saber o que vem depois.",
+        }
+    return {
+        "titulo_do_bloco": frases_do_desfecho.parabens(getattr(lido.inscricao, "nome", "")),
+        "frases": _sem_vazias(
+            NADA_MAIS_POR_AQUI,
+            lido.linha_do_requerimento if lido.obrigacoes is None else "",
+        ),
+        **o_edital,
+        "trechos": trechos,
+        "contato": SE_O_EDITAL_NAO_DISSER,
+        "ao_perguntar": o_que_fazer.ao_perguntar(getattr(lido.inscricao, "protocolo", "")),
+        "secundarios": secundarios,
+    }
+
+
 def _resultado(lido):
+    if lido.incluida:
+        return _vaga_confirmada(lido)
     texto, elo, fim = _proximo_passo(lido)
     secundarios = () if lido.obrigacoes is not None else lido.conferir_o_requerimento
     if elo is None:
@@ -781,31 +841,15 @@ def _resultado(lido):
         "proximo_passo": texto,
         "proximo_passo_no_edital": elo,
         "proximo_passo_fim": fim,
-        "encerrou_sem_incluir": (
-            lido.desfecho.especie not in convocacao_nomes.DESFECHOS_QUE_INCLUEM
-        ),
+        "encerrou_sem_incluir": True,
         "contato": DUVIDA,
         "secundarios": secundarios,
     }
 
 
 def _proximo_passo(lido):
-    """O que vem depois, **só do Edital publicado** (FR-6410 a FR-6414 da `156`, FR-11809).
-
-    Nenhuma frase presume matrícula, bolsa ou contratação, nem diz que a documentação foi entregue a
-    alguém: o GPS não sabe disso.
-    """
-    especie = lido.desfecho.especie
-    if especie in convocacao_nomes.DESFECHOS_QUE_INCLUEM:
-        titulo = _titulo_da_secao(lido.conteudo, "matricula")
-        if titulo:
-            return "O Edital explica o que vem depois em", Elo(f"«{titulo}»", lido.edital), "."
-        return (
-            "Consulte o",
-            Elo("Edital publicado", lido.edital),
-            " para saber o que vem depois.",
-        )
-    if especie == convocacao_nomes.INDEFERIMENTO:
+    """O caminho para recorrer, **só do Edital publicado** (FR-6414 da `156`, FR-11809)."""
+    if lido.desfecho.especie == convocacao_nomes.INDEFERIMENTO:
         titulo = _titulo_da_secao(lido.conteudo, "recursos")
         if titulo:
             return "O Edital diz se e como recorrer em", Elo(f"«{titulo}»", lido.edital), "."
@@ -898,6 +942,8 @@ def _sua_parte(lido, situacao):
     if lido.entrega_pessoal and situacao == VENCIDA and not lido.requerimento_na_chamada:
         return Passo(nome, PRAZO_ENCERRADO, "encerrado", A_ENTREGA_NAO_APARECE)
     if lido.pede_obrigatorio:
+        if situacao == RESULTADO and lido.incluida and not lido.obrigatorio_todo_recebido:
+            return Passo(nome, NADA_PENDENTE, "feito")
         # Com orientação, *"feito"* afirmaria o que o sistema não viu (FR-11805).
         if lido.obrigatorio_todo_recebido and not lido.orientada:
             return Passo(nome, FEITO, "feito")
@@ -908,6 +954,8 @@ def _sua_parte(lido, situacao):
     if lido.nada_a_fazer:
         return Passo(nome, NADA_PEDIDO, "encerrado")
     so_opcional = lido.pede_algo and not lido.orientada
+    if situacao == RESULTADO and lido.incluida and not so_opcional:
+        return Passo(nome, NADA_PENDENTE, "feito")
     return Passo(nome, NADA_OBRIGATORIO if so_opcional else SEM_REGISTRO, "encerrado")
 
 
@@ -977,6 +1025,28 @@ def trechos_do_edital(conteudo):
         if texto:
             trechos.append(Trecho(_titulo_da_secao(conteudo, chave), texto))
     return tuple(trechos)
+
+
+def trechos_depois_da_vaga(conteudo):
+    """O que o Edital publicou sobre a matrícula e o que vem com ela (241, FR-14302).
+
+    As partes são as que a apresentação por perguntas já reúne nessa seção; sem ela, cada uma vem
+    com o seu título. **Sem nenhuma, a da convocação**: é nela que o Edital de bolsista diz como
+    virão as orientações. Com a da matrícula, ela não entra: fala de como se é chamado, e a pessoa
+    já foi.
+    """
+    da_matricula = next(s for s in secoes.APRESENTACAO if s.principal == "matricula").ordem
+    if secoes.apresentacao_de(conteudo) == secoes.POR_PERGUNTAS:
+        da_matricula = ("matricula",)
+    for chaves in (da_matricula, ("convocacao",)):
+        trechos = tuple(
+            Trecho(_titulo_da_secao(conteudo, chave), texto)
+            for chave in chaves
+            if (texto := _texto_da_secao(conteudo, chave))
+        )
+        if trechos:
+            return trechos
+    return ()
 
 
 def _texto_da_secao(conteudo, chave):
