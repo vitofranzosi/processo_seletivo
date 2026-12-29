@@ -164,6 +164,7 @@ DA_099 = (
     p.RESULTADO_NAO_DIVULGADO,
     p.DEFINITIVO_NAO_PUBLICADO,
     p.APURACAO_DESATUALIZADA,
+    p.APURACAO_AGUARDA_CPF,
     # A passagem ao setor (153, FR-6124): advertência no Edital e no Processo, pela mesma regra.
     p.APTAS_SEM_DISPONIBILIZACAO,
 )

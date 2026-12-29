@@ -25,6 +25,9 @@ DEFINITIVO_NAO_PUBLICADO = "DEFINITIVO_NAO_PUBLICADO"
 REAVALIACAO_PENDENTE = "REAVALIACAO_PENDENTE"
 PROVIDENCIA_PENDENTE = "PROVIDENCIA_PENDENTE"
 APURACAO_DESATUALIZADA = "APURACAO_DESATUALIZADA"
+# A apuração cuja atualidade não dá para conferir enquanto a comissão não decide um caso de CPF
+# coincidente do Perfil. Não é "desatualizada": pode continuar valendo, a depender da decisão.
+APURACAO_AGUARDA_CPF = "APURACAO_AGUARDA_CPF"
 CONVOCACAO_AGUARDANDO = "CONVOCACAO_AGUARDANDO"
 CONVOCACAO_VENCIDA = "CONVOCACAO_VENCIDA"
 # A convocação cuja comunicação não saiu (126, FR-4029). Ela não aguarda resposta — o prazo dela
