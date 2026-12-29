@@ -135,7 +135,7 @@ Tudo nesta seção é **constatado**.
 | Anexos do Edital e PDFs publicados | Bytes **no banco**, em `BinaryField`. O PDF é gerado em Python puro, com fontes base-14, sem dependência de sistema | `editais/models/anexos.py:43`, `publicacoes/infrastructure/pdf.py`, `divulgacao/models.py` |
 | Exportação de matrículas | `.xlsx` montado em memória e **não guardado**; fica só o registro da geração | `matriculas/infrastructure/planilha.py`, `matriculas/models.py` |
 | Arquivos estáticos | 22 arquivos JS em `interface/static/interface/` e `portal/static/portal/`; desde a `089`, a folha comum da gestão — por área desde a `091`, em `interface/static/interface/gestao/` — e os tokens dos dois canais (`shared/static/shared/tokens.css`, por `STATICFILES_DIRS`); desde a `091`, o estilo de cada tela (`interface/telas/`, `interface/grupos/`) e o da página de erro (`shared/erro.css`). Só o portal ainda tem CSS no documento. **Não há `STATIC_ROOT`** — o `collectstatic` falha (ensaiado) | `config/settings/base.py` (`STATIC_URL`, `STATICFILES_DIRS`) |
-| Integrações externas | SMTP. Loteria Federal (`https://servicebus2.caixa.gov.br/...`), chamada **só por ação do gestor**. Base de CEP carregada de arquivo `.zip` local | `sorteios/infrastructure/fontes/loteria_federal.py:24`, `doc/runbook-base-de-cep.md` |
+| Integrações externas | SMTP. Loteria Federal (`https://servicebus2.caixa.gov.br/...`), chamada **só por ação do gestor**. A base de CEP vem com o sistema, e nenhuma consulta sai do servidor | `sorteios/infrastructure/fontes/loteria_federal.py:24`, `requerimentos/dados/ceps.zip` |
 | Saúde | `/health` (não toca o banco), `/readiness` (banco, migrations pendentes e raiz dos documentos gravável; 503 se falhar), `/metrics` (exige autenticação da API) | `processo_seletivo/shared/api/operacional.py` |
 | Logs | JSON, uma linha por evento, no **stdout**, com `correlationId`. Não há arquivo de log | `config/settings/base.py:527-540`, `shared/observability.py` |
 | Correlação | `X-Correlation-ID` de entrada é aceito (ASCII até 100 caracteres), ecoado na resposta e gravado na auditoria | `shared/api/middleware.py` |
@@ -185,7 +185,7 @@ Recomendação. Nada disto está no repositório.
 │ (postgres)          │   │ documentos dos candidatos (0700)  │
 └─────────────────────┘   └───────────────────────────────────┘
         saída: SMTP :587 · servicebus2.caixa.gov.br :443 (dia do sorteio) · backup (sftp)
-        timers: ps-backup (diário) · ps-verificar (5 min) · ps-limpeza (diário) · ps-ceps (mensal) · certbot
+        timers: ps-backup (diário) · ps-verificar (5 min) · ps-limpeza (diário) · certbot
 ```
 
 | Componente | Porta | Exposição | Processo e unit | Usuário |
@@ -194,7 +194,7 @@ Recomendação. Nada disto está no repositório.
 | nginx | 80/tcp, 443/tcp | pública | `nginx.service` | master root; workers `www-data` |
 | gunicorn | 127.0.0.1:8000 | **interna** | `processoseletivo.service` | `processoseletivo` |
 | PostgreSQL | 127.0.0.1:5432 e socket | **interna** | `postgresql@18-main.service` | `postgres` |
-| Backup, verificação, limpeza e CEP | — | — | `ps-*.timer` | root, e `processoseletivo` via `ps-manage` |
+| Backup, verificação e limpeza | — | — | `ps-*.timer` | root, e `processoseletivo` via `ps-manage` |
 | certbot | — | — | `certbot.timer` | root |
 
 | Caminho | Conteúdo | Dono e modo | Backup |
@@ -210,7 +210,6 @@ Recomendação. Nada disto está no repositório.
 | `/etc/processoseletivo/gunicorn.conf.py` | configuração do gunicorn | root, 0644 | sim |
 | `/var/lib/processoseletivo/arquivos/` | **documentos dos candidatos** | processoseletivo, 0700 | **sim** |
 | `/var/lib/processoseletivo/implantacoes.log` | histórico de versões ativadas | root, 0644 | sim |
-| `/var/lib/processoseletivo/ceps/` | `.zip` da base de CEP | root:processoseletivo, 0750 | não: vem do storage institucional |
 | `/var/lib/postgresql/18/main/` | dados do PostgreSQL | postgres | sim, via `pg_dump` |
 | `/var/backups/processoseletivo/` | dumps locais (7 dias) e marca do último backup | root, 0700 | vai para o restic |
 | `/var/log/nginx/processoseletivo.*.log` | acesso e erro do proxy | www-data/adm | não; rotação local |
@@ -248,7 +247,7 @@ sem ganho.
 ```
 documentos ≈ inscrições por ano × documentos por inscrição × tamanho médio × anos retidos
 exemplo: 5.000 × 5 × 1,5 MB × 2 anos ≈ 75 GB   (teto por arquivo: 10 MiB, base.py:435-437)
-banco    ≈ 5–20 GB  (Editais, anexos e PDFs publicados em bytea, ~300 MB da base de CEP, auditoria)
+banco    ≈ 5–20 GB  (Editais, anexos e PDFs publicados em bytea, auditoria)
 backup local ≈ 7 dumps × tamanho do dump
 ```
 
@@ -399,7 +398,6 @@ sudo useradd --system --user-group --home-dir /var/lib/processoseletivo --no-cre
 sudo install -d -o root -g root -m 0755 /opt/processoseletivo /opt/processoseletivo/releases
 sudo install -d -o root -g processoseletivo -m 0750 /etc/processoseletivo /var/lib/processoseletivo
 sudo install -d -o processoseletivo -g processoseletivo -m 0700 /var/lib/processoseletivo/arquivos
-sudo install -d -o root -g processoseletivo -m 0750 /var/lib/processoseletivo/ceps
 sudo install -d -o root -g root -m 0700 /var/backups/processoseletivo /var/backups/processoseletivo/banco
 sudo install -d -o root -g root -m 0755 /var/cache/processoseletivo /var/www/letsencrypt /var/www/processoseletivo/_erro
 sudo touch /var/lib/processoseletivo/implantacoes.log
@@ -671,8 +669,7 @@ ativa, e recarrega o systemd: a versão deles é sempre a do código no ar. Cinc
 - **Num servidor instalado antes da `222`**, os scripts em uso ainda são os copiados à mão deste
   manual. Repita a instalação acima, com o `<SHA>` novo, **antes** de construir a primeira release
   que traz a pasta: o `ps-construir` antigo não a leva para a release, e o `ps-ativar` antigo não
-  instala nada. As duas unidades que mudaram, a de limpeza e a da base de CEP (§21.4), entram no
-  mesmo passo. Crie também o diretório das evidências (§10.2).
+  instala nada. A unidade que mudou, a de limpeza (§21.4), entra no mesmo passo. Crie também o diretório das evidências (§10.2).
 
 **`ps-construir`** — constrói uma release a partir de um commit, **sem ativá-la**. Recusa o commit
 que não descende da `main`; extrai `backend/`, `implantacao/` e `docs/visao-sistema/`, que é o manual
@@ -692,7 +689,7 @@ aplicação**. É o único jeito de chamar o `manage.py` em produção: sem ele,
 
 Lê o `app.env`, troca para o usuário `processoseletivo` e chama o `manage.py` da release ativa, ou
 da que `--release` indicar. Com `--migracao`, lê também o `migracao.env` e conecta como o papel de
-migração — só para o `migrate` e a carga de CEP. Arquivo:
+migração — só para o `migrate`. Arquivo:
 [`implantacao/sbin/ps-manage`](../implantacao/sbin/ps-manage).
 
 ```bash
@@ -1420,18 +1417,11 @@ ninguém. Ele consulta o banco, e por isso vem depois das migrations:
 sudo ps-manage --release "$R" verificar_ldap_institucional    # "configuração válida."; falha sai com código ≠ 0
 ```
 
-### 11.3 Base de CEP (opcional, recomendada)
+### 11.3 Base de CEP: nada a fazer
 
-Sem ela nada bloqueia: o candidato digita o endereço inteiro e o código IBGE fica vazio
-(`doc/runbook-base-de-cep.md`). Com ela, o Requerimento de Matrícula preenche município e UF. O
-`.zip`, de 379 MB, vem do storage institucional.
-
-```bash
-sudo install -m 0640 -o root -g processoseletivo <ARQUIVO_BAIXADO>.zip /var/lib/processoseletivo/ceps/banco-ceps.zip
-sha256sum /var/lib/processoseletivo/ceps/banco-ceps.zip        # confira contra o que o storage publica
-sudo ps-manage --migracao carregar_ceps /var/lib/processoseletivo/ceps/banco-ceps.zip --se-mudou   # ~40 s
-sudo ps-manage situacao_dos_ceps                                  # sai com 0 quando está tudo bem
-```
+Ela vem com o sistema desde a `245`: não há arquivo a baixar, comando a rodar nem rotina a ligar. A
+atualização do GPS leva os dados novos junto. Quem acusa uma base que não pôde ser lida é a
+verificação "Base de CEP" do diagnóstico do ambiente.
 
 ### 11.4 O que **não** existe para fazer
 
@@ -2268,7 +2258,7 @@ gestão, com o LDAP configurado e o primeiro Administrador institucional concedi
 
 | Dado | Onde | Como entra no backup |
 |---|---|---|
-| Banco inteiro: atos, auditoria, inscrições, anexos, PDFs publicados, CEP | PostgreSQL | `pg_dump -Fc`, diário |
+| Banco inteiro: atos, auditoria, inscrições, anexos, PDFs publicados | PostgreSQL | `pg_dump -Fc`, diário |
 | **Documentos dos candidatos** | `/var/lib/processoseletivo/arquivos` | restic, diário, **depois** do dump |
 | Histórico de implantações | `/var/lib/processoseletivo/implantacoes.log` | restic |
 | Configuração sem segredo: nginx, units, scripts, `gunicorn.conf.py` | `/etc/...`, `/usr/local/sbin/ps-*` | restic |
@@ -2522,7 +2512,7 @@ guarda só o último.
 | Log | Onde | Rotação e retenção |
 |---|---|---|
 | Aplicação: JSON com `level`, `logger`, `message`, `correlationId`, `code`, `status`, `actor` — e `operation`, `origin`, `retryAfter` nas recusas de código de acesso | `journalctl -u processoseletivo` | journald (§20.2) |
-| Timers: backup, verificação, limpeza, CEP | `journalctl -u ps-backup -u ps-verificar -u ps-limpeza -u ps-ceps` | journald |
+| Timers: backup, verificação, limpeza | `journalctl -u ps-backup -u ps-verificar -u ps-limpeza` | journald |
 | Proxy (acesso, com `rid=`) | `/var/log/nginx/processoseletivo.access.log` | `/etc/logrotate.d/nginx` (padrão: diário, 14) |
 | Proxy (erro) | `/var/log/nginx/processoseletivo.error.log` | idem |
 | Banco | `/var/log/postgresql/postgresql-18-main.log` | logrotate do pacote |
@@ -2783,7 +2773,6 @@ têm `OnFailure=ps-alerta@%n.service`.
 | `ps-verificar` | a cada 5 minutos | a verificação local e o diagnóstico do ambiente (§21.3) |
 | `ps-diagnostico` | diária, às 05:47 | `ps-manage diagnosticar_ambiente --completo --origem rotina` |
 | `ps-limpeza` | diária, às 03:30 | `ps-manage limpar_registros_expirados --banco processo_seletivo` |
-| `ps-ceps` | mensal, no dia 1, às 04:00 | `ps-manage --migracao carregar_ceps … --se-mudou`, e depois `ps-manage situacao_dos_ceps` |
 | `ps-avisos` | a cada minuto | `ps-manage despachar_avisos` (§16.4) |
 | `ps-ifes-ads` | a cada minuto | `ps-manage enviar_eventos_ao_ifes_ads` |
 
@@ -2801,14 +2790,6 @@ e a falha do primeiro impedia os outros dois. No comando, a falha de uma parte n
 outras; a saída diz qual falhou, e o comando sai com erro, para o alerta tocar. É o paliativo do gap
 I-5: sessões e desafios não têm outra rotina no projeto.
 
-**A base de CEP alerta** (`222`). É o job mensal do runbook: o `.zip` novo é posto no lugar por quem
-o baixa do storage institucional, e o `--se-mudou` não faz nada quando o arquivo é o mesmo. Quem
-repõe o arquivo ainda está a definir pela instituição (`doc/runbook-base-de-cep.md`, §2). Depois da
-carga, a unidade roda `situacao_dos_ceps`, que sai com 1 quando a base está ausente, tem mais de 60
-dias ou a última carga falhou — e **agora isso faz a unidade falhar e aciona o alerta**. Antes, um
-prefixo `-` na linha fazia o systemd ignorar o código de saída, e a base envelhecia em silêncio. O
-alerta sai uma vez por mês, na execução do job.
-
 **Os avisos aos candidatos** (`066`, §16.4): o despacho envia desde a primeira execução, porque
 `AVISOS_AOS_CANDIDATOS` vem ligada por padrão.
 
@@ -2817,7 +2798,6 @@ alerta sai uma vez por mês, na execução do job.
 
 ```bash
 sudo systemctl enable --now ps-verificar.timer ps-diagnostico.timer ps-limpeza.timer ps-avisos.timer ps-ifes-ads.timer
-sudo systemctl enable --now ps-ceps.timer          # só se a base de CEP for usada (§11.3)
 ```
 
 A limpeza dos desafios apaga, por estado e não por idade, só desafio consumido, expirado ou
@@ -2849,8 +2829,6 @@ sudo systemctl start ps-avisos.service;    journalctl -u ps-avisos -n 3 --no-pag
 sudo systemctl start ps-ifes-ads.service;  journalctl -u ps-ifes-ads -n 3 --no-pager    # "…desligada: nada a enviar" até ligar
 sudo systemctl start ps-verificar.service; journalctl -u ps-verificar -n 3 --no-pager   # "ok"
 sudo systemctl start ps-limpeza.service;   journalctl -u ps-limpeza -n 3 --no-pager     # "Limpeza: removidos: …"
-# só com a base de CEP em uso: "success" com ela em dia; "exit-code", e um alerta, com ela ausente ou vencida
-sudo systemctl start ps-ceps.service;      systemctl show -p Result ps-ceps.service
 # teste do alerta: deve chegar um e-mail em <EMAIL_ALERTA>
 sudo systemctl start ps-alerta@teste.service
 ```
@@ -3160,8 +3138,7 @@ evidência. Nenhum foi corrigido neste documento: governança é do usuário.
 
 - Evidência:
   - o README, § "Antes de receber dado pessoal real", a lista como precondição;
-  - não há comando de expurgo de dado pessoal (os comandos são `provisionar_papeis`, `carregar_ceps`,
-    `situacao_dos_ceps`, `semear_unidades`, `despachar_avisos`, `seed_demo`,
+  - não há comando de expurgo de dado pessoal (os comandos são `provisionar_papeis`, `semear_unidades`, `despachar_avisos`, `seed_demo`,
     `avaliar_assistente`, `verificar_servico_de_inferencia` e `excluir_registros_do_piloto` — e o
     último só alcança as trocas do piloto do assistente, da `071`, e não o dado do candidato);
   - `DesafioDeAcesso.email_canonico` guarda qualquer endereço digitado (`identidade/models.py`).
@@ -3284,7 +3261,7 @@ O tutorial foi confrontado com o repositório, pergunta a pergunta.
 
 1. **Todos os serviços necessários foram contemplados?** Sim. PostgreSQL, a aplicação (gunicorn),
    o proxy e o SMTP, externo, são tudo o que o código usa (§2). As tarefas periódicas que o projeto
-   pede e não agenda — CEP mensal (runbook), limpeza de sessões e desafios — viraram timers (§21.4).
+   pede e não agenda, como a limpeza de sessões e desafios, viraram timers (§21.4).
 2. **Algum serviço mencionado não existe?** Não. Não há Redis, fila, Celery nem worker. O nginx, o
    gunicorn, o restic e os timers são **recomendações**, marcadas como tal. Os scripts e as
    unidades dos timers estão no repositório, em `implantacao/`, desde a `222`; a configuração do
@@ -3342,7 +3319,7 @@ mudou cinco coisas, e **nenhuma delas rodou num servidor**:
 - o `ps-backup` e o `ps-verificar` gravam as evidências que o diagnóstico do ambiente lê, por meio
   de dois scripts novos, o `ps-gravar-evidencia` e o `ps-registrar-restauracao`;
 - o `ps-verificar` executa o diagnóstico do ambiente e alerta pelo código de saída;
-- a unidade da base de CEP deixou de ignorar o código de saída, e a de limpeza passou a um comando;
+- a unidade de limpeza passou a um comando, e a da base de CEP deixou de existir na `245`;
 - a retenção remota do `ps-backup` se desliga por variável, e não mais apagando linhas do script.
 
 O que se confere a cada mudança é a sintaxe (`bash -n`, na suíte), as referências de um arquivo a
@@ -3495,7 +3472,6 @@ APLICAÇÃO
 [ ] gunicorn como processoseletivo, em 127.0.0.1:8000; systemd-analyze security revisado
 [ ] Estáticos: /static/interface/htmx.min.js = 200; /static/interface/gestao/base.css e /static/shared/tokens.css = 200, text/css
 [ ] CSP: /gestao/identificar e /selecoes/ com Content-Security-Policy, nenhum -Report-Only (091, 092)
-[ ] Base de CEP carregada (se usada): situacao_dos_ceps = 0
 
 SEGURANÇA
 [ ] HTTPS válido; http → 301 https; SSL Labs A
@@ -3535,7 +3511,7 @@ OPERAÇÃO
 [ ] Monitoramento externo de /health e do certificado, alertando a: ____________
 [ ] Monitoramento externo de /diagnostico, apontado DEPOIS de ele responder 200 (§21.1)
 [ ] ps-verificar ativo; alerta de teste recebido
-[ ] Timers ativos: ps-backup, ps-verificar, ps-diagnostico, ps-limpeza, ps-avisos, ps-ifes-ads, (ps-ceps), certbot
+[ ] Timers ativos: ps-backup, ps-verificar, ps-diagnostico, ps-limpeza, ps-avisos, ps-ifes-ads, certbot
 [ ] Procedimento de atualização e de rollback lido pela equipe (§22, §23)
 [ ] Runbook (§24) acessível fora da VM
 [ ] Canal de atendimento de cada unidade ativa preenchido na tela "Unidades", e atendido por alguém

@@ -169,9 +169,6 @@ class TestAOfertaDeAtualizar:
         self, client, convocado_com_envio, campos_declarados
     ):
         """A UF fechada não viaja no `POST`, e a tela da recusa a repetia do banco, trancada."""
-        from tests.fixtures.cep import referencia
-
-        referencia(cep="30130010", municipio="Belo Horizonte", uf="MG", codigo_ibge="3106200")
         campos = {nome: valor for nome, valor in campos_declarados.items() if nome != "uf"}
 
         corpo = atualizar_pela_tela(

@@ -151,7 +151,7 @@ def test_a_correcao_posterior_do_requerimento_nao_muda_a_origem(
     """O relatório lê o requerimento que acompanhou a inscrição, e não o sucessor (R-008)."""
     montagem = jornada.Montagem(gestor, api_client, manager_headers, process_payload)
     pessoa = jornada.montar("B2", montagem).pessoa
-    enviar_atualizacao(pessoa, {**campos_de_exemplo(), "municipio": "Serra"})
+    enviar_atualizacao(pessoa, {**campos_de_exemplo(), "cep": "29160004", "municipio": "Serra"})
     assert pessoa.requerimentos.count() == 2
 
     secao = distribuicao_geografica.ler(

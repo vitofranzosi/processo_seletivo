@@ -22,7 +22,6 @@ UM = timedelta(seconds=1)
         (t.ROTINA_VERIFICACAO_CONTINUA, timedelta(minutes=15), timedelta(minutes=30)),
         (nomes.ROTINA_EVENTOS, timedelta(minutes=15), timedelta(hours=2)),
         (nomes.ROTINA_LIMPEZA, timedelta(hours=26), timedelta(hours=74)),
-        (nomes.ROTINA_CEP, timedelta(days=35), timedelta(days=65)),
     ],
 )
 def test_cada_rotina_tem_a_tolerancia_da_tabela(rotina, atencao, falha):

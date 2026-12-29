@@ -65,7 +65,6 @@ Uma linha por rotina agendada, atualizada no lugar (FR-12434).
 | `despacho-dos-avisos` | `despachar_avisos` | avisos desligados |
 | `eventos-de-conversao` | `enviar_eventos_ao_ifes_ads` | integração desligada |
 | `limpeza` | `limpar_registros_expirados`, na app `seguranca` | nunca |
-| `base-de-cep` | `carregar_ceps` | nenhuma base carregada |
 
 A verificação contínua não tem linha aqui: o registro dela é a `ExecucaoDoDiagnostico` mais
 recente do conjunto `continua`.
@@ -74,8 +73,6 @@ recente do conjunto `continua`.
 
 - Grava-se **ao terminar**, com sucesso, sem trabalho ou com falha (FR-12434). Uma execução que
   não obteve a trava da própria rotina também grava: ela rodou, e o temporizador está vivo.
-- `carregar_ceps --se-mudou` com o mesmo arquivo grava sucesso, com o resumo "arquivo sem
-  mudança". Hoje essa execução não deixa rastro.
 - A gravação é uma instrução só, de inserir ou atualizar, fora da transação do trabalho da rotina.
   Uma exceção nela é registrada em log e engolida (FR-12435).
 - Rotina desligada por configuração **não grava**: o comando sai antes.

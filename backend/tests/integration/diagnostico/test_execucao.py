@@ -38,7 +38,7 @@ def test_a_execucao_roda_o_conjunto_consolida_e_grava(raiz_de_arquivos):
     resultado = executar.executar(conjunto=nomes.COMPLETA, origem=nomes.DO_COMANDO)
 
     dados = resultado.dados
-    assert len(dados["verificacoes"]) == 28
+    assert len(dados["verificacoes"]) == 27
     assert [c["codigo"] for c in dados["capacidades"]] == [c for c, _, _ in catalogo.CAPACIDADES]
     assert dados["veredito"] in nomes.VEREDITOS
 
@@ -56,7 +56,7 @@ def test_a_execucao_roda_o_conjunto_consolida_e_grava(raiz_de_arquivos):
 def test_a_continua_roda_so_as_verificacoes_leves(raiz_de_arquivos):
     dados = executar.executar(conjunto=nomes.CONTINUA, origem=nomes.DA_ROTINA).dados
     codigos = set(_por_codigo(dados))
-    assert len(codigos) == 25
+    assert len(codigos) == 24
     assert "documentos-integridade" not in codigos and "fonte-do-sorteio" not in codigos
 
 
@@ -202,7 +202,7 @@ def test_a_leitura_junta_a_ultima_continua_e_a_ultima_completa(raiz_de_arquivos)
     executar.executar(conjunto=nomes.CONTINUA, origem=nomes.DA_ROTINA)
 
     lido = leitura.consolidada()
-    assert len(lido["verificacoes"]) == 28
+    assert len(lido["verificacoes"]) == 27
     assert set(lido["execucoes"]) == {nomes.CONTINUA, nomes.COMPLETA}
     assert all(lido["execucoes"].values())
 

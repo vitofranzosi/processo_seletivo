@@ -24,7 +24,6 @@ expect = pytest.importorskip("playwright.sync_api", reason="sem o grupo opcional
 from django.core import mail  # noqa: E402
 
 from tests.fixtures import jornada_do_convocado as jornada  # noqa: E402
-from tests.fixtures.cep import referencia  # noqa: E402
 from tests.fixtures.requerimento import publicar_com_requerimento  # noqa: E402
 from tests.fixtures.tela_do_navegador import CELULAR, DESKTOP, Tela  # noqa: E402
 
@@ -78,6 +77,10 @@ def so_a_tela(tela, pagina, rotulo):
 def preencher(pagina, campos):
     for nome, valor in campos.items():
         alvo = pagina.locator(f"#{nome}")
+        if nome in ("municipio", "uf") and "cep" in campos:
+            # Quem os preenche é o CEP, e os dois ficam fechados (245).
+            expect(alvo).to_have_value(valor)
+            continue
         if alvo.evaluate("e => e.tagName") == "SELECT":
             alvo.select_option(valor)
         else:
@@ -257,14 +260,6 @@ def test_trocar_o_cep_troca_o_endereco_que_veio_dele(
     O caso é de navegador porque o defeito morava entre os dois: o script não sabia o que a página
     já trazia do CEP, e a página não dizia.
     """
-    referencia()
-    referencia(
-        cep="29100010",
-        logradouro="Avenida Champagnat",
-        bairro="Centro de Vila Velha",
-        municipio="Vila Velha",
-        codigo_ibge="3205200",
-    )
     fx = jornada.Montagem(gestor, api_client, manager_headers, process_payload)
     pessoa = jornada.montar("B", fx).pessoa
     pagina = tela.candidato(pessoa, viewport=DESKTOP)

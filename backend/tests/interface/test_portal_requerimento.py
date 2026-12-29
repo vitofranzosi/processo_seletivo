@@ -20,6 +20,7 @@ from processo_seletivo.portal.identidade import CHAVE_SESSAO
 from processo_seletivo.requerimentos.application import preencher
 from processo_seletivo.requerimentos.domain import nomes
 from tests.fixtures.candidato import MARIA
+from tests.fixtures.cep import sem_base
 from tests.fixtures.requerimento import DECLARACAO, pronta_para_enviar
 
 pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.integration]
@@ -343,9 +344,6 @@ class TestARotaDoCep:
     def test_com_sessao_o_cep_reconhecido_devolve_municipio_e_uf(
         self, client, selecao_na_inscricao, candidatos_registrados
     ):
-        from tests.fixtures.cep import referencia
-
-        referencia()
         inscricao = pronta_para_enviar(selecao_na_inscricao)
         entrar_como(client, inscricao)
 
@@ -389,9 +387,6 @@ class TestOEnderecoGravadoQueVeioDoCep:
     def test_o_que_veio_da_referencia_sai_marcado_e_o_que_a_pessoa_escreveu_nao(
         self, client, selecao_na_inscricao, candidatos_registrados, campos_declarados
     ):
-        from tests.fixtures.cep import referencia
-
-        referencia()
         inscricao = pronta_para_enviar(selecao_na_inscricao)
         entrar_como(client, inscricao)
         abrir(client, inscricao)
@@ -403,8 +398,9 @@ class TestOEnderecoGravadoQueVeioDoCep:
         assert self.marcados(corpo) == {"logradouro", "municipio", "uf"}
 
     def test_sem_referencia_nada_sai_marcado(
-        self, client, selecao_na_inscricao, candidatos_registrados, campos_declarados
+        self, client, selecao_na_inscricao, candidatos_registrados, campos_declarados, monkeypatch
     ):
+        sem_base(monkeypatch)
         inscricao = pronta_para_enviar(selecao_na_inscricao)
         entrar_como(client, inscricao)
         abrir(client, inscricao)

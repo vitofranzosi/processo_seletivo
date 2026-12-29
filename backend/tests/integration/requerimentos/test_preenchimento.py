@@ -82,7 +82,7 @@ class TestOPreenchimento:
             expected_revision=None,
         )
 
-        assert gravado.codigo_ibge == ""
+        assert gravado.codigo_ibge == "3205309", "o do CEP, e não o do formulário"
 
 
 class TestOEnvio:
