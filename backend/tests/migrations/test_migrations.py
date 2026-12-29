@@ -860,7 +860,9 @@ def test_a_017_nao_acrescenta_migration_aos_apps_que_ela_apenas_le():
         # FR-10811, FR-10830). Tabela nova, só de elaboração; os booleanos nascem falsos.
         # **Sobe para 40 com a 217**: a `editais/0040` diz, no Perfil, como a pessoa convocada
         # atende e em que Evento. Duas colunas com padrão constante, sem `UPDATE` de linha.
-        "editais": 40,
+        # **Sobe para 41 com a 242**: a `editais/0041` acrescenta um valor à lista da finalidade do
+        # Documento Exigido — o requerimento assinado pelo responsável. Só `choices`: nenhum DDL.
+        "editais": 41,
         # **Sobe para 9 com a 054**: a `publicacoes/0009` acrescenta `signatory_appointment` à
         # `Publicacao` — o ato de nomeação de quem assina, que o fecho do Edital oficial imprime ao
         # lado do nome e do cargo. Não é a 022 tocando o que lê: é outra feature, registrando no ato
@@ -1145,7 +1147,9 @@ def test_a_022_nao_acrescenta_migration_aos_apps_que_ela_apenas_le():
         # FR-10811, FR-10830). Tabela nova, só de elaboração; os booleanos nascem falsos.
         # **Sobe para 40 com a 217**: a `editais/0040` diz, no Perfil, como a pessoa convocada
         # atende e em que Evento. Duas colunas com padrão constante, sem `UPDATE` de linha.
-        "editais": 40,
+        # **Sobe para 41 com a 242**: a `editais/0041` acrescenta um valor à lista da finalidade do
+        # Documento Exigido — o requerimento assinado pelo responsável. Só `choices`: nenhum DDL.
+        "editais": 41,
         # **Sobe para 5 com a 044**: a `inscricoes/0005` cria a lista exigida — o que foi pedido a
         # cada inscrição, gravado no envio, append-only nas duas camadas. Não é a 022 tocando o que
         # lê: é a Constituição pedindo que os documentos exigidos se **reproduzam**, em vez de se

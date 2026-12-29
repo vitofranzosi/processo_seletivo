@@ -39,7 +39,10 @@ from processo_seletivo.editais.domain import contato as regra_do_contato
 from processo_seletivo.editais.domain import marcos as regras_do_marco
 from processo_seletivo.editais.domain import secoes as catalogo
 from processo_seletivo.editais.domain import validade as regra_da_validade
-from processo_seletivo.editais.domain.documentos import denominacao_do_codigo
+from processo_seletivo.editais.domain.documentos import (
+    denominacao_do_codigo,
+    e_a_assinatura_do_responsavel,
+)
 from processo_seletivo.editais.domain.etapas import vinculos_do_resultado
 from processo_seletivo.editais.domain.mutabilidade import RAIZ
 from processo_seletivo.editais.domain.perfis import CAMPOS_DO_METODO
@@ -564,6 +567,14 @@ def _documento(documento, snapshot):
     }.get(documento.get("identityEvidenceKind"))
     if finalidade:
         linhas.append(Rotulada("Finalidade de identificação", finalidade))
+    if e_a_assinatura_do_responsavel(documento):
+        # O que o modelo trouxe e nenhuma pergunta mostra, a revisão diz (242, FR-14457).
+        linhas.append(
+            Rotulada(
+                "Assinatura do responsável",
+                "pedida só a quem tem menos de 18 anos; o aceite espera por ela",
+            )
+        )
     return {
         "titulo": f"{documento.get('order', '')}. {documento.get('name', '')}",
         "linhas": linhas,

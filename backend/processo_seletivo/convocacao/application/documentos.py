@@ -19,8 +19,8 @@ from dataclasses import dataclass, field
 
 from django.db.models import Max
 
+from processo_seletivo.convocacao.domain import assinatura, nomes, prazo
 from processo_seletivo.convocacao.domain import documentos as dominio
-from processo_seletivo.convocacao.domain import nomes, prazo
 from processo_seletivo.convocacao.domain.forma_de_atender import forma_declarada
 from processo_seletivo.convocacao.models import (
     ApresentacaoDeDocumento,
@@ -32,6 +32,7 @@ from processo_seletivo.editais.domain.documentos import (
     NA_CONVOCACAO,
     aplicabilidade,
     condicao_de,
+    e_a_assinatura_do_responsavel,
     modelo_do_requisito,
 )
 from processo_seletivo.publicacoes.domain.vocabulario_da_regra import (
@@ -230,6 +231,8 @@ def _aproveitar(itens, raiz):
         if item.situacao == ItemDaListaDaConvocacao.Situacao.NAO_SE_APLICA:
             continue
         item_anterior = do_anterior.get(str(item.requisito_id))
+        if item_anterior is not None and not _assinatura_ainda_vale(item_anterior):
+            continue
         origem = _origem_aproveitavel(item_anterior)
         documento = None
         if origem is None and item.aproveita_requisito_id is not None:
@@ -258,6 +261,16 @@ def _aproveitar(itens, raiz):
             unidade_de_atuacao=raiz.edital.institution_scope,
             apresentado_em=raiz.criado_em,
         )
+
+
+def _assinatura_ainda_vale(item_anterior):
+    """Se o requerimento assinado na chamada anterior assina o Requerimento de hoje (242, FR-14464).
+
+    A cópia nasce com a data da chamada nova, e a assinatura de uma versão superada passaria a
+    parecer posterior ao envio que ela não assinou. Nos demais documentos, nada muda.
+    """
+    papel, _, apresentacoes, _ = do_item_para_a_pessoa(item_anterior)
+    return papel is None or bool(apresentacoes)
 
 
 def _hashes_pendentes(item_anterior):
@@ -309,14 +322,67 @@ class ItemLido:
     apresentacoes: list
     conferencias: list
     modelo: dict | None = None
+    #: O que o requerimento assinado é para esta pessoa (242), ou `None` nos demais documentos — e
+    #: nele mesmo, enquanto não se sabe a idade.
+    papel: str | None = None
+    #: O Requerimento enviado que vale, de onde saem o PDF a assinar e o responsável a comparar.
+    requerimento: object = None
+    #: Havia assinatura, e o Requerimento mudou depois dela (242, FR-14464).
+    assinatura_superada: bool = False
 
     @property
     def nome(self):
+        if self.papel == assinatura.DA_EMANCIPACAO:
+            return assinatura.NOME_DA_PROVA
         return self.requisito.get("name") or self.item.chave
 
     @property
     def instrucao(self):
+        if self.papel == assinatura.DA_EMANCIPACAO:
+            return f"Serve {assinatura.PROVAS}."
         return self.requisito.get("instructions") or ""
+
+    @property
+    def e_a_assinatura(self):
+        """Devido por esta pessoa: o requerimento assinado, ou a prova da emancipação (242)."""
+        return self.papel in assinatura.DEVIDOS
+
+    @property
+    def a_assinar(self):
+        """Há o que o responsável assine: o Requerimento foi enviado."""
+        return self.papel == assinatura.DO_RESPONSAVEL and self.requerimento is not None
+
+    @property
+    def pede_o_requerimento_antes(self):
+        return self.e_a_assinatura and self.requerimento is None
+
+    @property
+    def e_a_prova(self):
+        return self.papel == assinatura.DA_EMANCIPACAO
+
+    @property
+    def provas(self):
+        return assinatura.PROVAS
+
+    @property
+    def vinculo_do_responsavel(self):
+        from processo_seletivo.requerimentos.domain.rotulos import legivel
+
+        return legivel("responsavel_vinculo", self.requerimento.responsavel_vinculo).lower()
+
+    @property
+    def cpf_do_responsavel(self):
+        from processo_seletivo.requerimentos.domain.rotulos import legivel
+
+        return legivel("responsavel_cpf", self.requerimento.responsavel_cpf)
+
+    @property
+    def codigo_do_envio(self):
+        from processo_seletivo.requerimentos.application.documento_da_pessoa import (
+            codigo_do_envio,
+        )
+
+        return codigo_do_envio(self.requerimento)
 
     @property
     def obrigatorio(self):
@@ -334,6 +400,10 @@ class ItemLido:
         Lida do requisito que a leitura já trouxe da versão do item, sem consulta nova (SC-1377), e
         nunca copiada para a conferência (D-007).
         """
+        # **Respondida pelo GPS, a condição deixa de ser pergunta** (242, FR-14460): para o menor, o
+        # documento é obrigatório como os outros, e não admite "não se aplica".
+        if self.e_a_assinatura:
+            return None
         return condicao_de(self.requisito)
 
     @property
@@ -390,6 +460,9 @@ class ItemLido:
 @dataclass
 class LeituraDocumental:
     itens: list = field(default_factory=list)
+    #: O requerimento assinado de quem é maior (242, FR-14460): gravado na lista, e fora de toda
+    #: leitura. Guardado aqui só para a conta da lista completa não acusar falta.
+    dispensados: list = field(default_factory=list)
     estado: str = nomes.DOCUMENTOS_SEM_EXIGENCIA
     chamada_id: object = None
     #: O portal recebe os documentos desta chamada (217, FR-12051). **Exigir não é receber
@@ -451,6 +524,15 @@ class LeituraDocumental:
         ]
 
     @property
+    def assinatura(self):
+        """O documento da assinatura que esta pessoa deve, ou `None` (242)."""
+        return next((lido for lido in self.pedidos if lido.e_a_assinatura), None)
+
+    @property
+    def falta_a_assinatura(self):
+        return self.assinatura is not None and self.assinatura.estado != nomes.ITEM_CONFORME
+
+    @property
     def pendencias_para_incluir(self):
         if not self.recebe_arquivo:
             # O que se entrega fora do portal não espera conferência (217, FR-12053): só impede o
@@ -458,7 +540,13 @@ class LeituraDocumental:
             return [
                 lido
                 for lido in self.pedidos
-                if lido.obrigatorio and lido.estado == nomes.ITEM_PENDENTE
+                if lido.obrigatorio
+                and (
+                    lido.estado == nomes.ITEM_PENDENTE
+                    # A assinatura do responsável segura o aceite em qualquer forma de atender (242,
+                    # FR-14463): sem registro, ninguém sabe se ela existe.
+                    or (lido.e_a_assinatura and lido.estado != nomes.ITEM_CONFORME)
+                )
             ]
         return [
             lido
@@ -587,6 +675,62 @@ class LeituraDocumental:
         return dominio.fundamento_das_pendencias(pendentes)
 
 
+def _que_valem(apresentacoes, conferencias, requerimento):
+    """O que se fez depois do último envio: a assinatura do anterior não assina este (242, EC-4)."""
+    return (
+        assinatura.que_valem(apresentacoes, requerimento, instante="apresentado_em"),
+        assinatura.que_valem(conferencias, requerimento, instante="conferido_em"),
+    )
+
+
+def _quem_responde(inscricoes):
+    """`f(inscricao_id) -> (papel, requerimento enviado)`, em duas consultas (242, FR-14460).
+
+    O enviado mais recente, e não o vigente: um rascunho de atualização do legado não esconde o que
+    a pessoa declarou. A data é a da inscrição, que veio do cadastro.
+    """
+    from django.utils import timezone
+
+    from processo_seletivo.inscricoes.models import Inscricao
+    from processo_seletivo.requerimentos.domain.nomes import ENVIADO
+    from processo_seletivo.requerimentos.models import RequerimentoDeMatricula
+
+    enviados = {}
+    for requerimento in RequerimentoDeMatricula.objects.filter(
+        inscricao_id__in=inscricoes, status=ENVIADO
+    ).order_by("-enviado_em", "-created_at"):
+        enviados.setdefault(requerimento.inscricao_id, requerimento)
+    nascimentos = dict(
+        Inscricao.objects.filter(id__in=inscricoes).values_list("id", "data_nascimento")
+    )
+    hoje = timezone.localdate()
+
+    def responde(inscricao_id):
+        enviado = enviados.get(inscricao_id)
+        return (
+            assinatura.papel(enviado, nascimento=nascimentos.get(inscricao_id), hoje=hoje),
+            enviado,
+        )
+
+    return responde
+
+
+def do_item_para_a_pessoa(item):
+    """`(papel, requerimento, apresentações, conferências)` do item, como a leitura os vê (242).
+
+    Para os comandos, que leem um item só e sob trava: a regra é a mesma da tela, ou o formulário
+    velho faria o que ela já não oferece.
+    """
+    apresentacoes = list(item.apresentacoes.order_by("numero"))
+    conferencias = list(item.conferencias.order_by("conferido_em", "id"))
+    if not e_a_assinatura_do_responsavel(requisito_do_item(item)):
+        return None, None, apresentacoes, conferencias
+    papel, requerimento = _quem_responde({item.inscricao_id})(item.inscricao_id)
+    if papel is not None:
+        apresentacoes, conferencias = _que_valem(apresentacoes, conferencias, requerimento)
+    return papel, requerimento, apresentacoes, conferencias
+
+
 def recebe_arquivo(versao, perfil_id):
     """Se o portal recebe os documentos da convocação deste Perfil, nesta versão (217, FR-12051)."""
     return forma_declarada(versao.content, perfil_id) not in ATENDEM_FORA_DO_PORTAL
@@ -615,7 +759,9 @@ def leituras_por_chamada(raizes, *, decididas=frozenset()):
         .order_by("gravada_em", "id")
     )
     por_chamada = {raiz.id: [] for raiz in raizes}
+    dispensados = {raiz.id: [] for raiz in raizes}
     requisitos_da_versao = {}
+    responde = None
     for item in itens:
         if item.versao_id not in requisitos_da_versao:
             requisitos_da_versao[item.versao_id] = {
@@ -625,14 +771,27 @@ def leituras_por_chamada(raizes, *, decididas=frozenset()):
         requisito = requisitos.get(str(item.requisito_id)) or {"id": str(item.requisito_id)}
         apresentacoes = sorted(item.apresentacoes.all(), key=lambda a: a.numero)
         conferencias = sorted(item.conferencias.all(), key=lambda c: (c.conferido_em, str(c.id)))
+        papel, requerimento, superada = None, None, False
+        if e_a_assinatura_do_responsavel(requisito):
+            # Uma leitura só, e só quando alguma versão exige a assinatura (242, FR-14460).
+            if responde is None:
+                responde = _quem_responde({raiz.inscricao_id for raiz in raizes})
+            papel, requerimento = responde(item.inscricao_id)
+            if papel is not None or requerimento is not None:
+                antes = len(apresentacoes) + len(conferencias)
+                apresentacoes, conferencias = _que_valem(apresentacoes, conferencias, requerimento)
+                superada = len(apresentacoes) + len(conferencias) < antes
         # A versão julgada de cada conferência já está nas apresentações lidas: a página dos
         # documentos diz "versão N" em cada uma, e sem isto pagava uma consulta por conferência.
         por_id = {apresentacao.id: apresentacao for apresentacao in apresentacoes}
         for conferencia in conferencias:
             if conferencia.apresentacao_id in por_id:
                 conferencia.apresentacao = por_id[conferencia.apresentacao_id]
-        por_chamada[item.chamada_id].append(
+        (dispensados if papel == assinatura.DISPENSADO else por_chamada)[item.chamada_id].append(
             ItemLido(
+                papel=papel,
+                requerimento=requerimento,
+                assinatura_superada=superada,
                 item=item,
                 requisito=requisito,
                 estado=dominio.estado_do_item(apresentacoes, conferencias),
@@ -660,7 +819,11 @@ def leituras_por_chamada(raizes, *, decididas=frozenset()):
             recebe_arquivo=recebe[raiz.id],
         )
         leituras[raiz.id] = LeituraDocumental(
-            itens=lidos, estado=estado, chamada_id=raiz.id, recebe_arquivo=recebe[raiz.id]
+            itens=lidos,
+            estado=estado,
+            chamada_id=raiz.id,
+            recebe_arquivo=recebe[raiz.id],
+            dispensados=dispensados[raiz.id],
         )
         if (
             estado == nomes.DOCUMENTOS_FORA_DO_PORTAL
@@ -765,10 +928,16 @@ def apresentar(*, identidade, inscricao_id, item_id, arquivo, nome_original, cor
                 "quando apresentá-lo.",
                 409,
             )
-        julgado = dominio.estado_do_item(
-            list(item.apresentacoes.order_by("numero")),
-            list(item.conferencias.order_by("conferido_em", "id")),
-        )
+        papel, requerimento, apresentacoes, conferencias = do_item_para_a_pessoa(item)
+        if papel == assinatura.DISPENSADO:
+            raise nao_encontrado()
+        if papel is not None and requerimento is None:
+            raise DomainError(
+                assinatura.SEM_REQUERIMENTO,
+                "Envie antes o Requerimento de Matrícula: é ele que o responsável assina.",
+                409,
+            )
+        julgado = dominio.estado_do_item(apresentacoes, conferencias)
         if julgado in dominio.ATENDIDOS:
             # A regra é do comando, e não só da tela (Princípio IV): um formulário velho reenviado
             # desfaria em silêncio a conferência que deixou a convocação pronta para decidir.
@@ -792,7 +961,7 @@ def apresentar(*, identidade, inscricao_id, item_id, arquivo, nome_original, cor
         limite = _limite()
         aceitar(arquivo, nome_original=nome_original, limite_em_bytes=limite)
         calculado = resumo(arquivo)
-        anterior = item.apresentacoes.order_by("-numero").first()
+        anterior = apresentacoes[-1] if apresentacoes else None
         if anterior is not None and anterior.content_hash == calculado:
             # O mesmo arquivo de novo — o duplo clique, ou a requisição repetida (FR-3581). Não é
             # versão nova: é o que já foi recebido.
@@ -976,7 +1145,9 @@ def conferir(
                 "Esta convocação já tem desfecho: a conferência dela está encerrada.",
                 409,
             )
-        apresentacoes = list(item.apresentacoes.order_by("numero"))
+        papel, _, apresentacoes, conferencias = do_item_para_a_pessoa(item)
+        if papel == assinatura.DISPENSADO:
+            raise nao_encontrado()
         atual = apresentacoes[-1] if apresentacoes else None
         if atual is None and not recebe_arquivo(item.versao, item.chamada.perfil_id):
             # **Só o aproveitado da inscrição se confere por aqui** (217, FR-12058): o que se
@@ -992,6 +1163,14 @@ def conferir(
         julgada = atual
         if apresentacao_id:
             julgada = next((a for a in apresentacoes if str(a.id) == str(apresentacao_id)), None)
+            if julgada is None and item.apresentacoes.filter(pk=apresentacao_id).exists():
+                # O arquivo existe, e deixou de valer: assinava o envio anterior (242, FR-14464).
+                raise DomainError(
+                    nomes.VERSAO_SUPERADA,
+                    "A pessoa atualizou o Requerimento de Matrícula depois de enviar este arquivo, "
+                    "e ele não vale mais. Espere o documento assinado de novo.",
+                    409,
+                )
             if julgada is None:
                 raise nao_encontrado()
             if atual is not None and julgada.id != atual.id:
@@ -1004,8 +1183,10 @@ def conferir(
         nao_se_aplica = resultado == nomes.NAO_SE_APLICA_NA_CONFERENCIA
         # **Só onde o Edital publicou a condição** (131, FR-4457). A condição é a da versão em que
         # a lista nasceu, e não a vigente: a Retificação não alcança a chamada aberta (FR-3573).
+        # A do requerimento assinado, quem responde é a idade, e não quem confere (242, FR-14460).
+        condicional = papel is None and condicao_de(requisito_do_item(item)) is not None
         if nao_se_aplica and not dominio.admite_nao_se_aplica(
-            item.situacao, condicional=condicao_de(requisito_do_item(item)) is not None
+            item.situacao, condicional=condicional
         ):
             raise DomainError(
                 nomes.NAO_SE_APLICA_SEM_CONDICAO,
@@ -1052,7 +1233,7 @@ def conferir(
                     422,
                     campo="motivo",
                 )
-        anterior = item.conferencias.order_by("-conferido_em", "-id").first()
+        anterior = conferencias[-1] if conferencias else None
         # A substituição sobre a mesma versão pede motivo (FR-3586); a que **envolve** o "não se
         # aplica" também, haja ou não arquivo (131, FR-4462): sem versão a comparar, trocar a
         # pendência por "não se aplica" abria o aceite sem dizer por quê.

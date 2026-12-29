@@ -491,7 +491,7 @@ def declaracao_ficticia(sexo):
         "rg_orgao_emissor": "Treinamento",
         "rg_expedido_em": "2015-06-01",
         "telefone_celular": "(27) 99999-0000",
-        "renda_familiar_faixa": nomes.RENDA_NAO_DECLARADA,
+        "renda_por_pessoa_faixa": nomes.RENDA_NAO_DECLARADA,
         "cep": "00000000",
         "logradouro": "Rua do Treinamento",
         "numero": "0",

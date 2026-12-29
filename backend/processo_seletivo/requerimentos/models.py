@@ -29,7 +29,7 @@ from django.db.models import Q
 from processo_seletivo.convocacao.models import Convocacao
 from processo_seletivo.inscricoes.models import Inscricao
 from processo_seletivo.publicacoes.models_retificacao import VersaoConsolidada
-from processo_seletivo.requerimentos.domain import nomes
+from processo_seletivo.requerimentos.domain import menoridade, nomes
 
 
 def _escolhas(valores):
@@ -92,8 +92,10 @@ class RequerimentoDeMatricula(models.Model):
     # grafias de Brasil e preserva o resto: requerimento enviado é imutável, e converter à força
     # apagaria a declaração de quem já enviou.
     nacionalidade = models.CharField(
-        max_length=60, choices=_escolhas(nomes.NACIONALIDADES), blank=True, default=""
+        max_length=60, choices=_escolhas(nomes.NACIONALIDADES_GRAVADAS), blank=True, default=""
     )
+    # O país do estrangeiro, no código da ISO 3166-1, e `""` para os demais (242, FR-14422).
+    pais_da_nacionalidade = models.CharField(max_length=8, blank=True, default="")
     sexo = models.CharField(max_length=1, choices=_escolhas(nomes.SEXOS))
     cor_raca = models.CharField(
         max_length=20, choices=_escolhas(nomes.CORES), blank=True, default=""
@@ -106,6 +108,22 @@ class RequerimentoDeMatricula(models.Model):
     # faz.
     nome_da_mae = models.CharField(max_length=255, blank=True, default="")
     nome_do_pai = models.CharField(max_length=255, blank=True, default="")
+
+    # --- Responsável legal (242) --------------------------------------------------------------
+    # **Vazios no maior, sempre**: o comando os limpa no envio (FR-14451). É dado de terceiro, e só
+    # existe enquanto o ato precisa dele.
+    responsavel_nome = models.CharField(max_length=255, blank=True, default="")
+    # Só algarismos, como o título: uma forma na coluna, a pontuação na leitura.
+    responsavel_cpf = models.CharField(max_length=11, blank=True, default="")
+    responsavel_vinculo = models.CharField(
+        max_length=10, choices=_escolhas(menoridade.VINCULOS), blank=True, default=""
+    )
+    responsavel_telefone = models.CharField(max_length=30, blank=True, default="")
+    # **Declaração, e não fato** (FR-14471): troca o que se pede, e não dispensa ninguém.
+    emancipado = models.BooleanField(default=False)
+    # A idade do dia do envio, gravada nele (FR-14450). Nulo no rascunho e no que se enviou antes da
+    # `242`, que não perguntava.
+    menor_no_envio = models.BooleanField(null=True, blank=True)
 
     # --- Documento de identidade ------------------------------------------------------------
     rg = models.CharField(max_length=30, blank=True, default="")
@@ -142,7 +160,15 @@ class RequerimentoDeMatricula(models.Model):
     # --- Renda ------------------------------------------------------------------------------
     # **Mede a soma da família**, e o destino significa per capita. A divergência é conhecida,
     # decidida e registrada no contrato de saída (`R-7`); não há conversão a fazer.
-    renda_familiar_faixa = models.CharField(max_length=24, choices=_escolhas(nomes.FAIXAS_DE_RENDA))
+    #
+    # **Não se pergunta mais desde a `242`** (D-001, D-002). Fica para o que já foi enviado dizer o
+    # que a pessoa declarou; a resposta de agora é a de baixo.
+    renda_familiar_faixa = models.CharField(
+        max_length=24, choices=_escolhas(nomes.FAIXAS_DE_RENDA), blank=True, default=""
+    )
+    renda_por_pessoa_faixa = models.CharField(
+        max_length=24, choices=_escolhas(nomes.FAIXAS_DE_RENDA), blank=True, default=""
+    )
 
     # --- Endereço ---------------------------------------------------------------------------
     cep = models.CharField(max_length=8, blank=True, default="")
@@ -204,14 +230,33 @@ class RequerimentoDeMatricula(models.Model):
                     enviado_em__isnull=False,
                     versao_aceita__isnull=False,
                     declaracao_aceita_em__isnull=False,
+                    # A data de expedição do RG saiu daqui com a `242` (FR-14440): o CPF já
+                    # identifica, e os três dados do RG passaram a facultativos.
                     data_de_nascimento__isnull=False,
-                    rg_expedido_em__isnull=False,
                 )
                 & ~Q(declaracao_hash=""),
                 name="ck_requerimento_enviado_completo",
             ),
             models.CheckConstraint(
                 condition=Q(status__in=list(nomes.ESTADOS)), name="ck_requerimento_status"
+            ),
+            # O menor enviado tem responsável, ou se declarou emancipado; o maior não tem nem um nem
+            # outro (242, FR-14451). No banco, porque é o que sustenta a validade do ato.
+            models.CheckConstraint(
+                condition=Q(status=nomes.RASCUNHO)
+                | Q(menor_no_envio__isnull=True)
+                | (
+                    Q(menor_no_envio=False, emancipado=False, responsavel_nome="")
+                    & Q(responsavel_cpf="", responsavel_vinculo="", responsavel_telefone="")
+                )
+                | Q(menor_no_envio=True, emancipado=True, responsavel_nome="")
+                | (
+                    Q(menor_no_envio=True, emancipado=False)
+                    & ~Q(responsavel_nome="")
+                    & ~Q(responsavel_cpf="")
+                    & ~Q(responsavel_vinculo="")
+                ),
+                name="ck_requerimento_responsavel_do_menor",
             ),
         ]
         indexes = [models.Index(fields=["inscricao", "status"])]

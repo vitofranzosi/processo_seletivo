@@ -131,3 +131,8 @@
 .confirmar>.opcao input,.painel-do-lote>.opcao input{flex:none;margin:0}
 .confirmar>.opcao label,.painel-do-lote>.opcao label{margin:0;font-weight:400}
 .opcao+.ajuda{margin:-.35rem 0 .9rem 1.5rem}
+/* O responsável declarado, para comparar com a assinatura (242): uma linha por dado. */
+.responsavel-declarado{margin:.5rem 0}
+.responsavel-declarado div{display:flex;flex-wrap:wrap;gap:0 .5rem}
+.responsavel-declarado dt{font-weight:600}
+.responsavel-declarado dd{margin:0;overflow-wrap:anywhere}

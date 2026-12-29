@@ -6650,6 +6650,7 @@ OPERACOES = {
     "CONVOCACAO_ALOCAR_CONFERENCIA": "Membro alocado à conferência dos documentos",
     "CONVOCACAO_REVOGAR_ALOCACAO": "Alocação à conferência dos documentos revogada",
     "CONSULTAR_DOCUMENTO_DA_CONVOCACAO": "Consulta a documento apresentado na convocação",
+    "CONSULTAR_REQUERIMENTO_PARA_ASSINAR": "Consulta ao Requerimento para o responsável assinar",
     "CONSULTAR_DOCUMENTOS_DA_CONVOCACAO": "Consulta aos documentos de uma convocação",
     "CONSULTAR_DOSSIE": "Consulta ao dossiê da inscrição",
     # A conferência de identidade (180, D-002): quem viu o CPF completo e a data de nascimento de
@@ -10658,17 +10659,20 @@ def _itens_do_recebimento(linha):
 
     Sem registro, o que é de todos vem marcado; com ele, o que se registrou (UX-3603).
     """
+    from processo_seletivo.convocacao.application.recebimento import itens_a_registrar
+
     leitura = linha["documentos"]
     atendimento = getattr(linha["resposta"], "atendimento", None)
-    if leitura is None or atendimento is None or not atendimento.presencial:
-        return None
-    itens = {"de_todos": [], "se_for_o_caso": []}
-    for lido in leitura.a_receber:
-        de_todos = lido.obrigatorio and not lido.condicional
-        itens["de_todos" if de_todos else "se_for_o_caso"].append(
+    itens = {"de_todos": [], "se_for_o_caso": [], "assinatura": []}
+    for lido in itens_a_registrar(leitura, getattr(atendimento, "forma", "")):
+        # A assinatura do responsável tem marcação própria, e nasce desmarcada (242, FR-14462).
+        de_todos = lido.obrigatorio and not lido.condicional and not lido.e_a_assinatura
+        grupo = "de_todos" if de_todos else "se_for_o_caso"
+        itens["assinatura" if lido.e_a_assinatura else grupo].append(
             {
                 "id": str(lido.item.id),
-                "nome": lido.nome,
+                "lido": lido,
+                "nome": ("O responsável assinou, e eu conferi" if lido.a_assinar else lido.nome),
                 "condicao": lido.condicao,
                 "facultativo": not lido.obrigatorio,
                 "de_todos": de_todos,
@@ -10678,7 +10682,7 @@ def _itens_do_recebimento(linha):
                 "pede_motivo": lido.obrigatorio or lido.estado != "A_APRESENTAR",
             }
         )
-    return itens if itens["de_todos"] or itens["se_for_o_caso"] else None
+    return itens if any(itens.values()) else None
 
 
 def _com_a_recusa_do_recebimento(linhas, recusa):
@@ -11932,6 +11936,52 @@ def documento_da_convocacao(request, edital_id, marco_id, convocacao_id, apresen
             documentos_app.CONSULTAR_APRESENTACAO, requisito + (", baixado" if baixar else "")
         ),
     )
+
+
+@require_http_methods(["GET"])
+def requerimento_para_assinar(request, edital_id, marco_id, convocacao_id):
+    """O Requerimento com o campo de assinatura, para quem recebe no balcão ou confere (242).
+
+    Pela porta da conferência, e registrado: traz filiação, documento e endereço da pessoa.
+    """
+    from processo_seletivo.convocacao.application import documentos as documentos_app
+    from processo_seletivo.requerimentos.application.documento_da_pessoa import para_assinar
+
+    ator, edital, convocacao, base = _convocacao_para_conferir(request, edital_id, convocacao_id)
+    if ator is None:
+        return identidade.pedir_identificacao(request)
+    raiz = documentos_app.raiz_da_chamada(convocacao)
+    lido = documentos_app.leitura_da_chamada(raiz).assinatura
+    if lido is None or not lido.a_assinar:
+        raise Http404
+    perfil = next(
+        (
+            p
+            for p in raiz.versao.content.get("profiles") or []
+            if str(p.get("id")) == str(raiz.perfil_id)
+        ),
+        {},
+    )
+    documento = para_assinar(
+        lido.requerimento, raiz.inscricao, edital, perfil.get("name") or perfil.get("code") or ""
+    )
+    with command_context() as agora:
+        record_event(
+            actor=ator,
+            permission=base.permissao,
+            operation="CONSULTAR_REQUERIMENTO_PARA_ASSINAR",
+            aggregate=lido.requerimento,
+            now=agora,
+            correlation_id=getattr(request, "correlation_id", ""),
+            reason=f"inscrição {raiz.inscricao_id}",
+            new_state="",
+            new_revision=None,
+        )
+    resposta = HttpResponse(documento, content_type="application/pdf")
+    resposta["Content-Disposition"] = (
+        f'inline; filename="requerimento-de-matricula-{raiz.inscricao.protocolo}.pdf"'
+    )
+    return marcar_como_privada(resposta)
 
 
 def _recusa_no_painel(request, recusa):
@@ -13686,7 +13736,11 @@ def reenviar_aviso_da_convocacao_view(request, edital_id, marco_id, convocacao_i
 def registrar_recebimento_view(request, edital_id, marco_id, convocacao_id):
     """*"Registrar recebimento"*, na página da pessoa (217, FR-12060): a porta da conferência."""
     from processo_seletivo.convocacao.application import documentos as documentos_app
-    from processo_seletivo.convocacao.application.recebimento import registrar_recebimento
+    from processo_seletivo.convocacao.application.recebimento import (
+        itens_a_registrar,
+        registrar_recebimento,
+    )
+    from processo_seletivo.convocacao.domain.forma_de_atender import forma_declarada
 
     ator, edital, convocacao, _ = _convocacao_para_conferir(request, edital_id, convocacao_id)
     if ator is None:
@@ -13699,19 +13753,27 @@ def registrar_recebimento_view(request, edital_id, marco_id, convocacao_id):
         str(convocacao.lista_id) if convocacao.lista_id else None,
         pessoa=convocacao.id,
     )
-    leitura = documentos_app.leitura_da_chamada(convocacao)
+    raiz = documentos_app.raiz_da_chamada(convocacao)
+    a_registrar = itens_a_registrar(
+        documentos_app.leitura_da_chamada(raiz),
+        forma_declarada(raiz.versao.content, raiz.perfil_id),
+    )
     recebidos = set(request.POST.getlist("recebido"))
     motivos = {
-        str(lido.item.id): request.POST.get(f"motivo-{lido.item.id}") or ""
-        for lido in leitura.a_receber
+        str(lido.item.id): request.POST.get(f"motivo-{lido.item.id}") or "" for lido in a_registrar
     }
     # **Desmarcado o que é de todos, faltou; marcado o que é de alguns, chegou.** O que é de alguns
     # e ficou desmarcado só se registra com o que faltou escrito, ou desfazendo o que se registrou:
     # quem recebe nem sempre sabe se era devido.
+    #
+    # A assinatura do responsável é como o condicional: só se grava marcada, ou com o que faltou
+    # escrito (242, FR-14462).
     de_todos = {
-        str(lido.item.id) for lido in leitura.a_receber if lido.obrigatorio and not lido.condicional
+        str(lido.item.id)
+        for lido in a_registrar
+        if lido.obrigatorio and not lido.condicional and not lido.e_a_assinatura
     }
-    ja_recebidos = {str(lido.item.id) for lido in leitura.a_receber if lido.recebido_no_local}
+    ja_recebidos = {str(lido.item.id) for lido in a_registrar if lido.recebido_no_local}
     escritos = {item for item, motivo in motivos.items() if motivo.strip()}
     faltaram = (de_todos | ja_recebidos | escritos) - recebidos
     try:
@@ -13721,6 +13783,7 @@ def registrar_recebimento_view(request, edital_id, marco_id, convocacao_id):
             faltaram={item: motivos[item] for item in faltaram},
             condicionais_recebidos=(recebidos & set(motivos)) - de_todos,
             motivo_da_substituicao=request.POST.get("motivo_da_substituicao") or "",
+            envio_conferido=request.POST.get("envio_conferido", ""),
             idempotency_key=request.POST.get("chave") or uuid4().hex,
             correlation_id=request.correlation_id,
         )

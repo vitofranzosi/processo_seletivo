@@ -24,6 +24,13 @@ class DocumentoExigido(models.Model):
         DOCUMENTO_COM_FOTO = "PHOTO_ID", "Documento oficial com foto"
         DOCUMENTO_COM_FOTO_E_CPF = "PHOTO_ID_WITH_CPF", "Documento com foto e CPF"
         COMPROVANTE_DE_CPF = "CPF_PROOF", "Comprovante de CPF"
+        # Não é identificação, e mora aqui porque é a mesma pergunta — *o que este documento é*,
+        # dito por estrutura e não pelo título (242, FR-14456). Vem do modelo de edital; nenhuma
+        # tela pergunta.
+        ASSINATURA_DO_RESPONSAVEL = (
+            "GUARDIAN_SIGNED_REQUEST",
+            "Requerimento de Matrícula assinado pelo responsável legal",
+        )
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     edital = models.ForeignKey(Edital, on_delete=models.PROTECT, related_name="documentos_exigidos")

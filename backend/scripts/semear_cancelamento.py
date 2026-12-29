@@ -232,7 +232,7 @@ def _requerimento_se_exigido(inscricao, contrato, chave):
             "secao_eleitoral": "128",
             "telefone_celular": "(27) 98888-7766",
             "necessidade_especifica": "NENHUMA",
-            "renda_familiar_faixa": requerimento.DE_UM_E_MEIO_A_DOIS_E_MEIO,
+            "renda_por_pessoa_faixa": requerimento.DE_UM_E_MEIO_A_DOIS_E_MEIO,
             "cep": "29040860",
             "logradouro": "Rua Barão de Mauá",
             "numero": "s/n",

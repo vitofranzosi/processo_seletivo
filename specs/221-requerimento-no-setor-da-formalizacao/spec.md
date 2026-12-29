@@ -149,7 +149,7 @@ de novo. O setor o vê em *A exportar*, com a razão.
 ### Diretrizes de texto e de tela
 
 - **UX-3750**: O nome na tela e no arquivo é *Requerimento de Matrícula*.
-- **UX-3751**: A opção na definição diz: *"Leva CPF, filiação, documento de identidade, contato e endereço. Cor ou raça,
+- **UX-3751** *(revista pela `242` em 2026-12-29: diz também os dados do responsável legal, de quem tem menos de 18 anos)*: A opção na definição diz: *"Leva CPF, filiação, documento de identidade, contato e endereço. Cor ou raça,
   necessidade específica e renda não vão."*
 - **UX-3752**: O sinal é o de *enviado*, com a palavra *Declarado*.
 

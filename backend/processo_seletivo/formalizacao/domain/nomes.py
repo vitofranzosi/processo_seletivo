@@ -107,10 +107,16 @@ REQUERIMENTO = "requerimento-de-matricula"
 NOME_DO_REQUERIMENTO = "Requerimento de Matrícula"
 #: O que o PDF do setor não leva (FR-12321). **É a lista a mudar** se o Registro Acadêmico disser
 #: que precisa de algum deles (P-1): a planilha da `031` continua levando os que ela leva.
-CAMPOS_FORA_DO_SETOR = ("cor_raca", "necessidade_especifica", "renda_familiar_faixa")
+CAMPOS_FORA_DO_SETOR = (
+    "cor_raca",
+    "necessidade_especifica",
+    "renda_por_pessoa_faixa",
+    # A medida de antes da `242`: o que foi enviado com ela continua fora.
+    "renda_familiar_faixa",
+)
 AVISO_DO_REQUERIMENTO = (
-    "Leva CPF, filiação, documento de identidade, contato e endereço. Cor ou raça, necessidade "
-    "específica e renda não vão."
+    "Leva CPF, filiação, documento de identidade, contato e endereço e, de quem tem menos de 18 "
+    "anos, os dados do responsável legal. Cor ou raça, necessidade específica e renda não vão."
 )
 DECLARADO = "declarado pela pessoa; sem conferência"
 

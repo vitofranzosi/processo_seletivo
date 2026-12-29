@@ -603,7 +603,7 @@ alheio ao ator de cada passo.**
 
 ### 10.4 O que é coletado, e o que é recusado
 
-- **FR-381**: O requerimento MUST coletar, e apenas: data de nascimento; município e UF de
+- **FR-381** *(revista pela `242` em 2026-12-29: entram o país do estrangeiro e o responsável legal do menor; o RG é facultativo)*: O requerimento MUST coletar, e apenas: data de nascimento; município e UF de
   nascimento; nacionalidade; sexo; cor/raça; estado civil; nome da mãe; nome do pai; número,
   órgão emissor e data de expedição do documento de identidade; telefone celular; necessidade
   educacional específica; a faixa de renda familiar da FR-412; e o endereço da FR-386.
@@ -625,7 +625,7 @@ alheio ao ator de cada passo.**
   informação de acolhimento, e confundi-las faria uma contradizer a outra.
 - **FR-386**: O endereço MUST ser estruturado em CEP, logradouro, número, complemento, bairro,
   município, UF e código IBGE do município — e MUST NOT existir como bloco de texto.
-- **FR-412**: O requerimento MUST coletar a renda familiar como **faixa**, nas sete opções que o
+- **FR-412** *(revista pela `242` em 2026-12-29: a faixa passa a medir a renda **por pessoa**)*: O requerimento MUST coletar a renda familiar como **faixa**, nas sete opções que o
   formulário institucional já usa — *até 0,5*; *acima de 0,5 até 1*; *acima de 1 até 1,5*; *acima de
   1,5 até 2,5*; *acima de 2,5 até 3,5*; *acima de 3,5*; *não declarada* —, expressas em salários
   mínimos e medindo a **soma da família**, e MUST NOT coletar o valor da renda nem o número de

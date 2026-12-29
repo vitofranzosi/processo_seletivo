@@ -34,7 +34,7 @@ nenhum: a varredura `backend/tests/test_sem_dado_pessoal_da_amostra.py` guarda e
 | 13 | `NOME_MAE` | requerimento | `nome_da_mae` | vazio é ausência declarada, e não falta (`FR-384`) |
 | 14 | `NOME_PAI` | requerimento | `nome_do_pai` | idem |
 | 15 | `CIDADE_NATAL` | requerimento | `municipio_natal` | a **UF de nascimento não tem coluna** no destino |
-| 16 | `COD_NACIONALIDADE` | requerimento | `nacionalidade` | correspondência inexistente: o sistema guarda texto, o destino pede código |
+| 16 | `COD_NACIONALIDADE` | requerimento | `nacionalidade` e, no estrangeiro, `pais_da_nacionalidade` | *revista pela `242`:* `BR` para as duas brasileiras; o país do estrangeiro vai ao relatório |
 | 17 | `RG` | requerimento | `rg` | — |
 | 18 | `EMISSOR` | requerimento | `rg_orgao_emissor` | — |
 | 19 | `IDENTIDADE_DATA` | requerimento | `rg_expedido_em` | — |
@@ -49,7 +49,7 @@ nenhum: a varredura `backend/tests/test_sem_dado_pessoal_da_amostra.py` guarda e
 | 28 | `CIDADE` | requerimento | `municipio` | — |
 | 29 | `ESTADO` | requerimento | `uf` | — |
 | 30 | `CELULAR` | requerimento | `telefone_celular` | — |
-| 31 | `RENDA_PER_CAPITA_PNP` | requerimento | `renda_familiar_faixa` | **a faixa mede a soma da família; a coluna significa per capita** (`R-7`) |
+| 31 | `RENDA_PER_CAPITA_PNP` | requerimento | `renda_por_pessoa_faixa` | *revista pela `242`:* a medida é a da coluna; o enviado antes traz a soma da família (`R-7`) |
 | 32 | `NECESSIDADES_ESPECIAIS` | requerimento | `necessidade_especifica` | distinto da cota PcD (`FR-385`) |
 | 33 | `NOME_POLO` | oferta | `PerfilVaga.locality` | texto livre dos dois lados |
 | 34 | `COD_POLO` | — | **sem fonte** | `D-001` da [`031`](../031-exportacao-de-matriculas/spec.md): vocabulário do sistema acadêmico, e a célula sai vazia |

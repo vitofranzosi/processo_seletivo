@@ -41,6 +41,7 @@ import hashlib
 import unicodedata
 
 from django.db import IntegrityError, connection, transaction
+from django.utils import timezone
 
 from processo_seletivo.auditoria.application import record_event
 from processo_seletivo.convocacao.application.selectors import chamada_em_aberto
@@ -61,7 +62,9 @@ from processo_seletivo.requerimentos.domain import (
     declaracao,
     disponibilidade,
     endereco,
+    menoridade,
     nomes,
+    rotulos,
 )
 from processo_seletivo.requerimentos.models import RequerimentoDeMatricula
 from processo_seletivo.shared.api.problems import DomainError
@@ -74,9 +77,15 @@ CAMPOS_DECLARADOS = (
     "municipio_natal",
     "uf_natal",
     "nacionalidade",
+    "pais_da_nacionalidade",
     "sexo",
     "cor_raca",
     "estado_civil",
+    "emancipado",
+    "responsavel_nome",
+    "responsavel_cpf",
+    "responsavel_vinculo",
+    "responsavel_telefone",
     "nome_da_mae",
     "nome_do_pai",
     "rg",
@@ -87,7 +96,9 @@ CAMPOS_DECLARADOS = (
     "secao_eleitoral",
     "telefone_celular",
     "necessidade_especifica",
-    "renda_familiar_faixa",
+    # A soma da família (`renda_familiar_faixa`) saiu com a `242`: não se pergunta mais, e por não
+    # estar aqui também não se copia para a frente (FR-14432).
+    "renda_por_pessoa_faixa",
     "cep",
     "logradouro",
     "numero",
@@ -371,15 +382,13 @@ def _copiar_para_a_frente(inscricao):
     if anterior is None:
         return {
             "telefone_celular": inscricao.telefone,
-            "data_de_nascimento": _nascimento_do_cadastro(inscricao),
+            "data_de_nascimento": nascimento_do_cadastro(inscricao),
             **_endereco_pela_inscricao(inscricao, None),
         }
     copiado = {campo: getattr(anterior, campo) for campo in CAMPOS_DECLARADOS}
     copiado["telefone_celular"] = anterior.telefone_celular or inscricao.telefone
     copiado["nacionalidade"] = _nacionalidade_na_lista(anterior.nacionalidade)
-    copiado["data_de_nascimento"] = anterior.data_de_nascimento or _nascimento_do_cadastro(
-        inscricao
-    )
+    copiado["data_de_nascimento"] = anterior.data_de_nascimento or nascimento_do_cadastro(inscricao)
     copiado.update(_endereco_pela_inscricao(inscricao, anterior))
     return copiado
 
@@ -423,7 +432,7 @@ def municipio_veio_da_inscricao(requerimento) -> bool:
     )
 
 
-def _nascimento_do_cadastro(inscricao):
+def nascimento_do_cadastro(inscricao):
     """A data do cadastro como ponto de partida, e nunca como verdade imposta (180, D-003).
 
     Só na **criação** do rascunho, porque é daqui que ela é chamada: preencher a cada abertura
@@ -441,19 +450,21 @@ def _nascimento_do_cadastro(inscricao):
 
 
 def _nacionalidade_na_lista(declarada: str) -> str:
-    """O valor histórico dito no vocabulário de hoje — e `OUTRO_PAIS` quando não era o Brasil.
+    """O valor histórico dito no vocabulário de hoje — e em branco quando ele não basta.
 
-    **`OUTRO_PAIS` não perde a declaração da pessoa**: o país que ela escreveu continua escrito no
-    requerimento anterior, que é imutável e continua legível. O que se copia para a frente é um
-    ponto de partida a confirmar, e afirmar *"não é o Brasil"* é mais fiel do que copiar um texto
-    que a lista não aceita — ou do que deixar em branco, que diria que ela não declarou nada.
+    **Em branco não perde a declaração da pessoa**: o que ela escreveu continua no requerimento
+    anterior, que é imutável e legível. Até a `242` o que não era Brasil virava *outro país*; com
+    três respostas, isso já não diz qual das duas marcar, e escolher por ela seria inventar.
     """
     valor = (declarada or "").strip()
     if not valor or valor in nomes.NACIONALIDADES:
         return valor
+    if valor == nomes.OUTRO_PAIS:
+        # Não diz se é a brasileira nascida fora ou o estrangeiro (242): a pessoa responde de novo.
+        return ""
     sem_acento = unicodedata.normalize("NFKD", valor)
     limpo = "".join(letra for letra in sem_acento if not unicodedata.combining(letra)).lower()
-    return nomes.BRASIL if limpo in nomes.GRAFIAS_HISTORICAS_DE_BRASIL else nomes.OUTRO_PAIS
+    return nomes.BRASIL if limpo in nomes.GRAFIAS_HISTORICAS_DE_BRASIL else ""
 
 
 def abrir_rascunho(*, inscricao, correlation_id=""):
@@ -503,6 +514,7 @@ def gravar(*, inscricao, dados, expected_revision, correlation_id=""):
             RequerimentoDeMatricula, dados, CAMPOS_DA_TELA
         ).items():
             setattr(requerimento, campo, valor)
+        _tirar_o_que_nao_cabe(requerimento)
         _enriquecer_o_endereco(requerimento)
         requerimento.revision += 1
         requerimento.save()
@@ -570,19 +582,17 @@ def _rascunho_para_escrita(inscricao, expected_revision):
 # situação comum e legítima, e travar o envio por isso inventaria exigência que Edital nenhum faz.
 # **O complemento também não**: nem todo endereço tem. **Nem o número**: "s/n" existe. E **nem o
 # código IBGE**, que o candidato não digita e que fica vazio quando o CEP não é reconhecido.
+#: Os que se exigem de todos. **Nascimento e nacionalidade têm regra própria** em
+#: `_do_nascimento`, e os três do RG deixaram de ser exigidos: o CPF basta para identificar, e a Lei
+#: 13.460, art. 10-A, § 1º, veda pedir outro número para isso (242, FR-14440).
 OBRIGATORIOS_PARA_ENVIAR = (
     ("data_de_nascimento", "a data de nascimento"),
-    ("municipio_natal", "o município de nascimento"),
-    ("uf_natal", "a UF de nascimento"),
     ("nacionalidade", "a nacionalidade"),
     ("sexo", "o sexo"),
     ("cor_raca", "a cor ou raça"),
     ("estado_civil", "o estado civil"),
-    ("rg", "o número do documento de identidade"),
-    ("rg_orgao_emissor", "o órgão emissor do documento"),
-    ("rg_expedido_em", "a data de expedição do documento"),
     ("telefone_celular", "o telefone celular"),
-    ("renda_familiar_faixa", "a faixa de renda familiar"),
+    ("renda_por_pessoa_faixa", "a faixa de renda por pessoa"),
     ("cep", "o CEP"),
     ("logradouro", "o logradouro"),
     ("municipio", "o município"),
@@ -590,7 +600,71 @@ OBRIGATORIOS_PARA_ENVIAR = (
 )
 
 
-def faltando_para_enviar(requerimento) -> list[str]:
+def _do_nascimento(requerimento):
+    """O que a nacionalidade declarada ainda pede (242, FR-14421, FR-14422).
+
+    Sem nacionalidade, nada: a falta dela já é dita, e cobrar a UF antes de saber se a pessoa nasceu
+    aqui seria repetir o defeito.
+    """
+    if requerimento.nacionalidade == nomes.BRASIL:
+        return (
+            ("municipio_natal", "o município de nascimento"),
+            ("uf_natal", "a UF de nascimento"),
+        )
+    if requerimento.nacionalidade == nomes.ESTRANGEIRA:
+        return (("pais_da_nacionalidade", "o país da nacionalidade"),)
+    return ()
+
+
+def _tirar_o_que_nao_cabe(requerimento):
+    """O campo que a resposta tornou descabido não se grava (242, FR-14421, FR-14422).
+
+    Sem script a tela mostra a UF e o país a todos, e quem trocou a nacionalidade depois de
+    preencher deixaria um requerimento dizendo que a pessoa é francesa e nasceu no Acre.
+    """
+    for campo in ("uf_natal", "pais_da_nacionalidade"):
+        if not rotulos.cabe(campo, requerimento):
+            setattr(requerimento, campo, "")
+
+
+def idade_no_dia(requerimento, inscricao, agora=None):
+    """A idade que vale para as regras do menor (242, FR-14450), no dia de Brasília."""
+    dia = timezone.localtime(agora or timezone.now()).date()
+    return menoridade.idade_considerada(
+        dia, requerimento.data_de_nascimento or None, nascimento_do_cadastro(inscricao)
+    )
+
+
+def _fechar_a_menoridade(requerimento, inscricao, agora):
+    """Grava se a pessoa é menor no dia do envio, e tira o que não lhe cabe (FR-14450, FR-14451)."""
+    idade = idade_no_dia(requerimento, inscricao, agora)
+    menor = menoridade.e_menor(idade)
+    if menor and requerimento.emancipado and not menoridade.pode_ser_emancipado(idade):
+        raise DomainError(
+            menoridade.EMANCIPACAO_RECUSADA,
+            "Antes dos 16 anos não se declara emancipação. Informe o responsável legal.",
+            422,
+            campo="emancipado",
+        )
+    if not menor:
+        requerimento.emancipado = False
+    if not menor or requerimento.emancipado:
+        for campo, _ in menoridade.DO_RESPONSAVEL:
+            setattr(requerimento, campo, "")
+    elif requerimento.responsavel_cpf and requerimento.responsavel_cpf == (
+        inscricao.cpf_normalizado or ""
+    ):
+        raise DomainError(
+            menoridade.RESPONSAVEL_E_A_PROPRIA_PESSOA,
+            "O CPF do responsável legal é igual ao seu. Informe o CPF do responsável.",
+            422,
+            campo="responsavel_cpf",
+        )
+    requerimento.menor_no_envio = menor
+    return menor
+
+
+def faltando_para_enviar(requerimento, *, menor=False) -> list[str]:
     """O que ainda falta, em palavras — para a tela dizer antes da tentativa.
 
     **Espaço em branco é ausência.** A primeira redação testava apenas veracidade, e um município
@@ -598,7 +672,12 @@ def faltando_para_enviar(requerimento) -> list[str]:
     a quem fosse expedir documento de matrícula.
     """
     faltando = []
-    for campo, rotulo in OBRIGATORIOS_PARA_ENVIAR:
+    do_responsavel = menoridade.DO_RESPONSAVEL if menor and not requerimento.emancipado else ()
+    for campo, rotulo in (
+        *OBRIGATORIOS_PARA_ENVIAR,
+        *_do_nascimento(requerimento),
+        *do_responsavel,
+    ):
         valor = getattr(requerimento, campo)
         if valor is None or (isinstance(valor, str) and not valor.strip()):
             faltando.append(rotulo)
@@ -688,7 +767,8 @@ def enviar(
                 "corrigir, ou volte — o requerimento anterior continua valendo.",
                 422,
             )
-        faltando = faltando_para_enviar(requerimento)
+        menor = _fechar_a_menoridade(requerimento, inscricao, agora)
+        faltando = faltando_para_enviar(requerimento, menor=menor)
         if faltando:
             raise DomainError(
                 "field_required",
@@ -855,7 +935,11 @@ def enviar_atualizacao(
             RequerimentoDeMatricula, dados, CAMPOS_DA_TELA
         ).items():
             setattr(sucessor, campo, valor)
+        _tirar_o_que_nao_cabe(sucessor)
         _enriquecer_o_endereco(sucessor)
+        # Antes da comparação (242, EC-1): quem fez 18 anos deixa de ter responsável, e isso já é
+        # mudança — a atualização é o caminho dela para passar a responder por si.
+        menor = _fechar_a_menoridade(sucessor, inscricao, agora)
         if _conteudo_declarado(sucessor) == _conteudo_declarado(anterior):
             raise DomainError(
                 nomes.SUCESSOR_NAO_AUTORIZADO,
@@ -864,7 +948,7 @@ def enviar_atualizacao(
                 422,
             )
         publicada = _conferir_o_aceite(versao, versao_exibida_id, declaracao_exibida, aceite)
-        faltando = faltando_para_enviar(sucessor)
+        faltando = faltando_para_enviar(sucessor, menor=menor)
         if faltando:
             raise DomainError(
                 "field_required",

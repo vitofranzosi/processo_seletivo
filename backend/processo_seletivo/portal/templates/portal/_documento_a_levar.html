@@ -3,6 +3,7 @@
   {% if documento.recebido %}<p>{{ documento.recebido }}</p>
   {% else %}
   {% if documento.motivo %}<p><strong>Falta:</strong> {{ documento.motivo }}</p>{% endif %}
+  {% if documento.assinatura %}{% include "portal/_o_que_se_assina.html" with lido=documento.assinatura fora_do_portal=True no_local=a_levar.presencial %}{% endif %}
   {% if documento.condicao %}<p>Obrigatório {{ documento.condicao }}.</p>{% endif %}
   {% if documento.instrucao|length > 160 %}<details class="trecho-do-edital"><summary>Como deve ser o documento</summary><p class="instrucao">{{ documento.instrucao|linebreaksbr }}</p></details>{% elif documento.instrucao %}<p class="instrucao">{{ documento.instrucao|linebreaksbr }}</p>{% endif %}
   {% if documento.modelo %}<p class="instrucao"><a class="documento secundaria" href="{% url 'public-anexo' documento.modelo.artefato_id %}">Baixar o modelo: {{ documento.modelo.rotulo }}</a></p>{% endif %}

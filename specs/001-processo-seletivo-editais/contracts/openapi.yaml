@@ -1131,9 +1131,10 @@ components:
         requiredWhen: { type: [string, 'null'] }
         # Finalidade estruturada para a conferência de CPF coincidente (182). `null` preserva os
         # Documentos Exigidos anteriores e significa que o requisito não é evidência de identidade.
+        # `GUARDIAN_SIGNED_REQUEST` é o Requerimento assinado pelo responsável do menor (242).
         identityEvidenceKind:
           type: [string, 'null']
-          enum: [PHOTO_ID, PHOTO_ID_WITH_CPF, CPF_PROOF, null]
+          enum: [PHOTO_ID, PHOTO_ID_WITH_CPF, CPF_PROOF, GUARDIAN_SIGNED_REQUEST, null]
     AnexoPublicado:
       type: object
       description: >-
