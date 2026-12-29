@@ -72,6 +72,18 @@
       {% else %}Não recebeu? Pode pedir outro código agora.{% endif %}
     </span>
   </form>
+  {% comment %}
+  Quem não abre mais a caixa (237, FR-13901). Igual para todo endereço, com conta ou sem: dita só a quem
+  tem, contaria quem é candidato. O aparelho em que o portal está aberto é a saída que não depende de ninguém.
+  {% endcomment %}
+  <div class="perdeu-o-email">
+    <p><strong>Não abre mais este e-mail?</strong></p>
+    <ul>
+      <li>Entre por outro e-mail da sua conta, se tiver.</li>
+      <li>Se o portal estiver aberto em outro aparelho, cadastre outro e-mail por lá, em “Acesso à conta”, e remova este.</li>
+      <li>Se já enviou inscrição e nada disso serve, fale com {% include "portal/_atendimento.html" %}.</li>
+    </ul>
+  </div>
   </div>
 </section>
 </div>

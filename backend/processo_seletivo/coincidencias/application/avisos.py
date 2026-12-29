@@ -11,6 +11,7 @@ from django.db import transaction
 from processo_seletivo.avisos.domain import nomes
 from processo_seletivo.avisos.models import Aviso, DestinatarioDoAviso
 from processo_seletivo.coincidencias.models import CasoDeCpfCoincidente
+from processo_seletivo.identidade.application.endereco import enderecos_das_inscricoes
 from processo_seletivo.inscricoes.models import Inscricao
 
 SOLICITACAO = "SOLICITACAO_DE_EVIDENCIA"
@@ -83,13 +84,16 @@ def preparar(*, caso, evento, solicitado_por, solicitado_em, correlation_id=""):
     for inscricao in universo:
         por_identidade.setdefault(inscricao.identity_subject, inscricao)
     existentes = set(aviso.destinatarios.values_list("inscricao__identity_subject", flat=True))
+    # O principal de cada conta, como em todo aviso (237, FR-13912): o e-mail gravado na inscrição
+    # pode já ter saído dela.
+    enderecos = enderecos_das_inscricoes(por_identidade.values())
     DestinatarioDoAviso.objects.bulk_create(
         [
             DestinatarioDoAviso(
                 aviso=aviso,
                 inscricao=inscricao,
                 elegibilidade=nomes.ELEGIVEL,
-                endereco=inscricao.email,
+                endereco=enderecos[inscricao.id],
             )
             for inscricao in por_identidade.values()
             if inscricao.identity_subject not in existentes

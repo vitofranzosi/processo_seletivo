@@ -26,7 +26,12 @@ class RegistroAuditoria(models.Model):
     detalhe = models.JSONField(null=True, blank=True)
 
     class Meta:
-        indexes = [models.Index(fields=["aggregate_type", "aggregate_id", "occurred_at"])]
+        indexes = [
+            models.Index(fields=["aggregate_type", "aggregate_id", "occurred_at"]),
+            # Tudo o que uma pessoa fez, do mais recente (236): o Apoio ao atendimento lê por quem
+            # praticou, e sem ele a página de um candidato varreria a trilha inteira.
+            models.Index(fields=["actor_subject", "occurred_at"], name="trilha_por_quem_praticou"),
+        ]
 
     def __str__(self):
         return f"{self.operation}:{self.aggregate_type}:{self.aggregate_id}"

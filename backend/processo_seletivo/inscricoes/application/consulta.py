@@ -229,10 +229,11 @@ def _filtrar(consulta, *, busca, perfil, modalidade, conteudo=None):
         consulta = consulta.filter(modality_id=identificador)
     texto = (busca or "").strip()
     if texto:
-        # Três formas de procurar a mesma pessoa, porque quem confere tem uma das três em mãos:
-        # o nome que leu, o protocolo que ela informou, ou o CPF de um documento.
+        # Quatro formas de procurar a mesma pessoa, porque quem confere tem uma delas em mãos: o
+        # nome que leu, o protocolo que ela informou, o CPF de um documento, ou o e-mail de onde ela
+        # escreveu (236, FR-13860).
         digitos = "".join(caractere for caractere in texto if caractere.isdigit())
-        alcance = Q(nome__icontains=texto) | Q(protocolo__iexact=texto)
+        alcance = Q(nome__icontains=texto) | Q(protocolo__iexact=texto) | Q(email__icontains=texto)
         if digitos:
             alcance |= Q(cpf_normalizado__contains=digitos)
         consulta = consulta.filter(alcance)

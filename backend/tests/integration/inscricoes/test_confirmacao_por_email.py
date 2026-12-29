@@ -18,6 +18,7 @@ from django.core import mail
 from django.db import connection, connections, transaction
 
 from processo_seletivo.auditoria.models import RegistroAuditoria
+from processo_seletivo.identidade.models import CandidateEmail
 from processo_seletivo.inscricoes.application import confirmacao
 from processo_seletivo.inscricoes.application.rascunho import (
     abrir_inscricao,
@@ -364,6 +365,8 @@ def test_sem_endereco_nao_tenta_nem_registra(caixa, selecao):
     """Uma falha que nenhuma nova tentativa resolve não vira botão na tela (FR-8362)."""
     enviada = _enviada(selecao)
     enviada.email = ""
+    # Nem na conta, que é por onde se pergunta desde a `237`.
+    CandidateEmail.objects.filter(identidade__subject=MARIA.subject).delete()
 
     assert _confirmar(enviada) is None
     assert caixa == []

@@ -55,11 +55,12 @@ como estavam (FR-8366). "Enviamos" é o que o sistema sabe — o servidor de cor
 a mensagem chegou (FR-8359): por isso a lembrança da caixa de spam.
 {% endcomment %}
 {% if confirmacao.enviada %}
-<p class="nao-imprime ajuda">Enviamos a confirmação para <strong>{{ inscricao.email }}</strong> em
+{% comment %} O endereço só aparece se ainda é o principal: depois de trocado, a que saiu de novo foi a outro (237). {% endcomment %}
+<p class="nao-imprime ajuda">Enviamos a confirmação{% if endereco_da_confirmacao %} para <strong>{{ endereco_da_confirmacao }}</strong>{% endif %} em
   {{ confirmacao.em|date:"d/m/Y \à\s H\hi" }}. Se não a encontrar, procure na caixa de spam.</p>
 {% else %}
 <div class="nao-imprime aviso" role="status">
-  <p><strong>Não conseguimos enviar a confirmação para {{ inscricao.email }}.</strong></p>
+  <p><strong>Não conseguimos enviar a confirmação para {{ endereco_da_proxima }}.</strong></p>
   <p>Sua inscrição foi enviada do mesmo jeito, e este comprovante vale como prova: baixe o PDF
     abaixo.</p>
   {% if aviso_da_confirmacao %}<p>{{ aviso_da_confirmacao }}</p>{% endif %}
@@ -184,5 +185,6 @@ a cada vez. A página continua imprimível por quem apertar Ctrl+P; o que saiu f
 <p class="nao-imprime ajuda">Guarde o número do protocolo. Este comprovante fica disponível
   enquanto as inscrições deste Processo Seletivo estiverem sob análise.</p>
 
+{% include "portal/_convite_do_segundo_email.html" %}
 <p class="nao-imprime"><a href="{% url 'portal:selecao' inscricao.edital_id %}">Voltar à seleção</a></p>
 {% endblock %}

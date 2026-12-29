@@ -351,6 +351,7 @@ def gravar_dados(*, identidade, inscricao, dados, descartes_confirmados=(), corr
             inscricao=travada, requirement_id__in=inaplicaveis
         ):
             caminhos.append(documento.arquivo.name)
+            qual = {"tamanho": documento.tamanho, "resumo": documento.content_hash}
             documento.delete()
             record_event(
                 actor=ator_do_candidato(identidade, travada.edital),
@@ -360,6 +361,7 @@ def gravar_dados(*, identidade, inscricao, dados, descartes_confirmados=(), corr
                 now=agora,
                 correlation_id=correlation_id,
                 reason=f"requisito {documento.requirement_id}",
+                detalhe=qual,
             )
         compare_and_swap(
             Inscricao.objects,
@@ -641,6 +643,9 @@ def anexar_documento(*, identidade, inscricao, requirement_id, arquivo, correlat
                 # pessoal com frequência, e a auditoria não precisa dele para responder o que
                 # aconteceu (FR-078).
                 reason=f"requisito {requirement_id}",
+                # Qual arquivo, sem dizer o nome (235, FR-13752): substituído, a linha e o arquivo
+                # somem, e só o evento conta que o primeiro existiu.
+                detalhe={"tamanho": documento.tamanho, "resumo": conteudo_hash},
             )
         except Exception:
             ArmazenamentoPrivado().delete(caminho_novo)
@@ -660,6 +665,7 @@ def remover_documento(*, identidade, inscricao, requirement_id, correlation_id="
         if documento is None:
             raise DomainError("not_found", "Recurso não encontrado.", 404)
         caminho = documento.arquivo.name
+        qual = {"tamanho": documento.tamanho, "resumo": documento.content_hash}
         documento.delete()
         record_event(
             actor=ator_do_candidato(identidade, travada.edital),
@@ -669,6 +675,7 @@ def remover_documento(*, identidade, inscricao, requirement_id, correlation_id="
             now=agora,
             correlation_id=correlation_id,
             reason=f"requisito {requirement_id}",
+            detalhe=qual,
         )
         # Depois do commit: se a transação voltar atrás, o registro volta — e o arquivo precisa
         # continuar lá para que ele não aponte para o vazio.

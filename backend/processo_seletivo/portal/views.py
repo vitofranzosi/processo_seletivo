@@ -14,6 +14,8 @@ própria view.
 
 import json
 import logging
+from contextlib import nullcontext
+from dataclasses import dataclass
 from hashlib import sha256
 from urllib.parse import urlencode, urlparse
 from zoneinfo import ZoneInfo
@@ -26,6 +28,8 @@ from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_http_methods
 
+from processo_seletivo.apoio.application import tentativas
+from processo_seletivo.apoio.domain import nomes as atos
 from processo_seletivo.comissoes.domain.etapas import conteudo_vigente
 from processo_seletivo.divulgacao.application.etapas import eventos_sem_ato
 from processo_seletivo.divulgacao.application.selectors import (
@@ -56,13 +60,19 @@ from processo_seletivo.editais.domain.documentos import (
 from processo_seletivo.identidade.application import associacao
 from processo_seletivo.identidade.application import credenciais as nucleo_da_identidade
 from processo_seletivo.identidade.application import desafio as desafio_de_acesso
+from processo_seletivo.identidade.application import recuperacao as recuperacao_de_acesso
+from processo_seletivo.identidade.application.endereco import enderecos_da_conta
 from processo_seletivo.identidade.application.mensagem import (
     avisar_mudanca_de_credencial,
     enviar_codigo,
 )
 from processo_seletivo.identidade.domain import codigo as codigo_de_acesso
 from processo_seletivo.identidade.domain.enderecos import canonizar, endereco_aceitavel
-from processo_seletivo.identidade.models import VALIDADE_EM_MINUTOS, DesafioDeAcesso
+from processo_seletivo.identidade.models import (
+    VALIDADE_EM_MINUTOS,
+    DesafioDeAcesso,
+    RecuperacaoDeAcesso,
+)
 from processo_seletivo.inscricoes.application import confirmacao
 from processo_seletivo.inscricoes.application.lista_exigida import lista_exigida
 from processo_seletivo.inscricoes.application.rascunho import (
@@ -676,7 +686,7 @@ def _ao_acesso_sem_sessao(request):
     ela só existe depois do código provado, e ler o registro aqui seria a segunda leitura da mesma
     identidade, que `_inscricao_do_titular` já faz logo depois.
     """
-    if request.session.get(identidade_do_candidato.CHAVE_SESSAO):
+    if identidade_do_candidato.ha_sessao(request):
         return None
     return redirect(f"{reverse('portal:acesso')}?{urlencode({'destino': request.path})}")
 
@@ -1174,7 +1184,12 @@ def acesso(request):
     )
     desafio_de_acesso.registrar_envio(
         recibo,
-        enviar_codigo(para=informado, codigo=codigo, finalidade=DesafioDeAcesso.Finalidade.ENTRAR),
+        enviar_codigo(
+            para=informado,
+            codigo=codigo,
+            finalidade=DesafioDeAcesso.Finalidade.ENTRAR,
+            pedido_id=recibo.desafio_id,
+        ),
     )
     request.session[CHAVE_DO_ENDERECO] = informado
     request.session[CHAVE_DA_FINALIDADE] = DesafioDeAcesso.Finalidade.ENTRAR
@@ -1361,9 +1376,9 @@ def _abrir_retomada(request, desafio):
 def _decidir_a_quem_pertence(request, desafio, email_como_informado):
     """A decisão da FR-052, tomada **antes** de qualquer vínculo existir."""
     canonico = desafio.email_canonico
-    ja_verificado = associacao.identidade_da_credencial(canonico)
+    ja_verificado = associacao.quem_entra_por(canonico)
     if ja_verificado is not None:
-        return _entrar(request, ja_verificado)
+        return _entrar(request, ja_verificado, provado_em=desafio.consumido_em)
 
     correspondentes = associacao.correspondencia_historica(canonico)
     if correspondentes:
@@ -1371,10 +1386,14 @@ def _decidir_a_quem_pertence(request, desafio, email_como_informado):
         request.session[CHAVE_DO_DESAFIO] = str(desafio.pk)
         return redirect(reverse("portal:acesso-reconciliar"))
 
-    return _entrar(request, associacao.criar_identidade_com(canonico, email_como_informado))
+    return _entrar(
+        request,
+        associacao.criar_identidade_com(canonico, email_como_informado),
+        provado_em=desafio.consumido_em,
+    )
 
 
-def _entrar(request, identidade):
+def _entrar(request, identidade, *, provado_em):
     destino = request.session.get(CHAVE_DO_DESTINO, "")
     for chave in (
         CHAVE_DO_ENDERECO,
@@ -1385,7 +1404,7 @@ def _entrar(request, identidade):
         CHAVE_DO_TETO,
     ):
         request.session.pop(chave, None)
-    identidade_do_candidato.abrir_sessao(request, identidade)
+    identidade_do_candidato.abrir_sessao(request, identidade, provado_em=provado_em)
     if not destino:
         return redirect(reverse("portal:inscricoes"))
     # **Nome e CPF só a caminho de uma vaga** (062, `FR-1161`). Até a `062` todo destino era uma
@@ -1589,9 +1608,20 @@ def acesso_reconciliar(request):
         return _entrar(
             request,
             dona or associacao.criar_identidade_com(desafio.email_canonico, informado),
+            provado_em=desafio.consumido_em,
         )
 
-    contexto = {"erro": "", "vaga": _vaga_do_destino(request.session.get(CHAVE_DO_DESTINO, ""))}
+    contexto = {
+        "erro": "",
+        "vaga": _vaga_do_destino(request.session.get(CHAVE_DO_DESTINO, "")),
+        # Com recuperação aprovada, a frase é outra: foi a instituição que disse que este e-mail
+        # abre a conta, e não uma inscrição antiga (237, FR-13930).
+        "aprovado_pela_equipe": bool(
+            RecuperacaoDeAcesso.aprovadas(timezone.now())
+            .filter(email_canonico=desafio.email_canonico)
+            .exists()
+        ),
+    }
     if request.method != "POST":
         return render(request, "portal/acesso_reconciliar.html", contexto)
 
@@ -1602,9 +1632,20 @@ def acesso_reconciliar(request):
             "Tudo certo. Se mudar de ideia, você pode vincular a participação anterior enquanto "
             "não abrir nenhuma inscrição.",
         )
-        return _entrar(request, associacao.criar_identidade_com(desafio.email_canonico, informado))
+        return _entrar(
+            request,
+            associacao.criar_identidade_com(desafio.email_canonico, informado),
+            provado_em=desafio.consumido_em,
+        )
 
     identidade = associacao.confirmar_cpf(desafio, request.POST.get("cpf", ""))
+    if identidade is not None and identidade not in associacao.pelo_historico(
+        desafio.email_canonico
+    ):
+        # **Só a recuperação aprovada alcança a conta que já tem e-mail provado** (237). Decidido
+        # pela conta, e não por haver aprovação agora: encerrada neste instante, o caminho de baixo
+        # acrescentaria o e-mail a ela.
+        return _concluir_a_recuperacao(request, desafio, identidade, informado, contexto)
     if identidade is not None:
         vazia = identidade_do_candidato.identidade_autenticada(request)
         if desafio.finalidade == DesafioDeAcesso.Finalidade.RETOMAR and vazia is not None:
@@ -1616,12 +1657,18 @@ def acesso_reconciliar(request):
                 )
                 return render(request, "portal/acesso_reconciliar.html", contexto)
         else:
-            associacao.associar_credencial(identidade, desafio.email_canonico, informado)
+            nucleo_da_identidade.reconciliar(
+                identidade,
+                email_canonico=desafio.email_canonico,
+                email_como_informado=informado,
+            )
         associacao.encerrar_reconciliacao(desafio)
+        # Sem aviso a outra caixa: a conta que se alcança pelo histórico não tem e-mail provado
+        # nenhum, e não há a quem avisar (237, D-001).
         # O momento mais aliviante da jornada acontecia em silêncio: a pessoa confirmava o CPF e
         # caía numa lista que, para ela, podia ser a de sempre. Dizer o que aconteceu é o mínimo.
         _avisar(request, "Pronto: sua participação anterior está aqui.")
-        return _entrar(request, identidade)
+        return _entrar(request, identidade, provado_em=desafio.consumido_em)
 
     if not associacao.reconciliacao_pendente(desafio):
         # Tentativas esgotadas: entra na própria identidade, e o convite morre com o desafio.
@@ -1633,12 +1680,36 @@ def acesso_reconciliar(request):
             "Não conseguimos confirmar o CPF desta vez. Sua área está aqui, e você pode tentar "
             "vincular a participação anterior de novo abaixo.",
         )
-        return _entrar(request, associacao.criar_identidade_com(desafio.email_canonico, informado))
+        return _entrar(
+            request,
+            associacao.criar_identidade_com(desafio.email_canonico, informado),
+            provado_em=desafio.consumido_em,
+        )
     contexto["erro"] = (
         "Não foi possível confirmar. Confira os números e tente novamente, ou continue sem "
         "vincular sua participação anterior."
     )
     return render(request, "portal/acesso_reconciliar.html", contexto)
+
+
+def _concluir_a_recuperacao(request, desafio, identidade, informado, contexto):
+    """A titular confirmou: o e-mail aprovado passa a ser o único da conta (237, FR-13931).
+
+    A sessão é renovada com o instante do ato, e não com o da prova: o ato acaba de encerrar todas
+    as que vieram antes, e a dela é uma delas.
+    """
+    feita = recuperacao_de_acesso.efetivar(
+        identidade,
+        email_canonico=desafio.email_canonico,
+        email_como_informado=informado,
+    )
+    if feita is None:
+        contexto["erro"] = "Não foi possível concluir. Sua conta está como estava."
+        contexto["falar_com_o_atendimento"] = True
+        return render(request, "portal/acesso_reconciliar.html", contexto)
+    associacao.encerrar_reconciliacao(desafio)
+    _avisar(request, "Pronto: sua conta está aqui. Agora ela abre só por este e-mail.")
+    return _entrar(request, feita.conta, provado_em=feita.instante)
 
 
 def acesso_retomar(request):
@@ -1674,6 +1745,7 @@ def acesso_retomar(request):
             para=credencial.email_como_informado,
             codigo=codigo,
             finalidade=DesafioDeAcesso.Finalidade.RETOMAR,
+            pedido_id=recibo.desafio_id,
         ),
     )
     request.session[CHAVE_DO_ENDERECO] = credencial.email_como_informado
@@ -2047,12 +2119,26 @@ def conta_adicionar(request):
             para=informado,
             codigo=codigo,
             finalidade=DesafioDeAcesso.Finalidade.ADICIONAR_CREDENCIAL,
+            pedido_id=recibo.desafio_id,
         ),
     )
     request.session[CHAVE_DO_ENDERECO] = informado
     request.session[CHAVE_DA_FINALIDADE] = DesafioDeAcesso.Finalidade.ADICIONAR_CREDENCIAL
     _guardar_o_pedido(request, recibo, reenvio=False)
     return redirect(reverse("portal:acesso-codigo"))
+
+
+def _avisar_que_entrou(registro, principal, endereco):
+    """Avisa a caixa principal de que `endereco` passou a abrir a conta (FR-018b da `010`)."""
+    if principal is None:
+        return
+    avisar_mudanca_de_credencial(
+        para=principal.email_como_informado,
+        endereco=endereco,
+        acao="adicionado",
+        atendimento=canal_da_conta.do_registro(registro),
+        pessoa=registro.subject,
+    )
 
 
 def _concluir_adicao(request, desafio):
@@ -2067,23 +2153,22 @@ def _concluir_adicao(request, desafio):
         _recusar(request, "Não foi possível usar este endereço. Tente outro.")
     else:
         endereco = _endereco_do_desafio(request, desafio)
-        nucleo_da_identidade.adicionar(
-            registro,
-            email_canonico=desafio.email_canonico,
-            email_como_informado=endereco,
-            correlation_id=getattr(request, "correlation_id", ""),
-        )
+        try:
+            nucleo_da_identidade.adicionar(
+                registro,
+                email_canonico=desafio.email_canonico,
+                email_como_informado=endereco,
+                sessao=identidade_do_candidato.prova_da_sessao(request),
+                correlation_id=getattr(request, "correlation_id", ""),
+            )
+        except nucleo_da_identidade.SessaoEncerrada:
+            return redirect(reverse("portal:acesso"))
         _avisar(request, f"{endereco} foi adicionado. Você já pode entrar por ele.")
         # Sem senha, a lista de credenciais **é** a conta: quem consegue anexar um endereço entra
         # por ele para sempre. Este aviso é o único sinal que a titular teria disso.
         principal = next((item for item in registro.credenciais.all() if item.principal), None)
         if principal and principal.email_canonico != desafio.email_canonico:
-            avisar_mudanca_de_credencial(
-                para=principal.email_como_informado,
-                endereco=endereco,
-                acao="adicionado",
-                atendimento=canal_da_conta.do_registro(registro),
-            )
+            _avisar_que_entrou(registro, principal, endereco)
     for chave in (CHAVE_DO_ENDERECO, CHAVE_DA_FINALIDADE, CHAVE_DO_ENVIO, CHAVE_DO_TETO):
         request.session.pop(chave, None)
     return redirect(reverse("portal:conta"))
@@ -2094,7 +2179,13 @@ def conta_principal(request, credencial_id):
     registro = identidade_do_candidato.identidade_autenticada(request)
     if registro is None:
         return redirect(reverse("portal:acesso"))
-    if not nucleo_da_identidade.tornar_principal(registro, credencial_id):
+    try:
+        feito = nucleo_da_identidade.tornar_principal(
+            registro, credencial_id, sessao=identidade_do_candidato.prova_da_sessao(request)
+        )
+    except nucleo_da_identidade.SessaoEncerrada:
+        return redirect(reverse("portal:acesso"))
+    if not feito:
         raise Http404
     _avisar(request, "Pronto: é por este endereço que a instituição vai falar com você.")
     return redirect(reverse("portal:conta"))
@@ -2128,9 +2219,15 @@ def conta_remover(request, credencial_id):
         )
 
     endereco = alvo.email_como_informado
-    desfecho = nucleo_da_identidade.remover(
-        registro, credencial_id, correlation_id=getattr(request, "correlation_id", "")
-    )
+    try:
+        desfecho = nucleo_da_identidade.remover(
+            registro,
+            credencial_id,
+            correlation_id=getattr(request, "correlation_id", ""),
+            sessao=identidade_do_candidato.prova_da_sessao(request),
+        )
+    except nucleo_da_identidade.SessaoEncerrada:
+        return redirect(reverse("portal:acesso"))
     if desfecho == nucleo_da_identidade.NAO_E_SUA:
         # Credencial de outra identidade não existe para esta — a mesma recusa que a titularidade
         # produz em toda a área, e não uma mensagem sobre a última credencial dela.
@@ -2140,6 +2237,8 @@ def conta_remover(request, credencial_id):
         # botão, e o servidor recusa mesmo assim — esconder não é fronteira de segurança.
         _recusar(request, "Você não pode remover seu último e-mail: é por ele que você entra.")
         return redirect(reverse("portal:conta"))
+    # As outras sessões caíram com o endereço; esta é a de quem o removeu (237, FR-13911).
+    identidade_do_candidato.renovar_sessao(request, registro.sessoes_desde)
     _avisar(request, f"{endereco} foi removido. Você não entra mais por ele.")
     # Lida **depois** do ato: removida a principal, outra foi promovida, e é a que resta que
     # precisa saber. Ler antes mandaria o aviso justamente para a caixa que acabou de sair.
@@ -2149,6 +2248,7 @@ def conta_remover(request, credencial_id):
         endereco=endereco,
         acao="removido",
         atendimento=canal_da_conta.do_registro(registro),
+        pessoa=registro.subject,
     )
     return redirect(reverse("portal:conta"))
 
@@ -2227,6 +2327,10 @@ def inscricoes(request):
             "pode_retomar": bool(
                 not minhas and associacao.credencial_com_correspondencia(identidade)
             ),
+            # Um e-mail só, com inscrição enviada: é quem tem o que perder, e a caixa ainda abre
+            # (237, FR-13900). As credenciais já vieram com a conta.
+            "convidar_segundo_email": len(identidade.credenciais.all()) == 1
+            and any(registro.status == Inscricao.Status.SUBMETIDA for registro in minhas),
             **_mensagens(request),
         },
     )
@@ -2274,12 +2378,18 @@ def inscrever(request, edital_id, profile_id):
         request.session[CHAVE_DO_DESTINO] = aqui
         return redirect(reverse("portal:meus-dados"))
     identidade = identidade_do_candidato.contrato_de(registro)
-    inscricao = abrir_inscricao(
-        identidade=identidade,
+    with tentativas.observar(
+        atos.ABRIR_INSCRICAO,
+        pessoa=registro.subject,
         edital_id=edital_id,
-        profile_id=profile_id,
-        correlation_id=getattr(request, "correlation_id", ""),
-    )
+        perfil=str(profile_id),
+    ):
+        inscricao = abrir_inscricao(
+            identidade=identidade,
+            edital_id=edital_id,
+            profile_id=profile_id,
+            correlation_id=getattr(request, "correlation_id", ""),
+        )
     return redirect(reverse("portal:inscricao", args=[inscricao.id]))
 
 
@@ -2855,7 +2965,8 @@ def recorrer(request, inscricao_id):
         alvo = request.POST.get("objeto", "")
         tipo, _, identificador_do_alvo = alvo.partition(":")
         try:
-            peca = _interpor(request, registro, identidade, tipo, identificador_do_alvo)
+            with tentativas.observar(atos.RECORRER, inscricao=registro):
+                peca = _interpor(request, registro, identidade, tipo, identificador_do_alvo)
         except DomainError as recusa:
             erro = recusa.detail
         else:
@@ -3174,15 +3285,27 @@ def enviar_documento(request, inscricao_id, requirement_id):
     arquivo = request.FILES.get("arquivo")
     if arquivo is None:
         erro = "Escolha um arquivo em PDF."
+        tentativas.recusada(
+            atos.ANEXAR_DOCUMENTO,
+            "file_missing",
+            inscricao=registro,
+            requisitos=[str(requirement_id)],
+        )
     else:
         try:
-            anexar_documento(
-                identidade=identidade,
+            with tentativas.observar(
+                atos.ANEXAR_DOCUMENTO,
                 inscricao=registro,
-                requirement_id=requirement_id,
-                arquivo=arquivo,
-                correlation_id=getattr(request, "correlation_id", ""),
-            )
+                requisitos=[str(requirement_id)],
+                tamanho=arquivo.size,
+            ):
+                anexar_documento(
+                    identidade=identidade,
+                    inscricao=registro,
+                    requirement_id=requirement_id,
+                    arquivo=arquivo,
+                    correlation_id=getattr(request, "correlation_id", ""),
+                )
         except DomainError as exc:
             erro = _erro_do_arquivo(exc)
             codigo = exc.code
@@ -3196,12 +3319,15 @@ def remover_documento_enviado(request, inscricao_id, requirement_id):
     registro, identidade, versao = _inscricao_do_titular(request, inscricao_id)
     erro = ""
     try:
-        remover_documento(
-            identidade=identidade,
-            inscricao=registro,
-            requirement_id=requirement_id,
-            correlation_id=getattr(request, "correlation_id", ""),
-        )
+        with tentativas.observar(
+            atos.REMOVER_DOCUMENTO, inscricao=registro, requisitos=[str(requirement_id)]
+        ):
+            remover_documento(
+                identidade=identidade,
+                inscricao=registro,
+                requirement_id=requirement_id,
+                correlation_id=getattr(request, "correlation_id", ""),
+            )
     except DomainError as exc:
         erro = _erro_do_arquivo(exc)
     return _bloco_de_documentos(request, registro, versao, erro=erro, requisito=requirement_id)
@@ -3396,39 +3522,10 @@ def convocacao(request, inscricao_id):
     )
     # Os documentos pedidos nesta chamada (115, FR-3577): lidos da lista gravada no ato de
     # convocar, e não da regra de hoje. Mostrá-los não registra outra leitura (FR-3613).
-    documentos = _documentos_da_convocacao_para_a_tela(chamada, agora)
-    como_se_atende = _como_se_atende(chamada, documentos)
-    requerimento, politica = _politica_do_requerimento(registro, chamada, versao.content)
-    # O contato do Edital, e o canal da unidade na falta (109, FR-3212; 238, FR-14041): é a
-    # convocação deste certame, e não a conta da pessoa.
-    atendimento = atendimento_do_edital.do_edital(registro.edital).canal()
+    lida = ler_a_convocacao(registro, versao, chamada, da_convocacao, agora=agora)
+    documentos, projecao = lida.documentos, lida.projecao
+    requerimento, atendimento, como_atender = lida.requerimento, lida.canal, lida.como_atender
     desfecho = da_convocacao["desfecho"]
-    # **Os blocos, com documento na chamada** (118, FR-3735, revista pela 121): a mesma projeção que
-    # o acompanhamento lê, e o template não escreve frase de estado nenhuma. O instante e a correção
-    # entram para o cartão do prazo (121, FR-3861, FR-3869).
-    projecao = _obrigacoes_da_convocacao(
-        documentos,
-        politica,
-        da_convocacao,
-        canal=atendimento,
-        agora=agora,
-        corrigida=chamada is not None and chamada.convocacao_anterior_id is not None,
-    )
-    # O status do Processo, lido diretamente (214): sem Requerimento pedido, a política não o dizia,
-    # e a página mandava atender uma convocação que ninguém mais registra.
-    status_do_processo = registro.edital.processo.status if chamada is not None else ""
-    como_atender = _atendimento(
-        registro,
-        versao,
-        da_convocacao,
-        projecao=projecao,
-        politica=politica,
-        requerimento=requerimento,
-        status_do_processo=status_do_processo,
-        canal=atendimento,
-        como_se_atende=como_se_atende,
-        agora=agora,
-    )
     selecao = _selecao(versao)
     volta = _volta_do_envio(request, registro, projecao)
     return render(
@@ -3454,7 +3551,7 @@ def convocacao(request, inscricao_id):
             # O que fazer e em que passo a pessoa está, com ou sem documento (214, FR-11800).
             "como_atender": como_atender,
             # A lista do que se apresenta fora do portal, sem campo de envio (217, FR-12052).
-            "a_levar": como_se_atende["a_levar"] if como_atender and como_atender.aberta else None,
+            "a_levar": lida.a_levar if como_atender and como_atender.aberta else None,
             **volta,
             "titulo_do_painel": (
                 ""
@@ -3543,6 +3640,68 @@ def _publicacao_no_gps(chamada, da_convocacao):
     if not da_convocacao["canal_da_comunicacao"].publicacao:
         return None
     return publicacao_da_convocacao(chamada)
+
+
+@dataclass(frozen=True)
+class ConvocacaoLida:
+    """O que a página da convocação lê para dizer o que fazer."""
+
+    documentos: dict
+    requerimento: str
+    politica: object
+    canal: str
+    projecao: object
+    a_levar: object
+    como_atender: object
+
+
+def ler_a_convocacao(registro, versao, chamada, da_convocacao=None, *, agora):
+    """A leitura da página da convocação, inteira: o que falta, o que já chegou e o próximo passo.
+
+    **Pública porque o Apoio ao atendimento pergunta aqui** (236, FR-13824): olhando só o
+    vencimento, ele dizia que faltava atender a quem o portal mandava aguardar a comissão.
+    """
+    if da_convocacao is None:
+        da_convocacao = _convocacao_para_a_tela(chamada, agora)
+    documentos = _documentos_da_convocacao_para_a_tela(chamada, agora)
+    como_se_atende = _como_se_atende(chamada, documentos)
+    requerimento, politica = _politica_do_requerimento(registro, chamada, versao.content)
+    # O contato do Edital, e o canal da unidade na falta (109, FR-3212; 238, FR-14041): é a
+    # convocação deste certame, e não a conta da pessoa.
+    canal = atendimento_do_edital.do_edital(registro.edital).canal()
+    # **Os blocos, com documento na chamada** (118, FR-3735, revista pela 121): a mesma projeção que
+    # o acompanhamento lê, e o template não escreve frase de estado nenhuma. O instante e a correção
+    # entram para o cartão do prazo (121, FR-3861, FR-3869).
+    projecao = _obrigacoes_da_convocacao(
+        documentos,
+        politica,
+        da_convocacao,
+        canal=canal,
+        agora=agora,
+        corrigida=chamada is not None and chamada.convocacao_anterior_id is not None,
+    )
+    return ConvocacaoLida(
+        documentos=documentos,
+        requerimento=requerimento,
+        politica=politica,
+        canal=canal,
+        projecao=projecao,
+        a_levar=como_se_atende["a_levar"],
+        como_atender=_atendimento(
+            registro,
+            versao,
+            da_convocacao,
+            projecao=projecao,
+            politica=politica,
+            requerimento=requerimento,
+            # O status do Processo, lido diretamente (214): sem Requerimento pedido, a política não
+            # o dizia, e a página mandava atender uma convocação que ninguém mais registra.
+            status_do_processo=registro.edital.processo.status if chamada is not None else "",
+            canal=canal,
+            como_se_atende=como_se_atende,
+            agora=agora,
+        ),
+    )
 
 
 def _atendimento(
@@ -3933,17 +4092,26 @@ def apresentar_documento_da_convocacao(request, inscricao_id, item_id):
         if tamanho is not None:
             arquivo = _TamanhoDeclarado(tamanho)
     if arquivo is None:
+        tentativas.recusada(
+            atos.APRESENTAR_DOCUMENTO, "file_missing", inscricao=registro, item=str(item_id)
+        )
         _recusar_no_cartao(request, registro, item_id, SEM_ARQUIVO, lote)
         return _volta_do_documento(request, registro, item_id, lote, "recusado", SEM_ARQUIVO)
     try:
-        feita = documentos_da_convocacao.apresentar(
-            identidade=identidade,
-            inscricao_id=registro.id,
-            item_id=item_id,
-            arquivo=arquivo,
-            nome_original=arquivo.name,
-            correlation_id=getattr(request, "correlation_id", ""),
-        )
+        with tentativas.observar(
+            atos.APRESENTAR_DOCUMENTO,
+            inscricao=registro,
+            item=str(item_id),
+            tamanho=arquivo.size,
+        ):
+            feita = documentos_da_convocacao.apresentar(
+                identidade=identidade,
+                inscricao_id=registro.id,
+                item_id=item_id,
+                arquivo=arquivo,
+                nome_original=arquivo.name,
+                correlation_id=getattr(request, "correlation_id", ""),
+            )
     except DomainError as recusa:
         if recusa.status == 404:
             raise
@@ -4208,16 +4376,18 @@ def revisao(request, inscricao_id):
             return redirect(reverse("portal:revisao", args=[registro.id]))
         else:
             try:
-                registro = enviar_inscricao(
-                    identidade=identidade,
-                    inscricao=registro,
-                    declaracoes=declaracoes,
-                    # A chave é da Inscrição e da revisão dela: o mesmo botão apertado duas vezes
-                    # reserva a mesma chave, e a segunda tentativa devolve o mesmo resultado.
-                    idempotency_key=f"envio-{registro.id}-{registro.revision}",
-                    correlation_id=getattr(request, "correlation_id", ""),
-                    fatos=fatos_informados,
-                )
+                with tentativas.observar(atos.ENVIAR_INSCRICAO, inscricao=registro):
+                    registro = enviar_inscricao(
+                        identidade=identidade,
+                        inscricao=registro,
+                        declaracoes=declaracoes,
+                        # A chave é da Inscrição e da revisão dela: o mesmo botão apertado duas
+                        # vezes reserva a mesma chave, e a segunda tentativa devolve o mesmo
+                        # resultado.
+                        idempotency_key=f"envio-{registro.id}-{registro.revision}",
+                        correlation_id=getattr(request, "correlation_id", ""),
+                        fatos=fatos_informados,
+                    )
                 _confirmar_por_email(request, registro, identidade)
                 return redirect(reverse("portal:comprovante", args=[registro.id]))
             except DomainError as exc:
@@ -4292,12 +4462,12 @@ def _confirmar_por_email(request, registro, identidade):
     return confirmacao.confirmar(
         inscricao=registro,
         ator=ator_do_candidato(identidade, registro.edital),
-        montar_dados=lambda: _dados_da_confirmacao(request, registro),
+        montar_dados=lambda: dados_da_confirmacao(request, registro),
         correlation_id=getattr(request, "correlation_id", ""),
     )
 
 
-def _dados_da_confirmacao(request, registro):
+def dados_da_confirmacao(request, registro):
     """Os dados da mensagem, lidos do que o comprovante mostra.
 
     Lê a **versão aceita**, como o comprovante: a mensagem e o papel precisam dizer a mesma coisa,
@@ -4474,6 +4644,9 @@ def comprovante(request, inscricao_id):
     identificacao_da_coincidencia = acoes_por_inscricao(
         [registro], identity_subject=identidade.subject, agora=timezone.now()
     ).get(registro.id)
+    # Os e-mails da conta, para o convite do segundo e para não dizer que a mensagem foi a um que
+    # já saiu dela (237, FR-13900, FR-13912).
+    da_conta = enderecos_da_conta(identidade.subject)
     return render(
         request,
         "portal/comprovante.html",
@@ -4517,6 +4690,12 @@ def comprovante(request, inscricao_id):
                 if registro.status == Inscricao.Status.SUBMETIDA
                 else None
             ),
+            "endereco_da_confirmacao": registro.email
+            if canonizar(registro.email) == canonizar(identidade.email)
+            else "",
+            "endereco_da_proxima": identidade.email or registro.email,
+            "convidar_segundo_email": len(da_conta) == 1
+            and registro.status == Inscricao.Status.SUBMETIDA,
             # **A cancelada mostra o comprovante do envio com a faixa do cancelamento** (190,
             # FR-9220): o envio aconteceu e o papel o prova; a tela diz, fora do papel, que a
             # inscrição deixou de valer. A confirmação não é reenviada de uma inscrição cancelada.
@@ -5237,16 +5416,17 @@ def _enviar_atualizacao(request, registro, identidade, versao, correlacao):
     """
     digitado = _declarado(request)
     try:
-        preencher_requerimento.enviar_atualizacao(
-            identidade=identidade,
-            inscricao=registro,
-            dados=digitado,
-            anterior_exibido_id=request.POST.get("anterior_exibido", ""),
-            versao_exibida_id=request.POST.get("versao_exibida", ""),
-            declaracao_exibida=request.POST.get("declaracao_exibida", ""),
-            aceite=bool(request.POST.get("aceite")),
-            correlation_id=correlacao,
-        )
+        with tentativas.observar(atos.ENVIAR_REQUERIMENTO, inscricao=registro):
+            preencher_requerimento.enviar_atualizacao(
+                identidade=identidade,
+                inscricao=registro,
+                dados=digitado,
+                anterior_exibido_id=request.POST.get("anterior_exibido", ""),
+                versao_exibida_id=request.POST.get("versao_exibida", ""),
+                declaracao_exibida=request.POST.get("declaracao_exibida", ""),
+                aceite=bool(request.POST.get("aceite")),
+                correlation_id=correlacao,
+            )
     except DomainError as recusa:
         return _tela_do_requerimento(
             request,
@@ -5450,12 +5630,18 @@ def _gravar_ou_enviar(request, registro, identidade, versao, correlacao):
     """
     dados = _declarado(request)
     try:
-        preencher_requerimento.gravar(
-            inscricao=registro,
-            dados=dados,
-            expected_revision=_revisao_declarada(request),
-            correlation_id=correlacao,
-        )
+        # Só quando a pessoa mandou enviar: guardar não é o ato, e não tem prazo (235, FR-13700).
+        with (
+            tentativas.observar(atos.ENVIAR_REQUERIMENTO, inscricao=registro)
+            if request.POST.get("enviar")
+            else nullcontext()
+        ):
+            preencher_requerimento.gravar(
+                inscricao=registro,
+                dados=dados,
+                expected_revision=_revisao_declarada(request),
+                correlation_id=correlacao,
+            )
     except DomainError as recusa:
         return _tela_do_requerimento(
             request,
@@ -5478,14 +5664,15 @@ def _gravar_ou_enviar(request, registro, identidade, versao, correlacao):
         _confirmar_o_ato(request, texto)
         return redirect(alvo.url)
     try:
-        preencher_requerimento.enviar(
-            identidade=identidade,
-            inscricao=registro,
-            versao_exibida_id=request.POST.get("versao_exibida", ""),
-            declaracao_exibida=request.POST.get("declaracao_exibida", ""),
-            aceite=bool(request.POST.get("aceite")),
-            correlation_id=correlacao,
-        )
+        with tentativas.observar(atos.ENVIAR_REQUERIMENTO, inscricao=registro):
+            preencher_requerimento.enviar(
+                identidade=identidade,
+                inscricao=registro,
+                versao_exibida_id=request.POST.get("versao_exibida", ""),
+                declaracao_exibida=request.POST.get("declaracao_exibida", ""),
+                aceite=bool(request.POST.get("aceite")),
+                correlation_id=correlacao,
+            )
     except DomainError as recusa:
         _recusar(request, recusa.detail)
         return redirect(aqui)

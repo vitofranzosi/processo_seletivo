@@ -49,8 +49,9 @@ from processo_seletivo.avisos.application.comando import origens_em_espera
 from processo_seletivo.avisos.domain import estado as estado_
 from processo_seletivo.avisos.domain import nomes, resposta
 from processo_seletivo.avisos.domain.mensagem import CABECALHOS, para_a_pessoa
+from processo_seletivo.identidade.application.endereco import endereco_vigente
 from processo_seletivo.publicacoes.application.atendimento import contato_vigente
-from processo_seletivo.shared.correio import responder_a
+from processo_seletivo.shared.correio import novo_identificador, responder_a
 
 logger = logging.getLogger("processo_seletivo.avisos")
 
@@ -384,12 +385,17 @@ def _iniciar(destinatario, numero, resumo):
                 _interromper_pelo_despacho(destinatario.aviso, motivo, agora)
                 resumo.interrompidos += 1
                 return None
+        # Relido a cada tentativa: o e-mail confirmado pode ter saído da conta (237, FR-13912).
+        endereco = endereco_vigente(destinatario.inscricao, destinatario.endereco)
         return TentativaDeEnvio.objects.create(
-            destinatario=destinatario, numero=numero, iniciada_em=agora
+            destinatario=destinatario,
+            numero=numero,
+            iniciada_em=agora,
+            endereco_usado=endereco if endereco != destinatario.endereco else "",
         )
 
 
-def _mensagem(destinatario, conexao):
+def _mensagem(destinatario, conexao, endereco):
     """A mensagem de uma pessoa, preparada e validada **antes** da rede (`R-004`, fase 1).
 
     Sanear o endereço e montar o MIME aqui faz o `ValueError` de endereço ou codificação acontecer
@@ -410,17 +416,17 @@ def _mensagem(destinatario, conexao):
         subject=assunto,
         body=corpo,
         from_email=remetente,
-        to=[destinatario.endereco],
+        to=[endereco],
         # O contato em vigor agora, e não o do dia da confirmação (238, FR-14033).
         reply_to=responder_a(remetente, contato_vigente(aviso.edital_id).email),
-        headers=dict(CABECALHOS),
+        headers={**CABECALHOS, "Message-ID": novo_identificador()},
         connection=conexao,
     )
     html = _html(assunto, corpo, origem=aviso.origem)
     if html:
         mensagem.attach_alternative(html, "text/html")
     codificacao = mensagem.encoding or settings.DEFAULT_CHARSET
-    sanitize_address(destinatario.endereco, codificacao)
+    sanitize_address(endereco, codificacao)
     # O remetente vazio só existe fora de produção, que recusa subir sem `DEFAULT_FROM_EMAIL`.
     if mensagem.from_email:
         sanitize_address(mensagem.from_email, codificacao)
@@ -453,7 +459,7 @@ def _html(assunto, corpo, *, origem):
         return ""
 
 
-def _registrar(tentativa, classificacao, *, aviso):
+def _registrar(tentativa, classificacao, *, aviso, identificador=""):
     from processo_seletivo.avisos.models import ResultadoDaTentativa
 
     with transaction.atomic():
@@ -463,6 +469,7 @@ def _registrar(tentativa, classificacao, *, aviso):
             resultado=classificacao.resultado,
             registrado_em=agora,
             detalhe_tecnico=classificacao.detalhe,
+            identificador_da_mensagem=identificador,
         )
         _auditar_o_envio(aviso, tentativa, classificacao.resultado, agora)
 
@@ -534,18 +541,27 @@ def despachar(*, limite=None):
                     continue
                 resumo.tentadas += 1
                 resumo.avisos.add(destinatario.aviso_id)
+                identificador = ""
                 try:
-                    mensagem = _mensagem(destinatario, conexao)
+                    mensagem = _mensagem(
+                        destinatario, conexao, tentativa.endereco_usado or destinatario.endereco
+                    )
                 except (ValueError, UnicodeError) as erro:
                     classificacao = resposta.na_preparacao(erro)
                 else:
+                    identificador = mensagem.extra_headers["Message-ID"]
                     try:
                         enviadas = conexao.send_messages([mensagem])
                     except Exception as erro:  # noqa: BLE001 — toda falha vira resultado registrado
                         classificacao = resposta.do_envio(erro=erro)
                     else:
                         classificacao = resposta.do_envio(enviadas=enviadas)
-                _registrar(tentativa, classificacao, aviso=destinatario.aviso)
+                _registrar(
+                    tentativa,
+                    classificacao,
+                    aviso=destinatario.aviso,
+                    identificador=identificador,
+                )
                 resumo.resultados[classificacao.resultado] = (
                     resumo.resultados.get(classificacao.resultado, 0) + 1
                 )

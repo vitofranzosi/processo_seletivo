@@ -1,0 +1,57 @@
+{"level": "WARNING", "logger": "django.request", "message": "Not Found: /selecoes/inscricoes/48e95218-337b-417a-a0a0-50ef58dcb6b7/requerimento", "timestamp": "2026-12-28T17:34:15-0300"}
+
+================ E. convocação: quem foi chamado (SIM26) e quem não foi (SIM10)
+
+### entra
+    HTTP 200 /selecoes/inscricoes/
+    Minhas inscrições: Minhas inscrições Acesso à conta SIM-TREINAMENTO-026 — Requerimento de Matrícula, da convocação ao setor (FICTÍCIO) Edital SIM26/2026 · Professor de Informática ✓ Inscrição enviada ➜ Convocação aberta Prazo: até 27/01/2027, às 17h24 INS-2026-K4J4HZY4 Ver convocação Acompanhar
+    convocação: Professor de Informática · Edital SIM26/2026 Você tem uma convocação! A comissão chamou você para uma das vagas da lista Ampla concorrência, pela sua posição na classificação. Prazo desta convocação até 27/01/2027, às 17h24 quarta-feira · faltam 30 dias Seu próximo passo Corrigir 1 documento Ver o que preciso fazer Além do envio por aqui Participar do acolhimento da turma Quando Até 27/01/2027, às 17h24. Atendimento: das 14h às 16h. Onde Auditório (treinamento) Outras instruções O Requerimento de Matrícula e o comprovante são enviados por aqui, antes do acolhimento. O que vem depois Quando tudo chegar, esta página avisa que você não tem mais o que enviar. O resultado aparece nesta página. O que é feito por outro meio não aparece aqui: se receber um comprovante, guarde. Se você não atender no prazo, a comissão poderá registrar o não atendimento desta convocação. Se não quiser a vaga, você
+    eventos novos na trilha ao abrir a convocação: 1
+
+--- banco: leitura da convocação na trilha (1)
+    quando=17:34:15 | operation=CONVOCACAO_LER | actor_subject=cand:treinamento-cefor-c26r1p02
+
+### entra (SIM10, 6º)
+    HTTP 200 /selecoes/inscricoes/
+    acompanhamento: Minhas inscrições › SIM-TREINAMENTO-010 — Convocação (FICTÍCIO) · Edital SIM10/2026 Acompanhar Perfil de Vaga: Professor de Informática Sua situação Aguardando resultado definitivo Por quê Ampla concorrência: 6º lugar no resultado preliminar de Classificação final, publicado em 28/12/2026. Este resultado é preliminar e pode mudar no resultado definitivo. O que fazer Nada por enquanto. Se você discordar de Ampla concorrência — Classificação final, pode recorrer até 02/01/2027 às 23h59. Se você discordar de Prova objetiva, pode recorrer até 02/01/2027 às 23h59. Se você discordar de Análise de títulos, pode recorrer até 02/01/2027 às 23h59. Recorrer de um resultado Este Edital foi atualizado após sua inscrição. Sua inscrição continua valendo sob a versão que você aceitou. Ver o Edital vigente Classificação por lista Ampla concorrência — Classificação final Resultado preliminar · publicado e
+    GET /convocacao: HTTP 200 |  | Convocação SIM-TREINAMENTO-010 — Convocação (FICTÍCIO) Ainda não há convocação neste Processo Seletivo. Esta página passa a mostrar a sua chamada quando ela acontecer. Voltar ao acompanhamento
+    GET /requerimento: HTTP 404 | Using the URLconf defined in config.urls , Django tried these URL patterns, in this order: [name='index'] gestao/ selecoes/ resultados-de-etapa/<uuid:publicacao_id>/ [name='resultado-da-etapa'] selecoes/ resultados-de-etapa/<uuid:publicacao_id>/documento.pdf [name='resultado-da-etapa-documento'] sel
+
+================ F. troca de e-mail pela própria pessoa
+
+### pede para acrescentar outro e-mail
+    HTTP 200 /selecoes/acesso/codigo
+    tela: Área do candidato Informe o código de acesso Se este endereço puder ser utilizado, enviaremos um código de acesso. Enviado para carla.duarte@exemplo.test Usar outro e-mail Código de seis dígitos Entrar Não chegou? Confira a caixa de spam ou de promoções. Reenv
+
+### prova o endereço novo
+    HTTP 200 /selecoes/conta
+    recado: carla.duarte@exemplo.test foi adicionado. Você já pode entrar por ele.
+    tela: Acesso à conta Você entra por qualquer um destes e-mails. O principal é o que a instituição usa para se dirigir a você nas inscrições. carla.duarte@exemplo.test foi adicionado. Você já pode entrar por ele. Seus e-mails carla.menezes@exemplo.test Principal carla.duarte@exemplo.test Tornar principal Remover Adicionar e-mail Enviaremos um código para confirmar que a caixa é sua. Novo e-mail Enviar có
+
+### torna o novo o principal
+    HTTP 200 /selecoes/conta
+    recado: Pronto: é por este endereço que a instituição vai falar com você.
+    tela: Acesso à conta Você entra por qualquer um destes e-mails. O principal é o que a instituição usa para se dirigir a você nas inscrições. Pronto: é por este endereço que a instituição vai falar com você. Seus e-mails carla.menezes@exemplo.test Tornar principal Remover carla.duarte@exemplo.test Principa
+
+--- banco: e-mails da conta (2)
+    email_canonico=carla.menezes@exemplo.test | principal=False | provado=17:29:45
+    email_canonico=carla.duarte@exemplo.test | principal=True | provado=17:34:15
+
+--- banco: trilha da identidade (1)
+    quando=17:34:15 | operation=ASSOCIAR_CREDENCIAL | aggregate_type=CandidateIdentity | escopo= | reason=
+    eventos novos na trilha: 1
+
+--- banco: e-mail que a ficha da inscrição mostra (1)
+    protocolo=INS-2026-RKGCERFS | email=carla.menezes@exemplo.test
+
+--- banco: mensagens à conta antiga (3)
+    para=['carla.menezes@exemplo.test'] | assunto= Seu código de acesso — Seleções Cefor/Ifes
+    para=['carla.menezes@exemplo.test'] | assunto= Seu código de acesso — Seleções Cefor/Ifes
+    para=['carla.menezes@exemplo.test'] | assunto= Mudança no acesso à sua conta — Seleções Cefor/Ifes
+
+================ G. entrou com outro e-mail: nasce outra pessoa
+
+### primeiro acesso com endereço nunca usado
+    HTTP 200 /selecoes/inscricoes/
+    tela: Minhas inscrições Acesso à conta Você ainda não possui inscrições. Ver processos seletivos
+    identidades com este endereço: [{'n': 1}]

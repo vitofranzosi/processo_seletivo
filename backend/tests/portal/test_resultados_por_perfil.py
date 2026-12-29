@@ -627,7 +627,7 @@ def test_voltar_ao_edital_nao_pede_nome_e_cpf_e_a_vaga_continua_pedindo(rf):
         identidade = associacao.criar_identidade_com(
             f"{uuid.uuid4().hex}@exemplo.test", "x@exemplo.test"
         )
-        return _entrar(request, identidade)["Location"]
+        return _entrar(request, identidade, provado_em=timezone.now())["Location"]
 
     edital_id = uuid.uuid4()
     aqui = reverse("portal:selecao", args=[edital_id])

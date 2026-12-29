@@ -1,0 +1,75 @@
+/* O Apoio ao atendimento (236). A linha do tempo usa as regras do percurso da `230`; aqui ficam a
+   procura, os cartões de inscrição e as mensagens. */
+.procura-de-pessoa{background:var(--branco);border:1px solid var(--borda);border-radius:6px;padding:1rem 1.1rem;margin:0 0 1.5rem}
+.procura-de-pessoa label{display:block;font-weight:600;margin:0 0 .35rem}
+.linha-da-procura{display:flex;gap:.6rem;flex-wrap:wrap}
+.linha-da-procura input{flex:1 1 16rem;min-width:0;max-width:none}
+.procura-de-pessoa .ajuda{margin:.5rem 0 0}
+
+.achados-da-procura,.mensagens-enviadas,.caixas-da-conta,.pode-agora,.atividades-da-equipe,.frases-do-resumo{list-style:none;margin:0;padding:0}
+.achados-da-procura,.mensagens-enviadas,.atividades-da-equipe{background:var(--branco);border:1px solid var(--borda);border-radius:6px}
+.achados-da-procura li,.mensagens-enviadas li,.atividades-da-equipe li{margin:0;padding:.7rem 1rem;border-top:1px solid var(--borda);overflow-wrap:anywhere}
+.achados-da-procura li:first-child,.mensagens-enviadas li:first-child,.atividades-da-equipe li:first-child{border-top:0}
+.quem-se-achou{display:block;font-weight:600}
+.dados-de-quem-se-achou,.inscricoes-de-quem-se-achou{display:block;font-size:.875rem}
+.dados-de-quem-se-achou{color:var(--texto-fraco)}
+.atividades-da-equipe span{display:block;color:var(--texto-fraco);font-size:.9375rem}
+
+.nota-na-linha{color:var(--texto-fraco);font-size:.875rem;font-weight:400}
+.nota+section,.resposta-sugerida+section,.erro+section{margin-top:1.75rem}
+.endereco-no-titulo{overflow-wrap:anywhere}
+.outra-conta p{margin:0 0 .3rem}
+.outra-conta p:last-child{margin-bottom:0}
+.aviso-com-prazo p{margin:0 0 .4rem}
+.aviso-com-prazo p:last-child{margin-bottom:0}
+.frases-do-resumo li{margin:.25rem 0}
+
+/* O resultado é dito em palavras; a cor só o repete. */
+.desfecho{font-weight:600}
+.d-bom{color:var(--verde-texto)}
+.d-ruim{color:var(--vermelho)}
+.d-duvida{color:var(--amarelo)}
+.d-neutro{color:var(--texto-fraco)}
+.caixas-da-conta li{margin:.4rem 0;overflow-wrap:anywhere}
+.noticia-da-caixa{display:block;font-size:.9375rem}
+
+.inscricao-no-apoio{background:var(--branco);border:1px solid var(--borda);border-radius:6px;padding:1rem 1.1rem;margin:0 0 1rem}
+.inscricao-no-apoio h3{margin:0 0 .35rem;font-size:1.0625rem}
+.inscricao-no-apoio p{margin:.3rem 0}
+.pode-agora{margin:.6rem 0}
+.pode-agora li{display:flex;gap:.5rem;margin:.3rem 0}
+.pode-agora span{flex:0 0 1rem}
+.pode span{color:var(--verde-texto);font-weight:700}
+.nao-pode span{color:var(--texto-fraco);font-weight:700}
+.caminhos-da-inscricao{display:flex;gap:.25rem 1.25rem;flex-wrap:wrap}
+.resposta-sugerida{margin:.75rem 0 0}
+.resposta-sugerida summary{cursor:pointer;font-weight:600}
+.resposta-sugerida blockquote{margin:.6rem 0;padding:.75rem 1rem;background:var(--fundo);border-left:4px solid var(--borda);overflow-wrap:anywhere}
+
+/* A grade tira a seta que o navegador põe em todo bloco recolhível: sem repô-la, a linha não parece
+   abrir, e é nela que estão o endereço e o motivo. */
+.mensagens-enviadas summary::before{content:"▸";font-size:1.5rem;line-height:1rem;color:var(--texto)}
+.mensagens-enviadas details[open] summary::before{content:"▾"}
+.mensagens-enviadas summary:hover .nome-da-mensagem{text-decoration:underline}
+.mensagens-enviadas summary{display:grid;grid-template-columns:1rem 9.5rem minmax(0,1fr) minmax(0,1.2fr);gap:.25rem .9rem;cursor:pointer;align-items:baseline}
+.quando-da-mensagem{color:var(--texto-fraco);font-size:.875rem}
+.mensagens-enviadas dl{margin:.6rem 0 .2rem}
+
+.filtro-da-linha{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;margin:0 0 1rem}
+.filtro-da-linha label{margin:0}
+.filtro-da-linha select{max-width:100%;width:auto}
+.linha-do-tempo .p-recusa::before{border-color:var(--vermelho);background:var(--vermelho)}
+.linha-do-tempo .p-recusa .selo{background:var(--vermelho-fundo);color:var(--vermelho)}
+.linha-do-tempo .p-espera .selo{background:var(--amarelo-fundo);color:var(--amarelo)}
+.linha-do-tempo p{overflow-wrap:anywhere}
+.quando-do-passo{color:var(--texto-fraco);font-size:.875rem}
+.codigo-de-referencia{letter-spacing:.06em;white-space:nowrap}
+
+/* A página de recuperar o acesso (237): o botão fecha o painel, e os e-mails alinham com o texto dele. */
+.consequencias .caixas-da-conta{padding-left:0;margin:0 0 .75rem}
+.consequencias form .salvar{margin:.75rem 0 0;padding:0;border-top:0}
+
+@media (max-width:48rem){
+  .mensagens-enviadas summary{grid-template-columns:1rem minmax(0,1fr)}
+  .mensagens-enviadas summary>span{grid-column:2}
+}

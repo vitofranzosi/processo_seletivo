@@ -78,6 +78,7 @@ módulo novo que envie sem estar na lista. "Contato" é o e-mail do contato do E
 |---|---|---|---|
 | Código para entrar, retomar a participação ou acrescentar endereço | `identidade` | Nenhum | `From` |
 | Aviso de mudança de endereço da conta | `identidade` | Nenhum | `From` |
+| Avisos da recuperação de acesso, do pedido e da conclusão (`237`) | `identidade` | Nenhum | `From` |
 | Código para cancelar a inscrição ou renunciar à vaga | `identidade` | Indireto, pela inscrição | Contato (D-006) |
 | Confirmação do envio da inscrição | `inscricoes` | Direto | Contato |
 | Aviso de cancelamento da inscrição | `inscricoes` | Direto | Contato |
@@ -108,6 +109,7 @@ módulo novo que envie sem estar na lista. "Contato" é o e-mail do contato do E
 | Mensagem de cancelamento da inscrição | Edital; senão, unidade do Edital |
 | "Meus dados", com CPF ou data de nascimento congelados | Edital da inscrição enviada mais recente; senão, unidade dele. Sempre há uma: é o envio que congela |
 | Aviso de mudança de endereço da conta | O mesmo; sem inscrição enviada, o canal das unidades |
+| Avisos da recuperação de acesso (`237`) | A unidade que registrou o pedido, porque é ela que pode encerrá-lo |
 | Limite de pedidos de código, ao entrar | Seleção a caminho da qual a pessoa se identifica; sem ela, o canal das unidades |
 | Participação anterior não confirmada | O mesmo da linha acima, **nunca** o Edital da participação encontrada (FR-14052) |
 

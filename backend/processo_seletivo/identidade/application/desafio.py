@@ -26,6 +26,8 @@ from django.db import transaction
 from django.db.models import F, Q
 from django.utils import timezone
 
+from processo_seletivo.apoio.application import tentativas
+from processo_seletivo.apoio.domain.nomes import PEDIR_CODIGO
 from processo_seletivo.identidade.domain import codigo as codigo_de_acesso
 from processo_seletivo.identidade.models import (
     TETO_DE_TENTATIVAS,
@@ -238,6 +240,15 @@ def solicitar(
     bloqueio = _bloqueio(email_canonico, finalidade, origem_hash, agora)
     if bloqueio is not None:
         _registrar_recusa(bloqueio, finalidade, origem_hash)
+        if finalidade != DesafioDeAcesso.Finalidade.ACOMPANHAR:
+            # **Em outra tabela** (235, decisão 007): uma linha aqui contaria para o limite que
+            # acabou de barrar o pedido.
+            tentativas.registrar(
+                PEDIR_CODIGO,
+                motivo=bloqueio.motivo,
+                endereco=email_canonico,
+                detalhe={"finalidade": finalidade},
+            )
         return Recibo(bloqueio=bloqueio), ""
 
     codigo = codigo_de_acesso.gerar()
@@ -411,19 +422,14 @@ def estado_atual(*, email_canonico: str, finalidade: str, alvo=None) -> Estado:
     )
 
 
-def limpar_terminais(*, ate=None) -> int:
-    """Desafio terminal não é dado permanente de domínio (FR-033).
-
-    Consumido, expirado ou morto por tentativas: nada disso precisa sobreviver à investigação, que
-    lê a trilha de auditoria, não esta tabela.
+def _terminais(agora, limite):
+    """Os desafios encerrados que nasceram antes de `limite`.
 
     **O filtro nomeia o estado, e não a idade.** Apagar tudo o que fosse mais velho que uma hora
     coincidia com o resultado certo apenas porque validade e reconciliação pendente cabem em dez
     minutos — e `VALIDADE_EM_MINUTOS` é constante editável. Crescido qualquer um dos dois prazos, a
     rotina passaria a apagar desafio vivo e a derrubar reconciliação de quem está no meio do fluxo.
     """
-    agora = timezone.now()
-    limite = ate or agora - JANELA
     terminais = (
         Q(consumido_em__isnull=False)
         | Q(expira_em__lte=agora)
@@ -431,9 +437,37 @@ def limpar_terminais(*, ate=None) -> int:
     )
     # A reconciliação pendente sobrevive mesmo em desafio consumido: é ela que carrega o convite.
     pendente = Q(reconciliacao_ate__isnull=False, reconciliacao_ate__gt=agora)
+    return DesafioDeAcesso.objects.filter(terminais).filter(criado_em__lt=limite).exclude(pendente)
+
+
+def esvaziar_terminais() -> int:
+    """Tira do pedido encerrado o que serviria para conferir o código, e o resumo da origem (235).
+
+    É o que a limpeza apagava com a linha inteira, e no mesmo momento: a guarda do segredo não
+    aumentou, só a do fato de que o pedido existiu (FR-13711). A janela dos limites já passou, e por
+    isso o resumo da origem não faz mais falta.
+    """
+    agora = timezone.now()
     return (
-        DesafioDeAcesso.objects.filter(terminais)
-        .filter(criado_em__lt=limite)
-        .exclude(pendente)
-        .delete()[0]
+        _terminais(agora, agora - JANELA)
+        .exclude(codigo_hash="", origem_hash="")
+        .update(codigo_hash="", origem_hash="")
     )
+
+
+def limpar_terminais(*, agora=None) -> int:
+    """Apaga os pedidos encerrados que passaram do prazo (FR-033; 235, FR-13740).
+
+    Até a `235` durava uma hora, com o argumento de que a investigação lia a trilha. O pedido e o
+    uso do código nunca foram à trilha, e "pedi ontem e não chegou" ficava sem resposta.
+    """
+    from processo_seletivo.apoio.application.retencao import concluiu, cortes
+
+    agora = agora or timezone.now()
+    geral, sem_conta = cortes(agora)
+    vencidos = _terminais(agora, max(geral, sem_conta)).filter(
+        Q(criado_em__lt=geral) | (Q(criado_em__lt=sem_conta) & ~concluiu("email_canonico"))
+    )
+    return DesafioDeAcesso.objects.filter(
+        pk__in=list(vencidos.values_list("pk", flat=True))
+    ).delete()[0]

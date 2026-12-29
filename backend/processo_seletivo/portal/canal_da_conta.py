@@ -51,7 +51,7 @@ def do_registro(registro):
 
 
 def da_requisicao(registro, destino):
-    """O canal desta tela. `registro` é a identidade autenticada, ou `None`."""
+    """O canal desta tela. `registro` é quem está autenticado, ou `None`; só o `subject` conta."""
     return (
         (_da_inscricao_mais_recente(registro) if registro is not None else "")
         or _do_edital_do_destino(destino)

@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carla Menezes Duarte — Apoio ao atendimento (protótipo)</title>
+<link rel="stylesheet" href="folhas-do-gps/tokens.css">
+<link rel="stylesheet" href="folhas-do-gps/base.css">
+<link rel="stylesheet" href="folhas-do-gps/moldura.css">
+<link rel="stylesheet" href="folhas-do-gps/componentes.css">
+<link rel="stylesheet" href="folhas-do-gps/formularios.css">
+<link rel="stylesheet" href="folhas-do-gps/tabelas.css">
+<link rel="stylesheet" href="folhas-do-gps/telas.css">
+<link rel="stylesheet" href="folhas-do-gps/percurso.css">
+<link rel="stylesheet" href="suporte.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<div class="shell">
+<svg class="simbolos" width="0" height="0" aria-hidden="true" focusable="false">
+  <symbol id="i-pasta" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-prancheta" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 12.5l2 2 4-4"/></symbol>
+  <symbol id="i-calendario" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-consulta" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></symbol>
+  <symbol id="i-envelope" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+  <symbol id="i-trilha" viewBox="0 0 24 24"><path d="M4 6h9M4 12h6M4 18h9"/><circle cx="17" cy="14" r="4"/><path d="M17 12v2l1.5 1"/></symbol>
+  <symbol id="i-novidades" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></symbol>
+  <symbol id="i-livro" viewBox="0 0 24 24"><path d="M12 6.5C10.5 5 8 4.5 4 4.5v13c4 0 6.5.5 8 2 1.5-1.5 4-2 8-2v-13c-4 0-6.5.5-8 2zM12 6.5v13"/></symbol>
+  <symbol id="i-sair" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/></symbol>
+</svg>
+<div class="barra-lateral">
+  <div class="marca-da-barra">
+    <a class="marca" href="index.html"><img class="logo-do-gps" src="folhas-do-gps/gps.svg" alt="GPS" width="103" height="28"><span class="nome-do-produto">Cefor/Ifes</span></a>
+  </div>
+  <div class="secoes-da-gestao" id="secoes-da-gestao">
+    <nav aria-label="Seções da gestão">
+      <p class="grupo-de-secoes">Trabalho</p>
+      <ul>
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-pasta"/></svg><span class="rotulo-da-secao">Processos Seletivos</span></a></li>
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-prancheta"/></svg><span class="rotulo-da-secao">Minhas atividades</span></a></li>
+        <li><a href="consulta.html" aria-current="page"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-consulta"/></svg><span class="rotulo-da-secao">Apoio ao atendimento</span></a></li>
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-calendario"/></svg><span class="rotulo-da-secao">Agenda</span></a></li>
+      </ul>
+      <p class="grupo-de-secoes">Unidade</p>
+      <ul>
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-envelope"/></svg><span class="rotulo-da-secao">Modelos de aviso</span></a></li>
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-trilha"/></svg><span class="rotulo-da-secao">Trilha da unidade</span></a></li>
+      </ul>
+      <p class="grupo-de-secoes">Ajuda</p>
+      <ul>
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-novidades"/></svg><span class="rotulo-da-secao">Novidades</span></a></li>
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-livro"/></svg><span class="rotulo-da-secao">Documentação do Sistema</span></a></li>
+      </ul>
+    </nav>
+    <div class="pessoa-identificada">
+      <span class="iniciais" aria-hidden="true">SM</span>
+      <span class="nome-da-pessoa"><strong>Sílvia Moraes</strong><span>Apoio ao atendimento</span></span>
+      <a class="acao" href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-sair"/></svg><span class="oculto">Sair</span></a>
+    </div>
+  </div>
+</div>
+<div class="area-de-trabalho">
+<header class="cabecalho-de-contexto">
+  <nav aria-label="Trilha de navegação" class="caminho-da-secao"><abbr title="Gestão de Processos Seletivos">GPS</abbr> › <a href="consulta.html">Apoio ao atendimento</a> › <span aria-current="page">Carla Menezes Duarte</span></nav>
+  <span class="selo-do-prototipo">Protótipo · dados fictícios · <a href="index.html">roteiro</a></span>
+</header>
+<main id="conteudo" tabindex="-1">
+<div class="cabeca-da-pessoa">
+  <div class="identificacao">
+    <h1>Carla Menezes Duarte</h1>
+    <p class="sub">CPF •••.222.333-•• · conta criada em 28/12/2026 · última atividade hoje, 15h04</p>
+  </div>
+  <p class="consulta-registrada">Esta consulta ficou registrada: Sílvia Moraes, hoje às 15h12.
+    O CPF completo e a data de nascimento pedem motivo, como na ficha da inscrição.</p>
+</div>
+
+<section class="leitura-rapida" aria-labelledby="lr">
+  <h2 id="lr">Em uma frase</h2>
+  <p>Tem <strong>1 inscrição enviada</strong> no Edital SIM02/2026, às 14h36 de hoje, dentro do prazo.
+    Antes de enviar, tentou <strong>2 vezes sem sucesso</strong> (faltava o documento; depois, as declarações) e teve
+    <strong>2 arquivos recusados</strong>. A confirmação por e-mail <strong>não saiu</strong>.</p>
+  <p class="resposta"><strong>O que orientar:</strong> a inscrição está gravada, protocolo INS-2026-RKGCERFS, e o comprovante pode ser
+    baixado na página da inscrição.</p>
+</section>
+
+<section aria-labelledby="h-acesso">
+<h2 id="h-acesso">Ela consegue entrar? <span class="resultado bom">Sim, pelo que está registrado</span></h2>
+<div class="tabela-rolavel">
+<table>
+  <caption class="oculto">Condições de acesso ao portal</caption>
+  <tbody>
+    <tr><th scope="row">Última entrada</th><td>hoje, 14h22 <span class="fonte novo">registro novo</span></td></tr>
+    <tr><th scope="row">E-mail principal</th><td>carla.duarte@exemplo.test — código usado hoje, às 15h02</td></tr>
+    <tr><th scope="row">Outro e-mail pelo qual entra</th><td>carla.menezes@exemplo.test — era o principal até as 15h03, e é o que aparece na ficha da inscrição</td></tr>
+  </tbody>
+</table>
+</div>
+</section>
+
+<details class="resposta-sugerida">
+  <summary>Resposta sugerida</summary>
+  <p class="nota">Montada só com o que está registrado. Confira e ajuste antes de enviar, pelo e-mail do Edital, e só ao endereço
+    cadastrado: quem escreve de outro endereço pode não ser ela.</p>
+  <blockquote>Olá, Carla.<br><br>Sua inscrição no Edital SIM02/2026 foi enviada em 28/12/2026, às 14h36, dentro do prazo. O protocolo
+    é INS-2026-RKGCERFS.<br><br>O e-mail de confirmação não saiu. A inscrição continua registrada, e o comprovante pode ser baixado na
+    sua área do candidato, em «Minhas inscrições».</blockquote>
+  <button class="botao secundario" type="button">Copiar resposta</button>
+</details>
+
+<ul class="abas">
+  <li><a href="#inscricoes">Inscrições</a></li>
+  <li><a href="#pode">O que ela consegue fazer agora</a></li>
+  <li><a href="#mensagens">Mensagens</a></li>
+  <li><a href="#linha">Linha do tempo</a></li>
+</ul>
+<p class="legenda-das-fontes">Em cada bloco: <span class="fonte hoje">já gravado hoje</span> o banco já guarda, falta a tela ·
+  <span class="fonte novo">registro novo</span> depende de passar a gravar.</p>
+
+<section id="inscricoes" aria-labelledby="h-insc">
+<h2 id="h-insc">Inscrições <span class="fonte hoje">já gravado hoje</span></h2>
+<div class="tabela-rolavel">
+<table>
+  <caption class="oculto">Inscrições da pessoa nas seleções do Cefor</caption>
+  <thead><tr><th>Seleção</th><th>Situação</th><th>Onde está agora</th><th>Abrir</th></tr></thead>
+  <tbody>
+    <tr><td>Edital SIM02/2026 · Professor de Informática<br><span class="nota">INS-2026-RKGCERFS</span></td>
+      <td><span class="situacao s-PUBLICADO">Enviada</span><br>28/12/2026 14h36</td>
+      <td>Inscrições abertas até 27/01/2027. Nenhum resultado publicado.</td>
+      <td><a href="#">Ficha da inscrição</a> · <a href="#">Percurso</a></td></tr>
+    <tr><td>Edital SIM03/2026 · Professor de Informática</td>
+      <td>Nenhuma inscrição</td>
+      <td>Tentou abrir às 15h04, <strong>depois do encerramento</strong> (28/12 às 12h00). <span class="fonte novo">registro novo</span></td>
+      <td>—</td></tr>
+  </tbody>
+</table>
+</div>
+</section>
+
+<section id="pode" aria-labelledby="h-pode">
+<h2 id="h-pode">O que ela consegue fazer agora <span class="fonte hoje">regras que já existem</span></h2>
+<p class="nota">Na inscrição INS-2026-RKGCERFS. É o que o portal mostra a ela, com o motivo de cada ação indisponível — sem entrar na conta dela.</p>
+<ul class="pode-agora">
+  <li class="sim"><span class="marca" aria-hidden="true">✓</span><strong>Baixar o comprovante</strong>
+    <span class="motivo">Sempre, na página da inscrição.</span></li>
+  <li class="sim"><span class="marca" aria-hidden="true">✓</span><strong>Pedir a confirmação por e-mail de novo</strong>
+    <span class="motivo">A última tentativa falhou. Ela pode pedir no comprovante.</span></li>
+  <li class="sim"><span class="marca" aria-hidden="true">✓</span><strong>Cancelar a inscrição</strong>
+    <span class="motivo">Até 27/01/2027 às 17h24, com um código enviado ao e-mail. <small>É irreversível, e só ela pode fazer.</small></span></li>
+  <li class="nao"><span class="marca" aria-hidden="true">✕</span><strong>Trocar o documento enviado</strong>
+    <span class="motivo">A inscrição enviada não se altera. <small>Dentro do prazo, o caminho é cancelar e fazer outra.</small></span></li>
+  <li class="nao"><span class="marca" aria-hidden="true">✕</span><strong>Ver a classificação</strong>
+    <span class="motivo">Nenhum resultado foi publicado neste Edital. <small>Previsto no cronograma: 05/02/2027.</small></span></li>
+  <li class="nao"><span class="marca" aria-hidden="true">✕</span><strong>Recorrer</strong>
+    <span class="motivo">Não há resultado publicado de que recorrer.</span></li>
+  <li class="nao"><span class="marca" aria-hidden="true">✕</span><strong>Ver convocação ou preencher o Requerimento de Matrícula</strong>
+    <span class="motivo">Ela não foi convocada. <small>O Requerimento deste Edital abre com a convocação.</small></span></li>
+</ul>
+</section>
+
+<section id="mensagens" aria-labelledby="h-msg">
+<h2 id="h-msg">Mensagens que o GPS enviou a ela <span class="fonte novo">registro novo · P0</span></h2>
+<p class="nota">«Aceita» quer dizer que o servidor de correio recebeu a mensagem. O GPS não sabe se ela foi entregue ou lida.</p>
+<div class="tabela-rolavel">
+<table class="mensagens">
+  <caption class="oculto">Mensagens enviadas à pessoa, da mais recente para a mais antiga</caption>
+  <thead><tr><th>Quando</th><th>Mensagem</th><th>Resultado</th><th>Detalhes</th></tr></thead>
+  <tbody>
+    <tr><td>hoje, 15h03</td><td>Mudança no acesso à conta</td><td><span class="resultado bom">Aceita pelo servidor</span></td>
+      <td><details><summary>Ver</summary><dl class="detalhe"><dt>Para</dt><dd>carla.menezes@exemplo.test e carla.duarte@exemplo.test</dd><dt>Tentativas</dt><dd>1</dd></dl></details></td></tr>
+    <tr><td>hoje, 15h01</td><td>Código de acesso</td><td><span class="resultado bom">Código usado às 15h02: a mensagem foi recebida</span></td>
+      <td><details><summary>Ver</summary><dl class="detalhe"><dt>Para</dt><dd>carla.duarte@exemplo.test</dd><dt>Tentativas</dt><dd>1</dd></dl></details></td></tr>
+    <tr><td>hoje, 14h36</td><td>Confirmação da inscrição</td><td><span class="resultado ruim">Não saiu</span></td>
+      <td><details open><summary>Ver</summary><dl class="detalhe"><dt>Para</dt><dd>carla.menezes@exemplo.test</dd><dt>Motivo</dt><dd>o servidor de correio não respondeu</dd>
+        <dt>Tentativas</dt><dd>2 — 14h36 e 14h37</dd></dl></details></td></tr>
+    <tr><td>hoje, 14h21</td><td>Código de acesso</td><td><span class="resultado bom">Código usado às 14h22: a mensagem foi recebida</span></td>
+      <td><details><summary>Ver</summary><dl class="detalhe"><dt>Para</dt><dd>carla.menezes@exemplo.test</dd><dt>Tentativas</dt><dd>1</dd></dl></details></td></tr>
+  </tbody>
+</table>
+</div>
+<p class="nota">Hoje só a própria candidata pode pedir a confirmação de novo. Se a equipe também poderá é decisão em aberto (D-5).</p>
+</section>
+
+<section id="linha" aria-labelledby="h-linha">
+<h2 id="h-linha">Linha do tempo</h2>
+<form class="filtro-da-linha"><label for="edital">Edital</label> <select id="edital"><option>Todos</option><option>SIM02/2026</option><option>SIM03/2026</option></select>
+  <span class="nota">Os 20 registros mais recentes · <a href="#">ver todos</a></span></form>
+<p class="nota">Tudo o que o GPS registrou desta pessoa, em ordem de horário. O que não chegou ao servidor —
+  internet que caiu, página fechada antes de enviar — não aparece, e a ausência não prova que ela não tentou.</p>
+
+<p class="dia-da-linha">Hoje, 28/12/2026</p>
+<ol class="percurso">
+  <li class="passo p-segue"><h3><span class="quando">14h21</span>Pediu o código de acesso <span class="selo">Aceito pelo correio</span> <span class="fonte novo">novo</span></h3>
+    <p>Para carla.menezes@exemplo.test.</p></li>
+  <li class="passo p-segue"><h3><span class="quando">14h22</span>Entrou <span class="selo">Sucesso</span> <span class="fonte novo">novo</span></h3>
+    <p>Acertou o código na segunda tentativa.</p></li>
+  <li class="passo p-segue"><h3><span class="quando">14h24</span>Abriu a inscrição no Edital SIM02/2026 <span class="selo">Rascunho criado</span> <span class="fonte hoje">hoje</span></h3>
+    <p>Perfil Professor de Informática.</p></li>
+  <li class="passo p-segue"><h3><span class="quando">14h27</span>Guardou os dados <span class="selo">Sucesso</span> <span class="fonte hoje">hoje</span></h3>
+    <p>Concorrência e telefone.</p></li>
+  <li class="passo p-recusa"><h3><span class="quando">14h29</span>Tentou enviar a inscrição <span class="selo">Faltava documento</span> <span class="fonte novo">novo</span></h3>
+    <p>Faltava: Documento de identificação com foto. <strong>O prazo estava aberto.</strong></p></li>
+  <li class="passo p-recusa"><h3><span class="quando">14h31</span>Tentou anexar um arquivo <span class="selo">Não era PDF</span> <span class="fonte novo">novo</span></h3>
+    <p>Arquivo de 5 KB, para o Documento de identificação com foto.</p></li>
+  <li class="passo p-recusa"><h3><span class="quando">14h32</span>Tentou anexar um arquivo <span class="selo">Acima do limite</span> <span class="fonte novo">novo</span></h3>
+    <p>Arquivo de 11,0 MB. O limite é 10 MB.</p></li>
+  <li class="passo p-segue"><h3><span class="quando">14h33</span>Anexou o documento <span class="selo">Sucesso</span> <span class="fonte hoje">hoje</span></h3>
+    <p>Documento de identificação com foto, 3 KB. <span class="fonte novo">tamanho: novo</span></p></li>
+  <li class="passo p-segue"><h3><span class="quando">14h34</span>Substituiu o documento <span class="selo">Sucesso</span> <span class="fonte hoje">hoje</span></h3>
+    <p>Outro arquivo, de 5 KB, no lugar do anterior. É este o da inscrição: rg-frente-e-verso.pdf.</p></li>
+  <li class="passo p-recusa"><h3><span class="quando">14h35</span>Tentou enviar a inscrição <span class="selo">Faltavam as declarações</span> <span class="fonte novo">novo</span></h3></li>
+  <li class="passo p-segue"><h3><span class="quando">14h36</span><strong>Enviou a inscrição</strong> <span class="selo">Sucesso</span> <span class="fonte hoje">hoje</span></h3>
+    <p>Protocolo INS-2026-RKGCERFS. O prazo vai até 27/01/2027 às 17h24.</p></li>
+  <li class="passo p-recusa"><h3><span class="quando">14h36</span>Confirmação por e-mail <span class="selo">Não saiu</span> <span class="fonte hoje">hoje</span></h3>
+    <p>Para carla.menezes@exemplo.test. O comprovante ficou disponível na página.</p></li>
+  <li class="passo p-recusa"><h3><span class="quando">14h37</span>Pediu a confirmação de novo <span class="selo">Não saiu</span> <span class="fonte hoje">hoje</span></h3></li>
+  <li class="passo p-segue"><h3><span class="quando">15h02</span>Acrescentou o e-mail carla.duarte@exemplo.test <span class="selo">Sucesso</span> <span class="fonte hoje">hoje</span></h3></li>
+  <li class="passo p-segue"><h3><span class="quando">15h03</span>Tornou carla.duarte@exemplo.test o principal <span class="selo">Sucesso</span> <span class="fonte novo">novo</span></h3></li>
+  <li class="passo p-recusa"><h3><span class="quando">15h04</span>Tentou abrir inscrição no Edital SIM03/2026 <span class="selo">Inscrições encerradas</span> <span class="fonte novo">novo</span></h3>
+    <p>As inscrições deste Edital encerraram às 12h00.</p></li>
+</ol>
+
+</section>
+</main>
+</div>
+</div>
+</body>
+</html>

@@ -36,6 +36,7 @@ from processo_seletivo.inscricoes.domain.pessoais import (
     ler_data_de_nascimento,
 )
 from processo_seletivo.inscricoes.models import ENVIADAS, Inscricao
+from processo_seletivo.shared import requisicao
 
 LIMITE_DO_NOME = 255
 
@@ -125,9 +126,23 @@ def gravar_nucleo(
         campos["cpf_normalizado"] = digitos(cpf)
     if data_nascimento and data_editavel(identidade):
         campos["data_nascimento"] = ler_data_de_nascimento(data_nascimento, timezone.localdate())
-    CandidateIdentity.objects.filter(pk=identidade.pk).update(**campos)
+    mudaram = [campo for campo, valor in campos.items() if getattr(identidade, campo) != valor]
+    if not mudaram:
+        return identidade
+    with transaction.atomic():
+        CandidateIdentity.objects.filter(pk=identidade.pk).update(**campos)
+        # Quais campos, e nunca o valor antigo nem o novo (235, FR-13751).
+        registrar_ato(
+            identidade,
+            operacao="ALTERAR_CADASTRO",
+            detalhe={"campos": [NOME_DO_CAMPO[campo] for campo in mudaram]},
+        )
     identidade.refresh_from_db()
     return identidade
+
+
+#: O campo como a trilha o nomeia: `cpf_normalizado` é nome de coluna, e não do que a pessoa mudou.
+NOME_DO_CAMPO = {"nome": "nome", "cpf_normalizado": "cpf", "data_nascimento": "data_nascimento"}
 
 
 # ---------------------------------------------------------------------------
@@ -135,8 +150,33 @@ def gravar_nucleo(
 # ---------------------------------------------------------------------------
 
 
+class SessaoEncerrada(Exception):
+    """A sessão que praticava o ato deixou de valer enquanto ele esperava a trava (237)."""
+
+
+#: O ato não veio de uma sessão do portal: não há o que reler.
+FORA_DE_SESSAO = object()
+
+
+def _travar_a_conta(identidade, sessao=FORA_DE_SESSAO):
+    """A conta, travada — **antes** das credenciais dela, em todo ato que as altera (237).
+
+    A efetivação da recuperação trava a conta e apaga credenciais; quem travasse a credencial
+    primeiro e a conta depois esperaria por ela, e ela por ele.
+
+    **E a sessão se relê aqui, já com a trava.** `sessao` é o instante da prova do e-mail que a
+    abriu: a conferência do começo da requisição pode ser de antes do corte, e o ato que ficou
+    esperando gravaria, na conta que a titular acaba de recuperar, o que a sessão antiga pediu.
+    """
+    conta = CandidateIdentity.objects.select_for_update().get(pk=identidade.pk)
+    if sessao is not FORA_DE_SESSAO and conta.sessoes_desde is not None:
+        if sessao is None or sessao < conta.sessoes_desde:
+            raise SessaoEncerrada
+    return conta
+
+
 def adicionar(
-    identidade, *, email_canonico: str, email_como_informado: str, correlation_id: str = ""
+    identidade, *, email_canonico: str, email_como_informado: str, sessao, correlation_id=""
 ) -> CandidateEmail:
     """Liga um endereço já provado à identidade, **e registra o ato junto** (FR-016, FR-089).
 
@@ -148,10 +188,26 @@ def adicionar(
     credencial existindo sem evento nenhum que a explicasse. É o padrão que a `009` já segue —
     `command_context()` abre a transação e `record_event` é chamado lá dentro — e sair do auxiliar
     fez perder, sem anunciar, a garantia que vinha com ele (Princípio IV).
+
+    **`sessao` é obrigatória, e é a prova que abriu a sessão, e não a do endereço novo** (237,
+    FR-13931): o código que a sessão antiga acaba de validar é recente, e passaria.
+    """
+    with transaction.atomic():
+        _travar_a_conta(identidade, sessao)
+        credencial = associar_credencial(identidade, email_canonico, email_como_informado)
+        registrar_ato(identidade, operacao="ASSOCIAR_CREDENCIAL", correlation_id=correlation_id)
+    return credencial
+
+
+def reconciliar(identidade, *, email_canonico: str, email_como_informado: str) -> CandidateEmail:
+    """Liga à conta de antes o endereço que a pessoa acaba de provar, com o CPF conferido (235).
+
+    É o mesmo efeito de `adicionar`, por outra porta: quem reconcilia ainda não está dentro. O nome
+    próprio do evento é o que diz, depois, por onde o endereço entrou na conta.
     """
     with transaction.atomic():
         credencial = associar_credencial(identidade, email_canonico, email_como_informado)
-        registrar_ato(identidade, operacao="ASSOCIAR_CREDENCIAL", correlation_id=correlation_id)
+        registrar_ato(identidade, operacao="RECONCILIAR_CONTA")
     return credencial
 
 
@@ -160,7 +216,7 @@ def pertence_a_outra(identidade, email_canonico: str) -> bool:
     return dona is not None and dona.pk != identidade.pk
 
 
-def tornar_principal(identidade, credencial_id) -> bool:
+def tornar_principal(identidade, credencial_id, *, sessao=FORA_DE_SESSAO) -> bool:
     """Troca qual credencial alimenta a Inscrição (FR-013).
 
     Numa transação só: entre baixar a antiga e levantar a nova existe um instante em que a
@@ -168,11 +224,16 @@ def tornar_principal(identidade, credencial_id) -> bool:
     recusa. Fazer as duas coisas juntas é o que impede a troca de falhar pela metade.
     """
     with transaction.atomic():
+        _travar_a_conta(identidade, sessao)
         nova = identidade.credenciais.select_for_update().filter(pk=credencial_id).first()
         if nova is None:
             return False
+        if nova.principal:
+            # Já era: nada muda, e a trilha não conta uma troca que não houve (235, FR-13751).
+            return True
         identidade.credenciais.filter(principal=True).update(principal=False)
         identidade.credenciais.filter(pk=nova.pk).update(principal=True)
+        registrar_ato(identidade, operacao="TROCAR_EMAIL_PRINCIPAL")
     return True
 
 
@@ -185,7 +246,7 @@ E_A_ULTIMA = "e_a_ultima"
 NAO_E_SUA = "nao_e_sua"
 
 
-def remover(identidade, credencial_id, *, correlation_id: str = "") -> str:
+def remover(identidade, credencial_id, *, correlation_id: str = "", sessao=FORA_DE_SESSAO) -> str:
     """Remove uma credencial — nunca a última, e nunca deixando a identidade sem principal.
 
     Remover a última é apagar o próprio acesso (FR-018), e nenhuma tela deveria oferecer isso. A
@@ -194,9 +255,14 @@ def remover(identidade, credencial_id, *, correlation_id: str = "") -> str:
     E **não toca inscrição alguma** (FR-019): o que foi submetido registrou o endereço que constava
     no ato, e credencial é como se entra, não o que se enviou.
 
+    **E encerra as outras sessões da conta** (237, FR-13911): a que foi aberta por aquele endereço
+    dura duas semanas, e continuaria dentro. O instante do corte fica em `identidade`, para quem
+    chama renovar a sessão de quem removeu.
+
     O registro do ato fica dentro da mesma transação, pela razão de `adicionar`.
     """
     with transaction.atomic():
+        _travar_a_conta(identidade, sessao)
         credenciais = list(identidade.credenciais.select_for_update())
         alvo = next((item for item in credenciais if str(item.pk) == str(credencial_id)), None)
         if alvo is None:
@@ -210,11 +276,20 @@ def remover(identidade, credencial_id, *, correlation_id: str = "") -> str:
             # A identidade não fica sem principal: a mais antiga das que restam assume.
             herdeira = identidade.credenciais.order_by("created_at").first()
             identidade.credenciais.filter(pk=herdeira.pk).update(principal=True)
+        encerrar_sessoes(identidade, timezone.now())
         registrar_ato(identidade, operacao="REMOVER_CREDENCIAL", correlation_id=correlation_id)
     return REMOVIDA
 
 
-def registrar_ato(identidade, *, operacao: str, correlation_id: str = "") -> None:
+def encerrar_sessoes(identidade, agora) -> None:
+    """As sessões cuja prova de e-mail é anterior a `agora` deixam de valer (237, FR-13911)."""
+    CandidateIdentity.objects.filter(pk=identidade.pk).update(sessoes_desde=agora)
+    identidade.sessoes_desde = agora
+
+
+def registrar_ato(
+    identidade, *, operacao: str, correlation_id: str = "", detalhe: dict | None = None
+) -> None:
     """Associação e remoção de credencial entram na trilha existente (FR-089).
 
     **Sem `record_event`, e o motivo é honesto**: aquele auxiliar lê `status` e `revision` do
@@ -235,5 +310,6 @@ def registrar_ato(identidade, *, operacao: str, correlation_id: str = "") -> Non
         operation=operacao,
         aggregate_type=CandidateIdentity.__name__,
         aggregate_id=identidade.pk,
-        correlation_id=correlation_id,
+        correlation_id=correlation_id or requisicao.correlacao(),
+        detalhe=detalhe,
     )

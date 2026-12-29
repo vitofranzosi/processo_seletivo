@@ -1,5 +1,9 @@
 """Desafio terminal não é dado permanente de domínio (FR-033, T094).
 
+**Desde a `235`, ele dura até o prazo de guarda**, e não uma hora: o que sai logo é o resumo do
+código. Os prazos e quem cai em cada um estão em `tests/integration/apoio/test_prazos.py`; aqui, os
+estados.
+
 E a limpeza nomeia o **estado**, não a idade: apagar tudo o que fosse mais velho que uma hora
 coincidia com o resultado certo só porque validade e reconciliação pendente cabem em dez minutos —
 e esses prazos são constantes editáveis.
@@ -20,7 +24,8 @@ ENTRAR = DesafioDeAcesso.Finalidade.ENTRAR
 
 
 def envelhecer(**campos):
-    DesafioDeAcesso.objects.update(criado_em=timezone.now() - timedelta(hours=2), **campos)
+    """Mais velho que o prazo maior: só o estado pode salvá-lo."""
+    DesafioDeAcesso.objects.update(criado_em=timezone.now() - timedelta(days=400), **campos)
 
 
 def test_apaga_o_consumido(desafio_consumido):

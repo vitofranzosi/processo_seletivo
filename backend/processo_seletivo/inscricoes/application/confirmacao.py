@@ -37,6 +37,7 @@ from django.utils import timezone
 
 from processo_seletivo.auditoria.application import record_event
 from processo_seletivo.auditoria.models import RegistroAuditoria
+from processo_seletivo.identidade.application.endereco import endereco_da_inscricao
 from processo_seletivo.inscricoes.application import mensagem
 from processo_seletivo.inscricoes.models import Inscricao
 from processo_seletivo.publicacoes.application.atendimento import contato_vigente
@@ -112,7 +113,9 @@ def confirmar(*, inscricao, ator, montar_dados, correlation_id=""):
     """
     if inscricao.status != Inscricao.Status.SUBMETIDA:
         return None
-    if not inscricao.email:
+    # O principal da conta, e não o e-mail gravado na inscrição (237, FR-13912): no envio são o
+    # mesmo; na tentativa que se refaz depois, o gravado pode já não ser da pessoa.
+    if not endereco_da_inscricao(inscricao):
         # Sem endereço, tentar seria registrar uma falha que nenhuma nova tentativa resolve, e a
         # tela ofereceria um botão que sempre falha. Sem tentativa, ela não diz nada (FR-8362).
         logger.warning(
@@ -136,9 +139,10 @@ def _tentar(inscricao, ator, montar_dados, correlation_id):
         if anteriores and espera_para_tentar_de_novo(anteriores[-1]):
             return None
         aceita = mensagem.enviar_comprovante(
-            para=inscricao.email,
+            para=endereco_da_inscricao(inscricao),
             dados=montar_dados(),
             inscricao_id=inscricao.pk,
+            pessoa=inscricao.identity_subject,
             contato=contato_vigente(inscricao.edital_id).email,
         )
         tentativa = Tentativa(

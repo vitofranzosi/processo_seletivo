@@ -6581,6 +6581,7 @@ OPERACOES = {
     # e da convocação, e na página da formalização.
     "ARQUIVO_INDISPONIVEL": "Arquivo indisponível",
     "CONSULTAR_DOCUMENTO": "Consulta a documento do candidato",
+    "APOIO_CONSULTAR": "Consulta no Apoio ao atendimento",
     # A verificação por vídeo (166). A abertura é um evento por abertura, e não um por pedaço
     # entregue (FR-7130); nenhum evento leva o conteúdo do vídeo (FR-7151).
     "VIDEO_DA_VERIFICACAO_RECEBIDO": "Recebimento do vídeo da verificação",
@@ -6710,6 +6711,20 @@ OPERACOES = {
     # aceita pelo servidor de correio, e não recebida (FR-8359): o rótulo diz tentativa, e não
     # entrega.
     "CONFIRMAR_POR_EMAIL": "Tentativa da confirmação da inscrição por e-mail",
+    # A conta do candidato (010, 235). Os eventos têm escopo vazio e não chegam a trilha nenhuma da
+    # gestão; quem os lê é o Apoio ao atendimento.
+    "ASSOCIAR_CREDENCIAL": "Acréscimo de um e-mail à conta",
+    "REMOVER_CREDENCIAL": "Remoção de um e-mail da conta",
+    "TROCAR_EMAIL_PRINCIPAL": "Troca do e-mail principal",
+    "ALTERAR_CADASTRO": "Alteração do cadastro",
+    "RECONCILIAR_CONTA": "Ligação de um e-mail à conta anterior",
+    "RETOMAR_CONTA": "Retomada da conta anterior",
+    # A recuperação de quem perdeu todos os e-mails (237). Os três primeiros são da equipe, e têm o
+    # escopo dela; o último é da titular.
+    "RECUPERACAO_PEDIR": "Pedido de recuperação de acesso de candidato",
+    "RECUPERACAO_APROVAR": "Aprovação de recuperação de acesso de candidato",
+    "RECUPERACAO_ENCERRAR": "Encerramento de recuperação de acesso de candidato",
+    "RECUPERAR_ACESSO": "Recuperação do acesso pela titular",
     "ACESSO_CONCEDER": "Concessão de acesso",
     "ACESSO_REVOGAR": "Revogação de acesso",
     # Quem acompanha as inscrições de um Edital (233, FR-13509). Escritas, porque a central é ponta.
@@ -7266,7 +7281,21 @@ def inscricao_recebida(request, inscricao_id):
         return identidade.pedir_identificacao(request)
     contexto = inscricao_para_consulta(actor=ator, inscricao_id=inscricao_id)
     _registrar_consulta_ao_dossie(ator, inscricao_id, request)
+    contexto["conta_no_apoio"] = _conta_no_apoio(ator, contexto["inscricao"])
     return marcar_como_privada(render(request, "interface/inscricao_detalhe.html", contexto))
+
+
+def _conta_no_apoio(ator, inscricao):
+    """A conta de quem se inscreveu, a quem pode consultá-la no Apoio ao atendimento (236)."""
+    from processo_seletivo.identidade.models import CandidateIdentity
+
+    if not ator.can("apoio:consultar"):
+        return None
+    return (
+        CandidateIdentity.objects.filter(subject=inscricao.identity_subject)
+        .values_list("pk", flat=True)
+        .first()
+    )
 
 
 def _registrar_consulta_ao_dossie(ator, inscricao_id, request):
@@ -7324,6 +7353,7 @@ def conferir_identidade(request, inscricao_id):
         # O dossiê voltou à tela, e a abertura dele deixa rastro como qualquer outra (115, FR-3604).
         _registrar_consulta_ao_dossie(ator, inscricao_id, request)
         contexto["recusa_da_conferencia"] = exc.detail
+        contexto["conta_no_apoio"] = _conta_no_apoio(ator, contexto["inscricao"])
         return marcar_como_privada(
             render(request, "interface/inscricao_detalhe.html", contexto, status=422)
         )

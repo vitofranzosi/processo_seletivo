@@ -1,0 +1,25 @@
+{% extends "interface/base.html" %}{% load estaticos %}
+{% block titulo %}Endereço sem conta — Apoio ao atendimento{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/telas/percurso.css' %}"><link rel="stylesheet" href="{% estatico 'interface/telas/apoio.css' %}">{% endblock %}
+{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} <a href="{% url 'interface:apoio' %}">Apoio ao atendimento</a> › <span aria-current="page">Endereço sem conta</span></nav>{% endblock %}
+{% block conteudo %}
+{% comment %} Um endereço que pediu código e nunca concluiu a autenticação (236, FR-13813). {% endcomment %}
+<h1 class="endereco-no-titulo">{{ endereco }}</h1>
+<p class="sub">Pediu código e nunca concluiu. Não há conta com este e-mail, e não se sabe de quem ele é.</p>
+<p class="nota">Esta consulta fica registrada na trilha. Os registros deste endereço são apagados 30 dias depois do pedido.</p>
+<p class="situacao-da-copia" role="status" aria-live="polite" data-situacao-da-copia></p>
+
+<section class="onde-esta" aria-labelledby="titulo-resumo">
+  <h2 id="titulo-resumo">O que pode ter acontecido</h2>
+  <ul class="frases-do-resumo">
+    {% if dominio_provavel %}<li><strong>Possível erro de digitação:</strong> o endereço é parecido com @{{ dominio_provavel }}. Peça que a pessoa confira.</li>{% endif %}
+    <li>{{ causa.explicacao }}</li>
+    {% if para_acrescentar %}<li>O pedido foi para acrescentar este e-mail a uma conta que já existe. O GPS não registra qual: procure também pelo nome ou pelo e-mail antigo.</li>{% endif %}
+  </ul>
+</section>
+{% include "interface/apoio/_resposta.html" with texto=resposta chave="endereco" para="Responda ao endereço de onde a pessoa escreveu: o deste registro pode estar errado." %}
+
+<section aria-labelledby="titulo-mensagens"><h2 id="titulo-mensagens">Mensagens que o GPS enviou</h2>{% include "interface/apoio/_mensagens.html" %}</section>
+<section aria-labelledby="titulo-linha"><h2 id="titulo-linha">Linha do tempo</h2>{% include "interface/apoio/_linha.html" %}</section>
+<script src="{% estatico 'interface/kit-de-divulgacao.js' %}" defer></script>
+{% endblock %}

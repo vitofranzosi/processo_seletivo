@@ -25,6 +25,8 @@ from django.template.loader import get_template
 from django.urls import reverse
 from django.utils import timezone
 
+from processo_seletivo.apoio.application import envios
+from processo_seletivo.apoio.domain import nomes as dos_envios
 from processo_seletivo.avaliacoes.application.trilha import auditar
 from processo_seletivo.avisos.domain.convocacao import primeiro_nome
 from processo_seletivo.comissoes.application import comando_de_comissao
@@ -485,6 +487,7 @@ def _enviar(convocacao, *, destinatario, endereco_do_portal, agora=None, escolha
         return Envio(f"{type(erro).__name__}: {FALHA_NA_MONTAGEM}", "")
     return enviar_mensagem_de_convocacao(
         para=destinatario,
+        inscricao=convocacao.inscricao,
         dados=_dados_da_mensagem(
             edital=convocacao.edital,
             conteudo=conteudo,
@@ -693,7 +696,7 @@ def previa_das_mensagens(
     return list(grupos.values())
 
 
-def enviar_mensagem_de_convocacao(*, para, dados, contato=""):
+def enviar_mensagem_de_convocacao(*, para, dados, inscricao=None, contato=""):
     """A terceira situação em que o sistema envia mensagem (`FR-084` da `010`, revisada).
 
     **HTML e texto puro, dos modelos da mensagem** (121, FR-3882 a FR-3887): o texto contém tudo o
@@ -746,7 +749,12 @@ def enviar_mensagem_de_convocacao(*, para, dados, contato=""):
         # fila, e um backend que engole a mensagem devolve `0` sem levantar exceção nenhuma.
         # Ignorá-lo gravava `ENVIADA` e iniciava o prazo de uma convocação que não saiu — a falha
         # mais silenciosa possível, porque tudo indica sucesso.
-        entregues = mensagem.send(fail_silently=False)
+        entregues = envios.enviar(
+            mensagem,
+            tipo=dos_envios.CONVOCACAO,
+            inscricao_id=getattr(inscricao, "pk", None),
+            pessoa=getattr(inscricao, "identity_subject", ""),
+        )
     except Exception as erro:
         # Sem o endereço: o registro técnico diz que falhou e qual foi o erro, e nada além disso.
         logger.exception("Falha ao emitir a comunicação de convocação.")

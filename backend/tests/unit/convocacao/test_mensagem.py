@@ -18,6 +18,7 @@ from datetime import UTC, datetime
 
 import pytest
 from django.core import mail
+from django.core.mail.backends.base import BaseEmailBackend
 
 from processo_seletivo.convocacao.application.comunicar import enviar_mensagem_de_convocacao
 from processo_seletivo.convocacao.domain.mensagem import (
@@ -176,7 +177,7 @@ class TestAFalhaNaoInterrompe:
         )
 
 
-class CorreioQueFalha:
+class CorreioQueFalha(BaseEmailBackend):
     """Um backend de correio que sempre falha, para exercitar o caminho da falha de emissão."""
 
     def __init__(self, *args, **kwargs):
@@ -223,7 +224,7 @@ def test_o_prazo_em_sao_paulo_sai_tres_horas_antes_do_utc(caixa, settings):
     assert "17h00" not in mensagem.body and ":00" not in mensagem.body
 
 
-class CorreioQueEngole:
+class CorreioQueEngole(BaseEmailBackend):
     """Um backend que aceita a chamada e **não** entrega: devolve zero, sem levantar nada.
 
     Não é hipótese de laboratório — é o que um relay devolve quando recusa o destinatário sem

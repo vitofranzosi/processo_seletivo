@@ -317,7 +317,22 @@ QUEM_CARREGA = {
         "marco_conferir.html",
         "percurso.html",
     },
-    "interface/telas/percurso.css": {"percurso.html"},
+    # O percurso da 230, e a linha do tempo e o resumo do Apoio ao atendimento (236).
+    "interface/telas/percurso.css": {
+        "percurso.html",
+        "apoio/pessoa.html",
+        "apoio/endereco.html",
+        "apoio/codigo.html",
+    },
+    # O Apoio ao atendimento (236).
+    "interface/telas/apoio.css": {
+        "apoio/procura.html",
+        "apoio/recuperar.html",
+        "apoio/pessoa.html",
+        "apoio/endereco.html",
+        "apoio/equipe.html",
+        "apoio/codigo.html",
+    },
     # A ficha do barema (146): na Mesa, resumida nas conclusões preservadas, e no julgamento.
     "interface/grupos/ficha-do-barema.css": {
         "mesa_inscricao.html",
@@ -365,6 +380,7 @@ QUEM_CARREGA = {
         # A suspensão e a reativação, do incremento 2.
         "acessos_pessoas.html",
         "acessos_suspensao.html",
+        "apoio/recuperar.html",
         # Os Editais da formalização (117), ao lado dos vínculos da unidade.
         "acessos_formalizacao.html",
     },

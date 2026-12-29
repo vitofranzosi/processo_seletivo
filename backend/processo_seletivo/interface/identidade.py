@@ -142,6 +142,18 @@ PAPEIS = {
             "aviso:enviar",
             # Quem cancela o Edital e a Retificação em preparação lê o que cancela (112).
             "rascunho:ler",
+            # Consultar o que o GPS registrou de quem escreveu pedindo ajuda, e tentar de novo a
+            # confirmação que não saiu (236, FR-13800, FR-13851). A segunda é só do Gestor: manda
+            # mensagem, e quem só consulta não manda nada. A grafia é conferida por
+            # `tests/integration/apoio/test_acesso_da_consulta.py`.
+            "apoio:consultar",
+            "apoio:reenviar",
+            # Recuperar o acesso de quem perdeu todos os e-mails (237, FR-13920): registrar que a
+            # prova foi conferida, e aprovar o pedido de outra pessoa. Duas permissões, e quem pediu
+            # não aprova, ainda que tenha as duas. A grafia é conferida por
+            # `tests/authorization/test_papel_da_recuperacao.py`.
+            "recuperacao:pedir",
+            "recuperacao:aprovar",
         ],
     ),
     # Papel **próprio**, e não uma capacidade acrescentada a um existente (D-005, T-005). Cada
@@ -193,6 +205,12 @@ PAPEIS = {
     # FR-13441). Papel **próprio e restrito**: abre a central de captação da unidade, que só traz
     # totais, e nada mais da gestão. A grafia é conferida por `tests/captacao/test_acesso.py`.
     "captacao": ("Captação", ["captacao:consultar"]),
+    # Quem lê e responde o e-mail do Edital (236, FR-13800). Papel **próprio e restrito**: consulta
+    # o que o GPS registrou da pessoa, com CPF mascarado, e nada decide nem altera. Pendurá-lo em
+    # `inscricao:consultar` daria a ficha e os documentos a quem só precisa responder. **Desde a
+    # `237`, também registra o pedido de recuperação de acesso**, por decisão do usuário: é a ele
+    # que a pessoa escreve. O pedido não muda nada; quem decide é o Gestor.
+    "apoio": ("Apoio ao atendimento", ["apoio:consultar", "recuperacao:pedir"]),
 }
 
 
@@ -223,6 +241,10 @@ DESCRICOES = {
         "designado."
     ),
     "captacao": "Acompanha, na central de captação, as inscrições em andamento da unidade.",
+    "apoio": (
+        "Consulta o que o GPS registrou de quem escreveu pedindo ajuda, para responder ao e-mail "
+        "do Edital, e registra o pedido de quem perdeu o acesso à conta."
+    ),
 }
 
 # A origem da identidade na sessão (075, `FR-1698`). A institucional é a segunda (106): é ela que

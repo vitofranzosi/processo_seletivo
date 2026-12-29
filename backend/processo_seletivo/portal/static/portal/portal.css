@@ -1472,6 +1472,17 @@ dl.dados-do-ato-da-convocacao dd{margin:0}
 .reenvio-do-codigo .sub{margin:0 0 .75rem;font-size:.9375rem;}
 .reenvio-do-codigo form.convite{display:grid;gap:.5rem;justify-items:start;}
 .reenvio-do-codigo #espera-do-reenvio{margin:0;font-size:.875rem;}
+/* Quem não abre mais a caixa (237): outra pergunta, separada da de quem só espera o código. */
+.perdeu-o-email{margin:1.25rem 0 0;padding:1.25rem 0 0;border-top:1px solid var(--borda);font-size:.9375rem;}
+.perdeu-o-email p{margin:0 0 .5rem;}
+.perdeu-o-email ul{margin:0;padding-left:1.15rem;}
+.perdeu-o-email li{margin:.35rem 0;overflow-wrap:anywhere;}
+/* A confirmação do CPF tem dois formulários, um por botão, e eles saíam colados. */
+.cartao-de-acesso form+form.convite{margin:.75rem 0 1rem;}
+/* O convite ao segundo e-mail é opcional: sem a cor de aviso, que é de quem precisa agir. */
+.convite-do-segundo-email{margin:1.5rem 0;padding:.9rem 1.1rem;border:1px solid var(--borda);border-radius:6px;background:var(--branco);}
+.convite-do-segundo-email p{margin:0 0 .4rem;}
+.convite-do-segundo-email p:last-child{margin-bottom:0;}
 @media (min-width:36rem){
   .cartao-de-acesso{padding:2rem 2.25rem 1.75rem;}
   .cartao-de-acesso h1{font-size:1.75rem;}

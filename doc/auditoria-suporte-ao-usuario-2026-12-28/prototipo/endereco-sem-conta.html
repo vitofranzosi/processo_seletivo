@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>maria.silva@gmial.com — Apoio ao atendimento (protótipo)</title>
+<link rel="stylesheet" href="folhas-do-gps/tokens.css">
+<link rel="stylesheet" href="folhas-do-gps/base.css">
+<link rel="stylesheet" href="folhas-do-gps/moldura.css">
+<link rel="stylesheet" href="folhas-do-gps/componentes.css">
+<link rel="stylesheet" href="folhas-do-gps/formularios.css">
+<link rel="stylesheet" href="folhas-do-gps/tabelas.css">
+<link rel="stylesheet" href="folhas-do-gps/telas.css">
+<link rel="stylesheet" href="folhas-do-gps/percurso.css">
+<link rel="stylesheet" href="suporte.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<div class="shell">
+<svg class="simbolos" width="0" height="0" aria-hidden="true" focusable="false">
+  <symbol id="i-pasta" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-prancheta" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 12.5l2 2 4-4"/></symbol>
+  <symbol id="i-calendario" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-consulta" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></symbol>
+  <symbol id="i-envelope" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+  <symbol id="i-trilha" viewBox="0 0 24 24"><path d="M4 6h9M4 12h6M4 18h9"/><circle cx="17" cy="14" r="4"/><path d="M17 12v2l1.5 1"/></symbol>
+  <symbol id="i-novidades" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></symbol>
+  <symbol id="i-livro" viewBox="0 0 24 24"><path d="M12 6.5C10.5 5 8 4.5 4 4.5v13c4 0 6.5.5 8 2 1.5-1.5 4-2 8-2v-13c-4 0-6.5.5-8 2zM12 6.5v13"/></symbol>
+  <symbol id="i-sair" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/></symbol>
+</svg>
+<div class="barra-lateral">
+  <div class="marca-da-barra">
+    <a class="marca" href="index.html"><img class="logo-do-gps" src="folhas-do-gps/gps.svg" alt="GPS" width="103" height="28"><span class="nome-do-produto">Cefor/Ifes</span></a>
+  </div>
+  <div class="secoes-da-gestao" id="secoes-da-gestao">
+    <nav aria-label="Seções da gestão">
+      <p class="grupo-de-secoes">Trabalho</p>
+      <ul>
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-pasta"/></svg><span class="rotulo-da-secao">Processos Seletivos</span></a></li>
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-prancheta"/></svg><span class="rotulo-da-secao">Minhas atividades</span></a></li>
+        <li><a href="consulta.html" aria-current="page"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-consulta"/></svg><span class="rotulo-da-secao">Apoio ao atendimento</span></a></li>
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-calendario"/></svg><span class="rotulo-da-secao">Agenda</span></a></li>
+      </ul>
+      <p class="grupo-de-secoes">Unidade</p>
+      <ul>
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-envelope"/></svg><span class="rotulo-da-secao">Modelos de aviso</span></a></li>
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-trilha"/></svg><span class="rotulo-da-secao">Trilha da unidade</span></a></li>
+      </ul>
+      <p class="grupo-de-secoes">Ajuda</p>
+      <ul>
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-novidades"/></svg><span class="rotulo-da-secao">Novidades</span></a></li>
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-livro"/></svg><span class="rotulo-da-secao">Documentação do Sistema</span></a></li>
+      </ul>
+    </nav>
+    <div class="pessoa-identificada">
+      <span class="iniciais" aria-hidden="true">SM</span>
+      <span class="nome-da-pessoa"><strong>Sílvia Moraes</strong><span>Apoio ao atendimento</span></span>
+      <a class="acao" href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-sair"/></svg><span class="oculto">Sair</span></a>
+    </div>
+  </div>
+</div>
+<div class="area-de-trabalho">
+<header class="cabecalho-de-contexto">
+  <nav aria-label="Trilha de navegação" class="caminho-da-secao"><abbr title="Gestão de Processos Seletivos">GPS</abbr> › <a href="consulta.html">Apoio ao atendimento</a> › <a href="busca.html">Procura</a> › <span aria-current="page">maria.silva@gmial.com</span></nav>
+  <span class="selo-do-prototipo">Protótipo · dados fictícios · <a href="index.html">roteiro</a></span>
+</header>
+<main id="conteudo" tabindex="-1">
+<div class="cabeca-da-pessoa">
+  <div class="identificacao">
+    <h1>maria.silva@gmial.com</h1>
+    <p class="sub">Endereço sem conta · nenhuma inscrição · nenhum nome ou CPF informado</p>
+  </div>
+  <p class="consulta-registrada">Esta consulta ficou registrada: Sílvia Moraes, hoje às 15h10.</p>
+</div>
+
+<section class="leitura-rapida" aria-labelledby="lr">
+  <h2 id="lr">O que os registros mostram</h2>
+  <p><strong>Registrado:</strong> três códigos de acesso enviados hoje a este endereço, todos aceitos pelo servidor de correio.
+    Nenhum código digitado, nem certo, nem errado.</p>
+  <p><strong>Hipótese:</strong> erro de digitação no domínio — <strong>gmial.com</strong> em vez de <strong>gmail.com</strong>.
+    O GPS não sabe se as mensagens chegaram a alguém.</p>
+  <p class="resposta"><strong>O que orientar:</strong> peça que a pessoa confira o endereço que digitou na tela de acesso, letra por letra,
+    e use «Usar outro e-mail». Não há conta nem inscrição a corrigir: basta entrar com o endereço certo.</p>
+</section>
+
+<h2>O que aconteceu <span class="fonte novo">registro novo · P0</span></h2>
+<p class="nota">Hoje esta lista existe no banco só até a limpeza da madrugada, e nenhuma tela a mostra.</p>
+<p class="dia-da-linha">Hoje, 28/12/2026</p>
+<ol class="percurso">
+  <li class="passo p-segue">
+    <h3><span class="quando">14h21</span>Pediu o código de acesso <span class="selo">Aceito pelo servidor de correio</span></h3>
+    <p>Para maria.silva@gmial.com. Código válido até 14h31.</p>
+  </li>
+  <li class="passo p-segue">
+    <h3><span class="quando">14h24</span>Pediu o código de novo <span class="selo">Aceito pelo servidor de correio</span></h3>
+    <p>O código das 14h21 deixou de valer.</p>
+  </li>
+  <li class="passo p-espera">
+    <h3><span class="quando">14h25</span>Pediu de novo, cedo demais <span class="selo">Não enviado</span></h3>
+    <p>Foi preciso esperar 1 minuto entre um pedido e outro. A tela disse isso à pessoa.</p>
+  </li>
+  <li class="passo p-segue">
+    <h3><span class="quando">14h32</span>Pediu o código de novo <span class="selo">Aceito pelo servidor de correio</span></h3>
+    <p>Válido até 14h42. Restam 2 envios nesta hora para este endereço.</p>
+  </li>
+  <li class="passo p-informa">
+    <h3><span class="quando">14h42</span>O último código venceu sem ser usado</h3>
+  </li>
+</ol>
+
+<h2>O que o GPS não sabe</h2>
+<ul>
+  <li>Se as mensagens chegaram a uma caixa de alguém, foram devolvidas ou se perderam.</li>
+  <li>Quem é a pessoa: sem código usado, ninguém informou nome nem CPF.</li>
+  <li>De que aparelho ou rede vieram os pedidos — o GPS guarda só um resumo, para contar pedidos por origem.</li>
+</ul>
+</main>
+</div>
+</div>
+</body>
+</html>

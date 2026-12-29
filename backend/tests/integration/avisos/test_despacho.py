@@ -97,6 +97,17 @@ def test_aceita_e_registrada_e_nao_sai_de_novo(avisado):
     assert len(mail.outbox) == 2
 
 
+def test_a_tentativa_guarda_o_identificador_da_mensagem(avisado):
+    """É por ele que o setor de correio acha a mensagem nos registros dele (235, FR-13734)."""
+    despachar()
+
+    guardados = set(
+        ResultadoDaTentativa.objects.values_list("identificador_da_mensagem", flat=True)
+    )
+    assert guardados == {m.extra_headers["Message-ID"] for m in mail.outbox}
+    assert len(guardados) == 2 and "" not in guardados
+
+
 def test_chave_desligada_nao_tenta(avisado, settings):
     settings.AVISOS_AOS_CANDIDATOS = False
 

@@ -1,0 +1,17 @@
+{% extends "correio/base.html" %}
+{% comment %}
+A recuperação concluída (237), aos e-mails que saíram da conta. É a última mensagem que eles recebem
+dela, e diz por quê.
+{% endcomment %}
+{% block titulo_do_documento %}O e-mail da sua conta mudou{% endblock %}
+{% block preheader %}Este endereço não abre mais a conta e não receberá outros avisos dela.{% endblock %}
+{% block conteudo %}
+<h1 class="titulo">O e-mail da sua conta mudou</h1>
+<p class="texto">A sua conta de candidato passou a abrir por outro e-mail: {{ endereco }}.</p>
+<p class="texto">Este endereço não a abre mais e não receberá outros avisos dela.</p>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" class="quadro">
+<tr><td class="destaque-pendencia">
+<p class="texto fim">Se não foi você, fale agora com {{ atendimento }}. Para desfazer, será preciso provar quem você é.</p>
+</td></tr>
+</table>
+{% endblock %}

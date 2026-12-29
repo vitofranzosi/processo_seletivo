@@ -516,6 +516,8 @@ matriz de rastreabilidade.
 - **FR-1250**: O endereço de cada destinatário DEVE ser a credencial principal verificada da
   identidade da inscrição e, na falta dela, o endereço gravado na inscrição. É a mesma regra da
   comunicação da convocação, e DEVE ser a mesma implementação.
+  *(Emendada pela `237`, FR-13912, em 28/12/2026: a cada tentativa o endereço se relê. Se o confirmado já saiu da conta, a mensagem vai ao
+  principal, e a tentativa registra para onde foi.)*
 - **FR-1251**: No aviso de chamada, o **universo** DEVE ser o conjunto histórico de todas as
   convocações do recorte cuja comunicação por publicação enviada traz a referência escolhida,
   independentemente de desfecho, sucessão ou vencimento posteriores. Desse universo, só DEVEM
@@ -528,7 +530,7 @@ matriz de rastreabilidade.
   Aviso sem nenhum destinatário elegível com endereço DEVE ser recusado.
 - **FR-1253**: O universo, a elegibilidade de cada destinatário e o endereço de cada um DEVEM ser
   congelados na confirmação. Retificação, desfecho ou troca de credencial posteriores NÃO DEVEM
-  alterar o que o aviso registrou.
+  alterar o que o aviso registrou. *(O registro continua congelado; o destino, não: ver a FR-1250, emendada pela `237`.)*
 
 **Texto, variáveis e modelos**
 

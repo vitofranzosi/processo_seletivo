@@ -112,10 +112,13 @@ para esta apagava a cor de estado daquela. Nome próprio no lugar de disputa de 
   </li>
   {% endfor %}
 </ul>
+{% include "portal/_convite_do_segundo_email.html" %}
 {% else %}
 {% comment %} Estado vazio, e não erro: é o estado normal de todo candidato novo, no minuto seguinte ao
    primeiro acesso (FR-061). {% endcomment %}
 <p class="sub">Você ainda não possui inscrições.</p>
+{% comment %} Quem entra com outro e-mail abre outra conta, e lia só a frase acima (237, FR-13902). {% endcomment %}
+<p class="sub">Já se inscreveu com outro e-mail? Saia e entre com ele. Se o perdeu, fale com {% include "portal/_atendimento.html" %}.</p>
 <p><a class="principal" href="{% url 'portal:vitrine' %}">Ver processos seletivos</a></p>
 {% if pode_retomar %}
 {% comment %}

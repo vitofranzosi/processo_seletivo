@@ -61,6 +61,7 @@ def pedir_codigo(*, conta, finalidade, alvo, origem="", contato="") -> desafio.R
             para=principal.email_como_informado,
             codigo=codigo,
             finalidade=finalidade,
+            pedido_id=recibo.desafio_id,
             contato=contato,
         ),
     )

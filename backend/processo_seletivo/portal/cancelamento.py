@@ -14,12 +14,16 @@ comando, sob trava (`inscricoes/application/cancelamento.py`). Esconder o botão
 cortesia; a recusa é do servidor.
 """
 
+from contextlib import nullcontext
+
 from django.http import HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 
+from processo_seletivo.apoio.application import tentativas
+from processo_seletivo.apoio.domain.nomes import CANCELAR_INSCRICAO
 from processo_seletivo.inscricoes.application import cancelamento as nucleo
 from processo_seletivo.inscricoes.application.mensagem import enviar_aviso_de_cancelamento
 from processo_seletivo.inscricoes.domain.autenticidade import (
@@ -91,7 +95,13 @@ def cancelar(request, inscricao_id):
     admitida = nucleo.admissao(registro, agora=agora, conteudo=versao.content)
     if not admitida.admitido:
         try:
-            nucleo.recusar(admitida)
+            # Só o `POST`: abrir a página fora do prazo não é tentar cancelar.
+            with (
+                tentativas.observar(CANCELAR_INSCRICAO, inscricao=registro)
+                if request.method == "POST"
+                else nullcontext()
+            ):
+                nucleo.recusar(admitida)
         except DomainError as exc:
             return _ao_recusado(request, registro, exc)
     if request.method == "POST":
@@ -164,23 +174,26 @@ def confirmar(request, inscricao_id):
     falha = ""
     if request.method == "POST":
         try:
-            desfecho = nucleo.cancelar(
-                identidade=identidade,
-                registro=conta,
-                inscricao=registro,
-                codigo=request.POST.get("codigo", ""),
-                ciente=request.POST.get("ciente") == "sim",
-                motivo=motivo,
-                # A mesma chave em toda tentativa desta inscrição: o duplo clique e a repetição
-                # depois de um código errado caem na mesma reserva (FR-9214).
-                idempotency_key=f"cancelamento-{registro.id}-{registro.revision}",
-                correlation_id=getattr(request, "correlation_id", ""),
-                ao_concluir=lambda cancelada: _avisar_por_email(request, cancelada),
-            )
+            with tentativas.observar(CANCELAR_INSCRICAO, inscricao=registro):
+                desfecho = nucleo.cancelar(
+                    identidade=identidade,
+                    registro=conta,
+                    inscricao=registro,
+                    codigo=request.POST.get("codigo", ""),
+                    ciente=request.POST.get("ciente") == "sim",
+                    motivo=motivo,
+                    # A mesma chave em toda tentativa desta inscrição: o duplo clique e a repetição
+                    # depois de um código errado caem na mesma reserva (FR-9214).
+                    idempotency_key=f"cancelamento-{registro.id}-{registro.revision}",
+                    correlation_id=getattr(request, "correlation_id", ""),
+                    ao_concluir=lambda cancelada: _avisar_por_email(request, cancelada),
+                )
         except DomainError as exc:
             if exc.status == 404:
                 raise
             return _ao_recusado(request, registro, exc)
+        if desfecho.recusa:
+            tentativas.recusada(CANCELAR_INSCRICAO, desfecho.recusa, inscricao=registro)
         if desfecho.cancelada:
             request.session.pop(chave_do_motivo, None)
             return redirect(reverse("portal:inscricao-cancelada", args=[registro.id]))
@@ -233,6 +246,7 @@ def _avisar_por_email(request, registro):
             "atendimento": atendimento_do_edital.do_edital(registro.edital).canal(),
         },
         inscricao_id=registro.id,
+        pessoa=registro.identity_subject,
         contato=atendimento_do_edital.contato_vigente(registro.edital_id).email,
     )
 

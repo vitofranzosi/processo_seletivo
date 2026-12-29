@@ -2,16 +2,18 @@
 
 Antes, a unidade do servidor encadeava três comandos: se o primeiro falhasse, os outros dois não
 rodavam, e um deles era uma função chamada por `shell -c` (L-11 da auditoria de 24/12/2026). Aqui
-são cinco partes, **cada uma no seu `try`** (FR-12439, D-013): a falha de uma não impede as
+são sete partes, **cada uma no seu `try`** (FR-12439, D-013): a falha de uma não impede as
 outras, e o registro de execução diz qual falhou.
 
 | Parte | O que apaga |
 |---|---|
 | sessões | as sessões expiradas (`clearsessions`) |
-| pedidos de código | os encerrados há mais de uma hora, que guardam e-mail de candidato |
+| pedidos de código | o resumo do código, dos encerrados há mais de uma hora; e os vencidos (235) |
 | reservas de entrada | as tentativas de entrada pelo diretório que já perderam a finalidade |
 | diagnósticos | as execuções do diagnóstico com mais de 90 dias |
 | mensagens de teste | as mensagens de teste do diagnóstico com mais de 90 dias (224) |
+| tentativas | as tentativas não concluídas vencidas (235) |
+| envios | os registros de envio de mensagem vencidos (235) |
 
 **Nada daqui é dado do certame.** O que se apaga é registro operacional com prazo declarado; os
 atos, as publicações e a trilha não são tocados por este comando.
@@ -36,8 +38,12 @@ def _sessoes():
 
 
 def _pedidos_de_codigo():
-    from processo_seletivo.identidade.application.desafio import limpar_terminais
+    from processo_seletivo.identidade.application.desafio import (
+        esvaziar_terminais,
+        limpar_terminais,
+    )
 
+    esvaziar_terminais()
     return f"{limpar_terminais()} pedidos de código"
 
 
@@ -57,12 +63,26 @@ def _mensagens_de_teste():
     return f"{rotinas.apagar_mensagens_de_teste_antigas()} mensagens de teste antigas"
 
 
+def _tentativas():
+    from processo_seletivo.apoio.application.retencao import apagar_tentativas_vencidas
+
+    return f"{apagar_tentativas_vencidas()} tentativas não concluídas"
+
+
+def _envios():
+    from processo_seletivo.apoio.application.retencao import apagar_envios_vencidos
+
+    return f"{apagar_envios_vencidos()} registros de envio"
+
+
 PARTES = (
     ("sessões", _sessoes),
     ("pedidos de código", _pedidos_de_codigo),
     ("reservas de entrada", _reservas_de_entrada),
     ("diagnósticos", _diagnosticos),
     ("mensagens de teste", _mensagens_de_teste),
+    ("tentativas", _tentativas),
+    ("envios", _envios),
 )
 
 

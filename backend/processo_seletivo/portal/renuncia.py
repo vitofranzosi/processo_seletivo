@@ -16,17 +16,22 @@ A tela não é fronteira de segurança: o comando confere tudo sob trava
 (`convocacao/application/renuncia.py`).
 """
 
+from contextlib import nullcontext
+
 from django.http import HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 
+from processo_seletivo.apoio.application import tentativas
+from processo_seletivo.apoio.domain.nomes import RENUNCIAR
 from processo_seletivo.convocacao.application import liberacao, mensagens_da_renuncia
 from processo_seletivo.convocacao.application import renuncia as nucleo
 from processo_seletivo.convocacao.domain import nomes
 from processo_seletivo.convocacao.models import RenunciaAVaga
 from processo_seletivo.identidade.application import confirmacao
+from processo_seletivo.identidade.domain.enderecos import encobrir
 from processo_seletivo.inscricoes.domain.autenticidade import codigo_de_verificacao_da_renuncia
 from processo_seletivo.inscricoes.infrastructure import comprovante_pdf
 from processo_seletivo.inscricoes.models import Inscricao
@@ -89,12 +94,6 @@ def _contexto(request, registro, versao):
     }
 
 
-def _oculto(email):
-    """`ma•••@ex.br`: o bastante para a pessoa reconhecer a caixa, e não para outra anotá-la."""
-    nome, _, dominio = (email or "").partition("@")
-    return f"{nome[:2]}•••@{dominio}" if dominio else ""
-
-
 def _outras_inscricoes(registro, conteudo):
     """As outras inscrições enviadas da pessoa no mesmo Edital, pelo nome do curso (FR-11221)."""
     outras = Inscricao.objects.filter(
@@ -118,7 +117,13 @@ def _nao_admitida(request, registro, admitida):
     if nucleo.valida(registro.pk) is not None:
         return _para_a_renuncia(registro)
     try:
-        nucleo.recusar(admitida)
+        # Só o `POST`: abrir a página fora do prazo não é tentar renunciar.
+        with (
+            tentativas.observar(RENUNCIAR, inscricao=registro)
+            if request.method == "POST"
+            else nullcontext()
+        ):
+            nucleo.recusar(admitida)
     except DomainError as recusa:
         views._recusar(request, recusa.detail)
     return _para_a_convocacao(registro)
@@ -160,7 +165,7 @@ def renunciar(request, inscricao_id):
             or not set(listas) <= {c["lista"] for c in convocacoes},
             "outras": _outras_inscricoes(registro, versao.content),
             "leitura": admitida.assinatura,
-            "email": _oculto(principal.email_como_informado if principal else ""),
+            "email": encobrir(principal.email_como_informado if principal else ""),
             "mudou": mudou,
         },
         status=409 if mudou else 200,
@@ -208,19 +213,21 @@ def confirmar(request, inscricao_id):
             return redirect(reverse("portal:renunciar-a-vaga", args=[registro.id]))
     else:
         try:
-            desfecho = nucleo.renunciar(
-                identidade=identidade,
-                conta=conta,
-                inscricao=registro,
-                codigo=request.POST.get("codigo", ""),
-                ciente=request.POST.get("ciente") == "sim",
-                assinatura=request.session.get(chave, ""),
-                # **A mesma chave enquanto a situação lida for a mesma**: o duplo clique cai na
-                # mesma reserva, e a renúncia nova depois de uma sem efeito nasce de outra leitura.
-                idempotency_key=_chave_do_ato(registro),
-                correlation_id=getattr(request, "correlation_id", ""),
-                ao_concluir=lambda ato: _enviar_recibo(request, ato),
-            )
+            with tentativas.observar(RENUNCIAR, inscricao=registro):
+                desfecho = nucleo.renunciar(
+                    identidade=identidade,
+                    conta=conta,
+                    inscricao=registro,
+                    codigo=request.POST.get("codigo", ""),
+                    ciente=request.POST.get("ciente") == "sim",
+                    assinatura=request.session.get(chave, ""),
+                    # **A mesma chave enquanto a situação lida for a mesma**: o duplo clique cai na
+                    # mesma reserva, e a renúncia nova depois de uma sem efeito nasce de outra
+                    # leitura.
+                    idempotency_key=_chave_do_ato(registro),
+                    correlation_id=getattr(request, "correlation_id", ""),
+                    ao_concluir=lambda ato: _enviar_recibo(request, ato),
+                )
         except DomainError as recusa:
             if recusa.status == 404:
                 raise
@@ -229,6 +236,8 @@ def confirmar(request, inscricao_id):
                 request.session.pop(chave, None)
                 return redirect(reverse("portal:renunciar-a-vaga", args=[registro.id]))
             return _para_a_convocacao(registro)
+        if desfecho.recusa:
+            tentativas.recusada(RENUNCIAR, desfecho.recusa, inscricao=registro)
         if desfecho.renuncia is not None:
             request.session.pop(chave, None)
             return _para_a_renuncia(registro)

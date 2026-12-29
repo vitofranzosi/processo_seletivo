@@ -235,6 +235,9 @@ class Atendimento:
     proximo_passo_fim: str = "."
     #: O desfecho encerrou a convocação sem incluir a pessoa.
     encerrou_sem_incluir: bool = False
+    #: O que era obrigatório pelo portal chegou todo: vale também depois do prazo, em que a página
+    #: segue esperando a comissão (236, FR-13824).
+    tudo_recebido: bool = False
 
     @property
     def titulo(self):
@@ -338,6 +341,7 @@ def do_candidato(
         ),
         ressalva=_ressalva(lido, situacao),
         passos=_passos(lido, situacao),
+        tudo_recebido=lido.pede_obrigatorio and lido.obrigatorio_todo_recebido,
         **campos,
     )
 

@@ -1,0 +1,31 @@
+{% extends "interface/base.html" %}{% load estaticos %}
+{% block titulo %}Código {{ codigo }} — Apoio ao atendimento{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/telas/percurso.css' %}"><link rel="stylesheet" href="{% estatico 'interface/telas/apoio.css' %}">{% endblock %}
+{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} <a href="{% url 'interface:apoio' %}">Apoio ao atendimento</a> › <span aria-current="page">Código {{ codigo }}</span></nav>{% endblock %}
+{% block conteudo %}
+{% comment %} O código que a pessoa leu na página de erro (236, FR-13830 a FR-13832). A causa técnica não aparece. {% endcomment %}
+<h1>Código de referência <span class="codigo-de-referencia">{{ codigo }}</span></h1>
+{% if falha %}
+<p class="nota">Esta consulta fica registrada na trilha.</p>
+<section class="onde-esta" aria-labelledby="titulo-resumo">
+  <h2 id="titulo-resumo">O que aconteceu</h2>
+  <p>O sistema falhou em <strong>{{ falha.quando|date:"d/m/Y" }} às {{ falha.quando|date:"H:i:s" }}</strong>, ao {{ falha.ato|lower }}{% if falha.edital %}, no Edital {{ falha.edital.number }}/{{ falha.edital.year }}{% endif %}. Não foi erro da pessoa.</p>
+  {% if falha.mais_pessoas %}<p>Na mesma hora, <strong>{% if falha.mais_pessoas == 1 %}outra pessoa teve{% else %}outras {{ falha.mais_pessoas }} pessoas tiveram{% endif %}</strong> falha ao fazer o mesmo.</p>{% elif falha.mais_vezes %}<p>Houve {% if falha.mais_vezes == 1 %}outra falha{% else %}outras {{ falha.mais_vezes }} falhas{% endif %} ao fazer o mesmo, na mesma hora.</p>{% else %}<p>Não há registro de outra falha ao fazer o mesmo, na mesma hora.</p>{% endif %}
+</section>
+<dl class="dados-da-inscricao">
+  <dt>Quem</dt><dd>{% if falha.conta %}<a href="{% url 'interface:apoio-pessoa' falha.conta.pk %}">{{ falha.conta.nome|default:"Sem nome informado" }}</a>{% elif falha.pessoa_fora_do_alcance %}Uma pessoa sem inscrição nesta unidade{% else %}Não se sabe: a pessoa ainda não tinha entrado, ou era alguém da equipe{% endif %}</dd>
+  {% if falha.conta and falha.edital %}<dt>Inscrição hoje</dt><dd>{% if falha.inscricao %}{{ falha.situacao }}{% if falha.inscricao.submitted_at %}, em {{ falha.inscricao.submitted_at|date:"d/m/Y" }} às {{ falha.inscricao.submitted_at|date:"H\hi" }}{% endif %}{% else %}Nenhuma neste Edital{% endif %}</dd>{% endif %}
+  {% if falha.fim_das_inscricoes %}<dt>Fim das inscrições</dt><dd>{{ falha.fim_das_inscricoes|date:"d/m/Y" }} às {{ falha.fim_das_inscricoes|date:"H\hi" }}{% if falha.ainda_da_tempo %}: ainda dá para tentar de novo{% endif %}</dd>{% endif %}
+  <dt>Para a infraestrutura</dt><dd><code>{{ falha.correlacao }}</code>{% if falha.pagina %} em <code>{{ falha.pagina }}</code>{% endif %}<span class="ajuda">Com este identificador, a equipe acha a causa no registro técnico.</span></dd>
+</dl>
+{% else %}
+<div class="vazio">
+  <p><strong>Nada encontrado com este código.</strong></p>
+  <ul>
+    <li>Confira as letras: o código tem oito, e não usa 0, O, 1, I nem L.</li>
+    <li>O registro da falha dura um ano. Numa página que falha muitas vezes no mesmo dia, só as cem primeiras ficam aqui.</li>
+    <li>Se o banco de dados estava fora do ar, a falha só ficou no registro técnico. Passe o código à infraestrutura.</li>
+  </ul>
+</div>
+{% endif %}
+{% endblock %}
