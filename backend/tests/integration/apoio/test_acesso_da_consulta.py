@@ -101,6 +101,21 @@ def test_o_endereco_consultado_nao_vai_a_trilha(equipe, db):
     assert "joana" not in f"{registro.reason}{registro.detalhe}{registro.correlation_id}"
 
 
+def test_as_telas_dizem_o_prazo_configurado(equipe, settings):
+    """O prazo é do ambiente: um número escrito na página mentiria quando ele mudasse (FR-13740)."""
+    from tests.integration.apoio.test_procura import pedir_codigo
+
+    settings.APOIO_RETENCAO_SEM_CONTA_DIAS = 47
+    pedido = pedir_codigo("joana@exemplo.test")
+    navegador = equipe("apoio")
+    pagina = navegador.get(reverse("interface:apoio-endereco", args=[pedido.pk]))
+    assert "apagados 47 dias depois" in pagina.content.decode()
+    navegador.post(PROCURA, {"termo": "joana@"})
+    assert "O registro dura 47 dias" in navegador.get(PROCURA).content.decode()
+    navegador.post(PROCURA, {"termo": "ninguem@"})
+    assert "ter mais de 47 dias" in navegador.get(PROCURA).content.decode()
+
+
 def test_abrir_as_paginas_nao_muda_nada(equipe, inscricao_de_maria):
     antes = (
         list(CandidateIdentity.objects.values()),

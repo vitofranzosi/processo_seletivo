@@ -148,7 +148,7 @@ Rafael, da comissão, diz que a tarefa dele não aparece. A página diz de que e
 - **Finalidade:** responder ao titular e instruir recurso. Nenhum dado novo é coletado.
 - **Acesso:** permissão própria, restrita à unidade, com registro de cada página aberta. Conta sem inscrição alguma e endereço que nunca entrou não têm unidade, e qualquer uma os alcança. O papel de apoio não lê documento, não vê CPF completo e não decide nada.
 - **Minimização:** CPF mascarado; telefone só quando há impedimento com prazo; termo de busca fora do endereço e fora da trilha.
-- **Terceiros:** o endereço sem conta pode ser de outra pessoa; aparece por no máximo 30 dias. A resposta sugerida lembra que quem escreve pode não ser o titular.
+- **Terceiros:** o endereço sem conta pode ser de outra pessoa; aparece por no máximo 60 dias. A resposta sugerida lembra que quem escreve pode não ser o titular.
 
 ## Operação e ajuda *(mandatory)*
 

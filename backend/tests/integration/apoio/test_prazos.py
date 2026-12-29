@@ -67,13 +67,13 @@ def test_o_pedido_vivo_nao_perde_nada(settings):
 def test_os_dois_prazos_e_quem_cai_em_cada_um(settings):
     criar_identidade_com("conta@exemplo.test", "conta@exemplo.test")
     ficam = [
-        _pedido("ninguem@exemplo.test", dias=29),
+        _pedido("ninguem@exemplo.test", dias=59),
         _pedido("conta@exemplo.test", dias=364),
         # Já usou um código, e saiu da conta depois: concluiu a autenticação (decisão 008).
         _pedido("removida@exemplo.test", dias=100, usado=True),
         _pedido("removida@exemplo.test", dias=101),
     ]
-    _pedido("ninguem@exemplo.test", dias=31)
+    _pedido("ninguem@exemplo.test", dias=61)
     _pedido("conta@exemplo.test", dias=366)
     _limpar(settings)
     assert set(DesafioDeAcesso.objects.values_list("pk", flat=True)) == {p.pk for p in ficam}
@@ -94,10 +94,10 @@ def test_tentativas_e_envios_vencem_pelos_mesmos_prazos(settings, modelo):
 
     ficam = {
         criar(364, pessoa="cand:1", endereco="x@exemplo.test").pk,
-        criar(29, endereco="x@exemplo.test").pk,
+        criar(59, endereco="x@exemplo.test").pk,
     }
     criar(366, pessoa="cand:1", endereco="x@exemplo.test")
-    criar(31, endereco="x@exemplo.test")
+    criar(61, endereco="x@exemplo.test")
     eventos = RegistroAuditoria.objects.count()
     _limpar(settings)
     assert set(modelo.objects.values_list("pk", flat=True)) == ficam

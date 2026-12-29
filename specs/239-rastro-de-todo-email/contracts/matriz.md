@@ -6,7 +6,7 @@ O que cada um registra, onde se lê e o que guarda. A suíte confere que todo ti
 
 | Registro | O que guarda | Por quanto tempo |
 |---|---|---|
-| **Envios** (`EnvioDeMensagem`, `235`) | Tipo, endereço, pessoa e inscrição quando há, instante, resultado, código da resposta e identificador. Uma linha por envio | 365 dias; 30 para o endereço que nunca concluiu a entrada |
+| **Envios** (`EnvioDeMensagem`, `235`) | Tipo, endereço, pessoa e inscrição quando há, instante, resultado, código da resposta e identificador. Uma linha por envio | 365 dias; 60 para o endereço que nunca concluiu a entrada |
 | **Fila** (`Aviso`, `DestinatarioDoAviso`, `TentativaDeEnvio`, `ResultadoDaTentativa`, `066`) | O mesmo, por tentativa, mais o assunto e o texto. A queda da conexão e a interrupção, na trilha e na própria fila | Sem prazo: é registro de ato |
 | **Mensagem de teste** (`MensagemDeTeste`, `224`) | Quem pediu, instante, resultado, classe da recusa e se chegou | 90 dias; o evento na trilha fica |
 
