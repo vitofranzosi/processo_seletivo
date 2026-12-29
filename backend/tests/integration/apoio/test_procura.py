@@ -262,6 +262,20 @@ def _mensagem(endereco, resultado, detalhe=""):
         ),
         (
             dos_avisos.FALHA_TEMPORARIA,
+            "SMTPRecipientsRefused 452: recusa temporária",
+            "Pode ser caixa cheia",
+            "Veja se a caixa está cheia",
+            False,
+        ),
+        (
+            dos_avisos.FALHA_TEMPORARIA,
+            "SMTPSenderRefused 451: recusa temporária",
+            "Não foi erro da pessoa",
+            "problema no nosso envio",
+            False,
+        ),
+        (
+            dos_avisos.FALHA_TEMPORARIA,
             "",
             "Não foi erro da pessoa",
             "problema no nosso envio",
