@@ -178,7 +178,12 @@ def test_processo_com_o_codigo_reservado_sem_manifesto_e_relatado_e_nao_tocado(t
         data={
             "institutionalCode": "SIM-TREINAMENTO-004",
             "title": "Criado à mão",
-            "firstEdital": {"number": "77", "year": 2026, "title": "Edital 77/2026"},
+            "firstEdital": {
+                "number": "77",
+                "year": 2026,
+                "contactEmail": "selecao@exemplo.test",
+                "title": "Edital 77/2026",
+            },
         },
         idempotency_key="processo-criado-a-mao-0001",
         correlation_id="teste-134",
@@ -269,7 +274,12 @@ def test_a_restauracao_cancela_tambem_o_edital_criado_depois_da_previa(treinamen
     add_edital(
         actor=ator(GESTAO, "cefor"),
         processo_id=manifesto.processo_id,
-        data={"number": "SIM03X", "year": ano_local(), "title": "Edital acrescido no exercício"},
+        data={
+            "number": "SIM03X",
+            "year": ano_local(),
+            "contactEmail": "selecao@exemplo.test",
+            "title": "Edital acrescido no exercício",
+        },
         idempotency_key="treinamento-teste-edital-acrescido",
         correlation_id="treinamento-teste",
     )

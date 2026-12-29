@@ -42,6 +42,7 @@ from processo_seletivo.divulgacao.application.selectors import (
 from processo_seletivo.divulgacao.domain import vocabulario_dos_atos
 from processo_seletivo.divulgacao.domain.conteudo import nome_da_lista, partes_por_grupo
 from processo_seletivo.editais.domain import cadastro_de_reserva
+from processo_seletivo.editais.domain import contato as contato_do_edital
 from processo_seletivo.editais.domain import grupos as grupos_de_prioridade
 from processo_seletivo.editais.domain import residencia as pergunta_do_municipio
 from processo_seletivo.editais.domain.documentos import (
@@ -114,15 +115,22 @@ from processo_seletivo.inscricoes.infrastructure import comprovante_pdf
 from processo_seletivo.inscricoes.models import ENVIADAS, DocumentoSubmetido, Inscricao
 from processo_seletivo.portal import assistente as assistente_do_edital
 from processo_seletivo.portal import atendimento as atendimento_da_convocacao
+from processo_seletivo.portal import (
+    canal_da_conta,
+    leitura,
+    obrigacoes,
+    passo_da_etapa,
+    requerimento_na_jornada,
+)
 from processo_seletivo.portal import desfecho as desfecho_em_frases
 from processo_seletivo.portal import identidade as identidade_do_candidato
-from processo_seletivo.portal import leitura, obrigacoes, passo_da_etapa, requerimento_na_jornada
 from processo_seletivo.portal import requerimento as formulario_do_requerimento
 from processo_seletivo.portal import situacao as situacao_da_inscricao
 from processo_seletivo.portal.arquivos import entregar_ao_titular
 from processo_seletivo.processos.application.selectors import desfechos
 from processo_seletivo.processos.domain.finalizacao import PROCESSO_FINAL
 from processo_seletivo.processos.models import Edital
+from processo_seletivo.publicacoes.application import atendimento as atendimento_do_edital
 from processo_seletivo.publicacoes.application import selectors
 from processo_seletivo.publicacoes.infrastructure.pdf import teto_de_inscricoes
 from processo_seletivo.recursos.application.interpor import objetos_recorriveis
@@ -878,6 +886,7 @@ def selecao(request, edital_id, *, assistente=True):
         ato["natureza"] == "retificacao" for ato in contexto["atos"]
     )
     contexto["vigente_desde"] = versao.valid_from
+    contexto["contato"] = contato_do_edital.do_conteudo(versao.content)
     # A validade do processo seletivo (187, FR-8945): uma linha perto do período, e os atos de
     # prorrogação na lista de documentos. Depois de expirada, nada some.
     from processo_seletivo.divulgacao.application import validade
@@ -2073,7 +2082,7 @@ def _concluir_adicao(request, desafio):
                 para=principal.email_como_informado,
                 endereco=endereco,
                 acao="adicionado",
-                atendimento=getattr(settings, "PORTAL_ATENDIMENTO", ""),
+                atendimento=canal_da_conta.do_registro(registro),
             )
     for chave in (CHAVE_DO_ENDERECO, CHAVE_DA_FINALIDADE, CHAVE_DO_ENVIO, CHAVE_DO_TETO):
         request.session.pop(chave, None)
@@ -2139,7 +2148,7 @@ def conta_remover(request, credencial_id):
         para=principal.email_como_informado if principal else "",
         endereco=endereco,
         acao="removido",
-        atendimento=getattr(settings, "PORTAL_ATENDIMENTO", ""),
+        atendimento=canal_da_conta.do_registro(registro),
     )
     return redirect(reverse("portal:conta"))
 
@@ -2667,7 +2676,7 @@ def acompanhamento(request, inscricao_id):
         convocacao,
         # O canal só entra na frase do fechamento: sem ela, a unidade não é lida.
         canal=(
-            identificacao.da_unidade(registro.edital.institution_scope).canal()
+            atendimento_do_edital.do_edital(registro.edital).canal()
             if documentos.get("causa_do_fechamento")
             else ""
         ),
@@ -2735,7 +2744,7 @@ def acompanhamento(request, inscricao_id):
                     # Só sem documento pedido o canal muda o que a pessoa lê: perguntar, ou ir ao
                     # Edital (214, FR-11820). Nos demais, a unidade não é lida.
                     canal=(
-                        identificacao.da_unidade(registro.edital.institution_scope).canal()
+                        atendimento_do_edital.do_edital(registro.edital).canal()
                         if chamada is not None and obrigacoes_da_convocacao is None
                         else ""
                     ),
@@ -3390,9 +3399,9 @@ def convocacao(request, inscricao_id):
     documentos = _documentos_da_convocacao_para_a_tela(chamada, agora)
     como_se_atende = _como_se_atende(chamada, documentos)
     requerimento, politica = _politica_do_requerimento(registro, chamada, versao.content)
-    # O canal da unidade do Edital, e o institucional na falta (109, FR-3212): é a convocação deste
-    # certame, e não a conta da pessoa.
-    atendimento = identificacao.da_unidade(registro.edital.institution_scope).canal()
+    # O contato do Edital, e o canal da unidade na falta (109, FR-3212; 238, FR-14041): é a
+    # convocação deste certame, e não a conta da pessoa.
+    atendimento = atendimento_do_edital.do_edital(registro.edital).canal()
     desfecho = da_convocacao["desfecho"]
     # **Os blocos, com documento na chamada** (118, FR-3735, revista pela 121): a mesma projeção que
     # o acompanhamento lê, e o template não escreve frase de estado nenhuma. O instante e a correção

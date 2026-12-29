@@ -32,9 +32,9 @@ from processo_seletivo.inscricoes.infrastructure import comprovante_pdf
 from processo_seletivo.inscricoes.models import Inscricao
 from processo_seletivo.portal import identidade as identidade_do_candidato
 from processo_seletivo.portal import situacao_da_renuncia, views
+from processo_seletivo.publicacoes.application import atendimento as atendimento_do_edital
 from processo_seletivo.shared.api.problems import DomainError
 from processo_seletivo.shared.http import marcar_como_privada, resposta_privada
-from processo_seletivo.unidades.application import identificacao
 
 #: O que a pessoa leu nas consequências, à espera da confirmação. Por inscrição, como o motivo do
 #: cancelamento: duas abas com duas inscrições não trocam uma pela outra.
@@ -84,7 +84,7 @@ def _contexto(request, registro, versao):
         "selecao": views._selecao(versao),
         "perfil_da_inscricao": perfil["nome"],
         "curso": perfil["nome"] or "este curso",
-        "atendimento": identificacao.da_unidade(registro.edital.institution_scope).canal(),
+        "atendimento": atendimento_do_edital.do_edital(registro.edital).canal(),
         **views._mensagens(request),
     }
 

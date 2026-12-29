@@ -248,6 +248,9 @@ CAMPOS_DO_EDITAL = {
     "requestsResidenceMunicipality": "Município e estado do candidato",
     "callVenue": "Onde a convocação é publicada",
     "callVenueAddress": "Endereço em que a convocação é publicada",
+    "contactEmail": "E-mail de contato",
+    "contactPhone": "Telefone de contato",
+    "contactPhoneIsWhatsapp": "O telefone de contato é WhatsApp",
     "coincidentCpfRule/institutionalEmail": "E-mail institucional para manifestação",
     "coincidentCpfRule/instructions": "Orientações sobre CPF coincidente",
     # A regra de validade (187): o objeto, quando nasce no Edital legado, e os quatro campos.

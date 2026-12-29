@@ -31,7 +31,12 @@ def _dados(codigo, numero, ano=2027):
     return {
         "institutionalCode": codigo,
         "title": f"Processo {codigo}",
-        "firstEdital": {"number": numero, "year": ano, "title": f"Edital {numero}/{ano}"},
+        "firstEdital": {
+            "number": numero,
+            "year": ano,
+            "contactEmail": "selecao@exemplo.test",
+            "title": f"Edital {numero}/{ano}",
+        },
     }
 
 
@@ -91,7 +96,12 @@ def test_o_codigo_de_erro_e_o_mesmo_que_create_edital_ja_devolvia(manager_actor)
         add_edital(
             actor=manager_actor,
             processo_id=processo.id,
-            data={"number": "50", "year": 2027, "title": "Repetido"},
+            data={
+                "number": "50",
+                "year": 2027,
+                "contactEmail": "selecao@exemplo.test",
+                "title": "Repetido",
+            },
             idempotency_key="k-repetido",
             correlation_id="c-repetido",
         )

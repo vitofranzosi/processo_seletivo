@@ -28,7 +28,12 @@ def edital_com_regra(db, api_client, manager_headers):
         {
             "institutionalCode": "PS-2026-031",
             "title": "Processo com regra publicada",
-            "firstEdital": {"number": "31", "year": 2026, "title": "Edital com regra"},
+            "firstEdital": {
+                "number": "31",
+                "year": 2026,
+                "contactEmail": "selecao@exemplo.test",
+                "title": "Edital com regra",
+            },
         },
         seed=3,
         avaliacoes=2,

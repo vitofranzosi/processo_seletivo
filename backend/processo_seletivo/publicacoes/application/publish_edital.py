@@ -452,6 +452,10 @@ def edital_snapshot(edital: Edital) -> dict:
         # o lugar é a página do GPS, ou quando nada foi declarado.
         "callVenue": edital.lugar_da_convocacao or None,
         "callVenueAddress": edital.endereco_da_convocacao,
+        # O contato do Edital (238, FR-14020). Sempre presentes: `null` e `""` são "não declarado".
+        "contactEmail": edital.contato_email or None,
+        "contactPhone": edital.contato_telefone,
+        "contactPhoneIsWhatsapp": edital.contato_whatsapp,
         # Os grupos de prioridade (204, FR-10805), na ordem de prioridade. **Sempre presente**, e
         # vazia no Edital que não os declara: é o que dá à Retificação onde escrever.
         "priorityGroups": [

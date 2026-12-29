@@ -146,18 +146,6 @@
       "motivo": "programa estadual que financia a oferta do Cefor"
     },
     {
-      "elemento": "sections/key=informacoes-gerais/content",
-      "texto": "selecaoextensao.cefor@ifes.edu.br",
-      "especie": "substituir",
-      "motivo": "e-mail do setor de seleção do Cefor"
-    },
-    {
-      "elemento": "sections/key=informacoes-gerais/content",
-      "texto": "(27) 3198-0925",
-      "especie": "substituir",
-      "motivo": "WhatsApp do setor de seleção do Cefor"
-    },
-    {
       "elemento": "sections/key=inscricao/content",
       "texto": "sa.cefor@ifes.edu.br",
       "especie": "substituir",

@@ -21,7 +21,7 @@ from processo_seletivo.seguranca.models import Vinculo
 from processo_seletivo.shared.api.problems import DomainError
 from processo_seletivo.unidades.application import autoridades, registro
 from processo_seletivo.unidades.models import AutoridadeHabilitada, Unidade
-from tests.fixtures.autoridades import CEFOR
+from tests.fixtures.autoridades import CEFOR, declarar_canal
 from tests.fixtures.edital import actor_headers, complete_draft
 from tests.seguranca.apoio import pessoa
 
@@ -84,7 +84,12 @@ def _criar_processo(api_client, codigo, chave):
         {
             "institutionalCode": f"PS-{codigo}-{chave}",
             "title": "Processo",
-            "firstEdital": {"number": chave, "year": 2026, "title": "Edital"},
+            "firstEdital": {
+                "number": chave,
+                "year": 2026,
+                "contactEmail": "selecao@exemplo.test",
+                "title": "Edital",
+            },
         },
         format="json",
         HTTP_AUTHORIZATION=f"Bearer gestor-{codigo}|{codigo}|processo:criar,edital:criar",
@@ -226,7 +231,12 @@ def test_reitoria_e_unidade_como_as_outras_sem_leitura_dos_campi(api_client, man
         {
             "institutionalCode": "PS-CEFOR-110",
             "title": "Processo do Cefor",
-            "firstEdital": {"number": "1", "year": 2026, "title": "Edital"},
+            "firstEdital": {
+                "number": "1",
+                "year": 2026,
+                "contactEmail": "selecao@exemplo.test",
+                "title": "Edital",
+            },
         },
         format="json",
         **manager_headers,
@@ -347,20 +357,36 @@ def test_duas_alteracoes_concorrentes_a_segunda_e_recusada():
     assert Unidade.objects.get(codigo="serra").nome == "Primeira"
 
 
-def test_canal_apagado_volta_ao_institucional():
-    """EC-12."""
+@pytest.mark.parametrize("canal", ["", "   "])
+def test_o_canal_da_unidade_ativa_e_obrigatorio(canal):
+    """FR-14053 da `238`, no lugar do EC-12: não há mais canal da instalação a que recair."""
+    with pytest.raises(DomainError) as recusa:
+        _registrar(atendimento=canal)
+    assert recusa.value.code == "atendimento_obrigatorio"
+    assert not Unidade.objects.filter(codigo="serra").exists()
+
     _registrar()
+    with pytest.raises(DomainError) as recusa:
+        _alterar(atendimento=canal)
+    assert recusa.value.code == "atendimento_obrigatorio"
+    assert Unidade.objects.get(codigo="serra").atendimento == SERRA["atendimento"]
 
-    unidade = _alterar(atendimento="")
 
-    assert unidade.atendimento == ""
+def test_a_unidade_sem_canal_nao_se_reativa():
+    """FR-14053 da `238`: a desativada antes dela informa o canal para voltar."""
+    _registrar()
+    _situacao("desativar")
+    declarar_canal("", "serra")
+    with pytest.raises(DomainError) as recusa:
+        _situacao("reativar")
+    assert recusa.value.code == "atendimento_obrigatorio"
 
 
 def test_editar_o_cefor_nao_toca_o_arquivo():
     """FR-3301: a fonte é o banco; o arquivo continua o de antes."""
     from processo_seletivo.unidades.application.semente import ler
 
-    _alterar("cefor", nome="Cefor com nome novo")
+    _alterar("cefor", nome="Cefor com nome novo", atendimento="atendimento@cefor.example")
 
     assert ler()["cefor"]["nome"] == CEFOR["nome"]
 

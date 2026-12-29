@@ -22,7 +22,12 @@ def _criar_edital(api_client, escopo, codigo, numero, chave):
         {
             "institutionalCode": codigo,
             "title": f"Processo {codigo}",
-            "firstEdital": {"number": numero, "year": 2027, "title": f"Edital {numero}/2027"},
+            "firstEdital": {
+                "number": numero,
+                "year": 2027,
+                "contactEmail": "selecao@exemplo.test",
+                "title": f"Edital {numero}/2027",
+            },
         },
         format="json",
         HTTP_AUTHORIZATION=f"Bearer gestor-x|{escopo}|processo:criar,processo:ativar,edital:criar",

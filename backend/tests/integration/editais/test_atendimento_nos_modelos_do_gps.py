@@ -142,11 +142,23 @@ def test_a_versao_anterior_fica_e_so_muda_o_que_o_registro_diz():
     from processo_seletivo.publicacoes.domain.elevacao import elevar
 
     pacote = catalogo.do_pacote()
+
+    def da_versao(modelo, numero):
+        versao = modelo.versao(numero)
+        assert versao is not None
+        return elevar(pacote.arquivo_conferido(modelo, versao)["conteudo"])
+
     for modelo in pacote.modelos:
-        atual = conteudo(modelo.chave)
-        anterior = modelo.versao(modelo.atual - 1)
-        assert anterior is not None
-        antes = elevar(pacote.arquivo_conferido(modelo, anterior)["conteudo"])
+        numero = modelo.atual
+        if modelo.chave != CHAMADA:
+            # Os cinco que escreviam o contato no texto: só as seções, sem ele (238, FR-14018).
+            com_a_frase, sem_ela = da_versao(modelo, numero - 1), da_versao(modelo, numero)
+            assert {c for c in com_a_frase if com_a_frase[c] != sem_ela[c]} == {"sections"}
+            frase = re.compile(r"exclusivamente.{0,40}selecao[\w.]*@")
+            assert frase.search(json.dumps(com_a_frase["sections"], ensure_ascii=False))
+            assert not frase.search(json.dumps(sem_ela["sections"], ensure_ascii=False))
+            numero -= 1
+        atual, antes = da_versao(modelo, numero), da_versao(modelo, numero - 1)
         if antes.get("drawMethod"):
             # Os três por sorteio: só a regra da extração, sem o dia da semana (227, FR-12917).
             assert {c for c in antes if antes[c] != atual[c]} == {"drawMethod"}

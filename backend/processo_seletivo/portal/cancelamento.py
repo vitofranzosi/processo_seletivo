@@ -14,7 +14,6 @@ comando, sob trava (`inscricoes/application/cancelamento.py`). Esconder o botão
 cortesia; a recusa é do servidor.
 """
 
-from django.conf import settings
 from django.http import HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
@@ -30,6 +29,7 @@ from processo_seletivo.inscricoes.infrastructure import comprovante_pdf
 from processo_seletivo.inscricoes.models import CancelamentoDaInscricao, Inscricao
 from processo_seletivo.portal import identidade as identidade_do_candidato
 from processo_seletivo.portal import views
+from processo_seletivo.publicacoes.application import atendimento as atendimento_do_edital
 from processo_seletivo.shared.api.problems import DomainError
 from processo_seletivo.shared.http import marcar_como_privada, resposta_privada
 from processo_seletivo.unidades.application import identificacao
@@ -229,9 +229,11 @@ def _avisar_por_email(request, registro):
             "quando": comprovante_pdf.instante(cancelamento.cancelada_em),
             "prazo": comprovante_pdf.instante(periodo_fim) if periodo_fim else "",
             "endereco": request.build_absolute_uri(reverse("portal:inscricoes")),
-            "atendimento": getattr(settings, "PORTAL_ATENDIMENTO", ""),
+            # O canal do Edital cancelado (238, FR-14041): quem não cancelou reclama a quem conduz.
+            "atendimento": atendimento_do_edital.do_edital(registro.edital).canal(),
         },
         inscricao_id=registro.id,
+        contato=atendimento_do_edital.contato_vigente(registro.edital_id).email,
     )
 
 

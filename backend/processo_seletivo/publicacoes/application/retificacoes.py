@@ -319,6 +319,23 @@ def _recusar_o_que_o_ato_acrescenta(edital, base, content, *, vigencia=None):
     _recusar_criterio_que_a_composicao_recusaria(base, content)
     _recusar_modalidade_que_a_composicao_recusaria(base, content)
     _recusar_valor_em_campo_sem_leitor(base, content)
+    _recusar_contato_apagado(base, content)
+
+
+def _recusar_contato_apagado(base, content):
+    """O e-mail de contato declarado se troca, e não se apaga (238, FR-14025).
+
+    Sem ele, o item sairia do documento e as respostas iriam a quem ninguém escolheu. O Edital que
+    nunca o declarou não é alcançado: retifica o que quiser e continua sem declarar.
+    """
+    from processo_seletivo.editais.domain import contato
+
+    if contato.do_conteudo(base).declarado and not contato.do_conteudo(content).declarado:
+        raise DomainError(
+            "contact_email_removed",
+            "O e-mail de contato do Edital não pode ser apagado. Informe o novo endereço.",
+            422,
+        )
 
 
 def _lista_de_grupos(conteudo):

@@ -153,7 +153,12 @@ def test_us7_cancelling_a_process_is_blocked_until_every_edital_is_final(
     processo = ProcessoSeletivo.objects.get(pk=edital.processo_id)
     segundo = api_client.post(
         f"/api/v1/admin/processos/{processo.id}/editais",
-        {"number": "02", "year": 2026, "title": "Segundo Edital"},
+        {
+            "number": "02",
+            "year": 2026,
+            "contactEmail": "selecao@exemplo.test",
+            "title": "Segundo Edital",
+        },
         format="json",
         **{**manager_headers, "HTTP_IDEMPOTENCY_KEY": "us7-segundo-000001"},
     )
@@ -251,7 +256,12 @@ def test_us7_edital_cannot_be_created_in_a_finished_processo(
 
         recusa = api_client.post(
             f"/api/v1/admin/processos/{processo.id}/editais",
-            {"number": "99", "year": 2026, "title": "Depois do fim"},
+            {
+                "number": "99",
+                "year": 2026,
+                "contactEmail": "selecao@exemplo.test",
+                "title": "Depois do fim",
+            },
             format="json",
             **actor_headers("gestor-b", ["edital:criar"], key=f"pos-{final}-000001"),
         )

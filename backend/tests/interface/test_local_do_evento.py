@@ -104,7 +104,11 @@ def test_gravar_outro_passo_nao_apaga_o_local_declarado(client, com_etapas):
 
     client.post(
         reverse("interface:compor-etapa", args=[com_etapas.id, "identificacao"]),
-        {"title": "Título alterado depois do local", "description": "Qualquer."},
+        {
+            "title": "Título alterado depois do local",
+            "description": "Qualquer.",
+            "contato_email": "selecao@exemplo.test",
+        },
     )
 
     assert EventoCronograma.objects.filter(location=LOCAL).exists()

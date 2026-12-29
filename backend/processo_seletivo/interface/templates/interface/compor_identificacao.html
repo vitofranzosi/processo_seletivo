@@ -57,8 +57,8 @@ condição não mudam.
       {% include "interface/_pendencias.html" with itens=pendencias_aqui com_link=False %}
     </div>
     {% endif %}
-    <p class="ajuda">Número, ano e Processo Seletivo são definidos na criação e não mudam. Título e
-      descrição podem ser alterados enquanto o Edital estiver em elaboração.</p>
+    <p class="ajuda">Número, ano e Processo Seletivo são definidos na criação e não mudam. Título,
+      descrição e contato podem ser alterados enquanto o Edital estiver em elaboração.</p>
     {% comment %}
     Os dois fatos que a criação fixou, na mesma forma dos campos abaixo — rótulo em cima, valor
     embaixo, na mesma margem. Eram `dl.participantes`, a grade que lista quem participa de uma
@@ -101,6 +101,23 @@ condição não mudam.
       <span class="oculto" id="ajuda-descricao">Resumo do objeto do Edital. A validação avisa
         quando está ausente.</span>
     </p>
+  </section>
+
+  {% comment %}
+  O contato (238): a prévia é o item como o documento o escreve, da mesma função, e por isso só
+  existe depois de haver um e-mail aceito.
+  {% endcomment %}
+  <section aria-labelledby="ident-contato" class="cartao">
+    <h2 id="ident-contato">Contato do Edital</h2>
+    {% include "interface/_contato_do_edital.html" with contato=identificacao.contato bloqueado=somente_leitura %}
+    {% if previa_do_contato %}
+    <div role="note" aria-label="Como sai no Edital">
+      <p><strong>Como sai no Edital, em «Informações gerais»:</strong></p>
+      <p>{{ previa_do_contato }}</p>
+    </div>
+    {% else %}
+    <p class="ajuda">Depois de salvo o e-mail, aparece aqui o texto que sai no Edital.</p>
+    {% endif %}
   </section>
   {% if editavel %}
   {% include "interface/_navegacao_etapa.html" %}

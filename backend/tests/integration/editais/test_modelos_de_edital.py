@@ -448,7 +448,12 @@ def test_aplicar_leva_os_eventos_associados_para_a_etapa_do_destino(
         {
             "institutionalCode": "PS-2027-1880",
             "title": "Processo 1880",
-            "firstEdital": {"number": "1880", "year": 2027, "title": "Edital 1880"},
+            "firstEdital": {
+                "number": "1880",
+                "year": 2027,
+                "contactEmail": "selecao@exemplo.test",
+                "title": "Edital 1880",
+            },
         },
         draft=rascunho,
     )

@@ -16,6 +16,7 @@ correio, Dir a equipe do diretório.
 | `versao` | Versão implantada | Ambiente | I | O | sim | C | 15 min | Infra | FR-12416 |
 | `modo-do-ambiente` | Modo do ambiente | Ambiente | F | O | sim | C | 15 min | Infra | FR-12417 |
 | `data-e-hora` | Data e hora | Ambiente | I | O | sim | D | 15 min | Infra | FR-12420 |
+| `canal-de-atendimento` | Canal de atendimento das unidades | Ambiente | I | O | sim | C | 15 min | App | FR-14054 da `238` |
 | `banco` | Leitura e gravação | Banco de dados | C | O | sim | T | 15 min | Infra | FR-12418 |
 | `estrutura` | Estrutura do banco | Banco de dados | C | O | sim | C | 15 min | App | FR-12418 |
 | `registros-imutaveis` | Proteção dos registros imutáveis | Banco de dados | C | O | sim | T | 15 min | App | FR-12419 |
@@ -68,6 +69,7 @@ Só as que não são óbvias.
 | `versao` | o arquivo existe e traz o commit | — | — | — (ausente é "não verificado") |
 | `modo-do-ambiente` | produção, sem depuração e sem recurso de demonstração | algum recurso de demonstração ligado fora de produção | — | — |
 | `data-e-hora` | desvio de até 2 s | desvio maior | — | — |
+| `canal-de-atendimento` | toda unidade ativa tem canal | alguma unidade ativa sem canal | — | — |
 | `registros-imutaveis` | as duas camadas em todas as tabelas | — | alguma tabela sem uma das camadas | — |
 | `volumes` | abaixo dos quatro limites de atenção | algum limite de atenção | algum limite de falha | — |
 | `documentos-integridade` | toda a amostra conferida, sem divergência | amostra interrompida por um teto, sem divergência | algum ausente ou divergente | — |

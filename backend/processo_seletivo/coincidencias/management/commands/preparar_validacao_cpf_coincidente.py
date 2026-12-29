@@ -221,6 +221,7 @@ class Command(BaseCommand):
                     "firstEdital": {
                         "number": numero_a,
                         "year": ANO,
+                        "contactEmail": "selecao@exemplo.test",
                         "title": "Edital A — sorteio e teto de duas inscrições",
                         "description": "Massa sintética para o aceite manual da feature 182.",
                     },
@@ -264,6 +265,7 @@ class Command(BaseCommand):
                 data={
                     "number": numero_b,
                     "year": ANO,
+                    "contactEmail": "selecao@exemplo.test",
                     "title": "Edital B — avaliação por pontuação",
                     "description": "Massa sintética para o aceite manual da feature 182.",
                 },

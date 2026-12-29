@@ -3,6 +3,7 @@ from rest_framework.views import APIView
 
 from processo_seletivo.editais.api.serializers import EditalDraftSerializer
 from processo_seletivo.editais.application.draft import replace_draft
+from processo_seletivo.editais.domain import contato
 from processo_seletivo.processos.api.serializers import EditalResponseSerializer
 from processo_seletivo.shared.concurrency import etag, parse_if_match
 
@@ -30,6 +31,12 @@ class EditalDraftView(APIView):
                     "callVenueAddress": serializer.validated_data.get("callVenueAddress"),
                 }
                 if "callVenue" in serializer.validated_data
+                else None
+            ),
+            # Pela mesma distinção, o contato (238): quem fala dele, fala dele inteiro.
+            contato=(
+                {chave: serializer.validated_data.get(chave) for chave in contato.CHAVES}
+                if any(chave in serializer.validated_data for chave in contato.CHAVES)
                 else None
             ),
             correlation_id=request.correlation_id,

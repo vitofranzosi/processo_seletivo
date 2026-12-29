@@ -38,6 +38,7 @@ from tests.fixtures.edital import actor_headers, publicando_em_silencio
 from tests.fixtures.legado import (
     antes_da_116,
     antes_da_162,
+    antes_da_238,
     devolver_o_numero_digitado,
     sem_o_numero_digitado,
 )
@@ -168,6 +169,7 @@ def publicar_do_corpus(
             "firstEdital": {
                 "number": original["number"],
                 "year": original["year"],
+                "contactEmail": "selecao@exemplo.test",
                 "title": original["title"],
                 "description": original.get("description") or "",
             },
@@ -236,6 +238,8 @@ def publicar_do_corpus(
     def antes_de_submeter(edital):
         teto_e_requerimento(edital)
         devolver_o_numero_digitado(edital, digitados)
+        # **E antes da `238`**: nenhum Edital do corpus declara contato, e a criação de hoje o pede.
+        Edital.objects.filter(pk=edital.pk).update(contato_email="")
 
     # **E antes da `209`**: o marco do cadastro de reserva do 01/2026 não diz se cabe recurso, e a
     # publicação de hoje o recusa. Ele é republicado calado, como foi — e lido, hoje, como o que
@@ -244,6 +248,7 @@ def publicar_do_corpus(
         pytest.MonkeyPatch.context() as antes_da_069,
         antes_da_116(),
         antes_da_162(),
+        antes_da_238(),
         publicando_em_silencio(),
     ):
         if not catalogo_vigente:

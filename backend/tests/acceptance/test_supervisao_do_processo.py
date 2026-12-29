@@ -48,7 +48,12 @@ def test_quem_preside_ve_situacao_volume_prazo_e_impedimento_numa_tela_so(
         {
             "institutionalCode": "PS-2026-022",
             "title": "Processo Seletivo de Supervisão",
-            "firstEdital": {"number": "11", "year": 2026, "title": "Edital de docentes"},
+            "firstEdital": {
+                "number": "11",
+                "year": 2026,
+                "contactEmail": "selecao@exemplo.test",
+                "title": "Edital de docentes",
+            },
         },
         draft=rascunho_com_periodo(
             11,

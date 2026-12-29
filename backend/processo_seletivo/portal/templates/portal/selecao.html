@@ -88,6 +88,11 @@ que decide se vale continuar lendo, e precisa ser encontrada sem leitura.
   </div>
   {% endif %}
 
+  {% comment %} O contato da versão em vigor (238, FR-14044). O acervo sem contato fica como estava. {% endcomment %}
+  {% if contato.declarado %}
+  <p class="contato-da-selecao"><strong>Dúvidas sobre este Edital:</strong> <a href="mailto:{{ contato.email }}">{{ contato.email }}</a>{% if contato.telefone %} ou {{ contato.rotulo_do_telefone }} {{ contato.telefone }}{% endif %}</p>
+  {% endif %}
+
   {% comment %}
   **O aviso de que houve Retificação, onde a decisão acontece** (024, FR-131a).
 

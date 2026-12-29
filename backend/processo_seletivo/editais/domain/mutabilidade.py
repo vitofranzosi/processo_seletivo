@@ -246,6 +246,11 @@ CONTRATO: dict[tuple[str, str], Mutabilidade] = {
     # Onde a convocação é publicada (217, FR-12023), pela razão da forma de atender, no Perfil.
     (RAIZ, "callVenue"): retificavel(),
     (RAIZ, "callVenueAddress"): retificavel(),
+    # O contato (238, FR-14022). Que o e-mail declarado não se apague quem recusa é
+    # `_recusar_contato_apagado`, em `retificacoes.py`: depende do que a versão de base dizia.
+    (RAIZ, "contactEmail"): retificavel(),
+    (RAIZ, "contactPhone"): retificavel(),
+    (RAIZ, "contactPhoneIsWhatsapp"): retificavel(),
     # ---- priorityGroups (204, FR-10806) -------------------------------------------------------
     # **Todos retificáveis, menos a identidade.** Nome e definição se corrigem a qualquer tempo. A
     # lista — acrescentar, retirar e reordenar — se corrige até a primeira inscrição enviada, e quem

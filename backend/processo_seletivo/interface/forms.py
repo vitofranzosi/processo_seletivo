@@ -785,9 +785,22 @@ def _declaracao_do_marco(janela):
     return ADMITE if janela["admits"] else NAO_ADMITE
 
 
+def contato_do_formulario(dados):
+    """O contato como o domínio o recebe (238). O bloco é o mesmo nas três telas que o pedem."""
+    return {
+        "contactEmail": _texto(dados, "contato_email"),
+        "contactPhone": _texto(dados, "contato_telefone"),
+        "contactPhoneIsWhatsapp": dados.get("contato_whatsapp") == "1",
+    }
+
+
 def ler_identificacao(dados):
-    """Título e descrição; número e ano continuam sendo da criação do Edital."""
-    return {"title": _texto(dados, "title"), "description": _texto(dados, "description")}
+    """Título, descrição e contato; número e ano continuam sendo da criação do Edital."""
+    return {
+        "title": _texto(dados, "title"),
+        "description": _texto(dados, "description"),
+        "contato": contato_do_formulario(dados),
+    }
 
 
 TOKENS_DA_AMPLA = ("AMPLA", "AC")

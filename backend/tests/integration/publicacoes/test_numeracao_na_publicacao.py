@@ -154,8 +154,9 @@ def test_o_edital_publicado_com_conflito_nao_e_reavaliado_nem_recomposto(
 # --- a Retificação (User Story 4, FR-1213, D-002, D-006, SC-470) ------------------------------
 
 
-def _esvaziar_informacoes_gerais(edital):
-    identidade = secoes.identidade(edital.id, "informacoes-gerais")
+def _esvaziar_a_primeira_secao(edital):
+    """A que some e desloca as outras. "Informações gerais" fica, pelo contato (238)."""
+    identidade = secoes.identidade(edital.id, "disposicoes-preliminares")
     return [
         {"operation": "REPLACE", "targetPath": f"/sections/id={identidade}/content", "newValue": ""}
     ]
@@ -167,9 +168,7 @@ def test_a_retificacao_que_desloca_a_numeracao_avisa_e_publica(
     from tests.interface.conftest import identificar
 
     publicado = levar_a_publicacao(api_client, edital, draft=_rascunho(**COERENTE))
-    retificacao = create_retification(
-        api_client, publicado, _esvaziar_informacoes_gerais(publicado)
-    )
+    retificacao = create_retification(api_client, publicado, _esvaziar_a_primeira_secao(publicado))
 
     codigos = {achado.code for achado in advertencias_do_ato(retificacao)}
     assert CONFLITO_DE_NUMERACAO_NA_RETIFICACAO in codigos, "o aviso não é subtraído (D-006)"

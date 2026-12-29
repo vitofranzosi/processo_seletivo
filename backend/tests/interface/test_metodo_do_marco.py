@@ -122,7 +122,11 @@ def test_gravar_outro_passo_nao_apaga_o_metodo_declarado(client, com_etapas):
 
     resposta = client.post(
         reverse("interface:compor-etapa", args=[com_etapas.id, "identificacao"]),
-        {"title": "Título alterado depois do método", "description": "Descrição qualquer."},
+        {
+            "title": "Título alterado depois do método",
+            "description": "Descrição qualquer.",
+            "contato_email": "selecao@exemplo.test",
+        },
     )
 
     assert resposta.status_code in (200, 302), resposta.content

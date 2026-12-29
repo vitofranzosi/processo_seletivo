@@ -43,7 +43,12 @@ def edital(db, raiz_de_arquivos, api_client, manager_headers):
         {
             "institutionalCode": "PS-2026-061",
             "title": "Processo Seletivo Docente",
-            "firstEdital": {"number": "07", "year": 2027, "title": "Edital 07/2027"},
+            "firstEdital": {
+                "number": "07",
+                "year": 2027,
+                "contactEmail": "selecao@exemplo.test",
+                "title": "Edital 07/2027",
+            },
         },
         seed=SEED,
         com_documentos=True,

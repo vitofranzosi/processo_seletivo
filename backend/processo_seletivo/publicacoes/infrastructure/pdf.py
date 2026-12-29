@@ -26,6 +26,7 @@ from django.utils import timezone
 # a lista de marcos do Perfil, e o módulo ficaria sombreado justamente na função que precisa dele.
 from processo_seletivo.editais.domain import alcance as alcance_da_etapa
 from processo_seletivo.editais.domain import cadastro_de_reserva, grupos, residencia
+from processo_seletivo.editais.domain import contato as contato_do_edital
 from processo_seletivo.editais.domain import marcos as regras_do_marco
 from processo_seletivo.editais.domain import quadro as quadro_do_perfil
 from processo_seletivo.editais.domain import secoes as catalogo
@@ -5637,6 +5638,7 @@ def requerimento_de_matricula(snapshot, *, redacao=REDACAO_VIGENTE):
 
 
 SECAO_DA_VALIDADE = "prazo-de-validade"
+SECAO_DAS_INFORMACOES_GERAIS = "informacoes-gerais"
 
 
 def clausula_da_validade(regra):
@@ -5687,6 +5689,10 @@ def _norma_da_secao(secao, snapshot, redacao=REDACAO_VIGENTE):
             (f"{marcador} {texto}" if marcador else texto, 14.0 if marcador else 0.0)
             for marcador, texto in grupos.clausula(snapshot)
         ]
+    if secao.get("key") == SECAO_DAS_INFORMACOES_GERAIS:
+        # O contato (238, FR-14010): depois do texto, que pode trazer o horário de atendimento.
+        frase = contato_do_edital.clausula(contato_do_edital.do_conteudo(snapshot))
+        return [(frase, 0.0)] if frase else []
     return []
 
 

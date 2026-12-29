@@ -590,11 +590,16 @@ que a abertura pública vai precisar.
 - **FR-1441**: Sem canal no Edital, a resposta MUST trazer o canal configurado na implantação,
   rotulado como canal institucional, e não como canal do Edital. Sem nenhum dos dois, MUST dizer que
   não há canal informado.
+
+  **Revisão da `238` (2026-12-28), para a FR-1440 e a FR-1441.** O contato declarado do Edital é o primeiro canal dele, antes do que se encontrar no
+  texto. O canal institucional passa a ser só o da unidade: o da implantação foi retirado.
 - **FR-1442**: Parágrafo de canal que restrinja as dúvidas a ele — "exclusivamente", "somente",
   "unicamente" ou "apenas" — MUST:
   - gerar ponto para revisão, identificado como questão a resolver antes da abertura pública do
     assistente naquele Edital;
   - não alterar nem bloquear a consulta da Fase A.
+
+  **Efeito da `238` (2026-12-28).** O item gerado do contato diz "exclusivamente". O ponto passa a aparecer em todo Edital com contato declarado.
 
 #### Os pontos para revisão
 

@@ -25,7 +25,7 @@ def plural(quantidade, singular, plural_):
 
 def encaminhar(canal_em_palavras: str) -> str:
     if not canal_em_palavras:
-        return "Nem o Edital nem a implantação informam um canal para dúvidas."
+        return "Nem o Edital nem a unidade informam um canal para dúvidas."
     return f"Em caso de dúvida, procure {canal_em_palavras}."
 
 

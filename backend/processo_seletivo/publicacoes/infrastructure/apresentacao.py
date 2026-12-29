@@ -26,6 +26,7 @@ import re
 from dataclasses import dataclass, field
 
 from processo_seletivo.editais.domain import alcance as alcance_da_etapa
+from processo_seletivo.editais.domain import contato as contato_do_edital
 from processo_seletivo.editais.domain import grupos as grupos_de_prioridade
 from processo_seletivo.editais.domain import marcos as regras_do_marco
 from processo_seletivo.editais.domain import residencia, secoes
@@ -52,6 +53,7 @@ TITULO_DOS_REQUISITOS = "Requisitos dos Perfis"
 TITULO_DAS_ATRIBUICOES = "Atribuições"
 TITULO_DOS_GRUPOS = "Grupos de prioridade"
 TITULO_DOS_DADOS_DO_SORTEIO = "Dados para conferir o sorteio"
+TITULO_DO_CONTATO = "Dúvidas e contato"
 
 # Até quantas localidades o resumo enumera pelo nome; acima disso, só a contagem (R-010).
 LOCALIDADES_NOMEADAS = 5
@@ -201,6 +203,8 @@ def _lugar_presente(snapshot, lugar):
         return bool(composicao_pdf.requerimento_de_matricula(snapshot))
     if lugar == secoes.VALIDADE:
         return composicao_pdf.clausula_da_validade(snapshot.get("validity")) is not None
+    if lugar == secoes.CONTATO:
+        return contato_do_edital.do_conteudo(snapshot).declarado
     return False
 
 
@@ -220,6 +224,7 @@ _SUBSECAO_DO_LUGAR = {
     secoes.ATRIBUICOES: TITULO_DAS_ATRIBUICOES,
     secoes.DADOS_DO_SORTEIO: TITULO_DOS_DADOS_DO_SORTEIO,
     secoes.GRUPOS_DE_PRIORIDADE: TITULO_DOS_GRUPOS,
+    secoes.CONTATO: TITULO_DO_CONTATO,
 }
 
 
@@ -456,6 +461,9 @@ def linhas_do_resumo(snapshot, plano_, *, redacao=REDACAO_VIGENTE):
         linhas.append(("Seleção", f"{selecao}{_item_do_resumo(item)}."))
     if item_do_cronograma := plano_.numero_da("Cronograma"):
         linhas.append(("Datas", f"no Cronograma{_item_do_resumo(item_do_cronograma)}."))
+    if duvidas := contato_do_edital.no_resumo(contato_do_edital.do_conteudo(snapshot)):
+        item = plano_.numero_do_lugar(secoes.CONTATO)
+        linhas.append(("Dúvidas", f"{duvidas}{_item_do_resumo(item)}."))
     return linhas
 
 
@@ -1396,6 +1404,18 @@ def _forma_de_convocacao(composicao, snapshot, plano_, tabelas):
     )
 
 
+# --- Informações gerais -------------------------------------------------------------------------
+
+
+def _contato(composicao, snapshot, plano_, tabelas):
+    """O item "Dúvidas e contato", gerado do dado (238, FR-14010)."""
+    _paragrafo(
+        composicao,
+        contato_do_edital.clausula(contato_do_edital.do_conteudo(snapshot)),
+        antes=composicao_pdf.ANTES_DE_PARAGRAFO,
+    )
+
+
 # --- Prazo de validade --------------------------------------------------------------------------
 
 
@@ -1436,4 +1456,5 @@ COMPOSICAO_DO_LUGAR = {
     secoes.FORMA_DE_CONVOCACAO: _forma_de_convocacao,
     secoes.REQUERIMENTO: _requerimento,
     secoes.VALIDADE: _validade,
+    secoes.CONTATO: _contato,
 }

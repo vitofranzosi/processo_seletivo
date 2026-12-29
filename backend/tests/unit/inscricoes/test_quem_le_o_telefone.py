@@ -20,6 +20,7 @@ RAIZ = Path(__file__).resolve().parents[3] / "processo_seletivo"
 CAMPO = "telefone"
 
 #: Quem cita o campo, e para quê. Migrations ficam fora: são história, e não leitura.
+DO_EDITAL = "o telefone do contato do Edital"
 LEITORES = {
     # O dado e a regra: guardar no rascunho, exigir no envio, oferecer o da última inscrição.
     "inscricoes/application/rascunho.py": "grava o rascunho e busca o ponto de partida",
@@ -36,6 +37,19 @@ LEITORES = {
     # Dados de demonstração e de treinamento: gravam, e não leem para decidir nada.
     "processos/management/commands/seed_demo.py": "as inscrições da demonstração",
     "treinamento/construcao.py": "as inscrições dos cenários de treinamento",
+    # O telefone **do contato do Edital** (238), que é público: o mesmo nome, e não o dado da
+    # pessoa. Nenhum destes lê a inscrição.
+    **dict.fromkeys(
+        (
+            "duvidas/domain/canal.py",
+            "editais/domain/contato.py",
+            "interface/retificacao.py",
+            "interface/templates/interface/_contato_em_vigor.html",
+            "interface/views.py",
+            "portal/templates/portal/selecao.html",
+        ),
+        DO_EDITAL,
+    ),
 }
 
 NO_TEMPLATE = re.compile(r"\{[{%][^}]*\.telefone\b(?!_)")
@@ -104,8 +118,9 @@ def test_nenhum_modulo_que_fala_para_fora_esta_entre_os_leitores():
         "inscricoes/application/mensagem.py",
         "inscricoes/templates/",
     )
-    for leitor in LEITORES:
-        assert not leitor.startswith(proibidos), leitor
+    for leitor, para_que in LEITORES.items():
+        if para_que != DO_EDITAL:
+            assert not leitor.startswith(proibidos), leitor
 
 
 def test_a_varredura_enxerga_um_leitor(tmp_path):

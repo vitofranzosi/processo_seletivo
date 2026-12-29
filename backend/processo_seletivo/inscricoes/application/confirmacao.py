@@ -39,6 +39,7 @@ from processo_seletivo.auditoria.application import record_event
 from processo_seletivo.auditoria.models import RegistroAuditoria
 from processo_seletivo.inscricoes.application import mensagem
 from processo_seletivo.inscricoes.models import Inscricao
+from processo_seletivo.publicacoes.application.atendimento import contato_vigente
 from processo_seletivo.shared.concurrency import travar_consultivamente
 
 logger = logging.getLogger("processo_seletivo.inscricoes")
@@ -135,7 +136,10 @@ def _tentar(inscricao, ator, montar_dados, correlation_id):
         if anteriores and espera_para_tentar_de_novo(anteriores[-1]):
             return None
         aceita = mensagem.enviar_comprovante(
-            para=inscricao.email, dados=montar_dados(), inscricao_id=inscricao.pk
+            para=inscricao.email,
+            dados=montar_dados(),
+            inscricao_id=inscricao.pk,
+            contato=contato_vigente(inscricao.edital_id).email,
         )
         tentativa = Tentativa(
             numero=len(anteriores) + 1,

@@ -52,6 +52,8 @@ from processo_seletivo.convocacao.models import (
     Convocacao,
     ItemDaListaDaConvocacao,
 )
+from processo_seletivo.publicacoes.application import atendimento as atendimento_do_edital
+from processo_seletivo.publicacoes.application.atendimento import contato_vigente
 from processo_seletivo.publicacoes.domain.vocabulario_da_regra import (
     FORMA_POR_MENSAGEM_INDIVIDUAL,
     FORMA_POR_PUBLICACAO,
@@ -466,7 +468,9 @@ def _enviar(convocacao, *, destinatario, endereco_do_portal, agora=None, escolha
         escolha = escolha or escolha_de(convocacao, instante=agora)
         # A unidade do Edital assina e diz por onde falar (109, FR-3209, FR-3212). Uma leitura por
         # envio, e o envio é de uma pessoa: a convocação por mensagem individual não sai em lote.
-        unidade = identificacao.da_unidade(convocacao.edital.institution_scope)
+        unidade = atendimento_do_edital.do_edital(convocacao.edital)
+        # O contato em vigor, e não o da versão que a convocação cita (238, FR-14033).
+        contato = contato_vigente(convocacao.edital_id).email
         from processo_seletivo.convocacao.application.documentos import leitura_da_chamada
         from processo_seletivo.convocacao.application.forma_de_atender import da_convocacao
 
@@ -494,6 +498,7 @@ def _enviar(convocacao, *, destinatario, endereco_do_portal, agora=None, escolha
             vaga=curso_do_perfil(conteudo, convocacao.perfil_id),
             nome=primeiro_nome(convocacao.inscricao.nome),
         ),
+        contato=contato,
     )
 
 
@@ -639,7 +644,7 @@ def previa_das_mensagens(
 
     conteudo = versao.content or {}
     requerimento = momento_declarado(conteudo) == requerimento_nomes.NA_CONVOCACAO
-    unidade = identificacao.da_unidade(edital.institution_scope)
+    unidade = atendimento_do_edital.do_edital(edital)
     por_id = {
         str(linha["id"]): linha
         for linha in Inscricao.objects.filter(id__in=list(inscricoes)).values(
@@ -688,7 +693,7 @@ def previa_das_mensagens(
     return list(grupos.values())
 
 
-def enviar_mensagem_de_convocacao(*, para, dados):
+def enviar_mensagem_de_convocacao(*, para, dados, contato=""):
     """A terceira situação em que o sistema envia mensagem (`FR-084` da `010`, revisada).
 
     **HTML e texto puro, dos modelos da mensagem** (121, FR-3882 a FR-3887): o texto contém tudo o
@@ -731,6 +736,7 @@ def enviar_mensagem_de_convocacao(*, para, dados):
         body=corpo,
         from_email=settings.DEFAULT_FROM_EMAIL or None,
         to=[para],
+        reply_to=correio.responder_a(settings.DEFAULT_FROM_EMAIL, contato),
         # A mensagem é automática, como a dos avisos: a resposta de férias não volta (RFC 3834).
         headers=dict(correio.CABECALHOS),
     )

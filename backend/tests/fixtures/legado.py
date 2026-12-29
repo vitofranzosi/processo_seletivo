@@ -366,6 +366,24 @@ def devolver_o_numero_digitado(edital, digitados):
 
 
 @contextmanager
+def antes_da_238():
+    """A publicação do acervo anterior à `238`: o Edital que não declara contato nenhum.
+
+    **Só para reconstituir o acervo**, como `antes_da_116`. A falta do e-mail se perdoa; a forma
+    errada continua recusada. Quem usa apaga o contato do Edital antes de submeter.
+    """
+    from processo_seletivo.editais.domain import validation
+
+    original = validation._contato_do_edital
+
+    def como_antes(snapshot, *, ato):
+        return [a for a in original(snapshot, ato=ato) if a.code != "contact_email_missing"]
+
+    with mock.patch.object(validation, "_contato_do_edital", como_antes):
+        yield
+
+
+@contextmanager
 def antes_da_162():
     """A publicação do acervo anterior à `162`: o número digitado no conteúdo, sem a coerência nova.
 

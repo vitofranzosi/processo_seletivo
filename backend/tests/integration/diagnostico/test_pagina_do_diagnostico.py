@@ -128,7 +128,7 @@ def test_o_comprometido_nomeia_as_falhas_e_depois_as_criticas_sem_evidencia(ator
         ("evidencia-restauracao", pagina.SEM_EVIDENCIA),
     ]
     assert veredito["pesam"][0]["evidencia"] == FALHA_DO_DESPACHO[1]
-    assert veredito["operacionais"] == 24
+    assert veredito["operacionais"] == 25
 
 
 def test_cada_veredito_tem_o_titulo_dele_e_o_que_pesa(ator):
@@ -170,18 +170,18 @@ def test_sem_execucao_o_veredito_e_nao_comprovado_e_as_oito_capacidades_aparecem
 
 
 def test_nenhuma_verificacao_do_catalogo_e_omitida(ator):
-    """FR-12618: as 27, nem a que "não se aplica" fica de fora, e cada uma aparece uma vez só."""
+    """FR-12618: as 28, nem a que "não se aplica" fica de fora, e cada uma aparece uma vez só."""
     gravar_execucao({"rotina-eventos-de-conversao": nomes.NAO_SE_APLICA})
 
     dados = pagina.ler(ator)
 
     codigos = _codigos_da_pagina(dados)
     assert sorted(codigos) == sorted(v.codigo for v in catalogo.VERIFICACOES)
-    assert len(codigos) == len(set(codigos)) == 27
+    assert len(codigos) == len(set(codigos)) == 28
     assert [g["nome"] for g in dados["grupos"]] == [
         g for g in catalogo.GRUPOS if g != catalogo.G_INFRA
     ]
-    assert dados["contagem"] == "27 verificações: 26 operacionais e 1 que não se aplica."
+    assert dados["contagem"] == "28 verificações: 27 operacionais e 1 que não se aplica."
 
 
 def test_antes_da_primeira_completa_o_que_nunca_rodou_e_nao_verificado_e_pesa(ator):
@@ -193,7 +193,7 @@ def test_antes_da_primeira_completa_o_que_nunca_rodou_e_nao_verificado_e_pesa(at
     dados = pagina.ler(ator)
 
     por_codigo = {linha["codigo"]: linha for grupo in dados["grupos"] for linha in grupo["linhas"]}
-    assert len(_codigos_da_pagina(dados)) == 27
+    assert len(_codigos_da_pagina(dados)) == 28
     integridade = por_codigo["documentos-integridade"]
     assert integridade["situacao"] == nomes.NAO_VERIFICADO
     assert integridade["evidencia"] == leitura.NUNCA_EXECUTADA

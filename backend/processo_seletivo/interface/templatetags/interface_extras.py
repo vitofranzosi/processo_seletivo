@@ -18,6 +18,14 @@ register = template.Library()
 
 
 @register.simple_tag
+def ajuda_do_contato():
+    """A ajuda do e-mail de contato (238, FR-14005), a mesma nas três telas que o pedem."""
+    from processo_seletivo.editais.domain.contato import AJUDA_DO_EMAIL
+
+    return AJUDA_DO_EMAIL
+
+
+@register.simple_tag
 def nome_da_pagina(chave):
     """O nome da página que avisa, comunica ou publica, da tabela única (U2, B8).
 

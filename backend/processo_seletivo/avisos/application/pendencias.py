@@ -41,6 +41,7 @@ from processo_seletivo.convocacao.application.avisar import (
     certame_parado,
 )
 from processo_seletivo.convocacao.domain import vocabulario_dos_documentos
+from processo_seletivo.publicacoes.application import atendimento as atendimento_do_edital
 from processo_seletivo.shared.api.problems import DomainError
 
 # --- As exclusões, na ordem em que se aplicam (FR-4606 a FR-4608) ---------------------------------
@@ -425,7 +426,6 @@ def avisar_pendencias(
     from processo_seletivo.processos.models import Edital, ProcessoSeletivo
     from processo_seletivo.shared.application.commands import command_context
     from processo_seletivo.shared.idempotency import finish_batch, reservar
-    from processo_seletivo.unidades.application import identificacao
 
     recusar_se_desabilitado()
     if actor is None:
@@ -484,7 +484,7 @@ def avisar_pendencias(
                 + _por_que_ninguem(selecao),
                 409,
             )
-        unidade = identificacao.da_unidade(edital.institution_scope)
+        unidade = atendimento_do_edital.do_edital(edital)
         respostas = respostas_das(
             [pessoa.convocacao for pessoa in alcancadas],
             raizes={pessoa.convocacao.id: pessoa.raiz for pessoa in alcancadas},

@@ -37,6 +37,7 @@ from processo_seletivo.avisos.domain.mensagem import RODAPE
 from processo_seletivo.avisos.domain.variaveis import SIGNIFICADO, VARIAVEIS
 from processo_seletivo.avisos.models import ModeloDeAviso
 from processo_seletivo.interface import acoes, continuidade, identidade
+from processo_seletivo.publicacoes.application import atendimento as atendimento_do_edital
 from processo_seletivo.shared.api.problems import DomainError
 from processo_seletivo.shared.http import marcar_como_privada
 from processo_seletivo.unidades.application import identificacao
@@ -151,7 +152,7 @@ def _contexto_da_previa(request, ator, universo, *, motivo, acao, extra):
     enderecos = _enderecos(request, universo.edital, universo.publicacoes)
     # Uma leitura da unidade do Edital para a prévia inteira: o texto que se congela e o rodapé
     # que o editor mostra dizem a mesma assinatura e o mesmo canal (109).
-    unidade = identificacao.da_unidade(universo.edital.institution_scope)
+    unidade = atendimento_do_edital.do_edital(universo.edital)
     composta = previa.compor(
         universo,
         assunto=assunto,

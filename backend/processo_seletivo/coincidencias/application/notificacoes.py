@@ -11,6 +11,7 @@ from django.contrib.auth import get_user_model
 from django.core.mail import EmailMultiAlternatives
 
 from processo_seletivo.comissoes.domain.funcoes import quem_conduz
+from processo_seletivo.publicacoes.application.atendimento import contato_vigente
 from processo_seletivo.seguranca.models import Vinculo
 from processo_seletivo.shared import correio
 from processo_seletivo.shared.application.commands import after_commit
@@ -74,6 +75,7 @@ def _entregar(*, para, caso):
         ),
         from_email=settings.DEFAULT_FROM_EMAIL or None,
         to=[para],
+        reply_to=correio.responder_a(settings.DEFAULT_FROM_EMAIL, contato_vigente(edital.pk).email),
         headers=dict(correio.CABECALHOS),
     )
     mensagem.send(fail_silently=False)

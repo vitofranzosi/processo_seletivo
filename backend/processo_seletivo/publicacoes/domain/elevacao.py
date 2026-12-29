@@ -160,6 +160,9 @@ DEGRAUS_DA_RAIZ = {
     # **O degrau 32 é o lugar em que a convocação é publicada** (217, FR-12024). `null` diz "não
     # declarado", e quem convoca continua respondendo onde, como na `215`.
     32: {"callVenue": None, "callVenueAddress": ""},
+    # **O degrau 33 é o contato do Edital** (238, FR-14024). "Não declarado" é verdade sobre todo
+    # Edital anterior: o texto de muitos o diz, e o sistema nunca o leu de lá.
+    33: {"contactEmail": None, "contactPhone": "", "contactPhoneIsWhatsapp": False},
 }
 
 # **O degrau 9 é o quarto nível**, e o primeiro dentro de `documentRequirements`. `attachmentId`

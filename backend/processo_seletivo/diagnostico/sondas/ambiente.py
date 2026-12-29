@@ -90,6 +90,26 @@ def modo_do_ambiente(contexto) -> Leitura:
     )
 
 
+def canal_de_atendimento(contexto) -> Leitura:
+    """Toda unidade ativa diz por onde o candidato a procura (238, FR-14054)."""
+    from processo_seletivo.unidades.models import Unidade
+
+    ativas = list(
+        Unidade.objects.filter(ativa=True).order_by("sigla").values_list("sigla", "atendimento")
+    )
+    sem_canal = [sigla for sigla, canal in ativas if not canal.strip()]
+    if sem_canal:
+        return Leitura(
+            nomes.ATENCAO, f"Unidade ativa sem canal de atendimento: {', '.join(sem_canal)}."
+        )
+    if not ativas:
+        return Leitura(nomes.OPERACIONAL, "Nenhuma unidade ativa.")
+    return Leitura(
+        nomes.OPERACIONAL,
+        "Toda unidade ativa tem canal de atendimento. Não prova que alguém o atenda.",
+    )
+
+
 def data_e_hora(contexto) -> Leitura:
     with connection.cursor() as cursor:
         # `clock_timestamp`, e não `now()`: dentro de uma transação `now()` é o início dela.

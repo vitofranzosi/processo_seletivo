@@ -202,9 +202,9 @@ def test_o_veredito_e_a_primeira_coisa_depois_do_titulo_com_o_que_pesa_nomeado(a
     assert pagina.index("Crítica em falha:") < pagina.index("Crítica sem evidência:")
     assert '<a href="#v-rotina-despacho-dos-avisos">Despacho dos avisos</a>' in html
     assert 'id="v-rotina-despacho-dos-avisos"' in html
-    assert "As 25 verificações operacionais não mudam esse resultado." in pagina
+    assert "As 26 verificações operacionais não mudam esse resultado." in pagina
     # A contagem é uma linha de texto, abaixo — e nunca a conclusão.
-    contagem = "27 verificações: 25 operacionais, 1 em falha e 1 não verificada."
+    contagem = "28 verificações: 26 operacionais, 1 em falha e 1 não verificada."
     assert contagem in pagina
     assert pagina.index("Ambiente comprometido") < pagina.index(contagem)
 

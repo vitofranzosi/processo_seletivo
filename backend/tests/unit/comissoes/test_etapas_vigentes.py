@@ -43,7 +43,12 @@ def test_edital_sem_versao_publicada_recusa(db, api_client, manager_headers):
         {
             "institutionalCode": "PS-2026-009",
             "title": "Em elaboração",
-            "firstEdital": {"number": "09", "year": 2026, "title": "Rascunho"},
+            "firstEdital": {
+                "number": "09",
+                "year": 2026,
+                "contactEmail": "selecao@exemplo.test",
+                "title": "Rascunho",
+            },
         },
         format="json",
         **{**manager_headers, "HTTP_IDEMPOTENCY_KEY": "sem-publicacao-1"},

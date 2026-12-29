@@ -1,0 +1,10 @@
+{% comment %}
+O contato que o candidato usa (238, UX-4103), e como ele muda: por Retificação depois de publicado,
+na etapa Identificação antes.
+{% endcomment %}
+{% if contato.declarado %}
+<p>{{ contato.email }}{% if contato.telefone %}<br>{{ contato.rotulo_do_telefone }}: {{ contato.telefone }}{% endif %}</p>
+{% else %}
+<p>Não foi declarado neste Edital.{% if edital.status == 'PUBLICADO' or edital.status == 'ENCERRADO' %} As mensagens do GPS citam o canal da unidade, e as respostas a elas vão para o endereço que as envia.{% endif %}</p>
+{% endif %}
+<p class="ajuda">{% if edital.status == 'PUBLICADO' or edital.status == 'ENCERRADO' %}Altera-se por Retificação.{% elif edital.status == 'EM_ELABORACAO' %}Informa-se na etapa Identificação.{% elif edital.status != 'CANCELADO' %}Para alterar, o Edital precisa voltar à elaboração.{% endif %}</p>

@@ -52,9 +52,9 @@ valores digitados e a mensagem ao lado do campo.
     {% if erro.campo == 'local' %}<span class="recusa" id="erro-local">{{ erro.detail }}</span>{% endif %}
   </p>
   <p class="campo">
-    <label for="atendimento">Canal de atendimento <span class="opcional">(opcional)</span></label>
-    <input id="atendimento" name="atendimento" type="text" value="{{ valores.atendimento }}" maxlength="{{ atendimento_maximo }}" aria-describedby="ajuda-atendimento{% if erro.campo == 'atendimento' %} erro-atendimento{% endif %}"{% if erro.campo == 'atendimento' %} aria-invalid="true" autofocus{% endif %}>
-    <span class="ajuda" id="ajuda-atendimento">O canal da unidade que as mensagens aos candidatos indicam — um endereço ou telefone institucional, e não o contato pessoal de um servidor. Vazio, vale o canal da instituição.</span>
+    <label for="atendimento">Canal de atendimento{% if not unidade or unidade.ativa %} <span class="obrigatorio" aria-hidden="true">*</span>{% endif %}</label>
+    <input id="atendimento" name="atendimento" type="text" value="{{ valores.atendimento }}"{% if not unidade or unidade.ativa %} required aria-required="true"{% endif %} maxlength="{{ atendimento_maximo }}" aria-describedby="ajuda-atendimento{% if erro.campo == 'atendimento' %} erro-atendimento{% endif %}"{% if erro.campo == 'atendimento' %} aria-invalid="true" autofocus{% endif %}>
+    <span class="ajuda" id="ajuda-atendimento">O canal da unidade que as mensagens aos candidatos indicam — um endereço ou telefone institucional, e não o contato pessoal de um servidor. Vale para os Editais que não declaram contato próprio e para a conta do candidato.</span>
     {% if erro.campo == 'atendimento' %}<span class="recusa" id="erro-atendimento">{{ erro.detail }}</span>{% endif %}
   </p>
   <p class="salvar">

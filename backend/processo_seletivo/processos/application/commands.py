@@ -1,6 +1,7 @@
 from django.db import IntegrityError
 
 from processo_seletivo.auditoria.application import record_event
+from processo_seletivo.editais.domain import contato as regra_do_contato
 from processo_seletivo.processos.domain.finalizacao import ensure_processo_accepts_changes
 from processo_seletivo.processos.models import AtoAdministrativo, Edital, ProcessoSeletivo
 from processo_seletivo.seguranca.application.authorization import require_permission
@@ -10,6 +11,17 @@ from processo_seletivo.shared.concurrency import compare_and_swap
 from processo_seletivo.shared.idempotency import finish as _finish_idempotency
 from processo_seletivo.shared.idempotency import reserve
 from processo_seletivo.unidades.application.selectors import exigir_unidade
+
+
+def _contato(data):
+    """As colunas do contato, ou a recusa: Edital não nasce sem e-mail (238, FR-14001)."""
+    return regra_do_contato.colunas(
+        regra_do_contato.conferir(
+            data.get(regra_do_contato.EMAIL),
+            data.get(regra_do_contato.TELEFONE),
+            data.get(regra_do_contato.WHATSAPP),
+        )
+    )
 
 
 def create_process_with_first_edital(*, actor, data, idempotency_key, correlation_id):
@@ -22,6 +34,8 @@ def create_process_with_first_edital(*, actor, data, idempotency_key, correlatio
         # documento publicado não teria o que dizer no cabeçalho — e a recusa aqui é mais cedo e
         # mais clara do que lá.
         exigir_unidade(actor.institution_scope, ativa=True)
+        # Antes do Processo: a recusa do contato não pode deixar meio caminho gravado.
+        contato = _contato(data["firstEdital"])
         # Dois `create`, dois `except` (FR-022). Envolvê-los num bloco só devolvia sempre a
         # mensagem do Processo, inclusive quando o conflito era do Edital: `Edital` é único por
         # `(escopo, número, ano)` — não por Processo —, então repetir o número de qualquer outro
@@ -52,6 +66,7 @@ def create_process_with_first_edital(*, actor, data, idempotency_key, correlatio
                 year=first["year"],
                 title=first["title"],
                 description=first.get("description", ""),
+                **contato,
                 created_at=now,
                 created_by=actor.subject,
                 last_edited_by=actor.subject,
@@ -99,6 +114,7 @@ def add_edital(*, actor, processo_id, data, idempotency_key, correlation_id):
         # O Edital novo também, e pela mesma razão: o Processo de uma Unidade desativada termina o
         # que tem, mas não ganha Edital (060, FR-1110).
         exigir_unidade(actor.institution_scope, ativa=True)
+        contato = _contato(data)
         try:
             edital = Edital.objects.create(
                 processo=processo,
@@ -107,6 +123,7 @@ def add_edital(*, actor, processo_id, data, idempotency_key, correlation_id):
                 year=data["year"],
                 title=data["title"],
                 description=data.get("description", ""),
+                **contato,
                 created_at=now,
                 created_by=actor.subject,
                 last_edited_by=actor.subject,

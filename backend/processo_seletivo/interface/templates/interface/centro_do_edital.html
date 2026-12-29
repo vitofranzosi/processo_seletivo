@@ -381,6 +381,8 @@ pela mesma razão. Só os Perfis que a pessoa alcança, como lá.
         {% if participantes.signatario %}<div><dt>Assina</dt><dd>{{ participantes.signatario }}</dd></div>
         {% if participantes.unidade %}<div><dt>Unidade</dt><dd>{{ participantes.unidade }}</dd></div>{% endif %}{% endif %}
       </dl>
+      <h3>Contato do Edital</h3>
+      {% include "interface/_contato_em_vigor.html" %}
     </div>
     <div class="cartao">
       <h3>Validação do conteúdo</h3>

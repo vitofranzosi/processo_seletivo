@@ -109,8 +109,7 @@ def test_carga_horaria_literal_aparada_e_vazia_onde_nao_declarada(api_client):
     assert len(rotulos) == 2
 
 
-def test_contato_do_cadastro_da_unidade_sem_recaida(api_client, settings):
-    settings.PORTAL_ATENDIMENTO = "atendimento@instituicao.example"
+def test_contato_do_cadastro_da_unidade_sem_recaida(api_client):
     edital = kit.publicar(api_client, chave="v2-contato")
     _atendimento(edital, "")
     sem = _ler(edital)

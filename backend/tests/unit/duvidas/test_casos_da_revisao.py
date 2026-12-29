@@ -341,7 +341,7 @@ def test_sem_canal_nenhum_nao_encaminha_a_atendimento_que_nao_existe():
     contexto = contexto_do_corpus("01", ANTES_DA_VIGENCIA_FUTURA)
     sem_canal = responder(contexto, "P-08", perfil="TEC-LAB").explicacao.conteudo
     assert "atendimento institucional" not in sem_canal
-    assert "Nem o Edital nem a implantação informam um canal para dúvidas." in sem_canal
+    assert "Nem o Edital nem a unidade informam um canal para dúvidas." in sem_canal
 
     com_canal = responder(
         replace(contexto, canal_institucional="selecao@ifes.edu.br"), "P-08", perfil="TEC-LAB"

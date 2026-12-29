@@ -5,6 +5,7 @@ from django.db import transaction
 from processo_seletivo.auditoria.application import record_event
 from processo_seletivo.avaliacoes.domain.formas import Forma
 from processo_seletivo.editais.domain import alcance, cadastro_de_reserva, nomes_do_sorteio
+from processo_seletivo.editais.domain import contato as regra_do_contato
 from processo_seletivo.editais.domain import secoes as secoes_do_catalogo
 from processo_seletivo.editais.domain.cronograma import ScheduleValidationError, validate_schedule
 from processo_seletivo.editais.domain.documentos import (
@@ -233,6 +234,7 @@ def replace_draft(
     document_requirements=None,
     draw_method=None,
     call_venue=None,
+    contato=None,
     area="",
 ):
     require_permission(actor, "edital:elaborar")
@@ -628,6 +630,15 @@ def replace_draft(
             atualizacao["lugar_da_convocacao"] = lugar
             atualizacao["endereco_da_convocacao"] = (
                 (call_venue.get("callVenueAddress") or "").strip() if lugar == LUGAR_OUTRO else ""
+            )
+        # O contato (238), com a mesma distinção e a conferência de quem cria e de quem compõe.
+        if contato is not None:
+            atualizacao |= regra_do_contato.colunas(
+                regra_do_contato.conferir(
+                    contato.get(regra_do_contato.EMAIL),
+                    contato.get(regra_do_contato.TELEFONE),
+                    contato.get(regra_do_contato.WHATSAPP),
+                )
             )
         compare_and_swap(
             Edital.objects,

@@ -32,6 +32,7 @@ from uuid import UUID
 
 from processo_seletivo.editais.domain import (
     cadastro_de_reserva,
+    contato,
     grupos,
     marcos,
     nomes_do_sorteio,
@@ -63,11 +64,13 @@ from processo_seletivo.editais.domain.perfis import (
 from processo_seletivo.editais.domain.secoes import CATALOGO, GERADA, TEXTUAL, Secao
 from processo_seletivo.editais.domain.teto import teto_declarado
 from processo_seletivo.editais.domain.validade import problemas as problemas_da_validade
+from processo_seletivo.identidade.domain.enderecos import endereco_aceitavel
 from processo_seletivo.inscricoes.domain.periodo import (
     ENCERRADO,
     evento_designado,
     periodo_de_inscricoes,
 )
+from processo_seletivo.inscricoes.domain.pessoais import formatar_telefone, telefone_valido
 from processo_seletivo.publicacoes.domain import grafia
 from processo_seletivo.shared.api.problems import DomainError
 from processo_seletivo.shared.tempo import ZONA
@@ -2724,6 +2727,8 @@ def validate_for_publication(
     findings.extend(_perfil_sem_corte(snapshot, ato=ato))
     findings.extend(_perfil_que_corta_sem_forma_de_convocacao(snapshot, ato=ato))
     findings.extend(_onde_a_convocacao_e_publicada(snapshot, ato=ato))
+    findings.extend(_contato_do_edital(snapshot, ato=ato))
+    findings.extend(_contato_escrito_no_texto(snapshot))
     findings.extend(_como_a_pessoa_convocada_atende(snapshot, ato=ato))
     findings.extend(_etapa_sem_resultado(snapshot, ato=ato))
     findings.extend(_marco_sem_regra_de_corte(snapshot, ato=ato))
@@ -3453,6 +3458,109 @@ def _perfil_que_corta_sem_forma_de_convocacao(snapshot, *, ato):
             )
         )
     return findings
+
+
+def _contato_do_edital(snapshot, *, ato):
+    """O contato que o Edital publica (238, FR-14002 a FR-14004, FR-14023, FR-14024).
+
+    **A falta só impede a publicação**, pela regra da forma de comunicar: o acervo que não o declara
+    continua retificável. A forma errada impede as duas, e a conferência é a da criação — a
+    Retificação pela API não passa por tela nenhuma.
+    """
+    email, telefone = snapshot.get(contato.EMAIL), snapshot.get(contato.TELEFONE)
+    whatsapp = snapshot.get(contato.WHATSAPP)
+    achados = []
+    if not str(email or "").strip():
+        if ato == ATO_DE_PUBLICACAO:
+            achados.append(
+                _impeditivo(
+                    "contact_email_missing",
+                    "Este Edital não informa o e-mail de contato, que atende os candidatos. "
+                    "Informe-o na etapa Identificação; se o Edital já saiu da elaboração, "
+                    "devolva-o para elaboração antes.",
+                    f"/{contato.EMAIL}",
+                )
+            )
+        elif telefone:
+            achados.append(
+                _impeditivo(
+                    "contact_phone_without_email",
+                    "O telefone de contato acompanha um e-mail, e este Edital não informa nenhum. "
+                    "Informe o e-mail de contato.",
+                    f"/{contato.EMAIL}",
+                )
+            )
+    elif not isinstance(email, str) or email != email.strip() or not endereco_aceitavel(email):
+        achados.append(
+            _impeditivo(
+                contato.EMAIL_INVALIDO, contato.FRASE_DO_EMAIL_INVALIDO, f"/{contato.EMAIL}"
+            )
+        )
+    if telefone and (
+        not isinstance(telefone, str)
+        or not telefone_valido(telefone)
+        or formatar_telefone(telefone) != telefone
+    ):
+        achados.append(
+            _impeditivo(
+                contato.TELEFONE_INVALIDO,
+                contato.FRASE_DO_TELEFONE_INVALIDO,
+                f"/{contato.TELEFONE}",
+            )
+        )
+    if whatsapp not in (None, True, False):
+        achados.append(
+            _impeditivo(
+                "contact_whatsapp_invalid",
+                "A indicação de que o telefone de contato é WhatsApp é sim ou não.",
+                f"/{contato.WHATSAPP}",
+            )
+        )
+    elif whatsapp and not telefone:
+        achados.append(
+            _impeditivo(
+                "contact_whatsapp_without_phone",
+                "A indicação de WhatsApp precisa de um telefone de contato. Informe o número, ou "
+                "diga que não é WhatsApp.",
+                f"/{contato.WHATSAPP}",
+            )
+        )
+    return achados
+
+
+def _contato_escrito_no_texto(snapshot):
+    """O canal de dúvidas que alguém também escreveu à mão (238, FR-14017).
+
+    **Aviso, e nunca impeditivo**: o texto pode trazer o canal de outro assunto, e o sistema não
+    sabe distinguir. O que ele sabe é que, na próxima Retificação do contato, a cópia escrita fica
+    para trás — e que duas respostas diferentes à mesma pergunta já estão no papel.
+
+    Quem acha o canal no texto é a leitura do assistente de dúvidas, que tropeçaria nele depois.
+    """
+    declarado = contato.do_conteudo(snapshot)
+    if not declarado.declarado:
+        return []
+    from processo_seletivo.duvidas.domain import canal
+
+    achados = []
+    for escrito in canal.escritos_no_texto(snapshot):
+        titulo = _nome(escrito.secao, "title", "key")
+        diferentes = canal.diferentes_do_declarado(escrito.contatos, declarado)
+        como = (
+            f"com um canal que não é o contato declarado ({contato.no_resumo(declarado)})"
+            if diferentes
+            else "e repete o contato, que já sai no item «Dúvidas e contato»"
+        )
+        achados.append(
+            ValidationFinding(
+                Severity.WARNING,
+                "contact_written_in_text",
+                f"O texto da seção «{titulo}» diz a quem perguntar, {como}. "
+                f"Lá está escrito: «{escrito.paragrafo}» Confira se o trecho deve ficar.",
+                f"/sections/id={escrito.secao.get('id', '')}/content",
+            )
+        )
+    return achados
 
 
 def _onde_a_convocacao_e_publicada(snapshot, *, ato):
@@ -5346,6 +5454,8 @@ def _textos_impressos(snapshot: dict):
     """
     for campo, lugar in (
         ("title", "no título do Edital"),
+        # Um endereço pode trazer letra acentuada, e o documento o imprime (238).
+        ("contactEmail", "no e-mail de contato"),
         # O documento o imprime na frase da convocação (217).
         ("callVenueAddress", "no endereço em que a convocação é publicada"),
         ("number", "no número do Edital"),

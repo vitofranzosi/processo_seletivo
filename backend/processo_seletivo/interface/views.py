@@ -174,6 +174,7 @@ from processo_seletivo.editais.application.requerimento import (
     atualizar_requerimento_de_matricula,
 )
 from processo_seletivo.editais.domain import aplicacao as regra_da_aplicacao
+from processo_seletivo.editais.domain import contato as regra_do_contato
 from processo_seletivo.editais.domain import duplicacao, marcos, nomes_do_sorteio
 from processo_seletivo.editais.domain import grupos as grupos_de_prioridade
 from processo_seletivo.editais.domain import modelos_de_etapa as modelos_de_etapa_domain
@@ -282,6 +283,7 @@ from processo_seletivo.processos.domain.finalizacao import PROCESSO_FINAL, pendi
 from processo_seletivo.processos.models import Edital, ProcessoSeletivo
 from processo_seletivo.publicacoes.application import leitura_do_nao_publicado
 from processo_seletivo.publicacoes.application.aplicacao import criar_retificacao_com_gestos
+from processo_seletivo.publicacoes.application.atendimento import contato_vigente
 from processo_seletivo.publicacoes.application.contexto_do_ato import (
     fechos_previstos,
     unidade_para_o_compositor,
@@ -558,6 +560,7 @@ def criar_processo(request):
         # não pode criar dois Processos quando a segunda tentativa der certo.
         "chave_idempotencia": request.POST.get("chave_idempotencia") or f"ui-{uuid4().hex}",
     }
+    contexto["contato"] = forms.contato_do_formulario(contexto["digitado"])
     if request.method == "GET":
         return render(request, "interface/processo_criar.html", contexto)
 
@@ -624,6 +627,7 @@ def criar_edital(request, processo_id):
         # não pode criar dois Editais quando a segunda tentativa der certo.
         "chave_idempotencia": request.POST.get("chave_idempotencia") or f"ui-{uuid4().hex}",
     }
+    contexto["contato"] = forms.contato_do_formulario(contexto["digitado"])
     if request.method == "GET":
         return render(request, "interface/edital_criar.html", contexto)
 
@@ -748,6 +752,20 @@ def _excedidos(dados, textos):
     ]
 
 
+def _recusas_do_contato(dados):
+    """O que o domínio recusaria no contato, um por campo e de uma vez (238, FR-14002)."""
+    contato = forms.contato_do_formulario(dados)
+    return [
+        {
+            "mensagem": frase,
+            "ancora": CONTROLE_DO_CAMPO_DE_RAIZ[regra_do_contato.CHAVE_DA_RECUSA[codigo]],
+        }
+        for codigo, frase in regra_do_contato.problemas(
+            contato[regra_do_contato.EMAIL], contato[regra_do_contato.TELEFONE]
+        )
+    ]
+
+
 def _ano_do_formulario(dados):
     try:
         ano = int(dados["ano"])
@@ -774,13 +792,14 @@ def _edital_do_formulario(dados):
     cria o primeiro e a que o acrescenta cria o segundo, e duas validações separadas divergiriam na
     primeira migration que mudasse o tamanho de uma coluna.
     """
-    _recusar(_vazios(dados, CAMPOS_DO_EDITAL))
+    _recusar(_vazios(dados, CAMPOS_DO_EDITAL) + _recusas_do_contato(dados))
     _recusar(_excedidos(dados, TEXTOS_DO_EDITAL))
     return {
         "number": dados["numero"].strip(),
         "year": _ano_do_formulario(dados),
         "title": dados["titulo_edital"].strip(),
         "description": (dados.get("descricao") or "").strip(),
+        **forms.contato_do_formulario(dados),
     }
 
 
@@ -796,7 +815,9 @@ def _processo_do_formulario(dados):
     descobriria outros três no reenvio, que é exatamente o que a recusa por campo existe para
     evitar.
     """
-    _recusar(_vazios(dados, {**CAMPOS_DO_PROCESSO, **CAMPOS_DO_EDITAL}))
+    _recusar(
+        _vazios(dados, {**CAMPOS_DO_PROCESSO, **CAMPOS_DO_EDITAL}) + _recusas_do_contato(dados)
+    )
     _recusar(_excedidos(dados, TEXTOS_DA_CRIACAO))
     return {
         "institutionalCode": dados["codigo"].strip(),
@@ -1064,6 +1085,8 @@ DESTINO_DA_PENDENCIA = {
     # Onde a convocação é publicada (217): campo de raiz, composto na etapa Perfis.
     "callVenue": ("perfis", "#lugar-da-convocacao", True),
     "callVenueAddress": ("perfis", "#lugar-da-convocacao", True),
+    # O contato (238): campos de raiz, na etapa Identificação.
+    **{chave: ("identificacao", "#ident-contato", True) for chave in regra_do_contato.CHAVES},
     # A regra de validade (187): campo de raiz composto na seção "Prazo de validade" da etapa
     # Conteúdo, que é onde ela se corrige.
     "validity": ("conteudo", "#validade-do-processo-seletivo", True),
@@ -1533,10 +1556,22 @@ PREFIXO_DA_ETAPA = {
 #: O controle de cada campo de raiz que o assistente recusa junto do campo (FR-033). Só o teto, que
 #: é o que o RC-12 acrescentou; os do Requerimento de Matrícula seguem como a 029 os deixou, com a
 #: recusa no resumo da etapa.
-CONTROLE_DO_CAMPO_DE_RAIZ = {CAMPO_DO_TETO: "teto-inscricoes"}
+CONTROLE_DO_CAMPO_DE_RAIZ = {
+    CAMPO_DO_TETO: "teto-inscricoes",
+    regra_do_contato.EMAIL: "contato_email",
+    regra_do_contato.TELEFONE: "contato_telefone",
+}
 
 #: O bloco dos grupos de prioridade na etapa Classificação (204).
 ID_DOS_GRUPOS = "grupos-de-prioridade"
+
+
+def _contato_para_a_tela(contato):
+    return {
+        regra_do_contato.EMAIL: contato.email,
+        regra_do_contato.TELEFONE: contato.telefone,
+        regra_do_contato.WHATSAPP: contato.whatsapp,
+    }
 
 
 def _recusa(exc, digitados, etapa):
@@ -2171,7 +2206,17 @@ def compor_etapa(request, edital_id, etapa):
             "identificacao": (
                 digitados
                 if etapa == "identificacao" and digitados is not None
-                else {"title": edital.title, "description": edital.description}
+                else {
+                    "title": edital.title,
+                    "description": edital.description,
+                    "contato": _contato_para_a_tela(_contato_do_edital(edital)),
+                }
+            ),
+            # O item como o documento o escreve (238, FR-14013), do que está gravado.
+            "previa_do_contato": (
+                regra_do_contato.clausula(_contato_do_edital(edital))
+                if etapa == "identificacao"
+                else None
             ),
             "perfis": perfis,
             "quantos_perfis": len(perfis or []),
@@ -3130,6 +3175,7 @@ def _gravar_etapa(request, ator, edital, etapa, digitados, *, gesto=None):
             expected_revision=edital.revision,
             title=digitados["title"],
             description=digitados["description"],
+            contato=digitados["contato"],
             correlation_id=request.correlation_id,
         )
     # `replace_draft` substitui o rascunho inteiro: o que não for reenviado é apagado. Por isso as
@@ -4831,6 +4877,13 @@ def pagina_anterior(request, edital_id):
     )
 
 
+def _contato_do_edital(edital):
+    """O contato em vigor; antes da publicação, o do rascunho (238, UX-4103)."""
+    if edital.publicacoes.exists():
+        return contato_vigente(edital.id)
+    return regra_do_contato.do_edital_em_elaboracao(edital)
+
+
 def _desenhar_o_detalhe(request, leitura, *, pagina_anterior=False):
     """Situação do Edital, quem já atuou e o que se pode fazer agora (US3 da 002)."""
     edital, ator = leitura.edital, leitura.ator
@@ -4864,6 +4917,8 @@ def _desenhar_o_detalhe(request, leitura, *, pagina_anterior=False):
                 else ""
             ),
             "participantes": leitura.participantes,
+            # O contato em vigor, ou o do rascunho antes da publicação (238, UX-4103).
+            "contato": _contato_do_edital(edital),
             "documentos": leitura.documentos,
             # As Retificações ainda não publicadas (103, FR-2701). As publicadas estão em
             # `documentos`, e não se repetem aqui (FR-2703): a seção é do trabalho em curso.

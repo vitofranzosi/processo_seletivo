@@ -147,18 +147,6 @@
     },
     {
       "elemento": "sections/key=informacoes-gerais/content",
-      "texto": "selecaoextensao.cefor@ifes.edu.br",
-      "especie": "substituir",
-      "motivo": "e-mail do setor de seleção do Cefor"
-    },
-    {
-      "elemento": "sections/key=informacoes-gerais/content",
-      "texto": "(27) 3198-0925",
-      "especie": "substituir",
-      "motivo": "WhatsApp do setor de seleção do Cefor"
-    },
-    {
-      "elemento": "sections/key=informacoes-gerais/content",
       "texto": "Política de Ações Afirmativas da Pós-Graduação",
       "especie": "instituicao",
       "motivo": "política do Ifes, que fixa 25% PPI e 5% PcD na pós-graduação de toda Unidade"

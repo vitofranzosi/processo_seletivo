@@ -93,7 +93,12 @@ def test_edital_sem_versao_publicada_e_recusado(
     """FR-032 e EC-014: a fonte é a Versão Consolidada vigente, e ela não existe ainda."""
     api_client.post(
         f"/api/v1/admin/processos/{processo_a.id}/editais",
-        {"number": "77", "year": 2026, "title": "Ainda em elaboração"},
+        {
+            "number": "77",
+            "year": 2026,
+            "contactEmail": "selecao@exemplo.test",
+            "title": "Ainda em elaboração",
+        },
         format="json",
         **{**manager_headers, "HTTP_IDEMPOTENCY_KEY": "edital-em-elaboracao"},
     )

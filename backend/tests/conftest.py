@@ -78,6 +78,14 @@ def sem_trava_em_append_only(request):
 
 
 @pytest.fixture
+def sem_contato_declarado(monkeypatch):
+    """Todo conteúdo publicado se lê como o do acervo: sem contato do Edital (238, FR-14005)."""
+    from processo_seletivo.editais.domain import contato
+
+    monkeypatch.setattr(contato, "do_conteudo", lambda conteudo: contato.Contato())
+
+
+@pytest.fixture
 def de_antes_da_217():
     """O caso submete ou publica um Edital que não responde como a pessoa convocada atende (217).
 
@@ -128,7 +136,12 @@ def process_payload():
     return {
         "institutionalCode": "PS-2026-001",
         "title": "Processo Seletivo 2026",
-        "firstEdital": {"number": "01", "year": 2026, "title": "Primeiro Edital"},
+        "firstEdital": {
+            "number": "01",
+            "year": 2026,
+            "contactEmail": "selecao@exemplo.test",
+            "title": "Primeiro Edital",
+        },
     }
 
 
@@ -295,7 +308,12 @@ def edital_com_documentos(db, raiz_de_arquivos, api_client, manager_headers):
         {
             "institutionalCode": "PS-2026-012",
             "title": "Processo com Documentos Exigidos",
-            "firstEdital": {"number": "12", "year": 2026, "title": "Edital com Documentos"},
+            "firstEdital": {
+                "number": "12",
+                "year": 2026,
+                "contactEmail": "selecao@exemplo.test",
+                "title": "Edital com Documentos",
+            },
         },
         com_documentos=True,
     )
@@ -322,7 +340,12 @@ def edital_b(db, api_client, manager_headers):
         {
             "institutionalCode": "PS-2026-002",
             "title": "Outro Processo",
-            "firstEdital": {"number": "02", "year": 2026, "title": "Segundo Edital"},
+            "firstEdital": {
+                "number": "02",
+                "year": 2026,
+                "contactEmail": "selecao@exemplo.test",
+                "title": "Segundo Edital",
+            },
         },
         seed=1,
     )

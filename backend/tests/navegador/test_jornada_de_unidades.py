@@ -89,6 +89,7 @@ def test_de_unidade_inexistente_a_processo_criado(jornada):
     carla.get_by_label("Número").fill("1")
     carla.get_by_label("Ano").fill("2026")
     carla.locator("#titulo_edital").fill("Edital de seleção do Campus Serra")
+    carla.locator("#contato_email").fill("selecao@exemplo.test")
     carla.get_by_role("button", name="Criar Processo e Edital").click()
     expect(carla.get_by_text("PS-SERRA-2026-01").first).to_be_visible()
     jornada.capturar(carla, "processo-criado")

@@ -122,6 +122,20 @@ VERIFICACOES = (
         "Prazos de inscrição, de recurso e de convocação abrem e fecham na hora errada.",
         "No servidor, confira a sincronia do relógio (`timedatectl`).",
     ),
+    Verificacao(
+        "canal-de-atendimento",
+        "Canal de atendimento das unidades",
+        G_AMBIENTE,
+        IMPORTANTE,
+        OBRIGATORIA,
+        True,
+        nomes.CONFIGURADO,
+        QUINZE,
+        APP,
+        _SONDAS + "ambiente.canal_de_atendimento",
+        "O candidato que o sistema não consegue ajudar sozinho não fica sabendo a quem procurar.",
+        "Em Administração, abra Unidades e informe o canal de atendimento de cada uma.",
+    ),
     # --- Banco de dados ------------------------------------------------------------------------
     Verificacao(
         "banco",

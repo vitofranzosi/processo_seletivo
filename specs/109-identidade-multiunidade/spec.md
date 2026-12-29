@@ -234,6 +234,13 @@ unidade nelas é a P-7.
 - **FR-3215**: Produção MUST continuar exigindo o `PORTAL_ATENDIMENTO`. Nenhuma configuração de
   envio — servidor, porta, remetente, credencial — MUST ser aceita por unidade.
 
+> **Revisão da [`238`](../238-email-de-contato-do-edital/spec.md) (2026-12-28), por decisão do usuário.** O `PORTAL_ATENDIMENTO` foi retirado.
+>
+> - **FR-3211:** o canal é obrigatório na unidade ativa, ao cadastrar, alterar e reativar. A semente ainda pode omiti-lo.
+> - **FR-3212 e FR-3213:** o contato do Edital vem antes do canal da unidade, e não há recaída na instalação.
+> - **FR-3214:** a conta do candidato usa o contato do Edital em que a pessoa se inscreveu ou de onde ela veio; na falta, o canal da unidade.
+> - **FR-3215:** produção não exige mais a variável. Continua proibida a configuração de envio por unidade.
+
 #### O que não muda
 
 - **FR-3216**: O texto que um aviso guarda ao ser confirmado — assinatura e canal incluídos — MUST

@@ -446,6 +446,10 @@ class EditalDraftSerializer(serializers.Serializer):
     callVenueAddress = serializers.CharField(
         required=False, allow_null=True, allow_blank=True, max_length=500
     )
+    # O contato do Edital (238). Quem o envia, envia o e-mail: conferido no domínio.
+    contactEmail = serializers.CharField(required=False, allow_blank=True, max_length=254)
+    contactPhone = serializers.CharField(required=False, allow_blank=True, max_length=20)
+    contactPhoneIsWhatsapp = serializers.BooleanField(required=False)
     stages = StageSerializer(many=True, required=False)
     sections = SectionSerializer(many=True, required=False)
     documentRequirements = DocumentRequirementSerializer(many=True, required=False)

@@ -17,6 +17,7 @@ from processo_seletivo.inscricoes.application.mensagem import (
     enviar_aviso_de_renuncia_sem_efeito,
     enviar_recibo_da_renuncia,
 )
+from processo_seletivo.publicacoes.application import atendimento as atendimento_do_edital
 from processo_seletivo.publicacoes.infrastructure import humano
 from processo_seletivo.unidades.application import identificacao
 
@@ -41,7 +42,7 @@ def _dados(renuncia, *, quando, rota, endereco_do_portal):
     conteudo = renuncia.versao_vigente.content
     edital = renuncia.inscricao.edital
     numero = f"{conteudo.get('number', '')}/{conteudo.get('year', '')}"
-    unidade = identificacao.da_unidade(edital.institution_scope)
+    unidade = atendimento_do_edital.do_edital(edital)
     return {
         "assinatura": identificacao.do_ato(
             renuncia.versao_vigente.source_publication.unidade_sigla, edital.institution_scope
@@ -59,6 +60,10 @@ def _dados(renuncia, *, quando, rota, endereco_do_portal):
     }
 
 
+def _contato(renuncia):
+    return atendimento_do_edital.contato_vigente(renuncia.inscricao.edital_id).email
+
+
 def enviar_recibo(renuncia, *, endereco_do_portal):
     """Quantas caixas da conta receberam o recibo (FR-11242)."""
     return enviar_recibo_da_renuncia(
@@ -70,6 +75,7 @@ def enviar_recibo(renuncia, *, endereco_do_portal):
             endereco_do_portal=endereco_do_portal,
         ),
         renuncia_id=renuncia.pk,
+        contato=_contato(renuncia),
     )
 
 
@@ -84,6 +90,7 @@ def avisar_sem_efeito(decisao, *, endereco_do_portal):
             endereco_do_portal=endereco_do_portal,
         ),
         renuncia_id=decisao.renuncia_id,
+        contato=_contato(decisao.renuncia),
     )
 
 

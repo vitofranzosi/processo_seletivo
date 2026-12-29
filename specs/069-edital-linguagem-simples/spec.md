@@ -453,6 +453,8 @@ e precisa conferir na segunda emissão (FR-063a).
 
   Cada linha MUST remeter ao item, e o resumo MUST declarar que repete o Edital e não substitui as
   seções.
+
+  **Acréscimo da `238` (2026-12-28).** Com contato declarado, o resumo ganha a linha "Dúvidas", que remete ao item do contato.
 - **FR-1371**: O resumo MUST usar palavras do candidato:
   - "N vagas em K localidades: …", com os nomes quando forem poucos;
   - "Cadastro de reserva" por extenso;
