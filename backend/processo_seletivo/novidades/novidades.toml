@@ -34,6 +34,22 @@ prs = [770]
 specs = ["238"]
 
 [[nota]]
+id = "ler-o-aviso-enviado"
+data = 2026-12-29
+categoria = "melhoria"
+relevancia = "incremental"
+titulo = "Leia o mesmo aviso que a pessoa recebeu por e-mail"
+resumo = """
+Quando alguém escreve "recebi um e-mail e não entendi", você abre a mensagem no Apoio ao atendimento e lê o texto do
+aviso. Se ele ainda não saiu porque o correio não respondeu, a tela diz isso também.
+"""
+destino = "interface:apoio"
+documentacao = "rastro-de-todo-email"
+para_capacidade = "apoio:consultar"
+prs = [772]
+specs = ["239"]
+
+[[nota]]
 id = "apoio-ao-atendimento"
 data = 2026-12-29
 categoria = "novidade"

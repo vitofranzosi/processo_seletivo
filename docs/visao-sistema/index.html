@@ -3353,7 +3353,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
           <tr><td>A pessoa</td><td><span class="rotulo-ui">Em resumo</span>; se <span class="rotulo-ui">Consegue entrar no portal?</span>, com cada e-mail da conta; o que ela pode fazer agora em cada inscrição, e por que não pode; as mensagens que o GPS enviou; e a <span class="rotulo-ui">Linha do tempo</span>, com as tentativas recusadas</td></tr>
           <tr><td>Um e-mail que pediu código e nunca entrou</td><td>O que pode ter acontecido, pela causa registrada: recusa do servidor, caixa que pode estar cheia, falha do nosso envio, limite de pedidos ou código errado</td></tr>
           <tr><td>Um código de referência</td><td>O que falhou, quando e em que página. É o código que a página de erro mostra a quem estava usando o portal ou a gestão</td></tr>
-          <tr><td>Alguém da equipe</td><td>O que depende da pessoa agora, o que ela pode fazer, o que ainda não pode, e por quê</td></tr>
+          <tr><td>Alguém da equipe</td><td>O que depende da pessoa agora, o que ela pode fazer, o que ainda não pode, e por quê; e as mensagens que o GPS enviou a ela (239)</td></tr>
         </tbody>
       </table>
     </div>
@@ -3362,6 +3362,8 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       <li><strong>O aviso de prazo vem primeiro.</strong> Se os e-mails da pessoa voltam e há prazo correndo, a página abre com isso e com o telefone informado na inscrição.</li>
       <li><strong>Duas contas com o mesmo CPF</strong> aparecem uma na página da outra: quem entra com outro e-mail abre outra conta e não vê as inscrições da primeira.</li>
       <li><strong>Da equipe, o Gestor pode reenviar a confirmação da inscrição</strong> que não saiu. É o único gesto da página da pessoa.</li>
+      <li><strong>O texto do aviso se lê ali</strong> (239): na mensagem que saiu pela fila, <span class="rotulo-ui">Ver o texto</span> abre o assunto e o texto que a pessoa recebeu. No aviso de entrevista, o endereço da sala virtual é omitido.
+        As outras mensagens não têm o texto guardado, e a tela diz em uma frase o que levam. O código de acesso nunca aparece.</li>
       <li><em>“Aceita pelo servidor de correio”</em> não quer dizer entregue. Só o código digitado prova que a mensagem chegou.</li>
     </ul>
 
@@ -3370,6 +3372,15 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       Antes, a tentativa recusada não deixava registro: a tela dizia o motivo, e ninguém mais sabia. Agora ficam a tentativa que uma regra recusou ou que falhou, o pedido de código e cada mensagem enviada, com o que o servidor respondeu.
       O registro <strong>não leva</strong> o que a pessoa digitou, o nome do arquivo nem o código de acesso. Dura um ano, ou 30 dias quando o e-mail não é de conta nenhuma, e nenhuma regra do certame o lê.
       <span class="selo selo-parc">Parcial</span>: os prazos são provisórios, até a validação institucional.
+    </p>
+
+    <h3 id="rastro-de-todo-email">Todo e-mail deixa registro (239)</h3>
+    <p>
+      Vale para candidato, equipe e convidado, e para o que deu certo e o que não deu: recusa, reenvio, envio interrompido no meio e servidor de correio que nem respondeu. O que se registra é o tipo, o endereço, o instante e o resultado, com ou sem o texto.
+      Quando falta conexão, o aviso continua na fila e sai depois; a página dele e a da pessoa dizem quando faltou, e a <a href="#trilha-da-unidade">trilha da unidade</a> guarda uma linha por queda.
+    </p>
+    <p class="miudo">
+      A lista completa, tipo a tipo, com o que cada um guarda e o que continua de fora, está em <code>specs/239-rastro-de-todo-email/contracts/matriz.md</code>. Se o próprio registro falhar, a mensagem sai do mesmo jeito e fica a linha de erro no log. A suíte recusa e-mail novo que não deixe registro.
     </p>
 
     <h3 id="apoio-quem-ve">Quem vê</h3>
@@ -3407,7 +3418,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       <dt>A consulta</dt><dd><code>apoio/views.py</code> · <code>apoio/application/procura.py</code> · <code>apoio/application/pessoa.py</code> · <code>apoio/application/possibilidades.py</code></dd>
       <dt>A recuperação</dt><dd><code>identidade/application/recuperacao.py</code> · <code>apoio/recuperacao.py</code></dd>
       <dt>Isolamento</dt><dd>Nada do certame lê o registro: <code>backend/tests/test_apoio_nao_decide.py</code></dd>
-      <dt>Especificação</dt><dd><code>specs/235-registro-do-que-se-perde/</code> · <code>236-apoio-ao-atendimento/</code> · <code>237-recuperacao-de-acesso/</code></dd>
+      <dt>Especificação</dt><dd><code>specs/235-registro-do-que-se-perde/</code> · <code>236-apoio-ao-atendimento/</code> · <code>237-recuperacao-de-acesso/</code> · <code>239-rastro-de-todo-email/</code></dd>
     </dl></div></details>
   </section>
 
@@ -19306,6 +19317,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
         <thead><tr><th>Data</th><th>Base</th><th>O que mudou</th></tr></thead>
         <tbody>
           <tr><td>29/12/2026</td><td>O contato do Edital (238, #770)</td><td><a href="#contato-do-edital">O contato do Edital, e quem recebe as respostas aos e-mails</a>, seção nova. Também a etapa Identificação, a Retificação, a página pública, os e-mails, os modelos do GPS, o cadastro de unidades (canal obrigatório, sem o <code>PORTAL_ATENDIMENTO</code>), o diagnóstico e o glossário. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
+          <tr><td>29/12/2026</td><td>O rastro de todo e-mail (239, #772)</td><td><a href="#rastro-de-todo-email">Todo e-mail deixa registro</a>, no Apoio ao atendimento: o texto dos avisos, a falta de conexão e as mensagens da equipe. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
           <tr><td>29/12/2026</td><td>O Apoio ao atendimento e a recuperação de acesso (235 a 237, #768 e #769)</td><td><a href="#apoio-ao-atendimento">O que aconteceu com quem escreveu</a>, seção nova, com <a href="#recuperacao-de-acesso">a recuperação de acesso</a>. Também o papel novo, o menu, os e-mails, os dados pessoais e a trilha da unidade. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
           <tr><td>28/12/2026</td><td>A reavaliação que sai pior (018, #756)</td><td><a href="#reavaliacao-que-sai-pior">Ela termina, com o resultado mantido</a>; saiu da lista de lacunas. As Novidades ganharam as notas do #752 e do #756. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
           <tr><td>28/12/2026</td><td>A central de captação (232 a 234, #763 a #765)</td><td><a href="#central-de-captacao">As inscrições chegando, ao vivo</a>, seção nova: as três telas, quem vê, <a href="#convite-para-acompanhar">o convite por e-mail</a>, <a href="#link-da-tv">o link da TV</a> e o que falta antes de ligar. Também o papel Captação, o menu, os e-mails, os dados pessoais e a trilha da unidade. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>

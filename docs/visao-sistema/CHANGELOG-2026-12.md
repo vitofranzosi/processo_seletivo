@@ -1243,6 +1243,15 @@ Descrita sobre a `main` em `f10d48f3`, que traz os PRs #768 e #769, e com o text
 - **Pendente:** a validação institucional das provas, dos representantes, da guarda do requerimento, da regra do prazo e dos prazos do registro; e a medida, com duas pessoas da equipe, do tempo de pedir e aprovar. Os números da Maturidade não foram recontados.
 - Rótulos e frases foram conferidos no código. As telas não foram abertas nesta atualização.
 
+# Atualização de 29/12/2026 da Visão do Sistema: o rastro de todo e-mail (239)
+
+Descrita sobre o PR #772. A única migration dá nome a três tipos de mensagem.
+
+- **Trecho novo, `#rastro-de-todo-email`**, na seção do Apoio ao atendimento: o que se registra, a falta de conexão e onde está a matriz completa.
+- **Também mudaram**, na mesma seção, o que se lê ao abrir uma mensagem e a página de alguém da equipe.
+- **Uma nota das Novidades**, só para quem tem o Apoio.
+- Rótulos conferidos no código e nas telas, com dados fictícios.
+
 # Atualização de 29/12/2026 da Visão do Sistema: o contato do Edital (238)
 
 Descrita na própria branch do PR #770, a pedido do usuário, e não depois do merge. O PR traz duas migrations (`processos/0009` e `processos/0010`, a do horário de atendimento) e retira a configuração `PORTAL_ATENDIMENTO`.
