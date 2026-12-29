@@ -1,0 +1,3 @@
+# Estado da 144
+
+**Especificada em 10/11 (#454); incremento A implementado e mergeado (#456); B e C implementados na `225`, em 26/12.** Três melhorias na etapa Cronograma do assistente de elaboração: (A) o olho em cada Evento oculta a linha dele da tabela do Cronograma do PDF do Edital — ocultar não é desativar: o Evento continua gravado, publicado no conteúdo do ato, vinculável a Etapa e validado como hoje —; (B) a ação explícita «Ordenar por data de início», estável, que reorganiza a sequência do formulário sem gravar sozinha; (C) uma prévia compacta no topo, que reflete o formulário inclusive no que ainda não foi salvo. Sem estado novo, sem canal genérico, sem arrastar e soltar. Faixa de FR-5100 a 5149, SC-1580 a 1599 e UX-390 a 399.

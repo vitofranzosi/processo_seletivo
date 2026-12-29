@@ -1,0 +1,3 @@
+# Estado da 085
+
+As telas de inscrições e de recursos, sétimo incremento da etapa 4 do [estudo de 16/10](../../doc/estudo-acesso-a-gestao-2026-10-16.md): nas Inscrições, na Inscrição recebida, nos Recursos e no Recurso, a trilha vai para o cabeçalho de contexto — a do Edital com a tela no fim, agora passando pelo Processo, sem consulta a mais e sem dado pessoal além do protocolo; sem inscrição recebida, a lista mostra o estado vazio, e os rascunhos são região nomeada. A tela de recusa, que responde por toda a gestão, fica com o cabeçalho da `076`. Nenhuma ação muda de peso, e o [inventário](../../doc/inventario-visual-da-gestao-2026-10-16.md) refeito tem zero estouros, com só as cinco variantes do escopo mudando de medida

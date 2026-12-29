@@ -1,0 +1,3 @@
+# Estado da 145
+
+**Especificada e implementada, mergeada em 10/11 (#459).** Na página pública do Edital, o sorteio de cada vaga passa ao cartão dela — estado, quem participa e com que número, agrupado por marco e lista, com duas ou mais listas sob um controle de abrir —, e o bloco «Sorteio público» fica com o que é do Edital inteiro: o andamento em uma frase e a garantia de que a lista fecha antes dos números, antes das vagas em tela estreita. Só apresentação: os mesmos endereços, as mesmas duas consultas, nenhuma rota, modelo ou migration. Revê a decisão de apresentação da `021` e a ordem das áreas da `055`, sem tocar os requisitos delas. Faixa: FR-5150, SC-1600, UX-400.

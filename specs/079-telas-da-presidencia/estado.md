@@ -1,0 +1,3 @@
+# Estado da 079
+
+As telas da presidência da comissão, terceiro incremento da etapa 4 do [estudo de 16/10](../../doc/estudo-acesso-a-gestao-2026-10-16.md): na Comissão, na conferência da inclusão, na Alocação por Etapa e na Distribuição, a trilha vai para o cabeçalho de contexto; na Distribuição, os lugares da Etapa — Impedimentos, Registrar ocorrência, Resultados, Trilha — sobem para logo abaixo do título, e nenhuma ação sai do lugar; a Comissão ganha título para os membros e, vazia, o estado vazio que leva à inclusão; o botão da Alocação passa a dizer "Salvar alocação". A barra da Alocação continua recolhida, e o [inventário](../../doc/inventario-visual-da-gestao-2026-10-16.md) refeito tem zero estouros, com só as telas da presidência mudando de medida

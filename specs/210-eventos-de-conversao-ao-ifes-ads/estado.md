@@ -1,0 +1,3 @@
+# Estado da 210
+
+**Especificada, planejada, com tarefas, implementada e mergeada em 23/12 (#709); desligada em todo ambiente até o encarregado de dados e a menção na política de privacidade do Ifes.** O GPS envia ao ifes-ads, pelo contrato v1 assinado com HMAC, os atos que fecham o funil das campanhas: edital publicado, retificado, encerrado ou cancelado; inscrição enviada (com CPF e e-mails, o único evento com dado pessoal) ou cancelada; convocação; desfecho. Nenhum ato espera o ifes-ads: um timer a cada minuto descobre os atos gravados, tenta com escada de intervalos e prazo de 7 dias, e alerta só quando alguém precisa agir. App novo e de ponta, `integracao_ifes_ads`, e 97 tabelas append-only. Pendente: a homologação de ponta a ponta com a H17 do ifes-ads (SC-5204)

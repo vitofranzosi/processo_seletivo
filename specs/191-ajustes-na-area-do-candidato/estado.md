@@ -1,0 +1,3 @@
+# Estado da 191
+
+**Especificada, planejada e implementada em 16/12; mergeada no mesmo dia (#610).** Dois ajustes na Área do Candidato. A pendência de identificação do CPF coincidente passa a dizer o motivo (o CPF aparece em mais de uma inscrição do Edital, feitas com e-mails diferentes, sem nada da outra além da existência), abre com um bloco de ação em destaque, recebe a pessoa na primeira abertura de "Minhas inscrições" de cada acesso e oferece, na janela da `190`, o cancelamento da inscrição indesejada. O campo de data de nascimento de "Seus dados" ganha máscara e um calendário que começa pela escolha do ano; sem script, continua o texto de hoje. Faixa: FR-9300 a 9348, SC-3170 a 3176, UX-1160 a 1163.

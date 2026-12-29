@@ -1,0 +1,3 @@
+# Estado da 108
+
+**Implementada; três decisões de governança esperam o usuário (quem audita o nível institucional, as sessões na trilha, o Gestor lendo a trilha).** A trilha da unidade: os atos administrativos que só se liam pelo `psql` — o registro e a alteração da unidade, as autoridades, os modelos de aviso, os avisos confirmados e interrompidos e os acessos concedidos e revogados — ganham uma página só de leitura, paginada e filtrável por assunto, para quem tem `auditoria:consultar` na unidade ativa. Quem praticou aparece pelo nome, e a sincronização como "Implantação"; nada de candidato, nem o texto do aviso ou do modelo. O Auditor do seletor a alcança pela barra. Nada se grava e nenhuma migration entra.

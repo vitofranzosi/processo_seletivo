@@ -130,11 +130,14 @@ falha junto de outros, `make test-pg PYTEST_WORKERS=0` volta ao serial. As medi�
 [doc/estudo-paralelizacao-da-suite.md](doc/estudo-paralelizacao-da-suite.md). No CI, o primeiro run
 paralelo levou 836s de pytest e 14m35s de job, contra 1729s a 2856s em série — o runner varia muito.
 
-**No CI, a suíte roda em três fatias, cada uma num runner com o seu PostgreSQL** (desde 11/11). Com a
-suíte em 18 mil casos, o pytest de um runner só chegou a 1610s–2287s, e mais workers no mesmo runner
-não rendem. `tests/fatias.py` reparte pelo hash do nodeid (`-p tests.fatias --fatia=K/N`, chamado
-por `python -m pytest`); o lint virou job próprio, e o job `test` é só o veredito das fatias. Uma
-falha que aparece numa fatia e não na suíte local inteira é acoplamento entre casos: rode a fatia.
+**No CI, a suíte roda em oito fatias, cada uma num runner com o seu PostgreSQL** (três até 29/12).
+`tests/fatias.py` reparte pelo hash do nodeid (`-p tests.fatias --fatia=K/N`, chamado por
+`python -m pytest`); o lint é job próprio, e o job `test` é só o veredito das fatias. Uma falha que
+aparece numa fatia e não na suíte local inteira é acoplamento entre casos: rode a fatia. **Depois do
+merge, a `main` só roda a suíte se a árvore dela for diferente da que o PR testou**: atualizada a
+branch e verde o PR, o run da `main` fecha em cerca de um minuto, com as fatias puladas, e está
+certo — o resumo do job `arvore` aponta a run que verificou. As medições estão em
+[doc/estudo-tempo-do-ci-2026-12-29.md](doc/estudo-tempo-do-ci-2026-12-29.md).
 
 **Várias sessões rodando a suíte ao mesmo tempo multiplicam o tempo de todas.** Em 11/11, com outras
 três suítes no mesmo cluster, a de uma worktree levou 55 minutos, e quatro casos de menos de um
@@ -535,6 +538,10 @@ verde local e quebra no CI — já aconteceu com quatro checkpoints seguidos.
   brasileiro e o vocabulário do código é o do domínio.
 - **Comentário explica por quê, não o quê.** Os comentários deste repositório registram a decisão e
   o custo dela — o defeito que motivou a linha, a alternativa descartada. Siga o tom.
+- **O estado de um incremento se escreve em `specs/<pasta>/estado.md`**, e não no README: a tabela
+  que havia lá colidia em quase todo PR. Pela mesma razão, a revisão da Visão do Sistema ganha um
+  arquivo só dela, `docs/visao-sistema/CHANGELOG-AAAA-MM-DD-<assunto>.md`, em vez de mais uma seção
+  no arquivo do mês.
 - **Cada incremento é uma pasta em `specs/`**, com spec, plan, tasks e os demais artefatos. Não
   invente requisito fora dela: a rastreabilidade é verificada por teste.
 - **Governança é do usuário.** Achado encontrado no meio de uma feature vira registro, não escopo

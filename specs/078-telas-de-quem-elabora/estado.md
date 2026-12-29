@@ -1,0 +1,3 @@
+# Estado da 078
+
+As telas de quem elabora, segundo incremento da etapa 4 do [estudo de 16/10](../../doc/estudo-acesso-a-gestao-2026-10-16.md): as duas causas de estouro que a `077` corrigiu tela a tela — a moldura que rola sem posição e o grupo de campos que não encolhe — passam à folha comum, medido antes que a regra geral não move caixa em tela nenhuma; no detalhe do Processo, no do Edital e nas nove etapas da composição, a trilha vai para o cabeçalho de contexto e "O que fazer agora" vem antes do resto; os Editais do Processo viram a tabela da lista, com o estado vazio comum. O [inventário](../../doc/inventario-visual-da-gestao-2026-10-16.md) refeito tem zero estouros, e só as telas de quem elabora mudam de medida

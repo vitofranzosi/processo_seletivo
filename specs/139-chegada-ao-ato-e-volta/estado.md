@@ -1,0 +1,3 @@
+# Estado da 139
+
+**Implementada e mergeada (10/11, #447); uma tarefa segue aberta em `tasks.md`.** Os grupos G1 e G2 do estudo de continuidade operacional (`doc/estudo-continuidade-operacional-2026-11-10/`, PR #445): a providência do sorteio e a da convocação levam, por fragmento no endereço, ao lugar do ato na tela de destino — o recorte da lista, a ocorrência, as chamadas, a chamada pronta para o desfecho —, com um id por recorte na tela do sorteio; e o bloco do próximo passo da `127` termina em "Voltar ao Centro de Controle do Edital" e põe link em cada item de "Ainda neste marco" que é da pessoa. Sem rota, regra ou migration nova; a derivação escolhe a mesma providência.

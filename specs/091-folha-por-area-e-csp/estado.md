@@ -1,0 +1,3 @@
+# Estado da 091
+
+A folha da gestão por área, o estilo de cada tela em arquivo e a política de segurança de conteúdo (passos 2 e 3 da `089`): a folha comum em sete arquivos de `interface/gestao/`, sem trocar de ordem regra que disputa propriedade (prova em `doc/inventario-visual-da-gestao-2026-10-16/depois-da-091/`); os parciais e o estilo de 16 telas em `interface/grupos/` e `interface/telas/`, carregados só por quem os usa; os `style=""` da gestão em classe; e a CSP por middleware próprio, em recusa na gestão e na página de acesso, em observação no portal até a folha dele sair do documento. O [inventário](../../doc/inventario-visual-da-gestao-2026-10-16.md) refeito não muda medida, regra aplicada nem pixel fora do ruído, e nenhuma tela da gestão registra violação
