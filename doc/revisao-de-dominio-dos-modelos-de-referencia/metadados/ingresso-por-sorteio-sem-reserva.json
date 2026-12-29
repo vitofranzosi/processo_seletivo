@@ -98,12 +98,6 @@
       "motivo": "e-mail da coordenadoria de cursos FIC do Cefor"
     },
     {
-      "elemento": "sections/key=disposicoes-finais/content",
-      "texto": "selecaoextensao.cefor@ifes.edu.br",
-      "especie": "substituir",
-      "motivo": "e-mail do setor de seleção do Cefor"
-    },
-    {
       "elemento": "sections/key=acesso-ao-curso/content",
       "texto": "AVA Moodle",
       "especie": "substituir",

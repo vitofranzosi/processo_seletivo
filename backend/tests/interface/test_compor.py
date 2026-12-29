@@ -396,7 +396,14 @@ def test_identificacao_alterada_persiste_e_e_auditada(client, seletor_ligado, ed
     identificar(client, "ana.elaboradora", ["elaborador"])
     resposta = client.post(
         etapa(edital, "identificacao"),
-        {"title": "Edital revisado", "description": "Descrição informada depois da criação."},
+        {
+            "title": "Edital revisado",
+            "description": "Descrição informada depois da criação.",
+            "contato_email": "nova.caixa@exemplo.test",
+            "contato_telefone": "27 31980925",
+            "contato_whatsapp": "1",
+            "contato_horario": "segunda a sexta, das 8h às 17h",
+        },
     )
     assert resposta.status_code == 302, resposta.content
 
@@ -404,10 +411,40 @@ def test_identificacao_alterada_persiste_e_e_auditada(client, seletor_ligado, ed
     assert edital.title == "Edital revisado"
     assert edital.description == "Descrição informada depois da criação."
     assert edital.last_edited_by == "ana.elaboradora"
+    # O contato (238) vai no mesmo ato, e a prévia é o item como o documento o escreve (FR-14013).
+    corpo = client.get(etapa(edital, "identificacao")).content.decode()
+    assert (
+        "pelo e-mail: nova.caixa@exemplo.test ou pelo WhatsApp: (27) 3198-0925. "
+        "Horário de atendimento: segunda a sexta, das 8h às 17h." in corpo
+    )
+    assert 'value="segunda a sexta, das 8h às 17h"' in corpo
 
     registro = RegistroAuditoria.objects.filter(operation="ALTERAR_IDENTIFICACAO").get()
     assert registro.actor_subject == "ana.elaboradora"
     assert registro.aggregate_id == edital.id
+
+
+@pytest.mark.django_db
+@pytest.mark.integration
+def test_contato_invalido_e_recusado_junto_do_campo(client, seletor_ligado, edital):
+    """238, FR-14002: a recusa fica no campo, o digitado volta e nada se grava."""
+    identificar(client, "ana.elaboradora", ["elaborador"])
+    anterior = edital.contato_email
+    resposta = client.post(
+        etapa(edital, "identificacao"),
+        {
+            "title": "Outro título",
+            "contato_email": "sem-arroba",
+            "contato_telefone": "123",
+            "contato_horario": "das 8h às 17h",
+        },
+    )
+    assert resposta.status_code == 200
+    corpo = resposta.content.decode()
+    assert 'id="recusa-contato_email"' in corpo and "sem-arroba" in corpo
+    assert 'value="123"' in corpo and 'value="das 8h às 17h"' in corpo
+    edital.refresh_from_db()
+    assert edital.contato_email == anterior and edital.title != "Outro título"
 
 
 @pytest.mark.django_db

@@ -74,7 +74,12 @@ def cenario(gestor, api_client, manager_headers):
         {
             "institutionalCode": f"PS-2026-{SEED}",
             "title": f"Processo {SEED}",
-            "firstEdital": {"number": str(SEED), "year": 2026, "title": f"Edital {SEED}"},
+            "firstEdital": {
+                "number": str(SEED),
+                "year": 2026,
+                "contactEmail": "selecao@exemplo.test",
+                "title": f"Edital {SEED}",
+            },
         },
         draft=rascunho,
     )

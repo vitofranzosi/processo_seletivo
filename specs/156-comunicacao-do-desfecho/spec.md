@@ -832,6 +832,9 @@ A mensagem da convocação e a da correção dizem *"Prazo para atender: até �
   resultado e no aviso. Nenhum campo de contato da comissão MUST ser criado nesta entrega (5ª
   decisão).
 
+  > **Revisão da `238` (2026-12-28), por decisão do usuário:** o Edital passou a ter contato próprio. A ordem é o e-mail do contato do Edital e,
+  > sem ele, o canal da unidade. A recaída da instalação caiu.
+
   > **Redação anterior, de 11/11/2026 (PR #485), preservada:**
   > O contato MUST ser o canal de atendimento da unidade do Edital, com a recaída da FR-3214
   > da `109`, mostrado como link (e-mail ou endereço) na convocação, no resultado e no aviso.

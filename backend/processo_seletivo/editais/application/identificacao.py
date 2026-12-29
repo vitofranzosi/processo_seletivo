@@ -1,4 +1,4 @@
-"""Alterar título e descrição de um Edital em elaboração (FR-006).
+"""Alterar título, descrição e contato de um Edital em elaboração (FR-006).
 
 O único ato de domínio que nasce nesta feature. Antes dele, a identificação era definida na criação
 e nunca mais: a etapa `Identificação` do assistente era somente leitura e uma pendência de título
@@ -10,6 +10,7 @@ protege de gravação concorrente é o mesmo `compare_and_swap` de sempre.
 """
 
 from processo_seletivo.auditoria.application import record_event
+from processo_seletivo.editais.domain import contato as regra_do_contato
 from processo_seletivo.processos.domain.finalizacao import ensure_processo_accepts_changes
 from processo_seletivo.processos.models import Edital
 from processo_seletivo.seguranca.application.authorization import require_permission
@@ -19,8 +20,12 @@ from processo_seletivo.shared.concurrency import compare_and_swap
 
 
 def update_edital_identification(
-    *, actor, edital_id, expected_revision, title, description, correlation_id
+    *, actor, edital_id, expected_revision, title, description, correlation_id, contato=None
 ):
+    """`contato` traz as chaves de `contato.CHAVES`; `None` o deixa como está.
+
+    Quem grava o contato informa o e-mail: o Edital não volta a ficar sem ele (238, FR-14001).
+    """
     require_permission(actor, "edital:elaborar")
     title = (title or "").strip()
     if not title:
@@ -32,6 +37,9 @@ def update_edital_identification(
             f"O título do Edital admite no máximo {limite} caracteres.",
             422,
         )
+    colunas = {}
+    if contato is not None:
+        colunas = regra_do_contato.colunas(regra_do_contato.conferir_dados(contato))
     with command_context() as now:
         try:
             edital = (
@@ -56,6 +64,7 @@ def update_edital_identification(
             expected_revision=expected_revision,
             title=title,
             description=(description or "").strip(),
+            **colunas,
             last_edited_by=actor.subject,
         )
         edital.refresh_from_db()

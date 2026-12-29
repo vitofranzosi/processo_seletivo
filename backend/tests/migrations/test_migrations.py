@@ -1196,7 +1196,10 @@ def test_a_022_nao_acrescenta_migration_aos_apps_que_ela_apenas_le():
         # se o certame pergunta em que município o candidato mora. Todo Edital existente fica com
         # "não", que é a verdade sobre ele (205, FR-10900, FR-10905).
         # E 8 com a `217`: a `processos/0008` diz, no Edital, onde a convocação é publicada.
-        "processos": 8,
+        # E 9 com a `238`: a `processos/0009` acrescenta ao Edital o contato que ele publica. Todo
+        # Edital existente fica sem contato declarado, que é a verdade sobre ele (FR-14024).
+        # E 10 pela mesma `238`: a `processos/0010` acrescenta o horário de atendimento (FR-14009).
+        "processos": 10,
         # **Sobe para 9 com a 054**: a `publicacoes/0009` acrescenta `signatory_appointment` à
         # `Publicacao` — o ato de nomeação de quem assina, que o fecho do Edital oficial imprime ao
         # lado do nome e do cargo. Não é a 022 tocando o que lê: é outra feature, registrando no ato

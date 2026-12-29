@@ -37,7 +37,12 @@ def rascunho(db, api_client, manager_headers):
         {
             "institutionalCode": "PS-HARDENING-2026",
             "title": "Processo do endurecimento",
-            "firstEdital": {"number": "91", "year": 2026, "title": "Edital 91/2026"},
+            "firstEdital": {
+                "number": "91",
+                "year": 2026,
+                "contactEmail": "selecao@exemplo.test",
+                "title": "Edital 91/2026",
+            },
         },
         format="json",
         # Chave própria: a do `manager_headers` é fixa, e reusá-la faz a segunda criação da mesma

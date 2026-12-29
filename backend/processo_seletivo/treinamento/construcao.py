@@ -644,6 +644,7 @@ class Montagem:
                 "firstEdital": {
                     "number": self.numero,
                     "year": self.ano,
+                    "contactEmail": "selecao@exemplo.test",
                     "title": f"Edital {self.numero}/{self.ano} — {self.titulo} (treinamento)",
                     "description": (
                         f"{MARCA}. Edital fictício do cenário {self.codigo}, criado pelo gerador "

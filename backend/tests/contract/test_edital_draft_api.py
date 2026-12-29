@@ -200,7 +200,7 @@ def test_etapa_de_outro_edital_e_recusada_com_conflito(
     )
     api_client.post(
         f"/api/v1/admin/processos/{criado.json()['id']}/editais",
-        {"number": "02", "year": 2026, "title": "Segundo"},
+        {"number": "02", "year": 2026, "contactEmail": "selecao@exemplo.test", "title": "Segundo"},
         format="json",
         **{**manager_headers, "HTTP_IDEMPOTENCY_KEY": "etapa-alheia-000001"},
     )
@@ -272,7 +272,7 @@ def _dois_editais(api_client, manager_headers, process_payload, chave):
     )
     api_client.post(
         f"/api/v1/admin/processos/{criado.json()['id']}/editais",
-        {"number": "02", "year": 2026, "title": "Segundo"},
+        {"number": "02", "year": 2026, "contactEmail": "selecao@exemplo.test", "title": "Segundo"},
         format="json",
         **{**manager_headers, "HTTP_IDEMPOTENCY_KEY": chave},
     )

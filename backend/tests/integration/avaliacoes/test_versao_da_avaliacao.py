@@ -34,7 +34,12 @@ def edital_com_regra(db, api_client, manager_headers):
         {
             "institutionalCode": "PS-2026-041",
             "title": "Processo retificável",
-            "firstEdital": {"number": "41", "year": 2026, "title": "Edital retificável"},
+            "firstEdital": {
+                "number": "41",
+                "year": 2026,
+                "contactEmail": "selecao@exemplo.test",
+                "title": "Edital retificável",
+            },
         },
         seed=4,
         avaliacoes=2,

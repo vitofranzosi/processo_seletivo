@@ -42,6 +42,7 @@ from processo_seletivo.diagnostico.domain import degraus, limites, nomes
 from processo_seletivo.diagnostico.domain.erro import sem_mensagem
 from processo_seletivo.diagnostico.sondas.correio import NAO_ENTREGAM, SMTP
 from processo_seletivo.shared.api.problems import DomainError
+from processo_seletivo.shared.correio import responder_a
 
 logger = logging.getLogger("processo_seletivo.diagnostico")
 
@@ -222,6 +223,8 @@ def _despachar(mensagem, destinatario, endereco_publico) -> str:
             from_email=settings.DEFAULT_FROM_EMAIL,
             # Um destinatário, sem cópia e sem cópia oculta (FR-12642).
             to=[destinatario],
+            # Sem Edital, a resposta volta a quem envia (238, FR-14035).
+            reply_to=responder_a(settings.DEFAULT_FROM_EMAIL),
             connection=canal,
         ).send(fail_silently=False)
     except Exception as erro:  # noqa: BLE001 — toda recusa é o resultado do teste

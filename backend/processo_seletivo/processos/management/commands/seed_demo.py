@@ -837,6 +837,7 @@ class Command(BaseCommand):
                 "firstEdital": {
                     "number": numero,
                     "year": ano,
+                    "contactEmail": "selecao@exemplo.test",
                     "title": f"Edital {numero}/{ano} — {AREA}",
                     "description": "Seleção simplificada para professor substituto e técnico.",
                 },
@@ -997,6 +998,7 @@ class Command(BaseCommand):
                 # Processo: um `--ano` que valesse só para o primeiro produziria uma demonstração
                 # com dois anos diferentes dentro do mesmo certame.
                 "year": ano,
+                "contactEmail": "selecao@exemplo.test",
                 "title": f"Edital {numero}/{ano} — seleção concluída",
                 "description": "Seleção com inscrições encerradas e resultado divulgado.",
             },
@@ -1138,6 +1140,7 @@ class Command(BaseCommand):
             data={
                 "number": numero,
                 "year": ano,
+                "contactEmail": "selecao@exemplo.test",
                 "title": f"Edital {numero}/{ano} — seleção por sorteio",
                 "description": "Seleção cuja ordem é produzida por sorteio público auditável.",
             },

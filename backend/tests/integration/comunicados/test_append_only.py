@@ -66,7 +66,12 @@ def test_a_fk_composta_recusa_alvo_de_outro_edital(
         {
             **process_payload,
             "institutionalCode": "PS-192-OUTRO",
-            "firstEdital": {"number": "02", "year": 2026, "title": "Outro Edital"},
+            "firstEdital": {
+                "number": "02",
+                "year": 2026,
+                "contactEmail": "selecao@exemplo.test",
+                "title": "Outro Edital",
+            },
         },
         draft=complete_draft(seed=2),
     )

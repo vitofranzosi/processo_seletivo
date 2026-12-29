@@ -55,7 +55,7 @@ def test_o_processo_da_unidade_desativada_nao_ganha_edital_novo(api_client, proc
 
     resposta = api_client.post(
         f"/api/v1/admin/processos/{processo_id}/editais",
-        {"number": "02", "year": 2026, "title": "Segundo"},
+        {"number": "02", "year": 2026, "contactEmail": "selecao@exemplo.test", "title": "Segundo"},
         format="json",
         **_headers("serra", chave="criar-edital-0002"),
     )

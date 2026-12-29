@@ -10,6 +10,7 @@ import ast
 import re
 from pathlib import Path
 from types import SimpleNamespace
+from uuid import uuid4
 
 import pytest
 from django.core import mail
@@ -36,14 +37,19 @@ from processo_seletivo.seguranca.domain import Actor
 from processo_seletivo.shared.api.problems import DomainError
 from processo_seletivo.unidades.application import identificacao, registro, semente
 from processo_seletivo.unidades.models import Unidade
-from tests.fixtures.autoridades import CEFOR, registrar_autoridade, registrar_unidade
+from tests.fixtures.autoridades import (
+    CEFOR,
+    declarar_canal,
+    registrar_autoridade,
+    registrar_unidade,
+)
 from tests.fixtures.edital import complete_draft
 from tests.fixtures.publicacao import levar_a_publicacao, publish_original
 from tests.interface.conftest import identificar
 from tests.unit.publicacoes.test_pdf import texto_de
 
 CANAL_DO_CAMPUS = "atendimento@campus-a.example"
-CANAL_INSTITUCIONAL = "selecoes@ifes.example"
+CANAL_DO_CEFOR = "selecoes@ifes.example"
 
 
 def _campus(**campos):
@@ -101,6 +107,7 @@ def _convocacao(edital):
 
     return SimpleNamespace(
         edital=edital,
+        edital_id=edital.id,
         vencimento=timezone.now() + timezone.timedelta(days=3),
         # Desde a 121, o link é o da convocação da inscrição, e o Processo vem da versão citada.
         inscricao_id=uuid.uuid4(),
@@ -147,13 +154,10 @@ def test_a_implantacao_e_a_unidade_ativa_so_quando_ha_uma():
 
 
 @pytest.mark.django_db
-def test_o_canal_e_o_da_unidade_depois_o_institucional_depois_o_padrao(settings):
-    """FR-3212: a recaída na ordem, e o Cefor, sem canal no registro, no institucional."""
+def test_o_canal_e_o_da_unidade_depois_o_padrao():
+    """FR-3212, revista pela `238`: não há mais um canal da instalação entre os dois."""
     _campus()
-    settings.PORTAL_ATENDIMENTO = CANAL_INSTITUCIONAL
     assert identificacao.da_unidade("campus-a").canal() == CANAL_DO_CAMPUS
-    assert identificacao.da_unidade("cefor").canal() == CANAL_INSTITUCIONAL
-    settings.PORTAL_ATENDIMENTO = ""
     assert identificacao.da_unidade("cefor").canal("a comissão do certame") == (
         "a comissão do certame"
     )
@@ -255,15 +259,15 @@ def test_2_3_5_6_o_edital_o_pdf_e_o_portal_dizem_a_unidade_do_ato(
     assert _titulo(vitrine).endswith("— Ifes")
     assert '<span class="de-quem-e">Ifes<span class="nome-por-extenso"> · ' in vitrine
 
-    # 2 e 4: o assistente de dúvidas encaminha ao canal da unidade do Edital, e o Cefor, sem canal
-    # no registro, ao institucional (FR-3213). Pela leitura real, com a subconsulta anotada.
-    settings.PORTAL_ATENDIMENTO = CANAL_INSTITUCIONAL
+    # 2 e 4: o assistente de dúvidas encaminha ao canal da unidade do Edital (FR-3213). Pela
+    # leitura real, com a subconsulta anotada.
+    declarar_canal(CANAL_DO_CEFOR)
     agora = timezone.now()
     assert contexto_da_duvida(edital_id=do_campus.id, instante=agora).canal_institucional == (
         CANAL_DO_CAMPUS
     )
     assert contexto_da_duvida(edital_id=do_cefor.id, instante=agora).canal_institucional == (
-        CANAL_INSTITUCIONAL
+        CANAL_DO_CEFOR
     )
 
     # 6: o campus muda de sigla e de canal no registro; o ato não muda.
@@ -280,12 +284,12 @@ def test_2_3_5_6_o_edital_o_pdf_e_o_portal_dizem_a_unidade_do_ato(
 
 
 @pytest.mark.django_db
-def test_4_o_aviso_assina_e_aponta_o_atendimento_da_unidade_do_edital(settings):
+def test_4_o_aviso_assina_e_aponta_o_atendimento_da_unidade_do_edital():
     """Cenário 4; FR-3209, FR-3212, FR-3216: e o texto congelado não muda com o registro."""
-    settings.PORTAL_ATENDIMENTO = CANAL_INSTITUCIONAL
+    declarar_canal(CANAL_DO_CEFOR)
     _campus()
-    do_campus = SimpleNamespace(institution_scope="campus-a", number="7", year=2026)
-    do_cefor = SimpleNamespace(institution_scope="cefor", number="8", year=2026)
+    do_campus = SimpleNamespace(id=uuid4(), institution_scope="campus-a", number="7", year=2026)
+    do_cefor = SimpleNamespace(id=uuid4(), institution_scope="cefor", number="8", year=2026)
 
     _, corpo_do_campus = previa.congelar(
         _universo(do_campus), assunto="Assunto", corpo="Corpo", enderecos={}
@@ -296,7 +300,7 @@ def test_4_o_aviso_assina_e_aponta_o_atendimento_da_unidade_do_edital(settings):
     assert f"fale com {CANAL_DO_CAMPUS}." in corpo_do_campus
     assert "Campus A/Ifes — Seleções" in corpo_do_campus
     assert "Cefor" not in corpo_do_campus
-    assert f"fale com {CANAL_INSTITUCIONAL}." in corpo_do_cefor
+    assert f"fale com {CANAL_DO_CEFOR}." in corpo_do_cefor
     assert "Cefor/Ifes — Seleções" in corpo_do_cefor
     assert CANAL_DO_CAMPUS not in corpo_do_cefor
 
@@ -315,7 +319,7 @@ def test_4_o_aviso_assina_e_aponta_o_atendimento_da_unidade_do_edital(settings):
 
 
 @pytest.mark.django_db
-def test_4_a_convocacao_e_o_comprovante_assinam_pela_unidade(settings, monkeypatch):
+def test_4_a_convocacao_e_o_comprovante_assinam_pela_unidade(monkeypatch):
     """Cenário 4; FR-3209, FR-3212."""
     # O cenário não tem convocação gravada, e o que ela manda fazer não é o que se prova (217).
     from processo_seletivo.convocacao.application import documentos
@@ -327,17 +331,19 @@ def test_4_a_convocacao_e_o_comprovante_assinam_pela_unidade(settings, monkeypat
     monkeypatch.setattr(
         atendimento, "da_convocacao", lambda *_, **__: SimpleNamespace(a_dizer=None)
     )
-    settings.PORTAL_ATENDIMENTO = CANAL_INSTITUCIONAL
+    declarar_canal(CANAL_DO_CEFOR)
     _campus()
     mail.outbox = []
     _enviar(
-        _convocacao(SimpleNamespace(institution_scope="campus-a", number="7", year=2026)),
+        _convocacao(
+            SimpleNamespace(id=uuid4(), institution_scope="campus-a", number="7", year=2026)
+        ),
         destinatario="pessoa@ex.br",
         endereco_do_portal="http://x/",
         escolha=_escolha(),
     )
     _enviar(
-        _convocacao(SimpleNamespace(institution_scope="cefor", number="8", year=2026)),
+        _convocacao(SimpleNamespace(id=uuid4(), institution_scope="cefor", number="8", year=2026)),
         destinatario="pessoa@ex.br",
         endereco_do_portal="http://x/",
         escolha=_escolha(),
@@ -345,7 +351,7 @@ def test_4_a_convocacao_e_o_comprovante_assinam_pela_unidade(settings, monkeypat
     do_campus, do_cefor = (mensagem.body for mensagem in mail.outbox)
     assert f"fale com {CANAL_DO_CAMPUS}." in do_campus and "Campus A/Ifes — Seleções" in do_campus
     assert "Cefor" not in do_campus
-    assert f"fale com {CANAL_INSTITUCIONAL}." in do_cefor and "Cefor/Ifes — Seleções" in do_cefor
+    assert f"fale com {CANAL_DO_CEFOR}." in do_cefor and "Cefor/Ifes — Seleções" in do_cefor
 
     mail.outbox = []
     enviar_comprovante(
@@ -355,9 +361,9 @@ def test_4_a_convocacao_e_o_comprovante_assinam_pela_unidade(settings, monkeypat
 
 
 @pytest.mark.django_db
-def test_4_a_conta_do_candidato_fala_pela_implantacao_e_pelo_canal_institucional(settings):
+def test_4_a_conta_do_candidato_fala_pela_implantacao_e_pelos_canais_das_unidades():
     """Cenário 4; FR-3210, FR-3214: o código de acesso não é de unidade nenhuma."""
-    settings.PORTAL_ATENDIMENTO = CANAL_INSTITUCIONAL
+    declarar_canal(CANAL_DO_CEFOR)
     _campus()
     mail.outbox = []
     enviar_codigo(para="pessoa@ex.br", codigo="123456")
@@ -365,15 +371,15 @@ def test_4_a_conta_do_candidato_fala_pela_implantacao_e_pelo_canal_institucional
         para="pessoa@ex.br",
         endereco="outra@ex.br",
         acao="adicionado",
-        atendimento=identificacao.canal_institucional(),
+        atendimento=identificacao.canal_das_unidades(),
     )
     codigo, mudanca = mail.outbox
     assert codigo.subject == "Seu código de acesso — Seleções Ifes"
     assert "\nIfes — Seleções\n" in codigo.body
     assert mudanca.subject == "Mudança no acesso à sua conta — Seleções Ifes"
-    assert f"fale com {CANAL_INSTITUCIONAL}" in mudanca.body
-    for mensagem in (codigo, mudanca):
-        assert "Campus A" not in mensagem.body and "Cefor" not in mensagem.body
+    # Com duas unidades, o sistema não escolhe uma por quem lê: diz o canal de cada uma (238).
+    assert f"Campus A: {CANAL_DO_CAMPUS}; Cefor: {CANAL_DO_CEFOR}" in mudanca.body
+    assert "Campus A" not in codigo.body and "Cefor" not in codigo.body
 
 
 # --- 7. Nada vaza entre unidades ------------------------------------------------------------------
@@ -406,7 +412,7 @@ def test_8_o_cefor_sozinho_diz_exatamente_o_que_dizia(client, settings):
     """Cenário 8; FR-3217, SC-1031: as frases da `main` em `ca1e53ed`, literais. A marca em volta
     delas mudou em 24/12/2026 (`doc/marca-do-gps.md`); o que se diz da unidade, não."""
     settings.INTERFACE_SELETOR_IDENTIDADE = True
-    settings.PORTAL_ATENDIMENTO = CANAL_INSTITUCIONAL
+    declarar_canal(CANAL_DO_CEFOR)
 
     identificar(client, "gestora", ["gestor"])
     lista = client.get(reverse("interface:lista")).content.decode()

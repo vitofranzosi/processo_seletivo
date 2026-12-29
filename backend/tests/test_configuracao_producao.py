@@ -53,8 +53,6 @@ AMBIENTE_MINIMO = {
     "EMAIL_HOST": "smtp.cefor.ifes.edu.br",
     # A topologia precisa ser declarada: nenhum padrão serve para as duas (ver `production.py`).
     "PORTAL_ATRAS_DE_PROXY": "true",
-    # Duas telas mandam procurar o atendimento; sem esta variável elas não dizem qual.
-    "PORTAL_ATENDIMENTO": "selecao@cefor.ifes.edu.br",
     # A 186 torna o LDAP direto a única entrada da gestão em produção. Estes valores são
     # estritamente sintéticos; o módulo só valida estrutura/arquivos e não abre rede no boot.
     "GESTAO_PROVEDOR_INSTITUCIONAL": (
@@ -353,9 +351,6 @@ def test_com_os_avisos_desligados_o_nome_publico_nao_se_exige():
         ({"PORTAL_ATRAS_DE_PROXY": None}, "PORTAL_ATRAS_DE_PROXY"),
         ({"PORTAL_ATRAS_DE_PROXY": "sim"}, "PORTAL_ATRAS_DE_PROXY"),
         ({"PORTAL_ATRAS_DE_PROXY": ""}, "PORTAL_ATRAS_DE_PROXY"),
-        # Sem canal de atendimento declarado, duas telas do candidato viram beco sem saída.
-        ({"PORTAL_ATENDIMENTO": None}, "PORTAL_ATENDIMENTO"),
-        ({"PORTAL_ATENDIMENTO": "   "}, "PORTAL_ATENDIMENTO"),
         ({"GESTAO_PROVEDOR_INSTITUCIONAL": None}, "GESTAO_PROVEDOR_INSTITUCIONAL"),
         ({"LDAP_IFES_URIS": None}, "LDAP_IFES_URIS"),
         ({"LDAP_IFES_URIS": "ldap://ldap.example.test"}, "LDAP_IFES_URIS"),
@@ -680,9 +675,14 @@ def test_o_ambiente_vazio_lista_todas_as_faltas_de_uma_vez():
 
 def test_a_falta_sozinha_continua_dita_sem_lista():
     with pytest.raises(ImproperlyConfigured) as recusa:
-        _carregar(PORTAL_ATENDIMENTO=None)
+        _carregar(PORTAL_ATRAS_DE_PROXY=None)
 
-    assert str(recusa.value).startswith("PORTAL_ATENDIMENTO: ")
+    assert str(recusa.value).startswith("PORTAL_ATRAS_DE_PROXY: ")
+
+
+def test_o_canal_de_atendimento_deixou_de_ser_configuracao():
+    """FR-14050 da `238`: a variável que sobrou no ambiente é ignorada, e não impede a subida."""
+    assert not hasattr(_carregar(PORTAL_ATENDIMENTO="antigo@exemplo.test"), "PORTAL_ATENDIMENTO")
 
 
 def test_nenhuma_exigencia_vem_depois_da_recusa():

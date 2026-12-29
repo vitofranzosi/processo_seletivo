@@ -109,9 +109,25 @@ def validar_campos(campos):
         raise DomainError(
             nomes.ATENDIMENTO_INVALIDO,
             f"O canal de atendimento deve ser uma linha só, de até {ATENDIMENTO_MAXIMO} "
-            "caracteres — ou ficar vazio, para valer o canal da instituição.",
+            "caracteres.",
             422,
             campo="atendimento",
         )
     valores["atendimento"] = atendimento
     return valores
+
+
+def exigir_canal(atendimento):
+    """A unidade ativa tem canal de atendimento (238, FR-14053).
+
+    Fora de `validar_campos` porque a semente a usa também, e ela pode omiti-lo: o arquivo não
+    inventa o canal de ninguém, e a unidade nasce sem ele, acusada pelo Diagnóstico.
+    """
+    if not atendimento:
+        raise DomainError(
+            nomes.ATENDIMENTO_OBRIGATORIO,
+            "Informe o canal de atendimento da unidade: um e-mail, um telefone ou uma página. É o "
+            "que vale para o Edital que não declara contato próprio.",
+            422,
+            campo="atendimento",
+        )

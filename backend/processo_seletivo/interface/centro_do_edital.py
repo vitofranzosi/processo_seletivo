@@ -22,6 +22,7 @@ from processo_seletivo.coincidencias.application import selectors as coincidenci
 from processo_seletivo.interface import acoes, andamento, centro, comunicados, quem_faz_o_que
 from processo_seletivo.interface import conceitos as c
 from processo_seletivo.interface import providencias as prov
+from processo_seletivo.publicacoes.application.atendimento import contato_vigente
 from processo_seletivo.publicacoes.application.leitura_do_nao_publicado import le_o_conteudo
 
 
@@ -93,6 +94,8 @@ def desenhar(request, leitura):
             "quem_faz_o_que": (
                 quem_faz_o_que.ler(edital, composto, dados) if composto.ve_a_matriz else None
             ),
+            # O contato em vigor (238, UX-4103).
+            "contato": contato_vigente(edital.id),
             "ator_subject": getattr(leitura.ator, "subject", ""),
             # **Chegar com o bloco aberto** (200, FR-10312): "Ver no Centro", de "Aguardando outros
             # responsáveis", manda `?quem=1`, e o `details` vem aberto do servidor. A âncora sozinha

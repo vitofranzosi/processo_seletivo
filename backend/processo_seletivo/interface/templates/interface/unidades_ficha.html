@@ -32,7 +32,7 @@ reativação. Nenhuma tela oferece excluir: nada se exclui.
   <div><dt>Código</dt><dd><code>{{ unidade.codigo }}</code></dd></div>
   <div><dt>Sigla</dt><dd>{{ unidade.sigla }}</dd></div>
   <div><dt>Local do ato</dt><dd>{{ unidade.local }}</dd></div>
-  <div><dt>Canal de atendimento</dt><dd>{{ unidade.atendimento|default:"o da instituição" }}</dd></div>
+  <div><dt>Canal de atendimento</dt><dd>{{ unidade.atendimento|default:"não informado" }}</dd></div>
 </dl>
 
 {% include "interface/_previa_do_cabecalho.html" %}

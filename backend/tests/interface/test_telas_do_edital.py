@@ -106,7 +106,12 @@ def destino(api_client, manager_headers, origem):
         {
             "institutionalCode": "PS-2027-083",
             "title": "Processo Seletivo 2027",
-            "firstEdital": {"number": "83", "year": 2027, "title": "Edital da nova oferta"},
+            "firstEdital": {
+                "number": "83",
+                "year": 2027,
+                "contactEmail": "selecao@exemplo.test",
+                "title": "Edital da nova oferta",
+            },
         },
         format="json",
         **{**manager_headers, "HTTP_IDEMPOTENCY_KEY": "destino-083-0001"},

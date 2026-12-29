@@ -21,6 +21,7 @@ from processo_seletivo.avisos.application.faltas import de_modalidade, faltas_da
 from processo_seletivo.avisos.domain import nomes
 from processo_seletivo.avisos.domain import recebimento as texto
 from processo_seletivo.avisos.domain.lembrete import REQUERIMENTO
+from processo_seletivo.publicacoes.application import atendimento as atendimento_do_edital
 
 logger = logging.getLogger("processo_seletivo.avisos")
 
@@ -82,7 +83,7 @@ def _registrar(convocacao, ato_id, *, agora, item):
     endereco = endereco_da_inscricao(inscricao)
     if not endereco:
         return
-    unidade = identificacao.da_unidade(edital.institution_scope)
+    unidade = atendimento_do_edital.do_edital(edital)
     assunto, corpo = texto.compor(
         instituicao=identificacao.SIGLA_DA_INSTITUICAO,
         assinatura=unidade.rotulo,

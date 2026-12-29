@@ -188,7 +188,12 @@ def test_edital_sem_publicacao_nao_tem_conversa(porta_falsa, contador_falso, api
         {
             "institutionalCode": "PS-071-SEM-PUBLICACAO",
             "title": "Processo sem publicação",
-            "firstEdital": {"number": "71", "year": 2026, "title": "Edital em elaboração"},
+            "firstEdital": {
+                "number": "71",
+                "year": 2026,
+                "contactEmail": "selecao@exemplo.test",
+                "title": "Edital em elaboração",
+            },
         },
         format="json",
         **actor_headers(

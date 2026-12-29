@@ -169,7 +169,12 @@ def test_edital_nao_publicado_diz_por_que_nao_ha_o_que_distribuir(
 ):
     api_client.post(
         f"/api/v1/admin/processos/{processo_a.id}/editais",
-        {"number": "88", "year": 2026, "title": "Em elaboração"},
+        {
+            "number": "88",
+            "year": 2026,
+            "contactEmail": "selecao@exemplo.test",
+            "title": "Em elaboração",
+        },
         format="json",
         **{**manager_headers, "HTTP_IDEMPOTENCY_KEY": "interface-edital-88-0001"},
     )
@@ -192,7 +197,12 @@ def test_processo_sem_edital_publicado_tem_estado_vazio_proprio(
         {
             "institutionalCode": "PS-2026-777",
             "title": "Sem Etapas",
-            "firstEdital": {"number": "77", "year": 2026, "title": "Sem Etapas"},
+            "firstEdital": {
+                "number": "77",
+                "year": 2026,
+                "contactEmail": "selecao@exemplo.test",
+                "title": "Sem Etapas",
+            },
         },
         draft=complete_draft(2),
     )

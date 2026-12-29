@@ -33,7 +33,7 @@ def test_each_edital_has_an_independent_schedule(api_client, manager_headers, pr
     )
     api_client.post(
         f"/api/v1/admin/processos/{created.json()['id']}/editais",
-        {"number": "02", "year": 2026, "title": "Segundo"},
+        {"number": "02", "year": 2026, "contactEmail": "selecao@exemplo.test", "title": "Segundo"},
         format="json",
         **{**manager_headers, "HTTP_IDEMPOTENCY_KEY": "schedule-second-edital"},
     )

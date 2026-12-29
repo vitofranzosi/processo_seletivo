@@ -11,6 +11,7 @@ import pytest
 from django.urls import reverse
 
 from processo_seletivo.processos.models import Edital
+from tests.fixtures.autoridades import declarar_canal
 from tests.fixtures.corpus import publicar_do_corpus
 from tests.fixtures.edital import actor_headers
 from tests.interface.conftest import identificar
@@ -68,7 +69,12 @@ def test_edital_sem_publicacao_nao_tem_entrada_nem_respostas(client, api_client)
         {
             "institutionalCode": "PS-070-SEM-PUBLICACAO",
             "title": "Processo sem publicação",
-            "firstEdital": {"number": "70", "year": 2026, "title": "Edital em elaboração"},
+            "firstEdital": {
+                "number": "70",
+                "year": 2026,
+                "contactEmail": "selecao@exemplo.test",
+                "title": "Edital em elaboração",
+            },
         },
         format="json",
         **actor_headers(
@@ -199,8 +205,8 @@ def test_dois_canais_sao_fontes_divergentes_e_ponto_para_revisao(client, api_cli
     assert "matricula.demo@exemplo.ifes.edu.br" in corpo
 
 
-def test_sem_canal_no_edital_vale_o_institucional_rotulado(client, api_client, settings):
-    settings.PORTAL_ATENDIMENTO = "atendimento@exemplo.ifes.edu.br"
+def test_sem_canal_no_edital_vale_o_institucional_rotulado(client, api_client):
+    declarar_canal("atendimento@exemplo.ifes.edu.br")
     edital, _ = publicar_do_corpus(api_client, "91", chave="tela-sem-canal", mudar=_sem_canal)
     identificar(client, "gestora", ["gestor"])
     corpo = _texto(client.get(_url(edital, pergunta="P-11")))
@@ -208,10 +214,9 @@ def test_sem_canal_no_edital_vale_o_institucional_rotulado(client, api_client, s
     assert "canal que o Edital informa" not in corpo
 
 
-def test_sem_canal_nenhum_a_resposta_diz_que_nao_ha_canal_informado(client, api_client, settings):
-    settings.PORTAL_ATENDIMENTO = ""
+def test_sem_canal_nenhum_a_resposta_diz_que_nao_ha_canal_informado(client, api_client):
     edital, _ = publicar_do_corpus(api_client, "91", chave="tela-nenhum", mudar=_sem_canal)
     identificar(client, "gestora", ["gestor"])
     corpo = _texto(client.get(_url(edital, pergunta="P-11")))
     assert "O Edital não informa" in corpo
-    assert "Nem o Edital nem a implantação informam um canal para dúvidas." in corpo
+    assert "Nem o Edital nem a unidade informam um canal para dúvidas." in corpo

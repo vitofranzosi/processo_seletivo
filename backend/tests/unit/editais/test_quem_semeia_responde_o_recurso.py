@@ -54,8 +54,8 @@ def test_o_modelo_do_bolsista_continua_dizendo_que_nao_cabe():
     modelo = pacote.modelo(BOLSISTA)
     oferta = pacote.oferta(BOLSISTA)
 
-    assert modelo.atual == 4
-    assert oferta.versao.numero == 4
+    assert modelo.atual == 5
+    assert oferta.versao.numero == 5
     assert [marco["appealWindow"] for marco in marcos_de(oferta.conteudo["profiles"])] == [NAO_CABE]
     assert oferta.arquivo["verificacao"]["perfis"]["P01"]["recurso"] == {
         "admite": False,

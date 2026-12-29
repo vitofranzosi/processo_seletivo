@@ -51,7 +51,12 @@ def novo_edital(processo, numero):
     edital, _ = add_edital(
         actor=GESTAO,
         processo_id=processo.id,
-        data={"number": numero, "year": 2026, "title": f"Edital acrescido {numero}"},
+        data={
+            "number": numero,
+            "year": 2026,
+            "contactEmail": "selecao@exemplo.test",
+            "title": f"Edital acrescido {numero}",
+        },
         idempotency_key=f"pagina-147-edital-{numero}-0000",
         correlation_id="pagina-147",
     )

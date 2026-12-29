@@ -70,18 +70,21 @@ MODELO_POR_FINALIDADE = {
 }
 
 
-def entregar(*, para, mensagem, tipo, pessoa="", pedido_id=None):
+def entregar(*, para, mensagem, tipo, pessoa="", pedido_id=None, contato=""):
     """Põe a mensagem na fila do correio: texto puro, HTML e os cabeçalhos de mensagem automática.
 
     **Um destinatário só, sem cópia.** `EmailMultiAlternatives`, e não `send_mail`, porque só ela
     leva cabeçalho: `Auto-Submitted` diz aos servidores que ninguém a escreveu à mão, e a resposta
     automática de férias não volta para uma caixa que ninguém lê.
+
+    `contato` é o do Edital da mensagem, quando ela é de um (238, FR-14035).
     """
     email = EmailMultiAlternatives(
         subject=mensagem.assunto,
         body=mensagem.texto,
         from_email=settings.DEFAULT_FROM_EMAIL or None,
         to=[para],
+        reply_to=correio.responder_a(settings.DEFAULT_FROM_EMAIL, contato),
         headers=dict(correio.CABECALHOS),
     )
     email.attach_alternative(mensagem.html, "text/html")
@@ -133,7 +136,9 @@ def compor_mudanca(*, endereco, acao, atendimento, identificacao_da_implantacao)
     )
 
 
-def enviar_codigo(*, para: str, codigo: str, finalidade: str = "", pedido_id=None) -> bool:
+def enviar_codigo(
+    *, para: str, codigo: str, finalidade: str = "", pedido_id=None, contato: str = ""
+) -> bool:
     """Envia — e, se falhar, some em silêncio para quem está do outro lado.
 
     A falha não pode ser visível: uma mensagem de erro que só aparece para endereços existentes
@@ -159,6 +164,7 @@ def enviar_codigo(*, para: str, codigo: str, finalidade: str = "", pedido_id=Non
                 else dos_envios.CODIGO_DE_ACESSO
             ),
             pedido_id=pedido_id,
+            contato=contato,
         )
     except Exception as erro:
         # Sem o endereço e sem o código: o registro técnico diz que falhou, e nada além disso. **Só

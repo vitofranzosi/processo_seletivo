@@ -66,12 +66,6 @@
       "texto": "Projeto Corte de Lovelace",
       "especie": "substituir",
       "motivo": "o primeiro critério de desempate nomeia o projeto do Cefor"
-    },
-    {
-      "elemento": "sections/key=disposicoes-finais/content",
-      "texto": "selecaoextensao.cefor@ifes.edu.br",
-      "especie": "substituir",
-      "motivo": "e-mail do setor de seleção do Cefor"
     }
   ],
   "anexos_esperados": [

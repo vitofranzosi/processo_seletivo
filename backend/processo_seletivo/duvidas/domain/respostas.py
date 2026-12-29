@@ -986,15 +986,15 @@ def _p11(contexto, parametros, pergunta, canal):
             "escolhe entre eles."
         )
     elif encontrado.origem == CANAL_INSTITUCIONAL and encontrado.contatos:
-        # A única fonte de fora do conteúdo, com o desfecho (`FR-1412`, `FR-1441`): é configuração
-        # da implantação, e por isso não tem cartão de texto nem de dado — vai dita como tal.
+        # A única fonte de fora do conteúdo, com o desfecho (`FR-1412`, `FR-1441`): é o cadastro da
+        # unidade, e por isso não tem cartão de texto nem de dado — vai dita como tal.
         rascunho.explicacao = (
             "O Edital não informa um canal específico para dúvidas. O canal institucional é "
             f"{encontrado.contatos[0]}."
         )
     elif not encontrado.contatos:
         rascunho.tipo = NAO_INFORMA
-        rascunho.explicacao = "Nem o Edital nem a implantação informam um canal para dúvidas."
+        rascunho.explicacao = "Nem o Edital nem a unidade informam um canal para dúvidas."
     else:
         rascunho.explicacao = (
             f"O Edital informa este canal para dúvidas, no texto abaixo: {encontrado.contatos[0]}."

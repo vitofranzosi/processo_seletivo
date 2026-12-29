@@ -11,6 +11,7 @@ from processo_seletivo.apoio.models import EnvioDeMensagem
 from processo_seletivo.auditoria.models import RegistroAuditoria
 from processo_seletivo.identidade.application import associacao, recuperacao
 from processo_seletivo.identidade.models import RecuperacaoDeAcesso
+from tests.fixtures.autoridades import declarar_canal
 from tests.fixtures.correio_falso import correio_falso  # noqa: F401
 from tests.fixtures.recuperacao import (
     LUCIA,
@@ -32,8 +33,8 @@ SEGUNDO = "segundo@exemplo.test"
 
 
 @pytest.fixture
-def conta(selecao, settings):
-    settings.PORTAL_ATENDIMENTO = "contato@exemplo.test"
+def conta(selecao):
+    declarar_canal("contato@exemplo.test")
     dela = conta_com_inscricao(selecao)[0]
     associacao.associar_credencial(dela, SEGUNDO, SEGUNDO)
     mail.outbox.clear()

@@ -61,7 +61,12 @@ def publicar(
         {
             "institutionalCode": f"PS-CAPTACAO-{numero}",
             "title": titulo,
-            "firstEdital": {"number": numero, "year": 2026, "title": titulo},
+            "firstEdital": {
+                "number": numero,
+                "year": 2026,
+                "title": titulo,
+                "contactEmail": "selecao@exemplo.test",
+            },
         },
         draft={"profiles": ofertas, "schedule": [evento], "stages": []},
         antes_de_submeter=lambda e: Edital.objects.filter(pk=e.pk).update(

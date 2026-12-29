@@ -47,6 +47,7 @@ from processo_seletivo.auditoria.models import RegistroAuditoria
 from processo_seletivo.identidade.application.endereco import endereco_da_inscricao
 from processo_seletivo.inscricoes.application import mensagem
 from processo_seletivo.inscricoes.models import Inscricao
+from processo_seletivo.publicacoes.application.atendimento import contato_vigente
 from processo_seletivo.shared.concurrency import travar_consultivamente
 
 logger = logging.getLogger("processo_seletivo.inscricoes")
@@ -168,6 +169,7 @@ def _tentar(inscricao, ator, montar_dados, correlation_id, endereco, registro):
             dados=montar_dados(),
             inscricao_id=inscricao.pk,
             pessoa=inscricao.identity_subject,
+            contato=contato_vigente(inscricao.edital_id).email,
             registro=registro,
         )
         tentativa = Tentativa(

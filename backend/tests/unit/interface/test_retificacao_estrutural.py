@@ -267,6 +267,7 @@ def test_abrir_e_nao_tocar_em_nada_nao_produz_alteracao_de_instante():
     conteudo = {
         "title": "Edital",
         "description": "",
+        "contactPhoneIsWhatsapp": False,
         "profiles": [],
         "schedule": [
             evento(EVENTO["A"], "Inscrições", 1, "2026-10-01T12:00:37.482913+00:00"),

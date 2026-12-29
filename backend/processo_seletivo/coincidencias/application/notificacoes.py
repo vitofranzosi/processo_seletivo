@@ -14,6 +14,7 @@ from processo_seletivo.apoio.application import envios
 from processo_seletivo.apoio.domain import nomes as dos_envios
 from processo_seletivo.comissoes.domain.funcoes import quem_conduz
 from processo_seletivo.inscricoes.models import Inscricao
+from processo_seletivo.publicacoes.application.atendimento import contato_vigente
 from processo_seletivo.seguranca.models import Vinculo
 from processo_seletivo.shared import correio
 from processo_seletivo.shared.application.commands import after_commit
@@ -77,6 +78,7 @@ def _entregar(*, para, caso):
         ),
         from_email=settings.DEFAULT_FROM_EMAIL or None,
         to=[para],
+        reply_to=correio.responder_a(settings.DEFAULT_FROM_EMAIL, contato_vigente(edital.pk).email),
         headers=dict(correio.CABECALHOS),
     )
     envios.enviar(

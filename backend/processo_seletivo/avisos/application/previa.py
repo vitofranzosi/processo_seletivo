@@ -11,8 +11,8 @@ submetidos no mesmo pedido; não têm como ficar obsoletos, e são **validados**
 """
 
 from processo_seletivo.avisos.domain import mensagem, nomes, variaveis
+from processo_seletivo.publicacoes.application import atendimento as atendimento_do_edital
 from processo_seletivo.shared.canonical import canonical_sha256
-from processo_seletivo.unidades.application import identificacao
 
 NATUREZA_POR_EXTENSO = {nomes.PRELIMINAR: "preliminar", nomes.DEFINITIVA: "definitivo"}
 
@@ -109,7 +109,7 @@ def congelar(universo, *, assunto, corpo, enderecos, unidade=None):
     # guarda a assinatura e o canal do dia, e a mudança do registro depois não o reescreve
     # (FR-3216).
     if unidade is None:
-        unidade = identificacao.da_unidade(universo.edital.institution_scope)
+        unidade = atendimento_do_edital.do_edital(universo.edital)
     return mensagem.congelar(
         assunto=assunto,
         corpo=corpo,

@@ -194,7 +194,12 @@ def processo_limpo(gestor, api_client, manager_headers):
         {
             "institutionalCode": "PS-2026-090",
             "title": "Processo sem condição de atenção",
-            "firstEdital": {"number": "90", "year": 2026, "title": "Edital limpo"},
+            "firstEdital": {
+                "number": "90",
+                "year": 2026,
+                "contactEmail": "selecao@exemplo.test",
+                "title": "Edital limpo",
+            },
         },
         draft=rascunho_com_periodo(9, etapas=[etapa_ligada(9)]),
     )

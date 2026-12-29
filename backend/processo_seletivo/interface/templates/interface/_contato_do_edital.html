@@ -1,0 +1,45 @@
+{% load static interface_extras %}
+{% comment %}
+O contato do Edital (238, FR-14000): o mesmo bloco na criação do Processo, na do Edital e na
+Identificação. `contato` traz os quatro valores e `recusas` as recusas por campo; `bloqueado` é a
+leitura. A máscara do telefone é a do portal, e sem JavaScript o servidor confere sozinho.
+{% endcomment %}
+<div class="campos">
+  <p class="campo largo">
+    <label for="contato_email">E-mail de contato
+      <span class="obrigatorio" aria-hidden="true">*</span></label>
+    <input type="email" id="contato_email" name="contato_email" required maxlength="254"
+           value="{{ contato.contactEmail|default:'' }}" aria-required="true"
+           aria-describedby="ajuda-contato_email{% if recusas.contato_email %} recusa-contato_email{% endif %}"
+           {% if recusas.contato_email %}aria-invalid="true"{% endif %}{% if bloqueado %} disabled{% endif %}>
+    {% if recusas.contato_email %}<span class="recusa" role="alert" id="recusa-contato_email">{{ recusas.contato_email }}</span>{% endif %}
+    <span class="ajuda" id="ajuda-contato_email">{% ajuda_do_contato %}</span>
+  </p>
+  <p class="campo">
+    <label for="contato_telefone">Telefone de contato</label>
+    <input type="tel" id="contato_telefone" name="contato_telefone" maxlength="40" data-telefone
+           value="{{ contato.contactPhone|default:'' }}"
+           aria-describedby="ajuda-contato_telefone{% if recusas.contato_telefone %} recusa-contato_telefone{% endif %}"
+           {% if recusas.contato_telefone %}aria-invalid="true"{% endif %}{% if bloqueado %} disabled{% endif %}>
+    {% if recusas.contato_telefone %}<span class="recusa" role="alert" id="recusa-contato_telefone">{{ recusas.contato_telefone }}</span>{% endif %}
+    <span class="ajuda" id="ajuda-contato_telefone">Opcional. Com DDD, fixo ou celular, como
+      (27) 3333-4444. Também sai no texto do Edital.</span>
+  </p>
+</div>
+<div class="opcoes">
+  <p class="opcao"><input type="checkbox" id="contato_whatsapp" name="contato_whatsapp" value="1"{% if contato.contactPhoneIsWhatsapp %} checked{% endif %}{% if bloqueado %} disabled{% endif %}>
+    <label for="contato_whatsapp">Este número é WhatsApp</label></p>
+</div>
+<div class="campos">
+  <p class="campo largo">
+    <label for="contato_horario">Horário de atendimento</label>
+    <input type="text" id="contato_horario" name="contato_horario" maxlength="150"
+           value="{{ contato.contactHours|default:'' }}"
+           aria-describedby="ajuda-contato_horario{% if recusas.contato_horario %} recusa-contato_horario{% endif %}"
+           {% if recusas.contato_horario %}aria-invalid="true"{% endif %}{% if bloqueado %} disabled{% endif %}>
+    {% if recusas.contato_horario %}<span class="recusa" role="alert" id="recusa-contato_horario">{{ recusas.contato_horario }}</span>{% endif %}
+    <span class="ajuda" id="ajuda-contato_horario">Opcional. Quando as dúvidas são respondidas, como
+      “segunda a sexta, das 8h às 17h”. Também sai no texto do Edital.</span>
+  </p>
+</div>
+<script src="{% static 'portal/telefone.js' %}" defer></script>

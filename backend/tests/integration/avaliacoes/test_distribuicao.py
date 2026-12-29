@@ -184,7 +184,12 @@ def edital_com_dupla(db, api_client, manager_headers):
         {
             "institutionalCode": "PS-2026-009",
             "title": "Processo com dupla avaliação",
-            "firstEdital": {"number": "09", "year": 2026, "title": "Edital da dupla"},
+            "firstEdital": {
+                "number": "09",
+                "year": 2026,
+                "contactEmail": "selecao@exemplo.test",
+                "title": "Edital da dupla",
+            },
         },
         seed=2,
         avaliacoes=2,

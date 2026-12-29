@@ -86,7 +86,7 @@ def compor_comprovante(dados):
     )
 
 
-def entregar(*, para, mensagem, tipo, inscricao_id=None, pessoa="", registro=None):
+def entregar(*, para, mensagem, tipo, inscricao_id=None, pessoa="", contato="", registro=None):
     """Põe a mensagem na fila do correio e devolve quantas o servidor aceitou.
 
     **Um destinatário só, sem cópia.** `EmailMultiAlternatives`, e não `send_mail`, porque só ela
@@ -98,6 +98,7 @@ def entregar(*, para, mensagem, tipo, inscricao_id=None, pessoa="", registro=Non
         body=mensagem.texto,
         from_email=settings.DEFAULT_FROM_EMAIL or None,
         to=[para],
+        reply_to=correio.responder_a(settings.DEFAULT_FROM_EMAIL, contato),
         headers=dict(correio.CABECALHOS),
     )
     email.attach_alternative(mensagem.html, "text/html")
@@ -107,7 +108,13 @@ def entregar(*, para, mensagem, tipo, inscricao_id=None, pessoa="", registro=Non
 
 
 def enviar_comprovante(
-    *, para: str, dados: dict, inscricao_id=None, pessoa: str = "", registro=None
+    *,
+    para: str,
+    dados: dict,
+    inscricao_id=None,
+    pessoa: str = "",
+    contato: str = "",
+    registro=None,
 ) -> bool:
     """Envia o recibo do envio e diz se o servidor de correio o aceitou — sem interromper ninguém.
 
@@ -128,6 +135,7 @@ def enviar_comprovante(
             tipo=dos_envios.CONFIRMACAO_DA_INSCRICAO,
             inscricao_id=inscricao_id,
             pessoa=pessoa,
+            contato=contato,
             registro=registro,
         )
     except Exception as erro:
@@ -178,7 +186,9 @@ def compor_aviso_de_cancelamento(dados):
     )
 
 
-def enviar_aviso_de_cancelamento(*, destinatarios, dados, inscricao_id=None, pessoa="") -> int:
+def enviar_aviso_de_cancelamento(
+    *, destinatarios, dados, inscricao_id=None, pessoa="", contato=""
+) -> int:
     """Um aviso por credencial da conta, e quantos o servidor aceitou (FR-9217, FR-9218).
 
     **Depois do commit, e a falha não desfaz nada**: o cancelamento é ato da titular, e um servidor
@@ -193,6 +203,7 @@ def enviar_aviso_de_cancelamento(*, destinatarios, dados, inscricao_id=None, pes
             tipo=dos_envios.AVISO_DE_CANCELAMENTO,
             inscricao_id=inscricao_id,
             pessoa=pessoa,
+            contato=contato,
         ),
         registro=logger,
         descricao="aviso de cancelamento da inscrição",
@@ -234,7 +245,7 @@ def compor_da_renuncia(modelo, dados):
 
 
 def enviar_recibo_da_renuncia(
-    *, destinatarios, dados, renuncia_id, inscricao_id=None, pessoa=""
+    *, destinatarios, dados, renuncia_id, inscricao_id=None, pessoa="", contato=""
 ) -> int:
     """O recibo do ato da própria pessoa, a toda credencial. A falha não desfaz nada (FR-11244)."""
     return enviar_a_toda_credencial(
@@ -245,6 +256,7 @@ def enviar_recibo_da_renuncia(
             tipo=dos_envios.RECIBO_DA_RENUNCIA,
             inscricao_id=inscricao_id,
             pessoa=pessoa,
+            contato=contato,
         ),
         registro=logger,
         descricao="recibo da renúncia à vaga",
@@ -253,7 +265,7 @@ def enviar_recibo_da_renuncia(
 
 
 def enviar_aviso_de_renuncia_sem_efeito(
-    *, destinatarios, dados, renuncia_id, inscricao_id=None, pessoa=""
+    *, destinatarios, dados, renuncia_id, inscricao_id=None, pessoa="", contato=""
 ) -> int:
     """O aviso de que a convocação voltou a valer: o prazo dela volta a importar (FR-11243)."""
     return enviar_a_toda_credencial(
@@ -264,6 +276,7 @@ def enviar_aviso_de_renuncia_sem_efeito(
             tipo=dos_envios.RENUNCIA_SEM_EFEITO,
             inscricao_id=inscricao_id,
             pessoa=pessoa,
+            contato=contato,
         ),
         registro=logger,
         descricao="aviso de renúncia sem efeito",

@@ -146,7 +146,12 @@ def _outro_edital(api_client, manager_headers, chave):
         {
             "institutionalCode": f"PS-2027-{chave}",
             "title": "Outro Processo Seletivo",
-            "firstEdital": {"number": "47", "year": 2027, "title": "Outro Edital"},
+            "firstEdital": {
+                "number": "47",
+                "year": 2027,
+                "contactEmail": "selecao@exemplo.test",
+                "title": "Outro Edital",
+            },
         },
         format="json",
         **{**manager_headers, "HTTP_IDEMPOTENCY_KEY": f"outro-edital-{chave}-0001"},
@@ -349,7 +354,12 @@ def test_reaproveitar_copia_o_barema_com_identidades_novas_e_o_documento_remapea
         {
             "institutionalCode": "PS-2027-146",
             "title": "Processo Seletivo 2027",
-            "firstEdital": {"number": "46", "year": 2027, "title": "Edital reaproveitado"},
+            "firstEdital": {
+                "number": "46",
+                "year": 2027,
+                "contactEmail": "selecao@exemplo.test",
+                "title": "Edital reaproveitado",
+            },
         },
         format="json",
         **{**manager_headers, "HTTP_IDEMPOTENCY_KEY": "destino-146-0001"},

@@ -8,6 +8,12 @@ class CreateEditalSerializer(serializers.Serializer):
     year = serializers.IntegerField(min_value=2000, max_value=9999)
     title = serializers.CharField(min_length=1, max_length=255)
     description = serializers.CharField(required=False, allow_blank=True)
+    # O contato (238). A forma do endereço e do número quem confere é o domínio, que recusa com a
+    # mesma frase da tela; aqui só se exige que o e-mail venha.
+    contactEmail = serializers.CharField(max_length=254)
+    contactPhone = serializers.CharField(required=False, allow_blank=True, max_length=40)
+    contactPhoneIsWhatsapp = serializers.BooleanField(required=False)
+    contactHours = serializers.CharField(required=False, allow_blank=True, max_length=150)
 
 
 class CreateProcessSerializer(serializers.Serializer):

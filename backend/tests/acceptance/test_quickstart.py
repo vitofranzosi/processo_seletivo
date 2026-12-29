@@ -54,7 +54,7 @@ def test_quickstart_s2_editing_the_second_edital_does_not_touch_the_first(
     processo_id = criado.json()["id"]
     api_client.post(
         f"/api/v1/admin/processos/{processo_id}/editais",
-        {"number": "02", "year": 2026, "title": "Segundo"},
+        {"number": "02", "year": 2026, "contactEmail": "selecao@exemplo.test", "title": "Segundo"},
         format="json",
         **{**manager_headers, "HTTP_IDEMPOTENCY_KEY": "quickstart-s2-000001"},
     )
@@ -89,7 +89,7 @@ def test_quickstart_s3_draft_cannot_reuse_identifiers_from_another_edital(
     )
     api_client.post(
         f"/api/v1/admin/processos/{criado.json()['id']}/editais",
-        {"number": "02", "year": 2026, "title": "Segundo"},
+        {"number": "02", "year": 2026, "contactEmail": "selecao@exemplo.test", "title": "Segundo"},
         format="json",
         **{**manager_headers, "HTTP_IDEMPOTENCY_KEY": "quickstart-s3-000001"},
     )

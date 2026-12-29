@@ -89,7 +89,12 @@ def _montar(gestor, api_client, manager_headers, *, seed):
         {
             "institutionalCode": f"PS-2026-{seed}",
             "title": f"Processo {seed}",
-            "firstEdital": {"number": str(seed), "year": 2026, "title": f"Edital {seed}"},
+            "firstEdital": {
+                "number": str(seed),
+                "year": 2026,
+                "contactEmail": "selecao@exemplo.test",
+                "title": f"Edital {seed}",
+            },
         },
         draft=rascunho,
     )

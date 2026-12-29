@@ -39,23 +39,21 @@ def secao(pagina, marca):
     return pagina.split(marca, 1)[1].split("</section>", 1)[0]
 
 
-def test_vencida_sem_canal_nao_manda_falar_com_o_atendimento(client, fx, settings):
+def test_vencida_sem_canal_nao_manda_falar_com_o_atendimento(client, fx, sem_contato_declarado):
     """FR-6416 da `156`: sem dizer qual, a frase não ajuda; com o canal, ela o diz."""
     from processo_seletivo.portal.obrigacoes import frase_do_atendimento
 
     assert frase_do_atendimento("") == ""
     assert frase_do_atendimento("selecao@exemplo.test").endswith(": selecao@exemplo.test.")
-    settings.PORTAL_ATENDIMENTO = ""
     pagina = abrir(client, jornada.montar("G", fx), "convocacao")
     assert "fale com o atendimento" not in pagina.split('class="desistencia"')[0]
 
 
-def test_externo_diz_o_que_o_gps_sabe_e_mostra_o_edital(client, fx, settings):
+def test_externo_diz_o_que_o_gps_sabe_e_mostra_o_edital(client, fx, sem_contato_declarado):
     """M-01, FR-11801, FR-11803 e FR-11804: era "siga as instruções", e o único botão, desistir.
 
     Sem canal cadastrado, o caminho é o Edital (FR-11820).
     """
-    settings.PORTAL_ATENDIMENTO = ""
     pagina = abrir(client, jornada.montar("externo", fx), "convocacao")
     fazer = secao(pagina, 'class="o-que-fazer"')
 
@@ -165,9 +163,8 @@ def test_em_toda_situacao_ha_o_que_fazer_e_os_passos(client, fx, letra):
     assert not re.search(r"\bGPS\b", texto(pagina)), "o candidato não sabe o que é (FR-11823)"
 
 
-def test_orientada_diz_onde_quando_e_o_que_levar(client, fx, settings):
+def test_orientada_diz_onde_quando_e_o_que_levar(client, fx):
     """M-04, FR-11876 e FR-11880: o texto da comissão, escapado, com o endereço em link."""
-    settings.PORTAL_ATENDIMENTO = "selecao@exemplo.test"
     cenario = jornada.montar("orientada", fx)
     pagina = abrir(client, cenario, "convocacao")
     fazer = secao(pagina, 'class="o-que-fazer"')
@@ -222,9 +219,8 @@ def test_nada_a_fazer_nao_pede_nem_adverte(client, fx, letra):
 FECHADOS = {"M", "M0", "externo-encerrado"}
 
 
-def test_o_contato_e_link_quando_ha_canal(client, fx, settings):
+def test_o_contato_e_link_quando_ha_canal(client, fx):
     """FR-6415 da `156`."""
-    settings.PORTAL_ATENDIMENTO = "selecao@exemplo.test"
     cenario = jornada.montar("externo", fx)
     acompanhamento = texto(abrir(client, cenario, "acompanhamento"))
     assert o_que_fazer.VER_NO_EDITAL in acompanhamento

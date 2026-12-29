@@ -199,7 +199,13 @@ def _edital_cancelado_antes_de_publicar(processo):
     criado, _ = add_edital(
         actor=Actor("gabi.gestora", "cefor", frozenset({"edital:criar"})),
         processo_id=processo.id,
-        data={"number": "64", "year": 2026, "title": "Nunca publicado", "description": "-"},
+        data={
+            "number": "64",
+            "year": 2026,
+            "contactEmail": "selecao@exemplo.test",
+            "title": "Nunca publicado",
+            "description": "-",
+        },
         idempotency_key="add-130-64",
         correlation_id="teste-130",
     )
@@ -338,7 +344,13 @@ def test_com_edital_fora_de_estado_final_nada_e_lido(pendente):
     add_edital(
         actor=Actor("gabi.gestora", "cefor", frozenset({"edital:criar"})),
         processo_id=pendente.processo.id,
-        data={"number": "70", "year": 2026, "title": "Ainda em elaboração", "description": "-"},
+        data={
+            "number": "70",
+            "year": 2026,
+            "contactEmail": "selecao@exemplo.test",
+            "title": "Ainda em elaboração",
+            "description": "-",
+        },
         idempotency_key="add-130",
         correlation_id="teste-130",
     )

@@ -234,6 +234,7 @@ class _Cenario:
                     "firstEdital": {
                         "number": self.numero,
                         "year": 2026,
+                        "contactEmail": "selecao@exemplo.test",
                         "title": f"Edital {self.numero}/2026 — "
                         + (self.titulo[1] or "Professor de Informática e Técnico"),
                         "description": "Seleção simplificada.",

@@ -30,7 +30,12 @@ from processo_seletivo.seguranca.domain import Actor
 from processo_seletivo.shared.api.problems import DomainError
 from processo_seletivo.shared.application.commands import command_context
 from processo_seletivo.unidades.domain import nomes
-from processo_seletivo.unidades.domain.registro import EDITAVEIS, validar_campos, validar_codigo
+from processo_seletivo.unidades.domain.registro import (
+    EDITAVEIS,
+    exigir_canal,
+    validar_campos,
+    validar_codigo,
+)
 from processo_seletivo.unidades.models import Unidade
 
 BASE = base_de_permissao("administrar o registro de unidades")
@@ -179,6 +184,7 @@ def conferir_registro(ator, *, campos):
     exigir_permissao(ator)
     codigo = validar_codigo(campos.get("codigo"))
     valores = validar_campos(campos)
+    exigir_canal(valores["atendimento"])
     if Unidade.objects.filter(codigo=codigo).exists():
         raise _ja_registrado()
     return {"codigo": codigo, **valores}
@@ -242,6 +248,8 @@ def conferir_alteracao(ator, *, codigo, campos):
     exigir_permissao(ator)
     unidade = _unidade(codigo)
     depois = validar_campos(campos)
+    if unidade.ativa:
+        exigir_canal(depois["atendimento"])
     antes = campos_de(unidade)
     mudados = _mudados(antes, depois)
     if not mudados:
@@ -277,6 +285,8 @@ def alterar(ator, *, codigo, campos, versao_conferida, motivo, correlation_id=""
         unidade = _unidade(codigo, travar=True)
         _conferir_versao(unidade, versao_conferida)
         depois = validar_campos(campos)
+        if unidade.ativa:
+            exigir_canal(depois["atendimento"])
         antes = campos_de(unidade)
         if not _mudados(antes, depois):
             raise DomainError(nomes.NADA_MUDOU, "Nenhum campo mudou.", 422)
@@ -326,6 +336,8 @@ def _mudar_situacao(ator, *, codigo, ativa, versao_conferida, motivo, correlatio
                 409,
             )
         _conferir_versao(unidade, versao_conferida)
+        if ativa:
+            exigir_canal(unidade.atendimento)
         antes = campos_de(unidade)
         unidade.ativa = ativa
         unidade.alterada_em = now

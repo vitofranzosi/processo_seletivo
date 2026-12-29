@@ -47,7 +47,12 @@ def destino(api_client, manager_headers, origem):
         {
             "institutionalCode": "PS-2027-001",
             "title": "Processo Seletivo 2027",
-            "firstEdital": {"number": "77", "year": 2027, "title": "Edital da nova oferta"},
+            "firstEdital": {
+                "number": "77",
+                "year": 2027,
+                "contactEmail": "destino@exemplo.test",
+                "title": "Edital da nova oferta",
+            },
         },
         format="json",
         **{**manager_headers, "HTTP_IDEMPOTENCY_KEY": "destino-key-0001"},
@@ -101,6 +106,8 @@ def test_a_escolha_lista_a_origem_elegivel_e_a_copia_preenche_o_assistente(clien
     destino.refresh_from_db()
     assert destino.perfis.count() == 1
     assert destino.anexos.count() == 1
+    # O contato é de cada Edital: o da origem não vem (238, FR-14007).
+    assert destino.contato_email == "destino@exemplo.test"
     # E o conteúdo chega nas etapas do assistente, que é o que a pessoa precisa ver.
     perfis = client.get(composicao(destino, "perfis")).content.decode()
     assert "Designer Educacional" in perfis
@@ -450,7 +457,12 @@ def segunda_origem(api_client, manager_headers, origem):
         {
             "institutionalCode": "PS-2026-002",
             "title": "Outro Processo",
-            "firstEdital": {"number": "99", "year": 2026, "title": "Edital da outra origem"},
+            "firstEdital": {
+                "number": "99",
+                "year": 2026,
+                "contactEmail": "selecao@exemplo.test",
+                "title": "Edital da outra origem",
+            },
         },
         draft=complete_draft(seed=7),
     )

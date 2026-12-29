@@ -21,6 +21,7 @@ from processo_seletivo.identidade.models import (  # noqa: E402
 )
 from tests.fixtures import documentos_da_convocacao as cenarios  # noqa: E402
 from tests.fixtures import jornada_do_convocado as jornada  # noqa: E402
+from tests.fixtures.autoridades import declarar_canal  # noqa: E402
 from tests.fixtures.recuperacao import codigo_da_caixa  # noqa: E402
 from tests.fixtures.tela_do_navegador import CELULAR, DESKTOP, Tela  # noqa: E402
 from tests.navegador.test_jornada_dos_documentos_da_convocacao import (  # noqa: E402
@@ -36,7 +37,7 @@ NOVO = "ana.nova@exemplo.test"
 @pytest.fixture
 def tela(navegador, live_server, settings, request, raiz_de_arquivos):
     settings.INTERFACE_SELETOR_IDENTIDADE = True
-    settings.PORTAL_ATENDIMENTO = "contato@exemplo.test"
+    declarar_canal("contato@exemplo.test")
     settings.EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
     mail.outbox.clear()
     atual = Tela(navegador, live_server, request.node.name)

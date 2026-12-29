@@ -70,7 +70,12 @@ def _criar(api_client, numero, titulo, processo=None):
     cabecalho = actor_headers(
         "gestora", ["processo:criar", "edital:criar"], key=f"criar-edital-{numero}-0001"
     )
-    dados = {"number": numero, "year": 2026, "title": titulo}
+    dados = {
+        "number": numero,
+        "year": 2026,
+        "contactEmail": "selecao@exemplo.test",
+        "title": titulo,
+    }
     if processo is None:
         resposta = api_client.post(
             "/api/v1/admin/processos",

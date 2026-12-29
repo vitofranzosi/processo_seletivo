@@ -131,7 +131,12 @@ def test_t19_ator_de_outro_escopo_nao_ve_processo_algum_do_escopo_alheio(
         {
             "institutionalCode": "PS-2026-041",
             "title": "Processo de outra unidade",
-            "firstEdital": {"number": "42", "year": 2026, "title": "Edital alheio"},
+            "firstEdital": {
+                "number": "42",
+                "year": 2026,
+                "contactEmail": "selecao@exemplo.test",
+                "title": "Edital alheio",
+            },
         },
         draft=rascunho_com_periodo(7),
     )

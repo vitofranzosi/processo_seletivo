@@ -6,9 +6,9 @@ telefone, nem link. São os dois pontos em que a pessoa já está travada — o 
 primeira inscrição enviada, e a participação anterior que ela não conseguiu confirmar —, e mandar
 procurar sem dizer onde é abandonar quem pediu ajuda.
 
-Em produção o valor é obrigatório; em desenvolvimento pode faltar, e então a frase genérica é o que
-sobra — que é exatamente o que havia antes.
+O canal é o do Edital ou o da unidade (238), e sua forma é livre: e-mail e página viram link; um
+telefone, ou os canais de várias unidades, saem como texto. Sem canal nenhum, fica a frase genérica.
 
 **O arquivo termina sem quebra de linha, de propósito**: quem o inclui escreve o ponto final em
 seguida, e a quebra aparecia na tela como um espaço antes dele.
-{% endcomment %}{% if atendimento %}<a href="{% if '@' in atendimento %}mailto:{{ atendimento }}{% else %}{{ atendimento }}{% endif %}">{{ atendimento }}</a>{% else %}o atendimento institucional{% endif %}
+{% endcomment %}{% if not atendimento %}o atendimento institucional{% elif ' ' in atendimento %}{{ atendimento }}{% elif '@' in atendimento %}<a href="mailto:{{ atendimento }}">{{ atendimento }}</a>{% elif atendimento|slice:":4" == 'http' %}<a href="{{ atendimento }}">{{ atendimento }}</a>{% else %}{{ atendimento }}{% endif %}

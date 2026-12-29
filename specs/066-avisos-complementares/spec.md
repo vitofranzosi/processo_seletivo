@@ -569,6 +569,9 @@ matriz de rastreabilidade.
   **Acréscimo da `214` (2026-12-23, Entrega B).** No aviso da convocação publicada, o rodapé cita a publicação ou a referência, diz que o aviso não a substitui e que o
   prazo é o da convocação, conforme o Edital, e não muda com o recebimento do e-mail.
 
+  **Revisão da `238` (2026-12-28).** O canal que o rodapé informa é o e-mail do contato do Edital; sem ele, o canal da unidade. A frase de que
+  a mensagem é automática e não deve ser respondida continua, e o rodapé não menciona o `Reply-To`.
+
 - **FR-1258**: O editor DEVE mostrar, junto do assunto, uma orientação fixa: o assunto aparece na
   notificação do celular e na lista da caixa de entrada, e não deve nomear modalidade, lista ou
   procedimento de reserva de vagas. O sistema NÃO DEVE varrer o texto em busca de termos sensíveis

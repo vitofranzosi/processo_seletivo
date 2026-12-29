@@ -253,19 +253,6 @@ _exigir(
     "depende da topologia, que só quem implanta conhece.",
 )
 
-# Sem canal de atendimento declarado, duas telas do candidato viram beco sem saída: o CPF congelado
-# depois da primeira inscrição enviada só se corrige por ato institucional, e a participação
-# anterior que a pessoa não conseguiu confirmar só se recupera por atendimento. Mandar "procure o
-# atendimento" sem dizer qual é abandonar quem já está travado.
-PORTAL_ATENDIMENTO = os.getenv("PORTAL_ATENDIMENTO", "").strip()
-_exigir(
-    bool(PORTAL_ATENDIMENTO),
-    "PORTAL_ATENDIMENTO",
-    "declare o canal de atendimento ao candidato — um e-mail, um telefone ou o endereço de uma "
-    "página. Duas telas mandam procurá-lo, e são os dois pontos em que o sistema não resolve "
-    "sozinho: CPF congelado e participação anterior não confirmada.",
-)
-
 # O assistente (071), em produção, só com o serviço local: a pergunta não sai da rede institucional
 # (`FR-1503`). E com o tempo-limite abaixo do gunicorn do guia de implantação (§12.1), que não é
 # versionado e não se lê daqui. **Desde a 170, sempre que houver serviço declarado** (FR-7505): a

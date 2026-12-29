@@ -15,6 +15,7 @@ from django.urls import reverse
 
 from processo_seletivo.apoio.application import envios
 from processo_seletivo.apoio.domain import nomes as dos_envios
+from processo_seletivo.publicacoes.application.atendimento import contato_vigente
 from processo_seletivo.publicacoes.application.selectors import effective_version
 from processo_seletivo.shared import correio
 from processo_seletivo.unidades.application import identificacao
@@ -50,6 +51,9 @@ def enviar(convite, agora):
             body=mensagem.texto,
             from_email=settings.DEFAULT_FROM_EMAIL or None,
             to=[convite.email_canonico],
+            reply_to=correio.responder_a(
+                settings.DEFAULT_FROM_EMAIL, contato_vigente(convite.edital_id).email
+            ),
             headers=dict(correio.CABECALHOS),
         )
         email.attach_alternative(mensagem.html, "text/html")

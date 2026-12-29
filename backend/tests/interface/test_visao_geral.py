@@ -69,7 +69,12 @@ def certame(db, api_client, manager_headers):
         {
             "institutionalCode": "PS-2026-040",
             "title": "Processo da visão institucional",
-            "firstEdital": {"number": "40", "year": 2026, "title": "Edital aberto"},
+            "firstEdital": {
+                "number": "40",
+                "year": 2026,
+                "contactEmail": "selecao@exemplo.test",
+                "title": "Edital aberto",
+            },
         },
         draft=rascunho_com_periodo(
             0, inicio=agora - timedelta(days=10), fim=agora + timedelta(days=5)
@@ -150,7 +155,12 @@ def test_sc208_edital_sem_conteudo_publicado_mostra_ausencia_e_nao_zero(
     edital, _ = certame
     api_client.post(
         f"/api/v1/admin/processos/{edital.processo_id}/editais",
-        {"number": "03", "title": "Em elaboração", "year": edital.year},
+        {
+            "number": "03",
+            "contactEmail": "selecao@exemplo.test",
+            "title": "Em elaboração",
+            "year": edital.year,
+        },
         format="json",
         **{**manager_headers, "HTTP_IDEMPOTENCY_KEY": "visao-geral-terceiro-edital"},
     )
@@ -366,7 +376,12 @@ def test_a_ressalva_aparece_quando_ha_ressalva(client, api_client, manager_heade
     edital, _ = certame
     api_client.post(
         f"/api/v1/admin/processos/{edital.processo_id}/editais",
-        {"number": "43", "title": "Em elaboração", "year": edital.year},
+        {
+            "number": "43",
+            "contactEmail": "selecao@exemplo.test",
+            "title": "Em elaboração",
+            "year": edital.year,
+        },
         format="json",
         **{**manager_headers, "HTTP_IDEMPOTENCY_KEY": "visao-geral-sem-conteudo-0001"},
     )

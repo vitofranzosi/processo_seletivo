@@ -258,6 +258,7 @@ def test_a_marca_no_periodo_de_inscricoes_ou_na_execucao_e_recusada_na_gravacao(
 def conteudo(declara=True, com_eventos=True):
     return {
         "schemaVersion": 28,
+        "contactPhoneIsWhatsapp": False,
         "profiles": [],
         "schedule": quatro() if com_eventos else [],
         "sections": [],

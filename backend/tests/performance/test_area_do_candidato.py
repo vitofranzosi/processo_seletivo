@@ -58,7 +58,9 @@ def test_a_lista_nao_cresce_com_o_numero_de_inscricoes(client, selecao):
 def test_a_lista_vazia_e_barata(client, selecao):
     identificar(client, MARIA)
     # 9 desde a `237`: a retomada pergunta pela recuperação aprovada antes do histórico.
-    assert consultas_da_lista(client) <= 9
+    # E 11 com a `238`: a lista vazia diz com quem falar, e o canal vem da última inscrição enviada
+    # ou das unidades, e não mais de um texto da instalação.
+    assert consultas_da_lista(client) <= 11
 
 
 def test_a_lista_com_inscricoes_cabe_no_orcamento(client, selecao):

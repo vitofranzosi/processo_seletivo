@@ -159,6 +159,19 @@ def test_nenhum_modulo_envia_fora_das_situacoes_declaradas():
     )
 
 
+def test_todo_remetente_diz_a_quem_se_responde():
+    """FR-14034 da `238`: o `Reply-To` tem uma regra só, e remetente que não a use reprova aqui.
+
+    Errar isto também não dá erro em produção: a resposta do candidato cai na caixa que ninguém lê.
+    """
+    sem_a_regra = {
+        modulo
+        for modulo in modulos_que_enviam()
+        if "responder_a" not in _nomes_do_codigo(RAIZ / modulo)
+    }
+    assert sem_a_regra == set()
+
+
 # --- Todo envio deixa rastro (239) ----------------------------------------------------------------
 # Compor uma mensagem não basta para enviá-la: quem a entrega ao servidor é um destes três, e cada
 # um grava antes de entregar e depois da resposta. A lista de cima diz **o que** o GPS manda; esta,

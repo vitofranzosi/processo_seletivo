@@ -505,8 +505,11 @@ def test_a_porta_nao_muda_o_aviso(client, divulgado):
 #: feature — quando `de=marco` ainda não significava nada, e as duas portas custavam o mesmo.
 #: Desde a `109`, mais duas: a moldura, e a unidade do Edital, que assina o rodapé e dá o canal.
 _UNIDADE_DO_EDITAL = 1
+#: Desde a `238`, mais duas: a versão em vigor, com as proveniências, que diz o contato do Edital.
+_CONTATO_DO_EDITAL = 2
 CONSULTAS_DA_PREVIA_ANTES = {
-    papeis: 10 + _MOLDURA + _UNIDADE_DO_EDITAL for papeis in ("publicador", "publicador+auditor")
+    papeis: 10 + _MOLDURA + _UNIDADE_DO_EDITAL + _CONTATO_DO_EDITAL
+    for papeis in ("publicador", "publicador+auditor")
 }
 
 

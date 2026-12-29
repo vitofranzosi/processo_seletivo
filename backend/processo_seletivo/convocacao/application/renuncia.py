@@ -32,6 +32,7 @@ from processo_seletivo.inscricoes.domain.titularidade import exigir_titularidade
 from processo_seletivo.inscricoes.models import Inscricao
 from processo_seletivo.processos.domain.finalizacao import PROCESSO_FINAL
 from processo_seletivo.processos.models import ProcessoSeletivo
+from processo_seletivo.publicacoes.application.atendimento import contato_vigente
 from processo_seletivo.publicacoes.application.selectors import effective_version
 from processo_seletivo.shared.api.problems import DomainError
 from processo_seletivo.shared.application.commands import after_commit, command_context
@@ -302,7 +303,11 @@ def pedir_codigo(*, conta, inscricao, origem=""):
     if not admitida.admitida:
         recusar(admitida)
     return confirmacao.pedir_codigo(
-        conta=conta, finalidade=FINALIDADE, alvo=inscricao.pk, origem=origem
+        conta=conta,
+        finalidade=FINALIDADE,
+        alvo=inscricao.pk,
+        origem=origem,
+        contato=contato_vigente(inscricao.edital_id).email,
     )
 
 

@@ -25,6 +25,7 @@ from dataclasses import dataclass
 from datetime import date, datetime
 
 from django.conf import settings
+from django.utils.functional import SimpleLazyObject
 
 from processo_seletivo.identidade.models import CandidateIdentity
 from processo_seletivo.inscricoes.domain.pessoais import digitos, formatar_cpf
@@ -62,17 +63,26 @@ def normalizar_cpf(valor: str) -> str:
     return digitos(valor)
 
 
+def _canal_da_conta(request, candidato):
+    from processo_seletivo.portal import canal_da_conta
+
+    # `CHAVE_DO_DESTINO` das views, que importam este módulo.
+    return canal_da_conta.da_requisicao(candidato, request.session.get("portal_acesso_destino", ""))
+
+
 def contexto_candidato(request):
     """A identidade do candidato em todo template do portal, para o cabeçalho poder oferecer `Sair`.
 
     Separado de `contexto_identidade`, que é da interface administrativa: são dois eixos, com
     chaves de sessão distintas, e um não identifica no outro (FR-039).
     """
+    candidato = identidade_da_sessao(request)
     return {
-        "candidato": identidade_da_sessao(request),
+        "candidato": candidato,
         # Onde pedir ajuda quando o sistema não resolve sozinho. No contexto, e não em cada view,
         # porque quem escreve a próxima tela de beco sem saída não vai lembrar de passá-lo.
-        "atendimento": getattr(settings, "PORTAL_ATENDIMENTO", ""),
+        # **Preguiçoso**: quase nenhuma tela o mostra, e descobri-lo lê o banco (238).
+        "atendimento": SimpleLazyObject(lambda: _canal_da_conta(request, candidato)),
     }
 
 

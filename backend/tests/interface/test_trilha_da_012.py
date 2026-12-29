@@ -42,7 +42,12 @@ def cenario(gestor, api_client, manager_headers, raiz_de_arquivos):
         {
             "institutionalCode": "PS-2026-F1",
             "title": "Processo com trilha",
-            "firstEdital": {"number": "F1", "year": 2026, "title": "Edital da trilha"},
+            "firstEdital": {
+                "number": "F1",
+                "year": 2026,
+                "contactEmail": "selecao@exemplo.test",
+                "title": "Edital da trilha",
+            },
         },
         seed=SEED,
         com_documentos=True,

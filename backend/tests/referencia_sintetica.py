@@ -582,7 +582,12 @@ def test_regerar(db, api_client, chave):
         {
             "institutionalCode": "SINT-2027",
             "title": "Processo sintético",
-            "firstEdital": {"number": "1", "year": 2027, "title": "Edital sintético"},
+            "firstEdital": {
+                "number": "1",
+                "year": 2027,
+                "contactEmail": "selecao@exemplo.test",
+                "title": "Edital sintético",
+            },
         },
         format="json",
         HTTP_AUTHORIZATION="Bearer gestor-x|cefor|processo:criar,processo:ativar,edital:criar",

@@ -112,7 +112,12 @@ def test_o_membro_paga_o_mesmo_com_uma_e_com_onze_comissoes(client, base, monkey
         payload = {
             **process_payload,
             "institutionalCode": f"PS-2026-{n:03d}",
-            "firstEdital": {"number": f"{n:02d}", "year": 2026, "title": f"Edital {n}"},
+            "firstEdital": {
+                "number": f"{n:02d}",
+                "year": 2026,
+                "contactEmail": "selecao@exemplo.test",
+                "title": f"Edital {n}",
+            },
         }
         cabecalhos = {**manager_headers, "HTTP_IDEMPOTENCY_KEY": f"160-escala-processo-{n}"}
         criado = api_client.post("/api/v1/admin/processos", payload, format="json", **cabecalhos)

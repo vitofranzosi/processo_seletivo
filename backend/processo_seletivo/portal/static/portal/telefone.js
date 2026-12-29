@@ -14,13 +14,11 @@
    mesma que ele devolveria.
 
    Apagar continua funcionando: a máscara é recalculada a partir dos dígitos, então o cursor nunca
-   fica preso atrás de um parêntese que a pessoa não consegue remover. */
-(function () {
-  var campo = document.getElementById("telefone");
-  if (!campo) {
-    return;
-  }
+   fica preso atrás de um parêntese que a pessoa não consegue remover.
 
+   **Também o contato do Edital, na gestão** (238, UX-4101): o campo com `data-telefone` ganha a
+   mesma máscara e a mesma recusa, mas é opcional — vazio, ele está certo. */
+(function () {
   /* `+55 27 99999-0000` é como a agenda do celular e o autopreenchimento entregam um número
      brasileiro. Sem tirar o código do país, os onze primeiros dígitos viravam `(55) 27999-9900`:
      outro número, que o servidor recusava, e a pessoa redigitava o que estava certo (206).
@@ -51,42 +49,52 @@
     return "(" + numero.slice(0, 2) + ") " + numero.slice(2, 7) + "-" + numero.slice(7);
   }
 
-  /* A marca de erro é do servidor até a pessoa mexer no campo. Ao carregar, este script só diz
-     ao navegador o que falta; quem foi recusado — por não informar, ou por um DDD que não existe,
-     que o script nem conhece — continua com a marca que o servidor pôs. Uma versão anterior
-     refazia a marca ao carregar, pelo comprimento, e apagava justamente essas duas recusas (206). */
-  var mexeu = false;
+  function preparar(campo, opcional) {
+    /* A marca de erro é do servidor até a pessoa mexer no campo. Ao carregar, este script só diz
+       ao navegador o que falta; quem foi recusado — por não informar, ou por um DDD que não existe,
+       que o script nem conhece — continua com a marca que o servidor pôs. Uma versão anterior
+       refazia a marca ao carregar, pelo comprimento, e apagava justamente essas duas recusas (206). */
+    var mexeu = false;
 
-  function conferir() {
-    var numero = digitos(campo.value);
-    var vazio = numero.length === 0;
-    var completo = numero.length === 10 || numero.length === 11;
-    campo.setCustomValidity(
-      completo
-        ? ""
-        : vazio
-          ? "Informe seu telefone com DDD, como (27) 99999-0000."
-          : "Confira o telefone: informe o DDD e o número, como (27) 99999-0000."
-    );
-    if (!mexeu) {
-      return;
+    function conferir() {
+      var numero = digitos(campo.value);
+      var vazio = numero.length === 0;
+      var completo = numero.length === 10 || numero.length === 11;
+      campo.setCustomValidity(
+        completo || (vazio && opcional)
+          ? ""
+          : vazio
+            ? "Informe seu telefone com DDD, como (27) 99999-0000."
+            : "Confira o telefone: informe o DDD e o número, como (27) 99999-0000."
+      );
+      if (!mexeu) {
+        return;
+      }
+      if (completo || (vazio && opcional)) {
+        campo.removeAttribute("aria-invalid");
+      } else {
+        campo.setAttribute("aria-invalid", "true");
+      }
     }
-    if (completo) {
-      campo.removeAttribute("aria-invalid");
-    } else {
-      campo.setAttribute("aria-invalid", "true");
-    }
+
+    campo.addEventListener("input", function () {
+      var noFim = campo.selectionStart === campo.value.length;
+      campo.value = mascarar(digitos(campo.value));
+      if (noFim) {
+        campo.setSelectionRange(campo.value.length, campo.value.length);
+      }
+      mexeu = true;
+      conferir();
+    });
+    campo.addEventListener("blur", conferir);
+    conferir();
   }
 
-  campo.addEventListener("input", function () {
-    var noFim = campo.selectionStart === campo.value.length;
-    campo.value = mascarar(digitos(campo.value));
-    if (noFim) {
-      campo.setSelectionRange(campo.value.length, campo.value.length);
-    }
-    mexeu = true;
-    conferir();
+  var daInscricao = document.getElementById("telefone");
+  if (daInscricao) {
+    preparar(daInscricao, false);
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("[data-telefone]"), function (campo) {
+    preparar(campo, true);
   });
-  campo.addEventListener("blur", conferir);
-  conferir();
 })();

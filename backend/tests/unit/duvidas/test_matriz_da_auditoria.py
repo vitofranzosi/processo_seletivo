@@ -23,7 +23,7 @@ from tests.fixtures.corpus import conteudo, contexto_do_corpus
 from tests.unit.duvidas.conftest import em
 
 DEPOIS_DAS_RETIFICACOES = em("2026-10-20T12:00:00-03:00")
-SEM_CANAL = "Nem o Edital nem a implantação informam um canal para dúvidas."
+SEM_CANAL = "Nem o Edital nem a unidade informam um canal para dúvidas."
 
 
 def responder_no_corpus(nome, codigo, instante=DEPOIS_DAS_RETIFICACOES, **parametros):

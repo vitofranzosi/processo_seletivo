@@ -864,7 +864,6 @@ nomeia a variável.
 | `EMAIL_HOST_USER` | comum | `<SMTP_USUARIO>` | Trocar de servidor: §16.5; testar: §10.4 |
 | `EMAIL_HOST_PASSWORD` | segredo | do cofre | Rotação: §16.5; testar: §10.4 |
 | `DEFAULT_FROM_EMAIL` | obrigatória, comum | `<REMETENTE>` | Recusa se vazio (`production.py:173-178`) |
-| `PORTAL_ATENDIMENTO` | obrigatória, comum | e-mail, telefone ou página do atendimento | Recusa se vazio; aparece em duas telas do candidato (`production.py:209-220`) |
 | `PORTAL_ATRAS_DE_PROXY` | obrigatória, comum | `true` | Recusa sem declaração (`production.py:189-207`). Com `true`, o portal e a entrada LDAP da gestão leem o **último** item do `X-Forwarded-For`, o que o proxy declarado escreveu (`shared/origem.py`) |
 | `API_AUTHENTICATION_CLASSES` | obrigatória, comum | `rest_framework.authentication.RemoteUserAuthentication` | **Provisório, e nega tudo.** Passa na barreira (`production.py:302-327`) e **não autentica ninguém**, porque não há `RemoteUserBackend`: a API admin e o `/metrics` respondem 403 (ensaiado). Troque pela classe institucional quando existir |
 | `GESTAO_PROVEDOR_INSTITUCIONAL` | obrigatória, comum | `processo_seletivo.seguranca.provedores.ldap_ifes.ProvedorLDAPIfes` | Produção não aceita outro (`production.py:306-319`) |
@@ -954,7 +953,6 @@ EMAIL_USE_TLS=true
 EMAIL_HOST_USER=<SMTP_USUARIO>
 EMAIL_HOST_PASSWORD=<SMTP_SENHA>
 DEFAULT_FROM_EMAIL=<REMETENTE>
-PORTAL_ATENDIMENTO="<CANAL_DE_ATENDIMENTO>"
 PORTAL_ATRAS_DE_PROXY=true
 API_AUTHENTICATION_CLASSES=rest_framework.authentication.RemoteUserAuthentication
 GESTAO_PROVEDOR_INSTITUCIONAL=processo_seletivo.seguranca.provedores.ldap_ifes.ProvedorLDAPIfes
@@ -1115,7 +1113,6 @@ EMAIL_TIMEOUT=20
 EMAIL_HOST_USER=<SMTP_USUARIO>
 EMAIL_HOST_PASSWORD=<SMTP_SENHA>
 DEFAULT_FROM_EMAIL=<REMETENTE>
-PORTAL_ATENDIMENTO="<CANAL_DE_ATENDIMENTO>"
 ```
 
 **Só STARTTLS.** O sistema não fala SSL implícito: `EMAIL_USE_TLS=true` negocia a segurança
@@ -1205,7 +1202,7 @@ import os
 from django.conf import settings as s
 print(os.environ["DJANGO_SETTINGS_MODULE"])
 for nome in ("EMAIL_BACKEND", "EMAIL_HOST", "EMAIL_PORT", "EMAIL_USE_TLS", "EMAIL_TIMEOUT",
-             "EMAIL_HOST_USER", "DEFAULT_FROM_EMAIL", "PORTAL_ATENDIMENTO",
+             "EMAIL_HOST_USER", "DEFAULT_FROM_EMAIL",
              "AVISOS_AOS_CANDIDATOS", "AVISOS_LIMITE_POR_MINUTO",
              "ASSISTENTE_PILOTO", "ASSISTENTE_SERVICO", "ASSISTENTE_ENDERECO", "ASSISTENTE_MODELO",
              "ASSISTENTE_QUANTIZACAO", "ASSISTENTE_CONTEXTO_TOKENS",
@@ -1394,6 +1391,13 @@ sempre depois da primeira vez — a unidade que editou ou inativou os modelos co
 **As demais entram pela aplicação**, e não por esse arquivo: o Administrador institucional as
 cadastra na tela "Unidades", com motivo e trilha (`110`). Editar o arquivo depois da instalação não
 tem efeito nenhum.
+
+**A unidade da semente nasce sem canal de atendimento**, e o Administrador institucional o preenche na
+mesma tela, antes de abrir o sistema ao público (`238`). É o canal que as mensagens e as telas dizem
+quando o Edital não declara o próprio, e o da conta do candidato. Enquanto faltar, o Diagnóstico do
+ambiente mostra "Canal de atendimento das unidades" em atenção. Numa atualização a partir de versão
+anterior à `238`, copie para lá o valor que estava em `PORTAL_ATENDIMENTO`: a variável deixou de ser lida
+e pode sair do `app.env`.
 
 **Como verificar:**
 
@@ -3532,7 +3536,7 @@ OPERAÇÃO
 [ ] Timers ativos: ps-backup, ps-verificar, ps-diagnostico, ps-limpeza, ps-avisos, ps-ifes-ads, (ps-ceps), certbot
 [ ] Procedimento de atualização e de rollback lido pela equipe (§22, §23)
 [ ] Runbook (§24) acessível fora da VM
-[ ] Canal PORTAL_ATENDIMENTO atendido por alguém
+[ ] Canal de atendimento de cada unidade ativa preenchido na tela "Unidades", e atendido por alguém
 [ ] Recuperação de acesso (237): provas, representantes, guarda do requerimento e regra do prazo validados pela instituição; procedimento lido
     (specs/237-recuperacao-de-acesso/procedimento.md); em cada unidade, alguém que registre o pedido e OUTRA pessoa com o papel de Gestor
 [ ] Calendário de congelamento: sem deploy no último dia de inscrições nem na publicação

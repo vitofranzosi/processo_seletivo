@@ -41,7 +41,7 @@ from processo_seletivo.duvidas.domain.estruturas import (
 from processo_seletivo.duvidas.domain.estruturas_do_piloto import CALCULADA, Fonte
 from processo_seletivo.duvidas.domain.origem import origens
 from processo_seletivo.duvidas.domain.respostas import responder
-from processo_seletivo.editais.domain import grupos, residencia
+from processo_seletivo.editais.domain import contato, grupos, residencia
 from processo_seletivo.editais.domain import validade as regra_da_validade
 from processo_seletivo.editais.domain.documentos import NAO_SE_APLICA, OBRIGATORIO, aplicabilidade
 from processo_seletivo.editais.domain.fase_do_evento import marcos_pendentes
@@ -197,6 +197,14 @@ def _secoes_que_nenhuma_pergunta_mostra(contexto: Contexto, cartoes):
     if clausula:
         cartao = leitura.texto(
             leitura.onde_secao({"title": "Prazo de validade"}), "/validity", clausula
+        )
+        faltando.append(
+            replace(cartao, origens=origens(cartao.caminho, contexto.proveniencias, contexto.atos))
+        )
+    # O contato (238, FR-14045): o item sai no fim de "Informações gerais", e não no texto dela.
+    if clausula := contato.clausula(contato.do_conteudo(contexto.conteudo)):
+        cartao = leitura.texto(
+            leitura.onde_secao({"title": "Informações gerais"}), f"/{contato.EMAIL}", clausula
         )
         faltando.append(
             replace(cartao, origens=origens(cartao.caminho, contexto.proveniencias, contexto.atos))

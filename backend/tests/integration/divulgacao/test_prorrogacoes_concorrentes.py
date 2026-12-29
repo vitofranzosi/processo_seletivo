@@ -41,7 +41,12 @@ def _edital_com_inicio(api_client, manager_headers, process_payload, n):
         {
             **process_payload,
             "institutionalCode": f"PS-187-{n:04d}",
-            "firstEdital": {"number": f"{n + 100}", "year": 2026, "title": f"Edital {n}"},
+            "firstEdital": {
+                "number": f"{n + 100}",
+                "year": 2026,
+                "contactEmail": "selecao@exemplo.test",
+                "title": f"Edital {n}",
+            },
         },
         # Identificadores próprios por Edital: os do rascunho padrão são fixos, e o segundo Edital
         # colidiria com o primeiro.

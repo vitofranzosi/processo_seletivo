@@ -17,6 +17,7 @@ from django.urls import reverse
 
 from processo_seletivo.inscricoes.application.rascunho import anexar_documento
 from processo_seletivo.inscricoes.application.submissao import enviar_inscricao
+from tests.fixtures.autoridades import declarar_canal
 from tests.fixtures.candidato import MARIA, MODALIDADE_AC, TELEFONE, identificar, pdf
 from tests.fixtures.selecao import DOCUMENTO_DE_TODOS, DOCUMENTO_DO_PERFIL
 
@@ -47,22 +48,24 @@ def com_inscricao_enviada(client, inscricao_de_maria):
     )
 
 
-def test_o_cpf_congelado_diz_com_quem_falar(client, settings, com_inscricao_enviada):
-    settings.PORTAL_ATENDIMENTO = "selecao@cefor.ifes.edu.br"
+def test_o_cpf_congelado_diz_com_quem_falar(client, com_inscricao_enviada):
+    """O contato do Edital da inscrição enviada, e não o canal da unidade (238, FR-14051)."""
+    declarar_canal("unidade@cefor.ifes.edu.br")
     identificar(client, MARIA)
 
     corpo = client.get(reverse("portal:meus-dados")).content.decode()
 
     assert "Para corrigi-lo, fale com" in corpo
-    assert 'href="mailto:selecao@cefor.ifes.edu.br"' in corpo
+    assert 'href="mailto:selecao@exemplo.test"' in corpo
+    assert "unidade@cefor.ifes.edu.br" not in corpo
 
 
 def test_o_convite_de_reconciliacao_diz_com_quem_falar(
-    client, settings, desafio_consumido, candidatos_registrados
+    client, desafio_consumido, candidatos_registrados
 ):
     from processo_seletivo.identidade.application import associacao
 
-    settings.PORTAL_ATENDIMENTO = "https://cefor.ifes.edu.br/atendimento"
+    declarar_canal("https://cefor.ifes.edu.br/atendimento")
     associacao.abrir_reconciliacao(desafio_consumido, [candidatos_registrados[0]])
     sessao = client.session
     sessao["portal_acesso_desafio"] = str(desafio_consumido.pk)
@@ -76,11 +79,9 @@ def test_o_convite_de_reconciliacao_diz_com_quem_falar(
 
 
 def test_sem_atendimento_declarado_a_frase_generica_e_o_que_sobra(
-    client, settings, com_inscricao_enviada
+    client, com_inscricao_enviada, sem_contato_declarado
 ):
-    """Em produção a variável é obrigatória; em desenvolvimento ela pode faltar, e a tela não
-    quebra por isso — apenas volta a dizer o que dizia antes."""
-    settings.PORTAL_ATENDIMENTO = ""
+    """Edital do acervo numa unidade ainda sem canal: a tela não quebra, e diz a frase genérica."""
     identificar(client, MARIA)
 
     corpo = client.get(reverse("portal:meus-dados")).content.decode()

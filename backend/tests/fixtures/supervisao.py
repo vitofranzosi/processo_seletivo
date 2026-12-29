@@ -115,7 +115,7 @@ def publicar_no_processo(
     """Mais um Edital **no mesmo Processo**, publicado."""
     criado = api_client.post(
         f"/api/v1/admin/processos/{processo.id}/editais",
-        {"number": number, "year": year, "title": title},
+        {"number": number, "year": year, "contactEmail": "selecao@exemplo.test", "title": title},
         format="json",
         **{**manager_headers, "HTTP_IDEMPOTENCY_KEY": f"{chave}-criar"},
     )

@@ -6,6 +6,7 @@ Onze mensagens e três desfechos do correio: aceita, recusada em definitivo e fo
 import re
 from contextlib import suppress
 from types import SimpleNamespace
+from uuid import uuid4
 
 import pytest
 from django.core import mail
@@ -59,7 +60,7 @@ def _a_equipe(monkeypatch):
     monkeypatch.setattr(notificacoes, "_uma_inscricao", lambda _caso: None)
     monkeypatch.setattr(notificacoes, "_quem_e", lambda _email: "presidente.real")
     monkeypatch.setattr(notificacoes, "destinatarios", lambda **_k: (DESTINO,))
-    caso = SimpleNamespace(edital=SimpleNamespace(number="1", year=2026))
+    caso = SimpleNamespace(edital=SimpleNamespace(pk=uuid4(), number="1", year=2026))
     with suppress(Exception):
         notificacoes._entregar(para=DESTINO, caso=caso)
 
@@ -73,6 +74,7 @@ def _convite(monkeypatch):
 
     class Convite:
         pk = None
+        edital_id = uuid4()
         email_canonico = DESTINO
         objects = SimpleNamespace(filter=lambda **_k: SimpleNamespace(update=lambda **_u: 1))
 

@@ -209,7 +209,12 @@ def test_edital_creation_loses_to_a_concurrent_process_closure(api_client, edita
         add_edital(
             actor=Actor("gestor", "cefor", frozenset({"edital:criar"})),
             processo_id=processo.id,
-            data={"number": "99", "year": 2026, "title": "Depois do fim"},
+            data={
+                "number": "99",
+                "year": 2026,
+                "contactEmail": "selecao@exemplo.test",
+                "title": "Depois do fim",
+            },
             idempotency_key="concorrencia-edital-1",
             correlation_id="concorrencia",
         )
@@ -250,7 +255,12 @@ def test_process_cancellation_waits_for_a_concurrent_edital_creation(api_client,
                 add_edital(
                     actor=Actor("gestor", "cefor", frozenset({"edital:criar"})),
                     processo_id=processo.id,
-                    data={"number": "02", "year": 2026, "title": "Segundo Edital"},
+                    data={
+                        "number": "02",
+                        "year": 2026,
+                        "contactEmail": "selecao@exemplo.test",
+                        "title": "Segundo Edital",
+                    },
                     idempotency_key="concorrencia-edital-2",
                     correlation_id="concorrencia",
                 )

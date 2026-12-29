@@ -47,7 +47,6 @@ RECORTE = {"perfil_id": PROFILE_ID, "marco_id": MARCO}
 @pytest.fixture
 def montar(db, gestor, api_client, manager_headers, process_payload, raiz_de_arquivos, settings):
     settings.EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
-    settings.PORTAL_ATENDIMENTO = "selecao@exemplo.test"
     mail.outbox.clear()
 
     def _montar(forma=FORMA_POR_PUBLICACAO, geral=2, **extras):

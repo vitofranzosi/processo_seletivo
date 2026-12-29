@@ -51,7 +51,8 @@ from processo_seletivo.avisos.domain import estado as estado_
 from processo_seletivo.avisos.domain import nomes, resposta
 from processo_seletivo.avisos.domain.mensagem import CABECALHOS, para_a_pessoa
 from processo_seletivo.identidade.application.endereco import endereco_vigente
-from processo_seletivo.shared.correio import novo_identificador
+from processo_seletivo.publicacoes.application.atendimento import contato_vigente
+from processo_seletivo.shared.correio import novo_identificador, responder_a
 
 logger = logging.getLogger("processo_seletivo.avisos")
 
@@ -458,6 +459,8 @@ def _mensagem(destinatario, conexao, endereco):
         body=corpo,
         from_email=remetente,
         to=[endereco],
+        # O contato em vigor agora, e não o do dia da confirmação (238, FR-14033).
+        reply_to=responder_a(remetente, contato_vigente(aviso.edital_id).email),
         headers={**CABECALHOS, "Message-ID": novo_identificador()},
         connection=conexao,
     )
@@ -469,6 +472,8 @@ def _mensagem(destinatario, conexao, endereco):
     # O remetente vazio só existe fora de produção, que recusa subir sem `DEFAULT_FROM_EMAIL`.
     if mensagem.from_email:
         sanitize_address(mensagem.from_email, codificacao)
+    for endereco in mensagem.reply_to:
+        sanitize_address(endereco, codificacao)
     mensagem.message()
     return mensagem
 

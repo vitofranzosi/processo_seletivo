@@ -33,7 +33,7 @@ SERRA = {
     "cabecalho_1": "Campus Serra",
     "cabecalho_2": "",
     "local": "Serra (ES)",
-    "atendimento": "",
+    "atendimento": "atendimento@serra.example",
 }
 
 
@@ -250,6 +250,7 @@ def test_o_aviso_da_moldura_aparece_quando_muda_o_numero_de_ativas(administrador
             reverse("interface:unidade-editar", args=["cefor"]),
             {
                 **{k: v for k, v in CEFOR.items() if k not in ("cabecalho", "ativa")},
+                "atendimento": "cefor@ifes.example",
                 "cabecalho_1": CEFOR["cabecalho"][0],
                 "cabecalho_2": CEFOR["cabecalho"][1],
                 "sigla": "CEFOR",
@@ -268,6 +269,7 @@ def test_a_edicao_mostra_antes_e_depois_e_ignora_o_codigo(administradora):
     rota = reverse("interface:unidade-editar", args=["cefor"])
     campos = {
         **{k: v for k, v in CEFOR.items() if k not in ("cabecalho", "ativa")},
+        "atendimento": "cefor@ifes.example",
         "cabecalho_1": CEFOR["cabecalho"][0],
         "cabecalho_2": CEFOR["cabecalho"][1],
         "local": "Serra (ES)",
@@ -299,6 +301,7 @@ def test_a_versao_antiga_e_recusada_na_tela(administradora):
     rota = reverse("interface:unidade-editar", args=["cefor"])
     campos = {
         **{k: v for k, v in CEFOR.items() if k not in ("cabecalho", "ativa")},
+        "atendimento": "cefor@ifes.example",
         "cabecalho_1": CEFOR["cabecalho"][0],
         "cabecalho_2": CEFOR["cabecalho"][1],
         "local": "Serra (ES)",
@@ -398,5 +401,5 @@ def test_a_trilha_da_unidade_le_os_atos(client, settings):
 
     assert pagina.count("Alteração da unidade") == 3
     assert "Registro da unidade" in pagina
-    assert "<dt>Canal de atendimento</dt><dd>— → serra@ifes.edu.br</dd>" in pagina
+    assert "<dd>atendimento@serra.example → serra@ifes.edu.br</dd>" in pagina
     assert "Ativa → Desativada" in pagina and "Desativada → Ativa" in pagina

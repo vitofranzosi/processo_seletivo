@@ -9,6 +9,7 @@ from django.urls import reverse
 
 from processo_seletivo.identidade.application import associacao
 from processo_seletivo.identidade.models import DesafioDeAcesso
+from tests.fixtures.autoridades import declarar_canal
 from tests.fixtures.candidato import JOAO, MARIA, identificar
 from tests.fixtures.recuperacao import conta_com_inscricao
 
@@ -19,8 +20,8 @@ LISTA = reverse("portal:inscricoes")
 
 
 @pytest.fixture(autouse=True)
-def contato(settings):
-    settings.PORTAL_ATENDIMENTO = "contato@exemplo.test"
+def contato(db):
+    declarar_canal("contato@exemplo.test")
 
 
 def test_o_convite_a_quem_enviou_e_entra_por_um_so(client, selecao):
