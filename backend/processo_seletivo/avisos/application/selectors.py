@@ -196,7 +196,7 @@ def historico(aviso, *, agora):
                 "motivo": nomes.MOTIVO_DA_INELEGIBILIDADE.get(destinatario.elegibilidade, ""),
                 "tentativas": len(tentativas),
                 # 236 (FR-13861): o endereço usado, quando foi a última, e por que não saiu.
-                "endereco": destinatario.endereco,
+                "endereco": destinatario.para_onde_foi,
                 "ultima_em": tentativas[-1].iniciada_em if tentativas else None,
                 "recusa": _recusa(destinatario, estado),
             }

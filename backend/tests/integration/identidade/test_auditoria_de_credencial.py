@@ -13,6 +13,7 @@ import re
 import pytest
 from django.core import mail
 from django.urls import reverse
+from django.utils import timezone
 
 from processo_seletivo.auditoria.models import RegistroAuditoria
 from processo_seletivo.identidade.application import associacao
@@ -133,7 +134,9 @@ def test_o_ato_e_o_registro_commitam_juntos(client, dentro, monkeypatch):
     monkeypatch.setattr(nucleo, "registrar_ato", explodir)
 
     with pytest.raises(RuntimeError):
-        nucleo.adicionar(dentro, email_canonico=NOVO, email_como_informado=NOVO)
+        nucleo.adicionar(
+            dentro, email_canonico=NOVO, email_como_informado=NOVO, sessao=timezone.now()
+        )
 
     assert not CandidateEmail.objects.filter(email_canonico=NOVO).exists(), (
         "a credencial não pode sobreviver ao registro que a explica"

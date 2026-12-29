@@ -394,6 +394,12 @@ class DestinatarioDoAviso(_AppendOnly):
         quem = f"inscrição {self.inscricao_id}" if self.inscricao_id else f"membro {self.membro_id}"
         return f"{quem} no aviso {self.aviso_id}"
 
+    @property
+    def para_onde_foi(self) -> str:
+        """O endereço da última tentativa: o confirmado, salvo se ele já tinha saído da conta."""
+        ultima = max(self.tentativas.all(), key=lambda item: item.numero, default=None)
+        return (ultima.endereco_usado if ultima else "") or self.endereco
+
 
 class TentativaDeEnvio(_AppendOnly):
     """O início de uma tentativa, gravado **antes** de chamar o servidor de correio (`R-003`)."""
@@ -403,6 +409,9 @@ class TentativaDeEnvio(_AppendOnly):
     )
     numero = models.PositiveSmallIntegerField()
     iniciada_em = models.DateTimeField()
+    # Para onde esta tentativa foi, **só quando não foi ao endereço confirmado** (237, FR-13912): o
+    # e-mail saiu da conta entre a confirmação e o envio, e o do destinatário não se reescreve.
+    endereco_usado = models.CharField(max_length=255, blank=True, default="")
 
     class Meta:
         constraints = [

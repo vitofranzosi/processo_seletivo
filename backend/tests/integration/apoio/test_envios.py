@@ -57,6 +57,9 @@ MENSAGENS = {
     nomes.MUDANCA_NO_ACESSO: lambda _m: do_acesso.avisar_mudanca_de_credencial(
         para=DESTINO, endereco="x@y.test", acao="adicionado", atendimento="", pessoa=MARIA.subject
     ),
+    nomes.PEDIDO_DE_RECUPERACAO: lambda _m: do_acesso.avisar_pedido_de_recuperacao(
+        destinatarios=[DESTINO], endereco="x@y.test", escopo="cefor", pessoa=MARIA.subject
+    ),
     nomes.CONFIRMACAO_DA_INSCRICAO: lambda _m: da_inscricao.enviar_comprovante(
         para=DESTINO, dados=COMUNS, pessoa=MARIA.subject
     ),
@@ -73,7 +76,7 @@ MENSAGENS = {
 }
 
 
-def test_sao_as_sete_mensagens_do_vocabulario():
+def test_sao_as_oito_mensagens_do_vocabulario():
     assert set(MENSAGENS) == set(nomes.MENSAGENS)
 
 

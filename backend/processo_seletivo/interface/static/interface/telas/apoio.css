@@ -65,6 +65,10 @@
 .quando-do-passo{color:var(--texto-fraco);font-size:.875rem}
 .codigo-de-referencia{letter-spacing:.06em;white-space:nowrap}
 
+/* A página de recuperar o acesso (237): o botão fecha o painel, e os e-mails alinham com o texto dele. */
+.consequencias .caixas-da-conta{padding-left:0;margin:0 0 .75rem}
+.consequencias form .salvar{margin:.75rem 0 0;padding:0;border-top:0}
+
 @media (max-width:48rem){
   .mensagens-enviadas summary{grid-template-columns:1rem minmax(0,1fr)}
   .mensagens-enviadas summary>span{grid-column:2}

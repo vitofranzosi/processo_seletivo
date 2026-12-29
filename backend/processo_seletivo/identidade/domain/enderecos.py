@@ -24,6 +24,12 @@ def canonizar(valor: str) -> str:
     return valor.strip().lower()
 
 
+def encobrir(valor: str) -> str:
+    """`ma•••@ex.br`: o bastante para a pessoa reconhecer a caixa, e não para outra anotá-la."""
+    nome, _, dominio = (valor or "").partition("@")
+    return f"{nome[:2]}•••@{dominio}" if dominio else ""
+
+
 def endereco_aceitavel(valor: str) -> bool:
     """Forma utilizável, e nada além disso.
 

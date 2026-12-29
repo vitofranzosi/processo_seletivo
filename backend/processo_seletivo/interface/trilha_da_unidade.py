@@ -67,6 +67,9 @@ SITUACOES = {
     "revogado": "Revogado",
     # A designação para a formalização (117), no feminino do objeto.
     "revogada": "Revogada",
+    # A recuperação de acesso de um candidato (237); "Encerrada" já está acima.
+    "A_ESPERA": "À espera de aprovação",
+    "APROVADA": "Aprovada",
     # O assistente na página pública, habilitado ou desabilitado (170).
     "HABILITADO": "Habilitado",
     "DESABILITADO": "Desabilitado",
@@ -100,6 +103,7 @@ CONSULTADO_NO_APOIO = {
     "EnderecoSemConta": "Um endereço sem conta",
     "PessoaDaEquipe": "Alguém da equipe",
     "CodigoDeReferencia": "Um código de referência",
+    "RecuperacaoDeAcesso": "O acesso de um candidato",
 }
 
 ORIGENS_DO_AVISO = {"RESULTADO": "aviso de resultado", "CHAMADA": "aviso de chamada"}

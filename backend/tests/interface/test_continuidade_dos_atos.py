@@ -215,6 +215,7 @@ INVENTARIO = {
     "central-de-captacao-tv-retirar": (FORA, FORA_ADMINISTRACAO),
     "apoio": (FORA, FORA_APOIO),
     "apoio-reenviar-confirmacao": (FORA, FORA_APOIO),
+    "apoio-recuperar": (FORA, FORA_APOIO),
     "acessos-conceder": (FORA, FORA_ADMINISTRACAO),
     "acessos-revogar": (FORA, FORA_ADMINISTRACAO),
     "acessos-formalizacao": (FORA, FORA_ADMINISTRACAO),

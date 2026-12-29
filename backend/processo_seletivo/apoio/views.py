@@ -8,12 +8,15 @@ ele ficaria no histórico do navegador e no registro de acesso do servidor (FR-1
 from uuid import UUID
 
 from django.shortcuts import redirect, render
+from django.utils import timezone
 from django.views.decorators.http import require_http_methods, require_POST
 
+from processo_seletivo.apoio import recuperacao
 from processo_seletivo.apoio.application import causa as causas
 from processo_seletivo.apoio.application import consulta, equipe, falha, linha, mensagens, procura
 from processo_seletivo.apoio.application import pessoa as da_pessoa
 from processo_seletivo.apoio.application import resposta as respostas
+from processo_seletivo.identidade.application.endereco import endereco_da_inscricao
 from processo_seletivo.inscricoes.application import confirmacao
 from processo_seletivo.inscricoes.domain.pessoais import mascarar_cpf
 from processo_seletivo.inscricoes.models import Inscricao
@@ -88,6 +91,13 @@ def pessoa(request, conta_id):
             # chega a ele pela Classificação.
             "pode_ver_percurso": ator.can("comissao:gerir") or ator.can("auditoria:consultar"),
             "reenvio": _reenvio_feito(request, conta),
+            # A recuperação de quem perdeu todos os e-mails tem página e permissões próprias (237):
+            # esta continua só lendo.
+            "pode_recuperar": recuperacao.pode_abrir(ator),
+            "recuperacao_aberta": any(
+                item.em_aberto(timezone.now())
+                for item in conta.recuperacoes.filter(institution_scope=ator.institution_scope)
+            ),
         },
     )
 
@@ -113,6 +123,7 @@ def _bloco(ator, lida, situacao):
         else respostas.da_inscricao(situacao, confirmacao_nao_saiu=nao_saiu),
         "confirmacao_nao_saiu": nao_saiu,
         "confirmacao_em_duvida": em_duvida,
+        "reenviar_a": endereco_da_inscricao(inscricao) if pendente else "",
         "pode_reenviar": pendente
         and ator.can(consulta.REENVIAR)
         and inscricao.versao_aceita_id is not None,

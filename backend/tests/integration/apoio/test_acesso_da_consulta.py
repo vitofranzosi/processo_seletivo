@@ -25,11 +25,12 @@ def _pagina(conta=None):
     return reverse("interface:apoio-pessoa", args=[(conta or _conta()).pk])
 
 
-def test_o_papel_so_consulta_e_so_o_gestor_reenvia():
+def test_o_papel_consulta_e_so_o_gestor_reenvia():
     com = lambda permissao: {p for p, (_, lista) in PAPEIS.items() if permissao in lista}  # noqa: E731
     assert com(consulta.CONSULTAR) == {"gestor", "apoio"}
     assert com(consulta.REENVIAR) == {"gestor"}
-    assert permissoes_de(["apoio"]) == {consulta.CONSULTAR}
+    # E registra o pedido de recuperação de acesso, desde a `237`; outra pessoa aprova.
+    assert permissoes_de(["apoio"]) == {consulta.CONSULTAR, "recuperacao:pedir"}
     assert DESCRICOES["apoio"]
 
 

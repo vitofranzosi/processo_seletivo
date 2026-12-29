@@ -59,13 +59,19 @@ from processo_seletivo.editais.domain.documentos import (
 from processo_seletivo.identidade.application import associacao
 from processo_seletivo.identidade.application import credenciais as nucleo_da_identidade
 from processo_seletivo.identidade.application import desafio as desafio_de_acesso
+from processo_seletivo.identidade.application import recuperacao as recuperacao_de_acesso
+from processo_seletivo.identidade.application.endereco import enderecos_da_conta
 from processo_seletivo.identidade.application.mensagem import (
     avisar_mudanca_de_credencial,
     enviar_codigo,
 )
 from processo_seletivo.identidade.domain import codigo as codigo_de_acesso
 from processo_seletivo.identidade.domain.enderecos import canonizar, endereco_aceitavel
-from processo_seletivo.identidade.models import VALIDADE_EM_MINUTOS, DesafioDeAcesso
+from processo_seletivo.identidade.models import (
+    VALIDADE_EM_MINUTOS,
+    DesafioDeAcesso,
+    RecuperacaoDeAcesso,
+)
 from processo_seletivo.inscricoes.application import confirmacao
 from processo_seletivo.inscricoes.application.lista_exigida import lista_exigida
 from processo_seletivo.inscricoes.application.rascunho import (
@@ -672,7 +678,7 @@ def _ao_acesso_sem_sessao(request):
     ela só existe depois do código provado, e ler o registro aqui seria a segunda leitura da mesma
     identidade, que `_inscricao_do_titular` já faz logo depois.
     """
-    if request.session.get(identidade_do_candidato.CHAVE_SESSAO):
+    if identidade_do_candidato.ha_sessao(request):
         return None
     return redirect(f"{reverse('portal:acesso')}?{urlencode({'destino': request.path})}")
 
@@ -1361,9 +1367,9 @@ def _abrir_retomada(request, desafio):
 def _decidir_a_quem_pertence(request, desafio, email_como_informado):
     """A decisão da FR-052, tomada **antes** de qualquer vínculo existir."""
     canonico = desafio.email_canonico
-    ja_verificado = associacao.identidade_da_credencial(canonico)
+    ja_verificado = associacao.quem_entra_por(canonico)
     if ja_verificado is not None:
-        return _entrar(request, ja_verificado)
+        return _entrar(request, ja_verificado, provado_em=desafio.consumido_em)
 
     correspondentes = associacao.correspondencia_historica(canonico)
     if correspondentes:
@@ -1371,10 +1377,14 @@ def _decidir_a_quem_pertence(request, desafio, email_como_informado):
         request.session[CHAVE_DO_DESAFIO] = str(desafio.pk)
         return redirect(reverse("portal:acesso-reconciliar"))
 
-    return _entrar(request, associacao.criar_identidade_com(canonico, email_como_informado))
+    return _entrar(
+        request,
+        associacao.criar_identidade_com(canonico, email_como_informado),
+        provado_em=desafio.consumido_em,
+    )
 
 
-def _entrar(request, identidade):
+def _entrar(request, identidade, *, provado_em):
     destino = request.session.get(CHAVE_DO_DESTINO, "")
     for chave in (
         CHAVE_DO_ENDERECO,
@@ -1385,7 +1395,7 @@ def _entrar(request, identidade):
         CHAVE_DO_TETO,
     ):
         request.session.pop(chave, None)
-    identidade_do_candidato.abrir_sessao(request, identidade)
+    identidade_do_candidato.abrir_sessao(request, identidade, provado_em=provado_em)
     if not destino:
         return redirect(reverse("portal:inscricoes"))
     # **Nome e CPF só a caminho de uma vaga** (062, `FR-1161`). Até a `062` todo destino era uma
@@ -1589,9 +1599,20 @@ def acesso_reconciliar(request):
         return _entrar(
             request,
             dona or associacao.criar_identidade_com(desafio.email_canonico, informado),
+            provado_em=desafio.consumido_em,
         )
 
-    contexto = {"erro": "", "vaga": _vaga_do_destino(request.session.get(CHAVE_DO_DESTINO, ""))}
+    contexto = {
+        "erro": "",
+        "vaga": _vaga_do_destino(request.session.get(CHAVE_DO_DESTINO, "")),
+        # Com recuperação aprovada, a frase é outra: foi a instituição que disse que este e-mail
+        # abre a conta, e não uma inscrição antiga (237, FR-13930).
+        "aprovado_pela_equipe": bool(
+            RecuperacaoDeAcesso.aprovadas(timezone.now())
+            .filter(email_canonico=desafio.email_canonico)
+            .exists()
+        ),
+    }
     if request.method != "POST":
         return render(request, "portal/acesso_reconciliar.html", contexto)
 
@@ -1602,17 +1623,23 @@ def acesso_reconciliar(request):
             "Tudo certo. Se mudar de ideia, você pode vincular a participação anterior enquanto "
             "não abrir nenhuma inscrição.",
         )
-        return _entrar(request, associacao.criar_identidade_com(desafio.email_canonico, informado))
+        return _entrar(
+            request,
+            associacao.criar_identidade_com(desafio.email_canonico, informado),
+            provado_em=desafio.consumido_em,
+        )
 
     identidade = associacao.confirmar_cpf(desafio, request.POST.get("cpf", ""))
+    if identidade is not None and identidade not in associacao.pelo_historico(
+        desafio.email_canonico
+    ):
+        # **Só a recuperação aprovada alcança a conta que já tem e-mail provado** (237). Decidido
+        # pela conta, e não por haver aprovação agora: encerrada neste instante, o caminho de baixo
+        # acrescentaria o e-mail a ela.
+        return _concluir_a_recuperacao(request, desafio, identidade, informado, contexto)
     if identidade is not None:
         vazia = identidade_do_candidato.identidade_autenticada(request)
-        # Lida **antes** do ato: é a caixa que a titular já usava que precisa saber (FR-018b).
-        principal = identidade.credenciais.filter(principal=True).first()
-        entraram = [informado]
         if desafio.finalidade == DesafioDeAcesso.Finalidade.RETOMAR and vazia is not None:
-            # A retomada leva todos os endereços da conta vazia, e não só o provado agora (FR-054).
-            entraram = [c.email_como_informado for c in vazia.credenciais.order_by("created_at")]
             if not associacao.retomar(vazia=vazia, destino=identidade):
                 # A premissa caiu dentro do bloqueio: nasceu inscrição no intervalo. Nada se move.
                 contexto["erro"] = (
@@ -1627,14 +1654,12 @@ def acesso_reconciliar(request):
                 email_como_informado=informado,
             )
         associacao.encerrar_reconciliacao(desafio)
-        # O CPF não é segredo: quem o sabe e controla um endereço de inscrição antiga entra por
-        # aqui, e sem este aviso a titular nunca saberia que outra caixa passou a abrir a conta.
-        for endereco in entraram:
-            _avisar_que_entrou(identidade, principal, endereco)
+        # Sem aviso a outra caixa: a conta que se alcança pelo histórico não tem e-mail provado
+        # nenhum, e não há a quem avisar (237, D-001).
         # O momento mais aliviante da jornada acontecia em silêncio: a pessoa confirmava o CPF e
         # caía numa lista que, para ela, podia ser a de sempre. Dizer o que aconteceu é o mínimo.
         _avisar(request, "Pronto: sua participação anterior está aqui.")
-        return _entrar(request, identidade)
+        return _entrar(request, identidade, provado_em=desafio.consumido_em)
 
     if not associacao.reconciliacao_pendente(desafio):
         # Tentativas esgotadas: entra na própria identidade, e o convite morre com o desafio.
@@ -1646,12 +1671,36 @@ def acesso_reconciliar(request):
             "Não conseguimos confirmar o CPF desta vez. Sua área está aqui, e você pode tentar "
             "vincular a participação anterior de novo abaixo.",
         )
-        return _entrar(request, associacao.criar_identidade_com(desafio.email_canonico, informado))
+        return _entrar(
+            request,
+            associacao.criar_identidade_com(desafio.email_canonico, informado),
+            provado_em=desafio.consumido_em,
+        )
     contexto["erro"] = (
         "Não foi possível confirmar. Confira os números e tente novamente, ou continue sem "
         "vincular sua participação anterior."
     )
     return render(request, "portal/acesso_reconciliar.html", contexto)
+
+
+def _concluir_a_recuperacao(request, desafio, identidade, informado, contexto):
+    """A titular confirmou: o e-mail aprovado passa a ser o único da conta (237, FR-13931).
+
+    A sessão é renovada com o instante do ato, e não com o da prova: o ato acaba de encerrar todas
+    as que vieram antes, e a dela é uma delas.
+    """
+    feita = recuperacao_de_acesso.efetivar(
+        identidade,
+        email_canonico=desafio.email_canonico,
+        email_como_informado=informado,
+    )
+    if feita is None:
+        contexto["erro"] = "Não foi possível concluir. Sua conta está como estava."
+        contexto["falar_com_o_atendimento"] = True
+        return render(request, "portal/acesso_reconciliar.html", contexto)
+    associacao.encerrar_reconciliacao(desafio)
+    _avisar(request, "Pronto: sua conta está aqui. Agora ela abre só por este e-mail.")
+    return _entrar(request, feita.conta, provado_em=feita.instante)
 
 
 def acesso_retomar(request):
@@ -2095,12 +2144,16 @@ def _concluir_adicao(request, desafio):
         _recusar(request, "Não foi possível usar este endereço. Tente outro.")
     else:
         endereco = _endereco_do_desafio(request, desafio)
-        nucleo_da_identidade.adicionar(
-            registro,
-            email_canonico=desafio.email_canonico,
-            email_como_informado=endereco,
-            correlation_id=getattr(request, "correlation_id", ""),
-        )
+        try:
+            nucleo_da_identidade.adicionar(
+                registro,
+                email_canonico=desafio.email_canonico,
+                email_como_informado=endereco,
+                sessao=identidade_do_candidato.prova_da_sessao(request),
+                correlation_id=getattr(request, "correlation_id", ""),
+            )
+        except nucleo_da_identidade.SessaoEncerrada:
+            return redirect(reverse("portal:acesso"))
         _avisar(request, f"{endereco} foi adicionado. Você já pode entrar por ele.")
         # Sem senha, a lista de credenciais **é** a conta: quem consegue anexar um endereço entra
         # por ele para sempre. Este aviso é o único sinal que a titular teria disso.
@@ -2117,7 +2170,13 @@ def conta_principal(request, credencial_id):
     registro = identidade_do_candidato.identidade_autenticada(request)
     if registro is None:
         return redirect(reverse("portal:acesso"))
-    if not nucleo_da_identidade.tornar_principal(registro, credencial_id):
+    try:
+        feito = nucleo_da_identidade.tornar_principal(
+            registro, credencial_id, sessao=identidade_do_candidato.prova_da_sessao(request)
+        )
+    except nucleo_da_identidade.SessaoEncerrada:
+        return redirect(reverse("portal:acesso"))
+    if not feito:
         raise Http404
     _avisar(request, "Pronto: é por este endereço que a instituição vai falar com você.")
     return redirect(reverse("portal:conta"))
@@ -2151,9 +2210,15 @@ def conta_remover(request, credencial_id):
         )
 
     endereco = alvo.email_como_informado
-    desfecho = nucleo_da_identidade.remover(
-        registro, credencial_id, correlation_id=getattr(request, "correlation_id", "")
-    )
+    try:
+        desfecho = nucleo_da_identidade.remover(
+            registro,
+            credencial_id,
+            correlation_id=getattr(request, "correlation_id", ""),
+            sessao=identidade_do_candidato.prova_da_sessao(request),
+        )
+    except nucleo_da_identidade.SessaoEncerrada:
+        return redirect(reverse("portal:acesso"))
     if desfecho == nucleo_da_identidade.NAO_E_SUA:
         # Credencial de outra identidade não existe para esta — a mesma recusa que a titularidade
         # produz em toda a área, e não uma mensagem sobre a última credencial dela.
@@ -2163,6 +2228,8 @@ def conta_remover(request, credencial_id):
         # botão, e o servidor recusa mesmo assim — esconder não é fronteira de segurança.
         _recusar(request, "Você não pode remover seu último e-mail: é por ele que você entra.")
         return redirect(reverse("portal:conta"))
+    # As outras sessões caíram com o endereço; esta é a de quem o removeu (237, FR-13911).
+    identidade_do_candidato.renovar_sessao(request, registro.sessoes_desde)
     _avisar(request, f"{endereco} foi removido. Você não entra mais por ele.")
     # Lida **depois** do ato: removida a principal, outra foi promovida, e é a que resta que
     # precisa saber. Ler antes mandaria o aviso justamente para a caixa que acabou de sair.
@@ -2251,6 +2318,10 @@ def inscricoes(request):
             "pode_retomar": bool(
                 not minhas and associacao.credencial_com_correspondencia(identidade)
             ),
+            # Um e-mail só, com inscrição enviada: é quem tem o que perder, e a caixa ainda abre
+            # (237, FR-13900). As credenciais já vieram com a conta.
+            "convidar_segundo_email": len(identidade.credenciais.all()) == 1
+            and any(registro.status == Inscricao.Status.SUBMETIDA for registro in minhas),
             **_mensagens(request),
         },
     )
@@ -4564,6 +4635,9 @@ def comprovante(request, inscricao_id):
     identificacao_da_coincidencia = acoes_por_inscricao(
         [registro], identity_subject=identidade.subject, agora=timezone.now()
     ).get(registro.id)
+    # Os e-mails da conta, para o convite do segundo e para não dizer que a mensagem foi a um que
+    # já saiu dela (237, FR-13900, FR-13912).
+    da_conta = enderecos_da_conta(identidade.subject)
     return render(
         request,
         "portal/comprovante.html",
@@ -4607,6 +4681,12 @@ def comprovante(request, inscricao_id):
                 if registro.status == Inscricao.Status.SUBMETIDA
                 else None
             ),
+            "endereco_da_confirmacao": registro.email
+            if canonizar(registro.email) == canonizar(identidade.email)
+            else "",
+            "endereco_da_proxima": identidade.email or registro.email,
+            "convidar_segundo_email": len(da_conta) == 1
+            and registro.status == Inscricao.Status.SUBMETIDA,
             # **A cancelada mostra o comprovante do envio com a faixa do cancelamento** (190,
             # FR-9220): o envio aconteceu e o papel o prova; a tela diz, fora do papel, que a
             # inscrição deixou de valer. A confirmação não é reenviada de uma inscrição cancelada.

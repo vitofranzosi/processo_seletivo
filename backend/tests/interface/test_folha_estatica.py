@@ -327,6 +327,7 @@ QUEM_CARREGA = {
     # O Apoio ao atendimento (236).
     "interface/telas/apoio.css": {
         "apoio/procura.html",
+        "apoio/recuperar.html",
         "apoio/pessoa.html",
         "apoio/endereco.html",
         "apoio/equipe.html",
@@ -379,6 +380,7 @@ QUEM_CARREGA = {
         # A suspensão e a reativação, do incremento 2.
         "acessos_pessoas.html",
         "acessos_suspensao.html",
+        "apoio/recuperar.html",
         # Os Editais da formalização (117), ao lado dos vínculos da unidade.
         "acessos_formalizacao.html",
     },

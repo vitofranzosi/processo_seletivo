@@ -15,7 +15,6 @@ from datetime import timedelta
 
 from django.db import IntegrityError, transaction
 from django.db.models import F
-from django.db.models.functions import Lower
 from django.utils import timezone
 
 from processo_seletivo.identidade.models import (
@@ -24,6 +23,7 @@ from processo_seletivo.identidade.models import (
     CandidateEmail,
     CandidateIdentity,
     DesafioDeAcesso,
+    RecuperacaoDeAcesso,
     novo_subject,
 )
 from processo_seletivo.inscricoes.domain.pessoais import digitos
@@ -39,12 +39,49 @@ def identidade_da_credencial(email_canonico: str) -> CandidateIdentity | None:
     return credencial.identidade if credencial else None
 
 
+def quem_entra_por(email_canonico: str) -> CandidateIdentity | None:
+    """A conta que o e-mail provado abre, relida com ela travada (237, FR-13931).
+
+    Entre provar o código e abrir a sessão, a conta pode estar sendo recuperada: o e-mail ainda
+    aparece nela, e a sessão nasceria com prova posterior ao corte. A trava espera o ato terminar, e
+    a segunda leitura diz se o e-mail ficou.
+    """
+    with transaction.atomic():
+        dona = identidade_da_credencial(email_canonico)
+        if dona is None:
+            return None
+        CandidateIdentity.objects.select_for_update().filter(pk=dona.pk).first()
+        return identidade_da_credencial(email_canonico)
+
+
 def correspondencia_historica(email_canonico: str) -> list[CandidateIdentity]:
-    """As identidades cujas inscrições anteriores trazem aquele endereço.
+    """As identidades que aquele endereço, provado, pode convidar a retomar.
+
+    **A recuperação aprovada vem antes, e sozinha** (237, FR-13931): duas pessoas da equipe disseram
+    de que conta se trata, e uma inscrição antiga com o mesmo endereço não pode desviar para outra.
+    """
+    recuperacao = (
+        RecuperacaoDeAcesso.aprovadas(timezone.now())
+        .filter(email_canonico=email_canonico)
+        .select_related("conta")
+        .first()
+    )
+    if recuperacao is not None:
+        return [recuperacao.conta]
+    return pelo_historico(email_canonico)
+
+
+def pelo_historico(email_canonico: str) -> list[CandidateIdentity]:
+    """As identidades **sem e-mail provado** cujas inscrições anteriores trazem aquele endereço.
 
     É **indício**, e não autoridade: o endereço foi digitado num formulário, pode ter erro, pode
     pertencer a terceiro e pode ter sido reciclado pelo provedor anos depois (`FR-015`). O que ele
     permite é oferecer o convite; quem confirma é o CPF.
+
+    **Quem já tem e-mail provado fica de fora** (237, FR-13910). O convite nasceu para as contas de
+    antes do login por código, que não têm credencial nenhuma. Nas outras, a inscrição grava o
+    principal da conta: um endereço dela que já não está na conta é um que **saiu** — e quem ficou
+    com aquela caixa, sabendo o CPF, entrava.
     """
     subjects = (
         Inscricao.objects.filter(email__iexact=email_canonico)
@@ -53,7 +90,9 @@ def correspondencia_historica(email_canonico: str) -> list[CandidateIdentity]:
     )
     if not subjects:
         return []
-    return list(CandidateIdentity.objects.filter(subject__in=list(subjects)))
+    return list(
+        CandidateIdentity.objects.filter(subject__in=list(subjects), credenciais__isnull=True)
+    )
 
 
 def criar_identidade_com(email_canonico: str, email_como_informado: str) -> CandidateIdentity:
@@ -159,11 +198,13 @@ def confirmar_cpf(desafio: DesafioDeAcesso, cpf: str) -> CandidateIdentity | Non
     # convite anunciou. Quando havia mais de uma candidata, nenhum alvo foi anotado, porque
     # escolher ali seria escolher antes de saber: aí o CPF desempata entre as candidatas de agora,
     # que é o que a FR-051 pede.
-    if desafio.reconciliacao_alvo_id is not None:
-        alvo = desafio.reconciliacao_alvo
-        return alvo if alvo.cpf_normalizado == informado else None
-
+    #
+    # **Mas a regra se relê** (237): o convite dura dez minutos, e nesse meio-tempo a recuperação
+    # pode ter sido encerrada, ou a conta ter ganhado e-mail provado. O alvo decide entre as que
+    # este endereço ainda alcança, e não no lugar delas.
     candidatas = correspondencia_historica(desafio.email_canonico)
+    if desafio.reconciliacao_alvo_id is not None:
+        candidatas = [item for item in candidatas if item.pk == desafio.reconciliacao_alvo_id]
     conferem = [identidade for identidade in candidatas if identidade.cpf_normalizado == informado]
     if len(conferem) != 1:
         return None
@@ -179,33 +220,17 @@ def esta_vazia(identidade: CandidateIdentity) -> bool:
 
 
 def credencial_com_correspondencia(identidade: CandidateIdentity) -> CandidateEmail | None:
-    """A credencial desta identidade que aparece em inscrição de **outra** — se houver.
+    """A credencial desta identidade que alcança **outra** — se houver.
 
     É o que torna a retomada oferecível: sem endereço com correspondência, não há o que retomar.
+
+    **Pergunta à mesma regra da entrada**, endereço por endereço, em vez de fazer consulta própria
+    (237): com duas regras, quem já tinha entrado com o e-mail aprovado e ficado com uma conta vazia
+    não via o convite. Só se chama para conta sem inscrição, que tem um ou dois endereços.
     """
-    credenciais = list(identidade.credenciais.all())
-    if not credenciais:
-        return None
-    # Uma consulta para todos os endereços, e não uma por credencial: `Lower` sobre a coluna é o
-    # que permite comparar em conjunto, já que `iexact` não aceita lista.
-    enderecos = {credencial.email_canonico for credencial in credenciais}
-    subjects = set(
-        Inscricao.objects.annotate(canonico=Lower("email"))
-        .filter(canonico__in=enderecos)
-        .exclude(identity_subject=identidade.subject)
-        .values_list("identity_subject", flat=True)
-        .distinct()
-    )
-    if not subjects:
-        return None
-    com_correspondencia = set(
-        Inscricao.objects.annotate(canonico=Lower("email"))
-        .filter(canonico__in=enderecos, identity_subject__in=subjects)
-        .values_list("canonico", flat=True)
-        .distinct()
-    )
-    for credencial in credenciais:
-        if credencial.email_canonico in com_correspondencia:
+    for credencial in identidade.credenciais.all():
+        alcancadas = correspondencia_historica(credencial.email_canonico)
+        if any(outra.pk != identidade.pk for outra in alcancadas):
             return credencial
     return None
 
