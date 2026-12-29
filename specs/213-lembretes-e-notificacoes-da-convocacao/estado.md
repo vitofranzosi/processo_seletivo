@@ -1,0 +1,3 @@
+# Estado da 213
+
+**Especificada em 23/12; as respostas Q-LN-1 a Q-LN-6 vieram em 26/12, e foi implementada no mesmo dia, sem merge. O aviso por filtro ficou fora.** É a Frente 3 do [roadmap do fluxo documental](../../doc/roadmap-fluxo-documental-2026-12-23.md). Os **lembretes e notificações da convocação**, em entregas independentes: o lembrete automático dois dias antes do vencimento, só a quem ainda precisa agir; o recebimento da entrega completa, sem dizer que foi aprovada; o prazo prorrogado dito como a mesma convocação; o aviso de desconformidades da `134` com o que não chegou; e os ajustes no aviso do desfecho da `156`. Faixa: FR-11700 a 11753, SC-5500 a 5504, UX-3300 a 3303.

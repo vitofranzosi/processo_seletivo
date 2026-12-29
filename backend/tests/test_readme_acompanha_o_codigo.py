@@ -7,6 +7,10 @@ chega sem contexto lê o README primeiro, e lia um projeto de três semanas ante
 
 O que se confere é **presença**, e não a frase de cada linha: a descrição é escrita por gente, e
 um teste que a prendesse viraria cópia da própria tabela.
+
+**A tabela de incrementos saiu do README em 29/12/2026**: cada PR acrescentava uma linha no mesmo
+ponto, e ele colidia em 31 dos 66 merges com conflito de duas semanas. A descrição de cada
+incremento está em `specs/<pasta>/estado.md`, e a presença dela continua conferida.
 """
 
 import re
@@ -16,12 +20,24 @@ RAIZ = Path(__file__).resolve().parents[2]
 README = (RAIZ / "README.md").read_text(encoding="utf-8")
 
 
-def test_toda_pasta_de_specs_aparece_na_tabela_de_incrementos():
-    pastas = sorted(p.name for p in (RAIZ / "specs").iterdir() if re.match(r"\d{3}", p.name))
-    ausentes = [pasta for pasta in pastas if f"(specs/{pasta}/spec.md)" not in README]
+def test_toda_pasta_de_specs_diz_o_seu_estado():
+    pastas = sorted(p for p in (RAIZ / "specs").iterdir() if re.match(r"\d{3}", p.name))
+    estados = {p.name: p / "estado.md" for p in pastas}
+    ausentes = [
+        nome
+        for nome, estado in estados.items()
+        # Título e ao menos um parágrafo: arquivo só com o título não diz estado nenhum.
+        if not estado.is_file() or len(estado.read_text(encoding="utf-8").strip().split("\n\n")) < 2
+    ]
 
     assert pastas, "a varredura não encontrou pasta nenhuma em specs/"
-    assert not ausentes, f"incrementos fora da tabela do README: {ausentes}"
+    assert not ausentes, f"incrementos sem specs/<pasta>/estado.md, ou com ele vazio: {ausentes}"
+
+
+def test_a_tabela_de_incrementos_nao_volta_ao_readme():
+    voltaram = re.findall(r"^\| \[`[^`]+`\]\(specs/([^/]+)/", README, re.M)
+
+    assert not voltaram, f"descreva em specs/<pasta>/estado.md, e não no README: {voltaram}"
 
 
 def test_todo_app_aparece_na_tabela_de_modulos():

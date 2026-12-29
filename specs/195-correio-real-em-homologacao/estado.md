@@ -1,0 +1,3 @@
+# Estado da 195
+
+**Especificada em 17/12, depois da implementação e da revisão de código, a pedido do usuário (#630), e validada na homologação no mesmo dia.** Envio real de e-mail na homologação: o compose usa o correio de homologação, que entrega toda mensagem ao Mailpit e, ao destinatário de `CORREIO_REAL_PERMITIDOS`, também pelo SMTP institucional dos `EMAIL_*` — o mesmo mecanismo da produção, com o resultado e a recusa do servidor real. Com lista, a conexão real abre junto, e a falha dela vira «a conexão não abriu» no despacho dos avisos, como em produção. O compose deixa de sobrescrever os `EMAIL_*`; a configuração incompleta é recusada na subida; a produção recusa o mecanismo. Sem migration e sem tela. Faixa: FR-9700 a 9741, SC-3500 a 3504.

@@ -579,9 +579,9 @@ class TestDesfecho:
 
         lido = texto(topo(acompanhamento(client, pessoa)))
 
-        assert "Vaga aceita" in lido
+        assert "Vaga confirmada" in lido
         assert "Manifestação registrada em processo." in lido
-        assert situacao.NADA_POR_ENQUANTO in lido
+        assert "Você não precisa enviar mais nada por aqui." in lido
 
     def test_desistencia_nomeia_o_desfecho(self, client, convocacao_sem_requerimento, gestor):
         edital, _, _ = convocacao_sem_requerimento

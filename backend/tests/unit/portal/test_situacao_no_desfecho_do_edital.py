@@ -196,12 +196,12 @@ class TestCanceladoComFato:
             estado=convocacao_nomes.DESFECHADO,
             desfecho_do_edital=DO_EDITAL_CANCELADO,
         )
-        assert resultado.rotulo == "Vaga aceita"
+        assert resultado.rotulo == "Vaga confirmada"
         # O fundamento recolhido continua (156, FR-6400).
         assert resultado.porque[0].fundamento.endswith("Registro da comissão.")
         assert resultado.porque[-1].texto == CANCELADO_EM
-        assert resultado.o_que_fazer.principal == situacao.NADA_A_FAZER
-        assert "Edital publicado" in resultado.o_que_fazer.aceite
+        assert resultado.o_que_fazer.principal == "Você não precisa enviar mais nada por aqui."
+        assert "ainda não é a matrícula" in resultado.o_que_fazer.aceite
 
     def test_convocacao_aberta_fica_com_prazo_e_acao(self):
         """O sistema ainda aceita o desfecho dela: tirar o prazo seria decidir o que ninguém

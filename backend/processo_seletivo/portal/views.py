@@ -3551,6 +3551,8 @@ def convocacao(request, inscricao_id):
             ),
             # O que fazer e em que passo a pessoa está, com ou sem documento (214, FR-11800).
             "como_atender": como_atender,
+            "proximas_datas": _proximas_datas(registro, versao, como_atender, agora=agora),
+            "texto_da_comissao": _texto_da_comissao(registro, como_atender),
             # A lista do que se apresenta fora do portal, sem campo de envio (217, FR-12052).
             "a_levar": lida.a_levar if como_atender and como_atender.aberta else None,
             **volta,
@@ -3610,6 +3612,48 @@ def _convocacao_em_duas_camadas(chamada, versao):
     return {
         "frase_da_convocacao": desfecho_em_frases.frase_da_convocacao(chamada.especie, lista=lista),
         "rotulo_do_fundamento_da_convocacao": desfecho_em_frases.FUNDAMENTO_DA_CONVOCACAO,
+    }
+
+
+def _proximas_datas(registro, versao, como_atender, *, agora):
+    """O que o Cronograma ainda tem pela frente, para quem teve a vaga confirmada (241, FR-14305).
+
+    **Só com a vaga confirmada**: antes dela a data que importa é a da convocação, e outra ao lado
+    disputaria com ela. O Edital encerrado ou cancelado não anuncia data, como no Cronograma. Nos
+    outros estados nada aqui consulta.
+    """
+    if como_atender is None or not como_atender.vaga_confirmada:
+        return []
+    if registro.edital.status in (Edital.Status.ENCERRADO, Edital.Status.CANCELADO):
+        return []
+    eventos = leitura.cronograma(
+        versao.content,
+        agora,
+        suspensao=suspensao_aberta(registro.edital_id),
+        sem_ato=eventos_sem_ato(registro.edital_id, versao.content),
+    )
+    return [evento for evento in eventos if evento["situacao"] in leitura.PELA_FRENTE]
+
+
+def _texto_da_comissao(registro, como_atender):
+    """O que a comissão escreveu para depois da vaga confirmada (241, FR-14312), ou `None`.
+
+    **Só com a vaga confirmada** (FR-14313): a quem ainda responde à convocação, o texto pareceria
+    dar a vaga por certa. O Edital encerrado continua mostrando; o cancelado, não.
+    """
+    if como_atender is None or not como_atender.vaga_confirmada:
+        return None
+    if registro.edital.status == Edital.Status.CANCELADO:
+        return None
+    from processo_seletivo.convocacao.application.depois_da_vaga import vigente
+
+    escrito = vigente(registro.edital_id, registro.profile_id)
+    if escrito is None:
+        return None
+    return {
+        "texto": escrito.texto,
+        "em": escrito.criado_em,
+        "contato": atendimento_da_convocacao.AINDA_COM_DUVIDA,
     }
 
 

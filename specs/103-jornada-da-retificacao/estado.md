@@ -1,0 +1,3 @@
+# Estado da 103
+
+**Implementada; a jornada com três pessoas reais (SC-978) espera o usuário.** A jornada operacional da Retificação pela navegação comum, a partir da auditoria de 29/10 (AUD-RET-01 a 04): a Retificação em curso aparece no detalhe do Edital ("Retificações em curso") e como marca na linha do Edital na Lista, com a situação e quem age a seguir; o detalhe diz quem age a seguir, quem já atuou e o motivo da devolução, e mostra desabilitado, com o motivo, o "Publicar" que a segregação recusaria; a devolvida volta a ser editada no mesmo registro pela tela, com a revisão conferida e a edição na trilha. Nenhuma permissão, estado ou fila nova. Auditoria em [`doc/`](../../doc/auditoria-retificacao-passagem-e-sorteio-2026-10-29.md)

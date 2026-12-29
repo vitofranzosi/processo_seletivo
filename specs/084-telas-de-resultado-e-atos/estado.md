@@ -1,0 +1,3 @@
+# Estado da 084
+
+As telas de resultado e dos atos depois da inscrição, incremento da etapa 4 do [estudo de 16/10](../../doc/estudo-acesso-a-gestao-2026-10-16.md): na Classificação, na conferência da emissão, no Ato de classificação, no Sorteio, no Corte e no corte histórico, na Ocupação e na Convocação e nos históricos delas, e em Exportar para matrícula, a trilha vai para o cabeçalho de contexto — a do Edital, com os níveis que cada tela já tinha e a tela no fim. Nada mais muda: nenhum texto, e nenhum botão, que um guardião congela — são as telas dos atos que não se desfazem. O [inventário](../../doc/inventario-visual-da-gestao-2026-10-16.md) refeito tem zero estouros, com só as dez telas do escopo que ele abre mudando de altura

@@ -101,7 +101,8 @@ DEFINICOES = (
     (
         "Providências em curso",
         "As do relatório de cada Edital: resultado não divulgado ou só preliminar, recurso ou "
-        "reavaliação pendente, apuração desatualizada, convocação sem resposta.",
+        "reavaliação pendente, apuração desatualizada ou à espera de decisão sobre CPF "
+        "coincidente, convocação sem resposta.",
     ),
     (
         "Registros depois do encerramento",
@@ -401,6 +402,11 @@ def _apuracao(c):
                     str(c.vagas_apuradas - c.vagas_habilitadas),
                 ),
                 ("Com apuração desatualizada", str(c.vagas_desatualizadas)),
+                *(
+                    [("Com apuração à espera de conferência", str(c.vagas_sem_conferencia))]
+                    if c.vagas_sem_conferencia
+                    else []
+                ),
                 ("Ainda não apuradas", str(c.vagas_nao_apuradas)),
             ]
         ),

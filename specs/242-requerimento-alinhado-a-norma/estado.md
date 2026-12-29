@@ -1,0 +1,3 @@
+# Estado da 242
+
+**O Requerimento de Matrícula alinhado à norma, a pedido do usuário em 29/12, sobre a `029`, a `115` e a `217`; três migrations (`requerimentos/0006` e `0007`, `editais/0041`).** Quem nasceu fora do Brasil consegue enviar, a renda é por pessoa e o RG é facultativo. Quem tem menos de 18 anos no dia do envio informa o responsável legal; a assinatura dele só se exige onde o Edital traz o documento próprio, que vem do modelo, e aí segura o aceite, no portal ou no balcão. A emancipação declarada pede prova conferida. Nenhum modelo do GPS a exige ainda: depende do Cefor. Pendentes: as respostas institucionais da spec e o teste da pergunta da renda com três pessoas

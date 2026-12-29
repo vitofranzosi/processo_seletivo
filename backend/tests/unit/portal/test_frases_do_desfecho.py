@@ -40,13 +40,9 @@ def frase(especie, **kwargs):
 
 
 ESPERADAS = {
-    nomes.ACEITE: (
-        "A comissão registrou o resultado da sua convocação em 12/11/2026. Este registro não é "
-        "matrícula, bolsa nem contrato."
-    ),
+    nomes.ACEITE: "A comissão confirmou a sua vaga em 12/11/2026.",
     nomes.REGULARIZACAO: (
-        "A comissão registrou a regularização da sua situação nesta convocação em 12/11/2026. "
-        "Este registro não é matrícula, bolsa nem contrato."
+        "A comissão registrou a sua regularização e confirmou a sua vaga em 12/11/2026."
     ),
     nomes.INDEFERIMENTO: (
         "A comissão registrou o indeferimento desta convocação em 12/11/2026: ela concluiu que o "

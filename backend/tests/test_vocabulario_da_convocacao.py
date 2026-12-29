@@ -92,6 +92,11 @@ DA_019 = [
     PORTAL / "_onde_voce_esta.html",
     PORTAL / "_sobre_esta_convocacao.html",
     RAIZ / "portal/atendimento.py",
+    # A `241`: a vaga confirmada no portal, e o texto que a comissão escreve para depois dela.
+    PORTAL / "_vaga_confirmada.html",
+    TEMPLATES / "depois_da_vaga.html",
+    RAIZ / "interface/views_depois_da_vaga.py",
+    RAIZ / "convocacao/application/depois_da_vaga.py",
     RAIZ / "convocacao/domain/o_que_fazer.py",
     PORTAL / "inscricoes.html",
     # A `063`: o topo do acompanhamento passou a dizer o estado da convocação — prazo, consequência,

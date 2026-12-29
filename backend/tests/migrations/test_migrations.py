@@ -241,6 +241,8 @@ TRIGGERS_POR_APP = {
         "renuncia_sem_efeito_append_only",
         # Como a pessoa atende (214): é do ato, e a correção grava outra.
         "orientacao_de_atendimento_append_only",
+        # O texto para depois da vaga confirmada (241): mudar é gravar outro.
+        "texto_depois_da_vaga_append_only",
     ),
     # Os atos da agenda da Etapa (167, entrega B). As três de imutabilidade são **absolutas**: o
     # horário que muda é ato novo, que substitui o anterior sem apagá-lo. A terceira confere que o

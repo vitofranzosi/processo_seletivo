@@ -1,0 +1,3 @@
+# Estado da 221
+
+**Especificada, planejada e implementada em 24/12, por decisão do usuário sobre a auditoria da formalização do mesmo dia, em cima da `218`, da `219` e da `220`, e mergeada no mesmo dia (#732). Pendente: a confirmação dos campos com o Registro Acadêmico (P-1) e com quem responde pela LGPD.** O **Requerimento de Matrícula no setor da formalização**: a presidência pode incluí-lo na definição, e a pessoa designada o lê e o baixa em PDF, sem cor ou raça, necessidade específica nem renda. É gerado na hora e nunca guardado. Emenda a FR-3673 da `117`, a FR-400 da `029` e a FR-12254 da `218`. Nenhuma migration.

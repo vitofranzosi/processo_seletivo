@@ -275,6 +275,9 @@ TABELAS_APPEND_ONLY = (
     # A revisão do não atendimento (212): por que um registro que tirou a vaga de alguém deixou de
     # valer, ou por que ficou. Reescrevê-la mudaria quem decidiu isso.
     "convocacao_revisaodonaoatendimento",
+    # O que a comissão disse a quem teve a vaga confirmada (241): a pessoa agiu pelo que leu, e o
+    # texto daquele dia precisa continuar legível.
+    "convocacao_textodepoisdavaga",
 )
 
 # A reserva da 186 é efêmera e precisa de DELETE para a limpeza, mas nunca de UPDATE. Ela não entra

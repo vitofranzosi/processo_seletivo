@@ -1,0 +1,3 @@
+# Estado da 071
+
+Fase B do assistente de dúvidas do Edital, o piloto interno — implementada; a avaliação no Ollama da L4, as medições e a sessão com o setor aguardam o acesso à L4: na gestão, para participantes com capacidade própria, a pergunta livre e de continuação sobre a fonte da `070`, com a versão conferida a cada pergunta; o serviço de inferência por configuração (OpenRouter para avaliação, Ollama na L4 para a execução local), sem troca automática nem retentativa; o contexto medido em tokens, sem corte silencioso; a resposta conferida pela aplicação contra as fontes entregues; e a avaliação em dois ambientes, com a fidelidade julgada por humanos

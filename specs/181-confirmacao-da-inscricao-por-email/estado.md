@@ -1,0 +1,3 @@
+# Estado da 181
+
+**Especificada, planejada e implementada em 18/11, e mergeada no mesmo dia (#590); nenhuma migration.** Do pedido do usuário de confirmar a inscrição por e-mail: a confirmação já existia desde a `010` (FR-084), e esta spec a revisa. A mensagem diz "Sua inscrição foi enviada — Edital NN/AAAA", com o que acontece agora, e leva ao comprovante — por link, e não anexo, porque o PDF traz CPF e telefone (D-001). Cada tentativa vai à trilha da inscrição, a mensagem sai uma vez só sob trava, a falha aparece no comprovante com o botão de enviar de novo, e o comprovante sem sessão leva ao acesso e volta. Faixa: FR-8350 a 8399, SC-2920 a 2939, UX-1020 a 1039.

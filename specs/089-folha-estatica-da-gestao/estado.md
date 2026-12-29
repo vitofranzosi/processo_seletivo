@@ -1,0 +1,3 @@
+# Estado da 089
+
+A folha comum da gestão em arquivo estático, sem mudar regra nenhuma (passo 1 de 3): as regras do `<style>` do modelo comum vão, na mesma ordem, para `interface/static/interface/gestao.css`, e os tokens para `shared/static/shared/tokens.css`, carregados por `<link>` com a versão do conteúdo no endereço; cada resposta HTML da gestão perde ≈ 54 KB, e a folha passa a ficar no cache. Os 23 arquivos de teste que liam a folha foram repontados e provados por mutação; o [inventário](../../doc/inventario-visual-da-gestao-2026-10-16.md) refeito não muda medida, pixel fora do ruído nem regra aplicada em variante nenhuma

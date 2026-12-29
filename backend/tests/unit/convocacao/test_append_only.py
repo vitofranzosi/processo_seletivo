@@ -26,6 +26,7 @@ from processo_seletivo.convocacao.models import (
     RenunciaAVaga,
     RenunciaSemEfeito,
     RevisaoDoNaoAtendimento,
+    TextoDepoisDaVaga,
 )
 from processo_seletivo.seguranca.papeis import TABELAS_APPEND_ONLY, comandos_de_privilegios
 
@@ -42,6 +43,7 @@ TABELAS = (
     ("convocacao_renunciaavaga", RenunciaAVaga),
     ("convocacao_renunciasemefeito", RenunciaSemEfeito),
     ("convocacao_revisaodonaoatendimento", RevisaoDoNaoAtendimento),
+    ("convocacao_textodepoisdavaga", TextoDepoisDaVaga),
 )
 
 
@@ -137,4 +139,6 @@ class TestVigenciaNaoEColuna:
             "RenunciaSemEfeito",
             # A revisão do não atendimento (212): o que a comissão concluiu ao reler o registro.
             "RevisaoDoNaoAtendimento",
+            # O que a comissão diz a quem teve a vaga confirmada (241): do Perfil, e não de vaga.
+            "TextoDepoisDaVaga",
         }

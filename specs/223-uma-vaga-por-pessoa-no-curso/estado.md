@@ -1,0 +1,3 @@
+# Estado da 223
+
+**Decidida pelo usuário em 24/12, entre três saídas medidas, especificada, implementada e mergeada no mesmo dia (#733).** **Ninguém é chamado por duas listas do mesmo curso**: a mesma pessoa, aceita na reservada e na ampla, ocupava uma vaga em cada uma. A convocação nova é recusada a quem tem, por outra lista, convocação em aberto ou aceite, e o segundo aceite dos pares antigos também. A pessoa continua na fila, com o motivo à vista, e chamar a seguinte pede a precedência declarada. **Em qual lista ela fica espera a instituição**, e a vaga que reverte para a ampla ainda pode contá-la nas duas

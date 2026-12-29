@@ -1,0 +1,3 @@
+# Estado da 127
+
+**Especificada e implementada, mergeada em 06/11: B1 (#415), B2 (#416) e as transições depois da `126` (#417).** Depois da publicação, "O que fazer agora" começa pelas providências em aberto do Edital, por papel — as da pessoa com link, as de outros papéis com o papel, as que esperam com a razão —, derivadas das funções que já decidem cada tela de ato, em todas as famílias de classificação. A Etapa que nada consome aparece como "Atenção", sem ser cobrada. A trilha de situação sai depois da publicação. O cartão "Classificação" vira o "Andamento da seleção": uma linha por Perfil, recolhida, e a matriz composta pela `jornada()` da `094`, sem colunas fixas. Sem estado, tabela nem migration.

@@ -6635,6 +6635,8 @@ OPERACOES = {
     # A releitura do não atendimento (212, FR-11606).
     "CONVOCACAO_NAO_ATENDIMENTO_SEM_EFEITO": "Não atendimento tornado sem efeito",
     "CONVOCACAO_NAO_ATENDIMENTO_CONFIRMADO": "Não atendimento relido e mantido",
+    # O que a comissão diz a quem teve a vaga confirmada (241, FR-14310).
+    "CONVOCACAO_DEPOIS_DA_VAGA": "Texto para depois da vaga confirmada publicado ou retirado",
     "CONVOCACAO_COMUNICAR": "Comunicação de convocação emitida",
     "CONVOCACAO_ATESTAR": "Atestado de fato externo registrado",
     # A leitura do candidato (`FR-288b`). Entra na mesma trilha porque a pergunta que ela responde
@@ -11066,6 +11068,12 @@ def _contexto_da_conducao(request, ator, edital, marco_id, lista_id, perfil_id, 
         agora=agora,
     )
     # O que o Edital vigente diz de como atender e de onde publicar (217, FR-12038, FR-12039).
+    from processo_seletivo.convocacao.application.depois_da_vaga import (
+        admite_escrita as admite_texto_depois_da_vaga,
+    )
+    from processo_seletivo.convocacao.application.depois_da_vaga import (
+        vigente as texto_depois_da_vaga,
+    )
     from processo_seletivo.convocacao.application.lugar import do_edital as lugar_do_edital_da
 
     versao_vigente = effective_version(edital_id=edital.id, at=agora)
@@ -11146,6 +11154,11 @@ def _contexto_da_conducao(request, ator, edital, marco_id, lista_id, perfil_id, 
             if linha["enviadaEm"] and linha["convocacao"].id not in publicadas_no_gps
         ),
         "atendimento_retificado": atendimento_retificado,
+        # O que a comissão diz a quem teve a vaga confirmada (241, FR-14315), para quem o escreve.
+        "texto_depois_da_vaga": (
+            texto_depois_da_vaga(edital.id, perfil_id) if pode_emitir else None
+        ),
+        "admite_texto_depois_da_vaga": pode_emitir and admite_texto_depois_da_vaga(edital),
         "lugar_do_edital": lugar_do_edital_da(versao_vigente),
         # O lugar do recorte, no alto (143, FR-5000), e o índice (FR-5001 a FR-5004).
         "contexto_do_recorte": contexto_do_recorte,

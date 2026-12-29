@@ -16,8 +16,10 @@ from processo_seletivo.convocacao.domain.orientacao import (
     Orientacao,
 )
 from processo_seletivo.editais.domain import secoes
+from processo_seletivo.editais.referencia import catalogo
 from processo_seletivo.portal import atendimento as a
 from processo_seletivo.portal import obrigacoes as o
+from processo_seletivo.portal.situacao import DESFECHOS
 from processo_seletivo.requerimentos.domain import nomes as req
 from tests.unit.portal.test_obrigacoes_da_convocacao import VENCIMENTO, disp, lido, projetar
 
@@ -80,7 +82,7 @@ def ler(
         vencimento=kwargs.get("vencimento", VENCIMENTO),
         status_do_processo=final,
         conteudo=conteudo,
-        rotulo_do_desfecho="Vaga aceita" if especie else "",
+        rotulo_do_desfecho=DESFECHOS[especie] if especie else "",
         canal=canal,
         orientacao=kwargs.get("orientacao"),
         fuso=ZoneInfo("America/Sao_Paulo"),
@@ -134,7 +136,7 @@ MATRIZ = {
     "resultado, com orientação": (
         dict(especie=nomes.ACEITE, orientacao=PESSOALMENTE),
         a.RESULTADO,
-        a.SEM_REGISTRO,
+        a.NADA_PENDENTE,
     ),
     "nada a fazer": (dict(orientacao=NADA), a.NADA_A_FAZER, a.NADA_PEDIDO),
     "nada a fazer, e o prazo passou": (
@@ -173,11 +175,23 @@ MATRIZ = {
         a.FECHADA,
         a.SEM_REGISTRO,
     ),
-    "resultado, nada pedido": (dict(especie=nomes.ACEITE), a.RESULTADO, a.SEM_REGISTRO),
+    "vaga confirmada, nada pedido": (dict(especie=nomes.ACEITE), a.RESULTADO, a.NADA_PENDENTE),
+    # O aceite passa por cima do que não chegou pelo portal, e nada mais se cobra (241, FR-14307).
+    "vaga confirmada, faltou enviar": (
+        dict(itens=[lido(FALTA)], especie=nomes.ACEITE),
+        a.RESULTADO,
+        a.NADA_PENDENTE,
+    ),
+    "indeferida, nada pedido": (dict(especie=nomes.INDEFERIMENTO), a.RESULTADO, a.SEM_REGISTRO),
+    "indeferida, faltou enviar": (
+        dict(itens=[lido(FALTA)], especie=nomes.INDEFERIMENTO),
+        a.RESULTADO,
+        a.ENVIO_ENCERRADO,
+    ),
     "resultado vence o Processo encerrado": (
         dict(especie=nomes.ACEITE, final="ENCERRADO"),
         a.RESULTADO,
-        a.SEM_REGISTRO,
+        a.NADA_PENDENTE,
     ),
 }
 
@@ -427,7 +441,13 @@ TITULOS = {
     "resultado": (
         dict(especie=nomes.ACEITE),
         "",
-        "Resultado registrado: Vaga aceita",
+        "Parabéns!",
+        "Atendimento à convocação",
+    ),
+    "resultado que encerra": (
+        dict(especie=nomes.INDEFERIMENTO),
+        "",
+        "Resultado registrado: Indeferido na convocação",
         "Atendimento à convocação",
     ),
 }
@@ -561,14 +581,58 @@ class TestOProximoPasso:
     """FR-6410 a FR-6414 da `156`, por FR-11809."""
 
     @pytest.mark.parametrize("especie", [nomes.ACEITE, nomes.REGULARIZACAO])
-    def test_a_secao_da_matricula_ou_o_edital(self, especie):
-        assert ler(especie=especie, conteudo=CONTEUDO).proximo_passo_em_texto == (
-            "O Edital explica o que vem depois em «Da Matrícula»."
-        )
+    def test_o_trecho_da_matricula_ou_o_caminho_do_edital(self, especie):
+        """241, FR-14302; FR-6412 da `156` sem seção nenhuma."""
+        com = ler(especie=especie, conteudo=CONTEUDO)
+        assert [t.titulo for t in com.trechos] == ["Da Matrícula"]
+        assert com.proximo_passo_no_edital is None
+        assert a.VER_O_EDITAL in [e.rotulo for e in com.secundarios]
         sem = ler(especie=especie)
-        assert sem.proximo_passo_em_texto == (
+        assert sem.trechos == ()
+        elo = sem.proximo_passo_no_edital
+        assert f"{sem.proximo_passo} {elo.rotulo}{sem.proximo_passo_fim}" == (
             "Consulte o Edital publicado para saber o que vem depois."
         )
+
+    def test_fora_das_perguntas_o_acesso_ao_curso_tambem_vem(self):
+        """É nela que o Edital diz em quantos dias se perde a vaga por não acessar."""
+        textos = {"matricula": "M.", "acesso-ao-curso": "A.", "convocacao": "C."}
+        conteudo = {
+            "sections": [{"key": k, "title": k, "content": texto} for k, texto in textos.items()]
+        }
+        assert [t.texto for t in a.trechos_depois_da_vaga(conteudo)] == ["M.", "A."]
+
+    def test_sem_a_da_matricula_vem_a_da_convocacao(self):
+        """O Edital de bolsista diz ali como virão as orientações."""
+        conteudo = {"sections": [{"key": "convocacao", "title": "Da Convocação", "content": "C."}]}
+        assert [t.texto for t in ler(especie=nomes.ACEITE, conteudo=conteudo).trechos] == ["C."]
+
+    def test_os_modelos_do_sistema_tem_trecho_a_mostrar(self):
+        """SC-7700."""
+        ofertas = catalogo.do_pacote().ofertas
+        assert len(ofertas) >= 6
+        for chave, oferta in ofertas.items():
+            assert a.trechos_depois_da_vaga(oferta.conteudo), chave
+
+    def test_a_vaga_confirmada_diz_a_noticia_e_a_quem_perguntar(self):
+        """241, FR-14300, FR-14301, FR-14303, FR-14304."""
+        lido_ = ler(especie=nomes.ACEITE, conteudo=CONTEUDO)
+        assert lido_.vaga_confirmada
+        assert lido_.titulo == "Sua vaga foi confirmada"
+        assert a.NADA_MAIS_POR_AQUI in lido_.frases
+        assert lido_.contato == a.SE_O_EDITAL_NAO_DISSER
+        assert "protocolo" in lido_.ao_perguntar
+        assert "ainda não é a matrícula" in lido_.proximo_passo_em_texto
+
+    @pytest.mark.parametrize(
+        "especie", sorted(set(nomes.ESPECIES_DE_DESFECHO) - set(nomes.DESFECHOS_QUE_INCLUEM))
+    )
+    def test_os_outros_resultados_ficam_como_eram(self, especie):
+        """SC-7701."""
+        lido_ = ler(especie=especie, conteudo=CONTEUDO)
+        assert not lido_.vaga_confirmada and lido_.trechos == ()
+        assert lido_.titulo == "Resultado da sua convocação"
+        assert lido_.titulo_do_bloco.startswith("Resultado registrado: ")
 
     def test_por_perguntas_o_titulo_e_o_do_documento(self):
         """R-003 da `156`: a seção sai pelo texto de qualquer parte dela."""
@@ -583,9 +647,9 @@ class TestOProximoPasso:
                 for s in secoes.CATALOGO_DA_069
             ]
         }
-        assert ler(especie=nomes.ACEITE, conteudo=conteudo).proximo_passo_em_texto == (
-            "O Edital explica o que vem depois em «Como será a matrícula?»."
-        )
+        (trecho,) = ler(especie=nomes.ACEITE, conteudo=conteudo).trechos
+        assert trecho.titulo == "Como será a matrícula?"
+        assert "Pelo portal." in trecho.texto
 
     def test_o_indeferimento_aponta_o_recurso_que_o_edital_tem(self):
         com = ler(especie=nomes.INDEFERIMENTO, conteudo=CONTEUDO)

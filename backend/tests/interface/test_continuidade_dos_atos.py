@@ -116,6 +116,8 @@ INVENTARIO = {
         ("interface/convocacao.html", "interface/convocacao_pessoa.html"),
     ),
     "atestar": (MARCO, DA_CONVOCACAO),
+    # O texto para depois da vaga confirmada (241): escrito em tela própria, volta à convocação.
+    "depois-da-vaga": (MARCO, ("interface/convocacao.html",)),
     # O ato deixa trabalho na mesma tela: a frase, o "Em seguida" e a volta (FR-10002, FR-10013).
     "distribuicao": (BLOCO, ("interface/distribuicao.html",)),
     "distribuicao-remover": (BLOCO, ("interface/distribuicao.html",)),

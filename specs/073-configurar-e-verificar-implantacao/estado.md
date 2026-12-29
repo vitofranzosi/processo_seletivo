@@ -1,0 +1,3 @@
+# Estado da 073
+
+Configurar, verificar e testar o correio e o Ollama na implantação — implementada, com validação operacional pendente, a partir da [auditoria de configurações](../../doc/auditoria-configuracoes-do-sistema-2026-10-14.md): uma seção única no guia de implantação, só com comandos que já existem, que separa ler a configuração, testar conexão e conta sem efeito, e a ação real; mais a recusa do backend SMTP sem servidor e a mensagem do serviço de inferência desconhecido. Sem comando novo; a sessão conduzida com a TI em homologação e o teste contra a L4 ficam pendentes; a página "Configuração e diagnóstico" fica para depois da autenticação da gestão

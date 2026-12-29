@@ -124,7 +124,7 @@ class TestPeloPortal:
 
         lista = client.get(reverse("portal:inscricoes")).content.decode()
 
-        assert "Vaga aceita" not in lista
+        assert "Vaga confirmada" not in lista
         assert re.search(r"[Rr]enúncia", lista)
 
     def test_depois_do_pacote_a_pagina_diz_com_quem_falar(self, cenario, client):

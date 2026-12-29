@@ -117,6 +117,10 @@ CANCELADO = "cancelado"
 # meio. Classe própria, e não a vazia, porque o desenho a diz apagada como a do Evento por vir — mas
 # sem o risco do cancelado, que é ato sobre o Evento, e este não é.
 INTERROMPIDO = "interrompido"
+#: O que ainda não aconteceu, ou está acontecendo (241).
+PELA_FRENTE = frozenset(
+    {CLASSE_DA_FASE[calendario.PLANEJADO], CLASSE_DA_FASE[calendario.EM_ANDAMENTO]}
+)
 INTERROMPIDAS_PELO_DESFECHO = (
     CLASSE_DA_FASE[calendario.EM_ANDAMENTO],
     CLASSE_DA_FASE[calendario.PLANEJADO],

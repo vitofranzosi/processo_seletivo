@@ -37,7 +37,7 @@ ficou anos sem efeito nenhum.
 novo. Não é redundância — a segunda passada é a que concede privilégio sobre as tabelas que as
 migrations acabaram de criar. O comando informa quantas protegeu, no formato `N de M`; se o
 primeiro número vier `0`, a segunda passada não rodou. O `M` cresce a cada tabela append-only nova
-— eram 18, depois 34, depois 40 com os avisos da `066`, eram **41** com as vagas acrescidas da `097`, eram **44** com a identidade institucional da `106`, eram **46** com a suspensão de pessoa da `107`, eram **49** com os documentos da convocação da `115`, eram **53** com a entrega documental à formalização da `117`, eram **55** com a publicação das inscrições da `148`, eram **58** com a publicação de convocados da `149`, eram **59** com a vaga não preenchida da `155`, eram **61** com os pareceres da deliberação e a exposição ao parecer da `165`, eram **65** com o vídeo, a abertura, o encaminhamento e a eliminação da verificação por vídeo da `166`, eram **66** com os atos de habilitação do assistente da `170`, eram **69** com o ato, o horário publicado e o documento da agenda da `167`, eram **78** com os nove atos append-only da coincidência de CPF da `182`, eram **81** com a sequência de convocação, a história externa e a chamada externa da `184`, eram **83** com a publicação do resultado da Etapa e os desfechos publicados da `185`, eram **85** com o início e as prorrogações da validade do processo seletivo da `187`, eram **86** com o cancelamento da inscrição da `190`, eram **87** com os comunicados do Edital da `192`, eram **89** com a suspensão e a retomada das inscrições da `194`, eram **91** com a renúncia à vaga e a decisão que a torna sem efeito da `208`, eram **97** com as seis da integração com o ifes-ads da `210`, eram **98** com a orientação de atendimento da `214`, são **99** com a revisão do não atendimento da `212` — e é por isso que a armadilha é o zero,
+— eram 18, depois 34, depois 40 com os avisos da `066`, eram **41** com as vagas acrescidas da `097`, eram **44** com a identidade institucional da `106`, eram **46** com a suspensão de pessoa da `107`, eram **49** com os documentos da convocação da `115`, eram **53** com a entrega documental à formalização da `117`, eram **55** com a publicação das inscrições da `148`, eram **58** com a publicação de convocados da `149`, eram **59** com a vaga não preenchida da `155`, eram **61** com os pareceres da deliberação e a exposição ao parecer da `165`, eram **65** com o vídeo, a abertura, o encaminhamento e a eliminação da verificação por vídeo da `166`, eram **66** com os atos de habilitação do assistente da `170`, eram **69** com o ato, o horário publicado e o documento da agenda da `167`, eram **78** com os nove atos append-only da coincidência de CPF da `182`, eram **81** com a sequência de convocação, a história externa e a chamada externa da `184`, eram **83** com a publicação do resultado da Etapa e os desfechos publicados da `185`, eram **85** com o início e as prorrogações da validade do processo seletivo da `187`, eram **86** com o cancelamento da inscrição da `190`, eram **87** com os comunicados do Edital da `192`, eram **89** com a suspensão e a retomada das inscrições da `194`, eram **91** com a renúncia à vaga e a decisão que a torna sem efeito da `208`, eram **97** com as seis da integração com o ifes-ads da `210`, eram **98** com a orientação de atendimento da `214`, eram **99** com a revisão do não atendimento da `212`, são **100** com o texto da comissão para depois da vaga confirmada, da `241` — e é por isso que a armadilha é o zero,
 e não o total.
 
 **Depois dos três, o `make preparar` semeia as Unidades** de
@@ -130,11 +130,14 @@ falha junto de outros, `make test-pg PYTEST_WORKERS=0` volta ao serial. As medi�
 [doc/estudo-paralelizacao-da-suite.md](doc/estudo-paralelizacao-da-suite.md). No CI, o primeiro run
 paralelo levou 836s de pytest e 14m35s de job, contra 1729s a 2856s em série — o runner varia muito.
 
-**No CI, a suíte roda em três fatias, cada uma num runner com o seu PostgreSQL** (desde 11/11). Com a
-suíte em 18 mil casos, o pytest de um runner só chegou a 1610s–2287s, e mais workers no mesmo runner
-não rendem. `tests/fatias.py` reparte pelo hash do nodeid (`-p tests.fatias --fatia=K/N`, chamado
-por `python -m pytest`); o lint virou job próprio, e o job `test` é só o veredito das fatias. Uma
-falha que aparece numa fatia e não na suíte local inteira é acoplamento entre casos: rode a fatia.
+**No CI, a suíte roda em oito fatias, cada uma num runner com o seu PostgreSQL** (três até 29/12).
+`tests/fatias.py` reparte pelo hash do nodeid (`-p tests.fatias --fatia=K/N`, chamado por
+`python -m pytest`); o lint é job próprio, e o job `test` é só o veredito das fatias. Uma falha que
+aparece numa fatia e não na suíte local inteira é acoplamento entre casos: rode a fatia. **Depois do
+merge, a `main` só roda a suíte se a árvore dela for diferente da que o PR testou**: atualizada a
+branch e verde o PR, o run da `main` fecha em cerca de um minuto, com as fatias puladas, e está
+certo — o resumo do job `arvore` aponta a run que verificou. As medições estão em
+[doc/estudo-tempo-do-ci-2026-12-29.md](doc/estudo-tempo-do-ci-2026-12-29.md).
 
 **Várias sessões rodando a suíte ao mesmo tempo multiplicam o tempo de todas.** Em 11/11, com outras
 três suítes no mesmo cluster, a de uma worktree levou 55 minutos, e quatro casos de menos de um
@@ -535,6 +538,10 @@ verde local e quebra no CI — já aconteceu com quatro checkpoints seguidos.
   brasileiro e o vocabulário do código é o do domínio.
 - **Comentário explica por quê, não o quê.** Os comentários deste repositório registram a decisão e
   o custo dela — o defeito que motivou a linha, a alternativa descartada. Siga o tom.
+- **O estado de um incremento se escreve em `specs/<pasta>/estado.md`**, e não no README: a tabela
+  que havia lá colidia em quase todo PR. Pela mesma razão, a revisão da Visão do Sistema ganha um
+  arquivo só dela, `docs/visao-sistema/CHANGELOG-AAAA-MM-DD-<assunto>.md`, em vez de mais uma seção
+  no arquivo do mês.
 - **Cada incremento é uma pasta em `specs/`**, com spec, plan, tasks e os demais artefatos. Não
   invente requisito fora dela: a rastreabilidade é verificada por teste.
 - **Governança é do usuário.** Achado encontrado no meio de uma feature vira registro, não escopo

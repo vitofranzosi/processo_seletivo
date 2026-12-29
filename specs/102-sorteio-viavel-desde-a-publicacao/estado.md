@@ -1,0 +1,3 @@
+# Estado da 102
+
+**Implementada; o roteiro com quem conduz o certame (SC-958) espera o usuário.** A publicação é impedida quando o método tem extração inviável: com fonte que publica só a data, como a Loteria Federal, uma extração no dia do fim das inscrições (ou antes) nunca sorteia. A granularidade passa a ser declarada por fonte, e só a fonte que publica só a data é conferida. A Retificação só adverte, a tela do sorteio avisa antes de congelar uma relação condenada (o botão continua disponível), uma segunda fonte de demonstração reproduz o caso sem rede e a recusa por precedência passa a dizer a saída: retificar o método e suceder a relação, nessa ordem. Achado em [`doc/`](../../doc/achado-sorteio-com-extracao-no-dia-do-congelamento.md)

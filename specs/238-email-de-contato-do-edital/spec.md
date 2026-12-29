@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-28
 
-**Status**: Aprovada pelo usuário em 28/12/2026, na 3ª versão, com ordem de implementar. Implementada na branch em 28/12/2026; falta o SC-7407, que é humano.
+**Status**: Aprovada pelo usuário em 28/12/2026, na 3ª versão, com ordem de implementar. Implementada no #770, na `main` desde 29/12/2026. O SC-7407, que é humano, foi conferido pelo usuário na homologação em 29/12/2026.
 
 **Input**: Cada Edital passa a declarar o seu contato: um e-mail obrigatório, um telefone opcional, que pode ser WhatsApp, e um
 horário de atendimento opcional. O contato é conteúdo normativo: gera um item do Edital, entra no resumo do PDF e, depois da publicação, só
@@ -524,7 +524,7 @@ As notas de revisão nessas specs entram com a implementação, e não com este 
 
 ## Assumptions
 
-- O servidor institucional aceita `Reply-To` diferente do `From`. Só a homologação o comprova (SC-7407).
+- O servidor institucional aceita `Reply-To` diferente do `From`. Comprovado na homologação em 29/12/2026 (SC-7407).
 - A comissão tem uma caixa institucional e alguém que a leia.
 - O sistema não está em produção, e a mudança no contrato de criação da API não precisa de transição.
 - Nenhuma dependência nova é necessária.

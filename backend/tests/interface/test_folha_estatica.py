@@ -352,6 +352,8 @@ QUEM_CARREGA = {
         "ocupacao_sequencia.html",
         "ocupacao_acrescimo_no_perfil.html",
         "ocupacao_chamada_externa.html",
+        # O texto da comissão para depois da vaga confirmada (241), um formulário da mesma família.
+        "depois_da_vaga.html",
     },
     "interface/grupos/terminais.css": {
         # O Centro de Controle (136) desenha Encerrar e Cancelar como o detalhe os desenha.

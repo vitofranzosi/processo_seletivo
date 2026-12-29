@@ -1,0 +1,46 @@
+{% comment %}
+A vaga confirmada (241): a notícia, o que a pessoa não precisa mais fazer e o que vem depois. Parcial
+próprio porque a ordem é outra: aqui o fundamento do ato vem por último, e o Edital, inteiro.
+
+**A pergunta à equipe vem antes do trecho**: em parte dos Editais ele não diz o que fazer agora, e quem
+parasse no meio dele não chegaria ao contato.
+
+**Com o texto da comissão** (FR-14312), ele vem primeiro e o trecho se recolhe: a resposta já está dita.
+
+As frases vêm de `portal/atendimento.py` e de `portal/desfecho.py`; o template só as coloca no lugar.
+{% endcomment %}
+{% with a=como_atender o=obrigacoes %}
+<section class="o-que-fazer {{ a.marca }}" aria-labelledby="o-que-fazer-titulo">
+  <h2 id="o-que-fazer-titulo">{{ a.titulo_do_bloco }}</h2>
+  <p>{{ frase_do_desfecho }}</p>
+  {% for frase in a.frases %}<p>{{ frase }}</p>{% endfor %}
+  <h3 class="o-que-vem-depois">O que vem depois</h3>
+  <p>{{ a.proximo_passo_em_texto }}</p>
+  {% if texto_da_comissao %}
+  <h3 class="o-que-vem-depois">Orientação da comissão</h3>
+  {{ texto_da_comissao.texto|urlize|linebreaks }}
+  <p class="ajuda">Publicada em {{ texto_da_comissao.em|date:"d/m/Y" }}.</p>
+  {% endif %}
+  {% if a.proximo_passo_no_edital %}<p>{{ a.proximo_passo }} <a href="{{ a.proximo_passo_no_edital.destino }}">{{ a.proximo_passo_no_edital.rotulo }}</a>{{ a.proximo_passo_fim }}</p>{% endif %}
+  {% if atendimento %}<p>{% if texto_da_comissao %}{{ texto_da_comissao.contato }}{% else %}{{ a.contato }}{% endif %} {% include "portal/_atendimento.html" %}. {{ a.ao_perguntar }}</p>{% endif %}
+  {% if proximas_datas %}
+  <h3 class="o-que-vem-depois">Próximas datas do Edital</h3>
+  <ul class="linha-do-tempo processo">{% include "portal/_cronograma.html" with cronograma=proximas_datas %}</ul>
+  {% endif %}
+  {% for trecho in a.trechos %}
+  <details class="trecho-do-edital"{% if not texto_da_comissao %} open{% endif %}>
+    <summary>O que o Edital diz em «{{ trecho.titulo }}»</summary>
+    <blockquote>{{ trecho.texto|linebreaks }}</blockquote>
+    <p class="ajuda">Trecho do Edital publicado. O que vale é o Edital inteiro.</p>
+  </details>
+  {% endfor %}
+  {% if o.encerrada and o.resumo %}
+  <h3 class="titulo-do-resumo">{{ o.titulo_do_resumo }}</h3>
+  <ul class="resumo-da-convocacao">
+    {% for linha in o.resumo %}<li>{{ linha }}</li>{% endfor %}
+  </ul>
+  {% endif %}
+  {% for elo in a.secundarios %}<p class="link-secundario"><a href="{{ elo.destino }}">{{ elo.rotulo }}</a></p>{% endfor %}
+  {% include "portal/_fundamento_do_ato.html" with rotulo=rotulo_do_fundamento texto=fundamento_do_registro %}
+</section>
+{% endwith %}

@@ -1,0 +1,3 @@
+# Estado da 124
+
+**Implementada e mergeada (06/11, #410).** Os textos que o operador do sorteio lê. A falha de acesso à Caixa na observação passa a ser dita com os motivos da conferência da `116`, sem nome de exceção nem código HTTP, e o detalhe técnico vai ao log; a recusa perde os asteriscos que a tela imprimia literais. O "Aconteceu não antes de" diz, para a fonte que publica só o dia, que 00h00 é o limite inferior que o sistema conta, e não a hora da extração. A ajuda da etapa de Classificação ganha o item da ocorrência, que só existia para leitor de tela. Sem comportamento, tabela ou rota nova.
