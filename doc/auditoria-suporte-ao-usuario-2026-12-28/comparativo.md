@@ -24,6 +24,9 @@ telas, e a resposta não estava na última.
 **O que mudou de natureza.** Na auditoria, uma candidata fez onze gestos e seis recusas não deixaram marca. Agora a
 página dela mostra cada uma, com hora, minuto, segundo e motivo ([captura](capturas/depois/d2-pessoa-que-tentou-antes-do-prazo.png)).
 
+**A homologação independente, no mesmo dia, contou 19, 8 e 2**, com critério mais exigente e casos que este roteiro não tinha. Três das diferenças eram defeito e foram corrigidas: a convocada que já entregou tudo (pergunta 18), a causa do código que não chegou (1) e as duas contas da mesma pessoa (5 e 25). Continuam em parte, por escolha de
+esperar o uso real: 14 (por que não há recurso aberto), 16 (quem registra o aceite), 17 e 20.
+
 ## Pergunta a pergunta
 
 | # | Pergunta | Antes | Depois | O que a tela responde agora |

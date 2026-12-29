@@ -10,6 +10,7 @@ from dataclasses import dataclass
 
 from django.db.models import Q
 
+from processo_seletivo.apoio.application.mensagens import codigo_de_outra_unidade
 from processo_seletivo.apoio.models import EnvioDeMensagem
 from processo_seletivo.avisos.domain import nomes as dos_avisos
 from processo_seletivo.avisos.domain.detalhe import recusou_o_destinatario
@@ -79,8 +80,9 @@ class Acesso:
 def ler(credenciais, inscricoes):
     """`inscricoes` são as da unidade de quem atende: notícia de outra não se usa nem se data."""
     enderecos = [credencial.email_canonico for credencial in credenciais]
-    usados, ultima_entrada = _usos(enderecos)
-    noticias = _noticias(enderecos, [inscricao.pk for inscricao in inscricoes])
+    das_inscricoes = [inscricao.pk for inscricao in inscricoes]
+    usados, ultima_entrada = _usos(enderecos, das_inscricoes)
+    noticias = _noticias(enderecos, das_inscricoes)
     sem_noticia = (None, "", "")
     caixas = tuple(
         Caixa(
@@ -106,10 +108,11 @@ def _veredito(caixas):
     return SEM_NOTICIA
 
 
-def _usos(enderecos):
+def _usos(enderecos, inscricoes):
     usados, ultima_entrada = {}, None
     for endereco, finalidade, quando in (
         DesafioDeAcesso.objects.filter(email_canonico__in=enderecos, consumido_em__isnull=False)
+        .filter(Q(alvo_id__isnull=True) | Q(alvo_id__in=inscricoes))
         .order_by("consumido_em")
         .values_list("email_canonico", "finalidade", "consumido_em")
     ):
@@ -132,6 +135,7 @@ def _noticias(enderecos, inscricoes):
     anotar(
         EnvioDeMensagem.objects.filter(endereco__in=enderecos)
         .filter(Q(inscricao__isnull=True) | Q(inscricao__in=inscricoes))
+        .exclude(codigo_de_outra_unidade(inscricoes))
         .order_by("-iniciado_em")
         .values_list("endereco", "iniciado_em", "resultado", "detalhe_tecnico")[:200]
     )

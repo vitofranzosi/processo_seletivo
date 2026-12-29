@@ -12,3 +12,4 @@
 - [x] T010 Testes, orçamento de consultas (SC-7202) e jornada no navegador (SC-7204)
 - [x] T011 As 29 perguntas repetidas e o comparativo (SC-7200)
 - [x] T012 Rastreabilidade, README, manual, suíte inteira e revisão do código
+- [x] T013 Os sete itens da homologação independente: convocação pela leitura do portal, causa registrada no endereço sem conta, outra conta do mesmo CPF, nome sem acento, código de acrescentar e-mail, seta da mensagem e código de outra unidade (FR-13801, FR-13810, FR-13813, FR-13824, FR-13825, FR-13850)

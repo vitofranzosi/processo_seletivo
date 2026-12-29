@@ -15,6 +15,7 @@ própria view.
 import json
 import logging
 from contextlib import nullcontext
+from dataclasses import dataclass
 from hashlib import sha256
 from urllib.parse import urlencode, urlparse
 from zoneinfo import ZoneInfo
@@ -3441,39 +3442,10 @@ def convocacao(request, inscricao_id):
     )
     # Os documentos pedidos nesta chamada (115, FR-3577): lidos da lista gravada no ato de
     # convocar, e não da regra de hoje. Mostrá-los não registra outra leitura (FR-3613).
-    documentos = _documentos_da_convocacao_para_a_tela(chamada, agora)
-    como_se_atende = _como_se_atende(chamada, documentos)
-    requerimento, politica = _politica_do_requerimento(registro, chamada, versao.content)
-    # O canal da unidade do Edital, e o institucional na falta (109, FR-3212): é a convocação deste
-    # certame, e não a conta da pessoa.
-    atendimento = identificacao.da_unidade(registro.edital.institution_scope).canal()
+    lida = ler_a_convocacao(registro, versao, chamada, da_convocacao, agora=agora)
+    documentos, projecao = lida.documentos, lida.projecao
+    requerimento, atendimento, como_atender = lida.requerimento, lida.canal, lida.como_atender
     desfecho = da_convocacao["desfecho"]
-    # **Os blocos, com documento na chamada** (118, FR-3735, revista pela 121): a mesma projeção que
-    # o acompanhamento lê, e o template não escreve frase de estado nenhuma. O instante e a correção
-    # entram para o cartão do prazo (121, FR-3861, FR-3869).
-    projecao = _obrigacoes_da_convocacao(
-        documentos,
-        politica,
-        da_convocacao,
-        canal=atendimento,
-        agora=agora,
-        corrigida=chamada is not None and chamada.convocacao_anterior_id is not None,
-    )
-    # O status do Processo, lido diretamente (214): sem Requerimento pedido, a política não o dizia,
-    # e a página mandava atender uma convocação que ninguém mais registra.
-    status_do_processo = registro.edital.processo.status if chamada is not None else ""
-    como_atender = _atendimento(
-        registro,
-        versao,
-        da_convocacao,
-        projecao=projecao,
-        politica=politica,
-        requerimento=requerimento,
-        status_do_processo=status_do_processo,
-        canal=atendimento,
-        como_se_atende=como_se_atende,
-        agora=agora,
-    )
     selecao = _selecao(versao)
     volta = _volta_do_envio(request, registro, projecao)
     return render(
@@ -3499,7 +3471,7 @@ def convocacao(request, inscricao_id):
             # O que fazer e em que passo a pessoa está, com ou sem documento (214, FR-11800).
             "como_atender": como_atender,
             # A lista do que se apresenta fora do portal, sem campo de envio (217, FR-12052).
-            "a_levar": como_se_atende["a_levar"] if como_atender and como_atender.aberta else None,
+            "a_levar": lida.a_levar if como_atender and como_atender.aberta else None,
             **volta,
             "titulo_do_painel": (
                 ""
@@ -3588,6 +3560,68 @@ def _publicacao_no_gps(chamada, da_convocacao):
     if not da_convocacao["canal_da_comunicacao"].publicacao:
         return None
     return publicacao_da_convocacao(chamada)
+
+
+@dataclass(frozen=True)
+class ConvocacaoLida:
+    """O que a página da convocação lê para dizer o que fazer."""
+
+    documentos: dict
+    requerimento: str
+    politica: object
+    canal: str
+    projecao: object
+    a_levar: object
+    como_atender: object
+
+
+def ler_a_convocacao(registro, versao, chamada, da_convocacao=None, *, agora):
+    """A leitura da página da convocação, inteira: o que falta, o que já chegou e o próximo passo.
+
+    **Pública porque o Apoio ao atendimento pergunta aqui** (236, FR-13824): olhando só o
+    vencimento, ele dizia que faltava atender a quem o portal mandava aguardar a comissão.
+    """
+    if da_convocacao is None:
+        da_convocacao = _convocacao_para_a_tela(chamada, agora)
+    documentos = _documentos_da_convocacao_para_a_tela(chamada, agora)
+    como_se_atende = _como_se_atende(chamada, documentos)
+    requerimento, politica = _politica_do_requerimento(registro, chamada, versao.content)
+    # O canal da unidade do Edital, e o institucional na falta (109, FR-3212): é a convocação deste
+    # certame, e não a conta da pessoa.
+    canal = identificacao.da_unidade(registro.edital.institution_scope).canal()
+    # **Os blocos, com documento na chamada** (118, FR-3735, revista pela 121): a mesma projeção que
+    # o acompanhamento lê, e o template não escreve frase de estado nenhuma. O instante e a correção
+    # entram para o cartão do prazo (121, FR-3861, FR-3869).
+    projecao = _obrigacoes_da_convocacao(
+        documentos,
+        politica,
+        da_convocacao,
+        canal=canal,
+        agora=agora,
+        corrigida=chamada is not None and chamada.convocacao_anterior_id is not None,
+    )
+    return ConvocacaoLida(
+        documentos=documentos,
+        requerimento=requerimento,
+        politica=politica,
+        canal=canal,
+        projecao=projecao,
+        a_levar=como_se_atende["a_levar"],
+        como_atender=_atendimento(
+            registro,
+            versao,
+            da_convocacao,
+            projecao=projecao,
+            politica=politica,
+            requerimento=requerimento,
+            # O status do Processo, lido diretamente (214): sem Requerimento pedido, a política não
+            # o dizia, e a página mandava atender uma convocação que ninguém mais registra.
+            status_do_processo=registro.edital.processo.status if chamada is not None else "",
+            canal=canal,
+            como_se_atende=como_se_atende,
+            agora=agora,
+        ),
+    )
 
 
 def _atendimento(

@@ -40,12 +40,7 @@ def da_inscricao(situacao, *, confirmacao_nao_saiu=False):
             "O comprovante pode ser baixado no portal, em “Minhas inscrições”, com o e-mail "
             "cadastrado."
         )
-        convocacao = pode.get("convocacao")
-        if convocacao and convocacao.pode and convocacao.prazo:
-            paragrafos.append(
-                f"Há uma convocação para você, e o prazo para atender vai até "
-                f"{instante(convocacao.prazo)}. As instruções estão na página da inscrição."
-            )
+        paragrafos += _da_convocacao(situacao.passo, pode.get("convocacao"))
         recurso = pode.get("recorrer")
         if recurso and recurso.pode:
             paragrafos.append(
@@ -78,17 +73,28 @@ def da_inscricao(situacao, *, confirmacao_nao_saiu=False):
     return "\n\n".join(paragrafos)
 
 
-def do_endereco():
-    """A quem pediu código e nunca entrou: conferir o endereço e a caixa, sem afirmar entrega."""
-    return "\n\n".join(
-        (
-            "Olá.",
-            "Para entrar no portal, o GPS envia um código ao e-mail informado, e ele vale por "
-            "10 minutos.",
-            "Confira se o endereço foi digitado corretamente e olhe também a pasta de spam. Se o "
-            "endereço estava errado, peça um novo código com o certo.",
-        )
+def _da_convocacao(passo, convocacao):
+    """O mesmo que o portal diz a ela: aguardar, ou o próximo passo e o que a comissão devolveu."""
+    if passo is None:
+        return []
+    if passo.aguarda_a_comissao:
+        return [
+            "Há uma convocação para você, e nada depende de você agora. Aguarde a análise da "
+            "comissão: o resultado aparece na página da inscrição."
+        ]
+    if convocacao is None or not convocacao.pode:
+        return []
+    prazo = (
+        f", e o prazo para atender vai até {instante(convocacao.prazo)}" if convocacao.prazo else ""
     )
+    proximo = passo.proximo[:1].lower() + passo.proximo[1:]
+    passos = [
+        f"Há uma convocação para você{prazo}. O próximo passo é {proximo}. As instruções estão na "
+        "página da inscrição."
+    ]
+    if passo.devolvidos:
+        passos.append(f"A comissão pediu correção: {'; '.join(passo.devolvidos)}.")
+    return passos
 
 
-__all__ = ["da_inscricao", "do_endereco", "primeiro_nome"]
+__all__ = ["da_inscricao", "primeiro_nome"]

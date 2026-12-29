@@ -68,7 +68,7 @@ Rafael, da comissão, diz que a tarefa dele não aparece. A página diz de que e
 
 - **EC-1** A pessoa tem inscrição em duas unidades: cada unidade vê as suas, e a página não diz que há outras.
 - **EC-2** A conta não tem inscrição em unidade nenhuma: só se acha pelo e-mail inteiro. Não há unidade que a delimite.
-- **EC-3** Duas contas da mesma pessoa: a procura mostra as duas. A página não afirma que são a mesma.
+- **EC-3** Duas contas com o mesmo CPF, uma delas com inscrição na unidade: a procura pelo CPF mostra as duas, e a página de cada uma leva à outra. A página diz que o CPF é o que cada conta informou, e não afirma que são da mesma pessoa.
 - **EC-4** Nenhum registro: a página diz "nenhuma tentativa registrada", e lembra que o que não chegou ao GPS não aparece.
 - **EC-5** Muitos registros: aparecem os 20 mais recentes, e "ver todos" traz até 500.
 - **EC-6** A pessoa conseguiu usar um código depois da recusa do correio: não há impedimento a anunciar.
@@ -80,17 +80,18 @@ Rafael, da comissão, diz que a tarefa dele não aparece. A página diz de que e
 
 - **FR-13800**: A consulta MUST pedir permissão própria, `apoio:consultar`, dada ao papel novo **Apoio ao atendimento** e ao Gestor. O papel novo MUST NOT ter outra permissão.
 - **FR-13801**: O alcance MUST ser a unidade de quem consulta: a pessoa com inscrição em Edital dela, e só essas inscrições. Quem só tem inscrição em outra unidade MUST responder como inexistente. A conta sem inscrição em unidade nenhuma MUST ser alcançada só pelo
-  e-mail inteiro (decisão 002 do `research.md`): é quem entrou e não começou.
+  e-mail inteiro ou, quando o CPF informado é o de alguém com inscrição na unidade, pelo CPF (decisão 002 do `research.md`): é quem entrou e não começou, ou entrou com um segundo e-mail.
 - **FR-13802**: Abrir a página de uma pessoa, de um endereço, de alguém da equipe ou de um código MUST ir à trilha, com quem abriu e quando, e MUST aparecer na Trilha da unidade. O endereço MUST NOT ir à trilha. Reabrir em 15 minutos
   MUST NOT repetir o registro.
 - **FR-13803**: Nada nas páginas de consulta MUST alterar inscrição, documento, prazo, conta ou acesso.
 
 ### B. Procurar
 
-- **FR-13810**: Uma busca só MUST aceitar parte do nome ou do e-mail, com ao menos três letras; CPF inteiro; protocolo inteiro da inscrição, do recurso ou da renúncia; e código de referência.
+- **FR-13810**: Uma busca só MUST aceitar parte do nome ou do e-mail, com ao menos três letras; CPF inteiro; protocolo inteiro da inscrição, do recurso ou da renúncia; e código de referência. O nome MUST ser achado sem
+  acento e por palavras, em qualquer ordem.
 - **FR-13811**: O termo MUST NOT ir no endereço da página. A lista MUST trazer no máximo 20 pessoas e dizer quando havia mais.
 - **FR-13812**: A lista MUST mostrar o CPF mascarado e o suficiente para distinguir homônimos: o e-mail e as inscrições na unidade.
-- **FR-13813**: Endereços que pediram código e nunca concluíram a autenticação MUST aparecer à parte, enquanto durar a guarda. Quando o domínio difere por pouco de um domínio comum, a página MUST dizê-lo como possibilidade.
+- **FR-13813**: Endereços que pediram código e nunca concluíram a autenticação MUST aparecer à parte, enquanto durar a guarda, inclusive quando o código foi pedido para acrescentar o endereço a uma conta que já existe. A página do endereço MUST dizer a causa que está registrada: recusado, não saiu, não se sabe se saiu, limite da rede, limite do endereço, código errado ou não usado. Quando o domínio difere por pouco de um domínio comum, a página MUST dizê-lo como possibilidade.
 - **FR-13814**: Quando muitos códigos deixam de sair na última hora, a página de procura MUST avisar que há indício de falha no envio.
 
 ### C. A pessoa
@@ -101,7 +102,7 @@ Rafael, da comissão, diz que a tarefa dele não aparece. A página diz de que e
 - **FR-13822**: Com impedimento provável e prazo correndo — convocação, recurso ou inscrição não enviada —, o aviso MUST vir antes de tudo, com o prazo e o telefone da inscrição, e a página MUST NOT orientar a entrar no portal.
 - **FR-13823**: Cada inscrição MUST dizer a situação, inclusive a decisão sobre CPF coincidente que lhe tirou o efeito, nas palavras do portal, e levar às páginas que já existem, quando quem consulta puder abri-las.
 - **FR-13824**: Para cada inscrição, a página MUST dizer o que a pessoa pode fazer agora e por que não pode o resto, **pelas mesmas regras do portal**: enviar, cancelar, recorrer, ver a convocação, preencher o Requerimento de Matrícula e renunciar. Da convocação, MUST dizer a situação de cada documento e, no devolvido, o motivo
-  que a comissão escreveu para a pessoa.
+  que a comissão escreveu para a pessoa. O resumo e a resposta sugerida MUST dizer o mesmo próximo passo que a página da convocação mostra, e MUST NOT cobrar prazo de quem já entregou tudo o que se pediu.
 - **FR-13825**: As mensagens MUST reunir as da fila de avisos e as outras, cada uma com um resultado em palavras e, ao abrir, endereço, tentativas, motivo e identificador. "Aceita" MUST NOT ser dita como entregue. Código usado MUST ser dito
   como mensagem recebida.
 - **FR-13826**: A linha do tempo MUST reunir pedidos e uso de código, tentativas não concluídas e os atos da pessoa, com hora e resultado, 20 por vez, com filtro por Edital.
@@ -122,7 +123,7 @@ Rafael, da comissão, diz que a tarefa dele não aparece. A página diz de que e
 
 ### F. Responder
 
-- **FR-13850**: A página MUST oferecer resposta sugerida nas situações comuns, por modelo fixo, só com fatos registrados e sem CPF, telefone ou nota. MUST dizer que a resposta vai ao endereço cadastrado.
+- **FR-13850**: A página MUST oferecer resposta sugerida nas situações comuns, por modelo fixo, só com fatos registrados e sem CPF, telefone ou nota. Ao endereço sem conta, a resposta MUST seguir a causa registrada. MUST dizer que a resposta vai ao endereço cadastrado.
 - **FR-13851**: Reenviar a confirmação da inscrição MUST pedir `apoio:reenviar`, do Gestor, e valer só quando nenhuma tentativa foi aceita. A mensagem MUST ir ao e-mail da inscrição, e a tentativa, à trilha, com quem a pediu.
   *Revisa a `FR-8364` da `181`, que a reservava à titular.*
 - **FR-13852**: O GPS MUST NOT enviar a resposta sugerida, nem registrar pergunta, resposta ou andamento.

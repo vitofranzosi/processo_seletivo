@@ -6,7 +6,7 @@ As rotas entram por `include` no espaço de nomes da gestão, como as da central
 
 ## D-002 — O alcance é a inscrição na unidade
 
-A conta do candidato não tem unidade; a inscrição tem. Quem não tem inscrição em lugar nenhum se acha só pelo e-mail inteiro, porque é o caso de quem entrou e não começou. Quem só tem inscrição noutra unidade é inexistente, por
+A conta do candidato não tem unidade; a inscrição tem. Quem não tem inscrição em lugar nenhum se acha só pelo e-mail inteiro, porque é o caso de quem entrou e não começou. **A exceção é o CPF de alguém da unidade**: quem entra com um segundo e-mail cria outra conta, sem inscrição, e a página dela dizia só "não começou nenhuma inscrição". Como o CPF já é o de uma pessoa que a unidade alcança, a outra conta não conta nada novo; a que tem inscrição noutra unidade continua sem ser mencionada. Quem só tem inscrição noutra unidade é inexistente, por
 qualquer dado: dizer "é de outra unidade" já contaria algo.
 
 ## D-003 — O termo fica na sessão

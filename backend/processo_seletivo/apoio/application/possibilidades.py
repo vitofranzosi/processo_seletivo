@@ -33,10 +33,24 @@ class Possibilidade:
 
 
 @dataclass(frozen=True)
+class PassoDaConvocacao:
+    """O que o portal diz à pessoa na convocação em aberto: o próximo passo, ou que aguarde."""
+
+    aguarda_a_comissao: bool = False
+    #: O Processo terminou: ninguém mais confere nem registra.
+    encerrada: bool = False
+    #: "Corrigir 1 documento", nas palavras do portal; vazio quando nada depende dela.
+    proximo: str = ""
+    #: Os documentos devolvidos, cada um com o motivo que a comissão escreveu para a pessoa.
+    devolvidos: tuple = ()
+
+
+@dataclass(frozen=True)
 class DaInscricao:
     inscricao: Inscricao
     itens: tuple
     convocacao: object = None
+    passo: PassoDaConvocacao | None = None
     #: A decisão sobre CPF coincidente que tirou o efeito desta inscrição, nas palavras do portal.
     efeito: str = ""
 
@@ -72,11 +86,12 @@ def ler(inscricoes, *, agora=None):
         # Quem renunciou já respondeu à chamada, mesmo antes de a comissão registrar (208): dali em
         # diante nada da convocação espera por ela.
         renunciou = chamada is not None and inscricao.pk in renuncias
+        passo = None if renunciou else _passo_da_convocacao(inscricao, versao, chamada, agora)
         candidatas = (
             _enviar(inscricao, versao.content, agora),
             _cancelar(inscricao, versao.content, agora),
             _recorrer(inscricao),
-            _convocacao(chamada, agora, renunciou=renunciou),
+            _convocacao(chamada, agora, passo, renunciou=renunciou),
             None if renunciou else _documentos(chamada),
             None if renunciou else _requerimento(inscricao, versao.content),
             _renunciar(inscricao, agora),
@@ -87,6 +102,7 @@ def ler(inscricoes, *, agora=None):
                 inscricao,
                 tuple(c for c in candidatas if c),
                 chamada,
+                passo=passo,
                 efeito=efeitos.get(inscricao.pk, ""),
             )
         )
@@ -193,7 +209,40 @@ def _recorrer(inscricao):
     return Possibilidade("recorrer", True, f"Pode recorrer {frase}.", min(por_prazo))
 
 
-def _convocacao(chamada, agora, *, renunciou=False):
+def _passo_da_convocacao(inscricao, versao, chamada, agora):
+    """O próximo passo da página da convocação, lido por ela mesma; `None` sem nada em aberto."""
+    if chamada is None or convocacoes.desfecho_de(chamada) is not None:
+        return None
+    # Local: o portal importa este app para registrar as tentativas.
+    from processo_seletivo.portal import atendimento as do_portal
+    from processo_seletivo.portal.views import ler_a_convocacao
+
+    lida = ler_a_convocacao(inscricao, versao, chamada, agora=agora)
+    lido = lida.como_atender
+    if lido.situacao in do_portal.A_FAZER:
+        return PassoDaConvocacao(proximo=lido.titulo_do_bloco, devolvidos=_devolvidos(lida))
+    if lido.situacao == do_portal.FECHADA:
+        return PassoDaConvocacao(encerrada=True)
+    # Quem entregou tudo espera a comissão, e o fim do prazo não muda isso.
+    if lido.situacao in do_portal.ABERTAS or lido.tudo_recebido:
+        return PassoDaConvocacao(aguarda_a_comissao=True)
+    return None
+
+
+def _devolvidos(lida):
+    """Os documentos que a comissão devolveu, enviados pelo portal ou entregues no local."""
+    itens = ()
+    if lida.projecao is not None:
+        itens = [item for item in lida.projecao.tarefas_de_documento if item.com_motivo]
+    elif lida.a_levar is not None:
+        itens = lida.a_levar.pendentes
+    return tuple(
+        f"{item.nome} ({item.motivo.strip().rstrip('.')})" if item.motivo.strip() else item.nome
+        for item in itens
+    )
+
+
+def _convocacao(chamada, agora, passo=None, *, renunciou=False):
     if chamada is None:
         return None
     if desfecho := convocacoes.desfecho_de(chamada):
@@ -209,10 +258,24 @@ def _convocacao(chamada, agora, *, renunciou=False):
             False,
             "Foi convocada, e já renunciou à vaga pelo portal. Falta a comissão registrar.",
         )
+    if passo is not None and passo.encerrada:
+        return Possibilidade(
+            "convocacao",
+            False,
+            "Foi convocada, e o Processo terminou sem resultado registrado: não há mais o que "
+            "atender.",
+        )
     estado = convocacoes.estado_de(chamada, agora=agora)
     if estado == da_convocacao.CONVOCADO_PRAZO_NAO_INICIADO:
         return Possibilidade(
             "convocacao", False, "Foi convocada, e o prazo ainda não começou: a mensagem não saiu."
+        )
+    if passo is not None and passo.aguarda_a_comissao:
+        return Possibilidade(
+            "convocacao",
+            False,
+            "Está convocada, e nada depende dela agora: o portal manda aguardar a comissão, que "
+            "registra o resultado.",
         )
     if estado == da_convocacao.CONVOCADO_VENCIMENTO_DECORRIDO:
         return Possibilidade(
@@ -221,12 +284,15 @@ def _convocacao(chamada, agora, *, renunciou=False):
             f"Foi convocada, e o prazo terminou em {instante(chamada.vencimento)}, sem resultado "
             "registrado.",
         )
+    falta = f" Próximo passo: {passo.proximo[:1].lower()}{passo.proximo[1:]}." if passo else ""
+    if passo is not None and passo.devolvidos:
+        falta += f" A comissão devolveu: {'; '.join(passo.devolvidos)}."
     if chamada.vencimento is None:
-        return Possibilidade("convocacao", True, "Está convocada, sem data de vencimento.")
+        return Possibilidade("convocacao", True, f"Está convocada, sem data de vencimento.{falta}")
     return Possibilidade(
         "convocacao",
         True,
-        f"Está convocada, e precisa atender até {instante(chamada.vencimento)}.",
+        f"Está convocada, e precisa atender até {instante(chamada.vencimento)}.{falta}",
         chamada.vencimento,
     )
 

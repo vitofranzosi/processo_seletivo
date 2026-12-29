@@ -27,7 +27,7 @@ pergunta real depende dele; o que não respondia a nenhuma ficou de fora.
 | Quem se acha | Por qual dado | O que se vê |
 |---|---|---|
 | Pessoa com inscrição na unidade | nome, e-mail, CPF inteiro ou protocolo | a conta, as inscrições **na unidade**, as mensagens e as tentativas |
-| **Pessoa com conta e nenhuma inscrição**, em unidade nenhuma | **só o e-mail inteiro** | a conta, as mensagens e os pedidos de código |
+| **Pessoa com conta e nenhuma inscrição**, em unidade nenhuma | **só o e-mail inteiro**, ou o CPF, quando é o mesmo de alguém com inscrição na unidade | a conta, as mensagens e os pedidos de código |
 | **Endereço que pediu código e nunca entrou** | parte do endereço, por até 30 dias | o endereço, os pedidos e as mensagens. Pode ser de um terceiro, por erro de digitação |
 | Pessoa que só tem inscrição em outra unidade | — | nada: responde como inexistente |
 | Pessoa da equipe com papel ou comissão na unidade | nome ou e-mail | os papéis, as comissões, a última entrada e o que depende dela |

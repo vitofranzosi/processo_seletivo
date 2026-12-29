@@ -10,6 +10,7 @@ from uuid import UUID
 from django.shortcuts import redirect, render
 from django.views.decorators.http import require_http_methods, require_POST
 
+from processo_seletivo.apoio.application import causa as causas
 from processo_seletivo.apoio.application import consulta, equipe, falha, linha, mensagens, procura
 from processo_seletivo.apoio.application import pessoa as da_pessoa
 from processo_seletivo.apoio.application import resposta as respostas
@@ -196,7 +197,7 @@ def endereco(request, pedido_id):
     email = procura.endereco_do_pedido(pedido_id)
     consulta.registrar(ator, consulta.EnderecoSemConta(pedido_id))
     recebidas = mensagens.do_endereco(email)
-    eventos = linha.do_endereco(email)
+    causa = causas.do_endereco(email, recebidas)
     return _desenhar(
         request,
         "interface/apoio/endereco.html",
@@ -204,11 +205,10 @@ def endereco(request, pedido_id):
             "endereco": email,
             "dominio_provavel": procura.dominio_provavel(email),
             "mensagens": recebidas,
-            "recusadas": [m for m in recebidas if m.tom == mensagens.RUIM],
-            "eventos": eventos,
-            "aceito": any(evento.selo == linha.ACEITO for evento in eventos),
-            "errou": any("Errou o código" in evento.detalhe for evento in eventos),
-            "resposta": respostas.do_endereco(),
+            "eventos": linha.do_endereco(email),
+            "causa": causa,
+            "para_acrescentar": procura.so_para_acrescentar(email),
+            "resposta": causas.resposta(causa),
         },
     )
 

@@ -10,7 +10,7 @@ ele foi digitado, a mensagem foi recebida, e é a única prova disso que o GPS t
 from dataclasses import dataclass
 
 from django.conf import settings
-from django.db.models import Prefetch, Q
+from django.db.models import Exists, OuterRef, Prefetch, Q
 from django.utils import timezone
 
 from processo_seletivo.apoio.domain import nomes
@@ -18,12 +18,14 @@ from processo_seletivo.apoio.models import EnvioDeMensagem
 from processo_seletivo.avisos.application.selectors import tentativas_de
 from processo_seletivo.avisos.domain import estado as do_aviso
 from processo_seletivo.avisos.domain import nomes as dos_avisos
-from processo_seletivo.avisos.domain.detalhe import explicar
+from processo_seletivo.avisos.domain.detalhe import explicar, recusou_o_destinatario
 from processo_seletivo.avisos.models import DestinatarioDoAviso, TentativaDeEnvio
 from processo_seletivo.identidade.models import DesafioDeAcesso
 
 BOM, RUIM, DUVIDA, NEUTRO = "bom", "ruim", "duvida", "neutro"
 TETO = 60
+#: O que o servidor respondeu, para quem precisa decidir por isso e não pela frase.
+SAIU, RECUSADA, NAO_SAIU, INCERTA = "saiu", "recusada", "nao_saiu", "incerta"
 
 _RESULTADO = {
     dos_avisos.ACEITA: ("Aceita pelo servidor de correio", BOM),
@@ -58,6 +60,17 @@ class Mensagem:
     identificador: str = ""
     inscricao_id: object = None
     edital: str = ""
+    desfecho: str = ""
+
+
+def _desfecho(envio):
+    if envio.resultado == dos_avisos.ACEITA:
+        return SAIU
+    if envio.resultado == dos_avisos.INDETERMINADA:
+        return INCERTA
+    definitiva = envio.resultado == dos_avisos.FALHA_DEFINITIVA
+    recusada = definitiva and recusou_o_destinatario(envio.detalhe_tecnico)
+    return RECUSADA if recusada else NAO_SAIU
 
 
 def da_pessoa(conta, enderecos, inscricoes):
@@ -81,13 +94,22 @@ def do_endereco(endereco):
     return _montar(EnvioDeMensagem.objects.filter(endereco=endereco, pessoa=""), {})
 
 
+def codigo_de_outra_unidade(inscricoes):
+    """O código de cancelar ou de renunciar numa inscrição que não é desta unidade (EC-1)."""
+    return Exists(
+        DesafioDeAcesso.objects.filter(pk=OuterRef("pedido_id"), alvo_id__isnull=False).exclude(
+            alvo_id__in=inscricoes
+        )
+    )
+
+
 def _fora_da_fila(conta, enderecos, editais):
     da_conta = Q(pessoa=conta.subject) | Q(pessoa="", endereco__in=enderecos)
     # A mensagem de inscrição noutra unidade existe, e não se mostra nem se menciona.
     return _montar(
-        EnvioDeMensagem.objects.filter(da_conta).filter(
-            Q(inscricao__isnull=True) | Q(inscricao__in=list(editais))
-        ),
+        EnvioDeMensagem.objects.filter(da_conta)
+        .filter(Q(inscricao__isnull=True) | Q(inscricao__in=list(editais)))
+        .exclude(codigo_de_outra_unidade(list(editais))),
         editais,
     )
 
@@ -119,6 +141,7 @@ def _montar(consulta, editais):
                 identificador=envio.identificador,
                 inscricao_id=envio.inscricao_id,
                 edital=editais.get(envio.inscricao_id, ""),
+                desfecho=_desfecho(envio),
             )
         )
     return mensagens

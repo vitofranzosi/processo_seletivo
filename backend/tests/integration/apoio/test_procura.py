@@ -61,6 +61,71 @@ def test_acha_por_nome_email_e_cpf(ator, inscricao_de_maria, termo):
     assert _nomes(ator, termo) == ["Maria Silva"]
 
 
+@pytest.mark.parametrize(
+    "termo, acha",
+    [
+        ("Nadia Quintela", True),
+        ("Nádia Barros", True),
+        ("barros nadia", True),
+        ("Na\u0301dia", True),
+        ("CONCEICAO", True),
+        ("Nadia Souza", False),
+    ],
+)
+def test_o_nome_se_acha_sem_acento_e_por_palavras(ator, inscricao_de_maria, termo, acha):
+    type(inscricao_de_maria).objects.update(nome="Nádia Quintela da Conceição Barros")
+    assert bool(_nomes(ator, termo)) is acha
+
+
+def _segunda_conta(cpf):
+    from processo_seletivo.identidade.models import CandidateEmail
+
+    conta = CandidateIdentity.objects.create(
+        subject="cand:segunda",
+        nome="Maria Silva",
+        cpf_normalizado=cpf,
+        created_at=timezone.now(),
+    )
+    CandidateEmail.objects.create(
+        identidade=conta,
+        email_como_informado="maria.outra@exemplo.test",
+        email_canonico="maria.outra@exemplo.test",
+        principal=True,
+        verified_at=timezone.now(),
+        created_at=timezone.now(),
+    )
+    return conta
+
+
+def _corpo_da_pessoa(equipe, conta, **ator):
+    navegador = equipe("apoio", **ator)
+    return navegador.get(reverse("interface:apoio-pessoa", args=[conta.pk]))
+
+
+def test_duas_contas_com_o_mesmo_cpf_levam_uma_a_outra(equipe, ator, inscricao_de_maria):
+    """EC-3: a conta nova dizia "não começou nenhuma inscrição", e a inscrição estava na outra."""
+    nova = _segunda_conta(inscricao_de_maria.cpf_normalizado)
+    antiga = CandidateIdentity.objects.get(subject=MARIA.subject)
+    assert {a.conta.pk for a in procura.procurar(ator, CPF_MARIA).pessoas} == {nova.pk, antiga.pk}
+    for daqui, para in ((nova, antiga), (antiga, nova)):
+        corpo = _corpo_da_pessoa(equipe, daqui).content.decode()
+        assert "Há outra conta com o mesmo CPF" in corpo
+        assert reverse("interface:apoio-pessoa", args=[para.pk]) in corpo
+
+
+def test_a_outra_conta_so_se_diz_a_unidade_que_tem_a_inscricao(equipe, inscricao_de_maria):
+    """EC-1: a unidade que não tem a inscrição não fica sabendo dela por este caminho."""
+    nova = _segunda_conta(inscricao_de_maria.cpf_normalizado)
+    resposta = _corpo_da_pessoa(equipe, nova, escopo="outra-unidade")
+    assert resposta.status_code == 200
+    assert "outra conta" not in resposta.content.decode()
+
+
+def test_cpf_diferente_nao_liga_conta_nenhuma(equipe, inscricao_de_maria):
+    nova = _segunda_conta("98765432100")
+    assert "outra conta" not in _corpo_da_pessoa(equipe, nova).content.decode()
+
+
 def test_acha_pelo_protocolo_inteiro_e_nao_por_parte(ator, enviada):
     assert _nomes(ator, enviada.protocolo.lower()) == ["Maria Silva"]
     assert _nomes(ator, enviada.protocolo[:-2]) == []
@@ -170,17 +235,107 @@ def test_quem_so_foi_barrado_no_limite_da_rede_tambem_se_acha(equipe, db):
     assert "A rede de onde pediu já tinha feito 30 pedidos" in corpo.content.decode()
 
 
-def test_o_plural_da_pagina_do_endereco(equipe, db):
-    pedido = pedir_codigo("rui@exemplo.test", envio=DesafioDeAcesso.Envio.NAO_ENVIADO)
-    for _ in range(2):
-        EnvioDeMensagem.objects.create(
-            tipo=nomes.CODIGO_DE_ACESSO,
-            endereco="rui@exemplo.test",
-            iniciado_em=timezone.now(),
-            resultado=dos_avisos.FALHA_TEMPORARIA,
-        )
-    rota = reverse("interface:apoio-endereco", args=[pedido.pk])
-    assert "2 mensagens não saíram" in equipe("apoio").get(rota).content.decode()
+def _pagina_do_endereco(equipe, chave):
+    corpo = equipe("apoio").get(reverse("interface:apoio-endereco", args=[chave])).content.decode()
+    return corpo.split("O que pode ter acontecido")[1].split("Mensagens que o GPS enviou")[0]
+
+
+def _mensagem(endereco, resultado, detalhe=""):
+    EnvioDeMensagem.objects.create(
+        tipo=nomes.CODIGO_DE_ACESSO,
+        endereco=endereco,
+        iniciado_em=timezone.now(),
+        resultado=resultado,
+        detalhe_tecnico=detalhe,
+    )
+
+
+@pytest.mark.parametrize(
+    "resultado, detalhe, na_caixa, na_resposta, spam",
+    [
+        (
+            dos_avisos.FALHA_DEFINITIVA,
+            "SMTPRecipientsRefused 550: recusa definitiva",
+            "recusou este endereço",
+            "recusou o e-mail informado",
+            False,
+        ),
+        (
+            dos_avisos.FALHA_TEMPORARIA,
+            "",
+            "Não foi erro da pessoa",
+            "problema no nosso envio",
+            False,
+        ),
+        (
+            dos_avisos.INDETERMINADA,
+            "",
+            "Não se sabe se o código saiu",
+            "Não sabemos se o código",
+            True,
+        ),
+        (dos_avisos.ACEITA, "", "aceitou o código, e ele não foi usado", "pasta de spam", True),
+    ],
+)
+def test_a_caixa_e_a_resposta_dizem_a_causa_registrada(
+    equipe, db, resultado, detalhe, na_caixa, na_resposta, spam
+):
+    """Um texto por causa: mandar olhar o spam não ajuda quem nunca recebeu mensagem nenhuma."""
+    aceito = resultado == dos_avisos.ACEITA
+    envio = DesafioDeAcesso.Envio
+    pedido = pedir_codigo("rui@exemplo.test", envio=envio.ACEITO if aceito else envio.NAO_ENVIADO)
+    _mensagem("rui@exemplo.test", resultado, detalhe)
+    corpo = _pagina_do_endereco(equipe, pedido.pk)
+    assert na_caixa in corpo and na_resposta in corpo
+    assert ("pasta de spam" in corpo) is spam
+
+
+@pytest.mark.parametrize(
+    "motivo, na_caixa, na_resposta",
+    [
+        ("limite_por_origem", "30 pedidos em uma hora", "dados móveis do celular"),
+        ("limite_por_endereco", "5 pedidos em uma hora", "Use o código mais recente"),
+    ],
+)
+def test_quem_foi_barrado_no_limite_le_o_que_fazer(equipe, db, motivo, na_caixa, na_resposta):
+    """A caixa saía vazia, e a resposta mandava olhar o spam de uma mensagem que não existiu."""
+    from processo_seletivo.apoio.application import tentativas
+
+    pedir_codigo("bruna@exemplo.test", ha=timedelta(minutes=30))
+    tentativas.registrar(
+        nomes.PEDIR_CODIGO,
+        motivo=motivo,
+        endereco="bruna@exemplo.test",
+        detalhe={"finalidade": DesafioDeAcesso.Finalidade.ENTRAR},
+    )
+    chave = TentativaNaoConcluida.objects.get().pk
+    corpo = _pagina_do_endereco(equipe, chave)
+    assert na_caixa in corpo and na_resposta in corpo
+
+
+def test_o_codigo_errado_e_dito_na_resposta(equipe, db):
+    pedido = pedir_codigo("vera@exemplo.test")
+    DesafioDeAcesso.objects.filter(pk=pedido.pk).update(tentativas_codigo=5)
+    _mensagem("vera@exemplo.test", dos_avisos.ACEITA)
+    corpo = _pagina_do_endereco(equipe, pedido.pk)
+    assert "foi digitado errado" in corpo and "use o mais recente" in corpo
+
+
+def test_o_codigo_para_acrescentar_um_email_se_acha_pelo_endereco_novo(equipe, db):
+    """Estava no banco, e a procura dizia que o pedido podia não ter chegado ao GPS."""
+    pedir_codigo(
+        "nadia.nova@exemplo.test",
+        envio=DesafioDeAcesso.Envio.NAO_ENVIADO,
+        finalidade=DesafioDeAcesso.Finalidade.ADICIONAR_CREDENCIAL,
+    )
+    (achado,) = procura.procurar(equipe("apoio").ator, "nadia.nova").enderecos
+    corpo = _pagina_do_endereco(equipe, achado.chave)
+    assert "acrescentar este e-mail a uma conta que já existe" in corpo
+
+
+def test_o_pedido_de_entrar_nao_fala_de_outra_conta(equipe, db):
+    pedido = pedir_codigo("rui@exemplo.test")
+    assert "uma conta que já existe" not in _pagina_do_endereco(equipe, pedido.pk)
 
 
 def test_a_pagina_do_endereco_diz_possivel_e_nao_certeza(equipe, db):

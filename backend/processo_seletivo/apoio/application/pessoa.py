@@ -27,6 +27,8 @@ class Pessoa:
     situacoes: list
     aviso: AvisoComPrazo | None
     resumo: list
+    #: As outras contas com o mesmo CPF: quem entrou com um segundo e-mail tem duas.
+    outras_contas: list
 
 
 def ler(ator, conta, *, edital_id=None, todos=False, agora=None):
@@ -59,6 +61,7 @@ def ler(ator, conta, *, edital_id=None, todos=False, agora=None):
             inscricoes,
             linha.nao_concluidas(ator, conta, enderecos),
         ),
+        outras_contas=procura.outras_contas(ator, conta),
     )
 
 

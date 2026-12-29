@@ -27,6 +27,10 @@ ela consegue entrar, cada inscrição, as mensagens e, por último, tudo o que f
 </div>
 {% endif %}
 
+{% for outra in pessoa.outras_contas %}<div class="aviso outra-conta" role="status">
+  <p><strong>Há outra conta com o mesmo CPF:</strong> <a href="{% url 'interface:apoio-pessoa' outra.conta.pk %}">{{ outra.conta.nome|default:"Sem nome informado" }}{% if outra.email %}, {{ outra.email }}{% endif %}</a>, {% for situacao in outra.situacoes %}{% if not forloop.first %}; {% endif %}{{ situacao }}{% empty %}sem inscrição{% endfor %}.</p>
+  <p>Quem entra com outro e-mail cria outra conta, e só vê as inscrições daquela. O CPF é o que cada conta informou.</p>
+</div>{% endfor %}
 <section class="onde-esta" aria-labelledby="titulo-resumo">
   <h2 id="titulo-resumo">Em resumo</h2>
   <ul class="frases-do-resumo">{% for frase in pessoa.resumo %}<li>{{ frase }}</li>{% endfor %}</ul>

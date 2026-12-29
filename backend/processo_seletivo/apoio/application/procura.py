@@ -6,12 +6,13 @@ contaria algo. Quem não tem inscrição em lugar nenhum só se acha pelo e-mail
 """
 
 import re
+import unicodedata
 from dataclasses import dataclass, field
 from datetime import timedelta
 from difflib import SequenceMatcher
 
 from django.contrib.auth import get_user_model
-from django.db.models import Exists, OuterRef, Q
+from django.db.models import CharField, Exists, Func, OuterRef, Q
 from django.utils import timezone
 
 from processo_seletivo.apoio.application.retencao import concluiu
@@ -60,6 +61,33 @@ _SEMELHANCA = 0.84
 
 def nao_encontrado():
     return DomainError("not_found", "Recurso não encontrado.", 404)
+
+
+#: As vogais e o "ç" que se escrevem com e sem sinal em nome de gente.
+_COM_SINAL = "áàâãäéèêëíìîïóòôõöúùûüçñ"
+_SEM_SINAL = "aaaaaeeeeiiiiooooouuuucn"
+
+
+class _SemAcento(Func):
+    """O texto em minúsculas e sem acento, no banco: quem escreve o e-mail raramente acentua."""
+
+    template = f"TRANSLATE(LOWER(%(expressions)s), '{_COM_SINAL}', '{_SEM_SINAL}')"
+    output_field = CharField()
+
+    def as_sqlite(self, compiler, connection, **extra):
+        return self.as_sql(compiler, connection, template="LOWER(%(expressions)s)", **extra)
+
+
+def _com_as_palavras(consulta, campo, termo):
+    """Todas as palavras do termo no campo, em qualquer ordem, com ou sem acento."""
+    # O nome colado de um arquivo do macOS vem com o acento separado da letra.
+    limpo = (
+        unicodedata.normalize("NFC", termo).lower().translate(str.maketrans(_COM_SINAL, _SEM_SINAL))
+    )
+    consulta = consulta.annotate(_procurado=_SemAcento(campo))
+    for palavra in limpo.split():
+        consulta = consulta.filter(_procurado__contains=palavra)
+    return consulta
 
 
 def inscricoes_da_unidade(ator):
@@ -173,33 +201,70 @@ def _pelo_protocolo(ator, termo):
 
 def _pelo_cpf(ator, termo):
     """Só o CPF inteiro: com parte dele, a lista mostraria gente que ninguém procurou."""
-    if any(letra.isalpha() for letra in termo) or len(digitos(termo)) != 11:
+    cpf = digitos(termo)
+    if any(letra.isalpha() for letra in termo) or len(cpf) != 11:
         return None
-    return list(
+    da_unidade = list(
         inscricoes_da_unidade(ator)
-        .filter(cpf_normalizado=digitos(termo))
+        .filter(cpf_normalizado=cpf)
         .values_list("identity_subject", flat=True)
         .distinct()
     )
+    if not da_unidade:
+        return []
+    # A segunda conta da mesma pessoa, sem inscrição: só porque a primeira é desta unidade.
+    sem_inscricao = _sem_inscricao().filter(cpf_normalizado=cpf).values_list("subject", flat=True)
+    return list(dict.fromkeys([*da_unidade, *sem_inscricao]))
+
+
+def _sem_inscricao():
+    return CandidateIdentity.objects.exclude(
+        Exists(Inscricao.objects.filter(identity_subject=OuterRef("subject")))
+    )
+
+
+def outras_contas(ator, conta):
+    """As outras contas com o mesmo CPF, na forma da lista da procura (236, EC-3).
+
+    Quem entrou com um segundo e-mail tem duas contas, e a página de uma dizia "não começou nenhuma
+    inscrição" sem falar da outra. **Só quando uma das duas é da unidade**: a que só tem inscrição
+    noutra não se menciona, e duas contas sem inscrição não dizem nada a esta unidade.
+    """
+    if not conta.cpf_normalizado:
+        return []
+    achadas = [
+        achado
+        for achado in _montar(ator, _pelo_cpf(ator, conta.cpf_normalizado) or [])
+        if achado.conta.pk != conta.pk
+    ]
+    return achadas
 
 
 def _pelo_nome_ou_email(ator, termo):
     da_unidade = inscricoes_da_unidade(ator)
-    achados = list(
-        da_unidade.filter(Q(nome__icontains=termo) | Q(email__icontains=termo))
+    achados = [
+        *_com_as_palavras(da_unidade, "nome", termo)
         .values_list("identity_subject", flat=True)
-        .distinct()[: TETO + 1]
-    )
+        .distinct()[: TETO + 1],
+        *da_unidade.filter(email__icontains=termo)
+        .values_list("identity_subject", flat=True)
+        .distinct()[: TETO + 1],
+    ]
     # A conta pode ter hoje outro nome ou outro e-mail que não o do dia da inscrição.
-    pela_conta = CandidateIdentity.objects.filter(
-        Q(nome__icontains=termo) | Q(credenciais__email_canonico__icontains=termo)
-    ).filter(Exists(da_unidade.filter(identity_subject=OuterRef("subject"))))
-    achados += list(pela_conta.values_list("subject", flat=True).distinct()[: TETO + 1])
+    com_inscricao = CandidateIdentity.objects.filter(
+        Exists(da_unidade.filter(identity_subject=OuterRef("subject")))
+    )
+    for pela_conta in (
+        _com_as_palavras(com_inscricao, "nome", termo),
+        com_inscricao.filter(credenciais__email_canonico__icontains=termo),
+    ):
+        achados += pela_conta.values_list("subject", flat=True).distinct()[: TETO + 1]
     if "@" in termo:
-        sem_inscricao = CandidateIdentity.objects.filter(
-            credenciais__email_canonico=canonizar(termo)
-        ).exclude(Exists(Inscricao.objects.filter(identity_subject=OuterRef("subject"))))
-        achados += list(sem_inscricao.values_list("subject", flat=True))
+        achados += (
+            _sem_inscricao()
+            .filter(credenciais__email_canonico=canonizar(termo))
+            .values_list("subject", flat=True)
+        )
     return list(dict.fromkeys(achados))
 
 
@@ -231,10 +296,31 @@ def _montar(ator, subjects):
 # --- Os endereços que nunca entraram -------------------------------------------------------------
 
 
+#: Os pedidos feitos para um endereço que ainda não é de conta nenhuma: entrar com ele, ou
+#: acrescentá-lo a uma conta. Os outros códigos vão a endereço já provado.
+_PARA_ENDERECO_NOVO = (
+    DesafioDeAcesso.Finalidade.ENTRAR,
+    DesafioDeAcesso.Finalidade.ADICIONAR_CREDENCIAL,
+)
+
+
 def _pedidos_sem_conta():
-    return DesafioDeAcesso.objects.filter(finalidade=DesafioDeAcesso.Finalidade.ENTRAR).exclude(
+    return DesafioDeAcesso.objects.filter(finalidade__in=_PARA_ENDERECO_NOVO).exclude(
         concluiu("email_canonico")
     )
+
+
+def so_para_acrescentar(endereco):
+    """Todo pedido deste endereço foi para acrescentá-lo a uma conta que já existe."""
+    finalidades = {
+        *DesafioDeAcesso.objects.filter(email_canonico=endereco).values_list(
+            "finalidade", flat=True
+        ),
+        *_barrados_sem_conta()
+        .filter(endereco=endereco)
+        .values_list("detalhe__finalidade", flat=True),
+    }
+    return finalidades == {DesafioDeAcesso.Finalidade.ADICIONAR_CREDENCIAL}
 
 
 def _barrados_sem_conta():
@@ -245,7 +331,7 @@ def _barrados_sem_conta():
     return TentativaNaoConcluida.objects.filter(
         ato=nomes.PEDIR_CODIGO,
         pessoa="",
-        detalhe__finalidade=DesafioDeAcesso.Finalidade.ENTRAR,
+        detalhe__finalidade__in=_PARA_ENDERECO_NOVO,
     ).exclude(concluiu("endereco"))
 
 

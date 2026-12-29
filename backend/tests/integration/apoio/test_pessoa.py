@@ -252,6 +252,22 @@ def test_o_codigo_pedido_noutra_unidade_nao_aparece(ler, inscricao_de_maria):
     assert titulos.count("Pediu o código para renunciar à vaga") == 1
 
 
+def test_a_mensagem_do_codigo_pedido_noutra_unidade_tambem_nao(ler, inscricao_de_maria):
+    """A linha do tempo já o escondia; "Mensagens" ainda o mostrava como código de acesso."""
+    renunciar = DesafioDeAcesso.Finalidade.RENUNCIAR_A_VAGA
+    aqui, la, entrar = (
+        pedir_codigo(MARIA.email, finalidade=renunciar),
+        pedir_codigo(MARIA.email, finalidade=renunciar),
+        pedir_codigo(MARIA.email),
+    )
+    DesafioDeAcesso.objects.filter(pk=aqui.pk).update(alvo_id=inscricao_de_maria.pk)
+    DesafioDeAcesso.objects.filter(pk=la.pk).update(alvo_id="00000000-0000-4000-8000-000000000001")
+    for pedido in (aqui, la, entrar):
+        _enviar_mensagem(dos_avisos.ACEITA, pedido_id=pedido.pk)
+    _enviar_mensagem(dos_avisos.ACEITA)
+    assert len(ler().mensagens) == 3
+
+
 def test_vinte_por_vez_e_depois_todos(ler, abrir, inscricao_de_maria):
     for n in range(30):
         TentativaNaoConcluida.objects.create(
