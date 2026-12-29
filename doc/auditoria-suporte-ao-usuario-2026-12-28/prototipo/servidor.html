@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rafael Antunes (equipe) — Apoio ao atendimento (protótipo)</title>
+<link rel="stylesheet" href="folhas-do-gps/tokens.css">
+<link rel="stylesheet" href="folhas-do-gps/base.css">
+<link rel="stylesheet" href="folhas-do-gps/moldura.css">
+<link rel="stylesheet" href="folhas-do-gps/componentes.css">
+<link rel="stylesheet" href="folhas-do-gps/formularios.css">
+<link rel="stylesheet" href="folhas-do-gps/tabelas.css">
+<link rel="stylesheet" href="folhas-do-gps/telas.css">
+<link rel="stylesheet" href="folhas-do-gps/percurso.css">
+<link rel="stylesheet" href="suporte.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<div class="shell">
+<svg class="simbolos" width="0" height="0" aria-hidden="true" focusable="false">
+  <symbol id="i-pasta" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-prancheta" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 12.5l2 2 4-4"/></symbol>
+  <symbol id="i-calendario" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-consulta" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></symbol>
+  <symbol id="i-envelope" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+  <symbol id="i-trilha" viewBox="0 0 24 24"><path d="M4 6h9M4 12h6M4 18h9"/><circle cx="17" cy="14" r="4"/><path d="M17 12v2l1.5 1"/></symbol>
+  <symbol id="i-novidades" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></symbol>
+  <symbol id="i-livro" viewBox="0 0 24 24"><path d="M12 6.5C10.5 5 8 4.5 4 4.5v13c4 0 6.5.5 8 2 1.5-1.5 4-2 8-2v-13c-4 0-6.5.5-8 2zM12 6.5v13"/></symbol>
+  <symbol id="i-sair" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/></symbol>
+</svg>
+<div class="barra-lateral">
+  <div class="marca-da-barra">
+    <a class="marca" href="index.html"><img class="logo-do-gps" src="folhas-do-gps/gps.svg" alt="GPS" width="103" height="28"><span class="nome-do-produto">Cefor/Ifes</span></a>
+  </div>
+  <div class="secoes-da-gestao" id="secoes-da-gestao">
+    <nav aria-label="Seções da gestão">
+      <p class="grupo-de-secoes">Trabalho</p>
+      <ul>
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-pasta"/></svg><span class="rotulo-da-secao">Processos Seletivos</span></a></li>
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-prancheta"/></svg><span class="rotulo-da-secao">Minhas atividades</span></a></li>
+        <li><a href="consulta.html" aria-current="page"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-consulta"/></svg><span class="rotulo-da-secao">Apoio ao atendimento</span></a></li>
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-calendario"/></svg><span class="rotulo-da-secao">Agenda</span></a></li>
+      </ul>
+      <p class="grupo-de-secoes">Unidade</p>
+      <ul>
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-envelope"/></svg><span class="rotulo-da-secao">Modelos de aviso</span></a></li>
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-trilha"/></svg><span class="rotulo-da-secao">Trilha da unidade</span></a></li>
+      </ul>
+      <p class="grupo-de-secoes">Ajuda</p>
+      <ul>
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-novidades"/></svg><span class="rotulo-da-secao">Novidades</span></a></li>
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-livro"/></svg><span class="rotulo-da-secao">Documentação do Sistema</span></a></li>
+      </ul>
+    </nav>
+    <div class="pessoa-identificada">
+      <span class="iniciais" aria-hidden="true">SM</span>
+      <span class="nome-da-pessoa"><strong>Sílvia Moraes</strong><span>Apoio ao atendimento</span></span>
+      <a class="acao" href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-sair"/></svg><span class="oculto">Sair</span></a>
+    </div>
+  </div>
+</div>
+<div class="area-de-trabalho">
+<header class="cabecalho-de-contexto">
+  <nav aria-label="Trilha de navegação" class="caminho-da-secao"><abbr title="Gestão de Processos Seletivos">GPS</abbr> › <a href="consulta.html">Apoio ao atendimento</a> › <span aria-current="page">Rafael Antunes (equipe)</span></nav>
+  <span class="selo-do-prototipo">Protótipo · dados fictícios · <a href="index.html">roteiro</a></span>
+</header>
+<main id="conteudo" tabindex="-1">
+<div class="aviso"><strong>Fora da primeira versão.</strong> Esta tela mostra uma evolução possível, para dúvidas da equipe.</div>
+<div class="cabeca-da-pessoa">
+  <div class="identificacao">
+    <h1>Rafael Antunes</h1>
+    <p class="sub">Pessoa da equipe · rafael.antunes@ifes.edu.br · última entrada hoje, 10h47 · acesso em vigor</p>
+  </div>
+  <p class="consulta-registrada">Esta consulta ficou registrada: Sílvia Moraes, hoje às 11h02.</p>
+</div>
+
+<section class="leitura-rapida" aria-labelledby="lr">
+  <h2 id="lr">Em uma frase</h2>
+  <p>É <strong>membro da comissão</strong> do Processo 28/2026 e está alocado à Etapa <strong>Análise de títulos</strong>.
+    Hoje <strong>nada depende dele</strong>: as inscrições dessa Etapa ainda não foram distribuídas.</p>
+  <p class="resposta"><strong>O que orientar:</strong> a tarefa não existe ainda.
+    Quem distribui as inscrições é a presidência (Helena Prado); a Etapa anterior, Prova objetiva, tem 3 avaliações em aberto.</p>
+</section>
+
+<h2>O que ele pode fazer, e por quê <span class="fonte hoje">já gravado hoje</span></h2>
+<p class="nota">O mesmo que a página «Minhas atividades» mostra a ele — lido por você, sem entrar como ele.</p>
+<div class="tabela-rolavel">
+<table>
+  <caption class="oculto">Bases de acesso da pessoa</caption>
+  <thead><tr><th>Base</th><th>Onde</th><th>Desde</th><th>Concedida por</th></tr></thead>
+  <tbody>
+    <tr><td>Integrante da unidade</td><td>Cefor</td><td>03/11/2026</td><td>Marta Reis — «portaria 412/2026»</td></tr>
+    <tr><td>Membro da comissão</td><td>Processo 28/2026</td><td>10/12/2026</td><td>Gustavo Nogueira (Gestor)</td></tr>
+    <tr><td>Alocado à Etapa</td><td>Edital 28/2026 · Análise de títulos</td><td>10/12/2026</td><td>Gustavo Nogueira (Gestor)</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>Por que algo não aparece para ele</h2>
+<ul class="pode-agora">
+  <li class="nao"><span class="marca" aria-hidden="true">✕</span><strong>Avaliar na Análise de títulos</strong>
+    <span class="motivo">Nenhuma inscrição distribuída a ele nesta Etapa.
+      <small>Quem distribui: a presidência da comissão (Helena Prado). A Etapa anterior ainda tem 3 avaliações em aberto.</small></span></li>
+  <li class="nao"><span class="marca" aria-hidden="true">✕</span><strong>Abrir a lista de inscrições do Edital</strong>
+    <span class="motivo">Ler as inscrições é do papel Gestor. <small>Quem concede: quem administra os acessos do Cefor.</small></span></li>
+  <li class="nao"><span class="marca" aria-hidden="true">✕</span><strong>Conferir documentos da convocação</strong>
+    <span class="motivo">Não está alocado à conferência deste Edital. <small>Quem aloca: quem gere a comissão.</small></span></li>
+  <li class="nao"><span class="marca" aria-hidden="true">✕</span><strong>Ver o Edital 31/2026</strong>
+    <span class="motivo">Ainda não foi publicado, e ele não tem a permissão de ler Edital antes da publicação.
+      <small>Para ele, a página responde «não encontrado» — de propósito.</small></span></li>
+  <li class="sim"><span class="marca" aria-hidden="true">✓</span><strong>Ver a agenda da Etapa</strong>
+    <span class="motivo">Como membro alocado.</span></li>
+</ul>
+
+<h2>Entradas e recusas recentes</h2>
+<p class="dia-da-linha">Hoje, 29/12/2026</p>
+<ol class="percurso">
+  <li class="passo p-segue"><h3><span class="quando">10h47</span>Entrou pela conta institucional <span class="selo">Sucesso</span> <span class="fonte hoje">hoje</span></h3></li>
+  <li class="passo p-recusa"><h3><span class="quando">10h49</span>Abriu a lista de inscrições do Edital 28/2026 <span class="selo">Sem permissão</span> <span class="fonte novo">novo</span></h3>
+    <p>A página disse a ele que falta o papel de Gestor e a quem pedir. Código de referência ER-5RD8-K2QN.</p></li>
+  <li class="passo p-recusa"><h3><span class="quando">10h51</span>Abriu o Edital 31/2026 <span class="selo">Não encontrado</span> <span class="fonte novo">novo</span></h3></li>
+</ol>
+<p class="nota">Conceder, revogar ou suspender acesso continua em «Acessos da unidade», com motivo e trilha. Por aqui não se altera.</p>
+</main>
+</div>
+</div>
+</body>
+</html>

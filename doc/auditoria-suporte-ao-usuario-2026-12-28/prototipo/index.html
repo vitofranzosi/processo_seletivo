@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apoio ao atendimento no GPS — roteiro do protótipo</title>
+<link rel="stylesheet" href="folhas-do-gps/tokens.css">
+<link rel="stylesheet" href="folhas-do-gps/base.css">
+<link rel="stylesheet" href="folhas-do-gps/componentes.css">
+<link rel="stylesheet" href="suporte.css">
+</head>
+<body>
+<main class="roteiro">
+<p><img src="folhas-do-gps/gps.svg" alt="GPS" width="103" height="28"></p>
+<h1>Apoio ao atendimento — protótipo</h1>
+<p class="sub">Uma tela para a equipe, e não um sistema de chamados. O candidato escreve para o e-mail do Edital; quem lê essa caixa consulta
+  o GPS, vê o que aconteceu e responde pelo mesmo e-mail. Os dados são fictícios, e as folhas de estilo são as do GPS.</p>
+<p class="legenda-das-fontes">Só no protótipo, etiquetas dizem de onde vem cada bloco: <span class="fonte hoje">já gravado hoje</span> o banco já guarda, falta a tela ·
+  <span class="fonte novo">registro novo</span> depende de o GPS passar a gravar.</p>
+
+<section class="caso">
+  <h2>1. O código de acesso que não chega</h2>
+  <blockquote>«Já pedi três vezes e não chega nada.» — Maria</blockquote>
+  <ol><li><a href="consulta.html">Abrir a consulta</a>.</li><li><a href="busca.html">Procurar «maria.silva»</a>: um endereço recebeu códigos e nunca entrou.</li><li><a href="endereco-sem-conta.html">Abrir o endereço</a>: possível erro de digitação no domínio.</li></ol>
+  <div class="antes-depois">
+    <div class="era-assim"><strong>Hoje</strong>Nenhuma tela. O pedido fica no banco até a madrugada seguinte; depois, some.</div>
+    <div class="fica-assim"><strong>Com a proposta</strong>«Confira o endereço que digitou: está gmial, e não gmail.»</div>
+  </div>
+</section>
+
+<section class="caso">
+  <h2>2. A inscrição sem confirmação</h2>
+  <blockquote>«Enviei tudo e não veio e-mail nenhum. Será que valeu?» — Carla</blockquote>
+  <ol><li><a href="pessoa-carla.html">Abrir a pessoa</a> pelo protocolo.</li><li>Ler o resumo, as <a href="pessoa-carla.html#mensagens">mensagens</a> e a <a href="pessoa-carla.html#linha">linha do tempo</a>, com as tentativas recusadas.</li><li>Copiar a resposta sugerida e responder pelo e-mail do Edital.</li></ol>
+  <div class="antes-depois">
+    <div class="era-assim"><strong>Hoje</strong>O Gestor vê «enviada» e o arquivo final. Não vê que a confirmação falhou, nem as tentativas recusadas.</div>
+    <div class="fica-assim"><strong>Com a proposta</strong>«Sua inscrição está registrada; o e-mail de confirmação não saiu.»</div>
+  </div>
+</section>
+
+<section class="caso">
+  <h2>3. O convocado que não consegue entrar</h2>
+  <blockquote>«Me disseram que fui chamado, mas não recebi e-mail.» — Bernardo, de outro endereço</blockquote>
+  <ol><li><a href="pessoa-bernardo.html">Abrir a pessoa</a>: a tela avisa que ele provavelmente não consegue entrar, e que há prazo correndo.</li></ol>
+  <div class="antes-depois">
+    <div class="era-assim"><strong>Hoje</strong>A convocação dele mostra que o aviso foi recusado. Nada diz que ele também não recebe o código de acesso.</div>
+    <div class="fica-assim"><strong>Com a proposta</strong>O caso chega à comissão a tempo. O que ela faz depende da decisão D-4.</div>
+  </div>
+</section>
+
+<section class="caso">
+  <h2>4. O erro na hora de enviar</h2>
+  <blockquote>«Cliquei em enviar às 16h58 e deu erro. Quando voltei, tinha encerrado.» — Joana</blockquote>
+  <ol><li><a href="portal-erro.html">A página de erro</a> mostra um código.</li><li><a href="ocorrencia.html">Procurar pelo código</a>: o que ela fazia, se foi gravado e quanto faltava.</li></ol>
+  <div class="antes-depois">
+    <div class="era-assim"><strong>Hoje</strong>A página não mostra código, e o registro técnico não leva o identificador. Não há resposta.</div>
+    <div class="fica-assim"><strong>Com a proposta</strong>A comissão recebe um fato datado para decidir.</div>
+  </div>
+</section>
+
+<section class="caso">
+  <h2>Depois da primeira versão</h2>
+  <p><a href="portal-historico.html">O histórico no portal</a>, para o candidato ver sozinho o que fez; e
+    <a href="servidor.html">a consulta de alguém da equipe</a>, para «minha tarefa não aparece».</p>
+</section>
+</main>
+</body>
+</html>

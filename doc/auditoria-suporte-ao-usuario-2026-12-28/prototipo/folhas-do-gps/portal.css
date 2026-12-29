@@ -1,0 +1,2001 @@
+/*
+A folha do portal do candidato (092). Até a 092 ela era o `<style>` do `portal/base.html` e viajava,
+com ≈ 67 KB, em toda resposta HTML de `/selecoes/`; agora viaja uma vez e fica no cache. E, sem estilo
+no documento, a política de segurança de conteúdo vale no portal em recusa, como na gestão.
+
+Carregada depois de `shared/tokens.css`. As regras e a ordem são as de antes, linha a linha: vários
+guardiões ancoram no formato, e não se reformata. Mudou só a grafia que a varredura de sintaxe de modelo
+vazada acusaria num arquivo estático — `;` antes da chave depois de uma porcentagem, e a chave de fecho
+de um `@media` de uma linha na linha seguinte —, que o navegador lê igual. A prova está em
+`doc/inventario-visual-da-gestao-2026-10-16/depois-da-092/`.
+*/
+/* A base do candidato é escrita para o celular primeiro, e alarga depois. É o inverso da base
+   administrativa, que nasceu para uma tela larga e não tem nenhuma consulta de mídia: quem
+   elabora um Edital está sentado; quem se inscreve, não necessariamente (FR-079). */
+*{box-sizing:border-box}
+body{margin:0;font-family:"Open Sans","Segoe UI",system-ui,sans-serif;color:var(--texto);
+  background:var(--fundo);line-height:1.6;font-size:16px}
+a{color:var(--verde-texto)}
+/* Herdado da base administrativa, e não reinventado: link de salto, foco visível e alvo do
+   salto capaz de receber o foco. Vale para os dois canais porque a exigência é a mesma. */
+.pular{position:absolute;left:-9999px;top:0;background:var(--branco);padding:.75rem 1rem;z-index:10}
+.pular:focus{left:0}
+*:focus-visible{outline:3px solid var(--verde);outline-offset:2px}
+main:focus{outline:none}
+/* Branco, com o fio verde embaixo, desde a marca do GPS (24/12/2026): o ponto vermelho dela não se
+   distingue sobre o verde que o topo tinha. */
+header.topo{background:var(--branco);border-bottom:1px solid var(--verde);padding:.75rem 1rem;
+  display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap}
+.quem-esta{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .6rem;font-size:.875rem;min-width:0}
+/* Cortado com reticências, e não quebrado letra a letra. `overflow-wrap:anywhere` resolvia o
+   transbordo de um nome longo empilhando caracteres numa coluna de um caractere — em 375px, com
+   um e-mail no lugar do nome, o cabeçalho virava seis linhas. Cortar diz a mesma coisa: quem
+   está aqui reconhece o começo do próprio endereço. O nome ocupa só o que
+   sobra entre o link e "Sair"; se nem os dois cabem, com a fonte ampliada, "Sair" desce. */
+.quem-esta .nome{color:var(--texto-fraco);flex:1 1 0;min-width:0;max-width:14rem;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap}
+.quem-esta form{margin:0}
+a.no-topo{font-weight:600;white-space:nowrap}
+button.sair{background:transparent;color:var(--texto);border:1px solid var(--borda);
+  border-radius:4px;padding:.3rem .7rem;font:inherit;font-size:.875rem;cursor:pointer}
+button.sair:hover{background:var(--fundo)}
+header.topo a{color:var(--verde-texto);text-decoration:none}
+header.topo a.no-topo:hover{text-decoration:underline;text-underline-offset:3px}
+/* `flex-wrap`: a logo cresce com a fonte do navegador, e a 320 px com a fonte a 150 % o texto não cabe
+   ao lado dela. Sem a quebra, a página rolava na horizontal (WCAG 1.4.10). */
+header.topo a.marca{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .75rem;min-width:0;color:var(--texto);line-height:1.3}
+.logo-do-gps{flex:none;display:block;height:1.75rem;width:auto}
+/* Onde se está e de quem é, ao lado da logo. O nome do produto (075, `FR-1700`, `D-006`) vai por
+   extenso onde cabe; no celular ele fica só para quem ouve a tela, e a sigla está na logo. */
+.area-do-portal{min-width:0;padding-left:.75rem;border-left:1px solid var(--borda)}
+.area-do-portal strong{display:block;font-size:.9375rem;font-weight:600}
+.de-quem-e{display:block;font-size:.75rem;color:var(--texto-fraco)}
+/* As duas portas (075, `FR-1699`): a do candidato primeiro e mais forte, a da gestão depois de um
+   filete e mais quieta — quem abre a raiz quase sempre procura vaga. */
+.acessos{display:flex;align-items:center;gap:.5rem 1rem;flex-wrap:wrap;min-width:0}
+header.topo a.porta-da-gestao{color:var(--texto-fraco);font-size:.875rem;white-space:nowrap;padding-left:1rem;
+  border-left:1px solid var(--borda)}
+header.topo a.porta-da-gestao:hover{color:var(--texto);text-decoration:underline;text-underline-offset:3px}
+@media (max-width:30rem){
+  .de-quem-e .nome-por-extenso{position:absolute;width:1px;height:1px;overflow:hidden;
+    clip-path:inset(50%);white-space:nowrap}
+}
+/* A mesma divisão da base administrativa: a página serve à estrutura, o texto tem medida própria.
+   Aqui isso vale sobretudo pela vitrine, que empilhava cinco seleções em 1,8 tela com 346 px
+   vazios de cada lado. */
+main{max-width:var(--pagina);margin:0 auto;padding:1rem}
+main>p,main>section>p,.sub,.meta,.vazio{max-width:var(--leitura)}
+h1{font-size:1.4rem;margin:0 0 .25rem;font-weight:600;line-height:1.3}
+h2{font-size:1.1rem;margin:1.75rem 0 .5rem;font-weight:600}
+h3{font-size:1rem;margin:0 0 .35rem;font-weight:600}
+.sub{color:var(--texto-fraco);margin:0 0 1.5rem}
+/* As etapas da inscrição (L3). Uma linha em 375px, e por isso números e não rótulos longos: o
+   rótulo da etapa atual fica visível, os demais encolhem. Estado por forma **e** cor. */
+.etapas{margin:0 0 1.25rem}
+.etapas ol{list-style:none;display:flex;gap:.5rem;margin:0;padding:0;align-items:flex-start}
+.etapas li{flex:1;display:grid;justify-items:center;gap:.2rem;text-align:center;
+  font-size:.75rem;color:var(--texto-fraco);border-top:3px solid var(--borda);padding-top:.4rem}
+.etapas .numero{display:grid;place-items:center;width:1.6rem;height:1.6rem;border-radius:50%;
+  background:var(--cinza-fundo);color:var(--texto-fraco);font-weight:700;font-size:.8125rem}
+.etapas li.concluida{border-top-color:var(--sucesso);color:var(--sucesso)}
+.etapas li.concluida .numero{background:var(--sucesso);color:var(--branco)}
+.etapas li.atual{border-top-color:var(--verde);color:var(--texto);font-weight:600}
+.etapas li.atual .numero{background:var(--verde);color:var(--branco)}
+.etapas .posicao{font-weight:400;color:var(--texto-fraco)}
+/* Sem `width` fixa e sem tabela em nenhum ponto: é o que sustenta 375px sem rolagem
+   horizontal. Números longos e códigos ganham quebra explícita mais abaixo. */
+/* Duas colunas quando a tela permite, e uma quando não. O teto da lista é o que estabiliza a
+   contagem: sem ele, uma tela de 1.500 px daria três colunas e a página mudaria de forma a cada
+   tamanho de janela. */
+/* `min(26rem,100%)` e não `26rem`: o mínimo de `minmax` é piso rígido, e num celular de 375 px ele
+   empurrava a grade para 416 px — a página inteira passava a rolar de lado. */
+.selecoes{list-style:none;margin:0;padding:0;display:grid;gap:1rem;
+  grid-template-columns:repeat(auto-fill,minmax(min(26rem,100%),1fr));max-width:76rem}
+.selecao{background:var(--branco);border:1px solid var(--borda);border-radius:6px;
+  padding:1rem;display:grid;gap:.35rem;align-content:start}
+.selecao{position:relative}
+.selecao a.titulo{font-weight:600;font-size:1.05rem;text-decoration:none;line-height:1.35}
+.selecao a.titulo:hover{text-decoration:underline}
+/* O cartão da vitrine passou a carregar o que decide clicar: vaga, quantidade, prazo e urgência.
+   Cada linha tem peso próprio — o título domina, a chamada explica, a meta some no cinza. */
+.secao-vitrine{margin:1.75rem 0 .75rem;font-size:1rem;color:var(--texto-fraco);
+  text-transform:uppercase;letter-spacing:.05em}
+/* A consulta da vitrine (024, FR-138 a FR-141). Empilha no celular e alinha quando há espaço; a
+   busca ocupa a linha inteira porque é o campo que mais se usa e o que mais precisa de largura. */
+.consulta{display:flex;flex-wrap:wrap;gap:.75rem 1rem;align-items:flex-end;margin:0 0 1.25rem;
+  padding:1rem;background:var(--branco);border:1px solid var(--borda);border-radius:6px;
+  max-width:76rem}
+.consulta .campo{margin:0;display:grid;gap:.2rem;flex:1 1 11rem;min-width:0}
+/* A busca é mais larga que os seletores porque é o campo que mais se usa — mas flui na mesma
+   linha. `flex-basis:100%` parecia a escolha certa e não era: o item **encolhe** para caber ao
+   lado dos outros, e o resultado era uma busca de meia largura com dois seletores à direita e a
+   ordenação sozinha na linha de baixo. */
+.consulta .campo.busca{flex:2 1 17rem}
+.consulta label{font-size:.8125rem;font-weight:600;color:var(--texto-fraco)}
+/* **Altura declarada, e não derivada do conteúdo.** O `input` herda `line-height:1.6` do corpo e
+   soma isso ao padding; o `select` ignora `line-height` e usa a métrica nativa do sistema. Com o
+   mesmo padding e a mesma fonte, os dois saíam com 5px de diferença — e numa fila de quatro
+   controles a diferença aparece de longe.
+   Padding só na horizontal: com `height` fixa, o navegador centra o texto verticalmente sozinho, e
+   somar padding vertical só reintroduziria a divergência que a altura veio resolver. */
+.consulta input,.consulta select{font:inherit;font-size:.9375rem;padding:0 .6rem;height:2.625rem;
+  border:1px solid var(--borda);border-radius:4px;background:var(--branco);color:var(--texto);
+  max-width:100%;}
+.consulta .acoes{margin:0;display:flex;align-items:center;gap:.9rem;flex:0 0 auto}
+/* Os filtros recolhidos (072, D-003). No celular, uma linha só com o controle que os abre; em tela
+   larga o script os abre e esconde o controle, e eles fluem na mesma linha da busca, como antes. O
+   grupo ocupa a linha inteira enquanto fechado, para o controle não espremer a busca. */
+.consulta .mais-filtros{flex:1 1 100%;min-width:0}
+.consulta .mais-filtros>summary{cursor:pointer;color:var(--verde-texto);font-weight:600;
+  font-size:.9375rem;padding:.4rem 0;width:fit-content}
+.consulta .campos-recolhidos{display:flex;flex-wrap:wrap;gap:.75rem 1rem;align-items:flex-end;
+  margin-top:.5rem}
+/* Em tela larga: ver o bloco de `@media (min-width:60rem)` da seleção, mais abaixo — uma consulta
+   de mídia por largura, para que quem procura a regra a ache num lugar só. */
+.consulta .limpar{font-size:.9375rem}
+/* A contagem responde "achou?" antes de a pessoa rolar a lista. `role="status"` para que a
+   resposta também chegue a quem não vê a lista mudar (UX-019). */
+.contagem{margin:0 0 1rem;color:var(--texto-fraco)}
+.contagem strong{color:var(--texto);font-size:1.125rem}
+/* A volta aos resultados, no alto da seleção. Discreta: ela serve a quem veio de uma busca, e não
+   pode disputar com o título da seleção. */
+.voltar{margin:0 0 .75rem;font-size:.9375rem}
+/* O cartão da 072: o Edital no título, a oferta por Perfil com o nome separado da quantidade, o
+   lugar, o que já foi publicado e, por último, os dados que identificam o ato. O título domina; o
+   resto vai perdendo peso na ordem em que decide menos. */
+.selecao .ofertas{list-style:none;margin:.35rem 0 0;padding:0;display:grid;gap:.1rem;
+  font-size:.9375rem}
+.selecao .nome-da-oferta{font-weight:600}
+.selecao .quantidade{color:var(--texto-fraco)}
+.selecao .a-mais{color:var(--texto-fraco)}
+.selecao .lugares{margin:0;font-size:.9375rem;color:var(--texto-fraco)}
+.selecao .rotulo-do-lugar{font-weight:600}
+.selecao .acompanhamento{margin:.35rem 0 0;font-size:.9375rem}
+.selecao .prazo-do-recurso{display:block;font-weight:600}
+.selecao .dados-de-apoio{margin:.5rem 0 0;font-size:.8125rem;color:var(--texto-fraco);
+  overflow-wrap:anywhere}
+/* Quantas estão abertas agora, logo abaixo do título: a resposta antes do formulário. */
+.abertas-agora{margin:0 0 .25rem}
+/* Urgência é informação, não enfeite: uma data sozinha não diz se dá tempo. */
+.situacao .prazo{display:inline-block;margin-left:.35rem;padding:.05rem .45rem;border-radius:999px;
+  background:var(--verde-claro);color:var(--verde-escuro);font-size:.8125rem}
+.situacao .prazo.urgente{background:var(--amarelo-fundo);color:var(--amarelo)}
+/* Parece botão e não é: o alvo continua sendo o link do título, estendido a todo o cartão. Um
+   segundo elemento clicável aqui daria dois destinos ao teclado para uma decisão só. */
+.convite-da-vitrine{margin:.6rem 0 0}
+/* A marca da situação (024, FR-145). No alto e sempre na mesma posição, para que dois cartões
+   sejam comparáveis sem releitura — e para continuar valendo quando a lista perde os grupos, com
+   consulta ativa. Cor **e** palavra: a cor sozinha não informa quem não a distingue (UX-019). */
+.marca-situacao{margin:0;justify-self:start;font-size:.75rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:.04em;border-radius:999px;padding:.15rem .6rem;
+  background:var(--cinza-fundo);color:var(--texto-fraco)}
+.marca-situacao.aberto{background:var(--verde-claro);color:var(--verde-escuro)}
+.marca-situacao.futuro{background:var(--amarelo-fundo);color:var(--amarelo)}
+/* A encerrada não é apagada: Edital encerrado continua sendo ato normativo publicado, e sumir com
+   ele visualmente diria "descartado" onde o certo é "não recebe mais inscrição". */
+.marca-situacao.encerrado{background:var(--cinza-fundo);color:var(--texto-fraco)}
+/* O Edital que fechou as inscrições e segue. Não é o verde do convite nem o cinza do registro: é o
+   tom do que está por acontecer, o mesmo da seleção que ainda vai abrir. */
+.marca-situacao.andamento{background:var(--amarelo-fundo);color:var(--amarelo)}
+/* O Edital que acabou (047, FR-760, FR-763). O encerrado tem o desenho da encerrada, porque os dois
+   são registro consultável; a palavra da marca é que os distingue. O cancelado se destaca: é
+   interrupção, e quem chega pelo endereço precisa vê-lo antes de ler qualquer outra coisa. */
+.marca-situacao.encerrado_edital{background:var(--cinza-fundo);color:var(--texto-fraco)}
+.marca-situacao.cancelado{background:var(--vermelho-fundo);color:var(--vermelho)}
+/* Suspensa (194, UX-1403): nem a cor de Encerrada nem a de Cancelado. */
+.marca-situacao.suspenso{background:var(--azul-fundo);color:var(--azul)}
+.acao-aparente{display:inline-block;padding:.5rem .9rem;border-radius:4px;background:var(--verde);
+  color:var(--branco);font-weight:600;font-size:.9375rem}
+.selecao:hover .acao-aparente{background:var(--verde-escuro)}
+/* Parece ação e não disputa com a da seleção aberta: o destino é o mesmo cartão, e o que muda é o
+   que espera do outro lado — ler, e não inscrever-se. */
+.acao-aparente.discreta{background:transparent;color:var(--verde-texto);
+  border:1px solid var(--borda);font-weight:600}
+.selecao:hover .acao-aparente.discreta{background:var(--verde-claro);border-color:var(--verde-texto)}
+/* O cartão inteiro é alvo do toque (L8): num celular, mirar duas palavras de título é o tipo de
+   precisão que faz errar. O link continua sendo um só — o pseudo-elemento estende a área dele, e
+   por isso o teclado e o leitor de tela continuam vendo exatamente um destino. */
+.selecao a.titulo::after{content:"";position:absolute;inset:0}
+.selecao:hover{border-color:var(--verde-texto)}
+.selecao:focus-within{outline:3px solid var(--verde);outline-offset:2px}
+.selecao .meta{color:var(--texto-fraco);font-size:.9375rem;overflow-wrap:anywhere}
+/* O cartão **da vitrine** em coluna flexível, e o convite e os dados de apoio no pé. A grade iguala a
+   altura dos dois cartões de uma linha, e o mais curto ficava com o botão no meio e um vazio
+   embaixo: lado a lado, as ações de dois cartões nunca estavam na mesma altura. Só sob `.selecoes`:
+   a classe `.selecao` também veste cartões de outras telas, que continuam em grade. */
+.selecoes>.selecao{display:flex;flex-direction:column}
+.selecoes>.selecao .marca-situacao{align-self:flex-start}
+.selecoes>.selecao .convite-da-vitrine{margin-top:auto;padding-top:.6rem}
+/* **O título longo para na terceira linha.** Título de Edital é texto livre, e alguns ocupavam seis
+   ou sete linhas — o cartão virava o título, e a oferta e o prazo saíam da primeira leitura. O
+   corte é só visual: o texto inteiro continua no link, que é o que o leitor de tela anuncia, e na
+   página da seleção. Sem altura fixa: título de uma linha ocupa uma linha. */
+.selecoes>.selecao a.titulo{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;
+  line-clamp:3;overflow:hidden;overflow-wrap:anywhere}
+/* A linha de apoio **não** leva o mesmo corte, embora também seja texto livre: o número do Edital e
+   a unidade ficam no fim dela, e o corte esconderia justamente o que identifica o ato. */
+/* As páginas do histórico. Alvos de 44 px, porque é com o polegar que se folheia; a página atual é
+   texto, e não link para onde já se está. `scroll-margin-top` dá respiro ao título da lista quando
+   a página seguinte abre na âncora. */
+.paginacao{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem;margin:1rem 0 0;max-width:76rem}
+.paginacao a{display:inline-flex;align-items:center;min-height:2.75rem;padding:0 1rem;
+  border:1px solid var(--borda);border-radius:4px;background:var(--branco);
+  color:var(--verde-texto);font-weight:600;font-size:.9375rem;text-decoration:none}
+.paginacao a:hover{background:var(--verde-claro);border-color:var(--verde-texto)}
+.paginacao .pagina-atual{color:var(--texto-fraco);font-size:.9375rem;font-variant-numeric:tabular-nums}
+.mostrando{margin:0 0 .75rem;color:var(--texto-fraco);font-size:.9375rem}
+#resultado{scroll-margin-top:1rem}
+#fora-do-prazo{scroll-margin-top:3.5rem}
+/* Os perfis continuam em coluna única: o cartão tem duas zonas por dentro, e reparti-lo de novo
+   em duas colunas espremeria o argumento à esquerda. O que ele ganha é largura — 960 px em vez de
+   772 —, que é onde a lateral de vagas e ação cabe sem apertar. */
+.perfis{list-style:none;margin:0;padding:0;display:grid;gap:.75rem;max-width:60rem}
+.perfil{background:var(--branco);border:1px solid var(--borda);border-radius:6px;padding:1rem;
+  display:grid;grid-template-columns:1fr;gap:.25rem}
+.perfil>h3{margin:0 0 .35rem}
+/* Empilhados em tela estreita, o argumento e a oferta encostavam um no outro: "1 documento que
+   será pedido" colado em "Cadastro reserva" lê-se como uma coisa só. Em tela larga a lateral vai
+   para a coluna da direita e o respiro deixa de ser necessário — daí a margem viver só aqui. */
+.perfil>.lateral-vaga{margin-top:.85rem;padding-top:.85rem;border-top:1px solid var(--borda)}
+/* A ordem do DOM é a ordem da leitura em tela estreita: nome, argumento, e a ação no fim. Em
+   tela larga a lateral vai para a coluna da direita, que estava vazia. */
+.perfil dl{margin:.5rem 0 0;display:grid;grid-template-columns:1fr;gap:.25rem .75rem;
+  font-size:.9375rem}
+.perfil dt{color:var(--texto-fraco)}
+.perfil dd{margin:0}
+.rotulo-vaga{margin:.6rem 0 .1rem;font-size:.8125rem;letter-spacing:.04em;text-transform:uppercase;
+  color:var(--texto-fraco)}
+.dados-vaga{margin:.6rem 0 0;font-size:.9375rem;color:var(--texto-fraco);
+  display:flex;flex-wrap:wrap;gap:.15rem .5rem}
+/* O separador acompanha o item **seguinte**, e não o anterior: quando a linha quebra, ele começa
+   a linha nova em vez de ficar pendurado no fim da anterior. */
+.dados-vaga span:not(:first-child)::before{content:"· ";color:var(--borda)}
+.vagas-numero{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:.35rem}
+.vagas-numero strong{font-size:1.75rem;line-height:1}
+.vagas-numero span{font-size:.9375rem;color:var(--texto-fraco)}
+.vagas-numero .reserva{flex-basis:100%;}
+/* Cadastro reserva sem vaga imediata (024, FR-136). O título deixa de ser um numeral e passa a ser
+   uma frase, e 28px de "Cadastro reserva" atropelaria a coluna em 375px. O peso continua sendo do
+   que é a oferta; o tamanho cede. */
+.vagas-numero.reserva-primeiro strong{font-size:1.125rem;line-height:1.3;flex-basis:100%;}
+.vagas-numero.reserva-primeiro>span{flex-basis:100%;}
+/* O que a vaga é: atribuições, carga horária e remuneração (024, FR-134). Rótulo acima do valor,
+   e não ao lado: em 375px uma coluna de rótulos rouba metade da largura de um texto que costuma
+   ser longo — atribuições são um parágrafo, não um campo. */
+.sobre-a-vaga{margin:.75rem 0 0;display:grid;gap:.15rem}
+.sobre-a-vaga dt{font-size:.8125rem;font-weight:600;color:var(--texto-fraco);
+  text-transform:uppercase;letter-spacing:.03em}
+.sobre-a-vaga dd{margin:0 0 .6rem}
+.sobre-a-vaga dd:last-of-type{margin-bottom:0}
+/* O que acontece ao tocar o convite (024, FR-137). Discreto de propósito: informa, e não adverte —
+   não é obstáculo, é o passo seguinte dito antes da hora. */
+.antes-de-entrar{margin:.5rem 0 0;font-size:.8125rem;color:var(--texto-fraco);line-height:1.4}
+
+/* O histórico normativo (024, FR-129 a FR-132). Duas exigências de desenho puxam este bloco:
+   ele precisa ser **evidente** — quem não sabe que o Edital mudou não vai procurar — e precisa
+   ser **secundário**, porque a página existe para decidir sobre a vaga, não para auditar o ato. */
+.vigencia-do-conteudo{margin:.75rem 0 0;padding:.7rem .9rem;border-radius:6px;
+  background:var(--amarelo-fundo);border-left:3px solid var(--amarelo);font-size:.9375rem}
+/* O que o PDF do alto contém, e os que faltam nele (225, FR-12752). */
+.documento-parcial{margin:.6rem 0 0;font-size:.9375rem}
+.documento-parcial p{margin:0}
+.documento-parcial ul{margin:.25rem 0 0;padding-left:1.1rem}
+/* **A lista de documentos, e não cartões** (024). Três cartões grandes com justificativa e link de
+   45 caracteres comiam um terço da página, numa tela que existe para responder "tem vaga para
+   mim?". Uma linha por documento, com data — que é como todo portal de concurso os apresenta, e
+   como o candidato já sabe ler. */
+.documentos-do-edital{list-style:none;margin:0;padding:0;display:grid;gap:.15rem}
+.documento-publicado{padding:.55rem 0;border-bottom:1px solid var(--borda)}
+.documento-publicado:last-child{border-bottom:0}
+.documento-publicado>a{font-weight:600;text-decoration:none}
+.documento-publicado>a:hover{text-decoration:underline}
+.documento-publicado .quando{font-weight:400;color:var(--texto-fraco);font-size:.875rem;
+  margin-left:.35rem}
+.documento-publicado .vigencia{display:block;color:var(--amarelo);font-size:.875rem}
+/* A validade do processo seletivo (187), logo depois do período: uma linha, e não um cartão. */
+.validade-da-selecao{margin:-.5rem 0 1.25rem;color:var(--texto-fraco)}
+/* A validade no cartão da vitrine (187, FR-8961): uma linha de apoio, como o acompanhamento. */
+.validade-do-cartao{margin:.25rem 0;font-size:.875rem;color:var(--texto-fraco)}
+/* Fechado por padrão: quem quer o arquivo pega o arquivo; quem quer conferir o que mudou abre. */
+.o-que-mudou>summary{cursor:pointer;color:var(--verde-texto);font-size:.875rem;width:fit-content;
+  margin-top:.25rem}
+.o-que-mudou>summary:hover{text-decoration:underline}
+.o-que-mudou .justificativa{margin:.4rem 0 0;font-size:.9375rem}
+.alteracoes{list-style:none;margin:.4rem 0 .3rem;padding:0;display:grid;gap:.3rem;font-size:.9375rem}
+.alteracoes li{padding-left:.9rem;border-left:2px solid var(--borda)}
+.alteracoes .onde{font-weight:600}
+.alteracoes .operacao{display:inline-block;margin-right:.35rem;font-size:.6875rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:.04em;border-radius:3px;padding:.05rem .35rem;
+  background:var(--cinza-fundo);color:var(--texto-fraco);vertical-align:.05em}
+/* Removido é o que mais importa achar numa lista de dez: alguém pode ter perdido um requisito que
+   cumpria, ou um Anexo que já preencheu. */
+.alteracoes .operacao.removido{background:var(--vermelho-fundo);color:var(--vermelho)}
+.alteracoes .operacao.acrescentado{background:var(--verde-claro);color:var(--verde-escuro)}
+
+/* **O corpo da seleção em duas colunas** (024). O cronograma ocupava uma faixa de largura total
+   para dizer três datas, e empurrava as vagas para fora da primeira tela. Ao lado, ele responde
+   "em que ponto está?" sem disputar espaço com o que traz alguém à página.
+
+   As áreas nomeadas existem para que a **ordem de leitura no celular** não seja a consequência
+   acidental da ordem das colunas: empilhado, o cronograma cai entre as vagas e os documentos, que
+   é a ordem das perguntas de quem decide. */
+.corpo-da-selecao{display:grid;gap:0 2rem;
+  grid-template-areas:"sorteio" "vagas" "cronograma" "documentos"}
+.vagas-da-selecao{grid-area:vagas;min-width:0}
+/* **O sorteio antes das vagas em tela estreita, e acima do cronograma na lateral** (021; 145,
+   FR-5159). Ele vinha depois das vagas: com o que é de cada vaga dentro do cartão dela, o que sobra
+   aqui é a frase do Edital inteiro — "já sorteou?" —, e ela vem antes de procurar a vaga. */
+.sorteio-da-selecao{grid-area:sorteio;min-width:0}
+.cronograma-da-selecao{grid-area:cronograma;min-width:0}
+.documentos-da-selecao{grid-area:documentos;min-width:0}
+.sorteio-da-selecao .situacao{margin:0}
+.garantia-do-sorteio{color:var(--texto-fraco);font-size:.9375rem}
+.acoes-do-sorteio{margin:.5rem 0 0;padding:0;list-style:none;font-size:.9375rem}
+.acoes-do-sorteio li+li{margin-top:.35rem}
+/* **A classificação da vaga, no cartão dela** (145, FR-5150). Largura total, abaixo das duas zonas:
+   na coluna do argumento ela empurraria a oferta e a ação para longe do título. */
+.classificacao-da-vaga{grid-column:1/-1;margin-top:.85rem;padding-top:.6rem;
+  border-top:1px solid var(--borda);font-size:.9375rem}
+.classificacao-da-vaga .rotulo-vaga{margin-top:0}
+.marco-da-classificacao+.marco-da-classificacao{margin-top:.85rem}
+.marco-da-classificacao h4{margin:.35rem 0 .2rem;font-size:.9375rem;font-weight:600}
+.estado-da-classificacao{margin:.2rem 0 .35rem}
+.estado-da-classificacao .situacao{margin:0}
+.acesso-a-relacao{margin:.2rem 0 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:.1rem .75rem}
+.classificacao-da-vaga .quantos{color:var(--texto-fraco)}
+.classificacao-da-vaga .como-foi-feito{font-size:.875rem}
+/* O mesmo desenho do "documentos" do cartão: um canal, uma forma. */
+.listas-do-sorteio>summary{cursor:pointer;color:var(--verde-texto);width:fit-content;
+  border-radius:4px;padding:.15rem .1rem}
+.listas-do-sorteio>summary:hover{text-decoration:underline}
+.listas-do-sorteio ul{list-style:none;margin:.25rem 0 0;padding:0}
+.listas-do-sorteio li{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .75rem;padding:.3rem 0}
+.listas-do-sorteio li>a:first-child{font-weight:600}
+@media (min-width:60rem){
+  .corpo-da-selecao{grid-template-columns:minmax(0,1fr) 19rem;
+    grid-template-areas:"vagas cronograma" "documentos cronograma"}
+  /* A área do sorteio só existe quando ele existe (055, FR-1015). Declarada sempre, ela ficava
+     vazia e **não** desaparecia: as Vagas ocupam as duas linhas de cima, e a altura delas se
+     repartia entre a linha do sorteio e a do cronograma — que começava 315 px abaixo do topo das
+     Vagas. Sem `:has`, a grade volta a ser a de antes. */
+  /* As linhas pelo conteúdo, e a sobra para a do cronograma (145): com `auto` nas duas, a altura
+     das Vagas se repartia entre elas, e o cronograma descia para longe do resumo do sorteio. */
+  .corpo-da-selecao:has(>.sorteio-da-selecao){
+    grid-template-areas:"vagas sorteio" "vagas cronograma" "documentos cronograma";
+    grid-template-rows:auto 1fr auto}
+  /* O título da coluna lateral alinha com o da principal: sem isto, o `margin-top` de `h2` deixava
+     os dois em alturas diferentes e a lateral parecia ter escorregado. */
+  .cronograma-da-selecao>h2{margin-top:1.75rem}
+  .sorteio-da-selecao>h2{margin-top:1.75rem}
+  /* Os filtros recolhidos da vitrine, abertos pelo script em tela larga (072, D-003). */
+  .consulta .mais-filtros.sempre-aberto{flex:3 1 34rem}
+  .consulta .mais-filtros.sempre-aberto>summary{display:none}
+  .consulta .mais-filtros.sempre-aberto .campos-recolhidos{margin-top:0}
+}
+
+/* O cabeçalho de identidade: a marca da situação acima do título, e o bloco inteiro com respiro
+   próprio para separar "que seleção é esta" de "o que ela oferece". */
+.cabecalho-da-selecao{margin:0 0 1.5rem;padding:0 0 1.25rem;border-bottom:1px solid var(--borda)}
+.cabecalho-da-selecao h1{margin-top:.35rem}
+.cabecalho-da-selecao .sub{margin-bottom:.75rem}
+.cabecalho-da-selecao .descricao{margin:.5rem 0 0;max-width:var(--leitura)}
+.acoes-da-selecao{margin:1rem 0 0}
+/* O resumo do que a seleção oferece (072, FR-1615). Logo abaixo do prazo, para caber na primeira
+   tela do celular junto com ele; cada Perfil é link para a sua vaga, e a ação leva à seção inteira.
+   Moldura leve: é atalho, e não um segundo cartão de vaga. */
+.oferta-da-selecao{margin:.75rem 0 0;padding:.75rem .9rem;border:1px solid var(--borda);
+  border-radius:6px;background:var(--branco);max-width:var(--leitura)}
+.oferta-da-selecao ul{list-style:none;margin:.25rem 0 .6rem;padding:0;display:grid;gap:.2rem}
+.oferta-da-selecao .a-mais{color:var(--texto-fraco)}
+.rotulo-da-oferta{margin:0;font-size:.8125rem;font-weight:600;text-transform:uppercase;
+  letter-spacing:.04em;color:var(--texto-fraco)}
+.ir-para-as-vagas{display:inline-block;padding:.55rem .9rem;border-radius:4px;
+  background:var(--verde);color:var(--branco);font-weight:600;text-decoration:none}
+.ir-para-as-vagas:hover{background:var(--verde-escuro)}
+/* A vaga indicada no endereço — pela volta da identificação, por uma campanha ou por um link
+   compartilhado (072, FR-1617). O fragmento não chega ao servidor, e por isso o destaque é da folha:
+   borda mais grossa e uma etiqueta em texto, além do tom, para não depender de cor. A margem de
+   rolagem impede que o alto do cartão fique colado à borda da tela. */
+.perfil{scroll-margin-top:1rem}
+.perfil:target{border-left:6px solid var(--verde);background:var(--verde-claro)}
+.perfil:target::before{content:"Vaga indicada";font-size:.75rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:.04em;color:var(--verde-escuro)}
+/* A volta da identificação, dentro da vaga escolhida (072, FR-1622). Peso de aviso, e não de alerta:
+   é o passo seguinte dito em voz alta. */
+.volta-da-identificacao{margin:.25rem 0 .5rem;padding:.6rem .8rem;border-radius:4px;
+  border-left:4px solid var(--verde);background:var(--branco);font-size:.9375rem}
+/* O Requerimento pedido na inscrição, antes da primeira vaga (072, FR-1626). */
+.requerimento-na-inscricao{margin:.25rem 0 .75rem;max-width:var(--leitura);font-weight:600}
+/* A vaga a caminho da qual a pessoa se identifica, nas telas de acesso (072, FR-1619). */
+.vaga-do-destino{margin:0 0 1rem;padding:.6rem .8rem;border-left:4px solid var(--verde);
+  background:var(--branco);border-radius:0 4px 4px 0;max-width:var(--leitura)}
+
+/* O resultado ganha peso quando as inscrições não estão mais abertas: é o que a pessoa veio
+   buscar. Com inscrição correndo, ele continua ali e não disputa com a vaga. */
+.resultados{margin:0 0 1.5rem}
+.resultados.em-destaque{background:var(--sucesso-fundo);border-left:3px solid var(--sucesso);
+  border-radius:0 6px 6px 0;padding:.85rem 1rem}
+.resultados.em-destaque h2{margin-top:0}
+.requisitos{margin:.25rem 0 0;padding-left:1.25rem}
+.documento{display:inline-block;margin-top:.5rem;padding:.6rem 1rem;border-radius:4px;
+  background:var(--verde);color:var(--branco);text-decoration:none;font-weight:600}
+.documento:hover{background:var(--verde-escuro)}
+/* Ler o Edital é ação secundária, e precisa parecer uma. Enquanto usava o mesmo verde sólido dos
+   botões de inscrição, era o único botão preenchido na primeira dobra em 375px — a página
+   anunciava "baixe um PDF" onde queria anunciar "inscreva-se" (SC-UX-008). */
+.documento.secundaria{background:var(--branco);color:var(--verde-texto);
+  border:1px solid var(--verde-texto);font-weight:600}
+.documento.secundaria:hover{background:var(--verde-claro)}
+.vazio{background:var(--branco);border:1px dashed var(--borda);border-radius:6px;padding:1.5rem;
+  color:var(--texto-fraco)}
+/* A situação é a informação que decide se vale continuar lendo, e por isso tem peso próprio.
+   Cor **e** palavra: quem não distingue as cores lê a mesma coisa (WCAG 1.4.1). */
+.situacao{margin:.5rem 0;font-weight:600}
+.situacao.aberto{color:var(--sucesso)}
+.situacao.futuro{color:var(--amarelo)}
+.situacao.encerrado{color:var(--texto-fraco);font-weight:400}
+.situacao.desfecho{color:var(--texto)}
+.situacao.suspenso{color:var(--azul)}
+/* Agora e próximo, logo abaixo da frase do período (047, FR-767). Texto corrido, sem caixa: é
+   informação do cabeçalho, e não um aviso que disputa com a situação. */
+.agora-e-proximo p{margin:.25rem 0}
+.agora-e-proximo .rotulo-do-momento{font-weight:600}
+/* O prazo recursal (047, FR-769, FR-770): texto, e não botão — a página não oferece ação. */
+.prazo-recursal{margin:.5rem 0}
+/* O histórico recolhido de um resultado (047, FR-772, FR-773). Discreto de propósito: é registro
+   consultável, e não o que vale. */
+.publicacoes-anteriores{margin:.35rem 0 0;font-size:.875rem}
+.publicacoes-anteriores ul{margin:.25rem 0 0;padding-left:1.1rem}
+.aviso{background:var(--amarelo-fundo);border-left:4px solid var(--amarelo);padding:.75rem 1rem;
+  margin-bottom:1.5rem;border-radius:0 4px 4px 0}
+.erro{background:var(--vermelho-fundo);border-left:4px solid var(--vermelho);padding:.75rem 1rem;
+  margin-bottom:1rem;border-radius:0 4px 4px 0}
+/* Recebe o foco por script depois de uma recusa, e por isso precisa de contorno próprio: sem ele
+   o foco existiria sem aparecer, que é pior do que não movê-lo. */
+.erro:focus{outline:3px solid var(--vermelho);outline-offset:2px}
+.erro ul{margin:.35rem 0 0;padding-left:1.25rem}
+.erro a{color:var(--vermelho)}
+.recusa{display:block;color:var(--vermelho);font-size:.9375rem;margin-top:.25rem}
+/* Instrução e formulário de substituição ficam recolhidos: presentes para quem precisa, fora do
+   caminho de quem não precisa (L5 e L6). `summary` é alvo de toque, e por isso tem altura. */
+details.como-converter, details.envio-de-novo{margin-top:.5rem}
+details.como-converter summary, details.envio-de-novo summary{cursor:pointer;padding:.4rem 0;
+  font-weight:600;color:var(--verde-texto);font-size:.9375rem}
+details.como-converter ul{margin:.35rem 0 .5rem;padding-left:1.25rem;font-size:.9375rem;
+  color:var(--texto-fraco)}
+details.como-converter li{margin-bottom:.4rem}
+/* O fundamento do ato sob a frase simples (156, FR-6400, UX-621): fechado por padrão, e o texto
+   gravado quebra a linha em vez de estourar a 375 px. */
+details.fundamento-do-ato{margin:.35rem 0 0}
+details.fundamento-do-ato summary{cursor:pointer;padding:.4rem 0;width:fit-content;
+  color:var(--verde-texto);font-size:.9375rem}
+details.fundamento-do-ato p{margin:.25rem 0 0;font-size:.9375rem;color:var(--texto-fraco);
+  overflow-wrap:anywhere}
+.obrigatorio{color:var(--vermelho);margin-left:.15rem}
+/* A marca é redundante com a cor da borda, de propósito: quem não distingue as duas lê o mesmo
+   estado no símbolo e no texto da contagem (WCAG 1.4.1). As regras destes elementos estão mais
+   abaixo, junto do redesenho da tela da inscrição. */
+.envio{display:grid;gap:.6rem;margin-top:.75rem}
+.envio .acao.perigo{border-color:var(--vermelho);color:var(--vermelho);background:var(--branco)}
+.envio .acao.perigo:hover{background:var(--vermelho-fundo)}
+.envio .acao[disabled]{opacity:.6;cursor:progress}
+.rotulo-arquivo{display:block;font-weight:600;width:100%;}
+/* O resumo dos documentos junto ao cabeçalho (SC-UX-003). Discreto: informa estado, não
+   compete com a ação principal. A marca ✓/○ acompanha a cor porque cor sozinha não distingue
+   estado para quem não a enxerga (SC-UX-005). */
+.resumo-documentos{display:flex;align-items:baseline;gap:.4rem;flex-wrap:wrap;
+  margin:.75rem 0;padding:.6rem .75rem;border-radius:4px;font-size:.9375rem;
+  background:var(--branco);border:1px solid var(--borda);border-left:4px solid var(--borda)}
+.resumo-documentos .marca{font-weight:700}
+/* A frase ao lado da marca, e não abaixo dela, quando não cabe numa linha. */
+.resumo-documentos .frase{flex:1;min-width:0}
+/* A inscrição que ainda não foi enviada, numa linha própria (211, UX-3104): em 375 px, a situação dos
+   documentos e ela cabem juntas acima da dobra. Sem o verde de concluído, que dizia o contrário. */
+.resumo-documentos .ainda-nao-enviada{flex-basis:100%;}
+.progresso{display:flex;align-items:center;gap:.5rem;width:100%;margin:.5rem 0 0}
+/* `display` de classe vence o `[hidden]` da folha do navegador, e sem esta linha o aviso de
+   não fechar a página fica visível em repouso, sob cada requisito — o oposto do que FR-048
+   pede: em vez de tranquilizar durante o envio, alarma quem ainda nem escolheu o arquivo. */
+.progresso[hidden]{display:none}
+.progresso progress{width:100%;max-width:16rem}
+.campo{display:grid;gap:.35rem;margin:0 0 1rem;max-width:32rem}
+.campo label{font-weight:600}
+.campo input,.campo select{width:100%;padding:.6rem;border:1px solid var(--borda);border-radius:4px;
+  font-size:1rem;font-family:inherit;background:var(--branco)}
+/* A altura da consulta da Vitrine, e pela mesma razão que ela registra (055, FR-1012): com o mesmo
+   preenchimento, o `select` e a data saíam com 42 px e o texto com 40, na mesma linha. */
+.campo :is(input,select):not([type=checkbox],[type=radio],[type=file]){height:2.625rem}
+/* Um telefone não precisa de trinta e dois rem: campo com a largura do que se escreve nele diz,
+   sozinho, quanto se espera — e um campo largo demais parece formulário mal montado. */
+.campo.curto{max-width:15rem}
+/* O telefone curto dentro de um bloco de largura normal (206): ele tem onze dígitos, e a frase que
+   diz para que serve, logo abaixo, precisa da largura inteira para caber numa linha. Pelo tipo do
+   campo, e não por classe: `.curto` é modificador de `.campo`, e não vale sozinho num `input`. */
+.campo input[type=tel]{max-width:15rem}
+.ajuda{color:var(--texto-fraco);font-size:.9375rem;margin:.25rem 0 1rem}
+/* Onde a pessoa mora (205): a finalidade antes dos campos, e o município que some quando a resposta
+   é "Moro fora do Brasil" ou "Prefiro não informar" — `.campo` declara `display` e venceria o
+   `hidden`. */
+.onde-mora{margin:1rem 0 0}
+.onde-mora .ajuda{margin:0 0 .75rem}
+.onde-mora .campo[hidden]{display:none}
+.onde-mora select:disabled{color:var(--texto-fraco);background:var(--cinza-fundo);opacity:1;cursor:not-allowed}
+/* O campo de razão do recurso é o único texto longo que o candidato escreve no portal, e herda a
+   moldura dos demais controles: nada aqui é especial por ser recurso. */
+.campo textarea{width:100%;padding:.6rem;border:1px solid var(--borda);border-radius:4px;
+  font:inherit;background:var(--branco);resize:vertical}
+.vigente{background:var(--branco);border-left:4px solid var(--verde);border-radius:4px;
+  padding:.6rem 1rem;margin:0 0 1rem;font-weight:600}
+.meus-recursos{list-style:none;margin:0 0 1.5rem;padding:0;display:grid;gap:.6rem}
+.meus-recursos .peca{display:grid;gap:.15rem;padding:.6rem .75rem;border:1px solid var(--borda);
+  border-left:4px solid var(--verde);border-radius:4px;background:var(--branco)}
+.dados{display:grid;grid-template-columns:1fr;gap:.15rem .75rem;margin:0 0 1rem}
+.dados dt{color:var(--texto-fraco)}
+.dados dd{margin:0 0 .5rem;overflow-wrap:anywhere}
+
+/* --------------------------------------------------------------------------------------------
+   A tela da inscrição, redesenhada.
+
+   O que havia era texto corrido: títulos soltos, pares de rótulo e valor sem contenção, e o campo
+   de arquivo do navegador no meio — "Procurar… Nenhum arquivo selecionado", com o estilo do
+   sistema operacional, ao lado de um botão com o estilo da página. Nada agrupava nada, e a página
+   parecia um rascunho.
+
+   Cada seção passa a ser um painel: fundo próprio, borda, título com a mesma linha de base. Não é
+   decoração — é o que permite ler a tela por varredura, que é como se lê um formulário longo no
+   celular.
+   -------------------------------------------------------------------------------------------- */
+.painel{background:var(--branco);border:1px solid var(--borda);border-radius:8px;
+  padding:1rem;margin:0 0 1rem}
+.painel>h2{margin:0 0 .75rem;font-size:1.05rem;padding-bottom:.6rem;
+  border-bottom:1px solid var(--borda)}
+.painel>.ajuda:last-child{margin-bottom:0}
+.painel .campo:last-child{margin-bottom:0}
+/* O formulario de vinte campos: grade que emparelha o que e curto, em vez de uma coluna de vinte
+   linhas. Sem ela a pagina passava de 3.800px — cinco telas de rolagem —, e a pessoa perdia de
+   vista em que grupo estava.
+
+   `auto-fit` com `minmax` faz a coluna sumir sozinha no celular: a mesma marcacao serve aos dois,
+   e nao ha ponto de quebra escrito a mao para manter. O minimo usa `min()` porque piso rigido em
+   tela de 375px empurra a grade para fora e cria rolagem lateral — defeito que esta folha ja
+   registrou uma vez. */
+.grade-de-campos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(16rem,100%),1fr));
+  gap:0 1rem;align-items:start}
+.grade-de-campos .campo{max-width:none;margin-bottom:.7rem}
+/* O campo que pede a linha inteira, mesmo dentro da grade: endereco e nome nao cabem em meia
+   coluna sem cortar o que a pessoa digitou. */
+.grade-de-campos .campo.largo{grid-column:1/-1}
+/* `auto-fill`, e não `auto-fit` (055, FR-1016): o segundo recolhe as colunas vazias, e o grupo de um
+   campo só esticava esse campo à linha inteira — 1.232 px para um telefone. Com as colunas
+   reservadas, o campo curto fica com uma; e o largo, que continua pedindo a linha, para no tamanho
+   de um nome. */
+.grade-de-campos .largo>:is(input,select){max-width:40rem}
+/* O bloco do que o sistema ja sabe: duas colunas de rotulo e valor, densas, porque ele e
+   referencia — a pessoa confere e segue. Ocupava 434px numa tela de conferencia. */
+.ja-sabemos{display:grid;grid-template-columns:auto 1fr;gap:.2rem .75rem;margin:0 0 1.25rem;
+  max-width:var(--leitura)}
+.ja-sabemos dt{font-weight:600;font-size:.875rem;color:var(--texto-fraco);align-self:baseline}
+.ja-sabemos dd{margin:0;overflow-wrap:anywhere}
+.ja-sabemos .origem{color:var(--texto-fraco);font-size:.875rem}
+/* Os grupos do formulario sem a moldura do `fieldset`: a borda de oito caixas empilhadas produz
+   ruido, e o que separa os grupos e o titulo. A legenda vira cabecalho de secao. */
+.grupo-de-campos{border:0;padding:0;margin:0 0 1rem;min-width:0}
+.grupo-de-campos>legend{font-weight:600;font-size:1.0625rem;padding:0;margin:0 0 .5rem;
+  border-bottom:1px solid var(--borda);width:100%;padding-bottom:.25rem}
+.grupo-de-campos>.sub{margin:0 0 .6rem;font-size:.9375rem}
+/* A linha de apoio do campo, quando ela sobrevive a triagem. Menor e sem a margem de 1.5rem que
+   `.sub` carrega: dentro do campo ela e uma linha, e nao um paragrafo. */
+.campo .dica{display:block;color:var(--texto-fraco);font-size:.8125rem;margin:.15rem 0 0}
+/* O exemplo dentro do campo precisa de contraste proprio: o cinza padrao do navegador reprova a
+   rubrica, e aqui ele e informacao — formato — e nao enfeite. */
+.campo input::placeholder{color:var(--texto-fraco);opacity:1}
+
+/* Rótulo pequeno em cima do valor: o olho encontra o valor sem atravessar o rótulo, e em 375px
+   nada precisa de duas colunas para caber. */
+.identificacao{display:grid;gap:.75rem;margin:0 0 .75rem}
+.identificacao>div{display:grid;gap:.1rem}
+.identificacao dt,.identificacao .rotulo{font-size:.8125rem;color:var(--texto-fraco);
+  text-transform:uppercase;letter-spacing:.03em}
+.identificacao dd,.identificacao .valor{margin:0;font-weight:600;overflow-wrap:anywhere}
+@media (min-width:520px){
+  .identificacao{grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem 1.25rem}
+}
+
+/* O progresso dos documentos como barra, e não como segunda frase: o resumo do cabeçalho já diz
+   quantos faltam em palavras, e repetir a mesma frase aqui era ruído. A barra diz o mesmo de
+   relance, e o texto ao lado mantém o número para quem lê com leitor de tela. */
+.progresso-documentos{display:grid;gap:.35rem;margin:0 0 1rem}
+.progresso-documentos .trilha{height:.5rem;border-radius:999px;background:var(--cinza-fundo);
+  overflow:hidden}
+.progresso-documentos .feito{height:100%;background:var(--verde);border-radius:999px;
+  transition:width .2s ease}
+.progresso-documentos .contagem{font-weight:600;margin:0;font-size:.9375rem}
+.progresso-documentos.completo .feito{background:var(--sucesso)}
+/* A largura preenchida da barra (092). Era `style="width:N%"` em `_documentos.html`, e a política de
+   segurança de conteúdo recusa atributo de estilo. O `widthratio` de recebidos por total dá um inteiro
+   de 0 a 100 — os recebidos são contados entre os obrigatórios, e com nenhum obrigatório ele dá 0 —, e
+   há uma classe por valor: a mesma medida, sem atributo e sem script, como a barra de Minhas Etapas da
+   gestão (decisão 005 da 091). Classe da folha do portal, e não a da gestão, que o portal não carrega.
+   Cada regra termina em `%;}`: a porcentagem seguida da chave fecharia uma tag de modelo, e a
+   varredura de sintaxe vazada a acusaria. */
+.largura-0{width:0%;} .largura-1{width:1%;} .largura-2{width:2%;} .largura-3{width:3%;} .largura-4{width:4%;} .largura-5{width:5%;} .largura-6{width:6%;} .largura-7{width:7%;} .largura-8{width:8%;} .largura-9{width:9%;}
+.largura-10{width:10%;} .largura-11{width:11%;} .largura-12{width:12%;} .largura-13{width:13%;} .largura-14{width:14%;} .largura-15{width:15%;} .largura-16{width:16%;} .largura-17{width:17%;} .largura-18{width:18%;} .largura-19{width:19%;}
+.largura-20{width:20%;} .largura-21{width:21%;} .largura-22{width:22%;} .largura-23{width:23%;} .largura-24{width:24%;} .largura-25{width:25%;} .largura-26{width:26%;} .largura-27{width:27%;} .largura-28{width:28%;} .largura-29{width:29%;}
+.largura-30{width:30%;} .largura-31{width:31%;} .largura-32{width:32%;} .largura-33{width:33%;} .largura-34{width:34%;} .largura-35{width:35%;} .largura-36{width:36%;} .largura-37{width:37%;} .largura-38{width:38%;} .largura-39{width:39%;}
+.largura-40{width:40%;} .largura-41{width:41%;} .largura-42{width:42%;} .largura-43{width:43%;} .largura-44{width:44%;} .largura-45{width:45%;} .largura-46{width:46%;} .largura-47{width:47%;} .largura-48{width:48%;} .largura-49{width:49%;}
+.largura-50{width:50%;} .largura-51{width:51%;} .largura-52{width:52%;} .largura-53{width:53%;} .largura-54{width:54%;} .largura-55{width:55%;} .largura-56{width:56%;} .largura-57{width:57%;} .largura-58{width:58%;} .largura-59{width:59%;}
+.largura-60{width:60%;} .largura-61{width:61%;} .largura-62{width:62%;} .largura-63{width:63%;} .largura-64{width:64%;} .largura-65{width:65%;} .largura-66{width:66%;} .largura-67{width:67%;} .largura-68{width:68%;} .largura-69{width:69%;}
+.largura-70{width:70%;} .largura-71{width:71%;} .largura-72{width:72%;} .largura-73{width:73%;} .largura-74{width:74%;} .largura-75{width:75%;} .largura-76{width:76%;} .largura-77{width:77%;} .largura-78{width:78%;} .largura-79{width:79%;}
+.largura-80{width:80%;} .largura-81{width:81%;} .largura-82{width:82%;} .largura-83{width:83%;} .largura-84{width:84%;} .largura-85{width:85%;} .largura-86{width:86%;} .largura-87{width:87%;} .largura-88{width:88%;} .largura-89{width:89%;}
+.largura-90{width:90%;} .largura-91{width:91%;} .largura-92{width:92%;} .largura-93{width:93%;} .largura-94{width:94%;} .largura-95{width:95%;} .largura-96{width:96%;} .largura-97{width:97%;} .largura-98{width:98%;} .largura-99{width:99%;}
+.largura-100{width:100%;}
+
+/* Cada requisito é um cartão com estado legível por forma, cor e palavra (SC-UX-005). */
+.requisitos-lista{list-style:none;margin:0;padding:0;display:grid;gap:.75rem}
+.requisito{background:var(--branco);border:1px solid var(--borda);border-radius:6px;
+  padding:.85rem 1rem}
+.requisito .nome{display:flex;align-items:baseline;gap:.5rem;margin:0 0 .2rem;font-weight:600}
+.requisito .marca{display:inline-grid;place-items:center;flex:0 0 1.35rem;height:1.35rem;
+  border-radius:50%;border:2px solid var(--borda);color:var(--texto-fraco);
+  font-size:.8125rem;line-height:1}
+.requisito.completo{border-color:var(--sucesso);border-left:4px solid var(--sucesso)}
+.requisito.completo .marca{background:var(--sucesso);border-color:var(--sucesso);
+  color:var(--branco)}
+.requisito .instrucao{color:var(--texto-fraco);font-size:.9375rem;margin:0 0 .5rem}
+/* A instrução vem do Edital, e o motivo, da comissão: os dois trazem endereço longo, sem espaço. Sem
+   a quebra, um link da Receita alargava a lista, e a convocação rolava de lado no celular. */
+.requisito>p,.requisito .instrucao{overflow-wrap:anywhere}
+.requisito .arquivo{display:flex;align-items:baseline;gap:.4rem;flex-wrap:wrap;
+  margin:.5rem 0 0;padding:.5rem .65rem;border-radius:4px;background:var(--sucesso-fundo);
+  overflow-wrap:anywhere}
+.requisito .arquivo .quando{color:var(--texto-fraco);font-size:.875rem}
+/* A situação do documento pedido na convocação (115, FR-3612): palavra, e não só a marca. */
+.requisito .situacao-do-documento{margin:.35rem 0 0;font-size:.9375rem;overflow-wrap:anywhere}
+
+/* O campo de arquivo do navegador é o elemento mais feio de qualquer formulário: texto do sistema
+   operacional, altura própria, e "Nenhum arquivo selecionado" em cinza no meio da página. Aqui o
+   `input` continua existindo e continua sendo o que envia — ele é só tirado de vista, mantendo
+   foco e rótulo —, e o `label` assume a aparência de botão. Sem JavaScript o nome do arquivo
+   escolhido não aparece, e é por isso que o texto padrão diz o que fazer em vez de descrever
+   estado. */
+.escolher{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+.escolher input[type=file]{position:absolute;width:0;height:0;padding:0;margin:0;opacity:0;
+  border:0}
+.escolher .botao-arquivo{display:inline-flex;align-items:center;gap:.4rem;cursor:pointer;
+  padding:.55rem .9rem;border:1px solid var(--verde-texto);border-radius:4px;
+  color:var(--verde-texto);background:var(--branco);font-weight:600;font-size:.9375rem}
+.escolher .botao-arquivo:hover{background:var(--verde-claro)}
+.escolher input[type=file]:focus-visible+.botao-arquivo{outline:3px solid var(--verde);
+  outline-offset:2px}
+.escolher .nome-do-arquivo{color:var(--texto-fraco);font-size:.9375rem;overflow-wrap:anywhere;
+  flex:1 1 8rem;min-width:0}
+.escolher .nome-do-arquivo.escolhido{color:var(--texto);font-weight:600}
+/* `Enviar` nasce secundário: quem manda na tela é o botão que leva à revisão, e dois botões
+   sólidos em verde disputariam a mesma decisão (SC-UX-008). Escolhido o arquivo, ele vira sólido —
+   aí a ação seguinte é mesmo enviar, e o botão diz isso. */
+.envio .acao{padding:.55rem 1rem;border-radius:4px;border:1px solid var(--verde-texto);
+  background:var(--branco);color:var(--verde-texto);font:inherit;font-size:.9375rem;
+  font-weight:600;cursor:pointer}
+.envio .acao:hover{background:var(--verde-claro)}
+.envio .acao.pronta{background:var(--verde);border-color:var(--verde);color:var(--branco)}
+.envio .acao.pronta:hover{background:var(--verde-escuro)}
+.envio .limite{display:block;color:var(--texto-fraco);font-size:.875rem;margin-top:.4rem}
+
+/* Escolher não é enviar (150, D-001 revista em 12/11/2026). O nome do arquivo e a frase "ainda não
+   enviado" ficam juntos, numa caixa cinza — sem verde nem marca de concluído, que leriam como
+   recebido. Escolhido o arquivo, o seletor vira "Trocar arquivo", de texto, à direita, e "Remover a
+   escolha" ao lado: as duas ações mudam a escolha e não enviam nada. A ordem do Tab segue a do
+   documento — campo, remover —, que é a mesma da esquerda para a direita. */
+/* A base de 14rem põe nome e estado numa linha só; no celular, "Trocar" e "Remover" descem juntos
+   para a linha de baixo, em vez de espremer a frase em três linhas. */
+.escolher .escolha{display:flex;flex-direction:column;gap:.1rem;flex:1 1 14rem;min-width:0}
+.escolher .escolha .nome-do-arquivo{flex:none}
+.estado-da-escolha{color:var(--texto-fraco);font-size:.875rem}
+/* O mesmo arquivo em outro documento (150, UX-504): atenção em palavra — "Atenção:" abre a frase —,
+   e não só na cor. Não bloqueia nada (D-006). */
+.arquivo-repetido{color:var(--amarelo);font-size:.875rem;font-weight:600;overflow-wrap:anywhere}
+.ir-ao-envio{display:block;width:fit-content;margin-top:.15rem;font-weight:600}
+.cartao-do-documento.com-escolha .escolher{background:var(--cinza-fundo);border-radius:6px;
+  padding:.5rem .75rem}
+.cartao-do-documento.com-escolha .escolher .escolha{order:-1}
+.cartao-do-documento.com-escolha .escolher .botao-arquivo{border-color:transparent;
+  background:transparent;padding:.55rem .25rem;text-decoration:underline;
+  text-underline-offset:3px;min-height:44px}
+.remover-a-escolha{min-height:44px;padding:.55rem .25rem;border:0;background:transparent;
+  color:var(--texto-fraco);font:inherit;font-size:.875rem;text-decoration:underline;
+  text-underline-offset:3px;cursor:pointer}
+.remover-a-escolha:hover{color:var(--texto)}
+.remover-a-escolha[hidden]{display:none}
+.instrucao-do-envio{margin:.25rem 0 .75rem;max-width:var(--leitura)}
+/* O envio dos escolhidos é o rodapé da lista, e não um cartão a mais (polish de 12/11/2026). A caixa
+   cinza de meia largura, embaixo de uma grade de duas colunas, se lia como um quinto cartão,
+   desligado dos documentos. Agora é um divisor e uma linha da largura da lista: a contagem e a frase
+   à esquerda, o botão à direita; no celular, empilhados, com o botão na largura toda. Sem escolha, só
+   a orientação e o botão indisponível. */
+.envio-dos-documentos{display:grid;grid-template-columns:minmax(0,1fr);gap:.25rem 1.5rem;
+  align-items:center;margin:1.25rem 0 0;padding:1rem 0 0;border-top:1px solid var(--borda)}
+.envio-dos-documentos[hidden]{display:none}
+.envio-dos-documentos.vazia .orientacao-da-escolha{color:var(--texto)}
+.contagem-da-escolha[hidden]{display:none}
+.envio-dos-documentos:focus{outline:3px solid var(--verde);outline-offset:2px}
+.contagem-da-escolha{margin:0;font-weight:600}
+.orientacao-da-escolha{margin:0;color:var(--texto-fraco);font-size:.9375rem}
+.enviar-os-escolhidos{margin-top:.5rem;width:100%;min-height:48px;padding:.6rem 1.5rem;
+  border-radius:6px;border:1px solid var(--verde);background:var(--verde);color:var(--branco);
+  font:inherit;font-weight:600;cursor:pointer}
+.enviar-os-escolhidos:hover{background:var(--verde-escuro)}
+.enviar-os-escolhidos[disabled]{background:var(--branco);border-color:var(--borda);
+  color:var(--texto-fraco);cursor:not-allowed}
+.envio-dos-documentos .progresso, .envio-dos-documentos .recusa-do-envio{grid-column:1/-1}
+.envio-dos-documentos .recusa-do-envio{margin:.25rem 0 0}
+@media (min-width:40rem){
+  .envio-dos-documentos{grid-template-columns:minmax(0,1fr) auto}
+  .envio-dos-documentos .enviar-os-escolhidos{grid-column:2;grid-row:1/span 2;width:auto;
+    margin:0}
+}
+
+/* Uma ação só no comprovante: baixar o arquivo. Enquanto existiam duas, elas dividiam a decisão —
+   e o PDF é melhor do que a impressão da página em tudo o que importa aqui (nome próprio, folha
+   limpa, bytes verificáveis). A página continua imprimível pelo navegador para quem apertar
+   Ctrl+P; o que saiu foi o convite a fazê-lo. */
+.acoes-do-comprovante{margin:1.25rem 0 .5rem}
+/* O resumo do próprio arquivo: só existe porque o PDF é determinístico. */
+.resumo-do-pdf{display:grid;gap:.15rem;margin:0 0 1rem}
+.resumo-do-pdf .rotulo{font-size:.75rem;text-transform:uppercase;letter-spacing:.04em}
+.resumo-do-pdf code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.8125rem;
+  word-break:break-all;color:var(--texto)}
+
+/* A ação principal ganha ar em volta e diz o que falta antes de ser acionada. */
+.barra-de-acao{margin:1.5rem 0 0;display:grid;gap:.5rem;justify-items:start}
+.barra-de-acao .ajuda{margin:0}
+/* `.principal` e não `button.principal`: o comprovante oferece a ação como link — é um arquivo a
+   buscar, não um formulário a submeter —, e o seletor por elemento deixava o link sem estilo
+   nenhum, parecendo texto no meio da página. */
+.principal{padding:.75rem 1.25rem;border:0;border-radius:4px;background:var(--verde);
+  color:var(--branco);font-weight:600;font-size:1rem;font-family:inherit;cursor:pointer;
+  width:100%;max-width:32rem}
+.principal:hover{background:var(--verde-escuro)}
+a.principal{display:inline-block;width:auto;text-align:center;text-decoration:none}
+/* O "Cancelar" da atualização do Requerimento é link, e não botão: cancelar não envia nada (189,
+   FR-9115). Com o desenho da ação secundária, sem o sublinhado de link de texto. */
+a.secundario{display:inline-block;text-align:center;text-decoration:none}
+/* A ação secundária de uma página clara (010). `button.sair` não servia: ela é branca sobre o
+   verde do cabeçalho, e no corpo da página ficava branco sobre cinza — visível apenas para quem
+   já sabia que estava lá. Contorno e texto verdes, com a mesma altura de alvo do botão
+   principal, porque em 375px o dedo não distingue hierarquia. */
+.secundario{padding:.7rem 1.1rem;border:1px solid var(--verde);border-radius:4px;
+  background:var(--branco);color:var(--verde-texto);font-weight:600;font-size:1rem;
+  font-family:inherit;cursor:pointer}
+.secundario:hover{background:var(--verde-claro)}
+/* Desabilitado enquanto a espera corre. Cinza e sem cursor de ação: o botão continua visível,
+   porque some-lo faria a página saltar quando ele voltasse. */
+.secundario[disabled]{border-color:var(--borda);color:var(--texto-fraco);cursor:not-allowed}
+.secundario[disabled]:hover{background:transparent}
+/* A lista de inscrições (010). Situação por texto e símbolo — cor sozinha não informa quem não a
+   distingue —, e o protocolo com quebra explícita, porque é um código longo em 375px. */
+/* `.minhas-inscricoes`, e não `.selecao`: o cinza aqui é da situação **da inscrição** — enviada,
+   em rascunho —, e a vitrine usa a mesma marcação para a situação **do período**. Solta, esta
+   regra vencia `.situacao.aberto` por ordem na folha e deixava "Inscrições abertas" em cinza na
+   vitrine, do mesmo tom de "Inscrições encerradas": os dois cartões perdiam a única cor que os
+   distinguia. */
+.minhas-inscricoes .situacao{color:var(--texto-fraco);font-size:.9375rem}
+.minhas-inscricoes .situacao.enviada{color:var(--sucesso);font-weight:600}
+.selecao .situacao{font-size:.9375rem}
+/* `.codigo`, e não `.protocolo`: esta última já tinha significado visual próprio na `009` — a
+   caixa de destaque do comprovante —, e reusar o nome fazia o protocolo da lista aparecer com
+   aparência de campo de formulário. Aqui ele é informação de apoio, não o assunto da tela. */
+.codigo{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.875rem;
+  color:var(--texto-fraco);overflow-wrap:anywhere}
+.selecao .principal{margin-top:.5rem;justify-self:start}
+/* A convocação aberta no item da lista (059). Peso, e não cor de alerta: a situação vem por texto e
+   símbolo, e o que a destaca das linhas cinzas acima é ser a única em tom de texto. */
+.minhas-inscricoes .situacao.convocada{color:var(--texto);font-weight:700}
+/* O passo que falta numa Etapa restrita (171): o mesmo peso da convocação aberta, pelo mesmo motivo. */
+.minhas-inscricoes .situacao.passo{color:var(--texto);font-weight:700}
+/* **As ações do item ficam acima do título esticado** (059, D-010). O `::after` do título cobre o
+   cartão inteiro e é posicionado; o que não é posicionado pinta por baixo dele. Medido em 06/10:
+   no centro de "Acompanhar", `elementFromPoint` devolvia o título, e o clique do mouse levava a
+   "Sua inscrição". Teclado e leitor de tela não eram afetados — o link sempre recebeu foco. */
+.minhas-inscricoes a.principal,.minhas-inscricoes a.acompanhar{position:relative;z-index:1}
+.minhas-inscricoes a.acompanhar{justify-self:start;font-size:.9375rem}
+/* A convocação no acompanhamento (059): o painel de sempre, e a lista de definição mais curta que a da
+   conferência — três pares, e o último parágrafo sem a margem que empurraria a borda para baixo. */
+.convocacao-da-inscricao dl.campos{margin-bottom:.75rem}
+.convocacao-da-inscricao>p:last-child{margin-bottom:0}
+/* A conferência do que foi enviado (010). Sem tabela e sem largura fixa, como o resto da base do
+   candidato: é o que sustenta 375px sem rolagem horizontal. */
+dl.campos{display:grid;gap:.15rem;margin:0 0 1.5rem}
+dl.campos dt{font-weight:600;font-size:.875rem;color:var(--texto-fraco)}
+dl.campos dd{margin:0 0 .6rem;overflow-wrap:anywhere}
+/* `.enviado`, e **não** `.documento`: esta última já é o botão verde de baixar o Edital, com fundo
+   sólido e texto branco. Reusar o nome fazia o cartão herdar `display:inline-block` e a cor do
+   texto, e o nome do requisito sumia — branco sobre branco. Era o segundo caso do mesmo tipo nesta
+   feature, e a lição é a mesma: nome de classe carrega significado, e reusá-lo herda o significado
+   junto. O nome do requisito importa porque um documento **é** o requisito que ele atende. */
+.enviados{list-style:none;margin:0;padding:0;display:grid;gap:1rem}
+.enviados .enviado{background:var(--branco);border:1px solid var(--borda);border-radius:6px;
+  padding:1rem}
+.enviados .enviado h3{margin:0 0 .25rem;color:var(--texto)}
+.enviados .meta{margin:.25rem 0 .5rem;color:var(--texto-fraco);font-size:.9375rem}
+.enviados .arquivo{overflow-wrap:anywhere}
+.enviados .acoes{margin:0}
+details.integridade{margin:1.5rem 0 0}
+details.integridade summary{cursor:pointer;font-weight:600}
+details.integridade .resumos{list-style:none;margin:.75rem 0 0;padding:0;display:grid;gap:.75rem}
+/* O acompanhamento (010). Os dois blocos precisam ser distinguíveis **sem depender de cor**: o
+   pessoal é o único com marcador preenchido, e a situação de cada evento aparece por forma e por
+   texto. Cor sozinha não informa quem não a distingue (FR-076). */
+.linha-do-tempo{list-style:none;margin:0 0 1.5rem;padding:0;display:grid;gap:.85rem}
+.linha-do-tempo .marco{display:grid;gap:.1rem;padding-left:1rem;
+  border-left:3px solid var(--borda)}
+.linha-do-tempo.pessoal .marco{border-left-color:var(--sucesso);background:var(--branco);
+  border:1px solid var(--borda);border-left:3px solid var(--sucesso);
+  border-radius:0 6px 6px 0;padding:.75rem 1rem}
+.linha-do-tempo .marco.em_curso{border-left-color:var(--verde)}
+.linha-do-tempo .marco.em_curso .rotulo{font-weight:700}
+.linha-do-tempo .rotulo{font-weight:600}
+.linha-do-tempo .marco.futuro .rotulo{font-weight:400;color:var(--texto-fraco)}
+/* Três estados, e só dois tinham desenho: `em_curso` e `futuro`. O concluído caía no padrão
+   neutro — o mesmo do "Nada registrado ainda" —, e o cronograma dizia com duas aparências o
+   que tem três significados. Passado que aconteceu é afirmação, e não ausência. */
+.linha-do-tempo .marco.concluido{border-left-color:var(--sucesso)}
+/* O quarto estado (047, FR-766): o Evento que o Edital cancelou. Riscado, e dito em texto pela
+   etiqueta ao lado do nome, porque o traço sozinho não chega a quem lê com leitor de tela. */
+.linha-do-tempo .marco.cancelado .rotulo{font-weight:400;color:var(--texto-fraco);
+  text-decoration:line-through}
+.linha-do-tempo .cancelado-texto{display:inline-block;margin-left:.5rem;font-size:.75rem;
+  font-weight:600;text-transform:uppercase;letter-spacing:.04em;color:var(--texto-fraco);
+  text-decoration:none}
+/* O Evento que o desfecho do Edital interrompeu (achado de 16/12/2026): apagado como o por vir, e
+   sem o risco do cancelado, que é ato sobre o Evento. Quem diz por quê é a frase acima da lista. */
+.linha-do-tempo .marco.interrompido .rotulo{font-weight:400;color:var(--texto-fraco)}
+/* O período de inscrições suspenso (194, FR-9651): nem em curso, nem por vir. */
+.linha-do-tempo .marco.suspenso{border-left-color:var(--azul)}
+.linha-do-tempo .marco.suspenso .suspenso-texto{margin-left:.35rem;font-weight:600;color:var(--azul)}
+/* A data chegou, e o ato que o Evento anuncia ainda não foi publicado (225, FR-12751). */
+.linha-do-tempo .marco.aguardando-publicacao{border-left-color:var(--texto-fraco)}
+.linha-do-tempo .marco .aguardando-texto{display:inline-block;margin-left:.35rem;font-weight:400;
+  font-style:italic;color:var(--texto-fraco)}
+.linha-do-tempo .quando .a-confirmar{margin-left:.35rem;font-style:italic;color:var(--texto-fraco)}
+.cronograma-no-desfecho{margin:0 0 .85rem;font-weight:600;color:var(--texto)}
+/* "Acontecendo agora" no evento em curso (024, UX-019). O peso da fonte e a cor da borda diziam
+   qual era o evento corrente, e nenhum dos dois chega a quem lê com leitor de tela — nem a quem
+   não distingue a cor. A etiqueta diz em texto o que o desenho dizia sozinho. */
+.linha-do-tempo .agora{display:inline-block;margin-left:.5rem;font-size:.75rem;font-weight:600;
+  text-transform:uppercase;letter-spacing:.04em;color:var(--verde-texto);
+  background:var(--verde-claro);border-radius:999px;padding:.1rem .5rem;
+  vertical-align:middle}
+
+/* As duas declarações do envio: é o aceite que precisa significar alguma coisa, e ele saía
+   como parágrafo comum, com a marca desalinhada do texto que ela afirma. */
+.papel{display:flex;align-items:flex-start;gap:.6rem;margin:.6rem 0;
+  border-left:3px solid var(--borda);padding-left:.75rem}
+.papel input{margin:.2rem 0 0;flex:none}
+.papel label{font-weight:500}
+
+/* A frase que explica o resumo do arquivo vinha colada no `code`, na mesma linha. */
+.explica{display:block;color:var(--texto-fraco);font-size:.875rem;margin-top:.25rem}
+
+/* "3 documentos que serão pedidos" abre e fecha, e saía como texto corrido com o triângulo do
+   navegador: no meio de um cartão desenhado, nada dizia que aquilo era um controle. É a mesma
+   forma que o "Gerir" da gestão usa — um canal, um desenho. */
+.documentos-anunciados>summary{cursor:pointer;color:var(--verde-texto);font-size:.9375rem;
+  width:fit-content;border-radius:4px;padding:.15rem .1rem}
+.documentos-anunciados>summary:hover{text-decoration:underline}
+.documentos-anunciados[open]>summary{margin-bottom:.35rem}
+.linha-do-tempo .quando{color:var(--texto-fraco);font-size:.9375rem}
+/* As credenciais (010). Endereço com quebra explícita, porque em 375px um e-mail longo é a coisa
+   mais fácil de transbordar; e as ações empilham no celular e alinham quando há espaço. */
+.credenciais{list-style:none;margin:0 0 1.5rem;padding:0;display:grid;gap:.75rem}
+.credencial{background:var(--branco);border:1px solid var(--borda);border-radius:6px;
+  padding:.85rem 1rem;display:grid;gap:.5rem}
+.credencial .endereco{font-weight:600;overflow-wrap:anywhere}
+.credencial .marca{justify-self:start;font-size:.8125rem;font-weight:700;color:var(--sucesso);
+  border:1px solid var(--sucesso);border-radius:4px;padding:.1rem .5rem}
+.credencial .acoes{display:flex;gap:.5rem;flex-wrap:wrap}
+.credencial .acoes form{margin:0}
+.recusa-em-destaque{border-left-color:var(--vermelho);background:var(--branco)}
+form.convite{margin:.75rem 0 0}
+/* O comprovante é impresso: fora o conteúdo, nada mais precisa ir para o papel. */
+/* O timbre existe **só** no papel: na tela o cabeçalho verde já diz de quem é o sistema, e
+   repetir o nome do órgão seria ocupar a primeira dobra com o que a pessoa já sabe. Impresso,
+   ele é o que separa um comprovante institucional de uma captura de tela. */
+.timbre{display:none}
+.protocolo{margin:.25rem 0 1.5rem;padding:.75rem 1rem;border:1px solid var(--borda);
+  border-left:4px solid var(--verde);border-radius:4px;background:var(--branco);
+  display:grid;gap:.6rem}
+@media (min-width:520px){.protocolo{grid-template-columns:1fr auto;align-items:end}
+}
+.linha-protocolo{margin:0}
+.protocolo .rotulo{display:block;font-size:.8125rem;color:var(--texto-fraco);
+  text-transform:uppercase;letter-spacing:.04em}
+.protocolo strong{font-size:1.35rem;letter-spacing:.02em;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+/* O código de verificação acompanha o protocolo, e não o rodapé: são as duas coisas que alguém
+   compara ao receber o papel, e separá-las obrigaria a procurar a segunda. */
+.verificacao strong{font-size:1rem;color:var(--verde-escuro)}
+.atestado{margin:1.5rem 0;padding-top:1rem;border-top:1px solid var(--borda);
+  font-size:.9375rem;color:var(--texto-fraco)}
+.atestado p{margin:0 0 .5rem}
+.atestado .conferencia{overflow-wrap:anywhere}
+.atestado code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.875em;
+  background:var(--cinza-fundo);padding:.05rem .3rem;border-radius:3px}
+.atestado .emissao{margin-top:.75rem;font-size:.875rem}
+
+/* Os documentos do comprovante: lista numerada e densa, e não os cartões da tela de envio. Aqui
+   não há ação nenhuma a oferecer — o que importa é caber, e caber junto, para que a conferência
+   aconteça sem virar a página. */
+.documentos-do-comprovante{list-style:none;margin:0 0 1rem;padding:0;display:grid;gap:.75rem}
+.documentos-do-comprovante>li{border:1px solid var(--borda);border-left:3px solid var(--sucesso);
+  border-radius:4px;padding:.6rem .8rem}
+.documentos-do-comprovante .requisito-nome{margin:0;font-weight:600}
+.documentos-do-comprovante .marca{color:var(--sucesso);margin-right:.3rem}
+.arquivo-linha{margin:.15rem 0 .3rem;display:flex;flex-wrap:wrap;gap:.15rem .5rem;
+  align-items:baseline;overflow-wrap:anywhere}
+.arquivo-linha .arquivo-nome{font-weight:600}
+.arquivo-linha .arquivo-meta{color:var(--texto-fraco);font-size:.875rem}
+/* O resumo é longo por natureza: 64 caracteres que precisam ser lidos um a um quando alguém
+   confere. Monoespaçada e quebra em qualquer ponto — cortá-lo tornaria a conferência impossível,
+   que é o oposto do que ele existe para permitir. */
+.resumo-do-arquivo{margin:0;display:flex;flex-wrap:wrap;gap:.35rem;align-items:baseline;
+  font-size:.8125rem;color:var(--texto-fraco)}
+.resumo-do-arquivo .rotulo{text-transform:uppercase;letter-spacing:.04em;font-size:.6875rem;
+  flex:0 0 auto}
+.resumo-do-arquivo code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  overflow-wrap:anywhere;word-break:break-all;line-height:1.4}
+/* O comprovante em uma página.
+
+   Duas páginas fazem um documento de uma dobra virar dois papéis que se separam — e o que ficava
+   na segunda era justamente o que diz o que ele atesta. Aqui o papel é tratado como o meio que é:
+   corpo menor, entrelinha menor, dados em duas colunas, e nada de sombra ou raio de canto, que
+   custam tinta e não dizem nada impressos.
+
+   O cabeçalho e o rodapé com a URL são do **navegador**, não desta página, e nenhuma regra de CSS
+   os remove — quem imprime os desliga em Imprimir → Cabeçalhos e rodapés. É por isso que o
+   documento carrega o próprio timbre e a própria data de emissão: para não depender deles. */
+@media print{
+  /* Navegação, ações e etapas não são o documento: no papel, um "Etapa 3 de 3" faz o comprovante
+     parecer a captura de uma tela pela metade. */
+  header.topo, .nao-imprime, .pular, .etapas{display:none}
+  @page{margin:12mm 14mm}
+  html,body{font-size:10.5pt;line-height:1.35;background:#fff}
+  main{max-width:none;padding:0}
+  a{text-decoration:none;color:var(--texto)}
+  h1{font-size:14pt;margin:0 0 .5rem}
+  h2{font-size:11pt;margin:.9rem 0 .35rem}
+  .timbre{display:block;border-bottom:2px solid var(--texto);padding-bottom:.35rem;
+    margin-bottom:.75rem}
+  .timbre .orgao{margin:0;font-weight:700;font-size:11pt}
+  .timbre .unidade{margin:.05rem 0 0;font-size:9pt}
+  .protocolo{background:none;border:1px solid #000;border-left:4px solid #000;border-radius:0;
+    margin:0 0 .75rem;padding:.4rem .6rem}
+  .protocolo .rotulo{font-size:7.5pt}
+  .protocolo strong{font-size:13pt}
+  .verificacao strong{font-size:10pt}
+  /* Duas colunas de rótulo e valor: o que ocupava dez linhas ocupa cinco, e nenhuma delas fica
+     larga demais para ser lida. */
+  .dados{grid-template-columns:auto 1fr auto 1fr;gap:.2rem .6rem;margin:0 0 .5rem}
+  .dados dt{font-size:9pt}
+  .dados dd{margin:0;font-size:9.5pt}
+  .documentos-do-comprovante{gap:.4rem;margin-bottom:.6rem}
+  .documentos-do-comprovante>li{padding:.35rem .55rem;border-radius:0;
+    break-inside:avoid;page-break-inside:avoid}
+  .documentos-do-comprovante .requisito-nome{font-size:9.5pt}
+  .arquivo-linha{margin:.05rem 0 .15rem}
+  .arquivo-linha .arquivo-meta{font-size:8.5pt}
+  .resumo-do-arquivo{font-size:7.5pt}
+  .resumo-do-arquivo .rotulo{font-size:6.5pt}
+  .atestado{color:var(--texto);margin:.6rem 0 0;padding-top:.5rem;font-size:8.5pt}
+  .atestado p{margin:0 0 .25rem}
+  .atestado code{background:none;padding:0}
+  .requisito{break-inside:avoid;page-break-inside:avoid}
+}
+@media (min-width:600px){
+  main{padding:1.5rem}
+  h1{font-size:1.6rem}
+  .perfil dl{grid-template-columns:auto 1fr}
+  /* Duas zonas: o argumento à esquerda, os números e a ação à direita — onde antes havia metade
+     do cartão vazia. Abaixo de 600 px isto não vale, e a ordem volta a ser a do DOM. */
+  .perfil{grid-template-columns:minmax(0,1fr) minmax(11rem,15rem);gap:.25rem 1.5rem;
+    align-items:start}
+  .perfil>h3{grid-column:1/-1}
+  .perfil>.corpo-vaga{grid-column:1}
+  .perfil>.lateral-vaga{grid-column:2;margin-top:0;padding-top:.2rem;border-top:0}
+  .lateral-vaga form.convite,.lateral-vaga p.convite{margin:.75rem 0 0}
+  .lateral-vaga .principal{width:100%;}
+  .dados{grid-template-columns:auto 1fr}
+  button.principal{width:auto}
+}
+
+/* --- O resultado divulgado (017) --------------------------------------------------------- */
+/* A lista pública pode passar de mil linhas, e a 375 px ela não cabe. Quem rola é **a tabela**,
+   dentro do próprio contêiner: a página não anda de lado, que é o que a FR-051 exige. */
+.tabela-rolavel{overflow-x:auto;margin:0 0 1.5rem}
+.resultado{border-collapse:collapse;width:100%;font-size:.9375rem}
+.resultado th,.resultado td{text-align:left;padding:.5rem .75rem;
+  border-bottom:1px solid var(--borda)}
+.resultado thead th{font-size:.8125rem;color:var(--texto-fraco);text-transform:uppercase;
+  letter-spacing:.02em;white-space:nowrap}
+.resultado td:last-child{text-align:right;white-space:nowrap}
+/* A lista da Etapa (185) termina no desfecho, que é frase, e não número: alinhado à esquerda e
+   quebrando linha, ele cabe em 375 px sem rolar. Quem não quebra é o protocolo, que é o que o
+   candidato procura e se lia partido em dois ("INS-2026-" / "1981"). */
+.resultado-da-etapa td:last-child{text-align:left;white-space:normal}
+.resultado-da-etapa td:first-child{white-space:nowrap}
+/* A legenda da tabela, quando ela é visível (021): é frase, e não rótulo — alinhada à esquerda e
+   com a mesma cor de texto secundário do resto do portal. */
+.resultado caption{text-align:left;color:var(--texto-fraco);font-size:.875rem;
+  padding:0 .75rem .5rem}
+/* O empate residual é dito em texto, e este é só o peso visual dele: quem não distingue a cor
+   continua lendo "(posição compartilhada)" na própria célula (FR-014, FR-052). */
+.compartilhada{color:var(--texto-fraco);font-size:.8125rem;white-space:nowrap}
+.nenhuma{color:var(--texto-fraco);font-size:.875rem}
+/* Os resultados divulgados na forma da seção Vagas: Perfil, etapa, lista (062, FR-1148). A
+   etapa leva um fio à esquerda para que as listas se leiam como dela, e não do Perfil; e o título
+   dela fica abaixo do do Perfil, que é o mesmo da seção Vagas — com o `h4` no negrito padrão, a
+   etapa pesava mais que o Perfil que a contém. */
+.resultados-do-perfil{margin:0 0 1.5rem}
+.resultados-do-perfil h3{margin:1.25rem 0 .5rem}
+.resultados-da-etapa{margin:0 0 1rem;padding-left:.75rem;border-left:2px solid var(--borda)}
+.resultados-da-etapa h4{margin:0 0 .4rem;font-size:.9375rem;font-weight:600}
+.listas-da-etapa{list-style:none;padding:0;margin:0;display:grid;gap:.4rem}
+/* A linha quebra em vez de alargar: a 375 px, natureza e data descem para baixo do nome da lista
+   (UX-153), e o prazo recursal ocupa sempre a linha dele. */
+.lista-divulgada{display:flex;flex-wrap:wrap;gap:.1rem .75rem;align-items:baseline}
+.lista-divulgada .meta{color:var(--texto-fraco);font-size:.875rem}
+.lista-divulgada .prazo-recursal{flex-basis:100%;margin:0;font-size:.875rem}
+/* O caminho para a própria situação (062, FR-1160): depois da árvore e separado dela por um fio,
+   porque é outra tarefa — consultar a si, e não a publicação. */
+.convite-da-situacao{margin-top:1.5rem;padding-top:1rem;border-top:1px solid var(--borda)}
+.convite-da-situacao p{margin:.25rem 0}
+/* Texto para o leitor de tela e invisível na tela — a mesma regra da gestão. É o que completa o
+   nome acessível dos links de resultado com a etapa e o Perfil (062, D-006). */
+.oculto{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+  clip-path:inset(50%);white-space:nowrap;border:0}
+/* A situação da inscrição, antes de qualquer documento (063, FR-1166). Painel com borda de
+   destaque porque é a resposta da página; o resto é evidência. O rótulo é selo em pílula — a cor só
+   acompanha a palavra, e o provisório se distingue do registrado também pelo ícone (relógio ou
+   confirmação), que sobrevive ao preto e branco (UX-155 da 063). Até a 174 a distinção era a borda
+   tracejada, e ela parecia marcador de depuração (D-008 da 174). */
+.situacao-da-inscricao{background:var(--branco);border:1px solid var(--borda);
+  border-left:4px solid var(--verde);border-radius:0 8px 8px 0;padding:1rem 1.25rem;
+  margin:0 0 1.5rem;max-width:var(--leitura)}
+.situacao-da-inscricao>h2{margin:0 0 .5rem;font-size:1.05rem}
+.situacao-da-inscricao>h3{margin:1rem 0 .35rem;font-size:.9375rem}
+.situacao-da-inscricao p:last-child{margin-bottom:0}
+.decisao-de-cpf{background:var(--branco);border:1px solid var(--borda);border-radius:6px;
+  padding:1rem 1.25rem;margin:0 0 1.5rem;max-width:var(--leitura)}
+.decisao-de-cpf>h2{margin:0 0 .6rem;font-size:1.05rem}
+.decisao-de-cpf .efeito-da-decisao{margin:.25rem 0 .75rem;font-size:1.0625rem}
+.decisao-de-cpf dl{display:grid;grid-template-columns:minmax(10rem,max-content) 1fr;
+  gap:.3rem 1rem;margin:.5rem 0}
+.decisao-de-cpf dt{color:var(--texto-fraco)}
+.decisao-de-cpf dd{margin:0;overflow-wrap:anywhere}
+@media (max-width:35rem){
+  .decisao-de-cpf dl{grid-template-columns:1fr;gap:.1rem}
+  .decisao-de-cpf dd{margin-bottom:.5rem}
+}
+.rotulo-da-situacao{display:inline-flex;align-items:center;gap:.4rem;margin:0;padding:.3rem .9rem .3rem .65rem;
+  border-radius:var(--raio-pilula);font-size:1.125rem;font-weight:700;border:1px solid var(--verde);
+  color:var(--verde-escuro)}
+.rotulo-da-situacao .icone{flex:none}
+.rotulo-da-situacao.provisoria{border-color:var(--amarelo);background:var(--amarelo-fundo);color:var(--texto)}
+.rotulo-da-situacao.provisoria .icone{color:var(--amarelo)}
+.rotulo-da-situacao.registrada{background:var(--verde-claro)}
+.prazo-do-passo{margin:.6rem 0 0;font-size:1.0625rem}
+.porque{margin:0;padding-left:1.1rem;display:grid;gap:.3rem}
+.acao-principal{font-weight:600;margin:0 0 .5rem}
+.prazo-da-convocacao,.consequencia{margin:0 0 .5rem}
+/* Um cartão por lista e por marco (063, FR-1181). Cada um se fecha em si porque cada lista é uma
+   cadeia de publicações própria, e lê-las em sequência sem fronteira confundiria as posições. */
+.cartao-de-lista{border:1px solid var(--borda);border-radius:6px;padding:1rem 1.25rem;
+  margin:0 0 1rem;max-width:var(--leitura)}
+.cartao-de-lista>h3{margin:0;overflow-wrap:anywhere}
+.cartao-de-lista .posicao{margin:0 0 .5rem;font-size:1.125rem}
+.cartao-de-lista .meta{color:var(--texto-fraco);font-size:.9375rem;margin:.125rem 0 .5rem}
+.cartao-de-lista p:last-child{margin-bottom:0}
+/* Um bloco por Etapa cujo Resultado a publicação vigente do marco já autoriza mostrar (018,
+   D-003). Reusa a caixa do marco divulgado porque as duas coisas se leem juntas e são do mesmo
+   registro — mudar de moldura entre elas sugeriria que uma é menos oficial que a outra. */
+.resultado-da-etapa{border:1px solid var(--borda);border-radius:6px;padding:1rem 1.25rem;
+  margin:0 0 1rem;max-width:var(--leitura)}
+.resultado-da-etapa>h3{margin:0}
+.resultado-da-etapa .posicao{margin:.25rem 0 .5rem;font-size:1.125rem}
+.resultado-da-etapa .meta{color:var(--texto-fraco);font-size:.9375rem;margin:0 0 .5rem}
+.resultado-da-etapa p:last-child{margin-bottom:0}
+/* A correção por recurso deferido é dita, e não apenas aplicada: quem vê a nota mudar precisa
+   saber por quê. Distinta do texto fraco ao lado, porque é a explicação de uma mudança — e não
+   mais um detalhe do registro (FR-016). */
+.resultado-da-etapa .corrigido{color:var(--texto);border-left:3px solid var(--borda);
+  padding-left:.75rem}
+/* O parecer da avaliação (036, FR-525a). Fica **ao lado** do motivo, e não no lugar dele, e a
+   moldura é o que diz a diferença: o motivo acima é a regra aplicada ao número, em texto fraco; o
+   parecer é frase escrita por uma pessoa, e aparece em texto pleno. Sem essa distinção visual, as
+   duas linhas cinzas empilhadas parecem dois motivos — e é exatamente a confusão que a FR-525a
+   existe para evitar.
+
+   **A prosa desta folha é varrida junto com a página** por dois testes: um confere que toda classe
+   citada tem regra, e outro proíbe um vocabulário na tela do candidato. Foi o segundo que uma
+   redação anterior deste comentário quebrou, ao conter por acaso uma expressão proibida — a
+   varredura não distingue comentário de conteúdo, e não deveria: o que chega ao navegador chega
+   inteiro.
+
+   A ausência do parecer reusa `.meta` e ganha só o nome: é nota da tela **sobre** o registro, e não
+   o registro. Dar a ela a moldura do parecer faria a frase "não há parecer" parecer um parecer. */
+.resultado-da-etapa .parecer{border-left:3px solid var(--borda);padding-left:.75rem;margin:0 0 .5rem}
+.resultado-da-etapa .rotulo-do-parecer{margin:0;font-size:.8125rem;text-transform:uppercase;
+  letter-spacing:.04em;color:var(--texto-fraco)}
+.resultado-da-etapa .texto-do-parecer{margin:.25rem 0 0;color:var(--texto)}
+.resultado-da-etapa .sem-parecer{font-style:italic}
+/* A nota critério a critério (146, UX-423), sob a nota que a caixa já mostra. Lista, e não
+   tabela, como toda esta tela: cada critério é um item com o nome, a máxima, a pontuação
+   reconhecida e, quando escrita, a justificativa. */
+.resultado-da-etapa .titulo-da-ficha{margin:.75rem 0 .25rem;font-size:1rem}
+.ficha-da-etapa{list-style:none;margin:0 0 .5rem;padding:0}
+.ficha-da-etapa>li{padding:.4rem 0;border-bottom:1px solid var(--borda)}
+.ficha-da-etapa .criterio-da-ficha{margin:0;font-weight:600}
+.ficha-da-etapa .descricao-do-criterio{display:block;font-weight:400;font-size:.8125rem;
+  color:var(--texto-fraco)}
+.ficha-da-etapa .meta{margin:.1rem 0 0}
+
+/* Os anexos do Edital (020). Cada item já é um botão, então o marcador de lista não organiza nada;
+   e o formato vem no rótulo porque estes links baixam, enquanto o do Edital abre no navegador. */
+ul.anexos-publicados{list-style:none;margin:.35rem 0 0;padding:0;display:flex;flex-direction:column;
+  align-items:flex-start;gap:.4rem}
+ul.anexos-publicados .formato{font-weight:400;opacity:.75}
+
+/* O sorteio auditável (021). Quatro regras, e cada uma responde a uma pergunta de quem lê.
+
+   `.resumos` e `.conferencias` são listas de definição: rótulo e valor, empilhados, com o valor em
+   monoespaçada quando é resumo criptográfico — 64 caracteres hexadecimais precisam poder ser
+   comparados caractere a caractere com o que a pessoa tem na tela ao lado.
+
+   `.conferido` e `.divergente` dizem o desfecho **em cor e em texto**: a página já escreve
+   "confere" e "não confere" no próprio rótulo, e a cor só reforça. Quem não enxerga cor lê a mesma
+   informação.
+
+   `.onde` é o local do evento na linha do tempo — quando o Edital o declarou. */
+.resumos{margin:.75rem 0 0;padding:0}
+.resumos dt{font-weight:600;font-size:.875rem;color:var(--texto-fraco);margin-top:.6rem}
+.resumos dd{margin:.15rem 0 0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:.8125rem;overflow-wrap:anywhere}
+.conferencias{margin:.75rem 0 0;padding:0}
+.conferencias dt{font-weight:600;margin-top:.75rem}
+.conferencias dt.conferido{color:var(--verde-texto)}
+.conferencias dt.divergente{color:var(--vermelho)}
+.conferencias dd{margin:.15rem 0 0;color:var(--texto-fraco)}
+.onde{display:block;font-size:.875rem;color:var(--texto-fraco);overflow-wrap:anywhere}
+/* A linha de comando do verificador quebra onde for preciso (PV-03 da auditoria de 15/10). Ela
+   carrega o resumo publicado, 64 caracteres sem espaço, e sem quebra levava a página a 673 px num
+   celular de 375. Quebrar não muda o que se copia, e rolagem própria esconderia o fim do resumo,
+   que é a parte que a pessoa confere. */
+.comando{overflow-wrap:anywhere}
+
+
+/* A proveniência do sorteio no resultado publicado (021, FR-046). Ela vem **antes** da tabela: quem
+   abre a página precisa saber de onde a ordem veio antes de ler a ordem. */
+.proveniencia-do-sorteio{background:var(--branco);border:1px solid var(--borda);border-radius:6px;
+  padding:1rem 1.25rem;margin:1.25rem 0}
+.proveniencia-do-sorteio h2{margin:0 0 .5rem;font-size:1.0625rem}
+
+
+/* A convocação em cinco blocos (118, FR-3735). Cada bloco é uma seção com título próprio; o
+   primeiro, que diz o que fazer agora, leva a borda de destaque do topo do acompanhamento, porque é
+   a resposta da página. Os dados do ato descem para o fim, visíveis e sem moldura de destaque. */
+.bloco-da-convocacao{margin:0 0 1.5rem;max-width:var(--leitura)}
+.bloco-da-convocacao>h2{margin:0 0 .5rem;font-size:1.05rem}
+.o-que-fazer-agora,.resultado-registrado{background:var(--branco);border:1px solid var(--borda);
+  border-left:4px solid var(--verde);border-radius:0 8px 8px 0;padding:1rem 1.25rem}
+.o-que-fazer-agora p:last-child,.resultado-registrado p:last-child{margin-bottom:0}
+.o-que-fazer-agora>h3{margin:1rem 0 .35rem;font-size:.9375rem}
+.tarefas,.resumo-da-convocacao{margin:.25rem 0 .75rem;padding-left:1.1rem;display:grid;gap:.3rem}
+.tarefas .motivo{color:var(--texto-fraco);overflow-wrap:anywhere}
+.subtitulo-do-bloco{margin:1rem 0 .5rem;font-size:.9375rem}
+.requerimento-nas-obrigacoes{margin:.75rem 0 0;overflow-wrap:anywhere}
+/* A linha do Requerimento não enviado, sem link (118, D-019) e a linha secundária do enviado
+   (FR-3731): texto pleno, abaixo da ação principal e nunca no lugar dela. */
+.informativo{font-weight:600;max-width:var(--leitura)}
+.linha-secundaria{margin:0 0 .5rem;overflow-wrap:anywhere}
+/* O cartão do documento da convocação (118, FR-3744). O estado vai no selo, em palavra; a borda e a
+   cor só acompanham, e sobrevivem ao preto e branco pela palavra. O pendente ganha o fundo e a borda
+   do aviso, que é onde a pessoa precisa agir. O cartão recebe o foco quando a âncora o alcança. */
+.cabeca-do-documento>h3{margin:0;font-size:1rem;overflow-wrap:anywhere;flex:1 1 12rem;min-width:0}
+.cartao-do-documento:focus{outline:3px solid var(--verde);outline-offset:2px}
+.cartao-do-documento.destaque{background:var(--amarelo-fundo);border-color:var(--amarelo);
+  border-left:4px solid var(--amarelo)}
+.selos{display:flex;flex-wrap:wrap;gap:.35rem;margin:0 0 .35rem}
+.selo{display:inline-block;padding:.05rem .5rem;border-radius:4px;border:1px solid var(--borda);
+  background:var(--branco);font-size:.8125rem;font-weight:700;color:var(--texto)}
+.selo-correcao{border:2px solid var(--amarelo);color:var(--texto)}
+.selo-comissao{border-color:var(--borda);color:var(--texto)}
+.selo-conferido{border-color:var(--sucesso);color:var(--sucesso)}
+.selo-opcional{border-style:dashed;font-weight:600}
+.sobre-esta-convocacao dl{margin:0;overflow-wrap:anywhere}
+/* A chamada da convocação (121, FR-3858 a FR-3865). Ela abre a página e responde, nesta ordem, o
+   que aconteceu, o que a etapa pede, até quando, o que falta e onde começar. O cartão do prazo leva a
+   data como o maior texto, e nada encolhe em tela estreita (FR-3861, D-006): a primeira tela cabe pela
+   ordem, e não pelo tamanho. Sem moldura na consequência e na ressalva (FR-3864). */
+.chamada-da-convocacao{margin:0 0 1.5rem;max-width:var(--leitura)}
+.chamada-da-convocacao>h1{margin:0 0 .5rem}
+.contexto-da-chamada{margin:0 0 .25rem;color:var(--texto-fraco);overflow-wrap:anywhere}
+/* Por que a pessoa foi chamada: uma frase logo abaixo do título, antes do prazo (214). */
+.motivo-da-chamada{margin:0 0 .75rem}
+.cartao-do-prazo{background:var(--branco);border:1px solid var(--borda);border-left:4px solid var(--verde);
+  border-radius:0 8px 8px 0;padding:.75rem 1rem;margin:0 0 .75rem}
+.cartao-do-prazo p{margin:0 0 .25rem}
+.cartao-do-prazo p:last-child{margin-bottom:0}
+.rotulo-do-prazo{font-weight:600}
+.prazo-corrigido{font-weight:600;color:var(--amarelo)}
+.data-do-prazo{font-size:1.375rem;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+.contagem-do-prazo{color:var(--texto)}
+.acao-da-chamada{margin:0 0 .75rem}
+.ressalva{margin:0 0 .5rem}
+.titulo-do-resumo{margin:1rem 0 .35rem;font-size:1rem}
+/* A confirmação do envio (FR-3870): o primeiro elemento da chamada, e o alvo da âncora `#confirmacao`.
+   Recebe o foco do próprio navegador, sem script, e o contorno mostra onde ele está. */
+.confirmacao-do-envio{background:var(--sucesso-fundo);border-left:4px solid var(--sucesso);
+  padding:.75rem 1rem;margin:0 0 1rem;overflow-wrap:anywhere}
+.confirmacao-do-envio p{margin:0 0 .25rem}
+.confirmacao-do-envio p:last-child{margin-bottom:0}
+.confirmacao-do-envio:focus{outline:3px solid var(--verde);outline-offset:2px}
+/* O que fazer (214, FR-11801): um bloco só, em toda situação. Âmbar quando se espera algo da pessoa,
+   verde quando não, neutro quando se encerrou. A palavra do título diz tudo; a cor acompanha. */
+.o-que-fazer{background:var(--amarelo-fundo);border:1px solid var(--amarelo);border-left:4px solid var(--amarelo);
+  border-radius:0 8px 8px 0;padding:.9rem 1rem;margin:0 0 .75rem;overflow-wrap:anywhere}
+.o-que-fazer h2{margin:0 0 .6rem;font-size:1.35rem;line-height:1.25}
+.o-que-fazer p{margin:0 0 .6rem}
+/* A ação é o maior texto do bloco, e o rótulo vem acima dela, menor (214, UX-3409). */
+.o-que-fazer .rotulo-do-passo{margin:0 0 .1rem;font-size:.875rem;font-weight:600;color:var(--texto-fraco)}
+.o-que-vem-depois{margin:.75rem 0 .2rem;padding-top:.6rem;border-top:1px solid var(--borda);font-size:1rem}
+.o-que-fazer>p:last-child{margin-bottom:0}
+/* O caminho sem botão: não há o que fazer, e a pessoa só consulta. Alvo de 44 px. */
+.o-que-fazer .link-secundario{margin:0}
+.link-secundario a{display:inline-block;padding:.6rem 0;min-height:44px}
+.o-que-fazer.nada-a-fazer{background:var(--sucesso-fundo);border-color:var(--sucesso)}
+.o-que-fazer.encerrado{background:var(--branco);border-color:var(--borda);border-left-color:var(--texto-fraco)}
+/* Quando, onde e o que levar (214, FR-11876): o rótulo em cima do valor, que pode ser longo. */
+.como-atender{margin:0 0 .6rem}
+.como-atender dt{font-size:.875rem;font-weight:600;color:var(--texto-fraco)}
+.como-atender dd{margin:0 0 .5rem;max-width:var(--leitura)}
+.trecho-do-edital{margin:.5rem 0 0;border-top:1px solid var(--borda);padding-top:.25rem}
+.trecho-do-edital summary{cursor:pointer;font-weight:600;color:var(--verde-texto);padding:.6rem 0;
+  min-height:44px;width:fit-content}
+.trecho-do-edital blockquote{margin:0 0 .5rem;padding:.1rem 0 .1rem .9rem;border-left:3px solid var(--borda)}
+/* Os passos, em lista (214, FR-11805). O estado é palavra; a cor só acompanha. A mesma
+   regra serve à página da renúncia: o que é da pessoa e o que é da comissão. */
+.passos-da-convocacao{margin:1.5rem 0;padding:1rem 1.25rem;background:var(--branco);border:1px solid var(--borda);
+  border-radius:var(--raio)}
+.passos-da-convocacao h2{margin:0 0 .6rem;font-size:1.05rem}
+.passos-da-convocacao ol{list-style:none;margin:0;padding:0}
+.passos-da-convocacao li{position:relative;padding:0 0 .9rem 1.9rem;color:var(--texto-fraco)}
+.passos-da-convocacao li:last-child{padding-bottom:0}
+.passos-da-convocacao li::before{content:"";position:absolute;left:.3rem;top:.35rem;width:.8rem;height:.8rem;
+  border-radius:50%;border:2px solid var(--borda);background:var(--branco);z-index:1}
+.passos-da-convocacao li:not(:last-child)::after{content:"";position:absolute;left:.65rem;top:1.1rem;
+  bottom:-.35rem;border-left:2px solid var(--borda)}
+.passos-da-convocacao li.feito::before{background:var(--sucesso);border-color:var(--sucesso)}
+/* Encerrado não é feito: sem verde. */
+.passos-da-convocacao .encerrado{color:var(--texto-fraco)}
+.passos-da-convocacao .encerrado::before{background:var(--texto-fraco);border-color:var(--texto-fraco)}
+.passos-da-convocacao li.agora{color:var(--texto)}
+.passos-da-convocacao li.agora::before{border-color:var(--verde);box-shadow:0 0 0 3px var(--verde-claro)}
+.passos-da-convocacao strong{display:block;color:var(--texto)}
+.passos-da-convocacao .estado{font-size:.875rem;font-weight:700}
+.passos-da-convocacao li.agora .estado{color:var(--verde-texto)}
+.passos-da-convocacao .detalhe-do-passo{display:block;font-size:.9375rem}
+/* O Requerimento a preencher no bloco "O que falta", alvo da ação quando ele é a única tarefa. */
+.requerimento-a-preencher:focus{outline:3px solid var(--verde);outline-offset:2px}
+/* A recusa do envio no cartão do item (FR-3871), com o foco que `recusa.js` lhe dá. */
+.recusa-no-cartao{margin:.25rem 0 .5rem;font-weight:600}
+.recusa-no-cartao:focus{outline:3px solid var(--vermelho);outline-offset:2px}
+.dados-da-convocacao{max-width:var(--leitura)}
+/* A convocação com documento numa moldura só (polish de 12/11/2026). Até aqui cada bloco tinha a
+   medida de leitura e a página parava em ~600 px, com a metade direita vazia a 1280 px. A moldura vai
+   à largura das grades de cartão do portal; o texto corrido continua na medida de leitura, e só as
+   caixas — indicadores, cartões e dados do ato — usam o resto. A ordem do documento é a da FR-3859. */
+.pagina-da-convocacao{display:grid;grid-template-columns:minmax(0,1fr);gap:0 2.5rem;max-width:76rem}
+.pagina-da-convocacao>.bloco-da-convocacao{max-width:none;min-width:0}
+.pagina-da-convocacao>.bloco-da-convocacao>p{max-width:var(--leitura)}
+.volta-da-convocacao{margin:.5rem 0 0}
+/* Em tela larga, os passos sobem para o lado da chamada: dizem em que pé ela está, e lidos ao lado dela
+   não empurram os cartões para a segunda tela. */
+@media (min-width:64rem){
+  .pagina-da-convocacao.com-passos{grid-template-columns:minmax(0,var(--leitura)) minmax(17rem,22rem)}
+  .pagina-da-convocacao.com-passos>*{grid-column:1/-1}
+  .pagina-da-convocacao.com-passos>.chamada-da-convocacao{grid-column:1;grid-row:1}
+  .pagina-da-convocacao.com-passos>.passos-da-convocacao{grid-column:2;grid-row:1;align-self:start;
+    margin-top:2.1rem}
+}
+/* O painel verde no alto da convocação (231). A letra com serifa é a da carta que chegou por e-mail. O
+   desenho é o caminho da marca, e só cabe em tela larga: no celular ele disputaria espaço com o prazo, que
+   precisa começar na primeira tela, com o botão da ação. Por isso ele é compacto ali. */
+.painel-da-convocacao{position:relative;overflow:hidden;background:var(--verde-escuro);color:var(--branco);
+  border-radius:var(--raio);padding:.8rem 1rem .85rem;margin:0 0 .75rem}
+.painel-da-convocacao>:not(svg){position:relative}
+.painel-da-convocacao .contexto-da-chamada{margin:0 0 .25rem;color:var(--branco);font-size:.875rem;line-height:1.4}
+.painel-da-convocacao h1{margin:0 0 .35rem;max-width:26ch;font-family:Georgia,"Times New Roman",serif;
+  font-size:1.45rem;font-weight:400;line-height:1.2;overflow-wrap:anywhere}
+.painel-da-convocacao .motivo-da-chamada{margin:0;max-width:52ch;font-size:.9375rem;line-height:1.45}
+.caminho-do-painel{display:none}
+@media (min-width:64rem){
+  .painel-da-convocacao{padding:2rem 2.25rem 2.1rem;margin-bottom:1.75rem}
+  .painel-da-convocacao h1{margin-bottom:.5rem;font-size:2.5rem}
+  .painel-da-convocacao .contexto-da-chamada{margin-bottom:.5rem;font-size:.9375rem}
+  .painel-da-convocacao .motivo-da-chamada{font-size:1rem;line-height:1.6}
+  .pagina-da-convocacao.com-painel>.painel-da-convocacao{grid-row:1}
+  .pagina-da-convocacao.com-painel>.chamada-da-convocacao{grid-row:2}
+  .pagina-da-convocacao.com-painel>.passos-da-convocacao{grid-row:2;margin-top:0}
+  .caminho-do-painel{display:block;position:absolute;right:-1rem;top:0;height:100%;width:24rem}
+  .caminho-do-painel path{fill:none;stroke:#2F9E41;stroke-width:34;stroke-dasharray:1}
+  .caminho-do-painel circle{fill:#FF373E}
+}
+@media (min-width:64rem) and (prefers-reduced-motion:no-preference){
+  .caminho-do-painel path{animation:percorrer-o-caminho 1.4s ease-out both}
+  .caminho-do-painel circle{animation:chegar-ao-ponto .35s 1.3s ease-out both}
+}
+@keyframes percorrer-o-caminho{from{stroke-dashoffset:1} }
+@keyframes chegar-ao-ponto{from{opacity:0} }
+/* Sem ação, o cartão do prazo perde o verde e fica neutro: continua ali, com a data no maior texto
+   (FR-3861), mas não chama para ato nenhum. */
+.chamada-da-convocacao:not(:has(.acao-da-chamada)) .cartao-do-prazo{border-left-color:var(--borda)}
+/* Os cartões em duas colunas a partir de 640 px — quando há mais de um; o cartão sozinho fica na
+   medida de leitura, e não espremido em meia tela —, da mesma altura por linha, e com as ações no pé:
+   a estrutura se repete de cartão para cartão, e o olho acha o botão no mesmo lugar. */
+@media (min-width:40rem){
+  .pagina-da-convocacao .requisitos-lista:has(>li+li){grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.pagina-da-convocacao .requisitos-lista>li:only-child{max-width:var(--leitura)}
+/* **O bloco em que se envia é um formulário, numa coluna só** (polish de 12/11/2026). Em duas
+   colunas, os cartões de alturas diferentes se igualavam com espaço vazio, e a ordem de
+   preenchimento ziguezagueava. Aqui a lista e o rodapé do envio têm a mesma largura, de até 56rem —
+   leitura confortável numa tela larga, sem esticar a linha —, e cada cartão tem a altura do que
+   diz. As duas colunas ficam para *O que você já apresentou* quando o envio não mora nele: ali se
+   consulta, e não se preenche — na mesma largura de cima, para as bordas dos blocos se alinharem. */
+.pagina-da-convocacao>.bloco-da-convocacao.bloco-com-envio,
+.pagina-da-convocacao>#o-que-voce-ja-apresentou{max-width:56rem}
+/* Cada cartão na altura do que diz: igualar a linha deixava um cartão curto com meia tela vazia ao
+   lado de uma substituição aberta. */
+.pagina-da-convocacao .requisitos-lista{align-items:start}
+.pagina-da-convocacao .bloco-com-envio .requisitos-lista{grid-template-columns:minmax(0,1fr)}
+.pagina-da-convocacao .bloco-com-envio .requisitos-lista>li:only-child{max-width:none}
+.pagina-da-convocacao .cartao-do-documento{display:flex;flex-direction:column;min-width:0}
+.cabeca-do-documento{display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem .75rem;
+  margin:0 0 .35rem}
+.cabeca-do-documento .selos{margin:0}
+.acoes-do-documento{display:flex;flex-direction:column;align-items:flex-start;gap:.25rem;
+  margin-top:auto;padding-top:.75rem}
+/* Ver o arquivo é ação de consulta: contorno, e não a faixa verde do tamanho do cartão. Substituir
+   vem embaixo, mais quieto ainda — link sublinhado, com alvo de toque de 44 px —, e aberto ocupa a
+   largura do cartão. */
+.ver-o-arquivo{display:inline-block;padding:.4rem .7rem;border:1px solid var(--verde-texto);
+  border-radius:4px;background:var(--branco);color:var(--verde-texto);font-weight:600;
+  font-size:.875rem;text-decoration:none}
+.ver-o-arquivo:hover{background:var(--verde-claro)}
+.acoes-do-documento details.envio-de-novo{margin:0;min-width:0;align-self:stretch}
+.acoes-do-documento details.envio-de-novo summary{width:fit-content;min-height:44px;
+  display:list-item;padding:.6rem 0;font-weight:600;font-size:.875rem;
+  text-decoration:underline;text-underline-offset:3px}
+.efeito-do-reenvio{margin:.25rem 0 0;font-size:.9375rem;max-width:var(--leitura)}
+/* Os dados do ato em grade de pares (FR-3740: visíveis; só o fundamento recolhido, 156). As frases tomam a linha. */
+dl.dados-do-ato-da-convocacao{grid-template-columns:repeat(auto-fill,minmax(min(100%,13rem),1fr));gap:.75rem 1.5rem;
+  margin:0}
+.dados-do-ato-da-convocacao>div{min-width:0}
+dl.dados-do-ato-da-convocacao dd{margin:0}
+.dados-do-ato-da-convocacao .dado-longo{grid-column:1/-1;max-width:var(--leitura)}
+/* As convocações publicadas no GPS (149, FR-5721 a FR-5724). A seção é uma lista curta, uma linha por
+   publicação: o número é o link, a natureza e a data vêm logo abaixo, e o documento fica à mão. A
+   relação mora na página de cada publicação, que lista as pessoas sem tabela — em 375 px cada uma é
+   uma linha legível, e em tela larga o texto corrido não passa da medida de leitura. */
+.convocacoes-da-selecao{margin:0 0 1.5rem}
+.orientacao-da-secao{margin:.25rem 0 .75rem;max-width:var(--leitura)}
+/* Em grade que se adapta, e não numa coluna de medida de leitura: no celular uma publicação por
+   linha; numa tela larga duas ou três lado a lado, sem a metade direita vazia. A mais recente
+   continua a primeira na ordem de leitura. */
+.publicacoes-de-convocados{list-style:none;margin:0;padding:0;display:grid;gap:.6rem;
+  grid-template-columns:repeat(auto-fill,minmax(min(100%,22rem),1fr))}
+.publicacao-de-convocados{display:flex;flex-wrap:wrap;gap:.1rem .9rem;align-items:baseline;
+  align-content:flex-start;padding:.6rem .8rem;background:var(--branco);
+  border:1px solid var(--borda);border-radius:6px}
+.titulo-da-publicacao{font-weight:600}
+.publicacao-de-convocados .meta{flex-basis:100%;margin:0;color:var(--texto-fraco);font-size:.875rem}
+.vagas-da-publicacao{flex:1 1 12rem;font-size:.9375rem;overflow-wrap:anywhere}
+.documento-da-publicacao{font-size:.9375rem;white-space:nowrap}
+.acoes-da-publicacao{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:baseline;margin:.5rem 0 1rem}
+.acoes-da-publicacao .documento{margin-top:0}
+.orientacao-dos-convocados{max-width:var(--leitura);margin:0 0 1.5rem;padding:.75rem 1rem;
+  border-left:4px solid var(--verde);background:var(--branco);border-radius:0 6px 6px 0}
+.orientacao-dos-convocados h2{margin:0 0 .35rem;font-size:1rem}
+.orientacao-dos-convocados ul{margin:0 0 .5rem;padding-left:1.1rem}
+.grupo-de-convocados{margin:0 0 1.5rem}
+.lista-do-grupo{font-weight:400;color:var(--texto-fraco)}
+.nota-do-grupo{margin:.25rem 0;max-width:var(--leitura);font-size:.9375rem}
+.prazo-do-grupo{margin:.25rem 0 .6rem;max-width:var(--leitura)}
+.convocados{list-style:none;margin:0;padding:0;border-top:1px solid var(--borda);
+  max-width:var(--leitura)}
+.convocados li{display:flex;flex-wrap:wrap;gap:.1rem .9rem;align-items:baseline;padding:.45rem 0;
+  border-bottom:1px solid var(--borda)}
+.nome-do-convocado{font-weight:600;overflow-wrap:anywhere}
+.protocolo-do-convocado{color:var(--texto-fraco);font-size:.875rem;white-space:nowrap}
+.detalhe-do-convocado{flex-basis:100%;font-size:.875rem;color:var(--texto-fraco)}
+.corrigida-depois{color:var(--texto)}
+.outras-publicacoes ul{margin:.25rem 0 0;padding-left:1.1rem}
+.integridade-da-publicacao code{overflow-wrap:anywhere;font-size:.8125rem}
+.corpo-da-publicacao{display:grid;gap:0 2.5rem}
+@media (min-width:64rem){
+  .corpo-da-publicacao{grid-template-columns:minmax(0,var(--leitura)) minmax(16rem,22rem);
+    align-items:start}
+  .corpo-da-publicacao .orientacao-dos-convocados{grid-column:2;grid-row:1;position:sticky;top:1rem}
+  .corpo-da-publicacao .relacao-de-convocados{grid-column:1;grid-row:1;min-width:0}
+}
+
+/* --- A porta de entrada do candidato: e-mail, código e participação anterior ------------------ */
+/* Um cartão centrado, com a largura de um formulário de um campo só. O formulário encostado no canto
+   esquerdo de uma tela de 1280 deixava três quartos dela vazios e não dizia de quem era a porta. O
+   espaço em volta fica vazio de propósito: nada decorativo disputa com o único campo da página. */
+.porta-de-acesso{display:flex;flex-direction:column;align-items:center;
+  padding:clamp(.25rem,5vh,3.5rem) 0 2.5rem;}
+.cartao-de-acesso{width:100%;max-width:30rem;background:var(--branco);border:1px solid var(--borda);
+  border-top:4px solid var(--verde);border-radius:8px;padding:1.5rem 1.25rem 1.25rem;
+  box-shadow:0 1px 2px rgba(0,0,0,.04),0 12px 32px -16px rgba(11,90,42,.22);}
+.cartao-de-acesso .sobretitulo{margin:0 0 .3rem;font-size:.8125rem;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--verde-texto);}
+.cartao-de-acesso h1{margin:0 0 .5rem;font-size:1.5rem;line-height:1.25;}
+.cartao-de-acesso .sub{margin:0 0 1.25rem;}
+.cartao-de-acesso .vaga-do-destino{margin:0 0 1.25rem;background:var(--verde-claro);
+  border-radius:0 6px 6px 0;font-size:.9375rem;line-height:1.5;}
+.cartao-de-acesso h1+.vaga-do-destino{margin-top:1rem;}
+/* O campo ocupa o cartão, e a borda do campo contrasta com o branco: o cinza de borda da página,
+   1,5:1, deixava a caixa do e-mail quase invisível — o contorno de um controle pede 3:1. */
+.cartao-de-acesso .campo{max-width:none;margin:0 0 1.25rem;}
+.cartao-de-acesso .campo input{height:3rem;padding:0 .85rem;font-size:1.0625rem;
+  border-color:#8a8a8a;border-radius:6px;}
+.cartao-de-acesso .campo input[aria-invalid=true]{border-color:var(--vermelho);}
+.cartao-de-acesso .principal{display:block;width:100%;max-width:none;min-height:3rem;
+  border-radius:6px;}
+/* O código em destaque: grande, espaçado e centrado, para conferir dígito a dígito com o e-mail. */
+.cartao-de-acesso .campo-do-codigo input{height:3.5rem;font-size:1.625rem;font-weight:600;
+  letter-spacing:.4em;text-align:center;font-variant-numeric:tabular-nums;}
+.cartao-de-acesso .destinatario{margin:0 0 1.25rem;padding:.6rem .8rem;border-radius:6px;
+  background:var(--fundo);font-size:.9375rem;overflow-wrap:anywhere;}
+.cartao-de-acesso .destinatario strong{display:block;}
+/* O que aconteceu com o último pedido: às vezes boa notícia, às vezes recusa — tom neutro. */
+.cartao-de-acesso .aviso-do-envio{padding:.6rem .8rem;border-left:4px solid var(--texto-fraco);
+  border-radius:0 6px 6px 0;background:var(--fundo);color:var(--texto);}
+/* A dica do campo no cartão sobe de .8125 para .875: é a única linha de explicação da tela. */
+.cartao-de-acesso .campo .dica{font-size:.875rem;line-height:1.5;}
+.cartao-de-acesso form.convite{margin:0;}
+.cartao-de-acesso .secundario{border-radius:6px;}
+/* O reenvio separado por um filete: é o caminho de quem não recebeu, e não uma segunda ação
+   principal. O botão e a contagem empilham, para a frase da espera não se partir ao lado dele. */
+.reenvio-do-codigo{margin:1.5rem 0 0;padding:1.25rem 0 0;border-top:1px solid var(--borda);}
+.reenvio-do-codigo .sub{margin:0 0 .75rem;font-size:.9375rem;}
+.reenvio-do-codigo form.convite{display:grid;gap:.5rem;justify-items:start;}
+.reenvio-do-codigo #espera-do-reenvio{margin:0;font-size:.875rem;}
+@media (min-width:36rem){
+  .cartao-de-acesso{padding:2rem 2.25rem 1.75rem;}
+  .cartao-de-acesso h1{font-size:1.75rem;}
+}
+
+/* --- A verificação da autodeclaração por vídeo (166; o polimento da 174) --------------------- */
+/* A jornada centrada (174, FR-7850): uma coluna de 44rem no meio da página, e não a medida de
+   leitura encostada à esquerda, que deixava metade da tela vazia e parecia tela de desenvolvimento.
+   Celular primeiro: abaixo de 40rem, coluna única e ações de largura cheia; o palco ocupa a tela.
+   Nenhuma cor sozinha diz estado: "Gravando" é palavra, o passo é "Passo N de 4", o momento atual é
+   negrito e sublinhado (UX-873). */
+.jornada{max-width:var(--coluna);margin-inline:auto}
+/* O `hidden` vence qualquer regra de classe aqui dentro (174, FR-7854, A-2): `.recusa` declara
+   `display:block`, e a recusa da idade nascia vermelha antes de qualquer tentativa. */
+.jornada [hidden]{display:none !important}
+.icone{flex:none;vertical-align:-.25em}
+.jornada-momentos{display:flex;flex-wrap:wrap;gap:.25rem 1.25rem;list-style:none;margin:0 0 1.5rem;
+  padding:0;font-size:.875rem;color:var(--texto-fraco)}
+.jornada-momentos li{padding-bottom:.3rem;border-bottom:3px solid var(--borda)}
+.jornada-momentos [aria-current]{color:var(--texto);font-weight:700;border-bottom-color:var(--verde)}
+.verificacao-estado,.gravacao-do-video,.comprovante-do-video{margin:0 0 2rem}
+.verificacao-tela{margin:0 0 1.5rem;}
+.verificacao-tela>p,.verificacao-estado>p{margin:.6rem 0}
+.acoes-da-tela{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1.25rem;margin:1.25rem 0 0}
+.jornada .principal{display:inline-flex;align-items:center;justify-content:center;
+  min-height:var(--controle-g);max-width:none}
+.prazo-do-passo strong{color:var(--texto)}
+/* A escolha (174, FR-7860): dois cartões do mesmo tamanho e do mesmo desenho, porque as duas formas
+   valem igual (FR-7108 da 166); cada um diz o que a forma é, e o botão é o mesmo nos dois. */
+.formas{display:grid;gap:1rem;margin:1.25rem 0 0}
+.forma{display:flex;flex-direction:column;padding:1.25rem;border:1px solid var(--borda);
+  border-radius:10px;background:var(--branco)}
+.forma h3{margin:0 0 .5rem;font-size:1.0625rem}
+.forma-itens{flex:1;margin:0 0 1.25rem;padding-left:1.1rem}
+.forma-itens li{margin:.3rem 0}
+.forma-acao{width:100%;min-height:var(--controle-g);padding:.6rem 1rem;border:2px solid var(--verde);
+  border-radius:6px;background:var(--branco);color:var(--verde-texto);font:inherit;font-weight:600;
+  cursor:pointer}
+.forma-acao:hover{background:var(--verde-claro)}
+/* O preparo em três itens com ícone, e "Quem vê o seu vídeo" num bloco próprio (FR-7863, FR-7864). */
+.preparo{list-style:none;margin:.5rem 0 1rem;padding:0;display:grid;gap:.6rem}
+.preparo li,.teto-do-video{display:flex;gap:.75rem;align-items:flex-start}
+.preparo .icone,.teto-do-video .icone{width:1.5rem;height:1.5rem;color:var(--verde-texto)}
+.quem-ve{margin:1.25rem 0;padding:1rem 1.25rem;background:var(--fundo);border:1px solid var(--borda);
+  border-radius:10px}
+.quem-ve h3{margin:0 0 .5rem;font-size:1rem}
+.quem-ve ul{margin:0;padding-left:1.1rem}
+.quem-ve li{margin:.35rem 0}
+.maioridade{margin:1.25rem 0 0;padding:0;border:0;min-width:0}
+.maioridade legend{margin:0 0 .5rem;padding:0;font-weight:700}
+.maioridade:focus{outline:3px solid var(--vermelho);outline-offset:4px}
+.maioridade .recusa{margin:.5rem 0 0}
+.opcao-grande{display:flex;align-items:center;gap:.75rem;min-height:var(--controle-g);margin:.5rem 0;
+  padding:.6rem 1rem;border:1px solid var(--borda);border-radius:6px;background:var(--branco);
+  cursor:pointer}
+.opcao-grande:has(:checked){border:2px solid var(--verde);background:var(--verde-claro);font-weight:600}
+.opcao-grande input{width:1.15rem;height:1.15rem;margin:0;accent-color:var(--verde)}
+.fonte-de-teste{font-size:.875rem;color:var(--texto-fraco);}
+.nao-consigo{margin-top:1rem;}
+.link-do-meio{padding:0;border:0;background:transparent;color:var(--verde-texto);text-decoration:underline;
+  font:inherit;cursor:pointer;}
+/* O palco (174, FR-7866 a FR-7879): a prévia e as camadas na mesma célula de grade. A instrução fica
+   no alto, perto da câmera frontal, numa faixa escura de 0,78 que dá mais de 4,5:1 ao texto branco
+   mesmo sobre um quadro branco puro (SC-2656), e rola dentro de si quando passa de um terço — é o
+   passo 4. "Próximo" fica embaixo, ao alcance do polegar; "Parar e recomeçar", no canto oposto. As
+   unidades `cq*` medem o próprio palco, para o guia caber em retrato e em paisagem. */
+.palco{position:relative;display:grid;container-type:size;width:100%;aspect-ratio:16/9;max-height:70vh;
+  background:var(--texto);border-radius:10px;overflow:hidden;color:var(--branco)}
+.palco>*{grid-area:1/1;min-width:0;min-height:0}
+/* As camadas acima da prévia por `z-index`, e não pela ordem: o espelho (`transform`) põe o vídeo
+   na camada dos posicionados, e ele interceptava o toque em "Próximo" (achado da jornada no
+   navegador, 15/11). */
+.palco>:not(.previa){position:relative;z-index:1}
+.previa{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.previa.sem-espelho{transform:none}
+.oval{place-self:center;width:40%;width:min(70cqw,54cqh);aspect-ratio:3/4;
+  border:3px solid rgba(255,255,255,.75);border-radius:50%;pointer-events:none}
+.canto-do-palco{align-self:start;justify-self:start;margin:.6rem}
+.guia-do-oval{align-self:start;justify-self:center;margin:3.25rem .75rem 0;padding:.35rem .8rem;
+  border-radius:var(--raio-pilula);background:rgba(0,0,0,.65);font-size:.875rem;text-align:center}
+.faixa-de-cima{align-self:start;display:grid;gap:.5rem;padding:.6rem}
+.linha-do-selo{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:0}
+.linha-do-selo .botao-no-palco{margin-left:auto}
+.selo-gravando{padding:.2rem .55rem;border-radius:4px;background:var(--vermelho);color:var(--branco);
+  font-weight:700;font-size:.875rem}
+.selo-gravando::before{content:"";display:inline-block;width:.55rem;height:.55rem;margin-right:.35rem;
+  border-radius:50%;background:currentColor}
+.tempo-da-gravacao{padding:.2rem .5rem;border-radius:4px;background:rgba(0,0,0,.65);font-size:.875rem;
+  font-variant-numeric:tabular-nums}
+.botao-no-palco{min-height:32px;padding:.25rem .6rem;border:1px solid rgba(255,255,255,.75);
+  border-radius:6px;background:rgba(0,0,0,.65);color:var(--branco);font:inherit;font-size:.8125rem;
+  cursor:pointer}
+.instrucao-do-passo{max-height:33%;max-height:33cqh;overflow:auto;padding:.75rem 1rem;border-radius:8px;
+  background:rgba(0,0,0,.78)}
+.rotulo-do-passo{margin:0 0 .25rem;font-size:.875rem;font-weight:700}
+.texto-do-passo{margin:0;font-size:1.1875rem;font-weight:600;line-height:1.35}
+.faixa-de-baixo{align-self:end;display:grid;justify-items:center;gap:.35rem;padding:.75rem;
+  background:linear-gradient(transparent,rgba(0,0,0,.6))}
+.proximo{width:100%;max-width:22rem;min-height:56px;border:0;border-radius:var(--raio-pilula);
+  background:var(--verde);color:var(--branco);font:inherit;font-size:1.125rem;font-weight:700;cursor:pointer;
+  box-shadow:0 0 0 2px rgba(255,255,255,.85)}
+.proximo:focus-visible,.botao-no-palco:focus-visible,.link-no-palco:focus-visible{outline:3px solid var(--branco);
+  outline-offset:3px}
+.link-no-palco{min-height:32px;padding:.25rem .5rem;border:0;background:transparent;color:var(--branco);
+  text-decoration:underline;font:inherit;font-size:.875rem;cursor:pointer}
+.palco-da-gravacao[data-estado="preparo"] [data-so-gravando],
+.palco-da-gravacao[data-estado="gravando"] [data-so-preparo]{display:none}
+.preparo-do-palco{padding:1rem 0 0}
+.preparo-do-palco h3{margin:0 0 .4rem;font-size:1rem}
+.preparo-do-palco>.aviso{margin:0 0 .75rem}
+.passos-do-roteiro{margin:.25rem 0 .75rem;padding-left:1.3rem}
+.sugestao-do-retrato{display:none}
+.nivel-do-som{display:flex;align-items:flex-start;gap:.75rem;margin:.75rem 0 .25rem}
+/* A barra do microfone (176, emenda; FR-8080 a FR-8083, D-011, UX-927). O volume é um retângulo
+   inteiro escalado na horizontal a partir da esquerda: o `transform` vem do script, pelo CSSOM, e
+   não redesenha a página. A marca de "volume bom" é um traço com a palavra embaixo, e a sua posição
+   vem só do script, da mesma régua de "Estamos ouvindo você" — um valor aqui divergiria dela. Nenhum estado só pela cor: o
+   comprimento e a marca dizem tudo. */
+.rotulo-do-som{flex:none;line-height:14px;font-weight:600}
+.medidor-do-som{position:relative;display:block;flex:1;padding-bottom:1.1rem}
+.barra-do-som{display:block;position:relative;height:14px;overflow:hidden;border:1px solid var(--texto-fraco);
+  border-radius:7px;background:var(--fundo-p)}
+.volume-do-som{display:block;width:100%;height:100%;background:var(--verde);transform:scaleX(0);
+  transform-origin:left center}
+.marca-do-volume{position:absolute;top:-3px;width:0;height:20px;border-left:2px solid var(--texto)}
+.marca-do-volume span{position:absolute;top:21px;left:0;transform:translateX(-50%);white-space:nowrap;
+  font-size:.75rem;color:var(--texto-fraco)}
+/* O pequeno, no selo, durante a gravação (FR-8083, a FR-7873 da 174): o ícone e a barra curta,
+   sobre a faixa escura do selo. */
+.microfone-do-selo{display:inline-flex;align-items:center;gap:.3rem;padding:.2rem .45rem;border-radius:4px;
+  background:rgba(0,0,0,.65)}
+.microfone-do-selo .icone{width:1rem;height:1rem}
+.microfone-do-selo .barra-do-som{width:2.75rem;height:8px;border-color:rgba(255,255,255,.75);
+  background:transparent}
+.microfone-do-selo .volume-do-som{background:var(--branco)}
+.ultimo-passo{margin:.25rem 0 1rem}
+.estado-do-som{margin:0 0 .5rem;font-weight:600}
+/* A detecção do giro do rosto (176). O oval com o rosto dentro fica com o traço mais grosso e
+   opaco, e a frase muda: nenhum estado só pela cor (UX-922). Fora dele, o oval é o da 174 — também
+   quando o motor não carregou, para a ausência da detecção não se ver (UX-923). A confirmação fica
+   na faixa escura da instrução, em texto grande, sem piscar (UX-921); "visto" leva o sinal de
+   feito, e "para o outro lado" não leva nada, para não soar como erro (FR-8015). */
+.oval[data-rosto="dentro"]{border:5px solid var(--branco)}
+.confirmacao-do-giro{margin:.5rem 0 0;font-size:1.375rem;font-weight:700;line-height:1.25}
+.confirmacao-do-giro[data-tipo="visto"]::before{content:"✓";margin-right:.4rem}
+.ouvindo-voce{padding:.2rem .5rem;border-radius:4px;background:rgba(0,0,0,.65);font-size:.875rem;
+  font-weight:700}
+.aviso-da-deteccao{margin:0 0 .75rem;padding:.6rem .75rem;border-left:4px solid var(--verde);
+  border-radius:6px;background:var(--fundo-p)}
+.aviso-da-deteccao p{margin:0 0 .4rem}
+/* O sinal do gesto (176, FR-8050 a FR-8053, D-008): grande, no meio da altura, do lado do giro. A
+   prévia é espelhada, então a esquerda da tela é a da pessoa. O do documento fica na lateral, e não
+   no meio: é no meio que a pessoa segura o documento, e precisa ver se ele dá para ler. Só aparece
+   o do passo atual, e some
+   quando o perfil foi visto. Nos passos de gesto a frase do roteiro vem em tamanho de leitura (o
+   sinal é o destaque); no de frente, continua grande. O oval é do preparo, e sai na gravação. */
+.gesto-do-passo{align-self:center;justify-self:stretch;display:flex;padding:0 .75rem;pointer-events:none}
+.gesto{display:none;flex-direction:column;align-items:center;gap:.25rem;padding:.6rem .8rem;
+  border-radius:12px;background:rgba(0,0,0,.65);font-size:1.0625rem;font-weight:700}
+.gesto .icone{width:4.5rem;height:4.5rem;stroke-width:2.25}
+.gesto-direita{margin-left:auto}
+.gesto-documento{margin-right:auto}
+.palco-da-gravacao[data-gesto="esquerda"] .gesto-esquerda,
+.palco-da-gravacao[data-gesto="direita"] .gesto-direita,
+.palco-da-gravacao[data-gesto="documento"] .gesto-documento{display:flex}
+.palco-da-gravacao[data-confirmado] .gesto{display:none}
+.palco-da-gravacao[data-gesto="esquerda"] .texto-do-passo,
+.palco-da-gravacao[data-gesto="direita"] .texto-do-passo,
+.palco-da-gravacao[data-gesto="documento"] .texto-do-passo{font-size:1rem;font-weight:400}
+.palco-da-gravacao[data-estado="gravando"] .oval{display:none}
+/* A frase do passo de frente embaixo (176, emenda; FR-8070 a FR-8072, D-010, UX-926). No alto fica só
+   o "Passo 4 de 4 · De frente": a testa e os olhos ficam livres. Embaixo, junto do botão, a frase do
+   roteiro inteira, sem altura fixa e sem rolagem, na faixa escura de 0,78 da instrução, com o que se
+   diz — o que está entre aspas no roteiro — maior e em negrito. */
+.fala-do-passo{display:none;max-width:36rem;margin:0;padding:.6rem .85rem;border-radius:8px;
+  background:rgba(0,0,0,.78);font-size:1rem;line-height:1.4;text-align:left}
+.fala-do-passo strong{font-size:1.1875rem;font-weight:700}
+.palco-da-gravacao[data-estado="gravando"][data-passo-da-fala] .fala-do-passo{display:block}
+.palco-da-gravacao[data-passo-da-fala] .texto-do-passo{display:none}
+.palco-da-gravacao[data-passo-da-fala] .rotulo-do-passo{margin:0}
+.palco-da-gravacao[data-passo-da-fala] .instrucao-do-passo{padding:.5rem .85rem}
+/* No palco deitado — o computador e o celular de lado —, a frase acima do botão chegava ao queixo:
+   ali ela fica ao lado de "Terminar a gravação", e a faixa de baixo fica baixa. */
+@container (min-aspect-ratio:4/3){
+  .palco-da-gravacao[data-passo-da-fala] .faixa-de-baixo{grid-template-columns:minmax(0,1fr) minmax(11rem,14rem);
+    align-items:end;column-gap:.75rem;}
+  .palco-da-gravacao[data-passo-da-fala] .fala-do-passo{grid-column:1;grid-row:1 / span 2;max-width:none;
+    font-size:.9375rem;line-height:1.35;}
+  .palco-da-gravacao[data-passo-da-fala] .fala-do-passo strong{font-size:1.0625rem;}
+  .palco-da-gravacao[data-passo-da-fala] .faixa-de-baixo .proximo,
+  .palco-da-gravacao[data-passo-da-fala] .faixa-de-baixo .link-no-palco{grid-column:2;}
+}
+.aviso-da-deteccao p:last-child{margin:0}
+.revisao,.video-do-titular{display:block;width:100%;max-height:70vh;background:var(--texto);border-radius:10px;}
+.autoconferencia{margin:.5rem 0 1rem;padding-left:1.25rem;}
+.autoconferencia li{margin:.35rem 0;}
+.progresso-do-video{width:100%;height:14px;margin:.5rem 0 0}
+@media (min-width:40rem){
+  .formas{grid-template-columns:1fr 1fr}
+  .dados-do-video{grid-template-columns:max-content minmax(0,1fr);row-gap:.35rem}
+  .dados-do-video dt{margin-top:0}
+}
+/* No celular, o palco ocupa a tela pela composição, e não pelo modo de tela cheia do navegador, que
+   no iPhone entrega o vídeo ao reprodutor do sistema e esconde a instrução e os botões (D-005). No
+   preparo, o painel de baixo rola e as ações ficam sempre à vista; gravando, só o vídeo e as faixas. */
+@media (max-width:39.99rem){
+  .jornada .acoes-da-tela .principal{width:100%;}
+  .palco-da-gravacao{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;margin:0;
+    height:100vh;height:100dvh;background:var(--texto)}
+  .palco{flex:1;aspect-ratio:auto;max-height:none;border-radius:0}
+  .faixa-de-cima{padding-top:calc(.6rem + env(safe-area-inset-top))}
+  .faixa-de-baixo{padding-bottom:calc(.75rem + env(safe-area-inset-bottom))}
+  .preparo-do-palco{flex:none;max-height:42%;overflow:auto;
+    padding:1rem 1rem calc(1rem + env(safe-area-inset-bottom));background:var(--branco);
+    color:var(--texto);border-radius:14px 14px 0 0}
+}
+/* O celular deitado continua usável, e sugere o retrato sem impedir (FR-7878). */
+@media (max-width:59.99rem) and (orientation:landscape) and (max-height:30rem){
+  .palco-da-gravacao{position:fixed;inset:0;z-index:30;display:flex;flex-direction:row;margin:0;
+    height:100vh;height:100dvh;background:var(--texto)}
+  .palco{flex:1;aspect-ratio:auto;max-height:none;border-radius:0}
+  .preparo-do-palco{flex:none;width:45%;max-height:none;overflow:auto;padding:.75rem 1rem;
+    background:var(--branco);color:var(--texto)}
+  .sugestao-do-retrato{display:block}
+}
+@media (prefers-reduced-motion:reduce){
+  .palco-da-gravacao *{transition:none !important;animation:none !important}
+}
+/* O comprovante abre pela confirmação (174, FR-7882): o que a pessoa procura é saber que deu certo.
+   Os dados para conferência vão para o fim, visíveis e em texto menor (D-009), e saem na impressão.
+   A classe é só do vídeo: até 23/12/2026 ela era `.confirmacao-do-envio`, a da confirmação dos
+   documentos da convocação (121), e a grade daqui espremia a lista de lá a uma letra por linha. */
+.confirmacao-do-video{display:grid;grid-template-columns:auto 1fr;gap:.2rem 1rem;align-items:center;
+  margin:0 0 1.5rem;padding:1.25rem;border:1px solid var(--verde);border-left:4px solid var(--verde);
+  border-radius:10px;background:var(--verde-claro)}
+.confirmacao-do-video .icone{grid-row:span 2;width:2.5rem;height:2.5rem;color:var(--verde-texto)}
+.confirmacao-do-video h2{margin:0;font-size:1.375rem}
+.confirmacao-do-video p{margin:0}
+.confirmacao-do-video .aviso{grid-column:1/-1;margin-top:.75rem}
+.dados-do-video{display:grid;grid-template-columns:minmax(0,1fr);gap:.1rem 1rem;margin:.5rem 0 0;
+  font-size:.875rem;color:var(--texto-fraco)}
+.dados-do-video dt{font-weight:600;margin-top:.5rem}
+.dados-do-video dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.resumo-do-video{word-break:break-all;}
+.comprovante-do-video a.secundario{display:inline-flex;align-items:center;min-height:var(--controle-g);
+  text-decoration:none}
+@media print{
+  .jornada{max-width:none}
+  .jornada .voltar,.video-do-titular,.assistir-ao-video,.jornada .acoes-da-tela{display:none}
+}
+/* A agenda da Etapa (167, FR-7227, FR-7228). Peças próprias, sem reusar `.protocolo`, que tem regra
+   de outra tela (o achado do protótipo). Sem `[hidden]` a forçar: a busca é no servidor (T-016), e a
+   lista que volta já é a filtrada. */
+.agendas-da-selecao{margin:0 0 1.5rem}
+.agendas-publicadas{list-style:none;margin:0;padding:0;display:grid;gap:.6rem;
+  grid-template-columns:repeat(auto-fill,minmax(min(100%,22rem),1fr))}
+.agenda-publicada{display:flex;flex-wrap:wrap;gap:.1rem .9rem;align-items:baseline;padding:.6rem .8rem;
+  background:var(--branco);border:1px solid var(--borda);border-radius:6px}
+.titulo-da-agenda{font-weight:600}
+.agenda-publicada .meta{flex-basis:100%;margin:0;color:var(--texto-fraco);font-size:.875rem}
+.busca-na-agenda input{max-width:24rem}
+.acoes-da-busca{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:baseline;margin:0 0 .75rem}
+.dia-publico{background:var(--branco);border:1px solid var(--borda);border-radius:8px;
+  padding:.75rem 1rem;margin-bottom:1rem;max-width:var(--leitura)}
+.dia-publico h2{margin:0 0 .5rem;font-size:1.05rem}
+.horarios-publicos{list-style:none;margin:0;padding:0}
+.horarios-publicos li{display:grid;grid-template-columns:4rem minmax(0,1fr) auto;gap:.25rem .75rem;
+  align-items:baseline;padding:.45rem 0;border-top:1px solid var(--borda)}
+.horarios-publicos li:first-child{border-top:0}
+.horarios-publicos .hora{font-weight:700;font-variant-numeric:tabular-nums}
+.horarios-publicos .quem{overflow-wrap:anywhere}
+.inscricao-publica{display:block;font-size:.8125rem;color:var(--texto-fraco);font-variant-numeric:tabular-nums}
+.inscricao-so{font-variant-numeric:tabular-nums}
+.banca-publica{font-size:.8125rem;color:var(--texto-fraco)}
+.remarcado{grid-column:2 / -1;justify-self:start;font-size:.75rem;font-weight:600;padding:.05rem .45rem;
+  border-radius:999px;background:var(--amarelo-fundo);color:var(--amarelo)}
+.quando-grande{font-size:1.35rem;margin:.25rem 0 .75rem}
+.campos-do-horario{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:.25rem 1rem;margin:0 0 .75rem}
+.campos-do-horario dt{font-weight:600}
+.campos-do-horario dd{margin:0;overflow-wrap:anywhere}
+.horario-da-etapa h3{font-size:1rem;margin:1rem 0 .25rem}
+.orientacoes-do-horario{max-width:var(--leitura)}
+.remarcacao{margin-bottom:1rem}
+/* Os documentos dos atos da agenda (167, `D-012`): um por linha, o da publicação primeiro. */
+.documentos-da-agenda{margin:0 0 1.5rem;max-width:var(--leitura)}
+.lista-de-documentos-da-agenda{list-style:none;margin:0;padding:0}
+.lista-de-documentos-da-agenda li{display:flex;flex-wrap:wrap;gap:.25rem .75rem;align-items:baseline;margin:0 0 .5rem}
+.lista-de-documentos-da-agenda .documento{margin-top:0}
+/* --- A composição das telas da inscrição (177) ---------------------------------------------------
+   "Minhas inscrições", "Minha inscrição" e "Acompanhar" na coluna da jornada do candidato (`.jornada`,
+   da 174), sob a marca `.jornada-da-inscricao`, para que nada daqui alcance a verificação nem outra
+   tela do portal (FR-8119). As três telas tinham três larguras: blocos na medida de leitura ao lado de
+   blocos na largura da página, e a metade direita vazia a 1440 px (achado E7 do estudo de 14/11). */
+/* **A medida é do texto, e não do bloco** (FR-8102, FR-8104). Dentro da coluna o parágrafo deixa de ser
+   filho de `main`, e a regra comum `main>p` não o alcança mais; ela continua para o resto do portal, e
+   aqui a medida volta pelo parágrafo. Os blocos que paravam na medida passam à borda da coluna. */
+.jornada-da-inscricao p{max-width:var(--leitura)}
+.jornada-da-inscricao .situacao-da-inscricao,.jornada-da-inscricao .cartao-de-lista,
+.jornada-da-inscricao .resultado-da-etapa,.jornada-da-inscricao .aviso,
+.jornada-da-inscricao .selecoes,.jornada-da-inscricao .decisao-de-cpf{max-width:none}
+/* O começo da lista: o título e "Acesso à conta" na mesma faixa, que quebra no celular (D-006). */
+.comeco-da-lista{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;
+  gap:.25rem 1.5rem;margin:0 0 1.5rem}
+.comeco-da-lista h1{margin:0}
+.acesso-a-conta{font-size:.9375rem}
+/* O começo de "Minha inscrição" e de "Acompanhar" (FR-8110, D-004): a trilha em texto pequeno, o
+   título, e o Perfil no lugar do subtítulo. O último elo da trilha não é link: é onde se está. */
+.trilha-da-inscricao{margin:0 0 .35rem;font-size:.875rem;color:var(--texto-fraco);overflow-wrap:anywhere}
+.trilha-da-inscricao .separador{margin:0 .4rem}
+.identificacao-da-inscricao{margin-top:.1rem}
+/* O cartão de inscrição (FR-8105 a FR-8108): uma coluna de cartões, e não a grade da vitrine — na
+   coluna de 44rem cabe um só por linha, e dizê-lo evita o cartão de 26rem sozinho à esquerda. */
+.jornada-da-inscricao .selecoes{grid-template-columns:minmax(0,1fr)}
+.jornada-da-inscricao .minhas-inscricoes>.selecao{gap:.4rem;padding:1.25rem;border-radius:var(--raio)}
+.selos-da-inscricao{display:flex;flex-wrap:wrap;gap:.4rem .5rem;margin:.25rem 0}
+.prazo-do-cartao{font-size:.9375rem}
+/* **A ação com a largura do próprio rótulo na tela larga**, e a do cartão no celular (FR-8108): o botão
+   de 600 px no cartão inteiro parecia faixa, e não botão. O `Acompanhar` ao lado da convocação aberta
+   fica do tamanho dele, e não da linha inteira, porque é alvo acima do título esticado. */
+.jornada-da-inscricao .minhas-inscricoes a.principal{align-self:stretch;margin-top:.6rem}
+.jornada-da-inscricao .minhas-inscricoes a.acompanhar{align-self:flex-start}
+@media (min-width:40rem){
+  .jornada-da-inscricao .minhas-inscricoes a.principal{align-self:flex-start;padding-inline:1.75rem}
+}
+/* **O selo da inscrição** (FR-8107, UX-952): a pílula da 174, com a marca e a palavra que já estavam
+   no texto. Nome próprio, porque `.selo` é a marca da correção do documento (118). O registrado é
+   verde; o que pede a pessoa, de atenção; o resto, neutro. */
+.jornada-da-inscricao .selo-da-inscricao{display:inline-flex;align-items:center;gap:.35rem;margin:0;
+  padding:.15rem .75rem;border:1px solid var(--borda);border-radius:var(--raio-pilula);
+  background:var(--cinza-fundo);color:var(--texto);font-size:.9375rem;font-weight:600;line-height:1.5}
+.jornada-da-inscricao .selo-da-inscricao.enviada{border-color:var(--sucesso);background:var(--verde-claro);
+  color:var(--sucesso)}
+.jornada-da-inscricao .selo-da-inscricao.atencao{border-color:var(--amarelo);background:var(--amarelo-fundo);
+  color:var(--texto)}
+/* A situação e o protocolo de "Minha inscrição", numa faixa (FR-8117). */
+.situacao-e-protocolo{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1rem;margin:0 0 .5rem}
+.situacao-e-protocolo p{margin:0}
+/* **"O que você informou" em grade** (FR-8115): rótulo e valor na mesma linha a partir de 40rem, dentro
+   de um cartão, com um filete entre os pares; no celular, rótulo sobre valor. `dl.campos` é comum (a
+   convocação no Acompanhamento também o usa), e por isso a grade é um modificador. */
+.jornada-da-inscricao dl.campos-em-grade{gap:0;padding:.25rem 1rem;background:var(--branco);
+  border:1px solid var(--borda);border-radius:var(--raio)}
+.jornada-da-inscricao dl.campos-em-grade dt{padding-top:.65rem}
+.jornada-da-inscricao dl.campos-em-grade dd{margin:0;padding:.1rem 0 .65rem;border-bottom:1px solid var(--linha)}
+.jornada-da-inscricao dl.campos-em-grade dd:last-of-type{border-bottom:0}
+@media (min-width:40rem){
+  .jornada-da-inscricao dl.campos-em-grade{grid-template-columns:minmax(8rem,13rem) minmax(0,1fr);
+    padding:.25rem 1.25rem}
+  /* Sem vão entre as colunas, e o recuo no valor: o vão partia o filete ao meio. O rótulo, menor, tem
+     a altura de linha do valor, e as duas linhas de base ficam na mesma altura. */
+  .jornada-da-inscricao dl.campos-em-grade dt,
+  .jornada-da-inscricao dl.campos-em-grade dd{padding:.7rem 0;border-bottom:1px solid var(--linha)}
+  .jornada-da-inscricao dl.campos-em-grade dt{padding-right:1.5rem;line-height:1.6rem}
+  .jornada-da-inscricao dl.campos-em-grade dt:last-of-type,
+  .jornada-da-inscricao dl.campos-em-grade dd:last-of-type{border-bottom:0}
+}
+/* A ação secundária ao lado da principal, da mesma altura (FR-8113, FR-8116): link com desenho de
+   botão, como o "Gravar outro vídeo" do comprovante da 174. No celular, as duas ocupam a linha. */
+.jornada-da-inscricao a.secundario{display:inline-flex;align-items:center;justify-content:center;
+  min-height:var(--controle-g);text-decoration:none}
+/* A evidência segue a mesma leitura em cartões das demais obrigações da inscrição. O resumo
+   pode ser comprido e precisa quebrar sem alargar a jornada no celular (182, FR-8424). */
+.evidencias-de-identificacao{display:grid;gap:.75rem;list-style:none;margin:0;padding:0}
+.evidencias-de-identificacao>li{padding:.85rem;border:1px solid var(--linha);border-radius:var(--raio);
+  overflow-wrap:anywhere}
+@media (max-width:39.99rem){
+  .jornada-da-inscricao .acoes-da-tela a.secundario,
+  .cancelamento .acoes-da-tela button{width:100%;}
+}
+/* **O cancelamento da inscrição** (190, UX-1150, UX-1151). A ação que desfaz é vermelha e nunca é a
+   primeira coisa que o olho encontra: nas consequências, o botão cheio é "Voltar sem cancelar"; na
+   confirmação, o vermelho só aparece ao lado do código e da declaração. O selo da cancelada é neutro,
+   e não vermelho: o cancelamento foi um ato da pessoa, e não um erro. */
+.cancelamento form+form{margin-top:1.25rem}
+.cancelamento .consequencias ul,.cancelamento .o-que-nao-muda ul{margin:.35rem 0 0;padding-left:1.25rem}
+.cancelamento .consequencias h2,.cancelamento .o-que-nao-muda h2{margin:0 0 .35rem;font-size:1rem}
+/* O que a renúncia não muda (208): sem a moldura do aviso, para não pesar como o que muda. */
+.cancelamento .o-que-nao-muda{margin:1.25rem 0}
+.cancelamento .consequencias li+li,.cancelamento .o-que-nao-muda li+li{margin-top:.35rem}
+/* A desistência fecha a página da convocação (208, UX-2900): recolhida, para não competir com o envio de
+   documentos. O alvo do título tem 44 px, e a ação dentro dele leva o contorno do cancelamento. */
+.desistencia{margin:1.25rem 0 .75rem;border-top:1px solid var(--borda);padding-top:.5rem;max-width:var(--leitura)}
+.desistencia summary{cursor:pointer;color:var(--texto-fraco);padding:.6rem 0;min-height:44px;width:fit-content;
+  text-decoration:underline;text-underline-offset:3px}
+/* **A renúncia, numa composição só** (208, UX-2907): a conclusão, os dados, o comprovante, o andamento. */
+.conclusao-da-renuncia{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.2rem 1rem;align-items:center;
+  margin:1rem 0 1.25rem;padding:1.25rem;border:1px solid var(--sucesso);border-left:4px solid var(--sucesso);
+  border-radius:var(--raio);background:var(--sucesso-fundo)}
+.conclusao-da-renuncia .icone{grid-row:span 2;width:2.5rem;height:2.5rem;color:var(--sucesso)}
+.conclusao-da-renuncia p{margin:0}
+.conclusao-da-renuncia strong{font-size:1.125rem}
+.conclusao-da-renuncia.encerrada{display:block;border-color:var(--borda);border-left-color:var(--texto-fraco);
+  background:var(--branco)}
+.protocolo-da-renuncia{font-size:1.125rem;letter-spacing:.02em}
+.recibo-da-renuncia{margin:.75rem 0 0}
+.nao-foi-voce{margin:1.5rem 0}
+.nao-foi-voce h2{margin:0 0 .35rem;font-size:1.05rem}
+.nao-foi-voce p{margin:0}
+/* A declaração na própria moldura, e sem negrito: em seis linhas, ele não destacava nada. */
+.cancelamento .declaracao-da-renuncia{margin:1rem 0;padding:.75rem 1rem;background:var(--branco);
+  border:1px solid var(--borda);border-radius:var(--raio)}
+.cancelamento .ciencia.declaracao-da-renuncia label{font-weight:400}
+/* "Voltar" tinha 50 px e o botão ao lado, 42: um degrau entre as duas saídas da mesma tela. */
+.cancelamento .acoes-da-tela button{min-height:var(--controle-g)}
+.cancelamento .motivo-do-cancelamento{border:0;padding:0;margin:1.25rem 0;max-width:32rem}
+.cancelamento .motivo-do-cancelamento legend{padding:0;margin:0 0 .25rem;font-weight:600}
+.cancelamento .motivo-do-cancelamento legend .sub{font-weight:400}
+.cancelamento .ciencia label{display:flex;gap:.6rem;align-items:flex-start;max-width:var(--leitura);
+  font-weight:600}
+.cancelamento .ciencia input{flex:none;width:1.15rem;height:1.15rem;margin:.2rem 0 0;
+  accent-color:var(--verde)}
+.cancelamento .secundario.perigo,.acao-de-cancelar{border-color:var(--vermelho);color:var(--vermelho)}
+.cancelamento .secundario.perigo:hover,.acao-de-cancelar:hover{background:var(--vermelho-fundo)}
+.botao-de-cancelar{padding:.75rem 1.25rem;border:0;border-radius:4px;background:var(--vermelho);
+  color:var(--branco);font-weight:600;font-size:1rem;font-family:inherit;cursor:pointer}
+.botao-de-cancelar:hover{filter:brightness(.92)}
+.como-link{padding:0;border:0;background:none;color:var(--verde-texto);font:inherit;
+  text-decoration:underline;cursor:pointer}
+.jornada-da-inscricao .selo-da-inscricao.cancelada{border-color:var(--borda);background:var(--cinza-fundo);
+  color:var(--texto-fraco)}
+.minhas-inscricoes .situacao.cancelada{color:var(--texto-fraco);font-weight:600}
+.cancelar-a-inscricao{margin:1.5rem 0 .25rem}
+.ajuda-do-cancelamento{margin:.5rem 0 1.5rem;max-width:var(--leitura)}
+.ajuda-do-cancelamento summary{cursor:pointer;font-weight:600}
+/* **A pendência de identificação** (191, FR-9310, FR-9311, D-005). "Pede ação" leva o fundo e a borda
+   de atenção, os mesmos do selo `atencao` e do documento pendente da convocação, e o título começa por
+   ➜: o estado não depende da cor (UX-1160). A situação que não pede nada — documento recebido,
+   reaproveitado, prazo vencido, caso dissolvido — fica em moldura neutra. Antes, `.aviso` amarelo
+   marcava as duas coisas, e "nada a fazer" parecia pendência. */
+.acao-da-pessoa{margin:0 0 1.5rem;padding:1rem 1.25rem;background:var(--amarelo-fundo);
+  border:1px solid var(--amarelo);border-left:4px solid var(--amarelo);border-radius:0 var(--raio) var(--raio) 0;
+  max-width:var(--leitura);overflow-wrap:anywhere}
+.acao-da-pessoa>h2{margin:0 0 .5rem;font-size:1.125rem}
+.acao-da-pessoa p:last-child{margin-bottom:0}
+.acao-da-pessoa form{margin-top:1rem}
+.motivo-da-pendencia{font-weight:600}
+.prazo-da-acao .prazo{display:inline-block;margin-left:.35rem;padding:.05rem .45rem;border-radius:999px;
+  background:var(--verde-claro);color:var(--verde-escuro);font-size:.8125rem}
+.prazo-da-acao .prazo.urgente{background:var(--branco);color:var(--texto);border:1px solid var(--amarelo)}
+.situacao-da-identificacao{margin:0 0 1.5rem;padding:1rem 1.25rem;background:var(--branco);
+  border:1px solid var(--borda);border-radius:var(--raio);max-width:var(--leitura);overflow-wrap:anywhere}
+.situacao-da-identificacao>h2{margin:0 0 .5rem;font-size:1.0625rem}
+.situacao-da-identificacao p:last-child{margin-bottom:0}
+.substituir-o-documento{margin-top:.75rem}
+.substituir-o-documento summary{cursor:pointer;font-weight:600}
+.casos-da-identificacao{margin:.35rem 0 .75rem;padding-left:1.25rem;display:grid;gap:.4rem}
+.sair-pelo-cancelamento p:last-child{margin-bottom:0}
+/* O bloco do topo de "Minhas inscrições" (FR-9321): a mesma moldura, com uma linha por pendência. */
+.pendencias-de-identificacao ul{margin:.5rem 0 0;padding-left:1.1rem;display:grid;gap:.4rem}
+.pendencias-de-identificacao li a{display:inline-block;margin-left:.25rem;font-weight:600}
+
+/* **O calendário da data de nascimento** (191, FR-9343 a FR-9346, D-007). O script cria o botão e o
+   diálogo; sem script, nada disto aparece e o campo é o da 180. A grade tem alvos de 44 px e cabe em
+   375 px: décadas e anos em três colunas, meses em três, dias em sete. */
+/* O ícone fica dentro do campo, à direita, como nos campos de data da gestão: o campo reserva o
+   espaço dele, e o alvo tem 40 px de lado, o bastante para o dedo sem pesar na tela. */
+.campo-com-calendario{position:relative;display:block}
+.campo .campo-com-calendario input{padding-right:2.75rem}
+.abrir-calendario{position:absolute;top:50%;right:.2rem;transform:translateY(-50%);display:inline-flex;
+  align-items:center;justify-content:center;width:2.5rem;height:2.5rem;padding:0;border:0;
+  border-radius:4px;background:transparent;color:var(--texto-fraco);cursor:pointer}
+.abrir-calendario svg{width:1.25rem;height:1.25rem;fill:none;stroke:currentColor;stroke-width:1.8;
+  stroke-linecap:round;stroke-linejoin:round}
+.abrir-calendario:hover{color:var(--verde-texto);background:var(--verde-claro)}
+.abrir-calendario:focus-visible,.calendario button:focus-visible{outline:3px solid var(--verde);outline-offset:2px}
+.calendario{width:min(22rem,calc(100vw - 2rem));max-width:100%;padding:1rem;border:1px solid var(--borda);
+  border-radius:var(--raio);background:var(--branco);color:var(--texto)}
+.calendario::backdrop{background:rgba(0,0,0,.35)}
+.cabeca-do-calendario{display:flex;align-items:center;gap:.5rem;margin:0 0 .5rem}
+.cabeca-do-calendario h2{margin:0;font-size:1.0625rem;flex:1}
+.voltar-no-calendario,.fechar-calendario{min-height:var(--controle-g);padding:.35rem .75rem;
+  border:1px solid var(--borda);border-radius:4px;background:var(--branco);color:var(--texto);font:inherit;
+  cursor:pointer}
+.voltar-no-calendario[hidden],.dias-da-semana[hidden]{display:none}
+.escolha-feita{margin:0 0 .5rem;min-height:1.5em;color:var(--texto-fraco);font-size:.9375rem}
+.grade-do-calendario{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.35rem}
+.grade-do-calendario.de-dias{grid-template-columns:repeat(7,minmax(0,1fr));gap:.2rem}
+.grade-do-calendario button{min-height:44px;padding:.25rem;border:1px solid var(--borda);border-radius:4px;
+  background:var(--branco);color:var(--texto);font:inherit;cursor:pointer}
+.grade-do-calendario button:hover:not(:disabled){background:var(--verde-claro);border-color:var(--verde)}
+.grade-do-calendario button[aria-current="date"]{border:2px solid var(--verde);font-weight:700}
+.grade-do-calendario button:disabled{color:var(--texto-fraco);background:var(--cinza-fundo);cursor:not-allowed;
+  text-decoration:line-through}
+.dias-da-semana{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.2rem;margin:0 0 .2rem;
+  font-size:.8125rem;color:var(--texto-fraco);text-align:center}
+.rodape-do-calendario{display:flex;justify-content:flex-end;margin-top:.75rem}
+/* Os comunicados do Edital (192). Na lista, a marca de sem efeito é texto, em linha própria, e
+   nunca só cor (UX-1205). Na página, o texto na medida do parágrafo do portal, e o endereço quebra
+   em qualquer ponto em vez de empurrar a página para o lado a 375 px (SC-3209). */
+.documento-publicado .marca-sem-efeito{display:block;font-size:.875rem;color:var(--texto);
+  margin-top:.15rem}
+.caminho-do-comunicado{margin:0 0 1rem;font-size:.9375rem;color:var(--texto-fraco);
+  overflow-wrap:anywhere}
+.comunicado{max-width:var(--leitura)}
+.comunicado h1{overflow-wrap:anywhere}
+.comunicado-sem-efeito{max-width:var(--leitura);background:var(--amarelo-fundo);
+  border-left:4px solid var(--amarelo);padding:.75rem 1rem;margin:0 0 1.25rem}
+.comunicado-sem-efeito p{margin:0 0 .35rem}
+.comunicado-sem-efeito p:last-child{margin:0}
+.torna-sem-efeito{margin:0 0 1rem}
+.texto-do-comunicado p,.texto-do-comunicado li{overflow-wrap:anywhere;line-height:1.6}
+.texto-do-comunicado p{margin:0 0 1rem}
+.itens-do-comunicado{margin:0 0 1rem;padding-left:1.25rem}
+.itens-do-comunicado li{margin:0 0 .35rem}
+.texto-do-comunicado .endereco{text-decoration:underline}
+.carater-informativo{font-size:.9375rem;color:var(--texto-fraco);border-top:1px solid var(--borda);
+  padding-top:.75rem;margin:1.5rem 0 1rem}
+.acoes-do-comunicado .documento{margin-top:0}
+/* A escolha do grupo de prioridade (204, UX-2501): o nome em destaque e a definição embaixo, no mesmo
+   cartão clicável. A marca do rádio fica na linha do nome, e a definição não herda o negrito que a
+   opção marcada dá ao cartão — são duas ou três linhas de texto corrido. */
+.escolha-do-grupo{border:0;padding:0;margin:0;min-width:0}
+.escolha-do-grupo>legend{padding:0;margin:0 0 .25rem;font-weight:600}
+.opcao-com-definicao{align-items:flex-start}
+.opcao-com-definicao input{margin-top:.2rem;flex:none}
+.definicao-do-grupo{display:block;font-weight:400;font-size:.9375rem;color:var(--texto-fraco);
+  margin-top:.15rem}
+/* A relação e o resultado divididos por grupo de prioridade (204, UX-2502): o nome do grupo é título
+   de parte, na mesma hierarquia nos dois, e o fundo o separa das linhas sem depender de cor de texto. */
+.titulo-do-grupo{margin:1rem 0 .4rem;font-size:.9375rem;font-weight:600}
+.resultado .linha-do-grupo th{background:var(--cinza-fundo);color:var(--texto);font-weight:600;
+  text-align:left}
+/* Alto contraste do sistema (225, FR-12765). Ele tira os fundos: o botão que só tem fundo vira texto, e
+   o selo se confunde com o parágrafo. A marca é imagem e não troca de cor. */
+@media (forced-colors:active){
+  .principal,.ir-para-as-vagas,.acao-aparente,.marca-situacao,.selo-gravando{border:1px solid}
+  .logo-do-gps{forced-color-adjust:none;background:var(--branco)}
+}

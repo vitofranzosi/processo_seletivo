@@ -1,0 +1,30 @@
+ 1 ok    2 gestos, 1 achado(s) | Não estou recebendo o código | por: cefor-c26r1p02@treinamento.exemplo.test
+ 2 ok    2 gestos, 1 achado(s) | Tento entrar e não consigo | por: igor.sales
+ 3 ok    2 gestos, 1 achado(s) | Digitei meu e-mail errado | por: rita.prates
+ 4 ok    2 gestos, 1 achado(s) | Perdi o acesso ao e-mail | por: cefor-c26r1p02@treinamento.exemplo.test
+ 5 ok    2 gestos, 1 achado(s) | Fiz a inscrição e não aparece | por: davi.leme@exemplo.test
+ 6 ok    2 gestos, 1 achado(s) | Não recebi o comprovante | por: INS-2026-RW9KS6AY
+ 7 ok    2 gestos, 1 achado(s) | Deu erro na inscrição | por: Helena Prado
+ 8 ok    2 gestos, 1 achado(s) | Tentei enviar antes do encerramento | por: helena.prado@exemplo.test
+ 9 ok    2 gestos, 1 achado(s) | Não consegui anexar | por: helena.prado@exemplo.test
+10 ok    2 gestos, 1 achado(s) | Enviei um documento e não aparece | por: davi.leme@exemplo.test
+11 ok    2 gestos, 1 achado(s) | Substituí: qual foi recebido | por: helena.prado@exemplo.test
+12 ok    2 gestos, 1 achado(s) | Não vejo minha classificação | por: cefor-c09r1p06@treinamento.exemplo.test
+13 ok    2 gestos, 1 achado(s) | Minha classificação está errada | por: cefor-c09r1p06@treinamento.exemplo.test
+14 ok    2 gestos, 1 achado(s) | Não consigo recorrer | por: cefor-c08r1p06@treinamento.exemplo.test
+15 ok    2 gestos, 1 achado(s) | Não recebi minha convocação | por: cefor-c26r1p02@treinamento.exemplo.test
+16 ok    2 gestos, 1 achado(s) | Não aparece aceitar a vaga | por: cefor-c26r1p02@treinamento.exemplo.test
+17 ok    2 gestos, 1 achado(s) | Requerimento preenchido e nada avançou | por: cefor-c26r1p02@treinamento.exemplo.test
+18 ok    2 gestos, 1 achado(s) | Entreguei e sigo com pendência | por: cefor-c12r1p01@treinamento.exemplo.test
+19 ok    2 gestos, 1 achado(s) | Minha tarefa não aparece | por: treino.avaliacao1
+20 ok    2 gestos, 1 achado(s) | Sou gestor e não consigo | por: paulo.presidente
+21 ok    | Erro inesperado | por: BKK9-RPAY
+22 ok    | Vários relatam o mesmo | página do código conta as outras pessoas
+23 ok    2 gestos, 1 achado(s) | Recebi e-mail de seleção em que não me inscrevi | por: rita.prates@gmial.com
+24 ok    2 gestos, 1 achado(s) | Meu nome ou CPF está errado | por: helena.prado@exemplo.test
+25 ok    2 gestos, 2 achado(s) | Tenho duas contas | por: azevedo
+26 ok    2 gestos, 1 achado(s) | Cancelei sem querer | por: lia.brandao@exemplo.test
+27 ok    2 gestos, 1 achado(s) | Não recebi o aviso de cancelamento | por: lia.brandao@exemplo.test
+28 ok    2 gestos, 1 achado(s) | Meu e-mail mudou | por: helena.azevedo@exemplo.test
+29 fora da tela | O prazo mudou | Histórico público do Edital, como antes
+ + ok    2 gestos, 1 achado(s) | Pelo protocolo do recurso | por: REC-2026-U4FKSPMJ

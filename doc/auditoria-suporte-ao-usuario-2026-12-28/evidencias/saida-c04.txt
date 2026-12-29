@@ -1,0 +1,37 @@
+{"code": "espera_de_reenvio", "level": "INFO", "logger": "processo_seletivo.identidade", "message": "codigo_de_acesso_nao_enviado", "operation": "identidade.solicitar_codigo.entrar", "origin": "12ca17b49af2", "retryAfter": 46, "timestamp": "2026-12-28T17:32:52-0300"}
+{"level": "WARNING", "logger": "django.request", "message": "Not Found: /selecoes/inscricoes/57faadf0-2c5b-4419-b9da-c405f233fd4c/acompanhamento", "timestamp": "2026-12-28T17:32:52-0300"}
+{"level": "WARNING", "logger": "django.request", "message": "Not Found: /selecoes/inscricoes/57faadf0-2c5b-4419-b9da-c405f233fd4c/recorrer", "timestamp": "2026-12-28T17:32:52-0300"}
+{"level": "WARNING", "logger": "django.request", "message": "Not Found: /selecoes/inscricoes/57faadf0-2c5b-4419-b9da-c405f233fd4c/recorrer", "timestamp": "2026-12-28T17:32:52-0300"}
+{"code": "espera_de_reenvio", "level": "INFO", "logger": "processo_seletivo.identidade", "message": "codigo_de_acesso_nao_enviado", "operation": "identidade.solicitar_codigo.entrar", "origin": "12ca17b49af2", "retryAfter": 46, "timestamp": "2026-12-28T17:32:52-0300"}
+
+================ D. recurso: prazo aberto (SIM08) e sem recurso (SIM09)
+
+### entra
+    HTTP 200 /selecoes/inscricoes/
+    acompanhamento: Minhas inscrições › SIM-TREINAMENTO-008 — Resultado preliminar e recursos (FICTÍCIO) · Edital SIM08/2026 Acompanhar Perfil de Vaga: Professor de Informática Sua situação Aguardando resultado definitivo Por quê Ampla concorrência: 7º lugar no resultado preliminar de Classificação final, publicado em 28/12/2026. Este resultado é preliminar e pode mudar no resultado definitivo. O que fazer Nada por enquanto. Se você discordar de Ampla concorrência — Classificação final, pode recorrer até 02/01/2027 às 23h59. Se você discordar de Prova objetiva, pode recorrer até 02/01/2027 às 23h59. Se você discordar de Análise de títulos, pode recorrer até 02/01/2027 às 23h59. Recorrer de um resultado Este Edi
+    link de recorrer: True
+    objetos recorríveis: ['publicacao:6d559a22-7207-460b-8b46-603c03f948d6', 'resultado:c7dabbe8-6e1c-4626-9b49-bb2ee72640e3', 'resultado:2c8f4a35-b31b-49ab-bd27-28b5944494fe']
+
+### recorre sem fundamentação
+    HTTP 200 
+    recado: Recurso sem fundamentação não é peça: escreva a razão da sua contestação.
+    erro na tela: ['Recurso sem fundamentação não é peça: escreva a razão da sua contestação.']
+    eventos novos na trilha: 0
+
+### recorre com fundamentação
+    HTTP 200 /selecoes/recursos/4915431c-ba8b-4bf4-a6d8-0d060a493e64
+    tela: Recurso REC-2026-U5E6AMFP SIM-TREINAMENTO-008 — Resultado preliminar e recursos (FICTÍCIO) Protocolo REC-2026-U5E6AMFP Recebido em 28/12/2026 às 17:32 Situação Aguardando análise de admissibilidade Objeto contestado o resultado divulgado da Classificação final Sua razão Peço a revisão da pontuação do critério 2: o certificado anexado comprova 360 h
+    eventos novos na trilha: 1
+
+### entra (SIM09)
+    HTTP 200 
+    recado: Este código já foi usado. Peça um novo código abaixo.
+    acompanhamento: Recurso não encontrado Recurso não encontrado. Voltar às seleções
+    link de recorrer: False
+    GET /recorrer leva a: 404
+    POST /recorrer sem objeto válido: HTTP 404 | Recurso não encontrado Recurso não encontrado. Voltar às seleções
+    eventos novos na trilha: 0
+
+================ E. convocação: quem foi chamado (SIM26) e quem não foi (SIM10)
+                    ~~~~~~~~~~~~~~~^^
+           ^^^^^^

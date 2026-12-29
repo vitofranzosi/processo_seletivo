@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bernardo Tavares Lima — Apoio ao atendimento (protótipo)</title>
+<link rel="stylesheet" href="folhas-do-gps/tokens.css">
+<link rel="stylesheet" href="folhas-do-gps/base.css">
+<link rel="stylesheet" href="folhas-do-gps/moldura.css">
+<link rel="stylesheet" href="folhas-do-gps/componentes.css">
+<link rel="stylesheet" href="folhas-do-gps/formularios.css">
+<link rel="stylesheet" href="folhas-do-gps/tabelas.css">
+<link rel="stylesheet" href="folhas-do-gps/telas.css">
+<link rel="stylesheet" href="folhas-do-gps/percurso.css">
+<link rel="stylesheet" href="suporte.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+<div class="shell">
+<svg class="simbolos" width="0" height="0" aria-hidden="true" focusable="false">
+  <symbol id="i-pasta" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-prancheta" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 12.5l2 2 4-4"/></symbol>
+  <symbol id="i-calendario" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-consulta" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></symbol>
+  <symbol id="i-envelope" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+  <symbol id="i-trilha" viewBox="0 0 24 24"><path d="M4 6h9M4 12h6M4 18h9"/><circle cx="17" cy="14" r="4"/><path d="M17 12v2l1.5 1"/></symbol>
+  <symbol id="i-novidades" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></symbol>
+  <symbol id="i-livro" viewBox="0 0 24 24"><path d="M12 6.5C10.5 5 8 4.5 4 4.5v13c4 0 6.5.5 8 2 1.5-1.5 4-2 8-2v-13c-4 0-6.5.5-8 2zM12 6.5v13"/></symbol>
+  <symbol id="i-sair" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/></symbol>
+</svg>
+<div class="barra-lateral">
+  <div class="marca-da-barra">
+    <a class="marca" href="index.html"><img class="logo-do-gps" src="folhas-do-gps/gps.svg" alt="GPS" width="103" height="28"><span class="nome-do-produto">Cefor/Ifes</span></a>
+  </div>
+  <div class="secoes-da-gestao" id="secoes-da-gestao">
+    <nav aria-label="Seções da gestão">
+      <p class="grupo-de-secoes">Trabalho</p>
+      <ul>
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-pasta"/></svg><span class="rotulo-da-secao">Processos Seletivos</span></a></li>
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-prancheta"/></svg><span class="rotulo-da-secao">Minhas atividades</span></a></li>
+        <li><a href="consulta.html" aria-current="page"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-consulta"/></svg><span class="rotulo-da-secao">Apoio ao atendimento</span></a></li>
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-calendario"/></svg><span class="rotulo-da-secao">Agenda</span></a></li>
+      </ul>
+      <p class="grupo-de-secoes">Unidade</p>
+      <ul>
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-envelope"/></svg><span class="rotulo-da-secao">Modelos de aviso</span></a></li>
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-trilha"/></svg><span class="rotulo-da-secao">Trilha da unidade</span></a></li>
+      </ul>
+      <p class="grupo-de-secoes">Ajuda</p>
+      <ul>
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-novidades"/></svg><span class="rotulo-da-secao">Novidades</span></a></li>
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-livro"/></svg><span class="rotulo-da-secao">Documentação do Sistema</span></a></li>
+      </ul>
+    </nav>
+    <div class="pessoa-identificada">
+      <span class="iniciais" aria-hidden="true">SM</span>
+      <span class="nome-da-pessoa"><strong>Sílvia Moraes</strong><span>Apoio ao atendimento</span></span>
+      <a class="acao" href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-sair"/></svg><span class="oculto">Sair</span></a>
+    </div>
+  </div>
+</div>
+<div class="area-de-trabalho">
+<header class="cabecalho-de-contexto">
+  <nav aria-label="Trilha de navegação" class="caminho-da-secao"><abbr title="Gestão de Processos Seletivos">GPS</abbr> › <a href="consulta.html">Apoio ao atendimento</a> › <span aria-current="page">Bernardo Tavares Lima</span></nav>
+  <span class="selo-do-prototipo">Protótipo · dados fictícios · <a href="index.html">roteiro</a></span>
+</header>
+<main id="conteudo" tabindex="-1">
+<div class="cabeca-da-pessoa">
+  <div class="identificacao">
+    <h1>Bernardo Tavares Lima</h1>
+    <p class="sub">CPF •••.118.540-•• · bernardo.tavares@exemplo.test</p>
+  </div>
+  <p class="consulta-registrada">Esta consulta ficou registrada: Sílvia Moraes, 29/12/2026 às 14h40.</p>
+</div>
+
+<div class="veredito invalido" role="status">
+  <p class="titulo-do-veredito">Ele pode não conseguir entrar no portal — e tem um prazo correndo</p>
+  <p><strong>Registrado:</strong> o servidor de correio recusou o endereço dele em 28/12 (convocação) e em 29/12 (código de acesso).
+    A conta não tem outro e-mail.</p>
+  <p><strong>Registrado:</strong> convocação publicada em 28/12, com resposta até <strong>27/01/2027, às 17h24</strong>.</p>
+  <p class="resolver">Não oriente a «entrar no portal»: sem receber o código, ele não entra. Leve o caso a quem preside a comissão,
+    com o telefone da inscrição: (27) 99999-0002.</p>
+</div>
+<p class="nota">O GPS não tem hoje um caminho para trocar o e-mail de quem perdeu o acesso. O que a comissão faz nesse caso é a decisão D-4 da auditoria.</p>
+
+<h2>Ele consegue entrar? <span class="resultado ruim">Há impedimento provável</span></h2>
+<div class="tabela-rolavel">
+<table>
+  <caption class="oculto">Condições de acesso ao portal</caption>
+  <tbody>
+    <tr><th scope="row">Última entrada</th><td>02/12/2026, 10h05 <span class="fonte novo">registro novo</span></td></tr>
+    <tr><th scope="row">E-mail principal</th><td>bernardo.tavares@exemplo.test — <span class="resultado ruim">recusado pelo servidor em 28/12 e 29/12</span></td></tr>
+    <tr><th scope="row">Último código pedido</th><td>29/12/2026, 14h18 — <span class="resultado ruim">não saiu</span> <span class="fonte novo">registro novo</span></td></tr>
+    <tr><th scope="row">Outro e-mail pelo qual entra</th><td>Nenhum</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>Inscrições <span class="fonte hoje">já gravado hoje</span></h2>
+<div class="tabela-rolavel">
+<table>
+  <caption class="oculto">Inscrições da pessoa</caption>
+  <thead><tr><th>Seleção</th><th>Situação</th><th>Onde está agora</th><th>Abrir</th></tr></thead>
+  <tbody>
+    <tr><td>Edital SIM26/2026 · Professor de Informática<br><span class="nota">INS-2026-K4J4HZY4</span></td>
+      <td><span class="situacao s-PUBLICADO">Enviada</span><br>02/12/2026 10h14</td>
+      <td>2º na ampla concorrência. <strong>Convocação em aberto</strong>, com resposta até 27/01/2027. Nenhuma abertura da convocação registrada.</td>
+      <td><a href="#">Percurso</a> · <a href="#">Convocação</a></td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>O que falta dele, e depende de entrar</h2>
+<ul class="pode-agora">
+  <li class="nao"><span class="marca" aria-hidden="true">!</span><strong>Enviar 1 documento</strong>
+    <span class="motivo">Comprovante de quitação com o serviço militar. Até 27/01/2027, às 17h24.</span></li>
+  <li class="nao"><span class="marca" aria-hidden="true">!</span><strong>Preencher o Requerimento de Matrícula</strong>
+    <span class="motivo">Até 27/01/2027, às 17h24.</span></li>
+</ul>
+
+<h2>Mensagens que o GPS enviou a ele</h2>
+<div class="tabela-rolavel">
+<table class="mensagens">
+  <caption class="oculto">Mensagens enviadas à pessoa</caption>
+  <thead><tr><th>Quando</th><th>Mensagem</th><th>Resultado</th><th>Detalhes</th></tr></thead>
+  <tbody>
+    <tr><td>29/12/2026, 14h18</td><td>Código de acesso <span class="fonte novo">registro novo</span></td><td><span class="resultado ruim">Recusada pelo servidor</span></td>
+      <td><details><summary>Ver</summary><dl class="detalhe"><dt>Para</dt><dd>bernardo.tavares@exemplo.test</dd><dt>Motivo</dt><dd>endereço recusado, em definitivo (550)</dd></dl></details></td></tr>
+    <tr><td>28/12/2026, 17h30</td><td>Convocação</td><td><span class="resultado ruim">Recusada pelo servidor</span></td>
+      <td><details open><summary>Ver</summary><dl class="detalhe"><dt>Para</dt><dd>bernardo.tavares@exemplo.test</dd><dt>Motivo</dt><dd>endereço recusado, em definitivo (550)</dd>
+        <dt>Tentativas</dt><dd>1 — recusa definitiva não se repete sozinha</dd></dl></details></td></tr>
+    <tr><td>02/12/2026, 10h14</td><td>Confirmação da inscrição</td><td><span class="resultado bom">Aceita pelo servidor</span></td>
+      <td><details><summary>Ver</summary><dl class="detalhe"><dt>Para</dt><dd>bernardo.tavares@exemplo.test</dd></dl></details></td></tr>
+  </tbody>
+</table>
+</div>
+<p class="nota">O mesmo endereço foi aceito em 02/12 e recusado depois: a caixa pode ter sido encerrada.</p>
+</main>
+</div>
+</div>
+</body>
+</html>
