@@ -39,13 +39,9 @@ ela consegue entrar, cada inscrição, as mensagens e, por último, tudo o que f
 <section aria-labelledby="titulo-acesso">
   <h2 id="titulo-acesso">Consegue entrar no portal?</h2>
   <p class="desfecho d-{% if pessoa.acesso.veredito == 'entra' %}bom{% elif pessoa.acesso.impedida %}ruim{% elif pessoa.acesso.veredito == 'duvida' %}duvida{% else %}neutro{% endif %}">{{ pessoa.acesso.frase }}</p>
-  <ul class="caixas-da-conta">
-    {% for caixa in pessoa.acesso.caixas %}
-    <li><strong>{{ caixa.endereco }}</strong>{% if caixa.principal %} <span class="nota-na-linha">principal</span>{% endif %}
-      <span class="noticia-da-caixa">{% if caixa.recusada %}O servidor recusou a última mensagem, em {{ caixa.noticia_em|date:"d/m/Y H\hi" }}{% if caixa.usado_em %}. O último código usado foi em {{ caixa.usado_em|date:"d/m/Y" }}{% endif %}.{% elif caixa.nao_se_sabe %}Não se sabe se a última mensagem saiu, em {{ caixa.noticia_em|date:"d/m/Y H\hi" }}: a conexão caiu no meio.{% elif caixa.em_duvida %}A última mensagem não saiu, em {{ caixa.noticia_em|date:"d/m/Y H\hi" }}, por problema no envio.{% elif caixa.usado_em %}Último código usado em {{ caixa.usado_em|date:"d/m/Y" }} às {{ caixa.usado_em|date:"H\hi" }}.{% elif caixa.noticia_em %}Última mensagem aceita pelo servidor em {{ caixa.noticia_em|date:"d/m/Y H\hi" }}; nenhum código usado no período guardado.{% else %}Nenhuma mensagem e nenhum código no período guardado.{% endif %}</span></li>
-    {% endfor %}
-  </ul>
+  {% include "interface/apoio/_caixas_da_conta.html" with caixas=pessoa.acesso.caixas %}
   {% if pessoa.acesso.impedida %}<p class="nota">O servidor de correio pode ter recusado por caixa cheia ou por conta que deixou de existir. É provável, e não certo.</p>{% endif %}
+  {% if pode_recuperar %}<p><a href="{% url 'interface:apoio-recuperar' pessoa.conta.pk %}">{% if recuperacao_aberta %}Há um pedido de recuperação de acesso em aberto{% else %}Perdeu todos os e-mails? Recuperar o acesso{% endif %}</a></p>{% endif %}
 </section>
 
 <section aria-labelledby="titulo-inscricoes">
@@ -60,7 +56,7 @@ ela consegue entrar, cada inscrição, as mensagens e, por último, tudo o que f
       {% if bloco.confirmacao_nao_saiu %}<li class="nao-pode"><span aria-hidden="true">–</span> A confirmação por e-mail não saiu. O comprovante está no portal.</li>{% endif %}
       {% if bloco.confirmacao_em_duvida %}<li class="nao-pode"><span aria-hidden="true">–</span> Não se sabe se a confirmação por e-mail saiu: a conexão caiu no meio. O comprovante está no portal.</li>{% endif %}
     </ul>
-    {% if bloco.pode_reenviar %}<form method="post" action="{% url 'interface:apoio-reenviar-confirmacao' pessoa.conta.pk inscricao.pk %}">{% csrf_token %}<button type="submit" class="acao">Reenviar a confirmação a {{ inscricao.email }}</button></form>{% endif %}
+    {% if bloco.pode_reenviar %}<form method="post" action="{% url 'interface:apoio-reenviar-confirmacao' pessoa.conta.pk inscricao.pk %}">{% csrf_token %}<button type="submit" class="acao">Reenviar a confirmação a {{ bloco.reenviar_a }}</button></form>{% endif %}
     {% if inscricao.status != "RASCUNHO" %}{% if pode_abrir or pode_ver_percurso %}<p class="caminhos-da-inscricao">{% if pode_abrir %}<a href="{% url 'interface:inscricao-recebida' inscricao.pk %}">Abrir a ficha</a>{% endif %}{% if pode_ver_percurso %} <a href="{% url 'interface:percurso' inscricao.edital_id inscricao.pk %}">Ver o percurso na seleção</a>{% endif %}</p>{% endif %}{% endif %}
     {% if bloco.resposta %}{% include "interface/apoio/_resposta.html" with texto=bloco.resposta chave=inscricao.pk para="Responda ao e-mail cadastrado: quem escreve de outro endereço pode não ser a pessoa." %}{% endif %}
   </article>

@@ -8,7 +8,8 @@ terminam em recusa — e mesmo assim é provável, e nunca certo.
 
 from dataclasses import dataclass
 
-from django.db.models import Q
+from django.db.models import Q, Value
+from django.db.models.functions import Coalesce, NullIf
 
 from processo_seletivo.apoio.application.mensagens import codigo_de_outra_unidade
 from processo_seletivo.apoio.models import EnvioDeMensagem
@@ -140,14 +141,16 @@ def _noticias(enderecos, inscricoes):
         .values_list("endereco", "iniciado_em", "resultado", "detalhe_tecnico")[:200]
     )
     anotar(
-        ResultadoDaTentativa.objects.filter(
-            tentativa__destinatario__endereco__in=enderecos,
-            tentativa__destinatario__inscricao__in=inscricoes,
+        # Para onde a tentativa foi, e não o endereço confirmado: os dois diferem quando o e-mail
+        # saiu da conta no meio (237, FR-13912).
+        ResultadoDaTentativa.objects.annotate(
+            foi_para=Coalesce(
+                NullIf("tentativa__endereco_usado", Value("")), "tentativa__destinatario__endereco"
+            )
         )
+        .filter(foi_para__in=enderecos, tentativa__destinatario__inscricao__in=inscricoes)
         .order_by("-registrado_em")
-        .values_list(
-            "tentativa__destinatario__endereco", "registrado_em", "resultado", "detalhe_tecnico"
-        )[:200]
+        .values_list("foi_para", "registrado_em", "resultado", "detalhe_tecnico")[:200]
     )
     return noticias
 

@@ -79,11 +79,12 @@ Rafael, da comissão, diz que a tarefa dele não aparece. A página diz de que e
 ### A. Quem consulta
 
 - **FR-13800**: A consulta MUST pedir permissão própria, `apoio:consultar`, dada ao papel novo **Apoio ao atendimento** e ao Gestor. O papel novo MUST NOT ter outra permissão.
+  *(Emendada pela `237`, FR-13920, em 28/12/2026, por decisão do usuário: o papel também registra o pedido de recuperação de acesso, que outra pessoa aprova.)*
 - **FR-13801**: O alcance MUST ser a unidade de quem consulta: a pessoa com inscrição em Edital dela, e só essas inscrições. Quem só tem inscrição em outra unidade MUST responder como inexistente. A conta sem inscrição em unidade nenhuma MUST ser alcançada só pelo
   e-mail inteiro ou, quando o CPF informado é o de alguém com inscrição na unidade, pelo CPF (decisão 002 do `research.md`): é quem entrou e não começou, ou entrou com um segundo e-mail.
 - **FR-13802**: Abrir a página de uma pessoa, de um endereço, de alguém da equipe ou de um código MUST ir à trilha, com quem abriu e quando, e MUST aparecer na Trilha da unidade. O endereço MUST NOT ir à trilha. Reabrir em 15 minutos
   MUST NOT repetir o registro.
-- **FR-13803**: Nada nas páginas de consulta MUST alterar inscrição, documento, prazo, conta ou acesso.
+- **FR-13803**: Nada nas páginas de consulta MUST alterar inscrição, documento, prazo, conta ou acesso. *(A recuperação de acesso, da `237`, tem página e permissões próprias; a da pessoa só leva a ela.)*
 
 ### B. Procurar
 
@@ -124,7 +125,7 @@ Rafael, da comissão, diz que a tarefa dele não aparece. A página diz de que e
 ### F. Responder
 
 - **FR-13850**: A página MUST oferecer resposta sugerida nas situações comuns, por modelo fixo, só com fatos registrados e sem CPF, telefone ou nota. Ao endereço sem conta, a resposta MUST seguir a causa registrada. MUST dizer que a resposta vai ao endereço cadastrado.
-- **FR-13851**: Reenviar a confirmação da inscrição MUST pedir `apoio:reenviar`, do Gestor, e valer só quando nenhuma tentativa foi aceita. A mensagem MUST ir ao e-mail da inscrição, e a tentativa, à trilha, com quem a pediu.
+- **FR-13851**: Reenviar a confirmação da inscrição MUST pedir `apoio:reenviar`, do Gestor, e valer só quando nenhuma tentativa foi aceita. A mensagem MUST ir ao e-mail principal da conta (`237`, FR-13912), e a tentativa, à trilha, com quem a pediu.
   *Revisa a `FR-8364` da `181`, que a reservava à titular.*
 - **FR-13852**: O GPS MUST NOT enviar a resposta sugerida, nem registrar pergunta, resposta ou andamento.
 

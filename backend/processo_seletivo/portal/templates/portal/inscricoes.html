@@ -15,6 +15,7 @@ esquerda, com a página vazia à direita (achado E7 do estudo de design system d
   <a class="acesso-a-conta" href="{% url 'portal:conta' %}">Acesso à conta</a>
 </div>
 {% include "portal/_mensagens.html" %}
+{% include "portal/_convite_do_segundo_email.html" %}
 {% comment %}
 **A pendência de identificação antes da lista** (191, FR-9321): depois do redirecionamento da
 primeira abertura, é aqui que ela continua visível, com o prazo, na ordem da FR-9322. A moldura é a
@@ -116,6 +117,8 @@ para esta apagava a cor de estado daquela. Nome próprio no lugar de disputa de 
 {% comment %} Estado vazio, e não erro: é o estado normal de todo candidato novo, no minuto seguinte ao
    primeiro acesso (FR-061). {% endcomment %}
 <p class="sub">Você ainda não possui inscrições.</p>
+{% comment %} Quem entra com outro e-mail abre outra conta, e lia só a frase acima (237, FR-13902). {% endcomment %}
+<p class="sub">Já se inscreveu com outro e-mail? Saia e entre com ele. Se o perdeu, fale com {% include "portal/_atendimento.html" %}.</p>
 <p><a class="principal" href="{% url 'portal:vitrine' %}">Ver processos seletivos</a></p>
 {% if pode_retomar %}
 {% comment %}

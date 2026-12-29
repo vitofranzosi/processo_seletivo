@@ -191,7 +191,7 @@ def _da_fila(editais):
                 nome=f"Aviso: {origem}" if origem else "Aviso",
                 resultado=resultado,
                 tom=tom,
-                endereco=destinatario.endereco,
+                endereco=destinatario.para_onde_foi,
                 tentativas=len(tentativas),
                 ultima_em=ultima.iniciada_em if ultima else None,
                 motivo=explicar(registro.detalhe_tecnico) if registro else "",

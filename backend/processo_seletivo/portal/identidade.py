@@ -22,7 +22,7 @@ obsoleto até a pessoa sair e entrar — e a regra é que corrigir o nome alcanc
 """
 
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime
 
 from django.conf import settings
 
@@ -30,6 +30,8 @@ from processo_seletivo.identidade.models import CandidateIdentity
 from processo_seletivo.inscricoes.domain.pessoais import digitos, formatar_cpf
 
 CHAVE_SESSAO = "portal_identidade"
+#: Quando se provou o e-mail que abriu esta sessão (237, D-003).
+CHAVE_DA_PROVA = "portal_identidade_provada_em"
 PREFIXO_DEMONSTRACAO = "demo"
 #: A pessoa já viu, neste acesso, a pendência de identificação (191, D-002). Mora aqui porque é
 #: `abrir_sessao` e `encerrar` que delimitam o acesso.
@@ -75,10 +77,7 @@ def contexto_candidato(request):
 
 
 def identidade_da_sessao(request) -> IdentidadeDoCandidato | None:
-    guardado = request.session.get(CHAVE_SESSAO)
-    if not guardado:
-        return None
-    return contrato_de(_registro(guardado))
+    return contrato_de(identidade_autenticada(request))
 
 
 def _registro(identidade_id) -> CandidateIdentity | None:
@@ -109,31 +108,70 @@ def contrato_de(registro: CandidateIdentity | None) -> IdentidadeDoCandidato | N
     )
 
 
-def abrir_sessao(request, registro: CandidateIdentity) -> IdentidadeDoCandidato:
+def abrir_sessao(request, registro: CandidateIdentity, *, provado_em) -> IdentidadeDoCandidato:
     """Autentica — e a primeira coisa que faz é trocar o identificador da sessão (FR-035).
 
     Sem a rotação, quem induzir a pessoa a usar uma sessão conhecida antes de entrar continua
     dentro dela depois: o desafio inteiro é contornado sem ser tocado. `cycle_key` troca o
     identificador e preserva o conteúdo, que é o necessário para não perder o destino de retorno.
+
+    **`provado_em` é quando o código do e-mail foi conferido, e não agora** (237, D-003). Um convite
+    deixado aberto noutro computador entra depois, sem código novo, na conta que o e-mail abre
+    naquele momento; com o instante da prova, a sessão que nasce dela já vem de antes do corte.
     """
     request.session.cycle_key()
     request.session[CHAVE_SESSAO] = str(registro.pk)
+    renovar_sessao(request, provado_em)
     # Acesso novo, redirecionamento novo (191, D-002): `cycle_key` preserva o conteúdo, e a marca
     # do acesso anterior sobreviveria a ele.
     request.session.pop(CHAVE_IDENTIFICACAO_MOSTRADA, None)
     return contrato_de(registro)
 
 
+def renovar_sessao(request, instante) -> None:
+    """Esta sessão continua depois de um corte: é a de quem praticou o ato (237, FR-13911)."""
+    request.session[CHAVE_DA_PROVA] = instante.isoformat()
+
+
+def _vale(request, sessoes_desde) -> bool:
+    """A sessão é de depois do corte da conta? Sem corte, toda sessão vale, como sempre valeu."""
+    if sessoes_desde is None:
+        return True
+    provada_em = request.session.get(CHAVE_DA_PROVA)
+    return bool(provada_em) and datetime.fromisoformat(provada_em) >= sessoes_desde
+
+
+def ha_sessao(request) -> bool:
+    """Há sessão que ainda vale — para quem decide antes de ler o objeto pedido."""
+    guardado = request.session.get(CHAVE_SESSAO)
+    if not guardado:
+        return False
+    contas = CandidateIdentity.objects.filter(pk=guardado)
+    cortes = list(contas.values_list("sessoes_desde", flat=True))
+    if cortes and not _vale(request, cortes[0]):
+        encerrar(request)
+        return False
+    return True
+
+
 def identidade_autenticada(request) -> CandidateIdentity | None:
-    """O registro, para quem precisa dele — e não do contrato."""
+    """O registro, para quem precisa dele — e não do contrato.
+
+    A sessão que não vale mais perde a chave aqui, e a resposta é a de quem não entrou.
+    """
     guardado = request.session.get(CHAVE_SESSAO)
     if not guardado:
         return None
-    return _registro(guardado)
+    registro = _registro(guardado)
+    if registro is not None and not _vale(request, registro.sessoes_desde):
+        encerrar(request)
+        return None
+    return registro
 
 
 def encerrar(request):
     request.session.pop(CHAVE_SESSAO, None)
+    request.session.pop(CHAVE_DA_PROVA, None)
     request.session.pop(CHAVE_IDENTIFICACAO_MOSTRADA, None)
 
 

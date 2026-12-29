@@ -2,11 +2,12 @@
 
 from django.urls import path
 
-from processo_seletivo.apoio import views
+from processo_seletivo.apoio import recuperacao, views
 
 urlpatterns = [
     path("", views.procurar, name="apoio"),
     path("pessoas/<uuid:conta_id>", views.pessoa, name="apoio-pessoa"),
+    path("pessoas/<uuid:conta_id>/recuperar", recuperacao.recuperar, name="apoio-recuperar"),
     path(
         "pessoas/<uuid:conta_id>/inscricoes/<uuid:inscricao_id>/reenviar-confirmacao",
         views.reenviar_confirmacao,

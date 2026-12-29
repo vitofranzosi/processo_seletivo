@@ -31,6 +31,7 @@ from processo_seletivo.convocacao.application import renuncia as nucleo
 from processo_seletivo.convocacao.domain import nomes
 from processo_seletivo.convocacao.models import RenunciaAVaga
 from processo_seletivo.identidade.application import confirmacao
+from processo_seletivo.identidade.domain.enderecos import encobrir
 from processo_seletivo.inscricoes.domain.autenticidade import codigo_de_verificacao_da_renuncia
 from processo_seletivo.inscricoes.infrastructure import comprovante_pdf
 from processo_seletivo.inscricoes.models import Inscricao
@@ -91,12 +92,6 @@ def _contexto(request, registro, versao):
         "atendimento": identificacao.da_unidade(registro.edital.institution_scope).canal(),
         **views._mensagens(request),
     }
-
-
-def _oculto(email):
-    """`ma•••@ex.br`: o bastante para a pessoa reconhecer a caixa, e não para outra anotá-la."""
-    nome, _, dominio = (email or "").partition("@")
-    return f"{nome[:2]}•••@{dominio}" if dominio else ""
 
 
 def _outras_inscricoes(registro, conteudo):
@@ -170,7 +165,7 @@ def renunciar(request, inscricao_id):
             or not set(listas) <= {c["lista"] for c in convocacoes},
             "outras": _outras_inscricoes(registro, versao.content),
             "leitura": admitida.assinatura,
-            "email": _oculto(principal.email_como_informado if principal else ""),
+            "email": encobrir(principal.email_como_informado if principal else ""),
             "mudou": mudou,
         },
         status=409 if mudou else 200,

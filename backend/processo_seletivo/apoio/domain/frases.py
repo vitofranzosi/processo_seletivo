@@ -105,6 +105,7 @@ ATOS_DA_PESSOA = {
     "ALTERAR_CADASTRO": "Alterou o cadastro",
     "RECONCILIAR_CONTA": "Ligou um e-mail à conta que já tinha",
     "RETOMAR_CONTA": "Retomou a conta que já tinha",
+    "RECUPERAR_ACESSO": "Recuperou o acesso, com o e-mail que a equipe aprovou",
     "CONVOCACAO_LER": "Abriu a convocação",
     "CONVOCACAO_APRESENTAR": "Enviou um documento da convocação",
     "CONVOCACAO_RENUNCIAR": "Renunciou à vaga",

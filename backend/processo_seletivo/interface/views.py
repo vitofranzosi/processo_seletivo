@@ -6660,6 +6660,12 @@ OPERACOES = {
     "ALTERAR_CADASTRO": "Alteração do cadastro",
     "RECONCILIAR_CONTA": "Ligação de um e-mail à conta anterior",
     "RETOMAR_CONTA": "Retomada da conta anterior",
+    # A recuperação de quem perdeu todos os e-mails (237). Os três primeiros são da equipe, e têm o
+    # escopo dela; o último é da titular.
+    "RECUPERACAO_PEDIR": "Pedido de recuperação de acesso de candidato",
+    "RECUPERACAO_APROVAR": "Aprovação de recuperação de acesso de candidato",
+    "RECUPERACAO_ENCERRAR": "Encerramento de recuperação de acesso de candidato",
+    "RECUPERAR_ACESSO": "Recuperação do acesso pela titular",
     "ACESSO_CONCEDER": "Concessão de acesso",
     "ACESSO_REVOGAR": "Revogação de acesso",
     # Quem acompanha as inscrições de um Edital (233, FR-13509). Escritas, porque a central é ponta.

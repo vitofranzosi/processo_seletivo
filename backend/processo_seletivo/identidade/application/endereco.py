@@ -10,6 +10,7 @@ convocação (`019`); o aviso precisa exatamente dela, e duas cópias divergiria
 uma pessoa receberia a convocação num endereço e o aviso da mesma chamada em outro.
 """
 
+from processo_seletivo.identidade.domain.enderecos import canonizar
 from processo_seletivo.identidade.models import CandidateEmail
 
 
@@ -44,4 +45,33 @@ def enderecos_das_inscricoes(inscricoes):
     }
 
 
-__all__ = ["endereco_da_inscricao", "enderecos_das_inscricoes"]
+def enderecos_da_conta(subject) -> set:
+    """Os e-mails provados da conta, na forma canônica."""
+    credenciais = CandidateEmail.objects.filter(identidade__subject=subject)
+    return set(credenciais.values_list("email_canonico", flat=True))
+
+
+def endereco_vigente(inscricao, gravado: str) -> str:
+    """O endereço gravado, se ainda é da conta; senão, o principal dela (237, FR-13912).
+
+    **Para o que foi endereçado antes e sai depois**: o aviso confirmado guarda o endereço, e entre
+    a confirmação e o envio o e-mail pode ter saído da conta — porque a pessoa o removeu, ou porque
+    o perdeu. A caixa pode estar com outra pessoa, e a mensagem é de quem tem a conta.
+
+    A conta sem e-mail provado, anterior ao login por código, fica no gravado: não há outro. E o
+    aviso que não é de candidato, o da programação de quem avalia (`179`), também.
+    """
+    if inscricao is None:
+        return gravado
+    da_conta = enderecos_da_conta(inscricao.identity_subject)
+    if not da_conta or canonizar(gravado) in da_conta:
+        return gravado
+    return endereco_da_inscricao(inscricao)
+
+
+__all__ = [
+    "endereco_da_inscricao",
+    "endereco_vigente",
+    "enderecos_da_conta",
+    "enderecos_das_inscricoes",
+]

@@ -1,12 +1,13 @@
 """A identidade do candidato, suas credenciais e o desafio que prova o controle de um endereço.
 
-Três tabelas, e nenhuma delas concede permissão: o candidato não é ator institucional, e é a
+Quatro tabelas, e nenhuma delas concede permissão: o candidato não é ator institucional, e é a
 Inscrição que ele possui, não um escopo (P-006). A ligação com `Inscricao` é **por valor**, através
 do `subject` — não é chave estrangeira, e não passa a ser: a `010` tem proibição expressa de tocar
 naquele campo (FR-042). É essa ausência que obriga o bloqueio compartilhado da reconciliação.
 """
 
 import uuid
+from datetime import timedelta
 
 from django.db import models
 from django.db.models import Q
@@ -55,6 +56,11 @@ class CandidateIdentity(models.Model):
     # cadastros de antes da `180`: eles a informam na próxima vaga que abrirem (FR-8302).
     data_nascimento = models.DateField(null=True, blank=True)
     created_at = models.DateTimeField()
+    # Quando um e-mail sai da conta, a sessão aberta por ele tem de cair junto (237, FR-13911): ela
+    # dura duas semanas, e quem ficou com a caixa continuaria dentro. A sessão guarda só o
+    # identificador da conta, e procurá-la obrigaria a abrir uma por uma; por isso o corte fica
+    # aqui, e quem o lê é `portal/identidade.py`. Nulo é "nenhum e-mail saiu": toda sessão vale.
+    sessoes_desde = models.DateTimeField(null=True, blank=True)
 
     def __str__(self):
         return f"Identidade {self.subject}"
@@ -184,3 +190,118 @@ class DesafioDeAcesso(models.Model):
 
     def __str__(self):
         return f"Desafio {self.finalidade} para {self.email_canonico}"
+
+
+#: Por quanto tempo a aprovação espera a titular entrar (237, FR-13927). Cobre um fim de semana.
+VALIDADE_DA_APROVACAO = timedelta(days=5)
+
+
+class RecuperacaoDeAcesso(models.Model):
+    """O pedido de quem enviou inscrição e perdeu todos os e-mails da conta (237).
+
+    **Uma pessoa da equipe pede, outra aprova, e só a titular efetiva**, provando o e-mail novo por
+    código e confirmando o CPF. Que as duas sejam distintas é restrição do banco, e não só do
+    comando: é o que impede uma pessoa sozinha de abrir a conta de um candidato.
+
+    **Mora aqui, e não em `apoio`**: é esta linha que decide quem entra, e nenhuma regra pode ler os
+    registros do apoio, que têm prazo (`tests/test_apoio_nao_decide.py`).
+
+    A situação é derivada dos instantes. A linha muda; a prova dos atos é a trilha.
+    """
+
+    class Prova(models.TextChoices):
+        PRESENCIAL = "PRESENCIAL", "Documento oficial original com foto, mostrado pessoalmente"
+        REQUERIMENTO_ASSINADO = (
+            "REQUERIMENTO_ASSINADO",
+            "Requerimento com assinatura eletrônica verificada",
+        )
+
+    class Situacao(models.TextChoices):
+        A_ESPERA = "A_ESPERA", "À espera de aprovação"
+        APROVADA = "APROVADA", "Aprovada, à espera de a pessoa entrar"
+        VENCIDA = "VENCIDA", "Aprovação vencida"
+        EFETIVADA = "EFETIVADA", "Concluída"
+        ENCERRADA = "ENCERRADA", "Encerrada"
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    conta = models.ForeignKey(
+        CandidateIdentity, on_delete=models.PROTECT, related_name="recuperacoes"
+    )
+    institution_scope = models.CharField(max_length=255)
+    email_canonico = models.CharField(max_length=254)
+    email_como_informado = models.CharField(max_length=254)
+    prova = models.CharField(max_length=32, choices=Prova.choices)
+    # Quando a pessoa pediu, dito por quem registra: é o único instante que o GPS não sabe, e a
+    # decisão sobre o prazo, que não é daqui, depende dele (FR-13928).
+    recebido_em = models.DateTimeField()
+    motivo = models.TextField()
+    pedido_por = models.CharField(max_length=255)
+    pedido_em = models.DateTimeField()
+    aprovado_por = models.CharField(max_length=255, blank=True, default="")
+    aprovado_em = models.DateTimeField(null=True, blank=True)
+    encerrado_por = models.CharField(max_length=255, blank=True, default="")
+    encerrado_em = models.DateTimeField(null=True, blank=True)
+    motivo_do_encerramento = models.TextField(blank=True, default="")
+    efetivado_em = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["conta"],
+                condition=Q(encerrado_em__isnull=True, efetivado_em__isnull=True),
+                name="uq_recuperacao_aberta_por_conta",
+            ),
+            models.UniqueConstraint(
+                fields=["email_canonico"],
+                condition=Q(encerrado_em__isnull=True, efetivado_em__isnull=True),
+                name="uq_recuperacao_aberta_por_email",
+            ),
+            models.CheckConstraint(
+                condition=~Q(aprovado_por=models.F("pedido_por")),
+                name="ck_recuperacao_por_duas_pessoas",
+            ),
+            models.CheckConstraint(
+                condition=Q(aprovado_em__isnull=True, aprovado_por="")
+                | (Q(aprovado_em__isnull=False) & ~Q(aprovado_por="")),
+                name="ck_recuperacao_aprovada_por_alguem",
+            ),
+            models.CheckConstraint(
+                condition=Q(efetivado_em__isnull=True)
+                | Q(aprovado_em__isnull=False, encerrado_em__isnull=True),
+                name="ck_recuperacao_efetivada_so_aprovada",
+            ),
+            models.CheckConstraint(
+                condition=Q(encerrado_em__isnull=True)
+                | (~Q(encerrado_por="") & ~Q(motivo_do_encerramento="")),
+                name="ck_recuperacao_encerrada_com_motivo",
+            ),
+            models.CheckConstraint(
+                condition=~Q(motivo="") & ~Q(pedido_por=""),
+                name="ck_recuperacao_com_motivo",
+            ),
+        ]
+
+    def __str__(self):
+        return f"recuperação de acesso {self.pk}"
+
+    @property
+    def vence_em(self):
+        return self.aprovado_em + VALIDADE_DA_APROVACAO if self.aprovado_em else None
+
+    def situacao(self, agora):
+        if self.efetivado_em:
+            return self.Situacao.EFETIVADA
+        if self.encerrado_em:
+            return self.Situacao.ENCERRADA
+        if not self.aprovado_em:
+            return self.Situacao.A_ESPERA
+        return self.Situacao.APROVADA if agora < self.vence_em else self.Situacao.VENCIDA
+
+    @classmethod
+    def aprovadas(cls, agora):
+        """As que ainda abrem uma conta: aprovadas, não usadas, não encerradas e no prazo."""
+        return cls.objects.filter(
+            aprovado_em__gt=agora - VALIDADE_DA_APROVACAO,
+            encerrado_em__isnull=True,
+            efetivado_em__isnull=True,
+        )

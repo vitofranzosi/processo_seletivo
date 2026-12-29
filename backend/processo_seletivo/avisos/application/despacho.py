@@ -49,6 +49,7 @@ from processo_seletivo.avisos.application.comando import origens_em_espera
 from processo_seletivo.avisos.domain import estado as estado_
 from processo_seletivo.avisos.domain import nomes, resposta
 from processo_seletivo.avisos.domain.mensagem import CABECALHOS, para_a_pessoa
+from processo_seletivo.identidade.application.endereco import endereco_vigente
 from processo_seletivo.shared.correio import novo_identificador
 
 logger = logging.getLogger("processo_seletivo.avisos")
@@ -383,12 +384,17 @@ def _iniciar(destinatario, numero, resumo):
                 _interromper_pelo_despacho(destinatario.aviso, motivo, agora)
                 resumo.interrompidos += 1
                 return None
+        # Relido a cada tentativa: o e-mail confirmado pode ter saído da conta (237, FR-13912).
+        endereco = endereco_vigente(destinatario.inscricao, destinatario.endereco)
         return TentativaDeEnvio.objects.create(
-            destinatario=destinatario, numero=numero, iniciada_em=agora
+            destinatario=destinatario,
+            numero=numero,
+            iniciada_em=agora,
+            endereco_usado=endereco if endereco != destinatario.endereco else "",
         )
 
 
-def _mensagem(destinatario, conexao):
+def _mensagem(destinatario, conexao, endereco):
     """A mensagem de uma pessoa, preparada e validada **antes** da rede (`R-004`, fase 1).
 
     Sanear o endereço e montar o MIME aqui faz o `ValueError` de endereço ou codificação acontecer
@@ -409,7 +415,7 @@ def _mensagem(destinatario, conexao):
         subject=assunto,
         body=corpo,
         from_email=remetente,
-        to=[destinatario.endereco],
+        to=[endereco],
         headers={**CABECALHOS, "Message-ID": novo_identificador()},
         connection=conexao,
     )
@@ -417,7 +423,7 @@ def _mensagem(destinatario, conexao):
     if html:
         mensagem.attach_alternative(html, "text/html")
     codificacao = mensagem.encoding or settings.DEFAULT_CHARSET
-    sanitize_address(destinatario.endereco, codificacao)
+    sanitize_address(endereco, codificacao)
     # O remetente vazio só existe fora de produção, que recusa subir sem `DEFAULT_FROM_EMAIL`.
     if mensagem.from_email:
         sanitize_address(mensagem.from_email, codificacao)
@@ -532,7 +538,9 @@ def despachar(*, limite=None):
                 resumo.avisos.add(destinatario.aviso_id)
                 identificador = ""
                 try:
-                    mensagem = _mensagem(destinatario, conexao)
+                    mensagem = _mensagem(
+                        destinatario, conexao, tentativa.endereco_usado or destinatario.endereco
+                    )
                 except (ValueError, UnicodeError) as erro:
                     classificacao = resposta.na_preparacao(erro)
                 else:

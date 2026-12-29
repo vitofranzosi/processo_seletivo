@@ -1,0 +1,15 @@
+{% autoescape off %}{% comment %}
+A recuperação concluída (237), aos e-mails que saíram da conta. É a última mensagem que eles recebem
+dela, e diz por quê.
+A PRIMEIRA LINHA É O ASSUNTO.
+{% endcomment %}O e-mail da sua conta mudou — Seleções {{ assinatura }}
+
+A sua conta de candidato passou a abrir por outro e-mail: {{ endereco }}.
+
+Este endereço não a abre mais e não receberá outros avisos dela.
+
+Se não foi você, fale agora com {{ atendimento }}. Para desfazer, será preciso provar quem você é.
+
+{{ assinatura }} — Seleções
+Esta mensagem é automática; não responda.
+{% endautoescape %}
