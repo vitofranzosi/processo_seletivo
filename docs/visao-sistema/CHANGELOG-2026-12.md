@@ -1232,6 +1232,17 @@ Descrita sobre a `main` em `4c2ac6ef`, que já traz o PR #756. O PR não tem mig
 - **Duas notas das Novidades**, do #752 (a vaga de cota sem ninguém) e do #756.
 - Rótulos e frases foram conferidos no código. As telas não foram abertas nesta atualização.
 
+# Atualização de 29/12/2026 da Visão do Sistema: o Apoio ao atendimento e a recuperação de acesso (235 a 237)
+
+Descrita sobre a `main` em `f10d48f3`, que traz os PRs #768 e #769, e com o texto da caixa cheia, que entra junto com esta atualização.
+
+- **Seção nova, `#apoio-ao-atendimento`**, em *Acompanhar e operar em escala*, depois da central de captação: o que se procura e o que se vê, o que o GPS passou a registrar, quem vê e a recuperação de acesso (`#recuperacao-de-acesso`).
+- **Corrigidos** os trechos que ficaram falsos: são doze papéis, e não onze; o aviso de mudança de acesso sai também quando o endereço entra pela confirmação do CPF; e a trilha da unidade mostra o nome de quem foi consultado no Apoio.
+- **Também mudaram** o menu da gestão, os dois catálogos de e-mails, os dados pessoais, as rotas, o catálogo de capacidades, as perguntas frequentes e o glossário.
+- **Duas notas das Novidades**, uma do #768 e outra do #769, só para quem tem a capacidade.
+- **Pendente:** a validação institucional das provas, dos representantes, da guarda do requerimento, da regra do prazo e dos prazos do registro; e a medida, com duas pessoas da equipe, do tempo de pedir e aprovar. Os números da Maturidade não foram recontados.
+- Rótulos e frases foram conferidos no código. As telas não foram abertas nesta atualização.
+
 # Atualização de 29/12/2026 da Visão do Sistema: o contato do Edital (238)
 
 Descrita na própria branch do PR #770, a pedido do usuário, e não depois do merge. O PR traz duas migrations (`processos/0009` e `processos/0010`, a do horário de atendimento) e retira a configuração `PORTAL_ATENDIMENTO`.

@@ -87,12 +87,15 @@ def ler(inscricoes, *, agora=None):
         # diante nada da convocação espera por ela.
         renunciou = chamada is not None and inscricao.pk in renuncias
         passo = None if renunciou else _passo_da_convocacao(inscricao, versao, chamada, agora)
+        da_chamada = _convocacao(chamada, agora, passo, renunciou=renunciou)
+        # Só a linha da convocação em aberto diz os devolvidos; vencido o prazo, ela não os diz.
+        ditos = passo.devolvidos if passo is not None and da_chamada.pode else ()
         candidatas = (
             _enviar(inscricao, versao.content, agora),
             _cancelar(inscricao, versao.content, agora),
             _recorrer(inscricao),
-            _convocacao(chamada, agora, passo, renunciou=renunciou),
-            None if renunciou else _documentos(chamada),
+            da_chamada,
+            None if renunciou else _documentos(chamada, ditos),
             None if renunciou else _requerimento(inscricao, versao.content),
             _renunciar(inscricao, agora),
             _identificar_se(identificacoes.get(inscricao.pk)),
@@ -236,10 +239,12 @@ def _devolvidos(lida):
         itens = [item for item in lida.projecao.tarefas_de_documento if item.com_motivo]
     elif lida.a_levar is not None:
         itens = lida.a_levar.pendentes
-    return tuple(
-        f"{item.nome} ({item.motivo.strip().rstrip('.')})" if item.motivo.strip() else item.nome
-        for item in itens
-    )
+    return tuple(_devolvido(item.nome, item.motivo) for item in itens)
+
+
+def _devolvido(nome, motivo):
+    motivo = motivo.strip().rstrip(".")
+    return f"{nome} ({motivo})" if motivo else nome
 
 
 def _convocacao(chamada, agora, passo=None, *, renunciou=False):
@@ -331,8 +336,12 @@ def _sem_registro(leitura):
     ]
 
 
-def _documentos(chamada):
-    """Como está cada documento da convocação, com o motivo que a comissão escreveu."""
+def _documentos(chamada, ditos=()):
+    """Como está cada documento da convocação, com o motivo que a comissão escreveu.
+
+    `ditos` são os devolvidos que a linha da convocação já traz: repeti-los aqui punha o mesmo
+    documento e o mesmo motivo em duas linhas seguidas.
+    """
     if chamada is None:
         return None
     leitura = documentos.leitura_da_chamada(chamada)
@@ -340,13 +349,17 @@ def _documentos(chamada):
         return None
     partes = _sem_registro(leitura)
     for estado, rotulo in _ESTADO_DO_DOCUMENTO:
-        deles = [_com_o_motivo(lido) for lido in leitura.pedidos if lido.estado == estado]
+        deles = [
+            _com_o_motivo(lido)
+            for lido in leitura.pedidos
+            if lido.estado == estado and not _ja_dito(lido, ditos)
+        ]
         if deles:
             partes.append(f"{rotulo}: {', '.join(deles)}")
     if not partes:
         return None
     falta = any(
-        lido.estado == da_convocacao.ITEM_PENDENTE
+        (lido.estado == da_convocacao.ITEM_PENDENTE and not _ja_dito(lido, ditos))
         or (lido.estado == da_convocacao.ITEM_A_APRESENTAR and lido.obrigatorio)
         for lido in leitura.pedidos
     )
@@ -355,8 +368,17 @@ def _documentos(chamada):
     )
 
 
+def _motivo(lido):
+    return lido.conferencia.motivo if lido.conferencia is not None else ""
+
+
+def _ja_dito(lido, ditos):
+    pendente = lido.estado == da_convocacao.ITEM_PENDENTE
+    return pendente and _devolvido(lido.nome, _motivo(lido)) in ditos
+
+
 def _com_o_motivo(lido):
-    motivo = lido.conferencia.motivo if lido.conferencia is not None else ""
+    motivo = _motivo(lido)
     pendente = lido.estado == da_convocacao.ITEM_PENDENTE
     return f"{lido.nome} (motivo: {motivo.rstrip('.')})" if pendente and motivo else lido.nome
 

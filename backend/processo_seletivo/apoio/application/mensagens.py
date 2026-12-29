@@ -25,7 +25,8 @@ from processo_seletivo.identidade.models import DesafioDeAcesso
 BOM, RUIM, DUVIDA, NEUTRO = "bom", "ruim", "duvida", "neutro"
 TETO = 60
 #: O que o servidor respondeu, para quem precisa decidir por isso e não pela frase.
-SAIU, RECUSADA, NAO_SAIU, INCERTA = "saiu", "recusada", "nao_saiu", "incerta"
+SAIU, RECUSADA, ADIADA = "saiu", "recusada", "adiada"
+NAO_SAIU, INCERTA = "nao_saiu", "incerta"
 
 _RESULTADO = {
     dos_avisos.ACEITA: ("Aceita pelo servidor de correio", BOM),
@@ -68,9 +69,11 @@ def _desfecho(envio):
         return SAIU
     if envio.resultado == dos_avisos.INDETERMINADA:
         return INCERTA
-    definitiva = envio.resultado == dos_avisos.FALHA_DEFINITIVA
-    recusada = definitiva and recusou_o_destinatario(envio.detalhe_tecnico)
-    return RECUSADA if recusada else NAO_SAIU
+    if not recusou_o_destinatario(envio.detalhe_tecnico):
+        return NAO_SAIU
+    # A resposta foi sobre o endereço. A temporária é o caso da caixa cheia: não é defeito do nosso
+    # envio, e também não prova que o endereço não existe.
+    return RECUSADA if envio.resultado == dos_avisos.FALHA_DEFINITIVA else ADIADA
 
 
 def da_pessoa(conta, enderecos, inscricoes):
