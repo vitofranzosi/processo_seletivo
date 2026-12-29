@@ -13,6 +13,8 @@ from django.db import models
 from django.db.models import Q
 from django.db.models.functions import Lower
 
+from processo_seletivo.inscricoes.storage import ArmazenamentoPrivado
+
 PREFIXO = "cand"
 # Dez minutos, e o mesmo prazo para as duas coisas que expiram: o código e a decisão de
 # reconciliar que ele abre. Duas durações diferentes seriam duas explicações a dar.
@@ -196,6 +198,11 @@ class DesafioDeAcesso(models.Model):
 VALIDADE_DA_APROVACAO = timedelta(days=5)
 
 
+def caminho_do_requerimento(instancia, nome_enviado):
+    """O nome físico, sem nada do nome enviado, que costuma trazer o da pessoa (240, FR-14202)."""
+    return f"recuperacoes/{instancia.pk}/{uuid.uuid4().hex}.pdf"
+
+
 class RecuperacaoDeAcesso(models.Model):
     """O pedido de quem enviou inscrição e perdeu todos os e-mails da conta (237).
 
@@ -235,6 +242,17 @@ class RecuperacaoDeAcesso(models.Model):
     # decisão sobre o prazo, que não é daqui, depende dele (FR-13928).
     recebido_em = models.DateTimeField()
     motivo = models.TextField()
+    # O requerimento assinado, como chegou: impresso ou regravado, a assinatura eletrônica se perde
+    # (240). Vazio na prova presencial, e no pedido de antes da `240`. **Nunca cópia de documento.**
+    arquivo = models.FileField(
+        storage=ArmazenamentoPrivado(),
+        upload_to=caminho_do_requerimento,
+        max_length=255,
+        blank=True,
+        default="",
+    )
+    tamanho = models.PositiveBigIntegerField(null=True, blank=True)
+    content_hash = models.CharField(max_length=64, blank=True, default="")
     pedido_por = models.CharField(max_length=255)
     pedido_em = models.DateTimeField()
     aprovado_por = models.CharField(max_length=255, blank=True, default="")
@@ -279,10 +297,29 @@ class RecuperacaoDeAcesso(models.Model):
                 condition=~Q(motivo="") & ~Q(pedido_por=""),
                 name="ck_recuperacao_com_motivo",
             ),
+            models.CheckConstraint(
+                condition=Q(arquivo="") | Q(prova="REQUERIMENTO_ASSINADO"),
+                name="ck_recuperacao_presencial_sem_arquivo",
+            ),
+            models.CheckConstraint(
+                condition=Q(arquivo="", content_hash="", tamanho__isnull=True)
+                | (~Q(arquivo="") & ~Q(content_hash="") & Q(tamanho__isnull=False)),
+                name="ck_recuperacao_arquivo_com_resumo",
+            ),
         ]
 
     def __str__(self):
         return f"recuperação de acesso {self.pk}"
+
+    @property
+    def nome_original(self):
+        """O nome de quem baixa o requerimento: o enviado não se guarda (240, FR-14202)."""
+        return "requerimento.pdf"
+
+    @property
+    def falta_o_requerimento(self) -> bool:
+        """O pedido de antes da `240`, que não recebia o arquivo da própria prova."""
+        return self.prova == self.Prova.REQUERIMENTO_ASSINADO and not self.arquivo
 
     @property
     def vence_em(self):

@@ -14,6 +14,7 @@ Nada aqui toca inscrição, documento, ordem, vaga ou prazo (FR-13932).
 
 from dataclasses import dataclass
 
+from django.conf import settings
 from django.db import IntegrityError, transaction
 from django.db.models import Q
 from django.utils import timezone
@@ -30,6 +31,7 @@ from processo_seletivo.inscricoes.models import Inscricao
 from processo_seletivo.seguranca.application.authorization import require_permission
 from processo_seletivo.shared import requisicao
 from processo_seletivo.shared.api.problems import DomainError
+from processo_seletivo.shared.arquivos import aceitar, resumo, tamanho_legivel
 
 PEDIR = "recuperacao:pedir"
 APROVAR = "recuperacao:aprovar"
@@ -39,6 +41,20 @@ SEM_INSCRICAO_ENVIADA = "sem_inscricao_enviada"
 FORA_DA_UNIDADE = "fora_da_unidade"
 
 APROVACAO_VENCIDA = "Aprovação vencida"
+
+#: O que fazer com o arquivo que não serve. A regra é a de todo PDF do GPS, e o conselho dela não
+#: serve aqui: converter a foto ou reduzir o arquivo regravaria o requerimento, e a assinatura se
+#: perderia (240).
+_PECA_O_ORIGINAL = (
+    "Peça à pessoa o PDF original, com a assinatura eletrônica dentro: foto, impressão e arquivo "
+    "convertido ou reduzido não a trazem."
+)
+_ARQUIVO_QUE_NAO_SERVE = {
+    "file_is_an_image": f"Este arquivo é uma imagem. {_PECA_O_ORIGINAL}",
+    "file_not_pdf": f"Este arquivo não é um PDF. {_PECA_O_ORIGINAL}",
+    "file_too_large": "Este arquivo passa do limite de {limite}. Não o reduza: a assinatura se "
+    "perderia. Peça à pessoa um requerimento menor, assinado de novo, ou a prova presencial.",
+}
 _ABERTA = Q(encerrado_em__isnull=True, efetivado_em__isnull=True)
 
 
@@ -56,8 +72,12 @@ def impedimento(conta, escopo) -> str:
     return ""
 
 
-def pedir(ator, conta, *, email, prova, recebido_em, motivo, agora=None):
-    """Registra que a prova foi conferida. Nada muda no acesso até outra pessoa aprovar."""
+def pedir(ator, conta, *, email, prova, recebido_em, motivo, requerimento=None, agora=None):
+    """Registra que a prova foi conferida. Nada muda no acesso até outra pessoa aprovar.
+
+    `requerimento` é o PDF assinado, obrigatório quando é ele a prova, para a segunda pessoa
+    conferir o que a primeira conferiu (240). O GPS não valida a assinatura (FR-14208).
+    """
     require_permission(ator, PEDIR)
     agora = agora or timezone.now()
     motivo = (motivo or "").strip()
@@ -66,6 +86,7 @@ def pedir(ator, conta, *, email, prova, recebido_em, motivo, agora=None):
         raise DomainError("email_invalido", "Informe um e-mail válido.", campo="email")
     if prova not in RecuperacaoDeAcesso.Prova.values:
         raise DomainError("prova_obrigatoria", "Diga qual prova foi conferida.", campo="prova")
+    _exigir_requerimento(prova, requerimento)
     if recebido_em is None:
         raise DomainError(
             "recebimento_obrigatorio",
@@ -79,30 +100,19 @@ def pedir(ator, conta, *, email, prova, recebido_em, motivo, agora=None):
     if not motivo:
         raise DomainError("motivo_obrigatorio", "Escreva o motivo.", campo="motivo")
     canonico = canonizar(informado)
+    recuperacao = RecuperacaoDeAcesso(
+        conta=conta,
+        institution_scope=ator.institution_scope,
+        email_canonico=canonico,
+        email_como_informado=informado,
+        prova=prova,
+        recebido_em=recebido_em,
+        motivo=motivo,
+        pedido_por=ator.subject,
+        pedido_em=agora,
+    )
     try:
-        with transaction.atomic():
-            conta = CandidateIdentity.objects.select_for_update().get(pk=conta.pk)
-            _exigir_que_caiba(conta, ator.institution_scope)
-            _exigir_email_utilizavel(conta, canonico)
-            _encerrar_as_vencidas(ator, conta, canonico, agora)
-            abertas = RecuperacaoDeAcesso.objects.filter(_ABERTA)
-            if abertas.filter(conta=conta).exists():
-                raise _ja_ha_pedido()
-            if abertas.filter(email_canonico=canonico).exists():
-                raise _email_indisponivel()
-            recuperacao = RecuperacaoDeAcesso.objects.create(
-                conta=conta,
-                institution_scope=ator.institution_scope,
-                email_canonico=canonico,
-                email_como_informado=informado,
-                prova=prova,
-                recebido_em=recebido_em,
-                motivo=motivo,
-                pedido_por=ator.subject,
-                pedido_em=agora,
-            )
-            _registrar(ator, recuperacao, "RECUPERACAO_PEDIR", PEDIR, agora, motivo)
-            avisados = _enderecos(conta)
+        avisados = _gravar_o_pedido(ator, conta, recuperacao, requerimento, agora)
     except IntegrityError as erro:
         # Dois pedidos ao mesmo tempo, de contas diferentes, para o mesmo e-mail novo: a trava da
         # conta não os serializa, e quem o faz é a restrição do banco.
@@ -115,6 +125,65 @@ def pedir(ator, conta, *, email, prova, recebido_em, motivo, agora=None):
         pessoa=conta.subject,
     )
     return recuperacao
+
+
+def _exigir_requerimento(prova, arquivo):
+    """O arquivo que a prova pede, e só ele (FR-14200, FR-14201)."""
+    if prova == RecuperacaoDeAcesso.Prova.PRESENCIAL:
+        if arquivo is not None:
+            raise DomainError(
+                "arquivo_na_prova_presencial",
+                "Na conferência presencial nada se anexa: o GPS não recebe cópia de documento.",
+                campo="requerimento",
+            )
+        return
+    if arquivo is None:
+        raise DomainError(
+            "requerimento_obrigatorio", "Anexe o requerimento assinado.", campo="requerimento"
+        )
+    try:
+        aceitar(
+            arquivo,
+            nome_original=arquivo.name,
+            limite_em_bytes=settings.ARQUIVOS_CANDIDATOS_LIMITE_BYTES,
+        )
+    except DomainError as recusa:
+        texto = _ARQUIVO_QUE_NAO_SERVE.get(recusa.code, recusa.detail)
+        limite = tamanho_legivel(settings.ARQUIVOS_CANDIDATOS_LIMITE_BYTES)
+        raise DomainError(
+            recusa.code, texto.replace("{limite}", limite), recusa.status, campo="requerimento"
+        ) from None
+
+
+def _gravar_o_pedido(ator, conta, recuperacao, requerimento, agora):
+    """O pedido e o arquivo dele, ou nenhum dos dois: o que se desfaz no banco sai do disco.
+
+    Devolve os e-mails da conta, a avisar.
+    """
+    try:
+        with transaction.atomic():
+            conta = CandidateIdentity.objects.select_for_update().get(pk=conta.pk)
+            canonico = recuperacao.email_canonico
+            _exigir_que_caiba(conta, ator.institution_scope)
+            _exigir_email_utilizavel(conta, canonico)
+            _encerrar_as_vencidas(ator, conta, canonico, agora)
+            abertas = RecuperacaoDeAcesso.objects.filter(_ABERTA)
+            if abertas.filter(conta=conta).exists():
+                raise _ja_ha_pedido()
+            if abertas.filter(email_canonico=canonico).exists():
+                raise _email_indisponivel()
+            if requerimento is not None:
+                recuperacao.content_hash = resumo(requerimento)
+                recuperacao.tamanho = requerimento.size
+                recuperacao.arquivo.save("requerimento.pdf", requerimento, save=False)
+            recuperacao.save(force_insert=True)
+            _registrar(ator, recuperacao, "RECUPERACAO_PEDIR", PEDIR, agora, recuperacao.motivo)
+            # Ainda com a trava: o e-mail que sair da conta logo depois também precisa saber.
+            return _enderecos(conta)
+    except Exception:
+        if recuperacao.arquivo:
+            recuperacao.arquivo.storage.delete(recuperacao.arquivo.name)
+        raise
 
 
 def aprovar(ator, recuperacao_id, *, agora=None):
@@ -130,6 +199,12 @@ def aprovar(ator, recuperacao_id, *, agora=None):
                 403,
             )
         _exigir_situacao(recuperacao, agora, RecuperacaoDeAcesso.Situacao.A_ESPERA)
+        if recuperacao.falta_o_requerimento:
+            raise DomainError(
+                "sem_requerimento",
+                "Este pedido não tem o requerimento anexado. Encerre-o e registre outro.",
+                409,
+            )
         _exigir_que_caiba(conta, recuperacao.institution_scope)
         _exigir_email_utilizavel(conta, recuperacao.email_canonico)
         recuperacao.aprovado_por = ator.subject
@@ -160,6 +235,26 @@ def encerrar(ator, recuperacao_id, *, motivo, agora=None):
         )
         _encerrar(ator, recuperacao, motivo, permissao, agora)
     return recuperacao
+
+
+def requerimento_ao_alcance(ator, conta, recuperacao_id):
+    """O pedido com requerimento que este ator pode abrir, ou `None` (FR-14204)."""
+    require_permission(ator, PEDIR if ator is not None and ator.can(PEDIR) else APROVAR)
+    return (
+        RecuperacaoDeAcesso.objects.filter(
+            pk=recuperacao_id, conta=conta, institution_scope=ator.institution_scope
+        )
+        .exclude(arquivo="")
+        .first()
+    )
+
+
+def registrar_abertura(ator, recuperacao, *, falha="", agora=None):
+    """Quem abriu o requerimento, ou por que ele não pôde ser entregue (FR-14205)."""
+    operacao = "RECUPERACAO_REQUERIMENTO_FALHA" if falha else "RECUPERACAO_REQUERIMENTO_ABRIR"
+    permissao = PEDIR if ator.can(PEDIR) else APROVAR
+    with transaction.atomic():
+        _registrar(ator, recuperacao, operacao, permissao, agora or timezone.now(), falha)
 
 
 @dataclass(frozen=True)

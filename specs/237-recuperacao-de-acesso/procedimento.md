@@ -1,6 +1,6 @@
 # Procedimento: candidato que perdeu o e-mail
 
-Anexo da [spec](spec.md). As provas, a representação e a guarda do requerimento dependem da validação institucional. Os prazos de resposta são sugestão.
+Anexo da [spec](spec.md). As provas, a representação e o prazo de guarda do requerimento dependem da validação institucional. Os prazos de resposta são sugestão.
 
 ## Quem recebe a mensagem
 
@@ -16,13 +16,13 @@ Anexo da [spec](spec.md). As provas, a representação e a guarda do requeriment
 
    Foto e cópia de documento não servem. Se chegarem, apague. O e-mail antigo ajuda a achar a pessoa, e não é exigido.
 5. **Confira o nome e os números visíveis do CPF** com a página da pessoa no Apoio ao atendimento.
-6. **Registre o pedido** nessa página. No motivo, diga onde e por quem a prova foi conferida. Se alguém pede por outra pessoa, diga também o nome dele e o fundamento, como "mãe" ou "procuração". Não escreva e-mail, CPF nem telefone.
+6. **Registre o pedido** nessa página. Se a prova é o requerimento, anexe o PDF original, e não a impressão: ele perde a assinatura. Só ele se anexa. No motivo, diga onde e por quem a prova foi conferida. Se alguém pede por outra pessoa, diga também o nome dele e o fundamento, como "mãe" ou "procuração". Não escreva e-mail, CPF nem telefone.
 7. **Chame quem aprova.**
 
 ## Quem aprova
 
 8. **É outra pessoa, sempre.** Ninguém cuida do próprio caso, nem do de parente.
-9. **Leia os fatos da página**, como o último uso do e-mail antigo. Não são conclusão. Na dúvida, telefone para o número da inscrição ou peça a prova presencial. Aprove, ou encerre com motivo.
+9. **Abra o requerimento** e compare o e-mail novo, o nome e os números visíveis do CPF com a página. Para conferir a assinatura de novo, baixe o original. **Leia os fatos da página**, como o último uso do e-mail antigo. Não são conclusão. Na dúvida, telefone para o número da inscrição ou peça a prova presencial. Aprove, ou encerre com motivo.
 10. **Responda ao e-mail novo:**
 
 > Olá. O seu pedido foi aprovado. Entre no portal com este e-mail até [data], informe o código que vai chegar e confirme o CPF da inscrição. Depois disso, só este e-mail abre a sua conta. Nenhum prazo mudou.

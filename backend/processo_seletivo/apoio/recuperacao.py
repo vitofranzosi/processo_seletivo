@@ -20,6 +20,7 @@ from processo_seletivo.identidade.application import recuperacao
 from processo_seletivo.identidade.models import RecuperacaoDeAcesso
 from processo_seletivo.inscricoes.domain.pessoais import mascarar_cpf
 from processo_seletivo.interface import identidade
+from processo_seletivo.portal.arquivos import ArquivoIndisponivel, copia_verificada, entregar
 from processo_seletivo.seguranca.application.authorization import (
     base_de_permissao,
     require_authorization_base,
@@ -69,6 +70,43 @@ def recuperar(request, conta_id):
     )
 
 
+@require_http_methods(["GET"])
+def requerimento(request, conta_id, recuperacao_id):
+    """O requerimento assinado, conferido antes de sair um byte (240, FR-14204 a FR-14206).
+
+    `?baixar=1` entrega o original para o validador do ITI: aberto no navegador, serve para ler.
+    """
+    ator = identidade.ator_da_sessao(request)
+    if ator is None:
+        return identidade.pedir_identificacao(request)
+    require_authorization_base(
+        ator.can(consulta.CONSULTAR) and pode_abrir(ator),
+        bases=[BASE_DO_PEDIDO, BASE_DA_APROVACAO],
+    )
+    conta = procura.conta_ao_alcance(ator, conta_id)
+    registro = recuperacao.requerimento_ao_alcance(ator, conta, recuperacao_id)
+    if registro is None:
+        raise procura.nao_encontrado()
+    try:
+        copia, calculado = copia_verificada(registro)
+    except ArquivoIndisponivel:
+        raise _nao_entregue(ator, registro, "O arquivo não foi encontrado.") from None
+    if calculado != registro.content_hash:
+        copia.close()
+        raise _nao_entregue(ator, registro, "O arquivo não é mais o que foi recebido.")
+    recuperacao.registrar_abertura(ator, registro)
+    return entregar(registro, anexo=bool(request.GET.get("baixar")), verificado=copia)
+
+
+def _nao_entregue(ator, registro, falha):
+    recuperacao.registrar_abertura(ator, registro, falha=falha)
+    return DomainError(
+        "requerimento_indisponivel",
+        f"{falha} A falha foi registrada. Avise a equipe técnica do GPS.",
+        409,
+    )
+
+
 def _praticar(request, ator, conta):
     acao = request.POST.get("acao")
     if acao == "pedir":
@@ -79,6 +117,7 @@ def _praticar(request, ator, conta):
             prova=request.POST.get("prova", ""),
             recebido_em=_instante(request.POST.get("recebido_em", "")),
             motivo=request.POST.get("motivo", ""),
+            requerimento=request.FILES.get("requerimento"),
         )
     # O identificador diz sobre qual o ato recai: o de uma página antiga não alcança o pedido novo.
     escolhida = conta.recuperacoes.filter(pk=_uuid(request.POST.get("recuperacao"))).first()

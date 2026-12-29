@@ -9,6 +9,11 @@ urlpatterns = [
     path("pessoas/<uuid:conta_id>", views.pessoa, name="apoio-pessoa"),
     path("pessoas/<uuid:conta_id>/recuperar", recuperacao.recuperar, name="apoio-recuperar"),
     path(
+        "pessoas/<uuid:conta_id>/recuperar/<uuid:recuperacao_id>/requerimento",
+        recuperacao.requerimento,
+        name="apoio-requerimento",
+    ),
+    path(
         "pessoas/<uuid:conta_id>/inscricoes/<uuid:inscricao_id>/reenviar-confirmacao",
         views.reenviar_confirmacao,
         name="apoio-reenviar-confirmacao",

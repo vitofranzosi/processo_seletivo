@@ -20,6 +20,7 @@ e **não calcula nem sugere prazo** (FR-13928): essa decisão é de outra autori
   <dl class="dados-do-ato">
     <dt>E-mail novo</dt><dd class="endereco-no-titulo"><strong>{{ registro.email_como_informado }}</strong></dd>
     <dt>Prova conferida</dt><dd>{{ registro.get_prova_display }}</dd>
+    {% include "interface/apoio/_requerimento.html" %}
     <dt>Motivo</dt><dd>{{ registro.motivo|linebreaksbr }}</dd>
     <dt>A pessoa pediu</dt><dd>{{ registro.recebido_em|date:"d/m/Y \à\s H\hi" }}</dd>
     <dt>Registrado</dt><dd>{{ registro.pedido_em|date:"d/m/Y \à\s H\hi" }}, por {% nome_de_pessoa registro.pedido_por %}</dd>
@@ -43,8 +44,12 @@ e **não calcula nem sugere prazo** (FR-13928): essa decisão é de outra autori
   <p><a href="{% url 'interface:apoio-pessoa' conta.pk %}#linha-do-tempo">Ver a linha do tempo, com as mudanças de e-mail</a></p>
   <p class="ajuda">São fatos, e não conclusão: um uso recente pode ser de quem ficou com a caixa.</p>
 </section>
+{% if registro.falta_o_requerimento %}
+<p class="aviso" role="status">Este pedido é de antes de o GPS receber o requerimento, e não pode ser aprovado. Encerre-o e peça que registrem outro, com o arquivo.</p>
+{% else %}
 <section aria-labelledby="titulo-da-consequencia" class="consequencias">
   <h2 id="titulo-da-consequencia">Ao aprovar</h2>
+  {% if registro.arquivo %}<p>Antes, <a href="{% url 'interface:apoio-requerimento' conta.pk registro.pk %}" target="_blank" rel="noopener">abra o requerimento</a> e compare: o e-mail novo, <strong class="endereco-no-titulo">{{ registro.email_como_informado }}</strong>, o nome{% if cpf %} e o CPF {{ cpf }}{% endif %}.</p>{% endif %}
   <ul>
     <li>A pessoa pode entrar com o e-mail novo, com o código e o CPF, por cinco dias.</li>
     <li><strong>Quando ela entrar, todos os e-mails de hoje saem da conta</strong>, e quem estiver com a conta aberta terá de entrar de novo. Não há como reverter.</li>
@@ -56,6 +61,7 @@ e **não calcula nem sugere prazo** (FR-13928): essa decisão é de outra autori
     <p class="salvar"><button type="submit" name="acao" value="aprovar" class="botao">Aprovar o e-mail novo</button></p>
   </form>
 </section>
+{% endif %}
 {% endif %}
 
 <section aria-labelledby="titulo-do-encerramento" class="consequencias">
@@ -88,10 +94,10 @@ e **não calcula nem sugere prazo** (FR-13928): essa decisão é de outra autori
     <li>Confirme que a pessoa não abre nenhum dos e-mails da conta. Se abre um, ela resolve sozinha, em “Acesso à conta”.</li>
     <li>Outra pessoa, com o papel de Gestor, precisa aprovar.</li>
     <li>O pedido não suspende prazo nem reserva vaga.</li>
-    <li>O documento e o requerimento não entram no GPS.</li>
+    <li>Só o requerimento assinado se anexa. Cópia de documento, nunca: se a pessoa mandou, apague.</li>
   </ul>
 </section>
-<form method="post" class="confirmar" novalidate>
+<form method="post" enctype="multipart/form-data" class="confirmar" novalidate>
   {% csrf_token %}
   <p class="campo">
     <label for="email">E-mail novo <span class="obrigatorio" aria-hidden="true">*</span></label>
@@ -101,6 +107,11 @@ e **não calcula nem sugere prazo** (FR-13928): essa decisão é de outra autori
     <legend>Que prova foi conferida? <span class="obrigatorio" aria-hidden="true">*</span></legend>
     {% for valor, rotulo in provas %}<p class="opcao"><input type="radio" id="prova-{{ forloop.counter }}" name="prova" value="{{ valor }}" required{% if digitado.prova == valor %} checked{% endif %}><label for="prova-{{ forloop.counter }}">{{ rotulo }}</label></p>{% endfor %}
   </fieldset>
+  <p class="campo">
+    <label for="requerimento">Requerimento assinado, em PDF</label>
+    <input type="file" class="arquivo" id="requerimento" name="requerimento" accept="application/pdf,.pdf" aria-describedby="ajuda-requerimento{% if recusa.campo == 'requerimento' %} recusa{% endif %}"{% if recusa.campo == "requerimento" %} aria-invalid="true"{% endif %}>
+    <span class="ajuda" id="ajuda-requerimento">{% if recusa and digitado.prova == "REQUERIMENTO_ASSINADO" %}<strong>Escolha o arquivo de novo</strong>: ele não fica na página depois de uma recusa. {% endif %}Só quando a prova é o requerimento. Anexe o arquivo original, e não a impressão, depois de conferir a assinatura em validar.iti.gov.br: o GPS não a confere.</span>
+  </p>
   <p class="campo">
     <label for="recebido_em">Quando a pessoa pediu <span class="obrigatorio" aria-hidden="true">*</span></label>
     <input type="datetime-local" id="recebido_em" name="recebido_em" value="{{ digitado.recebido_em }}" max="{{ agora_no_campo }}" required aria-required="true"{% if recusa.campo == "recebido_em" %} aria-invalid="true" aria-describedby="recusa"{% endif %}>
