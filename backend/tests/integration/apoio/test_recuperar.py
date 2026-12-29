@@ -61,7 +61,7 @@ def test_a_jornada_das_duas_pessoas(equipe, conta):
 
     vazia = texto(lucia.get(pagina(conta)))
     assert "O pedido não suspende prazo nem reserva vaga" in vazia
-    assert "não entram no GPS" in vazia
+    assert "Cópia de documento, nunca" in vazia
     assert lucia.post(pagina(conta), formulario()).status_code == 302
 
     a_espera = texto(lucia.get(pagina(conta)))

@@ -13,7 +13,7 @@ from processo_seletivo.identidade.models import DesafioDeAcesso, RecuperacaoDeAc
 from processo_seletivo.inscricoes.models import Inscricao
 from processo_seletivo.interface.identidade import ESCOPO_PADRAO, permissoes_de
 from processo_seletivo.seguranca.domain import Actor
-from tests.fixtures.candidato import CPF_MARIA, MARIA, PERFIL_DOCENTE, registrar
+from tests.fixtures.candidato import CPF_MARIA, MARIA, PERFIL_DOCENTE, pdf, registrar
 
 NOVO = "ana.nova@exemplo.test"
 PERDIDO = MARIA.email
@@ -91,6 +91,8 @@ def pedir(conta, *, ator=LUCIA, email=NOVO, **campos):
         "motivo": "Saiu do emprego e perdeu a caixa. Assinatura conferida no validador.",
         **campos,
     }
+    if dados["prova"] == PROVA:
+        dados.setdefault("requerimento", pdf("requerimento-de-ana.pdf"))
     return recuperacao.pedir(ator, conta, email=email, **dados)
 
 

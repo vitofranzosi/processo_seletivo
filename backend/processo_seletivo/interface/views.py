@@ -6725,6 +6725,8 @@ OPERACOES = {
     "RECUPERACAO_PEDIR": "Pedido de recuperação de acesso de candidato",
     "RECUPERACAO_APROVAR": "Aprovação de recuperação de acesso de candidato",
     "RECUPERACAO_ENCERRAR": "Encerramento de recuperação de acesso de candidato",
+    "RECUPERACAO_REQUERIMENTO_ABRIR": "Abertura do requerimento de recuperação de acesso",
+    "RECUPERACAO_REQUERIMENTO_FALHA": "Requerimento de recuperação de acesso que não abriu",
     "RECUPERAR_ACESSO": "Recuperação do acesso pela titular",
     "ACESSO_CONCEDER": "Concessão de acesso",
     "ACESSO_REVOGAR": "Revogação de acesso",

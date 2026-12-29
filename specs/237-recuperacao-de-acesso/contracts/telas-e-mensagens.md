@@ -24,13 +24,13 @@
 
 | `acao` | Campos | Permissão | Recusas, na própria página, com os campos preservados |
 |---|---|---|---|
-| `pedir` | `email`, `prova`, `recebido_em`, `motivo` | `recuperacao:pedir` | e-mail inválido; "já é desta conta: a pessoa pode entrar por ele"; "este e-mail não pode ser usado, peça outro"; prova ou motivo em falta; data futura; já há pedido em aberto |
+| `pedir` | `email`, `prova`, `recebido_em`, `motivo`; `requerimento` (240) | `recuperacao:pedir` | e-mail inválido; "já é desta conta: a pessoa pode entrar por ele"; "este e-mail não pode ser usado, peça outro"; prova ou motivo em falta; data futura; já há pedido em aberto |
 | `aprovar` | `recuperacao` | `recuperacao:aprovar` | quem pediu não aprova (403); já decidida; a conta deixou de caber |
 | `encerrar` | `recuperacao`, `motivo` | qualquer das duas | motivo em falta; já efetivada, com a hora |
 
 Ato aceito redireciona para a página. `recuperacao` diz sobre qual o ato recai: o de uma página antiga não alcança outra.
 
-**Textos fixos**: "O pedido não suspende prazo nem reserva vaga." · "Ao entrar pelo e-mail novo, todos os e-mails de hoje saem da conta." · "O documento e o requerimento não entram no GPS." · "Não escreva e-mail, CPF nem telefone no motivo."
+**Textos fixos**: "O pedido não suspende prazo nem reserva vaga." · "Ao entrar pelo e-mail novo, todos os e-mails de hoje saem da conta." · "Só o requerimento assinado se anexa. Cópia de documento, nunca: se a pessoa mandou, apague." (240) · "Não escreva e-mail, CPF nem telefone no motivo."
 
 **Quando não cabe**
 
