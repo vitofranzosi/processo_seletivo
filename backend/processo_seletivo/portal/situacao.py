@@ -1004,14 +1004,13 @@ def _acao_do_desfecho(
     # O próximo passo, o mesmo da página da convocação (FR-6410 da `156`; 214, FR-11809).
     aceite = atendimento.proximo_passo_em_texto
     if atendimento.vaga_confirmada:
-        # **Diz e leva** (241, FR-14306): "Nada por enquanto." calava o que vem depois, e a frase do
+        # **Leva aos próximos passos** (241, FR-14306): "Nada por enquanto." os calava, e a frase do
         # Edital não tinha link nenhum.
         return Acao(
             da_pagina.NADA_MAIS_POR_AQUI,
             link=reverse("portal:convocacao", args=[inscricao.id]),
-            link_rotulo=da_pagina.VER_O_QUE_VEM_DEPOIS,
+            link_rotulo=da_pagina.VER_OS_PROXIMOS_PASSOS,
             recurso=recurso,
-            aceite=aceite,
             **_requerimento_da_vaga_confirmada(
                 requerimento, politica, desfecho, obrigacoes, conferir
             ),

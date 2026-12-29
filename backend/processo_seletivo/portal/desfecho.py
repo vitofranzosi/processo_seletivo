@@ -28,11 +28,10 @@ FUNDAMENTO_DA_CONVOCACAO = "Fundamento da convocação"
 MOTIVO_DA_REVISAO = "Motivo da revisão"
 
 ENCERRADA = "Esta convocação está encerrada para você."
-#: Logo antes do que vem depois, e não na frase do ato (241, FR-14303): com ela na mesma frase, a
-#: pessoa lia o que o registro não é sem ter lido o que ele é.
-AINDA_NAO_E_MATRICULA = (
-    "Esta confirmação ainda não é a matrícula, a bolsa nem o contrato: o que vem depois acontece "
-    "fora desta página."
+#: No fim da página, com os dados do ato (241, FR-14303). Dita ao lado dos próximos passos, punha em
+#: dúvida a vaga que a pessoa acabava de ganhar, e não dizia o que fazer.
+RESSALVA_DA_CONFIRMACAO = (
+    "A confirmação da vaga não substitui a matrícula, a concessão da bolsa nem a contratação."
 )
 
 #: O fato atestado, dito como a pessoa o diria (FR-6407): um por espécie de atestado da `019`.
@@ -140,10 +139,10 @@ def titulo_do_painel(especie, *, nome):
     return f"{saudacao}{', ' + quem if quem else ''}! Você tem uma convocação."
 
 
-def parabens(nome):
-    """O título do bloco de quem teve a vaga confirmada (241, FR-14301)."""
+def titulo_da_vaga_confirmada(nome):
+    """O do painel verde de quem teve a vaga confirmada (241, FR-14301)."""
     quem = primeiro_nome(nome)
-    return f"Parabéns{', ' + quem if quem else ''}!"
+    return f"Parabéns{', ' + quem if quem else ''}! Sua vaga está confirmada."
 
 
 def do_desfecho(desfecho, convocacao):
@@ -171,16 +170,16 @@ def _data(instante):
 
 
 __all__ = [
-    "AINDA_NAO_E_MATRICULA",
     "ENCERRADA",
     "FATO_ATESTADO",
     "FUNDAMENTO_DA_CONVOCACAO",
     "FUNDAMENTO_DO_REGISTRO",
     "MOTIVO_DA_REVISAO",
+    "RESSALVA_DA_CONFIRMACAO",
     "do_desfecho",
     "frase_da_convocacao",
     "frase_da_revisao",
     "frase_do_desfecho",
     "fundamento_do_registro",
-    "parabens",
+    "titulo_da_vaga_confirmada",
 ]
