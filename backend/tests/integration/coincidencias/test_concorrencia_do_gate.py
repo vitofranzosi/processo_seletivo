@@ -21,7 +21,7 @@ def test_nova_submissao_invalida_assinatura_lida_antes_do_ato(caso_de_cpf_da_mar
         edital=primeira.edital,
         profile_id=PERFIL_DOCENTE,
         status=Inscricao.Status.SUBMETIDA,
-        nome="Submissão concorrente",
+        nome_civil="Submissão concorrente",
         cpf=primeira.cpf,
         cpf_normalizado=primeira.cpf_normalizado,
         data_nascimento=date(1990, 5, 20),

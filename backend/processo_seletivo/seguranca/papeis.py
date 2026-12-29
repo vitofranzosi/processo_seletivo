@@ -278,6 +278,9 @@ TABELAS_APPEND_ONLY = (
     # O que a comissão disse a quem teve a vaga confirmada (241): a pessoa agiu pelo que leu, e o
     # texto daquele dia precisa continuar legível.
     "convocacao_textodepoisdavaga",
+    # O nome social, e desde quando vale (243): é por ele que se sabe com que nome cada documento
+    # saiu. Reescrevê-lo faria o comprovante que a pessoa guardou deixar de conferir.
+    "identidade_nomesocialregistrado",
 )
 
 # A reserva da 186 é efêmera e precisa de DELETE para a limpeza, mas nunca de UPDATE. Ela não entra

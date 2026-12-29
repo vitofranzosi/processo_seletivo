@@ -49,7 +49,7 @@ e **não calcula nem sugere prazo** (FR-13928): essa decisão é de outra autori
 {% else %}
 <section aria-labelledby="titulo-da-consequencia" class="consequencias">
   <h2 id="titulo-da-consequencia">Ao aprovar</h2>
-  {% if registro.arquivo %}<p>Antes, <a href="{% url 'interface:apoio-requerimento' conta.pk registro.pk %}" target="_blank" rel="noopener">abra o requerimento</a> e compare: o e-mail novo, <strong class="endereco-no-titulo">{{ registro.email_como_informado }}</strong>, o nome{% if cpf %} e o CPF {{ cpf }}{% endif %}.</p>{% endif %}
+  {% if registro.arquivo %}<p>Antes, <a href="{% url 'interface:apoio-requerimento' conta.pk registro.pk %}" target="_blank" rel="noopener">abra o requerimento</a> e compare: o e-mail novo, <strong class="endereco-no-titulo">{{ registro.email_como_informado }}</strong>, o nome{% if cpf %} e o CPF {{ cpf }}{% endif %}.{% if conta.nome_social %} Esta pessoa usa nome social, e o documento pode trazer o nome civil: nome diferente não é motivo para recusar. Confira pelo CPF.{% endif %}</p>{% endif %}
   <ul>
     <li>A pessoa pode entrar com o e-mail novo, com o código e o CPF, por cinco dias.</li>
     <li><strong>Quando ela entrar, todos os e-mails de hoje saem da conta</strong>, e quem estiver com a conta aberta terá de entrar de novo. Não há como reverter.</li>

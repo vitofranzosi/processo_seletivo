@@ -36,7 +36,7 @@ def test_a_restricao_existe_no_banco(selecao):
                 identity_subject=MARIA.subject,
                 edital_id=selecao.id,
                 profile_id=PERFIL_DOCENTE,
-                nome=MARIA.nome,
+                nome_civil=MARIA.nome,
                 cpf=MARIA.cpf,
                 cpf_normalizado="12345678909",
                 email=MARIA.email,

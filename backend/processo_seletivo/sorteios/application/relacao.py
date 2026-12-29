@@ -173,7 +173,12 @@ def publicar_relacao(
         relacao.save()
         ParticipanteHabilitado.objects.bulk_create(
             [
-                ParticipanteHabilitado(relacao=relacao, inscricao=inscricao, numero_publico=numero)
+                ParticipanteHabilitado(
+                    relacao=relacao,
+                    inscricao=inscricao,
+                    numero_publico=numero,
+                    nome_publicado=inscricao.nome,
+                )
                 for numero, inscricao in participantes
             ]
         )

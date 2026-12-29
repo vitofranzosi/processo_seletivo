@@ -94,7 +94,7 @@ def test_o_convite_deixado_aberto_nao_entra_depois(duas_caixas):
     conta.credenciais.filter(email_canonico=NOVO).delete()
     sem_email = CandidateIdentity.objects.create(
         subject="cand:legada",
-        nome="Outra",
+        nome_civil="Outra",
         cpf_normalizado="98765432100",
         created_at=timezone.now(),
     )

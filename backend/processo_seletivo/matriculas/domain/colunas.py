@@ -95,11 +95,13 @@ class Dossie:
     modalidade_code: str | None
     polo: str
     edital_codigo: str
+    #: Como a pessoa é tratada (243): a coluna leva o civil, e o relatório a chama por este.
+    tratada: str = ""
 
     @property
     def quem(self) -> str:
         """Como esta pessoa é nomeada no relatório de lacunas e nas recusas."""
-        return f"{self.nome} ({self.protocolo})"
+        return f"{self.tratada or self.nome} ({self.protocolo})"
 
 
 @dataclass(frozen=True)

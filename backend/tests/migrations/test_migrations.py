@@ -60,6 +60,8 @@ APPS = (
 # voltar `publicacoes` uma migration desaplica também o que depende dela, e exigir ali o conjunto
 # inteiro cobraria triggers de apps que o próprio teste acabou de desmontar.
 TRIGGERS_POR_APP = {
+    # O histórico do nome social da 243.
+    "identidade": ("nome_social_registrado_append_only",),
     "coincidencias": (
         "solicitacaodeevidencia_append_only",
         "evidenciadeidentificacao_append_only",
@@ -1180,7 +1182,11 @@ def test_a_022_nao_acrescenta_migration_aos_apps_que_ela_apenas_le():
         # **Sobe para 13 com a 204**: a `inscricoes/0013` acrescenta o grupo de prioridade que a
         # pessoa escolheu. Nula em toda inscrição de antes, que é "este Edital não tem grupos"
         # (FR-10807).
-        "inscricoes": 13,
+        # **Sobe para 14 com a 243**: a `inscricoes/0014` separa o nome civil do nome social. A
+        # coluna existente muda de nome, com os valores que tem, e `nome` volta calculada pelo
+        # banco. O gatilho da enviada passa a admitir só a cópia do nome social da conta
+        # (FR-14502).
+        "inscricoes": 14,
         # **Sobe para 3 com a 029**, e a justificativa é própria: a `processos/0003` dá ao Edital a
         # declaração do Requerimento de Matrícula — se o certame o exige, em que momento, e com que
         # texto de veracidade. Não é a 022 tocando o que lê: é outra feature, dizendo o que o

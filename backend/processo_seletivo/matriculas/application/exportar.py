@@ -170,7 +170,7 @@ def _identidades(alcancados) -> dict:
         )
     }
     return {
-        subject: (identidade.nome, principais.get(identidade.id, ""))
+        subject: (identidade.nome_civil, principais.get(identidade.id, ""))
         for subject, identidade in identidades.items()
     }
 
@@ -235,7 +235,8 @@ def compor(*, ator, edital, especie: str, referencia: str) -> Composicao:
             protocolo=inscricao.protocolo,
             # O nome da identidade, e o congelado da Inscrição quando aquela ainda não o tem: um
             # `NOME` vazio num arquivo de matrícula seria pior que o nome de meses atrás.
-            nome=nome or inscricao.nome,
+            nome=nome or inscricao.nome_civil,
+            tratada=inscricao.nome_social,
             cpf=inscricao.cpf_normalizado,
             email=email or inscricao.email,
             requerimento=requerimento,
@@ -264,6 +265,11 @@ def compor(*, ator, edital, especie: str, referencia: str) -> Composicao:
                 for declarado in (
                     declaracoes.por_inscricao[alcancado.inscricao.id] for alcancado in alcancados
                 )
+            ),
+            com_nome_social=sorted(
+                (alcancado.inscricao.protocolo, alcancado.inscricao.nome_social)
+                for alcancado in alcancados
+                if alcancado.inscricao.nome_social
             ),
         ),
         requerimentos=requerimentos,

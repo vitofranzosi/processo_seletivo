@@ -81,7 +81,7 @@ def inscricao(selecao, *, subject, cpf, status="RASCUNHO", perfil=PERFIL_DOCENTE
         identity_subject=subject,
         edital_id=selecao.id,
         profile_id=perfil,
-        nome=campos.get("nome", "Maria Silva"),
+        nome_civil=campos.get("nome", "Maria Silva"),
         cpf=cpf,
         cpf_normalizado=cpf,
         email=campos.get("email", "m@ex.br"),

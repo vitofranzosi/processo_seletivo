@@ -173,7 +173,7 @@ def test_o_nome_e_o_email_da_identidade_prevalecem(cenario, quem_exporta):
     edital, convocadas = cenario
     identidade = CandidateIdentity.objects.create(
         subject=convocadas[0].identity_subject,
-        nome="Joana Ferreira Gonçalves",
+        nome_civil="Joana Ferreira Gonçalves",
         cpf_normalizado="11144477735",
         created_at=timezone.now(),
     )

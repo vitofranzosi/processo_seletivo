@@ -228,7 +228,7 @@ def inscrever(
             identity_subject=f"cpf:candidato-{numero:04d}",
             edital=edital,
             profile_id=perfil or PROFILE_ID,
-            nome=f"Candidata {numero}",
+            nome_civil=f"Candidata {numero}",
             cpf="111.444.777-35",
             cpf_normalizado="11144477735",
             email=f"candidata{numero}@exemplo.br",

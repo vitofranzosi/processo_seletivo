@@ -758,6 +758,7 @@ def exportar_pessoa(actor, *, edital_id, inscricao_id, correlation_id=""):
 
 #: O que serve a quem trabalha com as pessoas; depois destas, uma coluna por documento (FR-12295).
 COLUNAS = ("Perfil", "Nome", "Protocolo", "No pacote")
+NOME_CIVIL = "Nome civil"
 #: O ✓ sozinho é só do que a comissão conferiu, como na tela do setor (UX-3747).
 CONFERIDO = "✓"
 SEM_CONFERENCIA = "✓ sem conferência"
@@ -902,13 +903,19 @@ def _indices(actor, verificacao, identificador, agora):
         for leitura in leituras
         for documento in leitura.pessoa.documentos
     )
-    relacao, conferencia = [[*COLUNAS, *colunas]], [list(COLUNAS_DA_CONFERENCIA)]
+    # A coluna só existe quando alguém tem nome social (243, FR-14503): a relação dos demais pacotes
+    # continua a que era.
+    ha_nome_civil = any(leitura.pessoa.nome_civil for leitura in leituras)
+    perfil_, nome_, *demais = COLUNAS
+    cabecalho = [perfil_, nome_, *([NOME_CIVIL] if ha_nome_civil else []), *demais]
+    relacao, conferencia = [[*cabecalho, *colunas]], [list(COLUNAS_DA_CONFERENCIA)]
     for leitura in leituras:
         pessoa = leitura.pessoa
         relacao.append(
             [
                 pessoa.perfil_nome,
                 pessoa.nome,
+                *([pessoa.nome_civil or pessoa.nome] if ha_nome_civil else []),
                 pessoa.protocolo,
                 "sim" if leitura.incluida else "não",
                 *_celulas(leitura, colunas),

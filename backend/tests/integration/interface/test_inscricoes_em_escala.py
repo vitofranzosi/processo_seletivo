@@ -61,7 +61,7 @@ def inscrever(
             edital=edital,
             profile_id=perfil,
             modality_id=modalidade,
-            nome=f"{nome} {numero:03d}",
+            nome_civil=f"{nome} {numero:03d}",
             cpf="529.982.247-25",
             cpf_normalizado="52998224725",
             email=f"escala{numero}@exemplo.br",

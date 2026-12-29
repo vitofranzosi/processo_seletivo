@@ -266,5 +266,16 @@ def retomar(*, vazia: CandidateIdentity, destino: CandidateIdentity) -> bool:
         registrar_ato(
             destino, operacao="RETOMAR_CONTA", detalhe={"conta_descartada": str(travada.pk)}
         )
+        if travada.nome_social:
+            # O que ela acabou de informar vale mais que o que a conta antiga tinha (243):
+            # descartado com a conta vazia, o nome civil voltaria a aparecer sem ninguém ter
+            # pedido.
+            from processo_seletivo.identidade.application import nome_social
+
+            nome_social.gravar(
+                destino,
+                travada.nome_social,
+                responsavel=nome_social.responsavel_de(travada.subject),
+            )
         travada.delete()
     return True

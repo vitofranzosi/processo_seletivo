@@ -28,14 +28,14 @@ CPF_DE_JOAO = "98765432100"
 
 def legada(selecao, cpf, email=ENDERECO, perfil=PERFIL_DOCENTE):
     identidade = CandidateIdentity.objects.create(
-        subject=novo_subject(), nome="Alguém", cpf_normalizado=cpf, created_at=timezone.now()
+        subject=novo_subject(), nome_civil="Alguém", cpf_normalizado=cpf, created_at=timezone.now()
     )
     Inscricao.objects.create(
         id=uuid.uuid4(),
         identity_subject=identidade.subject,
         edital_id=selecao.id,
         profile_id=perfil,
-        nome="Alguém",
+        nome_civil="Alguém",
         cpf=cpf,
         cpf_normalizado=cpf,
         email=email,

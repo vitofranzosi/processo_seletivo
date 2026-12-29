@@ -41,7 +41,7 @@ def inscricao(selecao, identidade, *, perfil=PERFIL_DOCENTE, enviada=False):
         identity_subject=identidade.subject,
         edital_id=selecao.id,
         profile_id=perfil,
-        nome=identidade.nome,
+        nome_civil=identidade.nome,
         cpf=CPF,
         cpf_normalizado=identidade.cpf_normalizado,
         email=MEU,

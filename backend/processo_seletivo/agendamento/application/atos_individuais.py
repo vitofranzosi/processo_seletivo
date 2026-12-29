@@ -359,6 +359,7 @@ def _ato_de_horario(
             situacao=nomes.AGENDADO,
             banca=banca,
             banca_nome=banca.nome,
+            nome_publicado=inscricao.nome,
             inicio=horario.inicio,
             fim=horario.fim,
             substitui=publicado,
@@ -458,6 +459,7 @@ def cancelar(*, actor, edital, etapa_id, inscricao_id, motivo, idempotency_key, 
             ato=ato,
             inscricao=inscricao,
             situacao=nomes.CANCELADO,
+            nome_publicado=inscricao.nome,
             substitui=publicado,
         )
         _gravar_documento(ato, conteudo)

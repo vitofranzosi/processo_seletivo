@@ -81,7 +81,7 @@ pedi-la sobre o que a pessoa não viu. Seus dados e arquivos continuam onde esta
 <section aria-labelledby="dados">
   <h2 id="dados">Seus dados</h2>
   <dl class="dados">
-    <dt>Nome</dt><dd>{{ inscricao.nome }}</dd>
+    {% for rotulo, valor in inscricao.os_dois_nomes %}<dt>{{ rotulo }}</dt><dd>{{ valor }}</dd>{% endfor %}
     <dt>CPF</dt><dd>{{ inscricao.cpf }}</dd>
     {% comment %}
     A data vem do cadastro, e não do rascunho: é no envio que ela congela na inscrição (180, R3). Sem

@@ -469,7 +469,7 @@ def entrar_como_titular(client, inscricao):
     registro, _ = CandidateIdentity.objects.get_or_create(
         subject=inscricao.identity_subject,
         defaults={
-            "nome": inscricao.nome,
+            "nome_civil": inscricao.nome,
             "cpf_normalizado": inscricao.cpf_normalizado,
             "data_nascimento": inscricao.data_nascimento or NASCIMENTO_PADRAO,
             "created_at": timezone.now(),

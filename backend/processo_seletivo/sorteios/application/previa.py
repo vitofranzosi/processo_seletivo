@@ -507,8 +507,8 @@ def _congelados(relacao):
     return [
         {
             "numero": participante.numero_publico,
-            "nome": nome_na_publicacao(participante.inscricao.nome),
-            "protocolo": participante.inscricao.protocolo or "",
+            "nome": nome_na_publicacao(participante.nome),
+            "protocolo": participante.protocolo or "",
         }
         for participante in relacao.participantes.select_related("inscricao").order_by(
             "numero_publico"

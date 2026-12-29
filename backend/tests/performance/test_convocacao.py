@@ -59,7 +59,7 @@ def semear(edital, quantas, *, desde=0, vencimento=None):
             identity_subject=f"cpf:perf-{numero:05d}",
             edital=edital,
             profile_id=PROFILE_ID,
-            nome=f"Candidata {numero}",
+            nome_civil=f"Candidata {numero}",
             email=f"perf{numero}@exemplo.test",
             protocolo=f"INS-2026-P{numero:04d}",
         )

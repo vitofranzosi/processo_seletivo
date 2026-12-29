@@ -78,7 +78,7 @@ def test_quem_veio_da_009_nunca_ve_o_formulario(client, selecao):
     """
     legada = CandidateIdentity.objects.create(
         subject=novo_subject(),
-        nome="Maria Silva",
+        nome_civil="Maria Silva",
         cpf_normalizado="12345678909",
         data_nascimento=date(1998, 3, 7),
         created_at=timezone.now(),
@@ -125,7 +125,7 @@ def test_o_cpf_congela_depois_da_primeira_enviada(client, nova, selecao):
         identity_subject=nova.subject,
         edital_id=selecao.id,
         profile_id=PERFIL_DOCENTE,
-        nome="Maria Silva",
+        nome_civil="Maria Silva",
         cpf=CPF,
         cpf_normalizado="12345678909",
         email="nova@exemplo.test",

@@ -220,7 +220,12 @@ def montar(leitura, *, grupo="", perfil="", busca=""):
     busca = busca.strip()
     aberto = grupo_aberto(leitura, grupo)
     if busca:
-        pessoas = [p for p in leitura.pessoas if _procura(busca, p.nome, p.protocolo)]
+        pessoas = [
+            p
+            for p in leitura.pessoas
+            # Pelos dois nomes: o setor vê os dois (243, FR-14507).
+            if _procura(busca, p.nome, p.nome_civil, p.protocolo)
+        ]
         saidas = [x for x in leitura.saidas if _procura(busca, x.nome, x.protocolo)]
     elif aberto == s.DEIXARAM:
         pessoas, saidas = [], leitura.saidas

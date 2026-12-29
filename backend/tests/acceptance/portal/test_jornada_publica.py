@@ -80,7 +80,7 @@ def test_identidade_nova_vai_da_vaga_ao_rascunho_pelos_formularios(client, selec
     )
     destino, _ = resposta.redirect_chain[-1]
     assert destino == f"{reverse('portal:selecao', args=[selecao.id])}#vaga-{PERFIL_DOCENTE}"
-    identidade = CandidateIdentity.objects.get(nome="Ana Visitante")
+    identidade = CandidateIdentity.objects.get(nome_civil="Ana Visitante")
     assert identidade.cpf_normalizado == "98765432100"
 
     # 5. A volta: a vaga escolhida, com a mensagem que explica a confirmação — e nenhum rascunho.

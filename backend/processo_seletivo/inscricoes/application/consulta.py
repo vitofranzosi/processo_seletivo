@@ -592,7 +592,7 @@ def identidade_para_conferencia(*, actor, inscricao_id, motivo, correlation_id="
         )
     return {
         "inscricao": inscricao,
-        "nome": inscricao.nome,
+        "nomes": inscricao.os_dois_nomes,
         "cpf": formatar_cpf(inscricao.cpf),
         "data_nascimento": inscricao.data_nascimento,
         "motivo": texto,

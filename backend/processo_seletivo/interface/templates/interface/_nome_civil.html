@@ -1,0 +1,4 @@
+{% comment %}
+O nome civil de quem tem nome social, só onde alguém o compara com um documento (243, FR-14503). Recebe
+`de`, com `nome_social` e `nome_civil`. Quem não tem nome social não vê nada.
+{% endcomment %}{% if de.nome_social %}<p class="nota">Nome civil, como no documento: <strong>{{ de.nome_civil }}</strong>. Trate a pessoa por <strong>{{ de.nome_social }}</strong>.</p>{% endif %}

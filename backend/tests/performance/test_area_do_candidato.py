@@ -25,7 +25,7 @@ def rascunho(selecao, perfil):
         identity_subject=MARIA.subject,
         edital_id=selecao.id,
         profile_id=perfil,
-        nome=MARIA.nome,
+        nome_civil=MARIA.nome,
         cpf=MARIA.cpf,
         cpf_normalizado="12345678909",
         email=MARIA.email,

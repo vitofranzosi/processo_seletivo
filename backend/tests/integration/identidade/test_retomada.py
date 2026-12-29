@@ -33,7 +33,7 @@ NOVO = "maria.nova@exemplo.test"
 def legada(selecao):
     identidade = CandidateIdentity.objects.create(
         subject=novo_subject(),
-        nome="Maria",
+        nome_civil="Maria",
         cpf_normalizado=CPF_DE_MARIA,
         created_at=timezone.now(),
     )
@@ -42,7 +42,7 @@ def legada(selecao):
         identity_subject=identidade.subject,
         edital_id=selecao.id,
         profile_id=PERFIL_DOCENTE,
-        nome="Maria",
+        nome_civil="Maria",
         cpf=CPF_DE_MARIA,
         cpf_normalizado=CPF_DE_MARIA,
         email=ANTIGO,
@@ -86,7 +86,7 @@ def test_nao_retoma_quando_a_identidade_ja_tem_inscricao(legada, vazia, selecao)
         identity_subject=vazia.subject,
         edital_id=selecao.id,
         profile_id=PERFIL_DOCENTE,
-        nome="",
+        nome_civil="",
         cpf="",
         cpf_normalizado="",
         email=ANTIGO,

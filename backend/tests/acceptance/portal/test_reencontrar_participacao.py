@@ -40,7 +40,7 @@ def maria_da_009(selecao):
     """O que a implantação encontrou: identidade reconciliada, com a inscrição que ela já tinha."""
     identidade = CandidateIdentity.objects.create(
         subject=novo_subject(),
-        nome="Maria Silva",
+        nome_civil="Maria Silva",
         cpf_normalizado=CPF_DE_MARIA,
         created_at=timezone.now(),
     )
@@ -49,7 +49,7 @@ def maria_da_009(selecao):
         identity_subject=identidade.subject,
         edital_id=selecao.id,
         profile_id=PERFIL_DOCENTE,
-        nome="Maria Silva",
+        nome_civil="Maria Silva",
         cpf="123.456.789-09",
         cpf_normalizado=CPF_DE_MARIA,
         email=ENDERECO,
@@ -125,7 +125,7 @@ def test_o_convite_some_depois_da_primeira_inscricao(client, canal, maria_da_009
         identity_subject=propria.subject,
         edital_id=selecao.id,
         profile_id=PERFIL_DOCENTE,
-        nome="",
+        nome_civil="",
         cpf="",
         cpf_normalizado="",
         email=ENDERECO,

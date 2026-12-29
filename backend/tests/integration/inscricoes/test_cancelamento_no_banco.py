@@ -101,7 +101,7 @@ def test_sem_o_ato_a_transicao_e_recusada(enviada, como_producao):  # noqa: F811
 @pytest.mark.parametrize(
     "campos",
     [
-        {"nome": "Outra Pessoa"},
+        {"nome_civil": "Outra Pessoa"},
         {"profile_id": "00000000-0000-0000-0000-000000000999"},
         {"protocolo": "PS-OUTRO"},
     ],
@@ -132,7 +132,7 @@ def test_com_o_ato_a_transicao_exige_a_revisao_mais_um(enviada, como_producao): 
 @pytest.mark.parametrize(
     "comando",
     [
-        "UPDATE inscricoes_inscricao SET nome = 'Outra' WHERE id = %s",
+        "UPDATE inscricoes_inscricao SET nome_civil = 'Outra' WHERE id = %s",
         "UPDATE inscricoes_inscricao SET status = 'SUBMETIDA' WHERE id = %s",
         "UPDATE inscricoes_inscricao SET status = 'RASCUNHO' WHERE id = %s",
         "DELETE FROM inscricoes_inscricao WHERE id = %s",
@@ -150,7 +150,7 @@ def test_a_cancelada_nao_muda_por_sql(cancelada, como_producao, comando):  # noq
 
 @pytest.mark.django_db
 def test_a_cancelada_nao_muda_pelo_modelo(cancelada):
-    cancelada.nome = "Outra Pessoa"
+    cancelada.nome_civil = "Outra Pessoa"
     with pytest.raises(TypeError):
         cancelada.save()
 

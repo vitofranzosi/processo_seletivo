@@ -59,7 +59,7 @@ def _inscrever(edital, perfil, modalidade, documentos):
         identidade=MARIA,
         inscricao=inscricao,
         dados={
-            "nome": MARIA.nome,
+            "nome_civil": MARIA.nome,
             "cpf": MARIA.cpf,
             "email": MARIA.email,
             "modality_id": modalidade,

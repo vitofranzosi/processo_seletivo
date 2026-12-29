@@ -5,6 +5,7 @@
 {% block conteudo %}
 <h1>Documentos da convocação</h1>
 <p class="sub">{{ inscricao.protocolo }} — {{ inscricao.nome }} · {{ convocacao.get_especie_display }}{% if convocacao.vencimento %} · vencimento em {{ convocacao.vencimento|date:"d/m/Y H:i" }}{% endif %}</p>
+{% include "interface/_nome_civil.html" with de=dois_nomes %}
 {% comment %}
 **A pessoa no lugar dela** (143, FR-5019; E3 do estudo): o Edital, o Perfil e a lista ficavam só na
 migalha, e quem conferia não sabia de que recorte era a pessoa. A situação do prazo é a mesma

@@ -9,8 +9,10 @@ import pytest
 from processo_seletivo.matriculas.application.exportar import compor
 from processo_seletivo.matriculas.application.populacao import opcoes
 from processo_seletivo.matriculas.domain import nomes
+from processo_seletivo.matriculas.domain.colunas import COLUNAS
 from processo_seletivo.requerimentos.domain import nomes as requerimento_nomes
 from tests.fixtures.matriculas import montar_cenario_da_exportacao
+from tests.fixtures.nome_social import LIA, informar
 
 pytestmark = pytest.mark.django_db
 
@@ -66,6 +68,27 @@ def test_o_aviso_da_renda_so_vem_com_quem_declarou_a_soma(
 def test_sem_a_medida_antiga_o_relatorio_nao_avisa_da_renda(cenario, quem_exporta):
     edital, _ = cenario
     assert "RENDA_PER_CAPITA_PNP" not in {i.coluna for i in relatorio_de(quem_exporta, edital)}
+
+
+def test_a_planilha_leva_o_civil_e_o_relatorio_diz_o_social(cenario, quem_exporta):
+    """243, FR-14506: a planilha não tem coluna para o outro nome, e o setor precisa sabê-lo."""
+    edital, convocadas = cenario
+    alvo = convocadas[0]
+    assert "NOME" not in {i.coluna for i in relatorio_de(quem_exporta, edital)}
+    informar(alvo)
+    escolhida = opcoes(edital)[0]
+    composicao = compor(
+        ator=quem_exporta,
+        edital=edital,
+        especie=escolhida.especie,
+        referencia=escolhida.referencia,
+    )
+    onde = [coluna.cabecalho for coluna in COLUNAS].index("NOME")
+    assert alvo.nome_civil in {linha[onde] for linha in composicao.linhas}
+    assert LIA not in {linha[onde] for linha in composicao.linhas}
+    assert item(composicao.relatorio, "NOME").pessoas == (
+        f"{alvo.protocolo} — nome social «{LIA}»",
+    )
 
 
 def test_quem_declarou_cor_indigena_e_nomeado(

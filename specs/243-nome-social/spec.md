@@ -1,13 +1,13 @@
 # Feature Specification: Nome social, da inscrição à matrícula
 
-**Feature Branch**: `claude/matricula-legislacao-alinhamento-080a9d` (só a spec e a auditoria)
+**Feature Branch**: `claude/nome-social-243`, sobre a `242`
 
 **Created**: 2026-12-29
 
-**Status**: **proposta de fluxo, à espera da aprovação do usuário.** Nada foi implementado
+**Status**: fluxo aprovado pelo usuário em 2026-12-29 e implementado. As perguntas à instituição (L-1 a L-4) continuam abertas
 
 **Input**: "Separe o nome social em uma spec própria. Faça uma auditoria transversal à luz da Resolução CS 70/2020, incluindo privacidade, participação do representante legal, listas públicas, documentos, e-mails e permissões. Não adote contato telefônico obrigatório como regra geral. Apresente a proposta de fluxo antes
-de implementar essa frente."
+de implementar essa frente." · Em 2026-12-29: "aprovar o fluxo do nome social e implementar a 243"
 
 > **Faixa de identificadores.** Abre em **FR-14500** e **SC-7900**. A auditoria está em [auditoria.md](auditoria.md).
 
@@ -21,7 +21,7 @@ O nome aparece em cerca de cem pontos do código e em cinco publicações. Por i
 
 **Nome social** é a designação pela qual a pessoa travesti, transexual, transgênero ou intersexual se identifica e é reconhecida (Resolução 70, art. 1º). **Nome civil** é o do registro.
 
-## O fluxo proposto
+## O fluxo
 
 1. **Onde se informa.** Em "Seus dados", logo depois do nome civil, com o mesmo destaque. É facultativo, diz para quem é, e não pede prova nem motivo.
 2. **Quando vale.** Na hora, para tudo o que o GPS mostrar dali em diante, inclusive nas inscrições já enviadas. Pode ser mudado ou retirado a qualquer momento.
@@ -31,6 +31,8 @@ O nome aparece em cerca de cem pontos do código e em cinco publicações. Por i
 6. **Na matrícula.** O Registro Acadêmico recebe os dois nomes. O registro definitivo do nome social no Ifes continua sendo o requerimento interno da Resolução, com prazo de 30 dias: o GPS informa isso à pessoa, e não o substitui.
 
 ### As decisões do fluxo, e as alternativas
+
+Aprovadas em 2026-12-29, como propostas.
 
 | | Proposta | Alternativa | Por que a proposta |
 |---|---|---|---|
@@ -100,7 +102,7 @@ Marta abre a identidade de Lia. O nome no documento é outro, e a página diz os
 
 ### Key Entities
 
-- **Nome social da conta**: o nome e desde quando vale, com o histórico preservado. Fica na conta, e não na inscrição: a enviada é imutável, e o pedido é da pessoa.
+- **Nome social da conta**: o nome e desde quando vale, com o histórico preservado. Quem manda é a conta. A inscrição guarda uma cópia, que não é parte do que foi declarado no envio (D-002).
 
 ## Success Criteria *(mandatory)*
 
@@ -123,10 +125,31 @@ Marta abre a identidade de Lia. O nome no documento é outro, e a página diz os
 - **L-3**: a justificativa, pelo art. 5º, § 2º, para quem confere documento ver os dois nomes.
 - **L-4**: como o Registro Acadêmico quer receber o nome social, que a planilha não comporta.
 
-## O tamanho
+## Decisões da implementação
 
-É a maior das três frentes do Requerimento. Sugere-se entregar em três partes, cada uma inteira: (1) o campo, a conta e o portal; (2) as publicações e os e-mails; (3) a gestão, o setor e a verificação da FR-14511. **A chave só se liga com as três prontas**: ligada antes, a pessoa seria tratada por um nome numa tela e por outro na
-seguinte, que é a razão de a `029` ter adiado o assunto.
+### D-001 — `nome` passa a ser calculado pelo banco
+
+A coluna que existia se chama `nome_civil`, e `nome` é o social, ou o civil de quem não tem. As cerca de cem leituras do nome, e as que ainda vão ser escritas, mostram o nome certo sem mudar uma linha, inclusive em consulta e ordenação. É a P-1 levada ao banco: o que se escreve à mão é a exceção.
+
+### D-002 — A inscrição guarda uma cópia do nome social
+
+A proposta dizia que ele ficaria só na conta. Lê-lo de lá custaria uma consulta por linha nas listas, ou uma alteração em cada uma. A cópia vai na linha que toda tela já lê. O gatilho da inscrição enviada admite só essa coluna, e só com o valor que a conta tem: nome civil, protocolo e tudo o que se declarou continuam sem poder mudar.
+
+### D-003 — O que saiu guarda o nome com que saiu
+
+A relação do sorteio e o horário publicado da agenda reliam a inscrição. Passam a gravar o nome na própria linha. Os comprovantes, que mostram o resumo do arquivo, usam o nome que valia no ato, pelo histórico da conta.
+
+### D-004 — Sem chave de liga e desliga
+
+A proposta sugeria três entregas atrás de uma chave, para a pessoa não ser tratada por dois nomes no meio do caminho. Saiu tudo de uma vez, e a chave perdeu a razão.
+
+### D-005 — A página da inscrição, na gestão, mostra só o social
+
+O civil aparece em "Conferir identidade", que já pede motivo e deixa registro. É mais restrito do que a FR-14503 permitia.
+
+### D-006 — O Apoio não fica sabendo
+
+Informar, mudar e retirar vão à trilha, e não à linha do tempo do Apoio: "informou o nome social", ali, revelaria o que a P-4 protege. Na recuperação de acesso (`240`), quem aprova compara um documento assinado com a conta, e é o único lugar em que o Apoio lê que há nome social: a página diz que o documento pode trazer outro nome e manda conferir pelo CPF, sem mostrar o civil.
 
 ## Operação e ajuda *(mandatory)*
 
@@ -139,4 +162,5 @@ seguinte, que é a razão de a `029` ter adiado o assunto.
 ## Assumptions
 
 - O GPS não está em produção: não há lista oficial publicada com nome civil a corrigir.
+- Quem retoma a conta antiga leva o nome social que tiver informado na nova.
 - O nome social não muda a ordem de nenhuma lista classificada; muda só a das listas em ordem alfabética.
