@@ -8,7 +8,7 @@ reaproveitado e no composto à mão.
 
 import json
 import re
-from datetime import timedelta
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -28,12 +28,13 @@ from tests.fixtures.modelos_de_edital import (
     aplicar_referencia,
     base_rica,
     curadora,
+    declarar_extracao,
     disponibilizar,
     vazio_do_cefor,
     vazio_sem_publicado,
 )
 from tests.importacao.conftest import criador, edital_vazio, elaborador, importar, novo_edital
-from tests.interface.conftest import identificar
+from tests.interface.conftest import edital, identificar
 from tests.interface.test_importacao import confirmar, enviar
 from tests.interface.test_reaproveitar import destino, origem
 
@@ -42,6 +43,7 @@ __all__ = [
     "criador",
     "curadora",
     "destino",
+    "edital",
     "edital_vazio",
     "elaborador",
     "origem",
@@ -334,6 +336,32 @@ def test_sem_mudar_data_nenhuma_nao_ha_o_que_gravar(client, ept):
     assert diferencas(antes, retrato()) == ({}, set(), set())
 
 
+def test_o_envio_adulterado_nao_derruba_a_pagina(client, ept):
+    _, dados = calcular(client, ept, "2027-03-01")
+    primeiro = str(linhas(ept)[0]["id"])
+    segundo = str(linhas(ept)[1]["id"])
+    torto = {f"atual-inicio-{primeiro}": "x", f"atual-termino-{segundo}": "x"}
+    assert client.post(url(ept), {**dados, **torto, "acao": "calcular"}).status_code == 200
+    dados |= {**torto, "calculada_de": "y", "origem": "corrigida"}
+    assert gravar(client, ept, dados).status_code == 409
+    assert abertura(ept).year == 2025
+
+
+def test_a_extracao_do_sorteio_aparece_e_nao_anda(client, vazio_sem_publicado):  # noqa: F811
+    aplicar_referencia(
+        vazio_sem_publicado,
+        ator_institucional(*ELABORADORA),
+        chave="ingresso-por-sorteio-sem-reserva",
+        ancora="2027-03-04",
+    )
+    declarar_extracao(vazio_sem_publicado)
+    entrar(client)
+    edital = Edital.objects.get(pk=vazio_sem_publicado.pk)
+    resposta, _ = calcular(client, edital, "2027-03-11")
+    assert "A extração do sorteio" in resposta.content.decode()
+    _reprogramar_e_comparar(client, edital, dias=7)
+
+
 # ---- a partida suspeita -------------------------------------------------------------------------
 
 
@@ -528,3 +556,33 @@ def test_a_importacao_leva_a_reprogramacao_com_o_mesmo_rascunho(client, criador)
         for edital in editais
     ]
     assert cronogramas[0] == cronogramas[1]
+
+
+# ---- depois da reprogramação, o caminho de sempre -----------------------------------------------
+
+
+def test_o_edital_reprogramado_segue_ate_a_publicacao(client, edital, api_client):
+    """Submissão, homologação e publicação sobre as datas novas, sem nada de especial."""
+    from tests.fixtures.publicacao import levar_a_publicacao
+
+    gravadas = {}
+
+    def reprogramar(rascunho):
+        entrar(client)
+        atual = Edital.objects.get(pk=rascunho.pk)
+        antes = linhas(atual)
+        _reprogramar_e_comparar(client, atual, dias=14)
+        gravadas["antes"], gravadas["depois"] = antes, linhas(atual)
+
+    levar_a_publicacao(api_client, edital, antes_de_submeter=reprogramar)
+    publicado = Edital.objects.get(pk=edital.pk)
+    assert publicado.status == Edital.Status.PUBLICADO
+    versao = publicado.versoes_consolidadas.get()
+    instantes = [datetime.fromisoformat(e["startAt"]) for e in versao.content["schedule"]]
+    assert instantes == [e["start_at"] for e in gravadas["depois"]]
+    assert instantes != [e["start_at"] for e in gravadas["antes"]]
+    # Publicado, a tela deixa de existir para ele, e nada nele muda.
+    antes = retrato()
+    assert client.get(url(publicado)).status_code == 404
+    assert gravar(client, publicado, {"para": "2028-01-10"}).status_code == 404
+    assert diferencas(antes, retrato()) == ({}, set(), set())

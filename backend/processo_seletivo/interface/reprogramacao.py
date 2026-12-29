@@ -68,7 +68,12 @@ def _a_mao(post, eventos, digitadas):
     outra pessoa gravou no meio, comparar com as de agora chamaria de ajuste o que ninguém ajustou.
     """
     de, para = _data(post.get("calculada_de")), _data(post.get("calculada_para"))
-    mostradas = _da_tabela(post, eventos, "atual-inicio", "atual-termino")
+    mostradas = {
+        chave: datas
+        for chave, datas in _da_tabela(post, eventos, "atual-inicio", "atual-termino").items()
+        # Data ilegível só chega aqui por envio adulterado: a linha sai da comparação.
+        if None not in (datas if f"atual-termino-{chave}" in post else datas[:1])
+    }
     if de is None or para is None or not mostradas:
         return set()
     da_previa = regra.com_as_datas(
@@ -170,13 +175,14 @@ def reprogramar(request, edital_id):
     post = request.POST
     suspeita = regra.partida_suspeita(eventos)
     para = _data(post.get("para"))
-    corrigida = _data(post.get("corrigida")) if post.get("origem") == "corrigida" else None
+    corrige = suspeita and post.get("origem") == "corrigida"
+    corrigida = _data(post.get("corrigida")) if corrige else None
     erros = {}
     if para is None:
         erros["para"] = FALTA_A_DATA
     if suspeita and post.get("origem") not in ("certa", "corrigida"):
         erros["origem"] = "Diga se a data atual está certa ou informe a correta."
-    elif post.get("origem") == "corrigida" and corrigida is None:
+    elif corrige and corrigida is None:
         erros["corrigida"] = FALTA_A_DATA
     if erros:
         return _tela(request, edital, eventos, erros=erros, status=422)

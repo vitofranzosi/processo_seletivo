@@ -30,9 +30,9 @@ Uma linha por gravação, na mesma transação do `ALTERAR_RASCUNHO` (FR-14625, 
 
 ## `IMPORTAR_CONFIGURACAO` (existente)
 
-O `detalhe` ganha `"datas": "manter"` ou `"reprogramar"` (FR-14604). A ausência, em importação anterior, é "manter".
+*Postergado em 29/12.* O `detalhe` ganharia `"datas": "manter"` ou `"reprogramar"` (FR-14604). A ausência, em importação anterior, é "manter".
 
-## `CONFERIR_TEXTO_DA_EDICAO` (1B)
+## `CONFERIR_TEXTO_DA_EDICAO` (1B, postergada)
 
 | Campo | Valor |
 |---|---|

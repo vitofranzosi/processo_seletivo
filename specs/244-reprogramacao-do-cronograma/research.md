@@ -18,17 +18,19 @@ Mais de 180 dias do Evento anterior **e** do seguinte, na ordem do Cronograma. N
 
 O formulário leva a partida com que a prévia foi calculada. O servidor refaz a conta e compara: o que difere foi mudado à mão. Sem marca escondida que o navegador possa perder, e sem JavaScript.
 
-### D-005 — Retomada pelo rascunho local que já existe
+### D-005 — Retomada pelo rascunho local que já existe (postergada)
+
+**Revisão de 29/12.** Ao implementar, o reaproveitamento não se mostrou direto: `rascunho.js` apaga uma chave por página, a da etapa salva, e a da tela nova ficaria guardada depois de gravar ou cancelar, oferecendo uma prévia vencida. Resolver exigiria mudar o script que protege toda a composição. Fica para depois.
 
 `rascunho.js` guarda por 24 horas, oferece e devolve ao servidor, que remonta a tela. A tela nova só declara uma chave própria. **Descartado**: gravar a prévia no banco, que criaria tabela e prazo de descarte para um trabalho de minutos. **Limite**: vale no mesmo navegador; em outro, o que fica é a escolha feita na importação.
 
 ### D-006 — O registro mora na trilha, com o antes e o depois
 
-`gravar_aplicacao` (`051`) já grava o rascunho e o registro numa transação. Passa a receber o nome da operação. **Por quê o antes**: a 1B precisa saber que datas o texto pode ainda citar, e o rascunho já não as tem.
+A tela grava e registra na mesma transação, sem tocar em `gravar_aplicacao` (`051`), cujo nome de operação a Revisão lê como "aplicar a todos". **Por quê o antes**: a 1B precisa saber que datas o texto pode ainda citar, e o rascunho já não as tem.
 
 ### D-007 — A 1B procura o que saiu, e não tudo o que parece data
 
-O alvo são as datas e os anos que estavam no Cronograma e deixaram de estar. Medido nas oito extrações: trechos em seis Editais, e as citações de norma ignoradas nos demais. **Risco**: o filtro foi ajustado na mesma amostra. A tarefa T019 o prova em Editais que não entraram nela.
+O alvo são as datas e os anos que estavam no Cronograma e deixaram de estar. Medido nas oito extrações: trechos em seis Editais, e as citações de norma ignoradas nos demais. **Risco**: o filtro foi ajustado na mesma amostra. A tarefa da 1B o prova em Editais que não entraram nela.
 
 ### D-008 — "Já conferi" é um registro por trecho
 
@@ -47,8 +49,20 @@ A marca leva o lugar e o resumo do trecho. Mudou o texto, muda o resumo, e a oco
 
 ### D-010 — O cálculo muda de casa, e não de regra
 
-As funções puras de `editais/domain/referencia.py` vão para `editais/domain/deslocamento.py`, e o modelo passa a importá-las. O resumo gravado em cada modelo aplicado depende do resultado byte a byte: os testes de reconstrução da `201` são a guarda, e ficam intocados.
+**Revisão de 29/12: nem de casa.** `referencia.deslocar` já é pública e recebe só os Eventos; a reprogramação a chama como está. Mudá-la de arquivo não daria nada a quem usa e arriscaria o resumo dos modelos já aplicados, que depende do resultado byte a byte.
 
 ### D-011 — O que a Frente 2 pediria, e por que não está aqui
 
 O estudo recomenda, para depois, levar junto os Eventos seguintes. Ela aproveitaria o cálculo, a tabela, a gravação e o registro como estão, por causa da D-002, que a Frente 1 já exige. Nenhum parâmetro, campo ou gancho entra por ela.
+
+### D-012 — A gravação é a do passo Cronograma, sem extrair nada dela
+
+A primeira versão do plano (T005) compartilharia a montagem das coleções entre a composição e a tela. Três caminhos:
+
+| Caminho | Problema |
+|---|---|
+| Extrair a montagem de `_gravar_etapa` | Mexe na rotina por onde passa toda gravação do rascunho |
+| Montar outra igual na tela | A próxima coleção nova entraria numa e não na outra, e `replace_draft` apaga calado o que não chega |
+| **Chamar `_gravar_etapa` no passo "cronograma"** | Nenhum: para ela, é alguém que digitou as datas nos cartões |
+
+A tela entrega os Eventos persistidos com só as datas trocadas. **A prova** compara o banco inteiro, linha a linha, antes e depois, nos seis modelos do GPS, em sete extrações reais, num derivado de modelo da instituição, num reaproveitado e num composto à mão.

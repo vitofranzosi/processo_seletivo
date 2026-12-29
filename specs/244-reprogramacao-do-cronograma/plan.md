@@ -4,7 +4,7 @@
 
 ## Summary
 
-Uma tela na composição move todas as datas do Cronograma, mostra o resultado editável e grava. O cálculo, a gravação com registro e a retomada já existem; a tela é nova. Na segunda entrega, a Revisão lista o que o texto ainda diz da edição passada.
+Uma tela na composição move todas as datas do Cronograma, mostra o resultado editável e grava. O cálculo e a gravação já existem e são chamados como estão; a tela é nova. Na segunda entrega, postergada, a Revisão lista o que o texto ainda diz da edição passada.
 
 ## Technical Context
 
@@ -26,32 +26,35 @@ A `028` proíbe a **conferência** de mover data. Aqui a pessoa pede, confere e 
 
 Caminhos a partir de `backend/processo_seletivo/`.
 
-| Onde | O quê | Entrega | Decisão |
-|---|---|---|---|
-| `editais/domain/deslocamento.py` (novo) | mover, partida, suspeita, marcas, comparação do ajuste | 1A | D-003, D-004, D-010 |
-| `editais/domain/referencia.py` | importa o que saiu dali | 1A | D-010 |
-| `editais/application/aplicacao.py` | recebe o nome da operação | 1A | D-006 |
-| `interface/reprogramacao.py` (novo) | a tela: ver, calcular, gravar, cancelar, retomar | 1A | D-002, D-005 |
-| `interface/urls.py` | uma rota, com ações no formulário | 1A | |
-| `interface/reprogramar.html`, `telas/reprogramacao.css` (novos) | [telas](contracts/telas.md) | 1A | |
-| `interface/compor_cronograma.html` | botão, aviso e ajuda | 1A | |
-| `interface/importacao.py`, `importar_conferencia.html`, `editais/application/importacao.py` | a pergunta, a escolha no registro e o destino | 1A | D-001 |
-| `interface/views.py` | nome do ato na trilha; escolha pendente no Cronograma; a lista na Revisão | 1A, 1B | |
-| `editais/domain/texto_da_edicao.py` (novo) | achar os trechos | 1B | D-007 |
-| `editais/application/texto_da_edicao.py` (novo) | ler os registros, marcar conferido | 1B | D-008 |
+**Novos**, e só eles contêm regra ou tela:
 
-A gravação monta o conteúdo como `_gravar_etapa` (`interface/views.py`): as coleções persistidas inteiras, com só as datas trocadas. Essa montagem hoje está dentro da função; sai para uma auxiliar que as duas usam, para que nenhuma coleção seja esquecida.
+| Onde | O quê | Decisão |
+|---|---|---|
+| `editais/domain/reprogramacao.py` | partida, suspeita, marcas, o que impede e o registro | D-003, D-010 |
+| `interface/reprogramacao.py` | a tela: ver, calcular, gravar | D-002, D-004, D-012 |
+| `interface/reprogramar.html`, `telas/reprogramacao.css` | [telas](contracts/telas.md) | |
+
+**Existentes**, 56 linhas acrescentadas e uma trocada:
+
+| Onde | O quê |
+|---|---|
+| `interface/urls.py` | uma rota |
+| `interface/views.py` | o nome do ato na trilha, e nada mais |
+| `interface/compor_cronograma.html` | o link e a frase no aviso |
+| `interface/importacao.py`, `importar_conferencia.html` | a pergunta, e o destino quando se escolhe reprogramar |
+
+A 1B, quando vier, acrescenta a busca no texto e a lista na Revisão (D-007, D-008).
 
 ## Riscos
 
 | Risco | Resposta |
 |---|---|
-| Uma coleção esquecida na gravação se perde sem aviso | Uma montagem só, e o teste compara o rascunho inteiro antes e depois |
-| O resumo dos modelos já aplicados mudar | Testes de reconstrução da `201` sem alteração |
+| Uma coleção esquecida na gravação se perde sem aviso | A gravação é a de sempre (D-012), e o teste compara o banco inteiro antes e depois |
+| O resumo dos modelos já aplicados mudar | O cálculo não foi tocado; os testes de reconstrução da `201` passam sem alteração |
 | O navegador devolver o Cronograma antigo guardado | FR-14622, com jornada no navegador |
 | A 1B avisar demais e deixar de ser lida | Só o que saiu do Cronograma; prova em Editais fora da amostra antes do merge |
 | Textos da interface presos por testes | Rodar as varreduras de vocabulário, folha e acessibilidade já na primeira versão da tela |
 
 ## Complexidade
 
-1A: média-baixa. A tela, com recalcular, retomar e recusar por revisão, é mais da metade. 1B: baixa a média; o trabalho está em provar o filtro.
+1A: média-baixa. A tela, com recalcular e recusar por revisão, é mais da metade. 1B: baixa a média; o trabalho está em provar o filtro.

@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-29
 
-**Status**: especificada; a implementação espera a avaliação do usuário
+**Status**: entrega 1A autorizada e implementada em 29/12/2026, com o escopo reduzido abaixo; 1B postergada
 
 **Input**: "Aprovo a proposta de tela única de Reprogramação do Cronograma apresentada na auditoria.", com os refinamentos de 29/12/2026
 
@@ -19,6 +19,16 @@ Quem reaproveita um Edital recebe as datas da edição passada. No 154/2025, imp
 Trocar data por data também erra. Três Editais publicados pelo Cefor trazem o ano errado na abertura das inscrições (28/2026, 35/2026 e 173/2025).
 
 A `028` proibiu o sistema de mover datas **sozinho** e previu que um deslocamento em bloco teria spec própria. É esta. Aqui quem move é a pessoa, depois de ver cada data.
+
+## Revisão de 29/12/2026: a menor intervenção
+
+O usuário autorizou só a 1A, com um princípio: **quem não usa a reprogramação continua com o GPS de hoje**. O que mudou nesta spec por isso:
+
+- Na importação, "manter" vem sempre marcado (FR-14603). Antes, "reprogramar" vinha marcado quando as inscrições já tinham terminado, e ignorar a pergunta mudaria o destino.
+- Postergados: a escolha no registro da importação, o lembrete dela e a retomada por 24 horas (FR-14604, FR-14619 e FR-14620). A retomada pediria mudar o script que protege a composição.
+- A frase do Cronograma fica, e ganha um link (UX-4154).
+- Nenhuma rotina existente mudou: o cálculo e a gravação são chamados como estão (D-006, D-010 e D-012).
+- A 1B e a Frente 2 esperam a experiência das primeiras comissões.
 
 ## Duas entregas
 
@@ -39,7 +49,7 @@ Ana importa o 154/2025 num Edital de 2027. A conferência pergunta se é uma nov
 
 **Independent Test**: importar a extração do 154/2025, reprogramar para 01/03/2027 e comparar o rascunho antes e depois.
 
-1. **Given** um arquivo cujas inscrições já terminaram, **When** Ana confere a importação, **Then** "reprogramar" vem marcado, e ela pode trocar.
+1. **Given** um arquivo cujas inscrições já terminaram, **When** Ana confere a importação, **Then** a pergunta diz isso, com "manter" marcado.
 2. **Given** "reprogramar" escolhido, **When** ela importa, **Then** o rascunho recebe o arquivo como hoje, e a tela de reprogramação se abre.
 3. **Given** a nova data, **When** ela calcula, **Then** cada Evento mostra a data atual e a nova, e nada foi gravado.
 4. **Given** a prévia, **When** ela muda uma data e grava, **Then** o rascunho fica com as datas da tela, inclusive a mudada, e as horas de antes.
@@ -69,15 +79,13 @@ Ana importa o 28/2026. O documento diz que as inscrições abrem em 07/04/2025, 
 
 ### User Story 4 — Nada se perde pelo caminho (Priority: P2, entrega 1A)
 
-Ana ajustou quatro datas e percebe que a abertura é outra. Recalcula, e os ajustes dela continuam. Depois a sessão cai; ela volta, e a tela oferece o que havia digitado. Por fim desiste, e o rascunho está como antes.
+Ana ajustou quatro datas e percebe que a abertura é outra. Recalcula, e os ajustes dela continuam. Por fim desiste, e o rascunho está como antes.
 
-**Independent Test**: ajustar, recalcular, interromper, retomar e cancelar, comparando o rascunho a cada passo.
+**Independent Test**: ajustar, recalcular e cancelar, comparando o rascunho a cada passo.
 
 1. **Given** datas mudadas à mão, **When** ela recalcula, **Then** elas ficam como ela deixou, marcadas, e há uma ação para recalculá-las também.
-2. **Given** a tela preenchida e não enviada, **When** ela volta em até 24 horas no mesmo navegador, **Then** pode retomar ou descartar.
-3. **Given** que ela escolheu reprogramar na importação e parou, **When** ela abre o Cronograma, **Then** a tela lembra que falta reprogramar.
-4. **Given** a prévia aberta, **When** ela cancela, **Then** nada é gravado, e o que estava guardado no navegador some.
-5. **Given** que outra pessoa gravou o rascunho nesse meio-tempo, **When** Ana grava, **Then** é recusado, e a prévia volta sobre o rascunho atual, com os ajustes dela.
+2. **Given** a prévia aberta, **When** ela cancela, **Then** nada é gravado.
+3. **Given** que outra pessoa gravou o rascunho nesse meio-tempo, **When** Ana grava, **Then** é recusado, e a prévia volta sobre o rascunho atual, com os ajustes dela.
 
 ### User Story 5 — O texto ainda fala da edição passada (Priority: P2, entrega 1B)
 
@@ -112,8 +120,8 @@ Depois de reprogramar, a Revisão avisa que a Apresentação diz "ingresso em fe
 - **FR-14600**: O GPS MUST oferecer uma única tela de reprogramação para o Cronograma do rascunho, a mesma para toda origem: arquivo importado, Edital anterior, modelo da instituição, modelo do GPS ou composição à mão.
 - **FR-14601**: Ver e gravar MUST exigir a permissão de elaborar Edital, a unidade dele, o Edital em elaboração e um Processo que aceite mudança. Fora disso, a resposta MUST ser a de recurso inexistente.
 - **FR-14602**: O Cronograma com Eventos MUST oferecer a ação. O aviso de Eventos passados MUST oferecê-la também.
-- **FR-14603**: A conferência da importação MUST perguntar se as datas se mantêm ou se reprogramam, dizendo a primeira e a última data do arquivo. "Reprogramar" MUST vir marcado quando as inscrições do arquivo já terminaram; senão, "manter".
-- **FR-14604**: A importação MUST gravar o mesmo rascunho nas duas escolhas. A escolha MUST ir ao registro da importação.
+- **FR-14603**: A conferência da importação MUST perguntar se as datas se mantêm ou se reprogramam, dizendo a primeira e a última data do arquivo. "Manter" MUST vir marcado, e a pergunta MUST dizer quando as inscrições do arquivo já terminaram.
+- **FR-14604**: A importação MUST gravar o mesmo rascunho nas duas escolhas. *Postergado: levar a escolha ao registro da importação.*
 
 ### Entrega 1A — a data de partida
 
@@ -137,9 +145,9 @@ Depois de reprogramar, a Revisão avisa que a Apresentação diz "ingresso em fe
 ### Entrega 1A — não perder trabalho
 
 - **FR-14618**: Ao recalcular, as datas mudadas à mão MUST ficar como estão e marcadas. A tela MUST oferecer, em ação separada, recalcular também essas.
-- **FR-14619**: O que foi digitado e não enviado MUST poder ser retomado no mesmo navegador por até 24 horas, com escolha da pessoa, pelo mecanismo da composição.
-- **FR-14620**: Quando a importação registrou "reprogramar" e nenhuma reprogramação veio depois, o Cronograma MUST dizer isso e oferecer a ação.
-- **FR-14621**: Cancelar MUST voltar ao Cronograma sem gravar e MUST descartar o que estava guardado no navegador.
+- **FR-14619**: *Postergado.* O que foi digitado e não enviado MUST poder ser retomado no mesmo navegador por até 24 horas, com escolha da pessoa, pelo mecanismo da composição.
+- **FR-14620**: *Postergado.* Quando a importação registrou "reprogramar" e nenhuma reprogramação veio depois, o Cronograma MUST dizer isso e oferecer a ação.
+- **FR-14621**: Cancelar MUST voltar ao Cronograma sem gravar.
 - **FR-14622**: Reprogramado o Cronograma, o preenchimento antigo dele guardado no navegador MUST NOT ser oferecido de volta: traria as datas antigas.
 
 ### Entrega 1A — a gravação
@@ -163,11 +171,11 @@ Depois de reprogramar, a Revisão avisa que a Apresentação diz "ingresso em fe
 
 ### A tela
 
-- **UX-4150**: A tela MUST funcionar sem JavaScript, salvo a retomada do FR-14619, e caber a 375 px sem rolagem horizontal.
+- **UX-4150**: A tela MUST funcionar sem JavaScript e caber a 375 px sem rolagem horizontal.
 - **UX-4151**: O resumo acima da tabela MUST dizer quantos dias o Cronograma anda, se são semanas exatas e quantos Eventos pedem conferência.
 - **UX-4152**: O dia da semana MUST estar escrito ao lado de cada data nova.
 - **UX-4153**: O estado e as marcas MUST estar em texto, e não só em cor.
-- **UX-4154**: A frase do Cronograma "o sistema não as altera nem as sugere" MUST ser trocada: o sistema continua sem mover data sozinho, e passa a oferecer a tela.
+- **UX-4154**: A frase do Cronograma "o sistema não as altera nem as sugere" continua verdadeira e MUST ficar, seguida do link para a tela.
 
 ### Key Entities
 
@@ -182,7 +190,7 @@ Nenhuma tabela, coluna ou degrau de esquema novo.
 - **SC-7950**: Reprogramar a extração do 154/2025 para 01/03/2027 leva as 27 pendências de data do Cronograma a zero, com uma data informada, e nenhum outro dado do rascunho muda.
 - **SC-7951**: Nas oito extrações de 16/12, depois de reprogramar, a duração de cada período, a distância entre os Eventos, as horas e os vínculos são os de antes.
 - **SC-7952**: Entre as extrações, só a do 28/2026 pede confirmação da data de partida, e nela só as duas linhas com o ano errado são acusadas.
-- **SC-7953**: Nenhum ajuste manual se perde ao recalcular, ao retomar ou quando a gravação é recusada por revisão.
+- **SC-7953**: Nenhum ajuste manual se perde ao recalcular ou quando a gravação é recusada por revisão.
 - **SC-7954**: Um Edital fora da elaboração não tem data alterada por esta tela, por nenhum papel.
 - **SC-7955**: A 1B lista os trechos que a medição da auditoria encontrou nos seis Editais que os têm e nenhuma citação de norma nos oito.
 - **SC-7956**: Uma pessoa da equipe reprograma um Edital real sem ajuda e diz, ao fim, o que o GPS não moveu.

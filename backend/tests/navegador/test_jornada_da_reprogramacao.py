@@ -112,3 +112,24 @@ def test_o_ano_errado_do_documento(tela, edital_vazio, elaborador):  # noqa: F81
     pagina.get_by_role("button", name="Gravar estas datas no rascunho").click()
     expect(pagina.get_by_text("Rascunho salvo — Cronograma.")).to_be_visible()
     assert abertura(edital_vazio).year == 2027
+
+
+def test_da_importacao_a_reprogramacao(tela, edital_vazio):  # noqa: F811
+    """A escolha na conferência, com "manter" marcado até a pessoa trocar."""
+    pagina = abrir(tela, edital_vazio, "importar")
+    pagina.get_by_label("Arquivo de configuração").set_input_files(
+        {"name": "edital.json", "mimeType": "application/json", "buffer": extracao("069-2026")}
+    )
+    pagina.get_by_role("button", name="Conferir o arquivo").click()
+    if pagina.get_by_role("button", name="Aplicar as decisões e conferir de novo").count():
+        pagina.locator("#atalho-hora-inicio").fill("08:00")
+        pagina.locator("#atalho-hora-fim").fill("18:00")
+        for escolha in pagina.locator(".lista-de-decisoes select").all():
+            escolha.select_option(index=1)
+        pagina.get_by_role("button", name="Aplicar as decisões e conferir de novo").click()
+    expect(pagina.get_by_label("Manter as datas do arquivo")).to_be_checked()
+    pagina.get_by_label("É uma nova edição").check()
+    tela.capturar(pagina, "pergunta-na-importacao")
+    pagina.get_by_role("button", name="Importar para o rascunho").click()
+    expect(pagina.get_by_role("heading", name="Reprogramar o Cronograma")).to_be_visible()
+    assert abertura(edital_vazio).year == 2026
