@@ -6523,6 +6523,8 @@ OPERACOES = {
     "EMITIR_RELATORIO": "Emissão do relatório do Edital",
     "EMITIR_RELATORIO_CONSOLIDADO": "Emissão do relatório consolidado da unidade",
     "ALTERAR_RASCUNHO": "Alteração do rascunho",
+    # As datas do Cronograma movidas de uma vez (244). A frase da trilha diz de onde para onde.
+    "REPROGRAMAR_CRONOGRAMA": "Reprogramação do Cronograma",
     "ALTERAR_GRUPOS_DE_PRIORIDADE": "Alteração dos grupos de prioridade",
     # O gesto que materializa uma declaração em vários Perfis (051, FR-921). A frase da trilha diz
     # a unidade, a origem e quantos Perfis ela alcançou.

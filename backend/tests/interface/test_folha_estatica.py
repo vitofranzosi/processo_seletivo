@@ -511,6 +511,8 @@ QUEM_CARREGA = {
         "importar_conferencia.html",
         "arquivo_de_configuracao.html",
     },
+    # A reprogramação do Cronograma (244): uma tela só.
+    "interface/telas/reprogramacao.css": {"reprogramar.html"},
     # A biblioteca de Modelos de Edital (188): a lista, o detalhe e o formulário da curadoria; e o
     # detalhe do modelo do GPS (201).
     "interface/telas/modelos-de-edital.css": {

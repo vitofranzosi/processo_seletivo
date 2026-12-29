@@ -26,6 +26,7 @@ from django.core import signing
 from django.http import Http404, HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 
 from processo_seletivo.editais.application.importacao import (
@@ -260,6 +261,21 @@ def _resumo_do_gps(pendencias):
     }
 
 
+def _datas_do_arquivo(traducao):
+    """Da primeira à última data que entra, e se as inscrições já acabaram (244, FR-14603)."""
+    eventos = traducao.payload["schedule"]
+    if not eventos:
+        return None
+    instantes = [i for evento in eventos for i in (evento["startAt"], evento["endAt"]) if i]
+    inscricoes = next((e for e in eventos if e["isRegistrationPeriod"]), None)
+    termino = inscricoes and inscricoes["endAt"]
+    return {
+        "primeira": min(instantes),
+        "ultima": max(instantes),
+        "encerradas": bool(termino and termino < timezone.now()),
+    }
+
+
 def _tela_da_conferencia(request, ator, edital, conteudo, nome, decisoes, *, aviso=""):
     conferencia = conferir_importacao(
         actor=ator,
@@ -296,6 +312,8 @@ def _tela_da_conferencia(request, ator, edital, conteudo, nome, decisoes, *, avi
         "pendentes": len(traducao.pendentes) if traducao else 0,
         "gps": _resumo_do_gps(conferencia.pendencias_do_gps),
         "vinculo": _vinculo(edital, ator, sha, decisoes) if situacao == PRONTO else "",
+        "datas_do_arquivo": _datas_do_arquivo(traducao) if situacao == PRONTO else None,
+        "reprogramar": request.POST.get("datas") == "reprogramar",
         "editar_decisoes": request.POST.get("editar") == "1",
         "voltar": _composicao(edital),
         "contrato": CONTRATO,
@@ -400,6 +418,8 @@ def importar_confirmar(request, edital_id):
         if exc.code == "draft_not_empty":
             return _conflito(request, edital)
         raise Http404 from exc
+    if request.POST.get("datas") == "reprogramar":
+        return redirect("interface:reprogramar-cronograma", edital.id)
     return redirect(f"{_composicao(edital)}?salvo=importacao")
 
 
