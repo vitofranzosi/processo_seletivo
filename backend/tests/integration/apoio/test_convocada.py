@@ -152,10 +152,16 @@ def test_quem_renunciou_depois_do_aceite_nao_aparece_com_a_vaga(client, gestor, 
     assert item.frase in _resumo([inscricao.pk])
     assert "Consta a sua renúncia à vaga" in texto and "confirmada" not in texto
     assert "Renúncia à vaga confirmada" in _acompanhamento(client, inscricao)
+    # Com o Processo terminado, ninguém mais registra: prometer o registro seria falso.
+    registro = Inscricao.objects.select_related("edital__processo").get(pk=inscricao.pk)
+    registro.edital.processo.status = "ENCERRADO"
+    (situacao,) = possibilidades.ler([registro])
+    frase = next(i.frase for i in situacao.itens if i.ato == "convocacao")
+    assert "terminou sem o registro" in frase and "Falta" not in frase
 
     registrar_a_renuncia(gestor, renuncia)
     _, item, _ = _ler(inscricao)
-    assert "a comissão já registrou" in item.frase and "Falta" not in item.frase
+    assert "A comissão já registrou" in item.frase and "Falta" not in item.frase
 
 
 def test_a_renuncia_tornada_sem_efeito_devolve_o_aceite(gestor, convocada):

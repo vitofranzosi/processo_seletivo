@@ -18,6 +18,7 @@ from processo_seletivo.convocacao.domain import renuncia as da_renuncia
 from processo_seletivo.inscricoes.application import cancelamento, submissao, suspensao
 from processo_seletivo.inscricoes.domain.periodo import periodo_de_inscricoes
 from processo_seletivo.inscricoes.models import Inscricao
+from processo_seletivo.processos.domain.finalizacao import PROCESSO_FINAL
 from processo_seletivo.recursos.application.interpor import objetos_recorriveis
 from processo_seletivo.requerimentos.application import preencher
 from processo_seletivo.requerimentos.domain import nomes as do_requerimento
@@ -93,9 +94,18 @@ def ler(inscricoes, *, agora=None):
         # diante nada da convocação espera por ela.
         ato = renuncias.get(inscricao.pk) if chamada is not None else None
         renunciou = ato is not None
+        da_vaga = (
+            renuncia.situacao_de(
+                ato, processo_final=inscricao.edital.processo.status in PROCESSO_FINAL
+            )
+            if renunciou
+            else None
+        )
         desfecho = convocacoes.desfecho_de(chamada) if chamada is not None else None
         passo = None if renunciou else _passo_da_convocacao(inscricao, versao, chamada, agora)
-        da_chamada = _convocacao(chamada, agora, passo, desfecho=desfecho, ato=ato)
+        da_chamada = _convocacao(
+            chamada, agora, passo, desfecho=desfecho, situacao_da_renuncia=da_vaga
+        )
         # Com resultado, ou com o Processo terminado, ninguém mais confere nem espera documento.
         concluida = desfecho is not None or (passo is not None and passo.encerrada)
         # Só a linha da convocação em aberto diz os devolvidos; vencido o prazo, ela não os diz.
@@ -276,19 +286,26 @@ def _devolvido(nome, motivo):
     return f"{nome} ({motivo})" if motivo else nome
 
 
-def _convocacao(chamada, agora, passo=None, *, desfecho=None, ato=None):
+#: As três em que uma renúncia válida pode estar: com o Processo terminado, ninguém mais a registra.
+_REGISTRO_DA_RENUNCIA = {
+    da_renuncia.A_ESPERA: "Falta a comissão registrar.",
+    da_renuncia.REGISTRADA: "A comissão já registrou.",
+    da_renuncia.SEM_REGISTRO: "O Processo terminou sem o registro da comissão, e nada mais depende "
+    "dela.",
+}
+
+
+def _convocacao(chamada, agora, passo=None, *, desfecho=None, situacao_da_renuncia=None):
     if chamada is None:
         return None
     # **Antes do resultado, como no portal**: a renúncia pode vir depois do aceite, e dizer só o
     # aceite faria a equipe responder que a vaga é dela.
-    if ato is not None:
-        fim = (
-            ", e a comissão já registrou."
-            if ato.desfechos.all()
-            else ". Falta a comissão registrar."
-        )
+    if situacao_da_renuncia is not None:
         return Possibilidade(
-            "convocacao", False, f"Foi convocada, e já renunciou à vaga pelo portal{fim}"
+            "convocacao",
+            False,
+            "Foi convocada, e já renunciou à vaga pelo portal. "
+            f"{_REGISTRO_DA_RENUNCIA[situacao_da_renuncia]}",
         )
     if desfecho is not None:
         return Possibilidade(
