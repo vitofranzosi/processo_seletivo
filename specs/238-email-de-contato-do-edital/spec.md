@@ -12,9 +12,10 @@ enviando por uma conta SMTP institucional única, e a resposta do candidato vai 
 contato e mensagem sem Edital usam no `Reply-To` o endereço do `From`. O `PORTAL_ATENDIMENTO` deixa de existir: o atendimento é o do Edital
 ou, na falta dele, o da unidade.
 
-> **Faixa de identificadores.** Esta spec abre em **FR-14000**, **SC-7400** e **UX-4100**. O teto foi medido em 28/12/2026 na `main`
-> (`c24359de`) e nas branches da `232` e da `233` (PRs #763 e #764, abertos), que vão até o requisito treze mil quinhentos e dez, o
-> critério sete mil e quatro e a diretriz quatro mil e três. As decisões começam em `D-001`.
+> **Faixa de identificadores.** Esta spec abre em **FR-14000**, **SC-7400** e **UX-4100**. Nasceu como `234`, e foi renumerada em 29/12/2026,
+> antes do PR: a `main` já tinha outra `234` (o link da TV), e os PRs abertos #768 e #769 usam da `235` à `237`. O teto foi medido de novo
+> nesse dia, na `main` (`c159426f`) e nesses dois PRs, que vão até o requisito treze mil novecentos e cinquenta e um, o critério sete mil
+> trezentos e seis e a diretriz quatro mil e três. As decisões começam em `D-001`.
 
 ## Por que esta feature existe
 

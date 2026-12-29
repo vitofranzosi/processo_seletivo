@@ -17,6 +17,7 @@ from processo_seletivo.comissoes.models import Funcao
 from processo_seletivo.identidade.models import DesafioDeAcesso
 from processo_seletivo.interface.relatorio_trilha import posteriores
 from processo_seletivo.processos.models import Edital
+from processo_seletivo.publicacoes.application import atendimento
 from processo_seletivo.publicacoes.models_retificacao import VersaoConsolidada
 from processo_seletivo.shared.observability import JsonFormatter
 from tests.conftest import ator_institucional
@@ -109,6 +110,8 @@ def test_do_convite_ao_painel(gestor, editais, client):
     assert f"Convite enviado para {EMAIL}" in gestor.get(_tela(editais["28"])).content.decode()
     assert mail.outbox[-1].to == [EMAIL]
     assert "28/2026" in mail.outbox[-1].subject
+    contato = atendimento.contato_vigente(editais["28"].pk).email
+    assert contato and mail.outbox[-1].reply_to == [contato], "a dúvida vai ao contato do Edital"
     link = _link()
 
     pagina = client.get(link)
@@ -197,7 +200,7 @@ def test_o_codigo_vale_pelo_link_de_qualquer_convite_do_mesmo_email(gestor, edit
 
 
 def _correio_que_falha(monkeypatch):
-    def entregar(*, para, mensagem):
+    def entregar(*, para, mensagem, contato=""):
         raise OSError(f"recusado: {para}")
 
     monkeypatch.setattr("processo_seletivo.identidade.application.mensagem.entregar", entregar)

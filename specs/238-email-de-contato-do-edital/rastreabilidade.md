@@ -21,7 +21,7 @@ Caminhos relativos a `backend/tests/`. `regra` = `unit/editais/test_contato_do_e
 | FR-14023 | T007 | `regra::test_a_falta_so_impede_a_publicacao`, `jornada::test_a_publicacao_recusa_o_edital_sem_contato` |
 | FR-14030, FR-14031, FR-14032, FR-14035 | T009 | `regra::test_a_resposta_vai_ao_contato_ou_a_quem_envia`, `jornada::test_a_resposta_vai_ao_contato_do_edital_e_a_dos_demais_a_quem_envia` |
 | FR-14033 | T009 | `integration/avisos/test_despacho.py::test_a_resposta_vai_ao_contato_em_vigor_na_hora_do_envio` |
-| FR-14034 | T009 | `test_situacoes_de_mensagem.py::test_todo_remetente_diz_a_quem_se_responde` |
+| FR-14034 | T009 | `test_situacoes_de_mensagem.py::test_todo_remetente_diz_a_quem_se_responde`, `captacao/test_convites.py::test_do_convite_ao_painel` (o convite da `233`) |
 | FR-14036 | T009 | Sem mudança de código: os casos do correio de homologação já existentes |
 | FR-14040, FR-14043 | T010 | `jornada::test_a_resposta_vai_ao_contato_do_edital_e_a_dos_demais_a_quem_envia`, `integration/avisos/test_despacho.py::test_a_resposta_vai_ao_contato_em_vigor_na_hora_do_envio` |
 | FR-14041, FR-14042 | T010 | `jornada::test_o_canal_e_o_do_edital_senao_o_da_unidade`, `interface/test_portal_atendimento.py::test_o_contato_e_link_quando_ha_canal` |
