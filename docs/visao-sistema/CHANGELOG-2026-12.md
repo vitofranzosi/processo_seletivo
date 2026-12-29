@@ -1262,3 +1262,12 @@ Descrita na própria branch do PR #770, a pedido do usuário, e não depois do m
 - **Uma nota das Novidades**, com o "Saiba mais".
 - **Pendente:** responder a uma mensagem num cliente de e-mail real e ver se a resposta abre endereçada ao contato (SC-7407), e a aprovação do texto dos cinco modelos. Os números da Maturidade não foram recontados.
 - Rótulos e frases foram conferidos no código, e a criação do Processo e a página do Edital publicado, no navegador.
+
+# Atualização de 29/12/2026 da Visão do Sistema: o requerimento assinado (240) e o prazo do e-mail sem conta (235)
+
+Descrita sobre a `main` com os PRs #774 e #776. Uma migration, `identidade/0011`.
+
+- **Mudou a recuperação de acesso** (`#recuperacao-de-acesso`): o requerimento se anexa ao pedido, quem aprova o abre, e ele fica no pedido terminado. Também a linha dos dados pessoais, a tabela das páginas e a lista do que a instituição precisa validar, de que saiu "onde" se guarda.
+- **O registro de um e-mail que nunca entrou dura 60 dias**, e não 30, por decisão do usuário. O de um ano não mudou.
+- **Uma nota das Novidades**, só para quem pede ou aprova a recuperação. O #774 não leva nota.
+- Rótulos conferidos no código e nas telas, com dados fictícios.
