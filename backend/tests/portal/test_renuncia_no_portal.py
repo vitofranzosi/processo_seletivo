@@ -165,7 +165,9 @@ class TestAAlternativaNaConsequencia:
         assert "Se não quiser a vaga" not in pagina
         assert "é tratada diretamente com" in pagina
 
-    def test_sem_documento_nem_prazo_ela_esta_em_o_que_fazer(self, sessao, cenario):
+    def test_sem_documento_nem_prazo_ela_esta_em_o_que_fazer(
+        self, sessao, cenario, sem_contato_declarado
+    ):
         """Sem prazo não há frase de consequência, e o bloco recolhido seria o único caminho."""
         pagina = ler(sessao, url("convocacao", cenario))
         o_que_fazer = pagina.split('class="o-que-fazer"')[1].split("</section>")[0]

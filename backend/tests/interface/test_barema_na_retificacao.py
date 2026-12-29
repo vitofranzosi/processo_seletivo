@@ -24,6 +24,10 @@ NOVO = "aaaaaaaa-0000-4000-8000-000000014684"
 def conteudo():
     return {
         "schemaVersion": 21,
+        # O degrau 33 (238), pela mesma razão do 25 abaixo.
+        "contactEmail": None,
+        "contactPhone": "",
+        "contactPhoneIsWhatsapp": False,
         "profiles": [],
         "schedule": [],
         "sections": [],

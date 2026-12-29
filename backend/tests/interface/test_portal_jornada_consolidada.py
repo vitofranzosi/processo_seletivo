@@ -280,7 +280,7 @@ def test_b_e_b2_sem_documento_dizem_o_que_fazer(fx, client, letra):
         )
 
 
-def test_sem_documento_e_sem_requerimento_o_que_o_gps_sabe(fx, client):
+def test_sem_documento_e_sem_requerimento_o_que_o_gps_sabe(fx, client, sem_contato_declarado):
     cenario = jornada.montar("sem-documento-nem-requerimento", fx)
 
     fazer = o_que_fazer(main(abrir(client, cenario, "acompanhamento")))
