@@ -4,6 +4,7 @@ import re
 from pathlib import Path
 
 import pytest
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import IntegrityError, transaction
 from django.urls import reverse
 
@@ -102,7 +103,7 @@ def test_lucia_anexa_e_paulo_recebe_o_original(equipe, conta):
     ("arquivo", "frase"),
     [
         (None, "Anexe o requerimento assinado"),
-        (imagem(), "Converta a imagem em PDF"),
+        (imagem(), "Este arquivo é uma imagem. Peça à pessoa o PDF original"),
         (pdf("requerimento.p7s"), "não termina em .pdf"),
     ],
 )
@@ -121,6 +122,19 @@ def test_o_limite_e_o_dos_documentos_do_candidato(conta, settings):
     with pytest.raises(DomainError) as erro:
         pedir(conta, requerimento=pdf(corpo=b"x" * 40))
     assert (erro.value.code, erro.value.campo) == ("file_too_large", "requerimento")
+    assert "limite de 20 bytes" in erro.value.detail and "Não o reduza" in erro.value.detail
+
+
+@pytest.mark.parametrize(
+    "arquivo", [imagem(), pdf(corpo=b"x" * 40), SimpleUploadedFile("a.pdf", b"PK")]
+)
+def test_a_recusa_nunca_manda_regravar_o_arquivo(conta, settings, arquivo):
+    """Converter ou reduzir regrava o PDF, e a assinatura eletrônica se perde (FR-14200)."""
+    settings.ARQUIVOS_CANDIDATOS_LIMITE_BYTES = 45 if arquivo.name == "diploma.pdf" else 1024
+    with pytest.raises(DomainError) as erro:
+        pedir(conta, requerimento=arquivo)
+    for conselho in ("Converta", "Reduza", "envie novamente"):
+        assert conselho not in erro.value.detail
 
 
 def test_na_prova_presencial_nada_se_anexa(equipe, conta, raiz_de_arquivos):

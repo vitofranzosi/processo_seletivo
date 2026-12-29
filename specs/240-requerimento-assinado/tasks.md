@@ -7,4 +7,4 @@
 - [x] T005 [US2] Requerimento nos pedidos terminados e nomes na trilha (FR-14205)
 - [x] T006 Diagnóstico (FR-14209)
 - [x] T007 Revisão datada da `237`, procedimento, README, manual e rastreabilidade
-- [ ] T008 Lint, suíte, jornada no navegador, conferência na tela e revisão do código
+- [x] T008 Lint, testes da área, jornada no navegador, conferência na tela e revisão do código; a suíte inteira, na CI

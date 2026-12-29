@@ -12,6 +12,8 @@ linhas=$(runuser -u postgres -- psql -d processo_seletivo -At -v ON_ERROR_STOP=1
   union all
   select 'cpf-consulta', sha256, comprovante from coincidencias_consultacadastral where comprovante <> ''
   union all
+  select 'recuperacao-de-acesso', content_hash, arquivo from identidade_recuperacaodeacesso where arquivo <> ''
+  union all
   select 'video', v.sha256, v.arquivo from verificacao_video v
    where not exists (select 1 from verificacao_eliminacao_do_video e where e.video_id = v.id)")
 [ -n "$linhas" ] || { echo "arquivos: 0 — o banco não cita nenhum"; exit 0; }

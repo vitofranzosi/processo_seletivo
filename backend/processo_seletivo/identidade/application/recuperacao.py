@@ -31,7 +31,7 @@ from processo_seletivo.inscricoes.models import Inscricao
 from processo_seletivo.seguranca.application.authorization import require_permission
 from processo_seletivo.shared import requisicao
 from processo_seletivo.shared.api.problems import DomainError
-from processo_seletivo.shared.arquivos import aceitar, resumo
+from processo_seletivo.shared.arquivos import aceitar, resumo, tamanho_legivel
 
 PEDIR = "recuperacao:pedir"
 APROVAR = "recuperacao:aprovar"
@@ -41,6 +41,19 @@ SEM_INSCRICAO_ENVIADA = "sem_inscricao_enviada"
 FORA_DA_UNIDADE = "fora_da_unidade"
 
 APROVACAO_VENCIDA = "Aprovação vencida"
+
+#: O que fazer com o arquivo que não serve. A regra é a de todo PDF do GPS; o conselho dela, não:
+#: converter a foto ou reduzir o arquivo regravaria o requerimento, e a assinatura se perderia (240).
+_PECA_O_ORIGINAL = (
+    "Peça à pessoa o PDF original, com a assinatura eletrônica dentro: foto, impressão e arquivo "
+    "convertido ou reduzido não a trazem."
+)
+_ARQUIVO_QUE_NAO_SERVE = {
+    "file_is_an_image": f"Este arquivo é uma imagem. {_PECA_O_ORIGINAL}",
+    "file_not_pdf": f"Este arquivo não é um PDF. {_PECA_O_ORIGINAL}",
+    "file_too_large": "Este arquivo passa do limite de {limite}. Não o reduza: a assinatura se "
+    "perderia. Peça à pessoa um requerimento menor, assinado de novo, ou a prova presencial.",
+}
 _ABERTA = Q(encerrado_em__isnull=True, efetivado_em__isnull=True)
 
 
@@ -134,8 +147,11 @@ def _exigir_requerimento(prova, arquivo):
             limite_em_bytes=settings.ARQUIVOS_CANDIDATOS_LIMITE_BYTES,
         )
     except DomainError as recusa:
-        recusa.campo = "requerimento"
-        raise
+        texto = _ARQUIVO_QUE_NAO_SERVE.get(recusa.code, recusa.detail)
+        limite = tamanho_legivel(settings.ARQUIVOS_CANDIDATOS_LIMITE_BYTES)
+        raise DomainError(
+            recusa.code, texto.replace("{limite}", limite), recusa.status, campo="requerimento"
+        ) from None
 
 
 def _gravar_o_pedido(ator, conta, recuperacao, requerimento, agora):

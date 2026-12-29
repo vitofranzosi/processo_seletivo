@@ -30,7 +30,7 @@ Refeita depois do desenho: sem violação.
 | `apoio/recuperacao.py`, `apoio/urls.py` | o campo do formulário e a rota do arquivo | D-004 |
 | `apoio/recuperar.html`, `_recuperacoes_anteriores.html` | o campo, o link e o que comparar | D-005 |
 | `interface/views.py` | os nomes dos atos na trilha | |
-| `diagnostico/sondas/documentos.py` | mais uma origem na amostra | |
+| `diagnostico/sondas/documentos.py`, `implantacao/sbin/ps-conferir-documentos` | mais uma origem na amostra e na conferência da restauração | |
 
 ## Riscos
 

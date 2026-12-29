@@ -49,7 +49,7 @@ Meses depois, alguém contesta. O Gestor abre a página da pessoa e encontra o r
 
 ## Requirements *(mandatory)*
 
-- **FR-14200**: O pedido cuja prova é o requerimento MUST trazer o arquivo dele, em PDF, no limite dos documentos do candidato. O que não é PDF, está vazio ou passa do limite MUST ser recusado com o que fazer.
+- **FR-14200**: O pedido cuja prova é o requerimento MUST trazer o arquivo dele, em PDF, no limite dos documentos do candidato. O que não é PDF, está vazio ou passa do limite MUST ser recusado com o que fazer, e o conselho MUST NOT ser converter nem reduzir o arquivo: a assinatura se perderia.
 - **FR-14201**: O pedido cuja prova é presencial MUST NOT receber arquivo. A página MUST dizer que cópia de documento nunca se anexa.
 - **FR-14202**: O arquivo MUST ser guardado como chegou, sem alteração, com tamanho e resumo criptográfico, na área privada dos documentos. O nome original MUST NOT ser guardado.
 - **FR-14203**: O arquivo MUST NOT ser trocado nem apagado pela página.
@@ -58,7 +58,7 @@ Meses depois, alguém contesta. O Gestor abre a página da pessoa e encontra o r
 - **FR-14206**: Antes de sair um byte, o arquivo MUST ser conferido com o resumo guardado; se não confere, MUST NOT ser entregue.
 - **FR-14207**: Quem aprova MUST encontrar o requerimento antes do botão de aprovar, com o que comparar: o e-mail novo, o nome e os números visíveis do CPF. O pedido por requerimento sem arquivo MUST NOT ser aprovado (EC-3).
 - **FR-14208**: O GPS MUST NOT validar a assinatura nem dizer que ela é válida. Quem confere é a pessoa, no validador do ITI.
-- **FR-14209**: O diagnóstico e o inventário de arquivos MUST alcançar o requerimento, como alcançam os outros documentos.
+- **FR-14209**: O diagnóstico, o inventário de arquivos e a conferência depois de uma restauração MUST alcançar o requerimento, como alcançam os outros documentos.
 
 ### Key Entities
 
