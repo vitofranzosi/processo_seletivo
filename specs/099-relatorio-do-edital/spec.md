@@ -241,6 +241,9 @@ bytes entregues, e "emissão nº 1" e "nº 2" nos documentos.
   de desatualização; convocação sem desfecho com prazo em curso; convocação sem desfecho com prazo
   encerrado. *Revista pela `153` em 11/11/2026:* também inscrição apta para formalização sem
   documentos disponibilizados ao setor, do Edital inteiro e com a causa (FR-6127 da `153`).
+  *Revista em 29/12/2026:* também a apuração que não pode ser conferida porque há caso de CPF
+  coincidente sem decisão no Perfil (182), dita do Perfil e como fato não público. Ato anterior sem
+  sucessor, depois da decisão, é apuração desatualizada.
 - **FR-2525**: O relatório de encerramento MUST dizer, junto da espécie, que não há providência
   pendente **registrada no GPS** e que atividades que o GPS não acompanha, como a matrícula, não estão
   refletidas nele. MUST NOT dizer que a seleção foi concluída.
@@ -264,7 +267,10 @@ bytes entregues, e "emissão nº 1" e "nº 2" nos documentos.
   cadastro.
 - **FR-2531**: "Vagas com inscrição classificada e habilitada" MUST somar as apurações vigentes e
   atualizadas, e MUST vir acompanhada de "não é matrícula". Recorte sem apuração MUST dizer "não
-  apurada"; apuração desatualizada, "apuração desatualizada".
+  apurada"; apuração desatualizada, "apuração desatualizada". *Revista em 29/12/2026:* a trava da
+  `182` e da `193` é das operações, e não da leitura. Onde ela impede conferir a apuração, o relatório
+  MUST sair e dizer a espera no lugar do número: "aguarda decisão sobre CPF coincidente" ou "aguarda o
+  fim do período de inscrições". A segunda não é pendência.
 - **FR-2532**: Convocações MUST ser ditas pela cadeia: convocações realizadas, aceitas, aguardando
   resposta, com prazo encerrado sem registro, e os demais desfechos pelo rótulo simples. O aceite MUST
   ser dito "convocação aceita", e MUST NOT ser apresentado como vaga preenchida.

@@ -523,3 +523,9 @@ Editais do conjunto por condição da validade e a condição de cada Edital na 
 do relatório de cada um, sobre o mesmo universo — os não cancelados (FR-8958 da `187`). Não há filtro
 de validade aqui: ele mudaria o universo de todos os outros números; o filtro está na Lista de
 Processos (FR-8951 da `187`).
+
+Em 29/12/2026, dois Editais da homologação com CPF coincidente sem decisão impediam o consolidado dos
+51 Editais do ano, com uma frase que não dizia quais eram. A espera passou a ser dita pela derivação
+da `099` (FR-2524 e FR-2531, revistas). Aqui, três consequências: a providência aparece com o Edital;
+as vagas à espera saem numa linha própria, "Com apuração à espera de conferência", só quando há; e a
+recusa que ainda subir de um Edital do conjunto MUST começar pelo número dele.
