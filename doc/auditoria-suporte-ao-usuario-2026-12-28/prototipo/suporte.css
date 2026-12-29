@@ -1,0 +1,127 @@
+/* O que o protótipo da Apoio ao atendimento acrescenta às folhas do GPS. Tudo o mais — moldura, tabelas,
+   avisos, vereditos, a linha do percurso — vem das folhas reais, copiadas em `folhas-do-gps/`. */
+
+.selo-do-prototipo{margin-left:auto;font-size:.8125rem;color:var(--texto-fraco);background:var(--amarelo-fundo);
+  border:1px solid var(--amarelo);border-radius:999px;padding:.15rem .7rem;white-space:nowrap}
+.selo-do-prototipo a{color:inherit}
+
+/* De onde vem cada bloco: o que o banco já guarda hoje, e o que depende de registro novo. É a
+   informação que mais importa ao ler o protótipo, e por isso vai no título de cada seção. */
+.fonte{display:inline-block;margin-left:.5rem;padding:.05rem .5rem;border-radius:999px;font-size:.6875rem;
+  font-weight:600;letter-spacing:.02em;text-transform:uppercase;vertical-align:middle}
+.fonte.hoje{background:var(--verde-claro);color:var(--verde-texto)}
+.fonte.novo{background:var(--azul-fundo);color:var(--azul)}
+.legenda-das-fontes{font-size:.8125rem;color:var(--texto-fraco);margin:0 0 1.25rem}
+
+.busca-da-pessoa{background:var(--branco);border:1px solid var(--borda);border-radius:6px;padding:1.1rem 1.25rem;
+  margin:0 0 1.5rem}
+.busca-da-pessoa label{display:block;font-weight:600;margin-bottom:.4rem}
+.busca-da-pessoa .linha{display:flex;gap:.6rem;flex-wrap:wrap}
+.busca-da-pessoa input[type=search]{flex:1 1 22rem;font-size:1.0625rem;padding:.6rem .75rem;
+  border:1px solid var(--borda);border-radius:4px}
+.busca-da-pessoa .ajuda{margin:.5rem 0 0;font-size:.8125rem;color:var(--texto-fraco)}
+
+.achados{list-style:none;margin:0 0 1.5rem;padding:0}
+.achados li{background:var(--branco);border:1px solid var(--borda);border-radius:6px;padding:.8rem 1rem;margin:0 0 .6rem;
+  display:flex;gap:1rem;align-items:baseline;flex-wrap:wrap}
+.achados .quem{flex:1 1 18rem}
+.achados .quem strong{display:block;font-size:1.0625rem}
+.achados .quem span{color:var(--texto-fraco);font-size:.875rem}
+.achados .porque{flex:2 1 20rem;font-size:.875rem}
+.achados mark{background:var(--amarelo-fundo);color:inherit;padding:0 .15rem}
+
+.sinais{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:.75rem;margin:0 0 1.5rem;padding:0;
+  list-style:none}
+.sinais li{background:var(--branco);border:1px solid var(--borda);border-left:4px solid var(--borda);border-radius:6px;
+  padding:.7rem .9rem;font-size:.875rem}
+.sinais li.alto{border-left-color:var(--vermelho)}
+.sinais li.medio{border-left-color:var(--amarelo)}
+.sinais li.calmo{border-left-color:var(--verde)}
+.sinais strong{display:block;font-size:1.35rem;font-weight:600}
+.sinais .comparacao{color:var(--texto-fraco);font-size:.8125rem}
+
+.cabeca-da-pessoa{display:flex;gap:1.5rem;flex-wrap:wrap;align-items:flex-start;margin:0 0 1rem}
+.cabeca-da-pessoa h1{margin:0}
+.cabeca-da-pessoa .identificacao{flex:1 1 20rem}
+.cabeca-da-pessoa .consulta-registrada{flex:0 1 22rem;font-size:.8125rem;color:var(--texto-fraco);
+  border:1px dashed var(--borda);border-radius:6px;padding:.5rem .75rem;background:var(--branco)}
+
+.leitura-rapida{background:var(--branco);border:1px solid var(--borda);border-left:4px solid var(--azul);border-radius:6px;
+  padding:.9rem 1.1rem;margin:0 0 1.5rem}
+.leitura-rapida h2{margin:0 0 .35rem;font-size:1.0625rem}
+.leitura-rapida p{margin:.2rem 0}
+.leitura-rapida .resposta{margin-top:.6rem;padding-top:.6rem;border-top:1px solid var(--linha,#e5e5e5);font-size:.9375rem}
+
+.abas{display:flex;gap:.25rem;flex-wrap:wrap;border-bottom:1px solid var(--borda);margin:0 0 1.25rem;padding:0;list-style:none}
+.abas a{display:block;padding:.5rem .9rem;text-decoration:none;color:var(--texto);border-bottom:3px solid transparent;
+  font-weight:600;font-size:.9375rem}
+.abas a:hover{border-bottom-color:var(--borda)}
+
+.pode-agora{list-style:none;margin:0 0 1.5rem;padding:0;border-top:1px solid var(--borda)}
+.pode-agora li{display:grid;grid-template-columns:1.6rem minmax(10rem,16rem) 1fr;gap:.25rem .75rem;padding:.55rem 0;
+  border-bottom:1px solid var(--borda);align-items:baseline}
+.pode-agora .marca{font-weight:700}
+.pode-agora .sim .marca{color:var(--verde-texto)}
+.pode-agora .nao .marca{color:var(--vermelho)}
+.pode-agora .motivo{font-size:.9375rem}
+.pode-agora .motivo small{display:block;color:var(--texto-fraco)}
+
+/* A linha do tempo usa a marcação e as regras do percurso da `230`; isto só acrescenta o passo que
+   foi recusado e a coluna do horário. */
+.percurso .quando{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.8125rem;color:var(--texto-fraco);
+  margin-right:.5rem}
+.p-recusa::before{border-color:var(--vermelho);background:var(--vermelho-fundo)}
+.p-recusa .selo{background:var(--vermelho-fundo);color:var(--vermelho)}
+.p-espera .selo{background:var(--amarelo-fundo);color:var(--amarelo)}
+.dia-da-linha{margin:1.25rem 0 .6rem;font-size:.8125rem;text-transform:uppercase;letter-spacing:.04em;color:var(--texto-fraco)}
+
+.escada{display:flex;gap:0;list-style:none;margin:.5rem 0 .25rem;padding:0;font-size:.75rem;flex-wrap:wrap}
+.escada li{padding:.2rem .6rem;border:1px solid var(--borda);border-right:0;background:var(--branco);color:var(--texto-fraco)}
+.escada li:last-child{border-right:1px solid var(--borda)}
+.escada li.feito{background:var(--verde-claro);color:var(--verde-texto);font-weight:600}
+.escada li.parou{background:var(--vermelho-fundo);color:var(--vermelho);font-weight:600}
+.escada li.nao-se-sabe{font-style:italic}
+
+.mensagens td details summary{cursor:pointer;color:var(--verde-texto)}
+.mensagens .detalhe{font-size:.8125rem;color:var(--texto-fraco);margin:.4rem 0 0}
+.mensagens .detalhe dt{font-weight:600;float:left;clear:left;margin-right:.4rem}
+.mensagens .detalhe dd{margin:0 0 .15rem}
+
+.codigo-do-erro{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:1.25rem;letter-spacing:.08em;
+  background:var(--fundo);border:1px solid var(--borda);border-radius:4px;padding:.25rem .6rem;display:inline-block}
+
+.roteiro{max-width:60rem;margin:0 auto;padding:2rem 1.25rem}
+.roteiro h1{margin-bottom:.25rem}
+.roteiro .caso{background:var(--branco);border:1px solid var(--borda);border-radius:6px;padding:1rem 1.25rem;margin:0 0 1rem}
+.roteiro .caso h2{margin:0 0 .35rem;font-size:1.125rem}
+.roteiro .caso blockquote{margin:.5rem 0;padding:.4rem .9rem;border-left:4px solid var(--borda);color:var(--texto-fraco);
+  font-style:italic}
+.roteiro .caso ol{margin:.5rem 0 0;padding-left:1.25rem}
+.roteiro .caso li{margin:.25rem 0}
+.antes-depois{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:.75rem 0 0}
+.antes-depois div{font-size:.875rem;border-radius:6px;padding:.6rem .8rem}
+.antes-depois .era-assim{background:var(--vermelho-fundo)}
+.antes-depois .fica-assim{background:var(--verde-claro)}
+.antes-depois strong{display:block;margin-bottom:.2rem}
+@media (max-width:40rem){.antes-depois{grid-template-columns:1fr}.pode-agora li{grid-template-columns:1.6rem 1fr}}
+.escada li{white-space:nowrap}
+.mensagens td:nth-child(4){min-width:19rem}
+.sinais .comparacao{display:block;margin-top:.15rem}
+.percurso+h2{margin-top:1.75rem}
+.percurso+.nota{margin-top:1.25rem}
+.tabela-rolavel+h2,.nota+h2,.achados+h2,.aviso+h2,.pode-agora+h2,.sinais+h2{margin-top:1.75rem}
+
+/* O resultado principal de uma mensagem ou de uma verificação: uma frase, com a cor só repetindo. */
+.resultado{font-size:.875rem;font-weight:600}
+h2 .resultado{margin-left:.5rem;font-size:.9375rem}
+.resultado.bom{color:var(--verde-texto)}
+.resultado.ruim{color:var(--vermelho)}
+.resposta-sugerida{background:var(--branco);border:1px solid var(--borda);border-radius:6px;padding:.75rem 1.1rem;margin:0 0 1.5rem}
+.resposta-sugerida summary{cursor:pointer;font-weight:600;color:var(--verde-texto)}
+.resposta-sugerida blockquote{margin:.75rem 0;padding:.75rem 1rem;background:var(--fundo);border-left:4px solid var(--borda)}
+.filtro-da-linha{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;margin:0 0 .75rem}
+.mensagens .detalhe dt{float:none;margin:0}
+.mensagens .detalhe{min-width:14rem}
+.filtro-da-linha select{width:auto}
+@media (max-width:48rem){.barra-lateral .secoes-da-gestao{display:none}}
+@media (max-width:40rem){.pode-agora .motivo{grid-column:2}}

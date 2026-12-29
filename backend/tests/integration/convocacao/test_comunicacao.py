@@ -15,6 +15,7 @@ from datetime import timedelta
 
 import pytest
 from django.core import mail
+from django.core.mail.backends.base import BaseEmailBackend
 from django.db import connection
 from django.utils import timezone
 
@@ -261,7 +262,7 @@ def test_nenhum_campo_da_comunicacao_afirma_recebimento(cenario, gestor, caixa):
     assert not {"recebidaEm", "lidaEm", "entregueEm"} & set(declarado)
 
 
-class CorreioQueObservaATransacao:
+class CorreioQueObservaATransacao(BaseEmailBackend):
     """Registra se o envio aconteceu **dentro** de uma transação aberta."""
 
     dentro_da_transacao = None
@@ -322,7 +323,7 @@ def test_o_ator_sem_base_nao_faz_o_sistema_ir_a_rede(cenario, sem_nada, gestor, 
     assert CorreioQueObservaATransacao.dentro_da_transacao is None, "nada foi enviado"
 
 
-class CorreioQueEspera:
+class CorreioQueEspera(BaseEmailBackend):
     """Um backend que avisa quando o envio começou e só termina quando alguém o libera.
 
     Existe para tornar a concorrência **determinística**: sem ele, "duas requisições ao mesmo

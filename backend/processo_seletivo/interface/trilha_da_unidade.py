@@ -42,6 +42,7 @@ ASSUNTOS = {
     "avisos": "Avisos",
     "acessos": "Acessos",
     "assistente": "Assistente do Edital",
+    "apoio": "Apoio ao atendimento",
 }
 ASSUNTO_DO_TIPO = {
     tipo: chave
@@ -92,6 +93,13 @@ CAMPOS_LEGIVEIS = {
         "inicio_vigencia": "Início da vigência",
         "fim_vigencia": "Fim da vigência",
     },
+}
+
+CONSULTADO_NO_APOIO = {
+    "CandidateIdentity": "Um candidato",
+    "EnderecoSemConta": "Um endereço sem conta",
+    "PessoaDaEquipe": "Alguém da equipe",
+    "CodigoDeReferencia": "Um código de referência",
 }
 
 ORIGENS_DO_AVISO = {"RESULTADO": "aviso de resultado", "CHAMADA": "aviso de chamada"}
@@ -188,6 +196,15 @@ def _editais_dos_avisos(registros):
             pk__in=por_tipo["DesignacaoParaFormalizacao"]
         ).select_related("edital"):
             rotulos[designacao.pk] = f"Edital {designacao.edital.number}/{designacao.edital.year}"
+    if por_tipo.get("CandidateIdentity"):
+        # De quem foi a página consultada no Apoio ao atendimento (236), numa consulta.
+        from processo_seletivo.identidade.models import CandidateIdentity
+
+        rotulos.update(
+            CandidateIdentity.objects.filter(pk__in=por_tipo["CandidateIdentity"]).values_list(
+                "pk", "nome"
+            )
+        )
     return rotulos
 
 
@@ -234,6 +251,9 @@ def _linha(registro, editais, papeis, nome_da_unidade):
     elif tipo == "Televisao":
         # O nome do aparelho, gravado no ato (234, FR-13612).
         linha["sobre"] = detalhe.get("nome", "")
+    elif tipo in CONSULTADO_NO_APOIO:
+        # O endereço e o código não se gravam (236, FR-13802): a linha diz de que foi a consulta.
+        linha["sobre"] = editais.get(registro.aggregate_id) or CONSULTADO_NO_APOIO[tipo]
     elif tipo == "Vinculo":
         linha["pessoa"] = detalhe.get("pessoa", "")
         papel = detalhe.get("papel", "")

@@ -8,6 +8,9 @@ from processo_seletivo.shared.api.operacional import (
     ReadinessView,
 )
 
+# A página do erro interno, nos dois canais, com código de referência e horário (235).
+handler500 = "processo_seletivo.apoio.erro_interno.pagina"
+
 urlpatterns = [
     # Endpoints operacionais ficam fora de /api/v1: não são contrato institucional.
     path("", IndexView.as_view(), name="index"),

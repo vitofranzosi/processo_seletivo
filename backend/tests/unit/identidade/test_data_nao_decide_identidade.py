@@ -42,6 +42,8 @@ LEITORES = {
     "interface/templates/interface/coincidencias/detalhe.html": (
         "a comissão confere CPF e nascimento manualmente na Receita, sem usar o dado para acesso"
     ),
+    # O nome do campo que a pessoa mudou no cadastro, e nunca a data (235, 236).
+    "apoio/domain/frases.py": 'a frase "mudou: data de nascimento" na linha do tempo do apoio',
     # Só a idade no dia, e nunca quem é a pessoa: menor de 18 não renuncia pelo portal (208, D-019).
     "convocacao/application/renuncia.py": "a recusa da renúncia à vaga por menor de idade",
     # O requerimento de matrícula nasce com ela (D-003).

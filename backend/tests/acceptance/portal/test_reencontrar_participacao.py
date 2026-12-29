@@ -12,6 +12,7 @@ from django.core import mail
 from django.urls import reverse
 from django.utils import timezone
 
+from processo_seletivo.identidade.application.associacao import associar_credencial
 from processo_seletivo.identidade.models import (
     CandidateEmail,
     CandidateIdentity,
@@ -134,3 +135,55 @@ def test_o_convite_some_depois_da_primeira_inscricao(client, canal, maria_da_009
     area = client.get(reverse("portal:inscricoes")).content.decode()
     assert "Vincular participação anterior" not in area
     assert client.post(reverse("portal:acesso-retomar")).status_code == 404
+
+
+@pytest.fixture
+def maria_com_outra_principal(maria_da_009):
+    """A conta já tem dona e caixa: o endereço da inscrição antiga ainda não a abre."""
+    associar_credencial(maria_da_009, "maria.atual@exemplo.test", "Maria.Atual@exemplo.test")
+    return maria_da_009
+
+
+def _avisos(canal):
+    return [m for m in canal if m.subject.startswith("Mudança no acesso à sua conta")]
+
+
+def test_confirmar_o_cpf_avisa_a_caixa_principal(client, canal, maria_com_outra_principal):
+    """FR-018b: o endereço entra na conta por esta porta também, e a titular precisa saber."""
+    entrar(client, canal)
+    client.post(reverse("portal:acesso-reconciliar"), {"cpf": CPF_DE_MARIA})
+
+    (aviso,) = _avisos(canal)
+    assert aviso.to == ["Maria.Atual@exemplo.test"]
+    assert ENDERECO in aviso.body
+    assert "adicionado" in aviso.body
+
+
+def test_o_cpf_errado_nao_avisa_ninguem(client, canal, maria_com_outra_principal):
+    entrar(client, canal)
+    client.post(reverse("portal:acesso-reconciliar"), {"cpf": "98765432100"})
+    assert _avisos(canal) == []
+
+
+def test_a_primeira_caixa_da_conta_nao_recebe_aviso_de_si_mesma(client, canal, maria_da_009):
+    entrar(client, canal)
+    client.post(reverse("portal:acesso-reconciliar"), {"cpf": CPF_DE_MARIA})
+    assert _avisos(canal) == []
+
+
+def test_a_retomada_avisa_de_cada_endereco_que_entrou(client, canal, maria_com_outra_principal):
+    """A conta vazia leva todos os endereços dela (FR-054), e cada um passa a abrir a conta."""
+    entrar(client, canal)
+    client.post(reverse("portal:acesso-reconciliar"), {"acao": "continuar"})
+    vazia = CandidateEmail.objects.get(email_canonico=ENDERECO).identidade
+    associar_credencial(vazia, "terceira@exemplo.test", "terceira@exemplo.test")
+
+    client.post(reverse("portal:acesso-retomar"))
+    client.post(reverse("portal:acesso-codigo"), {"codigo": codigo(canal)})
+    client.post(reverse("portal:acesso-reconciliar"), {"cpf": CPF_DE_MARIA})
+
+    assert maria_com_outra_principal.credenciais.count() == 3
+    avisos = _avisos(canal)
+    assert {tuple(a.to) for a in avisos} == {("Maria.Atual@exemplo.test",)}
+    assert len(avisos) == 2
+    assert ENDERECO in avisos[0].body and "terceira@exemplo.test" in avisos[1].body

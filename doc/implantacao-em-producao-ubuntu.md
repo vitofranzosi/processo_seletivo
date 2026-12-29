@@ -2566,7 +2566,24 @@ journalctl -u processoseletivo --since today -o cat | grep limite_por_origem | g
 # Tudo o que aconteceu num pedido, do proxy à auditoria, pelo rid
 grep 'rid=<RID>' /var/log/nginx/processoseletivo.access.log
 journalctl -u processoseletivo -o cat | grep '<RID>'
+# O código de referência que a pessoa leu na página de erro (235): leva à linha do erro, e ela, ao rid
+journalctl -u processoseletivo -o cat | grep '"reference": "<CODIGO>"'
 ```
+
+**O que aconteceu com uma pessoa** (`235`, `236`). A tela é o Apoio ao atendimento, no menu da gestão, para o Gestor
+e para quem tem o papel do mesmo nome, que se concede em Acessos da unidade a quem lê o e-mail do Edital. Quem escreve
+para a infraestrutura com o código de referência já o consultou ali, e manda o identificador da requisição. No banco, os três
+registros têm prazo (`APOIO_RETENCAO_DIAS`, 365; `APOIO_RETENCAO_SEM_CONTA_DIAS`, 30, para o endereço
+que nunca entrou) e saem na limpeza diária:
+
+- `apoio_tentativanaoconcluida` — o que ela mandou fazer e o GPS recusou ou não concluiu, com o motivo;
+- `apoio_enviodemensagem` — as mensagens fora da fila dos avisos, o endereço, a resposta do servidor
+  de correio e o `Message-ID`, por onde o setor de correio acha a mensagem;
+- `identidade_desafiodeacesso` — os pedidos de código: se saíram, quantas vezes erraram e se foram
+  usados. O código usado é também o registro da entrada.
+
+O que não chegou à aplicação não está em nenhum: a conexão que caiu, a página fechada antes do envio e
+o arquivo acima do limite do nginx. **A ausência de registro não prova que a pessoa não tentou.**
 
 **Inscrição presencial em polo, laboratório ou telecentro.** O portal aceita até **30 pedidos de
 código de acesso por hora por rede** (`LIMITE_POR_ORIGEM`), e todos os computadores de um polo
@@ -2619,7 +2636,7 @@ Todas são append-only.
 
 Registradas em §26, I-7. **Não** são auditados:
 
-- a entrada do candidato por código;
+- a entrada do candidato por código (desde a `235`, no pedido de código, com prazo);
 - o download do próprio documento pelo candidato;
 - os eventos de credencial, gravados com escopo vazio e por isso invisíveis na consulta da gestão.
 

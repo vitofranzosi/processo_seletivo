@@ -1,0 +1,7 @@
+{% comment %} A resposta sugerida (FR-13850): `texto` e `chave`. O GPS não a envia. {% endcomment %}
+<details class="resposta-sugerida">
+  <summary>Resposta sugerida</summary>
+  <p class="nota">Confira antes de enviar, pelo e-mail do Edital. {{ para }}</p>
+  <blockquote id="resposta-{{ chave }}">{{ texto|linebreaksbr }}</blockquote>
+  <button type="button" class="acao" data-copiar="resposta-{{ chave }}">Copiar</button>
+</details>

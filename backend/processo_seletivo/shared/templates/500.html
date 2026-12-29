@@ -6,6 +6,9 @@ unidade: nome de unidade vem do banco.
 
 A segunda frase existe porque o erro pode ter vindo depois da gravação: sem ela, a pessoa reenviaria
 o que já foi registrado, ou desistiria do que não foi.
+
+**O código e o horário são da 235**, e a página não diz o endereço do contato: ela não sabe de qual
+Edital a pessoa veio.
 {% endcomment %}<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -19,9 +22,14 @@ o que já foi registrado, ou desistiria do que não foi.
 <header class="topo"><img class="logo-do-gps" src="{% estatico 'shared/marca/gps.svg' %}" alt="GPS" width="103" height="28"><span class="marca">Gestão de Processos Seletivos</span></header>
 <main>
   <h1>O sistema falhou ao abrir esta página</h1>
-  <p>O erro foi nosso, e não seu. Tente de novo em alguns minutos.</p>
+  <p>O erro foi nosso, e não seu. <strong>Se um prazo está acabando, não espere: tente de novo agora.</strong></p>
   <p>Se você estava enviando ou gravando algo, volte à página e confira se foi registrado antes de
-  repetir. Se o erro continuar, fale com o atendimento do Processo Seletivo.</p>
+  repetir.</p>
+  {% if referencia %}<p>Se o erro continuar, escreva para o contato do Edital e informe este código de referência:</p>
+  <p class="referencia">{{ referencia }}</p>
+  <p>Registrado em {{ quando|date:"d/m/Y" }} às {{ quando|date:"H:i:s" }}. Com o código, a equipe encontra o que
+  aconteceu.</p>
+  {% else %}<p>Se o erro continuar, fale com o contato do Edital.</p>{% endif %}
   <p><a href="/">Voltar ao início</a></p>
 </main>
 </body>

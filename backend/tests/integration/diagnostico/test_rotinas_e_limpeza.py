@@ -134,8 +134,8 @@ def banco(settings):
     return str(settings.DATABASES["default"]["NAME"])
 
 
-def test_a_limpeza_roda_as_cinco_partes_e_registra(banco):
-    """FR-12439; a quinta é a das mensagens de teste da 224 (FR-12660)."""
+def test_a_limpeza_roda_as_sete_partes_e_registra(banco):
+    """FR-12439; a quinta é a das mensagens de teste (224), e as duas últimas, do apoio (235)."""
     saida_padrao = StringIO()
     call_command("limpar_registros_expirados", "--banco", banco, stdout=saida_padrao)
     registro = _registro(nomes.ROTINA_LIMPEZA)
@@ -146,6 +146,8 @@ def test_a_limpeza_roda_as_cinco_partes_e_registra(banco):
         "reservas de entrada",
         "diagnósticos",
         "mensagens de teste",
+        "tentativas não concluídas",
+        "registros de envio",
     ):
         assert parte in registro.resumo
     assert "Limpeza: removidos:" in saida_padrao.getvalue()
@@ -197,8 +199,8 @@ def test_a_limpeza_apaga_os_pedidos_de_codigo_encerrados(banco):
         email_canonico="antiga@exemplo.test",
         finalidade=DesafioDeAcesso.Finalidade.ENTRAR,
         codigo_hash="x",
-        expira_em=agora - timedelta(hours=3),
-        criado_em=agora - timedelta(hours=4),
+        expira_em=agora - timedelta(days=31),
+        criado_em=agora - timedelta(days=31),
     )
     call_command("limpar_registros_expirados", "--banco", banco, stdout=StringIO())
     assert not DesafioDeAcesso.objects.exists()

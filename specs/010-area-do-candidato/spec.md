@@ -347,6 +347,8 @@ remover o antigo e corrigir o nome.
 - **FR-018b**: Adicionar e remover credencial DEVEM avisar a credencial principal por mensagem. Sem
   senha, a lista de credenciais **é** a conta: quem consegue anexar um endereço entra por ele para
   sempre, e este aviso é o único sinal que a titular teria disso.
+  *(28/12/2026: vale também para o endereço que entra pela confirmação de participação anterior, da FR-050, e pela retomada, da
+  FR-054. As duas portas não avisavam até então.)*
 
 - **FR-019**: Remover credencial NÃO PODE alterar nenhuma inscrição. Trocar qual credencial é a
   principal alcança os rascunhos abertos, e apenas eles, pela regra única da FR-014 — nunca uma

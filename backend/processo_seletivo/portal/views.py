@@ -14,6 +14,8 @@ própria view.
 
 import json
 import logging
+from contextlib import nullcontext
+from dataclasses import dataclass
 from hashlib import sha256
 from urllib.parse import urlencode, urlparse
 from zoneinfo import ZoneInfo
@@ -26,6 +28,8 @@ from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_http_methods
 
+from processo_seletivo.apoio.application import tentativas
+from processo_seletivo.apoio.domain import nomes as atos
 from processo_seletivo.comissoes.domain.etapas import conteudo_vigente
 from processo_seletivo.divulgacao.application.etapas import eventos_sem_ato
 from processo_seletivo.divulgacao.application.selectors import (
@@ -1165,7 +1169,12 @@ def acesso(request):
     )
     desafio_de_acesso.registrar_envio(
         recibo,
-        enviar_codigo(para=informado, codigo=codigo, finalidade=DesafioDeAcesso.Finalidade.ENTRAR),
+        enviar_codigo(
+            para=informado,
+            codigo=codigo,
+            finalidade=DesafioDeAcesso.Finalidade.ENTRAR,
+            pedido_id=recibo.desafio_id,
+        ),
     )
     request.session[CHAVE_DO_ENDERECO] = informado
     request.session[CHAVE_DA_FINALIDADE] = DesafioDeAcesso.Finalidade.ENTRAR
@@ -1598,7 +1607,12 @@ def acesso_reconciliar(request):
     identidade = associacao.confirmar_cpf(desafio, request.POST.get("cpf", ""))
     if identidade is not None:
         vazia = identidade_do_candidato.identidade_autenticada(request)
+        # Lida **antes** do ato: é a caixa que a titular já usava que precisa saber (FR-018b).
+        principal = identidade.credenciais.filter(principal=True).first()
+        entraram = [informado]
         if desafio.finalidade == DesafioDeAcesso.Finalidade.RETOMAR and vazia is not None:
+            # A retomada leva todos os endereços da conta vazia, e não só o provado agora (FR-054).
+            entraram = [c.email_como_informado for c in vazia.credenciais.order_by("created_at")]
             if not associacao.retomar(vazia=vazia, destino=identidade):
                 # A premissa caiu dentro do bloqueio: nasceu inscrição no intervalo. Nada se move.
                 contexto["erro"] = (
@@ -1607,8 +1621,16 @@ def acesso_reconciliar(request):
                 )
                 return render(request, "portal/acesso_reconciliar.html", contexto)
         else:
-            associacao.associar_credencial(identidade, desafio.email_canonico, informado)
+            nucleo_da_identidade.reconciliar(
+                identidade,
+                email_canonico=desafio.email_canonico,
+                email_como_informado=informado,
+            )
         associacao.encerrar_reconciliacao(desafio)
+        # O CPF não é segredo: quem o sabe e controla um endereço de inscrição antiga entra por
+        # aqui, e sem este aviso a titular nunca saberia que outra caixa passou a abrir a conta.
+        for endereco in entraram:
+            _avisar_que_entrou(identidade, principal, endereco)
         # O momento mais aliviante da jornada acontecia em silêncio: a pessoa confirmava o CPF e
         # caía numa lista que, para ela, podia ser a de sempre. Dizer o que aconteceu é o mínimo.
         _avisar(request, "Pronto: sua participação anterior está aqui.")
@@ -1665,6 +1687,7 @@ def acesso_retomar(request):
             para=credencial.email_como_informado,
             codigo=codigo,
             finalidade=DesafioDeAcesso.Finalidade.RETOMAR,
+            pedido_id=recibo.desafio_id,
         ),
     )
     request.session[CHAVE_DO_ENDERECO] = credencial.email_como_informado
@@ -2038,12 +2061,26 @@ def conta_adicionar(request):
             para=informado,
             codigo=codigo,
             finalidade=DesafioDeAcesso.Finalidade.ADICIONAR_CREDENCIAL,
+            pedido_id=recibo.desafio_id,
         ),
     )
     request.session[CHAVE_DO_ENDERECO] = informado
     request.session[CHAVE_DA_FINALIDADE] = DesafioDeAcesso.Finalidade.ADICIONAR_CREDENCIAL
     _guardar_o_pedido(request, recibo, reenvio=False)
     return redirect(reverse("portal:acesso-codigo"))
+
+
+def _avisar_que_entrou(registro, principal, endereco):
+    """Avisa a caixa principal de que `endereco` passou a abrir a conta (FR-018b da `010`)."""
+    if principal is None:
+        return
+    avisar_mudanca_de_credencial(
+        para=principal.email_como_informado,
+        endereco=endereco,
+        acao="adicionado",
+        atendimento=getattr(settings, "PORTAL_ATENDIMENTO", ""),
+        pessoa=registro.subject,
+    )
 
 
 def _concluir_adicao(request, desafio):
@@ -2069,12 +2106,7 @@ def _concluir_adicao(request, desafio):
         # por ele para sempre. Este aviso é o único sinal que a titular teria disso.
         principal = next((item for item in registro.credenciais.all() if item.principal), None)
         if principal and principal.email_canonico != desafio.email_canonico:
-            avisar_mudanca_de_credencial(
-                para=principal.email_como_informado,
-                endereco=endereco,
-                acao="adicionado",
-                atendimento=getattr(settings, "PORTAL_ATENDIMENTO", ""),
-            )
+            _avisar_que_entrou(registro, principal, endereco)
     for chave in (CHAVE_DO_ENDERECO, CHAVE_DA_FINALIDADE, CHAVE_DO_ENVIO, CHAVE_DO_TETO):
         request.session.pop(chave, None)
     return redirect(reverse("portal:conta"))
@@ -2140,6 +2172,7 @@ def conta_remover(request, credencial_id):
         endereco=endereco,
         acao="removido",
         atendimento=getattr(settings, "PORTAL_ATENDIMENTO", ""),
+        pessoa=registro.subject,
     )
     return redirect(reverse("portal:conta"))
 
@@ -2265,12 +2298,18 @@ def inscrever(request, edital_id, profile_id):
         request.session[CHAVE_DO_DESTINO] = aqui
         return redirect(reverse("portal:meus-dados"))
     identidade = identidade_do_candidato.contrato_de(registro)
-    inscricao = abrir_inscricao(
-        identidade=identidade,
+    with tentativas.observar(
+        atos.ABRIR_INSCRICAO,
+        pessoa=registro.subject,
         edital_id=edital_id,
-        profile_id=profile_id,
-        correlation_id=getattr(request, "correlation_id", ""),
-    )
+        perfil=str(profile_id),
+    ):
+        inscricao = abrir_inscricao(
+            identidade=identidade,
+            edital_id=edital_id,
+            profile_id=profile_id,
+            correlation_id=getattr(request, "correlation_id", ""),
+        )
     return redirect(reverse("portal:inscricao", args=[inscricao.id]))
 
 
@@ -2846,7 +2885,8 @@ def recorrer(request, inscricao_id):
         alvo = request.POST.get("objeto", "")
         tipo, _, identificador_do_alvo = alvo.partition(":")
         try:
-            peca = _interpor(request, registro, identidade, tipo, identificador_do_alvo)
+            with tentativas.observar(atos.RECORRER, inscricao=registro):
+                peca = _interpor(request, registro, identidade, tipo, identificador_do_alvo)
         except DomainError as recusa:
             erro = recusa.detail
         else:
@@ -3165,15 +3205,27 @@ def enviar_documento(request, inscricao_id, requirement_id):
     arquivo = request.FILES.get("arquivo")
     if arquivo is None:
         erro = "Escolha um arquivo em PDF."
+        tentativas.recusada(
+            atos.ANEXAR_DOCUMENTO,
+            "file_missing",
+            inscricao=registro,
+            requisitos=[str(requirement_id)],
+        )
     else:
         try:
-            anexar_documento(
-                identidade=identidade,
+            with tentativas.observar(
+                atos.ANEXAR_DOCUMENTO,
                 inscricao=registro,
-                requirement_id=requirement_id,
-                arquivo=arquivo,
-                correlation_id=getattr(request, "correlation_id", ""),
-            )
+                requisitos=[str(requirement_id)],
+                tamanho=arquivo.size,
+            ):
+                anexar_documento(
+                    identidade=identidade,
+                    inscricao=registro,
+                    requirement_id=requirement_id,
+                    arquivo=arquivo,
+                    correlation_id=getattr(request, "correlation_id", ""),
+                )
         except DomainError as exc:
             erro = _erro_do_arquivo(exc)
             codigo = exc.code
@@ -3187,12 +3239,15 @@ def remover_documento_enviado(request, inscricao_id, requirement_id):
     registro, identidade, versao = _inscricao_do_titular(request, inscricao_id)
     erro = ""
     try:
-        remover_documento(
-            identidade=identidade,
-            inscricao=registro,
-            requirement_id=requirement_id,
-            correlation_id=getattr(request, "correlation_id", ""),
-        )
+        with tentativas.observar(
+            atos.REMOVER_DOCUMENTO, inscricao=registro, requisitos=[str(requirement_id)]
+        ):
+            remover_documento(
+                identidade=identidade,
+                inscricao=registro,
+                requirement_id=requirement_id,
+                correlation_id=getattr(request, "correlation_id", ""),
+            )
     except DomainError as exc:
         erro = _erro_do_arquivo(exc)
     return _bloco_de_documentos(request, registro, versao, erro=erro, requisito=requirement_id)
@@ -3387,39 +3442,10 @@ def convocacao(request, inscricao_id):
     )
     # Os documentos pedidos nesta chamada (115, FR-3577): lidos da lista gravada no ato de
     # convocar, e não da regra de hoje. Mostrá-los não registra outra leitura (FR-3613).
-    documentos = _documentos_da_convocacao_para_a_tela(chamada, agora)
-    como_se_atende = _como_se_atende(chamada, documentos)
-    requerimento, politica = _politica_do_requerimento(registro, chamada, versao.content)
-    # O canal da unidade do Edital, e o institucional na falta (109, FR-3212): é a convocação deste
-    # certame, e não a conta da pessoa.
-    atendimento = identificacao.da_unidade(registro.edital.institution_scope).canal()
+    lida = ler_a_convocacao(registro, versao, chamada, da_convocacao, agora=agora)
+    documentos, projecao = lida.documentos, lida.projecao
+    requerimento, atendimento, como_atender = lida.requerimento, lida.canal, lida.como_atender
     desfecho = da_convocacao["desfecho"]
-    # **Os blocos, com documento na chamada** (118, FR-3735, revista pela 121): a mesma projeção que
-    # o acompanhamento lê, e o template não escreve frase de estado nenhuma. O instante e a correção
-    # entram para o cartão do prazo (121, FR-3861, FR-3869).
-    projecao = _obrigacoes_da_convocacao(
-        documentos,
-        politica,
-        da_convocacao,
-        canal=atendimento,
-        agora=agora,
-        corrigida=chamada is not None and chamada.convocacao_anterior_id is not None,
-    )
-    # O status do Processo, lido diretamente (214): sem Requerimento pedido, a política não o dizia,
-    # e a página mandava atender uma convocação que ninguém mais registra.
-    status_do_processo = registro.edital.processo.status if chamada is not None else ""
-    como_atender = _atendimento(
-        registro,
-        versao,
-        da_convocacao,
-        projecao=projecao,
-        politica=politica,
-        requerimento=requerimento,
-        status_do_processo=status_do_processo,
-        canal=atendimento,
-        como_se_atende=como_se_atende,
-        agora=agora,
-    )
     selecao = _selecao(versao)
     volta = _volta_do_envio(request, registro, projecao)
     return render(
@@ -3445,7 +3471,7 @@ def convocacao(request, inscricao_id):
             # O que fazer e em que passo a pessoa está, com ou sem documento (214, FR-11800).
             "como_atender": como_atender,
             # A lista do que se apresenta fora do portal, sem campo de envio (217, FR-12052).
-            "a_levar": como_se_atende["a_levar"] if como_atender and como_atender.aberta else None,
+            "a_levar": lida.a_levar if como_atender and como_atender.aberta else None,
             **volta,
             "titulo_do_painel": (
                 ""
@@ -3534,6 +3560,68 @@ def _publicacao_no_gps(chamada, da_convocacao):
     if not da_convocacao["canal_da_comunicacao"].publicacao:
         return None
     return publicacao_da_convocacao(chamada)
+
+
+@dataclass(frozen=True)
+class ConvocacaoLida:
+    """O que a página da convocação lê para dizer o que fazer."""
+
+    documentos: dict
+    requerimento: str
+    politica: object
+    canal: str
+    projecao: object
+    a_levar: object
+    como_atender: object
+
+
+def ler_a_convocacao(registro, versao, chamada, da_convocacao=None, *, agora):
+    """A leitura da página da convocação, inteira: o que falta, o que já chegou e o próximo passo.
+
+    **Pública porque o Apoio ao atendimento pergunta aqui** (236, FR-13824): olhando só o
+    vencimento, ele dizia que faltava atender a quem o portal mandava aguardar a comissão.
+    """
+    if da_convocacao is None:
+        da_convocacao = _convocacao_para_a_tela(chamada, agora)
+    documentos = _documentos_da_convocacao_para_a_tela(chamada, agora)
+    como_se_atende = _como_se_atende(chamada, documentos)
+    requerimento, politica = _politica_do_requerimento(registro, chamada, versao.content)
+    # O canal da unidade do Edital, e o institucional na falta (109, FR-3212): é a convocação deste
+    # certame, e não a conta da pessoa.
+    canal = identificacao.da_unidade(registro.edital.institution_scope).canal()
+    # **Os blocos, com documento na chamada** (118, FR-3735, revista pela 121): a mesma projeção que
+    # o acompanhamento lê, e o template não escreve frase de estado nenhuma. O instante e a correção
+    # entram para o cartão do prazo (121, FR-3861, FR-3869).
+    projecao = _obrigacoes_da_convocacao(
+        documentos,
+        politica,
+        da_convocacao,
+        canal=canal,
+        agora=agora,
+        corrigida=chamada is not None and chamada.convocacao_anterior_id is not None,
+    )
+    return ConvocacaoLida(
+        documentos=documentos,
+        requerimento=requerimento,
+        politica=politica,
+        canal=canal,
+        projecao=projecao,
+        a_levar=como_se_atende["a_levar"],
+        como_atender=_atendimento(
+            registro,
+            versao,
+            da_convocacao,
+            projecao=projecao,
+            politica=politica,
+            requerimento=requerimento,
+            # O status do Processo, lido diretamente (214): sem Requerimento pedido, a política não
+            # o dizia, e a página mandava atender uma convocação que ninguém mais registra.
+            status_do_processo=registro.edital.processo.status if chamada is not None else "",
+            canal=canal,
+            como_se_atende=como_se_atende,
+            agora=agora,
+        ),
+    )
 
 
 def _atendimento(
@@ -3924,17 +4012,26 @@ def apresentar_documento_da_convocacao(request, inscricao_id, item_id):
         if tamanho is not None:
             arquivo = _TamanhoDeclarado(tamanho)
     if arquivo is None:
+        tentativas.recusada(
+            atos.APRESENTAR_DOCUMENTO, "file_missing", inscricao=registro, item=str(item_id)
+        )
         _recusar_no_cartao(request, registro, item_id, SEM_ARQUIVO, lote)
         return _volta_do_documento(request, registro, item_id, lote, "recusado", SEM_ARQUIVO)
     try:
-        feita = documentos_da_convocacao.apresentar(
-            identidade=identidade,
-            inscricao_id=registro.id,
-            item_id=item_id,
-            arquivo=arquivo,
-            nome_original=arquivo.name,
-            correlation_id=getattr(request, "correlation_id", ""),
-        )
+        with tentativas.observar(
+            atos.APRESENTAR_DOCUMENTO,
+            inscricao=registro,
+            item=str(item_id),
+            tamanho=arquivo.size,
+        ):
+            feita = documentos_da_convocacao.apresentar(
+                identidade=identidade,
+                inscricao_id=registro.id,
+                item_id=item_id,
+                arquivo=arquivo,
+                nome_original=arquivo.name,
+                correlation_id=getattr(request, "correlation_id", ""),
+            )
     except DomainError as recusa:
         if recusa.status == 404:
             raise
@@ -4199,16 +4296,18 @@ def revisao(request, inscricao_id):
             return redirect(reverse("portal:revisao", args=[registro.id]))
         else:
             try:
-                registro = enviar_inscricao(
-                    identidade=identidade,
-                    inscricao=registro,
-                    declaracoes=declaracoes,
-                    # A chave é da Inscrição e da revisão dela: o mesmo botão apertado duas vezes
-                    # reserva a mesma chave, e a segunda tentativa devolve o mesmo resultado.
-                    idempotency_key=f"envio-{registro.id}-{registro.revision}",
-                    correlation_id=getattr(request, "correlation_id", ""),
-                    fatos=fatos_informados,
-                )
+                with tentativas.observar(atos.ENVIAR_INSCRICAO, inscricao=registro):
+                    registro = enviar_inscricao(
+                        identidade=identidade,
+                        inscricao=registro,
+                        declaracoes=declaracoes,
+                        # A chave é da Inscrição e da revisão dela: o mesmo botão apertado duas
+                        # vezes reserva a mesma chave, e a segunda tentativa devolve o mesmo
+                        # resultado.
+                        idempotency_key=f"envio-{registro.id}-{registro.revision}",
+                        correlation_id=getattr(request, "correlation_id", ""),
+                        fatos=fatos_informados,
+                    )
                 _confirmar_por_email(request, registro, identidade)
                 return redirect(reverse("portal:comprovante", args=[registro.id]))
             except DomainError as exc:
@@ -4283,12 +4382,12 @@ def _confirmar_por_email(request, registro, identidade):
     return confirmacao.confirmar(
         inscricao=registro,
         ator=ator_do_candidato(identidade, registro.edital),
-        montar_dados=lambda: _dados_da_confirmacao(request, registro),
+        montar_dados=lambda: dados_da_confirmacao(request, registro),
         correlation_id=getattr(request, "correlation_id", ""),
     )
 
 
-def _dados_da_confirmacao(request, registro):
+def dados_da_confirmacao(request, registro):
     """Os dados da mensagem, lidos do que o comprovante mostra.
 
     Lê a **versão aceita**, como o comprovante: a mensagem e o papel precisam dizer a mesma coisa,
@@ -5228,16 +5327,17 @@ def _enviar_atualizacao(request, registro, identidade, versao, correlacao):
     """
     digitado = _declarado(request)
     try:
-        preencher_requerimento.enviar_atualizacao(
-            identidade=identidade,
-            inscricao=registro,
-            dados=digitado,
-            anterior_exibido_id=request.POST.get("anterior_exibido", ""),
-            versao_exibida_id=request.POST.get("versao_exibida", ""),
-            declaracao_exibida=request.POST.get("declaracao_exibida", ""),
-            aceite=bool(request.POST.get("aceite")),
-            correlation_id=correlacao,
-        )
+        with tentativas.observar(atos.ENVIAR_REQUERIMENTO, inscricao=registro):
+            preencher_requerimento.enviar_atualizacao(
+                identidade=identidade,
+                inscricao=registro,
+                dados=digitado,
+                anterior_exibido_id=request.POST.get("anterior_exibido", ""),
+                versao_exibida_id=request.POST.get("versao_exibida", ""),
+                declaracao_exibida=request.POST.get("declaracao_exibida", ""),
+                aceite=bool(request.POST.get("aceite")),
+                correlation_id=correlacao,
+            )
     except DomainError as recusa:
         return _tela_do_requerimento(
             request,
@@ -5441,12 +5541,18 @@ def _gravar_ou_enviar(request, registro, identidade, versao, correlacao):
     """
     dados = _declarado(request)
     try:
-        preencher_requerimento.gravar(
-            inscricao=registro,
-            dados=dados,
-            expected_revision=_revisao_declarada(request),
-            correlation_id=correlacao,
-        )
+        # Só quando a pessoa mandou enviar: guardar não é o ato, e não tem prazo (235, FR-13700).
+        with (
+            tentativas.observar(atos.ENVIAR_REQUERIMENTO, inscricao=registro)
+            if request.POST.get("enviar")
+            else nullcontext()
+        ):
+            preencher_requerimento.gravar(
+                inscricao=registro,
+                dados=dados,
+                expected_revision=_revisao_declarada(request),
+                correlation_id=correlacao,
+            )
     except DomainError as recusa:
         return _tela_do_requerimento(
             request,
@@ -5469,14 +5575,15 @@ def _gravar_ou_enviar(request, registro, identidade, versao, correlacao):
         _confirmar_o_ato(request, texto)
         return redirect(alvo.url)
     try:
-        preencher_requerimento.enviar(
-            identidade=identidade,
-            inscricao=registro,
-            versao_exibida_id=request.POST.get("versao_exibida", ""),
-            declaracao_exibida=request.POST.get("declaracao_exibida", ""),
-            aceite=bool(request.POST.get("aceite")),
-            correlation_id=correlacao,
-        )
+        with tentativas.observar(atos.ENVIAR_REQUERIMENTO, inscricao=registro):
+            preencher_requerimento.enviar(
+                identidade=identidade,
+                inscricao=registro,
+                versao_exibida_id=request.POST.get("versao_exibida", ""),
+                declaracao_exibida=request.POST.get("declaracao_exibida", ""),
+                aceite=bool(request.POST.get("aceite")),
+                correlation_id=correlacao,
+            )
     except DomainError as recusa:
         _recusar(request, recusa.detail)
         return redirect(aqui)

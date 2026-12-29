@@ -49,6 +49,7 @@ from processo_seletivo.avisos.application.comando import origens_em_espera
 from processo_seletivo.avisos.domain import estado as estado_
 from processo_seletivo.avisos.domain import nomes, resposta
 from processo_seletivo.avisos.domain.mensagem import CABECALHOS, para_a_pessoa
+from processo_seletivo.shared.correio import novo_identificador
 
 logger = logging.getLogger("processo_seletivo.avisos")
 
@@ -409,7 +410,7 @@ def _mensagem(destinatario, conexao):
         body=corpo,
         from_email=remetente,
         to=[destinatario.endereco],
-        headers=dict(CABECALHOS),
+        headers={**CABECALHOS, "Message-ID": novo_identificador()},
         connection=conexao,
     )
     html = _html(assunto, corpo, origem=aviso.origem)
@@ -447,7 +448,7 @@ def _html(assunto, corpo, *, origem):
         return ""
 
 
-def _registrar(tentativa, classificacao, *, aviso):
+def _registrar(tentativa, classificacao, *, aviso, identificador=""):
     from processo_seletivo.avisos.models import ResultadoDaTentativa
 
     with transaction.atomic():
@@ -457,6 +458,7 @@ def _registrar(tentativa, classificacao, *, aviso):
             resultado=classificacao.resultado,
             registrado_em=agora,
             detalhe_tecnico=classificacao.detalhe,
+            identificador_da_mensagem=identificador,
         )
         _auditar_o_envio(aviso, tentativa, classificacao.resultado, agora)
 
@@ -528,18 +530,25 @@ def despachar(*, limite=None):
                     continue
                 resumo.tentadas += 1
                 resumo.avisos.add(destinatario.aviso_id)
+                identificador = ""
                 try:
                     mensagem = _mensagem(destinatario, conexao)
                 except (ValueError, UnicodeError) as erro:
                     classificacao = resposta.na_preparacao(erro)
                 else:
+                    identificador = mensagem.extra_headers["Message-ID"]
                     try:
                         enviadas = conexao.send_messages([mensagem])
                     except Exception as erro:  # noqa: BLE001 — toda falha vira resultado registrado
                         classificacao = resposta.do_envio(erro=erro)
                     else:
                         classificacao = resposta.do_envio(enviadas=enviadas)
-                _registrar(tentativa, classificacao, aviso=destinatario.aviso)
+                _registrar(
+                    tentativa,
+                    classificacao,
+                    aviso=destinatario.aviso,
+                    identificador=identificador,
+                )
                 resumo.resultados[classificacao.resultado] = (
                     resumo.resultados.get(classificacao.resultado, 0) + 1
                 )

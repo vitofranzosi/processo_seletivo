@@ -1,0 +1,91 @@
+{% extends "interface/base.html" %}{% load interface_extras estaticos %}
+{% block titulo %}{{ pessoa.conta.nome|default:"Candidato" }} — Apoio ao atendimento{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/telas/percurso.css' %}"><link rel="stylesheet" href="{% estatico 'interface/telas/apoio.css' %}">{% endblock %}
+{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} <a href="{% url 'interface:apoio' %}">Apoio ao atendimento</a> › <span aria-current="page">{{ pessoa.conta.nome|default:"Sem nome" }}</span></nav>{% endblock %}
+{% block conteudo %}
+{% comment %}
+Uma pessoa, para quem responde ao e-mail dela (236). A ordem é a de quem atende: o que é urgente, o resumo, se
+ela consegue entrar, cada inscrição, as mensagens e, por último, tudo o que ficou registrado.
+{% endcomment %}
+<h1>{{ pessoa.conta.nome|default:"Sem nome informado" }}</h1>
+<p class="sub">{% if cpf %}CPF {{ cpf }} · {% endif %}conta criada em {{ pessoa.conta.created_at|date:"d/m/Y" }}</p>
+<p class="nota">Esta consulta fica registrada na trilha.</p>
+<p class="situacao-da-copia" role="status" aria-live="polite" data-situacao-da-copia></p>
+
+{% if reenvio == "aceita" %}<p class="sucesso" role="status">A confirmação foi aceita pelo servidor de correio. Ela vai ao e-mail da inscrição.</p>
+{% elif reenvio == "falhou" %}<p class="erro" role="alert">A confirmação não saiu desta vez também. O comprovante continua disponível no portal.</p>
+{% elif reenvio == "ja_saiu" %}<p class="aviso" role="status">Nada foi enviado agora: a confirmação já tinha saído.</p>
+{% elif reenvio == "espere" %}<p class="aviso" role="status">Nada foi enviado agora: a última tentativa tem menos de um minuto. Espere e tente de novo.</p>
+{% elif reenvio == "sem_tentativa" %}<p class="aviso" role="status">Nada foi enviado agora: esta inscrição não tem tentativa registrada de confirmação, e não se sabe se a mensagem saiu.</p>
+{% elif reenvio == "nao_completou" %}<p class="erro" role="alert">O reenvio não se completou, e não se sabe se a mensagem saiu. Tente de novo em um minuto; se continuar, avise a infraestrutura.</p>{% endif %}
+
+{% if pessoa.aviso %}
+<div class="erro aviso-com-prazo" role="alert">
+  <p><strong>A pessoa provavelmente não recebe nossos e-mails, e há prazo correndo.</strong></p>
+  {% for frase in pessoa.aviso.frases %}<p>{{ frase }}</p>{% endfor %}
+  <p>Sem o e-mail, ela não recebe o código e não entra no portal; responder por e-mail também pode não chegar. {% if pessoa.aviso.telefone %}O telefone informado na inscrição é <strong>{{ pessoa.aviso.telefone }}</strong>.{% else %}Não há telefone na inscrição.{% endif %}</p>
+</div>
+{% endif %}
+
+{% for outra in pessoa.outras_contas %}<div class="aviso outra-conta" role="status">
+  <p><strong>Há outra conta com o mesmo CPF:</strong> <a href="{% url 'interface:apoio-pessoa' outra.conta.pk %}">{{ outra.conta.nome|default:"Sem nome informado" }}{% if outra.email %}, {{ outra.email }}{% endif %}</a>, {% for situacao in outra.situacoes %}{% if not forloop.first %}; {% endif %}{{ situacao }}{% empty %}sem inscrição{% endfor %}.</p>
+  <p>Quem entra com outro e-mail cria outra conta, e só vê as inscrições daquela. O CPF é o que cada conta informou.</p>
+</div>{% endfor %}
+<section class="onde-esta" aria-labelledby="titulo-resumo">
+  <h2 id="titulo-resumo">Em resumo</h2>
+  <ul class="frases-do-resumo">{% for frase in pessoa.resumo %}<li>{{ frase }}</li>{% endfor %}</ul>
+</section>
+
+<section aria-labelledby="titulo-acesso">
+  <h2 id="titulo-acesso">Consegue entrar no portal?</h2>
+  <p class="desfecho d-{% if pessoa.acesso.veredito == 'entra' %}bom{% elif pessoa.acesso.impedida %}ruim{% elif pessoa.acesso.veredito == 'duvida' %}duvida{% else %}neutro{% endif %}">{{ pessoa.acesso.frase }}</p>
+  <ul class="caixas-da-conta">
+    {% for caixa in pessoa.acesso.caixas %}
+    <li><strong>{{ caixa.endereco }}</strong>{% if caixa.principal %} <span class="nota-na-linha">principal</span>{% endif %}
+      <span class="noticia-da-caixa">{% if caixa.recusada %}O servidor recusou a última mensagem, em {{ caixa.noticia_em|date:"d/m/Y H\hi" }}{% if caixa.usado_em %}. O último código usado foi em {{ caixa.usado_em|date:"d/m/Y" }}{% endif %}.{% elif caixa.nao_se_sabe %}Não se sabe se a última mensagem saiu, em {{ caixa.noticia_em|date:"d/m/Y H\hi" }}: a conexão caiu no meio.{% elif caixa.em_duvida %}A última mensagem não saiu, em {{ caixa.noticia_em|date:"d/m/Y H\hi" }}, por problema no envio.{% elif caixa.usado_em %}Último código usado em {{ caixa.usado_em|date:"d/m/Y" }} às {{ caixa.usado_em|date:"H\hi" }}.{% elif caixa.noticia_em %}Última mensagem aceita pelo servidor em {{ caixa.noticia_em|date:"d/m/Y H\hi" }}; nenhum código usado no período guardado.{% else %}Nenhuma mensagem e nenhum código no período guardado.{% endif %}</span></li>
+    {% endfor %}
+  </ul>
+  {% if pessoa.acesso.impedida %}<p class="nota">O servidor de correio pode ter recusado por caixa cheia ou por conta que deixou de existir. É provável, e não certo.</p>{% endif %}
+</section>
+
+<section aria-labelledby="titulo-inscricoes">
+  <h2 id="titulo-inscricoes">Inscrições e o que a pessoa pode fazer agora</h2>
+  {% for bloco in blocos %}{% with inscricao=bloco.inscricao %}
+  <article class="inscricao-no-apoio" aria-labelledby="inscricao-{{ inscricao.pk }}">
+    <h3 id="inscricao-{{ inscricao.pk }}">{{ bloco.titulo }}</h3>
+    <p>{% if inscricao.status == "SUBMETIDA" %}<strong>Enviada</strong> em {{ inscricao.submitted_at|date:"d/m/Y" }} às {{ inscricao.submitted_at|date:"H\hi" }} · protocolo {{ inscricao.protocolo }}{% elif inscricao.status == "CANCELADA" %}<strong>Cancelada</strong> · protocolo {{ inscricao.protocolo }}{% else %}<strong>Começada e não enviada</strong> · desde {{ inscricao.created_at|date:"d/m/Y" }}{% endif %}</p>
+    {% if bloco.efeito %}<p class="aviso"><strong>{{ bloco.efeito }}</strong>, por decisão da comissão. É o que o portal diz a ela.</p>{% endif %}
+    <ul class="pode-agora">
+      {% for item in bloco.itens %}<li class="{% if item.pode %}pode{% else %}nao-pode{% endif %}"><span aria-hidden="true">{% if item.pode %}✓{% else %}–{% endif %}</span> {{ item.frase }}</li>{% endfor %}
+      {% if bloco.confirmacao_nao_saiu %}<li class="nao-pode"><span aria-hidden="true">–</span> A confirmação por e-mail não saiu. O comprovante está no portal.</li>{% endif %}
+      {% if bloco.confirmacao_em_duvida %}<li class="nao-pode"><span aria-hidden="true">–</span> Não se sabe se a confirmação por e-mail saiu: a conexão caiu no meio. O comprovante está no portal.</li>{% endif %}
+    </ul>
+    {% if bloco.pode_reenviar %}<form method="post" action="{% url 'interface:apoio-reenviar-confirmacao' pessoa.conta.pk inscricao.pk %}">{% csrf_token %}<button type="submit" class="acao">Reenviar a confirmação a {{ inscricao.email }}</button></form>{% endif %}
+    {% if inscricao.status != "RASCUNHO" %}{% if pode_abrir or pode_ver_percurso %}<p class="caminhos-da-inscricao">{% if pode_abrir %}<a href="{% url 'interface:inscricao-recebida' inscricao.pk %}">Abrir a ficha</a>{% endif %}{% if pode_ver_percurso %} <a href="{% url 'interface:percurso' inscricao.edital_id inscricao.pk %}">Ver o percurso na seleção</a>{% endif %}</p>{% endif %}{% endif %}
+    {% if bloco.resposta %}{% include "interface/apoio/_resposta.html" with texto=bloco.resposta chave=inscricao.pk para="Responda ao e-mail cadastrado: quem escreve de outro endereço pode não ser a pessoa." %}{% endif %}
+  </article>
+  {% endwith %}{% empty %}<p class="vazio">Nenhuma inscrição.</p>{% endfor %}
+</section>
+
+<section aria-labelledby="titulo-mensagens">
+  <h2 id="titulo-mensagens">Mensagens que o GPS enviou</h2>
+  {% include "interface/apoio/_mensagens.html" with mensagens=pessoa.mensagens %}
+</section>
+
+<section aria-labelledby="titulo-linha" id="linha-do-tempo">
+  <h2 id="titulo-linha">Linha do tempo</h2>
+  {% if editais|length > 1 or edital_escolhido %}
+  <form method="get" action="#linha-do-tempo" class="filtro-da-linha">
+    <label for="edital">Edital</label>
+    <select id="edital" name="edital">
+      <option value="">Todos</option>
+      {% for edital in editais %}<option value="{{ edital.pk }}"{% if edital.pk|stringformat:"s" == edital_escolhido %} selected{% endif %}>{{ edital.number }}/{{ edital.year }}</option>{% endfor %}
+    </select>
+    <button type="submit" class="acao">Filtrar</button>
+  </form>
+  {% endif %}
+  {% include "interface/apoio/_linha.html" with eventos=pessoa.linha.eventos %}
+  {% if pessoa.linha.ha_mais %}<p><a href="?{% if edital_escolhido %}edital={{ edital_escolhido }}&amp;{% endif %}todos=1#linha-do-tempo">Ver todos os registros</a></p>{% endif %}
+</section>
+<script src="{% estatico 'interface/kit-de-divulgacao.js' %}" defer></script>
+{% endblock %}

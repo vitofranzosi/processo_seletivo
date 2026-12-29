@@ -28,8 +28,12 @@ LEITORES = {
     "portal/views.py": "Sua inscrição, a revisão e o comprovante da titular",
     "portal/templates/portal/revisao.html": "a linha da revisão, para a titular, antes do envio",
     "portal/templates/portal/comprovante.html": "o comprovante da titular",
-    # A única leitura da gestão: o detalhe da inscrição, sob a consulta que já existia.
+    # O detalhe da inscrição, sob a consulta que já existia.
     "interface/templates/interface/inscricao_detalhe.html": "o detalhe da inscrição",
+    # O Apoio ao atendimento (236, FR-13822), só se o correio recusa todos os e-mails da pessoa e
+    # há prazo correndo: sem ele, ninguém consegue avisá-la.
+    "apoio/application/pessoa.py": "o aviso de quem não recebe e-mail e tem prazo",
+    "interface/templates/interface/apoio/pessoa.html": "o mesmo aviso, na página da pessoa",
     # O Requerimento nasce com ele (FR-379 da 029).
     "requerimentos/application/preencher.py": "o ponto de partida do celular do Requerimento",
     "portal/requerimento.py": "o tipo de campo do formulário do Requerimento, e não o dado",

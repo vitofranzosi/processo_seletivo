@@ -211,6 +211,8 @@ urlpatterns = [
     path("visao-geral", views.visao_geral, name="visao-geral"),
     # A central de captação (232). Por `include`, e não por import: a app é ponta.
     path("central-de-captacao/", include("processo_seletivo.captacao.urls")),
+    # O Apoio ao atendimento (236): a consulta de quem responde ao e-mail do Edital.
+    path("apoio-ao-atendimento/", include("processo_seletivo.apoio.urls")),
     # A Agenda dos Editais (101): só leitura, as duas visualizações na mesma rota.
     path("agenda", views.agenda, name="agenda"),
     # As Novidades do GPS (168): o que mudou no produto, e o que a identidade ainda não viu.

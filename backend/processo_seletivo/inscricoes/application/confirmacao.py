@@ -135,7 +135,10 @@ def _tentar(inscricao, ator, montar_dados, correlation_id):
         if anteriores and espera_para_tentar_de_novo(anteriores[-1]):
             return None
         aceita = mensagem.enviar_comprovante(
-            para=inscricao.email, dados=montar_dados(), inscricao_id=inscricao.pk
+            para=inscricao.email,
+            dados=montar_dados(),
+            inscricao_id=inscricao.pk,
+            pessoa=inscricao.identity_subject,
         )
         tentativa = Tentativa(
             numero=len(anteriores) + 1,

@@ -291,6 +291,13 @@ a tabela e o código mudam no mesmo commit. As duas tabelas do app **não** são
 contam no `M`. Os scripts `ps-*` e as unidades do systemd moram em `implantacao/`, e o manual aponta
 para eles: mudou um, mude o outro.
 
+**A tentativa recusada do candidato deixa registro, e é a view que o faz (235).** O ato novo do portal que tenha prazo ou consequência vai dentro
+de `with tentativas.observar(...)`: a recusa desfaz a transação do comando, e o registro só sobrevive fora dela. Cinco armadilhas: **nada do
+certame lê o app `apoio`** (`tests/test_apoio_nao_decide.py`), porque o registro tem prazo e pode falhar; **mensagem nova ao candidato fora da
+fila sai por `envios.enviar`**, com um tipo em `apoio/domain/nomes.py`; o registro nunca leva o que a pessoa digitou nem nome de arquivo; o
+pedido de código dura até o prazo de guarda, e a limpeza diária só lhe tira os resumos; e o log leva a correlação de toda linha escrita dentro de
+uma requisição, com o código de referência da página de erro nas de erro — `raise_request_exception = False` no cliente de teste mostra a página.
+
 **A página do diagnóstico (224) só abre na entrada institucional, e a mensagem de teste é a décima
 terceira situação de envio.** "Diagnóstico do ambiente" fica na gestão, ao lado de Unidades e do
 Assistente do Edital, com a permissão `ambiente:diagnosticar` do Administrador institucional; com o
@@ -323,6 +330,13 @@ minuto de uma TV grava o instante dela, a única escrita de uma leitura do paine
 corredor — `tests/captacao/test_central.py` procura nome, CPF, protocolo e instante de envio —; a localidade pequena se soma **no servidor**, com a omissão
 complementar do relatório (`100`); e a barra de progresso leva a largura em `data-largura`, porque `style` no texto é recusado pela política de conteúdo e a
 barra sai cheia, sem erro no servidor.
+
+**O Apoio ao atendimento (236) só lê, e pergunta às regras do portal em vez de repeti-las.** Mora em `/gestao/apoio-ao-atendimento/`, na app `apoio`, para o Gestor e o papel
+próprio (`apoio:consultar`). Cinco armadilhas: **o alcance é a inscrição na unidade**, porque a conta do candidato não tem unidade, e quem só tem inscrição noutra responde 404
+igual ao inexistente; o que a pessoa pode fazer sai de `apoio/application/possibilidades.py`, que chama as funções do portal — ato novo do portal com prazo ganha ali uma
+linha, e a frase dele, em `apoio/domain/frases.py` (operação da trilha fora de `ATOS_DA_PESSOA` não aparece na linha do tempo, e motivo sem frase aparece como código); a página da
+equipe monta o ator da pessoa e chama `atividades.ler`, e não abre sessão em nome dela; o termo da busca fica na sessão, e nunca no endereço; e a folha é
+`interface/telas/apoio.css`, porque o nginx só serve as pastas de estáticos que o §14 do manual nomeia, e os templates, `interface/apoio/`, onde os guardiões os leem.
 
 **O vencimento não prova que a pessoa deixou de atender (211).** O lote do não atendimento só alcança
 quem devia algo **pelo GPS** nesta chamada e nada enviou; o registro um a um é recusado a quem respondeu,

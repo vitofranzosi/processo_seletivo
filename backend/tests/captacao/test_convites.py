@@ -197,7 +197,7 @@ def test_o_codigo_vale_pelo_link_de_qualquer_convite_do_mesmo_email(gestor, edit
 
 
 def _correio_que_falha(monkeypatch):
-    def entregar(*, para, mensagem):
+    def entregar(*, para, mensagem, **_):
         raise OSError(f"recusado: {para}")
 
     monkeypatch.setattr("processo_seletivo.identidade.application.mensagem.entregar", entregar)

@@ -42,6 +42,7 @@ FORA_ASSISTENTE = "conversa com o assistente, que não é ato do certame"
 FORA_RASCUNHO = "grava rascunho, e não ato publicado"
 FORA_ACOMPANHAMENTO = "quem acompanha as inscrições (233): não é ato do certame, e volta à lista"
 FORA_CONVIDADO = "a porta de quem foi convidado (233), que não tem conta nem Centro"
+FORA_APOIO = "consulta de quem responde ao candidato (236): não é ato do certame, e volta à pessoa"
 
 #: A tela da convocação e a página da pessoa (216): cada ato volta para onde foi praticado.
 DA_CONVOCACAO = ("interface/convocacao.html", "interface/convocacao_pessoa.html")
@@ -212,6 +213,8 @@ INVENTARIO = {
     "central-de-captacao-tvs": (FORA, FORA_ADMINISTRACAO),
     "central-de-captacao-tv-gerar-outro": (FORA, FORA_ADMINISTRACAO),
     "central-de-captacao-tv-retirar": (FORA, FORA_ADMINISTRACAO),
+    "apoio": (FORA, FORA_APOIO),
+    "apoio-reenviar-confirmacao": (FORA, FORA_APOIO),
     "acessos-conceder": (FORA, FORA_ADMINISTRACAO),
     "acessos-revogar": (FORA, FORA_ADMINISTRACAO),
     "acessos-formalizacao": (FORA, FORA_ADMINISTRACAO),
