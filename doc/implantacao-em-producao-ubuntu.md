@@ -1953,6 +1953,7 @@ Recomenda-se também um teste externo de TLS, como o SSL Labs, com nota A espera
 |---|---|---|---|---|
 | **Static** | 22 arquivos JS e, desde a `089`, duas folhas de estilo | na release, `.../static/interface/`, `.../static/portal/` e `.../static/shared/` | nginx, por `alias` (§14) | sim, e é código |
 | **Documentos do candidato** | PDFs de inscrição, os mais sensíveis | `/var/lib/processoseletivo/arquivos/inscricoes/<uuid-inscrição>/<uuid>.pdf` | **só pela aplicação**, com autorização | **nunca** |
+| **Requerimento de recuperação de acesso** (240) | PDF assinado, com nome, CPF e e-mail | `/var/lib/processoseletivo/arquivos/recuperacoes/<uuid>/<uuid>.pdf` | **só pela aplicação**, com autorização | **nunca** |
 | **Anexos do Edital** | PDFs publicados pela instituição | banco (`ArtefatoAnexo.bytes`) | `/api/v1/public/anexos/<uuid>`, só depois de congelado na publicação | sim, por decisão normativa |
 | **PDFs do Edital e do resultado** | documento oficial | banco (`DocumentoPublicado`, `DocumentoDoResultado`) | API pública e portal | sim |
 | **Comprovante, prévia do Edital e `.xlsx` de matrícula** | gerados a cada pedido | não são guardados | pela aplicação, com `no-store` | não |
@@ -1983,6 +1984,7 @@ Autorização de download, rota a rota:
 | Comissão | `/gestao/inscricoes/<uuid>/documentos/<uuid>` | permissão `inscricao:consultar` e escopo institucional; o acesso é auditado |
 | Avaliador | `/gestao/minhas-etapas/.../documentos/<uuid>` | exige Atribuição; auditado |
 | Julgador de recurso | `/gestao/recursos/<uuid>/instrucao/<uuid>` | permissão, e o ato de instrução precisa alcançar o documento; auditado |
+| Apoio e Gestor | `/gestao/apoio-ao-atendimento/pessoas/<uuid>/recuperar/<uuid>/requerimento` | pedir ou aprovar a recuperação, na unidade do pedido; auditado (240) |
 
 **Temporários:** uploads acima de 2,5 MB passam pelo `/tmp`, e a cópia verificada acima de 2 MiB
 também (`portal/arquivos.py:24`). A unit usa `PrivateTmp=yes`, e esses arquivos ficam num `/tmp`
@@ -2577,7 +2579,7 @@ journalctl -u processoseletivo -o cat | grep '"reference": "<CODIGO>"'
 **O que aconteceu com uma pessoa** (`235`, `236`). A tela é o Apoio ao atendimento, no menu da gestão, para o Gestor
 e para quem tem o papel do mesmo nome, que se concede em Acessos da unidade a quem lê o e-mail do Edital. Quem escreve
 para a infraestrutura com o código de referência já o consultou ali, e manda o identificador da requisição. No banco, os três
-registros têm prazo (`APOIO_RETENCAO_DIAS`, 365; `APOIO_RETENCAO_SEM_CONTA_DIAS`, 30, para o endereço
+registros têm prazo (`APOIO_RETENCAO_DIAS`, 365; `APOIO_RETENCAO_SEM_CONTA_DIAS`, 60, para o endereço
 que nunca entrou) e saem na limpeza diária:
 
 - `apoio_tentativanaoconcluida` — o que ela mandou fazer e o GPS recusou ou não concluiu, com o motivo;
@@ -3537,7 +3539,7 @@ OPERAÇÃO
 [ ] Procedimento de atualização e de rollback lido pela equipe (§22, §23)
 [ ] Runbook (§24) acessível fora da VM
 [ ] Canal de atendimento de cada unidade ativa preenchido na tela "Unidades", e atendido por alguém
-[ ] Recuperação de acesso (237): provas, representantes, guarda do requerimento e regra do prazo validados pela instituição; procedimento lido
+[ ] Recuperação de acesso (237): provas, representantes, prazo de guarda do requerimento e regra do prazo validados pela instituição; procedimento lido
     (specs/237-recuperacao-de-acesso/procedimento.md); em cada unidade, alguém que registre o pedido e OUTRA pessoa com o papel de Gestor
 [ ] Calendário de congelamento: sem deploy no último dia de inscrições nem na publicação
 

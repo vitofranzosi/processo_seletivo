@@ -6,6 +6,7 @@ jornada usa o banco ou o terminal: a preparação é o certame, e as verificaç�
 """
 
 import re
+from pathlib import Path
 
 import pytest
 
@@ -75,7 +76,7 @@ def entrar_no_portal(tela, pagina, email, destino=None):
     pagina.wait_for_load_state()
 
 
-def registrar_o_pedido(tela, pagina, email=NOVO):
+def registrar_o_pedido(tela, pagina, arquivo, email=NOVO):
     pagina.goto(tela.servidor.url + reverse("interface:apoio"))
     pagina.locator("input[name=termo]").fill(PERDIDO)
     pagina.get_by_role("button", name=re.compile("Procurar")).click()
@@ -84,6 +85,7 @@ def registrar_o_pedido(tela, pagina, email=NOVO):
     pagina.get_by_role("link", name="Perdeu todos os e-mails? Recuperar o acesso").click()
     pagina.get_by_label("E-mail novo").fill(email)
     pagina.get_by_label("Requerimento com assinatura eletrônica verificada").check()
+    pagina.get_by_label("Requerimento assinado, em PDF").set_input_files(str(arquivo))
     pagina.get_by_label("Quando a pessoa pediu").fill("2026-01-05T09:00")
     pagina.get_by_label("Motivo").fill(
         "Saiu do emprego. Assinatura conferida por mim no validador."
@@ -106,7 +108,9 @@ def test_ana_volta_e_envia_o_documento(tela, convocada, tmp_path):
     tela.capturar(colega, "convite-do-segundo-email")
 
     lucia = tela.gestao("lucia.apoio", ["apoio"])
-    registrar_o_pedido(tela, lucia)
+    requerimento = tmp_path / "requerimento-de-ana.pdf"
+    requerimento.write_bytes(b"%PDF-1.4\nrequerimento assinado por Ana")
+    registrar_o_pedido(tela, lucia, requerimento)
     expect(lucia.get_by_role("button", name="Aprovar o e-mail novo")).to_have_count(0)
     tela.capturar(lucia, "a-espera-para-quem-pediu")
     assert any(m.to == [PERDIDO] and "Nada mudou ainda" in m.body for m in mail.outbox)
@@ -115,6 +119,11 @@ def test_ana_volta_e_envia_o_documento(tela, convocada, tmp_path):
     paulo.goto(endereco)
     expect(paulo.get_by_role("heading", name="O que o GPS registrou")).to_be_visible()
     tela.capturar(paulo, "para-quem-aprova")
+    # A prova que Lúcia conferiu, nas mãos de quem aprova, e igual ao original.
+    with paulo.expect_download() as baixado:
+        paulo.get_by_role("link", name="Baixar o original").click()
+    assert Path(baixado.value.path()).read_bytes() == requerimento.read_bytes()
+    assert baixado.value.suggested_filename == "requerimento.pdf"
     paulo.get_by_role("button", name="Aprovar o e-mail novo").click()
     expect(paulo.get_by_role("heading", name="Aprovado: falta a pessoa entrar")).to_be_visible()
 

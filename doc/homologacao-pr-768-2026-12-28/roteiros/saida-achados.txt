@@ -1,0 +1,21 @@
+A1 convocada que já entregou tudo (SIM12)
+  portal : Seu próximo passo Aguardar a análise da comissão Você não tem mais documentos para enviar agora. A comissão ainda vai concluir a análise. Conferir o que você
+  resumo : Está convocada, e precisa atender até 27/01/2027 às 21h28.
+  resposta: Há uma convocação para você, e o prazo para atender vai até 27/01/2027 às 21h28. As instruções estão na página da inscrição. O recurso pode ser apresentado n
+  documento devolvido: no resumo? False | na resposta sugerida? False
+A2 endereço sem conta
+  osvaldo.leite  caixa: «Uma mensagem não saiu. O motivo está abaixo, em “Mensagens que o GPS enviou”.» | manda olhar o spam: True
+  queda3         caixa: «Uma mensagem não saiu. O motivo está abaixo, em “Mensagens que o GPS enviou”.» | manda olhar o spam: True
+  trava1         caixa: «» | manda olhar o spam: True
+  vera.maciel    caixa: «O código foi digitado errado ao menos uma vez. As vezes estão na linha do tempo, abaixo. O servidor de correio» | manda olhar o spam: True
+A3 duas contas com o mesmo CPF
+  por nome: 1 | por CPF: 1 | contas no banco: 2
+  pela conta nova: Tem conta no portal, e não começou nenhuma inscrição.
+A4 código para acrescentar e-mail
+  banco: [['ADICIONAR_CREDENCIAL', 'nao-enviado']] | procura: Nada encontrado para “nadia
+A5 mensagens cortadas
+  banco: [['82', '7']] | página: 60 | resumo: 5 mensagens não saíram | avisa o corte: False
+  linha com 'ver todos': 500 de mais de 540
+A6 procura
+   {'Nádia Quintela': 1, 'Nadia Quintela': 0, 'Nádia Barros': 0, 'avaliacao2@treinamento.exemplo.test': 0}
+A7 código que não saiu, depois de vencido: Para osvaldo.leite@exemplo.test Tentativas 1; a última em 28/12/2026 21h30 Motivo O servidor recusou o endereço em definitivo (resposta 550).

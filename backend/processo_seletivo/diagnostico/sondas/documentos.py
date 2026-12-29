@@ -15,13 +15,14 @@ BLOCO = 1024 * 1024
 
 
 def _origens():
-    """As cinco origens de arquivo de candidato: `(rótulo, [(caminho, resumo, instante)])`.
+    """As seis origens de arquivo de candidato: `(rótulo, [(caminho, resumo, instante)])`.
 
     Só os campos de que a conferência precisa. Nenhum identifica pessoa, e nenhum vai ao resultado:
     o que sai é a quantidade por origem (FR-12404).
     """
     from processo_seletivo.coincidencias.models import ConsultaCadastral, EvidenciaDeIdentificacao
     from processo_seletivo.convocacao.models import ApresentacaoDeDocumento
+    from processo_seletivo.identidade.models import RecuperacaoDeAcesso
     from processo_seletivo.inscricoes.models import DocumentoSubmetido
     from processo_seletivo.verificacao.models import VideoDaVerificacao
 
@@ -51,6 +52,12 @@ def _origens():
             .exclude(sha256="")
             .order_by("-consultada_em")
             .values_list("comprovante", "sha256", "consultada_em")[:teto],
+        ),
+        (
+            "requerimento de recuperação de acesso",
+            RecuperacaoDeAcesso.objects.exclude(arquivo="")
+            .order_by("-pedido_em")
+            .values_list("arquivo", "content_hash", "pedido_em")[:teto],
         ),
         (
             "vídeo da verificação",

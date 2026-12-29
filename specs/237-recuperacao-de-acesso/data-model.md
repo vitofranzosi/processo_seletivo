@@ -13,6 +13,7 @@ Uma tabela nova e duas colunas. Três migrations, só de acréscimo; a terceira,
 | `prova` | `PRESENCIAL` ou `REQUERIMENTO_ASSINADO` |
 | `recebido_em` | quando a pessoa pediu, informado por quem registra |
 | `motivo` | texto obrigatório |
+| `arquivo`, `tamanho`, `content_hash` | o requerimento assinado (`identidade/0011`, da `240`); vazios na prova presencial |
 | `pedido_por`, `pedido_em` | quem registrou |
 | `aprovado_por`, `aprovado_em` | vazios até a aprovação |
 | `encerrado_por`, `encerrado_em`, `motivo_do_encerramento` | vazios se não foi encerrada |

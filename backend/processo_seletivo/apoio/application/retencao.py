@@ -20,6 +20,11 @@ def cortes(agora=None):
     )
 
 
+def dias_sem_conta():
+    """O prazo que as telas dizem: o do endereço sem conta, ou o geral, se for menor."""
+    return min(settings.APOIO_RETENCAO_SEM_CONTA_DIAS, settings.APOIO_RETENCAO_DIAS)
+
+
 def concluiu(campo):
     """O endereço de `campo` é de uma conta, ou já usou um código (decisão 008 da `235`)."""
     from processo_seletivo.identidade.models import CandidateEmail, DesafioDeAcesso
@@ -52,4 +57,10 @@ def apagar_envios_vencidos(agora=None):
     return _apagar(EnvioDeMensagem, "iniciado_em", agora)
 
 
-__all__ = ["apagar_envios_vencidos", "apagar_tentativas_vencidas", "concluiu", "cortes"]
+__all__ = [
+    "apagar_envios_vencidos",
+    "apagar_tentativas_vencidas",
+    "concluiu",
+    "cortes",
+    "dias_sem_conta",
+]

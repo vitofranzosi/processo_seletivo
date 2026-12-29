@@ -16,6 +16,7 @@ from processo_seletivo.apoio.application import causa as causas
 from processo_seletivo.apoio.application import consulta, equipe, falha, linha, mensagens, procura
 from processo_seletivo.apoio.application import pessoa as da_pessoa
 from processo_seletivo.apoio.application import resposta as respostas
+from processo_seletivo.apoio.application.retencao import dias_sem_conta
 from processo_seletivo.identidade.application.endereco import endereco_da_inscricao
 from processo_seletivo.inscricoes.application import confirmacao
 from processo_seletivo.inscricoes.domain.pessoais import mascarar_cpf
@@ -59,6 +60,7 @@ def procurar(request):
             "termo": termo,
             "achados": procura.procurar(ator, termo) if termo else None,
             "falha_no_envio": procura.falha_geral_no_envio(),
+            "dias_de_guarda": dias_sem_conta(),
         },
     )
 
@@ -220,6 +222,7 @@ def endereco(request, pedido_id):
             "causa": causa,
             "para_acrescentar": procura.so_para_acrescentar(email),
             "resposta": causas.resposta(causa),
+            "dias_de_guarda": dias_sem_conta(),
         },
     )
 

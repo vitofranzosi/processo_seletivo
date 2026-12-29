@@ -129,7 +129,7 @@ Alguém se passa por Carla. O aviso chega ao e-mail dela no pedido, ela fala com
 - **FR-13920**: Pedir e aprovar MUST ser permissões distintas. Pedir MUST ser do Apoio ao atendimento e do Gestor; aprovar, só do Gestor. Quem pediu MUST NOT aprovar o mesmo pedido, em caso nenhum.
 - **FR-13921**: Só a conta com inscrição enviada e não cancelada, e com todas as inscrições na unidade de quem atende, MUST poder ser recuperada. Nas outras, a página MUST dizer o que fazer, sem revelar que há inscrição noutra unidade, e MUST levar à outra conta com o mesmo CPF, quando a unidade a alcança (EC-3 da `236`). A conferência MUST se repetir na aprovação. Conta fora do alcance MUST
   responder como inexistente (`FR-13801` da `236`).
-- **FR-13922**: O pedido MUST trazer o e-mail novo, qual das duas provas foi conferida, quando a pessoa pediu e o motivo. A data MUST NOT ser futura. O GPS MUST NOT receber arquivo, e a página MUST dizer isso.
+- **FR-13922**: O pedido MUST trazer o e-mail novo, qual das duas provas foi conferida, quando a pessoa pediu e o motivo. A data MUST NOT ser futura. O GPS MUST NOT receber arquivo, e a página MUST dizer isso. *Revisto em 29/12/2026 pela `240`: recebe o requerimento assinado, e só ele; cópia de documento continua proibida.*
 - **FR-13923**: O e-mail novo MUST ser recusado se já for da conta ou se abrir outra conta com inscrição. No segundo caso, a recusa MUST NOT dizer por quê. A conferência MUST se repetir na efetivação.
 - **FR-13924**: Cada conta e cada e-mail novo MUST ter no máximo um pedido em aberto. A aprovação vencida MUST NOT impedir outro.
 - **FR-13925**: Antes de aprovar, a pessoa MUST ver o pedido, quem o fez, os prazos correndo, e o último uso e a última resposta do correio a cada e-mail, com o caminho para a linha do tempo. MUST ser dito que são fatos, e que todos os e-mails de hoje sairão.
@@ -197,12 +197,12 @@ Não impede a implementação. Entra na lista de verificação da produção, e 
 - **Que provas e assinaturas valem.** A Lei 14.063/2020, art. 5º, deixa o nível mínimo a ato de cada ente. O do Ifes não foi lido.
 - **A regra do prazo.** A Lei 9.784/1999, art. 67: "Salvo motivo de força maior devidamente comprovado, os prazos processuais não se suspendem". Se alcança a convocação, e se perder o e-mail é força maior, é a procuradoria que diz.
 - **Representantes e menores**: quem pode pedir, e com que documento.
-- **Guarda do requerimento assinado**: onde, por quanto tempo e quem lê.
+- **Guarda do requerimento assinado**: por quanto tempo. *Onde e quem lê, a `240` resolveu em 29/12/2026: no GPS, e quem pede ou aprova na unidade.*
 
 ## Avaliação de LGPD *(exigida pela Constituição, princípio III)*
 
 - **Finalidade:** devolver à titular o acesso ao que é dela. **Dado novo:** o e-mail novo, antes de ser da conta.
-- **Não entram no GPS:** documento, requerimento, dados de representante além do motivo.
+- **Não entram no GPS:** documento, dados de representante além do motivo. *O requerimento assinado entra desde a `240`.*
 - **Ganho:** quem ficou com a caixa antiga deixa de receber dado da titular.
 - **Retenção:** o e-mail de pedido não efetivado fica no registro. Apagá-lo depois de um ano, como os da `235`, entra antes de o primeiro completar esse prazo.
 

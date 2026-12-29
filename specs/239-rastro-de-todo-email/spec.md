@@ -116,7 +116,7 @@ Recibo de leitura ou de entrega: o servidor aceitar é o que o GPS sabe. Tela ú
 ## Avaliação de LGPD *(exigida pela Constituição, princípio III)*
 
 - **Finalidade:** a mesma da `235`, responder a quem não recebeu.
-- **Dado novo:** o e-mail de quem é da equipe e de quem foi convidado, no registro de envios, com o prazo dele: 365 dias, ou 30 para o endereço que nunca concluiu a entrada. O GPS já guardava os dois.
+- **Dado novo:** o e-mail de quem é da equipe e de quem foi convidado, no registro de envios, com o prazo dele: 365 dias, ou 60 para o endereço que nunca concluiu a entrada. O GPS já guardava os dois.
 - **Acesso novo:** o Apoio passa a ler o texto dos avisos. Ele não traz CPF, telefone nem documento; o endereço da sala é tirado.
 
 ## Operação e ajuda *(mandatory)*
