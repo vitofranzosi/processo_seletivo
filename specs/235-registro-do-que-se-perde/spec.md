@@ -199,7 +199,7 @@ Carla trocou o e-mail principal e diz que os avisos vão para o endereço errado
 
 ### D. Os envios de e-mail
 
-- **FR-13730**: Toda mensagem ao candidato que sai fora da fila de avisos MUST deixar registro de envio: código de acesso, confirmação da inscrição, mudança no acesso à conta, aviso de cancelamento, recibo da renúncia, renúncia tornada sem
+- **FR-13730**: Toda mensagem ao candidato que sai fora da fila de avisos MUST deixar registro de envio *(em 29/12/2026, a `239` estendeu a regra às mensagens que não vão a candidato)*: código de acesso, confirmação da inscrição, mudança no acesso à conta, aviso de cancelamento, recibo da renúncia, renúncia tornada sem
   efeito e convocação individual.
 - **FR-13731**: O registro MUST trazer o tipo da mensagem, o endereço usado, a pessoa e a inscrição quando houver, o instante, o resultado, o código da resposta do servidor quando houver, e o identificador da mensagem.
 - **FR-13732**: O resultado MUST usar as palavras da fila de avisos: aceita, falha temporária, falha definitiva ou indeterminada. O registro MUST nascer antes do envio, como indeterminado. Na confirmação da inscrição, que envia

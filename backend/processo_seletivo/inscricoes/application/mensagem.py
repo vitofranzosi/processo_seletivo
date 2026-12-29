@@ -86,7 +86,7 @@ def compor_comprovante(dados):
     )
 
 
-def entregar(*, para, mensagem, tipo, inscricao_id=None, pessoa=""):
+def entregar(*, para, mensagem, tipo, inscricao_id=None, pessoa="", registro=None):
     """Põe a mensagem na fila do correio e devolve quantas o servidor aceitou.
 
     **Um destinatário só, sem cópia.** `EmailMultiAlternatives`, e não `send_mail`, porque só ela
@@ -101,10 +101,14 @@ def entregar(*, para, mensagem, tipo, inscricao_id=None, pessoa=""):
         headers=dict(correio.CABECALHOS),
     )
     email.attach_alternative(mensagem.html, "text/html")
-    return envios.enviar(email, tipo=tipo, inscricao_id=inscricao_id, pessoa=pessoa)
+    return envios.enviar(
+        email, tipo=tipo, inscricao_id=inscricao_id, pessoa=pessoa, registro=registro
+    )
 
 
-def enviar_comprovante(*, para: str, dados: dict, inscricao_id=None, pessoa: str = "") -> bool:
+def enviar_comprovante(
+    *, para: str, dados: dict, inscricao_id=None, pessoa: str = "", registro=None
+) -> bool:
     """Envia o recibo do envio e diz se o servidor de correio o aceitou — sem interromper ninguém.
 
     **O retorno é contado** (181, FR-8360). O envio devolve quantas mensagens entraram na fila, e um
@@ -124,8 +128,10 @@ def enviar_comprovante(*, para: str, dados: dict, inscricao_id=None, pessoa: str
             tipo=dos_envios.CONFIRMACAO_DA_INSCRICAO,
             inscricao_id=inscricao_id,
             pessoa=pessoa,
+            registro=registro,
         )
-    except Exception:
+    except Exception as erro:
+        envios.nao_se_compos(registro, erro)
         # A inscrição, pelo identificador, e não o endereço nem o protocolo (181, FR-8361): é o que
         # permite achar a falha na trilha sem pôr dado pessoal no registro técnico.
         logger.exception("Falha ao enviar a confirmação da inscrição %s.", inscricao_id)

@@ -10,7 +10,10 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.mail import EmailMultiAlternatives
 
+from processo_seletivo.apoio.application import envios
+from processo_seletivo.apoio.domain import nomes as dos_envios
 from processo_seletivo.comissoes.domain.funcoes import quem_conduz
+from processo_seletivo.inscricoes.models import Inscricao
 from processo_seletivo.seguranca.models import Vinculo
 from processo_seletivo.shared import correio
 from processo_seletivo.shared.application.commands import after_commit
@@ -76,7 +79,34 @@ def _entregar(*, para, caso):
         to=[para],
         headers=dict(correio.CABECALHOS),
     )
-    mensagem.send(fail_silently=False)
+    envios.enviar(
+        mensagem,
+        tipo=dos_envios.CPF_COINCIDENTE_A_EQUIPE,
+        # A inscrição diz de que Edital foi, para a página da pessoa no Apoio (239, FR-14124).
+        inscricao_id=_uma_inscricao(caso),
+        pessoa=_quem_e(para),
+    )
+
+
+def _uma_inscricao(caso):
+    return (
+        Inscricao.objects.filter(edital=caso.edital, cpf_normalizado=caso.cpf_normalizado)
+        .order_by("-submitted_at", "id")
+        .values_list("pk", flat=True)
+        .first()
+    )
+
+
+def _quem_e(email):
+    """O identificador de quem tem este e-mail, ou vazio. É por ele que o Apoio acha o envio."""
+    return (
+        get_user_model()
+        .objects.filter(email=email, is_active=True)
+        .order_by("username")
+        .values_list("username", flat=True)
+        .first()
+        or ""
+    )
 
 
 def notificar(caso_id):

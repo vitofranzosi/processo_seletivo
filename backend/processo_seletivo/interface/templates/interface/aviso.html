@@ -51,6 +51,7 @@
     {% for item in contagens %}<li><strong>{{ item.quantos }}</strong> — {{ item.rotulo }}</li>{% endfor %}
   </ul>
   {% if interrompido %}<p class="aviso">Este aviso foi interrompido por {% if aviso.interrupcao.interrompido_por == "sistema:despacho-de-avisos" %}o próprio sistema{% else %}{% nome_de_pessoa aviso.interrupcao.interrompido_por %}{% endif %} em {{ aviso.interrupcao.interrompido_em|date:"d/m/Y" }} às {{ aviso.interrupcao.interrompido_em|date:"H:i" }}. Motivo: {{ aviso.interrupcao.motivo }}</p>{% endif %}
+  {% if sem_conexao_desde %}<p class="aviso">Em {{ sem_conexao_desde|date:"d/m/Y" }} às {{ sem_conexao_desde|date:"H:i" }}, o servidor de correio não respondeu, e o aviso ficou esperando na fila. O sistema tenta de novo a cada minuto, dentro do prazo de envio.</p>{% endif %}
   {% comment %} Interromper é o ato que protege, e não depende da chave: desligada, ele é o único freio do que sairia ao religá-la dentro da janela (FR-1282). {% endcomment %}
   {% if pode_agir %}
   <p class="acoes">
