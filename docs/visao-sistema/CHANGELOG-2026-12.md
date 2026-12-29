@@ -1231,3 +1231,14 @@ Descrita sobre a `main` em `4c2ac6ef`, que já traz o PR #756. O PR não tem mig
 - **Corrigidos** os trechos que ficaram falsos: a lacuna "Reavaliação que piora vira beco" saiu, e a tabela das decisões diz o que o candidato lê depois.
 - **Duas notas das Novidades**, do #752 (a vaga de cota sem ninguém) e do #756.
 - Rótulos e frases foram conferidos no código. As telas não foram abertas nesta atualização.
+
+# Atualização de 29/12/2026 da Visão do Sistema: o contato do Edital (238)
+
+Descrita na própria branch do PR #770, a pedido do usuário, e não depois do merge. O PR traz uma migration (`processos/0009`) e retira a configuração `PORTAL_ATENDIMENTO`.
+
+- **Seção nova, `#contato-do-edital`**, em *Processo, Edital e publicação*, antes da Autoridade Signatária e da Unidade: os campos, onde o contato aparece, como muda, o que acontece com o Edital já publicado e a quem vai a resposta a um e-mail.
+- **Corrigidos** os trechos que ficaram falsos: o canal de atendimento da unidade era opcional e recaía no `PORTAL_ATENDIMENTO`; as versões de cinco modelos do GPS; as linhas do resumo do documento; e o número de verificações do diagnóstico, que são vinte e oito.
+- **Também mudaram** a etapa Identificação, as seções de conteúdo, o alcance da Retificação, a página pública, o catálogo de e-mails (`#a-quem-se-responde`), o catálogo de capacidades e o glossário.
+- **Uma nota das Novidades**, com o "Saiba mais".
+- **Pendente:** responder a uma mensagem num cliente de e-mail real e ver se a resposta abre endereçada ao contato (SC-7407), e a aprovação do texto dos cinco modelos. Os números da Maturidade não foram recontados.
+- Rótulos e frases foram conferidos no código, e a criação do Processo e a página do Edital publicado, no navegador.
