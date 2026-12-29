@@ -106,6 +106,7 @@ Depois de reprogramar, a Revisão avisa que a Apresentação diz "ingresso em fe
 - **EC-3 A nova data é a atual.** A prévia diz que nada muda; ainda se pode ajustar linha a linha.
 - **EC-4 Término antes do início.** Recusado na gravação, na linha. A prévia já o marca.
 - **EC-5 Data fora de 2000 a 2100.** Recusada, como nos modelos do GPS.
+- **EC-5a Um Evento do rascunho está fora do calendário.** O Cronograma aceita 31/12/9999. A tela nomeia o Evento e manda corrigi-lo antes.
 - **EC-6 A publicação e a abertura têm o mesmo ano errado.** Não há como perceber pela distância. A pessoa vê as datas atuais na prévia.
 - **EC-7 O rascunho declara a extração do sorteio.** Ela não anda. A prévia mostra a data dela e diz para conferir.
 - **EC-8 Outra pessoa acrescentou ou removeu Evento.** A gravação é recusada, e a prévia volta com os Eventos de agora.

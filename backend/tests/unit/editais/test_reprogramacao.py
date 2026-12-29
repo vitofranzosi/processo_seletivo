@@ -121,3 +121,15 @@ def test_as_marcas_dizem_e_nao_impedem():
         "longe dos Eventos vizinhos",
     ]
     assert regra.marcas(date(2027, 3, 1), None, hoje=date(2026, 12, 29), ano=2027) == []
+
+
+@pytest.mark.parametrize("ano", [1, 9999])
+def test_a_conta_que_sai_do_calendario_nomeia_o_evento(ano):
+    linhas = [
+        evento("inscricoes", "2025-12-01T08:00", isRegistrationPeriod=True),
+        evento("longe", f"{ano:04d}-06-15T08:00"),
+    ]
+    para = date(2024, 1, 1) if ano == 1 else date(2027, 1, 1)
+    with pytest.raises(regra.ForaDoCalendario) as recusa:
+        regra.calcular(linhas, de=date(2025, 12, 1), para=para)
+    assert recusa.value.evento["id"] == "longe"

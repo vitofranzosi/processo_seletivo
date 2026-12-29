@@ -19,6 +19,14 @@ from processo_seletivo.shared.tempo import ZONA
 DISTANCIA_SUSPEITA = 180
 
 
+class ForaDoCalendario(ValueError):
+    """Um Evento do rascunho está tão longe que a conta sai dos anos 1 a 9999."""
+
+    def __init__(self, evento):
+        self.evento = evento
+        super().__init__("Evento fora do calendário")
+
+
 def dia(instante) -> date | None:
     return instante.astimezone(ZONA).date() if instante is not None else None
 
@@ -68,6 +76,7 @@ def calcular(eventos, *, de: date, para: date):
     """`{id: (início, término)}` com todo Evento movido `para - de` dias corridos (FR-14610).
 
     `de` é a data de partida como a pessoa a confirmou: a do rascunho, ou a que ela corrigiu.
+    Levanta `ForaDoCalendario` com o Evento que não cabe: o Cronograma aceita 31/12/9999.
     """
     alvo = partida(eventos)
     linhas = []
@@ -83,7 +92,14 @@ def calcular(eventos, *, de: date, para: date):
                 "endAt": termino.isoformat() if termino is not None else None,
             }
         )
-    movido = referencia.deslocar({"schedule": linhas}, ancora_id=str(alvo["id"]), data=para)
+    try:
+        movido = referencia.deslocar({"schedule": linhas}, ancora_id=str(alvo["id"]), data=para)
+    except OverflowError as exc:
+        mais_longe = max(
+            eventos,
+            key=lambda evento: abs((dia(evento.get("endAt") or evento["startAt"]) - de).days),
+        )
+        raise ForaDoCalendario(mais_longe) from exc
     return {
         linha["id"]: (
             dia(datetime.fromisoformat(linha["startAt"])),

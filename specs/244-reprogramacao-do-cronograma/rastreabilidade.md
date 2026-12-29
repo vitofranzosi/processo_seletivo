@@ -17,10 +17,10 @@ Caminhos relativos a `backend/tests/`. `tela` é `interface/test_reprogramar_cro
 | FR-14612 | `tela::_reprogramar_e_comparar`: calcular não grava nada, em toda origem |
 | FR-14613 | `conta::test_so_as_datas_mudam`, `tela::_reprogramar_e_comparar` |
 | FR-14614, UX-4152, UX-4153 | `conta::test_as_marcas_dizem_e_nao_impedem` |
-| FR-14615 | `conta::test_o_que_impede_de_gravar`, `tela::test_as_datas_impossiveis_nao_se_gravam` |
+| FR-14615 | `conta::test_o_que_impede_de_gravar`, `tela::test_as_datas_impossiveis_nao_se_gravam`, `tela::test_o_evento_longe_demais_se_diz_e_nao_derruba_a_pagina` |
 | FR-14616 | `tela::test_o_edital_de_2025_vai_para_2027_com_uma_data` |
 | FR-14617 | `tela::test_a_extracao_do_sorteio_aparece_e_nao_anda` |
-| FR-14618, SC-7953 | `tela::test_recalcular_guarda_o_ajuste_e_a_outra_acao_o_desfaz` |
+| FR-14618, SC-7953 | `tela::test_recalcular_guarda_o_ajuste_e_a_outra_acao_o_desfaz`, `tela::test_a_partida_fora_da_janela_nao_perde_o_ajuste`, `tela::test_a_data_recusada_devolve_a_previa_com_os_ajustes` |
 | FR-14619, FR-14620 | Postergados |
 | FR-14621 | `jornada::test_desistir_nao_muda_nada` |
 | FR-14622 | `jornada::test_da_edicao_passada_a_nova` |

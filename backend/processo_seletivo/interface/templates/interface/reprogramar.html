@@ -47,7 +47,7 @@ nunca grava. Só "Gravar" escreve no rascunho; sair por "Cancelar" é um link, e
     {% endif %}
     <p class="campo">
       <label for="para">Nova data</label>
-      <input type="date" id="para" name="para" value="{{ para_digitada }}" required aria-describedby="ajuda-para{% if erros.para %} erro-para{% endif %}"{% if erros.para %} aria-invalid="true"{% endif %}>
+      <input type="date" id="para" name="para" value="{{ para_digitada }}" min="2000-01-01" max="2100-12-31" required aria-describedby="ajuda-para{% if erros.para %} erro-para{% endif %}"{% if erros.para %} aria-invalid="true"{% endif %}>
       {% if erros.para %}<span class="recusa" role="alert" id="erro-para">{{ erros.para }}</span>{% endif %}
       <span class="ajuda" id="ajuda-para">A data atual é {{ atual|date:"d/m/Y" }} ({{ dia_atual }}). Todas as datas andam o mesmo número de dias, e as horas não mudam.{% if not suspeita %} Para manter os dias da semana, escolha outra data que caia no mesmo dia: {{ dia_atual }}.{% endif %}</span>
     </p>

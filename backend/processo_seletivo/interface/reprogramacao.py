@@ -32,18 +32,28 @@ OPERACAO = "REPROGRAMAR_CRONOGRAMA"
 FALTA_A_DATA = "Informe uma data válida entre 2000 e 2100, como 02/03/2027."
 
 
-def _data(valor):
+def _lida(valor):
+    """A data do texto, sem a janela: é para o que a página devolve, e não para o que se digita.
+
+    A data atual do rascunho pode estar fora de 2000 a 2100, e tomá-la por ausente faria os ajustes
+    manuais sumirem calados.
+    """
     try:
-        lida = date.fromisoformat((valor or "").strip())
+        return date.fromisoformat((valor or "").strip())
     except ValueError:
         return None
-    return lida if ancora_aceitavel(lida) else None
+
+
+def _data(valor):
+    lida = _lida(valor)
+    return lida if lida is not None and ancora_aceitavel(lida) else None
 
 
 def _da_tabela(post, eventos, campo_do_inicio, campo_do_termino):
     """`{id: (início, término)}` dos Eventos que a tabela enviou e que continuam no rascunho.
 
     O que ganhou ou perdeu o término desde a prévia fica de fora: a linha dela não o descreve mais.
+    Sem a janela: quem recusa a data fora dela, na linha, é `regra.problema`.
     """
     lidas = {}
     for evento in eventos:
@@ -55,8 +65,8 @@ def _da_tabela(post, eventos, campo_do_inicio, campo_do_termino):
         ):
             continue
         lidas[chave] = (
-            _data(post.get(f"{campo_do_inicio}-{chave}")),
-            _data(post.get(f"{campo_do_termino}-{chave}")) if tem_termino else None,
+            _lida(post.get(f"{campo_do_inicio}-{chave}")),
+            _lida(post.get(f"{campo_do_termino}-{chave}")) if tem_termino else None,
         )
     return lidas
 
@@ -67,7 +77,7 @@ def _a_mao(post, eventos, digitadas):
     A conta se refaz sobre as datas que a prévia mostrou como atuais, e não sobre as de agora: se
     outra pessoa gravou no meio, comparar com as de agora chamaria de ajuste o que ninguém ajustou.
     """
-    de, para = _data(post.get("calculada_de")), _data(post.get("calculada_para"))
+    de, para = _lida(post.get("calculada_de")), _data(post.get("calculada_para"))
     mostradas = {
         chave: datas
         for chave, datas in _da_tabela(post, eventos, "atual-inicio", "atual-termino").items()
@@ -83,11 +93,11 @@ def _a_mao(post, eventos, digitadas):
     return {chave for chave, datas in digitadas.items() if datas != conta.get(chave)}
 
 
-def _calcular(post, eventos, *, corrigida, para):
+def _calcular(post, eventos, *, corrigida, para, com_ajustes=True):
     """A prévia sobre o rascunho de agora, com os ajustes manuais por cima da conta."""
     de = corrigida or regra.dia(regra.partida(eventos)["startAt"])
     digitadas = _da_tabela(post, eventos, "inicio", "termino")
-    a_mao = set() if post.get("acao") == "recalcular" else _a_mao(post, eventos, digitadas)
+    a_mao = _a_mao(post, eventos, digitadas) if com_ajustes else set()
     datas = regra.calcular(eventos, de=de, para=para)
     datas.update({chave: digitadas[chave] for chave in a_mao})
     return {"datas": datas, "a_mao": a_mao, "de": de, "para": para}
@@ -157,12 +167,30 @@ def _sintese(dias, linhas):
     }
 
 
+def _longe_demais(evento):
+    quando = (evento.get("endAt") or evento["startAt"]).astimezone(ZONA)
+    return (
+        f"O Evento «{evento.get('description') or evento.get('type')}» está em "
+        f"{quando.day:02d}/{quando.month:02d}/{quando.year:04d}, longe demais para a conta. "
+        "Corrija a data dele no Cronograma e volte."
+    )
+
+
 def _cronograma(edital):
     return reverse("interface:compor-etapa", args=[edital.id, "cronograma"])
 
 
 @require_http_methods(["GET", "POST"])
 def reprogramar(request, edital_id):
+    try:
+        return _reprogramar(request, edital_id)
+    except regra.ForaDoCalendario as exc:
+        _, edital = _porteiro(request, edital_id, exige_vazio=False)
+        eventos = forms.eventos_persistidos(edital)
+        return _tela(request, edital, eventos, aviso=_longe_demais(exc.evento), status=422)
+
+
+def _reprogramar(request, edital_id):
     ator, edital = _porteiro(request, edital_id, exige_vazio=False)
     if ator is None:
         return identidade.pedir_identificacao(request)
@@ -185,9 +213,13 @@ def reprogramar(request, edital_id):
     elif corrige and corrigida is None:
         erros["corrigida"] = FALTA_A_DATA
     if erros:
-        return _tela(request, edital, eventos, erros=erros, status=422)
-
-    previa = _calcular(post, eventos, corrigida=corrigida, para=para)
+        # A prévia que já estava na tela continua nela, com os ajustes (SC-7953).
+        de, ate = _lida(post.get("calculada_de")), _data(post.get("calculada_para"))
+        previa = _calcular(post, eventos, corrigida=de, para=ate) if de and ate else None
+        return _tela(request, edital, eventos, previa=previa, erros=erros, status=422)
+    previa = _calcular(
+        post, eventos, corrigida=corrigida, para=para, com_ajustes=post.get("acao") != "recalcular"
+    )
     if post.get("acao") != "gravar":
         return _tela(request, edital, eventos, previa=previa)
     if post.get("revisao") != str(edital.revision):

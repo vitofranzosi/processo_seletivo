@@ -401,6 +401,56 @@ def test_a_partida_confirmada_segue_com_ela(client, informatica):
     assert "728 dias para a frente" in resposta.content.decode()
 
 
+@pytest.fixture
+def seculo_errado(ept):
+    """A abertura com o século digitado errado, fora da janela que as datas novas aceitam."""
+    EventoCronograma.objects.filter(cronograma__edital=ept, is_registration_period=True).update(
+        start_at=datetime(1926, 4, 7, 9, tzinfo=ZONA)
+    )
+    return ept
+
+
+def test_a_partida_fora_da_janela_nao_perde_o_ajuste(client, seculo_errado):
+    """Achado da revisão: a data atual fora da janela zerava os ajustes, e gravava-se a conta."""
+    recurso = str(linhas(seculo_errado)[4]["id"])
+    for resposta in ({"origem": "certa"}, {"origem": "corrigida", "corrigida": "2025-12-01"}):
+        pagina, dados = calcular(client, seculo_errado, "2027-03-01", **resposta)
+        assert "mudada por você" not in pagina.content.decode()
+        campo = f"termino-{recurso}"
+        dados[campo] = (datetime.fromisoformat(dados[campo]) + timedelta(days=1)).date().isoformat()
+        novos = client.post(url(seculo_errado), {**dados, "acao": "calcular"}).content.decode()
+        assert novos.count("mudada por você") == 1 and campos(novos)[campo] == dados[campo]
+    assert gravar(client, seculo_errado, dados).status_code == 302
+    gravado = linhas(seculo_errado)[4]["end_at"].astimezone(ZONA).date().isoformat()
+    assert gravado == dados[f"termino-{recurso}"]
+
+
+def test_a_data_recusada_devolve_a_previa_com_os_ajustes(client, ept):
+    """Achado da revisão: o 422 da nova data apagava a tabela inteira (SC-7953)."""
+    _, dados = calcular(client, ept, "2027-03-01")
+    campo = f"termino-{linhas(ept)[4]['id']}"
+    dados[campo] = "2027-04-22"
+    for acao in ("calcular", "gravar", "recalcular"):
+        resposta = client.post(url(ept), {**dados, "para": "1027-03-01", "acao": acao})
+        corpo = resposta.content.decode()
+        assert resposta.status_code == 422 and "entre 2000 e 2100" in corpo
+        assert campos(corpo)[campo] == "2027-04-22" and "mudada por você" in corpo
+
+
+def test_o_evento_longe_demais_se_diz_e_nao_derruba_a_pagina(client, ept):
+    """Achado da revisão: 31/12/9999, que o Cronograma aceita, dava erro 500."""
+    ultimo = linhas(ept)[12]
+    EventoCronograma.objects.filter(pk=ultimo["id"]).update(
+        start_at=datetime(9999, 12, 30, 9, tzinfo=ZONA)
+    )
+    antes = retrato()
+    resposta, _ = calcular(client, ept, "2027-03-01")
+    corpo = resposta.content.decode()
+    assert resposta.status_code == 422
+    assert "«Início do curso» está em 30/12/9999" in corpo and "Nova data</th>" not in corpo
+    assert diferencas(antes, retrato()) == ({}, set(), set())
+
+
 # ---- concorrência, porta e saída ----------------------------------------------------------------
 
 
