@@ -1,4 +1,4 @@
-"""Enviar e registrar: a porta das mensagens ao candidato fora da fila dos avisos (235, FR-13730).
+"""Enviar e registrar: a porta de toda mensagem fora da fila dos avisos (235, FR-13730; 239).
 
 **Não é um remetente a mais.** Quem compõe a mensagem e responde pela situação dela na `FR-084` da
 `010` continua sendo cada módulo; aqui a mensagem chega pronta, ganha identificador, é registrada,
@@ -20,17 +20,57 @@ from processo_seletivo.shared import correio, requisicao
 logger = logging.getLogger("processo_seletivo.apoio")
 
 
-def enviar(mensagem, *, tipo, inscricao_id=None, pessoa="", pedido_id=None):
-    """Envia `mensagem` e devolve quantas o servidor aceitou."""
-    identificador = correio.novo_identificador()
-    mensagem.extra_headers.setdefault("Message-ID", identificador)
-    registro = _nascer(
+def preparar(*, tipo, para, inscricao_id=None, pessoa="", pedido_id=None):
+    """O registro, antes de haver envio: `enviar` o recebe pronto (239, FR-14112).
+
+    **Para quem envia dentro de uma transação.** Nascido dentro dela, ele sumiria com ela se o
+    processo caísse no meio, e é justamente essa queda que ele existe para contar.
+    """
+    return _nascer(
         tipo=tipo,
-        endereco=mensagem.to[0].strip().lower(),
+        endereco=para.strip().lower(),
         inscricao_id=inscricao_id,
         pessoa=pessoa,
         pedido_id=pedido_id,
-        identificador=identificador,
+        identificador=correio.novo_identificador(),
+    )
+
+
+def desistir(registro):
+    """Não houve envio: o registro que `preparar` criou não conta nada, e sai."""
+    if registro is None:
+        return
+    try:
+        with transaction.atomic():
+            registro.delete()
+    except Exception as erro:  # noqa: BLE001 — sobra um "não se sabe", e nada mais
+        _falhou(erro)
+
+
+def nao_se_compos(registro, erro):
+    """A mensagem não chegou a existir: diz isso, se o registro ainda não diz outra coisa."""
+    if registro is None or registro.detalhe_tecnico:
+        return
+    # Aceita não traz detalhe: a transação que falhou **depois** de a mensagem sair não a desdiz.
+    if registro.resultado == dos_avisos.INDETERMINADA:
+        _concluir(
+            registro,
+            dos_avisos.FALHA_DEFINITIVA,
+            f"{type(erro).__name__}: a mensagem não se compôs",
+        )
+
+
+def enviar(mensagem, *, tipo, inscricao_id=None, pessoa="", pedido_id=None, registro=None):
+    """Envia `mensagem` e devolve quantas o servidor aceitou."""
+    registro = registro or preparar(
+        tipo=tipo,
+        para=mensagem.to[0],
+        inscricao_id=inscricao_id,
+        pessoa=pessoa,
+        pedido_id=pedido_id,
+    )
+    mensagem.extra_headers.setdefault(
+        "Message-ID", registro.identificador if registro else correio.novo_identificador()
     )
     conexao = mensagem.get_connection()
     try:
@@ -96,4 +136,4 @@ def _falhou(erro):
     )
 
 
-__all__ = ["enviar"]
+__all__ = ["desistir", "enviar", "nao_se_compos", "preparar"]

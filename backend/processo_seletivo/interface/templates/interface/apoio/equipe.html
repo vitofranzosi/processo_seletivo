@@ -38,6 +38,13 @@
 {% endif %}
 {% if pessoa.ha_nao_publicado %}<p class="nota">Há trabalho dela em Edital ainda não publicado, que você não tem permissão de ler. Quem conduz o Processo pode responder.</p>{% endif %}
 
+{% if pessoa.mensagens %}
+<section aria-labelledby="titulo-mensagens">
+  <h2 id="titulo-mensagens">Mensagens que o GPS enviou</h2>
+  {% include "interface/apoio/_mensagens.html" with mensagens=pessoa.mensagens %}
+</section>
+{% endif %}
+
 <section aria-labelledby="titulo-bases">
   <h2 id="titulo-bases">O que ela tem, e desde quando</h2>
   {% if pessoa.bases %}

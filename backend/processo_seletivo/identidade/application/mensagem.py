@@ -70,7 +70,7 @@ MODELO_POR_FINALIDADE = {
 }
 
 
-def entregar(*, para, mensagem, tipo="", pessoa="", pedido_id=None):
+def entregar(*, para, mensagem, tipo, pessoa="", pedido_id=None):
     """Põe a mensagem na fila do correio: texto puro, HTML e os cabeçalhos de mensagem automática.
 
     **Um destinatário só, sem cópia.** `EmailMultiAlternatives`, e não `send_mail`, porque só ela
@@ -85,9 +85,6 @@ def entregar(*, para, mensagem, tipo="", pessoa="", pedido_id=None):
         headers=dict(correio.CABECALHOS),
     )
     email.attach_alternative(mensagem.html, "text/html")
-    if not tipo:
-        # Não é mensagem a candidato: o código de quem foi convidado a acompanhar um Edital (233).
-        return email.send(fail_silently=False)
     return envios.enviar(email, tipo=tipo, pessoa=pessoa, pedido_id=pedido_id)
 
 
@@ -157,7 +154,7 @@ def enviar_codigo(*, para: str, codigo: str, finalidade: str = "", pedido_id=Non
                 finalidade=finalidade,
             ),
             tipo=(
-                ""
+                dos_envios.CODIGO_PARA_ACOMPANHAR
                 if finalidade == DesafioDeAcesso.Finalidade.ACOMPANHAR
                 else dos_envios.CODIGO_DE_ACESSO
             ),

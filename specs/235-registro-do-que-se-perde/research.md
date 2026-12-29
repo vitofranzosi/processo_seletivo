@@ -36,4 +36,4 @@ Dura mais e perde os resumos. O pedido barrado por limite vira tentativa não co
 
 ## D-009 — O código de quem foi convidado a acompanhar fica fora
 
-A finalidade de acompanhar (`233`) é da equipe e de convidados, e não de candidato: não gera registro de envio nem tentativa.
+A finalidade de acompanhar (`233`) é da equipe e de convidados, e não de candidato: não gera registro de envio nem tentativa. *Revisto em 29/12/2026 pela `239`: gera registro de envio, que não aparece na página de candidato; tentativa, continua sem gerar.*

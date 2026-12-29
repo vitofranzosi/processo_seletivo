@@ -48,10 +48,10 @@
 
 /* A grade tira a seta que o navegador põe em todo bloco recolhível: sem repô-la, a linha não parece
    abrir, e é nela que estão o endereço e o motivo. */
-.mensagens-enviadas summary::before{content:"▸";font-size:1.5rem;line-height:1rem;color:var(--texto)}
-.mensagens-enviadas details[open] summary::before{content:"▾"}
-.mensagens-enviadas summary:hover .nome-da-mensagem{text-decoration:underline}
-.mensagens-enviadas summary{display:grid;grid-template-columns:1rem 9.5rem minmax(0,1fr) minmax(0,1.2fr);gap:.25rem .9rem;cursor:pointer;align-items:baseline}
+.mensagens-enviadas>li>details>summary::before{content:"▸";font-size:1.5rem;line-height:1rem;color:var(--texto)}
+.mensagens-enviadas>li>details[open]>summary::before{content:"▾"}
+.mensagens-enviadas>li>details>summary:hover .nome-da-mensagem{text-decoration:underline}
+.mensagens-enviadas>li>details>summary{display:grid;grid-template-columns:1rem 9.5rem minmax(0,1fr) minmax(0,1.2fr);gap:.25rem .9rem;cursor:pointer;align-items:baseline}
 .quando-da-mensagem{color:var(--texto-fraco);font-size:.875rem}
 .mensagens-enviadas dl{margin:.6rem 0 .2rem}
 
@@ -70,6 +70,6 @@
 .consequencias form .salvar{margin:.75rem 0 0;padding:0;border-top:0}
 
 @media (max-width:48rem){
-  .mensagens-enviadas summary{grid-template-columns:1rem minmax(0,1fr)}
-  .mensagens-enviadas summary>span{grid-column:2}
+  .mensagens-enviadas>li>details>summary{grid-template-columns:1rem minmax(0,1fr)}
+  .mensagens-enviadas>li>details>summary>span{grid-column:2}
 }

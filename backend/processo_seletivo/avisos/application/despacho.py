@@ -43,6 +43,7 @@ from django.conf import settings
 from django.core.mail import EmailMultiAlternatives, get_connection
 from django.core.mail.message import sanitize_address
 from django.db import connection, transaction
+from django.db.models import Max
 from django.utils import timezone
 
 from processo_seletivo.avisos.application.comando import origens_em_espera
@@ -263,6 +264,47 @@ def _interromper_pelo_despacho(aviso, motivo, agora):
         new_state="",
         new_revision=None,
     )
+
+
+def _registrar_a_queda(avisos, erro):
+    """Cada aviso que esperava guarda na trilha que não houve conexão (239, FR-14111).
+
+    **Uma vez por queda, e nenhuma tentativa**: o despacho roda a cada minuto, e três minutos de
+    servidor fora do ar esgotariam as três tentativas. A queda seguinte é outra quando algo do
+    aviso saiu entre as duas. Leva a classe do erro, e nunca a resposta do servidor.
+    """
+    from processo_seletivo.auditoria.application import record_event
+    from processo_seletivo.avisos.application.selectors import quedas_dos_avisos
+    from processo_seletivo.avisos.models import TentativaDeEnvio
+
+    agora = timezone.now()
+    try:
+        ja_ditas = quedas_dos_avisos(list(avisos))
+        ultimas = dict(
+            TentativaDeEnvio.objects.filter(destinatario__aviso__in=list(avisos))
+            .values_list("destinatario__aviso")
+            .annotate(Max("iniciada_em"))
+        )
+        with transaction.atomic():
+            for aviso in avisos.values():
+                queda, saiu = ja_ditas.get(aviso.pk), ultimas.get(aviso.pk)
+                if queda is not None and (saiu is None or queda >= saiu):
+                    continue
+                record_event(
+                    actor=_Despacho(aviso.institution_scope),
+                    permission="",
+                    operation=nomes.OPERACAO_SEM_CONEXAO,
+                    aggregate=aviso,
+                    now=agora,
+                    correlation_id=aviso.correlation_id or str(aviso.id),
+                    reason="A conexão com o servidor de correio não se abriu. O aviso continua "
+                    "na fila.",
+                    new_state="",
+                    new_revision=None,
+                    detalhe={"erro": type(erro).__name__},
+                )
+    except Exception as falha:  # noqa: BLE001 — a queda já vai ao log e ao alerta do comando
+        logger.error("A falta de conexão não foi à trilha: %s.", type(falha).__name__)
 
 
 def _tentativas(destinatario):
@@ -514,6 +556,7 @@ def despachar(*, limite=None):
         except Exception as erro:
             # **Nenhuma tentativa registrada**: nada de mensagem foi ao servidor (`R-004`, fase 0).
             logger.exception("O despacho de avisos não abriu a conexão com o servidor de correio.")
+            _registrar_a_queda({d.aviso_id: d.aviso for d, _ in selecionados}, erro)
             raise ConexaoNaoAbriu(f"{type(erro).__name__}: a conexão não se abriu") from erro
         try:
             for destinatario, numero in selecionados:

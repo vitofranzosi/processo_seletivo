@@ -6648,6 +6648,7 @@ OPERACOES = {
     "AVISO_PENDENCIA_ENVIO": "Resultado do envio de aviso de pendência documental",
     # O lembrete que o despacho gera sozinho (213, FR-11709).
     "AVISO_LEMBRETE": "Lembrete automático da convocação",
+    "AVISO_SEM_CONEXAO": "Aviso à espera: sem conexão com o servidor de correio",
     # Cada tentativa da confirmação da inscrição por e-mail (181, FR-8358). "Enviada" quer dizer
     # aceita pelo servidor de correio, e não recebida (FR-8359): o rótulo diz tentativa, e não
     # entrega.

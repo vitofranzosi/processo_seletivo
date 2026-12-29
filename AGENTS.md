@@ -293,8 +293,8 @@ para eles: mudou um, mude o outro.
 
 **A tentativa recusada do candidato deixa registro, e é a view que o faz (235).** O ato novo do portal que tenha prazo ou consequência vai dentro
 de `with tentativas.observar(...)`: a recusa desfaz a transação do comando, e o registro só sobrevive fora dela. Cinco armadilhas: **nada do
-certame lê o app `apoio`** (`tests/test_apoio_nao_decide.py`), porque o registro tem prazo e pode falhar; **mensagem nova ao candidato fora da
-fila sai por `envios.enviar`**, com um tipo em `apoio/domain/nomes.py`; o registro nunca leva o que a pessoa digitou nem nome de arquivo; o
+certame lê o app `apoio`** (`tests/test_apoio_nao_decide.py`), porque o registro tem prazo e pode falhar; **mensagem nova fora da
+fila, a quem for, sai por `envios.enviar`**, com um tipo e uma frase em `apoio/domain/nomes.py` e uma linha na matriz da `239`: a suíte recusa o envio direto; o registro nunca leva o que a pessoa digitou nem nome de arquivo; o
 pedido de código dura até o prazo de guarda, e a limpeza diária só lhe tira os resumos; e o log leva a correlação de toda linha escrita dentro de
 uma requisição, com o código de referência da página de erro nas de erro — `raise_request_exception = False` no cliente de teste mostra a página.
 

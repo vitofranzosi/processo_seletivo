@@ -7,6 +7,7 @@ não precisa saber de qual das duas veio.
 ele foi digitado, a mensagem foi recebida, e é a única prova disso que o GPS tem.
 """
 
+import re
 from dataclasses import dataclass
 
 from django.conf import settings
@@ -15,12 +16,14 @@ from django.utils import timezone
 
 from processo_seletivo.apoio.domain import nomes
 from processo_seletivo.apoio.models import EnvioDeMensagem
-from processo_seletivo.avisos.application.selectors import tentativas_de
+from processo_seletivo.avisos.application.selectors import quedas_dos_avisos, tentativas_de
 from processo_seletivo.avisos.domain import estado as do_aviso
 from processo_seletivo.avisos.domain import nomes as dos_avisos
 from processo_seletivo.avisos.domain.detalhe import explicar, recusou_o_destinatario
+from processo_seletivo.avisos.domain.mensagem import para_a_pessoa
 from processo_seletivo.avisos.models import DestinatarioDoAviso, TentativaDeEnvio
 from processo_seletivo.identidade.models import DesafioDeAcesso
+from processo_seletivo.inscricoes.models import Inscricao
 
 BOM, RUIM, DUVIDA, NEUTRO = "bom", "ruim", "duvida", "neutro"
 TETO = 60
@@ -46,6 +49,8 @@ _ESTADO = {
     dos_avisos.INTERROMPIDO_ANTES_DO_ENVIO: ("Interrompida antes de sair", NEUTRO),
     dos_avisos.NAO_ELEGIVEL: ("Não se aplicava a esta pessoa", NEUTRO),
 }
+_SEM_SAIR = (dos_avisos.PENDENTE, dos_avisos.EXPIRADA_SEM_ENVIO)
+_NUNCA_IRIA = (dos_avisos.NAO_ELEGIVEL, dos_avisos.SEM_ENDERECO)
 
 
 @dataclass(frozen=True)
@@ -62,6 +67,10 @@ class Mensagem:
     inscricao_id: object = None
     edital: str = ""
     desfecho: str = ""
+    #: O texto que saiu, só dos avisos: das outras se diz o que levam (239, FR-14120, FR-14121).
+    assunto: str = ""
+    texto: str = ""
+    o_que_leva: str = ""
 
 
 def _desfecho(envio):
@@ -79,7 +88,29 @@ def _desfecho(envio):
 def da_pessoa(conta, enderecos, inscricoes):
     """As mais recentes primeiro. `inscricoes` são só as da unidade de quem atende (EC-1)."""
     editais = {i.pk: f"{i.edital.number}/{i.edital.year}" for i in inscricoes}
-    juntas = _fora_da_fila(conta, enderecos, editais) + _da_fila(editais)
+    fila = DestinatarioDoAviso.objects.filter(inscricao__in=list(editais))
+    juntas = _fora_da_fila(conta, enderecos, editais) + _da_fila(fila)
+    return sorted(juntas, key=lambda item: item.quando, reverse=True)[:TETO]
+
+
+def da_equipe(ator, subject):
+    """As que o GPS enviou a alguém da equipe, só de Edital desta unidade (239, FR-14124)."""
+    escopo = ator.institution_scope
+    diretas = EnvioDeMensagem.objects.filter(
+        tipo=nomes.CPF_COINCIDENTE_A_EQUIPE,
+        pessoa=subject,
+        inscricao__in=Inscricao.objects.filter(edital__institution_scope=escopo),
+    )
+    editais = {
+        i.pk: f"{i.edital.number}/{i.edital.year}"
+        for i in Inscricao.objects.filter(
+            pk__in=diretas.values_list("inscricao", flat=True)
+        ).select_related("edital")
+    }
+    fila = DestinatarioDoAviso.objects.filter(
+        membro__identity_subject=subject, aviso__institution_scope=escopo
+    )
+    juntas = _montar(diretas, editais) + _da_fila(fila)
     return sorted(juntas, key=lambda item: item.quando, reverse=True)[:TETO]
 
 
@@ -94,7 +125,12 @@ def confirmacao_em_duvida(inscricao):
 
 
 def do_endereco(endereco):
-    return _montar(EnvioDeMensagem.objects.filter(endereco=endereco, pessoa=""), {})
+    return _montar(
+        EnvioDeMensagem.objects.filter(endereco=endereco, pessoa="").exclude(
+            tipo__in=nomes.FORA_DO_CANDIDATO
+        ),
+        {},
+    )
 
 
 def codigo_de_outra_unidade(inscricoes):
@@ -112,6 +148,7 @@ def _fora_da_fila(conta, enderecos, editais):
     return _montar(
         EnvioDeMensagem.objects.filter(da_conta)
         .filter(Q(inscricao__isnull=True) | Q(inscricao__in=list(editais)))
+        .exclude(tipo__in=nomes.FORA_DO_CANDIDATO)
         .exclude(codigo_de_outra_unidade(list(editais))),
         editais,
     )
@@ -145,19 +182,50 @@ def _montar(consulta, editais):
                 inscricao_id=envio.inscricao_id,
                 edital=editais.get(envio.inscricao_id, ""),
                 desfecho=_desfecho(envio),
+                o_que_leva=nomes.O_QUE_LEVA.get(envio.tipo, ""),
             )
         )
     return mensagens
 
 
-def _da_fila(editais):
+def _sem_a_sala(corpo):
+    """O aviso do horário sem o endereço da sala: quem atende não entra na entrevista (D-004)."""
+    corpo = re.sub(r"(?m)^Sala virtual: .*$", "Sala virtual: só a pessoa vê o endereço.", corpo)
+    portal = settings.ENDERECO_DO_PORTAL
+    return re.sub(
+        r"https?://\S+",
+        # Sem endereço de portal configurado, nenhum se reconhece, e todos saem.
+        lambda achado: achado[0]
+        if portal and achado[0].startswith(portal)
+        else "[endereço omitido]",
+        corpo,
+    )
+
+
+def _o_texto(destinatario):
+    """`(assunto, texto)` como a pessoa recebeu, pela função que o despacho usa."""
+    aviso = destinatario.aviso
+    assunto, corpo = para_a_pessoa(
+        assunto=aviso.assunto,
+        corpo=aviso.corpo,
+        nome_do_candidato=destinatario.inscricao.nome if destinatario.inscricao_id else "",
+    )
+    return assunto, _sem_a_sala(corpo) if aviso.origem == dos_avisos.AGENDA else corpo
+
+
+def _faltou_conexao(estado, queda):
+    if queda is None or estado not in _SEM_SAIR:
+        return ""
+    return f"O servidor de correio não respondeu em {timezone.localtime(queda):%d/%m/%Y às %Hh%M}."
+
+
+def _da_fila(consulta):
     from processo_seletivo.avisos.application.selectors import _tem_interrupcao
 
     agora = timezone.now()
     mensagens = []
-    for destinatario in (
-        DestinatarioDoAviso.objects.filter(inscricao__in=list(editais))
-        .select_related("aviso", "aviso__interrupcao")
+    destinatarios = list(
+        consulta.select_related("aviso__edital", "aviso__interrupcao", "inscricao")
         .prefetch_related(
             Prefetch(
                 "tentativas",
@@ -165,7 +233,10 @@ def _da_fila(editais):
             )
         )
         .order_by("-aviso__solicitado_em")[:TETO]
-    ):
+    )
+    sem_tentativa = [d.aviso_id for d in destinatarios if not d.tentativas.all()]
+    quedas = quedas_dos_avisos(sem_tentativa) if sem_tentativa else {}
+    for destinatario in destinatarios:
         tentativas = tentativas_de(destinatario)
         estado = do_aviso.estado_do_destinatario(
             elegibilidade=destinatario.elegibilidade,
@@ -188,6 +259,9 @@ def _da_fila(editais):
             # A fila desistiu depois das tentativas; o servidor não chegou a recusar.
             resultado = "Não saiu, e o GPS parou de tentar"
         origem = dos_avisos.ORIGEM_POR_EXTENSO.get(destinatario.aviso.origem, "")
+        edital = destinatario.aviso.edital
+        # A quem não se aplicava ou não tinha endereço, nada foi nem iria.
+        assunto, texto = ("", "") if estado in _NUNCA_IRIA else _o_texto(destinatario)
         mensagens.append(
             Mensagem(
                 quando=destinatario.aviso.solicitado_em,
@@ -197,13 +271,17 @@ def _da_fila(editais):
                 endereco=destinatario.para_onde_foi,
                 tentativas=len(tentativas),
                 ultima_em=ultima.iniciada_em if ultima else None,
-                motivo=explicar(registro.detalhe_tecnico) if registro else "",
+                motivo=explicar(registro.detalhe_tecnico)
+                if registro
+                else _faltou_conexao(estado, quedas.get(destinatario.aviso_id)),
                 identificador=registro.identificador_da_mensagem if registro else "",
                 inscricao_id=destinatario.inscricao_id,
-                edital=editais.get(destinatario.inscricao_id, ""),
+                edital=f"{edital.number}/{edital.year}",
+                assunto=assunto,
+                texto=texto,
             )
         )
     return mensagens
 
 
-__all__ = ["Mensagem", "confirmacao_em_duvida", "da_pessoa", "do_endereco"]
+__all__ = ["Mensagem", "confirmacao_em_duvida", "da_equipe", "da_pessoa", "do_endereco"]

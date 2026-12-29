@@ -23,6 +23,11 @@ fora do ar; quem não consegue a trava sabe que outra tentativa da mesma inscri�
 volta sem enviar: a outra registra o que acontecer. O intervalo de um minuto entre tentativas faz o
 mesmo para os cliques em sequência.
 
+**O registro do envio nasce antes da transação** (239, FR-14112). Dentro dela, ele se desfaria com
+ela se o processo caísse com a mensagem no ar, e ninguém saberia que houve um envio. A ordem do
+contrato não muda: quem decide se envia continua sendo a leitura sob a trava, e o registro de quem
+não chegou a enviar é apagado.
+
 **Nenhuma falha daqui chega à pessoa** (FR-8352). A inscrição já está gravada quando `confirmar` é
 chamado, e uma queda de banco, um dado que falte para montar a mensagem ou um erro de regra viram
 registro técnico — e a pessoa chega ao comprovante do mesmo jeito.
@@ -35,6 +40,8 @@ from datetime import timedelta
 from django.db import transaction
 from django.utils import timezone
 
+from processo_seletivo.apoio.application import envios
+from processo_seletivo.apoio.domain import nomes as dos_envios
 from processo_seletivo.auditoria.application import record_event
 from processo_seletivo.auditoria.models import RegistroAuditoria
 from processo_seletivo.identidade.application.endereco import endereco_da_inscricao
@@ -114,34 +121,54 @@ def confirmar(*, inscricao, ator, montar_dados, correlation_id=""):
         return None
     # O principal da conta, e não o e-mail gravado na inscrição (237, FR-13912): no envio são o
     # mesmo; na tentativa que se refaz depois, o gravado pode já não ser da pessoa.
-    if not endereco_da_inscricao(inscricao):
+    endereco = endereco_da_inscricao(inscricao)
+    if not endereco:
         # Sem endereço, tentar seria registrar uma falha que nenhuma nova tentativa resolve, e a
         # tela ofereceria um botão que sempre falha. Sem tentativa, ela não diz nada (FR-8362).
         logger.warning(
             "A inscrição %s não tem endereço: a confirmação não foi tentada.", inscricao.pk
         )
         return None
+    registro = None
     try:
-        return _tentar(inscricao, ator, montar_dados, correlation_id)
-    except Exception:  # noqa: BLE001 — a inscrição já está gravada; a falha não chega à pessoa
+        if not _cabe_tentar(tentativas(inscricao)):
+            return None
+        registro = envios.preparar(
+            tipo=dos_envios.CONFIRMACAO_DA_INSCRICAO,
+            para=endereco,
+            inscricao_id=inscricao.pk,
+            pessoa=inscricao.identity_subject,
+        )
+        return _tentar(inscricao, ator, montar_dados, correlation_id, endereco, registro)
+    except Exception as erro:  # noqa: BLE001 — a inscrição já está gravada; a falha não chega à pessoa
+        envios.nao_se_compos(registro, erro)
         logger.exception("A confirmação da inscrição %s não foi tentada até o fim.", inscricao.pk)
         return None
 
 
-def _tentar(inscricao, ator, montar_dados, correlation_id):
+def _cabe_tentar(anteriores):
+    """Nenhuma aceita, e a última com mais de um minuto (FR-8351, FR-8363)."""
+    if any(tentativa.enviada for tentativa in anteriores):
+        return False
+    return not (anteriores and espera_para_tentar_de_novo(anteriores[-1]))
+
+
+def _tentar(inscricao, ator, montar_dados, correlation_id, endereco, registro):
     with transaction.atomic():
         if not travar_consultivamente(f"inscricao:confirmar:{inscricao.pk}", esperar=False):
+            envios.desistir(registro)
             return None
+        # Relidas sob a trava: é esta leitura que decide.
         anteriores = tentativas(inscricao)
-        if any(tentativa.enviada for tentativa in anteriores):
-            return None
-        if anteriores and espera_para_tentar_de_novo(anteriores[-1]):
+        if not _cabe_tentar(anteriores):
+            envios.desistir(registro)
             return None
         aceita = mensagem.enviar_comprovante(
-            para=endereco_da_inscricao(inscricao),
+            para=endereco,
             dados=montar_dados(),
             inscricao_id=inscricao.pk,
             pessoa=inscricao.identity_subject,
+            registro=registro,
         )
         tentativa = Tentativa(
             numero=len(anteriores) + 1,
