@@ -4705,7 +4705,8 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
           <span class="rotulo-ui">Descrição</span>, <span class="rotulo-ui">Onde acontece</span>,
           <span class="rotulo-ui">Início</span>, <span class="rotulo-ui">Término</span> e, em cada Evento, o olho <span class="rotulo-ui">Ocultar do PDF</span>;
           no alto, a prévia e <span class="rotulo-ui">Ordenar por data de início</span>
-          (<a href="#cronograma-pdf-ordem-previa">144</a>).
+          (<a href="#cronograma-pdf-ordem-previa">144</a>); abaixo da contagem, <span class="rotulo-ui">Reprogramar o Cronograma</span>
+          (<a href="#reprogramar-cronograma">244</a>).
           Passo <span class="rotulo-ui">Inscrição</span>: <span class="rotulo-ui">Evento do Cronograma</span>,
           com a opção <span class="rotulo-ui">Este Edital não recebe inscrições pelo sistema</span>.
         </dd>
@@ -4762,16 +4763,50 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
 
     <h3>Cronograma herdado de outro Edital, com datas vencidas</h3>
     <p>
-      Quem parte de um Edital anterior herda as datas dele. O sistema <strong>não move data
-      nenhuma, nem sugere</strong>: diz. O passo Cronograma fica <em>pendente</em> enquanto houver
+      Quem parte de um Edital anterior, de um modelo da instituição ou de um arquivo importado herda as datas da
+      origem. O sistema <strong>não move data sozinho, nem sugere</strong>: diz. O passo Cronograma fica <em>pendente</em> enquanto houver
       Evento cuja data já passou (“Corrigir as datas abaixo é o que a conclui; o sistema não as
       altera nem as sugere.”), a Revisão avisa Evento a Evento, e o período de inscrições encerrado
-      impede a publicação.
+      impede a publicação. O mesmo aviso leva a <a href="#reprogramar-cronograma">reprogramar todas de uma vez</a>.
     </p>
     <p>
       Nada disso vale na Retificação, onde Evento vencido é a condição normal de todo Edital
       publicado.
     </p>
+
+    <h3 id="reprogramar-cronograma">Reprogramar o Cronograma: todas as datas de uma vez (244) <span class="selo selo-impl">Implementado</span></h3>
+    <p>
+      Para repetir um Edital ou adiar a publicação, quem elabora informa quando abrem as inscrições, e as outras datas
+      andam o mesmo número de dias. É <strong>opcional e tem tela própria</strong>: chega-se a ela por
+      <span class="rotulo-ui">Reprogramar o Cronograma</span>, no passo Cronograma, pelo aviso de datas vencidas ou pela
+      <a href="#importar-datas">importação de um arquivo</a>. Serve a rascunho de qualquer origem, e só a ele: fora da elaboração a tela não existe.
+    </p>
+    <ol>
+      <li><strong>Informar a nova data.</strong> A tela mostra a atual e o dia da semana dela: escolher outra data no mesmo dia mantém os dias da semana dos demais Eventos. Sem período de inscrições, a partida é o Evento que começa primeiro.</li>
+      <li><strong>Conferir a tabela.</strong> Cada Evento traz a data atual e a nova, que se pode mudar ali. A tela marca o que cai em sábado ou domingo, antes de hoje, fora do ano do Edital ou longe dos Eventos vizinhos. Nenhuma marca impede de gravar; o término antes do início impede.</li>
+      <li><strong>Gravar.</strong> Até <span class="rotulo-ui">Gravar estas datas no rascunho</span>, nada muda; <span class="rotulo-ui">Cancelar</span> deixa tudo como estava.</li>
+    </ol>
+    <ul>
+      <li><strong>O que não muda.</strong> As horas, a duração dos períodos, a ordem e a ligação com as Etapas. Também não mudam, e a tela o diz: as datas escritas no texto do Edital, as de leis e resoluções e a extração do sorteio. Feriados e recessos o GPS não conhece.</li>
+      <li><strong>Data atual com cara de erro.</strong> Se a partida está a mais de 180 dias dos dois Eventos vizinhos, a tela pede para confirmá-la ou informar a correta antes de calcular. É o caso do 28/2026, que publicou a abertura das inscrições com o ano de 2025.</li>
+      <li><strong>Calcular de novo guarda o que foi mudado à mão</strong>, com a marca <em>“mudada por você”</em>. <span class="rotulo-ui">Recalcular também as que mudei</span> desfaz isso.</li>
+      <li><strong>Se outra pessoa gravou no meio</strong>, nada se grava: a tabela é refeita sobre o rascunho de agora, com as datas mudadas à mão.</li>
+      <li><strong>Vai à trilha</strong>, como <em>“Reprogramação do Cronograma”</em>, com a data de antes e a de depois de cada Evento. Não há “desfazer”: volta-se reprogramando para a data antiga.</li>
+      <li><strong>Se a sessão cair antes de gravar</strong>, a prévia se perde; o rascunho fica como estava.</li>
+    </ul>
+    <p>
+      A conta é a dos <a href="#modelos-do-gps">modelos do GPS</a>, e a gravação é a do passo Cronograma: para o rascunho, é como se alguém tivesse digitado as datas nos cartões.
+      Ficaram para depois, por decisão de 29/12, a lista do que o texto ainda diz da edição passada e a retomada da prévia; levar junto só os Eventos seguintes foi estudado e suspenso.
+    </p>
+    <div class="aviso aviso-lacuna"><span class="titulo">O que falta é com pessoas</span>
+      <p>Ninguém da equipe reprogramou ainda um Edital real por esta tela (SC-7956).</p>
+    </div>
+    <details class="evidencia"><summary>Onde isso mora no código</summary><div class="evidencia-corpo"><dl>
+      <dt>A regra</dt><dd><code>editais/domain/reprogramacao.py</code>, sobre <code>deslocar</code>, de <code>editais/domain/referencia.py</code></dd>
+      <dt>A tela e a gravação</dt><dd><code>interface/reprogramacao.py</code> · <code>interface/templates/interface/reprogramar.html</code></dd>
+      <dt>A prova</dt><dd><code>tests/interface/test_reprogramar_cronograma.py</code> compara todas as linhas de todas as tabelas antes e depois</dd>
+      <dt>Especificação</dt><dd><code>specs/244-reprogramacao-do-cronograma/</code></dd>
+    </dl></div></details>
   </section>
 
   <!-- ============================================================ DOCUMENTOS EXIGIDOS -->
@@ -5150,6 +5185,14 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       cada etapa; o que ficou para você está no painel Da importação.”</em>
     </p>
 
+    <h3 id="importar-datas">Manter as datas do arquivo, ou reprogramar (244)</h3>
+    <p>
+      Com o arquivo pronto para importar, a conferência diz a primeira e a última data que ele traz, e se o período de
+      inscrições já terminou. <span class="rotulo-ui">Manter as datas do arquivo</span> vem marcado.
+      <span class="rotulo-ui">É uma nova edição: importar e reprogramar o Cronograma na tela seguinte</span> grava o mesmo rascunho e
+      abre a <a href="#reprogramar-cronograma">reprogramação</a>, em vez de voltar à Identificação. Quem mantém pode reprogramar depois, no passo Cronograma.
+    </p>
+
     <h3 id="painel-da-importacao">O painel “Da importação”, em toda etapa</h3>
     <p>
       Enquanto o Edital não é publicado — em elaboração, em revisão ou homologado —, toda etapa da
@@ -5355,7 +5398,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
 
     <h3 id="modelos-fora">O que fica de fora, e o que não foi validado</h3>
     <ul>
-      <li><strong>Fora do escopo:</strong> um papel institucional próprio de curador; conteúdo próprio do modelo e editor de modelo; exportação e portabilidade entre instituições; o deslocamento do cronograma por data de referência, que a 201 fez só para o <a href="#modelos-do-gps">modelo do GPS</a> e que continua fora do modelo da instituição e do reaproveitamento; marca de conferência dos itens a revisar; aprovação, avaliação ou recomendação oficial de modelo; herança, sincronização ou aviso aos derivados; e aplicar modelo a Edital publicado ou por Retificação.</li>
+      <li><strong>Fora do escopo:</strong> um papel institucional próprio de curador; conteúdo próprio do modelo e editor de modelo; exportação e portabilidade entre instituições; o deslocamento do cronograma por data de referência, que a 201 fez para o <a href="#modelos-do-gps">modelo do GPS</a> ao aplicar, e que o modelo da instituição e o reaproveitamento têm desde a 244, já no rascunho, por <a href="#reprogramar-cronograma">Reprogramar o Cronograma</a>; marca de conferência dos itens a revisar; aprovação, avaliação ou recomendação oficial de modelo; herança, sincronização ou aviso aos derivados; e aplicar modelo a Edital publicado ou por Retificação.</li>
       <li><strong>SC-3130, a validação com a equipe, não aconteceu.</strong> Que um elaborador que não conhece o modelo escolha e aplique o adequado a um problema descrito em até cinco minutos é critério de validação humana, ainda pendente.</li>
       <li><strong>Usar só a partir da composição.</strong> A biblioteca é de descoberta: o detalhe aberto dela diz como usar, e o botão de aplicar só aparece com um Edital vazio de destino.</li>
     </ul>
@@ -17240,6 +17283,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
 <tr data-marca="parc"><td><a href="#reaproveitar">Criar a partir de Edital anterior</a></td><td><span class="selo selo-parc">Parcial</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Não copia teto nem Requerimento, e não avisa.</td></tr>
 <tr data-marca="impl"><td><a href="#modelos-de-edital">Biblioteca de Modelos de Edital: curar e partir de um modelo</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Referência curada a uma versão publicada, de qualquer unidade; a versão fixada, com a lista do que revisar (188). Sem validação com a equipe (SC-3130).</td></tr>
 <tr data-marca="impl"><td><a href="#modelos-do-gps">Modelos do GPS: partir de um modelo que vem com o sistema</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Seis modelos em toda instalação, sem Edital publicado nenhum, com as datas calculadas a partir da abertura das inscrições (201). Sem validação com a equipe (SC-4209).</td></tr>
+<tr data-marca="impl"><td><a href="#reprogramar-cronograma">Reprogramar todas as datas do Cronograma de uma vez</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Só no rascunho, com prévia editável e trilha (244). Não muda o texto do Edital nem conhece feriados. Sem teste com a equipe (SC-7956).</td></tr>
 <tr data-marca="impl"><td><a href="#importar-configuracao">Partir de um arquivo de configuração</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Conferência sem gravar, decisões humanas e painel “Da importação” (183). Sem validação com a equipe (SC-2967, SC-2968).</td></tr>
 <tr data-marca="impl"><td><a href="#composicao">Seções de texto de catálogo fixo</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>22 seções desde a spec 054, sem redação padrão; a vazia não sai. Quem elabora não acrescenta seção.</td></tr>
 <tr data-marca="impl"><td><a href="#contato-do-edital">Contato do Edital, no documento e nas respostas aos e-mails</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>E-mail obrigatório no Edital novo, telefone e horário opcionais; muda por Retificação (238). Falta conferir a resposta numa caixa de e-mail real.</td></tr>
@@ -18816,6 +18860,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
         <tr><td>Assistente de composição (9 passos: Identificação, Perfis de Vaga, Cronograma, Etapas de Avaliação, Classificação, Inscrição, Anexos, Conteúdo, Revisão)</td><td><code>/gestao/editais/&lt;id&gt;/compor/&lt;passo&gt;</code></td><td>Elaborador; em leitura, quem lê o Edital antes da publicação (<a href="#leitura-do-nao-publicado">112</a>)</td></tr>
         <tr><td>Partir de um Edital anterior</td><td><code>/gestao/editais/&lt;id&gt;/reaproveitar</code></td><td>Elaborador, com o rascunho vazio</td></tr>
         <tr><td>Partir de um arquivo de configuração · Conferir a importação · Marcar como conferido</td><td><code>/gestao/editais/&lt;id&gt;/importar</code> · <code>…/importar/confirmar</code> · <code>…/importacao/conferir-item</code></td><td>Elaborador (<code>edital:elaborar</code>); importar só com o rascunho vazio</td></tr>
+        <tr><td>Reprogramar o Cronograma (244)</td><td><code>/gestao/editais/&lt;id&gt;/reprogramar-cronograma</code></td><td>Elaborador (<code>edital:elaborar</code>), com o Edital em elaboração e Eventos no Cronograma</td></tr>
         <tr><td>Biblioteca de Modelos de Edital · detalhe · disponibilizar · editar · atualizar a versão-base · descontinuar · reativar (188)</td><td><code>/gestao/modelos-de-edital</code> · <code>…/&lt;id&gt;</code> · <code>…/disponibilizar</code> · <code>…/&lt;id&gt;/editar</code> · <code>…/atualizar-versao</code> · <code>…/descontinuar</code> · <code>…/reativar</code></td><td>quem elabora ou cura; a curadoria só com <code>modelo:curar</code></td></tr>
         <tr><td>Usar o modelo no Edital</td><td><code>/gestao/modelos-de-edital/&lt;id&gt;/aplicar</code></td><td>Elaborador, com o rascunho vazio (ou a confirmação da substituição)</td></tr>
         <tr><td>Modelo do GPS · calcular as datas · usar (201)</td><td><code>/gestao/modelos-de-edital/gps/&lt;chave&gt;</code> · <code>…/gps/&lt;chave&gt;/aplicar</code></td><td>Elaborador, com o rascunho vazio (ou a confirmação da substituição)</td></tr>
@@ -19374,6 +19419,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
       <table>
         <thead><tr><th>Data</th><th>Base</th><th>O que mudou</th></tr></thead>
         <tbody>
+          <tr><td>29/12/2026</td><td>A reprogramação do Cronograma (244, #785)</td><td><a href="#reprogramar-cronograma">Reprogramar o Cronograma</a> e <a href="#importar-datas">manter as datas do arquivo, ou reprogramar</a>, seções novas. Também o Cronograma herdado com datas vencidas, o fora de escopo da biblioteca de modelos, o catálogo de capacidades e as rotas. Registro em <code>docs/visao-sistema/CHANGELOG-2026-12-29-reprogramacao-do-cronograma.md</code>.</td></tr>
           <tr><td>29/12/2026</td><td>A vaga confirmada (241, #781 e #782)</td><td><a href="#vaga-confirmada">Quem tem a vaga confirmada lê os próximos passos</a> e <a href="#texto-depois-da-vaga">a comissão diz o que acontece depois</a>, seções novas. Também a página da convocação, o painel verde, o rótulo do aceite e o catálogo de capacidades. Registro em <code>CHANGELOG-2026-12-29-vaga-confirmada.md</code>.</td></tr>
           <tr><td>29/12/2026</td><td>O contato do Edital (238, #770)</td><td><a href="#contato-do-edital">O contato do Edital, e quem recebe as respostas aos e-mails</a>, seção nova. Também a etapa Identificação, a Retificação, a página pública, os e-mails, os modelos do GPS, o cadastro de unidades (canal obrigatório, sem o <code>PORTAL_ATENDIMENTO</code>), o diagnóstico e o glossário. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
           <tr><td>29/12/2026</td><td>O requerimento assinado (240, #776) e o prazo do e-mail sem conta (235, #774)</td><td><a href="#recuperacao-de-acesso">Recuperar o acesso</a>: o requerimento se anexa ao pedido, e quem aprova o abre. O registro de um e-mail que nunca entrou passou de 30 para 60 dias. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
