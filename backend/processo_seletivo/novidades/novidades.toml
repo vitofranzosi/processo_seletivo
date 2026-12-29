@@ -34,6 +34,21 @@ prs = [770]
 specs = ["238"]
 
 [[nota]]
+id = "requerimento-assinado"
+data = 2026-12-29
+categoria = "melhoria"
+relevancia = "incremental"
+titulo = "Aprove com o requerimento assinado na sua frente"
+resumo = """
+Quem registra a recuperação de acesso agora anexa o requerimento assinado, e quem aprova o abre na mesma página, antes
+de decidir. Ele fica guardado no pedido: se alguém contestar depois, a comprovação está ali.
+"""
+documentacao = "recuperacao-de-acesso"
+para_capacidade = ["recuperacao:pedir", "recuperacao:aprovar"]
+prs = [776]
+specs = ["240"]
+
+[[nota]]
 id = "ler-o-aviso-enviado"
 data = 2026-12-29
 categoria = "melhoria"

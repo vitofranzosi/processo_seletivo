@@ -3395,22 +3395,23 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
     </p>
     <ol class="linha-tempo">
       <li><span class="passo">1</span><span class="titulo">A equipe confere quem é e registra o pedido</span>
-        <p>O Apoio ou um Gestor, na página da pessoa, em <span class="rotulo-ui">Perdeu todos os e-mails? Recuperar o acesso</span>. Valem duas provas: documento oficial original com foto, mostrado pessoalmente, ou requerimento com assinatura eletrônica verificada. Nenhum
-        dos dois entra no GPS. Todos os e-mails da conta são avisados.</p></li>
+        <p>O Apoio ou um Gestor, na página da pessoa, em <span class="rotulo-ui">Perdeu todos os e-mails? Recuperar o acesso</span>. Valem duas provas: documento oficial original com foto, mostrado pessoalmente, ou requerimento com assinatura eletrônica verificada. O
+        requerimento se anexa ao pedido, no PDF original (240); a cópia de documento, nunca. Todos os e-mails da conta são avisados.</p></li>
       <li><span class="passo">2</span><span class="titulo">Outra pessoa aprova</span>
-        <p>Só um Gestor, e nunca quem registrou. A página mostra a prova, o motivo, os prazos correndo e a última notícia de cada e-mail.</p></li>
+        <p>Só um Gestor, e nunca quem registrou. A página mostra a prova, o motivo, os prazos correndo e a última notícia de cada e-mail. O requerimento está ali para abrir, antes do botão, e para baixar e levar ao validador do ITI: o GPS não confere a assinatura.</p></li>
       <li><span class="passo">3</span><span class="titulo">A própria pessoa conclui</span>
         <p>Em até cinco dias, ela entra no portal com o e-mail novo, informa o código e confirma o CPF. Só então a conta muda: os e-mails antigos saem, e quem estava com ela aberta precisa entrar de novo.</p></li>
     </ol>
     <ul>
       <li><strong>Nenhuma inscrição, vaga ou prazo muda.</strong> A página não calcula nem sugere devolução de prazo: essa decisão é de outra autoridade.</li>
       <li><strong>Até a conclusão, dá para encerrar</strong> o pedido, com motivo. Depois, não há como reverter: a titular que prove quem é passa por outra recuperação.</li>
+      <li><strong>O requerimento fica no pedido</strong>, mesmo concluído ou encerrado, e não se troca: se foi o arquivo errado, encerra-se e registra-se outro. Só quem pede ou aprova na unidade o abre, e cada abertura vai à trilha.</li>
       <li><strong>Só para quem tem inscrição enviada</strong>, e com todas as inscrições na mesma unidade. Quem nada enviou pode entrar com outro e-mail e começar de novo.</li>
       <li><strong>O portal previne.</strong> Quem entra por um e-mail só é convidado a cadastrar um segundo, e a tela do código diz o que fazer a quem não abre mais a caixa.</li>
       <li><strong>O e-mail que saiu da conta não a abre mais</strong>, por caminho nenhum, nem recebe avisos dela. Vale também quando a própria pessoa o remove, em <span class="rotulo-ui">Acesso à conta</span>.</li>
     </ul>
     <div class="aviso aviso-lacuna"><span class="titulo">O que a instituição precisa validar antes da produção</span>
-      <p>Que provas e assinaturas valem, quem pode pedir por outra pessoa, onde e por quanto tempo se guarda o requerimento, e a regra do prazo de quem ficou sem acesso. Nenhuma chave impede o uso antes disso: o item está na lista do manual de implantação.</p>
+      <p>Que provas e assinaturas valem, quem pode pedir por outra pessoa, por quanto tempo se guarda o requerimento, e a regra do prazo de quem ficou sem acesso. Nenhuma chave impede o uso antes disso: o item está na lista do manual de implantação.</p>
     </div>
 
     <details class="evidencia"><summary>Onde isso mora no código</summary><div class="evidencia-corpo"><dl>
@@ -3418,7 +3419,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       <dt>A consulta</dt><dd><code>apoio/views.py</code> · <code>apoio/application/procura.py</code> · <code>apoio/application/pessoa.py</code> · <code>apoio/application/possibilidades.py</code></dd>
       <dt>A recuperação</dt><dd><code>identidade/application/recuperacao.py</code> · <code>apoio/recuperacao.py</code></dd>
       <dt>Isolamento</dt><dd>Nada do certame lê o registro: <code>backend/tests/test_apoio_nao_decide.py</code></dd>
-      <dt>Especificação</dt><dd><code>specs/235-registro-do-que-se-perde/</code> · <code>236-apoio-ao-atendimento/</code> · <code>237-recuperacao-de-acesso/</code> · <code>239-rastro-de-todo-email/</code></dd>
+      <dt>Especificação</dt><dd><code>specs/235-registro-do-que-se-perde/</code> · <code>236-apoio-ao-atendimento/</code> · <code>237-recuperacao-de-acesso/</code> · <code>239-rastro-de-todo-email/</code> · <code>240-requerimento-assinado/</code></dd>
     </dl></div></details>
   </section>
 
@@ -16851,7 +16852,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
       o quê, sobre o quê, por quem — pelo nome, ou <em>“Implantação”</em> —, a transição, os dados
       antes→depois e o motivo. Só lê: nada se grava, e nenhuma migration entrou. Desde 28/12, criar, trocar e retirar o
       <a href="#link-da-tv">link de uma TV</a> aparece em <em>Acessos</em>, com o nome do aparelho e sem a chave; o convite para acompanhar um Edital fica na trilha do Edital, sem o nome nem o e-mail.
-      Desde 29/12, há também o assunto <em>Apoio ao atendimento</em>: quem consultou a página de que pessoa, e cada passo de uma <a href="#recuperacao-de-acesso">recuperação de acesso</a>.
+      Desde 29/12, há também o assunto <em>Apoio ao atendimento</em>: quem consultou a página de que pessoa, cada passo de uma <a href="#recuperacao-de-acesso">recuperação de acesso</a> e quem abriu o requerimento dela.
     </p>
     <p>
       Abre para quem tem <code>auditoria:consultar</code> na unidade ativa — o Auditor —; os demais recebem
@@ -16923,7 +16924,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
           <tr><td>Exportação em massa</td><td>Papel próprio, população escolhida explicitamente, arquivo não retido, registro append-only sem dado de candidato</td></tr>
           <tr><td>Relatórios do Edital e da unidade</td><td>Nenhum nome de candidato; os fatos não públicos — eliminação, recurso, convocação, ocupação — só por Perfil, e omitidos abaixo de 5 inscrições enviadas, com a supressão complementar que impede recuperá-los por diferença (099, 100). Cada emissão fica na trilha com o resumo do arquivo, e o arquivo não é guardado. O limiar espera o encarregado de dados</td></tr>
           <tr><td>Central de captação</td><td>Só totais: nenhum nome, CPF, e-mail, protocolo, modalidade ou instante de envio, e o município com menos de 5 inscrições somado sem nome, já no servidor (232). De quem foi convidado ficam guardados o nome e o e-mail, mesmo depois de retirado o acesso, fora da trilha e do log (233). Da TV, o GPS guarda só o resumo da chave (234). Os municípios na televisão esperam o encarregado de dados. Ver <a href="#central-nao-mostra">o que ela não mostra</a></td></tr>
-          <tr><td>Apoio ao atendimento</td><td>CPF mascarado, sem abrir a ficha nem os documentos, só de quem tem inscrição na unidade, e cada consulta na trilha (236). O registro das tentativas e das mensagens não leva o que a pessoa digitou nem nome de arquivo, e dura um ano, ou 30 dias sem conta (235). A prova da recuperação de acesso não entra no GPS (237). Os prazos esperam a validação institucional. Ver <a href="#apoio-ao-atendimento">o Apoio</a></td></tr>
+          <tr><td>Apoio ao atendimento</td><td>CPF mascarado, sem abrir a ficha nem os documentos, só de quem tem inscrição na unidade, e cada consulta na trilha (236). O registro das tentativas e das mensagens não leva o que a pessoa digitou nem nome de arquivo, e dura um ano, ou 60 dias sem conta (235). Da prova da recuperação de acesso, só o requerimento assinado entra no GPS: traz nome, CPF, e-mail e assinatura, e só quem pede ou aprova na unidade o abre (237, 240). A cópia de documento não entra. Os prazos esperam a validação institucional. Ver <a href="#apoio-ao-atendimento">o Apoio</a></td></tr>
           <tr><td>Respostas de erro</td><td><code>application/problem+json</code>, sem <em>stack trace</em>, credencial ou detalhe interno. O erro interno tem página própria, que não depende do banco nem da sessão e pede para conferir se o envio foi registrado antes de repetir</td></tr>
           <tr><td>Perguntas do piloto do assistente</td><td>CPF, e-mail e telefone mascarados na pergunta gravada, e o CPF também na resposta — o que o próprio código diz não ser anonimização; nenhuma coluna diz quem perguntou. Com serviço de inferência externo, a pergunta que traz um desses dados é recusada, e não mascarada. As trocas se excluem 90 dias depois do relatório final do piloto. Ver <a href="#assistente-do-edital">o assistente</a></td></tr>
           <tr><td>Tamanho do envio</td><td>Um formulário aceita até 13.000 campos, limite medido para o maior Edital previsto (66 Perfis). O limite é global — vale também no portal —, e o corpo continua preso a 2,5 MB. Acima dele, a composição volta à etapa com recusa legível, em vez de uma página de erro</td></tr>
@@ -18793,7 +18794,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
         <tr><td>Assistente do Edital · habilitar e desabilitar o piloto · habilitar e desabilitar a página pública de um Edital <span class="selo selo-impl">nova</span></td><td><code>/gestao/administracao-do-assistente</code> · <code>…/piloto/&lt;habilitar|desabilitar&gt;</code> · <code>…/editais/&lt;id&gt;/&lt;habilitar|desabilitar&gt;</code></td><td>Administrador institucional (<code>assistente:habilitar</code>), só pela entrada institucional</td></tr>
         <tr><td>Diagnóstico do ambiente · verificar · mensagem de teste · recebimento <span class="selo selo-impl">nova</span></td><td><code>/gestao/administracao-do-ambiente</code> e sub-rotas</td><td>Administrador institucional (<code>ambiente:diagnosticar</code>), só pela entrada institucional</td></tr>
         <tr><td>Apoio ao atendimento · pessoa · e-mail sem conta · equipe · código de referência · reenviar a confirmação <span class="selo selo-impl">nova</span></td><td><code>/gestao/apoio-ao-atendimento/</code> e sub-rotas</td><td>Gestor e Apoio ao atendimento (<code>apoio:consultar</code>); o reenvio, só o Gestor</td></tr>
-        <tr><td>Recuperar o acesso de uma pessoa <span class="selo selo-impl">nova</span></td><td><code>/gestao/apoio-ao-atendimento/pessoas/&lt;id&gt;/recuperar</code></td><td>Gestor e Apoio registram e encerram; só o Gestor aprova, e nunca o próprio pedido</td></tr>
+        <tr><td>Recuperar o acesso de uma pessoa <span class="selo selo-impl">nova</span></td><td><code>/gestao/apoio-ao-atendimento/pessoas/&lt;id&gt;/recuperar</code></td><td>Gestor e Apoio registram e encerram; só o Gestor aprova, e nunca o próprio pedido; os dois abrem o requerimento anexado, em <code>…/recuperar/&lt;pedido&gt;/requerimento</code></td></tr>
         <tr><td>Novidades do GPS <span class="selo selo-impl">nova</span></td><td><code>/gestao/novidades</code></td><td>toda identidade</td></tr>
         <tr><td>Trilha da unidade <span class="selo selo-impl">nova</span></td><td><code>/gestao/trilha-da-unidade</code></td><td>Auditor, fora do nível institucional; os demais, recusa explicada</td></tr>
         <tr><td>Documentação do Sistema (esta página) <span class="selo selo-impl">nova</span></td><td><code>/gestao/documentacao/</code> · <code>…/&lt;arquivo&gt;</code></td><td>toda identidade; arquivo fora da lista, 404</td></tr>
@@ -19317,6 +19318,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
         <thead><tr><th>Data</th><th>Base</th><th>O que mudou</th></tr></thead>
         <tbody>
           <tr><td>29/12/2026</td><td>O contato do Edital (238, #770)</td><td><a href="#contato-do-edital">O contato do Edital, e quem recebe as respostas aos e-mails</a>, seção nova. Também a etapa Identificação, a Retificação, a página pública, os e-mails, os modelos do GPS, o cadastro de unidades (canal obrigatório, sem o <code>PORTAL_ATENDIMENTO</code>), o diagnóstico e o glossário. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
+          <tr><td>29/12/2026</td><td>O requerimento assinado (240, #776) e o prazo do e-mail sem conta (235, #774)</td><td><a href="#recuperacao-de-acesso">Recuperar o acesso</a>: o requerimento se anexa ao pedido, e quem aprova o abre. O registro de um e-mail que nunca entrou passou de 30 para 60 dias. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
           <tr><td>29/12/2026</td><td>O rastro de todo e-mail (239, #772)</td><td><a href="#rastro-de-todo-email">Todo e-mail deixa registro</a>, no Apoio ao atendimento: o texto dos avisos, a falta de conexão e as mensagens da equipe. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
           <tr><td>29/12/2026</td><td>O Apoio ao atendimento e a recuperação de acesso (235 a 237, #768 e #769)</td><td><a href="#apoio-ao-atendimento">O que aconteceu com quem escreveu</a>, seção nova, com <a href="#recuperacao-de-acesso">a recuperação de acesso</a>. Também o papel novo, o menu, os e-mails, os dados pessoais e a trilha da unidade. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
           <tr><td>28/12/2026</td><td>A reavaliação que sai pior (018, #756)</td><td><a href="#reavaliacao-que-sai-pior">Ela termina, com o resultado mantido</a>; saiu da lista de lacunas. As Novidades ganharam as notas do #752 e do #756. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
