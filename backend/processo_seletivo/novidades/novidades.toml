@@ -15,6 +15,26 @@
 # ---- dezembro de 2026 ----------------------------------------------------------------------------
 
 [[nota]]
+id = "relatorio-sai-com-cpf-coincidente"
+data = 2026-12-29
+categoria = "correcao"
+relevancia = "relevante"
+titulo = "Resolvido: um CPF repetido não impede mais o relatório"
+resumo = """
+Bastava um Edital com o mesmo CPF em duas inscrições, ainda sem decisão da comissão, para o Relatório consolidado não
+sair. Agora ele sai com todos os Editais e mostra em qual deles falta decidir. O relatório de cada Edital também.
+"""
+exemplo = """
+Você reúne 40 Editais do ano. Em "Providências em curso", o Edital 12/2026 aparece aguardando decisão sobre CPF
+coincidente. Você emite o PDF assim mesmo e já sabe com qual comissão falar.
+"""
+onde = "Na Visão Geral, em Relatório consolidado."
+destino = "interface:visao-geral"
+documentacao = "relatorio-consolidado"
+prs = [775]
+specs = ["099", "100"]
+
+[[nota]]
 id = "contato-do-edital"
 data = 2026-12-29
 categoria = "novidade"
