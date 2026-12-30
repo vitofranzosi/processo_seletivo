@@ -166,7 +166,6 @@ INVENTARIO = {
     # Fora: não é ato sobre um Edital publicado, ou não grava ato.
     "processo-ato": (FORA, FORA_PROCESSO),
     "comissao": (FORA, FORA_PROCESSO),
-    "alocacoes": (FORA, FORA_PROCESSO),
     "processo-criar": (FORA, FORA_ELABORACAO),
     "edital-criar": (FORA, FORA_ELABORACAO),
     "compor-etapa": (FORA, FORA_ELABORACAO),

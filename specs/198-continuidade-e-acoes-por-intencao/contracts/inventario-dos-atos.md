@@ -56,7 +56,7 @@ e as duas listas mudam juntas. Os números de linha são da `main` daquele dia.*
 
 | Grupo | Rotas | Por que fora |
 |---|---|---|
-| Processo | `processo-ato`, `comissao`, `alocacoes` | ato sobre o Processo, e não sobre um Edital; a página do Processo é o retorno deles |
+| Processo | `processo-ato`, `comissao` (a Equipe, que desde a `250` traz também a alocação) | ato sobre o Processo, e não sobre um Edital; a página do Processo é o retorno deles |
 | Elaboração | `compor-etapa`, `anexos`, `reaproveitar`, `importar-confirmar`, `importacao-conferir-item`, `edital-criar`, `processo-criar`, `modelo-de-edital-aplicar`, `modelo-de-referencia-aplicar` | o Edital não está publicado: não há Centro nem andamento; o compositor é o retorno |
 | Rascunho de comunicado | `comunicado-novo`, `comunicado-descartar` | grava rascunho, e não ato publicado |
 | Downloads | `relatorio-do-edital-pdf`, `relatorio-consolidado-pdf`, `kit-de-divulgacao-exportar`, `exportar-matriculas`, `formalizacao-verificar`, `formalizacao-baixar`, `formalizacao-exportar-pessoa`, `mesa-video-abrir` | a resposta é um arquivo |

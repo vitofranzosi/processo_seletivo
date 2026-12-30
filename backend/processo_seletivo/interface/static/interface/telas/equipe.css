@@ -117,7 +117,7 @@
   .equipe-matriz .marca{flex:1 1 100%;order:3;text-align:left}
   .equipe-matriz .marca label{justify-content:flex-start;gap:.6rem}
   .equipe-matriz .marca label::before{content:attr(data-nome);order:2}
-  .equipe-situacao{order:2;flex:1 1 100%}
+  .equipe-situacao{order:2;flex-basis:100%;flex-grow:1}
   .equipe-linha-acao{order:1}
   .com-script .equipe-resumo{display:block;font-weight:400;font-size:.8125rem;color:var(--texto-fraco)}
   .com-script .equipe-abrir{display:inline-block}
@@ -131,5 +131,5 @@
   .com-script .equipe-matriz .aberta .equipe-resumo{display:none}
   .equipe-nivel dl>div{grid-template-columns:1fr}
   .equipe-nivel .equipe-linha-acao{text-align:left}
-  .equipe-busca{margin-left:0;flex:1 1 100%}
+  .equipe-busca{margin-left:0;flex-grow:1;flex-basis:100%;width:auto}
 }

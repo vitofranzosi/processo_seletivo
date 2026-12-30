@@ -450,15 +450,15 @@ QUEM_CARREGA = {
         f"interface/telas/{tela}.css": {f"{tela.replace('-', '_')}.html"}
         for tela in (
             "agenda",
-            "alocacoes",
             "assistente",
-            "comissao",
             "compor-anexos",
             "compor-conteudo",
             "compor-cronograma",
             # A seção Barema do cartão da Etapa (146).
             "compor-etapas",
             "compor-revisao",
+            # Comissão e Alocação por Etapa viraram uma página (250).
+            "equipe",
             # A conferência do não atendimento em lote (216).
             "nao-atendimento-conferir",
             "duvidas",
