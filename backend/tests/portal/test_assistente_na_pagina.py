@@ -183,7 +183,7 @@ def test_a_conversa_do_prototipo_nao_aparece_na_pagina(client, edital_91, ligada
 def test_a_pagina_grava_com_a_origem_dela_e_a_gestao_com_a_do_piloto(
     client, edital_91, ligada, seletor_ligado, porta_falsa, contador_falso
 ):
-    """256, FR-16100 e FR-16101: livre ou sugerida, conta-se à parte o que é da página pública."""
+    """257, FR-16100 e FR-16101: livre ou sugerida, conta-se à parte o que é da página pública."""
     contador_falso()
     porta_falsa(_todos, _todos)
     client.post(_envio(edital_91, "sugestao"), {"sugestao": "P-05", "perfil": "INF-BJN"})

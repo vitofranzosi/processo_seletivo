@@ -159,7 +159,7 @@ Distinguir a origem "página pública" exigiria migration num registro que se ex
 uma diferença que só existe no desenvolvimento local. Fica para a spec da Fase C pública, se a
 avaliação precisar separar.
 
-*Superada em 30/12/2026 pela `256`:* a página pública grava com origem própria, `PAGINA`.
+*Superada em 30/12/2026 pela `257`:* a página pública grava com origem própria, `PAGINA`.
 
 ### D-004 — Um teto de conversas por sessão, e não um limite por visitante
 
