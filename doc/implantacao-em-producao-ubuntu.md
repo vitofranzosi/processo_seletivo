@@ -2843,7 +2843,7 @@ sudo systemctl start ps-alerta@teste.service
 ligada, o GPS avisa a ele cada Edital publicado, inscrição enviada ou cancelada, convocação e
 desfecho, e a equipe de divulgação passa a ver quantas inscrições e vagas confirmadas cada campanha
 gerou. **Vaga confirmada não é matrícula feita**: o GPS envia o aceite que a comissão registra, e a
-matrícula é lançada no sistema acadêmico. O ifes-ads mostra esse número como "Matriculados".
+matrícula é lançada no sistema acadêmico.
 
 **É opcional, e não bloqueia o go-live.** Desligada, o GPS funciona inteiro, e o ifes-ads só fica sem
 as inscrições e as vagas confirmadas de cada campanha. **Nenhuma inscrição espera o ifes-ads**: com ele
