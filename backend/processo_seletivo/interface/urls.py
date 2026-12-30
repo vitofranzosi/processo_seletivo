@@ -23,6 +23,7 @@ from processo_seletivo.interface import (
     relatorio,
     reprogramacao,
     resultados_da_etapa,
+    servico_de_ia,
     suspensao,
     trilha_da_unidade,
     unidades,
@@ -199,6 +200,48 @@ urlpatterns = [
         "administracao-do-assistente/editais/<uuid:edital_id>/<str:ato>",
         habilitacao_do_assistente.pagina_publica,
         name="administracao-do-assistente-edital",
+    ),
+    # O serviço de IA (252): os três passos da configuração e os dois gestos sobre o que está em
+    # uso. Dentro da administração do assistente, sem item novo na barra.
+    path(
+        "administracao-do-assistente/servico/conexao",
+        servico_de_ia.conexao,
+        name="servico-de-ia-conexao",
+    ),
+    path(
+        "administracao-do-assistente/servico/conexao/<uuid:chave_id>/modelo",
+        servico_de_ia.modelo,
+        name="servico-de-ia-modelo",
+    ),
+    path(
+        "administracao-do-assistente/servico/conferencias/<uuid:conferencia_id>",
+        servico_de_ia.conferencia,
+        name="servico-de-ia-conferencia",
+    ),
+    path(
+        "administracao-do-assistente/servico/conferencias/<uuid:conferencia_id>/avancar",
+        servico_de_ia.avancar,
+        name="servico-de-ia-avancar",
+    ),
+    path(
+        "administracao-do-assistente/servico/conferir",
+        servico_de_ia.conferir_de_novo,
+        name="servico-de-ia-conferir",
+    ),
+    path(
+        "administracao-do-assistente/servico/abandonar",
+        servico_de_ia.abandonar,
+        name="servico-de-ia-abandonar",
+    ),
+    path(
+        "administracao-do-assistente/servico/chave",
+        servico_de_ia.chave,
+        name="servico-de-ia-chave",
+    ),
+    path(
+        "administracao-do-assistente/servico/limites",
+        servico_de_ia.limites,
+        name="servico-de-ia-limites",
     ),
     # O diagnóstico do ambiente (224), do Administrador institucional, ao lado de Unidades e do
     # Assistente do Edital. A página só lê; os três gestos são POST, e cada um grava na trilha.

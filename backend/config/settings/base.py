@@ -626,6 +626,13 @@ IA_DESTINOS_AUTORIZADOS = tuple(
     for item in os.getenv("IA_DESTINOS_AUTORIZADOS", "").split(",")
     if item.strip()
 )
+# O arquivo da chave que cifra a chave de API do serviço de IA no banco (252, FR-15611). Quem o cria
+# é a implantação, sozinha: a subida do contêiner, o `ps-ativar` na VM e o `make preparar` aqui.
+# Independente da `DJANGO_SECRET_KEY`: trocar uma não mexe na outra. Perdido, só se recadastra a
+# chave de API.
+IA_CHAVE_DE_CIFRA_ARQUIVO = os.getenv(
+    "IA_CHAVE_DE_CIFRA_ARQUIVO", str(BASE_DIR / ".secrets" / "ia.chave")
+)
 # A quantização que a avaliação mede, como o Ollama a escreve (`Q4_K_M`). Só a verificação de
 # conexão a lê, e vazia é divergência: sem ela, uma troca de quantização no servidor passaria por
 # outra configuração sem ninguém ver (US7, cenário 2; DP-7).

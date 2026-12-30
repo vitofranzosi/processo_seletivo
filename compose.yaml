@@ -59,6 +59,9 @@ services:
       DB_HOST: db
       DB_PORT: "5432"
       ARQUIVOS_CANDIDATOS_RAIZ: /var/lib/processo-seletivo/arquivos
+      # A chave que cifra, no banco, a chave de API do serviço de IA (252). O entrypoint a cria na
+      # primeira subida, num volume só dela: fora do banco, do código e do `.env`.
+      IA_CHAVE_DE_CIFRA_ARQUIVO: /var/lib/processo-seletivo/segredos/ia.chave
       # Diz ao `backend/Makefile` para não carregar o `.env` — ele chega aqui pela montagem de
       # `./backend`, e as três variáveis acima seriam desfeitas por ele.
       EM_CONTAINER: "true"
@@ -91,6 +94,7 @@ services:
       # esta montagem a suíte roda incompleta dentro do container, e falha por motivo errado.
       - ./specs:/app/specs:ro
       - arquivos-candidatos:/var/lib/processo-seletivo/arquivos
+      - segredos-da-instalacao:/var/lib/processo-seletivo/segredos
     # `/readiness` é a verificação certa e não uma aproximação: ele responde 503 se o banco não
     # responder, se houver migration pendente ou se a raiz dos arquivos não aceitar escrita. Com
     # isto, `docker compose up --wait` só devolve o terminal quando o sistema está de fato
@@ -109,3 +113,4 @@ services:
 volumes:
   postgres-data:
   arquivos-candidatos:
+  segredos-da-instalacao:

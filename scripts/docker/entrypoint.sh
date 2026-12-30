@@ -54,5 +54,10 @@ provisionar
 echo "[entrypoint] semeando unidades"
 python manage.py semear_unidades
 
+# A chave de cifra do serviço de IA (252): criada uma vez, no volume dela, e nunca sobrescrita. Sem
+# ela o GPS sobe igual; só não guarda a chave de API.
+echo "[entrypoint] conferindo a chave de cifra do serviço de IA"
+python manage.py criar_chave_de_cifra || echo "[entrypoint] AVISO: sem a chave de cifra, o serviço de IA não se configura"
+
 echo "[entrypoint] pronto — executando: $*"
 exec "$@"

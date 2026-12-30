@@ -1,0 +1,35 @@
+{% extends "interface/base.html" %}{% load interface_extras %}
+{% block titulo %}Modelo — Serviço de IA{% endblock %}
+{% block estilo_da_pagina %}{% include "interface/_folhas_do_servico_de_ia.html" %}{% endblock %}
+{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} <a href="{% url 'interface:administracao-do-assistente' %}">{{ navegacao.secao_atual }}</a> › <span aria-current="page">Escolher o modelo</span></nav>{% endblock %}
+{% block conteudo %}
+{% comment %} O segundo passo (252, US1): os modelos de conversa que a chave alcança agora. {% endcomment %}
+<h1>{% if troca %}Trocar o modelo{% else %}Configurar o serviço de IA{% endif %}</h1>
+{% include "interface/_passos_do_servico_de_ia.html" %}
+{% if recusa %}<p class="erro" role="alert" tabindex="-1" autofocus>{{ recusa.detail }}</p>
+{% elif not troca %}<p class="sucesso" role="status"><strong>Conectado.</strong> O serviço respondeu e aceitou a chave.</p>{% endif %}
+{% if modelos %}
+<form method="post" class="passo" id="escolher-o-modelo">
+  {% csrf_token %}
+  <h2>Modelo</h2>
+  <p>{% if modelos|length == 1 %}Esta chave dá acesso a um modelo de conversa.{% else %}Esta chave dá acesso a {{ modelos|length }} modelos de conversa.{% endif %}</p>
+  <ul class="modelos">
+    {% for item in modelos %}
+    <li><label>
+      <input type="radio" name="modelo" value="{{ item.nome }}" required{% if item.marcado %} checked{% endif %}>
+      <span><strong>{{ item.nome }}</strong>
+        <span class="porque">{% if item.le %}Lê até {{ item.le }} tokens de uma vez, segundo o serviço. {% if item.cabe %}Um Edital comum ocupa cerca de 20 mil, e um grande, 80 mil.{% else %}Não cabe um Edital inteiro.{% endif %}{% else %}O serviço não diz quanto ele lê de uma vez. A conferência mede.{% endif %}</span></span>
+      {% if item.em_uso %}<span class="situacao d-operacional">Em uso</span>{% elif not item.cabe %}<span class="situacao d-atencao">Pequeno demais</span>{% endif %}
+    </label></li>
+    {% endfor %}
+  </ul>
+  {% if outros %}<p class="nota">{% if outros == 1 %}Outro modelo da chave não conversa e não aparece aqui.{% else %}Outros {{ outros }} modelos da chave não conversam e não aparecem aqui.{% endif %}</p>{% endif %}
+</form>
+{% elif not recusa %}
+<div class="vazio"><p>A chave foi aceita, mas não dá acesso a nenhum modelo de conversa. Peça à equipe do serviço de IA que libere um.</p></div>
+{% endif %}
+<div class="gestos">
+  {% if modelos %}<button type="submit" form="escolher-o-modelo" class="botao">Conferir este modelo</button>{% endif %}
+  <form method="post" action="{% url 'interface:servico-de-ia-abandonar' %}">{% csrf_token %}<button type="submit" class="botao secundario">Cancelar</button></form>
+</div>
+{% endblock %}

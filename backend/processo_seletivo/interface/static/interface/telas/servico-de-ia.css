@@ -1,0 +1,63 @@
+/* O serviço de IA e a página do assistente (252). O que a tela pede além da folha comum e das
+   pílulas do diagnóstico: o cartão do serviço, a lista de modelos e a da conferência. */
+
+.cartao-do-servico{background:var(--branco);border:1px solid var(--linha);border-radius:var(--raio);
+  box-shadow:var(--sombra-1);padding:var(--e-4) var(--e-5);min-width:0}
+.cabeca-do-cartao{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;margin:0 0 .75rem}
+.cabeca-do-cartao h2,.cabeca-do-cartao h3{margin:0;flex:1 1 auto}
+.cartao-do-servico p{max-width:none}
+.cartao-do-servico .identificacao-do-ambiente{margin:0 0 1rem}
+.cartao-do-servico .identificacao-do-ambiente>div:last-child{border-bottom:0}
+.gestos{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:0 0 var(--e-6)}
+.cartao-do-servico .gestos{margin:0}
+.gestos form{margin:0}
+.publicos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--e-4)}
+.publicos .cartao-do-servico{display:flex;flex-direction:column}
+.publicos .gestos{margin-top:auto}
+.avancado{margin-top:1rem;border-top:1px solid var(--linha);padding-top:.75rem}
+.avancado summary{cursor:pointer;font-weight:600;color:var(--verde-texto)}
+.avancado[open] summary{margin-bottom:.75rem}
+
+.passo{background:var(--branco);border:1px solid var(--linha);border-radius:var(--raio);
+  box-shadow:var(--sombra-1);padding:var(--e-5) var(--e-6);margin:0 0 var(--e-6)}
+.passo h2{margin-top:0}
+.passo .salvar{padding-bottom:0}
+.duas-colunas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--e-5)}
+
+.modelos{list-style:none;margin:0 0 .5rem;padding:0;display:grid;gap:.6rem}
+.modelos label{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:.15rem .75rem;
+  align-items:start;border:1px solid var(--linha-forte);border-radius:var(--raio);padding:.8rem 1rem;
+  cursor:pointer;font-weight:400;margin:0;background:var(--branco)}
+.modelos label:has(input:checked){border-color:var(--verde);background:var(--verde-50)}
+.modelos input{width:auto;margin:.25rem 0 0}
+.modelos strong{display:block;overflow-wrap:anywhere}
+.porque{display:block;color:var(--texto-fraco);font-size:.875rem}
+
+.conferencias{list-style:none;margin:0 0 1rem;padding:0}
+.conferencias li{display:grid;grid-template-columns:minmax(12rem,30%) 9rem minmax(0,1fr);gap:.25rem 1rem;
+  align-items:start;padding:.7rem .75rem;border:1px solid var(--linha);border-radius:var(--raio);
+  margin:0 0 .5rem;background:var(--branco)}
+.conferencias li.pede-acao{background:var(--fundo-p);border-color:var(--vermelho)}
+.conferencias .situacao{justify-self:start}
+.nome-do-item{font-weight:600}
+.evidencia{overflow-wrap:anywhere}
+.evidencia .detalhe{display:block;margin-top:.3rem}
+.d-em-curso{background:var(--azul-fundo);color:var(--azul)}
+.recado{background:var(--fundo-p);border:1px solid var(--linha);border-radius:var(--raio);
+  padding:.8rem 1rem;margin:.75rem 0 0;font:inherit;font-size:.875rem;white-space:pre-wrap;
+  overflow-wrap:anywhere}
+
+.providencias{table-layout:fixed;min-width:46rem}
+.providencias th:nth-child(1){width:42%}
+.providencias th:nth-child(2){width:9.5rem}
+.providencias td{vertical-align:top}
+
+@media (max-width:52rem){
+  .publicos,.duas-colunas{grid-template-columns:minmax(0,1fr)}
+  .conferencias li{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:30rem){
+  .passo{padding:var(--e-4)}
+  .modelos label{grid-template-columns:auto minmax(0,1fr)}
+  .modelos .situacao{grid-column:2;justify-self:start}
+}

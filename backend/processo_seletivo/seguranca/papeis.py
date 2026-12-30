@@ -285,6 +285,9 @@ TABELAS_APPEND_ONLY = (
     # O nome social, e desde quando vale (243): é por ele que se sabe com que nome cada documento
     # saiu. Reescrevê-lo faria o comprovante que a pessoa guardou deixar de conferir.
     "identidade_nomesocialregistrado",
+    # A configuração do serviço de IA (252, FR-15617): quem escolheu o modelo que respondeu aos
+    # candidatos, quando e por quê. A chave de API não está nela.
+    "ia_configuracaodoservico",
 )
 
 # A reserva da 186 é efêmera e precisa de DELETE para a limpeza, mas nunca de UPDATE. Ela não entra

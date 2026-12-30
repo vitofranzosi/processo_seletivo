@@ -9,11 +9,11 @@ A consequência vem antes do motivo e do botão. O caso de uso confere tudo de n
 algo recusa — produção, configuração incompleta, estado já mudado —, a página diz por quê e não
 oferece o botão.
 {% endcomment %}
-<h1>{% if habilitar %}Habilitar{% else %}Desabilitar{% endif %} {% if edital %}a página pública do Edital {{ edital.number }}/{{ edital.year }}{% else %}o piloto da gestão{% endif %}</h1>
+<h1>{% if habilitar %}Habilitar{% else %}Desabilitar{% endif %} {% if edital %}a página pública do Edital {{ edital.number }}/{{ edital.year }}{% else %}o assistente para a equipe da gestão{% endif %}</h1>
 
 {% if requisitos %}
 <p class="erro" role="alert" tabindex="-1" autofocus><strong>Não foi possível concluir:</strong> em produção, a página pública não abre ao assistente enquanto os requisitos da abertura estiverem pendentes.</p>
-<ul>{% for codigo, rotulo, especie in requisitos %}<li><strong>{{ codigo }}</strong> — {{ rotulo }} ({{ especie }})</li>{% endfor %}</ul>
+<ul>{% for item in requisitos %}<li><strong>{{ item.codigo }}</strong> — {{ item.rotulo }} ({{ item.especie }})</li>{% endfor %}</ul>
 {% elif erro %}<p class="erro" role="alert" tabindex="-1" autofocus><strong>Não foi possível concluir:</strong> {{ erro.detail }}</p>{% endif %}
 
 <section aria-labelledby="consequencia-titulo" class="consequencias{% if not habilitar %} irreversivel{% endif %}">
@@ -22,7 +22,7 @@ oferece o botão.
     {% if habilitar and edital %}
     <li>Qualquer visitante da página pública deste Edital passa a conversar com o assistente, sem entrar no sistema.</li>
     <li>Os outros Editais continuam sem o assistente.</li>
-    <li>As perguntas livres vão ao serviço do modelo configurado no servidor.</li>
+    <li>As perguntas livres vão ao serviço de IA em uso.</li>
     {% elif habilitar %}
     <li>Quem tem o papel Participante do piloto passa a ver o assistente na página dos Editais que alcança.</li>
     <li>O piloto continua em sessões acompanhadas pela equipe.</li>

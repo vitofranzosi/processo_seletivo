@@ -56,7 +56,7 @@ class LiteLLMSimulado:
 
     def _conteudo(self, corpo, lidos):
         if self.texto is not None and "palavra" not in corpo["messages"][-1]["content"]:
-            return self.texto
+            return self.texto(corpo["messages"]) if callable(self.texto) else self.texto
         if not self.obedece_ao_esquema:
             return "As árvores do Espírito Santo são muitas."
         tudo = "\n".join(mensagem["content"] for mensagem in corpo["messages"])

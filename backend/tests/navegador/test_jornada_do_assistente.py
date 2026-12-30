@@ -73,7 +73,7 @@ def test_habilitar_conversar_e_desabilitar(jornada, api_client, settings, reques
     jornada.capturar(ines, "configuracao-completa")
 
     # Passo 2 — habilita o piloto e a página pública do 91, cada um com motivo.
-    ines.get_by_role("link", name="Habilitar o piloto").click()
+    ines.get_by_role("link", name="Habilitar para a equipe").click()
     ines.get_by_label("Motivo").fill("Sessão acompanhada de 14/11")
     ines.get_by_role("button", name="Confirmar a habilitação").click()
     expect(ines.get_by_text("Assistente habilitado.")).to_be_visible()
@@ -113,7 +113,7 @@ def test_habilitar_conversar_e_desabilitar(jornada, api_client, settings, reques
     ines.get_by_label("Motivo").fill("Fim do teste no 91")
     ines.get_by_role("button", name="Confirmar a desabilitação").click()
     expect(ines.get_by_text("Assistente desabilitado.")).to_be_visible()
-    ines.get_by_role("link", name="Desabilitar o piloto").click()
+    ines.get_by_role("link", name="Desabilitar para a equipe").click()
     ines.get_by_label("Motivo").fill("Fim da sessão")
     ines.get_by_role("button", name="Confirmar a desabilitação").click()
     expect(ines.get_by_text("Assistente desabilitado.")).to_be_visible()

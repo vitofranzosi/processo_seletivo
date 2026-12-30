@@ -6,6 +6,8 @@ from .base import liberacao_do_kit
 # A suíte nunca alcança o diretório configurado na máquina de quem a executa. Cada caso LDAP
 # liga explicitamente um provedor controlado ou o `slapd` descartável (186, FR-8822).
 GESTAO_PROVEDOR_INSTITUCIONAL = ""
+# Nem a chave de cifra da máquina (252): cada caso cria a sua.
+IA_CHAVE_DE_CIFRA_ARQUIVO = ""
 
 if os.getenv("TEST_DB_ENGINE") != "postgresql":
     DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": ":memory:"}}

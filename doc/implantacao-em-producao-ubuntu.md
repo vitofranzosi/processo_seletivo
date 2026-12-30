@@ -205,6 +205,7 @@ Recomendação. Nada disto está no repositório.
 | `/opt/processoseletivo/python/` | CPython 3.13 gerenciado pelo uv | root, 0755 | não |
 | `/etc/processoseletivo/app.env` | ambiente de runtime, **com segredos** | root:root, 0600 | **não**: fica no cofre (§10) |
 | `/etc/processoseletivo/migracao.env` | credencial do papel de migração | root:root, 0600 | **não**: fica no cofre |
+| `/etc/processoseletivo/ia.chave` | a chave que cifra, no banco, a chave de API do serviço de IA (252); o `ps-ativar` a cria | processoseletivo, 0400 | **não**: fica no cofre; perdida, recadastra-se a chave de API |
 | `/etc/processoseletivo/restic.env`, `restic.senha` | acesso ao repositório de backup | root:root, 0600 | **não**: fica no cofre |
 | `/etc/processoseletivo/alerta.env` | destinatário dos alertas | root:root, 0600 | sim |
 | `/etc/processoseletivo/gunicorn.conf.py` | configuração do gunicorn | root, 0644 | sim |
