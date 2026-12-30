@@ -1,0 +1,26 @@
+{% load interface_extras %}<section id="painel-da-equipe" class="equipe-painel" aria-labelledby="painel-titulo">
+<h2 id="painel-titulo">Reaproveitar equipe{% if p.origem %}: {{ p.origem.institutional_code }}{% endif %}</h2>
+{% if not p.origem %}
+{% if p.origens %}<ul class="equipe-origens">{% for o in p.origens %}<li><span><strong>{{ o.title }}</strong> <small>{{ o.institutional_code }} · {{ o.pessoas }} {{ o.pessoas|plural:"pessoa,pessoas" }}</small></span>
+  <a class="acao" href="?painel=reaproveitar&amp;edital={{ p.edital }}&amp;de={{ o.id }}#painel-da-equipe" aria-label="Rever a equipe de {{ o.title }}">Rever a equipe</a></li>{% endfor %}</ul>
+{% else %}<p>Nenhum outro Processo da unidade tem equipe que você possa ver.</p>{% endif %}
+<p class="equipe-botoes"><a class="acao" href="{{ p.volta }}">Cancelar</a></p>
+{% else %}
+<form method="post" action="{% url 'interface:comissao' processo.id %}">
+  {% csrf_token %}<input type="hidden" name="edital" value="{{ p.edital }}">
+  <input type="hidden" name="acao" value="reaproveitar"><input type="hidden" name="de" value="{{ p.origem.id }}"><input type="hidden" name="chave_idempotencia" value="{{ chave_idempotencia }}">
+  <p class="ajuda">Desmarque o que mudou. Não vêm avaliações, papéis da unidade, conferência de documentos nem formalização.</p>
+  <table class="equipe-escolhidas"><caption class="oculto">Equipe de {{ p.origem.title }}</caption><tbody>
+  {% for x in p.pessoas %}<tr>
+    <th scope="row">{% if x.pode %}<label><input type="checkbox" name="traz" value="{{ x.membro.id }}"{% if not x.ja_integra %} checked{% endif %}> {{ x.membro.nome }}</label>{% else %}{{ x.membro.nome }}{% endif %} <small>{{ x.membro.email }}{% if x.ja_integra %} · já está na equipe{% endif %}</small></th>
+    <td>{% if not x.pode %}<span class="equipe-falta">não vem: {{ x.membro.acesso.texto }}</span>{% else %}
+      {% if x.pode_presidir %}<label><input type="radio" name="preside" value="{{ x.membro.id }}"> Preside (presidia lá)</label>{% elif x.presidia %}<small>Presidia lá</small>{% endif %}
+      {% for e in x.etapas %}<label><input type="checkbox" name="funcao" value="{{ x.membro.id }}:{{ e.nome }}" checked> {{ e.nome }}</label>{% endfor %}
+      {% if x.nao_vem %}<small>Não existe aqui: {{ x.nao_vem|join:", " }}</small>{% endif %}{% endif %}</td></tr>{% endfor %}
+  </tbody></table>
+  {% if p.sem_presidencia %}<p class="ajuda">Escolha quem preside: sem presidência, nenhuma Etapa recebe avaliador, e a equipe só entra sem as Etapas.</p>{% endif %}
+  <p class="equipe-botoes"><button type="submit" class="botao" name="passo" value="confirmar">Trazer as marcadas</button>
+    <a class="acao" href="?painel=reaproveitar&amp;edital={{ p.edital }}#painel-da-equipe">Outro Processo</a> <a class="acao" href="{{ p.volta }}">Cancelar</a></p>
+</form>
+{% endif %}
+</section>

@@ -118,7 +118,7 @@ def test_na_etapa_a_trilha_sobe_ao_cabecalho(client, seletor_ligado, cenario):
 @pytest.mark.integration
 def test_pela_gestao_a_trilha_continua_pela_alocacao(client, seletor_ligado, cenario):
     """`FR-1747`, `FR-1752`: a porta da gestão continua dizendo por onde se chegou — a trilha da
-    Alocação, a partir da seção —, e a barra marca a mesma seção que a trilha nomeia."""
+    Equipe, a partir da seção —, e a barra marca a mesma seção que a trilha nomeia."""
     identificar(client, "carlos", ["gestor"])
     processo = cenario["processo"]
     corpo = client.get(
@@ -130,7 +130,7 @@ def test_pela_gestao_a_trilha_continua_pela_alocacao(client, seletor_ligado, cen
         f'<a href="{reverse("interface:lista")}">Processos Seletivos</a> ›',
         f'<a href="{reverse("interface:processo-detalhe", args=[processo.id])}">'
         f"{processo.institutional_code}</a> ›",
-        f'<a href="{reverse("interface:alocacoes", args=[processo.id])}">Alocação por Etapa</a> ›',
+        f'<a href="{reverse("interface:comissao", args=[processo.id])}">Equipe</a> ›',
     ]
     posicoes = [trilha.index(nivel) for nivel in niveis]
     assert posicoes == sorted(posicoes)

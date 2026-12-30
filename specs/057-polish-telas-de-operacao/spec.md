@@ -334,6 +334,9 @@ de borda não entra na matriz de rastreabilidade, e nenhuma ferramenta a cobra:
 - **FR-1062**: Em tela larga, a moldura MUST continuar sem rolagem interna, e o cabeçalho MUST
   continuar fixo à janela, inclusive a linha de grupo. Com busca que filtra todas as linhas, e com um
   Edital só, a matriz MUST continuar legível.
+  *(Emendada em 30/12/2026 pela `250`, FR-15308 e FR-15309: a matriz mostra um Edital por vez, sem
+  linha de grupo, e rola dentro da moldura, que tem altura máxima. O cabeçalho e a coluna de nomes
+  ficam fixos nela.)*
 
 **O envio de documento no portal (D5)**
 

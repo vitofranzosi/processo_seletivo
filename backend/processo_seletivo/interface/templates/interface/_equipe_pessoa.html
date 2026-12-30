@@ -1,0 +1,53 @@
+{% load interface_extras %}<section id="painel-da-equipe" class="equipe-painel" aria-labelledby="painel-titulo">
+<h2 id="painel-titulo">{{ p.membro.nome_inequivoco }}</h2>
+{% comment %} Três operações, e cada uma diz o que acontece (250, FR-15313 a FR-15317). A quarta, mudar a atuação, é a tabela. {% endcomment %}
+<form method="post" action="{% url 'interface:comissao' processo.id %}" hx-post="{% url 'interface:comissao' processo.id %}" hx-target="#painel-da-equipe" hx-swap="outerHTML">
+  {% csrf_token %}<input type="hidden" name="edital" value="{{ p.edital }}">
+  <input type="hidden" name="acao" value="substituir">
+  <input type="hidden" name="membro_id" value="{{ p.membro.id }}">
+  <input type="hidden" name="chave_idempotencia" value="{{ chave_idempotencia }}">
+  <h3>Substituir</h3>
+  {% if p.entra %}
+  <p>Quem assume: <strong>{{ p.entra.nome }}</strong>{% if p.entra.email %} <small>{{ p.entra.email }}</small>{% endif %}
+    <input type="hidden" name="entra" value="{{ p.entra.valor }}"><button type="submit" class="equipe-ligacao" name="menos" value="1">Trocar</button></p>
+  {% if p.entra.motivo %}<p class="equipe-falta">{{ p.entra.nome }} {{ p.entra.motivo }}</p>{% endif %}
+  {% else %}
+  {% if p.colegas %}<p class="equipe-colega"><label for="colega">Alguém da equipe</label>
+    <select id="colega" name="colega" hx-post="{% url 'interface:comissao' processo.id %}" hx-trigger="change" hx-vals='{"passo": "colega"}' hx-target="#painel-da-equipe" hx-swap="outerHTML"><option value="">Escolha</option>{% for m in p.colegas %}<option value="{{ m.valor }}">{{ m.nome }}</option>{% endfor %}</select>
+    <button type="submit" class="acao sem-script" name="passo" value="colega">Escolher</button></p>{% endif %}
+  {% include "interface/_equipe_busca.html" with rotulo="Ou procure outra pessoa" aceita_da_equipe=True %}
+  {% endif %}
+
+  {% if p.etapas or p.conferencias or p.preside %}
+  <fieldset class="equipe-etapas"><legend>Atribuições que passam</legend>
+    {% if p.preside %}<label><input type="checkbox" name="presidencia" value="1"{% if p.passa_presidencia %} checked{% endif %} hx-post="{% url 'interface:comissao' processo.id %}" hx-vals='{"passo": "atualizar"}' hx-target="#painel-da-equipe" hx-swap="outerHTML" hx-trigger="change"> Presidência</label>{% endif %}
+    {% for e in p.etapas %}<label><input type="checkbox" name="alocacao" value="{{ e.id }}"{% if e.marcada %} checked{% endif %} hx-post="{% url 'interface:comissao' processo.id %}" hx-vals='{"passo": "atualizar"}' hx-target="#painel-da-equipe" hx-swap="outerHTML" hx-trigger="change"> {{ e.nome }} · {{ e.edital.number }}/{{ e.edital.year }}{% if e.pendentes %} ({{ e.pendentes }} {{ e.pendentes|plural:"avaliação pendente,avaliações pendentes" }}){% endif %}</label>{% endfor %}
+    {% for c in p.conferencias %}<label><input type="checkbox" name="conferencia" value="{{ c.id }}"{% if c.marcada %} checked{% endif %}> Conferência dos documentos · {{ c.alocacao.edital.number }}/{{ c.alocacao.edital.year }}</label>{% endfor %}
+  </fieldset>
+  {% endif %}
+  <fieldset class="equipe-etapas"><legend>E {{ p.membro.nome }}</legend>
+    <label><input type="radio" name="destino" value="sai"{% if p.deixa %} checked{% endif %} hx-post="{% url 'interface:comissao' processo.id %}" hx-vals='{"passo": "atualizar"}' hx-target="#painel-da-equipe" hx-swap="outerHTML" hx-trigger="change"> Deixa a equipe</label>
+    <label><input type="radio" name="destino" value="fica"{% if not p.deixa %} checked{% endif %} hx-post="{% url 'interface:comissao' processo.id %}" hx-vals='{"passo": "atualizar"}' hx-target="#painel-da-equipe" hx-swap="outerHTML" hx-trigger="change"> Continua na equipe, com o que não passou</label></fieldset>
+  {% if p.entra and not p.entra.motivo %}
+  <div class="equipe-consequencia" role="status"><strong>O que acontece</strong><ul>
+    {% if p.passa_presidencia %}<li>{{ p.entra.nome }} passa a presidir{% if not p.deixa %}, e {{ p.membro.nome }} continua como membro{% endif %}.</li>{% endif %}
+    {% if p.passam %}<li>{{ p.entra.nome }} passa a atuar em {{ p.passam|join:", " }}.</li>{% endif %}
+    {% if p.pendentes %}<li>{{ p.pendentes }} {{ p.pendentes|plural:"avaliação pendente passa,avaliações pendentes passam" }} a {{ p.entra.nome }}. A que tiver impedimento ou choque de horário fica sem avaliador, e a tela diz qual. As já começadas recomeçam.</li>{% endif %}
+    {% if p.deixa and p.paradas %}<li><strong>{{ p.paradas }} {{ p.paradas|plural:"avaliação pendente fica parada,avaliações pendentes ficam paradas" }}</strong>, nas Etapas que você não marcou.</li>{% endif %}
+    {% if p.concluidas %}<li>O que {{ p.membro.nome }} já concluiu continua valendo ({{ p.concluidas }}).</li>{% endif %}
+    <li>{{ p.membro.nome }} {% if p.deixa %}perde o acesso a este Processo{% else %}deixa só o que passou{% endif %} na próxima ação.</li></ul></div>
+  {% endif %}
+  {% if p.entra and not p.entra.motivo %}<p class="equipe-botoes"><button type="submit" class="botao" name="passo" value="confirmar">Substituir por {{ p.entra.nome }}</button></p>{% endif %}
+</form>
+
+<h3>Presidência</h3>
+{% if p.preside %}<p>{{ p.membro.nome }} preside. <a href="?painel=presidencia&amp;edital={{ p.edital }}#painel-da-equipe">Alterar a presidência</a> sem tirar ninguém da equipe.</p>
+{% else %}<p><a href="?painel=presidencia&amp;edital={{ p.edital }}#painel-da-equipe">Alterar a presidência</a>: a pessoa atual pode continuar como membro.</p>{% endif %}
+
+<h3>Remover da equipe</h3>
+{% if p.unica_presidencia %}<p>É a única presidência. Escolha outra antes de remover.</p>
+{% else %}<form method="post" action="{% url 'interface:comissao' processo.id %}">{% csrf_token %}<input type="hidden" name="edital" value="{{ p.edital }}">
+  <input type="hidden" name="acao" value="remover"><input type="hidden" name="membro_id" value="{{ p.membro.id }}"><input type="hidden" name="chave_idempotencia" value="{{ chave_idempotencia }}-r">
+  <button type="submit" class="acao perigoso" aria-label="Remover {{ p.membro.nome_inequivoco }} da equipe">Remover</button> <small>A próxima tela diz o que acontece, antes de confirmar.</small></form>{% endif %}
+<p class="equipe-botoes"><a class="acao" href="{{ p.volta }}">Fechar</a></p>
+</section>

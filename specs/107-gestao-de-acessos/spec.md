@@ -428,6 +428,9 @@ identificador exibe o nome, e o identificador continua nos registros.
 - **FR-3112**: A busca MUST exigir, no escopo ativo, a capacidade de conceder do nível da tela —
   `acesso:gerir` na unidade, ou `acesso:administrar` no institucional —, conferida no servidor
   antes de consultar.
+  *(Emendada em 30/12/2026 pela `250`, FR-15303: quem gere a comissão de um Processo, ou a preside,
+  também procura, na página da equipe. O alcance de cada resultado não muda, e ali o próprio ator
+  aparece.)*
 - **FR-3113**: A busca MUST exigir termo de ao menos três caracteres, MUST procurar no nome e no
   e-mail, e MUST devolver no máximo dez pessoas, ordenadas pelo nome, dizendo quando houver mais.
 - **FR-3114**: A busca MUST alcançar só pessoas institucionais ativas, e MUST NOT incluir o próprio

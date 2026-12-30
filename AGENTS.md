@@ -215,6 +215,13 @@ revogado, e quem pergunta "essa pessoa atua?" usa `que_valem()`, que tira a susp
 institucional; e o seletor de demonstração não tem vínculo nem suspensão, de modo que acesso só se verifica pela entrada institucional
 (`tests/homologacao`).
 
+**Comissão e Alocação por Etapa são uma página só, a Equipe do Processo (250).** A rota continua se chamando `interface:comissao`, no
+endereço `/processos/<id>/equipe`. Quatro armadilhas: a página **não decide**, reúne comandos numa transação (`comissoes/application/equipe.py`,
+`avaliacoes/application/substituicao.py`), e avaliação só muda de pessoa pela distribuição, que é quem confere impedimento, exposição e agenda;
+os painéis são partes de um formulário reenviado inteiro, e quem o browser diz ter escolhido é reconferido a cada envio, de modo que campo novo do
+painel volta no `POST` ou se perde; a consulta da página é presa por `tests/performance/test_comissao_em_escala.py`; e "pessoa apta" é a alocada com conta
+e sem suspensão, em `interface/equipe.py::apta`.
+
 **Os avisos aos candidatos (066) não saem no clique.** A confirmação grava o aviso e responde; quem
 envia é `manage.py despachar_avisos`, que em produção roda num timer a cada minuto e, em
 desenvolvimento, **ninguém roda por você**: rode-o à mão depois de confirmar, e a mensagem sai no

@@ -293,21 +293,18 @@ def test_a_ficha_curta_tem_a_largura_do_conteudo():
     assert '<dl class="ficha">' in (GESTAO / "mesa_inscricao.html").read_text(), "a da mesa fica"
 
 
-# --- T4 — a matriz de Alocação (FR-1061, FR-1062) ----------------------------------------------
+# --- T4 — a matriz de Alocação (FR-1061, FR-1062, emendadas pela 250) ---------------------------
 
 
-def test_a_matriz_agrupa_por_edital_e_fixa_o_cabecalho():
-    alocacoes = (GESTAO / "alocacoes.html").read_text()
-    assert "{% regroup matriz.colunas by edital as grupos %}" in alocacoes
-    assert '<th scope="colgroup" colspan="{{ grupo.list|length }}">' in alocacoes
-    cabecalho = alocacoes[alocacoes.index("<thead>") : alocacoes.index("</thead>")]
-    assert 'class="codigo"' not in cabecalho, "o Edital não se repete em cada coluna"
-    for rotulo in ("Distribuir", 'aria-label="Marcar todos em', 'aria-label="Desmarcar todos em'):
+def test_a_matriz_fixa_o_cabecalho_e_os_nomes():
+    """Desde a `250` a matriz é de um Edital por vez, e rola dentro da moldura (FR-15309)."""
+    cabecalho = (GESTAO / "_equipe_matriz.html").read_text().split("</thead>")[0]
+    for rotulo in ("Distribuir", "coluna_todos", "coluna_nenhum"):
         assert rotulo in cabecalho
-
-    assert "position:sticky;top:0" in regra(".distribuicao thead", da_pagina("alocacoes.html"))
-    assert regra(".distribuicao thead") is None, "regra só desta tela, fora da folha comum"
-    assert "sticky" not in regra(".distribuicao thead th"), "duas linhas fixas se sobrepunham"
+    folha = da_pagina("equipe.html")
+    assert "position:sticky;top:0" in regra(".equipe-matriz thead th", folha)
+    assert "position:sticky;left:0" in regra(".equipe-matriz tbody th", folha)
+    assert regra(".equipe-matriz thead th") is None, "regra só desta tela, fora da folha comum"
 
 
 # --- D5 — o envio do portal (FR-1063) ----------------------------------------------------------

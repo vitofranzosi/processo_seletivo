@@ -36,8 +36,8 @@ MARCADORES = {
     a.CORTE: "/corte/emitir",
     a.APURACAO: "/ocupacao/apurar",
     a.DISTRIBUIR: 'name="acao" value="propor"',
-    # Alocar membros à Etapa (196, FR-9821): a tela das alocações do Processo.
-    a.ALOCAR: "Salvar alocação",
+    # Designar avaliadores (196, FR-9821): a Equipe do Processo (250).
+    a.ALOCAR: "Salvar alterações",
     # A publicação das inscrições (196, FR-9815): a autoridade que assina, na tela da `148`.
     a.PUBLICAR_INSCRICOES: 'name="autoridade"',
     a.CONSOLIDAR: "/consolidar",

@@ -154,16 +154,17 @@ def _id_da_etapa(p1, nome):
 
 
 def test_a_etapa_sem_alocacao_conta_no_titulo_e_leva_a_alocacao(client, p1):
-    """US2, FR-6909, FR-6913, UX-720: "sem ninguém alocado", o link da Alocação por Etapa."""
+    """US2, FR-6909, FR-6913, UX-720: a Etapa vazia, com o link da Equipe."""
     resposta = centro(client, p1["edital"])
     bloco = resposta.context["quem_faz_o_que"]
 
     analise = etapa(bloco, ANALISE)
     assert analise.sem_ninguem and not analise.alocados
-    alocacoes = reverse("interface:alocacoes", args=[p1["processo"].id])
+    equipe = reverse("interface:comissao", args=[p1["processo"].id])
+    alocacoes = f"{equipe}?edital={p1['edital'].id}"
     assert analise.url_da_base == alocacoes
     html = html_do_bloco(resposta)
-    assert "Sem ninguém alocado." in html and f'href="{alocacoes}"' in html
+    assert "Sem avaliador designado." in html and f'href="{alocacoes}"' in html
     publicacoes = linhas_que_contam(bloco)
     assert {linha.item.p.responsavel for linha in publicacoes} == {a.PUBLICA}
     vazias = [e.nome for f in bloco.frentes for e in f.etapas if e.sem_ninguem]

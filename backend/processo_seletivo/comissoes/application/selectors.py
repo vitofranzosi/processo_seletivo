@@ -6,6 +6,7 @@ alocação com o conteúdo vigente, sem campo, sem sincronizador e sem cópia da
 
 from uuid import UUID
 
+from processo_seletivo.avaliacoes.domain.previsao import avaliacoes_previstas
 from processo_seletivo.comissoes.domain import funcoes
 from processo_seletivo.comissoes.domain.etapas import conteudo_vigente, etapas_vigentes
 from processo_seletivo.comissoes.models import AlocacaoEtapa, Funcao, MembroComissao
@@ -160,6 +161,9 @@ def organizacao(processo):
                     "id": etapa_id,
                     "nome": dados.get("name", ""),
                     "ordem": dados.get("order", 0),
+                    # Quantas avaliações o Edital pede por inscrição: o mínimo de gente apta que a
+                    # Etapa precisa, sem meta inventada (250, FR-15308; FR-042 da `011`).
+                    "previstas": avaliacoes_previstas(dados),
                     "alocacoes": do_grupo,
                     "total": len(do_grupo),
                     "sem_membros": not do_grupo,
@@ -299,7 +303,7 @@ def resumo_da_organizacao(organizacao, membros_ativos):
     }
 
 
-def matriz(processo, *, busca=""):
+def matriz(processo, *, busca="", edital_id=None, organizada=None):
     """A distribuição inteira: pessoas nas linhas, Etapas nas colunas, alocação no cruzamento.
 
     A organização por Etapa repetia a lista de avaliadores dentro de cada uma — com cinquenta
@@ -311,8 +315,11 @@ def matriz(processo, *, busca=""):
     `busca` filtra **linhas**. Quem some da tela não pode ser afetado pelo envio, e é por isso
     que o comando recebe o escopo do que foi desenhado em vez de deduzir a distribuição inteira.
     """
+    # `edital_id` mostra um Edital por vez (250), e `organizada` evita ler a organização de novo.
     colunas = []
-    for grupo in organizacao(processo):
+    for grupo in organizada if organizada is not None else organizacao(processo):
+        if edital_id is not None and str(grupo["edital"].id) != str(edital_id):
+            continue
         for etapa in grupo["etapas"]:
             colunas.append(
                 {

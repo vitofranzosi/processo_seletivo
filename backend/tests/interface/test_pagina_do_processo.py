@@ -109,9 +109,9 @@ def test_quem_gere_ve_o_grupo_da_comissao_e_quem_audita_ve_a_auditoria(
 ):
     processo = edital.processo
     cabecalho = topo(abrir(client, processo))
-    for rota in ("interface:supervisao", "interface:comissao", "interface:alocacoes"):
+    for rota in ("interface:supervisao", "interface:comissao"):
         assert reverse(rota, args=[processo.id]) in cabecalho, rota
-    assert 'aria-label="Comissão e supervisão"' in cabecalho
+    assert 'aria-label="Equipe e supervisão"' in cabecalho
 
     cabecalho = topo(abrir(client, processo, "leitora", ["auditor"]))
     assert reverse("interface:auditoria-comissao", args=[processo.id]) in cabecalho

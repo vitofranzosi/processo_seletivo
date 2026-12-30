@@ -16,11 +16,10 @@ avaliar; a conferência sem alocado não conta, porque a presidência confere (D
 
 from dataclasses import dataclass, field
 
-from django.urls import reverse
-
 from processo_seletivo.interface import andamento as a
 from processo_seletivo.interface import centro as ce
 from processo_seletivo.interface import conceitos as c
+from processo_seletivo.interface import equipe
 from processo_seletivo.interface import responsaveis as r
 
 #: A nota única do Gestor (FR-6911, D-004; R-4 da revisão de 21/12, depois da Q-MA-1 da `196`).
@@ -385,7 +384,7 @@ def ler(edital, centro, andamento):
     )
     urls = {}
     if alcance is not None and alcance.conduz:
-        urls["alocacoes"] = reverse("interface:alocacoes", args=[edital.processo_id])
+        urls["alocacoes"] = equipe.endereco_de(edital.processo_id, edital=edital.id)
     # O destino de quem designa é o da providência de designar, que a derivação já resolveu com
     # `_onde_designar` (FR-6708 da `117`) e só preenche para quem designa: perguntá-lo de novo
     # repetiria as consultas (code review do #660).

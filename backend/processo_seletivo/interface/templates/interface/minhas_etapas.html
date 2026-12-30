@@ -193,7 +193,7 @@ link dela. O que ela não cobre, a nota diz, para que "nada para fazer" não vir
       <span class="situacao s-{{ vinculo.funcao }}">
         {% if vinculo.funcao == "PRESIDENTE" %}Presidente{% else %}Membro{% endif %}</span>
       {% if vinculo.funcao == "PRESIDENTE" %}
-      <span class="links-da-comissao"><a href="{% url 'interface:processo-detalhe' vinculo.processo_id %}">Abrir o Processo e os Editais</a> · <a href="{% url 'interface:comissao' vinculo.processo_id %}">Gerir comissão</a> · <a href="{% url 'interface:alocacoes' vinculo.processo_id %}">Alocação por Etapa</a></span>
+      <span class="links-da-comissao"><a href="{% url 'interface:processo-detalhe' vinculo.processo_id %}">Abrir o Processo e os Editais</a> · <a href="{% url 'interface:comissao' vinculo.processo_id %}">Gerir a equipe</a></span>
       {% endif %}
     </li>
     {% endfor %}

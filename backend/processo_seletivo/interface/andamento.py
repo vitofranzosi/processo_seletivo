@@ -117,8 +117,9 @@ CONFERIR, RECURSO = "conferir", "recurso"
 #: nenhuma lista a cobrava — o Julgador decidia sem o contestado.
 INSTRUIR = "instruir"
 ETAPA = "etapa"
-#: Alocar membros à Etapa (196, FR-9821, linha 9 da matriz): há inscrição sem avaliador e ninguém
-#: da comissão está alocado à Etapa — a distribuição não teria a quem atribuir.
+#: Designar avaliadores (196, FR-9821, linha 9 da matriz; o nome é da 250): há
+#: inscrição sem avaliador e ninguém da comissão está alocado à Etapa — a distribuição não teria a
+#: quem atribuir.
 ALOCAR = "alocar"
 #: O aviso do passo de uma Etapa restrita (171, FR-7323): o único ato da orientação que não é
 #: distribuir, avaliar nem consolidar.
@@ -461,7 +462,7 @@ def situacoes_da_etapa(f):
             _c(
                 IMPEDIDO,
                 natureza=ALOCAR,
-                ato="Alocar membros à Etapa",
+                ato="Designar avaliadores",
                 responsavel=CONDUZ,
                 razao="a comissão não tem presidência ativa, e alocar exige presidente",
                 url=f.get("url_da_comissao") or "",
@@ -475,7 +476,7 @@ def situacoes_da_etapa(f):
             _c(
                 PENDENTE,
                 natureza=ALOCAR,
-                ato="Alocar membros à Etapa",
+                ato="Designar avaliadores",
                 responsavel=CONDUZ,
                 razao=_n(
                     carentes,
@@ -2779,7 +2780,7 @@ class _Leitor:
                         sem_alocacao=True,
                         sem_presidencia=not self._presidencia_ativa(),
                         url_das_alocacoes=(
-                            reverse("interface:alocacoes", args=[processo_id])
+                            reverse("interface:comissao", args=[processo_id])
                             if self.alcance.conduz
                             else ""
                         ),

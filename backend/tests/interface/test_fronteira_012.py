@@ -19,7 +19,7 @@ pytestmark = [pytest.mark.django_db, pytest.mark.integration]
 def telas(processo, edital, etapa_id):
     return [
         reverse("interface:comissao", args=[processo.id]),
-        reverse("interface:alocacoes", args=[processo.id]),
+        reverse("interface:comissao", args=[processo.id]),
         reverse("interface:minhas-etapas"),
         reverse("interface:minha-etapa", args=[edital.id, etapa_id]),
     ]

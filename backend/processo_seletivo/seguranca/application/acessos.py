@@ -478,6 +478,25 @@ def buscar_pessoas(ator, termo, *, permissao, escopo, com_inativas=False):
     qualquer modo, e oferecê-la seria convite ao erro.
     """
     require_permission(ator, permissao, institution_scope=escopo)
+    return _achar(termo, fora=ator.subject, com_inativas=com_inativas)
+
+
+def procurar_para_a_comissao(ator, processo, termo):
+    """A mesma busca, para quem gere a comissão ou a preside (250, FR-15303).
+
+    **A porta é outra, e o alcance é o mesmo**: três letras, dez pessoas, só nome e e-mail. A `107`
+    reservava a busca a quem concede acesso, quando incluir na comissão era por texto livre. Desde a
+    `249` a inclusão dá o acesso, e quem a faz precisa achar a pessoa certa. O próprio ator aparece:
+    quem gere pode integrar a comissão.
+    """
+    from processo_seletivo.comissoes.domain.autorizacao import pode_gerir_comissao
+
+    if pode_gerir_comissao(ator, processo) is None:
+        raise DomainError("forbidden", "A operação não é permitida.", 403)
+    return _achar(termo)
+
+
+def _achar(termo, *, fora="", com_inativas=False):
     termo = (termo or "").strip()
     if len(termo) < PISO_DA_BUSCA:
         return [], False
@@ -489,7 +508,7 @@ def buscar_pessoas(ator, termo, *, permissao, escopo, com_inativas=False):
         else pessoas_institucionais()
     )
     achadas = list(
-        universo.exclude(username=ator.subject)
+        universo.exclude(username=fora)
         .filter(Q(first_name__icontains=termo) | Q(email__icontains=termo))
         .order_by("first_name", "email", "username")
         .only("username", "first_name", "email", "is_active")[: TETO_DA_BUSCA + 1]

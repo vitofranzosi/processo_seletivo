@@ -255,10 +255,10 @@ def _secoes_da_barra():
 
 
 # As telas cuja matriz não cabe ao lado da barra a 1.280 px (DP-4). Nelas a barra fica recolhida
-# em qualquer largura, como no celular: a Alocação por Etapa, com nove Etapas, tem ~1.213 px de
-# matriz, e a 057 exige que ela caiba sem rolagem interna e com o cabeçalho preso à janela
-# (`FR-1062`). Pela rota, e não por marcação na tela, para não tocar o conteúdo dela.
-TELAS_LARGAS = frozenset({"interface:alocacoes"})
+# em qualquer largura, como no celular: a Equipe do Processo, que desde a 250 traz a matriz da
+# Alocação por Etapa, chega a ~1.213 px com nove Etapas, e a barra lhe tomaria a
+# largura. Pela rota, e não por marcação na tela, para não tocar o conteúdo dela.
+TELAS_LARGAS = frozenset({"interface:comissao"})
 
 
 def secao_da_rota(rota):
@@ -281,7 +281,7 @@ def declarar_secao(request, rota):
     """A view diz a seção quando o endereço não basta para dizê-la (077, `FR-1752`).
 
     A Etapa mora sob `minhas-etapas` porque é dali que o avaliador a alcança, mas quem gere a
-    comissão chega a ela pela Alocação, que é de Processos Seletivos. Pelo endereço, a barra
+    comissão chega a ela pela Equipe, que é de Processos Seletivos. Pelo endereço, a barra
     marcava Minhas Etapas e a trilha do cabeçalho, ao lado, dizia Alocação por Etapa: duas
     orientações contraditórias na mesma faixa da tela. Só a view sabe a porta; ela a declara
     antes de renderizar, e a barra, que só se monta quando lida, já a encontra.

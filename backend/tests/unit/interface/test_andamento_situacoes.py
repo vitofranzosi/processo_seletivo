@@ -153,7 +153,7 @@ def test_sem_ninguem_alocado_a_etapa_pede_alocar_e_nao_distribuir():
     assert alocar.natureza == a.ALOCAR
     assert alocar.situacao == a.PENDENTE
     assert alocar.responsavel == a.CONDUZ
-    assert alocar.ato == "Alocar membros à Etapa"
+    assert alocar.ato == "Designar avaliadores"
     assert alocar.url == "/alocacoes"
     assert alocar.contagem == 4
     assert (

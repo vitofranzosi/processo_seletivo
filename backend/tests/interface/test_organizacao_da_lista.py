@@ -357,7 +357,7 @@ def test_a_linha_do_edital_omite_o_titulo_igual_e_nao_e_tabela():
 def test_quem_gere_ve_comissao_e_alocacao_e_quem_nao_gere_nao_ve():
     alvo = processo("Com comissão", editais=[("1", 2026, "PUBLICADO")])
     comissao = reverse("interface:comissao", args=[alvo.id])
-    alocacao = reverse("interface:alocacoes", args=[alvo.id])
+    alocacao = reverse("interface:comissao", args=[alvo.id])
 
     gestora = corpo(sessao())
     assert comissao in gestora and alocacao in gestora

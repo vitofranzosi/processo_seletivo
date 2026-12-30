@@ -241,7 +241,7 @@ FR-422).
   </div>
   {% else %}
   <p class="vazio">Ninguém está alocado nesta Etapa ainda.
-    <a href="{% url 'interface:alocacoes' processo.id %}">Alocar a comissão</a></p>
+    <a href="{% url 'interface:comissao' processo.id %}?edital={{ edital.id }}#etapa-{{ etapa.id }}">Designar avaliadores</a></p>
   {% endif %}
 </section>
 
@@ -262,7 +262,7 @@ FR-422).
     {% for atribuicao in grupo.atribuicoes %}<input type="hidden" name="atribuicao_id" value="{{ atribuicao.id }}">{% endfor %}
     <p><strong>{% rotulo_ou_nome grupo.membro.display_label grupo.membro.identity_subject %}</strong>:
       {{ grupo.atribuicoes|length }} {{ grupo.atribuicoes|length|plural:"avaliação,avaliações" }}.
-      {% if grupo.continua %}Continua na comissão: <a href="{% url 'interface:alocacoes' processo.id %}">alocar de novo</a> também devolve o trabalho.{% else %}Saiu da comissão.{% endif %}</p>
+      {% if grupo.continua %}Continua na comissão: <a href="{% url 'interface:comissao' processo.id %}?edital={{ edital.id }}#etapa-{{ etapa.id }}">alocar de novo</a> também devolve o trabalho.{% else %}Saiu da comissão.{% endif %}</p>
     <button type="submit" class="acao">Retirar {{ grupo.atribuicoes|length|plural:"a avaliação,as avaliações" }} para distribuir de novo</button>
   </form>
   {% endfor %}

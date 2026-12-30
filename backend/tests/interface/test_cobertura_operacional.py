@@ -44,7 +44,7 @@ def test_as_naturezas_da_pagina_sao_as_que_ela_emite():
 
 
 def test_as_linhas_autorizadas_em_18_12_sairam_das_pendentes():
-    """Alocar membros à Etapa (9) e o comunicado em rascunho (87), autorizadas em 18/12."""
+    """Designar avaliadores (9) e o comunicado em rascunho (87), autorizadas em 18/12."""
     assert "9" in cobertura.DA_DERIVACAO["alocar"].linhas
     assert "87" in cobertura.DA_PAGINA["comunicado"].linhas
     assert not {"9", "87"} & set(cobertura.PENDENTES)
