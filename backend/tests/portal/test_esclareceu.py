@@ -5,7 +5,6 @@ Sem script: é o envio do formulário e a página de volta. O que o script faz p
 """
 
 import re
-import uuid
 
 import pytest
 from django.test import Client
@@ -116,7 +115,8 @@ def test_valor_forjado_nao_grava(client, edital, valor):
     assert troca.esclareceu is None
 
 
-@pytest.mark.parametrize("troca", ["", "1", "nao-e-uuid", str(uuid.uuid4())])
+# O UUID é fixo: sorteado, o nome do caso mudaria de um worker a outro, e o xdist recusa a coleta.
+@pytest.mark.parametrize("troca", ["", "1", "nao-e-uuid", "00000000-0000-4000-8000-000000000000"])
 def test_resposta_que_nao_existe_nao_grava(client, edital, troca):
     _sugestao(client, edital)
     assert _dizer(client, edital, troca, "sim").status_code == 302
