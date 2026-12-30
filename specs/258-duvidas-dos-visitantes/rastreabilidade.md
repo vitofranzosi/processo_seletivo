@@ -26,7 +26,7 @@ Caminhos relativos a `backend/tests/`. `retencao` é `integration/duvidas/test_r
 | FR-16219 | `gestao::test_o_resumo_e_a_tabela_fecham_entre_si` |
 | FR-16220 | `retencao::test_a_parte_conta_uma_vez_por_resposta_e_so_o_que_e_do_edital` |
 | FR-16221 | `gestao::test_a_pagina_diz_os_dois_periodos_e_nao_afirma_que_falta_no_edital` |
-| FR-16222 | `gestao::test_com_as_perguntas_ja_fora_os_numeros_continuam_e_a_pagina_diz`, `gestao::test_os_outros_vazios_dizem_qual_e_a_razao` |
+| FR-16222 | `gestao::test_com_as_perguntas_ja_fora_os_numeros_continuam_e_a_pagina_diz`, `gestao::test_os_outros_vazios_dizem_qual_e_a_razao`, `gestao::test_com_o_servico_fora_do_ar_a_pagina_nao_diz_que_achou_tudo` |
 | FR-16223 | `gestao::test_edital_de_outra_unidade_e_404_e_so_se_le` |
 | FR-16224 | `gestao::test_a_pagina_diz_os_dois_periodos_e_nao_afirma_que_falta_no_edital`, `gestao::test_todo_tipo_de_resposta_tem_nome_na_gestao` |
 | FR-16225 | `gestao::test_a_lista_traz_cada_pergunta_uma_vez_e_os_filtros_a_repartem` |

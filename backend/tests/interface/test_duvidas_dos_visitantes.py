@@ -186,13 +186,26 @@ def test_os_outros_vazios_dizem_qual_e_a_razao(client, edital):
 
     _troca(edital, "Até quando?")
     nenhuma = _abrir(client, edital)
-    assert "o assistente encontrou a informação em todas" in nenhuma
+    assert "nenhuma resposta veio sem a informação" in nenhuma
+    assert "ficaram sem resposta" not in nenhuma
     assert "<strong>Nenhuma</strong> avaliação dos visitantes" in nenhuma
 
     _troca(edital, "Vale o Enem?", tipo=NAO_INFORMA)
     vazio = _abrir(client, edital, "?mostrar=nao-esclareceu")
     assert "Nenhuma pergunta ainda disponível está neste filtro." in vazio
     assert 'aria-label="Filtrar as perguntas"' in vazio
+
+
+def test_com_o_servico_fora_do_ar_a_pagina_nao_diz_que_achou_tudo(client, edital):
+    for n in range(3):
+        _troca(edital, f"Caiu {n}", estado=INDISPONIVEL, tipo="", fontes_citadas=None, trechos=None)
+    _gestor(client)
+
+    corpo = _abrir(client, edital)
+
+    assert "encontrou a informação" not in corpo
+    assert "As que ficaram sem resposta, por falha ou recusa, estão contadas abaixo." in corpo
+    assert "Sem resposta, por falha ou recusa" in corpo
 
 
 def test_a_pagina_diz_os_dois_periodos_e_nao_afirma_que_falta_no_edital(client, edital):

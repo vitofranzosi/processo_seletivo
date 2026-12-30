@@ -27,7 +27,7 @@ O que os visitantes perguntaram ao assistente (258). O resumo, a lista e as tabe
   {% if vazia == "ja-sairam" %}
   <div class="vazio"><p>As perguntas deste Edital já passaram dos {{ dias }} dias e não estão mais disponíveis. Os indicadores continuam.</p></div>
   {% elif vazia == "nenhuma-merece" %}
-  <div class="vazio"><p>Entre as perguntas ainda disponíveis, o assistente encontrou a informação em todas, e ninguém disse que a resposta não esclareceu.</p></div>
+  <div class="vazio"><p>Nenhuma, entre as perguntas ainda disponíveis: nenhuma resposta veio sem a informação, e ninguém marcou que a resposta não esclareceu.{% if numeros.sem_resposta %} As que ficaram sem resposta, por falha ou recusa, estão contadas abaixo.{% endif %}</p></div>
   {% else %}
   <p>Leia antes de publicar um comunicado ou uma Retificação. <strong>O assistente pode não ter encontrado o que está no Edital</strong>: confira o texto antes de concluir que falta.</p>
   <nav class="filtros-das-duvidas" aria-label="Filtrar as perguntas">
