@@ -1,0 +1,15 @@
+{% extends "interface/base.html" %}{% load estaticos static interface_extras %}
+{% block titulo %}Conferência — Serviço de IA{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/grupos/servico-de-ia.css' %}">{% endblock %}
+{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} <a href="{% url 'interface:administracao-do-assistente' %}">{{ navegacao.secao_atual }}</a> › <span aria-current="page">Conferir o modelo</span></nav>{% endblock %}
+{% block conteudo %}
+{% comment %}
+O terceiro passo (252, FR-15622 a FR-15630). O trecho `_conferencia_do_servico.html` se pede sozinho,
+um item por vez, enquanto a conferência está em curso; sem script, o botão dele avança.
+{% endcomment %}
+<h1>Conferência do modelo</h1>
+{% include "interface/_passos_do_servico_de_ia.html" %}
+{% if recusa %}<p class="erro" role="alert" tabindex="-1" autofocus><strong>Não foi possível concluir:</strong> {{ recusa.detail }}</p>{% endif %}
+{% include "interface/_conferencia_do_servico.html" %}
+<script src="{% static 'interface/htmx.min.js' %}" defer></script>
+{% endblock %}

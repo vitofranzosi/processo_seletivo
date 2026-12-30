@@ -30,6 +30,10 @@ dependencies = [
   # validador à mão seria a segunda fonte do contrato. Já era dependência de desenvolvimento, usada
   # pelo teste de contrato da `001`; muda de grupo, e não de versão.
   "jsonschema>=4.23,<5",
+  # A sétima, decidida pelo usuário em 30/12 (252, FR-15611): a chave do serviço de IA fica no banco
+  # só cifrada, e o Python não traz cifra simétrica. Só o `MultiFernet`, e num módulo só
+  # (`ia/infrastructure/cofre.py`).
+  "cryptography>=46,<47",
 ]
 
 [project.optional-dependencies]

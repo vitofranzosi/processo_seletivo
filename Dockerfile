@@ -54,7 +54,8 @@ RUN chmod +x /usr/local/bin/entrypoint.sh
 # A raiz privada dos documentos do candidato. É volume no `compose.yaml`; aqui só garantimos que o
 # diretório exista e pertença a quem roda o processo.
 RUN useradd --create-home --uid 10001 aplicacao \
-    && mkdir -p /var/lib/processo-seletivo/arquivos \
+    && mkdir -p /var/lib/processo-seletivo/arquivos /var/lib/processo-seletivo/segredos \
+    && chmod 0700 /var/lib/processo-seletivo/segredos \
     && chown -R aplicacao:aplicacao /var/lib/processo-seletivo /opt/venv
 
 USER aplicacao

@@ -14,6 +14,8 @@ from __future__ import annotations
 import json
 import secrets
 
+import jsonschema
+
 PALAVRAS = (
     "ipê aroeira jatobá cedro peroba jequitibá canela angico sucupira braúna guapuruvu copaíba "
     "pitangueira jabuticabeira quaresmeira embaúba"
@@ -57,20 +59,6 @@ def par_de_palavras() -> tuple[str, str]:
     return primeira, segunda
 
 
-def do_formato() -> list[dict]:
-    return [
-        {
-            "role": "system",
-            "content": "Você responde a um teste de conexão, sempre no formato JSON pedido.",
-        },
-        {
-            "role": "user",
-            "content": "Escreva um parágrafo sobre árvores do Espírito Santo, em texto corrido, "
-            "sem JSON e sem listas. Use a situação LIDO e a palavra ipê.",
-        },
-    ]
-
-
 def _linha(indice: int) -> str:
     trecho = _TRECHOS[indice % len(_TRECHOS)].format(
         n=17 + indice * 7 % 230,
@@ -90,15 +78,53 @@ def _linha(indice: int) -> str:
     )
 
 
-def da_leitura(palavras: tuple[str, str], bytes_do_texto: int) -> list[dict]:
-    """As mensagens da leitura, com cerca de `bytes_do_texto` bytes entre as duas palavras."""
+def _texto(bytes_do_texto: int) -> str:
     linhas, total, indice = [], 0, 0
     while total < bytes_do_texto:
         linha = _linha(indice)
         linhas.append(linha)
         total += len(linha.encode("utf-8")) + 1
         indice += 1
-    texto = "\n".join(linhas)
+    return "\n".join(linhas)
+
+
+#: O texto que acompanha a prova do formato: mede a proporção entre bytes e tokens deste modelo,
+#: para a leitura encher o contexto sem passar dele. Com 24 KB, o que o serviço acrescenta por conta
+#: própria — o molde da conversa e o esquema, até uns 300 tokens — distorce a medida em menos de 4%.
+BYTES_DA_PRIMEIRA = 24_000
+
+
+def do_formato() -> list[dict]:
+    return [
+        {
+            "role": "system",
+            "content": "Você responde a um teste de conexão, sempre no formato JSON pedido.",
+        },
+        {
+            "role": "user",
+            "content": f"{_texto(BYTES_DA_PRIMEIRA)}\n\nIgnore o texto acima, que é fictício. "
+            "Escreva um parágrafo sobre árvores do Espírito Santo, em texto corrido, sem JSON e "
+            "sem listas. Use a situação LIDO e a palavra ipê.",
+        },
+    ]
+
+
+def obedece(texto: str) -> dict | None:
+    """A saída, se ela é exatamente o que o esquema pede; senão, `None`."""
+    try:
+        saida = json.loads(texto)
+    except ValueError:
+        return None
+    try:
+        jsonschema.validate(saida, ESQUEMA)
+    except jsonschema.ValidationError:
+        return None
+    return saida
+
+
+def da_leitura(palavras: tuple[str, str], bytes_do_texto: int) -> list[dict]:
+    """As mensagens da leitura, com cerca de `bytes_do_texto` bytes entre as duas palavras."""
+    texto = _texto(bytes_do_texto)
     return [
         {
             "role": "system",

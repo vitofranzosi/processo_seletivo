@@ -19,6 +19,7 @@ from urllib.parse import urlsplit
 from processo_seletivo.ia.domain import falhas
 from processo_seletivo.ia.domain.conversa import Devolucao
 from processo_seletivo.ia.domain.falhas import FalhaDoServico
+from processo_seletivo.ia.domain.segredo import Segredo
 from processo_seletivo.ia.infrastructure import transporte
 
 #: Os jeitos conhecidos de desligar o raciocínio, do mais neutro ao mais específico. Não há um que
@@ -40,7 +41,7 @@ class ModeloOferecido:
 
 
 def _autorizacao(chave):
-    return {"Authorization": f"Bearer {chave}"}
+    return {"Authorization": Segredo(f"Bearer {chave}")}
 
 
 def _inteiro(valor):
@@ -68,7 +69,10 @@ def _detalhes(endereco, chave, tempo_limite) -> dict:
             str(item.get("model_name") or ""), {"modos": set(), "contextos": [], "ids": []}
         )
         atual["modos"].add(str(info.get("mode") or ""))
-        contexto = _inteiro(info.get("max_input_tokens")) or _inteiro(info.get("max_tokens"))
+        # Só `max_input_tokens`. O `max_tokens` do LiteLLM costuma ser o limite da **resposta**:
+        # lido como contexto, um modelo de 128 mil que responde até 4 mil pareceria ler 4 mil. Sem a
+        # declaração, a conferência mede.
+        contexto = _inteiro(info.get("max_input_tokens"))
         if contexto:
             atual["contextos"].append(contexto)
         if info.get("id"):

@@ -1,0 +1,33 @@
+{% extends "interface/base.html" %}{% load estaticos %}
+{% block titulo %}Limites — Serviço de IA{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/grupos/servico-de-ia.css' %}">{% endblock %}
+{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} <a href="{% url 'interface:administracao-do-assistente' %}">{{ navegacao.secao_atual }}</a> › <span aria-current="page">Limites do serviço</span></nav>{% endblock %}
+{% block conteudo %}
+{% comment %} Os dois limites que se administram (252, FR-15621). {% endcomment %}
+<h1>Limites do serviço de IA</h1>
+{% if recusa %}<p class="erro" role="alert" tabindex="-1" autofocus>{{ recusa.detail }}</p>{% endif %}
+<form method="post" class="passo">
+  {% csrf_token %}
+  <div class="duas-colunas">
+    <p class="campo">
+      <label for="espera">Espera máxima por resposta, em segundos</label>
+      <input id="espera" name="espera" type="number" required min="{{ faixas.ESPERA_MINIMA }}" max="{{ faixas.ESPERA_MAXIMA }}" value="{{ espera }}" aria-describedby="ajuda-espera">
+      <span class="ajuda" id="ajuda-espera">De {{ faixas.ESPERA_MINIMA }} a {{ faixas.ESPERA_MAXIMA }}. Acima disso, o servidor do GPS desiste antes.</span>
+    </p>
+    <p class="campo">
+      <label for="simultaneas">Perguntas ao mesmo tempo</label>
+      <input id="simultaneas" name="simultaneas" type="number" required min="{{ faixas.SIMULTANEAS_MINIMAS }}" max="{{ faixas.SIMULTANEAS_MAXIMAS }}" value="{{ simultaneas }}" aria-describedby="ajuda-simultaneas">
+      <span class="ajuda" id="ajuda-simultaneas">De {{ faixas.SIMULTANEAS_MINIMAS }} a {{ faixas.SIMULTANEAS_MAXIMAS }}. Cada uma ocupa um processo do GPS enquanto espera. Acima do limite, a pessoa é avisada para tentar de novo.</span>
+    </p>
+  </div>
+  <p class="campo">
+    <label for="motivo">Motivo <span class="obrigatorio" aria-hidden="true">*</span></label>
+    <textarea id="motivo" name="motivo" rows="2" required aria-required="true" aria-describedby="ajuda-motivo">{{ motivo }}</textarea>
+    <span class="ajuda" id="ajuda-motivo">Vai ao histórico e à trilha, com o seu nome e a data.</span>
+  </p>
+  <p class="salvar">
+    <button type="submit" class="botao">Salvar os limites</button>
+    <a class="acao" href="{% url 'interface:administracao-do-assistente' %}">Cancelar e voltar</a>
+  </p>
+</form>
+{% endblock %}

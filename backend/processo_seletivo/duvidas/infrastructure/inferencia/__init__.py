@@ -22,10 +22,112 @@ from __future__ import annotations
 
 from django.conf import settings
 
+from processo_seletivo.duvidas.infrastructure import tokens
+from processo_seletivo.ia.application import servico as institucional
+from processo_seletivo.ia.domain import destino, nomes
 from processo_seletivo.ia.domain.falhas import NAO_CONFIGURADO, FalhaDoServico
-from processo_seletivo.ia.infrastructure import transporte
+from processo_seletivo.ia.infrastructure import contagem, transporte
 
 OLLAMA, OPENROUTER = "ollama", "openrouter"
+
+
+class DoAmbiente:
+    """O serviço das variáveis `ASSISTENTE_*`: só fora de produção, para desenvolver e avaliar.
+
+    Lido das settings a cada uso, e com a porta e o contador chamados pelo módulo: é por aí que os
+    testes trocam os dois.
+    """
+
+    suspenso = False
+
+    @property
+    def nome(self):
+        return settings.ASSISTENTE_SERVICO
+
+    @property
+    def modelo(self):
+        return settings.ASSISTENTE_MODELO
+
+    @property
+    def contexto(self):
+        return settings.ASSISTENTE_CONTEXTO_TOKENS
+
+    @property
+    def tolerancia(self):
+        return settings.ASSISTENTE_TOLERANCIA_DE_TOKENS
+
+    @property
+    def simultaneas(self):
+        return settings.ASSISTENTE_TETO_SIMULTANEO
+
+    @property
+    def externo(self):
+        return self.nome == OPENROUTER
+
+    def parametros(self):
+        return parametros_configurados()
+
+    def contar(self, mensagens):
+        return tokens.contar(mensagens)
+
+    def conversar(self, mensagens, esquema, parametros):
+        return conversar(mensagens, esquema, parametros)
+
+    def reconhece(self, devolucao):
+        return devolucao.modelo == self.modelo
+
+
+class Institucional:
+    """O serviço do Ifes, configurado pela interface (252). O mesmo formato do `DoAmbiente`."""
+
+    nome = nomes.SERVICO
+
+    def __init__(self, vigente):
+        self.vigente = vigente
+        self.suspenso = vigente.suspenso
+        self.modelo = vigente.configuracao.modelo
+        self.contexto = vigente.configuracao.contexto
+        self.simultaneas = vigente.configuracao.simultaneas
+        self.contador = vigente.contador
+        self.tolerancia = self.contador.tolerancia
+
+    @property
+    def externo(self):
+        # Externo é o destino, e não o nome do serviço (252, emenda à FR-1503 da `071`). O endereço
+        # do Ifes não é; um autorizado pela implantação fora dele, sim.
+        servidor = destino.servidor_de(self.vigente.configuracao.endereco)
+        return not (destino.do_ifes(servidor) or destino.interno(servidor))
+
+    def parametros(self):
+        return {
+            **parametros_configurados(),
+            "contexto": self.contexto,
+            "raciocinio": self.vigente.configuracao.raciocinio,
+        }
+
+    def contar(self, mensagens):
+        try:
+            return self.contador.contar(mensagens)
+        except contagem.SemTokenizer as falta:
+            raise tokens.SemTokenizer(str(falta)) from falta
+
+    def conversar(self, mensagens, esquema, parametros):
+        return institucional.conversar(self.vigente, mensagens, esquema, parametros)
+
+    def reconhece(self, devolucao):
+        # Quem respondeu já foi conferido em `institucional.conversar`, pela instalação e pelo nome:
+        # o que é estranho nem chega aqui.
+        return True
+
+
+def servico_atual():
+    """Quem responde agora: o configurado pela interface; na falta dele, o do ambiente (FR-15601).
+
+    Uma leitura por pergunta, e a pergunta inteira usa a mesma: uma configuração nova no meio não
+    mistura o contador de um modelo com a resposta de outro.
+    """
+    vigente = institucional.vigente()
+    return Institucional(vigente) if vigente is not None else DoAmbiente()
 
 
 def parametros_configurados() -> dict:
@@ -52,6 +154,9 @@ def configuracao_do_servico() -> dict:
     from importlib.util import find_spec
     from pathlib import Path
 
+    configurada = institucional.ultima()
+    if configurada is not None:
+        return _configuracao_institucional(configurada)
     servico = settings.ASSISTENTE_SERVICO
     tokenizer = getattr(settings, "ASSISTENTE_TOKENIZER", "")
     credencial = bool(getattr(settings, "ASSISTENTE_CREDENCIAL", ""))
@@ -81,9 +186,26 @@ def configuracao_do_servico() -> dict:
     }
 
 
+def _configuracao_institucional(configurada) -> dict:
+    faltas = []
+    if not institucional.chave_legivel(configurada):
+        faltas.append("chave_ilegivel")
+    if configurada.estado.suspenso_em is not None:
+        faltas.append("suspenso")
+    return {
+        "completa": not faltas,
+        "faltas": faltas,
+        "servico": nomes.SERVICO,
+        "endereco": configurada.endereco,
+        "modelo": configurada.modelo,
+        "tempo_limite": configurada.espera,
+        "credencial_presente": True,
+    }
+
+
 def externo() -> bool:
-    """Se o serviço configurado sai da rede institucional (`FR-1503`)."""
-    return settings.ASSISTENTE_SERVICO == OPENROUTER
+    """Se o serviço de agora sai da rede institucional (`FR-1503`)."""
+    return servico_atual().externo
 
 
 def postar(url: str, corpo: dict, *, cabecalhos: dict | None = None) -> dict:

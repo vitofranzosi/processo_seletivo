@@ -36,6 +36,7 @@ class LiteLLMSimulado:
         self.obedece_ao_esquema = True
         self.sobrecarga = 12
         self.raciocina_sem = ()  # os campos que desligam o raciocínio; vazio, não raciocina
+        self.nome_devolvido = None  # versões antigas devolvem o nome do servidor do modelo
         self.texto = None
         self.pedidos = []
         self.autorizacoes = []
@@ -56,7 +57,7 @@ class LiteLLMSimulado:
 
     def _conteudo(self, corpo, lidos):
         if self.texto is not None and "palavra" not in corpo["messages"][-1]["content"]:
-            return self.texto
+            return self.texto(corpo["messages"]) if callable(self.texto) else self.texto
         if not self.obedece_ao_esquema:
             return "As árvores do Espírito Santo são muitas."
         tudo = "\n".join(mensagem["content"] for mensagem in corpo["messages"])
@@ -91,7 +92,7 @@ class LiteLLMSimulado:
             200,
             cabecalhos,
             {
-                "model": corpo["model"],
+                "model": self.nome_devolvido or corpo["model"],
                 "choices": [{"message": mensagem, "finish_reason": "stop"}],
                 "usage": {"prompt_tokens": lidos, "completion_tokens": 20},
             },

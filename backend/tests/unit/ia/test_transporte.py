@@ -80,6 +80,8 @@ def test_a_listagem_tambem_nao_segue(litellm, outro_destino):
         (429, "budget_exceeded", falhas.ORCAMENTO_ESGOTADO),
         (402, "", falhas.ORCAMENTO_ESGOTADO),
         (400, "context_window_exceeded", falhas.PEDIDO_NAO_ACEITO),
+        (413, "", falhas.PEDIDO_NAO_ACEITO),
+        (504, "", falhas.TEMPO_ESGOTADO),
         (500, "", falhas.INDISPONIVEL),
         (503, "", falhas.INDISPONIVEL),
     ],

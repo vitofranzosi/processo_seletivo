@@ -7,6 +7,7 @@ destino não autorizado é recusado antes de qualquer pedido, e não recebe nem 
 
 from __future__ import annotations
 
+import ipaddress
 from urllib.parse import urlsplit
 
 from django.conf import settings
@@ -77,6 +78,18 @@ def normalizar(endereco: str) -> str:
         )
     caminho = partes.path.rstrip("/").removesuffix("/v1").rstrip("/")
     return origem + caminho
+
+
+def interno(servidor: str) -> bool:
+    """Se o nome é de rede interna: endereço privado, ou nome que não existe na internet."""
+    try:
+        return ipaddress.ip_address(servidor).is_private
+    except ValueError:
+        return "." not in servidor or servidor.endswith((".local", ".internal", ".svc"))
+
+
+def servidor_de(endereco: str) -> str:
+    return (urlsplit(endereco).hostname or "").lower()
 
 
 def origem_de(endereco: str) -> str:

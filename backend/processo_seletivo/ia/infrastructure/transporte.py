@@ -138,7 +138,10 @@ def _do_http(falha) -> FalhaDoServico:
         return FalhaDoServico(
             falhas.MODELO_NAO_LIBERADO, "a chave não dá acesso ao que foi pedido (403)", provedor
         )
-    if codigo in (400, 422):
+    if codigo in (408, 504):
+        # Um proxy no caminho desistiu antes do modelo: para quem espera, é tempo esgotado.
+        return FalhaDoServico(falhas.TEMPO_ESGOTADO, ESGOTADO, provedor)
+    if codigo in (400, 413, 422):
         return FalhaDoServico(
             falhas.PEDIDO_NAO_ACEITO, f"o serviço não aceitou o pedido ({codigo})", provedor
         )

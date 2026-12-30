@@ -37,7 +37,7 @@ ficou anos sem efeito nenhum.
 novo. Não é redundância — a segunda passada é a que concede privilégio sobre as tabelas que as
 migrations acabaram de criar. O comando informa quantas protegeu, no formato `N de M`; se o
 primeiro número vier `0`, a segunda passada não rodou. O `M` cresce a cada tabela append-only nova
-— eram 18, depois 34, depois 40 com os avisos da `066`, eram **41** com as vagas acrescidas da `097`, eram **44** com a identidade institucional da `106`, eram **46** com a suspensão de pessoa da `107`, eram **49** com os documentos da convocação da `115`, eram **53** com a entrega documental à formalização da `117`, eram **55** com a publicação das inscrições da `148`, eram **58** com a publicação de convocados da `149`, eram **59** com a vaga não preenchida da `155`, eram **61** com os pareceres da deliberação e a exposição ao parecer da `165`, eram **65** com o vídeo, a abertura, o encaminhamento e a eliminação da verificação por vídeo da `166`, eram **66** com os atos de habilitação do assistente da `170`, eram **69** com o ato, o horário publicado e o documento da agenda da `167`, eram **78** com os nove atos append-only da coincidência de CPF da `182`, eram **81** com a sequência de convocação, a história externa e a chamada externa da `184`, eram **83** com a publicação do resultado da Etapa e os desfechos publicados da `185`, eram **85** com o início e as prorrogações da validade do processo seletivo da `187`, eram **86** com o cancelamento da inscrição da `190`, eram **87** com os comunicados do Edital da `192`, eram **89** com a suspensão e a retomada das inscrições da `194`, eram **91** com a renúncia à vaga e a decisão que a torna sem efeito da `208`, eram **97** com as seis da integração com o ifes-ads da `210`, eram **98** com a orientação de atendimento da `214`, eram **99** com a revisão do não atendimento da `212`, eram **100** com o texto da comissão para depois da vaga confirmada, da `241`, eram **102** com a suspensão na unidade e a reversão dela, da `249`, são **103** com o histórico do nome social da `243` — e é por isso que a armadilha é o zero,
+— eram 18, depois 34, depois 40 com os avisos da `066`, eram **41** com as vagas acrescidas da `097`, eram **44** com a identidade institucional da `106`, eram **46** com a suspensão de pessoa da `107`, eram **49** com os documentos da convocação da `115`, eram **53** com a entrega documental à formalização da `117`, eram **55** com a publicação das inscrições da `148`, eram **58** com a publicação de convocados da `149`, eram **59** com a vaga não preenchida da `155`, eram **61** com os pareceres da deliberação e a exposição ao parecer da `165`, eram **65** com o vídeo, a abertura, o encaminhamento e a eliminação da verificação por vídeo da `166`, eram **66** com os atos de habilitação do assistente da `170`, eram **69** com o ato, o horário publicado e o documento da agenda da `167`, eram **78** com os nove atos append-only da coincidência de CPF da `182`, eram **81** com a sequência de convocação, a história externa e a chamada externa da `184`, eram **83** com a publicação do resultado da Etapa e os desfechos publicados da `185`, eram **85** com o início e as prorrogações da validade do processo seletivo da `187`, eram **86** com o cancelamento da inscrição da `190`, eram **87** com os comunicados do Edital da `192`, eram **89** com a suspensão e a retomada das inscrições da `194`, eram **91** com a renúncia à vaga e a decisão que a torna sem efeito da `208`, eram **97** com as seis da integração com o ifes-ads da `210`, eram **98** com a orientação de atendimento da `214`, eram **99** com a revisão do não atendimento da `212`, eram **100** com o texto da comissão para depois da vaga confirmada, da `241`, eram **102** com a suspensão na unidade e a reversão dela, da `249`, eram **103** com o histórico do nome social da `243`, são **104** com a configuração do serviço de IA da `252` — e é por isso que a armadilha é o zero,
 e não o total.
 
 **Depois dos três, o `make preparar` semeia as Unidades** de
@@ -494,6 +494,21 @@ ao "o gerador não concede papel" é uma só** (revisão de 12/11): o C16 e o C1
 — quem concede, `treino.acessos`, só existe em memória. A equipe entra com ela pelo campo livre da
 página de acesso, marcando Formalização. O roteiro está em `doc/cenarios-de-treinamento/`.
 
+**O serviço de IA (252) se configura na página "Assistente do Edital", e não no ambiente.** É o LiteLLM
+do Ifes: endereço, chave, modelo e conferência, no app `ia`, que nenhuma função importa de volta e que
+não importa quem o usa. A última configuração da interface vence as `ASSISTENTE_*`, que só existem fora
+de produção: num banco de desenvolvimento já configurado, mudar a variável não tem efeito. Sete
+armadilhas: **o nome do modelo na resposta não prova nada**, porque o LiteLLM o reescreve com o que se
+pediu — quem respondeu vem do cabeçalho, e outra instalação **suspende** o serviço até alguém conferir;
+trocar a chave ou um limite não tira a suspensão; **todo pedido passa por `ia/infrastructure/transporte.py`**,
+que recusa redirecionamento, e é `transporte.abrir` que o teste substitui, e não `urllib.request.urlopen`;
+a chave de API nunca entra em `repr`, log, trilha, contexto de template ou mensagem de erro
+(`tests/integration/ia/test_servico.py` a procura); a chave de cifra é um arquivo que a subida cria
+(`IA_CHAVE_DE_CIFRA_ARQUIVO`), e na suíte só existe com a fixture `cofre_do_caso`; cada pedido da
+conferência faz **no máximo uma** conversa com o modelo, por causa dos 120 s do gunicorn; e o tokenizer de
+um modelo novo entra em `ia/dados/tokenizers/` — sem ele, a contagem é estimada, e produção reprova o
+modelo. O serviço simulado da suíte é `tests/fixtures/servico_de_ia.py`.
+
 **O piloto do assistente (071) pede três coisas de fora do repositório, e sem elas não chama o
 modelo.** O grupo opcional de dependências (`uv sync --extra dev --extra assistente`), que traz a
 `tokenizers`; o `tokenizer.json` do modelo, baixado para fora do repositório e apontado em
@@ -507,7 +522,7 @@ não manda a conversa sintética. O corpus da avaliação se publica por
 01/2026 do corpus. O roteiro inteiro está no quickstart da `071`.
 
 **Desde a `170`, ligar o assistente é ato na interface, e não variável.** O ambiente guarda só a
-configuração técnica — serviço, endereço, modelo, tokenizer, credencial —; quem decide é o
+configuração técnica do desenvolvimento — serviço, endereço, modelo, tokenizer, credencial —; quem decide é o
 Administrador institucional, na página "Assistente do Edital", ao lado de Unidades, com motivo e
 trilha: o piloto da gestão uma vez por implantação, a página pública Edital a Edital. **Fora de
 produção, o ato basta**, sem chave nenhuma. `ASSISTENTE_PILOTO` virou atalho de demonstração —

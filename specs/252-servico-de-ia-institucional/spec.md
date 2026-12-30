@@ -94,7 +94,8 @@ ele passa a usar o modelo, com motivo.
   cifra, todas decifram.
 - **FR-15613**: Perdido ou trocado o arquivo, a página MUST dizer que a chave precisa ser cadastrada de novo. Nada mais do GPS MUST falhar por isso.
 - **FR-15614**: Uma chave MUST valer só para a origem em que foi cadastrada. Mudar o endereço MUST exigir digitá-la de novo.
-- **FR-15615**: A chave MUST NOT aparecer, nem em parte, em página, resposta, log, trilha, histórico, mensagem de erro ou relatório de erro.
+- **FR-15615**: A chave MUST NOT aparecer, nem em parte, em página, resposta, log, trilha, histórico, mensagem de erro ou relatório de erro, inclusive
+  o da depuração.
 - **FR-15616**: Substituída, abandonada ou retirada, a chave MUST ser apagada do banco.
 
 ### A configuração
@@ -113,8 +114,10 @@ ele passa a usar o modelo, com motivo.
 - **FR-15622**: A conferência MUST ter seis itens: formato, leitura de um Edital inteiro, contagem do texto, mesmo modelo, processamento no Ifes e tempo.
 - **FR-15623**: Ela MUST usar só texto fictício, e MUST rodar em pedidos separados, cada um com no máximo uma conversa com o modelo.
 - **FR-15624**: O formato MUST ser provado por comportamento: a resposta obedece ao esquema mesmo quando a pergunta induz a sair dele.
-- **FR-15625**: A leitura MUST ser provada com um texto que enche o contexto configurado, com uma informação no começo e outra no fim. MUST valer o maior contexto que
-  passar, de 131.072 a 32.768 tokens: um Edital grande já ocupou 80 mil. Abaixo de 24.576, o modelo é reprovado.
+- **FR-15625**: A leitura MUST ser provada com um texto que enche o contexto configurado, com uma informação no começo e outra no fim. A primeira prova
+  MUST ser a da capacidade declarada, até 131.072 tokens; sem declaração, ou se ela não passar, os degraus de 131.072, 98.304, 65.536, 49.152 e
+  32.768. MUST valer só o que foi lido: texto que não encheu o contexto prova menos. O limite da resposta MUST NOT ser lido como contexto. Abaixo de
+  24.576, o modelo é reprovado.
 - **FR-15626**: Cada item MUST terminar em aprovado, reprovado ou não comprovado. O que o serviço não informa MUST ficar "não comprovado", e nunca aprovado.
 - **FR-15627**: MUST impedir o uso: formato, leitura ou tempo reprovados; substituto; processamento informado fora do Ifes. "Não comprovado" não impede, e a página MUST
   dizê-lo antes da confirmação.
@@ -125,13 +128,13 @@ ele passa a usar o modelo, com motivo.
 
 ### A contagem de tokens
 
-- **FR-15631**: Os tokenizers dos modelos conhecidos MUST vir com o sistema. A conferência MUST reconhecer qual serve, comparando com a contagem do serviço.
+- **FR-15631**: Os tokenizers dos modelos conhecidos MUST vir com o sistema. A conferência MUST reconhecer qual serve, comparando com a contagem do serviço em dois tamanhos de texto: o que ele acrescenta por chamada é fixo, e a diferença de vocabulário cresce com o texto.
 - **FR-15632**: Sem tokenizer que sirva, a contagem MUST ser estimada pela proporção medida na conferência, com margem que cubra a variação, e só fora de produção. A
   página MUST dizer "estimada". Em produção, o modelo é reprovado. *Emenda a FR-1479 da `071`, que não admitia estimativa.*
 
 ### A suspensão
 
-- **FR-15633**: Resposta de instalação fora das conferidas, com substituto, ou sem a identificação que a conferência viu, MUST ser descartada e MUST suspender o serviço.
+- **FR-15633**: Resposta de instalação fora das conferidas, com substituto, com nome de modelo que a conferência não viu, ou sem a identificação que ela viu, MUST ser descartada e MUST suspender o serviço.
 - **FR-15634**: Suspenso, o serviço MUST NOT receber pergunta. Só uma nova conferência aprovada o retoma.
 - **FR-15635**: Chave recusada e indisponibilidade MUST NOT suspender: cada pergunta termina no estado explícito, e o serviço volta sozinho.
 - **FR-15636**: Falha ou suspensão da IA MUST NOT impedir nenhuma outra página ou ato do GPS.

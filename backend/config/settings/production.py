@@ -262,6 +262,12 @@ _exigir(
     'em produção, o serviço de IA é o do Ifes e se configura na página "Assistente do Edital" da '
     "administração institucional; o Ollama e o OpenRouter diretos são só do desenvolvimento.",
 )
+# O caminho da VM do guia, para que ninguém precise escrevê-lo no arquivo de ambiente (252). A falta
+# do arquivo não impede subir: só o cadastro da chave de IA espera por ele (FR-15613).
+IA_CHAVE_DE_CIFRA_ARQUIVO = (
+    os.getenv("IA_CHAVE_DE_CIFRA_ARQUIVO", "").strip() or "/etc/processoseletivo/ia.chave"
+)
+
 # O atalho de demonstração do piloto (170, FR-7506). Em produção, o piloto se liga pelo ato do
 # Administrador institucional, com motivo e trilha; a chave ligada aqui seria uma segunda decisão,
 # sem autor, que a interface não mostraria.
