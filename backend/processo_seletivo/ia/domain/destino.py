@@ -53,6 +53,10 @@ def normalizar(endereco: str) -> str:
     try:
         partes = urlsplit(endereco)
         servidor, _ = (partes.hostname or "").lower(), partes.port
+        # O que o cliente HTTP não saberia escrever: um nome com dois pontos seguidos ou com um
+        # pedaço longo demais, e um caminho com acento. `UnicodeError` é um `ValueError`.
+        servidor.encode("idna")
+        partes.path.encode("ascii")
     except ValueError:
         raise DestinoRecusado("O endereço não é válido.") from None
     if partes.scheme not in ("https", "http") or not servidor:
