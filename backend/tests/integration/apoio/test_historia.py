@@ -161,3 +161,12 @@ def test_o_resultado_publicado_entra_e_a_lista_reservada_sai_trocada(
     (publicado,) = [e for e in _eventos(equipe, primeira) if e[1].startswith("Publicou")]
     assert publicado[0] == "Instituição"
     assert "1º lugar" in publicado[2]
+
+
+def test_o_endereco_que_nunca_entrou_tambem_e_sugerido(equipe, selecao):
+    """Olavo diz "gmail", digitou "gmial", e a procura respondia que nada havia."""
+    from tests.integration.apoio.test_procura import pedir_codigo
+
+    pedir_codigo("olavo.pires@gmial.com")
+    achados = procura.procurar(equipe("apoio").ator, "olavo.pires@gmail.com")
+    assert achados.parecidos == ["olavo.pires@gmial.com"]

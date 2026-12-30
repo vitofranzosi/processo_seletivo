@@ -172,8 +172,9 @@ def procurar(ator, termo):
 def _emails_parecidos(ator, termo):
     """Os e-mails que diferem do digitado só no domínio, e por pouco (247, FR-14943).
 
-    **Só entre os que quem consulta já alcança**: a conta com inscrição nesta unidade. Sugerir o de
-    outra contaria que ela existe.
+    **Só entre os que quem consulta já alcança**: a conta com inscrição nesta unidade, e o endereço
+    que pediu código e nunca entrou, onde mora quase todo erro de digitação. Sugerir o de conta de
+    outra unidade contaria que ela existe.
     """
     antes, arroba, dominio = canonizar(termo).rpartition("@")
     if not (antes and arroba and dominio) or " " in termo:
@@ -186,9 +187,10 @@ def _emails_parecidos(ator, termo):
         .order_by("email_canonico")
         .values_list("email_canonico", flat=True)[:TETO]
     )
+    sem_conta = [achado.endereco for achado in enderecos_sem_conta(f"{antes}@")]
     return [
         endereco
-        for endereco in achados
+        for endereco in (*achados, *(e for e in sem_conta if e.startswith(f"{antes}@")))
         if SequenceMatcher(None, dominio, endereco.rpartition("@")[2]).ratio() >= _PARECIDO
     ]
 
