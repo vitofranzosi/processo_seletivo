@@ -412,6 +412,10 @@ Estes casos são requisitos. Cada um tem linha na matriz de rastreabilidade.
   por inércia MUST continuar individuais, com fundamento informado por quem registra: são decisão sobre
   uma pessoa.
 
+  > **Emendado pela `251` (FR-15500, 30/12/2026):** o **aceite** de quem já teve tudo conferido passa a poder ser
+  > registrado em lote, com fundamento derivado. Os outros cinco continuam individuais. Quando esta regra foi escrita, o
+  > aceite era a única análise; desde a `115`, ela vem antes, documento a documento.
+
 ### A apuração seguinte
 
 - **FR-882**: Quando a única causa de obsolescência da apuração vigente de um recorte é um desfecho de

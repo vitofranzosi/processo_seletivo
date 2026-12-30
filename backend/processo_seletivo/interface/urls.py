@@ -28,6 +28,7 @@ from processo_seletivo.interface import (
     unidades,
     verificacao,
     views,
+    views_confirmar_vagas,
     views_da_nao_preenchida,
     views_da_sequencia,
     views_depois_da_vaga,
@@ -941,6 +942,11 @@ urlpatterns = [
         "editais/<uuid:edital_id>/marcos/<uuid:marco_id>/convocacao/<uuid:convocacao_id>",
         views.convocacao_da_pessoa,
         name="convocacao-da-pessoa",
+    ),
+    path(
+        "editais/<uuid:edital_id>/marcos/<uuid:marco_id>/convocacao/confirmar-vagas",
+        views_confirmar_vagas.confirmar_vagas_em_lote,
+        name="confirmar-vagas-em-lote",
     ),
     # O que a comissão diz a quem teve a vaga confirmada (241): do Perfil, a partir da convocação.
     path(

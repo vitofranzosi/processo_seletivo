@@ -47,6 +47,7 @@ DO_ATENDIMENTO = (
     "_quadro_do_atendimento.html",
     "_atos_da_convocacao.html",
     "nao_atendimento_conferir.html",
+    "confirmar_vagas.html",
 )
 
 
@@ -211,6 +212,11 @@ BOTOES = {
             'Registrar o não atendimento {{ pessoas|length|plural:"da,das" }} {{ pessoas|length }}',
         ),
     ],
+    # Confirma a vaga, e por isso não é o botão de perigo (251).
+    "confirmar_vagas.html": [
+        ("acao", "Atualizar o texto"),
+        ("botao", "Confirmar as vagas marcadas"),
+    ],
     "convocacao_historico.html": [],
     "matriculas.html": [("botao", "Ver o que sairá vazio"), ("botao", "Baixar o arquivo")],
 }
@@ -257,12 +263,13 @@ def test_nenhuma_acao_que_nao_se_desfaz_ganhou_peso():
     # lote o desenho de perigo, que ele não tinha; "Filtrar" e "Atualizar o texto" não são ato.
     # A `225` (FR-12766) deixou o vermelho só para o que retira, cancela ou encerra: classificar,
     # que faz o certame avançar, passou ao desenho comum.
+    # O da `251` confirma vagas em lote: o mesmo desenho do aceite de um só, que ele é.
     assert desenhos == {
-        "botao": 22,
+        "botao": 23,
         "botao{% if fixar_por_fazer %} secundario{% endif %}": 1,
         "botao{% if fixar_e_a_vez %} secundario{% endif %}": 1,
         "botao perigoso": 2,
-        "acao": 4,
+        "acao": 5,
     }
 
 

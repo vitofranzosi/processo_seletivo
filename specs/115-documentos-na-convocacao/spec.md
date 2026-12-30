@@ -882,6 +882,9 @@ Cada caso-limite aponta o requisito que o rege, e entra na rastreabilidade como 
   *abertas por você*.
 - **FR-3609**: MUST NOT existir conferência em lote nem "conferir todos". O aceite continua
   individual (FR-881 da `050`).
+
+  > **Emendado pela `251` (FR-15500, FR-15504, 30/12/2026):** a primeira frase continua valendo. O aceite de quem já teve
+  > tudo conferido pode ser registrado em lote.
 - **FR-3610**: A linha cujo desfecho vigente inclui na ocupação MUST mostrar *"Apto para
   formalização"*. As telas desta feature MUST NOT dizer *encaminhado*, *matriculado*, *matrícula
   efetivada*, *bolsa concedida*, *vinculado* nem *contratado*.

@@ -53,6 +53,27 @@ def do_nao_atendimento(*, edital, recorte):
     return NAO_ATENDIMENTO.format(edital=edital, recorte=recorte)
 
 
+def do_aceite(*, edital, vaga, lista, documentos, entrega_pessoal, nao_se_aplicam, requerimento):
+    """O fundamento do aceite registrado em lote (251, FR-15525): só o que consta desta pessoa.
+
+    **O formulário do Requerimento foi enviado, e não conferido**: nada no GPS registra que alguém o
+    leu, e o texto é mostrado ao candidato.
+    """
+    fatos = []
+    if documentos:
+        fatos.append(
+            "a comissão recebeu pessoalmente e conferiu os documentos exigidos"
+            if entrega_pessoal
+            else "a comissão conferiu os documentos exigidos"
+        )
+    if nao_se_aplicam:
+        fatos.append(f"considerou que não se aplica: {', '.join(nao_se_aplicam)}")
+    if requerimento:
+        fatos.append("o Requerimento de Matrícula foi enviado")
+    ditos = fatos[0] if len(fatos) == 1 else f"{', '.join(fatos[:-1])} e {fatos[-1]}"
+    return f"Aceite da convocação para {vaga}, lista {lista}, {edital}: {ditos}."
+
+
 def com_complemento(texto, complemento):
     """O texto derivado, e o complemento depois dele — nunca no lugar dele."""
     extra = (complemento or "").strip()
@@ -98,6 +119,7 @@ __all__ = [
     "NAO_ATENDIMENTO",
     "com_complemento",
     "com_o_grupo",
+    "do_aceite",
     "da_convocacao",
     "do_grupo",
     "do_nao_atendimento",

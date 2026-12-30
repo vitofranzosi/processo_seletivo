@@ -1,0 +1,16 @@
+{% load interface_extras %}{% comment %}
+Quem pode ter a vaga confirmada, uma linha por pessoa (251, FR-15511). A caixa a retira. O que foi conferido
+vem com quem conferiu por último: quem confirma responde pelo que outra pessoa leu.
+{% endcomment %}<div class="moldura-do-quadro"><table class="relacao sem-envio a-confirmar">
+  <caption class="oculto">{{ legenda }}</caption>
+  <thead><tr><th scope="col" class="numero"><span class="oculto">Confirmar</span></th><th scope="col">Candidato</th><th scope="col">Documentos</th><th scope="col">Última conferência</th>{% if requerimento_a_todas %}<th scope="col">Formulário do Requerimento</th>{% endif %}{% if varia_o_vencimento %}<th scope="col">Vencimento</th>{% endif %}</tr></thead>
+  <tbody>
+  {% for linha in linhas %}{% with c=linha.resposta.documentos.contagens ultima=linha.ultima_conferencia %}
+  <tr><td class="numero"><input type="checkbox" form="confirmar-vagas" name="{{ campo }}" value="{{ linha.valor }}"{% if linha.marcada %} checked{% endif %} aria-label="Confirmar a vaga de {{ linha.inscricao.nome }}"></td><th scope="row">{% include "interface/_quem_na_linha.html" %}</th>
+    <td>{% if c.total %}{{ c.conformes }} de {{ c.total }} {{ c.conformes|plural:"conforme,conformes" }}{% if c.nao_se_aplica %} <span class="caso-da-linha">{{ c.nao_se_aplica }} não se aplica</span>{% endif %}{% if c.a_apresentar %} <span class="caso-da-linha">{{ c.a_apresentar }} facultativo não enviado</span>{% endif %}{% else %}Nenhum pedido{% endif %}</td>
+    <td>{% if ultima %}<span class="so-no-estreito">Conferido por </span>{% nome_de_pessoa ultima.conferido_por %} <span class="caso-da-linha">em {{ ultima.conferido_em|date:"d/m/Y" }}</span>{% else %}Sem documento{% endif %}</td>
+    {% if requerimento_a_todas %}<td><span class="so-no-estreito">Formulário: </span>Enviado em {{ linha.resposta.requerimento.enviado_em|date:"d/m/Y" }}</td>{% endif %}
+    {% if varia_o_vencimento %}<td>{% if linha.convocacao.vencimento %}<span class="so-no-estreito">Vence em </span>{{ linha.convocacao.vencimento|date:"d/m/Y H:i" }}{% else %}Sem vencimento{% endif %}</td>{% endif %}</tr>
+  {% endwith %}{% endfor %}
+  </tbody>
+</table></div>

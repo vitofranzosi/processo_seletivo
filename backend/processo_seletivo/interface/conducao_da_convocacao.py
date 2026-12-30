@@ -589,7 +589,7 @@ RELACOES = {
     "a_conferir": Consulta(passos=(atendimento.CONFERIR,)),
     "pendencia": Consulta(grupo=atendimento.EM_CURSO, pendente=QUALQUER),
     "aguardando_documentos": Consulta(passos=(atendimento.DOCUMENTOS,)),
-    "prontas": Consulta(passos=(atendimento.PRONTA,)),
+    "prontas": Consulta(grupo=atendimento.PRONTAS),
     "com_desfecho": Consulta(grupo=atendimento.DECIDIDA),
     "a_rever": Consulta(passos=(atendimento.REVER,)),
 }
@@ -749,7 +749,7 @@ def indice(
         ("a_conferir", "com documento a conferir", confere),
         ("pendencia", "com pendência, aguardando o candidato", False),
         ("aguardando_documentos", "aguardando o envio dos documentos", False),
-        ("prontas", "prontas para o desfecho", pode_emitir),
+        ("prontas", "prontas para confirmação", pode_emitir),
     ):
         pessoas, url = relacao(chave)
         if chave in ("a_conferir", "pendencia", "prontas") or pessoas:

@@ -308,6 +308,7 @@ QUEM_CARREGA = {
         # A página da pessoa e a conferência do lote (216), na mesma coluna.
         "convocacao_pessoa.html",
         "nao_atendimento_conferir.html",
+        "confirmar_vagas.html",
         "ordenacao.html",
         "ordenacao_confirmar.html",
     },
@@ -456,8 +457,8 @@ QUEM_CARREGA = {
             # A seção Barema do cartão da Etapa (146).
             "compor-etapas",
             "compor-revisao",
-            # A conferência do não atendimento em lote (216).
-            "nao-atendimento-conferir",
+            # A confirmação de vagas em lote (251).
+            "confirmar-vagas",
             "duvidas",
             "inscricao-detalhe",
             # O kit de divulgação (111).
@@ -474,6 +475,11 @@ QUEM_CARREGA = {
             "visao-geral",
         )
     },
+    # A conferência do não atendimento em lote (216), que a confirmação de vagas também usa (251).
+    "interface/telas/nao-atendimento-conferir.css": {
+        "nao_atendimento_conferir.html",
+        "confirmar_vagas.html",
+    },
     # A da agenda da Etapa (167), na moldura que era também a de convocar; a de convocar tem a dela
     # desde a 215.
     "interface/telas/convocacao-conferir.css": {"agenda_conferir.html"},
@@ -485,6 +491,7 @@ QUEM_CARREGA = {
         "convocacao_documentos.html",
         "convocacao_pessoa.html",
         "nao_atendimento_conferir.html",
+        "confirmar_vagas.html",
     },
     # Os documentos de uma convocação (115), que a página da pessoa também mostra (216).
     "interface/telas/convocacao-documentos.css": {
@@ -496,6 +503,7 @@ QUEM_CARREGA = {
         "convocacao.html",
         "convocacao_pessoa.html",
         "nao_atendimento_conferir.html",
+        "confirmar_vagas.html",
         # O quadro do setor da formalização (218) usa os mesmos grupos, relação e sinais.
         "formalizacao_edital.html",
         "formalizacao_pessoa.html",
