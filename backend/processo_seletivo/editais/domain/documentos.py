@@ -14,6 +14,7 @@ candidato PcD", que o Edital escreve numa frase e o recorte por identidade só d
 from dataclasses import dataclass
 
 from processo_seletivo.editais.domain.perfis import RecusaDeCampo
+from processo_seletivo.shared.texto import dobrar
 
 SEM_RESTRICAO = None
 
@@ -52,6 +53,23 @@ def e_a_assinatura_do_responsavel(requisito) -> bool:
         isinstance(requisito, dict)
         and requisito.get("identityEvidenceKind") == ASSINATURA_DO_RESPONSAVEL
     )
+
+
+def requerimentos_em_documento(requisitos) -> list[tuple[int, dict]]:
+    """`(posição, requisito)` dos que pedem o Requerimento de Matrícula em papel (029, FR-395a).
+
+    **Pelo nome, e por isso só alimenta aviso**: nada no conteúdo diz que um documento é o
+    Requerimento, e o que se chamar só "Anexo II" escapa. O assinado pelo responsável fica de fora:
+    ele sai do formulário do GPS, e não o repete.
+    """
+    return [
+        (posicao, requisito)
+        for posicao, requisito in enumerate(requisitos if isinstance(requisitos, list) else [])
+        if isinstance(requisito, dict)
+        and "requerimento de matricula"
+        in " ".join(dobrar(str(requisito.get("name") or "")).split())
+        and not e_a_assinatura_do_responsavel(requisito)
+    ]
 
 
 def exige_a_assinatura(conteudo) -> bool:
