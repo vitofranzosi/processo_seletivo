@@ -220,7 +220,7 @@ INVENTARIO = {
     "apoio-reenviar-confirmacao": (FORA, FORA_APOIO),
     "apoio-recuperar": (FORA, FORA_APOIO),
     "acessos-conceder": (FORA, FORA_ADMINISTRACAO),
-    "acessos-revogar": (FORA, FORA_ADMINISTRACAO),
+    "acessos-pessoa-papeis": (FORA, FORA_ADMINISTRACAO),
     "acessos-pessoa-suspender": (FORA, FORA_ADMINISTRACAO),
     "acessos-pessoa-reverter": (FORA, FORA_ADMINISTRACAO),
     "acessos-formalizacao": (FORA, FORA_ADMINISTRACAO),

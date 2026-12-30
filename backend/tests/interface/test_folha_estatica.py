@@ -391,6 +391,9 @@ QUEM_CARREGA = {
         "apoio/recuperar.html",
         # Os Editais da formalização (117), ao lado dos vínculos da unidade.
         "acessos_formalizacao.html",
+        # Os papéis de uma pessoa, de uma vez (254).
+        "acessos_papeis.html",
+        "acessos_papeis_conferir.html",
     },
     # A entrega documental à formalização (117): a lista, a página do Edital, a verificação, as
     # recusas da exportação e a definição na condução dividem a folha.
