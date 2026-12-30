@@ -30,8 +30,9 @@ TOLERANCIA = 0.02
 #: A proporção entre bytes e tokens muda de um texto para outro: o que se estima leva esta folga
 #: para cima, e só se acusa corte abaixo da mesma folga para baixo.
 MARGEM_DA_ESTIMATIVA = 0.15
-#: A diferença máxima para reconhecer um tokenizer, na leitura do texto longo.
-RECONHECIMENTO = 0.03
+#: Quanto o tokenizer pode errar no texto longo, descontado o que o serviço acrescenta por chamada.
+#: Bem abaixo da `TOLERANCIA`: um parecido, de outra família, faria toda resposta parecer cortada.
+RECONHECIMENTO = 0.005
 
 
 class SemTokenizer(Exception):
@@ -103,18 +104,27 @@ class Contador:
         )
 
 
-def reconhecer(mensagens, informados: int) -> tuple[str, int]:
-    """`(tokenizer, tokens do texto)` do que mais se aproxima do que o serviço disse, ou `("", 0)`.
+def reconhecer(curta, longa) -> tuple[str, int, int]:
+    """`(tokenizer, tokens do texto longo, acréscimo por chamada)`, ou `("", 0, 0)`.
 
-    Comparado num texto longo, em que o molde da conversa e o esquema da saída somem na diferença.
+    Cada prova é `(mensagens, tokens que o serviço disse ter lido)`. **São duas porque uma não
+    separa as causas**: o molde da conversa e o esquema custam o mesmo num texto curto e num longo,
+    e a diferença de vocabulário cresce com o texto. A curta mede o acréscimo; a longa, o
+    vocabulário.
     """
-    melhor = ("", 0)
+    melhor = ("", 0, 0)
     menor = RECONHECIMENTO
+    if not (curta[1] and longa[1]):
+        return melhor
     for nome in disponiveis():
-        texto = sum(contar_com(nome, mensagem["content"]) for mensagem in mensagens)
-        diferenca = abs(informados - texto) / max(informados, 1)
+        contados = [
+            sum(contar_com(nome, mensagem["content"]) for mensagem in mensagens)
+            for mensagens, _ in (curta, longa)
+        ]
+        acrescimo = curta[1] - contados[0]
+        diferenca = abs(longa[1] - contados[1] - acrescimo) / longa[1]
         if diferenca <= menor:
-            melhor, menor = (nome, texto), diferenca
+            melhor, menor = (nome, contados[1], acrescimo), diferenca
     return melhor
 
 

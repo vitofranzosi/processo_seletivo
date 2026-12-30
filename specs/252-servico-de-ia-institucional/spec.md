@@ -128,7 +128,7 @@ ele passa a usar o modelo, com motivo.
 
 ### A contagem de tokens
 
-- **FR-15631**: Os tokenizers dos modelos conhecidos MUST vir com o sistema. A conferência MUST reconhecer qual serve, comparando com a contagem do serviço.
+- **FR-15631**: Os tokenizers dos modelos conhecidos MUST vir com o sistema. A conferência MUST reconhecer qual serve, comparando com a contagem do serviço em dois tamanhos de texto: o que ele acrescenta por chamada é fixo, e a diferença de vocabulário cresce com o texto.
 - **FR-15632**: Sem tokenizer que sirva, a contagem MUST ser estimada pela proporção medida na conferência, com margem que cubra a variação, e só fora de produção. A
   página MUST dizer "estimada". Em produção, o modelo é reprovado. *Emenda a FR-1479 da `071`, que não admitia estimativa.*
 

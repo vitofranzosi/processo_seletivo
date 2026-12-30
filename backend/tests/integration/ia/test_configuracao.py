@@ -208,6 +208,77 @@ def test_o_arquivo_nasce_so_do_dono_e_nunca_e_sobrescrito(cofre_do_caso):
     assert cofre_do_caso.read_bytes() == antes
 
 
+def test_a_escrita_que_falha_nao_deixa_arquivo_e_a_proxima_cria(settings, tmp_path, monkeypatch):
+    destino_ = tmp_path / "novo" / "ia.chave"
+    settings.IA_CHAVE_DE_CIFRA_ARQUIVO = str(destino_)
+
+    def disco_cheio(*args):
+        raise OSError(28, "No space left on device")
+
+    with monkeypatch.context() as cheio:
+        cheio.setattr(cofre.os, "fchmod", disco_cheio)
+        with pytest.raises(OSError, match="space"):
+            cofre.criar_arquivo()
+    assert list(destino_.parent.iterdir()) == []
+    assert cofre.criar_arquivo() is True
+    assert cofre.disponivel()
+    assert [item.name for item in destino_.parent.iterdir()] == ["ia.chave"]
+
+
+@pytest.mark.parametrize("trocar", [False, True])
+def test_a_chave_de_cifra_que_some_no_meio_e_recusa_e_nao_mostra_a_chave(
+    litellm, ator, rf, settings, monkeypatch, trocar
+):
+    """O relatório de erro mostra as variáveis de cada função: nenhuma pode ser a chave em claro."""
+    import sys
+
+    from django.views.debug import ExceptionReporter
+
+    if trocar:
+        configurar(ator, litellm)
+    litellm.chaves.add(OUTRA)
+    listar = configuracao._listar
+
+    def e_some(*args):
+        ofertas = listar(*args)
+        settings.IA_CHAVE_DE_CIFRA_ARQUIVO = ""
+        return ofertas
+
+    monkeypatch.setattr(configuracao, "_listar", e_some)
+    with pytest.raises(DomainError) as recusa:
+        if trocar:
+            configuracao.trocar_a_chave(ator, chave=OUTRA, motivo="x")
+        else:
+            configuracao.conectar(ator, endereco=litellm.endereco, chave=OUTRA)
+    assert recusa.value.code == nomes.SEM_CHAVE_DE_CIFRA
+
+    settings.DEBUG = True
+    try:
+        cofre.cifrar(OUTRA, origem="https://ia.ifes.edu.br")
+    except cofre.SemChaveDeCifra:
+        quadros = ExceptionReporter(rf.get("/"), *sys.exc_info()).get_traceback_frames()
+    # O quadro do próprio teste tem a constante; interessam os do cofre.
+    vistas = [quadro["vars"] for quadro in quadros if quadro["function"] == "cifrar"]
+    assert vistas and vistas[0]
+    assert OUTRA not in str(vistas)
+
+
+def test_a_conferencia_de_antes_nao_tira_a_suspensao(litellm, ator):
+    """Só uma conferência nova retoma (FR-15634): a de antes provou o modelo que já não responde."""
+    antiga = conferir(ator, litellm)
+    configuracao.usar(ator, conferencia_id=antiga.id, motivo="primeira")
+    estado = servico.ultima().estado
+    estado.suspenso_em = timezone.now()
+    estado.save()
+    with pytest.raises(DomainError) as recusa:
+        configuracao.usar(ator, conferencia_id=antiga.id, motivo="de novo")
+    assert recusa.value.code == nomes.CONFERENCIA_NAO_APROVADA
+    assert servico.vigente().suspenso
+    nova = conferir(ator, litellm, chave=servico.ultima().chave)
+    configuracao.usar(ator, conferencia_id=nova.id, motivo="conferida")
+    assert not servico.vigente().suspenso
+
+
 def test_a_configuracao_nao_se_altera_nem_se_apaga(litellm, ator):
     if connection.vendor != "postgresql":
         pytest.skip("o gatilho é do PostgreSQL")
