@@ -681,6 +681,17 @@ fieldset.campo{border:0;padding:0;min-width:0}
 .lido.na-altura-do-campo .valor-do-lido{display:flex;align-items:center;min-height:var(--altura-do-campo);font-size:1.0625rem}
 .lido a{display:inline-block;padding:.2rem 0}
 .so-o-link{align-self:end;margin-bottom:-.2rem}
+/* **O rótulo de duas linhas não desalinha a linha.** A fonte é a do aparelho, e com uma mais larga
+   "Data de nascimento Falta" quebrava e empurrava só o campo dele. Cada campo ocupa quatro faixas da
+   grade de fora — rótulo, controle e os recados embaixo —, e o rótulo mais alto vale para todos. O vão
+   sai do campo, e não da grade: faixa sem recado não abre buraco. */
+@supports (grid-template-rows:subgrid){
+  .assunto:not(.quem-e) .campos-do-passo{row-gap:0;margin-bottom:-1rem}
+  .assunto:not(.quem-e) .campos-do-passo :is(.campo,.lido){grid-row:span 4;padding-bottom:1rem}
+  .assunto:not(.quem-e) .campos-do-passo :is(div.campo,.lido):not([hidden]){display:grid;grid-template-rows:subgrid;
+    grid-template-columns:minmax(0,1fr)}
+  .campos-do-passo :is(div.campo>label,.lido>.nome-do-lido){align-self:end}
+}
 /* As faixas da renda descem pela coluna, na ordem do valor (UX-4176). A última não é faixa: é preferir
    não dizer, e fica à parte. */
 .requerimento .pergunta>legend{margin:0 0 .5rem;font-size:1.0625rem}

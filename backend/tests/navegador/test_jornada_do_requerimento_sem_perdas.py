@@ -315,6 +315,10 @@ class TestOPreenchimento:
         expect(pagina.locator(".faltam")).to_be_visible()
         pagina.locator(".documentos-recolhidos > summary").click()
         assert pagina.evaluate(DESALINHADAS) == []
+        # E com a letra larga, que quebra o rótulo em duas linhas: a fonte é a do aparelho, e este é
+        # o espaçamento que a WCAG (1.4.12) manda a página aguentar.
+        pagina.evaluate("document.body.style.letterSpacing = '.12em'")
+        assert pagina.evaluate(DESALINHADAS) == []
         fechadas = [fim for fim in lido["linhas"] if abs(fim - lido["fim"]) <= 1]
         assert len(fechadas) >= 3, lido
 

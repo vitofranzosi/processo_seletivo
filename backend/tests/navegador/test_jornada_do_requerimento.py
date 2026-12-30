@@ -301,7 +301,9 @@ def test_trocar_o_cep_troca_o_endereco_que_veio_dele(
     fx = jornada.Montagem(gestor, api_client, manager_headers, process_payload)
     pessoa = jornada.montar("B", fx).pessoa
     pagina = tela.candidato(pessoa, viewport=DESKTOP)
-    pagina.goto(f"{tela.servidor.url}/selecoes/inscricoes/{pessoa.id}/acompanhamento")
+    # O caminho inteiro, e não o endereço da hora: a volta à convocação tem âncora, e a parte colada
+    # depois dela se perdia quando a leitura chegava antes da página seguinte.
+    contato = f"{tela.servidor.url}/selecoes/inscricoes/{pessoa.id}/requerimento?parte=contato"
 
     def informar(cep, rua, bairro, municipio):
         pagina.locator("#cep").fill(cep)
@@ -311,19 +313,16 @@ def test_trocar_o_cep_troca_o_endereco_que_veio_dele(
         expect(pagina.locator("#bairro")).to_have_value(bairro)
         expect(pagina.locator("#uf")).to_be_disabled()
 
-    pagina.get_by_role("link", name="Preencher o Requerimento de Matrícula").first.click()
-    pagina.goto(pagina.url + "?parte=contato")
-    pagina.wait_for_load_state("domcontentloaded")
+    pagina.goto(contato)
     vitoria = ("29040-860", "Rua Barão de Mauá", "Jucutuquara", "Vitória")
     vila_velha = ("29100-010", "Avenida Champagnat", "Centro de Vila Velha", "Vila Velha")
     informar(*vila_velha)
     informar(*vitoria)
     pagina.get_by_role("button", name="Salvar e sair").click()
+    expect(pagina.locator("#cep")).to_have_count(0)
 
     # Guardado e reaberto, o endereço continua sendo do CEP — e sai com ele.
-    pagina.get_by_role("link", name="Preencher o Requerimento de Matrícula").first.click()
-    pagina.goto(pagina.url + "?parte=contato")
-    pagina.wait_for_load_state("domcontentloaded")
+    pagina.goto(contato)
     expect(pagina.locator("#logradouro")).to_have_value("Rua Barão de Mauá")
     informar(*vila_velha)
     expect(pagina.locator("#aviso-do-cep")).to_have_text(
