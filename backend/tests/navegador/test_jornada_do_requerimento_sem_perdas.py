@@ -241,6 +241,20 @@ class TestOsBotoesDoNavegador:
         assert len(pedidos) == 1
 
 
+# As linhas de campos em que algum controle ficou mais baixo que o vizinho.
+DESALINHADAS = """() => {
+  const linhas = {};
+  document.querySelectorAll('.campos-do-passo .campo').forEach((c) => {
+    const topo = c.getBoundingClientRect().top;
+    const controle = c.querySelector('input:not([type=radio]), select, .opcoes-em-linha');
+    if (!c.offsetWidth) return;
+    const chave = Math.round(topo);
+    (linhas[chave] ||= []).push([c.innerText, Math.round(controle.getBoundingClientRect().top)]);
+  });
+  return Object.values(linhas).filter((l) => new Set(l.map((x) => x[1])).size > 1);
+}"""
+
+
 class TestOPreenchimento:
     def test_a_data_que_nao_existe_se_explica_no_campo(self, pagina, pessoa):
         """FR-14806: a frase embaixo do campo, ligada a ele, e nada do que se digitou some."""
@@ -278,7 +292,7 @@ class TestOPreenchimento:
         expect(pagina.get_by_text("Conte do que você precisa, ou desmarque")).to_be_visible()
         assert gravado(pessoa).renda_por_pessoa_faixa == "", "marcada e em branco, nada seguiu"
 
-    @pytest.mark.parametrize("largura", [320, 820, 1366, 1920])
+    @pytest.mark.parametrize("largura", [320, 820, 1093, 1366, 1920])
     def test_as_linhas_fecham_na_margem_do_painel(self, tela, pessoa, largura):  # noqa: F811
         """UX-4170, UX-4173, UX-4174: a sobra à direita não volta, e nada rola para o lado."""
         medir = """() => {
@@ -296,6 +310,11 @@ class TestOPreenchimento:
         lido = pagina.evaluate(medir)
         assert lido["sobra"] <= 0
         assert max(lido["linhas"]) <= lido["fim"] + 1, "nenhum campo sai do painel"
+        # Com "Falta" em todos os rótulos, os campos de uma linha continuam na mesma altura.
+        continuar(pagina)
+        expect(pagina.locator(".faltam")).to_be_visible()
+        pagina.locator(".documentos-recolhidos > summary").click()
+        assert pagina.evaluate(DESALINHADAS) == []
         fechadas = [fim for fim in lido["linhas"] if abs(fim - lido["fim"]) <= 1]
         assert len(fechadas) >= 3, lido
 

@@ -151,6 +151,9 @@ class TestNaInscricaoAPagina:
         assert "Etapa 1 de 3" in pagina
         assert f'<a href="{da_inscricao(na_inscricao)}">← Voltar à sua inscrição</a>' in pagina
         assert "Este requerimento faz parte da sua inscrição" in pagina
+        cabecalho = pagina.split('class="cabeca-do-requerimento"')[1].split("</p>\n  \n")[0]
+        assert "Professor de Informática" in cabecalho
+        assert re.search(r"Processo Seletivo \d{4} · Edital \d+/\d{4}", cabecalho)
         assert "Salvar e sair" in pagina
         assert pagina.count('class="principal"') == 1, "uma ação principal só"
         assert "Suas respostas são salvas quando você continua." in pagina

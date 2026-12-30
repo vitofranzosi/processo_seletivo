@@ -139,7 +139,7 @@ CAMPOS_PESSOAIS = (
     _campo("nome_da_mae", medida="tomar-6", autocomplete="off"),
     _campo("nome_do_pai", medida="tomar-6", autocomplete="off"),
     # **Os seis de documento são facultativos desde a `242`** (FR-14440), e nascem recolhidos.
-    _campo("rg"),
+    _campo("rg", "Número da identidade"),
     _campo("rg_orgao_emissor", exemplo="SSP"),
     _campo("rg_expedido_em", tipo=DATA),
     # Aceitos com a pontuação do cartão, e guardados sem ela (`FR-387`).

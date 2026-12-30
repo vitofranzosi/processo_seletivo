@@ -19,7 +19,7 @@ Registro Acadêmico.
 <div class="cabeca-do-requerimento">
   <p class="voltar"><a href="{{ destino.url }}">← {{ destino.voltar }}</a></p>
   <h1>{% if conferindo %}Atualizar o Requerimento de Matrícula{% else %}Requerimento de Matrícula{% endif %}</h1>
-  <p class="sub">{{ perfil.nome }} <span class="do-edital">Edital {{ selecao.numero }}/{{ selecao.ano }}</span></p>
+  <p class="sub">{{ perfil.nome }} <span class="do-edital">{{ selecao.processo_titulo }} · Edital {{ selecao.numero }}/{{ selecao.ano }}</span></p>
   {% comment %}O prazo, no formato único, ou a frase do prazo que não começou (118, FR-3753).{% endcomment %}
   {% if prazo_do_requerimento %}<p class="prazo-do-requerimento">{{ prazo_do_requerimento.frase }}{% if prazo_do_requerimento.ate %} <strong>{{ prazo_do_requerimento.ate }}.</strong>{% endif %}</p>{% endif %}
   {% comment %}

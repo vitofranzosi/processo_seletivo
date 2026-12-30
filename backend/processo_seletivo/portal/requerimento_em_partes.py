@@ -174,8 +174,8 @@ def _endereco(r):
 
 DO_ENDERECO = ("logradouro", "numero", "complemento", "bairro", "municipio", "uf", "cep")
 
-# O que se diz da resposta em branco. **No lugar dela, e não numa frase no fim**: quem confere vê o que
-# deixou de responder junto do que respondeu.
+# O que se diz da resposta em branco. **No lugar dela, e não numa frase no fim**: quem confere vê o
+# que deixou de responder junto do que respondeu.
 NAO_INFORMADO = "Não informado"
 EM_BRANCO = {"necessidade_especifica": "Não pedi atendimento específico"}
 

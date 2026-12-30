@@ -767,6 +767,10 @@ fieldset.campo{border:0;padding:0;min-width:0}
 }
 @media (min-width:40rem) and (max-width:63.99rem){
   .passos-do-requerimento li{font-size:.875rem}
+}
+/* Quatro campos só cabem lado a lado com o rótulo numa linha: abaixo disto ele quebrava, e empurrava
+   só o campo dele para baixo. */
+@media (min-width:40rem) and (max-width:77.99rem){
   .requerimento .campo.tomar-3,.lido.tomar-3:not(.do-cpf){grid-column:span 6}
 }
 @media (min-width:64rem){

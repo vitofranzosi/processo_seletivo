@@ -475,7 +475,7 @@ class TestASessaoQueAcaba:
 
 
 def test_a_renda_antiga_se_le_como_soma_da_familia():
-    """242, FR-14432: a conferência e o enviado não chamam de "por pessoa" o que se declarou somado."""
+    """242, FR-14432: não se chama de "por pessoa" o que se declarou somado."""
 
     def renda(**declarado):
         requerimento = RequerimentoDeMatricula(**declarado)

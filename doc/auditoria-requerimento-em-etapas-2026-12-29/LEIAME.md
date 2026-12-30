@@ -1,6 +1,6 @@
 # Auditoria do Requerimento em etapas, 29/12/2026
 
-Da [spec 246](../../specs/246-requerimento-em-etapas/spec.md), no sistema real, com um navegador de verdade. Os dados são fictícios.
+Da [spec 246](../../specs/246-requerimento-em-etapas/spec.md), no sistema real, com um navegador de verdade. Os dados são fictícios. As capturas são da versão com o [refino visual](../refino-visual-do-requerimento-2026-12-29/LEIAME.md), do mesmo dia.
 
 ## Antes e depois
 
@@ -10,15 +10,15 @@ Da [spec 246](../../specs/246-requerimento-em-etapas/spec.md), no sistema real, 
 
 | No celular de 375 × 812 | Original | Em etapas |
 |---|---|---|
-| Altura | 5,5 telas | 2,0 · 1,1 (1,8 com o endereço) · 1,4 · 2,3 na conferência |
+| Altura | 5,5 telas | 2,4 · 1,2 (1,6 com o endereço) · 1,8 · 2,6 na conferência |
 | Primeira pergunta | depois de uma tela inteira | na primeira tela |
 | O que falta | uma lista no topo | "Falta" no campo e o total junto do botão |
 | Quanto falta | não se vê | "Etapa 2 de 4" |
-| O que está salvo | uma frase no fim | "Salvo às 17h35", a cada passo |
+| O que está salvo | uma frase no fim | "Respostas salvas às 17h35", a cada passo |
 | Conferir antes de enviar | não havia | sim, com *Editar* em cada parte |
 | Depois de enviar, na convocação | página do enviado, sem o próximo passo | a convocação, que diz o que vem depois |
 
-A captura original é da inscrição, e as novas, da convocação: o cabeçalho e os dados da pessoa diferem. As etapas custam três toques a mais, os de *Continuar*.
+A captura original é da inscrição, e as novas, da convocação: o cabeçalho e os dados da pessoa diferem. As etapas custam três toques a mais, os de *Continuar*. O refino deixou dados pessoais e renda mais altos no celular do que a primeira versão em etapas, pelos títulos dos assuntos e pelas faixas à vista (D-011).
 
 ## Os seis casos
 
@@ -55,10 +55,11 @@ A captura original é da inscrição, e as novas, da convocação: o cabeçalho 
 - Quem preenchia só pelo teclado passava reto pela cidade, ainda fechada.
 - "Faltam 4 respostas" continuava ali depois de a pessoa se declarar emancipada.
 - A revisão de código achou mais cinco casos, todos com teste: envio por outra janela, recusa dentro de parte fechada, CEP incompleto apagado, falso conflito e recusa muda.
+- No refino, mais três foram corrigidos: o cabeçalho sem o nome do Processo, linhas de campos desalinhadas entre 1024 e 1150 px, e a renda declarada antes da `242` lida como se fosse por pessoa.
 
 ## Acessibilidade
 
-Conferido em cada tela, a 320, 375 e 1366 px: nome em todo campo, descrição que existe, contraste mínimo de 4,5 e nenhuma rolagem lateral. O percurso inteiro se faz só com o teclado, e há teste disso. Sem script, a pessoa também conclui.
+Conferido em cada tela, a 320, 375 e 1366 px: nome em todo campo, descrição que existe, contraste mínimo de 4,5 e nenhuma rolagem lateral. O alinhamento das linhas tem teste em cinco larguras, de 320 a 1920 px. O percurso inteiro se faz só com o teclado, e há teste disso. Sem script, a pessoa também conclui.
 
 ## O que ficou por fazer
 
