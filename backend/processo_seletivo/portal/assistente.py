@@ -40,16 +40,20 @@ from django.views.decorators.http import require_http_methods
 
 from processo_seletivo.duvidas.application import esclarecimento, habilitacao
 from processo_seletivo.duvidas.application.consultar import SemVersaoVigente, contexto
+from processo_seletivo.duvidas.domain import retencao
 from processo_seletivo.duvidas.domain.estruturas_do_piloto import PAGINA
 from processo_seletivo.duvidas.domain.habilitacao import PAGINA_PUBLICA
 from processo_seletivo.interface import painel_do_assistente as painel_
 from processo_seletivo.interface.assistente import chave_da_conversa
 from processo_seletivo.publicacoes.application import selectors
 from processo_seletivo.shared.api.problems import DomainError
+from processo_seletivo.shared.tempo import ZONA
 
 CHAVE_DA_SESSAO = "assistente_do_edital"
 #: Quantas conversas a sessão já abriu em cada Edital, para o teto de "Nova conversa".
 CHAVE_DAS_CONTAGENS = "assistente_do_edital_conversas"
+#: O dia do último envio de cada conversa, para encerrá-la antes de as perguntas dela saírem (258).
+CHAVE_DOS_ENVIOS = "assistente_do_edital_envios"
 ROTA = "portal:assistente"
 #: O parâmetro da página da seleção que mostra o aviso de assistente encerrado (UX-813, R-9).
 ENCERRADO = "encerrado"
@@ -77,12 +81,22 @@ def _conversa(request, edital_id, **opcoes):
 
 
 def _conversa_do_envio(request, edital_id):
-    """A conversa em curso, ou a primeira — que já conta no teto da sessão."""
+    """A conversa em curso, ou a primeira — que já conta no teto da sessão.
+
+    **A conversa parada há quase o prazo da retenção termina, e começa outra** (258, FR-16209). Com
+    as trocas dela apagadas, a mesma chave recomeçaria a ordem do 1 e se contaria duas vezes.
+    """
+    chave = chave_da_conversa(edital_id, _marca(edital_id))
+    envios = dict(request.session.get(CHAVE_DOS_ENVIOS) or {})
+    hoje = timezone.now().astimezone(ZONA).date()
+    encerrada = retencao.conversa_encerrada(envios.get(chave, ""), hoje)
+    envios[chave] = hoje.isoformat()
+    request.session[CHAVE_DOS_ENVIOS] = envios
     conversa = _conversa(request, edital_id, criar=False)
-    if conversa:
+    if conversa and not encerrada:
         return conversa
     _contar(request, edital_id, max(_abertas(request, edital_id), 1))
-    return _conversa(request, edital_id)
+    return _conversa(request, edital_id, nova=encerrada)
 
 
 def _destino(edital_id):

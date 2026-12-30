@@ -71,6 +71,54 @@ class TrocaDoPiloto(models.Model):
         return f"{self.conversa} #{self.ordem} — {self.estado}"
 
 
+class UsoDoAssistente(models.Model):
+    """Quantas interações da página pública já saíram, por Edital, mês, estado e tipo (258).
+
+    **Só contadores** (FR-16208): nem texto, nem chave de conversa, nem instante. Não é append-only:
+    a limpeza diária soma aqui o que apaga da `TrocaDoPiloto`, na mesma instrução.
+    """
+
+    edital = models.ForeignKey("processos.Edital", on_delete=models.PROTECT, related_name="+")
+    mes = models.DateField()
+    estado = models.CharField(max_length=40)
+    tipo = models.CharField(max_length=40, blank=True)
+    perguntas = models.PositiveIntegerField()
+    conversas = models.PositiveIntegerField()
+    esclareceu = models.PositiveIntegerField()
+    nao_esclareceu = models.PositiveIntegerField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=("edital", "mes", "estado", "tipo"), name="uq_uso_edital_mes_estado_tipo"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.mes:%m/%Y} {self.estado} {self.tipo}: {self.perguntas}"
+
+
+class ParteConsultada(models.Model):
+    """Quantas respostas que já saíram citaram cada parte do Edital, por mês (258)."""
+
+    edital = models.ForeignKey("processos.Edital", on_delete=models.PROTECT, related_name="+")
+    mes = models.DateField()
+    # O lugar como a fonte o escreve ("Seção “Recursos”"): é texto do Edital, e não de quem
+    # perguntou.
+    parte = models.CharField(max_length=300)
+    respostas = models.PositiveIntegerField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=("edital", "mes", "parte"), name="uq_parte_edital_mes_parte"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.mes:%m/%Y} {self.parte}: {self.respostas}"
+
+
 class Experimento(models.Model):
     """Uma conversa de um administrador com o assistente, para experimentar (253).
 
