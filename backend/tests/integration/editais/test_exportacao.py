@@ -282,6 +282,25 @@ def test_o_anexo_nasce_no_destino_como_arquivo_proprio_com_os_mesmos_bytes(base_
     assert copia.artefato.enviado_por == "elaboradora-a"
 
 
+@pytest.mark.parametrize(
+    "declarado",
+    ["barema\r\nX-Outro: 1.pdf", 'bare"ma.pdf', "../../barema.pdf", "barema.exe", "", 7, None],
+)
+def test_o_nome_do_anexo_que_o_arquivo_declara_nao_e_gravado_sem_conferir(
+    base_rica, campus, declarado
+):
+    """O manifesto não entra em resumo nenhum, e o nome vai ao cabeçalho que serve o anexo."""
+    destino, elaboradora = campus
+    dados = exportar(base_rica).dados
+    manifesto = partes(dados)[0]
+    manifesto["anexos"][0]["nome"] = declarado
+
+    importar(destino, regravar(dados, manifesto=manifesto), elaboradora)
+
+    copia = AnexoEdital.objects.select_related("artefato").get(edital=destino)
+    assert copia.artefato.nome_original == "anexo.pdf"
+
+
 def test_o_registro_da_importacao_e_a_memoria_dela(base_rica, campus):
     destino, elaboradora = campus
     exportado = exportar(base_rica)
@@ -314,11 +333,20 @@ def test_o_registro_da_importacao_e_a_memoria_dela(base_rica, campus):
         "inscricao",
         "anexos",
         "texto",
+        "ordem",
     }
     assert all(
         re.fullmatch(r"[0-9a-f]{16}", resumo)
-        for parte in detalhe["retrato"].values()
+        for chave, parte in detalhe["retrato"].items()
+        if chave != "ordem"
         for resumo in parte.values()
+    )
+    # E a ordem, só as identidades do destino, por grupo: nenhum valor do Edital.
+    assert all(
+        UUID.fullmatch(identidade)
+        for grupos in detalhe["retrato"]["ordem"].values()
+        for sequencia in grupos.values()
+        for identidade in sequencia
     )
 
 
@@ -387,6 +415,21 @@ def _arquivos_ruins(dados):
     antigo = {**conteudo, "schemaVersion": 2}
     orfao = json.loads(json.dumps(conteudo))
     orfao["stages"][0]["scheduleEventId"] = "00000000-0000-4000-8000-00000000dead"
+    # O que só quem monta o arquivo à mão escreve, com o resumo refeito (revisão de código): a
+    # forma errada, a data que não existe, o que o banco recusa e os níveis sem fim.
+    perfil_em_texto = {**conteudo, "profiles": ["um perfil"]}
+    data_que_nao_existe = json.loads(json.dumps(conteudo))
+    data_que_nao_existe["schedule"][0]["startAt"] = "2027-13-45T08:00:00-03:00"
+    ordens_repetidas = json.loads(json.dumps(conteudo))
+    ordens_repetidas["attachments"].append(
+        {**ordens_repetidas["attachments"][0], "id": "00000000-0000-4000-8000-0000000000a2"}
+    )
+    rotulo_que_nao_cabe = json.loads(json.dumps(conteudo))
+    rotulo_que_nao_cabe["attachments"][0]["label"] = "ANEXO " + "I" * 300
+    fundo = {"nivel": None}
+    for _ in range(40):
+        fundo = {"nivel": fundo}
+    niveis_sem_fim = {**conteudo, "sobra": fundo}
 
     def com_resumo(conteudo_novo):
         return regravar(
@@ -412,6 +455,11 @@ def _arquivos_ruins(dados):
             arquivo.NAO_E_DO_GPS,
         ),
         "referência que não leva a lugar nenhum": (com_resumo(orfao), servico.INCONSISTENTE),
+        "Perfil que é texto": (com_resumo(perfil_em_texto), servico.INCONSISTENTE),
+        "data que não existe": (com_resumo(data_que_nao_existe), servico.INCONSISTENTE),
+        "dois anexos na mesma ordem": (com_resumo(ordens_repetidas), servico.INCONSISTENTE),
+        "rótulo de anexo que não cabe": (com_resumo(rotulo_que_nao_cabe), servico.INCONSISTENTE),
+        "níveis demais": (com_resumo(niveis_sem_fim), arquivo.NAO_E_DO_GPS),
     }
 
 

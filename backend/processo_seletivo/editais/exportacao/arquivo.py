@@ -33,6 +33,7 @@ from processo_seletivo.editais.importacao.leitura import (
     _ChaveRepetida,
     _sem_constante,
     _sem_repetidas,
+    profundidade_maxima,
 )
 
 ASSINATURA_DE_PDF = b"%PDF"
@@ -167,11 +168,18 @@ def _ler_item(zip_, info, limite, quanto_falta):
     return dados
 
 
-def _objeto(dados, nome):
+def _objeto(dados, nome, profundidade):
     try:
-        valor = json.loads(
-            dados.decode("utf-8"), object_pairs_hook=_sem_repetidas, parse_constant=_sem_constante
-        )
+        texto = dados.decode("utf-8")
+        # **Antes do parser**, como na `183`: o parser aceita milhares de níveis, o resumo também, e
+        # quem percorre o valor depois, em Python, não. Achado da revisão de código.
+        if profundidade_maxima(texto) > profundidade:
+            raise Recusa(
+                NAO_E_DO_GPS,
+                f"O GPS não conseguiu ler o arquivo ({nome}): ele tem mais de {profundidade} "
+                "níveis, uns dentro dos outros.",
+            )
+        valor = json.loads(texto, object_pairs_hook=_sem_repetidas, parse_constant=_sem_constante)
     except (UnicodeDecodeError, ValueError, _ChaveRepetida, RecursionError) as exc:
         raise Recusa(NAO_E_DO_GPS, f"O GPS não conseguiu ler o arquivo ({nome}).") from exc
     if not isinstance(valor, dict):
@@ -238,8 +246,8 @@ def abrir(
         corpos[info.filename] = _ler_item(zip_, info, teto, falta)
         falta -= len(corpos[info.filename])
     # 5 e 6 — legível, e do contrato.
-    manifesto = _objeto(corpos.pop(MANIFESTO), MANIFESTO)
-    conteudo = _objeto(corpos.pop(CONTEUDO), CONTEUDO)
+    manifesto = _objeto(corpos.pop(MANIFESTO), MANIFESTO, limites.profundidade)
+    conteudo = _objeto(corpos.pop(CONTEUDO), CONTEUDO, limites.profundidade)
     if manifesto.get("contrato") != CONTRATO:
         raise Recusa(
             NAO_E_DO_GPS,

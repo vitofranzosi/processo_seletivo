@@ -36,7 +36,8 @@ formulário** (D-004 da `253`): o botão de importar reenvia o arquivo, porque o
     <p class="acoes"><button type="submit" class="botao{% if conferido %} secundario{% endif %}">Conferir o arquivo</button>
       <a class="acao" href="{{ voltar }}">Voltar à composição</a></p>
     <p class="erro" role="alert" data-falha-do-envio hidden>O GPS não recebeu o arquivo. Confira a conexão e tente de novo; se o arquivo for grande, espere o envio terminar.</p>
-    <div data-conferencia aria-live="polite">{% if conferido %}{% include "interface/_conferencia_do_exportado.html" %}{% endif %}</div>
+    <p class="erro" role="alert" data-grande-demais hidden>O arquivo é grande demais para ser enviado a esta instalação. O GPS aceita Edital exportado de até {{ limite_do_exportado }}.</p>
+    <div data-conferencia aria-live="polite"{% if conferido %} data-do-servidor{% endif %}>{% if conferido %}{% include "interface/_conferencia_do_exportado.html" %}{% endif %}</div>
   </form>
   <p class="ajuda">Tem só o edital em PDF?
     <a href="{% url 'interface:arquivo-de-configuracao' %}">Veja como obter o arquivo de configuração a partir dele</a>.</p>

@@ -92,6 +92,14 @@ O que a origem tinha configurado depois de publicar só é útil **depois** que 
 
 Pesado contra: deixar a lista só na composição, que some na publicação — justamente quando ela passa a servir.
 
+### D-015 — A ordem dos itens se compara à parte, e o número de ordem não entra no resumo
+
+Achado da revisão de código do PR. O resumo de cada item levava o `order`, e as telas da composição renumeram ao gravar: salvar a etapa Inscrição sem mudar nada aparecia como sete documentos alterados, e retirar o segundo de sete, como cinco alterados e um retirado.
+
+O resumo do item deixou de levar o `order`. O retrato passou a guardar, além dos resumos, a sequência das identidades de cada parte em que a ordem é decisão de quem compõe — Cronograma, Etapas, barema, Classificação, documentos e anexos —, dentro do grupo em que ela vale: os critérios de uma Etapa, os marcos de um Perfil. Mudou a ordem se os itens que continuam no grupo estão em outra sequência, e a Revisão diz "ordem alterada". São identidades do destino, e nenhum valor do Edital (FR-15762).
+
+Pesado contra: trocar o número pela posição no resumo. Resolvia a renumeração e não a retirada, porque a posição dos seguintes muda do mesmo jeito.
+
 ### D-012 — A recusa por versão mais nova é na leitura
 
 `elevar` deixa passar intacto o conteúdo de versão que não conhece, para ser recusado na publicação. Entre instalações isso seria importar um Edital com regras que o destino ignora. A leitura do arquivo compara a versão antes de tudo.

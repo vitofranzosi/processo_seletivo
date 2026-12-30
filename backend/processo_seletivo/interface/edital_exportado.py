@@ -41,6 +41,7 @@ from processo_seletivo.shared.api.problems import DomainError
 from processo_seletivo.shared.http import marcar_como_privada
 
 SAL = "editais.exportado.v1"
+CABECALHO_DO_PEDACO = "X-Conferencia-Do-Exportado"
 PRONTO, PONTOS, ESCOLHA, RECUSADO = "pronto", "pontos", "decisoes", "recusado"
 SITUACAO_LEGIVEL = {"PUBLICADO": "Publicado", "ENCERRADO": "Encerrado"}
 # O que está no arquivo e a importação não aplica, com a regra que o diz (FR-15703, FR-15724).
@@ -206,9 +207,12 @@ def _vinculo(edital, ator, sha, fonte):
 def _origem_legivel(origem):
     """A origem que o arquivo declara, em palavras. Declarada, e nunca afirmada (FR-15713)."""
     unidade = origem.get("unidade") or {}
-    quando = (
-        parse_datetime(origem.get("exportado_em") or "") if origem.get("exportado_em") else None
-    )
+    try:
+        quando = parse_datetime(origem.get("exportado_em") or "")
+    except (ValueError, TypeError):
+        # A data que o arquivo declara e não existe: não se mostra, e a página não cai por ela —
+        # nem a da conferência, nem a da composição, que a lê do registro a cada visita.
+        quando = None
     publicacoes = origem.get("publicacoes") or 0
     return {
         "edital": origem.get("edital", ""),
@@ -266,12 +270,19 @@ def _o_que_entra(conteudo):
 
 
 def _anexos_do_arquivo(aberto):
+    """Os anexos como serão gravados: o rótulo do conteúdo e o tamanho dos bytes que vieram.
+
+    **E não o que o manifesto diz deles.** O manifesto não entra em resumo nenhum: listado por
+    ele, a conferência mostraria um rótulo e um tamanho, e o rascunho receberia outros (FR-15723).
+    """
     return [
         {
-            "rotulo": anexo.get("rotulo") or anexo.get("nome") or "Anexo",
-            "tamanho": contrato.megabytes(anexo.get("tamanho") or 0),
+            "rotulo": anexo.get("label") or "Anexo",
+            "tamanho": contrato.megabytes(len(aberto.anexos[str(anexo.get("artifactHash"))])),
         }
-        for anexo in aberto.manifesto.get("anexos") or []
+        for anexo in sorted(
+            aberto.conteudo.get("attachments") or [], key=lambda a: a.get("order") or 0
+        )
     ]
 
 
@@ -300,6 +311,15 @@ def _contexto_da_conferencia(request, ator, edital, dados, nome, *, aviso="", se
     if conferencia.recusa is not None:
         return {**contexto, "situacao": RECUSADO, "recusa": conferencia.recusa}
     aberto = conferencia.aberto
+    try:
+        entra, anexos = _o_que_entra(aberto.conteudo), _anexos_do_arquivo(aberto)
+    except servico.ERROS_DE_FORMA:
+        # O que a cópia não lê e a lista da tela lê: a mesma recusa do arquivo inconsistente.
+        return {
+            **contexto,
+            "situacao": RECUSADO,
+            "recusa": Recusa(servico.INCONSISTENTE, servico.MENSAGEM_DO_INCONSISTENTE),
+        }
     origem = _origem_legivel(servico._origem_declarada(aberto.manifesto))
     gps = importacao._resumo_do_gps(conferencia.pendencias_do_gps)
     diferencas = conferencia.diferencas
@@ -322,8 +342,8 @@ def _contexto_da_conferencia(request, ator, edital, dados, nome, *, aviso="", se
         ),
         "tamanho": contrato.megabytes(aberto.bytes),
         "resumo": conferencia.resumo,
-        "entra": _o_que_entra(aberto.conteudo),
-        "anexos": _anexos_do_arquivo(aberto),
+        "entra": entra,
+        "anexos": anexos,
         "nao_se_aplica": NAO_SE_APLICA,
         "revisar": itens_por_categoria(conferencia.revisar),
         "diferencas": diferencas,
@@ -346,6 +366,9 @@ def _responder(request, contexto, *, status=200):
     if contexto["sem_recarregar"]:
         # Sempre 200: é um pedaço de página para o script, e a recusa vai dita nele.
         resposta = render(request, "interface/_conferencia_do_exportado.html", contexto)
+        # É por este cabeçalho que o script sabe que recebeu o pedaço, e não outra página: a do
+        # rascunho que deixou de estar vazio, a de um redirecionamento, a conferência da `183`.
+        resposta[CABECALHO_DO_PEDACO] = "1"
     else:
         resposta = render(
             request,

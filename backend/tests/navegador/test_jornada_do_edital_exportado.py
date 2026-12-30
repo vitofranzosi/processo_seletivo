@@ -156,3 +156,67 @@ def test_a_escolha_da_fonte_do_sorteio_na_conferencia(
     tela.capturar(pagina, "fonte-escolhida")
     pagina.get_by_role("button", name="Importar para o rascunho").click()
     expect(pagina.get_by_text("A fonte do sorteio foi trocada, ao importar")).to_be_visible()
+
+
+def test_a_conferencia_em_pagina_inteira_fica_ao_escolher_o_arquivo_de_novo(
+    tela,
+    base_rica,  # noqa: F811
+    vazio_do_cefor,  # noqa: F811
+    tmp_path,
+):
+    """A revisão de código achou: seguir a instrução da página apagava a conferência e o botão.
+
+    Sem a extensão `.gps` o script não entra, e a conferência vem em página inteira — o mesmo que
+    acontece depois de vínculo expirado ou de rascunho alterado.
+    """
+    pagina = tela.gestao("elaboradora", ["elaborador"])
+    arquivo = baixar(tela, pagina, base_rica, tmp_path)
+    sem_extensao = tmp_path / "edital-ensaiado.zip"
+    sem_extensao.write_bytes(arquivo.read_bytes())
+
+    pagina.goto(tela.servidor.url + reverse("interface:importar", args=[vazio_do_cefor.id]))
+    pagina.locator("#arquivo").set_input_files(str(sem_extensao))
+    pagina.get_by_role("button", name="Conferir o arquivo").click()
+    expect(pagina.get_by_text("escolha de novo o mesmo arquivo")).to_be_visible()
+    assert pagina.evaluate("document.querySelector('#arquivo').files.length") == 0
+
+    pagina.locator("#arquivo").set_input_files(str(sem_extensao))
+    expect(pagina.locator("[data-conferido]")).to_be_visible()
+    pagina.get_by_role("button", name="Importar para o rascunho").click()
+
+    expect(pagina.get_by_text("Arquivo importado para o rascunho")).to_be_visible()
+    vazio_do_cefor.refresh_from_db()
+    assert vazio_do_cefor.perfis.count() == base_rica.perfis.count()
+
+
+def test_a_porta_que_fechou_nao_e_dita_como_falha_de_conexao(
+    tela,
+    base_rica,  # noqa: F811
+    vazio_do_cefor,  # noqa: F811
+    tmp_path,
+):
+    """Com a página aberta, o rascunho recebe o conteúdo por outra aba: conferir de novo é 404.
+
+    O script entregava toda resposta que não fosse 2xx como "o GPS não recebeu o arquivo". Agora a
+    resposta que não é o pedaço da conferência segue pelo envio comum, que mostra a página.
+    """
+    pagina = tela.gestao("elaboradora", ["elaborador"])
+    arquivo = baixar(tela, pagina, base_rica, tmp_path)
+    pagina.goto(tela.servidor.url + reverse("interface:importar", args=[vazio_do_cefor.id]))
+    pagina.locator("#arquivo").set_input_files(str(arquivo))
+    pagina.get_by_role("button", name="Conferir o arquivo").click()
+    expect(pagina.locator("[data-conferido]")).to_be_visible()
+
+    outra = tela.gestao("elaboradora", ["elaborador"])
+    outra.goto(tela.servidor.url + reverse("interface:importar", args=[vazio_do_cefor.id]))
+    outra.locator("#arquivo").set_input_files(str(arquivo))
+    outra.get_by_role("button", name="Conferir o arquivo").click()
+    outra.get_by_role("button", name="Importar para o rascunho").click()
+    expect(outra.get_by_text("Arquivo importado para o rascunho")).to_be_visible()
+
+    with pagina.expect_navigation():
+        pagina.get_by_role("button", name="Conferir o arquivo").click()
+
+    expect(pagina.locator("[data-falha-do-envio]")).to_have_count(0)
+    expect(pagina.locator("[data-conferido]")).to_have_count(0)
+    assert RegistroAuditoria.objects.filter(operation=servico.OPERACAO_DE_IMPORTACAO).count() == 1

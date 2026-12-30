@@ -9,6 +9,7 @@ import io
 import json
 import re
 import zipfile
+from html.parser import HTMLParser
 
 import pytest
 from django.urls import reverse
@@ -219,6 +220,100 @@ def test_com_o_script_a_conferencia_vem_como_pedaco_da_pagina(
     assert f'formaction="{confirmar_url(vazio_do_cefor)}"' in pedaco
     # Com o arquivo ainda escolhido, não há por que pedi-lo de novo.
     assert "escolha de novo o mesmo arquivo" not in pedaco
+
+
+def test_o_script_reconhece_o_pedaco_pelo_cabecalho_e_nao_pelo_200(
+    elaboradora, base_rica, vazio_do_cefor
+):
+    """Só o pedaço da conferência leva o cabeçalho: o resto o script entrega ao envio comum."""
+    from tests.unit.editais.importacao.base import arquivo_minimo, em_bytes
+
+    script = {"X-Sem-Recarregar": "1"}
+    dados = baixar(elaboradora, base_rica)
+
+    pedaco = enviar(elaboradora, vazio_do_cefor, dados, cabecalhos=script)
+    recusado = enviar(elaboradora, vazio_do_cefor, b"PK isto nao e um zip", cabecalhos=script)
+    da_183 = enviar(
+        elaboradora,
+        vazio_do_cefor,
+        em_bytes(arquivo_minimo()),
+        nome="edital.gps",
+        cabecalhos=script,
+    )
+    _importar(elaboradora, vazio_do_cefor, dados)
+    fechada = enviar(elaboradora, vazio_do_cefor, dados, cabecalhos=script)
+
+    assert pedaco.headers["X-Conferencia-Do-Exportado"] == "1"
+    assert recusado.headers["X-Conferencia-Do-Exportado"] == "1"
+    assert "não pode ser importado" in recusado.content.decode()
+    # A conferência da `183` e a porta que fechou não são o pedaço.
+    assert "X-Conferencia-Do-Exportado" not in da_183.headers
+    assert fechada.status_code == 404 and "X-Conferencia-Do-Exportado" not in fechada.headers
+
+
+def test_a_conferencia_em_pagina_inteira_fica_quando_o_arquivo_e_escolhido_de_novo(
+    elaboradora, base_rica, vazio_do_cefor
+):
+    """A página pede o mesmo arquivo de novo; a marca diz ao script que não a apague."""
+    pagina = enviar(elaboradora, vazio_do_cefor, baixar(elaboradora, base_rica)).content.decode()
+
+    assert "escolha de novo o mesmo arquivo" in pagina
+    assert re.search(r"<div data-conferencia[^>]* data-do-servidor>", pagina)
+    vazia = elaboradora.get(importar_url(vazio_do_cefor)).content.decode()
+    assert "data-do-servidor" not in vazia
+
+
+def _regravar(dados, *, manifesto=None, conteudo=None):
+    origem = zipfile.ZipFile(io.BytesIO(dados))
+    memoria = io.BytesIO()
+    with zipfile.ZipFile(memoria, "w") as novo:
+        for info in origem.infolist():
+            corpo = origem.read(info.filename)
+            if info.filename == "manifesto.json" and manifesto is not None:
+                corpo = json.dumps(manifesto).encode()
+            if info.filename == "conteudo.json" and conteudo is not None:
+                corpo = json.dumps(conteudo).encode()
+            novo.writestr(info.filename, corpo)
+    return memoria.getvalue()
+
+
+def test_a_conferencia_lista_os_anexos_como_serao_gravados_e_nao_como_o_manifesto_diz(
+    elaboradora, base_rica, vazio_do_cefor
+):
+    dados = baixar(elaboradora, base_rica)
+    pacote = zipfile.ZipFile(io.BytesIO(dados))
+    manifesto = json.loads(pacote.read("manifesto.json"))
+    rotulo = json.loads(pacote.read("conteudo.json"))["attachments"][0]["label"]
+    manifesto["anexos"][0].update(rotulo="ANEXO QUE O MANIFESTO INVENTOU", tamanho="muito")
+    # A data que não existe e o número que não é número: declarados, não derrubam a página.
+    manifesto["origem"].update(exportado_em="2027-13-45T08:00:00-03:00", publicacoes="duas")
+
+    pagina = enviar(elaboradora, vazio_do_cefor, _regravar(dados, manifesto=manifesto))
+
+    assert pagina.status_code == 200
+    texto = texto_visivel(pagina)
+    assert rotulo in texto and "ANEXO QUE O MANIFESTO INVENTOU" not in texto
+
+
+def test_o_conteudo_fora_de_forma_e_recusado_com_frase_e_nao_com_pagina_de_erro(
+    elaboradora, base_rica, vazio_do_cefor
+):
+    from processo_seletivo.shared.canonical import canonical_sha256
+
+    dados = baixar(elaboradora, base_rica)
+    pacote = zipfile.ZipFile(io.BytesIO(dados))
+    manifesto = json.loads(pacote.read("manifesto.json"))
+    conteudo = {**json.loads(pacote.read("conteudo.json")), "profiles": ["um perfil"]}
+    manifesto["resumo_do_conteudo"] = canonical_sha256(conteudo)
+    trilha = RegistroAuditoria.objects.count()
+
+    pagina = enviar(
+        elaboradora, vazio_do_cefor, _regravar(dados, manifesto=manifesto, conteudo=conteudo)
+    )
+
+    assert pagina.status_code == 422
+    assert "não descreve um Edital que o GPS consiga montar" in texto_visivel(pagina)
+    assert RegistroAuditoria.objects.count() == trilha
 
 
 def test_o_arquivo_da_183_segue_pela_conferencia_dele(elaboradora, vazio_do_cefor):
@@ -494,6 +589,125 @@ def test_a_revisao_diz_o_que_mudou_desde_a_importacao(elaboradora, base_rica, va
     mexido = texto_visivel(elaboradora.get(composicao(vazio_do_cefor, "revisao")))
     assert "Cronograma Mudou: 1 Evento alterado" in mexido
     assert "Perfis de Vaga Como foi importado" in mexido
+
+
+class _CamposRepetidos(HTMLParser):
+    """Os campos do formulário como o navegador os envia: nome repetido é lista, e não o último.
+
+    A etapa Classificação repete os mesmos nomes de campo em cada Perfil; lida num dicionário
+    simples, só o último Perfil sobraria, e a gravação apagaria os marcos dos outros.
+    """
+
+    def __init__(self):
+        super().__init__()
+        self.pares = []
+        self._textarea = self._select = None
+
+    def handle_starttag(self, tag, atributos):
+        atributos = dict(atributos)
+        nome = atributos.get("name")
+        if tag == "input" and nome and "form" not in atributos:
+            marcavel = atributos.get("type") in ("radio", "checkbox")
+            if atributos.get("type") in ("submit", "button", "file") or (
+                marcavel and "checked" not in atributos
+            ):
+                return
+            self.pares.append([nome, atributos.get("value") or ("on" if marcavel else "")])
+        elif tag == "textarea" and nome:
+            self._textarea = [nome, ""]
+            self.pares.append(self._textarea)
+        elif tag == "select" and nome:
+            self._select = [nome, None]
+            self.pares.append(self._select)
+        elif tag == "option" and self._select is not None:
+            # Sem opção marcada, o navegador envia a primeira.
+            if "selected" in atributos or self._select[1] is None:
+                self._select[1] = atributos.get("value") or ""
+
+    def handle_endtag(self, tag):
+        if tag == "textarea":
+            self._textarea = None
+        elif tag == "select":
+            self._select = None
+
+    def handle_data(self, dados):
+        if self._textarea is not None:
+            self._textarea[1] += dados
+
+
+def campos_da_etapa(client, edital, etapa):
+    corpo = client.get(composicao(edital, etapa)).content.decode()
+    inicio = corpo.index('id="formulario"')
+    leitor = _CamposRepetidos()
+    leitor.feed(corpo[inicio : corpo.index("</form>", inicio)])
+    campos = {}
+    for nome, valor in leitor.pares:
+        if nome != "csrfmiddlewaretoken":
+            campos.setdefault(nome, []).append(valor or "")
+    return campos
+
+
+@pytest.mark.parametrize(
+    "etapa", ["perfis", "cronograma", "etapas", "classificacao", "inscricao", "conteudo"]
+)
+def test_salvar_uma_etapa_sem_mudar_nada_nao_conta_como_mudanca(
+    elaboradora, api_client, vazio_sem_publicado, etapa
+):
+    """A comparação é por identidade (D-006): o formulário de cada etapa tem de preservá-las.
+
+    Num Edital rico — o modelo do GPS de títulos com reserva, com barema, cotas e desempate —,
+    importado e regravado pela tela, etapa por etapa, sem tocar em campo nenhum.
+    """
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    from processo_seletivo.publicacoes.application.publish_edital import edital_snapshot
+    from tests.fixtures.modelos_de_edital import (
+        ELABORADORA,
+        _criar_edital,
+        aplicar_referencia,
+        declarar_extracao,
+    )
+    from tests.fixtures.publicacao import levar_a_publicacao
+
+    quem = ator_institucional(*ELABORADORA)
+    aplicar_referencia(
+        vazio_sem_publicado,
+        quem,
+        chave="ingresso-por-titulos-com-reserva",
+        ancora=timezone.localdate() + timedelta(days=20),
+    )
+    origem = levar_a_publicacao(
+        api_client,
+        vazio_sem_publicado,
+        regravar_rascunho=False,
+        antes_de_submeter=declarar_extracao,
+    )
+    destino = _criar_edital(api_client, "cefor", "PS-2027-REGRAVAR", "255", "253-regravar-destino")
+    servico.importar_edital_exportado(
+        actor=quem,
+        edital_id=destino.id,
+        expected_revision=destino.revision,
+        dados=servico.exportar_edital(actor=quem, edital_id=origem.id).dados,
+        idempotency_key="253-regravar-importar",
+    )
+
+    resposta = elaboradora.post(
+        composicao(destino, etapa), campos_da_etapa(elaboradora, destino, etapa)
+    )
+
+    assert resposta.status_code == 302, resposta.content[:500]
+    destino.refresh_from_db()
+    assert destino.revision > 2  # a etapa foi gravada de fato
+    mudou = [
+        linha
+        for linha in servico.o_que_mudou(
+            servico.importacao_do_exportado(destino), edital_snapshot(destino)
+        )
+        if not linha["preservado"]
+    ]
+    assert mudou == []
 
 
 def test_o_que_refazer_aparece_na_conferencia_na_composicao_e_no_edital_publicado(

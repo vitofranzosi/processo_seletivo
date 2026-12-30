@@ -9,7 +9,8 @@ primeiro, com as mesmas pessoas, as mesmas notas e as mesmas decisões.
 **O que se compara, e o que não.** Nos títulos, o retrato inteiro tem de ser igual, pessoa a
 pessoa. No sorteio a ordem não pode ser prometida: a chave leva a identidade do Perfil e da lista
 (`sorteios/domain/chave.py`), que o Edital importado tem novas — o ensaio não antecipa o sorteio
-real. Ali se comparam as quantidades e as garantias do roteiro, que valem nos dois.
+real. Ali se comparam o tamanho das ordens e as garantias do roteiro, que valem nos dois; o que
+depende de quem caiu em que lugar — a vaga da ampla, as filas — é de cada certame.
 
 **A extração não se reusa.** O certame importado declara outra: observada a do ensaio, a relação
 do segundo é congelada depois dela, e o GPS recusa o sorteio (`occurrence_precedes_freeze`). É a
@@ -161,8 +162,18 @@ def test_o_importado_se_conduz_como_o_ensaiado(
         # Por pontuação, nada depende da identidade: igual, pessoa a pessoa.
         assert primeiro == segundo
     else:
+        # **Só o que não depende de quem caiu em que lugar.** A ordem de cada certame é a dele, e
+        # com ela mudam a pessoa da vaga da ampla, as filas e quantas vagas estão ocupadas: a
+        # versão anterior deste trecho comparava essas quantidades entre os dois certames, e
+        # falhava uma vez em algumas execuções, com `0 == 1` — a identidade do Perfil é sorteada a
+        # cada execução. Fica o tamanho das ordens, que é o das inscrições, e as garantias do
+        # roteiro, conferidas em cada certame: as de `_conduzir` e as duas abaixo.
         for momento in primeiro:
-            for medida in ("ocupadas_na_ampla", "ocupadas_na_PPI"):
-                assert primeiro[momento][medida] == segundo[momento][medida]
-            for fila in ("fila_da_PPI", "fila_da_ampla", "ordem_da_ampla", "ordem_da_PPI"):
-                assert len(primeiro[momento][fila]) == len(segundo[momento][fila])
+            for ordem in ("ordem_da_ampla", "ordem_da_PPI"):
+                assert len(primeiro[momento][ordem]) == len(segundo[momento][ordem])
+        for certame in (primeiro, segundo):
+            # Indeferida uma e ausente a outra, ninguém ocupa a reservada antes da faixa seguinte.
+            assert certame["depois_da_verificacao"]["ocupadas_na_PPI"] == 0
+            for retrato in certame.values():
+                assert retrato["ocupadas_na_ampla"] <= roteiro.QUADRO[None]
+                assert retrato["ocupadas_na_PPI"] <= roteiro.QUADRO["PPI"]

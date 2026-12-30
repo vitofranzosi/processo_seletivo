@@ -411,7 +411,78 @@ def test_o_retrato_conta_o_que_mudou_saiu_e_entrou():
     assert linhas["classificacao"]["preservado"]
     assert linhas["perfis"]["preservado"]  # as vagas contam em "Vagas e reservas"
     assert linhas["vagas"]["frase"] == "1 item alterado"
-    assert all(len(resumo) == 16 for parte in foto.values() for resumo in parte.values())
+    assert all(
+        len(resumo) == 16
+        for chave, parte in foto.items()
+        if chave != fotografia.ORDEM
+        for resumo in parte.values()
+    )
+
+
+def _com_documentos(ordens):
+    return {
+        "documentRequirements": [
+            {"id": f"d{i}", "name": f"Documento {i}", "order": ordem}
+            for i, ordem in enumerate(ordens, start=1)
+        ]
+    }
+
+
+def _documentos(foto, depois):
+    return next(
+        linha for linha in fotografia.comparar(foto, depois) if linha["parte"] == "documentos"
+    )
+
+
+def test_renumerar_a_ordem_nao_e_mudar():
+    """A etapa Inscrição grava os documentos de 1 a N; o modelo trazia 7, 8, 9, 12."""
+    foto = fotografia.tirar(_com_documentos([7, 8, 9, 12]))
+
+    assert _documentos(foto, _com_documentos([1, 2, 3, 4]))["preservado"]
+
+
+def test_retirar_um_item_nao_marca_os_seguintes_como_alterados():
+    foto = fotografia.tirar(_com_documentos([1, 2, 3, 4, 5, 6, 7]))
+    depois = _com_documentos([1, 2, 3, 4, 5, 6, 7])
+    del depois["documentRequirements"][1]
+    for ordem, documento in enumerate(depois["documentRequirements"], start=1):
+        documento["order"] = ordem
+
+    assert _documentos(foto, depois)["frase"] == "1 documento retirado"
+
+
+def test_trocar_dois_itens_de_lugar_aparece_como_ordem_alterada():
+    foto = fotografia.tirar(_com_documentos([1, 2, 3]))
+
+    linha = _documentos(foto, _com_documentos([2, 1, 3]))
+
+    assert not linha["preservado"] and linha["frase"] == "ordem alterada"
+
+
+def test_a_ordem_do_barema_vale_dentro_de_cada_etapa():
+    def etapas(primeira, segunda):
+        return {
+            "stages": [
+                {"id": "e1", "order": primeira, "criteria": [{"id": "c1", "order": 1}]},
+                {"id": "e2", "order": segunda, "criteria": [{"id": "c2", "order": 1}]},
+            ]
+        }
+
+    linhas = {
+        linha["parte"]: linha
+        for linha in fotografia.comparar(fotografia.tirar(etapas(1, 2)), etapas(2, 1))
+    }
+
+    # Trocar as Etapas de lugar é mudança das Etapas, e não do barema de cada uma.
+    assert linhas["etapas"]["frase"] == "ordem alterada"
+    assert linhas["barema"]["preservado"]
+
+
+def test_o_retrato_sem_a_ordem_nao_diz_que_a_ordem_mudou():
+    foto = fotografia.tirar(_com_documentos([1, 2]))
+    del foto[fotografia.ORDEM]
+
+    assert _documentos(foto, _com_documentos([2, 1]))["preservado"]
 
 
 def test_a_parte_que_o_retrato_nao_tem_nao_e_dita_preservada():

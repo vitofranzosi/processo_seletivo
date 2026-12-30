@@ -20,7 +20,7 @@ Medidas em 30/12/2026, sobre a `main` em `695263131`, contra PostgreSQL local. O
 |---|---|---|
 | Classificação e Etapas dos seis modelos, pelas verificações da `201` | O efeito que a cláusula de cada modelo declara vale no importado | `test_o_modelo_exportado_e_importado_e_o_mesmo_edital` |
 | Certame por títulos, do modelo do GPS: comissão, 9 inscrições, ordem, corte, verificação com um indeferimento e uma ausência, análise, apuração e faixa seguinte | Igual ao ensaiado, pessoa a pessoa | `test_exportacao_certame.py` |
-| O mesmo roteiro, por sorteio | Mesmas quantidades e garantias; a ordem é outra, por desenho | idem |
+| O mesmo roteiro, por sorteio | As mesmas garantias em cada certame e ordens do mesmo tamanho; a ordem é outra, por desenho, e com ela a vaga da ampla e as filas | idem |
 | Recurso | Interposto contra o Resultado do Edital importado, sob a janela que a origem publicou | `test_o_recurso_se_interpoe_no_edital_importado` |
 | Convocação com Requerimento de Matrícula | A convocada abre o Requerimento no portal | `test_a_convocada_do_edital_importado_recebe_o_requerimento` |
 | Aceite e planilha de matrícula | A planilha sai do Edital importado, com as convocadas | `test_a_planilha_de_matricula_sai_do_edital_importado` |

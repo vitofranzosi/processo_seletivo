@@ -30,7 +30,7 @@ from decimal import InvalidOperation
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
-from django.db import transaction
+from django.db import DataError, IntegrityError, transaction
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
 
@@ -71,6 +71,35 @@ NAO_ENCONTRADO = ("not_found", "Recurso não encontrado.", 404)
 SITUACOES_EXPORTAVEIS = ORIGENS_ELEGIVEIS
 INCONSISTENTE = "arquivo_inconsistente"
 FALTA_A_FONTE = "fonte_do_sorteio_obrigatoria"
+MENSAGEM_DO_INCONSISTENTE = (
+    "O arquivo não descreve um Edital que o GPS consiga montar: o conteúdo dele não tem a forma "
+    "que o GPS grava, ou cita o que não traz. Exporte o Edital de novo na origem."
+)
+# **O resumo confere, e o conteúdo ainda pode não ser um Edital**: quem monta o arquivo à mão refaz
+# o resumo. O que a leitura e a cópia levantam diante de texto onde se espera objeto, de data que
+# não existe ou de referência que o mapa não conhece vira recusa, com frase, e nunca página de
+# erro (FR-15714) — achado da revisão de código: só a cópia estava protegida, e a conferência caía.
+ERROS_DE_FORMA = (ValueError, KeyError, TypeError, AttributeError, InvalidOperation, RecursionError)
+# E o que o banco recusa do mesmo conteúdo: rótulo maior que a coluna, duas ordens iguais de
+# anexo. **Só estes dois**: a falha de concorrência ou de conexão não é culpa do arquivo.
+ERROS_DE_BANCO = (IntegrityError, DataError)
+
+
+def _inconsistente():
+    return DomainError(INCONSISTENTE, MENSAGEM_DO_INCONSISTENTE, 422)
+
+
+def _nome_do_anexo(declarado) -> str:
+    """O nome original do anexo, só se for o que o envio comum aceitaria; senão, `anexo.pdf`.
+
+    O manifesto não entra em resumo nenhum, e o nome vai ao cabeçalho da resposta que serve o
+    anexo: quebra de linha ali derruba a página, e publicado o artefato fica congelado com ela.
+    """
+    nome = declarado.strip() if isinstance(declarado, str) else ""
+    proibido = any(ord(c) < 32 or ord(c) == 127 or c in '"/\\' for c in nome)
+    if not nome or len(nome) > 255 or proibido or not nome.lower().endswith(".pdf"):
+        return "anexo.pdf"
+    return nome
 
 
 # ---- exportar -----------------------------------------------------------------------------------
@@ -344,8 +373,8 @@ def _anexos_do_arquivo(aberto):
 
     def de_onde(anexo):
         corpo = aberto.anexos[str(anexo.get("artifactHash"))]
-        nome = str(aberto.dados_do_anexo(anexo.get("id")).get("nome") or "anexo.pdf")
-        return corpo, "application/pdf", nome[:255]
+        nome = _nome_do_anexo(aberto.dados_do_anexo(anexo.get("id")).get("nome"))
+        return corpo, "application/pdf", nome
 
     return de_onde
 
@@ -409,6 +438,15 @@ def _leitura_do_arquivo(aberto, fonte_do_sorteio=""):
     }
 
 
+def _leitura_conferida(aberto, fonte_do_sorteio=""):
+    """A leitura, com as datas, ou a recusa de arquivo inconsistente (FR-15714)."""
+    try:
+        leitura = _leitura_do_arquivo(aberto, fonte_do_sorteio)
+        return {**leitura, "datas": datas_do_arquivo(leitura["conteudo"])}
+    except ERROS_DE_FORMA as exc:
+        raise _inconsistente() from exc
+
+
 def _origem_declarada(manifesto):
     """A origem que o arquivo declara, só nas chaves conhecidas e com os textos cortados."""
     origem = manifesto.get("origem") if isinstance(manifesto.get("origem"), dict) else {}
@@ -451,7 +489,7 @@ def importar_edital_exportado(
     """
     require_permission(actor, PERMISSAO)
     aberto = aberto or abrir(dados)
-    leitura = _leitura_do_arquivo(aberto, fonte_do_sorteio)
+    leitura = _leitura_conferida(aberto, fonte_do_sorteio)
     if leitura["falta_a_fonte"]:
         raise DomainError(
             FALTA_A_FONTE,
@@ -505,16 +543,12 @@ def importar_edital_exportado(
             )
         except DomainError:
             raise
-        except (ValueError, KeyError, TypeError, AttributeError, InvalidOperation) as exc:
+        except (*ERROS_DE_FORMA, *ERROS_DE_BANCO) as exc:
             # O resumo confere e, ainda assim, o conteúdo não tem a forma de um Edital: alguém o
-            # montou à mão. `remapear` falha alto diante de referência que o mapa não conhece, e é
-            # aqui que essa falha vira recusa em vez de erro (FR-15714).
-            raise DomainError(
-                INCONSISTENTE,
-                "O arquivo não descreve um Edital que o GPS consiga montar: há referência que "
-                "não leva a lugar nenhum. Exporte o Edital de novo na origem.",
-                422,
-            ) from exc
+            # montou à mão. `remapear` falha alto diante de referência que o mapa não conhece, e o
+            # banco, diante de rótulo que não cabe ou de ordem repetida. É aqui que as duas falhas
+            # viram recusa em vez de erro (FR-15714); a transação do comando se desfaz na saída.
+            raise _inconsistente() from exc
         edital.refresh_from_db()
         from processo_seletivo.publicacoes.application.publish_edital import edital_snapshot
 
@@ -580,7 +614,12 @@ def conferir_edital_exportado(
         conferencia.recusa = recusa
         conferencia.segundos = round(time.perf_counter() - inicio, 3)
         return conferencia
-    leitura = _leitura_do_arquivo(aberto, fonte_do_sorteio)
+    try:
+        leitura = _leitura_conferida(aberto, fonte_do_sorteio)
+    except DomainError as recusa:
+        conferencia.recusa = Recusa(INCONSISTENTE, recusa.detail)
+        conferencia.segundos = round(time.perf_counter() - inicio, 3)
+        return conferencia
     conferencia.aberto = aberto
     conferencia.fontes_ausentes = leitura["fontes_ausentes"]
     conferencia.fontes_daqui = leitura["fontes_daqui"]
@@ -590,7 +629,7 @@ def conferir_edital_exportado(
     conferencia.diferencas = leitura["diferencas"]
     conferencia.refazer = refazer.linhas(leitura["refazer"])
     conferencia.convertido = leitura["convertido"]
-    conferencia.datas = datas_do_arquivo(leitura["conteudo"])
+    conferencia.datas = leitura["datas"]
     if conferencia.falta_a_fonte:
         # Sem a fonte não há rascunho que se grave: a conferência diz o que já sabe, e pede a
         # escolha antes de dizer o que faltará compor.

@@ -36,6 +36,9 @@ class Limites:
     anexo: int
     manifesto: int = 256 * 1024
     anexos: int = 40
+    #: Quantos níveis de lista e objeto, uns dentro dos outros. O maior modelo do GPS tem menos de
+    #: dez; é o mesmo teto do arquivo de configuração (183).
+    profundidade: int = 32
 
 
 def limites():
@@ -46,6 +49,7 @@ def limites():
         descomprimido=settings.EDITAL_EXPORTADO_LIMITE_DESCOMPRIMIDO_BYTES,
         conteudo=settings.EDITAL_EXPORTADO_LIMITE_DO_CONTEUDO_BYTES,
         anexo=settings.EDITAL_ANEXOS_LIMITE_BYTES,
+        profundidade=settings.EDITAL_IMPORTACAO_PROFUNDIDADE,
     )
 
 

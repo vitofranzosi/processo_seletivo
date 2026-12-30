@@ -64,12 +64,16 @@ Na ordem, e a primeira falha recusa:
 2. é um zip, com `manifesto.json` e `conteudo.json`, e nenhum item fora da lista;
 3. cada item cabe no limite dele, pelo tamanho declarado **e** pelo lido;
 4. há no máximo 40 anexos, e o total descomprimido cabe no limite;
-5. os dois JSON são legíveis, em UTF-8, sem chave repetida;
+5. os dois JSON são legíveis, em UTF-8, sem chave repetida e com no máximo 32 níveis, uns dentro dos outros — medidos antes de interpretar, como na `183`;
 6. o contrato é o deste documento;
 7. a versão do conteúdo não é mais nova que a da instalação, nem anterior à que o GPS converte;
 8. o resumo do conteúdo confere com o do manifesto;
 9. cada anexo confere com o nome dele e começa como PDF;
 10. os anexos presentes são os que o manifesto declara, e todo anexo que o conteúdo cita está presente.
+
+**O resumo confere, e o conteúdo ainda pode não ser um Edital.** Depois da leitura, o que não tem a forma que o GPS grava — texto onde se espera objeto, data que não existe, referência que não leva a lugar nenhum, rótulo que não cabe, duas ordens iguais de anexo — é recusado como arquivo inconsistente, com frase, sem gravar nada (FR-15714).
+
+**O manifesto não entra em resumo nenhum**, e por isso nada dele é gravado nem mostrado sem conferência: a origem vai à tela e à trilha só nas chaves conhecidas, com os textos cortados, e sempre como declarada; o nome do anexo só vale se for o que o envio comum aceitaria — termina em `.pdf`, sem caractere de controle, aspas nem barra —, e do contrário o anexo se chama `anexo.pdf`; e a conferência lista os anexos pelo rótulo do conteúdo e pelo tamanho dos bytes que vieram, que é o que será gravado.
 
 ## O registro da importação
 
