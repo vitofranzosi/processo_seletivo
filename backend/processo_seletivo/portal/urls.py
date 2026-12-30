@@ -139,6 +139,11 @@ urlpatterns = [
     ),
     # O PDF que o responsável legal de quem é menor assina (242, FR-14454).
     path(
+        "inscricoes/<uuid:inscricao_id>/requerimento/conferir-mudanca",
+        views.requerimento_conferir_mudanca,
+        name="requerimento-conferir-mudanca",
+    ),
+    path(
         "inscricoes/<uuid:inscricao_id>/requerimento/para-assinar",
         views.requerimento_para_assinar,
         name="requerimento-para-assinar",

@@ -1,0 +1,20 @@
+{% comment %}
+Onde a pessoa está no Requerimento (246, UX-4172), no alto do painel. **Um contador numerado por
+página**: dentro da inscrição ele é o dela, e as partes daqui vão sem número; na convocação, é este.
+
+**Três estados que não se confundem sem a cor**: a parte respondida tem a marca e fica quieta, a de
+agora é cheia e em negrito, a que vem é só contorno. Na conferência a barra não parece completa: ter
+respondido tudo não é ter enviado.
+
+No celular os nomes não cabem lado a lado: ficam os traços e a posição, e o nome é o título do painel.
+{% endcomment %}
+<nav class="passos-do-requerimento{% if destino.na_inscricao %} sem-numero{% endif %}" aria-label="{% if destino.na_inscricao %}Partes{% else %}Etapas{% endif %} do Requerimento">
+  <ol>
+    {% for passo in progresso.partes %}
+    <li class="{{ passo.estado }}"{% if passo.estado == "atual" %} aria-current="step"{% endif %}>
+      <span class="marca-do-passo" aria-hidden="true">{% if passo.estado == "concluida" %}✓{% elif not destino.na_inscricao %}{{ forloop.counter }}{% endif %}</span>
+      <span>{{ passo.nome }}{% if passo.estado == "concluida" %}<span class="oculto"> (respondida)</span>{% endif %}</span>
+    </li>
+    {% endfor %}
+  </ol>
+</nav>

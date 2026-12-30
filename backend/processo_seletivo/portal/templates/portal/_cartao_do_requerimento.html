@@ -37,7 +37,7 @@ contradicao que a auditoria achou.
   <p class="aviso" role="status">{{ titulo_do_requerimento_encerrado }}. O Requerimento de Matrícula não pode mais ser enviado.</p>
   <p><a href="{% url 'portal:requerimento' inscricao.id %}">Ver o que você preencheu</a></p>
   {% elif estado_do_requerimento == "em_preenchimento" %}
-  {% if not aviso_do_requerimento %}<p class="aviso" role="status">O Requerimento de Matrícula está guardado e <strong>ainda não foi enviado</strong>. A inscrição só pode ser enviada depois dele.</p>{% endif %}
+  {% if not aviso_do_requerimento %}<p class="aviso" role="status">O Requerimento de Matrícula está salvo e <strong>ainda não foi enviado</strong>. A inscrição só pode ser enviada depois dele.</p>{% endif %}
   <p><a href="{% url 'portal:requerimento' inscricao.id %}" class="secundario">Continuar o requerimento</a></p>
   {% else %}
   <p class="aviso" role="status">Este Processo Seletivo pede o Requerimento de Matrícula

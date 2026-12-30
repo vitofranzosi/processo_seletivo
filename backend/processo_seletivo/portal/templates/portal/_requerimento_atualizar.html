@@ -1,0 +1,48 @@
+{% comment %}
+A atualização do que já foi enviado: abre na conferência, e tudo fica nesta página (246, FR-14813).
+**Nada se grava antes do ato final** (189, FR-9116, FR-9117): por isso não há partes nem salvamento
+aqui, e as respostas viajam todas juntas no envio.
+
+Sem script, os campos já estão à vista, como sempre estiveram. Com ele, cada parte mostra o que diz e
+abre para editar.
+{% endcomment %}
+<p class="ajuda">Você enviou em {{ requerimento.enviado_em|date:"d/m/Y" }}. Mude o que precisar: até você enviar a atualização, vale o que já enviou.</p>
+<form method="post" action="{% url 'portal:requerimento' inscricao.id %}" id="formulario-do-requerimento" novalidate
+      data-atualizacao data-conferir="{% url 'portal:requerimento-conferir-mudanca' inscricao.id %}">
+  {% csrf_token %}
+  <input type="hidden" id="versao-exibida" name="versao_exibida" value="{{ versao_exibida }}">
+  <input type="hidden" id="revisao-exibida" name="revisao" value="{{ revisao }}">
+  <input type="hidden" id="atualizando" name="atualizando" value="1">
+  {% comment %}O enviado que esta conferência exibe: outro vigente no envio é conflito (189, FR-9119).{% endcomment %}
+  <input type="hidden" id="anterior-exibido" name="anterior_exibido" value="{{ requerimento.id }}">
+  <input type="hidden" id="declaracao-exibida" name="declaracao_exibida" value="{{ declaracao }}">
+  <section class="painel passo" aria-labelledby="titulo-da-parte">
+    <div class="titulo-do-passo"><h2 id="titulo-da-parte" tabindex="-1">Confira e atualize</h2></div>
+    {% for lida in partes_da_atualizacao %}
+    <section class="parte-da-atualizacao" aria-labelledby="lida-{{ lida.chave }}" data-parte="{{ lida.chave }}"{% if lida.com_erro %} data-com-erro{% endif %}{% if lida.escondida %} hidden{% endif %}>
+      <div class="assunto para-conferir">
+        <div class="sobre-o-assunto"><h3 id="lida-{{ lida.chave }}">{{ lida.nome }}</h3></div>
+        <button type="button" class="editar" data-editar hidden>Editar<span class="oculto"> {{ lida.nome|lower }}</span></button>
+        <div class="respostas-do-assunto" data-lida hidden>{% include "portal/_parte_lida.html" %}</div>
+      </div>
+      <div data-edicao>
+        {% if lida.chave == "pessoais" %}{% include "portal/_parte_pessoais.html" %}{% elif lida.chave == "responsavel" %}{% include "portal/_responsavel_no_requerimento.html" %}{% elif lida.chave == "contato" %}{% include "portal/_parte_contato.html" %}{% else %}{% include "portal/_parte_renda.html" %}{% endif %}
+        <p class="concluir-a-parte" data-concluir hidden><button type="button" class="secundario">Concluir a mudança</button></p>
+      </div>
+    </section>
+    {% endfor %}
+    {% include "portal/_a_inscricao_na_conferencia.html" %}
+    {% include "portal/_declaracao_do_requerimento.html" %}
+    <div class="pe-do-passo">
+      <p class="salvo">Só <strong>Enviar atualização</strong> grava. Cancelar ou sair desta página não muda nada no que você enviou.</p>
+      <div>
+        {% if faltam %}<p class="faltam" role="alert"><span data-quantas>{% if faltam == 1 %}Falta 1 resposta.{% else %}Faltam {{ faltam }} respostas.{% endif %}</span></p>{% endif %}
+        <div class="recado-do-salvamento" id="recado-do-salvamento" role="alert" hidden></div>
+        <div class="acoes-do-passo">
+          <button type="submit" name="enviar" value="1" class="principal">Enviar atualização</button>
+          <a class="discreto" data-descarta href="{% url 'portal:requerimento' inscricao.id %}">Cancelar</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</form>
