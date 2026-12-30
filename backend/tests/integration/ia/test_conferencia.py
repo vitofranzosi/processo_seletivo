@@ -66,7 +66,7 @@ def test_quem_corta_sem_avisar_reprova(litellm, ator):
 
 def test_quem_corta_no_contexto_maior_e_provado_no_menor(litellm, ator):
     litellm.modelos["conversa-27b"]["max_input_tokens"] = 131072
-    litellm.corta_em = 40_000
+    litellm.corta_em = 35_000
     conferida = conferir(ator, litellm)
     assert conferida.estado == nomes.APROVADA
     assert conferida.andamento["contexto"] == 32768
@@ -80,7 +80,7 @@ def test_o_maior_contexto_que_passar_e_o_que_vale(litellm, ator):
 
 def test_sem_contexto_declarado_a_recusa_por_tamanho_leva_ao_menor(litellm, ator):
     litellm.com_detalhes = False
-    litellm.recusa_acima_de = 60_000
+    litellm.recusa_acima_de = 40_000
     conferida = conferir(ator, litellm)
     assert conferida.estado == nomes.APROVADA
     assert conferida.andamento["contexto"] == 32768
@@ -201,4 +201,68 @@ def test_tempo_esgotado_no_contexto_maior_leva_ao_menor(litellm, ator):
     assert atual.estado == nomes.EM_CURSO
     litellm.falha = None
     atual = conferencia.avancar(ator, atual.id)
-    assert (atual.estado, atual.andamento["contexto"]) == (nomes.APROVADA, 32768)
+    assert (atual.estado, atual.andamento["contexto"]) == (nomes.APROVADA, 49152)
+
+
+@pytest.mark.parametrize(
+    ("declarado", "primeiro"),
+    [
+        (24_576, 24_576),
+        (32_768, 32_768),
+        (64_000, 64_000),
+        (98_304, 98_304),
+        (100_000, 100_000),
+        (128_000, 128_000),
+        (131_072, 131_072),
+        # Acima do máximo de segurança, prova-se até ele.
+        (262_144, 131_072),
+    ],
+)
+def test_a_primeira_prova_e_a_da_capacidade_declarada(declarado, primeiro):
+    niveis = conferencia._contextos(declarado)
+    assert niveis[0] == primeiro
+    assert niveis == sorted(set(niveis), reverse=True)
+
+
+def test_o_modelo_de_128_mil_atende_o_edital_de_81_mil(litellm, ator):
+    """O caso que motivou a correção: arredondado para baixo, ele parava em 65 mil."""
+    from processo_seletivo.duvidas.domain.mensagens import orcamento_de_entrada
+
+    litellm.modelos["conversa-27b"]["max_input_tokens"] = 128_000
+    conferida = conferir(ator, litellm)
+    assert conferida.andamento["contexto"] == 128_000
+    assert orcamento_de_entrada(128_000, conferencia.SAIDA) > 81_000
+    assert orcamento_de_entrada(65_536, conferencia.SAIDA) < 81_000
+
+
+def test_quem_declara_a_mais_e_provado_no_degrau_que_aguenta(litellm, ator):
+    litellm.modelos["conversa-27b"]["max_input_tokens"] = 131_072
+    litellm.recusa_acima_de = 100_000
+    conferida = conferir(ator, litellm)
+    assert conferida.andamento["contexto"] == 98_304
+
+
+def test_o_limite_da_resposta_nao_se_confunde_com_o_contexto(litellm, ator):
+    """`max_tokens` é da saída: um modelo grande não pode ser reprovado por ele."""
+    litellm.modelos["conversa-27b"] = {"mode": "chat", "max_tokens": 4096, "id": "inst-a"}
+    conferida = conferir(ator, litellm)
+    assert conferida.oferta["contexto"] is None
+    assert conferida.andamento["contexto"] == 131_072
+
+
+def test_o_que_o_servico_acrescenta_nao_faz_a_prova_valer_mais_do_que_leu(litellm, ator):
+    """Com muitos tokens próprios do serviço, o texto da prova encolhe: vale o que foi lido."""
+    litellm.sobrecarga = 1_500
+    conferida = conferir(ator, litellm)
+    provado = conferida.andamento["contexto"]
+    lidos = conferida.andamento["lidos"]
+    assert provado < 32_768
+    assert provado * (1 - conferencia.FOLGA) - conferencia.SAIDA <= lidos + 1
+
+
+def test_o_texto_da_prova_nunca_passa_do_contexto_declarado(litellm, ator):
+    """Passando, um modelo que atende seria reprovado ou provado abaixo do que lê."""
+    for declarado in (24_576, 64_000, 128_000):
+        litellm.modelos["conversa-27b"]["max_input_tokens"] = declarado
+        litellm.recusa_acima_de = declarado - conferencia.SAIDA
+        assert conferir(ator, litellm).andamento["contexto"] == declarado

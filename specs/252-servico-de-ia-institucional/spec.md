@@ -114,8 +114,10 @@ ele passa a usar o modelo, com motivo.
 - **FR-15622**: A conferência MUST ter seis itens: formato, leitura de um Edital inteiro, contagem do texto, mesmo modelo, processamento no Ifes e tempo.
 - **FR-15623**: Ela MUST usar só texto fictício, e MUST rodar em pedidos separados, cada um com no máximo uma conversa com o modelo.
 - **FR-15624**: O formato MUST ser provado por comportamento: a resposta obedece ao esquema mesmo quando a pergunta induz a sair dele.
-- **FR-15625**: A leitura MUST ser provada com um texto que enche o contexto configurado, com uma informação no começo e outra no fim. MUST valer o maior contexto que
-  passar, de 131.072 a 32.768 tokens: um Edital grande já ocupou 80 mil. Abaixo de 24.576, o modelo é reprovado.
+- **FR-15625**: A leitura MUST ser provada com um texto que enche o contexto configurado, com uma informação no começo e outra no fim. A primeira prova
+  MUST ser a da capacidade declarada, até 131.072 tokens; sem declaração, ou se ela não passar, os degraus de 131.072, 98.304, 65.536, 49.152 e
+  32.768. MUST valer só o que foi lido: texto que não encheu o contexto prova menos. O limite da resposta MUST NOT ser lido como contexto. Abaixo de
+  24.576, o modelo é reprovado.
 - **FR-15626**: Cada item MUST terminar em aprovado, reprovado ou não comprovado. O que o serviço não informa MUST ficar "não comprovado", e nunca aprovado.
 - **FR-15627**: MUST impedir o uso: formato, leitura ou tempo reprovados; substituto; processamento informado fora do Ifes. "Não comprovado" não impede, e a página MUST
   dizê-lo antes da confirmação.
