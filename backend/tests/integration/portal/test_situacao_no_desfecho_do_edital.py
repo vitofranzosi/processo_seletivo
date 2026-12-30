@@ -67,7 +67,7 @@ def test_edital_cancelado_mantem_o_envio_no_porque(client, enviada, selecao):  #
     assert "Inscrição enviada em " in texto
     # O selo é o do ato registrado, e não o relógio do provisório.
     corpo = client.get(reverse("portal:acompanhamento", args=[enviada.id])).content.decode()
-    assert 'class="rotulo-da-situacao registrada"' in corpo
+    assert 'class="rotulo-da-situacao registrada tom-neutra"' in corpo
 
 
 def test_edital_encerrado_mantem_o_rotulo_e_tira_a_promessa(client, enviada, selecao):  # noqa: F811

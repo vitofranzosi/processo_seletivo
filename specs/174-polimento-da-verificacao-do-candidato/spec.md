@@ -359,6 +359,8 @@ só teclado no computador.
 - **FR-7856**: O rótulo das situações provisórias do acompanhamento DEVE deixar o contorno tracejado e
   passar a selo em pílula, com ícone e a palavra; a distinção entre provisório e registrado DEVE
   continuar visível sem cor (a UX-155 da `063`), agora pelo ícone (Q-2, D-008).
+  > **Emendado em 30/12/2026:** o ícone do registrado deixou de ser sempre a confirmação; ver a emenda
+  > da UX-155 na `063`. O relógio continua sendo só do provisório.
 - **FR-7857**: Quando o vídeo pode ser gravado e o período tem fim, o prazo DEVE ter linha própria, em
   destaque, antes do texto explicativo: "Prazo: até {data} às {hora}". Sem fim de período, a linha não
   aparece.
