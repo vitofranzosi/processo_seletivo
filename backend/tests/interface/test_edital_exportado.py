@@ -554,6 +554,57 @@ def test_quem_nao_elabora_no_destino_nao_chega_a_porta(client, base_rica, vazio_
     assert rascunho_vazio(vazio_do_cefor)
 
 
+def test_dez_anexos_e_mais_de_vinte_megabytes_passam_pela_tela(
+    elaboradora, api_client, manager_headers, process_payload
+):
+    """SC-8652: o arquivo grande é conferido e importado, e os anexos chegam com os mesmos bytes."""
+    import hashlib
+    import os
+
+    from tests.fixtures.legado import publicar_como_acervo
+    from tests.fixtures.modelos_de_edital import _criar_edital
+    from tests.integration.editais.test_reaproveitamento import (
+        _vincular_anexo_e_fechar_cronograma,
+        rascunho_rico,
+    )
+
+    def engordar(edital):
+        _vincular_anexo_e_fechar_cronograma(edital)
+        for anexo in AnexoEdital.objects.filter(edital=edital).select_related("artefato"):
+            corpo = b"%PDF-1.4\n" + os.urandom(2_200_000)
+            ArtefatoAnexo.objects.filter(pk=anexo.artefato_id).update(
+                bytes=corpo, tamanho=len(corpo), document_hash=hashlib.sha256(corpo).hexdigest()
+            )
+
+    origem = publicar_como_acervo(
+        api_client,
+        manager_headers,
+        process_payload,
+        draft=rascunho_rico(),
+        anexos=10,
+        antes_de_submeter=engordar,
+    )
+    destino = _criar_edital(api_client, "cefor", "PS-2027-GRANDE", "253", "253-arquivo-grande-01")
+
+    dados = baixar(elaboradora, origem)
+    assert len(dados) > 20 * 1024 * 1024
+    conferencia = enviar(elaboradora, destino, dados)
+    assert conferencia.status_code == 200
+    assert "10 anexos" in texto_visivel(conferencia)
+    resposta = enviar(
+        elaboradora, destino, dados, url=confirmar_url(destino), vinculo=vinculo_de(conferencia)
+    )
+
+    assert resposta.status_code == 302
+    da_origem = set(
+        AnexoEdital.objects.filter(edital=origem).values_list("artefato__document_hash", flat=True)
+    )
+    do_destino = set(
+        AnexoEdital.objects.filter(edital=destino).values_list("artefato__document_hash", flat=True)
+    )
+    assert len(da_origem) == 10 and do_destino == da_origem
+
+
 def test_o_ator_de_teste_nao_tem_mais_do_que_elaborar():
     # Os testes de comando usam só `edital:elaborar`; este prende que a porta não pede mais.
     assert servico.PERMISSAO == "edital:elaborar"

@@ -17,6 +17,7 @@ import hashlib
 import io
 import json
 import zipfile
+import zlib
 from dataclasses import dataclass
 
 from processo_seletivo.editais.exportacao import (
@@ -148,7 +149,16 @@ def _ler_item(zip_, info, limite, quanto_falta):
     try:
         with zip_.open(info) as aberto:
             dados = aberto.read(teto + 1)
-    except (zipfile.BadZipFile, OSError, RuntimeError, NotImplementedError, EOFError) as exc:
+    # `zlib.error` é o dado comprimido corrompido: o `zipfile` o deixa passar cru, e ele não é
+    # `OSError`. Achado pelo teste que troca um byte por vez do arquivo.
+    except (
+        zipfile.BadZipFile,
+        zlib.error,
+        OSError,
+        RuntimeError,
+        NotImplementedError,
+        EOFError,
+    ) as exc:
         raise Recusa(
             NAO_E_DO_GPS, "O GPS não conseguiu ler o arquivo: ele está danificado."
         ) from exc
