@@ -302,7 +302,11 @@ LEEM_DA_QUERY = {
     "views.py:_edital_do_fragmento": "exigir_a_leitura",
     "views.py:fragmento_perfil_duplicado": "só pergunta se veio; lê por _edital_do_fragmento",
     "views.py:fragmento_conferir_referencia": "exigir_a_leitura, e _edital_do_fragmento",
-    "views.py:alocacoes": "o comando, depois de _processo_para_gerir",
+    # A Equipe do Processo (250), sempre depois de _processo_para_gerir.
+    "views_da_equipe.py:_desenhar": "escolha entre os Editais publicados do próprio Processo",
+    "views_da_equipe.py:_alocar_conferencia": "o comando, que confere o Edital no Processo",
+    "views_da_equipe.py:_feito": "só devolve ao endereço da página",
+    "views_da_equipe.py:_com_o_edital": "só devolve ao endereço da página",
     "views.py:minhas_etapas": "filtro sobre as atividades da própria pessoa",
     "modelos_de_edital.py:biblioteca": "_destino, que exige edital:elaborar",
     "modelos_de_edital.py:detalhe": "_destino",
@@ -479,10 +483,9 @@ def test_quem_le_continua_a_saber_que_nao_ha_retificacao_em_curso(client, cenari
 def test_a_presidencia_continua_a_constituir_e_a_alocar_antes_da_publicacao(client, cenario):
     _entrar(client, "presidente")
     detalhe = _texto(client.get(reverse("interface:detalhe", args=[cenario.alfa.id])))
-    for nome in ("comissao", "alocacoes"):
-        endereco = reverse(f"interface:{nome}", args=[cenario.alfa.processo_id])
-        assert endereco in detalhe
-        assert client.get(endereco).status_code == 200
+    endereco = reverse("interface:comissao", args=[cenario.alfa.processo_id])
+    assert endereco in detalhe
+    assert client.get(endereco).status_code == 200
     for nome in ("processo-detalhe", "supervisao"):
         endereco = reverse(f"interface:{nome}", args=[cenario.alfa.processo_id])
         assert client.get(endereco).status_code == 200, nome

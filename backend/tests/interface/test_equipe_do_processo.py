@@ -120,6 +120,15 @@ def test_o_processo_encerrado_so_se_le(carlos, gestor, processo_a, comissao_de_a
     assert corpo.count("disabled") >= corpo.count('name="celula"') > 0
 
 
+def test_o_edital_do_endereco_so_vale_se_for_deste_processo(
+    carlos, processo_a, processo_b, edital_a
+):
+    """O de outro Processo, ou inventado, não muda o que se mostra."""
+    esperado = edital_a.id
+    for pedido in (processo_b.editais.get().id, uuid4(), "nada"):
+        assert carlos.get(url(processo_a, edital=pedido)).context["escolhido"].id == esperado
+
+
 # --- a busca ---------------------------------------------------------------------------------
 
 
