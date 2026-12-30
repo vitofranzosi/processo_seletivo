@@ -68,19 +68,56 @@ def ler(ator, conta, *, edital_id=None, todos=False, agora=None):
 def _aviso(lido, situacoes):
     if not lido.impedida:
         return None
-    prazos = sorted(
-        (
-            (item.prazo, item.frase, situacao.inscricao)
-            for situacao in situacoes
-            for item in situacao.prazos
-        ),
-        key=lambda par: par[0],
-    )
+    prazos = [(item.prazo, s.inscricao) for s in situacoes for item in s.prazos]
     if not prazos:
         return None
     # O telefone é o da inscrição cujo prazo vence antes.
-    primeira = prazos[0][2]
-    return AvisoComPrazo(tuple(frase for _, frase, _ in prazos), primeira.telefone)
+    _, primeira = min(prazos, key=lambda par: par[0])
+    a_fazer, _, recursos = _frases_por_peso(situacoes)
+    return AvisoComPrazo((*a_fazer, *recursos), primeira.telefone)
+
+
+def frases_da_situacao(situacoes, *, so_sem_prazo=False):
+    """O que a pessoa tem a fazer, em que pé está cada convocação e, por último, o recurso.
+
+    **A convocação nunca fica de fora** (FR-13820): cabiam só os dois prazos mais próximos, e dois
+    recursos — que são opcionais — escondiam a chamada que ela ainda precisava atender.
+    `so_sem_prazo` é o resumo de quem já teve os prazos ditos no aviso, antes de tudo.
+    """
+    a_fazer, em_que_pe, recursos = _frases_por_peso(situacoes)
+    return em_que_pe if so_sem_prazo else [*a_fazer, *em_que_pe, *recursos]
+
+
+def _frases_por_peso(situacoes):
+    """`(o que ela precisa fazer, em que pé está o que não tem prazo, o recurso)`."""
+    varias = len(situacoes) > 1
+
+    def dita(situacao, frase):
+        # Com mais de uma inscrição, o prazo sem o Edital não diz onde agir.
+        edital = situacao.inscricao.edital
+        return f"Edital {edital.number}/{edital.year}: {frase}" if varias else frase
+
+    com_prazo = sorted(
+        ((item.prazo, dita(s, item.frase), item.ato) for s in situacoes for item in s.prazos),
+        key=lambda lido: lido[0],
+    )
+    a_fazer = [frase for _, frase, ato in com_prazo if ato != "recorrer"]
+    recursos = [frase for _, frase, ato in com_prazo if ato == "recorrer"]
+    if len(recursos) > 1:
+        recursos = [
+            f"Há prazo de recurso aberto em {len(recursos)} inscrições. O que vence antes, "
+            f"{recursos[0]}"
+        ]
+    em_que_pe = []
+    for s in situacoes:
+        if s.efeito:
+            em_que_pe.append(dita(s, f"{s.efeito}, por decisão da comissão."))
+        em_que_pe += [
+            dita(s, item.frase)
+            for item in s.itens
+            if item.ato in ("edital", "convocacao") and item not in s.prazos
+        ]
+    return a_fazer, em_que_pe, recursos
 
 
 def _resumo(lido, situacoes, recebidas, inscricoes, nao_concluidas):
@@ -93,12 +130,8 @@ def _resumo(lido, situacoes, recebidas, inscricoes, nao_concluidas):
     else:
         frases.append("Não há registro de entrada recente no portal.")
     frases.append(_das_inscricoes(inscricoes))
-    abertos = sorted(
-        (item for situacao in situacoes for item in situacao.prazos), key=lambda item: item.prazo
-    )
-    if not lido.impedida:
-        # Com impedimento, os prazos já vieram no aviso, antes de tudo.
-        frases += [item.frase for item in abertos[:2]]
+    # Com impedimento, os prazos já vieram no aviso, antes de tudo.
+    frases += frases_da_situacao(situacoes, so_sem_prazo=lido.impedida)
     quantas, ultima = nao_concluidas
     if quantas:
         inicio = (
