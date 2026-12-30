@@ -204,7 +204,7 @@ def test_o_veredito_e_a_primeira_coisa_depois_do_titulo_com_o_que_pesa_nomeado(a
     assert 'id="v-rotina-despacho-dos-avisos"' in html
     assert "As 26 verificações operacionais não mudam esse resultado." in pagina
     # A contagem é uma linha de texto, abaixo — e nunca a conclusão.
-    contagem = "28 verificações: 25 operacionais, 1 em falha e 1 não verificada."
+    contagem = "28 verificações: 26 operacionais, 1 em falha e 1 não verificada."
     assert contagem in pagina
     assert pagina.index("Ambiente comprometido") < pagina.index(contagem)
 
@@ -390,7 +390,7 @@ def test_o_detalhe_traz_os_grupos_na_ordem_do_comando_com_as_seis_situacoes_escr
     # Toda tabela tem nome acessível e cabeçalho de coluna e de linha.
     assert html.count('<table class="diagnostico" aria-label="Verificações do grupo') == 8
     assert 'aria-label="Verificações do grupo Banco de dados"' in html
-    assert html.count('<th scope="col">Verificação</th>') == 7
+    assert html.count('<th scope="col">Verificação</th>') == 8
 
 
 def test_o_resultado_vencido_aparece_como_nao_verificado_com_a_data_do_ultimo(administradora):
