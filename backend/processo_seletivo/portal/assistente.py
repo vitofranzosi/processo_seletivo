@@ -190,7 +190,7 @@ def sugestao(request, edital):
 
 @_envio
 def esclareceu(request, edital):
-    """O Sim ou o Não de quem leu a resposta (256). Não chama o modelo nem conta turno."""
+    """O Sim ou o Não de quem leu a resposta (257). Não chama o modelo nem conta turno."""
     ordem = esclarecimento.registrar(
         edital_id=edital.id,
         conversa=_conversa(request, edital.id, criar=False),

@@ -54,7 +54,7 @@ class TrocaDoPiloto(models.Model):
     parametros = models.JSONField(default=dict)
     impressao_das_fontes = models.CharField(max_length=64, blank=True)
     versao_das_instrucoes = models.CharField(max_length=16)
-    # O que quem leu disse, só na página pública (256). Vazio é não ter dito nada.
+    # O que quem leu disse, só na página pública (257). Vazio é não ter dito nada.
     esclareceu = models.BooleanField(null=True, blank=True)
 
     class Meta:

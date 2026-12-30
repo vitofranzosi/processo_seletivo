@@ -176,7 +176,7 @@ def test_nenhuma_rota_publica_leva_ao_piloto(client, settings):
     """`FR-1462`: o piloto só existe na gestão.
 
     A exceção é a da `074`: as rotas do portal que servem o painel na página da seleção, atrás de
-    uma chave que produção recusa (`FR-1683`), e a da `256`, que diz se a resposta esclareceu. Elas
+    uma chave que produção recusa (`FR-1683`), e a da `257`, que diz se a resposta esclareceu. Elas
     são nomeadas uma a uma, e o caso prova que, com a chave desligada, todas respondem 404
     — sem isso, uma rota pública do assistente escaparia por morar no mesmo módulo.
     """

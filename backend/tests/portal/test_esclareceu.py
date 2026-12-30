@@ -1,4 +1,4 @@
-"""Se a resposta esclareceu, na página pública da seleção (256).
+"""Se a resposta esclareceu, na página pública da seleção (257).
 
 Sem script: é o envio do formulário e a página de volta. O que o script faz por cima está em
 `tests/navegador/test_jornada_do_esclareceu.py`.

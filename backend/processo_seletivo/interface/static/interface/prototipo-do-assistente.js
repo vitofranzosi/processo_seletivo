@@ -144,7 +144,7 @@
     return true;
   }
 
-  // Se a resposta esclareceu (256). Só o trecho dela é trocado: trocar a conversa rolaria até o fim e
+  // Se a resposta esclareceu (257). Só o trecho dela é trocado: trocar a conversa rolaria até o fim e
   // levaria o foco à última pergunta, e apagaria a espera de outra pergunta em curso.
   function dizerSeEsclareceu(evento) {
     var formulario = evento.target;

@@ -1,4 +1,4 @@
-"""Dizer se a resposta esclareceu, num navegador de verdade, no celular e em tela larga (256).
+"""Dizer se a resposta esclareceu, num navegador de verdade, no celular e em tela larga (257).
 
 O que só o navegador mostra: que avaliar troca só o trecho, sem rolar a conversa até o fim nem
 apagar o que a pessoa digitava (UX-4802), que a pergunta cabe numa linha a 375 px (UX-4800), e o que

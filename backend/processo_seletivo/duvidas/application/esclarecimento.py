@@ -1,4 +1,4 @@
-"""Se a resposta esclareceu a dúvida, dito por quem a leu (256).
+"""Se a resposta esclareceu a dúvida, dito por quem a leu (257).
 
 **Só o Sim ou o Não, na própria troca** (FR-16108): sem identidade, sem instante e sem comentário. A
 última resposta vale. O nome não é "avaliação" porque ela, neste app, é a dos casos do piloto.

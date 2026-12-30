@@ -459,7 +459,7 @@ def _atendimento(contato):
 
 def contexto_do_painel(request, edital, lido, *, conversa, rotas, simulacao="", local=False):
     """O contexto do fragmento. `rotas` são os três envios, e na página pública também o de dizer se
-    a resposta esclareceu (256); `local`, a página pública da `074`."""
+    a resposta esclareceu (257); `local`, a página pública da `074`."""
     opcoes = _opcoes(lido.conteudo)
     perfil = opcoes[0][0] if opcoes else ""
     principais, mais = _sugestoes(lido.conteudo)
