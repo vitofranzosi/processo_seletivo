@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<meta name="htmx-config" content='{"includeIndicatorStyles":false,"allowEval":false}'>
+<title>Marina Prado Ferraz — Apoio ao atendimento — Cefor/Ifes</title>
+
+<link rel="icon" href="gps/favicon.ico" sizes="48x48">
+<link rel="icon" href="gps/gps-simbolo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="gps/apple-touch-icon.png">
+<link rel="stylesheet" href="gps/tokens.css">
+<link rel="stylesheet" href="gps/base.css">
+<link rel="stylesheet" href="gps/moldura.css">
+<link rel="stylesheet" href="gps/impressao.css">
+<link rel="stylesheet" href="gps/componentes.css">
+<link rel="stylesheet" href="gps/formularios.css">
+<link rel="stylesheet" href="gps/tabelas.css">
+<link rel="stylesheet" href="gps/telas.css">
+
+<link rel="stylesheet" href="gps/percurso.css"><link rel="stylesheet" href="gps/apoio.css">
+<style>
+.faixa-do-prototipo{background:var(--azul-fundo);color:var(--azul);padding:.4rem 1rem;font-size:.875rem}
+.confirme{color:var(--texto-fraco);font-size:.9375rem;margin:.1rem 0 1rem}
+.pagina-p{display:grid;grid-template-columns:minmax(0,1fr) 19rem;gap:1.25rem;align-items:start}
+.lado-p section{background:var(--branco);border:1px solid var(--borda);border-radius:6px;padding:.8rem .9rem;margin:0 0 1rem}
+.lado-p h2{font-size:1rem;margin:0 0 .4rem}.lado-p p,.lado-p li{font-size:.9375rem;margin:.25rem 0;overflow-wrap:anywhere}.lado-p ul{list-style:none;margin:0;padding:0}
+.inscricao-p{background:var(--branco);border:1px solid var(--borda);border-radius:6px;padding:.9rem 1.1rem;margin:0 0 .8rem}
+.inscricao-p>summary{cursor:pointer;display:grid;gap:.15rem}.inscricao-p>summary::before{content:none}
+.onde-p{margin:0;color:var(--texto-fraco);font-size:.9375rem}.meta-p{color:var(--texto-fraco);font-size:.9375rem;margin:.2rem 0 .4rem}
+.inscricao-p h3{margin:.15rem 0 .5rem;font-size:1.25rem}.titulo-da-situacao{font-weight:700;font-size:1.0625rem}.unica .titulo-da-situacao{font-size:1.25rem}
+.vez{display:inline-block;padding:.1rem .6rem;border-radius:999px;font-size:.8125rem;font-weight:600;vertical-align:middle;margin-left:.3rem}
+.v-pessoa{background:var(--amarelo-fundo);color:var(--amarelo)}.v-comissao{background:var(--azul-fundo);color:var(--azul)}.v-ninguem{background:var(--cinza-fundo);color:var(--texto)}
+.prazo-na-linha{white-space:nowrap;font-size:.9375rem;font-weight:600;margin-left:.3rem}
+.situacao-lida{display:grid;grid-template-columns:12rem minmax(0,1fr);gap:.3rem .9rem;margin:.3rem 0 .8rem}.situacao-lida dt{color:var(--texto-fraco);font-weight:400;margin:0}.situacao-lida dd{margin:0;overflow-wrap:anywhere}
+.diga{background:var(--verde-50);border-left:4px solid var(--verde);border-radius:4px;padding:.7rem .95rem}.diga h4{margin:0 0 .25rem;font-size:.9375rem}.diga p{margin:.25rem 0}.nao-afirme{color:var(--texto)}.rodape-do-diga{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap}
+.o-mais{margin:.6rem 0 0}.o-mais summary{cursor:pointer;font-weight:600}.o-mais ul{margin:.4rem 0 0;padding-left:1.1rem}
+.titulo-da-lista{margin:0 0 .6rem;font-size:1.125rem}
+.historia{list-style:none;margin:0;padding:0;background:var(--branco);border:1px solid var(--borda);border-radius:6px}.historia li{display:grid;grid-template-columns:9rem 7rem minmax(0,1fr);gap:.2rem .8rem;padding:.55rem 1rem;border-top:1px solid var(--borda);margin:0}.historia li:first-child{border-top:0}
+.historia time{color:var(--texto-fraco);font-size:.875rem}.quem-h{font-size:.8125rem;font-weight:600}.h-inst{color:var(--azul)}.h-pessoa{color:var(--verde-texto)}.h-falhou{color:var(--vermelho)}.historia .det{color:var(--texto-fraco);font-size:.9375rem;display:block}
+.abaixo{margin:1.4rem 0 0}.abaixo>summary{cursor:pointer;font-weight:600;font-size:1.0625rem}
+@media (max-width:64rem){.pagina-p{grid-template-columns:minmax(0,1fr)}.situacao-lida{grid-template-columns:minmax(0,1fr)}.situacao-lida dd{margin-bottom:.4rem}.historia li{grid-template-columns:minmax(0,1fr)}}
+</style></head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+<div class="shell">
+
+
+<svg class="simbolos" width="0" height="0" aria-hidden="true" focusable="false">
+  <symbol id="i-pasta" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-prancheta" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 12.5l2 2 4-4"/></symbol>
+  <symbol id="i-pacote" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></symbol>
+  <symbol id="i-televisao" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4M7.5 13.5l3-3 2.5 2 3.5-4"/></symbol>
+  <symbol id="i-grafico" viewBox="0 0 24 24"><path d="M3 20h18M7 16v-5M12 16V6M17 16v-8"/></symbol>
+  <symbol id="i-calendario" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7.5 14h2M11 14h2M14.5 14h2M7.5 17.5h2M11 17.5h2"/></symbol>
+  <symbol id="i-predio" viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></symbol>
+  <symbol id="i-apoio" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></symbol>
+  <symbol id="i-envelope" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+  <symbol id="i-novidades" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></symbol>
+  <symbol id="i-guia" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></symbol>
+  <symbol id="i-livro" viewBox="0 0 24 24"><path d="M12 6.5C10.5 5 8 4.5 4 4.5v13c4 0 6.5.5 8 2 1.5-1.5 4-2 8-2v-13c-4 0-6.5.5-8 2zM12 6.5v13"/></symbol>
+  <symbol id="i-documento" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+  <symbol id="i-modelos" viewBox="0 0 24 24"><rect x="8" y="3" width="12" height="15" rx="2"/><path d="M16 21H6a2 2 0 0 1-2-2V7M11 8h6M11 12h6"/></symbol>
+  <symbol id="i-chave" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/></symbol>
+  <symbol id="i-escudo" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-trilha" viewBox="0 0 24 24"><path d="M4 6h9M4 12h6M4 18h9"/><circle cx="17" cy="14" r="4"/><path d="M17 12v2l1.5 1"/></symbol>
+  <symbol id="i-sair" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/></symbol>
+  <symbol id="i-painel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></symbol>
+</svg>
+<div class="barra-lateral">
+  <div class="marca-da-barra">
+    
+    <a class="marca" href="#"><img class="logo-do-gps" src="gps/gps.svg" alt="" width="103" height="28"><img class="simbolo-do-gps" src="gps/gps-simbolo.svg" alt="" width="29" height="29"><span class="nome-do-produto"><span class="oculto">GPS · Gestão de Processos Seletivos</span> Cefor/Ifes</span></a>
+  </div>
+  <button type="button" class="abrir-secoes" popovertarget="secoes-da-gestao">Seções</button>
+  <div class="secoes-da-gestao" id="secoes-da-gestao" popover>
+    <button type="button" class="fechar-secoes" popovertarget="secoes-da-gestao" popovertargetaction="#">Fechar</button>
+    
+    <nav aria-label="Seções da gestão">
+      
+      <p class="grupo-de-secoes" id="grupo-de-secoes-1">Trabalho</p>
+      <ul aria-labelledby="grupo-de-secoes-1">
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-pasta"/></svg><span class="rotulo-da-secao">Processos Seletivos</span></a></li>
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-prancheta"/></svg><span class="rotulo-da-secao">Minhas atividades</span></a></li>
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-calendario"/></svg><span class="rotulo-da-secao">Agenda</span></a></li>
+        <li><a href="index.html" aria-current="true"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-apoio"/></svg><span class="rotulo-da-secao">Apoio ao atendimento</span></a></li>
+        
+      </ul>
+      
+      <p class="grupo-de-secoes" id="grupo-de-secoes-2">Ajuda</p>
+      <ul aria-labelledby="grupo-de-secoes-2">
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-documento"/></svg><span class="rotulo-da-secao">Arquivo de configuração</span></a></li>
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-novidades"/></svg><span class="rotulo-da-secao">Novidades</span><span class="contagem-de-novidades"><span aria-hidden="true">9+</span><span class="oculto">, 211 não vistas</span></span></a></li>
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-livro"/></svg><span class="rotulo-da-secao">Documentação do Sistema</span></a></li>
+        
+      </ul>
+      
+    </nav>
+    <div class="pessoa-identificada">
+      
+      <span class="iniciais" aria-hidden="true" title="silvia.moraes">SM</span>
+      <span class="nome-da-pessoa"><strong>silvia.moraes</strong><span>Apoio ao atendimento</span></span>
+      <form method="post" action="#">
+        
+        <button type="submit" class="acao"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-sair"/></svg><span class="rotulo-da-secao">Sair</span></button>
+      </form>
+    </div>
+    
+    
+    
+    <button type="button" class="alternar-barra" data-alternar-barra hidden><svg class="icone-da-secao" aria-hidden="true"><use href="#i-painel"/></svg><span class="rotulo-da-secao" data-rotulo>Recolher a barra lateral</span></button>
+  </div>
+</div>
+<div class="area-de-trabalho">
+<header class="cabecalho-de-contexto">
+  
+  
+  <nav aria-label="Trilha de navegação" class="caminho-da-secao"><abbr title="Gestão de Processos Seletivos">GPS</abbr> › <a href="index.html">Apoio ao atendimento</a> › <span aria-current="page">Marina Prado Ferraz</span></nav>
+  <a href="#">Trocar identidade</a>
+</header>
+
+<!-- tabindex="-1": sem ele o link de salto move a rolagem mas não o foco, que fica no
+     BODY — e a próxima tabulação volta ao cabeçalho, que é exatamente o que o link
+     existe para pular (WCAG 2.4.1). Verificador automatizado não pega: ele só
+     confere que o link e o alvo existem. -->
+<main id="conteudo" class="">
+<h1>Marina Prado Ferraz</h1><p class="confirme">CPF ***.566.778-** · Por telefone, confirme antes quem fala: o e-mail cadastrado e os seis números do CPF que aparecem aqui. A consulta fica registrada.</p>
+<div class="pagina-p"><div><h2 class="titulo-da-lista">6 inscrições: 2 dependem da pessoa agora</h2><details class="inscricao-p" open><summary><span class="onde-p">Edital SIM11/2026 · Professor de Informática</span><span class="linha-p"><span class="titulo-da-situacao">Convocação aberta: falta corrigir Diploma de graduação e mais 1</span> <span class="vez v-pessoa">Com a pessoa</span> <span class="prazo-na-linha">até 08/01/2027 às 19h24</span></span></summary><p class="meta-p">Professor de Informática · Ampla concorrência · protocolo INS-2026-VMHXU5YW</p><dl class="situacao-lida"><dt>O portal diz à pessoa</dt><dd>Convocação para vaga inicial pela lista Ampla concorrência, 1ª chamada, registrada em 09/12/2026.</dd><dt>O que a pessoa faz agora</dt><dd>Corrigir Diploma de graduação, porque a comissão devolveu com este motivo: “Arquivo ilegível: envie novamente, com todas as páginas”; enviar Comprovante de residência</dd><dt>Prazo</dt><dd><strong>08/01/2027 às 19h24</strong></dd><dt>O que vem depois</dt><dd>Depois a comissão confere e registra o resultado. Sem atender no prazo, a comissão poderá registrar o não atendimento.</dd></dl>
+<div class="diga"><h4>O que dizer</h4><p id="diga-3">Há uma convocação para você. O prazo é até 08/01/2027 às 19h24. Você precisa corrigir Diploma de graduação, porque a comissão devolveu com este motivo: “Arquivo ilegível: envie novamente, com todas as páginas”; enviar Comprovante de residência. Tudo se faz no portal, na página da inscrição.</p><p class="nao-afirme"><strong>Não afirme:</strong> que a vaga está garantida: atender no prazo é condição, e quem decide é a comissão.</p>
+<p class="rodape-do-diga"><button type="button" class="acao" data-copiar="diga-3">Copiar o texto</button> <span class="nota-na-linha">Não basta, ou a pessoa contesta? Encaminhe à comissão deste Edital: <strong>selecao@exemplo.test</strong></span></p></div>
+<details class="o-mais"><summary>O que mais a pessoa pode fazer</summary><ul><li>Documentos da convocação — falta enviar: Comprovante de residência.</li><li>Desistir da vaga: a pessoa renuncia no portal, na página da inscrição, com um código enviado ao e-mail. É definitivo: deixa de concorrer neste curso, em todas as listas, e a vaga já aceita deixa de ser dela.</li></ul></details></details><details class="inscricao-p"><summary><span class="onde-p">Edital SIM02/2026 · Professor de Informática</span><span class="linha-p"><span class="titulo-da-situacao">Inscrição não enviada</span> <span class="vez v-pessoa">Com a pessoa</span> <span class="prazo-na-linha">até 28/01/2027 às 19h24</span></span></summary><p class="meta-p">Professor de Informática · Ampla concorrência</p><dl class="situacao-lida"><dt>O portal diz à pessoa</dt><dd>Foi começada e não foi enviada.</dd><dt>O que a pessoa faz agora</dt><dd>Anexar documento de identificação com foto, conferir e enviar a inscrição</dd><dt>Prazo</dt><dd><strong>28/01/2027 às 19h24</strong></dd><dt>O que vem depois</dt><dd>Sem o envio até o prazo, não há inscrição.</dd></dl>
+<div class="diga"><h4>O que dizer</h4><p id="diga-0">Sua inscrição foi começada, mas ainda não foi enviada. Falta: documento de identificação com foto. Entre no portal, em “Minhas inscrições”, complete e envie até 28/01/2027 às 19h24.</p><p class="nao-afirme"><strong>Não afirme:</strong> que a inscrição está feita: anexar documento não é enviar.</p>
+<p class="rodape-do-diga"><button type="button" class="acao" data-copiar="diga-0">Copiar o texto</button> <span class="nota-na-linha">Não basta, ou a pessoa contesta? Encaminhe à comissão deste Edital: <strong>selecao@exemplo.test</strong></span></p></div>
+<details class="o-mais"><summary>O que mais a pessoa pode fazer</summary><ul><li>Pode enviar a inscrição até 28/01/2027 às 19h24. Ainda falta: Documento de identificação com foto.</li></ul></details></details><details class="inscricao-p"><summary><span class="onde-p">Edital SIM05/2026 · Professor de Informática</span><span class="linha-p"><span class="titulo-da-situacao">Inscrição enviada: aguarda resultado</span> <span class="vez v-comissao">Com a comissão</span> </span></summary><p class="meta-p">Professor de Informática · Ampla concorrência · protocolo INS-2026-XGDRFWS7</p><dl class="situacao-lida"><dt>O portal diz à pessoa</dt><dd>Inscrição enviada em 29/12/2026 às 19h24.</dd><dt>O que a pessoa faz agora</dt><dd>Nada por enquanto. O resultado será publicado conforme o Edital</dd><dt>O que vem depois</dt><dd>O resultado é publicado conforme o Cronograma do Edital.</dd></dl>
+<div class="diga"><h4>O que dizer</h4><p id="diga-1">Sua inscrição está enviada, com o protocolo INS-2026-XGDRFWS7, e não falta nada seu agora. O resultado será publicado conforme o Edital.</p><p class="nao-afirme"><strong>Não afirme:</strong> que a inscrição foi aceita ou aprovada: enviada quer dizer só recebida no prazo.</p>
+<p class="rodape-do-diga"><button type="button" class="acao" data-copiar="diga-1">Copiar o texto</button> <span class="nota-na-linha">Não basta, ou a pessoa contesta? Encaminhe à comissão deste Edital: <strong>selecao@exemplo.test</strong></span></p></div>
+<details class="o-mais"><summary>O que mais a pessoa pode fazer</summary><ul><li>Nada mais neste momento.</li></ul></details></details><details class="inscricao-p"><summary><span class="onde-p">Edital SIM12/2026 · Professor de Informática</span><span class="linha-p"><span class="titulo-da-situacao">Convocação aberta: tudo entregue</span> <span class="vez v-comissao">Com a comissão</span> </span></summary><p class="meta-p">Professor de Informática · Ampla concorrência · protocolo INS-2026-UBXFWDND</p><dl class="situacao-lida"><dt>O portal diz à pessoa</dt><dd>Convocação para vaga inicial pela lista Ampla concorrência, 1ª chamada, registrada em 29/12/2026.</dd><dt>O que a pessoa faz agora</dt><dd>Nada: aguardar a comissão (enviado, à espera de conferência: Diploma de graduação, Comprovante de residência)</dd><dt>O que vem depois</dt><dd>A comissão confere e registra o resultado, que aparece na página da inscrição. Se pedir correção, a pessoa volta a ter o que fazer.</dd><dt>Recurso</dt><dd>Até 03/01/2027 às 23h59, de Classificação final, Prova objetiva, Análise de títulos. Não é desta convocação.</dd></dl>
+<div class="diga"><h4>O que dizer</h4><p id="diga-4">Recebemos tudo o que foi pedido nesta convocação. Você não precisa fazer nada agora: a comissão está conferindo, e o resultado aparece na página da sua inscrição. Se ela pedir alguma correção, o pedido aparece na mesma página.</p><p class="nao-afirme"><strong>Não afirme:</strong> que a vaga está garantida, nem quando a análise termina. A vaga depende do resultado da comissão.</p>
+<p class="rodape-do-diga"><button type="button" class="acao" data-copiar="diga-4">Copiar o texto</button> <span class="nota-na-linha">Não basta, ou a pessoa contesta? Encaminhe à comissão deste Edital: <strong>selecao@exemplo.test</strong></span></p></div>
+<details class="o-mais"><summary>O que mais a pessoa pode fazer</summary><ul><li>Documentos da convocação — enviado, à espera de conferência: Diploma de graduação, Comprovante de residência.</li><li>Desistir da vaga: a pessoa renuncia no portal, na página da inscrição, com um código enviado ao e-mail. É definitivo: deixa de concorrer neste curso, em todas as listas, e a vaga já aceita deixa de ser dela.</li></ul></details></details><details class="inscricao-p"><summary><span class="onde-p">Edital SIM18/2026 · Professor de Informática</span><span class="linha-p"><span class="titulo-da-situacao">Aguardando o resultado da etapa</span> <span class="vez v-comissao">Com a comissão</span> </span></summary><p class="meta-p">Professor de Informática · Pessoas pretas, pardas e indígenas · protocolo INS-2026-765PD2Z2</p><dl class="situacao-lida"><dt>O portal diz à pessoa</dt><dd>Você se inscreveu em Pessoas pretas, pardas e indígenas, e quem se inscreve nela passa também por esta etapa: Verificação da autodeclaração.</dd><dt>O que a pessoa faz agora</dt><dd>O resultado desta etapa aparece neste acompanhamento quando for publicado</dd><dt>O que vem depois</dt><dd>O resultado aparece na página da inscrição quando for publicado.</dd></dl>
+<div class="diga"><h4>O que dizer</h4><p id="diga-5">Você não precisa fazer nada agora. O resultado desta etapa aparece na página da sua inscrição quando for publicado.</p><p class="nao-afirme"><strong>Não afirme:</strong> o resultado, nem a data: ele ainda não foi publicado.</p>
+<p class="rodape-do-diga"><button type="button" class="acao" data-copiar="diga-5">Copiar o texto</button> <span class="nota-na-linha">Não basta, ou a pessoa contesta? Encaminhe à comissão deste Edital: <strong>selecao@exemplo.test</strong></span></p></div>
+<details class="o-mais"><summary>O que mais a pessoa pode fazer</summary><ul><li>Nada mais neste momento.</li></ul></details></details><details class="inscricao-p"><summary><span class="onde-p">Edital SIM09/2026 · Professor de Informática</span><span class="linha-p"><span class="titulo-da-situacao">Aguardando chamada: 3º lugar</span> <span class="vez v-ninguem">Nada pendente</span> </span></summary><p class="meta-p">Professor de Informática · Ampla concorrência · protocolo INS-2026-Q7Z4AV52</p><dl class="situacao-lida"><dt>O portal diz à pessoa</dt><dd>Ampla concorrência: 3º lugar no resultado definitivo de Classificação final, publicado em 29/12/2026.</dd><dt>O que a pessoa faz agora</dt><dd>Nada por enquanto</dd><dt>O que vem depois</dt><dd>Novas chamadas, se houver, são publicadas conforme o Edital. As convocações deste Perfil são feitas por mensagem individual à pessoa convocada.</dd></dl>
+<div class="diga"><h4>O que dizer</h4><p id="diga-2">No resultado definitivo, você ficou em 3º lugar na lista Ampla concorrência. Você não precisa fazer nada agora. Se houver nova chamada, ela segue essa ordem. As convocações deste Perfil são feitas por mensagem individual à pessoa convocada.</p><p class="nao-afirme"><strong>Não afirme:</strong> que houve aprovação, nem que haverá chamada: a posição não garante vaga.</p>
+<p class="rodape-do-diga"><button type="button" class="acao" data-copiar="diga-2">Copiar o texto</button> <span class="nota-na-linha">Não basta, ou a pessoa contesta? Encaminhe à comissão deste Edital: <strong>selecao@exemplo.test</strong></span></p></div>
+<details class="o-mais"><summary>O que mais a pessoa pode fazer</summary><ul><li>Nada mais neste momento.</li></ul></details></details>
+<section class="abaixo-h"><h2>História</h2><ol class="historia"><li><time>29/12/2026 19:24</time><span class="quem-h h-inst">Instituição</span><span>Publicado: resultado definitivo de Classificação final · Edital SIM09/2026<span class="det">Ampla concorrência: 3º lugar</span></span></li><li><time>29/12/2026 19:24</time><span class="quem-h h-inst">Instituição</span><span>Foi convocada · Edital SIM12/2026<span class="det">Para vaga inicial, 1ª chamada. Prazo até 28/01/2027 às 19h24.</span></span></li><li><time>29/12/2026 19:24</time><span class="quem-h h-inst">Instituição</span><span>Publicado: resultado preliminar de Classificação final · Edital SIM12/2026<span class="det">Ampla concorrência: 3º lugar</span></span></li><li><time>09/12/2026 19:24</time><span class="quem-h h-inst">Instituição</span><span>A comissão conferiu um documento: Pendente · Edital SIM11/2026<span class="det">Arquivo ilegível: envie novamente, com todas as páginas (treinamento).</span></span></li><li><time>09/12/2026 19:24</time><span class="quem-h h-inst">Instituição</span><span>Foi convocada · Edital SIM11/2026<span class="det">Para vaga inicial, 1ª chamada. Prazo até 08/01/2027 às 19h24.</span></span></li><li><time>09/12/2026 19:24</time><span class="quem-h h-inst">Instituição</span><span>Publicado: resultado preliminar de Classificação final · Edital SIM11/2026<span class="det">Ampla concorrência: 2º lugar</span></span></li></ol></section>
+<details class="abaixo"><summary>Todas as mensagens que o GPS enviou (2)</summary>
+  <h3 hidden id="titulo-mensagens">Mensagens que o GPS enviou</h3>
+  
+
+<ul class="mensagens-enviadas">
+  
+  <li>
+    <details>
+      <summary>
+        <span class="quando-da-mensagem">29/12/2026 19h31</span>
+        <span class="nome-da-mensagem">Código de acesso</span>
+        <span class="desfecho d-bom">Código usado às 19h31: a mensagem foi recebida</span>
+      </summary>
+      <dl class="dados-da-inscricao">
+        <dt>Para</dt><dd>marina.prado@exemplo.test</dd>
+        <dt>Tentativas</dt><dd>1; a última em 29/12/2026 19h31</dd>
+        
+        <dt>O que leva</dt><dd>O código, que vale 10 minutos. O GPS não o mostra a ninguém.</dd>
+        <dt>Identificador, para o setor de correio</dt><dd><code>&lt;179858349389.81809.3039971305175977213@auditoria.test&gt;</code></dd>
+      </dl>
+      
+    </details>
+  </li>
+  
+  <li>
+    <details>
+      <summary>
+        <span class="quando-da-mensagem">29/12/2026 19h24</span>
+        <span class="nome-da-mensagem">Aviso: comprovante de recebimento da convocação <span class="nota-na-linha">Edital SIM12/2026</span></span>
+        <span class="desfecho d-bom">Aceita pelo servidor de correio</span>
+      </summary>
+      <dl class="dados-da-inscricao">
+        <dt>Para</dt><dd>cefor-c12r1p03@treinamento.exemplo.test</dd>
+        <dt>Tentativas</dt><dd>1; a última em 29/12/2026 19h25</dd>
+        
+        
+        <dt>Identificador, para o setor de correio</dt><dd><code>&lt;179858314961.83540.6150428143879961485@auditoria.test&gt;</code></dd>
+      </dl>
+      <details class="resposta-sugerida">
+        <summary>Ver o texto</summary>
+        <p><strong>Assunto:</strong> Ifes · Edital SIM12/2026: recebemos o que você enviou para a convocação</p>
+        <blockquote>Recebemos o que você enviou para a sua convocação no Edital SIM12/2026. A comissão ainda vai conferir. Se algo precisar de correção, isso aparece na página da sua convocação.<br><br>- Diploma de graduação: recebido em 29/12/2026, às 19h24<br>- Comprovante de residência: recebido em 29/12/2026, às 19h24<br><br>Veja o que você enviou e o andamento: http://localhost:8000/selecoes/inscricoes/ff2b5e93-9b17-4a21-8b8b-d2e0014bb085/convocacao<br><br>—<br>Este é um comprovante de recebimento. Este aviso não é a convocação e não altera o seu prazo.<br>Em caso de dúvida, fale com selecao@exemplo.test.<br><br>Cefor/Ifes — Seleções<br>Esta mensagem é automática; não responda.</blockquote>
+      </details>
+    </details>
+  </li>
+  
+</ul>
+<p class="nota">“Aceita” quer dizer que o servidor de correio recebeu a mensagem. Se ela chegou à caixa da pessoa, o GPS não sabe.</p>
+
+
+</details>
+<details class="abaixo"><summary>Acessos e tentativas, um a um</summary>
+  <h3 hidden id="titulo-linha">Linha do tempo</h3>
+  
+  <form method="get" action="#" class="filtro-da-linha">
+    <label for="edital">Edital</label>
+    <select id="edital" name="edital">
+      <option value="">Todos</option>
+      <option value="df3659e8-70aa-47ca-b6f5-f4fc46313bff">SIM02/2026</option><option value="20ffdbc0-db7d-4084-9096-79696a81a01a">SIM09/2026</option><option value="5075827c-b502-4335-a9e5-b7dee556c112">SIM18/2026</option><option value="f4bf338c-b8a4-4c57-b419-670a4c1e8726">SIM05/2026</option><option value="629d6b64-ea50-4696-974f-cdf43aa3cbb7">SIM12/2026</option><option value="0b4b49cb-4b0d-445e-93d7-c1cf2890328d">SIM11/2026</option>
+    </select>
+    <button type="submit" class="acao">Filtrar</button>
+  </form>
+  
+  
+
+<ol class="percurso linha-do-tempo">
+  
+  <li class="passo p-segue">
+    <h3>Guardou os dados da inscrição <span class="selo">Feito</span></h3>
+    <p class="quando-do-passo"><time datetime="2026-12-29T19:31:34.502083-03:00">29/12/2026 19:31:34</time> · Edital SIM02/2026</p>
+    
+    
+  </li>
+  
+  <li class="passo p-segue">
+    <h3>Começou a inscrição <span class="selo">Feito</span></h3>
+    <p class="quando-do-passo"><time datetime="2026-12-29T19:31:34.358089-03:00">29/12/2026 19:31:34</time> · Edital SIM02/2026</p>
+    
+    
+  </li>
+  
+  <li class="passo p-segue">
+    <h3>Alterou o cadastro <span class="selo">Feito</span></h3>
+    <p class="quando-do-passo"><time datetime="2026-12-29T19:31:34.259408-03:00">29/12/2026 19:31:34</time></p>
+    <p>Mudou: nome, CPF, data de nascimento.</p>
+    
+  </li>
+  
+  <li class="passo p-segue">
+    <h3>Entrou no portal <span class="selo">Código certo</span></h3>
+    <p class="quando-do-passo"><time datetime="2026-12-29T19:31:33.992559-03:00">29/12/2026 19:31:33</time></p>
+    
+    
+  </li>
+  
+  <li class="passo p-segue">
+    <h3>Pediu o código de acesso <span class="selo">Aceito pelo correio</span></h3>
+    <p class="quando-do-passo"><time datetime="2026-12-29T19:31:33.768003-03:00">29/12/2026 19:31:33</time></p>
+    <p>Para marina.prado@exemplo.test.</p>
+    
+  </li>
+  
+</ol>
+
+<p class="nota">Só aparece o que chegou ao GPS. Conexão que caiu, página fechada antes de enviar ou pedido que não saiu do aparelho não deixam registro: a ausência não prova que a pessoa não tentou.</p>
+
+  
+</details></div>
+<aside class="lado-p"><section>
+  <h2 id="titulo-acesso">Entra no portal?</h2>
+  <p class="desfecho d-bom">Sim, pelo que está registrado</p>
+  
+<ul class="caixas-da-conta">
+  
+  <li><strong>marina.prado@exemplo.test</strong> <span class="nota-na-linha">principal</span>
+    <span class="noticia-da-caixa">Último código usado em 29/12/2026 às 19h31.</span></li>
+  
+</ul>
+
+  
+  <p><a href="#">Perdeu todos os e-mails? Recuperar o acesso</a></p>
+</section><section><h2>Últimas mensagens</h2><ul><li><span class="nota-na-linha">29/12/2026 19h24</span><br>Aviso: comprovante de recebimento da convocação<br><span class="desfecho d-bom">Aceita pelo servidor de correio</span></li></ul></section></aside></div></main>
+
+</div>
+</div>
+
+<script>document.querySelectorAll('[data-copiar]').forEach(b=>b.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(document.getElementById(b.dataset.copiar).textContent);b.textContent='Copiado'})</script></body>
+</html>

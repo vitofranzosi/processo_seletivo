@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<meta name="htmx-config" content='{"includeIndicatorStyles":false,"allowEval":false}'>
+<title>Lúcia Taveira Pinho — Apoio ao atendimento — Cefor/Ifes</title>
+
+<link rel="icon" href="gps/favicon.ico" sizes="48x48">
+<link rel="icon" href="gps/gps-simbolo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="gps/apple-touch-icon.png">
+<link rel="stylesheet" href="gps/tokens.css">
+<link rel="stylesheet" href="gps/base.css">
+<link rel="stylesheet" href="gps/moldura.css">
+<link rel="stylesheet" href="gps/impressao.css">
+<link rel="stylesheet" href="gps/componentes.css">
+<link rel="stylesheet" href="gps/formularios.css">
+<link rel="stylesheet" href="gps/tabelas.css">
+<link rel="stylesheet" href="gps/telas.css">
+
+<link rel="stylesheet" href="gps/percurso.css"><link rel="stylesheet" href="gps/apoio.css">
+<style>.quem-fala{margin:.2rem 0 1rem;color:var(--texto-fraco)}.quem-fala summary{cursor:pointer;font-size:.9375rem}.quem-fala table{margin:.5rem 0;background:var(--branco);border:1px solid var(--borda);font-size:.9375rem;color:var(--texto)}.quem-fala th{width:20rem;text-align:left;font-weight:600;vertical-align:top}.quem-fala th,.quem-fala td{padding:.4rem .7rem;border-top:1px solid var(--borda)}
+.quantas{margin:.2rem 0 .7rem;font-size:1.1875rem}
+.cartao-247{background:var(--branco);border:1px solid var(--borda);border-radius:6px;margin:0 0 .7rem}
+.cartao-247>summary{cursor:pointer;padding:.65rem 1rem;display:flex;flex-wrap:wrap;gap:.35rem .8rem;align-items:center;list-style:none}.cartao-247>summary::before{content:"▸";color:var(--texto-fraco)}.cartao-247[open]>summary::before{content:"▾"}
+.edital-247{font-weight:600}.marcas{display:flex;flex-wrap:wrap;gap:.35rem .5rem;align-items:center}
+.natureza{padding:.12rem .6rem;border-radius:999px;font-size:.8125rem;font-weight:600;border:1px solid transparent}
+.n-acao{background:var(--amarelo-fundo);color:var(--amarelo);border-color:var(--amarelo)}.n-perto{background:var(--vermelho-fundo);color:var(--vermelho);border-color:var(--vermelho)}
+.n-analise{background:var(--azul-fundo);color:var(--azul)}.n-aguarda{background:var(--branco);color:var(--azul);border-color:var(--azul)}.n-nada{background:var(--verde-claro);color:var(--verde-texto)}.n-fim{background:var(--cinza-fundo);color:var(--texto)}
+.n-recurso{background:var(--branco);color:var(--texto);border:1px dashed var(--texto-fraco);font-weight:500}.ate{font-weight:600;font-size:.9375rem}
+.dupla{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.2rem;padding:.2rem 1rem .8rem;border-top:1px solid var(--borda)}.dupla h4{margin:.7rem 0 .45rem;font-size:.9375rem;color:var(--texto-fraco);font-weight:600}
+.moldura-do-portal{border:1px solid var(--linha-forte);border-radius:8px;background:var(--fundo);padding:.7rem}
+.situacao-da-inscricao{background:var(--branco);border:1px solid var(--borda);border-left:4px solid var(--verde);border-radius:0 8px 8px 0;padding:.75rem .95rem;margin:0}.situacao-da-inscricao h5{margin:0 0 .4rem;font-size:1rem}.situacao-da-inscricao h6{margin:.7rem 0 .2rem;font-size:.9375rem}.situacao-da-inscricao p{margin:0 0 .35rem}.situacao-da-inscricao p:last-child{margin-bottom:0}
+.rotulo-da-situacao{display:inline-flex;align-items:center;gap:.4rem;padding:.2rem .8rem .2rem .6rem;border-radius:999px;font-size:1.0625rem;font-weight:700;border:1px solid var(--verde);color:var(--verde-escuro)}.rotulo-da-situacao.provisoria{border-color:var(--amarelo);background:var(--amarelo-fundo);color:var(--texto)}.rotulo-da-situacao.provisoria .icone{color:var(--amarelo)}.rotulo-da-situacao.registrada{background:var(--verde-claro)}
+.porque{margin:0;padding-left:1.1rem}.acao-principal{font-weight:600}.link-do-portal{color:var(--verde-texto);text-decoration:underline;text-decoration-style:dotted}
+.responder{display:grid;grid-template-columns:9.5rem minmax(0,1fr);gap:.4rem .8rem;margin:0}.responder dt{color:var(--texto-fraco);font-weight:400;margin:0}.responder dd{margin:0;overflow-wrap:anywhere}
+.atencao{background:var(--amarelo-fundo);border-left:4px solid var(--amarelo);padding:.45rem .75rem;margin:.75rem 0 0}.encaminhe{margin:.7rem 0 0;padding-top:.6rem;border-top:1px solid var(--borda)}
+.recolhidos{display:flex;flex-wrap:wrap;gap:.3rem 1.6rem;padding:0 1rem .8rem}.recolhidos>details>summary{cursor:pointer;color:var(--verde-texto);text-decoration:underline}.recolhidos>details[open]{flex-basis:100%}.recolhidos blockquote{margin:.5rem 0;padding:.6rem .9rem;background:var(--fundo);border-left:4px solid var(--borda)}
+.acesso-247{background:var(--branco);border:1px solid var(--borda);border-radius:6px;padding:.6rem 1rem;margin:1rem 0 1.4rem}.acesso-247 summary{cursor:pointer}
+.historia{list-style:none;margin:0;padding:0;background:var(--branco);border:1px solid var(--borda);border-radius:6px}.historia li{display:grid;grid-template-columns:9rem 7rem minmax(0,1fr);gap:.2rem .8rem;padding:.5rem 1rem;border-top:1px solid var(--borda);margin:0}.historia.curta li{grid-template-columns:9rem minmax(0,1fr)}.historia li:first-child{border-top:0}.historia time{color:var(--texto-fraco);font-size:.875rem}.quem-h{font-size:.8125rem;font-weight:600}.h-inst{color:var(--azul)}.h-pessoa{color:var(--verde-texto)}.h-falhou{color:var(--vermelho)}.historia .det{display:block;color:var(--texto-fraco);font-size:.9375rem}
+.recolhe{margin:.6rem 0}.recolhe summary{cursor:pointer}
+@media (max-width:64rem){.dupla{grid-template-columns:minmax(0,1fr)}.historia li,.historia.curta li,.responder{grid-template-columns:minmax(0,1fr)}.responder dd{margin-bottom:.4rem}.quem-fala th{width:auto}}
+.caminhos-247{display:flex;gap:1.2rem;margin:.4rem 0 0}.quem-fala summary strong{color:var(--texto)}
+</style></head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+<div class="shell">
+
+
+<svg class="simbolos" width="0" height="0" aria-hidden="true" focusable="false">
+  <symbol id="i-pasta" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-prancheta" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 12.5l2 2 4-4"/></symbol>
+  <symbol id="i-pacote" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></symbol>
+  <symbol id="i-televisao" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4M7.5 13.5l3-3 2.5 2 3.5-4"/></symbol>
+  <symbol id="i-grafico" viewBox="0 0 24 24"><path d="M3 20h18M7 16v-5M12 16V6M17 16v-8"/></symbol>
+  <symbol id="i-calendario" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7.5 14h2M11 14h2M14.5 14h2M7.5 17.5h2M11 17.5h2"/></symbol>
+  <symbol id="i-predio" viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></symbol>
+  <symbol id="i-apoio" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></symbol>
+  <symbol id="i-envelope" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+  <symbol id="i-novidades" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></symbol>
+  <symbol id="i-guia" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></symbol>
+  <symbol id="i-livro" viewBox="0 0 24 24"><path d="M12 6.5C10.5 5 8 4.5 4 4.5v13c4 0 6.5.5 8 2 1.5-1.5 4-2 8-2v-13c-4 0-6.5.5-8 2zM12 6.5v13"/></symbol>
+  <symbol id="i-documento" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+  <symbol id="i-modelos" viewBox="0 0 24 24"><rect x="8" y="3" width="12" height="15" rx="2"/><path d="M16 21H6a2 2 0 0 1-2-2V7M11 8h6M11 12h6"/></symbol>
+  <symbol id="i-chave" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/></symbol>
+  <symbol id="i-escudo" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-trilha" viewBox="0 0 24 24"><path d="M4 6h9M4 12h6M4 18h9"/><circle cx="17" cy="14" r="4"/><path d="M17 12v2l1.5 1"/></symbol>
+  <symbol id="i-sair" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/></symbol>
+  <symbol id="i-painel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></symbol>
+</svg>
+<div class="barra-lateral">
+  <div class="marca-da-barra">
+    
+    <a class="marca" href="#"><img class="logo-do-gps" src="gps/gps.svg" alt="" width="103" height="28"><img class="simbolo-do-gps" src="gps/gps-simbolo.svg" alt="" width="29" height="29"><span class="nome-do-produto"><span class="oculto">GPS · Gestão de Processos Seletivos</span> Cefor/Ifes</span></a>
+  </div>
+  <button type="button" class="abrir-secoes" popovertarget="secoes-da-gestao">Seções</button>
+  <div class="secoes-da-gestao" id="secoes-da-gestao" popover>
+    <button type="button" class="fechar-secoes" popovertarget="secoes-da-gestao" popovertargetaction="hide">Fechar</button>
+    
+    <nav aria-label="Seções da gestão">
+      
+      <p class="grupo-de-secoes" id="grupo-de-secoes-1">Trabalho</p>
+      <ul aria-labelledby="grupo-de-secoes-1">
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-pasta"/></svg><span class="rotulo-da-secao">Processos Seletivos</span></a></li>
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-prancheta"/></svg><span class="rotulo-da-secao">Minhas atividades</span></a></li>
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-calendario"/></svg><span class="rotulo-da-secao">Agenda</span></a></li>
+        <li><a href="index.html" aria-current="true"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-apoio"/></svg><span class="rotulo-da-secao">Apoio ao atendimento</span></a></li>
+        
+      </ul>
+      
+      <p class="grupo-de-secoes" id="grupo-de-secoes-2">Ajuda</p>
+      <ul aria-labelledby="grupo-de-secoes-2">
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-documento"/></svg><span class="rotulo-da-secao">Arquivo de configuração</span></a></li>
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-novidades"/></svg><span class="rotulo-da-secao">Novidades</span><span class="contagem-de-novidades"><span aria-hidden="true">9+</span><span class="oculto">, 212 não vistas</span></span></a></li>
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-livro"/></svg><span class="rotulo-da-secao">Documentação do Sistema</span></a></li>
+        
+      </ul>
+      
+    </nav>
+    <div class="pessoa-identificada">
+      
+      <span class="iniciais" aria-hidden="true" title="silvia.moraes">SM</span>
+      <span class="nome-da-pessoa"><strong>silvia.moraes</strong><span>Apoio ao atendimento</span></span>
+      <form method="post" action="#">
+        
+        <button type="submit" class="acao"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-sair"/></svg><span class="rotulo-da-secao">Sair</span></button>
+      </form>
+    </div>
+    
+    
+    
+    <button type="button" class="alternar-barra" data-alternar-barra hidden><svg class="icone-da-secao" aria-hidden="true"><use href="#i-painel"/></svg><span class="rotulo-da-secao" data-rotulo>Recolher a barra lateral</span></button>
+  </div>
+</div>
+<div class="area-de-trabalho">
+<header class="cabecalho-de-contexto">
+  
+  
+  <nav aria-label="Trilha de navegação" class="caminho-da-secao"><abbr title="Gestão de Processos Seletivos">GPS</abbr> › <a href="index.html">Apoio ao atendimento</a> › <span aria-current="page">Lúcia Taveira Pinho</span></nav>
+  <a href="#">Trocar identidade</a>
+</header>
+
+<!-- tabindex="-1": sem ele o link de salto move a rolagem mas não o foco, que fica no
+     BODY — e a próxima tabulação volta ao cabeçalho, que é exatamente o que o link
+     existe para pular (WCAG 2.4.1). Verificador automatizado não pega: ele só
+     confere que o link e o alvo existem. -->
+<main id="conteudo"><h1>Lúcia Taveira Pinho</h1><p class="sub">CPF ***.803.398-** · conta criada em 29/12/2026 · inscrições na unidade Cefor; as de outra unidade não aparecem aqui</p><details class="quem-fala"><summary><strong>Antes de falar da inscrição:</strong> confirme nome, e-mail cadastrado e CPF. A outra pessoa, mesmo da família, só informação pública. <span class="link-do-portal">O que posso dizer</span></summary>
+<table><tr><th>Informação do Edital, datas e resultado publicado</th><td>Pode dizer a qualquer pessoa.</td></tr>
+<tr><th>Situação da inscrição, prazos, pendências e documento devolvido</th><td>Peça o nome completo, o e-mail cadastrado e o CPF. Confira com a tela, sem ler em voz alta o que ela mostra. Se algo não bater, não confirme nem que há inscrição.</td></tr>
+<tr><th>Lista de cotas ou de deficiência, motivo de indeferimento e o que se decidiu numa verificação</th><td>Não diga por telefone. Oriente a pessoa a entrar no portal, onde ela lê o mesmo texto, ou responda ao e-mail cadastrado.</td></tr>
+<tr><th>E-mail perdido, ou troca de cadastro</th><td>Só pela recuperação de acesso.</td></tr>
+<tr><th>Mãe, amigo, advogado</th><td>Só informação pública.</td></tr></table>
+<p class="nota">Procedimento em proposta, à espera de validação da instituição.</p></details><details class="cartao-247" open><summary><span class="edital-247">Edital SIM02/2026 · Professor de Informática</span><span class="marcas"><span class="natureza n-fim">Encerrada</span></span></summary>
+<div class="dupla"><div><h4>O que a pessoa vê no portal</h4><div class="moldura-do-portal"><section class="situacao-da-inscricao"><p class="rotulo-da-situacao registrada">Inscrição cancelada</p><p>Cancelada em 29/12/2026 às 19h24.</p></section></div></div>
+<div><h4>Para responder</h4><dl class="responder"><dt>Pode recomeçar</dt><dd>A cancelada não volta, mas a pessoa pode fazer nova inscrição até 28/01/2027 às 19h24.</dd></dl><p class="encaminhe"><strong>Encaminhe</strong> o que esta página não responder: comissão deste Edital, em <strong>selecao@exemplo.test</strong>.</p><p class="caminhos-247"><a href="#">Página do Edital</a></p></div></div>
+<div class="recolhidos"><details><summary>Dados da inscrição</summary><dl class="responder"><dt>Curso ou vaga</dt><dd>Professor de Informática</dd><dt>Como concorre</dt><dd>Ampla concorrência</dd><dt>Protocolo</dt><dd>INS-2026-X3X63XVZ</dd><dt>Enviada em</dt><dd>29/12/2026 às 19h24</dd><dt>Documentos na inscrição</dt><dd>Documento de identificação com foto, vale o arquivo de 29/12/2026 às 19h24</dd></dl></details><details><summary>Resposta por e-mail</summary><blockquote>Olá, Lúcia.<br><br>Sua inscrição no Edital SIM02/2026, protocolo INS-2026-X3X63XVZ, foi cancelada.</blockquote></details></div></details><details class="acesso-247"><summary><strong>Entra no portal?</strong> <span class="desfecho d-bom">Sim, pelo que está registrado</span></summary>
+  
+  
+  
+<ul class="caixas-da-conta">
+  
+  <li><strong>lucia.taveira@exemplo.test</strong> <span class="nota-na-linha">principal: os avisos vão para este</span>
+    <span class="noticia-da-caixa">Último código usado em 29/12/2026 às 19h32.</span></li>
+  
+</ul>
+
+  
+  <p><a href="#">Perdeu todos os e-mails? Recuperar o acesso</a></p>
+</details>
+<section><h2>História</h2><ol class="historia"><li><time>29/12/2026 19h32</time><span class="quem-h h-pessoa">A pessoa</span><span>Começou a inscrição</span></li><li><time>29/12/2026 19h24</time><span class="quem-h h-pessoa">A pessoa</span><span>Cancelou a inscrição</span></li><li><time>29/12/2026 19h24</time><span class="quem-h h-falhou">Não concluiu</span><span>Tentou cancelar a inscrição<span class=det>O código não era válido.</span></span></li><li><time>29/12/2026 19h24</time><span class="quem-h h-pessoa">A pessoa</span><span>Enviou a inscrição</span></li><li><time>29/12/2026 19h24</time><span class="quem-h h-pessoa">A pessoa</span><span>Anexou um documento<span class=det>Documento de identificação com foto.</span></span></li><li><time>29/12/2026 19h24</time><span class="quem-h h-pessoa">A pessoa</span><span>Guardou os dados da inscrição</span></li><li><time>29/12/2026 19h24</time><span class="quem-h h-pessoa">A pessoa</span><span>Começou a inscrição</span></li><li><time>29/12/2026 19h24</time><span class="quem-h h-pessoa">A pessoa</span><span>Alterou o cadastro<span class=det>Mudou: nome, CPF, data de nascimento.</span></span></li></ol><details class="recolhe"><summary>Entradas no portal e pedidos de código (6)</summary><ol class="historia curta"><li><time>29/12/2026 19:32</time><span>Entrou no portal<span class="det"></span></span></li><li><time>29/12/2026 19:32</time><span>Pediu o código de acesso<span class="det">Para lucia.taveira@exemplo.test.</span></span></li><li><time>29/12/2026 19:24</time><span>Confirmou com o código<span class="det"></span></span></li><li><time>29/12/2026 19:24</time><span>Pediu o código para cancelar a inscrição<span class="det">Para lucia.taveira@exemplo.test. Errou o código 1 vez.</span></span></li><li><time>29/12/2026 19:24</time><span>Entrou no portal<span class="det"></span></span></li><li><time>29/12/2026 19:24</time><span>Pediu o código de acesso<span class="det">Para lucia.taveira@exemplo.test.</span></span></li></ol></details></section><section><h2>Mensagens que o GPS enviou</h2><ul class="mensagens-enviadas"><li>
+    <details>
+      <summary>
+        <span class="quando-da-mensagem">29/12/2026 19h24</span>
+        <span class="nome-da-mensagem">Aviso de cancelamento da inscrição <span class="nota-na-linha">Edital SIM02/2026</span></span>
+        <span class="desfecho d-bom">Saiu do GPS</span>
+      </summary>
+      <dl class="dados-da-inscricao">
+        <dt>Para</dt><dd>lucia.taveira@exemplo.test</dd>
+        <dt>Tentativas</dt><dd>1; a última em 29/12/2026 19h24</dd>
+        
+        <dt>O que leva</dt><dd>Que a inscrição foi cancelada, quando, e o que fazer se não foi a pessoa.</dd>
+        <dt>Código da mensagem, para o setor de correio</dt><dd><code>&lt;179858308296.81809.4271227771380713558@auditoria.test&gt;</code></dd>
+      </dl>
+      
+    </details>
+  </li><li>
+    <details>
+      <summary>
+        <span class="quando-da-mensagem">29/12/2026 19h24</span>
+        <span class="nome-da-mensagem">Confirmação da inscrição <span class="nota-na-linha">Edital SIM02/2026</span></span>
+        <span class="desfecho d-bom">Saiu do GPS</span>
+      </summary>
+      <dl class="dados-da-inscricao">
+        <dt>Para</dt><dd>lucia.taveira@exemplo.test</dd>
+        <dt>Tentativas</dt><dd>1; a última em 29/12/2026 19h24</dd>
+        
+        <dt>O que leva</dt><dd>O protocolo, os documentos recebidos e o link do comprovante.</dd>
+        <dt>Código da mensagem, para o setor de correio</dt><dd><code>&lt;179858308220.81809.10937718123423119641@auditoria.test&gt;</code></dd>
+      </dl>
+      
+    </details>
+  </li></ul><details class="recolhe"><summary>Códigos de acesso: 3, o último em 29/12/2026 19h32 (recebida: código usado às 19h32)</summary><ul class="mensagens-enviadas"><li>
+    <details>
+      <summary>
+        <span class="quando-da-mensagem">29/12/2026 19h32</span>
+        <span class="nome-da-mensagem">Código de acesso</span>
+        <span class="desfecho d-bom">Recebida: código usado às 19h32</span>
+      </summary>
+      <dl class="dados-da-inscricao">
+        <dt>Para</dt><dd>lucia.taveira@exemplo.test</dd>
+        <dt>Tentativas</dt><dd>1; a última em 29/12/2026 19h32</dd>
+        
+        <dt>O que leva</dt><dd>O código, que vale 10 minutos. O GPS não o mostra a ninguém.</dd>
+        <dt>Código da mensagem, para o setor de correio</dt><dd><code>&lt;179858354298.81809.5784642736705285533@auditoria.test&gt;</code></dd>
+      </dl>
+      
+    </details>
+  </li><li>
+    <details>
+      <summary>
+        <span class="quando-da-mensagem">29/12/2026 19h24</span>
+        <span class="nome-da-mensagem">Código de acesso</span>
+        <span class="desfecho d-bom">Recebida: código usado às 19h24</span>
+      </summary>
+      <dl class="dados-da-inscricao">
+        <dt>Para</dt><dd>lucia.taveira@exemplo.test</dd>
+        <dt>Tentativas</dt><dd>1; a última em 29/12/2026 19h24</dd>
+        
+        <dt>O que leva</dt><dd>O código, que vale 10 minutos. O GPS não o mostra a ninguém.</dd>
+        <dt>Código da mensagem, para o setor de correio</dt><dd><code>&lt;179858308245.81809.16678495709203473754@auditoria.test&gt;</code></dd>
+      </dl>
+      
+    </details>
+  </li><li>
+    <details>
+      <summary>
+        <span class="quando-da-mensagem">29/12/2026 19h24</span>
+        <span class="nome-da-mensagem">Código de acesso</span>
+        <span class="desfecho d-bom">Recebida: código usado às 19h24</span>
+      </summary>
+      <dl class="dados-da-inscricao">
+        <dt>Para</dt><dd>lucia.taveira@exemplo.test</dd>
+        <dt>Tentativas</dt><dd>1; a última em 29/12/2026 19h24</dd>
+        
+        <dt>O que leva</dt><dd>O código, que vale 10 minutos. O GPS não o mostra a ninguém.</dd>
+        <dt>Código da mensagem, para o setor de correio</dt><dd><code>&lt;179858308159.81809.18372082361735238183@auditoria.test&gt;</code></dd>
+      </dl>
+      
+    </details>
+  </li></ul></details><p class="nota">“Saiu do GPS” não garante que chegou: isso o GPS não sabe.</p></section></main>
+
+</div>
+</div>
+
+</body>
+</html>

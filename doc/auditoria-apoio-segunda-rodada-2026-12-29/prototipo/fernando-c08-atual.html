@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<meta name="htmx-config" content='{"includeIndicatorStyles":false,"allowEval":false}'>
+<title>Fernando Treinamento C08-06 — Apoio ao atendimento — Cefor/Ifes</title>
+
+<link rel="icon" href="gps/favicon.ico" sizes="48x48">
+<link rel="icon" href="gps/gps-simbolo.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="gps/apple-touch-icon.png">
+<link rel="stylesheet" href="gps/tokens.css">
+<link rel="stylesheet" href="gps/base.css">
+<link rel="stylesheet" href="gps/moldura.css">
+<link rel="stylesheet" href="gps/impressao.css">
+<link rel="stylesheet" href="gps/componentes.css">
+<link rel="stylesheet" href="gps/formularios.css">
+<link rel="stylesheet" href="gps/tabelas.css">
+<link rel="stylesheet" href="gps/telas.css">
+
+<link rel="stylesheet" href="gps/percurso.css"><link rel="stylesheet" href="gps/apoio.css">
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+<div class="shell">
+
+
+<svg class="simbolos" width="0" height="0" aria-hidden="true" focusable="false">
+  <symbol id="i-pasta" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-prancheta" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 12.5l2 2 4-4"/></symbol>
+  <symbol id="i-pacote" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></symbol>
+  <symbol id="i-televisao" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4M7.5 13.5l3-3 2.5 2 3.5-4"/></symbol>
+  <symbol id="i-grafico" viewBox="0 0 24 24"><path d="M3 20h18M7 16v-5M12 16V6M17 16v-8"/></symbol>
+  <symbol id="i-calendario" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7.5 14h2M11 14h2M14.5 14h2M7.5 17.5h2M11 17.5h2"/></symbol>
+  <symbol id="i-predio" viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/></symbol>
+  <symbol id="i-apoio" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></symbol>
+  <symbol id="i-envelope" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol>
+  <symbol id="i-novidades" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></symbol>
+  <symbol id="i-guia" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></symbol>
+  <symbol id="i-livro" viewBox="0 0 24 24"><path d="M12 6.5C10.5 5 8 4.5 4 4.5v13c4 0 6.5.5 8 2 1.5-1.5 4-2 8-2v-13c-4 0-6.5.5-8 2zM12 6.5v13"/></symbol>
+  <symbol id="i-documento" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+  <symbol id="i-modelos" viewBox="0 0 24 24"><rect x="8" y="3" width="12" height="15" rx="2"/><path d="M16 21H6a2 2 0 0 1-2-2V7M11 8h6M11 12h6"/></symbol>
+  <symbol id="i-chave" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/></symbol>
+  <symbol id="i-escudo" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-trilha" viewBox="0 0 24 24"><path d="M4 6h9M4 12h6M4 18h9"/><circle cx="17" cy="14" r="4"/><path d="M17 12v2l1.5 1"/></symbol>
+  <symbol id="i-sair" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/></symbol>
+  <symbol id="i-painel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></symbol>
+</svg>
+<div class="barra-lateral">
+  <div class="marca-da-barra">
+    
+    <a class="marca" href="#"><img class="logo-do-gps" src="gps/gps.svg" alt="" width="103" height="28"><img class="simbolo-do-gps" src="gps/gps-simbolo.svg" alt="" width="29" height="29"><span class="nome-do-produto"><span class="oculto">GPS · Gestão de Processos Seletivos</span> Cefor/Ifes</span></a>
+  </div>
+  <button type="button" class="abrir-secoes" popovertarget="secoes-da-gestao">Seções</button>
+  <div class="secoes-da-gestao" id="secoes-da-gestao" popover>
+    <button type="button" class="fechar-secoes" popovertarget="secoes-da-gestao" popovertargetaction="#">Fechar</button>
+    
+    <nav aria-label="Seções da gestão">
+      
+      <p class="grupo-de-secoes" id="grupo-de-secoes-1">Trabalho</p>
+      <ul aria-labelledby="grupo-de-secoes-1">
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-pasta"/></svg><span class="rotulo-da-secao">Processos Seletivos</span></a></li>
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-prancheta"/></svg><span class="rotulo-da-secao">Minhas atividades</span></a></li>
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-calendario"/></svg><span class="rotulo-da-secao">Agenda</span></a></li>
+        <li><a href="index.html" aria-current="true"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-apoio"/></svg><span class="rotulo-da-secao">Apoio ao atendimento</span></a></li>
+        
+      </ul>
+      
+      <p class="grupo-de-secoes" id="grupo-de-secoes-2">Ajuda</p>
+      <ul aria-labelledby="grupo-de-secoes-2">
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-documento"/></svg><span class="rotulo-da-secao">Arquivo de configuração</span></a></li>
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-novidades"/></svg><span class="rotulo-da-secao">Novidades</span><span class="contagem-de-novidades"><span aria-hidden="true">9+</span><span class="oculto">, 211 não vistas</span></span></a></li>
+        <li><a href="#"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-livro"/></svg><span class="rotulo-da-secao">Documentação do Sistema</span></a></li>
+        
+      </ul>
+      
+    </nav>
+    <div class="pessoa-identificada">
+      
+      <span class="iniciais" aria-hidden="true" title="silvia.moraes">SM</span>
+      <span class="nome-da-pessoa"><strong>silvia.moraes</strong><span>Apoio ao atendimento</span></span>
+      <form method="post" action="#">
+        
+        <button type="submit" class="acao"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-sair"/></svg><span class="rotulo-da-secao">Sair</span></button>
+      </form>
+    </div>
+    
+    
+    
+    <button type="button" class="alternar-barra" data-alternar-barra hidden><svg class="icone-da-secao" aria-hidden="true"><use href="#i-painel"/></svg><span class="rotulo-da-secao" data-rotulo>Recolher a barra lateral</span></button>
+  </div>
+</div>
+<div class="area-de-trabalho">
+<header class="cabecalho-de-contexto">
+  
+  
+  <nav aria-label="Trilha de navegação" class="caminho-da-secao"><abbr title="Gestão de Processos Seletivos">GPS</abbr> › <a href="index.html">Apoio ao atendimento</a> › <span aria-current="page">Fernando Treinamento C08-06</span></nav>
+  <a href="#">Trocar identidade</a>
+</header>
+
+<!-- tabindex="-1": sem ele o link de salto move a rolagem mas não o foco, que fica no
+     BODY — e a próxima tabulação volta ao cabeçalho, que é exatamente o que o link
+     existe para pular (WCAG 2.4.1). Verificador automatizado não pega: ele só
+     confere que o link e o alvo existem. -->
+<main id="conteudo" tabindex="-1">
+
+
+<h1>Fernando Treinamento C08-06</h1>
+<p class="sub">CPF ***.080.006-** · conta criada em 29/12/2026</p>
+<p class="nota">Esta consulta fica registrada na trilha.</p>
+<p class="situacao-da-copia" role="status" aria-live="polite" data-situacao-da-copia></p>
+
+
+
+
+
+
+<section class="onde-esta" aria-labelledby="titulo-resumo">
+  <h2 id="titulo-resumo">Em resumo</h2>
+  <ul class="frases-do-resumo"><li>Entrou no portal pela última vez em 29/12/2026 às 19h30.</li><li>Tem 1 inscrição nesta unidade, enviada.</li><li>Pode recorrer até 03/01/2027 às 23h59, de Prova objetiva, Análise de títulos.</li><li>Uma tentativa não se concluiu. A mais recente: tentou recorrer no Edital SIM08/2026, em 29/12/2026 às 19h24.</li></ul>
+</section>
+
+<section aria-labelledby="titulo-acesso">
+  <h2 id="titulo-acesso">Consegue entrar no portal?</h2>
+  <p class="desfecho d-bom">Sim, pelo que está registrado</p>
+  
+<ul class="caixas-da-conta">
+  
+  <li><strong>cefor-c08r1p06@treinamento.exemplo.test</strong> <span class="nota-na-linha">principal</span>
+    <span class="noticia-da-caixa">Último código usado em 29/12/2026 às 19h30.</span></li>
+  
+</ul>
+
+  
+  <p><a href="#">Perdeu todos os e-mails? Recuperar o acesso</a></p>
+</section>
+
+<section aria-labelledby="titulo-inscricoes">
+  <h2 id="titulo-inscricoes">Inscrições e o que a pessoa pode fazer agora</h2>
+  
+  <article class="inscricao-no-apoio" aria-labelledby="inscricao-a2f5e0a5-6e83-423b-901d-6d612329cbdc">
+    <h3 id="inscricao-a2f5e0a5-6e83-423b-901d-6d612329cbdc">Edital SIM08/2026 — Resultado preliminar e recursos (treinamento)</h3>
+    <p><strong>Enviada</strong> em 29/12/2026 às 19h24 · protocolo INS-2026-Z9Q6SP2G</p>
+    
+    <ul class="pode-agora">
+      <li class="nao-pode"><span aria-hidden="true">–</span> Não pode cancelar a inscrição: o prazo terminou em 29/12/2026 às 19h24.</li><li class="pode"><span aria-hidden="true">✓</span> Pode recorrer até 03/01/2027 às 23h59, de Prova objetiva, Análise de títulos.</li>
+      
+      
+    </ul>
+    
+    
+    
+<details class="resposta-sugerida">
+  <summary>Resposta sugerida</summary>
+  <p class="nota">Confira antes de enviar, pelo e-mail do Edital. Responda ao e-mail cadastrado: quem escreve de outro endereço pode não ser a pessoa.</p>
+  <blockquote id="resposta-a2f5e0a5-6e83-423b-901d-6d612329cbdc">Olá, Fernando.<br><br>Sua inscrição no Edital SIM08/2026 foi enviada em 29/12/2026 às 19h24. O protocolo é INS-2026-Z9Q6SP2G.<br><br>O comprovante pode ser baixado no portal, em “Minhas inscrições”, com o e-mail cadastrado.<br><br>O recurso pode ser apresentado na página da inscrição até 03/01/2027 às 23h59.</blockquote>
+  <button type="button" class="acao" data-copiar="resposta-a2f5e0a5-6e83-423b-901d-6d612329cbdc">Copiar</button>
+</details>
+
+  </article>
+  
+</section>
+
+<section aria-labelledby="titulo-mensagens">
+  <h2 id="titulo-mensagens">Mensagens que o GPS enviou</h2>
+  
+
+<ul class="mensagens-enviadas">
+  
+  <li>
+    <details>
+      <summary>
+        <span class="quando-da-mensagem">29/12/2026 19h30</span>
+        <span class="nome-da-mensagem">Código de acesso</span>
+        <span class="desfecho d-bom">Código usado às 19h30: a mensagem foi recebida</span>
+      </summary>
+      <dl class="dados-da-inscricao">
+        <dt>Para</dt><dd>cefor-c08r1p06@treinamento.exemplo.test</dd>
+        <dt>Tentativas</dt><dd>1; a última em 29/12/2026 19h30</dd>
+        
+        <dt>O que leva</dt><dd>O código, que vale 10 minutos. O GPS não o mostra a ninguém.</dd>
+        <dt>Identificador, para o setor de correio</dt><dd><code>&lt;179858340043.81809.18381487683279770069@auditoria.test&gt;</code></dd>
+      </dl>
+      
+    </details>
+  </li>
+  
+  <li>
+    <details>
+      <summary>
+        <span class="quando-da-mensagem">29/12/2026 19h24</span>
+        <span class="nome-da-mensagem">Código de acesso</span>
+        <span class="desfecho d-bom">Código usado às 19h24: a mensagem foi recebida</span>
+      </summary>
+      <dl class="dados-da-inscricao">
+        <dt>Para</dt><dd>cefor-c08r1p06@treinamento.exemplo.test</dd>
+        <dt>Tentativas</dt><dd>1; a última em 29/12/2026 19h24</dd>
+        
+        <dt>O que leva</dt><dd>O código, que vale 10 minutos. O GPS não o mostra a ninguém.</dd>
+        <dt>Identificador, para o setor de correio</dt><dd><code>&lt;179858308401.81809.249553258232137884@auditoria.test&gt;</code></dd>
+      </dl>
+      
+    </details>
+  </li>
+  
+</ul>
+<p class="nota">“Aceita” quer dizer que o servidor de correio recebeu a mensagem. Se ela chegou à caixa da pessoa, o GPS não sabe.</p>
+
+
+</section>
+
+<section aria-labelledby="titulo-linha" id="linha-do-tempo">
+  <h2 id="titulo-linha">Linha do tempo</h2>
+  
+  
+
+<ol class="percurso linha-do-tempo">
+  
+  <li class="passo p-segue">
+    <h3>Entrou no portal <span class="selo">Código certo</span></h3>
+    <p class="quando-do-passo"><time datetime="2026-12-29T19:30:00.535553-03:00">29/12/2026 19:30:00</time></p>
+    
+    
+  </li>
+  
+  <li class="passo p-segue">
+    <h3>Pediu o código de acesso <span class="selo">Aceito pelo correio</span></h3>
+    <p class="quando-do-passo"><time datetime="2026-12-29T19:30:00.268820-03:00">29/12/2026 19:30:00</time></p>
+    <p>Para cefor-c08r1p06@treinamento.exemplo.test.</p>
+    
+  </li>
+  
+  <li class="passo p-segue">
+    <h3>Recorreu <span class="selo">Feito</span></h3>
+    <p class="quando-do-passo"><time datetime="2026-12-29T19:24:44.417420-03:00">29/12/2026 19:24:44</time> · Edital SIM08/2026</p>
+    
+    
+  </li>
+  
+  <li class="passo p-recusa">
+    <h3>Tentou recorrer <span class="selo">Não concluído</span></h3>
+    <p class="quando-do-passo"><time datetime="2026-12-29T19:24:44.297943-03:00">29/12/2026 19:24:44</time> · Edital SIM08/2026</p>
+    <p>O recurso estava sem fundamentação.</p>
+    
+  </li>
+  
+  <li class="passo p-segue">
+    <h3>Entrou no portal <span class="selo">Código certo</span></h3>
+    <p class="quando-do-passo"><time datetime="2026-12-29T19:24:44.052644-03:00">29/12/2026 19:24:44</time></p>
+    
+    
+  </li>
+  
+  <li class="passo p-segue">
+    <h3>Pediu o código de acesso <span class="selo">Aceito pelo correio</span></h3>
+    <p class="quando-do-passo"><time datetime="2026-12-29T19:24:43.903751-03:00">29/12/2026 19:24:43</time></p>
+    <p>Para cefor-c08r1p06@treinamento.exemplo.test.</p>
+    
+  </li>
+  
+  <li class="passo p-segue">
+    <h3>Enviou a inscrição <span class="selo">Feito</span></h3>
+    <p class="quando-do-passo"><time datetime="2026-12-29T19:24:12.628529-03:00">29/12/2026 19:24:12</time> · Edital SIM08/2026</p>
+    
+    
+  </li>
+  
+  <li class="passo p-segue">
+    <h3>Anexou um documento <span class="selo">Feito</span></h3>
+    <p class="quando-do-passo"><time datetime="2026-12-29T19:24:12.626518-03:00">29/12/2026 19:24:12</time> · Edital SIM08/2026</p>
+    <p>Documento de identificação com foto, 667 bytes.</p>
+    
+  </li>
+  
+  <li class="passo p-segue">
+    <h3>Guardou os dados da inscrição <span class="selo">Feito</span></h3>
+    <p class="quando-do-passo"><time datetime="2026-12-29T19:24:12.622899-03:00">29/12/2026 19:24:12</time> · Edital SIM08/2026</p>
+    
+    
+  </li>
+  
+  <li class="passo p-segue">
+    <h3>Começou a inscrição <span class="selo">Feito</span></h3>
+    <p class="quando-do-passo"><time datetime="2026-12-29T19:24:12.619671-03:00">29/12/2026 19:24:12</time> · Edital SIM08/2026</p>
+    
+    
+  </li>
+  
+</ol>
+
+<p class="nota">Só aparece o que chegou ao GPS. Conexão que caiu, página fechada antes de enviar ou pedido que não saiu do aparelho não deixam registro: a ausência não prova que a pessoa não tentou.</p>
+
+  
+</section>
+
+
+</main>
+
+</div>
+</div>
+
+</body>
+</html>
