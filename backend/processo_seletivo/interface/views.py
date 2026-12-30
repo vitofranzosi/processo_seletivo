@@ -6605,6 +6605,10 @@ OPERACOES = {
     # A importação por arquivo (183) e a marca de item conferido no painel dela.
     "IMPORTAR_CONFIGURACAO": "Importação de arquivo de configuração",
     "CONFERIR_IMPORTACAO": "Item da importação conferido",
+    # O Edital exportado de outra instalação (253): a exportação, na trilha da origem, e a
+    # importação, na do destino. O motivo das duas é o mesmo resumo do conteúdo.
+    "EXPORTAR_EDITAL": "Exportação da configuração do Edital",
+    "IMPORTAR_EDITAL_EXPORTADO": "Importação de Edital exportado",
     "ATIVAR": "Ativação do Processo",
     "SUBMETER": "Submissão para revisão",
     "HOMOLOGAR": "Homologação",

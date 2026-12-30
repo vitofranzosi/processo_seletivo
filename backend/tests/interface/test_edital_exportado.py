@@ -605,6 +605,82 @@ def test_dez_anexos_e_mais_de_vinte_megabytes_passam_pela_tela(
     assert len(da_origem) == 10 and do_destino == da_origem
 
 
+def test_o_edital_publicado_lembra_o_que_a_origem_tinha_e_nao_cobra(
+    elaboradora, api_client, vazio_sem_publicado
+):
+    """FR-15751: depois de publicado, a lista continua na página do Edital, como lembrete."""
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    from tests.fixtures.modelos_de_edital import (
+        ELABORADORA,
+        _criar_edital,
+        aplicar_referencia,
+        declarar_extracao,
+    )
+    from tests.fixtures.publicacao import levar_a_publicacao
+
+    quem = ator_institucional(*ELABORADORA)
+    aplicar_referencia(
+        vazio_sem_publicado,
+        quem,
+        chave="ingresso-por-titulos-com-reserva",
+        ancora=timezone.localdate() + timedelta(days=20),
+    )
+    origem = levar_a_publicacao(
+        api_client,
+        vazio_sem_publicado,
+        regravar_rascunho=False,
+        antes_de_submeter=declarar_extracao,
+    )
+    exportado = servico.exportar_edital(
+        actor=quem,
+        edital_id=origem.id,
+        depois_de_publicar={"agendas": ["Prova de Títulos"], "orientacoes_de_atendimento": True},
+    )
+    destino = _criar_edital(api_client, "cefor", "PS-2027-LEMBRETE", "254", "253-lembrete-destino")
+    servico.importar_edital_exportado(
+        actor=quem,
+        edital_id=destino.id,
+        expected_revision=destino.revision,
+        dados=exportado.dados,
+        idempotency_key="253-lembrete-importar",
+    )
+    publicado = levar_a_publicacao(
+        api_client,
+        destino,
+        regravar_rascunho=False,
+        antes_de_submeter=declarar_extracao,
+        chave="253-lembrete-publicar",
+    )
+
+    pagina = texto_visivel(elaboradora.get(reverse("interface:detalhe", args=[publicado.id])))
+
+    assert "Do Edital de origem, a refazer aqui" in pagina
+    assert "A agenda da Etapa «Prova de Títulos»." in pagina
+    assert "As orientações para o atendimento da convocação." in pagina
+    assert "nada aqui impede nem cobra" in pagina
+    # O Edital que não partiu de arquivo não tem o cartão.
+    da_origem = texto_visivel(elaboradora.get(reverse("interface:detalhe", args=[origem.id])))
+    assert "Do Edital de origem, a refazer aqui" not in da_origem
+
+
+def test_o_edital_que_nao_cabe_no_arquivo_nao_se_exporta_e_a_tela_diz_o_limite(
+    elaboradora, base_rica, settings
+):
+    """FR-15709: o arquivo precisa caber no que a importação aceita."""
+    settings.EDITAL_ANEXOS_LIMITE_BYTES = 10
+
+    pagina = elaboradora.get(exportar_url(base_rica))
+    assert "Este Edital não pode ser exportado." in texto_visivel(pagina)
+    assert "Baixar o arquivo" not in texto_visivel(pagina)
+    resposta = elaboradora.post(exportar_url(base_rica))
+    assert resposta.status_code == 422
+    assert "anexos de até" in texto_visivel(resposta)
+    assert not RegistroAuditoria.objects.filter(operation=servico.OPERACAO_DE_EXPORTACAO).exists()
+
+
 def test_o_ator_de_teste_nao_tem_mais_do_que_elaborar():
     # Os testes de comando usam só `edital:elaborar`; este prende que a porta não pede mais.
     assert servico.PERMISSAO == "edital:elaborar"

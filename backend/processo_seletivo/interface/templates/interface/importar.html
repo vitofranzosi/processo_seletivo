@@ -28,7 +28,7 @@ formulário** (D-004 da `253`): o botão de importar reenvia o arquivo, porque o
   <form method="post" enctype="multipart/form-data" action="{% url 'interface:importar' edital.id %}" data-importar-arquivo>
     {% csrf_token %}
     <p class="campo largo">
-      <label for="arquivo">Arquivo <span class="obrigatorio" aria-hidden="true">*</span></label>
+      <label for="arquivo">Edital exportado ou arquivo de configuração <span class="obrigatorio" aria-hidden="true">*</span></label>
       <input id="arquivo" class="arquivo" name="arquivo" type="file" accept=".gps,.json,application/json"
              required aria-describedby="ajuda-arquivo"{% if erros %} aria-invalid="true"{% endif %}>
       <span class="ajuda" id="ajuda-arquivo">Edital exportado do GPS (.gps), até {{ limite_do_exportado }} com os anexos, ou arquivo de configuração (.json), até {{ limite }} MiB.</span>

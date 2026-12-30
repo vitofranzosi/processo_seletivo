@@ -41,7 +41,7 @@ Lista fechada. O nível vale quando a origem e o destino diferem; a última colu
 | `central_de_captacao` | Central de captação | informa | sempre |
 | `comunicados_do_edital` | Comunicados na página do Edital | informa | sempre |
 | `suspensao_das_inscricoes` | Suspensão das inscrições | informa | sempre |
-| *(fontes do sorteio)* | Fonte do sorteio | impede a submissão | o Edital declara fonte que o destino não oferece |
+| *(fontes do sorteio)* | Fonte do sorteio | pede uma escolha para importar (FR-15745) | o Edital declara fonte que o destino não oferece |
 | *(versão do conteúdo)* | Versão do GPS | impede a importação, se a do arquivo é mais nova; informa, se é anterior | sempre |
 
 ## O que existia depois da publicação (FR-15705, FR-15750)
@@ -85,6 +85,8 @@ Evento `IMPORTAR_EDITAL_EXPORTADO` no Edital de destino. O `detalhe`:
 | `origem` | a do manifesto |
 | `revisar` | os itens a revisar, como na `188` |
 | `diferencas` | as diferenças entre as instalações que a conferência mostrou |
+| `fonte_trocada` | `de` e `para`, quando a fonte do sorteio foi escolhida ao importar; senão, nulo |
+| `resumo` | as contagens do que entrou |
 | `refazer` | o que se refaz depois de publicar |
 | `retrato` | por parte da configuração, `{identidade do item: resumo}` |
 

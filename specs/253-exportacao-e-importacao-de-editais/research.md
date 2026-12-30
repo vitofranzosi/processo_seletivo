@@ -72,6 +72,26 @@ Baixar grava evento de trilha, e por isso é POST com a proteção de sempre. A 
 
 A leitura de cada item para no limite: o tamanho declarado no zip não é confiado.
 
+### D-013 — A fonte do sorteio que o destino não tem é escolhida ao importar
+
+Achado da implementação. O estudo e o protótipo diziam que a fonte ausente "impede a submissão": o Edital entraria, e a pessoa trocaria a fonte na etapa Classificação. Não é possível. O rascunho recusa fonte que a instalação não consulta (`046`, FR-757), justamente para que a fonte de demonstração não chegue a um Edital de produção por reaproveitamento.
+
+Como quem ensaia o sorteio em homologação usa a fonte de demonstração, sem tratar isso o caso central da feature não importaria. Três saídas foram pesadas:
+
+| Saída | Por que não |
+|---|---|
+| Recusar o arquivo e mandar retificar a fonte na origem | Obrigaria a retificar um certame já ensaiado só para poder exportá-lo, e o que se exportaria não seria mais o que foi ensaiado |
+| Gravar o método sem fonte, como se faz com a extração | O rascunho não aceita método sem fonte válida; mudar isso mexeria na regra da `046` |
+| **Pedir a fonte na conferência** | — |
+
+A pessoa escolhe a fonte deste Edital entre as que a instalação oferece, e a importação troca só esse campo. É a única coisa que a importação grava diferente do arquivo, e fica no registro (`fonte_trocada`) e na faixa de origem da composição. A escolha entra no vínculo assinado: confirmar com outra fonte é outra conferência.
+
+### D-014 — O lembrete na página do Edital custa uma consulta
+
+O que a origem tinha configurado depois de publicar só é útil **depois** que o destino publica, e a página do Edital publicado é onde a pessoa está nessa hora. Lê-lo é uma consulta à trilha, por página, que não cresce com nada. O teto de consultas do Centro na convocação estava no medido, sem folga, e subiu de 185 para 186.
+
+Pesado contra: deixar a lista só na composição, que some na publicação — justamente quando ela passa a servir.
+
 ### D-012 — A recusa por versão mais nova é na leitura
 
 `elevar` deixa passar intacto o conteúdo de versão que não conhece, para ser recusado na publicação. Entre instalações isso seria importar um Edital com regras que o destino ignora. A leitura do arquivo compara a versão antes de tudo.

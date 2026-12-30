@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-30
 
-**Status**: aprovada pelo usuário em 30/12/2026, com sete decisões e três acréscimos; em implementação
+**Status**: aprovada pelo usuário em 30/12/2026, com sete decisões e três acréscimos; implementada em 30/12/2026
 
 **Input**: "Li o estudo de viabilidade e aprovei a direção arquitetural proposta, especialmente a alternativa D, com reaproveitamento do conteúdo canônico versionado, do mecanismo de cópia existente e da experiência de importação e revisão já disponível no GPS."
 
@@ -65,7 +65,7 @@ A comissão ensaiou a renúncia à vaga em homologação. Em produção, a renú
 **Acceptance Scenarios**:
 
 1. **Given** um arquivo de instalação com a renúncia ligada e o destino com ela desligada, **When** Marina confere, **Then** a diferença aparece como algo a revisar, com as duas situações lado a lado.
-2. **Given** um Edital que sorteia por uma fonte que o destino não tem, **When** Marina confere, **Then** a diferença aparece como impedimento da submissão, e a importação continua possível.
+2. **Given** um Edital que sorteia por uma fonte que o destino não tem, **When** Marina confere, **Then** a conferência pede a fonte do sorteio deste Edital, entre as que a instalação oferece, e só importa com ela escolhida.
 3. **Given** um Edital sem Etapa que admita vídeo, **When** as instalações diferem na verificação por vídeo, **Then** a diferença não aparece.
 4. **Given** qualquer diferença, **When** a importação termina, **Then** nenhuma configuração da instalação de destino mudou.
 
@@ -119,6 +119,7 @@ A homologação foi atualizada antes da produção. Marina envia um arquivo expo
 - **Arquivo exportado antes de existirem os indicadores da instalação.** A conferência diz que não pôde comparar, e não que não há diferença.
 - **Rascunho que recebe conteúdo entre a conferência e a confirmação.** Conflito explicado, como na `183`.
 - **Navegador sem script.** A conferência pede o mesmo arquivo de novo para importar.
+- **Edital ensaiado com a fonte de demonstração do sorteio.** A instalação de produção não a oferece, e o rascunho recusa fonte que a instalação não consulta. A fonte deste Edital é escolhida na conferência (FR-15745).
 - **Anexo que não é PDF, arquivo com item a mais, caminho forjado, tamanho declarado menor que o real.** Recusa na leitura.
 - **Edital cancelado, em elaboração, em revisão ou homologado.** Não exporta: a rota responde como inexistente.
 
@@ -161,10 +162,11 @@ A homologação foi atualizada antes da produção. Marina envia um arquivo expo
 ### As diferenças entre as instalações
 
 - **FR-15740**: A conferência MUST comparar os recursos que o arquivo declara com os da instalação de destino e mostrar só as diferenças que alcançam o Edital do arquivo.
-- **FR-15741**: Cada diferença MUST ter um de quatro níveis, dito em palavras: informa; pede revisão; impede a submissão ou a publicação; impede a importação.
+- **FR-15741**: Cada diferença MUST ter um nível, dito em palavras: informa; pede revisão; impede a submissão ou a publicação; pede uma escolha para importar (FR-15745); impede a importação (FR-15711).
 - **FR-15742**: Os recursos comparados, o nível de cada um e a regra que diz se alcança o Edital MUST ser os de `contracts/arquivo.md`.
 - **FR-15743**: A importação MUST NOT alterar configuração da instalação de destino, e a tela MUST dizê-lo.
 - **FR-15744**: Sem os indicadores no arquivo, a conferência MUST dizer que a comparação não pôde ser feita.
+- **FR-15745**: Quando o Edital do arquivo sorteia por fonte que a instalação de destino não oferece, a conferência MUST pedir a fonte do sorteio deste Edital, entre as que a instalação oferece, e a importação MUST gravar a escolhida no lugar da ausente, registrando a troca. Sem a escolha, MUST NOT importar. O resto do método do sorteio MUST entrar como está no arquivo.
 
 ### O que se refaz depois de publicar
 
@@ -186,10 +188,10 @@ A homologação foi atualizada antes da produção. Marina envia um arquivo expo
 
 ### As telas
 
-- **UX-4550**: O botão "Exportar a configuração" fica no cartão "Ações e consultas do Edital".
+- **UX-4550**: A entrada "Exportar a configuração" fica no cartão "Ações e consultas do Edital", entre as consultas, e não entre os atos do certame.
 - **UX-4551**: A tela de exportar não pede escolha nenhuma: uma página, três listas e um botão.
 - **UX-4552**: A porta "Partir de um arquivo" diz os dois tipos de arquivo que aceita.
-- **UX-4553**: A conferência abre com a situação em uma de três formas: pronto para importar; pode importar, com pontos a resolver; não pode ser importado.
+- **UX-4553**: A conferência abre com a situação em uma de quatro formas: pronto para importar; pode importar, com pontos a resolver; falta escolher a fonte do sorteio; não pode ser importado.
 - **UX-4554**: A ficha do arquivo diz o tipo, de onde ele declara vir, o Edital de origem e o de destino.
 - **UX-4555**: As diferenças entre as instalações vêm em tabela, com a origem e esta instalação lado a lado e o nível em palavras.
 - **UX-4556**: O que se refaz depois de publicar vem em lista própria, separada do que impede a submissão.

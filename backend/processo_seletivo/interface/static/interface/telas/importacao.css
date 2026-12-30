@@ -36,8 +36,7 @@
 .passos-da-orientacao{padding-left:1.25rem}
 .passos-da-orientacao li{margin:0 0 .4rem}
 /* O Edital exportado (253): a conferência mora dentro do formulário do arquivo, as diferenças entre
-   as instalações vêm em tabela — três colunas curtas e uma de texto — e o que mudou desde a
-   importação, em lista, com a situação em palavras (UX-4555, UX-4559). */
+   as instalações vêm em tabela — três colunas curtas e uma de texto (UX-4555). */
 .situacao-da-importacao.s-pontos{border-left-color:var(--amarelo);background:var(--amarelo-fundo)}
 .conferencia-do-exportado{margin-top:1.25rem;border-top:1px solid var(--borda);padding-top:.75rem}
 .conferencia-do-exportado:focus{outline:none}
@@ -48,9 +47,3 @@
 .diferencas-entre-instalacoes thead th{font-size:.8125rem;color:var(--texto-fraco);border-top:0}
 .nivel-da-diferenca{white-space:nowrap}
 .a-refazer li{font-weight:600}
-.o-que-mudou{list-style:none;margin:.5rem 0 0;padding:0}
-.o-que-mudou li{display:flex;flex-wrap:wrap;gap:.25rem .75rem;padding:.3rem 0;border-top:1px solid var(--fundo)}
-.o-que-mudou .parte{font-weight:600;min-width:12rem}
-.o-que-mudou .mudou{font-weight:700;color:var(--amarelo)}
-@media (max-width:40rem){.o-que-mudou .parte{min-width:0;}
-}

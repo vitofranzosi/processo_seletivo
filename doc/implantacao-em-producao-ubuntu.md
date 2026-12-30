@@ -890,6 +890,8 @@ nomeia a variável.
 | `CENTRAL_DE_CAPTACAO_INSCRICOES_POR_VAGA` | opcional | `4` | A meta da central: quantas inscrições por vaga imediata se deseja. De 2 em diante |
 | `ARQUIVOS_CANDIDATOS_LIMITE_BYTES` | opcional | padrão, 10 MiB | Se mudar, ajuste o `client_max_body_size` de `/selecoes/` (§14) |
 | `EDITAL_ANEXOS_LIMITE_BYTES` | opcional | padrão, 5 MiB | Se mudar, ajuste o de `/gestao/` |
+| `EDITAL_EXPORTADO_LIMITE_BYTES` | opcional | padrão, 32 MiB | O arquivo de Edital exportado de outra instalação (`253`), com os anexos. Cabe nos 60 MB de `/gestao/` (§14); se subir, ajuste lá |
+| `EDITAL_EXPORTADO_LIMITE_DESCOMPRIMIDO_BYTES`, `EDITAL_EXPORTADO_LIMITE_DO_CONTEUDO_BYTES` | opcional | padrão, 64 MiB e 4 MiB | O que o arquivo pode ocupar depois de aberto, e a parte dele que não é anexo. Protegem a memória do servidor: não suba sem medir |
 | `SORTEIO_FONTE_TIMEOUT_SEGUNDOS`, `SORTEIO_FONTE_TENTATIVAS` | opcional | padrão, 10 e 3 | `base.py:160-161` |
 | `DIAGNOSTICO_EVIDENCIAS_DIR` | comum | `/var/lib/processoseletivo/evidencias` | De onde o diagnóstico do ambiente (`222`) lê o último backup, o ensaio de restauração, a validade do certificado e a verificação externa, que os scripts gravam (§21.3). **Não é exigida na subida**: sem ela, as quatro aparecem como "não verificado". A aplicação só lê o diretório (§10.2) |
 | `DIAGNOSTICO_VOLUMES` | opcional | ausente | Caminhos a mais para a verificação de espaço do diagnóstico, separados por vírgula. A raiz dos documentos e a área temporária entram sempre |
@@ -1060,6 +1062,25 @@ sudo grep -nE '\$|`|\\' /etc/processoseletivo/*.env && echo "CARACTERE PROIBIDO"
 documentos e dados de matrícula, e o projeto não tem ferramenta de anonimização (§26). Uma
 homologação com a **mesma `DJANGO_SECRET_KEY`** de produção validaria comprovantes de produção, então
 não reuse.
+
+#### Levar um Edital de uma instalação a outra — pela tela, e não pelo banco
+
+Desde a `253`, a configuração de um Edital publicado ou encerrado sai de uma instalação e entra em
+outra por um arquivo, pela própria gestão: **Exportar a configuração**, na página do Edital, e
+**Partir de um arquivo**, na composição do Edital de destino. O arquivo leva o que o Edital publicou
+e os anexos, e nada de candidatos nem da equipe. Não há comando de servidor, e nenhuma das duas
+instalações guarda o arquivo.
+
+Três cuidados de quem opera os ambientes:
+
+- **A produção nunca atrás da homologação na hora de importar.** O arquivo exportado por uma versão
+  mais nova do GPS é recusado pela mais antiga, com essa orientação na tela. Atualize a produção
+  antes de importar o que a homologação exportou.
+- **As duas instalações não se comportam igual.** A renúncia à vaga, a central de captação e a fonte
+  de demonstração do sorteio diferem entre os ambientes (as chaves desta seção). A conferência da importação mostra as
+  diferenças que alcançam o Edital; ela não as resolve, e não muda configuração nenhuma.
+- **O arquivo fica com a pessoa.** Entre o ensaio e a publicação, quem o guarda é quem o baixou. Ele
+  não tem dado de candidato, e tem os textos e os anexos como foram publicados.
 
 #### Homologação funcional antes do SSO — outro ambiente, e não esta VM
 

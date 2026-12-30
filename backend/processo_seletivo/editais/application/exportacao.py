@@ -97,13 +97,12 @@ class Exportado:
     sha256: str
 
 
-def _edital_exportavel(actor, edital_id, *, travar=False):
+def _edital_exportavel(actor, edital_id):
     """O Edital do escopo, publicado ou encerrado — ou o 404 indistinguível (FR-15700)."""
-    consulta = Edital.objects.select_related("processo")
-    if travar:
-        consulta = consulta.select_for_update(of=("self",))
     try:
-        edital = consulta.get(pk=edital_id, institution_scope=actor.institution_scope)
+        edital = Edital.objects.select_related("processo").get(
+            pk=edital_id, institution_scope=actor.institution_scope
+        )
     except (Edital.DoesNotExist, ValidationError, ValueError, TypeError) as exc:
         raise DomainError(*NAO_ENCONTRADO) from exc
     if edital.status not in SITUACOES_EXPORTAVEIS:
@@ -153,7 +152,7 @@ def _futuras(edital, agora):
     )
 
 
-def _recusa_por_tamanho(conteudo, anexos):
+def _recusa_por_tamanho(anexos):
     """A frase da FR-15709, ou vazio: o arquivo precisa caber no que a importação aceita."""
     limites = contrato.limites()
     if len(anexos) > limites.anexos:
@@ -195,7 +194,7 @@ def previa_da_exportacao(*, actor, edital_id, agora=None) -> Previa:
         ],
         bytes_dos_anexos=sum(len(corpo) for _, corpo in anexos),
         retificacoes_futuras=_futuras(edital, agora),
-        recusa=_recusa_por_tamanho(versao.content, anexos),
+        recusa=_recusa_por_tamanho(anexos),
     )
 
 
@@ -232,7 +231,7 @@ def exportar_edital(*, actor, edital_id, depois_de_publicar=None, correlation_id
         # comando, e a versão que ele diz ter exportado é a que vigorava nele.
         versao = effective_version(edital_id=edital.pk, at=now)
         anexos = _anexos_da_versao(versao.content)
-        recusa = _recusa_por_tamanho(versao.content, anexos)
+        recusa = _recusa_por_tamanho(anexos)
         if recusa:
             raise DomainError("exportacao_grande_demais", recusa, 422)
         dados = arquivo.empacotar(
