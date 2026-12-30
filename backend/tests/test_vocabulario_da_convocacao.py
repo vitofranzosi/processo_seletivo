@@ -103,6 +103,7 @@ DA_019 = [
     # desfecho —, e as frases moram no módulo, e não no template.
     RAIZ / "portal/situacao.py",
     PORTAL / "acompanhamento.html",
+    PORTAL / "_situacao_da_inscricao.html",
     # A `156`: a frase simples de cada desfecho e o fundamento recolhido sob ela.
     RAIZ / "portal/desfecho.py",
     PORTAL / "_fundamento_do_ato.html",

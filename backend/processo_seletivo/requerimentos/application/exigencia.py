@@ -26,6 +26,7 @@ inscrição, o ramo da convocação nunca se aplica: não há chamada para quem 
 from processo_seletivo.publicacoes.application import selectors
 from processo_seletivo.requerimentos.domain import disponibilidade, nomes
 from processo_seletivo.requerimentos.models import RequerimentoDeMatricula
+from processo_seletivo.shared.leitura_unica import uma_vez
 
 
 def versao_vigente(inscricao):
@@ -52,6 +53,7 @@ def vigentes(inscricao):
     )
 
 
+@uma_vez
 def vigente_de(inscricao):
     """O requerimento que ninguém sucedeu, ou `None`. Vigência é derivada, e não coluna."""
     return vigentes(inscricao).first()

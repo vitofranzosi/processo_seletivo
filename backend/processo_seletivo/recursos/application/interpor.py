@@ -30,6 +30,7 @@ from processo_seletivo.resultados.application.selectors import resultados_visive
 from processo_seletivo.shared.api.problems import DomainError
 from processo_seletivo.shared.application.commands import command_context
 from processo_seletivo.shared.idempotency import finish, reserve
+from processo_seletivo.shared.leitura_unica import uma_vez
 
 OPERACAO = "recurso:interpor"
 
@@ -189,6 +190,12 @@ FORA_DO_PRAZO = (
 
 
 def _janelas_pertinentes(inscricao, publicacao, resultado, agora):
+    """As janelas que alcançam o objeto, e se todas negam. O instante não muda a resposta."""
+    return _janelas_do_objeto(inscricao, publicacao, resultado)
+
+
+@uma_vez
+def _janelas_do_objeto(inscricao, publicacao, resultado):
     """As janelas abertas ou fechadas que alcançam este objeto, na versão que o ato citou.
 
     **Vários marcos podem enumerar a mesma Etapa** (FR-027), e a interposição contra o
@@ -616,6 +623,7 @@ def objeto_atacado(inscricao, tipo, identificador):
     return achado
 
 
+@uma_vez
 def objetos_recorriveis(inscricao):
     """O que o titular pode contestar agora — e é daqui que a tela decide oferecer a ação.
 
@@ -682,6 +690,7 @@ def _fecha_em(inscricao, publicacao, resultado, agora):
     return max(abertas) if abertas else None
 
 
+@uma_vez
 def _resultado(inscricao, identificador):
     from processo_seletivo.resultados.models import ResultadoEtapa
 

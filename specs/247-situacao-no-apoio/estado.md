@@ -1,3 +1,3 @@
 # Estado da 247
 
-**Proposta em 29/12/2026, à espera de aprovação do usuário. Nada implementado.** O Apoio passaria a mostrar, por inscrição, o mesmo bloco de situação que a pessoa vê no portal, com a etiqueta de quem é a vez e o que quem atende precisa para responder. Três entregas: ler uma vez, o cartão, e a história com as palavras. As correções urgentes não estão aqui: saíram na `236`, pelo PR 790.
+**Aprovada pelo usuário em 30/12/2026, em implementação.** Três entregas, cada uma num PR: a leitura única (E1), o cartão da situação (E2), e a história com as palavras (E3). As correções urgentes saíram na `236` (PR 790), e as do portal, na `063` (PR 791). Antes da produção, a instituição decide três coisas, listadas na avaliação de LGPD da especificação.

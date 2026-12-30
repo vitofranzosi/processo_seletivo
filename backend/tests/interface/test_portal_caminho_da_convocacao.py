@@ -501,6 +501,7 @@ class TestTelaEstreita:
             "inscricoes.html",
             "acompanhamento.html",
             "_convocacao_da_inscricao.html",
+            "_situacao_da_inscricao.html",
             "_o_que_fazer.html",
         ],
     )

@@ -8,7 +8,7 @@
 | **E2 — O cartão** | O bloco do portal, a natureza, a ordem, o que responder, a advertência, a quem encaminhar, os dados e a confirmação de identidade | A página nova. Cobre P1-1 a P1-6 e P2-3 | M |
 | **E3 — A história e as palavras** | Atos da instituição, repetições agrupadas, vocabulário e a sugestão de e-mail parecido na procura. Cobre P2-1, P2-2 e P3-1 | História e mensagens | P a M |
 
-Cada uma num PR. A E2 depende da E1; a E3, não depende da E2. **O teste com duas pessoas do Cefor é depois da E2**, antes da E3.
+Cada uma num PR, empilhados na ordem. **O teste com duas pessoas do Cefor não trava as entregas** (usuário, 30/12/2026): o roteiro fica pronto, e a homologação repete as 50 ligações no sistema em execução.
 
 ## Impacto
 

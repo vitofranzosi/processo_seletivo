@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-29
 
-**Status**: Proposta, à espera de aprovação. Nada implementado
+**Status**: Aprovada pelo usuário em 30/12/2026, com os ajustes da seção "O que a aprovação mudou"
 
 **Input**: "Aprovo a direção geral da proposta de evolução do Apoio ao Atendimento", com as orientações do usuário de 29/12/2026 sobre P0 a P3, as três decisões pedidas na auditoria, a visão equivalente à do candidato, a natureza das pendências e o desempenho
 
@@ -23,6 +23,15 @@ Os três erros que levavam a resposta errada, e outros cinco achados depois, sa�
 ## O que muda, numa frase
 
 Quem atende vê, por inscrição, **o mesmo bloco que a pessoa vê no portal**, ao lado do que precisa para responder.
+
+## O que a aprovação mudou (30/12/2026)
+
+1. **A coluna "Para responder" tem três grupos**, e não uma lista só: pendências agora, informações complementares e orientação ao atendimento (FR-14928).
+2. **Os documentos pendentes e devolvidos são uma lista estruturada**, com o nome e o estado de cada um (FR-14929).
+3. **Menos molduras e menos repetição:** o bloco do portal é a única moldura do cartão, e o que ele já diz não se repete ao lado (UX-4305, UX-4306).
+4. **Sigilo por padrão:** até a instituição decidir, o nome da lista reservada não aparece em lugar nenhum do Apoio (FR-14923).
+5. **O desempenho tem teste de regressão** com 1, 5, 12 e 30 inscrições, de consultas e de tempo (FR-14952).
+6. **Os dois defeitos do portal** saíram num PR próprio, antes do cartão, com a varredura das cores e das ações oferecidas.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -97,11 +106,14 @@ A história junta o que a instituição fez e o que a pessoa fez: publicou o res
 - **FR-14920**: Ao lado do bloco, a página MUST trazer, quando houver: documentos que faltam, pelo nome; os devolvidos, com o motivo escrito para a pessoa; os condicionais, como pergunta; o Requerimento de Matrícula; o compromisso presencial ou o local e o horário de entrega; o horário marcado, dito como passado quando já passou; que não há convocação, a quem já tem classificação; o recurso apresentado e em que pé está; o recurso aberto, dito como opcional e de qual resultado; o recurso encerrado, com a data; as próximas datas do Edital; e, na cancelada, até quando se pode recomeçar.
 - **FR-14921**: Advertência MUST aparecer só nas situações da tabela do `research.md` (D-005), que são as em que uma resposta apressada promete ou nega o que não se pode.
 - **FR-14922**: Todo cartão MUST dizer a quem encaminhar e em que caso, com o contato daquele Edital, e levar à página do Edital e ao resultado publicado.
-- **FR-14923**: A lista em que a pessoa concorre MUST aparecer onde o portal a usa para explicar a situação e, fora disso, só ao abrir "Dados da inscrição". MUST NOT aparecer na procura nem no título do cartão.
+- **FR-14923**: Até a instituição autorizar, o nome da lista reservada em que a pessoa concorre MUST NOT aparecer no Apoio: onde o portal o escreve, lê-se "lista reservada". A autorização MUST ser um ponto só no código, e com ela o nome passa a aparecer onde o portal o usa para explicar a situação e ao abrir "Dados da inscrição". Em nenhum dos casos ele aparece na procura nem no título do cartão.
 - **FR-14924**: A justificativa do indeferimento da convocação e a do documento devolvido MUST ser as escritas para a própria pessoa, como o portal as mostra. Parecer, voto, deliberação, fundamentação de verificação de autodeclaração ou de laudo, e dado de terceiro MUST NOT aparecer. Da verificação, só o efeito e o que o portal já diz a ela.
 - **FR-14925**: "Dados da inscrição" MUST trazer curso ou vaga, protocolo, data do envio, como concorre, qual arquivo está valendo em cada documento e a posição publicada.
 - **FR-14926**: A resposta por e-mail continua, recolhida, e MUST ser composta do texto do bloco, sem segunda redação da situação.
 - **FR-14927**: Quem pode renunciar MUST ter, recolhido, como se faz e o que acontece, no texto que o portal mostra antes da renúncia.
+
+- **FR-14928**: "Para responder" MUST separar três grupos, nesta ordem, e omitir o que estiver vazio: *Pendências agora* (o que depende da pessoa ou da comissão, com o prazo), *Informações complementares* e *Orientação ao atendimento* (a advertência, quando houver, e a quem encaminhar).
+- **FR-14929**: Cada documento da convocação MUST ocupar uma linha com o nome e o estado, os que pedem ação primeiro; o devolvido traz o motivo escrito para a pessoa.
 
 ### D. Quem fala
 
@@ -124,6 +136,9 @@ A história junta o que a instituição fez e o que a pessoa fez: publicou o res
 - **UX-4301**: "Não foi enviada: deixou de ser necessária" no lugar de "Interrompida antes de sair", quando for o caso; senão, o motivo.
 - **UX-4302**: "Trilha", "período guardado", "identificador" e tamanhos em bytes MUST NOT aparecer à primeira vista.
 - **UX-4304**: O mesmo fato MUST ter o mesmo nome em todos os blocos da página.
+- **UX-4305**: O bloco do portal MUST ser a única moldura dentro do cartão. O resto se separa por espaço e título.
+- **UX-4306**: O que o bloco do portal já diz MUST NOT ser repetido ao lado, salvo o prazo, que está no título do cartão.
+- **UX-4307**: O que é link na tela da pessoa MUST parecer texto no Apoio, com a marca de que é dela; os links de quem atende ficam juntos, no fim da coluna.
 - **UX-4303**: O símbolo "–" MUST NOT marcar o que não é problema.
 
 ### G. Desempenho
@@ -131,11 +146,13 @@ A história junta o que a instituição fez e o que a pessoa fez: publicou o res
 - **FR-14950**: Durante uma abertura da página, cada fato MUST ser lido uma vez só, por quem quer que o peça. Nada MUST ser guardado entre uma abertura e outra.
 - **FR-14951**: A página com a situação MUST NOT fazer mais consultas do que a de hoje, em nenhum dos quatro tamanhos medidos (1, 5, 12 e 30 inscrições).
 
+- **FR-14952**: A suíte MUST prender a quantidade de consultas e o tempo com 1, 5, 12 e 30 inscrições, e reprovar o custo por inscrição que crescer.
+
 ## Success Criteria *(mandatory)*
 
 - **SC-8100**: Repetidas as 50 ligações, **nenhuma** resposta errada por causa da tela.
 - **SC-8101**: Ao menos 80% resolvidas ou encaminhadas corretamente só com o Apoio. Eram 40%, e o protótipo chegou a 84%.
-- **SC-8102**: O texto do bloco é idêntico no portal e no Apoio em todas as situações que o portal conhece, conferido pela suíte.
+- **SC-8102**: O texto do bloco é idêntico no portal e no Apoio em todas as situações que o portal conhece, salvo o nome da lista reservada (FR-14923), conferido pela suíte.
 - **SC-8103**: No máximo 107, 220, 511 e 1.034 consultas com 1, 5, 12 e 30 inscrições, na mistura de fases da medição.
 - **SC-8104**: Em 1366 × 768, com uma inscrição e sem aviso, a situação e o que fazer aparecem sem rolar.
 - **SC-8105**: Duas pessoas do Cefor, sem treino, respondem a dez das ligações sem orientação errada.
@@ -153,7 +170,10 @@ A história junta o que a instituição fez e o que a pessoa fez: publicou o res
 - **Dado novo:** nenhum. O Apoio passa a mostrar o que o portal já mostra à própria pessoa.
 - **Dado sensível:** a lista em que a pessoa concorre pode dizer raça ou deficiência. Aparece quando explica a situação, ou ao abrir os dados. A tela orienta a não a dizer por telefone.
 - **Acesso:** o mesmo papel, a mesma unidade, o mesmo registro na trilha. Nenhuma permissão nova.
-- **A validar com o encarregado:** a exposição da lista e o procedimento de identificação.
+- **A decidir pela instituição antes da produção**, sem travar a construção:
+  1. como se confirma a identidade de quem liga (a tela mostra a proposta, marcada como proposta);
+  2. se quem atende pode ler o nome da lista reservada (até lá, não lê);
+  3. quem corrige nome e CPF depois do envio (até lá, a tela encaminha à comissão).
 
 ## Fora do escopo
 
@@ -162,9 +182,9 @@ A história junta o que a instituição fez e o que a pessoa fez: publicou o res
 - IA.
 - Dizer se a pessoa será chamada, ou quantas vagas faltam.
 - Corrigir nome ou CPF depois do envio: continua sem regra institucional.
-- **Dois achados do portal**, que pedem decisão e correção próprias: ele oferece recurso à inscrição sem efeito, que o comando recusa; e mostra “Indeferido na convocação” em verde, com sinal de visto, porque a cor diz só que o registro é definitivo.
+- O recurso de quem tem caso de CPF ainda sem decisão: o portal o oferece, o sistema o recusa enquanto a comissão não decide, e o prazo corre. Se ele deve parar é regra do certame.
 
 ## Assumptions
 
-- A `236` com as correções do PR 790 está na `main`.
+- A `236` com as correções do PR 790 e o portal com as do PR 791 estão na `main`.
 - O bloco do portal continua sendo a primeira coisa da página "Acompanhar".

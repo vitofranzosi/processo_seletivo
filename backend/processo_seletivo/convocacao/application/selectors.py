@@ -28,6 +28,7 @@ from processo_seletivo.ocupacao.domain.nomes import ALCANCE_RECORTE
 from processo_seletivo.publicacoes.application.selectors import effective_version
 from processo_seletivo.publicacoes.domain.vocabulario_da_regra import FORMA_POR_PUBLICACAO
 from processo_seletivo.resultados.application.prontidao import sem_a_verificacao
+from processo_seletivo.shared.leitura_unica import uma_vez
 
 
 def convocacoes_do_recorte(*, edital, perfil_id, marco_id, lista_id=None):
@@ -144,6 +145,7 @@ def _desde(convocacao, vigente):
     return primeiro.registrado_em
 
 
+@uma_vez
 def chamada_em_aberto(inscricao):
     """A convocação vigente **sem desfecho** desta Inscrição, ou `None` (029, `FR-373`).
 
@@ -292,6 +294,7 @@ def ha_convocacao_visivel_no_recorte(*, edital, perfil_id):
     return any(forma_do_perfil(p, perfil_id) != FORMA_POR_PUBLICACAO for p in versoes)
 
 
+@uma_vez
 def vigentes_por_inscricao(inscricao_ids):
     """A convocação que o portal mostra de cada Inscrição pedida: `{inscricao_id: Convocacao}`.
 

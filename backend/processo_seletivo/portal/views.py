@@ -166,6 +166,7 @@ from processo_seletivo.resultados.application.selectors import resultados_visive
 from processo_seletivo.shared.api.problems import DomainError
 from processo_seletivo.shared.arquivos import tamanho_legivel
 from processo_seletivo.shared.http import marcar_como_privada, resposta_privada
+from processo_seletivo.shared.leitura_unica import leitura_unica
 from processo_seletivo.shared.municipios import estados as estados_do_brasil
 from processo_seletivo.shared.texto import nome_na_publicacao
 from processo_seletivo.sorteios.application.selectors import sorteios_do_edital
@@ -2751,16 +2752,32 @@ def acompanhamento(request, inscricao_id):
     por Retificação precisa aparecer remarcada. Os dados da inscrição continuam vindo da versão
     **aceita**, e é justamente por lerem versões diferentes que o aviso da `FR-078` existe.
     """
-    from processo_seletivo.coincidencias.application.participacao import efeitos_para_identidade
-    from processo_seletivo.convocacao.application.selectors import vigentes_por_inscricao
-
     registro, _identidade, versao = _inscricao_do_titular(request, inscricao_id)
     if registro.status != Inscricao.Status.SUBMETIDA:
         return redirect(reverse("portal:inscricao", args=[registro.id]))
+    # Cada fato lido uma vez só durante a abertura (247): a janela de recurso era relida pela
+    # oferta, pelo parecer e pelo prazo de cada cartão.
+    with leitura_unica():
+        lida = ler_a_situacao(registro, versao, agora=timezone.now())
+    return render(request, "portal/acompanhamento.html", lida)
+
+
+def ler_a_situacao(registro, versao, *, agora):
+    """O que o "Acompanhar" diz de uma inscrição enviada, inteiro: a situação e o que a sustenta.
+
+    **Pública porque o Apoio ao atendimento mostra o mesmo bloco** (247, FR-14900): quem atende lê o
+    que a pessoa lê, pela mesma leitura e pelo mesmo modelo de tela. Só lê: não registra que a
+    pessoa abriu a convocação, porque quem abriu pode ser outra.
+    """
+    from processo_seletivo.coincidencias.application.participacao import efeito_da_inscricao
+    from processo_seletivo.convocacao.application.selectors import vigentes_por_inscricao
+
     recorriveis = objetos_recorriveis(registro)
     resultados_das_etapas = resultados_visiveis(registro)
-    agora = timezone.now()
     chamada = vigentes_por_inscricao([registro.id]).get(registro.id)
+    if chamada is not None:
+        # O Edital já veio com a inscrição, e é o mesmo: sem isto, a chamada o buscava de novo.
+        chamada.edital = registro.edital
     convocacao = _convocacao_para_a_tela(chamada, agora)
     # A renúncia à vaga (208, FR-11235): só quem foi convocado pode tê-la, e só então se pergunta.
     from processo_seletivo.portal import situacao_da_renuncia
@@ -2821,145 +2838,135 @@ def acompanhamento(request, inscricao_id):
     from processo_seletivo.agendamento.application.leitura import horarios_da_inscricao
 
     horarios = horarios_da_inscricao(registro)
-    efeito_de_cpf = efeitos_para_identidade(
-        inscricoes=[registro], identity_subject=_identidade.subject
-    ).get(registro.id)
-    return render(
-        request,
-        "portal/acompanhamento.html",
-        {
-            "inscricao": registro,
-            "horarios": horarios,
-            "selecao": _selecao(versao),
-            # O Perfil no começo da tela (177, FR-8110), do mesmo conteúdo vigente de onde saem o
-            # canal e o cadastro reserva; vazio quando uma Retificação o retirou, e a linha some.
-            "perfil_da_inscricao": _perfil_legivel(perfil)["nome"],
-            # A decisão é individual: a tela recebe somente o efeito desta Inscrição e dados
-            # publicados de revisão. A fundamentação integral permanece no dossiê institucional.
-            "efeito_de_cpf": efeito_de_cpf,
-            # **A situação antes de tudo** (063, FR-1166): Situação → Por quê → O que fazer, saída
-            # de uma função pura sobre o que esta view já leu — nenhuma consulta a mais (D-007).
-            # Ela não recebe o corte nem a apuração de ocupação, e é isso que a impede de deduzir
-            # vaga da posição (FR-1169, FR-1171).
-            "situacao": situacao_da_inscricao.situacao_da_inscricao(
-                inscricao=registro,
-                perfil=perfil,
-                cartoes=cartoes,
-                resultados_das_etapas=resultados_das_etapas,
-                convocacao=convocacao["convocacao"],
-                desfecho=convocacao["desfecho"],
-                estado=convocacao["estado"],
+    efeito_de_cpf = efeito_da_inscricao(registro)
+    return {
+        "inscricao": registro,
+        "horarios": horarios,
+        "selecao": _selecao(versao),
+        # O Perfil no começo da tela (177, FR-8110), do mesmo conteúdo vigente de onde saem o
+        # canal e o cadastro reserva; vazio quando uma Retificação o retirou, e a linha some.
+        "perfil_da_inscricao": _perfil_legivel(perfil)["nome"],
+        # A decisão é individual: a tela recebe somente o efeito desta Inscrição e dados
+        # publicados de revisão. A fundamentação integral permanece no dossiê institucional.
+        "efeito_de_cpf": efeito_de_cpf,
+        # **A situação antes de tudo** (063, FR-1166): Situação → Por quê → O que fazer, saída
+        # de uma função pura sobre o que esta view já leu — nenhuma consulta a mais (D-007).
+        # Ela não recebe o corte nem a apuração de ocupação, e é isso que a impede de deduzir
+        # vaga da posição (FR-1169, FR-1171).
+        "situacao": situacao_da_inscricao.situacao_da_inscricao(
+            inscricao=registro,
+            perfil=perfil,
+            cartoes=cartoes,
+            resultados_das_etapas=resultados_das_etapas,
+            convocacao=convocacao["convocacao"],
+            desfecho=convocacao["desfecho"],
+            estado=convocacao["estado"],
+            requerimento=requerimento,
+            recorriveis=recorriveis,
+            recursos=recursos,
+            politica_do_requerimento=politica,
+            obrigacoes=obrigacoes_da_convocacao,
+            # A mesma leitura da página da convocação (214, FR-11812).
+            atendimento=_atendimento(
+                registro,
+                versao,
+                convocacao,
+                projecao=obrigacoes_da_convocacao,
+                politica=politica,
                 requerimento=requerimento,
-                recorriveis=recorriveis,
-                recursos=recursos,
-                politica_do_requerimento=politica,
-                obrigacoes=obrigacoes_da_convocacao,
-                # A mesma leitura da página da convocação (214, FR-11812).
-                atendimento=_atendimento(
-                    registro,
-                    versao,
-                    convocacao,
-                    projecao=obrigacoes_da_convocacao,
-                    politica=politica,
-                    requerimento=requerimento,
-                    status_do_processo=(
-                        registro.edital.processo.status if chamada is not None else ""
-                    ),
-                    como_se_atende=_como_se_atende(chamada, documentos),
-                    agora=agora,
-                    # Só sem documento pedido o canal muda o que a pessoa lê: perguntar, ou ir ao
-                    # Edital (214, FR-11820). Nos demais, a unidade não é lida.
-                    canal=(
-                        atendimento_do_edital.do_edital(registro.edital).canal()
-                        if chamada is not None and obrigacoes_da_convocacao is None
-                        else ""
-                    ),
+                status_do_processo=(registro.edital.processo.status if chamada is not None else ""),
+                como_se_atende=_como_se_atende(chamada, documentos),
+                agora=agora,
+                # Só sem documento pedido o canal muda o que a pessoa lê: perguntar, ou ir ao
+                # Edital (214, FR-11820). Nos demais, a unidade não é lida.
+                canal=(
+                    atendimento_do_edital.do_edital(registro.edital).canal()
+                    if chamada is not None and obrigacoes_da_convocacao is None
+                    else ""
                 ),
-                inscricao_publicada=_inscricao_publicada(registro),
-                # **O passo que falta numa Etapa restrita** (171, FR-7300): derivado aqui, sobre o
-                # conteúdo vigente já lido; sem Etapa restrita que alcance a inscrição, nenhuma
-                # consulta (FR-7311). Absorve o cartão de acesso ao vídeo da `166` (FR-7314).
-                passos=passo_da_etapa.passos_da_inscricao(
-                    registro,
-                    conteudo=versao.content,
-                    resultados_visiveis=resultados_das_etapas,
-                    agora=agora,
-                ),
-                # **O desfecho do próprio Edital**, o mesmo do Cronograma (achado de 16/12/2026):
-                # com o Edital cancelado, a situação não promete resultado. Sem consulta a mais.
-                desfecho_do_edital=desfecho_do_edital,
-                validade=leitura_da_validade,
-                processo_final=registro.edital.processo.status in PROCESSO_FINAL,
-                # As inscrições suspensas (194, FR-9655): a mesma suspensão do Cronograma acima.
-                suspensao_das_inscricoes=suspensao,
-                renuncia=renuncia if renuncia is not None and renuncia.valida else None,
-                # A decisão sobre o CPF já lida acima (182): sem efeito, o topo não promete nada.
-                sem_efeito=(
-                    efeito_de_cpf["rotulo"] if efeito_de_cpf and efeito_de_cpf["sem_efeito"] else ""
-                ),
-                # Só na suspensão se pergunta: é a única linha que oferece o cancelamento aqui.
-                pode_cancelar=suspensao is not None
-                and bool((_oferta_de_cancelamento(registro, versao) or {}).get("pode")),
             ),
-            # **A convocação, aberta ou concluída** (059, `FR-1093`). Mostrá-la aqui **não** grava
-            # leitura na trilha: a trilha responde "a pessoa abriu a convocação?", e a resposta
-            # continua vindo só da tela dela (`D-008`). E o requerimento só é perguntado quando a
-            # convocação existe — é o que mantém o zero da `029` para quem não foi chamado
-            # (`D-006`).
-            **convocacao,
-            "requerimento": requerimento,
-            "fatos": _fatos_da_participacao(registro),
-            "cronograma": cronograma,
-            "desfecho_do_cronograma": leitura.desfecho_do_cronograma(
-                cronograma, desfecho_do_edital
+            inscricao_publicada=_inscricao_publicada(registro),
+            # **O passo que falta numa Etapa restrita** (171, FR-7300): derivado aqui, sobre o
+            # conteúdo vigente já lido; sem Etapa restrita que alcance a inscrição, nenhuma
+            # consulta (FR-7311). Absorve o cartão de acesso ao vídeo da `166` (FR-7314).
+            passos=passo_da_etapa.passos_da_inscricao(
+                registro,
+                conteudo=versao.content,
+                resultados_visiveis=resultados_das_etapas,
+                agora=agora,
             ),
-            # **Acréscimo, e não reescrita.** `_fatos_da_participacao` continua descrevendo fatos
-            # da própria inscrição — o que a pessoa fez —, e a publicação é ato de terceiro sobre
-            # ela. Misturar as duas coisas na mesma lista devolveria à tela justamente a confusão
-            # que a FR-077 da 010 nomeia (FR-060).
-            "resultados_divulgados": cartoes,
-            # **O Resultado individual de cada Etapa**, quando a publicação vigente de um marco do
-            # Perfil já autoriza mostrá-lo (018, D-003). É acréscimo à mesma tela, e não segunda
-            # fonte: `situacoes_do_candidato` responde "o que o marco divulgou sobre mim", e este
-            # responde "o que a instituição registrou de mim em cada Etapa que aquele marco
-            # conta". Quem foi eliminado antes do marco só existe no segundo — e era exatamente
-            # ele que não via nada (E2E17-004, FR-014, FR-015).
-            "resultados_das_etapas": resultados_das_etapas,
-            # **O parecer que o avaliador escreveu, entregue a quem ele foi escrito para servir**
-            # (036, FR-522). O sistema exigia o texto pela razão de servir ao candidato, guardava o
-            # texto, e não o entregava a ele — a regra da `012` cumprida pela metade.
-            #
-            # Vem **ao lado** do motivo, e nunca no lugar dele (FR-525a): o motivo é a regra
-            # aplicada ao número — *"30,0000 < 40,0000"* —, e o parecer é a razão que a pessoa
-            # escreveu. É no
-            # segundo que está *"o currículo não comprova os seis meses"*, e é contra ele que um
-            # recurso se escreve; substituir um pelo outro tiraria da tela a aritmética que hoje
-            # sustenta a contestação.
-            #
-            # Dicionário indexado pelo Resultado, e não campo acrescentado a `resultados_visiveis`:
-            # a **condição** de exibição é do recurso — prazo aberto, ou peça contra aquele
-            # resultado ainda não decidida —, e `resultados` não sabe dizer até quando cabe
-            # contestar.
-            "parecer_por_resultado": pareceres_do_titular(registro, resultados_das_etapas),
-            # Os recursos que a pessoa já interpôs, e o que pode ser contestado agora. A ação
-            # **não** é oferecida quando a interposição não é possível: um botão que sempre recusa
-            # é pior do que nenhum botão (FR-013).
-            "meus_recursos": recursos,
-            "recorriveis": recorriveis,
-            # O prazo ao lado do resultado que ele alcança, e não só dentro da tela de interposição.
-            # Ele existia — a tela "Recorrer" já dizia "até 16/09/2026 às 23h59" —, mas só depois de
-            # a pessoa decidir recorrer. Quem lê o resultado e vai pensar no assunto saía daqui sem
-            # a única data que decide se ainda dá tempo (auditoria de 13/09).
-            "prazo_por_publicacao": {
-                alvo["id"]: alvo["fecha_em"]
-                for alvo in recorriveis
-                if alvo["tipo"] == "publicacao" and alvo["fecha_em"]
-            },
-            # A versão aceita deixou de ser a vigente: o Edital mudou depois do envio. O aviso
-            # informa; ele **não** altera a versão aceita nem reabre coisa alguma (FR-079).
-            "retificado": registro.versao_aceita_id != versao.pk,
+            # **O desfecho do próprio Edital**, o mesmo do Cronograma (achado de 16/12/2026):
+            # com o Edital cancelado, a situação não promete resultado. Sem consulta a mais.
+            desfecho_do_edital=desfecho_do_edital,
+            validade=leitura_da_validade,
+            processo_final=registro.edital.processo.status in PROCESSO_FINAL,
+            # As inscrições suspensas (194, FR-9655): a mesma suspensão do Cronograma acima.
+            suspensao_das_inscricoes=suspensao,
+            renuncia=renuncia if renuncia is not None and renuncia.valida else None,
+            # A decisão sobre o CPF já lida acima (182): sem efeito, o topo não promete nada.
+            sem_efeito=(
+                efeito_de_cpf["rotulo"] if efeito_de_cpf and efeito_de_cpf["sem_efeito"] else ""
+            ),
+            # Só na suspensão se pergunta: é a única linha que oferece o cancelamento aqui.
+            pode_cancelar=suspensao is not None
+            and bool((_oferta_de_cancelamento(registro, versao) or {}).get("pode")),
+        ),
+        # **A convocação, aberta ou concluída** (059, `FR-1093`). Mostrá-la aqui **não** grava
+        # leitura na trilha: a trilha responde "a pessoa abriu a convocação?", e a resposta
+        # continua vindo só da tela dela (`D-008`). E o requerimento só é perguntado quando a
+        # convocação existe — é o que mantém o zero da `029` para quem não foi chamado
+        # (`D-006`).
+        **convocacao,
+        "requerimento": requerimento,
+        "fatos": _fatos_da_participacao(registro),
+        "cronograma": cronograma,
+        "desfecho_do_cronograma": leitura.desfecho_do_cronograma(cronograma, desfecho_do_edital),
+        # **Acréscimo, e não reescrita.** `_fatos_da_participacao` continua descrevendo fatos
+        # da própria inscrição — o que a pessoa fez —, e a publicação é ato de terceiro sobre
+        # ela. Misturar as duas coisas na mesma lista devolveria à tela justamente a confusão
+        # que a FR-077 da 010 nomeia (FR-060).
+        "resultados_divulgados": cartoes,
+        # **O Resultado individual de cada Etapa**, quando a publicação vigente de um marco do
+        # Perfil já autoriza mostrá-lo (018, D-003). É acréscimo à mesma tela, e não segunda
+        # fonte: `situacoes_do_candidato` responde "o que o marco divulgou sobre mim", e este
+        # responde "o que a instituição registrou de mim em cada Etapa que aquele marco
+        # conta". Quem foi eliminado antes do marco só existe no segundo — e era exatamente
+        # ele que não via nada (E2E17-004, FR-014, FR-015).
+        "resultados_das_etapas": resultados_das_etapas,
+        # **O parecer que o avaliador escreveu, entregue a quem ele foi escrito para servir**
+        # (036, FR-522). O sistema exigia o texto pela razão de servir ao candidato, guardava o
+        # texto, e não o entregava a ele — a regra da `012` cumprida pela metade.
+        #
+        # Vem **ao lado** do motivo, e nunca no lugar dele (FR-525a): o motivo é a regra
+        # aplicada ao número — *"30,0000 < 40,0000"* —, e o parecer é a razão que a pessoa
+        # escreveu. É no
+        # segundo que está *"o currículo não comprova os seis meses"*, e é contra ele que um
+        # recurso se escreve; substituir um pelo outro tiraria da tela a aritmética que hoje
+        # sustenta a contestação.
+        #
+        # Dicionário indexado pelo Resultado, e não campo acrescentado a `resultados_visiveis`:
+        # a **condição** de exibição é do recurso — prazo aberto, ou peça contra aquele
+        # resultado ainda não decidida —, e `resultados` não sabe dizer até quando cabe
+        # contestar.
+        "parecer_por_resultado": pareceres_do_titular(registro, resultados_das_etapas),
+        # Os recursos que a pessoa já interpôs, e o que pode ser contestado agora. A ação
+        # **não** é oferecida quando a interposição não é possível: um botão que sempre recusa
+        # é pior do que nenhum botão (FR-013).
+        "meus_recursos": recursos,
+        "recorriveis": recorriveis,
+        # O prazo ao lado do resultado que ele alcança, e não só dentro da tela de interposição.
+        # Ele existia — a tela "Recorrer" já dizia "até 16/09/2026 às 23h59" —, mas só depois de
+        # a pessoa decidir recorrer. Quem lê o resultado e vai pensar no assunto saía daqui sem
+        # a única data que decide se ainda dá tempo (auditoria de 13/09).
+        "prazo_por_publicacao": {
+            alvo["id"]: alvo["fecha_em"]
+            for alvo in recorriveis
+            if alvo["tipo"] == "publicacao" and alvo["fecha_em"]
         },
-    )
+        # A versão aceita deixou de ser a vigente: o Edital mudou depois do envio. O aviso
+        # informa; ele **não** altera a versão aceita nem reabre coisa alguma (FR-079).
+        "retificado": registro.versao_aceita_id != versao.pk,
+    }
 
 
 @require_http_methods(["GET", "POST"])

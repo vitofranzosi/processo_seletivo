@@ -69,11 +69,21 @@ Medido em 29/12/2026, com inscrições de vinte Editais em fases diferentes, em 
 
 A última coluna é uma prova de conceito, com dez funções guardando a resposta durante uma abertura. A página de hoje já repete leituras: em 12 inscrições, a versão vigente do Edital é lida dezenas de vezes. O tempo variou com a carga da máquina (com 12 inscrições, de 0,2 a 0,5 segundo) e acompanhou as consultas: a leitura única custou o mesmo que a página de hoje, e metade da leitura sem cuidado.
 
-**Como:** um objeto de leituras, criado na abertura da página e passado a quem lê. Sem ele, cada função se comporta como hoje, e o portal não muda.
+**Como ficou (30/12/2026):** o GPS já guardava a versão vigente e a suspensão durante uma leitura (`160`, `194`). A `shared/leitura_unica.py` estende essa memória a onze funções de leitura, marcadas com `uma_vez`. Fora do bloco, cada função é a de sempre; nenhum comando o abre, e a suíte recusa quem tentar. O que a página lê em lote responde também pelas leituras de uma inscrição só.
+
+| Inscrições | Antes | Apoio, com a memória | Apoio com a situação do portal |
+|---|---|---|---|
+| 1 | 107 | 70 | **79** |
+| 5 | 220 | 137 | **167** |
+| 12 | 511 | 290 | **369** |
+| 30 | 1.034 | 577 | **734** |
+
+O "Acompanhar" do portal usa a mesma memória: em 170 inscrições da base de homologação, 6.332 consultas viraram 3.967, com o HTML idêntico nas 170.
+
+**O que ainda se repete** e fica registrado como oportunidade: a cada resultado de etapa, três consultas para achar o prazo de recurso (o resultado, a publicação própria da etapa e a publicação das inscrições). Lê-las em lote mexe na conta do prazo, que é a mesma da interposição, e pede uma mudança só para isso.
 
 **Descartado:** cache entre aberturas, porque mostraria situação velha durante uma ligação; carregar cada cartão ao abrir, porque a ordem e a contagem precisam da situação de todos; reescrever as leituras em lote, que chegaria a perto de 90 consultas, mas mexeria nas leituras de vários apps. Fica para quando alguém com trinta inscrições existir.
 
-Com 5 inscrições, a prova ficou seis consultas acima de hoje. O SC-8103 pede que a entrega feche essa diferença.
 
 ## D-007 — Sem o resumo no alto, quando a lista já o diz
 

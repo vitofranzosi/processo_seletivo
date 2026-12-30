@@ -48,6 +48,7 @@ DA_029 = [
     # de Matrícula — é ali que a pessoa mais quer ler "deferido", e onde a frase mais escorrega.
     RAIZ / "portal/situacao.py",
     PORTAL / "acompanhamento.html",
+    PORTAL / "_situacao_da_inscricao.html",
     # A `118`: o Requerimento entra nas obrigações da convocação — enviado, a preencher ou não
     # enviado —, e é ali que "não enviado" poderia escorregar para um juízo.
     RAIZ / "portal/obrigacoes.py",
