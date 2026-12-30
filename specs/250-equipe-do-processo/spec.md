@@ -89,7 +89,7 @@ Ela **substitui** Comissão e Alocação por Etapa. Os endereços antigos levam 
 
 **Trocar**
 
-- **FR-15313**: Passar a presidência DEVE perguntar o que acontece com quem preside: continua como membro ou preside junto. NÃO PODE remover ninguém.
+- **FR-15313**: Passar a presidência DEVE perguntar o que acontece com quem preside: continua como membro ou preside junto. NÃO PODE remover ninguém. Havendo mais de uma presidência, uma delas DEVE poder voltar a ser membro sem escolher outra, e substituir uma NÃO PODE alterar as demais.
 - **FR-15314**: Substituir DEVE deixar escolher as atribuições que passam, e se quem sai deixa a comissão ou continua com o resto.
 - **FR-15315**: Na substituição, as avaliações pendentes das Etapas escolhidas DEVEM passar pela distribuição que existe, com impedimento, exposição a parecer e agenda. As recusadas ficam sem avaliador e são ditas. As concluídas NÃO PODEM mudar.
 - **FR-15316**: Remover DEVE continuar pela conferência da `248`.

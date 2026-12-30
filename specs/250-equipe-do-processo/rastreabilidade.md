@@ -16,11 +16,11 @@
 | FR-15309 | `E::test_a_celula_inteira_e_o_alvo_da_marca`; `test_acessibilidade.py::test_a_moldura_que_fixa_o_cabecalho_da_matriz_tem_altura_propria` |
 | FR-15310, FR-15311, SC-8404 | `N::test_a_mudanca_por_salvar_se_ve_se_desfaz_e_se_protege` |
 | FR-15312 | `I::test_desmarcar_na_matriz_quem_tem_pendencia_confere_antes` |
-| FR-15313 | `E::test_passar_a_presidencia_nao_tira_ninguem` |
+| FR-15313 | `E::test_passar_a_presidencia_nao_tira_ninguem`, `::test_duas_presidencias_passam_o_cargo_por_uma_delas`, `::test_uma_das_presidencias_volta_a_ser_membro_e_a_ultima_nao` |
 | FR-15314 | `E::test_quem_fica_mantem_o_que_nao_passou`, `::test_substituir_a_presidencia_passa_a_presidencia` |
-| FR-15315, SC-8405 | `E::test_quem_assume_recebe_as_pendentes_e_a_concluida_fica`, `::test_o_impedimento_de_quem_assume_deixa_sem_avaliador_e_diz_qual` |
+| FR-15315, SC-8405 | `E::test_quem_assume_recebe_as_pendentes_e_a_concluida_fica`, `::test_o_impedimento_de_quem_assume_deixa_sem_avaliador_e_diz_qual`, `::test_a_inscricao_que_nao_espera_mais_nao_trava_a_troca` |
 | FR-15316 | `I::test_remover_confere_antes_e_diz_o_que_fica_parado` |
-| FR-15317 | `E::test_o_painel_diz_o_que_acontece_antes` |
+| FR-15317 | `E::test_o_painel_diz_o_que_acontece_antes`, `::test_a_previa_diz_o_que_a_regra_vai_recusar` |
 | FR-15318 | `E::test_a_equipe_pronta_diz_isso`, `::test_a_inscricao_que_ninguem_pode_avaliar_aparece`, `::test_a_avaliacao_parada_leva_a_redistribuicao` |
 | FR-15319, FR-15321 | `E::test_o_suspenso_nao_conta_como_apto_e_o_trabalho_dele_aparece` |
 | FR-15320 | `E::test_a_avaliacao_parada_leva_a_redistribuicao`; `I::test_as_telas_dizem_quem_nao_entra_e_quem_resolve` |

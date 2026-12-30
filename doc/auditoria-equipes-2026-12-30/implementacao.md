@@ -51,7 +51,7 @@ A tela real mostrou o que o protótipo escondia: com dez Etapas vazias, dez pend
 
 ## Os testes
 
-- `test_equipe_do_processo.py`: 46 casos da página, inclusive os das duas telas substituídas.
+- `test_equipe_do_processo.py`: 61 casos da página, inclusive os das duas telas substituídas e um para cada defeito achado na revisão de código.
 - `test_jornada_da_equipe.py`: quatro jornadas em navegador, contando os cliques, com o teclado, o celular e a política de conteúdo.
 - `test_acesso_pela_designacao.py`: 23 casos, com a varredura das rotas da gestão.
 - `test_integridade_da_equipe.py`: a conferência de saída e a avaliação parada, agora nesta página.

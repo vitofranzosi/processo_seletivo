@@ -253,7 +253,7 @@ def test_sem_ninguem_alocado_a_presidencia_ve_alocar_e_nao_distribuir(client, ba
     assert _alocar(atividades) == ["Análise documental", "Prova didática"]
     assert not [ato for ato in atos(atividades) if ato.startswith("Distribuir")]
     url = reverse("interface:comissao", args=[certame["processo"].id])
-    assert f'href="{url}"' in secao_para_fazer(html)
+    assert f'href="{url}?edital={certame["edital"].id}"' in secao_para_fazer(html)
 
     identificar(client, "joao", [])
     atividades, _ = abrir(client)

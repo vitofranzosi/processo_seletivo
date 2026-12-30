@@ -305,6 +305,7 @@ LEEM_DA_QUERY = {
     # A Equipe do Processo (250), sempre depois de _processo_para_gerir.
     "views_da_equipe.py:_desenhar": "escolha entre os Editais publicados do próprio Processo",
     "views_da_equipe.py:_alocar_conferencia": "o comando, que confere o Edital no Processo",
+    "views_da_equipe.py:_conferir_saida": "só devolve ao endereço da página",
     "views_da_equipe.py:_feito": "só devolve ao endereço da página",
     "views_da_equipe.py:_com_o_edital": "só devolve ao endereço da página",
     "views.py:minhas_etapas": "filtro sobre as atividades da própria pessoa",
