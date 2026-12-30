@@ -258,3 +258,13 @@ def test_o_aviso_de_quem_nao_entra_tambem_troca_o_nome(abrir, maria):
         if str(r.get("modalityId")) == str(MODALIDADE_PPP)
     }
     assert reservado not in pagina
+
+
+def test_o_caminho_de_quem_perdeu_o_email_fica_a_vista(equipe, enviada):
+    """Ele foi parar dentro de "Consegue entrar no portal?", que nasce fechado."""
+    conta = CandidateIdentity.objects.get(subject=MARIA.subject)
+    rota = reverse("interface:apoio-pessoa", args=[conta.pk])
+    pagina = equipe("gestor").get(rota).content.decode()
+    recolhido = pagina[pagina.index('<details class="entra-no-portal"') :]
+    recolhido = recolhido[: recolhido.index("</details>")]
+    assert "Recuperar o acesso" in pagina and "Recuperar o acesso" not in recolhido

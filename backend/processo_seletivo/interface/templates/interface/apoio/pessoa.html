@@ -45,8 +45,9 @@ tudo o que ficou registrado.
   <summary><strong>Consegue entrar no portal?</strong> <span class="desfecho d-{% if pessoa.acesso.veredito == 'entra' %}bom{% elif pessoa.acesso.impedida %}ruim{% elif pessoa.acesso.veredito == 'duvida' %}duvida{% else %}neutro{% endif %}">{{ pessoa.acesso.frase }}</span>{% if pessoa.acesso.ultima_entrada %} <span class="nota-na-linha">Última entrada em {{ pessoa.acesso.ultima_entrada|date:"d/m/Y" }} às {{ pessoa.acesso.ultima_entrada|date:"H\hi" }}</span>{% endif %}</summary>
   {% include "interface/apoio/_caixas_da_conta.html" with caixas=pessoa.acesso.caixas %}
   {% if pessoa.acesso.impedida %}<p class="nota">O servidor de correio pode ter recusado por caixa cheia ou por conta que deixou de existir. É provável, e não certo.</p>{% endif %}
-  {% if pode_recuperar %}<p><a href="{% url 'interface:apoio-recuperar' pessoa.conta.pk %}">{% if recuperacao_aberta %}Há um pedido de recuperação de acesso em aberto{% else %}Perdeu todos os e-mails? Recuperar o acesso{% endif %}</a></p>{% endif %}
 </details>
+{% comment %} À vista, e não dentro do bloco: quem perdeu o e-mail liga justamente por isso. {% endcomment %}
+{% if pode_recuperar %}<p><a href="{% url 'interface:apoio-recuperar' pessoa.conta.pk %}">{% if recuperacao_aberta %}Há um pedido de recuperação de acesso em aberto{% else %}Perdeu todos os e-mails? Recuperar o acesso{% endif %}</a></p>{% endif %}
 
 {% for ocorrencia in pessoa.ocorrencias %}{% if not ocorrencia.falha %}<p>{{ ocorrencia.frase }}</p>
 {% endif %}{% endfor %}
