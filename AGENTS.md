@@ -291,7 +291,7 @@ reinício. Ligada sem URL, segredo ou marco, produção recusa subir. Em desenvo
 assinatura e a janela do ifes-ads (`servidor.py`).
 
 **O diagnóstico do ambiente (222) também é um app que ninguém importa, e toda rotina agendada passa a
-ter de dizer que rodou.** `diagnostico` lê as outras apps e roda vinte e sete verificações só de
+ter de dizer que rodou.** `diagnostico` lê as outras apps e roda vinte e oito verificações só de
 leitura, consolidadas num veredito e em oito capacidades do GPS; quem as chama é
 `manage.py diagnosticar_ambiente [--completo] [--json]`, e o monitor externo lê só o veredito em
 `/diagnostico`. Quatro armadilhas: **comando de rotina novo que não chama `diagnostico.rotinas.registrar`

@@ -69,13 +69,13 @@ def test_o_modo_do_ambiente_diz_o_que_esta_ligado_sem_dizer_valor(settings):
     settings.DEBUG = False
     for nome, _ in ambiente.DE_DEMONSTRACAO:
         setattr(settings, nome, False)
-    settings.ASSISTENTE_SERVICO = "ollama-endereco-interno-sentinela"
+    settings.INTEGRACAO_IFES_ADS_URL = "https://endereco-interno-sentinela"
     settings.INTEGRACAO_IFES_ADS = False
 
     lida = ambiente.modo_do_ambiente(contexto())
     assert lida.situacao == nomes.OPERACIONAL
     assert lida.evidencia.startswith("Produção")
-    assert "assistente" in lida.evidencia and "sentinela" not in lida.evidencia
+    assert "eventos de conversão" in lida.evidencia and "sentinela" not in lida.evidencia
     assert "Desligados: " in lida.evidencia and "eventos de conversão" in lida.evidencia
 
 
