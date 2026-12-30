@@ -1,0 +1,41 @@
+Saídas dos roteiros, 30/12/2026, sobre b25155cfe. Banco descartável, dados fictícios.
+
+== medir_rodizio.py (antes de distribuir)
+INSCRITOS PED 18, INF 15, LET 12, MAT 9
+RODIZIO NO BANCO, 8 pessoas: 54 pares; na banca certa 13
+   inscrição de PED -> bancas PED 3, LET 4, MAT 5, INF 6
+   inscrição de LET -> bancas PED 3, LET 4, MAT 1, INF 4
+   inscrição de MAT -> bancas PED 2, LET 3, MAT 3, INF 1
+   inscrição de INF -> bancas PED 5, LET 3, MAT 4, INF 3
+RODIZIO SO COM A BANCA DE UM CURSO: recebe as 54 (18 PED, 12 LET, 9 MAT, 15 INF), nas quatro
+ESCALA CHEIA 180/120/90/150, dez ordens de protocolo sorteadas
+  1 avaliação, 2 pessoas por banca: 540 atribuições; erradas de 391 a 418, média 403 (75%)
+  2 avaliações, 2 pessoas por banca: 1080; erradas de 797 a 831, média 810 (75%); 286 inscrições sem ninguém do curso
+  3 avaliações, 3 pessoas por banca: 1620; erradas de 1195 a 1245, média 1217 (75%); 216 inscrições sem ninguém do curso
+
+== comparar_opcoes.py (180/120/90/150, uma avaliação, duas pessoas por banca, uma ordem sorteada)
+HOJE: 540 atribuições, 402 erradas; carga de 67 a 68 por pessoa
+A, rodízio dentro do curso filtrado: 4 propostas, 540, 0 erradas; carga PED 90, LET 60, MAT 45, INF 75 por pessoa
+B, alocação com Perfis: 1 proposta, 540, 0 erradas; a mesma carga
+B com uma nona pessoa de todos os cursos: PED 66 e 66, LET 60 e 60, MAT 45 e 44, INF 66 e 66, geral 67
+B sem ninguém de Matemática: 450 propostas, 90 fora, com o motivo de hoje
+  "Nenhuma das pessoas selecionadas pode receber esta inscrição — impedimento, atribuição que já existe ou avaliação já concluída."
+
+== telas_3_distribuir_a_mao.py (54 inscrições, 25 por página)
+Pedagogia: 23 marcações, 5 envios, 3 páginas
+Três cursos: 55 marcações, 16 envios, 9 páginas; o quarto saiu pelo rodízio (14 atribuições em 14 inscrições)
+Informática enviada a Ana Pedagogia: "1 atribuída."
+
+== avaliar.py
+CONCLUIDA PELA BANCA ERRADA, sem recusa: INS-2026-2GD39AWA INF por Ana Pedagogia
+CONSOLIDADAS 54
+
+== recurso.py
+RODIZIO COM A REAVALIACAO PENDENTE: 0 pares propostos; 0 fora
+REAVALIACAO DE PEDAGOGIA ENTREGUE A BANCA DE MATEMATICA, NO LOTE MANUAL: 1 atribuida; 0 recusadas
+
+== agenda.py (quatro bancas, uma com o nome de cada curso)
+AGENDA AUTOMATICA: 54 pessoas; na banca do proprio curso 14
+
+== etapas_por_curso.py
+ETAPA SEGUINTE A UMA QUE SO PEDAGOGIA FEZ | participam: PED 18 | aguardando a Etapa anterior: MAT 9, LET 12, INF 15
