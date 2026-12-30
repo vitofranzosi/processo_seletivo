@@ -517,6 +517,8 @@ Cada caso aqui é requisito, e aponta o requisito que o governa.
   prevê, na mesma tabela e sem a identidade de quem pergunta. Nenhuma política de retenção de produção
   MUST ser criada nesta entrega. Em produção, a página pública fechada (FR-7519) impede que conversa
   de visitante seja gravada.
+  *Revisto em 30/12/2026 pela `256`:* continuam na mesma tabela e sem identidade, agora com origem
+  própria, e a exclusão do piloto (FR-7534) deixou de alcançá-las. Nada as exclui até o `RA-12`.
 
 #### Documentação
 

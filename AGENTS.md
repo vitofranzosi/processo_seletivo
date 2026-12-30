@@ -512,7 +512,7 @@ modelo. O serviço simulado da suíte é `tests/fixtures/servico_de_ia.py`.
 **"Experimentar" (253) usa o motor do candidato, e a conversa é do administrador que a começou.** As trocas
 ficam na `TrocaDoPiloto`, com origem `EXPERIMENTO`, e a chave do `Experimento` **é** a conversa. Cinco
 armadilhas: **leitor novo de `TrocaDoPiloto` filtra a origem**, ou mistura experimento com piloto e com
-visitante; toda função de `duvidas/application/experimentar.py` começa pelo ator, e a conversa de outro é
+visitante — a da página pública é `PAGINA` desde a `256`, e nenhuma exclusão a alcança até o `RA-12` —; toda função de `duvidas/application/experimentar.py` começa pelo ator, e a conversa de outro é
 404; o corpo do painel é `_corpo_do_painel.html`, comum à página pública — mudou para uma, muda para as
 duas; outro modelo se experimenta pela **conferência** dele, e resposta estranha ali derruba só ela, nunca
 a configuração em uso; e a resposta que passou na conferência se chama "seria mostrada", em azul, porque o

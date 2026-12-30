@@ -358,6 +358,7 @@ def sugestao(request, ator, experimento_id):
             experimento.edital,
             str(experimento.pk),
             lambda **consulta: _rota("experimento", experimento.pk, **consulta),
+            origem=nomes.EXPERIMENTO,
             instante=experimento.instante,
             responder=lambda codigo, perfil: casos.escolher_sugestao(
                 ator, experimento, codigo=codigo, perfil=perfil
