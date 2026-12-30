@@ -10,6 +10,8 @@
 reconstroem depois: de onde veio cada pergunta, e se a resposta esclareceu.
 
 > Faixa: FR-16100 a FR-16114, SC-9100 a SC-9104, UX-4800 a UX-4804. Tetos medidos em todas as worktrees em 30/12/2026: 16006, 9001 e 4709.
+>
+> Nasceu como 256 e passou a 257 em 30/12/2026: o encerramento com recurso já usava o número. As branches guardam o antigo.
 
 ## As decisões do usuário (30/12/2026)
 

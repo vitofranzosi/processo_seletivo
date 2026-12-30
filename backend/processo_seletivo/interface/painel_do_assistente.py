@@ -516,7 +516,7 @@ def enviar_pergunta(request, edital, conversa, destino, *, origem):
     """A pergunta livre, pela mesma `perguntar` da tela técnica, com os limites dela.
 
     `origem` é de quem chama, e não tem padrão: era uma constante daqui, e a página pública gravava
-    como se fosse o piloto (256, FR-16102).
+    como se fosse o piloto (257, FR-16102).
     """
     try:
         troca = perguntar(

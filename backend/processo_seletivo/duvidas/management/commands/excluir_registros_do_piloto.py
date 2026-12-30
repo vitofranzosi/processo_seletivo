@@ -61,7 +61,7 @@ class Command(BaseCommand):
         excluidas = 0
         with command_context() as agora:
             # Só as do piloto: as de experimento têm prazo próprio (253, FR-15721), e as da página
-            # pública são de candidatos, com retenção ainda por decidir (256, FR-16103; RA-12).
+            # pública são de candidatos, com retenção ainda por decidir (257, FR-16103; RA-12).
             alvo = TrocaDoPiloto.objects.filter(criada_em__lt=fim, origem__in=ORIGENS_DO_PILOTO)
             escopos = sorted(set(alvo.values_list("edital__institution_scope", flat=True)))
             for escopo in escopos:

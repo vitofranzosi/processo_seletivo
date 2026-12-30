@@ -1,4 +1,4 @@
-"""A página pública da seleção ganha origem própria (256, FR-16100).
+"""A página pública da seleção ganha origem própria (257, FR-16100).
 
 Só a restrição muda: o que já foi gravado fica com a origem que tem (FR-16105).
 """

@@ -117,7 +117,7 @@ def test_sem_troca_a_excluir_nada_vai_para_a_trilha(edital, hoje):
 
 
 def test_a_exclusao_nao_alcanca_a_pagina_publica_nem_o_experimentar(edital, hoje):
-    """256, FR-16103: as perguntas de candidatos não saem pelo prazo do piloto."""
+    """257, FR-16103: as perguntas de candidatos não saem pelo prazo do piloto."""
     antiga = timezone.now() - timedelta(days=200)
     for origem in ORIGENS:
         _troca(edital, antiga, origem=origem)
@@ -129,7 +129,7 @@ def test_a_exclusao_nao_alcanca_a_pagina_publica_nem_o_experimentar(edital, hoje
 
 
 def test_a_exportacao_do_piloto_nao_traz_a_pagina_publica(edital, tmp_path):
-    """256, FR-16104: o arquivo vai para a máquina da equipe, e não leva pergunta de candidato."""
+    """257, FR-16104: o arquivo vai para a máquina da equipe, e não leva pergunta de candidato."""
     agora = timezone.now()
     do_piloto = _troca(edital, agora)
     for origem in (AVALIACAO, EXPERIMENTO, PAGINA):
