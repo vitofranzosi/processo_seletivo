@@ -34,10 +34,11 @@ from django.conf import settings
 from django.http import Http404
 from django.shortcuts import redirect
 from django.template.loader import render_to_string
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 
-from processo_seletivo.duvidas.application import habilitacao
+from processo_seletivo.duvidas.application import esclarecimento, habilitacao
 from processo_seletivo.duvidas.application.consultar import SemVersaoVigente, contexto
 from processo_seletivo.duvidas.domain.estruturas_do_piloto import PAGINA
 from processo_seletivo.duvidas.domain.habilitacao import PAGINA_PUBLICA
@@ -122,7 +123,7 @@ def _edital_com_pagina(request, edital_id):
 
 
 def _envio(funcao):
-    """Os três envios recusam igual: o aviso de encerrado, ou o 404 (FR-7524)."""
+    """Os envios recusam igual: o aviso de encerrado, ou o 404 (FR-7524)."""
 
     def envio(request, edital_id):
         try:
@@ -149,7 +150,10 @@ def painel(request, edital, instante):
         edital,
         lido,
         conversa=_conversa(request, edital.id, criar=False),
-        rotas=painel_.rotas_do_painel(edital.id, ROTA),
+        rotas={
+            **painel_.rotas_do_painel(edital.id, ROTA),
+            "esclareceu": reverse(f"{ROTA}-esclareceu", args=[edital.id]),
+        },
         local=True,
     )
     dados["limite_de_conversas"] = request.GET.get("limite") == "1"
@@ -182,6 +186,18 @@ def sugestao(request, edital):
         _destino(edital.id),
         origem=PAGINA,
     )
+
+
+@_envio
+def esclareceu(request, edital):
+    """O Sim ou o Não de quem leu a resposta (256). Não chama o modelo nem conta turno."""
+    ordem = esclarecimento.registrar(
+        edital_id=edital.id,
+        conversa=_conversa(request, edital.id, criar=False),
+        troca=request.POST.get("troca", ""),
+        valor=request.POST.get("esclareceu", ""),
+    )
+    return redirect(_destino(edital.id)(painel=1) + (f"#troca-{ordem}" if ordem else ""))
 
 
 @_envio

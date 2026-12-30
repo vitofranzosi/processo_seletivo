@@ -144,9 +144,52 @@
     return true;
   }
 
+  // Se a resposta esclareceu (256). Só o trecho dela é trocado: trocar a conversa rolaria até o fim e
+  // levaria o foco à última pergunta, e apagaria a espera de outra pergunta em curso.
+  function dizerSeEsclareceu(evento) {
+    var formulario = evento.target;
+    var trecho = formulario.closest(".pd-esclareceu");
+    var dados = new FormData(formulario, evento.submitter);
+    evento.preventDefault();
+    if (trecho.dataset.enviando) return;
+    trecho.dataset.enviando = "sim";
+    fetch(formulario.action, { method: "POST", body: dados, credentials: "same-origin" })
+      .then(function (resposta) {
+        if (!resposta.ok) throw new Error(String(resposta.status));
+        return resposta.text().then(function (html) {
+          var nova = new DOMParser().parseFromString(html, "text/html");
+          // O assistente foi encerrado nesta seleção: a página com o aviso é a que a pessoa precisa ver.
+          if (!nova.getElementById("pd-conversa")) {
+            window.location.assign(resposta.url);
+            return;
+          }
+          var veio = nova.getElementById(trecho.id);
+          // Sem o trecho, a conversa da sessão é outra: "Nova conversa" noutra aba.
+          if (!veio) throw new Error("conversa");
+          // Relido: a resposta de outra pergunta pode ter trocado a conversa enquanto isso.
+          var atual = document.getElementById(trecho.id);
+          if (atual) atual.replaceWith(veio);
+          focar(veio);
+        });
+      })
+      .catch(function () {
+        var aviso = trecho.querySelector("[role=alert]") || document.createElement("p");
+        aviso.setAttribute("role", "alert");
+        aviso.textContent = " Não foi possível registrar agora. Tente de novo.";
+        trecho.append(aviso);
+      })
+      .finally(function () {
+        delete trecho.dataset.enviando;
+      });
+  }
+
   // Delegado no painel: a conversa é trocada a cada resposta, e os formulários dela com ela.
   painel.addEventListener("submit", function (evento) {
     var formulario = evento.target;
+    if (formulario.hasAttribute("data-esclareceu")) {
+      dizerSeEsclareceu(evento);
+      return;
+    }
     if (!formulario.hasAttribute("data-espera")) return;
     if (enviando) {
       evento.preventDefault();

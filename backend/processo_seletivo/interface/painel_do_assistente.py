@@ -43,6 +43,7 @@ from processo_seletivo.duvidas.domain.estruturas import (
 from processo_seletivo.duvidas.domain.estruturas_do_piloto import (
     CITACAO_LITERAL,
     DECISAO_NAO_TOMADA,
+    ESTADOS_MOSTRADOS,
     INDISPONIVEL,
     NAO_PASSOU_NA_CONFERENCIA,
     RESPONDIDA_E_CONFERIDA,
@@ -252,9 +253,11 @@ def _mensagem(troca, *, versao_vigente, mudanca=""):
     sugestao = troca.estado == RESPOSTA_DA_SUGESTAO
     mensagem = {
         "ordem": troca.ordem,
+        "troca": str(troca.pk),
+        "esclareceu": troca.esclareceu,
         "pergunta": troca.pergunta,
         "sugestao": sugestao,
-        "respondida": troca.estado in (RESPONDIDA_E_CONFERIDA, RESPOSTA_DA_SUGESTAO),
+        "respondida": troca.estado in ESTADOS_MOSTRADOS,
         "anterior": bool(troca.versao and versao_vigente and str(troca.versao) != versao_vigente),
         "mudanca": mudanca,
         "falha": TEXTO_PARA_O_CANDIDATO.get(troca.estado, NAO_CONFIRMADA),
@@ -455,7 +458,8 @@ def _atendimento(contato):
 
 
 def contexto_do_painel(request, edital, lido, *, conversa, rotas, simulacao="", local=False):
-    """O contexto do fragmento. `rotas` são os três envios; `local`, a página pública da `074`."""
+    """O contexto do fragmento. `rotas` são os três envios, e na página pública também o de dizer se
+    a resposta esclareceu (256); `local`, a página pública da `074`."""
     opcoes = _opcoes(lido.conteudo)
     perfil = opcoes[0][0] if opcoes else ""
     principais, mais = _sugestoes(lido.conteudo)
