@@ -11,6 +11,7 @@ link dela. O que ela não cobre, a nota diz, para que "nada para fazer" não vir
 {% endcomment %}
 <h1>Minhas atividades</h1>
 <p class="sub">O que depende de você nos Editais que conduz ou nas comissões que integra.</p>
+{% if request.GET.equipe %}<p class="sucesso" role="status">A equipe foi alterada. Você não conduz mais aquele Processo.</p>{% endif %}
 
 {% if atividades.nao_lidos %}
 {% comment %} `do_edital` engole a falha para não derrubar o detalhe; numa lista pessoal, calá-la

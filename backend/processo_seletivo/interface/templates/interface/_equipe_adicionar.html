@@ -1,12 +1,13 @@
 {% load interface_extras %}<section id="painel-da-equipe" class="equipe-painel" aria-labelledby="painel-titulo">
 <h2 id="painel-titulo">Adicionar pessoas</h2>
+{% if erro_no_painel %}<p class="erro" role="alert"><strong>Não foi possível concluir:</strong> {{ erro_no_painel }}</p>{% endif %}
 <form method="post" action="{% url 'interface:comissao' processo.id %}" hx-post="{% url 'interface:comissao' processo.id %}" hx-target="#painel-da-equipe" hx-swap="outerHTML">
   {% csrf_token %}<input type="hidden" name="edital" value="{{ p.edital }}">
   <input type="hidden" name="acao" value="adicionar">
   <input type="hidden" name="chave_idempotencia" value="{{ chave_idempotencia }}">
   {% include "interface/_equipe_busca.html" with rotulo="Procure e escolha quantas quiser" focar=True %}
   <details class="equipe-colar"><summary>Colar uma lista de e-mails</summary>
-    <p class="campo"><label for="colada">Um por linha, de uma portaria ou planilha</label>
+    <p class="campo"><label for="colada">Um por linha, ou separados por vírgula ou ponto e vírgula</label>
       <textarea id="colada" name="colada" rows="4">{{ p.colada }}</textarea></p>
     <button type="submit" class="acao" name="passo" value="colar">Juntar às escolhidas</button></details>
 

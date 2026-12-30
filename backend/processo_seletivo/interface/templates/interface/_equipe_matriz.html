@@ -37,7 +37,7 @@
   {% if escolhido and not colunas %}<p class="ajuda">O Edital {{ escolhido.number }}/{{ escolhido.year }} não declara Etapas de avaliação.</p>{% endif %}
   {% if not presidentes and colunas %}<p class="ajuda">Escolha quem preside antes de designar avaliadores.</p>{% endif %}
   {% if busca or so_sem_atribuicao %}<p class="ajuda">Salvar altera só quem está na tabela.</p>{% endif %}
-  {% if aberto and presidentes and colunas and linhas %}
+  {% if aberto and presidentes and linhas and colunas or aberto and presidentes and linhas and com_conferencia %}
   <div class="equipe-salvar" id="salvar-equipe"><span data-mudancas role="status"></span>
     <button type="reset" class="acao" data-desfazer hidden>Desfazer</button> <button type="submit" class="botao">Salvar alterações</button></div>{% endif %}
 </form>

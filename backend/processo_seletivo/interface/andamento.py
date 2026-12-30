@@ -2779,8 +2779,11 @@ class _Leitor:
                     fatos.update(
                         sem_alocacao=True,
                         sem_presidencia=not self._presidencia_ativa(),
+                        # Com o Edital: a página mostra um por vez, e as Etapas de dois Editais
+                        # do mesmo Processo costumam ter o mesmo nome (250).
                         url_das_alocacoes=(
                             reverse("interface:comissao", args=[processo_id])
+                            + f"?edital={self.edital.id}"
                             if self.alcance.conduz
                             else ""
                         ),

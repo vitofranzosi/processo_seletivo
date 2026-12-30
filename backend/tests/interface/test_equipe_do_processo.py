@@ -861,3 +861,221 @@ def test_promover_quem_ja_preside_no_painel_de_adicionar(client, p1):
     )
     assert resposta.status_code == 302, texto(resposta)[:400]
     assert ativos(p1["processo"]) == {"maria": "PRESIDENTE", "joao": "MEMBRO", "rita": "MEMBRO"}
+
+
+# --- os achados da revisão de código -----------------------------------------------------------
+
+
+def test_substituir_uma_das_presidencias_nao_mexe_na_outra(client, gestor, p1):
+    constituir(gestor, p1["processo"], [("paula", Funcao.PRESIDENTE)], prefixo="co-250-0000")
+    identificar(client, "carlos", ["gestor"])
+    enviar(
+        client,
+        p1["processo"],
+        acao="substituir",
+        passo="confirmar",
+        membro_id=str(p1["membros"]["maria"].id),
+        entra="rita",
+        presidencia="1",
+        destino="fica",
+    )
+    assert ativos(p1["processo"]) == {
+        "maria": "MEMBRO",
+        "joao": "MEMBRO",
+        "paula": "PRESIDENTE",
+        "rita": "PRESIDENTE",
+    }
+
+
+@pytest.mark.parametrize("destino", ["sai", "fica"])
+def test_quem_so_preside_passa_tudo_a_outra_pessoa(client, gestor, p1, destino):
+    """Rebaixada no começo, ela perdia a base no meio do próprio ato."""
+    maria = p1["membros"]["maria"]
+    alocar_em(gestor, p1["processo"], maria, p1["edital"], p1["etapa"])
+    identificar(client, "maria", [])
+    resposta = enviar(
+        client,
+        p1["processo"],
+        acao="substituir",
+        passo="confirmar",
+        membro_id=str(maria.id),
+        entra="rita",
+        presidencia="1",
+        alocacao=_alocacao(maria),
+        destino=destino,
+    )
+    assert resposta.status_code == 302
+    assert "Você não conduz mais aquele Processo." in texto(client.get(resposta.url))
+    esperado = {"rita": "PRESIDENTE", "joao": "MEMBRO"}
+    assert ativos(p1["processo"]) == esperado | ({"maria": "MEMBRO"} if destino == "fica" else {})
+
+
+def test_duas_presidencias_passam_o_cargo_por_uma_delas(client, gestor, p1):
+    constituir(gestor, p1["processo"], [("paula", Funcao.PRESIDENTE)], prefixo="duas-250-000")
+    identificar(client, "maria", [])
+    resposta = enviar(
+        client,
+        p1["processo"],
+        acao="presidencia",
+        membro_id=str(p1["membros"]["joao"].id),
+        atual="membro",
+    )
+    assert resposta.status_code == 302
+    assert ativos(p1["processo"]) == {"maria": "MEMBRO", "paula": "MEMBRO", "joao": "PRESIDENTE"}
+
+
+def test_uma_das_presidencias_volta_a_ser_membro_e_a_ultima_nao(client, gestor, p1):
+    paula = constituir(gestor, p1["processo"], [("paula", Funcao.PRESIDENTE)], prefixo="dx-250-00")[
+        "paula"
+    ]
+    identificar(client, "carlos", ["gestor"])
+    painel = client.get(url(p1["processo"], pessoa=paula.id))
+    assert "Deixar a presidência" in texto(painel)
+    enviar(client, p1["processo"], acao="deixar_presidencia", membro_id=str(paula.id))
+    assert ativos(p1["processo"])["paula"] == "MEMBRO"
+
+    maria = str(p1["membros"]["maria"].id)
+    assert "É a única presidência" in texto(client.get(url(p1["processo"], pessoa=maria)))
+    recusa = enviar(client, p1["processo"], acao="deixar_presidencia", membro_id=maria)
+    assert "É a única presidência" in texto(recusa)
+    assert ativos(p1["processo"])["maria"] == "PRESIDENTE"
+
+
+def test_a_inscricao_que_nao_espera_mais_nao_trava_a_troca(client, p1):
+    """Cancelada depois de distribuída: a distribuição recusaria o pedido inteiro por ela."""
+    from processo_seletivo.inscricoes.models import Inscricao
+    from tests.fixtures.comissao import sem_imutabilidade_da_enviada
+
+    cancelada, outra = p1["inscricoes"][:2]
+    with sem_imutabilidade_da_enviada():
+        Inscricao.objects.filter(pk=cancelada.pk).update(status=Inscricao.Status.CANCELADA)
+    identificar(client, "maria", [])
+    painel = texto(_substituir(client, p1, passo="atualizar"))
+    assert "1 avaliação pendente passa a rita" in painel
+    resposta = _substituir(client, p1)
+    assert "1 avaliação pendente passou a rita." in texto(client.get(resposta.url))
+    assert [a.inscricao_id for a in Atribuicao.objects.filter(ativo=True)] == [outra.id]
+
+
+def test_a_previa_diz_o_que_a_regra_vai_recusar(client, p1):
+    Impedimento.objects.create(
+        inscricao=p1["inscricoes"][0],
+        identity_subject="rita",
+        motivo="Parentesco.",
+        criado_em=timezone.now(),
+        criado_por="teste",
+    )
+    identificar(client, "maria", [])
+    painel = texto(_substituir(client, p1, passo="atualizar"))
+    assert "1 avaliação pendente passa a rita" in painel
+    assert "1 avaliação pendente fica sem avaliador : rita já avalia essa inscrição" in painel
+
+
+def test_a_conferencia_sai_de_quem_a_passou_a_quem_ja_conferia(client, gestor, p1):
+    rita = constituir(gestor, p1["processo"], [("rita", Funcao.MEMBRO)], prefixo="conf-250-000")[
+        "rita"
+    ]
+    joao = p1["membros"]["joao"]
+    dele, _ = [
+        AlocacaoAConferencia.objects.create(
+            membro=membro,
+            edital=p1["edital"],
+            criado_em=timezone.now(),
+            criado_por="teste",
+            unidade_de_atuacao="cefor",
+        )
+        for membro in (joao, rita)
+    ]
+    identificar(client, "maria", [])
+    enviar(
+        client,
+        p1["processo"],
+        acao="substituir",
+        passo="confirmar",
+        membro_id=str(joao.id),
+        entra="rita",
+        conferencia=str(dele.id),
+        destino="fica",
+    )
+    ativas = AlocacaoAConferencia.objects.filter(ativo=True)
+    assert [a.membro_id for a in ativas] == [rita.id]
+
+
+def test_no_edital_sem_etapas_a_conferencia_se_salva(
+    carlos, processo_a, edital_a, comissao_de_a, pede_documento, monkeypatch
+):
+    from processo_seletivo.comissoes.application import selectors
+
+    com_documento = selectors.conteudo_vigente
+    monkeypatch.setattr(
+        selectors, "conteudo_vigente", lambda e, **q: {**com_documento(e, **q), "stages": []}
+    )
+    joao = comissao_de_a["joao"]
+    assert "Salvar alterações" in texto(carlos.get(url(processo_a)))
+    resposta = enviar(
+        carlos,
+        processo_a,
+        acao="distribuir",
+        escopo_membro=[str(joao.id)],
+        escopo_conferencia=str(edital_a.id),
+        confere_no_escopo=str(joao.id),
+        confere=str(joao.id),
+    )
+    assert resposta.status_code == 302
+    assert AlocacaoAConferencia.objects.get(ativo=True).membro_id == joao.id
+
+
+def test_a_recusa_com_htmx_devolve_so_o_painel(carlos, processo_a, edital_a, etapa_a1):
+    """A página inteira entraria dentro do painel."""
+    resposta = enviar(
+        carlos,
+        processo_a,
+        htmx=True,
+        acao="adicionar",
+        passo="confirmar",
+        escolhida="joao.silva",
+        etapa=f"{edital_a.id}:{etapa_a1}",
+    )
+    corpo = resposta.content.decode()
+    assert resposta.status_code == 200 and "<html" not in corpo and "<h1>" not in corpo
+    assert corpo.lstrip().startswith('<section id="painel-da-equipe"')
+    assert "Não foi possível concluir" in corpo and "presidente" in corpo
+    assert 'value="joao.silva,"' in corpo, "e o que foi escolhido continua lá"
+
+
+@pytest.mark.parametrize("acao", ["remover", "substituir"])
+def test_o_segundo_clique_nao_vira_pagina_nao_encontrada(client, p1, acao):
+    identificar(client, "maria", [])
+    dados = {"acao": acao, "membro_id": str(p1["membros"]["joao"].id), "entra": "rita"}
+    dados |= {"confirmado": "1", "passo": "confirmar", "chave_idempotencia": uuid4().hex}
+    for _ in range(2):
+        resposta = enviar(client, p1["processo"], **dados)
+        assert resposta.status_code == 302
+    assert "joao não está mais na equipe." in texto(client.get(resposta.url))
+
+
+def test_varios_emails_na_mesma_linha_sao_varias_pessoas(carlos, processo_a):
+    """Como o programa de correio copia: os outros viravam o nome da primeira."""
+    ana, bia = ana_e_bia()
+    corpo = enviar(
+        carlos,
+        processo_a,
+        acao="adicionar",
+        passo="colar",
+        colada="Ana Costa <ana.costa@ifes.edu.br>; bia.reis@ifes.edu.br, joao@ifes.edu.br",
+    ).content.decode()
+    escolhidas = [html.unescape(v) for v in re.findall(r'name="escolhida" value="([^"]*)"', corpo)]
+    assert escolhidas == [
+        f"{ana.username},Ana Costa",
+        f"{bia.username},Bia Reis",
+        "joao@ifes.edu.br,",
+    ]
+
+
+def test_o_centro_leva_a_tabela_do_edital_dele(client, gestor, p1):
+    AlocacaoEtapa.objects.update(ativo=False, inativado_em=timezone.now(), inativado_por="teste")
+    Atribuicao.objects.update(ativo=False, inativado_em=timezone.now(), inativado_por="teste")
+    identificar(client, "maria", [])
+    centro = client.get(reverse("interface:detalhe", args=[p1["edital"].id])).content.decode()
+    assert "Designar avaliadores" in centro
+    assert url(p1["processo"], edital=p1["edital"].id) in centro

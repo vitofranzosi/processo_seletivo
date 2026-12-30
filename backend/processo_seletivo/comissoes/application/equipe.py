@@ -89,9 +89,11 @@ def passar_presidencia(
             idempotency_key=chave_do_passo(idempotency_key, "nova"),
         )
         if not preside_junto:
-            for atual in MembroComissao.objects.filter(
+            atuais = MembroComissao.objects.filter(
                 processo_id=processo_id, ativo=True, funcao=Funcao.PRESIDENTE
-            ).exclude(pk=nova.pk):
+            ).exclude(pk=nova.pk)
+            # Quem pratica o ato vai por último: rebaixada antes, perderia a base para o resto.
+            for atual in sorted(atuais, key=lambda m: m.identity_subject == actor.subject):
                 comissao.alterar_funcao(
                     **comum,
                     membro_id=atual.id,

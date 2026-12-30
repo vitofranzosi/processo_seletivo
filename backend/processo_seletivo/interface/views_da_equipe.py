@@ -9,6 +9,7 @@ reenvia o que já foi escolhido, e o servidor redesenha. Com o htmx, troca-se s�
 script, a página inteira volta, e nada se perde (EC-3).
 """
 
+import re
 from uuid import uuid4
 
 from django.db import transaction
@@ -18,13 +19,20 @@ from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 
 from processo_seletivo.avaliacoes.application import selectors as avaliacao_selectors
+from processo_seletivo.avaliacoes.application.substituicao import previa as previa_da_substituicao
 from processo_seletivo.avaliacoes.application.substituicao import substituir
 from processo_seletivo.comissoes.application import acesso as acesso_da_comissao
 from processo_seletivo.comissoes.application import alocacao as alocacao_app
 from processo_seletivo.comissoes.application import comissao as comissao_app
 from processo_seletivo.comissoes.application import equipe as equipe_app
 from processo_seletivo.comissoes.application import selectors as comissao_selectors
-from processo_seletivo.comissoes.models import AlocacaoAConferencia, AlocacaoEtapa, Funcao
+from processo_seletivo.comissoes.domain.autorizacao import pode_gerir_comissao
+from processo_seletivo.comissoes.models import (
+    AlocacaoAConferencia,
+    AlocacaoEtapa,
+    Funcao,
+    MembroComissao,
+)
 from processo_seletivo.interface import equipe, forms, identidade
 from processo_seletivo.publicacoes.application.selectors import effective_version
 from processo_seletivo.seguranca.application.acessos import (
@@ -78,13 +86,19 @@ def pagina(request, processo_id):
         else:
             if isinstance(resposta, HttpResponse):
                 return resposta
-            painel = _com_o_edital(request, processo, resposta)
-            if request.headers.get("HX-Request") == "true":
-                return render(
-                    request,
-                    f"interface/_equipe_{painel['nome']}.html",
-                    {"processo": processo, "p": painel, "chave_idempotencia": uuid4().hex},
-                )
+            painel = resposta
+        if painel and request.headers.get("HX-Request") == "true":
+            # Só o painel, também na recusa: a página inteira entraria **dentro** dele.
+            return render(
+                request,
+                f"interface/_equipe_{painel['nome']}.html",
+                {
+                    "processo": processo,
+                    "p": _com_o_edital(request, processo, painel),
+                    "erro_no_painel": erro,
+                    "chave_idempotencia": uuid4().hex,
+                },
+            )
     return _desenhar(request, processo, ator, erro=erro, painel=painel)
 
 
@@ -140,8 +154,13 @@ def _com_o_edital(request, processo, painel):
 
 def _feito(request, processo, *frases, avisos=(), **parametros):
     """Guarda o que aconteceu e volta à página: com o htmx, por cabeçalho, para trocar tudo."""
-    request.session[RESULTADO] = {"frases": list(frases), "avisos": list(avisos)}
-    destino = equipe.endereco(processo, edital=request.POST.get("edital", ""), **parametros)
+    if pode_gerir_comissao(identidade.ator_da_sessao(request), processo) is None:
+        # Quem acabou de deixar a presidência não abre mais esta página: a volta a ela seria uma
+        # recusa logo depois de o ato dar certo.
+        destino = reverse("interface:minhas-etapas") + "?equipe=1"
+    else:
+        request.session[RESULTADO] = {"frases": list(frases), "avisos": list(avisos)}
+        destino = equipe.endereco(processo, edital=request.POST.get("edital", ""), **parametros)
     if request.headers.get("HX-Request") == "true":
         resposta = HttpResponse(status=204)
         resposta["HX-Redirect"] = destino
@@ -204,11 +223,21 @@ def _escolhidas(textos, processo):
 
 
 def _da_lista_colada(texto):
-    """Uma pessoa por linha, com o nome opcional depois da vírgula; ou e-mails separados."""
-    return [
-        f"{identificador},{rotulo}"
-        for identificador, rotulo in forms.ler_membros_em_lote({"lista": texto})["entradas"]
-    ]
+    """Uma pessoa por linha, com o nome opcional depois da vírgula; ou vários e-mails na linha.
+
+    A linha com mais de um e-mail é a que o programa de correio copia — "Ana <ana@…>; Bia <bia@…>".
+    Lida como uma pessoa só, os outros viravam o nome da primeira, em silêncio.
+    """
+    entradas = []
+    for linha in texto.splitlines():
+        if linha.count("@") > 1:
+            entradas += [f"{email}," for email in re.findall(r"[^\s,;<>()]+@[^\s,;<>()]+", linha)]
+            continue
+        entradas += [
+            f"{identificador},{rotulo}"
+            for identificador, rotulo in forms.ler_membros_em_lote({"lista": linha})["entradas"]
+        ]
+    return entradas
 
 
 def _achadas(ator, processo, termo, fora):
@@ -322,6 +351,13 @@ def _painel_da_pessoa(request, processo, ator, membro_id):
     escolha = colega or dados.get("mais") or ("" if dados.get("menos") else dados.get("entra", ""))
     escolhidas = _escolhidas([escolha], processo) if escolha else []
     entra = escolhidas[0] if escolhidas else None
+    passagem = {"passam": 0, "recusadas": 0}
+    if entra is not None and not entra.motivo:
+        passagem = previa_da_substituicao(
+            sai=membro,
+            subject=entra.subject,
+            alocacoes=[e["alocacao"] for e in etapas if e["marcada"] and e["pendentes"]],
+        )
     return {
         "nome": "pessoa",
         "membro": membro,
@@ -336,7 +372,8 @@ def _painel_da_pessoa(request, processo, ator, membro_id):
         "entra": entra,
         "passam": [e["nome"] for e in etapas if e["marcada"]]
         + (["Conferência dos documentos"] if any(c["marcada"] for c in confere) else []),
-        "pendentes": sum(e["pendentes"] for e in etapas if e["marcada"]),
+        "pendentes": passagem["passam"],
+        "recusadas": passagem["recusadas"],
         "paradas": sum(e["pendentes"] for e in etapas if not e["marcada"]),
         "concluidas": sum(e["concluidas"] for e in etapas),
         # Primeiro quem já está na equipe: trocar entre colegas é o caso comum, e não pede busca.
@@ -405,7 +442,7 @@ def _painel_depois_da_recusa(request, processo, ator, acao):
         return _painel_de_adicionar(request, processo, ator)
     if acao == "substituir":
         return _painel_da_pessoa(request, processo, ator, request.POST.get("membro_id"))
-    if acao == "presidencia":
+    if acao in ("presidencia", "deixar_presidencia"):
         return _painel_da_presidencia(request, processo)
     if acao == "reaproveitar":
         return _painel_de_reaproveitar(request, processo, ator)
@@ -457,7 +494,23 @@ def _adicionar(request, processo, ator, comum):
     )
 
 
+def _ja_saiu(request, processo, membro_id):
+    """O segundo clique chega depois da saída: o ato deu certo, e não há erro a dizer."""
+    try:
+        fora = MembroComissao.objects.filter(
+            pk=comissao_app.identificador(membro_id), processo=processo, ativo=False
+        ).first()
+    except DomainError:
+        return None
+    if fora is None:
+        return None
+    [fora] = equipe.identificar([fora])
+    return _feito(request, processo, f"{fora.nome} não está mais na equipe.")
+
+
 def _substituir(request, processo, ator, comum):
+    if saiu := _ja_saiu(request, processo, request.POST.get("membro_id")):
+        return saiu
     painel = _painel_da_pessoa(request, processo, ator, request.POST.get("membro_id"))
     if request.POST.get("passo") != "confirmar":
         return painel
@@ -501,8 +554,21 @@ def _presidencia(request, processo, ator, comum):
     nova = equipe_app.passar_presidencia(
         **comum, membro_id=escolhida, preside_junto=request.POST.get("atual") == "junto"
     )
-    [nova] = [m for m in _painel_da_presidencia(request, processo)["atuais"] if m.id == nova.id]
+    nova, _ = _membro(processo, nova.id)
     return _feito(request, processo, f"{nova.nome_inequivoco} preside a comissão.")
+
+
+def _deixar_presidencia(request, processo, ator, comum):
+    """Uma das presidências volta a ser membro. A última não: quem recusa é o domínio."""
+    membro, _ = _membro(processo, request.POST.get("membro_id"))
+    if comissao_app.funcoes.tem_presidente(processo, exceto=membro) is False:
+        raise DomainError(
+            "comissao_ficaria_sem_presidente", "É a única presidência. Escolha outra antes.", 409
+        )
+    comissao_app.alterar_funcao(**comum, membro_id=str(membro.id), funcao=Funcao.MEMBRO)
+    return _feito(
+        request, processo, f"{membro.nome_inequivoco} deixou a presidência e continua na equipe."
+    )
 
 
 def _reaproveitar(request, processo, ator, comum):
@@ -525,6 +591,10 @@ def _reaproveitar(request, processo, ator, comum):
             for chave in etapa["chaves"]:
                 atuacao.setdefault(_par(chave), []).append(pessoa["membro"].identity_subject)
     subjects = {str(p["membro"].id): p["membro"].identity_subject for p in escolhidas}
+    if preside and preside not in subjects:
+        raise DomainError(
+            "presidencia_fora", "Quem você marcou para presidir não está entre as marcadas.", 422
+        )
     equipe_app.compor(
         **comum,
         entradas=[(p["membro"].identity_subject, p["membro"].display_label) for p in escolhidas],
@@ -548,14 +618,17 @@ def _salvar_matriz(request, processo, ator, comum):
                 request, processo, saidas, da_comissao=False, chave=comum["idempotency_key"]
             )
     with transaction.atomic():
-        alocacao_app.definir_distribuicao(
-            **comum,
-            escopo_membros=request.POST.getlist("escopo_membro"),
-            escopo_etapas=request.POST.getlist("escopo_etapa"),
-            marcadas=request.POST.getlist("celula"),
-            coluna_todos=request.POST.get("coluna_todos"),
-            coluna_nenhum=request.POST.get("coluna_nenhum"),
-        )
+        # O Edital de sorteio que confere documentos não tem Etapa, e a tabela dele só traz a coluna
+        # da conferência. Sem uma nem outra, o comando recusa o envio, como sempre recusou.
+        if request.POST.getlist("escopo_etapa") or not request.POST.get("escopo_conferencia"):
+            alocacao_app.definir_distribuicao(
+                **comum,
+                escopo_membros=request.POST.getlist("escopo_membro"),
+                escopo_etapas=request.POST.getlist("escopo_etapa"),
+                marcadas=request.POST.getlist("celula"),
+                coluna_todos=request.POST.get("coluna_todos"),
+                coluna_nenhum=request.POST.get("coluna_nenhum"),
+            )
         _salvar_conferencia(request, comum)
     return _feito(request, processo, "Alterações salvas.", q=request.POST.get("q", ""))
 
@@ -593,6 +666,8 @@ def _salvar_conferencia(request, comum):
 
 
 def _remover(request, processo, ator, comum):
+    if saiu := _ja_saiu(request, processo, request.POST.get("membro_id")):
+        return saiu
     membro, _ = _membro(processo, request.POST.get("membro_id"))
     if not request.POST.get("confirmado"):
         return _conferir_saida(
@@ -632,6 +707,7 @@ _ATOS = {
     "adicionar": _adicionar,
     "substituir": _substituir,
     "presidencia": _presidencia,
+    "deixar_presidencia": _deixar_presidencia,
     "reaproveitar": _reaproveitar,
     "distribuir": _salvar_matriz,
     "remover": _remover,
@@ -707,7 +783,10 @@ def _conferir_saida(request, processo, saidas, *, da_comissao, chave):
                 if nome not in ("csrfmiddlewaretoken", "confirmado", "chave_idempotencia")
                 for valor in valores
             ],
-            "voltar": reverse("interface:comissao", args=[processo.id]),
+            "voltar": equipe.endereco(processo, edital=request.POST.get("edital", "")),
+            "da_pessoa": equipe.endereco(
+                processo, edital=request.POST.get("edital", ""), pessoa=saidas[0]["membro"].id
+            ),
             "chave_idempotencia": chave,
         },
     )

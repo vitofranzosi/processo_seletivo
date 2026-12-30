@@ -12,7 +12,7 @@ Sair levava as avaliações pendentes junto, com um clique e sem uma palavra. Na
 {% if pendentes %}
 <p class="aviso" role="status"><strong>{{ pendentes }} {{ pendentes|plural:"avaliação pendente vai,avaliações pendentes vão" }} ficar sem quem {{ pendentes|plural:"a,as" }} conclua.</strong>
   O GPS não {{ pendentes|plural:"a,as" }} passa a ninguém sozinho: depois de confirmar, redistribua na Distribuição da Etapa. O Centro de Controle do Edital vai pedir.
-  {% if da_comissao %}Se alguém já vai assumir, <a href="{{ voltar }}?pessoa={{ saidas.0.membro.id }}#painel-da-equipe">substitua em vez de remover</a>: as avaliações passam junto.{% endif %}</p>
+  {% if da_comissao %}Se alguém já vai assumir, <a href="{{ da_pessoa }}#painel-da-equipe">substitua em vez de remover</a>: as avaliações passam junto.{% endif %}</p>
 {% endif %}
 
 {% for saida in saidas %}
