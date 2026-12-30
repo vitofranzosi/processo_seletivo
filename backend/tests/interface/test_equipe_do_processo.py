@@ -823,13 +823,14 @@ def test_adicionar_quem_ja_esta_na_equipe_so_acrescenta_as_etapas(client, gestor
         p1["processo"],
         acao="adicionar",
         passo="confirmar",
-        escolhida=["joao", "rita"],
+        escolhida=["joao", "rita", "maria"],
         etapa=vigentes,
     )
     assert resposta.status_code == 302, texto(resposta)[:400]
     por_pessoa = AlocacaoEtapa.objects.filter(ativo=True).values_list(
         "membro__identity_subject", flat=True
     )
+    # E quem já preside, colada na mesma lista, não vira avaliadora de tudo.
     assert sorted(por_pessoa) == ["joao"] * len(vigentes) + ["rita"] * len(vigentes)
 
 

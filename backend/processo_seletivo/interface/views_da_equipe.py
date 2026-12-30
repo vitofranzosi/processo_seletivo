@@ -432,7 +432,13 @@ def _adicionar(request, processo, ator, comum):
         raise DomainError(
             "presidencia_fora", "Quem você marcou para presidir não pode entrar.", 422
         )
-    avaliam = [e.subject for e in entram if e.subject != painel["preside"]]
+    # Quem preside não recebe as Etapas do lote: nem quem foi marcada agora, nem quem já presidia.
+    presidem = {
+        m.identity_subject
+        for m in comissao_selectors.membros(processo)
+        if m.funcao == Funcao.PRESIDENTE
+    } | {painel["preside"]}
+    avaliam = [e.subject for e in entram if e.subject not in presidem]
     equipe_app.compor(
         **comum,
         entradas=[(e.subject, e.rotulo) for e in entram],
