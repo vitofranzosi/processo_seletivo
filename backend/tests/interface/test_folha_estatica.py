@@ -129,6 +129,8 @@ def test_a_verificacao_de_sistema_acusa_a_folha_que_falta(monkeypatch):
         "shared/tokens.css",
         *estaticos.FOLHAS_DA_GESTAO,
         "shared/erro.css",
+        # As regras do bloco "Sua situação", comuns ao portal e ao Apoio (247).
+        "shared/situacao.css",
         "portal/portal.css",
     }
     assert "interface/telas/visao-geral.css" in exigidas
@@ -173,10 +175,10 @@ def test_as_outras_bases_carregam_os_tokens_antes_de_qualquer_regra(client, sele
     # a 091.
     assert ordem_das_folhas(resposta.content) == [
         "/static/shared/tokens.css",
-        {
-            "acesso da gestão": "/static/interface/grupos/acesso.css",
-            "vitrine do portal": "/static/portal/portal.css",
-            "página de erro": "/static/shared/erro.css",
+        *{
+            "acesso da gestão": ["/static/interface/grupos/acesso.css"],
+            "vitrine do portal": ["/static/shared/situacao.css", "/static/portal/portal.css"],
+            "página de erro": ["/static/shared/erro.css"],
         }[pagina],
     ]
     assert "--verde:" in folha_aplicada(resposta.content)

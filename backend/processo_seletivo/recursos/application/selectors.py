@@ -23,6 +23,7 @@ from django.db.models import Exists, OuterRef
 from processo_seletivo.classificacao.domain.desempate import etapas_que_a_ordem_le
 from processo_seletivo.recursos.models import DecisaoRecurso, JuizoDeAdmissibilidade, Recurso
 from processo_seletivo.shared.canonical import canonical_sha256
+from processo_seletivo.shared.leitura_unica import uma_vez
 
 AGUARDANDO_ADMISSIBILIDADE = "aguardando_admissibilidade"
 INADMITIDO = "inadmitido"
@@ -958,6 +959,7 @@ def conteudos_citados(publicacoes):
     )
 
 
+@uma_vez
 def conteudo_citado(publicacao):
     """O conteúdo da versão que o ato divulgado por esta publicação citou (RC-121)."""
     return conteudos_citados([publicacao]).get(publicacao.ato_id) or {}

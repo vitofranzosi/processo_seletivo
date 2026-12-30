@@ -19,6 +19,7 @@ from django.db.models import Q
 from processo_seletivo.editais.domain import grupos
 from processo_seletivo.resultados.domain import efeito as efeito_do_desfecho
 from processo_seletivo.resultados.models import ResultadoEtapa
+from processo_seletivo.shared.leitura_unica import uma_vez
 
 
 def ha_resultado_em(*, edital, etapa_id):
@@ -300,6 +301,7 @@ def _etapas_das_publicacoes_das_inscricoes(inscricao):
     return list(vistas.items())
 
 
+@uma_vez
 def resultados_visiveis(inscricao):
     """O que o titular pode consultar do próprio Resultado de Etapa, e sob que autorização.
 

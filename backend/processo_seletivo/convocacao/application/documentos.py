@@ -39,6 +39,7 @@ from processo_seletivo.publicacoes.domain.vocabulario_da_regra import (
     ATENDEM_FORA_DO_PORTAL,
 )
 from processo_seletivo.shared.api.problems import DomainError
+from processo_seletivo.shared.leitura_unica import uma_vez
 
 #: As operações na trilha (FR-3603). A consulta à apresentação é a que a FR-3611 lê.
 APRESENTAR = "CONVOCACAO_APRESENTAR"
@@ -835,6 +836,7 @@ def leituras_por_chamada(raizes, *, decididas=frozenset()):
     return leituras
 
 
+@uma_vez
 def leitura_da_chamada(convocacao, *, decidida=False):
     raiz = raiz_da_chamada(convocacao)
     decididas = {raiz.id} if decidida else frozenset()

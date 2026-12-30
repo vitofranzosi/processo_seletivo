@@ -96,7 +96,7 @@ def test_o_visto_e_so_do_favoravel():
 
 
 def test_cada_tom_tem_regra_na_folha_e_cada_icone_tem_desenho():
-    folha = (PORTAL / "static/portal/portal.css").read_text(encoding="utf-8")
+    folha = (PORTAL.parent / "shared/static/shared/situacao.css").read_text(encoding="utf-8")
     for tom in set(situacao.TOM.values()):
         assert re.search(rf"\.rotulo-da-situacao\.tom-{tom}\{{", folha), tom
     icones = (PORTAL / "templates/portal/_icone.html").read_text(encoding="utf-8")

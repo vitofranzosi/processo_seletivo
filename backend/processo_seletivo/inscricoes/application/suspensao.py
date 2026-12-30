@@ -43,6 +43,15 @@ def suspensao_aberta(edital_id) -> Suspensao | None:
     return lida
 
 
+def aquecer_a_suspensao(edital_ids):
+    """Põe na memória da página a suspensão de vários Editais, numa consulta (247)."""
+    memoria = _memoria()
+    if memoria is None:
+        return
+    abertas = suspensoes_abertas(edital_ids)
+    memoria.update({str(edital_id): abertas.get(edital_id) for edital_id in edital_ids})
+
+
 def suspensoes_abertas(edital_ids) -> dict:
     """As suspensões abertas de vários Editais, numa consulta: `{edital_id: Suspensao}`.
 

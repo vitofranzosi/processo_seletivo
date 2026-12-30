@@ -40,6 +40,7 @@ DA_115 = [
     PORTAL / "_cartao_do_documento_da_convocacao.html",
     PORTAL / "_requerimento_nas_obrigacoes.html",
     PORTAL / "acompanhamento.html",
+    PORTAL / "_situacao_da_inscricao.html",
     RAIZ / "portal/obrigacoes.py",
     RAIZ / "portal/atendimento.py",
     RAIZ / "convocacao/domain/o_que_fazer.py",
