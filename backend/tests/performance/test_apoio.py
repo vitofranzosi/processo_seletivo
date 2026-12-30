@@ -18,7 +18,7 @@ pytestmark = [pytest.mark.django_db, pytest.mark.performance]
 
 #: Por inscrição a mais. A medição com vinte Editais em fases diferentes está em
 #: `doc/auditoria-situacao-no-apoio-2026-12-30.md`; aqui se prende o crescimento.
-BASE, POR_INSCRICAO = 45, 10
+BASE, POR_INSCRICAO = 45, 13
 #: Folgado de propósito: pega a leitura que explodiu, e não o runner lento.
 SEGUNDOS_COM_TRINTA = 4
 

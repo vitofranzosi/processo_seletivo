@@ -6,7 +6,7 @@
 {% comment %} Alguém da equipe (236): o que tem, o que depende dela e o que ela espera, pela derivação de Minhas atividades. {% endcomment %}
 <h1>{{ pessoa.nome }}</h1>
 <p class="sub">Pessoa da equipe{% if pessoa.email %} · {{ pessoa.email }}{% endif %} · {% if pessoa.ultima_entrada %}última entrada em {{ pessoa.ultima_entrada|date:"d/m/Y" }} às {{ pessoa.ultima_entrada|date:"H\hi" }}{% else %}sem registro de entrada{% endif %}</p>
-<p class="nota">Esta consulta fica registrada na trilha.</p>
+<p class="nota">Esta consulta fica registrada.</p>
 
 {% if pessoa.suspensa_desde %}<p class="erro" role="status"><strong>O acesso está suspenso desde {{ pessoa.suspensa_desde|date:"d/m/Y" }}.</strong> Enquanto isso, a pessoa não entra em página nenhuma da gestão, mesmo com os papéis abaixo.</p>{% endif %}
 

@@ -126,7 +126,7 @@ def test_as_telas_dizem_para_onde_foi(na_fila, client, settings):
     pagina = client.get(
         reverse("interface:apoio-pessoa", args=[_conta_de(na_fila).pk])
     ).content.decode()
-    assert "Última mensagem aceita pelo servidor em" in pagina
+    assert "A última mensagem saiu do GPS em" in pagina
     assert na_fila.endereco not in pagina
 
 

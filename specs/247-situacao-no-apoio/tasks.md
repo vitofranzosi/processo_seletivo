@@ -11,24 +11,26 @@
 
 ## E2 — O cartão
 
-- [ ] T007 `apoio/domain/natureza.py`: a tabela das cinco naturezas e as duas marcas, cobrada pela suíte (FR-14910 a FR-14915)
-- [ ] T008 `apoio/application/cartao.py`: o bloco, as pendências, as informações e a orientação (FR-14900 a FR-14903, FR-14920 a FR-14929)
-- [ ] T009 O nome da lista reservada fora do Apoio, num ponto só (FR-14923)
-- [ ] T010 Os modelos e a folha: duas colunas, uma moldura, a ordem e o primeiro aberto (FR-14913, FR-14914, UX-4305 a UX-4307)
-- [ ] T011 A confirmação de identidade, também na conta sem inscrição e na página do código (FR-14930 a FR-14933)
-- [ ] T012 A resposta por e-mail composta do texto do bloco (FR-14926)
-- [ ] T013 Testes: portal e Apoio lado a lado em toda situação; nada além do que a pessoa vê; nenhuma ação; 1366 e 375 px
+- [x] T007 `apoio/domain/natureza.py`: a tabela das cinco naturezas e as duas marcas, cobrada pela suíte (FR-14910 a FR-14915)
+- [x] T008 `apoio/application/cartao.py`: o bloco, as pendências, as informações e a orientação (FR-14900 a FR-14903, FR-14920 a FR-14929)
+- [x] T009 O nome da lista reservada fora do Apoio, num ponto só (FR-14923)
+- [x] T010 Os modelos e a folha: duas colunas, uma moldura, a ordem e o primeiro aberto (FR-14913, FR-14914, UX-4305 a UX-4307)
+- [x] T011 A confirmação de identidade, também na conta sem inscrição e na página do código (FR-14930 a FR-14933)
+- [x] T012 A resposta por e-mail composta do texto do bloco (FR-14926)
+- [x] T013 Testes: portal e Apoio lado a lado em toda situação; nada além do que a pessoa vê; nenhuma ação; 1366 e 375 px
 
 ## E3 — A história e as palavras
 
-- [ ] T014 Os atos da instituição na história (FR-14940)
-- [ ] T015 Entradas e códigos recolhidos, com a repetição numa linha (FR-14941)
-- [ ] T016 O resumo do alto e o destaque da falha do sistema (FR-14942)
-- [ ] T017 As palavras (UX-4300 a UX-4304)
-- [ ] T018 A sugestão de e-mail parecido na procura (FR-14943)
+- [x] T014 Os atos da instituição na história (FR-14940)
+- [x] T015 Entradas e códigos recolhidos, com a repetição numa linha (FR-14941)
+- [x] T016 (entrou na E2, com a lista) O resumo do alto e o destaque da falha do sistema (FR-14942)
+- [x] T017 As palavras (UX-4300 a UX-4304)
+- [x] T018 A sugestão de e-mail parecido na procura (FR-14943)
 
 ## Homologação
 
-- [ ] T019 As 50 ligações no sistema em execução, com o mesmo critério das duas medições anteriores (SC-8100, SC-8101)
-- [ ] T020 Desempenho, telas e regressões, na auditoria consolidada
-- [ ] T021 Roteiro para duas pessoas do Cefor (SC-8105)
+- [x] T019 As 50 ligações no sistema em execução, com o mesmo critério das duas medições anteriores (SC-8100, SC-8101)
+- [x] T020 Desempenho, telas e regressões, na auditoria consolidada
+- [x] T021 Roteiro para duas pessoas do Cefor (SC-8105)
+- [ ] T022 Aplicar o roteiro com as duas pessoas (SC-8105), quando houver agenda. Não trava as entregas
+- [ ] T023 Depois de cada PR na `main`: a nota das Novidades e a Visão do Sistema

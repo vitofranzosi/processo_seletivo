@@ -429,7 +429,7 @@ class TestOsOutrosEstados:
         bloco = texto(topo(abrir(client, inscricoes[2])))
 
         assert "Eliminado" in bloco
-        assert "não compareceu à prova didática" in bloco
+        assert "Não compareceu à prova didática." in bloco
 
 
 # --- US4 e US5: a convocação e o desfecho --------------------------------------------------------

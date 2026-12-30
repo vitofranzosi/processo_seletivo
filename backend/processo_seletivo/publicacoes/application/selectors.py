@@ -79,18 +79,22 @@ def aquecer_a_versao_vigente(edital_ids):
     memoria = _VERSOES_DA_REQUISICAO.get()
     if memoria is None:
         return versoes_vigentes(edital_ids=edital_ids)
-    abertura = memoria["abertura"]
-    vigentes = versoes_vigentes(edital_ids=edital_ids, at=abertura)
-    proximas = dict(
-        VersaoConsolidada.objects.filter(edital_id__in=list(vigentes), valid_from__gt=abertura)
-        .order_by()
-        .values_list("edital_id")
-        .annotate(Min("valid_from"))
-    )
-    for edital_id, versao in vigentes.items():
-        memoria["versoes"].setdefault(str(edital_id), (versao, proximas.get(edital_id)))
+    abertura, guardadas = memoria["abertura"], memoria["versoes"]
+    faltam = [edital_id for edital_id in edital_ids if str(edital_id) not in guardadas]
+    if faltam:
+        vigentes = versoes_vigentes(edital_ids=faltam, at=abertura)
+        proximas = dict(
+            VersaoConsolidada.objects.filter(edital_id__in=list(vigentes), valid_from__gt=abertura)
+            .order_by()
+            .values_list("edital_id")
+            .annotate(Min("valid_from"))
+        )
+        for edital_id, versao in vigentes.items():
+            guardadas[str(edital_id)] = (versao, proximas.get(edital_id))
     return {
-        edital_id: effective_version(edital_id=edital_id, at=abertura) for edital_id in vigentes
+        edital_id: effective_version(edital_id=edital_id, at=abertura)
+        for edital_id in edital_ids
+        if str(edital_id) in guardadas and not isinstance(guardadas[str(edital_id)][0], DomainError)
     }
 
 

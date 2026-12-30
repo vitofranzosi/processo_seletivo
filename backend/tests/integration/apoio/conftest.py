@@ -64,3 +64,20 @@ def equipe(settings):
         return navegador
 
     return abrir
+
+
+@pytest.fixture
+def cartao_de():
+    """O cartão de uma `DaInscricao`, como a página o monta (247)."""
+    from django.utils import timezone
+
+    from processo_seletivo.apoio.application import cartao
+    from processo_seletivo.publicacoes.application.selectors import versoes_vigentes
+
+    def montar(situacao, agora=None):
+        edital = situacao.inscricao.edital_id
+        versoes = versoes_vigentes(edital_ids=[edital])
+        (montado,) = cartao.ler([situacao], versoes, agora=agora or timezone.now())
+        return montado
+
+    return montar

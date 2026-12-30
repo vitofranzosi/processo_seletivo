@@ -57,6 +57,8 @@ _PARECIDOS_QUE_EXISTEM = {
 #: inscreve aqui. Um erro de digitação dentro dessa forma não se distingue de um endereço certo.
 _INSTITUTO_FEDERAL = re.compile(r"if[a-z]{1,4}(\.edu)?\.br")
 _SEMELHANCA = 0.84
+#: Mais folgada que a de cima: aqui o endereço existe, e quem atende o lê antes de abrir.
+_PARECIDO = 0.7
 
 
 def nao_encontrado():
@@ -142,6 +144,10 @@ class Achados:
     equipe: list = field(default_factory=list)
     referencia: str = ""
     curto: bool = False
+    #: Endereços iguais antes do "@", com domínio parecido, quando o digitado nada achou (247).
+    parecidos: list = field(default_factory=list)
+    #: Só números, e menos que os onze do CPF: a procura não acha por parte dele.
+    cpf_incompleto: bool = False
 
     @property
     def vazio(self):
@@ -160,7 +166,37 @@ def procurar(ator, termo):
         achados.equipe = pessoas_da_equipe(ator, termo)
     achados.ha_mais = len(subjects) > TETO
     achados.pessoas = _montar(ator, subjects)[:TETO]
+    if achados.vazio:
+        achados.parecidos = _emails_parecidos(ator, termo)
+        so_numeros = not any(letra.isalpha() for letra in termo)
+        achados.cpf_incompleto = so_numeros and len(digitos(termo)) < 11
     return achados
+
+
+def _emails_parecidos(ator, termo):
+    """Os e-mails que diferem do digitado só no domínio, e por pouco (247, FR-14943).
+
+    **Só entre os que quem consulta já alcança**: a conta com inscrição nesta unidade, e o endereço
+    que pediu código e nunca entrou, onde mora quase todo erro de digitação. Sugerir o de conta de
+    outra unidade contaria que ela existe.
+    """
+    antes, arroba, dominio = canonizar(termo).rpartition("@")
+    if not (antes and arroba and dominio) or " " in termo:
+        return []
+    da_unidade = inscricoes_da_unidade(ator).filter(
+        identity_subject=OuterRef("identidade__subject")
+    )
+    achados = (
+        CandidateEmail.objects.filter(Exists(da_unidade), email_canonico__startswith=f"{antes}@")
+        .order_by("email_canonico")
+        .values_list("email_canonico", flat=True)[:TETO]
+    )
+    sem_conta = [achado.endereco for achado in enderecos_sem_conta(f"{antes}@")]
+    return [
+        endereco
+        for endereco in (*achados, *(e for e in sem_conta if e.startswith(f"{antes}@")))
+        if SequenceMatcher(None, dominio, endereco.rpartition("@")[2]).ratio() >= _PARECIDO
+    ]
 
 
 def _referencia(termo):
