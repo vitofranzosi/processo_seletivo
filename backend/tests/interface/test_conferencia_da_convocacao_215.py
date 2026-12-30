@@ -255,12 +255,22 @@ def test_retificado_no_meio_a_conferencia_volta_e_pergunta(client, montar, api_c
 
 @pytest.mark.parametrize(("quanto", "avisa"), [({"minutes": 41}, True), ({"days": 3}, False)])
 def test_o_prazo_curto_avisa_e_nao_impede(client, montar, quanto, avisa):
-    """FR-11925."""
-    edital = montar()
-    conferencia = abrir(client, edital, vencimento=daqui_a(**quanto))
+    """FR-11925.
 
-    assert ("Prazo de 40 minutos." in texto(conferencia)) is avisa
-    assert confirmar(client, edital, conferencia, **NO_GPS).status_code == 302
+    **O relógio para no meio de um minuto**: o campo do prazo não leva os segundos, e o minuto que
+    virava entre calcular o prazo e abrir a página fazia a tela dizer 39, com razão.
+    """
+    from unittest import mock
+
+    edital = montar()
+    # O minuto seguinte, para o relógio parado não ficar antes do que o cenário acabou de gravar.
+    parado = (timezone.now() + timedelta(minutes=1)).replace(second=30, microsecond=0)
+
+    with mock.patch("django.utils.timezone.now", return_value=parado):
+        conferencia = abrir(client, edital, vencimento=daqui_a(**quanto))
+
+        assert ("Prazo de 40 minutos." in texto(conferencia)) is avisa
+        assert confirmar(client, edital, conferencia, **NO_GPS).status_code == 302
 
 
 def test_o_tempo_que_passa_nao_faz_a_conferencia_voltar(client, montar):
