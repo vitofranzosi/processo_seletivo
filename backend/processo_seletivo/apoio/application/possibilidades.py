@@ -19,6 +19,7 @@ from processo_seletivo.inscricoes.application import cancelamento, submissao, su
 from processo_seletivo.inscricoes.domain.periodo import periodo_de_inscricoes
 from processo_seletivo.inscricoes.models import Inscricao
 from processo_seletivo.processos.domain.finalizacao import PROCESSO_FINAL
+from processo_seletivo.processos.models import Edital
 from processo_seletivo.recursos.application.interpor import objetos_recorriveis
 from processo_seletivo.requerimentos.application import preencher
 from processo_seletivo.requerimentos.domain import nomes as do_requerimento
@@ -60,6 +61,8 @@ class DaInscricao:
     resultado: str = ""
     #: Renunciou à vaga, com ou sem o registro da comissão: vence o resultado, como no portal.
     renunciou: bool = False
+    #: Quando o prazo da convocação terminou sem resultado registrado; `None` nas demais.
+    venceu_em: object = None
 
     @property
     def prazos(self):
@@ -108,15 +111,23 @@ def ler(inscricoes, *, agora=None):
         )
         # Com resultado, ou com o Processo terminado, ninguém mais confere nem espera documento.
         concluida = desfecho is not None or (passo is not None and passo.encerrada)
+        venceu_em = None if renunciou else _venceu_sem_resultado(chamada, desfecho, agora)
+        vencida = venceu_em is not None
+        efeito = efeitos.get(inscricao.pk, "")
         # Só a linha da convocação em aberto diz os devolvidos; vencido o prazo, ela não os diz.
         ditos = passo.devolvidos if passo is not None and da_chamada.pode else ()
         candidatas = (
+            _fim_do_edital(inscricao, chamada),
             _enviar(inscricao, versao.content, agora),
             _cancelar(inscricao, versao.content, agora),
-            _recorrer(inscricao, com_resultado=desfecho is not None),
+            _recorrer(inscricao, com_resultado=desfecho is not None, efeito=efeito),
             da_chamada,
-            None if renunciou else _documentos(chamada, ditos, concluida=concluida),
-            None if renunciou else _requerimento(inscricao, versao.content),
+            None
+            if renunciou
+            else _documentos(chamada, ditos, concluida=concluida, vencida=vencida),
+            None
+            if renunciou
+            else _requerimento(inscricao, versao.content, com_resultado=desfecho is not None),
             _renunciar(inscricao, agora),
             _identificar_se(identificacoes.get(inscricao.pk)),
         )
@@ -126,12 +137,35 @@ def ler(inscricoes, *, agora=None):
                 tuple(c for c in candidatas if c),
                 chamada,
                 passo=passo,
-                efeito=efeitos.get(inscricao.pk, ""),
+                efeito=efeito,
                 resultado=_resultado(desfecho),
                 renunciou=renunciou,
+                venceu_em=venceu_em,
             )
         )
     return lidas
+
+
+def _venceu_sem_resultado(chamada, desfecho, agora):
+    if chamada is None or desfecho is not None:
+        return None
+    vencida = convocacoes.estado_de(chamada, agora=agora) == (
+        da_convocacao.CONVOCADO_VENCIMENTO_DECORRIDO
+    )
+    return chamada.vencimento if vencida else None
+
+
+def _fim_do_edital(inscricao, chamada):
+    """O Edital que terminou: sem dizê-lo, a inscrição enviada parecia à espera de resultado."""
+    if inscricao.status != Inscricao.Status.SUBMETIDA:
+        return None
+    if inscricao.edital.status == Edital.Status.ENCERRADO:
+        return Possibilidade("edital", False, "O Edital foi encerrado.")
+    if inscricao.edital.status != Edital.Status.CANCELADO:
+        return None
+    # Quem foi convocada tem fato registrado, e o portal não lhe diz que a seleção não continua.
+    fim = "." if chamada is not None else ", e esta seleção não continua."
+    return Possibilidade("edital", False, f"O Edital foi cancelado{fim}")
 
 
 def _resultado(desfecho):
@@ -228,9 +262,14 @@ def _cancelar(inscricao, conteudo, agora):
     return Possibilidade("cancelar", False, f"Não pode cancelar a inscrição: {porque}.")
 
 
-def _recorrer(inscricao, *, com_resultado=False):
+def _recorrer(inscricao, *, com_resultado=False, efeito=""):
     if inscricao.status != Inscricao.Status.SUBMETIDA:
         return None
+    if efeito:
+        # O prazo pode estar aberto, e o comando recusa a inscrição sem efeito (182).
+        return Possibilidade(
+            "recorrer", False, "Não pode recorrer: a inscrição não está mais em vigor."
+        )
     abertos = objetos_recorriveis(inscricao)
     if not abertos:
         return Possibilidade("recorrer", False, "Não há prazo de recurso aberto.")
@@ -366,7 +405,7 @@ _ESTADO_NA_CONCLUIDA = {
 }
 
 
-def _sem_registro(leitura, *, concluida=False):
+def _sem_registro(leitura, *, concluida=False, vencida=False):
     """O que não tem arquivo nem recebimento: só o obrigatório pedido pelo portal é que falta.
 
     Fora do portal, a ausência quer dizer que a comissão não registrou, e não que a pessoa não levou
@@ -383,6 +422,13 @@ def _sem_registro(leitura, *, concluida=False):
     )
     if concluida:
         falta = "não enviado" if leitura.recebe_arquivo else "sem recebimento registrado"
+    elif vencida:
+        # "Falta enviar" e "a entregar" mandavam a pessoa fazer o que já não cabe.
+        falta = (
+            "não enviado até o prazo"
+            if leitura.recebe_arquivo
+            else "sem recebimento registrado até o prazo"
+        )
     return [
         f"{rotulo}: {', '.join(nomes)}"
         for rotulo, nomes in (
@@ -394,7 +440,7 @@ def _sem_registro(leitura, *, concluida=False):
     ]
 
 
-def _documentos(chamada, ditos=(), *, concluida=False):
+def _documentos(chamada, ditos=(), *, concluida=False, vencida=False):
     """Como está cada documento da convocação, com o motivo que a comissão escreveu.
 
     `ditos` são os devolvidos que a linha da convocação já traz: repeti-los aqui punha o mesmo
@@ -405,7 +451,7 @@ def _documentos(chamada, ditos=(), *, concluida=False):
     leitura = documentos.leitura_da_chamada(chamada)
     if not leitura.pedidos:
         return None
-    partes = _sem_registro(leitura, concluida=concluida)
+    partes = _sem_registro(leitura, concluida=concluida, vencida=vencida)
     for estado, rotulo in _ESTADO_DO_DOCUMENTO:
         if concluida:
             rotulo = _ESTADO_NA_CONCLUIDA.get(estado, rotulo)
@@ -453,7 +499,7 @@ def _porque_o_requerimento_fechou(apurado):
     return "o prazo da convocação terminou" if apurado.prazo_decorrido else ""
 
 
-def _requerimento(inscricao, conteudo):
+def _requerimento(inscricao, conteudo, *, com_resultado=False):
     apurado = preencher.apurar(inscricao, conteudo)
     estado = apurado.estado_de_leitura
     if estado == do_requerimento.NAO_APLICAVEL:
@@ -466,6 +512,14 @@ def _requerimento(inscricao, conteudo):
     if porque := _porque_o_requerimento_fechou(apurado):
         return Possibilidade(
             "requerimento", False, f"Não enviou o Requerimento de Matrícula, e não pode: {porque}."
+        )
+    if com_resultado:
+        # Sem a chamada em aberto ele volta a "indisponível", e a frase abaixo negaria a convocação.
+        return Possibilidade(
+            "requerimento",
+            False,
+            "Não enviou o Requerimento de Matrícula, e não pode: a convocação já tem resultado "
+            "registrado.",
         )
     if estado == do_requerimento.AINDA_INDISPONIVEL:
         return Possibilidade(

@@ -40,6 +40,8 @@ def da_inscricao(situacao, *, confirmacao_nao_saiu=False):
             "O comprovante pode ser baixado no portal, em “Minhas inscrições”, com o e-mail "
             "cadastrado."
         )
+        if "edital" in pode:
+            paragrafos.append(pode["edital"].frase)
         paragrafos += _da_convocacao(situacao, pode.get("convocacao"))
         recurso = pode.get("recorrer")
         if recurso and recurso.pode:
@@ -86,8 +88,19 @@ def _da_convocacao(situacao, convocacao):
             f"aparece como “{situacao.resultado}”, com a explicação."
         ]
     passo = situacao.passo
+    if passo is not None and passo.encerrada:
+        return [
+            "O processo seletivo terminou, e a sua convocação ficou sem resultado registrado. Se "
+            "tiver dúvida, responda a esta mensagem."
+        ]
     if passo is None:
-        return []
+        if situacao.venceu_em is None:
+            return []
+        return [
+            f"O prazo da sua convocação terminou em {instante(situacao.venceu_em)}. O fim do prazo "
+            "não decide nada sozinho: quem registra o resultado é a comissão. Se você não "
+            "conseguiu atender, responda a esta mensagem."
+        ]
     if passo.aguarda_a_comissao:
         return [
             "Há uma convocação para você, e nada depende de você agora. Aguarde a análise da "

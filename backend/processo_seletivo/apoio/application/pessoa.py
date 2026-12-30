@@ -84,21 +84,21 @@ def frases_da_situacao(situacoes, *, so_sem_prazo=False):
     recursos — que são opcionais — escondiam a chamada que ela ainda precisava atender.
     `so_sem_prazo` é o resumo de quem já teve os prazos ditos no aviso, antes de tudo.
     """
-    a_fazer, convocacoes, recursos = _frases_por_peso(situacoes)
-    return convocacoes if so_sem_prazo else [*a_fazer, *convocacoes, *recursos]
+    a_fazer, em_que_pe, recursos = _frases_por_peso(situacoes)
+    return em_que_pe if so_sem_prazo else [*a_fazer, *em_que_pe, *recursos]
 
 
 def _frases_por_peso(situacoes):
-    """`(o que ela precisa fazer, as convocações sem prazo correndo, o recurso)`."""
+    """`(o que ela precisa fazer, em que pé está o que não tem prazo, o recurso)`."""
     varias = len(situacoes) > 1
 
-    def dita(situacao, item):
+    def dita(situacao, frase):
         # Com mais de uma inscrição, o prazo sem o Edital não diz onde agir.
         edital = situacao.inscricao.edital
-        return f"Edital {edital.number}/{edital.year}: {item.frase}" if varias else item.frase
+        return f"Edital {edital.number}/{edital.year}: {frase}" if varias else frase
 
     com_prazo = sorted(
-        ((item.prazo, dita(s, item), item.ato) for s in situacoes for item in s.prazos),
+        ((item.prazo, dita(s, item.frase), item.ato) for s in situacoes for item in s.prazos),
         key=lambda lido: lido[0],
     )
     a_fazer = [frase for _, frase, ato in com_prazo if ato != "recorrer"]
@@ -108,13 +108,16 @@ def _frases_por_peso(situacoes):
             f"Há prazo de recurso aberto em {len(recursos)} inscrições. O que vence antes, "
             f"{recursos[0]}"
         ]
-    convocacoes = [
-        dita(s, item)
-        for s in situacoes
-        for item in s.itens
-        if item.ato == "convocacao" and item not in s.prazos
-    ]
-    return a_fazer, convocacoes, recursos
+    em_que_pe = []
+    for s in situacoes:
+        if s.efeito:
+            em_que_pe.append(dita(s, f"{s.efeito}, por decisão da comissão."))
+        em_que_pe += [
+            dita(s, item.frase)
+            for item in s.itens
+            if item.ato in ("edital", "convocacao") and item not in s.prazos
+        ]
+    return a_fazer, em_que_pe, recursos
 
 
 def _resumo(lido, situacoes, recebidas, inscricoes, nao_concluidas):

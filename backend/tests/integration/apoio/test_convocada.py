@@ -112,11 +112,16 @@ def test_depois_do_prazo_so_quem_entregou_tudo_aguarda(convocada, entregou):
     if entregou:
         cenarios.apresentar(inscricao, chamada, cenarios.FICHA)
     vencimento = Convocacao.objects.get(pk=chamada.pk).vencimento
-    _, item, texto = _ler(inscricao, agora=vencimento + timedelta(days=1))
+    situacao, item, texto = _ler(inscricao, agora=vencimento + timedelta(days=1))
     assert not item.pode
     assert ("nada depende dela agora" in item.frase) is entregou
     assert ("o prazo terminou em" in item.frase) is not entregou
     assert ("Aguarde a análise" in texto) is entregou
+    # Vencido o prazo, "falta enviar" mandaria fazer o que o portal já não aceita.
+    documentos = next(i.frase for i in situacao.itens if i.ato == "documentos")
+    assert "falta enviar" not in documentos
+    assert ("não enviado até o prazo" in documentos) is not entregou
+    assert ("quem registra o resultado é a comissão" in texto) is not entregou
 
 
 def test_com_o_processo_encerrado_ninguem_e_mandado_atender(convocada):
@@ -126,7 +131,8 @@ def test_com_o_processo_encerrado_ninguem_e_mandado_atender(convocada):
     (situacao,) = possibilidades.ler([registro])
     item = next(i for i in situacao.itens if i.ato == "convocacao")
     assert not item.pode and "não há mais o que atender" in item.frase
-    assert "Há uma convocação" not in resposta.da_inscricao(situacao)
+    texto = resposta.da_inscricao(situacao)
+    assert "Há uma convocação" not in texto and "ficou sem resultado registrado" in texto
 
 
 def _resumo(inscricoes):
@@ -213,3 +219,31 @@ def test_o_recurso_aberto_diz_que_nao_e_do_resultado_da_convocacao(gestor, convo
         "Cabe recurso, pela página da inscrição, até" in texto and "Classificação final." in texto
     )
     assert "Ele não é contra o resultado da convocação." in texto
+
+
+@pytest.mark.parametrize("especie", ["INDEFERIMENTO", "NAO_ATENDIMENTO", "RECLASSIFICACAO"])
+def test_com_resultado_o_requerimento_nao_nega_a_convocacao(
+    gestor, convocada, monkeypatch, especie
+):
+    """ "Só abre quando ela for convocada", dito de quem já foi e teve o resultado registrado."""
+    from types import SimpleNamespace
+
+    inscricao, _ = convocada
+    # O portal também apura o requerimento, e aqui só a frase do Apoio se mede.
+    monkeypatch.setattr(possibilidades, "_passo_da_convocacao", lambda *_a: None)
+    monkeypatch.setattr(
+        possibilidades.preencher,
+        "apurar",
+        lambda *_a: SimpleNamespace(
+            estado_de_leitura=possibilidades.do_requerimento.AINDA_INDISPONIVEL,
+            fechado_pelo_processo=False,
+            inscricao_encerrada=False,
+            prazo_decorrido=False,
+        ),
+    )
+    requerimento = lambda s: next(i.frase for i in s.itens if i.ato == "requerimento")  # noqa: E731
+    assert "só abre quando" in requerimento(_ler(inscricao)[0])
+    desfecho = SimpleNamespace(especie=especie, get_especie_display=lambda: especie.title())
+    monkeypatch.setattr(possibilidades.convocacoes, "desfecho_de", lambda _: desfecho)
+    frase = requerimento(_ler(inscricao)[0])
+    assert "só abre quando" not in frase and "já tem resultado" in frase

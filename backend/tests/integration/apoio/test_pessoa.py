@@ -539,6 +539,37 @@ def test_a_inscricao_sem_efeito_diz_o_que_o_portal_diz(ler, abrir, monkeypatch, 
     texto = re.search(r"<blockquote[^>]*>(.*?)</blockquote>", corpo, re.S).group(1)
     assert rotulo in texto
     assert "comprovante" not in texto
+    # O resumo dizia só "enviada".
+    assert corpo.index(f"{rotulo}, por decisão da comissão.") < corpo.index("titulo-acesso")
+
+
+def test_a_inscricao_sem_efeito_nao_recorre_mesmo_com_prazo_aberto(ler, monkeypatch, enviada):
+    """O prazo do resultado corre, e o comando recusa a inscrição que não está em vigor (182)."""
+    aberto = [{"fecha_em": timezone.now() + timedelta(days=2), "rotulo": "Prova"}]
+    monkeypatch.setattr(possibilidades, "objetos_recorriveis", lambda _: aberto)
+    assert _itens(ler)["recorrer"].pode
+    efeito = {"efeito": "SUBSTITUIDA_POR_ENVIO_POSTERIOR", "rotulo": "Foi substituída"}
+    monkeypatch.setattr(
+        possibilidades.participacao, "efeitos_para_identidade", lambda **_: {enviada.pk: efeito}
+    )
+    item = _itens(ler)["recorrer"]
+    assert not item.pode and "não está mais em vigor" in item.frase
+
+
+@pytest.mark.parametrize(
+    ("status", "frase"),
+    [
+        ("CANCELADO", "O Edital foi cancelado, e esta seleção não continua."),
+        ("ENCERRADO", "O Edital foi encerrado."),
+    ],
+)
+def test_o_edital_que_terminou_e_dito_no_resumo_e_na_resposta(enviada, status, frase):
+    """A inscrição enviada parecia à espera de um resultado que não vem."""
+    registro = Inscricao.objects.select_related("edital__processo").get(pk=enviada.pk)
+    registro.edital.status = status
+    (situacao,) = possibilidades.ler([registro])
+    assert frase in pessoa.frases_da_situacao([situacao])
+    assert frase in resposta.da_inscricao(situacao)
 
 
 # --- Resposta sugerida e reenvio -----------------------------------------------------------------
