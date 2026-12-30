@@ -290,6 +290,8 @@ que a tela traz a lista nova; enviar de novo e conferir o encerramento.
 - **FR-4352**: As situações do período de inscrições e das Retificações MUST NOT ser exibidas (D-002).
 - **FR-4353**: Todas as providências MUST ser exibidas como advertência, inclusive as que a `113` trata
   como impedimento de encerrar o Edital; nenhuma MUST impedir o encerramento do Processo (D-003).
+  *Revista pela `256` em 30/12/2026:* as de recurso passam a impedir, no Edital encerrado (FR-16000 da
+  `256`). As demais continuam advertência.
 - **FR-4354**: Para cada Edital, toda providência de convocação, de resultado e de apuração que o
   relatório do Edital listar no mesmo instante MUST aparecer na advertência, e nenhuma desses tipos que
   ele não listar MUST aparecer; no Edital cancelado, como no relatório, MUST NOT aparecer providência de
@@ -490,6 +492,9 @@ encerrar o Edital desde a `113`. Num Edital já final, eles só existem se ele f
 `113`, ou se nasceram depois (o recurso interposto sem prazo declarado é aceito a qualquer tempo, achado
 A-2). Em qualquer caso, aqui são advertência: impedir o Processo por eles seria a regra de domínio que a
 décima decisão da revisão deixou de fora. A frase é a mesma da `113`, que já é neutra quanto à espécie.
+
+*Revista em 30/12/2026 pela `256`*: a reprodução mostrou que o Processo encerrado deixa sem cumprimento a
+decisão que defere o recurso, e o usuário decidiu que ela impede.
 
 ### D-004 — Com recusa certa, nada é lido
 

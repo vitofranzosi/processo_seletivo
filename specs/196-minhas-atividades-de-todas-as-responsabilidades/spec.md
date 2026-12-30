@@ -500,8 +500,9 @@ página, não tem contagem, e custa o mesmo número de consultas de hoje ou meno
 - **FR-9803**: A página MUST ler só Processos das unidades em que a pessoa tem a base, não encerrados
   nem cancelados, e, neles, só Editais não cancelados. **Exceção, achada na implementação (17/12):**
   os atos do documento e os recursos MUST ser lidos também em Processo encerrado — só o cancelado sai
-  —, porque o recurso continua julgável depois do encerramento e o Edital encerrado continua
-  retificável (A-09); a faixa da `104` já os mostrava ali. Os atos de antes da publicação MUST vir da
+  —, porque o recurso continua julgável depois do encerramento; a faixa da `104` já os mostrava ali.
+  *(Corrigida pela `256` em 30/12/2026: dizia também que o Edital encerrado continua retificável. Não
+  continua: desde 01/11/2026, pelo achado A-09, Edital em estado final não recebe Retificação.)* Os atos de antes da publicação MUST vir da
   leitura por estado do documento que a faixa da `104` já faz; os de depois, da derivação do
   andamento (`127`), que lê os Editais publicados ou encerrados.
 - **FR-9804**: A página MUST NOT conceder nem verificar permissão nova, e MUST NOT gravar nada —
