@@ -125,11 +125,11 @@ urlpatterns = [
         name="acessos-pessoa-reverter",
     ),
     path("acessos/conceder", acessos.conceder, {"nivel": "unidade"}, name="acessos-conceder"),
+    # Todos os papéis de uma pessoa na unidade, de uma vez: marcar concede, desmarcar revoga (254).
     path(
-        "acessos/vinculos/<uuid:vinculo_id>/revogar",
-        acessos.revogar,
-        {"nivel": "unidade"},
-        name="acessos-revogar",
+        "acessos/pessoas/<str:identificador>/papeis",
+        acessos.papeis_da_pessoa,
+        name="acessos-pessoa-papeis",
     ),
     path(
         "administracao-de-acessos",

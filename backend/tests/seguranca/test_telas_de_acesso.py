@@ -44,16 +44,21 @@ def _cliente_de(identificador, **dados):
     return outro
 
 
-def _conferir(client, alvo, papel="elaborador", **extra):
+def _papeis(alvo):
+    return reverse("interface:acessos-pessoa-papeis", args=[alvo.username])
+
+
+def _conferir(client, alvo, papel="elaborador", tinha=(), **extra):
     return client.post(
-        CONCEDER, {"acao": "conferir", "pessoa": alvo.username, "papel": papel, **extra}
+        _papeis(alvo), {"acao": "conferir", "papel": papel, "tinha": list(tinha), **extra}
     )
 
 
-def _confirmar(client, alvo, papel="elaborador", motivo="Memorando 12/2026", **extra):
+def _confirmar(client, alvo, papel="elaborador", tinha=(), motivo="Memorando 12/2026", **extra):
+    """`papel` é o conjunto que a pessoa passa a ter; `tinha`, o que a tela mostrou (254)."""
     return client.post(
-        CONCEDER,
-        {"acao": "confirmar", "pessoa": alvo.username, "papel": papel, "motivo": motivo, **extra},
+        _papeis(alvo),
+        {"acao": "confirmar", "papel": papel, "tinha": list(tinha), "motivo": motivo, **extra},
     )
 
 
@@ -209,15 +214,15 @@ def test_a_concessao_pela_tela_passa_pela_confirmacao_e_vale_na_requisicao_segui
 
     busca = client.post(CONCEDER, {"acao": "buscar", "termo": "beatriz"}).content.decode()
     assert "Beatriz Prado" in busca
-    assert f'name="pessoa" value="{bea.username}"' in busca
+    assert f'href="{_papeis(bea)}"' in busca
     conferencia = _conferir(client, bea)
     corpo = conferencia.content.decode()
     assert conferencia.status_code == 200
-    for esperado in ("Beatriz Prado", "Centro de Referência", "Elaborador", "Redige Editais"):
+    for esperado in ("Beatriz Prado", "Centro de Referência", "Elaborador", "redige Editais"):
         assert esperado in corpo, esperado
     assert not Vinculo.objects.filter(pessoa=bea).exists()
 
-    assert _confirmar(client, bea)["Location"] == reverse("interface:acessos") + "?feito=concedido"
+    assert _confirmar(client, bea)["Location"] == reverse("interface:acessos") + "?feito=alterado"
     vinculo = Vinculo.objects.get(pessoa=bea)
     assert (vinculo.escopo, vinculo.papel, vinculo.concedido_por) == (
         "cefor",
@@ -236,6 +241,7 @@ def test_sem_motivo_a_confirmacao_volta_e_nada_e_gravado(client, admin_cefor, be
     assert resposta.status_code == 422
     assert "Informe o motivo" in resposta.content.decode()
     assert 'name="acao" value="confirmar"' in resposta.content.decode()
+    assert 'name="papel" value="elaborador"' in resposta.content.decode()
     assert not Vinculo.objects.filter(pessoa=bea).exists()
 
 
@@ -251,15 +257,12 @@ def test_a_revogacao_pela_tela_vale_com_a_sessao_da_pessoa_aberta(client, admin_
     vinculo = vincular(bea, "cefor", "elaborador")
     cliente_da_bea = _cliente_de("bea", nome="Beatriz Prado")
     assert cliente_da_bea.get(reverse("interface:lista")).status_code == 200
-    revogar = reverse("interface:acessos-revogar", args=[vinculo.pk])
 
-    conferencia = client.post(revogar, {"acao": "conferir"})
+    conferencia = _conferir(client, bea, papel=[], tinha=["elaborador"])
     assert conferencia.status_code == 200
-    assert "perde o papel Elaborador" in conferencia.content.decode()
+    assert "Deixa de ter" in conferencia.content.decode()
     assert not RevogacaoDeVinculo.objects.exists()
-    assert client.post(revogar, {"acao": "confirmar", "motivo": "Saiu da unidade"})["Location"] == (
-        reverse("interface:acessos") + "?feito=revogado"
-    )
+    _confirmar(client, bea, papel=[], tinha=["elaborador"], motivo="Saiu da unidade")
 
     assert RevogacaoDeVinculo.objects.get(vinculo=vinculo).motivo == "Saiu da unidade"
     assert RegistroAuditoria.objects.filter(operation="ACESSO_REVOGAR").count() == 1
@@ -269,8 +272,8 @@ def test_a_revogacao_pela_tela_vale_com_a_sessao_da_pessoa_aberta(client, admin_
 
 def test_o_historico_mostra_concessao_e_revogacao_com_motivo(client, admin_cefor, bea):
     vinculo = vincular(bea, "cefor", "elaborador", por=admin_cefor.username)
-    revogar = reverse("interface:acessos-revogar", args=[vinculo.pk])
-    client.post(revogar, {"acao": "confirmar", "motivo": "Fim da portaria 7"})
+    _confirmar(client, bea, papel=[], tinha=["elaborador"], motivo="Fim da portaria 7")
+    assert RevogacaoDeVinculo.objects.filter(vinculo=vinculo).exists()
 
     corpo = client.get(reverse("interface:acessos")).content.decode()
     historico = corpo.split('class="historico-de-acessos"')[1]
@@ -297,7 +300,7 @@ def test_a_busca_para_em_dez_e_avisa(client, admin_cefor):
         pessoa(f"servidor-{numero}", nome=f"Servidor {numero:02d}")
 
     corpo = client.post(CONCEDER, {"acao": "buscar", "termo": "servidor"}).content.decode()
-    assert corpo.count('name="acao" value="conferir"') == 10
+    assert corpo.count(">Escolher</a>") == 10
     assert "Mais de 10 pessoas encontradas" in corpo
 
 
@@ -310,9 +313,9 @@ def test_a_busca_nao_mostra_o_ator_nem_inativo_nem_identificadores(client, admin
     assert "Beatriz Prado" in resultado
     assert "beatriz.prado@ifes.edu.br" in resultado
     assert "Beatriz Inativa" not in resultado
-    # O identificador interno vai só no campo oculto; o do provedor, em lugar nenhum.
+    # O identificador interno vai só no endereço dos papéis; o do provedor, em lugar nenhum.
     assert re.findall(r"pessoa-[0-9a-f]{8}-", resultado) == re.findall(
-        r'value="(pessoa-[0-9a-f]{8}-)', resultado
+        r'href="/gestao/acessos/pessoas/(pessoa-[0-9a-f]{8}-)', resultado
     )
     assert '"bea"' not in resultado
     proprio = client.post(CONCEDER, {"acao": "buscar", "termo": "carlos"}).content.decode()
@@ -355,25 +358,22 @@ def test_a_unidade_do_formulario_e_ignorada(client, admin_cefor, bea, campus_a):
     assert list(Vinculo.objects.filter(pessoa=bea).values_list("escopo", flat=True)) == ["cefor"]
 
 
-def test_vinculo_de_outra_unidade_e_nao_encontrado(client, admin_cefor, bea, campus_a):
-    de_fora = vincular(bea, "campus-a", "gestor")
-    revogar = reverse("interface:acessos-revogar", args=[de_fora.pk])
+def test_o_papel_de_outra_unidade_nao_aparece_nem_se_retira(client, admin_cefor, bea, campus_a):
+    vincular(bea, "campus-a", "gestor")
 
-    assert client.post(revogar, {"acao": "conferir"}).status_code == 404
-    assert client.post(revogar, {"acao": "confirmar", "motivo": "x"}).status_code == 404
+    assert "já tem" not in client.get(_papeis(bea)).content.decode()
+    assert _confirmar(client, bea, papel=[], tinha=["gestor"]).status_code == 409
     assert not RevogacaoDeVinculo.objects.exists()
 
 
 def test_o_administrador_da_unidade_nao_revoga_outro_administrador(client, admin_cefor, bea):
-    outro = vincular(bea, "cefor", catalogo.ADMINISTRADOR_DE_ACESSOS)
+    vincular(bea, "cefor", catalogo.ADMINISTRADOR_DE_ACESSOS)
 
-    corpo = client.get(reverse("interface:acessos")).content.decode()
-    assert reverse("interface:acessos-revogar", args=[outro.pk]) not in corpo
-    resposta = client.post(
-        reverse("interface:acessos-revogar", args=[outro.pk]),
-        {"acao": "confirmar", "motivo": "x"},
-    )
-    assert resposta.status_code == 403
+    # O papel do nível acima não é oferecido, e alterar os outros não mexe nele.
+    assert catalogo.ADMINISTRADOR_DE_ACESSOS not in client.get(_papeis(bea)).content.decode()
+    recusa = _confirmar(client, bea, papel=[], tinha=[catalogo.ADMINISTRADOR_DE_ACESSOS])
+    assert recusa.status_code == 422
+    assert _confirmar(client, bea, papel="gestor").status_code == 302
     assert not RevogacaoDeVinculo.objects.exists()
 
 
@@ -386,10 +386,9 @@ def test_pessoa_desativada_entre_a_busca_e_a_confirmacao_e_recusada(client, admi
 
 
 def test_identificador_que_nao_e_de_pessoa_e_recusado(client, admin_cefor):
-    resposta = client.post(
-        CONCEDER, {"acao": "conferir", "pessoa": "gustavo.gestor", "papel": "gestor"}
-    )
-    assert resposta.status_code == 409
+    rota = reverse("interface:acessos-pessoa-papeis", args=["gustavo.gestor"])
+    assert client.get(rota).status_code == 404
+    assert client.post(rota, {"acao": "conferir", "papel": "gestor"}).status_code == 404
 
 
 def test_a_demonstracao_nao_alcanca_as_telas_de_acesso(client, seletor_ligado):
