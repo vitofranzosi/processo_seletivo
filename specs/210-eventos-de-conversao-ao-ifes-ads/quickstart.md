@@ -41,12 +41,12 @@ No `app.env`:
 INTEGRACAO_IFES_ADS=false                                   # liga só depois do passo 1
 INTEGRACAO_IFES_ADS_URL=https://<ifes-ads>/api/v1/processo-seletivo/eventos/
 INTEGRACAO_IFES_ADS_SEGREDO_ARQUIVO=/etc/processoseletivo/integracao-ifes-ads.segredo
-INTEGRACAO_IFES_ADS_DESDE=<instante ANTERIOR à primeira publicação de edital em produção, ISO 8601 com fuso>
+INTEGRACAO_IFES_ADS_DESDE=                                  # a data do dia em que se liga, ISO 8601 com fuso
 ```
 
-**O marco nasce antes da primeira publicação real** (D-012). Assim, os editais publicados enquanto a
-integração ainda está desligada também chegam ao ifes-ads quando ela for ligada, e nada se perde (FR-11421).
-Atos anteriores ao marco nunca são enviados (FR-11406).
+**O marco é a data do dia em que se liga** (D-012, emendada em 30/12/2026), por exemplo
+`2027-01-04T00:00:00-03:00`. Atos anteriores a ele nunca são enviados (FR-11406). Numa pausa, ele não muda: o que
+acontecer com a integração desligada segue quando ela for religada (FR-11421).
 
 ## 3. Timer
 
@@ -80,6 +80,7 @@ execução em curso e falha temporária comum são estados normais.
 
 ```bash
 # depois do passo 1:
+sudo sed -i "s/^INTEGRACAO_IFES_ADS_DESDE=.*/INTEGRACAO_IFES_ADS_DESDE=$(date +%FT00:00:00%:z)/" /etc/processoseletivo/app.env
 sudo sed -i 's/^INTEGRACAO_IFES_ADS=false/INTEGRACAO_IFES_ADS=true/' /etc/processoseletivo/app.env
 sudo systemctl start ps-ifes-ads.service; journalctl -u ps-ifes-ads -n 5 --no-pager
 sudo ps-manage situacao_dos_eventos_ao_ifes_ads

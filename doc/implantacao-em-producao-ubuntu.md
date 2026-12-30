@@ -40,7 +40,6 @@ Os placeholders:
 | `<EMAIL_ALERTA>` | quem recebe os alertas |
 | `<IP_MONITORAMENTO>` | origem do monitoramento externo |
 | `<ifes-ads>` | domínio do ifes-ads do mesmo ambiente (§21.5) |
-| `<MARCO>` | instante anterior à primeira publicação de Edital, ISO 8601 com fuso (§21.5) |
 
 ---
 
@@ -883,10 +882,10 @@ nomeia a variável.
 | `DJANGO_TRUST_PROXY_SSL_HEADER` | obrigatória **nesta topologia** | `true` | Sem ela, `request.is_secure()` é falso atrás do nginx: o redirecionamento HTTPS entra em laço e o CSRF recusa todo POST (`production.py:358-359`) |
 | `RENUNCIA_A_VAGA` | opcional | **ausente**, até as validações | A renúncia à vaga (`208`) nasce desligada em produção. Ligada (`true`), exige a variável abaixo |
 | `RENUNCIA_A_VAGA_VALIDACAO` | obrigatória com a anterior | o número do processo ou do documento com as respostas às perguntas PN-1 a PN-4 e PN-6 da `208` | Recusa ligar sem ela. Antes de ligar, rode `ps-manage inventariar_desistencias`: ele lista, sem nomes, quem desistiu quando a desistência valia só numa lista |
-| `INTEGRACAO_IFES_ADS` | opcional | **`false`**, até o encarregado de dados e a política de privacidade | O envio dos eventos de conversão ao ifes-ads (`210`) nasce desligado. Desligado, nada se perde: os atos ficam gravados e são enviados quando ele for ligado, desde o marco. Ligado (`true`), exige as três variáveis abaixo **e o mesmo segredo no servidor do ifes-ads**. O passo a passo, na ordem, é a §21.5 |
+| `INTEGRACAO_IFES_ADS` | opcional | **`false`**, até o encarregado de dados e a política de privacidade | O envio dos eventos de conversão ao ifes-ads (`210`) nasce desligado. Ligado (`true`), envia o que acontecer a partir do marco, e exige as três variáveis abaixo **e o mesmo segredo no servidor do ifes-ads**. O passo a passo, na ordem, é a §21.5 |
 | `INTEGRACAO_IFES_ADS_URL` | obrigatória com a anterior | `https://<ifes-ads>/api/v1/processo-seletivo/eventos/` | Recusa sem `https://`, com credencial, consulta ou fragmento |
 | `INTEGRACAO_IFES_ADS_SEGREDO_ARQUIVO` | obrigatória com a anterior | `/etc/processoseletivo/integracao-ifes-ads.segredo` | **O caminho**, e não o segredo. O arquivo tem 32 bytes ou mais, é lido a cada execução e nunca aparece em log |
-| `INTEGRACAO_IFES_ADS_DESDE` | obrigatória com a anterior | um instante **anterior à primeira publicação de edital em produção**, ISO 8601 com fuso | O marco. Atos anteriores a ele nunca são enviados; por isso ele nasce antes da primeira publicação, e não no dia em que se liga a integração |
+| `INTEGRACAO_IFES_ADS_DESDE` | obrigatória com a anterior | **a data do dia em que se liga a integração**, ISO 8601 com fuso: `2027-01-04T00:00:00-03:00` | O marco: atos anteriores a ele nunca são enviados. Fica vazia até lá, e o passo 10 da §21.5 a preenche |
 | `CENTRAL_DE_CAPTACAO` | opcional | **ausente**, até a resposta a P-3 da spec `232` | A página de televisão com as inscrições em andamento, no menu da gestão, para quem tem o papel Captação ou Gestor, e para quem for convidado a acompanhar um Edital (`233`). O link de uma TV, o Gestor cria pela própria tela, em "Mostrar numa TV" (`234`): nada se configura aqui. TV, só em lugar de acesso restrito à equipe. Ligada sem o bloco `/static/captacao/` do §14, abre sem desenho |
 | `CENTRAL_DE_CAPTACAO_INSCRICOES_POR_VAGA` | opcional | `4` | A meta da central: quantas inscrições por vaga imediata se deseja. De 2 em diante |
 | `ARQUIVOS_CANDIDATOS_LIMITE_BYTES` | opcional | padrão, 10 MiB | Se mudar, ajuste o `client_max_body_size` de `/selecoes/` (§14) |
@@ -976,13 +975,12 @@ DIAGNOSTICO_EVIDENCIAS_DIR=/var/lib/processoseletivo/evidencias
 INTEGRACAO_IFES_ADS=false
 INTEGRACAO_IFES_ADS_URL=https://<ifes-ads>/api/v1/processo-seletivo/eventos/
 INTEGRACAO_IFES_ADS_SEGREDO_ARQUIVO=/etc/processoseletivo/integracao-ifes-ads.segredo
-INTEGRACAO_IFES_ADS_DESDE=<MARCO>
+INTEGRACAO_IFES_ADS_DESDE=
 ```
 
 **As quatro linhas do ifes-ads entram já, com a chave em `false`.** Desligada, nenhuma das outras três é
-exigida, e o arquivo do segredo ainda nem existe. O que importa agora é o **marco**, um instante
-anterior à primeira publicação de Edital: quem ligar a integração meses depois já o encontra certo. Não
-mude a chave para `true` aqui. O passo a passo, que envolve também o servidor do ifes-ads, é a §21.5.
+exigida: o arquivo do segredo ainda nem existe, e o marco (`_DESDE`) fica vazio até o dia de ligar. Não
+mude a chave para `true` aqui: o passo a passo, que envolve também o servidor do ifes-ads, é a §21.5.
 
 **Os dois arquivos do LDAP.** A aplicação os lê a cada entrada, e por isso eles são legíveis pelo grupo
 dela, e só por ele. A senha é digitada no editor, e o arquivo não tem mais nada:
@@ -2848,9 +2846,12 @@ ligada, o GPS avisa a ele cada Edital publicado, inscrição enviada ou cancelad
 desfecho, e a equipe de divulgação passa a ver quantas inscrições e matrículas cada campanha gerou.
 
 **É opcional, e não bloqueia o go-live.** Desligada, o GPS funciona inteiro, e o ifes-ads só fica sem
-as inscrições e as matrículas de cada campanha. Ligada depois, os atos já praticados seguem, desde que
-o marco (passo 8) esteja certo. **Nenhuma inscrição espera o ifes-ads**: com ele fora do ar, o
-candidato não percebe nada.
+as inscrições e as matrículas de cada campanha. **Nenhuma inscrição espera o ifes-ads**: com ele fora
+do ar, o candidato não percebe nada.
+
+**O envio começa no dia em que se liga.** O que aconteceu antes não é enviado. Hoje não há processo
+seletivo em produção, e nada fica de fora. O melhor momento para ligar é antes da primeira publicação de
+Edital: a equipe de divulgação precisa vê-lo no ifes-ads para associar a campanha a ele.
 
 **A chave é uma só, e mora nos dois servidores.** Cada aviso vai assinado com um segredo que os dois
 lados conhecem. O GPS assina com ele, e o ifes-ads confere com ele. **Configurar só um lado não
@@ -2894,8 +2895,7 @@ ifes-ads de homologação: nunca reuse o segredo nem o endereço de produção.
 ifes-ads achar a campanha que o alcançou; ele não os guarda.
 
 - O **encarregado de dados** respondeu sobre a finalidade (medir a eficácia da divulgação
-  institucional dos processos seletivos) e a base legal, e a resposta está registrada. Leve também
-  que o marco do passo 8 alcança inscrições enviadas antes do dia em que se liga.
+  institucional dos processos seletivos) e a base legal, e a resposta está registrada.
 - A **política de privacidade institucional do Ifes**, já publicada, menciona esse uso.
 
 #### 2. Conferir que a rota existe no ifes-ads
@@ -3042,15 +3042,12 @@ confira:
 INTEGRACAO_IFES_ADS=false
 INTEGRACAO_IFES_ADS_URL=https://<ifes-ads>/api/v1/processo-seletivo/eventos/
 INTEGRACAO_IFES_ADS_SEGREDO_ARQUIVO=/etc/processoseletivo/integracao-ifes-ads.segredo
-INTEGRACAO_IFES_ADS_DESDE=<MARCO>
+INTEGRACAO_IFES_ADS_DESDE=
 ```
 
 - **O `app.env` leva o caminho do arquivo, e nunca o segredo.**
 - **A URL termina com barra.** Só `https://`, sem usuário, `?` ou `#`.
-- **O marco é anterior à primeira publicação de Edital em produção, e não o dia em que se liga.** O que
-  aconteceu antes dele nunca é enviado: com a data de hoje, os Editais e as inscrições de até ontem
-  ficariam de fora. Uma data passada funciona, e na dúvida use a do go-live. O formato tem a hora e o
-  fuso: `2027-01-04T00:00:00-03:00`.
+- **O `_DESDE` fica vazio por enquanto.** Ele recebe a data do dia em que se liga, no passo 10.
 
 #### 9. Testar a chamada assinada
 
@@ -3082,8 +3079,11 @@ impede o passo 10**: procure-a na tabela "Quando algo falha", abaixo.
 **No GPS**, com os passos 1 e 9 cumpridos, e fora do horário de pico, por causa do reinício:
 
 ```bash
+# o marco: a data de hoje, por exemplo 2027-01-04T00:00:00-03:00
+sudo sed -i "s/^INTEGRACAO_IFES_ADS_DESDE=.*/INTEGRACAO_IFES_ADS_DESDE=$(date +%FT00:00:00%:z)/" /etc/processoseletivo/app.env
+# a chave
 sudo sed -i 's/^INTEGRACAO_IFES_ADS=.*/INTEGRACAO_IFES_ADS=true/' /etc/processoseletivo/app.env
-sudo grep '^INTEGRACAO_IFES_ADS' /etc/processoseletivo/app.env    # as quatro linhas; nenhuma é segredo
+sudo grep '^INTEGRACAO_IFES_ADS' /etc/processoseletivo/app.env    # as quatro linhas, com a data de hoje; nenhuma é segredo
 sudo ps-manage check --deploy                                     # sem recusa
 ```
 
@@ -3096,7 +3096,9 @@ curl -s -H 'Host: <DOMINIO>' -H 'X-Forwarded-Proto: https' http://127.0.0.1:8000
 sudo systemctl enable --now ps-ifes-ads.timer                     # sem efeito se já estava ligado (§21.4)
 ```
 
-O envio começa em até um minuto, sozinho.
+O envio começa em até um minuto, sozinho. **O marco se grava uma vez, na primeira vez que se liga.** Para
+religar depois de uma pausa, mude só a chave: com uma data nova, o que aconteceu durante a pausa ficaria
+de fora.
 
 #### 11. Confirmar a entrega
 
@@ -3141,7 +3143,8 @@ O ifes-ads reconhece a repetição, e liberar a mais não duplica nada.
 #### Desligar
 
 **Sempre pelo GPS**: troque a chave para `false` no `app.env`, rode o `check --deploy` e reinicie a
-aplicação, como no passo 10. Nada se perde, e tudo segue quando ela for religada. Tirar o segredo do
+aplicação, como no passo 10. **Não mexa no marco**: com ele igual, o que acontecer na pausa segue quando
+a integração for religada. Tirar o segredo do
 ifes-ads também interrompe, mas o GPS fica tentando, alerta e desiste de cada evento em 7 dias.
 
 #### Trocar o segredo
@@ -3852,10 +3855,10 @@ OPERAÇÃO
 [ ] Monitoramento externo de /diagnostico, apontado DEPOIS de ele responder 200 (§21.1)
 [ ] ps-verificar ativo; alerta de teste recebido
 [ ] Timers ativos: ps-backup, ps-verificar, ps-diagnostico, ps-limpeza, ps-avisos, ps-ifes-ads, certbot
-[ ] Marco do ifes-ads: INTEGRACAO_IFES_ADS_DESDE no app.env, anterior à primeira publicação de Edital
 [ ] Integração com o ifes-ads (opcional; não bloqueia o go-live): ( ) fica desligada, chave em false
     ( ) ligada pela §21.5 — encarregado de dados em ____/____ ; política de privacidade publicada em
-    ____/____ ; mesmo segredo nos dois servidores e no cofre; passo 9 = payload_invalido; passo 11 conferido
+    ____/____ ; marco (INTEGRACAO_IFES_ADS_DESDE) com a data do dia em que se ligou: ____/____ ;
+    mesmo segredo nos dois servidores e no cofre; passo 9 = payload_invalido; passo 11 conferido
 [ ] Procedimento de atualização e de rollback lido pela equipe (§22, §23)
 [ ] Runbook (§24) acessível fora da VM
 [ ] Canal de atendimento de cada unidade ativa preenchido na tela "Unidades", e atendido por alguém
