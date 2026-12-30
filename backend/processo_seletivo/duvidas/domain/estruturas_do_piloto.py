@@ -114,7 +114,9 @@ ESTADOS = (
 )
 
 TELA, AVALIACAO = "TELA", "AVALIACAO"
-ORIGENS = (TELA, AVALIACAO)
+# A conversa de um administrador consigo mesmo (253): fora do piloto e fora da avaliação.
+EXPERIMENTO = "EXPERIMENTO"
+ORIGENS = (TELA, AVALIACAO, EXPERIMENTO)
 
 # ---- os motivos de recusa da conferência (contracts/saida-do-modelo.md §3) -------------------
 
@@ -131,6 +133,17 @@ def _ato_em_palavras(ato: AtoPublicado) -> str:
     if ato.ato == ORIGINAL:
         return f"Publicação original de {quando}"
     return f"Retificação publicada em {quando}"
+
+
+@dataclass(frozen=True)
+class Medidas:
+    """O que se mediu numa troca. Fora do banco: só o experimento a guarda (253)."""
+
+    segundos: float
+    tokens_medidos: int | None = None
+    tokens_lidos: int | None = None
+    tokens_escritos: int | None = None
+    instalacao: str = ""
 
 
 @dataclass(frozen=True)

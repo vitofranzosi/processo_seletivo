@@ -83,7 +83,8 @@ def test_depois_so_as_trocas_ate_a_data_e_so_a_tabela_do_piloto(edital, hoje):
     assert list(TrocaDoPiloto.objects.values_list("pk", flat=True)) == [depois.pk]
     assert Edital.objects.filter(pk=edital.pk).exists()
     exclusoes = [c["sql"] for c in consultas.captured_queries if c["sql"].startswith("DELETE")]
-    assert exclusoes and all('"duvidas_trocadopiloto"' in sql for sql in exclusoes)
+    # A das medidas do experimento (253) entra por referência, e nada tem do piloto.
+    assert exclusoes and all('"duvidas_trocado' in sql for sql in exclusoes)
 
 
 def test_a_exclusao_fica_na_trilha_com_a_contagem_e_o_relatorio(edital, hoje):

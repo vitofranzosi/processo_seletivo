@@ -49,6 +49,10 @@ class DoAmbiente:
         return settings.ASSISTENTE_MODELO
 
     @property
+    def endereco(self):
+        return settings.ASSISTENTE_ENDERECO
+
+    @property
     def contexto(self):
         return settings.ASSISTENTE_CONTEXTO_TOKENS
 
@@ -86,6 +90,7 @@ class Institucional:
         self.vigente = vigente
         self.suspenso = vigente.suspenso
         self.modelo = vigente.configuracao.modelo
+        self.endereco = vigente.configuracao.endereco
         self.contexto = vigente.configuracao.contexto
         self.simultaneas = vigente.configuracao.simultaneas
         self.contador = vigente.contador
