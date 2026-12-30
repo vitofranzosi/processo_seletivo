@@ -1,0 +1,813 @@
+{
+ "modelo": "ingresso-por-sorteio-com-reserva",
+ "origem": {
+  "banco": "ps_poc_exp_hml",
+  "unidade": "cefor",
+  "edital": "518/2027",
+  "vagas_do_P01": {
+   "na_versao_vigente": 42,
+   "nas_tabelas_do_edital": 40
+  }
+ },
+ "destino": {
+  "banco": "ps_poc_exp_prd",
+  "unidade": "campus-poc",
+  "edital": "737/2027"
+ },
+ "estrutural": {
+  "esquema": [
+   34,
+   34
+  ],
+  "contagens": {
+   "profiles": [
+    7,
+    7
+   ],
+   "schedule": [
+    17,
+    17
+   ],
+   "stages": [
+    3,
+    3
+   ],
+   "sections": [
+    22,
+    22
+   ],
+   "documentRequirements": [
+    9,
+    9
+   ],
+   "attachments": [
+    1,
+    1
+   ],
+   "priorityGroups": [
+    0,
+    0
+   ]
+  },
+  "identidades_mapeadas": 118,
+  "identidades_da_origem_que_chegaram_ao_destino": 0,
+  "vagas_do_P01_no_destino": 42,
+  "diferencas_esperadas_por_regra": {
+   "o contato é do destino, e não viaja (238, FR-14007)": 1,
+   "a extração do sorteio é de cada certame (116, FR-3715)": 1,
+   "identificação do Edital de destino (023, FR-007)": 2,
+   "identificação do Processo de destino (023, FR-007)": 2
+  },
+  "diferencas_inesperadas": []
+ },
+ "funcional": {
+  "origem": {
+   "P01/SORTEIO-P01": {
+    "configuracao": "confere",
+    "ordem e corte": "confere"
+   },
+   "P02/SORTEIO-P02": {
+    "configuracao": "confere",
+    "ordem e corte": "confere"
+   },
+   "P03/SORTEIO-P03": {
+    "configuracao": "confere",
+    "ordem e corte": "confere"
+   },
+   "P04/SORTEIO-P04": {
+    "configuracao": "confere",
+    "ordem e corte": "confere"
+   },
+   "P05/SORTEIO-P05": {
+    "configuracao": "confere",
+    "ordem e corte": "confere"
+   },
+   "P06/SORTEIO-P06": {
+    "configuracao": "confere",
+    "ordem e corte": "confere"
+   },
+   "P07/SORTEIO-P07": {
+    "configuracao": "confere",
+    "ordem e corte": "confere"
+   }
+  },
+  "destino": {
+   "P01/SORTEIO-P01": {
+    "configuracao": "confere",
+    "ordem e corte": "confere"
+   },
+   "P02/SORTEIO-P02": {
+    "configuracao": "confere",
+    "ordem e corte": "confere"
+   },
+   "P03/SORTEIO-P03": {
+    "configuracao": "confere",
+    "ordem e corte": "confere"
+   },
+   "P04/SORTEIO-P04": {
+    "configuracao": "confere",
+    "ordem e corte": "confere"
+   },
+   "P05/SORTEIO-P05": {
+    "configuracao": "confere",
+    "ordem e corte": "confere"
+   },
+   "P06/SORTEIO-P06": {
+    "configuracao": "confere",
+    "ordem e corte": "confere"
+   },
+   "P07/SORTEIO-P07": {
+    "configuracao": "confere",
+    "ordem e corte": "confere"
+   }
+  },
+  "sorteio_lado_a_lado": [
+   {
+    "perfil": "P01",
+    "recorte": "ampla",
+    "candidatos": 261,
+    "alvo": [
+     30,
+     30,
+     30
+    ],
+    "dentro_do_corte": [
+     45,
+     45,
+     45
+    ],
+    "primeiros_na_origem": [
+     "F0111",
+     "F0202",
+     "F0216",
+     "F0228",
+     "F0033"
+    ],
+    "primeiros_no_destino": [
+     "F0202",
+     "F0026",
+     "F0049",
+     "F0188",
+     "F0193"
+    ],
+    "mesma_ordem_origem_e_destino": false,
+    "mesma_ordem_com_as_identidades_da_origem": true
+   },
+   {
+    "perfil": "P01",
+    "recorte": "reservada 1",
+    "candidatos": 75,
+    "alvo": [
+     10,
+     10,
+     10
+    ],
+    "dentro_do_corte": [
+     25,
+     25,
+     25
+    ],
+    "primeiros_na_origem": [
+     "F0183",
+     "F0145",
+     "F0182",
+     "F0194",
+     "F0135"
+    ],
+    "primeiros_no_destino": [
+     "F0184",
+     "F0144",
+     "F0191",
+     "F0207",
+     "F0198"
+    ],
+    "mesma_ordem_origem_e_destino": false,
+    "mesma_ordem_com_as_identidades_da_origem": true
+   },
+   {
+    "perfil": "P01",
+    "recorte": "reservada 2",
+    "candidatos": 51,
+    "alvo": [
+     2,
+     2,
+     2
+    ],
+    "dentro_do_corte": [
+     17,
+     17,
+     17
+    ],
+    "primeiros_na_origem": [
+     "F0231",
+     "F0248",
+     "F0241",
+     "F0230",
+     "F0253"
+    ],
+    "primeiros_no_destino": [
+     "F0259",
+     "F0254",
+     "F0243",
+     "F0213",
+     "F0231"
+    ],
+    "mesma_ordem_origem_e_destino": false,
+    "mesma_ordem_com_as_identidades_da_origem": true
+   },
+   {
+    "perfil": "P02",
+    "recorte": "ampla",
+    "candidatos": 255,
+    "alvo": [
+     28,
+     28,
+     28
+    ],
+    "dentro_do_corte": [
+     43,
+     43,
+     43
+    ],
+    "primeiros_na_origem": [
+     "F0109",
+     "F0001",
+     "F0091",
+     "F0247",
+     "F0069"
+    ],
+    "primeiros_no_destino": [
+     "F0074",
+     "F0011",
+     "F0210",
+     "F0108",
+     "F0194"
+    ],
+    "mesma_ordem_origem_e_destino": false,
+    "mesma_ordem_com_as_identidades_da_origem": true
+   },
+   {
+    "perfil": "P02",
+    "recorte": "reservada 1",
+    "candidatos": 75,
+    "alvo": [
+     10,
+     10,
+     10
+    ],
+    "dentro_do_corte": [
+     25,
+     25,
+     25
+    ],
+    "primeiros_na_origem": [
+     "F0144",
+     "F0199",
+     "F0186",
+     "F0154",
+     "F0150"
+    ],
+    "primeiros_no_destino": [
+     "F0164",
+     "F0138",
+     "F0143",
+     "F0190",
+     "F0161"
+    ],
+    "mesma_ordem_origem_e_destino": false,
+    "mesma_ordem_com_as_identidades_da_origem": true
+   },
+   {
+    "perfil": "P02",
+    "recorte": "reservada 2",
+    "candidatos": 51,
+    "alvo": [
+     2,
+     2,
+     2
+    ],
+    "dentro_do_corte": [
+     17,
+     17,
+     17
+    ],
+    "primeiros_na_origem": [
+     "F0230",
+     "F0213",
+     "F0217",
+     "F0225",
+     "F0254"
+    ],
+    "primeiros_no_destino": [
+     "F0217",
+     "F0246",
+     "F0223",
+     "F0211",
+     "F0227"
+    ],
+    "mesma_ordem_origem_e_destino": false,
+    "mesma_ordem_com_as_identidades_da_origem": true
+   },
+   {
+    "perfil": "P03",
+    "recorte": "ampla",
+    "candidatos": 255,
+    "alvo": [
+     28,
+     28,
+     28
+    ],
+    "dentro_do_corte": [
+     43,
+     43,
+     43
+    ],
+    "primeiros_na_origem": [
+     "F0100",
+     "F0174",
+     "F0008",
+     "F0107",
+     "F0020"
+    ],
+    "primeiros_no_destino": [
+     "F0056",
+     "F0241",
+     "F0131",
+     "F0002",
+     "F0202"
+    ],
+    "mesma_ordem_origem_e_destino": false,
+    "mesma_ordem_com_as_identidades_da_origem": true
+   },
+   {
+    "perfil": "P03",
+    "recorte": "reservada 1",
+    "candidatos": 75,
+    "alvo": [
+     10,
+     10,
+     10
+    ],
+    "dentro_do_corte": [
+     25,
+     25,
+     25
+    ],
+    "primeiros_na_origem": [
+     "F0203",
+     "F0192",
+     "F0193",
+     "F0195",
+     "F0160"
+    ],
+    "primeiros_no_destino": [
+     "F0147",
+     "F0185",
+     "F0148",
+     "F0153",
+     "F0195"
+    ],
+    "mesma_ordem_origem_e_destino": false,
+    "mesma_ordem_com_as_identidades_da_origem": true
+   },
+   {
+    "perfil": "P03",
+    "recorte": "reservada 2",
+    "candidatos": 51,
+    "alvo": [
+     2,
+     2,
+     2
+    ],
+    "dentro_do_corte": [
+     17,
+     17,
+     17
+    ],
+    "primeiros_na_origem": [
+     "F0246",
+     "F0222",
+     "F0207",
+     "F0224",
+     "F0253"
+    ],
+    "primeiros_no_destino": [
+     "F0250",
+     "F0226",
+     "F0207",
+     "F0222",
+     "F0224"
+    ],
+    "mesma_ordem_origem_e_destino": false,
+    "mesma_ordem_com_as_identidades_da_origem": true
+   },
+   {
+    "perfil": "P04",
+    "recorte": "ampla",
+    "candidatos": 255,
+    "alvo": [
+     28,
+     28,
+     28
+    ],
+    "dentro_do_corte": [
+     43,
+     43,
+     43
+    ],
+    "primeiros_na_origem": [
+     "F0083",
+     "F0042",
+     "F0060",
+     "F0098",
+     "F0204"
+    ],
+    "primeiros_no_destino": [
+     "F0179",
+     "F0029",
+     "F0000",
+     "F0209",
+     "F0010"
+    ],
+    "mesma_ordem_origem_e_destino": false,
+    "mesma_ordem_com_as_identidades_da_origem": true
+   },
+   {
+    "perfil": "P04",
+    "recorte": "reservada 1",
+    "candidatos": 75,
+    "alvo": [
+     10,
+     10,
+     10
+    ],
+    "dentro_do_corte": [
+     25,
+     25,
+     25
+    ],
+    "primeiros_na_origem": [
+     "F0191",
+     "F0130",
+     "F0178",
+     "F0138",
+     "F0190"
+    ],
+    "primeiros_no_destino": [
+     "F0140",
+     "F0182",
+     "F0169",
+     "F0148",
+     "F0167"
+    ],
+    "mesma_ordem_origem_e_destino": false,
+    "mesma_ordem_com_as_identidades_da_origem": true
+   },
+   {
+    "perfil": "P04",
+    "recorte": "reservada 2",
+    "candidatos": 51,
+    "alvo": [
+     2,
+     2,
+     2
+    ],
+    "dentro_do_corte": [
+     17,
+     17,
+     17
+    ],
+    "primeiros_na_origem": [
+     "F0230",
+     "F0226",
+     "F0239",
+     "F0247",
+     "F0248"
+    ],
+    "primeiros_no_destino": [
+     "F0242",
+     "F0248",
+     "F0221",
+     "F0220",
+     "F0245"
+    ],
+    "mesma_ordem_origem_e_destino": false,
+    "mesma_ordem_com_as_identidades_da_origem": true
+   },
+   {
+    "perfil": "P05",
+    "recorte": "ampla",
+    "candidatos": 255,
+    "alvo": [
+     28,
+     28,
+     28
+    ],
+    "dentro_do_corte": [
+     43,
+     43,
+     43
+    ],
+    "primeiros_na_origem": [
+     "F0084",
+     "F0109",
+     "F0110",
+     "F0009",
+     "F0116"
+    ],
+    "primeiros_no_destino": [
+     "F0162",
+     "F0229",
+     "F0221",
+     "F0227",
+     "F0080"
+    ],
+    "mesma_ordem_origem_e_destino": false,
+    "mesma_ordem_com_as_identidades_da_origem": true
+   },
+   {
+    "perfil": "P05",
+    "recorte": "reservada 1",
+    "candidatos": 75,
+    "alvo": [
+     10,
+     10,
+     10
+    ],
+    "dentro_do_corte": [
+     25,
+     25,
+     25
+    ],
+    "primeiros_na_origem": [
+     "F0181",
+     "F0159",
+     "F0166",
+     "F0155",
+     "F0149"
+    ],
+    "primeiros_no_destino": [
+     "F0199",
+     "F0177",
+     "F0149",
+     "F0203",
+     "F0152"
+    ],
+    "mesma_ordem_origem_e_destino": false,
+    "mesma_ordem_com_as_identidades_da_origem": true
+   },
+   {
+    "perfil": "P05",
+    "recorte": "reservada 2",
+    "candidatos": 51,
+    "alvo": [
+     2,
+     2,
+     2
+    ],
+    "dentro_do_corte": [
+     17,
+     17,
+     17
+    ],
+    "primeiros_na_origem": [
+     "F0247",
+     "F0211",
+     "F0222",
+     "F0214",
+     "F0235"
+    ],
+    "primeiros_no_destino": [
+     "F0248",
+     "F0220",
+     "F0234",
+     "F0240",
+     "F0250"
+    ],
+    "mesma_ordem_origem_e_destino": false,
+    "mesma_ordem_com_as_identidades_da_origem": true
+   },
+   {
+    "perfil": "P06",
+    "recorte": "ampla",
+    "candidatos": 255,
+    "alvo": [
+     28,
+     28,
+     28
+    ],
+    "dentro_do_corte": [
+     43,
+     43,
+     43
+    ],
+    "primeiros_na_origem": [
+     "F0014",
+     "F0136",
+     "F0134",
+     "F0139",
+     "F0099"
+    ],
+    "primeiros_no_destino": [
+     "F0143",
+     "F0047",
+     "F0054",
+     "F0132",
+     "F0175"
+    ],
+    "mesma_ordem_origem_e_destino": false,
+    "mesma_ordem_com_as_identidades_da_origem": true
+   },
+   {
+    "perfil": "P06",
+    "recorte": "reservada 1",
+    "candidatos": 75,
+    "alvo": [
+     10,
+     10,
+     10
+    ],
+    "dentro_do_corte": [
+     25,
+     25,
+     25
+    ],
+    "primeiros_na_origem": [
+     "F0143",
+     "F0161",
+     "F0135",
+     "F0150",
+     "F0130"
+    ],
+    "primeiros_no_destino": [
+     "F0140",
+     "F0184",
+     "F0199",
+     "F0201",
+     "F0131"
+    ],
+    "mesma_ordem_origem_e_destino": false,
+    "mesma_ordem_com_as_identidades_da_origem": true
+   },
+   {
+    "perfil": "P06",
+    "recorte": "reservada 2",
+    "candidatos": 51,
+    "alvo": [
+     2,
+     2,
+     2
+    ],
+    "dentro_do_corte": [
+     17,
+     17,
+     17
+    ],
+    "primeiros_na_origem": [
+     "F0227",
+     "F0246",
+     "F0240",
+     "F0254",
+     "F0242"
+    ],
+    "primeiros_no_destino": [
+     "F0209",
+     "F0248",
+     "F0247",
+     "F0252",
+     "F0211"
+    ],
+    "mesma_ordem_origem_e_destino": false,
+    "mesma_ordem_com_as_identidades_da_origem": true
+   },
+   {
+    "perfil": "P07",
+    "recorte": "ampla",
+    "candidatos": 255,
+    "alvo": [
+     28,
+     28,
+     28
+    ],
+    "dentro_do_corte": [
+     43,
+     43,
+     43
+    ],
+    "primeiros_na_origem": [
+     "F0042",
+     "F0046",
+     "F0008",
+     "F0016",
+     "F0009"
+    ],
+    "primeiros_no_destino": [
+     "F0091",
+     "F0048",
+     "F0035",
+     "F0248",
+     "F0156"
+    ],
+    "mesma_ordem_origem_e_destino": false,
+    "mesma_ordem_com_as_identidades_da_origem": true
+   },
+   {
+    "perfil": "P07",
+    "recorte": "reservada 1",
+    "candidatos": 75,
+    "alvo": [
+     10,
+     10,
+     10
+    ],
+    "dentro_do_corte": [
+     25,
+     25,
+     25
+    ],
+    "primeiros_na_origem": [
+     "F0140",
+     "F0141",
+     "F0148",
+     "F0167",
+     "F0177"
+    ],
+    "primeiros_no_destino": [
+     "F0159",
+     "F0135",
+     "F0177",
+     "F0194",
+     "F0137"
+    ],
+    "mesma_ordem_origem_e_destino": false,
+    "mesma_ordem_com_as_identidades_da_origem": true
+   },
+   {
+    "perfil": "P07",
+    "recorte": "reservada 2",
+    "candidatos": 51,
+    "alvo": [
+     2,
+     2,
+     2
+    ],
+    "dentro_do_corte": [
+     17,
+     17,
+     17
+    ],
+    "primeiros_na_origem": [
+     "F0222",
+     "F0246",
+     "F0235",
+     "F0233",
+     "F0238"
+    ],
+    "primeiros_no_destino": [
+     "F0234",
+     "F0241",
+     "F0225",
+     "F0228",
+     "F0252"
+    ],
+    "mesma_ordem_origem_e_destino": false,
+    "mesma_ordem_com_as_identidades_da_origem": true
+   }
+  ]
+ },
+ "do_rascunho": {
+  "impeditivos": [
+   "common_draw_method_invalid"
+  ],
+  "origem": {
+   "ambiente": "homologacao",
+   "edital": "518/2027",
+   "exportado_em": "2026-12-30T18:10:51.088321+00:00",
+   "revisao": 4,
+   "situacao": "EM_ELABORACAO",
+   "tipo": "rascunho",
+   "titulo": "Ensaio em homologação — ingresso-por-sorteio-com-reserva",
+   "unidade": "cefor"
+  },
+  "vagas_do_P01": 40
+ },
+ "recusas": {
+  "anexo retirado do arquivo": "adulterado",
+  "arquivo qualquer": "nao_e_gps",
+  "exportado por GPS mais novo": "esquema_mais_novo",
+  "vaga alterada sem refazer o resumo": "adulterado"
+ },
+ "impeditivos_depois_de_importar": [
+  "common_draw_method_invalid"
+ ],
+ "segundos_da_importacao": 0.043,
+ "anexos_no_destino": [
+  {
+   "bytes": 72,
+   "congelado": true,
+   "nome": "requerimento-de-matricula.pdf",
+   "rotulo": "ANEXO II — REQUERIMENTO DE MATRÍCULA",
+   "sha256": "88c5fdddcad3ba26a093564e9e181e4801b333655ce294c97f3fc12bc70ff2ca"
+  }
+ ]
+}
