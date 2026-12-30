@@ -1,0 +1,140 @@
+{
+ "modelo": "ingresso-por-titulos-com-reserva",
+ "origem": {
+  "banco": "ps_poc_exp_hml",
+  "unidade": "cefor",
+  "edital": "447/2027",
+  "vagas_do_P01": {
+   "na_versao_vigente": 38,
+   "nas_tabelas_do_edital": 36
+  }
+ },
+ "destino": {
+  "banco": "ps_poc_exp_prd",
+  "unidade": "campus-poc",
+  "edital": "730/2027"
+ },
+ "estrutural": {
+  "esquema": [
+   34,
+   34
+  ],
+  "contagens": {
+   "profiles": [
+    5,
+    5
+   ],
+   "schedule": [
+    16,
+    16
+   ],
+   "stages": [
+    4,
+    4
+   ],
+   "sections": [
+    22,
+    22
+   ],
+   "documentRequirements": [
+    12,
+    12
+   ],
+   "attachments": [
+    1,
+    1
+   ],
+   "priorityGroups": [
+    0,
+    0
+   ]
+  },
+  "identidades_mapeadas": 133,
+  "identidades_da_origem_que_chegaram_ao_destino": 0,
+  "vagas_do_P01_no_destino": 38,
+  "diferencas_esperadas_por_regra": {
+   "o contato é do destino, e não viaja (238, FR-14007)": 1,
+   "identificação do Edital de destino (023, FR-007)": 2,
+   "identificação do Processo de destino (023, FR-007)": 2
+  },
+  "diferencas_inesperadas": []
+ },
+ "funcional": {
+  "origem": {
+   "P01/TITULOS-P01": {
+    "configuracao": "confere",
+    "ordem e corte": "confere"
+   },
+   "P02/TITULOS-P02": {
+    "configuracao": "confere",
+    "ordem e corte": "confere"
+   },
+   "P03/TITULOS-P03": {
+    "configuracao": "confere",
+    "ordem e corte": "confere"
+   },
+   "P04/TITULOS-P04": {
+    "configuracao": "confere",
+    "ordem e corte": "confere"
+   },
+   "P05/TITULOS-P05": {
+    "configuracao": "confere",
+    "ordem e corte": "confere"
+   }
+  },
+  "destino": {
+   "P01/TITULOS-P01": {
+    "configuracao": "confere",
+    "ordem e corte": "confere"
+   },
+   "P02/TITULOS-P02": {
+    "configuracao": "confere",
+    "ordem e corte": "confere"
+   },
+   "P03/TITULOS-P03": {
+    "configuracao": "confere",
+    "ordem e corte": "confere"
+   },
+   "P04/TITULOS-P04": {
+    "configuracao": "confere",
+    "ordem e corte": "confere"
+   },
+   "P05/TITULOS-P05": {
+    "configuracao": "confere",
+    "ordem e corte": "confere"
+   }
+  },
+  "sorteio_lado_a_lado": []
+ },
+ "do_rascunho": {
+  "impeditivos": [],
+  "origem": {
+   "ambiente": "homologacao",
+   "edital": "447/2027",
+   "exportado_em": "2026-12-30T18:10:02.178914+00:00",
+   "revisao": 4,
+   "situacao": "EM_ELABORACAO",
+   "tipo": "rascunho",
+   "titulo": "Ensaio em homologação — ingresso-por-titulos-com-reserva",
+   "unidade": "cefor"
+  },
+  "vagas_do_P01": 36
+ },
+ "recusas": {
+  "anexo retirado do arquivo": "adulterado",
+  "arquivo qualquer": "nao_e_gps",
+  "exportado por GPS mais novo": "esquema_mais_novo",
+  "vaga alterada sem refazer o resumo": "adulterado"
+ },
+ "impeditivos_depois_de_importar": [],
+ "segundos_da_importacao": 0.064,
+ "anexos_no_destino": [
+  {
+   "bytes": 72,
+   "congelado": true,
+   "nome": "requerimento-de-matricula.pdf",
+   "rotulo": "ANEXO II — REQUERIMENTO DE MATRÍCULA",
+   "sha256": "88c5fdddcad3ba26a093564e9e181e4801b333655ce294c97f3fc12bc70ff2ca"
+  }
+ ]
+}

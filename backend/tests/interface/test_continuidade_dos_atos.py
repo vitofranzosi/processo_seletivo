@@ -174,6 +174,9 @@ INVENTARIO = {
     "reaproveitar": (FORA, FORA_ELABORACAO),
     "importar": (FORA, FORA_ELABORACAO),
     "importar-confirmar": (FORA, FORA_ELABORACAO),
+    # O Edital exportado (255): a importação é da elaboração, e a exportação entrega um arquivo.
+    "importar-exportado": (FORA, FORA_ELABORACAO),
+    "exportar-edital": (FORA, FORA_ARQUIVO),
     "importacao-conferir-item": (FORA, FORA_ELABORACAO),
     "reprogramar-cronograma": (FORA, FORA_ELABORACAO),
     "modelo-de-edital-aplicar": (FORA, FORA_ELABORACAO),
@@ -220,7 +223,7 @@ INVENTARIO = {
     "apoio-reenviar-confirmacao": (FORA, FORA_APOIO),
     "apoio-recuperar": (FORA, FORA_APOIO),
     "acessos-conceder": (FORA, FORA_ADMINISTRACAO),
-    "acessos-revogar": (FORA, FORA_ADMINISTRACAO),
+    "acessos-pessoa-papeis": (FORA, FORA_ADMINISTRACAO),
     "acessos-pessoa-suspender": (FORA, FORA_ADMINISTRACAO),
     "acessos-pessoa-reverter": (FORA, FORA_ADMINISTRACAO),
     "acessos-formalizacao": (FORA, FORA_ADMINISTRACAO),

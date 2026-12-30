@@ -45,6 +45,8 @@ AUTOCONCESSAO = "autoconcessao"
 MOTIVO_OBRIGATORIO = "motivo_obrigatorio"
 PAPEL_INEXISTENTE = "papel_inexistente"
 PAPEL_SO_POR_IMPLANTACAO = "papel_so_por_implantacao"
+ACESSO_MUDOU = "acesso_mudou"
+NADA_A_ALTERAR = "nada_a_alterar"
 VINCULO_JA_VIGENTE = "vinculo_ja_vigente"
 VINCULO_JA_REVOGADO = "vinculo_ja_revogado"
 ESCOPO_INVALIDO = "escopo_invalido"
@@ -356,6 +358,71 @@ def revogar(ator, *, vinculo, motivo, now, correlation_id=""):
             raise ja_revogado from erro
         _registrar(ator, permissao, "ACESSO_REVOGAR", vinculo, now, correlation_id, motivo)
     return revogacao
+
+
+def papeis_na_unidade(pessoa, escopo):
+    """Os papéis operacionais vigentes da pessoa na unidade, com o vínculo de cada um (254).
+
+    O Administrador de acessos fica fora: é do nível acima, e a unidade não o altera (`FR-3108`).
+    """
+    return list(
+        vigentes()
+        .filter(pessoa=pessoa, escopo=escopo, papel__in=_papeis_operacionais())
+        .select_related("pessoa")
+        .order_by("concedido_em", "id")
+    )
+
+
+def conferir_alteracao(ator, *, pessoa, escopo, papeis, tinha):
+    """`(papéis a conceder, vínculos a revogar)`, ou a recusa, sem gravar nada (254, FR-15803).
+
+    `papeis` é o conjunto que a pessoa passa a ter, e `tinha`, o que a tela mostrou. Sem comparar os
+    dois com o banco, o papel que outra pessoa concedeu nesse meio-tempo seria retirado por alguém
+    que nunca o viu.
+    """
+    papeis, tinha = set(papeis), set(tinha)
+    for papel in sorted(papeis | tinha):
+        _autoridade(ator, escopo=escopo, papel=papel)
+    require_permission(ator, GERIR, institution_scope=escopo)
+    _recusar_proprio(ator, pessoa)
+    atuais = papeis_na_unidade(pessoa, escopo)
+    tem = {vinculo.papel for vinculo in atuais}
+    if tem != tinha:
+        raise DomainError(
+            ACESSO_MUDOU,
+            f"Os papéis de {nome_legivel(pessoa)} mudaram depois que você abriu esta página. "
+            "Confira de novo, a partir do que vale agora.",
+            409,
+        )
+    novos = sorted(papeis - tem)
+    retirados = [vinculo for vinculo in atuais if vinculo.papel not in papeis]
+    if not novos and not retirados:
+        raise DomainError(NADA_A_ALTERAR, "Nada mudou. Marque ou desmarque ao menos um papel.", 422)
+    for papel in novos:
+        conferir_concessao(ator, pessoa=pessoa, escopo=escopo, papel=papel)
+    return novos, retirados
+
+
+def alterar_papeis(ator, *, pessoa, escopo, papeis, tinha, motivo, now, correlation_id=""):
+    """Concede e revoga vários papéis de uma pessoa num ato: ou tudo, ou nada (254, FR-15804).
+
+    Cada papel continua com o seu vínculo e o seu evento, por `conceder` e `revogar`, que conferem o
+    que sempre conferiram. A correlação comum é o que diz, na trilha, que foi uma operação só.
+    """
+    motivo = _exigir_motivo(motivo)
+    with transaction.atomic():
+        # A mesma trava das duas funções chamadas: quem alterar a mesma pessoa espera, e relê.
+        get_user_model().objects.select_for_update().filter(pk=pessoa.pk).first()
+        pessoa.refresh_from_db()
+        novos, retirados = conferir_alteracao(
+            ator, pessoa=pessoa, escopo=escopo, papeis=papeis, tinha=tinha
+        )
+        comum = {"motivo": motivo, "now": now, "correlation_id": correlation_id}
+        for papel in novos:
+            conceder(ator, pessoa=pessoa, escopo=escopo, papel=papel, **comum)
+        for vinculo in retirados:
+            revogar(ator, vinculo=vinculo, **comum)
+    return novos, retirados
 
 
 def conceder_administracao_institucional(*, pessoa, motivo, adicional, now, correlation_id=""):
