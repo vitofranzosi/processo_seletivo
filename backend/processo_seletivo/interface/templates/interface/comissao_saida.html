@@ -1,0 +1,44 @@
+{% extends "interface/base.html" %}{% load interface_extras %}
+{% block titulo %}Conferir saída — {{ processo.institutional_code }}{% endblock %}
+{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} <a href="{% url 'interface:lista' %}">Processos Seletivos</a> › <a href="{% url 'interface:processo-detalhe' processo.id %}">{{ processo.institutional_code }}</a> › <a href="{{ voltar }}">{% if da_comissao %}Comissão{% else %}Alocação por Etapa{% endif %}</a> › <span aria-current="page">Conferir</span></nav>{% endblock %}
+{% block conteudo %}
+{% comment %}
+A conferência das duas saídas (248, FR-15104, FR-15105): da comissão inteira, ou de Etapas, na matriz.
+Sair levava as avaliações pendentes junto, com um clique e sem uma palavra. Nada foi gravado ainda.
+{% endcomment %}
+<h1>{% if da_comissao %}Confira antes de remover{% else %}Confira antes de salvar a alocação{% endif %}</h1>
+<p class="sub">{{ processo.title }} — <span class="codigo">{{ processo.institutional_code }}</span></p>
+
+{% if pendentes %}
+<p class="aviso" role="status"><strong>{{ pendentes }} {{ pendentes|plural:"avaliação pendente vai,avaliações pendentes vão" }} ficar sem quem {{ pendentes|plural:"a,as" }} conclua.</strong>
+  O GPS não {{ pendentes|plural:"a,as" }} passa a ninguém sozinho: depois de confirmar, redistribua na Distribuição da Etapa. O Centro de Controle do Edital vai pedir.</p>
+{% endif %}
+
+{% for saida in saidas %}
+<section aria-labelledby="saida-{{ forloop.counter }}" class="consequencias">
+  <h2 id="saida-{{ forloop.counter }}">{% rotulo_ou_nome saida.membro.display_label saida.membro.identity_subject %}</h2>
+  <ul>
+    {% if da_comissao %}<li>Deixa a comissão{% if saida.membro.funcao == "PRESIDENTE" %} e a presidência{% endif %}.</li>{% endif %}
+    {% for etapa in saida.etapas %}
+    <li>Deixa {{ etapa.nome }}, no Edital {{ etapa.edital.number }}/{{ etapa.edital.year }}{% if etapa.pendentes %}: <strong>{{ etapa.pendentes }} {{ etapa.pendentes|plural:"avaliação pendente,avaliações pendentes" }}</strong>{% endif %}.</li>
+    {% endfor %}
+    {% for conferencia in saida.conferencias %}
+    <li>Deixa de conferir os documentos da convocação do Edital {{ conferencia.edital.number }}/{{ conferencia.edital.year }}.</li>
+    {% endfor %}
+    {% if saida.concluidas %}<li>{{ saida.concluidas|plural:"A avaliação que já concluiu continua,As avaliações que já concluiu continuam" }} valendo ({{ saida.concluidas }}).</li>{% endif %}
+  </ul>
+</section>
+{% endfor %}
+
+<form method="post" action="{{ voltar }}" class="confirmar">
+  {% csrf_token %}
+  <input type="hidden" name="confirmado" value="1">
+  <input type="hidden" name="chave_idempotencia" value="{{ chave_idempotencia }}">
+  {% for nome, valor in campos %}<input type="hidden" name="{{ nome }}" value="{{ valor }}">
+  {% endfor %}
+  <p class="salvar">
+    <button type="submit" class="botao{% if da_comissao %} perigoso{% endif %}">{% if da_comissao %}Remover da comissão{% else %}Salvar alocação{% endif %}</button>
+    <a href="{{ voltar }}" class="acao">Cancelar e voltar</a>
+  </p>
+</form>
+{% endblock %}

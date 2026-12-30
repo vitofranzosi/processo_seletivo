@@ -508,6 +508,24 @@ def situacoes_da_etapa(f):
     a_avaliar = min(
         max((f.get("sem_conclusao") or 0) - (f.get("carentes") or 0), 0), abertas - carentes
     )
+    # A que só espera quem saiu da Etapa não é de avaliador nenhum: é de quem conduz, redistribuir
+    # (248, FR-15101). Dizê-la "avaliar" mandava o Centro nomear quem não tinha nada a concluir.
+    a_avaliar = max(a_avaliar - (f.get("sem_quem_conclua") or 0), 0)
+    paradas = min(f.get("paradas") or 0, abertas)
+    if paradas:
+        providencias.append(
+            _c(
+                PENDENTE,
+                natureza=DISTRIBUIR,
+                ato="Redistribuir "
+                + _n(paradas, "inscrição", "inscrições")
+                + " de quem saiu da Etapa",
+                responsavel=CONDUZ,
+                url=f"{url}#avaliacoes-paradas" if url else "",
+                contagem=paradas,
+                nota=nota,
+            )
+        )
     minhas = min(f.get("minhas") or 0, a_avaliar) if a_avaliar else 0
     if minhas:
         providencias.append(
@@ -2749,6 +2767,8 @@ class _Leitor:
                     participantes=resumo_da_tela.get("participantes", resumo_da_tela["inscricoes"]),
                     carentes=resumo_da_tela["carentes"],
                     sem_conclusao=resumo_da_tela["sem_conclusao"],
+                    paradas=resumo_da_tela["paradas"],
+                    sem_quem_conclua=resumo_da_tela["sem_quem_conclua"],
                     prontas=resumo_da_tela.get("prontas", 0),
                     consolidadas=resumo_da_tela.get("consolidadas", 0),
                     reavaliacoes=resumo_da_tela.get("reavaliacoes", 0),
@@ -2774,7 +2794,12 @@ class _Leitor:
             fatos["fim"] = periodo_da_etapa(self.conteudo, etapa)[1]
             resumo, providencias = situacoes_da_etapa(fatos)
             for celula in providencias:
-                self._acrescentar(celula, onde=nome, chave=("etapa", eid))
+                # **Cada ato da Etapa tem a sua chave** (248, FR-15116). Com a da Etapa só, Minhas
+                # atividades fundia numa linha os atos diferentes dela, como se fossem o mesmo ato
+                # por duas bases, e o segundo sumia.
+                self._acrescentar(
+                    celula, onde=nome, chave=("etapa", eid, celula.natureza, celula.ato)
+                )
             publicacao = None
             if declara_publicacao_propria(etapa) and not em_curso:
                 publicacao = self._publicacao_propria(etapa)
@@ -4243,6 +4268,11 @@ class _Leitor:
                 url_da_saida=(
                     reverse("interface:retificar", args=[self.edital.id])
                     if celula.quem_resolve == RETIFICA and self.alcance.retifica
+                    # Sem presidência, quem conduz a designa na comissão (248, FR-15113). A linha
+                    # trazia o endereço e a tela não o mostrava: dizia à gestora que quem resolve
+                    # é "quem conduz a seleção", que era ela.
+                    else celula.url
+                    if celula.natureza == ALOCAR and self.alcance.conduz
                     else ""
                 ),
                 chave=chave
