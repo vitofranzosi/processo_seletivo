@@ -51,6 +51,7 @@ from processo_seletivo.editais.domain.documentos import (
     problemas_da_assinatura,
     problemas_da_condicao,
     problemas_do_momento,
+    requerimentos_em_documento,
     rotulo_da_modalidade,
 )
 from processo_seletivo.editais.domain.etapas import (
@@ -2749,6 +2750,7 @@ def validate_for_publication(
     findings.extend(_coerencia_dos_documentos_exigidos(snapshot))
     findings.extend(_momento_dos_documentos_exigidos(snapshot))
     findings.extend(_assinatura_do_responsavel(snapshot))
+    findings.extend(_requerimento_pedido_duas_vezes(snapshot, ato=ato))
     findings.extend(_condicao_dos_documentos_exigidos(snapshot))
     findings.extend(_coerencia_dos_anexos(snapshot))
     findings.extend(_anexo_citado_sem_rotulo(snapshot, ato=ato))
@@ -4685,6 +4687,37 @@ def _assinatura_do_responsavel(snapshot: dict) -> list[ValidationFinding]:
         for identidade, campo, mensagem in problemas_da_assinatura(
             requisitos, pede_requerimento=pede
         )
+    ]
+
+
+REQUERIMENTO_PEDIDO_DUAS_VEZES = "matriculation_request_asked_twice"
+
+
+def _requerimento_pedido_duas_vezes(snapshot: dict, *, ato: str) -> list[ValidationFinding]:
+    """O Requerimento pelo GPS e também como documento exigido (029, FR-395a).
+
+    Três modelos do GPS o trazem como documento, e ligar o formulário sem retirá-lo faz a pessoa
+    responder duas vezes. Conferido o arquivo, só o formulário ainda muda, e os dois divergem.
+
+    **Aviso, e nunca impeditivo**: quem decide se os dois convivem é o Edital (FR-395), e o arquivo
+    pode ser outro papel. **Só na publicação**: a tela da Retificação não muda o momento do
+    formulário nem retira documento, e o aviso mandaria fazer o que ela não oferece.
+    """
+    if ato != ATO_DE_PUBLICACAO:
+        return []
+    if not (snapshot.get("matriculationRequest") or {}).get("moment"):
+        return []
+    return [
+        ValidationFinding(
+            Severity.WARNING,
+            REQUERIMENTO_PEDIDO_DUAS_VEZES,
+            "Este Edital pede o Requerimento de Matrícula pelo GPS e também como documento exigido "
+            f"(«{str(requisito.get('name')).strip()}»). A pessoa responderia a mesma coisa duas "
+            "vezes, e os dois podem divergir. Se o documento não for outro papel, retire-o em "
+            "Documentos exigidos antes de publicar.",
+            f"/documentRequirements/{posicao}/name",
+        )
+        for posicao, requisito in requerimentos_em_documento(snapshot.get("documentRequirements"))
     ]
 
 

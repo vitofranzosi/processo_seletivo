@@ -165,6 +165,7 @@ só com o formulário. Ela não toca na conferência do Edital, onde o aviso ent
 ### Suas
 
 - **D-1. Fazer a B, num PR pequeno, depois da `251`?** Recomendo **sim**. Não depende de resposta de ninguém: só avisa.
+  **Decidido em 30/12: sim**, e feito como FR-395a da `029`. Saiu antes da `251`, porque os arquivos são outros.
 - **D-2. Trocar os três modelos (a D)?** Recomendo **esperar o Cefor**. Se ele confirmar, sim.
 
 ### Para o Cefor
