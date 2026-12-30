@@ -12,11 +12,11 @@ interação saiu e a contagem não entrou, e repetir não acha nada. Ler em Pyth
 
 ## D-003 — A conversa termina antes de sumir
 
-**Decisão.** A sessão guarda o dia do último envio. Passados o corte menos um dia sem envio, a pergunta seguinte começa conversa nova. **Por quê.** A ordem de cada troca é a maior que
+**Decisão.** A sessão guarda o dia em que a conversa começou. Passado o corte menos um dia, a pergunta seguinte começa conversa nova. **Por quê.** A ordem de cada troca é a maior que
 existe mais um. Com todas as trocas apagadas, a mesma chave recomeçaria do 1, e a conversa se contaria duas vezes. Uma sessão pode durar mais que o prazo, porque se renova a cada uso.
-Terminada antes, a chave antiga nunca volta a gravar. Se só parte das trocas saiu, a ordem continua de onde estava. **O dia a mais** cobre a pergunta feita no último instante e gravada depois
-de o modelo responder. **Alternativa recusada.** Ver se a conversa ainda tem linha no banco: durante a espera da primeira resposta ela também não tem, e uma segunda aba partiria a
-conversa em duas.
+**O dia a mais** cobre a pergunta feita no último instante e gravada depois de o modelo responder. **Alternativas recusadas.** Contar do último envio: há envio que não grava nada (a
+sugestão que ainda pede a opção), e ele manteria viva uma conversa já apagada; a revisão de código achou. Ver se a conversa ainda tem linha no banco: durante a espera da primeira resposta
+ela também não tem, e uma segunda aba partiria a conversa em duas. **Custo.** Uma conversa não passa de 88 dias, mesmo em uso; o limite dela já é de 20 perguntas.
 
 ## D-004 — Um dia de folga no corte
 
