@@ -42,9 +42,16 @@ class ServicoConferido:
 
 
 def conferidos() -> list[ServicoConferido]:
-    """Um por endereço e modelo, da conferência mais recente. Não inclui o que está em uso."""
+    """Um por endereço e modelo, da conferência mais recente. Não inclui o que está em uso.
+
+    **Se o que está em uso parou**, a conferência nova dele entra: é o que se quer experimentar
+    antes de retomar. A de antes da suspensão, não, porque provou quem já não responde.
+    """
     em_uso = servico.ultima()
-    vistos = {(em_uso.endereco, em_uso.modelo)} if em_uso else set()
+    suspenso_em = em_uso.estado.suspenso_em if em_uso else None
+    atende = em_uso is not None and suspenso_em is None and servico.chave_legivel(em_uso)
+    do_em_uso = (em_uso.endereco, em_uso.modelo) if em_uso else None
+    vistos = {do_em_uso} if atende else set()
     espera = em_uso.espera if em_uso else nomes.ESPERA_PADRAO
     simultaneas = em_uso.simultaneas if em_uso else nomes.SIMULTANEAS_PADRAO
     achados = []
@@ -57,6 +64,8 @@ def conferidos() -> list[ServicoConferido]:
     ):
         par = (conferencia.chave.endereco, conferencia.modelo)
         if par in vistos:
+            continue
+        if par == do_em_uso and suspenso_em is not None and conferencia.criada_em <= suspenso_em:
             continue
         vistos.add(par)
         if conferencia.estado == nomes.APROVADA:

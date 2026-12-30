@@ -227,3 +227,12 @@ def test_o_edital_nunca_publicado_responde_como_o_inexistente(administradora, ce
     for pagina in (administradora.get(INICIO, dados), administradora.get(COMPATIBILIDADE)):
         assert "Sigiloso da 253" not in _texto(pagina)
         assert str(rascunho.pk) not in _texto(pagina)
+
+
+def test_o_convite_a_experimentar_so_aparece_quando_leva_a_este_modelo(administradora, cenario):
+    """O modelo em uso já se experimenta como está; conferi-lo de novo não o põe na lista."""
+    convite = "Experimente este modelo"
+    da_vez = ConferenciaDoServico.objects.get(modelo="conversa-27b")
+    endereco = "interface:servico-de-ia-conferencia"
+    assert convite not in _texto(administradora.get(reverse(endereco, args=[da_vez.pk])))
+    assert convite in _texto(administradora.get(reverse(endereco, args=[cenario.outro])))

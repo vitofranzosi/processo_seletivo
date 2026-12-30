@@ -245,23 +245,37 @@ def _exigir_modelo(ator, experimento):
     return modelo
 
 
-def _guardar_medidas(troca, *, raiz=None):
+def _guardar_medidas(experimento, troca, *, raiz=None):
+    """As medidas da troca, se a conversa ainda existe.
+
+    A resposta leva até quase dois minutos, e nesse tempo a conversa pode ter sido apagada, noutra
+    aba ou pela limpeza. A troca gravada depois disso não teria dono nem prazo: sai aqui.
+    """
     medidas = troca.medidas
-    TrocaDoExperimento.objects.create(
-        troca=troca,
-        raiz=raiz or troca.pk,
-        segundos=medidas.segundos,
-        tokens_medidos=medidas.tokens_medidos,
-        tokens_lidos=medidas.tokens_lidos,
-        tokens_escritos=medidas.tokens_escritos,
-        instalacao=medidas.instalacao,
-    )
+    with transaction.atomic():
+        # A mesma linha que `_apagar` trava: ou a exclusão já aconteceu, ou espera e leva a troca.
+        existe = Experimento.objects.select_for_update().filter(pk=experimento.pk).first()
+        if existe is None:
+            TrocaDoPiloto.objects.filter(pk=troca.pk).delete()
+        else:
+            TrocaDoExperimento.objects.create(
+                troca=troca,
+                raiz=raiz or troca.pk,
+                segundos=medidas.segundos,
+                tokens_medidos=medidas.tokens_medidos,
+                tokens_lidos=medidas.tokens_lidos,
+                tokens_escritos=medidas.tokens_escritos,
+                instalacao=medidas.instalacao,
+            )
+    if existe is None:
+        raise DomainError("not_found", "Recurso não encontrado.", 404)
     return troca
 
 
 def fazer_pergunta(ator, experimento, pergunta) -> TrocaDoPiloto:
     modelo = _exigir_modelo(ator, experimento)
     return _guardar_medidas(
+        experimento,
         perguntar(
             edital_id=experimento.edital_id,
             conversa=experimento.pk,
@@ -269,7 +283,7 @@ def fazer_pergunta(ator, experimento, pergunta) -> TrocaDoPiloto:
             instante=experimento.instante or timezone.now(),
             origem=EXPERIMENTO,
             servico=modelo.servico,
-        )
+        ),
     )
 
 
@@ -277,6 +291,7 @@ def escolher_sugestao(ator, experimento, *, codigo, perfil) -> TrocaDoPiloto:
     """A pergunta sugerida, que responde sem o modelo, como na página pública."""
     modelo = _exigir_modelo(ator, experimento)
     return _guardar_medidas(
+        experimento,
         responder_sugestao(
             edital_id=experimento.edital_id,
             conversa=experimento.pk,
@@ -285,24 +300,24 @@ def escolher_sugestao(ator, experimento, *, codigo, perfil) -> TrocaDoPiloto:
             instante=experimento.instante or timezone.now(),
             origem=EXPERIMENTO,
             servico=modelo.servico,
-        )
+        ),
     )
+
+
+def _medidas_da(experimento):
+    # Só as que têm medidas: um processo morto entre as duas gravações deixa a troca sem elas, e a
+    # conversa inteira não pode deixar de abrir por isso. A limpeza a leva com as outras.
+    return TrocaDoPiloto.objects.filter(
+        conversa=experimento.pk, origem=EXPERIMENTO, experimento__isnull=False
+    ).select_related("experimento")
 
 
 def trocas(experimento) -> list[TrocaDoPiloto]:
-    return list(
-        TrocaDoPiloto.objects.filter(conversa=experimento.pk, origem=EXPERIMENTO)
-        .select_related("experimento")
-        .order_by("ordem")
-    )
+    return list(_medidas_da(experimento).order_by("ordem"))
 
 
 def troca_do(experimento, ordem) -> TrocaDoPiloto:
-    achada = (
-        TrocaDoPiloto.objects.filter(conversa=experimento.pk, origem=EXPERIMENTO, ordem=ordem)
-        .select_related("experimento")
-        .first()
-    )
+    achada = _medidas_da(experimento).filter(ordem=ordem).first()
     if achada is None:
         raise DomainError("not_found", "Recurso não encontrado.", 404)
     return achada
@@ -358,7 +373,7 @@ def repetir(ator, experimento, *, ordem, modelo) -> tuple[Experimento, TrocaDoPi
         origem=EXPERIMENTO,
         servico=outro.servico,
     )
-    return novo, _guardar_medidas(feita, raiz=original.experimento.raiz)
+    return novo, _guardar_medidas(novo, feita, raiz=original.experimento.raiz)
 
 
 def em_outros_modelos(ator, troca) -> list[tuple[Experimento, TrocaDoPiloto]]:
@@ -406,8 +421,10 @@ def historico(ator):
 
 
 def _apagar(experimentos) -> int:
-    chaves = list(experimentos.values_list("pk", flat=True))
     with transaction.atomic():
+        # Travadas antes das trocas: a pergunta que ainda espera o modelo grava depois, e vê que a
+        # conversa não existe mais (`_guardar_medidas`).
+        chaves = list(experimentos.select_for_update().values_list("pk", flat=True))
         TrocaDoPiloto.objects.filter(conversa__in=chaves, origem=EXPERIMENTO).delete()
         Experimento.objects.filter(pk__in=chaves).delete()
     return len(chaves)
@@ -418,6 +435,14 @@ def apagar(ator, experimento):
 
 
 def apagar_vencidos(agora=None) -> int:
-    """A limpeza diária: as começadas há mais de 30 dias, com tudo o que têm (FR-15720)."""
+    """A limpeza diária: as começadas há mais de 30 dias, com tudo o que têm (FR-15720).
+
+    E a troca de experimento sem conversa, que um processo morto no meio da exclusão deixaria: sem
+    conversa não há dono nem prazo por onde achá-la.
+    """
     agora = agora or timezone.now()
-    return _apagar(Experimento.objects.filter(criado_em__lte=agora - PRAZO))
+    apagadas = _apagar(Experimento.objects.filter(criado_em__lte=agora - PRAZO))
+    TrocaDoPiloto.objects.filter(origem=EXPERIMENTO).exclude(
+        conversa__in=Experimento.objects.values("pk")
+    ).delete()
+    return apagadas

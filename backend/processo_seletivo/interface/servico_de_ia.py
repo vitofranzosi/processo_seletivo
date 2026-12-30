@@ -19,7 +19,7 @@ from django.views.decorators.debug import sensitive_post_parameters, sensitive_v
 from django.views.decorators.http import require_http_methods
 
 from processo_seletivo.ia.application import conferencia as conferencias
-from processo_seletivo.ia.application import configuracao, servico
+from processo_seletivo.ia.application import configuracao, experimento, servico
 from processo_seletivo.ia.application.acesso import exigir
 from processo_seletivo.ia.domain import falhas, nomes
 from processo_seletivo.interface import identidade
@@ -256,6 +256,9 @@ def _contexto_da_conferencia(conferida, *, recusa=None, motivo="", confirmacao="
         "em_curso": conferida.estado == nomes.EM_CURSO,
         "interrompida": conferida.estado == nomes.INTERROMPIDA,
         "aprovada": conferida.estado == nomes.APROVADA,
+        # O convite só aparece quando leva a este modelo, com o que esta conferência apurou.
+        "da_para_experimentar": conferida.estado == nomes.APROVADA
+        and any(item.conferencia.pk == conferida.pk for item in experimento.conferidos()),
         "reprovada": conferida.estado == nomes.REPROVADA,
         "nao_comprovados": any(
             item["resultado"] == nomes.NAO_COMPROVADO for item in conferida.itens.values()

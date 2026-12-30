@@ -325,3 +325,70 @@ def test_apagar_e_so_o_proprio(dois_modelos, ator, outra_pessoa, edital):
         exp.apagar(outra_pessoa, experimento)
     exp.apagar(ator, experimento)
     assert not TrocaDoPiloto.objects.exists() and not Experimento.objects.exists()
+
+
+@pytest.mark.parametrize("quando", ["antes", "depois"])
+def test_apagar_enquanto_o_modelo_responde_nao_deixa_nada(
+    dois_modelos, ator, edital, monkeypatch, quando
+):
+    """A exclusão no meio da espera: a resposta que chega depois não fica sem dono nem prazo."""
+    aberto = _comecar(ator, edital)
+    de_verdade = exp.perguntar
+
+    def e_apaga(**opcoes):
+        if quando == "antes":
+            exp.apagar(ator, aberto)
+        troca = de_verdade(**opcoes)
+        if quando == "depois":
+            exp.apagar(ator, aberto)
+        return troca
+
+    monkeypatch.setattr(exp, "perguntar", e_apaga)
+    with pytest.raises(DomainError) as recusa:
+        exp.fazer_pergunta(ator, aberto, "Qual é o prazo?")
+    assert recusa.value.status == 404
+    assert not Experimento.objects.exists()
+    assert not TrocaDoPiloto.objects.filter(origem=EXPERIMENTO).exists()
+
+
+def _pergunta_solta(edital, conversa, origem):
+    return perguntar(
+        edital_id=edital.id,
+        conversa=conversa,
+        pergunta="Qual é o prazo?",
+        instante=timezone.now(),
+        origem=origem,
+    )
+
+
+def test_a_limpeza_leva_a_troca_sem_conversa_e_so_ela(dois_modelos, ator, edital):
+    aberto = _comecar(ator, edital)
+    exp.fazer_pergunta(ator, aberto, "Qual é o prazo?")
+    _pergunta_solta(edital, uuid.uuid4(), EXPERIMENTO)
+    do_piloto = _pergunta_solta(edital, uuid.uuid4(), TELA)
+    assert exp.apagar_vencidos() == 0
+    assert TrocaDoPiloto.objects.filter(origem=EXPERIMENTO).count() == 1
+    assert TrocaDoPiloto.objects.filter(pk=do_piloto.pk).exists()
+
+
+def test_a_troca_que_ficou_sem_medidas_nao_impede_a_conversa(dois_modelos, ator, edital):
+    aberto = _comecar(ator, edital)
+    feita = exp.fazer_pergunta(ator, aberto, "Qual é o prazo?")
+    _pergunta_solta(edital, aberto.pk, EXPERIMENTO)
+    assert [troca.pk for troca in exp.trocas(aberto)] == [feita.pk]
+
+
+def test_o_suspenso_conferido_de_novo_se_experimenta_antes_de_retomar(dois_modelos, ator, edital):
+    em_uso = servico.ultima()
+    em_uso.estado.suspenso_em = timezone.now()
+    em_uso.estado.save()
+    # A conferência que o pôs em uso é de antes da suspensão: não o traz de volta à lista.
+    assert [item.nome for item in exp.modelos(ator)] == ["conversa-14b"]
+
+    dois_modelos.texto = None
+    nova = conferir(ator, dois_modelos, chave=em_uso.chave)
+    dois_modelos.texto = FORA
+    assert str(nova.pk) in {item.chave for item in exp.modelos(ator)}
+    aberto = _comecar(ator, edital, modelo=str(nova.pk))
+    assert exp.fazer_pergunta(ator, aberto, "Qual é o prazo?").estado == RESPONDIDA_E_CONFERIDA
+    assert servico.vigente().suspenso
