@@ -612,7 +612,8 @@ if INTEGRACAO_IFES_ADS:
     _exigir(
         _desde_ifes_ads is not None and _desde_ifes_ads.tzinfo is not None,
         "INTEGRACAO_IFES_ADS_DESDE",
-        "declare o marco de início em ISO 8601 com fuso, anterior à primeira publicação.",
+        "declare o marco de início em ISO 8601 com fuso: a data do dia em que se liga a "
+        "integração, como 2027-01-04T00:00:00-03:00.",
     )
 
 if _faltas:
