@@ -1,40 +1,59 @@
 {% comment %}
-Seis colunas, e toda linha fecha na mesma margem direita, com dois ou com três campos (UX-4170). O CPF
-vai inteiro: é a pessoa conferindo o próprio número, que entra na matrícula, como na inscrição.
+Cada assunto em duas colunas (246, UX-4174): à esquerda, do que se trata; à direita, o que se responde.
+O grupo tem nome para quem ouve a tela: "Nome da mãe" se lê dentro de "Filiação (opcional)".
+
+Nome e CPF são texto, e não campo: já se sabem. O CPF vai inteiro, porque é a pessoa conferindo o
+próprio número, que entra na matrícula, como na inscrição.
 {% endcomment %}
 {% if sabidos.pessoais %}
-<p class="quem-e">{% for item in sabidos.pessoais %}{% if item.rotulo == "CPF" %}<span>CPF {{ item.valor }}</span>{% else %}<strong class="de-quem">{{ item.valor }}</strong>{% endif %}{% endfor %}
-  <a href="{{ sabidos.pessoais.0.caminho }}">Alterar dados cadastrais</a></p>
+<div class="assunto quem-e" role="group" aria-labelledby="assunto-identificacao">
+  <div class="sobre-o-assunto">{% include "portal/_titulo_do_assunto.html" with id="assunto-identificacao" nome="Identificação" %}
+    <p>Já está no seu cadastro.</p></div>
+  <div class="respostas-do-assunto campos-do-passo">
+    {% for item in sabidos.pessoais %}<p class="lido {% if item.rotulo == "CPF" %}tomar-3 do-cpf{% else %}tomar-5{% endif %}"><span class="nome-do-lido">{{ item.rotulo }}</span> <span class="valor-do-lido">{{ item.valor }}</span></p>
+    {% endfor %}
+    <p class="lido tomar-4 so-o-link"><a href="{{ sabidos.pessoais.0.caminho }}">Alterar dados cadastrais</a></p>
+  </div>
+</div>
 {% endif %}
-<div class="linha-de-campos linha-da-nacionalidade">
-  {% include "portal/_campo_do_requerimento.html" with linha=campos.data_de_nascimento %}
-  {% include "portal/_campo_do_requerimento.html" with linha=campos.nacionalidade %}
-  {% include "portal/_campo_do_requerimento.html" with linha=campos.pais_da_nacionalidade %}
-</div>
-<div class="linha-de-campos linha-do-nascimento">
-  {% include "portal/_campo_do_requerimento.html" with linha=campos.uf_natal %}
-  {% include "portal/_campo_do_requerimento.html" with linha=campos.municipio_natal %}
-</div>
-<div class="linha-de-campos">
-  {% include "portal/_campo_do_requerimento.html" with linha=campos.sexo %}
-  {% include "portal/_campo_do_requerimento.html" with linha=campos.estado_civil %}
-  {% include "portal/_campo_do_requerimento.html" with linha=campos.cor_raca %}
-</div>
-<div class="linha-de-campos">
-  {% include "portal/_campo_do_requerimento.html" with linha=campos.nome_da_mae %}
-  {% include "portal/_campo_do_requerimento.html" with linha=campos.nome_do_pai %}
-</div>
-<details class="documentos-recolhidos"{% if documentos_abertos %} open{% endif %}>
-  <summary>Informar RG e título de eleitor (opcional)</summary>
-  <p class="explicacao-da-parte">Seu CPF já identifica você: preencha só o que tiver em mãos. Na carteira de identidade nova, o número é o do próprio CPF.</p>
-  <div class="linha-de-campos">
-    {% include "portal/_campo_do_requerimento.html" with linha=campos.rg %}
-    {% include "portal/_campo_do_requerimento.html" with linha=campos.rg_orgao_emissor %}
-    {% include "portal/_campo_do_requerimento.html" with linha=campos.rg_expedido_em %}
+<div class="assunto" role="group" aria-labelledby="assunto-nascimento">
+  <div class="sobre-o-assunto">{% include "portal/_titulo_do_assunto.html" with id="assunto-nascimento" nome="Nascimento" %}</div>
+  <div class="respostas-do-assunto campos-do-passo">
+    {% include "portal/_campo_do_requerimento.html" with linha=campos.data_de_nascimento %}
+    {% include "portal/_campo_do_requerimento.html" with linha=campos.nacionalidade %}
+    {% include "portal/_campo_do_requerimento.html" with linha=campos.pais_da_nacionalidade %}
+    {% include "portal/_campo_do_requerimento.html" with linha=campos.uf_natal %}
+    {% include "portal/_campo_do_requerimento.html" with linha=campos.municipio_natal %}
   </div>
-  <div class="linha-de-campos">
-    {% include "portal/_campo_do_requerimento.html" with linha=campos.titulo_eleitoral %}
-    {% include "portal/_campo_do_requerimento.html" with linha=campos.zona_eleitoral %}
-    {% include "portal/_campo_do_requerimento.html" with linha=campos.secao_eleitoral %}
+</div>
+<div class="assunto" role="group" aria-labelledby="assunto-sobre-voce">
+  <div class="sobre-o-assunto">{% include "portal/_titulo_do_assunto.html" with id="assunto-sobre-voce" nome="Sobre você" %}</div>
+  <div class="respostas-do-assunto campos-do-passo">
+    {% include "portal/_campo_do_requerimento.html" with linha=campos.sexo %}
+    {% include "portal/_campo_do_requerimento.html" with linha=campos.estado_civil %}
+    {% include "portal/_campo_do_requerimento.html" with linha=campos.cor_raca %}
   </div>
-</details>
+</div>
+<div class="assunto tudo-opcional" role="group" aria-labelledby="assunto-filiacao">
+  <div class="sobre-o-assunto">{% include "portal/_titulo_do_assunto.html" with id="assunto-filiacao" nome="Filiação" opcional=True %}
+    <p>Como no seu registro de nascimento. Se não constar, deixe em branco.</p></div>
+  <div class="respostas-do-assunto campos-do-passo">
+    {% include "portal/_campo_do_requerimento.html" with linha=campos.nome_da_mae %}
+    {% include "portal/_campo_do_requerimento.html" with linha=campos.nome_do_pai %}
+  </div>
+</div>
+<div class="assunto tudo-opcional" role="group" aria-labelledby="assunto-documentos">
+  <div class="sobre-o-assunto">{% include "portal/_titulo_do_assunto.html" with id="assunto-documentos" nome="Documentos" opcional=True %}
+    <p>Seu CPF já identifica você: preencha só o que tiver em mãos. Na identidade nova, o número é o do CPF.</p></div>
+  <details class="respostas-do-assunto documentos-recolhidos"{% if documentos_abertos %} open{% endif %}>
+    <summary>Informar RG e título de eleitor</summary>
+    <div class="campos-do-passo">
+      {% include "portal/_campo_do_requerimento.html" with linha=campos.rg %}
+      {% include "portal/_campo_do_requerimento.html" with linha=campos.rg_orgao_emissor %}
+      {% include "portal/_campo_do_requerimento.html" with linha=campos.rg_expedido_em %}
+      {% include "portal/_campo_do_requerimento.html" with linha=campos.titulo_eleitoral %}
+      {% include "portal/_campo_do_requerimento.html" with linha=campos.zona_eleitoral %}
+      {% include "portal/_campo_do_requerimento.html" with linha=campos.secao_eleitoral %}
+    </div>
+  </details>
+</div>

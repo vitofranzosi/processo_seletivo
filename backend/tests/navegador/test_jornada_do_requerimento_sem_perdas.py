@@ -49,7 +49,7 @@ def aqui(tela, pessoa, parte=""):  # noqa: F811
 
 
 def continuar(pagina):
-    pagina.get_by_role("button", name="Continuar").click()
+    pagina.locator("[name=continuar]").click()
 
 
 def titulo(pagina, texto):
@@ -191,7 +191,7 @@ def test_o_que_outra_janela_ja_enviou_nao_parece_falta_de_internet(pagina, pesso
     pagina.get_by_role("button", name="Enviar requerimento").click()
     expect(pagina).to_have_url(re.compile(r"/convocacao$"))
 
-    antiga.get_by_role("button", name="Continuar").click()
+    continuar(antiga)
     expect(recado(antiga)).to_contain_text("já foi enviado em outra janela")
     antiga.get_by_role("button", name="Ver o requerimento").click()
     expect(antiga.get_by_role("heading", name="O que você enviou")).to_be_visible()
@@ -278,6 +278,27 @@ class TestOPreenchimento:
         expect(pagina.get_by_text("Conte do que você precisa, ou desmarque")).to_be_visible()
         assert gravado(pessoa).renda_por_pessoa_faixa == "", "marcada e em branco, nada seguiu"
 
+    @pytest.mark.parametrize("largura", [320, 820, 1366, 1920])
+    def test_as_linhas_fecham_na_margem_do_painel(self, tela, pessoa, largura):  # noqa: F811
+        """UX-4170, UX-4173, UX-4174: a sobra à direita não volta, e nada rola para o lado."""
+        medir = """() => {
+          const caixa = document.querySelector('.respostas-do-assunto').getBoundingClientRect();
+          const linhas = {};
+          document.querySelectorAll('.campos-do-passo :is(.campo, .lido)').forEach((c) => {
+            const b = c.getBoundingClientRect();
+            if (b.width) (linhas[Math.round(b.top)] ||= []).push(b.right);
+          });
+          return {fim: caixa.right, linhas: Object.values(linhas).map((l) => Math.max(...l)),
+                  sobra: document.documentElement.scrollWidth - innerWidth};
+        }"""
+        pagina = tela.candidato(pessoa, viewport={"width": largura, "height": 800})
+        pagina.goto(aqui(tela, pessoa))
+        lido = pagina.evaluate(medir)
+        assert lido["sobra"] <= 0
+        assert max(lido["linhas"]) <= lido["fim"] + 1, "nenhum campo sai do painel"
+        fechadas = [fim for fim in lido["linhas"] if abs(fim - lido["fim"]) <= 1]
+        assert len(fechadas) >= 3, lido
+
     def test_so_com_o_teclado(self, pagina, pessoa, tela):  # noqa: F811
         """Sem rato: Tab, setas, Espaço e Enter, do primeiro campo à confirmação."""
         teclas = pagina.keyboard
@@ -326,8 +347,10 @@ class TestOPreenchimento:
         acionar("Continuar")
         titulo(pagina, "Renda e atendimento")
         ir("renda_por_pessoa_faixa")
-        teclas.type("De meio")
-        acionar("Continuar")
+        # Opções à vista: as setas andam entre elas, e a de agora se marca (UX-4176).
+        teclas.press("ArrowDown")
+        expect(pagina.get_by_label("De meio a 1 salário mínimo")).to_be_checked()
+        acionar("Conferir respostas")
         titulo(pagina, CONFERENCIA)
         ir("aceite")
         teclas.press("Space")

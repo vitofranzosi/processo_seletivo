@@ -21,10 +21,14 @@ Caminhos relativos a `backend/tests/`. `par` é `interface/test_requerimento_em_
 | FR-14814 | `jor::test_enviar_volta_a_convocacao_que_diz_o_proximo_passo` |
 | FR-14815 | `par::test_o_aceite_dado_continua_e_o_de_outra_versao_nao` |
 | FR-14816 | `nav::TestAConexaoQueCai` |
-| UX-4170 | Capturas da auditoria |
+| UX-4170 | `nav::test_as_linhas_fecham_na_margem_do_painel` |
 | UX-4171 | `par::test_o_que_falta_fica_na_parte_e_o_resto_ja_esta_salvo` |
 | UX-4172 | `jor::test_o_formulario_tem_etapa_contexto_volta_e_um_contador_so` |
 | UX-4173 | `nav::test_so_com_o_teclado`; a auditoria, a 320 px |
+| UX-4174 | `nav::test_as_linhas_fecham_na_margem_do_painel`, `par::test_cada_assunto_tem_nome` |
+| UX-4175 | `par::test_o_municipio_do_cep_e_texto`, `req::test_trocar_o_cep_troca_o_endereco_que_veio_dele` |
+| UX-4176 | `par::test_as_faixas_da_renda_ficam_a_vista`, `nav::test_so_com_o_teclado` |
+| UX-4177 | `par::test_a_conferencia_se_le_como_a_pessoa_leria` |
 | SC-8010 | `req`, `resp` e a auditoria |
 | SC-8011 | `nav` |
 | SC-8012 | `red::test_os_unicos_campos_sao_os_do_formulario_do_requerimento` e as suítes da `029`, da `031`, da `221` e da `242`, sem mudança |

@@ -1,21 +1,31 @@
 {% comment %}
 O endereço aparece depois do CEP, já preenchido (246, FR-14809). **Quem o recolhe é o script**: sem
 ele, todos os campos estão à vista, e o CEP se resolve ao salvar.
+
+**O que veio do CEP e não se muda é texto** (UX-4175): município e UF trancados pareciam campos, um
+deles igual aos que se escrevem. Os campos continuam na página, escondidos, e voltam quando o CEP não
+é achado.
 {% endcomment %}
-<div class="linha-de-campos">{% include "portal/_campo_do_requerimento.html" with linha=campos.telefone_celular %}</div>
-{% for item in sabidos.contato %}<p class="quem-e">Os avisos vão para <strong>{{ item.valor }}</strong> <a href="{{ item.caminho }}">Trocar em {{ item.onde }}</a></p>{% endfor %}
-{% for nota in notas_do_endereco %}<p class="explicacao-da-parte">{{ nota }}</p>{% endfor %}
-<div class="linha-de-campos">{% include "portal/_campo_do_requerimento.html" with linha=campos.cep %}</div>
-<div data-endereco>
-  <div class="linha-de-campos">
-    {% include "portal/_campo_do_requerimento.html" with linha=campos.logradouro %}
-    {% include "portal/_campo_do_requerimento.html" with linha=campos.numero %}
-    {% include "portal/_campo_do_requerimento.html" with linha=campos.complemento %}
-    <p class="explicacao-da-parte" id="ajuda-numero">Casa sem número? Escreva s/n.</p>
+<div class="assunto" role="group" aria-labelledby="assunto-contato">
+  <div class="sobre-o-assunto">{% include "portal/_titulo_do_assunto.html" with id="assunto-contato" nome="Contato" %}</div>
+  <div class="respostas-do-assunto campos-do-passo">
+    {% include "portal/_campo_do_requerimento.html" with linha=campos.telefone_celular %}
+    {% for item in sabidos.contato %}<p class="lido tomar-9 na-altura-do-campo"><span class="nome-do-lido">E-mail dos avisos</span> <span class="valor-do-lido">{{ item.valor }}</span> <span class="dica"><a href="{{ item.caminho }}">Trocar em {{ item.onde }}</a></span></p>{% endfor %}
   </div>
-  <div class="linha-de-campos">
-    {% include "portal/_campo_do_requerimento.html" with linha=campos.bairro %}
-    {% include "portal/_campo_do_requerimento.html" with linha=campos.municipio %}
-    {% include "portal/_campo_do_requerimento.html" with linha=campos.uf %}
+</div>
+<div class="assunto" role="group" aria-labelledby="assunto-endereco">
+  <div class="sobre-o-assunto">{% include "portal/_titulo_do_assunto.html" with id="assunto-endereco" nome="Endereço" %}
+    {% for nota in notas_do_endereco %}<p>{{ nota }}</p>{% endfor %}</div>
+  <div class="respostas-do-assunto campos-do-passo">
+    {% include "portal/_campo_do_requerimento.html" with linha=campos.cep %}
+    <div data-endereco>
+      <p class="lido tomar-3 metade na-altura-do-campo" id="municipio-do-cep"{% if not municipio_do_cep %} hidden{% endif %}><span class="nome-do-lido">Município</span> <span class="valor-do-lido" data-valor>{{ municipio_do_cep }}</span> <span class="dica">Cidade errada? Confira o CEP.</span></p>
+      {% include "portal/_campo_do_requerimento.html" with linha=campos.municipio %}
+      {% include "portal/_campo_do_requerimento.html" with linha=campos.uf %}
+      {% include "portal/_campo_do_requerimento.html" with linha=campos.logradouro %}
+      {% include "portal/_campo_do_requerimento.html" with linha=campos.numero %}
+      {% include "portal/_campo_do_requerimento.html" with linha=campos.complemento %}
+      {% include "portal/_campo_do_requerimento.html" with linha=campos.bairro %}
+    </div>
   </div>
 </div>

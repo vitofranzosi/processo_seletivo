@@ -1,0 +1,5 @@
+{% comment %}
+O título de um assunto dentro da etapa (246, UX-4174). Um nível abaixo na atualização, em que o nome da
+parte já é título. Recebe `id`, `nome` e, onde nada do assunto é exigido, `opcional`.
+{% endcomment %}
+{% if conferindo %}<h4 id="{{ id }}">{{ nome }}{% if opcional %} <span class="opcional">(opcional)</span>{% endif %}</h4>{% else %}<h3 id="{{ id }}">{{ nome }}{% if opcional %} <span class="opcional">(opcional)</span>{% endif %}</h3>{% endif %}

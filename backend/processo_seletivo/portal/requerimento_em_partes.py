@@ -106,7 +106,6 @@ def progresso(chave: str, *, menor: bool) -> dict:
             }
             for i, parte in enumerate(partes)
         ],
-        "depois": [parte.nome for parte in partes[atual + 1 :]],
     }
 
 
@@ -120,6 +119,10 @@ def _de(requerimento, campo) -> str:
 
 def _simples(campo):
     return rotulos.ROTULOS[campo], (campo,), lambda r: _de(r, campo)
+
+
+def _so(campo):
+    return lambda r: _de(r, campo)
 
 
 def _juntos(*campos, separador=", "):
@@ -143,23 +146,69 @@ def _titulo(r):
     return ", ".join(parte for parte in partes if parte)
 
 
-def _renda(r):
-    # O enviado antes da `242` diz a soma da família, e se lê na medida em que foi declarado.
-    return _de(r, "renda_por_pessoa_faixa") or _de(r, "renda_familiar_faixa")
+def _cabe(campo, r):
+    """Se a linha é desta pessoa.
+
+    **A renda se lê na medida em que foi declarada** (242, FR-14432): o enviado antes da `242` diz a
+    soma da família, e chamá-la de "por pessoa" poria outra resposta na boca de quem declarou.
+    """
+    antiga = bool(r.renda_familiar_faixa and not r.renda_por_pessoa_faixa)
+    if campo == "renda_por_pessoa_faixa":
+        return not antiga
+    if campo == "renda_familiar_faixa":
+        return antiga
+    return rotulos.cabe(campo, r)
 
 
-# Cada linha: o rótulo, os campos de que ela sai — é por eles que se sabe se mudou — e como se lê.
+def _lugar(cidade, uf):
+    return _juntos(cidade, uf, separador=" – ")
+
+
+def _endereco(r):
+    """Como se escreve num envelope, e não na ordem dos campos (246, UX-4177)."""
+    rua = _juntos("logradouro", "numero", "complemento")(r)
+    cidade = ", ".join(p for p in (_de(r, "bairro"), _lugar("municipio", "uf")(r)) if p)
+    cep = _de(r, "cep")
+    return "\n".join(linha for linha in (rua, cidade, cep and f"CEP {cep}") if linha)
+
+
+DO_ENDERECO = ("logradouro", "numero", "complemento", "bairro", "municipio", "uf", "cep")
+
+# O que se diz da resposta em branco. **No lugar dela, e não numa frase no fim**: quem confere vê o que
+# deixou de responder junto do que respondeu.
+NAO_INFORMADO = "Não informado"
+EM_BRANCO = {"necessidade_especifica": "Não pedi atendimento específico"}
+
+# Valores curtos, que no celular dividem a linha; e os que na mesa tomam duas das três colunas.
+CURTAS = {
+    "data_de_nascimento",
+    "municipio_natal",
+    "nacionalidade",
+    "sexo",
+    "estado_civil",
+    "cor_raca",
+    "responsavel_vinculo",
+    "responsavel_telefone",
+}
+LARGAS = {"logradouro", "necessidade_especifica"}
+
+# Cada linha: o rótulo, os campos de que ela sai — é por eles que se sabe se mudou — e como se lê. A
+# ordem é a das três colunas: quem é, de onde veio, como se declara, de quem é filha.
 LINHAS = {
     PESSOAIS: (
+        ("Documento de identidade", ("rg", "rg_orgao_emissor", "rg_expedido_em"), _documento),
         _simples("data_de_nascimento"),
+        (
+            "Local de nascimento",
+            ("municipio_natal", "uf_natal"),
+            _lugar("municipio_natal", "uf_natal"),
+        ),
         ("Nacionalidade", ("nacionalidade", "pais_da_nacionalidade"), _nacionalidade),
-        ("Nasceu em", ("municipio_natal", "uf_natal"), _juntos("municipio_natal", "uf_natal")),
         _simples("sexo"),
         _simples("estado_civil"),
         _simples("cor_raca"),
         _simples("nome_da_mae"),
         _simples("nome_do_pai"),
-        ("Documento de identidade", ("rg", "rg_orgao_emissor", "rg_expedido_em"), _documento),
         (
             "Título de eleitor",
             ("titulo_eleitoral", "zona_eleitoral", "secao_eleitoral"),
@@ -175,18 +224,16 @@ LINHAS = {
     ),
     CONTATO: (
         _simples("telefone_celular"),
-        _simples("cep"),
-        (
-            "Endereço",
-            ("logradouro", "numero", "complemento"),
-            _juntos("logradouro", "numero", "complemento"),
-        ),
-        _simples("bairro"),
-        ("Município", ("municipio", "uf"), _juntos("municipio", "uf")),
+        ("Endereço", DO_ENDERECO, _endereco),
     ),
     RENDA: (
-        ("Renda por pessoa", ("renda_por_pessoa_faixa", "renda_familiar_faixa"), _renda),
-        _simples("necessidade_especifica"),
+        (
+            "Renda da família, por pessoa",
+            ("renda_por_pessoa_faixa",),
+            _so("renda_por_pessoa_faixa"),
+        ),
+        _simples("renda_familiar_faixa"),
+        ("Atendimento durante o curso", ("necessidade_especifica",), _so("necessidade_especifica")),
     ),
 }
 
@@ -199,25 +246,29 @@ def leitura(requerimento, *, menor: bool, original=None, sabidos=()) -> list[dic
     """
     lidas = []
     for parte in da_pessoa(menor=menor)[:-1]:
-        linhas, vazias = list(dict(sabidos).get(parte.chave, ())), []
+        linhas = list(dict(sabidos).get(parte.chave, ()))
         for rotulo, campos, ler in LINHAS[parte.chave]:
-            if not any(rotulos.cabe(campo, requerimento) for campo in campos):
+            if not any(_cabe(campo, requerimento) for campo in campos):
                 continue
             valor = ler(requerimento)
             mudou = original is not None and any(
                 (getattr(original, campo) or "") != (getattr(requerimento, campo) or "")
                 for campo in campos
             )
-            if not valor and not mudou:
-                vazias.append(rotulo)
-                continue
+            em_branco = EM_BRANCO.get(campos[0], NAO_INFORMADO)
             linhas.append(
                 {
                     "rotulo": rotulo,
                     "valor": valor,
+                    "em_branco": em_branco,
+                    "medida": "curta"
+                    if campos[0] in CURTAS
+                    else "larga"
+                    if campos[0] in LARGAS
+                    else "",
                     "mudou": mudou,
-                    "antes": (ler(original) or "não informado") if mudou else "",
+                    "antes": (ler(original) or em_branco).replace("\n", ", ") if mudou else "",
                 }
             )
-        lidas.append({"chave": parte.chave, "nome": parte.nome, "linhas": linhas, "vazias": vazias})
+        lidas.append({"chave": parte.chave, "nome": parte.nome, "linhas": linhas})
     return lidas

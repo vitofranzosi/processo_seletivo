@@ -10,5 +10,6 @@
 - [x] T008 A cidade na lista do estado; o endereço depois do CEP; o atendimento sob a caixa
 - [x] T009 Testes das regras, da tela e do navegador; as jornadas que passam pelo Requerimento
 - [x] T010 Auditoria dos seis casos, em celular e computador, com capturas
+- [x] T013 O refino visual aprovado: composição, renda, CEP, conferência, enviado e atualização (D-011, D-012)
 - [ ] T011 Três pessoas que nunca viram a tela (SC-8013) — humana
 - [ ] T012 Visão do Sistema e Novidades, em PR próprio depois do merge

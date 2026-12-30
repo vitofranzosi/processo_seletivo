@@ -414,7 +414,7 @@ class TestOEnderecoGravadoQueVeioDoCep:
 
         assert 'id="cep"' in corpo
         assert self.marcados(corpo) == set()
-        assert "Veio do CEP." not in corpo
+        assert "Endereço encontrado." not in corpo
 
 
 class TestOEnviadoELegivel:

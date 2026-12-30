@@ -38,4 +38,14 @@ A pessoa está conferindo o próprio número, na própria sessão, e é com ele 
 
 ## D-010 — A conta da renda fica em texto
 
-Três frases e um exemplo, antes da pergunta. A calculadora foi avaliada e fica para depois, por decisão do usuário.
+Uma conta em duas frases, ao lado da pergunta, e um exemplo que se abre. A calculadora foi avaliada e fica para depois, por decisão do usuário.
+
+## D-011 — Uma composição só, em duas colunas
+
+Prontas as etapas, os campos paravam a dois terços do painel, cada uma num ponto diferente, e título, rótulo e explicação pesavam quase igual. Estreitar o painel esconderia a sobra e tiraria a largura do GPS. Com o assunto à esquerda e as respostas à direita, a largura passa a ter função, e a explicação sai do meio do caminho.
+
+**Custo aceito:** no celular, dados pessoais e renda ficam mais altos, pelos títulos dos assuntos e pelas faixas à vista. Em troca, o primeiro campo aparece antes, e a pessoa escolhe a faixa num toque.
+
+## D-012 — O rótulo da tela pode ser mais curto que o do dossiê
+
+Debaixo de "Quem responde por você", "Nome do responsável legal" repetia o título. A tela diz "Nome completo"; o dossiê, o PDF e a planilha continuam com o rótulo do domínio, porque ali não há título que dê o contexto.

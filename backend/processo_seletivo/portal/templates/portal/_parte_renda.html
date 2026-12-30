@@ -1,13 +1,25 @@
 {% comment %}
-A conta da renda se explica antes da pergunta, porque é ela que erra (242, FR-14430): quem soma e não
-divide declara três faixas acima.
+Dois assuntos, cada um no seu bloco. **A conta da renda fica à vista, e só o exemplo se recolhe** (246,
+UX-4176; 242, FR-14430): quem soma e não divide declara três faixas acima.
 
 O campo do atendimento só abre para quem marca que precisa. **A caixa não é dado** (246, D-005): não
 viaja com nome que o sistema leia, e desmarcá-la esvazia o texto. A frase sobre a cota fica à vista de
 todos: sem ela, alguém declara aqui achando que pediu a cota, e descobre tarde demais (`FR-385`).
 {% endcomment %}
-<p class="explicacao-da-parte">Some a renda de todas as pessoas da casa, inclusive a sua, e divida pelo número de pessoas. Conte também as crianças e quem não tem renda. Exemplo: 2 salários mínimos para 4 pessoas dão meio salário mínimo por pessoa.</p>
-<div class="linha-de-campos">{% include "portal/_campo_do_requerimento.html" with linha=campos.renda_por_pessoa_faixa %}</div>
-<p class="marcar" data-pergunta-do-atendimento hidden><input type="checkbox" id="precisa-de-atendimento"{% if campos.necessidade_especifica.valor %} checked{% endif %} aria-describedby="sobre-o-atendimento"> <label for="precisa-de-atendimento">Preciso de atendimento específico durante o curso</label></p>
-<p class="explicacao-da-parte" id="sobre-o-atendimento">Serve para o Ifes se preparar para receber você. Não é a cota para pessoa com deficiência, e não muda a sua concorrência.</p>
-<div class="linha-de-campos" data-texto-do-atendimento>{% include "portal/_campo_do_requerimento.html" with linha=campos.necessidade_especifica %}</div>
+<div class="assunto" role="group" aria-labelledby="assunto-renda">
+  <div class="sobre-o-assunto">{% include "portal/_titulo_do_assunto.html" with id="assunto-renda" nome="Renda familiar" %}
+    <p id="como-somar">Some o que todos da casa ganham por mês e divida pelo número de pessoas. Conte também você, as crianças e quem não tem renda.</p>
+    <details class="exemplo-da-renda">
+      <summary>Ver um exemplo</summary>
+      <p>Quatro pessoas moram na casa e, juntas, ganham 2 salários mínimos. 2 dividido por 4 dá meio salário mínimo por pessoa.</p>
+    </details></div>
+  <div class="respostas-do-assunto">{% include "portal/_campo_do_requerimento.html" with linha=campos.renda_por_pessoa_faixa %}</div>
+</div>
+<div class="assunto" role="group" aria-labelledby="assunto-atendimento">
+  <div class="sobre-o-assunto">{% include "portal/_titulo_do_assunto.html" with id="assunto-atendimento" nome="Atendimento durante o curso" %}
+    <p id="sobre-o-atendimento">Para o Ifes se preparar para receber você. Não é a cota para pessoa com deficiência, e não muda a sua concorrência.</p></div>
+  <div class="respostas-do-assunto">
+    <p class="marcar" data-pergunta-do-atendimento hidden><input type="checkbox" id="precisa-de-atendimento"{% if campos.necessidade_especifica.valor %} checked{% endif %} aria-describedby="sobre-o-atendimento"> <label for="precisa-de-atendimento">Preciso de atendimento específico durante o curso</label></p>
+    <div data-texto-do-atendimento>{% include "portal/_campo_do_requerimento.html" with linha=campos.necessidade_especifica %}</div>
+  </div>
+</div>

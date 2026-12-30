@@ -5,13 +5,19 @@ recusa moram aqui, para nenhuma parte ficar sem elas.
 O aviso do CEP é **região viva**: o script escreve nele o desfecho da consulta. Ele diz, antes de a
 pessoa digitar, que o cursor vai mudar de lugar: mudar sem avisar desorienta quem usa leitor de tela.
 {% endcomment %}
-{% if linha.campo.tipo == "opcoes" %}
+{% if linha.campo.tipo == "faixas" %}
+<fieldset class="campo pergunta {{ linha.campo.medida }}{% if linha.falta or linha.erro %} com-erro{% endif %}" aria-describedby="como-somar">
+  <legend>{{ linha.campo.rotulo }}{% if linha.falta %} <span class="falta" id="erro-{{ linha.campo.nome }}">Falta</span>{% endif %}</legend>
+  {% comment %}Quem prefere não declarar escolhe a última, que não é uma faixa a mais: fica à parte.{% endcomment %}
+  <div class="faixas">{% for valor, rotulo in linha.campo.opcoes %}<label for="{{ linha.campo.nome }}{% if not forloop.first %}-{{ forloop.counter }}{% endif %}"><input type="radio" name="{{ linha.campo.nome }}" value="{{ valor }}" id="{{ linha.campo.nome }}{% if not forloop.first %}-{{ forloop.counter }}{% endif %}"{% if valor == linha.valor %} checked{% endif %}{% if linha.falta %} aria-invalid="true" aria-describedby="erro-{{ linha.campo.nome }}"{% endif %}{% if linha.foco and forloop.first %} autofocus{% endif %}> {{ rotulo }}</label>{% endfor %}</div>
+</fieldset>
+{% elif linha.campo.tipo == "opcoes" %}
 <fieldset class="campo {{ linha.campo.medida }}{% if linha.falta or linha.erro %} com-erro{% endif %}">
   <legend>{{ linha.campo.rotulo }}{% if linha.falta %} <span class="falta" id="erro-{{ linha.campo.nome }}">Falta</span>{% endif %}</legend>
   <div class="opcoes-em-linha">{% for valor, rotulo in linha.campo.opcoes %}<label for="{{ linha.campo.nome }}{% if not forloop.first %}-{{ forloop.counter }}{% endif %}"><input type="radio" name="{{ linha.campo.nome }}" value="{{ valor }}" id="{{ linha.campo.nome }}{% if not forloop.first %}-{{ forloop.counter }}{% endif %}"{% if valor == linha.valor %} checked{% endif %}{% if linha.falta %} aria-invalid="true" aria-describedby="erro-{{ linha.campo.nome }}"{% endif %}{% if linha.foco and forloop.first %} autofocus{% endif %}> {{ rotulo }}</label>{% endfor %}</div>
 </fieldset>
 {% else %}
-<div class="campo {{ linha.campo.medida }}{% if linha.falta or linha.erro %} com-erro{% endif %}"{% if linha.mostrar_se %} data-mostrar-se="{{ linha.mostrar_se.0 }}" data-valores="{{ linha.mostrar_se.1|join:' ' }}"{% if '' in linha.mostrar_se.1 %} data-sem-resposta{% endif %}{% endif %}>
+<div class="campo {{ linha.campo.medida }}{% if linha.falta or linha.erro %} com-erro{% endif %}"{% if linha.mostrar_se %} data-mostrar-se="{{ linha.mostrar_se.0 }}" data-valores="{{ linha.mostrar_se.1|join:' ' }}"{% if '' in linha.mostrar_se.1 %} data-sem-resposta{% endif %}{% endif %}{% if linha.campo.fecha_com_o_cep %} data-fecha-com-o-cep{% if linha.fechado %} hidden{% endif %}{% endif %}>
   <label for="{{ linha.campo.nome }}">{{ linha.campo.rotulo }}{% if linha.campo.opcional %} <span class="opcional">(opcional)</span>{% endif %}{% if linha.falta %} <span class="falta" id="erro-{{ linha.campo.nome }}">Falta</span>{% endif %}</label>
   {% if linha.campo.tipo == "escolha" %}
   <select id="{{ linha.campo.nome }}" name="{{ linha.campo.nome }}"{% if linha.fechado %} disabled{% endif %}{% if linha.do_cep %} data-do-cep{% endif %}{% if linha.falta or linha.erro %} aria-invalid="true"{% endif %}{% if linha.foco %} autofocus{% endif %}{% if linha.descrito_por %} aria-describedby="{{ linha.descrito_por }}"{% endif %}>
@@ -26,7 +32,7 @@ pessoa digitar, que o cursor vai mudar de lugar: mudar sem avisar desorienta que
   {% endif %}
   {% if linha.erro %}<span class="recusa" id="erro-{{ linha.campo.nome }}">{{ linha.erro }}</span>{% endif %}
   {% if linha.campo.ajuda %}<span class="dica" id="ajuda-{{ linha.campo.nome }}">{{ linha.campo.ajuda }}</span>{% endif %}
-  {% if linha.campo.nome == "cep" %}<span class="dica" id="aviso-do-cep" role="status">Preenche o endereço e leva você ao número.</span>{% endif %}
-  {% if linha.campo.fecha_com_o_cep %}<span class="dica" id="veio-do-cep-{{ linha.campo.nome }}">{% if linha.fechado %}Veio do CEP.{% endif %}</span>{% endif %}
+  {% if linha.campo.nome == "cep" %}<span class="dica" id="aviso-do-cep" role="status" data-antes="Preenche o endereço e leva você ao número.">{% if municipio_do_cep %}Endereço encontrado.{% else %}Preenche o endereço e leva você ao número.{% endif %}</span>{% endif %}
+  {% if linha.campo.nome == "numero" %}<span class="dica" id="ajuda-numero">Sem número? Escreva s/n.</span>{% endif %}
 </div>
 {% endif %}

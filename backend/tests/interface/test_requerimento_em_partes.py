@@ -14,6 +14,7 @@ from processo_seletivo.portal import requerimento as formulario
 from processo_seletivo.portal import requerimento_em_partes as partes
 from processo_seletivo.requerimentos.application import exigencia, preencher
 from processo_seletivo.requerimentos.domain import nomes
+from processo_seletivo.requerimentos.models import RequerimentoDeMatricula
 from tests.fixtures import jornada_do_convocado as jornada
 from tests.fixtures.requerimento import pronta_para_enviar
 from tests.interface.test_portal_requerimento import entrar_como
@@ -85,8 +86,23 @@ class TestOCaminho:
 
         corpo = pagina(client, inscricao)
         assert titulo(corpo) == "Confira antes de enviar"
-        assert "Brasileira" in corpo and "Vitória, ES" in corpo
+        assert "Brasileira" in corpo and "Vitória – ES" in corpo
         assert "BRASIL<" not in corpo, "o rótulo, e não o código"
+
+    def test_a_conferencia_se_le_como_a_pessoa_leria(self, client, inscricao, campos_declarados):
+        """UX-4177, UX-4172: o endereço inteiro, o branco no lugar dele, e nada de "concluído"."""
+        for parte in ("pessoais", "contato", "renda"):
+            campos = {**de(parte, campos_declarados), "bairro": "Jucutuquara"}
+            campos.pop("nome_do_pai", None)
+            continuar(client, inscricao, parte, campos)
+        corpo = pagina(client, inscricao)
+        assert titulo(corpo) == "Confira antes de enviar"
+        endereco_lido = re.search(r"<dt>Endereço</dt><dd>(.*?)</dd>", corpo, re.S)[1]
+        assert endereco_lido.split("<br>")[1:] == ["Jucutuquara, Vitória – ES", "CEP 29040-860"]
+        assert '<dt>Nome do pai</dt><dd class="sem-resposta">Não informado</dd>' in corpo
+        assert "Ainda não enviado." in corpo and "✓ Resp" not in corpo
+        estados = re.findall(r'<li class="(concluida|atual|pendente)"', corpo)
+        assert estados[-4:] == ["concluida"] * 3 + ["atual"]
 
     def test_o_que_falta_fica_na_parte_e_o_resto_ja_esta_salvo(
         self, client, inscricao, campos_declarados
@@ -123,7 +139,7 @@ class TestOCaminho:
         continuar(client, inscricao, "pessoais", de("pessoais", campos_declarados))
         corpo = pagina(client, inscricao)
         assert titulo(corpo) == "Contato e endereço"
-        assert "Salvo às" in corpo
+        assert "Respostas salvas às" in corpo
         assert titulo(pagina(client, inscricao, parte="conferir")) == "Contato e endereço"
         assert titulo(pagina(client, inscricao, parte="inventada")) == "Contato e endereço"
 
@@ -165,11 +181,53 @@ class TestOsCampos:
     def test_a_filiacao_fica_a_vista_e_os_documentos_recolhidos(self, client, inscricao):
         """FR-14808, D-006."""
         corpo = pagina(client, inscricao)
-        antes, depois = corpo.split('<details class="documentos-recolhidos">')
+        antes, depois = corpo.split("documentos-recolhidos")
         assert 'id="nome_da_mae"' in antes and 'id="nome_do_pai"' in antes
         assert 'id="rg"' in depois and 'id="titulo_eleitoral"' in depois
         client.post(endereco(inscricao), {"rg": "123", "guardar": "1"})
-        assert '<details class="documentos-recolhidos" open>' in pagina(client, inscricao)
+        assert 'documentos-recolhidos" open>' in pagina(client, inscricao)
+
+    def test_cada_assunto_tem_nome(self, client, inscricao):
+        """UX-4174: quem ouve a tela sabe de que grupo é cada campo."""
+        nomeados = {
+            "pessoais": ["Identificação", "Nascimento", "Sobre você", "Filiação", "Documentos"],
+            "contato": ["Contato", "Endereço"],
+            "renda": ["Renda familiar", "Atendimento durante o curso"],
+        }
+        for parte, esperados in nomeados.items():
+            corpo = pagina(client, inscricao, parte=parte)
+            grupos = re.findall(r'role="group" aria-labelledby="([^"]+)"', corpo)
+            titulos = [re.search(rf'<h3 id="{g}">([^<]+)', corpo)[1].strip() for g in grupos]
+            assert titulos == esperados
+
+    def test_o_municipio_do_cep_e_texto(self, client, inscricao, campos_declarados):
+        """UX-4175: trancado, ele parecia um campo; achado o CEP, ele se lê."""
+
+        def escondidos(corpo):
+            caixas = re.findall(r"data-fecha-com-o-cep( hidden)?>", corpo)
+            assert len(caixas) == 2
+            return [bool(caixa) for caixa in caixas]
+
+        antes = pagina(client, inscricao, parte="contato")
+        assert escondidos(antes) == [False, False], "sem CEP, os campos se escrevem"
+        assert re.search(r'id="municipio-do-cep" hidden', antes)
+        continuar(client, inscricao, "contato", de("contato", campos_declarados))
+        depois = pagina(client, inscricao, parte="contato")
+        assert escondidos(depois) == [True, True]
+        assert re.search(r'id="municipio-do-cep">.*?Vitória – ES', depois, re.S)
+        assert 'value="29040-860"' in controle(depois, "cep"), "com o traço, como se escreve"
+
+    def test_as_faixas_da_renda_ficam_a_vista(self, client, inscricao, campos_declarados):
+        """UX-4176: sete opções à vista, com a conta ao lado e só o exemplo recolhido."""
+        corpo = pagina(client, inscricao, parte="renda")
+        faixas = re.findall(r'<input type="radio" name="renda_por_pessoa_faixa"[^>]*>', corpo)
+        assert len(faixas) == 7 and not any(" checked" in faixa for faixa in faixas)
+        assert "divida pelo número de pessoas" in corpo.split("<summary>Ver um exemplo")[0]
+        assert "Conferir respostas</button>" in corpo, "o botão diz para onde leva"
+        continuar(client, inscricao, "renda", de("renda", campos_declarados))
+        corpo = pagina(client, inscricao, parte="renda")
+        assert corpo.count('value="DE_0_5_A_1"') == 1
+        assert re.search(r'value="DE_0_5_A_1"[^>]* checked', corpo)
 
     @pytest.mark.parametrize("em_dados", [False, True])
     @pytest.mark.parametrize(
@@ -414,6 +472,20 @@ class TestASessaoQueAcaba:
         assert client.get(endereco(inscricao)).status_code == 404
         conferir = reverse("portal:requerimento-conferir-mudanca", args=[inscricao.id])
         assert client.post(conferir, {"parte": "contato"}).status_code == 404
+
+
+def test_a_renda_antiga_se_le_como_soma_da_familia():
+    """242, FR-14432: a conferência e o enviado não chamam de "por pessoa" o que se declarou somado."""
+
+    def renda(**declarado):
+        requerimento = RequerimentoDeMatricula(**declarado)
+        lida = partes.leitura(requerimento, menor=False)[-1]["linhas"]
+        return [(linha["rotulo"], linha["valor"]) for linha in lida[:-1]]
+
+    faixa = "De meio a 1 salário mínimo"
+    assert renda(renda_familiar_faixa="DE_0_5_A_1") == [("Faixa de renda somada da família", faixa)]
+    assert renda(renda_por_pessoa_faixa="DE_0_5_A_1") == [("Renda da família, por pessoa", faixa)]
+    assert renda() == [("Renda da família, por pessoa", "")]
 
 
 class TestAAtualizacao:

@@ -106,7 +106,10 @@
     }
     var lista = focaveis();
     var posicao = lista.indexOf(evento.target);
-    var seguinte = lista[posicao + 1];
+    /* As opções de uma pergunta são um campo só: ENTER sai dela, e não anda de faixa em faixa. */
+    var seguinte = lista.slice(posicao + 1).filter(function (elemento) {
+      return evento.target.type !== "radio" || elemento.name !== evento.target.name;
+    })[0];
     if (!seguinte) {
       return;
     }

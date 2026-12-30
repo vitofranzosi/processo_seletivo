@@ -110,7 +110,8 @@ def percorrer(pagina, campos, *, ao_responder=None, sem_script=False):
         preencher(pagina, campos, sem_script=sem_script)
         if ao_responder:
             ao_responder(atual)
-        pagina.get_by_role("button", name="Continuar").click()
+        # "Continuar", e na última parte "Conferir respostas": o botão diz para onde leva.
+        pagina.locator("[name=continuar]").click()
         expect(titulo).not_to_have_text(atual)
 
 
@@ -272,7 +273,9 @@ def test_na_convocacao_guardar_enviar_cancelar_e_atualizar(
     pagina.get_by_role("button", name="Editar contato e endereço").click()
     pagina.locator("#bairro").fill("Praia do Canto")
     pagina.get_by_role("button", name="Concluir a mudança").click()
-    expect(pagina.locator(".mudou")).to_contain_text("Alterado. Antes: Jucutuquara")
+    expect(pagina.locator(".mudou")).to_contain_text(
+        re.compile("Alterado. Antes: .*, Jucutuquara, Vitória – ES")
+    )
     pagina.locator("#aceite").check()
     tela.capturar(pagina, "conferir-e-atualizar")
     pagina.get_by_role("button", name="Enviar atualização").click()
@@ -324,8 +327,18 @@ def test_trocar_o_cep_troca_o_endereco_que_veio_dele(
     expect(pagina.locator("#logradouro")).to_have_value("Rua Barão de Mauá")
     informar(*vila_velha)
     expect(pagina.locator("#aviso-do-cep")).to_have_text(
-        "Rua, bairro, município e UF vieram do CEP."
+        "Endereço encontrado. Confira a rua e o bairro."
     )
+    # O que o CEP decide é texto, e não um campo que não se pode mudar (UX-4175).
+    lido = pagina.locator("#municipio-do-cep")
+    expect(lido).to_contain_text("Vila Velha – ES")
+    expect(pagina.locator("#municipio")).to_be_hidden()
+    expect(pagina.locator("#uf")).to_be_hidden()
+    pagina.locator("#cep").fill("99999-999")
+    expect(pagina.locator("#municipio")).to_be_editable()
+    expect(pagina.locator("#uf")).to_be_enabled()
+    expect(lido).to_be_hidden()
+    informar(*vila_velha)
     tela.capturar(pagina, "endereco-depois-da-troca")
 
 

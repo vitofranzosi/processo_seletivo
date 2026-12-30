@@ -47,7 +47,8 @@
      mudar depois deixa de ser igual ao guardado aqui, e passa a ser dela. */
   var aplicado = "";
   var postos = {};
-  var fraseInicial = aviso() ? aviso().textContent : "";
+  /* A frase de antes da consulta. A página que já traz o endereço nasce com outra. */
+  var fraseInicial = aviso() ? aviso().getAttribute("data-antes") || aviso().textContent : "";
 
   function campo(nome) {
     return document.getElementById(nome);
@@ -61,13 +62,20 @@
     return (valor || "").replace(/\D/g, "");
   }
 
-  /* "Veio do CEP.", embaixo do município e da UF: a página já nasce com a frase quando o endereço
-     gravado foi conferido, e ela mentiria com o campo aberto. */
-  function dica(nome, texto) {
-    var alvo = document.getElementById("veio-do-cep-" + nome);
-    if (alvo) {
-      alvo.textContent = texto;
+  /* Município e UF fechados se leem, e não se mostram como campo (246, UX-4175): trancados, um deles
+     era igual aos campos que se escrevem. Os dois continuam na página, e voltam quando se abrem. */
+  function lerOMunicipio(sim) {
+    var lido = document.getElementById("municipio-do-cep");
+    if (!lido) {
+      return;
     }
+    if (sim) {
+      lido.querySelector("[data-valor]").textContent = campo("municipio").value + " – " + campo("uf").value;
+    }
+    lido.hidden = !sim;
+    Array.prototype.forEach.call(document.querySelectorAll("[data-fecha-com-o-cep]"), function (caixa) {
+      caixa.hidden = sim;
+    });
   }
 
   function abrir() {
@@ -77,8 +85,8 @@
         alvo.removeAttribute("readonly");
         alvo.disabled = false;
       }
-      dica(nome, "");
     });
+    lerOMunicipio(false);
   }
 
   /* **`readonly` não existe para `<select>`**, e foi assim que a UF continuou editável enquanto o
@@ -99,8 +107,8 @@
       } else {
         alvo.setAttribute("readonly", "readonly");
       }
-      dica(nome, "Veio do CEP.");
     });
+    lerOMunicipio(true);
   }
 
   function por(nome, valor) {
@@ -167,17 +175,21 @@
       }
       if (!alvo.value || alvo.value === resposta[nome]) {
         por(nome, resposta[nome]);
-        vieram.push(nome === "logradouro" ? "rua" : "bairro");
+        vieram.push(nome === "logradouro" ? "a rua" : "o bairro");
       } else {
         mantidos.push(nome === "logradouro" ? "a rua" : "o bairro");
       }
     });
     aplicado = numero;
     fechar();
-    var frase = enumerar(vieram.concat(["município", "UF"])) + " vieram do CEP.";
-    frase = frase.charAt(0).toUpperCase() + frase.slice(1);
+    /* O CEP da cidade inteira não traz a rua, e o cursor vai para ela. */
+    var temRua = campo("logradouro") && campo("logradouro").value;
+    var frase = temRua ? "Endereço encontrado." : "Cidade encontrada. Escreva a rua.";
     if (mantidos.length) {
       frase += " Confira " + enumerar(mantidos) + ": mantivemos o que você escreveu.";
+    } else if (temRua && vieram.length) {
+      /* O que foi preenchido e ainda se pode mudar (UX-055 da 029). */
+      frase += " Confira " + enumerar(vieram) + ".";
     }
     dizer(frase);
     levarAoQueFalta();
@@ -236,6 +248,8 @@
     ultimo = numero;
     pedido += 1;
     var este = pedido;
+    /* Com o traço, como se escreve. */
+    cep.value = numero.slice(0, 5) + "-" + numero.slice(5);
     if (numero !== aplicado) {
       retirar();
     }

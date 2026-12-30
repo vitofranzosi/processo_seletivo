@@ -78,7 +78,7 @@ test("CEP reconhecido preenche município e UF e os fecha", async () => {
   assert.equal(porId.uf.value, "ES");
   assert.equal(porId.municipio.getAttribute("readonly"), "readonly");
   assert.equal(porId.uf.disabled, true, "`readonly` não fecha um `<select>`: o que fecha é `disabled`");
-  assert.match(porId["aviso-do-cep"].textContent, /vieram do CEP/);
+  assert.match(porId["aviso-do-cep"].textContent, /Endereço encontrado/);
 });
 
 test("o CEP vai no corpo, e nunca no endereço", async () => {
@@ -203,8 +203,8 @@ test("trocar o CEP troca também a rua e o bairro que vieram dele", async () => 
   ]);
   assert.equal(
     porId["aviso-do-cep"].textContent,
-    "Rua, bairro, município e UF vieram do CEP.",
-    "UX-055: a tela diz o que preencheu"
+    "Endereço encontrado. Confira a rua e o bairro.",
+    "UX-055: a tela diz que preencheu"
   );
 });
 
@@ -215,7 +215,7 @@ test("CEP sem rua tira a rua do CEP anterior", async () => {
   await digitar(porId, "29500-000");
 
   assert.deepEqual(endereco(porId), ["", "", "Alegre", "ES"]);
-  assert.equal(porId["aviso-do-cep"].textContent, "Município e UF vieram do CEP.");
+  assert.equal(porId["aviso-do-cep"].textContent, "Cidade encontrada. Escreva a rua.");
 });
 
 test("o que a pessoa corrigiu fica na troca, e a tela pede que confira", async () => {
@@ -340,7 +340,7 @@ test("a falha de uma consulta antiga não descarta a resposta nova do mesmo CEP"
   await assentar();
 
   assert.equal(porId.municipio.value, "Vitória");
-  assert.match(porId["aviso-do-cep"].textContent, /vieram do CEP/);
+  assert.match(porId["aviso-do-cep"].textContent, /Endereço encontrado/);
 });
 
 test("CEP com nove números é acusado, e não cortado", async () => {

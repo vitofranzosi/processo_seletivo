@@ -5247,6 +5247,9 @@ def _valor_do_campo(requerimento, campo):
         return formatar_data(lida) if lida else valor
     if campo.tipo == formulario_do_requerimento.CPF:
         return formatar_cpf(valor)
+    if campo.nome == "cep":
+        # Com o traço, como se escreve; o comando guarda só os números (FR-387).
+        return rotulos_do_requerimento.legivel("cep", valor)
     return valor
 
 
@@ -5893,17 +5896,17 @@ def _prazo_do_requerimento(apurado, lido):
     from processo_seletivo.convocacao.domain import nomes as convocacao_nomes
 
     if not lido.pode_escrever or apurado.momento != requerimento_nomes.NA_CONVOCACAO:
-        return ""
+        return None
     chamada = apurado.chamada
     if chamada is None:
-        return ""
+        return None
     if estado_de(chamada, agora=timezone.now()) == convocacao_nomes.CONVOCADO_PRAZO_NAO_INICIADO:
         from processo_seletivo.convocacao.application.selectors import canal_de
 
-        return canal_de(chamada).prazo_nao_iniciado
+        return {"frase": canal_de(chamada).prazo_nao_iniciado}
     if chamada.vencimento is None:
-        return obrigacoes.SEM_PRAZO_REGISTRADO
-    return f"Prazo desta convocação: {obrigacoes.ate(chamada.vencimento)}."
+        return {"frase": obrigacoes.SEM_PRAZO_REGISTRADO}
+    return {"frase": "Prazo desta convocação:", "ate": obrigacoes.ate(chamada.vencimento)}
 
 
 def _aviso_do_envio(registro):
@@ -6158,7 +6161,6 @@ def _partes_da_atualizacao(lidas, erros):
     return [
         {
             "linhas": [],
-            "vazias": [],
             "chave": parte.chave,
             "nome": parte.nome,
             "escondida": parte.chave not in por_chave,
@@ -6281,10 +6283,16 @@ def _tela_do_requerimento(
             if em_partes
             else None,
             # Chegou pela conferência, para corrigir uma parte só: *Continuar* volta a ela.
+            # O botão diz para onde leva: a última parte antes da conferência leva a ela.
+            "vai_conferir": em_partes
+            and partes_do_requerimento.seguinte(parte, menor=menor)
+            == partes_do_requerimento.CONFERIR,
             "corrigindo": em_partes
             and bool(request.GET.get("conferindo") or request.POST.get("conferindo")),
             "campos": campos,
             "notas_do_endereco": _notas_do_endereco(vigente, conteudo),
+            # Município e UF que vieram do CEP se leem, e não se mostram como campo (UX-4175).
+            "municipio_do_cep": f"{exibido.municipio} – {exibido.uf}" if fechado else "",
             "documentos_abertos": any(
                 nome in erros or campos[nome]["valor"] for nome in DE_DOCUMENTO
             ),

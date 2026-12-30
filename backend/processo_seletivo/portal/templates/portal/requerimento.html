@@ -14,17 +14,18 @@ requerimento não decide nada: quem decide a vaga é a convocação, e quem efet
 Registro Acadêmico.
 {% endcomment %}
 {% if destino.na_inscricao %}{% include "portal/_etapas.html" %}{% endif %}
+<div class="requerimento">
+{% comment %}O cabeçalho se repete em toda etapa: curto, para a pergunta de agora mandar na página (UX-4174).{% endcomment %}
 <div class="cabeca-do-requerimento">
   <p class="voltar"><a href="{{ destino.url }}">← {{ destino.voltar }}</a></p>
   <h1>{% if conferindo %}Atualizar o Requerimento de Matrícula{% else %}Requerimento de Matrícula{% endif %}</h1>
-  <p class="sub">{{ selecao.processo_titulo }} · Edital {{ selecao.numero }}/{{ selecao.ano }}<br>
-    <strong>{{ perfil.nome }}</strong></p>
+  <p class="sub">{{ perfil.nome }} <span class="do-edital">Edital {{ selecao.numero }}/{{ selecao.ano }}</span></p>
   {% comment %}O prazo, no formato único, ou a frase do prazo que não começou (118, FR-3753).{% endcomment %}
-  {% if prazo_do_requerimento %}<p class="prazo-da-convocacao">{{ prazo_do_requerimento }}</p>{% endif %}
+  {% if prazo_do_requerimento %}<p class="prazo-do-requerimento">{{ prazo_do_requerimento.frase }}{% if prazo_do_requerimento.ate %} <strong>{{ prazo_do_requerimento.ate }}.</strong>{% endif %}</p>{% endif %}
   {% comment %}
   **Requerimento enviado não é inscrição enviada** (189, UX-1144). Dito antes do formulário.
   {% endcomment %}
-  {% if destino.na_inscricao and parte %}<p class="ajuda">Este requerimento faz parte da sua inscrição. Depois dele, falta revisar e enviar a inscrição.</p>{% endif %}
+  {% if destino.na_inscricao and parte %}<p>Este requerimento faz parte da sua inscrição. Depois dele, falta revisar e enviar a inscrição.</p>{% endif %}
 </div>
 
 {% if aviso %}<p class="aviso" role="status">{{ aviso }}</p>{% endif %}
@@ -77,17 +78,17 @@ enviada já cumpre: o que a pessoa mandou não some da vista dela.
   </div>
   {% if pode_atualizar %}<p class="ajuda">Se algo mudou, como endereço ou telefone, atualize agora. O que você enviou antes continua registrado.</p>{% endif %}
   <div class="painel passo do-enviado">
-    <h3>O que você enviou</h3>
+    <div class="titulo-do-passo"><h3>O que você enviou</h3></div>
     {% for lida in partes_lidas %}
-    <section class="parte-lida" aria-labelledby="lida-{{ lida.chave }}">
-      <h4 id="lida-{{ lida.chave }}">{{ lida.nome }}</h4>
-      {% include "portal/_parte_lida.html" %}
+    <section class="assunto para-conferir" aria-labelledby="lida-{{ lida.chave }}">
+      <div class="sobre-o-assunto"><h4 id="lida-{{ lida.chave }}">{{ lida.nome }}</h4></div>
+      <div class="respostas-do-assunto">{% include "portal/_parte_lida.html" %}</div>
     </section>
     {% endfor %}
     {% include "portal/_a_inscricao_na_conferencia.html" %}
-    <section class="parte-lida" aria-labelledby="lida-declaracao">
-      <h4 id="lida-declaracao">Declaração aceita</h4>
-      <p>{{ declaracao }}</p>
+    <section class="assunto" aria-labelledby="lida-declaracao">
+      <div class="sobre-o-assunto"><h4 id="lida-declaracao">Declaração aceita</h4></div>
+      <div class="respostas-do-assunto"><p>{{ declaracao }}</p></div>
     </section>
   </div>
   {% if anterior %}
@@ -107,4 +108,5 @@ enviada já cumpre: o que a pessoa mandou não some da vista dela.
   <p><a href="{{ destino.url }}">{{ destino.voltar }}</a></p>
 </section>
 {% endif %}
+</div>
 {% endblock %}

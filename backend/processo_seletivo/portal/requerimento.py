@@ -16,7 +16,7 @@ e a divergência apareceria justamente numa conversa em que as duas pessoas olha
 mesmo dado. O que mora aqui é o que é **só desta tela**: tipo de controle, largura, `autocomplete` e
 o que fecha quando o CEP é reconhecido.
 
-**Um campo por linha até a `246`; desde ela, seis colunas.** A página se divide em partes, e o que
+**Um campo por linha até a `246`; desde ela, doze colunas.** A página se divide em partes, e o que
 diz em qual cada campo está é `requerimento_em_partes.py`.
 """
 
@@ -33,6 +33,7 @@ TELEFONE = "telefone"
 LONGO = "longo"
 CPF = "cpf"
 OPCOES = "opcoes"
+FAIXAS = "faixas"
 CIDADE = "cidade"
 
 
@@ -47,10 +48,10 @@ class Campo:
     ajuda: str = ""
     # O exemplo de formato, **dentro** do campo. `placeholder` curto, porque 375px o corta no meio.
     exemplo: str = ""
-    # Quantas das seis colunas o campo ocupa (246, UX-4170): `um`, `dois`, `tres`, `quatro` ou
-    # `seis`. **As linhas fecham todas na mesma margem direita**, com dois ou com três campos. No
-    # celular cada campo toma a linha, salvo os de `metade`, que dividem uma.
-    medida: str = "dois"
+    # Quantas das doze colunas o campo ocupa (246, UX-4170). **As linhas fecham todas na margem
+    # direita do painel**, com dois, três ou quatro campos. No celular cada campo toma a linha,
+    # salvo os que dizem também quanto tomam dela ali.
+    medida: str = "tomar-4"
     autocomplete: str = ""
     # O teclado de números no celular.
     numerico: bool = False
@@ -93,33 +94,41 @@ RENDA = _opcoes(
 )
 
 
-def _campo(nome, **extras):
-    """Um campo com o rótulo que o domínio dá a ele."""
-    return Campo(nome, rotulos.ROTULOS[nome], **extras)
+def _campo(nome, na_tela="", **extras):
+    """Um campo com o rótulo que o domínio dá a ele.
+
+    `na_tela` é a mesma pergunta dita a quem responde, onde o título do assunto já deu o contexto
+    (246, UX-4174): debaixo de "Quem responde por você", "Nome do responsável legal" repetia o
+    título. O dossiê, o PDF e a planilha continuam com o rótulo do domínio.
+    """
+    return Campo(nome, na_tela or rotulos.ROTULOS[nome], **extras)
 
 
 # **Os campos, na ordem em que a página os pergunta.** Em que parte cada um está é de
 # `requerimento_em_partes.py`; a linha em que aparece, do modelo da parte.
 CAMPOS_PESSOAIS = (
-    _campo("data_de_nascimento", tipo=DATA, autocomplete="bday"),
+    _campo("data_de_nascimento", tipo=DATA, medida="tomar-3", autocomplete="bday"),
     # **Lista, e não texto livre** (`031`, `D-008`), e antes do lugar de nascimento desde a `242`: é
     # a resposta dela que diz se a UF se pergunta, e se o país se pergunta.
-    _campo("nacionalidade", tipo=ESCOLHA, opcoes=NACIONALIDADE, medida="quatro"),
+    _campo("nacionalidade", tipo=ESCOLHA, opcoes=NACIONALIDADE, medida="tomar-3"),
     _campo(
         "pais_da_nacionalidade",
         tipo=ESCOLHA,
         opcoes=PAIS,
+        medida="tomar-3",
         ajuda="Só para nacionalidade estrangeira.",
         mostrar_se=("nacionalidade", (nomes.ESTRANGEIRA,)),
     ),
     _campo(
         "uf_natal",
+        "Estado onde nasceu",
         tipo=ESCOLHA,
         opcoes=UF,
+        medida="tomar-3",
         ajuda="Só para quem nasceu no Brasil.",
         mostrar_se=("nacionalidade", ("", nomes.BRASIL)),
     ),
-    _campo("municipio_natal", tipo=CIDADE, medida="quatro"),
+    _campo("municipio_natal", tipo=CIDADE, medida="tomar-3"),
     # Duas opções se escolhem num toque; a lista pedia três.
     _campo("sexo", tipo=OPCOES, opcoes=SEXO),
     _campo("estado_civil", tipo=ESCOLHA, opcoes=ESTADO_CIVIL),
@@ -127,39 +136,52 @@ CAMPOS_PESSOAIS = (
     _campo("cor_raca", tipo=ESCOLHA, opcoes=COR_RACA),
     # **À vista, embora opcionais** (246, D-006): a planilha de matrícula tem coluna para os dois, e
     # recolhê-los faria menos gente informar. A ausência continua sendo legítima (`FR-384`).
-    _campo("nome_da_mae", medida="tres", autocomplete="off"),
-    _campo("nome_do_pai", medida="tres", autocomplete="off"),
+    _campo("nome_da_mae", medida="tomar-6", autocomplete="off"),
+    _campo("nome_do_pai", medida="tomar-6", autocomplete="off"),
     # **Os seis de documento são facultativos desde a `242`** (FR-14440), e nascem recolhidos.
     _campo("rg"),
     _campo("rg_orgao_emissor", exemplo="SSP"),
     _campo("rg_expedido_em", tipo=DATA),
     # Aceitos com a pontuação do cartão, e guardados sem ela (`FR-387`).
     _campo("titulo_eleitoral", exemplo="0123 4567 8901", numerico=True),
-    _campo("zona_eleitoral", exemplo="034", numerico=True),
-    _campo("secao_eleitoral", exemplo="0128", numerico=True),
+    _campo("zona_eleitoral", exemplo="034", numerico=True, medida="tomar-4 metade"),
+    _campo("secao_eleitoral", exemplo="0128", numerico=True, medida="tomar-4 metade"),
 )
 
 CAMPOS_DO_RESPONSAVEL = (
-    _campo("responsavel_nome", medida="quatro", autocomplete="off"),
-    _campo("responsavel_vinculo", tipo=ESCOLHA, opcoes=tuple(rotulos.VINCULO.items())),
-    _campo("responsavel_cpf", tipo=CPF, medida="tres", autocomplete="off"),
-    _campo("responsavel_telefone", tipo=TELEFONE, medida="tres", autocomplete="off"),
+    _campo("responsavel_nome", "Nome completo", medida="tomar-8", autocomplete="off"),
+    _campo(
+        "responsavel_vinculo",
+        "Vínculo com você",
+        tipo=ESCOLHA,
+        opcoes=tuple(rotulos.VINCULO.items()),
+    ),
+    _campo("responsavel_cpf", "CPF", tipo=CPF, medida="tomar-6", autocomplete="off"),
+    _campo("responsavel_telefone", "Telefone", tipo=TELEFONE, medida="tomar-6", autocomplete="off"),
 )
 
 CAMPOS_DO_CONTATO = (
-    _campo("telefone_celular", tipo=TELEFONE, autocomplete="tel"),
-    _campo("cep", autocomplete="postal-code", numerico=True),
-    _campo("logradouro", medida="tres", autocomplete="address-line1"),
-    _campo("numero", medida="um metade"),
-    _campo("complemento", medida="dois metade"),
-    _campo("bairro"),
-    _campo("municipio", fecha_com_o_cep=True),
-    _campo("uf", tipo=ESCOLHA, opcoes=UF, fecha_com_o_cep=True),
+    _campo("telefone_celular", tipo=TELEFONE, medida="tomar-3", autocomplete="tel"),
+    _campo("cep", autocomplete="postal-code", medida="tomar-3 do-cep", numerico=True),
+    _campo("municipio", medida="tomar-6", fecha_com_o_cep=True),
+    _campo("uf", "Estado", tipo=ESCOLHA, opcoes=UF, medida="tomar-3", fecha_com_o_cep=True),
+    _campo("logradouro", "Rua ou avenida", medida="tomar-6", autocomplete="address-line1"),
+    _campo("numero", medida="tomar-3 um-terco"),
+    _campo("complemento", medida="tomar-3 dois-tercos"),
+    _campo("bairro", medida="tomar-6"),
 )
 
 CAMPOS_DA_RENDA = (
-    _campo("renda_por_pessoa_faixa", tipo=ESCOLHA, opcoes=RENDA, medida="quatro"),
-    _campo("necessidade_especifica", tipo=LONGO, medida="seis"),
+    # **As faixas à vista** (246, UX-4176): a pessoa compara e toca uma vez. A lista que se abre
+    # escondia a escala de que a resposta depende.
+    _campo(
+        "renda_por_pessoa_faixa",
+        "Qual é a renda da sua família, por pessoa?",
+        tipo=FAIXAS,
+        opcoes=RENDA,
+        medida="",
+    ),
+    _campo("necessidade_especifica", "Do que você precisa?", tipo=LONGO, medida=""),
 )
 
 # As duas notas do endereço que dependem do caso, e não do formulário (205, contrato de telas, 4).

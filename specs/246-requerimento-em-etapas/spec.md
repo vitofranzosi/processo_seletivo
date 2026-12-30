@@ -8,7 +8,7 @@
 
 **Input**: "Aprovo a direção proposta. Pode avançar com a implementação da versão em quatro etapas, na largura padrão do GPS, com a barra de progresso horizontal, conforme o primeiro protótipo."
 
-**Numeração**: `FR-14800` a `FR-14816`, `SC-8010` a `SC-8013`, `UX-4170` a `UX-4173`.
+**Numeração**: `FR-14800` a `FR-14816`, `SC-8010` a `SC-8013`, `UX-4170` a `UX-4177`.
 
 **Depende de**: `029`, `189`, `242` e `245`, todas na `main`. O protótipo aprovado está em [doc/prototipo-requerimento-em-etapas-2026-12-29](../../doc/prototipo-requerimento-em-etapas-2026-12-29/LEIAME.md).
 
@@ -27,6 +27,7 @@ O que se pergunta **não muda**: os campos, as obrigações, o PDF, o dossiê e 
 ### Session 2026-12-29
 
 - **Do usuário:** quatro etapas; a largura do GPS; salvar ao continuar; um contador numerado por página; atendimento só para quem precisa; responsável legal como etapa de quem é menor; abrir na conferência o que já foi enviado; nenhuma sobrescrita em silêncio; e a calculadora de renda fica fora.
+- **Do usuário, depois de ver as etapas prontas:** a estrutura fica, e o acabamento muda. A proposta visual foi aprovada em 29/12, antes do código: [doc/refino-visual-do-requerimento-2026-12-29](../../doc/refino-visual-do-requerimento-2026-12-29/LEIAME.md). Ver D-011.
 - Q: A filiação fica à vista ou recolhida? → A: À vista. Ver D-006.
 - Q: O CPF aparece inteiro? → A: Sim. Ver D-009.
 
@@ -108,10 +109,14 @@ Caio vê uma parte a mais, a do responsável, depois da data de nascimento. Tom�
 
 ### Experiência
 
-- **UX-4170**: As linhas de dois e de três campos MUST terminar na mesma margem, dentro da largura do GPS.
+- **UX-4170**: Toda linha completa de campos MUST terminar na margem direita do painel, dentro da largura do GPS.
 - **UX-4171**: O campo em branco MUST levar uma palavra ao lado do rótulo. A frase fica para o que precisa de explicação.
-- **UX-4172**: MUST haver um contador numerado por página. Na inscrição é o dela, e as partes são texto.
+- **UX-4172**: MUST haver um contador numerado por página. Na inscrição é o dela, e as partes vão sem número. O progresso MUST distinguir, sem depender da cor, a parte respondida, a de agora e a que vem, e MUST NOT parecer completo antes do envio.
 - **UX-4173**: O percurso inteiro MUST funcionar só com o teclado, e a 320 px sem rolagem lateral.
+- **UX-4174**: Toda etapa MUST ter a mesma composição: à esquerda o assunto, à direita as respostas, e no pé as ações, na linha dos campos. No celular, tudo se empilha.
+- **UX-4175**: O que já se sabe e não se muda ali MUST ser texto, e não campo: nome, CPF, e o município e o estado que vieram do CEP. Os campos MUST voltar quando o CEP não é achado.
+- **UX-4176**: As faixas da renda MUST ficar à vista, e *Prefiro não declarar*, à parte delas. A conta MUST ficar à vista, e só o exemplo se recolhe.
+- **UX-4177**: Na conferência, o endereço MUST se ler como num envelope, e a resposta em branco MUST se dizer no lugar dela. O que falta fazer, *Ainda não enviado*, MUST ficar junto do botão, sem sinal de concluído.
 
 ## Success Criteria *(mandatory)*
 
