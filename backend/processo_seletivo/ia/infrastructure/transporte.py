@@ -83,6 +83,10 @@ def _pedir(pedido, tempo_limite) -> Resposta:
         if isinstance(falha.reason, TimeoutError):
             raise FalhaDoServico(falhas.TEMPO_ESGOTADO, ESGOTADO) from None
         raise FalhaDoServico(falhas.INDISPONIVEL, "não foi possível falar com o serviço") from None
+    except UnicodeError:
+        # O endereço não se escreve num pedido HTTP. A página o recusa antes; aqui chega o que
+        # vier de configuração.
+        raise FalhaDoServico(falhas.INDISPONIVEL, "o endereço do serviço não é válido") from None
     except (OSError, http.client.HTTPException):
         raise FalhaDoServico(
             falhas.INDISPONIVEL, "a conexão com o serviço caiu no meio da resposta"

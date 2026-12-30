@@ -37,6 +37,10 @@ def test_o_endereco_do_ifes_passa_e_perde_o_v1(digitado, normal):
         "file:///etc/passwd",
         "https://127.0.0.1",
         "https://[::1",
+        "https://ia..ifes.edu.br",
+        "https://.ifes.edu.br",
+        f"https://{'a' * 64}.ifes.edu.br",
+        "https://ia.ifes.edu.br/serviço",
     ],
 )
 def test_o_resto_e_recusado(digitado):

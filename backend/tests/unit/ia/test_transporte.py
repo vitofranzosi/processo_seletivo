@@ -106,6 +106,7 @@ class _Corpo(io.BytesIO):
     ("efeito", "esperado"),
     [
         (TimeoutError(), falhas.TEMPO_ESGOTADO),
+        (UnicodeEncodeError("idna", "", 0, 1, "x"), falhas.INDISPONIVEL),
         (urllib.error.URLError(TimeoutError()), falhas.TEMPO_ESGOTADO),
         (urllib.error.URLError(ConnectionRefusedError()), falhas.INDISPONIVEL),
         (http.client.RemoteDisconnected(), falhas.INDISPONIVEL),
