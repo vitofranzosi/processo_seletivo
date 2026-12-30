@@ -15,6 +15,79 @@
 # ---- dezembro de 2026 ----------------------------------------------------------------------------
 
 [[nota]]
+id = "requerimento-em-etapas"
+data = 2026-12-30
+categoria = "melhoria"
+relevancia = "transformadora"
+titulo = "Requerimento de Matrícula em etapas, sem perder o que já escreveu"
+resumo = """
+O candidato responde uma página curta de cada vez, e tudo fica salvo quando ele continua. Se a internet cai, as
+respostas ficam na tela. Para você, são menos requerimentos pela metade e menos pedidos de ajuda.
+"""
+exemplo = """
+A Lia começa no ônibus, pelo celular, e para no meio. À noite abre no computador, e a página já está na etapa que falta.
+Ela confere tudo de uma vez, corrige o telefone e envia. A convocação aparece com o próximo passo.
+"""
+documentacao = "requerimento-em-etapas"
+prs = [789]
+specs = ["246"]
+
+[[nota]]
+id = "a-cor-diz-a-situacao"
+data = 2026-12-30
+categoria = "correcao"
+relevancia = "relevante"
+titulo = "Resolvido: “Indeferido” não aparece mais em verde para o candidato"
+resumo = """
+A cor agora diz o que a situação significa: verde é boa notícia, âmbar pede algo da pessoa, vermelho é decisão contrária.
+O portal também parou de oferecer o que seria recusado, como recorrer de uma inscrição sem efeito.
+"""
+exemplo = """
+As inscrições estão suspensas, e o Rui pensa em cancelar a dele para trocar de vaga. A página avisa, antes do clique, que
+ele não poderá se inscrever de novo até a retomada. Ele espera e não perde a inscrição.
+"""
+documentacao = "jornada"
+prs = [791]
+specs = ["063", "174", "190", "194"]
+
+[[nota]]
+id = "apoio-diz-toda-convocacao"
+data = 2026-12-30
+categoria = "correcao"
+relevancia = "relevante"
+titulo = "Resolvido: o Apoio mostra toda convocação e toda renúncia"
+resumo = """
+O resumo da pessoa agora traz cada convocação e tudo o que ela precisa fazer, com o Edital de cada uma. Quem renunciou à
+vaga aparece assim, mesmo depois do aceite. Você responde o e-mail sem dizer o contrário do portal.
+"""
+exemplo = """
+A Joana tem três inscrições e escreve perguntando o que falta. Você abre a página dela e lê primeiro a convocação do Edital
+12/2026, com o prazo. Os recursos, que são opcionais, vêm depois.
+"""
+para_capacidade = "apoio:consultar"
+documentacao = "apoio-ao-atendimento"
+prs = [790]
+specs = ["236"]
+
+[[nota]]
+id = "requerimento-pede-o-que-precisa"
+data = 2026-12-29
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "Requerimento de Matrícula que serve a cada pessoa"
+resumo = """
+Quem nasceu fora do Brasil consegue enviar, e o RG deixou de ser obrigatório. A renda agora é por pessoa da família, como
+a planilha de matrícula pede. E quem tem menos de 18 anos informa o responsável legal.
+"""
+exemplo = """
+O Tomás nasceu em Lisboa e não tem RG. Ele escolhe “Estrangeira”, marca Portugal e envia. A Bianca divide a renda da casa
+por quatro pessoas e marca a faixa certa.
+"""
+documentacao = "matricula"
+prs = [783]
+specs = ["242"]
+
+[[nota]]
 id = "cep-preenche-o-endereco"
 data = 2026-12-29
 categoria = "correcao"
