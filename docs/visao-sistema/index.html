@@ -93,7 +93,7 @@
 <section id="inicio">
   <!-- Só a data muda aqui. A entrega nova entra na tabela de Revisões (#revisoes) e num
        CHANGELOG-AAAA-MM-DD-<assunto>.md próprio: acrescentada a esta linha, ela já passou de 4 mil caracteres antes do título. -->
-  <p class="trilha">Atualizada em 29/12/2026 · <a href="#revisoes">Histórico das revisões</a></p>
+  <p class="trilha">Atualizada em 30/12/2026 · <a href="#revisoes">Histórico das revisões</a></p>
   <h1>GPS — Gestão de Processos Seletivos</h1>
   <p class="lead">
     O GPS é o sistema em que o Cefor/Ifes prepara, publica, conduz e conclui os seus processos
@@ -3364,6 +3364,10 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       <li><strong>Da equipe, o Gestor pode reenviar a confirmação da inscrição</strong> que não saiu. É o único gesto da página da pessoa.</li>
       <li><strong>O texto do aviso se lê ali</strong> (239): na mensagem que saiu pela fila, <span class="rotulo-ui">Ver o texto</span> abre o assunto e o texto que a pessoa recebeu. No aviso de entrevista, o endereço da sala virtual é omitido.
         As outras mensagens não têm o texto guardado, e a tela diz em uma frase o que levam. O código de acesso nunca aparece.</li>
+      <li><strong>O resumo diz toda convocação e tudo o que a pessoa precisa fazer</strong> (#790, 30/12), cada um com o Edital quando há mais de uma inscrição. O recurso, que é opcional, vem por último. Antes cabiam só dois prazos, e dois
+        recursos escondiam a convocação.</li>
+      <li><strong>A tela diz o mesmo que o portal.</strong> Quem renunciou depois do aceite aparece como quem renunciou. Com o resultado registrado, nenhum documento fica <em>à espera de conferência</em>, e o recurso ainda aberto diz que não é
+        contra ele. Edital cancelado ou encerrado, prazo vencido e inscrição sem efeito são ditos como tais, e não como coisa a fazer.</li>
       <li><em>“Aceita pelo servidor de correio”</em> não quer dizer entregue. Só o código digitado prova que a mensagem chegou.</li>
     </ul>
 
@@ -12983,7 +12987,7 @@ Em paralelo, se o Edital pede:
     <h4 id="recebimento-presencial">O recebimento no balcão, opcional</h4>
     <p>
       Na entrega pessoal, a página da pessoa oferece <span class="rotulo-ui">Registrar recebimento</span>. O que é de todos vem marcado, e só se desmarca o que faltou, dizendo por quê; o documento que vale só em alguns casos vem desmarcado.
-      A pessoa passa a ver que os documentos foram recebidos, ou o que falta levar e o motivo. <strong>Nada cobra o registro</strong>: sem ele, o aceite passa. Com pendência registrada, o aceite espera. O registro não muda prazo nem
+      A pessoa passa a ver que os documentos foram recebidos, ou o que falta levar e o motivo. <strong>Nada cobra o registro</strong>: sem ele, o aceite passa. A exceção é a <a href="#responsavel-legal">assinatura do responsável</a> de quem tem menos de 18 anos, onde o Edital a pede: ela precisa ser registrada antes do aceite (242). Com pendência registrada, o aceite espera. O registro não muda prazo nem
       resultado, cabe até o desfecho, e corrigi-lo é um registro novo, com motivo. O motivo do que faltou só é visto pela pessoa e por quem confere: não vai ao e-mail, à relação publicada nem à trilha.
     </p>
     <div class="aviso aviso-lacuna"><span class="titulo">O que a 217 deixa aberto</span>
@@ -14092,7 +14096,7 @@ Em paralelo, se o Edital pede:
         <tbody>
           <tr><td>Envio de inscrição</td><td>Recusado no servidor, dentro da transação, pelo mesmo instante que decide o ato. A recusa diz <em>suspensas</em>.</td></tr>
           <tr><td>Rascunho</td><td><strong>Só leitura</strong>: guardado e visível, sem gravar, anexar nem enviar; volta a ser editável na retomada. A tela diz <em>“As inscrições estão suspensas desde … às …”</em>.</td></tr>
-          <tr><td>Inscrição enviada</td><td>Continua enviada. A titular pode <a href="#cancelamento-da-inscricao">cancelá-la</a>, com as recusas de sempre (decisão de 17/12).</td></tr>
+          <tr><td>Inscrição enviada</td><td>Continua enviada. A titular pode <a href="#cancelamento-da-inscricao">cancelá-la</a>, com as recusas de sempre (decisão de 17/12), e é avisada de que não poderá se inscrever de novo antes da retomada.</td></tr>
           <tr><td>Página da seleção, vitrine e Cronograma</td><td><em>“Inscrições suspensas desde … às …”</em>, com o link do documento, e nunca <em>“encerradas”</em> nem <em>“prorrogado”</em>; sem <em>“Faltam N dias”</em>; o término do Cronograma diz <em>a confirmar</em>. Os documentos entram na lista <em>Edital e documentos</em>.</td></tr>
           <tr><td>Gestão</td><td>A linha do Edital, a visão geral, a supervisão, o relatório, a Agenda, o Kit e o assistente dizem <em>suspensas</em>; o Centro do Edital ganha o cartão <em>Suspensões das inscrições</em>, com o histórico.</td></tr>
           <tr><td>Atos que fecham o conjunto de inscritos</td><td>Distribuir aos avaliadores, congelar a relação do sorteio e encerrar o Edital continuam recusados, como com o período aberto, porque a suspensão pode ser retomada; a recusa diz a suspensão e o que fazer. Cancelar o Edital continua possível, e a Retificação também, sem encerrar a suspensão.</td></tr>
@@ -14149,7 +14153,7 @@ Em paralelo, se o Edital pede:
         <dt>Por que existe</dt><dd>Para que a candidatura vire dado apto à matrícula sem redigitação nem planilha montada à mão — e para que o que se declarou num instante continue provado depois.</dd>
         <dt>Exemplo</dt><dd>Edital de curso técnico que pede o requerimento <span class="rotulo-ui">Quando o candidato for convocado</span>: Ana é convocada, preenche e envia; o exportador gera o arquivo dos convocados do marco com a linha dela.</dd>
         <dt>Quando configurar</dt><dd>Na composição, etapa Inscrição, seção <span class="rotulo-ui">Requerimento de Matrícula</span>: <span class="rotulo-ui">Quando pedir</span> e <span class="rotulo-ui">Texto da declaração de veracidade</span>. O momento <strong>não se retifica</strong> depois de publicado; o texto da declaração, sim.</dd>
-        <dt>O que o candidato pode fazer</dt><dd>Preencher com o que o sistema já sabe (<span class="rotulo-ui">O que já sabemos</span>: nome, CPF e e-mail, da identidade, com o caminho para corrigi-los; Edital, vaga, concorrência e protocolo, da inscrição — o protocolo só depois do envio dela: antes, a linha não aparece); aproveitar o requerimento que enviou em outro certame — os campos vêm copiados, nunca compartilhados; consultar o enviado; sob convocação em aberto e com o prazo dela correndo, <span class="rotulo-ui">Conferir e atualizar</span>, que envia a atualização num ato só, com novo aceite (189); e voltar, de qualquer estado, à atividade de onde veio — a inscrição ou a convocação (189).</dd>
+        <dt>O que o candidato pode fazer</dt><dd>Responder <a href="#requerimento-em-etapas">em etapas</a> (246), parar e continuar noutro aparelho; ler, sem digitar, o que o sistema já sabe: nome, CPF e e-mail, da identidade, com o caminho para corrigi-los, e Edital, vaga, concorrência e protocolo, da inscrição, na conferência — o protocolo só depois do envio dela; aproveitar o requerimento que enviou em outro certame — os campos vêm copiados, nunca compartilhados; consultar o enviado; sob convocação em aberto e com o prazo dela correndo, <span class="rotulo-ui">Conferir e atualizar</span>, que envia a atualização num ato só, com novo aceite (189); e voltar, de qualquer estado, à atividade de onde veio — a inscrição ou a convocação (189).</dd>
         <dt>O que não pode</dt><dd>Alterar o enviado (há gatilho de banco); criar um sucessor sem convocação aguardando resposta, ou sem mudar nada (<em>“Nada mudou em relação ao que você já havia enviado”</em>); enviar se o Edital foi retificado ou o texto da declaração mudou enquanto preenchia; preencher, enviar ou atualizar depois do prazo da chamada, ou com o Processo encerrado ou cancelado — nos dois momentos desde a 189 —: a página diz <em>“O envio pelo portal está encerrado”</em> (118, 029, 189); e, pedido <em>na inscrição</em>, gravar ou enviar depois que a inscrição deixa de poder ser enviada: <em>“As inscrições terminaram”</em> (189).</dd>
         <dt>Relaciona-se com</dt><dd><a href="#convocacao">Convocação</a> · <a href="#registro-academico">Exportação</a> · <a href="#area-do-candidato">Área do candidato</a> · <a href="#composicao">Composição</a></dd>
         <dt>Na interface</dt><dd>Candidato: <code>/selecoes/inscricoes/&lt;id&gt;/requerimento</code>. Gestão: detalhe da inscrição › <span class="rotulo-ui">Requerimento de Matrícula</span> (um por vez).</dd>
@@ -14170,13 +14174,10 @@ Em paralelo, se o Edital pede:
     </div>
     <p class="miudo">Não há terceiro valor para “não exige”: a ausência de declaração <em>é</em> o não exigir. E um Edital que declara o momento e não tem o texto da declaração de veracidade não publica — aceite sem texto é aceite de nada.</p>
 
-    <div class="aviso aviso-lacuna"><span class="titulo">Lacuna: aceite registrado antes do requerimento fecha a porta</span>
-      <p>Na coleta <em>na convocação</em>, o requerimento só pode ser escrito enquanto a chamada está sem
-      desfecho. Se a comissão registrar o <span class="rotulo-ui">Aceite</span> antes de a pessoa enviar,
-      o requerimento dela fica indisponível para sempre — e a exportação dos convocados daquele marco
-      passa a ser recusada, nomeando-a, porque quem aceitou continua na população. A tela de desfecho
-      não avisa que o requerimento está pendente, e não há como reabrir. Até que isso mude: registre o
-      aceite <strong>depois</strong> do requerimento enviado. <span class="selo selo-lacun">Lacuna</span></p>
+    <div class="aviso aviso-nota"><span class="titulo">O aceite espera o Requerimento</span>
+      <p>Na coleta <em>na convocação</em>, o Requerimento só se escreve com a chamada sem desfecho. Desde a
+      <a href="#nao-atendimento-sem-resposta">211</a>, o GPS recusa o <span class="rotulo-ui">Aceite</span> de quem ainda não o
+      enviou, e por isso o aceite não fecha mais a porta para ele.</p>
     </div>
 
     <h3>Os cinco estados de leitura, derivados</h3>
@@ -14194,10 +14195,11 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
 
     <h3>O que ele coleta</h3>
     <div class="cartoes">
-      <div class="cartao"><span class="etiqueta">Pessoa</span><p>Nascimento, município e UF natal, nacionalidade (Brasil ou outro país), sexo (F ou M), cor ou raça (Branca, Preta, Parda, Amarela, Indígena, Não declarada), estado civil (solteiro, casado, divorciado, viúvo), filiação</p></div>
-      <div class="cartao"><span class="etiqueta">Documentos</span><p>RG com órgão emissor e data de expedição, título eleitoral com zona e seção</p></div>
+      <div class="cartao"><span class="etiqueta">Pessoa</span><p>Nascimento; nacionalidade (brasileira; brasileira, nascida no exterior ou naturalizada; estrangeira, com o país); cidade de nascimento e, só para quem nasceu no Brasil, o estado; sexo (F ou M), cor ou raça (Branca, Preta, Parda, Amarela, Indígena, Não declarada), estado civil (solteiro, casado, divorciado, viúvo), filiação</p></div>
+      <div class="cartao"><span class="etiqueta">Documentos</span><p>RG com órgão emissor e data de expedição, título eleitoral com zona e seção. Todos <strong>facultativos</strong>: o CPF já identifica a pessoa (242)</p></div>
       <div class="cartao"><span class="etiqueta">Contato e endereço</span><p>Celular, CEP, logradouro, número, complemento, bairro, município, UF, código IBGE, e se o endereço foi conferido pela base de CEP</p></div>
-      <div class="cartao"><span class="etiqueta">Perfil socioeconômico</span><p>Faixa de renda <strong>familiar</strong>, necessidade específica (acolhimento, não é a cota de pessoa com deficiência)</p></div>
+      <div class="cartao"><span class="etiqueta">Perfil socioeconômico</span><p>Faixa de renda da família <strong>por pessoa</strong> (242), necessidade específica (acolhimento, não é a cota de pessoa com deficiência)</p></div>
+      <div class="cartao"><span class="etiqueta">Responsável legal</span><p>Só de quem tem menos de 18 anos: nome, CPF, vínculo e telefone. <a href="#responsavel-legal">Ver</a></p></div>
       <div class="cartao"><span class="etiqueta">Declaração</span><p>O texto de veracidade publicado pelo Edital, com o <strong>resumo do texto exibido</strong> e a versão guardados — retificar depois não reescreve o que alguém leu</p></div>
     </div>
     <div class="aviso aviso-nota"><span class="titulo">A declaração sai no documento publicado</span>
@@ -14303,10 +14305,10 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
       <table>
         <thead><tr><th>Ato</th><th>Pedido na inscrição</th><th>Pedido na convocação</th></tr></thead>
         <tbody>
-          <tr><td>Abrir a página</td><td>Etapa 1 de 3, o Edital e a vaga, <span class="rotulo-ui">← Voltar à sua inscrição</span> e <em>“Este requerimento faz parte da sua inscrição.”</em></td><td><span class="rotulo-ui">← Voltar à convocação</span></td></tr>
-          <tr><td>Guardar</td><td><span class="rotulo-ui">Guardar e voltar à inscrição</span>: volta ao cartão, <em>“Requerimento de Matrícula guardado. Ele ainda não foi enviado.”</em></td><td><span class="rotulo-ui">Guardar e voltar à convocação</span>: volta à convocação, com a mesma frase</td></tr>
-          <tr><td>Enviar</td><td>Volta à <span class="rotulo-ui">Sua inscrição</span>, ancorada no cartão: <em>“Requerimento de Matrícula enviado. Agora revise e envie a sua inscrição para concluir.”</em>, com <span class="rotulo-ui">Revisar inscrição</span> logo abaixo — juntos na tela, também no celular. Sem tela intermediária</td><td>Fica no enviado, como a 118 decidiu, com <span class="rotulo-ui">Voltar à convocação</span></td></tr>
-          <tr><td>Recusa do envio (aceite, campo que falta)</td><td colspan="2">Volta à página por redirecionamento, com o que foi gravado: atualizar ou voltar não pede reenvio de formulário. A recusa que impede a gravação mantém o que a pessoa digitou</td></tr>
+          <tr><td>Abrir a página</td><td>Etapa 1 de 3, que é a da inscrição, o Edital e a vaga, <span class="rotulo-ui">← Voltar à sua inscrição</span> e <em>“Este requerimento faz parte da sua inscrição. Depois dele, falta revisar e enviar a inscrição.”</em></td><td><span class="rotulo-ui">← Voltar à convocação</span>, o prazo dela e a etapa do próprio Requerimento, <em>“Etapa 1 de 4”</em></td></tr>
+          <tr><td><span class="rotulo-ui">Salvar e sair</span> (era <em>Guardar</em> até a 246)</td><td>Volta ao cartão, <em>“Requerimento de Matrícula salvo. Ele ainda não foi enviado.”</em></td><td>Volta à convocação, com a mesma frase</td></tr>
+          <tr><td>Enviar</td><td>Volta à <span class="rotulo-ui">Sua inscrição</span>, ancorada no cartão: <em>“Requerimento de Matrícula enviado. Agora revise e envie a sua inscrição para concluir.”</em>, com <span class="rotulo-ui">Revisar inscrição</span> logo abaixo — juntos na tela, também no celular. Sem tela intermediária</td><td>Volta à convocação, com <em>“Requerimento de Matrícula enviado.”</em> e o próximo passo; com documento pedido, <em>“Veja abaixo se ainda falta algum documento.”</em> Até a 246, ficava na página do enviado</td></tr>
+          <tr><td>Recusa do envio (aceite, campo que falta)</td><td colspan="2">Volta à página por redirecionamento, na etapa em que falta algo, com o que foi gravado: atualizar ou voltar não pede reenvio de formulário. A recusa que impede a gravação mantém o que a pessoa digitou</td></tr>
           <tr><td>Revisão da inscrição</td><td><em>“Falta enviar: Requerimento de Matrícula.”</em>, com o link, e sem o formulário de envio, como com os documentos; enviado, ele aparece no resumo</td><td>—</td></tr>
           <tr><td>Inscrição enviada</td><td>A tela da inscrição enviada leva ao Requerimento (<span class="rotulo-ui">Conferir o que você enviou</span>), e ele volta a ela</td><td>—</td></tr>
         </tbody>
@@ -14323,12 +14325,11 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
       <li><strong>A janela é a da atividade.</strong> Pedido na inscrição, a escrita fecha com a
         inscrição; o fim das inscrições não fecha a atualização sob uma convocação válida. Com o Processo
         encerrado ou cancelado, somente leitura nos dois momentos.</li>
-      <li><strong>Na tela:</strong> o cartão diz o estado em palavras (a preencher, guardado e não
+      <li><strong>Na tela:</strong> o cartão diz o estado em palavras (a preencher, salvo e não
         enviado, enviado, encerrado) e a ação dele não disputa com <span class="rotulo-ui">Revisar
         inscrição</span>; o sucesso sai com a marca de sucesso, e não com a moldura da pendência; a caixa
-        do aceite fica ao lado do rótulo; só <span class="rotulo-ui">Guardar</span> e
-        <span class="rotulo-ui">Enviar</span> gravam, e a página o diz — não há aviso de alterações não
-        salvas.</li>
+        do aceite fica ao lado do rótulo. Desde a 246, continuar, voltar e sair pelo botão também gravam, e
+        sair por um link com resposta por salvar pede confirmação do navegador.</li>
     </ul>
     <div class="aviso aviso-lacuna"><span class="titulo">Lacuna: a atualização em rascunho de antes da 189</span>
       <p>Cadeias com um sucessor em rascunho, criadas antes da 189, continuam existindo, e o rascunho
@@ -14340,6 +14341,75 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
       Edital. O tratamento dos de escrita fechada é decisão pendente (Q-1 da 189); a recomendação é um
       ato da gestão que retire o rascunho da vigência sem apagá-lo. <span class="selo selo-lacun">Lacuna</span></p>
     </div>
+
+    <h3 id="requerimento-em-etapas">O Requerimento em etapas, e nada se perde (246) <span class="selo selo-parc">Parcial</span></h3>
+    <p>
+      Era um formulário só, com mais de vinte campos e os erros numa lista no topo. Quem perdia a conexão perdia o que tinha escrito, e quem deixava o acesso vencer lia
+      <em>“não encontrado”</em>. Desde 30/12 são <strong>quatro etapas, uma por página</strong>. O que se pergunta, o PDF, o dossiê e a planilha não mudaram.
+    </p>
+    <div class="rolagem">
+      <table>
+        <thead><tr><th>Etapa</th><th>O que tem</th></tr></thead>
+        <tbody>
+          <tr><td><span class="rotulo-ui">Dados pessoais</span></td><td>Nome e CPF, para ler; nascimento, filiação e os demais. RG e título ficam recolhidos. Quem nasceu no Brasil escolhe a cidade na lista do estado</td></tr>
+          <tr><td><span class="rotulo-ui">Responsável legal</span></td><td>Só aparece a <a href="#responsavel-legal">quem tem menos de 18 anos</a>, e aí as etapas são cinco</td></tr>
+          <tr><td><span class="rotulo-ui">Contato e endereço</span></td><td>O endereço aparece depois do CEP, já preenchido, com o cursor no número da casa. Município e estado que vieram do CEP são texto; CEP desconhecido abre os campos</td></tr>
+          <tr><td><span class="rotulo-ui">Renda e atendimento</span></td><td>As faixas à vista e a conta ao lado, com um exemplo. O texto do atendimento só abre para quem marca que precisa</td></tr>
+          <tr><td><span class="rotulo-ui">Conferir e enviar</span></td><td>Tudo o que está salvo, com <span class="rotulo-ui">Editar</span> em cada parte, a declaração e <em>“Ainda não enviado.”</em> ao lado do botão</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <ul>
+      <li><strong>Salva a cada passo, mesmo incompleto.</strong> <span class="rotulo-ui">Continuar</span>, <span class="rotulo-ui">Voltar</span> e <span class="rotulo-ui">Salvar e sair</span> gravam. Quem volta depois, em qualquer aparelho,
+        abre na primeira etapa em que falta algo.</li>
+      <li><strong>O que falta se diz no campo.</strong> A palavra <em>“Falta”</em> fica ao lado do rótulo, com o cursor no primeiro e o total junto do botão. Ninguém é cobrado do que ainda não viu.</li>
+      <li><strong>Mudar o que já foi enviado</strong> continua numa página só, que abre na conferência e mostra o valor de antes ao lado do novo. Nada vale até <span class="rotulo-ui">Enviar atualização</span>, que leva de volta à convocação.</li>
+    </ul>
+    <div class="rolagem">
+      <table>
+        <thead><tr><th>Quando algo falha</th><th>O que acontece</th></tr></thead>
+        <tbody>
+          <tr><td>Sem internet, ou o servidor com erro</td><td>As respostas ficam na tela, e a página diz para tentar de novo</td></tr>
+          <tr><td>O acesso terminou</td><td>A página fica, e oferece entrar de novo noutra janela; depois, o mesmo botão salva</td></tr>
+          <tr><td>Outra janela gravou no meio</td><td>Nada se sobrescreve: a pessoa escolhe entre o que está salvo e o que está na tela</td></tr>
+          <tr><td>Dois toques em enviar, ou o envio cuja resposta se perdeu</td><td>Um envio só, sem erro</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="miudo">Nada é guardado no navegador, porque o aparelho pode ser de outra pessoa. Sem script, as etapas funcionam; o que se perde é a proteção contra a queda da conexão.</p>
+    <div class="aviso aviso-lacuna"><span class="titulo">O que a 246 deixa aberto</span>
+      <p>Três pessoas que nunca viram a página, no celular delas; alguém que use leitor de tela; e o Firefox e o Safari, porque a suíte só roda no Chromium. A calculadora de renda foi adiada pelo usuário.
+        <span class="selo selo-parc">Parcial</span></p>
+    </div>
+    <details class="evidencia"><summary>Onde isso mora no código</summary><div class="evidencia-corpo"><dl>
+      <dt>As etapas</dt><dd><code>portal/requerimento_em_partes.py</code> · <code>portal/requerimento.py</code> · <code>portal/views.py</code> (<code>requerimento</code>, <code>requerimento_conferir_mudanca</code>)</dd>
+      <dt>Salvar sem perder a tela</dt><dd><code>portal/static/portal/salvar-sem-recarregar.js</code></dd>
+      <dt>Especificação</dt><dd><code>specs/246-requerimento-em-etapas/</code> · capturas em <code>doc/auditoria-requerimento-em-etapas-2026-12-29/</code></dd>
+    </dl></div></details>
+
+    <h3 id="responsavel-legal">Quem tem menos de 18 anos: o responsável, e a assinatura onde o Edital a pede (242) <span class="selo selo-parc">Parcial</span></h3>
+    <p>
+      O GPS calcula a idade pela data de nascimento, no dia do envio, e não pergunta se a pessoa é menor. Se a data do Requerimento e a do cadastro discordam, vale a que indicar menos de 18 anos.
+    </p>
+    <ul>
+      <li><strong>Em todo Edital</strong>, quem tem menos de 18 anos informa um responsável: mãe, pai, tutor ou guardião. Nome, CPF, vínculo e telefone são obrigatórios. De quem é maior, nada disso é gravado.</li>
+      <li><strong>A assinatura só existe onde o Edital a pede</strong>, publicando o documento próprio, que vem do <a href="#modelos-do-gps">modelo</a>. A comissão não responde a pergunta nenhuma, e retirar o documento é dispensar a assinatura.
+        O Edital que traz o documento sem pedir o Requerimento, ou fora da convocação, não pode ser publicado. Nenhum Edital já publicado passou a exigi-la.</li>
+      <li><strong>Pelo portal</strong>, a pessoa baixa o PDF que o GPS gera, o responsável assina, e ela envia o arquivo na convocação, como os outros documentos. <strong>Pessoalmente ou por outro canal</strong>, quem recebe registra a assinatura, numa marcação própria.</li>
+      <li><strong>O aceite e a regularização esperam a assinatura conferida</strong>, em qualquer forma de atender. O GPS não a valida: mostra o nome, o CPF e o código do envio, para quem confere comparar. Se a pessoa atualiza o Requerimento, é preciso assinar de novo.</li>
+      <li><strong>Emancipação.</strong> Quem tem 16 ou 17 anos pode declará-la, e o responsável deixa de ser pedido. A declaração não é prova: onde o Edital pede a assinatura, a prova entra no lugar dela e também precisa ser conferida.</li>
+      <li><strong>Quem é maior não vê nada disso</strong>, nem na página dele, nem na conferência.</li>
+    </ul>
+    <div class="aviso aviso-lacuna"><span class="titulo">O que depende da instituição</span>
+      <p><strong>Nenhum modelo do GPS traz o documento ainda</strong>: o Cefor precisa dizer em quais Editais exigir a assinatura. O Registro Acadêmico e a Procuradoria precisam responder se o CPF dispensa os dados do RG, que assinatura
+        eletrônica serve ao responsável, se um responsável basta e que provas de emancipação aceitar. E falta testar a pergunta da renda com três pessoas. <span class="selo selo-parc">Parcial</span></p>
+    </div>
+    <details class="evidencia"><summary>Onde isso mora no código</summary><div class="evidencia-corpo"><dl>
+      <dt>A idade e a emancipação</dt><dd><code>requerimentos/domain/menoridade.py</code></dd>
+      <dt>O que o documento é para cada pessoa</dt><dd><code>convocacao/domain/assinatura.py</code></dd>
+      <dt>A exigência no Edital</dt><dd><code>editais/domain/documentos.py</code> (<code>exige_a_assinatura</code>, <code>problemas_da_assinatura</code>)</dd>
+      <dt>Especificação</dt><dd><code>specs/242-requerimento-alinhado-a-norma/</code></dd>
+    </dl></div></details>
 
     <h3 id="requerimento-processo-encerrado">O Processo encerrado ou cancelado fecha o Requerimento na convocação <span class="selo selo-impl">Implementado</span></h3>
     <p>
@@ -14392,7 +14462,7 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
         <p class="frase">A geração, sob demanda, do arquivo de importação do Registro Acadêmico para uma população escolhida, com as ausências declaradas antes do download.</p></header>
       <dl>
         <dt>Por que existe</dt><dd>Para acabar com a planilha montada à mão — e, sobretudo, para que a célula vazia venha com a razão: uma coluna vazia gerada por regra é uma afirmação verificável; uma preenchida às pressas é indistinguível de dado declarado.</dd>
-        <dt>Exemplo</dt><dd><span class="rotulo-ui">Convocados — ESP-SERRA · Classificação final</span> → resumo: 30 linhas; <code>COD_CURSO</code>, <code>COD_TURNO</code>, <code>COD_POLO</code> vazias por serem do destino; aviso da renda; “Ana Silva (INS-…) — declarou «Indígena»” em <code>COR</code> → <span class="rotulo-ui">Baixar o arquivo</span>.</dd>
+        <dt>Exemplo</dt><dd><span class="rotulo-ui">Convocados — ESP-SERRA · Classificação final</span> → resumo: 30 linhas; <code>COD_CURSO</code>, <code>COD_TURNO</code>, <code>COD_POLO</code> vazias por serem do destino; “Ana Silva (INS-…) — declarou «Indígena»” em <code>COR</code> → <span class="rotulo-ui">Baixar o arquivo</span>.</dd>
         <dt>Quem pode</dt><dd>Só quem tem o papel próprio <strong>Exportador de matrículas</strong>. Nenhum outro papel recebe a permissão: ler um dossiê por vez e baixar o conjunto inteiro são atos distintos. Ver <a href="#papeis">Papéis</a>.</dd>
         <dt>O que posso fazer</dt><dd>Escolher a população; ler o que sairá vazio; baixar; gerar de novo quando precisar (sai igual).</dd>
         <dt>O que não posso</dt><dd>“Exportar tudo”; exportar rascunho; exportar com alguém da população sem requerimento enviado; exportar código de ingresso fora de <code>AC</code>/<code>PPI</code>; baixar sem ter lido o resumo, ou depois de algo mudar desde a leitura.</dd>
@@ -14447,10 +14517,10 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
           <tr><td><strong>Identificação</strong></td><td>1 <code>INSC</code> · 2 <code>NOME</code> · 7 <code>CPF</code> · 10 <code>EMAIL</code></td><td>Protocolo da Inscrição (<code>INS-2026-K7M4Q2PX</code>, sem sequência); nome da <strong>identidade</strong> de hoje; CPF da Inscrição, 11 dígitos, congelado no envio; e-mail <strong>principal</strong> da identidade (ou o da Inscrição)</td></tr>
           <tr><td><strong>Do certame</strong></td><td>3 <code>CLASSIF_CURSO_FINAL</code> · 6 <code>COD_FORMA_INGRESSO</code> · 33 <code>NOME_POLO</code></td><td>Classificação sempre vazia (o destino não diz se é classificação ou numeração); <code>AC</code> para quem concorre sem Modalidade, ou o código publicado — só <code>AC</code> e <code>PPI</code> são aceitos, outro <strong>recusa a geração</strong>; localidade publicada do Perfil</td></tr>
           <tr><td><strong>Vocabulário do destino</strong></td><td>4 <code>COD_CURSO</code> · 5 <code>COD_TURNO</code> · 34 <code>COD_POLO</code></td><td>Sempre vazias: são códigos do sistema acadêmico, que este não conhece</td></tr>
-          <tr><td><strong>Pessoa</strong></td><td>8 <code>SEXO</code> · 9 <code>ESTADO_CIVIL</code> · 11 <code>DATA_NASCIMENTO</code> · 12 <code>COR</code> · 13 <code>NOME_MAE</code> · 14 <code>NOME_PAI</code> · 15 <code>CIDADE_NATAL</code> · 16 <code>COD_NACIONALIDADE</code></td><td><code>F</code>/<code>M</code>; estado civil flexionado pelo sexo (“Casada”, nunca “Casado(a)”); <code>dd/mm/aaaa</code>; Branca/Preta/Parda/Amarela (Indígena sai vazia e nomeada); <code>BR</code> para Brasil, outro país vazio e nomeado</td></tr>
+          <tr><td><strong>Pessoa</strong></td><td>8 <code>SEXO</code> · 9 <code>ESTADO_CIVIL</code> · 11 <code>DATA_NASCIMENTO</code> · 12 <code>COR</code> · 13 <code>NOME_MAE</code> · 14 <code>NOME_PAI</code> · 15 <code>CIDADE_NATAL</code> · 16 <code>COD_NACIONALIDADE</code></td><td><code>F</code>/<code>M</code>; estado civil flexionado pelo sexo (“Casada”, nunca “Casado(a)”); <code>dd/mm/aaaa</code>; Branca/Preta/Parda/Amarela (Indígena sai vazia e nomeada); <code>BR</code> para brasileira, inclusive a nascida no exterior; estrangeira sai vazia, com a pessoa e o país nomeados</td></tr>
           <tr><td><strong>Documentos</strong></td><td>17 <code>RG</code> · 18 <code>EMISSOR</code> · 19 <code>IDENTIDADE_DATA</code> · 20 <code>TITULO_ELE</code> · 21 <code>ZONA_ELE</code> · 22 <code>SECAO_ELE</code></td><td>Como declarado; data de <strong>expedição</strong>; título em <code>xxxx xxxx xxxx</code>; zona e seção com zeros à esquerda</td></tr>
           <tr><td><strong>Endereço e contato</strong></td><td>23 <code>CEP</code> · 24 <code>ENDEREÇO</code> · 25 <code>NÚMERO</code> · 26 <code>COMPLEMENTO</code> · 27 <code>BAIRRO</code> · 28 <code>CIDADE</code> · 29 <code>ESTADO</code> · 30 <code>CELULAR</code></td><td>CEP com hífen; número como texto (“s/n” existe); UF em sigla; celular só dígitos</td></tr>
-          <tr><td><strong>Socioeconômico</strong></td><td>31 <code>RENDA_PER_CAPITA_PNP</code> · 32 <code>NECESSIDADES_ESPECIAIS</code></td><td>A faixa <strong>familiar</strong> na grafia do destino (“Até 0,5” … “Acima de 3,5”), sem conversão; texto livre</td></tr>
+          <tr><td><strong>Socioeconômico</strong></td><td>31 <code>RENDA_PER_CAPITA_PNP</code> · 32 <code>NECESSIDADES_ESPECIAIS</code></td><td>A faixa <strong>por pessoa</strong>, que é a que a coluna pede, na grafia do destino (“Até 0,5” … “Acima de 3,5”); no que foi enviado antes da 242, a faixa da família, sem conversão; texto livre</td></tr>
         </tbody>
       </table>
     </div>
@@ -14462,7 +14532,7 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
       <table>
         <thead><tr><th>Natureza</th><th>Colunas</th><th>Razão declarada</th></tr></thead>
         <tbody>
-          <tr><td>Divergência (sempre, e primeiro)</td><td><code>RENDA_PER_CAPITA_PNP</code></td><td>A faixa da renda somada da família num campo que o destino define como renda <em>por pessoa</em>. Os limites coincidem e os denominadores não: uma família de quatro com 2 salários mínimos declara «de 1,5 a 2,5» e está em 0,5 por pessoa</td></tr>
+          <tr><td>Divergência (primeiro, e só se houver no arquivo alguém que enviou antes da 242)</td><td><code>RENDA_PER_CAPITA_PNP</code></td><td>A faixa da renda somada da família num campo que o destino define como renda <em>por pessoa</em>. Os limites coincidem e os denominadores não: uma família de quatro com 2 salários mínimos declara «de 1,5 a 2,5» e está em 0,5 por pessoa</td></tr>
           <tr><td>Externa</td><td><code>CLASSIF_CURSO_FINAL</code>, <code>COD_CURSO</code>, <code>COD_TURNO</code>, <code>COD_POLO</code></td><td>Vocabulário ou definição do destino, que este sistema não conhece. Preencher no destino</td></tr>
           <tr><td>Nominal</td><td><code>COR</code>, <code>COD_NACIONALIDADE</code></td><td>O formato de destino não comporta o valor declarado; a exportação não substitui por valor próximo e diz quem declarou o quê</td></tr>
           <tr><td>Ausência</td><td>campos do requerimento, <code>EMAIL</code>, <code>NOME_POLO</code></td><td>“Não declarado no Requerimento de Matrícula: …”, “Esta identidade não tem endereço de e-mail principal verificado.”, “O Edital não publicou localidade para este Perfil de Vaga.”</td></tr>
@@ -14475,7 +14545,7 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
         <table>
           <thead><tr><th>Tentação</th><th>Por que não</th></tr></thead>
           <tbody>
-            <tr><td>Converter a faixa de renda para per capita</td><td>Os limites coincidem, o denominador não — e o tamanho do domicílio não é coletado</td></tr>
+            <tr><td>Converter a faixa da família, de quem enviou antes da 242, em renda por pessoa</td><td>Os limites coincidem, o denominador não — e o tamanho do domicílio não é coletado</td></tr>
             <tr><td>Reescrever <code>PPP</code> como <code>PPI</code></td><td>O código publicado é ato imutável. A geração é <strong>recusada</strong> nomeando o código e o Edital</td></tr>
             <tr><td>Emitir <code>PT</code> por Portugal</td><td>Uma amostra com um valor não prova o esquema de código de país — e erraria justamente no caso raro</td></tr>
             <tr><td>Deduzir curso, turno ou polo</td><td>O valor é vocabulário de outro sistema</td></tr>
@@ -14639,7 +14709,7 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
       anterior passou a incluí-lo.
     </p>
     <ul>
-      <li><strong>O que leva:</strong> CPF, filiação, documento de identidade, contato e endereço. <strong>Cor ou raça, necessidade específica e renda
+      <li><strong>O que leva:</strong> CPF, filiação, documento de identidade, contato e endereço e, de quem tem menos de 18 anos, os dados do <a href="#responsavel-legal">responsável legal</a> (242). <strong>Cor ou raça, necessidade específica e renda
         não vão</strong>, e o documento diz isso. Quem responde pela LGPD e o Registro Acadêmico ainda precisam confirmar essa escolha.</li>
       <li><strong>É o que a pessoa declarou.</strong> A tela, a relação e o pacote nunca o mostram como conferido.</li>
       <li><strong>É gerado na hora</strong>, em <a href="#documentos-em-pdfa">PDF/A</a>, e não fica guardado. Os dados aparecem só no PDF, e não nas telas do
@@ -14798,6 +14868,8 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
         <p><code>INS-2026-K7M4Q2PX</code>: opaco de propósito — uma sequência diria quantas inscrições existem —, e legível de propósito — sem <code>0</code>/<code>O</code> nem <code>1</code>/<code>I</code>/<code>L</code>, porque é ditado ao telefone. O ano é o do <em>envio</em>. O comprovante traz um código de verificação que só o servidor sabe gerar; quem confere é a gestão, na inscrição. Uma confirmação vai por e-mail (<em>“Sua inscrição foi enviada — Edital NN/AAAA”</em>), uma vez só, e o comprovante diz se ela saiu e permite pedi-la de novo (<a href="#confirmacao-da-inscricao">181</a>).</p></li>
       <li><span class="passo">8 · Acompanhamento</span><span class="titulo">Primeiro a situação, depois a evidência <span class="selo selo-impl">Implementado</span></span>
         <p>Desde a 063, a página abre por <span class="rotulo-ui">Sua situação</span>: um rótulo, o <em>por quê</em> e o <em>o que fazer</em> — <em>“Convocado”</em>, <em>“Aguardando chamada”</em>, <em>“Aguardando resultado definitivo”</em>, <em>“Eliminado”</em>, ou o desfecho da convocação, como <em>“Vaga confirmada”</em>. Logo abaixo, o prazo: <em>“Se você discordar de {lista — marco}, pode recorrer até …”</em>, também para Resultado de Etapa. Depois vêm a <span class="rotulo-ui">Classificação por lista</span> — um cartão <em>“{lista} — {marco}”</em> com <em>“Nº lugar”</em> ou <em>“Sem posição nesta lista”</em> e o motivo — e as Etapas: <em>“Habilitada · pontuação 8”</em> com o motivo e, no desfavorável, a <span class="rotulo-ui">Fundamentação escrita por quem avaliou</span>, só a do próprio candidato. Ver <a href="#g-situacao-da-inscricao">Situação da inscrição</a>.</p>
+        <p><strong>A cor do selo diz o que a situação significa (#791, 30/12).</strong> Antes, <em>“Indeferido na convocação”</em> saía em verde, com sinal de visto, porque o registro era definitivo. Agora: verde, com visto, só no favorável (vaga confirmada, regularização, inscrição aceita); âmbar quando se espera algo da pessoa; azul quando se espera a comissão ou o calendário; vermelho na decisão contrária (indeferimento, eliminação, não atendimento, inércia, inscrição não aceita); cinza no que terminou sem ser contra ela (renúncia, desistência, reclassificação, Edital cancelado, não classificado). O relógio continua só no provisório, e a palavra diz tudo sem a cor.</p>
+        <p><strong>O portal só oferece o que o sistema aceita (#791).</strong> Saíram o recurso da inscrição <a href="#cpf-coincidente-candidato">sem efeito</a>, o cancelamento depois do prazo, a troca de concorrência num rascunho fechado, o envio sem data de nascimento e <em>“Falta um passo seu”</em> para quem renunciou, perdeu o efeito ou está num Edital que terminou.</p>
         <p><strong>Com o Edital cancelado ou encerrado, a situação não promete resultado (#616, 16/12).</strong> A situação lê também o desfecho do Edital — o mesmo que já interrompe o Cronograma —, e a regra, decidida pelo usuário, é <em>o fato da pessoa fica, a promessa sai</em>. Antes, o topo do acompanhamento do Edital cancelado seguia dizendo <em>“Inscrição enviada · Nada por enquanto. O resultado será publicado conforme o Edital.”</em></p>
         <div class="rolagem"><table>
           <thead><tr><th>Caso</th><th>O que a tela diz</th></tr></thead>
@@ -15248,11 +15320,11 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
         <thead><tr><th>Pergunta</th><th>Resposta</th></tr></thead>
         <tbody>
           <tr><td>Quem cancela, e quando?</td><td>Só a <strong>titular</strong> — a identidade que enviou —, enquanto o Edital recebe inscrições (publicado, período aberto e não cancelado, pela mesma regra do envio) e, desde a 194, também com as <a href="#suspensao-das-inscricoes">inscrições suspensas</a>. O instante que decide é o do servidor, revalidado dentro da transação do ato. Para qualquer outra identidade, as rotas respondem como recurso inexistente. É recusado também quando a inscrição já consta de ato que fecha o universo de inscritos — a relação do sorteio congelada, a publicação das inscrições, a atribuição a avaliador ou a avaliação —, <strong>mesmo que uma Retificação tenha reaberto o período</strong>.</td></tr>
-          <tr><td>Como a pessoa chega lá?</td><td>Na inscrição enviada, pela ação secundária <span class="rotulo-ui">Cancelar esta inscrição</span>, que leva à tela <em>Cancelar inscrição</em>. Ela <strong>não cancela nada</strong>: mostra o protocolo, a concorrência, a data do envio e <em>“O que acontece se você cancelar”</em> — <em>esta inscrição deixa de valer para a seleção; os documentos ficam guardados como registro, mas não passam para uma nova inscrição; o cancelamento não pode ser desfeito</em> — e até quando é possível se inscrever de novo, no fuso institucional. O motivo é opcional e de lista fechada (Perfil errado, dados a corrigir, desistência, prefere não informar). A ação visualmente principal é <span class="rotulo-ui">Voltar sem cancelar</span>; a outra, <span class="rotulo-ui">Continuar para confirmar</span>, só manda o código.</td></tr>
+          <tr><td>Como a pessoa chega lá?</td><td>Na inscrição enviada, pela ação secundária <span class="rotulo-ui">Cancelar esta inscrição</span>, que leva à tela <em>Cancelar inscrição</em>. Ela <strong>não cancela nada</strong>: mostra o protocolo, a concorrência, a data do envio e <em>“O que acontece se você cancelar”</em> — <em>esta inscrição deixa de valer para a seleção; os documentos ficam guardados como registro, mas não passam para uma nova inscrição; o cancelamento não pode ser desfeito</em> — e até quando é possível se inscrever de novo, no fuso institucional. Com as inscrições suspensas, a tela diz que <strong>não será possível se inscrever de novo</strong> enquanto elas não forem retomadas (#791): antes, prometia nova inscrição até o fim do período. O motivo é opcional e de lista fechada (Perfil errado, dados a corrigir, desistência, prefere não informar). A ação visualmente principal é <span class="rotulo-ui">Voltar sem cancelar</span>; a outra, <span class="rotulo-ui">Continuar para confirmar</span>, só manda o código.</td></tr>
           <tr><td>Como se confirma?</td><td>Com <strong>três coisas juntas</strong>: o código de uso único (10 minutos), enviado ao e-mail principal da conta e válido só para aquela inscrição; a declaração <em>“Entendo que esta inscrição deixará de valer e que o cancelamento não pode ser desfeito”</em>; e o botão <span class="rotulo-ui">Cancelar minha inscrição</span> — nunca “Confirmar”. A sessão autenticada sozinha nunca basta; código de outra finalidade ou de outra inscrição não vale; validade, tentativas e esperas são as do acesso (010). Faltando qualquer coisa, nada acontece, e a recusa diz o que falta e quantas tentativas restam. Duplo clique ou duas abas dão um ato só, um evento só e um aviso só.</td></tr>
           <tr><td>O que muda na inscrição?</td><td>Passa a <code>CANCELADA</code>, estado <strong>terminal</strong>, alcançável só a partir da enviada. O ato é append-only — a titular, o instante, a versão do Edital vigente, o motivo e o desafio que o autorizou — e vai à trilha. Só o estado e a revisão mudam: dados, protocolo, documentos e declarações ficam como foram enviados. O <strong>banco recusa</strong> qualquer outra alteração, qualquer alteração na cancelada e a transição sem o ato. Nada é excluído.</td></tr>
           <tr><td>E depois?</td><td>Um <strong>aviso a toda credencial da conta</strong> (<em>“Sua inscrição foi cancelada — Edital NN/AAAA”</em>), sem CPF, nome, documento nem link que autentica, dizendo que outra inscrição pode ser feita até o fim do período e o que fazer se não foi a pessoa. Um <strong>comprovante de cancelamento</strong> em PDF/A nível U, com o protocolo, a seleção, o Perfil, o instante do envio e o do cancelamento e um código de verificação; o comprovante do envio <strong>não é reescrito</strong>, e a tela dele passa a dizer que a inscrição foi cancelada. A tela <em>Inscrição cancelada</em> oferece <span class="rotulo-ui">Baixar comprovante de cancelamento</span>, <span class="rotulo-ui">Ver comprovante do envio</span> e <span class="rotulo-ui">Fazer nova inscrição</span>, com o prazo. Falha de entrega do aviso não desfaz o cancelamento e fica registrada.</td></tr>
-          <tr><td>Dá para se inscrever de novo?</td><td>Sim, no mesmo Perfil ou em outro, no prazo e mesmo com teto de uma inscrição: a cancelada não conta no teto nem na unicidade entre identidade, Edital e Perfil. A nova inscrição tem protocolo novo, parte de um rascunho vazio e <strong>não reaproveita os documentos</strong>. CPF e data de nascimento do cadastro continuam congelados enquanto houver inscrição enviada <em>ou cancelada</em>, porque constaram de comprovante emitido. Na página da seleção, quando o teto impede outra inscrição, o convite agora diz que é possível cancelar a existente.</td></tr>
+          <tr><td>Dá para se inscrever de novo?</td><td>Sim, no mesmo Perfil ou em outro, no prazo e mesmo com teto de uma inscrição: a cancelada não conta no teto nem na unicidade entre identidade, Edital e Perfil. A nova inscrição tem protocolo novo, parte de um rascunho vazio e <strong>não reaproveita os documentos</strong>. CPF e data de nascimento do cadastro continuam congelados enquanto houver inscrição enviada <em>ou cancelada</em>, porque constaram de comprovante emitido. Na página da seleção, quando o teto impede outra inscrição, o convite diz que é possível cancelar a existente, quando alguma das enviadas ainda pode ser cancelada (#791).</td></tr>
           <tr><td>A inscrição cancelada participa de algo?</td><td><strong>De nada.</strong> Não entra na relação de inscrições, no sorteio, na distribuição, na avaliação, na classificação, no resultado, no recurso, na convocação, na ocupação, na verificação por vídeo nem no agendamento: a participação é decidida pela porta única da 182, que considera só as enviadas não canceladas. A relação pública publicada depois do período não a menciona.</td></tr>
           <tr><td>O que a comissão vê?</td><td>Na lista de inscrições do Edital, uma seção própria, <em>Canceladas pela titular — N</em>, com a data; a cancelada nunca é contada como recebida nem como rascunho. A supervisão conta recebidas e canceladas à parte; o relatório do Edital conta as recebidas sem as canceladas e informa as canceladas à parte; a ficha da inscrição diz <em>“Cancelada pela titular em … Motivo informado: …”</em>. “Cancelada” é termo exclusivo deste ato: a inscrição substituída por envio posterior e a “sem efeito” da 182 são outra coisa, decidida pela comissão, e as telas não as misturam.</td></tr>
           <tr><td>E a candidata, no portal?</td><td><span class="rotulo-ui">Minhas inscrições</span> mostra <em>“Inscrição cancelada em …”</em>, com os dois comprovantes. A cancelada <strong>nunca volta a ser editável</strong>, e o acompanhamento e o recurso não a oferecem. Pedir de novo o cancelamento de uma já cancelada leva à confirmação já registrada, sem novo ato.</td></tr>
@@ -15298,7 +15370,7 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
       </table>
     </div>
     <ul>
-      <li><strong>Fora do escopo:</strong> o aviso por e-mail da 182, que continua neutro; as telas da comissão e a decisão do caso; e os outros campos de data do portal — a data de nascimento do Requerimento de Matrícula e o fato declarado do Perfil —, candidatos a receber o mesmo campo numa entrega seguinte.</li>
+      <li><strong>Fora do escopo:</strong> o aviso por e-mail da 182, que continua neutro; as telas da comissão e a decisão do caso; e os outros campos de data do portal — o fato declarado do Perfil, candidato a receber o mesmo campo numa entrega seguinte. As datas do Requerimento de Matrícula receberam o campo na 246 (30/12).</li>
       <li><strong>Não validado com pessoas:</strong> a SC-3171 (em teste guiado com ao menos cinco pessoas, ao menos quatro explicam, com as próprias palavras, por que a pendência existe e o que fazer até o prazo) e o percurso do calendário no celular são de validação humana, e esta revisão não os refez.</li>
     </ul>
     <details class="evidencia"><summary>Onde isso mora no código</summary><div class="evidencia-corpo"><dl>
@@ -15744,6 +15816,14 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
       por decisão do usuário: o risco aceito é que quem usou o CPF de outra pessoa passe a saber que a titular do CPF também se inscreveu
       no Edital, e <strong>nada além disso</strong> — nem Perfil, nem protocolo, nem e-mail, nem quantas. O e-mail continua neutro.
       O texto <a href="#ajustes-na-area-do-candidato">está descrito na jornada do candidato</a>.
+    </p>
+    <p>
+      <strong>Desde 30/12 (#791), a inscrição sem efeito diz isso no alto.</strong> O acompanhamento e
+      <em>Minhas inscrições</em> mostram <em>“Inscrição sem efeito”</em> no lugar de prometer resultado, e o recurso, que o sistema
+      recusaria, deixou de ser oferecido. O que já era fato, como a eliminação ou o desfecho da convocação, continua dito. Se a outra
+      conta cancela a inscrição e o caso se dissolve, o portal volta a tratar a que ficou como efetiva, como o certame já fazia. Com o caso
+      <strong>ainda sem decisão</strong>, o recurso continua oferecido, e o sistema o recusa até a comissão decidir: se o prazo deve parar
+      nesse caso é decisão da instituição.
     </p>
     <p>
       Os e-mails de abertura, decisão e revisão são deliberadamente neutros e mandam consultar o
@@ -17415,7 +17495,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
 <tr class="grupo-linha"><td colspan="6">Matrícula e integração</td></tr>
 <tr data-marca="parc"><td><a href="#diagnostico-do-ambiente">Diagnóstico do ambiente: veredito, oito capacidades e mensagem de teste</a></td><td><span class="selo selo-parc">Parcial</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Pela página, pelo comando e por um monitor externo (222 e 224). Nunca rodou num servidor.</td></tr>
 <tr data-marca="nop"><td><a href="#eventos-ao-ifes-ads">Eventos de conversão ao ifes-ads</a></td><td><span class="selo selo-nop">Implementado, não operacionalizado</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td>Desligada em todo ambiente; sem tela, operada por comando (210).</td></tr>
-<tr data-marca="impl"><td><a href="#matricula">Requerimento de Matrícula na inscrição ou na convocação</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Pedido na convocação, o chamado está na convocação e no acompanhamento (059). Desde a 189, a página volta à atividade, o envio na inscrição volta à inscrição, a revisão o conta e a atualização é um ato só.</td></tr>
+<tr data-marca="impl"><td><a href="#matricula">Requerimento de Matrícula na inscrição ou na convocação</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Pedido na convocação, o chamado está na convocação e no acompanhamento (059). Desde a 189, a página volta à atividade, o envio na inscrição volta à inscrição, a revisão o conta e a atualização é um ato só. Desde a 246, responde-se <a href="#requerimento-em-etapas">em etapas</a>, salvas a cada passo; desde a 242, quem tem menos de 18 anos informa o <a href="#responsavel-legal">responsável legal</a>.</td></tr>
 <tr data-marca="impl"><td><a href="#cancelamento-da-inscricao">Cancelar a inscrição enviada pela titular, dentro do período</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Código por e-mail, declaração de ciência, ato append-only e comprovante de cancelamento em PDF/A (190); a comissão não cancela por ela.</td></tr>
 <tr data-marca="impl"><td><a href="#jornada">Sua situação, no acompanhamento de Edital cancelado ou encerrado</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>O fato da pessoa fica e a promessa sai: <em>“Edital cancelado · Nada a fazer.”</em> onde só se esperava resultado; no encerrado, só onde se esperava resultado, e o preliminar deixa de “poder mudar” (#616). O desfecho só do Processo muda só o de quem aguarda chamada.</td></tr>
 <tr data-marca="lacun"><td><a href="#requerimento-na-jornada">Atualização em rascunho anterior à 189, com a escrita fechada</a></td><td><span class="selo selo-lacun">Lacuna</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td>Diagnóstico somente leitura existe; o tratamento é a Q-1 da 189.</td></tr>
@@ -18226,7 +18306,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
   <dd class="rel"><a href="#g-vaga-acrescida">Vaga acrescida</a> · <a href="#g-cadastro-de-reserva">Cadastro de reserva</a></dd>
   <dd class="mais"><a href="#sequencia-de-convocacao">Saiba mais →</a></dd>
   <dt id="g-situacao-da-inscricao" data-letra="S">Situação da inscrição</dt>
-  <dd class="def">O que o acompanhamento diz primeiro ao candidato: um rótulo, o por quê e o que fazer, derivados a cada leitura e nunca gravados. Precedência fechada: o desfecho da convocação, Convocado, Eliminado, o passo de uma Etapa restrita (<em>Falta um passo seu</em>, <em>Aguardando a comissão</em>, <em>Aguardando o resultado</em>; 171), Aguardando chamada, Aguardando resultado definitivo, Não classificado, Inscrição enviada. Nenhuma afirma perda. Depois da precedência, a leitura do desfecho do Edital (#616): no Edital cancelado, a inscrição que só esperava resultado vira <em>Edital cancelado</em>, e as demais perdem a promessa e ganham a linha do cancelamento.</dd>
+  <dd class="def">O que o acompanhamento diz primeiro ao candidato: um rótulo, o por quê e o que fazer, derivados a cada leitura e nunca gravados. Precedência fechada: o desfecho da convocação, Convocado, Eliminado, o passo de uma Etapa restrita (<em>Falta um passo seu</em>, <em>Aguardando a comissão</em>, <em>Aguardando o resultado</em>; 171), Aguardando chamada, Aguardando resultado definitivo, Não classificado, Inscrição enviada. Nenhuma afirma perda. Depois da precedência, a leitura do desfecho do Edital (#616): no Edital cancelado, a inscrição que só esperava resultado vira <em>Edital cancelado</em>, e as demais perdem a promessa e ganham a linha do cancelamento. A inscrição que a decisão sobre o CPF deixou sem efeito vira <em>Inscrição sem efeito</em> no lugar do que era provisório (#791).</dd>
   <dd class="ex">“Aguardando chamada” — só depois de publicação definitiva, e antes de qualquer convocação.</dd>
   <dd class="rel"><a href="#g-situacao-divulgada">Situação divulgada</a> · <a href="#g-desfecho">Desfecho</a></dd>
   <dd class="mais"><a href="#jornada">Saiba mais →</a></dd>
@@ -18972,7 +19052,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
         <tr><td>Acompanhar</td><td><code>…/acompanhamento</code></td><td>o titular</td></tr>
         <tr><td>Recorrer · Recurso</td><td><code>…/recorrer</code> · <code>/selecoes/recursos/&lt;id&gt;</code></td><td>o titular, dentro da janela</td></tr>
         <tr><td>Convocação</td><td><code>…/convocacao</code></td><td>o titular</td></tr>
-        <tr><td>Requerimento de Matrícula · anterior · CEP</td><td><code>…/requerimento</code> · <code>…/requerimento/anterior/&lt;id&gt;</code> · <code>/selecoes/requerimento/cep</code></td><td>o titular, quando o Edital declara o momento</td></tr>
+        <tr><td>Requerimento de Matrícula · conferir a mudança · para assinar · anterior · CEP</td><td><code>…/requerimento</code> · <code>…/requerimento/conferir-mudanca</code> · <code>…/requerimento/para-assinar</code> · <code>…/requerimento/anterior/&lt;id&gt;</code> · <code>/selecoes/requerimento/cep</code></td><td>o titular, quando o Edital declara o momento</td></tr>
         <tr><td>Resultado divulgado (tela e PDF)</td><td><code>/selecoes/resultados/&lt;id&gt;/</code> · <code>…/documento.pdf</code></td><td>qualquer pessoa</td></tr>
         <tr><td>Resultado da Etapa de verificação (tela e PDF) (185)</td><td><code>/selecoes/resultados-de-etapa/&lt;id&gt;/</code> · <code>…/documento.pdf</code></td><td>qualquer pessoa</td></tr>
         <tr><td>Prorrogação da validade (PDF) (187)</td><td><code>/selecoes/validade/prorrogacoes/&lt;id&gt;/documento.pdf</code></td><td>qualquer pessoa</td></tr>
@@ -19419,6 +19499,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
       <table>
         <thead><tr><th>Data</th><th>Base</th><th>O que mudou</th></tr></thead>
         <tbody>
+          <tr><td>30/12/2026</td><td>O Requerimento de Matrícula em etapas (246, #789) e alinhado à norma (242, #783), o portal (#791) e o Apoio ao atendimento (#790)</td><td><a href="#requerimento-em-etapas">O Requerimento em etapas</a> e <a href="#responsavel-legal">quem tem menos de 18 anos</a>, seções novas. Também o que se coleta, a planilha de matrícula, a cor da situação do candidato, a inscrição sem efeito, o cancelamento com as inscrições suspensas e o resumo do Apoio. Saiu a lacuna do aceite antes do Requerimento, resolvida pela 211. Registro em <code>CHANGELOG-2026-12-30-requerimento-em-etapas.md</code>.</td></tr>
           <tr><td>29/12/2026</td><td>A reprogramação do Cronograma (244, #785)</td><td><a href="#reprogramar-cronograma">Reprogramar o Cronograma</a> e <a href="#importar-datas">manter as datas do arquivo, ou reprogramar</a>, seções novas. Também o Cronograma herdado com datas vencidas, o fora de escopo da biblioteca de modelos, o catálogo de capacidades e as rotas. Registro em <code>docs/visao-sistema/CHANGELOG-2026-12-29-reprogramacao-do-cronograma.md</code>.</td></tr>
           <tr><td>29/12/2026</td><td>A vaga confirmada (241, #781 e #782)</td><td><a href="#vaga-confirmada">Quem tem a vaga confirmada lê os próximos passos</a> e <a href="#texto-depois-da-vaga">a comissão diz o que acontece depois</a>, seções novas. Também a página da convocação, o painel verde, o rótulo do aceite e o catálogo de capacidades. Registro em <code>CHANGELOG-2026-12-29-vaga-confirmada.md</code>.</td></tr>
           <tr><td>29/12/2026</td><td>O contato do Edital (238, #770)</td><td><a href="#contato-do-edital">O contato do Edital, e quem recebe as respostas aos e-mails</a>, seção nova. Também a etapa Identificação, a Retificação, a página pública, os e-mails, os modelos do GPS, o cadastro de unidades (canal obrigatório, sem o <code>PORTAL_ATENDIMENTO</code>), o diagnóstico e o glossário. Registro em <code>CHANGELOG-2026-12.md</code>.</td></tr>
