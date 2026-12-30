@@ -58,11 +58,9 @@ Três consequências, e as três já estão no manual:
 - **Rollback para uma release anterior a esta pasta** troca o código e não troca os scripts: o
   `ps-ativar` avisa. Uma unidade pode então chamar comando que a release antiga não tem, e falhar.
 
-**Um ajuste ficou sem lugar, e está registrado.** A §10.4 do manual manda acrescentar
-`--extra assistente` à linha do `uv sync` do `ps-construir`, na máquina que atende o piloto do
-assistente. Editado no servidor, o script volta ao original na ativação seguinte, e a release
-construída depois sai sem o grupo. A saída — o grupo sempre, ou por variável — é decisão em aberto
-do usuário, em [`doc/achado-release-sem-o-grupo-do-assistente.md`](../doc/achado-release-sem-o-grupo-do-assistente.md).
+**Toda release leva o grupo `assistente`** desde a `252`: é a biblioteca que conta os tokens antes de
+cada pergunta ao serviço de IA, que se configura pela interface. Era o ajuste registrado em
+[`doc/achado-release-sem-o-grupo-do-assistente.md`](../doc/achado-release-sem-o-grupo-do-assistente.md).
 
 | Arquivo de ambiente | Variável | Para quê |
 |---|---|---|

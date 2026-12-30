@@ -17,8 +17,9 @@ from __future__ import annotations
 
 from django.conf import settings
 
-from processo_seletivo.duvidas.domain.estruturas_do_piloto import RESPOSTA_MALFORMADA, Devolucao
-from processo_seletivo.duvidas.infrastructure.inferencia import FalhaDoServico, postar
+from processo_seletivo.duvidas.infrastructure.inferencia import postar
+from processo_seletivo.ia.domain.conversa import Devolucao
+from processo_seletivo.ia.domain.falhas import RESPOSTA_MALFORMADA, FalhaDoServico
 
 
 def corpo(mensagens, esquema, parametros) -> dict:

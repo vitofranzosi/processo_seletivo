@@ -40,13 +40,13 @@ WORKDIR /app/backend
 COPY backend/pyproject.toml backend/uv.lock ./
 RUN apt-get update \
     && apt-get install --yes --no-install-recommends build-essential libldap2-dev libsasl2-dev \
-    && uv sync --extra dev --locked --no-install-project \
+    && uv sync --extra dev --extra assistente --locked --no-install-project \
     && apt-get purge --yes --auto-remove build-essential libldap2-dev libsasl2-dev \
     && rm -rf /var/lib/apt/lists/*
 
 COPY backend/ ./
 COPY docs/visao-sistema/ /app/docs/visao-sistema/
-RUN uv sync --extra dev --locked
+RUN uv sync --extra dev --extra assistente --locked
 
 COPY scripts/docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh

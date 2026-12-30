@@ -23,7 +23,7 @@ mkdir "$DEST"
 # "Documentação do Sistema" (225, FR-12702). doc/ e specs/ não têm lugar no servidor.
 git -C "$BASE/repo.git" archive --format=tar "$SHA" backend implantacao docs/visao-sistema | tar -x -C "$DEST"
 cd "$DEST/backend"
-UV_PROJECT_ENVIRONMENT="$DEST/venv" uv sync --locked --extra producao --python 3.13
+UV_PROJECT_ENVIRONMENT="$DEST/venv" uv sync --locked --extra producao --extra assistente --python 3.13
 "$DEST/venv/bin/python" -m compileall -q "$DEST/backend/config" "$DEST/backend/processo_seletivo"
 uv pip freeze --python "$DEST/venv/bin/python" > "$DEST/PACOTES"
 {

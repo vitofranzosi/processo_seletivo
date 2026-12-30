@@ -1,20 +1,20 @@
 """A credencial do serviço externo não aparece em lugar nenhum (071, `FR-1502`, `SC-549`).
 
-O adaptador real do OpenRouter, com `urlopen` substituído, em cada falha e na resposta de outro
-modelo. A credencial conhecida é procurada no log capturado, nas mensagens das exceções, nas trocas
-gravadas e na página que as mostra. Ela só pode existir no cabeçalho do pedido.
+O adaptador real do OpenRouter, com `transporte.abrir` substituído, em cada falha e na resposta de
+outro modelo. A credencial conhecida é procurada no log capturado, nas mensagens das exceções, nas
+trocas gravadas e na página que as mostra. Ela só pode existir no cabeçalho do pedido.
 """
 
 import io
 import json
 import urllib.error
-import urllib.request
 
 import pytest
 from django.urls import reverse
 
 from processo_seletivo.duvidas.infrastructure import tokens
 from processo_seletivo.duvidas.models import TrocaDoPiloto
+from processo_seletivo.ia.infrastructure import transporte
 from tests.fixtures.corpus import publicar_do_corpus
 from tests.fixtures.inferencia import log_do_projeto  # noqa: F401
 from tests.interface.conftest import identificar
@@ -77,7 +77,7 @@ def test_a_credencial_nao_vaza(
             return io.BytesIO(resposta.encode("utf-8"))
         return _corpo(resposta)
 
-    monkeypatch.setattr(urllib.request, "urlopen", servico)
+    monkeypatch.setattr(transporte, "abrir", servico)
     edital, _ = publicar_do_corpus(api_client, "91", chave="credencial91")
     identificar(client, "pessoa", ["gestor", "participante-piloto-assistente"])
     url = reverse("interface:assistente", args=[edital.id])
