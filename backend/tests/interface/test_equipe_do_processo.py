@@ -393,13 +393,19 @@ def test_quem_esta_sem_atribuicao_se_acha_num_clique(
 
 
 @pytest.fixture
-def pede_documento(processo_a, edital_a, monkeypatch):
-    """O Edital de A passa a pedir documento na convocação, para a página."""
-    monkeypatch.setattr(
-        equipe,
-        "_editais_que_pedem_documento",
-        lambda processo: {edital_a.id} if processo.id == processo_a.id else set(),
-    )
+def pede_documento(edital_a, monkeypatch):
+    """O conteúdo vigente pede documento na convocação, e a linha do Edital não — como fica depois
+    de uma Retificação que o acrescenta."""
+    from processo_seletivo.comissoes.application import selectors
+    from processo_seletivo.editais.domain.documentos import NA_CONVOCACAO
+
+    real = selectors.conteudo_vigente
+
+    def com_documento(edital, **quando):
+        pedido = [{"id": str(uuid4()), "title": "Certidão", "moment": NA_CONVOCACAO}]
+        return {**real(edital, **quando), "documentRequirements": pedido}
+
+    monkeypatch.setattr(selectors, "conteudo_vigente", com_documento)
 
 
 def test_a_coluna_da_conferencia_designa_e_retira(

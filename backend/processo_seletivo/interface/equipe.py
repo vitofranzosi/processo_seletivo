@@ -102,7 +102,7 @@ def ler(processo, ator, *, edital_id="", busca="", so_sem_atribuicao=False, demo
         (g for g in publicados if str(g["edital"].id) == str(edital_id)),
         publicados[0] if publicados else None,
     )
-    conferencias = _conferencias(processo)
+    conferencias = _conferencias(publicados)
     trabalho = avaliacoes.trabalho_nas_etapas(por_id)
     atuacao = _atuacao(publicados, conferencias)
     linhas = []
@@ -158,20 +158,9 @@ def ler(processo, ator, *, edital_id="", busca="", so_sem_atribuicao=False, demo
     }
 
 
-def _editais_que_pedem_documento(processo):
-    from processo_seletivo.editais.domain.documentos import NA_CONVOCACAO
-    from processo_seletivo.editais.models.documentos import DocumentoExigido
-
-    return set(
-        DocumentoExigido.objects.filter(
-            edital__processo=processo, momento=NA_CONVOCACAO
-        ).values_list("edital_id", flat=True)
-    )
-
-
-def _conferencias(processo):
+def _conferencias(publicados):
     """Os Editais que pedem documento na convocação, e quem confere cada um."""
-    editais = _editais_que_pedem_documento(processo)
+    editais = {g["edital"].id for g in publicados if g["pede_documento"]}
     if not editais:
         return {"editais": editais, "alocacoes": []}
     return {

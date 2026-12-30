@@ -11,6 +11,7 @@ from processo_seletivo.comissoes.domain import funcoes
 from processo_seletivo.comissoes.domain.etapas import conteudo_vigente, etapas_vigentes
 from processo_seletivo.comissoes.models import AlocacaoEtapa, Funcao, MembroComissao
 from processo_seletivo.editais.domain.cronograma import periodo_da_etapa
+from processo_seletivo.editais.domain.documentos import NA_CONVOCACAO, do_momento
 from processo_seletivo.processos.models import Edital
 from processo_seletivo.shared.api.problems import DomainError
 from processo_seletivo.shared.texto import dobrar
@@ -145,12 +146,14 @@ def organizacao(processo):
 
     resultado = []
     for edital in editais_alocaveis(processo):
-        vigentes = _etapas_ou_nada(edital)
-        if vigentes is None:
+        try:
+            conteudo = conteudo_vigente(edital)
+        except DomainError:
             # Estado vazio de "não há Edital publicado" — distinto do de "o Edital publicado não
             # tem Etapas" (EC-008, EC-014).
             resultado.append({"edital": edital, "publicado": False, "etapas": []})
             continue
+        vigentes = {UUID(etapa["id"]): etapa for etapa in conteudo.get("stages") or []}
         ativos = membros(processo)
         etapas = []
         for etapa_id, dados in vigentes.items():
@@ -172,7 +175,18 @@ def organizacao(processo):
                 }
             )
         etapas.sort(key=lambda e: (e["ordem"], e["nome"]))
-        resultado.append({"edital": edital, "publicado": True, "etapas": etapas})
+        resultado.append(
+            {
+                "edital": edital,
+                "publicado": True,
+                "etapas": etapas,
+                # Do conteúdo vigente, e não da linha do Edital: o documento que uma Retificação
+                # acrescenta não tem linha, e a conferência dele não teria a quem se designar.
+                "pede_documento": bool(
+                    do_momento(conteudo.get("documentRequirements"), NA_CONVOCACAO)
+                ),
+            }
+        )
     return resultado
 
 
