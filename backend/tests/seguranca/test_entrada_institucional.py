@@ -13,7 +13,7 @@ from processo_seletivo.comissoes.domain.autorizacao import pode_gerir_comissao
 from processo_seletivo.comissoes.models import Funcao, MembroComissao
 from processo_seletivo.interface.identidade import CHAVE_SESSAO, PAPEIS
 from processo_seletivo.processos.models import Edital, ProcessoSeletivo
-from processo_seletivo.seguranca.application import acessos
+from processo_seletivo.seguranca.application import acessos, suspensao_na_unidade
 from processo_seletivo.seguranca.domain import Actor
 from processo_seletivo.unidades.models import AutoridadeHabilitada
 from tests.fixtures.edital import actor_headers, complete_draft
@@ -292,7 +292,8 @@ def _processo_com_presidente(subject):
     return processo
 
 
-def test_a_presidencia_nao_alcanca_quem_perdeu_o_vinculo(client, provedor, campus_a):
+def test_a_presidencia_nao_alcanca_quem_a_unidade_suspendeu(client, provedor, campus_a):
+    """Emendado pela `249` (FR-15200): sem o papel, a comissão basta; suspensa, nada basta."""
     pres = pessoa("presidente")
     integrante = vincular(pres, "cefor", "integrante")
     vincular(pres, "campus-a", "integrante")
@@ -302,6 +303,11 @@ def test_a_presidencia_nao_alcanca_quem_perdeu_o_vinculo(client, provedor, campu
     assert pode_gerir_comissao(ator_do_cliente(client), processo) is not None
 
     acessos.revogar(_gestor_de_acessos(), vinculo=integrante, motivo="Saiu do Cefor", now=AGORA)
+    assert pode_gerir_comissao(ator_do_cliente(client), processo) is not None
+
+    suspensao_na_unidade.suspender(
+        _gestor_de_acessos(), pessoa=pres, motivo="Afastamento", now=AGORA
+    )
 
     assert ator_do_cliente(client) is None
     assert pode_gerir_comissao(ator_do_cliente(client), processo) is None
@@ -310,7 +316,7 @@ def test_a_presidencia_nao_alcanca_quem_perdeu_o_vinculo(client, provedor, campu
         client.post(reverse("interface:unidade-ativa"), {"unidade": "campus-a"}).status_code == 302
     )
     assert pode_gerir_comissao(ator_do_cliente(client), processo) is None
-    # E de volta ao Cefor, não: a troca exige vínculo vigente lá.
+    # E de volta ao Cefor, não: a troca exige acesso lá.
     assert client.post(reverse("interface:unidade-ativa"), {"unidade": "cefor"}).status_code == 403
 
 

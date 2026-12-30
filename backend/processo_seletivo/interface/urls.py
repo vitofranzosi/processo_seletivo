@@ -108,6 +108,18 @@ urlpatterns = [
         name="formalizacao-exportar-pessoa",
     ),
     path("acessos", acessos.lista, {"nivel": "unidade"}, name="acessos"),
+    # Por que a pessoa entra, e a suspensão só nesta unidade (249).
+    path("acessos/pessoas/<str:identificador>", acessos.pessoa_na_unidade, name="acessos-pessoa"),
+    path(
+        "acessos/pessoas/<str:identificador>/suspender",
+        acessos.suspender_na_unidade,
+        name="acessos-pessoa-suspender",
+    ),
+    path(
+        "acessos/pessoas/<str:identificador>/reverter",
+        acessos.reverter_na_unidade,
+        name="acessos-pessoa-reverter",
+    ),
     path("acessos/conceder", acessos.conceder, {"nivel": "unidade"}, name="acessos-conceder"),
     path(
         "acessos/vinculos/<uuid:vinculo_id>/revogar",

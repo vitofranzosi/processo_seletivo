@@ -196,7 +196,9 @@ def test_a_tela_lista_quem_atua_na_unidade_pelo_nome(client, admin_cefor, bea, c
     assert "Homologador" in corpo
     assert "Carlos Admin" in corpo
     assert "Fulano de Fora" not in corpo
-    assert bea.username not in corpo.split("<h1>")[1]
+    # O identificador interno não se lê na tela; no endereço da página da pessoa ele vai (249), como
+    # já ia no da suspensão institucional.
+    assert bea.username not in re.sub(r"<[^>]+>", "", corpo.split("<h1>")[1])
 
 
 def test_a_concessao_pela_tela_passa_pela_confirmacao_e_vale_na_requisicao_seguinte(

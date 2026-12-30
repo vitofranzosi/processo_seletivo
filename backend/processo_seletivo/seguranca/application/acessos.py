@@ -11,10 +11,11 @@ pelo login: é ela que torna a regra efetiva contra quem troca de sessão ou de 
 """
 
 import hashlib
+from dataclasses import dataclass
 
 from django.contrib.auth import get_user_model
 from django.db import IntegrityError, connection, transaction
-from django.db.models import F, Q
+from django.db.models import CharField, Exists, F, OuterRef, Q, Value
 from django.db.models.functions import Lower
 
 from processo_seletivo.auditoria.application import record_event
@@ -32,7 +33,11 @@ from processo_seletivo.seguranca.acessos import (
 from processo_seletivo.seguranca.application.authorization import require_permission
 from processo_seletivo.seguranca.autenticacao import PREFIXO_DO_IDENTIFICADOR
 from processo_seletivo.seguranca.domain import Actor
-from processo_seletivo.seguranca.models import RevogacaoDeVinculo, Vinculo
+from processo_seletivo.seguranca.models import (
+    RevogacaoDeVinculo,
+    SuspensaoNaUnidade,
+    Vinculo,
+)
 from processo_seletivo.shared.api.problems import DomainError
 
 # As recusas (`FR-3013`, `FR-3014`).
@@ -51,6 +56,8 @@ ULTIMA_ADMINISTRACAO = "ultima_administracao_institucional"
 # que não é de pessoa institucional nenhuma (107, `D-004`, `D-011`). Uma recusa só para os dois
 # casos, para que o campo oculto adulterado não sirva de sonda de quem existe.
 PESSOA_INDISPONIVEL = "pessoa_indisponivel"
+# A unidade suspendeu a pessoa, e ela não recebe papel nem função ali (249, FR-15210).
+SUSPENSA_NA_UNIDADE = "pessoa_suspensa_na_unidade"
 
 # A busca de pessoas (107, `D-005`). O piso e o teto são o que impede a tela de virar a listagem dos
 # servidores: sem termo não há resultado, e com termo curto também não.
@@ -93,6 +100,103 @@ def vigentes():
     return Vinculo.objects.filter(revogacao__isnull=True)
 
 
+def suspensas_na_unidade(pessoa, escopo):
+    """As suspensões abertas da pessoa no escopo, para um `Exists` (249, FR-15208).
+
+    `pessoa` e `escopo` são as referências da consulta de fora: o dono único da pergunta "a unidade
+    a suspendeu?", que papel, comissão e telas fazem da mesma forma.
+    """
+    return SuspensaoNaUnidade.objects.filter(pessoa=pessoa, escopo=escopo, reversao__isnull=True)
+
+
+def que_valem():
+    """Os vínculos vigentes que a unidade não suspendeu e de pessoa que a instituição não suspendeu.
+
+    `vigentes()` continua dizendo o que não foi revogado: a suspensão não revoga nada.
+    """
+    return vigentes().filter(
+        ~Exists(suspensas_na_unidade(OuterRef("pessoa"), OuterRef("escopo"))),
+        pessoa__is_active=True,
+    )
+
+
+@dataclass(frozen=True)
+class AcessoDaPessoa:
+    """Por que a pessoa entra em cada unidade (249, FR-15200)."""
+
+    #: `[(escopo, papel)]`, dos vínculos vigentes.
+    papeis: tuple = ()
+    #: As unidades dos Processos ativos cuja comissão ela integra.
+    pela_comissao: frozenset = frozenset()
+    suspensa_em: frozenset = frozenset()
+
+    @property
+    def escopos(self):
+        """As unidades em que ela atua, sem as que a suspenderam."""
+        return sorted(({e for e, _ in self.papeis} | self.pela_comissao) - self.suspensa_em)
+
+    def papeis_em(self, escopo):
+        if escopo in self.suspensa_em:
+            return []
+        return sorted({papel for e, papel in self.papeis if e == escopo})
+
+    def so_pela_comissao(self, escopo):
+        return escopo in self.escopos and not self.papeis_em(escopo)
+
+    @property
+    def unidade_inicial(self):
+        return _unidade_inicial_entre(self.escopos)
+
+
+def acesso_da_pessoa(pessoa):
+    """Papéis, comissões e suspensões da pessoa, **numa consulta** (249, SC-8304; `D-006` da 107).
+
+    A comissão conta enquanto o Processo não termina: o acesso é lido do estado, e não gravado, e
+    por isso começa e acaba com o vínculo sem ninguém precisar retirá-lo (D-001).
+    """
+    from processo_seletivo.comissoes.models import MembroComissao
+    from processo_seletivo.processos.domain.finalizacao import PROCESSO_FINAL
+
+    def marca(texto):
+        return Value(texto, output_field=CharField(max_length=100))
+
+    linhas = (
+        vigentes()
+        .filter(pessoa=pessoa)
+        .annotate(tipo=marca("papel"))
+        .values_list("tipo", "escopo", "papel")
+        .union(
+            MembroComissao.objects.filter(identity_subject=pessoa.username, ativo=True)
+            .exclude(processo__status__in=PROCESSO_FINAL)
+            .order_by()
+            .annotate(tipo=marca("comissao"), nada=marca(""))
+            .values_list("tipo", "processo__institution_scope", "nada"),
+            SuspensaoNaUnidade.objects.filter(pessoa=pessoa, reversao__isnull=True)
+            .annotate(tipo=marca("suspensao"), nada=marca(""))
+            .values_list("tipo", "escopo", "nada"),
+        )
+    )
+    por_tipo = {"papel": [], "comissao": [], "suspensao": []}
+    for tipo, escopo, papel in linhas:
+        por_tipo[tipo].append((escopo, papel))
+    return AcessoDaPessoa(
+        tuple(sorted(por_tipo["papel"])),
+        frozenset(escopo for escopo, _ in por_tipo["comissao"]),
+        frozenset(escopo for escopo, _ in por_tipo["suspensao"]),
+    )
+
+
+def exigir_sem_suspensao_na_unidade(pessoa, escopo):
+    """Quem a unidade suspendeu não acumula acesso para quando voltar (249, FR-15210)."""
+    if suspensas_na_unidade(pessoa, escopo).exists():
+        raise DomainError(
+            SUSPENSA_NA_UNIDADE,
+            f"{nome_legivel(pessoa)} está com o acesso suspenso nesta unidade. Reverta a "
+            "suspensão, em Acessos da unidade, antes de lhe dar papel ou função.",
+            409,
+        )
+
+
 def papeis_vigentes(pessoa_id, escopo):
     """Os papéis vigentes da pessoa no escopo, numa consulta (`FR-3017`)."""
     if not escopo:
@@ -106,20 +210,8 @@ def escopos_vigentes(pessoa_id):
     return sorted(set(vigentes().filter(pessoa_id=pessoa_id).values_list("escopo", flat=True)))
 
 
-def unidade_inicial(pessoa_id):
-    """A primeira unidade, em ordem de código, em que a pessoa atua; ou o escopo institucional.
-
-    Nenhuma das duas, `None`: a pessoa entrou e não tem onde atuar (`FR-3019`).
-    """
-    return _unidade_inicial_entre(escopos_vigentes(pessoa_id))
-
-
-def unidade_inicial_de(vigentes_da_pessoa):
-    """A mesma regra, sobre os pares (escopo, papel) já lidos — sem consulta (107, `D-006`)."""
-    return _unidade_inicial_entre(sorted({escopo for escopo, _ in vigentes_da_pessoa}))
-
-
 def _unidade_inicial_entre(escopos):
+    """A primeira unidade, em ordem de código, ou o escopo institucional (`FR-3019`)."""
     unidades = [escopo for escopo in escopos if escopo != ESCOPO_INSTITUCIONAL]
     if unidades:
         return unidades[0]
@@ -204,6 +296,7 @@ def conceder(ator, *, pessoa, escopo, papel, motivo, now, correlation_id=""):
             raise _indisponivel()
         if vigentes().filter(pessoa=pessoa, escopo=escopo, papel=papel).exists():
             raise DomainError(VINCULO_JA_VIGENTE, "A pessoa já tem este papel nesta unidade.", 409)
+        exigir_sem_suspensao_na_unidade(travada, escopo)
         vinculo = Vinculo.objects.create(
             pessoa=pessoa,
             escopo=escopo,
@@ -229,6 +322,7 @@ def conferir_concessao(ator, *, pessoa, escopo, papel):
         raise _indisponivel()
     if vigentes().filter(pessoa=pessoa, escopo=escopo, papel=papel).exists():
         raise DomainError(VINCULO_JA_VIGENTE, "A pessoa já tem este papel nesta unidade.", 409)
+    exigir_sem_suspensao_na_unidade(pessoa, escopo)
 
 
 def conferir_revogacao(ator, *, vinculo):
@@ -458,6 +552,34 @@ def historico(ator, *, permissao, no_escopo, escopos, papeis=None, limite=200):
                     vinculo,
                 )
             )
+    if papeis is None:
+        # A unidade lê também as suspensões dela (249, FR-15216); o nível institucional, que recorta
+        # por papel, não.
+        for suspensao in (
+            SuspensaoNaUnidade.objects.filter(escopo__in=list(escopos))
+            .select_related("pessoa", "reversao")
+            .order_by("-suspensa_em")[:limite]
+        ):
+            eventos.append(
+                (
+                    "suspensao",
+                    suspensao.suspensa_em,
+                    suspensao.suspensa_por,
+                    suspensao.motivo,
+                    suspensao,
+                )
+            )
+            reversao = getattr(suspensao, "reversao", None)
+            if reversao is not None:
+                eventos.append(
+                    (
+                        "reversao",
+                        reversao.revertida_em,
+                        reversao.revertida_por,
+                        reversao.motivo,
+                        suspensao,
+                    )
+                )
     eventos.sort(key=lambda evento: evento[1], reverse=True)
     return eventos
 

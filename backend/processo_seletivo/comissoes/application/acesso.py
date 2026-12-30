@@ -1,8 +1,8 @@
-"""Quem da comissão ainda não consegue entrar no GPS, e quem resolve (248, FR-15108, FR-15109).
+"""Quem da comissão não consegue entrar no GPS, e quem resolve (248, FR-15108; 249, FR-15217).
 
-**Só diz; não decide nada.** Integrar a comissão não dá acesso à unidade: sem vínculo vigente nela
-não há `Actor` (FR-3018 da `106`), e a pessoa lê "Sem acesso vigente". A comissão mostrava uma
-equipe pronta, e a equipe não entrava. Mudar essa regra é outra decisão, que não se toma aqui.
+**Só diz; não decide nada.** Integrar a comissão basta para entrar (249, FR-15200), e por isso
+sobram dois casos: quem não tem conta institucional, e quem está suspenso — pela instituição ou por
+esta unidade.
 """
 
 from dataclasses import dataclass
@@ -11,7 +11,11 @@ from django.contrib.auth import get_user_model
 from django.db.models import Exists, OuterRef
 
 from processo_seletivo.seguranca.acessos import ADMINISTRADOR_DE_ACESSOS
-from processo_seletivo.seguranca.application.acessos import nome_legivel, vigentes
+from processo_seletivo.seguranca.application.acessos import (
+    nome_legivel,
+    que_valem,
+    suspensas_na_unidade,
+)
 from processo_seletivo.seguranca.autenticacao import PREFIXO_DO_IDENTIFICADOR
 
 
@@ -30,16 +34,16 @@ SEM_CONTA = Situacao(
     "O que foi digitado não é de ninguém que já entrou no GPS. Remova e inclua pelo e-mail de quem "
     "já entrou.",
 )
-SEM_ACESSO = Situacao(
-    "sem-acesso",
-    "ainda sem acesso à unidade",
-    "Falta o papel Integrante da unidade, ou outro, que a administração de acessos concede.",
-)
 SUSPENSA = Situacao(
     "suspensa", "com o acesso suspenso", "A administração institucional reativa o acesso."
 )
 
 
+SUSPENSA_NA_UNIDADE = Situacao(
+    "suspensa-na-unidade",
+    "com o acesso suspenso nesta unidade",
+    "A administração de acessos da unidade reverte a suspensão.",
+)
 #: Com o seletor de demonstração ligado, a identidade digitada entra por ele: não é falta de acesso.
 DEMONSTRACAO = Situacao("demonstracao", "sem conta institucional", "")
 
@@ -74,20 +78,20 @@ def sem_acesso_a_unidade(subjects, escopo):
     if not institucionais:
         return situacoes
     contas = {
-        username: (ativa, tem_vinculo)
-        for username, ativa, tem_vinculo in get_user_model()
+        username: (ativa, suspensa)
+        for username, ativa, suspensa in get_user_model()
         .objects.filter(username__in=institucionais)
-        .annotate(tem_vinculo=Exists(vigentes().filter(pessoa=OuterRef("pk"), escopo=escopo)))
-        .values_list("username", "is_active", "tem_vinculo")
+        .annotate(suspensa=Exists(suspensas_na_unidade(OuterRef("pk"), escopo)))
+        .values_list("username", "is_active", "suspensa")
     }
     for subject in institucionais:
-        ativa, tem_vinculo = contas.get(subject, (None, False))
+        ativa, suspensa = contas.get(subject, (None, False))
         if ativa is None:
             situacoes[subject] = SEM_CONTA
         elif not ativa:
             situacoes[subject] = SUSPENSA
-        elif not tem_vinculo:
-            situacoes[subject] = SEM_ACESSO
+        elif suspensa:
+            situacoes[subject] = SUSPENSA_NA_UNIDADE
     return situacoes
 
 
@@ -95,8 +99,8 @@ def quem_administra_os_acessos(escopo):
     """Os nomes de quem concede acesso na unidade, para a tela dizer a quem pedir."""
     return [
         nome_legivel(vinculo.pessoa)
-        for vinculo in vigentes()
-        .filter(escopo=escopo, papel=ADMINISTRADOR_DE_ACESSOS, pessoa__is_active=True)
+        for vinculo in que_valem()
+        .filter(escopo=escopo, papel=ADMINISTRADOR_DE_ACESSOS)
         .select_related("pessoa")
         .order_by("pessoa__first_name", "pessoa__username")
     ]

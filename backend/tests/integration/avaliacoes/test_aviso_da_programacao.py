@@ -123,6 +123,18 @@ def test_cada_pessoa_na_sua_situacao(cena, edital_a, etapa_a2):
     assert "carla" not in cena.situacoes(), "alocada sem entrevista não tem programação"
 
 
+def test_quem_a_unidade_suspendeu_tambem_nao_recebe(cena):
+    """249, FR-15218: a suspensão só na unidade do Edital, com a conta ativa."""
+    from processo_seletivo.seguranca.models import SuspensaoNaUnidade
+
+    ana = conta("ana")
+    comum = {"pessoa": ana, "suspensa_em": timezone.now(), "suspensa_por": "t", "motivo": "m"}
+    SuspensaoNaUnidade.objects.create(escopo="outra-unidade", **comum)
+    assert cena.situacoes()["ana"] != app.SUSPENSA
+    SuspensaoNaUnidade.objects.create(escopo=cena.edital.institution_scope, **comum)
+    assert cena.situacoes()["ana"] == app.SUSPENSA
+
+
 def test_quem_saiu_da_etapa_com_entrevistas_distribuidas_e_nomeado(com_contas, etapa_a2):
     AlocacaoEtapa.objects.filter(membro=com_contas.membros["ana"]).update(
         ativo=False, inativado_em=timezone.now(), inativado_por="teste"

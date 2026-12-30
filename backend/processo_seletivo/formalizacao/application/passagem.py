@@ -106,8 +106,8 @@ def da_leitura(edital, leitura):
     # delas é da unidade, e num banco partilhado o Centro de todo Edital real contaria a pessoa
     # fictícia como alguém que pode receber.
     com_o_papel = treino.so_as_admitidas(
-        acessos.vigentes()
-        .filter(escopo=edital.institution_scope, papel=nomes.PAPEL, pessoa__is_active=True)
+        acessos.que_valem()
+        .filter(escopo=edital.institution_scope, papel=nomes.PAPEL)
         .values_list("pessoa__username", flat=True),
         edital,
     )

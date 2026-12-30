@@ -29,7 +29,7 @@ from uuid import UUID
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.db.models import Prefetch
+from django.db.models import Exists, OuterRef, Prefetch
 from django.utils import timezone
 
 from processo_seletivo.agendamento.application import leitura
@@ -62,7 +62,7 @@ from processo_seletivo.comissoes.application import comando_de_comissao, nao_enc
 from processo_seletivo.comissoes.domain.etapas import conteudo_vigente
 from processo_seletivo.comissoes.models import AlocacaoEtapa
 from processo_seletivo.processos.models import Edital
-from processo_seletivo.seguranca.application.acessos import nome_legivel
+from processo_seletivo.seguranca.application.acessos import nome_legivel, suspensas_na_unidade
 from processo_seletivo.shared.api.problems import DomainError
 from processo_seletivo.unidades.application import identificacao
 
@@ -286,7 +286,7 @@ def _decidir(p, *, agora):
             return AVISADA if p.entrega in ACEITOS else NAO_SAIU
         if not p.a_desdizer:
             return FORA_DA_ETAPA if p.a_redistribuir else JA_ACONTECEU
-    if p.conta is not None and not p.conta.is_active:
+    if p.conta is not None and (not p.conta.is_active or p.conta.suspensa):
         return SUSPENSA
     if p.conta is None or not p.conta.email.strip():
         return SEM_EMAIL
@@ -331,7 +331,13 @@ def situacao(edital, etapa_id, *, horarios=None, conflitos=None, agora=None):
             edital=edital, etapa_id=etapa_id, ativo=True, membro__ativo=True
         ).values_list("membro__identity_subject", flat=True)
     )
-    contas = {c.username: c for c in get_user_model().objects.filter(username__in=membros)}
+    # A suspensão da unidade vale aqui como a institucional: o aviso não vai (249, FR-15218).
+    contas = {
+        c.username: c
+        for c in get_user_model()
+        .objects.filter(username__in=membros)
+        .annotate(suspensa=Exists(suspensas_na_unidade(OuterRef("pk"), edital.institution_scope)))
+    }
     em_conflito = {c.pessoa: c for c in reversed(conflitos) if not c.passado}
     interrompidos = set(
         InterrupcaoDoAviso.objects.filter(

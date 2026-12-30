@@ -12,7 +12,7 @@ verifica (FR-6909, FR-6922). Lista, e não tabela, para caber a 375 px (UX-723).
   {% if b.sem_presidencia %}{% if b.processo_ativo %}
   <p><strong class="qf-sem-ninguem"><span aria-hidden="true">!</span> {{ b.falta_da_presidencia|capfirst }}.</strong> {{ b.nota_sem_presidencia }}</p>
   {% endif %}{% else %}
-  <p><strong>Preside a comissão:</strong> {% for q in b.presidencia %}{% if q.subject == ator_subject %}você{% else %}{{ q.nome }}{% endif %}{% if q.sem_acesso %} <span class="qf-sem-ninguem">(ainda sem acesso à unidade)</span>{% endif %}{% if not forloop.last %}; {% endif %}{% endfor %}.</p>
+  <p><strong>Preside a comissão:</strong> {% for q in b.presidencia %}{% if q.subject == ator_subject %}você{% else %}{{ q.nome }}{% endif %}{% if q.suspensa %} <span class="qf-sem-ninguem">(com o acesso suspenso)</span>{% endif %}{% if not forloop.last %}; {% endif %}{% endfor %}.</p>
   {% endif %}
   {% if b.processo_encerrado %}<p class="cc-nota">{{ b.processo_encerrado }}</p>{% endif %}
   <p class="cc-fraco">{{ b.nota_do_gestor }}</p>
@@ -33,7 +33,7 @@ verifica (FR-6909, FR-6922). Lista, e não tabela, para caber a 375 px (UX-723).
         {% elif linha.sem_ninguem %}
         <p class="qf-quem"><strong class="qf-sem-ninguem"><span aria-hidden="true">!</span> Sem ninguém:</strong> {{ linha.falta }}.{% if linha.nota %} {{ linha.nota }}{% endif %}{% if linha.url_da_base %} <a href="{{ linha.url_da_base }}">Abrir a tela que cria a base</a>{% endif %}</p>
         {% elif linha.quem %}
-        <p class="qf-quem"><strong>Quem pode:</strong> {% for q in linha.quem %}{% if q.subject == ator_subject %}você{% else %}{{ q.nome }}{% endif %}{% if q.sem_acesso %} <span class="qf-sem-ninguem">(ainda sem acesso à unidade)</span>{% endif %} <span class="qf-bases">({{ q.texto_das_bases }})</span>{% if not forloop.last %}; {% endif %}{% endfor %}.</p>
+        <p class="qf-quem"><strong>Quem pode:</strong> {% for q in linha.quem %}{% if q.subject == ator_subject %}você{% else %}{{ q.nome }}{% endif %}{% if q.suspensa %} <span class="qf-sem-ninguem">(com o acesso suspenso)</span>{% endif %} <span class="qf-bases">({{ q.texto_das_bases }})</span>{% if not forloop.last %}; {% endif %}{% endfor %}.</p>
         {% endif %}
       </li>
       {% endwith %}{% endfor %}
@@ -45,7 +45,7 @@ verifica (FR-6909, FR-6922). Lista, e não tabela, para caber a 375 px (UX-723).
     <ul class="qf-linhas">
       {% for etapa in frente.etapas %}
       <li class="qf-linha"><strong>{{ etapa.nome }}:</strong>
-        {% if etapa.alocados %}{% for al in etapa.alocados %}{% if al.quem.subject == ator_subject %}você{% else %}{{ al.quem.nome }}{% endif %}{% if al.quem.sem_acesso %} <span class="qf-sem-ninguem">(ainda sem acesso à unidade)</span>{% endif %} <span class="qf-bases">({{ al.quem.texto_das_bases }}{% if al.pendentes is not None %} · {% if al.pendentes %}{{ al.pendentes }} pendente{{ al.pendentes|pluralize }}{% else %}nada pendente{% endif %}{% endif %})</span>{% if not forloop.last %}; {% endif %}{% endfor %}.
+        {% if etapa.alocados %}{% for al in etapa.alocados %}{% if al.quem.subject == ator_subject %}você{% else %}{{ al.quem.nome }}{% endif %}{% if al.quem.suspensa %} <span class="qf-sem-ninguem">(com o acesso suspenso)</span>{% endif %} <span class="qf-bases">({{ al.quem.texto_das_bases }}{% if al.pendentes is not None %} · {% if al.pendentes %}{{ al.pendentes }} pendente{{ al.pendentes|pluralize }}{% else %}nada pendente{% endif %}{% endif %})</span>{% if not forloop.last %}; {% endif %}{% endfor %}.
         {% elif etapa.sem_ninguem %}<span class="qf-sem-ninguem"><span aria-hidden="true">!</span> Sem ninguém alocado.</span>{% if etapa.url_da_base %} <a href="{{ etapa.url_da_base }}">Alocação por Etapa</a>{% endif %}
         {% else %}<span class="cc-fraco">ninguém alocado.</span>{% endif %}
       </li>
@@ -56,7 +56,7 @@ verifica (FR-6909, FR-6922). Lista, e não tabela, para caber a 375 px (UX-723).
     {% if frente.conferencia is not None %}
     <h4 class="qf-subtitulo">Quem confere os documentos da convocação</h4>
     {% if frente.conferencia %}
-    <ul class="qf-linhas">{% for cp in frente.conferencia %}<li class="qf-linha">{% if cp.quem.subject == ator_subject %}você{% else %}{{ cp.quem.nome }}{% endif %}{% if cp.quem.sem_acesso %} <span class="qf-sem-ninguem">(ainda sem acesso à unidade)</span>{% endif %} <span class="qf-bases">({{ cp.quem.texto_das_bases }} · {{ cp.perfis }})</span></li>{% endfor %}</ul>
+    <ul class="qf-linhas">{% for cp in frente.conferencia %}<li class="qf-linha">{% if cp.quem.subject == ator_subject %}você{% else %}{{ cp.quem.nome }}{% endif %}{% if cp.quem.suspensa %} <span class="qf-sem-ninguem">(com o acesso suspenso)</span>{% endif %} <span class="qf-bases">({{ cp.quem.texto_das_bases }} · {{ cp.perfis }})</span></li>{% endfor %}</ul>
     <p class="cc-fraco">{% if not b.sem_presidencia %}A presidência também confere. {% endif %}O desfecho de cada convocação não é de quem foi alocado: continua com quem conduz a comissão — {% if not b.sem_presidencia %}a presidência e {% endif %}quem tem a permissão de gestão.</p>
     {% else %}
     <p>{% if not b.processo_ativo %}Ninguém está alocado à conferência.{% else %}Ninguém está alocado à conferência{% if b.sem_presidencia %}, e {% if b.presidencia_suspensa %}{{ b.falta_da_presidencia }}{% else %}a comissão está sem presidência{% endif %}: confere quem tem a permissão de gestão.{% else %}: a presidência confere.{% endif %}{% endif %}{% if frente.url_da_conferencia %} <a href="{{ frente.url_da_conferencia }}#conferencia-titulo">Alocar à conferência</a>{% endif %}</p>
@@ -66,7 +66,7 @@ verifica (FR-6909, FR-6922). Lista, e não tabela, para caber a 375 px (UX-723).
     {% if frente.designacoes is not None %}
     <h4 class="qf-subtitulo">Quem recebe os documentos da formalização</h4>
     {% if frente.designacoes %}
-    <ul class="qf-linhas">{% for cp in frente.designacoes %}<li class="qf-linha">{% if cp.quem.subject == ator_subject %}você{% else %}{{ cp.quem.nome }}{% endif %}{% if cp.quem.sem_acesso %} <span class="qf-sem-ninguem">(ainda sem acesso à unidade)</span>{% endif %} <span class="qf-bases">({{ cp.quem.texto_das_bases }} · {{ cp.perfis }})</span></li>{% endfor %}</ul>
+    <ul class="qf-linhas">{% for cp in frente.designacoes %}<li class="qf-linha">{% if cp.quem.subject == ator_subject %}você{% else %}{{ cp.quem.nome }}{% endif %}{% if cp.quem.suspensa %} <span class="qf-sem-ninguem">(com o acesso suspenso)</span>{% endif %} <span class="qf-bases">({{ cp.quem.texto_das_bases }} · {{ cp.perfis }})</span></li>{% endfor %}</ul>
     {% elif frente.designacao_conta %}
     <p><strong class="qf-sem-ninguem"><span aria-hidden="true">!</span> Sem ninguém:</strong> ninguém designado para receber.{% if frente.url_da_designacao %} <a href="{{ frente.url_da_designacao }}">Designar</a>{% endif %}</p>
     {% else %}
