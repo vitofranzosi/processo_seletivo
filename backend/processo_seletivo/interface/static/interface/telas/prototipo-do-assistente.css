@@ -58,7 +58,11 @@ body:has(.pd-painel[open]){padding-right:28rem}
 .pd-origem{font-size:.75rem;color:var(--texto-fraco);margin:.4rem 0 0}
 .pd-esclareceu{margin:.35rem 0 0;font-size:.8125rem;color:var(--texto-fraco)}
 .pd-esclareceu:focus:not(:focus-visible){outline:none}
-.pd-esclareceu form{display:flex;flex-wrap:wrap;align-items:center;gap:.35rem;margin:0}
+/* Quem quebra é a pergunta, e nunca os botões: com fonte larga ou ampliada, o "Não" caía sozinho para
+   a linha de baixo. */
+.pd-esclareceu form{display:flex;align-items:center;gap:.35rem;margin:0}
+.pd-esclareceu form>span:first-of-type{min-width:0}
+.pd-votos{display:inline-flex;flex:none;gap:.35rem}
 .pd-esclareceu p{display:inline;margin:0;overflow-wrap:anywhere}
 .pd-esclareceu details{max-width:100%;display:inline-block}
 .pd-esclareceu summary{cursor:pointer;color:var(--verde-texto);text-decoration:underline;
