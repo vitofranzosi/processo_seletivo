@@ -98,11 +98,16 @@ def p1(gestor, api_client, manager_headers, process_payload, settings):
     return certame_p1(gestor, api_client, manager_headers, process_payload)
 
 
-def test_trocar_um_avaliador_em_tres_cliques(abrir, p1):
+def test_trocar_um_avaliador_em_quatro_cliques(abrir, p1):
     """SC-8401: com trabalho em andamento, e nenhuma avaliação fica parada em silêncio."""
     rita = pessoa("prov-rita", nome="Rita Salgado", email="rita@ifes.edu.br")
     p = abrir(p1["processo"], "maria", ())
-    p.clicar(p.tela.get_by_role("link", name="Substituir ou remover joao"))
+    p.clicar(p.tela.get_by_role("link", name="Alterar joao"))
+    # As três opções primeiro, e nenhum formulário aberto antes da escolha.
+    expect(p.tela.locator(".equipe-opcao")).to_have_count(3)
+    expect(p.tela.locator("#termo")).to_be_hidden()
+    p.conferir()
+    p.clicar(p.tela.locator(".equipe-opcao > summary"))
     p.procurar("rita", "Rita Salgado")
     expect(p.tela.locator(".equipe-consequencia")).to_contain_text(
         "2 avaliações pendentes passam a Rita Salgado"
@@ -111,7 +116,7 @@ def test_trocar_um_avaliador_em_tres_cliques(abrir, p1):
     p.clicar(p.tela.get_by_role("button", name="Substituir por Rita Salgado"))
     expect(p.tela.locator(".sucesso")).to_contain_text("Rita Salgado assumiu as atribuições")
 
-    assert p.cliques == 3
+    assert p.cliques == 4
     assert {a.membro.identity_subject for a in Atribuicao.objects.filter(ativo=True)} == {
         rita.username
     }
@@ -146,9 +151,13 @@ def test_a_mudanca_por_salvar_se_ve_se_desfaz_e_se_protege(abrir, p1):
     expect(p.tela.locator(".marca.mudou")).to_have_count(0)
     expect(aviso).to_have_text("")
 
-    # "Marcar todas" só marca; quem grava é o Salvar, e salvar não pergunta nada.
+    # "Marcar" só marca, e menos quem preside; quem grava é o Salvar, e salvar não pergunta nada.
     antes = AlocacaoEtapa.objects.filter(ativo=True).count()
-    p.tela.locator("[data-coluna]").first.click()
+    coluna = p.tela.locator("[data-coluna]").first
+    expect(coluna).to_have_text("Marcar")
+    coluna.click()
+    expect(coluna).to_have_text("Limpar")
+    expect(p.tela.locator("tr[data-preside] .marca input").first).not_to_be_checked()
     expect(aviso).to_have_text(re.compile(r"mudanças? por salvar"))
     assert AlocacaoEtapa.objects.filter(ativo=True).count() == antes
     p.tela.get_by_role("button", name="Salvar alterações").click()

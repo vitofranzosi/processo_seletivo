@@ -12,15 +12,15 @@
     <thead><tr><th scope="col">Pessoa</th>
       {% for c in colunas %}<th scope="col" id="etapa-{{ c.etapa_id }}" class="equipe-etapa"><span>{{ c.nome }}</span>
         <small class="{% if c.faltam %}equipe-falta{% else %}equipe-certo{% endif %}"><span aria-hidden="true">{% if c.faltam %}!{% else %}✓{% endif %}</span> {{ c.aptas }} {{ c.aptas|plural:"apta,aptas" }}{% if c.previstas > 1 %}, pede {{ c.previstas }}{% endif %}{% if c.faltam %}<span class="oculto">, falta gente</span>{% endif %}</small>
-        <a href="{% url 'interface:distribuicao' c.edital.id c.etapa_id %}" aria-label="Distribuir inscrições de {{ c.nome }}, Edital {{ c.edital.number }}/{{ c.edital.year }}">Distribuir</a>
-        {% if aberto and presidentes and linhas|length > 1 %}<button type="submit" class="equipe-ligacao" name="{% if c.todas %}coluna_nenhum{% else %}coluna_todos{% endif %}" value="{{ c.chave }}" data-coluna aria-label="{% if c.todas %}Desmarcar{% else %}Marcar{% endif %} todas as pessoas em {{ c.nome }}">{% if c.todas %}Desmarcar{% else %}Marcar{% endif %} todas</button>{% endif %}</th>{% endfor %}
-      {% if com_conferencia %}<th scope="col" class="equipe-etapa"><span>Conferência dos documentos</span><small>opcional: a presidência confere</small></th>{% endif %}
+        <span class="equipe-na-coluna"><a href="{% url 'interface:distribuicao' c.edital.id c.etapa_id %}" aria-label="Distribuir inscrições de {{ c.nome }}, Edital {{ c.edital.number }}/{{ c.edital.year }}">Distribuir</a>
+        {% if aberto and presidentes and linhas|length > 1 %}<button type="submit" class="equipe-ligacao" name="{% if c.todas %}coluna_nenhum{% else %}coluna_todos{% endif %}" value="{{ c.chave }}" data-coluna="{{ c.nome }}" aria-label="{% if c.todas %}Limpar: desmarcar todas em {{ c.nome }}{% else %}Marcar todas em {{ c.nome }}, menos quem preside{% endif %}">{% if c.todas %}Limpar{% else %}Marcar{% endif %}</button>{% endif %}</span></th>{% endfor %}
+      {% if com_conferencia %}<th scope="col" class="equipe-etapa" id="conferencia-titulo"><span>Conferência dos documentos</span> <small>opcional</small></th>{% endif %}
       <th scope="col">Situação</th><th scope="col"><span class="oculto">Ações</span></th></tr></thead>
     <tbody>
     {% for linha in linhas %}{% with m=linha.membro %}
-    <tr id="pessoa-{{ m.id }}">
+    <tr id="pessoa-{{ m.id }}"{% if m.funcao == "PRESIDENTE" %} data-preside{% endif %}>
       <th scope="row"><span data-pessoa>{{ m.nome }}</span>{% if m.desambigua %} <small class="equipe-homonimo">{{ m.desambigua }}</small>{% endif %}
-        {% if m.funcao == "PRESIDENTE" %}<span class="situacao s-PRESIDENTE">Presidente</span>{% if aberto %} <a class="equipe-alterar" href="?painel=presidencia&amp;edital={{ escolhido.id }}#painel-da-equipe" aria-label="Alterar a presidência">Alterar</a>{% endif %}{% endif %}
+        {% if m.funcao == "PRESIDENTE" %}<span class="situacao s-PRESIDENTE">Presidente</span>{% if aberto %} <a class="equipe-alterar" href="?painel=presidencia&amp;edital={{ escolhido.id }}#painel-da-equipe" aria-label="Trocar a presidência">Trocar</a>{% endif %}{% endif %}
         {% if linha.outros_editais %}<small>Também no Edital {{ linha.outros_editais|join:", " }}</small>{% endif %}
         {% if linha.outros_processos %}<small>Também em {{ linha.outros_processos|join:", " }}</small>{% endif %}
         <span class="equipe-resumo">{% if linha.resumo %}{{ linha.resumo|join:", " }}{% elif linha.sem_atribuicao %}Sem atribuição definida{% else %}Nenhuma Etapa neste Edital{% endif %}</span></th>
@@ -29,7 +29,7 @@
       {% if com_conferencia %}<td class="marca" data-etapa="Conferência dos documentos">{% if linha.confere_em_parte %}<small>{{ linha.confere_em_parte }} {{ linha.confere_em_parte|plural:"Perfil,Perfis" }}</small>{% else %}<label><input type="checkbox" name="confere" value="{{ m.id }}"{% if linha.confere %} checked{% endif %}{% if not presidentes or not aberto %} disabled{% endif %} aria-label="{{ m.nome_inequivoco }} na conferência dos documentos"></label>{% endif %}</td>{% endif %}
       <td class="equipe-situacao">{% if m.acesso %}<span class="acesso-do-membro{% if m.acesso.resolve %} falta{% endif %}">{% if m.acesso.resolve %}<span aria-hidden="true">!</span> {% endif %}{{ m.acesso.texto|capfirst }}</span>{% endif %}
         {% if linha.pendentes %}<span>{{ linha.pendentes }} {{ linha.pendentes|plural:"avaliação pendente,avaliações pendentes" }}</span>{% elif linha.sem_atribuicao %}<span class="equipe-fraco equipe-regular">Sem atribuição definida</span>{% elif not m.acesso %}<span class="equipe-certo equipe-regular"><span aria-hidden="true">✓</span> Regular</span>{% endif %}</td>
-      <td class="equipe-linha-acao">{% if aberto %}<a href="?pessoa={{ m.id }}{% if escolhido %}&amp;edital={{ escolhido.id }}{% endif %}#painel-da-equipe" aria-label="Substituir ou remover {{ m.nome_inequivoco }}">Substituir ou remover</a>{% endif %}</td>
+      <td class="equipe-linha-acao">{% if aberto %}<a href="?pessoa={{ m.id }}{% if escolhido %}&amp;edital={{ escolhido.id }}{% endif %}#painel-da-equipe" aria-label="Alterar {{ m.nome_inequivoco }}: substituir, presidência ou remover">Alterar</a>{% endif %}</td>
     </tr>{% endwith %}
     {% empty %}<tr><td colspan="{{ colunas|length|add:4 }}">Ninguém da equipe corresponde ao filtro.</td></tr>{% endfor %}
     </tbody>

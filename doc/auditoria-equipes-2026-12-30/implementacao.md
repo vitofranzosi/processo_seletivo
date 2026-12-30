@@ -9,10 +9,10 @@
 | Montar três pessoas em três Etapas | 13 cliques, 6 páginas | 5 | **6, numa página** |
 | Pôr 19 pessoas nas três Etapas, com lista colada | 26 (20 pessoas, cinco Etapas) | 21 | **5** |
 | Alterar a presidência | 6 cliques | 3 | **3** |
-| Trocar um avaliador com quatro avaliações pendentes | 14 cliques, 8 páginas | 3 | **3** |
+| Trocar um avaliador com quatro avaliações pendentes | 14 cliques, 8 páginas | 3 | **4** |
 | Equipe a 375 px | sem lista compacta | 7.300 px com 26 pessoas | **3.403 px com 42** |
 
-O sexto clique da primeira linha é escolher quem preside. O protótipo marcava a primeira pessoa sozinho, e isso saiu por decisão. Na segunda linha as medidas não são do mesmo caso: a de antes punha pessoas diferentes em cada Etapa; a de agora põe todas nas mesmas, e ajusta na tabela.
+O clique a mais na troca é escolher a operação: o painel da pessoa mostra primeiro as três opções, e só abre a escolhida. O sexto clique da primeira linha é escolher quem preside. O protótipo marcava a primeira pessoa sozinho, e isso saiu por decisão. Na segunda linha as medidas não são do mesmo caso: a de antes punha pessoas diferentes em cada Etapa; a de agora põe todas nas mesmas, e ajusta na tabela.
 
 ## Quem designa
 
@@ -22,6 +22,7 @@ O sexto clique da primeira linha é escolher quem preside. O protótipo marcava 
 | Cola uma lista; quem não pode entrar fica de fora, com o motivo | [01](implementacao/01-adicionar-por-lista.png) |
 | Vê o que falta e ajusta na tabela | [03](implementacao/03-equipe-de-42.png) |
 | Mudança por salvar, contada e com desfazer | [04](implementacao/04-mudancas-por-salvar.png) |
+| Abre a pessoa e escolhe entre três opções | [16](implementacao/16-opcoes-da-pessoa.png) |
 | Substitui, lendo antes o que acontece | [05](implementacao/05-substituir.png), [06](implementacao/06-substituida.png) |
 | Altera a presidência sem tirar ninguém | [08](implementacao/08-presidencia.png) |
 | Lê por responsabilidade | [09](implementacao/09-responsabilidades.png) |
@@ -40,7 +41,7 @@ O sexto clique da primeira linha é escolher quem preside. O protótipo marcava 
 | Refinamento pedido | Como ficou |
 |---|---|
 | Presidência escolhida | Ninguém vem marcado, nem no reaproveitamento |
-| Quatro operações distintas | Alterar a presidência, substituir, remover, e a tabela para a atuação |
+| Quatro operações distintas | O painel da pessoa mostra substituir, alterar a presidência e remover, e abre só a escolhida; a tabela é para a atuação |
 | Células editáveis | Caixa sempre visível, linha e coluna em destaque, setas do teclado, cabeçalho e nomes fixos |
 | Mudança por salvar | Contorno e ponto na célula, contagem, desfazer, e o aviso do navegador ao sair, trocar de Edital ou de vista |
 | Homônimos | O e-mail aparece junto do nome em toda lista, escolha e conferência |
@@ -51,7 +52,7 @@ A tela real mostrou o que o protótipo escondia: com dez Etapas vazias, dez pend
 
 ## Os testes
 
-- `test_equipe_do_processo.py`: 61 casos da página, inclusive os das duas telas substituídas e um para cada defeito achado na revisão de código.
+- `test_equipe_do_processo.py`: 63 casos da página, inclusive os das duas telas substituídas e um para cada defeito achado na revisão de código.
 - `test_jornada_da_equipe.py`: quatro jornadas em navegador, contando os cliques, com o teclado, o celular e a política de conteúdo.
 - `test_acesso_pela_designacao.py`: 23 casos, com a varredura das rotas da gestão.
 - `test_integridade_da_equipe.py`: a conferência de saída e a avaliação parada, agora nesta página.

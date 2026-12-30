@@ -361,6 +361,8 @@ def _painel_da_pessoa(request, processo, ator, membro_id):
     return {
         "nome": "pessoa",
         "membro": membro,
+        # A opção de substituir já aberta: quem veio para isso, ou já está no meio dela.
+        "abre": request.method == "POST" or request.GET.get("ato") == "substituir",
         "outros": [m for m in membros if m.id != membro.id],
         "preside": preside,
         "unica_presidencia": preside
@@ -610,9 +612,29 @@ def _reaproveitar(request, processo, ator, comum):
     )
 
 
+def _coluna_inteira(enviado, processo):
+    """O botão "Marcar" da coluna, sem script: marca a coluna, menos para quem preside (FR-15329).
+
+    É a mesma regra da inclusão em lote. Quem preside fica como foi enviado, e se marca à mão.
+    """
+    dados = enviado.copy()
+    coluna = dados.pop("coluna_todos", [""])[0]
+    if coluna:
+        presidem = {
+            str(m.id) for m in comissao_selectors.membros(processo) if m.funcao == Funcao.PRESIDENTE
+        }
+        avaliam = [m for m in dados.getlist("escopo_membro") if m not in presidem]
+        dados.setlist(
+            "celula",
+            list(dict.fromkeys([*dados.getlist("celula"), *(f"{coluna}:{m}" for m in avaliam)])),
+        )
+    return dados
+
+
 def _salvar_matriz(request, processo, ator, comum):
+    dados = _coluna_inteira(request.POST, processo)
     if not request.POST.get("confirmado"):
-        saidas = _saidas_da_matriz(processo, request.POST)
+        saidas = _saidas_da_matriz(processo, dados)
         if saidas:
             return _conferir_saida(
                 request, processo, saidas, da_comissao=False, chave=comum["idempotency_key"]
@@ -623,11 +645,10 @@ def _salvar_matriz(request, processo, ator, comum):
         if request.POST.getlist("escopo_etapa") or not request.POST.get("escopo_conferencia"):
             alocacao_app.definir_distribuicao(
                 **comum,
-                escopo_membros=request.POST.getlist("escopo_membro"),
-                escopo_etapas=request.POST.getlist("escopo_etapa"),
-                marcadas=request.POST.getlist("celula"),
-                coluna_todos=request.POST.get("coluna_todos"),
-                coluna_nenhum=request.POST.get("coluna_nenhum"),
+                escopo_membros=dados.getlist("escopo_membro"),
+                escopo_etapas=dados.getlist("escopo_etapa"),
+                marcadas=dados.getlist("celula"),
+                coluna_nenhum=dados.get("coluna_nenhum"),
             )
         _salvar_conferencia(request, comum)
     return _feito(request, processo, "Alterações salvas.", q=request.POST.get("q", ""))
@@ -785,7 +806,10 @@ def _conferir_saida(request, processo, saidas, *, da_comissao, chave):
             ],
             "voltar": equipe.endereco(processo, edital=request.POST.get("edital", "")),
             "da_pessoa": equipe.endereco(
-                processo, edital=request.POST.get("edital", ""), pessoa=saidas[0]["membro"].id
+                processo,
+                edital=request.POST.get("edital", ""),
+                pessoa=saidas[0]["membro"].id,
+                ato="substituir",
             ),
             "chave_idempotencia": chave,
         },
@@ -799,7 +823,6 @@ def _saidas_da_matriz(processo, dados):
         set(dados.getlist("escopo_etapa")),
     )
     marcadas, vazia = set(dados.getlist("celula")), dados.get("coluna_nenhum") or ""
-    toda = dados.get("coluna_todos") or ""
     saem = []
     for alocacao in AlocacaoEtapa.objects.filter(
         membro__processo=processo, membro__ativo=True, ativo=True
@@ -807,7 +830,7 @@ def _saidas_da_matriz(processo, dados):
         coluna = f"{alocacao.edital_id}:{alocacao.etapa_id}"
         if str(alocacao.membro_id) not in escopo_membros or coluna not in escopo_etapas:
             continue
-        fica = f"{coluna}:{alocacao.membro_id}" in marcadas or coluna == toda
+        fica = f"{coluna}:{alocacao.membro_id}" in marcadas
         if not fica or coluna == vazia:
             saem.append(alocacao)
     if not saem:

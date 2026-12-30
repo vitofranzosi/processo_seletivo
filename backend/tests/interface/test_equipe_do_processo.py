@@ -350,14 +350,20 @@ def test_a_busca_nao_apaga_quem_ficou_fora_da_tela(
 def test_a_coluna_inteira_e_um_clique_e_o_inverso_tambem(
     carlos, processo_a, edital_a, comissao_de_a, etapa_a1
 ):
-    """Sem script, o botão da coluna envia; com ele, só marca."""
+    """Sem script, o botão da coluna envia; com ele, só marca. Vale para todas menos quem preside,
+    como na inclusão em lote; quem preside e já estava marcada continua."""
     membros = list(comissao_de_a.values())
     coluna = f"{edital_a.id}:{etapa_a1}"
     assert f'name="coluna_todos" value="{coluna}"' in carlos.get(url(processo_a)).content.decode()
     carlos.post(url(processo_a), _matriz(edital_a, [etapa_a1], membros, [], coluna_todos=coluna))
-    assert AlocacaoEtapa.objects.filter(ativo=True, etapa_id=etapa_a1).count() == 2
+    maria, joao = comissao_de_a["maria"], comissao_de_a["joao"]
+    da_etapa = AlocacaoEtapa.objects.filter(ativo=True, etapa_id=etapa_a1)
+    assert [a.membro_id for a in da_etapa] == [joao.id]
     assert f'name="coluna_nenhum" value="{coluna}"' in carlos.get(url(processo_a)).content.decode()
-    marcadas = [(etapa_a1, m) for m in membros]
+    marcadas = [(etapa_a1, maria), (etapa_a1, joao)]
+    com_maria = _matriz(edital_a, [etapa_a1], membros, [(etapa_a1, maria)], coluna_todos=coluna)
+    carlos.post(url(processo_a), com_maria)
+    assert {a.membro_id for a in da_etapa.all()} == {maria.id, joao.id}
     carlos.post(
         url(processo_a), _matriz(edital_a, [etapa_a1], membros, marcadas, coluna_nenhum=coluna)
     )
@@ -1079,3 +1085,41 @@ def test_o_centro_leva_a_tabela_do_edital_dele(client, gestor, p1):
     centro = client.get(reverse("interface:detalhe", args=[p1["edital"].id])).content.decode()
     assert "Designar avaliadores" in centro
     assert url(p1["processo"], edital=p1["edital"].id) in centro
+
+
+def test_o_painel_mostra_as_opcoes_e_abre_so_a_escolhida(client, p1):
+    """Quem quer remover não atravessa o formulário de substituir."""
+    identificar(client, "maria", [])
+    joao = p1["membros"]["joao"]
+    fechado = client.get(url(p1["processo"], pessoa=joao.id)).content.decode()
+    assert '<details class="equipe-opcao"><summary><span>Substituir' in fechado
+    assert "Alterar a presidência" in fechado and "Remover da equipe" in fechado
+    aberto = client.get(url(p1["processo"], pessoa=joao.id, ato="substituir")).content.decode()
+    assert '<details class="equipe-opcao" open>' in aberto
+    # No meio da escolha, o painel que volta continua aberto.
+    assert (
+        '<details class="equipe-opcao" open>'
+        in _substituir(client, p1, passo="atualizar").content.decode()
+    )
+
+
+def test_a_conferencia_aparece_uma_vez_nas_responsabilidades(
+    carlos, processo_a, edital_a, comissao_de_a, monkeypatch
+):
+    from processo_seletivo.editais.domain.documentos import NA_CONVOCACAO
+    from processo_seletivo.interface import views_da_equipe
+
+    real = views_da_equipe.effective_version
+
+    class Versao:
+        def __init__(self, conteudo):
+            self.content = conteudo
+
+    def com_documento(**quando):
+        pedido = [{"id": str(uuid4()), "title": "Certidão", "moment": NA_CONVOCACAO}]
+        return Versao({**real(**quando).content, "documentRequirements": pedido})
+
+    monkeypatch.setattr(views_da_equipe, "effective_version", com_documento)
+    tela = texto(carlos.get(url(processo_a, ver="responsabilidades")))
+    assert tela.count("Conferência dos documentos da convocação") == 1
+    assert "A presidência sempre confere." in tela and "Designar para a conferência" in tela

@@ -19,12 +19,12 @@
 | FR-15313 | `E::test_passar_a_presidencia_nao_tira_ninguem`, `::test_duas_presidencias_passam_o_cargo_por_uma_delas`, `::test_uma_das_presidencias_volta_a_ser_membro_e_a_ultima_nao` |
 | FR-15314 | `E::test_quem_fica_mantem_o_que_nao_passou`, `::test_substituir_a_presidencia_passa_a_presidencia` |
 | FR-15315, SC-8405 | `E::test_quem_assume_recebe_as_pendentes_e_a_concluida_fica`, `::test_o_impedimento_de_quem_assume_deixa_sem_avaliador_e_diz_qual`, `::test_a_inscricao_que_nao_espera_mais_nao_trava_a_troca` |
-| FR-15316 | `I::test_remover_confere_antes_e_diz_o_que_fica_parado` |
+| FR-15316 | `E::test_o_painel_mostra_as_opcoes_e_abre_so_a_escolhida`; `I::test_remover_confere_antes_e_diz_o_que_fica_parado` |
 | FR-15317 | `E::test_o_painel_diz_o_que_acontece_antes`, `::test_a_previa_diz_o_que_a_regra_vai_recusar` |
 | FR-15318 | `E::test_a_equipe_pronta_diz_isso`, `::test_a_inscricao_que_ninguem_pode_avaliar_aparece`, `::test_a_avaliacao_parada_leva_a_redistribuicao` |
 | FR-15319, FR-15321 | `E::test_o_suspenso_nao_conta_como_apto_e_o_trabalho_dele_aparece` |
 | FR-15320 | `E::test_a_avaliacao_parada_leva_a_redistribuicao`; `I::test_as_telas_dizem_quem_nao_entra_e_quem_resolve` |
-| FR-15322 | `E::test_as_responsabilidades_separam_os_quatro_niveis`, `::test_a_formalizacao_so_se_designa_por_quem_pode` |
+| FR-15322 | `E::test_as_responsabilidades_separam_os_quatro_niveis`, `::test_a_conferencia_aparece_uma_vez_nas_responsabilidades`, `::test_a_formalizacao_so_se_designa_por_quem_pode` |
 | FR-15323 | `test_jornada_dos_documentos_da_convocacao.py`; `E::test_quem_confere_um_perfil_nao_e_alterado_pela_coluna` |
 | FR-15324 | `E::test_reaproveitar_mostra_e_so_traz_o_que_existe_aqui`, `::test_quem_so_preside_nao_ve_os_outros_processos` |
 | FR-15325 | `E::test_quem_foi_suspenso_no_meio_nao_vem` |
@@ -33,5 +33,5 @@
 | FR-15328 | `tests/unit/interface/test_andamento_situacoes.py` |
 | FR-15329 | `E::test_quem_esta_sem_atribuicao_se_acha_num_clique`, `::test_a_coluna_inteira_e_um_clique_e_o_inverso_tambem` |
 | SC-8400 | `N::test_montar_a_equipe_em_seis_cliques`; `E::test_montar_a_equipe_e_um_ato_so` |
-| SC-8401 | `N::test_trocar_um_avaliador_em_tres_cliques` |
+| SC-8401 | `N::test_trocar_um_avaliador_em_quatro_cliques` |
 | SC-8403 | `E::test_a_leitura_nao_cresce_com_a_equipe`; `test_comissao_em_escala.py` |

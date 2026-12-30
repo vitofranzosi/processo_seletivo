@@ -22,8 +22,14 @@
 .equipe-painel{background:var(--branco);border:1px solid var(--verde);border-radius:var(--raio-p);padding:1rem;
   margin:0 0 1.25rem}
 .equipe-painel h2{margin:0 0 .75rem}
-.equipe-painel h3{margin:1.25rem 0 .4rem}
-.equipe-painel form>h3:first-of-type{margin-top:0}
+/* As três opções da pessoa, uma por linha: só a escolhida se abre. */
+.equipe-opcao{margin:0;padding:.65rem 0;border-top:1px solid var(--linha)}
+.equipe-opcao>summary{cursor:pointer}
+.equipe-opcao>summary span{color:var(--verde-texto);text-decoration:underline}
+.equipe-opcao>summary::marker{color:var(--texto-fraco)}
+.equipe-opcao[open]>summary{font-weight:600;margin-bottom:.75rem}
+.equipe-opcao>.equipe-ligacao{padding-left:0;font-size:1rem}
+.equipe-opcao>.equipe-remover{color:var(--vermelho)}
 .equipe-painel small,.equipe-matriz small,.equipe-prontidao small,.equipe-nivel small{color:var(--texto-fraco);
   font-weight:400;font-size:.8125rem}
 .equipe-procura label,.equipe-colega label{display:block;font-size:.8125rem;font-weight:600;margin-bottom:.25rem}
@@ -71,10 +77,11 @@
 .equipe-matriz thead th:first-child{left:0;z-index:3}
 .equipe-matriz tbody th{position:sticky;left:0;z-index:1;background:var(--branco);font-weight:600;min-width:12rem}
 .equipe-matriz th small{display:block}
-.equipe-etapa{text-align:center;min-width:6rem;border-left:1px solid var(--linha);scroll-margin-top:4rem}
+.equipe-etapa{text-align:center;min-width:7.75rem;border-left:1px solid var(--linha);scroll-margin-top:4rem}
 .equipe-etapa:target{background:var(--verde-claro)}
 .equipe-etapa a,.equipe-etapa .equipe-ligacao{font-weight:400;font-size:.8125rem}
-.equipe-etapa .equipe-ligacao{display:block;margin:0 auto}
+.equipe-na-coluna{display:flex;justify-content:center;align-items:center;gap:.6rem;white-space:nowrap}
+.equipe-etapa .equipe-ligacao{padding:.2rem 0}
 .equipe-matriz .marca{padding:0;text-align:center;border-left:1px solid var(--linha)}
 .equipe-matriz .marca label{display:flex;align-items:center;justify-content:center;min-height:2.75rem;cursor:pointer}
 .equipe-matriz .marca input{width:1.2rem;height:1.2rem;margin:0;accent-color:var(--verde)}
@@ -102,6 +109,8 @@
 .equipe-nivel dl>div:last-child{border-bottom:0}
 .equipe-nivel dt{font-weight:600}
 .equipe-nivel dd{margin:0}
+.equipe-conferencia{margin-top:1rem}
+.equipe-conferencia h3,.equipe-conferente .campo{margin:0}
 .equipe-conferente{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:flex-end}
 .com-script .sem-script{display:none}
 @media(max-width:760px){

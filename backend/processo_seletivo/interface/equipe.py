@@ -221,8 +221,10 @@ def _coluna(etapa, edital, por_id):
 def _com_todas(colunas, linhas):
     """Se a coluna inteira está marcada entre as linhas da tela: o que o botão dela oferece."""
     for indice, coluna in enumerate(colunas):
-        coluna["todas"] = bool(linhas) and all(
-            linha["celulas"][indice]["marcada"] for linha in linhas
+        # Menos quem preside: marcar a coluna é para quem avalia, como na inclusão em lote.
+        avaliam = [linha for linha in linhas if linha["membro"].funcao != Funcao.PRESIDENTE]
+        coluna["todas"] = bool(avaliam) and all(
+            linha["celulas"][indice]["marcada"] for linha in avaliam
         )
     return colunas
 
@@ -470,7 +472,12 @@ def _quem_nao_entra(processo, membros, trabalho):
                 f"{membro.nome_inequivoco}: {membro.acesso.texto}",
                 detalhe,
                 "Remover" if membro.acesso is SEM_CONTA else "Substituir",
-                endereco(processo, pessoa=membro.id) + "#painel-da-equipe",
+                endereco(
+                    processo,
+                    pessoa=membro.id,
+                    ato="" if membro.acesso is SEM_CONTA else "substituir",
+                )
+                + "#painel-da-equipe",
                 grave=bool(pendentes),
             )
         )
@@ -532,21 +539,6 @@ def por_responsabilidade(contexto, ator):
         }
     )
     do_edital = []
-    if edital.id in contexto["conferencias"]["editais"]:
-        alguem = [
-            por_id[a.membro_id].nome_inequivoco
-            for a in contexto["conferencias"]["alocacoes"]
-            if a.edital_id == edital.id and a.membro_id in por_id
-        ]
-        do_edital.append(
-            {
-                "nome": "Conferência dos documentos da convocação",
-                "quem": list(dict.fromkeys(alguem)),
-                "nota": "A presidência também confere." if alguem else "A presidência confere.",
-                "acao": "Alterar a conferência",
-                "url": "#conferencia-titulo",
-            }
-        )
     designa = pode_designar(ator, edital) is not None
     do_edital.append(
         {
@@ -563,6 +555,8 @@ def por_responsabilidade(contexto, ator):
         {
             "titulo": f"Do Edital {edital.number}/{edital.year}",
             "nota": "",
+            # Quem confere os documentos se lê e se altera no mesmo lugar, dentro deste nível.
+            "traz_a_conferencia": True,
             "linhas": do_edital,
         }
     )

@@ -16,12 +16,27 @@
     return caixas.filter(function (caixa) { return caixa.checked !== caixa.defaultChecked; });
   }
 
+  function daColuna(botao) {
+    return caixas.filter(function (c) { return c.value.indexOf(botao.value + ":") === 0; });
+  }
+
+  // Marcar a coluna é para quem avalia: quem preside se marca à mão, como na inclusão em lote.
+  function deQuemAvalia(coluna) {
+    return coluna.filter(function (c) { return !c.closest("tr").hasAttribute("data-preside"); });
+  }
+
+  function falta(botao) {
+    return deQuemAvalia(daColuna(botao)).some(function (c) { return !c.checked; });
+  }
+
   function contar() {
     [].forEach.call(matriz.querySelectorAll("[data-coluna]"), function (botao) {
-      var falta = caixas.some(function (c) {
-        return c.value.indexOf(botao.value + ":") === 0 && !c.checked;
-      });
-      botao.textContent = falta ? "Marcar todas" : "Desmarcar todas";
+      var nome = botao.getAttribute("data-coluna");
+      var marca = falta(botao);
+      botao.textContent = marca ? "Marcar" : "Limpar";
+      botao.setAttribute("aria-label", marca
+        ? "Marcar todas em " + nome + ", menos quem preside"
+        : "Limpar: desmarcar todas em " + nome);
     });
     caixas.forEach(function (caixa) {
       caixa.closest(".marca").classList.toggle("mudou", caixa.checked !== caixa.defaultChecked);
@@ -47,13 +62,14 @@
   // Voltando pelo histórico, o navegador pode devolver as caixas marcadas.
   window.addEventListener("pageshow", function () { saindoPeloSalvar = false; contar(); });
 
-  // "Marcar todas" só marca: quem grava é o Salvar, com o resto. Sem script, o botão envia.
+  // O botão da coluna só marca: quem grava é o Salvar, com o resto. Sem script, ele envia.
   [].forEach.call(matriz.querySelectorAll("[data-coluna]"), function (botao) {
     botao.addEventListener("click", function (evento) {
       evento.preventDefault();
-      var daColuna = caixas.filter(function (c) { return c.value.indexOf(botao.value + ":") === 0; });
-      var marcar = !daColuna.every(function (c) { return c.checked; });
-      daColuna.forEach(function (c) { c.checked = marcar; });
+      var marcar = falta(botao);
+      (marcar ? deQuemAvalia(daColuna(botao)) : daColuna(botao)).forEach(function (c) {
+        c.checked = marcar;
+      });
       contar();
     });
   });
