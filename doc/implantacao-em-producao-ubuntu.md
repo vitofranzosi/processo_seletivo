@@ -2843,11 +2843,13 @@ sudo systemctl start ps-alerta@teste.service
 
 **Para que serve.** O ifes-ads é o sistema de campanhas de divulgação do Ifes. Com a integração
 ligada, o GPS avisa a ele cada Edital publicado, inscrição enviada ou cancelada, convocação e
-desfecho, e a equipe de divulgação passa a ver quantas inscrições e matrículas cada campanha gerou.
+desfecho, e a equipe de divulgação passa a ver quantas inscrições e vagas confirmadas cada campanha
+gerou. **Vaga confirmada não é matrícula feita**: o GPS envia o aceite que a comissão registra, e a
+matrícula é lançada no sistema acadêmico. O ifes-ads mostra esse número como "Matriculados".
 
 **É opcional, e não bloqueia o go-live.** Desligada, o GPS funciona inteiro, e o ifes-ads só fica sem
-as inscrições e as matrículas de cada campanha. **Nenhuma inscrição espera o ifes-ads**: com ele fora
-do ar, o candidato não percebe nada.
+as inscrições e as vagas confirmadas de cada campanha. **Nenhuma inscrição espera o ifes-ads**: com ele
+fora do ar, o candidato não percebe nada.
 
 **O envio começa no dia em que se liga.** O que aconteceu antes não é enviado. Hoje não há processo
 seletivo em produção, e nada fica de fora. O melhor momento para ligar é antes da primeira publicação de
