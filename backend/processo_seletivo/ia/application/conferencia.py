@@ -238,6 +238,7 @@ def _formato(conferencia):
     if obedeceu:
         informados = devolucao.tokens_de_entrada
         andamento["proporcao"] = contagem.proporcao(mensagens, informados) if informados else 0
+        andamento["lidos_no_formato"] = informados or 0
         if not devolucao.raciocinio:
             return _formato_aprovado(conferencia, jeito, raciocina=False)
         # Obedece, mas raciocina antes: serve, se nenhum dos outros jeitos o calar.
@@ -353,12 +354,12 @@ def _contagem(conferencia, mensagens, informados):
             "Sem isso, o GPS não percebe quando um Edital é cortado.",
         )
         return
-    tokenizer, texto = contagem.reconhecer(mensagens, informados)
+    tokenizer, texto, acrescimo = contagem.reconhecer(
+        (prova.do_formato(), andamento.get("lidos_no_formato", 0)), (mensagens, informados)
+    )
     if tokenizer:
         andamento["tokenizer"] = tokenizer
-        andamento["por_chamada"] = max(
-            informados - texto - contagem.POR_MENSAGEM * len(mensagens), 0
-        )
+        andamento["por_chamada"] = max(acrescimo - contagem.POR_MENSAGEM * len(mensagens), 0)
         _item(
             conferencia,
             nomes.CONTAGEM,

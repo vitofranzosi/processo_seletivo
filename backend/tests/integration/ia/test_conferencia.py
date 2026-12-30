@@ -141,7 +141,7 @@ def test_a_rede_interna_vale_como_do_ifes(litellm, ator, servidor):
 def test_modelo_de_outra_familia_conta_por_estimativa_so_fora_de_producao(
     litellm, ator, settings, monkeypatch
 ):
-    monkeypatch.setattr(contagem, "reconhecer", lambda mensagens, informados: ("", 0))
+    monkeypatch.setattr(contagem, "reconhecer", lambda curta, longa: ("", 0, 0))
     conferida = conferir(ator, litellm)
     assert conferida.estado == nomes.APROVADA
     assert _resultados(conferida)[nomes.CONTAGEM] == nomes.NAO_COMPROVADO
