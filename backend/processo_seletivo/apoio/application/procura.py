@@ -146,6 +146,8 @@ class Achados:
     curto: bool = False
     #: Endereços iguais antes do "@", com domínio parecido, quando o digitado nada achou (247).
     parecidos: list = field(default_factory=list)
+    #: Só números, e menos que os onze do CPF: a procura não acha por parte dele.
+    cpf_incompleto: bool = False
 
     @property
     def vazio(self):
@@ -166,6 +168,8 @@ def procurar(ator, termo):
     achados.pessoas = _montar(ator, subjects)[:TETO]
     if achados.vazio:
         achados.parecidos = _emails_parecidos(ator, termo)
+        so_numeros = not any(letra.isalpha() for letra in termo)
+        achados.cpf_incompleto = so_numeros and len(digitos(termo)) < 11
     return achados
 
 

@@ -361,7 +361,7 @@ def _documento(lido, recebe_arquivo, *, concluida, vencida):
             lido.nome,
             "Pergunte se é o caso",
             OPCIONAL,
-            "Só quem está na condição que o Edital descreve precisa enviar.",
+            _de_quem_se_exige(lido),
         )
     if parado:
         ate = "" if concluida else " até o prazo"
@@ -370,6 +370,14 @@ def _documento(lido, recebe_arquivo, *, concluida, vencida):
         return Documento(lido.nome, estado + ate, OPCIONAL)
     estado = "Falta enviar" if recebe_arquivo else "Falta entregar no local"
     return Documento(lido.nome, estado, A_FAZER)
+
+
+def _de_quem_se_exige(lido):
+    """A condição que o Edital escreveu, para quem atende saber o que perguntar."""
+    condicao = (lido.condicao or "").strip().rstrip(".")
+    if not condicao:
+        return "Só quem está na condição que o Edital descreve precisa enviar."
+    return f"Exigido {condicao}."
 
 
 def _requerimento(apurado, *, concluida, vencida):
@@ -532,7 +540,9 @@ def _outras_acoes(itens):
     acoes = []
     if "renunciar" in itens:
         renunciar = itens["renunciar"]
-        acoes.append(("Desistir da vaga", DESISTIR if renunciar.pode else renunciar.frase))
+        acoes.append(
+            ("Desistir da vaga (renúncia)", DESISTIR if renunciar.pode else renunciar.frase)
+        )
     if "cancelar" in itens and itens["cancelar"].pode:
         acoes.append(("Cancelar a inscrição", itens["cancelar"].frase))
     return tuple(acoes)

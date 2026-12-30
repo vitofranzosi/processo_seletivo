@@ -25,6 +25,7 @@ CPF, e o endereço da página fica no histórico e no registro de acesso (FR-138
 {% elif achados.vazio %}
 <div class="vazio">
   <p><strong>Nada encontrado para “{{ termo }}”.</strong></p>
+  {% if achados.cpf_incompleto %}<p>O CPF precisa estar completo, com os 11 números.</p>{% endif %}
   {% for endereco in achados.parecidos %}<form method="post" action="{% url 'interface:apoio' %}">{% csrf_token %}<input type="hidden" name="termo" value="{{ endereco }}"><p>Há um endereço parecido: <button type="submit" class="acao">{{ endereco }}</button></p></form>
   {% endfor %}
   <ul>

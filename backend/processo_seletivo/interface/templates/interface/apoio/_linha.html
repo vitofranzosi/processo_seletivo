@@ -3,7 +3,7 @@
 <ol class="percurso linha-do-tempo">
   {% for evento in eventos %}
   <li class="passo p-{{ evento.tom }}">
-    <h3>{{ evento.titulo }} <span class="selo">{{ evento.selo }}</span></h3>
+    <h3>{{ evento.titulo }}{% if evento.vezes > 1 %} ({{ evento.vezes }} vezes, desde {{ evento.desde|date:"d/m H\hi" }}){% endif %} <span class="selo">{{ evento.selo }}</span></h3>
     <p class="quando-do-passo"><time datetime="{{ evento.quando|date:'c' }}">{{ evento.quando|date:"d/m/Y H:i:s" }}</time>{% if evento.edital %} · Edital {{ evento.edital }}{% endif %}</p>
     {% if evento.detalhe %}<p>{{ evento.detalhe }}</p>{% endif %}
     {% if evento.referencia %}<p>Código de referência <a href="{% url 'interface:apoio-codigo' evento.referencia %}">{{ evento.referencia }}</a></p>{% endif %}

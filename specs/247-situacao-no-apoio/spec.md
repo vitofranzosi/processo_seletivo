@@ -104,7 +104,7 @@ A história junta o que a instituição fez e o que a pessoa fez: publicou o res
 ### C. Para responder
 
 - **FR-14920**: Ao lado do bloco, a página MUST trazer, quando houver: documentos que faltam, pelo nome; os devolvidos, com o motivo escrito para a pessoa; os condicionais, como pergunta; o Requerimento de Matrícula; o compromisso presencial ou o local e o horário de entrega; o horário marcado, dito como passado quando já passou; que não há convocação, a quem já tem classificação; o recurso apresentado e em que pé está; o recurso aberto, dito como opcional e de qual resultado; o recurso encerrado, com a data; as próximas datas do Edital; e, na cancelada, até quando se pode recomeçar.
-- **FR-14921**: Advertência MUST aparecer só nas situações da tabela do `research.md` (D-005), que são as em que uma resposta apressada promete ou nega o que não se pode.
+- **FR-14921**: Advertência MUST aparecer só nas situações da tabela do `research.md` (D-005), que são as em que uma resposta apressada promete ou nega o que não se pode. O que está no cartão e não se diz por telefone MUST ser dito ali, junto da orientação, e não só no alto da página (achado das 50 ligações).
 - **FR-14922**: Todo cartão MUST dizer a quem encaminhar e em que caso, com o contato daquele Edital, e levar à página do Edital e ao resultado publicado.
 - **FR-14923**: Até a instituição autorizar, o nome da lista reservada em que a pessoa concorre MUST NOT aparecer no Apoio: onde o portal o escreve, lê-se "lista reservada". A autorização MUST ser um ponto só no código, e com ela o nome passa a aparecer onde o portal o usa para explicar a situação e ao abrir "Dados da inscrição". Em nenhum dos casos ele aparece na procura nem no título do cartão.
 - **FR-14924**: A justificativa do indeferimento da convocação e a do documento devolvido MUST ser as escritas para a própria pessoa, como o portal as mostra. Parecer, voto, deliberação, fundamentação de verificação de autodeclaração ou de laudo, e dado de terceiro MUST NOT aparecer. Da verificação, só o efeito e o que o portal já diz a ela.
@@ -120,7 +120,7 @@ A história junta o que a instituição fez e o que a pessoa fez: publicou o res
 - **FR-14930**: A página MUST dizer à vista, antes de qualquer inscrição, o que confirmar e o que se diz a terceiros; e, recolhido, o que cabe em cada nível de informação — pública, individual e sensível — e a quem perdeu o e-mail. O mesmo MUST valer para a conta sem inscrição e para a página do código de referência.
 - **FR-14933**: A página MUST dizer de que unidade são as inscrições, e que as de outra unidade não aparecem.
 - **FR-14931**: O GPS MUST NOT registrar que a identidade foi confirmada nem decidir se ela basta. O texto MUST dizer que o procedimento está em proposta até a instituição o validar.
-- **FR-14932**: O e-mail e o telefone MUST NOT aparecer completos onde não ajudam: o telefone só com impedimento e prazo correndo, como hoje.
+- **FR-14932**: O telefone MUST aparecer só com impedimento e prazo correndo, como hoje. O e-mail cadastrado MUST estar no alto da página, porque é com ele que se confere quem fala: recolhido, era a primeira coisa de toda ligação e a mais escondida.
 
 ### E. O que aconteceu
 

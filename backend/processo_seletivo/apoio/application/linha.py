@@ -108,13 +108,15 @@ def da_pessoa(ator, conta, enderecos, inscricoes, *, edital_id=None, todos=False
     if edital_id is None:
         eventos += _dos_pedidos(enderecos, quantos, [i.pk for i in inscricoes])
     eventos.sort(key=lambda evento: evento.quando, reverse=True)
+    # Quem pede "todos" quer cada registro, com o seu instante.
+    juntar = list if todos else _juntas
     acessos = [evento for evento in eventos if evento.de_acesso]
-    demais = _juntas([evento for evento in eventos if not evento.de_acesso])
+    demais = juntar([evento for evento in eventos if not evento.de_acesso])
     return Linha(
         eventos=demais[:quantos],
         # Pela conta de antes de juntar: cada fonte para no teto, e as linhas juntas são menos.
         ha_mais=len(eventos) > quantos,
-        acessos=tuple(_juntas(acessos)[:quantos]),
+        acessos=tuple(juntar(acessos)[:quantos]),
         quantos_acessos=len(acessos),
     )
 

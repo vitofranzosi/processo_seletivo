@@ -216,3 +216,20 @@ def test_o_recurso_dentro_do_prazo_nao_se_diz_encerrado(
     rotulos = [rotulo for rotulo, _ in informacoes]
     assert "Recurso apresentado" in rotulos and "Recurso encerrado" not in rotulos
     assert "não tem data prevista" in dict(informacoes)["Recurso apresentado"]
+
+
+def test_o_cpf_pela_metade_diz_que_falta_numero(equipe, selecao):
+    ator = equipe("apoio").ator
+    assert procura.procurar(ator, "271.828.182").cpf_incompleto
+    assert not procura.procurar(ator, "Tadeu Gusmão").cpf_incompleto
+
+
+def test_ver_todos_separa_o_que_estava_junto(equipe, maria):
+    for ha in (1, 2, 3):
+        _tentar("ENVIAR_INSCRICAO", "phone_required", ha=ha)
+    conta = CandidateIdentity.objects.get(subject=MARIA.subject)
+    ator = equipe("apoio").ator
+    juntas = [e for e in pessoa.ler(ator, conta).linha.eventos if e.vezes > 1]
+    todas = pessoa.ler(ator, conta, todos=True).linha.eventos
+    assert juntas[0].vezes == 3
+    assert sum(e.titulo == "Tentou enviar a inscrição" for e in todas) == 3
