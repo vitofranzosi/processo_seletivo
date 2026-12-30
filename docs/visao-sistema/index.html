@@ -196,7 +196,7 @@
       <tr><td>Exportador de matrículas</td><td>Gera o arquivo para o Registro Acadêmico</td><td>Gestão: exportação do Edital</td></tr>
       <tr><td>Comunicação</td><td>Gera textos e peças de divulgação de um Edital publicado</td><td>Gestão: Kit de divulgação</td></tr>
       <tr><td>Auditor</td><td>Lê a trilha e o trabalho, sem agir</td><td>Gestão: Trilha da unidade e as consultas</td></tr>
-      <tr><td>Administração de acessos e de unidades</td><td>Concede e revoga papéis na unidade, com motivo e sem autoconcessão; suspende pessoas; o Administrador institucional cadastra as unidades e habilita o assistente do Edital</td><td>Gestão: Acessos da unidade, Administração de acessos, Unidades, Assistente do Edital</td></tr>
+      <tr><td>Administração de acessos e de unidades</td><td>Concede e revoga papéis na unidade, com motivo e sem autoconcessão; suspende pessoas, em todo o GPS ou só numa unidade; o Administrador institucional cadastra as unidades e habilita o assistente do Edital</td><td>Gestão: Acessos da unidade, Administração de acessos, Unidades, Assistente do Edital</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -378,7 +378,7 @@
   <div class="cartoes">
     <a class="cartao" href="#jornada"><span class="etiqueta">Participar <span class="selo selo-impl">Implementado</span></span><h4>Portal do candidato</h4><p>Acesso por código no e-mail, rascunho, documentos, protocolo, acompanhamento, recurso, convocação.</p></a>
     <a class="cartao" href="#publicacao-das-inscricoes"><span class="etiqueta">Publicar <span class="selo selo-impl">Implementado</span></span><h4>Publicação das inscrições</h4><p>Inscrições recebidas, resultado preliminar e homologação, cada uma um ato público com prévia.</p></a>
-    <a class="cartao" href="#mesa"><span class="etiqueta">Avaliar <span class="selo selo-impl">Implementado</span></span><h4>Comissão e Mesa</h4><p>Alocação por Etapa, distribuição com rodízio proposto, avaliação com barema, impedimento, consolidação em lote.</p></a>
+    <a class="cartao" href="#mesa"><span class="etiqueta">Avaliar <span class="selo selo-impl">Implementado</span></span><h4>Equipe e Mesa</h4><p>A equipe do Processo numa página, distribuição com rodízio proposto, avaliação com barema, impedimento, consolidação em lote.</p></a>
     <a class="cartao" href="#sorteio"><span class="etiqueta">Ordenar <span class="selo selo-impl">Implementado</span></span><h4>Classificação e sorteio</h4><p>Ordem por nota com desempates publicados, ou sorteio público sobre a Loteria Federal, verificável por qualquer pessoa.</p></a>
     <a class="cartao" href="#operar-por-marco"><span class="etiqueta">Conduzir <span class="selo selo-impl">Implementado</span></span><h4>Operar por marco</h4><p>Ordenar, cortar, apurar e publicar todos os recortes de um marco num gesto conferido.</p></a>
     <a class="cartao" href="#resultados"><span class="etiqueta">Divulgar e contestar <span class="selo selo-impl">Implementado</span></span><h4>Resultados e recursos</h4><p>Preliminar e definitivo por recorte, janela recursal, admissibilidade, impedimento e Resultado sucessor.</p></a>
@@ -1535,12 +1535,11 @@ INSCRIÇÃO (candidato × Perfil × lista)
 
     <div class="passo-tutorial" id="t-12"><span class="num">12</span>
       <h3>Criar a comissão</h3>
-      <p class="onde">Página do Processo › <span class="rotulo-ui">Comissão</span> · <code>/gestao/processos/&lt;id&gt;/comissao</code></p>
-      <p>Pode ser feito antes de publicar. <span class="rotulo-ui">Adicionar vários de uma vez</span> (um
-      <code>identificador;Nome</code> por linha, “Função de todos” = Membro → <span class="rotulo-ui">Conferir a lista</span>)
-      e <span class="rotulo-ui">Adicionar membro</span> para a presidência (Função = Presidente). O identificador
-      pode ser o e-mail institucional, e a conferência diz quem já entrou no GPS. Há duas
-      funções e só duas. O primeiro ato exige o Gestor; daí em diante a presidência já conduz.</p>
+      <p class="onde">Página do Processo › <span class="rotulo-ui">Equipe</span> · <code>/gestao/processos/&lt;id&gt;/equipe</code></p>
+      <p>Pode ser feito antes de publicar. Em <span class="rotulo-ui">Adicionar pessoas</span>, procure pelo nome ou cole uma lista de
+      e-mails, marque quem <span class="rotulo-ui">Preside</span> e adicione. Só entra quem já entrou no GPS uma vez com a conta
+      institucional. Há duas funções e só duas. O primeiro ato exige o Gestor; daí em diante a presidência já conduz.
+      <a href="#equipe-do-processo">Mais</a></p>
       <div class="decisao">
         <div class="d-decide"><b>Você está decidindo</b>Quem trabalha no certame, e quem preside.</div>
         <div class="d-produz"><b>Isso produzirá</b>Vínculos com o Processo — que valem para todos os Editais dele.</div>
@@ -1551,9 +1550,9 @@ INSCRIÇÃO (candidato × Perfil × lista)
 
     <div class="passo-tutorial" id="t-13"><span class="num">13</span>
       <h3>Alocar os membros e distribuir as inscrições</h3>
-      <p class="onde"><span class="rotulo-ui">Alocação por Etapa</span> · <code>/gestao/processos/&lt;id&gt;/alocacoes</code> · depois <em>Distribuir</em> · <code>/gestao/editais/&lt;id&gt;/distribuicao/&lt;etapa&gt;</code></p>
-      <p><strong>Alocar</strong> exige Edital publicado e presidente ativo: marque na matriz pessoas × Etapas
-      (há “Todos/Nenhum” por coluna) e <span class="rotulo-ui">Salvar alocação</span>. <strong>Distribuir</strong>
+      <p class="onde"><span class="rotulo-ui">Equipe</span> · <code>/gestao/processos/&lt;id&gt;/equipe</code> · depois <em>Distribuir</em> · <code>/gestao/editais/&lt;id&gt;/distribuicao/&lt;etapa&gt;</code></p>
+      <p><strong>Alocar</strong> exige Edital publicado e presidente ativo: marque na tabela pessoas × Etapas
+      (há <span class="rotulo-ui">Marcar</span> a Etapa inteira) e salve. <strong>Distribuir</strong>
       exige o período de inscrições encerrado. Em “Distribuir o que falta”, escolha entre quem distribuir →
       <span class="rotulo-ui">Propor distribuição</span>: o sistema propõe um rodízio pela menor carga, mostra
       “tem hoje / recebe / fica com” e diz que nada foi gravado → <span class="rotulo-ui">Confirmar esta distribuição</span>.
@@ -1626,7 +1625,7 @@ INSCRIÇÃO (candidato × Perfil × lista)
         <li><span class="rotulo-ui">Definir até onde se chama no marco…</span> → <span class="rotulo-ui">Definir até onde se chama em 3 listas</span>. Ampla: 28 + 10 = 38 na faixa (mais os empatados na última posição, pela regra escolhida).</li>
         <li><span class="rotulo-ui">Definir quem ocupa cada vaga no marco…</span> → publicadas 28, efetivas 28, ocupadas 0, <strong>a ocupar 28</strong>. Se o PcD não preencher e a reversão foi declarada, a vaga vai à ampla: “só quando a lista esgota”, pelo ato <span class="rotulo-ui">Destinar à ampla concorrência</span>; “a quantidade que ficou sem preencher”, pela apuração da cota. Nos dois casos, a ampla precisa ser apurada de novo.</li>
         <li>Na <em>Convocação</em> de cada recorte, seção “Convocar os titulares num ato só”: a lista, quem fica de fora e por quê, o fundamento derivado, o vencimento (digitado ou “do Cronograma publicado”) → <span class="rotulo-ui">Conferir antes de convocar as 28</span>, que abre a página <em>Confira antes de convocar</em> (quem será convocado, o texto da mensagem, o prazo e quem fica de fora); o ato é o botão dela, <span class="rotulo-ui">Convocar as 28, enviar 28 mensagens e publicar a relação</span>. Por mensagem individual, o e-mail sai no ato e a relação informativa das comunicadas com sucesso sai na página pública; por publicação, o veículo vai no botão: publicar no GPS (o ato é a convocação) ou registrar depois onde a lista saiu.</li>
-        <li>Registre os desfechos (Aceite, Desistência expressa, Não atendimento…). Os vencidos que não enviaram nada: no grupo <span class="rotulo-ui">Sem nenhum envio</span>, <span class="rotulo-ui">Conferir o não atendimento das N</span>, e o registro é o botão da conferência; quem enviou alguma coisa se decide um a um (<a href="#nao-atendimento-sem-resposta">211</a>). Cada desfecho de exclusão abre vaga; a apuração seguinte é emitida no mesmo ato quando possível, e o próximo da fila aparece “para vaga que vagou”.</li>
+        <li>Registre os desfechos (Aceite, Desistência expressa, Não atendimento…). Quem já teve tudo conferido recebe o aceite num ato só, em <span class="rotulo-ui">Registrar desfechos em lote</span> (<a href="#confirmar-vagas-em-lote">251</a>). Os vencidos que não enviaram nada: no grupo <span class="rotulo-ui">Sem nenhum envio</span>, <span class="rotulo-ui">Conferir o não atendimento das N</span>, e o registro é o botão da conferência; quem enviou alguma coisa se decide um a um (<a href="#nao-atendimento-sem-resposta">211</a>). Cada desfecho de exclusão abre vaga; a apuração seguinte é emitida no mesmo ato quando possível, e o próximo da fila aparece “para vaga que vagou”.</li>
         <li>Se o Edital pede o Requerimento na convocação, o convocado o preenche no portal. Por fim, o Exportador gera o arquivo: <span class="rotulo-ui">Exportar para matrícula</span> → população → <span class="rotulo-ui">Ver o que sairá vazio</span> → <span class="rotulo-ui">Baixar o arquivo</span>.</li>
       </ol>
       <div class="decisao">
@@ -1752,7 +1751,7 @@ INSCRIÇÃO (candidato × Perfil × lista)
       <thead><tr><th>Decisão</th><th>Opções reais</th><th>Onde</th><th>Observações</th></tr></thead>
       <tbody>
         <tr><td>Quem trabalha</td><td>Membros da comissão do Processo, com função Presidente ou Membro</td><td>Comissão</td><td>Duas funções, nenhuma outra. A conferência diz se o identificador é de quem já entrou no GPS com a conta institucional.</td></tr>
-        <tr><td>Quem atua em qual Etapa</td><td>Matriz pessoas × Etapas de cada Edital publicado</td><td>Alocação por Etapa</td><td>Sem recorte por Perfil ou polo. <span class="selo selo-lacun">Lacuna</span></td></tr>
+        <tr><td>Quem atua em qual Etapa</td><td>Tabela pessoas × Etapas de cada Edital publicado</td><td>Equipe</td><td>Sem recorte por Perfil ou polo. <span class="selo selo-lacun">Lacuna</span></td></tr>
         <tr><td>Quem avalia cada inscrição</td><td>Rodízio proposto pelo sistema e confirmado · seleção manual</td><td>Distribuir</td><td>Respeita o número de avaliações por inscrição e os impedimentos.</td></tr>
         <tr><td>Conflito de interesse</td><td>Impedimento declarado (pessoa × inscrição, com motivo)</td><td>Impedimentos</td><td>Não é inferido por CPF nem sobrenome.</td></tr>
       </tbody>
@@ -2384,7 +2383,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
         na primeira, página além da última na última. Nada é guardado em sessão.</li>
       <li><strong>A linha</strong>: cada Processo mostra o título (link para o detalhe), o código, o selo da
         situação, o vínculo da pessoa (<em>“Você preside a comissão”</em> ou <em>“Você integra a comissão”</em>) e,
-        para quem gere, <span class="rotulo-ui">Comissão</span> e <span class="rotulo-ui">Alocação por Etapa</span>.
+        para quem gere, <span class="rotulo-ui">Equipe</span>.
         Cada Edital é uma linha: número/ano (link), o título só quando difere do do Processo, o selo e a marca da
         Retificação em curso (<em>“Retificação {situação} · aguarda {papel}”</em>, ou <em>“· não pode mais
         prosseguir”</em>), esta só para quem lê o que não foi publicado. Sem Edital: <em>“Nenhum Edital neste Processo.”</em> Não é tabela. <strong>Nenhuma linha
@@ -2498,7 +2497,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
           <tr><td>Relação · Semente · Sorteio</td><td><em>“Congelar a relação”</em> (e <em>“Congelar a relação sucessora”</em>) · <em>“Obter a semente pública”</em> · <em>“Realizar o sorteio”</em> · <em>“Anular e sortear de novo”</em></td><td>Quem conduz a seleção</td></tr>
           <tr><td>Ordem · Corte · Apuração</td><td><em>“Classificar a lista”</em> · <em>“Definir até onde se chama”</em> · <em>“Definir quem ocupa cada vaga”</em> (no obsoleto, o nome é o mesmo, e a situação diz que há o que suceder); a sucessora espera, como <em>Depois</em>, a Etapa de quem um recurso reabilitou, e o corte espera o reingresso pendente (<a href="#sucessora-espera-o-reabilitado">141</a>); a ordem de uma lista em que ninguém concorre diz isso (<a href="#correcoes-do-andamento">135</a>)</td><td>Quem conduz a seleção</td></tr>
           <tr><td>Resultado</td><td><em>“Publicar o resultado”</em> · <em>“Publicar o resultado definitivo”</em></td><td>Quem publica resultado</td></tr>
-          <tr><td>Convocação</td><td><em>“Enviar N mensagens de convocação”</em> · <em>“Registrar a publicação de N convocações”</em> · <em>“Registrar o desfecho de N convocações prontas”</em> · <em>“Decidir, uma a uma, N convocações vencidas”</em> · <em>“Registrar o não atendimento de N convocações vencidas sem nenhum envio”</em> (<a href="#nao-atendimento-sem-resposta">211</a>) · <em>“Rever N não atendimentos de quem enviou algo”</em> (<a href="#revisao-do-nao-atendimento">212</a>) · <em>“Convocar N titulares”</em> · <em>“Chamar a próxima da fila”</em> · <em>“Pedir a faixa seguinte”</em></td><td>Quem conduz a seleção</td></tr>
+          <tr><td>Convocação</td><td><em>“Enviar N mensagens de convocação”</em> · <em>“Registrar a publicação de N convocações”</em> · <em>“Registrar em lote o desfecho de N convocações prontas”</em> (<a href="#confirmar-vagas-em-lote">251</a>) · <em>“Decidir, uma a uma, N convocações vencidas”</em> · <em>“Registrar o não atendimento de N convocações vencidas sem nenhum envio”</em> (<a href="#nao-atendimento-sem-resposta">211</a>) · <em>“Rever N não atendimentos de quem enviou algo”</em> (<a href="#revisao-do-nao-atendimento">212</a>) · <em>“Convocar N titulares”</em> · <em>“Chamar a próxima da fila”</em> · <em>“Pedir a faixa seguinte”</em></td><td>Quem conduz a seleção</td></tr>
           <tr><td>Documentos da convocação</td><td><em>“Conferir os documentos de N convocações”</em></td><td>Quem conduz ou confere documentos</td></tr>
           <tr><td>Recurso</td><td><em>“Decidir N recursos”</em> (o objeto de trabalho da 104)</td><td>Quem julga recursos</td></tr>
           <tr><td>Recurso (196)</td><td><em>“Instruir N recursos admitidos”</em>: recurso admitido, sem decisão, com o parecer atacado a anexar — contesta um Resultado com parecer, e o parecer ainda não foi anexado. Recurso contra a publicação, ou com o parecer já anexado, não gera linha (197). Leva à tela de instrução do recurso, ou à lista dos recursos a instruir quando são vários. As duas abrem pela base da gestão da comissão, com ou sem o papel de julgar, desde a 197 (<a href="#minhas-atividades-instruir">ver</a>)</td><td>Quem conduz a seleção</td></tr>
@@ -2707,8 +2706,8 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
     <p>
       <strong>A trilha da Etapa passa pelo Edital.</strong> Ela passou a ser <em>Processos › código › Edital › Etapa › tela</em>
       na Distribuição, na Ocorrência, nos Impedimentos, nas Conclusões, nos Resultados, na Trilha da avaliação, em Encaminhar ao
-      vivo e nas duas conferências. O elo do Edital é o Centro. A <span class="rotulo-ui">Alocação por Etapa</span> continua na
-      página do Processo.
+      vivo e nas duas conferências. O elo do Edital é o Centro. A alocação fica em
+      <span class="rotulo-ui">Equipe</span>, na página do Processo.
     </p>
     <h4 id="acoes-por-intencao">“Precisa fazer outra coisa?” (198, incremento B) <span class="selo selo-parc">Parcial</span></h4>
     <p>
@@ -2951,7 +2950,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       <table>
         <thead><tr><th>Bloco</th><th>O que mostra</th><th>Quem vê</th></tr></thead>
         <tbody>
-          <tr><td>Cabeçalho</td><td>Título, código, situação; a faixa <span class="rotulo-ui">Supervisão</span>, <span class="rotulo-ui">Comissão</span>, <span class="rotulo-ui">Alocação por Etapa</span> e <span class="rotulo-ui">Auditoria da comissão</span></td><td>Os três primeiros, a gestão (permissão de gerir a comissão ou presidência); o último, o Auditor. Quem não alcança nenhum não vê a faixa</td></tr>
+          <tr><td>Cabeçalho</td><td>Título, código, situação; a faixa <span class="rotulo-ui">Supervisão</span>, <span class="rotulo-ui">Equipe</span> e <span class="rotulo-ui">Auditoria da comissão</span></td><td>Os dois primeiros, a gestão (permissão de gerir a comissão ou presidência); o último, o Auditor. Quem não alcança nenhum não vê a faixa</td></tr>
           <tr><td><span class="rotulo-ui">Onde estamos</span></td><td>Uma frase e o detalhe, só com contagens que a página tem: quantos Editais há em cada situação, em quantos há inscrições abertas e quantos têm condição de atenção. O Processo não tem fase, e por isso a frase não finge uma. Cancelado e encerrado têm frase própria</td><td>Todos</td></tr>
           <tr><td><span class="rotulo-ui">Situação administrativa</span></td><td>O ciclo do Processo, com uma marca em cada passo (✓ ● ○ ✕); aviso próprio se cancelado</td><td>Todos</td></tr>
           <tr><td><span class="rotulo-ui">Inscrições no Processo</span></td><td><em>“N recebidas · N em preenchimento · N nas últimas 24 horas”</em>, com <em>“Leitura de dd/mm/aaaa, HHhMM”</em>. É o pulso agregado, descrito abaixo</td><td>Todos</td></tr>
@@ -3942,14 +3941,14 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       <table>
         <thead><tr><th>Trabalho</th><th>Em lote</th><th>Como</th><th>Ver</th></tr></thead>
         <tbody>
-          <tr><td>Montar a comissão</td><td><span class="m m-sim">✓</span></td><td><span class="rotulo-ui">Adicionar vários de uma vez</span>: colar a lista, uma função para todos, conferir</td><td><a href="#comissao">Comissão</a></td></tr>
-          <tr><td>Alocar a banca</td><td><span class="m m-sim">✓</span></td><td>Matriz pessoas × Etapas, <span class="rotulo-ui">Todos</span>/<span class="rotulo-ui">Nenhum</span> por coluna, <span class="rotulo-ui">Salvar alocação</span></td><td><a href="#c-alocacao">Alocação</a></td></tr>
+          <tr><td>Montar a comissão</td><td><span class="m m-sim">✓</span></td><td><span class="rotulo-ui">Adicionar pessoas</span>: várias pela busca, ou uma lista colada, com a presidência e as Etapas no mesmo ato; ou reaproveitar a equipe de outro Processo</td><td><a href="#equipe-do-processo">Equipe</a></td></tr>
+          <tr><td>Alocar a banca</td><td><span class="m m-sim">✓</span></td><td>Tabela pessoas × Etapas, com a Etapa inteira num clique e um botão só para salvar</td><td><a href="#equipe-do-processo">Equipe</a></td></tr>
           <tr><td>Distribuir inscrições</td><td><span class="m m-sim">✓</span></td><td>Rodízio por menor carga, proposto inteiro e confirmado; ou seleção uniforme (cada inscrição selecionada a cada avaliador selecionado)</td><td><a href="#distribuicao">Distribuição</a></td></tr>
           <tr><td>Consolidar</td><td><span class="m m-sim">✓</span></td><td><span class="rotulo-ui">Consolidar as N prontas</span> numa decisão, depois de conferir a consequência de cada uma</td><td><a href="#consolidacao">Consolidação</a></td></tr>
           <tr><td>Registrar ausências</td><td><span class="m m-sim">✓</span></td><td>Várias inscrições, um motivo, uma confirmação</td><td><a href="#ocorrencia">Ocorrência</a></td></tr>
           <tr><td>Ordenar, cortar, apurar e publicar um marco</td><td><span class="m m-sim">✓</span></td><td>Na tela do marco, <span class="rotulo-ui">Conduzir o marco inteiro</span>: o estado de cada recorte em cada operação, e um gesto que pratica o mesmo ato em <strong>todos os recortes do marco</strong> daquele Perfil (<em>“Classificar 3 listas”</em>, <em>“Definir quem ocupa cada vaga em 3 listas”</em>, <em>“Publicar 3 resultados”</em>), depois de <span class="rotulo-ui">Confira antes de confirmar</span> com <em>Serão praticados · Ficam de fora · Impedidos</em>. Sucessão continua um recorte por vez, com motivo</td><td><a href="#operar-por-marco">Operar por marco</a></td></tr>
           <tr><td>Avisar os candidatos de um marco</td><td><span class="m m-sim">✓</span></td><td>Um gesto alcança todos os participantes, deduplicados por inscrição; o envio sai fora da requisição, a 60 por minuto, sem prender a tela (066)</td><td><a href="#resultados">Resultados</a></td></tr>
-          <tr><td>Convocar</td><td><span class="m m-parc">◐</span></td><td><span class="rotulo-ui">Convocar os titulares num ato só</span>, com a <a href="#conferencia-antes-de-convocar">conferência</a> do texto e de quem fica de fora antes de praticar (140); o não atendimento dos vencidos que não enviaram nada, com <a href="#conferencia-do-nao-atendimento">conferência</a>; as mensagens de convocação pendentes de uma vez. O suplente continua chamado um a um (<span class="rotulo-ui">Chamar uma pessoa da fila</span>)</td><td><a href="#convocacao">Convocação</a></td></tr>
+          <tr><td>Convocar</td><td><span class="m m-parc">◐</span></td><td><span class="rotulo-ui">Convocar os titulares num ato só</span>, com a <a href="#conferencia-antes-de-convocar">conferência</a> do texto e de quem fica de fora antes de praticar (140); o aceite de quem já teve tudo conferido (<a href="#confirmar-vagas-em-lote">251</a>); o não atendimento dos vencidos que não enviaram nada, com <a href="#conferencia-do-nao-atendimento">conferência</a>; as mensagens de convocação pendentes de uma vez. O suplente continua chamado um a um (<span class="rotulo-ui">Chamar uma pessoa da fila</span>)</td><td><a href="#convocacao">Convocação</a></td></tr>
           <tr><td>Compor Perfis e Classificação</td><td><span class="m m-sim">✓</span></td><td>Nas duas etapas, tabela do conjunto (um Perfil por linha; na etapa Perfis: código, localidade, vagas, reserva, Modalidades, situação) e um editor por vez com <em>Próximo</em>; <span class="rotulo-ui">Aplicar aos demais Perfis</span> para Modalidades e marcos; duplicar Perfil; padrões do Edital</td><td><a href="#perfis">Perfis</a> · <a href="#heranca">Padrão e aplicar a todos</a></td></tr>
         </tbody>
       </table>
@@ -3976,8 +3975,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       <table>
         <thead><tr><th>Tela</th><th>Filtros e buscas</th><th>O que falta</th></tr></thead>
         <tbody>
-          <tr><td>Comissão</td><td><span class="rotulo-ui">Procurar na comissão</span> (nome ou identificador); <span class="rotulo-ui">Só quem está sem Etapa</span></td><td>—</td></tr>
-          <tr><td>Alocação por Etapa</td><td><span class="rotulo-ui">Procurar</span> filtra as linhas; o envio só afeta o que está desenhado</td><td>Colunas por Perfil</td></tr>
+          <tr><td>Equipe do Processo</td><td><span class="rotulo-ui">Procurar na equipe</span>, um Edital por vez, e só quem está sem atribuição definida</td><td>Colunas por Perfil</td></tr>
           <tr><td>Distribuição</td><td>Cobertura (6 opções), Avaliador (identificador exato), prontidão (6 dos 7 estados); 25 por página</td><td>Perfil, polo, Modalidade; filtro de reavaliação determinada</td></tr>
           <tr><td>Minha Mesa</td><td>no total · não iniciadas · em rascunho · concluídas; paginação</td><td>Perfil</td></tr>
           <tr><td>Inscrições do Edital</td><td><span class="rotulo-ui">Procurar</span>, Perfil, <span class="rotulo-ui">Concorrência</span> (Modalidade). Com um Perfil escolhido, só as Modalidades dele; trocar de Perfil limpa a concorrência</td><td>—</td></tr>
@@ -4117,7 +4115,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
         <dd>
           Acrescentar Editais. Praticar os atos <span class="rotulo-ui">Ativar Processo</span>,
           <span class="rotulo-ui">Encerrar Processo</span> e <span class="rotulo-ui">Cancelar Processo</span>,
-          sempre com motivo. Abrir Supervisão, Comissão e Alocação por Etapa.
+          sempre com motivo. Abrir Supervisão e Equipe.
         </dd>
         <dt>O que não posso</dt>
         <dd>
@@ -7973,7 +7971,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
         <thead><tr><th>Degrau</th><th>O que acrescenta</th><th>O que <em>não</em> acrescenta</th><th>Quem cria</th></tr></thead>
         <tbody>
           <tr><td><strong>Pessoa</strong></td><td>Uma identidade estável (o identificador, nunca o nome)</td><td>Nada: sem papel nem vínculo, a pessoa só vê a lista de Processos</td><td>O diretório (hoje, a escolha de identidade do ambiente de demonstração)</td></tr>
-          <tr><td><strong>Membro da comissão</strong></td><td>Pertencer à comissão <em>daquele Processo</em>; aparecer em “Comissões que você integra”</td><td>Nenhum acesso a Etapa</td><td>Quem gere a comissão</td></tr>
+          <tr><td><strong>Membro da comissão</strong></td><td>Pertencer à comissão <em>daquele Processo</em>; aparecer em “Comissões que você integra”; e, desde a <a href="#acesso-pela-comissao">249</a>, <strong>entrar na gestão</strong>, só com os Processos dela, enquanto eles não terminam</td><td>Nenhum acesso a Etapa, e nenhuma permissão</td><td>Quem gere a comissão</td></tr>
           <tr><td><strong>Função</strong></td><td><code>PRESIDENTE</code>: a base para <strong>gerir</strong> a comissão e conduzir o Processo. <code>MEMBRO</code>: nada além de poder ser alocado</td><td>Presidir <strong>não</strong> dá Etapa, Mesa nem avaliação</td><td>Quem gere a comissão</td></tr>
           <tr><td><strong>Alocação</strong></td><td>Poder atuar <em>naquela Etapa daquele Edital</em>; a Etapa aparece em <span class="rotulo-ui">Minhas atividades</span></td><td>Nenhuma inscrição ainda</td><td>Quem gere a comissão</td></tr>
           <tr><td><strong>Atribuição</strong></td><td>Poder abrir, ler e avaliar <em>aquela inscrição</em></td><td>As inscrições dos colegas</td><td>Quem gere a comissão (manual ou rodízio confirmado)</td></tr>
@@ -8025,30 +8023,24 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
           (Membros).</dd>
         <dt>Quando configurar</dt><dd>A qualquer momento; a comissão é operacional, não entra no
           conteúdo do Edital nem no PDF. Para alocar, o Edital precisa estar publicado.</dd>
-        <dt>O que posso fazer</dt><dd>Incluir uma pessoa ou colar uma lista inteira com a mesma função;
-          conferir antes de gravar; mudar a função; remover (inativa, não apaga). Mais de uma
+        <dt>O que posso fazer</dt><dd>Procurar pelo nome, escolher várias pessoas ou colar uma lista de e-mails;
+          dizer quem preside e em que Etapas atuam, tudo num ato; alterar a presidência; substituir; remover
+          (inativa, não apaga). Mais de uma
           presidência simultânea é aceita pelo sistema <span class="selo selo-infer">Inferido</span>.</dd>
         <dt>O que não posso</dt><dd>Criar outras funções (relator, suplente, secretário); alocar sem
           presidente (<em>“Esta comissão ainda não tem presidente. Designe a presidência antes de
           distribuir trabalho.”</em>); remover ou rebaixar a última presidência enquanto houver
           alocação (<em>“Esta comissão possui alocações ativas e ficaria sem presidente. Atribua a
           presidência a outro membro antes.”</em>).</dd>
-        <dt>O que o sistema confere</dt><dd>Se o identificador é de quem já entrou no GPS com a conta
-          institucional. A conferência mostra o nome da <em>Pessoa conhecida</em>, ou <strong>não</strong>. Aceita o
-          e-mail institucional e grava o identificador que o acesso confere. Quem ainda não entrou pode ser
-          incluído, com aviso: o certo é a pessoa entrar uma vez antes, porque o texto digitado fica como está e não se
-          liga depois à conta dela.</dd>
+        <dt>O que o sistema confere</dt><dd>Se a pessoa já entrou no GPS com a conta institucional. Desde a 248, quem nunca
+          entrou é <strong>recusado</strong>, com o que fazer: entrar uma vez e ser incluído depois. Na lista colada, essa pessoa fica de
+          fora com o motivo, e as demais entram. Com o seletor de demonstração ligado, o texto livre continua aceito, e a tela marca
+          <em>sem conta institucional</em>.</dd>
         <dt>Relaciona-se com</dt><dd><a href="#comissao-matriz">O que cada função pode</a> ·
           <a href="#papeis">Papéis</a> · <a href="#distribuicao">Distribuição</a> ·
           <a href="#recursos">Impedimento recursal</a></dd>
-        <dt>Na interface</dt><dd>Processo › <span class="rotulo-ui">Comissão</span>
-          (<code>/gestao/processos/&lt;id&gt;/comissao</code>): <span class="rotulo-ui">Adicionar
-          membro</span>, <span class="rotulo-ui">Adicionar vários de uma vez</span>
-          (<span class="rotulo-ui">Função de todos</span> → <span class="rotulo-ui">Conferir a
-          lista</span>), e a seção <span class="rotulo-ui">Membros (N)</span>, com <span class="rotulo-ui">Procurar
-          na comissão</span> e <span class="rotulo-ui">Só quem está sem Etapa</span>. A comissão ainda vazia não
-          mostra filtro: diz <em>“Esta comissão ainda não tem membros.”</em> e leva a <span class="rotulo-ui">Adicionar
-          membro</span>. Na lista de Processos,
+        <dt>Na interface</dt><dd>Processo › <span class="rotulo-ui">Equipe</span>
+          (<code>/gestao/processos/&lt;id&gt;/equipe</code>). Ver <a href="#equipe-do-processo">a página</a>. Na lista de Processos,
           o selo <em>“Você preside a comissão”</em> ou <em>“Você integra a comissão”</em>.</dd>
         <dt>Evidência técnica</dt><dd><code>comissoes/models.py</code> (<code>Funcao</code>,
           <code>MembroComissao</code>) · <code>comissoes/application/comissao.py</code> ·
@@ -8080,27 +8072,69 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
         <dt>Exemplo</dt><dd>Bruno e Carla alocados em “Análise documental” do Edital 41/2026; Davi em
           “Entrevista”.</dd>
         <dt>Quando configurar</dt><dd>Depois de publicar o Edital (antes, a tela avisa
-          <em>“Nenhum Edital publicado.”</em>) e com presidência designada. Sem ela, a tela avisa <em>“Designe a
-          presidência antes de alocar.”</em>, com o link <span class="rotulo-ui">Ir para a Comissão</span>, e não
-          oferece <span class="rotulo-ui">Salvar alocação</span>.</dd>
-        <dt>O que posso fazer</dt><dd>Marcar e desmarcar células numa matriz pessoas × Etapas, com
-          <span class="rotulo-ui">Todos</span>/<span class="rotulo-ui">Nenhum</span> por coluna, e
-          gravar tudo de uma vez; filtrar as linhas por nome — só o que está desenhado é afetado.</dd>
+          que as Etapas aparecem quando ele for publicado) e com presidência designada: <em>“sem presidência, nenhuma Etapa
+          recebe avaliador”</em>.</dd>
+        <dt>O que posso fazer</dt><dd>Marcar e desmarcar células numa tabela pessoas × Etapas, um Edital por vez, com
+          o mouse ou o teclado, a Etapa inteira de uma vez, e gravar tudo num ato.</dd>
         <dt>O que não posso</dt><dd>Alocar quem não é membro ativo (<em>“Só membros ativos da comissão
           podem ser alocados.”</em>); alocar por Perfil, polo, curso ou Modalidade; alocar em Etapa que
           saiu do conteúdo vigente — a alocação vira <em>órfã</em> e não concede acesso.</dd>
         <dt>Relaciona-se com</dt><dd><a href="#c-comissao">Comissão</a> ·
           <a href="#distribuicao">Distribuição</a> · <a href="#mesa">Minhas atividades</a> ·
           <a href="#retificacao">Retificação</a></dd>
-        <dt>Na interface</dt><dd>Processo › <span class="rotulo-ui">Alocação por Etapa</span>
-          (<code>/gestao/processos/&lt;id&gt;/alocacoes</code>): matriz, <span class="rotulo-ui">Procurar</span>,
-          <span class="rotulo-ui">Salvar alocação</span>, seção <span class="rotulo-ui">Alocações
+        <dt>Na interface</dt><dd>Processo › <span class="rotulo-ui">Equipe</span> › <span class="rotulo-ui">Pessoas</span>
+          (<code>/gestao/processos/&lt;id&gt;/equipe</code>). A alocação cuja Etapa uma Retificação removeu aparece em <span class="rotulo-ui">Alocações
           sem Etapa correspondente</span>.</dd>
         <dt>Evidência técnica</dt><dd><code>comissoes/models.py</code> (<code>AlocacaoEtapa</code>) ·
           <code>comissoes/application/alocacao.py</code> (<code>definir_distribuicao</code>) ·
           <code>comissoes/domain/autorizacao.py</code> (<code>pode_atuar_na_etapa</code>)</dd>
       </dl>
     </div>
+
+    <h3 id="equipe-do-processo">A Equipe do Processo, numa página só (250) <span class="selo selo-parc">Parcial</span></h3>
+    <p>
+      Montar a equipe pedia duas telas, e-mail exato e, para trocar um avaliador, oito páginas. Desde 30/12, <span class="rotulo-ui">Equipe</span> substitui Comissão e Alocação por Etapa, e responde a três perguntas: quem trabalha no
+      Processo, quem faz o quê e o que falta. Os endereços antigos levam a ela, e <strong>nenhuma regra mudou</strong>.
+    </p>
+    <div class="rolagem">
+      <table>
+        <thead><tr><th>O que se faz</th><th>Como</th></tr></thead>
+        <tbody>
+          <tr><td><span class="rotulo-ui">Adicionar pessoas</span></td><td>Busca por nome ou e-mail, a partir de três letras, até dez resultados; várias pessoas, ou uma lista colada. A presidência e as Etapas entram no mesmo ato: ou tudo, ou nada. Ninguém vem marcado para presidir</td></tr>
+          <tr><td>Dizer quem atua onde</td><td>Uma tabela por Edital. Cada Etapa diz quantas pessoas aptas tem e quantas avaliações o Edital pede. A mudança por salvar se distingue, se conta e se desfaz, e sair sem salvar pede confirmação</td></tr>
+          <tr><td><span class="rotulo-ui">Substituir</span></td><td>Outra pessoa assume as Etapas escolhidas, com as avaliações pendentes. Elas passam pela <a href="#distribuicao">distribuição</a> de sempre: a que o impedimento, a exposição a parecer ou o horário recusar fica sem avaliador, e a tela diz qual. As concluídas não mudam</td></tr>
+          <tr><td><span class="rotulo-ui">Alterar a presidência</span></td><td>Quem preside continua como membro, ou preside junto. Ninguém sai da equipe</td></tr>
+          <tr><td><span class="rotulo-ui">Reaproveitar equipe</span></td><td>De outro Processo da unidade, revista pessoa por pessoa. Não vêm avaliações, papéis, conferência de documentos nem formalização</td></tr>
+          <tr><td><span class="rotulo-ui">Responsabilidades</span></td><td>A mesma equipe, vista pelo que cada um responde: no Processo, no Edital, em cada Etapa e na unidade. É ali que se designa quem confere os documentos da convocação</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>
+      <strong>O que falta</strong> aparece no alto, cada item com a ação que o resolve: Processo sem presidência, Etapa com menos gente do que o Edital pede, avaliação parada, pessoa sem conta ou suspensa. Só conta quem pode de fato
+      trabalhar. O Centro e <a href="#minhas-atividades">Minhas atividades</a> pedem <em>“Designar avaliadores”</em> quando uma Etapa não tem ninguém.
+    </p>
+
+    <h4 id="avaliacoes-paradas">Quem sai não deixa avaliação esquecida (248) <span class="selo selo-impl">Implementado</span></h4>
+    <p>
+      Um avaliador podia sair com quatro avaliações pendentes, com um clique e sem aviso, e ninguém mais podia concluí-las. Agora a remoção passa por <em>“Confira antes de remover”</em>, que diz o que a pessoa deixa, quantas avaliações
+      ficam sem quem as conclua e que as concluídas continuam valendo. Desmarcar alguém com avaliação pendente, na tabela, passa pela mesma conferência.
+    </p>
+    <ul>
+      <li><strong>O que fica parado vira ato.</strong> O Centro e Minhas atividades pedem <em>“Redistribuir N inscrições de quem saiu da Etapa”</em>, e a Distribuição as lista em <span class="rotulo-ui">Avaliações paradas</span>. O GPS não as passa a ninguém sozinho.</li>
+      <li><strong>Quem faz o quê</strong> nomeia só quem tem o que avaliar, e marca quem está suspenso.</li>
+      <li><strong>Quem sai deixa também a conferência dos documentos</strong>, no mesmo ato e com trilha.</li>
+      <li><strong>O Processo sem comissão</strong> diz ao Gestor, na própria página, que falta constituí-la.</li>
+      <li>Minhas atividades mostra todos os atos de uma Etapa. Antes, <em>Consolidar</em> escondia <em>Distribuir</em>.</li>
+    </ul>
+    <div class="aviso aviso-lacuna"><span class="titulo">O que falta é com pessoas</span>
+      <p>A página ainda não foi mostrada à equipe do Cefor. A distribuição por curso foi <a href="https://github.com/vitofranzosi/processo_seletivo/blob/main/doc/estudo-distribuicao-por-curso-2026-12-30/README.md">estudada</a>, e não implementada.
+        <span class="selo selo-parc">Parcial</span></p>
+    </div>
+    <details class="evidencia"><summary>Onde isso mora no código</summary><div class="evidencia-corpo"><dl>
+      <dt>Os atos reunidos</dt><dd><code>comissoes/application/equipe.py</code> · <code>avaliacoes/application/substituicao.py</code></dd>
+      <dt>A prontidão e as listas</dt><dd><code>interface/equipe.py</code> · <code>avaliacoes/application/selectors.py</code> (<code>avaliacoes_paradas</code>)</dd>
+      <dt>Especificações</dt><dd><code>specs/248-integridade-da-equipe/</code> · <code>specs/250-equipe-do-processo/</code> · auditoria em <code>doc/auditoria-equipes-2026-12-30/</code></dd>
+    </dl></div></details>
 
     <h3>O que a comissão tem, e o que ela não tem</h3>
     <div class="rolagem">
@@ -8109,7 +8143,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
         <tbody>
           <tr><td>Funções</td><td>Duas, e nenhuma taxonomia aberta: <code>PRESIDENTE</code> e <code>MEMBRO</code></td><td><span class="selo selo-impl">Implementado</span></td></tr>
           <tr><td>Invariante de governança</td><td>Sem presidência não se aloca; a última presidência não sai enquanto houver alocação</td><td><span class="selo selo-impl">Implementado</span></td></tr>
-          <tr><td>Saída de membro</td><td>Não se apaga: inativa-se, com quem e quando. As alocações dele são inativadas junto; as atribuições continuam registradas, sem acesso</td><td><span class="selo selo-impl">Implementado</span></td></tr>
+          <tr><td>Saída de membro</td><td>Não se apaga: inativa-se, com quem e quando. As alocações dele são inativadas junto, e desde a 248 também a conferência dos documentos; as atribuições continuam registradas, sem acesso, e as pendentes viram <a href="#avaliacoes-paradas">pedido de redistribuir</a></td><td><span class="selo selo-impl">Implementado</span></td></tr>
           <tr><td>Primeiro ato</td><td>Constituir a comissão exige a permissão de gerir a comissão (papel Gestor): comissão vazia não tem presidência para se autorizar. Depois, a presidência se sustenta sozinha</td><td><span class="selo selo-impl">Implementado</span></td></tr>
           <tr><td>Auditoria da comissão</td><td>Tela própria no Processo — mas só para quem tem a permissão de consultar auditoria</td><td><span class="selo selo-impl">Implementado</span></td></tr>
           <tr><td>Recorte do trabalho (Perfil, polo, Modalidade, curso)</td><td>Não existe. A alocação é uma matriz <em>Etapa × avaliador</em> para o Edital inteiro</td><td><span class="selo selo-lacun">Lacuna</span></td></tr>
@@ -8129,7 +8163,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       <dt>Constituir e gerir</dt><dd><code>comissoes/application/comissao.py</code> · <code>comissoes/application/alocacao.py</code></dd>
       <dt>Invólucro transacional de todo comando da comissão</dt><dd><code>comissoes/application/__init__.py</code> (<code>comando_de_comissao</code>: trava o Processo, reautoriza depois da trava, confere o estado, reserva a idempotência)</dd>
       <dt>As duas perguntas: gerir e atuar</dt><dd><code>comissoes/domain/autorizacao.py</code> (<code>pode_gerir_comissao</code>, <code>pode_atuar_na_etapa</code>, <code>etapas_autorizadas</code>)</dd>
-      <dt>Telas</dt><dd><code>interface/views.py</code> (<code>comissao</code>, <code>alocacoes</code>) · <code>comissao.html</code> · <code>alocacoes.html</code></dd>
+      <dt>Telas</dt><dd><code>interface/views_da_equipe.py</code> · <code>interface/equipe.py</code> · <code>equipe.html</code> · <code>comissao_saida.html</code></dd>
     </dl></div></details>
   </section>
 
@@ -8160,7 +8194,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
           (impedimento ou reabertura).</dd>
         <dt>Relaciona-se com</dt><dd><a href="#c-alocacao">Alocação</a> · <a href="#mesa">Mesa</a> ·
           <a href="#avaliacao-impedimento">Impedimento</a> · <a href="#progressao">Progressão</a></dd>
-        <dt>Na interface</dt><dd>Alocação por Etapa › nome da Etapa, ou o sinal de Atenção
+        <dt>Na interface</dt><dd>Equipe › <span class="rotulo-ui">Distribuir</span>, na coluna da Etapa, ou o sinal de Atenção
           <em>“Abrir a distribuição da Etapa”</em>
           (<code>/gestao/editais/&lt;id&gt;/distribuicao/&lt;etapa&gt;</code>).</dd>
         <dt>Evidência técnica</dt><dd><code>avaliacoes/models.py</code> (<code>Atribuicao</code>) ·
@@ -8502,7 +8536,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
 
     <h3>Perguntas frequentes sobre a mesa</h3>
     <details class="pergunta"><summary>Todos os membros veem todas as inscrições?</summary><div><p>Não. A autorização é composta: alocação na Etapa, atribuição ativa naquela inscrição e inscrição participante da Etapa. Faltando qualquer uma, a rota individual devolve <em>não encontrado</em> (404).</p></div></details>
-    <details class="pergunta"><summary>A presidente vê a Mesa dos avaliadores?</summary><div><p>Não. Quem gere a comissão abre a página da Etapa com o aviso <em>“Você chegou aqui pela gestão da comissão, e não por atribuição: você não está alocado nesta Etapa.”</em>, sem Mesa e sem inscrições. Por essa porta, o caminho no topo é o da Alocação — <em>GPS › Processos Seletivos › código › Alocação por Etapa › Etapa</em>. O acompanhamento da gestão é pela tela de distribuição, pelos Resultados e pela trilha.</p></div></details>
+    <details class="pergunta"><summary>A presidente vê a Mesa dos avaliadores?</summary><div><p>Não. Quem gere a comissão abre a página da Etapa com o aviso <em>“Você chegou aqui pela gestão da comissão, e não por atribuição: você não está alocado nesta Etapa.”</em>, sem Mesa e sem inscrições. Por essa porta, o caminho no topo é o da Equipe — <em>GPS › Processos Seletivos › código › Equipe › Etapa</em>. O acompanhamento da gestão é pela tela de distribuição, pelos Resultados e pela trilha.</p></div></details>
     <details class="pergunta"><summary>Existe mais de um avaliador por inscrição? <span class="selo selo-parc">Parcial</span></summary><div><p>Na Etapa <strong>decisória</strong>, sim: o Edital declara a regra de deliberação, cada membro dá o parecer às cegas, e a consolidação aplica a regra — ver <a href="#deliberacao">A deliberação da comissão</a> (165). Na Etapa <strong>pontuada</strong>, a distribuição respeita o número, mas a consolidação recusa a Etapa inteira, e por isso a publicação também recusa quando a Etapa é eliminatória ou usada por marco — ver <a href="#consolidacao-recusas">recusas de Etapa inteira</a>.</p></div></details>
     <details class="pergunta"><summary>Como divergências entre avaliadores são tratadas? <span class="selo selo-parc">Parcial</span></summary><div><p>Na Etapa decisória, pela regra que o Edital publicou: a divergência é contada, e o desfecho sai da contagem — o motivo diz, por exemplo, <em>“2 de 3 pareceres Indeferido, por maioria”</em> (165). Na pontuada não há mecanismo: a divergência de notas se apura à mão.</p></div></details>
     <details class="pergunta"><summary>O que impede atuar fora da própria Etapa?</summary><div><p>A composição é verificada no servidor a cada acesso. A listagem não a chama por linha: resolve o conjunto de Etapas autorizadas uma vez e filtra.</p></div></details>
@@ -12887,14 +12921,14 @@ Em paralelo, se o Edital pede:
     <ul>
       <li><strong>Contexto e índice.</strong> Abaixo do título, <em>“Edital N/AAAA · Perfil … · marco · Lista …”</em>. Em seguida, <em>“Neste recorte, agora”</em>: linhas com número e texto
         (<em>titulares a convocar</em>, <em>sem mensagem de convocação enviada — o prazo não corre</em>, <em>pessoas convocadas neste recorte</em>, <em>aguardando resposta, com o prazo em curso</em>,
-        <em>vencidas sem nenhum envio</em> e <em>vencidas a decidir uma a uma</em> (desde a <a href="#nao-atendimento-sem-resposta">211</a>; antes, uma linha só), <em>com documento a conferir</em>, <em>com pendência, aguardando o candidato</em>, <em>prontas para o desfecho</em>,
+        <em>vencidas sem nenhum envio</em> e <em>vencidas a decidir uma a uma</em> (desde a <a href="#nao-atendimento-sem-resposta">211</a>; antes, uma linha só), <em>com documento a conferir</em>, <em>com pendência, aguardando o candidato</em>, <em>prontas para confirmação</em> (até a <a href="#confirmar-vagas-em-lote">251</a>, <em>prontas para o desfecho</em>),
         <em>com desfecho registrado</em>), cada uma levando à seção ou, desde a <a href="#quadro-do-atendimento">216</a>, à lista das pessoas que ela conta. A ordem é fixa: o índice não prioriza. A vaga reaberta depois de uma desistência ou de um não atendimento tem pergunta própria (#477): <em>“N vaga(s) a ocupar sem chamada em aberto — a próxima da fila é …”</em>,
         com âncora na fila. Sem providência alguma, diz <em>“Nenhum ato a praticar neste recorte agora”</em> com a causa (a ocupação não apurada, a apuração obsoleta, o quadro de vagas
         não publicado, a fila esgotada, o Edital não ter publicado continuação além da faixa, <em>“cada vaga deste recorte já tem alguém, ocupando ou com chamada em aberto”</em> ou
         <em>“não há vaga a ocupar — N vaga declarada não preenchida, na ocupação”</em>).</li>
       <li><strong>As vagas e as chamadas, em dois grupos.</strong> <em>“Pela apuração da ocupação”</em>, com o selo <em>calculado</em>: <em>Publicadas no Edital</em>, <em>Efetivas</em>,
         <em>Consideradas ocupadas na apuração</em>, <em>A ocupar na apuração</em>, com a frase <em>“Conta vagas, e não pessoas chamadas.”</em>. E <em>“Pelas chamadas praticadas”</em>:
-        <em>Pessoas convocadas</em>, <em>Aguardando resposta</em>, <em>Com desfecho registrado</em>, <em>Aptas para formalização</em>. O recolhido <em>“O que é a ocupação?”</em> explica
+        <em>Pessoas convocadas</em>, <em>Com o prazo em curso</em> (até a 251, <em>Aguardando resposta</em>), <em>Com desfecho registrado</em>, <em>Aptas para formalização</em>. O recolhido <em>“O que é a ocupação?”</em> explica
         que a apuração conta cada titular habilitado como ocupante desde que é emitida, antes de qualquer chamada, e a tela diz que <em>considerada ocupada na apuração não quer dizer
         convocada, nem apta para formalização</em>. É o que o <a href="#ocupacao">painel da Ocupação</a> chama de <em>Ocupadas</em> e <em>A ocupar</em>: os mesmos números, com o nome completo.</li>
       <li><strong>Três áreas, sem abas.</strong> <em>“Convocar”</em> (convocar os titulares num ato só, com o <span class="rotulo-ui">Conferir antes de convocar as N</span> da 140, e as mensagens de convocação que ainda não saíram);
@@ -12965,9 +12999,10 @@ Em paralelo, se o Edital pede:
       <table>
         <thead><tr><th>Grupo</th><th>Quem está nele</th><th>O que a lista mostra</th></tr></thead>
         <tbody>
-          <tr><td><span class="rotulo-ui">Decidir uma a uma</span></td><td>O prazo venceu e a pessoa enviou algo, ou o sistema não tem como saber se atendeu; quem renunciou, à espera de registro; e a convocação que a comissão <a href="#revisao-do-nao-atendimento">reabriu</a> e que já venceu ou não tem vencimento</td><td>Uma tabela com uma linha por pessoa e uma coluna por documento, mais a do Requerimento. A última coluna traz o próximo passo, com a ação</td></tr>
+          <tr><td><span class="rotulo-ui">Prontas para confirmação</span> (251)</td><td>Tudo o que o Edital exige pelo GPS chegou e foi conferido, com o prazo correndo ou não</td><td>Uma linha por pessoa, com o prazo, e <span class="rotulo-ui">Registrar desfechos em lote</span></td></tr>
+          <tr><td><span class="rotulo-ui">Decidir uma a uma</span></td><td>A pessoa que o <a href="#confirmar-vagas-em-lote">registro em lote</a> não alcança, com a razão; o prazo venceu e a pessoa enviou algo, ou o sistema não tem como saber se atendeu; quem renunciou, à espera de registro; e a convocação que a comissão <a href="#revisao-do-nao-atendimento">reabriu</a> e que já venceu ou não tem vencimento</td><td>Uma tabela com uma linha por pessoa e uma coluna por documento, mais a do Requerimento. A última coluna traz o próximo passo, com a ação</td></tr>
           <tr><td><span class="rotulo-ui">Sem nenhum envio</span></td><td>O prazo venceu e nada do que foi pedido chegou. São exatamente as pessoas do <a href="#nao-atendimento-sem-resposta">não atendimento em lote</a></td><td>Uma linha por pessoa e o caminho para a conferência do lote</td></tr>
-          <tr><td><span class="rotulo-ui">Prazo em curso</span></td><td>Ainda pode enviar. O grupo diz quantas dali já têm trabalho da comissão</td><td>A mesma tabela por documento</td></tr>
+          <tr><td><span class="rotulo-ui">Prazo em curso</span></td><td>Ainda pode enviar. O grupo diz quantas dali têm documento a conferir</td><td>A mesma tabela por documento</td></tr>
           <tr><td><span class="rotulo-ui">Prazo não iniciado</span></td><td>A convocação ainda não foi comunicada</td><td>Por que o prazo não corre</td></tr>
           <tr><td><span class="rotulo-ui">Decididas</span></td><td>Já têm desfecho</td><td>O desfecho, a data e se está apta para formalização; e <span class="rotulo-ui">Rever</span>, no não atendimento de quem consta ter respondido</td></tr>
         </tbody>
@@ -12993,6 +13028,35 @@ Em paralelo, se o Edital pede:
       <dt>Filtros, colunas, sinais e vizinhas</dt><dd><code>interface/quadro_da_convocacao.py</code></dd>
       <dt>As telas</dt><dd><code>convocacao</code>, <code>convocacao_da_pessoa</code> e <code>nao_atendimento_dos_vencidos_view</code> em <code>interface/views.py</code> · <code>_quadro_do_atendimento.html</code> · <code>convocacao_pessoa.html</code> · <code>_atos_da_convocacao.html</code> · <code>nao_atendimento_conferir.html</code></dd>
       <dt>Especificação</dt><dd><code>specs/216-quadro-do-atendimento/</code>, com as medidas e as capturas em <code>verificacao.md</code></dd>
+    </dl></div></details>
+
+    <h3 id="confirmar-vagas-em-lote">Confirmar em lote as vagas de quem já foi conferido (251) <span class="selo selo-parc">Parcial</span></h3>
+    <p>
+      Depois de conferir todos os documentos, a comissão entrava de novo em cada pessoa para registrar o aceite: seis cliques e um texto por pessoa. Desde 30/12, quem está <em>pronta para confirmação</em> recebe o aceite num ato só. A conferência de
+      cada documento continua individual, e <strong>nenhum aceite nasce sozinho</strong>.
+    </p>
+    <ol class="linha-tempo">
+      <li><span class="passo">1</span><span class="titulo"><span class="rotulo-ui">Registrar desfechos em lote</span></span>
+        <p>No quadro, no grupo das prontas. Abre a conferência, e nada é gravado neste clique.</p></li>
+      <li><span class="passo">2</span><span class="titulo"><span class="rotulo-ui">Confirmar vagas em lote</span></span>
+        <p>Quem entra, cada um com uma caixa que o retira; o que foi conferido, por quem e quando; quem fica de fora e por quê; e o texto que cada pessoa vai ler. O texto sai do que consta de cada uma, e aceita um complemento, igual para todas.</p></li>
+      <li><span class="passo">3</span><span class="titulo"><em>“Confirmar N vagas”</em></span>
+        <p>Um aceite próprio por pessoa, com o seu nome como autor, e uma apuração seguinte. O aviso por e-mail continua opcional e desmarcado.</p></li>
+    </ol>
+    <ul>
+      <li><strong>Quem ainda está no prazo</strong> fica fora da contagem inicial. Uma opção inclui todas, ao lado da frase de que elas não poderão mais enviar nem corrigir nada.</li>
+      <li><strong>Documento considerado não aplicável</strong> entra, com a condição, o motivo e uma ciência exigida.</li>
+      <li><strong>Ficam para decidir uma a uma:</strong> a chamada para regularizar, a que a comissão reabriu, quem tem aceite por outra lista do curso, quem voltaria a uma vaga já destinada à ampla e todas, quando há mais pessoas do que vagas.</li>
+      <li><strong>Se algo mudou</strong> desde que a página abriu, nada é gravado, e a recusa diz o nome da pessoa.</li>
+      <li><strong>O formulário e o arquivo têm nomes diferentes.</strong> O quadro diz <em>“Requerimento de Matrícula (formulário do GPS)”</em>, que não passa por conferência, e <em>arquivo anexado</em> para o documento do Edital com o mesmo nome.</li>
+    </ul>
+    <div class="aviso aviso-lacuna"><span class="titulo">O que falta é com pessoas</span>
+      <p>O uso pelo operador que pediu a mudança e o percurso com leitor de tela. O tempo de mil aceites, 7,9 segundos, foi medido na máquina local, e não no servidor. <span class="selo selo-parc">Parcial</span></p>
+    </div>
+    <details class="evidencia"><summary>Onde isso mora no código</summary><div class="evidencia-corpo"><dl>
+      <dt>O ato</dt><dd><code>convocacao/application/confirmar_vagas.py</code>, que chama o registro individual</dd>
+      <dt>A página</dt><dd><code>interface/views_confirmar_vagas.py</code> · <code>confirmar_vagas.html</code> · rota <code>…/convocacao/confirmar-vagas</code></dd>
+      <dt>Especificação</dt><dd><code>specs/251-confirmar-vagas-em-lote/</code></dd>
     </dl></div></details>
 
     <h3 id="como-a-pessoa-atende">Como a pessoa convocada atende: o Edital declara, e quem convoca completa (214, 217) <span class="selo selo-parc">Parcial</span></h3>
@@ -13501,7 +13565,7 @@ Em paralelo, se o Edital pede:
       <dt>Lista, apresentação e conferência</dt><dd><code>convocacao/application/documentos.py</code> · <code>convocacao/domain/documentos.py</code> · <code>convocacao/models.py</code> (<code>ItemDaListaDaConvocacao</code>, <code>ApresentacaoDeDocumento</code>, <code>ConferenciaDeDocumento</code>)</dd>
       <dt>A guarda do desfecho</dt><dd><code>convocacao/application/desfechar.py</code> (<code>documentos_nao_conferidos</code>)</dd>
       <dt>Alocação à conferência</dt><dd><code>comissoes/models.py</code> (<code>AlocacaoAConferencia</code>) · <code>comissoes/application/alocacao.py</code> · <code>comissoes/domain/autorizacao.py</code></dd>
-      <dt>A tela</dt><dd><code>convocacao.html</code> · <code>convocacao_documentos.html</code> · <code>alocacoes.html</code> · <code>interface/conducao_da_convocacao.py</code></dd>
+      <dt>A tela</dt><dd><code>convocacao.html</code> · <code>convocacao_documentos.html</code> · <code>_equipe_responsabilidades.html</code> · <code>interface/conducao_da_convocacao.py</code></dd>
     </dl></div></details>
   </section>
 
@@ -14253,6 +14317,12 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
       recuada. O texto vem do mesmo campo que o portal exibe para aceite, e por isso os dois não
       divergem.</p>
     </div>
+    <div class="aviso aviso-nota" id="requerimento-pedido-duas-vezes"><span class="titulo">Pedido pelo GPS e também em arquivo</span>
+      <p>Desde 30/12 (#801), a Revisão e a etapa Inscrição avisam quando o Edital pede o Requerimento pelo formulário
+      <em>e</em> como documento exigido: a pessoa responderia duas vezes, e os dois podem divergir. É aviso, e não impede publicar. O documento é
+      reconhecido pelo nome, e um chamado só <em>“Anexo II”</em> escapa. Três modelos do GPS trazem o Requerimento como documento, e a ficha
+      deles diz para retirá-lo antes de ligar o formulário.</p>
+    </div>
 
     <h4>O endereço, e a base de CEP</h4>
     <p>A base de CEP <strong>vem com o sistema</strong> (245): ninguém a carrega nem agenda, e ela muda quando o sistema é atualizado. Dado um CEP, a página preenche rua, bairro, município e UF, e o requerimento marca se o endereço foi conferido por referência. CEP que a base não tem se preenche à mão, sem impedir o envio. O CEP viaja no <strong>corpo</strong> da requisição, nunca no endereço: endereço em URL viaja para log, histórico e cabeçalho de referência sem que ninguém decida isso.</p>
@@ -14558,7 +14628,7 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
       <table>
         <thead><tr><th>Grupo</th><th>Colunas (ordem no arquivo)</th><th>De onde vem e em que forma</th></tr></thead>
         <tbody>
-          <tr><td><strong>Identificação</strong></td><td>1 <code>INSC</code> · 2 <code>NOME</code> · 7 <code>CPF</code> · 10 <code>EMAIL</code></td><td>Protocolo da Inscrição (<code>INS-2026-K7M4Q2PX</code>, sem sequência); nome da <strong>identidade</strong> de hoje; CPF da Inscrição, 11 dígitos, congelado no envio; e-mail <strong>principal</strong> da identidade (ou o da Inscrição)</td></tr>
+          <tr><td><strong>Identificação</strong></td><td>1 <code>INSC</code> · 2 <code>NOME</code> · 7 <code>CPF</code> · 10 <code>EMAIL</code></td><td>Protocolo da Inscrição (<code>INS-2026-K7M4Q2PX</code>, sem sequência); nome <strong>civil</strong> da identidade de hoje, porque a planilha só tem uma coluna de nome (<a href="#nome-social">243</a>); CPF da Inscrição, 11 dígitos, congelado no envio; e-mail <strong>principal</strong> da identidade (ou o da Inscrição)</td></tr>
           <tr><td><strong>Do certame</strong></td><td>3 <code>CLASSIF_CURSO_FINAL</code> · 6 <code>COD_FORMA_INGRESSO</code> · 33 <code>NOME_POLO</code></td><td>Classificação sempre vazia (o destino não diz se é classificação ou numeração); <code>AC</code> para quem concorre sem Modalidade, ou o código publicado — só <code>AC</code> e <code>PPI</code> são aceitos, outro <strong>recusa a geração</strong>; localidade publicada do Perfil</td></tr>
           <tr><td><strong>Vocabulário do destino</strong></td><td>4 <code>COD_CURSO</code> · 5 <code>COD_TURNO</code> · 34 <code>COD_POLO</code></td><td>Sempre vazias: são códigos do sistema acadêmico, que este não conhece</td></tr>
           <tr><td><strong>Pessoa</strong></td><td>8 <code>SEXO</code> · 9 <code>ESTADO_CIVIL</code> · 11 <code>DATA_NASCIMENTO</code> · 12 <code>COR</code> · 13 <code>NOME_MAE</code> · 14 <code>NOME_PAI</code> · 15 <code>CIDADE_NATAL</code> · 16 <code>COD_NACIONALIDADE</code></td><td><code>F</code>/<code>M</code>; estado civil flexionado pelo sexo (“Casada”, nunca “Casado(a)”); <code>dd/mm/aaaa</code>; Branca/Preta/Parda/Amarela (Indígena sai vazia e nomeada); <code>BR</code> para brasileira, inclusive a nascida no exterior; estrangeira sai vazia, com a pessoa e o país nomeados</td></tr>
@@ -14578,7 +14648,7 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
         <tbody>
           <tr><td>Divergência (primeiro, e só se houver no arquivo alguém que enviou antes da 242)</td><td><code>RENDA_PER_CAPITA_PNP</code></td><td>A faixa da renda somada da família num campo que o destino define como renda <em>por pessoa</em>. Os limites coincidem e os denominadores não: uma família de quatro com 2 salários mínimos declara «de 1,5 a 2,5» e está em 0,5 por pessoa</td></tr>
           <tr><td>Externa</td><td><code>CLASSIF_CURSO_FINAL</code>, <code>COD_CURSO</code>, <code>COD_TURNO</code>, <code>COD_POLO</code></td><td>Vocabulário ou definição do destino, que este sistema não conhece. Preencher no destino</td></tr>
-          <tr><td>Nominal</td><td><code>COR</code>, <code>COD_NACIONALIDADE</code></td><td>O formato de destino não comporta o valor declarado; a exportação não substitui por valor próximo e diz quem declarou o quê</td></tr>
+          <tr><td>Nominal</td><td><code>COR</code>, <code>COD_NACIONALIDADE</code> e, de quem tem nome social, <code>NOME</code>: a coluna leva o civil, e a prévia diz o social</td><td>O formato de destino não comporta o valor declarado; a exportação não substitui por valor próximo e diz quem declarou o quê</td></tr>
           <tr><td>Ausência</td><td>campos do requerimento, <code>EMAIL</code>, <code>NOME_POLO</code></td><td>“Não declarado no Requerimento de Matrícula: …”, “Esta identidade não tem endereço de e-mail principal verificado.”, “O Edital não publicou localidade para este Perfil de Vaga.”</td></tr>
         </tbody>
       </table>
@@ -15306,7 +15376,7 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
     <table>
       <thead><tr><th>Onde</th><th>O que muda</th></tr></thead>
       <tbody>
-        <tr><td>Seus dados</td><td>Pede a data ao lado de nome e CPF, na mesma tela e na primeira vaga, com uma frase que diz para quê: a instituição poder confirmar a identidade em caso de dúvida. Quem já tem cadastro a informa na próxima vez que abrir uma vaga, sem redigitar nome e CPF. O campo é de texto (<em>“Dia/mês/ano, por exemplo 07/03/1998”</em>), para o navegador preenchê-lo; desde a 191 tem máscara e calendário (<a href="#ajustes-na-area-do-candidato">ver</a>). A recusa diz o que conferir e não apaga o resto: data que não existe, ano com menos de quatro dígitos, de hoje em diante ou de mais de 120 anos. <strong>Não há idade mínima</strong>: quem pode se inscrever é decisão do Edital.</td></tr>
+        <tr><td>Seus dados</td><td>Desde a 243, o nome se chama <em>nome civil</em>, e há um campo de <a href="#nome-social">nome social</a>. Pede a data ao lado de nome e CPF, na mesma tela e na primeira vaga, com uma frase que diz para quê: a instituição poder confirmar a identidade em caso de dúvida. Quem já tem cadastro a informa na próxima vez que abrir uma vaga, sem redigitar nome e CPF. O campo é de texto (<em>“Dia/mês/ano, por exemplo 07/03/1998”</em>), para o navegador preenchê-lo; desde a 191 tem máscara e calendário (<a href="#ajustes-na-area-do-candidato">ver</a>). A recusa diz o que conferir e não apaga o resto: data que não existe, ano com menos de quatro dígitos, de hoje em diante ou de mais de 120 anos. <strong>Não há idade mínima</strong>: quem pode se inscrever é decisão do Edital.</td></tr>
         <tr><td>O envio</td><td>É recusado enquanto o cadastro não tem a data, e a recusa leva até onde informá-la e traz de volta. No rascunho a data acompanha o cadastro e a pessoa a corrige; no envio ela <strong>congela na inscrição</strong>, como nome e CPF (D-001). A inscrição enviada antes da 180 não muda nem bloqueia nada.</td></tr>
         <tr><td>O Requerimento de Matrícula</td><td>Abre com a data do cadastro, se a pessoa ainda não preencheu ali, e ela pode alterá-la sem mudar o cadastro. O fato declarado <em>“Data de nascimento”</em> do Perfil <strong>não</strong> é preenchido por ela: continua pedido na inscrição, onde o Edital o configurou (D-003).</td></tr>
         <tr><td>O dossiê da inscrição</td><td>A inscrição <strong>enviada</strong> ganha o bloco <span class="rotulo-ui">Conferir identidade</span>; o rascunho não tem. Com o <em>Motivo</em> — obrigatório, até 300 caracteres, com a dica <em>“Não escreva CPF nem data aqui”</em> —, a pessoa vê o CPF completo e a data <strong>congelados no envio</strong>, e não os do cadastro; a inscrição anterior à 180 diz <em>“Não informada nesta inscrição”</em>. Só <code>POST</code>: a página que responde não tem endereço próprio, o navegador não a guarda e cada envio é uma conferência (D-002). A porta é a do detalhe: 403 explicado a quem não tem <code>inscricao:consultar</code>, e 404 para inscrição de outra unidade, inexistente ou rascunho.</td></tr>
@@ -15321,6 +15391,34 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
       <dt>O campo e o congelamento</dt><dd><code>identidade/migrations/0005_data_nascimento.py</code> · <code>inscricoes/migrations/0009_data_nascimento.py</code> · <code>portal/templates/portal/meus_dados.html</code></dd>
       <dt>A conferência</dt><dd><code>interface/views.py</code> (<code>conferir_identidade</code>) · rota <code>conferir-identidade</code> · <code>interface/templates/interface/conferencia_de_identidade.html</code> · <code>auditoria/selectors.py</code> (<code>trilha_do_edital</code>)</dd>
       <dt>Os guardiões</dt><dd><code>tests/integration/inscricoes/test_data_nao_vaza.py</code> · <code>tests/unit/identidade/test_data_nao_decide_identidade.py</code> · <code>tests/integration/identidade/test_data_nao_da_acesso.py</code> · <code>tests/interface/test_conferencia_de_identidade.py</code></dd>
+    </dl></div></details>
+
+    <h3 id="nome-social">O nome social, da inscrição à matrícula (243) <span class="selo selo-parc">Parcial</span></h3>
+    <p>
+      O Decreto nº 8.727/2016 garante o uso do nome social, e o GPS não tinha o campo. Desde 30/12, quem o usa o informa em <span class="rotulo-ui">Seus dados</span>, e o GPS passa a tratar a pessoa <strong>só por ele</strong>, em telas, listas, e-mails e documentos.
+      O campo é opcional e não pede prova, motivo nem identidade de gênero. A pessoa muda ou retira quando quiser.
+    </p>
+    <div class="rolagem">
+      <table>
+        <thead><tr><th>Pergunta</th><th>Resposta</th></tr></thead>
+        <tbody>
+          <tr><td>Quando vale?</td><td>Na hora, em todas as inscrições dela, inclusive as enviadas. <strong>O que já foi publicado não muda</strong>, e a relação do sorteio continua conferindo</td></tr>
+          <tr><td>Quem ainda vê o nome civil?</td><td>A própria pessoa; quem confere documento, na página em que confere; quem decide <a href="#pg-coincidencias-cpf">CPF coincidente</a>; e o setor que formaliza. Banca, avaliador, Apoio e público veem só o social</td></tr>
+          <tr><td>E a busca?</td><td>Acha pelo nome civil só para quem vê os dois</td></tr>
+          <tr><td>E quem tem menos de 18 anos?</td><td>Diz o nome do responsável e declara que faz o pedido com ele. Vale na hora; ninguém telefona nem aprova</td></tr>
+          <tr><td>E a matrícula?</td><td>O Requerimento e a relação do pacote trazem os dois. A <a href="#registro-academico">planilha</a>, que só tem uma coluna de nome, leva o civil, e a prévia diz de quem há nome social a registrar no destino</td></tr>
+          <tr><td>O que fica registrado?</td><td>A trilha diz que a pessoa informou, mudou ou retirou o nome, sem dizer qual. O histórico guarda desde quando cada um vale</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="aviso aviso-lacuna"><span class="titulo">O que depende da instituição</span>
+      <p>Quatro respostas: o que fazer com lista já publicada com o nome civil, quando a pessoa pede (L-1); se a declaração com o nome do responsável basta para quem é menor (L-2); a justificativa para quem confere documento ver os dois nomes (L-3); e como o
+        Registro Acadêmico quer receber o nome social (L-4). <span class="selo selo-parc">Parcial</span></p>
+    </div>
+    <details class="evidencia"><summary>Onde isso mora no código</summary><div class="evidencia-corpo"><dl>
+      <dt>O nome que se mostra</dt><dd><code>shared/nome_social.py</code>: <code>nome</code> é calculado pelo banco, e <code>nome_civil</code> é a exceção, com lista fechada em <code>tests/unit/identidade/test_quem_le_o_nome_civil.py</code></dd>
+      <dt>Informar, mudar, retirar</dt><dd><code>identidade/application/nome_social.py</code> · quatro migrations, uma tabela append-only</dd>
+      <dt>Especificação</dt><dd><code>specs/243-nome-social/</code></dd>
     </dl></div></details>
 
     <h3 id="confirmacao-da-inscricao">A confirmação da inscrição por e-mail diz “enviada”, sai uma vez e deixa rastro <span class="selo selo-impl">Implementado</span></h3>
@@ -15460,7 +15558,7 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
         <tbody>
           <tr><td>Lista das próprias inscrições — rascunhos e enviadas, com <span class="rotulo-ui">Continuar inscrição</span>, <span class="rotulo-ui">Consultar inscrição</span>, <span class="rotulo-ui">Acompanhar</span> ou, com convocação aberta, <span class="rotulo-ui">Ver convocação</span></td><td><code>/selecoes/inscricoes/</code></td><td>Menu <span class="rotulo-ui">Minhas inscrições</span></td><td><span class="selo selo-impl">Implementado</span></td></tr>
           <tr><td>Gerir endereços: adicionar, tornar principal, remover</td><td><code>/selecoes/conta</code></td><td><span class="rotulo-ui">Acesso à conta</span></td><td><span class="selo selo-impl">Implementado</span></td></tr>
-          <tr><td>Seus dados (nome, CPF e data de nascimento)</td><td><code>/selecoes/meus-dados</code></td><td><span class="rotulo-ui">Corrigir nome e CPF</span></td><td><span class="selo selo-impl">Implementado</span></td></tr>
+          <tr><td>Seus dados (nome civil, nome social, CPF e data de nascimento)</td><td><code>/selecoes/meus-dados</code></td><td><span class="rotulo-ui">Corrigir nome e CPF</span></td><td><span class="selo selo-impl">Implementado</span></td></tr>
           <tr><td>Rascunho: concorrência, documentos, revisão</td><td><code>/selecoes/inscricoes/&lt;id&gt;/</code>, <code>…/revisao</code></td><td>Lista</td><td><span class="selo selo-impl">Implementado</span></td></tr>
           <tr><td>O que enviei: dados, documentos recebidos, arquivo</td><td><code>/selecoes/inscricoes/&lt;id&gt;/</code> (enviada)</td><td><span class="rotulo-ui">Ver o que enviei</span></td><td><span class="selo selo-impl">Implementado</span></td></tr>
           <tr><td>Acompanhamento pela situação: situação, classificação por lista, Etapas, parecer do próprio, prazo recursal</td><td><code>…/acompanhamento</code></td><td><span class="rotulo-ui">Acompanhar</span>; <span class="rotulo-ui">Ver minha situação</span>, na página do Edital</td><td><span class="selo selo-impl">Implementado</span></td></tr>
@@ -15996,7 +16094,7 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
       <table>
         <thead><tr><th>Onde</th><th>Membro da comissão sem alocação</th><th>Presidente ou Gestor sem alocação</th></tr></thead>
         <tbody>
-          <tr><td><span class="rotulo-ui">Minhas atividades</span></td><td>Estado vazio, não recusa: <em>“Nada depende de você agora.”</em> (a ressalva <em>“no que esta página cobre”</em> ficou, desde a 196, só para quem exporta matrículas), <span class="rotulo-ui">Suas Etapas de avaliação · nenhuma</span> e a seção <span class="rotulo-ui">Comissões que você integra</span></td><td>Presidente: <em>“Presidir não atribui avaliação; a alocação dos membros é em Alocação por Etapa, nas suas comissões.”</em>, com os atalhos <span class="rotulo-ui">Abrir o Processo e os Editais</span>, <span class="rotulo-ui">Gerir comissão</span> e <span class="rotulo-ui">Alocação por Etapa</span>; e os atos da presidência em <span class="rotulo-ui">Para fazer agora</span>. Gestor que não é membro: desde a 196, a condução dos Processos sem presidência ativa, <em>constituir a comissão</em> e <em>encerrar o Processo</em> quando cabem; onde há presidência, a nota <em>“Onde há presidência ativa, a condução é dela; você pode agir pelo Centro de Controle de cada Edital.”</em></td></tr>
+          <tr><td><span class="rotulo-ui">Minhas atividades</span></td><td>Estado vazio, não recusa: <em>“Nada depende de você agora.”</em> (a ressalva <em>“no que esta página cobre”</em> ficou, desde a 196, só para quem exporta matrículas), <span class="rotulo-ui">Suas Etapas de avaliação · nenhuma</span> e a seção <span class="rotulo-ui">Comissões que você integra</span></td><td>Presidente: <em>“Presidir não atribui avaliação; a alocação dos membros é em Alocação por Etapa, nas suas comissões.”</em>, com os atalhos <span class="rotulo-ui">Abrir o Processo e os Editais</span>, e <span class="rotulo-ui">Gerir a equipe</span>; e os atos da presidência em <span class="rotulo-ui">Para fazer agora</span>. Gestor que não é membro: desde a 196, a condução dos Processos sem presidência ativa, <em>constituir a comissão</em> e <em>encerrar o Processo</em> quando cabem; onde há presidência, a nota <em>“Onde há presidência ativa, a condução é dela; você pode agir pelo Centro de Controle de cada Edital.”</em></td></tr>
           <tr><td>Página da Etapa (<code>/gestao/minhas-etapas/&lt;edital&gt;/&lt;etapa&gt;</code>)</td><td>404</td><td>Abre com o aviso <em>“Você chegou aqui pela gestão da comissão, e não por atribuição: você não está alocado nesta Etapa.”</em> — sem Mesa</td></tr>
           <tr><td>Inscrição e documentos na Mesa; salvar e concluir</td><td>404</td><td>404</td></tr>
           <tr><td>Distribuição da Etapa</td><td>403 com a frase de “a quem pedir”</td><td>Abre</td></tr>
@@ -16265,7 +16363,7 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
       <tbody>
         <tr><td>Tela larga (a partir de 1024 px)</td><td>À esquerda, expandida (ícone e nome) ou recolhida (só ícones; o nome aparece ao passar o ponteiro ou ao receber o foco). O controle na última linha diz <span class="rotulo-ui">Recolher a barra lateral</span> ou <span class="rotulo-ui">Expandir a barra lateral</span>, e a escolha fica guardada no navegador para as telas seguintes. Sem escolha, começa expandida a partir de 1280 px ou em tela de toque. Sem script, fica expandida e sem controle</td></tr>
         <tr><td>Celular e tablet em pé</td><td>Recolhida atrás do botão <span class="rotulo-ui">Seções</span>, que abre um painel com os mesmos itens e <span class="rotulo-ui">Fechar</span>. Funciona sem script</td></tr>
-        <tr><td>Alocação por Etapa</td><td>No topo, como no celular, em qualquer largura, para a matriz caber a 1280 px; a preferência guardada não vale ali</td></tr>
+        <tr><td>Equipe do Processo</td><td>No topo, como no celular, em qualquer largura, para a matriz caber a 1280 px; a preferência guardada não vale ali</td></tr>
       </tbody>
     </table></div>
     <div class="aviso aviso-chave">
@@ -16305,14 +16403,15 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
     <h2>Quem concede acesso, e como <span class="selo selo-impl">Implementado</span></h2>
     <p class="lead">
       Na entrada institucional, ninguém tem papel por ser quem é: tem <strong>acesso</strong> — um vínculo
-      pessoa × unidade × papel, que se concede e se revoga com motivo, e que nunca se apaga (107). O
+      pessoa × unidade × papel, que se concede e se revoga com motivo, e que nunca se apaga (107). Desde a
+      <a href="#acesso-pela-comissao">249</a>, integrar uma comissão também basta para entrar. O
       seletor de demonstração não muda e não alcança estas telas: <em>“A gestão de acessos é da entrada
       institucional; a demonstração não a alcança.”</em>
     </p>
     <div class="rolagem"><table>
       <thead><tr><th>Papel de acesso</th><th>Capacidades</th><th>Concede</th><th>Quem o concede</th></tr></thead>
       <tbody>
-        <tr><td><strong>Integrante da unidade</strong></td><td>nenhuma</td><td>—</td><td>O Administrador de acessos. Serve a quem só atua em comissão: dá a entrada na unidade, e nada mais</td></tr>
+        <tr><td><strong>Integrante da unidade</strong></td><td>nenhuma</td><td>—</td><td>O Administrador de acessos. Quem só atua em comissão <strong>não precisa mais dele</strong> (249): serve a quem deve ver os Processos publicados da unidade sem integrar comissão</td></tr>
         <tr><td><strong>Administrador de acessos da unidade</strong></td><td><code>acesso:gerir</code>, <code>acesso:consultar</code></td><td>Os doze papéis de operação e o Integrante, na unidade dele; e designa para a formalização (117)</td><td>O Administrador institucional</td></tr>
         <tr><td><strong>Administrador institucional</strong></td><td><code>acesso:administrar</code>, <code>unidade:administrar</code> (110), <code>assistente:habilitar</code> (170), <code>modelo:curar</code> (188), <code>ambiente:diagnosticar</code> (224)</td><td>O Administrador de acessos de cada unidade; suspende e reativa pessoas; cadastra unidades; habilita o assistente do Edital; cura a biblioteca de Modelos de Edital; vê o <a href="#diagnostico-do-ambiente">diagnóstico do ambiente</a> — e continua sem permissão sobre Processo, Edital ou resultado</td><td>Ninguém pela tela: é designado por ato, e entra pelos comandos <code>conceder_</code>, <code>retirar_</code> e <code>substituir_administracao_institucional</code></td></tr>
       </tbody>
@@ -16330,12 +16429,34 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
       permissão.”</em> Suspender uma pessoa, no nível institucional, mostra antes os <em>“Acessos que deixam
       de valer”</em>, e termina todas as sessões dela na próxima ação; reativá-la exige que ela entre de
       novo. Concessões e revogações aparecem na <a href="#trilha-da-unidade">Trilha da unidade</a>; a
-      suspensão, que é da pessoa e não da unidade, não.
+      suspensão institucional, que é da pessoa e não da unidade, não; a <a href="#suspensao-na-unidade">suspensão numa unidade</a> (249), sim.
     </p>
+    <h3 id="acesso-pela-comissao">Integrar a comissão basta para entrar (249) <span class="selo selo-impl">Implementado</span></h3>
+    <p>
+      Quem era designado ainda precisava que outra pessoa lhe desse um papel na unidade; sem ele, lia <em>“Sem acesso vigente”</em>. Desde 30/12 a designação basta, enquanto dura e só para o que ela alcança.
+    </p>
+    <ul>
+      <li><strong>Nada é gravado como papel.</strong> O acesso é lido da comissão a cada ação, sem permissão nenhuma. Termina na ação seguinte à saída da comissão, ao encerramento ou ao cancelamento do Processo, mesmo com a sessão aberta.</li>
+      <li><strong>Vê só os Processos dela.</strong> Os outros respondem como inexistentes, na lista, na agenda e pelo endereço, ainda que publicados. O que está publicado continua no portal, para todos.</li>
+      <li><strong>Papel não se deriva.</strong> Formalização, Publicador, Julgador de recursos e os demais continuam concedidos em Acessos. Quem tem algum papel na unidade lê como antes.</li>
+      <li><strong>Revogar o papel não tira a pessoa das comissões.</strong> Para tirá-la de tudo num gesto, há a suspensão na unidade.</li>
+    </ul>
+    <h4 id="suspensao-na-unidade">Suspender alguém só numa unidade</h4>
+    <p>
+      Na tela de Acessos, o nome abre a página da pessoa, que diz por que ela entra: cada papel, com quem o concedeu, e cada comissão, com quem a incluiu. Ali fica <span class="rotulo-ui">Suspender nesta unidade</span>, com motivo e uma conferência
+      que mostra o que para, inclusive presidências e avaliações pendentes. Vale na próxima ação da pessoa, prevalece sobre papéis e comissões, e não alcança outra unidade. Enquanto durar, ela não recebe papel nem função ali.
+      <span class="rotulo-ui">Reverter a suspensão</span> devolve só o que ainda está vigente. Ninguém suspende a si mesmo, e quem administra os acessos da unidade só é suspenso pelo nível institucional.
+    </p>
+    <details class="evidencia"><summary>Onde isso mora no código</summary><div class="evidencia-corpo"><dl>
+      <dt>Por que a pessoa entra</dt><dd><code>seguranca/application/acessos.py</code> (<code>acesso_da_pessoa</code>)</dd>
+      <dt>O recorte aos Processos dela</dt><dd><code>publicacoes/application/leitura_do_nao_publicado.py</code></dd>
+      <dt>A suspensão</dt><dd><code>seguranca/application/suspensao_na_unidade.py</code> · duas tabelas append-only (<code>seguranca/0004</code>)</dd>
+      <dt>Especificação</dt><dd><code>specs/249-acesso-pela-designacao/</code></dd>
+    </dl></div></details>
     <p class="miudo">As jornadas — conceder, revogar, suspender, a pessoa sem acesso — rodam na suíte num
       navegador de verdade, com o provedor simulado e uma página de provedor servida pelo próprio teste.
-      <span class="selo selo-lacun">Lacuna</span>: a busca de pessoa não chegou à comissão, onde se digita o e-mail
-      ou o identificador e a conferência diz se é de pessoa conhecida, e os históricos mostram <code>pessoa-&lt;uuid&gt;</code> onde o
+      <span class="selo selo-lacun">Lacuna</span>: quem nunca entrou no GPS não se acha pela busca, porque procurá-lo no diretório
+      espera autorização da TI (249); e os históricos mostram <code>pessoa-&lt;uuid&gt;</code> onde o
       nome não foi resolvido.</p>
   </section>
 
@@ -16465,7 +16586,7 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
       <span class="titulo">O Auditor consulta mais do que a trilha</span>
       <p>Além da trilha do Edital, da auditoria da comissão e, desde a 108, da trilha da unidade, o Auditor lê os Resultados da Etapa, as
         conclusões preservadas, a trilha da avaliação, e consulta ordenação, corte, ocupação,
-        convocação e sorteio — sem nenhum botão de agir. Na trilha das três primeiras, a Alocação por Etapa e a Etapa aparecem para ele como texto, sem link: as duas telas o recusam (090).</p>
+        convocação e sorteio — sem nenhum botão de agir. Na trilha das três primeiras, a Equipe e a Etapa aparecem para ele como texto, sem link: as duas telas o recusam (090).</p>
     </div>
     <div class="aviso aviso-nota">
       <span class="titulo">A auditoria da comissão não é da gestão</span>
@@ -16483,7 +16604,7 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
       da comissão sem alocação naquela Etapa; a Presidente é considerada sem papel sistêmico.</p>
     <div class="rolagem"><table class="matriz"><thead><tr><th>Operação</th><th class="centro">Presidente</th><th class="centro">Membro alocado</th><th class="centro">Não alocado</th><th class="centro">Candidato</th></tr></thead><tbody>
 <tr><td>Ver a comissão em <em>Minhas atividades</em> (“Comissões que você integra”)</td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span> <small>se é membro</small></td><td class="centro"><span class="m m-nao">—</span></td></tr>
-<tr><td>Abrir <span class="rotulo-ui">Comissão</span> e <span class="rotulo-ui">Alocação por Etapa</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-nao">—</span> <small>403</small></td><td class="centro"><span class="m m-nao">—</span> <small>403</small></td><td class="centro"><span class="m m-nao">—</span></td></tr>
+<tr><td>Abrir <span class="rotulo-ui">Equipe</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-nao">—</span> <small>403</small></td><td class="centro"><span class="m m-nao">—</span> <small>403</small></td><td class="centro"><span class="m m-nao">—</span></td></tr>
 <tr><td>Incluir membros, mudar função, remover</td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td></tr>
 <tr><td>Designar outra presidência; deixar de presidir</td><td class="centro"><span class="m m-sim">✓</span> <small>⁴</small></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td></tr>
 <tr><td>Alocar a si mesma ou a outros</td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td></tr>
@@ -17464,7 +17585,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
 <tr data-marca="impl"><td><a href="#barema-da-etapa">Barema da Etapa: critérios publicados e pontuação por critério (146)</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Critérios independentes; a confirmação de que os títulos de cada Edital não são exclusivos espera a CPS/Cefor (P-1).</td></tr>
 <tr data-marca="lacun"><td><a href="#etapas">Ficha de avaliação por Perfil</a></td><td><span class="selo selo-lacun">Lacuna</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td>A Etapa é do Edital, e o barema também (DP-10).</td></tr>
 <tr data-marca="impl"><td><a href="#comissao">Comissão com presidente e membros</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Só duas funções.</td></tr>
-<tr data-marca="impl"><td><a href="#comissao">Alocação por Etapa (matriz)</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td></td></tr>
+<tr data-marca="impl"><td><a href="#equipe-do-processo">Equipe do Processo: pessoas, presidência e Etapas numa página</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td></td></tr>
 <tr data-marca="lacun"><td><a href="#comissao">Alocação por Perfil ou polo</a></td><td><span class="selo selo-lacun">Lacuna</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td class="centro"><span class="m m-nao">—</span></td><td>Decisão pendente.</td></tr>
 <tr data-marca="impl"><td><a href="#distribuicao">Distribuição por rodízio proposto e confirmado</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td></td></tr>
 <tr data-marca="impl"><td><a href="#distribuicao">Impedimento declarado</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td></td></tr>
@@ -19014,7 +19135,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
         <tr><td>Entrar com a conta institucional · retorno do provedor <span class="selo selo-impl">nova</span></td><td><code>/gestao/entrar/institucional</code> · <code>…/retorno</code></td><td>qualquer pessoa, onde há provedor configurado</td></tr>
         <tr><td>Trocar a unidade em que se atua (só POST) <span class="selo selo-impl">nova</span></td><td><code>/gestao/unidade-ativa</code></td><td>quem entrou pela conta institucional e atua em mais de uma</td></tr>
         <tr><td>Sem acesso vigente <span class="selo selo-impl">nova</span></td><td><code>/gestao/sem-acesso</code></td><td>quem entrou pela conta institucional sem acesso vigente na unidade</td></tr>
-        <tr><td>Acessos da unidade · conceder · revogar <span class="selo selo-impl">nova</span></td><td><code>/gestao/acessos</code> · <code>…/conceder</code> · <code>…/vinculos/&lt;id&gt;/revogar</code></td><td>Administrador de acessos da unidade; a demonstração não alcança</td></tr>
+        <tr><td>Acessos da unidade · conceder · revogar <span class="selo selo-impl">nova</span></td><td><code>/gestao/acessos</code> · <code>…/conceder</code> · <code>…/vinculos/&lt;id&gt;/revogar</code> · <code>…/pessoas/&lt;id&gt;</code> e <code>/suspender</code>, <code>/reverter</code> (249)</td><td>Administrador de acessos da unidade; a demonstração não alcança</td></tr>
         <tr><td>Administração de acessos · conceder · revogar · pessoas · suspender · reativar <span class="selo selo-impl">nova</span></td><td><code>/gestao/administracao-de-acessos</code> e sub-rotas</td><td>Administrador institucional, atuando em <em>Administração institucional</em></td></tr>
         <tr><td>Unidades · cadastrar · ficha · editar · desativar · reativar <span class="selo selo-impl">nova</span></td><td><code>/gestao/administracao-de-unidades</code> e sub-rotas</td><td>Administrador institucional (<code>unidade:administrar</code>)</td></tr>
         <tr><td>Assistente do Edital · habilitar e desabilitar o piloto · habilitar e desabilitar a página pública de um Edital <span class="selo selo-impl">nova</span></td><td><code>/gestao/administracao-do-assistente</code> · <code>…/piloto/&lt;habilitar|desabilitar&gt;</code> · <code>…/editais/&lt;id&gt;/&lt;habilitar|desabilitar&gt;</code></td><td>Administrador institucional (<code>assistente:habilitar</code>), só pela entrada institucional</td></tr>
@@ -19031,8 +19152,8 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
     <div class="rolagem"><table>
       <thead><tr><th>Tela</th><th>Rota</th><th>Quem abre</th></tr></thead>
       <tbody>
-        <tr><td>Comissão</td><td><code>/gestao/processos/&lt;id&gt;/comissao</code></td><td>quem gere a comissão ou a preside</td></tr>
-        <tr><td>Alocação por Etapa</td><td><code>/gestao/processos/&lt;id&gt;/alocacoes</code></td><td>idem</td></tr>
+        <tr><td>Equipe do Processo (250)</td><td><code>/gestao/processos/&lt;id&gt;/equipe</code></td><td>quem gere a comissão ou a preside</td></tr>
+        <tr><td>Endereços antigos, que levam à Equipe</td><td><code>/gestao/processos/&lt;id&gt;/comissao</code> · <code>…/alocacoes</code></td><td>idem</td></tr>
         <tr><td>Auditoria da comissão</td><td><code>/gestao/processos/&lt;id&gt;/auditoria</code></td><td>idem, ou Auditor</td></tr>
         <tr><td>Distribuir</td><td><code>/gestao/editais/&lt;id&gt;/distribuicao/&lt;etapa&gt;</code></td><td>presidência (ou gestão da comissão)</td></tr>
         <tr><td>Conferir consolidação</td><td><code>…/distribuicao/&lt;etapa&gt;/consolidar</code></td><td>presidência</td></tr>
@@ -19543,6 +19664,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
       <table>
         <thead><tr><th>Data</th><th>Base</th><th>O que mudou</th></tr></thead>
         <tbody>
+          <tr><td>30/12/2026</td><td>A equipe (248 a 250, #796, #799 e #802), a confirmação de vagas em lote (251, #803), o nome social (243, #804) e o Requerimento pedido duas vezes (#801)</td><td><a href="#equipe-do-processo">A Equipe do Processo</a>, <a href="#acesso-pela-comissao">integrar a comissão basta para entrar</a>, <a href="#confirmar-vagas-em-lote">confirmar vagas em lote</a> e <a href="#nome-social">o nome social</a>, seções novas. Comissão e Alocação por Etapa deixaram de ser telas, e o texto acompanha. Também o quadro do atendimento, a planilha de matrícula, as rotas e o catálogo. Registro em <code>CHANGELOG-2026-12-30-equipe-e-nome-social.md</code>.</td></tr>
           <tr><td>30/12/2026</td><td>A situação da pessoa no Apoio ao atendimento (247, #792 e #795)</td><td><a href="#apoio-situacao-da-pessoa">O cartão da inscrição</a>, <a href="#apoio-o-que-dizer">o que se pode dizer, e a quem</a>, e <a href="#apoio-historia">a história da pessoa</a>, seções novas. Também a procura, os dados pessoais, o catálogo de capacidades, o glossário e as perguntas frequentes. Registro em <code>CHANGELOG-2026-12-30-situacao-no-apoio.md</code>.</td></tr>
           <tr><td>30/12/2026</td><td>O Requerimento de Matrícula em etapas (246, #789) e alinhado à norma (242, #783), o portal (#791) e o Apoio ao atendimento (#790)</td><td><a href="#requerimento-em-etapas">O Requerimento em etapas</a> e <a href="#responsavel-legal">quem tem menos de 18 anos</a>, seções novas. Também o que se coleta, a planilha de matrícula, a cor da situação do candidato, a inscrição sem efeito, o cancelamento com as inscrições suspensas e o resumo do Apoio. Saiu a lacuna do aceite antes do Requerimento, resolvida pela 211. Registro em <code>CHANGELOG-2026-12-30-requerimento-em-etapas.md</code>.</td></tr>
           <tr><td>29/12/2026</td><td>A reprogramação do Cronograma (244, #785)</td><td><a href="#reprogramar-cronograma">Reprogramar o Cronograma</a> e <a href="#importar-datas">manter as datas do arquivo, ou reprogramar</a>, seções novas. Também o Cronograma herdado com datas vencidas, o fora de escopo da biblioteca de modelos, o catálogo de capacidades e as rotas. Registro em <code>docs/visao-sistema/CHANGELOG-2026-12-29-reprogramacao-do-cronograma.md</code>.</td></tr>

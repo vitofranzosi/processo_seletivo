@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-30
 
-**Status**: Implementada em 30/12/2026, sem merge
+**Status**: Implementada e mergeada em 30/12/2026 (#799)
 
 **Input**: a proposta de [acesso pela designação](../../doc/auditoria-equipes-2026-12-30/proposta-acesso-pela-designacao.md), aprovada pelo usuário em 30/12/2026, com a suspensão por unidade como condição.
 
