@@ -170,3 +170,49 @@ def test_o_endereco_que_nunca_entrou_tambem_e_sugerido(equipe, selecao):
     pedir_codigo("olavo.pires@gmial.com")
     achados = procura.procurar(equipe("apoio").ator, "olavo.pires@gmail.com")
     assert achados.parecidos == ["olavo.pires@gmial.com"]
+
+
+def test_o_recurso_dentro_do_prazo_nao_se_diz_encerrado(
+    equipe, cartao_de, gestor, api_client, manager_headers, process_payload
+):
+    """Quem já recorreu não recorre de novo, e a tela dizia que o prazo "terminou em" amanhã."""
+    from processo_seletivo.apoio.application import possibilidades
+    from processo_seletivo.portal.identidade import IdentidadeDoCandidato
+    from processo_seletivo.recursos.application.interpor import (
+        interpor,
+        objeto_atacado,
+        objetos_recorriveis,
+    )
+    from tests.fixtures.divulgacao import emitir, montar_marco, pontuar, publicar_o_ato
+    from tests.fixtures.edital import cabe_recurso
+
+    cenario = montar_marco(
+        gestor,
+        api_client,
+        manager_headers,
+        process_payload,
+        seed=94,
+        codigo="0794",
+        janela_recursal=cabe_recurso(),
+    )
+    primeira, _ = pontuar(cenario, gestor, ["90.0000", "70.0000"], primeiro=941, sufixo="94")
+    cenario["ato"] = emitir(cenario, gestor, chave="emitir-247r")
+    publicar_o_ato(cenario, chave="publicar-247r")
+    quem = IdentidadeDoCandidato(
+        primeira.identity_subject, primeira.nome, primeira.cpf_normalizado, "q@ex.br"
+    )
+    for alvo in objetos_recorriveis(primeira):
+        objeto = objeto_atacado(primeira, alvo["tipo"], alvo["id"])
+        interpor(
+            identidade=quem,
+            inscricao=primeira,
+            **{"publicacao" if alvo["tipo"] == "publicacao" else "resultado": objeto},
+            fundamentacao="A nota não corresponde.",
+            assinatura_do_objeto=str(alvo["id"]),
+            idempotency_key=f"r-{alvo['id']}",
+        )
+    (situacao,) = possibilidades.ler([primeira])
+    informacoes = cartao_de(situacao).informacoes
+    rotulos = [rotulo for rotulo, _ in informacoes]
+    assert "Recurso apresentado" in rotulos and "Recurso encerrado" not in rotulos
+    assert "não tem data prevista" in dict(informacoes)["Recurso apresentado"]

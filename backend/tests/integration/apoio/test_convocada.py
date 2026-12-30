@@ -266,3 +266,40 @@ def test_com_resultado_o_requerimento_nao_nega_a_convocacao(convocada, monkeypat
 def _possibilidades(inscricao):
     registro = Inscricao.objects.select_related("edital__processo").get(pk=inscricao.pk)
     return possibilidades.ler([registro])[0]
+
+
+@pytest.mark.parametrize("parado", [True, False])
+def test_o_que_nao_se_aplica_e_dito_como_a_comissao_disse(parado):
+    """Caía em "pergunte se é o caso", com a comissão já tendo decidido que não era."""
+    from types import SimpleNamespace
+
+    from processo_seletivo.apoio.application.cartao import _documento
+
+    lido = SimpleNamespace(estado="NAO_SE_APLICA", nome=NOME, obrigatorio=True, condicional=True)
+    dito = _documento(lido, True, concluida=parado, vencida=False)
+    assert dito.estado == "Não se aplica, segundo a comissão"
+
+
+def test_indeferida_nao_se_diz_o_motivo_por_telefone(ler, gestor, convocada):
+    inscricao, chamada = convocada
+    cenarios.desfechar(inscricao.edital, gestor, chamada, "INDEFERIMENTO", "indeferir-247")
+    _, _, cartao, _ = ler(inscricao)
+    assert cartao.nao_diga == "o motivo do indeferimento"
+
+
+def test_o_prazo_que_ja_passou_nao_vira_o_prazo_da_acao(ler, convocada, monkeypatch):
+    """A etapa terminada sem resultado punha a data dela no título, no lugar da convocação."""
+    from types import SimpleNamespace
+
+    from processo_seletivo.portal import passo_da_etapa, views
+
+    inscricao, _ = convocada
+    ontem = timezone.now() - timedelta(days=1)
+    lida = views.ler_a_situacao
+    for estado in (passo_da_etapa.AGUARDA_COMISSAO, passo_da_etapa.FALTA):
+        passo = SimpleNamespace(estado=estado, fim=ontem)
+        monkeypatch.setattr(
+            views, "ler_a_situacao", lambda *a, _p=passo, **k: lida(*a, **k) | {"passos": [_p]}
+        )
+        _, item, cartao, _ = ler(inscricao)
+        assert cartao.prazo == item.prazo and not cartao.prazo_proximo

@@ -42,14 +42,17 @@ cartão (UX-4305), e o que ele diz não se repete ao lado (UX-4306).
       {% endif %}
       <h5>Orientação ao atendimento</h5>
       {% if cartao.atencao %}<p class="atencao-do-apoio">{{ cartao.atencao }}</p>{% endif %}
+      {% if cartao.nao_diga %}<p class="atencao-do-apoio"><strong>Não diga por telefone</strong> {{ cartao.nao_diga }}. A pessoa lê no portal.</p>{% endif %}
       <p>{{ cartao.quando_encaminhar }}: encaminhe à comissão deste Edital{% if cartao.contato %}, em <strong>{{ cartao.contato }}</strong>{% endif %}.</p>
       {% if pode_reenviar %}<form method="post" action="{% url 'interface:apoio-reenviar-confirmacao' pessoa.conta.pk inscricao.pk %}">{% csrf_token %}<button type="submit" class="acao">Reenviar a confirmação a {{ reenviar_a }}</button></form>{% endif %}
       <p class="caminhos-da-inscricao"><a href="{% url 'portal:selecao' inscricao.edital_id %}">Página do Edital</a>{% if cartao.resultado_publicado %} <a href="{% url 'portal:resultado' cartao.resultado_publicado %}">Resultado publicado</a>{% endif %}{% if inscricao.status != "RASCUNHO" %}{% if pode_abrir %} <a href="{% url 'interface:inscricao-recebida' inscricao.pk %}">Abrir a ficha</a>{% endif %}{% if pode_ver_percurso %} <a href="{% url 'interface:percurso' inscricao.edital_id inscricao.pk %}">Ver o percurso na seleção</a>{% endif %}{% endif %}</p>
     </section>
   </div>
   <div class="recolhidos-do-cartao">
-    <details><summary>Dados da inscrição</summary><dl>{% for rotulo, texto in cartao.dados %}<dt>{{ rotulo }}</dt><dd>{{ texto }}</dd>{% endfor %}</dl></details>
-    {% if cartao.outras_acoes %}<details><summary>O que mais a pessoa pode fazer</summary>{% for acao in cartao.outras_acoes %}<p>{{ acao }}</p>{% endfor %}</details>{% endif %}
+    <details><summary>Protocolo, modalidade e arquivos</summary><dl>{% for rotulo, texto in cartao.dados %}<dt>{{ rotulo }}</dt><dd>{{ texto }}</dd>{% endfor %}</dl></details>
+    {% for trecho in cartao.trechos %}<details><summary>O que o Edital diz em «{{ trecho.titulo }}»</summary><blockquote>{{ trecho.texto|linebreaks }}</blockquote></details>
+    {% endfor %}{% for titulo, texto in cartao.outras_acoes %}<details><summary>{{ titulo }}</summary><p>{{ texto }}</p></details>
+    {% endfor %}
     {% if resposta %}{% include "interface/apoio/_resposta.html" with texto=resposta chave=inscricao.pk para="Responda ao e-mail cadastrado: quem escreve de outro endereço pode não ser a pessoa." %}{% endif %}
   </div>
 </details>

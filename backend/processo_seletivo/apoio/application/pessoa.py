@@ -4,7 +4,7 @@ O "Em resumo" saiu com a `247`: a lista de inscrições diz o mesmo, com a etiqu
 título.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from django.utils import timezone
 
@@ -16,6 +16,7 @@ from processo_seletivo.apoio.application import (
     possibilidades,
     procura,
 )
+from processo_seletivo.apoio.domain import exposicao
 from processo_seletivo.publicacoes.application.selectors import aquecer_a_versao_vigente
 from processo_seletivo.shared.leitura_unica import leitura_unica
 
@@ -46,6 +47,11 @@ class Pessoa:
     outras_contas: list
 
     @property
+    def principal(self):
+        """O e-mail cadastrado: é com ele que quem atende confere quem fala."""
+        return next((c.email_canonico for c in self.credenciais if c.principal), "")
+
+    @property
     def codigos_enviados(self):
         return [m for m in self.mensagens if m.de_acesso]
 
@@ -73,9 +79,9 @@ def _ler(ator, conta, *, edital_id, todos, agora):
     lido = acesso.ler(credenciais, inscricoes)
     recebidas = mensagens.da_pessoa(conta, enderecos, inscricoes)
     situacoes = possibilidades.ler(inscricoes, agora=agora)
-    aviso = _aviso(lido, situacoes)
     # Já na memória da página: `possibilidades` leu as versões em lote.
     versoes = aquecer_a_versao_vigente({i.edital_id for i in inscricoes})
+    aviso = _aviso(lido, situacoes, versoes)
     return Pessoa(
         conta=conta,
         credenciais=credenciais,
@@ -96,7 +102,7 @@ def _ler(ator, conta, *, edital_id, todos, agora):
     )
 
 
-def _aviso(lido, situacoes):
+def _aviso(lido, situacoes, versoes):
     if not lido.impedida:
         return None
     prazos = [(item.prazo, s.inscricao) for s in situacoes for item in s.prazos]
@@ -104,8 +110,21 @@ def _aviso(lido, situacoes):
         return None
     # O telefone é o da inscrição cujo prazo vence antes.
     _, primeira = min(prazos, key=lambda par: par[0])
-    a_fazer, _, recursos = _frases_por_peso(situacoes)
+    # As frases nomeiam documento e etapa, e o da lista reservada diz qual é ela (FR-14923).
+    a_fazer, _, recursos = _frases_por_peso([_sem_a_lista(s, versoes) for s in situacoes])
     return AvisoComPrazo((*a_fazer, *recursos), primeira.telefone)
+
+
+def _sem_a_lista(situacao, versoes):
+    versao = versoes.get(situacao.inscricao.edital_id)
+    nomes = exposicao.nomes_reservados(versao.content) if versao is not None else {}
+    return replace(
+        situacao,
+        itens=tuple(
+            replace(item, frase=exposicao.sem_os_nomes(item.frase, nomes))
+            for item in situacao.itens
+        ),
+    )
 
 
 def _frases_por_peso(situacoes):
@@ -149,22 +168,25 @@ class Ocorrencia:
     frase: str
     #: O sistema falhou: não foi erro da pessoa, e é o que se lê primeiro (FR-14942).
     falha: bool = False
+    #: A inscrição foi enviada depois da falha: a boa notícia vem antes, e sem vermelho.
+    resolvida: bool = False
 
 
 def _ocorrencias(recebidas, falha, nao_concluidas, inscricoes):
     lidas = []
     if falha is not None:
         codigo = f" Código {falha.referencia}." if falha.referencia else ""
-        if any(
+        resolvida = any(
             i.edital_id == falha.edital_id and i.submitted_at and i.submitted_at >= falha.quando
             for i in inscricoes
-        ):
-            codigo += " Depois disso, a inscrição foi enviada."
+        )
+        inicio = "A inscrição está enviada. Antes, o" if resolvida else "O"
         lidas.append(
             Ocorrencia(
-                f"O sistema falhou quando a pessoa agiu: {_dita(falha)}. Não foi erro dela."
+                f"{inicio} sistema falhou quando a pessoa agiu: {_dita(falha)}. Não foi erro dela."
                 f"{codigo}",
                 falha=True,
+                resolvida=resolvida,
             )
         )
     quantas, ultima = nao_concluidas

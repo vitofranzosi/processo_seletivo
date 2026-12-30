@@ -56,4 +56,4 @@ details.fundamento-do-ato p{margin:.25rem 0 0;font-size:.9375rem;color:var(--tex
    link para a pessoa é palavra para quem atende. */
 .situacao-da-inscricao .titulo-do-bloco,.decisao-de-cpf .titulo-do-bloco{margin:0 0 .5rem;font-size:1.05rem;font-weight:700}
 .situacao-da-inscricao .subtitulo-do-bloco{margin:1rem 0 .35rem;font-size:.9375rem;font-weight:700}
-.elo-da-pessoa{color:var(--verde-texto);border-bottom:1px dotted var(--verde-texto)}
+.elo-da-pessoa{border-bottom:1px dotted var(--texto-fraco)}

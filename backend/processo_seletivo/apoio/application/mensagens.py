@@ -8,13 +8,13 @@ ele foi digitado, a mensagem foi recebida, e é a única prova disso que o GPS t
 """
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from django.conf import settings
 from django.db.models import Exists, OuterRef, Prefetch, Q
 from django.utils import timezone
 
-from processo_seletivo.apoio.domain import nomes
+from processo_seletivo.apoio.domain import exposicao, nomes
 from processo_seletivo.apoio.models import EnvioDeMensagem
 from processo_seletivo.avisos.application.selectors import quedas_dos_avisos, tentativas_de
 from processo_seletivo.avisos.domain import estado as do_aviso
@@ -92,7 +92,30 @@ def da_pessoa(conta, enderecos, inscricoes):
     editais = {i.pk: f"{i.edital.number}/{i.edital.year}" for i in inscricoes}
     fila = DestinatarioDoAviso.objects.filter(inscricao__in=list(editais))
     juntas = _fora_da_fila(conta, enderecos, editais) + _da_fila(fila)
-    return sorted(juntas, key=lambda item: item.quando, reverse=True)[:TETO]
+    recentes = sorted(juntas, key=lambda item: item.quando, reverse=True)[:TETO]
+    return _sem_a_lista(recentes, inscricoes)
+
+
+def _sem_a_lista(mensagens, inscricoes):
+    """O assunto e o texto do aviso nomeiam a etapa da lista reservada (247, FR-14923)."""
+    from processo_seletivo.publicacoes.application.selectors import aquecer_a_versao_vigente
+
+    vigentes = aquecer_a_versao_vigente({i.edital_id for i in inscricoes})
+    trocas = {
+        i.pk: exposicao.nomes_reservados(vigentes[i.edital_id].content)
+        for i in inscricoes
+        if i.edital_id in vigentes
+    }
+    return [
+        replace(
+            mensagem,
+            assunto=exposicao.sem_os_nomes(mensagem.assunto, trocas[mensagem.inscricao_id]),
+            texto=exposicao.sem_os_nomes(mensagem.texto, trocas[mensagem.inscricao_id]),
+        )
+        if trocas.get(mensagem.inscricao_id)
+        else mensagem
+        for mensagem in mensagens
+    ]
 
 
 def da_equipe(ator, subject):
@@ -216,6 +239,12 @@ def _o_texto(destinatario):
     return assunto, _sem_a_sala(corpo) if aviso.origem == dos_avisos.AGENDA else corpo
 
 
+def _porque_parou(interrupcao):
+    """O motivo de quem parou o aviso; do despacho, só a causa, sem o nome da rotina."""
+    motivo = interrupcao.motivo.removeprefix("Interrompido pelo despacho antes do envio: ")
+    return f"{motivo[:1].upper()}{motivo[1:]}"
+
+
 def _faltou_conexao(estado, queda):
     if queda is None or estado not in _SEM_SAIR:
         return ""
@@ -281,7 +310,7 @@ def _da_fila(consulta):
                 ultima_em=ultima.iniciada_em if ultima else None,
                 motivo=explicar(registro.detalhe_tecnico)
                 if registro
-                else parado.motivo
+                else _porque_parou(parado)
                 if estado == dos_avisos.INTERROMPIDO_ANTES_DO_ENVIO and parado is not None
                 else _faltou_conexao(estado, quedas.get(destinatario.aviso_id)),
                 identificador=registro.identificador_da_mensagem if registro else "",

@@ -9,7 +9,7 @@ aqui, e o nome da lista reservada sai trocado (`apoio/domain/exposicao.py`).
 """
 
 import logging
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import timedelta
 
 from django.template.loader import render_to_string
@@ -33,8 +33,9 @@ ATENCAO = {
     "concluída.",
     "AGUARDANDO_CHAMADA": "A posição não garante vaga. Não diga que a pessoa foi aprovada nem que "
     "será chamada.",
-    "RENUNCIA_CONFIRMADA": "Se a pessoa disser que não renunciou, encaminhe à comissão no mesmo "
-    "dia.",
+    "AGUARDANDO_DEFINITIVO": "O resultado ainda pode mudar, e a posição não garante vaga.",
+    "RENUNCIA_CONFIRMADA": "A pessoa renunciou, e a vaga não é mais dela. Diga isso a ela. Se ela "
+    "disser que não renunciou, encaminhe à comissão no mesmo dia.",
     "DESFECHO_INDEFERIMENTO": "Só o Edital diz se cabe contestar este resultado. Não prometa "
     "recurso nem novo envio de documento.",
 }
@@ -45,6 +46,10 @@ QUANDO_ENCAMINHAR = {
     "RENUNCIA_CONFIRMADA": "Para contestar a renúncia",
     "RENUNCIA_REGISTRADA": "Para contestar a renúncia",
 }
+#: O que a tela mostra e não se diz por telefone (D-004), junto do que o mostra: a regra só no alto
+#: da página fazia quem atende quase ler o motivo em voz alta.
+NAO_DIGA_O_MOTIVO = "o motivo do indeferimento"
+NAO_DIGA_A_LISTA = "que a pessoa está em lista reservada, nem o que se decidiu sobre isso"
 PRAZO_OU_EXCECAO = "Prazo perdido, pedido de exceção ou contestação"
 O_QUE_FALTAR = "O que esta página não responder"
 
@@ -82,6 +87,10 @@ class Cartao:
     pendencias: tuple = ()
     informacoes: tuple = ()
     atencao: str = ""
+    #: O que está nesta página e não se diz por telefone.
+    nao_diga: str = ""
+    #: O texto do Edital a que o portal remete a pessoa, para quem atende não ficar sem ele.
+    trechos: tuple = ()
     quando_encaminhar: str = O_QUE_FALTAR
     contato: str = ""
     resultado_publicado: object = None
@@ -153,10 +162,12 @@ def _da_enviada(situacao, versao, lida, nomes, agora, comum):
     inscricao = situacao.inscricao
     portal = lida["situacao"]
     # O nome da lista vem da publicação congelada, e uma Retificação pode tê-lo mudado depois.
-    if not exposicao.MOSTRA_O_NOME_DA_LISTA:
-        nomes = nomes | {
-            c["lista"]: exposicao.LISTA for c in lida["resultados_divulgados"] if c["lista_id"]
-        }
+    reservadas = exposicao.listas_reservadas(versao.content)
+    nomes = nomes | {
+        c["lista"]: exposicao.LISTA
+        for c in lida["resultados_divulgados"]
+        if str(c["lista_id"]) in reservadas
+    }
     itens = {item.ato: item for item in situacao.itens}
     recorrer = itens.get("recorrer")
     natureza = naturezas.da_situacao(
@@ -166,25 +177,30 @@ def _da_enviada(situacao, versao, lida, nomes, agora, comum):
         recurso_em_analise=any(_em_analise(r) for r in lida["meus_recursos"]),
         identificar="identificacao" in itens,
     )
-    prazo = _prazo_da_acao(itens, lida) if natureza is naturezas.ACAO else None
+    prazo = _prazo_da_acao(itens, lida, agora) if natureza is naturezas.ACAO else None
     da_chamada = _da_convocacao(situacao, versao, agora)
     pendencias = [*da_chamada["pendencias"]]
     if "identificacao" in itens:
         pendencias.insert(0, ("Identificação", itens["identificacao"].frase))
     trocar = lambda texto: exposicao.sem_os_nomes(texto, nomes)  # noqa: E731
+    bloco = _bloco(lida, nomes)
     return Cartao(
         natureza=natureza,
         prazo=prazo,
         prazo_proximo=_proximo(prazo, agora),
         recurso_disponivel=bool(recorrer and recorrer.pode)
         and natureza not in (naturezas.ENCERRADA, naturezas.SEM_PENDENCIA),
-        bloco=_bloco(lida, nomes),
+        bloco=bloco,
         documentos=tuple(
             Documento(trocar(d.nome), d.estado, d.marca, trocar(d.motivo))
             for d in da_chamada["documentos"]
         ),
         pendencias=_trocados(pendencias, trocar),
-        informacoes=_trocados(_informacoes(situacao, natureza, lida, agora), trocar),
+        informacoes=_trocados(
+            [*_qual_etapa(bloco), *_informacoes(situacao, natureza, lida, agora)], trocar
+        ),
+        nao_diga=_nao_diga(portal, bloco),
+        trechos=_trechos(portal, versao.content),
         atencao="" if _nada_mais_vem(portal, natureza) else ATENCAO.get(portal.codigo, ""),
         quando_encaminhar=QUANDO_ENCAMINHAR.get(portal.codigo)
         or (PRAZO_OU_EXCECAO if natureza in (naturezas.ACAO, naturezas.ANALISE) else O_QUE_FALTAR),
@@ -194,6 +210,24 @@ def _da_enviada(situacao, versao, lida, nomes, agora, comum):
         lida={"situacao": portal, "trocar": trocar},
         **comum,
     )
+
+
+def _nao_diga(portal, bloco):
+    if portal.codigo == "DESFECHO_INDEFERIMENTO":
+        return NAO_DIGA_O_MOTIVO
+    na_lista = "reservada" in bloco or "reserva de vagas" in bloco
+    return NAO_DIGA_A_LISTA if na_lista else ""
+
+
+def _trechos(portal, conteudo):
+    """O que o Edital diz para o que a pessoa pergunta em seguida: e agora, e cabe recurso?"""
+    from processo_seletivo.portal import atendimento as do_portal
+
+    if portal.codigo in ("DESFECHO_ACEITE", "DESFECHO_REGULARIZACAO"):
+        return do_portal.trechos_depois_da_vaga(conteudo)
+    if portal.codigo == "DESFECHO_INDEFERIMENTO":
+        return do_portal.trecho_do_recurso(conteudo)
+    return ()
 
 
 def _trocados(linhas, trocar):
@@ -230,14 +264,26 @@ def _em_analise(recurso):
     return recurso["situacao"] in (AGUARDANDO_ADMISSIBILIDADE, AGUARDANDO_JULGAMENTO)
 
 
-def _prazo_da_acao(itens, lida):
+def _qual_etapa(bloco):
+    """Por que o nome da etapa não está ali, só quando ele foi mesmo trocado."""
+    if exposicao.ETAPA.casefold() not in bloco.casefold():
+        return []
+    return [
+        ("Qual etapa", "Só a pessoa lê o nome, no portal, porque ele diz em que lista ela está.")
+    ]
+
+
+def _prazo_da_acao(itens, lida, agora):
+    """O que vence antes, entre o que ainda não venceu e ainda depende da pessoa."""
+    from processo_seletivo.portal.passo_da_etapa import FALTA
+
     prazos = [
         itens[ato].prazo
         for ato in ("convocacao", "enviar", "identificacao")
         if ato in itens and itens[ato].pode and itens[ato].prazo
     ]
-    prazos += [passo.fim for passo in lida.get("passos", ()) if passo.fim]
-    return min(prazos, default=None)
+    prazos += [passo.fim for passo in lida["passos"] if passo.fim and passo.estado == FALTA]
+    return min((prazo for prazo in prazos if prazo > agora), default=None)
 
 
 def _proximo(prazo, agora):
@@ -261,7 +307,11 @@ def _da_convocacao(situacao, versao, agora):
     concluida = bool(situacao.resultado) or bool(situacao.passo and situacao.passo.encerrada)
     vencida = situacao.venceu_em is not None
     documentos = [
-        _documento(lido, leitura.recebe_arquivo, concluida=concluida, vencida=vencida)
+        _sem_dizer_a_lista(
+            _documento(lido, leitura.recebe_arquivo, concluida=concluida, vencida=vencida),
+            lido,
+            versao.content,
+        )
         for lido in leitura.pedidos
     ]
     apurado = preencher.apurar(situacao.inscricao, versao.content)
@@ -279,8 +329,18 @@ def _da_convocacao(situacao, versao, agora):
     return {"documentos": documentos, "pendencias": pendencias}
 
 
+def _sem_dizer_a_lista(documento, lido, conteudo):
+    """O nome é o da versão que a chamada citou, e uma Retificação pode tê-lo mudado depois."""
+    if not exposicao.documento_reservado(lido.requisito, conteudo):
+        return documento
+    nome = exposicao.DOCUMENTO
+    return replace(documento, nome=nome[:1].upper() + nome[1:])
+
+
 def _documento(lido, recebe_arquivo, *, concluida, vencida):
     parado = concluida or vencida
+    if lido.estado == da_convocacao.ITEM_NAO_SE_APLICA:
+        return Documento(lido.nome, "Não se aplica, segundo a comissão", FEITO)
     if lido.estado == da_convocacao.ITEM_PENDENTE:
         motivo = lido.conferencia.motivo if lido.conferencia is not None else ""
         if parado:
@@ -333,13 +393,6 @@ def _requerimento(apurado, *, concluida, vencida):
 def _informacoes(situacao, natureza, lida, agora):
     """O que mais ajuda a responder, sem repetir o bloco ao lado (UX-4306)."""
     linhas = [*_da_agenda(lida["horarios"], agora)]
-    if lida["passos"] and not exposicao.MOSTRA_O_NOME_DA_LISTA:
-        linhas.append(
-            (
-                "Qual etapa",
-                "Só a pessoa lê o nome, no portal, porque ele diz em que lista ela está.",
-            )
-        )
     if lida["resultados_divulgados"] and situacao.convocacao is None:
         linhas.append(("Convocação", "Nenhuma até agora."))
     for recurso in lida["meus_recursos"]:
@@ -347,7 +400,8 @@ def _informacoes(situacao, natureza, lida, agora):
             (
                 "Recurso apresentado",
                 f"Contra {recurso['objeto']}: {_minuscula(recurso['situacao_rotulo'])}. Protocolo "
-                f"{recurso['protocolo']}, de {_dia(recurso['interposto_em'])}.",
+                f"{recurso['protocolo']}, de {_dia(recurso['interposto_em'])}."
+                + (" O GPS não tem data prevista para a resposta." if _em_analise(recurso) else ""),
             )
         )
     linhas += _dos_prazos_de_recurso(situacao, lida, agora)
@@ -401,7 +455,8 @@ def _dos_prazos_de_recurso(situacao, lida, agora):
         qual = f"{cartao['marco']}, {_minuscula(cartao['natureza_rotulo'])}"
         if fim is None:
             linhas.append(("Sem recurso", f"{qual}: o Edital não prevê recurso pelo portal."))
-        else:
+        elif fim < agora:
+            # Com o prazo aberto, quem já recorreu lê isso na linha do recurso apresentado.
             linhas.append(("Recurso encerrado", f"{qual}: o prazo terminou em {_dia_e_hora(fim)}."))
     # Quem está em duas listas do mesmo marco leria a mesma frase duas vezes.
     return list(dict.fromkeys(linhas))
@@ -468,18 +523,18 @@ def _resultado(cartoes):
 
 #: O texto que o portal mostra antes da renúncia, na voz de quem explica (FR-14927).
 DESISTIR = (
-    "Desistir da vaga: pelo portal, na página da inscrição, com um código enviado ao e-mail. É "
-    "definitivo: a pessoa deixa de concorrer neste curso, em todas as listas, e perde a vaga já "
-    "aceita."
+    "Só a própria pessoa, pelo portal, na página da inscrição, com um código enviado ao e-mail. É "
+    "definitivo: ela deixa de concorrer neste curso, em todas as listas, e perde a vaga já aceita."
 )
 
 
 def _outras_acoes(itens):
     acoes = []
     if "renunciar" in itens:
-        acoes.append(DESISTIR if itens["renunciar"].pode else itens["renunciar"].frase)
+        renunciar = itens["renunciar"]
+        acoes.append(("Desistir da vaga", DESISTIR if renunciar.pode else renunciar.frase))
     if "cancelar" in itens and itens["cancelar"].pode:
-        acoes.append(itens["cancelar"].frase)
+        acoes.append(("Cancelar a inscrição", itens["cancelar"].frase))
     return tuple(acoes)
 
 
@@ -515,8 +570,15 @@ def _fora_do_acompanhamento(situacao, conteudo, nomes, agora, comum):
         falta = portal._pendencias_da_revisao(conteudo, inscricao)
         documentos = [Documento(trocar(n), "Falta enviar", A_FAZER) for n in falta["pendencias"]]
         pendencias = _dados_que_faltam(inscricao, conteudo, falta["telefone_pendente"])
-        if not documentos and not pendencias:
-            pendencias = [("Envio", "Nada falta preencher: é só revisar e enviar.")]
+        # Guardar tudo não é enviar, e as declarações só se marcam na revisão.
+        completo = not documentos and not pendencias
+        pendencias.append(
+            (
+                "Envio",
+                ("Nada falta preencher: é só revisar" if completo else "Depois, revisar")
+                + ", marcar as declarações e enviar.",
+            )
+        )
         texto = "A pessoa começou a inscrição e ainda não a enviou."
     else:
         texto = enviar.frase
@@ -560,6 +622,17 @@ def _ate_quando_recomeca(inscricao, conteudo, agora):
         recebe_inscricoes,
     )
 
+    # Quem já recomeçou tem o cartão da nova, e a oferta aqui a faria pensar que falta alguma coisa.
+    if (
+        Inscricao.objects.filter(
+            identity_subject=inscricao.identity_subject,
+            edital=inscricao.edital_id,
+            profile_id=inscricao.profile_id,
+        )
+        .exclude(status=Inscricao.Status.CANCELADA)
+        .exists()
+    ):
+        return ""
     suspensao = suspensao_aberta(inscricao.edital_id)
     if not recebe_inscricoes(
         status=inscricao.edital.status, conteudo=conteudo, agora=agora, suspensao=suspensao

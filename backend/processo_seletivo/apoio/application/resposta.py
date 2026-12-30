@@ -32,15 +32,17 @@ def da_inscricao(cartao, *, confirmacao_nao_saiu=False):
     inscricao = cartao.inscricao
     onde = f"Edital {inscricao.edital.number}/{inscricao.edital.year}"
     paragrafos = [_saudacao(inscricao.nome)]
+    if cartao.falhou:
+        return ""
     if inscricao.status == Inscricao.Status.RASCUNHO:
         return "\n\n".join(paragrafos + _do_rascunho(cartao, onde))
     if inscricao.status == Inscricao.Status.CANCELADA:
         paragrafos.append(
             f"Sua inscrição no {onde}, protocolo {inscricao.protocolo}, foi cancelada."
         )
+        if recomeca := dict(cartao.informacoes).get("Pode recomeçar"):
+            paragrafos.append(recomeca.replace("a pessoa pode", "você pode"))
         return "\n\n".join(paragrafos)
-    if cartao.falhou:
-        return ""
     paragrafos.append(
         f"Sua inscrição no {onde} foi enviada em {instante(inscricao.submitted_at)}. "
         f"O protocolo é {inscricao.protocolo}."

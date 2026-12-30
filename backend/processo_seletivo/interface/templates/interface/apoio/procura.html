@@ -41,6 +41,7 @@ CPF, e o endereço da página fica no histórico e no registro de acesso (FR-138
 {% if achados.pessoas %}
 <section aria-labelledby="titulo-pessoas">
   <h2 id="titulo-pessoas">Candidatos</h2>
+  {% if achados.pessoas|length > 1 %}<p class="nota">Mais de uma pessoa: confirme o e-mail antes de abrir.</p>{% endif %}
   <ul class="achados-da-procura">
     {% for achado in achados.pessoas %}
     <li>

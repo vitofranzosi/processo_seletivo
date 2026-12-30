@@ -128,6 +128,7 @@
 .recolhidos-do-cartao>details{margin:0}
 .recolhidos-do-cartao>details>summary{cursor:pointer;font-weight:400;color:var(--verde-texto)}
 .recolhidos-do-cartao>details[open]{flex-basis:100%;}
+.recolhidos-do-cartao blockquote{margin:.5rem 0;padding:.6rem .9rem;max-width:var(--leitura);background:var(--fundo);border-left:4px solid var(--borda);overflow-wrap:anywhere}
 .recolhidos-do-cartao dl,.recolhidos-do-cartao p{margin:.5rem 0}
 .entra-no-portal{background:var(--branco);border:1px solid var(--borda);border-radius:6px;padding:.7rem 1.1rem;margin:1.25rem 0 1.75rem}
 .entra-no-portal>summary{cursor:pointer}

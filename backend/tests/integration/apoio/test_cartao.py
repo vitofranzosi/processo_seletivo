@@ -215,7 +215,7 @@ def test_nenhuma_advertencia_fala_de_situacao_que_o_portal_nao_conhece():
 
 
 def test_o_rascunho_completo_diz_que_so_falta_enviar(abrir, pronta):
-    assert "Nada falta preencher: é só revisar e enviar" in abrir()
+    assert "Nada falta preencher: é só revisar, marcar as declarações e enviar" in abrir()
 
 
 def test_a_resposta_nao_leva_a_nota_nem_aponta_para_abaixo():
@@ -224,3 +224,37 @@ def test_a_resposta_nao_leva_a_nota_nem_aponta_para_abaixo():
     eliminada = "Pontuação inferior à nota mínima da Etapa (5,0000 < 6,0000)."
     assert _fora_da_pagina(eliminada) == "Pontuação inferior à nota mínima da Etapa."
     assert "abaixo" not in _fora_da_pagina("O motivo está no fundamento, abaixo.")
+
+
+def test_quem_ja_recomecou_nao_le_que_pode_recomecar(abrir, enviada, selecao):
+    from processo_seletivo.inscricoes.application.rascunho import abrir_inscricao
+
+    assert cancelar(enviada).cancelada
+    abrir_inscricao(identidade=MARIA, edital_id=selecao.id, profile_id=enviada.profile_id)
+    assert "Pode recomeçar" not in abrir()
+
+
+def test_o_aviso_de_quem_nao_entra_tambem_troca_o_nome(abrir, maria):
+    """O alerta do alto trazia o nome do documento que o cartão escondia."""
+    from processo_seletivo.apoio.domain import nomes
+    from processo_seletivo.apoio.models import EnvioDeMensagem
+    from processo_seletivo.inscricoes.application.rascunho import gravar_dados
+    from tests.fixtures.candidato import MODALIDADE_PPP
+
+    gravar_dados(identidade=MARIA, inscricao=maria, dados={"modality_id": MODALIDADE_PPP})
+    EnvioDeMensagem.objects.create(
+        tipo=nomes.CODIGO_DE_ACESSO,
+        endereco=MARIA.email,
+        iniciado_em=timezone.now(),
+        resultado="FALHA_DEFINITIVA",
+        detalhe_tecnico="SMTPRecipientsRefused 550: recusa definitiva",
+    )
+    pagina = html.unescape(abrir())
+    aviso = pagina[pagina.index("aviso-com-prazo") : pagina.index("titulo-inscricoes")]
+    assert "documento da lista reservada" in aviso
+    (reservado,) = {
+        r["name"]
+        for r in maria.versao_reconhecida.content["documentRequirements"]
+        if str(r.get("modalityId")) == str(MODALIDADE_PPP)
+    }
+    assert reservado not in pagina

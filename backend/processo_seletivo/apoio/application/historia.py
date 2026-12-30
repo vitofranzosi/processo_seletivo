@@ -33,8 +33,11 @@ def da_instituicao(inscricoes, conteudos, evento):
         )
 
     ids = list(editais)
+    reservadas = {
+        lista for conteudo in conteudos.values() for lista in exposicao.listas_reservadas(conteudo)
+    }
     return [
-        *_dos_resultados(ids, dito),
+        *_dos_resultados(ids, dito, reservadas),
         *_das_etapas(ids, dito),
         *_das_inscricoes(ids, dito),
         *_dos_recursos(ids, dito),
@@ -42,7 +45,7 @@ def da_instituicao(inscricoes, conteudos, evento):
     ]
 
 
-def _dos_resultados(ids, dito):
+def _dos_resultados(ids, dito, reservadas):
     import json
 
     from processo_seletivo.divulgacao.domain.conteudo import nome_da_lista
@@ -54,7 +57,7 @@ def _dos_resultados(ids, dito):
             or {}
         )
         lista = nome_da_lista(cabecalho)
-        if linha.publicacao.lista_id and not exposicao.MOSTRA_O_NOME_DA_LISTA:
+        if str(linha.publicacao.lista_id) in reservadas:
             lista = "Lista reservada"
         classificada = linha.situacao == SituacaoDivulgada.Situacao.CLASSIFICADA
         yield dito(
@@ -119,7 +122,9 @@ def _das_convocacoes(ids, dito):
     )
 
     convocacoes = list(
-        Convocacao.objects.filter(inscricao__in=ids).prefetch_related("comunicacoes", "desfechos")
+        Convocacao.objects.filter(inscricao__in=ids).prefetch_related(
+            "comunicacoes", "desfechos__revisoes"
+        )
     )
     visiveis = visiveis_ao_candidato(convocacoes)
     for convocacao in convocacoes:
@@ -142,10 +147,27 @@ def _das_convocacoes(ids, dito):
                 desfecho.registrado_em,
                 f"Registrou o resultado da convocação: {_do_desfecho(desfecho)}",
             )
+            # Sem isto, a história diria "não atendida" e o cartão, "Convocado" (212).
+            for revisao in desfecho.revisoes.all():
+                if revisao.decisao == revisao.Decisao.SEM_EFEITO:
+                    yield dito(
+                        convocacao.inscricao_id,
+                        revisao.registrada_em,
+                        "Tornou sem efeito o não atendimento",
+                    )
     if not visiveis:
         return
+    # A lista de documentos é da raiz da chamada, e a correção da convocação não a muda. Só as das
+    # chamadas que a pessoa já vê: a outra, conferida antes da publicação, anunciaria o ato.
+    por_id = {c.id: c for c in convocacoes}
+    raizes = set()
+    for vista in visiveis:
+        atual = por_id[vista]
+        while atual.convocacao_anterior_id in por_id:
+            atual = por_id[atual.convocacao_anterior_id]
+        raizes.add(atual.id)
     for conferencia in ConferenciaDeDocumento.objects.filter(
-        item__inscricao__in=ids, resultado__in=_CONFERENCIA
+        item__chamada__in=raizes, resultado__in=_CONFERENCIA
     ).select_related("item"):
         yield dito(
             conferencia.item.inscricao_id,
