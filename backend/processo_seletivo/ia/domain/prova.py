@@ -89,8 +89,9 @@ def _texto(bytes_do_texto: int) -> str:
 
 
 #: O texto que acompanha a prova do formato: mede a proporção entre bytes e tokens deste modelo,
-#: para a leitura encher o contexto sem passar dele.
-BYTES_DA_PRIMEIRA = 8_000
+#: para a leitura encher o contexto sem passar dele. Com 24 KB, o que o serviço acrescenta por conta
+#: própria — o molde da conversa e o esquema, até uns 300 tokens — distorce a medida em menos de 4%.
+BYTES_DA_PRIMEIRA = 24_000
 
 
 def do_formato() -> list[dict]:

@@ -69,7 +69,10 @@ def _detalhes(endereco, chave, tempo_limite) -> dict:
             str(item.get("model_name") or ""), {"modos": set(), "contextos": [], "ids": []}
         )
         atual["modos"].add(str(info.get("mode") or ""))
-        contexto = _inteiro(info.get("max_input_tokens")) or _inteiro(info.get("max_tokens"))
+        # Só `max_input_tokens`. O `max_tokens` do LiteLLM costuma ser o limite da **resposta**:
+        # lido como contexto, um modelo de 128 mil que responde até 4 mil pareceria ler 4 mil. Sem a
+        # declaração, a conferência mede.
+        contexto = _inteiro(info.get("max_input_tokens"))
         if contexto:
             atual["contextos"].append(contexto)
         if info.get("id"):

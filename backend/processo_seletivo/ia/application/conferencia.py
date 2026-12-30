@@ -35,9 +35,13 @@ from processo_seletivo.ia.infrastructure import contagem, litellm, transporte
 from processo_seletivo.ia.models import ConferenciaDoServico
 from processo_seletivo.shared.api.problems import DomainError
 
-#: Do maior ao menor. O 91/2026 ocupa cerca de 20 mil tokens, e o 92/2026, 81 mil (medidos em
-#: 30/12/2026): quanto maior o contexto provado, mais Editais cabem.
-CONTEXTOS = (131_072, 65_536, 32_768)
+#: O maior contexto que se tenta provar. É limite de segurança, e não de modelo: cada pergunta relê
+#: tudo o que se manda, e acima daqui uma só ocuparia a GPU por minutos. O maior Edital medido, o
+#: 92/2026, ocupa 81 mil.
+CONTEXTO_MAXIMO = 131_072
+#: Onde se tenta de novo quando o declarado não passa, do maior ao menor. O 92/2026 pede cerca de 88
+#: mil: daí o degrau de 98 mil, sem o qual um modelo de 100 mil cairia direto em 65 mil.
+CONTEXTOS = (CONTEXTO_MAXIMO, 98_304, 65_536, 49_152, 32_768)
 #: Abaixo disto nem um Edital comum cabe com a resposta.
 CONTEXTO_MINIMO = 24_576
 SAIDA = 2_048
@@ -45,6 +49,8 @@ SAIDA = 2_048
 FOLGA = 0.05
 #: Quanto o serviço pode ter lido a menos do que o previsto antes de se dizer que cortou.
 CORTE = 0.85
+#: Abaixo disto do previsto, o texto da prova não encheu o contexto: vale só o que foi provado.
+CHEIO = 0.98
 
 PARAMETROS = {"temperatura": 0.0, "top_p": 0.9, "semente": 7, "saida_maxima": SAIDA}
 
@@ -64,12 +70,30 @@ def _em_producao():
 
 
 def _contextos(declarado):
+    """O que se tenta provar: o declarado, até o máximo, e depois os degraus abaixo dele.
+
+    O declarado vem primeiro **como ele é**: arredondado para o degrau de baixo, um modelo de 128
+    mil seria provado só até 65 mil, e recusaria um Edital que cabe nele. Sem declaração, os
+    degraus.
+    """
     if not declarado:
         return list(CONTEXTOS)
-    niveis = [nivel for nivel in CONTEXTOS if nivel <= declarado]
-    if not niveis and declarado >= CONTEXTO_MINIMO:
-        niveis = [declarado]
-    return niveis
+    if declarado < CONTEXTO_MINIMO:
+        return []
+    primeiro = min(declarado, CONTEXTO_MAXIMO)
+    return [primeiro, *(nivel for nivel in CONTEXTOS if nivel < primeiro)]
+
+
+def _previstos(contexto):
+    """Os tokens que uma pergunta pode ocupar nesse contexto: sem a folga e sem a resposta."""
+    return int(contexto * (1 - FOLGA)) - SAIDA
+
+
+def _provado(contexto, informados):
+    """O contexto que a leitura sustenta. Se o texto saiu menor do que devia, vale o que se leu."""
+    if not informados or informados >= _previstos(contexto) * CHEIO:
+        return contexto
+    return int((informados + SAIDA) / (1 - FOLGA))
 
 
 def iniciar(ator, *, chave, modelo):
@@ -270,7 +294,7 @@ def _leitura(conferencia):
     andamento = conferencia.andamento
     niveis = _contextos(conferencia.oferta["contexto"])
     contexto = niveis[andamento["tentativa"]]
-    previstos = int(contexto * (1 - FOLGA)) - SAIDA
+    previstos = _previstos(contexto)
     # Sem a contagem do serviço, a proporção típica do português nos tokenizers de hoje.
     proporcao = andamento.get("proporcao") or 0.32
     palavras = prova.par_de_palavras()
@@ -283,7 +307,8 @@ def _leitura(conferencia):
     informados = devolucao.tokens_de_entrada if devolucao is not None else None
     cortou = informados is not None and informados < previstos * CORTE
     if lidas == list(palavras) and not cortou:
-        andamento["contexto"] = contexto
+        andamento["contexto"] = _provado(contexto, informados)
+        andamento["lidos"] = informados
         _item(
             conferencia,
             nomes.LEITURA,
