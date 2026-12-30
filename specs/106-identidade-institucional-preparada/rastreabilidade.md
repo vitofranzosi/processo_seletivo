@@ -17,7 +17,7 @@ Cada requisito → a tarefa que o implementa → o teste que o verifica. Caminho
 | 6 | Sem autoconcessão | `VIN::test_ninguem_concede_a_si_mesmo`, `::test_ninguem_revoga_o_proprio_vinculo`, `::test_o_institucional_nao_concede_a_si_mesmo` |
 | 7 | Administrador de unidade não concede em outra unidade | `VIN::test_administrador_da_unidade_nao_concede_em_outra`, `::test_administrador_da_unidade_nao_revoga_em_outra` |
 | 8 | Segregação de funções usa identidade estável | `ENT::test_a_segregacao_reconhece_a_pessoa_em_outra_sessao` |
-| 9 | Autorização por comissão não cria acesso indevido após revogação | `ENT::test_a_presidencia_nao_alcanca_quem_perdeu_o_vinculo` |
+| 9 | Autorização por comissão não cria acesso indevido após revogação | `ENT::test_a_presidencia_nao_alcanca_quem_a_unidade_suspendeu` |
 | 10 | Configuração incompleta de produção não autentica por *fallback* | `ATI::test_producao_sem_provedor_bloqueia_sem_oferecer_demonstracao`, `::test_o_provedor_de_teste_nao_autentica_sob_a_marca_de_producao`, `::test_sessao_institucional_cai_quando_o_provedor_some`; `PROD::test_provedor_institucional_nao_implantavel_impede_a_inicializacao`, `::test_provedor_que_se_declara_de_teste_impede_a_inicializacao` |
 | 11 | Registros históricos e documentos íntegros | `HOM::test_a_migration_da_106_so_cria_tabelas_e_gatilhos`, `::test_as_tabelas_append_only_anteriores_continuam_todas`; `migrations/test_migrations.py` |
 | 12 | Testes funcionais existentes continuam passando | a suíte inteira contra PostgreSQL ([verificação](verificacao.md)) |
@@ -34,7 +34,7 @@ Cada requisito → a tarefa que o implementa → o teste que o verifica. Caminho
 | FR-3006 (primeiro acesso cria; seguintes atualizam) | T009 | `ENT::test_o_primeiro_acesso_cria_a_pessoa_e_o_seguinte_nao_muda_o_identificador` |
 | FR-3007 (pessoa não se exclui; sem senha; superusuário inerte) | T005, T009 | `VIN::test_o_identificador_da_pessoa_nao_muda_e_ela_nao_se_exclui`; `ATI::test_usuario_e_senha_nao_autenticam`, `::test_superusuario_sem_vinculo_nao_tem_ator`, `::test_o_unico_backend_e_o_institucional` |
 | FR-3008 (vínculo e revogação imutáveis) | T004, T005 | `VIN::test_vinculo_e_identidade_externa_nao_mudam_no_banco`, `::test_o_save_recusa_reescrever`, `::test_a_segunda_revogacao_o_banco_recusa` |
-| FR-3009 (catálogo de acesso à parte) | T007 | `VIN::test_o_catalogo_de_acesso_nao_entra_no_seletor`; `ENT::test_a_presidencia_nao_alcanca_quem_perdeu_o_vinculo` (integrante) |
+| FR-3009 (catálogo de acesso à parte) | T007 | `VIN::test_o_catalogo_de_acesso_nao_entra_no_seletor`; `ENT::test_a_presidencia_nao_alcanca_quem_a_unidade_suspendeu` (integrante) |
 | FR-3010 (operacional exige `acesso:gerir`; outra unidade é 404) | T008 | `VIN::test_administrador_da_unidade_nao_concede_em_outra`, `::test_concede_papel_operacional_com_trilha` |
 | FR-3011 (administrador de acessos pelo institucional; institucional só pelo comando) | T008, T017 | `VIN::test_o_institucional_concede_o_administrador_de_qualquer_unidade`, `::test_administrador_da_unidade_nao_concede_papel_de_acesso`, `::test_administrador_institucional_nao_se_concede_pela_aplicacao`, `::test_o_institucional_nao_tem_poder_operacional` |
 | FR-3012 (ninguém concede a si mesmo) | T008 | `VIN::test_ninguem_concede_a_si_mesmo`, `::test_ninguem_revoga_o_proprio_vinculo`, `::test_o_institucional_nao_concede_a_si_mesmo` |
@@ -43,7 +43,7 @@ Cada requisito → a tarefa que o implementa → o teste que o verifica. Caminho
 | FR-3015 (trilha da concessão e da revogação) | T008 | `VIN::test_concede_papel_operacional_com_trilha`, `::test_revogacao_com_trilha_e_uma_vez_so` |
 | FR-3016 (leitura exige `acesso:consultar`) | T008 | `VIN::test_a_consulta_dos_vinculos_exige_a_permissao` |
 | FR-3017 (`Actor` dos vínculos, por requisição) | T010 | `ENT::test_a_entrada_institucional_produz_o_ator_dos_vinculos`, `::test_a_revogacao_vale_na_requisicao_seguinte` |
-| FR-3018 (sem vínculo, sem `Actor`) | T010 | `ENT::test_sem_vinculo_entra_mas_nao_tem_ator`, `::test_a_presidencia_nao_alcanca_quem_perdeu_o_vinculo` |
+| FR-3018 (sem vínculo, sem `Actor`) | T010 | `ENT::test_sem_vinculo_entra_mas_nao_tem_ator`, `::test_a_presidencia_nao_alcanca_quem_a_unidade_suspendeu` |
 | FR-3019 (unidade ativa e troca) | T010, T013 | `ENT::test_a_mesma_pessoa_em_duas_unidades_tem_as_permissoes_da_unidade_ativa`, `::test_a_troca_para_unidade_sem_vinculo_e_recusada` |
 | FR-3020 (entrada roda a sessão; entrada e saída na trilha) | T010 | `ENT::test_a_entrada_troca_a_sessao`, `::test_a_entrada_vai_a_trilha_com_escopo`; `HOM::test_a_sessao_de_demonstracao_e_a_institucional_nao_se_misturam` |
 | FR-3021 (desativada perde a sessão) | T009 | `ENT::test_pessoa_desativada_perde_a_sessao` |
@@ -60,6 +60,6 @@ Cada requisito → a tarefa que o implementa → o teste que o verifica. Caminho
 | SC-1001 (suíte sem mudança de resultado esperado) | T022 | a suíte; [verificação](verificacao.md) |
 | SC-1002 (os doze testes) | T011, T014, T018 | a tabela acima |
 | SC-1003 (zero caminhos de demonstração em produção) | T015, T016 | os testes 2 e 10 acima |
-| SC-1004 (revogação na requisição seguinte) | T010 | `ENT::test_a_revogacao_vale_na_requisicao_seguinte`, `::test_a_presidencia_nao_alcanca_quem_perdeu_o_vinculo` |
+| SC-1004 (revogação na requisição seguinte) | T010 | `ENT::test_a_revogacao_vale_na_requisicao_seguinte`, `::test_a_presidencia_nao_alcanca_quem_a_unidade_suspendeu` |
 | SC-1005 (até duas consultas) | T010 | `ENT::test_o_ator_custa_no_maximo_duas_consultas_por_requisicao` |
 | SC-1006 (demonstração sem consulta a mais) | T010 | os orçamentos de consulta existentes da suíte, que identificam pelo seletor e não mudaram |

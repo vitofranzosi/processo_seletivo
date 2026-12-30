@@ -45,6 +45,7 @@ from processo_seletivo.editais.domain.fase_do_evento import (
 from processo_seletivo.inscricoes.application.suspensao import suspensoes_abertas
 from processo_seletivo.inscricoes.domain.periodo import SUSPENSO, periodo_de_inscricoes
 from processo_seletivo.processos.models import Edital
+from processo_seletivo.publicacoes.application import leitura_do_nao_publicado
 from processo_seletivo.publicacoes.application.selectors import (
     retificacoes_a_vigorar,
     versoes_vigentes,
@@ -788,11 +789,14 @@ def editais_da_agenda(ator):
     O escopo vem da consulta, como em toda listagem da gestão: Edital de outra unidade não é
     recusado, ele simplesmente não existe aqui.
     """
-    return list(
-        Edital.objects.filter(
-            institution_scope=ator.institution_scope, status__in=SITUACOES_NA_AGENDA
-        ).select_related("processo")
+    editais = Edital.objects.filter(
+        institution_scope=ator.institution_scope, status__in=SITUACOES_NA_AGENDA
     )
+    if ator.so_pela_comissao:
+        # A agenda é da unidade para quem tem papel nela, e dos Processos dela para quem entra só
+        # pela comissão (249, FR-15203).
+        editais = leitura_do_nao_publicado.editais_conhecidos(ator, editais)
+    return list(editais.select_related("processo"))
 
 
 def ler(ator, parametros, *, agora=None):

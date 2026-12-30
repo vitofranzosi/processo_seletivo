@@ -1,0 +1,3 @@
+# Estado da 246
+
+**Implementada em 29/12 e mergeada em 30/12 (#789); sem migration.** O Requerimento de Matrícula deixa de ser um formulário só: são quatro partes, uma por página, com salvamento a cada passo, conferência antes de enviar e volta à inscrição ou à convocação. Queda de conexão, sessão vencida, duas janelas e envio repetido não perdem nem sobrescrevem resposta. No mesmo dia, o acabamento foi refeito sobre uma proposta visual aprovada: uma composição só em todas as telas, renda à vista e conferência que se lê (D-011). O que se pergunta, o PDF, o dossiê e a planilha não mudam. Pendentes, e humanos: três pessoas que nunca viram a tela (SC-8013) e alguém que use leitor de tela. Calculadora de renda registrada como oportunidade futura

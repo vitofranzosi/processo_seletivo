@@ -99,8 +99,8 @@ def _vinculos_oferecidos(actor, *, edital=None, alvo=None):
     else:
         exigir_quem_designa(actor, edital)
     vinculos = (
-        acessos.vigentes()
-        .filter(escopo=actor.institution_scope, papel=nomes.PAPEL, pessoa__is_active=True)
+        acessos.que_valem()
+        .filter(escopo=actor.institution_scope, papel=nomes.PAPEL)
         .select_related("pessoa")
         .order_by("pessoa__first_name", "pessoa__username")
     )
@@ -205,6 +205,7 @@ def conferir(actor, *, edital, pessoa, perfis):
             "Esta pessoa está suspensa ou desativada, e não recebe designação.",
             409,
         )
+    acessos.exigir_sem_suspensao_na_unidade(pessoa, edital.institution_scope)
     if not tem_o_papel(pessoa, edital.institution_scope):
         raise DomainError(
             nomes.DESIGNADO_SEM_PAPEL,

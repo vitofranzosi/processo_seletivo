@@ -12,6 +12,7 @@ inscrição, o acompanhamento, o recurso e a situação pública do Edital — c
 própria view.
 """
 
+import copy
 import datetime
 import json
 import logging
@@ -24,6 +25,7 @@ from zoneinfo import ZoneInfo
 from django.conf import settings
 from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
+from django.template.loader import render_to_string
 from django.urls import Resolver404, resolve, reverse
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -138,6 +140,7 @@ from processo_seletivo.portal import (
 from processo_seletivo.portal import desfecho as desfecho_em_frases
 from processo_seletivo.portal import identidade as identidade_do_candidato
 from processo_seletivo.portal import requerimento as formulario_do_requerimento
+from processo_seletivo.portal import requerimento_em_partes as partes_do_requerimento
 from processo_seletivo.portal import situacao as situacao_da_inscricao
 from processo_seletivo.portal.arquivos import entregar_ao_titular
 from processo_seletivo.processos.application.selectors import desfechos
@@ -157,10 +160,12 @@ from processo_seletivo.recursos.application.selectors import (
 from processo_seletivo.requerimentos.application import exigencia as exigencia_do_requerimento
 from processo_seletivo.requerimentos.application import preencher as preencher_requerimento
 from processo_seletivo.requerimentos.application import selectors as leitura_do_requerimento
+from processo_seletivo.requerimentos.domain import declaracao as declarado_no_requerimento
 from processo_seletivo.requerimentos.domain import (
     disponibilidade as disponibilidade_do_requerimento,
 )
 from processo_seletivo.requerimentos.domain import endereco as endereco_de_referencia
+from processo_seletivo.requerimentos.domain import menoridade as menoridade_do_requerimento
 from processo_seletivo.requerimentos.domain import nomes as requerimento_nomes
 from processo_seletivo.requerimentos.domain import rotulos as rotulos_do_requerimento
 from processo_seletivo.requerimentos.models import RequerimentoDeMatricula
@@ -168,6 +173,7 @@ from processo_seletivo.resultados.application.selectors import resultados_visive
 from processo_seletivo.shared.api.problems import DomainError
 from processo_seletivo.shared.arquivos import tamanho_legivel
 from processo_seletivo.shared.http import marcar_como_privada, resposta_privada
+from processo_seletivo.shared.leitura_unica import leitura_unica
 from processo_seletivo.shared.municipios import estados as estados_do_brasil
 from processo_seletivo.shared.nome_social import linhas_do_nome
 from processo_seletivo.shared.texto import nome_na_publicacao
@@ -745,11 +751,17 @@ def selecao(request, edital_id, *, assistente=True):
     enviadas_aqui = [
         registro for registro in iniciadas.values() if registro.status == Inscricao.Status.SUBMETIDA
     ]
-    contexto["cancelar_para_trocar"] = (
-        reverse("portal:cancelar-inscricao", args=[enviadas_aqui[0].id])
-        if len(enviadas_aqui) == 1
-        else reverse("portal:inscricoes")
-    )
+    # **E só quando alguma delas ainda pode ser cancelada**: num período reaberto por Retificação,
+    # a que já consta de ato da seleção não pode, e o caminho levava à recusa.
+    contexto["cancelar_para_trocar"] = ""
+    if contexto["teto_atingido"] and any(
+        (_oferta_de_cancelamento(registro, versao) or {}).get("pode") for registro in enviadas_aqui
+    ):
+        contexto["cancelar_para_trocar"] = (
+            reverse("portal:cancelar-inscricao", args=[enviadas_aqui[0].id])
+            if len(enviadas_aqui) == 1
+            else reverse("portal:inscricoes")
+        )
     # Consultável e recebendo inscrição são decisões diferentes: um Edital cancelado continua
     # legível — o ato publicado não se apaga — e não convida ninguém a se inscrever no que não
     # existe mais.
@@ -1094,6 +1106,11 @@ CHAVE_DA_RECUSA = "portal_recusa"
 # **Sucesso não é aviso** (189, FR-9112): a confirmação de um ato saía na mesma moldura amarela da
 # pendência, e "enviado" e "ainda falta" tinham o mesmo peso na tela.
 CHAVE_DO_SUCESSO = "portal_sucesso"
+# O *Continuar* ou o envio do Requerimento que ficou por completar (246, D-004): a parte, a versão
+# lida e se havia aceite. Nunca o que foi digitado: isso ou está gravado, ou volta na resposta.
+CHAVE_DA_TENTATIVA = "portal_tentativa_do_requerimento"
+# Quando esta sessão gravou o Requerimento pela última vez, para a página dizer "Salvo às 17h35".
+CHAVE_DO_SALVO = "portal_requerimento_salvo"
 # A mesma frase nos casos que poderiam revelar existência: endereço com identidade, sem identidade e
 # falha de envio (FR-020, FR-021, FR-083). O limite esgotado tem frase própria desde a FR-031c — a
 # mesma para quem existe e para quem não existe, porque nenhum contador depende disso.
@@ -1809,6 +1826,9 @@ def _passo_pendente_na_lista(registro, conteudo, agora):
     """
     if registro.status != Inscricao.Status.SUBMETIDA or conteudo is None:
         return None
+    # Terminado o Edital, o passo não falta mais: o acompanhamento já o cala (16/12/2026).
+    if registro.edital.status in (Edital.Status.ENCERRADO, Edital.Status.CANCELADO):
+        return None
     if not passo_da_etapa._restritas_que_alcancam(conteudo, registro.modality_id, set()):
         return None
     passos = passo_da_etapa.passos_da_inscricao(
@@ -2347,7 +2367,13 @@ def inscricoes(request):
             conteudos.get(registro.edital_id),
             agora,
             convocacoes.get(registro.id),
-            passo=_passo_pendente_na_lista(registro, conteudos.get(registro.edital_id), agora),
+            passo=(
+                None
+                # Quem perdeu o efeito ou renunciou não tem passo a cumprir, como no acompanhamento.
+                if registro.id in renuncias
+                or (efeitos_de_cpf.get(registro.id) or {}).get("sem_efeito")
+                else _passo_pendente_na_lista(registro, conteudos.get(registro.edital_id), agora)
+            ),
             identificacao=identificacoes.get(registro.id),
             suspensao=suspensoes.get(registro.edital_id),
             renuncia=renuncias.get(registro.id),
@@ -2782,16 +2808,32 @@ def acompanhamento(request, inscricao_id):
     por Retificação precisa aparecer remarcada. Os dados da inscrição continuam vindo da versão
     **aceita**, e é justamente por lerem versões diferentes que o aviso da `FR-078` existe.
     """
-    from processo_seletivo.coincidencias.application.participacao import efeitos_para_identidade
-    from processo_seletivo.convocacao.application.selectors import vigentes_por_inscricao
-
     registro, _identidade, versao = _inscricao_do_titular(request, inscricao_id)
     if registro.status != Inscricao.Status.SUBMETIDA:
         return redirect(reverse("portal:inscricao", args=[registro.id]))
+    # Cada fato lido uma vez só durante a abertura (247): a janela de recurso era relida pela
+    # oferta, pelo parecer e pelo prazo de cada cartão.
+    with leitura_unica():
+        lida = ler_a_situacao(registro, versao, agora=timezone.now())
+    return render(request, "portal/acompanhamento.html", lida)
+
+
+def ler_a_situacao(registro, versao, *, agora):
+    """O que o "Acompanhar" diz de uma inscrição enviada, inteiro: a situação e o que a sustenta.
+
+    **Pública porque o Apoio ao atendimento mostra o mesmo bloco** (247, FR-14900): quem atende lê o
+    que a pessoa lê, pela mesma leitura e pelo mesmo modelo de tela. Só lê: não registra que a
+    pessoa abriu a convocação, porque quem abriu pode ser outra.
+    """
+    from processo_seletivo.coincidencias.application.participacao import efeito_da_inscricao
+    from processo_seletivo.convocacao.application.selectors import vigentes_por_inscricao
+
     recorriveis = objetos_recorriveis(registro)
     resultados_das_etapas = resultados_visiveis(registro)
-    agora = timezone.now()
     chamada = vigentes_por_inscricao([registro.id]).get(registro.id)
+    if chamada is not None:
+        # O Edital já veio com a inscrição, e é o mesmo: sem isto, a chamada o buscava de novo.
+        chamada.edital = registro.edital
     convocacao = _convocacao_para_a_tela(chamada, agora)
     # A renúncia à vaga (208, FR-11235): só quem foi convocado pode tê-la, e só então se pergunta.
     from processo_seletivo.portal import situacao_da_renuncia
@@ -2852,138 +2894,138 @@ def acompanhamento(request, inscricao_id):
     from processo_seletivo.agendamento.application.leitura import horarios_da_inscricao
 
     horarios = horarios_da_inscricao(registro)
-    efeito_de_cpf = efeitos_para_identidade(
-        inscricoes=[registro], identity_subject=_identidade.subject
-    ).get(registro.id)
-    return render(
-        request,
-        "portal/acompanhamento.html",
-        {
-            "inscricao": registro,
-            "horarios": horarios,
-            "selecao": _selecao(versao),
-            # O Perfil no começo da tela (177, FR-8110), do mesmo conteúdo vigente de onde saem o
-            # canal e o cadastro reserva; vazio quando uma Retificação o retirou, e a linha some.
-            "perfil_da_inscricao": _perfil_legivel(perfil)["nome"],
-            # A decisão é individual: a tela recebe somente o efeito desta Inscrição e dados
-            # publicados de revisão. A fundamentação integral permanece no dossiê institucional.
-            "efeito_de_cpf": efeito_de_cpf,
-            # **A situação antes de tudo** (063, FR-1166): Situação → Por quê → O que fazer, saída
-            # de uma função pura sobre o que esta view já leu — nenhuma consulta a mais (D-007).
-            # Ela não recebe o corte nem a apuração de ocupação, e é isso que a impede de deduzir
-            # vaga da posição (FR-1169, FR-1171).
-            "situacao": situacao_da_inscricao.situacao_da_inscricao(
-                inscricao=registro,
-                perfil=perfil,
-                cartoes=cartoes,
-                resultados_das_etapas=resultados_das_etapas,
-                convocacao=convocacao["convocacao"],
-                desfecho=convocacao["desfecho"],
-                estado=convocacao["estado"],
-                requerimento=requerimento,
-                recorriveis=recorriveis,
-                recursos=recursos,
-                politica_do_requerimento=politica,
-                obrigacoes=obrigacoes_da_convocacao,
-                # A mesma leitura da página da convocação (214, FR-11812).
-                atendimento=_atendimento(
-                    registro,
-                    versao,
-                    convocacao,
-                    projecao=obrigacoes_da_convocacao,
-                    politica=politica,
-                    requerimento=requerimento,
-                    status_do_processo=(
-                        registro.edital.processo.status if chamada is not None else ""
-                    ),
-                    como_se_atende=_como_se_atende(chamada, documentos),
-                    agora=agora,
-                    # Só sem documento pedido o canal muda o que a pessoa lê: perguntar, ou ir ao
-                    # Edital (214, FR-11820). Nos demais, a unidade não é lida.
-                    canal=(
-                        atendimento_do_edital.do_edital(registro.edital).canal()
-                        if chamada is not None and obrigacoes_da_convocacao is None
-                        else ""
-                    ),
-                ),
-                inscricao_publicada=_inscricao_publicada(registro),
-                # **O passo que falta numa Etapa restrita** (171, FR-7300): derivado aqui, sobre o
-                # conteúdo vigente já lido; sem Etapa restrita que alcance a inscrição, nenhuma
-                # consulta (FR-7311). Absorve o cartão de acesso ao vídeo da `166` (FR-7314).
-                passos=passo_da_etapa.passos_da_inscricao(
-                    registro,
-                    conteudo=versao.content,
-                    resultados_visiveis=resultados_das_etapas,
-                    agora=agora,
-                ),
-                # **O desfecho do próprio Edital**, o mesmo do Cronograma (achado de 16/12/2026):
-                # com o Edital cancelado, a situação não promete resultado. Sem consulta a mais.
-                desfecho_do_edital=desfecho_do_edital,
-                validade=leitura_da_validade,
-                processo_final=registro.edital.processo.status in PROCESSO_FINAL,
-                # As inscrições suspensas (194, FR-9655): a mesma suspensão do Cronograma acima.
-                suspensao_das_inscricoes=suspensao,
-                renuncia=renuncia if renuncia is not None and renuncia.valida else None,
-            ),
-            # **A convocação, aberta ou concluída** (059, `FR-1093`). Mostrá-la aqui **não** grava
-            # leitura na trilha: a trilha responde "a pessoa abriu a convocação?", e a resposta
-            # continua vindo só da tela dela (`D-008`). E o requerimento só é perguntado quando a
-            # convocação existe — é o que mantém o zero da `029` para quem não foi chamado
-            # (`D-006`).
-            **convocacao,
-            "requerimento": requerimento,
-            "fatos": _fatos_da_participacao(registro),
-            "cronograma": cronograma,
-            "desfecho_do_cronograma": leitura.desfecho_do_cronograma(
-                cronograma, desfecho_do_edital
-            ),
-            # **Acréscimo, e não reescrita.** `_fatos_da_participacao` continua descrevendo fatos
-            # da própria inscrição — o que a pessoa fez —, e a publicação é ato de terceiro sobre
-            # ela. Misturar as duas coisas na mesma lista devolveria à tela justamente a confusão
-            # que a FR-077 da 010 nomeia (FR-060).
-            "resultados_divulgados": cartoes,
-            # **O Resultado individual de cada Etapa**, quando a publicação vigente de um marco do
-            # Perfil já autoriza mostrá-lo (018, D-003). É acréscimo à mesma tela, e não segunda
-            # fonte: `situacoes_do_candidato` responde "o que o marco divulgou sobre mim", e este
-            # responde "o que a instituição registrou de mim em cada Etapa que aquele marco
-            # conta". Quem foi eliminado antes do marco só existe no segundo — e era exatamente
-            # ele que não via nada (E2E17-004, FR-014, FR-015).
-            "resultados_das_etapas": resultados_das_etapas,
-            # **O parecer que o avaliador escreveu, entregue a quem ele foi escrito para servir**
-            # (036, FR-522). O sistema exigia o texto pela razão de servir ao candidato, guardava o
-            # texto, e não o entregava a ele — a regra da `012` cumprida pela metade.
-            #
-            # Vem **ao lado** do motivo, e nunca no lugar dele (FR-525a): o motivo é a regra
-            # aplicada ao número — *"30,0000 < 40,0000"* —, e o parecer é a razão que a pessoa
-            # escreveu. É no
-            # segundo que está *"o currículo não comprova os seis meses"*, e é contra ele que um
-            # recurso se escreve; substituir um pelo outro tiraria da tela a aritmética que hoje
-            # sustenta a contestação.
-            #
-            # Dicionário indexado pelo Resultado, e não campo acrescentado a `resultados_visiveis`:
-            # a **condição** de exibição é do recurso — prazo aberto, ou peça contra aquele
-            # resultado ainda não decidida —, e `resultados` não sabe dizer até quando cabe
-            # contestar.
-            "parecer_por_resultado": pareceres_do_titular(registro, resultados_das_etapas),
-            # Os recursos que a pessoa já interpôs, e o que pode ser contestado agora. A ação
-            # **não** é oferecida quando a interposição não é possível: um botão que sempre recusa
-            # é pior do que nenhum botão (FR-013).
-            "meus_recursos": recursos,
-            "recorriveis": recorriveis,
-            # O prazo ao lado do resultado que ele alcança, e não só dentro da tela de interposição.
-            # Ele existia — a tela "Recorrer" já dizia "até 16/09/2026 às 23h59" —, mas só depois de
-            # a pessoa decidir recorrer. Quem lê o resultado e vai pensar no assunto saía daqui sem
-            # a única data que decide se ainda dá tempo (auditoria de 13/09).
-            "prazo_por_publicacao": {
-                alvo["id"]: alvo["fecha_em"]
-                for alvo in recorriveis
-                if alvo["tipo"] == "publicacao" and alvo["fecha_em"]
-            },
-            # A versão aceita deixou de ser a vigente: o Edital mudou depois do envio. O aviso
-            # informa; ele **não** altera a versão aceita nem reabre coisa alguma (FR-079).
-            "retificado": registro.versao_aceita_id != versao.pk,
-        },
+    passos = passo_da_etapa.passos_da_inscricao(
+        registro,
+        conteudo=versao.content,
+        resultados_visiveis=resultados_das_etapas,
+        agora=agora,
     )
+    efeito_de_cpf = efeito_da_inscricao(registro)
+    return {
+        "inscricao": registro,
+        "horarios": horarios,
+        # O passo com as datas dele: o Apoio mostra até quando (247).
+        "passos": passos,
+        "selecao": _selecao(versao),
+        # O Perfil no começo da tela (177, FR-8110), do mesmo conteúdo vigente de onde saem o
+        # canal e o cadastro reserva; vazio quando uma Retificação o retirou, e a linha some.
+        "perfil_da_inscricao": _perfil_legivel(perfil)["nome"],
+        # A decisão é individual: a tela recebe somente o efeito desta Inscrição e dados
+        # publicados de revisão. A fundamentação integral permanece no dossiê institucional.
+        "efeito_de_cpf": efeito_de_cpf,
+        # **A situação antes de tudo** (063, FR-1166): Situação → Por quê → O que fazer, saída
+        # de uma função pura sobre o que esta view já leu — nenhuma consulta a mais (D-007).
+        # Ela não recebe o corte nem a apuração de ocupação, e é isso que a impede de deduzir
+        # vaga da posição (FR-1169, FR-1171).
+        "situacao": situacao_da_inscricao.situacao_da_inscricao(
+            inscricao=registro,
+            perfil=perfil,
+            cartoes=cartoes,
+            resultados_das_etapas=resultados_das_etapas,
+            convocacao=convocacao["convocacao"],
+            desfecho=convocacao["desfecho"],
+            estado=convocacao["estado"],
+            requerimento=requerimento,
+            recorriveis=recorriveis,
+            recursos=recursos,
+            politica_do_requerimento=politica,
+            obrigacoes=obrigacoes_da_convocacao,
+            # A mesma leitura da página da convocação (214, FR-11812).
+            atendimento=_atendimento(
+                registro,
+                versao,
+                convocacao,
+                projecao=obrigacoes_da_convocacao,
+                politica=politica,
+                requerimento=requerimento,
+                status_do_processo=(registro.edital.processo.status if chamada is not None else ""),
+                como_se_atende=_como_se_atende(chamada, documentos),
+                agora=agora,
+                # Só sem documento pedido o canal muda o que a pessoa lê: perguntar, ou ir ao
+                # Edital (214, FR-11820). Nos demais, a unidade não é lida.
+                canal=(
+                    atendimento_do_edital.do_edital(registro.edital).canal()
+                    if chamada is not None and obrigacoes_da_convocacao is None
+                    else ""
+                ),
+            ),
+            inscricao_publicada=_inscricao_publicada(registro),
+            # **O passo que falta numa Etapa restrita** (171, FR-7300): derivado aqui, sobre o
+            # conteúdo vigente já lido; sem Etapa restrita que alcance a inscrição, nenhuma
+            # consulta (FR-7311). Absorve o cartão de acesso ao vídeo da `166` (FR-7314).
+            passos=passos,
+            # **O desfecho do próprio Edital**, o mesmo do Cronograma (achado de 16/12/2026):
+            # com o Edital cancelado, a situação não promete resultado. Sem consulta a mais.
+            desfecho_do_edital=desfecho_do_edital,
+            validade=leitura_da_validade,
+            processo_final=registro.edital.processo.status in PROCESSO_FINAL,
+            # As inscrições suspensas (194, FR-9655): a mesma suspensão do Cronograma acima.
+            suspensao_das_inscricoes=suspensao,
+            renuncia=renuncia if renuncia is not None and renuncia.valida else None,
+            # A decisão sobre o CPF já lida acima (182): sem efeito, o topo não promete nada.
+            sem_efeito=(
+                efeito_de_cpf["rotulo"] if efeito_de_cpf and efeito_de_cpf["sem_efeito"] else ""
+            ),
+            # Só na suspensão se pergunta: é a única linha que oferece o cancelamento aqui.
+            pode_cancelar=suspensao is not None
+            and bool((_oferta_de_cancelamento(registro, versao) or {}).get("pode")),
+        ),
+        # **A convocação, aberta ou concluída** (059, `FR-1093`). Mostrá-la aqui **não** grava
+        # leitura na trilha: a trilha responde "a pessoa abriu a convocação?", e a resposta
+        # continua vindo só da tela dela (`D-008`). E o requerimento só é perguntado quando a
+        # convocação existe — é o que mantém o zero da `029` para quem não foi chamado
+        # (`D-006`).
+        **convocacao,
+        "requerimento": requerimento,
+        "fatos": _fatos_da_participacao(registro),
+        "cronograma": cronograma,
+        "desfecho_do_cronograma": leitura.desfecho_do_cronograma(cronograma, desfecho_do_edital),
+        # **Acréscimo, e não reescrita.** `_fatos_da_participacao` continua descrevendo fatos
+        # da própria inscrição — o que a pessoa fez —, e a publicação é ato de terceiro sobre
+        # ela. Misturar as duas coisas na mesma lista devolveria à tela justamente a confusão
+        # que a FR-077 da 010 nomeia (FR-060).
+        "resultados_divulgados": cartoes,
+        # **O Resultado individual de cada Etapa**, quando a publicação vigente de um marco do
+        # Perfil já autoriza mostrá-lo (018, D-003). É acréscimo à mesma tela, e não segunda
+        # fonte: `situacoes_do_candidato` responde "o que o marco divulgou sobre mim", e este
+        # responde "o que a instituição registrou de mim em cada Etapa que aquele marco
+        # conta". Quem foi eliminado antes do marco só existe no segundo — e era exatamente
+        # ele que não via nada (E2E17-004, FR-014, FR-015).
+        "resultados_das_etapas": resultados_das_etapas,
+        # **O parecer que o avaliador escreveu, entregue a quem ele foi escrito para servir**
+        # (036, FR-522). O sistema exigia o texto pela razão de servir ao candidato, guardava o
+        # texto, e não o entregava a ele — a regra da `012` cumprida pela metade.
+        #
+        # Vem **ao lado** do motivo, e nunca no lugar dele (FR-525a): o motivo é a regra
+        # aplicada ao número — *"30,0000 < 40,0000"* —, e o parecer é a razão que a pessoa
+        # escreveu. É no
+        # segundo que está *"o currículo não comprova os seis meses"*, e é contra ele que um
+        # recurso se escreve; substituir um pelo outro tiraria da tela a aritmética que hoje
+        # sustenta a contestação.
+        #
+        # Dicionário indexado pelo Resultado, e não campo acrescentado a `resultados_visiveis`:
+        # a **condição** de exibição é do recurso — prazo aberto, ou peça contra aquele
+        # resultado ainda não decidida —, e `resultados` não sabe dizer até quando cabe
+        # contestar.
+        "parecer_por_resultado": pareceres_do_titular(registro, resultados_das_etapas),
+        # Os recursos que a pessoa já interpôs, e o que pode ser contestado agora. A ação
+        # **não** é oferecida quando a interposição não é possível: um botão que sempre recusa
+        # é pior do que nenhum botão (FR-013).
+        "meus_recursos": recursos,
+        "recorriveis": recorriveis,
+        # O prazo ao lado do resultado que ele alcança, e não só dentro da tela de interposição.
+        # Ele existia — a tela "Recorrer" já dizia "até 16/09/2026 às 23h59" —, mas só depois de
+        # a pessoa decidir recorrer. Quem lê o resultado e vai pensar no assunto saía daqui sem
+        # a única data que decide se ainda dá tempo (auditoria de 13/09).
+        "prazo_por_publicacao": {
+            alvo["id"]: alvo["fecha_em"]
+            for alvo in recorriveis
+            if alvo["tipo"] == "publicacao" and alvo["fecha_em"]
+        },
+        # A versão aceita deixou de ser a vigente: o Edital mudou depois do envio. O aviso
+        # informa; ele **não** altera a versão aceita nem reabre coisa alguma (FR-079).
+        "retificado": registro.versao_aceita_id != versao.pk,
+    }
 
 
 @require_http_methods(["GET", "POST"])
@@ -5294,11 +5336,105 @@ def manifesto_do_sorteio(request, sorteio_id):
 
 
 def _valor_do_campo(requerimento, campo):
-    """O valor pronto para o controle — data em ISO, que é o que `<input type="date">` lê."""
+    """O valor pronto para o controle — a data em dia/mês/ano, como em "Seus dados" (246)."""
     valor = getattr(requerimento, campo.nome, "") if requerimento else ""
     if valor is None:
         return ""
-    return valor.isoformat() if hasattr(valor, "isoformat") else valor
+    if campo.tipo == formulario_do_requerimento.DATA and valor:
+        # O que não é data volta como foi digitado, para a pessoa corrigir (EC-4).
+        lida = _data_lida(valor)
+        return formatar_data(lida) if lida else valor
+    if campo.tipo == formulario_do_requerimento.CPF:
+        return formatar_cpf(valor)
+    if campo.nome == "cep":
+        # Com o traço, como se escreve; o comando guarda só os números (FR-387).
+        return rotulos_do_requerimento.legivel("cep", valor)
+    return valor
+
+
+def _data_lida(valor):
+    """A data do modelo ou a que a pessoa digitou; `None` quando não é data."""
+    if not valor or isinstance(valor, datetime.date):
+        return valor or None
+    try:
+        return declarado_no_requerimento.ler_data(valor)
+    except ValueError:
+        return None
+
+
+def _linha_do_campo(requerimento, campo, erros, **extras):
+    """Um campo com o que a tela precisa: valor, recusa, cursor e quem o descreve (246)."""
+    erro = erros.get(campo.nome, "")
+    # O campo vazio leva a palavra ao lado do rótulo; a frase, só o que precisa de explicação.
+    em_branco = erro == FALTA
+    descrito_por = [
+        f"{prefixo}{campo.nome}"
+        for prefixo, tem in (("erro-", erro), ("ajuda-", campo.ajuda))
+        if tem
+    ]
+    if campo.nome == "cep":
+        descrito_por.append("aviso-do-cep")
+    elif campo.nome == "numero":
+        descrito_por.append("ajuda-numero")
+    linha = {
+        "campo": campo,
+        "valor": _valor_do_campo(requerimento, campo),
+        "falta": em_branco,
+        "erro": "" if em_branco else erro,
+        "foco": bool(erro) and next(iter(erros)) == campo.nome,
+        "descrito_por": " ".join(descrito_por),
+        **extras,
+    }
+    if campo.tipo == formulario_do_requerimento.DATA:
+        hoje = timezone.localdate()
+        linha["limites"] = (
+            limites_da_data_de_nascimento(hoje)
+            if campo.nome == "data_de_nascimento"
+            else (datetime.date(declarado_no_requerimento.ANO_MINIMO, 1, 1), hoje)
+        )
+    return linha
+
+
+def _tentativa(request, versao, recusa):
+    """O que a recusa do envio precisa lembrar para a página dizer onde corrigir (246, D-004)."""
+    exibida = request.POST.get("versao_exibida", "")
+    return {
+        "versao": exibida,
+        "aceite": bool(request.POST.get("aceite")) and exibida == str(versao.id),
+        "incompleto": recusa.code in ("field_required", requerimento_nomes.DECLARACAO_NAO_ACEITA),
+        "campo": recusa.campo,
+        "frase": recusa.detail if recusa.campo else "",
+    }
+
+
+# O campo que ficou em branco se diz ao lado do rótulo, com uma palavra, e não numa frase embaixo de
+# cada um (246, UX-4171): seis frases iguais eram uma parede vermelha, e nenhuma dizia nada que o
+# rótulo já não dissesse.
+FALTA = "Falta"
+
+
+def _erros_do_requerimento(tentativa, exibido, menor, *, parte=None):
+    """`{campo: frase}` na ordem da página, para o que ficou por completar (246, FR-14806).
+
+    **As faltas são recalculadas, e não guardadas**: quem sabe o que falta é a regra do envio, sobre
+    o que está gravado — ou, quando nada foi gravado, sobre o que a pessoa digitou. Com `parte`, só
+    as dela: ninguém é cobrado do que ainda nem viu.
+    """
+    if not tentativa or exibido is None:
+        return {}
+    if not tentativa["incompleto"]:
+        return {tentativa["campo"]: tentativa["frase"]} if tentativa["campo"] else {}
+    visto = copy.copy(exibido)
+    visto.cep = endereco_de_referencia.normalizar(visto.cep)
+    faltam = preencher_requerimento.campos_faltando(visto, menor=menor)
+    if parte is not None:
+        desta = partes_do_requerimento.nomes_dos_campos(partes_do_requerimento.POR_CHAVE[parte])
+        faltam = [falta for falta in faltam if falta[0] in desta]
+    erros = {campo: FALTA for campo, _ in faltam}
+    if not tentativa["aceite"] and parte in (None, partes_do_requerimento.CONFERIR):
+        erros["aceite"] = "Marque a caixa para aceitar a declaração."
+    ordem = formulario_do_requerimento.ORDEM_NA_TELA
+    return dict(sorted(erros.items(), key=lambda par: ordem.index(par[0])))
 
 
 def _com_o_digitado(vigente, digitado):
@@ -5313,14 +5449,11 @@ def _com_o_digitado(vigente, digitado):
     from types import SimpleNamespace
 
     campos = {
-        campo.nome: getattr(vigente, campo.nome, "") if vigente is not None else ""
-        for grupo in formulario_do_requerimento.GRUPOS
-        for campo in grupo.campos
+        nome: getattr(vigente, nome, "") if vigente is not None else ""
+        for nome in (*formulario_do_requerimento.POR_NOME, "emancipado")
     }
-    for campo in (*formulario_do_requerimento.CAMPOS_DO_RESPONSAVEL, None):
-        nome = campo.nome if campo is not None else "emancipado"
-        campos[nome] = getattr(vigente, nome, "") if vigente is not None else ""
     campos.update(digitado)
+    campos["emancipado"] = campos["emancipado"] in (True, "1")
     return SimpleNamespace(**campos)
 
 
@@ -5339,12 +5472,7 @@ def _responsavel_para_a_tela(registro, conteudo, exibido):
 
     hoje = timezone.localdate()
     cadastro = preencher_requerimento.nascimento_do_cadastro(registro)
-    exibida = getattr(exibido, "data_de_nascimento", None) or None
-    if isinstance(exibida, str):
-        try:
-            exibida = datetime.date.fromisoformat(exibida)
-        except ValueError:
-            exibida = None
+    exibida = _data_lida(getattr(exibido, "data_de_nascimento", None))
     idade = menoridade.idade_considerada(hoje, exibida, cadastro)
     menor, pode = menoridade.e_menor(idade), menoridade.pode_ser_emancipado(idade)
     emancipado = pode and getattr(exibido, "emancipado", False) in (True, "1")
@@ -5372,10 +5500,6 @@ def _responsavel_para_a_tela(registro, conteudo, exibido):
         "exige": exige_a_assinatura(conteudo),
         "como": como,
         "provas": assinatura.PROVAS,
-        "campos": [
-            {"campo": campo, "valor": _valor_do_campo(exibido, campo)}
-            for campo in formulario_do_requerimento.CAMPOS_DO_RESPONSAVEL
-        ],
     }
 
 
@@ -5534,33 +5658,86 @@ def _endereco_na_tela(vigente, digitado):
     return exibido, fechado, frozenset(do_cep)
 
 
-def _grupos_para_a_tela(requerimento, fechado, do_cep, notas_do_endereco=()):
-    """Os sete grupos, com o valor de cada campo e o que fecha enquanto o CEP for reconhecido."""
-    return [
-        {
-            "titulo": grupo.titulo,
-            "nota": grupo.nota,
-            "notas_do_caso": (
-                notas_do_endereco
-                if grupo.titulo == formulario_do_requerimento.GRUPO_DO_ENDERECO
-                else ()
-            ),
-            "campos": [
-                {
-                    "campo": campo,
-                    "valor": _valor_do_campo(requerimento, campo),
-                    # Somente leitura **só** enquanto a referência responde. Sem esta condição o
-                    # município ficaria trancado para quem digitou um CEP que a base não conhece —
-                    # que é o caso em que ele mais precisa estar aberto (`FR-390`).
-                    "fechado": campo.fecha_com_o_cep and fechado,
-                    "do_cep": campo.nome in do_cep,
-                    "mostrar_se": campo.mostrar_se,
-                }
-                for campo in grupo.campos
-            ],
-        }
-        for grupo in formulario_do_requerimento.GRUPOS
-    ]
+def _campos_para_a_tela(exibido, responsavel, erros, *, fechado, do_cep):
+    """Todos os campos, por nome: o modelo de cada parte escolhe os seus e a linha de cada um."""
+    campos = {
+        campo.nome: _linha_do_campo(
+            exibido,
+            campo,
+            erros,
+            # Somente leitura **só** enquanto a referência responde. Sem esta condição o município
+            # ficaria trancado para quem digitou um CEP que a base não conhece — que é o caso em que
+            # ele mais precisa estar aberto (`FR-390`).
+            fechado=campo.fecha_com_o_cep and fechado,
+            do_cep=campo.nome in do_cep,
+            mostrar_se=campo.mostrar_se,
+        )
+        for campo in formulario_do_requerimento.CAMPOS
+    }
+    for campo in formulario_do_requerimento.CAMPOS_DO_RESPONSAVEL:
+        campos[campo.nome] = _linha_do_campo(
+            exibido, campo, erros, fechado=responsavel["fechado"], do_responsavel=True
+        )
+    return campos
+
+
+# Os seis que nascem recolhidos (246, FR-14808): facultativos, e quase ninguém os tem à mão.
+DE_DOCUMENTO = (
+    "rg",
+    "rg_orgao_emissor",
+    "rg_expedido_em",
+    "titulo_eleitoral",
+    "zona_eleitoral",
+    "secao_eleitoral",
+)
+
+
+def _sabidos_por_parte(registro, identidade, conteudo):
+    """O que não se pergunta, no lugar em que se confere: nome e CPF, e-mail, e a inscrição.
+
+    Até a `246` vinham todos no alto, e o primeiro campo só aparecia na segunda tela do celular. A
+    origem e o caminho de correção continuam (`FR-378`, `FR-380`).
+    """
+    itens = _o_que_o_sistema_ja_sabe(registro, identidade, conteudo)
+    de_quem, da_conta = reverse("portal:meus-dados"), reverse("portal:conta")
+    return {
+        partes_do_requerimento.PESSOAIS: [i for i in itens if i.get("caminho") == de_quem],
+        partes_do_requerimento.CONTATO: [
+            i for i in itens if i.get("caminho") == da_conta and i["valor"]
+        ],
+        "inscricao": [i for i in itens if not i.get("caminho") and i["valor"]],
+    }
+
+
+def _sem_recarregar(request):
+    """O script da página pediu a resposta em dados, para não perder o que está na tela se ela
+    não vier (246, D-003)."""
+    return request.headers.get("X-Sem-Recarregar") == "1"
+
+
+def _em_dados(resposta):
+    """O redirecionamento vira o endereço a abrir; o resto passa como está."""
+    if resposta.status_code == 302:
+        return marcar_como_privada(JsonResponse({"ir": resposta["Location"]}))
+    return resposta
+
+
+def _recusa_em_dados(registro, recusa):
+    vigente = exigencia_do_requerimento.vigente_de(registro)
+    return marcar_como_privada(
+        JsonResponse(
+            {
+                "frase": recusa.detail,
+                "campo": recusa.campo
+                or ("aceite" if recusa.code == requerimento_nomes.DECLARACAO_NAO_ACEITA else ""),
+                # A revisão de agora só vai com o conflito: é com ela que a pessoa decide valer o
+                # que está na tela, e ninguém a manda sem ter decidido.
+                "conflito": recusa.code == "revision_conflict",
+                "revisao": vigente.revision if vigente is not None else "",
+            },
+            status=recusa.status,
+        )
+    )
 
 
 @require_http_methods(["GET", "POST"])
@@ -5584,6 +5761,12 @@ def requerimento(request, inscricao_id):
     **E nada aqui é ilha** (189). Para onde a pessoa volta sai de `requerimento_na_jornada`, e o
     que acontece depois de cada ato é decidido ato a ato, em `_gravar_ou_enviar`.
     """
+    # **Sem sessão, o acesso, com a volta para cá** (246, FR-14811). Dava 404 à própria titular, no
+    # meio do preenchimento. Quem veio pelo script recebe a notícia em dados, e não perde a página.
+    if (ao_acesso := _ao_acesso_sem_sessao(request)) is not None:
+        if _sem_recarregar(request):
+            return JsonResponse({"sessao": False, "acesso": ao_acesso["Location"]}, status=401)
+        return ao_acesso
     registro, identidade, versao = _inscricao_do_titular(request, inscricao_id)
     conteudo = versao.content
     apurado = preencher_requerimento.apurar(registro, conteudo)
@@ -5597,14 +5780,31 @@ def requerimento(request, inscricao_id):
     # enviado (189, FR-9117) — abrir, alterar e sair não gravam nada (FR-9116).
     atualizando = bool(request.GET.get("atualizando") or request.POST.get("atualizando"))
     if request.method == "POST" and atualizando:
-        return _enviar_atualizacao(request, registro, identidade, versao, correlacao)
+        resposta = _enviar_atualizacao(request, registro, identidade, versao, correlacao)
+        return _em_dados(resposta) if _sem_recarregar(request) else resposta
     if request.method == "POST" and apurado.estado_de_leitura in (
         requerimento_nomes.DISPONIVEL,
         requerimento_nomes.EM_PREENCHIMENTO,
     ):
         # **Também com a escrita fechada**: o comando recusa e a pessoa lê por quê (189,
         # FR-9129). Antes, o `POST` fora da janela caía em silêncio na tela de leitura.
-        return _gravar_ou_enviar(request, registro, identidade, versao, correlacao)
+        resposta = _gravar_ou_enviar(request, registro, identidade, versao, correlacao)
+        return _em_dados(resposta) if _sem_recarregar(request) else resposta
+    if request.method == "POST" and request.POST.get("enviar") and apurado.enviado:
+        # O segundo clique, ou a tentativa de novo depois de a resposta se perder (246, FR-14812):
+        # já foi recebido, e a pessoa vai para onde iria.
+        return _depois_de_enviar(request, registro, em_dados=_sem_recarregar(request))
+    if request.method == "POST":
+        # Nada do que veio será gravado, e a pessoa precisa saber: é quem tinha outra janela aberta
+        # e já enviou por ela (246, FR-14810).
+        frase = (
+            "O requerimento já foi enviado em outra janela, e o que está nesta tela não foi salvo."
+            if apurado.enviado
+            else "O requerimento não está aberto agora, e o que está nesta tela não foi salvo."
+        )
+        if _sem_recarregar(request):
+            return JsonResponse({"frase": frase, "campo": "", "ver": True}, status=409)
+        _recusar(request, frase)
     vigente = exigencia_do_requerimento.vigente_de(registro)
     if atualizando and vigente is not None and vigente.status == requerimento_nomes.ENVIADO:
         # A conferência: os mesmos campos, preenchidos com o que foi enviado, sem criar linha.
@@ -5644,8 +5844,8 @@ def _enviar_atualizacao(request, registro, identidade, versao, correlacao):
     **A recusa volta à conferência com o que a pessoa digitou** (FR-9118), e não com o que está
     gravado: nada foi gravado, e reler o banco apagaria a correção que ela acabou de escrever.
 
-    **Depois do envio, a pessoa fica no enviado**, como depois do primeiro envio na convocação
-    (a `118`): é lá que ela vê o que vale agora, o acesso ao anterior e *Voltar à convocação*.
+    **Depois do envio, a pessoa volta à convocação** (246, FR-14814), que é quem diz o próximo
+    passo. O que vale agora e o acesso ao anterior continuam a um clique dali.
     """
     digitado = _declarado(request)
     try:
@@ -5661,6 +5861,16 @@ def _enviar_atualizacao(request, registro, identidade, versao, correlacao):
                 correlation_id=correlacao,
             )
     except DomainError as recusa:
+        chamada, _ = _convocacao_do_requerimento(registro)
+        if recusa.code == "revision_conflict" and preencher_requerimento.atualizacao_ja_recebida(
+            exigencia_do_requerimento.vigente_de(registro),
+            digitado,
+            anterior_id=request.POST.get("anterior_exibido", ""),
+        ):
+            # A mesma atualização, mandada de novo porque a resposta se perdeu (246, FR-14812).
+            return redirect(requerimento_na_jornada.destino(registro, chamada).url)
+        if _sem_recarregar(request):
+            return _recusa_em_dados(registro, recusa)
         return _tela_do_requerimento(
             request,
             registro,
@@ -5671,13 +5881,15 @@ def _enviar_atualizacao(request, registro, identidade, versao, correlacao):
             recusa=recusa,
             atualizando=True,
             digitado=digitado,
+            tentativa=_tentativa(request, versao, recusa),
         )
     _confirmar_o_ato(
         request,
         "Atualização do Requerimento de Matrícula enviada. O que você enviou antes continua "
         "registrado.",
     )
-    return redirect(reverse("portal:requerimento", args=[registro.id]))
+    chamada, _ = _convocacao_do_requerimento(registro)
+    return redirect(requerimento_na_jornada.destino(registro, chamada).url)
 
 
 def _cartao_do_requerimento(request, registro, conteudo):
@@ -5786,21 +5998,23 @@ def _prazo_do_requerimento(apurado, lido):
     from processo_seletivo.convocacao.domain import nomes as convocacao_nomes
 
     if not lido.pode_escrever or apurado.momento != requerimento_nomes.NA_CONVOCACAO:
-        return ""
+        return None
     chamada = apurado.chamada
     if chamada is None:
-        return ""
+        return None
     if estado_de(chamada, agora=timezone.now()) == convocacao_nomes.CONVOCADO_PRAZO_NAO_INICIADO:
         from processo_seletivo.convocacao.application.selectors import canal_de
 
-        return canal_de(chamada).prazo_nao_iniciado
+        return {"frase": canal_de(chamada).prazo_nao_iniciado}
     if chamada.vencimento is None:
-        return obrigacoes.SEM_PRAZO_REGISTRADO
-    return f"Prazo desta convocação: {obrigacoes.ate(chamada.vencimento)}."
+        return {"frase": obrigacoes.SEM_PRAZO_REGISTRADO}
+    return {"frase": "Prazo desta convocação:", "ate": obrigacoes.ate(chamada.vencimento)}
 
 
 def _aviso_do_envio(registro):
-    """O aviso do envio do Requerimento: com documento na chamada, que olhe a convocação (FR-3755).
+    """O aviso do envio do Requerimento: com documento, que veja se falta algum (FR-3755).
+
+    Aparece na página da convocação, para onde o envio leva desde a `246`.
 
     Uma consulta, e só quando o envio acontece. Sem documento, o aviso de sempre.
     """
@@ -5815,9 +6029,7 @@ def _aviso_do_envio(registro):
     )
     if pede_documento:
         # Serve às duas formas: o documento que se envia e o que se leva (217).
-        return (
-            "Requerimento de Matrícula enviado. Veja na convocação se ainda falta algum documento."
-        )
+        return "Requerimento de Matrícula enviado. Veja abaixo se ainda falta algum documento."
     return "Requerimento de Matrícula enviado."
 
 
@@ -5851,19 +6063,35 @@ def _revisao_declarada(request):
     return int(declarada) if declarada.isdigit() else None
 
 
-def _gravar_ou_enviar(request, registro, identidade, versao, correlacao):
-    """*Guardar* e *Enviar*, e o que acontece depois de cada um (189).
+def _recusar_o_cep_pela_metade(dados):
+    """O CEP que não tem oito números volta para a pessoa, como a data inexistente (246, FR-14806).
 
-    - **Guardar** grava e volta ao destino (FR-9103): na inscrição, ao cartão; na convocação, a ela.
-    - **Enviar *na inscrição*** volta à *Sua inscrição*, ao cartão, com a mensagem e *Revisar
-      inscrição* juntos (FR-9102, decisão D-003). Sem tela intermediária.
-    - **Enviar *na convocação*** fica no enviado, como a `118` decidiu (FR-9111).
-    - **A recusa que impede gravar** responde ao `POST`, com o que a pessoa digitou: nada dela
-      está no banco. **A recusa do envio**, que acontece depois de gravar, volta por
-      redirecionamento (FR-9104, decisão D-005): a página relida mostra o que foi gravado, e
-      atualizá-la ou voltar não pede reenvio de formulário.
+    Quem grava guarda uma forma só (`FR-387`), e o que não é CEP vira vazio: ela digitava sete
+    números, continuava, e o campo voltava em branco dizendo "Falta".
+    """
+    digitado = str(dados.get("cep") or "").strip()
+    if digitado and not endereco_de_referencia.normalizar(digitado):
+        raise DomainError(
+            "field_constraint_violated",
+            "Confira o CEP: são 8 números.",
+            422,
+            campo="cep",
+        )
+
+
+def _gravar_ou_enviar(request, registro, identidade, versao, correlacao):
+    """*Continuar*, *Voltar*, *Salvar e sair* e *Enviar*, e o que acontece depois de cada um (246).
+
+    - **Todos gravam primeiro**, inclusive incompleto: o que falta não impede de salvar o que há.
+    - **Continuar** leva à parte seguinte; faltando algo nesta, fica nela e marca o quê (FR-14806).
+    - **Voltar** leva à anterior, sem cobrar nada.
+    - **Salvar e sair** volta ao destino (FR-9103): na inscrição, ao cartão; na convocação, a ela.
+    - **Enviar** leva ao destino, com a confirmação e o próximo passo (FR-9102, FR-14814).
+    - **A recusa que impede gravar** responde ao `POST`, com o que a pessoa digitou: nada dela está
+      no banco. **As demais** voltam por redirecionamento (FR-9104, decisão D-005 da `189`).
     """
     dados = _declarado(request)
+    parte = request.POST.get("parte", "")
     try:
         # Só quando a pessoa mandou enviar: guardar não é o ato, e não tem prazo (235, FR-13700).
         with (
@@ -5871,28 +6099,65 @@ def _gravar_ou_enviar(request, registro, identidade, versao, correlacao):
             if request.POST.get("enviar")
             else nullcontext()
         ):
-            preencher_requerimento.gravar(
+            _recusar_o_cep_pela_metade(dados)
+            gravado = preencher_requerimento.gravar(
                 inscricao=registro,
                 dados=dados,
                 expected_revision=_revisao_declarada(request),
                 correlation_id=correlacao,
             )
     except DomainError as recusa:
-        return _tela_do_requerimento(
-            request,
-            registro,
-            identidade,
-            versao,
-            preencher_requerimento.apurar(registro, versao.content),
-            exigencia_do_requerimento.vigente_de(registro),
-            recusa=recusa,
-            digitado=dados,
-        )
+        gravado = exigencia_do_requerimento.vigente_de(registro)
+        if recusa.code == requerimento_nomes.JA_ENVIADO and request.POST.get("enviar"):
+            return _depois_de_enviar(request, registro)
+        if recusa.code != "revision_conflict" or not preencher_requerimento.ja_gravado(
+            gravado, dados
+        ):
+            if _sem_recarregar(request):
+                return _recusa_em_dados(registro, recusa)
+            return _tela_do_requerimento(
+                request,
+                registro,
+                identidade,
+                versao,
+                preencher_requerimento.apurar(registro, versao.content),
+                gravado,
+                recusa=recusa,
+                digitado=dados,
+                tentativa=_tentativa(request, versao, recusa),
+                parte=parte,
+            )
+    request.session[CHAVE_DO_SALVO] = {
+        "inscricao": str(registro.id),
+        "quando": timezone.now().isoformat(),
+    }
     chamada, _ = _convocacao_do_requerimento(registro)
     alvo = requerimento_na_jornada.destino(registro, chamada)
-    aqui = reverse("portal:requerimento", args=[registro.id])
+    menor = menoridade_do_requerimento.e_menor(
+        preencher_requerimento.idade_no_dia(gravado, registro)
+    )
+    if request.POST.get("voltar"):
+        return redirect(
+            _endereco_da_parte(registro, partes_do_requerimento.anterior(parte, menor=menor))
+        )
+    if request.POST.get("continuar") and parte in partes_do_requerimento.POR_CHAVE:
+        conferindo = bool(request.POST.get("conferindo"))
+        faltam = partes_do_requerimento.faltas(
+            partes_do_requerimento.POR_CHAVE[parte], gravado, menor=menor
+        )
+        if faltam:
+            _lembrar_da_tentativa(request, registro, {**SEM_NADA_A_CORRIGIR, "incompleto": True})
+            return redirect(_endereco_da_parte(registro, parte, conferindo=conferindo))
+        # De volta à conferência, a pessoa só para antes dela se a correção abriu outra pergunta:
+        # quem corrige a data e fica menor precisa do responsável.
+        proxima = (
+            partes_do_requerimento.primeira_incompleta(gravado, menor=menor)
+            if conferindo
+            else partes_do_requerimento.seguinte(parte, menor=menor)
+        )
+        return redirect(_endereco_da_parte(registro, proxima, conferindo=conferindo))
     if not request.POST.get("enviar"):
-        texto = "Requerimento de Matrícula guardado. Ele ainda não foi enviado."
+        texto = "Requerimento de Matrícula salvo. Ele ainda não foi enviado."
         if alvo.na_inscricao:
             requerimento_na_jornada.avisar_no_cartao(request, texto)
             return redirect(alvo.url_do_cartao)
@@ -5909,17 +6174,112 @@ def _gravar_ou_enviar(request, registro, identidade, versao, correlacao):
                 correlation_id=correlacao,
             )
     except DomainError as recusa:
+        if recusa.code == requerimento_nomes.JA_ENVIADO:
+            return _depois_de_enviar(request, registro)
         _recusar(request, recusa.detail)
-        return redirect(aqui)
+        _lembrar_da_tentativa(request, registro, _tentativa(request, versao, recusa))
+        if recusa.campo:
+            # A resposta que o envio não aceita, embora esteja preenchida: a emancipação de quem
+            # corrigiu a data e agora tem menos de 16 anos. A página abre nela.
+            alvo_da_recusa = partes_do_requerimento.do_campo(recusa.campo)
+            return redirect(_endereco_da_parte(registro, alvo_da_recusa, conferindo=True))
+        # Sem parte no endereço: a página abre na primeira em que falta algo, ou na conferência.
+        return redirect(reverse("portal:requerimento", args=[registro.id]))
+    return _depois_de_enviar(request, registro)
+
+
+SEM_NADA_A_CORRIGIR = {"versao": "", "aceite": True, "incompleto": False, "campo": "", "frase": ""}
+
+
+def _lembrar_da_tentativa(request, registro, tentativa):
+    request.session[CHAVE_DA_TENTATIVA] = {"inscricao": str(registro.id), **tentativa}
+
+
+def _endereco_da_parte(registro, parte, *, conferindo=False):
+    consulta = {"parte": parte}
+    if conferindo and parte != partes_do_requerimento.CONFERIR:
+        consulta["conferindo"] = "1"
+    return f"{reverse('portal:requerimento', args=[registro.id])}?{urlencode(consulta)}"
+
+
+def _depois_de_enviar(request, registro, *, em_dados=False):
+    """Para a atividade de que o Requerimento é tarefa, com a confirmação (FR-9102, FR-14814).
+
+    **É ela que sabe o próximo passo**: a inscrição, que falta enviá-la; a convocação, se falta
+    documento, assinatura ou nada. A página do enviado dizia "veja na convocação", e a pessoa tinha
+    de achar o caminho.
+    """
+    chamada, _ = _convocacao_do_requerimento(registro)
+    alvo = requerimento_na_jornada.destino(registro, chamada)
     if alvo.na_inscricao:
         requerimento_na_jornada.avisar_no_cartao(
             request,
             "Requerimento de Matrícula enviado. Agora revise e envie a sua inscrição para "
             "concluir.",
         )
-        return redirect(alvo.url_do_cartao)
-    _confirmar_o_ato(request, _aviso_do_envio(registro))
-    return redirect(aqui)
+        resposta = redirect(alvo.url_do_cartao)
+    else:
+        _confirmar_o_ato(request, _aviso_do_envio(registro))
+        resposta = redirect(alvo.url)
+    return _em_dados(resposta) if em_dados else resposta
+
+
+def _salvo(request, registro):
+    """O instante da última gravação **nesta sessão**, ou `None` (246, FR-14805)."""
+    guardado = request.session.get(CHAVE_DO_SALVO) or {}
+    if guardado.get("inscricao") != str(registro.id):
+        return None
+    return datetime.datetime.fromisoformat(guardado["quando"])
+
+
+def _veio_de_outro(rascunho):
+    """O rascunho intocado que já nasceu com respostas de um requerimento anterior (`FR-377`)."""
+    return bool(rascunho.nacionalidade or rascunho.sexo)
+
+
+def _partes_para_ler(vigente, digitado, *, conferindo, sabidos):
+    """As partes legíveis: do gravado, ou de como ficaria a atualização em andamento."""
+    if vigente is None:
+        return []
+    lido = vigente
+    if conferindo and digitado:
+        try:
+            lido = preencher_requerimento.como_ficaria(vigente, digitado)
+        except DomainError:
+            # O valor que nem se lê aparece no campo, com a recusa; a leitura segue a do enviado.
+            lido = vigente
+    return partes_do_requerimento.leitura(
+        lido,
+        menor=_menor_na_leitura(lido),
+        original=vigente if conferindo else None,
+        sabidos=sabidos,
+    )
+
+
+def _partes_da_atualizacao(lidas, erros):
+    """As quatro, e a que tem o que corrigir já aberta. A do responsável vem escondida a quem não é
+    menor: corrigir a data nesta mesma página pode pedi-la."""
+    por_chave = {lida["chave"]: lida for lida in lidas}
+    return [
+        {
+            "linhas": [],
+            "chave": parte.chave,
+            "nome": parte.nome,
+            "escondida": parte.chave not in por_chave,
+            **por_chave.get(parte.chave, {}),
+            "com_erro": bool(partes_do_requerimento.nomes_dos_campos(parte) & set(erros)),
+        }
+        for parte in partes_do_requerimento.PARTES[:-1]
+    ]
+
+
+def _menor_na_leitura(lido):
+    """A parte do responsável aparece a quem é menor agora ou, no enviado, a quem era no envio."""
+    if lido.status == requerimento_nomes.ENVIADO:
+        return bool(lido.menor_no_envio)
+    return menoridade_do_requerimento.e_menor(
+        preencher_requerimento.idade_no_dia(lido, lido.inscricao)
+    )
 
 
 def _tela_do_requerimento(
@@ -5933,6 +6293,8 @@ def _tela_do_requerimento(
     recusa=None,
     atualizando=False,
     digitado=None,
+    tentativa=None,
+    parte="",
 ):
     conteudo = versao.content
     chamada, desfecho = _convocacao_do_requerimento(registro)
@@ -5976,11 +6338,25 @@ def _tela_do_requerimento(
     mensagens = _mensagens(request)
     exibido, fechado, do_cep = _endereco_na_tela(vigente, digitado)
     responsavel = _responsavel_para_a_tela(registro, conteudo, exibido)
-    faltando = (
-        preencher_requerimento.faltando_para_enviar(vigente, menor=responsavel["menor"])
-        if vigente is not None and not enviado
-        else []
+    guardada = request.session.pop(CHAVE_DA_TENTATIVA, None)
+    if tentativa is None and guardada and guardada["inscricao"] == str(registro.id):
+        tentativa = guardada
+    preenchendo = (lido.pode_escrever or conferindo) and vigente is not None
+    menor = responsavel["menor"]
+    # Na atualização não há parte: ela abre na conferência, com tudo na mesma página (FR-14813).
+    em_partes = preenchendo and not conferindo
+    if em_partes:
+        parte = partes_do_requerimento.resolver(
+            parte or request.GET.get("parte", ""), exibido, menor=menor
+        )
+    erros = (
+        _erros_do_requerimento(tentativa, exibido, menor, parte=parte if em_partes else None)
+        if preenchendo
+        else {}
     )
+    campos = _campos_para_a_tela(exibido, responsavel, erros, fechado=fechado, do_cep=do_cep)
+    sabidos = _sabidos_por_parte(registro, identidade, conteudo)
+    lidas = _partes_para_ler(vigente, digitado, conferindo=conferindo, sabidos=sabidos)
     return render(
         request,
         "portal/requerimento.html",
@@ -6004,11 +6380,32 @@ def _tela_do_requerimento(
             "atualizacao_iniciada": atualizacao_iniciada,
             "prazo_do_requerimento": _prazo_do_requerimento(apurado, lido),
             "enviado": enviado,
-            "ja_sabemos": _o_que_o_sistema_ja_sabe(registro, identidade, conteudo),
-            "grupos": _grupos_para_a_tela(
-                exibido, fechado, do_cep, _notas_do_endereco(vigente, conteudo)
+            "parte": parte if em_partes else "",
+            "progresso": partes_do_requerimento.progresso(parte, menor=menor)
+            if em_partes
+            else None,
+            # Chegou pela conferência, para corrigir uma parte só: *Continuar* volta a ela.
+            # O botão diz para onde leva: a última parte antes da conferência leva a ela.
+            "vai_conferir": em_partes
+            and partes_do_requerimento.seguinte(parte, menor=menor)
+            == partes_do_requerimento.CONFERIR,
+            "corrigindo": em_partes
+            and bool(request.GET.get("conferindo") or request.POST.get("conferindo")),
+            "campos": campos,
+            "notas_do_endereco": _notas_do_endereco(vigente, conteudo),
+            # Município e UF que vieram do CEP se leem, e não se mostram como campo (UX-4175).
+            "municipio_do_cep": f"{exibido.municipio} – {exibido.uf}" if fechado else "",
+            "documentos_abertos": any(
+                nome in erros or campos[nome]["valor"] for nome in DE_DOCUMENTO
             ),
-            "responsavel": responsavel,
+            "faltam": sum(1 for frase in erros.values() if frase == FALTA),
+            "salvo": _salvo(request, registro) if em_partes else None,
+            "ja_havia_respostas": em_partes and vigente.revision > 1,
+            "de_antes": em_partes and vigente.revision == 1 and _veio_de_outro(vigente),
+            "sabidos": sabidos,
+            "partes_lidas": lidas,
+            "partes_da_atualizacao": _partes_da_atualizacao(lidas, erros) if conferindo else [],
+            "responsavel": {**responsavel, "erro_da_emancipacao": erros.get("emancipado", "")},
             "assinatura": _assinatura_que_falta(registro, chamada, desfecho) if enviado else None,
             # **O texto vem do conteúdo publicado, e nunca de literal de código** (`FR-392`).
             #
@@ -6020,13 +6417,12 @@ def _tela_do_requerimento(
             # reconstituível depois de o Edital mudar (`FR-393`).
             "declaracao": _declaracao_da_tela(conteudo, vigente, enviado),
             "versao_exibida": str(versao.id),
-            # **Anunciado antes da tentativa** (`UX-054`): descobrir o que falta no clique é o
-            # defeito que a auditoria de UX deste repositório já nomeou.
-            "faltando": faltando,
-            # **O enviado é lido, e leitura usa rótulo** — nunca o código guardado. Sem esta linha
-            # a tela mostrava `PARDA`, `F` e `DE_0_5_A_1` a quem acabara de escolher *Parda*,
-            # *Feminino* e *De meio a 1 salário mínimo*. Foi o percurso do `C8` que encontrou.
-            "grupos_legiveis": _linhas_do_requerimento(vigente) if vigente else [],
+            "erro_do_aceite": erros.get("aceite", ""),
+            "foco_no_aceite": next(iter(erros), "") == "aceite",
+            # O texto que ela aceitou é o que está na página: a versão é a mesma (FR-14815).
+            "aceite_dado": bool(
+                tentativa and tentativa["aceite"] and tentativa["versao"] == str(versao.id)
+            ),
             "pode_atualizar": pode_atualizar,
             "conferindo": conferindo,
             # A revisão que esta tela exibe, para o `POST` seguinte declarar contra o que ela viu.
@@ -6035,6 +6431,56 @@ def _tela_do_requerimento(
             **mensagens,
             "recusa": recusa.detail if recusa else mensagens["recusa"],
         },
+    )
+
+
+@require_http_methods(["POST"])
+@resposta_privada
+def requerimento_conferir_mudanca(request, inscricao_id):
+    """Como ficaria uma parte da atualização, **sem gravar nada** (246, FR-14813).
+
+    Só o script a chama, ao concluir a edição de uma parte. A regra que diz o que falta e a forma de
+    ler cada valor são as do servidor; o script só põe a resposta no lugar.
+    """
+    if not identidade_do_candidato.ha_sessao(request):
+        acesso = _ao_acesso_sem_sessao(request)["Location"]
+        return JsonResponse({"sessao": False, "acesso": acesso}, status=401)
+    registro, identidade, versao = _inscricao_do_titular(request, inscricao_id)
+    vigente = exigencia_do_requerimento.vigente_de(registro)
+    chave = request.POST.get("parte", "")
+    if (
+        vigente is None
+        or vigente.status != requerimento_nomes.ENVIADO
+        or chave not in partes_do_requerimento.LINHAS
+    ):
+        raise Http404
+    try:
+        ficaria = preencher_requerimento.como_ficaria(vigente, _declarado(request))
+    except DomainError as recusa:
+        return _recusa_em_dados(registro, recusa)
+    menor = _menor_na_leitura(ficaria)
+    lidas = partes_do_requerimento.leitura(
+        ficaria,
+        menor=menor,
+        original=vigente,
+        sabidos=_sabidos_por_parte(registro, identidade, versao.content),
+    )
+    return JsonResponse(
+        {
+            "menor": menor,
+            # Por parte, e não só na pedida: corrigir a data pode abrir a do responsável.
+            "faltas": {
+                parte.chave: [
+                    campo for campo, _ in partes_do_requerimento.faltas(parte, ficaria, menor=menor)
+                ]
+                for parte in partes_do_requerimento.da_pessoa(menor=menor)[:-1]
+            },
+            "mudou": any(linha.get("mudou") for lida in lidas for linha in lida["linhas"]),
+            "partes": {
+                lida["chave"]: render_to_string("portal/_parte_lida.html", {"lida": lida})
+                for lida in lidas
+            },
+        }
     )
 
 

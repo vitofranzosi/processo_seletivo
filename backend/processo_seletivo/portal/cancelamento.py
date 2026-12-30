@@ -26,8 +26,14 @@ from processo_seletivo.apoio.application import tentativas
 from processo_seletivo.apoio.domain.nomes import CANCELAR_INSCRICAO
 from processo_seletivo.inscricoes.application import cancelamento as nucleo
 from processo_seletivo.inscricoes.application.mensagem import enviar_aviso_de_cancelamento
+from processo_seletivo.inscricoes.application.suspensao import suspensao_aberta
 from processo_seletivo.inscricoes.domain.autenticidade import (
     codigo_de_verificacao_do_cancelamento,
+)
+from processo_seletivo.inscricoes.domain.periodo import (
+    SUSPENSO,
+    periodo_de_inscricoes,
+    recebe_inscricoes,
 )
 from processo_seletivo.inscricoes.infrastructure import comprovante_pdf
 from processo_seletivo.inscricoes.models import CancelamentoDaInscricao, Inscricao
@@ -117,6 +123,8 @@ def cancelar(request, inscricao_id):
             "inscricao": registro,
             **_resumo(request, registro, versao),
             "fim": admitida.fim,
+            # Suspensas as inscrições, cancelar é possível e inscrever-se de novo, não (194).
+            "suspensao": suspensao_aberta(registro.edital_id),
             "motivos": nucleo.Motivo.choices,
             **views._mensagens(request),
         },
@@ -261,9 +269,8 @@ def cancelada(request, inscricao_id):
     if registro.status != Inscricao.Status.CANCELADA:
         return redirect(reverse("portal:inscricao", args=[registro.id]))
     agora = timezone.now()
-    from processo_seletivo.inscricoes.application.suspensao import suspensao_aberta
-    from processo_seletivo.inscricoes.domain.periodo import recebe_inscricoes
-
+    suspensao = suspensao_aberta(registro.edital_id)
+    periodo = periodo_de_inscricoes(versao.content, agora, suspensao=suspensao)
     return render(
         request,
         "portal/inscricao_cancelada.html",
@@ -272,11 +279,12 @@ def cancelada(request, inscricao_id):
             **_resumo(request, registro, versao),
             "cancelamento": registro.cancelamento,
             "fim": nucleo.admissao(registro, agora=agora, conteudo=versao.content).fim,
+            "suspensas": periodo.estado == SUSPENSO,
             "recebe_inscricoes": recebe_inscricoes(
                 status=registro.edital.status,
                 conteudo=versao.content,
                 agora=agora,
-                suspensao=suspensao_aberta(registro.edital_id),
+                suspensao=suspensao,
             ),
             **views._mensagens(request),
         },

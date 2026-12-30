@@ -59,6 +59,7 @@ from processo_seletivo.shared.api.problems import DomainError
 from processo_seletivo.shared.application.commands import command_context
 from processo_seletivo.shared.canonical import canonical_bytes, canonical_sha256
 from processo_seletivo.shared.idempotency import finish, reserve
+from processo_seletivo.shared.leitura_unica import uma_vez
 from processo_seletivo.shared.tempo import ZONA
 
 PERMISSAO = "resultado:publicar"
@@ -191,6 +192,7 @@ def cadeia(edital):
     )
 
 
+@uma_vez
 def vigente(edital):
     """O ato que ninguém sucedeu, ou `None`."""
     return (

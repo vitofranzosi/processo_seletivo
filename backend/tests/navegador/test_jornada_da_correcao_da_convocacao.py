@@ -169,7 +169,8 @@ def test_corrigida_na_gestao_o_convocado_complementa_e_envia(tela, fx, pdfs):
     candidata.goto(tela.servidor.url + reverse("portal:requerimento", args=[pessoa.id]))
     candidata.locator("#aceite").check()
     candidata.get_by_role("button", name="Enviar requerimento").click()
-    candidata.wait_for_load_state()
+    # Enviado, a página volta à convocação (246, FR-14814).
+    expect(candidata).to_have_url(re.compile(r"/convocacao$"))
     sem_rolagem_horizontal(candidata)
     tela.capturar(candidata, "portal-requerimento-enviado")
     assert preencher.vigente_de(pessoa).status == nomes_do_requerimento.ENVIADO

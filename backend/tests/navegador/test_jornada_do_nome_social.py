@@ -3,6 +3,7 @@
 `NAVEGADOR_CAPTURAS=<pasta>` grava os passos.
 """
 
+import re
 from datetime import date
 
 import pytest
@@ -62,6 +63,27 @@ def test_lia_informa_e_quem_confere_ve_os_dois(tela, fx, largura):  # noqa: F811
     expect(pagina.locator("main")).to_contain_text(LIA.split()[0])
     expect(pagina.locator("main")).not_to_contain_text(civil)
     tela.capturar(pagina, f"243-2-convocacao-{largura}")
+
+    # No Requerimento em etapas (246), os dois nomes, com o social primeiro e o civil identificado.
+    pagina.goto(endereco(tela, "portal:requerimento", cenario.pessoa.id))
+    lidos = pagina.locator(".quem-e .lido")
+    expect(lidos).to_have_text(
+        [
+            re.compile(f"Nome social.*{LIA}"),
+            re.compile(f"Nome civil.*{civil}"),
+            re.compile("CPF"),
+            "Alterar dados cadastrais",
+        ]
+    )
+    rotulos = pagina.evaluate(
+        """() => [...document.querySelectorAll('.quem-e .lido')].slice(1, 3).map((lido) => {
+          const antes = getComputedStyle(lido.querySelector('.valor-do-lido'), '::before').content;
+          return lido.querySelector('.nome-do-lido').offsetWidth > 1 || antes !== 'none';
+        })"""
+    )
+    assert rotulos == [True, True], "nenhum nome aparece sem dizer qual é"
+    sem_rolagem_horizontal(pagina)
+    tela.capturar(pagina, f"243-6-requerimento-{largura}")
 
     gestao = tela.gestao("carlos", ["gestor"])
     gestao.goto(

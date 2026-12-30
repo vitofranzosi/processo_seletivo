@@ -1,0 +1,39 @@
+{% comment %}
+A conferência, que sai **do que está gravado** (246, FR-14804): o que a pessoa lê aqui é o que ela
+envia, venha de que aba vier. Se outra janela gravar no meio, o envio é recusado e a página se refaz.
+{% endcomment %}
+<form method="post" action="{% url 'portal:requerimento' inscricao.id %}" id="formulario-do-requerimento" novalidate data-sem-recarregar>
+  {% csrf_token %}
+  <input type="hidden" id="versao-exibida" name="versao_exibida" value="{{ versao_exibida }}">
+  <input type="hidden" id="revisao-exibida" name="revisao" value="{{ revisao }}">
+  <input type="hidden" id="declaracao-exibida" name="declaracao_exibida" value="{{ declaracao }}">
+  <input type="hidden" name="parte" value="conferir">
+  <section class="painel passo" aria-labelledby="titulo-da-parte">
+    {% include "portal/_progresso_do_requerimento.html" %}
+    <div class="titulo-do-passo">
+      {% if not destino.na_inscricao %}<p class="posicao">Etapa {{ progresso.numero }} de {{ progresso.total }}</p>{% endif %}
+      <h2 id="titulo-da-parte" tabindex="-1">Confira antes de enviar</h2>
+      {% if de_antes %}<p>Estas respostas vieram do seu último requerimento. Mude o que não vale mais.</p>{% endif %}
+    </div>
+    {% for lida in partes_lidas %}
+    <section class="assunto para-conferir" aria-labelledby="lida-{{ lida.chave }}">
+      <div class="sobre-o-assunto"><h3 id="lida-{{ lida.chave }}">{{ lida.nome }}</h3></div>
+      <a class="editar" href="?parte={{ lida.chave }}&amp;conferindo=1">Editar<span class="oculto"> {{ lida.nome|lower }}</span></a>
+      <div class="respostas-do-assunto">{% include "portal/_parte_lida.html" %}</div>
+    </section>
+    {% endfor %}
+    {% include "portal/_a_inscricao_na_conferencia.html" %}
+    {% include "portal/_declaracao_do_requerimento.html" %}
+    <div class="pe-do-passo">
+      {% comment %}Sem o verde de concluído: respondido não é enviado (UX-4172).{% endcomment %}
+      <p class="salvo"><strong>Ainda não enviado.</strong> {% if salvo %}Respostas salvas às {{ salvo|date:"H\hi" }}.{% else %}Suas respostas estão salvas.{% endif %}</p>
+      <div>
+        <div class="recado-do-salvamento" id="recado-do-salvamento" role="alert" hidden></div>
+        <div class="acoes-do-passo">
+          <button type="submit" name="enviar" value="1" class="principal">Enviar requerimento</button>
+          <a class="discreto" href="?parte=renda">Voltar</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</form>

@@ -891,7 +891,7 @@ Cada caso aponta o requisito que o rege. Os casos com letra são cenários da va
   foi ‹encerrado / cancelado›, e não é mais possível enviar o Requerimento de Matrícula pelo portal."*
   e *"Voltar à convocação"*, sem formulário, e o GET MUST NOT criar rascunho. O rascunho que houver
   continua legível (FR-373 da `029`, revista; D-020).
-- **FR-3755**: Enviado o Requerimento numa chamada que pede documento, o aviso do envio MUST ser
+- **FR-3755** *(revista pela `246` em 2026-12-29: o aviso aparece na própria página da convocação, e diz "Veja abaixo")*: Enviado o Requerimento numa chamada que pede documento, o aviso do envio MUST ser
   *"Requerimento de Matrícula enviado. Veja na convocação se ainda falta algum documento."*, com
   *"Voltar à convocação"* na mesma página. Sem documento, o aviso continua o de hoje.
 

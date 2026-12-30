@@ -282,6 +282,8 @@ sessão de demonstração não vale com a marca de produção ligada.
   MUST ser recalculado a cada requisição, e MUST NOT guardar papel na sessão.
 - **FR-3018**: Sem vínculo vigente na unidade ativa, MUST NOT haver `Actor` — e por isso nenhuma
   autorização derivada de comissão ou presidência o alcança.
+  *(Emendada em 30/12/2026 pela `249`, FR-15200: integrar comissão ativa de Processo da unidade que não
+  terminou também basta. A garantia de cortar tudo num gesto passou à suspensão na unidade, FR-15208.)*
 - **FR-3019**: A unidade ativa inicial MUST ser a primeira unidade, em ordem de código, em que a
   pessoa tem vínculo vigente; sem nenhuma, o escopo institucional, se houver vínculo nele. A troca
   MUST aceitar só escopo com vínculo vigente, MUST NOT carregar permissão de um para o outro, e MUST

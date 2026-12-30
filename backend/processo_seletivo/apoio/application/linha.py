@@ -1,15 +1,20 @@
-"""A linha do tempo: o que a pessoa fez, tentou e pediu (236, FR-13826).
+"""A história: o que a pessoa fez e tentou, e o que a instituição fez (236, FR-13826; 247).
 
-Três fontes: a trilha, lida **por ator** (decisão 007) — todo ato do candidato leva o identificador
-dele —; as tentativas não concluídas; e os pedidos de código, cujo uso é o registro da entrada.
+Quatro fontes: a trilha, lida **por ator** (decisão 007), porque todo ato do candidato leva o
+identificador dele; as tentativas não concluídas; os pedidos de código, cujo uso é o registro da
+entrada; e os atos da instituição que a pessoa já vê no portal (`historia.py`).
+
+**Entrar no portal não é história da inscrição** (FR-14941): os códigos e as entradas ficam à parte,
+e o mesmo fato repetido em seguida vira uma linha. Nove pedidos escondiam a falha do sistema.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from django.db.models import Q
 from django.utils import timezone
 
-from processo_seletivo.apoio.domain import frases, nomes
+from processo_seletivo.apoio.application import historia
+from processo_seletivo.apoio.domain import exposicao, frases, nomes
 from processo_seletivo.apoio.models import TentativaNaoConcluida
 from processo_seletivo.auditoria.models import RegistroAuditoria
 from processo_seletivo.identidade.models import TETO_DE_TENTATIVAS, DesafioDeAcesso
@@ -40,7 +45,7 @@ _PEDIDO = {
         "Confirmou com o código",
     ),
 }
-ACEITO = "Aceito pelo correio"
+ACEITO = "Saiu do GPS"
 _ENVIO = {
     DesafioDeAcesso.Envio.ACEITO: (ACEITO, FEZ),
     DesafioDeAcesso.Envio.NAO_ENVIADO: ("Não saiu", RECUSADO),
@@ -71,12 +76,22 @@ class Evento:
     edital: str = ""
     edital_id: object = None
     referencia: str = ""
+    #: Quem agiu, em palavras: "A pessoa", "Instituição" ou "Não concluiu".
+    quem: str = "A pessoa"
+    #: Código e entrada no portal: ficam recolhidos, fora da história.
+    de_acesso: bool = False
+    #: Quantas vezes seguidas o mesmo fato aconteceu, e a primeira delas.
+    vezes: int = 1
+    desde: object = None
 
 
 @dataclass(frozen=True)
 class Linha:
     eventos: list
     ha_mais: bool
+    #: As entradas no portal e os pedidos de código, com as repetições juntas.
+    acessos: tuple = ()
+    quantos_acessos: int = 0
 
 
 def da_pessoa(ator, conta, enderecos, inscricoes, *, edital_id=None, todos=False):
@@ -84,14 +99,62 @@ def da_pessoa(ator, conta, enderecos, inscricoes, *, edital_id=None, todos=False
     quantos = TETO if todos else RECENTES
     editais = {i.edital_id: i.edital for i in inscricoes}
     requisitos = _nomes_dos_requisitos(inscricoes)
+    da_historia = [i for i in inscricoes if edital_id is None or str(i.edital_id) == str(edital_id)]
     eventos = [
         *_da_trilha(ator, conta, inscricoes, editais, requisitos, edital_id, quantos),
         *_das_tentativas(ator, conta, enderecos, requisitos, edital_id, quantos),
+        *historia.da_instituicao(da_historia, _conteudos(inscricoes), _da_instituicao),
     ]
     if edital_id is None:
         eventos += _dos_pedidos(enderecos, quantos, [i.pk for i in inscricoes])
     eventos.sort(key=lambda evento: evento.quando, reverse=True)
-    return Linha(eventos=eventos[:quantos], ha_mais=len(eventos) > quantos)
+    # Quem pede "todos" quer cada registro, com o seu instante.
+    juntar = list if todos else _juntas
+    acessos = [evento for evento in eventos if evento.de_acesso]
+    demais = juntar([evento for evento in eventos if not evento.de_acesso])
+    return Linha(
+        eventos=demais[:quantos],
+        # Pela conta de antes de juntar: cada fonte para no teto, e as linhas juntas são menos.
+        ha_mais=len(eventos) > quantos,
+        acessos=tuple(juntar(acessos)[:quantos]),
+        quantos_acessos=len(acessos),
+    )
+
+
+def _da_instituicao(quando, titulo, edital, detalhe):
+    return Evento(
+        quando=quando,
+        titulo=titulo,
+        selo="",
+        tom=INFORMA,
+        detalhe=detalhe,
+        edital=f"{edital.number}/{edital.year}",
+        edital_id=edital.pk,
+        quem="Instituição",
+    )
+
+
+def _juntas(eventos):
+    """O mesmo fato repetido em seguida vira uma linha, com quantas vezes e desde quando."""
+    juntos = []
+    for evento in eventos:
+        anterior = juntos[-1] if juntos else None
+        # A falha do sistema tem código próprio, e cada uma se investiga: não se junta.
+        if anterior is not None and not evento.referencia and _igual(anterior, evento):
+            juntos[-1] = replace(anterior, vezes=anterior.vezes + 1, desde=evento.quando)
+        else:
+            juntos.append(evento)
+    return juntos
+
+
+def _igual(um, outro):
+    return (um.titulo, um.selo, um.detalhe, um.edital_id, um.quem) == (
+        outro.titulo,
+        outro.selo,
+        outro.detalhe,
+        outro.edital_id,
+        outro.quem,
+    )
 
 
 def do_endereco(endereco):
@@ -105,7 +168,7 @@ def do_endereco(endereco):
             ]
         ),
     ]
-    return sorted(eventos, key=lambda evento: evento.quando, reverse=True)
+    return _juntas(sorted(eventos, key=lambda evento: evento.quando, reverse=True))
 
 
 def _dos_pedidos(enderecos, quantos, inscricoes=()):
@@ -125,9 +188,9 @@ def _dos_pedidos(enderecos, quantos, inscricoes=()):
             detalhe += ", e ele foi cancelado." if erros >= TETO_DE_TENTATIVAS else "."
         elif pedido.consumido_em is None and pedido.expira_em <= agora:
             detalhe += " Nenhum código digitado até o prazo."
-        eventos.append(Evento(pedido.criado_em, pediu, selo, tom, detalhe))
+        eventos.append(Evento(pedido.criado_em, pediu, selo, tom, detalhe, de_acesso=True))
         if pedido.consumido_em:
-            eventos.append(Evento(pedido.consumido_em, usou, "Código certo", FEZ))
+            eventos.append(Evento(pedido.consumido_em, usou, "Código certo", FEZ, de_acesso=True))
     return eventos
 
 
@@ -159,13 +222,27 @@ def nao_concluidas(ator, conta, enderecos):
     return consulta.count(), _da_tentativa(ultima, {})
 
 
+def falha_mais_recente(ator, conta, enderecos):
+    """A última vez que o sistema falhou com a pessoa, no período guardado, ou `None`."""
+    ultima = (
+        _tentativas_da_conta(ator, conta, enderecos)
+        .filter(natureza=nomes.FALHA)
+        .select_related("edital")
+        .order_by("-ocorrida_em")
+        .first()
+    )
+    return None if ultima is None else _da_tentativa(ultima, {})
+
+
 def _da_tentativa(tentativa, requisitos):
     falha = tentativa.natureza == nomes.FALHA
     faltou = [
         requisitos[item] for item in tentativa.detalhe.get("requisitos", ()) if item in requisitos
     ]
     partes = [frases.motivo(tentativa.motivo) + (": " + ", ".join(faltou) if faltou else "") + "."]
-    if tamanho := tentativa.detalhe.get("tamanho"):
+    # O tamanho só ajuda quando foi ele que impediu.
+    tamanho = tentativa.detalhe.get("tamanho")
+    if tamanho and tentativa.motivo == "file_too_large":
         partes.append(f"Arquivo de {tamanho_legivel(tamanho)}.")
     edital = tentativa.edital if tentativa.edital_id else None
     return Evento(
@@ -177,6 +254,8 @@ def _da_tentativa(tentativa, requisitos):
         edital=f"{edital.number}/{edital.year}" if edital else "",
         edital_id=tentativa.edital_id,
         referencia=tentativa.referencia if falha else "",
+        quem="Não concluiu",
+        de_acesso=tentativa.ato == nomes.PEDIR_CODIGO and not falha,
     )
 
 
@@ -215,10 +294,7 @@ def _detalhe_do_ato(registro, requisitos):
     detalhe = registro.detalhe or {}
     if registro.operation in ("ANEXAR", "REMOVER"):
         nome = requisitos.get(registro.reason.removeprefix("requisito ").strip(), "")
-        tamanho = tamanho_legivel(detalhe["tamanho"]) if detalhe.get("tamanho") else ""
-        return ", ".join(parte for parte in (nome, tamanho) if parte) + (
-            "." if nome or tamanho else ""
-        )
+        return f"{nome}." if nome else ""
     if registro.operation == "ALTERAR_CADASTRO":
         campos = [frases.CAMPOS_DO_CADASTRO.get(c, c) for c in detalhe.get("campos", ())]
         return "Mudou: " + ", ".join(campos) + "." if campos else ""
@@ -254,17 +330,27 @@ def _de_qual_inscricao(inscricoes):
     return dono
 
 
+def _conteudos(inscricoes):
+    from processo_seletivo.publicacoes.application.selectors import aquecer_a_versao_vigente
+
+    vigentes = aquecer_a_versao_vigente({inscricao.edital_id for inscricao in inscricoes})
+    return {edital_id: versao.content for edital_id, versao in vigentes.items()}
+
+
 def _nomes_dos_requisitos(inscricoes):
     """`{requisito: nome}` do conteúdo vigente dos Editais em que a pessoa se inscreveu."""
     from processo_seletivo.inscricoes.application.rascunho import requisitos_da_inscricao
-    from processo_seletivo.publicacoes.application.selectors import versoes_vigentes
 
-    vigentes = versoes_vigentes(edital_ids={inscricao.edital_id for inscricao in inscricoes})
+    conteudos = _conteudos(inscricoes)
+    # O documento que só existe para a lista reservada diz qual é ela (247, FR-14923).
+    trocas = {e: exposicao.nomes_reservados(conteudo) for e, conteudo in conteudos.items()}
     return {
-        str(requisito["id"]): requisito.get("name", "")
+        str(requisito["id"]): exposicao.sem_os_nomes(
+            requisito.get("name", ""), trocas[inscricao.edital_id]
+        )
         for inscricao in inscricoes
-        if inscricao.edital_id in vigentes
-        for requisito in requisitos_da_inscricao(vigentes[inscricao.edital_id].content, inscricao)
+        if inscricao.edital_id in conteudos
+        for requisito in requisitos_da_inscricao(conteudos[inscricao.edital_id], inscricao)
     }
 
 

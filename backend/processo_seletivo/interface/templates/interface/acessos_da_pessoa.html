@@ -1,0 +1,38 @@
+{% extends "interface/base.html" %}{% load interface_extras estaticos %}
+{% block titulo %}{{ nome }} — {{ nivel.titulo }}{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/telas/acessos.css' %}">{% endblock %}
+{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} <a href="{% url nivel.rota %}">{{ navegacao.secao_atual }}</a> › <span aria-current="page">{{ nome }}</span></nav>{% endblock %}
+{% block conteudo %}
+{% comment %} Por que a pessoa entra na unidade (249, FR-15215): cada vínculo, com quem o criou. {% endcomment %}
+<h1>{{ nome }}</h1>
+<p class="sub">{{ pessoa.email }} — {{ nome_da_unidade }}</p>
+
+{% if request.GET.feito == "suspender" %}<p class="sucesso" role="status">Acesso suspenso nesta unidade. Vale na próxima ação da pessoa.</p>{% endif %}
+{% if request.GET.feito == "reativar" %}<p class="sucesso" role="status">Suspensão revertida. O acesso volta na próxima ação da pessoa.</p>{% endif %}
+
+{% if not pessoa.is_active %}<p class="aviso" role="status"><strong>Suspensa pela administração institucional, em todas as unidades.</strong> Só ela reverte.</p>{% endif %}
+{% if suspensao %}<p class="aviso" role="status"><strong>Suspensa nesta unidade desde {{ suspensao.suspensa_em|date:"d/m/Y H:i" }}, por {{ suspensa_por }}.</strong> Motivo: {{ suspensao.motivo }} O que está abaixo fica parado, e volta com a reversão.</p>{% endif %}
+
+<section aria-labelledby="papeis-titulo" class="quem-atua">
+  <h2 id="papeis-titulo">Pelos papéis na unidade</h2>
+  {% if papeis %}
+  <ul>{% for papel in papeis %}<li><strong>{{ papel.nome }}</strong>{% if papel.alcance %}: {{ papel.alcance|inicial_minuscula }}{% endif %} Concedido por {{ papel.por }} em {{ papel.desde|date:"d/m/Y" }}. Motivo: {{ papel.motivo }}</li>{% endfor %}</ul>
+  {% else %}<p class="ajuda">Nenhum papel.</p>{% endif %}
+</section>
+
+<section aria-labelledby="comissoes-titulo" class="quem-atua">
+  <h2 id="comissoes-titulo">Pelas comissões</h2>
+  {% if comissoes %}
+  <ul>{% for item in comissoes %}<li><strong>{{ item.membro.processo.institutional_code }}</strong>, {{ item.membro.processo.title }}: {{ item.membro.get_funcao_display|lower }}. Incluída por {{ item.por }} em {{ item.membro.criado_em|date:"d/m/Y" }}.</li>{% endfor %}</ul>
+  <p class="ajuda">{% if papeis %}Termina com a saída da comissão ou o fim do Processo; os papéis continuam.{% else %}Entra só por aqui: vê apenas {{ comissoes|length|plural:"esse Processo,esses Processos" }}, e perde o acesso com a saída da comissão ou o fim do Processo.{% endif %}</p>
+  {% else %}<p class="ajuda">Não integra comissão de Processo em andamento.</p>{% endif %}
+</section>
+
+{% if pode_agir %}
+<form method="post" action="{% if suspensao %}{% url 'interface:acessos-pessoa-reverter' pessoa.username %}{% else %}{% url 'interface:acessos-pessoa-suspender' pessoa.username %}{% endif %}">
+  {% csrf_token %}
+  <input type="hidden" name="acao" value="conferir">
+  <button type="submit" class="{% if suspensao %}botao secundario{% else %}acao perigoso{% endif %}">{% if suspensao %}Reverter a suspensão{% else %}Suspender nesta unidade{% endif %}</button>
+</form>
+{% endif %}
+{% endblock %}

@@ -11,8 +11,10 @@ from processo_seletivo.divulgacao.models import (
     PublicacaoResultado,
     SituacaoDivulgada,
 )
+from processo_seletivo.shared.leitura_unica import uma_vez
 
 
+@uma_vez
 def vigente_do_marco(*, edital, marco_id, lista_id=None):
     """A publicação sem sucessora **daquele recorte**, ou `None` quando nada foi divulgado ainda.
 
@@ -75,6 +77,7 @@ def historico_do_marco(*, edital, marco_id):
     ]
 
 
+@uma_vez
 def situacoes_do_candidato(inscricao):
     """**Todas** as situações vigentes da Inscrição, uma por marco divulgado (FR-057, FR-061).
 

@@ -21,6 +21,7 @@ from processo_seletivo.interface import (
     novidades_do_gps,
     prototipo_do_assistente,
     relatorio,
+    reprogramacao,
     resultados_da_etapa,
     suspensao,
     trilha_da_unidade,
@@ -107,6 +108,18 @@ urlpatterns = [
         name="formalizacao-exportar-pessoa",
     ),
     path("acessos", acessos.lista, {"nivel": "unidade"}, name="acessos"),
+    # Por que a pessoa entra, e a suspensão só nesta unidade (249).
+    path("acessos/pessoas/<str:identificador>", acessos.pessoa_na_unidade, name="acessos-pessoa"),
+    path(
+        "acessos/pessoas/<str:identificador>/suspender",
+        acessos.suspender_na_unidade,
+        name="acessos-pessoa-suspender",
+    ),
+    path(
+        "acessos/pessoas/<str:identificador>/reverter",
+        acessos.reverter_na_unidade,
+        name="acessos-pessoa-reverter",
+    ),
     path("acessos/conceder", acessos.conceder, {"nivel": "unidade"}, name="acessos-conceder"),
     path(
         "acessos/vinculos/<uuid:vinculo_id>/revogar",
@@ -339,6 +352,13 @@ urlpatterns = [
     # Partir de um Edital anterior (023). Fora do POST da etapa porque não é gravação de etapa:
     # é um ato só, sobre um rascunho que precisa estar vazio.
     path("editais/<uuid:edital_id>/reaproveitar", views.reaproveitar, name="reaproveitar"),
+    # Reprogramar o Cronograma do rascunho (244): ver, calcular e gravar, numa rota só. Fora do POST
+    # da etapa porque é opcional: quem não a abre não encontra diferença nenhuma no passo.
+    path(
+        "editais/<uuid:edital_id>/reprogramar-cronograma",
+        reprogramacao.reprogramar,
+        name="reprogramar-cronograma",
+    ),
     # Partir de um arquivo de configuração (183): escolher e conferir, confirmar, e marcar um item
     # da importação como conferido. Fora do POST da etapa pela razão do reaproveitamento.
     path("editais/<uuid:edital_id>/importar", importacao.importar, name="importar"),

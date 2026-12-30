@@ -37,7 +37,7 @@ ficou anos sem efeito nenhum.
 novo. Não é redundância — a segunda passada é a que concede privilégio sobre as tabelas que as
 migrations acabaram de criar. O comando informa quantas protegeu, no formato `N de M`; se o
 primeiro número vier `0`, a segunda passada não rodou. O `M` cresce a cada tabela append-only nova
-— eram 18, depois 34, depois 40 com os avisos da `066`, eram **41** com as vagas acrescidas da `097`, eram **44** com a identidade institucional da `106`, eram **46** com a suspensão de pessoa da `107`, eram **49** com os documentos da convocação da `115`, eram **53** com a entrega documental à formalização da `117`, eram **55** com a publicação das inscrições da `148`, eram **58** com a publicação de convocados da `149`, eram **59** com a vaga não preenchida da `155`, eram **61** com os pareceres da deliberação e a exposição ao parecer da `165`, eram **65** com o vídeo, a abertura, o encaminhamento e a eliminação da verificação por vídeo da `166`, eram **66** com os atos de habilitação do assistente da `170`, eram **69** com o ato, o horário publicado e o documento da agenda da `167`, eram **78** com os nove atos append-only da coincidência de CPF da `182`, eram **81** com a sequência de convocação, a história externa e a chamada externa da `184`, eram **83** com a publicação do resultado da Etapa e os desfechos publicados da `185`, eram **85** com o início e as prorrogações da validade do processo seletivo da `187`, eram **86** com o cancelamento da inscrição da `190`, eram **87** com os comunicados do Edital da `192`, eram **89** com a suspensão e a retomada das inscrições da `194`, eram **91** com a renúncia à vaga e a decisão que a torna sem efeito da `208`, eram **97** com as seis da integração com o ifes-ads da `210`, eram **98** com a orientação de atendimento da `214`, eram **99** com a revisão do não atendimento da `212`, eram **100** com o texto da comissão para depois da vaga confirmada, da `241`, são **101** com o histórico do nome social da `243` — e é por isso que a armadilha é o zero,
+— eram 18, depois 34, depois 40 com os avisos da `066`, eram **41** com as vagas acrescidas da `097`, eram **44** com a identidade institucional da `106`, eram **46** com a suspensão de pessoa da `107`, eram **49** com os documentos da convocação da `115`, eram **53** com a entrega documental à formalização da `117`, eram **55** com a publicação das inscrições da `148`, eram **58** com a publicação de convocados da `149`, eram **59** com a vaga não preenchida da `155`, eram **61** com os pareceres da deliberação e a exposição ao parecer da `165`, eram **65** com o vídeo, a abertura, o encaminhamento e a eliminação da verificação por vídeo da `166`, eram **66** com os atos de habilitação do assistente da `170`, eram **69** com o ato, o horário publicado e o documento da agenda da `167`, eram **78** com os nove atos append-only da coincidência de CPF da `182`, eram **81** com a sequência de convocação, a história externa e a chamada externa da `184`, eram **83** com a publicação do resultado da Etapa e os desfechos publicados da `185`, eram **85** com o início e as prorrogações da validade do processo seletivo da `187`, eram **86** com o cancelamento da inscrição da `190`, eram **87** com os comunicados do Edital da `192`, eram **89** com a suspensão e a retomada das inscrições da `194`, eram **91** com a renúncia à vaga e a decisão que a torna sem efeito da `208`, eram **97** com as seis da integração com o ifes-ads da `210`, eram **98** com a orientação de atendimento da `214`, eram **99** com a revisão do não atendimento da `212`, eram **100** com o texto da comissão para depois da vaga confirmada, da `241`, eram **102** com a suspensão na unidade e a reversão dela, da `249`, são **103** com o histórico do nome social da `243` — e é por isso que a armadilha é o zero,
 e não o total.
 
 **Depois dos três, o `make preparar` semeia as Unidades** de
@@ -208,6 +208,13 @@ habilitava saiu na `010`, e o candidato entra por código enviado ao e-mail. A c
 como armadilha — `production.py` recusa subir com ela ligada (`portal/identidade.py`,
 `provedor_de_demonstracao`, que ninguém chama).
 
+**Integrar a comissão basta para entrar (249), e quem entra só por ela vê só os Processos dela.** O ator vem sem permissão e com
+`so_pela_comissao`, lido a cada ação em `acessos.acesso_da_pessoa`: nada é gravado como papel. Quatro armadilhas: **tela nova que liste
+Processo ou Edital da unidade** passa por `leitura_do_nao_publicado`, ou mostra a unidade inteira a quem só avalia; `vigentes()` diz o que não foi
+revogado, e quem pergunta "essa pessoa atua?" usa `que_valem()`, que tira a suspensa; a suspensão **na unidade** é outra tabela, e não a
+institucional; e o seletor de demonstração não tem vínculo nem suspensão, de modo que acesso só se verifica pela entrada institucional
+(`tests/homologacao`).
+
 **Os avisos aos candidatos (066) não saem no clique.** A confirmação grava o aviso e responde; quem
 envia é `manage.py despachar_avisos`, que em produção roda num timer a cada minuto e, em
 desenvolvimento, **ninguém roda por você**: rode-o à mão depois de confirmar, e a mensagem sai no
@@ -301,6 +308,20 @@ fila, a quem for, sai por `envios.enviar`**, com um tipo e uma frase em `apoio/d
 pedido de código dura até o prazo de guarda, e a limpeza diária só lhe tira os resumos; e o log leva a correlação de toda linha escrita dentro de
 uma requisição, com o código de referência da página de erro nas de erro — `raise_request_exception = False` no cliente de teste mostra a página.
 
+**O Requerimento de Matrícula é uma página por parte (246), e `GET` sem parte abre onde falta algo.** Teste que
+procura um campo ou a declaração na página abre a parte dela (`?parte=contato`, `renda`, `conferir`) e grava antes o que
+a conferência exige; no navegador, `percorrer` e `preencher` (`tests/navegador/test_jornada_do_requerimento.py`) fazem o
+caminho. Campo novo entra numa das tuplas de `portal/requerimento.py` e no template da parte. O script pede a resposta em
+dados (`X-Sem-Recarregar`): ação nova dessa página que devolva HTML a ele aparece à pessoa como falta de internet.
+
+**A base de CEP vem com o sistema (245), e responde também na suíte.** É o arquivo
+`requerimentos/dados/ceps.zip`, lido por faixa a cada consulta: não há tabela, carga nem rotina, e
+ninguém roda nada no servidor. Trocar os dados é rodar `backend/scripts/atualizar_base_de_cep.py` na
+máquina de quem desenvolve e entregar o arquivo num PR. Duas armadilhas: caso que grava um CEP real tem
+o município e a UF **trocados pelos do CEP**, e quem precisa do endereço digitado usa CEP vazio ou
+`sem_base(monkeypatch)` (`tests/fixtures/cep.py`); e, na jornada de navegador, município e UF ficam
+fechados depois do CEP — `preencher`, de `tests/navegador/test_jornada_do_requerimento.py`, já trata.
+
 **A página do diagnóstico (224) só abre na entrada institucional, e a mensagem de teste é a décima
 terceira situação de envio.** "Diagnóstico do ambiente" fica na gestão, ao lado de Unidades e do
 Assistente do Edital, com a permissão `ambiente:diagnosticar` do Administrador institucional; com o
@@ -340,6 +361,12 @@ igual ao inexistente; o que a pessoa pode fazer sai de `apoio/application/possib
 linha, e a frase dele, em `apoio/domain/frases.py` (operação da trilha fora de `ATOS_DA_PESSOA` não aparece na linha do tempo, e motivo sem frase aparece como código); a página da
 equipe monta o ator da pessoa e chama `atividades.ler`, e não abre sessão em nome dela; o termo da busca fica na sessão, e nunca no endereço; e a folha é
 `interface/telas/apoio.css`, porque o nginx só serve as pastas de estáticos que o §14 do manual nomeia, e os templates, `interface/apoio/`, onde os guardiões os leem.
+
+**O Apoio mostra a situação do portal, e não uma tradução dela (247).** O bloco "Sua situação" sai de `ler_a_situacao` (`portal/views.py`), do modelo `portal/_situacao_da_inscricao.html` e da folha
+`shared/situacao.css`, os mesmos nas duas telas: no Apoio, com `consulta=True`, link vira texto. Cinco armadilhas: **situação nova no portal** precisa de linha em `portal/situacao.py::TOM` e em `apoio/domain/natureza.py`, e
+a suíte reprova a que faltar; link novo no bloco precisa do ramo de `consulta`, ou leva quem atende à conta da pessoa; **o nome da lista reservada não chega ao Apoio** até a instituição autorizar, e texto novo da página
+passa por `apoio/domain/exposicao.py`, inclusive o que vem de documento, etapa, aviso e história; `shared/leitura_unica.py` guarda leituras só enquanto a página abre, e **nenhum comando o usa** — função marcada com `uma_vez` recebe
+registro ou valor simples, e com instante ou conteúdo ela roda sempre —; e a história só mostra ato que a pessoa já vê no portal.
 
 **O e-mail que saiu da conta não a abre mais, e a recuperação de acesso (237) é a única porta sem ele.** A regra mora em
 `identidade/application/associacao.py`: o endereço gravado numa inscrição só alcança conta **sem** e-mail provado, ou com recuperação aprovada. Cinco armadilhas: **quem envia ao candidato pergunta a `endereco_da_inscricao`**, e nunca lê

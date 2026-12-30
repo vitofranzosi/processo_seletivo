@@ -97,13 +97,16 @@ Rafael, da comissão, diz que a tarefa dele não aparece. A página diz de que e
 
 ### C. A pessoa
 
-- **FR-13820**: A página MUST abrir com um resumo em frases, montado só do que está registrado.
+- **FR-13820**: A página MUST abrir com um resumo em frases, montado só do que está registrado. O resumo MUST dizer toda convocação, aberta ou não, e tudo o que a pessoa precisa fazer com prazo, antes do recurso, que é opcional. Com mais de uma inscrição, cada frase MUST dizer o Edital.
+  *(Emendada em 29/12/2026, pela segunda rodada da auditoria: cabiam só os dois prazos mais próximos, sem o Edital, e dois recursos escondiam a convocação.)*
 - **FR-13821**: A página MUST dizer se a pessoa consegue entrar, a partir da última resposta do correio a cada e-mail da conta e do último código usado. A recusa posterior ao último uso, em todos os e-mails, MUST ser dita como impedimento
   provável, e nunca como certeza.
 - **FR-13822**: Com impedimento provável e prazo correndo — convocação, recurso ou inscrição não enviada —, o aviso MUST vir antes de tudo, com o prazo e o telefone da inscrição, e a página MUST NOT orientar a entrar no portal.
 - **FR-13823**: Cada inscrição MUST dizer a situação, inclusive a decisão sobre CPF coincidente que lhe tirou o efeito, nas palavras do portal, e levar às páginas que já existem, quando quem consulta puder abri-las.
 - **FR-13824**: Para cada inscrição, a página MUST dizer o que a pessoa pode fazer agora e por que não pode o resto, **pelas mesmas regras do portal**: enviar, cancelar, recorrer, ver a convocação, preencher o Requerimento de Matrícula e renunciar. Da convocação, MUST dizer a situação de cada documento e, no devolvido, o motivo
   que a comissão escreveu para a pessoa. O resumo e a resposta sugerida MUST dizer o mesmo próximo passo que a página da convocação mostra, e MUST NOT cobrar prazo de quem já entregou tudo o que se pediu.
+  A renúncia MUST vencer o resultado da convocação, como no portal. Com resultado registrado, documento nenhum MUST aparecer à espera de conferência, e o prazo de recurso MUST dizer de que resultado é, e que não é do da convocação. O que não cabe mais — documento ou requerimento depois do prazo ou do resultado, recurso de inscrição sem efeito, espera num Edital cancelado — MUST ser dito como tal, e nunca como coisa a fazer.
+  *(Emendada em 29/12/2026, pela segunda rodada da auditoria: quem renunciou depois do aceite aparecia só com "aceite", e o indeferido lia "à espera de conferência" ao lado de um recurso da classificação.)*
 - **FR-13825**: As mensagens MUST reunir as da fila de avisos e as outras, cada uma com um resultado em palavras e, ao abrir, endereço, tentativas, motivo e identificador. "Aceita" MUST NOT ser dita como entregue. Código usado MUST ser dito
   como mensagem recebida.
 - **FR-13826**: A linha do tempo MUST reunir pedidos e uso de código, tentativas não concluídas e os atos da pessoa, com hora e resultado, 20 por vez, com filtro por Edital.

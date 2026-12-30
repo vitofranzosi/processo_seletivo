@@ -175,6 +175,7 @@ INVENTARIO = {
     "importar": (FORA, FORA_ELABORACAO),
     "importar-confirmar": (FORA, FORA_ELABORACAO),
     "importacao-conferir-item": (FORA, FORA_ELABORACAO),
+    "reprogramar-cronograma": (FORA, FORA_ELABORACAO),
     "modelo-de-edital-aplicar": (FORA, FORA_ELABORACAO),
     # O modelo do GPS (201): a mesma aplicação, com outra fonte; o retorno é o compositor.
     "modelo-de-referencia-aplicar": (FORA, FORA_ELABORACAO),
@@ -220,6 +221,8 @@ INVENTARIO = {
     "apoio-recuperar": (FORA, FORA_APOIO),
     "acessos-conceder": (FORA, FORA_ADMINISTRACAO),
     "acessos-revogar": (FORA, FORA_ADMINISTRACAO),
+    "acessos-pessoa-suspender": (FORA, FORA_ADMINISTRACAO),
+    "acessos-pessoa-reverter": (FORA, FORA_ADMINISTRACAO),
     "acessos-formalizacao": (FORA, FORA_ADMINISTRACAO),
     "acessos-formalizacao-revogar": (FORA, FORA_ADMINISTRACAO),
     "administracao-de-acessos-conceder": (FORA, FORA_ADMINISTRACAO),

@@ -20,6 +20,7 @@ silêncio até o reinício. A tabela tem uma linha por unidade, e a leitura é p
 
 from dataclasses import dataclass
 
+from processo_seletivo.shared.leitura_unica import uma_vez
 from processo_seletivo.unidades.models import Unidade
 
 SIGLA_DA_INSTITUICAO = "Ifes"
@@ -72,6 +73,7 @@ def _de(unidade):
     return Identificacao(sigla=unidade.sigla, atendimento=unidade.atendimento)
 
 
+@uma_vez
 def da_unidade(codigo):
     """A identificação do escopo pelo registro, ativa a unidade ou não.
 

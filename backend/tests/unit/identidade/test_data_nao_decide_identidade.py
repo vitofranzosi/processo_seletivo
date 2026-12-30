@@ -37,6 +37,8 @@ LEITORES = {
     # O ato do envio, que congela na inscrição o que o cadastro tinha.
     "inscricoes/models.py": "a coluna da inscrição",
     "inscricoes/application/submissao.py": "a recusa do envio sem data e a gravação no ato",
+    # O Apoio diz que a data **falta** no rascunho, e nunca qual é (247).
+    "apoio/application/cartao.py": "o que falta para enviar, sem mostrar a data",
     # A única leitura da gestão: por ato, com motivo e trilha (D-002).
     "inscricoes/application/consulta.py": "a conferência de identidade",
     "interface/templates/interface/conferencia_de_identidade.html": "a página da conferência",

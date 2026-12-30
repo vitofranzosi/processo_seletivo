@@ -213,13 +213,14 @@ class PorOutroMeio:
 class Passo:
     nome: str
     estado: str
-    #: A regra da folha: `feito`, `agora`, `encerrado` ou vazia. A cor só acompanha a palavra.
+    #: A regra da folha: `feito`, `agora`, `agora encerrado`, `encerrado` ou vazia. A cor só
+    #: acompanha a palavra.
     marca: str = ""
     detalhe: str = ""
 
     @property
     def atual(self):
-        return self.marca == "agora"
+        return self.marca.split()[:1] == ["agora"]
 
 
 @dataclass(frozen=True)
@@ -286,13 +287,18 @@ class Atendimento:
         return self.situacao in ABERTAS
 
     @property
+    def vez_da_pessoa(self):
+        """Esta convocação espera algo da pessoa agora."""
+        return self.situacao in A_FAZER
+
+    @property
     def marca(self):
         """A regra da folha para o bloco: pede ação, não pede, ou está encerrado.
 
         O verde é de quem cumpriu ou foi incluído: um indeferimento em verde diria o contrário do
         que está escrito.
         """
-        if self.situacao in A_FAZER:
+        if self.vez_da_pessoa:
             return ""
         encerrado = self.situacao in (VENCIDA, FECHADA) or self.encerrou_sem_incluir
         return "encerrado" if encerrado else "nada-a-fazer"
@@ -1005,7 +1011,9 @@ def _com_a_comissao(lido, situacao):
 def _o_resultado(lido, situacao):
     nome = "Resultado da convocação"
     if situacao == RESULTADO:
-        return Passo(nome, lido.rotulo_do_desfecho or "Registrado", "agora")
+        # Resultado que não inclui a pessoa não leva o verde do passo atual.
+        marca = "agora" if lido.incluida else "agora encerrado"
+        return Passo(nome, lido.rotulo_do_desfecho or "Registrado", marca)
     if situacao == FECHADA:
         return Passo(nome, SEM_REGISTRO, "encerrado")
     return Passo(nome, DEPOIS, "", APARECE_AQUI)
@@ -1027,6 +1035,12 @@ def trechos_do_edital(conteudo):
         if texto:
             trechos.append(Trecho(_titulo_da_secao(conteudo, chave), texto))
     return tuple(trechos)
+
+
+def trecho_do_recurso(conteudo):
+    """O que o Edital diz sobre recorrer, para onde a página só cita o título; vazio sem a seção."""
+    titulo, texto = _titulo_da_secao(conteudo, "recursos"), _texto_da_secao(conteudo, "recursos")
+    return (Trecho(titulo, texto),) if titulo and texto else ()
 
 
 ACESSO_AO_CURSO = "acesso-ao-curso"

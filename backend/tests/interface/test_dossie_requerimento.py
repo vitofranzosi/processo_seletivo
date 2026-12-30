@@ -17,6 +17,7 @@ from django.urls import reverse
 
 from processo_seletivo.requerimentos.application import preencher
 from processo_seletivo.requerimentos.domain import rotulos
+from tests.fixtures.cep import sem_base
 from tests.fixtures.requerimento import DECLARACAO, pronta_para_enviar
 from tests.interface.conftest import identificar
 
@@ -106,7 +107,27 @@ class TestComAPermissao:
 
         corpo = dossie(client, inscricao_com_requerimento).content.decode()
 
-        assert "o CEP não foi reconhecido" in corpo, "não há base carregada neste cenário"
+        assert "O município e a UF vieram da base" in corpo
+        assert "o CEP não foi reconhecido" not in corpo
+
+    def test_o_dossie_diz_quando_o_cep_nao_esta_na_base(
+        self,
+        client,
+        seletor_ligado,
+        selecao_na_inscricao,
+        candidatos_registrados,
+        campos_declarados,
+        monkeypatch,
+    ):
+        sem_base(monkeypatch)
+        inscricao = pronta_para_enviar(selecao_na_inscricao)
+        preencher.abrir_rascunho(inscricao=inscricao)
+        preencher.gravar(inscricao=inscricao, dados=campos_declarados, expected_revision=None)
+        identificar(client, "ana.gestora", ["gestor"])
+
+        corpo = dossie(client, inscricao).content.decode()
+
+        assert "o CEP não foi reconhecido" in corpo
 
 
 class TestORascunho:

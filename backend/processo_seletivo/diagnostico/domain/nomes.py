@@ -89,8 +89,7 @@ DESFECHOS_DE_ROTINA = (SUCESSO, FALHOU)
 ROTINA_DESPACHO = "despacho-dos-avisos"
 ROTINA_EVENTOS = "eventos-de-conversao"
 ROTINA_LIMPEZA = "limpeza"
-ROTINA_CEP = "base-de-cep"
-ROTINAS = (ROTINA_DESPACHO, ROTINA_EVENTOS, ROTINA_LIMPEZA, ROTINA_CEP)
+ROTINAS = (ROTINA_DESPACHO, ROTINA_EVENTOS, ROTINA_LIMPEZA)
 
 # --- Rótulos para a leitura por gente ----------------------------------------------------------
 ROTULO_DA_SITUACAO = {

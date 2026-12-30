@@ -203,10 +203,12 @@ def lista(request, nivel):
         for linha in grupo["vinculos"]:
             linha["quem_concedeu"] = autores.get(linha["vinculo"].concedido_por, "")
     catalogo = acessos.catalogo()
+    da_unidade = {} if nivel.institucional else _alem_dos_papeis(ator)
     return render(
         request,
         "interface/acessos.html",
         {
+            **da_unidade,
             "nivel": nivel,
             "codigo": ator.institution_scope,
             "nome_da_unidade": _nome_da_unidade(ator.institution_scope, unidades),
@@ -218,7 +220,12 @@ def lista(request, nivel):
                     "por": autores.get(por, por),
                     "motivo": motivo,
                     "pessoa": acessos.nome_legivel(vinculo.pessoa),
-                    "papel": catalogo.get(vinculo.papel, (vinculo.papel,))[0],
+                    # A suspensão não é de papel: alcança todos os da pessoa na unidade.
+                    "papel": (
+                        ""
+                        if tipo in ("suspensao", "reversao")
+                        else catalogo.get(vinculo.papel, (vinculo.papel,))[0]
+                    ),
                     "unidade": _nome_da_unidade(vinculo.escopo, unidades),
                 }
                 for tipo, quando, por, motivo, vinculo in eventos
@@ -227,6 +234,72 @@ def lista(request, nivel):
             "feito": request.GET.get("feito", ""),
         },
     )
+
+
+def comissoes_que_abrem(escopo, *, subject=None):
+    """As participações que dão acesso à unidade: ativas, em Processo que não terminou (249, D-001).
+
+    Só de pessoa institucional: a identidade de demonstração entra pelo seletor.
+    """
+    from processo_seletivo.comissoes.models import MembroComissao
+    from processo_seletivo.processos.domain.finalizacao import PROCESSO_FINAL
+    from processo_seletivo.seguranca.autenticacao import PREFIXO_DO_IDENTIFICADOR
+
+    consulta = MembroComissao.objects.filter(
+        ativo=True,
+        processo__institution_scope=escopo,
+        identity_subject__startswith=PREFIXO_DO_IDENTIFICADOR,
+    ).exclude(processo__status__in=PROCESSO_FINAL)
+    if subject is not None:
+        consulta = consulta.filter(identity_subject=subject)
+    return list(
+        consulta.select_related("processo").order_by("processo__institutional_code", "criado_em")
+    )
+
+
+def _alem_dos_papeis(ator):
+    """Quem entra pela comissão e quem está suspenso na unidade, para a tela (FR-15214)."""
+    from django.contrib.auth import get_user_model
+
+    from processo_seletivo.seguranca.models import SuspensaoNaUnidade
+
+    escopo = ator.institution_scope
+    por_pessoa = {}
+    for membro in comissoes_que_abrem(escopo):
+        por_pessoa.setdefault(membro.identity_subject, []).append(membro)
+    contas = {c.username: c for c in get_user_model().objects.filter(username__in=por_pessoa)}
+    abertas = list(
+        SuspensaoNaUnidade.objects.filter(escopo=escopo, reversao__isnull=True)
+        .select_related("pessoa")
+        .order_by("-suspensa_em")
+    )
+    suspensas = {s.pessoa.username for s in abertas}
+    pela_comissao = [
+        {
+            "identificador": subject,
+            "pessoa": acessos.nome_legivel(contas[subject]),
+            "email": contas[subject].email,
+            "suspensa": subject in suspensas or not contas[subject].is_active,
+            "comissoes": membros,
+        }
+        for subject, membros in por_pessoa.items()
+        if subject in contas
+    ]
+    pela_comissao.sort(key=lambda linha: (linha["pessoa"].casefold(), linha["identificador"]))
+    return {
+        "pela_comissao": pela_comissao,
+        "suspensas": [
+            {
+                "identificador": s.pessoa.username,
+                "pessoa": acessos.nome_legivel(s.pessoa),
+                "email": s.pessoa.email,
+                "desde": s.suspensa_em,
+                "motivo": s.motivo,
+            }
+            for s in abertas
+        ],
+        "suspensas_aqui": suspensas,
+    }
 
 
 def _linha(nivel, vinculo, ator, pode_conceder):
@@ -438,6 +511,153 @@ def sem_acesso(request):
             },
             "escopos": identidade.escopos_da_pessoa(request),
         },
+    )
+
+
+# --- A pessoa na unidade: por que entra, e a suspensão (249) --------------------------------------
+
+
+def _porque_entra(pessoa, escopo):
+    """Os papéis, as comissões e as suspensões da pessoa nesta unidade (FR-15215)."""
+    from processo_seletivo.seguranca.models import SuspensaoNaUnidade
+
+    papeis = list(
+        acessos.vigentes().filter(pessoa=pessoa, escopo=escopo).order_by("concedido_em", "id")
+    )
+    comissoes = comissoes_que_abrem(escopo, subject=pessoa.username)
+    suspensoes = list(
+        SuspensaoNaUnidade.objects.filter(pessoa=pessoa, escopo=escopo)
+        .select_related("reversao")
+        .order_by("-suspensa_em")
+    )
+    return papeis, comissoes, suspensoes
+
+
+def _o_que_para(membros):
+    """As presidências e as avaliações pendentes de quem vai ser suspenso (FR-15211)."""
+    from processo_seletivo.avaliacoes.application.selectors import trabalho_nas_etapas
+    from processo_seletivo.comissoes.models import Funcao
+
+    pendentes = {}
+    for (membro_id, _, _), (faltam, _) in trabalho_nas_etapas([m.id for m in membros]).items():
+        pendentes[membro_id] = pendentes.get(membro_id, 0) + faltam
+    return [
+        {
+            "processo": membro.processo,
+            "preside": membro.funcao == Funcao.PRESIDENTE,
+            "pendentes": pendentes.get(membro.id, 0),
+        }
+        for membro in membros
+    ]
+
+
+@require_http_methods(["GET"])
+def pessoa_na_unidade(request, identificador):
+    """Por que esta pessoa tem acesso à unidade, e o que cada vínculo permite (FR-15215)."""
+    ator = _ator_do_nivel(request, UNIDADE, CONSULTAR, UNIDADE.base_ler)
+    if ator is None:
+        return identidade.pedir_identificacao(request)
+    pessoa = _pessoa_da_rota(identificador)
+    escopo = ator.institution_scope
+    papeis, comissoes, suspensoes = _porque_entra(pessoa, escopo) if pessoa else ([], [], [])
+    # Só quem consta na unidade: a página não serve de sonda de quem existe no GPS.
+    if not (papeis or comissoes or suspensoes):
+        raise Http404
+    catalogo = acessos.catalogo()
+    alcances = {papel["nome"]: papel["alcance"] for papel in UNIDADE.papeis()}
+    autores = acessos.nomes_dos_autores(
+        [v.concedido_por for v in papeis]
+        + [m.criado_por for m in comissoes]
+        + [s.suspensa_por for s in suspensoes]
+        + [s.reversao.revertida_por for s in suspensoes if hasattr(s, "reversao")]
+    )
+    aberta = next((s for s in suspensoes if not hasattr(s, "reversao")), None)
+    return render(
+        request,
+        "interface/acessos_da_pessoa.html",
+        {
+            "nivel": UNIDADE,
+            "nome_da_unidade": _nome_da_unidade(escopo),
+            "pessoa": pessoa,
+            "nome": acessos.nome_legivel(pessoa),
+            "papeis": [
+                {
+                    "nome": (nome := catalogo.get(v.papel, (v.papel,))[0]),
+                    "alcance": alcances.get(nome, ""),
+                    "desde": v.concedido_em,
+                    "por": autores[v.concedido_por],
+                    "motivo": v.motivo,
+                }
+                for v in papeis
+            ],
+            "comissoes": [{"membro": m, "por": autores[m.criado_por]} for m in comissoes],
+            "suspensao": aberta,
+            "suspensa_por": autores[aberta.suspensa_por] if aberta else "",
+            "pode_agir": ator.can(GERIR) and pessoa.username != ator.subject,
+        },
+    )
+
+
+@require_http_methods(["POST"])
+def suspender_na_unidade(request, identificador):
+    return _ato_na_unidade(request, identificador, "suspender")
+
+
+@require_http_methods(["POST"])
+def reverter_na_unidade(request, identificador):
+    return _ato_na_unidade(request, identificador, "reativar")
+
+
+def _ato_na_unidade(request, identificador, ato):
+    """Conferir e confirmar a suspensão, ou a reversão, só nesta unidade (FR-15207, FR-15211)."""
+    ator = _ator_do_nivel(request, UNIDADE, GERIR, UNIDADE.base_conceder)
+    if ator is None:
+        return identidade.pedir_identificacao(request)
+    from processo_seletivo.seguranca.application import suspensao_na_unidade as suspensao
+
+    pessoa = _pessoa_da_rota(identificador)
+    escopo = ator.institution_scope
+    papeis, comissoes, suspensoes = _porque_entra(pessoa, escopo) if pessoa else ([], [], [])
+    if not (papeis or comissoes or suspensoes):
+        raise Http404
+    praticar, conferir, rota = (
+        (suspensao.suspender, suspensao.conferir_suspensao, "acessos-pessoa-suspender")
+        if ato == "suspender"
+        else (suspensao.reverter, suspensao.conferir_reversao, "acessos-pessoa-reverter")
+    )
+    da_pessoa = reverse("interface:acessos-pessoa", args=[pessoa.username])
+    erro, status, codigo = "", 200, ""
+    try:
+        if request.POST.get("acao") == "confirmar":
+            praticar(
+                ator,
+                pessoa=pessoa,
+                motivo=request.POST.get("motivo", ""),
+                now=timezone.now(),
+                correlation_id=getattr(request, "correlation_id", ""),
+            )
+            return redirect(f"{da_pessoa}?feito={ato}")
+        conferir(ator, pessoa=pessoa)
+    except DomainError as recusa:
+        erro, status, codigo = recusa.detail, recusa.status, recusa.code
+    catalogo = acessos.catalogo()
+    return render(
+        request,
+        "interface/acessos_suspensao_na_unidade.html",
+        {
+            "nivel": UNIDADE,
+            "ato": ato,
+            "nome_da_unidade": _nome_da_unidade(escopo),
+            "pessoa": {"nome": acessos.nome_legivel(pessoa), "email": pessoa.email},
+            "papeis": [catalogo.get(v.papel, (v.papel,))[0] for v in papeis],
+            "comissoes": _o_que_para(comissoes),
+            "acao_do_formulario": reverse(f"interface:{rota}", args=[pessoa.username]),
+            "voltar": da_pessoa,
+            "motivo": request.POST.get("motivo", ""),
+            "erro": erro,
+            "confirmavel": not erro or codigo == acessos.MOTIVO_OBRIGATORIO,
+        },
+        status=status,
     )
 
 

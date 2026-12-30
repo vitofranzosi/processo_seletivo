@@ -1,0 +1,29 @@
+<div class="faixa-do-prototipo" role="note"><strong>Protótipo de estudo</strong> — nada é gravado, e nada disto está decidido.
+  <span class="passos-do-prototipo"><a href="#b">B · Ajustar durações</a> <a href="#a">A · Montar por durações</a> <a href="#c">C · Dependências</a></span></div>
+
+<section data-tela="b">
+  <h1>Ajustar as durações do Cronograma</h1>
+  <p class="campo-em-linha"><label for="cenario">Cenário</label> <select id="cenario"></select></p>
+  <p class="aviso-de-cenario" id="historia"></p>
+  <div class="situacao-da-importacao" id="sintese" role="status"></div>
+  <p class="opcao"><input type="checkbox" id="acompanha" checked><label for="acompanha"><strong>Levar junto os Eventos que vêm depois</strong><span class="ajuda">Ao mudar uma data ou uma duração, os Eventos que começam a partir dali andam o mesmo número de dias. Os marcados como «Data fixa» não andam.</span></label></p>
+  <table class="datas-calculadas comparacao"><caption>Mude uma data ou o número de dias e confira o efeito.</caption>
+    <thead><tr><th scope="col">Evento</th><th scope="col">Início</th><th scope="col">Término</th><th scope="col">Dura</th><th scope="col">O que mudou</th></tr></thead><tbody id="tb"></tbody></table>
+  <p class="navegacao-etapa"><button type="button" class="botao secundario" id="desfazer">Desfazer a última mudança</button><button type="button" class="botao" id="gravar-b">Gravar estas datas no rascunho</button></p>
+</section>
+
+<section data-tela="a" hidden>
+  <h1>Montar o Cronograma por durações</h1>
+  <p class="sub">Você diz quando começa e quanto dura cada atividade; o GPS escreve as datas.</p>
+  <p class="campo-em-linha"><label for="ini-a">O processo começa em</label> <input type="date" id="ini-a" value="2027-03-01"></p>
+  <table class="datas-calculadas comparacao"><thead><tr><th scope="col">Atividade</th><th scope="col">Dias</th><th scope="col">Começa</th><th scope="col">Sai no Edital</th><th scope="col">Datas</th></tr></thead><tbody id="ta"></tbody></table>
+  <p class="acoes"><button type="button" class="botao secundario" id="mais-a">Acrescentar atividade</button></p>
+  <section class="cartao"><h2>O que este exemplo não cobre</h2><ul class="fora-do-alcance" id="falta-a"></ul></section>
+</section>
+
+<section data-tela="c" hidden>
+  <h1>Dependências entre os Eventos</h1>
+  <p class="sub">Cada Evento diz de qual outro depende e a que distância. O GPS recalcula sempre que algo muda.</p>
+  <p class="aviso" id="custo-c"></p>
+  <table class="datas-calculadas comparacao"><thead><tr><th scope="col">Evento</th><th scope="col">Começa</th><th scope="col">De qual Evento</th><th scope="col">Dura</th><th scope="col">Datas</th></tr></thead><tbody id="tc"></tbody></table>
+</section>

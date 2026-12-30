@@ -2,6 +2,7 @@
 
 import hashlib
 import os
+import zipfile
 from datetime import datetime
 from pathlib import Path
 
@@ -208,4 +209,31 @@ def composicao(contexto) -> Leitura:
         nomes.OPERACIONAL,
         "Um documento de teste foi composto em PDF/A e descartado. Fontes e perfil de cor "
         "conferidos.",
+    )
+
+
+#: O CEP do Cefor: resolver o próprio endereço da instituição prova a leitura, e não só o arquivo.
+CEP_DE_PROVA = "29040860"
+
+
+def base_de_cep(contexto) -> Leitura:
+    """A base que vem com o sistema abre e responde (222, FR-12432, revista pela 245).
+
+    **Ausente é falha, e não "não se aplica".** Ela não depende mais de ninguém carregá-la: se não
+    está, a release foi construída pela metade — e a pessoa que preenche só veria "CEP não
+    encontrado", sem ninguém saber por quê.
+    """
+    from processo_seletivo.requerimentos.infrastructure import referencia_embutida
+
+    try:
+        ficha = referencia_embutida.ficha()
+    except (OSError, ValueError, KeyError, zipfile.BadZipFile):
+        ficha = None
+    if ficha is None or referencia_embutida.buscar(CEP_DE_PROVA) is None:
+        return Leitura(nomes.FALHA, "A base de CEP que vem com o sistema não pôde ser lida.")
+    dia = datetime.fromisoformat(ficha["instantaneo"])
+    total = f"{ficha['ceps']:,}".replace(",", ".")
+    return Leitura(
+        nomes.OPERACIONAL,
+        f"{total} endereços, com dados de {dia:%d/%m/%Y}. Um CEP foi consultado e respondeu.",
     )

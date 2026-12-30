@@ -8,7 +8,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from processo_seletivo.apoio.application import acesso, linha, pessoa, possibilidades, resposta
-from processo_seletivo.apoio.domain import frases, nomes
+from processo_seletivo.apoio.domain import frases, natureza, nomes
 from processo_seletivo.apoio.models import EnvioDeMensagem, TentativaNaoConcluida
 from processo_seletivo.avisos.domain import nomes as dos_avisos
 from processo_seletivo.convocacao.domain import nomes as da_convocacao
@@ -155,7 +155,8 @@ def test_impedida_e_com_prazo_o_aviso_vem_primeiro_com_o_telefone(ler, abrir, pr
     corpo = abrir()
     assert "provavelmente não recebe nossos e-mails" in corpo
     assert TELEFONE in corpo
-    assert corpo.index("aviso-com-prazo") < corpo.index("Em resumo")
+    assert corpo.index("aviso-com-prazo") < corpo.index("titulo-inscricoes")
+    assert "Ela provavelmente não está vendo" in corpo
     # Quem não entra não recebe a orientação de entrar, nem a resposta por e-mail.
     assert "Resposta sugerida" not in corpo
     assert "entre no portal" not in corpo
@@ -194,7 +195,7 @@ def test_aceita_nunca_e_dita_entregue_e_codigo_usado_e_recebida(ler, inscricao_d
     _enviar_mensagem(dos_avisos.ACEITA, tipo=nomes.CONFIRMACAO_DA_INSCRICAO)
     resultados = {m.nome: m.resultado for m in ler().mensagens}
     assert "a mensagem foi recebida" in resultados["Código de acesso"]
-    assert resultados["Confirmação da inscrição"] == "Aceita pelo servidor de correio"
+    assert resultados["Confirmação da inscrição"] == "Saiu do GPS"
 
 
 def test_o_motivo_da_recusa_e_dito_em_palavras(ler, abrir, inscricao_de_maria):
@@ -225,11 +226,12 @@ def test_a_mensagem_de_inscricao_em_outra_unidade_nao_aparece(ler, inscricao_de_
 def test_a_linha_reune_as_tres_fontes_na_ordem(ler, client, maria):
     pedir_codigo(MARIA.email, usado=True, ha=timedelta(hours=2))
     client.post(reverse("portal:revisao", args=[maria.id]), {"veracidade": "on", "ciencia": "on"})
-    eventos = ler().linha.eventos
+    lida = ler().linha
+    eventos = lida.eventos
     titulos = [evento.titulo for evento in eventos]
     assert titulos[0] == "Tentou enviar a inscrição"
     assert "Começou a inscrição" in titulos
-    assert titulos[-2:] == ["Entrou no portal", "Pediu o código de acesso"]
+    assert [e.titulo for e in lida.acessos] == ["Entrou no portal", "Pediu o código de acesso"]
     assert eventos[0].detalhe.startswith("Faltava documento: ")
     assert [e.quando for e in eventos] == sorted((e.quando for e in eventos), reverse=True)
 
@@ -248,8 +250,8 @@ def test_o_codigo_pedido_noutra_unidade_nao_aparece(ler, inscricao_de_maria):
     )
     DesafioDeAcesso.objects.filter(pk=aqui.pk).update(alvo_id=inscricao_de_maria.pk)
     DesafioDeAcesso.objects.filter(pk=la.pk).update(alvo_id="00000000-0000-4000-8000-000000000001")
-    titulos = [evento.titulo for evento in ler().linha.eventos]
-    assert titulos.count("Pediu o código para renunciar à vaga") == 1
+    (pedido,) = ler().linha.acessos
+    assert (pedido.titulo, pedido.vezes) == ("Pediu o código para renunciar à vaga", 1)
 
 
 def test_a_mensagem_do_codigo_pedido_noutra_unidade_tambem_nao(ler, inscricao_de_maria):
@@ -274,7 +276,8 @@ def test_vinte_por_vez_e_depois_todos(ler, abrir, inscricao_de_maria):
             ocorrida_em=timezone.now() - timedelta(minutes=n),
             ato=nomes.ENVIAR_INSCRICAO,
             natureza=nomes.RECUSA,
-            motivo="missing_required_documents",
+            # Alternados: iguais e seguidos, virariam uma linha só.
+            motivo=("missing_required_documents", "phone_required")[n % 2],
             pessoa=MARIA.subject,
             edital_id=inscricao_de_maria.edital_id,
         )
@@ -287,7 +290,7 @@ def test_vinte_por_vez_e_depois_todos(ler, abrir, inscricao_de_maria):
 def test_os_erros_do_codigo_sao_contados(ler, inscricao_de_maria):
     pedido = pedir_codigo(MARIA.email)
     DesafioDeAcesso.objects.filter(pk=pedido.pk).update(tentativas_codigo=5)
-    detalhe = next(e.detalhe for e in ler().linha.eventos if e.titulo.startswith("Pediu"))
+    detalhe = next(e.detalhe for e in ler().linha.acessos if e.titulo.startswith("Pediu"))
     assert "Errou o código 5 vezes, e ele foi cancelado." in detalhe
 
 
@@ -370,15 +373,56 @@ def test_quem_renunciou_nao_e_mandado_atender(monkeypatch, enviada):
     )
     monkeypatch.setattr(possibilidades.convocacoes, "desfecho_de", lambda _: None)
     monkeypatch.setattr(
-        possibilidades.renuncia, "validas_por_inscricao", lambda _: {enviada.pk: object()}
+        possibilidades.renuncia,
+        "validas_por_inscricao",
+        lambda _: {enviada.pk: SimpleNamespace(desfechos=SimpleNamespace(all=list))},
     )
     (situacao,) = possibilidades.ler([enviada])
     assert situacao.prazos == []
     assert "já renunciou à vaga pelo portal" in " ".join(i.frase for i in situacao.itens)
-    assert "Há uma convocação" not in resposta.da_inscricao(situacao)
 
 
-def test_edital_sem_data_de_termino_nao_inventa_prazo(ler, pronta, monkeypatch):
+def _situacao(numero, *itens):
+    """Uma inscrição de mentira: o que se prova é a ordem das frases, e não a regra de cada uma."""
+    from types import SimpleNamespace
+
+    edital = SimpleNamespace(number=numero, year=2026)
+    return possibilidades.DaInscricao(SimpleNamespace(edital=edital), itens)
+
+
+def _item(ato, frase, dias=None, *, pode=True):
+    prazo = None if dias is None else timezone.now() + timedelta(days=dias)
+    return possibilidades.Possibilidade(ato, pode, frase, prazo)
+
+
+def test_o_aviso_nunca_deixa_a_convocacao_de_fora():
+    """Só os dois prazos mais próximos cabiam: dois recursos a escondiam, e sem dizer o Edital."""
+    recurso = _item("recorrer", "Pode recorrer até amanhã, de Prova.", 1)
+    a_fazer, em_que_pe, recursos = pessoa._frases_por_peso(
+        [
+            _situacao("10", recurso),
+            _situacao("11", recurso, _item("convocacao", "Está convocada até o dia 8.", 8)),
+            _situacao("12", _item("enviar", "Pode enviar a inscrição.", 20)),
+            _situacao("13", _item("convocacao", "Foi convocada, e já respondeu.", pode=False)),
+        ]
+    )
+    assert [*a_fazer, *em_que_pe, *recursos] == [
+        "Edital 11/2026: Está convocada até o dia 8.",
+        "Edital 12/2026: Pode enviar a inscrição.",
+        "Edital 13/2026: Foi convocada, e já respondeu.",
+        "Há prazo de recurso aberto em 2 inscrições. O que vence antes, Edital 10/2026: Pode "
+        "recorrer até amanhã, de Prova.",
+    ]
+
+
+def test_com_uma_inscricao_so_o_aviso_nao_repete_o_edital():
+    recurso = _item("recorrer", "Pode recorrer até amanhã, de Prova.", 1)
+    convocada = _item("convocacao", "Está convocada até o dia 8.", 8)
+    unica = [_situacao("11", recurso, convocada)]
+    assert pessoa._frases_por_peso(unica) == ([convocada.frase], [], [recurso.frase])
+
+
+def test_edital_sem_data_de_termino_nao_inventa_prazo(ler, cartao_de, pronta, monkeypatch):
     from processo_seletivo.inscricoes.domain.periodo import ABERTO, Periodo
 
     monkeypatch.setattr(possibilidades, "periodo_de_inscricoes", lambda *_a, **_k: Periodo(ABERTO))
@@ -386,7 +430,7 @@ def test_edital_sem_data_de_termino_nao_inventa_prazo(ler, pronta, monkeypatch):
     (item,) = (i for i in situacao.itens if i.ato == "enviar")
     assert item.pode and item.prazo is None
     assert item.frase.startswith("Pode enviar a inscrição.")
-    assert "enquanto as inscrições estiverem abertas" in resposta.da_inscricao(situacao)
+    assert "enquanto as inscrições estiverem abertas" in resposta.da_inscricao(cartao_de(situacao))
 
 
 def test_quem_atingiu_o_teto_nao_pode_enviar_outra(ler, pronta, monkeypatch):
@@ -486,7 +530,13 @@ def test_o_pedido_de_identificacao_corre_com_prazo(ler, caso_de_cpf_da_maria):
 
 def test_a_inscricao_sem_efeito_diz_o_que_o_portal_diz(ler, abrir, monkeypatch, enviada):
     rotulo = "Esta inscrição foi substituída por um envio posterior"
-    efeito = {"efeito": "SUBSTITUIDA_POR_ENVIO_POSTERIOR", "rotulo": rotulo}
+    efeito = {
+        "efeito": "SUBSTITUIDA_POR_ENVIO_POSTERIOR",
+        "sem_efeito": True,
+        "rotulo": rotulo,
+        "fundamento": "Mais recente no Perfil",
+        "decidida_em": timezone.now(),
+    }
     monkeypatch.setattr(
         possibilidades.participacao, "efeitos_para_identidade", lambda **_: {enviada.pk: efeito}
     )
@@ -495,6 +545,42 @@ def test_a_inscricao_sem_efeito_diz_o_que_o_portal_diz(ler, abrir, monkeypatch, 
     texto = re.search(r"<blockquote[^>]*>(.*?)</blockquote>", corpo, re.S).group(1)
     assert rotulo in texto
     assert "comprovante" not in texto
+    assert "Encerrada" in corpo and "Inscrição sem efeito" in corpo
+
+
+def test_a_inscricao_sem_efeito_nao_recorre_mesmo_com_prazo_aberto(ler, monkeypatch, enviada):
+    """O prazo do resultado corre, e o comando recusa a inscrição que não está em vigor (182)."""
+    aberto = [{"fecha_em": timezone.now() + timedelta(days=2), "rotulo": "Prova"}]
+    monkeypatch.setattr(possibilidades, "objetos_recorriveis", lambda _: aberto)
+    assert _itens(ler)["recorrer"].pode
+    efeito = {
+        "efeito": "SUBSTITUIDA_POR_ENVIO_POSTERIOR",
+        "sem_efeito": True,
+        "rotulo": "Foi substituída",
+    }
+    monkeypatch.setattr(
+        possibilidades.participacao, "efeitos_para_identidade", lambda **_: {enviada.pk: efeito}
+    )
+    item = _itens(ler)["recorrer"]
+    assert not item.pode and "não está mais em vigor" in item.frase
+
+
+@pytest.mark.parametrize(
+    ("status", "frase"),
+    [
+        ("CANCELADO", "O Edital foi cancelado."),
+        ("ENCERRADO", "O Edital foi encerrado."),
+    ],
+)
+def test_o_edital_que_terminou_e_dito_no_cartao_e_na_resposta(cartao_de, enviada, status, frase):
+    """A inscrição enviada parecia à espera de um resultado que não vem."""
+    registro = Inscricao.objects.select_related("edital__processo").get(pk=enviada.pk)
+    registro.edital.status = status
+    (situacao,) = possibilidades.ler([registro])
+    cartao = cartao_de(situacao)
+    assert cartao.natureza is natureza.ENCERRADA
+    assert frase in cartao.bloco
+    assert frase in resposta.da_inscricao(cartao)
 
 
 # --- Resposta sugerida e reenvio -----------------------------------------------------------------
@@ -539,7 +625,7 @@ def test_o_gestor_reenvia_ao_email_da_inscricao_e_fica_na_trilha(
     assert rota not in equipe("apoio").get(pagina).content.decode()
 
     corpo = gestor.post(rota, follow=True).content.decode()
-    assert "foi aceita pelo servidor de correio" in corpo
+    assert "A confirmação saiu do GPS" in corpo
     (mensagem,) = mailoutbox
     assert mensagem.to == [enviada.email]
     ultimo = RegistroAuditoria.objects.filter(operation=OPERACAO).latest("occurred_at")
@@ -562,8 +648,8 @@ def test_a_confirmacao_que_caiu_no_meio_nao_e_dita_como_nao_enviada(
         pessoa=MARIA.subject,
     )
     corpo = abrir("gestor")
-    assert "Não se sabe se a confirmação por e-mail saiu" in corpo
-    assert "A confirmação por e-mail não saiu" not in corpo
+    assert "Não se sabe se saiu: a conexão caiu no meio" in corpo
+    assert "<dd>Não saiu." not in corpo
     assert "O e-mail de confirmação não saiu" not in corpo
 
 

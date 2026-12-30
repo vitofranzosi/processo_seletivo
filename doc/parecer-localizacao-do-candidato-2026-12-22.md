@@ -72,7 +72,7 @@ CEPs, por decisão de não enviar CEP a terceiros. Ela funciona bem como ajuda a
 pode ser requisito da inscrição:
 
 - É carregada à parte, precisa de atualização mensal e ainda
-  [não tem responsável definido](runbook-base-de-cep.md). Base vazia é um estado previsto.
+  não tem responsável definido (resolvido na `245`: ela vem com o sistema). Base vazia é um estado previsto.
 - Sem CEP reconhecido, o município vira texto livre, e "V. Velha" e "Vila Velha" contam separado.
 
 **A única peça nova** é a lista de municípios do IBGE: 5.571 nomes, cerca de 49 KB comprimidos, num

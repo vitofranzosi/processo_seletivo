@@ -1,0 +1,12 @@
+{% comment %} A história, uma linha por fato (247, FR-14940, FR-14941): quando, quem e o quê. {% endcomment %}
+{% if eventos %}
+<ol class="historia-da-pessoa">
+  {% for evento in eventos %}
+  <li class="h-{{ evento.tom }}">
+    <time datetime="{{ evento.quando|date:'c' }}">{{ evento.quando|date:"d/m/Y H\hi" }}</time>
+    <span class="quem-agiu">{{ evento.quem }}</span>
+    <span class="o-que-houve">{{ evento.titulo }}{% if evento.vezes > 1 %} ({{ evento.vezes }} vezes, desde {{ evento.desde|date:"d/m H\hi" }}){% endif %}{% if evento.edital %} <span class="nota-na-linha">Edital {{ evento.edital }}</span>{% endif %}{% if evento.selo == "Falha do sistema" %} <strong>Falha do sistema</strong>{% endif %}{% if evento.detalhe %}<span class="detalhe-do-fato">{{ evento.detalhe }}</span>{% endif %}{% if evento.referencia %}<span class="detalhe-do-fato">Código de referência <a href="{% url 'interface:apoio-codigo' evento.referencia %}">{{ evento.referencia }}</a></span>{% endif %}</span>
+  </li>
+  {% endfor %}
+</ol>
+{% else %}<p class="vazio">Nenhum registro.</p>{% endif %}

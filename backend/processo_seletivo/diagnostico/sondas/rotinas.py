@@ -1,4 +1,4 @@
-"""As rotinas agendadas e a base de CEP (222, FR-12432, FR-12436 a FR-12438).
+"""As rotinas agendadas (222, FR-12436 a FR-12438).
 
 Cada rotina tem a tolerância **dela** (`domain/tolerancias.py`). A situação sai da idade da última
 execução bem-sucedida; desligada por configuração é "não se aplica", e a que nunca registrou
@@ -58,34 +58,6 @@ def eventos_de_conversao(contexto) -> Leitura:
 
 def limpeza(contexto) -> Leitura:
     return _da_rotina(contexto, nomes.ROTINA_LIMPEZA)
-
-
-def _base_vigente():
-    from processo_seletivo.requerimentos.models import CargaDeCep
-
-    return CargaDeCep.objects.filter(vigente=True, concluida_em__isnull=False).first()
-
-
-SEM_BASE = "Nenhuma base de CEP carregada: o endereço é digitado à mão, que é um modo previsto."
-
-
-def atualizacao_da_base_de_cep(contexto) -> Leitura:
-    if _base_vigente() is None:
-        return Leitura(nomes.NAO_SE_APLICA, SEM_BASE)
-    return _da_rotina(contexto, nomes.ROTINA_CEP)
-
-
-def base_de_cep(contexto) -> Leitura:
-    vigente = _base_vigente()
-    if vigente is None:
-        return Leitura(nomes.NAO_SE_APLICA, SEM_BASE)
-    idade = contexto.agora - vigente.concluida_em
-    situacao = nomes.ATENCAO if idade > tolerancias.BASE_DE_CEP_ATENCAO else nomes.OPERACIONAL
-    return Leitura(
-        situacao,
-        f"Base carregada há {duracao(idade)}, com {vigente.linhas} endereços. Atenção a partir de "
-        f"{duracao(tolerancias.BASE_DE_CEP_ATENCAO)}.",
-    )
 
 
 def verificacao_continua(contexto) -> Leitura:

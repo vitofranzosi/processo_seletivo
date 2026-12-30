@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Protótipo — Requerimento de Matrícula</title>
+<style>/*TOKENS*/</style>
+<style>/*PORTAL*/</style>
+<style>/*ACRESCIMOS*/</style>
+</head>
+<body>
+<aside class="barra-do-prototipo" aria-label="Controles do protótipo, fora do produto">
+  <strong>Protótipo</strong>
+  <label>Situação <select id="p-cenario">
+    <option value="convocacao">Depois da convocação</option>
+    <option value="inscricao">Durante a inscrição</option>
+    <option value="retomada">Voltar ao que parou no meio</option>
+    <option value="atualizacao">Mudar o que já enviou</option>
+    <option value="menor">Menor de 18 anos</option>
+    <option value="estrangeiro">Pessoa estrangeira</option>
+  </select></label>
+  <label>Versão <select id="p-versao"><option value="etapas">Em etapas</option><option value="unica">Página única</option></select></label>
+  <label>Largura <select id="p-largura"><option value="padrao">Página inteira, como na inscrição</option><option value="coluna">Coluna e trilho, como na convocação</option></select></label>
+  <button type="button" id="p-recomecar">Recomeçar</button>
+  <span>CEPs que respondem: 29040-860, 29100-010, 30130-010, 29185-000 (sem rua). Qualquer outro cai no preenchimento à mão. Salário mínimo de exemplo.</span>
+</aside>
+<header class="topo">
+  <a class="marca" href="#"><!--LOGO--><span class="area-do-portal"><strong>Portal do candidato</strong> <span class="de-quem-e">Cefor<span>/Ifes</span><span class="nome-por-extenso"> · Gestão de Processos Seletivos</span></span></span></a>
+  <nav class="acessos" aria-label="Acessos"><span class="quem-esta"><a class="no-topo" href="#">Minhas inscrições</a> <span class="nome" id="quem-esta"></span> <button type="button" class="sair">Sair</button></span></nav>
+</header>
+<main id="conteudo" tabindex="-1"></main>
+<script>/*DADOS*/</script>
+<script>/*PROTOTIPO*/</script>
+</body>
+</html>

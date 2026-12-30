@@ -1,0 +1,18 @@
+{% comment %}
+**O texto vem do Edital publicado, e nunca de literal de código** (FR-392). A versão exibida viaja no
+campo oculto: uma Retificação entre abrir esta página e clicar em enviar faz o envio ser recusado, em
+vez de gravar um par incoerente que ninguém notaria (FR-393).
+
+O aceite no padrão das declarações da revisão (189, FR-9113): a caixa com a largura dela, ao lado.
+{% endcomment %}
+<section class="assunto declarar" aria-labelledby="titulo-da-declaracao">
+  <div class="sobre-o-assunto"><h3 id="titulo-da-declaracao">Declaração</h3></div>
+  <div class="respostas-do-assunto">
+  <p class="texto-da-declaracao">{{ declaracao }}</p>
+  <p class="papel">
+    <input type="checkbox" id="aceite" name="aceite" value="1"{% if aceite_dado %} checked{% endif %}{% if erro_do_aceite %} aria-invalid="true" aria-describedby="erro-aceite"{% endif %}{% if foco_no_aceite %} autofocus{% endif %}>
+    <label for="aceite">Li e aceito a declaração acima.</label>
+  </p>
+  {% if erro_do_aceite %}<p class="recusa" id="erro-aceite">{{ erro_do_aceite }}</p>{% endif %}
+  </div>
+</section>

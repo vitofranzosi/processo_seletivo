@@ -17,7 +17,7 @@ from tests.fixtures import forma_de_atender as a  # noqa: E402
 from tests.fixtures import responsavel as r  # noqa: E402
 from tests.fixtures.corte import MARCO  # noqa: E402
 from tests.navegador.test_jornada_do_atendimento import LARGURAS, fx, tela  # noqa: E402, F401
-from tests.navegador.test_jornada_do_requerimento import CAMPOS, preencher  # noqa: E402
+from tests.navegador.test_jornada_do_requerimento import CAMPOS, percorrer, preencher  # noqa: E402
 from tests.navegador.test_jornada_dos_documentos_da_convocacao import (  # noqa: E402
     abrir_e_conferir,
     enviar_os_escolhidos,
@@ -43,18 +43,29 @@ def da_pessoa(tela, cenario):  # noqa: F811
     )
 
 
-def responder(pagina, idade, *, emancipada=False):
+def responder(pagina, idade, *, emancipada=False, na_parte=None):
     """O Requerimento preenchido pela pessoa, com o responsável quando ele é pedido."""
-    preencher(pagina, {**CAMPOS, "data_de_nascimento": r.nascimento(idade).isoformat()})
-    if emancipada:
-        pagina.get_by_label("Sou uma pessoa emancipada.").check()
-        expect(pagina.locator("#responsavel_nome")).to_be_hidden()
-        expect(pagina.locator("#aviso-da-assinatura")).to_be_hidden()
-    elif idade < 18:
-        pagina.locator("#responsavel_nome").fill(HELENA)
-        pagina.locator("#responsavel_cpf").fill("390.533.447-05")
-        pagina.locator("#responsavel_vinculo").select_option(label="Mãe")
-        pagina.locator("#responsavel_telefone").fill("(27) 98888-0000")
+
+    def o_responsavel(parte):
+        if parte != "Responsável legal":
+            return
+        emancipacao = pagina.get_by_label("Sou uma pessoa emancipada")
+        if emancipada:
+            emancipacao.check()
+            expect(pagina.locator("#responsavel_nome")).to_be_hidden()
+            expect(pagina.locator("#aviso-da-assinatura")).to_be_hidden()
+        else:
+            if emancipacao.is_visible():
+                emancipacao.uncheck()
+            pagina.locator("#responsavel_nome").fill(HELENA)
+            pagina.locator("#responsavel_cpf").fill("390.533.447-05")
+            pagina.locator("#responsavel_vinculo").select_option(label="Mãe")
+            pagina.locator("#responsavel_telefone").fill("(27) 98888-0000")
+        if na_parte:
+            na_parte()
+
+    nascimento = r.nascimento(idade).strftime("%d/%m/%Y")
+    percorrer(pagina, {**CAMPOS, "data_de_nascimento": nascimento}, ao_responder=o_responsavel)
     pagina.locator("#aceite").check()
 
 
@@ -91,10 +102,13 @@ def test_pelo_gps_a_mae_assina_e_a_comissao_confere(tela, fx, pdfs, largura):  #
     tela.capturar(pagina, f"242-gps-1-antes-{largura}")
 
     assinatura.get_by_role("link", name="envie o Requerimento de Matrícula").click()
-    responder(pagina, 17)
-    expect(pagina.locator("#aviso-da-assinatura")).to_contain_text("no prazo dela")
-    sem_rolagem_horizontal(pagina)
-    tela.capturar(pagina, f"242-gps-2-requerimento-{largura}")
+
+    def anunciada():
+        expect(pagina.locator("#aviso-da-assinatura")).to_contain_text("no prazo dela")
+        sem_rolagem_horizontal(pagina)
+        tela.capturar(pagina, f"242-gps-2-requerimento-{largura}")
+
+    responder(pagina, 17, na_parte=anunciada)
     enviar_o_requerimento(pagina)
 
     pagina.goto(convocacao)
@@ -139,8 +153,9 @@ def test_no_balcao_a_assinatura_se_registra_a_parte(tela, fx, largura):  # noqa:
     cenario = r.montar(fx, f"nav-balcao-{largura}", forma=a.PESSOALMENTE)
     pagina = tela.candidato(cenario.pessoa, viewport=LARGURAS[largura])
     pagina.goto(endereco(tela, "portal:requerimento", cenario.pessoa.id))
-    responder(pagina, 17)
-    expect(pagina.locator("#aviso-da-assinatura")).to_contain_text("assina o documento no local")
+    aviso = pagina.locator("#aviso-da-assinatura")
+    no_local = "assina o documento no local"
+    responder(pagina, 17, na_parte=lambda: expect(aviso).to_contain_text(no_local))
     enviar_o_requerimento(pagina)
     pagina.goto(endereco(tela, "portal:convocacao", cenario.pessoa.id))
     levar = pagina.locator("#o-que-levar")
@@ -194,37 +209,58 @@ def test_a_emancipada_apresenta_a_prova(tela, fx, pdfs):  # noqa: F811
     tela.capturar(gestao, "242-emancipada-3-conferencia")
 
 
+def test_a_recusa_do_envio_abre_a_parte_que_se_fechou(tela, fx):  # noqa: F811
+    """246, FR-14806: a regra só roda no envio, e a frase ficava dentro da parte fechada."""
+    cenario = r.montar(fx, "nav-recusa")
+    pagina = tela.candidato(cenario.pessoa, viewport=LARGURAS[375])
+    pagina.goto(endereco(tela, "portal:requerimento", cenario.pessoa.id))
+    responder(pagina, 17)
+    enviar_o_requerimento(pagina)
+    pagina.goto(endereco(tela, "portal:requerimento", cenario.pessoa.id) + "?atualizando=1")
+    pagina.get_by_role("button", name="Editar responsável legal").click()
+    pagina.locator("#responsavel_cpf").fill(cenario.pessoa.cpf)
+    pagina.get_by_role("button", name="Concluir a mudança").click()
+    expect(pagina.locator("#responsavel_cpf")).to_be_hidden()
+    pagina.locator("#aceite").check()
+    pagina.get_by_role("button", name="Enviar atualização").click()
+    expect(pagina.get_by_text("O CPF do responsável legal é igual ao seu.")).to_be_visible()
+    expect(pagina.locator("#responsavel_cpf")).to_be_focused()
+
+
 def test_onde_se_dispensa_nada_disto_aparece(tela, fx):  # noqa: F811
     """US5: o responsável é informado, e ninguém fala em assinatura."""
     cenario = r.montar(fx, "nav-dispensa", exige=False)
     pagina = tela.candidato(cenario.pessoa, viewport=LARGURAS[1280])
     pagina.goto(endereco(tela, "portal:requerimento", cenario.pessoa.id))
-    responder(pagina, 17)
-    expect(pagina.locator("#aviso-da-assinatura")).to_have_count(0)
-    enviar_o_requerimento(pagina)
+    aviso = pagina.locator("#aviso-da-assinatura")
+    responder(pagina, 17, na_parte=lambda: expect(aviso).to_have_count(0))
     expect(pagina.locator("main")).to_contain_text(HELENA)
+    enviar_o_requerimento(pagina)
     pagina.goto(endereco(tela, "portal:convocacao", cenario.pessoa.id))
     expect(pagina.locator("main")).not_to_contain_text(re.compile("assin", re.I))
 
 
-def test_a_data_diz_se_o_grupo_aparece(tela, fx):  # noqa: F811
-    """FR-14450, FR-14451, FR-14470: 15, 17 e 18 anos, sem perguntar nada."""
-    cenario = r.montar(fx, "nav-data", idade=None)
+@pytest.mark.parametrize(("idade", "pode"), [(17, True), (15, False)])
+def test_a_data_diz_se_a_parte_aparece(tela, fx, idade, pode):  # noqa: F811
+    """FR-14450, FR-14451, FR-14470: a parte existe pela data, sem perguntar nada."""
+    cenario = r.montar(fx, f"nav-data-{idade}", idade=None)
     pagina = tela.candidato(cenario.pessoa, viewport=LARGURAS[1280])
     pagina.goto(endereco(tela, "portal:requerimento", cenario.pessoa.id))
-    data, grupo = pagina.locator("#data_de_nascimento"), pagina.locator("#responsavel-legal")
-    emancipada = pagina.get_by_label("Sou uma pessoa emancipada.")
-    expect(grupo).to_be_hidden()
-    data.fill(r.nascimento(17).isoformat())
-    data.dispatch_event("change")
-    expect(grupo).to_be_visible()
-    expect(emancipada).to_be_visible()
-    data.fill(r.nascimento(15).isoformat())
-    data.dispatch_event("change")
-    expect(emancipada).to_be_hidden()
-    data.fill(r.nascimento(18).isoformat())
-    data.dispatch_event("change")
-    expect(grupo).to_be_hidden()
+    expect(pagina.get_by_text("Etapa 1 de 4").first).to_be_visible()
+    preencher(pagina, {**CAMPOS, "data_de_nascimento": r.nascimento(idade).strftime("%d/%m/%Y")})
+    pagina.get_by_role("button", name="Continuar").click()
+    expect(pagina.locator("#titulo-da-parte")).to_have_text("Responsável legal")
+    expect(pagina.get_by_text("Etapa 2 de 5").first).to_be_visible()
+    emancipada = pagina.get_by_label("Sou uma pessoa emancipada")
+    expect(emancipada).to_be_visible() if pode else expect(emancipada).to_be_hidden()
+    if pode:
+        pagina.get_by_role("button", name="Continuar").click()
+        faltam = pagina.get_by_text("Faltam 4 respostas.")
+        expect(faltam).to_be_visible()
+        emancipada.check()
+        expect(faltam).to_be_hidden()
+        emancipada.uncheck()
+        expect(faltam).to_be_visible()
 
 
 def test_quem_corrige_a_data_para_menos_de_dezesseis_nao_fica_preso(tela, fx):  # noqa: F811
@@ -233,8 +269,19 @@ def test_quem_corrige_a_data_para_menos_de_dezesseis_nao_fica_preso(tela, fx):  
     pagina = tela.candidato(cenario.pessoa, viewport=LARGURAS[1280])
     pagina.goto(endereco(tela, "portal:requerimento", cenario.pessoa.id))
     responder(pagina, 17, emancipada=True)
-    pagina.get_by_role("button", name="Guardar e voltar à convocação").click()
-    pagina.goto(endereco(tela, "portal:requerimento", cenario.pessoa.id))
-    responder(pagina, 15)
-    enviar_o_requerimento(pagina)
+    pagina.get_by_role("link", name="Editar dados pessoais").click()
+    responder_de_novo = r.nascimento(15).strftime("%d/%m/%Y")
+    pagina.locator("#data_de_nascimento").fill(responder_de_novo)
+    pagina.get_by_role("button", name="Salvar e conferir").click()
+    pagina.locator("#aceite").check()
+    pagina.get_by_role("button", name="Enviar requerimento").click()
+    # O envio não aceita emancipação antes dos 16 anos, e a página abre onde se resolve.
+    expect(pagina.locator("#titulo-da-parte")).to_have_text("Responsável legal")
+    pagina.locator("#responsavel_nome").fill(HELENA)
+    pagina.locator("#responsavel_cpf").fill("390.533.447-05")
+    pagina.locator("#responsavel_vinculo").select_option(label="Mãe")
+    pagina.locator("#responsavel_telefone").fill("(27) 98888-0000")
+    pagina.get_by_role("button", name="Salvar e conferir").click()
     expect(pagina.locator("main")).to_contain_text(HELENA)
+    pagina.locator("#aceite").check()
+    enviar_o_requerimento(pagina)

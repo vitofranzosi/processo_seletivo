@@ -39,7 +39,6 @@ DAS_ROTINAS = {
     ROTINA_VERIFICACAO_CONTINUA: Tolerancia(timedelta(minutes=15), timedelta(minutes=30)),
     nomes.ROTINA_EVENTOS: Tolerancia(timedelta(minutes=15), timedelta(hours=2)),
     nomes.ROTINA_LIMPEZA: Tolerancia(timedelta(hours=26), timedelta(hours=74)),
-    nomes.ROTINA_CEP: Tolerancia(timedelta(days=35), timedelta(days=65)),
 }
 
 # --- Evidências da infraestrutura (FR-12444) ---------------------------------------------------
@@ -77,7 +76,6 @@ AMOSTRA_REAPROVEITAMENTO = timedelta(hours=1)
 
 # --- Outros limiares -------------------------------------------------------------------------
 DESVIO_DO_RELOGIO = timedelta(seconds=2)
-BASE_DE_CEP_ATENCAO = timedelta(days=60)
 JANELA_DA_ENTRADA = timedelta(hours=1)
 JANELA_DA_FILA = timedelta(hours=24)
 JANELA_DA_CONFIRMACAO = timedelta(hours=24)

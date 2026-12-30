@@ -25,10 +25,13 @@ CPF, e o endereço da página fica no histórico e no registro de acesso (FR-138
 {% elif achados.vazio %}
 <div class="vazio">
   <p><strong>Nada encontrado para “{{ termo }}”.</strong></p>
+  {% if achados.cpf_incompleto %}<p>O CPF precisa estar completo, com os 11 números.</p>{% endif %}
+  {% for endereco in achados.parecidos %}<form method="post" action="{% url 'interface:apoio' %}">{% csrf_token %}<input type="hidden" name="termo" value="{{ endereco }}"><p>Há um endereço parecido: <button type="submit" class="acao">{{ endereco }}</button></p></form>
+  {% endfor %}
   <ul>
     <li>Confira a grafia, ou procure por parte do nome.</li>
     <li>A pessoa pode ter se inscrito com outro e-mail.</li>
-    <li>Quem só tem inscrição em outra unidade não aparece aqui.</li>
+    <li>Quem só tem inscrição em outra unidade não aparece aqui: o contato é o da página do Edital em que ela se inscreveu.</li>
     <li>Se ela diz que tentou entrar, o pedido pode não ter chegado ao GPS, ou ter mais de {{ dias_de_guarda }} dias.</li>
   </ul>
 </div>
@@ -39,6 +42,7 @@ CPF, e o endereço da página fica no histórico e no registro de acesso (FR-138
 {% if achados.pessoas %}
 <section aria-labelledby="titulo-pessoas">
   <h2 id="titulo-pessoas">Candidatos</h2>
+  {% if achados.pessoas|length > 1 %}<p class="nota">Mais de uma pessoa: confirme o e-mail antes de abrir.</p>{% endif %}
   <ul class="achados-da-procura">
     {% for achado in achados.pessoas %}
     <li>

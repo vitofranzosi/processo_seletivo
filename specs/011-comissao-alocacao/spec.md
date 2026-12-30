@@ -510,6 +510,9 @@ mostra o identificador como foi digitado e diz se ele é de pessoa conhecida, pe
 para ela, é o identificador interno que o acesso confere". O texto que não é de ninguém conhecido
 continua sendo gravado como está, sem impedimento.*
 
+*Emendada em 30/12/2026 pela `248` (FR-15107): com o seletor de demonstração desligado, o texto que não é
+de ninguém conhecido é recusado. FR-018 continua: não há busca, sugestão nem lista.*
+
 **FR-023** — Quando o diretório institucional existir, FR-018 a FR-022 são substituídos por busca e
 desambiguação reais. Até lá, não simular essa capacidade.
 

@@ -7,7 +7,7 @@ Caminhos relativos a `backend/tests/`. `ato` é `integration/nome_social/test_o_
 | FR-14500 | `nav::test_lia_informa_e_quem_confere_ve_os_dois`, `ato::test_o_que_a_tela_recusa` |
 | FR-14501 | `ato::test_vale_na_hora_e_em_todas_as_inscricoes`, `ato::test_mudar_e_retirar_deixam_historico_e_a_trilha_nao_diz_o_nome`, `ato::test_a_inscricao_aberta_depois_ja_nasce_com_ele` |
 | FR-14502 | `ve::test_nenhuma_tela_da_gestao_traz_o_civil_fora_das_declaradas`, `ato::test_gravar_em_nome_e_recusado` |
-| FR-14503 | `ve::test_quem_so_acompanha_nao_ve_o_civil_nos_documentos`, `ve::test_conferir_identidade_revela_o_civil_com_motivo`, `ve::test_o_portal_mostra_o_civil_so_a_propria_pessoa`, `ve::test_o_pacote_do_setor_traz_os_dois_na_relacao_e_o_social_nas_pastas` |
+| FR-14503 | `nav::test_lia_informa_e_quem_confere_ve_os_dois`, `ve::test_quem_so_acompanha_nao_ve_o_civil_nos_documentos`, `ve::test_conferir_identidade_revela_o_civil_com_motivo`, `ve::test_o_portal_mostra_o_civil_so_a_propria_pessoa`, `ve::test_o_pacote_do_setor_traz_os_dois_na_relacao_e_o_social_nas_pastas` |
 | FR-14504 | `saiu::test_a_lista_publicada_depois_traz_so_o_social`, `ve::test_o_pacote_do_setor_traz_os_dois_na_relacao_e_o_social_nas_pastas` |
 | FR-14505 | `saiu::test_a_relacao_do_sorteio_continua_conferindo`, `saiu::test_a_pagina_da_agenda_continua_a_que_o_pdf_publicou`, `saiu::test_o_comprovante_e_o_do_dia_do_envio`, `ato::test_a_enviada_so_aceita_o_nome_da_conta`, `ato::test_o_historico_nao_se_reescreve` |
 | FR-14506 | `integration/matriculas/test_lacunas.py::test_a_planilha_leva_o_civil_e_o_relatorio_diz_o_social` |

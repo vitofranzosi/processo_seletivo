@@ -47,7 +47,8 @@
      mudar depois deixa de ser igual ao guardado aqui, e passa a ser dela. */
   var aplicado = "";
   var postos = {};
-  var fraseInicial = aviso() ? aviso().textContent : "";
+  /* A frase de antes da consulta. A página que já traz o endereço nasce com outra. */
+  var fraseInicial = aviso() ? aviso().getAttribute("data-antes") || aviso().textContent : "";
 
   function campo(nome) {
     return document.getElementById(nome);
@@ -61,13 +62,20 @@
     return (valor || "").replace(/\D/g, "");
   }
 
-  /* "Veio do CEP.", embaixo do município e da UF: a página já nasce com a frase quando o endereço
-     gravado foi conferido, e ela mentiria com o campo aberto. */
-  function dica(nome, texto) {
-    var alvo = document.getElementById("veio-do-cep-" + nome);
-    if (alvo) {
-      alvo.textContent = texto;
+  /* Município e UF fechados se leem, e não se mostram como campo (246, UX-4175): trancados, um deles
+     era igual aos campos que se escrevem. Os dois continuam na página, e voltam quando se abrem. */
+  function lerOMunicipio(sim) {
+    var lido = document.getElementById("municipio-do-cep");
+    if (!lido) {
+      return;
     }
+    if (sim) {
+      lido.querySelector("[data-valor]").textContent = campo("municipio").value + " – " + campo("uf").value;
+    }
+    lido.hidden = !sim;
+    Array.prototype.forEach.call(document.querySelectorAll("[data-fecha-com-o-cep]"), function (caixa) {
+      caixa.hidden = sim;
+    });
   }
 
   function abrir() {
@@ -77,8 +85,8 @@
         alvo.removeAttribute("readonly");
         alvo.disabled = false;
       }
-      dica(nome, "");
     });
+    lerOMunicipio(false);
   }
 
   /* **`readonly` não existe para `<select>`**, e foi assim que a UF continuou editável enquanto o
@@ -99,8 +107,8 @@
       } else {
         alvo.setAttribute("readonly", "readonly");
       }
-      dica(nome, "Veio do CEP.");
     });
+    lerOMunicipio(true);
   }
 
   function por(nome, valor) {
@@ -108,6 +116,11 @@
     if (alvo) {
       alvo.value = valor;
       postos[nome] = valor;
+      /* Preencher por script não avisa ninguém, e a frase da recusa ficava ao lado do município já
+         preenchido (246). */
+      if (window.Requerimento) {
+        window.Requerimento.limpar(nome);
+      }
     }
   }
 
@@ -139,6 +152,7 @@
   }
 
   function aplicar(numero, resposta) {
+    mostrarOEndereco();
     if (!resposta.conferido) {
       retirar();
       dizer("CEP não encontrado. Preencha o endereço à mão — isso não impede o envio.");
@@ -161,19 +175,58 @@
       }
       if (!alvo.value || alvo.value === resposta[nome]) {
         por(nome, resposta[nome]);
-        vieram.push(nome === "logradouro" ? "rua" : "bairro");
+        vieram.push(nome === "logradouro" ? "a rua" : "o bairro");
       } else {
         mantidos.push(nome === "logradouro" ? "a rua" : "o bairro");
       }
     });
     aplicado = numero;
     fechar();
-    var frase = enumerar(vieram.concat(["município", "UF"])) + " vieram do CEP.";
-    frase = frase.charAt(0).toUpperCase() + frase.slice(1);
+    /* O CEP da cidade inteira não traz a rua, e o cursor vai para ela. */
+    var temRua = campo("logradouro") && campo("logradouro").value;
+    var frase = temRua ? "Endereço encontrado." : "Cidade encontrada. Escreva a rua.";
     if (mantidos.length) {
       frase += " Confira " + enumerar(mantidos) + ": mantivemos o que você escreveu.";
+    } else if (temRua && vieram.length) {
+      /* O que foi preenchido e ainda se pode mudar (UX-055 da 029). */
+      frase += " Confira " + enumerar(vieram) + ".";
     }
     dizer(frase);
+    levarAoQueFalta();
+  }
+
+  /* O endereço aparece depois do CEP (246, FR-14809). Nasce recolhido só para quem não tem nada dele:
+     o município que veio da inscrição, ou o que já foi respondido, fica à vista. */
+  var bloco = document.querySelector("[data-endereco]");
+
+  function recolher() {
+    if (!bloco || digitos(cep.value) || document.querySelector("[data-endereco] [aria-invalid]")) {
+      return;
+    }
+    bloco.hidden = TODOS.every(function (nome) {
+      var alvo = campo(nome);
+      return !alvo || !alvo.value;
+    });
+  }
+
+  function mostrarOEndereco() {
+    if (bloco) {
+      bloco.hidden = false;
+    }
+  }
+
+  /* O cursor vai ao próximo dado que só a pessoa sabe: o número da casa, ou a rua, quando o CEP é da
+     cidade inteira. **Só se ela ainda está no campo**: com a rede lenta, quem já seguiu em frente
+     seria puxado de volta (246). */
+  function levarAoQueFalta() {
+    if (document.activeElement !== cep) {
+      return;
+    }
+    var rua = campo("logradouro");
+    var alvo = rua && !rua.value ? rua : campo("numero");
+    if (alvo) {
+      alvo.focus();
+    }
   }
 
   function consultar() {
@@ -195,6 +248,8 @@
     ultimo = numero;
     pedido += 1;
     var este = pedido;
+    /* Com o traço, como se escreve. */
+    cep.value = numero.slice(0, 5) + "-" + numero.slice(5);
     if (numero !== aplicado) {
       retirar();
     }
@@ -222,6 +277,7 @@
           return;
         }
         ultimo = "";
+        mostrarOEndereco();
         abrir();
         dizer("Não conseguimos consultar o CEP agora. Preencha à mão — isso não impede o envio.");
       });
@@ -237,6 +293,16 @@
     }
   });
 
+  /* No oitavo número, sem esperar a pessoa sair do campo (246, FR-14809): quem digita o CEP olha para
+     a rua logo abaixo, e ela continuava vazia. Antes do oitavo, nada: cobrar "oito números" de quem
+     ainda digita o quarto é ruído. */
+  cep.addEventListener("input", function () {
+    if (digitos(cep.value).length === 8) {
+      consultar();
+    }
+  });
   cep.addEventListener("blur", consultar);
   cep.addEventListener("change", consultar);
+
+  recolher();
 })();

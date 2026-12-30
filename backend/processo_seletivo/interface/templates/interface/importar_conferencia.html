@@ -265,6 +265,21 @@ Nada aqui foi gravado: a conferência executou a importação e a desfez (D-004)
     <input type="hidden" name="nome_do_arquivo" value="{{ nome_do_arquivo }}">
     <input type="hidden" name="vinculo" value="{{ vinculo }}">
     {% for chave, valor in decisoes.items %}<input type="hidden" name="{{ chave }}" value="{{ valor }}">{% endfor %}
+    {% if datas_do_arquivo %}
+    {% comment %}
+    O que fazer com as datas (244, FR-14603). Só escolhe a tela seguinte: o rascunho recebe o arquivo
+    igual nas duas opções, e "manter" vem marcado para que ignorar a pergunta seja o de sempre.
+    {% endcomment %}
+    <fieldset class="grupo-de-decisoes">
+      <legend>Datas do Cronograma</legend>
+      <p class="decisao-normativa">O arquivo traz datas de {{ datas_do_arquivo.primeira|date:"d/m/Y" }} a {{ datas_do_arquivo.ultima|date:"d/m/Y" }}.{% if datas_do_arquivo.encerradas %}
+        <strong>O período de inscrições já terminou.</strong>{% endif %}</p>
+      <p class="campo-da-decisao"><input id="datas-manter" type="radio" name="datas" value="manter"{% if not reprogramar %} checked{% endif %}>
+        <label for="datas-manter">Manter as datas do arquivo</label></p>
+      <p class="campo-da-decisao"><input id="datas-reprogramar" type="radio" name="datas" value="reprogramar"{% if reprogramar %} checked{% endif %}>
+        <label for="datas-reprogramar">É uma nova edição: importar e reprogramar o Cronograma na tela seguinte</label></p>
+    </fieldset>
+    {% endif %}
     <button type="submit" class="botao">Importar para o rascunho</button>
   </form>
   {% elif situacao == "decisoes" %}

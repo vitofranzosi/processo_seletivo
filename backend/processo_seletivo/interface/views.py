@@ -101,6 +101,7 @@ from processo_seletivo.classificacao.application.selectors import (
 )
 from processo_seletivo.classificacao.domain import faixa
 from processo_seletivo.classificacao.domain.nomes import nomes_do_marco
+from processo_seletivo.comissoes.application import acesso as acesso_da_comissao
 from processo_seletivo.comissoes.application import alocacao as alocacao_app
 from processo_seletivo.comissoes.application import comissao as comissao_app
 from processo_seletivo.comissoes.application import selectors as comissao_selectors
@@ -108,6 +109,7 @@ from processo_seletivo.comissoes.domain.autorizacao import (
     BASE_DA_PRESIDENCIA_DO_PROCESSO,
     BASE_DE_GESTAO_DA_COMISSAO,
     BASES_DA_GESTAO_DA_COMISSAO,
+    PERMISSAO_SISTEMICA,
     pode_atuar_na_etapa,
     pode_gerir_comissao,
 )
@@ -6523,6 +6525,8 @@ OPERACOES = {
     "EMITIR_RELATORIO": "Emissão do relatório do Edital",
     "EMITIR_RELATORIO_CONSOLIDADO": "Emissão do relatório consolidado da unidade",
     "ALTERAR_RASCUNHO": "Alteração do rascunho",
+    # As datas do Cronograma movidas de uma vez (244). A frase da trilha diz de onde para onde.
+    "REPROGRAMAR_CRONOGRAMA": "Reprogramação do Cronograma",
     "ALTERAR_GRUPOS_DE_PRIORIDADE": "Alteração dos grupos de prioridade",
     # O gesto que materializa uma declaração em vários Perfis (051, FR-921). A frase da trilha diz
     # a unidade, a origem e quantos Perfis ela alcançou.
@@ -6950,6 +6954,13 @@ def processo_detalhe(request, processo_id):
             "pode_criar_edital": pode_criar_edital,
             "pode_auditar": ator.can("auditoria:consultar"),
             "pode_gerir_comissao": gere_a_comissao,
+            # O próximo passo de Minhas atividades (196, linha 8), dito também aqui: a página
+            # respondia "nenhuma ação sua" a quem tinha a comissão por constituir (248, FR-15112).
+            "constituir_comissao": (
+                processo.status == ProcessoSeletivo.Status.ATIVO
+                and ator.can(PERMISSAO_SISTEMICA)
+                and not comissao_selectors.tem_presidente(processo)
+            ),
             "elaboravel": elaboravel,
             "aguardando_elaboracao": aguardando,
             # A página inteira reagrupada por Edital (147): nenhum número calculado aqui.
@@ -7529,6 +7540,119 @@ def _rotulo_do_membro(digitado, pessoa):
     return digitado or (pessoa.first_name or pessoa.email if pessoa else "")
 
 
+def _exigir_conta_institucional(conhecida):
+    """Só entra na comissão quem já entrou no GPS (248, FR-15107).
+
+    O texto que não era de ninguém virava um membro igual ao verdadeiro, que nunca conseguia entrar.
+    **Com o seletor de demonstração ligado, a identidade é texto livre por desenho**, e a recusa
+    impediria os cenários de treinamento: ali a tela só marca "sem conta institucional".
+    """
+    if conhecida or identidade.seletor_disponivel():
+        return
+    raise DomainError(
+        "pessoa_sem_conta_institucional",
+        "Ninguém que já entrou no GPS tem este identificador. Use o e-mail institucional completo. "
+        "Se a pessoa ainda não entrou, peça que entre uma vez com a conta institucional e inclua "
+        "depois.",
+        422,
+        campo="identity_subject",
+    )
+
+
+def _saidas_da_comissao(processo, membros, *, alocacoes=None):
+    """O que cada pessoa deixa, e o que fica parado, antes de confirmar (248, FR-15104, FR-15105).
+
+    `alocacoes` recorta às alocações que saem; sem ele, sai tudo, inclusive a conferência dos
+    documentos. É leitura sem trava: entre a tela e a confirmação alguém pode concluir uma
+    avaliação, e o que ficar parado aparece no Centro de qualquer modo.
+    """
+    from processo_seletivo.comissoes.models import AlocacaoAConferencia
+
+    por_membro = comissao_selectors.etapas_por_membro(processo)
+    trabalho = avaliacao_selectors.trabalho_nas_etapas([m.id for m in membros])
+    saidas = []
+    for membro in membros:
+        etapas = []
+        for item in por_membro.get(membro.id, []):
+            if alocacoes is not None and item["alocacao"].id not in alocacoes:
+                continue
+            pendentes, concluidas = trabalho.get(
+                (membro.id, item["edital"].id, item["etapa_id"]), (0, 0)
+            )
+            etapas.append({**item, "pendentes": pendentes, "concluidas": concluidas})
+        conferencias = (
+            list(
+                AlocacaoAConferencia.objects.filter(membro=membro, ativo=True)
+                .select_related("edital")
+                .order_by("criado_em", "id")
+            )
+            if alocacoes is None
+            else []
+        )
+        saidas.append(
+            {
+                "membro": membro,
+                "etapas": etapas,
+                "conferencias": conferencias,
+                "pendentes": sum(e["pendentes"] for e in etapas),
+                "concluidas": sum(e["concluidas"] for e in etapas),
+            }
+        )
+    return saidas
+
+
+def _conferir_saida(request, processo, saidas, *, da_comissao, chave):
+    """A conferência que as duas saídas mostram: da comissão inteira, ou de Etapas na matriz."""
+    return render(
+        request,
+        "interface/comissao_saida.html",
+        {
+            "processo": processo,
+            "saidas": saidas,
+            "da_comissao": da_comissao,
+            "pendentes": sum(s["pendentes"] for s in saidas),
+            # O envio volta inteiro, como a tela o montou: na matriz, o escopo e as marcas.
+            "campos": [
+                (nome, valor)
+                for nome, valores in request.POST.lists()
+                if nome not in ("csrfmiddlewaretoken", "confirmado", "chave_idempotencia")
+                for valor in valores
+            ],
+            "voltar": reverse(
+                "interface:comissao" if da_comissao else "interface:alocacoes", args=[processo.id]
+            ),
+            "chave_idempotencia": chave,
+        },
+    )
+
+
+def _saidas_da_matriz(processo, dados):
+    """As alocações que o envio da matriz encerra e que têm avaliação pendente (FR-15105)."""
+    from processo_seletivo.comissoes.models import AlocacaoEtapa
+
+    escopo_membros, escopo_etapas = (
+        set(dados.getlist("escopo_membro")),
+        set(dados.getlist("escopo_etapa")),
+    )
+    marcadas, vazia = set(dados.getlist("celula")), dados.get("coluna_nenhum") or ""
+    toda = dados.get("coluna_todos") or ""
+    saem = []
+    for alocacao in AlocacaoEtapa.objects.filter(
+        membro__processo=processo, membro__ativo=True, ativo=True
+    ).select_related("membro"):
+        coluna = f"{alocacao.edital_id}:{alocacao.etapa_id}"
+        if str(alocacao.membro_id) not in escopo_membros or coluna not in escopo_etapas:
+            continue
+        fica = f"{coluna}:{alocacao.membro_id}" in marcadas or coluna == toda
+        if not fica or coluna == vazia:
+            saem.append(alocacao)
+    if not saem:
+        return []
+    membros = list({alocacao.membro_id: alocacao.membro for alocacao in saem}.values())
+    saidas = _saidas_da_comissao(processo, membros, alocacoes={alocacao.id for alocacao in saem})
+    return [saida for saida in saidas if saida["pendentes"]]
+
+
 @require_http_methods(["GET", "POST"])
 def comissao(request, processo_id):
     """Quem integra a comissão deste Processo (US1 e US2 da 011)."""
@@ -7536,7 +7660,7 @@ def comissao(request, processo_id):
     if ator is None:
         return identidade.pedir_identificacao(request)
 
-    erro = None
+    erro, digitado_antes, lista_antes = None, {}, ""
     if request.method == "POST":
         acao = (request.POST.get("acao") or "").strip()
         dados = forms.ler_membro(request.POST)
@@ -7549,6 +7673,8 @@ def comissao(request, processo_id):
                     # acesso confere, e não pelo e-mail digitado (225, FR-12764).
                     digitado = dados["identity_subject"]
                     pessoa = pessoas_conhecidas([digitado]).get(digitado)
+                    if digitado:
+                        _exigir_conta_institucional(pessoa)
                     return render(
                         request,
                         "interface/comissao_confirmar.html",
@@ -7564,6 +7690,12 @@ def comissao(request, processo_id):
                             "chave_idempotencia": chave,
                         },
                     )
+                # O pedido que salta a conferência não salta a recusa (FR-15107).
+                if dados["identity_subject"]:
+                    conhecidas = pessoas_conhecidas([dados["identity_subject"]])
+                    _exigir_conta_institucional(conhecidas.get(dados["identity_subject"]))
+                    if not identidade.seletor_disponivel():
+                        dados["identity_subject"] = conhecidas[dados["identity_subject"]].username
                 comissao_app.adicionar_membro(
                     actor=ator,
                     processo_id=processo.id,
@@ -7603,7 +7735,15 @@ def comissao(request, processo_id):
                             }
                         )
                         primeiro_texto.setdefault(subject, texto)
-                    unicas = [linha for linha in pessoas if not linha["mesma_que"]]
+                    # Quem não tem conta fica de fora, dito na linha, e não impede as demais.
+                    aceita_desconhecida = identidade.seletor_disponivel()
+                    for linha in pessoas:
+                        linha["fica_fora"] = not (linha["conhecida"] or aceita_desconhecida)
+                    unicas = [
+                        linha
+                        for linha in pessoas
+                        if not linha["mesma_que"] and not linha["fica_fora"]
+                    ]
                     return render(
                         request,
                         "interface/comissao_confirmar.html",
@@ -7611,7 +7751,12 @@ def comissao(request, processo_id):
                             "processo": processo,
                             "lote": pessoas,
                             "quantas": len(unicas),
-                            "desconhecidas": sum(1 for linha in unicas if not linha["conhecida"]),
+                            "desconhecidas": sum(
+                                1
+                                for linha in pessoas
+                                if not linha["mesma_que"] and not linha["conhecida"]
+                            ),
+                            "aceita_desconhecida": aceita_desconhecida,
                             "funcao": lote["funcao"],
                             # O que se confirma é o que se conferiu: a lista volta com o
                             # identificador de cada pessoa conhecida, e não se resolve de novo.
@@ -7621,10 +7766,19 @@ def comissao(request, processo_id):
                             "chave_idempotencia": chave,
                         },
                     )
+                entradas = lote["entradas"]
+                if not identidade.seletor_disponivel():
+                    conhecidas = pessoas_conhecidas([texto for texto, _ in entradas])
+                    for texto, _ in entradas:
+                        _exigir_conta_institucional(conhecidas.get(texto))
+                    entradas = [
+                        (conhecidas[texto].username, _rotulo_do_membro(rotulo, conhecidas[texto]))
+                        for texto, rotulo in entradas
+                    ]
                 comissao_app.adicionar_varios(
                     actor=ator,
                     processo_id=processo.id,
-                    entradas=lote["entradas"],
+                    entradas=entradas,
                     funcao=lote["funcao"],
                     idempotency_key=chave,
                     correlation_id=getattr(request, "correlation_id", ""),
@@ -7639,6 +7793,24 @@ def comissao(request, processo_id):
                     correlation_id=getattr(request, "correlation_id", ""),
                 )
             elif acao == "remover":
+                if not request.POST.get("confirmado"):
+                    membro = next(
+                        (
+                            m
+                            for m in comissao_selectors.membros(processo)
+                            if str(m.id) == request.POST.get("membro_id")
+                        ),
+                        None,
+                    )
+                    if membro is None:
+                        raise Http404
+                    return _conferir_saida(
+                        request,
+                        processo,
+                        _saidas_da_comissao(processo, [membro]),
+                        da_comissao=True,
+                        chave=chave,
+                    )
                 comissao_app.remover_membro(
                     actor=ator,
                     processo_id=processo.id,
@@ -7651,8 +7823,15 @@ def comissao(request, processo_id):
             if recusa.status == 404:
                 raise Http404 from recusa
             erro = recusa.detail
+            if acao == "incluir":
+                digitado_antes = dados
+            elif acao == "incluir_lote":
+                lista_antes = request.POST.get("lista") or ""
 
     membros = comissao_selectors.membros(processo)
+    fora = acesso_da_comissao.marcar(
+        membros, processo.institution_scope, demonstracao=identidade.seletor_disponivel()
+    )
     # Em lote: por membro, a leitura custava cinco consultas, e a tela não terminava numa
     # comissão do tamanho que mil candidatos exigem.
     por_membro = comissao_selectors.etapas_por_membro(processo)
@@ -7687,6 +7866,14 @@ def comissao(request, processo_id):
             "filtrando": bool(busca or so_sem_etapa),
             "tem_presidente": tem_presidente,
             "presidencia_suspensa": presidencia_suspensa,
+            "fora": fora,
+            "quem_da_acesso": (
+                acesso_da_comissao.quem_administra_os_acessos(processo.institution_scope)
+                if fora
+                else []
+            ),
+            "digitado": digitado_antes,
+            "lista_digitada": lista_antes,
             "erro": erro,
             "chave_idempotencia": uuid4().hex,
         },
@@ -7707,6 +7894,13 @@ def alocacoes(request, processo_id):
         chave = request.POST.get("chave_idempotencia") or uuid4().hex
         try:
             if acao == "distribuir":
+                if not request.POST.get("confirmado"):
+                    saidas = _saidas_da_matriz(processo, request.POST)
+                    if saidas:
+                        # O botão da coluna volta como campo: a conferência reenvia o mesmo gesto.
+                        return _conferir_saida(
+                            request, processo, saidas, da_comissao=False, chave=chave
+                        )
                 alocacao_app.definir_distribuicao(
                     actor=ator,
                     processo_id=processo.id,
@@ -7777,12 +7971,19 @@ def alocacoes(request, processo_id):
     organizacao = comissao_selectors.organizacao(processo)
     membros_ativos = comissao_selectors.membros(processo)
     busca = (request.GET.get("q") or "").strip()
+    matriz = comissao_selectors.matriz(processo, busca=busca)
+    da_matriz = [linha["membro"] for linha in matriz["linhas"]]
+    acesso_da_comissao.marcar(
+        [*membros_ativos, *da_matriz],
+        processo.institution_scope,
+        demonstracao=identidade.seletor_disponivel(),
+    )
     return render(
         request,
         "interface/alocacoes.html",
         {
             "processo": processo,
-            "matriz": comissao_selectors.matriz(processo, busca=busca),
+            "matriz": matriz,
             "busca": busca,
             "organizacao": organizacao,
             "membros": membros_ativos,
@@ -7827,7 +8028,9 @@ def _conferencia_dos_documentos(processo):
         perfis = {str(p.get("id")): p.get("name") or p.get("code") for p in conteudo["profiles"]}
         alocacoes = [
             {"alocacao": alocacao, "perfil": perfis.get(str(alocacao.perfil_id or ""), "")}
-            for alocacao in AlocacaoAConferencia.objects.filter(edital=edital, ativo=True)
+            for alocacao in AlocacaoAConferencia.objects.filter(
+                edital=edital, ativo=True, membro__ativo=True
+            )
             .select_related("membro")
             .order_by("criado_em")
         ]
@@ -8517,7 +8720,9 @@ def distribuicao(request, edital_id, etapa_id):
                 "chave_remocao": uuid4().hex,
                 "chave_rodizio": uuid4().hex,
                 "tem_atribuicoes": any(linha["atribuicoes"] for linha in linhas),
-                "orfas": avaliacao_selectors.atribuicoes_orfas(edital=edital, etapa_id=etapa_id),
+                "paradas": avaliacao_selectors.avaliacoes_paradas(
+                    edital=edital, etapa_id=etapa_id, resolvidas=panorama["resultados"]
+                ),
             },
         )
     )
