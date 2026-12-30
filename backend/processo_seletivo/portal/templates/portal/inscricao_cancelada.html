@@ -27,7 +27,7 @@ editável; esta tela é a única que ela tem.
 <p class="acoes-da-tela"><a class="principal" href="{% url 'portal:selecao' inscricao.edital_id %}">Fazer nova inscrição</a></p>
 {% if fim %}<p class="sub">As inscrições ficam abertas até {{ fim|date:"d/m/Y \à\s H\hi" }}.</p>{% endif %}
 {% else %}
-<p class="sub">As inscrições desta seleção estão encerradas.</p>
+<p class="sub">As inscrições desta seleção estão {% if suspensas %}suspensas. Se forem retomadas, você poderá se inscrever de novo{% else %}encerradas{% endif %}.</p>
 {% endif %}
 
 <p class="acoes-da-tela">

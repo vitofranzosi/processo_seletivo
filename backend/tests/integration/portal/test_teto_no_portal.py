@@ -127,6 +127,25 @@ def test_atingido_o_teto_a_outra_vaga_deixa_de_convidar(
     assert "Limite atingido: você já enviou 1 inscrição neste Edital." in corpo
 
 
+def test_o_limite_so_aponta_o_cancelamento_que_o_sistema_aceita(
+    client, api_client, selecao, candidatos_registrados, monkeypatch
+):
+    """Num período reaberto por Retificação, a enviada que já consta de ato não se cancela, e o
+    caminho "Ver como cancelar" levava à recusa."""
+    from processo_seletivo.inscricoes.application import cancelamento
+
+    _com_teto(api_client, selecao, 1)
+    _enviar(_pronta(selecao, PERFIL_DOCENTE))
+    identificar(client, MARIA)
+    assert "Ver como cancelar" in _pagina(client, selecao)
+
+    monkeypatch.setattr(cancelamento, "alcancada_por_ato_posterior", lambda _inscricao: True)
+
+    corpo = _pagina(client, selecao)
+    assert "Limite atingido" in corpo
+    assert "Ver como cancelar" not in corpo
+
+
 def test_o_rascunho_aberto_continua_e_a_revisao_antecipa_a_recusa(
     client, api_client, selecao, candidatos_registrados
 ):

@@ -1059,7 +1059,7 @@ form.convite{margin:.75rem 0 0}
 /* A situação da inscrição, antes de qualquer documento (063, FR-1166). Painel com borda de
    destaque porque é a resposta da página; o resto é evidência. O rótulo é selo em pílula — a cor só
    acompanha a palavra, e o provisório se distingue do registrado também pelo ícone (relógio ou
-   confirmação), que sobrevive ao preto e branco (UX-155 da 063). Até a 174 a distinção era a borda
+   outro), que sobrevive ao preto e branco (UX-155 da 063). Até a 174 a distinção era a borda
    tracejada, e ela parecia marcador de depuração (D-008 da 174). */
 .situacao-da-inscricao{background:var(--branco);border:1px solid var(--borda);
   border-left:4px solid var(--verde);border-radius:0 8px 8px 0;padding:1rem 1.25rem;
@@ -1083,9 +1083,15 @@ form.convite{margin:.75rem 0 0}
   border-radius:var(--raio-pilula);font-size:1.125rem;font-weight:700;border:1px solid var(--verde);
   color:var(--verde-escuro)}
 .rotulo-da-situacao .icone{flex:none}
-.rotulo-da-situacao.provisoria{border-color:var(--amarelo);background:var(--amarelo-fundo);color:var(--texto)}
-.rotulo-da-situacao.provisoria .icone{color:var(--amarelo)}
-.rotulo-da-situacao.registrada{background:var(--verde-claro)}
+/* O tom diz o que a situação significa para a pessoa, e não se o registro é definitivo (063, UX-155,
+   emendada em 30/12/2026): verde só no favorável, âmbar no que espera a pessoa, azul no que espera a
+   comissão, vermelho na decisão contrária e cinza no que terminou sem ela. */
+.rotulo-da-situacao.tom-favoravel{background:var(--verde-claro)}
+.rotulo-da-situacao.tom-pede-acao{border-color:var(--amarelo);background:var(--amarelo-fundo);color:var(--texto)}
+.rotulo-da-situacao.tom-pede-acao .icone{color:var(--amarelo)}
+.rotulo-da-situacao.tom-andamento{border-color:var(--azul);background:var(--azul-fundo);color:var(--azul)}
+.rotulo-da-situacao.tom-contraria{border-color:var(--vermelho);background:var(--vermelho-fundo);color:var(--vermelho)}
+.rotulo-da-situacao.tom-neutra{border-color:var(--texto-fraco);background:var(--cinza-fundo);color:var(--texto)}
 .prazo-do-passo{margin:.6rem 0 0;font-size:1.0625rem}
 .porque{margin:0;padding-left:1.1rem;display:grid;gap:.3rem}
 .acao-principal{font-weight:600;margin:0 0 .5rem}
@@ -1288,6 +1294,8 @@ ul.anexos-publicados .formato{font-weight:400;opacity:.75}
 .passos-da-convocacao strong{display:block;color:var(--texto)}
 .passos-da-convocacao .estado{font-size:.875rem;font-weight:700}
 .passos-da-convocacao li.agora .estado{color:var(--verde-texto)}
+.passos-da-convocacao li.agora.encerrado::before{border-color:var(--texto-fraco);box-shadow:none}
+.passos-da-convocacao li.agora.encerrado .estado{color:var(--texto)}
 .passos-da-convocacao .detalhe-do-passo{display:block;font-size:.9375rem}
 /* O Requerimento a preencher no bloco "O que falta", alvo da ação quando ele é a única tarefa. */
 .requerimento-a-preencher:focus{outline:3px solid var(--verde);outline-offset:2px}

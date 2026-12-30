@@ -574,6 +574,16 @@ todas as listas, e recém-enviada —, cada uma com o seu topo.
 
 - **UX-155**: A situação DEVE ser texto, nunca só cor ou ícone, e o rótulo DEVE ser adjetivo ou
   substantivo curto, consistente entre a situação e os cartões.
+  > **Emendado em 30/12/2026, por decisão do usuário:** o tom do selo DEVE dizer o que a situação
+  > significa para a pessoa, e não se o registro é definitivo. Verde com visto só no favorável (vaga
+  > confirmada, regularização, inscrição aceita); âmbar no que espera a pessoa; azul no que espera a
+  > comissão ou o calendário; vermelho na decisão contrária (indeferimento, eliminação, não
+  > atendimento, inércia, inscrição não aceita); cinza no que terminou sem ser contra ela (renúncia,
+  > desistência, reclassificação, Edital cancelado, inscrição sem efeito). O relógio continua sendo só
+  > do provisório. Até aqui "Indeferido na convocação" saía em verde, com sinal de visto. Toda situação
+  > DEVE ter tom declarado, e a suíte reprova a que faltar.
+  > A inscrição que a decisão sobre o CPF deixou sem efeito (`182`) DEVE dizer "Inscrição sem efeito"
+  > no lugar do que era provisório, sem prometer resultado.
 - **UX-156**: Siglas DEVEM vir por extenso na primeira ocorrência da página, e nenhuma frase do topo
   DEVE exigir termo técnico sem explicação ("homologação", "marco", "faixa", "apuração").
 - **UX-157**: A hierarquia de títulos DEVE ser `h1` (Acompanhar) → `h2` (Sua situação; Classificação

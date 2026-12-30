@@ -124,7 +124,7 @@ o foco vai para ele. Quem esqueceu o telefone precisa cair onde ele se digita.
       ("a escolha decide quais documentos serão pedidos") passa a valer nos dois casos: com script,
       na hora; sem script, no passo seguinte.
       {% endcomment %}
-      <select id="modalidade" name="modalidade" {% if escolha_obrigatoria %}required aria-required="true"{% endif %} data-guardar>
+      <select id="modalidade" name="modalidade" {% if escolha_obrigatoria %}required aria-required="true"{% endif %} {% if fechada %}disabled{% else %}data-guardar{% endif %}>
         {% if escolha_obrigatoria %}<option value="">Selecione a modalidade</option>{% endif %}
         {% for modalidade in modalidades %}
         <option value="{{ modalidade.id }}" {% if modalidade.selecionada %}selected{% endif %}>{{ modalidade.nome }}</option>

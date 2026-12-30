@@ -60,7 +60,8 @@ ato que fecha o universo, nada aparece.
   <summary>Escolheu o perfil errado ou precisa corrigir algum dado?</summary>
   <p>Só você pode cancelar esta inscrição, e só enquanto as inscrições estiverem abertas ou suspensas{% if cancelamento.fim %}, até {{ cancelamento.fim|date:"d/m/Y \à\s H\hi" }}{% endif %}. Para confirmar, enviaremos um código ao e-mail principal da sua conta.</p>
   <p>Cancelada, a inscrição deixa de valer para a seleção e o cancelamento não pode ser desfeito. Os documentos ficam guardados como registro, mas não passam para outra inscrição.</p>
-  <p>Depois, se quiser, faça uma nova inscrição pela página da seleção, no perfil certo, e envie os documentos de novo antes do fim do prazo.</p>
+  {% if cancelamento.suspensa_desde %}<p>Com as inscrições suspensas, você não poderá se inscrever de novo enquanto elas não forem retomadas.</p>
+  {% else %}<p>Depois, se quiser, faça uma nova inscrição pela página da seleção, no perfil certo, e envie os documentos de novo antes do fim do prazo.</p>{% endif %}
 </details>
 {% elif cancelamento %}
 <p class="sub">O cancelamento era possível só durante o período de inscrições{% if cancelamento.fim %}, que terminou em {{ cancelamento.fim|date:"d/m/Y \à\s H\hi" }}{% endif %}.</p>
