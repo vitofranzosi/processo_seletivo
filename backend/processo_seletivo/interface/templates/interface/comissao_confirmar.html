@@ -27,6 +27,7 @@
           <td>{% if pessoa.display_label %}{{ pessoa.display_label }}{% else %}<span class="ajuda">não informado</span>{% endif %}</td>
           <td>{% if pessoa.conhecida %}{{ pessoa.conhecida }}{% else %}<strong>não</strong>{% endif %}</td>
           <td>{% if pessoa.mesma_que %}a mesma pessoa de {{ pessoa.mesma_que }}
+            {% elif pessoa.fica_fora %}<span class="situacao s-CANCELADO">não será incluída</span>
             {% elif pessoa.ja_integra %}<span class="situacao s-CANCELADO">já integra a comissão</span>
             {% else %}<span class="situacao s-PUBLICADO">será incluída</span>{% endif %}</td>
         </tr>
@@ -35,7 +36,7 @@
     </table>
   </div>
   {% if desconhecidas %}<p class="ajuda">{{ desconhecidas|contagem:"identificador não é,identificadores não são" }} de quem já entrou no GPS com a
-    conta institucional. {% include "interface/_quem_ainda_nao_entrou.html" %}</p>{% endif %}
+    conta institucional{% if aceita_desconhecida %}. {% include "interface/_quem_ainda_nao_entrou.html" %}{% else %}, e fica de fora. Confira o e-mail; se a pessoa ainda não entrou, peça que entre uma vez e inclua depois.{% endif %}</p>{% endif %}
   <p class="ajuda">Quem já integra a comissão é ignorado — não impede as demais.</p>
 </section>
 
@@ -47,7 +48,7 @@
   <input type="hidden" name="lista" value="{{ lista }}">
   <input type="hidden" name="funcao" value="{{ funcao }}">
   <p class="salvar">
-    <button type="submit" class="botao">Confirmar inclusão de {{ quantas }}</button>
+    {% if quantas %}<button type="submit" class="botao">Confirmar inclusão de {{ quantas }}</button>{% endif %}
     <a href="{% url 'interface:comissao' processo.id %}" class="acao">Cancelar e voltar</a>
   </p>
 </form>

@@ -245,21 +245,27 @@ FR-422).
   {% endif %}
 </section>
 
-{% if orfas %}
-<section aria-labelledby="orfas">
-  <h2 id="orfas">Atribuições órfãs</h2>
+{% if paradas %}
+<section aria-labelledby="avaliacoes-paradas">
+  <h2 id="avaliacoes-paradas">Avaliações paradas</h2>
   {% comment %}
-  EC-003: quem perdeu a alocação continua com as atribuições **ativas e inertes** — a revogação é
-  computada, e as linhas não somem. Elas precisam ser vistas para serem redistribuídas: é a
-  diferença entre "o acesso acabou" e "o trabalho desapareceu".
+  EC-003 da `012`: quem perdeu a alocação continua com as atribuições **ativas e inertes**. Desde a
+  `248` a seção traz só as pendentes, por pessoa, e o gesto que as devolve a "sem avaliador" — a
+  retirada e a conferência dela, que já existiam. Alocar de novo só devolve o trabalho a quem ainda
+  integra a comissão: quem saiu e voltou é outro vínculo.
   {% endcomment %}
-  <p class="aviso" role="status">Estas pessoas já não estão alocadas nesta Etapa. Devolva a
-    alocação ou redistribua as inscrições.</p>
-  <ul>
-    {% for orfa in orfas %}
-    <li>{% rotulo_ou_nome orfa.membro.display_label orfa.membro.identity_subject %} — inscrição {{ orfa.inscricao.protocolo|default:orfa.inscricao.id }}</li>
-    {% endfor %}
-  </ul>
+  <p class="aviso" role="status">Estavam com quem já não está alocado nesta Etapa, e ninguém pode concluí-las.
+    Retire-as para distribuir a outra pessoa. As avaliações concluídas não entram aqui e continuam valendo.</p>
+  {% for grupo in paradas %}
+  <form method="post" action="{% url 'interface:distribuicao-remover' edital.id etapa.id %}" class="linha-de-acoes">
+    {% csrf_token %}
+    {% for atribuicao in grupo.atribuicoes %}<input type="hidden" name="atribuicao_id" value="{{ atribuicao.id }}">{% endfor %}
+    <p><strong>{% rotulo_ou_nome grupo.membro.display_label grupo.membro.identity_subject %}</strong>:
+      {{ grupo.atribuicoes|length }} {{ grupo.atribuicoes|length|plural:"avaliação,avaliações" }}.
+      {% if grupo.continua %}Continua na comissão: <a href="{% url 'interface:alocacoes' processo.id %}">alocar de novo</a> também devolve o trabalho.{% else %}Saiu da comissão.{% endif %}</p>
+    <button type="submit" class="acao">Retirar {{ grupo.atribuicoes|length|plural:"a avaliação,as avaliações" }} para distribuir de novo</button>
+  </form>
+  {% endfor %}
 </section>
 {% endif %}
 

@@ -14,6 +14,8 @@
 {% if erro %}<p class="erro" role="alert" tabindex="-1" autofocus><strong>Não foi possível concluir:</strong> {{ erro }}</p>{% endif %}
 {% if request.GET.feito == "distribuir" %}<p class="sucesso" role="status">Alocação salva.</p>{% endif %}
 {% if request.GET.feito == "remover" %}<p class="sucesso" role="status">Alocação removida.</p>{% endif %}
+{% if request.GET.feito == "alocar_conferencia" %}<p class="sucesso" role="status">Alocação à conferência dos documentos salva.</p>{% endif %}
+{% if request.GET.feito == "revogar_conferencia" %}<p class="sucesso" role="status">Alocação à conferência dos documentos revogada.</p>{% endif %}
 
 <p class="acoes-do-painel">
   <a class="acao" href="{% url 'interface:comissao' processo.id %}">Comissão</a>
@@ -167,6 +169,7 @@
         <tr>
           <th scope="row">
             {% rotulo_ou_nome linha.membro.display_label linha.membro.identity_subject %}
+            {% if linha.membro.acesso %} <span class="acesso-do-membro{% if linha.membro.acesso.resolve %} falta{% endif %}">{% if linha.membro.acesso.resolve %}<span aria-hidden="true">!</span> {% endif %}{{ linha.membro.acesso.texto }}</span>{% endif %}
             {% if linha.membro.funcao == "PRESIDENTE" %}
             <span class="situacao s-PRESIDENTE">Presidente</span>{% endif %}
             {% comment %}
@@ -255,7 +258,7 @@ desfecho. Só aparecem os Editais que pedem algum documento na convocação.
         <label for="conferencia-membro-{{ forloop.counter }}">Membro</label>
         <select id="conferencia-membro-{{ forloop.counter }}" name="membro_id" required>
           <option value="">Escolha um membro</option>
-          {% for membro in membros %}<option value="{{ membro.id }}">{% rotulo_ou_nome membro.display_label membro.identity_subject %}</option>{% endfor %}
+          {% for membro in membros %}<option value="{{ membro.id }}">{% rotulo_ou_nome membro.display_label membro.identity_subject %}{% if membro.acesso %} ({{ membro.acesso.texto }}){% endif %}</option>{% endfor %}
         </select>
       </p>
       <p class="campo">

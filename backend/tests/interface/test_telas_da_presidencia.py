@@ -203,7 +203,7 @@ def test_nenhuma_acao_da_distribuicao_sai_do_lugar():
         'aria-label="Filtrar por prontidão para consolidar"',
         '<input type="hidden" name="alcance" value="prontas">',
         '<h2 id="carga">',
-        '<h2 id="orfas">',
+        '<h2 id="avaliacoes-paradas">',
         "conclusões\n  preservadas</a>",
         '<h2 id="rodizio">',
         "Confirmar esta distribuição",

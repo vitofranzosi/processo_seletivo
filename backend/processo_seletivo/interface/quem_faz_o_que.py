@@ -221,7 +221,21 @@ def frase_da_falta(responsavel, bases):
     return vinculo
 
 
-def _linha(item, bases, *, ativo, urls):
+def _so_quem_deve(quem, etapa_id, bases, pendentes):
+    """Os alocados que têm avaliação pendente na Etapa (248, FR-15102).
+
+    Todo alocado tem a base, e nem todo alocado tem o que avaliar: a linha dizia "quem pode" e
+    nomeava quem não tinha inscrição nenhuma. Sem a conta — a Etapa sem panorama —, ficam todos.
+    """
+    devem = {
+        pessoa.subject
+        for pessoa, membro_id in bases.alocados.get(etapa_id or "", ())
+        if pendentes.get((etapa_id, membro_id))
+    }
+    return [q for q in quem if q.subject in devem] or quem
+
+
+def _linha(item, bases, *, ativo, urls, pendentes):
     p = item.p
     if p.situacao not in a.A_PRATICAR:
         return Linha(item)
@@ -229,6 +243,8 @@ def _linha(item, bases, *, ativo, urls):
     if quem is None:
         return Linha(item)
     da_comissao = p.responsavel in _DA_COMISSAO
+    if p.responsavel == a.AVALIA:
+        quem = _so_quem_deve(quem, etapa_da(p), bases, pendentes)
     if quem:
         return Linha(item, quem)
     if da_comissao and not ativo:
@@ -298,7 +314,11 @@ def compor(centro, bases, *, etapas, perfis, pendentes=None, ativo=True, urls=No
     frentes, sem_frente = [], []
     for fase in centro.fases:
         frente = Frente(
-            fase, [_linha(item, bases, ativo=ativo, urls=urls) for item in fase.providencias]
+            fase,
+            [
+                _linha(item, bases, ativo=ativo, urls=urls, pendentes=pendentes)
+                for item in fase.providencias
+            ],
         )
         if fase.chave in (c.AVALIACAO, c.VAGAS):
             frente.etapas = _etapas_na_fase(

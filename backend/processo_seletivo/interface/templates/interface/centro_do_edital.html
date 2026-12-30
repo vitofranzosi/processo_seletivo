@@ -153,7 +153,7 @@ A fase **consultada** é a que a pessoa abriu para ler, e não uma fase do Edita
       <p class="cc-ato">{{ item.titulo }}</p>
       <p class="cc-onde-da-acao">{{ item.p.onde_por_extenso }}</p>
       {% if item.p.razao %}<p><strong>Por quê:</strong> {{ item.p.razao }}.</p>{% endif %}
-      {% if item.p.texto_de_quem_resolve %}<p><strong>Quem resolve:</strong> {{ item.p.texto_de_quem_resolve|inicial_minuscula }}{% if item.p.url_da_saida %} — <a href="{{ item.p.url_da_saida }}">Retificar</a>{% endif %}.</p>{% endif %}
+      {% if item.p.texto_de_quem_resolve %}<p><strong>Quem resolve:</strong> {{ item.p.texto_de_quem_resolve|inicial_minuscula }}{% if item.p.url_da_saida %} — <a href="{{ item.p.url_da_saida }}">{% if item.p.natureza == "alocar" %}Designar a presidência{% else %}Retificar{% endif %}</a>{% endif %}.</p>{% endif %}
     </li>
     {% endfor %}
     {% for item in centro.aguardando %}
