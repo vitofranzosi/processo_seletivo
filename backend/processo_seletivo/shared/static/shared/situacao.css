@@ -1,0 +1,59 @@
+/*
+O bloco "Sua situação", numa folha só para as duas telas que o mostram (247, FR-14900): o "Acompanhar"
+da pessoa e o Apoio ao atendimento, onde quem atende lê o mesmo que ela. Até a 247 as regras moravam em
+`portal/portal.css`, e uma cópia na gestão divergiria na primeira mudança de cor.
+
+Carregada depois de `shared/tokens.css` e antes da folha de cada canal.
+*/
+/* A situação da inscrição, antes de qualquer documento (063, FR-1166). Painel com borda de
+   destaque porque é a resposta da página; o resto é evidência. O rótulo é selo em pílula — a cor só
+   acompanha a palavra, e o provisório se distingue do registrado também pelo ícone (relógio ou
+   outro), que sobrevive ao preto e branco (UX-155 da 063). Até a 174 a distinção era a borda
+   tracejada, e ela parecia marcador de depuração (D-008 da 174). */
+.situacao-da-inscricao{background:var(--branco);border:1px solid var(--borda);
+  border-left:4px solid var(--verde);border-radius:0 8px 8px 0;padding:1rem 1.25rem;
+  margin:0 0 1.5rem;max-width:var(--leitura)}
+.situacao-da-inscricao>h2{margin:0 0 .5rem;font-size:1.05rem}
+.situacao-da-inscricao>h3{margin:1rem 0 .35rem;font-size:.9375rem}
+.situacao-da-inscricao p:last-child{margin-bottom:0}
+.decisao-de-cpf{background:var(--branco);border:1px solid var(--borda);border-radius:6px;
+  padding:1rem 1.25rem;margin:0 0 1.5rem;max-width:var(--leitura)}
+.decisao-de-cpf>h2{margin:0 0 .6rem;font-size:1.05rem}
+.decisao-de-cpf .efeito-da-decisao{margin:.25rem 0 .75rem;font-size:1.0625rem}
+.decisao-de-cpf dl{display:grid;grid-template-columns:minmax(10rem,max-content) 1fr;
+  gap:.3rem 1rem;margin:.5rem 0}
+.decisao-de-cpf dt{color:var(--texto-fraco)}
+.decisao-de-cpf dd{margin:0;overflow-wrap:anywhere}
+@media (max-width:35rem){
+  .decisao-de-cpf dl{grid-template-columns:1fr;gap:.1rem}
+  .decisao-de-cpf dd{margin-bottom:.5rem}
+}
+.rotulo-da-situacao{display:inline-flex;align-items:center;gap:.4rem;margin:0;padding:.3rem .9rem .3rem .65rem;
+  border-radius:var(--raio-pilula);font-size:1.125rem;font-weight:700;border:1px solid var(--verde);
+  color:var(--verde-escuro)}
+.rotulo-da-situacao .icone{flex:none}
+/* O tom diz o que a situação significa para a pessoa, e não se o registro é definitivo (063, UX-155,
+   emendada em 30/12/2026): verde só no favorável, âmbar no que espera a pessoa, azul no que espera a
+   comissão, vermelho na decisão contrária e cinza no que terminou sem ela. */
+.rotulo-da-situacao.tom-favoravel{background:var(--verde-claro)}
+.rotulo-da-situacao.tom-pede-acao{border-color:var(--amarelo);background:var(--amarelo-fundo);color:var(--texto)}
+.rotulo-da-situacao.tom-pede-acao .icone{color:var(--amarelo)}
+.rotulo-da-situacao.tom-andamento{border-color:var(--azul);background:var(--azul-fundo);color:var(--azul)}
+.rotulo-da-situacao.tom-contraria{border-color:var(--vermelho);background:var(--vermelho-fundo);color:var(--vermelho)}
+.rotulo-da-situacao.tom-neutra{border-color:var(--texto-fraco);background:var(--cinza-fundo);color:var(--texto)}
+.prazo-do-passo{margin:.6rem 0 0;font-size:1.0625rem}
+.porque{margin:0;padding-left:1.1rem;display:grid;gap:.3rem}
+.acao-principal{font-weight:600;margin:0 0 .5rem}
+.prazo-da-convocacao,.consequencia{margin:0 0 .5rem}
+/* O fundamento do ato sob a frase simples (156, FR-6400, UX-621): fechado por padrão, e o texto
+   gravado quebra a linha em vez de estourar a 375 px. */
+details.fundamento-do-ato{margin:.35rem 0 0}
+details.fundamento-do-ato summary{cursor:pointer;padding:.4rem 0;width:fit-content;
+  color:var(--verde-texto);font-size:.9375rem}
+details.fundamento-do-ato p{margin:.25rem 0 0;font-size:.9375rem;color:var(--texto-fraco);
+  overflow-wrap:anywhere}
+/* Só no Apoio (247, FR-14901): o título deixa de ser `h2`, porque a página dali tem os seus, e o que é
+   link para a pessoa é palavra para quem atende. */
+.situacao-da-inscricao .titulo-do-bloco,.decisao-de-cpf .titulo-do-bloco{margin:0 0 .5rem;font-size:1.05rem;font-weight:700}
+.situacao-da-inscricao .subtitulo-do-bloco{margin:1rem 0 .35rem;font-size:.9375rem;font-weight:700}
+.elo-da-pessoa{color:var(--verde-texto);border-bottom:1px dotted var(--verde-texto)}

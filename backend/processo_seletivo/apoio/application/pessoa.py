@@ -6,6 +6,7 @@ from django.utils import timezone
 
 from processo_seletivo.apoio.application import acesso, linha, mensagens, possibilidades, procura
 from processo_seletivo.inscricoes.models import Inscricao
+from processo_seletivo.shared.leitura_unica import leitura_unica
 
 
 @dataclass(frozen=True)
@@ -32,6 +33,12 @@ class Pessoa:
 
 
 def ler(ator, conta, *, edital_id=None, todos=False, agora=None):
+    """A página inteira, com cada fato lido uma vez só (247, FR-14950)."""
+    with leitura_unica():
+        return _ler(ator, conta, edital_id=edital_id, todos=todos, agora=agora)
+
+
+def _ler(ator, conta, *, edital_id, todos, agora):
     agora = agora or timezone.now()
     credenciais = procura.credenciais_de(conta)
     enderecos = [credencial.email_canonico for credencial in credenciais]

@@ -24,6 +24,7 @@ from processo_seletivo.publicacoes.application.selectors import effective_versio
 from processo_seletivo.publicacoes.domain.elevacao import elevar
 from processo_seletivo.shared.api.problems import DomainError
 from processo_seletivo.shared.canonical import canonical_sha256
+from processo_seletivo.shared.leitura_unica import uma_vez
 
 
 @dataclass(frozen=True)
@@ -455,10 +456,16 @@ def perdeu_o_efeito(inscricao) -> bool:
     recusaria. O caso pendente de decisão não entra: ali o prazo da pessoa corre, e esconder o ato
     a faria perdê-lo sem saber.
     """
-    lido = efeitos_para_identidade(
+    lido = efeito_da_inscricao(inscricao)
+    return lido is not None and lido["sem_efeito"]
+
+
+@uma_vez
+def efeito_da_inscricao(inscricao):
+    """O efeito da decisão sobre o CPF nesta inscrição, como a própria pessoa o lê, ou `None`."""
+    return efeitos_para_identidade(
         inscricoes=[inscricao], identity_subject=inscricao.identity_subject
     ).get(inscricao.pk)
-    return lido is not None and lido["sem_efeito"]
 
 
 def efeitos_para_identidade(*, inscricoes, identity_subject):

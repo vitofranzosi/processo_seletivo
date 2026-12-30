@@ -38,6 +38,7 @@ from processo_seletivo.shared.api.problems import DomainError
 from processo_seletivo.shared.application.commands import after_commit, command_context
 from processo_seletivo.shared.canonical import canonical_sha256
 from processo_seletivo.shared.idempotency import reserve
+from processo_seletivo.shared.leitura_unica import uma_vez
 
 RENUNCIAR = "CONVOCACAO_RENUNCIAR"
 FINALIDADE = DesafioDeAcesso.Finalidade.RENUNCIAR_A_VAGA
@@ -48,6 +49,7 @@ FINALIDADE = DesafioDeAcesso.Finalidade.RENUNCIAR_A_VAGA
 # ---------------------------------------------------------------------------
 
 
+@uma_vez
 def validas_por_inscricao(inscricao_ids):
     """A renúncia válida de cada inscrição, registrada ou não: `{inscricao_id: RenunciaAVaga}`.
 
@@ -116,6 +118,7 @@ def situacao_de(renuncia, *, processo_final):
     )
 
 
+@uma_vez
 def ultima(inscricao):
     """A renúncia mais recente da inscrição, em qualquer situação, ou `None` — para o portal."""
     return (

@@ -31,6 +31,8 @@ TOKENS_CSS = RAIZ / "shared/static/shared/tokens.css"
 ERRO_CSS = RAIZ / "shared/static/shared/erro.css"
 # A folha do portal do candidato, que era o `<style>` do `portal/base.html` até a 092.
 PORTAL_CSS = RAIZ / "portal/static/portal/portal.css"
+# As regras do bloco "Sua situação", comuns ao portal e ao Apoio (247).
+SITUACAO_CSS = RAIZ / "shared/static/shared/situacao.css"
 
 # O texto dos arquivos, com os comentários — como os guardiões de texto liam o modelo, com os
 # `{% comment %}`. Quem descontava comentário continua descontando (`sem_comentarios`). A folha
@@ -39,7 +41,7 @@ FOLHA_COMUM = "".join(arquivo.read_text() for arquivo in ARQUIVOS_DA_FOLHA_COMUM
 TOKENS = TOKENS_CSS.read_text()
 # Com os comentários, como os guardiões do portal liam o modelo — onde a folha já tinha `/* */`, e
 # nenhum `{% comment %}` (092).
-FOLHA_DO_PORTAL = PORTAL_CSS.read_text()
+FOLHA_DO_PORTAL = SITUACAO_CSS.read_text() + PORTAL_CSS.read_text()
 
 # Qualquer `<link>` e qualquer `<style>`, com os atributos que tiverem e na ordem que tiverem: um
 # padrão preso à grafia de hoje deixaria de fora, em silêncio, a primeira folha escrita de outro

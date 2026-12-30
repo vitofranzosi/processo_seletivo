@@ -35,6 +35,7 @@ PROIBIDOS = {
 #: As telas do candidato que esta feature varre. Literal, de propósito (FR-7331).
 TELAS = (
     "portal/templates/portal/acompanhamento.html",
+    "portal/templates/portal/_situacao_da_inscricao.html",
     "portal/situacao.py",
     "portal/templates/portal/verificacao.html",
     "portal/templates/portal/verificacao_comprovante.html",

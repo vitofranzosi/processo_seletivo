@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-29
 
-**Status**: Implementada, em revisão do usuário
+**Status**: Implementada e mergeada em 30/12/2026 (#789)
 
 **Input**: "Aprovo a direção proposta. Pode avançar com a implementação da versão em quatro etapas, na largura padrão do GPS, com a barra de progresso horizontal, conforme o primeiro protótipo."
 

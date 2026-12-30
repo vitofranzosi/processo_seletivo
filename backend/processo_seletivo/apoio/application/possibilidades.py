@@ -23,6 +23,7 @@ from processo_seletivo.processos.models import Edital
 from processo_seletivo.recursos.application.interpor import objetos_recorriveis
 from processo_seletivo.requerimentos.application import preencher
 from processo_seletivo.requerimentos.domain import nomes as do_requerimento
+from processo_seletivo.shared.leitura_unica import lembrar
 
 
 @dataclass(frozen=True)
@@ -79,12 +80,24 @@ def _dia(quando):
 
 def ler(inscricoes, *, agora=None):
     """Uma `DaInscricao` por inscrição, na ordem recebida."""
-    from processo_seletivo.publicacoes.application.selectors import versoes_vigentes
+    from processo_seletivo.publicacoes.application.selectors import aquecer_a_versao_vigente
 
     agora = agora or timezone.now()
-    vigentes = versoes_vigentes(edital_ids={i.edital_id for i in inscricoes})
+    editais = {i.edital_id for i in inscricoes}
+    vigentes = aquecer_a_versao_vigente(editais)
+    suspensao.aquecer_a_suspensao(editais)
     chamadas = convocacoes.vigentes_por_inscricao([i.pk for i in inscricoes])
     renuncias = renuncia.validas_por_inscricao(list(chamadas))
+    for inscricao in inscricoes:
+        # O lote já respondeu: quem perguntar por uma inscrição só não volta ao banco (247).
+        pk = inscricao.pk
+        if pk in chamadas:
+            chamadas[pk].edital = inscricao.edital
+        delas = {pk: chamadas[pk]} if pk in chamadas else {}
+        lembrar(convocacoes.vigentes_por_inscricao, delas, [pk])
+        validas = {pk: renuncias[pk]} if pk in renuncias else {}
+        if pk in chamadas:
+            lembrar(renuncia.validas_por_inscricao, validas, [pk])
     efeitos, identificacoes = _da_coincidencia(inscricoes, agora)
     lidas = []
     for inscricao in inscricoes:
@@ -182,11 +195,12 @@ def _da_coincidencia(inscricoes, agora):
     if not inscricoes:
         return {}, {}
     subject = inscricoes[0].identity_subject
+    lidos = participacao.efeitos_para_identidade(inscricoes=inscricoes, identity_subject=subject)
+    for inscricao in inscricoes:
+        lembrar(participacao.efeito_da_inscricao, lidos.get(inscricao.pk), inscricao)
     efeitos = {
         pk: lido["rotulo"]
-        for pk, lido in participacao.efeitos_para_identidade(
-            inscricoes=inscricoes, identity_subject=subject
-        ).items()
+        for pk, lido in lidos.items()
         if lido["efeito"] != EfeitoDaInscricao.Efeito.EFETIVA
     }
     acoes = evidencias.acoes_por_inscricao(inscricoes, identity_subject=subject, agora=agora)
