@@ -22,7 +22,8 @@ ler nada, e quem quer cancelar lê o que vai perder antes.
     <li>Esta inscrição <strong>deixa de valer</strong> para a seleção.</li>
     <li>Os documentos enviados ficam guardados como registro, mas <strong>não passam</strong> para uma nova inscrição: se você se inscrever de novo, envie-os outra vez.</li>
     <li><strong>O cancelamento não pode ser desfeito.</strong></li>
-    {% if fim %}<li>Você pode fazer uma nova inscrição, nesta ou em outra vaga, até <strong>{{ fim|date:"d/m/Y \à\s H\hi" }}</strong>. Depois desse horário, não será possível se inscrever de novo.</li>{% endif %}
+    {% if suspensao %}<li>As inscrições estão suspensas desde <strong>{{ suspensao.desde|date:"d/m/Y" }}</strong>. Se você cancelar agora, <strong>não poderá se inscrever de novo</strong> enquanto elas não forem retomadas.</li>
+    {% elif fim %}<li>Você pode fazer uma nova inscrição, nesta ou em outra vaga, até <strong>{{ fim|date:"d/m/Y \à\s H\hi" }}</strong>. Depois desse horário, não será possível se inscrever de novo.</li>{% endif %}
   </ul>
 </div>
 

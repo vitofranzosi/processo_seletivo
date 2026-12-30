@@ -742,11 +742,17 @@ def selecao(request, edital_id, *, assistente=True):
     enviadas_aqui = [
         registro for registro in iniciadas.values() if registro.status == Inscricao.Status.SUBMETIDA
     ]
-    contexto["cancelar_para_trocar"] = (
-        reverse("portal:cancelar-inscricao", args=[enviadas_aqui[0].id])
-        if len(enviadas_aqui) == 1
-        else reverse("portal:inscricoes")
-    )
+    # **E só quando alguma delas ainda pode ser cancelada**: num período reaberto por Retificação,
+    # a que já consta de ato da seleção não pode, e o caminho levava à recusa.
+    contexto["cancelar_para_trocar"] = ""
+    if contexto["teto_atingido"] and any(
+        (_oferta_de_cancelamento(registro, versao) or {}).get("pode") for registro in enviadas_aqui
+    ):
+        contexto["cancelar_para_trocar"] = (
+            reverse("portal:cancelar-inscricao", args=[enviadas_aqui[0].id])
+            if len(enviadas_aqui) == 1
+            else reverse("portal:inscricoes")
+        )
     # Consultável e recebendo inscrição são decisões diferentes: um Edital cancelado continua
     # legível — o ato publicado não se apaga — e não convida ninguém a se inscrever no que não
     # existe mais.
@@ -1806,6 +1812,9 @@ def _passo_pendente_na_lista(registro, conteudo, agora):
     """
     if registro.status != Inscricao.Status.SUBMETIDA or conteudo is None:
         return None
+    # Terminado o Edital, o passo não falta mais: o acompanhamento já o cala (16/12/2026).
+    if registro.edital.status in (Edital.Status.ENCERRADO, Edital.Status.CANCELADO):
+        return None
     if not passo_da_etapa._restritas_que_alcancam(conteudo, registro.modality_id, set()):
         return None
     passos = passo_da_etapa.passos_da_inscricao(
@@ -2303,7 +2312,13 @@ def inscricoes(request):
             conteudos.get(registro.edital_id),
             agora,
             convocacoes.get(registro.id),
-            passo=_passo_pendente_na_lista(registro, conteudos.get(registro.edital_id), agora),
+            passo=(
+                None
+                # Quem perdeu o efeito ou renunciou não tem passo a cumprir, como no acompanhamento.
+                if registro.id in renuncias
+                or (efeitos_de_cpf.get(registro.id) or {}).get("sem_efeito")
+                else _passo_pendente_na_lista(registro, conteudos.get(registro.edital_id), agora)
+            ),
             identificacao=identificacoes.get(registro.id),
             suspensao=suspensoes.get(registro.edital_id),
             renuncia=renuncias.get(registro.id),
@@ -2878,6 +2893,13 @@ def acompanhamento(request, inscricao_id):
                 # As inscrições suspensas (194, FR-9655): a mesma suspensão do Cronograma acima.
                 suspensao_das_inscricoes=suspensao,
                 renuncia=renuncia if renuncia is not None and renuncia.valida else None,
+                # A decisão sobre o CPF já lida acima (182): sem efeito, o topo não promete nada.
+                sem_efeito=(
+                    efeito_de_cpf["rotulo"] if efeito_de_cpf and efeito_de_cpf["sem_efeito"] else ""
+                ),
+                # Só na suspensão se pergunta: é a única linha que oferece o cancelamento aqui.
+                pode_cancelar=suspensao is not None
+                and bool((_oferta_de_cancelamento(registro, versao) or {}).get("pode")),
             ),
             # **A convocação, aberta ou concluída** (059, `FR-1093`). Mostrá-la aqui **não** grava
             # leitura na trilha: a trilha responde "a pessoa abriu a convocação?", e a resposta

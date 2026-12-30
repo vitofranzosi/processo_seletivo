@@ -623,6 +623,7 @@ def objetos_recorriveis(inscricao):
     chega por outro caminho, e não como comportamento normal da tela: oferecer um botão que sempre
     recusa é pior do que não oferecê-lo.
     """
+    from processo_seletivo.coincidencias.application.participacao import perdeu_o_efeito
     from processo_seletivo.divulgacao.application.selectors import situacoes_do_candidato
 
     # Uma consulta, e não duas: os dois campos vêm da mesma varredura das peças do titular. Duas
@@ -660,7 +661,9 @@ def objetos_recorriveis(inscricao):
         if item["id"] not in ja_recorridos
         and _no_prazo(inscricao, None, _resultado(inscricao, item["id"]), agora)
     ]
-    return publicacoes + resultados
+    achados = publicacoes + resultados
+    # A pergunta só se faz a quem teria o que contestar: nos demais, nenhuma consulta.
+    return [] if achados and perdeu_o_efeito(inscricao) else achados
 
 
 def _fecha_em(inscricao, publicacao, resultado, agora):
