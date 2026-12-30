@@ -187,8 +187,6 @@ CURTAS = {
     "sexo",
     "estado_civil",
     "cor_raca",
-    "responsavel_vinculo",
-    "responsavel_telefone",
 }
 LARGAS = {"logradouro", "necessidade_especifica"}
 
