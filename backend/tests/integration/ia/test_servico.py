@@ -108,6 +108,18 @@ def test_quem_nao_foi_conferido_suspende_e_nada_mais_chega_ao_modelo(
     assert configurado.pedidos == []
 
 
+def test_o_nome_do_servidor_do_modelo_e_reconhecido_e_a_troca_dele_suspende(litellm, ator, edital):
+    """Uma versão do LiteLLM que não reescreve o nome atende igual, e ainda acusa a troca."""
+    litellm.nome_devolvido = "hosted_vllm/modelo-a"
+    nova = configurar(ator, litellm)
+    assert nova.respondeu_como == ["conversa-27b", "hosted_vllm/modelo-a"]
+    litellm.texto = FORA
+    assert _perguntar(edital).estado == RESPONDIDA_E_CONFERIDA
+    litellm.nome_devolvido = "hosted_vllm/modelo-b"
+    assert _perguntar(edital).estado == MODELO_DIFERENTE
+    assert servico.vigente().suspenso
+
+
 def test_conferir_de_novo_retoma_com_a_instalacao_nova_e_a_conhecida(configurado, edital, ator):
     configurado.instalacao = "inst-nova"
     _perguntar(edital)

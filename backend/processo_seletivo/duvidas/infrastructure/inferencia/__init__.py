@@ -73,6 +73,9 @@ class DoAmbiente:
     def conversar(self, mensagens, esquema, parametros):
         return conversar(mensagens, esquema, parametros)
 
+    def reconhece(self, devolucao):
+        return devolucao.modelo == self.modelo
+
 
 class Institucional:
     """O serviço do Ifes, configurado pela interface (252). O mesmo formato do `DoAmbiente`."""
@@ -110,6 +113,11 @@ class Institucional:
 
     def conversar(self, mensagens, esquema, parametros):
         return institucional.conversar(self.vigente, mensagens, esquema, parametros)
+
+    def reconhece(self, devolucao):
+        # Quem respondeu já foi conferido em `institucional.conversar`, pela instalação e pelo nome:
+        # o que é estranho nem chega aqui.
+        return True
 
 
 def servico_atual():

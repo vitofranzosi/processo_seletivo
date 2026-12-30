@@ -94,7 +94,8 @@ ele passa a usar o modelo, com motivo.
   cifra, todas decifram.
 - **FR-15613**: Perdido ou trocado o arquivo, a página MUST dizer que a chave precisa ser cadastrada de novo. Nada mais do GPS MUST falhar por isso.
 - **FR-15614**: Uma chave MUST valer só para a origem em que foi cadastrada. Mudar o endereço MUST exigir digitá-la de novo.
-- **FR-15615**: A chave MUST NOT aparecer, nem em parte, em página, resposta, log, trilha, histórico, mensagem de erro ou relatório de erro.
+- **FR-15615**: A chave MUST NOT aparecer, nem em parte, em página, resposta, log, trilha, histórico, mensagem de erro ou relatório de erro, inclusive
+  o da depuração.
 - **FR-15616**: Substituída, abandonada ou retirada, a chave MUST ser apagada do banco.
 
 ### A configuração
@@ -131,7 +132,7 @@ ele passa a usar o modelo, com motivo.
 
 ### A suspensão
 
-- **FR-15633**: Resposta de instalação fora das conferidas, com substituto, ou sem a identificação que a conferência viu, MUST ser descartada e MUST suspender o serviço.
+- **FR-15633**: Resposta de instalação fora das conferidas, com substituto, com nome de modelo que a conferência não viu, ou sem a identificação que ela viu, MUST ser descartada e MUST suspender o serviço.
 - **FR-15634**: Suspenso, o serviço MUST NOT receber pergunta. Só uma nova conferência aprovada o retoma.
 - **FR-15635**: Chave recusada e indisponibilidade MUST NOT suspender: cada pergunta termina no estado explícito, e o serviço volta sozinho.
 - **FR-15636**: Falha ou suspensão da IA MUST NOT impedir nenhuma outra página ou ato do GPS.

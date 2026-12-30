@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-30
 
-**Status**: Implementada em 30/12/2026, sem merge
+**Status**: Implementada e mergeada em 30/12/2026 (#796)
 
 **Input**: auditoria das equipes ([`doc/auditoria-equipes-2026-12-30/`](../../doc/auditoria-equipes-2026-12-30/README.md)), achados G1 a G5 e M1. O usuário autorizou em 30/12 corrigir os defeitos operacionais em entrega independente da reformulação visual, e pediu para não mudar a política de acesso sem aprovação específica.
 

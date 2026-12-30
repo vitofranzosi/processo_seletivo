@@ -19,6 +19,7 @@ from processo_seletivo.ia.application import servico
 from processo_seletivo.ia.application.acesso import exigir, motivo_de
 from processo_seletivo.ia.domain import destino, falhas, nomes
 from processo_seletivo.ia.domain.falhas import FalhaDoServico
+from processo_seletivo.ia.domain.segredo import Segredo
 from processo_seletivo.ia.infrastructure import cofre, litellm
 from processo_seletivo.ia.models import (
     ChaveDoServico,
@@ -106,7 +107,7 @@ def _validar(endereco, valor):
         raise DomainError(
             nomes.DESTINO_RECUSADO, f"{recusa} A chave não foi enviada.", 422, campo="endereco"
         ) from None
-    valor = (valor or "").strip()
+    valor = Segredo((valor or "").strip())
     # O cabeçalho HTTP não leva quebra de linha nem acento; e a mensagem não repete o que se
     # digitou.
     if not valor or not valor.isascii() or any(c.isspace() for c in valor) or len(valor) > 500:
@@ -262,6 +263,7 @@ def usar(ator, *, conferencia_id, motivo, confirmacao="", correlation_id=""):
             endereco=conferencia.chave.endereco,
             modelo=conferencia.modelo,
             instalacoes=sorted(instalacoes),
+            respondeu_como=sorted({conferencia.modelo, *apurado["nomes"]}),
             contexto=apurado["contexto"],
             raciocinio=apurado["raciocinio"],
             tokenizer=apurado["tokenizer"],

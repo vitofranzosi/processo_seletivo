@@ -21,6 +21,8 @@ from pathlib import Path
 from cryptography.fernet import Fernet, InvalidToken, MultiFernet
 from django.conf import settings
 
+from processo_seletivo.ia.domain.segredo import Segredo
+
 
 class SemChaveDeCifra(Exception):
     """O arquivo não existe, não se lê ou não tem uma chave válida."""
@@ -67,7 +69,7 @@ def decifrar(cifrada: str, *, origem: str) -> str:
         raise ChaveIlegivel("a chave gravada não decifra") from None
     if guardada != origem:
         raise ChaveIlegivel("a chave gravada é de outro endereço")
-    return valor
+    return Segredo(valor)
 
 
 def criar_arquivo() -> bool:

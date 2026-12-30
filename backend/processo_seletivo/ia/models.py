@@ -75,6 +75,9 @@ class ConfiguracaoDoServico(models.Model):
     # As instalações que a conferência viu ou que o serviço declarou sob esse nome. Vazia quando o
     # serviço não as informa: aí a troca não se detecta, e a página diz "não comprovado".
     instalacoes = models.JSONField(default=list)
+    # Com que nome o modelo respondeu na conferência. O LiteLLM de hoje devolve o nome pedido; o
+    # de versões anteriores, o do servidor do modelo, e aí uma troca aparece também aqui.
+    respondeu_como = models.JSONField(default=list)
     contexto = models.PositiveIntegerField()
     raciocinio = models.CharField(max_length=16, blank=True)
     tokenizer = models.CharField(max_length=64, blank=True)
