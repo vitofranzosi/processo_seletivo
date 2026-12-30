@@ -145,7 +145,7 @@ prs = [671]
 
 [[sem_nota]]
 motivo = "Só testes, ou um estudo com o teste que o reproduz: nada muda para quem usa."
-prs = [674, 680, 731]
+prs = [674, 680, 731, 794]
 
 [[sem_nota]]
 motivo = "Registro de uma decisão sobre a suspensão das inscrições, com comentários e testes: o comportamento é o que já valia."
