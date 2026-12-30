@@ -53,9 +53,14 @@ DA_216 = [
             "_acao_da_linha",
             "_sinal_do_item",
             "nao_atendimento_conferir",
+            "_prontas_para_confirmacao",
+            "confirmar_vagas",
+            "_linhas_a_confirmar",
         )
     ),
     RAIZ / "interface/quadro_da_convocacao.py",
+    RAIZ / "interface/views_confirmar_vagas.py",
+    RAIZ / "convocacao/application/confirmar_vagas.py",
     RAIZ / "convocacao/domain/atendimento.py",
 ]
 

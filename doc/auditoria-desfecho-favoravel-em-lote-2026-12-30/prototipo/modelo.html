@@ -1,0 +1,118 @@
+<div class="barra-do-prototipo" role="region" aria-label="Controles do protótipo">
+  <strong>Protótipo · dados fictícios</strong>
+  <label for="cen">Convocadas <select id="cen"><option value="5">5, como no relato</option><option value="50">50, prazo em curso</option><option value="300" selected>300, prazo vencido</option><option value="1000">1.000, prazo vencido</option></select></label>
+  <label class="caixa"><input type="checkbox" id="corrida"> Alguém revê um documento antes de eu confirmar</label>
+  <button type="button" class="acao" id="zerar">Recomeçar</button>
+  <span id="esforco"></span>
+</div>
+<!--CASCA-->
+<main id="conteudo" tabindex="-1"></main>
+</div></div>
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s), main=$('#conteudo');
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const mil=n=>n.toLocaleString('pt-BR'), pl=(n,a,b)=>n===1?a:b;
+const PN=['Alice','Bruno','Camila','Davi','Elisa','Fábio','Gisele','Heitor','Iara','Joel','Kátia','Lauro','Márcia','Nilton','Olívia','Pedro','Quitéria','Raul','Sônia','Tadeu','Úrsula','Vítor','Wanda','Yuri','Zilda'];
+const SN=['Moraes Teixeira','Siqueira Prado','Nunes Barreto','Lacerda Pinto','Fontes Amaral','Rezende Couto','Prates Lima','Valadares Cruz','Medeiros Sales','Tavares Brandão','Olímpio Rocha','Pimenta Dias','Queiroz Neves','Borges Falcão','Arruda Maia','Coutinho Reis','Varela Pires','Guerra Leal','Bastos Viana','Caldas Porto','Duarte Frias','Esteves Luz','Farias Melo','Gouveia Sá','Holanda Braga','Jardim Costa','Klein Ramos','Lobato Serra','Macedo Vale','Novaes Brito','Ortiz Campos','Peixoto Gama','Ribas Torres','Seabra Nóbrega','Toledo Assis','Uchoa Mattos','Vidal Rangel','Xavier Pontes','Zanetti Horta','Abreu Lins'];
+const CEN={
+ 5:{pronta:5,individual:0,sem:0,curso:0,vencido:false},
+ 50:{pronta:31,individual:0,sem:0,curso:19,vencido:false},
+ 300:{pronta:280,individual:15,sem:5,curso:0,vencido:true},
+ 1000:{pronta:930,individual:52,sem:18,curso:0,vencido:true}};
+const DOCS=['Documento de Identificação (frente e verso)','Requerimento de Matrícula assinado (arquivo)'], COND='Quitação militar';
+let cen='300', gente=[], fora=new Set(), feitas=new Set(), recado='', recusa='', q='', pag=1, frase='', avisar=false, ciente=false, extra=false;
+const NA_RAZAO=['Declarou sexo feminino.','Tem mais de 45 anos.','Tem 17 anos.'];
+function semear(){
+  const c=CEN[cen]; gente=[]; let i=0;
+  const nova=(grupo,caso,sinais)=>{const n=i++; gente.push({id:n,nome:PN[n%25]+' '+SN[(n*7+Math.floor(n/25))%40],prot:'INS-2026-'+String(601+n).padStart(4,'0'),grupo,caso,sinais,
+    na:grupo==='pronta'&&cen!=='5'&&n%6===2?NA_RAZAO[n%3]:'',por:['joana.conferente','rui.conferente','carlos'][n%3],em:(26+n%4)+'/12'})};
+  for(let k=0;k<c.pronta;k++)nova('pronta','',['ok','ok','env']);
+  const ind=[['Conferir 1','um documento recebido, por conferir',['ok','env','env']],['Decidir','documentação desconforme',['pend','ok','env']],['Conferir 1','reenviado, por conferir',['re','ok','env']],['Decidir','entrega incompleta',['ok','nao','env']]];
+  for(let k=0;k<c.individual;k++)nova('individual',ind[k%4],ind[k%4][2]);
+  const cur=[['Conferir 2','',['env','env','env']],['Ver','aguardando correção',['pend','ok','env']],['Ver','aguardando documentos',['nao','nao','nenv']]];
+  for(let k=0;k<c.curso;k++)nova('curso',cur[k%3],cur[k%3][2]);
+  for(let k=0;k<c.sem;k++)nova('sem',['Ver','nada enviado'],['nao','nao','nenv']);
+  fora=new Set();feitas=new Set();recado=recusa=q=frase='';pag=1;avisar=ciente=extra=false;$('#corrida').checked=false;
+}
+const SIN={ok:['conforme','✓','Conforme'],env:['enviado','↑','Enviado'],re:['reenviado','↻','Reenviado'],pend:['pendente','!','Pendente'],nao:['nao_enviado','×','Não enviado'],nenv:['nao_enviado','×','Não enviado']};
+const sinal=c=>`<span class="sinal sinal-${SIN[c][0]}"><i aria-hidden="true">${SIN[c][1]}</i>${SIN[c][2]}</span>`;
+const venc=()=>CEN[cen].vencido?'29/12/2026, às 23h59':'04/01/2027, às 23h59';
+const do_=g=>g==='decidida'?gente.filter(p=>feitas.has(p.id)):gente.filter(p=>p.grupo===g&&!feitas.has(p.id));
+const LUGAR='Edital 01/2026 · Perfil <strong>Técnico em Multimeios</strong> · Classificação por sorteio · Lista <strong>Ampla concorrência</strong>';
+const GR=[['pronta','Prontas para confirmar','tudo recebido e conferido; cabem no registro em conjunto'],['individual','Decidir uma a uma','falta conferir, ou o caso pede decisão'],['sem','Sem nenhum envio','cabem no registro em lote'],['curso','Prazo em curso','ainda falta algo, e podem enviar'],['iniciar','Prazo não iniciado','a convocação ainda não foi comunicada'],['decidida','Decididas','já têm resultado']];
+function trilha(t){$('.caminho-da-secao').innerHTML=`<abbr title="Gestão de Processos Seletivos">GPS</abbr> › <a href="#quadro">Processos Seletivos</a> › <a href="#quadro">Edital 01/2026</a> › ${t?`<a href="#quadro">Convocação</a> › <span aria-current="page">${t}</span>`:'<span aria-current="page">Convocação</span>'}`}
+function esforco(){const c=CEN[cen];$('#esforco').innerHTML=`Para confirmar ${mil(c.pronta)} ${pl(c.pronta,'vaga','vagas')} · hoje: <b>${mil(c.pronta*6)} cliques e ${mil(c.pronta)} textos digitados</b> · aqui: <b>${cen==='5'?2:3} cliques</b>`}
+const quem=p=>`<a href="#pessoa-${p.id}">${esc(p.nome)}</a><span class="protocolo">${p.prot}</span>`;
+function linhaPronta(p,n,marca){
+  return `<tr>${marca?`<td class="numero"><input type="checkbox" id="m${p.id}" data-p="${p.id}" ${fora.has(p.id)?'':'checked'} aria-label="Incluir ${esc(p.nome)}"></td>`:`<td class="numero">${n}</td>`}<th scope="row">${quem(p)}</th>
+  <td>${p.na?'2 conformes <span class="caso-da-linha">1 não se aplica: '+COND+'</span>':'2 de 2 conformes'}</td><td>${esc(p.por)} <span class="caso-da-linha">em ${p.em}</span></td><td>Enviado em ${p.em}</td></tr>`}
+const cab=m=>`<thead><tr><th scope="col" class="numero">${m?'<span class="oculto">Incluir</span>':'Nº'}</th><th scope="col">Candidato</th><th scope="col">Documentos</th><th scope="col">Última conferência</th><th scope="col">Requerimento, formulário do GPS</th></tr></thead>`;
+function paginas(total,base){const t=Math.ceil(total/25);if(t<2)return'';return `<nav class="paginacao" aria-label="Páginas da relação">${pag>1?'<a href="#" data-pag="-1">Anterior</a>':''}<span>Página ${pag} de ${t}</span>${pag<t?'<a href="#" data-pag="1">Próxima</a>':''}</nav>`}
+function quadro(g){
+  trilha('');const tot=gente.length;
+  g=g||(GR.find(x=>do_(x[0]).length)||GR[0])[0];
+  const lista=do_(g),nome=GR.find(x=>x[0]===g)[1],vis=lista.slice((pag-1)*25,pag*25);
+  let corpo='';
+  if(!lista.length)corpo='<p class="nota">Ninguém nesta situação agora.</p>';
+  else if(g==='pronta'){const na=lista.filter(p=>p.na).length;
+    corpo=`<p><strong>${mil(lista.length)} ${pl(lista.length,'pessoa enviou','pessoas enviaram')} tudo</strong> o que foi pedido, e a comissão conferiu cada documento como conforme${na?`, ou como não se aplica (${mil(na)})`:''}. Falta confirmar ${pl(lista.length,'a vaga','as vagas')}.</p>
+    <p class="acoes"><a class="botao" href="#confirmar">Conferir e confirmar ${pl(lista.length,'a vaga','as '+mil(lista.length)+' vagas')}</a> <span class="ajuda">Abre a conferência. Nada é gravado neste clique. Para outro resultado, abra a pessoa.</span></p>
+    <div class="moldura-do-quadro"><table class="relacao sem-envio prontas">${cab(0)}<tbody>${vis.map((p,k)=>linhaPronta(p,(pag-1)*25+k+1)).join('')}</tbody></table></div>`}
+  else if(g==='decidida')corpo=`<div class="moldura-do-quadro"><table class="relacao sem-envio"><thead><tr><th class="numero">Nº</th><th>Candidato</th><th>Situação</th><th>Registrado por</th></tr></thead><tbody>${vis.map((p,k)=>`<tr><td class="numero">${(pag-1)*25+k+1}</td><th scope="row">${quem(p)}</th><td><span class="situacao s-PUBLICADO">Aceite</span></td><td>carlos <span class="caso-da-linha">30/12/2026 às 10h42</span></td></tr>`).join('')}</tbody></table></div>`;
+  else{if(g==='sem')corpo=`<p class="acoes"><span class="botao desabilitado">Conferir o não atendimento ${pl(lista.length,'da','das')} ${lista.length}</span> <span class="ajuda">O registro em lote que já existe, sem mudança.</span></p>`;
+    corpo+=`<ul class="legenda-dos-sinais"><li>${sinal('ok')} conferido e aceito</li><li>${sinal('env')} chegou, e ainda não foi conferido</li><li>${sinal('pend')} conferido e devolvido</li></ul><div class="moldura-do-quadro"><table class="relacao matriz-do-atendimento"><thead><tr><th>Candidato</th><th>${DOCS[0]}</th><th>${DOCS[1]}</th><th>Requerimento, formulário do GPS<span class="contagem-da-coluna">não passa por conferência</span></th><th>Próximo passo</th></tr></thead><tbody>${vis.map(p=>`<tr><th scope="row">${quem(p)}</th>${p.sinais.map((s,k)=>`<td class="item-da-matriz${/ok|env/.test(s)?' nao-falta':''}"><span class="so-no-estreito">${k<2?DOCS[k]:'Requerimento, formulário'}</span>${sinal(s)}</td>`).join('')}<td><a class="acao" href="#pessoa-${p.id}">${p.caso[0]}</a>${p.caso[1]?`<span class="caso-da-linha">${p.caso[1]}</span>`:''}</td></tr>`).join('')}</tbody></table></div>`}
+  main.innerHTML=`<h1>Convocação</h1><p class="contexto-do-recorte">${LUGAR}</p>${recado?`<p class="sucesso" role="status" tabindex="-1">${recado}</p>`:''}
+  <section aria-labelledby="chamadas"><h2 id="chamadas">Atendimento à convocação</h2><p class="nota">${mil(tot)} pessoas convocadas, cada uma em um só grupo.</p>
+  <ul class="grupos-do-quadro seis">${GR.map(x=>{const n=do_(x[0]).length;return`<li><a href="#quadro-${x[0]}"${x[0]===g?' aria-current="true"':''}${n?'':' class="grupo-vazio"'}><strong>${mil(n)}</strong> <span class="titulo-do-grupo">${x[1]}</span> <span class="frase-do-grupo">${x[2]}</span></a></li>`}).join('')}</ul>
+  <h3 class="titulo-da-relacao">${nome}</h3>${corpo}${paginas(lista.length)}</section>`;
+}
+function confirmar(){
+  trilha('Confirmar vagas');const L=do_('pronta');
+  if(!L.length){location.hash='#quadro';return}
+  const nas=L.filter(p=>p.na&&!fora.has(p.id)),n=L.length-[...fora].filter(i=>L.some(p=>p.id===i)).length,r=k=>do_(k).length,outros=[['individual','se decide uma a uma','se decidem uma a uma'],['sem','não enviou nada','não enviaram nada'],['curso','ainda deve algo, com o prazo em curso','ainda devem algo, com o prazo em curso']].filter(x=>r(x[0])),deFora=outros.reduce((s,x)=>s+r(x[0]),0),vis=L.filter(p=>!q||(p.nome+' '+p.prot).toLowerCase().includes(q.toLowerCase()));
+  const fund=`Registrado em 30/12/2026: A comissão conferiu os documentos exigidos na convocação do Edital 01/2026, Técnico em Multimeios, lista ampla concorrência, e recebeu o Requerimento de Matrícula.${frase?' Complemento: '+esc(frase):''}`;
+  main.innerHTML=`<h1>Confirmar <span data-n>${mil(n)}</span> ${pl(n,'vaga','vagas')}</h1><p class="contexto-do-recorte">${LUGAR}</p>
+  ${recusa?`<p class="erro" role="alert" tabindex="-1"><strong>Nada foi registrado.</strong> ${recusa}</p>`:'<p class="sub">Confira e confirme. Nada foi gravado até aqui.</p>'}
+  <div class="conferencia-do-lote"><div>
+  <dl class="resumo-do-lote">
+   <div><dt>Quem entra</dt><dd><strong><span data-n>${mil(n)}</span> de ${mil(L.length)} prontas</strong> Tudo o que foi pedido chegou e foi conferido. Desmarque quem não deve entrar agora.</dd></div>
+   <div><dt>Prazo, igual para todas</dt><dd><strong>${CEN[cen].vencido?'Venceu em':'Corre até'} ${venc()}</strong> ${CEN[cen].vencido?'':'Quem for confirmado não envia nem troca mais nada nesta convocação.'}</dd></div>
+   <div><dt>O que foi conferido</dt><dd><strong>2 documentos, um a um</strong> <details><summary>Ver quais</summary>${DOCS.join('; ')}${cen==='5'?'':'; '+COND+', se for o caso'}.</details> O Requerimento preenchido no GPS foi enviado por todas; o GPS não pede que ele seja conferido.</dd></div>
+   <div><dt>Quem fica de fora</dt><dd>${deFora?`<strong>${deFora} ${pl(deFora,'pessoa','pessoas')}</strong> ${outros.map(x=>`<a href="#quadro-${x[0]}">${r(x[0])} ${pl(r(x[0]),x[1],x[2])}</a>`).join('; ')}. Continuam sem decisão.`:'<strong>Ninguém</strong> Todas as convocações em aberto entram.'}</dd></div>
+  </dl>
+  ${nas.length?`<details class="nao-se-aplica" open><summary>${nas.length} ${pl(nas.length,'pessoa tem','pessoas têm')} um documento obrigatório considerado não aplicável</summary><p class="nota">${COND}, exigida no Edital “se homem entre 18 e 45 anos”. O motivo registrado na conferência de cada pessoa:</p><ul>${NA_RAZAO.map(z=>{const w=nas.filter(p=>p.na===z);return w.length?`<li><strong>${z}</strong> ${w.map(p=>esc(p.nome)).join('; ')}.</li>`:''}).join('')}</ul></details>`:''}
+  <section aria-labelledby="lista"><h2 id="lista">Quem terá a vaga confirmada</h2>
+  <p class="campo busca"><label for="q">Achar pelo nome ou protocolo</label><input type="search" id="q" value="${esc(q)}" autocomplete="off"></p>
+  <div class="moldura-do-quadro"><table class="relacao sem-envio prontas">${cab(1)}<tbody id="corpo">${vis.map((p,k)=>linhaPronta(p,k+1,1)).join('')||'<tr><td colspan="5">Ninguém com esse nome ou protocolo.</td></tr>'}</tbody></table></div></section></div>
+  <form class="painel-do-lote favoravel" id="painel" aria-label="Confirmação">
+   <section><h2>O que cada pessoa vai ler</h2><blockquote>Vaga confirmada. A comissão confirmou a sua vaga em 30/12/2026.</blockquote>
+   <details${frase?' open':''}><summary>Recolhido em “Fundamento do registro”</summary><blockquote id="fund">${fund}</blockquote></details>
+   <details${frase?' open':''}><summary>Acrescentar uma frase (opcional)</summary><p class="campo"><label for="frase">Complemento do fundamento</label><textarea id="frase" rows="2">${esc(frase)}</textarea><span class="ajuda">Igual para todas, e mostrado ao candidato. Não cite o nome de ninguém.</span></p></details></section>
+   <p class="opcao"><input type="checkbox" id="avisar" ${avisar?'checked':''}> <label for="avisar">Avisar as pessoas por e-mail</label></p>
+   <section><h2>Ao confirmar <span class="marca-irreversivel">Irreversível</span></h2><ol><li>Cada pessoa recebe um aceite próprio, com o seu nome como autor, e fica apta para formalização.</li><li>Ela lê no portal que a vaga está confirmada.</li><li>A apuração seguinte sai uma vez, no mesmo ato.</li></ol></section>
+   ${nas.length?`<p class="opcao"><input type="checkbox" id="ciente" ${ciente?'checked':''} required> <label for="ciente">Vi os ${nas.length} documentos considerados não aplicáveis.</label></p>`:''}
+   <p class="acoes"><button type="submit" class="botao" ${n?'':'disabled'}><span>Confirmar ${mil(n)} ${pl(n,'vaga','vagas')}</span></button> <a class="botao secundario" href="#quadro">Cancelar</a></p>
+  </form></div>`;
+}
+function pessoa(id){const p=gente[id];trilha(esc(p.nome));const f=feitas.has(p.id);
+  main.innerHTML=`<p class="volta"><a href="#quadro-${f?'decidida':p.grupo}">← Voltar a “${GR.find(x=>x[0]===(f?'decidida':p.grupo))[1]}”</a></p><h1>${esc(p.nome)}</h1><p class="sub">${p.prot} · ${LUGAR}</p><h2>O que foi pedido nesta convocação</h2><div class="moldura-do-quadro"><table class="relacao"><tbody>${[...DOCS,...(p.na?[COND]:[]),'Requerimento de Matrícula, formulário do GPS'].map((d,k,a)=>`<tr><th scope="row">${d}</th><td>${k<2?sinal(p.sinais[k]):k===a.length-1?sinal(p.sinais[2])+(p.sinais[2]==='env'?' <span class="caso-da-linha">não passa por conferência</span>':''):`Não se aplica. ${p.na}`}</td></tr>`).join('')}</tbody></table></div>
+  <p class="nota">${f?'Aceite registrado por carlos em 30/12/2026 às 10h42, junto com outras pessoas. O registro é o mesmo do individual.':'O registro individual continua aqui, com o formulário de hoje: aceite, indeferimento, desistência e os demais resultados. O protótipo não o repete.'}</p>`}
+function rota(){const h=location.hash.slice(1)||'quadro';if(h.startsWith('pessoa-'))pessoa(+h.slice(7));else if(h==='confirmar')confirmar();else{const g=h.slice(7);quadro(GR.some(x=>x[0]===g)?g:'')}esforco()}
+addEventListener('hashchange',()=>{pag=1;if(location.hash!=='#confirmar')recusa='';if(!/quadro/.test(location.hash))recado='';rota();scrollTo(0,0)});
+$('#cen').onchange=e=>{cen=e.target.value;semear();location.hash==='#quadro'?rota():location.hash='#quadro'};
+$('#zerar').onclick=()=>{semear();location.hash==='#quadro'?rota():location.hash='#quadro'};
+main.addEventListener('click',e=>{const a=e.target.closest('[data-pag]');if(a){e.preventDefault();pag+=+a.dataset.pag;rota();$('#chamadas').scrollIntoView()}});
+main.addEventListener('change',e=>{const t=e.target;if(t.dataset.p){t.checked?fora.delete(+t.dataset.p):fora.add(+t.dataset.p);const y=scrollY,i=t.id;ciente=false;confirmar();scrollTo(0,y);$('#'+i)?.focus({preventScroll:true})}
+  if(t.id==='avisar')avisar=t.checked;if(t.id==='ciente')ciente=t.checked;if(t.id==='frase'){frase=t.value.trim();confirmar()}});
+main.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;const L=do_('pronta').filter(p=>(p.nome+' '+p.prot).toLowerCase().includes(q.toLowerCase()));$('#corpo').innerHTML=L.map((p,k)=>linhaPronta(p,k+1,1)).join('')||'<tr><td colspan="5">Ninguém com esse nome ou protocolo.</td></tr>'}});
+main.addEventListener('submit',e=>{e.preventDefault();const L=do_('pronta').filter(p=>!fora.has(p.id));
+  if($('#corrida').checked&&!extra){extra=true;const p=L[Math.min(2,L.length-1)];p.grupo=CEN[cen].vencido?'individual':'curso';p.sinais=['pend','ok','env'];p.caso=[CEN[cen].vencido?'Decidir':'Ver','documentação desconforme'];p.na='';ciente=false;
+    recusa=`A conferência de ${esc(p.nome)} mudou depois que você abriu esta página: o documento de identificação está pendente. A pessoa saiu da lista. Confira de novo e confirme.`;confirmar();scrollTo(0,0);return}
+  L.forEach(p=>feitas.add(p.id));const resta=gente.length-feitas.size;
+  recado=`<strong>${mil(L.length)} ${pl(L.length,'vaga confirmada','vagas confirmadas')}.</strong> A apuração seguinte desta lista foi emitida no mesmo ato.${avisar?` ${mil(L.length)} avisos por e-mail foram pedidos.`:''} ${resta?`${mil(resta)} ${pl(resta,'pessoa continua','pessoas continuam')} sem decisão.`:'Ninguém ficou sem decisão.'}`;
+  recusa='';location.hash='#quadro'});
+document.addEventListener('click',e=>{const a=e.target.closest('.barra-lateral a,.cabecalho-de-contexto>a');if(a)e.preventDefault()});
+semear();rota();
+}
+</script>

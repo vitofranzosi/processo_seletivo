@@ -397,6 +397,12 @@ armadilhas: `None` ali quer dizer que a ordem refeita não bateu com a mostrada,
 sai da versão e dos resultados que ele citou, e quem não chegou, dos registros até a data dele; e a faixa **prevista** só existe
 antes do corte — sobre um ato emitido, só se mostra a faixa que alguém definiu.
 
+**O aceite de quem já teve tudo conferido se registra em lote (251), e uma regra só diz quem entra.** Ela é `o_aceite_em_lote_alcanca`, em
+`convocacao/domain/atendimento.py`: o quadro, o índice, "Minhas atividades", a página e o comando perguntam ali. Quatro armadilhas: **"pronta" não
+basta**, e o que depende das vagas e das outras listas vem anotado por `leitura_do_recorte` em `impedimentoDoRecorte` — linha montada à mão não o tem —;
+a assinatura é por pessoa, e campo novo que a página mostre dela entra em `_resumo`; as caixas de quem está no prazo têm outro nome (`no_prazo`) e só
+valem com `incluir_no_prazo`; e, na suíte, semear mais convocadas do que vagas tira todas do lote.
+
 **Ninguém é chamado por duas listas do mesmo curso (223).** Quem tem convocação em aberto ou aceite por uma lista do Perfil não recebe
 convocação nova por outra, e o segundo aceite do par antigo é recusado. A regra mora em `convocacao/application/noutra_lista.py`, e o
 contexto do recorte a traz em `noutraLista`. Três armadilhas: a pessoa impedida **continua na fila**, e quem vem depois só é chamado com a

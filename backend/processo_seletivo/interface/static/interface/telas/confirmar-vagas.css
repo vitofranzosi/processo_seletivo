@@ -1,0 +1,15 @@
+/* A confirmação de vagas em lote (251), sobre a folha do não atendimento em lote: o que muda é o tom, a
+   caixa de cada linha e a relação dos documentos não aplicáveis. */
+.painel-do-lote.painel-favoravel{border-top-color:var(--verde)}
+.painel-do-lote .opcao{margin:.55rem 0}
+.a-confirmar input[type=checkbox]{width:1.15rem;height:1.15rem;margin:0;vertical-align:middle}
+.busca-das-prontas{max-width:24rem}
+.busca-das-prontas input{width:100%;}
+.so-com-a-opcao{margin-bottom:.5rem}
+.nao-se-aplicam{margin:0 0 1rem;padding:.8rem 1.1rem;background:var(--branco);border:1px solid var(--borda);
+  border-radius:6px;font-size:.875rem}
+.nao-se-aplicam h2{font-size:1rem}
+.nao-se-aplicam h3{font-size:.875rem;margin:.6rem 0 0}
+.nao-se-aplicam ul{margin:.4rem 0 0;padding-left:1.2rem}
+.nenhuma-escolhida{margin:.4rem 0 0;color:var(--vermelho);font-weight:600}
+.nenhuma-escolhida:empty{display:none}

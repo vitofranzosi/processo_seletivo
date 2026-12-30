@@ -30,6 +30,7 @@ VERMELHO_SEMPRE = {
 AVANCAM = [
     "agenda_conferir.html",
     "aviso_previa.html",
+    "confirmar_vagas.html",
     "consolidacao_confirmar.html",
     "convocacao_conferir.html",
     "corte_confirmar.html",
