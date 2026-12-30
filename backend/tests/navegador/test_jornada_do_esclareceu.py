@@ -84,9 +84,32 @@ def test_sim_alterar_para_nao_e_continuar(jornada, api_client, settings, largura
     segundo.get_by_role("button", name="Sim").click()
     expect(segundo.get_by_text("Obrigado pela avaliação!")).to_be_visible()
 
-    # E a conversa segue.
+    # Quem volta a digitar durante o envio não perde o foco.
+    presos = []
+    pagina.route(rota, lambda pedido: presos.append(pedido))
+    segundo.locator("summary").click()
+    segundo.get_by_role("button", name="Não").click()
+    campo.click()
+    campo.press_sequentially(" ainda")
+    pagina.wait_for_function("document.activeElement.id === 'pd-campo-pergunta'")
+    assert len(presos) == 1
+    presos[0].continue_()
+    expect(segundo.get_by_text("entre em contato com a comissão")).to_be_visible()
+    expect(campo).to_be_focused()
+    pagina.unroute(rota)
+
+    # "Nova conversa" noutra aba: a avaliação da antiga não é registrada, e a pessoa fica sabendo.
+    outra = pagina.context.new_page()
+    outra.goto(pagina.url)
+    outra.get_by_role("button", name="Nova conversa").click()
+    outra.close()
+    segundo.locator("summary").click()
+    segundo.get_by_role("button", name="Sim").click()
+    expect(segundo.get_by_role("alert")).to_contain_text("Esta conversa deu lugar a outra")
+
+    # E a conversa segue, agora na nova.
     pagina.locator(".pd-mais summary").click()
     pagina.get_by_role("button", name="Onde tiro dúvidas?").first.click()
-    expect(trechos).to_have_count(3)
+    expect(trechos).to_have_count(1)
     assert pagina.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert recusas_da_politica == []

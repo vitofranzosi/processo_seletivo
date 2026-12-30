@@ -153,6 +153,16 @@
     evento.preventDefault();
     if (trecho.dataset.enviando) return;
     trecho.dataset.enviando = "sim";
+
+    function avisar(texto) {
+      var atual = document.getElementById(trecho.id);
+      if (!atual) return;
+      var aviso = atual.querySelector("[role=alert]") || document.createElement("p");
+      aviso.setAttribute("role", "alert");
+      aviso.textContent = texto;
+      atual.append(aviso);
+    }
+
     fetch(formulario.action, { method: "POST", body: dados, credentials: "same-origin" })
       .then(function (resposta) {
         if (!resposta.ok) throw new Error(String(resposta.status));
@@ -164,19 +174,23 @@
             return;
           }
           var veio = nova.getElementById(trecho.id);
-          // Sem o trecho, a conversa da sessão é outra: "Nova conversa" noutra aba.
-          if (!veio) throw new Error("conversa");
+          // Sem o trecho, a conversa da sessão é outra: tentar de novo não adiantaria.
+          if (!veio) {
+            avisar("Esta conversa deu lugar a outra, e a avaliação não foi registrada.");
+            return;
+          }
           // Relido: a resposta de outra pergunta pode ter trocado a conversa enquanto isso.
           var atual = document.getElementById(trecho.id);
-          if (atual) atual.replaceWith(veio);
-          focar(veio);
+          if (!atual) return;
+          // Quem voltou a digitar durante o envio continua onde está.
+          var foco = document.activeElement;
+          var solto = !foco || foco === document.body || foco === painel || atual.contains(foco);
+          atual.replaceWith(veio);
+          if (solto) focar(veio);
         });
       })
       .catch(function () {
-        var aviso = trecho.querySelector("[role=alert]") || document.createElement("p");
-        aviso.setAttribute("role", "alert");
-        aviso.textContent = " Não foi possível registrar agora. Tente de novo.";
-        trecho.append(aviso);
+        avisar("Não foi possível registrar agora. Tente de novo.");
       })
       .finally(function () {
         delete trecho.dataset.enviando;
