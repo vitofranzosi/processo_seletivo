@@ -262,6 +262,11 @@ nomeia a integração pelo outro.
 
 ## D-012 O marco de início em produção é anterior à primeira publicação real
 
+> **Emenda de 30/12/2026 (decisão do usuário):** o marco é a **data do dia em que se liga a integração**. Ainda não
+> há processo seletivo em produção, e nada fica de fora. O preço é o descrito abaixo: se houver edital publicado antes
+> de ligar, ele só chega ao ifes-ads com a primeira retificação ou inscrição posterior. Por isso o guia recomenda ligar
+> antes da primeira publicação. O texto abaixo é o da decisão original.
+
 **Decision**: o quickstart orienta configurar `INTEGRACAO_IFES_ADS_DESDE` com um instante **anterior à primeira
 publicação de edital em produção**. A integração pode continuar desligada até o encarregado aprovar. Ligada
 depois, ela envia desde o marco, porque nada se perde (FR-11421 e D-006).
