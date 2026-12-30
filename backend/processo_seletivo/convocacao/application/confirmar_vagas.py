@@ -62,9 +62,15 @@ def previa(*, edital, perfil_id, marco_id, lista_id=None, at=None, leitura=None)
 
 def _fundamento(linha, citados):
     documentos = linha["resposta"].documentos
+    conformes = [x for x in documentos.pedidos if x.estado == nomes.ITEM_CONFORME]
     return fundamento.do_aceite(
         **citados,
-        documentos=any(x.estado == nomes.ITEM_CONFORME for x in documentos.pedidos),
+        # Quem só apresentou facultativo não tinha documento exigido.
+        conferidos="exigidos"
+        if any(x.obrigatorio for x in conformes)
+        else "apresentados"
+        if conformes
+        else "",
         entrega_pessoal=documentos.recebimento is not None,
         nao_se_aplicam=[lido.nome for lido in documentos.inaplicabilidades],
         requerimento=linha["resposta"].requerimento.exigido,

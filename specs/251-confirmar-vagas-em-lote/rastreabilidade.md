@@ -25,6 +25,8 @@ Caminhos relativos a `backend/tests/`. `comando` é `integration/convocacao/test
 | FR-15530 | `quadro::test_as_prontas_tem_grupo_proprio_sem_matriz_nem_filtro` |
 | FR-15531 | `quadro::test_os_grupos_somam_todas_e_o_primeiro_com_gente_vem_aberto` |
 | FR-15532 | `quadro::test_o_requerimento_anexado_e_o_formulario_nao_se_confundem` |
+| UX-4400 | `tela::test_as_cinco_do_relato_do_quadro_ao_portal`, `nav::test_do_quadro_a_confirmacao_em_tres_cliques` |
+| UX-4401 | `quadro::test_as_prontas_tem_grupo_proprio_sem_matriz_nem_filtro` |
 | SC-8500 | `nav::test_do_quadro_a_confirmacao_em_tres_cliques` |
 | SC-8501 | `custo::test_o_tempo_com_o_aviso_pedido`, sob demanda: 7,9 s em 30/12/2026 |
 | SC-8502 | `comando::test_o_aceite_do_lote_e_o_individual` |

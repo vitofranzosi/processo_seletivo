@@ -53,25 +53,22 @@ def do_nao_atendimento(*, edital, recorte):
     return NAO_ATENDIMENTO.format(edital=edital, recorte=recorte)
 
 
-def do_aceite(*, edital, vaga, lista, documentos, entrega_pessoal, nao_se_aplicam, requerimento):
+def do_aceite(*, edital, vaga, lista, conferidos, entrega_pessoal, nao_se_aplicam, requerimento):
     """O fundamento do aceite registrado em lote (251, FR-15525): só o que consta desta pessoa.
 
-    **O formulário do Requerimento foi enviado, e não conferido**: nada no GPS registra que alguém o
-    leu, e o texto é mostrado ao candidato.
+    `conferidos` diz quais documentos a comissão conferiu, ou `""`. **O formulário do Requerimento
+    foi enviado, e não conferido**: nada no GPS registra que alguém o leu, e o texto é mostrado ao
+    candidato. Uma frase por fato: juntos, o Requerimento parecia um dos que não se aplicam.
     """
-    fatos = []
-    if documentos:
-        fatos.append(
-            "a comissão recebeu pessoalmente e conferiu os documentos exigidos"
-            if entrega_pessoal
-            else "a comissão conferiu os documentos exigidos"
-        )
+    fatos = [f"Aceite da convocação para {vaga}, lista {lista}, {edital}."]
+    if conferidos:
+        como = "recebeu pessoalmente e conferiu" if entrega_pessoal else "conferiu"
+        fatos.append(f"A comissão {como} os documentos {conferidos}.")
     if nao_se_aplicam:
-        fatos.append(f"considerou que não se aplica: {', '.join(nao_se_aplicam)}")
+        fatos.append(f"A comissão considerou que não se aplica: {', '.join(nao_se_aplicam)}.")
     if requerimento:
-        fatos.append("o Requerimento de Matrícula foi enviado")
-    ditos = fatos[0] if len(fatos) == 1 else f"{', '.join(fatos[:-1])} e {fatos[-1]}"
-    return f"Aceite da convocação para {vaga}, lista {lista}, {edital}: {ditos}."
+        fatos.append("O Requerimento de Matrícula foi enviado.")
+    return " ".join(fatos)
 
 
 def com_complemento(texto, complemento):

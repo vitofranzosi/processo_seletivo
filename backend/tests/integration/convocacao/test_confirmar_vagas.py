@@ -212,7 +212,7 @@ def test_as_cinco_do_relato_num_ato_so(fx):
     for desfecho in DesfechoDaConvocacao.objects.all():
         assert desfecho.especie == nomes.ACEITE and desfecho.registrado_por == fx.gestor.subject
         assert "conferiu os documentos exigidos" in desfecho.fundamento
-        assert "o Requerimento de Matrícula foi enviado" in desfecho.fundamento
+        assert "O Requerimento de Matrícula foi enviado." in desfecho.fundamento
         assert desfecho.fundamento.endswith("Complemento: Processo 23147.")
     trilha = RegistroAuditoria.objects.filter(correlation_id="convocacao-lote-relato")
     assert trilha.filter(aggregate_id__in=[d["id"] for d in declarado["desfechos"]]).count() == 5
@@ -260,7 +260,10 @@ def test_o_fundamento_diz_o_nao_aplicavel_e_exige_a_ciencia_tambem_no_prazo(fx):
     assert not DesfechoDaConvocacao.objects.exists()
 
     turma.confirmar(ciencia_das_inaplicabilidades=True)
-    assert "não se aplica: Quitação militar" in DesfechoDaConvocacao.objects.get().fundamento
+    assert DesfechoDaConvocacao.objects.get().fundamento.endswith(
+        "A comissão conferiu os documentos exigidos. A comissão considerou que não se aplica: "
+        "Quitação militar. O Requerimento de Matrícula foi enviado."
+    )
 
 
 def test_com_o_prazo_encerrado_nenhuma_opcao_se_pede(fx):

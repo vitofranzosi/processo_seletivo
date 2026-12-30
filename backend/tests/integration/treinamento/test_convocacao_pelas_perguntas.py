@@ -325,7 +325,7 @@ def test_c12(client, cenario):
     assert re.search(
         r'<details class="como-preencher desfecho-da-chamada acao-do-passo" open>', cartao
     )
-    _, link = _pergunta(corpo, "prontas para o desfecho")
+    _, link = _pergunta(corpo, "prontas para confirmação")
     assert link.group(1).startswith(endereco_da_pessoa(primeira)) and link.group(2) == "1"
     # As outras duas, ainda a conferir, têm o desfecho recolhido, como antes.
     outra = _linha(resposta, "C12-02")["convocacao"]

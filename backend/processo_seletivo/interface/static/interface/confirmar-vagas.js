@@ -26,7 +26,15 @@
     var campo = raiz.querySelector("[data-busca]");
     var todas = botao.hasAttribute("data-todas-no-prazo");
 
+    // A ciência dos não aplicáveis só se exige se alguém que os tem foi escolhido, como no servidor.
+    var ciencia = raiz.querySelector("#ciencia-dos-inaplicaveis");
+
     function contar() {
+      if (ciencia) {
+        ciencia.required = caixas.some(function (caixa) {
+          return caixa.checked && caixa.hasAttribute("data-inaplicavel");
+        });
+      }
       var quantas = escolhidas(caixas, incluir && incluir.checked, todas);
       botao.textContent = rotulo(quantas);
       botao.disabled = quantas === 0;
