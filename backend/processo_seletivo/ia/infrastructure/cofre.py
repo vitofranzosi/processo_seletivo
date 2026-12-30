@@ -16,10 +16,12 @@ endereço não decifra para ele.
 
 import json
 import os
+import tempfile
 from pathlib import Path
 
 from cryptography.fernet import Fernet, InvalidToken, MultiFernet
 from django.conf import settings
+from django.views.decorators.debug import sensitive_variables
 
 from processo_seletivo.ia.domain.segredo import Segredo
 
@@ -55,11 +57,15 @@ def disponivel() -> bool:
     return True
 
 
+# Aqui a chave de API está em claro: nenhuma variável destas duas funções vai ao relatório de erro.
+@sensitive_variables()
 def cifrar(valor: str, *, origem: str) -> str:
+    cifras = _cifras()
     conteudo = json.dumps({"origem": origem, "valor": valor}).encode("utf-8")
-    return _cifras().encrypt(conteudo).decode("ascii")
+    return cifras.encrypt(conteudo).decode("ascii")
 
 
+@sensitive_variables()
 def decifrar(cifrada: str, *, origem: str) -> str:
     cifras = _cifras()
     try:
@@ -73,13 +79,24 @@ def decifrar(cifrada: str, *, origem: str) -> str:
 
 
 def criar_arquivo() -> bool:
-    """Cria o arquivo se não existir, só para o dono. Nunca sobrescreve. Diz se criou."""
+    """Cria o arquivo se não existir, só para o dono. Nunca sobrescreve. Diz se criou.
+
+    Escrito à parte e só então nomeado: com o disco cheio, um arquivo vazio no nome definitivo
+    passaria por "já existe" em toda subida seguinte, e ninguém cadastraria a chave.
+    """
     arquivo = _arquivo()
     arquivo.parent.mkdir(parents=True, exist_ok=True)
+    if arquivo.exists():
+        return False
+    descritor, provisorio = tempfile.mkstemp(dir=arquivo.parent, prefix=f".{arquivo.name}.")
     try:
-        descritor = os.open(arquivo, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o400)
+        with os.fdopen(descritor, "wb") as aberto:
+            aberto.write(Fernet.generate_key() + b"\n")
+            os.fchmod(aberto.fileno(), 0o400)
+        # `link`, e não `rename`: se outro processo criou o arquivo agora, o dele fica.
+        os.link(provisorio, arquivo)
     except FileExistsError:
         return False
-    with os.fdopen(descritor, "wb") as aberto:
-        aberto.write(Fernet.generate_key() + b"\n")
+    finally:
+        os.unlink(provisorio)
     return True

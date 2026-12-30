@@ -13,6 +13,7 @@ from datetime import timedelta
 
 from django.db import connection
 from django.utils import timezone
+from django.views.decorators.debug import sensitive_variables
 
 from processo_seletivo.auditoria.application import record_event
 from processo_seletivo.ia.application import servico
@@ -99,6 +100,16 @@ def _listar(endereco, valor):
         raise recusa_do_servico(falha) from None
 
 
+def _sem_chave_de_cifra():
+    return DomainError(
+        nomes.SEM_CHAVE_DE_CIFRA,
+        "Esta instalação ainda não tem a chave de cifra, e o GPS não guarda a chave de "
+        "acesso sem ela. Quem cuida do servidor a cria ao ativar a versão.",
+        409,
+    )
+
+
+@sensitive_variables("valor")
 def _validar(endereco, valor):
     """`(endereço normal, chave aparada)`, sem tocar a rede."""
     try:
@@ -118,19 +129,19 @@ def _validar(endereco, valor):
             campo="chave",
         )
     if not cofre.disponivel():
-        raise DomainError(
-            nomes.SEM_CHAVE_DE_CIFRA,
-            "Esta instalação ainda não tem a chave de cifra, e o GPS não guarda a chave de "
-            "acesso sem ela. Quem cuida do servidor a cria ao ativar a versão.",
-            409,
-        )
+        raise _sem_chave_de_cifra()
     return endereco, valor
 
 
 def _gravar_chave(ator, endereco, valor, agora):
+    try:
+        cifrada = cofre.cifrar(valor, origem=destino.origem_de(endereco))
+    except cofre.SemChaveDeCifra:
+        # Estava lá na validação, e sumiu enquanto o serviço respondia.
+        raise _sem_chave_de_cifra() from None
     return ChaveDoServico.objects.create(
         endereco=endereco,
-        cifrada=cofre.cifrar(valor, origem=destino.origem_de(endereco)),
+        cifrada=cifrada,
         autor=ator.subject,
         criada_em=agora,
     )
@@ -251,6 +262,14 @@ def usar(ator, *, conferencia_id, motivo, confirmacao="", correlation_id=""):
             campos["endereco"],
             campos["modelo"],
         )
+        suspenso_em = anterior.estado.suspenso_em if mesmo else None
+        if suspenso_em is not None and conferencia.criada_em <= suspenso_em:
+            # A prova é de antes da mudança: aceitá-la tiraria a suspensão sem conferir (FR-15634).
+            raise DomainError(
+                nomes.CONFERENCIA_NAO_APROVADA,
+                "O modelo mudou no servidor depois desta conferência. Confira-o de novo.",
+                409,
+            )
         # As que uma conferência anterior já viu, no mesmo serviço e no mesmo nome, continuam
         # conhecidas: com duas máquinas atrás do nome, cada conferência pode cair numa.
         if mesmo and campos["instalacoes"]:

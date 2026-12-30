@@ -162,7 +162,7 @@ def test_o_edital_que_nao_cabe_no_contexto_provado_nao_e_enviado(configurado, ap
 def test_a_estimativa_tambem_atende(litellm, ator, edital, monkeypatch):
     from processo_seletivo.ia.infrastructure import contagem
 
-    monkeypatch.setattr(contagem, "reconhecer", lambda mensagens, informados: ("", 0))
+    monkeypatch.setattr(contagem, "reconhecer", lambda curta, longa: ("", 0, 0))
     configurar(ator, litellm)
     litellm.texto = FORA
     assert inferencia.servico_atual().contador.estimada
