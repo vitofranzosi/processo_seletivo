@@ -1,6 +1,6 @@
 # Proposta: a retenção e a página "Dúvidas dos visitantes"
 
-*30/12/2026. Para o usuário decidir. Nada daqui foi implementado. A origem própria e a avaliação do candidato já têm spec e PRs (`256`).*
+*30/12/2026. Para o usuário decidir. Nada daqui foi implementado. A origem própria e a avaliação do candidato já têm spec e PRs (`257`).*
 *Protótipo: [gestão](estudo-indicadores-do-assistente-2026-12-30/gestao.html) e [painel](estudo-indicadores-do-assistente-2026-12-30/painel.html).
 De onde veio: [estudo](estudo-indicadores-do-assistente-2026-12-30.md).*
 
@@ -76,7 +76,7 @@ Três consequências, para você confirmar:
 
 | | O que traz | Tamanho | Depende de |
 |---|---|---|---|
-| **1. Retenção** | Duas tabelas, a soma e a exclusão na limpeza diária, o prazo num lugar só | Pequena | PRs da `256` na `main` |
+| **1. Retenção** | Duas tabelas, a soma e a exclusão na limpeza diária, o prazo num lugar só | Pequena | PRs da `257` na `main` |
 | **2. Página** | A página, a frase "Não encontrei" e a de privacidade | Média | Entrega 1, porque os totais somam as duas fontes |
 
 **Impacto nas vizinhas.** A `252` não é tocada. A `253` divide com a página pública o corpo do painel, e a frase "Não encontrei" muda também no Experimentar, que é o que se

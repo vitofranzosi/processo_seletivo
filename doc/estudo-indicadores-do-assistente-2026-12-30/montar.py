@@ -1,6 +1,6 @@
 """Monta os dois arquivos do protótipo com as folhas reais do GPS embutidas. Não grava nada no produto.
 
-Uso: python montar.py, com a `256` na árvore: a avaliação usa a folha dela. A moldura da gestão é a capturada para o protótipo do aceite em lote, de 30/12.
+Uso: python montar.py, com a `257` na árvore: a avaliação usa a folha dela. A moldura da gestão é a capturada para o protótipo do aceite em lote, de 30/12.
 """
 import base64
 import re

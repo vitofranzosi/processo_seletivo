@@ -3,7 +3,7 @@
 *30/12/2026. Investigação enxuta, a pedido do usuário. Nada foi implementado, nenhum requisito foi criado e o produto não mudou. O protótipo
 está em [`estudo-indicadores-do-assistente-2026-12-30/`](estudo-indicadores-do-assistente-2026-12-30/).*
 
-> **Decidido pelo usuário em 30/12/2026.** A origem própria e a avaliação entram já (`256`). A retenção preferida é a **C**, e não a B que este estudo recomendava, e a página
+> **Decidido pelo usuário em 30/12/2026.** A origem própria e a avaliação entram já (`257`). A retenção preferida é a **C**, e não a B que este estudo recomendava, e a página
 > fica disponível desde o primeiro Edital, e não depois dele. A proposta que vale para as duas está em
 > [proposta-duvidas-dos-visitantes-2026-12-30.md](proposta-duvidas-dos-visitantes-2026-12-30.md). O protótipo é o refinado.
 
