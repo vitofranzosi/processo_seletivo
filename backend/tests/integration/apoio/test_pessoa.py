@@ -195,7 +195,7 @@ def test_aceita_nunca_e_dita_entregue_e_codigo_usado_e_recebida(ler, inscricao_d
     _enviar_mensagem(dos_avisos.ACEITA, tipo=nomes.CONFIRMACAO_DA_INSCRICAO)
     resultados = {m.nome: m.resultado for m in ler().mensagens}
     assert "a mensagem foi recebida" in resultados["Código de acesso"]
-    assert resultados["Confirmação da inscrição"] == "Aceita pelo servidor de correio"
+    assert resultados["Confirmação da inscrição"] == "Saiu do GPS"
 
 
 def test_o_motivo_da_recusa_e_dito_em_palavras(ler, abrir, inscricao_de_maria):
@@ -226,11 +226,12 @@ def test_a_mensagem_de_inscricao_em_outra_unidade_nao_aparece(ler, inscricao_de_
 def test_a_linha_reune_as_tres_fontes_na_ordem(ler, client, maria):
     pedir_codigo(MARIA.email, usado=True, ha=timedelta(hours=2))
     client.post(reverse("portal:revisao", args=[maria.id]), {"veracidade": "on", "ciencia": "on"})
-    eventos = ler().linha.eventos
+    lida = ler().linha
+    eventos = lida.eventos
     titulos = [evento.titulo for evento in eventos]
     assert titulos[0] == "Tentou enviar a inscrição"
     assert "Começou a inscrição" in titulos
-    assert titulos[-2:] == ["Entrou no portal", "Pediu o código de acesso"]
+    assert [e.titulo for e in lida.acessos] == ["Entrou no portal", "Pediu o código de acesso"]
     assert eventos[0].detalhe.startswith("Faltava documento: ")
     assert [e.quando for e in eventos] == sorted((e.quando for e in eventos), reverse=True)
 
@@ -249,8 +250,8 @@ def test_o_codigo_pedido_noutra_unidade_nao_aparece(ler, inscricao_de_maria):
     )
     DesafioDeAcesso.objects.filter(pk=aqui.pk).update(alvo_id=inscricao_de_maria.pk)
     DesafioDeAcesso.objects.filter(pk=la.pk).update(alvo_id="00000000-0000-4000-8000-000000000001")
-    titulos = [evento.titulo for evento in ler().linha.eventos]
-    assert titulos.count("Pediu o código para renunciar à vaga") == 1
+    (pedido,) = ler().linha.acessos
+    assert (pedido.titulo, pedido.vezes) == ("Pediu o código para renunciar à vaga", 1)
 
 
 def test_a_mensagem_do_codigo_pedido_noutra_unidade_tambem_nao(ler, inscricao_de_maria):
@@ -275,7 +276,8 @@ def test_vinte_por_vez_e_depois_todos(ler, abrir, inscricao_de_maria):
             ocorrida_em=timezone.now() - timedelta(minutes=n),
             ato=nomes.ENVIAR_INSCRICAO,
             natureza=nomes.RECUSA,
-            motivo="missing_required_documents",
+            # Alternados: iguais e seguidos, virariam uma linha só.
+            motivo=("missing_required_documents", "phone_required")[n % 2],
             pessoa=MARIA.subject,
             edital_id=inscricao_de_maria.edital_id,
         )
@@ -288,7 +290,7 @@ def test_vinte_por_vez_e_depois_todos(ler, abrir, inscricao_de_maria):
 def test_os_erros_do_codigo_sao_contados(ler, inscricao_de_maria):
     pedido = pedir_codigo(MARIA.email)
     DesafioDeAcesso.objects.filter(pk=pedido.pk).update(tentativas_codigo=5)
-    detalhe = next(e.detalhe for e in ler().linha.eventos if e.titulo.startswith("Pediu"))
+    detalhe = next(e.detalhe for e in ler().linha.acessos if e.titulo.startswith("Pediu"))
     assert "Errou o código 5 vezes, e ele foi cancelado." in detalhe
 
 
@@ -623,7 +625,7 @@ def test_o_gestor_reenvia_ao_email_da_inscricao_e_fica_na_trilha(
     assert rota not in equipe("apoio").get(pagina).content.decode()
 
     corpo = gestor.post(rota, follow=True).content.decode()
-    assert "foi aceita pelo servidor de correio" in corpo
+    assert "A confirmação saiu do GPS" in corpo
     (mensagem,) = mailoutbox
     assert mensagem.to == [enviada.email]
     ultimo = RegistroAuditoria.objects.filter(operation=OPERACAO).latest("occurred_at")

@@ -13,7 +13,7 @@ tudo o que ficou registrado.
 {% include "interface/apoio/_quem_fala.html" %}
 <p class="situacao-da-copia" role="status" aria-live="polite" data-situacao-da-copia></p>
 
-{% if reenvio == "aceita" %}<p class="sucesso" role="status">A confirmação foi aceita pelo servidor de correio. Ela vai ao e-mail da inscrição.</p>
+{% if reenvio == "aceita" %}<p class="sucesso" role="status">A confirmação saiu do GPS, para o e-mail da inscrição.</p>
 {% elif reenvio == "falhou" %}<p class="erro" role="alert">A confirmação não saiu desta vez também. O comprovante continua disponível no portal.</p>
 {% elif reenvio == "ja_saiu" %}<p class="aviso" role="status">Nada foi enviado agora: a confirmação já tinha saído.</p>
 {% elif reenvio == "espere" %}<p class="aviso" role="status">Nada foi enviado agora: a última tentativa tem menos de um minuto. Espere e tente de novo.</p>
@@ -50,13 +50,8 @@ tudo o que ficou registrado.
 
 {% for ocorrencia in pessoa.ocorrencias %}{% if not ocorrencia.falha %}<p>{{ ocorrencia.frase }}</p>
 {% endif %}{% endfor %}
-<section aria-labelledby="titulo-mensagens">
-  <h2 id="titulo-mensagens">Mensagens que o GPS enviou</h2>
-  {% include "interface/apoio/_mensagens.html" with mensagens=pessoa.mensagens %}
-</section>
-
 <section aria-labelledby="titulo-linha" id="linha-do-tempo">
-  <h2 id="titulo-linha">Linha do tempo</h2>
+  <h2 id="titulo-linha">História</h2>
   {% if editais|length > 1 or edital_escolhido %}
   <form method="get" action="#linha-do-tempo" class="filtro-da-linha">
     <label for="edital">Edital</label>
@@ -67,9 +62,23 @@ tudo o que ficou registrado.
     <button type="submit" class="acao">Filtrar</button>
   </form>
   {% endif %}
-  {% include "interface/apoio/_linha.html" with eventos=pessoa.linha.eventos %}
+  {% include "interface/apoio/_historia.html" with eventos=pessoa.linha.eventos %}
+  {% if pessoa.linha.acessos %}<details class="recolhida">
+    <summary>Entradas no portal e pedidos de código ({{ pessoa.linha.quantos_acessos }})</summary>
+    {% include "interface/apoio/_historia.html" with eventos=pessoa.linha.acessos %}
+  </details>{% endif %}
+  <p class="nota">Só aparece o que chegou ao GPS. Conexão que caiu, página fechada antes de enviar ou pedido que não saiu do aparelho não deixam registro: a ausência não prova que a pessoa não tentou.</p>
   {% if pessoa.linha.ha_mais %}<p><a href="?{% if edital_escolhido %}edital={{ edital_escolhido }}&amp;{% endif %}todos=1#linha-do-tempo">Ver todos os registros</a></p>{% endif %}
 </section>
-<p class="nota">Esta consulta fica registrada na trilha.</p>
+<section aria-labelledby="titulo-mensagens">
+  <h2 id="titulo-mensagens">Mensagens que o GPS enviou</h2>
+  {% include "interface/apoio/_mensagens.html" with mensagens=pessoa.outras_mensagens vazio="Nenhuma mensagem além de códigos de acesso." %}
+  {% if pessoa.codigos_enviados %}<details class="recolhida">
+    <summary>Códigos de acesso: {{ pessoa.codigos_enviados|length }}, o último em {{ pessoa.codigos_enviados.0.quando|date:"d/m/Y" }} às {{ pessoa.codigos_enviados.0.quando|date:"H\hi" }}</summary>
+    {% include "interface/apoio/_mensagens.html" with mensagens=pessoa.codigos_enviados %}
+  </details>{% endif %}
+</section>
+
+<p class="nota">Esta consulta fica registrada.</p>
 <script src="{% estatico 'interface/kit-de-divulgacao.js' %}" defer></script>
 {% endblock %}

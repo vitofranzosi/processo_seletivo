@@ -133,12 +133,25 @@
 .entra-no-portal>summary{cursor:pointer}
 .entra-no-portal .desfecho{margin-left:.35rem}
 
+/* A história: uma linha por fato, e a repetição numa só. */
+.historia-da-pessoa{list-style:none;margin:0 0 .75rem;padding:0;background:var(--branco);border:1px solid var(--borda);border-radius:6px}
+.historia-da-pessoa li{display:grid;grid-template-columns:9rem 7rem minmax(0,1fr);gap:.1rem 1rem;margin:0;padding:.5rem 1rem;border-top:1px solid var(--borda)}
+.historia-da-pessoa li:first-child{border-top:0}
+.historia-da-pessoa time{color:var(--texto-fraco);font-size:.9375rem}
+.quem-agiu{color:var(--texto-fraco);font-size:.9375rem}
+.o-que-houve{overflow-wrap:anywhere}
+.detalhe-do-fato{display:block;color:var(--texto-fraco);font-size:.9375rem}
+.h-informa .quem-agiu{color:var(--azul);font-weight:600}
+.h-recusa .quem-agiu,.h-recusa strong{color:var(--vermelho);font-weight:600}
+.recolhida{margin:0 0 1rem}
+.recolhida>summary{cursor:pointer;margin:0 0 .5rem;color:var(--verde-texto)}
+
 @media (max-width:64rem){
   .colunas-do-cartao{grid-template-columns:minmax(0,1fr)}
 }
 @media (max-width:48rem){
   .cartao-da-inscricao>summary{display:grid;grid-template-columns:.75rem minmax(0,1fr);align-items:baseline}
   .cartao-da-inscricao .etiquetas{grid-column:2}
-  .cartao-da-inscricao dl,.quem-fala dl{grid-template-columns:minmax(0,1fr);gap:.1rem}
+  .cartao-da-inscricao dl,.quem-fala dl,.historia-da-pessoa li{grid-template-columns:minmax(0,1fr);gap:.1rem}
   .cartao-da-inscricao dd,.quem-fala dd{margin-bottom:.5rem}
 }

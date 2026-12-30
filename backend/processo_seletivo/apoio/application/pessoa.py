@@ -45,6 +45,14 @@ class Pessoa:
     #: As outras contas com o mesmo CPF: quem entrou com um segundo e-mail tem duas.
     outras_contas: list
 
+    @property
+    def codigos_enviados(self):
+        return [m for m in self.mensagens if m.de_acesso]
+
+    @property
+    def outras_mensagens(self):
+        return [m for m in self.mensagens if not m.de_acesso]
+
 
 def ler(ator, conta, *, edital_id=None, todos=False, agora=None):
     """A página inteira, com cada fato lido uma vez só (247, FR-14950)."""

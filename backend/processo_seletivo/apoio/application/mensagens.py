@@ -3,7 +3,7 @@
 A fila dos avisos guarda tudo e para sempre; as outras, o registro da `235`, com prazo. Quem atende
 não precisa saber de qual das duas veio.
 
-**"Aceita pelo servidor", e nunca "entregue"** (`UX-172` da 066). A exceção é o código de acesso: se
+**"Saiu do GPS", e nunca "entregue"** (`UX-172` da 066; UX-4300). A exceção é o código de acesso: se
 ele foi digitado, a mensagem foi recebida, e é a única prova disso que o GPS tem.
 """
 
@@ -32,8 +32,8 @@ SAIU, RECUSADA, ADIADA = "saiu", "recusada", "adiada"
 NAO_SAIU, INCERTA = "nao_saiu", "incerta"
 
 _RESULTADO = {
-    dos_avisos.ACEITA: ("Aceita pelo servidor de correio", BOM),
-    dos_avisos.FALHA_DEFINITIVA: ("Recusada pelo servidor de correio", RUIM),
+    dos_avisos.ACEITA: ("Saiu do GPS", BOM),
+    dos_avisos.FALHA_DEFINITIVA: ("Recusada pelo e-mail da pessoa", RUIM),
     dos_avisos.FALHA_TEMPORARIA: ("Não saiu", RUIM),
     dos_avisos.INDETERMINADA: ("Não se sabe se saiu", DUVIDA),
 }
@@ -46,7 +46,7 @@ _ESTADO = {
     dos_avisos.EM_ENVIO: ("Sendo enviada", NEUTRO),
     dos_avisos.EXPIRADA_SEM_ENVIO: ("Não saiu no prazo de envio", RUIM),
     dos_avisos.SEM_ENDERECO: ("Não havia endereço", RUIM),
-    dos_avisos.INTERROMPIDO_ANTES_DO_ENVIO: ("Interrompida antes de sair", NEUTRO),
+    dos_avisos.INTERROMPIDO_ANTES_DO_ENVIO: ("Não foi enviada", NEUTRO),
     dos_avisos.NAO_ELEGIVEL: ("Não se aplicava a esta pessoa", NEUTRO),
 }
 _SEM_SAIR = (dos_avisos.PENDENTE, dos_avisos.EXPIRADA_SEM_ENVIO)
@@ -71,6 +71,8 @@ class Mensagem:
     assunto: str = ""
     texto: str = ""
     o_que_leva: str = ""
+    #: O código para entrar: são muitos, e ficam recolhidos (247).
+    de_acesso: bool = False
 
 
 def _desfecho(envio):
@@ -183,6 +185,7 @@ def _montar(consulta, editais):
                 edital=editais.get(envio.inscricao_id, ""),
                 desfecho=_desfecho(envio),
                 o_que_leva=nomes.O_QUE_LEVA.get(envio.tipo, ""),
+                de_acesso=envio.tipo == nomes.CODIGO_DE_ACESSO,
             )
         )
     return mensagens
@@ -258,6 +261,11 @@ def _da_fila(consulta):
         ):
             # A fila desistiu depois das tentativas; o servidor não chegou a recusar.
             resultado = "Não saiu, e o GPS parou de tentar"
+        parado = getattr(destinatario.aviso, "interrupcao", None)
+        if estado == dos_avisos.INTERROMPIDO_ANTES_DO_ENVIO and parado is not None:
+            # O despacho para o aviso que chegaria tarde; quando foi alguém, vale o motivo que deu.
+            pelo_gps = parado.interrompido_por == dos_avisos.SUJEITO_DO_DESPACHO
+            resultado += ": deixou de ser necessária" if pelo_gps else ""
         origem = dos_avisos.ORIGEM_POR_EXTENSO.get(destinatario.aviso.origem, "")
         edital = destinatario.aviso.edital
         # A quem não se aplicava ou não tinha endereço, nada foi nem iria.
@@ -273,6 +281,8 @@ def _da_fila(consulta):
                 ultima_em=ultima.iniciada_em if ultima else None,
                 motivo=explicar(registro.detalhe_tecnico)
                 if registro
+                else parado.motivo
+                if estado == dos_avisos.INTERROMPIDO_ANTES_DO_ENVIO and parado is not None
                 else _faltou_conexao(estado, quedas.get(destinatario.aviso_id)),
                 identificador=registro.identificador_da_mensagem if registro else "",
                 inscricao_id=destinatario.inscricao_id,

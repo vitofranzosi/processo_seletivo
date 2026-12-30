@@ -21,11 +21,11 @@
 
 ## E3 — A história e as palavras
 
-- [ ] T014 Os atos da instituição na história (FR-14940)
-- [ ] T015 Entradas e códigos recolhidos, com a repetição numa linha (FR-14941)
+- [x] T014 Os atos da instituição na história (FR-14940)
+- [x] T015 Entradas e códigos recolhidos, com a repetição numa linha (FR-14941)
 - [x] T016 (entrou na E2, com a lista) O resumo do alto e o destaque da falha do sistema (FR-14942)
-- [ ] T017 As palavras (UX-4300 a UX-4304)
-- [ ] T018 A sugestão de e-mail parecido na procura (FR-14943)
+- [x] T017 As palavras (UX-4300 a UX-4304)
+- [x] T018 A sugestão de e-mail parecido na procura (FR-14943)
 
 ## Homologação
 
