@@ -376,16 +376,12 @@ def test_com_os_avisos_desligados_o_nome_publico_nao_se_exige():
         ({"LDAP_IFES_URIS": "ldaps://ldap.example.test:porta"}, "LDAP_IFES_URIS"),
         ({"LDAP_IFES_ATRIBUTO_NOME": "display name"}, "LDAP_IFES_ATRIBUTO_NOME"),
         ({"LDAP_IFES_ATRIBUTO_EMAIL": "mail;binary"}, "LDAP_IFES_ATRIBUTO_EMAIL"),
-        # O assistente (071): em produção, só com o serviço local, e com o tempo-limite abaixo do
-        # servidor de aplicação (`FR-1503`, `FR-1500`) — **desde a 170, com o piloto desligado**:
-        # basta o serviço declarado, porque a decisão de ligar está na interface (FR-7505).
+        # O serviço de IA em produção se configura pela interface (252, FR-15602): nenhum vem do
+        # ambiente, nem o Ollama que a `071` aceitava.
         ({"ASSISTENTE_SERVICO": "openrouter"}, "ASSISTENTE_SERVICO"),
-        (
-            {"ASSISTENTE_SERVICO": "ollama", "ASSISTENTE_TEMPO_LIMITE_SEGUNDOS": "115"},
-            "ASSISTENTE_TEMPO_LIMITE_SEGUNDOS",
-        ),
+        ({"ASSISTENTE_SERVICO": "ollama"}, "ASSISTENTE_SERVICO"),
         # O atalho de demonstração do piloto (170, FR-7506): em produção, o piloto se liga pelo ato.
-        ({"ASSISTENTE_PILOTO": "true", "ASSISTENTE_SERVICO": "ollama"}, "ASSISTENTE_PILOTO"),
+        ({"ASSISTENTE_PILOTO": "true"}, "ASSISTENTE_PILOTO"),
         # O assistente na página pública é só do desenvolvimento local (074, `FR-1683`).
         ({"ASSISTENTE_NA_PAGINA_DO_EDITAL": "true"}, "ASSISTENTE_NA_PAGINA_DO_EDITAL"),
         # A verificação por vídeo é só do desenvolvimento (166, `FR-7101`, SC-2376): a porta do
@@ -602,11 +598,10 @@ def test_manage_py_continua_em_desenvolvimento():
     assert resultado.stdout.split() == ["config.settings.development", "True"]
 
 
-def test_o_servico_local_em_producao_sobe_sem_o_atalho():
-    """071, 170: o Ollama com o tempo-limite padrão sobe (`FR-1503`), e o atalho fica desligado —
-    o piloto se liga pelo ato na administração institucional (FR-7506)."""
-    configuracao = _carregar(ASSISTENTE_SERVICO="ollama")
-    assert configuracao.ASSISTENTE_SERVICO == "ollama"
+def test_producao_sobe_sem_servico_de_ia_no_ambiente():
+    """252, FR-15602: o serviço vem da interface; e o atalho do piloto fica desligado (170)."""
+    configuracao = _carregar()
+    assert configuracao.ASSISTENTE_SERVICO == ""
     assert configuracao.ASSISTENTE_PILOTO is False
     assert configuracao.AMBIENTE_DE_PRODUCAO is True
 

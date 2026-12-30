@@ -43,9 +43,9 @@ dev = [
 ]
 # O piloto do assistente do Edital (071, `R-006`), e só ele: contar os tokens com o tokenizer
 # publicado do modelo, **antes** de enviar, para que nenhuma fonte seja cortada em silêncio pelo
-# serviço de inferência (`FR-1479`). Grupo opcional, e não dependência de execução: o piloto roda na
-# máquina da equipe, e a produção não o instala. Sem ele, o piloto diz "sem tokenizer" e não chama
-# nada. As alternativas — bytes como teto, BPE em Python puro, `transformers` — estão no research.
+# serviço de inferência (`FR-1479`). Grupo opcional para quem desenvolve; **a release e a imagem o
+# levam sempre desde a `252`**, porque o serviço se configura pela interface. Sem ele, o assistente
+# diz "sem tokenizer" e não chama nada. As alternativas — bytes como teto, BPE em Python puro, `transformers` — estão no research.
 assistente = [
   "tokenizers>=0.23,<0.24",
 ]

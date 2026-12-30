@@ -10,7 +10,7 @@ Tudo congelado, e nada de Django: o domínio continua testável sem banco.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 from processo_seletivo.duvidas.domain.estruturas import (
     DADO,
@@ -24,6 +24,13 @@ from processo_seletivo.duvidas.domain.estruturas import (
     TEXTO,
     AtoPublicado,
     Link,
+)
+from processo_seletivo.ia.domain.falhas import (
+    INDISPONIVEL,
+    LIMITE_DO_SERVICO,
+    ORCAMENTO_ESGOTADO,
+    RESPOSTA_MALFORMADA,
+    TEMPO_ESGOTADO,
 )
 from processo_seletivo.shared.tempo import ZONA
 
@@ -80,11 +87,6 @@ NAO_PASSOU_NA_CONFERENCIA = "NAO_PASSOU_NA_CONFERENCIA"
 INCOMPLETA = "INCOMPLETA"
 POSSIVEL_CORTE = "POSSIVEL_CORTE"
 MODELO_DIFERENTE = "MODELO_DIFERENTE"
-RESPOSTA_MALFORMADA = "RESPOSTA_MALFORMADA"
-INDISPONIVEL = "INDISPONIVEL"
-TEMPO_ESGOTADO = "TEMPO_ESGOTADO"
-LIMITE_DO_SERVICO = "LIMITE_DO_SERVICO"
-ORCAMENTO_ESGOTADO = "ORCAMENTO_ESGOTADO"
 LIMITE_DE_USO = "LIMITE_DE_USO"
 EXCEDE_O_CONTEXTO = "EXCEDE_O_CONTEXTO"
 PERGUNTA_RECUSADA = "PERGUNTA_RECUSADA"
@@ -233,21 +235,3 @@ class Conferencia:
     @property
     def aprovada(self) -> bool:
         return not self.motivos and self.saida is not None
-
-
-@dataclass(frozen=True)
-class Devolucao:
-    """O que o serviço devolveu (contracts/servico-de-inferencia.md §1).
-
-    `raciocinio` existe só até ser descartado por quem chamou: não vai à troca, à tela nem ao log
-    (`FR-1492`).
-    """
-
-    texto: str
-    modelo: str
-    tokens_de_entrada: int | None = None
-    tokens_de_saida: int | None = None
-    termino: str = ""
-    custo: float | None = None
-    provedor: str = ""
-    raciocinio: str = field(default="", repr=False)

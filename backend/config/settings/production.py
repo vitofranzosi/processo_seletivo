@@ -34,7 +34,6 @@ from .base import (
     ASSISTENTE_NA_PAGINA_DO_EDITAL,
     ASSISTENTE_PILOTO,
     ASSISTENTE_SERVICO,
-    ASSISTENTE_TEMPO_LIMITE_SEGUNDOS,
     AVISOS_AOS_CANDIDATOS,
     BASE_DIR,
     CENARIOS_DE_TREINAMENTO,
@@ -253,22 +252,15 @@ _exigir(
     "depende da topologia, que só quem implanta conhece.",
 )
 
-# O assistente (071), em produção, só com o serviço local: a pergunta não sai da rede institucional
-# (`FR-1503`). E com o tempo-limite abaixo do gunicorn do guia de implantação (§12.1), que não é
-# versionado e não se lê daqui. **Desde a 170, sempre que houver serviço declarado** (FR-7505): a
-# decisão de ligar passou para a administração institucional, e um serviço configurado é o que a
-# interface permite habilitar — a recusa não pode mais esperar uma chave que produção não aceita.
+# O serviço de IA, em produção, é o do Ifes e se configura pela interface (252, FR-15602): a página
+# confere o endereço, guarda a chave cifrada e registra quem configurou. Um serviço declarado aqui
+# seria uma segunda configuração, sem autor, que a página não mostraria — e, até a 252, `ollama`
+# aceitava qualquer endereço, inclusive de fora da rede.
 _exigir(
-    not ASSISTENTE_SERVICO or ASSISTENTE_SERVICO == "ollama",
+    not ASSISTENTE_SERVICO,
     "ASSISTENTE_SERVICO",
-    "o assistente, em produção, só fala com o serviço local; o OpenRouter é para a "
-    "avaliação na máquina da equipe, com perguntas sintéticas.",
-)
-_exigir(
-    not ASSISTENTE_SERVICO or ASSISTENTE_TEMPO_LIMITE_SEGUNDOS <= 110,
-    "ASSISTENTE_TEMPO_LIMITE_SEGUNDOS",
-    "o tempo-limite da inferência precisa ficar abaixo dos 120 s do servidor de aplicação, para "
-    "que a pessoa receba 'tempo esgotado', e não um erro do servidor.",
+    'em produção, o serviço de IA é o do Ifes e se configura na página "Assistente do Edital" da '
+    "administração institucional; o Ollama e o OpenRouter diretos são só do desenvolvimento.",
 )
 # O atalho de demonstração do piloto (170, FR-7506). Em produção, o piloto se liga pelo ato do
 # Administrador institucional, com motivo e trilha; a chave ligada aqui seria uma segunda decisão,

@@ -1128,8 +1128,13 @@ DEFAULT_FROM_EMAIL=<REMETENTE>
 porta com SSL implícito — a 465 costuma ser essa —, a conexão não se completa. Peça uma porta com
 STARTTLS, a 587 por convenção.
 
-O bloco do assistente, **só se esta máquina for atender o piloto do assistente** com o Ollama da L4.
-Sem ele, nada muda: o assistente fica desligado.
+**O serviço de IA de produção não tem variável** (252). Ele é o LiteLLM do Ifes, e se configura na
+página "Assistente do Edital" da administração institucional: endereço, chave, modelo e conferência.
+Produção recusa subir com `ASSISTENTE_SERVICO`. Só uma variável pode ser precisa, e só se o serviço
+não atender num endereço terminado em `ifes.edu.br`: `IA_DESTINOS_AUTORIZADOS=<servidor>`.
+
+O bloco abaixo, e os passos deste roteiro que falam do Ollama, são de **uma máquina de avaliação**,
+fora de produção, que converse direto com um Ollama:
 
 ```
 ASSISTENTE_SERVICO=ollama
@@ -1142,25 +1147,18 @@ ASSISTENTE_TETO_SIMULTANEO=2
 ASSISTENTE_TOKENIZER=/var/lib/processoseletivo/assistente/tokenizer.json
 ```
 
-- **`ASSISTENTE_SERVICO` é `ollama`, em minúsculas.** Produção recusa qualquer outro sempre que houver
-  serviço declarado, e o OpenRouter é só do desenvolvimento.
+- **`ASSISTENTE_SERVICO` é `ollama`, em minúsculas.** O OpenRouter também é só do desenvolvimento.
 - **`ASSISTENTE_ENDERECO` vai na raiz**, sem `/api` no fim: o sistema acrescenta o caminho.
 - **`ASSISTENTE_MODELO`** é o nome exato que `ollama list` mostra na L4, e
   **`ASSISTENTE_QUANTIZACAO`** é a quantização como o Ollama a escreve, por exemplo `Q4_K_M`. Os
   dois vêm de quem opera a L4.
 - **`ASSISTENTE_TEMPO_LIMITE_SEGUNDOS` fica em no máximo 110**: abaixo dos 120 s do gunicorn
-  (§12.1), para que a pessoa receba "tempo esgotado", e não um erro do servidor. Produção recusa
-  acima disso.
+  (§12.1), para que a pessoa receba "tempo esgotado", e não um erro do servidor.
 - **Nenhuma variável numérica fica vazia.** Vazia, a carga das settings quebra antes de qualquer
   comando. Ou se preenche, ou se omite a linha, e vale o padrão.
 - **O `tokenizer.json`** é o publicado com o modelo, copiado para o caminho acima com dono
-  `processoseletivo`. E **a release precisa da biblioteca do tokenizer**: no `ps-construir` (§8.3),
-  a linha do `uv sync` ganha `--extra assistente` — o mesmo grupo de dependências que a máquina da
-  equipe instala. Sem as duas coisas, toda pergunta termina em "falta o tokenizer do modelo".
-  **A edição não sobrevive à ativação seguinte**: desde a `222` o `ps-ativar` reinstala o
-  `ps-construir` a partir da release (§8.3). Refaça-a em `/usr/local/sbin/ps-construir` depois de
-  cada ativação, antes de construir a release seguinte. A saída definitiva é decisão em aberto,
-  registrada em `doc/achado-release-sem-o-grupo-do-assistente.md`.
+  `processoseletivo`. A biblioteca que o lê vem em toda release desde a `252`. Para o serviço
+  configurado pela interface, o tokenizer vem com o sistema, e nada se copia.
 - **Nenhuma variável liga o assistente.** Com o bloco completo, o assistente continua desligado até o
   Administrador institucional habilitá-lo na página "Assistente do Edital" da gestão, com motivo. É
   decisão institucional, e não da implantação: os passos 5, 6 e 9 funcionam sem ela. A página diz

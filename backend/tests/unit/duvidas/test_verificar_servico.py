@@ -1,17 +1,17 @@
-"""A verificação de conexão, com `urlopen` respondendo como o Ollama (071, T056, `R-017`).
+"""A verificação de conexão, com `transporte.abrir` respondendo como o Ollama (071, T056, `R-017`).
 
 Sem banco: o comando não grava nada (`FR-1520`), e um caso unitário que tocasse o banco falharia.
 """
 
 import io
 import json
-import urllib.request
 from io import StringIO
 
 import pytest
 from django.core.management import call_command
 
 from processo_seletivo.duvidas.infrastructure import tokens
+from processo_seletivo.ia.infrastructure import transporte
 
 ENDERECO = "http://l4.invalid:11434"
 MODELO = "qwen3.8:27b"
@@ -75,7 +75,7 @@ class Ollama:
 
 
 def _verificar(monkeypatch, servico):
-    monkeypatch.setattr(urllib.request, "urlopen", servico)
+    monkeypatch.setattr(transporte, "abrir", servico)
     saida = StringIO()
     codigo = 0
     try:
