@@ -88,3 +88,13 @@ O "Acompanhar" do portal usa a mesma memória: em 170 inscrições da base de ho
 ## D-007 — Sem o resumo no alto, quando a lista já o diz
 
 O "Em resumo" foi a resposta certa quando não havia situação. Com a etiqueta e o prazo no título de cada inscrição, ele repetiria. O aviso de quem não consegue entrar fica, antes de tudo.
+
+## D-008 — O nome da lista reservada sai trocado, e não o bloco
+
+O usuário pediu comportamento conservador até a instituição decidir se quem atende pode ler a modalidade. O bloco do portal escreve o nome em três lugares: na posição por lista, na convocação e no passo da etapa restrita. O nome do documento e o da etapa que só existem para quem está na lista dizem a mesma coisa.
+
+**Decisão:** o texto continua o do portal, e só esses nomes são trocados por "lista reservada", "documento da lista reservada" e "a da lista reservada" (`apoio/domain/exposicao.py`). A autorização é uma constante só, e não uma variável de ambiente, porque é decisão institucional registrada em PR, e não ajuste de instalação.
+
+**Custo aceito:** quem atende não sabe dizer qual documento da lista falta, e orienta a pessoa a ler no portal.
+
+**Descartado:** esconder o bloco inteiro de quem concorre por lista reservada, que tiraria o prazo e a pendência justamente dela; mostrar o nome com um clique, que registra a curiosidade e não a impede.

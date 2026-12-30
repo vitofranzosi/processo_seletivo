@@ -6,7 +6,8 @@ import pytest
 from django.urls import reverse
 from django.utils import timezone
 
-from processo_seletivo.apoio.application import pessoa, possibilidades, resposta
+from processo_seletivo.apoio.application import possibilidades, resposta
+from processo_seletivo.apoio.domain import natureza
 from processo_seletivo.convocacao.models import Convocacao
 from processo_seletivo.inscricoes.models import Inscricao
 from tests.fixtures import documentos_da_convocacao as cenarios
@@ -39,11 +40,28 @@ def convocada(raiz_de_arquivos, gestor, api_client, manager_headers, process_pay
     return inscricao, chamada
 
 
-def _ler(inscricao, agora=None):
-    registro = Inscricao.objects.select_related("edital__processo").get(pk=inscricao.pk)
-    (situacao,) = possibilidades.ler([registro], agora=agora)
-    frase = next(item for item in situacao.itens if item.ato == "convocacao")
-    return situacao, frase, resposta.da_inscricao(situacao)
+@pytest.fixture
+def ler(cartao_de):
+    """`(o que ela pode, a linha da convocação, o cartão, a resposta por e-mail)`."""
+
+    def _ler(inscricao, agora=None, *, processo=None):
+        registro = Inscricao.objects.select_related("edital__processo").get(pk=inscricao.pk)
+        if processo:
+            registro.edital.processo.status = processo
+        (situacao,) = possibilidades.ler([registro], agora=agora)
+        item = next(item for item in situacao.itens if item.ato == "convocacao")
+        cartao = cartao_de(situacao, agora)
+        assert not cartao.falhou
+        return situacao, item, cartao, resposta.da_inscricao(cartao)
+
+    return _ler
+
+
+def _documentos(cartao):
+    return {documento.nome: documento.estado for documento in cartao.documentos}
+
+
+NOME = "Ficha de Cadastramento e Termo de Compromisso do Bolsista"
 
 
 def _portal(client, inscricao):
@@ -51,55 +69,52 @@ def _portal(client, inscricao):
     return client.get(reverse("portal:convocacao", args=[inscricao.pk])).content.decode()
 
 
-def test_com_documento_a_enviar_diz_o_proximo_passo_do_portal(client, convocada):
-    inscricao, _ = convocada
-    situacao, item, texto = _ler(inscricao)
+def test_com_documento_a_enviar_diz_o_proximo_passo_do_portal(client, ler, convocada):
+    inscricao, chamada = convocada
+    situacao, item, cartao, texto = ler(inscricao)
     assert item.pode
-    assert "Próximo passo: enviar 1 documento." in item.frase
-    assert "O próximo passo é enviar 1 documento." in texto
     assert item.prazo in [p.prazo for p in situacao.prazos]
+    assert cartao.natureza is natureza.ACAO and cartao.prazo == item.prazo
+    assert _documentos(cartao) == {NOME: "Falta enviar"}
+    assert "Não diga que está garantida" in cartao.atencao
+    # O bloco é o do portal, e a resposta por e-mail sai dele.
+    assert "Enviar 1 documento" in cartao.bloco and "O que fazer: Enviar 1 documento." in texto
+    assert f"- {NOME}: falta enviar." in texto
     assert "Enviar 1 documento" in _portal(client, inscricao)
 
 
-def test_quem_ja_entregou_tudo_aguarda_a_comissao(client, convocada):
+def test_quem_ja_entregou_tudo_aguarda_a_comissao(client, ler, convocada):
     """Antes, o resumo e a resposta mandavam atender até o prazo quem nada mais tinha a fazer."""
     inscricao, chamada = convocada
     cenarios.apresentar(inscricao, chamada, cenarios.FICHA)
-    situacao, item, texto = _ler(inscricao)
+    situacao, item, cartao, texto = ler(inscricao)
     assert not item.pode
-    assert "nada depende dela agora" in item.frase
     assert "convocacao" not in [prazo.ato for prazo in situacao.prazos]
-    assert "Aguarde a análise da comissão" in texto
-    assert "o prazo para atender" not in texto
+    assert cartao.natureza is natureza.ANALISE and cartao.prazo is None
+    assert _documentos(cartao) == {NOME: "Enviado, em conferência"}
+    assert "Aguardar a análise da comissão" in texto and "falta enviar" not in texto
     assert "Aguardar a análise da comissão" in _portal(client, inscricao)
 
 
-def test_o_documento_devolvido_e_dito_no_resumo_e_na_resposta(client, gestor, convocada):
+def test_o_documento_devolvido_traz_o_motivo_no_cartao_e_na_resposta(
+    client, ler, gestor, convocada
+):
     inscricao, chamada = convocada
     cenarios.apresentar(inscricao, chamada, cenarios.FICHA)
+    motivo = "Falta a assinatura na segunda página."
     cenarios.conferir(
-        gestor,
-        chamada,
-        cenarios.FICHA,
-        "PENDENTE",
-        chave="devolver-236",
-        motivo="Falta a assinatura na segunda página.",
+        gestor, chamada, cenarios.FICHA, "PENDENTE", chave="devolver-236", motivo=motivo
     )
-    situacao, item, texto = _ler(inscricao)
-    devolvido = (
-        "Ficha de Cadastramento e Termo de Compromisso do Bolsista "
-        "(Falta a assinatura na segunda página)."
-    )
-    assert item.pode
-    assert f"A comissão devolveu: {devolvido}" in item.frase
-    assert f"A comissão pediu correção: {devolvido}" in texto
+    _, item, cartao, texto = ler(inscricao)
+    assert item.pode and cartao.natureza is natureza.ACAO
+    (documento,) = cartao.documentos
+    assert (documento.estado, documento.motivo) == ("Corrigir e enviar de novo", motivo)
+    assert f"- {NOME}: corrigir e enviar de novo. Motivo: {motivo}" in texto
     assert "Corrigir 1 documento" in _portal(client, inscricao)
-    # Uma vez só: a linha dos documentos repetia o nome e o motivo logo abaixo.
-    assert sum("Falta a assinatura" in lido.frase for lido in situacao.itens) == 1
-    # Vencido o prazo, a convocação não diz os devolvidos, e a dos documentos os diz.
-    vencida, item, _ = _ler(inscricao, agora=chamada_vencida(chamada))
-    assert "Falta a assinatura" not in item.frase
-    assert sum("Falta a assinatura" in lido.frase for lido in vencida.itens) == 1
+    # Vencido o prazo, o motivo continua dito, e ninguém é mandado corrigir.
+    _, _, cartao, _ = ler(inscricao, agora=chamada_vencida(chamada))
+    (documento,) = cartao.documentos
+    assert (documento.estado, documento.motivo) == ("Devolvido pela comissão", motivo)
 
 
 def chamada_vencida(chamada):
@@ -107,37 +122,28 @@ def chamada_vencida(chamada):
 
 
 @pytest.mark.parametrize("entregou", [True, False])
-def test_depois_do_prazo_so_quem_entregou_tudo_aguarda(convocada, entregou):
+def test_depois_do_prazo_ninguem_e_mandado_enviar(ler, convocada, entregou):
     inscricao, chamada = convocada
     if entregou:
         cenarios.apresentar(inscricao, chamada, cenarios.FICHA)
-    vencimento = Convocacao.objects.get(pk=chamada.pk).vencimento
-    situacao, item, texto = _ler(inscricao, agora=vencimento + timedelta(days=1))
+    situacao, item, cartao, texto = ler(inscricao, agora=chamada_vencida(chamada))
     assert not item.pode
-    assert ("nada depende dela agora" in item.frase) is entregou
     assert ("o prazo terminou em" in item.frase) is not entregou
-    assert ("Aguarde a análise" in texto) is entregou
-    # Vencido o prazo, "falta enviar" mandaria fazer o que o portal já não aceita.
+    assert cartao.natureza is natureza.ANALISE
+    assert _documentos(cartao) == {
+        NOME: "Enviado, em conferência" if entregou else "Não enviado até o prazo"
+    }
     documentos = next(i.frase for i in situacao.itens if i.ato == "documentos")
-    assert "falta enviar" not in documentos
-    assert ("não enviado até o prazo" in documentos) is not entregou
-    assert ("quem registra o resultado é a comissão" in texto) is not entregou
+    assert "falta enviar" not in documentos and "falta enviar" not in texto
 
 
-def test_com_o_processo_encerrado_ninguem_e_mandado_atender(convocada):
+def test_com_o_processo_encerrado_ninguem_e_mandado_atender(ler, convocada):
     inscricao, _ = convocada
-    registro = Inscricao.objects.select_related("edital__processo").get(pk=inscricao.pk)
-    registro.edital.processo.status = "ENCERRADO"
-    (situacao,) = possibilidades.ler([registro])
-    item = next(i for i in situacao.itens if i.ato == "convocacao")
+    _, item, cartao, texto = ler(inscricao, processo="ENCERRADO")
     assert not item.pode and "não há mais o que atender" in item.frase
-    texto = resposta.da_inscricao(situacao)
-    assert "Há uma convocação" not in texto and "ficou sem resultado registrado" in texto
-
-
-def _resumo(inscricoes):
-    registros = Inscricao.objects.select_related("edital__processo").filter(pk__in=inscricoes)
-    return pessoa.frases_da_situacao(possibilidades.ler(list(registros)))
+    assert _documentos(cartao) == {NOME: "Não enviado"}
+    assert cartao.natureza is natureza.ENCERRADA
+    assert "Enviar 1 documento" not in texto and "falta enviar" not in texto
 
 
 def _aceitar(gestor, inscricao, chamada):
@@ -146,36 +152,38 @@ def _aceitar(gestor, inscricao, chamada):
     cenarios.desfechar(inscricao.edital, gestor, chamada, "ACEITE", "aceite-236")
 
 
-def test_quem_renunciou_depois_do_aceite_nao_aparece_com_a_vaga(client, gestor, convocada):
+def test_quem_renunciou_depois_do_aceite_nao_aparece_com_a_vaga(client, ler, gestor, convocada):
     """A renúncia sucede o aceite, e o portal a diz primeiro. Aqui a linha dizia só "aceite"."""
     inscricao, chamada = convocada
     _aceitar(gestor, inscricao, chamada)
+    _, _, cartao, texto = ler(inscricao)
+    assert cartao.natureza is natureza.SEM_PENDENCIA and "Vaga confirmada" in texto
     renuncia = renuncia_de(inscricao)
-    _, item, texto = _ler(inscricao)
+    _, item, cartao, texto = ler(inscricao)
     assert not item.pode
     assert "já renunciou à vaga pelo portal. Falta a comissão registrar" in item.frase
-    assert "aceite" not in item.frase
-    assert item.frase in _resumo([inscricao.pk])
-    assert "Consta a sua renúncia à vaga" in texto and "confirmada" not in texto
+    assert cartao.natureza is natureza.ENCERRADA and cartao.documentos == ()
+    assert "encaminhe à comissão no mesmo dia" in cartao.atencao
+    assert "Renúncia à vaga confirmada" in cartao.bloco and "Renúncia à vaga confirmada" in texto
+    assert "Vaga confirmada" not in texto
     assert "Renúncia à vaga confirmada" in _acompanhamento(client, inscricao)
     # Com o Processo terminado, ninguém mais registra: prometer o registro seria falso.
-    registro = Inscricao.objects.select_related("edital__processo").get(pk=inscricao.pk)
-    registro.edital.processo.status = "ENCERRADO"
-    (situacao,) = possibilidades.ler([registro])
-    frase = next(i.frase for i in situacao.itens if i.ato == "convocacao")
-    assert "terminou sem o registro" in frase and "Falta" not in frase
+    _, item, _, texto = ler(inscricao, processo="ENCERRADO")
+    assert "terminou sem o registro" in item.frase and "Falta" not in item.frase
+    assert "Falta o registro" not in texto
 
     registrar_a_renuncia(gestor, renuncia)
-    _, item, _ = _ler(inscricao)
+    _, item, _, _ = ler(inscricao)
     assert "A comissão já registrou" in item.frase and "Falta" not in item.frase
 
 
-def test_a_renuncia_tornada_sem_efeito_devolve_o_aceite(gestor, convocada):
+def test_a_renuncia_tornada_sem_efeito_devolve_o_aceite(ler, gestor, convocada):
     inscricao, chamada = convocada
     _aceitar(gestor, inscricao, chamada)
     tornar_sem_efeito(gestor, renuncia_de(inscricao))
-    _, item, _ = _ler(inscricao)
+    _, item, cartao, _ = ler(inscricao)
     assert "já tem resultado registrado: aceite" in item.frase
+    assert cartao.natureza is natureza.SEM_PENDENCIA
 
 
 def _acompanhamento(client, inscricao):
@@ -184,47 +192,53 @@ def _acompanhamento(client, inscricao):
 
 
 @pytest.mark.parametrize("entregou", [True, False])
-def test_com_resultado_registrado_nada_mais_espera_a_conferencia(gestor, convocada, entregou):
+def test_com_resultado_registrado_nada_mais_espera_a_conferencia(ler, gestor, convocada, entregou):
     """O indeferido lia "à espera de conferência", como se a convocação continuasse aberta."""
     inscricao, chamada = convocada
     if entregou:
         cenarios.apresentar(inscricao, chamada, cenarios.FICHA)
     cenarios.desfechar(inscricao.edital, gestor, chamada, "INDEFERIMENTO", "indeferir-236")
-    situacao, item, texto = _ler(inscricao)
+    situacao, _, cartao, texto = ler(inscricao)
     dos_documentos = next(i for i in situacao.itens if i.ato == "documentos")
-    assert "à espera" not in dos_documentos.frase and "falta enviar" not in dos_documentos.frase
-    assert ("enviado, sem conferência" in dos_documentos.frase) is entregou
-    assert ("não enviado:" in dos_documentos.frase) is not entregou
-    assert not dos_documentos.pode
-    assert item.frase in _resumo([inscricao.pk])
-    assert "Indeferido na convocação" in texto
+    assert "à espera" not in dos_documentos.frase and not dos_documentos.pode
+    assert _documentos(cartao) == {
+        NOME: "Enviado, sem conferência registrada" if entregou else "Não enviado"
+    }
+    assert cartao.natureza is natureza.ENCERRADA
+    assert "Indeferido na convocação" in cartao.bloco and "Indeferido na convocação" in texto
+    assert "Só o Edital diz se cabe contestar" in cartao.atencao
 
 
-def test_o_recurso_aberto_diz_que_nao_e_do_resultado_da_convocacao(gestor, convocada, monkeypatch):
+def test_o_recurso_aberto_diz_que_nao_e_do_resultado_da_convocacao(
+    ler, gestor, convocada, monkeypatch
+):
     """ "Pode recorrer até" ao lado de um indeferimento parecia recurso contra ele."""
+    from processo_seletivo.portal import views as portal
+
     inscricao, chamada = convocada
-    fecha = timezone.now() + timedelta(days=2)
-    monkeypatch.setattr(
-        possibilidades,
-        "objetos_recorriveis",
-        lambda _: [{"fecha_em": fecha, "rotulo": "Classificação final"}],
-    )
-    recurso = lambda s: next(i.frase for i in s.itens if i.ato == "recorrer")  # noqa: E731
-    antes, _, _ = _ler(inscricao)
-    assert "resultado da convocação" not in recurso(antes)
+    aberto = [
+        {
+            "tipo": "resultado",
+            "id": "1",
+            "fecha_em": timezone.now() + timedelta(days=2),
+            "rotulo": "Classificação final",
+        }
+    ]
+    monkeypatch.setattr(possibilidades, "objetos_recorriveis", lambda _: aberto)
+    monkeypatch.setattr(portal, "objetos_recorriveis", lambda _: aberto)
+    _, _, cartao, texto = ler(inscricao)
+    assert cartao.recurso_disponivel
+    assert "Recurso aberto" not in dict(cartao.informacoes)
+    assert "Se você discordar de Classificação final, pode recorrer até" in texto
     cenarios.desfechar(inscricao.edital, gestor, chamada, "INDEFERIMENTO", "indeferir-236")
-    situacao, _, texto = _ler(inscricao)
-    assert "Não é recurso contra o resultado da convocação." in recurso(situacao)
-    assert (
-        "Cabe recurso, pela página da inscrição, até" in texto and "Classificação final." in texto
-    )
-    assert "Ele não é contra o resultado da convocação." in texto
+    _, _, cartao, _ = ler(inscricao)
+    # Encerrada, o recurso fica dentro do cartão, e não no título (FR-14911).
+    assert not cartao.recurso_disponivel
+    assert "não contra o resultado da convocação" in dict(cartao.informacoes)["Recurso aberto"]
 
 
 @pytest.mark.parametrize("especie", ["INDEFERIMENTO", "NAO_ATENDIMENTO", "RECLASSIFICACAO"])
-def test_com_resultado_o_requerimento_nao_nega_a_convocacao(
-    gestor, convocada, monkeypatch, especie
-):
+def test_com_resultado_o_requerimento_nao_nega_a_convocacao(convocada, monkeypatch, especie):
     """ "Só abre quando ela for convocada", dito de quem já foi e teve o resultado registrado."""
     from types import SimpleNamespace
 
@@ -242,8 +256,13 @@ def test_com_resultado_o_requerimento_nao_nega_a_convocacao(
         ),
     )
     requerimento = lambda s: next(i.frase for i in s.itens if i.ato == "requerimento")  # noqa: E731
-    assert "só abre quando" in requerimento(_ler(inscricao)[0])
+    assert "só abre quando" in requerimento(_possibilidades(inscricao))
     desfecho = SimpleNamespace(especie=especie, get_especie_display=lambda: especie.title())
     monkeypatch.setattr(possibilidades.convocacoes, "desfecho_de", lambda _: desfecho)
-    frase = requerimento(_ler(inscricao)[0])
+    frase = requerimento(_possibilidades(inscricao))
     assert "só abre quando" not in frase and "já tem resultado" in frase
+
+
+def _possibilidades(inscricao):
+    registro = Inscricao.objects.select_related("edital__processo").get(pk=inscricao.pk)
+    return possibilidades.ler([registro])[0]

@@ -733,7 +733,7 @@ def _pela_precedencia(
                 *(
                     Linha(
                         f"Você foi eliminado na etapa {etapa['etapa']}."
-                        + (f" {etapa['motivo']}" if etapa.get("motivo") else "")
+                        + (f" {_frase(etapa['motivo'])}" if etapa.get("motivo") else "")
                     )
                     for etapa in eliminacoes
                 ),
@@ -1311,6 +1311,11 @@ def natureza_do_cartao(cartao):
     return cartao["natureza_rotulo"] or cartao["publicacao"].get_natureza_display()
 
 
+def _frase(motivo):
+    """O motivo gravado começa em minúscula e sem ponto, e aqui vem depois de outra frase."""
+    return f"{motivo[:1].upper()}{motivo[1:].rstrip('.')}."
+
+
 def _linha_da_retirada(etapa):
     """A reserva perdida, dita pelo que acontece com a pessoa, e nunca como eliminação (UX-742).
 
@@ -1320,7 +1325,7 @@ def _linha_da_retirada(etapa):
     return Linha(
         f"Na etapa {etapa['etapa']}, você deixou de concorrer pela reserva de vagas e continua "
         "concorrendo pela ampla concorrência."
-        + (f" {etapa['motivo'][:1].upper()}{etapa['motivo'][1:]}." if etapa.get("motivo") else "")
+        + (f" {_frase(etapa['motivo'])}" if etapa.get("motivo") else "")
     )
 
 

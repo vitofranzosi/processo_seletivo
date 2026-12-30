@@ -1,11 +1,22 @@
-"""A página de uma pessoa, reunida (236, FR-13820 a FR-13827)."""
+"""A página de uma pessoa, reunida (236, FR-13820 a FR-13827; 247).
+
+O "Em resumo" saiu com a `247`: a lista de inscrições diz o mesmo, com a etiqueta e o prazo no
+título.
+"""
 
 from dataclasses import dataclass
 
 from django.utils import timezone
 
-from processo_seletivo.apoio.application import acesso, linha, mensagens, possibilidades, procura
-from processo_seletivo.inscricoes.models import Inscricao
+from processo_seletivo.apoio.application import (
+    acesso,
+    cartao,
+    linha,
+    mensagens,
+    possibilidades,
+    procura,
+)
+from processo_seletivo.publicacoes.application.selectors import aquecer_a_versao_vigente
 from processo_seletivo.shared.leitura_unica import leitura_unica
 
 
@@ -26,8 +37,11 @@ class Pessoa:
     mensagens: list
     linha: object
     situacoes: list
+    #: Uma por inscrição, na ordem de quem atende (247).
+    cartoes: list
     aviso: AvisoComPrazo | None
-    resumo: list
+    #: O que não está em nenhuma inscrição e muda a resposta: a falha, e a mensagem que não saiu.
+    ocorrencias: list
     #: As outras contas com o mesmo CPF: quem entrou com um segundo e-mail tem duas.
     outras_contas: list
 
@@ -52,6 +66,8 @@ def _ler(ator, conta, *, edital_id, todos, agora):
     recebidas = mensagens.da_pessoa(conta, enderecos, inscricoes)
     situacoes = possibilidades.ler(inscricoes, agora=agora)
     aviso = _aviso(lido, situacoes)
+    # Já na memória da página: `possibilidades` leu as versões em lote.
+    versoes = aquecer_a_versao_vigente({i.edital_id for i in inscricoes})
     return Pessoa(
         conta=conta,
         credenciais=credenciais,
@@ -60,13 +76,13 @@ def _ler(ator, conta, *, edital_id, todos, agora):
         mensagens=recebidas,
         linha=linha.da_pessoa(ator, conta, enderecos, inscricoes, edital_id=edital_id, todos=todos),
         situacoes=situacoes,
+        cartoes=cartao.ler(situacoes, versoes, agora=agora),
         aviso=aviso,
-        resumo=_resumo(
-            lido,
-            situacoes,
+        ocorrencias=_ocorrencias(
             recebidas,
-            inscricoes,
+            linha.falha_mais_recente(ator, conta, enderecos),
             linha.nao_concluidas(ator, conta, enderecos),
+            inscricoes,
         ),
         outras_contas=procura.outras_contas(ator, conta),
     )
@@ -84,19 +100,12 @@ def _aviso(lido, situacoes):
     return AvisoComPrazo((*a_fazer, *recursos), primeira.telefone)
 
 
-def frases_da_situacao(situacoes, *, so_sem_prazo=False):
-    """O que a pessoa tem a fazer, em que pé está cada convocação e, por último, o recurso.
+def _frases_por_peso(situacoes):
+    """`(o que ela precisa fazer, em que pé está o que não tem prazo, o recurso)`, para o aviso.
 
     **A convocação nunca fica de fora** (FR-13820): cabiam só os dois prazos mais próximos, e dois
-    recursos — que são opcionais — escondiam a chamada que ela ainda precisava atender.
-    `so_sem_prazo` é o resumo de quem já teve os prazos ditos no aviso, antes de tudo.
+    recursos, que são opcionais, escondiam a chamada que ela ainda precisava atender.
     """
-    a_fazer, em_que_pe, recursos = _frases_por_peso(situacoes)
-    return em_que_pe if so_sem_prazo else [*a_fazer, *em_que_pe, *recursos]
-
-
-def _frases_por_peso(situacoes):
-    """`(o que ela precisa fazer, em que pé está o que não tem prazo, o recurso)`."""
     varias = len(situacoes) > 1
 
     def dita(situacao, frase):
@@ -127,31 +136,38 @@ def _frases_por_peso(situacoes):
     return a_fazer, em_que_pe, recursos
 
 
-def _resumo(lido, situacoes, recebidas, inscricoes, nao_concluidas):
-    """O que se conclui de cada parte, na ordem em que se responde a um e-mail."""
-    frases = []
-    if lido.ultima_entrada:
-        frases.append(
-            f"Entrou no portal pela última vez em {possibilidades.instante(lido.ultima_entrada)}."
+@dataclass(frozen=True)
+class Ocorrencia:
+    frase: str
+    #: O sistema falhou: não foi erro da pessoa, e é o que se lê primeiro (FR-14942).
+    falha: bool = False
+
+
+def _ocorrencias(recebidas, falha, nao_concluidas, inscricoes):
+    lidas = []
+    if falha is not None:
+        codigo = f" Código {falha.referencia}." if falha.referencia else ""
+        if any(
+            i.edital_id == falha.edital_id and i.submitted_at and i.submitted_at >= falha.quando
+            for i in inscricoes
+        ):
+            codigo += " Depois disso, a inscrição foi enviada."
+        lidas.append(
+            Ocorrencia(
+                f"O sistema falhou quando a pessoa agiu: {_dita(falha)}. Não foi erro dela."
+                f"{codigo}",
+                falha=True,
+            )
         )
-    else:
-        frases.append("Não há registro de entrada recente no portal.")
-    frases.append(_das_inscricoes(inscricoes))
-    # Com impedimento, os prazos já vieram no aviso, antes de tudo.
-    frases += frases_da_situacao(situacoes, so_sem_prazo=lido.impedida)
     quantas, ultima = nao_concluidas
-    if quantas:
+    # A única tentativa é a própria falha: dizê-la de novo pareceria outra.
+    if quantas and not (quantas == 1 and falha is not None):
         inicio = (
             "Uma tentativa não se concluiu"
             if quantas == 1
             else f"{quantas} tentativas não se concluíram"
         )
-        onde = f" no Edital {ultima.edital}" if ultima.edital else ""
-        titulo = ultima.titulo[:1].lower() + ultima.titulo[1:]
-        frases.append(
-            f"{inicio}. A mais recente: {titulo}{onde}, em "
-            f"{possibilidades.instante(ultima.quando)}."
-        )
+        lidas.append(Ocorrencia(f"{inicio}. A mais recente: {_dita(ultima)}."))
     nao_saiu = [m for m in recebidas if m.tom == mensagens.RUIM]
     if nao_saiu:
         ultima = nao_saiu[0]
@@ -160,26 +176,16 @@ def _resumo(lido, situacoes, recebidas, inscricoes, nao_concluidas):
             if len(nao_saiu) == 1
             else f"{len(nao_saiu)} mensagens não saíram"
         )
-        frases.append(
-            f"{quantas}. A mais recente: {ultima.nome.lower()}, em "
-            f"{possibilidades.instante(ultima.quando)}."
+        lidas.append(
+            Ocorrencia(
+                f"{quantas}. A mais recente: {ultima.nome.lower()}, em "
+                f"{possibilidades.instante(ultima.quando)}."
+            )
         )
-    return frases
+    return lidas
 
 
-def _das_inscricoes(inscricoes):
-    if not inscricoes:
-        return "Tem conta no portal, e não começou nenhuma inscrição."
-    por_situacao = {
-        Inscricao.Status.SUBMETIDA: ("enviada", "enviadas"),
-        Inscricao.Status.RASCUNHO: ("começada e não enviada", "começadas e não enviadas"),
-        Inscricao.Status.CANCELADA: ("cancelada", "canceladas"),
-    }
-    partes = []
-    for situacao, (uma, varias) in por_situacao.items():
-        if quantas := sum(1 for i in inscricoes if i.status == situacao):
-            partes.append(f"{quantas} {uma if quantas == 1 else varias}")
-    total = len(inscricoes)
-    if total == 1:
-        return f"Tem 1 inscrição nesta unidade, {partes[0].removeprefix('1 ')}."
-    return f"Tem {total} inscrições nesta unidade: {', '.join(partes)}."
+def _dita(evento):
+    onde = f" no Edital {evento.edital}" if evento.edital else ""
+    titulo = evento.titulo[:1].lower() + evento.titulo[1:]
+    return f"{titulo}{onde}, em {possibilidades.instante(evento.quando)}"

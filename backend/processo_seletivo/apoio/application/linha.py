@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from django.db.models import Q
 from django.utils import timezone
 
-from processo_seletivo.apoio.domain import frases, nomes
+from processo_seletivo.apoio.domain import exposicao, frases, nomes
 from processo_seletivo.apoio.models import TentativaNaoConcluida
 from processo_seletivo.auditoria.models import RegistroAuditoria
 from processo_seletivo.identidade.models import TETO_DE_TENTATIVAS, DesafioDeAcesso
@@ -159,6 +159,18 @@ def nao_concluidas(ator, conta, enderecos):
     return consulta.count(), _da_tentativa(ultima, {})
 
 
+def falha_mais_recente(ator, conta, enderecos):
+    """A última vez que o sistema falhou com a pessoa, no período guardado, ou `None`."""
+    ultima = (
+        _tentativas_da_conta(ator, conta, enderecos)
+        .filter(natureza=nomes.FALHA)
+        .select_related("edital")
+        .order_by("-ocorrida_em")
+        .first()
+    )
+    return None if ultima is None else _da_tentativa(ultima, {})
+
+
 def _da_tentativa(tentativa, requisitos):
     falha = tentativa.natureza == nomes.FALHA
     faltou = [
@@ -257,11 +269,15 @@ def _de_qual_inscricao(inscricoes):
 def _nomes_dos_requisitos(inscricoes):
     """`{requisito: nome}` do conteúdo vigente dos Editais em que a pessoa se inscreveu."""
     from processo_seletivo.inscricoes.application.rascunho import requisitos_da_inscricao
-    from processo_seletivo.publicacoes.application.selectors import versoes_vigentes
+    from processo_seletivo.publicacoes.application.selectors import aquecer_a_versao_vigente
 
-    vigentes = versoes_vigentes(edital_ids={inscricao.edital_id for inscricao in inscricoes})
+    vigentes = aquecer_a_versao_vigente({inscricao.edital_id for inscricao in inscricoes})
     return {
-        str(requisito["id"]): requisito.get("name", "")
+        # O documento que só existe para a lista reservada diz qual é ela (247, FR-14923).
+        str(requisito["id"]): exposicao.sem_os_nomes(
+            requisito.get("name", ""),
+            exposicao.nomes_reservados(vigentes[inscricao.edital_id].content),
+        )
         for inscricao in inscricoes
         if inscricao.edital_id in vigentes
         for requisito in requisitos_da_inscricao(vigentes[inscricao.edital_id].content, inscricao)
