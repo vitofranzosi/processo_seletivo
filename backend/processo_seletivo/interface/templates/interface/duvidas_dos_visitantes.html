@@ -1,0 +1,96 @@
+{% extends "interface/base.html" %}{% load estaticos %}
+{% block titulo %}Dúvidas dos visitantes — Edital {{ edital.number }}/{{ edital.year }}{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/telas/duvidas-dos-visitantes.css' %}">{% endblock %}
+{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} {% include "interface/_ate_o_edital_na_trilha.html" %} <span aria-current="page">Dúvidas dos visitantes</span></nav>{% endblock %}
+{% block conteudo %}
+{% comment %}
+O que os visitantes perguntaram ao assistente (258). O resumo, a lista e as tabelas, nesta ordem
+(UX-4900). A lista vem antes das tabelas porque é ela que pede providência durante a seleção.
+{% endcomment %}
+<h1>Dúvidas dos visitantes</h1>
+<p class="sub">O que foi perguntado ao assistente na página pública do Edital {{ edital.number }}/{{ edital.year }}.</p>
+
+{% if vazia == "ninguem-perguntou" %}
+<div class="vazio"><p>Ninguém perguntou nada ao assistente neste Edital até agora.</p></div>
+{% else %}
+<ul class="resumo" aria-label="Resumo de todo o período">
+  <li><strong>{{ numeros.conversas|floatformat:"0g" }}</strong> {{ numeros.conversas|pluralize:"conversa,conversas" }}</li>
+  <li><strong>{{ numeros.perguntas|floatformat:"0g" }}</strong> {{ numeros.perguntas|pluralize:"pergunta,perguntas" }}: {{ numeros.escritas|floatformat:"0g" }} {{ numeros.escritas|pluralize:"escrita,escritas" }} e {{ numeros.sugeridas|floatformat:"0g" }} {{ numeros.sugeridas|pluralize:"sugerida,sugeridas" }}</li>
+  <li><strong>{{ numeros.mostradas|floatformat:"0g" }}</strong> {{ numeros.mostradas|pluralize:"resposta mostrada,respostas mostradas" }}</li>
+  <li><strong>{{ numeros.sem_resposta|floatformat:"0g" }}</strong> sem resposta</li>
+  {% if numeros.avaliadas %}<li><strong>{{ numeros.esclareceu|floatformat:"0g" }} de {{ numeros.avaliadas|floatformat:"0g" }}</strong> {{ numeros.avaliadas|pluralize:"avaliação diz,avaliações dizem" }} que esclareceu</li>{% else %}<li><strong>Nenhuma</strong> avaliação dos visitantes</li>{% endif %}
+</ul>
+
+<section aria-labelledby="atencao-titulo">
+  <h2 id="atencao-titulo">Perguntas que merecem atenção</h2>
+  <p class="meta">As perguntas ficam disponíveis para consulta por até {{ dias }} dias. Os indicadores incluem todo o período de utilização do assistente neste Edital.</p>
+  {% if vazia == "ja-sairam" %}
+  <div class="vazio"><p>As perguntas deste Edital já passaram dos {{ dias }} dias e não estão mais disponíveis. Os indicadores continuam.</p></div>
+  {% elif vazia == "nenhuma-merece" %}
+  <div class="vazio"><p>Entre as perguntas ainda disponíveis, o assistente encontrou a informação em todas, e ninguém disse que a resposta não esclareceu.</p></div>
+  {% else %}
+  <p>Leia antes de publicar um comunicado ou uma Retificação. <strong>O assistente pode não ter encontrado o que está no Edital</strong>: confira o texto antes de concluir que falta.</p>
+  <nav class="filtros-das-duvidas" aria-label="Filtrar as perguntas">
+    {% for item in filtros %}<a href="?mostrar={{ item.codigo }}#atencao-titulo"{% if item.codigo == filtro %} aria-current="page"{% endif %}>{{ item.rotulo }} <span class="quantidade-do-filtro">{{ item.quantidade|floatformat:"0g" }}</span></a>{% endfor %}
+  </nav>
+  {% if vazia == "filtro-vazio" %}
+  <div class="vazio"><p>Nenhuma pergunta ainda disponível está neste filtro.</p></div>
+  {% else %}
+  <ul class="lista-de-duvidas">
+    {% for p in perguntas %}
+    <li><details>
+      <summary><span class="pergunta-feita">{{ p.pergunta }}</span> <span class="meta">{{ p.quando|date:"d/m/Y, H:i" }}</span>
+        <span class="marcas-da-duvida"><span class="situacao {% if p.nao_encontrada %}s-EM_REVISAO{% else %}s-EM_ELABORACAO{% endif %}">{{ p.tipo }}</span>{% if p.nao_esclareceu %} <span class="situacao nao-esclareceu">Não esclareceu</span>{% endif %}</span></summary>
+      <div class="duvida-aberta">
+        {% if p.anterior %}<p class="aviso">Respondida sobre uma versão anterior deste Edital.</p>{% endif %}
+        <h3>O que o assistente respondeu</h3>
+        {% if p.nota %}<p><strong>{{ p.nota }}</strong></p>{% endif %}
+        {% for bloco in p.blocos %}
+        {% if bloco.tipo == "lista" %}<ul>{% for item in bloco.itens %}<li>{{ item.texto }}{% if item.detalhe %}<br><span class="meta">{{ item.detalhe }}</span>{% endif %}</li>{% endfor %}</ul>
+        {% elif bloco.tipo == "citacao" %}<blockquote>{{ bloco.texto }}</blockquote>
+        {% else %}<p class="texto-da-resposta">{{ bloco.texto }}</p>{% endif %}
+        {% endfor %}
+        <h3>Trechos do Edital que ele apontou</h3>
+        {% if p.fontes %}
+        <ul class="trechos-apontados">{% for fonte in p.fontes %}<li><strong>{{ fonte.onde }}</strong><p class="texto-da-resposta">{% for texto, marcado in fonte.segmentos %}{% if marcado %}<mark>{{ texto }}</mark>{% else %}{{ texto }}{% endif %}{% endfor %}</p></li>{% endfor %}</ul>
+        {% else %}<p>Nenhum.</p>{% endif %}
+      </div>
+    </details></li>
+    {% endfor %}
+  </ul>
+  {% with "mostrar="|add:filtro as consulta %}{% include "interface/_paginacao_de_inscricoes.html" with parametro="pagina" filtro=consulta irma="" rotulo="Páginas de perguntas" %}{% endwith %}
+  {% endif %}
+  {% endif %}
+</section>
+
+<section aria-labelledby="tipos-titulo">
+  <h2 id="tipos-titulo">Como o assistente respondeu</h2>
+  <div class="tabela-rolavel"><table class="tabela" aria-label="Perguntas por tipo de resposta e avaliação">
+    <thead><tr><th scope="col">Resposta</th><th scope="col" class="numero">Perguntas</th><th scope="col" class="numero">Esclareceu</th><th scope="col" class="numero">Não esclareceu</th><th scope="col" class="numero">Sem avaliação</th></tr></thead>
+    <tbody>
+      {% for linha in por_tipo %}<tr><th scope="row">{{ linha.nome }}</th><td class="numero">{{ linha.perguntas|floatformat:"0g" }}</td><td class="numero">{{ linha.esclareceu|floatformat:"0g" }}</td><td class="numero">{{ linha.nao_esclareceu|floatformat:"0g" }}</td><td class="numero">{{ linha.sem_avaliacao|floatformat:"0g" }}</td></tr>
+      {% endfor %}{% if numeros.sem_resposta %}<tr><th scope="row">Sem resposta, por falha ou recusa</th><td class="numero">{{ numeros.sem_resposta|floatformat:"0g" }}</td><td class="numero">—</td><td class="numero">—</td><td class="numero">—</td></tr>{% endif %}
+    </tbody>
+  </table></div>
+  <p class="meta">"Respondida com o Edital" quer dizer que o trecho apontado existe, e não que a resposta está certa. Avaliar é opcional: {{ numeros.avaliadas|floatformat:"0g" }} de {{ numeros.mostradas|floatformat:"0g" }} {{ numeros.mostradas|pluralize:"resposta foi avaliada,respostas foram avaliadas" }}.</p>
+</section>
+
+{% if partes %}
+<section aria-labelledby="partes-titulo">
+  <h2 id="partes-titulo">Partes do Edital mais citadas</h2>
+  <div class="tabela-rolavel"><table class="tabela" aria-label="Partes do Edital mais citadas nas respostas">
+    <thead><tr><th scope="col">Parte do Edital</th><th scope="col" class="numero">Respostas</th></tr></thead>
+    <tbody>{% for parte, quantas in partes %}<tr><th scope="row">{{ parte }}</th><td class="numero">{{ quantas|floatformat:"0g" }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endif %}
+
+<details class="limites-dos-numeros">
+  <summary>O que estes números não dizem</summary>
+  <ul>
+    <li><strong>Quantas pessoas usaram.</strong> Quem volta noutro dia ou noutro aparelho pode abrir outra conversa.</li>
+    <li><strong>Quantos e-mails a comissão deixou de receber.</strong> Isso se acompanha fora do GPS, comparando as dúvidas recebidas por 1.000 inscrições entre as edições.</li>
+  </ul>
+</details>
+{% endif %}
+{% endblock %}

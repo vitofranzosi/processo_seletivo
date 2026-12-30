@@ -171,6 +171,7 @@ def painel(request, edital, instante):
         local=True,
     )
     dados["limite_de_conversas"] = request.GET.get("limite") == "1"
+    dados["guardada_por_dias"] = retencao.PRAZO.days
     return render_to_string(painel_.TEMPLATE, dados, request=request)
 
 

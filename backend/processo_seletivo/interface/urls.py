@@ -10,6 +10,7 @@ from processo_seletivo.interface import (
     diagnostico_do_ambiente,
     documentacao,
     duvidas,
+    duvidas_dos_visitantes,
     entrada_institucional,
     experimentar,
     guia_do_gps,
@@ -396,6 +397,12 @@ urlpatterns = [
         "editais/<uuid:edital_id>/duvidas/",
         duvidas.respostas_do_assistente,
         name="duvidas",
+    ),
+    # O que os visitantes perguntaram na página pública, para quem gere a comissão (258).
+    path(
+        "editais/<uuid:edital_id>/duvidas-dos-visitantes",
+        duvidas_dos_visitantes.duvidas_dos_visitantes,
+        name="duvidas-dos-visitantes",
     ),
     # O piloto interno do assistente do Edital (071): a pergunta livre, com a permissão própria
     # além do alcance da página do Edital (`FR-1460`). Nenhuma rota pública (`FR-1462`).

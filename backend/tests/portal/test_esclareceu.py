@@ -166,3 +166,38 @@ def test_o_prototipo_da_gestao_nao_pergunta(client, edital, seletor_ligado):
     corpo = client.get(reverse(rota, args=[edital.id]) + "?painel=1").content.decode()
     assert "Que documentos preciso enviar?" in corpo
     assert PERGUNTA not in corpo
+
+
+# ---- as mensagens da 258 ---------------------------------------------------------------------
+
+
+def test_o_painel_orienta_sobre_dados_pessoais_e_diz_o_prazo_da_retencao(client, edital):
+    from processo_seletivo.duvidas.domain import retencao
+
+    painel = _painel(client, edital)
+
+    assert (
+        "Não informe seu nome, CPF ou outros dados pessoais. Suas perguntas podem ser consultadas "
+        "pela equipe responsável pela seleção e ficam armazenadas por até "
+        f"{retencao.PRAZO.days} dias." in painel
+    )
+    assert "anônim" not in painel.lower() and "sem identificação" not in painel
+
+
+def test_o_prototipo_da_gestao_nao_diz_o_prazo_da_pagina_publica(client, edital, seletor_ligado):
+    identificar(client, "pessoa", ["gestor", "participante-piloto-assistente"])
+    corpo = client.get(
+        reverse("interface:assistente-prototipo", args=[edital.id]) + "?painel=1"
+    ).content.decode()
+    assert "pd-painel" in corpo and "ficam armazenadas" not in corpo
+
+
+def test_sem_informacao_o_assistente_fala_por_si_e_nao_pelo_edital(client, edital):
+    from processo_seletivo.duvidas.domain.estruturas import NAO_INFORMA
+
+    _sugestao(client, edital)
+    TrocaDoPiloto.objects.update(tipo=NAO_INFORMA)
+
+    painel = _painel(client, edital)
+    assert "Não encontrei essa informação no Edital." in painel
+    assert "O Edital não traz esta informação" not in painel

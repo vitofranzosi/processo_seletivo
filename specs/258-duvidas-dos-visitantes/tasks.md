@@ -12,10 +12,10 @@
 
 ## Entrega 2 — A página e as mensagens
 
-- [ ] T008 A página: resumo, lista com filtros, tipos e partes
-- [ ] T009 O acesso e o link no Edital
-- [ ] T010 As duas frases do painel do candidato
-- [ ] T011 Navegador, em tela larga e a 375 px, com capturas
+- [X] T008 A página: resumo, lista com filtros, tipos e partes
+- [X] T009 O acesso e o link no Edital
+- [X] T010 As duas frases do painel do candidato
+- [X] T011 Navegador, em tela larga e a 375 px, com capturas
 
 ## Fora do código
 
