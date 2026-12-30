@@ -29,7 +29,7 @@
   <thead><tr><th scope="col">Protocolo</th><th scope="col">Dados declarados</th><th scope="col">Perfil</th><th scope="col">Envio</th></tr></thead>
   <tbody>{% for item in inscricoes %}<tr>
     <th scope="row" class="codigo">{{ item.inscricao.protocolo }}</th>
-    <td><strong>{{ item.inscricao.nome }}</strong><br>{{ item.inscricao.data_nascimento|date:"d/m/Y" }}<br>{{ item.inscricao.email }}</td>
+    <td><strong>{{ item.inscricao.nome }}</strong><br>{% if item.inscricao.nome_social %}Nome civil: {{ item.inscricao.nome_civil }}<br>{% endif %}{{ item.inscricao.data_nascimento|date:"d/m/Y" }}<br>{{ item.inscricao.email }}</td>
     <td>{{ item.perfil }}</td>
     <td>{{ item.inscricao.submitted_at|date:"d/m/Y H:i:s" }}</td>
   </tr>{% endfor %}</tbody>

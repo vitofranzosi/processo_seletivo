@@ -606,7 +606,7 @@ def agenda_publica(agenda_id, busca=""):
         protocolo = (item.inscricao.protocolo or "").casefold()
         if protocolo == termo.casefold() or protocolo.endswith(termo.casefold()):
             return True
-        return com_nome and alvo in dobrar(item.inscricao.nome or "")
+        return com_nome and alvo in dobrar(item.nome)
 
     dias = {}
     achados = 0
@@ -619,7 +619,7 @@ def agenda_publica(agenda_id, busca=""):
             {
                 "hora": f"{local:%H:%M}",
                 "banca": item.banca_nome if varias else "",
-                "nome": nome_publicado(conteudo, item.inscricao.nome) if com_nome else "",
+                "nome": nome_publicado(conteudo, item.nome) if com_nome else "",
                 "protocolo": item.inscricao.protocolo or "",
                 "remarcado_em": item.remarcado_em,
             }

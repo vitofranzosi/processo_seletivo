@@ -264,3 +264,21 @@ def test_o_diagnostico_e_o_inventario_alcancam_o_requerimento(conta, capsys):
     assert f"SEM ARQUIVO identidade.RecuperacaoDeAcesso: {feito.arquivo.name}" in (
         capsys.readouterr().out
     )
+
+
+def test_quem_registra_e_quem_aprova_sabem_que_o_documento_pode_trazer_outro_nome(equipe, conta):
+    """243: sem o aviso, comparar o nome recusaria a pessoa certa. O civil não aparece."""
+    from processo_seletivo.identidade.application import nome_social
+
+    civil = conta.nome_civil
+    aviso = "nome diferente não é motivo para recusar"
+    lucia = equipe("apoio", subject="lucia.apoio")
+    assert aviso not in texto(lucia.get(pagina(conta)))
+    nome_social.gravar(conta, "Lia Prado")
+    # Quem registra compara primeiro, e no balcão nem há arquivo.
+    dela = texto(lucia.get(pagina(conta)))
+    lucia.post(pagina(conta), formulario(requerimento=pdf("a.pdf", CONTEUDO)))
+    dele = texto(equipe("gestor", subject="paulo.gestor").get(pagina(conta)))
+    for corpo in (dela, dele):
+        assert aviso in corpo
+        assert civil not in corpo

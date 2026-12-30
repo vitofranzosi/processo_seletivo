@@ -855,7 +855,7 @@ class Montagem:
         identidade, _ = CandidateIdentity.objects.get_or_create(
             subject=pessoa["subject"],
             defaults={
-                "nome": pessoa["nome"],
+                "nome_civil": pessoa["nome"],
                 "cpf_normalizado": pessoa["cpf"].replace(".", "").replace("-", ""),
                 "data_nascimento": NASCIMENTO_DE_TREINO,
                 "created_at": self.agora,

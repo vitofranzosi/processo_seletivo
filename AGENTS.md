@@ -37,7 +37,7 @@ ficou anos sem efeito nenhum.
 novo. Não é redundância — a segunda passada é a que concede privilégio sobre as tabelas que as
 migrations acabaram de criar. O comando informa quantas protegeu, no formato `N de M`; se o
 primeiro número vier `0`, a segunda passada não rodou. O `M` cresce a cada tabela append-only nova
-— eram 18, depois 34, depois 40 com os avisos da `066`, eram **41** com as vagas acrescidas da `097`, eram **44** com a identidade institucional da `106`, eram **46** com a suspensão de pessoa da `107`, eram **49** com os documentos da convocação da `115`, eram **53** com a entrega documental à formalização da `117`, eram **55** com a publicação das inscrições da `148`, eram **58** com a publicação de convocados da `149`, eram **59** com a vaga não preenchida da `155`, eram **61** com os pareceres da deliberação e a exposição ao parecer da `165`, eram **65** com o vídeo, a abertura, o encaminhamento e a eliminação da verificação por vídeo da `166`, eram **66** com os atos de habilitação do assistente da `170`, eram **69** com o ato, o horário publicado e o documento da agenda da `167`, eram **78** com os nove atos append-only da coincidência de CPF da `182`, eram **81** com a sequência de convocação, a história externa e a chamada externa da `184`, eram **83** com a publicação do resultado da Etapa e os desfechos publicados da `185`, eram **85** com o início e as prorrogações da validade do processo seletivo da `187`, eram **86** com o cancelamento da inscrição da `190`, eram **87** com os comunicados do Edital da `192`, eram **89** com a suspensão e a retomada das inscrições da `194`, eram **91** com a renúncia à vaga e a decisão que a torna sem efeito da `208`, eram **97** com as seis da integração com o ifes-ads da `210`, eram **98** com a orientação de atendimento da `214`, eram **99** com a revisão do não atendimento da `212`, eram **100** com o texto da comissão para depois da vaga confirmada, da `241`, são **102** com a suspensão na unidade e a reversão dela, da `249` — e é por isso que a armadilha é o zero,
+— eram 18, depois 34, depois 40 com os avisos da `066`, eram **41** com as vagas acrescidas da `097`, eram **44** com a identidade institucional da `106`, eram **46** com a suspensão de pessoa da `107`, eram **49** com os documentos da convocação da `115`, eram **53** com a entrega documental à formalização da `117`, eram **55** com a publicação das inscrições da `148`, eram **58** com a publicação de convocados da `149`, eram **59** com a vaga não preenchida da `155`, eram **61** com os pareceres da deliberação e a exposição ao parecer da `165`, eram **65** com o vídeo, a abertura, o encaminhamento e a eliminação da verificação por vídeo da `166`, eram **66** com os atos de habilitação do assistente da `170`, eram **69** com o ato, o horário publicado e o documento da agenda da `167`, eram **78** com os nove atos append-only da coincidência de CPF da `182`, eram **81** com a sequência de convocação, a história externa e a chamada externa da `184`, eram **83** com a publicação do resultado da Etapa e os desfechos publicados da `185`, eram **85** com o início e as prorrogações da validade do processo seletivo da `187`, eram **86** com o cancelamento da inscrição da `190`, eram **87** com os comunicados do Edital da `192`, eram **89** com a suspensão e a retomada das inscrições da `194`, eram **91** com a renúncia à vaga e a decisão que a torna sem efeito da `208`, eram **97** com as seis da integração com o ifes-ads da `210`, eram **98** com a orientação de atendimento da `214`, eram **99** com a revisão do não atendimento da `212`, eram **100** com o texto da comissão para depois da vaga confirmada, da `241`, eram **102** com a suspensão na unidade e a reversão dela, da `249`, são **103** com o histórico do nome social da `243` — e é por isso que a armadilha é o zero,
 e não o total.
 
 **Depois dos três, o `make preparar` semeia as Unidades** de
@@ -381,6 +381,13 @@ registro ou valor simples, e com instante ou conteúdo ela roda sempre —; e a 
 o instante da prova do e-mail**, e `abrir_sessao` o exige — com o de agora, um convite deixado aberto noutro computador entraria depois do corte; todo ato que muda credencial trava a conta **antes** delas; o requerimento assinado (240) é o único arquivo que a recuperação recebe, e a cópia de documento é recusada; e, nos testes,
 `identificar` volta a acrescentar o e-mail da fixture à conta que já o perdeu.
 
+**`nome` é como a pessoa é tratada, e `nome_civil` é a exceção (243).** Na conta e na inscrição, `nome` é coluna **calculada pelo banco**: o nome social, ou o civil de
+quem não tem. Tela, lista, e-mail e consulta novas leem `nome` e nascem certas; quem lê `nome_civil` declara por quê em `tests/unit/identidade/test_quem_le_o_nome_civil.py`. Cinco
+armadilhas: **gravar em `nome` é recusado** (o Django o ignoraria em silêncio), e cenário de teste grava `nome_civil=`; `nome_social` é a única coluna que muda na inscrição enviada, o
+gatilho só aceita o valor que a conta tem, e quem a grava é `identidade/application/nome_social.py`; **o que se publica guarda o nome com que saiu** — participante do sorteio, horário da
+agenda, conteúdo do ato —, e reler a inscrição para mostrar um publicado muda o publicado; comprovante que mostra o próprio resumo usa o nome que valia no ato (`valia_em`); e o Apoio não
+vê o civil, nem a linha do tempo dele diz que há nome social.
+
 **O vencimento não prova que a pessoa deixou de atender (211).** O lote do não atendimento só alcança
 quem devia algo **pelo GPS** nesta chamada e nada enviou; o registro um a um é recusado a quem respondeu,
 sem marca que dispense, e o aceite, a quem não enviou o Requerimento que o Edital exige. Três armadilhas da
@@ -396,6 +403,12 @@ alguém **no grupo**; com três empatados, ele pode não ser o que separou a pes
 armadilhas: `None` ali quer dizer que a ordem refeita não bateu com a mostrada, e a página avisa em vez de explicar; no ato antigo, tudo
 sai da versão e dos resultados que ele citou, e quem não chegou, dos registros até a data dele; e a faixa **prevista** só existe
 antes do corte — sobre um ato emitido, só se mostra a faixa que alguém definiu.
+
+**O aceite de quem já teve tudo conferido se registra em lote (251), e uma regra só diz quem entra.** Ela é `o_aceite_em_lote_alcanca`, em
+`convocacao/domain/atendimento.py`: o quadro, o índice, "Minhas atividades", a página e o comando perguntam ali. Quatro armadilhas: **"pronta" não
+basta**, e o que depende das vagas e das outras listas vem anotado por `leitura_do_recorte` em `impedimentoDoRecorte` — linha montada à mão não o tem —;
+a assinatura é por pessoa, e campo novo que a página mostre dela entra em `_resumo`; as caixas de quem está no prazo têm outro nome (`no_prazo`) e só
+valem com `incluir_no_prazo`; e, na suíte, semear mais convocadas do que vagas tira todas do lote.
 
 **Ninguém é chamado por duas listas do mesmo curso (223).** Quem tem convocação em aberto ou aceite por uma lista do Perfil não recebe
 convocação nova por outra, e o segundo aceite do par antigo é recusado. A regra mora em `convocacao/application/noutra_lista.py`, e o

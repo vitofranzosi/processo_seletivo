@@ -41,7 +41,7 @@ def _enviada(edital, identidade=MARIA, *, chave="envio-1"):
         identidade=identidade,
         inscricao=inscricao,
         dados={
-            "nome": identidade.nome,
+            "nome_civil": identidade.nome,
             "cpf": identidade.cpf,
             "email": identidade.email,
             "modality_id": MODALIDADE_AC,

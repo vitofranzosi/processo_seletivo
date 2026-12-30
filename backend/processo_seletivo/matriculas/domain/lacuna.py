@@ -67,7 +67,30 @@ AVISO_DA_RENDA = ItemDoRelatorio(
 )
 
 
-def consolidar(lacunas_por_pessoa, *, com_renda_da_familia=False) -> tuple:
+def aviso_do_nome_social(quem):
+    """De quem há nome social, e qual (243, FR-14506), ou `()`. `quem` é `[(pessoa, nome social)]`.
+
+    A planilha do destino só tem uma coluna de nome, e ela leva o civil. Sem este item, o Registro
+    Acadêmico matricularia a pessoa sem saber que há um nome a registrar.
+    """
+    if not quem:
+        return ()
+    return (
+        ItemDoRelatorio(
+            coluna="NOME",
+            especie=nomes.NOMINAL,
+            razao=(
+                "A planilha só tem uma coluna de nome, e ela leva o nome civil. Estas pessoas têm "
+                "nome social: registre-o no destino. O pedido de registro no Ifes é o da Resolução "
+                "CS 70/2020."
+            ),
+            quantidade=len(quem),
+            pessoas=tuple(f"{pessoa} — nome social «{social}»" for pessoa, social in quem),
+        ),
+    )
+
+
+def consolidar(lacunas_por_pessoa, *, com_renda_da_familia=False, com_nome_social=()) -> tuple:
     """As lacunas de todas as linhas, agrupadas por coluna — mais o aviso obrigatório.
 
     Recebe uma sequência de `(pessoa, coluna, lacuna)`, onde `pessoa` é o texto que identifica quem
@@ -97,4 +120,8 @@ def consolidar(lacunas_por_pessoa, *, com_renda_da_familia=False) -> tuple:
         )
         for (coluna, especie, razao), atingidas in agrupadas.items()
     ]
-    return (AVISO_DA_RENDA, *itens) if com_renda_da_familia else tuple(itens)
+    return (
+        *((AVISO_DA_RENDA,) if com_renda_da_familia else ()),
+        *aviso_do_nome_social(com_nome_social),
+        *itens,
+    )

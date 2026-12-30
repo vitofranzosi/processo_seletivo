@@ -28,6 +28,7 @@ LEITORES = {
     # O dado e a regra do núcleo: pedir, validar, congelar.
     "identidade/models.py": "a coluna do cadastro",
     "identidade/application/credenciais.py": "o núcleo: falta, recusa, grava e congela",
+    "portal/static/portal/nome-social.js": "mostra o responsável a quem é menor, na própria tela",
     # A tela em que a própria pessoa informa e relê o que informou.
     "portal/identidade.py": "o contrato que a sessão do titular carrega",
     "portal/views.py": "a tela Seus dados",

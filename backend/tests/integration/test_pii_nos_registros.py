@@ -34,7 +34,7 @@ def jornada(client, inscricao_de_maria):
         identidade=MARIA,
         inscricao=inscricao_de_maria,
         dados={
-            "nome": "Maria Silva",
+            "nome_civil": "Maria Silva",
             "cpf": "123.456.789-09",
             "email": "maria@exemplo.br",
             "modality_id": MODALIDADE_AC,
@@ -82,7 +82,7 @@ def test_o_log_da_jornada_nao_carrega_dado_pessoal(client, inscricao_de_maria, c
             identidade=MARIA,
             inscricao=inscricao_de_maria,
             dados={
-                "nome": "Maria Silva",
+                "nome_civil": "Maria Silva",
                 "cpf": "123.456.789-09",
                 "email": "maria@exemplo.br",
                 "modality_id": MODALIDADE_AC,

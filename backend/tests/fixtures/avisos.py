@@ -154,7 +154,7 @@ def engordar(publicacao, quantos):
             identity_subject=f"cand:orcamento-{indice}",
             edital=publicacao.edital,
             profile_id=publicacao.perfil_id,
-            nome=f"Pessoa {indice}",
+            nome_civil=f"Pessoa {indice}",
             email=f"pessoa{indice}@exemplo.test",
             protocolo=f"ORC-{indice:05d}",
             created_at=agora,

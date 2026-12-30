@@ -50,6 +50,9 @@ NAO_EXIGIDO = "nao_exigido"
 SEM_REGISTRO = "sem_registro"
 FORA_DO_PORTAL = "fora_do_portal"
 A_REGISTRAR = "a_registrar"
+#: O formulário do Requerimento enviado (251, FR-15532): ele nunca passa por conferência, e o "ainda
+#: não foi conferido" do documento o fazia parecer trabalho por fazer.
+FORMULARIO = "formulario"
 
 
 @dataclass(frozen=True)
@@ -70,6 +73,7 @@ SINAIS = {
         Sinal(COMECADO, "…", "Só começado", "rascunho não é envio"),
         Sinal(PENDENTE, "!", "Pendente", "conferido e devolvido"),
         Sinal(ENVIADO, "↑", "Enviado", "chegou, e ainda não foi conferido"),
+        Sinal(FORMULARIO, "↑", "Enviado", "formulário do GPS, que não passa por conferência"),
         Sinal(REENVIADO, "↻", "Reenviado", "corrigido, e ainda não foi conferido"),
         Sinal(APROVEITADO, "⤷", "Da inscrição", "aproveitado, e ainda não foi conferido"),
         Sinal(CONFORME, "✓", "Conforme", "conferido e aceito"),
@@ -123,7 +127,7 @@ def sinal_do_requerimento(requerimento):
     if not requerimento.pedido_na_chamada:
         return SINAIS[NAO_EXIGIDO]
     if requerimento.enviado:
-        return SINAIS[ENVIADO]
+        return SINAIS[FORMULARIO]
     return SINAIS[COMECADO if requerimento.comecado else NAO_ENVIADO]
 
 
@@ -184,6 +188,10 @@ class Consulta:
 #: Todas as convocações sem desfecho, em qualquer grupo.
 EM_ABERTO = Consulta(passos=tuple(p for p in a.PASSOS if p not in (a.DECIDIDO, a.REVER)))
 
+
+#: As que só se decidem abrindo a pessoa: as vencidas que nenhum lote alcança, e as prontas que o do
+#: aceite não alcança (251). A de conferir tem providência própria.
+A_DECIDIR = Consulta(grupo=a.INDIVIDUAL, passos=(a.DECIDIR, a.PRONTA))
 
 #: A situação do prazo, nas palavras da razão da vaga (FR-12154). O que não está aqui corre.
 PRAZO_DA_CHAMADA = {
@@ -299,6 +307,18 @@ class Quadro:
 
 
 MATRIZ, O_QUE_FALTA, COMPACTA, SITUACAO = "matriz", "falta", "compacta", "situacao"
+#: As prontas (251, UX-4401): ninguém ali deve nada, e nem a matriz nem os filtros têm o que dizer.
+CONFIRMAR = "confirmar"
+
+NOME_DO_REQUERIMENTO = "Requerimento de Matrícula"
+#: O que a pessoa preenche no GPS, e não o arquivo que o Edital pode pedir com o mesmo nome (251).
+NOME_DO_FORMULARIO = f"{NOME_DO_REQUERIMENTO} (formulário do GPS)"
+
+
+def _nome_do_documento(nome):
+    """O nome publicado; o do documento que repete o do formulário diz que é o arquivo."""
+    repete = nome.strip().casefold() == NOME_DO_REQUERIMENTO.casefold()
+    return f"{nome} (arquivo anexado)" if repete else nome
 
 
 def classificar(linhas):
@@ -377,7 +397,7 @@ def colunas(linhas):
         saida.append(
             Coluna(
                 chave,
-                mais_novo.nome,
+                _nome_do_documento(mais_novo.nome),
                 sem_enviar=sum(
                     1 for lido, recebe in do_documento if nao_chegou(lido, recebe=recebe)
                 ),
@@ -394,7 +414,7 @@ def colunas(linhas):
         saida.append(
             Coluna(
                 "",
-                "Requerimento de Matrícula",
+                NOME_DO_FORMULARIO,
                 sem_enviar=sum(1 for pedido, deve in pedidos if deve and not pedido.enviado),
             )
         )
@@ -474,11 +494,24 @@ _ROTULO_DO_PASSO = {
     a.DECIDIDO: "Com desfecho",
 }
 _GRUPO = {
+    a.PRONTAS: ("Prontas para confirmação", "tudo recebido e conferido; cabem no registro em lote"),
     a.INDIVIDUAL: ("Decidir uma a uma", "enviaram algo, ou pedem a decisão da comissão"),
     a.SEM_ENVIO: ("Sem nenhum envio", "cabem no registro em lote"),
     a.EM_CURSO: ("Prazo em curso", "ainda podem enviar"),
     a.NAO_INICIADO: ("Prazo não iniciado", "a convocação ainda não foi comunicada"),
     a.DECIDIDA: ("Decididas", "já têm desfecho"),
+}
+
+
+#: Por que o aceite da pronta se registra um a um (251, FR-15502, FR-15503).
+_FORA_DO_LOTE = {
+    a.REGULARIZAR: "tudo conferido; convocada para regularizar",
+    a.REABERTA: "tudo conferido; reaberta pela comissão",
+    a.LISTA_INCOMPLETA: "lista de documentos incompleta",
+    a.NADA_ENTREGUE: "nada exigido, e nada entregue",
+    a.OUTRA_LISTA: "tem aceite por outra lista do curso",
+    a.VAGA_DESTINADA: "a vaga desta lista já foi para a ampla concorrência",
+    a.SEM_VAGA_PARA_TODAS: "tudo conferido, e há mais pessoas do que vagas",
 }
 
 
@@ -546,7 +579,7 @@ def montar(linhas, consulta, avisos=()):
                 "titulo": _GRUPO[grupo][0],
                 "frase": _GRUPO[grupo][1],
                 "quantas": len(por_grupo[grupo]),
-                "trabalho": sum(1 for x in por_grupo[grupo] if x["atendimento"].tem_trabalho)
+                "por_conferir": sum(1 for x in por_grupo[grupo] if x["atendimento"].por_conferir)
                 if grupo == a.EM_CURSO
                 else 0,
                 "aberto": consulta.grupo == grupo,
@@ -586,6 +619,8 @@ def _sem_filtro_vencido(consulta, do_grupo, avisos):
 
 
 def _modo(consulta, do_grupo):
+    if consulta.grupo == a.PRONTAS:
+        return CONFIRMAR
     if consulta.grupo == a.SEM_ENVIO:
         return COMPACTA
     if consulta.grupo in (a.NAO_INICIADO, a.DECIDIDA) or not do_grupo:
@@ -714,7 +749,8 @@ def acao(linha, *, pode_emitir, confere, da_pessoa, dos_documentos):
     if not pode_emitir:
         return ver
     if passo == a.PRONTA:
-        return {**ver, "rotulo": "Registrar desfecho", "faz": True}
+        caso = _FORA_DO_LOTE.get(a.impedimento_do_lote(linha), "")
+        return {**ver, "rotulo": "Registrar desfecho", "caso": caso, "faz": True}
     if passo == a.REVER:
         return {**ver, "rotulo": "Rever", "faz": True}
     if passo == a.RENUNCIA:
@@ -807,7 +843,7 @@ def itens_da_pessoa(linha):
     documentos = _documentos(linha)
     itens = [
         {
-            "nome": lido.nome,
+            "nome": _nome_do_documento(lido.nome),
             "sinal": sinal_do_item(lido, recebe=recebe_arquivo(linha)),
             "motivo": lido.conferencia.motivo
             if lido.estado == nomes.ITEM_PENDENTE and lido.conferencia is not None
@@ -818,7 +854,7 @@ def itens_da_pessoa(linha):
     if _requerimento(linha).pedido_na_chamada:
         itens.append(
             {
-                "nome": "Requerimento de Matrícula",
+                "nome": NOME_DO_FORMULARIO,
                 "sinal": sinal_do_requerimento(_requerimento(linha)),
                 "motivo": "",
             }
@@ -855,7 +891,9 @@ def vizinhas(linhas, consulta, convocacao_id, *, proxima_id=None):
 
 
 __all__ = [
+    "A_DECIDIR",
     "COMPACTA",
+    "CONFIRMAR",
     "EM_ABERTO",
     "LIMITE_DE_COLUNAS",
     "MATRIZ",

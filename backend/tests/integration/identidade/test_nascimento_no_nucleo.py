@@ -41,7 +41,7 @@ def antiga(client):
     """Nome e CPF de antes da `180`, e nenhuma data."""
     identidade = CandidateIdentity.objects.create(
         subject=novo_subject(),
-        nome="Maria Silva",
+        nome_civil="Maria Silva",
         cpf_normalizado="12345678909",
         created_at=timezone.now(),
     )
@@ -77,7 +77,9 @@ def test_a_tela_diz_para_que_serve_a_data(client, nova):
 
 
 def test_sem_data_a_identidade_falta_o_nucleo(nova):
-    CandidateIdentity.objects.filter(pk=nova.pk).update(nome="Maria Silva", cpf_normalizado="1")
+    CandidateIdentity.objects.filter(pk=nova.pk).update(
+        nome_civil="Maria Silva", cpf_normalizado="1"
+    )
     nova.refresh_from_db()
     assert nucleo.falta_o_nucleo(nova)
 
@@ -165,7 +167,7 @@ def _com_inscricao_enviada(identidade, edital):
         identity_subject=identidade.subject,
         edital=edital,
         profile_id=PERFIL_DOCENTE,
-        nome=identidade.nome,
+        nome_civil=identidade.nome,
         cpf=CPF,
         cpf_normalizado="12345678909",
         created_at=timezone.now(),

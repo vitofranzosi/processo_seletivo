@@ -662,6 +662,11 @@ alheio ao ator de cada passo.**
   o envio do requerimento estruturado ao envio dele. Se o aceite eletrônico substitui a assinatura
   perante o Registro Acadêmico é validação normativa daquele certame, e quem elabora a exerce
   declarando — ou deixando de declarar — o documento.
+- **FR-395a** *(acrescida em 2026-12-30, sobre o R-3; [auditoria](../../doc/auditoria-requerimento-eletronico-e-anexado-2026-12-30.md))*:
+  Antes da publicação, o Edital que pede o Requerimento pelo sistema e também como Documento Exigido
+  MUST ser avisado, com o nome do documento, na Revisão e na etapa Inscrição. O aviso MUST NOT impedir
+  a publicação, e MUST NOT alcançar o Requerimento assinado pelo responsável legal (`242`). O modelo do
+  GPS que o traz como documento MUST dizer isso entre as limitações.
 
 ### 10.7 Imutabilidade, sucessão, auditoria e privacidade
 

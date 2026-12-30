@@ -94,7 +94,7 @@ a mensagem chegou (FR-8359): por isso a lembrança da caixa de spam.
   <dt>Perfil de Vaga</dt><dd>{{ perfil.nome }}</dd>
   {% if grupo %}<dt>Grupo</dt><dd>{{ grupo }}</dd>{% endif %}
   {% if modalidade %}<dt>Concorrência</dt><dd>{{ modalidade }}</dd>{% endif %}
-  <dt>Candidato</dt><dd>{{ inscricao.nome }}</dd>
+  {% for rotulo, valor in nomes %}<dt>{{ rotulo }}</dt><dd>{{ valor }}</dd>{% endfor %}
   <dt>CPF</dt><dd>{{ cpf_do_candidato }}</dd>
   {% if inscricao.email %}<dt>E-mail</dt><dd>{{ inscricao.email }}</dd>{% endif %}
   {% if inscricao.telefone %}<dt>Telefone</dt><dd>{{ inscricao.telefone }}</dd>{% endif %}
@@ -108,6 +108,8 @@ a mensagem chegou (FR-8359): por isso a lembrança da caixa de spam.
   <dd>vigente desde {{ versao_aceita.valid_from|date:"d/m/Y" }} às {{ versao_aceita.valid_from|date:"H\hi" }}</dd>
   {% endif %}
 </dl>
+
+{% if nome_do_arquivo_e_outro %}<p class="sub">Você informou, mudou ou retirou o nome social depois do envio. O arquivo do comprovante continua com o nome daquele dia.</p>{% endif %}
 
 <h2>Documentos apresentados</h2>
 {% comment %}

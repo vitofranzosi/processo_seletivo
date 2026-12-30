@@ -31,7 +31,7 @@ def montar(requerimento, inscricao, edital, perfil_nome, *, fora=(), assinatura=
         identificacao=[
             ("Edital", f"{edital.number}/{edital.year}"),
             ("Perfil", perfil_nome),
-            ("Nome", inscricao.nome),
+            *inscricao.os_dois_nomes,
             ("Inscrição", inscricao.protocolo),
             ("CPF", inscricao.cpf),
         ],

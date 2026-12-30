@@ -32,7 +32,7 @@ def _completar(inscricao):
         identidade=MARIA,
         inscricao=inscricao,
         dados={
-            "nome": MARIA.nome,
+            "nome_civil": MARIA.nome,
             "cpf": MARIA.cpf,
             "email": MARIA.email,
             "modality_id": MODALIDADE_AC,

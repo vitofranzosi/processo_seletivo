@@ -282,6 +282,9 @@ TABELAS_APPEND_ONLY = (
     # quê, pela razão da suspensão institucional, acima.
     "seguranca_suspensaonaunidade",
     "seguranca_reversaodesuspensaonaunidade",
+    # O nome social, e desde quando vale (243): é por ele que se sabe com que nome cada documento
+    # saiu. Reescrevê-lo faria o comprovante que a pessoa guardou deixar de conferir.
+    "identidade_nomesocialregistrado",
 )
 
 # A reserva da 186 é efêmera e precisa de DELETE para a limpeza, mas nunca de UPDATE. Ela não entra

@@ -73,7 +73,7 @@ def test_acha_por_nome_email_e_cpf(ator, inscricao_de_maria, termo):
     ],
 )
 def test_o_nome_se_acha_sem_acento_e_por_palavras(ator, inscricao_de_maria, termo, acha):
-    type(inscricao_de_maria).objects.update(nome="Nádia Quintela da Conceição Barros")
+    type(inscricao_de_maria).objects.update(nome_civil="Nádia Quintela da Conceição Barros")
     assert bool(_nomes(ator, termo)) is acha
 
 
@@ -82,7 +82,7 @@ def _segunda_conta(cpf):
 
     conta = CandidateIdentity.objects.create(
         subject="cand:segunda",
-        nome="Maria Silva",
+        nome_civil="Maria Silva",
         cpf_normalizado=cpf,
         created_at=timezone.now(),
     )
@@ -136,7 +136,7 @@ def test_o_cpf_incompleto_nao_traz_ninguem(ator, inscricao_de_maria):
 
 
 def test_o_nome_de_hoje_acha_quem_se_inscreveu_com_outro(ator, inscricao_de_maria):
-    CandidateIdentity.objects.filter(subject=MARIA.subject).update(nome="Maria Prado")
+    CandidateIdentity.objects.filter(subject=MARIA.subject).update(nome_civil="Maria Prado")
     assert _nomes(ator, "Prado") == ["Maria Prado"]
 
 
@@ -167,7 +167,7 @@ def test_mais_de_vinte_sao_vinte_e_o_aviso(ator, inscricao_de_maria):
     for n in range(22):
         subject = f"cand:{n + 100:032d}"
         CandidateIdentity.objects.create(
-            subject=subject, nome=f"Maria {n:02d}", created_at=timezone.now()
+            subject=subject, nome_civil=f"Maria {n:02d}", created_at=timezone.now()
         )
         enviada_em_outra_vaga(inscricao_de_maria.edital, telefone="", subject=subject)
     achados = procura.procurar(ator, "Maria")

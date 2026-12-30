@@ -71,7 +71,7 @@ def test_sem_script_o_campo_e_o_da_180(client, nova):
 def test_a_data_congelada_nao_tem_calendario(client, nova, selecao):
     """FR-9348: somente leitura, sem máscara, sem calendário e sem o script."""
     CandidateIdentity.objects.filter(pk=nova.pk).update(
-        nome="Maria Silva", cpf_normalizado="12345678909", data_nascimento=date(1998, 3, 7)
+        nome_civil="Maria Silva", cpf_normalizado="12345678909", data_nascimento=date(1998, 3, 7)
     )
     agora = timezone.now()
     versao = selecao.versoes_consolidadas.latest("materialized_at")
@@ -80,7 +80,7 @@ def test_a_data_congelada_nao_tem_calendario(client, nova, selecao):
         edital=selecao,
         profile_id=PERFIL_DOCENTE,
         status=Inscricao.Status.SUBMETIDA,
-        nome="Maria Silva",
+        nome_civil="Maria Silva",
         cpf="123.456.789-09",
         cpf_normalizado="12345678909",
         data_nascimento=date(1998, 3, 7),

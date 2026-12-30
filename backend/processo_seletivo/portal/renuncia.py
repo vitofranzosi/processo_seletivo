@@ -347,7 +347,7 @@ def dados_do_comprovante(request, ato):
             ("Edital", f"{selecao['numero']}/{selecao['ano']}"),
             ("Perfil de Vaga", vaga["perfil"]),
             ("Listas alcançadas", "; ".join(vaga["listas"])),
-            ("Candidato", registro.nome),
+            *views._nome_no_ato(registro, ato.confirmada_em),
             ("Inscrição", registro.protocolo),
             ("Convocação", f"{ato.chamada.chamada}ª chamada"),
             ("Renúncia confirmada em", comprovante_pdf.instante(ato.confirmada_em)),

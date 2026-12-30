@@ -320,5 +320,5 @@ def test_a_decidida_lista_os_mesmos_itens_de_antes(
     antes = itens()
     d.desfechar(certame[0], gestor, convocacao, nomes.INDEFERIMENTO, chave="216-req-desfecho")
 
-    assert "Requerimento de Matrícula" in antes
+    assert "Requerimento de Matrícula (formulário do GPS)" in antes
     assert itens() == antes

@@ -320,3 +320,44 @@ class TestARevisao:
         titulos = [b["titulo"] for b in self.blocos_de(edital_com_perfis)]
 
         assert "Requerimento de Matrícula" not in titulos
+
+
+class TestOsDoisNoMesmoEdital:
+    """FR-395a: o aviso está onde se corrige e na Revisão, e some com o documento."""
+
+    DOCUMENTO = {
+        "documento-0-id": "00000000-0000-4000-8000-000000002511",
+        "documento-0-key": "requerimento",
+        "documento-0-name": "Requerimento de Matrícula – Anexo II",
+        "documento-0-instructions": "",
+        "documento-0-required": "on",
+        "documento-0-order": "1",
+        "documento-0-profileId": "",
+        "documento-0-modalityId": "",
+        "documento-0-moment": "AT_CALL",
+    }
+    AVISO = "A pessoa responderia a mesma coisa duas vezes"
+
+    def _telas(self, client, edital):
+        return [
+            client.get(reverse("interface:compor-etapa", args=[edital.id, etapa])).content.decode()
+            for etapa in ("inscricao", "revisao")
+        ]
+
+    def test_o_aviso_aparece_nas_duas_telas_e_some_com_o_documento(
+        self, client, seletor_ligado, edital_com_perfis
+    ):
+        identificar(client, "ana.elaboradora", ["elaborador"])
+        pedido = {
+            "requerimento-momento": nomes.NA_CONVOCACAO,
+            "requerimento-declaracao": DECLARACAO,
+        }
+
+        assert compor(client, edital_com_perfis, **pedido, **self.DOCUMENTO).status_code == 302
+        for corpo in self._telas(client, edital_com_perfis):
+            assert self.AVISO in corpo
+
+        edital_com_perfis.refresh_from_db()
+        assert compor(client, edital_com_perfis, **pedido).status_code == 302
+        for corpo in self._telas(client, edital_com_perfis):
+            assert self.AVISO not in corpo

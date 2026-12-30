@@ -201,8 +201,8 @@ def test_os_grupos_somam_todas_e_o_primeiro_com_gente_vem_aberto():
     assert sum(g["quantas"] for g in quadro.grupos) == 3
     assert [g["codigo"] for g in quadro.grupos] == list(a.GRUPOS)
     assert quadro.consulta.grupo == a.SEM_ENVIO, "ninguém a decidir: abre o seguinte"
-    em_curso = quadro.grupos[2]
-    assert em_curso["trabalho"] == 1, "documento a conferir com o prazo correndo"
+    em_curso = next(g for g in quadro.grupos if g["codigo"] == a.EM_CURSO)
+    assert em_curso["por_conferir"] == 1, "documento a conferir com o prazo correndo"
 
 
 def test_os_filtros_se_somam():
@@ -335,7 +335,7 @@ def test_a_decidida_continua_listando_o_requerimento_pedido():
 
     nomes_dos_itens = [item["nome"] for item in q.itens_da_pessoa(decidida)]
 
-    assert nomes_dos_itens == ["Diploma", "Requerimento de Matrícula"]
+    assert nomes_dos_itens == ["Diploma", "Requerimento de Matrícula (formulário do GPS)"]
 
 
 @pytest.mark.parametrize(
@@ -376,3 +376,49 @@ def test_nada_a_fazer_leva_ao_registro_do_resultado(estado):
         "nada a fazer, pela convocação",
     )
     assert linha["passo_do_quadro"] == "Registrar o resultado"
+
+
+def test_as_prontas_tem_grupo_proprio_sem_matriz_nem_filtro():
+    """251, FR-15530, UX-4401: com o prazo correndo ou não, e antes de todos os outros."""
+    linhas = [
+        completa(estado=f.EM_CURSO),
+        *(f.linha(estado, f.item("diploma", f.CONFORME)) for estado in (f.EM_CURSO, f.VENCIDA)),
+    ]
+
+    quadro = q.montar(linhas, q.Consulta())
+
+    assert quadro.consulta.grupo == a.PRONTAS == a.GRUPOS[0]
+    assert quadro.modo == q.CONFIRMAR and not quadro.filtravel
+    assert len(quadro.linhas) == 2
+
+
+def test_a_pronta_fora_do_lote_diz_por_que_se_decide_uma_a_uma():
+    """251, FR-15503."""
+    linha = f.linha(f.EM_CURSO, f.item("diploma", f.CONFORME))
+    linha["impedimentoDoRecorte"] = a.OUTRA_LISTA
+    q.classificar([linha])
+
+    acao = q.acao(linha, pode_emitir=True, confere=True, da_pessoa="/p", dos_documentos="/d")
+
+    assert linha["atendimento"].grupo == a.INDIVIDUAL
+    assert acao["rotulo"] == "Registrar desfecho"
+    assert acao["caso"] == "tem aceite por outra lista do curso"
+
+
+def test_o_requerimento_anexado_e_o_formulario_nao_se_confundem():
+    """251, FR-15532: no Edital que pede os dois, eram duas colunas com o mesmo nome, e o formulário
+    dizia "ainda não foi conferido"."""
+    linha = f.linha(
+        f.EM_CURSO,
+        f.item("req", f.RECEBIDO, nome="Requerimento de Matrícula"),
+        pedido=f.requerimento(r.ENVIADO),
+    )
+
+    quadro = q.montar([linha], q.Consulta(grupo=a.EM_CURSO))
+
+    assert [c.nome for c in quadro.colunas] == [
+        "Requerimento de Matrícula (arquivo anexado)",
+        "Requerimento de Matrícula (formulário do GPS)",
+    ]
+    assert [c["sinal"].codigo for c in quadro.linhas[0]["celulas"]] == [q.ENVIADO, q.FORMULARIO]
+    assert "não passa por conferência" in q.SINAIS[q.FORMULARIO].explicacao

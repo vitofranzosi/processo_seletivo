@@ -43,7 +43,9 @@ LIMITE_DO_NOME = 255
 
 def falta_o_nucleo(identidade: CandidateIdentity) -> bool:
     return (
-        not identidade.nome or not identidade.cpf_normalizado or identidade.data_nascimento is None
+        not identidade.nome_civil
+        or not identidade.cpf_normalizado
+        or identidade.data_nascimento is None
     )
 
 
@@ -82,7 +84,7 @@ def recusas(dados: dict, *, cpf_editavel: bool, data_editavel: bool = False, hoj
     recusado = {}
     nome = dados.get("nome", "").strip()
     if not nome:
-        recusado["nome"] = "Informe seu nome completo."
+        recusado["nome"] = "Informe seu nome civil completo."
     elif len(nome) > LIMITE_DO_NOME:
         recusado["nome"] = f"O nome pode ter no máximo {LIMITE_DO_NOME} caracteres."
     elif len([parte for parte in nome.split() if len(parte) > 1]) < 2:
@@ -113,7 +115,7 @@ def recusas(dados: dict, *, cpf_editavel: bool, data_editavel: bool = False, hoj
 def gravar_nucleo(
     identidade: CandidateIdentity, *, nome: str, cpf: str = "", data_nascimento: str = ""
 ) -> CandidateIdentity:
-    """Grava nome e — quando ainda editáveis — CPF e data de nascimento.
+    """Grava o nome civil e — quando ainda editáveis — CPF e data de nascimento.
 
     A data chega como a pessoa a digitou, e quem chama já a passou por `recusas`: lê-la de novo
     aqui é o que garante que só uma `date` válida encoste no modelo.
@@ -121,7 +123,7 @@ def gravar_nucleo(
     Não toca em inscrição alguma: os rascunhos abertos leem da identidade a cada requisição, e as
     enviadas congelaram o que constava no ato (FR-014).
     """
-    campos = {"nome": nome.strip()}
+    campos = {"nome_civil": nome.strip()}
     if cpf and not cpf_congelado(identidade):
         campos["cpf_normalizado"] = digitos(cpf)
     if data_nascimento and data_editavel(identidade):
@@ -142,7 +144,11 @@ def gravar_nucleo(
 
 
 #: O campo como a trilha o nomeia: `cpf_normalizado` é nome de coluna, e não do que a pessoa mudou.
-NOME_DO_CAMPO = {"nome": "nome", "cpf_normalizado": "cpf", "data_nascimento": "data_nascimento"}
+NOME_DO_CAMPO = {
+    "nome_civil": "nome",
+    "cpf_normalizado": "cpf",
+    "data_nascimento": "data_nascimento",
+}
 
 
 # ---------------------------------------------------------------------------

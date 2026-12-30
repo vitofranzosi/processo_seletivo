@@ -37,7 +37,7 @@ def test_nenhuma_tela_da_011_exibe_dado_de_candidato(
         identity_subject="cpf:11144477735",
         edital=edital_a,
         profile_id="00000000-0000-0000-0000-000000000401",
-        nome="Candidata Fulana",
+        nome_civil="Candidata Fulana",
         cpf="111.444.777-35",
         cpf_normalizado="11144477735",
         email="fulana@exemplo.br",

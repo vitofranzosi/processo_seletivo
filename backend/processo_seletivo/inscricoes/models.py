@@ -20,9 +20,17 @@ from django.db.models import Q
 from processo_seletivo.inscricoes.storage import ArmazenamentoPrivado, caminho_do_documento
 from processo_seletivo.processos.models import Edital
 from processo_seletivo.publicacoes.models_retificacao import Retificacao, VersaoConsolidada
+from processo_seletivo.shared.nome_social import ComNomeSocial
 
 
-class Inscricao(models.Model):
+class Inscricao(ComNomeSocial):
+    """`nome` é como a pessoa é tratada, e `nome_civil`, o que ela declarou no envio (243).
+
+    **`nome_social` é cópia do da conta, e a única coluna que muda depois do envio.** Está aqui para
+    que toda lista o traga na linha que já lê. O gatilho só admite nela o valor que a conta tem
+    (`inscricoes/0014`), e quem a grava é `identidade/application/nome_social.py`.
+    """
+
     class Status(models.TextChoices):
         RASCUNHO = "RASCUNHO"
         SUBMETIDA = "SUBMETIDA"
@@ -43,7 +51,6 @@ class Inscricao(models.Model):
     grupo_id = models.UUIDField(null=True, blank=True)
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.RASCUNHO)
     revision = models.PositiveBigIntegerField(default=1)
-    nome = models.CharField(max_length=255, blank=True)
     cpf = models.CharField(max_length=20, blank=True)
     # Forma normalizada para comparação (FR-073). O CPF exibido preserva a pontuação de quem o
     # digitou; a comparação nunca depende dela.

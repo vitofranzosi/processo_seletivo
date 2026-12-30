@@ -1845,8 +1845,10 @@ def situacoes_da_convocacao(f):
             _c(
                 PENDENTE,
                 natureza=CONVOCACAO,
-                ato="Registrar o desfecho de "
-                + _n(decidir, "convocação pronta", "convocações prontas"),
+                # Um ato para todas (251): a lista que a providência abre tem o botão do lote.
+                ato="Registrar o desfecho de 1 convocação pronta"
+                if decidir == 1
+                else f"Registrar em lote o desfecho de {decidir} convocações prontas",
                 responsavel=CONDUZ,
                 razao="o que foi pedido pelo sistema está recebido e conferido",
                 url=_relacao(f, "decidir"),
@@ -1867,10 +1869,10 @@ def situacoes_da_convocacao(f):
                 if individuais == 1
                 else f"Decidir, uma a uma, {individuais} convocações{no_plural}",
                 nota="a pessoa enviou parte do que foi pedido, ou o sistema não tem como saber se "
-                "ela atendeu, ou a comissão reabriu a convocação"
+                "ela atendeu, ou o registro em lote não a alcança"
                 if individuais == 1
                 else "enviaram parte do que foi pedido, ou o sistema não tem como saber se "
-                "atenderam, ou a comissão reabriu a convocação",
+                "atenderam, ou o registro em lote não as alcança",
                 responsavel=CONDUZ,
                 url=_relacao(f, "individuais"),
                 contagem=individuais,
@@ -3507,7 +3509,7 @@ class _Leitor:
         from processo_seletivo.convocacao.application import fluxo, situacao_dos_avisos
         from processo_seletivo.convocacao.application import selectors as convocacao
         from processo_seletivo.convocacao.domain import atendimento, nomes
-        from processo_seletivo.interface import conducao_da_convocacao
+        from processo_seletivo.interface import conducao_da_convocacao, quadro_da_convocacao
         from processo_seletivo.shared.api.problems import DomainError
 
         marco_id = str(marco.get("id"))
@@ -3583,10 +3585,11 @@ class _Leitor:
                 (lin["renuncia"].confirmada_em for lin in com_renuncia), default=None
             ),
             "em_curso": len(em_curso),
+            # A reaberta sem vencimento, e a pronta que o lote não alcança (251): decidem-se antes
+            # do prazo, e "vencida" seria falso.
             "sem_vencimento": any(
-                lin["convocacao"].vencimento is None
-                and atendimento.classificar(lin).passo == atendimento.DECIDIR
-                for lin in linhas
+                lin["estado"] != nomes.CONVOCADO_VENCIMENTO_DECORRIDO
+                for lin in quadro_da_convocacao.filtrar(linhas, quadro_da_convocacao.A_DECIDIR)
             ),
             "ate": min(
                 (lin["convocacao"].vencimento for lin in em_curso if lin["convocacao"].vencimento),
@@ -3699,8 +3702,9 @@ class _Leitor:
             "renuncias": quadro.Consulta(passos=(atendimento.RENUNCIA,)),
             "avisos_que_nao_sairam": quadro.Consulta(aviso=quadro.NAO_SAIU),
             "conferir": quadro.Consulta(passos=(atendimento.CONFERIR,)),
-            "decidir": quadro.Consulta(passos=(atendimento.PRONTA,)),
-            "individuais": quadro.Consulta(passos=(atendimento.DECIDIR,)),
+            # O grupo, e não o passo (251, FR-15503): a contagem é a de quem o lote alcança.
+            "decidir": quadro.Consulta(grupo=atendimento.PRONTAS),
+            "individuais": quadro.A_DECIDIR,
             "vencidos": quadro.Consulta(grupo=atendimento.SEM_ENVIO),
             "a_rever": quadro.Consulta(passos=(atendimento.REVER,)),
             "em_curso": quadro.Consulta(grupo=atendimento.EM_CURSO),

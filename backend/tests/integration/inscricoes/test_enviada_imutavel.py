@@ -43,7 +43,7 @@ def _preenchida(inscricao, *, documentos=(DOCUMENTO_DE_TODOS, DOCUMENTO_DO_PERFI
         identidade=MARIA,
         inscricao=inscricao,
         dados={
-            "nome": MARIA.nome,
+            "nome_civil": MARIA.nome,
             "cpf": MARIA.cpf,
             "email": MARIA.email,
             "modality_id": MODALIDADE_AC,
@@ -141,7 +141,7 @@ def test_rascunho_anexo_substituicao_remocao_e_envio_passam_como_producao(
 @pytest.mark.parametrize(
     "campos",
     [
-        {"nome": "Outra Pessoa"},
+        {"nome_civil": "Outra Pessoa"},
         {"cpf": "000.000.000-00", "cpf_normalizado": "00000000000"},
         {"email": "outra@exemplo.test"},
         {"modality_id": None},
@@ -178,7 +178,7 @@ def test_a_enviada_nao_volta_a_rascunho(enviada, como_producao):  # noqa: F811
 @pytest.mark.parametrize(
     "comando",
     [
-        "UPDATE inscricoes_inscricao SET nome = 'Outra' WHERE id = %s",
+        "UPDATE inscricoes_inscricao SET nome_civil = 'Outra' WHERE id = %s",
         "UPDATE inscricoes_inscricao SET status = 'RASCUNHO' WHERE id = %s",
         "DELETE FROM inscricoes_inscricao WHERE id = %s",
     ],
@@ -194,7 +194,7 @@ def test_a_enviada_nao_muda_por_sql(enviada, como_producao, comando):  # noqa: F
 def test_o_rascunho_continua_mudando_pelo_queryset(inscricao_de_maria, como_producao):  # noqa: F811
     """O gatilho é condicional: a mesma escrita que a enviada recusa, o rascunho aceita."""
     with como_producao():
-        Inscricao.objects.filter(pk=inscricao_de_maria.pk).update(nome="Maria Rascunho")
+        Inscricao.objects.filter(pk=inscricao_de_maria.pk).update(nome_civil="Maria Rascunho")
 
     assert Inscricao.objects.get(pk=inscricao_de_maria.pk).nome == "Maria Rascunho"
 

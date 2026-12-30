@@ -1223,7 +1223,7 @@ class Command(BaseCommand):
                 identity_subject=f"cand:sorteio-{chave}-{indice:02d}",
                 edital=edital,
                 profile_id=perfil_id,
-                nome=nome,
+                nome_civil=nome,
                 cpf="111.444.777-35",
                 cpf_normalizado="11144477735",
                 email=f"{nome.split()[0].lower()}.sorteio@exemplo.test",
@@ -1395,7 +1395,7 @@ class Command(BaseCommand):
                 identity_subject=f"cand:seed-{chave}-{indice:02d}",
                 edital=edital,
                 profile_id=perfil_id,
-                nome=nome,
+                nome_civil=nome,
                 cpf="111.444.777-35",
                 cpf_normalizado="11144477735",
                 email=f"{nome.split()[0].lower()}@exemplo.test",
@@ -1732,7 +1732,7 @@ class Command(BaseCommand):
         identidade, _ = CandidateIdentity.objects.get_or_create(
             subject=inscricao.identity_subject,
             defaults={
-                "nome": inscricao.nome,
+                "nome_civil": inscricao.nome_civil,
                 "cpf_normalizado": inscricao.cpf_normalizado,
                 # A data entrou no cadastro com a `180`: sem ela, quem entra no portal com uma
                 # identidade da demonstração seria levado a "Seus dados" antes de qualquer vaga.

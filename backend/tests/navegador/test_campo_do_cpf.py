@@ -153,7 +153,10 @@ def test_em_seus_dados_o_servidor_responde_os_tres_campos_de_uma_vez(pagina):
 def test_o_clique_no_rotulo_da_data_nao_se_perde(pagina):
     """A recusa empurra o que está abaixo: entre apertar e soltar, o rótulo sairia do lugar."""
     _campo(pagina).press_sequentially("123")
-    rotulo = pagina.locator("label[for=data_nascimento]").bounding_box()
+    alvo = pagina.locator("label[for=data_nascimento]")
+    # O campo do nome social (243) o empurrou para baixo da janela do celular.
+    alvo.scroll_into_view_if_needed()
+    rotulo = alvo.bounding_box()
     pagina.mouse.move(rotulo["x"] + 20, rotulo["y"] + 5)
     pagina.mouse.down()
     pagina.mouse.up()

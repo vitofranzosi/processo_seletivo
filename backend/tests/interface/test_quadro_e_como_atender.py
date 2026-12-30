@@ -42,7 +42,7 @@ def test_nada_a_fazer_se_registra_e_ninguem_a_espera(abrir, letra):
     quadro = abrir(letra)
     assert "Registrar desfecho" in quadro and "Aguardando a resposta" not in quadro
     assert "nada a fazer, pela convocação" in quadro
-    assert "0 prontas para o desfecho" in quadro, "nada dela foi recebido nem conferido"
+    assert "0 prontas para confirmação" in quadro, "nada dela foi recebido nem conferido"
 
 
 def test_quem_atende_por_outro_meio_se_decide_uma_a_uma(abrir):

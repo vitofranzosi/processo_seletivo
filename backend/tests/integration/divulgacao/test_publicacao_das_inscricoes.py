@@ -66,7 +66,7 @@ def test_a_relacao_de_recebidas_congela_conteudo_linhas_e_documento(cenario):
         identity_subject="cpf:rascunho-0001",
         edital=cenario["edital"],
         profile_id=cenario["perfil"],
-        nome="Quem não enviou",
+        nome_civil="Quem não enviou",
     )
 
     ato = publicar(cenario, "RECEBIDAS", chave="recebidas-1")

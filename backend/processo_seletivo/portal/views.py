@@ -63,6 +63,7 @@ from processo_seletivo.editais.domain.documentos import (
 from processo_seletivo.identidade.application import associacao
 from processo_seletivo.identidade.application import credenciais as nucleo_da_identidade
 from processo_seletivo.identidade.application import desafio as desafio_de_acesso
+from processo_seletivo.identidade.application import nome_social as nome_social_da_conta
 from processo_seletivo.identidade.application import recuperacao as recuperacao_de_acesso
 from processo_seletivo.identidade.application.endereco import enderecos_da_conta
 from processo_seletivo.identidade.application.mensagem import (
@@ -119,6 +120,7 @@ from processo_seletivo.inscricoes.domain.pessoais import (
     formatar_cpf,
     formatar_data,
     formatar_telefone,
+    ler_data_de_nascimento,
     limites_da_data_de_nascimento,
     telefone_serve_para_enviar,
     telefone_valido,
@@ -173,6 +175,7 @@ from processo_seletivo.shared.arquivos import tamanho_legivel
 from processo_seletivo.shared.http import marcar_como_privada, resposta_privada
 from processo_seletivo.shared.leitura_unica import leitura_unica
 from processo_seletivo.shared.municipios import estados as estados_do_brasil
+from processo_seletivo.shared.nome_social import linhas_do_nome
 from processo_seletivo.shared.texto import nome_na_publicacao
 from processo_seletivo.sorteios.application.selectors import sorteios_do_edital
 from processo_seletivo.unidades.application import identificacao
@@ -2024,7 +2027,9 @@ def meus_dados(request):
     editavel = not nucleo_da_identidade.cpf_congelado(registro)
     data_editavel = nucleo_da_identidade.data_editavel(registro)
     dados = {
-        "nome": registro.nome,
+        "nome": registro.nome_civil,
+        "nome_social": registro.nome_social,
+        "nome_social_exibido": registro.nome_social,
         "cpf": formatar_cpf(registro.cpf_normalizado) if registro.cpf_normalizado else "",
         "data_nascimento": formatar_data(registro.data_nascimento),
     }
@@ -2035,12 +2040,16 @@ def meus_dados(request):
         "data_editavel": data_editavel,
         # O foco vai para o que falta: quem volta só para informar a data não deve cair no nome,
         # que já está certo (UX-1001).
-        "foco_na_data": bool(registro.nome and registro.cpf_normalizado)
+        "foco_na_data": bool(registro.nome_civil and registro.cpf_normalizado)
         and registro.data_nascimento is None,
         # O que o calendário deixa escolher (191, FR-9346), na data de Brasília, pela regra que o
         # servidor aplica ao guardar. O calendário não decide nada: o servidor confere de novo.
         "limites_da_data": limites_da_data_de_nascimento(timezone.localdate()),
         "vaga": _vaga_do_destino(request.session.get(CHAVE_DO_DESTINO, "")),
+        # O responsável só se pede a quem tem menos de 18 anos e informa ou muda o nome social (243,
+        # FR-14509). O script o mostra quando é o caso; sem ele, a recusa o traz.
+        "hoje": timezone.localdate(),
+        "pede_o_responsavel": False,
     }
     if request.method != "POST":
         volta = request.GET.get("destino", "")
@@ -2058,11 +2067,39 @@ def meus_dados(request):
     dados = {
         campo: request.POST.get(campo, "").strip() for campo in ("nome", "cpf", "data_nascimento")
     }
+    dados["nome_social"] = nome_social_da_conta.limpo(request.POST.get("nome_social"))
+    # **Só muda o nome social quem o mudou nesta tela** (243). A aba aberta antes traz o valor
+    # antigo, e guardar nela outro dado retiraria, sem aviso, o nome informado noutra.
+    dados["nome_social_exibido"] = nome_social_da_conta.limpo(
+        request.POST.get("nome_social_exibido")
+    )
+    if dados["nome_social"] == dados["nome_social_exibido"]:
+        dados["nome_social"] = dados["nome_social_exibido"] = registro.nome_social
+    dados["responsavel_do_nome"] = nome_social_da_conta.limpo(
+        request.POST.get("responsavel_do_nome")
+    )
+    dados["pedido_com_o_responsavel"] = bool(request.POST.get("pedido_com_o_responsavel"))
     if not data_editavel:
         # Congelada, ela volta à tela como estava, e não como o campo somente leitura a reenviou.
         dados["data_nascimento"] = formatar_data(registro.data_nascimento)
     erros = nucleo_da_identidade.recusas(
         dados, cpf_editavel=editavel, data_editavel=data_editavel, hoje=timezone.localdate()
+    )
+    nascimento = registro.data_nascimento
+    if data_editavel and "data_nascimento" not in erros:
+        nascimento = ler_data_de_nascimento(dados["data_nascimento"], timezone.localdate())
+    do_nome = {
+        "novo": dados["nome_social"],
+        "atual": registro.nome_social,
+        "nascimento": nascimento,
+        "hoje": timezone.localdate(),
+    }
+    contexto["pede_o_responsavel"] = nome_social_da_conta.pede_o_responsavel(**do_nome)
+    erros |= nome_social_da_conta.recusas(
+        **do_nome,
+        nome_civil=dados["nome"],
+        responsavel=dados["responsavel_do_nome"],
+        declarou=dados["pedido_com_o_responsavel"],
     )
     if erros:
         # O foco vai para a primeira recusa, e não para o campo que faltava antes do POST.
@@ -2071,6 +2108,8 @@ def meus_dados(request):
                 "dados": dados,
                 "erros": erros,
                 "foco_na_data": list(erros) == ["data_nascimento"],
+                # Só quando a recusa é toda do nome social: antes dela vem o que está mais acima.
+                "foco_no_nome_social": not set(erros) & {"nome", "cpf", "data_nascimento"},
             }
         )
         return render(request, "portal/meus_dados.html", contexto)
@@ -2080,6 +2119,11 @@ def meus_dados(request):
         nome=dados["nome"],
         cpf=dados["cpf"],
         data_nascimento=dados["data_nascimento"] if data_editavel else "",
+    )
+    nome_social_da_conta.gravar(
+        registro,
+        dados["nome_social"],
+        responsavel=dados["responsavel_do_nome"] if contexto["pede_o_responsavel"] else "",
     )
     destino = request.session.pop(CHAVE_DO_DESTINO, "")
     if destino and _destino_e_vaga(destino):
@@ -2520,7 +2564,7 @@ def inscricao(request, inscricao_id):
                     identidade=identidade,
                     inscricao=registro,
                     dados={
-                        "nome": identidade.nome,
+                        "nome_civil": identidade.nome_civil,
                         "cpf": identidade.cpf,
                         "email": identidade.email,
                         # Guardado numa forma só, como o CPF: `(27) 99999-0000`, venha como vier.
@@ -2647,7 +2691,9 @@ def _conferencia(request, registro, versao):
     """
     aceita = registro.versao_aceita or versao
     conteudo = aceita.content
-    dados = _dados_do_comprovante(request, registro, conteudo, aceita)
+    dados = _dados_do_comprovante(
+        request, registro, conteudo, aceita, nomes=linhas_do_nome(registro, rotulo="Candidato")
+    )
     documentos = [
         {
             "requisito": linha["nome"],
@@ -4634,8 +4680,24 @@ def _unidade_da_versao(versao):
     }
 
 
-def _dados_do_comprovante(request, registro, conteudo, versao):
+def _nome_no_ato(registro, instante):
+    """O nome no comprovante, como valia no ato (243, FR-14505).
+
+    A página mostra o resumo do arquivo, e o nome social informado depois mudaria os bytes dele.
+    """
+    # Sem instante ainda não houve ato: vale o de agora.
+    social = (
+        nome_social_da_conta.valia_em(registro.identity_subject, instante)
+        if instante is not None
+        else registro.nome_social
+    )
+    return linhas_do_nome(registro, social=social, rotulo="Candidato")
+
+
+def _dados_do_comprovante(request, registro, conteudo, versao, *, nomes=None):
     """Os fatos do comprovante, num lugar só.
+
+    `nomes` são os de agora, para a tela; sem eles, os do dia do envio, que são os do arquivo (243).
 
     A página e o PDF são duas apresentações do mesmo documento, e montá-los de fontes diferentes
     faria os dois divergirem na primeira mudança — o candidato teria uma tela e um papel que não
@@ -4661,7 +4723,7 @@ def _dados_do_comprovante(request, registro, conteudo, versao):
             ("Perfil de Vaga", perfil["nome"]),
             *([("Grupo", grupo)] if grupo else []),
             ("Concorrência", modalidade),
-            ("Candidato", registro.nome),
+            *(nomes or _nome_no_ato(registro, registro.submitted_at)),
             ("CPF", formatar_cpf(registro.cpf)),
             ("E-mail", registro.email),
             ("Telefone", registro.telefone),
@@ -4743,11 +4805,16 @@ def comprovante(request, inscricao_id):
     # Os e-mails da conta, para o convite do segundo e para não dizer que a mensagem foi a um que
     # já saiu dela (237, FR-13900, FR-13912).
     da_conta = enderecos_da_conta(identidade.subject)
+    nomes = linhas_do_nome(registro, rotulo="Candidato")
     return render(
         request,
         "portal/comprovante.html",
         {
             "inscricao": registro,
+            # A tela trata a pessoa pelo nome de agora; o arquivo é o do dia do envio, e a página o
+            # diz quando os dois diferem (243).
+            "nomes": nomes,
+            "nome_do_arquivo_e_outro": nomes != _nome_no_ato(registro, registro.submitted_at),
             "selecao": _selecao(versao),
             "unidade": _unidade_da_versao(versao),
             "perfil": _perfil_legivel(_perfil_do_conteudo(conteudo, registro.profile_id)),
@@ -5179,8 +5246,8 @@ def relacao_de_habilitados(request, relacao_id):
             "participantes": [
                 {
                     "numero": participante.numero_publico,
-                    "nome": nome_na_publicacao(participante.inscricao.nome),
-                    "protocolo": participante.inscricao.protocolo or "",
+                    "nome": nome_na_publicacao(participante.nome),
+                    "protocolo": participante.protocolo or "",
                 }
                 for participante in relacao.participantes.select_related("inscricao").order_by(
                     "numero_publico"
@@ -5502,13 +5569,16 @@ def _o_que_o_sistema_ja_sabe(registro, identidade, conteudo):
     # correção. Ler credenciais aqui seria uma segunda consulta para a mesma resposta.
     perfil = _perfil_legivel(_perfil_do_conteudo(conteudo, registro.profile_id))
     return [
-        {
-            "rotulo": "Nome",
-            "valor": registro.nome,
-            "origem": "dos seus dados",
-            "caminho": reverse("portal:meus-dados"),
-            "onde": "Seus dados",
-        },
+        *(
+            {
+                "rotulo": rotulo,
+                "valor": valor,
+                "origem": "dos seus dados",
+                "caminho": reverse("portal:meus-dados"),
+                "onde": "Seus dados",
+            }
+            for rotulo, valor in registro.os_dois_nomes
+        ),
         {
             "rotulo": "CPF",
             "valor": registro.cpf,

@@ -27,7 +27,7 @@ def test_dez_mil_inscricoes_quinhentos_casos_e_fila_de_cinquenta_sem_n_mais_um(
                 edital=base.edital,
                 profile_id=base.profile_id,
                 status=Inscricao.Status.SUBMETIDA,
-                nome=f"Pessoa sintética {indice}",
+                nome_civil=f"Pessoa sintética {indice}",
                 cpf=cpf,
                 cpf_normalizado=cpf,
                 data_nascimento=base.data_nascimento,

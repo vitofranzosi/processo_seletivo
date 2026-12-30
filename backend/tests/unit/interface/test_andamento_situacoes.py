@@ -482,7 +482,7 @@ def test_a_conferencia_vem_antes_de_todo_desfecho():
     resumo, providencias = convocacao(vencidos=14, individuais=1, decidir=3, conferir=82)
     assert [c.ato for c in providencias] == [
         "Conferir os documentos de 82 convocações",
-        "Registrar o desfecho de 3 convocações prontas",
+        "Registrar em lote o desfecho de 3 convocações prontas",
         "Decidir 1 convocação vencida",
         "Registrar o não atendimento de 14 convocações vencidas sem nenhum envio",
     ]
@@ -931,7 +931,7 @@ def test_cada_vencida_conta_uma_vez_e_leva_a_quem_conta():
     assert vencidas_contadas == len(vencidas)
     # Uma só abre a página dela; duas, a relação.
     assert str(vencidas[0]["convocacao"].id) in destinos["conferir"][1]
-    assert "passo=decidir#chamadas" in destinos["individuais"][1]
+    assert "grupo=individual&passo=decidir&passo=pronta#chamadas" in destinos["individuais"][1]
     assert leitor._documentos(linhas) == {"aguardando": 1}, "a vencida não aguarda ninguém"
 
 

@@ -73,7 +73,7 @@ def _preencher(identidade, inscricao, modalidade, documentos):
         identidade=identidade,
         inscricao=inscricao,
         dados={
-            "nome": identidade.nome,
+            "nome_civil": identidade.nome,
             "cpf": identidade.cpf,
             "email": identidade.email,
             "modality_id": modalidade,
@@ -128,7 +128,7 @@ def test_a_contraprova_sem_a_ampla_o_nao_cotista_nao_tem_o_que_escolher(edital):
             identidade=JOAO,
             inscricao=rascunho,
             dados={
-                "nome": JOAO.nome,
+                "nome_civil": JOAO.nome,
                 "cpf": JOAO.cpf,
                 "email": JOAO.email,
                 "modality_id": "",
@@ -247,7 +247,7 @@ def test_o_rascunho_de_modalidade_unica_nao_envia_em_silencio(
         identidade=JOAO,
         inscricao=joao,
         dados={
-            "nome": JOAO.nome,
+            "nome_civil": JOAO.nome,
             "cpf": JOAO.cpf,
             "email": JOAO.email,
             "modality_id": AMPLA_NOVA,

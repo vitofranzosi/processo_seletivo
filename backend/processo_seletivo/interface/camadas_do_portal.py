@@ -15,7 +15,7 @@ from django.utils import timezone
 from processo_seletivo.convocacao.application.mensagens_da_renuncia import curso_da
 from processo_seletivo.convocacao.application.revisao import o_que_volta
 from processo_seletivo.convocacao.domain.forma_de_atender import do_perfil
-from processo_seletivo.convocacao.domain.nomes import NAO_ATENDIMENTO
+from processo_seletivo.convocacao.domain.nomes import ACEITE, NAO_ATENDIMENTO
 from processo_seletivo.convocacao.models import (
     AtestadoDeFatoExterno,
     Convocacao,
@@ -61,6 +61,15 @@ def do_nao_atendimento_em_lote(vencimento, fundamento):
         NAO_ATENDIMENTO, registrado_em=composto.registrado_em, fim_do_prazo=vencimento
     )
     return [(LE_PRIMEIRO, f"{DESFECHOS[NAO_ATENDIMENTO]}. {frase}"), _do_registro(composto)]
+
+
+def do_aceite_em_lote(fundamento):
+    """As de quem tem a vaga confirmada pelo registro em lote (251)."""
+    composto = DesfechoDaConvocacao(
+        especie=ACEITE, fundamento=fundamento, registrado_em=timezone.now()
+    )
+    frase = frases.frase_do_desfecho(ACEITE, registrado_em=composto.registrado_em)
+    return [(LE_PRIMEIRO, f"{DESFECHOS[ACEITE]}. {frase}"), _do_registro(composto)]
 
 
 def da_renuncia(renuncia, fundamento):

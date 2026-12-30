@@ -49,6 +49,7 @@ class IdentidadeDoCandidato:
     """
 
     subject: str
+    #: Como a pessoa é tratada: o nome social, ou o civil de quem não tem um (243).
     nome: str = ""
     cpf: str = ""
     email: str = ""
@@ -56,6 +57,12 @@ class IdentidadeDoCandidato:
     # contrato é remontado do registro a cada requisição, e o ato congela o que ele carrega
     # (FR-8308).
     data_nascimento: date | None = None
+    #: O do registro, que é o que a inscrição guarda; sem dizê-lo, é o mesmo `nome` (243).
+    nome_civil: str = ""
+
+    def __post_init__(self):
+        if not self.nome_civil:
+            object.__setattr__(self, "nome_civil", self.nome)
 
 
 def normalizar_cpf(valor: str) -> str:
@@ -115,6 +122,7 @@ def contrato_de(registro: CandidateIdentity | None) -> IdentidadeDoCandidato | N
         cpf=formatar_cpf(registro.cpf_normalizado) if registro.cpf_normalizado else "",
         email=principal.email_como_informado if principal else "",
         data_nascimento=registro.data_nascimento,
+        nome_civil=registro.nome_civil,
     )
 
 

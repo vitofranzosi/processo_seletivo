@@ -10,7 +10,7 @@ próprio número, que entra na matrícula, como na inscrição.
   <div class="sobre-o-assunto">{% include "portal/_titulo_do_assunto.html" with id="assunto-identificacao" nome="Identificação" %}
     <p>Já está no seu cadastro.</p></div>
   <div class="respostas-do-assunto campos-do-passo">
-    {% for item in sabidos.pessoais %}<p class="lido {% if item.rotulo == "CPF" %}tomar-3 do-cpf{% else %}tomar-5{% endif %}"><span class="nome-do-lido">{{ item.rotulo }}</span> <span class="valor-do-lido">{{ item.valor }}</span></p>
+    {% for item in sabidos.pessoais %}<p class="lido {% if item.rotulo == "CPF" %}tomar-3 do-cpf{% elif item.rotulo == "Nome social" %}tomar-4{% elif item.rotulo == "Nome civil" %}tomar-5 do-civil{% else %}tomar-5{% endif %}"><span class="nome-do-lido">{{ item.rotulo }}</span> <span class="valor-do-lido">{{ item.valor }}</span></p>
     {% endfor %}
     <p class="lido tomar-4 so-o-link"><a href="{{ sabidos.pessoais.0.caminho }}">Alterar dados cadastrais</a></p>
   </div>

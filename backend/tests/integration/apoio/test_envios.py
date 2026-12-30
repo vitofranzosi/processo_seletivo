@@ -192,7 +192,7 @@ def test_o_que_nao_vai_a_candidato_nao_aparece_a_quem_atende_um(envios, db):
     from processo_seletivo.identidade.models import CandidateEmail, CandidateIdentity
 
     conta = CandidateIdentity.objects.create(
-        subject=MARIA.subject, nome=MARIA.nome, created_at=timezone.now()
+        subject=MARIA.subject, nome_civil=MARIA.nome, created_at=timezone.now()
     )
     credencial = CandidateEmail.objects.create(
         identidade=conta,

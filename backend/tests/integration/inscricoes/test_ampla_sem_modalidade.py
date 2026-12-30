@@ -104,7 +104,7 @@ def _gravar(identidade, inscricao, modalidade):
         identidade=identidade,
         inscricao=inscricao,
         dados={
-            "nome": identidade.nome,
+            "nome_civil": identidade.nome,
             "cpf": identidade.cpf,
             "email": identidade.email,
             "modality_id": modalidade,

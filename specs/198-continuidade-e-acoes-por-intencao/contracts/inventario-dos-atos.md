@@ -28,7 +28,7 @@ e as duas listas mudam juntas. Os números de linha são da `main` daquele dia.*
 | `emitir-ordenacao`, `emitir-corte`, `continuar-corte` | `views.py:8762`, `:11813`, `:11898` | ✓ | marco | nada |
 | `publicar-relacao-do-sorteio`, `observar-ocorrencia-do-sorteio`, `realizar-sorteio`, `anular-sorteio` | `views.py:14209` a `:14339` | ✓ | marco | nada |
 | As 11 rotas da ocupação (`emitir-apuracao`, `causar-faixa`, `acrescentar-vagas`, `desfazer-acrescimo`, `sequencia-de-convocacao`, `historia-externa`, `acrescimo-no-perfil`, `desfazer-lote`, `chamada-externa`, `declarar-nao-preenchida`, `desfazer-nao-preenchida`) | `views.py`, `views_da_sequencia.py`, `views_da_nao_preenchida.py` | ✓ | marco | nada |
-| `convocar`, `convocar-titulares`, `nao-atendimento-dos-vencidos`, `emitir-pendentes`, `avisar-pendencias`, `desfechar`, `comunicar-convocacao` | `views.py:10797` a `:11670` | ✓ | marco | nada |
+| `convocar`, `convocar-titulares`, `nao-atendimento-dos-vencidos`, `confirmar-vagas-em-lote` (251), `emitir-pendentes`, `avisar-pendencias`, `desfechar`, `comunicar-convocacao` | `views.py:10797` a `:11670` | ✓ | marco | nada |
 | `conferir-documento`, `pedir-aviso-de-pendencia` | `views.py:10518`, `:10717` | ✓ na página inteira; com htmx, "Próximo a conferir" | série | a confirmação sem recarga ganha a volta ao Centro quando não há mais documento a conferir |
 | `gesto-do-marco` (ordenar, cortar, apurar, publicar) | `views.py:12565` | parcial: desfecho, sem próximo nem volta | marco | o bloco do marco (FR-10027) |
 | `publicar-resultado` | `views.py:12245` | parcial: frase, sem próximo nem volta | marco | o bloco do marco (FR-10027) |

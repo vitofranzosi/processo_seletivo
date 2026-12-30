@@ -40,7 +40,7 @@ def avisada(gestor, api_client, manager_headers, process_payload):
     destinatario = aviso.destinatarios.select_related("inscricao").order_by("id").first()
     conta, _ = CandidateIdentity.objects.get_or_create(
         subject=destinatario.inscricao.identity_subject,
-        defaults={"nome": destinatario.inscricao.nome, "created_at": timezone.now()},
+        defaults={"nome_civil": destinatario.inscricao.nome, "created_at": timezone.now()},
     )
     return aviso, destinatario, conta
 

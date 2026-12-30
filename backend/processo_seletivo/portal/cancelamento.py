@@ -311,7 +311,7 @@ def dados_do_comprovante(request, registro):
                 )["nome"],
             ),
             ("Concorrência", views._modalidade_da_inscricao(aceita.content, registro)),
-            ("Candidato", registro.nome),
+            *views._nome_no_ato(registro, cancelamento.cancelada_em),
             ("Enviada em", comprovante_pdf.instante(registro.submitted_at)),
             ("Cancelada em", comprovante_pdf.instante(cancelamento.cancelada_em)),
             ("Motivo informado", dict(CancelamentoDaInscricao.Motivo.choices)[cancelamento.motivo]),

@@ -121,6 +121,9 @@ class Pessoa:
     #: Quando a chamada mais recente foi praticada (218, FR-12250). O número da chamada conta as
     #: **desta pessoa**, e na tela lia-se como a rodada do certame.
     convocada_em: object = None
+    #: Os dois nomes de quem tem nome social, para a matrícula (243, FR-14503); vazios nos demais.
+    nome_social: str = ""
+    nome_civil: str = ""
     #: A localidade do Perfil, que é o campus ou o polo do curso (218, FR-12251).
     perfil_localidade: str = ""
 
@@ -403,7 +406,15 @@ def aptos(
     registros = {
         inscricao.id: inscricao
         for inscricao in Inscricao.objects.filter(id__in=list(candidatos)).only(
-            "id", "protocolo", "nome", "cpf", "profile_id", "modality_id", "versao_aceita_id"
+            "id",
+            "protocolo",
+            "nome",
+            "nome_social",
+            "nome_civil",
+            "cpf",
+            "profile_id",
+            "modality_id",
+            "versao_aceita_id",
         )
     }
     conteudos = _conteudos(edital)
@@ -487,6 +498,8 @@ def aptos(
                 inscricao_id=str(inscricao_id),
                 protocolo=registro.protocolo or str(inscricao_id),
                 nome=registro.nome,
+                nome_social=registro.nome_social,
+                nome_civil=registro.nome_civil if registro.nome_social else "",
                 perfil_id=str(vigente.perfil_id),
                 perfil_nome=perfil.nome if perfil else "Perfil",
                 perfil_ordem=perfil.ordem if perfil else 0,

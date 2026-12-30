@@ -179,7 +179,7 @@ def semear_prontas(cenario, quantas, *, primeiro, avaliador="joao", pontuacao="7
             identity_subject=f"cpf:massa-{n:05d}",
             edital=edital,
             profile_id="00000000-0000-0000-0000-000000000401",
-            nome=f"Candidata {n}",
+            nome_civil=f"Candidata {n}",
             cpf="111.444.777-35",
             cpf_normalizado="11144477735",
             email=f"massa{n}@exemplo.br",

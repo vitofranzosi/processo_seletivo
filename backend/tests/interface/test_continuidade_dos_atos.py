@@ -81,6 +81,7 @@ INVENTARIO = {
     "convocar": (MARCO, DA_CONVOCACAO),
     "convocar-titulares": (MARCO, ("interface/convocacao.html",)),
     "nao-atendimento-dos-vencidos": (MARCO, ("interface/convocacao.html",)),
+    "confirmar-vagas-em-lote": (MARCO, ("interface/convocacao.html",)),
     "emitir-pendentes": (MARCO, ("interface/convocacao.html",)),
     "avisar-pendencias": (MARCO, ("interface/convocacao.html",)),
     "desfechar": (MARCO, DA_CONVOCACAO),

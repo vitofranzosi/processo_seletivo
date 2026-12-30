@@ -28,7 +28,7 @@ def preencher(inscricao, identidade=MARIA, documentos=None):
         identidade=identidade,
         inscricao=inscricao,
         dados={
-            "nome": identidade.nome,
+            "nome_civil": identidade.nome,
             "cpf": identidade.cpf,
             "email": identidade.email,
             "modality_id": MODALIDADE_AC,

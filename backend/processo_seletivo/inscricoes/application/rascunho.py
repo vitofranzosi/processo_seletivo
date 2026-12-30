@@ -185,7 +185,7 @@ def abrir_inscricao(*, identidade, edital_id, profile_id, correlation_id=""):
     if perfil is None:
         raise DomainError("not_found", "Recurso não encontrado.", 404)
     with command_context() as agora:
-        _travar_a_identidade(identidade)
+        nome_civil, nome_social = _travar_a_identidade(identidade)
         existente = _inscricao_existente(identidade, edital_id, profile_id)
         if existente is not None:
             return existente
@@ -206,7 +206,10 @@ def abrir_inscricao(*, identidade, edital_id, profile_id, correlation_id=""):
                     edital=versao.edital,
                     profile_id=profile_id,
                     modality_id=modalidade_assumida(conteudo, profile_id),
-                    nome=identidade.nome,
+                    # Lidos sob a trava, e não da sessão: um nome social informado noutra aba já
+                    # vale aqui (243).
+                    nome_civil=nome_civil,
+                    nome_social=nome_social,
                     cpf=identidade.cpf,
                     cpf_normalizado=normalizar_cpf(identidade.cpf),
                     email=identidade.email,
@@ -299,11 +302,12 @@ def _travar_a_identidade(identidade):
     travada = (
         CandidateIdentity.objects.select_for_update()
         .filter(subject=identidade.subject)
-        .values_list("pk", flat=True)
+        .values_list("nome_civil", "nome_social")
         .first()
     )
     if travada is None:
         raise DomainError("not_found", "Recurso não encontrado.", 404)
+    return travada
 
 
 def _inscricao_existente(identidade, edital_id, profile_id):
@@ -397,7 +401,10 @@ def _campos_informados(dados) -> dict:
     sem que nada tivesse falhado.
     """
     campos = {}
-    for chave in ("nome", "cpf", "email", "telefone"):
+    if "nome" in dados:
+        # `nome` é como a pessoa é tratada, e gravá-lo aqui poria o social no lugar do civil (243).
+        raise TypeError("Informe `nome_civil`.")
+    for chave in ("nome_civil", "cpf", "email", "telefone"):
         if chave in dados:
             campos[chave] = dados[chave] or ""
     if "cpf" in dados:

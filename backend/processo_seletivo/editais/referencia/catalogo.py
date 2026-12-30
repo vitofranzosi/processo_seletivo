@@ -145,6 +145,13 @@ _PROPOSTA_DE_26_12 = (
 _PAPEL_DE_26_12 = "revisão de domínio da ordem das Etapas e do Cronograma, com a prévia do derivado"
 _REGISTRO_DA_225 = f"{_REGISTROS}/verificacao-antes-da-analise.md"
 
+# Os três modelos de ingresso o trazem assim, e só um o dizia (029, FR-395a).
+_REQUERIMENTO_COMO_DOCUMENTO = (
+    "O Requerimento de Matrícula vem como documento exigido, a preencher no formulário da "
+    "Unidade (Anexo II), e não pelo Requerimento nativo do GPS. Para pedi-lo pelo GPS, retire "
+    "antes esse documento: com os dois, a pessoa responde duas vezes."
+)
+
 # O preço da ordem nova, dito a quem escolhe o modelo: antes do corte, a Etapa alcança a lista toda.
 _VERIFICACAO_DE_TODOS = (
     "A verificação da autodeclaração vem antes da análise documental e alcança todos os inscritos "
@@ -192,8 +199,7 @@ INGRESSO_POR_SORTEIO_SEM_RESERVA = ModeloDeReferencia(
         "admite condição em documento obrigatório da convocação.",
         "As turmas de um mesmo curso, com vagas próprias, não têm representação: o Perfil guarda o "
         "total do curso, e as turmas aparecem só como Eventos de início no Cronograma.",
-        "O Requerimento de Matrícula vem como documento exigido, a preencher no formulário da "
-        "Unidade (Anexo II), e não pelo Requerimento nativo do GPS.",
+        _REQUERIMENTO_COMO_DOCUMENTO,
     ),
     ancora="af276bda-543f-46b8-9a79-444b8d754c3a",
     pergunta_da_ancora="Quando abrem as inscrições?",
@@ -421,6 +427,7 @@ INGRESSO_POR_SORTEIO_COM_RESERVA = ModeloDeReferencia(
         "referência não a declara, e quem conduz decide caso a caso.",
         "O comprovante de colação de grau, entregue até 30 dias depois do início do curso, fica só "
         "no texto.",
+        _REQUERIMENTO_COMO_DOCUMENTO,
         _VERIFICACAO_DE_TODOS,
     ),
     ancora="07e1f19f-91d8-426d-82d7-e3a863374fba",
@@ -693,6 +700,7 @@ INGRESSO_POR_TITULOS_COM_RESERVA = ModeloDeReferencia(
         "documento obrigatório da convocação.",
         "O comprovante de colação de grau, entregue até 30 dias depois do início do curso, fica só "
         "no texto.",
+        _REQUERIMENTO_COMO_DOCUMENTO,
         _VERIFICACAO_DE_TODOS,
     ),
     ancora="97c04eb0-9bcb-470a-b367-0ef5f68f5460",

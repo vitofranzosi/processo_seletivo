@@ -95,6 +95,9 @@ class Resposta:
     orientacao: str = ""
     #: Como se atende a esta chamada (217, `domain/forma_de_atender.py`).
     atendimento: object = None
+    #: A lista gravada tem tudo o que o Edital pede a esta pessoa. **Quem enviou é `ENVIOU` até
+    #: com a lista incompleta**, e o aceite a recusa: o registro em lote precisa saber (251).
+    lista_completa: bool = True
 
     @property
     def atende_por_outro_meio(self):
@@ -215,6 +218,7 @@ def derivar(
         requerimento=requerimento,
         orientacao=orientacao,
         atendimento=atendimento,
+        lista_completa=lista_completa,
     )
 
 

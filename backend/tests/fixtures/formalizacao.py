@@ -118,7 +118,7 @@ def inscrever(edital, numero, *, nome=None, tamanho=None, documentos=DA_INSCRICA
         identity_subject=f"cpf:formalizacao-{numero:04d}",
         edital=edital,
         profile_id=PROFILE_ID,
-        nome=nome or f"Pessoa {numero:03d}",
+        nome_civil=nome or f"Pessoa {numero:03d}",
         cpf="111.444.777-35",
         cpf_normalizado="11144477735",
         email=f"formalizacao{numero}@exemplo.test",

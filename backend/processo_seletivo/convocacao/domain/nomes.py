@@ -262,6 +262,9 @@ ESPECIE_DIVERGENTE_DA_POSICAO = "especie_divergente_da_posicao"
 # afirmar uma chamada que não houve.
 NENHUM_TITULAR_A_CONVOCAR = "nenhum_titular_a_convocar"
 NENHUMA_CONVOCACAO_VENCIDA = "nenhuma_convocacao_vencida"
+#: As do aceite em lote (251): a escolha vazia, e a de quem ainda está no prazo sem a opção.
+NENHUMA_VAGA_ESCOLHIDA = "nenhuma_vaga_escolhida"
+INCLUSAO_DE_QUEM_ESTA_NO_PRAZO = "inclusao_de_quem_esta_no_prazo"
 NENHUMA_COMUNICACAO_PENDENTE = "nenhuma_comunicacao_pendente"
 
 # Comunicar uma chamada que já teve desfecho diria "você foi convocada" a quem já respondeu.

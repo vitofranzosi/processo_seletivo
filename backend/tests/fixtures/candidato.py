@@ -76,7 +76,7 @@ def registrar(identidade):
     registro, _ = CandidateIdentity.objects.get_or_create(
         subject=identidade.subject,
         defaults={
-            "nome": identidade.nome,
+            "nome_civil": identidade.nome,
             "cpf_normalizado": digitos(identidade.cpf),
             "data_nascimento": identidade.data_nascimento,
             "created_at": timezone.now(),
@@ -122,7 +122,7 @@ def enviada_em_outra_vaga(
         identity_subject=subject,
         edital=edital,
         profile_id=uuid.uuid4(),
-        nome="Maria Silva",
+        nome_civil="Maria Silva",
         cpf=CPF_MARIA,
         cpf_normalizado="12345678909",
         email="m@ex.br",
