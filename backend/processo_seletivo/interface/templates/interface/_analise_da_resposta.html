@@ -1,0 +1,83 @@
+{% comment %} O que só a administração vê de uma resposta (253, FR-15710 a FR-15717). {% endcomment %}
+<section class="passo" aria-labelledby="analise-titulo">
+  <div class="cabeca-do-cartao"><h2 id="analise-titulo">{{ analise.pergunta|default:"(pergunta vazia)" }}</h2><span class="situacao d-{{ analise.classe }}">{{ analise.rotulo }}</span></div>
+  {% if analise.copiada %}<p class="meta">Veio da conversa de onde esta foi repetida.</p>{% endif %}
+  {% if analise.situacao == "mostrada" and not analise.fontes %}
+  <div class="aviso">
+    <p><strong>O modelo não apontou trecho nenhum, e a resposta pode estar errada.</strong> Sem trecho, o GPS só conferiu o formato e que não há valor inventado. Ele não sabe se a informação está mesmo fora do Edital.</p>
+    <p>Procure no texto do Edital antes de confiar nela.</p>
+  </div>
+  {% elif analise.situacao == "mostrada" %}
+  <div class="aviso">
+    <p><strong>Passou nas verificações automáticas, e ainda pode estar errada.</strong> O GPS conferiu que ela aponta para trechos deste Edital, que os números e as datas estão neles e que nenhuma citação foi alterada. Ele não percebe uma condição que faltou nem uma regra mal explicada.</p>
+    <p>Compare com os trechos abaixo:</p>
+    <ul>
+      <li>Falta alguma exceção, prazo ou condição que o trecho traz?</li>
+      <li>A regra vale mesmo para o caso perguntado, como a lista de vagas ou o polo?</li>
+      <li>Há outra parte do Edital que muda a resposta?</li>
+    </ul>
+  </div>
+  {% elif analise.situacao == "barrada" %}
+  <p>O candidato não vê esta resposta. No lugar dela, lê a frase do painel ao lado.</p>
+  <h3>Por que foi barrada</h3>
+  <ul>{% for motivo in analise.motivos %}<li>{{ motivo }}</li>{% endfor %}</ul>
+  {% if analise.texto %}
+  <div class="texto-barrado"><p class="legenda"><strong>O que o modelo escreveu, e o candidato não vê.</strong> Pode estar errado.</p>{% for texto in analise.texto %}<p>{{ texto }}</p>{% endfor %}</div>
+  {% endif %}
+  {% elif analise.situacao == "pronta" %}
+  <p>O GPS montou esta resposta com os dados do Edital, sem o modelo. Seria igual em qualquer um.</p>
+  {% else %}
+  {% for motivo in analise.motivos %}<p>{{ motivo }}</p>{% endfor %}
+  {% endif %}
+</section>
+
+{% if analise.fontes %}
+<section class="passo" aria-labelledby="trechos-titulo">
+  <h2 id="trechos-titulo">{% if analise.situacao == "barrada" %}Trechos que o modelo apontou{% else %}Trechos do Edital usados{% endif %}</h2>
+  {% for fonte in analise.fontes %}
+  <div class="trecho-usado">
+    <p class="onde">{{ fonte.onde }}<span class="detalhe-do-modelo">{{ fonte.natureza }}{% if fonte.ato %} · {{ fonte.ato }}{% endif %}</span></p>
+    <p class="conteudo-do-trecho">{% for texto, marcado in fonte.segmentos %}{{ texto }}{% endfor %}</p>
+    {% for endereco in fonte.documentos %}<p class="nota"><a href="{{ endereco }}">Abrir o documento deste ato</a></p>{% endfor %}
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+
+{% if analise.outros or outros_modelos %}
+<section class="passo" aria-labelledby="outros-titulo">
+  <h2 id="outros-titulo">Esta pergunta em outro modelo</h2>
+  {% for item in analise.outros %}
+  <details class="avancado">
+    <summary>{{ item.modelo }} <span class="situacao d-{{ item.classe }}">{{ item.rotulo }}</span>{% if item.tempo %} <span class="meta">{{ item.tempo }}</span>{% endif %}</summary>
+    {% if item.situacao == "barrada" and item.texto %}<p class="legenda"><strong>O candidato não veria isto.</strong></p>{% endif %}
+    {% for texto in item.texto %}<p>{{ texto }}</p>{% endfor %}
+    {% for motivo in item.motivos %}<p class="meta">{{ motivo }}</p>{% endfor %}
+    <p><a href="{{ item.endereco }}">Abrir essa conversa</a></p>
+  </details>
+  {% endfor %}
+  {% if outros_modelos %}
+  <form method="post" action="{% url 'interface:experimento-repetir' experimento.pk analise.ordem %}" class="repetir" data-repetir>
+    {% csrf_token %}
+    <p class="campo"><label for="outro-modelo">Repetir no modelo</label>
+      <select id="outro-modelo" name="modelo">{% for item in outros_modelos %}<option value="{{ item.chave }}">{{ item.nome }}{% if item.em_uso %}, em uso{% endif %}</option>{% endfor %}</select></p>
+    <p class="gestos"><button type="submit" class="botao secundario">Repetir a pergunta</button></p>
+  </form>
+  <p class="nota">Uma pergunta a mais ao serviço, com o mesmo Edital, a mesma versão e o mesmo começo de conversa. Abre uma conversa nova, e esta não muda.</p>
+  {% endif %}
+</section>
+{% endif %}
+
+<details class="passo detalhes-tecnicos">
+  <summary>Detalhes técnicos</summary>
+  <dl class="identificacao-do-ambiente">
+    <div><dt>Modelo</dt><dd>{{ analise.modelo }}</dd></div>
+    <div><dt>Instalação</dt><dd>{{ analise.tecnico.instalacao|default:"não informada" }}</dd></div>
+    <div><dt>Tempo de resposta</dt><dd>{{ analise.tempo|default:"não medido" }}</dd></div>
+    <div><dt>Tokens</dt><dd>leu {{ analise.tecnico.lidos|default:"—" }}, escreveu {{ analise.tecnico.escritos|default:"—" }}; o GPS contou {{ analise.tecnico.contados|default:"—" }} antes de enviar</dd></div>
+    <div><dt>Contexto ocupado</dt><dd>{% if analise.tecnico.ocupacao is not None %}{{ analise.tecnico.ocupacao }}% de {{ analise.tecnico.contexto }} tokens{% else %}—{% endif %}</dd></div>
+    <div><dt>Versão do Edital</dt><dd>{{ analise.tecnico.versao|default:"—" }}</dd></div>
+    <div><dt>Versão das instruções</dt><dd>{{ analise.tecnico.instrucoes }}</dd></div>
+    <div><dt>Situação gravada</dt><dd><code>{{ analise.tecnico.estado }}</code></dd></div>
+  </dl>
+</details>

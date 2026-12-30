@@ -178,7 +178,7 @@ def escolher(ator, *, edital_id, versao, modelo) -> Escolha:
 # ------------------------------------------------------------------------------------
 
 
-def _criar(ator, edital_id, instante, modelo) -> Experimento:
+def _criar(ator, edital_id, instante, modelo, *, repeticao=False) -> Experimento:
     return Experimento.objects.create(
         autor=ator.subject,
         edital_id=edital_id,
@@ -186,6 +186,7 @@ def _criar(ator, edital_id, instante, modelo) -> Experimento:
         endereco=modelo.endereco,
         modelo=modelo.nome,
         contexto=modelo.contexto,
+        repeticao=repeticao,
         criado_em=timezone.now(),
     )
 
@@ -198,6 +199,13 @@ def comecar(ator, *, edital_id, versao, modelo) -> Experimento:
             EDITAL_NAO_CABE, "Este Edital não cabe inteiro neste modelo. Escolha outro.", 409
         )
     return _criar(ator, escolha.edital.id, escolha.versao.instante, escolha.modelo)
+
+
+def recomecar(ator, experimento) -> Experimento:
+    """Outra conversa com o mesmo Edital, versão e modelo."""
+    return _criar(
+        ator, experimento.edital_id, experimento.instante, _exigir_modelo(ator, experimento)
+    )
 
 
 def ler(ator, experimento_id) -> Experimento:
@@ -324,7 +332,7 @@ def repetir(ator, experimento, *, ordem, modelo) -> tuple[Experimento, TrocaDoPi
             EDITAL_NAO_CABE, f"Este Edital não cabe inteiro no {outro.nome}. Escolha outro.", 409
         )
     with transaction.atomic():
-        novo = _criar(ator, experimento.edital_id, experimento.instante, outro)
+        novo = _criar(ator, experimento.edital_id, experimento.instante, outro, repeticao=True)
         for anterior in trocas(experimento):
             if anterior.ordem >= original.ordem:
                 break

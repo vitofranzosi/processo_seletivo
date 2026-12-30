@@ -1,6 +1,9 @@
 # Proposta: experimentar o assistente dentro da administração
 
-*30/12/2026. Proposta para aprovação; nada implementado. Protótipo navegável, com nove estados:
+> **Aprovada em 30/12/2026, com refinamentos**, e implementada na [`253`](../specs/253-experimentar-o-assistente/spec.md): as duas decisões
+> abaixo com "sim", mais a repetição da pergunta em outro modelo, o histórico e a compatibilidade entre Editais e modelos.
+
+*30/12/2026. O texto original da proposta. Protótipo navegável, com nove estados:
 [prototipo-experimentar.html](estudo-servico-de-ia-institucional-2026-12-30/prototipo-experimentar.html).*
 
 ## O que é

@@ -56,7 +56,7 @@ def _ator(request):
     return ator
 
 
-def _pagina(*metodos):
+def pagina(*metodos):
     """Só quem administra, sem cache, e a recusa de acesso antes de tudo."""
 
     def decorar(funcao):
@@ -149,7 +149,7 @@ def conexao(request):
     return _conexao(request)
 
 
-@_pagina("GET", "POST")
+@pagina("GET", "POST")
 def _conexao(request, ator):
     recusa, status = None, 200
     if request.method == "POST":
@@ -179,7 +179,7 @@ def _conexao(request, ator):
     )
 
 
-@_pagina("GET", "POST")
+@pagina("GET", "POST")
 def modelo(request, ator, chave_id):
     chave = configuracao.chave_utilizavel(ator, chave_id)
     recusa, status, modelos = None, 200, []
@@ -269,7 +269,7 @@ def _contexto_da_conferencia(conferida, *, recusa=None, motivo="", confirmacao="
     }
 
 
-@_pagina("GET", "POST")
+@pagina("GET", "POST")
 def conferencia(request, ator, conferencia_id):
     """O terceiro passo; o POST é a confirmação de usar o modelo aprovado."""
     conferida = conferencias.ler(ator, conferencia_id)
@@ -300,7 +300,7 @@ def conferencia(request, ator, conferencia_id):
     return _de_volta("configurado")
 
 
-@_pagina("POST")
+@pagina("POST")
 def avancar(request, ator, conferencia_id):
     """Um item. Com o htmx, volta o trecho da página; sem ele, a página inteira."""
     conferida = conferencias.avancar(ator, conferencia_id)
@@ -311,7 +311,7 @@ def avancar(request, ator, conferencia_id):
     return redirect("interface:servico-de-ia-conferencia", conferencia_id=conferida.id)
 
 
-@_pagina("POST")
+@pagina("POST")
 def conferir_de_novo(request, ator):
     """Confere o modelo em uso, com a chave em uso."""
     em_uso = servico.ultima()
@@ -331,7 +331,7 @@ def _recusada(request, recusa) -> HttpResponse:
     return mostrar(request, recusa=recusa)
 
 
-@_pagina("POST")
+@pagina("POST")
 def abandonar(request, ator):
     """Cancelar no meio apaga a chave que acabou de ser digitada (FR-15616)."""
     configuracao.abandonar(ator)
@@ -347,7 +347,7 @@ def chave(request):
     return _chave(request)
 
 
-@_pagina("GET", "POST")
+@pagina("GET", "POST")
 def _chave(request, ator):
     em_uso = servico.ultima()
     if em_uso is None:
@@ -374,7 +374,7 @@ def _chave(request, ator):
     )
 
 
-@_pagina("GET", "POST")
+@pagina("GET", "POST")
 def limites(request, ator):
     em_uso = servico.ultima()
     if em_uso is None:

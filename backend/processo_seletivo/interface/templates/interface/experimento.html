@@ -1,0 +1,37 @@
+{% extends "interface/base.html" %}{% load estaticos static %}
+{% block titulo %}Experimentar o Edital {{ edital.number }}/{{ edital.year }}{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/grupos/servico-de-ia.css' %}"><link rel="stylesheet" href="{% estatico 'interface/telas/prototipo-do-assistente.css' %}"><link rel="stylesheet" href="{% estatico 'interface/grupos/experimentar.css' %}">{% endblock %}
+{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} <a href="{% url 'interface:administracao-do-assistente' %}">{{ navegacao.secao_atual }}</a> › <a href="{% url 'interface:experimentar' %}">Experimentar</a> › <span aria-current="page">Edital {{ edital.number }}/{{ edital.year }}</span></nav>{% endblock %}
+{% block conteudo %}
+{% comment %}
+A conversa de experimento (253, UX-4600): à esquerda o painel do candidato, o mesmo trecho da página
+pública; à direita, a análise da resposta escolhida. O script troca só a bancada; sem ele, cada envio
+recarrega a página.
+{% endcomment %}
+<h1>Edital {{ edital.number }}/{{ edital.year }}</h1>
+<p class="sub">{% if versao_anterior %}Versão que valeu de {{ versao_anterior.inicio|date:"d/m/Y" }} a {{ versao_anterior.fim|date:"d/m/Y" }}{% elif experimento.instante %}Versão anterior{% else %}Versão vigente{% endif %}, com o {{ experimento.modelo }}{% if modelo_em_uso %}, em uso{% endif %}. Conversa só sua, apagada em {{ apaga_em|date:"d/m/Y" }}.</p>
+{% if experimento.instante %}<p class="aviso">Esta versão não vale mais. O candidato só conversa sobre a vigente.</p>{% endif %}
+{% if so_leitura %}<p class="aviso">O modelo {{ experimento.modelo }} não está mais disponível, e esta conversa fica só para leitura. Para continuar com ele, confira-o de novo na página do assistente.</p>{% endif %}
+
+<div class="bancada" id="bancada">
+  <div>
+    <p class="legenda">O que o candidato veria</p>
+    <div class="pd-painel pd-embutido" id="pd-painel" role="group" aria-label="O painel, como o candidato o veria" data-espera="{{ espera_curta }}" data-espera-longa="{{ espera_longa }}" data-segundos="{{ segundos_ate_a_espera_longa }}">
+      <div class="pd-topo"><div><h2 id="pd-titulo" tabindex="-1">Assistente do edital</h2><p class="pd-ia" id="pd-ia">Assistente de IA</p></div></div>
+      {% include "interface/_corpo_do_painel.html" %}
+    </div>
+  </div>
+  <div id="analise" tabindex="-1">
+    <p class="legenda">Só a administração vê</p>
+    {% if recusa_do_ato %}<p class="erro" role="alert">{{ recusa_do_ato.detail }}</p>{% endif %}
+    {% if analise %}{% include "interface/_analise_da_resposta.html" %}{% else %}
+    <section class="passo"><h2>O que você vai ver aqui</h2><p>Depois de cada resposta: se ela seria mostrada ou barrada, o que o GPS conferiu, os trechos do Edital que a sustentam e, se quiser, os detalhes técnicos.</p></section>{% endif %}
+  </div>
+</div>
+
+<div class="gestos">
+  <a class="botao secundario" href="{% url 'interface:experimentar' %}">Voltar às conversas</a>
+  <form method="post" action="{% url 'interface:experimento-apagar' experimento.pk %}">{% csrf_token %}<button type="submit" class="botao secundario">Apagar esta conversa agora</button></form>
+</div>
+<script src="{% static 'interface/experimentar.js' %}" defer></script>
+{% endblock %}

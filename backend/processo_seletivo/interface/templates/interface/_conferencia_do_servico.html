@@ -35,7 +35,7 @@
     <form method="post" action="{% url 'interface:servico-de-ia-abandonar' %}">{% csrf_token %}<button type="submit" class="botao secundario">Cancelar</button></form>
   </div>
   {% elif aprovada %}
-  <p class="sucesso" role="status"><strong>O modelo atende aos requisitos técnicos do GPS.</strong> Isso não mede a qualidade das respostas, que pessoas avaliam à parte.</p>
+  <p class="sucesso" role="status"><strong>O modelo atende aos requisitos técnicos do GPS.</strong> Isso não mede a qualidade das respostas, que pessoas avaliam à parte. <a href="{% url 'interface:experimentar' %}?modelo={{ conferencia.id }}">Experimente este modelo</a> antes de usá-lo, sem mudar nada.</p>
   <section class="consequencias" aria-labelledby="fora-do-alcance">
     <h2 id="fora-do-alcance">O que o GPS não consegue verificar</h2>
     <ul>

@@ -1,0 +1,38 @@
+/* Experimentar o assistente (253): a escolha, a bancada — o painel do candidato à esquerda, a análise à
+   direita — e a tabela de Editais e modelos. */
+.d-em-curso{background:var(--azul-fundo);color:var(--azul)}
+.legenda{font-size:.8125rem;color:var(--texto-fraco);margin:0 0 .4rem;max-width:none}
+.escolhas{display:grid;grid-template-columns:2fr 1.3fr 1.3fr auto;gap:0 var(--e-4);align-items:end;margin:0 0 .5rem}
+.escolhas .campo{margin:0 0 .9rem;min-width:0}
+.escolhas .gestos{margin:0 0 .9rem}
+.passo p{max-width:none}
+
+.bancada{display:grid;grid-template-columns:minmax(0,27rem) minmax(0,1fr);gap:var(--e-5);align-items:start;
+  margin:0 0 var(--e-5)}
+#analise:focus{outline:none}
+/* O painel do candidato fora do diálogo: a mesma folha dele, sem flutuar sobre a página. */
+.pd-embutido{position:static;display:flex;flex-direction:column;width:100%;height:40rem;max-height:none;
+  border:1px solid var(--linha-forte);border-radius:var(--raio);box-shadow:var(--sombra-1);overflow:hidden;
+  z-index:auto}
+.pd-embutido [aria-current]{font-weight:600}
+
+.texto-barrado{background:var(--fundo-p);border:1px dashed var(--vermelho);border-radius:var(--raio);
+  padding:.6rem .8rem;margin:.75rem 0 0}
+.texto-barrado p{overflow-wrap:anywhere}
+.trecho-usado{border-left:3px solid var(--linha-forte);padding:.2rem 0 .2rem .8rem;margin:0 0 1rem}
+.trecho-usado p{margin:0 0 .25rem}
+.onde{font-weight:600}
+.conteudo-do-trecho{position:relative;white-space:pre-line;overflow-wrap:anywhere;max-height:14rem;overflow-y:auto}
+.detalhe-do-modelo{display:block;font-weight:400;font-size:.8125rem;color:var(--texto-fraco)}
+.repetir{display:flex;flex-wrap:wrap;gap:0 var(--e-4);align-items:end;margin:1rem 0 0}
+.repetir .campo{flex:1 1 14rem;margin:0 0 .9rem}
+.repetir .gestos{margin:0 0 .9rem}
+.detalhes-tecnicos summary{cursor:pointer;font-weight:600;color:var(--verde-texto)}
+.detalhes-tecnicos .identificacao-do-ambiente{margin:.75rem 0 0}
+.compatibilidade td{vertical-align:top}
+.compatibilidade thead th{text-transform:none;letter-spacing:normal;font-size:.875rem}
+
+@media (max-width:72rem){
+  .bancada{grid-template-columns:minmax(0,1fr)}
+  .escolhas{grid-template-columns:minmax(0,1fr)}
+}

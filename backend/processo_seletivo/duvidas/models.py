@@ -87,6 +87,8 @@ class Experimento(models.Model):
     endereco = models.CharField(max_length=500, blank=True)
     modelo = models.CharField(max_length=200)
     contexto = models.PositiveIntegerField()
+    # Nasceu da repetição de uma pergunta de outra conversa: na lista, as duas começam iguais.
+    repeticao = models.BooleanField(default=False)
     criado_em = models.DateTimeField(db_index=True)
 
     class Meta:

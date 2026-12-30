@@ -2,6 +2,9 @@
 
 *30/12/2026. Proposta para o setor de seleção. Nenhum texto normativo, modelo ou Edital publicado foi alterado.*
 
+> **O usuário aprovou a opção A em 30/12/2026 como proposta a levar ao setor de seleção.** A questão institucional **não está resolvida**: o
+> `RA-4`, o `RA-6` e o `RA-9` continuam pendentes até o setor se manifestar por escrito.
+
 ## O problema
 
 O item de contato que o GPS põe em todo Edital novo diz que as dúvidas serão esclarecidas "**exclusivamente** pelo e-mail" (decisão 9 da

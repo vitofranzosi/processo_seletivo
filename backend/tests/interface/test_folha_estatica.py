@@ -309,6 +309,20 @@ QUEM_CARREGA = {
         "servico_de_ia_conferencia.html",
         "servico_de_ia_limites.html",
         "servico_de_ia_modelo.html",
+        # A experimentação (253) usa os cartões e as pílulas dele.
+        "experimentar.html",
+        "experimentar_compatibilidade.html",
+        "experimento.html",
+    },
+    # O painel do candidato: a página pública, e a experimentação que o mostra igual (253).
+    "interface/telas/prototipo-do-assistente.css": {
+        "experimento.html",
+        "prototipo_do_assistente.html",
+    },
+    "interface/grupos/experimentar.css": {
+        "experimentar.html",
+        "experimentar_compatibilidade.html",
+        "experimento.html",
     },
     "interface/grupos/lista-exigida.css": {"inscricao_detalhe.html", "mesa_inscricao.html"},
     # A coluna das três telas que conduzem um recorte (polimento de 11/11).
@@ -478,7 +492,6 @@ QUEM_CARREGA = {
             "marco",
             # As Novidades do GPS (168).
             "novidades",
-            "prototipo-do-assistente",
             "relatorio-do-edital",
             "retificar",
             "sorteio",
