@@ -151,7 +151,7 @@ def perguntar(*, edital_id, conversa, pergunta, instante, origem, correlacao="")
     troca.modelo_que_respondeu = devolucao.modelo
     informados, custo = devolucao.tokens_de_entrada, devolucao.custo
     medida = dict(medidos=medidos, informados=informados, custo=custo, provedor=devolucao.provedor)
-    if devolucao.modelo != servico.modelo:
+    if not servico.reconhece(devolucao):
         # Outro modelo respondeu: a avaliação mediria o que não acredita medir (`FR-1499`).
         return _gravar(troca, MODELO_DIFERENTE, inicio, correlacao, **medida)
 

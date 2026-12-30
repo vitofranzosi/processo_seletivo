@@ -1,5 +1,16 @@
-/* O serviço de IA e a página do assistente (252). O que a tela pede além da folha comum e das
-   pílulas do diagnóstico: o cartão do serviço, a lista de modelos e a da conferência. */
+/* O serviço de IA e a página do assistente (252): o que as cinco telas pedem além da folha comum. As
+   pílulas de situação e a lista de rótulo e valor têm o desenho das do diagnóstico do ambiente, que
+   mora na folha da tela dele. */
+.d-operacional{background:var(--sucesso-fundo);color:var(--sucesso)}
+.d-atencao{background:var(--amarelo-fundo);color:var(--amarelo)}
+.d-falha{background:var(--vermelho-fundo);color:var(--vermelho)}
+.d-nao-verificado{background:var(--branco);color:var(--tinta-2);border:1px dashed var(--linha-forte)}
+.d-nao-se-aplica{background:var(--cinza-fundo);color:var(--texto-fraco);font-weight:400}
+.identificacao-do-ambiente{margin:0 0 1.25rem}
+.identificacao-do-ambiente>div{display:grid;grid-template-columns:12rem minmax(0,1fr);gap:.15rem 1rem;
+  padding:.3rem 0;border-bottom:1px solid var(--linha)}
+.identificacao-do-ambiente dt{font-weight:600}
+.identificacao-do-ambiente dd{margin:0;overflow-wrap:anywhere}
 
 .cartao-do-servico{background:var(--branco);border:1px solid var(--linha);border-radius:var(--raio);
   box-shadow:var(--sombra-1);padding:var(--e-4) var(--e-5);min-width:0}
@@ -48,11 +59,12 @@
   overflow-wrap:anywhere}
 
 .providencias{table-layout:fixed;min-width:46rem}
-.providencias th:nth-child(1){width:42%}
+.providencias th:nth-child(1){width:42%;}
 .providencias th:nth-child(2){width:9.5rem}
 .providencias td{vertical-align:top}
 
 @media (max-width:52rem){
+  .identificacao-do-ambiente>div{grid-template-columns:minmax(0,1fr)}
   .publicos,.duas-colunas{grid-template-columns:minmax(0,1fr)}
   .conferencias li{grid-template-columns:minmax(0,1fr)}
 }

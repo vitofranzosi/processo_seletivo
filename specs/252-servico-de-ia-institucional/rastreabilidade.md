@@ -19,7 +19,7 @@ Caminhos relativos a `backend/tests/`. `transporte`, `destino`, `litellm` e `con
 | FR-15612 | `configuracao::test_o_arquivo_nasce_so_do_dono_e_nunca_e_sobrescrito`, `configuracao::test_a_chave_de_cifra_se_troca_por_uma_linha_a_mais` |
 | FR-15613 | `servico::test_a_chave_ilegivel_nao_derruba_a_pergunta` |
 | FR-15614 | `configuracao::test_a_chave_presa_a_um_endereco_nao_abre_para_outro` |
-| FR-15615 | `tela::test_a_chave_nao_aparece_em_pagina_nenhuma`, `tela::test_cada_recusa_diz_o_que_fazer_e_a_chave_nao_volta`, `servico::test_a_chave_nao_aparece_no_log_nem_na_troca` |
+| FR-15615 | `tela::test_a_chave_nao_aparece_em_pagina_nenhuma`, `tela::test_cada_recusa_diz_o_que_fazer_e_a_chave_nao_volta`, `servico::test_a_chave_nao_aparece_no_log_nem_na_troca`, `tela::test_a_pagina_de_erro_da_depuracao_nao_mostra_a_chave` |
 | FR-15616 | `configuracao::test_a_chave_nova_entra_e_a_anterior_some`, `configuracao::test_a_limpeza_apaga_as_conferencias_velhas_e_a_chave_esquecida` |
 | FR-15617 | `configuracao::test_a_configuracao_nao_se_altera_nem_se_apaga` |
 | FR-15618 | `configuracao::test_a_que_esta_em_uso_continua_ate_a_nova_ser_aprovada_e_confirmada`, `configuracao::test_so_a_conferencia_aprovada_e_recente_passa_a_valer` |
@@ -37,7 +37,7 @@ Caminhos relativos a `backend/tests/`. `transporte`, `destino`, `litellm` e `con
 | FR-15630 | `tela::test_do_zero_ao_modelo_em_uso` |
 | FR-15631 | `contagem::test_o_tokenizer_certo_e_reconhecido_e_o_errado_nao` |
 | FR-15632 | `conferencia::test_modelo_de_outra_familia_conta_por_estimativa_so_fora_de_producao`, `servico::test_a_estimativa_tambem_atende` |
-| FR-15633 | `servico::test_quem_nao_foi_conferido_suspende_e_nada_mais_chega_ao_modelo` |
+| FR-15633 | `servico::test_o_nome_do_servidor_do_modelo_e_reconhecido_e_a_troca_dele_suspende`, `servico::test_quem_nao_foi_conferido_suspende_e_nada_mais_chega_ao_modelo` |
 | FR-15634 | `servico::test_quem_nao_foi_conferido_suspende_e_nada_mais_chega_ao_modelo`, `configuracao::test_trocar_a_chave_ou_o_limite_nao_tira_a_suspensao` |
 | FR-15635 | `servico::test_chave_recusada_ou_servico_fora_nao_suspende_e_volta_sozinho` |
 | FR-15636 | `servico::test_a_chave_ilegivel_nao_derruba_a_pergunta`, `nav::test_da_chave_ao_visitante_conversando` |

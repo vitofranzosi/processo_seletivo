@@ -31,7 +31,7 @@ from processo_seletivo.ia.application import configuracao, servico
 from processo_seletivo.ia.application.acesso import exigir
 from processo_seletivo.ia.domain import destino, falhas, nomes, prova
 from processo_seletivo.ia.domain.falhas import FalhaDoServico
-from processo_seletivo.ia.infrastructure import contagem, litellm
+from processo_seletivo.ia.infrastructure import contagem, litellm, transporte
 from processo_seletivo.ia.models import ConferenciaDoServico
 from processo_seletivo.shared.api.problems import DomainError
 
@@ -88,6 +88,7 @@ def iniciar(ator, *, chave, modelo):
             "tentativa": 0,
             "observadas": [],
             "servidores": [],
+            "nomes": [],
             "substitutos": 0,
             "segundos": [],
         },
@@ -175,7 +176,12 @@ def _conversar(conferencia, mensagens, raciocinio):
     andamento["segundos"].append(round(time.monotonic() - inicio, 1))
     andamento["substitutos"] += devolucao.substitutos
     # O vazio também se guarda: uma resposta sem identificação entre outras com ela não é "o mesmo".
-    for lista, visto in (("observadas", devolucao.instalacao), ("servidores", devolucao.servidor)):
+    vistos = {
+        "observadas": devolucao.instalacao,
+        "servidores": devolucao.servidor,
+        "nomes": devolucao.modelo[:200],
+    }
+    for lista, visto in vistos.items():
         if visto not in andamento[lista]:
             andamento[lista].append(visto)
     return devolucao
@@ -195,6 +201,10 @@ def _formato(conferencia):
     jeito = jeitos[andamento["tentativa"]]
     mensagens = prova.do_formato()
     devolucao = _conversar(conferencia, mensagens, jeito)
+    if andamento["ultima_recusa"] == falhas.TEMPO_ESGOTADO:
+        # O texto daqui é curto: quem não o responde a tempo está parado ou ocupado, e não fora do
+        # formato. A conferência continua daqui quando ele voltar.
+        raise FalhaDoServico(falhas.TEMPO_ESGOTADO, transporte.ESGOTADO)
     andamento["tentativa"] += 1
     obedeceu = (
         devolucao is not None

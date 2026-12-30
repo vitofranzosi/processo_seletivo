@@ -59,6 +59,7 @@ class Migration(migrations.Migration):
                 ("endereco", models.CharField(max_length=500)),
                 ("modelo", models.CharField(max_length=200)),
                 ("instalacoes", models.JSONField(default=list)),
+                ("respondeu_como", models.JSONField(default=list)),
                 ("contexto", models.PositiveIntegerField()),
                 ("raciocinio", models.CharField(blank=True, max_length=16)),
                 ("tokenizer", models.CharField(blank=True, max_length=64)),

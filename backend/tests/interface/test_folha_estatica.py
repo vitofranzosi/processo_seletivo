@@ -301,6 +301,15 @@ QUEM_CARREGA = {
         "convocacao_conferir.html",
         "publicacao_de_convocados.html",
     },
+    # O serviço de IA e a página do assistente, que o conduz (252).
+    "interface/grupos/servico-de-ia.css": {
+        "habilitacao_do_assistente.html",
+        "servico_de_ia_chave.html",
+        "servico_de_ia_conexao.html",
+        "servico_de_ia_conferencia.html",
+        "servico_de_ia_limites.html",
+        "servico_de_ia_modelo.html",
+    },
     "interface/grupos/lista-exigida.css": {"inscricao_detalhe.html", "mesa_inscricao.html"},
     # A coluna das três telas que conduzem um recorte (polimento de 11/11).
     "interface/grupos/conducao-do-recorte.css": {

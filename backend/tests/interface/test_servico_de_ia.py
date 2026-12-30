@@ -221,3 +221,25 @@ def test_pagina_de_conferencia_inexistente_e_404(administradora):
         assert (
             administradora.get(reverse(f"interface:{rota}", args=[inexistente])).status_code == 404
         )
+
+
+@pytest.mark.parametrize("onde", ["listar", "gravar"])
+def test_a_pagina_de_erro_da_depuracao_nao_mostra_a_chave(
+    administradora, litellm, settings, monkeypatch, onde
+):
+    """A homologação roda com `DEBUG`: um defeito nosso não pode mostrar a chave digitada."""
+    settings.DEBUG = True
+    administradora.raise_request_exception = False
+
+    def quebrar(*args, **kwargs):
+        raise RuntimeError("defeito de teste")
+
+    if onde == "listar":
+        monkeypatch.setattr("processo_seletivo.ia.infrastructure.transporte.abrir", quebrar)
+    else:
+        monkeypatch.setattr("processo_seletivo.ia.application.configuracao.record_event", quebrar)
+    resposta = _conectar(administradora, litellm)
+    assert resposta.status_code == 500
+    pagina = resposta.content.decode()
+    assert "defeito de teste" in pagina
+    assert CHAVE not in pagina

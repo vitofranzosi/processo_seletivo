@@ -1,6 +1,6 @@
-{% extends "interface/base.html" %}{% load static interface_extras %}
+{% extends "interface/base.html" %}{% load estaticos static interface_extras %}
 {% block titulo %}Conferência — Serviço de IA{% endblock %}
-{% block estilo_da_pagina %}{% include "interface/_folhas_do_servico_de_ia.html" %}{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/grupos/servico-de-ia.css' %}">{% endblock %}
 {% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} <a href="{% url 'interface:administracao-do-assistente' %}">{{ navegacao.secao_atual }}</a> › <span aria-current="page">Conferir o modelo</span></nav>{% endblock %}
 {% block conteudo %}
 {% comment %}

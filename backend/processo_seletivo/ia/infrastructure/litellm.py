@@ -19,6 +19,7 @@ from urllib.parse import urlsplit
 from processo_seletivo.ia.domain import falhas
 from processo_seletivo.ia.domain.conversa import Devolucao
 from processo_seletivo.ia.domain.falhas import FalhaDoServico
+from processo_seletivo.ia.domain.segredo import Segredo
 from processo_seletivo.ia.infrastructure import transporte
 
 #: Os jeitos conhecidos de desligar o raciocínio, do mais neutro ao mais específico. Não há um que
@@ -40,7 +41,7 @@ class ModeloOferecido:
 
 
 def _autorizacao(chave):
-    return {"Authorization": f"Bearer {chave}"}
+    return {"Authorization": Segredo(f"Bearer {chave}")}
 
 
 def _inteiro(valor):

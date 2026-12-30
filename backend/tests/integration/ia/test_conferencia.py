@@ -180,3 +180,25 @@ def test_modelo_que_nao_conversa_ou_nao_existe_e_recusado(litellm, ator):
             conferencia.iniciar(ator, chave=chave, modelo=modelo)
         assert recusa.value.code == nomes.MODELO_INVALIDO
     assert not ConferenciaDoServico.objects.exists()
+
+
+def test_tempo_esgotado_no_formato_interrompe_e_nao_reprova(litellm, ator):
+    chave = configuracao.conectar(ator, endereco=litellm.endereco, chave=CHAVE)
+    atual = conferencia.iniciar(ator, chave=chave, modelo="conversa-27b")
+    litellm.falha = (504, "")
+    atual = conferencia.avancar(ator, atual.id)
+    assert (atual.estado, atual.falha) == (nomes.INTERROMPIDA, falhas.TEMPO_ESGOTADO)
+    assert atual.itens == {}
+
+
+def test_tempo_esgotado_no_contexto_maior_leva_ao_menor(litellm, ator):
+    litellm.modelos["conversa-27b"]["max_input_tokens"] = 65536
+    chave = configuracao.conectar(ator, endereco=litellm.endereco, chave=CHAVE)
+    atual = conferencia.iniciar(ator, chave=chave, modelo="conversa-27b")
+    atual = conferencia.avancar(ator, atual.id)
+    litellm.falha = (504, "")
+    atual = conferencia.avancar(ator, atual.id)
+    assert atual.estado == nomes.EM_CURSO
+    litellm.falha = None
+    atual = conferencia.avancar(ator, atual.id)
+    assert (atual.estado, atual.andamento["contexto"]) == (nomes.APROVADA, 32768)

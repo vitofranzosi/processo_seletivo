@@ -76,6 +76,8 @@ def _estranha(configuracao, devolucao: Devolucao) -> bool:
     """Se quem respondeu não é quem a conferência viu (FR-15633)."""
     if devolucao.substitutos:
         return True
+    if devolucao.modelo and devolucao.modelo not in configuracao.respondeu_como:
+        return True
     return bool(configuracao.instalacoes) and devolucao.instalacao not in configuracao.instalacoes
 
 

@@ -626,6 +626,8 @@ IA_DESTINOS_AUTORIZADOS = tuple(
     for item in os.getenv("IA_DESTINOS_AUTORIZADOS", "").split(",")
     if item.strip()
 )
+# O que a view declara sensível some do relatório de erro também com `DEBUG` (252).
+DEFAULT_EXCEPTION_REPORTER_FILTER = "processo_seletivo.shared.relatorio_de_erro.FiltroSempreAtivo"
 # O arquivo da chave que cifra a chave de API do serviço de IA no banco (252, FR-15611). Quem o cria
 # é a implantação, sozinha: a subida do contêiner, o `ps-ativar` na VM e o `make preparar` aqui.
 # Independente da `DJANGO_SECRET_KEY`: trocar uma não mexe na outra. Perdido, só se recadastra a
