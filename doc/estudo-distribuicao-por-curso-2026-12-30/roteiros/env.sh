@@ -1,0 +1,1 @@
+export LC_ALL=pt_BR.UTF-8 DJANGO_SETTINGS_MODULE=config.settings.development DB_NAME=ps_estudo_cursos DB_USER=$USER DB_RUNTIME_USER=$USER INTERFACE_SELETOR_IDENTIDADE=true ARQUIVOS_CANDIDATOS_RAIZ=/private/tmp/claude-501/estudo-cursos/arq SORTEIO_FONTE_DE_DEMONSTRACAO=true CENARIOS_DE_TREINAMENTO=true GESTAO_PROVEDOR_INSTITUCIONAL=tests.homologacao.provedor.ProvedorDeHomologacao

@@ -33,4 +33,4 @@
 - [x] T020 Desempenho, telas e regressões, na auditoria consolidada
 - [x] T021 Roteiro para duas pessoas do Cefor (SC-8105)
 - [ ] T022 Aplicar o roteiro com as duas pessoas (SC-8105), quando houver agenda. Não trava as entregas
-- [ ] T023 Depois de cada PR na `main`: a nota das Novidades e a Visão do Sistema
+- [x] T023 Depois dos PRs na `main`: a nota das Novidades e a Visão do Sistema
