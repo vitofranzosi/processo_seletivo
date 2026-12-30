@@ -171,7 +171,7 @@ def test_a_convocada_recebe_o_requerimento_no_momento_declarado(
     entrar_como(client, pessoa)
     resposta = client.get(reverse("portal:requerimento", args=[pessoa.id]))
     assert resposta.status_code == 200
-    assert DECLARACAO in resposta.content.decode()
+    assert "Etapa 1 de 4" in resposta.content.decode()
 
 
 @pytest.fixture

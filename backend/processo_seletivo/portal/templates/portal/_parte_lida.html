@@ -1,0 +1,10 @@
+{% comment %}
+O que a pessoa respondeu numa parte, para conferir (246, UX-4177). O servidor a desenha nas três telas e
+também quando o script pede como ficaria uma mudança: uma forma só de ler cada valor. O que ficou em
+branco se diz no lugar da resposta.
+{% endcomment %}
+<dl class="lidas">
+  {% for linha in lida.linhas %}
+  <div{% if linha.medida %} class="{{ linha.medida }}"{% endif %}><dt>{{ linha.rotulo }}</dt><dd{% if not linha.valor %} class="sem-resposta"{% endif %}>{% if linha.valor %}{{ linha.valor|linebreaksbr }}{% else %}{{ linha.em_branco }}{% endif %}{% if linha.mudou %}<span class="mudou">Alterado. Antes: {{ linha.antes }}</span>{% endif %}</dd></div>
+  {% endfor %}
+</dl>

@@ -838,7 +838,7 @@ que a titularidade é conferida.
 - **UX-052**: O requerimento MUST aparecer como um cartão na área da Inscrição, com o estado dito em
   palavras e sem ajuda visível no cartão — a microcópia de preenchimento mora no *como preencher* da
   tela de preenchimento.
-- **UX-053**: A tela MUST separar visualmente *o que o sistema já sabe* de *o que falta você
+- **UX-053** *(revista pela `246` em 2026-12-29: o que o sistema já sabe fica na parte a que pertence)*: A tela MUST separar visualmente *o que o sistema já sabe* de *o que falta você
   informar*, e MUST dizer de onde veio cada dado já conhecido.
 - **UX-054** *(acrescida pela `189` em 2026-12-15)*: O bloqueio MUST ser anunciado **antes** da
   tentativa: no momento *na inscrição*, a tela da inscrição diz que o envio dela depende do

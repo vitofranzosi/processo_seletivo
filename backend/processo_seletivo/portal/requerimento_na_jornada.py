@@ -11,8 +11,8 @@ vigente; a que chega pela inscrição em rascunho, não. Aceitar `?next=` seria 
 aberto para dizer algo que o sistema já sabe.
 
 **Este módulo responde *para onde*, e não *o que fazer depois de cada ato*.** Enviar *na
-inscrição* volta à inscrição; enviar *na convocação* fica no enviado, como a `118` decidiu;
-guardar volta ao destino; a recusa fica. Quem decide isso é a view, ato a ato.
+inscrição* volta à inscrição; enviar *na convocação* volta à convocação, desde a `246`; salvar e
+sair volta ao destino; a recusa fica. Quem decide isso é a view, ato a ato.
 """
 
 from dataclasses import dataclass
@@ -39,7 +39,6 @@ class Destino:
     contexto: str
     url: str
     voltar: str
-    guardar: str
 
     @property
     def na_inscricao(self) -> bool:
@@ -62,12 +61,11 @@ def destino(inscricao, chamada_vigente) -> Destino:
             CONVOCACAO,
             reverse("portal:convocacao", args=[inscricao.id]),
             "Voltar à convocação",
-            "Guardar e voltar à convocação",
         )
     url = reverse("portal:inscricao", args=[inscricao.id])
     if inscricao.status == Inscricao.Status.RASCUNHO:
-        return Destino(INSCRICAO, url, "Voltar à sua inscrição", "Guardar e voltar à inscrição")
-    return Destino(INSCRICAO_ENVIADA, url, "Voltar à sua inscrição", "Guardar e voltar à inscrição")
+        return Destino(INSCRICAO, url, "Voltar à sua inscrição")
+    return Destino(INSCRICAO_ENVIADA, url, "Voltar à sua inscrição")
 
 
 def avisar_no_cartao(request, texto: str) -> None:

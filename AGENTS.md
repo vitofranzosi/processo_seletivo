@@ -301,6 +301,12 @@ fila, a quem for, sai por `envios.enviar`**, com um tipo e uma frase em `apoio/d
 pedido de código dura até o prazo de guarda, e a limpeza diária só lhe tira os resumos; e o log leva a correlação de toda linha escrita dentro de
 uma requisição, com o código de referência da página de erro nas de erro — `raise_request_exception = False` no cliente de teste mostra a página.
 
+**O Requerimento de Matrícula é uma página por parte (246), e `GET` sem parte abre onde falta algo.** Teste que
+procura um campo ou a declaração na página abre a parte dela (`?parte=contato`, `renda`, `conferir`) e grava antes o que
+a conferência exige; no navegador, `percorrer` e `preencher` (`tests/navegador/test_jornada_do_requerimento.py`) fazem o
+caminho. Campo novo entra numa das tuplas de `portal/requerimento.py` e no template da parte. O script pede a resposta em
+dados (`X-Sem-Recarregar`): ação nova dessa página que devolva HTML a ele aparece à pessoa como falta de internet.
+
 **A base de CEP vem com o sistema (245), e responde também na suíte.** É o arquivo
 `requerimentos/dados/ceps.zip`, lido por faixa a cada consulta: não há tabela, carga nem rotina, e
 ninguém roda nada no servidor. Trocar os dados é rodar `backend/scripts/atualizar_base_de_cep.py` na

@@ -104,6 +104,18 @@ def _conferir_lista(campo, valor, admitidos, rotulo):
         )
 
 
+def ler_data(texto) -> date:
+    """`dd/mm/aaaa`, que é como a tela pede, ou `aaaa-mm-dd`, que é como o navegador preenche.
+
+    `ValueError` no resto, inclusive na data que não existe (246, FR-14806).
+    """
+    valor = str(texto).strip()
+    partes = valor.split("/")
+    if len(partes) == 3 and len(partes[2]) == 4 and all(parte.isdigit() for parte in partes):
+        return date(int(partes[2]), int(partes[1]), int(partes[0]))
+    return date.fromisoformat(valor)
+
+
 def _conferir_data(campo, valor, rotulo):
     """A data como `date`, ou recusa legível. Nunca uma exceção subindo pela pilha."""
     if valor in (None, ""):
@@ -112,11 +124,11 @@ def _conferir_data(campo, valor, rotulo):
         lida = valor
     else:
         try:
-            lida = date.fromisoformat(str(valor).strip())
+            lida = ler_data(valor)
         except ValueError as erro:
             raise DomainError(
                 "field_constraint_violated",
-                f"Informe {rotulo} no formato dia/mês/ano.",
+                f"Confira {rotulo}: escreva dia/mês/ano, como 07/03/1998.",
                 422,
                 campo=campo,
             ) from erro

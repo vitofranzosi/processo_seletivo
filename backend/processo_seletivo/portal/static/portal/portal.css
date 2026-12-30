@@ -587,6 +587,231 @@ details.como-converter li{margin-bottom:.4rem}
    rubrica, e aqui ele e informacao — formato — e nao enfeite. */
 .campo input::placeholder{color:var(--texto-fraco);opacity:1}
 
+/* --------------------------------------------------------------------------------------------
+   O Requerimento de Matrícula em partes (246).
+
+   **Uma composição só, em toda etapa** (UX-4174): à esquerda, do que se trata; à direita, o que se
+   responde ou se confere; no pé, na linha dos campos, para onde ir. É ela que dá sentido à largura do
+   GPS: antes, os campos paravam a dois terços do painel, cada etapa num ponto diferente.
+
+   Quatro tamanhos de texto, e nenhum repetido: a etapa, o assunto, o rótulo e a ajuda. Tudo mora
+   dentro de `.requerimento`, e nenhuma outra tela muda.
+   -------------------------------------------------------------------------------------------- */
+/* O contorno dos campos aqui é mais escuro que o do portal: `--borda` não chega a 3:1 sobre o branco,
+   e é o contorno que diz onde se escreve. */
+.requerimento{--contorno:#858d88;--altura-do-campo:2.875rem;--coluna-do-assunto:16rem;--vao:2.5rem}
+.requerimento [hidden]{display:none}
+.cabeca-do-requerimento{display:grid;gap:.1rem 2rem;margin:0 0 1rem}
+.cabeca-do-requerimento>p{margin:0;font-size:.9375rem;color:var(--texto-fraco)}
+.cabeca-do-requerimento>.voltar{margin:0 0 .35rem}
+.cabeca-do-requerimento>h1{margin:0;font-size:1.25rem}
+.cabeca-do-requerimento .do-edital{display:block}
+.prazo-do-requerimento strong{color:var(--texto);font-weight:600}
+@media (min-width:40rem){
+  .cabeca-do-requerimento .do-edital{display:inline}
+  .cabeca-do-requerimento .do-edital::before{content:"· "}
+}
+@media (min-width:64rem){
+  .cabeca-do-requerimento{grid-template-columns:minmax(0,1fr) auto;align-items:end}
+  .cabeca-do-requerimento>:is(.voltar,h1){grid-column:1/-1}
+}
+.painel.passo{padding:0;overflow:hidden;margin:0}
+.painel.do-enviado{margin-top:1.5rem}
+/* O progresso, no alto do painel. */
+.passos-do-requerimento ol{list-style:none;display:flex;gap:.5rem;margin:0;padding:1.1rem 1.5rem 0}
+.passos-do-requerimento li{flex:1;display:flex;align-items:center;gap:.5rem;min-width:0;padding:0 0 .7rem;
+  font-size:.9375rem;line-height:1.3;color:var(--texto-fraco);border-bottom:3px solid var(--borda)}
+.marca-do-passo{flex:none;display:grid;place-items:center;width:1.5rem;height:1.5rem;border-radius:50%;
+  border:1px solid var(--contorno);background:var(--branco);font-size:.8125rem;font-weight:700}
+.passos-do-requerimento .concluida{color:var(--verde-texto);border-bottom-color:#a9d3b8}
+.passos-do-requerimento .concluida .marca-do-passo{background:var(--verde-claro);border-color:var(--verde-claro)}
+.passos-do-requerimento .atual{color:var(--texto);font-weight:700;border-bottom-color:var(--verde)}
+.passos-do-requerimento .atual .marca-do-passo{background:var(--verde);border-color:var(--verde);color:var(--branco)}
+/* Dentro da inscrição, a barra numerada é a dela, e aqui não há número (UX-4172). */
+.passos-do-requerimento.sem-numero li:not(.concluida) .marca-do-passo{width:.7rem;height:.7rem;margin:0 .1rem}
+.titulo-do-passo{padding:1.5rem 1.5rem 1.25rem}
+.titulo-do-passo>:is(h2,h3){margin:0;font-size:1.625rem;line-height:1.25;font-weight:700}
+.titulo-do-passo>h2:focus{outline:none}
+.titulo-do-passo>p{margin:.35rem 0 0;color:var(--texto-fraco);max-width:var(--leitura)}
+.titulo-do-passo>.posicao{margin:0 0 .1rem;font-size:.875rem}
+/* Cada assunto. */
+.assunto{border-top:1px solid var(--borda);padding:1.4rem 1.5rem 1.5rem;display:grid;gap:.9rem var(--vao)}
+.assunto :is(h3,h4){margin:0;font-size:1.125rem;font-weight:700;line-height:1.4}
+.sobre-o-assunto p{margin:.25rem 0 0;font-size:.9375rem;line-height:1.5;color:var(--texto-fraco)}
+.respostas-do-assunto{min-width:0}
+.respostas-do-assunto>p{margin:0}
+.assunto .opcional{font-size:.9375rem;font-weight:400;color:var(--texto-fraco)}
+/* O título do assunto já diz que é opcional: repetido em cada rótulo, só fazia barulho. */
+.tudo-opcional .campo .opcional{display:none}
+/* **Doze colunas, e toda linha fecha na margem direita** (UX-4170). `[data-endereco]` é só o bloco que
+   aparece depois do CEP: os campos dele são da mesma grade. */
+.campos-do-passo{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:1rem 1.1rem;align-items:start}
+.campos-do-passo [data-endereco]{display:contents}
+.campos-do-passo [data-endereco][hidden]{display:none}
+.requerimento .campo,.lido{grid-column:1/-1;max-width:none;min-width:0;margin:0;gap:0}
+.requerimento .campo.metade,.lido.metade{grid-column:span 6}
+.requerimento .campo.um-terco{grid-column:span 4}
+.requerimento .campo.dois-tercos{grid-column:span 8}
+fieldset.campo{border:0;padding:0;min-width:0}
+.requerimento .campo>label,.requerimento .campo>legend,.nome-do-lido{display:block;margin:0 0 .3rem;padding:0;
+  font-size:.9375rem;font-weight:600;line-height:1.4;color:var(--texto)}
+.requerimento .campo .opcional{font-size:.875rem}
+.requerimento .campo :is(input:not([type=checkbox],[type=radio]),select,textarea){display:block;width:100%;max-width:none;
+  margin:0;padding-left:.75rem;border-color:var(--contorno);border-radius:6px}
+.requerimento .campo :is(input:not([type=checkbox],[type=radio]),select){height:var(--altura-do-campo)}
+.requerimento .campo select{appearance:none;padding-right:2.25rem;background:var(--branco) url("seta.svg") no-repeat right .8rem center/.75rem}
+.requerimento .campo select:disabled{color:var(--texto-fraco);background-color:var(--fundo);border-color:var(--borda);opacity:1}
+.requerimento .campo .dica,.lido .dica{display:block;margin:.3rem 0 0;font-size:.875rem;line-height:1.5;color:var(--texto-fraco)}
+.requerimento .campo .dica[hidden]{display:none}
+.requerimento .campo.com-erro :is(input,select,textarea),.campo.com-erro .opcoes-em-linha label{border-color:var(--vermelho)}
+.opcoes-em-linha{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+.campo .opcoes-em-linha label{display:flex;align-items:center;gap:.4rem;height:var(--altura-do-campo);padding:0 .7rem;
+  border:1px solid var(--contorno);border-radius:6px;background:var(--branco);font-weight:400;cursor:pointer}
+.campo .opcoes-em-linha label:has(:checked){border-color:var(--verde);background:var(--verde-claro);font-weight:600}
+.campo .opcoes-em-linha input{width:auto;margin:0;accent-color:var(--verde)}
+/* O que já se sabe é texto, e não um campo que não se pode mudar (UX-4175). */
+.valor-do-lido{display:block;overflow-wrap:anywhere;line-height:1.5}
+.lido.na-altura-do-campo .valor-do-lido{display:flex;align-items:center;min-height:var(--altura-do-campo);font-size:1.0625rem}
+.lido a{display:inline-block;padding:.2rem 0}
+.so-o-link{align-self:end;margin-bottom:-.2rem}
+/* **O rótulo de duas linhas não desalinha a linha.** A fonte é a do aparelho, e com uma mais larga
+   "Data de nascimento Falta" quebrava e empurrava só o campo dele. Cada campo ocupa quatro faixas da
+   grade de fora — rótulo, controle e os recados embaixo —, e o rótulo mais alto vale para todos. O vão
+   sai do campo, e não da grade: faixa sem recado não abre buraco. */
+@supports (grid-template-rows:subgrid){
+  .assunto:not(.quem-e) .campos-do-passo{row-gap:0;margin-bottom:-1rem}
+  .assunto:not(.quem-e) .campos-do-passo :is(.campo,.lido){grid-row:span 4;padding-bottom:1rem}
+  .assunto:not(.quem-e) .campos-do-passo :is(div.campo,.lido):not([hidden]){display:grid;grid-template-rows:subgrid;
+    grid-template-columns:minmax(0,1fr)}
+  .campos-do-passo :is(div.campo>label,.lido>.nome-do-lido){align-self:end}
+}
+/* As faixas da renda descem pela coluna, na ordem do valor (UX-4176). A última não é faixa: é preferir
+   não dizer, e fica à parte. */
+.requerimento .pergunta>legend{margin:0 0 .5rem;font-size:1.0625rem}
+.faixas{display:grid;gap:0 1.1rem}
+.requerimento .faixas label{position:relative;display:flex;align-items:center;gap:.65rem;min-height:44px;margin:0 -.6rem;
+  padding:.35rem .6rem;border-radius:6px;font-weight:400;cursor:pointer}
+.faixas label:hover{background:var(--fundo)}
+.requerimento .faixas label:has(:checked){background:var(--verde-claro);font-weight:600}
+.requerimento .faixas input{width:1.2rem;height:1.2rem;margin:0;flex:none;accent-color:var(--verde)}
+.requerimento .faixas label:last-child{margin-top:1rem}
+.faixas label:last-child::before{content:"";position:absolute;top:-.5rem;left:.6rem;right:.6rem;border-top:1px solid var(--borda)}
+.exemplo-da-renda>summary,.documentos-recolhidos>summary{cursor:pointer;width:fit-content;min-height:44px;line-height:44px;
+  color:var(--verde-texto);font-weight:600}
+.exemplo-da-renda>summary{font-size:.9375rem}
+.exemplo-da-renda>summary:hover,.documentos-recolhidos>summary:hover{text-decoration:underline}
+.exemplo-da-renda>p{padding:.1rem 0 .1rem .9rem;border-left:3px solid var(--borda)}
+.documentos-recolhidos[open]>summary{margin-bottom:.4rem}
+/* O que ficou em branco se diz ao lado do rótulo, com uma palavra (UX-4171): a página não cresce, e a
+   frase fica para o que precisa de explicação. */
+.falta{margin-left:.35rem;padding:.05rem .45rem;border-radius:var(--raio-pilula);background:var(--vermelho-fundo);
+  color:var(--vermelho);font-size:.8125rem;font-weight:700;white-space:nowrap}
+.marcar{display:flex;gap:.6rem;align-items:flex-start;margin:0;padding:.55rem 0;font-weight:600}
+.marcar input{width:1.3rem;height:1.3rem;margin:.15rem 0 0;flex:none;accent-color:var(--verde)}
+.marcar~*{margin-top:.6rem}
+.respostas-do-assunto>.ajuda-da-prova{margin:.4rem 0 0;font-size:.9375rem;line-height:1.5;color:var(--texto-fraco)}
+.respostas-do-assunto.aviso{max-width:none;margin:0}
+/* O pé do painel: o que está salvo de um lado, para onde ir do outro. */
+.pe-do-passo{border-top:1px solid var(--borda);background:var(--fundo);padding:1.1rem 1.5rem;display:grid;
+  gap:.8rem var(--vao);align-items:center}
+.acoes-do-passo{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem 1.5rem;margin:1.1rem 0 0}
+.pe-do-passo .acoes-do-passo{margin:0}
+.acoes-do-passo .principal{width:auto;min-width:12rem;min-height:var(--controle-g)}
+.discreto{border:0;background:none;padding:.7rem .1rem;font:inherit;font-weight:600;color:var(--verde-texto);
+  cursor:pointer;text-decoration:none}
+.discreto:hover{text-decoration:underline}
+.principal[disabled],.discreto[disabled]{opacity:.65;cursor:progress}
+.salvo{margin:0;font-size:.9375rem;line-height:1.5;color:var(--texto-fraco)}
+.salvo strong{color:var(--texto);font-weight:600}
+.faltam{margin:0 0 .8rem;font-weight:600;color:var(--vermelho)}
+.recado-do-salvamento{margin:0 0 .8rem;padding:.75rem 1rem;max-width:var(--leitura);background:var(--amarelo-fundo);
+  border-left:4px solid var(--amarelo)}
+.recado-do-salvamento p{margin:0 0 .6rem}
+.recado-do-salvamento .secundario{margin:0 .6rem .3rem 0}
+.ajuda-no-fim{margin:1rem 0 0;font-size:.9375rem;color:var(--texto-fraco)}
+/* A leitura para conferir (UX-4177): o rótulo pequeno em cima, e o valor maior que ele. */
+.assunto.para-conferir{grid-template-columns:minmax(0,1fr) auto}
+.para-conferir>.respostas-do-assunto{grid-column:1/-1}
+.editar{align-self:start;border:0;background:none;padding:0;font:inherit;font-size:.9375rem;font-weight:600;line-height:1.575rem;
+  color:var(--verde-texto);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.lidas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem 1rem;margin:0}
+.lidas>div{grid-column:1/-1;min-width:0}
+.lidas>.curta{grid-column:auto}
+.lidas dt{font-size:.875rem;line-height:1.4;color:var(--texto-fraco)}
+.lidas dd{margin:.05rem 0 0;font-size:1.0625rem;line-height:1.5;overflow-wrap:anywhere}
+.lidas .sem-resposta{font-size:1rem;color:var(--texto-fraco)}
+.mudou{display:block;color:var(--amarelo);font-size:.875rem}
+.texto-da-declaracao{font-size:1.0625rem}
+.declarar .papel{border:0;padding:.55rem 0;margin:0}
+.declarar .papel input{width:1.3rem;height:1.3rem;margin:.15rem 0 0;accent-color:var(--verde)}
+.declarar .papel label{font-weight:600}
+/* A parte aberta para editar, na atualização: um fio verde a reúne, e o nome dela fica um passo acima
+   dos assuntos que ela tem. */
+.parte-da-atualizacao:has(>[data-edicao]:not([hidden])){box-shadow:inset 4px 0 0 var(--verde)}
+.parte-da-atualizacao:has(>[data-edicao]:not([hidden]))>.para-conferir h3{font-size:1.375rem}
+.parte-da-atualizacao .assunto h4{font-size:1.0625rem}
+.concluir-a-parte{border-top:1px solid var(--borda);margin:0;padding:1.1rem 1.5rem}
+@media (min-width:40rem){
+  /* A barra já numera; a frase fica para quem ouve a tela. */
+  .titulo-do-passo>.posicao{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .requerimento .campo.tomar-3,.lido.tomar-3{grid-column:span 3}
+  .requerimento .campo.tomar-4,.lido.tomar-4{grid-column:span 4}
+  .lido.tomar-5{grid-column:span 5}
+  .requerimento .campo.tomar-6{grid-column:span 6}
+  .requerimento .campo.tomar-8{grid-column:span 8}
+  .lido.tomar-9{grid-column:span 9}
+  .faixas{grid-template:repeat(4,auto) / repeat(2,minmax(0,1fr));grid-auto-flow:column}
+  .faixas label:nth-child(n+4){grid-column:2}
+  .faixas label:nth-child(4){grid-row:1}
+  .faixas label:last-child{grid-row:4;grid-column:1/-1}
+  .lidas{grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem 1.5rem}
+  .lidas>div{grid-column:auto}
+  .lidas>.larga:nth-child(2){grid-column:span 2}
+  .acoes-do-passo .sair-daqui{margin-left:auto}
+}
+@media (min-width:40rem) and (max-width:63.99rem){
+  .passos-do-requerimento li{font-size:.875rem}
+}
+/* Quatro campos só cabem lado a lado com o rótulo numa linha: abaixo disto ele quebrava, e empurrava
+   só o campo dele para baixo. */
+@media (min-width:40rem) and (max-width:77.99rem){
+  .requerimento .campo.tomar-3,.lido.tomar-3:not(.do-cpf){grid-column:span 6}
+}
+@media (min-width:64rem){
+  .assunto,.pe-do-passo{grid-template-columns:var(--coluna-do-assunto) minmax(0,1fr)}
+  .assunto.para-conferir{grid-template-columns:var(--coluna-do-assunto) minmax(0,1fr) 3rem}
+  .para-conferir>.respostas-do-assunto{grid-column:2;grid-row:1}
+  .para-conferir>.editar{grid-column:3;grid-row:1;justify-self:end}
+  .respostas-do-assunto>.marcar,.documentos-recolhidos>summary{margin-top:-.6rem}
+  .concluir-a-parte{padding-left:calc(1.5rem + var(--coluna-do-assunto) + var(--vao))}
+}
+@media (max-width:39.99rem){
+  /* De borda a borda: 32 px a mais para escrever. */
+  /* O CEP divide a linha com a cidade que ele achou. */
+  .campos-do-passo:has(#municipio-do-cep:not([hidden])) .campo.do-cep{grid-column:span 6}
+  .painel.passo{margin-left:-1rem;margin-right:-1rem;border-left:0;border-right:0;border-radius:0}
+  /* Quatro nomes não cabem em 375 px: ficam os traços, e o nome da etapa é o título do painel. */
+  .passos-do-requerimento ol{gap:.3rem;padding:1rem 1rem 0}
+  .passos-do-requerimento li{height:4px;padding:0;border:0;border-radius:2px;background:var(--borda)}
+  .passos-do-requerimento .concluida{background:#a9d3b8}
+  .passos-do-requerimento .atual{height:6px;margin-top:-1px;background:var(--verde)}
+  .passos-do-requerimento li>*{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .titulo-do-passo{padding:.8rem 1rem 1.1rem}
+  .titulo-do-passo>:is(h2,h3){font-size:1.5rem}
+  .assunto,.concluir-a-parte{padding:1.2rem 1rem 1.4rem}
+  .pe-do-passo{padding:1rem}
+  .pe-do-passo>.salvo{order:2}
+  .acoes-do-passo{justify-content:space-between;gap:.2rem 1rem}
+  .acoes-do-passo .principal{width:100%;}
+  /* Quem a pessoa é cabe em duas linhas: aqui só se confere. */
+  .assunto.quem-e{padding:0 1rem 1.1rem;border-top:0;gap:0}
+  .quem-e>.sobre-o-assunto,.quem-e .nome-do-lido{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .quem-e>.campos-do-passo{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .9rem;font-size:.9375rem;color:var(--texto-fraco)}
+  .quem-e .lido:first-child{flex:1 0 100%;color:var(--texto);font-weight:600}
+  .quem-e .do-cpf .valor-do-lido::before{content:"CPF "}
+  .titulo-do-passo:has(+.quem-e){padding-bottom:.35rem}
+}
+
 /* Rótulo pequeno em cima do valor: o olho encontra o valor sem atravessar o rótulo, e em 375px
    nada precisa de duas colunas para caber. */
 .identificacao{display:grid;gap:.75rem;margin:0 0 .75rem}
