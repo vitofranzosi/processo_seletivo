@@ -39,6 +39,8 @@ Os placeholders:
 | `<HOST_BACKUP>` | servidor de backup fora da VM |
 | `<EMAIL_ALERTA>` | quem recebe os alertas |
 | `<IP_MONITORAMENTO>` | origem do monitoramento externo |
+| `<ifes-ads>` | domínio do ifes-ads do mesmo ambiente (§21.5) |
+| `<MARCO>` | instante anterior à primeira publicação de Edital, ISO 8601 com fuso (§21.5) |
 
 ---
 
@@ -206,6 +208,7 @@ Recomendação. Nada disto está no repositório.
 | `/etc/processoseletivo/app.env` | ambiente de runtime, **com segredos** | root:root, 0600 | **não**: fica no cofre (§10) |
 | `/etc/processoseletivo/migracao.env` | credencial do papel de migração | root:root, 0600 | **não**: fica no cofre |
 | `/etc/processoseletivo/restic.env`, `restic.senha` | acesso ao repositório de backup | root:root, 0600 | **não**: fica no cofre |
+| `/etc/processoseletivo/integracao-ifes-ads.segredo` | o segredo da integração com o ifes-ads, se ela for ligada (§21.5) | processoseletivo, 0400 | **não**: fica no cofre |
 | `/etc/processoseletivo/alerta.env` | destinatário dos alertas | root:root, 0600 | sim |
 | `/etc/processoseletivo/gunicorn.conf.py` | configuração do gunicorn | root, 0644 | sim |
 | `/var/lib/processoseletivo/arquivos/` | **documentos dos candidatos** | processoseletivo, 0700 | **sim** |
@@ -880,7 +883,7 @@ nomeia a variável.
 | `DJANGO_TRUST_PROXY_SSL_HEADER` | obrigatória **nesta topologia** | `true` | Sem ela, `request.is_secure()` é falso atrás do nginx: o redirecionamento HTTPS entra em laço e o CSRF recusa todo POST (`production.py:358-359`) |
 | `RENUNCIA_A_VAGA` | opcional | **ausente**, até as validações | A renúncia à vaga (`208`) nasce desligada em produção. Ligada (`true`), exige a variável abaixo |
 | `RENUNCIA_A_VAGA_VALIDACAO` | obrigatória com a anterior | o número do processo ou do documento com as respostas às perguntas PN-1 a PN-4 e PN-6 da `208` | Recusa ligar sem ela. Antes de ligar, rode `ps-manage inventariar_desistencias`: ele lista, sem nomes, quem desistiu quando a desistência valia só numa lista |
-| `INTEGRACAO_IFES_ADS` | opcional | **ausente**, até o encarregado de dados e a política de privacidade | O envio dos eventos de conversão ao ifes-ads (`210`) nasce desligado. Desligado, nada se perde: os atos ficam gravados e são enviados quando ele for ligado, desde o marco. Ligado (`true`), exige as três variáveis abaixo, e a §21.4 diz o timer e a troca do segredo |
+| `INTEGRACAO_IFES_ADS` | opcional | **`false`**, até o encarregado de dados e a política de privacidade | O envio dos eventos de conversão ao ifes-ads (`210`) nasce desligado. Desligado, nada se perde: os atos ficam gravados e são enviados quando ele for ligado, desde o marco. Ligado (`true`), exige as três variáveis abaixo **e o mesmo segredo no servidor do ifes-ads**. O passo a passo, na ordem, é a §21.5 |
 | `INTEGRACAO_IFES_ADS_URL` | obrigatória com a anterior | `https://<ifes-ads>/api/v1/processo-seletivo/eventos/` | Recusa sem `https://`, com credencial, consulta ou fragmento |
 | `INTEGRACAO_IFES_ADS_SEGREDO_ARQUIVO` | obrigatória com a anterior | `/etc/processoseletivo/integracao-ifes-ads.segredo` | **O caminho**, e não o segredo. O arquivo tem 32 bytes ou mais, é lido a cada execução e nunca aparece em log |
 | `INTEGRACAO_IFES_ADS_DESDE` | obrigatória com a anterior | um instante **anterior à primeira publicação de edital em produção**, ISO 8601 com fuso | O marco. Atos anteriores a ele nunca são enviados; por isso ele nasce antes da primeira publicação, e não no dia em que se liga a integração |
@@ -970,7 +973,16 @@ DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS=false
 DJANGO_SECURE_HSTS_PRELOAD=false
 DJANGO_TRUST_PROXY_SSL_HEADER=true
 DIAGNOSTICO_EVIDENCIAS_DIR=/var/lib/processoseletivo/evidencias
+INTEGRACAO_IFES_ADS=false
+INTEGRACAO_IFES_ADS_URL=https://<ifes-ads>/api/v1/processo-seletivo/eventos/
+INTEGRACAO_IFES_ADS_SEGREDO_ARQUIVO=/etc/processoseletivo/integracao-ifes-ads.segredo
+INTEGRACAO_IFES_ADS_DESDE=<MARCO>
 ```
+
+**As quatro linhas do ifes-ads entram já, com a chave em `false`.** Desligada, nenhuma das outras três é
+exigida, e o arquivo do segredo ainda nem existe. O que importa agora é o **marco**, um instante
+anterior à primeira publicação de Edital: quem ligar a integração meses depois já o encontra certo. Não
+mude a chave para `true` aqui. O passo a passo, que envolve também o servidor do ifes-ads, é a §21.5.
 
 **Os dois arquivos do LDAP.** A aplicação os lê a cada entrada, e por isso eles são legíveis pelo grupo
 dela, e só por ele. A senha é digitada no editor, e o arquivo não tem mais nada:
@@ -1020,6 +1032,7 @@ sudo -u processoseletivo test -w /var/lib/processoseletivo/evidencias && echo "G
 - `DB_RUNTIME_PASSWORD` e `DB_MIGRATION_PASSWORD` — regeneráveis na restauração, mas é mais simples
   ter;
 - a senha do SMTP e a da conta técnica do LDAP;
+- o segredo da integração com o ifes-ads, quando for gerado (§21.5);
 - mais tarde, a senha do restic (§18) — **insubstituível**: sem ela, o backup é ilegível.
 
 **Como verificar:**
@@ -2262,7 +2275,7 @@ gestão, com o LDAP configurado e o primeiro Administrador institucional concedi
 | **Documentos dos candidatos** | `/var/lib/processoseletivo/arquivos` | restic, diário, **depois** do dump |
 | Histórico de implantações | `/var/lib/processoseletivo/implantacoes.log` | restic |
 | Configuração sem segredo: nginx, units, scripts, `gunicorn.conf.py` | `/etc/...`, `/usr/local/sbin/ps-*` | restic |
-| **Segredos**: `app.env`, `migracao.env`, senha do restic, chave TLS institucional | `/etc/processoseletivo`, `/etc/ssl` | **fora do backup: no cofre institucional** |
+| **Segredos**: `app.env`, `migracao.env`, senha do restic, segredo do ifes-ads, chave TLS institucional | `/etc/processoseletivo`, `/etc/ssl` | **fora do backup: no cofre institucional** |
 | Código | GitHub e `repo.git` | reconstruível pelo SHA do `implantacoes.log` |
 
 **Por que o banco antes dos arquivos.** Os arquivos copiados depois do dump são um **superconjunto**
@@ -2405,9 +2418,11 @@ Execute as §§ 5 a 9 e a §10, com estas diferenças:
 - As senhas dos papéis do banco podem ser novas: o `provisionar_papeis` as redefine.
 - **O mesmo commit** que estava em produção, tirado do `implantacoes.log` restaurado:
   `ps-construir <SHA>`, **sem ativar** ainda.
+- **Com a integração do ifes-ads ligada** (`INTEGRACAO_IFES_ADS=true`), recrie antes o arquivo do
+  segredo, com o valor do cofre (§21.5, passo 4). Sem ele, a aplicação não sobe.
 - Num **teste** de restauração, use `<DOMINIO_DE_TESTE>` e outra caixa de SMTP. Deixe
   `DJANGO_EMAIL_BACKEND` apontando para uma caixa de teste, para que nenhuma mensagem chegue a
-  candidato real.
+  candidato real, e **`INTEGRACAO_IFES_ADS=false`**, para que nada chegue ao ifes-ads de produção.
 
 ### 19.3 Banco
 
@@ -2794,7 +2809,8 @@ I-5: sessões e desafios não têm outra rotina no projeto.
 `AVISOS_AOS_CANDIDATOS` vem ligada por padrão.
 
 **Os eventos de conversão ao ifes-ads** (`210`): a unidade pode ser ligada já. Com
-`INTEGRACAO_IFES_ADS` ausente, cada execução sai com 0 sem enviar nada nem gravar nada.
+`INTEGRACAO_IFES_ADS` ausente ou `false`, cada execução sai com 0 sem enviar nada nem gravar nada.
+**Ligar a unidade não liga a integração**: isso é a §21.5.
 
 ```bash
 sudo systemctl enable --now ps-verificar.timer ps-diagnostico.timer ps-limpeza.timer ps-avisos.timer ps-ifes-ads.timer
@@ -2808,18 +2824,10 @@ rascunhos antigos: o descarte deles depende da política (B-2).
 **O `ps-ifes-ads` só alerta quando alguém precisa agir** (`210`, FR-11423): falha definitiva nova,
 relógio fora da janela de 5 minutos do ifes-ads, ou evento pendente há mais de 24 horas (este, uma
 vez por dia). Integração desligada, outra execução em curso e o ifes-ads fora do ar por pouco tempo
-são estados normais, e o evento segue sozinho até o prazo de 7 dias. Para ligar, a ordem é a do
-`specs/210-eventos-de-conversao-ao-ifes-ads/quickstart.md`, §1 e §2: o encarregado de dados e a
-menção na política de privacidade vêm **antes**. Diante de um alerta, `ps-manage
-situacao_dos_eventos_ao_ifes_ads` mostra, sem dado pessoal, o que falhou e por quê; resolvida a
-causa, `ps-manage liberar_eventos_ao_ifes_ads --tipo <tipo> --motivo "…" --por "<login>"` devolve
-os eventos em falha definitiva à fila. O ifes-ads reconhece repetição pelo `id_evento`, então
-liberar a mais não duplica nada.
-
-**Trocar o segredo** não exige reinício, porque ele é lido a cada execução: a equipe do ifes-ads
-configura o novo como atual e mantém o antigo como anterior; aqui se grava o novo no arquivo
-(`install -m 0400 -o processoseletivo`); lá se remove o antigo. **O NTP é requisito**: o
-`ps-verificar` (§21.3) já alerta relógio sem sincronia, e é ele que evita o `fora_da_janela`.
+são estados normais, e o evento segue sozinho até o prazo de 7 dias. Diante de um alerta, `ps-manage
+situacao_dos_eventos_ao_ifes_ads` mostra, sem dado pessoal, o que falhou e por quê, e a tabela "Quando
+algo falha" da §21.5 diz o que fazer. **O NTP é requisito**: o `ps-verificar` (§21.3) já alerta relógio
+sem sincronia, e é ele que evita o `fora_da_janela`.
 
 **Como verificar:**
 
@@ -2832,6 +2840,336 @@ sudo systemctl start ps-limpeza.service;   journalctl -u ps-limpeza -n 3 --no-pa
 # teste do alerta: deve chegar um e-mail em <EMAIL_ALERTA>
 sudo systemctl start ps-alerta@teste.service
 ```
+
+### 21.5 Ligar a integração com o ifes-ads
+
+**Para que serve.** O ifes-ads é o sistema de campanhas de divulgação do Ifes. Com a integração
+ligada, o GPS avisa a ele cada Edital publicado, inscrição enviada ou cancelada, convocação e
+desfecho, e a equipe de divulgação passa a ver quantas inscrições e matrículas cada campanha gerou.
+
+**É opcional, e não bloqueia o go-live.** Desligada, o GPS funciona inteiro, e o ifes-ads só fica sem
+as inscrições e as matrículas de cada campanha. Ligada depois, os atos já praticados seguem, desde que
+o marco (passo 8) esteja certo. **Nenhuma inscrição espera o ifes-ads**: com ele fora do ar, o
+candidato não percebe nada.
+
+**A chave é uma só, e mora nos dois servidores.** Cada aviso vai assinado com um segredo que os dois
+lados conhecem. O GPS assina com ele, e o ifes-ads confere com ele. **Configurar só um lado não
+funciona**, e os dois valores têm de ser idênticos:
+
+| | No GPS | No ifes-ads |
+|---|---|---|
+| Servidor | esta VM | o da aplicação, com Apache. O do Celery não precisa do segredo |
+| Onde fica o segredo | num arquivo só dele: `/etc/processoseletivo/integracao-ifes-ads.segredo` | numa linha do `.env` da aplicação: `INTEGRACAO_PROCESSO_SELETIVO_HMAC_SEGREDO=` |
+| O que liga | `INTEGRACAO_IFES_ADS=true` no `app.env` | a presença do segredo no `.env`. Sem ele, a rota responde `503` |
+| Depois de mudar o segredo | nada: é lido a cada execução | reiniciar o Apache |
+
+**A ordem importa: primeiro o ifes-ads fica pronto para receber, e só depois o GPS começa a enviar.**
+Na ordem inversa, o GPS fica tentando e alertando. E, se os segredos forem diferentes, os envios caem em
+falha definitiva e só voltam à fila liberados à mão.
+
+| Passo | O que | Onde |
+|---|---|---|
+| 1 | Autorização institucional | fora dos servidores |
+| 2 | Conferir que a rota existe no ifes-ads | ifes-ads, conferido do GPS |
+| 3 | Liberar a rede e conferir os relógios | os dois |
+| 4 | Gerar o segredo, **uma vez só** | GPS |
+| 5 | Levar o segredo pelo cofre | do GPS para o ifes-ads |
+| 6 | Gravar o segredo e reiniciar o Apache | ifes-ads |
+| 7 | Conferir que os dois segredos são iguais | os dois |
+| 8 | Preencher o `app.env`, **ainda desligado** | GPS |
+| 9 | Testar a chamada assinada, sem enviar dado nenhum | GPS |
+| 10 | Ligar | GPS |
+| 11 | Confirmar a entrega | os dois |
+
+Os passos 1 a 9 não enviam nada, e podem ser feitos com dias de antecedência. O roteiro da equipe do
+ifes-ads está no repositório dela, em `docs/implantacao-h17-integracao-processo-seletivo.md`: os
+passos 2, 3 e 6 daqui são as fases A e B de lá. **Homologação tem o segredo dela**, e aponta para o
+ifes-ads de homologação: nunca reuse o segredo nem o endereço de produção.
+
+**[admin]** nos dois servidores.
+
+#### 1. Autorização institucional
+
+**Sem os dois itens, pare aqui.** A inscrição enviada leva o CPF e os e-mails do candidato, para o
+ifes-ads achar a campanha que o alcançou; ele não os guarda.
+
+- O **encarregado de dados** respondeu sobre a finalidade (medir a eficácia da divulgação
+  institucional dos processos seletivos) e a base legal, e a resposta está registrada. Leve também
+  que o marco do passo 8 alcança inscrições enviadas antes do dia em que se liga.
+- A **política de privacidade institucional do Ifes**, já publicada, menciona esse uso.
+
+#### 2. Conferir que a rota existe no ifes-ads
+
+**No GPS.** Troque `<ifes-ads>` pelo domínio do ambiente:
+
+```bash
+curl -s -w ' HTTP %{http_code}\n' -X POST -H 'Content-Type: application/json' -d '{}' \
+  https://<ifes-ads>/api/v1/processo-seletivo/eventos/
+```
+
+| Resposta | Significado |
+|---|---|
+| `{"erro": "integracao_desligada"} HTTP 503` | **o esperado aqui**: a rota existe, e falta o segredo |
+| `HTTP 404` | a versão do ifes-ads em produção ainda não tem a integração: peça a fase A do roteiro dele |
+| `HTTP 403` | o Apache já restringe a rota, e o IP desta VM não está na lista: passo 3 |
+| `HTTP 401` | já há um segredo lá. Descubra qual é antes de gerar outro |
+| `HTTP 000` | sem conexão: DNS, firewall ou certificado. Repita com `curl -v` |
+
+#### 3. Liberar a rede e conferir os relógios
+
+**No ifes-ads.** A rota só pode aceitar o servidor do GPS, e só por HTTPS. No *virtual host* HTTPS:
+
+```apache
+<Location "/api/v1/processo-seletivo/">
+    Require ip <IP_DE_SAIDA_DO_GPS>
+    LimitRequestBody 65536
+</Location>
+```
+
+E no da porta 80:
+
+```apache
+<Location "/api/v1/processo-seletivo/">
+    Require all denied
+</Location>
+```
+
+```bash
+sudo apachectl configtest && sudo systemctl reload apache2
+```
+
+- **O IP de saída pode não ser o `<IP_DO_SERVIDOR>`**, se a VM sair por NAT. O valor certo é o que o
+  registro de acesso do Apache mostrou para o `curl` do passo 2.
+- **Com proxy ou balanceador na frente do Apache**, o `Require ip` vê o IP do proxy. O roteiro do
+  ifes-ads diz como tratar (`mod_remoteip`).
+
+**Nos dois servidores**, o relógio. Com mais de 5 minutos de diferença, toda chamada é recusada:
+
+```bash
+timedatectl | grep -i synchronized     # System clock synchronized: yes
+```
+
+**Como verificar:** o `curl` do passo 2 continua respondendo `503` a partir do GPS, e responde `403` a
+partir de qualquer outra máquina.
+
+#### 4. Gerar o segredo, uma vez só
+
+**No GPS.** São 32 bytes aleatórios, em 64 caracteres hexadecimais. O valor nasce dentro do arquivo:
+não aparece na tela, nem no histórico do shell, nem no registro do `sudo`.
+
+```bash
+sudo sh -c 'f=/etc/processoseletivo/integracao-ifes-ads.segredo
+  if [ -s "$f" ]; then echo "JÁ EXISTE: não gere outro"; exit 1; fi
+  install -m 0400 -o processoseletivo -g processoseletivo /dev/null "$f"
+  openssl rand -hex 32 > "$f" && echo "segredo gravado"'
+sudo stat -c '%a %U:%G %n' /etc/processoseletivo/integracao-ifes-ads.segredo   # 400 processoseletivo:processoseletivo
+```
+
+- **Um lado só gera.** O roteiro do ifes-ads também ensina a gerar o segredo (B4). Se a equipe de lá
+  já gerou, não rode o bloco acima: crie o arquivo vazio com a linha do `install`, trocando `"$f"`
+  pelo caminho, e cole o valor do cofre com
+  `sudo -e /etc/processoseletivo/integracao-ifes-ads.segredo`.
+- **Não invente o valor nem use gerador de senha de site.** Os dois lados recusam segredo com menos
+  de 32 bytes.
+
+#### 5. Levar o segredo pelo cofre
+
+O caminho entre os dois servidores é o **cofre institucional de senhas** (§10.2). **No GPS**, sem
+compartilhar nem gravar a tela:
+
+```bash
+sudo cat /etc/processoseletivo/integracao-ifes-ads.segredo     # → COFRE, agora
+clear
+```
+
+- Dê ao item um nome que diga o ambiente, por exemplo "GPS ↔ ifes-ads — PRODUÇÃO", e acesso só a quem
+  administra os dois servidores.
+- **Nunca por e-mail, chat, chamado, documento ou captura de tela**, e nunca num repositório. Segredo
+  que passou por um desses é segredo vazado: gere outro.
+- **O arquivo não entra no backup** (§18.1). A cópia do cofre é a que serve na restauração.
+
+#### 6. Gravar o segredo no ifes-ads
+
+**No servidor da aplicação do ifes-ads.** Abra o arquivo no editor e cole o valor do cofre. Não use
+`echo` com o valor: ele ficaria no histórico.
+
+```bash
+sudo -e /var/www/html/ifes-ads/.env
+```
+
+```
+INTEGRACAO_PROCESSO_SELETIVO_HMAC_SEGREDO=<o valor do cofre>
+```
+
+Uma linha só, sem aspas e sem espaço em volta do `=`. Se a linha já existir vazia, preencha-a em vez
+de criar outra. Depois:
+
+```bash
+sudo grep -c '^INTEGRACAO_PROCESSO_SELETIVO_HMAC_SEGREDO=' /var/www/html/ifes-ads/.env    # 1
+sudo stat -c '%a %U:%G' /var/www/html/ifes-ads/.env    # o último dígito é 0: ninguém de fora do grupo lê
+curl -s -o /dev/null -w '%{http_code}\n' https://<ifes-ads>/.env    # 403 ou 404, e NUNCA 200
+sudo systemctl restart apache2
+```
+
+**Um `200` na terceira linha é incidente**: o `.env` está público, com este e todos os outros segredos
+do ifes-ads. Pare, bloqueie o acesso e troque todos.
+
+**Como verificar:** o `curl` do passo 2, **no GPS**, passa de `503` para
+`{"erro": "assinatura_invalida"} HTTP 401`. O 401 é o certo: a rota já tem o segredo, e recusou uma
+chamada sem assinatura. Se continuar `503`, o Apache não foi reiniciado, ou o segredo é curto.
+
+#### 7. Conferir que os dois segredos são iguais
+
+Compare a impressão digital, que não revela o valor e pode ser dita por telefone ou chat.
+
+```bash
+# no GPS
+sudo sh -c 'tr -d "\r\n" < /etc/processoseletivo/integracao-ifes-ads.segredo | sha256sum | cut -c1-16'
+# no ifes-ads
+sudo sh -c 'sed -n "s/^INTEGRACAO_PROCESSO_SELETIVO_HMAC_SEGREDO=//p" /var/www/html/ifes-ads/.env | tr -d "\r\n" | sha256sum | cut -c1-16'
+```
+
+As duas saídas têm de ser idênticas. Se forem diferentes, houve erro na cópia: cole de novo no
+ifes-ads e reinicie o Apache. **`e3b0c44298fc1c14` é a impressão de um texto vazio**: o segredo não
+está lá.
+
+#### 8. Preencher o app.env, ainda desligado
+
+**No GPS**, com `sudo -e /etc/processoseletivo/app.env`. Se as linhas já vieram do modelo da §10.2, só
+confira:
+
+```
+INTEGRACAO_IFES_ADS=false
+INTEGRACAO_IFES_ADS_URL=https://<ifes-ads>/api/v1/processo-seletivo/eventos/
+INTEGRACAO_IFES_ADS_SEGREDO_ARQUIVO=/etc/processoseletivo/integracao-ifes-ads.segredo
+INTEGRACAO_IFES_ADS_DESDE=<MARCO>
+```
+
+- **O `app.env` leva o caminho do arquivo, e nunca o segredo.**
+- **A URL termina com barra.** Só `https://`, sem usuário, `?` ou `#`.
+- **O marco é anterior à primeira publicação de Edital em produção, e não o dia em que se liga.** O que
+  aconteceu antes dele nunca é enviado: com a data de hoje, os Editais e as inscrições de até ontem
+  ficariam de fora. Uma data passada funciona, e na dúvida use a do go-live. O formato tem a hora e o
+  fuso: `2027-01-04T00:00:00-03:00`.
+
+#### 9. Testar a chamada assinada
+
+**No GPS.** Este comando assina uma mensagem **vazia** com o segredo do arquivo e a manda ao endereço
+do `app.env`. Não leva dado de ninguém, não grava nada no banco de nenhum dos lados e funciona com a
+integração desligada.
+
+```bash
+sudo ps-manage shell -v 0 -c '
+from pathlib import Path
+from django.conf import settings
+from processo_seletivo.integracao_ifes_ads.infrastructure.cliente import enviar
+segredo = Path(settings.INTEGRACAO_IFES_ADS_SEGREDO_ARQUIVO).read_text().strip().encode()
+print(enviar(url=settings.INTEGRACAO_IFES_ADS_URL, segredo=segredo, corpo_bruto=b"{}", tempo_limite=5))
+'
+```
+
+**O resultado certo é este `400`:**
+
+```
+Resposta(resultado='recusado', codigo_http=400, codigo_erro='payload_invalido')
+```
+
+A assinatura foi aceita, e só a mensagem vazia foi recusada, como deve ser. **Qualquer outra resposta
+impede o passo 10**: procure-a na tabela "Quando algo falha", abaixo.
+
+#### 10. Ligar
+
+**No GPS**, com os passos 1 e 9 cumpridos, e fora do horário de pico, por causa do reinício:
+
+```bash
+sudo sed -i 's/^INTEGRACAO_IFES_ADS=.*/INTEGRACAO_IFES_ADS=true/' /etc/processoseletivo/app.env
+sudo grep '^INTEGRACAO_IFES_ADS' /etc/processoseletivo/app.env    # as quatro linhas; nenhuma é segredo
+sudo ps-manage check --deploy                                     # sem recusa
+```
+
+**Se o `check` recusar, volte a chave para `false` na mesma hora** e corrija o item que ele nomeou. Com
+a chave ligada e um item faltando, a aplicação inteira não sobe no próximo reinício. Sem recusa:
+
+```bash
+sudo systemctl restart processoseletivo                           # a página "Diagnóstico do ambiente" passa a mostrá-la ligada
+curl -s -H 'Host: <DOMINIO>' -H 'X-Forwarded-Proto: https' http://127.0.0.1:8000/readiness   # "status":"ready"
+sudo systemctl enable --now ps-ifes-ads.timer                     # sem efeito se já estava ligado (§21.4)
+```
+
+O envio começa em até um minuto, sozinho.
+
+#### 11. Confirmar a entrega
+
+**No GPS:**
+
+```bash
+journalctl -u ps-ifes-ads -n 5 --no-pager                         # "… evento(s) descoberto(s); … tentativa(s): aceito …"
+sudo ps-manage situacao_dos_eventos_ao_ifes_ads                   # "ligada."; falhas definitivas: nenhuma
+```
+
+**No ifes-ads**, em *Relatórios → Conversões por edital*, os Editais publicados aparecem em poucos
+minutos. Se já houver muitos atos desde o marco, a fila leva mais: são até 200 envios por minuto.
+Sem Edital publicado ainda, "0 evento(s) descoberto(s)" é o certo, e a confirmação fica para a primeira
+publicação.
+
+#### Quando algo falha
+
+O que aparece está na saída do passo 9 ou na `situacao_dos_eventos_ao_ifes_ads`.
+
+| O que aparece | Causa | O que fazer |
+|---|---|---|
+| `401` `assinatura_invalida` | os segredos são diferentes, ou o Apache não foi reiniciado | passos 6 e 7 |
+| `401` `horario_fora_da_janela` | relógio fora de sincronia num dos servidores | passo 3. Os eventos seguem sozinhos depois do acerto |
+| `503` `integracao_desligada` | o ifes-ads está sem o segredo, ou com um de menos de 32 bytes | passo 6 |
+| `403` `resposta_fora_do_contrato` | o Apache barrou o IP desta VM | passo 3 |
+| `301`, `302` ou `404` `resposta_fora_do_contrato` | endereço errado, ou sem a barra do fim | passo 8 |
+| `URLError:gaierror` | o nome do ifes-ads não resolve nesta VM | `getent hosts <ifes-ads>` |
+| `URLError:ConnectionRefusedError`, `URLError:TimeoutError` ou `TimeoutError` | firewall, ou o ifes-ads fora do ar | `nc -vz -w 5 <ifes-ads> 443` |
+| `URLError:SSLCertVerificationError` | certificado vencido, sem a cadeia ou de uma CA que esta VM não conhece | `openssl s_client -connect <ifes-ads>:443 -servername <ifes-ads>`. Corrija o certificado: a verificação não se desliga |
+| `400` `payload_invalido` **num evento de verdade** (no passo 9 é o esperado) | os dois sistemas divergem no formato | abra defeito com o `id_evento`; não libere antes da correção |
+| `expirado` | 7 dias tentando sem conseguir | resolva a causa e libere |
+
+**Liberar.** Os eventos `recusado`, `nao_montado` e `expirado` não voltam sozinhos. Resolvida a causa,
+um comando para cada tipo que a situação listar em `em_falha_definitiva`:
+
+```bash
+sudo ps-manage liberar_eventos_ao_ifes_ads --tipo <tipo> --motivo "<a causa corrigida>" --por "<seu login>"
+```
+
+O ifes-ads reconhece a repetição, e liberar a mais não duplica nada.
+
+#### Desligar
+
+**Sempre pelo GPS**: troque a chave para `false` no `app.env`, rode o `check --deploy` e reinicie a
+aplicação, como no passo 10. Nada se perde, e tudo segue quando ela for religada. Tirar o segredo do
+ifes-ads também interrompe, mas o GPS fica tentando, alerta e desiste de cada evento em 7 dias.
+
+#### Trocar o segredo
+
+Na saída de quem tinha acesso ao cofre, ou no prazo da política de senhas. Nada para no caminho,
+porque durante a troca o ifes-ads aceita os dois.
+
+1. **No GPS**, gere o novo **num arquivo à parte** e leve-o ao cofre, com os cuidados do passo 5:
+   ```bash
+   sudo sh -c 'f=/etc/processoseletivo/integracao-ifes-ads.segredo.novo
+     install -m 0400 -o processoseletivo -g processoseletivo /dev/null "$f"
+     openssl rand -hex 32 > "$f" && echo "segredo novo gravado"'
+   sudo cat /etc/processoseletivo/integracao-ifes-ads.segredo.novo     # → COFRE
+   clear
+   ```
+2. **No ifes-ads**, no `.env`, o valor atual passa para
+   `INTEGRACAO_PROCESSO_SELETIVO_HMAC_SEGREDO_ANTERIOR=`, e o novo entra em
+   `INTEGRACAO_PROCESSO_SELETIVO_HMAC_SEGREDO=`. Reinicie o Apache.
+3. **No GPS**, ponha o novo no lugar, sem reiniciar nada, e repita os passos 7 e 9:
+   ```bash
+   sudo mv /etc/processoseletivo/integracao-ifes-ads.segredo.novo /etc/processoseletivo/integracao-ifes-ads.segredo
+   ```
+4. **No ifes-ads**, com o passo 9 dando `payload_invalido`, apague a linha do `_ANTERIOR` e reinicie o
+   Apache. Apague o valor antigo do cofre.
+
+**Se o segredo vazou**, não há convivência dos dois: desligue o GPS, gere o novo, grave-o no ifes-ads
+**sem** o `_ANTERIOR`, reinicie o Apache, ponha o novo no lugar no GPS, repita os passos 7 e 9 e
+religue. E siga a §24, "Suspeita de acesso indevido".
 
 ---
 
@@ -3096,7 +3434,7 @@ Para cada caso: o que verificar, onde está o log, os comandos, e o que **não**
 | Dado pessoal em log | `sudo grep -cE '[0-9]{3}\.[0-9]{3}\.[0-9]{3}-[0-9]{2}' /var/log/nginx/processoseletivo.access.log` | 0 (CPF não trafega em URL) |
 | Porta do correio (I-4) | Pergunte ao setor de correio: **o servidor aceita STARTTLS na 587?** Confirme com o passo 4 da §10.4 e com o `openssl s_client` da tabela de lá | sim. Se só aceitar a 465, o correio não funciona — o código não tem `EMAIL_USE_SSL` (I-4) —, e o candidato fica sem como entrar |
 | Avisos aos candidatos (066) | `sudo grep AVISOS_AOS_CANDIDATOS /etc/processoseletivo/*.env` | ausente ou `true` (o padrão, desde 15/11); `false` só enquanto o correio não estiver pronto (§16.4) |
-| Eventos ao ifes-ads (210) | `sudo grep INTEGRACAO_IFES_ADS= /etc/processoseletivo/*.env`; `sudo stat -c '%a %U' /etc/processoseletivo/integracao-ifes-ads.segredo` | ausente ou `false` até o encarregado de dados e a política de privacidade; ligada, segredo `400 processoseletivo` |
+| Eventos ao ifes-ads (210) | `sudo grep INTEGRACAO_IFES_ADS= /etc/processoseletivo/*.env`; `sudo stat -c '%a %U' /etc/processoseletivo/integracao-ifes-ads.segredo` | ausente ou `false` até o encarregado de dados e a política de privacidade; ligada, segredo `400 processoseletivo`, e a impressão digital igual à do ifes-ads (§21.5, passo 7) |
 
 ### 25.2 LGPD — implicações operacionais
 
@@ -3112,6 +3450,7 @@ Não é parecer jurídico. É o que a operação precisa garantir, ou decidir co
 | **Retenção e descarte** | **Não implementados** (B-2). Rascunhos, documentos, desafios com e-mail e sessões crescem sem limite | a limpeza de sessões e desafios é diária (§21.4); para documentos e rascunhos, a política institucional é precondição |
 | **Contas administrativas** | a entrada é pela conta do Ifes; papel e suspensão são da gestão, com motivo e trilha | contas nominais, com o menor papel necessário, revogadas no fim do Processo |
 | **Exportação de matrículas** | o `.xlsx` não é guardado; a geração é registrada | o arquivo baixado sai do controle do sistema: o destino (Registro Acadêmico) precisa de canal e guarda próprios |
+| **Envio ao ifes-ads** (`210`) | desligado por padrão. Ligado, a inscrição enviada leva o CPF e os e-mails do candidato, por HTTPS e com assinatura; o GPS não os grava no registro do envio | só se liga com a resposta do encarregado e a menção na política de privacidade (§21.5, passo 1) |
 | **Cópias para outros ambientes** | não existe anonimização | nunca copie produção para desenvolvimento ou homologação (§10.3) |
 | **Incidente** | — | §24, "Suspeita de acesso indevido": preservar, acionar CSIRT e encarregado |
 
@@ -3368,6 +3707,7 @@ sudo systemctl daemon-reload && sudo systemctl enable processoseletivo && sudo p
 sudo ps-manage sendtestemail <CAIXA_DE_TESTE>
 # Backup (§18) → sudo systemctl start ps-backup.service → restic snapshots
 # Monitoramento e limpeza (§21) → systemctl list-timers 'ps-*'
+# Integração com o ifes-ads (opcional, nos DOIS servidores): §21.5, na ordem dos 11 passos
 # Smoke test (§17.1) · restauração testada em VM descartável (§19) → sudo ps-registrar-restauracao "<resumo>"
 sudo ps-manage diagnosticar_ambiente --completo              # veredito "pronto" → monitor externo em /diagnostico (§21.1)
 # GO-LIVE (Apêndice B)
@@ -3512,6 +3852,10 @@ OPERAÇÃO
 [ ] Monitoramento externo de /diagnostico, apontado DEPOIS de ele responder 200 (§21.1)
 [ ] ps-verificar ativo; alerta de teste recebido
 [ ] Timers ativos: ps-backup, ps-verificar, ps-diagnostico, ps-limpeza, ps-avisos, ps-ifes-ads, certbot
+[ ] Marco do ifes-ads: INTEGRACAO_IFES_ADS_DESDE no app.env, anterior à primeira publicação de Edital
+[ ] Integração com o ifes-ads (opcional; não bloqueia o go-live): ( ) fica desligada, chave em false
+    ( ) ligada pela §21.5 — encarregado de dados em ____/____ ; política de privacidade publicada em
+    ____/____ ; mesmo segredo nos dois servidores e no cofre; passo 9 = payload_invalido; passo 11 conferido
 [ ] Procedimento de atualização e de rollback lido pela equipe (§22, §23)
 [ ] Runbook (§24) acessível fora da VM
 [ ] Canal de atendimento de cada unidade ativa preenchido na tela "Unidades", e atendido por alguém
