@@ -39,6 +39,37 @@ class ServicoVigente:
             por_chamada=self.configuracao.por_chamada,
         )
 
+    def falhou(self, codigo):
+        _anotar(self.configuracao, codigo)
+
+    def respondeu(self):
+        if self.configuracao.estado.falha:
+            _anotar(self.configuracao, "")
+
+    def estranhou(self, devolucao):
+        suspender(self.configuracao, devolucao)
+
+
+def da_conferencia(conferencia) -> dict:
+    """O que a conferência apurou, nos campos da configuração. O modelo que passa a valer e o que só
+    se experimenta (253) saem daqui: a conversa com os dois é a mesma."""
+    apurado = conferencia.andamento
+    return {
+        "chave": conferencia.chave,
+        "endereco": conferencia.chave.endereco,
+        "modelo": conferencia.modelo,
+        "instalacoes": sorted(apurado["instalacoes"]),
+        "respondeu_como": sorted({conferencia.modelo, *apurado["nomes"]}),
+        "contexto": apurado["contexto"],
+        "raciocinio": apurado["raciocinio"],
+        "tokenizer": apurado["tokenizer"],
+        "proporcao": apurado["proporcao"],
+        "por_chamada": apurado["por_chamada"],
+        "itens": conferencia.itens,
+        "conferida_em": conferencia.concluida_em,
+        "conferida_por": conferencia.autor,
+    }
+
 
 def ultima():
     return (
@@ -82,7 +113,7 @@ def _estranha(configuracao, devolucao: Devolucao) -> bool:
 
 
 def conversar(servico: ServicoVigente, mensagens, esquema, parametros) -> Devolucao:
-    """Uma chamada ao serviço vigente, ou `FalhaDoServico`. Nenhuma retentativa."""
+    """Uma chamada ao serviço, ou `FalhaDoServico`. Nenhuma retentativa."""
     configuracao = servico.configuracao
     if servico.suspenso:
         raise FalhaDoServico(falhas.SUSPENSO, "o serviço está suspenso até nova conferência")
@@ -98,13 +129,12 @@ def conversar(servico: ServicoVigente, mensagens, esquema, parametros) -> Devolu
             raciocinio=configuracao.raciocinio,
         )
     except FalhaDoServico as falha:
-        _anotar(configuracao, falha.codigo)
+        servico.falhou(falha.codigo)
         raise
     if _estranha(configuracao, devolucao):
-        suspender(configuracao, devolucao)
+        servico.estranhou(devolucao)
         raise FalhaDoServico(MODELO_DIFERENTE, "respondeu uma instalação que não foi conferida")
-    if configuracao.estado.falha:
-        _anotar(configuracao, "")
+    servico.respondeu()
     return devolucao
 
 

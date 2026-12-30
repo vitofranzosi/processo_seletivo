@@ -81,6 +81,12 @@ def _conferencias_de_ia():
     return f"{limpar()} conferências do serviço de IA"
 
 
+def _experimentos():
+    from processo_seletivo.duvidas.application.experimentar import apagar_vencidos
+
+    return f"{apagar_vencidos()} experimentos do assistente"
+
+
 PARTES = (
     ("sessões", _sessoes),
     ("pedidos de código", _pedidos_de_codigo),
@@ -90,6 +96,7 @@ PARTES = (
     ("tentativas", _tentativas),
     ("envios", _envios),
     ("conferências de IA", _conferencias_de_ia),
+    ("experimentos", _experimentos),
 )
 
 

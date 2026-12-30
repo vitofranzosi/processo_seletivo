@@ -11,6 +11,7 @@ from processo_seletivo.interface import (
     documentacao,
     duvidas,
     entrada_institucional,
+    experimentar,
     guia_do_gps,
     habilitacao_do_assistente,
     importacao,
@@ -242,6 +243,44 @@ urlpatterns = [
         "administracao-do-assistente/servico/limites",
         servico_de_ia.limites,
         name="servico-de-ia-limites",
+    ),
+    # Experimentar o assistente (253): a conversa do administrador consigo mesmo. O endereço de uma
+    # conversa só responde ao dono dela.
+    path("administracao-do-assistente/experimentar", experimentar.inicio, name="experimentar"),
+    path(
+        "administracao-do-assistente/experimentar/compatibilidade",
+        experimentar.compatibilidade_dos_editais,
+        name="experimentar-compatibilidade",
+    ),
+    path(
+        "administracao-do-assistente/experimentar/<uuid:experimento_id>",
+        experimentar.conversa,
+        name="experimento",
+    ),
+    path(
+        "administracao-do-assistente/experimentar/<uuid:experimento_id>/perguntar",
+        experimentar.perguntar,
+        name="experimento-perguntar",
+    ),
+    path(
+        "administracao-do-assistente/experimentar/<uuid:experimento_id>/sugestao",
+        experimentar.sugestao,
+        name="experimento-sugestao",
+    ),
+    path(
+        "administracao-do-assistente/experimentar/<uuid:experimento_id>/nova",
+        experimentar.nova,
+        name="experimento-nova",
+    ),
+    path(
+        "administracao-do-assistente/experimentar/<uuid:experimento_id>/apagar",
+        experimentar.apagar,
+        name="experimento-apagar",
+    ),
+    path(
+        "administracao-do-assistente/experimentar/<uuid:experimento_id>/trocas/<int:ordem>/repetir",
+        experimentar.repetir,
+        name="experimento-repetir",
     ),
     # O diagnóstico do ambiente (224), do Administrador institucional, ao lado de Unidades e do
     # Assistente do Edital. A página só lê; os três gestos são POST, e cada um grava na trilha.

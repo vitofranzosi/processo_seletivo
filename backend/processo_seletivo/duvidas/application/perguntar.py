@@ -53,6 +53,7 @@ from processo_seletivo.duvidas.domain.estruturas_do_piloto import (
     RESPONDIDA_E_CONFERIDA,
     RESPOSTA_DA_SUGESTAO,
     SEM_TOKENIZER,
+    Medidas,
 )
 from processo_seletivo.duvidas.domain.mascara import mascarar, mascarar_resposta, tem_padrao_pessoal
 from processo_seletivo.duvidas.infrastructure import inferencia, tokens
@@ -64,14 +65,18 @@ PERMISSAO = "assistente:piloto"
 logger = logging.getLogger("processo_seletivo.duvidas.piloto")
 
 
-def perguntar(*, edital_id, conversa, pergunta, instante, origem, correlacao="") -> TrocaDoPiloto:
-    """A troca gravada, em qualquer estado.
+def perguntar(
+    *, edital_id, conversa, pergunta, instante, origem, correlacao="", servico=None
+) -> TrocaDoPiloto:
+    """A troca gravada, em qualquer estado, com as `medidas` dela.
+
+    `servico` é quem responde; sem ele, o de agora. É por aí que se experimenta outro modelo (253).
 
     Levanta `SemVersaoVigente` da `070` quando o Edital não tinha publicação vigente no instante:
     aí não há conversa, e nada se grava (`FR-1469`).
     """
     inicio = time.monotonic()
-    servico = inferencia.servico_atual()
+    servico = servico or inferencia.servico_atual()
     texto = mascarar((pergunta or "").strip())
     troca = TrocaDoPiloto(
         conversa=conversa,
@@ -150,7 +155,14 @@ def perguntar(*, edital_id, conversa, pergunta, instante, origem, correlacao="")
     devolucao = replace(devolucao, raciocinio="")
     troca.modelo_que_respondeu = devolucao.modelo
     informados, custo = devolucao.tokens_de_entrada, devolucao.custo
-    medida = dict(medidos=medidos, informados=informados, custo=custo, provedor=devolucao.provedor)
+    medida = dict(
+        medidos=medidos,
+        informados=informados,
+        custo=custo,
+        provedor=devolucao.provedor,
+        escritos=devolucao.tokens_de_saida,
+        instalacao=devolucao.instalacao,
+    )
     if not servico.reconhece(devolucao):
         # Outro modelo respondeu: a avaliação mediria o que não acredita medir (`FR-1499`).
         return _gravar(troca, MODELO_DIFERENTE, inicio, correlacao, **medida)
@@ -184,7 +196,7 @@ def perguntar(*, edital_id, conversa, pergunta, instante, origem, correlacao="")
 
 
 def responder_sugestao(
-    *, edital_id, conversa, codigo, perfil, instante, origem, correlacao=""
+    *, edital_id, conversa, codigo, perfil, instante, origem, correlacao="", servico=None
 ) -> TrocaDoPiloto:
     """A pergunta sugerida, respondida pela `070`, gravada como turno da conversa (Fase C).
 
@@ -201,7 +213,7 @@ def responder_sugestao(
     """
     inicio = time.monotonic()
     lido = ler_contexto(edital_id=edital_id, instante=instante)
-    servico = inferencia.servico_atual()
+    servico = servico or inferencia.servico_atual()
     texto, resposta = resposta_da_sugestao(lido, codigo, perfil)
     if catalogo.PERFIL not in catalogo.POR_CODIGO[codigo].parametros:
         perfil = None
@@ -329,7 +341,17 @@ def _chave_da_conversa(conversa) -> int:
 
 
 def _gravar(
-    troca, estado, inicio, correlacao, *, medidos=None, informados=None, custo=None, provedor=""
+    troca,
+    estado,
+    inicio,
+    correlacao,
+    *,
+    medidos=None,
+    informados=None,
+    custo=None,
+    provedor="",
+    escritos=None,
+    instalacao="",
 ):
     """A `ordem` alocada aqui, numa transação curta — a chamada já terminou (data-model §3).
 
@@ -349,6 +371,13 @@ def _gravar(
         troca.ordem = (ultima or 0) + 1
         troca.save()
     _registrar(troca, inicio, correlacao, medidos, informados, custo, provedor)
+    troca.medidas = Medidas(
+        segundos=round(time.monotonic() - inicio, 1),
+        tokens_medidos=medidos,
+        tokens_lidos=informados,
+        tokens_escritos=escritos,
+        instalacao=instalacao,
+    )
     return troca
 
 

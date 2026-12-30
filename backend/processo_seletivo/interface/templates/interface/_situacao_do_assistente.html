@@ -37,8 +37,8 @@
 {% else %}
 <div class="veredito falta" role="status">
   <p class="titulo-do-veredito">O serviço de IA está pronto, e o assistente está desabilitado</p>
-  <p>Falta decidir quem pode usar.</p>
-  <p class="resolver"><a class="botao" href="{% url 'interface:administracao-do-assistente-piloto' 'habilitar' %}">Habilitar para a equipe</a></p>
+  <p>Converse com ele antes de abrir a alguém: ninguém mais vê, e nada precisa ser habilitado.</p>
+  {% if pode_administrar_o_servico %}<p class="resolver"><a class="botao" href="{% url 'interface:experimentar' %}">Experimentar</a></p>{% endif %}
 </div>
 {% endif %}
 {% elif not configuracao.servico %}

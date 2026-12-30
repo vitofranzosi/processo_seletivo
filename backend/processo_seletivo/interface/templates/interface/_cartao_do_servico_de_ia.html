@@ -16,6 +16,7 @@
     {% endif %}
     {% if pode_administrar_o_servico %}
     <div class="gestos">
+      <a class="botao" href="{% url 'interface:experimentar' %}">Experimentar</a>
       <form method="post" action="{% url 'interface:servico-de-ia-conferir' %}">{% csrf_token %}<button type="submit" class="botao secundario">Conferir agora</button></form>
       <a class="botao secundario" href="{% url 'interface:servico-de-ia-modelo' servico.configuracao.chave_id %}">Trocar o modelo</a>
       <a class="botao secundario" href="{% url 'interface:servico-de-ia-chave' %}">Substituir a chave</a>

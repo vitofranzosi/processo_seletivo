@@ -1,0 +1,32 @@
+{% extends "interface/base.html" %}{% load estaticos %}
+{% block titulo %}Editais e modelos — Experimentar o assistente{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/grupos/servico-de-ia.css' %}"><link rel="stylesheet" href="{% estatico 'interface/grupos/experimentar.css' %}">{% endblock %}
+{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} <a href="{% url 'interface:administracao-do-assistente' %}">{{ navegacao.secao_atual }}</a> › <a href="{% url 'interface:experimentar' %}">Experimentar</a> › <span aria-current="page">Editais e modelos</span></nav>{% endblock %}
+{% block conteudo %}
+{% comment %} A visão consolidada (253, FR-15727). Contas do GPS: nenhuma conversa com o modelo. {% endcomment %}
+<h1>Quais Editais cabem em cada modelo</h1>
+<p class="sub">O assistente lê o Edital inteiro a cada pergunta. O que cada Edital pede já inclui as instruções, a pergunta e a resposta.</p>
+{% if not modelos %}
+<div class="vazio"><p>Nenhum modelo conferido ainda.</p></div>
+{% elif not linhas %}
+<div class="vazio"><p>Nenhum Edital publicado.</p></div>
+{% else %}
+<div class="tabela-rolavel">
+<table class="compatibilidade" aria-label="Editais publicados e os modelos em que cabem">
+  <thead><tr><th scope="col">Edital</th><th scope="col">Pede, em tokens</th>{% for item in modelos %}<th scope="col">{{ item.nome }}<span class="detalhe-do-modelo">lê {{ item.le }}{% if item.em_uso %}, em uso{% endif %}</span></th>{% endfor %}</tr></thead>
+  <tbody>
+    {% for linha in linhas %}
+    <tr>
+      <th scope="row">{{ linha.edital.number }}/{{ linha.edital.year }}<span class="detalhe-do-modelo">{{ linha.edital.title }}</span></th>
+      <td>{{ linha.pede }}</td>
+      {% for item in linha.cabimentos %}<td>{% if item.cabe %}<span class="situacao d-operacional">Cabe</span>{% else %}<span class="situacao d-falha">Não cabe</span><span class="detalhe-do-modelo">faltam {{ item.falta }}</span>{% endif %}</td>{% endfor %}
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% if ha_mais %}<p class="nota">Os {{ maximo }} Editais mais recentes.</p>{% endif %}
+<p class="nota">Caber não quer dizer responder bem, nem rápido: quanto maior o Edital, mais a resposta demora.</p>
+{% endif %}
+<p class="gestos"><a class="botao secundario" href="{% url 'interface:experimentar' %}">Voltar</a></p>
+{% endblock %}

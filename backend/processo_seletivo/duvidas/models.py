@@ -69,6 +69,55 @@ class TrocaDoPiloto(models.Model):
         return f"{self.conversa} #{self.ordem} — {self.estado}"
 
 
+class Experimento(models.Model):
+    """Uma conversa de um administrador com o assistente, para experimentar (253).
+
+    **A chave é a conversa** (D-001): as trocas são `TrocaDoPiloto` com `conversa` igual a ela, e é
+    por aqui que se chega a elas, sempre pelo dono. Troca de piloto ou de visitante não tem
+    experimento.
+
+    Não é ato nem dado normativo: some 30 dias depois de começada (FR-15720).
+    """
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    autor = models.CharField(max_length=255, db_index=True)
+    edital = models.ForeignKey("processos.Edital", on_delete=models.PROTECT, related_name="+")
+    # Vazio é a vigente, lida a cada pergunta; numa versão anterior, o último instante em que valeu.
+    instante = models.DateTimeField(null=True, blank=True)
+    endereco = models.CharField(max_length=500, blank=True)
+    modelo = models.CharField(max_length=200)
+    contexto = models.PositiveIntegerField()
+    # Nasceu da repetição de uma pergunta de outra conversa: na lista, as duas começam iguais.
+    repeticao = models.BooleanField(default=False)
+    criado_em = models.DateTimeField(db_index=True)
+
+    class Meta:
+        ordering = ("-criado_em",)
+
+    def __str__(self):
+        return f"Experimento de {self.criado_em:%d/%m/%Y} — {self.modelo}"
+
+
+class TrocaDoExperimento(models.Model):
+    """O que se mediu numa troca de experimento, e de que pergunta ela é repetição."""
+
+    troca = models.OneToOneField(
+        TrocaDoPiloto, on_delete=models.CASCADE, primary_key=True, related_name="experimento"
+    )
+    # Copiada de outra conversa para dar o mesmo histórico à pergunta repetida (D-002).
+    copiada = models.BooleanField(default=False)
+    # A primeira vez que esta pergunta foi feita; a própria, quando não é repetição.
+    raiz = models.UUIDField(db_index=True)
+    segundos = models.FloatField(null=True, blank=True)
+    tokens_medidos = models.PositiveIntegerField(null=True, blank=True)
+    tokens_lidos = models.PositiveIntegerField(null=True, blank=True)
+    tokens_escritos = models.PositiveIntegerField(null=True, blank=True)
+    instalacao = models.CharField(max_length=128, blank=True)
+
+    def __str__(self):
+        return f"Medidas da troca {self.troca_id}"
+
+
 class HabilitacaoDoAssistente(models.Model):
     """Um ato de habilitar ou desabilitar uma frente do assistente (170, data-model.md).
 

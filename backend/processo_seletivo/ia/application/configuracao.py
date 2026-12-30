@@ -257,11 +257,10 @@ def usar(ator, *, conferencia_id, motivo, confirmacao="", correlation_id=""):
                 409,
             )
         anterior = servico.ultima()
-        apurado = conferencia.andamento
-        instalacoes = set(apurado["instalacoes"])
+        campos = servico.da_conferencia(conferencia)
         mesmo = anterior is not None and (anterior.endereco, anterior.modelo) == (
-            conferencia.chave.endereco,
-            conferencia.modelo,
+            campos["endereco"],
+            campos["modelo"],
         )
         suspenso_em = anterior.estado.suspenso_em if mesmo else None
         if suspenso_em is not None and conferencia.criada_em <= suspenso_em:
@@ -273,26 +272,14 @@ def usar(ator, *, conferencia_id, motivo, confirmacao="", correlation_id=""):
             )
         # As que uma conferência anterior já viu, no mesmo serviço e no mesmo nome, continuam
         # conhecidas: com duas máquinas atrás do nome, cada conferência pode cair numa.
-        if mesmo and instalacoes:
-            instalacoes |= set(anterior.instalacoes)
+        if mesmo and campos["instalacoes"]:
+            campos["instalacoes"] = sorted({*campos["instalacoes"], *anterior.instalacoes})
         nova = ConfiguracaoDoServico.objects.create(
+            **campos,
             ordem=anterior.ordem + 1 if anterior else 1,
             operacao=nomes.OPERACAO_CONFIGURAR,
-            chave=conferencia.chave,
-            endereco=conferencia.chave.endereco,
-            modelo=conferencia.modelo,
-            instalacoes=sorted(instalacoes),
-            respondeu_como=sorted({conferencia.modelo, *apurado["nomes"]}),
-            contexto=apurado["contexto"],
-            raciocinio=apurado["raciocinio"],
-            tokenizer=apurado["tokenizer"],
-            proporcao=apurado["proporcao"],
-            por_chamada=apurado["por_chamada"],
             espera=anterior.espera if anterior else nomes.ESPERA_PADRAO,
             simultaneas=anterior.simultaneas if anterior else nomes.SIMULTANEAS_PADRAO,
-            itens=conferencia.itens,
-            conferida_em=conferencia.concluida_em,
-            conferida_por=conferencia.autor,
             confirmacao=(confirmacao or "").strip()[:500],
             motivo=motivo,
             autor=ator.subject,

@@ -29,6 +29,8 @@ APROVADO, REPROVADO, NAO_COMPROVADO = "APROVADO", "REPROVADO", "NAO_COMPROVADO"
 
 EM_CURSO, INTERROMPIDA = "EM_CURSO", "INTERROMPIDA"
 APROVADA, REPROVADA = "APROVADA", "REPROVADA"
+# A conferência que deixou de valer: o modelo em experimento respondeu por outra instalação (253).
+MUDOU = "MUDOU"
 
 # Os limites editáveis (FR-15621). A espera fica abaixo dos 120 s do servidor de aplicação, para que
 # a pessoa leia "não respondeu agora", e não um erro; e o teto, abaixo dos cinco processos que
