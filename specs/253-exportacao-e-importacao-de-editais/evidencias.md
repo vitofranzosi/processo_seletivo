@@ -49,9 +49,9 @@ Jornada no navegador, a 1280 px e a 375 px, sem violação da política de conte
 | Exportar a configuração | `…-1280--01-exportar.png`, `…-375--01-exportar.png` |
 | Conferência dentro do formulário, com o arquivo ainda escolhido | `…--02-conferencia.png` |
 | Composição com a faixa de origem | `…--03-composicao.png` |
-| Revisão com o que mudou desde a importação | `…--04-revisao.png` |
+| Revisão com o que mudou desde a importação | sem captura guardada: a página inteira passa de 1,5 MB. A jornada a abre e confere o título, a 1280 e a 375 px |
 | Arquivo recusado | `test_trocar_o_arquivo…-02-recusado.png` |
-| Fonte do sorteio a escolher, e escolhida | `test_a_escolha_da_fonte…-02-…png`, `…-03-…png` |
+| Fonte do sorteio a escolher, e escolhida | `test_a_escolha_da_fonte…-02-fonte-a-escolher.png`, `…-03-fonte-escolhida.png` |
 
 ## O que a implementação achou
 
