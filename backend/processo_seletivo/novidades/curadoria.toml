@@ -164,6 +164,14 @@ motivo = "Os eventos de conversão ao ifes-ads estão desligados em todo ambient
 prs = [709]
 
 [[sem_nota]]
+motivo = "Operação do servidor: o guia de produção ensina a ligar a integração com o ifes-ads, e a mensagem de configuração foi corrigida. Quem opera o GPS não vê diferença."
+prs = [805]
+
+[[sem_nota]]
+motivo = "Só a auditoria das equipes, com o protótipo: a página que saiu dela está na nota do #802."
+prs = [797]
+
+[[sem_nota]]
 motivo = "O prazo de guarda do endereço que nunca entrou passou de 30 para 60 dias, e o relatório de uma homologação foi guardado: quem atende não faz nada diferente."
 prs = [774]
 
