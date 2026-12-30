@@ -10,7 +10,7 @@ Tudo congelado, e nada de Django: o domínio continua testável sem banco.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 from processo_seletivo.duvidas.domain.estruturas import (
     DADO,
@@ -24,6 +24,13 @@ from processo_seletivo.duvidas.domain.estruturas import (
     TEXTO,
     AtoPublicado,
     Link,
+)
+from processo_seletivo.ia.domain.falhas import (
+    INDISPONIVEL,
+    LIMITE_DO_SERVICO,
+    ORCAMENTO_ESGOTADO,
+    RESPOSTA_MALFORMADA,
+    TEMPO_ESGOTADO,
 )
 from processo_seletivo.shared.tempo import ZONA
 
@@ -80,11 +87,6 @@ NAO_PASSOU_NA_CONFERENCIA = "NAO_PASSOU_NA_CONFERENCIA"
 INCOMPLETA = "INCOMPLETA"
 POSSIVEL_CORTE = "POSSIVEL_CORTE"
 MODELO_DIFERENTE = "MODELO_DIFERENTE"
-RESPOSTA_MALFORMADA = "RESPOSTA_MALFORMADA"
-INDISPONIVEL = "INDISPONIVEL"
-TEMPO_ESGOTADO = "TEMPO_ESGOTADO"
-LIMITE_DO_SERVICO = "LIMITE_DO_SERVICO"
-ORCAMENTO_ESGOTADO = "ORCAMENTO_ESGOTADO"
 LIMITE_DE_USO = "LIMITE_DE_USO"
 EXCEDE_O_CONTEXTO = "EXCEDE_O_CONTEXTO"
 PERGUNTA_RECUSADA = "PERGUNTA_RECUSADA"
@@ -112,7 +114,9 @@ ESTADOS = (
 )
 
 TELA, AVALIACAO = "TELA", "AVALIACAO"
-ORIGENS = (TELA, AVALIACAO)
+# A conversa de um administrador consigo mesmo (253): fora do piloto e fora da avaliação.
+EXPERIMENTO = "EXPERIMENTO"
+ORIGENS = (TELA, AVALIACAO, EXPERIMENTO)
 
 # ---- os motivos de recusa da conferência (contracts/saida-do-modelo.md §3) -------------------
 
@@ -129,6 +133,17 @@ def _ato_em_palavras(ato: AtoPublicado) -> str:
     if ato.ato == ORIGINAL:
         return f"Publicação original de {quando}"
     return f"Retificação publicada em {quando}"
+
+
+@dataclass(frozen=True)
+class Medidas:
+    """O que se mediu numa troca. Fora do banco: só o experimento a guarda (253)."""
+
+    segundos: float
+    tokens_medidos: int | None = None
+    tokens_lidos: int | None = None
+    tokens_escritos: int | None = None
+    instalacao: str = ""
 
 
 @dataclass(frozen=True)
@@ -233,21 +248,3 @@ class Conferencia:
     @property
     def aprovada(self) -> bool:
         return not self.motivos and self.saida is not None
-
-
-@dataclass(frozen=True)
-class Devolucao:
-    """O que o serviço devolveu (contracts/servico-de-inferencia.md §1).
-
-    `raciocinio` existe só até ser descartado por quem chamou: não vai à troca, à tela nem ao log
-    (`FR-1492`).
-    """
-
-    texto: str
-    modelo: str
-    tokens_de_entrada: int | None = None
-    tokens_de_saida: int | None = None
-    termino: str = ""
-    custo: float | None = None
-    provedor: str = ""
-    raciocinio: str = field(default="", repr=False)

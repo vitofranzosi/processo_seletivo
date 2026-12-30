@@ -191,7 +191,6 @@ def ler(ator):
             EditalDaPagina(edital, ultimos.get(edital.id), edital.id in com_pagina)
             for edital in editais
         ],
-        "requisitos": nomes.REQUISITOS_DA_ABERTURA,
         "historico": list(
             HabilitacaoDoAssistente.objects.select_related("edital").order_by(
                 "-criado_em", "-ordem"
@@ -236,9 +235,7 @@ def _faltas_da_configuracao():
 
 
 def _recusa_de_producao():
-    requisitos = "; ".join(
-        f"{codigo} — {rotulo}" for codigo, rotulo, _ in nomes.REQUISITOS_DA_ABERTURA
-    )
+    requisitos = "; ".join(f"{item.codigo} — {item.rotulo}" for item in nomes.PENDENTES_DA_ABERTURA)
     return DomainError(
         nomes.ABERTURA_PUBLICA_EM_PRODUCAO,
         "Em produção, a página pública não abre enquanto os requisitos da abertura estiverem "

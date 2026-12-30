@@ -1,0 +1,110 @@
+{% comment %}
+O corpo do painel do assistente: a versão, a conversa, o campo e o rodapé. Saiu do diálogo da página
+pública (253, FR-15701) para que a experimentação mostre **o mesmo trecho**, e não uma cópia que
+envelheceria longe dele. `experimento` acrescenta só o caminho para a análise; `so_leitura` tira o que
+envia.
+{% endcomment %}
+  <p class="pd-versao" id="pd-versao">Edital {{ edital.number }}/{{ edital.year }} · versão vigente desde {{ vigente_desde }}</p>
+  {% if not experimento %}<p class="pd-prototipo">{% if local %}Ambiente local de desenvolvimento{% else %}Protótipo interno, não visto por candidatos{% endif %}{% if simulacao %} · estado simulado: as respostas do modelo são ilustrativas{% endif %}</p>{% endif %}
+
+  <div class="pd-conversa" id="pd-conversa">
+    {% if not mensagens and not pendente and not escolha %}
+    <p class="pd-boas-vindas">Pergunte sobre este Edital, ou comece por uma destas perguntas:</p>
+    {% endif %}
+    {% for m in mensagens %}
+    {% if m.mudanca %}<p class="pd-marco" role="note">{{ m.mudanca }}</p>{% endif %}
+    <section class="pd-troca" aria-labelledby="troca-{{ m.ordem }}">
+      <h3 class="pd-pergunta" id="troca-{{ m.ordem }}" tabindex="-1"><span class="pd-oculto">Pergunta {{ m.ordem }}: </span>{{ m.pergunta }}</h3>
+      <div class="pd-resposta">
+        {% if m.anterior %}<p class="pd-anterior">Sobre a versão anterior do Edital</p>{% endif %}
+        {% if m.respondida %}
+        {% if m.nota %}<p class="pd-nota">{{ m.nota }}</p>{% endif %}
+        {% for bloco in m.blocos %}
+        {% if bloco.tipo == "lista" %}
+        <ul class="pd-itens">{% for item in bloco.itens %}<li>{{ item.texto }}{% if item.detalhe %}<span class="pd-detalhe">{{ item.detalhe }}</span>{% endif %}</li>{% endfor %}</ul>
+        {% elif bloco.tipo == "citacao" %}
+        <figure class="pd-citacao"><blockquote>{{ bloco.texto }}</blockquote><figcaption>Texto do Edital{% if bloco.onde %} · {{ bloco.onde }}{% endif %}</figcaption></figure>
+        {% elif bloco.tipo == "aviso" %}
+        <p class="pd-aviso">{{ bloco.texto }}</p>
+        {% else %}
+        <p class="pd-texto">{{ bloco.texto }}</p>
+        {% endif %}
+        {% endfor %}
+        {% if m.caminho_oficial %}<p class="pd-texto"><a href="{{ m.caminho_oficial.1 }}">{{ m.caminho_oficial.0 }}</a></p>{% endif %}
+        {% if m.fontes %}
+        <details class="pd-fontes">
+          <summary>Consultar fontes</summary>
+          {% for fonte in m.fontes %}
+          <div class="pd-fonte">
+            <p class="pd-natureza">{{ fonte.natureza }} · {{ fonte.onde }}</p>
+            {% if fonte.literal %}<blockquote class="pd-literal">{% for texto, marcado in fonte.segmentos %}{% if marcado %}<mark>{{ texto }}</mark>{% else %}{{ texto }}{% endif %}{% endfor %}</blockquote>{% else %}<p class="pd-literal">{% for texto, marcado in fonte.segmentos %}{{ texto }}{% endfor %}</p>{% endif %}
+            {% for endereco in fonte.documentos %}<p class="pd-link"><a href="{{ endereco }}">Abrir o documento deste ato</a></p>{% endfor %}
+            {% for link in fonte.links %}<p class="pd-link"><a href="{{ link.url }}">{{ link.rotulo }}</a></p>{% endfor %}
+          </div>
+          {% endfor %}
+        </details>
+        {% endif %}
+        {% if m.sugestao %}<p class="pd-origem">Resposta pronta, montada a partir dos dados do Edital.</p>{% endif %}
+        {% else %}
+        <p class="pd-falha">{{ m.falha }}</p>
+        {% endif %}
+      </div>
+      {% if experimento %}<p class="pd-origem"><a href="?troca={{ m.ordem }}#analise"{% if m.ordem == em_analise %} aria-current="true"{% endif %}>{% if m.ordem == em_analise %}Em análise{% else %}Analisar esta resposta{% endif %}</a></p>{% endif %}
+    </section>
+    {% endfor %}
+    {% if escolha %}
+    <section class="pd-troca" aria-labelledby="pd-escolha">
+      <h3 class="pd-pergunta" id="pd-escolha" tabindex="-1">{{ escolha.pergunta }}</h3>
+      <div class="pd-resposta">
+        <p class="pd-texto">Para qual opção?</p>
+        <form class="pd-opcoes" data-espera {% if simulacao %}method="get" action="{{ request.path }}"><input type="hidden" name="painel" value="1"><input type="hidden" name="simulacao" value="continuacao">{% else %}method="post" action="{{ rotas.sugestao }}">{% csrf_token %}{% endif %}
+          <input type="hidden" name="sugestao" value="{{ escolha.codigo }}">
+          {% for codigo, nome in opcoes %}<button type="submit" class="pd-sugestao" name="perfil" value="{{ codigo }}">{{ nome }}</button>{% endfor %}
+        </form>
+      </div>
+    </section>
+    {% endif %}
+    <div id="pd-pendente"{% if not pendente %} hidden{% endif %}>
+      <p class="pd-pergunta" id="pd-pendente-pergunta">{{ pendente }}</p>
+      <p class="pd-espera" id="pd-espera" role="status">{{ espera }}</p>
+    </div>
+    {% if recusa %}<p class="pd-falha" role="alert">Esta pergunta não está disponível para este Edital.</p>{% endif %}
+    {% if limite_de_conversas %}<p class="pd-falha" role="alert">Esta sessão chegou ao limite de conversas sobre este Edital.</p>{% endif %}
+    {% if not pendente and not escolha and not so_leitura %}
+    <form class="pd-sugestoes" data-espera {% if simulacao %}method="get" action="{{ request.path }}"><input type="hidden" name="painel" value="1">{% else %}method="post" action="{{ rotas.sugestao }}">{% csrf_token %}{% endif %}
+      {% if not mensagens %}
+      <div class="pd-lista">
+        {% for codigo, texto, da_opcao in principais %}<button type="submit" class="pd-sugestao" {% if simulacao %}name="simulacao" value="{% if da_opcao %}escolha{% else %}continuacao{% endif %}"{% else %}name="sugestao" value="{{ codigo }}"{% endif %}>{{ texto }}</button>{% endfor %}
+      </div>
+      {% endif %}
+      {% if mais or mensagens %}
+      <details class="pd-mais">
+        <summary>{% if mensagens %}Perguntas sugeridas{% else %}Mais dúvidas{% endif %}</summary>
+        <div class="pd-lista">
+          {% for codigo, texto, da_opcao in principais %}{% if mensagens %}<button type="submit" class="pd-sugestao" {% if simulacao %}name="simulacao" value="{% if da_opcao %}escolha{% else %}continuacao{% endif %}"{% else %}name="sugestao" value="{{ codigo }}"{% endif %}>{{ texto }}</button>{% endif %}{% endfor %}
+          {% for codigo, texto, da_opcao in mais %}<button type="submit" class="pd-sugestao" {% if simulacao %}name="simulacao" value="{% if da_opcao %}escolha{% else %}continuacao{% endif %}"{% else %}name="sugestao" value="{{ codigo }}"{% endif %}>{{ texto }}</button>{% endfor %}
+        </div>
+      </details>
+      {% endif %}
+    </form>
+    {% endif %}
+  </div>
+
+  {% if not so_leitura %}<form class="pd-enviar" id="pd-enviar" data-espera {% if simulacao %}method="get" action="{{ request.path }}"><input type="hidden" name="painel" value="1"><input type="hidden" name="simulacao" value="espera">{% else %}method="post" action="{{ rotas.perguntar }}">{% csrf_token %}{% endif %}
+    <label for="pd-campo-pergunta" class="pd-oculto">Sua pergunta sobre este Edital</label>
+    <textarea id="pd-campo-pergunta" name="pergunta" rows="2" maxlength="{{ pergunta_maxima }}" required placeholder="Escreva sua pergunta"></textarea>
+    <button type="submit" class="pd-botao" id="pd-botao-enviar"{% if pendente %} aria-disabled="true"{% endif %}>{% if pendente %}Aguardando…{% else %}Enviar{% endif %}</button>
+  </form>{% endif %}
+
+  <div class="pd-rodape">
+    <div class="pd-acoes">
+      {% for texto, endereco in atendimento %}{% if endereco %}<a href="{{ endereco }}">{% if atendimento|length == 1 %}Atendimento oficial{% else %}{{ texto }}{% endif %}</a>{% else %}<span>Atendimento oficial: {{ texto }}</span>{% endif %}{% endfor %}
+      {% if not simulacao %}
+      <form method="post" action="{{ rotas.nova }}">
+        {% csrf_token %}
+        <button type="submit" class="pd-discreto">Nova conversa</button>
+      </form>
+      {% endif %}
+    </div>
+    <p>As respostas podem conter erros; vale o texto do Edital.</p>
+  </div>

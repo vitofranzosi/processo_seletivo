@@ -193,7 +193,7 @@ class Rodada:
         if caso.get("rodar") is False:
             return caso.get("motivo") or "o caso não roda contra o serviço"
         servico = caso.get("servico")
-        if servico and servico != settings.ASSISTENTE_SERVICO:
+        if servico and servico != inferencia.servico_atual().nome:
             return f"o caso só roda com o serviço {servico}"
         return None
 
@@ -353,6 +353,21 @@ def _com_a_070(referencia, edital, ultima, obtidos):
 
 def _configuracao():
     """A configuração da rodada, **sem credencial** (`FR-1502`)."""
+    atual = inferencia.servico_atual()
+    if isinstance(atual, inferencia.Institucional):
+        # O serviço do Ifes, configurado pela interface (252): a rodada vale para este modelo, nesta
+        # instalação, e trocar qualquer um dos dois pede outra.
+        configurada = atual.vigente.configuracao
+        return {
+            "servico": atual.nome,
+            "endereco": configurada.endereco,
+            "modelo": configurada.modelo,
+            "instalacoes": configurada.instalacoes,
+            "configuracao": str(configurada.id),
+            "parametros": atual.parametros(),
+            "tokenizer": configurada.tokenizer or "estimada",
+            "tolerancia_de_tokens": atual.tolerancia,
+        }
     return {
         "servico": settings.ASSISTENTE_SERVICO,
         "endereco": settings.ASSISTENTE_ENDERECO,

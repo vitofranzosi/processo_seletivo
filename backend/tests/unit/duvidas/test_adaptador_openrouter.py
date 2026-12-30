@@ -1,4 +1,4 @@
-"""O adaptador do OpenRouter, com `urlopen` substituído (071, `R-008`).
+"""O adaptador do OpenRouter, com `transporte.abrir` substituído (071, `R-008`).
 
 O corpo enviado é o contrato com o serviço: cada parâmetro explícito, nenhuma troca de provedor nem
 de modelo, a credencial só no cabeçalho. E cada falha volta como um código, com uma chamada só.
@@ -7,7 +7,6 @@ de modelo, a credencial só no cabeçalho. E cada falha volta como um código, c
 import io
 import json
 import urllib.error
-import urllib.request
 
 import pytest
 
@@ -20,6 +19,7 @@ from processo_seletivo.duvidas.domain.estruturas_do_piloto import (
 )
 from processo_seletivo.duvidas.domain.mensagens import ESQUEMA_DA_SAIDA
 from processo_seletivo.duvidas.infrastructure import inferencia
+from processo_seletivo.ia.infrastructure import transporte
 
 CREDENCIAL = "sk-or-credencial-de-teste-071"
 MENSAGENS = [{"role": "system", "content": "i"}, {"role": "user", "content": "p"}]
@@ -34,7 +34,7 @@ def openrouter(settings):
 
 
 class Servico:
-    """Substitui `urlopen`: guarda o pedido e devolve a resposta ou a falha dada."""
+    """Substitui `transporte.abrir`: guarda o pedido e devolve a resposta ou a falha dada."""
 
     def __init__(self, resposta):
         self.resposta = resposta
@@ -60,7 +60,7 @@ def _resposta(**sobre):
 
 def _chamar(monkeypatch, resposta):
     servico = Servico(resposta)
-    monkeypatch.setattr(urllib.request, "urlopen", servico)
+    monkeypatch.setattr(transporte, "abrir", servico)
     try:
         devolucao = inferencia.conversar(
             MENSAGENS, ESQUEMA_DA_SAIDA, inferencia.parametros_configurados()

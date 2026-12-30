@@ -17,8 +17,9 @@ import urllib.request
 
 import pytest
 
-from processo_seletivo.duvidas.domain.estruturas_do_piloto import Devolucao
 from processo_seletivo.duvidas.infrastructure import inferencia, tokens
+from processo_seletivo.ia.domain.conversa import Devolucao
+from processo_seletivo.ia.infrastructure import transporte
 
 MODELO = "modelo/de-teste"
 
@@ -103,13 +104,14 @@ def contador_falso(monkeypatch):
 def sem_rede(monkeypatch):
     """Nenhum caso do pacote alcança a rede, nem por esquecimento (`FR-1519`).
 
-    Os testes dos adaptadores substituem `urlopen` por cima deste, de propósito.
+    Os testes dos adaptadores substituem `transporte.abrir` por cima deste, de propósito.
     """
 
     def recusar(*args, **kwargs):
         raise AssertionError("um teste do assistente tentou falar com a rede")
 
     monkeypatch.setattr(urllib.request, "urlopen", recusar)
+    monkeypatch.setattr(transporte, "abrir", recusar)
 
 
 class _Coletor(logging.Handler):

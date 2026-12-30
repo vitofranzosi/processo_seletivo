@@ -439,6 +439,6 @@ def test_a_release_leva_o_manual_do_sistema_e_o_servidor_travado_no_lock():
     assert set(caminhos) == {"backend", "implantacao", "docs/visao-sistema"}
     assert all((RAIZ / caminho).is_dir() for caminho in caminhos)
     # O gunicorn vem do lock, com hash, e não de um `pip install` ao lado.
-    assert "uv sync --locked --extra producao" in texto
+    assert "uv sync --locked --extra producao --extra assistente" in texto
     assert "pip install" not in texto
     assert 'name = "gunicorn"' in (RAIZ / "backend" / "uv.lock").read_text(encoding="utf-8")

@@ -147,6 +147,9 @@ INSTALLED_APPS = [
     # os vizinhos porque as Fases B e C crescem dentro dela. O nome não é `consulta`, que já é a
     # consulta pública de `publicacoes`, nem `assistente`, que na gestão é o de composição
     # (`R-001`).
+    # A conexão institucional de IA (252): o serviço, a chave e a conversa com ele. Não importa quem
+    # o usa; o assistente do Edital é o primeiro consumidor.
+    "processo_seletivo.ia",
     "processo_seletivo.duvidas",
     # A entrega documental ao setor que formaliza (117): a definição dos documentos por Edital, a
     # designação do setor e o registro de cada pacote exportado. App próprio porque o ato é outro —
@@ -615,6 +618,23 @@ ASSISTENTE_PROVEDOR = os.getenv("ASSISTENTE_PROVEDOR", "").strip()
 # instalada os aceita: a API não o informa, e uma versão que não os conhece os ignora em silêncio
 # (`R-017`). A conferência da contagem vale de qualquer modo.
 ASSISTENTE_OLLAMA_SEM_CORTE = os.getenv("ASSISTENTE_OLLAMA_SEM_CORTE", "false").lower() == "true"
+# Endereços do serviço de IA fora de `ifes.edu.br` que a implantação autoriza (252, FR-15604),
+# separados por vírgula. Um nome autoriza `https` nele; uma origem por extenso
+# (`http://127.0.0.1:9100`) autoriza só ela, e `http` nunca vale em produção. Vazio é o normal.
+IA_DESTINOS_AUTORIZADOS = tuple(
+    item.strip().lower().rstrip("/")
+    for item in os.getenv("IA_DESTINOS_AUTORIZADOS", "").split(",")
+    if item.strip()
+)
+# O que a view declara sensível some do relatório de erro também com `DEBUG` (252).
+DEFAULT_EXCEPTION_REPORTER_FILTER = "processo_seletivo.shared.relatorio_de_erro.FiltroSempreAtivo"
+# O arquivo da chave que cifra a chave de API do serviço de IA no banco (252, FR-15611). Quem o cria
+# é a implantação, sozinha: a subida do contêiner, o `ps-ativar` na VM e o `make preparar` aqui.
+# Independente da `DJANGO_SECRET_KEY`: trocar uma não mexe na outra. Perdido, só se recadastra a
+# chave de API.
+IA_CHAVE_DE_CIFRA_ARQUIVO = os.getenv(
+    "IA_CHAVE_DE_CIFRA_ARQUIVO", str(BASE_DIR / ".secrets" / "ia.chave")
+)
 # A quantização que a avaliação mede, como o Ollama a escreve (`Q4_K_M`). Só a verificação de
 # conexão a lê, e vazia é divergência: sem ela, uma troca de quantização no servidor passaria por
 # outra configuração sem ninguém ver (US7, cenário 2; DP-7).

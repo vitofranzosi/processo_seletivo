@@ -1,60 +1,74 @@
-{% extends "interface/base.html" %}{% load interface_extras %}
+{% extends "interface/base.html" %}{% load estaticos interface_extras %}
 {% block titulo %}Assistente do Edital{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/grupos/servico-de-ia.css' %}">{% endblock %}
 {% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} <span aria-current="page">{{ navegacao.secao_atual }}</span></nav>{% endblock %}
 {% block conteudo %}
 {% comment %}
-A habilitação do assistente do Edital (170, contracts/tela.md).
+O assistente do Edital e o serviço de IA (170, 252).
 
-Do Administrador institucional, e de mais ninguém. A configuração técnica é do ambiente e só se lê
-aqui; a decisão — habilitar e desabilitar — é ato, com motivo, e nada se exclui. Abrir esta página
-não chama o modelo (FR-7502).
+Do Administrador institucional, e de mais ninguém. Abre com a situação e o próximo passo; depois o
+serviço, quem pode usar, o que falta para os candidatos e o histórico. Abrir esta página não chama o
+serviço (FR-7502, FR-15639).
 {% endcomment %}
 <h1>Assistente do Edital</h1>
-<p class="sub">Habilite o piloto da gestão e a página pública de cada Edital. A configuração do
-  serviço do modelo é do ambiente do servidor, e não se edita aqui.</p>
+<p class="sub">Responde a dúvidas sobre o Edital publicado, com um modelo de IA, e mostra de onde tirou cada resposta.</p>
 
-{% if feito == "habilitado" %}<p class="sucesso" role="status">Assistente habilitado.</p>{% endif %}
-{% if feito == "desabilitado" %}<p class="sucesso" role="status">Assistente desabilitado. Nenhuma pergunta nova chega ao modelo.</p>{% endif %}
+{% if feito %}<p class="sucesso" role="status">{{ feito }}</p>{% endif %}
+{% if recusa %}<p class="erro" role="alert" tabindex="-1" autofocus>{{ recusa.detail }}</p>{% endif %}
 
+{% include "interface/_situacao_do_assistente.html" %}
+{% if servico %}{% include "interface/_cartao_do_servico_de_ia.html" %}
+{% elif configuracao.servico %}
 <section aria-labelledby="configuracao-titulo">
-  <h2 id="configuracao-titulo">Configuração do serviço</h2>
+  <h2 id="configuracao-titulo">Serviço do ambiente de desenvolvimento</h2>
   {% if configuracao.completa %}
-  <p><strong>Configuração completa.</strong> Isso não confirma que o serviço está no ar: a conexão se verifica pelo comando <code>verificar_servico_de_inferencia</code>, no servidor.</p>
+  <p><strong>Configuração completa.</strong> Vem das variáveis desta máquina, e só vale fora de produção. Isso não confirma que o serviço está no ar: a conexão se verifica pelo comando <code>verificar_servico_de_inferencia</code>.</p>
   {% else %}
   <p class="aviso"><strong>Configuração incompleta:</strong> o assistente não pode ser habilitado.</p>
   <ul>{% for falta in faltas %}<li>{{ falta|capfirst }}.</li>{% endfor %}</ul>
   {% endif %}
-  <dl>
-    <dt>Serviço</dt><dd>{{ configuracao.servico|default:"não configurado" }}</dd>
-    <dt>Modelo</dt><dd>{{ configuracao.modelo|default:"não configurado" }}</dd>
-    <dt>Endereço</dt><dd>{{ configuracao.endereco|default:"não configurado" }}</dd>
-    <dt>Tempo-limite</dt><dd>{{ configuracao.tempo_limite|floatformat:"0" }} s</dd>
-    <dt>Credencial</dt><dd>{% if configuracao.credencial_presente %}presente{% else %}ausente{% endif %}</dd>
+  <dl class="identificacao-do-ambiente">
+    <div><dt>Serviço</dt><dd>{{ configuracao.servico }}</dd></div>
+    <div><dt>Modelo</dt><dd>{{ configuracao.modelo|default:"não configurado" }}</dd></div>
+    <div><dt>Endereço</dt><dd>{{ configuracao.endereco|default:"não configurado" }}</dd></div>
+    <div><dt>Espera máxima</dt><dd>{{ configuracao.tempo_limite|floatformat:"0" }} s</dd></div>
+    <div><dt>Credencial</dt><dd>{% if configuracao.credencial_presente %}presente{% else %}ausente{% endif %}</dd></div>
   </dl>
+  {% if pode_administrar_o_servico %}<p class="gestos"><a class="botao secundario" href="{% url 'interface:servico-de-ia-conexao' %}">Usar o serviço de IA do Ifes</a></p>{% endif %}
+</section>
+{% endif %}
+
+<section aria-labelledby="quem-titulo">
+  <h2 id="quem-titulo">Quem pode usar</h2>
+  <div class="publicos">
+    <div class="cartao-do-servico">
+      <div class="cabeca-do-cartao"><h3>Equipe da gestão</h3>{% if piloto_habilitado %}<span class="situacao d-operacional">Habilitado</span>{% else %}<span class="situacao d-nao-se-aplica">Desabilitado</span>{% endif %}</div>
+      <p>Quem tem o papel Participante do piloto conversa com o assistente na página dos Editais que alcança, em sessões acompanhadas.</p>
+      {% if atalho_do_piloto %}<p class="aviso">A demonstração local do piloto está ligada neste ambiente: ele atende sem habilitação.</p>{% endif %}
+      {% if piloto_habilitado %}
+      <p class="meta">Desde {{ piloto.criado_em|date:"d/m/Y, H:i" }}, por {% nome_de_pessoa piloto.autor %}: “{{ piloto.motivo }}”.</p>
+      <p class="gestos"><a class="botao perigoso" href="{% url 'interface:administracao-do-assistente-piloto' 'desabilitar' %}">Desabilitar para a equipe</a></p>
+      {% elif configuracao.completa %}
+      <p class="gestos"><a class="botao secundario" href="{% url 'interface:administracao-do-assistente-piloto' 'habilitar' %}">Habilitar para a equipe</a></p>
+      {% endif %}
+    </div>
+    <div class="cartao-do-servico">
+      <div class="cabeca-do-cartao"><h3>Candidatos, na página do Edital</h3>{% if editais_abertos %}<span class="situacao d-operacional">{{ editais_abertos }} Edita{{ editais_abertos|pluralize:"l,is" }}</span>{% else %}<span class="situacao d-nao-se-aplica">{% if em_producao %}Fechado{% else %}Nenhum Edital{% endif %}</span>{% endif %}</div>
+      {% if em_producao %}
+      <p>Em produção, a página pública não abre ao assistente enquanto os requisitos da abertura estiverem pendentes. Faltam {{ pendentes }} de {{ pendentes|add:cumpridos }}.</p>
+      <p class="gestos"><a class="botao secundario" href="#abertura-titulo">Ver o que falta</a></p>
+      {% else %}
+      <p>Este ambiente não é de produção: basta habilitar o Edital para qualquer visitante da página dele conversar.</p>
+      {% if atalho_da_pagina %}<p class="aviso">A demonstração local da página pública está ligada neste ambiente: todos os Editais oferecem o assistente.</p>{% endif %}
+      <p class="gestos"><a class="botao secundario" href="#editais-titulo">Escolher o Edital</a></p>
+      {% endif %}
+    </div>
+  </div>
 </section>
 
-<section aria-labelledby="piloto-titulo">
-  <h2 id="piloto-titulo">Piloto da gestão</h2>
-  <p>Quem tem o papel Participante do piloto conversa com o assistente na página dos Editais que alcança. O piloto continua em sessões acompanhadas pela equipe.</p>
-  {% if piloto_habilitado %}
-  <p><strong>Habilitado</strong> desde {{ piloto.criado_em|date:"d/m/Y H:i" }}, por {% nome_de_pessoa piloto.autor %}: “{{ piloto.motivo }}”.</p>
-  {% if not configuracao.completa %}<p class="aviso">Habilitado com a configuração incompleta: as perguntas livres terminam sem chegar ao modelo.</p>{% endif %}
-  <p class="salvar"><a class="botao perigoso" href="{% url 'interface:administracao-do-assistente-piloto' 'desabilitar' %}">Desabilitar o piloto</a></p>
-  {% else %}
-  <p><strong>Desabilitado.</strong></p>
-  {% if configuracao.completa %}<p class="salvar"><a class="botao" href="{% url 'interface:administracao-do-assistente-piloto' 'habilitar' %}">Habilitar o piloto</a></p>{% endif %}
-  {% endif %}
-  {% if atalho_do_piloto %}<p class="aviso">A demonstração local do piloto está ligada neste ambiente: ele atende sem habilitação.</p>{% endif %}
-</section>
-
-<section aria-labelledby="pagina-publica-titulo">
-  <h2 id="pagina-publica-titulo">Página pública dos Editais</h2>
-  {% if em_producao %}
-  <p class="aviso">Em produção, a página pública não abre ao assistente enquanto os requisitos da abertura estiverem pendentes.</p>
-  {% else %}
-  <p>Qualquer visitante da página pública do Edital habilitado conversa com o assistente, sem entrar no sistema. Os outros Editais continuam sem ele.</p>
-  {% if atalho_da_pagina %}<p class="aviso">A demonstração local da página pública está ligada neste ambiente: todos os Editais oferecem o assistente.</p>{% endif %}
-  {% endif %}
+{% if not em_producao or editais %}
+<section aria-labelledby="editais-titulo">
+  <h2 id="editais-titulo">Editais com página pública</h2>
   {% if editais %}
   <div class="tabela-rolavel">
   <table aria-label="Editais com página pública">
@@ -65,7 +79,7 @@ não chama o modelo (FR-7502).
         <th scope="row">{{ item.edital.number }}/{{ item.edital.year }}</th>
         <td>{{ item.edital.institution_scope }}</td>
         <td>{{ item.edital.title }}</td>
-        <td>{% if item.habilitado %}Habilitado desde {{ item.ato.criado_em|date:"d/m/Y H:i" }}{% if not item.tem_pagina_publica %}, sem página pública{% endif %}{% elif not item.tem_pagina_publica %}Sem página pública{% else %}Não habilitado{% endif %}</td>
+        <td>{% if item.habilitado %}Habilitado desde {{ item.ato.criado_em|date:"d/m/Y, H:i" }}{% if not item.tem_pagina_publica %}, sem página pública{% endif %}{% elif not item.tem_pagina_publica %}Sem página pública{% else %}Não habilitado{% endif %}</td>
         <td>{% if item.habilitado %}<a class="acao" href="{% url 'interface:administracao-do-assistente-edital' item.edital.id 'desabilitar' %}">Desabilitar</a>{% elif not em_producao and configuracao.completa and item.tem_pagina_publica %}<a class="acao" href="{% url 'interface:administracao-do-assistente-edital' item.edital.id 'habilitar' %}">Habilitar</a>{% endif %}</td>
       </tr>
       {% endfor %}
@@ -76,26 +90,46 @@ não chama o modelo (FR-7502).
   <div class="vazio"><p>Nenhum Edital tem página pública agora.</p></div>
   {% endif %}
 </section>
+{% endif %}
 
-<section aria-labelledby="requisitos-titulo">
-  <h2 id="requisitos-titulo">Requisitos da abertura em produção</h2>
-  <p>Fora de produção, eles não impedem os testes. Em produção, a página pública só abre quando todos estiverem cumpridos, e o registro deles é de uma entrega futura.</p>
-  <ul>{% for codigo, rotulo, especie in requisitos %}<li><strong>{{ codigo }}</strong> — {{ rotulo }} ({{ especie }}): pendente.</li>{% endfor %}</ul>
+<section aria-labelledby="abertura-titulo">
+  <h2 id="abertura-titulo">O que falta para abrir aos candidatos em produção</h2>
+  <p>{% if cumpridos == 1 %}Um requisito cumprido{% else %}{{ cumpridos }} requisitos cumpridos{% endif %}, de {{ pendentes|add:cumpridos }}. {% if not em_producao %}Neste ambiente, eles não impedem os testes. {% endif %}O registro deles pela interface é de uma entrega futura.</p>
+  <details class="avancado"{% if em_producao %} open{% endif %}>
+    <summary>Ver os requisitos, por quem resolve</summary>
+    {% for grupo in abertura %}
+    <h3>{{ grupo.nome }}</h3>
+    <div class="tabela-rolavel">
+    <table class="providencias" aria-label="{{ grupo.nome }}">
+      <thead><tr><th scope="col">Requisito</th><th scope="col">Situação</th><th scope="col">O que é</th></tr></thead>
+      <tbody>
+        {% for item in grupo.itens %}
+        <tr>
+          <th scope="row">{{ item.codigo }} — {{ item.rotulo }}</th>
+          <td><span class="situacao {% if item.cumprido %}d-operacional{% elif item.situacao == 'Parcial' %}d-atencao{% else %}d-nao-verificado{% endif %}">{{ item.situacao }}</span></td>
+          <td>{{ item.explicacao }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    </div>
+    {% endfor %}
+  </details>
 </section>
 
 <section aria-labelledby="historico-titulo">
   <h2 id="historico-titulo">Histórico</h2>
   {% if historico %}
   <div class="tabela-rolavel">
-  <table aria-label="Atos de habilitação do assistente, do mais recente para o mais antigo">
+  <table aria-label="Atos do assistente e do serviço de IA, do mais recente para o mais antigo">
     <thead><tr><th scope="col">Quando</th><th scope="col">Ato</th><th scope="col">Onde</th><th scope="col">Quem</th><th scope="col">Motivo</th></tr></thead>
     <tbody>
       {% for ato in historico %}
       <tr>
-        <th scope="row">{{ ato.criado_em|date:"d/m/Y H:i" }}</th>
-        <td>{% if ato.habilitada %}Habilitação{% else %}Desabilitação{% endif %}</td>
-        <td>{% if ato.edital %}Página pública do Edital {{ ato.edital.number }}/{{ ato.edital.year }}{% else %}Piloto da gestão{% endif %}</td>
-        <td>{% nome_de_pessoa ato.autor %}</td>
+        <th scope="row">{{ ato.quando|date:"d/m/Y, H:i" }}</th>
+        <td>{{ ato.ato }}</td>
+        <td>{{ ato.onde }}</td>
+        <td>{% nome_de_pessoa ato.quem %}</td>
         <td>{{ ato.motivo }}</td>
       </tr>
       {% endfor %}

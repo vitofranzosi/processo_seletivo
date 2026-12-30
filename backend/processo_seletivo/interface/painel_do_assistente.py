@@ -213,6 +213,14 @@ def _fonte_do_piloto(fonte, excertos=()):
     )
 
 
+def fonte_da_070(referencia):
+    return _fonte_da_070(referencia, ())
+
+
+def fonte_do_piloto(fonte):
+    return _fonte_do_piloto(fonte)
+
+
 def _blocos(trechos, *, sugestao, por_id):
     """Os trechos em blocos de leitura: texto, lista, citação e aviso.
 
@@ -516,24 +524,30 @@ def enviar_pergunta(request, edital, conversa, destino):
     return redirect(destino(painel=1) + f"#troca-{troca.ordem}")
 
 
-def enviar_sugestao(request, edital, conversa, destino):
+def enviar_sugestao(request, edital, conversa, destino, *, instante=None, responder=None):
+    """A pergunta sugerida. A experimentação (253) dá o instante da versão e quem responde."""
+    instante = instante or timezone.now()
+
+    def pela_pagina(codigo, perfil):
+        return responder_sugestao(
+            edital_id=edital.id,
+            conversa=conversa,
+            codigo=codigo,
+            perfil=perfil,
+            instante=instante,
+            origem=TELA,
+        )
+
     codigo = request.POST.get("sugestao", "")
     perfil = request.POST.get("perfil") or None
     pergunta = catalogo.POR_CODIGO.get(codigo)
     try:
         if pergunta and catalogo.PERFIL in pergunta.parametros and not perfil:
-            opcoes = _opcoes(contexto(edital_id=edital.id, instante=timezone.now()).conteudo)
+            opcoes = _opcoes(contexto(edital_id=edital.id, instante=instante).conteudo)
             if len(opcoes) != 1:
                 return redirect(destino(painel=1, escolher=codigo))
             perfil = opcoes[0][0]
-        troca = responder_sugestao(
-            edital_id=edital.id,
-            conversa=conversa,
-            codigo=codigo,
-            perfil=perfil,
-            instante=timezone.now(),
-            origem=TELA,
-        )
+        troca = (responder or pela_pagina)(codigo, perfil)
     except SemVersaoVigente:
         return redirect(destino())
     except catalogo.ParametroRecusado:

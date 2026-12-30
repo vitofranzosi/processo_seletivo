@@ -27,7 +27,6 @@ OPCIONAIS = (
     ("SUSPENSAO_DAS_INSCRICOES", "suspensão das inscrições"),
     ("RENUNCIA_A_VAGA", "renúncia à vaga"),
     ("INTEGRACAO_IFES_ADS", "eventos de conversão"),
-    ("ASSISTENTE_SERVICO", "assistente"),
     ("KIT_DE_DIVULGACAO_PECA", "peça do kit de divulgação"),
 )
 

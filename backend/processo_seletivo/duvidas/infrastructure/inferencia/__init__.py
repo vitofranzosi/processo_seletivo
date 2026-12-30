@@ -13,40 +13,126 @@ em estado (data-model §4).
 **Nenhuma troca de serviço** (`FR-1499`): o adaptador é o da configuração, e o Ollama fora do ar é
 `INDISPONIVEL` — nunca uma chamada ao outro.
 
-**A mensagem de erro é composta aqui**, com o código HTTP e o motivo, e **nunca** com o corpo
-enviado, os cabeçalhos ou a credencial (`R-014`, `FR-1502`).
-
-**Pela biblioteca padrão**, como a fonte do sorteio: dois `POST` não pedem cliente HTTP.
+**O pedido, as falhas e a recusa de redirecionamento são do app `ia`** (252), comuns a todos os
+adaptadores. A mensagem de erro nunca traz o corpo enviado, os cabeçalhos ou a credencial (`R-014`,
+`FR-1502`).
 """
 
 from __future__ import annotations
 
-import json
-from urllib import error, request
-
 from django.conf import settings
 
-from processo_seletivo.duvidas.domain.estruturas_do_piloto import (
-    INDISPONIVEL,
-    LIMITE_DO_SERVICO,
-    ORCAMENTO_ESGOTADO,
-    RESPOSTA_MALFORMADA,
-    TEMPO_ESGOTADO,
-)
+from processo_seletivo.duvidas.infrastructure import tokens
+from processo_seletivo.ia.application import servico as institucional
+from processo_seletivo.ia.domain import destino, nomes
+from processo_seletivo.ia.domain.falhas import NAO_CONFIGURADO, FalhaDoServico
+from processo_seletivo.ia.infrastructure import contagem, transporte
 
-NAO_CONFIGURADO = "NAO_CONFIGURADO"
 OLLAMA, OPENROUTER = "ollama", "openrouter"
-ESGOTADO = "o serviço não respondeu no tempo-limite"
 
 
-class FalhaDoServico(Exception):
-    """Uma falha da chamada, com o código do estado que ela produz."""
+class DoAmbiente:
+    """O serviço das variáveis `ASSISTENTE_*`: só fora de produção, para desenvolver e avaliar.
 
-    def __init__(self, codigo: str, motivo: str, provedor: str = ""):
-        super().__init__(f"{codigo}: {motivo}")
-        self.codigo = codigo
-        self.motivo = motivo
-        self.provedor = provedor
+    Lido das settings a cada uso, e com a porta e o contador chamados pelo módulo: é por aí que os
+    testes trocam os dois.
+    """
+
+    suspenso = False
+
+    @property
+    def nome(self):
+        return settings.ASSISTENTE_SERVICO
+
+    @property
+    def modelo(self):
+        return settings.ASSISTENTE_MODELO
+
+    @property
+    def endereco(self):
+        return settings.ASSISTENTE_ENDERECO
+
+    @property
+    def contexto(self):
+        return settings.ASSISTENTE_CONTEXTO_TOKENS
+
+    @property
+    def tolerancia(self):
+        return settings.ASSISTENTE_TOLERANCIA_DE_TOKENS
+
+    @property
+    def simultaneas(self):
+        return settings.ASSISTENTE_TETO_SIMULTANEO
+
+    @property
+    def externo(self):
+        return self.nome == OPENROUTER
+
+    def parametros(self):
+        return parametros_configurados()
+
+    def contar(self, mensagens):
+        return tokens.contar(mensagens)
+
+    def conversar(self, mensagens, esquema, parametros):
+        return conversar(mensagens, esquema, parametros)
+
+    def reconhece(self, devolucao):
+        return devolucao.modelo == self.modelo
+
+
+class Institucional:
+    """O serviço do Ifes, configurado pela interface (252). O mesmo formato do `DoAmbiente`."""
+
+    nome = nomes.SERVICO
+
+    def __init__(self, vigente):
+        self.vigente = vigente
+        self.suspenso = vigente.suspenso
+        self.modelo = vigente.configuracao.modelo
+        self.endereco = vigente.configuracao.endereco
+        self.contexto = vigente.configuracao.contexto
+        self.simultaneas = vigente.configuracao.simultaneas
+        self.contador = vigente.contador
+        self.tolerancia = self.contador.tolerancia
+
+    @property
+    def externo(self):
+        # Externo é o destino, e não o nome do serviço (252, emenda à FR-1503 da `071`). O endereço
+        # do Ifes não é; um autorizado pela implantação fora dele, sim.
+        servidor = destino.servidor_de(self.vigente.configuracao.endereco)
+        return not (destino.do_ifes(servidor) or destino.interno(servidor))
+
+    def parametros(self):
+        return {
+            **parametros_configurados(),
+            "contexto": self.contexto,
+            "raciocinio": self.vigente.configuracao.raciocinio,
+        }
+
+    def contar(self, mensagens):
+        try:
+            return self.contador.contar(mensagens)
+        except contagem.SemTokenizer as falta:
+            raise tokens.SemTokenizer(str(falta)) from falta
+
+    def conversar(self, mensagens, esquema, parametros):
+        return institucional.conversar(self.vigente, mensagens, esquema, parametros)
+
+    def reconhece(self, devolucao):
+        # Quem respondeu já foi conferido em `institucional.conversar`, pela instalação e pelo nome:
+        # o que é estranho nem chega aqui.
+        return True
+
+
+def servico_atual():
+    """Quem responde agora: o configurado pela interface; na falta dele, o do ambiente (FR-15601).
+
+    Uma leitura por pergunta, e a pergunta inteira usa a mesma: uma configuração nova no meio não
+    mistura o contador de um modelo com a resposta de outro.
+    """
+    vigente = institucional.vigente()
+    return Institucional(vigente) if vigente is not None else DoAmbiente()
 
 
 def parametros_configurados() -> dict:
@@ -73,6 +159,9 @@ def configuracao_do_servico() -> dict:
     from importlib.util import find_spec
     from pathlib import Path
 
+    configurada = institucional.ultima()
+    if configurada is not None:
+        return _configuracao_institucional(configurada)
     servico = settings.ASSISTENTE_SERVICO
     tokenizer = getattr(settings, "ASSISTENTE_TOKENIZER", "")
     credencial = bool(getattr(settings, "ASSISTENTE_CREDENCIAL", ""))
@@ -102,75 +191,44 @@ def configuracao_do_servico() -> dict:
     }
 
 
+def _configuracao_institucional(configurada) -> dict:
+    faltas = []
+    if not institucional.chave_legivel(configurada):
+        faltas.append("chave_ilegivel")
+    if configurada.estado.suspenso_em is not None:
+        faltas.append("suspenso")
+    return {
+        "completa": not faltas,
+        "faltas": faltas,
+        "servico": nomes.SERVICO,
+        "endereco": configurada.endereco,
+        "modelo": configurada.modelo,
+        "tempo_limite": configurada.espera,
+        "credencial_presente": True,
+    }
+
+
 def externo() -> bool:
-    """Se o serviço configurado sai da rede institucional (`FR-1503`)."""
-    return settings.ASSISTENTE_SERVICO == OPENROUTER
+    """Se o serviço de agora sai da rede institucional (`FR-1503`)."""
+    return servico_atual().externo
 
 
 def postar(url: str, corpo: dict, *, cabecalhos: dict | None = None) -> dict:
-    """Um `POST` JSON com o tempo-limite configurado, e a tradução das falhas.
-
-    Os cabeçalhos — inclusive a credencial — só existem dentro do `Request`; nenhuma mensagem de
-    erro os lê.
-    """
-    return _pedir(
-        request.Request(
-            url,
-            data=json.dumps(corpo).encode("utf-8"),
-            headers={"Content-Type": "application/json", **(cabecalhos or {})},
-            method="POST",
-        )
-    )
+    """Um `POST` JSON com o tempo-limite configurado, pelo transporte comum (252): recusa
+    redirecionamento, e traduz as falhas."""
+    return transporte.postar(
+        url,
+        corpo,
+        tempo_limite=settings.ASSISTENTE_TEMPO_LIMITE_SEGUNDOS,
+        cabecalhos=cabecalhos,
+    ).dados
 
 
 def obter(url: str, *, cabecalhos: dict | None = None) -> dict:
     """Um `GET` JSON: as leituras da verificação de conexão (`R-017`), com as mesmas falhas."""
-    return _pedir(request.Request(url, headers=dict(cabecalhos or {}), method="GET"))
-
-
-def _pedir(pedido) -> dict:
-    try:
-        with request.urlopen(pedido, timeout=settings.ASSISTENTE_TEMPO_LIMITE_SEGUNDOS) as resposta:
-            bruto = resposta.read()
-    except error.HTTPError as falha:
-        raise _do_http(falha.code, _provedor_da_recusa(falha)) from None
-    except TimeoutError:
-        raise FalhaDoServico(TEMPO_ESGOTADO, "o serviço não respondeu no tempo-limite") from None
-    except error.URLError as falha:
-        if isinstance(falha.reason, TimeoutError):
-            raise FalhaDoServico(
-                TEMPO_ESGOTADO, "o serviço não respondeu no tempo-limite"
-            ) from None
-        raise FalhaDoServico(INDISPONIVEL, "não foi possível falar com o serviço") from None
-    try:
-        return json.loads(bruto.decode("utf-8"))
-    except (UnicodeDecodeError, ValueError):
-        raise FalhaDoServico(RESPOSTA_MALFORMADA, "o serviço não devolveu JSON") from None
-
-
-def _provedor_da_recusa(falha) -> str:
-    """O provedor que recusou, quando o OpenRouter o diz no corpo do erro; senão, vazio.
-
-    Só esse nome sai do corpo, que é do serviço e não leva o que foi enviado: sem ele, um 429 não
-    diz se foi o roteador ou um provedor, nem qual (ensaio de 14/10).
-    """
-    try:
-        corpo = json.loads(falha.read().decode("utf-8"))
-        return str(corpo["error"]["metadata"]["provider_name"])
-    except Exception:  # noqa: BLE001 — sem corpo legível, a recusa continua sendo a mesma
-        return ""
-
-
-def _do_http(codigo: int, provedor: str = "") -> FalhaDoServico:
-    if codigo == 402:
-        return FalhaDoServico(
-            ORCAMENTO_ESGOTADO, "o serviço recusou por limite de gasto (402)", provedor
-        )
-    if codigo == 429:
-        return FalhaDoServico(
-            LIMITE_DO_SERVICO, "o serviço recusou por limite de uso (429)", provedor
-        )
-    return FalhaDoServico(INDISPONIVEL, f"o serviço respondeu com erro HTTP {codigo}", provedor)
+    return transporte.obter(
+        url, tempo_limite=settings.ASSISTENTE_TEMPO_LIMITE_SEGUNDOS, cabecalhos=cabecalhos
+    ).dados
 
 
 def conversar(mensagens, esquema, parametros):

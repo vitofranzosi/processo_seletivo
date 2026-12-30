@@ -64,6 +64,7 @@ Monólito modular em Python 3.13 / Django 5.2 LTS / DRF, sobre PostgreSQL. Cada 
 | `unidades` | Unidades institucionais e autoridades habilitadas: o que o documento diz da unidade e quem pode responder pelos atos dela |
 | `avisos` | Avisos complementares aos candidatos sobre atos publicados: destinatários tirados do ato, modelos da unidade e o despacho periódico, que registra o que o servidor de correio aceitou |
 | `duvidas` | Fonte de consulta do assistente de dúvidas: respostas às perguntas sugeridas sobre o Edital vigente, com a versão, a natureza e o ato de origem de cada informação, só de leitura. E o piloto interno do assistente: a pergunta livre ao modelo sobre essas fontes, conferida pela aplicação antes de aparecer, com as trocas registradas para a avaliação numa tabela que se exclui por prazo |
+| `ia` | A conexão institucional de IA: o serviço do Ifes configurado pela administração, com a chave cifrada, a conferência do modelo, a contagem de tokens e a suspensão quando outra instalação responde. Não conhece quem a usa; o assistente do Edital é o primeiro |
 | `interface` | Interface administrativa, em `/gestao/`: composição, Retificação e condução do Processo |
 | `portal` | Consulta pública e área do candidato, em `/selecoes/`: vitrine, inscrição, acompanhamento e recurso |
 | `seguranca` | Ator autenticado, permissões, autorização por objeto e papéis do banco |

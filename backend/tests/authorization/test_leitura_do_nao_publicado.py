@@ -170,9 +170,14 @@ def _endereco(nome, **ids):
     valores = {
         parametro: ids.get(
             parametro,
-            {"indice": "0", "sub": "0", "acao": "encerrar", "ato": "suspender", "numero": 1}.get(
-                parametro, uuid4()
-            ),
+            {
+                "indice": "0",
+                "sub": "0",
+                "acao": "encerrar",
+                "ato": "suspender",
+                "numero": 1,
+                "ordem": 1,
+            }.get(parametro, uuid4()),
         )
         for parametro in ROTAS[nome]
     }
@@ -316,6 +321,7 @@ LEEM_DA_QUERY = {
     "modelos_de_edital.py:aplicar_referencia": "_destino",
     "modelos_de_edital.py:_valores_do_formulario": "a curadoria, só entre os publicados",
     "modelos_de_edital.py:disponibilizar": "a curadoria, só entre os publicados",
+    "experimentar.py:inicio": "escolha entre os Editais publicados, e o comando, que confere",
     "acessos.py:formalizacao": "escolha entre os Editais designáveis, já publicados",
 }
 

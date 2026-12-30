@@ -36,6 +36,7 @@ correio, Dir a equipe do diretório.
 | `rotina-eventos-de-conversao` | Envio dos eventos de conversão | Rotinas agendadas | I | P | sim | D | 15 min | Infra | FR-12437 |
 | `rotina-limpeza` | Limpeza | Rotinas agendadas | I | O | sim | D | 15 min | Infra | FR-12437, FR-12439 |
 | `fonte-do-sorteio` | Fonte pública do sorteio | Sorteio | I | K | não | D | 24 h | App | FR-12433 |
+| `servico-de-ia` | Serviço de IA | Serviço de IA | I | P | sim | D | 15 min | App | FR-15641 da `252` |
 | `evidencia-backup` | Último backup bem-sucedido | Infraestrutura | C | O | sim | — | 15 min | Infra | FR-12440, FR-12444 |
 | `evidencia-restauracao` | Último teste de restauração | Infraestrutura | C | O | sim | — | 15 min | Infra | FR-12440, FR-12444 |
 | `evidencia-certificado` | Validade do certificado | Infraestrutura | C | O | sim | — | 15 min | Infra | FR-12440, FR-12444 |
@@ -55,6 +56,9 @@ correio, Dir a equipe do diretório.
   avisos desligados; `rotina-eventos-de-conversao`, com a integração desligada. *Até a `245`,
   também a base de CEP e a rotina dela, sem base carregada: hoje a base vem com o sistema, a rotina
   deixou de existir, e base ausente é falha.*
+- **`servico-de-ia`** *(acrescentada pela `252`)* pede só a lista de modelos, sem usar a GPU. Sem serviço
+  configurado pela interface, ou sem ninguém habilitado, é "não se aplica". Fora do ar, é atenção, e
+  nunca falha: nada do certame depende dela.
 - **`documentos-integridade` sem nenhum documento registrado** é "não se aplica".
 - **`confirmacao-da-inscricao`** *(acrescentada pela `225`)* olha as inscrições das últimas 24 horas
   e a última tentativa de cada uma, com a tabela da entrada dos candidatos. Sem confirmação tentada
@@ -79,6 +83,7 @@ Só as que não são óbvias.
 | `fila-dos-avisos` | nenhum pendente além do limite | algum pendente além do limite | — | — |
 | `base-de-cep` | a base abre e um CEP conhecido responde | — | a base não pôde ser lida | — |
 | `fonte-do-sorteio` | a fonte devolveu o último concurso inteiro | — | a fonte não respondeu | — |
+| `servico-de-ia` | respondeu, aceitou a chave e oferece o modelo em uso | suspenso, fora do ar, chave recusada, ou o modelo saiu ou trocou de instalação | — | — |
 
 As rotinas, as evidências, os volumes e a entrada dos candidatos seguem as tabelas da seção
 "Tolerâncias e limites" da spec.
@@ -119,7 +124,7 @@ aplicada só a essas verificações (FR-12450).
 - **`diretorio-institucional` sustenta tudo o que a equipe conduz**: sem entrada na gestão, não há
   avaliação, publicação, convocação nem formalização.
 - **Não dependem de capacidade nenhuma**, e pesam só no veredito do ambiente: `versao`,
-  `modo-do-ambiente`, `rotina-limpeza`, `rotina-eventos-de-conversao` e
+  `modo-do-ambiente`, `servico-de-ia`, `rotina-limpeza`, `rotina-eventos-de-conversao` e
   `rotina-verificacao-continua`.
 - **"Recuperação de dados" depende só de evidência da infraestrutura.** Sem ela, é "não
   comprovada", e é o estado esperado até o primeiro ensaio de restauração.

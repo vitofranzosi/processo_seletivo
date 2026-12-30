@@ -125,5 +125,6 @@ def test_a_permissao_nao_abre_processo_edital_nem_acesso():
         "assistente:habilitar",
         "modelo:curar",
         "ambiente:diagnosticar",
+        "ia:administrar",
     }
     assert not {p for p in permissoes if p.split(":")[0] in {"processo", "edital", "resultado"}}

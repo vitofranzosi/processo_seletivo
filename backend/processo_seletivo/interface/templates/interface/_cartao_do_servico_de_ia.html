@@ -1,0 +1,39 @@
+{% load interface_extras %}{% comment %} O serviço em uso (252): o que é, quando se conferiu e o que se pode fazer. A chave nunca aparece. {% endcomment %}
+<section aria-labelledby="servico-titulo">
+  <div class="cartao-do-servico">
+    <div class="cabeca-do-cartao"><h2 id="servico-titulo">Serviço de IA</h2>{% if servico.situacao == "em-uso" %}<span class="situacao d-operacional">Em uso</span>{% elif servico.situacao == "suspenso" %}<span class="situacao d-falha">Suspenso</span>{% elif servico.situacao == "sem-resposta" %}<span class="situacao d-atencao">Sem resposta</span>{% else %}<span class="situacao d-falha">Chave</span>{% endif %}</div>
+    <dl class="identificacao-do-ambiente">
+      <div><dt>Endereço</dt><dd>{{ servico.configuracao.endereco }}</dd></div>
+      <div><dt>Modelo</dt><dd>{{ servico.configuracao.modelo }}</dd></div>
+      <div><dt>Chave</dt><dd>cadastrada em {{ servico.configuracao.chave.criada_em|date:"d/m/Y, H:i" }}, por {% nome_de_pessoa servico.configuracao.chave.autor %}. Não pode ser exibida.</dd></div>
+      <div><dt>Última conferência</dt><dd>{{ servico.configuracao.conferida_em|date:"d/m/Y, H:i" }}, por {% nome_de_pessoa servico.configuracao.conferida_por %}: {{ servico.aprovados }} de {{ servico.itens }} itens aprovados.</dd></div>
+      <div><dt>Confirmação da equipe do serviço</dt><dd>{% if servico.configuracao.confirmacao %}{{ servico.configuracao.confirmacao }}{% else %}<strong>não registrada</strong>. O GPS não consegue verificar a versão exata do modelo nem o que o serviço faz com as perguntas.{% endif %}</dd></div>
+    </dl>
+    {% if servico.nao_comprovados %}
+    <div class="aviso"><strong>Não comprovado na conferência:</strong>
+      <ul>{% for item in servico.nao_comprovados %}<li>{{ item.rotulo }}. {{ item.evidencia }}</li>{% endfor %}</ul>
+    </div>
+    {% endif %}
+    {% if pode_administrar_o_servico %}
+    <div class="gestos">
+      <a class="botao" href="{% url 'interface:experimentar' %}">Experimentar</a>
+      <form method="post" action="{% url 'interface:servico-de-ia-conferir' %}">{% csrf_token %}<button type="submit" class="botao secundario">Conferir agora</button></form>
+      <a class="botao secundario" href="{% url 'interface:servico-de-ia-modelo' servico.configuracao.chave_id %}">Trocar o modelo</a>
+      <a class="botao secundario" href="{% url 'interface:servico-de-ia-chave' %}">Substituir a chave</a>
+      <a class="botao secundario" href="{% url 'interface:servico-de-ia-conexao' %}">Mudar o endereço</a>
+    </div>
+    {% endif %}
+    <details class="avancado">
+      <summary>Configurações avançadas</summary>
+      <dl class="identificacao-do-ambiente">
+        <div><dt>Espera máxima por resposta</dt><dd>{{ servico.configuracao.espera }} segundos</dd></div>
+        <div><dt>Perguntas ao mesmo tempo</dt><dd>{{ servico.configuracao.simultaneas }}</dd></div>
+        <div><dt>Texto que o modelo lê de uma vez</dt><dd>{{ servico.contexto }} tokens, provados na conferência</dd></div>
+        <div><dt>Contagem do texto</dt><dd>{% if servico.configuracao.tokenizer %}exata, com o tokenizer {{ servico.configuracao.tokenizer }}{% else %}estimada, com folga; só vale fora de produção{% endif %}</dd></div>
+        <div><dt>Instalações conferidas</dt><dd>{{ servico.configuracao.instalacoes|join:", "|default:"o serviço não as informa" }}</dd></div>
+        <div><dt>Geração</dt><dd>temperatura {{ geracao.temperatura }}, top-p {{ geracao.top_p }}, semente {{ geracao.semente }}. Mudar pede nova avaliação das respostas, e por isso não se edita aqui.</dd></div>
+      </dl>
+      {% if pode_administrar_o_servico %}<p class="gestos"><a class="botao secundario" href="{% url 'interface:servico-de-ia-limites' %}">Mudar os limites</a></p>{% endif %}
+    </details>
+  </div>
+</section>

@@ -23,6 +23,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.utils import timezone
 
 from processo_seletivo.auditoria.application import record_event
+from processo_seletivo.duvidas.domain.estruturas_do_piloto import EXPERIMENTO
 from processo_seletivo.duvidas.models import TrocaDoPiloto
 from processo_seletivo.seguranca.domain import Actor
 from processo_seletivo.shared.application.commands import command_context
@@ -59,7 +60,8 @@ class Command(BaseCommand):
         fim = datetime.combine(relatorio + timedelta(days=1), time.min, tzinfo=ZONA)
         excluidas = 0
         with command_context() as agora:
-            alvo = TrocaDoPiloto.objects.filter(criada_em__lt=fim)
+            # As de experimento têm prazo próprio, e não são evidência da avaliação (253, FR-15721).
+            alvo = TrocaDoPiloto.objects.filter(criada_em__lt=fim).exclude(origem=EXPERIMENTO)
             escopos = sorted(set(alvo.values_list("edital__institution_scope", flat=True)))
             for escopo in escopos:
                 quantas, _ = alvo.filter(edital__institution_scope=escopo).delete()

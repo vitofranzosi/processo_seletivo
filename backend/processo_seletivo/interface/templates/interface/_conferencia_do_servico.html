@@ -1,0 +1,67 @@
+{% load interface_extras %}{% comment %} O trecho que o htmx troca (252, D-005). Cada pedido faz no máximo uma conversa com o modelo. {% endcomment %}
+<div id="conferencia-do-servico">
+  <h2>{{ conferencia.modelo }}</h2>
+  <p>{% if conferencia.concluida_em %}Conferido em {{ conferencia.concluida_em|date:"d/m/Y, H:i" }}, com um texto fictício.{% else %}Leva de um a três minutos. Usa um texto fictício, e nenhum dado de candidato. Deixe esta página aberta.{% endif %}</p>
+  <ol class="conferencias" aria-live="polite">
+    {% for item in itens %}
+    <li{% if item.pede_acao %} class="pede-acao"{% endif %}>
+      <span class="nome-do-item">{{ item.nome }}</span>
+      <span class="situacao d-{{ item.classe }}">{{ item.rotulo }}</span>
+      <span class="evidencia">{{ item.evidencia }}{% if item.porque %}<span class="detalhe">{{ item.porque }}</span>{% endif %}</span>
+    </li>
+    {% endfor %}
+  </ol>
+
+  {% if em_curso %}
+  <form method="post" action="{% url 'interface:servico-de-ia-avancar' conferencia.id %}" hx-post="{% url 'interface:servico-de-ia-avancar' conferencia.id %}" hx-trigger="load" hx-target="#conferencia-do-servico" hx-swap="outerHTML">
+    {% csrf_token %}
+    <noscript><p class="gestos"><button type="submit" class="botao">Conferir o próximo item</button></p></noscript>
+  </form>
+  {% elif interrompida %}
+  <p class="aviso" role="alert"><strong>A conferência parou no meio.</strong> {{ frase_da_falha }}</p>
+  <div class="gestos">
+    <form method="post" action="{% url 'interface:servico-de-ia-avancar' conferencia.id %}">{% csrf_token %}<button type="submit" class="botao">Continuar a conferência</button></form>
+    <a class="botao secundario" href="{% url 'interface:administracao-do-assistente' %}">Voltar</a>
+  </div>
+  {% elif reprovada %}
+  <p class="erro" role="alert"><strong>Este modelo não pode ser usado como está.</strong> {% if em_uso %}O serviço em uso continua o mesmo.{% else %}Nada foi configurado com ele.{% endif %}</p>
+  <section class="passo" aria-labelledby="como-resolver">
+    <h2 id="como-resolver">Como resolver</h2>
+    <p>Escolha outro modelo, ou peça à equipe do serviço de IA que ajuste este. O recado já está pronto para copiar:</p>
+    <pre class="recado" tabindex="0" aria-label="Recado para a equipe do serviço de IA">{{ recado }}</pre>
+  </section>
+  <div class="gestos">
+    <a class="botao" href="{% url 'interface:servico-de-ia-modelo' conferencia.chave_id %}">Escolher outro modelo</a>
+    <form method="post" action="{% url 'interface:servico-de-ia-abandonar' %}">{% csrf_token %}<button type="submit" class="botao secundario">Cancelar</button></form>
+  </div>
+  {% elif aprovada %}
+  <p class="sucesso" role="status"><strong>O modelo atende aos requisitos técnicos do GPS.</strong> Isso não mede a qualidade das respostas, que pessoas avaliam à parte.{% if da_para_experimentar %} <a href="{% url 'interface:experimentar' %}?modelo={{ conferencia.id }}">Experimente este modelo</a> antes de usá-lo, sem mudar nada.{% endif %}</p>
+  <section class="consequencias" aria-labelledby="fora-do-alcance">
+    <h2 id="fora-do-alcance">O que o GPS não consegue verificar</h2>
+    <ul>
+      <li>Se a versão do modelo mudar sem mudar o cadastro dele no serviço. O GPS só percebe quando outra instalação responde.</li>
+      <li>O que acontece com a pergunta depois que ela chega ao serviço. O GPS pede que ela não seja registrada nem repassada, e quem garante é a equipe do serviço.</li>
+      {% if nao_comprovados %}<li>Os itens marcados “Não comprovado”, acima.</li>{% endif %}
+    </ul>
+  </section>
+  <form method="post" action="{% url 'interface:servico-de-ia-conferencia' conferencia.id %}" class="passo">
+    {% csrf_token %}
+    <h2>Usar este modelo</h2>
+    <p class="campo">
+      <label for="confirmacao">Quem na equipe do serviço de IA confirmou esses pontos, e quando (opcional)</label>
+      <input id="confirmacao" name="confirmacao" type="text" maxlength="500" value="{{ confirmacao }}" aria-describedby="ajuda-confirmacao">
+      <span class="ajuda" id="ajuda-confirmacao">Por exemplo, o nome, a data e o número do chamado. Pode ficar para depois: basta conferir de novo.</span>
+    </p>
+    <p class="campo">
+      <label for="motivo">Motivo <span class="obrigatorio" aria-hidden="true">*</span></label>
+      <textarea id="motivo" name="motivo" rows="2" required aria-required="true" aria-describedby="ajuda-motivo">{{ motivo }}</textarea>
+      <span class="ajuda" id="ajuda-motivo">Vai ao histórico e à trilha, com o seu nome e a data.</span>
+    </p>
+    <p class="salvar">
+      <button type="submit" class="botao">Usar este modelo</button>
+      <a class="acao" href="{% url 'interface:servico-de-ia-modelo' conferencia.chave_id %}">Escolher outro</a>
+      <a class="acao" href="{% url 'interface:administracao-do-assistente' %}">Voltar sem mudar nada</a>
+    </p>
+  </form>
+  {% endif %}
+</div>

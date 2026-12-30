@@ -13,7 +13,7 @@ export
 endif
 endif
 
-.PHONY: install check lint test test-pg test-navegador contract preparar provisionar migrate unidades runserver seed
+.PHONY: install check lint test test-pg test-navegador contract preparar provisionar migrate unidades chave-de-cifra runserver seed
 
 install:
 	uv sync --extra dev
@@ -89,6 +89,7 @@ preparar:
 	$(MAKE) migrate
 	$(MAKE) provisionar
 	$(MAKE) unidades
+	$(MAKE) chave-de-cifra
 
 provisionar:
 	DB_ROLE=runtime DB_RUNTIME_USER='$(POSTGRES_USER)' DB_RUNTIME_PASSWORD='$(POSTGRES_PASSWORD)' \
@@ -104,6 +105,11 @@ migrate:
 # aplica — o registro é da aplicação.
 unidades:
 	uv run python manage.py semear_unidades
+
+# A chave que cifra, no banco, a chave de API do serviço de IA (252): criada uma vez, em
+# `backend/.secrets/`, que o Git ignora.
+chave-de-cifra:
+	uv run python manage.py criar_chave_de_cifra
 
 runserver:
 	uv run python manage.py runserver

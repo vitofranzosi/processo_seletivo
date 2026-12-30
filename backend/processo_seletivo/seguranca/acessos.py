@@ -66,6 +66,11 @@ PAPEIS_INSTITUCIONAIS = {
     # mensagem de teste **à própria caixa** e informa se chegou: não edita configuração e não toca
     # Processo, Edital nem resultado. Como na 110, a ampliação passa pela autorização expressa
     # antes do deploy (quickstart da 224, roteiro D).
+    #
+    # **O serviço de IA veio com a 252**: endereço, chave, modelo e conferência. Distinta de
+    # `assistente:habilitar` porque guardar a credencial da instituição e decidir quem usa o
+    # assistente são atos diferentes, e outras funções vão usar o mesmo serviço. A
+    # ampliação foi autorizada pelo usuário (30/12/2026).
     ADMINISTRADOR_INSTITUCIONAL: (
         "Administrador institucional",
         [
@@ -74,6 +79,7 @@ PAPEIS_INSTITUCIONAIS = {
             "assistente:habilitar",
             "modelo:curar",
             "ambiente:diagnosticar",
+            "ia:administrar",
         ],
     ),
 }

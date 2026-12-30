@@ -34,6 +34,7 @@ def test_o_papel_institucional_tem_as_duas_permissoes_e_o_rotulo_novo():
         "assistente:habilitar",
         "modelo:curar",
         "ambiente:diagnosticar",
+        "ia:administrar",
     }
     assert list(PAPEIS_INSTITUCIONAIS) == [ADMINISTRADOR_INSTITUCIONAL], "nenhum papel novo"
 

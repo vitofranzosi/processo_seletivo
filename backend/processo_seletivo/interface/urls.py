@@ -12,6 +12,7 @@ from processo_seletivo.interface import (
     duvidas,
     edital_exportado,
     entrada_institucional,
+    experimentar,
     guia_do_gps,
     habilitacao_do_assistente,
     importacao,
@@ -24,6 +25,7 @@ from processo_seletivo.interface import (
     relatorio,
     reprogramacao,
     resultados_da_etapa,
+    servico_de_ia,
     suspensao,
     trilha_da_unidade,
     unidades,
@@ -200,6 +202,86 @@ urlpatterns = [
         "administracao-do-assistente/editais/<uuid:edital_id>/<str:ato>",
         habilitacao_do_assistente.pagina_publica,
         name="administracao-do-assistente-edital",
+    ),
+    # O serviço de IA (252): os três passos da configuração e os dois gestos sobre o que está em
+    # uso. Dentro da administração do assistente, sem item novo na barra.
+    path(
+        "administracao-do-assistente/servico/conexao",
+        servico_de_ia.conexao,
+        name="servico-de-ia-conexao",
+    ),
+    path(
+        "administracao-do-assistente/servico/conexao/<uuid:chave_id>/modelo",
+        servico_de_ia.modelo,
+        name="servico-de-ia-modelo",
+    ),
+    path(
+        "administracao-do-assistente/servico/conferencias/<uuid:conferencia_id>",
+        servico_de_ia.conferencia,
+        name="servico-de-ia-conferencia",
+    ),
+    path(
+        "administracao-do-assistente/servico/conferencias/<uuid:conferencia_id>/avancar",
+        servico_de_ia.avancar,
+        name="servico-de-ia-avancar",
+    ),
+    path(
+        "administracao-do-assistente/servico/conferir",
+        servico_de_ia.conferir_de_novo,
+        name="servico-de-ia-conferir",
+    ),
+    path(
+        "administracao-do-assistente/servico/abandonar",
+        servico_de_ia.abandonar,
+        name="servico-de-ia-abandonar",
+    ),
+    path(
+        "administracao-do-assistente/servico/chave",
+        servico_de_ia.chave,
+        name="servico-de-ia-chave",
+    ),
+    path(
+        "administracao-do-assistente/servico/limites",
+        servico_de_ia.limites,
+        name="servico-de-ia-limites",
+    ),
+    # Experimentar o assistente (253): a conversa do administrador consigo mesmo. O endereço de uma
+    # conversa só responde ao dono dela.
+    path("administracao-do-assistente/experimentar", experimentar.inicio, name="experimentar"),
+    path(
+        "administracao-do-assistente/experimentar/compatibilidade",
+        experimentar.compatibilidade_dos_editais,
+        name="experimentar-compatibilidade",
+    ),
+    path(
+        "administracao-do-assistente/experimentar/<uuid:experimento_id>",
+        experimentar.conversa,
+        name="experimento",
+    ),
+    path(
+        "administracao-do-assistente/experimentar/<uuid:experimento_id>/perguntar",
+        experimentar.perguntar,
+        name="experimento-perguntar",
+    ),
+    path(
+        "administracao-do-assistente/experimentar/<uuid:experimento_id>/sugestao",
+        experimentar.sugestao,
+        name="experimento-sugestao",
+    ),
+    path(
+        "administracao-do-assistente/experimentar/<uuid:experimento_id>/nova",
+        experimentar.nova,
+        name="experimento-nova",
+    ),
+    path(
+        "administracao-do-assistente/experimentar/<uuid:experimento_id>/apagar",
+        experimentar.apagar,
+        name="experimento-apagar",
+    ),
+    path(
+        "administracao-do-assistente/experimentar/<uuid:experimento_id>/trocas/<int:ordem>/repetir",
+        experimentar.repetir,
+        name="experimento-repetir",
     ),
     # O diagnóstico do ambiente (224), do Administrador institucional, ao lado de Unidades e do
     # Assistente do Edital. A página só lê; os três gestos são POST, e cada um grava na trilha.

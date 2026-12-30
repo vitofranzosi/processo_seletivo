@@ -58,7 +58,7 @@ def test_a_execucao_e_a_da_222_com_origem_pessoa_e_a_pessoa_como_autora(
         nomes.DE_PESSOA,
         ines,
     )
-    assert len(registro.resultados) == 27
+    assert len(registro.resultados) == 28
     evento = RegistroAuditoria.objects.get()
     assert (evento.operation, evento.permission) == (
         verificacao_pedida.OPERACAO,

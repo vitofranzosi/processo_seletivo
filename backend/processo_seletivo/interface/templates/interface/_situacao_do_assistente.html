@@ -1,0 +1,51 @@
+{% comment %} A situação e o próximo passo (252, FR-15638): uma frase, e um botão quando há o que fazer. {% endcomment %}
+{% if servico %}
+{% if servico.situacao == "chave-ilegivel" %}
+<div class="veredito invalido" role="status">
+  <p class="titulo-do-veredito">O assistente parou: a chave precisa ser cadastrada de novo</p>
+  <p>A chave de cifra desta instalação mudou ou se perdeu, e o GPS não consegue mais ler a chave de acesso guardada.</p>
+  {% include "interface/_o_que_segue_sem_o_modelo.html" %}
+  {% if pode_administrar_o_servico %}<p class="resolver"><a class="botao" href="{% url 'interface:servico-de-ia-chave' %}">Cadastrar a chave</a></p>{% endif %}
+</div>
+{% elif servico.situacao == "suspenso" %}
+<div class="veredito invalido" role="status">
+  <p class="titulo-do-veredito">O assistente parou: o modelo mudou no servidor</p>
+  <p>Desde {{ servico.estado.suspenso_em|date:"d/m/Y, H:i" }}, quem responde não é a instalação que o GPS conferiu. Ele não mostra resposta de modelo não conferido.</p>
+  {% include "interface/_o_que_segue_sem_o_modelo.html" %}
+  {% if pode_administrar_o_servico %}<form method="post" action="{% url 'interface:servico-de-ia-conferir' %}" class="resolver">{% csrf_token %}<button type="submit" class="botao">Conferir de novo</button></form>{% endif %}
+</div>
+{% elif servico.situacao == "chave-recusada" %}
+<div class="veredito invalido" role="status">
+  <p class="titulo-do-veredito">O assistente não está respondendo: o serviço recusou a chave</p>
+  <p>Desde {{ servico.estado.falha_em|date:"d/m/Y, H:i" }}. A chave pode ter vencido ou sido revogada por quem administra o serviço.</p>
+  {% include "interface/_o_que_segue_sem_o_modelo.html" %}
+  {% if pode_administrar_o_servico %}<p class="resolver"><a class="botao" href="{% url 'interface:servico-de-ia-chave' %}">Substituir a chave</a></p>{% endif %}
+</div>
+{% elif servico.situacao == "sem-resposta" %}
+<div class="veredito falta" role="status">
+  <p class="titulo-do-veredito">A última pergunta ficou sem resposta</p>
+  <p>Em {{ servico.estado.falha_em|date:"d/m/Y, H:i" }}. {{ servico.frase_da_falha }}</p>
+  <p>O assistente tenta de novo a cada pergunta, e volta sozinho quando o serviço voltar.</p>
+</div>
+{% elif piloto_habilitado or editais_abertos %}
+<div class="veredito cabe" role="status">
+  <p class="titulo-do-veredito">O assistente está atendendo {% if piloto_habilitado and editais_abertos %}a equipe e os visitantes de {{ editais_abertos }} Edita{{ editais_abertos|pluralize:"l,is" }}{% elif piloto_habilitado %}a equipe{% else %}os visitantes de {{ editais_abertos }} Edita{{ editais_abertos|pluralize:"l,is" }}{% endif %}</p>
+  {% if em_producao %}<p>Os candidatos ainda não o veem: <a href="#abertura-titulo">faltam {{ pendentes }} requisitos da abertura</a>.</p>
+  {% elif not editais_abertos %}<p>Para conversar como candidato, <a href="#editais-titulo">habilite a página pública de um Edital</a> deste ambiente.</p>
+  {% else %}<p>Este ambiente não é de produção. Lá, a página pública só abre depois dos requisitos da abertura.</p>{% endif %}
+</div>
+{% else %}
+<div class="veredito falta" role="status">
+  <p class="titulo-do-veredito">O serviço de IA está pronto, e o assistente está desabilitado</p>
+  <p>Converse com ele antes de abrir a alguém: ninguém mais vê, e nada precisa ser habilitado.</p>
+  {% if pode_administrar_o_servico %}<p class="resolver"><a class="botao" href="{% url 'interface:experimentar' %}">Experimentar</a></p>{% endif %}
+</div>
+{% endif %}
+{% elif not configuracao.servico %}
+<div class="veredito falta" role="status">
+  <p class="titulo-do-veredito">Falta conectar o GPS ao serviço de IA</p>
+  <p>São três passos: informar o endereço e a chave, escolher o modelo e conferir. Você vai precisar do endereço e da chave que a equipe do serviço de IA do Ifes forneceu.</p>
+  <p>Nada fica disponível para ninguém até você habilitar.</p>
+  {% if pode_administrar_o_servico %}<p class="resolver"><a class="botao" href="{% url 'interface:servico-de-ia-conexao' %}">Configurar o serviço</a></p>{% endif %}
+</div>
+{% endif %}

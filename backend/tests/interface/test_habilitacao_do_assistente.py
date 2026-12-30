@@ -118,8 +118,8 @@ def test_sem_servico_a_pagina_diz_o_que_falta_e_nao_oferece_habilitar(administra
     """FR-7501, FR-7502, UX-810, SC-2450."""
     pagina = _texto(administradora.get(PAGINA))
 
-    assert "Configuração incompleta" in pagina
-    assert "O serviço do modelo não está configurado." in pagina
+    assert "Falta conectar o GPS ao serviço de IA" in pagina
+    assert reverse("interface:servico-de-ia-conexao") in pagina
     assert _piloto("habilitar") not in pagina
 
 
@@ -212,7 +212,7 @@ def test_habilitar_e_desabilitar_um_edital_pela_tela(administradora, edital_91):
 
 @pytest.mark.usefixtures("configuracao_completa")
 def test_em_producao_a_tela_recusa_nomeando_os_requisitos(administradora, edital_91, em_producao):
-    """FR-7518, UX-811, SC-2453: a página não oferece, e a confirmação lista RA-1 a RA-12."""
+    """FR-7518, UX-811, SC-2453: a página não oferece, e a confirmação lista os que faltam."""
     pagina = _texto(administradora.get(PAGINA))
     assert _edital(edital_91, "habilitar") not in pagina
     assert "Em produção, a página pública não abre" in pagina
@@ -220,7 +220,8 @@ def test_em_producao_a_tela_recusa_nomeando_os_requisitos(administradora, edital
     resposta = administradora.post(_edital(edital_91, "habilitar"), {"motivo": "x"})
     assert resposta.status_code == 409
     for numero in range(1, 13):
-        assert f"<strong>RA-{numero}</strong>" in _texto(resposta)
+        # O RA-10 está cumprido desde a 225, e a recusa nomeia só o que falta (252, FR-15640).
+        assert (f"<strong>RA-{numero}</strong>" in _texto(resposta)) is (numero != 10)
     assert "Confirmar a habilitação" not in _texto(resposta)
     assert not HabilitacaoDoAssistente.objects.exists()
 

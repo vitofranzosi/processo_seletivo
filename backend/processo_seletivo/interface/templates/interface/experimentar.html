@@ -1,0 +1,79 @@
+{% extends "interface/base.html" %}{% load estaticos static interface_extras %}
+{% block titulo %}Experimentar o assistente{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/grupos/servico-de-ia.css' %}"><link rel="stylesheet" href="{% estatico 'interface/grupos/experimentar.css' %}">{% endblock %}
+{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} <a href="{% url 'interface:administracao-do-assistente' %}">{{ navegacao.secao_atual }}</a> › <span aria-current="page">Experimentar</span></nav>{% endblock %}
+{% block conteudo %}
+{% comment %}
+Escolher com o que experimentar, e voltar ao que já se experimentou (253, US3, US4). Abrir esta página
+não conversa com o modelo: "cabe" e "não cabe" são contas do GPS.
+{% endcomment %}
+<h1>Experimentar o assistente</h1>
+<p class="sub">Converse como um candidato conversaria, sem abrir o assistente a ninguém.</p>
+{% if apagada %}<p class="sucesso" role="status">Conversa apagada.</p>{% endif %}
+{% if recusa %}<p class="erro" role="alert" tabindex="-1" autofocus>{{ recusa.detail }}</p>{% endif %}
+
+{% if not modelos %}
+<div class="vazio"><p>Nenhum modelo conferido ainda. <a href="{% url 'interface:administracao-do-assistente' %}">Configure o serviço de IA</a> e confira um modelo para experimentar.</p></div>
+{% elif not editais %}
+<div class="vazio"><p>Nenhum Edital publicado. O assistente só responde sobre o texto publicado.</p></div>
+{% else %}
+<section class="passo" aria-labelledby="nova-titulo">
+  <h2 id="nova-titulo">Nova conversa</h2>
+  <form method="get" class="escolhas" data-escolhas>
+    <p class="campo"><label for="edital">Edital publicado</label>
+      <select id="edital" name="edital">{% for item in editais %}<option value="{{ item.pk }}"{% if item.pk == escolhido.pk %} selected{% endif %}>{{ item.number }}/{{ item.year }} — {{ item.title }}</option>{% endfor %}</select></p>
+    <p class="campo"><label for="versao">Versão</label>
+      <select id="versao" name="versao">{% for item in versoes %}<option value="{{ item.chave }}"{% if item.chave == versao.chave %} selected{% endif %}>{% if item.fim %}De {{ item.inicio|date:"d/m/Y" }} a {{ item.fim|date:"d/m/Y" }}{% else %}Vigente, desde {{ item.inicio|date:"d/m/Y" }}{% endif %}</option>{% endfor %}</select></p>
+    <p class="campo"><label for="modelo">Modelo</label>
+      <select id="modelo" name="modelo">{% for item in modelos %}<option value="{{ item.chave }}"{% if item.chave == modelo.chave %} selected{% endif %}>{{ item.nome }}{% if item.em_uso %}, em uso{% else %}, conferido{% endif %}</option>{% endfor %}</select></p>
+    <p class="gestos"><button type="submit" class="botao secundario" data-sem-script>Ver se cabe</button></p>
+  </form>
+  {% if cabimento.cabe %}
+  <p class="sucesso" role="status"><strong>O Edital cabe inteiro neste modelo.</strong> Ele pede {{ cabimento.pede }} tokens, com as instruções, a pergunta e a resposta, e o modelo lê {{ cabimento.contexto }}. {% if cabimento.maximo %}Sobra espaço para a conversa inteira.{% elif cabimento.turnos %}Sobra espaço para lembrar cerca de {{ cabimento.turnos }} pergunta{{ cabimento.turnos|pluralize }} anterior{{ cabimento.turnos|pluralize:"es" }}; as mais antigas saem primeiro.{% else %}Não sobra espaço para lembrar as perguntas anteriores: cada uma é respondida sozinha.{% endif %}</p>
+  {% if versao.fim %}<p class="aviso">Esta versão não vale mais. O candidato só conversa sobre a vigente.</p>{% endif %}
+  {% if not modelo.em_uso %}<p class="aviso">Só nesta conversa. O que a equipe e os Editais habilitados usam não muda.</p>{% endif %}
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="edital" value="{{ escolhido.pk }}"><input type="hidden" name="versao" value="{{ versao.chave }}"><input type="hidden" name="modelo" value="{{ modelo.chave }}">
+    <p class="gestos"><button type="submit" class="botao">Começar a conversa</button></p>
+  </form>
+  {% elif cabimento %}
+  <p class="erro" role="status"><strong>O Edital não cabe inteiro neste modelo.</strong> Ele pede {{ cabimento.pede }} tokens, com as instruções, a pergunta e a resposta, e o modelo lê {{ cabimento.contexto }}: faltam {{ cabimento.falta }}. O GPS não corta o Edital, porque uma condição cortada faria a resposta sair errada sem aviso.</p>
+  {% if alternativas %}
+  <p>Cabe em: {% for item in alternativas %}<a href="?edital={{ escolhido.pk }}&amp;versao={{ versao.chave|urlencode }}&amp;modelo={{ item.chave }}">{{ item.nome }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}.</p>
+  {% else %}
+  <p>Nenhum dos modelos conferidos lê o bastante. Na página do assistente, use <strong>Trocar o modelo</strong> para conferir um maior.</p>
+  {% endif %}
+  {% else %}
+  <p class="aviso">Não foi possível contar o texto deste Edital para este modelo.</p>
+  {% endif %}
+  <p class="nota"><a href="{% url 'interface:experimentar-compatibilidade' %}">Ver quais Editais cabem em cada modelo</a></p>
+</section>
+{% endif %}
+
+<section aria-labelledby="historico-titulo">
+  <h2 id="historico-titulo">Suas conversas</h2>
+  <p>Só você as vê. Cada uma é apagada {{ dias }} dias depois de começada.</p>
+  {% if historico %}
+  <div class="tabela-rolavel">
+  <table aria-label="Suas conversas de experimento, da mais nova para a mais antiga">
+    <thead><tr><th scope="col">Quando</th><th scope="col">Pergunta inicial</th><th scope="col">Edital</th><th scope="col">Modelo</th><th scope="col">Apagada em</th></tr></thead>
+    <tbody>
+      {% for item in historico %}
+      <tr>
+        <th scope="row">{{ item.criado_em|date:"d/m/Y, H:i" }}</th>
+        <td><a href="{% url 'interface:experimento' item.pk %}">{{ item.pergunta_inicial|default:"(pergunta vazia)"|truncatechars:90 }}</a>{% if item.perguntas > 1 %} <span class="meta">e mais {{ item.perguntas|add:"-1" }}</span>{% endif %}{% if item.repeticao %} <span class="situacao d-em-curso">Repetida em outro modelo</span>{% endif %}</td>
+        <td>{{ item.edital.number }}/{{ item.edital.year }}{% if item.instante %}, versão anterior{% endif %}</td>
+        <td>{{ item.modelo }}</td>
+        <td>{{ item.apaga_em|date:"d/m/Y" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% else %}
+  <div class="vazio"><p>Nenhuma conversa nos últimos {{ dias }} dias.</p></div>
+  {% endif %}
+</section>
+<script src="{% static 'interface/experimentar.js' %}" defer></script>
+{% endblock %}
