@@ -24,6 +24,24 @@ cartão.
   {% endif %}
 </section>
 
+{% if mudou_desde_a_importacao %}
+{% comment %}
+O que mudou desde a importação (253, FR-15760 a FR-15763, UX-4559). Parte por parte, e em palavras:
+o que está como entrou e quantos itens mudaram. Comparado com o rascunho ao fim da importação, de
+modo que o contato e a extração declarados aqui não contam. Informa, e não impede a submissão.
+{% endcomment %}
+<section aria-labelledby="mudou-titulo" class="cartao">
+  <h2 id="mudou-titulo">O que mudou desde a importação</h2>
+  <p class="ajuda">Este Edital partiu de um arquivo exportado. Confira se o que mudou é o que você quis mudar: o resto está como foi ensaiado na origem.</p>
+  <ul class="o-que-mudou">
+    {% for linha in mudou_desde_a_importacao %}
+    <li><span class="parte">{{ linha.rotulo }}</span>
+      {% if linha.preservado %}<span>{{ linha.frase }}</span>{% else %}<span><span class="mudou">Mudou:</span> {{ linha.frase }}</span>{% endif %}</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
 <section aria-labelledby="conferencia-titulo">
   {% comment %}
   **Publicado, a conferência é a do conteúdo vigente, e a tela diz isso** (ED-07 da auditoria de

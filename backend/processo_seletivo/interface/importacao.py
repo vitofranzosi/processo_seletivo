@@ -37,10 +37,11 @@ from processo_seletivo.editais.application.importacao import (
     preparar,
 )
 from processo_seletivo.editais.application.reaproveitamento import rascunho_vazio
+from processo_seletivo.editais.exportacao import megabytes
 from processo_seletivo.editais.importacao import CONTRATO, pacote
 from processo_seletivo.editais.importacao.leitura import Recusa
 from processo_seletivo.editais.importacao.traducao import resumo_das_decisoes
-from processo_seletivo.interface import identidade
+from processo_seletivo.interface import edital_exportado, identidade
 from processo_seletivo.processos.application.selectors import obter_edital
 from processo_seletivo.processos.domain.finalizacao import ensure_processo_accepts_changes
 from processo_seletivo.processos.models import Edital
@@ -332,6 +333,10 @@ def importar(request, edital_id):
     if ator is None:
         return identidade.pedir_identificacao(request)
     erros = []
+    if request.method == "POST" and edital_exportado.e_do_gps(request.FILES.get("arquivo")):
+        # O Edital exportado de outra instalação (253, FR-15720): o tipo se reconhece pelo
+        # conteúdo, e a conferência é a dele. O arquivo de configuração segue como sempre.
+        return edital_exportado.conferir(request, ator, edital)
     if request.method == "POST":
         try:
             conteudo, nome = _conteudo(request)
@@ -358,6 +363,7 @@ def importar(request, edital_id):
             "erros": erros,
             "voltar": _composicao(edital),
             "limite": settings.EDITAL_IMPORTACAO_LIMITE_BYTES // (1024 * 1024),
+            "limite_do_exportado": megabytes(settings.EDITAL_EXPORTADO_LIMITE_BYTES),
         },
         status=422 if erros else 200,
     )

@@ -50,4 +50,7 @@ def limites():
 
 
 def megabytes(valor: int) -> str:
+    """O tamanho como a pessoa lê: em kB abaixo de 1 MB, e em MB daí em diante."""
+    if valor < 1024 * 1024:
+        return f"{max(round(valor / 1024), 1)} kB"
     return f"{valor / (1024 * 1024):.1f}".rstrip("0").rstrip(".").replace(".", ",") + " MB"

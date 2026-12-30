@@ -1,0 +1,560 @@
+"""Exportar um Edital e partir do arquivo dele, pela tela (253).
+
+O canal é o de quem elabora. A origem é a base rica do `023`, publicada no Cefor; o destino, um
+Edital vazio — no Cefor, quando o teste publica, e noutra Unidade, quando o que se confere é a
+independência entre as duas.
+"""
+
+import io
+import json
+import re
+import zipfile
+
+import pytest
+from django.urls import reverse
+
+from processo_seletivo.auditoria.models import RegistroAuditoria
+from processo_seletivo.editais.application import exportacao as servico
+from processo_seletivo.editais.application.reaproveitamento import rascunho_vazio
+from processo_seletivo.editais.models.anexos import AnexoEdital, ArtefatoAnexo
+from processo_seletivo.processos.models import Edital
+from tests.conftest import ator_institucional
+from tests.interface.conftest import identificar
+
+pytestmark = [pytest.mark.django_db, pytest.mark.usefixtures("seletor_ligado")]
+
+# As palavras que as telas não dizem a quem compõe (UX-4558).
+JARGAO = ("esquema", "hash", "manifesto", "canônic", "schema", "sha256")
+
+
+def exportar_url(edital):
+    return reverse("interface:exportar-edital", args=[edital.id])
+
+
+def importar_url(edital):
+    return reverse("interface:importar", args=[edital.id])
+
+
+def confirmar_url(edital):
+    return reverse("interface:importar-exportado", args=[edital.id])
+
+
+def composicao(edital, etapa="identificacao"):
+    return reverse("interface:compor-etapa", args=[edital.id, etapa])
+
+
+def baixar(client, edital):
+    resposta = client.post(exportar_url(edital))
+    assert resposta.status_code == 200, resposta.content[:300]
+    return resposta.content
+
+
+def enviar(client, edital, dados, *, nome="ensaio.gps", url=None, cabecalhos=None, **campos):
+    arquivo = io.BytesIO(dados)
+    arquivo.name = nome
+    return client.post(
+        url or importar_url(edital), {"arquivo": arquivo, **campos}, headers=cabecalhos or {}
+    )
+
+
+def vinculo_de(resposta):
+    return re.search(r'name="vinculo" value="([^"]*)"', resposta.content.decode()).group(1)
+
+
+def texto_visivel(resposta):
+    corpo = resposta.content.decode().split("<main", 1)[-1]
+    corpo = re.sub(r"<script.*?</script>|<[^>]+>", " ", corpo, flags=re.S)
+    return re.sub(r"\s+", " ", corpo)
+
+
+@pytest.fixture
+def elaboradora(client):
+    identificar(client, "elaboradora", ["elaborador"])
+    return client
+
+
+# ---- exportar -----------------------------------------------------------------------------------
+
+
+def test_a_pagina_do_edital_publicado_oferece_exportar_a_quem_elabora(elaboradora, base_rica):
+    pagina = elaboradora.get(reverse("interface:detalhe", args=[base_rica.id]))
+
+    assert exportar_url(base_rica) in pagina.content.decode()
+    assert "Exportar a configuração" in pagina.content.decode()
+
+
+def test_quem_nao_elabora_nao_ve_a_oferta_e_a_rota_nao_existe_para_ele(client, base_rica):
+    identificar(client, "auditora", ["auditor"])
+
+    pagina = client.get(reverse("interface:detalhe", args=[base_rica.id]))
+    assert exportar_url(base_rica) not in pagina.content.decode()
+    assert client.get(exportar_url(base_rica)).status_code == 404
+    assert client.post(exportar_url(base_rica)).status_code == 404
+
+
+def test_a_tela_de_exportar_separa_o_que_contem_o_que_nao_se_aplica_e_o_que_nao_esta(
+    elaboradora, base_rica
+):
+    pagina = elaboradora.get(exportar_url(base_rica))
+    texto = texto_visivel(pagina)
+
+    assert pagina.status_code == 200
+    # As três listas (FR-15703): a tela não diz que o contato "não vai", porque ele vai.
+    for titulo in (
+        "O que o arquivo contém",
+        "O que está no arquivo e não será aplicado no outro Edital",
+        "O que não está no arquivo",
+    ):
+        assert titulo in texto
+    nao_aplica = texto.split("não será aplicado no outro Edital", 1)[1].split(
+        "O que não está no arquivo", 1
+    )[0]
+    assert "contato" in nao_aplica and "extração do sorteio" in nao_aplica
+    assert "1 anexo" in texto
+    assert "com tudo o que neles houver" in texto  # FR-15771
+    assert not [palavra for palavra in JARGAO if palavra in texto.lower()]
+    # Abrir a página não exporta nem registra.
+    assert not RegistroAuditoria.objects.filter(operation=servico.OPERACAO_DE_EXPORTACAO).exists()
+
+
+def test_baixar_entrega_o_arquivo_e_registra_a_exportacao(elaboradora, base_rica):
+    resposta = elaboradora.post(exportar_url(base_rica))
+
+    assert resposta.status_code == 200
+    assert resposta["Content-Disposition"] == (
+        f'attachment; filename="gps-edital-{base_rica.number}-{base_rica.year}-cefor.gps"'
+    )
+    assert zipfile.ZipFile(io.BytesIO(resposta.content)).namelist()[:2] == [
+        "manifesto.json",
+        "conteudo.json",
+    ]
+    (evento,) = RegistroAuditoria.objects.filter(operation=servico.OPERACAO_DE_EXPORTACAO)
+    assert evento.actor_subject == "elaboradora"
+    # A página passa a dizer quando foi a última.
+    assert "A última exportação foi em" in texto_visivel(elaboradora.get(exportar_url(base_rica)))
+
+
+def test_o_edital_em_elaboracao_nao_tem_pagina_de_exportar(elaboradora, vazio_do_cefor):
+    assert elaboradora.get(exportar_url(vazio_do_cefor)).status_code == 404
+
+
+def test_o_que_existia_depois_da_publicacao_vai_so_como_noticia(elaboradora, base_rica):
+    from django.utils import timezone
+
+    from processo_seletivo.agendamento.models import AgendaDaEtapa
+    from processo_seletivo.publicacoes.application.selectors import effective_version
+
+    etapa = effective_version(edital_id=base_rica.id).content["stages"][0]
+    agora = timezone.now()
+    AgendaDaEtapa.objects.create(
+        edital=base_rica,
+        etapa_id=etapa["id"],
+        forma="PRESENCIAL",
+        duracao_minutos=20,
+        intervalo_minutos=5,
+        orientacoes="Sala 12, falar com a servidora Fulana de Tal.",
+        criada_por="maria",
+        criada_em=agora,
+        atualizada_por="maria",
+        atualizada_em=agora,
+    )
+
+    dados = baixar(elaboradora, base_rica)
+
+    manifesto = json.loads(zipfile.ZipFile(io.BytesIO(dados)).read("manifesto.json"))
+    assert manifesto["depois_de_publicar"]["agendas"] == [etapa["name"]]
+    # Nem a orientação, nem a pessoa, nem a duração (FR-15705, SC-8657).
+    assert "Fulana" not in json.dumps(manifesto) and "maria" not in json.dumps(manifesto)
+
+
+# ---- conferir -----------------------------------------------------------------------------------
+
+
+def test_a_porta_partir_de_um_arquivo_diz_os_dois_tipos(elaboradora, base_rica, vazio_do_cefor):
+    inicio = texto_visivel(elaboradora.get(composicao(vazio_do_cefor)))
+    assert "Edital exportado de outra instalação do GPS" in inicio
+
+    pagina = elaboradora.get(importar_url(vazio_do_cefor))
+    assert 'accept=".gps,.json,application/json"' in pagina.content.decode()
+    assert "importar-arquivo.js" in pagina.content.decode()
+
+
+def test_a_conferencia_diz_o_que_entra_e_nao_grava(elaboradora, base_rica, vazio_do_cefor):
+    dados = baixar(elaboradora, base_rica)
+    trilha = RegistroAuditoria.objects.count()
+
+    pagina = enviar(elaboradora, vazio_do_cefor, dados)
+    texto = texto_visivel(pagina)
+
+    assert pagina.status_code == 200
+    assert "Pode importar" in texto or "Pronto para importar" in texto
+    assert f"{base_rica.number}/{base_rica.year}" in texto
+    assert "(declarado no arquivo)" in texto  # FR-15713
+    assert "Isso não diz quem montou o arquivo" in texto
+    assert "O que entra no rascunho" in texto
+    assert "Está no arquivo e não será aplicado (4)" in texto
+    assert "Não vem no arquivo, e se faz aqui" in texto
+    assert "O que ainda faltará compor" in texto
+    assert "Manter as datas do arquivo" in texto
+    # Sem script, a página pede o mesmo arquivo de novo (UX-4557).
+    assert "escolha de novo o mesmo arquivo" in texto
+    assert vinculo_de(pagina)
+    assert not [palavra for palavra in JARGAO if palavra in texto.lower()]
+    vazio_do_cefor.refresh_from_db()
+    assert rascunho_vazio(vazio_do_cefor)
+    assert RegistroAuditoria.objects.count() == trilha
+
+
+def test_com_o_script_a_conferencia_vem_como_pedaco_da_pagina(
+    elaboradora, base_rica, vazio_do_cefor
+):
+    dados = baixar(elaboradora, base_rica)
+
+    pedaco = enviar(
+        elaboradora, vazio_do_cefor, dados, cabecalhos={"X-Sem-Recarregar": "1"}
+    ).content.decode()
+
+    assert pedaco.lstrip().startswith("<section") and "<html" not in pedaco
+    assert "data-conferido" in pedaco
+    assert f'formaction="{confirmar_url(vazio_do_cefor)}"' in pedaco
+    # Com o arquivo ainda escolhido, não há por que pedi-lo de novo.
+    assert "escolha de novo o mesmo arquivo" not in pedaco
+
+
+def test_o_arquivo_da_183_segue_pela_conferencia_dele(elaboradora, vazio_do_cefor):
+    from tests.unit.editais.importacao.base import arquivo_minimo, em_bytes
+
+    pagina = enviar(elaboradora, vazio_do_cefor, em_bytes(arquivo_minimo()), nome="edital.json")
+
+    # A tela da `183`, com o conteúdo devolvido em campo oculto, como sempre (FR-15720).
+    assert "Conferir a importação" in pagina.content.decode()
+    assert 'name="conteudo"' in pagina.content.decode()
+
+
+@pytest.mark.parametrize(
+    ("estrago", "frase"),
+    [
+        ("alterado", "foi alterado depois de exportado"),
+        ("mais_novo", "mais nova que a desta instalação"),
+        ("outro", "não é um Edital exportado do GPS"),
+    ],
+)
+def test_o_arquivo_recusado_diz_por_que_e_nada_e_gravado(
+    elaboradora, base_rica, vazio_do_cefor, estrago, frase
+):
+    from processo_seletivo.shared.canonical import SCHEMA_VERSION, canonical_sha256
+    from tests.integration.editais.test_exportacao import partes, regravar
+
+    dados = baixar(elaboradora, base_rica)
+    manifesto, conteudo = partes(dados)
+    if estrago == "alterado":
+        conteudo["profiles"][0]["immediateVacancies"] += 1
+        ruim = regravar(dados, conteudo=conteudo)
+    elif estrago == "mais_novo":
+        conteudo["schemaVersion"] = SCHEMA_VERSION + 2
+        manifesto["versao_do_conteudo"] = conteudo["schemaVersion"]
+        manifesto["resumo_do_conteudo"] = canonical_sha256(conteudo)
+        ruim = regravar(dados, conteudo=conteudo, manifesto=manifesto)
+    else:
+        memoria = io.BytesIO()
+        with zipfile.ZipFile(memoria, "w") as outro:
+            outro.writestr("leia-me.txt", "um zip qualquer")
+        ruim = memoria.getvalue()
+    trilha = RegistroAuditoria.objects.count()
+
+    pagina = enviar(elaboradora, vazio_do_cefor, ruim)
+
+    assert pagina.status_code == 422
+    texto = texto_visivel(pagina)
+    assert "não pode ser importado nesta instalação" in texto
+    assert frase in texto
+    assert 'name="vinculo"' not in pagina.content.decode()
+    vazio_do_cefor.refresh_from_db()
+    assert rascunho_vazio(vazio_do_cefor) and RegistroAuditoria.objects.count() == trilha
+
+
+def test_o_arquivo_maior_que_o_limite_e_recusado_antes_de_ser_lido(
+    elaboradora, base_rica, vazio_do_cefor, settings
+):
+    dados = baixar(elaboradora, base_rica)
+    settings.EDITAL_EXPORTADO_LIMITE_BYTES = len(dados) - 1
+
+    pagina = enviar(elaboradora, vazio_do_cefor, dados)
+
+    assert pagina.status_code == 422
+    assert "o GPS aceita até" in texto_visivel(pagina)
+
+
+# ---- importar -----------------------------------------------------------------------------------
+
+
+def _importar(client, edital, dados, **campos):
+    conferencia = enviar(client, edital, dados)
+    return enviar(
+        client,
+        edital,
+        dados,
+        url=confirmar_url(edital),
+        vinculo=vinculo_de(conferencia),
+        **campos,
+    )
+
+
+def test_importar_grava_o_rascunho_e_a_composicao_diz_de_onde_ele_partiu(
+    elaboradora, base_rica, vazio_do_cefor
+):
+    dados = baixar(elaboradora, base_rica)
+
+    resposta = _importar(elaboradora, vazio_do_cefor, dados, datas="manter")
+
+    assert resposta.status_code == 302
+    assert resposta["Location"] == f"{composicao(vazio_do_cefor)}?salvo=exportado"
+    vazio_do_cefor.refresh_from_db()
+    assert vazio_do_cefor.status == Edital.Status.EM_ELABORACAO
+    assert vazio_do_cefor.perfis.count() == base_rica.perfis.count()
+    assert AnexoEdital.objects.filter(edital=vazio_do_cefor).count() == 1
+    texto = texto_visivel(elaboradora.get(resposta["Location"]))
+    assert "Arquivo importado para o rascunho" in texto
+    assert "Este Edital partiu de um arquivo exportado do GPS" in texto
+    assert "como o arquivo declara" in texto
+    assert f"Edital {base_rica.number}/{base_rica.year}" in texto
+    assert "A extração do sorteio não se aplica do arquivo" in texto
+    # Depois, a notícia some e a faixa fica.
+    depois = texto_visivel(elaboradora.get(composicao(vazio_do_cefor, "perfis")))
+    assert "Arquivo importado para o rascunho" not in depois
+    assert "Este Edital partiu de um arquivo exportado do GPS" in depois
+
+
+def test_reprogramar_leva_a_tela_do_cronograma(elaboradora, base_rica, vazio_do_cefor):
+    dados = baixar(elaboradora, base_rica)
+
+    resposta = _importar(elaboradora, vazio_do_cefor, dados, datas="reprogramar")
+
+    assert resposta["Location"] == reverse(
+        "interface:reprogramar-cronograma", args=[vazio_do_cefor.id]
+    )
+
+
+def test_o_arquivo_trocado_entre_conferir_e_importar_nao_e_gravado(
+    elaboradora, base_rica, vazio_do_cefor
+):
+    from tests.integration.editais.test_exportacao import partes, regravar
+
+    dados = baixar(elaboradora, base_rica)
+    conferencia = enviar(elaboradora, vazio_do_cefor, dados)
+    manifesto, _ = partes(dados)
+    # Outro arquivo, também válido: o mesmo conteúdo, com outra descrição da origem.
+    outro = regravar(
+        dados, manifesto={**manifesto, "origem": {**manifesto["origem"], "titulo": "x"}}
+    )
+
+    resposta = enviar(
+        elaboradora,
+        vazio_do_cefor,
+        outro,
+        url=confirmar_url(vazio_do_cefor),
+        vinculo=vinculo_de(conferencia),
+    )
+
+    # Nada gravado, e a conferência do que chegou (FR-15723).
+    assert resposta.status_code == 200
+    assert "não é o que foi conferido" in texto_visivel(resposta)
+    vazio_do_cefor.refresh_from_db()
+    assert rascunho_vazio(vazio_do_cefor)
+
+
+def test_o_vinculo_de_outra_pessoa_nao_serve(client, elaboradora, base_rica, vazio_do_cefor):
+    dados = baixar(elaboradora, base_rica)
+    conferencia = enviar(elaboradora, vazio_do_cefor, dados)
+    identificar(client, "outra.pessoa", ["elaborador"])
+
+    resposta = enviar(
+        client,
+        vazio_do_cefor,
+        dados,
+        url=confirmar_url(vazio_do_cefor),
+        vinculo=vinculo_de(conferencia),
+    )
+
+    assert "não é o que foi conferido" in texto_visivel(resposta)
+    vazio_do_cefor.refresh_from_db()
+    assert rascunho_vazio(vazio_do_cefor)
+
+
+def test_o_segundo_clique_termina_onde_o_primeiro_terminou(elaboradora, base_rica, vazio_do_cefor):
+    dados = baixar(elaboradora, base_rica)
+    conferencia = enviar(elaboradora, vazio_do_cefor, dados)
+    campos = {"url": confirmar_url(vazio_do_cefor), "vinculo": vinculo_de(conferencia)}
+
+    primeiro = enviar(elaboradora, vazio_do_cefor, dados, **campos)
+    segundo = enviar(elaboradora, vazio_do_cefor, dados, **campos)
+
+    assert primeiro.status_code == segundo.status_code == 302
+    assert primeiro["Location"] == segundo["Location"]
+    assert RegistroAuditoria.objects.filter(operation=servico.OPERACAO_DE_IMPORTACAO).count() == 1
+
+
+def test_o_rascunho_que_ganhou_conteudo_depois_da_conferencia_e_conflito_explicado(
+    elaboradora, base_rica, vazio_do_cefor
+):
+    dados = baixar(elaboradora, base_rica)
+    conferencia = enviar(elaboradora, vazio_do_cefor, dados)
+    Edital.objects.filter(pk=vazio_do_cefor.pk).update(solicita_municipio=True)
+
+    resposta = enviar(
+        elaboradora,
+        vazio_do_cefor,
+        dados,
+        url=confirmar_url(vazio_do_cefor),
+        vinculo=vinculo_de(conferencia),
+    )
+
+    assert resposta.status_code == 409
+    assert "Este rascunho já tem conteúdo" in texto_visivel(resposta)
+
+
+def test_a_importacao_de_outra_unidade_avisa_e_nao_muda_a_unidade(client, base_rica, campus):
+    destino, _ = campus
+    identificar(client, "elaboradora", ["elaborador"])
+    dados = baixar(client, base_rica)
+    identificar(client, "elaboradora-a", ["elaborador"], escopo="campus-a")
+
+    conferencia = enviar(client, destino, dados)
+
+    assert "O arquivo veio de outra unidade" in texto_visivel(conferencia)
+    resposta = enviar(
+        client, destino, dados, url=confirmar_url(destino), vinculo=vinculo_de(conferencia)
+    )
+    assert resposta.status_code == 302
+    destino.refresh_from_db()
+    assert destino.institution_scope == "campus-a" and destino.perfis.exists()
+
+
+def test_a_fonte_do_sorteio_que_nao_existe_aqui_e_escolhida_na_conferencia(
+    elaboradora, base_rica, vazio_do_cefor, settings
+):
+    dados = baixar(elaboradora, base_rica)
+    settings.SORTEIO_FONTE_DE_DEMONSTRACAO = False
+
+    conferencia = enviar(elaboradora, vazio_do_cefor, dados)
+    texto = texto_visivel(conferencia)
+
+    assert "Falta escolher a fonte do sorteio para importar" in texto
+    assert "Pede uma escolha para importar." in texto
+    assert 'name="vinculo"' not in conferencia.content.decode()
+    escolhida = enviar(elaboradora, vazio_do_cefor, dados, fonte_do_sorteio="Loteria Federal")
+    assert "Falta escolher" not in texto_visivel(escolhida)
+    resposta = enviar(
+        elaboradora,
+        vazio_do_cefor,
+        dados,
+        url=confirmar_url(vazio_do_cefor),
+        vinculo=vinculo_de(escolhida),
+        fonte_do_sorteio="Loteria Federal",
+    )
+    assert resposta.status_code == 302
+    faixa = texto_visivel(elaboradora.get(composicao(vazio_do_cefor)))
+    assert "A fonte do sorteio foi trocada, ao importar, por «Loteria Federal»" in faixa
+
+
+def test_as_diferencas_entre_as_instalacoes_vem_em_tabela_com_o_nivel_em_palavras(
+    elaboradora, base_rica, vazio_do_cefor, settings
+):
+    settings.RENUNCIA_A_VAGA = True
+    dados = baixar(elaboradora, base_rica)
+    settings.RENUNCIA_A_VAGA = False
+
+    pagina = enviar(elaboradora, vazio_do_cefor, dados)
+    texto = texto_visivel(pagina)
+
+    assert "Em que esta instalação é diferente da de origem" in texto
+    assert "Renúncia à vaga Habilitada Desabilitada Pede revisão." in texto
+    assert "As configurações desta instalação não mudam com a importação." in texto
+    assert 'class="diferencas-entre-instalacoes"' in pagina.content.decode()
+
+
+# ---- depois de importar -------------------------------------------------------------------------
+
+
+def test_a_revisao_diz_o_que_mudou_desde_a_importacao(elaboradora, base_rica, vazio_do_cefor):
+    from datetime import timedelta
+
+    from processo_seletivo.editais.models.cronograma import EventoCronograma
+
+    dados = baixar(elaboradora, base_rica)
+    _importar(elaboradora, vazio_do_cefor, dados)
+
+    intacto = texto_visivel(elaboradora.get(composicao(vazio_do_cefor, "revisao")))
+    assert "O que mudou desde a importação" in intacto
+    assert "Mudou:" not in intacto
+
+    evento = EventoCronograma.objects.filter(cronograma__edital=vazio_do_cefor).first()
+    evento.start_at += timedelta(hours=1)
+    evento.save()
+    mexido = texto_visivel(elaboradora.get(composicao(vazio_do_cefor, "revisao")))
+    assert "Cronograma Mudou: 1 Evento alterado" in mexido
+    assert "Perfis de Vaga Como foi importado" in mexido
+
+
+def test_o_que_refazer_aparece_na_conferencia_na_composicao_e_no_edital_publicado(
+    elaboradora, base_rica, vazio_do_cefor, api_client
+):
+    from tests.integration.editais.test_exportacao import partes, regravar
+
+    dados = baixar(elaboradora, base_rica)
+    manifesto, _ = partes(dados)
+    manifesto["depois_de_publicar"]["agendas"] = ["Prova Didática"]
+    dados = regravar(dados, manifesto=manifesto)
+
+    conferencia = enviar(elaboradora, vazio_do_cefor, dados)
+    assert "A agenda da Etapa «Prova Didática»." in texto_visivel(conferencia)
+    enviar(
+        elaboradora,
+        vazio_do_cefor,
+        dados,
+        url=confirmar_url(vazio_do_cefor),
+        vinculo=vinculo_de(conferencia),
+    )
+
+    revisao = texto_visivel(elaboradora.get(composicao(vazio_do_cefor, "revisao")))
+    assert "O que refazer aqui depois de publicar (1)" in revisao
+    assert "A agenda da Etapa «Prova Didática»." in revisao
+    # Não cria pendência nem impede (FR-15752).
+    assert (
+        "Prova Didática"
+        not in revisao.split("O que falta para submeter", 1)[1].split(
+            "O que mudou desde a importação", 1
+        )[0]
+    )
+
+
+def test_nenhum_arquivo_fica_guardado_na_instalacao(elaboradora, base_rica, vazio_do_cefor):
+    dados = baixar(elaboradora, base_rica)
+    antes = ArtefatoAnexo.objects.count()
+
+    enviar(elaboradora, vazio_do_cefor, dados)
+
+    # A conferência não deixa nem o anexo: o arquivo só existe no computador de quem o baixou.
+    assert ArtefatoAnexo.objects.count() == antes
+
+
+def test_quem_nao_elabora_no_destino_nao_chega_a_porta(client, base_rica, vazio_do_cefor):
+    identificar(client, "elaboradora", ["elaborador"])
+    dados = baixar(client, base_rica)
+    identificar(client, "auditora", ["auditor"])
+
+    # O auditor lê o rascunho e não o compõe: a porta do não publicado (112) lhe responde com a
+    # recusa explicada; a rota, em todo caso, não grava.
+    assert enviar(client, vazio_do_cefor, dados).status_code in (403, 404)
+    confirmacao = enviar(
+        client, vazio_do_cefor, dados, url=confirmar_url(vazio_do_cefor), vinculo="x"
+    )
+    assert confirmacao.status_code in (403, 404)
+    vazio_do_cefor.refresh_from_db()
+    assert rascunho_vazio(vazio_do_cefor)
+
+
+def test_o_ator_de_teste_nao_tem_mais_do_que_elaborar():
+    # Os testes de comando usam só `edital:elaborar`; este prende que a porta não pede mais.
+    assert servico.PERMISSAO == "edital:elaborar"
+    assert ator_institucional("x", "edital:elaborar").can(servico.PERMISSAO)

@@ -1,0 +1,167 @@
+{% load interface_extras %}{% comment %}
+A conferência do Edital exportado (253, UX-4553 a UX-4557). É um pedaço de página: mora **dentro do
+formulário** em que o arquivo foi escolhido, para que o botão de importar reenvie o arquivo (D-004).
+Com script, chega sem recarregar e o arquivo continua escolhido; sem script, vem na página inteira,
+e a pessoa escolhe o mesmo arquivo de novo.
+
+Primeiro a situação, em palavras. Depois a ficha — com a origem **declarada**, e nunca afirmada
+(FR-15713) —, as diferenças entre as instalações e, por fim, o que entra. Nada aqui foi gravado: a
+conferência executou a importação e a desfez.
+{% endcomment %}
+<section class="conferencia-do-exportado" aria-labelledby="conferencia-titulo" tabindex="-1" data-conferido>
+<h2 id="conferencia-titulo">Conferência do arquivo</h2>
+{% if aviso %}<p class="aviso" role="alert">{{ aviso }}</p>{% endif %}
+
+<div class="situacao-da-importacao s-{{ situacao }}" role="status">
+  {% if situacao == "pronto" %}
+  <p><strong>Pronto para importar.</strong> O arquivo está íntegro{% if not conferencia.convertido %} e é da mesma versão do GPS desta instalação{% endif %}.
+    Confira o resumo abaixo antes de importar.</p>
+  {% elif situacao == "pontos" %}
+  <p><strong>Pode importar, com {{ pontos|contagem:"ponto a resolver depois,pontos a resolver depois" }}.</strong>
+    Nenhum impede a importação. Veja abaixo o que cada um pede.</p>
+  {% elif situacao == "decisoes" %}
+  <p><strong>Falta escolher a fonte do sorteio para importar.</strong> O arquivo está íntegro, e o Edital dele sorteia
+    por uma fonte que esta instalação não oferece. Escolha abaixo e confira de novo.</p>
+  {% else %}
+  <p><strong>Este arquivo não pode ser importado nesta instalação.</strong> Nada foi gravado.</p>
+  {% endif %}
+</div>
+
+{% if recusa %}
+<div class="impedimentos-da-importacao">
+  <p><strong>{{ recusa.mensagem }}</strong></p>
+  {% if recusa.o_que_fazer %}<p><strong>O que fazer:</strong> {{ recusa.o_que_fazer }}</p>{% endif %}
+</div>
+<p class="ajuda">Arquivo enviado: {{ nome_do_arquivo|default:"(sem nome)" }}. Escolha outro arquivo acima para conferir de novo.</p>
+{% else %}
+
+<dl class="ficha-do-arquivo">
+  <div><dt>Arquivo</dt><dd>{{ nome_do_arquivo|default:"(sem nome)" }} <span class="ajuda-em-linha">({{ tamanho }})</span></dd></div>
+  <div><dt>Tipo</dt><dd>Edital exportado do GPS</dd></div>
+  <div><dt>Exportado de</dt><dd>{{ origem.instalacao|capfirst }}{% if origem.unidade %}, unidade {{ origem.unidade }}{% endif %}{% if origem.quando %}, em {{ origem.quando|date:"d/m/Y H:i" }}{% endif %} <span class="ajuda-em-linha">(declarado no arquivo)</span></dd></div>
+  <div><dt>Edital de origem</dt><dd>{{ origem.edital }} — {{ origem.titulo }}{% if origem.situacao %} · {{ origem.situacao }}{% if origem.retificacoes %}, com {{ origem.retificacoes|contagem:"Retificação em vigor,Retificações em vigor" }}{% endif %}{% endif %}</dd></div>
+  <div><dt>Integridade</dt><dd>Confere: {% if resumo.anexos %}o conteúdo e os anexos são os que o arquivo declara{% else %}o conteúdo é o que o arquivo declara{% endif %}. <span class="ajuda-em-linha">Isso não diz quem montou o arquivo.</span></dd></div>
+  <div><dt>Edital de destino</dt><dd>{{ edital.number }}/{{ edital.year }} — {{ edital.title }}</dd></div>
+</dl>
+
+{% if conferencia.convertido or de_outra_unidade %}
+<ul class="avisos-da-importacao">
+  {% if conferencia.convertido %}<li class="aviso"><strong>O arquivo é de uma versão anterior do GPS.</strong> O conteúdo foi lido como o GPS lê hoje um Edital publicado naquela versão: nada foi inventado, e o que a versão antiga não perguntava entra como não declarado.</li>{% endif %}
+  {% if de_outra_unidade %}<li class="aviso"><strong>O arquivo veio de outra unidade.</strong> O cabeçalho, a autoridade e o canal de atendimento serão os desta unidade. Confira, no texto das seções e nos anexos, nomes de setor e endereços da unidade de origem.</li>{% endif %}
+</ul>
+{% endif %}
+
+{% if conferencia.fontes_ausentes %}
+<fieldset class="grupo-de-decisoes">
+  <legend>Fonte do sorteio deste Edital</legend>
+  <p class="decisao-normativa">O Edital do arquivo sorteia por {% for fonte in conferencia.fontes_ausentes %}«{{ fonte }}»{% if not forloop.last %}, {% endif %}{% endfor %}, que esta instalação não oferece.
+    A fonte é norma do Edital: escolha a deste certame. O resto do método do sorteio entra como está no arquivo.</p>
+  <p class="campo-da-decisao"><label for="fonte-do-sorteio">Fonte do sorteio</label>
+    <select id="fonte-do-sorteio" name="fonte_do_sorteio" required>
+      <option value="">— escolha —</option>
+      {% for fonte in conferencia.fontes_daqui %}<option value="{{ fonte }}"{% if fonte == fonte_escolhida %} selected{% endif %}>{{ fonte }}</option>{% endfor %}
+    </select></p>
+  {% if situacao == "decisoes" %}<p class="acoes"><button type="submit" class="botao secundario">Conferir com esta fonte</button></p>{% endif %}
+</fieldset>
+{% endif %}
+
+{% comment %} As diferenças entre as instalações (FR-15740 a FR-15744, UX-4555). Só as que alcançam este Edital. {% endcomment %}
+{% if diferencas is None %}
+<p class="aviso" role="status"><strong>Não foi possível comparar as duas instalações.</strong> O arquivo não diz como a instalação de origem estava configurada. Isso não quer dizer que elas se comportam igual.</p>
+{% elif diferencas %}
+<section aria-labelledby="diferencas-titulo" class="cartao">
+  <h2 id="diferencas-titulo">Em que esta instalação é diferente da de origem</h2>
+  <p>O que foi ensaiado na origem pode funcionar de outro jeito aqui. <strong>As configurações desta instalação não mudam com a importação.</strong></p>
+  <div class="rolavel-no-estreito">
+  <table class="diferencas-entre-instalacoes">
+    <caption class="oculto">Recursos que diferem entre a instalação de origem e esta</caption>
+    <thead><tr><th scope="col">Recurso</th><th scope="col">Na origem</th><th scope="col">Nesta instalação</th><th scope="col">O que isso pede</th></tr></thead>
+    <tbody>
+      {% for d in diferencas %}
+      <tr><th scope="row">{{ d.rotulo }}</th><td>{{ d.origem }}</td><td>{{ d.destino }}</td>
+        <td><strong class="nivel-da-diferenca">{{ d.nivel_legivel }}.</strong> {{ d.consequencia }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endif %}
+
+<section aria-labelledby="entra-titulo">
+  <h2 id="entra-titulo">O que entra no rascunho</h2>
+  <p class="resumo-da-importacao">
+    {{ resumo.perfis|contagem:"Perfil,Perfis" }} · {{ resumo.vagas|contagem:"vaga imediata,vagas imediatas" }}
+    · {{ resumo.modalidades|contagem:"Modalidade,Modalidades" }}
+    · {{ resumo.eventos|contagem:"Evento,Eventos" }} · {{ resumo.etapas|contagem:"Etapa,Etapas" }}
+    {% if resumo.criterios %}· {{ resumo.criterios|contagem:"critério do barema,critérios do barema" }}{% endif %}
+    {% if resumo.marcos %}· a Classificação de cada Perfil{% endif %}
+    · {{ resumo.documentos|contagem:"documento,documentos" }} · {{ resumo.secoes|contagem:"seção de texto,seções de texto" }}
+    · {{ resumo.anexos|contagem:"anexo,anexos" }}
+  </p>
+  <details class="grupo-da-importacao">
+    <summary>Ver a lista</summary>
+    <h3>Perfis</h3>
+    <ul class="lista-da-importacao">{% for perfil in entra.perfis %}<li>{{ perfil.nome }}: {{ perfil.vagas|contagem:"vaga imediata,vagas imediatas" }}</li>{% endfor %}{% if entra.mais_perfis %}<li class="ajuda">e mais {{ entra.mais_perfis }}</li>{% endif %}</ul>
+    <h3>Cronograma</h3>
+    <ul class="lista-da-importacao">{% for evento in entra.eventos %}<li>{{ evento.descricao }} — {{ evento.inicio|date:"d/m/Y H:i" }}{% if evento.termino %} a {{ evento.termino|date:"d/m/Y H:i" }}{% endif %}</li>{% endfor %}{% if entra.mais_eventos %}<li class="ajuda">e mais {{ entra.mais_eventos }}</li>{% endif %}</ul>
+    {% if entra.etapas %}<h3>Etapas</h3>
+    <ul class="lista-da-importacao">{% for etapa in entra.etapas %}<li>{{ etapa }}</li>{% endfor %}</ul>{% endif %}
+    {% if anexos %}<h3>Anexos</h3>
+    <ul class="lista-da-importacao">{% for anexo in anexos %}<li>{{ anexo.rotulo }} <span class="ajuda-em-linha">({{ anexo.tamanho }})</span></li>{% endfor %}</ul>{% endif %}
+  </details>
+</section>
+
+<details class="grupo-da-importacao">
+  <summary>Está no arquivo e não será aplicado ({{ nao_se_aplica|length }})</summary>
+  <ul class="lista-da-importacao">{% for linha in nao_se_aplica %}<li>{{ linha }}</li>{% endfor %}</ul>
+</details>
+
+{% if revisar %}
+<details class="grupo-da-importacao">
+  <summary>O que é da oferta de origem, para você conferir nas etapas</summary>
+  {% include "interface/_itens_a_revisar.html" with grupos=revisar edital=None %}
+</details>
+{% endif %}
+
+{% comment %} O que se refaz depois de publicar (FR-15750, UX-4556): separado do que impede a submissão. {% endcomment %}
+<details class="grupo-da-importacao"{% if refazer %} open{% endif %}>
+  <summary>Não vem no arquivo, e se faz aqui</summary>
+  {% if refazer %}
+  <p>O Edital de origem tinha estas configurações, feitas depois da publicação. Elas não viajam, e precisarão ser refeitas aqui, depois de publicar:</p>
+  <ul class="lista-da-importacao a-refazer">{% for linha in refazer %}<li>{{ linha }}</li>{% endfor %}</ul>
+  <p>E o que sempre se faz em cada instalação:</p>
+  {% endif %}
+  <ul class="lista-da-importacao">{% for linha in sempre %}<li>{{ linha }}</li>{% endfor %}</ul>
+</details>
+
+{% if situacao != "decisoes" %}
+<details class="grupo-da-importacao"{% if gps.impede %} open{% endif %}>
+  <summary>O que ainda faltará compor ({% if gps.impede %}{{ gps.impede|contagem:"impede a submissão,impedem a submissão" }}{% else %}nada impede a submissão{% endif %})</summary>
+  {% if gps.por_etapa %}
+  <p class="ajuda">O GPS diria isto do rascunho importado. Não impede a importação: você completa nas etapas.</p>
+  {% for grupo in gps.por_etapa %}
+  <h3>{{ grupo.etapa }}</h3>
+  <ul class="lista-da-importacao">{% for item in grupo.itens %}<li>{% if item.severidade == "erro" %}<span class="impede">Impede</span>{% else %}<span class="aviso-curto">Aviso</span>{% endif %} {{ item.mensagem }}</li>{% endfor %}</ul>
+  {% endfor %}
+  {% else %}<p class="ajuda">O GPS não tem nada a dizer do rascunho importado.</p>{% endif %}
+</details>
+
+<div class="confirmacao-da-importacao">
+  <input type="hidden" name="vinculo" value="{{ vinculo }}">
+  {% if datas %}
+  <fieldset class="grupo-de-decisoes">
+    <legend>Datas do Cronograma</legend>
+    <p class="decisao-normativa">O arquivo traz datas de {{ datas.primeira|date:"d/m/Y" }} a {{ datas.ultima|date:"d/m/Y" }}.{% if datas.encerradas %} <strong>As inscrições do arquivo já terminaram</strong>: com estas datas, o Edital não poderá ser submetido.{% endif %}</p>
+    <p class="campo-da-decisao"><input id="datas-manter" type="radio" name="datas" value="manter"{% if not reprogramar %} checked{% endif %}>
+      <label for="datas-manter">Manter as datas do arquivo</label></p>
+    <p class="campo-da-decisao"><input id="datas-reprogramar" type="radio" name="datas" value="reprogramar"{% if reprogramar %} checked{% endif %}>
+      <label for="datas-reprogramar">É um novo certame: importar e reprogramar o Cronograma na tela seguinte</label></p>
+  </fieldset>
+  {% endif %}
+  {% if not sem_recarregar %}<p class="aviso" role="status"><strong>Para importar, escolha de novo o mesmo arquivo no campo acima.</strong> O GPS não guarda o arquivo entre a conferência e a importação, e confere que os dois são o mesmo.</p>{% endif %}
+  <p class="acoes"><button type="submit" class="botao" formaction="{% url 'interface:importar-exportado' edital.id %}">Importar para o rascunho</button>
+    <a class="acao" href="{{ voltar }}">Voltar à composição</a></p>
+</div>
+{% endif %}
+{% endif %}
+</section>
