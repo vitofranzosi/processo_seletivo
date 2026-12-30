@@ -47,6 +47,9 @@ _PERMISSAO_DO_PAPEL = {
 class Pessoa:
     subject: str
     nome: str
+    #: Tem a função e ainda não entra na unidade (248, FR-15110). Só marca o nome: quem conduz
+    #: continua sendo a pergunta de `funcoes.quem_conduz`.
+    sem_acesso: bool = False
 
 
 @dataclass(frozen=True)
@@ -63,6 +66,10 @@ class Quem:
     @property
     def nome(self):
         return self.pessoa.nome
+
+    @property
+    def sem_acesso(self):
+        return self.pessoa.sem_acesso
 
     @property
     def texto_das_bases(self):
@@ -157,12 +164,14 @@ def _papeis_que_concedem(permissao):
     return [papel for papel, (_, permissoes) in catalogo().items() if permissao in permissoes]
 
 
-def _comissao(processo_id):
+def _comissao(processo_id, escopo):
     """Os membros ativos da comissão e as pessoas institucionais deles, pelo `username`."""
     from django.contrib.auth import get_user_model
+    from django.db.models import Exists, OuterRef
 
     from processo_seletivo.comissoes.domain.funcoes import com_o_acesso
     from processo_seletivo.comissoes.models import MembroComissao
+    from processo_seletivo.seguranca.application.acessos import vigentes
     from processo_seletivo.seguranca.autenticacao import PREFIXO_DO_IDENTIFICADOR
 
     membros = list(
@@ -179,6 +188,7 @@ def _comissao(processo_id):
             u.username: u
             for u in get_user_model()
             .objects.filter(username__in=institucionais)
+            .annotate(entra=Exists(vigentes().filter(pessoa=OuterRef("pk"), escopo=escopo)))
             .only("username", "first_name", "email")
         }
         if institucionais
@@ -208,7 +218,7 @@ def ler(edital, *, memoria=None):
     memoria = {} if memoria is None else memoria
     da_comissao = ("comissao", edital.processo_id)
     if da_comissao not in memoria:
-        memoria[da_comissao] = _comissao(edital.processo_id)
+        memoria[da_comissao] = _comissao(edital.processo_id, edital.processo.institution_scope)
     membros, pessoas = memoria[da_comissao]
     alocacoes = list(
         AlocacaoEtapa.objects.filter(edital=edital, ativo=True, membro__ativo=True).values_list(
@@ -249,10 +259,12 @@ def ler(edital, *, memoria=None):
     vinculos = memoria[da_unidade]
 
     def pessoa_de(subject, rotulo=""):
+        conta = pessoas.get(subject)
+        sem_acesso = conta is not None and not conta.entra
         if rotulo:
-            return Pessoa(subject, rotulo)
-        if subject in pessoas:
-            return Pessoa(subject, nome_legivel(pessoas[subject]))
+            return Pessoa(subject, rotulo, sem_acesso)
+        if conta is not None:
+            return Pessoa(subject, nome_legivel(conta), sem_acesso)
         return Pessoa(subject, subject)
 
     # **A comissão como a derivação a lê** (code review do #660). A presidência suspensa não conduz,

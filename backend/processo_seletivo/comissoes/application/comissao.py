@@ -12,7 +12,12 @@ from processo_seletivo.auditoria.application import record_event
 from processo_seletivo.comissoes.application import comando_de_comissao, nao_encontrado
 from processo_seletivo.comissoes.domain import funcoes
 from processo_seletivo.comissoes.domain.etapas import nome_da_etapa, nomes_das_etapas
-from processo_seletivo.comissoes.models import AlocacaoEtapa, Funcao, MembroComissao
+from processo_seletivo.comissoes.models import (
+    AlocacaoAConferencia,
+    AlocacaoEtapa,
+    Funcao,
+    MembroComissao,
+)
 from processo_seletivo.shared.api.problems import DomainError
 
 
@@ -265,6 +270,27 @@ def remover_membro(*, actor, processo_id, membro_id, idempotency_key, correlatio
                 reason=(
                     f"{membro.identity_subject} — Etapa “{nome_da_etapa(alocacao, nomes)}” do "
                     f"Edital {alocacao.edital.number}/{alocacao.edital.year}; "
+                    f"causa: saída da comissão"
+                ),
+                correlation_id=correlation_id,
+            )
+        # **A conferência sai junto** (248, FR-15111). Sem isto a pessoa perdia o acesso, que se
+        # confere pelo membro ativo, e a tela continuava a listá-la como conferente.
+        for conferencia in AlocacaoAConferencia.objects.filter(
+            membro=membro, ativo=True
+        ).select_related("edital"):
+            conferencia.ativo = False
+            conferencia.inativado_em = ctx.now
+            conferencia.inativado_por = actor.subject
+            conferencia.save(update_fields=["ativo", "inativado_em", "inativado_por"])
+            auditar(
+                ctx=ctx,
+                actor=actor,
+                operation="CONVOCACAO_REVOGAR_ALOCACAO",
+                aggregate=conferencia,
+                reason=(
+                    f"{membro.identity_subject} — conferência dos documentos do Edital "
+                    f"{conferencia.edital.number}/{conferencia.edital.year}; "
                     f"causa: saída da comissão"
                 ),
                 correlation_id=correlation_id,

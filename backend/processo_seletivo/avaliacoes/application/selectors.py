@@ -12,7 +12,7 @@ cumprir o que a Etapa declarou (FR-014).
 from uuid import UUID
 
 from django.core.paginator import Paginator
-from django.db.models import Count, Exists, Max, Prefetch, Q
+from django.db.models import Count, Exists, Max, OuterRef, Prefetch, Q
 
 from processo_seletivo.avaliacoes.domain.previsao import (
     avaliacoes_previstas,
@@ -46,6 +46,16 @@ CARENTE = "carente"
 # não têm todas as avaliações **concluídas**. É a pergunta da véspera do resultado, e ela não se
 # respondia — cobertura fala de atribuição, e ter avaliador não é ter avaliação.
 AVALIACAO_PENDENTE = "avaliacao_pendente"
+
+
+def alocacao_do_membro():
+    """A alocação ativa do membro à Etapa da própria Atribuição, para perguntar numa consulta."""
+    return AlocacaoEtapa.objects.filter(
+        membro=OuterRef("membro"),
+        edital=OuterRef("edital"),
+        etapa_id=OuterRef("etapa_id"),
+        ativo=True,
+    )
 
 
 def carga_por_avaliador(*, edital, etapa_id):
@@ -99,6 +109,8 @@ def pendentes_por_membro(*, edital, etapa_id, participantes):
         Atribuicao.objects.filter(
             edital=edital, etapa_id=etapa_id, ativo=True, inscricao_id__in=list(participantes)
         )
+        # A Mesa exige a alocação: a de quem saiu está parada, e é outro ato (248, FR-15101).
+        .filter(Exists(alocacao_do_membro()))
         .exclude(avaliacao__estado=Avaliacao.Estado.CONCLUIDA)
         .values("membro__display_label", "membro__identity_subject")
         .annotate(total=Count("id"))
@@ -357,7 +369,17 @@ def resumo_da_etapa(*, edital, etapa, panorama=None, conteudo=None):
             vigentes=vigentes,
             conteudo=conteudo,
         )
+    # **A parada é outra dimensão, e não um desconto na cobertura** (248, D-001): a Atribuição de
+    # quem saiu continua ativa, e descontá-la deixaria distribuir por cima dela. As anotações vêm
+    # antes das contagens porque um `Exists` com `OuterRef` dentro do `filter` da agregação não
+    # resolve a referência.
+    pendente = Atribuicao.objects.filter(
+        inscricao=OuterRef("pk"), etapa_id=etapa["id"], ativo=True
+    ).exclude(avaliacao__estado=Avaliacao.Estado.CONCLUIDA)
+    aberta = ~Q(id__in=(panorama or {}).get("resultados") or ())
     por_inscricao = populacao.annotate(
+        parada=Exists(pendente.exclude(Exists(alocacao_do_membro()))),
+        em_curso=Exists(pendente.filter(Exists(alocacao_do_membro()))),
         atribuidas=Count(
             "atribuicoes",
             filter=Q(atribuicoes__etapa_id=etapa["id"], atribuicoes__ativo=True),
@@ -377,6 +399,17 @@ def resumo_da_etapa(*, edital, etapa, panorama=None, conteudo=None):
         sem_nenhum=Count("id", filter=Q(atribuidas=0)),
         completas=Count("id", filter=Q(atribuidas__gte=previstas)),
         avaliadas=Count("id", filter=Q(concluidas__gte=previstas)),
+        paradas=Count("id", filter=Q(parada=True) & aberta),
+        sem_quem_conclua=Count(
+            "id",
+            filter=Q(
+                parada=True,
+                em_curso=False,
+                atribuidas__gte=previstas,
+                concluidas__lt=previstas,
+            )
+            & aberta,
+        ),
         # **Há alguém alocado à Etapa?** (196, FR-9821, linha 9 da matriz). Dobrada nesta mesma
         # agregação, e não lida à parte: a derivação do andamento chama este resumo por Etapa, e
         # uma consulta própria custaria uma por Edital presidido, acima do teto da `160` na
@@ -405,6 +438,10 @@ def resumo_da_etapa(*, edital, etapa, panorama=None, conteudo=None):
         # Cobertura e progresso são perguntas diferentes: ter avaliador não é ter avaliação, e é
         # esta que a presidência faz na véspera do resultado.
         "sem_conclusao": total - por_inscricao["avaliadas"],
+        # As inscrições com avaliação parada, e, delas, as que ninguém pode concluir agora: com
+        # tudo distribuído e nenhuma em curso, "avaliar" não é de ninguém (248, FR-15101).
+        "paradas": por_inscricao["paradas"],
+        "sem_quem_conclua": por_inscricao["sem_quem_conclua"],
         "atribuicoes": Atribuicao.objects.filter(
             edital=edital, etapa_id=etapa["id"], ativo=True
         ).count(),
@@ -994,22 +1031,49 @@ def _rotulo(inscricao, subject):
     return f"inscrição {inscricao.protocolo or inscricao.id} — {subject}"
 
 
-def atribuicoes_orfas(*, edital, etapa_id):
-    """Atribuições ativas de quem já não está alocado na Etapa (EC-003).
+def avaliacoes_paradas(*, edital, etapa_id, resolvidas=()):
+    """As avaliações paradas da Etapa, por pessoa (248, FR-15103; EC-003 da `012`).
 
-    A revogação é computada, e por isso as linhas continuam ativas e inertes: elas não somem, e
-    quem organiza precisa vê-las para redistribuir. É a diferença entre "o acesso acabou" e "o
-    trabalho desapareceu".
+    A revogação é computada, e por isso as Atribuições de quem saiu continuam ativas e inertes. Só
+    as **sem conclusão** estão paradas: a concluída continua valendo e não pede nada de ninguém.
+    `resolvidas` são as inscrições já consolidadas, em que não há mais o que concluir.
+
+    `continua` diz se a pessoa ainda integra a comissão: só para ela alocar de novo devolve o
+    trabalho. Quem saiu e voltou é outro vínculo, e a Atribuição aponta para o antigo.
     """
-    alocados = set(
-        AlocacaoEtapa.objects.filter(edital=edital, etapa_id=etapa_id, ativo=True).values_list(
-            "membro_id", flat=True
+    por_membro = {}
+    for atribuicao in (
+        Atribuicao.objects.filter(edital=edital, etapa_id=etapa_id, ativo=True)
+        .exclude(avaliacao__estado=Avaliacao.Estado.CONCLUIDA)
+        .exclude(Exists(alocacao_do_membro()))
+        .exclude(inscricao_id__in=list(resolvidas))
+        .select_related("membro", "inscricao")
+        .order_by("membro__display_label", "membro__identity_subject", "inscricao__protocolo", "id")
+    ):
+        grupo = por_membro.setdefault(
+            atribuicao.membro_id,
+            {"membro": atribuicao.membro, "continua": atribuicao.membro.ativo, "atribuicoes": []},
         )
+        grupo["atribuicoes"].append(atribuicao)
+    return list(por_membro.values())
+
+
+def trabalho_nas_etapas(membro_ids):
+    """`{(membro, edital, etapa): (pendentes, concluídas)}`, o que cada saída alcança (FR-15104).
+
+    Só o que está ativo e alocado: o que já estava parado não para de novo.
+    """
+    trabalho = {}
+    linhas = (
+        Atribuicao.objects.filter(membro_id__in=list(membro_ids), ativo=True)
+        .filter(Exists(alocacao_do_membro()))
+        .values_list("membro_id", "edital_id", "etapa_id")
+        .annotate(
+            total=Count("id"),
+            concluidas=Count("id", filter=Q(avaliacao__estado=Avaliacao.Estado.CONCLUIDA)),
+        )
+        .order_by()
     )
-    return [
-        atribuicao
-        for atribuicao in Atribuicao.objects.filter(
-            edital=edital, etapa_id=etapa_id, ativo=True
-        ).select_related("membro", "inscricao")
-        if atribuicao.membro_id not in alocados
-    ]
+    for membro_id, edital_id, etapa_id, total, concluidas in linhas:
+        trabalho[(membro_id, edital_id, etapa_id)] = (total - concluidas, concluidas)
+    return trabalho

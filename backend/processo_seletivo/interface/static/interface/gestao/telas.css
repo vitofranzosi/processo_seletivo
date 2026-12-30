@@ -960,3 +960,6 @@ form.confirmar .salvar{border-top:0;padding:var(--e-2) 0 0}
   .abas-da-agenda a:not([aria-current]){border-color:Canvas}
   .logo-do-gps,.simbolo-do-gps{forced-color-adjust:none;background:var(--branco)}
 }
+/* A situação de acesso junto do nome, na comissão e na alocação (248, FR-15108): texto, e a cor só reforça. */
+.acesso-do-membro{font-size:.8125rem;font-weight:400;color:var(--texto-fraco)}
+.acesso-do-membro.falta{color:var(--amarelo);font-weight:600}
