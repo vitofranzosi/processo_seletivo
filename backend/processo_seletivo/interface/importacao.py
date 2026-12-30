@@ -334,7 +334,7 @@ def importar(request, edital_id):
         return identidade.pedir_identificacao(request)
     erros = []
     if request.method == "POST" and edital_exportado.e_do_gps(request.FILES.get("arquivo")):
-        # O Edital exportado de outra instalação (253, FR-15720): o tipo se reconhece pelo
+        # O Edital exportado de outra instalação (255, FR-15920): o tipo se reconhece pelo
         # conteúdo, e a conferência é a dele. O arquivo de configuração segue como sempre.
         return edital_exportado.conferir(request, ator, edital)
     if request.method == "POST":

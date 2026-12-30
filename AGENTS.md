@@ -548,7 +548,7 @@ requisição, e a recusa nomeia os doze requisitos da abertura (`RA-1` a `RA-12`
 cujo cadastro é de uma entrega futura. As sugestões não chamam o modelo; a pergunta livre chama, e
 custa.
 
-**O Edital exportado (253) é a quarta origem de `copiar_conteudo`, e o arquivo não fica guardado em instalação nenhuma.** Exporta-se a versão vigente
+**O Edital exportado (255) é a quarta origem de `copiar_conteudo`, e o arquivo não fica guardado em instalação nenhuma.** Exporta-se a versão vigente
 de Edital publicado ou encerrado (`editais/application/exportacao.py`), e importa-se pela porta "Partir de um arquivo", que reconhece o `.gps` pelo
 conteúdo e entrega o `.json` à `183`, como sempre. Cinco armadilhas: **o arquivo é enviado duas vezes**, para conferir e para importar, porque nada
 fica no servidor entre os dois passos — a conferência é desenhada dentro do formulário do arquivo (`importar-arquivo.js`), e o teste de tela reenvia o
@@ -556,7 +556,7 @@ arquivo na confirmação, com o `vinculo` —; **o rascunho recusa fonte de sort
 a fonte de demonstração só importa em produção com a fonte escolhida na conferência (`fonte_do_sorteio`); **`editais` não lê agenda, convocação nem
 formalização**: o que existia depois da publicação é lido por `interface/edital_exportado.py::o_que_existia` e viaja só como nome de Etapa e de Perfil;
 **recurso novo que mude o comportamento de um Edital entra em `editais/exportacao/instalacao.py::RECURSOS`** e na tabela de
-`specs/253-exportacao-e-importacao-de-editais/contracts/arquivo.md`, no mesmo commit, ou a conferência cala a diferença entre as instalações; e
+`specs/255-exportacao-e-importacao-de-editais/contracts/arquivo.md`, no mesmo commit, ou a conferência cala a diferença entre as instalações; e
 **coleção nova do conteúdo entra em `retrato.py::itens`**, além de `mapa_de_identidades`, ou a Revisão não diz que ela mudou desde a importação. O
 arquivo de versão mais nova que a instalação é recusado na leitura: atualize a produção antes de importar o que a homologação exportou.
 

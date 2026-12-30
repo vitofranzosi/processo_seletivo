@@ -1,19 +1,19 @@
-"""Exportar um Edital para um arquivo e iniciar outro Edital a partir dele (253).
+"""Exportar um Edital para um arquivo e iniciar outro Edital a partir dele (255).
 
 **O molde é o do modelo do GPS** (`modelos_de_referencia.py`, `201`): o conteúdo não vem de uma
 versão publicada neste banco, e sim de um arquivo; daí em diante é `copiar_conteudo`, a rotina do
 reaproveitamento (`023`) e do modelo da instituição (`188`), que grava só por `replace_draft`. A
 frase que governa as quatro origens é a mesma: o arquivo é ponto de partida, nunca continuação.
 
-**Exportar não muda nada no Edital** (FR-15707). Lê a versão que vigora, os bytes dos anexos e a
-Unidade, monta o arquivo e grava um evento. O arquivo não é guardado (FR-15706): a origem fica com
+**Exportar não muda nada no Edital** (FR-15907). Lê a versão que vigora, os bytes dos anexos e a
+Unidade, monta o arquivo e grava um evento. O arquivo não é guardado (FR-15906): a origem fica com
 o resumo, e o mesmo resumo aparece no registro de quem importar (D-002).
 
-**A conferência é a importação desfeita** (FR-15722), como na `183`: a importação inteira roda
+**A conferência é a importação desfeita** (FR-15922), como na `183`: a importação inteira roda
 numa transação que termina em exceção própria. No meio, lê o que a tela precisa dizer. Nenhuma
 linha, evento, reserva de chave nem avanço de revisão sobrevive.
 
-**O registro é a memória da importação** (FR-15727). A faixa de origem da composição, a lista do
+**O registro é a memória da importação** (FR-15927). A faixa de origem da composição, a lista do
 que se refaz depois de publicar e a comparação da Revisão leem só dele: o arquivo não existe mais
 em lugar nenhum.
 
@@ -78,7 +78,7 @@ MENSAGEM_DO_INCONSISTENTE = (
 # **O resumo confere, e o conteúdo ainda pode não ser um Edital**: quem monta o arquivo à mão refaz
 # o resumo. O que a leitura e a cópia levantam diante de texto onde se espera objeto, de data que
 # não existe ou de referência que o mapa não conhece vira recusa, com frase, e nunca página de
-# erro (FR-15714) — achado da revisão de código: só a cópia estava protegida, e a conferência caía.
+# erro (FR-15914) — achado da revisão de código: só a cópia estava protegida, e a conferência caía.
 ERROS_DE_FORMA = (ValueError, KeyError, TypeError, AttributeError, InvalidOperation, RecursionError)
 # E o que o banco recusa do mesmo conteúdo: rótulo maior que a coluna, duas ordens iguais de
 # anexo. **Só estes dois**: a falha de concorrência ou de conexão não é culpa do arquivo.
@@ -127,7 +127,7 @@ class Exportado:
 
 
 def _edital_exportavel(actor, edital_id):
-    """O Edital do escopo, publicado ou encerrado — ou o 404 indistinguível (FR-15700)."""
+    """O Edital do escopo, publicado ou encerrado — ou o 404 indistinguível (FR-15900)."""
     try:
         edital = Edital.objects.select_related("processo").get(
             pk=edital_id, institution_scope=actor.institution_scope
@@ -172,7 +172,7 @@ def _anexos_da_versao(conteudo):
 
 
 def _futuras(edital, agora):
-    """As versões já publicadas que ainda não vigoram: não entram no arquivo (FR-15701)."""
+    """As versões já publicadas que ainda não vigoram: não entram no arquivo (FR-15901)."""
     return list(
         VersaoConsolidada.objects.filter(edital=edital, valid_from__gt=agora)
         .order_by("valid_from")
@@ -182,7 +182,7 @@ def _futuras(edital, agora):
 
 
 def _recusa_por_tamanho(anexos):
-    """A frase da FR-15709, ou vazio: o arquivo precisa caber no que a importação aceita."""
+    """A frase da FR-15909, ou vazio: o arquivo precisa caber no que a importação aceita."""
     limites = contrato.limites()
     if len(anexos) > limites.anexos:
         return (
@@ -206,7 +206,7 @@ def _recusa_por_tamanho(anexos):
 
 
 def previa_da_exportacao(*, actor, edital_id, agora=None) -> Previa:
-    """O que vai no arquivo, sem gravar nem montar nada (UX-4551)."""
+    """O que vai no arquivo, sem gravar nem montar nada (UX-4701)."""
     require_permission(actor, PERMISSAO)
     agora = agora or timezone.now()
     edital = _edital_exportavel(actor, edital_id)
@@ -344,7 +344,7 @@ def resumo_do_conteudo(conteudo) -> dict:
 
 
 def datas_do_arquivo(conteudo, *, agora=None):
-    """Da primeira à última data, e se as inscrições já terminaram (FR-15728; 244, FR-14603)."""
+    """Da primeira à última data, e se as inscrições já terminaram (FR-15928; 244, FR-14603)."""
     eventos = [e for e in conteudo.get("schedule") or [] if isinstance(e, dict)]
     instantes = []
     for evento in eventos:
@@ -384,7 +384,7 @@ def _anexos_do_arquivo(aberto):
 
 @dataclass
 class Conferencia:
-    """O que a conferência diz antes de gravar (FR-15722)."""
+    """O que a conferência diz antes de gravar (FR-15922)."""
 
     aberto: Aberto | None = None
     recusa: Recusa | None = None
@@ -395,7 +395,7 @@ class Conferencia:
     datas: dict | None = None
     convertido: bool = False
     #: As fontes do sorteio que o arquivo declara e esta instalação não oferece, e as que ela
-    #: oferece: sem a escolha de uma destas, não há o que conferir nem importar (FR-15745).
+    #: oferece: sem a escolha de uma destas, não há o que conferir nem importar (FR-15945).
     fontes_ausentes: list = field(default_factory=list)
     fontes_daqui: list = field(default_factory=list)
     falta_a_fonte: bool = False
@@ -411,7 +411,7 @@ def _leitura_do_arquivo(aberto, fonte_do_sorteio=""):
     """O que se lê do arquivo sem gravar: o que entra, o que revisar, o que difere e o que refazer.
 
     `fonte_do_sorteio` é a escolha de quem importa, quando o Edital sorteia por fonte que esta
-    instalação não oferece (FR-15745). Só vale se for uma das que a instalação oferece.
+    instalação não oferece (FR-15945). Só vale se for uma das que a instalação oferece.
     """
     conteudo = elevar(aberto.conteudo)
     desta = instalacao.desta_instalacao()
@@ -439,7 +439,7 @@ def _leitura_do_arquivo(aberto, fonte_do_sorteio=""):
 
 
 def _leitura_conferida(aberto, fonte_do_sorteio=""):
-    """A leitura, com as datas, ou a recusa de arquivo inconsistente (FR-15714)."""
+    """A leitura, com as datas, ou a recusa de arquivo inconsistente (FR-15914)."""
     try:
         leitura = _leitura_do_arquivo(aberto, fonte_do_sorteio)
         return {**leitura, "datas": datas_do_arquivo(leitura["conteudo"])}
@@ -481,9 +481,9 @@ def importar_edital_exportado(
     aberto=None,
     fonte_do_sorteio="",
 ):
-    """Grava no rascunho vazio a configuração do arquivo. Uma transação, um evento (FR-15725).
+    """Grava no rascunho vazio a configuração do arquivo. Uma transação, um evento (FR-15925).
 
-    `edital:elaborar` no escopo do destino, e nada mais (FR-15721). Levanta `Recusa` se o arquivo
+    `edital:elaborar` no escopo do destino, e nada mais (FR-15921). Levanta `Recusa` se o arquivo
     não passa na leitura, e `DomainError` pelas regras do rascunho. `aberto` é o arquivo já lido,
     quando quem chama acabou de lê-lo.
     """
@@ -547,7 +547,7 @@ def importar_edital_exportado(
             # O resumo confere e, ainda assim, o conteúdo não tem a forma de um Edital: alguém o
             # montou à mão. `remapear` falha alto diante de referência que o mapa não conhece, e o
             # banco, diante de rótulo que não cabe ou de ordem repetida. É aqui que as duas falhas
-            # viram recusa em vez de erro (FR-15714); a transação do comando se desfaz na saída.
+            # viram recusa em vez de erro (FR-15914); a transação do comando se desfaz na saída.
             raise _inconsistente() from exc
         edital.refresh_from_db()
         from processo_seletivo.publicacoes.application.publish_edital import edital_snapshot
@@ -600,7 +600,7 @@ def conferir_edital_exportado(
     depois=None,
     fonte_do_sorteio="",
 ) -> Conferencia:
-    """A importação inteira, desfeita: o que a tela diz antes de gravar (FR-15722).
+    """A importação inteira, desfeita: o que a tela diz antes de gravar (FR-15922).
 
     A recusa da leitura e a do domínio voltam na conferência, com a frase; permissão, escopo,
     estado, revisão e rascunho com conteúdo sobem, porque não são do arquivo. `depois` recebe o
@@ -679,11 +679,11 @@ def importacao_do_exportado(edital):
 
 
 def o_que_mudou(registro, conteudo) -> list:
-    """Parte por parte, o que mudou no rascunho desde a importação (FR-15760)."""
+    """Parte por parte, o que mudou no rascunho desde a importação (FR-15960)."""
     detalhe = registro.detalhe or {}
     return retrato.comparar(detalhe.get("retrato"), conteudo)
 
 
 def o_que_refazer(registro) -> list:
-    """As frases do que existia na origem e se refaz aqui, lidas do registro (FR-15751)."""
+    """As frases do que existia na origem e se refaz aqui, lidas do registro (FR-15951)."""
     return refazer.linhas((registro.detalhe or {}).get("refazer"))

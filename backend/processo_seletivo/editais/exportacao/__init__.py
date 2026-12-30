@@ -1,4 +1,4 @@
-"""O arquivo de Edital exportado: levar a configuração de uma instalação do GPS a outra (253).
+"""O arquivo de Edital exportado: levar a configuração de uma instalação do GPS a outra (255).
 
 **O que é.** Mais uma origem para o ponto de partida da composição, ao lado do Edital anterior
 (`023`), do modelo da instituição (`188`), do modelo do GPS (`201`) e do arquivo de configuração
@@ -18,7 +18,7 @@ from dataclasses import dataclass
 CONTRATO = "gps.edital.exportacao/1"
 EXTENSAO = ".gps"
 TIPO = "application/vnd.gps.edital+zip"
-#: Como o zip começa. É o que distingue o arquivo exportado do JSON da `183` (FR-15720).
+#: Como o zip começa. É o que distingue o arquivo exportado do JSON da `183` (FR-15920).
 ASSINATURA_DE_ZIP = b"PK"
 
 MANIFESTO = "manifesto.json"

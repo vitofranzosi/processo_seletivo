@@ -363,7 +363,7 @@ pela mesma razão. Só os Perfis que a pessoa alcança, como lá.
         {% if pode_ver_avisos and "aviso" not in intencoes.links %}<li><a href="{% url 'interface:avisos-do-edital' edital.id %}">{% nome_da_pagina "avisos" %}</a> <span class="cc-fraco">— sobre um resultado ou chamada</span></li>{% endif %}
         {% if comunicados_no_centro.permissoes.alguma and "comunicado" not in intencoes.links %}<li><a href="{% url 'interface:comunicados' edital.id %}">{% nome_da_pagina "comunicados" %}</a> <span class="cc-fraco">— informação pública, para todos</span></li>{% endif %}
         <li><a href="{% url 'interface:processo-detalhe' edital.processo_id %}">Comissão, alocação e supervisão do Processo</a></li>
-        {% comment %} Exportar a configuração (253, UX-4550): só para quem elabora, em Edital publicado ou encerrado. {% endcomment %}
+        {% comment %} Exportar a configuração (255, UX-4700): só para quem elabora, em Edital publicado ou encerrado. {% endcomment %}
         {% if pode_exportar %}<li><a href="{% url 'interface:exportar-edital' edital.id %}">Exportar a configuração</a> <span class="cc-fraco">— para começar um Edital em outra instalação do GPS</span></li>{% endif %}
         {% comment %} O que só o detalhe oferecia, nas mesmas condições (138, FR-4871): as respostas do assistente de dúvidas (070, FR-1413) e o piloto (071). {% endcomment %}
         <li><a href="{% url 'interface:duvidas' edital.id %}">Ver as respostas do assistente de dúvidas (validação interna)</a></li>
@@ -387,7 +387,7 @@ pela mesma razão. Só os Perfis que a pessoa alcança, como lá.
       {% include "interface/_contato_em_vigor.html" %}
     </div>
     {% if refazer_do_importado %}
-    {% comment %} O que o Edital de origem tinha e se refaz aqui (253, FR-15751): lido do registro da importação, e só informa. {% endcomment %}
+    {% comment %} O que o Edital de origem tinha e se refaz aqui (255, FR-15951): lido do registro da importação, e só informa. {% endcomment %}
     <div class="cartao">
       <h3>Do Edital de origem, a refazer aqui</h3>
       <p>Este Edital partiu de um arquivo exportado{% if refazer_do_importado.origem.edital %} do Edital {{ refazer_do_importado.origem.edital }}{% endif %}. Lá havia estas configurações, que não vêm no arquivo:</p>

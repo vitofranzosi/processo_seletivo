@@ -49,7 +49,7 @@
   .colunas-do-ponto{grid-template-columns:minmax(0,1fr);}
   .ponto-do-mapa{padding:.5rem .6rem;}
 }
-/* O que mudou desde a importação de um Edital exportado (253, UX-4559): uma linha por parte da
+/* O que mudou desde a importação de um Edital exportado (255, UX-4709): uma linha por parte da
    configuração, com a situação em palavras, e não em cor. */
 .o-que-mudou{list-style:none;margin:.5rem 0 0;padding:0}
 .o-que-mudou li{display:flex;flex-wrap:wrap;gap:.25rem .75rem;padding:.3rem 0;border-top:1px solid var(--fundo)}

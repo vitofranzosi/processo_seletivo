@@ -1,4 +1,4 @@
-"""Exportar um Edital e partir do arquivo dele, pela tela (253).
+"""Exportar um Edital e partir do arquivo dele, pela tela (255).
 
 O canal é o de quem elabora. A origem é a base rica do `023`, publicada no Cefor; o destino, um
 Edital vazio — no Cefor, quando o teste publica, e noutra Unidade, quando o que se confere é a
@@ -24,7 +24,7 @@ from tests.interface.conftest import identificar
 
 pytestmark = [pytest.mark.django_db, pytest.mark.usefixtures("seletor_ligado")]
 
-# As palavras que as telas não dizem a quem compõe (UX-4558).
+# As palavras que as telas não dizem a quem compõe (UX-4708).
 JARGAO = ("esquema", "hash", "manifesto", "canônic", "schema", "sha256")
 
 
@@ -100,7 +100,7 @@ def test_a_tela_de_exportar_separa_o_que_contem_o_que_nao_se_aplica_e_o_que_nao_
     texto = texto_visivel(pagina)
 
     assert pagina.status_code == 200
-    # As três listas (FR-15703): a tela não diz que o contato "não vai", porque ele vai.
+    # As três listas (FR-15903): a tela não diz que o contato "não vai", porque ele vai.
     for titulo in (
         "O que o arquivo contém",
         "O que está no arquivo e não será aplicado no outro Edital",
@@ -112,7 +112,7 @@ def test_a_tela_de_exportar_separa_o_que_contem_o_que_nao_se_aplica_e_o_que_nao_
     )[0]
     assert "contato" in nao_aplica and "extração do sorteio" in nao_aplica
     assert "1 anexo" in texto
-    assert "com tudo o que neles houver" in texto  # FR-15771
+    assert "com tudo o que neles houver" in texto  # FR-15971
     assert not [palavra for palavra in JARGAO if palavra in texto.lower()]
     # Abrir a página não exporta nem registra.
     assert not RegistroAuditoria.objects.filter(operation=servico.OPERACAO_DE_EXPORTACAO).exists()
@@ -164,7 +164,7 @@ def test_o_que_existia_depois_da_publicacao_vai_so_como_noticia(elaboradora, bas
 
     manifesto = json.loads(zipfile.ZipFile(io.BytesIO(dados)).read("manifesto.json"))
     assert manifesto["depois_de_publicar"]["agendas"] == [etapa["name"]]
-    # Nem a orientação, nem a pessoa, nem a duração (FR-15705, SC-8657).
+    # Nem a orientação, nem a pessoa, nem a duração (FR-15905, SC-8907).
     assert "Fulana" not in json.dumps(manifesto) and "maria" not in json.dumps(manifesto)
 
 
@@ -190,14 +190,14 @@ def test_a_conferencia_diz_o_que_entra_e_nao_grava(elaboradora, base_rica, vazio
     assert pagina.status_code == 200
     assert "Pode importar" in texto or "Pronto para importar" in texto
     assert f"{base_rica.number}/{base_rica.year}" in texto
-    assert "(declarado no arquivo)" in texto  # FR-15713
+    assert "(declarado no arquivo)" in texto  # FR-15913
     assert "Isso não diz quem montou o arquivo" in texto
     assert "O que entra no rascunho" in texto
     assert "Está no arquivo e não será aplicado (4)" in texto
     assert "Não vem no arquivo, e se faz aqui" in texto
     assert "O que ainda faltará compor" in texto
     assert "Manter as datas do arquivo" in texto
-    # Sem script, a página pede o mesmo arquivo de novo (UX-4557).
+    # Sem script, a página pede o mesmo arquivo de novo (UX-4707).
     assert "escolha de novo o mesmo arquivo" in texto
     assert vinculo_de(pagina)
     assert not [palavra for palavra in JARGAO if palavra in texto.lower()]
@@ -321,7 +321,7 @@ def test_o_arquivo_da_183_segue_pela_conferencia_dele(elaboradora, vazio_do_cefo
 
     pagina = enviar(elaboradora, vazio_do_cefor, em_bytes(arquivo_minimo()), nome="edital.json")
 
-    # A tela da `183`, com o conteúdo devolvido em campo oculto, como sempre (FR-15720).
+    # A tela da `183`, com o conteúdo devolvido em campo oculto, como sempre (FR-15920).
     assert "Conferir a importação" in pagina.content.decode()
     assert 'name="conteudo"' in pagina.content.decode()
 
@@ -451,7 +451,7 @@ def test_o_arquivo_trocado_entre_conferir_e_importar_nao_e_gravado(
         vinculo=vinculo_de(conferencia),
     )
 
-    # Nada gravado, e a conferência do que chegou (FR-15723).
+    # Nada gravado, e a conferência do que chegou (FR-15923).
     assert resposta.status_code == 200
     assert "não é o que foi conferido" in texto_visivel(resposta)
     vazio_do_cefor.refresh_from_db()
@@ -733,7 +733,7 @@ def test_o_que_refazer_aparece_na_conferencia_na_composicao_e_no_edital_publicad
     revisao = texto_visivel(elaboradora.get(composicao(vazio_do_cefor, "revisao")))
     assert "O que refazer aqui depois de publicar (1)" in revisao
     assert "A agenda da Etapa «Prova Didática»." in revisao
-    # Não cria pendência nem impede (FR-15752).
+    # Não cria pendência nem impede (FR-15952).
     assert (
         "Prova Didática"
         not in revisao.split("O que falta para submeter", 1)[1].split(
@@ -771,7 +771,7 @@ def test_quem_nao_elabora_no_destino_nao_chega_a_porta(client, base_rica, vazio_
 def test_dez_anexos_e_mais_de_vinte_megabytes_passam_pela_tela(
     elaboradora, api_client, manager_headers, process_payload
 ):
-    """SC-8652: o arquivo grande é conferido e importado, e os anexos chegam com os mesmos bytes."""
+    """SC-8902: o arquivo grande é conferido e importado, e os anexos chegam com os mesmos bytes."""
     import hashlib
     import os
 
@@ -822,7 +822,7 @@ def test_dez_anexos_e_mais_de_vinte_megabytes_passam_pela_tela(
 def test_o_edital_publicado_lembra_o_que_a_origem_tinha_e_nao_cobra(
     elaboradora, api_client, vazio_sem_publicado
 ):
-    """FR-15751: depois de publicado, a lista continua na página do Edital, como lembrete."""
+    """FR-15951: depois de publicado, a lista continua na página do Edital, como lembrete."""
     from datetime import timedelta
 
     from django.utils import timezone
@@ -883,7 +883,7 @@ def test_o_edital_publicado_lembra_o_que_a_origem_tinha_e_nao_cobra(
 def test_o_edital_que_nao_cabe_no_arquivo_nao_se_exporta_e_a_tela_diz_o_limite(
     elaboradora, base_rica, settings
 ):
-    """FR-15709: o arquivo precisa caber no que a importação aceita."""
+    """FR-15909: o arquivo precisa caber no que a importação aceita."""
     settings.EDITAL_ANEXOS_LIMITE_BYTES = 10
 
     pagina = elaboradora.get(exportar_url(base_rica))

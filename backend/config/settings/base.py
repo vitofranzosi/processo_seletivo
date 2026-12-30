@@ -669,7 +669,7 @@ EDITAL_ANEXOS_LIMITE_BYTES = int(os.getenv("EDITAL_ANEXOS_LIMITE_BYTES", str(5 *
 EDITAL_IMPORTACAO_LIMITE_BYTES = int(os.getenv("EDITAL_IMPORTACAO_LIMITE_BYTES", str(1024 * 1024)))
 EDITAL_IMPORTACAO_PROFUNDIDADE = int(os.getenv("EDITAL_IMPORTACAO_PROFUNDIDADE", "32"))
 EDITAL_IMPORTACAO_VALIDADE_S = int(os.getenv("EDITAL_IMPORTACAO_VALIDADE_S", str(2 * 60 * 60)))
-# O arquivo de Edital exportado (253, D-011). **32 MiB**: cabe nos 60 MB que o proxy da gestão já
+# O arquivo de Edital exportado (255, D-011). **32 MiB**: cabe nos 60 MB que o proxy da gestão já
 # aceita (manual de implantação, §14) e em anexos de até `EDITAL_ANEXOS_LIMITE_BYTES` cada. O
 # arquivo é enviado duas vezes — para conferir e para importar —, e nada dele fica guardado entre
 # os dois envios. O total descomprimido é o dobro porque PDF quase não comprime: um zip que

@@ -93,7 +93,7 @@ def desenhar(request, leitura):
         {
             "edital": edital,
             "centro": composto,
-            # O Edital exportado (253): a entrada de exportar, a quem elabora, e o lembrete do que
+            # O Edital exportado (255): a entrada de exportar, a quem elabora, e o lembrete do que
             # a origem tinha, no Edital que partiu de um arquivo. Uma consulta à trilha.
             "pode_exportar": edital_exportado.pode_exportar(leitura.ator, edital),
             "refazer_do_importado": edital_exportado.na_pagina_do_edital(edital),

@@ -1,4 +1,4 @@
-"""Os seis modelos do GPS, da exportação à publicação no destino (253, SC-8650, SC-8655).
+"""Os seis modelos do GPS, da exportação à publicação no destino (255, SC-8900, SC-8905).
 
 Cada modelo é aplicado, publicado, exportado, importado noutro Edital e publicado de novo. O que se
 confere, e são perguntas diferentes:
@@ -96,7 +96,7 @@ def test_o_modelo_exportado_e_importado_e_o_mesmo_edital(
 
     destino = _importado(api_client, elaboradora, exportado.dados)
 
-    # Estrutural (SC-8650).
+    # Estrutural (SC-8900).
     da_origem = elevar(effective_version(edital_id=origem.id).content)
     mapa, diferencas = comparar(da_origem, edital_snapshot(destino))
     inesperadas = [d for d in diferencas if d.rsplit("/", 1)[-1].split("[")[0] not in NAO_SE_APLICA]
@@ -169,7 +169,7 @@ def test_o_documento_publicado_no_destino_tem_o_texto_da_origem(
     def comum(linhas):
         return [linha for linha in linhas if not PROPRIO_DE_CADA_EDITAL.search(linha)]
 
-    # O corpo do Edital — seções, quadros, Etapas, Classificação — linha a linha (SC-8655).
+    # O corpo do Edital — seções, quadros, Etapas, Classificação — linha a linha (SC-8905).
     assert len(comum(da_origem)) > 100
     assert comum(do_destino) == comum(da_origem)
 
@@ -198,7 +198,7 @@ def test_o_arquivo_de_versao_anterior_entra_convertido(oferta, vazio_sem_publica
         expected_revision=vazio_sem_publicado.revision,
         dados=dados,
     )
-    assert conferencia.recusa is None and conferencia.convertido is True  # FR-15712
+    assert conferencia.recusa is None and conferencia.convertido is True  # FR-15912
 
     importado = servico.importar_edital_exportado(
         actor=elaboradora,

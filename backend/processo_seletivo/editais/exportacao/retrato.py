@@ -1,9 +1,9 @@
-"""O retrato do rascunho importado, e o que mudou desde então (253, FR-15760 a FR-15763).
+"""O retrato do rascunho importado, e o que mudou desde então (255, FR-15960 a FR-15963).
 
 **A pergunta.** Depois de importar, a pessoa ajusta o Cronograma e, sem perceber, troca um critério
 de desempate. Na Revisão, o GPS diz, parte por parte, o que continua como entrou e o que mudou.
 
-**Sem guardar o conteúdo** (D-006, FR-15762). O registro da importação guarda um resumo por item:
+**Sem guardar o conteúdo** (D-006, FR-15962). O registro da importação guarda um resumo por item:
 o SHA-256 do item como ficou no rascunho ao fim da importação. Comparar é tirar o mesmo resumo do
 rascunho de agora. Por isso a comparação diz **quantos** itens mudaram em cada parte, e não o valor
 de antes — dizer o valor pediria guardá-lo, que é a segunda cópia da norma que o GPS não faz.
@@ -12,7 +12,7 @@ de antes — dizer o valor pediria guardá-lo, que é a segunda cópia da norma 
 seguintes. O resumo do item não leva o `order`; a ordem dos itens entre si se compara à parte, e
 aparece como "ordem alterada".
 
-**Comparado com o rascunho importado, e não com o arquivo** (FR-15761). As identidades já são as
+**Comparado com o rascunho importado, e não com o arquivo** (FR-15961). As identidades já são as
 do destino, que as telas da composição preservam; e o que a importação não aplica — o contato, a
 extração do sorteio, a situação dos Eventos — nunca aparece como alteração, porque nunca entrou no
 retrato.
@@ -22,7 +22,7 @@ import hashlib
 
 from processo_seletivo.shared.canonical import canonical_bytes
 
-# A extração é de cada certame: declará-la no destino é o esperado, e não mudança (FR-15761).
+# A extração é de cada certame: declará-la no destino é o esperado, e não mudança (FR-15961).
 CAMPOS_DA_EXTRACAO = ("occurrence", "occurrenceAt")
 # O que do Perfil é contado em outra parte, ou não é configuração que alguém compõe.
 FORA_DO_PERFIL = (

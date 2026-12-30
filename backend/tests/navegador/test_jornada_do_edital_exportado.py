@@ -1,7 +1,7 @@
-"""Exportar um Edital e partir do arquivo dele, no navegador (253).
+"""Exportar um Edital e partir do arquivo dele, no navegador (255).
 
 O que só o navegador mostra: o arquivo baixado de verdade, a conferência desenhada **sem recarregar
-a página**, com o arquivo ainda escolhido para o botão de importar (D-004, UX-4557), a política de
+a página**, com o arquivo ainda escolhido para o botão de importar (D-004, UX-4707), a política de
 conteúdo sem violação e a largura de 375 px.
 """
 

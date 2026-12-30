@@ -1,4 +1,4 @@
-/* Conferir o Edital exportado sem recarregar a página (253, D-004, UX-4557).
+/* Conferir o Edital exportado sem recarregar a página (255, D-004, UX-4707).
 
    O arquivo de um Edital exportado traz os anexos e pode ter dezenas de megabytes. O GPS não o
    guarda entre a conferência e a importação, e por isso o botão de importar precisa reenviá-lo.

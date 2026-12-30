@@ -1,4 +1,4 @@
-"""O que existia na origem depois da publicação, e se refaz no destino (253, FR-15705, FR-15750).
+"""O que existia na origem depois da publicação, e se refaz no destino (255, FR-15905, FR-15950).
 
 A agenda de uma Etapa, a orientação de atendimento, o texto para depois da vaga confirmada, a
 sequência de convocação transcrita e os documentos da formalização **não viajam**: têm data, lugar,
@@ -6,7 +6,7 @@ pessoa ou link, e são decisões sobre um certame que já está andando. O que v
 que existiam, pelo nome da Etapa ou do Perfil — que já estão no conteúdo.
 
 Serve para uma coisa: a pessoa que importa não esquecer de refazê-las. Não cria tarefa, pendência
-nem impedimento (FR-15752).
+nem impedimento (FR-15952).
 
 **Quem lê o que existia é a interface** (D-007), porque esses registros moram em apps que
 dependem de `editais`. Este módulo só confere a forma e escreve as frases.

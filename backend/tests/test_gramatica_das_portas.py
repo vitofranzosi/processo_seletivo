@@ -83,7 +83,7 @@ MODULOS_DE_VIEW = (
     # A importação por arquivo (183): o porteiro é a pergunta do cartão da Identificação, e os
     # downloads da skill recusam o nome fora da lista literal.
     RAIZ / "processo_seletivo/interface/importacao.py",
-    # O Edital exportado (253): a porta de exportar, que responde como inexistente pelo que a
+    # O Edital exportado (255): a porta de exportar, que responde como inexistente pelo que a
     # página do Edital não oferece; conferir e importar passam pelo porteiro da `183`.
     RAIZ / "processo_seletivo/interface/edital_exportado.py",
     # A biblioteca de Modelos de Edital (188) e os modelos do GPS (201): a porta do Edital de

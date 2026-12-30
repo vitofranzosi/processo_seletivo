@@ -1,4 +1,4 @@
-# Evidências: exportar e importar Editais entre instalações (253)
+# Evidências: exportar e importar Editais entre instalações (255)
 
 Medidas em 30/12/2026, sobre a `main` em `695263131`, contra PostgreSQL local. O estudo de viabilidade deixou sete lacunas; esta página diz como cada uma foi fechada. As capturas estão em [`evidencias/capturas/`](evidencias/capturas/).
 
@@ -55,7 +55,7 @@ Jornada no navegador, a 1280 px e a 375 px, sem violação da política de conte
 
 ## O que a implementação achou
 
-- **A fonte do sorteio que o destino não tem não pode ficar para depois.** O rascunho recusa fonte que a instalação não consulta. O Edital ensaiado com a fonte de demonstração nem seria gravado em produção. A fonte passou a ser escolhida na conferência (D-013, FR-15745).
+- **A fonte do sorteio que o destino não tem não pode ficar para depois.** O rascunho recusa fonte que a instalação não consulta. O Edital ensaiado com a fonte de demonstração nem seria gravado em produção. A fonte passou a ser escolhida na conferência (D-013, FR-15945).
 - **A extração do sorteio não se reusa.** O segundo certame tentou usar a do primeiro e foi recusado pelo GPS (`occurrence_precedes_freeze`).
 - **Um erro de descompressão escapava da leitura do zip.** Achado pelo teste de bytes trocados.
 
@@ -68,6 +68,6 @@ Em 30/12/2026, contra PostgreSQL, com os grupos `assistente` e `navegador`, 4 wo
 
 ## O que não foi medido
 
-- Uma pessoa da equipe usando as telas (SC-8656).
+- Uma pessoa da equipe usando as telas (SC-8906).
 - Duas instalações de fato separadas, com versões diferentes do GPS. A versão anterior foi exercitada com os arquivos dos modelos; a posterior, com um arquivo montado.
 - O proxy da instalação de produção recebendo o arquivo de 32 MB: o limite de 60 MB da gestão está no manual, e não foi exercitado aqui.

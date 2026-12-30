@@ -1,4 +1,4 @@
-"""O certame conduzido duas vezes: no Edital ensaiado e no importado do arquivo dele (253, SC-8651).
+"""O certame conduzido duas vezes: no Edital ensaiado e no importado do arquivo dele (255, SC-8901).
 
 O roteiro é o de `test_verificacao_antes_da_analise_nos_modelos.py`, pelos comandos da aplicação:
 comissão, inscrições, ordem (por títulos ou por sorteio), corte, verificação da autodeclaração com
@@ -14,7 +14,7 @@ depende de quem caiu em que lugar — a vaga da ampla, as filas — é de cada c
 
 **A extração não se reusa.** O certame importado declara outra: observada a do ensaio, a relação
 do segundo é congelada depois dela, e o GPS recusa o sorteio (`occurrence_precedes_freeze`). É a
-regra de não aplicar a extração da origem (FR-15724) vista pelo lado de quem tentasse reusá-la.
+regra de não aplicar a extração da origem (FR-15924) vista pelo lado de quem tentasse reusá-la.
 """
 
 from datetime import timedelta

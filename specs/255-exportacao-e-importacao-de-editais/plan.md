@@ -1,6 +1,6 @@
-# Implementation Plan: exportar e importar Editais entre instalações (253)
+# Implementation Plan: exportar e importar Editais entre instalações (255)
 
-**Branch**: `claude/253-exportacao-e-importacao-de-editais` | **Spec**: [spec.md](spec.md) | **Decisões**: [research.md](research.md)
+**Branch**: `claude/255-exportacao-e-importacao-de-editais` | **Spec**: [spec.md](spec.md) | **Decisões**: [research.md](research.md)
 
 ## Summary
 
@@ -53,10 +53,10 @@ backend/tests/
 
 | Risco | Tratamento |
 |---|---|
-| Regressão nas três origens que usam `_copiar_anexos` | O padrão do parâmetro é o comportamento de hoje; as suítes da `023`, `188` e `201` rodam sem alteração (SC-8654) |
+| Regressão nas três origens que usam `_copiar_anexos` | O padrão do parâmetro é o comportamento de hoje; as suítes da `023`, `188` e `201` rodam sem alteração (SC-8904) |
 | Zip hostil | Lista fechada de itens, leitura limitada por item, total descomprimido (D-011) |
-| Arquivo trocado entre conferir e importar | Resumo do arquivo no vínculo assinado (FR-15723) |
-| Promessa maior que a entrega | As diferenças entre as instalações na conferência (FR-15740) |
+| Arquivo trocado entre conferir e importar | Resumo do arquivo no vínculo assinado (FR-15923) |
+| Promessa maior que a entrega | As diferenças entre as instalações na conferência (FR-15940) |
 | Arquivos exportados precisam continuar legíveis | A mesma obrigação que o GPS já tem com os Editais publicados; o guardião da elevação cobre |
 
 ## Complexidade

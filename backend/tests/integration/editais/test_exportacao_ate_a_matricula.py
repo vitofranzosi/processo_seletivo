@@ -1,4 +1,4 @@
-"""O Edital importado de um arquivo conduz o certame até o fim (253, SC-8651).
+"""O Edital importado de um arquivo conduz o certame até o fim (255, SC-8901).
 
 O estudo de 30/12 deixou quatro lacunas: recurso, convocação com Requerimento, matrícula e
 encerramento não tinham sido conduzidos no Edital importado. Este módulo as fecha, pelo mesmo
@@ -317,7 +317,7 @@ def test_o_arquivo_do_certame_executado_nao_traz_ninguem(
         api_client, manager_headers, origem, {}, numero="93", contexto=como_producao
     )
 
-    # Nem nome, nem CPF, nem e-mail, nem protocolo, nem identificador de inscrição (SC-8657).
+    # Nem nome, nem CPF, nem e-mail, nem protocolo, nem identificador de inscrição (SC-8907).
     texto = _tudo_o_que_o_arquivo_traz(exportado.dados)
     for inscricao in Inscricao.objects.filter(edital=origem):
         for dado in (

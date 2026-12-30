@@ -447,14 +447,14 @@ urlpatterns = [
     # Partir de um arquivo de configuração (183): escolher e conferir, confirmar, e marcar um item
     # da importação como conferido. Fora do POST da etapa pela razão do reaproveitamento.
     path("editais/<uuid:edital_id>/importar", importacao.importar, name="importar"),
-    # O Edital exportado de outra instalação (253): a mesma porta de entrada, que reconhece o tipo
+    # O Edital exportado de outra instalação (255): a mesma porta de entrada, que reconhece o tipo
     # do arquivo; a confirmação tem endereço próprio porque recebe o arquivo de novo (D-004).
     path(
         "editais/<uuid:edital_id>/importar/exportado",
         edital_exportado.confirmar,
         name="importar-exportado",
     ),
-    # Exportar a configuração do Edital publicado ou encerrado (253): a página e, por POST, o
+    # Exportar a configuração do Edital publicado ou encerrado (255): a página e, por POST, o
     # arquivo. Fora da porta do não publicado: só existe para Edital já publicado.
     path("editais/<uuid:edital_id>/exportar", edital_exportado.exportar, name="exportar-edital"),
     path(

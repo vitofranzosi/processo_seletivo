@@ -1,4 +1,4 @@
-# Pesquisa e decisões: exportar e importar Editais (253)
+# Pesquisa e decisões: exportar e importar Editais (255)
 
 O diagnóstico, as alternativas e a prova de conceito estão no [estudo de 30/12](../../doc/estudo-exportacao-importacao-de-editais-2026-12-30.md). Aqui ficam as decisões de desenho.
 
@@ -10,7 +10,7 @@ A alternativa D do estudo. O conteúdo publicado já tem versão declarada e con
 
 O arquivo leva o conteúdo como publicado, com a identificação, o contato e a extração do sorteio. Quem não os aplica é a rotina de cópia, como já faz. O ganho: o resumo do conteúdo no arquivo é o `content_hash` da versão publicada na origem, e o mesmo valor fica nos dois registros de trilha.
 
-O custo é de linguagem: a tela não pode dizer que essas coisas "não vão". Ela diz que estão no arquivo e não são aplicadas (FR-15703).
+O custo é de linguagem: a tela não pode dizer que essas coisas "não vão". Ela diz que estão no arquivo e não são aplicadas (FR-15903).
 
 ### D-003 — Zip com três partes, e os anexos pelo resumo
 
@@ -28,7 +28,7 @@ Sem script, a conferência vem em página inteira e pede o mesmo arquivo de novo
 
 Sim ou não para cada recurso que muda o comportamento de um Edital, e os nomes das fontes de sorteio, que já são vocabulário público. Lista fechada no código, conferida contra `contracts/arquivo.md`: chave nova não entra por configuração.
 
-Quem classifica a diferença é o destino, olhando o conteúdo do arquivo: a verificação por vídeo só interessa ao Edital que tem Etapa com vídeo. O arquivo antigo, sem os indicadores, é dito como "não foi possível comparar" (FR-15744).
+Quem classifica a diferença é o destino, olhando o conteúdo do arquivo: a verificação por vídeo só interessa ao Edital que tem Etapa com vídeo. O arquivo antigo, sem os indicadores, é dito como "não foi possível comparar" (FR-15944).
 
 ### D-006 — "O que mudou" compara resumos por item, guardados no registro da importação
 
@@ -39,7 +39,7 @@ O registro guarda, para cada item de cada parte, só um resumo: o SHA-256 do ite
 Duas consequências boas de comparar com o rascunho importado, e não com o arquivo:
 
 - as identidades já são as do destino, e as telas da composição as preservam: não há mapa a manter;
-- o que a importação não aplica nunca aparece como alteração (FR-15761).
+- o que a importação não aplica nunca aparece como alteração (FR-15961).
 
 A comparação não diz o valor de antes: diz quantos itens mudaram em cada parte. Dizer o valor pediria guardá-lo.
 
@@ -96,7 +96,7 @@ Pesado contra: deixar a lista só na composição, que some na publicação — 
 
 Achado da revisão de código do PR. O resumo de cada item levava o `order`, e as telas da composição renumeram ao gravar: salvar a etapa Inscrição sem mudar nada aparecia como sete documentos alterados, e retirar o segundo de sete, como cinco alterados e um retirado.
 
-O resumo do item deixou de levar o `order`. O retrato passou a guardar, além dos resumos, a sequência das identidades de cada parte em que a ordem é decisão de quem compõe — Cronograma, Etapas, barema, Classificação, documentos e anexos —, dentro do grupo em que ela vale: os critérios de uma Etapa, os marcos de um Perfil. Mudou a ordem se os itens que continuam no grupo estão em outra sequência, e a Revisão diz "ordem alterada". São identidades do destino, e nenhum valor do Edital (FR-15762).
+O resumo do item deixou de levar o `order`. O retrato passou a guardar, além dos resumos, a sequência das identidades de cada parte em que a ordem é decisão de quem compõe — Cronograma, Etapas, barema, Classificação, documentos e anexos —, dentro do grupo em que ela vale: os critérios de uma Etapa, os marcos de um Perfil. Mudou a ordem se os itens que continuam no grupo estão em outra sequência, e a Revisão diz "ordem alterada". São identidades do destino, e nenhum valor do Edital (FR-15962).
 
 Pesado contra: trocar o número pela posição no resumo. Resolvia a renumeração e não a retirada, porque a posição dos seguintes muda do mesmo jeito.
 

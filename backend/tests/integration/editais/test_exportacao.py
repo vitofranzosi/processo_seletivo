@@ -1,4 +1,4 @@
-"""Exportar um Edital e iniciar outro a partir do arquivo, pelos comandos (253).
+"""Exportar um Edital e iniciar outro a partir do arquivo, pelos comandos (255).
 
 A base é a origem rica do `023` (`base_rica`): sorteio, Modalidade com Regra Normativa, desempate
 por Etapa e por fato, corte que governa Etapa e anexo vinculado a documento. É a que exercita as
@@ -129,14 +129,14 @@ def test_o_arquivo_leva_a_versao_que_vigora_fiel_e_com_os_anexos(base_rica):
 
     aberto = servico.abrir(exportado.dados)
     versao = effective_version(edital_id=base_rica.id)
-    # Fiel (D-002): o conteúdo é o publicado, e o resumo é o da versão (FR-15702, FR-15708).
+    # Fiel (D-002): o conteúdo é o publicado, e o resumo é o da versão (FR-15902, FR-15908).
     assert aberto.conteudo == versao.content
     assert aberto.manifesto["resumo_do_conteudo"] == versao.content_hash
     assert exportado.resumo_do_conteudo == canonical_sha256(aberto.conteudo)
     anexo = AnexoEdital.objects.select_related("artefato").get(edital=base_rica)
     assert aberto.anexos == {anexo.artefato.document_hash: bytes(anexo.artefato.bytes)}
     assert exportado.nome == f"gps-edital-{base_rica.number}-{base_rica.year}-cefor.gps"
-    # Exportar não muda o Edital (FR-15707).
+    # Exportar não muda o Edital (FR-15907).
     depois = Edital.objects.get(pk=base_rica.pk)
     assert (depois.status, depois.revision) == (antes.status, antes.revision)
 
@@ -152,7 +152,7 @@ def test_exportar_registra_quem_quando_e_o_resumo_sem_guardar_o_arquivo(base_ric
         "sha256": exportado.sha256,
         "bytes": len(exportado.dados),
     }
-    # O registro guarda resumos, e não o arquivo (FR-15706).
+    # O registro guarda resumos, e não o arquivo (FR-15906).
     assert len(json.dumps(evento.detalhe)) < 1000
 
 
@@ -170,7 +170,7 @@ def test_o_manifesto_nao_leva_pessoa_nem_segredo(base_rica, settings):
         "depois_de_publicar",
         "anexos",
     }
-    # Só as chaves da lista fechada, e só sim ou não (FR-15704, D-005).
+    # Só as chaves da lista fechada, e só sim ou não (FR-15904, D-005).
     from processo_seletivo.editais.exportacao import instalacao
 
     assert set(manifesto["instalacao"]["recursos"]) == set(instalacao.CHAVES)
@@ -238,7 +238,7 @@ def test_a_retificacao_em_vigor_vai_e_a_de_vigencia_futura_nao(api_client, base_
     previa = servico.previa_da_exportacao(actor=ELABORADORA, edital_id=base_rica.id)
     _, conteudo = partes(exportar(base_rica).dados)
 
-    # A vigente (FR-15701): com a primeira Retificação, sem a que ainda não vigora.
+    # A vigente (FR-15901): com a primeira Retificação, sem a que ainda não vigora.
     assert conteudo["profiles"][0]["requirements"] == ["Graduação em qualquer área."]
     assert [instante.date() for instante in previa.retificacoes_futuras] == [futura.date()]
 
@@ -257,10 +257,10 @@ def test_o_importado_tem_a_configuracao_da_origem_com_identidades_novas(base_ric
     mapa, diferencas = comparar(origem, importado)
     inesperadas = [d for d in diferencas if d.rsplit("/", 1)[-1].split("[")[0] not in NAO_SE_APLICA]
     assert inesperadas == []
-    # Nenhuma identidade da origem chega ao destino (FR-15724; 023, FR-009).
+    # Nenhuma identidade da origem chega ao destino (FR-15924; 023, FR-009).
     assert len(mapa) > 20
     assert not set(mapa) & set(mapa.values())
-    # Número, título e contato são os do destino (FR-15724, FR-15729).
+    # Número, título e contato são os do destino (FR-15924, FR-15929).
     assert importado["number"] == destino.number
     assert importado["contactEmail"] == "selecao@exemplo.test"
     assert destino.institution_scope == "campus-a"
@@ -309,7 +309,7 @@ def test_o_registro_da_importacao_e_a_memoria_dela(base_rica, campus):
 
     (evento,) = eventos(destino, servico.OPERACAO_DE_IMPORTACAO)
     detalhe = evento.detalhe
-    # O mesmo resumo dos dois lados (D-002, FR-15727).
+    # O mesmo resumo dos dois lados (D-002, FR-15927).
     (da_origem,) = eventos(base_rica, servico.OPERACAO_DE_EXPORTACAO)
     assert evento.reason == da_origem.reason == exportado.resumo_do_conteudo
     assert detalhe["arquivo"] == {
@@ -321,7 +321,7 @@ def test_o_registro_da_importacao_e_a_memoria_dela(base_rica, campus):
     assert detalhe["origem"]["edital"] == f"{base_rica.number}/{base_rica.year}"
     assert detalhe["origem"]["unidade"]["codigo"] == "cefor"
     assert {item["categoria"] for item in detalhe["revisar"]} >= {"vagas", "datas", "anexos"}
-    # O retrato guarda resumos, e não conteúdo (FR-15762).
+    # O retrato guarda resumos, e não conteúdo (FR-15962).
     assert set(detalhe["retrato"]) == {
         "perfis",
         "vagas",
@@ -387,7 +387,7 @@ def test_o_rascunho_com_conteudo_nao_recebe_a_importacao(base_rica, campus):
 
     with pytest.raises(DomainError) as recusa:
         importar(destino, dados, elaboradora, chave="importar-253-0002")
-    # Sem oferta de substituição (D-009, FR-15721).
+    # Sem oferta de substituição (D-009, FR-15921).
     assert recusa.value.code == "draft_not_empty"
 
 
@@ -477,7 +477,7 @@ def test_nenhuma_recusa_grava_nada(base_rica, campus):
         with pytest.raises((arquivo.Recusa, DomainError)):
             importar(destino, ruim, elaboradora, chave=f"ruim-{abs(hash(caso))}")
 
-    # Nem linha, nem evento, nem avanço de revisão (FR-15714, SC-8653).
+    # Nem linha, nem evento, nem avanço de revisão (FR-15914, SC-8903).
     destino.refresh_from_db()
     assert rascunho_vazio(destino)
     assert destino.revision == 1
@@ -544,7 +544,7 @@ def test_a_renuncia_ligada_na_origem_e_desligada_no_destino_pede_revisao(
     (renuncia,) = [d for d in conferencia.diferencas if d["chave"] == "renuncia_a_vaga"]
     assert (renuncia["origem"], renuncia["destino"]) == ("Habilitada", "Desabilitada")
     assert renuncia["nivel_legivel"] == "Pede revisão"
-    # Nada da instalação mudou (FR-15743).
+    # Nada da instalação mudou (FR-15943).
     assert {chave: getattr(settings, chave) for chave in antes} == antes
 
 
@@ -630,7 +630,7 @@ def test_sem_os_indicadores_a_comparacao_nao_se_faz(base_rica, campus):
     manifesto, _ = partes(dados)
     sem = {chave: valor for chave, valor in manifesto.items() if chave != "instalacao"}
 
-    # `None`, e não lista vazia: "não pude comparar" não é "não há diferença" (FR-15744).
+    # `None`, e não lista vazia: "não pude comparar" não é "não há diferença" (FR-15944).
     assert _conferir(destino, elaboradora, regravar(dados, manifesto=sem)).diferencas is None
 
 
@@ -698,7 +698,7 @@ def test_a_data_e_o_desempate_mudados_aparecem_e_o_resto_fica(base_rica, campus)
         evento.save()
     criterio = CriterioDesempate.objects.filter(marco__perfil__edital=destino).first()
     criterio.delete()
-    # O contato e a extração declarados aqui não são alteração (FR-15761).
+    # O contato e a extração declarados aqui não são alteração (FR-15961).
     Edital.objects.filter(pk=destino.pk).update(contato_email="outro@campus.exemplo")
     destino.refresh_from_db()
 

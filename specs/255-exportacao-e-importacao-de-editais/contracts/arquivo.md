@@ -1,4 +1,4 @@
-# Contrato: o arquivo de Edital exportado (253)
+# Contrato: o arquivo de Edital exportado (255)
 
 Contrato `gps.edital.exportacao/1`. Um zip, de extensão `.gps`, com exatamente estes itens:
 
@@ -28,7 +28,7 @@ Qualquer outro item recusa o arquivo.
 
 O manifesto não leva nome de pessoa, endereço de servidor, credencial nem segredo.
 
-## Os recursos da instalação (FR-15704, FR-15742)
+## Os recursos da instalação (FR-15904, FR-15942)
 
 Lista fechada. O nível vale quando a origem e o destino diferem; a última coluna diz quando a diferença alcança o Edital.
 
@@ -41,10 +41,10 @@ Lista fechada. O nível vale quando a origem e o destino diferem; a última colu
 | `central_de_captacao` | Central de captação | informa | sempre |
 | `comunicados_do_edital` | Comunicados na página do Edital | informa | sempre |
 | `suspensao_das_inscricoes` | Suspensão das inscrições | informa | sempre |
-| *(fontes do sorteio)* | Fonte do sorteio | pede uma escolha para importar (FR-15745) | o Edital declara fonte que o destino não oferece |
+| *(fontes do sorteio)* | Fonte do sorteio | pede uma escolha para importar (FR-15945) | o Edital declara fonte que o destino não oferece |
 | *(versão do conteúdo)* | Versão do GPS | impede a importação, se a do arquivo é mais nova; informa, se é anterior | sempre |
 
-## O que existia depois da publicação (FR-15705, FR-15750)
+## O que existia depois da publicação (FR-15905, FR-15950)
 
 | Chave | Forma | Como a tela diz |
 |---|---|---|
@@ -56,7 +56,7 @@ Lista fechada. O nível vale quando a origem e o destino diferem; a última colu
 
 A conferência acrescenta o que sempre se faz no destino, exista ou não na origem: a Equipe do Processo e a alocação por Etapa, e a escolha da autoridade ao publicar.
 
-## A leitura (FR-15710)
+## A leitura (FR-15910)
 
 Na ordem, e a primeira falha recusa:
 
@@ -71,7 +71,7 @@ Na ordem, e a primeira falha recusa:
 9. cada anexo confere com o nome dele e começa como PDF;
 10. os anexos presentes são os que o manifesto declara, e todo anexo que o conteúdo cita está presente.
 
-**O resumo confere, e o conteúdo ainda pode não ser um Edital.** Depois da leitura, o que não tem a forma que o GPS grava — texto onde se espera objeto, data que não existe, referência que não leva a lugar nenhum, rótulo que não cabe, duas ordens iguais de anexo — é recusado como arquivo inconsistente, com frase, sem gravar nada (FR-15714).
+**O resumo confere, e o conteúdo ainda pode não ser um Edital.** Depois da leitura, o que não tem a forma que o GPS grava — texto onde se espera objeto, data que não existe, referência que não leva a lugar nenhum, rótulo que não cabe, duas ordens iguais de anexo — é recusado como arquivo inconsistente, com frase, sem gravar nada (FR-15914).
 
 **O manifesto não entra em resumo nenhum**, e por isso nada dele é gravado nem mostrado sem conferência: a origem vai à tela e à trilha só nas chaves conhecidas, com os textos cortados, e sempre como declarada; o nome do anexo só vale se for o que o envio comum aceitaria — termina em `.pdf`, sem caractere de controle, aspas nem barra —, e do contrário o anexo se chama `anexo.pdf`; e a conferência lista os anexos pelo rótulo do conteúdo e pelo tamanho dos bytes que vieram, que é o que será gravado.
 

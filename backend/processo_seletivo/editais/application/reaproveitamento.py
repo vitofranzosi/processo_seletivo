@@ -246,7 +246,7 @@ def _do_artefato_da_origem(anexo):
     """Os bytes e os dados do anexo, lidos do artefato congelado da origem, no mesmo banco.
 
     É de onde eles vêm nas três origens que moram nesta instalação. A quarta, o arquivo de Edital
-    exportado, entrega os que trouxe (253, D-008).
+    exportado, entrega os que trouxe (255, D-008).
     """
     try:
         original = ArtefatoAnexo.objects.get(pk=anexo["artifactId"])
@@ -331,7 +331,7 @@ def copiar_conteudo(
     o Cronograma na forma vigente. Passar a `copiar_versao` um objeto com `.content` falso
     funcionaria, e esconderia a segunda fonte atrás de um disfarce de `VersaoConsolidada`.
 
-    `anexos_de` diz de onde vêm os bytes de cada anexo (253, D-008). Sem ele, do artefato da
+    `anexos_de` diz de onde vêm os bytes de cada anexo (255, D-008). Sem ele, do artefato da
     origem neste banco, como sempre; o arquivo de Edital exportado passa os que trouxe.
 
     Devolve o mesmo `conteudo`, que os comandos usam para os itens a revisar.

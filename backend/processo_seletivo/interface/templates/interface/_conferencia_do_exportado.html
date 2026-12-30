@@ -1,11 +1,11 @@
 {% load interface_extras %}{% comment %}
-A conferência do Edital exportado (253, UX-4553 a UX-4557). É um pedaço de página: mora **dentro do
+A conferência do Edital exportado (255, UX-4703 a UX-4707). É um pedaço de página: mora **dentro do
 formulário** em que o arquivo foi escolhido, para que o botão de importar reenvie o arquivo (D-004).
 Com script, chega sem recarregar e o arquivo continua escolhido; sem script, vem na página inteira,
 e a pessoa escolhe o mesmo arquivo de novo.
 
 Primeiro a situação, em palavras. Depois a ficha — com a origem **declarada**, e nunca afirmada
-(FR-15713) —, as diferenças entre as instalações e, por fim, o que entra. Nada aqui foi gravado: a
+(FR-15913) —, as diferenças entre as instalações e, por fim, o que entra. Nada aqui foi gravado: a
 conferência executou a importação e a desfez.
 {% endcomment %}
 <section class="conferencia-do-exportado" aria-labelledby="conferencia-titulo" tabindex="-1" data-conferido>
@@ -65,7 +65,7 @@ conferência executou a importação e a desfez.
 </fieldset>
 {% endif %}
 
-{% comment %} As diferenças entre as instalações (FR-15740 a FR-15744, UX-4555). Só as que alcançam este Edital. {% endcomment %}
+{% comment %} As diferenças entre as instalações (FR-15940 a FR-15944, UX-4705). Só as que alcançam este Edital. {% endcomment %}
 {% if diferencas is None %}
 <p class="aviso" role="status"><strong>Não foi possível comparar as duas instalações.</strong> O arquivo não diz como a instalação de origem estava configurada. Isso não quer dizer que elas se comportam igual.</p>
 {% elif diferencas %}
@@ -123,7 +123,7 @@ conferência executou a importação e a desfez.
 </details>
 {% endif %}
 
-{% comment %} O que se refaz depois de publicar (FR-15750, UX-4556): separado do que impede a submissão. {% endcomment %}
+{% comment %} O que se refaz depois de publicar (FR-15950, UX-4706): separado do que impede a submissão. {% endcomment %}
 <details class="grupo-da-importacao"{% if refazer %} open{% endif %}>
   <summary>Não vem no arquivo, e se faz aqui</summary>
   {% if refazer %}

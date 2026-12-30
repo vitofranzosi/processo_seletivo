@@ -1,6 +1,6 @@
-"""Empacotar e abrir o arquivo de Edital exportado (253, `contracts/arquivo.md`).
+"""Empacotar e abrir o arquivo de Edital exportado (255, `contracts/arquivo.md`).
 
-**A ordem da leitura é a defesa** (FR-15710), como na `183`: o tamanho antes de abrir, a lista
+**A ordem da leitura é a defesa** (FR-15910), como na `183`: o tamanho antes de abrir, a lista
 fechada de itens antes de extrair, o tamanho de cada item antes de interpretar, o resumo antes de
 confiar. O arquivo é entrada não confiável — quem o envia pode tê-lo montado à mão.
 
@@ -8,7 +8,7 @@ confiar. O arquivo é entrada não confiável — quem o envia pode tê-lo monta
 descomprimido, e é o remetente quem o escreve. Cada item é lido até o limite dele mais um byte: o
 que passar disso é recusado sem nunca ter sido lido inteiro.
 
-**Integridade não é procedência** (FR-15713). O resumo confere que o conteúdo e os anexos são os
+**Integridade não é procedência** (FR-15913). O resumo confere que o conteúdo e os anexos são os
 que o manifesto declara; não diz quem montou o arquivo. Nada aqui, nem nas telas, afirma de onde
 ele veio: a origem é sempre "declarada no arquivo".
 """
@@ -82,7 +82,7 @@ class Aberto:
 
 
 def e_arquivo_exportado(primeiros_bytes: bytes) -> bool:
-    """O zip se reconhece pelo começo, e não pela extensão (FR-15720)."""
+    """O zip se reconhece pelo começo, e não pela extensão (FR-15920)."""
     return bytes(primeiros_bytes[:2]) == ASSINATURA_DE_ZIP
 
 

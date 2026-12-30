@@ -1,18 +1,18 @@
-"""Os recursos da instalação que mudam o comportamento de um Edital, e a diferença entre duas (253).
+"""Os recursos da instalação que mudam o comportamento de um Edital, e a diferença entre duas (255).
 
 **Por que existe.** O arquivo garante que a configuração importada é a ensaiada. Não garante que a
 instalação se comporta igual: a renúncia à vaga pode estar ligada onde se ensaiou e desligada onde
-se publica. Sem dizer isso na conferência, a função prometeria mais do que entrega (FR-15740).
+se publica. Sem dizer isso na conferência, a função prometeria mais do que entrega (FR-15940).
 
 **Lista fechada** (D-005). O que viaja é sim ou não para cada recurso desta lista, e os nomes das
 fontes de sorteio, que já são vocabulário publicado. Nenhum endereço, credencial nem segredo: o
 teste `test_o_manifesto_nao_leva_segredo` confere que só estas chaves saem.
 
-**Quem classifica é o destino, olhando o Edital do arquivo** (FR-15741). A verificação por vídeo
+**Quem classifica é o destino, olhando o Edital do arquivo** (FR-15941). A verificação por vídeo
 só interessa ao Edital que tem Etapa com vídeo; a fonte do sorteio, ao que sorteia por ela. Um
 aviso que não alcança o Edital não aparece.
 
-A tabela é a de `specs/253-exportacao-e-importacao-de-editais/contracts/arquivo.md`, e as duas
+A tabela é a de `specs/255-exportacao-e-importacao-de-editais/contracts/arquivo.md`, e as duas
 mudam no mesmo commit.
 """
 
@@ -65,7 +65,7 @@ def fontes_do_edital(conteudo) -> list:
 def fontes_ausentes(conteudo, fontes_do_destino) -> list:
     """As fontes que o Edital declara e o destino não oferece.
 
-    **É a única diferença que a importação não consegue só avisar** (FR-15745). O rascunho recusa
+    **É a única diferença que a importação não consegue só avisar** (FR-15945). O rascunho recusa
     fonte que a instalação não consulta (046, `FR-757`): o Edital ensaiado com a fonte de
     demonstração nem chegaria a ser gravado em produção. Por isso a escolha da fonte é feita ao
     importar, pela pessoa, entre as que a instalação oferece.
@@ -202,7 +202,7 @@ def declarada(manifesto) -> dict | None:
     """O que o arquivo declara da origem, só nas chaves conhecidas — ou `None`, se não declara.
 
     O arquivo é entrada não confiável: chave a mais é ignorada, valor que não é sim ou não também.
-    Sem nenhum indicador válido, a comparação não se faz, e a tela o diz (FR-15744).
+    Sem nenhum indicador válido, a comparação não se faz, e a tela o diz (FR-15944).
     """
     instalacao = manifesto.get("instalacao") if isinstance(manifesto, dict) else None
     if not isinstance(instalacao, dict) or not isinstance(instalacao.get("recursos"), dict):
@@ -235,7 +235,7 @@ def diferencas(origem, destino, conteudo) -> list | None:
     """As diferenças que alcançam o Edital, da que mais pesa à que menos pesa, ou `None`.
 
     `origem` é o que `declarada` devolveu; `destino`, o `desta_instalacao`. Nunca altera nada: só
-    lê e descreve (FR-15743).
+    lê e descreve (FR-15943).
     """
     if origem is None:
         return None

@@ -1,10 +1,10 @@
-"""As telas do Edital exportado: exportar, conferir e importar (253).
+"""As telas do Edital exportado: exportar, conferir e importar (255).
 
 **A view não decide nada que o comando decida.** Ela lê o arquivo, chama o comando e escolhe a
 tela. Leitura do arquivo, permissão, escopo, estado, revisão e rascunho vazio são do comando, que
 os confere de novo na confirmação.
 
-**Conferir e importar são a mesma página** (D-004, UX-4557). O arquivo com anexos não cabe no
+**Conferir e importar são a mesma página** (D-004, UX-4707). O arquivo com anexos não cabe no
 campo oculto em que a `183` devolve o dela, e nada é guardado no servidor entre os dois passos. A
 conferência é desenhada dentro do formulário em que o arquivo foi escolhido, e o botão de importar
 reenvia o formulário, com o arquivo. O servidor confere que o arquivo recebido é o conferido, pelo
@@ -44,7 +44,7 @@ SAL = "editais.exportado.v1"
 CABECALHO_DO_PEDACO = "X-Conferencia-Do-Exportado"
 PRONTO, PONTOS, ESCOLHA, RECUSADO = "pronto", "pontos", "decisoes", "recusado"
 SITUACAO_LEGIVEL = {"PUBLICADO": "Publicado", "ENCERRADO": "Encerrado"}
-# O que está no arquivo e a importação não aplica, com a regra que o diz (FR-15703, FR-15724).
+# O que está no arquivo e a importação não aplica, com a regra que o diz (FR-15903, FR-15924).
 NAO_SE_APLICA = (
     "O número, o título e a descrição do Edital de origem. Os deste Edital não mudam.",
     "O contato do Edital de origem. Vale o deste Edital.",
@@ -120,7 +120,7 @@ def pode_exportar(ator, edital) -> bool:
 def _edital_para_exportar(request, edital_id):
     """`(ator, edital)`, ou 404: inexistente, de outra unidade, fora das situações ou sem papel.
 
-    Os quatro respondem igual (FR-15700). A página do Edital só oferece a exportação a quem tem
+    Os quatro respondem igual (FR-15900). A página do Edital só oferece a exportação a quem tem
     `edital:elaborar`, e a rota digitada não alcança o que a página não ofereceu.
     """
     ator = identidade.ator_da_sessao(request)
@@ -134,7 +134,7 @@ def _edital_para_exportar(request, edital_id):
 
 @require_http_methods(["GET", "POST"])
 def exportar(request, edital_id):
-    """A página de exportar (GET) e o arquivo (POST) — UX-4551, D-010."""
+    """A página de exportar (GET) e o arquivo (POST) — UX-4701, D-010."""
     ator, edital = _edital_para_exportar(request, edital_id)
     if ator is None:
         return identidade.pedir_identificacao(request)
@@ -205,7 +205,7 @@ def _vinculo(edital, ator, sha, fonte):
 
 
 def _origem_legivel(origem):
-    """A origem que o arquivo declara, em palavras. Declarada, e nunca afirmada (FR-15713)."""
+    """A origem que o arquivo declara, em palavras. Declarada, e nunca afirmada (FR-15913)."""
     unidade = origem.get("unidade") or {}
     try:
         quando = parse_datetime(origem.get("exportado_em") or "")
@@ -273,7 +273,7 @@ def _anexos_do_arquivo(aberto):
     """Os anexos como serão gravados: o rótulo do conteúdo e o tamanho dos bytes que vieram.
 
     **E não o que o manifesto diz deles.** O manifesto não entra em resumo nenhum: listado por
-    ele, a conferência mostraria um rótulo e um tamanho, e o rascunho receberia outros (FR-15723).
+    ele, a conferência mostraria um rótulo e um tamanho, e o rascunho receberia outros (FR-15923).
     """
     return [
         {
@@ -287,7 +287,7 @@ def _anexos_do_arquivo(aberto):
 
 
 def _contexto_da_conferencia(request, ator, edital, dados, nome, *, aviso="", sem_recarregar=False):
-    """O que a conferência diz (FR-15722), pronto para o modelo."""
+    """O que a conferência diz (FR-15922), pronto para o modelo."""
     from processo_seletivo.interface import importacao
 
     fonte = (request.POST.get("fonte_do_sorteio") or "").strip()
@@ -403,7 +403,7 @@ def _conferir(request, ator, edital, dados, nome, *, aviso=""):
 
 
 def conferir(request, ator, edital):
-    """A conferência do arquivo enviado na porta "Partir de um arquivo" (FR-15720, FR-15722).
+    """A conferência do arquivo enviado na porta "Partir de um arquivo" (FR-15920, FR-15922).
 
     Chamada pela view da `183`, que já passou pelo porteiro, quando o arquivo é do GPS.
     """
@@ -433,7 +433,7 @@ def conferir(request, ator, edital):
 
 @require_http_methods(["POST"])
 def confirmar(request, edital_id):
-    """Gravar o que foi conferido, e só o que foi conferido (FR-15723)."""
+    """Gravar o que foi conferido, e só o que foi conferido (FR-15923)."""
     from processo_seletivo.interface import importacao
 
     ator, edital = importacao._porteiro(request, edital_id, exige_vazio=False)
@@ -527,7 +527,7 @@ def _divergente(request, ator, edital, dados, nome):
 
 
 def origem_na_composicao(edital, registro, *, etapa=None):
-    """De que arquivo o rascunho partiu, e o que revisar — tudo do registro (FR-15770)."""
+    """De que arquivo o rascunho partiu, e o que revisar — tudo do registro (FR-15970)."""
     detalhe = registro.detalhe or {}
     grupos = itens_por_categoria(detalhe.get("revisar") or [])
     troca = detalhe.get("fonte_trocada") or {}
@@ -549,7 +549,7 @@ def origem_na_composicao(edital, registro, *, etapa=None):
 
 
 def na_pagina_do_edital(edital):
-    """O que se refaz depois de publicar, para o Edital que partiu de um arquivo (FR-15751).
+    """O que se refaz depois de publicar, para o Edital que partiu de um arquivo (FR-15951).
 
     Uma consulta à trilha, e só ela. `None` para o Edital que não partiu de arquivo exportado ou
     cuja origem não tinha nada a refazer.

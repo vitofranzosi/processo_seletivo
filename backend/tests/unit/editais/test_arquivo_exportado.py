@@ -1,4 +1,4 @@
-"""O arquivo de Edital exportado, sem banco: empacotar, abrir e recusar (253, FR-15710 a FR-15714).
+"""O arquivo de Edital exportado, sem banco: empacotar, abrir e recusar (255, FR-15910 a FR-15914).
 
 O arquivo recebido é entrada não confiável. O que este módulo prende é que **toda** forma de
 arquivo ruim termina em `Recusa`, com frase para quem compõe, e nunca em outra exceção.

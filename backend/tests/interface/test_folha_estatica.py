@@ -541,7 +541,7 @@ QUEM_CARREGA = {
     # As publicações das inscrições (148): a escolha do ato e a conferência dos nomes.
     "interface/telas/publicacoes-das-inscricoes.css": {"publicacoes_das_inscricoes.html"},
     # A importação por arquivo (183): escolher, conferir e a orientação sobre o arquivo.
-    # Desde a `253`, também a tela de exportar, que usa a ficha e as listas da conferência.
+    # Desde a `255`, também a tela de exportar, que usa a ficha e as listas da conferência.
     "interface/telas/importacao.css": {
         "importar.html",
         "importar_conferencia.html",

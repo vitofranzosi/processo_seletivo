@@ -2473,8 +2473,8 @@ def compor_etapa(request, edital_id, etapa):
                 origem_do_rascunho := _origem_reaproveitada(edital, etapa=etapa)
             ),
             "modelo_aplicado": request.GET.get("salvo") == "modelo",
-            # O Edital que partiu de um arquivo exportado (253): a notícia da importação, e, na
-            # Revisão, o que mudou desde ela (FR-15760) — comparado com o retrato do registro.
+            # O Edital que partiu de um arquivo exportado (255): a notícia da importação, e, na
+            # Revisão, o que mudou desde ela (FR-15960) — comparado com o retrato do registro.
             "exportado_importado": request.GET.get("salvo") == "exportado",
             "mudou_desde_a_importacao": (
                 edital_exportado_command.o_que_mudou(
@@ -6332,7 +6332,7 @@ def _origem_reaproveitada(edital, *, etapa=None):
     if registro is None:
         return None
     if registro.operation == edital_exportado_command.OPERACAO_DE_IMPORTACAO:
-        # O arquivo de Edital exportado de outra instalação (253, FR-15770): tudo do registro da
+        # O arquivo de Edital exportado de outra instalação (255, FR-15970): tudo do registro da
         # importação, porque o arquivo não existe mais em lugar nenhum.
         if edital.status not in ANTES_DA_PUBLICACAO:
             return None
@@ -6484,7 +6484,7 @@ def _motivo_legivel(registro):
     no motivo — a `020` grava `anexo <uuid>` —, e uniformizá-las é decisão de quem for dono delas.
     """
     if registro.operation == edital_exportado_command.OPERACAO_DE_IMPORTACAO:
-        # A importação de um Edital exportado (253): de onde o arquivo declara vir, do `detalhe`.
+        # A importação de um Edital exportado (255): de onde o arquivo declara vir, do `detalhe`.
         origem = (registro.detalhe or {}).get("origem") or {}
         if not origem.get("edital"):
             return registro.reason
@@ -6605,7 +6605,7 @@ OPERACOES = {
     # A importação por arquivo (183) e a marca de item conferido no painel dela.
     "IMPORTAR_CONFIGURACAO": "Importação de arquivo de configuração",
     "CONFERIR_IMPORTACAO": "Item da importação conferido",
-    # O Edital exportado de outra instalação (253): a exportação, na trilha da origem, e a
+    # O Edital exportado de outra instalação (255): a exportação, na trilha da origem, e a
     # importação, na do destino. O motivo das duas é o mesmo resumo do conteúdo.
     "EXPORTAR_EDITAL": "Exportação da configuração do Edital",
     "IMPORTAR_EDITAL_EXPORTADO": "Importação de Edital exportado",
