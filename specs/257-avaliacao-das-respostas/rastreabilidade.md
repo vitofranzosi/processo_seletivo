@@ -24,7 +24,7 @@ Caminhos relativos a `backend/tests/`. `exclusao` é `integration/duvidas/test_e
 | SC-9102 | `nav::test_sim_alterar_para_nao_e_continuar` |
 | SC-9103 | `esclareceu::test_outra_sessao_nao_marca_a_resposta_de_ninguem` |
 | SC-9104 | `nav::test_sim_alterar_para_nao_e_continuar`, a 375 e a 1280 px |
-| UX-4800 | `nav::test_sim_alterar_para_nao_e_continuar` |
+| UX-4800 | `nav::test_sim_alterar_para_nao_e_continuar`, com a fonte comum e com uma larga |
 | UX-4801 | `nav::test_sim_alterar_para_nao_e_continuar` |
 | UX-4802 | `nav::test_sim_alterar_para_nao_e_continuar` |
 | UX-4803 | `nav::test_sim_alterar_para_nao_e_continuar` |
