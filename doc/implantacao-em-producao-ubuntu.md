@@ -1122,6 +1122,9 @@ STARTTLS, a 587 por convenção.
 página "Assistente do Edital" da administração institucional: endereço, chave, modelo e conferência.
 Produção recusa subir com `ASSISTENTE_SERVICO`. Só uma variável pode ser precisa, e só se o serviço
 não atender num endereço terminado em `ifes.edu.br`: `IA_DESTINOS_AUTORIZADOS=<servidor>`.
+A chave que cifra a chave de acesso no banco é criada pelo `ps-ativar` (`/etc/processoseletivo/ia.chave`).
+**Antes do deploy da `252`**, liste quem tem o papel de Administrador institucional: ele passa a administrar o
+serviço de IA, como aconteceu com o assistente e o diagnóstico.
 
 O bloco abaixo, e os passos deste roteiro que falam do Ollama, são de **uma máquina de avaliação**,
 fora de produção, que converse direto com um Ollama:

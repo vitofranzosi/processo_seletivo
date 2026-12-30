@@ -249,6 +249,8 @@ trilha, a exclusão dos registros do piloto e o fechamento da página pública e
 
 ## 9. O que pedir à equipe do LiteLLM
 
+**A lista reduzida, por momento, está no [roteiro da 252](../specs/252-servico-de-ia-institucional/quickstart.md).** A de baixo é a completa.
+
 > **Assunto: conexão do GPS ao serviço de IA do Ifes**
 >
 > **Acesso**

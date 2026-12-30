@@ -41,6 +41,7 @@ G_CORREIO = "Correio"
 G_ENTRADA = "Entrada da equipe"
 G_ROTINAS = "Rotinas agendadas"
 G_SORTEIO = "Sorteio"
+G_IA = "Serviço de IA"
 G_INFRA = "Infraestrutura"
 # A ordem em que a saída apresenta os grupos (contracts/saidas.md, §1.2).
 GRUPOS = (
@@ -51,6 +52,7 @@ GRUPOS = (
     G_ENTRADA,
     G_ROTINAS,
     G_SORTEIO,
+    G_IA,
     G_INFRA,
 )
 
@@ -413,6 +415,23 @@ VERIFICACOES = (
         _SONDAS + "sorteio.fonte_do_sorteio",
         "A semente pública do sorteio não pode ser obtida, e a classificação por sorteio espera.",
         "A fonte é externa: tente de novo mais tarde, e avise a comissão se o sorteio for hoje.",
+    ),
+    # --- Serviço de IA (252) -------------------------------------------------------------------
+    # **Importante, e nunca crítica**: sem ela, o assistente deixa de responder à pergunta livre, e
+    # inscrição, recurso e convocação seguem iguais.
+    Verificacao(
+        "servico-de-ia",
+        "Serviço de IA",
+        G_IA,
+        IMPORTANTE,
+        OPCIONAL,
+        True,
+        nomes.DISPONIVEL,
+        QUINZE,
+        APP,
+        _SONDAS + "ia.servico_de_ia",
+        "O assistente do Edital não responde às perguntas escritas. Nada mais depende disso.",
+        "Em Administração, abra Assistente do Edital: a página diz o que houve e o próximo passo.",
     ),
     # --- Infraestrutura: evidências fornecidas, e não verificadas pelo GPS (FR-12441) ---------
     Verificacao(
