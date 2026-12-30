@@ -20,6 +20,7 @@ nem classificação.
   {% if vizinhas.proxima %}<a class="acao" href="{{ vizinhas.proxima.url }}">Próxima: {{ vizinhas.proxima.nome }} →</a>{% else %}<span class="nota">Não há outra pessoa adiante nesta relação.</span>{% endif %}
 </nav>
 <h1>{{ pessoa.nome }}</h1>
+{% include "interface/_nome_civil.html" with de=pessoa %}
 <p class="sub">{{ pessoa.protocolo }} · {{ edital }} · {{ pessoa.perfil_nome }}{% if pessoa.perfil_localidade %} · {{ pessoa.perfil_localidade }}{% endif %}</p>
 <p>Convocada em {{ pessoa.convocada_em|date:"d/m/Y" }} · {{ pessoa.desfecho.get_especie_display }} em {{ pessoa.desfecho.registrado_em|date:"d/m/Y" }} · {% if pessoa.ultima_exportacao %}Última exportação: {{ pessoa.ultima_exportacao.em|date:"d/m/Y" }}, por {{ pessoa.ultima_exportacao.por }}{% else %}Ainda não exportada{% endif %}</p>
 {% include "interface/_formalizacao_confirmacao.html" %}

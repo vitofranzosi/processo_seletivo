@@ -27,7 +27,7 @@ def _outra_inscricao(cenario, *, subject, protocolo, perfil, segundos):
         edital=primeira.edital,
         profile_id=perfil,
         status=Inscricao.Status.SUBMETIDA,
-        nome=subject,
+        nome_civil=subject,
         cpf="123.456.789-09",
         cpf_normalizado=cenario.caso.cpf_normalizado,
         data_nascimento=date(1991, 1, 1),

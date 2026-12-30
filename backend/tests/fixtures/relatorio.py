@@ -139,7 +139,7 @@ def _registrar(identidade):
     registro, _ = CandidateIdentity.objects.get_or_create(
         subject=identidade.subject,
         defaults={
-            "nome": identidade.nome,
+            "nome_civil": identidade.nome,
             "cpf_normalizado": identidade.cpf.replace(".", "").replace("-", ""),
             "data_nascimento": identidade.data_nascimento or NASCIMENTO_PADRAO,
             "created_at": timezone.now(),
@@ -387,7 +387,7 @@ class _Cenario:
                     identidade=pessoa,
                     inscricao=rascunho,
                     dados={
-                        "nome": pessoa.nome,
+                        "nome_civil": pessoa.nome,
                         "cpf": pessoa.cpf,
                         "email": pessoa.email,
                         "modality_id": modalidade,

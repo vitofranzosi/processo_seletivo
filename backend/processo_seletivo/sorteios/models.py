@@ -116,6 +116,9 @@ class ParticipanteHabilitado(models.Model):
     # Atribuído na projeção, por protocolo crescente. É o identificador que a chave do sorteio
     # endereça, e o único que a audiência precisa (D-004, R-011).
     numero_publico = models.PositiveIntegerField()
+    # **O nome que a relação publicou** (243, FR-14505). O resumo o cobre: relido da inscrição, um
+    # nome social informado depois faria a relação deixar de conferir. Vazio nas de antes da `243`.
+    nome_publicado = models.CharField(max_length=255, blank=True, default="")
 
     class Meta:
         constraints = [
@@ -138,6 +141,15 @@ class ParticipanteHabilitado(models.Model):
 
     def delete(self, *args, **kwargs):
         raise TypeError("ParticipanteHabilitado é append-only")
+
+    @property
+    def nome(self):
+        """O que a relação publicou. Antes da `243` só havia o nome civil, e era ele."""
+        return self.nome_publicado or self.inscricao.nome_civil
+
+    @property
+    def protocolo(self):
+        return self.inscricao.protocolo
 
 
 class OcorrenciaDaFonte(models.Model):

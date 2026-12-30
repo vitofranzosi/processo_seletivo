@@ -436,7 +436,7 @@ def _dar_execucao_a(edital):
         versao_reconhecida=vigente,
         declaracoes_aceitas_em=agora,
         protocolo="INS-2025-0001",
-        nome="Maria",
+        nome_civil="Maria",
         cpf="123.456.789-09",
         cpf_normalizado="12345678909",
         email="maria@exemplo.test",

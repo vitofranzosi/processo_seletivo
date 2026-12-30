@@ -55,7 +55,7 @@ def participacao_anterior(selecao):
         identity_subject=anterior.subject,
         edital=selecao,
         profile_id="00000000-0000-0000-0000-000000000401",
-        nome=MARIA.nome,
+        nome_civil=MARIA.nome,
         cpf=MARIA.cpf,
         cpf_normalizado="".join(c for c in MARIA.cpf if c.isdigit()),
         email=MARIA.email,

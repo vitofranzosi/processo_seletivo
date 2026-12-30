@@ -87,7 +87,7 @@ def inscrever(edital, oferta_id, quantas, *, quando=None, onde=None, status="SUB
             identity_subject=f"cand:{uuid.uuid4().hex}",
             edital=edital,
             profile_id=oferta_id,
-            nome="Candidata da Central",
+            nome_civil="Candidata da Central",
             cpf="529.982.247-25",
             cpf_normalizado="52998224725",
             email="central@exemplo.br",

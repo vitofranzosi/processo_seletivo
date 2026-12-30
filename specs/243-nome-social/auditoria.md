@@ -1,6 +1,6 @@
 # Auditoria: por onde o nome passa, e quem precisa do civil
 
-**Data**: 2026-12-29 · leitura do código em `d47e0665`. Nada foi alterado.
+**Data**: 2026-12-29 · leitura do código em `d47e0665`. Nada foi alterado naquele dia; o que a implementação mudou está nas decisões da [spec](spec.md).
 
 ## O que a norma pede
 
@@ -52,4 +52,4 @@ Cerca de **cem leituras diretas** do nome da inscrição, em 17 aplicações, me
 ## O que a auditoria não cobriu
 
 - A leitura foi do código. Nenhuma tela foi percorrida com nome social, porque ele não existe.
-- Os 70 templates da gestão que imprimem nome não foram abertos um a um. É a primeira tarefa da implementação, e a razão da FR-14511.
+- Os 70 templates da gestão que imprimem nome não foram abertos um a um. Na implementação, deixou de ser preciso: `nome` já é o social, e um teste abre todas as telas que o cenário alcança procurando o civil.

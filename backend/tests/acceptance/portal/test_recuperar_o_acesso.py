@@ -241,7 +241,7 @@ def test_a_inscricao_antiga_de_outra_pessoa_nao_desvia(cena, selecao):
     conta, _ = cena
     outra = CandidateIdentity.objects.create(
         subject="cand:de-antes",
-        nome="Outra",
+        nome_civil="Outra",
         cpf_normalizado="98765432100",
         created_at=timezone.now(),
     )

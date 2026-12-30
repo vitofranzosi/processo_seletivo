@@ -14,6 +14,7 @@ from django.db.models import Q
 from django.db.models.functions import Lower
 
 from processo_seletivo.inscricoes.storage import ArmazenamentoPrivado
+from processo_seletivo.shared.nome_social import ComNomeSocial
 
 PREFIXO = "cand"
 # Dez minutos, e o mesmo prazo para as duas coisas que expiram: o código e a decisão de
@@ -35,18 +36,18 @@ def novo_subject() -> str:
     return f"{PREFIXO}:{uuid.uuid4().hex}"
 
 
-class CandidateIdentity(models.Model):
+class CandidateIdentity(ComNomeSocial):
     """Quem é a pessoa para o sistema, de forma persistente.
 
-    `nome` e `cpf_normalizado` existem porque a Inscrição os exige — o nome vai no comprovante, e é
-    por ele que a conferência documental acontece (FR-004). Ambos nascem vazios: a identidade que a
-    reconciliação materializa já os traz, e a que o primeiro acesso cria só os ganha na primeira
-    inscrição. Identidade sem credencial e sem nome é estado válido, e não defeito.
+    `nome_civil` e `cpf_normalizado` existem porque a Inscrição os exige — o nome vai no
+    comprovante, e é por ele que a conferência documental acontece (FR-004). Ambos nascem vazios: a
+    identidade que a reconciliação materializa já os traz, e a que o primeiro acesso cria só os
+    ganha na primeira inscrição. Identidade sem credencial e sem nome é estado válido, e não
+    defeito.
     """
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     subject = models.CharField(max_length=255, unique=True)
-    nome = models.CharField(max_length=255, blank=True)
     # Declarado pelo titular, nunca provado — a validação dos dígitos diz apenas que o número é um
     # CPF possível (FR-006, FR-007). Ele não decide propriedade nem acesso em nenhum caminho, e
     # **não** é único: duas identidades podem declarar o mesmo, e a coincidência é assinalada onde
@@ -66,6 +67,38 @@ class CandidateIdentity(models.Model):
 
     def __str__(self):
         return f"Identidade {self.subject}"
+
+
+class NomeSocialRegistrado(models.Model):
+    """O nome social que a pessoa informou, mudou ou retirou, e desde quando vale (243, FR-14505).
+
+    O que já saiu com um nome continua com ele: é daqui que se sabe qual valia em cada data. A linha
+    com `nome_social` vazio é a retirada.
+
+    **Pelo `subject`, e não por chave estrangeira**: a conta vazia se descarta na retomada
+    (`010`, FR-054), e uma linha append-only a prenderia.
+    """
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    subject = models.CharField(max_length=255)
+    nome_social = models.CharField(max_length=255, blank=True, default="")
+    # De quem tem menos de 18 anos: com quem o pedido foi feito, declarado por ela (FR-14509).
+    responsavel = models.CharField(max_length=255, blank=True, default="")
+    registrado_em = models.DateTimeField()
+
+    class Meta:
+        indexes = [models.Index(fields=["subject", "registrado_em"])]
+
+    def __str__(self):
+        return f"Nome social de {self.subject}, de {self.registrado_em}"
+
+    def save(self, *args, **kwargs):
+        if not self._state.adding:
+            raise TypeError("NomeSocialRegistrado é append-only.")
+        return super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise TypeError("NomeSocialRegistrado é append-only.")
 
 
 class CandidateEmail(models.Model):

@@ -465,7 +465,7 @@ def test_resultado_fora_do_perfil_nao_obsoleta_o_ato(cenario, gestor):
         identity_subject="cpf:fora-do-perfil",
         edital=edital,
         profile_id=uuid4(),
-        nome="Participante de outro Perfil",
+        nome_civil="Participante de outro Perfil",
         cpf="111.444.777-35",
         cpf_normalizado="11144477735",
         email="fora@example.test",

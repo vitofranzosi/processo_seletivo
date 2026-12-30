@@ -262,6 +262,7 @@ def publicar(
                 situacao=nomes.AGENDADO,
                 banca_id=item.banca_id,
                 banca_nome=item.banca.nome,
+                nome_publicado=item.inscricao.nome,
                 inicio=item.inicio,
                 fim=item.fim,
                 aviso=avisos.get(str(item.inscricao_id)),

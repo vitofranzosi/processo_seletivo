@@ -19,7 +19,7 @@
   ha link nem formulario nela que repita a revelacao.
   {% endcomment %}
   <dl class="dados-da-inscricao">
-    <dt>Nome</dt><dd>{{ nome }}</dd>
+    {% for rotulo, valor in nomes %}<dt>{{ rotulo }}</dt><dd>{{ valor }}</dd>{% endfor %}
     <dt>CPF</dt><dd>{{ cpf }}</dd>
     <dt>Data de nascimento</dt>
     <dd>{% if data_nascimento %}{{ data_nascimento|date:"d/m/Y" }}{% else %}Não informada nesta inscrição{% endif %}</dd>

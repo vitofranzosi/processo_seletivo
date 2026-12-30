@@ -56,7 +56,7 @@ def convocada(gestor, api_client, manager_headers, process_payload):
     conta, _ = CandidateIdentity.objects.update_or_create(
         subject=pessoa.identity_subject,
         defaults={
-            "nome": "Ana Exemplo",
+            "nome_civil": "Ana Exemplo",
             "cpf_normalizado": "12345678909",
             "created_at": pessoa.created_at,
         },

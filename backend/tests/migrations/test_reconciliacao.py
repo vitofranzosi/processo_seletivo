@@ -13,12 +13,12 @@ import uuid
 from datetime import timedelta
 
 import pytest
-from django.apps import apps
 from django.utils import timezone
 
 from processo_seletivo.identidade.models import CandidateEmail, CandidateIdentity
 from processo_seletivo.inscricoes.models import Inscricao
 from tests.fixtures.candidato import MARIA, PERFIL_DOCENTE, PERFIL_TECNICO
+from tests.fixtures.nome_social import NaEpoca
 
 reconciliacao = importlib.import_module(
     "processo_seletivo.identidade.migrations.0002_reconciliacao"
@@ -35,7 +35,7 @@ def inscricao(selecao, *, subject, cpf, nome, email, perfil=PERFIL_DOCENTE, quan
         identity_subject=subject,
         edital_id=selecao.id,
         profile_id=perfil,
-        nome=nome,
+        nome_civil=nome,
         cpf=cpf,
         cpf_normalizado=cpf,
         email=email,
@@ -47,7 +47,7 @@ def test_preserva_o_identificador_estavel_da_inscricao(selecao):
     """O ponto inteiro da migração: o dono de ontem continua sendo o dono de hoje."""
     inscricao(selecao, subject=MARIA.subject, cpf=CPF_DE_MARIA, nome="Maria Silva", email="m@ex.br")
 
-    reconciliacao.reconciliar(apps, None)
+    reconciliacao.reconciliar(NaEpoca(), None)
 
     identidade = CandidateIdentity.objects.get(cpf_normalizado=CPF_DE_MARIA)
     assert identidade.subject == MARIA.subject
@@ -60,7 +60,7 @@ def test_nao_reescreve_nenhuma_inscricao(selecao):
     )
     antes = (registro.identity_subject, registro.revision, registro.status)
 
-    reconciliacao.reconciliar(apps, None)
+    reconciliacao.reconciliar(NaEpoca(), None)
 
     registro.refresh_from_db()
     assert (registro.identity_subject, registro.revision, registro.status) == antes
@@ -70,7 +70,7 @@ def test_nao_marca_endereco_algum_como_verificado(selecao):
     """Endereço digitado numa inscrição é indício. Quem prova controle é o desafio (FR-015)."""
     inscricao(selecao, subject=MARIA.subject, cpf=CPF_DE_MARIA, nome="Maria", email="maria@ex.br")
 
-    reconciliacao.reconciliar(apps, None)
+    reconciliacao.reconciliar(NaEpoca(), None)
 
     assert CandidateEmail.objects.count() == 0
 
@@ -95,7 +95,7 @@ def test_traz_o_nome_da_inscricao_mais_recente(selecao):
         quando=agora,
     )
 
-    reconciliacao.reconciliar(apps, None)
+    reconciliacao.reconciliar(NaEpoca(), None)
 
     assert CandidateIdentity.objects.get().nome == "Maria S. Silva"
 
@@ -111,11 +111,11 @@ def test_uma_identidade_por_cpf_e_nao_uma_por_inscricao(selecao):
         perfil=PERFIL_TECNICO,
     )
 
-    reconciliacao.reconciliar(apps, None)
+    reconciliacao.reconciliar(NaEpoca(), None)
 
     assert CandidateIdentity.objects.count() == 1
 
 
 def test_base_sem_inscricao_alguma_nao_cria_nada(selecao):
-    reconciliacao.reconciliar(apps, None)
+    reconciliacao.reconciliar(NaEpoca(), None)
     assert CandidateIdentity.objects.count() == 0

@@ -23,7 +23,7 @@ def de_joao(selecao):
         identity_subject=JOAO.subject,
         edital_id=selecao.id,
         profile_id=PERFIL_DOCENTE,
-        nome=JOAO.nome,
+        nome_civil=JOAO.nome,
         cpf=JOAO.cpf,
         cpf_normalizado="98765432100",
         email=JOAO.email,

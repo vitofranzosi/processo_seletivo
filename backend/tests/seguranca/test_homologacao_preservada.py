@@ -211,7 +211,9 @@ def test_as_tabelas_append_only_anteriores_continuam_todas():
     da_241 = ("convocacao_textodepoisdavaga",)
     # E a 249, a suspensão na unidade e a reversão dela, depois da da 241.
     da_249 = ("seguranca_suspensaonaunidade", "seguranca_reversaodesuspensaonaunidade")
-    assert TABELAS_APPEND_ONLY[-45:] == (
+    # E a 243, o histórico do nome social, depois das da 249.
+    da_243 = ("identidade_nomesocialregistrado",)
+    assert TABELAS_APPEND_ONLY[-46:] == (
         novas
         + da_107
         + da_115
@@ -231,6 +233,7 @@ def test_as_tabelas_append_only_anteriores_continuam_todas():
         + da_212
         + da_241
         + da_249
+        + da_243
     )
     # A 190 acrescentou o ato de cancelamento junto das outras tabelas da inscrição, e não no fim:
     # a contagem sobe, e a fatia acima não muda.
@@ -238,5 +241,5 @@ def test_as_tabelas_append_only_anteriores_continuam_todas():
     # A 194 fez o mesmo com a suspensão e a retomada das inscrições.
     assert "inscricoes_suspensaodasinscricoes" in TABELAS_APPEND_ONLY
     assert "inscricoes_retomadadasinscricoes" in TABELAS_APPEND_ONLY
-    assert len(TABELAS_APPEND_ONLY) == 102
-    assert len(set(TABELAS_APPEND_ONLY)) == 102
+    assert len(TABELAS_APPEND_ONLY) == 103
+    assert len(set(TABELAS_APPEND_ONLY)) == 103

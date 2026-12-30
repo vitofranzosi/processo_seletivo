@@ -809,6 +809,9 @@ fieldset.campo{border:0;padding:0;min-width:0}
   .quem-e>.campos-do-passo{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .9rem;font-size:.9375rem;color:var(--texto-fraco)}
   .quem-e .lido:first-child{flex:1 0 100%;color:var(--texto);font-weight:600}
   .quem-e .do-cpf .valor-do-lido::before{content:"CPF "}
+  /* Dois nomes sem rótulo se confundem: o civil diz qual é (243). */
+  .quem-e .do-civil{flex:1 0 100%;}
+  .quem-e .do-civil .valor-do-lido::before{content:"Nome civil: "}
   .titulo-do-passo:has(+.quem-e){padding-bottom:.35rem}
 }
 

@@ -316,7 +316,7 @@ def test_escopo_institucional_divergente_recebe_a_resposta_uniforme(client, elim
 
     estranha = CandidateIdentity.objects.create(
         subject="cpf:candidata-de-outra-unidade",
-        nome="Candidata de outra unidade",
+        nome_civil="Candidata de outra unidade",
         cpf_normalizado="52998224725",
         created_at=timezone.now(),
     )

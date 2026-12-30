@@ -144,7 +144,7 @@ def submeter(edital, quantas, *, primeiro=1, quando=None, seed=0):
             identity_subject=f"cpf:candidato-{edital.number}-{numero:04d}",
             edital=edital,
             profile_id=perfil_de(seed),
-            nome=f"Candidata {numero}",
+            nome_civil=f"Candidata {numero}",
             cpf="111.444.777-35",
             cpf_normalizado="11144477735",
             email=f"candidata{numero}@exemplo.br",

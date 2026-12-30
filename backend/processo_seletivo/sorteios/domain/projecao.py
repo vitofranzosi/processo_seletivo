@@ -98,7 +98,9 @@ def conteudo_canonico(
     pela mesma função porque a relação não grava o texto, e uma grafia de cada lado daria outro
     resumo a quem o recalcula.
 
-    `participantes` é `[(numero, inscricao), …]`, já numerado.
+    `participantes` é `[(numero, quem), …]`, já numerado. `quem` tem `nome` e `protocolo`: a
+    inscrição, ao publicar, e o participante gravado, ao conferir — é nele que o nome publicado
+    fica (243).
     """
     return {
         "relationId": str(relacao_id),

@@ -32,7 +32,7 @@ def inscricao_enviada(edital, *, subject=MARIA.subject, email=MARIA.email, perfi
         identity_subject=subject,
         edital=edital,
         profile_id=perfil,
-        nome="Maria Silva",
+        nome_civil="Maria Silva",
         cpf=CPF_MARIA,
         cpf_normalizado=CPF,
         email=email,

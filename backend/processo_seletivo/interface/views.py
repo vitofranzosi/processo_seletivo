@@ -10775,6 +10775,24 @@ def _requerimento_das_encerradas(linhas, *, raizes, leituras):
         linha["requerimento"] = respostas[linha["convocacao"].id].requerimento
 
 
+def _quem_tem_dois_nomes(inscricao_id, *, confere):
+    """A inscrição de quem tem nome social, para quem compara com o documento (243, FR-14503).
+
+    `None` para quem não confere, e para quem não tem nome social: o template não mostra nada. Lido
+    à parte, e não junto da relação, porque a relação aparece a quem só acompanha.
+    """
+    from processo_seletivo.inscricoes.models import Inscricao
+
+    if not confere:
+        return None
+    return (
+        Inscricao.objects.exclude(nome_social="")
+        .filter(pk=inscricao_id)
+        .only("id", "nome_social", "nome_civil")
+        .first()
+    )
+
+
 def _documentos_por_linha(linhas, *, ordem="", agora=None):
     """O estado documental e as contagens de cada linha da condução (115, FR-3607, FR-3610).
 
@@ -11120,6 +11138,10 @@ def convocacao_da_pessoa(request, edital_id, marco_id, convocacao_id):
             {
                 **contexto,
                 "linha": linha,
+                # No balcão, quem recebe os documentos lê o nome civil neles (243, FR-14503).
+                "dois_nomes": _quem_tem_dois_nomes(
+                    linha["convocacao"].inscricao_id, confere=contexto["confere"]
+                ),
                 "lembrete": lembretes.situacao(
                     linha["convocacao"], linha.get("resposta"), agora=timezone.now()
                 ),
@@ -11873,6 +11895,7 @@ def _contexto_dos_documentos(request, ator, edital, marco_id, convocacao):
         "raiz": raiz,
         "desfecho": desfecho,
         "inscricao": inscricao,
+        "dois_nomes": _quem_tem_dois_nomes(raiz.inscricao_id, confere=pode_conferir),
         "leitura": leitura,
         "rotulo_documental": ROTULO_DOCUMENTAL.get(leitura.estado, ""),
         "rotulo_do_item": ROTULO_DO_ITEM,

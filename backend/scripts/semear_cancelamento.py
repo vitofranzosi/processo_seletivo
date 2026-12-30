@@ -124,7 +124,7 @@ def _conta(pessoa):
     identidade, _ = CandidateIdentity.objects.get_or_create(
         subject=f"cand:cancelamento-{pessoa['chave']}",
         defaults={
-            "nome": pessoa["nome"],
+            "nome_civil": pessoa["nome"],
             "cpf_normalizado": pessoa["cpf"],
             "data_nascimento": NASCIMENTO,
             "created_at": agora,
@@ -167,7 +167,7 @@ def _enviar(edital, conteudo, perfil, contrato, chave):
         identidade=contrato,
         inscricao=inscricao,
         dados={
-            "nome": contrato.nome,
+            "nome_civil": contrato.nome,
             "cpf": contrato.cpf,
             "email": contrato.email,
             # Exigido no envio desde a `206`; fictício.
