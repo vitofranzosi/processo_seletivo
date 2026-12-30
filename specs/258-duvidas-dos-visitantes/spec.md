@@ -66,7 +66,7 @@ texto das perguntas por pouco.
 - **FR-16206**: Duas limpezas ao mesmo tempo MUST NOT contar em dobro nem derrubar uma à outra.
 - **FR-16207**: A conversa MUST ser contada pela primeira pergunta dela.
 - **FR-16208**: A contagem MUST NOT guardar texto de pergunta ou de resposta, chave de conversa nem instante.
-- **FR-16209**: A conversa da sessão MUST terminar antes de a última interação dela poder sair, e a pergunta seguinte MUST começar outra, com outra chave.
+- **FR-16209**: A conversa da sessão MUST terminar antes de a primeira interação dela poder sair, contada do começo, e a pergunta seguinte MUST começar outra, com outra chave.
 - **FR-16210**: A leitura dos números MUST somar o que está guardado e o que virou contagem numa consulta só, para que uma limpeza no meio não os mude.
 - **FR-16211**: A página "Assistente do Edital" MUST dizer que a retenção existe e que o prazo espera o encarregado, sem dar o requisito por cumprido.
 

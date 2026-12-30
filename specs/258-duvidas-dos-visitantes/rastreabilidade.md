@@ -13,7 +13,7 @@ Caminhos relativos a `backend/tests/`. `retencao` é `integration/duvidas/test_r
 | FR-16206 | `retencao::test_duas_limpezas_ao_mesmo_tempo_somam_uma_vez` |
 | FR-16207 | `retencao::test_a_conversa_que_atravessa_o_corte_conta_uma_vez` |
 | FR-16208 | `retencao::test_as_contagens_nao_levam_a_uma_pergunta` |
-| FR-16209 | `pagina::test_a_conversa_termina_antes_de_as_perguntas_dela_sairem`, `pagina::test_marca_ilegivel_na_sessao_nao_quebra_o_envio` |
+| FR-16209 | `pagina::test_a_conversa_termina_antes_de_as_perguntas_dela_sairem`, `pagina::test_o_envio_que_nao_grava_nao_mantem_viva_a_conversa_apagada`, `pagina::test_nova_conversa_comeca_a_contar_dali`, `pagina::test_marca_ilegivel_na_sessao_nao_quebra_o_envio` |
 | FR-16210 | `retencao::test_quem_le_durante_a_limpeza_ve_os_mesmos_numeros` |
 | FR-16211 | a situação do `RA-3` e do `RA-12` em `duvidas/domain/habilitacao.py`, que a página lista |
 | FR-16212 | `gestao::test_quem_nao_gere_a_comissao_nao_le_nem_ve_o_link`, `gestao::test_o_gestor_e_a_presidencia_leem_e_o_membro_comum_nao`, `gestao::test_edital_de_outra_unidade_e_404_e_so_se_le` |
