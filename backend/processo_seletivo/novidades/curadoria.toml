@@ -166,3 +166,7 @@ prs = [709]
 [[sem_nota]]
 motivo = "O prazo de guarda do endereço que nunca entrou passou de 30 para 60 dias, e o relatório de uma homologação foi guardado: quem atende não faz nada diferente."
 prs = [774]
+
+[[sem_nota]]
+motivo = "As páginas do portal e do Apoio leem cada informação uma vez só por abertura: o conteúdo é o mesmo, e quem usa não percebe diferença."
+prs = [792]
