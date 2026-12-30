@@ -544,10 +544,12 @@ QUEM_CARREGA = {
     # As publicações das inscrições (148): a escolha do ato e a conferência dos nomes.
     "interface/telas/publicacoes-das-inscricoes.css": {"publicacoes_das_inscricoes.html"},
     # A importação por arquivo (183): escolher, conferir e a orientação sobre o arquivo.
+    # Desde a `255`, também a tela de exportar, que usa a ficha e as listas da conferência.
     "interface/telas/importacao.css": {
         "importar.html",
         "importar_conferencia.html",
         "arquivo_de_configuracao.html",
+        "exportar_edital.html",
     },
     # A reprogramação do Cronograma (244): uma tela só.
     "interface/telas/reprogramacao.css": {"reprogramar.html"},

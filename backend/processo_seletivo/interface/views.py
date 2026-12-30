@@ -144,6 +144,7 @@ from processo_seletivo.divulgacao.models import Natureza
 from processo_seletivo.duvidas.application import habilitacao as habilitacao_do_assistente
 from processo_seletivo.duvidas.application.perguntar import PERMISSAO as PERMISSAO_DO_PILOTO
 from processo_seletivo.editais.application import anexos as anexos_command
+from processo_seletivo.editais.application import exportacao as edital_exportado_command
 from processo_seletivo.editais.application import grupos as grupos_command
 from processo_seletivo.editais.application import modelos_de_etapa as modelos_de_etapa_command
 from processo_seletivo.editais.application import residencia as residencia_command
@@ -2468,8 +2469,23 @@ def compor_etapa(request, edital_id, etapa):
             # O aviso permanente, em todas as etapas: este Edital partiu de outro, e as informações
             # são da oferta anterior até alguém atualizá-las (023, FR-014). Desde a `188`, também
             # quando partiu de um modelo, que é a mesma cópia com a versão fixada.
-            "origem_reaproveitada": _origem_reaproveitada(edital, etapa=etapa),
+            "origem_reaproveitada": (
+                origem_do_rascunho := _origem_reaproveitada(edital, etapa=etapa)
+            ),
             "modelo_aplicado": request.GET.get("salvo") == "modelo",
+            # O Edital que partiu de um arquivo exportado (255): a notícia da importação, e, na
+            # Revisão, o que mudou desde ela (FR-15960) — comparado com o retrato do registro.
+            "exportado_importado": request.GET.get("salvo") == "exportado",
+            "mudou_desde_a_importacao": (
+                edital_exportado_command.o_que_mudou(
+                    origem_do_rascunho["registro"], snapshot_da_revisao
+                )
+                if etapa == "revisao"
+                and versao_vigente is None
+                and origem_do_rascunho
+                and origem_do_rascunho.get("exportado")
+                else None
+            ),
             # Partir de um arquivo de configuração (183, UX-1050): a mesma condição do
             # reaproveitamento, porque a mesma regra de rascunho vazio vale para os dois.
             "pode_importar": (
@@ -6307,6 +6323,7 @@ def _origem_reaproveitada(edital, *, etapa=None):
                 OPERACAO_DE_REAPROVEITAMENTO,
                 OPERACAO_DE_MODELO,
                 OPERACAO_DE_REFERENCIA,
+                edital_exportado_command.OPERACAO_DE_IMPORTACAO,
             ),
         )
         .order_by("-occurred_at")
@@ -6314,6 +6331,21 @@ def _origem_reaproveitada(edital, *, etapa=None):
     )
     if registro is None:
         return None
+    if registro.operation == edital_exportado_command.OPERACAO_DE_IMPORTACAO:
+        # O arquivo de Edital exportado de outra instalação (255, FR-15970): tudo do registro da
+        # importação, porque o arquivo não existe mais em lugar nenhum.
+        if edital.status not in ANTES_DA_PUBLICACAO:
+            return None
+        from processo_seletivo.interface import edital_exportado
+
+        return {
+            "exportado": edital_exportado.origem_na_composicao(edital, registro, etapa=etapa),
+            "registro": registro,
+            "quando": registro.occurred_at,
+            "ator": registro.actor_subject,
+            "secoes_de_texto": 0,
+            "metodos_sem_a_extracao": _metodos_sem_a_extracao(edital),
+        }
     if registro.operation == OPERACAO_DE_REFERENCIA:
         if edital.status not in ANTES_DA_PUBLICACAO:
             return None
@@ -6451,6 +6483,16 @@ def _motivo_legivel(registro):
     **Só a entrada desta operação**, e não a trilha inteira: outras operações gravam identificador
     no motivo — a `020` grava `anexo <uuid>` —, e uniformizá-las é decisão de quem for dono delas.
     """
+    if registro.operation == edital_exportado_command.OPERACAO_DE_IMPORTACAO:
+        # A importação de um Edital exportado (255): de onde o arquivo declara vir, do `detalhe`.
+        origem = (registro.detalhe or {}).get("origem") or {}
+        if not origem.get("edital"):
+            return registro.reason
+        unidade = (origem.get("unidade") or {}).get("sigla") or ""
+        return (
+            f"a partir de um arquivo exportado do GPS: Edital {origem['edital']}"
+            f"{f', unidade {unidade}' if unidade else ''} (declarado no arquivo)"
+        )
     if registro.operation == OPERACAO_DE_REFERENCIA:
         # A aplicação de um modelo do GPS (201): o nome e a versão **no instante**, e a data em
         # que as inscrições foram ancoradas, tudo do `detalhe`.
@@ -6563,6 +6605,10 @@ OPERACOES = {
     # A importação por arquivo (183) e a marca de item conferido no painel dela.
     "IMPORTAR_CONFIGURACAO": "Importação de arquivo de configuração",
     "CONFERIR_IMPORTACAO": "Item da importação conferido",
+    # O Edital exportado de outra instalação (255): a exportação, na trilha da origem, e a
+    # importação, na do destino. O motivo das duas é o mesmo resumo do conteúdo.
+    "EXPORTAR_EDITAL": "Exportação da configuração do Edital",
+    "IMPORTAR_EDITAL_EXPORTADO": "Importação de Edital exportado",
     "ATIVAR": "Ativação do Processo",
     "SUBMETER": "Submissão para revisão",
     "HOMOLOGAR": "Homologação",
