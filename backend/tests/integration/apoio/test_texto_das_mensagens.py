@@ -146,7 +146,7 @@ def test_a_presidencia_que_nao_recebeu_o_caso_aparece_no_apoio(
 
     navegador = equipe("apoio")
     (lida,) = mensagens.da_equipe(navegador.ator, "presidente.real")
-    assert lida.resultado == "Recusada pelo servidor de correio"
+    assert lida.resultado == "Recusada pelo e-mail da pessoa"
     assert lida.edital == f"{caso.edital.number}/{caso.edital.year}"
     corpo = navegador.get(
         reverse("interface:apoio-equipe", args=["presidente.real"])

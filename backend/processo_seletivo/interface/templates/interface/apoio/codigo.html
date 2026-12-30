@@ -6,7 +6,7 @@
 {% comment %} O código que a pessoa leu na página de erro (236, FR-13830 a FR-13832). A causa técnica não aparece. {% endcomment %}
 <h1>Código de referência <span class="codigo-de-referencia">{{ codigo }}</span></h1>
 {% if falha %}
-<p class="nota">Esta consulta fica registrada na trilha.</p>
+{% include "interface/apoio/_quem_fala.html" %}
 <section class="onde-esta" aria-labelledby="titulo-resumo">
   <h2 id="titulo-resumo">O que aconteceu</h2>
   <p>O sistema falhou em <strong>{{ falha.quando|date:"d/m/Y" }} às {{ falha.quando|date:"H:i:s" }}</strong>, ao {{ falha.ato|lower }}{% if falha.edital %}, no Edital {{ falha.edital.number }}/{{ falha.edital.year }}{% endif %}. Não foi erro da pessoa.</p>

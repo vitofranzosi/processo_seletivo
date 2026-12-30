@@ -1,0 +1,59 @@
+{% load interface_extras %}{% comment %}
+Uma inscrição, para quem atende (247): à esquerda, o bloco que a pessoa vê no portal, só leitura e pelo
+mesmo modelo de tela; à direita, o que ajuda a responder, em três grupos. O bloco é a única moldura do
+cartão (UX-4305), e o que ele diz não se repete ao lado (UX-4306).
+{% endcomment %}
+{% with inscricao=cartao.inscricao %}
+<details class="cartao-da-inscricao"{% if aberto %} open{% endif %}>
+  <summary>
+    <h3>Edital {{ inscricao.edital.number }}/{{ inscricao.edital.year }}{% if cartao.curso %} · {{ cartao.curso }}{% endif %}</h3>
+    <span class="etiquetas">
+      {% if cartao.natureza %}<span class="etiqueta v-{{ cartao.natureza.chave }}">{{ cartao.natureza.rotulo }}</span>{% endif %}
+      {% if cartao.prazo %}<strong class="ate-quando">até {{ cartao.prazo|date:"d/m/Y" }} às {{ cartao.prazo|date:"H\hi" }}</strong>{% endif %}
+      {% if cartao.prazo_proximo %}<span class="etiqueta v-perto">Prazo próximo</span>{% endif %}
+      {% if cartao.recurso_disponivel %}<span class="etiqueta v-recurso">Recurso disponível, se quiser</span>{% endif %}
+    </span>
+  </summary>
+  <div class="colunas-do-cartao">
+    <section class="na-tela-da-pessoa" aria-label="O que a pessoa vê no portal, Edital {{ inscricao.edital.number }}/{{ inscricao.edital.year }}">
+      <h4>{% if impedida %}O que o portal mostraria à pessoa{% else %}O que a pessoa vê no portal{% endif %}</h4>
+      {% if impedida %}<p class="nota">Ela provavelmente não está vendo: não consegue receber o código para entrar.</p>{% endif %}
+      {% if cartao.bloco %}{{ cartao.bloco }}
+      {% elif cartao.fora_do_acompanhamento %}<div class="situacao-da-inscricao"><p class="titulo-do-bloco">{{ cartao.fora_do_acompanhamento.0 }}</p><p>{{ cartao.fora_do_acompanhamento.1 }}</p></div>
+      {% else %}<p class="aviso" role="status">Não foi possível ler a situação agora. Abra a página de novo; se continuar, avise a infraestrutura.</p>{% endif %}
+    </section>
+    <section class="para-responder" aria-label="Para responder, Edital {{ inscricao.edital.number }}/{{ inscricao.edital.year }}">
+      <h4>Para responder</h4>
+      {% if cartao.documentos or cartao.pendencias %}
+      <h5>{% if cartao.exige_acao %}Pendências agora{% else %}Documentos{% endif %}</h5>
+      {% if cartao.documentos %}<ul class="lista-de-documentos">
+        {% for documento in cartao.documentos %}<li class="d-{{ documento.marca }}"><span class="nome-do-documento">{{ documento.nome }}</span> <span class="estado-do-documento">{{ documento.estado }}</span>{% if documento.motivo %}<span class="motivo-do-documento">{{ documento.motivo }}</span>{% endif %}</li>
+        {% endfor %}
+      </ul>{% endif %}
+      {% if cartao.pendencias %}<dl>{% for rotulo, texto in cartao.pendencias %}<dt>{{ rotulo }}</dt><dd>{{ texto }}</dd>{% endfor %}</dl>{% endif %}
+      {% endif %}
+      {% if cartao.informacoes or confirmacao_nao_saiu or confirmacao_em_duvida %}
+      <h5>Informações complementares</h5>
+      <dl>
+        {% for rotulo, texto in cartao.informacoes %}<dt>{{ rotulo }}</dt><dd>{{ texto }}</dd>{% endfor %}
+        {% if confirmacao_nao_saiu %}<dt>Confirmação por e-mail</dt><dd>Não saiu. O comprovante está no portal.</dd>{% endif %}
+        {% if confirmacao_em_duvida %}<dt>Confirmação por e-mail</dt><dd>Não se sabe se saiu: a conexão caiu no meio. O comprovante está no portal.</dd>{% endif %}
+      </dl>
+      {% endif %}
+      <h5>Orientação ao atendimento</h5>
+      {% if cartao.atencao %}<p class="atencao-do-apoio">{{ cartao.atencao }}</p>{% endif %}
+      {% if cartao.nao_diga %}<p class="atencao-do-apoio"><strong>Não diga por telefone</strong> {{ cartao.nao_diga }}. A pessoa lê no portal.</p>{% endif %}
+      <p>{{ cartao.quando_encaminhar }}: encaminhe à comissão deste Edital{% if cartao.contato %}, em <strong>{{ cartao.contato }}</strong>{% endif %}.</p>
+      {% if pode_reenviar %}<form method="post" action="{% url 'interface:apoio-reenviar-confirmacao' pessoa.conta.pk inscricao.pk %}">{% csrf_token %}<button type="submit" class="acao">Reenviar a confirmação a {{ reenviar_a }}</button></form>{% endif %}
+      <p class="caminhos-da-inscricao"><a href="{% url 'portal:selecao' inscricao.edital_id %}">Página do Edital</a>{% if cartao.resultado_publicado %} <a href="{% url 'portal:resultado' cartao.resultado_publicado %}">Resultado publicado</a>{% endif %}{% if inscricao.status != "RASCUNHO" %}{% if pode_abrir %} <a href="{% url 'interface:inscricao-recebida' inscricao.pk %}">Abrir a ficha</a>{% endif %}{% if pode_ver_percurso %} <a href="{% url 'interface:percurso' inscricao.edital_id inscricao.pk %}">Ver o percurso na seleção</a>{% endif %}{% endif %}</p>
+    </section>
+  </div>
+  <div class="recolhidos-do-cartao">
+    <details><summary>Protocolo, modalidade e arquivos</summary><dl>{% for rotulo, texto in cartao.dados %}<dt>{{ rotulo }}</dt><dd>{{ texto }}</dd>{% endfor %}</dl></details>
+    {% for trecho in cartao.trechos %}<details><summary>O que o Edital diz em «{{ trecho.titulo }}»</summary><blockquote>{{ trecho.texto|linebreaks }}</blockquote></details>
+    {% endfor %}{% for titulo, texto in cartao.outras_acoes %}<details><summary>{{ titulo }}</summary><p>{{ texto }}</p></details>
+    {% endfor %}
+    {% if resposta %}{% include "interface/apoio/_resposta.html" with texto=resposta chave=inscricao.pk para="Responda ao e-mail cadastrado: quem escreve de outro endereço pode não ser a pessoa." %}{% endif %}
+  </div>
+</details>
+{% endwith %}

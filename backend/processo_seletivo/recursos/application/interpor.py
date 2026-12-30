@@ -740,6 +740,15 @@ def situacao_do_prazo(inscricao, *, publicacao=None, resultado=None, agora=None)
     return PRAZO_ENCERRADO
 
 
+def prazo_da_publicacao(inscricao, publicacao, agora):
+    """Quando fecha, ou fechou, o prazo contra esta publicação; `None` se ela não admite recurso.
+
+    Para quem explica à pessoa por que não se recorre mais (247): a mesma conta da interposição.
+    """
+    janelas, so_negativas = _janelas_pertinentes(inscricao, publicacao, None, agora)
+    return None if so_negativas or not janelas else max(fecha for _abre, fecha in janelas)
+
+
 def _no_prazo(inscricao, publicacao, resultado, agora):
     """Se ainda cabe recorrer deste objeto **hoje**, pela janela declarada.
 

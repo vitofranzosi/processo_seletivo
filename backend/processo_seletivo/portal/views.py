@@ -2848,10 +2848,18 @@ def ler_a_situacao(registro, versao, *, agora):
     from processo_seletivo.agendamento.application.leitura import horarios_da_inscricao
 
     horarios = horarios_da_inscricao(registro)
+    passos = passo_da_etapa.passos_da_inscricao(
+        registro,
+        conteudo=versao.content,
+        resultados_visiveis=resultados_das_etapas,
+        agora=agora,
+    )
     efeito_de_cpf = efeito_da_inscricao(registro)
     return {
         "inscricao": registro,
         "horarios": horarios,
+        # O passo com as datas dele: o Apoio mostra até quando (247).
+        "passos": passos,
         "selecao": _selecao(versao),
         # O Perfil no começo da tela (177, FR-8110), do mesmo conteúdo vigente de onde saem o
         # canal e o cadastro reserva; vazio quando uma Retificação o retirou, e a linha some.
@@ -2899,12 +2907,7 @@ def ler_a_situacao(registro, versao, *, agora):
             # **O passo que falta numa Etapa restrita** (171, FR-7300): derivado aqui, sobre o
             # conteúdo vigente já lido; sem Etapa restrita que alcance a inscrição, nenhuma
             # consulta (FR-7311). Absorve o cartão de acesso ao vídeo da `166` (FR-7314).
-            passos=passo_da_etapa.passos_da_inscricao(
-                registro,
-                conteudo=versao.content,
-                resultados_visiveis=resultados_das_etapas,
-                agora=agora,
-            ),
+            passos=passos,
             # **O desfecho do próprio Edital**, o mesmo do Cronograma (achado de 16/12/2026):
             # com o Edital cancelado, a situação não promete resultado. Sem consulta a mais.
             desfecho_do_edital=desfecho_do_edital,

@@ -1037,6 +1037,12 @@ def trechos_do_edital(conteudo):
     return tuple(trechos)
 
 
+def trecho_do_recurso(conteudo):
+    """O que o Edital diz sobre recorrer, para onde a página só cita o título; vazio sem a seção."""
+    titulo, texto = _titulo_da_secao(conteudo, "recursos"), _texto_da_secao(conteudo, "recursos")
+    return (Trecho(titulo, texto),) if titulo and texto else ()
+
+
 ACESSO_AO_CURSO = "acesso-ao-curso"
 # As partes que o documento reúne sob a matrícula, com ela por último (241, FR-14302).
 _DA_MATRICULA = next(s for s in secoes.APRESENTACAO if s.principal == "matricula")

@@ -28,6 +28,7 @@ from processo_seletivo.seguranca.application.authorization import (
 )
 from processo_seletivo.shared import requisicao
 from processo_seletivo.shared.http import marcar_como_privada
+from processo_seletivo.unidades.application import identificacao
 
 CHAVE_DO_TERMO = "apoio_termo"
 CHAVE_DO_REENVIO = "apoio_reenvio"
@@ -85,7 +86,10 @@ def pessoa(request, conta_id):
         {
             "pessoa": lida,
             "cpf": mascarar_cpf(conta.cpf_normalizado) if conta.cpf_normalizado else "",
-            "blocos": [_bloco(ator, lida, situacao) for situacao in lida.situacoes],
+            "blocos": [_bloco(ator, lida, cartao) for cartao in lida.cartoes],
+            "exigem_acao": sum(1 for cartao in lida.cartoes if cartao.exige_acao),
+            "unidade": identificacao.da_unidade(ator.institution_scope).sigla
+            or ator.institution_scope,
             "editais": list({i.edital_id: i.edital for i in lida.inscricoes}.values()),
             "edital_escolhido": request.GET.get("edital", ""),
             "pode_abrir": ator.can("inscricao:consultar"),
@@ -104,9 +108,9 @@ def pessoa(request, conta_id):
     )
 
 
-def _bloco(ator, lida, situacao):
-    """Uma inscrição na página: o que pode, a resposta sugerida e se cabe reenviar a confirmação."""
-    inscricao = situacao.inscricao
+def _bloco(ator, lida, cartao):
+    """Uma inscrição na página: o cartão, a resposta sugerida e se cabe reenviar a confirmação."""
+    inscricao = cartao.inscricao
     tentativas = (
         confirmacao.tentativas(inscricao) if inscricao.status == Inscricao.Status.SUBMETIDA else []
     )
@@ -115,14 +119,11 @@ def _bloco(ator, lida, situacao):
     em_duvida = pendente and mensagens.confirmacao_em_duvida(inscricao)
     nao_saiu = pendente and not em_duvida
     return {
-        "inscricao": inscricao,
-        "titulo": _titulo(inscricao.edital),
-        "itens": situacao.itens,
-        "efeito": situacao.efeito,
+        "cartao": cartao,
         # Quem não consegue entrar também não recebe a resposta: ali se telefona.
         "resposta": ""
         if lida.acesso.impedida
-        else respostas.da_inscricao(situacao, confirmacao_nao_saiu=nao_saiu),
+        else respostas.da_inscricao(cartao, confirmacao_nao_saiu=nao_saiu),
         "confirmacao_nao_saiu": nao_saiu,
         "confirmacao_em_duvida": em_duvida,
         "reenviar_a": endereco_da_inscricao(inscricao) if pendente else "",
