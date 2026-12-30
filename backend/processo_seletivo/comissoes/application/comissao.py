@@ -7,6 +7,7 @@ autorizar, conferir o estado do Processo, reservar. O que fica aqui é só a reg
 from uuid import UUID
 
 from django.db import IntegrityError
+from django.db.models import Exists, OuterRef
 
 from processo_seletivo.auditoria.application import record_event
 from processo_seletivo.comissoes.application import comando_de_comissao, nao_encontrado
@@ -69,6 +70,23 @@ def auditar(*, ctx, actor, operation, aggregate, reason, correlation_id, idempot
     )
 
 
+def _exigir_que_possa_atuar(subjects, processo):
+    """Quem a unidade suspendeu não recebe função nela enquanto durar (249, FR-15210)."""
+    from django.contrib.auth import get_user_model
+
+    from processo_seletivo.seguranca.application.acessos import (
+        exigir_sem_suspensao_na_unidade,
+        suspensas_na_unidade,
+    )
+
+    suspensas = get_user_model().objects.filter(
+        Exists(suspensas_na_unidade(OuterRef("pk"), processo.institution_scope)),
+        username__in=list(subjects),
+    )
+    for pessoa in suspensas.order_by("first_name", "username")[:1]:
+        exigir_sem_suspensao_na_unidade(pessoa, processo.institution_scope)
+
+
 def adicionar_membro(
     *,
     actor,
@@ -98,6 +116,7 @@ def adicionar_membro(
     ) as ctx:
         if ctx.repetido:
             return MembroComissao.objects.get(pk=ctx.reserva.result_id), 201
+        _exigir_que_possa_atuar([identity_subject], ctx.processo)
         try:
             membro = MembroComissao.objects.create(
                 processo=ctx.processo,
@@ -174,6 +193,7 @@ def adicionar_varios(*, actor, processo_id, entradas, funcao, idempotency_key, c
                 processo=ctx.processo, ativo=True, identity_subject__in=list(vistos)
             ).values_list("identity_subject", flat=True)
         )
+        _exigir_que_possa_atuar(set(vistos) - ja, ctx.processo)
         criados = []
         for subject, rotulo in vistos.items():
             if subject in ja:
@@ -219,6 +239,8 @@ def alterar_funcao(*, actor, processo_id, membro_id, funcao, idempotency_key, co
             return membro, 200
         anterior = membro.funcao
         if anterior != funcao:
+            if funcao == Funcao.PRESIDENTE:
+                _exigir_que_possa_atuar([membro.identity_subject], ctx.processo)
             # As alocações dela **sobrevivem** ao rebaixamento — ao contrário da remoção, onde
             # são inativadas na mesma transação. Por isso elas contam aqui.
             _exigir_presidencia_apos(

@@ -33,8 +33,8 @@ distribuição, que não tem margem.
 {% endif %}
 
 {% if fora %}
-<div class="aviso" role="status"><p><strong>{{ fora|length }} {{ fora|length|plural:"pessoa da comissão ainda não consegue,pessoas da comissão ainda não conseguem" }} entrar no GPS.</strong>
-  Integrar a comissão não dá acesso à unidade.{% if quem_da_acesso %} Quem concede o acesso: {{ quem_da_acesso|join:", " }}.{% else %} Quem concede é a administração de acessos da unidade, que ainda não tem ninguém.{% endif %}</p>
+<div class="aviso" role="status"><p><strong>{{ fora|length }} {{ fora|length|plural:"pessoa da comissão não consegue,pessoas da comissão não conseguem" }} entrar no GPS.</strong>
+{% if quem_da_acesso %} Quem administra os acessos da unidade: {{ quem_da_acesso|join:", " }}.{% endif %}</p>
   {% comment %} Por motivo, e não por pessoa: com quarenta, a mesma explicação saía quarenta vezes. {% endcomment %}
   {% regroup fora by acesso as por_motivo %}
   <ul>{% for grupo in por_motivo %}<li><strong>{% for membro in grupo.list %}{% rotulo_ou_nome membro.display_label membro.identity_subject %}{% if not forloop.last %}, {% endif %}{% endfor %}</strong>: {{ grupo.grouper.texto }}. {{ grupo.grouper.resolve }}</li>{% endfor %}</ul></div>

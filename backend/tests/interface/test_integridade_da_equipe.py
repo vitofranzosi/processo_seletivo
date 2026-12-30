@@ -27,7 +27,8 @@ from processo_seletivo.comissoes.models import (
 from processo_seletivo.interface import andamento as a
 from processo_seletivo.processos.models import ProcessoSeletivo
 from processo_seletivo.resultados.application.prontidao import panorama_da_etapa
-from processo_seletivo.seguranca.acessos import ADMINISTRADOR_DE_ACESSOS, INTEGRANTE
+from processo_seletivo.seguranca.acessos import ADMINISTRADOR_DE_ACESSOS
+from processo_seletivo.seguranca.models import SuspensaoNaUnidade
 from tests.fixtures.andamento import certame_p1, certame_s1
 from tests.fixtures.comissao import alocar_em, constituir
 from tests.fixtures.deliberacao import distribuir_na_hetero
@@ -408,33 +409,43 @@ def _membro(processo, subject, funcao=Funcao.MEMBRO, rotulo=""):
     )
 
 
+def _suspender(alguem, escopo):
+    return SuspensaoNaUnidade.objects.create(
+        pessoa=alguem,
+        escopo=escopo,
+        suspensa_em=timezone.now(),
+        suspensa_por="teste",
+        motivo="m",
+    )
+
+
 def test_as_telas_dizem_quem_nao_entra_e_quem_resolve(client, seletor_ligado, processo_a, edital_a):
-    """SC-8202, e a palavra não depende da cor."""
+    """SC-8202, e a palavra não depende da cor. Desde a `249`, integrar a comissão basta."""
     ana = pessoa("prov-ana", nome="Ana Costa", email="ana@ifes.edu.br")
     bia = pessoa("prov-bia", nome="Bia Reis", email="bia@ifes.edu.br")
     celso = pessoa("prov-celso", nome="Celso Viana", email="celso@ifes.edu.br")
-    vincular(bia, processo_a.institution_scope, INTEGRANTE)
     vincular(celso, processo_a.institution_scope, ADMINISTRADOR_DE_ACESSOS)
     _membro(processo_a, ana.username, Funcao.PRESIDENTE)
     _membro(processo_a, bia.username)
+    _suspender(ana, processo_a.institution_scope)
     identificar(client, "carlos", ["gestor"])
 
     comissao = texto(client.get(url_da_comissao(processo_a)))
     alocacao = texto(client.get(url_das_alocacoes(processo_a)))
 
-    assert "1 pessoa da comissão ainda não consegue entrar no GPS" in comissao
-    assert "Quem concede o acesso: Celso Viana" in comissao
+    assert "1 pessoa da comissão não consegue entrar no GPS" in comissao
+    assert "Quem administra os acessos da unidade: Celso Viana" in comissao
     for tela in (comissao, alocacao):
-        assert tela.count("ainda sem acesso à unidade") >= 1
-    assert "Bia Reis : ainda sem" not in comissao and "Ana Costa : ainda sem" in comissao
+        assert "com o acesso suspenso nesta unidade" in tela
+    assert "Bia Reis : " not in comissao and "Ana Costa : com o acesso suspenso" in comissao
 
 
-def test_o_vinculo_noutra_unidade_nao_serve(client, seletor_ligado, processo_a):
+def test_a_suspensao_noutra_unidade_nao_aparece(client, seletor_ligado, processo_a):
     ana = pessoa("prov-ana", nome="Ana Costa", email="ana@ifes.edu.br")
-    vincular(ana, "outra-unidade", INTEGRANTE)
+    _suspender(ana, "outra-unidade")
     _membro(processo_a, ana.username)
     identificar(client, "carlos", ["gestor"])
-    assert "ainda sem acesso à unidade" in texto(client.get(url_da_comissao(processo_a)))
+    assert "acesso suspenso" not in texto(client.get(url_da_comissao(processo_a)))
 
 
 def test_o_membro_antigo_sem_conta_aparece_como_tal(
@@ -454,20 +465,16 @@ def test_a_identidade_de_demonstracao_nao_e_dita_sem_acesso(
 ):
     identificar(client, "carlos", ["gestor"])
     tela = texto(client.get(url_da_comissao(processo_a)))
-    assert "sem conta institucional" in tela and "ainda não consegue" not in tela
+    assert "sem conta institucional" in tela and "não consegue entrar" not in tela
 
 
-def test_quem_faz_o_que_marca_a_presidencia_sem_acesso(client, gestor, p1):
+def test_quem_faz_o_que_marca_quem_esta_suspenso(client, gestor, p1):
+    """A presidência suspensa deixa de conduzir (249, FR-15213); o avaliador suspenso é marcado."""
     ana = pessoa("prov-ana", nome="Ana Costa", email="ana@ifes.edu.br")
-    _membro(p1["processo"], ana.username, Funcao.PRESIDENTE)
-
-    resposta = do_centro(client, p1["edital"], "carlos", ["gestor"])
-
-    assert "Ana Costa (ainda sem acesso à unidade)" in texto(resposta)
-    vincular(ana, p1["processo"].institution_scope, INTEGRANTE)
-    assert "ainda sem acesso à unidade" not in texto(
-        do_centro(client, p1["edital"], "carlos", ["gestor"])
-    )
+    MembroComissao.objects.filter(pk=p1["membros"]["joao"].pk).update(identity_subject=ana.username)
+    assert "acesso suspenso" not in texto(do_centro(client, p1["edital"]))
+    _suspender(ana, p1["processo"].institution_scope)
+    assert "Ana Costa (com o acesso suspenso)" in texto(do_centro(client, p1["edital"]))
 
 
 # --- por onde começar ------------------------------------------------------------------------

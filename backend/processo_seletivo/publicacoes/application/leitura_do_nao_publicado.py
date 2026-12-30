@@ -9,6 +9,11 @@ cair.
 
 Quem tem `rascunho:ler` não paga consulta nenhuma; para os demais a pergunta entra na própria
 consulta de quem lista, ou custa uma por requisição (FR-3526).
+
+**Quem entra só pela comissão conhece só os Processos dela** (249, FR-15203), publicados ou não. Os
+demais respondem como inexistentes: o que está publicado continua no portal, e a gestão mostraria
+mais do que ele. O recorte mora aqui porque é daqui que a lista, a visão e a porta de toda rota com
+Processo ou Edital já leem.
 """
 
 from enum import IntEnum
@@ -65,6 +70,8 @@ def editais_conhecidos(ator, consulta):
     """
     if _conhece_todos(ator):
         return consulta
+    if ator.so_pela_comissao:
+        return consulta.filter(_da_comissao(ator, "processo"))
     return consulta.filter(Q(_publicado()) | Q(_da_comissao(ator, "processo")))
 
 
@@ -76,6 +83,8 @@ def processos_conhecidos(ator, consulta):
     """
     if _conhece_todos(ator):
         return consulta
+    if ator.so_pela_comissao:
+        return consulta.filter(_da_comissao(ator, "pk"))
     com_publicacao = Exists(Publicacao.objects.filter(edital__processo=OuterRef("pk")))
     return consulta.filter(Q(com_publicacao) | Q(_da_comissao(ator, "pk")))
 
@@ -97,6 +106,8 @@ def alcance_do_edital(ator, edital_id):
     if linha is None:
         return Alcance.NENHUM
     tem_publicacao, da_comissao = linha
+    if ator.so_pela_comissao and not da_comissao:
+        return Alcance.NENHUM
     if tem_publicacao:
         return Alcance.CONTEUDO
     return Alcance.EXISTENCIA if da_comissao or ator.can(AUDITAR) else Alcance.NENHUM
@@ -106,11 +117,14 @@ def alcance_da_retificacao(ator, retificacao_id):
     """Publicada, é de todos do escopo; antes disso, só de quem lê o conteúdo (FR-3505, P-4)."""
     if le_o_conteudo(ator):
         return Alcance.CONTEUDO
-    publicada = Retificacao.objects.filter(
+    consulta = Retificacao.objects.filter(
         pk=retificacao_id,
         edital__institution_scope=ator.institution_scope,
         publication__isnull=False,
-    ).exists()
+    )
+    if ator.so_pela_comissao:
+        consulta = consulta.filter(_da_comissao(ator, "edital__processo"))
+    publicada = consulta.exists()
     return Alcance.CONTEUDO if publicada else Alcance.NENHUM
 
 

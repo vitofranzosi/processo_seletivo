@@ -289,9 +289,9 @@ def _resolucao_institucional(request, dados):
     """O ator institucional, os papéis dele, a pessoa e os escopos, recalculados (106, `D-006`).
 
     **Nada de papel na sessão.** O que a sessão guarda é a unidade ativa; os papéis vêm dos vínculos
-    vigentes ali, e por isso a revogação vale na requisição seguinte (`FR-3017`). Sem vínculo
-    vigente na unidade ativa não há ator — e a presidência de uma comissão, que se confere pelo
-    `subject` do ator, não alcança quem perdeu o acesso à unidade (`FR-3018`).
+    vigentes ali, e por isso a revogação vale na requisição seguinte (`FR-3017`). **Integrar a
+    comissão de um Processo que não terminou também basta** (249, FR-15200), só com a leitura desse
+    Processo. A unidade que suspendeu a pessoa não está entre as dela, com papel ou sem (FR-15208).
 
     **Sem provedor neste ambiente, a sessão se encerra** (`FR-3028`), pela razão da demonstração sem
     o seletor: a origem que deixou de ser admitida não volta a valer quando a configuração voltar.
@@ -320,19 +320,27 @@ def _resolucao_institucional(request, dados):
         else:
             _renovar_atividade(request)
             unidade = dados.get("unidade")
-            vigentes = acessos.vigentes_da_pessoa(pessoa.pk)
-            if not unidade and vigentes:
+            acesso = acessos.acesso_da_pessoa(pessoa)
+            escopos = acesso.escopos
+            if not unidade and escopos:
                 # Entrou sem acesso e o recebeu depois: a unidade ativa ainda não existia, e passa a
                 # ser a inicial da regra da 106 (`FR-3019`), sem precisar sair e entrar (107,
                 # `D-007`). Quem **tinha** unidade e perdeu o acesso nela não troca sozinho — a
                 # tela sem acesso oferece a troca, que vai à trilha.
-                unidade = acessos.unidade_inicial_de(vigentes)
+                unidade = acesso.unidade_inicial
                 request.session[CHAVE_SESSAO] = {**dados, "unidade": unidade}
-            papeis = sorted({papel for escopo, papel in vigentes if escopo == unidade})
-            escopos = sorted({escopo for escopo, _ in vigentes})
+            papeis = acesso.papeis_em(unidade)
             ator = None
-            if unidade and papeis:
-                ator = Actor(pessoa.username, unidade, acessos.permissoes_dos_papeis(papeis))
+            if unidade in escopos:
+                # Por papel, ou por integrar comissão de Processo que não terminou (249, FR-15200).
+                # O derivado não tem permissão nenhuma: o que ele pode vem do vínculo, objeto a
+                # objeto (FR-15201).
+                ator = Actor(
+                    pessoa.username,
+                    unidade,
+                    acessos.permissoes_dos_papeis(papeis),
+                    so_pela_comissao=acesso.so_pela_comissao(unidade),
+                )
             resultado = Resolucao(ator, papeis, pessoa, escopos)
     setattr(request, _ATOR_DA_REQUISICAO, resultado)
     return resultado
@@ -573,7 +581,8 @@ def entrar_institucional(request, identidade, *, correlation_id=""):
         return None
     externa = pessoa.identidade_externa_usada
     login(request, pessoa)
-    unidade = acessos.unidade_inicial(pessoa.pk)
+    acesso = acessos.acesso_da_pessoa(pessoa)
+    unidade = acesso.unidade_inicial
     request.session[CHAVE_SESSAO] = {
         "origem": ORIGEM_INSTITUCIONAL,
         "unidade": unidade,
@@ -585,7 +594,16 @@ def entrar_institucional(request, identidade, *, correlation_id=""):
     request.session[CHAVE_PRAZO] = {"entrada_em": instante, "atividade_em": instante}
     if hasattr(request, _ATOR_DA_REQUISICAO):
         delattr(request, _ATOR_DA_REQUISICAO)
-    _registrar_sessao("ENTRADA", pessoa.username, unidade, externa, timezone.now(), correlation_id)
+    _registrar_sessao(
+        "ENTRADA",
+        pessoa.username,
+        unidade,
+        externa,
+        timezone.now(),
+        correlation_id,
+        # Por que a pessoa entrou, para a pergunta que vem depois (249, FR-15205).
+        acesso="comissao" if acesso.so_pela_comissao(unidade) else "papel" if unidade else "",
+    )
     _contar_novidades(request, recomecar=True)
     return pessoa
 
@@ -608,7 +626,7 @@ def trocar_unidade(request, escopo, *, correlation_id=""):
         raise DomainError(
             "sem_sessao_institucional", "A troca de unidade é da entrada institucional.", 403
         )
-    if escopo not in acessos.escopos_vigentes(pessoa.pk):
+    if escopo not in acessos.acesso_da_pessoa(pessoa).escopos:
         raise DomainError(
             "sem_vinculo_no_escopo", "Você não tem acesso vigente nesta unidade.", 403
         )
@@ -649,7 +667,9 @@ def sair(request, *, correlation_id=""):
     encerrar(request)
 
 
-def _registrar_sessao(operacao, subject, escopo, externa, now, correlation_id, *, motivo=""):
+def _registrar_sessao(
+    operacao, subject, escopo, externa, now, correlation_id, *, motivo="", acesso=""
+):
     """Entrada, troca e saída na trilha (106, `D-010`).
 
     O agregado é a identidade externa usada, porque a trilha exige UUID e o `User` tem chave
@@ -669,7 +689,11 @@ def _registrar_sessao(operacao, subject, escopo, externa, now, correlation_id, *
         new_state="",
         new_revision=None,
         # O término por prazo diz qual dos dois venceu (107, `FR-3125`); a saída pelo botão, não.
-        detalhe={"provedor": externa.provedor, **({"motivo": motivo} if motivo else {})},
+        detalhe={
+            "provedor": externa.provedor,
+            **({"motivo": motivo} if motivo else {}),
+            **({"acesso": acesso} if acesso else {}),
+        },
     )
 
 
@@ -734,6 +758,8 @@ def contexto_identidade(request):
 
         todos = catalogo()
         nomes = [todos[p][0] for p in _resolucao_institucional(request, dados).papeis if p in todos]
+        if ator.so_pela_comissao:
+            nomes = ["Integrante de comissão"]
     else:
         nomes = [PAPEIS[p][0] for p in dados.get("papeis", []) if p in PAPEIS]
     return {

@@ -151,3 +151,42 @@ class ReservaDeTentativaInstitucional(models.Model):
 
     def __str__(self):
         return f"reserva institucional em {self.reservada_em.isoformat()}"
+
+
+class SuspensaoNaUnidade(_SoInclui):
+    """A suspensão de uma pessoa **numa** unidade, com quem, quando e por quê (249, FR-15209).
+
+    Tabela própria, e não uma coluna na `SuspensaoDePessoa`: aquela tem efeito global — `is_active`
+    e o fim das sessões —, e a unidade não corta o que a pessoa faz noutra (D-006). Não revoga
+    papel nem comissão: ficam vigentes e inertes ali. Aberta enquanto não houver a reversão.
+    """
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    pessoa = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="suspensoes_na_unidade"
+    )
+    escopo = models.CharField(max_length=100)
+    suspensa_em = models.DateTimeField()
+    suspensa_por = models.CharField(max_length=255)
+    motivo = models.TextField()
+
+    class Meta:
+        indexes = [models.Index(fields=["pessoa", "escopo"], name="suspensao_na_unidade")]
+
+    def __str__(self):
+        return f"suspensão de {self.pessoa_id} em {self.escopo}"
+
+
+class ReversaoDeSuspensaoNaUnidade(_SoInclui):
+    """O fim de uma suspensão na unidade. Uma por suspensão: a segunda o banco recusa."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    suspensao = models.OneToOneField(
+        SuspensaoNaUnidade, on_delete=models.PROTECT, related_name="reversao"
+    )
+    revertida_em = models.DateTimeField()
+    revertida_por = models.CharField(max_length=255)
+    motivo = models.TextField()
+
+    def __str__(self):
+        return f"reversão de {self.suspensao_id}"

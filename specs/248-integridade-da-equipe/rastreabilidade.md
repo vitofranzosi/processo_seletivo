@@ -11,8 +11,8 @@
 | FR-15105 | `I::test_desmarcar_na_matriz_quem_tem_pendencia_confere_antes`, `::test_o_botao_nenhum_da_coluna_tambem_confere`, `::test_sem_pendencia_a_matriz_grava_direto` |
 | FR-15106 | `I::test_a_concluida_nao_e_parada_e_nada_dela_muda` |
 | FR-15107, SC-8201 | `I::test_quem_ninguem_conhece_nao_entra`, `::test_na_lista_so_a_desconhecida_fica_de_fora`, `::test_o_email_que_salta_a_conferencia_grava_a_pessoa` |
-| FR-15108, FR-15109, SC-8202 | `I::test_as_telas_dizem_quem_nao_entra_e_quem_resolve`, `::test_o_vinculo_noutra_unidade_nao_serve`, `::test_a_identidade_de_demonstracao_nao_e_dita_sem_acesso` |
-| FR-15110 | `I::test_quem_faz_o_que_marca_a_presidencia_sem_acesso` |
+| FR-15108, FR-15109, SC-8202 | `I::test_as_telas_dizem_quem_nao_entra_e_quem_resolve`, `::test_a_suspensao_noutra_unidade_nao_aparece`, `::test_a_identidade_de_demonstracao_nao_e_dita_sem_acesso` |
+| FR-15110 | `I::test_quem_faz_o_que_marca_quem_esta_suspenso` |
 | FR-15111 | `I::test_sair_da_comissao_encerra_a_conferencia_com_trilha` |
 | FR-15112 | `I::test_o_processo_sem_presidencia_pede_a_comissao` |
 | FR-15113 | `I::test_a_etapa_impedida_leva_a_comissao` |
