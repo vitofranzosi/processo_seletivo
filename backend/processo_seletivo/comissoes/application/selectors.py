@@ -6,10 +6,12 @@ alocação com o conteúdo vigente, sem campo, sem sincronizador e sem cópia da
 
 from uuid import UUID
 
+from processo_seletivo.avaliacoes.domain.previsao import avaliacoes_previstas
 from processo_seletivo.comissoes.domain import funcoes
 from processo_seletivo.comissoes.domain.etapas import conteudo_vigente, etapas_vigentes
 from processo_seletivo.comissoes.models import AlocacaoEtapa, Funcao, MembroComissao
 from processo_seletivo.editais.domain.cronograma import periodo_da_etapa
+from processo_seletivo.editais.domain.documentos import NA_CONVOCACAO, do_momento
 from processo_seletivo.processos.models import Edital
 from processo_seletivo.shared.api.problems import DomainError
 from processo_seletivo.shared.texto import dobrar
@@ -144,12 +146,14 @@ def organizacao(processo):
 
     resultado = []
     for edital in editais_alocaveis(processo):
-        vigentes = _etapas_ou_nada(edital)
-        if vigentes is None:
+        try:
+            conteudo = conteudo_vigente(edital)
+        except DomainError:
             # Estado vazio de "não há Edital publicado" — distinto do de "o Edital publicado não
             # tem Etapas" (EC-008, EC-014).
             resultado.append({"edital": edital, "publicado": False, "etapas": []})
             continue
+        vigentes = {UUID(etapa["id"]): etapa for etapa in conteudo.get("stages") or []}
         ativos = membros(processo)
         etapas = []
         for etapa_id, dados in vigentes.items():
@@ -160,6 +164,9 @@ def organizacao(processo):
                     "id": etapa_id,
                     "nome": dados.get("name", ""),
                     "ordem": dados.get("order", 0),
+                    # Quantas avaliações o Edital pede por inscrição: o mínimo de gente apta que a
+                    # Etapa precisa, sem meta inventada (250, FR-15308; FR-042 da `011`).
+                    "previstas": avaliacoes_previstas(dados),
                     "alocacoes": do_grupo,
                     "total": len(do_grupo),
                     "sem_membros": not do_grupo,
@@ -168,7 +175,18 @@ def organizacao(processo):
                 }
             )
         etapas.sort(key=lambda e: (e["ordem"], e["nome"]))
-        resultado.append({"edital": edital, "publicado": True, "etapas": etapas})
+        resultado.append(
+            {
+                "edital": edital,
+                "publicado": True,
+                "etapas": etapas,
+                # Do conteúdo vigente, e não da linha do Edital: o documento que uma Retificação
+                # acrescenta não tem linha, e a conferência dele não teria a quem se designar.
+                "pede_documento": bool(
+                    do_momento(conteudo.get("documentRequirements"), NA_CONVOCACAO)
+                ),
+            }
+        )
     return resultado
 
 
@@ -299,7 +317,7 @@ def resumo_da_organizacao(organizacao, membros_ativos):
     }
 
 
-def matriz(processo, *, busca=""):
+def matriz(processo, *, busca="", edital_id=None, organizada=None):
     """A distribuição inteira: pessoas nas linhas, Etapas nas colunas, alocação no cruzamento.
 
     A organização por Etapa repetia a lista de avaliadores dentro de cada uma — com cinquenta
@@ -311,8 +329,11 @@ def matriz(processo, *, busca=""):
     `busca` filtra **linhas**. Quem some da tela não pode ser afetado pelo envio, e é por isso
     que o comando recebe o escopo do que foi desenhado em vez de deduzir a distribuição inteira.
     """
+    # `edital_id` mostra um Edital por vez (250), e `organizada` evita ler a organização de novo.
     colunas = []
-    for grupo in organizacao(processo):
+    for grupo in organizada if organizada is not None else organizacao(processo):
+        if edital_id is not None and str(grupo["edital"].id) != str(edital_id):
+            continue
         for etapa in grupo["etapas"]:
             colunas.append(
                 {

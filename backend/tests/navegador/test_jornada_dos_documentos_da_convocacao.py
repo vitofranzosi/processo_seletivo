@@ -326,14 +326,15 @@ def test_bolsista_devolve_a_ficha_o_alocado_confere_e_a_presidencia_aceita(
     membro = tela.gestao("joao")
     presidencia = tela.gestao("maria")
 
-    # A gestão aloca o membro à conferência, pela tela das alocações.
-    gestora.goto(tela.servidor.url + reverse("interface:alocacoes", args=[edital.processo_id]))
-    secao = gestora.locator("section", has_text="Conferência dos documentos da convocação")
+    # A gestão aloca o membro à conferência, pela Equipe do Processo.
+    equipe = reverse("interface:comissao", args=[edital.processo_id])
+    gestora.goto(f"{tela.servidor.url}{equipe}?ver=responsabilidades&edital={edital.id}")
+    secao = gestora.locator("section[aria-labelledby=conferencia-titulo]")
     from processo_seletivo.comissoes.models import MembroComissao
 
     joao = MembroComissao.objects.get(processo=edital.processo, identity_subject="joao")
     secao.locator("select[name=membro_id]").select_option(str(joao.id))
-    secao.get_by_role("button", name="Alocar à conferência").click()
+    secao.get_by_role("button", name="Designar para a conferência").click()
     gestora.wait_for_load_state()
     tela.capturar(gestora, "gestao-alocacao")
 

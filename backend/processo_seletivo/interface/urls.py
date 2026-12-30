@@ -29,6 +29,7 @@ from processo_seletivo.interface import (
     verificacao,
     views,
     views_confirmar_vagas,
+    views_da_equipe,
     views_da_nao_preenchida,
     views_da_sequencia,
     views_depois_da_vaga,
@@ -630,15 +631,18 @@ urlpatterns = [
     path("fragmentos/remover", views.fragmento_remover, name="fragmento-remover"),
     # A organização do trabalho (011). Nenhuma rota usa `etapas/` como segmento: a palavra já
     # significa "passo do compositor" em `editais/<uuid>/compor/<slug:etapa>` (D-009, D-015).
+    # Equipe do Processo (250): uma página no lugar de Comissão e Alocação por Etapa. O nome da rota
+    # continua `comissao`, que as outras telas citam; os endereços antigos levam a ela.
+    path("processos/<uuid:processo_id>/equipe", views_da_equipe.pagina, name="comissao"),
     path(
         "processos/<uuid:processo_id>/comissao",
-        views.comissao,
-        name="comissao",
+        views_da_equipe.endereco_antigo,
+        name="comissao-antiga",
     ),
     path(
         "processos/<uuid:processo_id>/alocacoes",
-        views.alocacoes,
-        name="alocacoes",
+        views_da_equipe.endereco_antigo,
+        name="alocacoes-antiga",
     ),
     path(
         "processos/<uuid:processo_id>/auditoria",

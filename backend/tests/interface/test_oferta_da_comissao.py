@@ -27,10 +27,10 @@ def test_quem_nao_gere_nao_recebe_a_oferta_no_painel(client, seletor_ligado, pro
     corpo = client.get(detalhe(processo_a)).content.decode()
 
     assert COMISSAO not in corpo
-    assert reverse("interface:alocacoes", args=[processo_a.id]) not in corpo
+    assert reverse("interface:comissao", args=[processo_a.id]) not in corpo
     # E a recusa da rota permanece: esconder o link é conveniência, não fronteira (FR-002). O que
     # mudou foi só o número dela — ela passou a dizer o que falta (033, `FR-478`).
-    assert client.get(reverse("interface:alocacoes", args=[processo_a.id])).status_code == 403
+    assert client.get(reverse("interface:comissao", args=[processo_a.id])).status_code == 403
 
 
 def test_o_gestor_continua_recebendo_a_oferta_no_painel(client, seletor_ligado, processo_a):
@@ -38,8 +38,8 @@ def test_o_gestor_continua_recebendo_a_oferta_no_painel(client, seletor_ligado, 
 
     corpo = client.get(detalhe(processo_a)).content.decode()
 
-    assert reverse("interface:alocacoes", args=[processo_a.id]) in corpo
-    assert client.get(reverse("interface:alocacoes", args=[processo_a.id])).status_code == 200
+    assert reverse("interface:comissao", args=[processo_a.id]) in corpo
+    assert client.get(reverse("interface:comissao", args=[processo_a.id])).status_code == 200
 
 
 def test_a_presidente_sem_papel_sistemico_recebe_a_oferta_no_painel(
@@ -50,7 +50,7 @@ def test_a_presidente_sem_papel_sistemico_recebe_a_oferta_no_painel(
 
     corpo = client.get(detalhe(processo_a)).content.decode()
 
-    assert reverse("interface:alocacoes", args=[processo_a.id]) in corpo
+    assert reverse("interface:comissao", args=[processo_a.id]) in corpo
 
 
 def test_quem_apenas_integra_a_comissao_nao_recebe_a_oferta_na_lista(

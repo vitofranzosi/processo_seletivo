@@ -451,9 +451,7 @@ QUEM_CARREGA = {
         f"interface/telas/{tela}.css": {f"{tela.replace('-', '_')}.html"}
         for tela in (
             "agenda",
-            "alocacoes",
             "assistente",
-            "comissao",
             "compor-anexos",
             "compor-conteudo",
             "compor-cronograma",
@@ -462,6 +460,8 @@ QUEM_CARREGA = {
             "compor-revisao",
             # A confirmação de vagas em lote (251).
             "confirmar-vagas",
+            # Comissão e Alocação por Etapa viraram uma página (250).
+            "equipe",
             "duvidas",
             "inscricao-detalhe",
             # O kit de divulgação (111).

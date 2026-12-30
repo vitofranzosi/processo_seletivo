@@ -31,7 +31,8 @@ PORTAL = RAIZ / "portal/templates/portal"
 DA_115 = [
     TEMPLATES / "convocacao_documentos.html",
     TEMPLATES / "convocacao.html",
-    TEMPLATES / "alocacoes.html",
+    TEMPLATES / "_equipe_matriz.html",
+    TEMPLATES / "_equipe_responsabilidades.html",
     PORTAL / "convocacao.html",
     # A `118`: a lista da `115` virou cinco blocos e um cartão por documento, e os textos de cada
     # item e de cada momento da chamada moram na projeção (FR-3751). O parcial de antes,
@@ -83,7 +84,8 @@ PROIBIDOS = {
 DA_GESTAO = {
     TEMPLATES / "convocacao_documentos.html",
     TEMPLATES / "convocacao.html",
-    TEMPLATES / "alocacoes.html",
+    TEMPLATES / "_equipe_matriz.html",
+    TEMPLATES / "_equipe_responsabilidades.html",
     *DA_216,
 }
 

@@ -50,7 +50,7 @@ def url_da_comissao(processo):
 
 
 def url_das_alocacoes(processo):
-    return reverse("interface:alocacoes", args=[processo.id])
+    return reverse("interface:comissao", args=[processo.id])
 
 
 def tirar(gestor, p1, nome="joao", chave="saida-248-0000000001"):
@@ -84,6 +84,13 @@ def reenviar(client, destino, resposta):
     for nome, valor in campos(resposta):
         dados.setdefault(nome, []).append(html.unescape(valor))
     return client.post(destino, dados)
+
+
+def escolhidas(resposta):
+    return [
+        html.unescape(v)
+        for v in re.findall(r'name="escolhida" value="([^"]*)"', resposta.content.decode())
+    ]
 
 
 def do_centro(client, edital, subject="maria", papeis=()):
@@ -278,7 +285,7 @@ def test_o_botao_nenhum_da_coluna_tambem_confere(client, gestor, p1):
         },
     )
     assert resposta.status_code == 200
-    assert "Confira antes de salvar a alocação" in texto(resposta)
+    assert "Confira antes de salvar" in texto(resposta)
 
 
 def test_sem_pendencia_a_matriz_grava_direto(client, gestor, p1):
@@ -324,7 +331,7 @@ def test_sair_da_comissao_encerra_a_conferencia_com_trilha(gestor, p1):
 @pytest.fixture
 def sem_seletor(monkeypatch):
     """A porta da inclusão como em produção, sem encerrar a sessão de quem testa."""
-    from processo_seletivo.interface import views
+    from processo_seletivo.interface import views_da_equipe as views
 
     class Porta:
         def __getattr__(self, nome):
@@ -339,25 +346,23 @@ def sem_seletor(monkeypatch):
     return lambda: monkeypatch.setattr(views, "identidade", Porta())
 
 
-@pytest.mark.parametrize("confirmado", ["", "1"], ids=["conferencia", "salto"])
-def test_quem_ninguem_conhece_nao_entra(
-    client, seletor_ligado, processo_a, sem_seletor, confirmado
-):
+@pytest.mark.parametrize("passo", ["", "confirmar"], ids=["conferencia", "salto"])
+def test_quem_ninguem_conhece_nao_entra(client, seletor_ligado, processo_a, sem_seletor, passo):
     """SC-8201: também quando o pedido salta a conferência."""
     identificar(client, "carlos", ["gestor"])
     sem_seletor()
     resposta = client.post(
         url_da_comissao(processo_a),
         {
-            "acao": "incluir",
-            "identity_subject": "André Paiva",
-            "funcao": "PRESIDENTE",
-            "confirmado": confirmado,
+            "acao": "adicionar",
+            "escolhida": "André Paiva,",
+            "preside": "André Paiva",
+            "passo": passo,
         },
     )
-    assert "Use o e-mail institucional completo" in texto(resposta)
+    assert "ninguém que já entrou no GPS tem este e-mail" in texto(resposta)
     corpo = resposta.content.decode()
-    assert 'value="André Paiva"' in corpo
+    assert 'value="André Paiva,"' in corpo
     assert not MembroComissao.objects.exists()
 
 
@@ -369,11 +374,13 @@ def test_na_lista_so_a_desconhecida_fica_de_fora(client, seletor_ligado, process
 
     resposta = client.post(
         destino,
-        {"acao": "incluir_lote", "lista": "ana.costa@ifes.edu.br\nninguem", "funcao": "MEMBRO"},
+        {"acao": "adicionar", "passo": "colar", "colada": "ana.costa@ifes.edu.br\nninguem"},
     )
 
-    assert "não será incluída" in texto(resposta) and "1 pessoa" in texto(resposta)
-    assert reenviar(client, destino, resposta).status_code == 302
+    assert "não entra" in texto(resposta) and "Adicionar 1 pessoa" in texto(resposta)
+    entram = {"acao": "adicionar", "passo": "confirmar", "escolhida": escolhidas(resposta)}
+    depois = client.post(destino, entram, follow=True)
+    assert "Ficou de fora: ninguem não entra" in texto(depois)
     assert [m.identity_subject for m in MembroComissao.objects.all()] == [ana.username]
 
 
@@ -386,10 +393,9 @@ def test_o_email_que_salta_a_conferencia_grava_a_pessoa(
     client.post(
         url_da_comissao(processo_a),
         {
-            "acao": "incluir",
-            "identity_subject": "ana.costa@ifes.edu.br",
-            "funcao": "MEMBRO",
-            "confirmado": "1",
+            "acao": "adicionar",
+            "escolhida": "ana.costa@ifes.edu.br",
+            "passo": "confirmar",
         },
     )
     assert MembroComissao.objects.get().identity_subject == ana.username
@@ -430,14 +436,14 @@ def test_as_telas_dizem_quem_nao_entra_e_quem_resolve(client, seletor_ligado, pr
     _suspender(ana, processo_a.institution_scope)
     identificar(client, "carlos", ["gestor"])
 
-    comissao = texto(client.get(url_da_comissao(processo_a)))
-    alocacao = texto(client.get(url_das_alocacoes(processo_a)))
+    tela = texto(client.get(url_da_comissao(processo_a)))
 
-    assert "1 pessoa da comissão não consegue entrar no GPS" in comissao
-    assert "Quem administra os acessos da unidade: Celso Viana" in comissao
-    for tela in (comissao, alocacao):
-        assert "com o acesso suspenso nesta unidade" in tela
-    assert "Bia Reis : " not in comissao and "Ana Costa : com o acesso suspenso" in comissao
+    assert "Ana Costa: com o acesso suspenso nesta unidade" in tela
+    assert "Fale com Celso Viana." in tela
+    assert "Com o acesso suspenso nesta unidade" in tela, "e também na linha da pessoa"
+    assert "Bia Reis: " not in tela
+    # Quem preside não consegue agir: a página diz quem responde enquanto isso (227).
+    assert "A presidência está com o acesso suspenso" in tela
 
 
 def test_a_suspensao_noutra_unidade_nao_aparece(client, seletor_ligado, processo_a):
@@ -455,9 +461,8 @@ def test_o_membro_antigo_sem_conta_aparece_como_tal(
     _membro(processo_a, "André Paiva")
     identificar(client, "carlos", ["gestor"])
     sem_seletor()
-    assert "sem conta institucional. O que foi digitado não é de ninguém" in texto(
-        client.get(url_da_comissao(processo_a))
-    )
+    tela = texto(client.get(url_da_comissao(processo_a)))
+    assert "André Paiva: sem conta institucional O que foi digitado não é de ninguém" in tela
 
 
 def test_a_identidade_de_demonstracao_nao_e_dita_sem_acesso(
@@ -465,7 +470,7 @@ def test_a_identidade_de_demonstracao_nao_e_dita_sem_acesso(
 ):
     identificar(client, "carlos", ["gestor"])
     tela = texto(client.get(url_da_comissao(processo_a)))
-    assert "sem conta institucional" in tela and "não consegue entrar" not in tela
+    assert "Sem conta institucional" in tela and "não é de ninguém" not in tela
 
 
 def test_quem_faz_o_que_marca_quem_esta_suspenso(client, gestor, p1):
@@ -510,9 +515,9 @@ def test_a_etapa_impedida_leva_a_comissao(client, gestor, p1):
 def test_incluir_em_lote_confirma_o_que_fez(client, seletor_ligado, processo_a):
     identificar(client, "carlos", ["gestor"])
     destino = url_da_comissao(processo_a)
-    resposta = client.post(destino, {"acao": "incluir_lote", "lista": "ana", "funcao": "MEMBRO"})
-    resposta = reenviar(client, destino, resposta)
-    assert "Membros incluídos na comissão." in texto(client.get(resposta.url))
+    envio = {"acao": "adicionar", "escolhida": ["ana", "bia"], "passo": "confirmar"}
+    resposta = client.post(destino, envio)
+    assert "2 pessoas na equipe: ana, bia." in texto(client.get(resposta.url))
 
 
 def test_duas_avaliacoes_uma_parada_e_outra_em_curso(

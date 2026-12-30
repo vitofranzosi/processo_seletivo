@@ -24,11 +24,10 @@ da 104. O andamento de cada Edital — fase, mapa, providências — fica na pá
        condições de antes: a comissão e a supervisão para quem gere (011, a regra da 033), a auditoria
        para quem audita; sem nenhum, o grupo não vem, nem vazio (FR-1776 da 078). {% endcomment %}
     {% if pode_gerir_comissao or pode_auditar %}
-    <nav class="processo-acessos" aria-label="Comissão e supervisão">
+    <nav class="processo-acessos" aria-label="Equipe e supervisão">
       {% if pode_gerir_comissao %}
       <a class="acao" href="{% url 'interface:supervisao' processo.id %}">Supervisão</a>
-      <a class="acao" href="{% url 'interface:comissao' processo.id %}">Comissão</a>
-      <a class="acao" href="{% url 'interface:alocacoes' processo.id %}">Alocação por Etapa</a>
+      <a class="acao" href="{% url 'interface:comissao' processo.id %}">Equipe</a>
       {% endif %}
       {% if pode_auditar %}<a class="acao" href="{% url 'interface:auditoria-comissao' processo.id %}">Auditoria da comissão</a>{% endif %}
     </nav>

@@ -590,6 +590,7 @@ requisito só a fixa.
   presidência ativa; **alocar membros à Etapa** (linha 9), ação de quem conduz quando a Etapa tem
   inscrição a avaliar e nenhum membro alocado; **incluir na agenda publicada quem passou a participar**
   (linha 37), ação de quem conduz.
+  *(Emendada em 30/12/2026 pela `250`, FR-15328: a linha 9 se chama "Designar avaliadores".)*
 - **FR-9822** *(decidida na `Q-MA-3`)*: Os **atos do documento** — continuar
   a elaboração (linhas 1, 2, 7), homologar o Edital (linha 3), conferir e publicar o Edital (linha 4),
   concluir e submeter a Retificação (linha 10), corrigir a Retificação devolvida (linha 11), com o

@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 from django.urls import reverse
 
-from tests.interface.folha import FOLHA_COMUM, PORTAL_CSS, estilo_do_bloco
+from tests.interface.folha import FOLHA_COMUM, PORTAL_CSS
 from tests.interface.test_acessibilidade import sem_prosa
 from tests.interface.test_corte import _emitir_pela_tela, cliente_no_corte  # noqa: F401
 
@@ -174,7 +174,6 @@ def test_fora_da_barra_a_acao_de_linha_continua_pequena():
     [
         ("inscricoes.html", "Filtrar"),
         ("distribuicao.html", "Filtrar"),
-        ("comissao.html", "Filtrar"),
         ("matriculas.html", "Ver o que sairá vazio"),
     ],
 )
@@ -271,15 +270,6 @@ def test_o_campo_curto_do_requerimento_nao_estica_a_linha():
 
     assert "auto-fill" in grade, "`auto-fit` recolhe a coluna vazia e estica o campo sozinho"
     assert regra(".grade-de-campos .largo>:is(input,select)", FOLHA_DO_PORTAL) == "max-width:40rem"
-
-
-def test_os_campos_da_comissao_tem_largura_pelo_conteudo():
-    corpo = (GESTAO / "comissao.html").read_text()
-
-    assert '<input id="identity_subject" name="identity_subject" type="text"' in corpo
-    assert '<input id="display_label" name="display_label" type="text"' in corpo
-    # A regra é da tela, no arquivo que o bloco dela carrega desde a 091, e é a única dele.
-    assert estilo_do_bloco(corpo).strip() == "#identity_subject{max-width:20rem}"
 
 
 def test_o_campo_de_arquivo_nao_herda_a_largura_da_linha():

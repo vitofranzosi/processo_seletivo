@@ -36,6 +36,8 @@ def comeca_pelo_titulo(corpo):
     # sendo a primeira coisa que se lê.
     if resto.startswith('<div class="piloto-ds'):
         resto = resto.split(">", 1)[1].lstrip()
+    if resto.startswith("<header"):
+        resto = resto.split(">", 1)[1].lstrip()
     return resto.startswith("<h1>")
 
 
@@ -62,62 +64,19 @@ def abrir(client, rota, *args):
 
 
 def test_na_comissao_a_trilha_sobe_ao_cabecalho(client, seletor_ligado, cenario):
-    """`FR-1780`, `FR-1781`, `SC-692`: GPS › Processos Seletivos › código › Comissão."""
+    """`FR-1780`, `FR-1781`, `SC-692`: GPS › Processos Seletivos › código › Equipe."""
     identificar(client, "maria", [])
     processo = cenario["processo"]
     corpo = abrir(client, "interface:comissao", processo.id)
 
     trilha = trilha_unica_no_cabecalho(corpo)
     niveis_em_ordem(trilha, ate_o_processo(processo))
-    assert trilha.rstrip().endswith('<span aria-current="page">Comissão</span>')
+    assert trilha.rstrip().endswith('<span aria-current="page">Equipe</span>')
     assert comeca_pelo_titulo(corpo)
+    # A matriz é larga: a barra fica no topo em qualquer largura (`FR-1784`, DP-4 da 076).
+    assert '<div class="shell shell-barra-no-topo">' in corpo and "shell.js" not in corpo
     # A seção é a do endereço: a barra e a trilha dizem a mesma coisa.
     assert f'<a href="{reverse("interface:lista")}" aria-current="true">' in barra(corpo)
-
-
-@pytest.mark.parametrize(
-    "envio",
-    [
-        {"acao": "incluir", "identity_subject": "nova.pessoa", "funcao": "MEMBRO"},
-        {"acao": "incluir_lote", "lista": "nova.pessoa\noutra.pessoa", "funcao": "MEMBRO"},
-    ],
-    ids=["um", "lista"],
-)
-def test_na_conferencia_a_trilha_passa_pela_comissao(client, seletor_ligado, cenario, envio):
-    """`FR-1780`, `FR-1781`, `FR-1789`: a conferência, de um e da lista, com a Comissão a um clique;
-    o conteúdo dela não muda."""
-    identificar(client, "maria", [])
-    processo = cenario["processo"]
-    resposta = client.post(
-        reverse("interface:comissao", args=[processo.id]),
-        {**envio, "chave_idempotencia": "conferir-079"},
-    )
-    corpo = resposta.content.decode()
-
-    trilha = trilha_unica_no_cabecalho(corpo)
-    comissao = reverse("interface:comissao", args=[processo.id])
-    niveis_em_ordem(trilha, [*ate_o_processo(processo), f'<a href="{comissao}">Comissão</a> ›'])
-    assert trilha.rstrip().endswith('<span aria-current="page">Conferir</span>')
-    assert comeca_pelo_titulo(corpo)
-    assert "<h1>Confira antes de incluir</h1>" in corpo
-    assert "Cancelar e voltar" in conteudo(corpo)
-
-
-def test_na_alocacao_a_trilha_sobe_e_a_barra_continua_no_topo(client, seletor_ligado, cenario):
-    """`FR-1780`, `FR-1781`, `FR-1784`: a trilha no cabeçalho, e a barra no topo em qualquer
-    largura, sem o script da preferência (DP-4 da 076)."""
-    identificar(client, "maria", [])
-    processo = cenario["processo"]
-    corpo = abrir(client, "interface:alocacoes", processo.id)
-
-    trilha = trilha_unica_no_cabecalho(corpo)
-    niveis_em_ordem(trilha, ate_o_processo(processo))
-    assert trilha.rstrip().endswith('<span aria-current="page">Alocação por Etapa</span>')
-    assert comeca_pelo_titulo(corpo)
-    assert '<div class="shell shell-barra-no-topo">' in corpo
-    assert "shell.js" not in corpo
-    # A trilha não entra na moldura da matriz.
-    assert "Trilha de navegação" not in corpo.split('<div class="distribuicao-moldura">')[1]
 
 
 def test_na_distribuicao_a_trilha_passa_pelo_edital(client, seletor_ligado, cenario):
@@ -224,91 +183,4 @@ def test_nenhuma_acao_da_distribuicao_sai_do_lugar():
     assert corpo.count('class="botao"') == 4
 
 
-# ---- a Comissão ------------------------------------------------------------------------------
-
-
-def secao_dos_membros(corpo):
-    return (
-        conteudo(corpo)
-        .split('<section aria-labelledby="membros-titulo">')[1]
-        .split("</section>")[0]
-    )
-
-
-def test_os_membros_tem_titulo_com_a_comissao_inteira(
-    client, seletor_ligado, processo_a, comissao_de_a
-):
-    """`FR-1787`: "Membros (2)", com o filtro e a lista sob ele, antes das seções de inclusão; o
-    título conta a comissão inteira, inclusive filtrada."""
-    identificar(client, "maria", [])
-    corpo = abrir(client, "interface:comissao", processo_a.id)
-    secao = secao_dos_membros(corpo)
-
-    assert '<h2 id="membros-titulo">Membros (2)</h2>' in secao
-    assert 'class="filtro" role="search"' in secao
-    assert 'aria-label="Membros da comissão"' in secao
-    assert conteudo(corpo).index("membros-titulo") < conteudo(corpo).index("adicionar-titulo")
-
-    filtrada = client.get(
-        reverse("interface:comissao", args=[processo_a.id]) + "?q=joao"
-    ).content.decode()
-    assert '<h2 id="membros-titulo">Membros (2)</h2>' in filtrada
-    assert "1 de 2 membros." in secao_dos_membros(filtrada)
-
-
-def test_comissao_vazia_nao_tem_filtro_e_leva_a_inclusao(client, seletor_ligado, processo_a):
-    """`FR-1788`: sem ninguém, nada a procurar; o estado vazio leva ao formulário, logo abaixo."""
-    identificar(client, "carlos", ["gestor"])
-    corpo = abrir(client, "interface:comissao", processo_a.id)
-    secao = secao_dos_membros(corpo)
-
-    assert '<h2 id="membros-titulo">Membros (0)</h2>' in secao
-    assert 'role="search"' not in secao
-    assert "Só quem está sem Etapa" not in corpo
-    assert (
-        '<p class="vazio" role="status">Esta comissão ainda não tem membros.\n'
-        '  <a href="#adicionar-titulo">Adicionar membro</a></p>'
-    ) in secao
-    assert '<h2 id="adicionar-titulo">Adicionar membro</h2>' in conteudo(corpo)
-
-
-def test_recorte_vazio_mantem_o_filtro(client, seletor_ligado, processo_a, comissao_de_a):
-    """`FR-1788`: com membros, o filtro continua, para ser desfeito, e o vazio é o do filtro."""
-    identificar(client, "maria", [])
-    corpo = client.get(
-        reverse("interface:comissao", args=[processo_a.id]) + "?q=ninguem"
-    ).content.decode()
-    secao = secao_dos_membros(corpo)
-
-    assert 'role="search"' in secao
-    assert "Limpar" in secao
-    assert '<p class="vazio" role="status">Nenhum membro corresponde ao filtro.</p>' in secao
-    assert "Esta comissão ainda não tem membros." not in secao
-
-
 # ---- a Alocação ------------------------------------------------------------------------------
-
-
-def test_a_alocacao_salva_alocacao(client, seletor_ligado, cenario):
-    """`FR-1790`: o botão depois da matriz diz o que faz, no mesmo desenho."""
-    identificar(client, "maria", [])
-    corpo = abrir(client, "interface:alocacoes", cenario["processo"].id)
-
-    botao = '<button type="submit" class="botao">Salvar alocação</button>'
-    assert f'<p class="salvar">{botao}</p>' in corpo
-    assert "Salvar distribuição" not in corpo
-    depois_da_matriz = corpo.split("</table>")[-1]
-    assert "Salvar alocação" in depois_da_matriz
-
-
-def test_sem_presidencia_a_alocacao_continua_sem_botao(client, seletor_ligado, gestor, processo_a):
-    """`FR-1790`: as mesmas condições — sem presidência, nada a salvar."""
-    from tests.fixtures.comissao import constituir
-
-    constituir(gestor, processo_a, [("joao", "MEMBRO")])
-    identificar(client, "carlos", ["gestor"])
-    corpo = abrir(client, "interface:alocacoes", processo_a.id)
-
-    assert "Salvar alocação" not in corpo
-    # "alocar" desde a 081 (`FR-1822`): é o ato desta tela, como o botão diz desde a 079.
-    assert "Designe a presidência antes de alocar" in corpo

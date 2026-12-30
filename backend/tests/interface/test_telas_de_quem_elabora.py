@@ -375,5 +375,5 @@ def test_sem_secao_do_processo_a_faixa_nao_vem(client, seletor_ligado, edital):
     # Desde a 147 o grupo mora no topo, nomeado "Comissão e supervisão" (FR-5300).
     faixa = conteudo(corpo).split('<nav class="processo-acessos"')[1].split("</nav>")[0]
     processo = edital.processo
-    for rota in ("interface:supervisao", "interface:comissao", "interface:alocacoes"):
+    for rota in ("interface:supervisao", "interface:comissao", "interface:comissao"):
         assert reverse(rota, args=[processo.id]) in faixa, rota

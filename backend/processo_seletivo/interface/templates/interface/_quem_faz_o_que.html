@@ -46,7 +46,7 @@ verifica (FR-6909, FR-6922). Lista, e não tabela, para caber a 375 px (UX-723).
       {% for etapa in frente.etapas %}
       <li class="qf-linha"><strong>{{ etapa.nome }}:</strong>
         {% if etapa.alocados %}{% for al in etapa.alocados %}{% if al.quem.subject == ator_subject %}você{% else %}{{ al.quem.nome }}{% endif %}{% if al.quem.suspensa %} <span class="qf-sem-ninguem">(com o acesso suspenso)</span>{% endif %} <span class="qf-bases">({{ al.quem.texto_das_bases }}{% if al.pendentes is not None %} · {% if al.pendentes %}{{ al.pendentes }} pendente{{ al.pendentes|pluralize }}{% else %}nada pendente{% endif %}{% endif %})</span>{% if not forloop.last %}; {% endif %}{% endfor %}.
-        {% elif etapa.sem_ninguem %}<span class="qf-sem-ninguem"><span aria-hidden="true">!</span> Sem ninguém alocado.</span>{% if etapa.url_da_base %} <a href="{{ etapa.url_da_base }}">Alocação por Etapa</a>{% endif %}
+        {% elif etapa.sem_ninguem %}<span class="qf-sem-ninguem"><span aria-hidden="true">!</span> Sem avaliador designado.</span>{% if etapa.url_da_base %} <a href="{{ etapa.url_da_base }}">Designar avaliadores</a>{% endif %}
         {% else %}<span class="cc-fraco">ninguém alocado.</span>{% endif %}
       </li>
       {% endfor %}

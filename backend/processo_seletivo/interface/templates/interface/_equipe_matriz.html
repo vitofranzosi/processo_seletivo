@@ -1,0 +1,43 @@
+{% load interface_extras %}
+<form method="post" action="{% url 'interface:comissao' processo.id %}" id="matriz-da-equipe">
+  {% csrf_token %}
+  <input type="hidden" name="acao" value="distribuir"><input type="hidden" name="q" value="{{ busca }}">
+  <input type="hidden" name="edital" value="{{ escolhido.id }}"><input type="hidden" name="chave_idempotencia" value="{{ chave_idempotencia }}">
+  {% for linha in linhas %}<input type="hidden" name="escopo_membro" value="{{ linha.membro.id }}">{% if not linha.confere_em_parte %}<input type="hidden" name="confere_no_escopo" value="{{ linha.membro.id }}">{% endif %}{% endfor %}
+  {% for coluna in colunas %}<input type="hidden" name="escopo_etapa" value="{{ coluna.chave }}">{% endfor %}
+  {% if com_conferencia %}<input type="hidden" name="escopo_conferencia" value="{{ escolhido.id }}">{% endif %}
+  <div class="equipe-moldura" tabindex="0" role="region" aria-label="Quem atua em cada Etapa">
+  <table class="equipe-matriz">
+    <caption class="oculto">Marque em que cada pessoa atua{% if escolhido %}, no Edital {{ escolhido.number }}/{{ escolhido.year }}{% endif %}</caption>
+    <thead><tr><th scope="col">Pessoa</th>
+      {% for c in colunas %}<th scope="col" id="etapa-{{ c.etapa_id }}" class="equipe-etapa"><span>{{ c.nome }}</span>
+        <small class="{% if c.faltam %}equipe-falta{% else %}equipe-certo{% endif %}"><span aria-hidden="true">{% if c.faltam %}!{% else %}✓{% endif %}</span> {{ c.aptas }} {{ c.aptas|plural:"apta,aptas" }}{% if c.previstas > 1 %}, pede {{ c.previstas }}{% endif %}{% if c.faltam %}<span class="oculto">, falta gente</span>{% endif %}</small>
+        <span class="equipe-na-coluna"><a href="{% url 'interface:distribuicao' c.edital.id c.etapa_id %}" aria-label="Distribuir inscrições de {{ c.nome }}, Edital {{ c.edital.number }}/{{ c.edital.year }}">Distribuir</a>
+        {% if aberto and presidentes and linhas|length > 1 %}<button type="submit" class="equipe-ligacao" name="{% if c.todas %}coluna_nenhum{% else %}coluna_todos{% endif %}" value="{{ c.chave }}" data-coluna="{{ c.nome }}" aria-label="{% if c.todas %}Limpar: desmarcar todas em {{ c.nome }}{% else %}Marcar todas em {{ c.nome }}, menos quem preside{% endif %}">{% if c.todas %}Limpar{% else %}Marcar{% endif %}</button>{% endif %}</span></th>{% endfor %}
+      {% if com_conferencia %}<th scope="col" class="equipe-etapa" id="conferencia-titulo"><span>Conferência dos documentos</span> <small>opcional</small></th>{% endif %}
+      <th scope="col">Situação</th><th scope="col"><span class="oculto">Ações</span></th></tr></thead>
+    <tbody>
+    {% for linha in linhas %}{% with m=linha.membro %}
+    <tr id="pessoa-{{ m.id }}"{% if m.funcao == "PRESIDENTE" %} data-preside{% endif %}>
+      <th scope="row"><span data-pessoa>{{ m.nome }}</span>{% if m.desambigua %} <small class="equipe-homonimo">{{ m.desambigua }}</small>{% endif %}
+        {% if m.funcao == "PRESIDENTE" %}<span class="situacao s-PRESIDENTE">Presidente</span>{% if aberto %} <a class="equipe-alterar" href="?painel=presidencia&amp;edital={{ escolhido.id }}#painel-da-equipe" aria-label="Trocar a presidência">Trocar</a>{% endif %}{% endif %}
+        {% if linha.outros_editais %}<small>Também no Edital {{ linha.outros_editais|join:", " }}</small>{% endif %}
+        {% if linha.outros_processos %}<small>Também em {{ linha.outros_processos|join:", " }}</small>{% endif %}
+        <span class="equipe-resumo">{% if linha.resumo %}{{ linha.resumo|join:", " }}{% elif linha.sem_atribuicao %}Sem atribuição definida{% else %}Nenhuma Etapa neste Edital{% endif %}</span></th>
+      {% for celula in linha.celulas %}
+      <td class="marca" data-etapa="{{ celula.coluna.nome }}"><label><input type="checkbox" name="celula" value="{{ celula.chave }}"{% if celula.marcada %} checked{% endif %}{% if not presidentes or not aberto %} disabled{% endif %} aria-label="{{ m.nome_inequivoco }} em {{ celula.coluna.nome }}"></label></td>{% endfor %}
+      {% if com_conferencia %}<td class="marca" data-etapa="Conferência dos documentos">{% if linha.confere_em_parte %}<small>{{ linha.confere_em_parte }} {{ linha.confere_em_parte|plural:"Perfil,Perfis" }}</small>{% else %}<label><input type="checkbox" name="confere" value="{{ m.id }}"{% if linha.confere %} checked{% endif %}{% if not presidentes or not aberto %} disabled{% endif %} aria-label="{{ m.nome_inequivoco }} na conferência dos documentos"></label>{% endif %}</td>{% endif %}
+      <td class="equipe-situacao">{% if m.acesso %}<span class="acesso-do-membro{% if m.acesso.resolve %} falta{% endif %}">{% if m.acesso.resolve %}<span aria-hidden="true">!</span> {% endif %}{{ m.acesso.texto|capfirst }}</span>{% endif %}
+        {% if linha.pendentes %}<span>{{ linha.pendentes }} {{ linha.pendentes|plural:"avaliação pendente,avaliações pendentes" }}</span>{% elif linha.sem_atribuicao %}<span class="equipe-fraco equipe-regular">Sem atribuição definida</span>{% elif not m.acesso %}<span class="equipe-certo equipe-regular"><span aria-hidden="true">✓</span> Regular</span>{% endif %}</td>
+      <td class="equipe-linha-acao">{% if aberto %}<a href="?pessoa={{ m.id }}{% if escolhido %}&amp;edital={{ escolhido.id }}{% endif %}#painel-da-equipe" aria-label="Alterar {{ m.nome_inequivoco }}: substituir, presidência ou remover">Alterar</a>{% endif %}</td>
+    </tr>{% endwith %}
+    {% empty %}<tr><td colspan="{{ colunas|length|add:4 }}">Ninguém da equipe corresponde ao filtro.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+  {% if escolhido and not colunas %}<p class="ajuda">O Edital {{ escolhido.number }}/{{ escolhido.year }} não declara Etapas de avaliação.</p>{% endif %}
+  {% if not presidentes and colunas %}<p class="ajuda">Escolha quem preside antes de designar avaliadores.</p>{% endif %}
+  {% if busca or so_sem_atribuicao %}<p class="ajuda">Salvar altera só quem está na tabela.</p>{% endif %}
+  {% if aberto and presidentes and linhas and colunas or aberto and presidentes and linhas and com_conferencia %}
+  <div class="equipe-salvar" id="salvar-equipe"><span data-mudancas role="status"></span>
+    <button type="reset" class="acao" data-desfazer hidden>Desfazer</button> <button type="submit" class="botao">Salvar alterações</button></div>{% endif %}
+</form>

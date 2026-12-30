@@ -144,8 +144,7 @@ reprova**, e obrigar quem o escreveu a classificá-lo é o ponto.
 | 3501 | `supervisao` | sim | não | recusa de autorização | base composta — `pode_supervisionar` **é** `pode_gerir_comissao` · **fora dos seis helpers** |
 | 3523 | `praticar_ato_processo` | sim | não | objeto inexistente | ato de vocabulário desconhecido |
 | 3652 | `exportar_matriculas` | sim | não | escopo institucional ∪ inexistente | consulta filtra por escopo; a autorização vem depois, por `require_permission` (403) · **acrescentada pela `031`, e detectada pela `T038`** |
-| 3955 | `comissao` | sim | não | propagação de 404 do domínio | 404 que o domínio declarou, depois de a porta já ter autorizado |
-| 4056 | `alocacoes` | sim | não | propagação de 404 do domínio | idem |
+| 75 | `pagina` (`views_da_equipe`, 250) | sim | não | propagação de 404 do domínio | 404 que o domínio declarou, depois de a porta já ter autorizado; era `comissao` e `alocacoes` |
 | 4106 | `_etapa_para_distribuir` | sim | sim | recusa de autorização | **porta `_etapa_para_distribuir`** — base composta **e escopo no mesmo `if`** (FR-488) |
 | 4116 | `_etapa_para_distribuir` | sim | sim | objeto inexistente | Etapa fora do conteúdo vigente |
 | 4166 | `impedimentos` | sim | não | propagação de 404 do domínio | idem |

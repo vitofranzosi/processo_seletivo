@@ -38,9 +38,9 @@ def test_a_presidencia_chega_a_distribuicao_seguindo_links(client, seletor_ligad
     identificar(client, "maria", [])
 
     da_entrada = links(client, reverse("interface:minhas-etapas"))
-    alocacoes = next(u for u in da_entrada if u.endswith("/alocacoes"))
+    equipe = next(u for u in da_entrada if u.endswith("/equipe"))
 
-    da_alocacao = links(client, alocacoes)
+    da_alocacao = links(client, equipe)
     distribuicao = next(u for u in da_alocacao if "/distribuicao/" in u)
 
     resposta = client.get(distribuicao)
@@ -54,8 +54,8 @@ def test_o_gestor_chega_a_distribuicao_seguindo_links(client, seletor_ligado, ce
     identificar(client, "carlos", ["gestor"])
 
     da_lista = links(client, reverse("interface:lista"))
-    alocacoes = next(u for u in da_lista if u.endswith("/alocacoes"))
-    distribuicao = next(u for u in links(client, alocacoes) if "/distribuicao/" in u)
+    equipe = next(u for u in da_lista if u.endswith("/equipe"))
+    distribuicao = next(u for u in links(client, equipe) if "/distribuicao/" in u)
 
     assert client.get(distribuicao).status_code == 200
 
@@ -88,7 +88,7 @@ def test_quem_nao_gere_nao_recebe_o_elo(client, seletor_ligado, cenario):
     """O link não é enfeite: ele leva a uma tela que só a gestão e a presidência alcançam."""
     identificar(client, "joao", [])
 
-    alocacoes = reverse("interface:alocacoes", args=[cenario["processo"].id])
+    alocacoes = reverse("interface:comissao", args=[cenario["processo"].id])
 
     # A recusa passou a se explicar (033, `FR-478`); quem entra é exatamente quem entrava.
     assert client.get(alocacoes).status_code == 403
@@ -106,8 +106,7 @@ def test_quem_pode_gerir_ve_o_caminho_mesmo_sem_integrar_a_comissao(
 
     oferecidos = links(client, reverse("interface:lista"))
 
-    assert any(u.endswith("/comissao") for u in oferecidos)
-    assert any(u.endswith("/alocacoes") for u in oferecidos)
+    assert any(u.endswith("/equipe") for u in oferecidos)
 
 
 def test_a_tela_de_identificacao_oferece_quem_tem_trabalho(client, seletor_ligado, cenario):

@@ -27,8 +27,7 @@ a situação dele: antes da publicação, o conteúdo é de quem o prepara.</p>
   <h2 id="acoes-titulo">O que fazer agora</h2>
   <ul class="lista-acoes em-linha">
     {% if gere_a_comissao %}
-    <li><a class="botao secundario" href="{% url 'interface:comissao' edital.processo_id %}">Comissão</a></li>
-    <li><a class="botao secundario" href="{% url 'interface:alocacoes' edital.processo_id %}">Alocação por Etapa</a></li>
+    <li><a class="botao secundario" href="{% url 'interface:comissao' edital.processo_id %}">Equipe</a></li>
     {% endif %}
     {% for acao in acoes %}{% include "interface/_acao_do_edital.html" with peso="secundario" %}{% endfor %}
   </ul>

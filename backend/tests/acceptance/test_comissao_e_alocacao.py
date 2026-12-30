@@ -21,40 +21,24 @@ def test_o_percurso_completo_da_organizacao_do_trabalho(
     identificar(client, "carlos", ["gestor"])
     comissao = reverse("interface:comissao", args=[processo_a.id])
 
-    for subject, funcao in (("maria", "PRESIDENTE"), ("joao", "MEMBRO")):
-        conferencia = client.post(
-            comissao, {"acao": "incluir", "identity_subject": subject, "funcao": funcao}
-        )
-        assert conferencia.status_code == 200, "o primeiro envio confere, e não grava"
-        chave = _chave(conferencia.content.decode())
-        criado = client.post(
-            comissao,
-            {
-                "acao": "incluir",
-                "confirmado": "1",
-                "identity_subject": subject,
-                "funcao": funcao,
-                "chave_idempotencia": chave,
-            },
-        )
-        assert criado.status_code == 302
+    escolhidas = {"acao": "adicionar", "escolhida": ["maria", "joao"], "preside": "maria"}
+    antes = client.post(comissao, escolhidas)
+    assert antes.status_code == 200, "escolher não grava"
+    # --- E aloca João à Etapa A1, no mesmo ato --------------------------------------------
+    criado = client.post(
+        comissao,
+        {
+            **escolhidas,
+            "etapa": f"{edital_a.id}:{etapa_a1}",
+            "passo": "confirmar",
+            "chave_idempotencia": _chave(antes.content.decode()),
+        },
+    )
+    assert criado.status_code == 302
 
-    # --- E aloca João à Etapa A1 ---------------------------------------------------------
     from processo_seletivo.comissoes.models import MembroComissao
 
     joao = MembroComissao.objects.get(processo=processo_a, identity_subject="joao")
-    alocacoes = reverse("interface:alocacoes", args=[processo_a.id])
-    resposta = client.post(
-        alocacoes,
-        {
-            "acao": "incluir",
-            "membro_id": str(joao.id),
-            "edital_id": str(edital_a.id),
-            "etapa_id": etapa_a1,
-            "chave_idempotencia": "aceitacao-aloca-joao-0001",
-        },
-    )
-    assert resposta.status_code == 302
 
     # --- João entra, e vê a Etapa dele ---------------------------------------------------
     do_joao = Client()
@@ -94,9 +78,9 @@ def test_o_percurso_completo_da_organizacao_do_trabalho(
 
     alocacao = AlocacaoEtapa.objects.get(membro=joao, ativo=True)
     client.post(
-        alocacoes,
+        comissao,
         {
-            "acao": "remover",
+            "acao": "remover_alocacao",
             "alocacao_id": str(alocacao.id),
             "chave_idempotencia": "aceitacao-remove-joao-0001",
         },

@@ -1,0 +1,36 @@
+{% load interface_extras %}<section id="painel-da-equipe" class="equipe-painel" aria-labelledby="painel-titulo">
+<h2 id="painel-titulo">Adicionar pessoas</h2>
+{% if erro_no_painel %}<p class="erro" role="alert"><strong>Não foi possível concluir:</strong> {{ erro_no_painel }}</p>{% endif %}
+<form method="post" action="{% url 'interface:comissao' processo.id %}" hx-post="{% url 'interface:comissao' processo.id %}" hx-target="#painel-da-equipe" hx-swap="outerHTML">
+  {% csrf_token %}<input type="hidden" name="edital" value="{{ p.edital }}">
+  <input type="hidden" name="acao" value="adicionar">
+  <input type="hidden" name="chave_idempotencia" value="{{ chave_idempotencia }}">
+  {% include "interface/_equipe_busca.html" with rotulo="Procure e escolha quantas quiser" focar=True %}
+  <details class="equipe-colar"><summary>Colar uma lista de e-mails</summary>
+    <p class="campo"><label for="colada">Um por linha, ou separados por vírgula ou ponto e vírgula</label>
+      <textarea id="colada" name="colada" rows="4">{{ p.colada }}</textarea></p>
+    <button type="submit" class="acao" name="passo" value="colar">Juntar às escolhidas</button></details>
+
+  {% if p.escolhidas %}
+  <table class="equipe-escolhidas">
+    <caption class="oculto">Pessoas escolhidas</caption>
+    <tbody>{% for e in p.escolhidas %}
+      <tr><th scope="row">{{ e.nome }}{% if e.email %} <small>{{ e.email }}</small>{% endif %}<input type="hidden" name="escolhida" value="{{ e.valor }}"></th>
+        <td>{% if e.motivo %}<span class="equipe-falta">{{ e.motivo }}</span>
+          {% else %}<label><input type="radio" name="preside" value="{{ e.subject }}"{% if p.preside == e.subject %} checked{% endif %}> Preside</label>{% if e.ja_integra %} <small>já está na equipe</small>{% endif %}{% endif %}</td>
+        <td><button type="submit" class="equipe-ligacao" name="menos" value="{{ e.subject }}" aria-label="Remover {{ e.nome }}{% if e.email %}, {{ e.email }},{% endif %} das escolhidas">Remover</button></td></tr>
+    {% endfor %}</tbody>
+  </table>
+  <p class="ajuda">{% if p.sem_presidencia %}Escolha quem preside: sem presidência, nenhuma Etapa recebe avaliador.{% else %}Marcar “Preside” acrescenta uma presidência à que já existe.{% endif %}</p>
+  {% if p.etapas %}
+  <fieldset class="equipe-etapas"><legend>Etapas de atuação dos avaliadores</legend>
+    <button type="submit" class="equipe-ligacao" name="passo" value="todas">{% if p.todas %}Desmarcar todas{% else %}Marcar todas{% endif %}</button>
+    {% for etapa in p.etapas %}<label><input type="checkbox" name="etapa" value="{{ etapa.chave }}"{% if etapa.marcada %} checked{% endif %}> {{ etapa.nome }}{% if etapa.edital %} · {{ etapa.edital.number }}/{{ etapa.edital.year }}{% endif %}</label>{% endfor %}
+    <p class="ajuda">Valem para todas as escolhidas, menos quem preside. Depois, a tabela ajusta uma a uma.</p>
+  </fieldset>
+  {% endif %}
+  {% endif %}
+  <p class="equipe-botoes">{% if p.entram %}<button type="submit" class="botao" name="passo" value="confirmar">Adicionar {{ p.entram }} {{ p.entram|plural:"pessoa,pessoas" }}</button>{% endif %}
+    <a class="acao" href="{{ p.volta }}">Cancelar</a></p>
+</form>
+</section>

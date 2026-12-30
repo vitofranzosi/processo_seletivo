@@ -125,8 +125,7 @@ A aba aberta é a página atual para o leitor de tela e tem um traço que não d
     </span>
     {% if processo.pode_gerir %}
     <span class="acoes">
-      <a class="acao" href="{% url 'interface:comissao' processo.id %}">Comissão</a>
-      <a class="acao" href="{% url 'interface:alocacoes' processo.id %}">Alocação por Etapa</a>
+      <a class="acao" href="{% url 'interface:comissao' processo.id %}">Equipe</a>
     </span>
     {% endif %}
   </header>
