@@ -124,6 +124,10 @@ def test_do_edital_a_resposta_que_nao_esclareceu(jornada, api_client):
     filtros.get_by_role("link", name="Não esclareceu").click()
     linhas.nth(0).locator("summary").click()
     assert pagina.evaluate("document.documentElement.scrollWidth") <= 375
+    # E com a fonte larga do Android e do runner. A captura volta à comum.
+    pagina.evaluate("document.body.style.fontFamily = 'Verdana, \"DejaVu Sans\", sans-serif'")
+    assert pagina.evaluate("document.documentElement.scrollWidth") <= 375
+    pagina.evaluate("document.body.style.fontFamily = ''")
     jornada.capturar(pagina, "375")
 
     # Sem pergunta guardada, e com números: a página diz por quê.
