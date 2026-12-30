@@ -384,6 +384,9 @@ QUEM_CARREGA = {
         # A suspensão e a reativação, do incremento 2.
         "acessos_pessoas.html",
         "acessos_suspensao.html",
+        # A pessoa na unidade, e a suspensão só nela (249).
+        "acessos_da_pessoa.html",
+        "acessos_suspensao_na_unidade.html",
         "apoio/recuperar.html",
         # Os Editais da formalização (117), ao lado dos vínculos da unidade.
         "acessos_formalizacao.html",
