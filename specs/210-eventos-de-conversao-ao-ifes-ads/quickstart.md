@@ -2,6 +2,11 @@
 
 **Feature**: [spec.md](spec.md) | **Contrato**: [contracts/ifes-ads-eventos.md](contracts/ifes-ads-eventos.md)
 
+> **Para implantar em produção, siga a §21.5 de
+> [doc/implantacao-em-producao-ubuntu.md](../../doc/implantacao-em-producao-ubuntu.md#215-ligar-a-integração-com-o-ifes-ads)**,
+> escrita para a equipe de infraestrutura, com a ordem dos passos nos dois servidores. As seções 1 a 5
+> daqui são o resumo do desenvolvimento; em divergência, vale o guia.
+
 ## 1. Antes de ligar em produção (fora do GPS)
 
 1. **Encarregado de dados:** levar ao encarregado de dados a finalidade (FR-11426) e a base legal sugerida (art. 7º, III,
@@ -10,8 +15,8 @@
    Ifes, ao uso dos dados da inscrição para medir a divulgação dos processos seletivos (FR-11427, opção A).
    **A integração não é ligada em produção antes da publicação dessa menção.**
 3. **Segredo:**
-   - gerar 32 bytes aleatórios (`openssl rand -hex 32`);
-   - entregar o valor à equipe do ifes-ads por canal seguro, nunca por e-mail nem em chamado;
+   - gerar 32 bytes aleatórios, uma vez só, direto no arquivo do GPS (seção 2);
+   - entregar o valor à equipe do ifes-ads pelo cofre institucional, nunca por e-mail nem em chamado;
    - lá ele vai em `INTEGRACAO_PROCESSO_SELETIVO_HMAC_SEGREDO`.
 4. **Rede:** pedir que o Apache do ifes-ads libere `/api/v1/processo-seletivo/eventos/` para o IP de saída do servidor do GPS.
 5. **NTP:** conferir a sincronia de relógio no servidor do GPS (`timedatectl` deve dizer
@@ -22,9 +27,13 @@
 Guardar o segredo fora do repositório, legível só pelo usuário do serviço:
 
 ```bash
-sudo install -m 0400 -o processoseletivo -g processoseletivo /dev/null /etc/processoseletivo/integracao-ifes-ads.segredo
-sudo sh -c 'printf %s "<SEGREDO>" > /etc/processoseletivo/integracao-ifes-ads.segredo'
+sudo sh -c 'f=/etc/processoseletivo/integracao-ifes-ads.segredo
+  if [ -s "$f" ]; then echo "JÁ EXISTE: não gere outro"; exit 1; fi
+  install -m 0400 -o processoseletivo -g processoseletivo /dev/null "$f"
+  openssl rand -hex 32 > "$f" && echo "segredo gravado"'
 ```
+
+O valor nunca vai na linha de comando: ficaria no histórico do shell e no registro do `sudo`.
 
 No `app.env`:
 
@@ -32,12 +41,12 @@ No `app.env`:
 INTEGRACAO_IFES_ADS=false                                   # liga só depois do passo 1
 INTEGRACAO_IFES_ADS_URL=https://<ifes-ads>/api/v1/processo-seletivo/eventos/
 INTEGRACAO_IFES_ADS_SEGREDO_ARQUIVO=/etc/processoseletivo/integracao-ifes-ads.segredo
-INTEGRACAO_IFES_ADS_DESDE=<instante ANTERIOR à primeira publicação de edital em produção, ISO 8601 com fuso>
+INTEGRACAO_IFES_ADS_DESDE=                                  # a data do dia em que se liga, ISO 8601 com fuso
 ```
 
-**O marco nasce antes da primeira publicação real** (D-012). Assim, os editais publicados enquanto a
-integração ainda está desligada também chegam ao ifes-ads quando ela for ligada, e nada se perde (FR-11421).
-Atos anteriores ao marco nunca são enviados (FR-11406).
+**O marco é a data do dia em que se liga** (D-012, emendada em 30/12/2026), por exemplo
+`2027-01-04T00:00:00-03:00`. Atos anteriores a ele nunca são enviados (FR-11406). Numa pausa, ele não muda: o que
+acontecer com a integração desligada segue quando ela for religada (FR-11421).
 
 ## 3. Timer
 
@@ -71,9 +80,10 @@ execução em curso e falha temporária comum são estados normais.
 
 ```bash
 # depois do passo 1:
+sudo sed -i "s/^INTEGRACAO_IFES_ADS_DESDE=.*/INTEGRACAO_IFES_ADS_DESDE=$(date +%FT00:00:00%:z)/" /etc/processoseletivo/app.env
 sudo sed -i 's/^INTEGRACAO_IFES_ADS=false/INTEGRACAO_IFES_ADS=true/' /etc/processoseletivo/app.env
 sudo systemctl start ps-ifes-ads.service; journalctl -u ps-ifes-ads -n 5 --no-pager
-sudo -u processoseletivo /usr/local/sbin/ps-manage situacao_dos_eventos_ao_ifes_ads
+sudo ps-manage situacao_dos_eventos_ao_ifes_ads
 ```
 
 Diante de um alerta:
@@ -90,7 +100,7 @@ Diante de um alerta:
 Liberar para nova tentativa (FR-11425):
 
 ```bash
-sudo -u processoseletivo /usr/local/sbin/ps-manage liberar_eventos_ao_ifes_ads \
+sudo ps-manage liberar_eventos_ao_ifes_ads \
   --tipo inscricao_enviada --motivo "segredo alinhado em 23/12 (chamado 1234)" --por "<seu login>"
 ```
 

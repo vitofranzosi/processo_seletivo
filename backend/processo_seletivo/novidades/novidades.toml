@@ -15,6 +15,111 @@
 # ---- dezembro de 2026 ----------------------------------------------------------------------------
 
 [[nota]]
+id = "equipe-do-processo"
+data = 2026-12-30
+categoria = "novidade"
+relevancia = "transformadora"
+titulo = "Monte a equipe do Processo numa página só"
+resumo = """
+Você procura as pessoas pelo nome, diz quem preside e marca em que Etapas cada uma atua, tudo no mesmo lugar. A página
+mostra o que ainda falta para a equipe ficar pronta. Se alguém precisar sair, outra pessoa assume o trabalho dela.
+"""
+exemplo = """
+O Bruno vai sair de licença com quatro avaliações pendentes. Você abre a Equipe, clica em Substituir, escolhe a Carla e
+confere. As quatro passam para ela, e o que o Bruno já concluiu continua valendo.
+"""
+onde = "No Processo, em “Equipe”, no lugar de Comissão e de Alocação por Etapa."
+documentacao = "equipe-do-processo"
+prs = [802]
+specs = ["250"]
+
+[[nota]]
+id = "confirmar-vagas-em-lote"
+data = 2026-12-30
+categoria = "novidade"
+relevancia = "transformadora"
+titulo = "Documentos conferidos? Confirme todas as vagas de uma vez"
+resumo = """
+Quem já teve tudo conferido aparece num grupo próprio, e você confirma as vagas num gesto só, sem abrir pessoa por pessoa
+nem digitar o mesmo texto. Antes de gravar, você vê quem entra, quem fica de fora e o que cada um vai ler.
+"""
+exemplo = """
+Você terminou de conferir os documentos de cinco convocados. Na convocação, abre “Prontas para confirmação”, confere a
+lista, tira uma pessoa que quer rever com calma e confirma as outras quatro. Pronto.
+"""
+documentacao = "confirmar-vagas-em-lote"
+prs = [803]
+specs = ["251"]
+
+[[nota]]
+id = "nome-social"
+data = 2026-12-30
+categoria = "novidade"
+relevancia = "transformadora"
+titulo = "O GPS agora chama cada pessoa pelo nome social"
+resumo = """
+O candidato informa o nome social em “Seus dados”, sem provar nada, e é por ele que aparece nas telas, nas listas e nos
+e-mails. Você trata a pessoa pelo nome certo desde o primeiro contato, sem precisar perguntar.
+"""
+exemplo = """
+A Lia informa o nome social antes de se inscrever. A banca e a lista de resultado mostram Lia. Só quem confere os
+documentos dela vê também o nome civil, porque é ele que está na identidade.
+"""
+documentacao = "nome-social"
+prs = [804]
+specs = ["243"]
+
+[[nota]]
+id = "designar-basta-para-entrar"
+data = 2026-12-30
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "Entrou na comissão, já pode trabalhar"
+resumo = """
+Quem você inclui na comissão entra no GPS na hora, sem esperar que outra pessoa libere o acesso, e vê só os Processos em
+que atua. O acesso termina sozinho quando ela sai da comissão ou o Processo acaba.
+"""
+exemplo = """
+Você inclui o Davi como avaliador às 9h. Às 9h05 ele entra com a conta institucional e encontra as avaliações dele, sem
+ninguém ter concedido nada em Acessos.
+"""
+documentacao = "acesso-pela-comissao"
+prs = [799]
+specs = ["249"]
+
+[[nota]]
+id = "quem-sai-nao-deixa-avaliacao-esquecida"
+data = 2026-12-30
+categoria = "correcao"
+relevancia = "relevante"
+titulo = "Resolvido: quem sai da comissão não deixa avaliação esquecida"
+resumo = """
+Antes de tirar alguém, você vê quantas avaliações vão ficar sem ninguém. Depois, o GPS lembra você de passá-las a outra
+pessoa, até a última. Antes, elas ficavam paradas sem aviso.
+"""
+exemplo = """
+Um avaliador deixou a comissão com quatro avaliações pendentes. Em Minhas atividades aparece “Redistribuir 4 inscrições
+de quem saiu da Etapa”, e o clique leva à lista delas.
+"""
+documentacao = "avaliacoes-paradas"
+prs = [796]
+specs = ["248"]
+
+[[nota]]
+id = "requerimento-pedido-duas-vezes"
+data = 2026-12-30
+categoria = "melhoria"
+relevancia = "incremental"
+titulo = "O GPS avisa se o Edital pede o Requerimento duas vezes"
+resumo = """
+Se o Edital pede o Requerimento de Matrícula pelo formulário e também em arquivo, a revisão avisa antes de publicar. O
+candidato não responde a mesma coisa duas vezes.
+"""
+documentacao = "requerimento-pedido-duas-vezes"
+prs = [801]
+specs = ["029"]
+
+[[nota]]
 id = "apoio-mostra-o-que-a-pessoa-ve"
 data = 2026-12-30
 categoria = "melhoria"
