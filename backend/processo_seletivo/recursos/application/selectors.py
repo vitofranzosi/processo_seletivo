@@ -580,21 +580,55 @@ def recursos_pendentes_da_etapa(*, edital, etapa_id):
     return [peca for peca in pecas if peca not in decididos and peca not in inadmitidos]
 
 
+def _sem_decisao(edital):
+    """Os recursos ainda sem resposta. A régua é a de `recursos_pendentes_do_marco`: inadmitido está
+    resolvido."""
+    return (
+        Recurso.objects.filter(inscricao__edital=edital)
+        .exclude(pk__in=DecisaoRecurso.objects.values("recurso_id"))
+        .exclude(pk__in=JuizoDeAdmissibilidade.objects.filter(admitido=False).values("recurso_id"))
+    )
+
+
 def inscricoes_sem_resposta(edital):
     """De quem são os recursos ainda sem decisão, e as reavaliações ainda não cumpridas (265).
 
     **De qualquer Etapa e de qualquer resultado do Edital**: a conta das vagas tira a pessoa por
     resultado de qualquer uma, e o recurso contra a banca que verifica depois da classificação é o
-    caso típico. A régua de pendência é a de `recursos_pendentes_do_marco`: inadmitido está
-    resolvido.
+    caso típico.
     """
-    pendentes = (
-        Recurso.objects.filter(inscricao__edital=edital)
-        .exclude(pk__in=DecisaoRecurso.objects.values("recurso_id"))
-        .exclude(pk__in=JuizoDeAdmissibilidade.objects.filter(admitido=False).values("recurso_id"))
-        .values_list("inscricao_id", flat=True)
-    )
-    return set(pendentes) | {inscricao for inscricao, _ in reavaliacoes_pendentes(edital)}
+    pendentes = set(_sem_decisao(edital).values_list("inscricao_id", flat=True))
+    return pendentes | {inscricao for inscricao, _ in reavaliacoes_pendentes(edital)}
+
+
+def etapas_em_disputa(edital):
+    """`{inscrição: Etapas}` que os recursos ainda sem decisão podem corrigir (265)."""
+    disputas = {}
+    for peca in _sem_decisao(edital).select_related(
+        "resultado_atacado", "publicacao_atacada", "versao"
+    ):
+        etapas = {str(etapa) for etapa in etapas_alcancaveis(peca)}
+        disputas.setdefault(peca.inscricao_id, set()).update(etapas)
+    return disputas
+
+
+def etapas_alcancaveis(peca):
+    """As identidades de Etapa que o remédio pode alcançar, na versão que a peça cita.
+
+    Contra o Resultado, a Etapa dele. Contra a publicação, as que o **marco daquela publicação**
+    enumera: o ato divulgado ordena aquelas, e alcançar outras seria a decisão saindo do que se
+    contestou.
+    """
+    if peca.resultado_atacado_id is not None:
+        return [peca.resultado_atacado.etapa_id]
+    publicacao = peca.publicacao_atacada
+    if publicacao is None:
+        return []
+    for perfil in peca.versao.content.get("profiles") or []:
+        for marco in perfil.get("classificationMilestones") or []:
+            if str(marco.get("id")) == str(publicacao.marco_id):
+                return [item for item in marco.get("stages") or []]
+    return []
 
 
 def reavaliacoes_pendentes_do_marco(*, edital, marco):

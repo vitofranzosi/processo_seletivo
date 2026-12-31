@@ -8,4 +8,5 @@
 - [x] T006 O inventário dos registros anteriores (FR-16907)
 - [x] T007 Testes que falham no código anterior, e os dos fluxos preservados
 - [x] T008 Revisão independente e suíte completa
+- [x] T010 O recurso sem decisão que devolve alguém à lista (FR-16903), e o guia do comando
 - [ ] T009 Novidades e Visão do Sistema, depois do merge

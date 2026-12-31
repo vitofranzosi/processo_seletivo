@@ -33,12 +33,17 @@ def ler(*, edital, conteudo, perfil_id, marco, lista_id):
     )
     if lista_id is not None:
         da_lista = da_lista.filter(modality_id=lista_id)
-    inscritas = da_lista.count()
+    ids = list(da_lista.values_list("id", flat=True))
+    inscritas = len(ids)
     if not inscritas:
         return Vazia(SEM_INSCRITO, 0, quem_espera.NINGUEM)
     espera = quem_espera.antes_da_ordem(
         edital=edital, conteudo=conteudo, perfil_id=perfil_id, marco=marco, lista_id=lista_id
     )
+    if not espera.inscricoes:
+        espera = quem_espera.do_recurso(
+            edital=edital, conteudo=conteudo, marco=marco, lista_id=lista_id, inscricoes=ids
+        )
     if espera.inscricoes:
         return Vazia(ESPERAM, inscritas, espera)
     eliminadas = (

@@ -22,6 +22,8 @@ Uma passada, com testes descartáveis, achou nove problemas comprovados na prime
 
 A segunda passada, só sobre as correções, achou mais quatro, também corrigidos e com teste: o Centro voltava a cair quando o empate era só entre pessoas sem reserva; a destinação da vaga, no mesmo empate, mandava apurar de novo sem que isso resolvesse; o Centro oferecia a ocupação que o caso de CPF pendente recusa; e, com a relação nova congelada, a recusa pedia resultado quando faltava sortear.
 
+Depois das duas passadas, o usuário mandou o recurso sem decisão segurar também a lista vazia. Os testes cobrem a operação individual, o lote, a conferência e o Centro; o recurso inadmitido, o indeferido, o deferido, o de outra lista, o que não alcança a Etapa que eliminou, e o interposto contra a publicação.
+
 ## O Centro, antes e depois
 
 Nos 34 Editais de treinamento, nenhuma célula do andamento mudou de situação ou de razão.

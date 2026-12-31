@@ -42,6 +42,7 @@ Helena preside a comissão. As listas estão classificadas, e ela abre "Definir 
 1. **Given** três inscrições à espera de resultado, **When** classifica a lista, **Then** o GPS recusa e diz a Etapa que falta.
 2. **Given** as três eliminadas, **When** classifica, **Then** grava a lista vazia, e a tela diz que as três foram eliminadas.
 3. **Given** uma pessoa com resultado e duas à espera, **When** classifica, **Then** grava a classificação parcial, como antes.
+4. **Given** as três eliminadas e uma com recurso sem decisão contra a eliminação, **When** classifica, **Then** o GPS recusa e diz que o recurso precisa ser julgado primeiro. Julgar não depende da lista.
 
 ### User Story 3 — O empate aparece, e o resto da página continua (Priority: P1)
 
@@ -66,7 +67,7 @@ Helena preside a comissão. As listas estão classificadas, e ela abre "Definir 
 - **FR-16900**: A definição de quem ocupa as vagas de uma lista reservada MUST ser recusada quando cederia vaga pelo saldo e, naquela lista, houver: inscrição que ainda pode entrar na classificação; classificação desatualizada; gente classificada sem a definição de até onde se chama, ou com ela desatualizada; pessoa chamada à Etapa seguinte sem resultado nela; ou recurso, ou reavaliação, sem resposta, contra resultado de qualquer Etapa. A recusa MUST dizer quantas pessoas e o que fazer.
 - **FR-16901**: Sem cessão a fazer, ou sem pendência, a definição MUST continuar como era. A condição MUST NOT usar a faixa como critério de quem ainda pode ocupar a vaga que sobra: isso é a decisão em aberto da `155`.
 - **FR-16902**: A conferência em lote, a tela da ocupação, o Centro e Minhas atividades MUST perguntar à mesma conta que grava, e MUST NOT oferecer o que ela recusa. Onde ela cederia vaga, a conferência e a tela MUST dizer quantas passam, e que isso não se desfaz, antes do botão.
-- **FR-16903**: A classificação vazia MUST ser recusada enquanto alguma inscrição da lista ainda puder chegar a ela: sem resultado numa Etapa anterior, e não eliminada, ou à espera da definição de quem avança num marco anterior, ou com reavaliação determinada e não cumprida.
+- **FR-16903**: A classificação vazia MUST ser recusada enquanto alguma inscrição da lista ainda puder chegar a ela: sem resultado numa Etapa anterior, e não eliminada, ou à espera da definição de quem avança num marco anterior, ou com reavaliação determinada e não cumprida, ou com recurso sem decisão que possa devolvê-la à lista. O recurso devolve quando alcança toda Etapa que tirou a pessoa, ou, para quem só ficou além do corte, alguma Etapa anterior à classificação. O recurso inadmitido, o já decidido, o de outra lista e o que não alcança o que tirou a pessoa MUST NOT segurar a lista.
 - **FR-16904**: A classificação parcial, a da lista sem inscrito e a da lista em que todos já saíram MUST continuar possíveis. A tela, a conferência e o Centro MUST dizer qual das duas últimas é.
 - **FR-16905**: O empate que atravessa a última vaga MUST ser recusado pelo nome, também quando está na ampla, alcança alguém da reservada e se define a reservada, e MUST NOT interromper leitura nenhuma.
 - **FR-16906**: Com esse empate, nenhuma convocação nova MUST sair daquelas listas. O Centro, a ocupação e a convocação MUST mostrar quantas pessoas empataram, em que lugar, e como se resolve. O que já foi convocado segue.
@@ -86,12 +87,18 @@ Helena preside a comissão. As listas estão classificadas, e ela abre "Definir 
 | FR-12768 | `225` | A espera deixa de ser só a da verificação: a última frase, de que a reversão "não muda em mais nada", cai. |
 | R-002 | `095` | A recusa do empate da ampla, na reservada, deixa de escapar sem nome. |
 
-## Decisões que ficam com o usuário
+## Decisões do usuário
 
-1. **Quando há saldo reversível**, da `155`, continua em aberto.
-2. **O prazo de recurso em curso e o resultado ainda provisório** (FR-6306 da `155`) não seguram a vaga nesta entrega. Só o recurso já interposto segura. Aplicá-los à reversão pelo saldo pararia também a convocação de quem já está habilitado na lista, porque a ocupação inteira esperaria.
-3. **O recurso só interposto e a lista vazia.** Com todas as pessoas eliminadas e um recurso ainda sem decisão, a lista sai vazia, como antes. A reavaliação já determinada segura.
-4. **Os registros anteriores** que o comando encontrar: nenhum ato desfaz a cessão pelo saldo, e o que fazer com cada um é decisão da instituição.
+Tomadas em 31/12/2026, depois da revisão independente:
+
+- O recurso ainda sem decisão segura a lista vazia quando pode devolver alguém a ela (FR-16903).
+- A direção sobre o prazo de recurso em curso e o resultado provisório é não transferir a vaga reservada enquanto o recurso ainda puder mudar o resultado, **sem impedir a convocação de quem já está habilitado**. Hoje os dois atos são um só, e separá-los é trabalho próprio, fora desta entrega. Aqui, só o recurso já interposto segura a vaga.
+- Nenhuma alteração retroativa. O comando só diagnostica.
+
+Em aberto:
+
+1. **Quando há saldo reversível**, da `155`.
+2. **O que fazer com os registros anteriores** que o comando encontrar. Nenhum ato desfaz a cessão pelo saldo.
 
 ## Operação e ajuda *(mandatory)*
 

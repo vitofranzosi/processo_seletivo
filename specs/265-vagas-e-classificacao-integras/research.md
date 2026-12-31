@@ -25,3 +25,9 @@ A prévia do rascunho (`095`) continua mais cautelosa: no empate da ampla, não 
 ## D-006 — A assinatura do lote cobre as vagas que mudam de lista
 
 Uma lista do mesmo gesto altera o que a seguinte cederia. Sem isso, a conferência dizia uma vaga e o lote passava duas.
+
+## D-007 — O recurso que segura a lista vazia é só o que muda a composição
+
+O alcance da decisão já estava definido: contra o resultado, a Etapa dele; contra a publicação, as Etapas daquele marco. A mesma função passou a servir à tela do julgamento e à lista vazia. Segurar por qualquer recurso pararia a lista por disputa que não devolve ninguém.
+
+**Não há dependência circular.** Admitir e julgar não leem classificação nenhuma, e a peça já nasceu contra um resultado que existe. O que espera é só a classificação daquela lista; a ampla e as outras seguem. O teste julga pelos comandos com a lista ainda recusada.

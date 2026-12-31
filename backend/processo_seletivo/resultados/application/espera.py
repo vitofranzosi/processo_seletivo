@@ -15,15 +15,19 @@ from uuid import UUID
 
 from processo_seletivo.editais.domain import alcance as alcance_da_etapa
 from processo_seletivo.inscricoes.models import Inscricao
-from processo_seletivo.recursos.application.selectors import reavaliacoes_pendentes
+from processo_seletivo.recursos.application.selectors import (
+    etapas_em_disputa,
+    reavaliacoes_pendentes,
+)
 from processo_seletivo.resultados.application import prontidao
 from processo_seletivo.resultados.domain.progressao import etapas_anteriores
 from processo_seletivo.resultados.domain.regra import impedimento_da_regra
 from processo_seletivo.resultados.models import ResultadoEtapa
 
 #: `etapas` são `(id, nome)` das Etapas cujo resultado falta, na ordem do Edital; `corte`, se alguém
-#: espera a definição de quem avança num marco anterior.
-Espera = namedtuple("Espera", ("inscricoes", "etapas", "corte"))
+#: espera a definição de quem avança num marco anterior; `recurso`, se falta julgar o recurso de
+#: quem está fora da lista.
+Espera = namedtuple("Espera", ("inscricoes", "etapas", "corte", "recurso"), defaults=(False,))
 NINGUEM = Espera(frozenset(), (), False)
 
 
@@ -72,6 +76,36 @@ def antes_da_ordem(*, edital, conteudo, perfil_id, marco, lista_id):
     return _com_as_reavaliacoes(edital, lida, vigentes, enumeradas[0], modalidades)
 
 
+def do_recurso(*, edital, conteudo, marco, lista_id, inscricoes):
+    """Quem está fora da lista e pode voltar a ela por um recurso ainda sem decisão.
+
+    **Só o recurso que muda a composição.** Quem foi eliminado volta se o recurso alcança toda Etapa
+    que o tirou: eliminado em duas e contestando uma, continua fora. Quem só ficou além do corte
+    volta por qualquer nota que o corte tenha lido. A disputa de uma Etapa posterior à
+    classificação, ou de quem não é desta lista, não segura nada. O julgamento não depende da
+    classificação, e por isso a espera sempre termina.
+    """
+    ordem = {str(e["id"]): e.get("order") or 0 for e in conteudo.get("stages") or []}
+    ate = max((ordem.get(str(e), 0) for e in marco.get("stages") or []), default=0)
+    inscricoes = set(inscricoes)
+    disputas = {
+        inscricao: {etapa for etapa in etapas if ordem.get(etapa, ate + 1) <= ate}
+        for inscricao, etapas in etapas_em_disputa(edital).items()
+        if inscricao in inscricoes
+    }
+    disputas = {inscricao: etapas for inscricao, etapas in disputas.items() if etapas}
+    if not disputas:
+        return NINGUEM
+    tiraram = {}
+    for inscricao, etapa in ResultadoEtapa.vigentes.filter(
+        inscricao_id__in=list(disputas), consequencia__in=_saida(lista_id)
+    ).values_list("inscricao_id", "etapa_id"):
+        if ordem.get(str(etapa), ate + 1) <= ate:
+            tiraram.setdefault(inscricao, set()).add(str(etapa))
+    voltam = frozenset(i for i, etapas in disputas.items() if tiraram.get(i, set()) <= etapas)
+    return Espera(voltam, (), False, recurso=True) if voltam else NINGUEM
+
+
 def _fora_sem_o_corte_da_lista(edital, conteudo, perfil_id, etapa, fora, modalidades):
     """Quem só a faixa da ampla deixou de fora, com a da própria lista ainda por definir."""
     listas = {modalidades[i] for i in fora if modalidades[i] is not None}
@@ -118,13 +152,18 @@ def _alcanca_alguem(regra, linha):
     return alvo + (regra.get("surplusCount") or 0) > 0
 
 
-def _sem_quem_ja_saiu(esperam, lista_id):
+def _saida(lista_id):
+    """O que tira alguém desta lista: a eliminação e, na reservada, a perda da reserva."""
     saida = [ResultadoEtapa.Consequencia.ELIMINADA]
     if lista_id is not None:
         saida.append(ResultadoEtapa.Consequencia.RETIRADA_DA_RESERVA)
+    return saida
+
+
+def _sem_quem_ja_saiu(esperam, lista_id):
     sairam = set(
         ResultadoEtapa.vigentes.filter(
-            inscricao_id__in=list(esperam), consequencia__in=saida
+            inscricao_id__in=list(esperam), consequencia__in=_saida(lista_id)
         ).values_list("inscricao_id", flat=True)
     )
     return {i: etapa for i, etapa in esperam.items() if i not in sairam}
@@ -198,6 +237,8 @@ def por_extenso(espera, *, onde="desta lista"):
         faltas.append(f"resultado {'na Etapa' if len(nomes) == 1 else 'nas Etapas'} {juntos}")
     if espera.corte:
         faltas.append("a definição de quem avança")
+    if espera.recurso:
+        faltas.append("a decisão do recurso")
     return f"{quem} {' ou '.join(faltas)}" if faltas else f"{quem} avaliação"
 
 
@@ -208,7 +249,13 @@ def o_que_fazer(espera):
         atos.append("Registre primeiro o resultado que falta, ou a ausência.")
     if espera.corte:
         atos.append("Defina primeiro até onde se chama no marco anterior.")
+    if espera.recurso:
+        atos.append(
+            "O recurso precisa ser julgado primeiro."
+            if len(espera.inscricoes) == 1
+            else "Os recursos precisam ser julgados primeiro."
+        )
     return " ".join(atos)
 
 
-__all__ = ["NINGUEM", "Espera", "antes_da_ordem", "o_que_fazer", "por_extenso"]
+__all__ = ["NINGUEM", "Espera", "antes_da_ordem", "do_recurso", "o_que_fazer", "por_extenso"]

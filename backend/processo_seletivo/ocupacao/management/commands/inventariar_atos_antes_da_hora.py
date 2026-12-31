@@ -46,21 +46,23 @@ def cessoes_antes_da_hora():
 
 
 def _da_apuracao(apuracao):
-    motivos = [_de_quem_avancava(apuracao), _dos_recursos(apuracao)]
+    motivos = [_de_quem_avancava(apuracao), _dos_recursos(apuracao, apuracao.emitida_em)]
     return "; ".join(motivo for motivo in motivos if motivo)
 
 
-def _dos_recursos(apuracao):
+def _dos_recursos(ato, quando):
     """Quem da lista tinha recurso sem decisão no dia. A decisão que veio depois não o desfaz."""
-    quando = apuracao.emitida_em
+    pecas = Recurso.objects.filter(
+        inscricao__edital=ato.edital,
+        inscricao__profile_id=ato.perfil_id,
+        interposto_em__lte=quando,
+    )
+    if ato.lista_id is not None:
+        pecas = pecas.filter(inscricao__modality_id=ato.lista_id)
     quantas = (
-        Recurso.objects.filter(
-            inscricao__edital=apuracao.edital,
-            inscricao__profile_id=apuracao.perfil_id,
-            inscricao__modality_id=apuracao.lista_id,
-            interposto_em__lte=quando,
+        pecas.exclude(
+            pk__in=DecisaoRecurso.objects.filter(decidido_em__lte=quando).values("recurso_id")
         )
-        .exclude(pk__in=DecisaoRecurso.objects.filter(decidido_em__lte=quando).values("recurso_id"))
         .exclude(
             pk__in=JuizoDeAdmissibilidade.objects.filter(
                 admitido=False, decidido_em__lte=quando
@@ -106,7 +108,8 @@ def _de_quem_avancava(apuracao):
 
 
 def classificacoes_vazias_antes_da_hora():
-    """`[(ato, quantas)]` das classificações vigentes e vazias, com inscrição não eliminada."""
+    """`[(ato, por quê)]` das classificações vigentes e vazias, com inscrição não eliminada na data
+    ou com recurso sem resposta."""
     achados = []
     for ato in (
         AtoDeOrdenacao.objects.filter(sucessores__isnull=True, posicoes__isnull=True)
@@ -124,8 +127,12 @@ def classificacoes_vazias_antes_da_hora():
             edital=ato.edital, consequencia__in=saida, consolidado_em__lte=ato.emitido_em
         ).values("inscricao_id")
         quantas = inscritas.exclude(pk__in=sairam).count()
-        if quantas:
-            achados.append((ato, quantas))
+        por_que = [
+            f"{quantas} inscrição(ões) sem eliminação na data" if quantas else "",
+            _dos_recursos(ato, ato.emitido_em),
+        ]
+        if any(por_que):
+            achados.append((ato, "; ".join(motivo for motivo in por_que if motivo)))
     return achados
 
 
@@ -152,8 +159,8 @@ class Command(BaseCommand):
                 )
             self.stdout.write(f"Total: {len(cessoes)}.")
             self.stdout.write("Classificações vazias de lista com inscrição à espera, a conferir")
-            for ato, quantas in vazias:
-                self._linha(ato, ato.emitido_em, f"{quantas} inscrição(ões) sem eliminação na data")
+            for ato, por_que in vazias:
+                self._linha(ato, ato.emitido_em, por_que)
             self.stdout.write(f"Total: {len(vazias)}.")
             self.stdout.write(
                 "Não procura: classificação ou sorteio desatualizado no dia, quem ainda esperava "

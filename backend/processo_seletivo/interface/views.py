@@ -15924,7 +15924,7 @@ def _alvo_da_correcao(peca, digitado=None):
     # Etapa tem barema — uma Retificação entre as duas deixaria a tela oferecendo o campo que o
     # julgamento recusa (146).
     vigente_do_edital = None
-    for etapa_id in _etapas_alcancaveis(peca):
+    for etapa_id in recursos_selectors.etapas_alcancaveis(peca):
         etapa = etapa_publicada(peca.versao, etapa_id) or {}
         # **A leitura é mais larga que a correção**, e por isso esta lista é montada antes do
         # `continue` abaixo: a Etapa sem Resultado vigente não pode ser corrigida, mas continua
@@ -16250,25 +16250,6 @@ def documento_instruido(request, recurso_id, documento_id):
             new_revision=None,
         )
     return entregar(documento, anexo=bool(request.GET.get("baixar")), verificado=copia)
-
-
-def _etapas_alcancaveis(peca):
-    """As identidades de Etapa que o remédio pode alcançar, na versão que a peça cita.
-
-    Contra o Resultado, a Etapa dele. Contra a publicação, as que o **marco daquela publicação**
-    enumera: o ato divulgado ordena aquelas, e alcançar outras seria a decisão saindo do que se
-    contestou.
-    """
-    if peca.resultado_atacado_id is not None:
-        return [peca.resultado_atacado.etapa_id]
-    publicacao = peca.publicacao_atacada
-    if publicacao is None:
-        return []
-    for perfil in peca.versao.content.get("profiles") or []:
-        for marco in perfil.get("classificationMilestones") or []:
-            if str(marco.get("id")) == str(publicacao.marco_id):
-                return [item for item in marco.get("stages") or []]
-    return []
 
 
 @require_http_methods(["POST"])

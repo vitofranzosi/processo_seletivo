@@ -388,6 +388,154 @@ def test_a_reavaliacao_determinada_tambem_segura_a_lista_vazia(montar):
     assert not AtoDeOrdenacao.objects.filter(lista_id=PPI).exists()
 
 
+def _todas_eliminadas(montar, **campos):
+    c = _com_etapa_no_meio(montar, **campos)
+    c.avaliar("X", {**dict.fromkeys(c.ampla, FAVORAVEL), **dict.fromkeys(c.ppi, DESFAVORAVEL)})
+    c.avaliar("G", dict.fromkeys(c.ampla, "90"))
+    return c
+
+
+def _julgar_pelo_comando(recurso, resultado, especie, **campos):
+    """Admite e julga pelos comandos: o que se prova é que nada do julgamento espera a lista."""
+    from processo_seletivo.recursos.application.admitir import admitir as admitir_o_recurso
+    from processo_seletivo.recursos.application.julgar import julgar
+    from tests.fixtures.recursos_us4 import assinatura_de, julgador
+
+    admitir_o_recurso(
+        actor=julgador(),
+        recurso_id=recurso.id,
+        admitido=True,
+        motivo="Tempestivo.",
+        assinatura_do_estado=assinatura_de(recurso),
+        idempotency_key=f"265-admitir-{recurso.id}",
+    )
+    julgar(
+        actor=julgador(),
+        recurso_id=recurso.id,
+        especie=especie,
+        motivacao="O parecer foi conferido.",
+        etapa_id=resultado.etapa_id,
+        assinatura_do_resultado=str(resultado.pk),
+        idempotency_key=f"265-julgar-{recurso.id}",
+        **campos,
+    )
+
+
+def test_o_recurso_sem_decisao_segura_a_lista_de_eliminados(montar):
+    c = _todas_eliminadas(montar)
+    _, recurso = _recorre(c, c.ppi[0], "X")
+
+    recusa = _recusa(lambda: c.ordenar(PPI))
+
+    assert recusa.code == "ordering_awaiting_participants"
+    assert recusa.detail == (
+        "1 inscrição desta lista ainda espera a decisão do recurso. Classificar agora registraria "
+        "que ninguém concorre por esta lista, e esse registro não se desfaz. O recurso precisa ser "
+        "julgado primeiro."
+    )
+    # A mesma resposta nos quatro lugares.
+    item = _conferencia_da_ordem(c)[PPI]
+    assert (item["situacao"], item["razao"]) == (conducao_do_marco.IMPEDIDO, recusa.detail)
+    celula = c.celula(andamento.ORDEM, PPI)
+    assert celula.situacao == andamento.DEPOIS
+    assert "ainda espera a decisão do recurso" in celula.razao
+    assert not any(
+        PPI in str(p.url or "") for p in _providencias_da_presidencia(c, andamento.ORDEM)
+    )
+    # A ampla não espera a lista reservada.
+    c.ordenar(None)
+
+    # Inadmitido é resposta.
+    admitir(recurso, admitido=False, motivo="Intempestivo.")
+    c.ordenar(PPI)
+    assert not AtoDeOrdenacao.objects.get(lista_id=PPI).posicoes.exists()
+
+
+def test_o_lote_classifica_a_ampla_e_recusa_a_lista_com_recurso(montar):
+    c = _todas_eliminadas(montar)
+    assinaturas = _conferencia_da_ordem(c)
+    _recorre(c, c.ppi[0], "X")
+    edital, _, perfil, marco = _partes(c)
+
+    desfecho = conducao_do_marco.praticar(
+        ator=c.gestor,
+        edital=edital,
+        perfil=perfil,
+        marco=marco,
+        operacao="ordenar",
+        itens=[(lista, i["rotulo"], i["assinatura"]) for lista, i in assinaturas.items()],
+        chave="265-gesto-ordem",
+    )
+
+    assert [item["feito"] for item in desfecho] == [True, False]
+    assert "decisão do recurso" in desfecho[1]["razao"]
+    assert list(AtoDeOrdenacao.objects.values_list("lista_id", flat=True)) == [None]
+
+
+def test_julgar_nao_depende_da_classificacao_que_espera(montar):
+    """Sem dependência circular: com as listas por classificar, o recurso se admite e se julga."""
+    c = _todas_eliminadas(montar)
+    do_primeiro, primeiro = _recorre(c, c.ppi[0], "X")
+    do_segundo, segundo = _recorre(c, c.ppi[1], "X", "REC-2026-TESTE002")
+    assert "2 inscrições desta lista ainda esperam a decisão do recurso" in (
+        _recusa(lambda: c.ordenar(PPI)).detail
+    )
+
+    _julgar_pelo_comando(primeiro, do_primeiro, "INDEFERIDO")
+    assert _recusa(lambda: c.ordenar(PPI)).detail.startswith("1 inscrição")
+
+    _julgar_pelo_comando(segundo, do_segundo, "CORRECAO_FIXADA", sentido=FAVORAVEL)
+    # Deferido: a pessoa voltou, e agora falta a nota dela.
+    assert "não tem resultado na Etapa G" in _recusa(lambda: c.ordenar(PPI)).detail
+    c.avaliar("G", {c.ppi[1]: "80"})
+    c.ordenar(PPI)
+    assert AtoDeOrdenacao.objects.get(lista_id=PPI).posicoes.count() == 1
+
+
+def test_o_recurso_que_nao_devolve_ninguem_a_lista_nao_a_segura(montar):
+    c = _todas_eliminadas(montar)
+    # De outra lista, e contra a nota de uma Etapa que não foi a que eliminou.
+    _recorre(c, c.ampla[0], "X", "REC-2026-AMPLA001")
+    _recorre(c, c.ppi[0], "P", "REC-2026-PPI00001")
+
+    c.ordenar(PPI)
+
+    assert not AtoDeOrdenacao.objects.get(lista_id=PPI).posicoes.exists()
+
+
+def test_o_recurso_contra_a_publicacao_alcanca_as_etapas_do_marco(montar):
+    """Contra o resultado divulgado, a decisão corrige as Etapas daquele marco, e só elas."""
+    import uuid
+
+    from django.utils import timezone
+
+    from processo_seletivo.divulgacao.models import PublicacaoResultado
+
+    c = montar([_de_nota("P", 1), _de_nota("X", 2), _de_nota("G", 3)], le="XG", alimenta=None)
+    c.avaliar("X", {**dict.fromkeys(c.ampla, "90"), **dict.fromkeys(c.ppi, "10")})
+    c.avaliar("G", dict.fromkeys(c.ampla, "90"))
+    c.ordenar(None)
+    publicacao = PublicacaoResultado.objects.create(
+        edital=c.edital,
+        ato=AtoDeOrdenacao.objects.get(),
+        perfil_id=PROFILE_ID,
+        marco_id=MARCO,
+        lista_id=None,
+        natureza="PRELIMINAR",
+        conteudo_publico=b"{}",
+        conteudo_publico_hash="0" * 64,
+        publicado_por="cpf:publicadora",
+        publicado_em=timezone.now(),
+        signatario_id=uuid.uuid4(),
+        signatario_nome="Diretora-Geral",
+        signatario_cargo="Diretoria",
+    )
+    versao = c.edital.versoes_consolidadas.latest("materialized_at")
+    interpor(inscricao=c.ppi[0], versao=versao, publicacao=publicacao)
+
+    assert "ainda espera a decisão do recurso" in _recusa(lambda: c.ordenar(PPI)).detail
+
+
 def test_a_tela_da_lista_diz_quem_falta_e_nao_oferece_classificar(
     montar,
     client,
@@ -680,4 +828,18 @@ def test_o_inventario_ve_o_recurso_que_estava_sem_resposta(montar, monkeypatch):
         c.apurar(PPI)
 
     [(_, por_que)] = inventariar_atos_antes_da_hora.cessoes_antes_da_hora()
+    assert por_que == "1 com recurso sem resposta"
+
+
+def test_o_inventario_ve_a_lista_vazia_com_recurso_sem_resposta(montar, monkeypatch):
+    from processo_seletivo.classificacao.application import lista_vazia
+    from processo_seletivo.ocupacao.management.commands import inventariar_atos_antes_da_hora
+
+    c = _todas_eliminadas(montar)
+    _recorre(c, c.ppi[0], "X")
+    with monkeypatch.context() as antes:
+        antes.setattr(lista_vazia, "recusar", lambda _: None)
+        c.ordenar(PPI)
+
+    [(_, por_que)] = inventariar_atos_antes_da_hora.classificacoes_vazias_antes_da_hora()
     assert por_que == "1 com recurso sem resposta"
