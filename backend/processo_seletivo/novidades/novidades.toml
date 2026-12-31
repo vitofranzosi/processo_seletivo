@@ -15,6 +15,26 @@
 # ---- dezembro de 2026 ----------------------------------------------------------------------------
 
 [[nota]]
+id = "encerramento-espera-o-recurso"
+data = 2026-12-30
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "Encerre o Processo sem deixar um recurso deferido para trás"
+resumo = """
+Antes de você encerrar, o GPS confere se ainda se deve algo a quem recorreu: prazo aberto, recurso sem decisão, nota
+corrigida que não foi publicada. Se houver, ele diz em qual Edital está e leva você a quem resolve.
+"""
+exemplo = """
+Um recurso subiu a nota de uma candidata, mas a classificação publicada ainda é a antiga. Você tenta encerrar o Processo,
+e o GPS mostra o que falta. Publicado o resultado corrigido e vencido o prazo dele, o encerramento volta.
+"""
+onde = "Na página do Processo, em “Encerrar Processo”."
+documentacao = "encerrar-processo-impede"
+para_capacidade = "processo:encerrar"
+prs = [814]
+specs = ["256"]
+
+[[nota]]
 id = "exportar-e-importar-editais"
 data = 2026-12-30
 categoria = "novidade"
