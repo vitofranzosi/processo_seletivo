@@ -18,7 +18,7 @@ Na página do Processo vai uma mensagem curta: o próximo passo, o que será pre
 
 ## D-005 — A unidade no endereço das escolhas
 
-O envio já conferia a unidade (decisão da `259`). As escolhas são leituras, e seguiriam na unidade nova sob o cabeçalho da antiga. O htmx não mostra resposta de recusa, e por isso, ali, o servidor manda abrir a página inteira, que recusa.
+O envio já conferia a unidade (decisão da `259`). As escolhas são leituras, e seguiriam na unidade nova sob o cabeçalho da antiga. A recusa é a mesma do envio, e chega à pessoa pela D-008.
 
 ## D-006 — O navegador não guarda a página
 
@@ -29,3 +29,7 @@ O htmx guarda cópia das páginas para o botão de voltar. Esta tem nome e e-mai
 Link leva à resposta com ou sem script, como a escolha da pessoa e a do Processo; botão de opção marcado antes de o htmx carregar ficaria sem saída.
 
 E uma escolha a caminho segura as seguintes. O link que ainda está na tela não sabe dela: numa rede lenta, clicar no lugar antes de a pessoa voltar perdia a pessoa. A CI pegou o caso.
+
+## D-008 — A resposta sem o quadro abre a página inteira
+
+O htmx não mostra resposta de recusa, e a de quem perdeu a sessão é a página de entrada, com 200: trocado por ela, o quadro sumia. `conceder.js` reconhece os dois casos pela falta do quadro e abre o endereço pedido, como o link faria sem script. Um lugar só, e não um cabeçalho em cada recusa do servidor. A revisão de código pegou os casos.

@@ -30,7 +30,7 @@ from urllib.parse import urlencode
 from uuid import UUID
 
 from django.core.paginator import Paginator
-from django.http import Http404, HttpResponse
+from django.http import Http404
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -216,17 +216,14 @@ def _recusar_outra_unidade(ator):
     )
 
 
-def _escolha_de_outra_unidade(request, ator):
+def _exigir_a_escolha_da_mesma_unidade(request, ator):
     """A mesma conferência nas escolhas de quem e onde, que são endereços (260, FR-16404).
 
     Sem ela, trocar a unidade em outra aba faria as escolhas seguirem na outra, sob o nome da
-    primeira. O htmx não mostra resposta de recusa: ele abre a página inteira, que recusa.
+    primeira. A recusa, como qualquer outra daqui, `conceder.js` abre por inteiro.
     """
-    if request.GET.get("unidade", ator.institution_scope) == ator.institution_scope:
-        return None
-    if request.headers.get("HX-Request") == "true":
-        return HttpResponse(headers={"HX-Redirect": request.get_full_path()})
-    return _recusar_outra_unidade(ator)
+    if request.GET.get("unidade", ator.institution_scope) != ator.institution_scope:
+        _recusar_outra_unidade(ator)
 
 
 def _endereco(rota, *args, **parametros):
@@ -634,8 +631,7 @@ def _a_quem_e_onde(request, ator, acao):
     O que já foi respondido está no endereço, e o que falta é o que a página pede. Respondidas as
     duas, vai aos papéis. A busca da pessoa é `POST`, para o nome não ficar no endereço (`FR-3113`).
     """
-    if recusa := _escolha_de_outra_unidade(request, ator):
-        return recusa
+    _exigir_a_escolha_da_mesma_unidade(request, ator)
     processo = _processo_do_endereco(request, ator)
     pessoa = _pessoa_da_rota(request.GET.get("pessoa", ""))
     em = "processo" if processo else request.GET.get("em", "")
@@ -686,10 +682,27 @@ def _a_quem_e_onde(request, ator, acao):
             **_quem_e_onde(ator.institution_scope, pessoa, processo, em),
             **achadas,
             **sugestoes,
-            # A troca pelo htmx leva o foco ao que falta responder; a página aberta, não.
-            "trocou": request.headers.get("HX-Request") == "true",
+            "foco": _foco(request, pessoa, busca_de_processo=bool(sugestoes)),
         },
     )
+
+
+def _foco(request, pessoa, *, busca_de_processo):
+    """Onde fica o foco: no que falta responder, ou na resposta que a pessoa pediu para trocar.
+
+    Sem isso, a troca do quadro deixava quem usa teclado ou leitor de tela no começo da página. O
+    `HX-Trigger` é o `id` do link acionado. Na página aberta por inteiro, só as buscas o recebem.
+    """
+    acionado = request.headers.get("HX-Trigger")
+    if acionado == "trocar-pessoa":
+        return "termo"
+    if acionado == "mudar-onde":
+        return "onde"
+    if busca_de_processo:
+        return "q"
+    if not pessoa:
+        return "termo"
+    return "onde" if request.headers.get("HX-Request") == "true" else ""
 
 
 def _quem_e_onde(escopo, pessoa, processo, em):
@@ -905,7 +918,7 @@ def papeis_da_pessoa(request, identificador):
     na_unidade = acessos.papeis_de(pessoa, escopo) if processo else []
     contexto = {
         **_quem_e_onde(escopo, pessoa, processo, "processo" if processo else "unidade"),
-        "trocou": request.headers.get("HX-Request") == "true",
+        "foco": "oque" if request.headers.get("HX-Request") == "true" else "",
         "ja_pode": {v.papel for v in na_unidade},
         "pela_unidade": _papeis(v.papel for v in na_unidade),
         "marcados": sorted(marcados),

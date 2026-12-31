@@ -37,6 +37,8 @@ Gil cria o Processo e lê quem já pode elaborar, o que ainda será preciso e a 
 ### Edge Cases
 
 - **A unidade ativa muda em outra aba, no meio das escolhas.** A escolha seguinte é recusada, com a unidade atual nomeada.
+- **A sessão expira, ou quem concede perde a capacidade, com a página aberta.** A escolha leva à entrada, que devolve a pessoa ao mesmo ponto, ou à página que diz o que falta.
+- **O Edital já foi enviado, ou homologado.** O que falta agora passa a ser quem homologa, ou quem publica, e quem já fez a sua parte sai da conta.
 - **Uma pessoa só tem os três papéis do Edital.** A página avisa que será preciso outra: quem enviou e homologou não publica.
 - **A unidade não tem quem conceda acessos.** A página manda pedir à administração institucional.
 - **Sem script.** Cada escolha é um endereço, e a página inteira volta.
@@ -48,10 +50,10 @@ Gil cria o Processo e lê quem já pode elaborar, o que ainda será preciso e a 
 - **FR-16401**: Os papéis MUST aparecer só depois de respondidos quem e onde, e nenhum alcance MUST vir marcado.
 - **FR-16402**: Trocar a pessoa, o Processo ou o alcance MUST ler de novo os papéis que ela tem ali, sem levar marca nenhuma da escolha anterior.
 - **FR-16403**: Os Processos MUST vir do mais novo para o mais antigo, na lista e na página. A página MUST oferecer cinco e a busca por código ou título, e só o que se mostra MUST sair do banco. Revê a ordem decidida na `259`.
-- **FR-16404**: A escolha feita numa página aberta em outra unidade MUST ser recusada, como o envio (FR-16314).
+- **FR-16404**: A escolha feita numa página aberta em outra unidade MUST ser recusada, como o envio (FR-16314). Nenhuma recusa MUST ficar sem mensagem, e a de uma escolha MUST NOT permanecer na seguinte.
 - **FR-16405**: Na página do Processo com Edital em elaboração, quem conduz MUST ler quem já pode elaborar ou que ninguém pode, o que ainda será preciso para publicar e a quem pedir. A tabela inteira MUST ficar na Equipe, a um clique. Revê a frase da FR-5304 da `147` na entrada institucional.
-- **FR-16406**: A falta que para o trabalho agora MUST se distinguir da que só fará falta depois, e nenhuma MUST impedir ato algum.
-- **FR-16407**: A Equipe MUST NOT dizer que está pronta. O cabeçalho MUST dizer os papéis que faltam para publicar, e a tabela, quando cada um faz falta.
+- **FR-16406**: A falta que para o trabalho agora MUST se distinguir da que só fará falta depois, conforme a etapa em que está cada Edital, e nenhuma MUST impedir ato algum.
+- **FR-16407**: A Equipe MUST NOT dizer que está pronta. O cabeçalho MUST dizer os papéis que ainda faltam para publicar, e a tabela, quando cada um faz falta.
 - **FR-16408**: Partindo do Processo ou da Equipe, a página MUST abrir com a unidade e o Processo já respondidos.
 - **FR-16409**: A lista vazia de quem não conhece todos os Processos da unidade MUST NOT dizer que a unidade não tem nenhum.
 - **FR-16410**: Quem só administra acessos MUST continuar vendo dos Processos só o código e o título (FR-16311), e a conferência MUST continuar dizendo a unidade, o alcance e em quantos Processos a pessoa mantém papel (FR-16313).
@@ -59,7 +61,7 @@ Gil cria o Processo e lê quem já pode elaborar, o que ainda será preciso e a 
 ## Success Criteria *(mandatory)*
 
 - **SC-9400**: Três papéis num Processo recém-criado, entre 61, pedem no máximo 9 cliques e nenhuma busca de Processo.
-- **SC-9401**: As jornadas funcionam em 1280 e em 375 pixels, sem rolagem lateral.
+- **SC-9401**: As jornadas funcionam em 1280 e em 375 pixels, sem rolagem lateral, e pelo teclado, com o foco no que falta responder.
 
 ## Fora do escopo
 

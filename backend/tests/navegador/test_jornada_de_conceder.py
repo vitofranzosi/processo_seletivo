@@ -12,12 +12,12 @@ from django.utils import timezone  # noqa: E402
 
 from processo_seletivo.processos.models import Edital, ProcessoSeletivo  # noqa: E402
 from processo_seletivo.seguranca import acessos as catalogo  # noqa: E402
-from processo_seletivo.seguranca.models import Vinculo  # noqa: E402
+from processo_seletivo.seguranca.models import RevogacaoDeVinculo, Vinculo  # noqa: E402
 from tests.navegador.test_jornada_da_pagina_do_processo import (  # noqa: E402
     OUVIR_A_CSP,
     rola_de_lado,
 )
-from tests.seguranca.apoio import pessoa, vincular  # noqa: E402
+from tests.seguranca.apoio import AGORA, pessoa, vincular  # noqa: E402
 
 pytestmark = pytest.mark.django_db(transaction=True)
 BIA = {"nome": "Bia Reis", "email": "bia.reis@exemplo.test"}
@@ -162,3 +162,75 @@ def test_voltar_no_navegador_pede_a_pagina_de_novo(jornada, processo):
     # Nome e e-mail de servidor não ficam guardados no navegador.
     guardado = pagina.evaluate("JSON.stringify([{...localStorage}, {...sessionStorage}])")
     assert "ana.silva" not in guardado
+
+
+def _com_a_ana_escolhida(jornada):
+    """A página aberta por quem administra os acessos, com a pessoa escolhida pelo teclado."""
+    bia = pessoa("bia", **BIA)
+    vincular(bia, "cefor", catalogo.ADMINISTRADOR_DE_ACESSOS)
+    pessoa("ana", nome="Ana Paula da Silva", email="ana.silva@exemplo.test")
+    pagina = jornada.pessoa()
+    jornada.entrar(pagina, "bia", **BIA)
+    pagina.goto(f"{jornada.servidor.url}/gestao/acessos/conceder")
+    pagina.get_by_label("Nome ou e-mail da pessoa").press_sequentially("ana", delay=20)
+    pagina.get_by_role("link", name="Escolher Ana Paula da Silva").press("Enter")
+    expect(pagina.locator(".pessoa-encontrada")).to_contain_text("Ana Paula da Silva")
+    return pagina, bia
+
+
+def test_o_foco_vai_a_pergunta_que_falta(jornada, processo):
+    pagina, _ = _com_a_ana_escolhida(jornada)
+    expect(pagina.get_by_role("heading", name="Onde pode atuar?")).to_be_focused()
+    pagina.get_by_role("link", name="Num Processo Seletivo só").press("Enter")
+    expect(pagina.get_by_label("Código ou título do Processo")).to_be_focused()
+    # Quem troca a pessoa volta à busca de pessoa, ainda que a de Processo esteja na tela.
+    pagina.get_by_role("link", name="Trocar a pessoa").press("Enter")
+    expect(pagina.get_by_label("Nome ou e-mail da pessoa")).to_be_focused()
+    # E quem muda o lugar volta a ele, ainda que falte a pessoa.
+    pagina.get_by_role("link", name="PS-2027-061 Tutores a distância").press("Enter")
+    expect(pagina.get_by_label("Nome ou e-mail da pessoa")).to_be_focused()
+    pagina.get_by_role("link", name="Mudar onde vale").press("Enter")
+    expect(pagina.get_by_role("heading", name="Onde pode atuar?")).to_be_focused()
+
+
+def test_a_recusa_sai_da_tela_quando_se_troca_a_pessoa(jornada, processo):
+    pagina, _ = _com_a_ana_escolhida(jornada)
+    pagina.get_by_role("link", name="Em toda a unidade").click()
+    pagina.get_by_role("button", name="Conferir alterações").click()
+    expect(pagina.get_by_role("alert")).to_contain_text("Nada mudou")
+    pagina.get_by_role("link", name="Trocar a pessoa").click()
+    expect(pagina.get_by_role("heading", name="Quem recebe o acesso?")).to_be_visible()
+    expect(pagina.get_by_text("Nada mudou")).to_have_count(0)
+
+
+def test_sem_sessao_a_escolha_leva_a_entrada(jornada, processo):
+    """A resposta é a página de entrada, sem o quadro: trocá-lo por ela o apagava."""
+    pagina, _ = _com_a_ana_escolhida(jornada)
+    pagina.context.clear_cookies()
+    pagina.get_by_role("link", name="Em toda a unidade").click()
+    pagina.wait_for_url("**/gestao/identificar?proximo=*")
+    expect(pagina.get_by_role("heading", name="Conceder ou alterar acesso")).to_have_count(0)
+    # E a entrada devolve a pessoa à escolha que ela fez.
+    assert "em%3Dunidade" in pagina.url
+
+
+@pytest.mark.parametrize("escolha", ["clique", "busca"])
+def test_a_escolha_recusada_mostra_o_motivo(jornada, processo, escolha):
+    """O htmx não troca resposta de recusa, e o clique não fazia nada."""
+    pagina, bia = _com_a_ana_escolhida(jornada)
+    vincular(bia, "cefor", "gestor")
+    if escolha == "busca":
+        pagina.get_by_role("link", name="Num Processo Seletivo só").click()
+        expect(pagina.locator("#sugeridos")).to_be_visible()
+    RevogacaoDeVinculo.objects.create(
+        vinculo=Vinculo.objects.get(pessoa=bia, papel=catalogo.ADMINISTRADOR_DE_ACESSOS),
+        revogado_em=AGORA,
+        revogado_por="fixture",
+        motivo="deixou a função",
+    )
+    if escolha == "busca":
+        pagina.get_by_label("Código ou título do Processo").press_sequentially("tut", delay=20)
+    else:
+        pagina.get_by_role("link", name="Em toda a unidade").click()
+    expect(pagina.locator("main")).to_contain_text("conceder e revogar os acessos da unidade")
+    expect(pagina.locator("#conceder")).to_have_count(0)

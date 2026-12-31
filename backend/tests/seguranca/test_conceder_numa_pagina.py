@@ -14,6 +14,7 @@ from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils.html import strip_tags
 
+from processo_seletivo.interface import equipe
 from processo_seletivo.processos.models import Edital, ProcessoSeletivo
 from processo_seletivo.seguranca import acessos as catalogo
 from tests.interface.conftest import identificar
@@ -146,7 +147,7 @@ def test_so_a_unidade_ativa_e_so_codigo_e_titulo(ifes, provedor):  # noqa: F811
 
 
 def test_trocar_a_unidade_em_outra_aba_para_as_escolhas(ifes, provedor, caio):  # noqa: F811
-    """A página do Cefor não segue em Serra, nem pelo htmx, que não mostra recusa."""
+    """A página do Cefor não segue em Serra. A recusa ao htmx, `conceder.js` a abre."""
     admin = _administrar("cefor")
     vincular(pessoa("admin-cefor"), "serra", catalogo.ADMINISTRADOR_DE_ACESSOS)
     _ir_para(admin, "cefor")
@@ -159,7 +160,7 @@ def test_trocar_a_unidade_em_outra_aba_para_as_escolhas(ifes, provedor, caio):  
         recusa = admin.get(endereco)
         assert recusa.status_code == 409 and "Campus Serra" in recusa.content.decode()
         pelo_htmx = admin.get(endereco, headers={"HX-Request": "true"})
-        assert pelo_htmx["HX-Redirect"] == endereco and not pelo_htmx.content
+        assert pelo_htmx.status_code == 409
 
 
 def test_ninguem_chega_aos_proprios_papeis_pela_pagina(ifes, provedor):  # noqa: F811
@@ -297,6 +298,42 @@ def test_a_equipe_diz_o_que_falta_e_quando(client, gabi, ifes):  # noqa: F811
     Edital.objects.filter(pk=ifes.serra_a.pk).update(status="PUBLICADO")
     depois = client.get(endereco).content.decode()
     assert "sem Homologador" not in _texto(depois) and "Para retificar o Edital" in depois
+
+
+@pytest.mark.parametrize(
+    ("situacoes", "agora", "faltam"),
+    [
+        (("EM_ELABORACAO",), {"Elaborador"}, "Elaborador, Homologador, Publicador"),
+        (("EM_REVISAO",), {"Homologador"}, "Homologador, Publicador"),
+        (("HOMOLOGADO",), {"Publicador"}, "Publicador"),
+        (("PUBLICADO",), set(), ""),
+        (
+            ("EM_ELABORACAO", "HOMOLOGADO"),
+            {"Elaborador", "Publicador"},
+            "Elaborador, Homologador, Publicador",
+        ),
+        (("PUBLICADO", "EM_REVISAO"), {"Homologador"}, "Homologador, Publicador"),
+    ],
+)
+def test_o_que_falta_agora_acompanha_o_edital(ifes, situacoes, agora, faltam):  # noqa: F811
+    """Enviado à homologação, quem falta agora é quem homologa; homologado, quem publica."""
+    processo = ifes.serra_a.processo
+    Edital.objects.filter(pk=ifes.serra_a.pk).update(status=situacoes[0])
+    for numero, situacao in enumerate(situacoes[1:], start=900):
+        Edital.objects.create(
+            processo=processo,
+            institution_scope="serra",
+            number=str(numero),
+            year=2027,
+            title="Outro",
+            status=situacao,
+            created_at=processo.created_at,
+            created_by="fixture",
+        )
+    linhas = equipe.papeis(processo)
+    assert {linha["papel"] for linha in linhas if linha["falta_agora"]} == agora
+    assert {linha["papel"] for linha in linhas if linha["quando"] == "Agora"} == agora
+    assert ", ".join(linha["papel"] for linha in linhas if linha["falta"]) == faltam
 
 
 def test_a_lista_vazia_nao_diz_que_a_unidade_nao_tem_processo(client, provedor, ifes):  # noqa: F811

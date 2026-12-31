@@ -167,31 +167,35 @@ PAPEIS_DO_EDITAL = ("elaborador", "homologador", "publicador", "julgador")
 #: Os três sem os quais o Edital não sai. O julgador só faz falta se houver recurso.
 PARA_PUBLICAR = PAPEIS_DO_EDITAL[:3]
 AGORA = "Agora"
-#: Os Editais que ainda vão à publicação.
-ANTES_DA_PUBLICACAO = (
-    Edital.Status.EM_ELABORACAO,
-    Edital.Status.EM_REVISAO,
-    Edital.Status.HOMOLOGADO,
-)
+#: De quem é a vez no Edital que ainda vai à publicação. O que vem depois dela, na ordem acima, só
+#: fará falta depois; o que veio antes já foi feito.
+DE_QUEM_E_A_VEZ = {
+    Edital.Status.EM_ELABORACAO: "elaborador",
+    Edital.Status.EM_REVISAO: "homologador",
+    Edital.Status.HOMOLOGADO: "publicador",
+}
+#: Quando cada papel faz falta sem Edital nenhum à espera dele.
+SEM_EDITAL_A_ESPERA = {
+    "elaborador": "Para retificar o Edital",
+    "homologador": "Para retificar o Edital",
+    "publicador": "Para divulgar resultados",
+    "julgador": "Se houver recurso",
+}
 
 
 def papeis(processo):
     """Quem tem cada papel do Edital neste Processo, de onde vem e quando faz falta (259, 260).
 
-    Diferença entre faltar agora e faltar depois: sem quem elabore, o Edital não começa; sem quem
-    julgue, nada para até haver recurso (FR-16406). Nada aqui impede ato nenhum.
+    Diferença entre faltar agora e faltar depois: sem quem elabore, o Edital em elaboração não anda,
+    e sem quem homologue, o enviado; sem quem julgue, nada para até haver recurso (FR-16406). Nada
+    aqui impede ato nenhum.
     """
     catalogo = acessos.catalogo()
-    situacoes = set(processo.editais.values_list("status", flat=True))
-    a_publicar = bool(situacoes & set(ANTES_DA_PUBLICACAO))
-    quando = {
-        "elaborador": (
-            AGORA if Edital.Status.EM_ELABORACAO in situacoes else "Para retificar o Edital"
-        ),
-        "homologador": "Para publicar o Edital" if a_publicar else "Para retificar o Edital",
-        "publicador": "Para publicar o Edital" if a_publicar else "Para divulgar resultados",
-        "julgador": "Se houver recurso",
-    }
+    quando = dict(SEM_EDITAL_A_ESPERA)
+    situacoes = processo.editais.values_list("status", flat=True)
+    vezes = {DE_QUEM_E_A_VEZ[s] for s in situacoes if s in DE_QUEM_E_A_VEZ}
+    ainda = PARA_PUBLICAR[min(map(PARA_PUBLICAR.index, vezes)) :] if vezes else ()
+    quando |= dict.fromkeys(ainda, "Para publicar o Edital") | dict.fromkeys(vezes, AGORA)
     quem = {papel: {} for papel in PAPEIS_DO_EDITAL}
     for vinculo in (
         acessos.que_valem(acessos.em_vigor())
@@ -212,7 +216,7 @@ def papeis(processo):
             "pessoas": list(quem[papel].values()),
             "ids": set(quem[papel]),
             "quando": quando[papel],
-            "falta": a_publicar and papel in PARA_PUBLICAR and not quem[papel],
+            "falta": papel in ainda and not quem[papel],
             # Só a falta que para o trabalho agora leva cor.
             "falta_agora": quando[papel] == AGORA and not quem[papel],
         }

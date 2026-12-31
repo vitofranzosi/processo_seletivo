@@ -10,17 +10,17 @@ papéis só aparecem com as duas primeiras respostas, porque a caixa marcada é 
 outra pessoa mudou o acesso nesse meio-tempo (254). Com o htmx troca-se só `#conceder`; sem script,
 a página inteira. `hx-history` falso: a página não fica guardada no navegador, porque tem nome e e-mail
 de servidor, e voltar a pede de novo. Com uma escolha a caminho, as outras esperam (`hx-indicator` e
-`hx-sync`): o link ainda na tela não sabe dela, e a resposta dele a desfaria.
+`hx-sync`): o link ainda na tela não sabe dela, e a resposta dele a desfaria. A recusa fica dentro do
+quadro, para sair com ele; a resposta sem o quadro, `conceder.js` abre por inteiro.
 {% endcomment %}
 <h1>Conceder ou alterar acesso</h1>
 <p class="sub">{{ nome_da_unidade }}</p>
 
-{% if erro %}<p class="erro" role="alert" tabindex="-1" autofocus><strong>Não foi possível continuar:</strong> {{ erro }}</p>{% endif %}
-
 <div id="conceder" hx-target="#conceder" hx-select="#conceder" hx-swap="outerHTML" hx-push-url="true" hx-history="false" hx-indicator="#conceder" hx-sync="#conceder:drop">
+  {% if erro %}<p class="erro" role="alert" tabindex="-1" autofocus><strong>Não foi possível continuar:</strong> {{ erro }}</p>{% endif %}
   <section class="pergunta" aria-labelledby="quem-titulo">
     {% if pessoa %}
-    <div class="respondida"><h2 id="quem-titulo">Quem</h2><a class="acao" href="{{ outra_pessoa }}" hx-get="{{ outra_pessoa }}">Trocar a pessoa</a></div>
+    <div class="respondida"><h2 id="quem-titulo">Quem</h2><a class="acao" id="trocar-pessoa" href="{{ outra_pessoa }}" hx-get="{{ outra_pessoa }}">Trocar a pessoa</a></div>
     <p class="pessoa-encontrada"><strong>{{ nome }}</strong>{% if pessoa.email %}<span class="detalhe-da-pessoa">{{ pessoa.email }}</span>{% endif %}</p>
     {% else %}
     <h2 id="quem-titulo">Quem recebe o acesso?</h2>
@@ -29,7 +29,7 @@ de servidor, e voltar a pede de novo. Com uma escolha a caminho, as outras esper
       <input type="hidden" name="acao" value="buscar">
       <p class="campo">
         <label for="termo">Nome ou e-mail da pessoa</label>
-        <span class="campo-e-botao"><input id="termo" name="termo" type="search" value="{{ termo }}" minlength="{{ piso }}" required aria-required="true" aria-describedby="ajuda-termo" autocomplete="off"{% if em != "processo" or processo %} autofocus{% endif %}
+        <span class="campo-e-botao"><input id="termo" name="termo" type="search" value="{{ termo }}" minlength="{{ piso }}" required aria-required="true" aria-describedby="ajuda-termo" autocomplete="off"{% if foco == "termo" %} autofocus{% endif %}
           hx-post="{{ outra_pessoa }}" hx-trigger="input changed delay:300ms" hx-target="#achadas" hx-select="#achadas" hx-push-url="false" hx-indicator="#achadas" hx-sync="this:replace">
         <button type="submit" class="acao">Buscar</button></span>
         <span class="ajuda" id="ajuda-termo">Ao menos {{ piso }} letras. Aparecem só pessoas que já
@@ -49,10 +49,10 @@ de servidor, e voltar a pede de novo. Com uma escolha a caminho, as outras esper
 
   <section class="pergunta" aria-labelledby="onde-titulo">
     {% if onde_escolhido %}
-    <div class="respondida"><h2 id="onde-titulo">Onde</h2><a class="acao" href="{{ outro_lugar }}" hx-get="{{ outro_lugar }}">Mudar onde vale</a></div>
+    <div class="respondida"><h2 id="onde-titulo">Onde</h2><a class="acao" id="mudar-onde" href="{{ outro_lugar }}" hx-get="{{ outro_lugar }}">Mudar onde vale</a></div>
     {% include "interface/_acessos_onde_vale.html" %}
     {% else %}
-    <h2 id="onde-titulo">Onde pode atuar?</h2>
+    <h2 id="onde-titulo" tabindex="-1"{% if foco == "onde" %} autofocus{% endif %}>Onde pode atuar?</h2>
     {% comment %} Links, e não botões de opção: marcada antes de o htmx carregar, a opção não levaria a lugar nenhum. {% endcomment %}
     <ul class="escolhas">
       <li><a href="{{ num_processo }}" hx-get="{{ num_processo }}"{% if em == "processo" %} aria-current="true"{% endif %}><strong>Num Processo Seletivo só</strong><span class="detalhe-da-pessoa">Vale nos Editais dele, os atuais e os futuros, e termina com ele.</span></a></li>
@@ -63,7 +63,7 @@ de servidor, e voltar a pede de novo. Com uma escolha a caminho, as outras esper
       <input type="hidden" name="unidade" value="{{ codigo_da_unidade }}"><input type="hidden" name="em" value="processo">{% if pessoa %}<input type="hidden" name="pessoa" value="{{ pessoa.username }}">{% endif %}
       <p class="campo">
         <label for="q">Código ou título do Processo</label>
-        <span class="campo-e-botao"><input id="q" name="q" type="search" value="{{ busca }}" autocomplete="off" autofocus
+        <span class="campo-e-botao"><input id="q" name="q" type="search" value="{{ busca }}" autocomplete="off"{% if foco == "q" %} autofocus{% endif %}
           hx-get="{% url nivel.rota_conceder %}" hx-trigger="input changed delay:300ms" hx-include="closest form" hx-target="#sugeridos" hx-select="#sugeridos" hx-push-url="false" hx-indicator="#sugeridos" hx-sync="this:replace">
         <button type="submit" class="acao">Buscar</button></span>
       </p>
@@ -85,7 +85,7 @@ de servidor, e voltar a pede de novo. Com uma escolha a caminho, as outras esper
     <input type="hidden" name="unidade" value="{{ codigo_da_unidade }}">
     {% for chave in tinha %}<input type="hidden" name="tinha" value="{{ chave }}">{% endfor %}
     <section class="pergunta" aria-labelledby="oque-titulo">
-      <h2 id="oque-titulo" tabindex="-1"{% if trocou %} autofocus{% endif %}>O que pode fazer?</h2>
+      <h2 id="oque-titulo" tabindex="-1"{% if foco == "oque" %} autofocus{% endif %}>O que pode fazer?</h2>
       {% if tinha %}<p class="ajuda">Desmarcar retira o papel.</p>{% endif %}
       {% if pela_unidade %}<p class="ajuda">Na unidade inteira, já tem: {% for papel in pela_unidade %}{{ papel.nome }}{% if not forloop.last %}, {% endif %}{% endfor %}. Isso não muda aqui.</p>{% endif %}
       {% if comissoes %}<p class="ajuda">Também integra {% if comissoes|length > 3 %}{{ comissoes|length }} comissões{% else %}{% for membro in comissoes %}a comissão do {{ membro.processo.institutional_code }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}. Isso não muda aqui.</p>{% endif %}
@@ -113,4 +113,5 @@ de servidor, e voltar a pede de novo. Com uma escolha a caminho, as outras esper
   {% endif %}
 </div>
 <script src="{% static 'interface/htmx.min.js' %}" defer></script>
+<script src="{% estatico 'interface/conceder.js' %}" defer></script>
 {% endblock %}

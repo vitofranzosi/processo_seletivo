@@ -2,7 +2,7 @@
 
 **Input**: [spec.md](spec.md)
 
-Sem migration, sem permissão e sem script próprio.
+Sem migration e sem permissão. Um script pequeno, `conceder.js`, só para a resposta que não traz o quadro.
 
 | Parte | Onde |
 |---|---|
