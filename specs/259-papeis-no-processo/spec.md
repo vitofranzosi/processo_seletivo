@@ -65,6 +65,7 @@ A unidade tem 120 Processos em andamento. Dora encontra o certo pelo código ou 
 - **FR-16306**: Quem pergunta pelos papéis da unidade MUST NOT receber o de um Processo.
 - **FR-16307**: Um vínculo MUST NOT juntar unidade e Processo de unidades diferentes. O servidor recusa, e o banco também.
 - **FR-16308**: A suspensão MUST parar os dois alcances. Impedimentos e segregação de funções comparam a pessoa, e MUST NOT mudar.
+- **FR-16316**: O papel num Processo MUST NOT alterar o que é da unidade inteira, como os modelos de aviso.
 - **FR-16309**: Só MUST ser oferecido num Processo o papel cujos comandos já conferem o objeto.
 
 ### Quem concede, e como
@@ -86,8 +87,8 @@ A unidade tem 120 Processos em andamento. Dora encontra o certo pelo código ou 
 
 | Papel | No Processo | Razão |
 |---|---|---|
-| Elaborador | Sim, nesta entrega | |
-| Homologador, Publicador, Julgador | Nas entregas seguintes | FR-16309 |
+| Elaborador, Homologador, Publicador | Sim | |
+| Julgador de recursos | Na entrega seguinte | FR-16309 |
 | Exportador de matrículas, Comunicação | Podem vir pelo mesmo caminho | Ninguém pediu ainda |
 | Gestor | Não | Cria e encerra Processos; dentro de um, isso é a presidência |
 | Formalização, Captação | Não | Já têm designação e convite por Edital |

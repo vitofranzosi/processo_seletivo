@@ -20,7 +20,7 @@ from processo_seletivo.seguranca import acessos as catalogo
 from processo_seletivo.seguranca.application import acessos, suspensao_na_unidade
 from processo_seletivo.seguranca.models import RevogacaoDeVinculo, Vinculo
 from processo_seletivo.shared.api.problems import DomainError
-from tests.fixtures.autoridades import registrar_unidade
+from tests.fixtures.autoridades import registrar_autoridade, registrar_unidade
 from tests.fixtures.edital import (
     actor_headers,
     com_o_recurso_respondido,
@@ -131,6 +131,12 @@ def _elabora(client, edital):
         grava = False
     assert abre == grava, (edital, abre, grava)
     return grava
+
+
+def _corpo(cliente, rota, *args):
+    resposta = cliente.get(reverse(rota, args=args))
+    assert resposta.status_code == 200
+    return resposta.content.decode()
 
 
 def _onde_elabora(client, ifes):
@@ -528,3 +534,96 @@ def test_o_custo_nao_cresce_com_os_processos(client, provedor):
     for processo in _muitos(60, a_partir=3):
         no_processo(rui, processo, "elaborador")
     assert medir() == com_poucos
+
+
+# --- a cadeia do Edital, com cada papel só no Processo --------------------------------------------
+
+
+def _ato(comando, cliente, edital, **extra):
+    """O ato pelo comando, com o ator que a sessão daquela pessoa resolve."""
+    edital.refresh_from_db()
+    comando(
+        actor=ator_do_cliente(cliente),
+        edital_id=edital.id,
+        expected_revision=edital.revision,
+        idempotency_key=f"{comando.__name__}-{edital.id}",
+        correlation_id="259",
+        **extra,
+    )
+    edital.refresh_from_db()
+    return edital.status
+
+
+def test_cada_papel_conclui_a_sua_parte_no_processo_e_so_nele(provedor, ifes):
+    """Três pessoas sem papel na unidade levam o Edital à publicação; no vizinho, nenhuma age."""
+    from processo_seletivo.publicacoes.application.publish_edital import (
+        homologate_edital,
+        publish_edital,
+        submit_edital,
+    )
+
+    autoridade = registrar_autoridade(registrar_unidade("serra")).id
+    quem = {}
+    for papel in ("elaborador", "homologador", "publicador"):
+        no_processo(pessoa(papel, nome=papel.title()), ifes.serra_b.processo, papel)
+        quem[papel] = Client()
+        entrar(quem[papel], papel, nome=papel.title())
+    passos = (
+        ("elaborador", submit_edital, {}, "EM_REVISAO"),
+        ("homologador", homologate_edital, {"reason": "Conferido"}, "HOMOLOGADO"),
+        ("publicador", publish_edital, {"autoridade_id": autoridade, "reason": ""}, "PUBLICADO"),
+    )
+    with de_antes_da_pergunta_do_atendimento():
+        for papel, comando, extra, fica in passos:
+            with pytest.raises(DomainError) as recusa:
+                _ato(comando, quem[papel], ifes.serra_a, **extra)
+            assert recusa.value.status == 403
+            # Os outros dois também não fazem o que é deste, nem no Processo deles.
+            for outro in set(quem) - {papel}:
+                with pytest.raises(DomainError) as recusa:
+                    _ato(comando, quem[outro], ifes.serra_b, **extra)
+                assert recusa.value.status == 403
+            minhas = quem[papel].get(reverse("interface:minhas-etapas")).content.decode()
+            assert "32/2027" in minhas and "31/2027" not in minhas
+            assert _ato(comando, quem[papel], ifes.serra_b, **extra) == fica
+    ifes.serra_a.refresh_from_db()
+    assert ifes.serra_a.status == "EM_ELABORACAO"
+
+
+def test_a_segregacao_continua_comparando_a_pessoa(provedor, ifes):
+    """Os três papéis no Processo não deixam uma pessoa concluir sozinha o mesmo Edital."""
+    from processo_seletivo.publicacoes.application.publish_edital import (
+        homologate_edital,
+        publish_edital,
+        submit_edital,
+    )
+
+    rui = pessoa("rui", nome="Rui Melo")
+    no_processo(rui, ifes.serra_b.processo, "elaborador", "homologador", "publicador")
+    cliente = Client()
+    entrar(cliente, "rui", nome="Rui Melo")
+    autoridade = registrar_autoridade(registrar_unidade("serra")).id
+    with de_antes_da_pergunta_do_atendimento():
+        _ato(submit_edital, cliente, ifes.serra_b)
+        _ato(homologate_edital, cliente, ifes.serra_b, reason="Conferido")
+        with pytest.raises(DomainError):
+            _ato(publish_edital, cliente, ifes.serra_b, autoridade_id=autoridade, reason="")
+    ifes.serra_b.refresh_from_db()
+    assert ifes.serra_b.status == "HOMOLOGADO"
+
+
+def test_o_modelo_de_aviso_da_unidade_nao_muda_por_quem_publica_num_processo(provedor, ifes):
+    """O modelo serve a todos os Processos: só o papel da unidade o altera."""
+    from processo_seletivo.avisos.application.modelos import salvar_como_novo_modelo
+    from processo_seletivo.avisos.models import ModeloDeAviso
+
+    no_processo(pessoa("rui", nome="Rui Melo"), ifes.serra_b.processo, "publicador")
+    cliente = Client()
+    entrar(cliente, "rui", nome="Rui Melo")
+    ator = ator_do_cliente(cliente).no(ifes.serra_b.processo_id)
+    with pytest.raises(DomainError) as recusa:
+        salvar_como_novo_modelo(actor=ator, nome="Novo", assunto="Assunto", corpo="Corpo")
+    assert recusa.value.status == 404
+    assert not ModeloDeAviso.objects.filter(institution_scope="serra").exists()
+    detalhe = _corpo(cliente, "interface:detalhe", ifes.serra_b.id)
+    assert "Modelos de aviso" not in detalhe

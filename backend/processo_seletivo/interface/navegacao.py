@@ -42,7 +42,7 @@ def pode_gerir_autoridades(ator):
 
 def pode_gerir_modelos(ator):
     # Os modelos de aviso da unidade (066): por papel, como as autoridades.
-    return ator.can("aviso:enviar")
+    return ator.na_unidade("aviso:enviar")
 
 
 def pode_ver_modelos_de_edital(ator):

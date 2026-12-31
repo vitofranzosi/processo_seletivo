@@ -110,7 +110,7 @@ def publicar_resultado(
     declaracao_de_encerramento="",
 ):
     """Divulga um ato de ordenação vigente, congelando o que foi divulgado."""
-    require_permission(actor, PERMISSAO)
+    require_permission(actor, PERMISSAO, edital_id=edital_id)
     with command_context() as agora:
         processo = (
             ProcessoSeletivo.objects.select_for_update()

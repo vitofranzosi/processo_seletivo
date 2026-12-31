@@ -612,7 +612,7 @@ def publicar_inscricoes(
     motivo="",
 ):
     """Publica o ato, congelando o que publicou — ou recusa antes de gravar coisa alguma."""
-    require_permission(actor, PERMISSAO)
+    require_permission(actor, PERMISSAO, edital_id=edital_id)
     motivo = (motivo or "").strip()
     with command_context() as agora:
         edital = (
