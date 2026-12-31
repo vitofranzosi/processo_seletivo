@@ -15,6 +15,44 @@
 # ---- dezembro de 2026 ----------------------------------------------------------------------------
 
 [[nota]]
+id = "sorteio-que-orienta"
+data = 2026-12-31
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "Conduza o sorteio sem procurar o próximo passo"
+resumo = """
+A tela do sorteio agora diz em uma frase o que falta e já traz o botão da vez. E lembra você da lista que ainda não foi
+congelada, mesmo que seja de outra vaga com a mesma extração.
+"""
+exemplo = """
+É dia de transmissão ao vivo. Você abre a tela e lê “Falta sortear as 3 listas.” Os números da extração estão
+à vista, os três botões vêm logo abaixo, e ninguém espera você rolar a página.
+"""
+onde = "Na página do Edital, na ação do sorteio."
+documentacao = "sorteio-que-orienta"
+prs = [836, 837]
+specs = ["264"]
+
+[[nota]]
+id = "convocacao-que-orienta"
+data = 2026-12-31
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "Saiba em uma frase se ainda há vaga para convocar"
+resumo = """
+A tela da convocação começa dizendo quantas vagas estão livres, quem foi chamado e o que cabe a você agora. A fila e os
+números continuam lá, a um clique, sem disputar a sua atenção.
+"""
+exemplo = """
+Um candidato desistiu ontem. Você abre a lista e lê: “Há 1 vaga disponível após desistência. Há suplente na fila.” O
+formulário para chamar o próximo já está ali, com o nome dele.
+"""
+onde = "Na página do Edital, na ação de convocar."
+documentacao = "convocacao-que-orienta"
+prs = [835]
+specs = ["263"]
+
+[[nota]]
 id = "pagina-do-edital-que-orienta"
 data = 2026-12-31
 categoria = "melhoria"

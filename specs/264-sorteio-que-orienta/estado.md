@@ -30,4 +30,4 @@ Medido no sistema, antes e depois, em pixels:
 
 Telas em [capturas/](capturas/), com dados fictícios. Os estados com três listas e 40 inscritos, com duas vagas e com o resultado divulgado foram montados pelas fixtures da suíte.
 
-Falta: Novidades e Visão do Sistema, depois do merge; e o uso pela equipe do Cefor.
+Mergeada em 31/12/2026 (#837, com a orientação do Centro no #836), com Novidades e Visão do Sistema. Falta o uso pela equipe do Cefor.
