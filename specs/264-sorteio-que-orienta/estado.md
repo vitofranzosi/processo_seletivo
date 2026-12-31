@@ -18,7 +18,15 @@ Medido no sistema, antes e depois, em pixels:
 - **O primeiro botão está na primeira tela** a 1280 por 900 em todos os estados com ação. Antes, ficava entre 1.536 e 2.713 pixels do topo.
 - **As telas concordam.** Em cada estado do percurso, a ação da tela é a providência do Centro, que é a de Minhas atividades.
 - **Na transmissão.** Numa janela de 1280 por 720, os números da extração e os botões de sortear cabem na primeira tela. Depois do ato, a mensagem traz a semente e o manifesto, com o caminho da ordem.
-- **Desempenho.** As mesmas consultas de antes nos estados medidos (73, 81 e 119). Enquanto a semente não é obtida, há leituras a mais por vaga que usa a mesma extração.
+- **Desempenho.** As mesmas consultas de antes nos estados medidos (73, 81 e 119). Com várias vagas na mesma extração, a primeira versão lia a relação de cada uma. Medido com 1, 10 e 50 vagas:
+
+| Vagas | Antes da 264 | Primeira versão | Hoje |
+|---|---|---|---|
+| 1 | 63 consultas, 30 ms | 63, 30 ms | 63, 30 ms |
+| 10 | 63, 33 ms | 180, 82 ms | 65, 33 ms |
+| 50 | 63, 42 ms | 700, 440 ms | 65, 42 ms |
+
+  Quando uma vaga de fato falta congelar, são 76 consultas, com 10 ou com 50. O Centro, que lê o Edital inteiro, faz duas consultas a mais.
 
 Telas em [capturas/](capturas/), com dados fictícios. Os estados com três listas e 40 inscritos, com duas vagas e com o resultado divulgado foram montados pelas fixtures da suíte.
 

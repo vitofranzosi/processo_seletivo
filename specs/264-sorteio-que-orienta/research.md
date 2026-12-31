@@ -22,7 +22,7 @@ Congelar grava uma lista e uma numeração, e a conferência é vê-las antes. R
 
 ## D-006 — A mesma extração em outras vagas
 
-Quantas vagas a usam sai do conteúdo publicado. Quais ainda têm relação a congelar custa ler o andamento delas, e a tela só pergunta quando a semente desta espera por isso.
+Quantas vagas a usam sai do conteúdo publicado. Quais ainda têm relação a congelar sai de duas consultas para o Edital inteiro, que dizem quais já estão em dia. Só a vaga em dúvida tem a relação lida, e é essa leitura que decide.
 
 ## D-007 — A transmissão não ganha modo próprio
 

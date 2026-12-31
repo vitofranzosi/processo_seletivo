@@ -108,7 +108,7 @@ Ficam como estavam a FR-4902, a FR-4903, a FR-4906, a FR-4908, a FR-4910, a FR-4
 - **SC-9801**: Em todos os estados com ação, o primeiro botão está na primeira tela, a 1280 por 900.
 - **SC-9802**: Em cada estado do percurso, a ação da tela é a providência do Centro para a mesma pessoa.
 - **SC-9803**: Nenhum formulário, campo ou destino que a tela oferecia se perde.
-- **SC-9804**: A tela não custa mais consultas ao banco do que antes, fora a espera da extração, quando lê a relação das outras vagas que usam a mesma.
+- **SC-9804**: A tela não custa mais consultas ao banco do que antes, fora um número fixo de consultas, que não cresce com a quantidade de vagas que usam a mesma extração.
 
 ## Fora do escopo
 
