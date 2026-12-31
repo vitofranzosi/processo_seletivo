@@ -10,7 +10,7 @@ pedir; o que falta depois, sem tom de alerta; e o caminho para a tabela inteira.
   {% endif %}
   {% if preparo.depois %}<p>Para publicar, {% if preparo.elaboram %}ainda {% endif %}será preciso {{ preparo.depois }}.</p>{% endif %}
   {% if preparo.sozinha %}<p>Para publicar, será preciso outra pessoa: só {{ preparo.sozinha }} elabora, homologa e publica, e quem enviou e homologou o Edital não o publica.</p>{% endif %}
-  {% if preparo.falta_alguem and not pode_conceder %}<p>{% if preparo.administram %}Peça o acesso a {{ preparo.administram|join:", " }}.{% else %}A unidade não tem quem conceda acessos. Peça à administração institucional.{% endif %}</p>{% endif %}
+  {% if preparo.falta_alguem and not pode_conceder %}<p>{% if preparo.administram %}Peça o acesso a quem administra os acessos da unidade: {{ preparo.administram|join:", " }}.{% else %}A unidade não tem quem conceda acessos. Peça à administração institucional.{% endif %}</p>{% endif %}
   {% if sem_presidencia and not constituir_comissao %}<p class="ajuda">A comissão ainda não tem quem presida. Só fará falta para avaliar as inscrições.</p>{% endif %}
   <p class="preparo-acoes">{% if preparo.falta_alguem and pode_conceder %}<a class="botao{% if elaboravel %} secundario{% endif %}" href="{% url 'interface:acessos-conceder' %}?processo={{ processo.id }}">Conceder acesso neste Processo</a>{% endif %}
     {% if pode_gerir_comissao %}<a class="acao" href="{% url 'interface:comissao' processo.id %}">Ver equipe e responsabilidades</a>{% endif %}</p>

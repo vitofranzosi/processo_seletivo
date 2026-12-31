@@ -47,7 +47,7 @@ Gil cria o Processo e lê quem já pode elaborar, o que ainda será preciso e a 
 - **FR-16400**: Na unidade, conceder e alterar acesso MUST ser uma página só, com quem, onde e o quê, seguida da conferência da `254`, com o motivo e o histórico que já existiam.
 - **FR-16401**: Os papéis MUST aparecer só depois de respondidos quem e onde, e nenhum alcance MUST vir marcado.
 - **FR-16402**: Trocar a pessoa, o Processo ou o alcance MUST ler de novo os papéis que ela tem ali, sem levar marca nenhuma da escolha anterior.
-- **FR-16403**: Os Processos MUST vir do mais novo para o mais antigo, na lista e na página. A página MUST oferecer cinco e a busca por código ou título, e só o que se mostra MUST sair do banco. Revê a ordem da D-007 da `259`.
+- **FR-16403**: Os Processos MUST vir do mais novo para o mais antigo, na lista e na página. A página MUST oferecer cinco e a busca por código ou título, e só o que se mostra MUST sair do banco. Revê a ordem decidida na `259`.
 - **FR-16404**: A escolha feita numa página aberta em outra unidade MUST ser recusada, como o envio (FR-16314).
 - **FR-16405**: Na página do Processo com Edital em elaboração, quem conduz MUST ler quem já pode elaborar ou que ninguém pode, o que ainda será preciso para publicar e a quem pedir. A tabela inteira MUST ficar na Equipe, a um clique. Revê a frase da FR-5304 da `147` na entrada institucional.
 - **FR-16406**: A falta que para o trabalho agora MUST se distinguir da que só fará falta depois, e nenhuma MUST impedir ato algum.

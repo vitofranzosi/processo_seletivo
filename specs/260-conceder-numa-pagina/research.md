@@ -18,7 +18,7 @@ Na página do Processo vai uma mensagem curta: o próximo passo, o que será pre
 
 ## D-005 — A unidade no endereço das escolhas
 
-O envio já conferia a unidade (D-005 da `259`). As escolhas são leituras, e seguiriam na unidade nova sob o cabeçalho da antiga. O htmx não mostra resposta de recusa, e por isso, ali, o servidor manda abrir a página inteira, que recusa.
+O envio já conferia a unidade (decisão da `259`). As escolhas são leituras, e seguiriam na unidade nova sob o cabeçalho da antiga. O htmx não mostra resposta de recusa, e por isso, ali, o servidor manda abrir a página inteira, que recusa.
 
 ## D-006 — O navegador não guarda a página
 

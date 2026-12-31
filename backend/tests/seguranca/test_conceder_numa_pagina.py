@@ -197,7 +197,7 @@ def test_sem_ninguem_para_elaborar_a_pagina_diz_e_diz_a_quem_pedir(client, gabi,
     texto = _texto(cartao)
     assert "Ninguém pode elaborar o Edital" in texto
     assert "Para publicar, será preciso Homologador e Publicador." in texto
-    assert "Peça o acesso a Dora Acessos." in texto
+    assert "Peça o acesso a quem administra os acessos da unidade: Dora Acessos." in texto
     assert "Conceder acesso neste Processo" not in texto and "Aguardando quem elabora" not in texto
     assert "Ver equipe e responsabilidades" in texto
     # Só o que falta agora leva cor.
