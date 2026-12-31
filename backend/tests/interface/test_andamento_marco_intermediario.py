@@ -71,13 +71,13 @@ def test_depois_da_ordem_o_proximo_e_divulgar_e_o_corte_espera(cenario):
         assert celula.recomendacao
         assert "divulgação" in celula.razao
     # O que se pratica vem antes do que espera (FR-4543): sem preferência de papel, o próximo do
-    # marco é divulgar; com a da presidência, nunca o corte em espera. (A fixture deixa a Etapa de
-    # base sem avaliação, e distribuí-la é "sua" — a regra da `127` a põe primeiro.)
+    # marco é divulgar; com a da presidência também, que lê com quem está. (A fixture deixa a Etapa
+    # de base sem avaliação, e distribuí-la é "sua": fica atrás do que se pratica no marco.)
     desta, _, _ = andamento.da_lista(lido, m900.MARCO_1, None)
     assert desta.natureza == andamento.RESULTADO
     assert desta.situacao == andamento.PENDENTE
     sua, _, _ = andamento.da_lista(lido, m900.MARCO_1, None, preferir=lido.e_sua)
-    assert sua.natureza != andamento.CORTE
+    assert sua.natureza == andamento.RESULTADO
 
 
 def test_com_a_preliminar_publicada_o_corte_espera_o_prazo_e_nao_e_seu(cenario):
