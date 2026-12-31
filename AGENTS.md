@@ -638,6 +638,20 @@ verde local e quebra no CI — já aconteceu com quatro checkpoints seguidos.
   invente requisito fora dela: a rastreabilidade é verificada por teste.
 - **Governança é do usuário.** Achado encontrado no meio de uma feature vira registro, não escopo
   da seguinte.
+- **Apresente a informação necessária, à pessoa certa, no momento em que ela se torna relevante**
+  (decisão do usuário em 31/12/2026). Quem abre uma tela deve achar depressa a situação, o que pode
+  fazer, o que impede e o próximo passo. Ao acrescentar ou mudar o que uma tela mostra, confira:
+  1. A pessoa identifica rapidamente a situação dela e o próximo passo?
+  2. A informação serve ao papel e ao estado atuais?
+  3. Ela repete, sem necessidade, o que a página já diz?
+  4. Uma organização melhor da tela dispensaria a explicação?
+  5. O complemento pode ficar sob demanda?
+  6. A ausência dela pode causar erro ou insegurança?
+
+  Prazo, risco, consequência, impedimento e o que alguém precisa para exercer um direito ficam à
+  vista. E o silêncio não pode deixar dúvida: não haver pendência, ainda não se aplicar e o sistema
+  não saber são três coisas, e a tela não as confunde. São critérios de revisão, e não limites: não
+  há teto de palavras, repetir não é proibido, e bloco vazio não se esconde por obrigação.
 - **Nota das Novidades do GPS é anúncio, e não relatório** (decisão do usuário em 14/11, `168`).
   Quem escreve ou revisa uma nota em `backend/processo_seletivo/novidades/novidades.toml` segue
   [doc/curadoria-das-novidades.md](doc/curadoria-das-novidades.md): título que promete o ganho,

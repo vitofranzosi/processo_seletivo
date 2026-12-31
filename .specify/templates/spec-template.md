@@ -121,12 +121,13 @@
 
 <!--
   Critério da GOV-1 (doc/auditoria-experiencia-operacional-2026-12-17/plano-de-evolucao.md, onda 6),
-  camada 1. Responda às cinco perguntas com "sim" ou "não" e uma frase. "Não se aplica" não é
+  camada 1. Responda às seis perguntas com "sim" ou "não" e uma frase. "Não se aplica" não é
   resposta: diga "não" e por quê. A seção existe porque features criavam responsabilidade para
   alguém sem que ela aparecesse em Minhas atividades nem na ajuda — a lacuna da auditoria de
   17/12/2026. É declarativa: quem confere é a revisão da spec. Quem bloqueia é a matriz de
   cobertura (camada 2, `backend/processo_seletivo/interface/cobertura.py`), que reprova a suíte
-  quando a derivação ganha uma natureza sem linha.
+  quando a derivação ganha uma natureza sem linha. A sexta pergunta é de 31/12/2026, da diretriz de
+  UX do AGENTS.md.
 -->
 
 1. **Cria responsabilidade operacional?** Alguém passa a ter de fazer algo que antes não fazia, ou
@@ -139,6 +140,9 @@
    "Entenda o ato" de alguma tela. [Quais — ou "não"]
 5. **Pede procedimento novo?** Algo que se faz fora do GPS, ou um passo de implantação, de
    configuração ou de treinamento. [Qual, e onde fica registrado — ou "não"]
+6. **Acrescenta ou muda o que uma tela mostra?** Se sim, confira os seis critérios de UX das
+   Convenções do `AGENTS.md`. [O que passa a aparecer, para quem e quando; o que sai; e o que fica
+   sob demanda — ou "não"]
 
 ## Assumptions
 
