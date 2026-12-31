@@ -262,6 +262,8 @@ def _linha(registro, editais, papeis, nome_da_unidade):
         linha["pessoa"] = detalhe.get("pessoa", "")
         papel = detalhe.get("papel", "")
         linha["papel"] = papeis.get(papel, (papel,))[0]
+        if codigo := detalhe.get("processo_codigo"):
+            linha["papel"] = f"{linha['papel']}, só em {codigo}"
     return linha
 
 

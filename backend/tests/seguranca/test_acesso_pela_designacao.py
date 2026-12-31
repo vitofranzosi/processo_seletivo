@@ -385,11 +385,11 @@ def test_suspender_e_reverter_pela_tela(
     _administradora(client)
     destino = reverse("interface:acessos-pessoa-suspender", args=[ana.username])
 
-    conferencia = client.post(destino, {"acao": "conferir"}).content.decode()
+    conferencia = client.post(destino, {"unidade": "cefor", "acao": "conferir"}).content.decode()
     assert "2 avaliações pendentes" in conferencia and not SuspensaoNaUnidade.objects.exists()
-    sem_motivo = client.post(destino, {"acao": "confirmar", "motivo": ""})
+    sem_motivo = client.post(destino, {"unidade": "cefor", "acao": "confirmar", "motivo": ""})
     assert sem_motivo.status_code == 422 and not SuspensaoNaUnidade.objects.exists()
-    client.post(destino, {"acao": "confirmar", "motivo": "Apuração em curso"})
+    client.post(destino, {"unidade": "cefor", "acao": "confirmar", "motivo": "Apuração em curso"})
     dela = client.get(reverse("interface:acessos-pessoa", args=[ana.username])).content.decode()
     assert "Suspensa nesta unidade desde" in dela and "Apuração em curso" in dela
     lista = client.get(reverse("interface:acessos")).content.decode()
@@ -397,7 +397,7 @@ def test_suspender_e_reverter_pela_tela(
 
     client.post(
         reverse("interface:acessos-pessoa-reverter", args=[ana.username]),
-        {"acao": "confirmar", "motivo": "Apuração concluída"},
+        {"unidade": "cefor", "acao": "confirmar", "motivo": "Apuração concluída"},
     )
     assert "reverteu a suspensão de" in client.get(reverse("interface:acessos")).content.decode()
 
@@ -409,7 +409,7 @@ def test_quem_nao_gere_acessos_nao_suspende(client, seletor_ligado):
     for rota in ("acessos-pessoa-suspender", "acessos-pessoa-reverter"):
         resposta = client.post(
             reverse(f"interface:{rota}", args=[ana.username]),
-            {"acao": "confirmar", "motivo": "x"},
+            {"unidade": "cefor", "acao": "confirmar", "motivo": "x"},
         )
         assert resposta.status_code == 403
     assert not SuspensaoNaUnidade.objects.exists()

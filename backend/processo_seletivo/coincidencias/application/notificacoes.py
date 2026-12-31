@@ -15,7 +15,7 @@ from processo_seletivo.apoio.domain import nomes as dos_envios
 from processo_seletivo.comissoes.domain.funcoes import quem_conduz
 from processo_seletivo.inscricoes.models import Inscricao
 from processo_seletivo.publicacoes.application.atendimento import contato_vigente
-from processo_seletivo.seguranca.models import Vinculo
+from processo_seletivo.seguranca.application.acessos import vigentes
 from processo_seletivo.shared import correio
 from processo_seletivo.shared.application.commands import after_commit
 
@@ -52,10 +52,10 @@ def destinatarios(*, caso):
         emails = _emails_das_pessoas(presidentes)
     else:
         emails = set(
-            Vinculo.objects.filter(
+            vigentes()
+            .filter(
                 escopo=caso.edital.processo.institution_scope,
                 papel="gestor",
-                revogacao__isnull=True,
                 pessoa__is_active=True,
             )
             .exclude(pessoa__email="")

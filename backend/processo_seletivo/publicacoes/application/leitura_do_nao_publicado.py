@@ -18,7 +18,7 @@ Processo ou Edital já leem.
 
 from enum import IntEnum
 
-from django.db.models import Exists, OuterRef, Q
+from django.db.models import BooleanField, Exists, ExpressionWrapper, OuterRef, Q
 
 from processo_seletivo.comissoes.models import MembroComissao
 from processo_seletivo.processos.models import Edital, ProcessoSeletivo
@@ -42,16 +42,22 @@ def le_o_conteudo(ator):
 
 
 def _conhece_todos(ator):
-    return le_o_conteudo(ator) or ator.can(AUDITAR)
+    return ator.na_unidade(LER) or ator.na_unidade(AUDITAR)
 
 
 def _da_comissao(ator, processo):
-    """O vínculo vigente da pessoa com o Processo, em qualquer função (FR-3504, P-3)."""
-    return Exists(
-        MembroComissao.objects.filter(
-            processo=OuterRef(processo), identity_subject=ator.subject, ativo=True
+    """O vínculo vigente da pessoa com o Processo: a comissão, em qualquer função (FR-3504, P-3), ou
+    o papel que vale só nele (259)."""
+    na_comissao = Q(
+        Exists(
+            MembroComissao.objects.filter(
+                processo=OuterRef(processo), identity_subject=ator.subject, ativo=True
+            )
         )
     )
+    if not ator.nos_processos:
+        return na_comissao
+    return na_comissao | Q(**{f"{processo}__in": list(ator.nos_processos)})
 
 
 def _publicado(edital="pk"):
@@ -95,17 +101,24 @@ def alcance_do_edital(ator, edital_id):
     **Quem lê o conteúdo recebe `CONTEUDO` sem consulta**, e a busca pelo escopo continua sendo de
     quem abre o Edital.
     """
-    if le_o_conteudo(ator):
+    if ator.na_unidade(LER):
         return Alcance.CONTEUDO
     linha = (
         Edital.objects.filter(pk=edital_id, institution_scope=ator.institution_scope)
-        .annotate(tem_publicacao=_publicado(), da_comissao=_da_comissao(ator, "processo"))
-        .values_list("tem_publicacao", "da_comissao")
+        .annotate(
+            tem_publicacao=_publicado(),
+            da_comissao=ExpressionWrapper(
+                _da_comissao(ator, "processo"), output_field=BooleanField()
+            ),
+        )
+        .values_list("tem_publicacao", "da_comissao", "processo_id")
         .first()
     )
     if linha is None:
         return Alcance.NENHUM
-    tem_publicacao, da_comissao = linha
+    tem_publicacao, da_comissao, processo_id = linha
+    if ator.no(processo_id).can(LER):
+        return Alcance.CONTEUDO
     if ator.so_pela_comissao and not da_comissao:
         return Alcance.NENHUM
     if tem_publicacao:
@@ -115,7 +128,10 @@ def alcance_do_edital(ator, edital_id):
 
 def alcance_da_retificacao(ator, retificacao_id):
     """Publicada, é de todos do escopo; antes disso, só de quem lê o conteúdo (FR-3505, P-4)."""
-    if le_o_conteudo(ator):
+    if ator.na_unidade(LER):
+        return Alcance.CONTEUDO
+    dela = ator.processos_em_que(LER)
+    if dela and Retificacao.objects.filter(pk=retificacao_id, edital__processo__in=dela).exists():
         return Alcance.CONTEUDO
     consulta = Retificacao.objects.filter(
         pk=retificacao_id,

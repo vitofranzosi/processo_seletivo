@@ -643,7 +643,7 @@ def _consultar_antes_do_ato(actor, edital_id, *, estado, operation, idempotency_
 
 
 def submit_edital(*, actor, edital_id, expected_revision, idempotency_key, correlation_id):
-    require_permission(actor, "edital:submeter")
+    require_permission(actor, "edital:submeter", edital_id=edital_id)
     situacoes = _consultar_antes_do_ato(
         actor,
         edital_id,

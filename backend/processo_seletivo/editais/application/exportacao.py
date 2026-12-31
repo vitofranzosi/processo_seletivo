@@ -207,7 +207,7 @@ def _recusa_por_tamanho(anexos):
 
 def previa_da_exportacao(*, actor, edital_id, agora=None) -> Previa:
     """O que vai no arquivo, sem gravar nem montar nada (UX-4701)."""
-    require_permission(actor, PERMISSAO)
+    require_permission(actor, PERMISSAO, edital_id=edital_id)
     agora = agora or timezone.now()
     edital = _edital_exportavel(actor, edital_id)
     versao = effective_version(edital_id=edital.pk, at=agora)
@@ -253,7 +253,7 @@ def exportar_edital(*, actor, edital_id, depois_de_publicar=None, correlation_id
     `depois_de_publicar` é o que a interface leu das configurações feitas depois da publicação
     (D-007): só a existência, pelo nome da Etapa ou do Perfil. É conferido aqui, na forma.
     """
-    require_permission(actor, PERMISSAO)
+    require_permission(actor, PERMISSAO, edital_id=edital_id)
     with command_context() as now:
         edital = _edital_exportavel(actor, edital_id)
         # **`at=now`**, pela razão do reaproveitamento: o instante do registro é o da abertura do
@@ -487,7 +487,7 @@ def importar_edital_exportado(
     não passa na leitura, e `DomainError` pelas regras do rascunho. `aberto` é o arquivo já lido,
     quando quem chama acabou de lê-lo.
     """
-    require_permission(actor, PERMISSAO)
+    require_permission(actor, PERMISSAO, edital_id=edital_id)
     aberto = aberto or abrir(dados)
     leitura = _leitura_conferida(aberto, fonte_do_sorteio)
     if leitura["falta_a_fonte"]:

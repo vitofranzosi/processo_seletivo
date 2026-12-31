@@ -40,7 +40,7 @@ def atualizar_validade(*, actor, edital_id, expected_revision, regra, correlatio
     não grava nem audita — a etapa Conteúdo chama este comando a cada gravação, também quando só o
     texto de uma seção mudou.
     """
-    require_permission(actor, "edital:elaborar")
+    require_permission(actor, "edital:elaborar", edital_id=edital_id)
     regra = regra_da_validade.normalizada(regra) if regra is not None else None
     achados = regra_da_validade.problemas(regra)
     if achados:

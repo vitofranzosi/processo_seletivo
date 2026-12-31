@@ -29,6 +29,7 @@ from dataclasses import dataclass, field, replace
 from functools import cached_property
 from urllib.parse import urlencode
 
+from django.db.models import Q
 from django.urls import reverse
 from django.utils import timezone
 
@@ -1032,10 +1033,11 @@ def linhas_de_comunicado(ator, escopo, presididos):
 
     if not escopo or not habilitado():
         return []
-    elabora = ator.can(nomes.ELABORAR)
+    elabora = ator.na_unidade(nomes.ELABORAR)
+    so_nestes = ator.processos_em_que(nomes.ELABORAR)
     presidida = {edital.id for edital in presididos}
     com_rascunho = [e.id for e in presididos if getattr(e, "com_rascunho", True)]
-    if not (elabora or com_rascunho):
+    if not (elabora or so_nestes or com_rascunho):
         return []
     rascunhos = RascunhoDeComunicado.objects.filter(
         edital__processo__institution_scope=escopo,
@@ -1043,7 +1045,9 @@ def linhas_de_comunicado(ator, escopo, presididos):
         publicado_como__isnull=True,
     )
     if not elabora:
-        rascunhos = rascunhos.filter(edital_id__in=com_rascunho)
+        rascunhos = rascunhos.filter(
+            Q(edital_id__in=com_rascunho) | Q(edital__processo__in=so_nestes)
+        )
     linhas = []
     for n, rascunho in enumerate(
         rascunhos.select_related("edital__processo", "alvo").order_by("alterado_em", "id")
@@ -1053,7 +1057,7 @@ def linhas_de_comunicado(ator, escopo, presididos):
         if estado.recusa(edital.processo, edital) is not None:
             continue
         bases = (PRESIDENCIA,) if edital.id in presidida else ()
-        if elabora:
+        if ator.no(edital.processo_id).can(nomes.ELABORAR):
             bases += (ELABORADOR,)
         titulo = rascunho.titulo.strip()
         lugar = f"“{titulo}”" if titulo else "sem título"
@@ -1489,7 +1493,7 @@ def ler(ator, *, vinculos, atribuicoes, carga, agora=None):
     # **Os atos do documento e os recursos**, pela leitura da `104` (R-006): constante no número de
     # Editais, como na Lista. A avaliação não vem daqui: sai da carga, logo abaixo.
     if escopo and any(
-        ator.can(permissao)
+        ator.em_algum(permissao)
         for permissao in (
             "edital:elaborar",
             "edital:homologar",

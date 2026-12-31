@@ -14,6 +14,7 @@ passa por uma confirmação, com motivo (`FR-3116`).
 <h1>{{ nivel.titulo }}</h1>
 <p class="sub">{% if nivel.institucional %}Os administradores de acessos de cada unidade. Os papéis
   operacionais são concedidos na própria unidade.{% else %}{{ nome_da_unidade }}{% endif %}</p>
+{% if not nivel.institucional %}{% include "interface/_acessos_alcance.html" with alcance="unidade" %}{% endif %}
 
 {% if feito == "concedido" %}<p class="sucesso" role="status">Acesso concedido. Vale na próxima ação da pessoa.</p>{% endif %}
 {% if feito == "alterado" %}<p class="sucesso" role="status">Papéis alterados. Vale na próxima ação da pessoa.</p>{% endif %}
@@ -101,7 +102,7 @@ passa por uma confirmação, com motivo (`FR-3116`).
         {% for linha in pela_comissao %}
         <tr>
           <td><strong><a href="{% url 'interface:acessos-pessoa' linha.identificador %}">{{ linha.pessoa }}</a></strong>{% if linha.suspensa %} <span class="situacao s-CANCELADO">suspensa</span>{% endif %}<span class="detalhe-da-pessoa">{{ linha.email }}</span></td>
-          <td>{% for membro in linha.comissoes %}{{ membro.processo.institutional_code }}, {{ membro.get_funcao_display|lower }}{% if not forloop.last %}; {% endif %}{% endfor %}</td>
+          <td>{% for membro in linha.comissoes|slice:":3" %}{{ membro.processo.institutional_code }}, {{ membro.get_funcao_display|lower }}{% if not forloop.last %}; {% endif %}{% endfor %}{% if linha.comissoes|length > 3 %} e <a href="{% url 'interface:acessos-pessoa' linha.identificador %}#comissoes-titulo" aria-label="Ver as outras comissões de {{ linha.pessoa }}">mais {{ linha.comissoes|length|add:"-3" }}</a>{% endif %}</td>
         </tr>
         {% endfor %}
       </tbody>
@@ -121,16 +122,7 @@ passa por uma confirmação, com motivo (`FR-3116`).
 <section aria-labelledby="historico-titulo" class="historico-de-acessos">
   <h2 id="historico-titulo">Histórico</h2>
   {% if historico %}
-  <ol>
-    {% for evento in historico %}
-    <li>
-      <span class="quando">{{ evento.quando|date:"d/m/Y H:i" }}</span>
-      <span><strong>{{ evento.por }}</strong> {% if evento.tipo == "suspensao" %}suspendeu na unidade{% elif evento.tipo == "reversao" %}reverteu a suspensão de{% elif evento.tipo == "concessao" %}concedeu {{ evento.papel }} a{% else %}revogou {{ evento.papel }} de{% endif %}
-        <strong>{{ evento.pessoa }}</strong>{% if nivel.institucional %} em {{ evento.unidade }}{% endif %}.</span>
-      <span class="motivo">Motivo: {{ evento.motivo }}</span>
-    </li>
-    {% endfor %}
-  </ol>
+  {% include "interface/_acessos_historico.html" with eventos=historico %}
   {% else %}
   <p class="ajuda">Nenhum registro ainda.</p>
   {% endif %}

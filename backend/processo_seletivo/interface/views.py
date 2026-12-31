@@ -467,7 +467,7 @@ def lista(request):
             # `FR-1740`): a capacidade deles é decidida em `navegacao.py`, e só lá.
             "pode_criar": ator.can("processo:criar"),
             # Quem preside uma comissão tem o que fazer, mesmo sem papel sistêmico.
-            "sem_papel": not ator.permissions and not vinculos,
+            "sem_papel": not (ator.permissions or ator.nos_processos or vinculos),
         },
     )
 
@@ -15415,7 +15415,9 @@ def minhas_etapas(request):
             "preside": any(v.funcao == "PRESIDENTE" for v in vinculos),
             # A orientação da 002 é para quem não tem nada. Mostrá-la a quem já integra uma
             # comissão mandava a pessoa pedir exatamente o que ela já tem (FR-028 da 002).
-            "sem_papel_nem_atribuicao": (not atribuicoes and not ator.permissions and not vinculos),
+            "sem_papel_nem_atribuicao": not (
+                atribuicoes or ator.permissions or ator.nos_processos or vinculos
+            ),
         },
     )
 

@@ -1034,7 +1034,7 @@ def _replace_changes(retificacao, changes, base_content):
 
 
 def create_retification(*, actor, edital_id, data, idempotency_key, correlation_id):
-    require_permission(actor, "retificacao:elaborar")
+    require_permission(actor, "retificacao:elaborar", edital_id=edital_id)
     with command_context() as now:
         idem = reserve(
             actor=actor,
@@ -1085,7 +1085,7 @@ def alteracoes_declaradas(retificacao):
 
 
 def edit_retification(*, actor, retificacao_id, expected_revision, data, correlation_id=""):
-    require_permission(actor, "retificacao:elaborar")
+    require_permission(actor, "retificacao:elaborar", retificacao_id=retificacao_id)
     with command_context() as now:
         item = _retificacao(actor, retificacao_id)
         if item.status != Retificacao.Status.EM_ELABORACAO:
@@ -1173,7 +1173,7 @@ def transition_retification(
     *, actor, retificacao_id, expected_revision, action, reason="", idempotency_key, correlation_id
 ):
     permission = TRANSITION_PERMISSIONS.get(action, f"retificacao:{action}")
-    require_permission(actor, permission)
+    require_permission(actor, permission, retificacao_id=retificacao_id)
     with command_context() as now:
         idem = reserve(
             actor=actor,

@@ -8,6 +8,7 @@ produção**. O adaptador não é fronteira de segurança: quem decide autoriza�
 backend, em cada command.
 """
 
+from collections import Counter
 from dataclasses import dataclass, field
 from urllib.parse import urlencode, urlsplit
 
@@ -285,6 +286,19 @@ def ator_da_sessao(request):
     return Actor(dados["subject"], dados["escopo"], permissoes_de(dados["papeis"]))
 
 
+def _diante_do_processo(ator, request):
+    """O ator com o que pode só no Processo que a rota nomeia (259).
+
+    Sem papel em Processo nenhum, que é o caso de quase todos, nada se consulta.
+    """
+    rota = getattr(request, "resolver_match", None)
+    if not ator.nos_processos or rota is None:
+        return ator
+    from processo_seletivo.seguranca.application.objeto import processo_da_rota
+
+    return ator.no(processo_da_rota(rota.kwargs))
+
+
 def _resolucao_institucional(request, dados):
     """O ator institucional, os papéis dele, a pessoa e os escopos, recalculados (106, `D-006`).
 
@@ -340,8 +354,12 @@ def _resolucao_institucional(request, dados):
                     unidade,
                     acessos.permissoes_dos_papeis(papeis),
                     so_pela_comissao=acesso.so_pela_comissao(unidade),
+                    nos_processos=acesso.permissoes_por_processo(unidade),
                 )
-            resultado = Resolucao(ator, papeis, pessoa, escopos)
+                ator = _diante_do_processo(ator, request)
+            resultado = Resolucao(
+                ator, papeis, pessoa, escopos, acesso.papeis_por_processo(unidade)
+            )
     setattr(request, _ATOR_DA_REQUISICAO, resultado)
     return resultado
 
@@ -358,6 +376,8 @@ class Resolucao:
     papeis: list = field(default_factory=list)
     pessoa: object = None
     escopos: list = field(default_factory=list)
+    #: `{processo: papéis}` dos que valem só num Processo da unidade ativa (259).
+    por_processo: dict = field(default_factory=dict)
 
 
 # Os prazos da sessão institucional (107, `D-009`): 8 horas e 30 minutos, decididos pelo usuário em
@@ -602,7 +622,7 @@ def entrar_institucional(request, identidade, *, correlation_id=""):
         timezone.now(),
         correlation_id,
         # Por que a pessoa entrou, para a pergunta que vem depois (249, FR-15205).
-        acesso="comissao" if acesso.so_pela_comissao(unidade) else "papel" if unidade else "",
+        acesso=acesso.entra_por(unidade) if unidade else "",
     )
     _contar_novidades(request, recomecar=True)
     return pessoa
@@ -757,8 +777,15 @@ def contexto_identidade(request):
         from processo_seletivo.seguranca.application.acessos import catalogo
 
         todos = catalogo()
-        nomes = [todos[p][0] for p in _resolucao_institucional(request, dados).papeis if p in todos]
-        if ator.so_pela_comissao:
+        resolucao = _resolucao_institucional(request, dados)
+        nomes = [todos[p][0] for p in resolucao.papeis if p in todos]
+        onde = Counter(p for papeis in resolucao.por_processo.values() for p in papeis)
+        nomes += [
+            f"{todos[p][0]} em {n} {'Processo' if n == 1 else 'Processos'}"
+            for p, n in sorted(onde.items())
+            if p in todos
+        ]
+        if not nomes:
             nomes = ["Integrante de comissão"]
     else:
         nomes = [PAPEIS[p][0] for p in dados.get("papeis", []) if p in PAPEIS]

@@ -12,6 +12,7 @@ servidores. Na unidade, a escolha leva aos papéis da pessoa (254). Nada é grav
 {% endcomment %}
 <h1>{% if nivel.institucional %}Conceder acesso{% else %}Conceder ou alterar acesso{% endif %}</h1>
 <p class="sub">{% if nivel.institucional %}Administrador de acessos de uma unidade{% else %}{{ nome_da_unidade }}{% endif %}</p>
+{% if not nivel.institucional %}{% include "interface/_acessos_onde_vale.html" %}{% endif %}
 
 <form method="post" class="busca-de-pessoa" role="search">
   {% csrf_token %}
@@ -42,7 +43,7 @@ servidores. Na unidade, a escolha leva aos papéis da pessoa (254). Nada é grav
       {% if not nivel.institucional %}
       <div class="achada">
         <p class="pessoa-encontrada"><strong>{{ pessoa.nome }}</strong>{% if pessoa.email %}<span class="detalhe-da-pessoa">{{ pessoa.email }}</span>{% endif %}</p>
-        <a class="acao" href="{% url 'interface:acessos-pessoa-papeis' pessoa.identificador %}" aria-label="Escolher {{ pessoa.nome }}{% if pessoa.email %}, {{ pessoa.email }}{% endif %}">Escolher</a>
+        <a class="acao" href="{% url 'interface:acessos-pessoa-papeis' pessoa.identificador %}{% if processo %}?processo={{ processo.pk }}{% endif %}" aria-label="Escolher {{ pessoa.nome }}{% if pessoa.email %}, {{ pessoa.email }}{% endif %}">Escolher</a>
       </div>
       {% else %}
       <form method="post">
@@ -74,5 +75,5 @@ servidores. Na unidade, a escolha leva aos papéis da pessoa (254). Nada é grav
   </dl>
 </details>{% endif %}
 
-<p><a class="acao" href="{% url nivel.rota %}">Voltar</a></p>
+<p><a class="acao" href="{% url nivel.rota %}{% if processo %}?processo={{ processo.pk }}{% endif %}">Voltar</a></p>
 {% endblock %}

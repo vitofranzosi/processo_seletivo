@@ -26,7 +26,7 @@ def update_edital_identification(
 
     Quem grava o contato informa o e-mail: o Edital não volta a ficar sem ele (238, FR-14001).
     """
-    require_permission(actor, "edital:elaborar")
+    require_permission(actor, "edital:elaborar", edital_id=edital_id)
     title = (title or "").strip()
     if not title:
         raise DomainError("field_required", "O título do Edital é obrigatório.", 422)

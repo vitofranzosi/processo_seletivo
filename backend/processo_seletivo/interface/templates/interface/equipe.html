@@ -74,5 +74,6 @@ aqui vem de `interface/equipe.py`, que não decide nada; os atos estão em `view
 </div>
 {% if ver == "responsabilidades" %}{% include "interface/_equipe_responsabilidades.html" %}{% else %}{% include "interface/_equipe_matriz.html" %}{% endif %}
 {% endif %}
+{% if papeis %}{% include "interface/_equipe_papeis.html" %}{% endif %}
 {% load static %}<script src="{% static 'interface/htmx.min.js' %}" defer></script><script src="{% static 'interface/equipe.js' %}" defer></script>
 {% endblock %}

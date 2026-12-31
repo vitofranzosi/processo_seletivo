@@ -16,7 +16,7 @@ Cada requisito → a tarefa que o implementa → o teste que o verifica. Caminho
 | FR-3104 (unidade ativa e seletor na barra) | T003, T009 | `TEL::test_o_seletor_da_barra_troca_a_unidade_sem_levar_permissao`, `::test_com_um_escopo_so_nao_ha_seletor`; `NAV::test_us2_a_troca_de_unidade_pela_barra_muda_as_permissoes`, `::test_us4_…` |
 | FR-3105 (demonstração com a barra de sempre) | T009 | `TEL::test_a_demonstracao_ve_a_barra_de_sempre`; a suíte do seletor, sem mudança |
 | FR-3106, FR-3107 (quem atua e histórico, só da unidade) | T002, T010, T011 | `TEL::test_a_tela_lista_quem_atua_na_unidade_pelo_nome`, `::test_o_historico_mostra_concessao_e_revogacao_com_motivo`; `NAV::test_us3_…` |
-| FR-3108, FR-3109 (papéis operacionais; unidade da sessão) | T010 | `TEL::test_papel_de_acesso_pela_porta_da_unidade_e_recusado`, `::test_a_unidade_do_formulario_e_ignorada` |
+| FR-3108, FR-3109 (papéis operacionais; unidade da sessão) | T010 | `TEL::test_papel_de_acesso_pela_porta_da_unidade_e_recusado`, `::test_a_unidade_do_formulario_so_confere_e_nao_decide` |
 | FR-3110, FR-3111 (revogar só do escopo; botão só onde vale) | T010, T013 | `TEL::test_vinculo_de_outra_unidade_e_nao_encontrado`, `::test_o_administrador_da_unidade_nao_revoga_outro_administrador`; `test_gramatica_das_portas.py::test_o_inventario_cobre_toda_funcao_que_responde_inexistente` |
 | FR-3112 a FR-3115 (busca: capacidade, piso, teto, universo, sem termo no endereço) | T002, T010 | `TEL::test_a_busca_exige_tres_letras_e_nao_lista_sem_termo`, `::test_a_busca_para_em_dez_e_avisa`, `::test_a_busca_nao_mostra_o_ator_nem_inativo_nem_identificadores`, `::test_a_busca_e_recusada_a_quem_nao_concede` |
 | FR-3116, FR-3117 (confirmação antes de gravar; motivo) | T010, T011 | `TEL::test_a_concessao_pela_tela_passa_pela_confirmacao_e_vale_na_requisicao_seguinte`, `::test_sem_motivo_a_confirmacao_volta_e_nada_e_gravado`, `::test_a_revogacao_pela_tela_vale_com_a_sessao_da_pessoa_aberta` |
@@ -59,7 +59,7 @@ Cada requisito → a tarefa que o implementa → o teste que o verifica. Caminho
 |---|---|
 | SC-1011 (concessão em até quatro telas, sem digitar identificador) | `NAV::test_us3_…`: lista → conceder (busca e escolha na mesma tela) → confirmação → lista com o aviso |
 | SC-1012 (revogação vale na requisição seguinte, sessão aberta) | `TEL::test_a_revogacao_pela_tela_vale_com_a_sessao_da_pessoa_aberta`; `NAV::test_us3_…` |
-| SC-1013 (zero caminhos de autoconcessão, outra unidade, lista sem termo) | `TEL::test_autoconcessao_montada_a_mao_e_recusada`, `::test_vinculo_de_outra_unidade_e_nao_encontrado`, `::test_a_unidade_do_formulario_e_ignorada`, `::test_a_busca_exige_tres_letras_e_nao_lista_sem_termo` |
+| SC-1013 (zero caminhos de autoconcessão, outra unidade, lista sem termo) | `TEL::test_autoconcessao_montada_a_mao_e_recusada`, `::test_vinculo_de_outra_unidade_e_nao_encontrado`, `::test_a_unidade_do_formulario_so_confere_e_nao_decide`, `::test_a_busca_exige_tres_letras_e_nao_lista_sem_termo` |
 | SC-1014 (as cinco histórias no navegador, sem ação fora dele) | `NAV`, os cinco casos |
 | SC-1015 (suíte existente sem mudar resultado esperado) | a suíte inteira contra PostgreSQL; os ajustes de teste existentes estão listados na [verificação](verificacao.md) |
 | SC-1016 (demonstração sem consulta a mais) | os orçamentos de consulta das telas existentes (`tests/performance/`), sem mudança; `seguranca/test_entrada_institucional.py::test_o_ator_custa_no_maximo_duas_consultas_por_requisicao` (`106`) para o institucional |

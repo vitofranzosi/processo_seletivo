@@ -210,7 +210,7 @@ def ler(edital, *, memoria=None):
     from processo_seletivo.comissoes.models import AlocacaoAConferencia, AlocacaoEtapa, Funcao
     from processo_seletivo.formalizacao.domain import nomes as nomes_da_formalizacao
     from processo_seletivo.formalizacao.domain.autorizacao import designacoes_vigentes
-    from processo_seletivo.seguranca.application.acessos import nome_legivel, que_valem
+    from processo_seletivo.seguranca.application.acessos import em_vigor, nome_legivel, que_valem
 
     memoria = {} if memoria is None else memoria
     da_comissao = ("comissao", edital.processo_id)
@@ -244,14 +244,16 @@ def ler(edital, *, memoria=None):
     todos = set().union(formalizacao, *papeis.values())
     da_unidade = ("unidade", edital.processo.institution_scope)
     if da_unidade not in memoria:
+        # Os dois alcances juntos, e o de cada Processo separado em memória (259): uma leitura por
+        # unidade, e não por Processo.
         memoria[da_unidade] = list(
-            que_valem()
+            que_valem(em_vigor())
             .filter(escopo=edital.processo.institution_scope, papel__in=todos)
             .select_related("pessoa")
-            .only("papel", "pessoa__username", "pessoa__first_name", "pessoa__email")
+            .only("papel", "processo", "pessoa__username", "pessoa__first_name", "pessoa__email")
             .order_by("pessoa__first_name", "pessoa__username")
         )
-    vinculos = memoria[da_unidade]
+    vinculos = [v for v in memoria[da_unidade] if v.processo_id in (None, edital.processo_id)]
 
     def pessoa_de(subject, rotulo="", suspensa=False):
         conta = pessoas.get(subject)

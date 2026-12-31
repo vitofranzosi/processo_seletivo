@@ -54,13 +54,25 @@ def ler(ator, subject):
     pessoa = get_user_model().objects.filter(username=subject).first()
     escopo = ator.institution_scope
     vinculos = (
-        list(acessos.vigentes().filter(pessoa=pessoa, escopo=escopo).order_by("concedido_em"))
+        list(
+            acessos.em_vigor()
+            .filter(pessoa=pessoa, escopo=escopo)
+            .select_related("processo")
+            .order_by("concedido_em", "id")
+        )
         if pessoa
         else []
     )
     # Com o seletor da demonstração não há vínculo, e os papéis de outra pessoa não se sabem: a
     # página mostra o que vem da comissão e da alocação.
-    dela = Actor(subject, escopo, acessos.permissoes_dos_papeis(v.papel for v in vinculos))
+    dela = Actor(
+        subject,
+        escopo,
+        acessos.permissoes_dos_papeis(v.papel for v in vinculos if not v.processo_id),
+        nos_processos=(
+            acessos.acesso_da_pessoa(pessoa).permissoes_por_processo(escopo) if pessoa else {}
+        ),
+    )
     membros = comissoes.comissoes_da_pessoa(dela)
     if not vinculos and not membros:
         return None
@@ -175,11 +187,12 @@ def _bases(vinculos, membros, alocacoes, subject, escopo, filtro):
     bases = [
         Base(
             f"Papel: {catalogo.get(v.papel, (v.papel,))[0]}",
-            "Toda a unidade",
+            f"Processo {v.processo.institutional_code}" if v.processo else "Toda a unidade",
             v.concedido_em,
             v.concedido_por,
         )
         for v in vinculos
+        if v.processo is None or filtro.processo(v.processo_id)
     ]
     bases += [
         Base(

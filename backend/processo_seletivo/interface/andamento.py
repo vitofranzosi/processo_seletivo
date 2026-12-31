@@ -2352,6 +2352,8 @@ class Alcance:
         from processo_seletivo.processos.domain.finalizacao import PROCESSO_FINAL
         from processo_seletivo.recursos.application import admitir
 
+        # O que a pessoa pode só neste Processo (259): a página pode mostrar vários.
+        ator = ator.no(edital.processo_id)
         base = pode_gerir_comissao(ator, edital.processo)
         conduz = base is not None
         responde = conduz

@@ -9,7 +9,7 @@ estado (FR-15301, FR-15318).
 from collections import Counter
 from dataclasses import dataclass
 
-from django.db.models import Count, Exists
+from django.db.models import Count, Exists, Q
 from django.urls import reverse
 from django.utils.http import urlencode
 
@@ -22,6 +22,7 @@ from processo_seletivo.comissoes.models import AlocacaoAConferencia, Funcao, Mem
 from processo_seletivo.inscricoes.models import Inscricao
 from processo_seletivo.interface import responsaveis
 from processo_seletivo.processos.domain.finalizacao import PROCESSO_FINAL
+from processo_seletivo.seguranca.application import acessos
 
 PESSOAS, RESPONSABILIDADES = "pessoas", "responsabilidades"
 #: A coluna da conferência na matriz: não é Etapa, e tem comando próprio (115).
@@ -156,6 +157,26 @@ def ler(processo, ator, *, edital_id="", busca="", so_sem_atribuicao=False, demo
         "atuacao": atuacao,
         "trabalho": trabalho,
     }
+
+
+#: Os papéis de quem conduz o Edital, na ordem em que o trabalho passa de um ao outro.
+PAPEIS_DO_EDITAL = ("elaborador", "homologador", "publicador", "julgador")
+
+
+def papeis(processo):
+    """Quem tem cada papel do Edital neste Processo, e se ele vale na unidade ou só aqui (259)."""
+    catalogo = acessos.catalogo()
+    quem = {papel: {"so_aqui": [], "pela_unidade": []} for papel in PAPEIS_DO_EDITAL}
+    for vinculo in (
+        acessos.que_valem(acessos.em_vigor())
+        .filter(Q(processo__isnull=True) | Q(processo=processo))
+        .filter(escopo=processo.institution_scope, papel__in=PAPEIS_DO_EDITAL)
+        .select_related("pessoa")
+        .order_by("pessoa__first_name", "pessoa__username")
+    ):
+        onde = "so_aqui" if vinculo.processo_id else "pela_unidade"
+        quem[vinculo.papel][onde].append(acessos.nome_legivel(vinculo.pessoa))
+    return [{"papel": catalogo[papel][0], **quem[papel]} for papel in PAPEIS_DO_EDITAL]
 
 
 def _conferencias(publicados):

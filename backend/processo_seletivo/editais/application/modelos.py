@@ -68,7 +68,7 @@ NAO_ENCONTRADO = ("not_found", "Recurso não encontrado.", 404)
 
 def pode_ler(actor):
     """Quem elabora, em qualquer Unidade, e o curador (FR-9038)."""
-    return bool(actor) and (actor.can(ELABORAR) or actor.can(CURAR))
+    return bool(actor) and (actor.em_algum(ELABORAR) or actor.can(CURAR))
 
 
 def exigir_leitura(actor):
@@ -493,7 +493,7 @@ def aplicar_modelo(
     `edital:elaborar` no escopo **do destino** (FR-9026): o Edital-base pode ser de outra Unidade,
     e nada do escopo dele é exigido nem concedido.
     """
-    require_permission(actor, ELABORAR)
+    require_permission(actor, ELABORAR, edital_id=edital_id)
     with command_context() as now:
         edital = _por_id(
             Edital.objects.select_for_update()

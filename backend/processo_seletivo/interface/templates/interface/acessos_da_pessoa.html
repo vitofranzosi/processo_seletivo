@@ -14,25 +14,46 @@
 {% if suspensao %}<p class="aviso" role="status"><strong>Suspensa nesta unidade desde {{ suspensao.suspensa_em|date:"d/m/Y H:i" }}, por {{ suspensa_por }}.</strong> Motivo: {{ suspensao.motivo }} O que está abaixo fica parado, e volta com a reversão.</p>{% endif %}
 
 <section aria-labelledby="papeis-titulo" class="quem-atua">
-  <h2 id="papeis-titulo">Pelos papéis na unidade</h2>
+  <h2 id="papeis-titulo">Papéis em toda a unidade</h2>
   {% if papeis %}
   <ul>{% for papel in papeis %}<li><strong>{{ papel.nome }}</strong>{% if papel.alcance %}: {{ papel.alcance|inicial_minuscula }}{% endif %} Concedido por {{ papel.por }} em {{ papel.desde|date:"d/m/Y" }}. Motivo: {{ papel.motivo }}</li>{% endfor %}</ul>
   {% else %}<p class="ajuda">Nenhum papel.</p>{% endif %}
+  {% if pode_agir %}<p><a class="botao" href="{% url 'interface:acessos-pessoa-papeis' pessoa.username %}">Alterar na unidade</a></p>{% endif %}
+</section>
+
+<section aria-labelledby="no-processo-titulo" class="quem-atua">
+  <h2 id="no-processo-titulo">Papéis só em um Processo</h2>
+  {% if pode_agir %}<p><a class="botao secundario" href="{% url nivel.rota %}?em=processo&amp;pessoa={{ pessoa.username }}">Dar papel em um Processo</a></p>{% endif %}
+  {% if por_processo %}
+  <div class="tabela-rolavel">
+    <table>
+      <thead><tr><th scope="col">Onde vale</th><th scope="col">Papéis</th>{% if pode_agir %}<th scope="col"><span class="oculto">Ações</span></th>{% endif %}</tr></thead>
+      <tbody>
+        {% for linha in por_processo %}
+        <tr><td><strong><a href="{% url nivel.rota %}?processo={{ linha.processo.pk }}">{{ linha.processo.institutional_code }}</a></strong><span class="detalhe-da-pessoa">{{ linha.processo.title }}</span></td>
+          <td>{% for papel in linha.papeis %}<strong>{{ papel.nome }}</strong><span class="detalhe-da-pessoa">Por {{ papel.por }} em {{ papel.desde|date:"d/m/Y" }}. Motivo: {{ papel.motivo }}</span>{% endfor %}</td>
+          {% if pode_agir %}<td><a class="acao" href="{{ linha.alterar }}" aria-label="Alterar os papéis em {{ linha.processo.institutional_code }}">Alterar</a></td>{% endif %}</tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="ajuda">Terminam com o Processo.</p>
+  {% else %}<p class="ajuda">Nenhum.</p>{% endif %}
 </section>
 
 <section aria-labelledby="comissoes-titulo" class="quem-atua">
   <h2 id="comissoes-titulo">Pelas comissões</h2>
   {% if comissoes %}
   <ul>{% for item in comissoes %}<li><strong>{{ item.membro.processo.institutional_code }}</strong>, {{ item.membro.processo.title }}: {{ item.membro.get_funcao_display|lower }}. Incluída por {{ item.por }} em {{ item.membro.criado_em|date:"d/m/Y" }}.</li>{% endfor %}</ul>
-  <p class="ajuda">{% if papeis %}Termina com a saída da comissão ou o fim do Processo; os papéis continuam.{% else %}Entra só por aqui: vê apenas {{ comissoes|length|plural:"esse Processo,esses Processos" }}, e perde o acesso com a saída da comissão ou o fim do Processo.{% endif %}</p>
+  <p class="ajuda">{% if papeis or por_processo %}Termina com a saída da comissão ou o fim do Processo.{% else %}Entra só por aqui: vê apenas {{ comissoes|length|plural:"esse Processo,esses Processos" }}, e perde o acesso com a saída da comissão ou o fim do Processo.{% endif %}</p>
   {% else %}<p class="ajuda">Não integra comissão de Processo em andamento.</p>{% endif %}
 </section>
 
 {% if pode_agir %}
-<p><a class="botao" href="{% url 'interface:acessos-pessoa-papeis' pessoa.username %}">Alterar os papéis</a></p>
 <form method="post" action="{% if suspensao %}{% url 'interface:acessos-pessoa-reverter' pessoa.username %}{% else %}{% url 'interface:acessos-pessoa-suspender' pessoa.username %}{% endif %}">
   {% csrf_token %}
   <input type="hidden" name="acao" value="conferir">
+  <input type="hidden" name="unidade" value="{{ codigo_da_unidade }}">
   <button type="submit" class="{% if suspensao %}botao secundario{% else %}acao perigoso{% endif %}">{% if suspensao %}Reverter a suspensão{% else %}Suspender nesta unidade{% endif %}</button>
 </form>
 {% endif %}

@@ -61,6 +61,10 @@ class IdentidadeExterna(_SoInclui):
 class Vinculo(_SoInclui):
     """Pessoa × escopo × papel, com quem concedeu, quando e por quê (`FR-3008`).
 
+    **O papel é o mesmo nos dois alcances** (259): sem Processo, vale em todos os da unidade; com
+    ele, só nos Editais daquele. O Processo é da unidade do `escopo`, e o gatilho
+    `vinculo_processo_da_unidade` recusa o de outra.
+
     Não tem `ativo`: encerra-se por uma `RevogacaoDeVinculo`. O modelo da comissão sobrescreve a
     função com `UPDATE`, e o histórico dela fica só na trilha; para acesso, isso não basta.
     """
@@ -71,6 +75,13 @@ class Vinculo(_SoInclui):
     )
     escopo = models.CharField(max_length=100)
     papel = models.CharField(max_length=64)
+    processo = models.ForeignKey(
+        "processos.ProcessoSeletivo",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="vinculos",
+    )
     concedido_em = models.DateTimeField()
     concedido_por = models.CharField(max_length=255)
     motivo = models.TextField()

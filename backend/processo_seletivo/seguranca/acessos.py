@@ -26,6 +26,11 @@ ADMINISTRADOR_DE_ACESSOS = "administrador-de-acessos"
 # Concedido só pelo comando de implantação, no escopo institucional (`FR-3029`).
 ADMINISTRADOR_INSTITUCIONAL = "administrador-institucional"
 
+# Os papéis que também se concedem num Processo só, para todos os Editais dele (259). O papel entra
+# aqui quando **todos** os comandos dele já conferem o Processo do objeto: antes disso, a tela
+# daria um papel que não funciona. Os demais são da unidade, e a razão de cada um está na spec.
+PAPEIS_NO_PROCESSO = ("elaborador",)
+
 PAPEIS_DE_ACESSO = {
     # Sem permissão nenhuma, de propósito. Quem só avalia não tem papel sistêmico — a autorização
     # dele vem da comissão, objeto a objeto —, e sem vínculo nenhum não haveria `Actor` na unidade

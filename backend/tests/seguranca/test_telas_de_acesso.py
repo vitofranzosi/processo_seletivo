@@ -50,7 +50,8 @@ def _papeis(alvo):
 
 def _conferir(client, alvo, papel="elaborador", tinha=(), **extra):
     return client.post(
-        _papeis(alvo), {"acao": "conferir", "papel": papel, "tinha": list(tinha), **extra}
+        _papeis(alvo),
+        {"unidade": "cefor", "acao": "conferir", "papel": papel, "tinha": list(tinha), **extra},
     )
 
 
@@ -58,7 +59,14 @@ def _confirmar(client, alvo, papel="elaborador", tinha=(), motivo="Memorando 12/
     """`papel` é o conjunto que a pessoa passa a ter; `tinha`, o que a tela mostrou (254)."""
     return client.post(
         _papeis(alvo),
-        {"acao": "confirmar", "papel": papel, "tinha": list(tinha), "motivo": motivo, **extra},
+        {
+            "unidade": "cefor",
+            "acao": "confirmar",
+            "papel": papel,
+            "tinha": list(tinha),
+            "motivo": motivo,
+            **extra,
+        },
     )
 
 
@@ -352,10 +360,12 @@ def test_papel_de_acesso_pela_porta_da_unidade_e_recusado(client, admin_cefor, b
     assert not Vinculo.objects.filter(pessoa=bea).exists()
 
 
-def test_a_unidade_do_formulario_e_ignorada(client, admin_cefor, bea, campus_a):
-    _confirmar(client, bea, unidade="campus-a")
+def test_a_unidade_do_formulario_so_confere_e_nao_decide(client, admin_cefor, bea, campus_a):
+    """Diferente da ativa, recusa (259); nunca é nela que se grava (`FR-3109`)."""
+    recusa = _confirmar(client, bea, unidade="campus-a")
 
-    assert list(Vinculo.objects.filter(pessoa=bea).values_list("escopo", flat=True)) == ["cefor"]
+    assert recusa.status_code == 409 and "aberta em outra unidade" in recusa.content.decode()
+    assert not Vinculo.objects.filter(pessoa=bea).exists()
 
 
 def test_o_papel_de_outra_unidade_nao_aparece_nem_se_retira(client, admin_cefor, bea, campus_a):
