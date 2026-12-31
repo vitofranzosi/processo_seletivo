@@ -334,6 +334,11 @@ urlpatterns = [
     path("<uuid:edital_id>/assistente/sugestao", assistente.sugestao, name="assistente-sugestao"),
     path("<uuid:edital_id>/assistente/nova", assistente.nova, name="assistente-nova"),
     path(
+        "<uuid:edital_id>/assistente/esclareceu",
+        assistente.esclareceu,
+        name="assistente-esclareceu",
+    ),
+    path(
         "<uuid:edital_id>/vagas/<uuid:profile_id>/inscrever",
         views.inscrever,
         name="inscrever",

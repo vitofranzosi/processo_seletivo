@@ -56,6 +56,20 @@ body:has(.pd-painel[open]){padding-right:28rem}
 .pd-literal mark{background:var(--verde-claro);color:inherit}
 .pd-link{margin:.1rem 0;font-size:.8125rem}
 .pd-origem{font-size:.75rem;color:var(--texto-fraco);margin:.4rem 0 0}
+.pd-esclareceu{margin:.35rem 0 0;font-size:.8125rem;color:var(--texto-fraco)}
+.pd-esclareceu:focus:not(:focus-visible){outline:none}
+/* Quem quebra é a pergunta, e nunca os botões: com fonte larga ou ampliada, o "Não" caía sozinho para
+   a linha de baixo. */
+.pd-esclareceu form{display:flex;align-items:center;gap:.35rem;margin:0}
+.pd-esclareceu form>span:first-of-type{min-width:0}
+.pd-votos{display:inline-flex;flex:none;gap:.35rem}
+.pd-esclareceu p{display:inline;margin:0;overflow-wrap:anywhere}
+.pd-esclareceu details{max-width:100%;display:inline-block}
+.pd-esclareceu summary{cursor:pointer;color:var(--verde-texto);text-decoration:underline;
+  list-style:none;padding:.2rem .35rem}
+.pd-esclareceu summary::-webkit-details-marker{display:none}
+.pd-esclareceu .pd-sugestao{font-size:.8125rem;min-height:1.75rem;padding:.2rem .7rem}
+.pd-esclareceu .pd-sugestao[aria-pressed="true"]{background:var(--verde-claro);font-weight:600}
 .pd-anterior{font-size:.75rem;color:var(--texto-fraco);margin:0 0 .3rem}
 .pd-falha{margin:0;font-size:.9375rem}
 .pd-marco{font-size:.8125rem;text-align:center;color:var(--amarelo);border-top:1px dashed var(--amarelo);

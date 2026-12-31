@@ -43,12 +43,12 @@ from processo_seletivo.duvidas.domain.estruturas import (
 from processo_seletivo.duvidas.domain.estruturas_do_piloto import (
     CITACAO_LITERAL,
     DECISAO_NAO_TOMADA,
+    ESTADOS_MOSTRADOS,
     INDISPONIVEL,
     NAO_PASSOU_NA_CONFERENCIA,
     RESPONDIDA_E_CONFERIDA,
     RESPOSTA_DA_SUGESTAO,
     ROTULO_DA_FONTE,
-    TELA,
 )
 from processo_seletivo.duvidas.models import TrocaDoPiloto
 from processo_seletivo.interface.assistente import (
@@ -253,9 +253,11 @@ def _mensagem(troca, *, versao_vigente, mudanca=""):
     sugestao = troca.estado == RESPOSTA_DA_SUGESTAO
     mensagem = {
         "ordem": troca.ordem,
+        "troca": str(troca.pk),
+        "esclareceu": troca.esclareceu,
         "pergunta": troca.pergunta,
         "sugestao": sugestao,
-        "respondida": troca.estado in (RESPONDIDA_E_CONFERIDA, RESPOSTA_DA_SUGESTAO),
+        "respondida": troca.estado in ESTADOS_MOSTRADOS,
         "anterior": bool(troca.versao and versao_vigente and str(troca.versao) != versao_vigente),
         "mudanca": mudanca,
         "falha": TEXTO_PARA_O_CANDIDATO.get(troca.estado, NAO_CONFIRMADA),
@@ -456,7 +458,8 @@ def _atendimento(contato):
 
 
 def contexto_do_painel(request, edital, lido, *, conversa, rotas, simulacao="", local=False):
-    """O contexto do fragmento. `rotas` são os três envios; `local`, a página pública da `074`."""
+    """O contexto do fragmento. `rotas` são os três envios, e na página pública também o de dizer se
+    a resposta esclareceu (257); `local`, a página pública da `074`."""
     opcoes = _opcoes(lido.conteudo)
     perfil = opcoes[0][0] if opcoes else ""
     principais, mais = _sugestoes(lido.conteudo)
@@ -509,22 +512,26 @@ def rotas_do_painel(edital_id, prefixo):
 # ---- os envios, comuns às duas rotas --------------------------------------------------------
 
 
-def enviar_pergunta(request, edital, conversa, destino):
-    """A pergunta livre, pela mesma `perguntar` da tela técnica, com os limites dela."""
+def enviar_pergunta(request, edital, conversa, destino, *, origem):
+    """A pergunta livre, pela mesma `perguntar` da tela técnica, com os limites dela.
+
+    `origem` é de quem chama, e não tem padrão: era uma constante daqui, e a página pública gravava
+    como se fosse o piloto (257, FR-16102).
+    """
     try:
         troca = perguntar(
             edital_id=edital.id,
             conversa=conversa,
             pergunta=request.POST.get("pergunta", ""),
             instante=timezone.now(),
-            origem=TELA,
+            origem=origem,
         )
     except SemVersaoVigente:
         return redirect(destino())
     return redirect(destino(painel=1) + f"#troca-{troca.ordem}")
 
 
-def enviar_sugestao(request, edital, conversa, destino, *, instante=None, responder=None):
+def enviar_sugestao(request, edital, conversa, destino, *, origem, instante=None, responder=None):
     """A pergunta sugerida. A experimentação (253) dá o instante da versão e quem responde."""
     instante = instante or timezone.now()
 
@@ -535,7 +542,7 @@ def enviar_sugestao(request, edital, conversa, destino, *, instante=None, respon
             codigo=codigo,
             perfil=perfil,
             instante=instante,
-            origem=TELA,
+            origem=origem,
         )
 
     codigo = request.POST.get("sugestao", "")

@@ -196,7 +196,7 @@
       <tr><td>Exportador de matrículas</td><td>Gera o arquivo para o Registro Acadêmico</td><td>Gestão: exportação do Edital</td></tr>
       <tr><td>Comunicação</td><td>Gera textos e peças de divulgação de um Edital publicado</td><td>Gestão: Kit de divulgação</td></tr>
       <tr><td>Auditor</td><td>Lê a trilha e o trabalho, sem agir</td><td>Gestão: Trilha da unidade e as consultas</td></tr>
-      <tr><td>Administração de acessos e de unidades</td><td>Concede e revoga papéis na unidade, com motivo e sem autoconcessão; suspende pessoas, em todo o GPS ou só numa unidade; o Administrador institucional cadastra as unidades e habilita o assistente do Edital</td><td>Gestão: Acessos da unidade, Administração de acessos, Unidades, Assistente do Edital</td></tr>
+      <tr><td>Administração de acessos e de unidades</td><td>Concede e revoga papéis na unidade, com motivo e sem autoconcessão; suspende pessoas, em todo o GPS ou só numa unidade; o Administrador institucional cadastra as unidades, configura o serviço de IA e habilita o assistente do Edital</td><td>Gestão: Acessos da unidade, Administração de acessos, Unidades, Assistente do Edital</td></tr>
     </tbody>
   </table></div>
 </section>
@@ -1346,13 +1346,14 @@ INSCRIÇÃO (candidato × Perfil × lista)
       <span class="rotulo-ui">Partir de um Edital anterior</span>, que
       copia a versão vigente de um Edital publicado ou encerrado — Perfis, cotas, quadro, marcos, cronograma,
       Etapas, documentos, anexos, texto —; <span class="rotulo-ui">Partir de um modelo da instituição</span>, desde a 188, que copia a versão fixada de um modelo escolhido pela instituição, de qualquer unidade (<a href="#modelos-de-edital">ver</a>); e, desde a 183, <span class="rotulo-ui">Partir de um arquivo</span>,
-      que importa o que um arquivo de configuração traz do edital em PDF, depois de uma conferência que não
+      que importa o que um arquivo de configuração traz do edital em PDF ou, desde a 255, um
+      <a href="#exportar-edital">Edital exportado de outra instalação</a>, depois de uma conferência que não
       grava nada (<a href="#importar-configuracao">ver</a>).</p>
       <div class="aviso aviso-risco"><span class="titulo">Atenção ao reaproveitar</span>
         <p>Não vêm: número, ano, título, descrição e Processo Seletivo. Desde 01/11 vêm também o <strong>teto de inscrições</strong> e o <strong>Requerimento de Matrícula</strong> da origem — ou a ausência deles —, e o aviso permanente pede que você confira se valem para esta oferta. Datas vêm do ano anterior: o Cronograma fica “pendente” até você corrigi-las, e período de inscrições já encerrado impede publicar.</p>
       </div>
       <div class="decisao">
-        <div class="d-decide"><b>Você está decidindo</b>Começar do zero, da cópia de outro Edital ou de um arquivo de configuração.</div>
+        <div class="d-decide"><b>Você está decidindo</b>Começar do zero, da cópia de outro Edital, de um modelo ou de um arquivo.</div>
         <div class="d-produz"><b>Isso produzirá</b>Um rascunho — nada é público.</div>
         <div class="d-altera"><b>Depois poderá alterar</b>Tudo, até submeter; inclusive trocar a origem (a tela lista o que será descartado).</div>
         <div class="d-trava"><b>Fica travado</b>Nada ainda.</div>
@@ -1851,6 +1852,7 @@ INSCRIÇÃO (candidato × Perfil × lista)
         <tr><td>reaproveitar um Edital anterior</td><td class="centro"><span class="m m-sim">✓</span></td><td>Identificação › Partir de um Edital anterior</td><td>Não copia teto nem Requerimento.</td></tr>
         <tr><td>partir de um modelo escolhido pela instituição</td><td class="centro"><span class="m m-sim">✓</span></td><td>Identificação › Partir de um modelo da instituição</td><td>Só no rascunho vazio; a versão fixada do modelo, e não a vigente da origem (188). <a href="#modelos-de-edital">Como</a></td></tr>
         <tr><td>partir de um arquivo com o que o edital em PDF diz</td><td class="centro"><span class="m m-sim">✓</span></td><td>Identificação › Partir de um arquivo</td><td>Só no rascunho vazio; a Classificação fica de fora (183). <a href="#importar-configuracao">Como</a></td></tr>
+        <tr><td>levar a configuração de um Edital publicado a outra instalação do GPS</td><td class="centro"><span class="m m-sim">✓</span></td><td>Página do Edital › Exportar a configuração; no destino, Partir de um arquivo</td><td>Com a Classificação e os anexos; nada de candidatos nem da equipe (255). <a href="#exportar-edital">Como</a></td></tr>
       </tbody>
     </table></div>
   </section>
@@ -4354,7 +4356,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
         <tbody>
           <tr>
             <td>1</td><td><strong>Identificação</strong></td>
-            <td>Título, descrição e, desde a 238, o <a href="#contato-do-edital">contato do Edital</a>, com o e-mail obrigatório. Número, ano e Processo aparecem como fatos fixos. Com o rascunho vazio, oferece <span class="rotulo-ui">Partir de um Edital anterior</span> e, desde a 183, <span class="rotulo-ui">Partir de um arquivo</span></td>
+            <td>Título, descrição e, desde a 238, o <a href="#contato-do-edital">contato do Edital</a>, com o e-mail obrigatório. Número, ano e Processo aparecem como fatos fixos. Com o rascunho vazio, oferece <span class="rotulo-ui">Partir de um Edital anterior</span> e, desde a 183, <span class="rotulo-ui">Partir de um arquivo</span>, que desde a 255 recebe também o <a href="#exportar-edital">Edital exportado</a></td>
             <td>—</td>
           </tr>
           <tr>
@@ -5149,15 +5151,17 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       que substituiu o <em>Este Edital está vazio</em> da 023: <strong>Compor do zero</strong>, no formulário logo abaixo;
       <span class="rotulo-ui">Partir de um Edital anterior</span>, o reaproveitamento de sempre;
       <span class="rotulo-ui">Partir de um modelo da instituição</span>, desde a 188 (<a href="#modelos-de-edital">ver</a>); e
-      <span class="rotulo-ui">Partir de um arquivo</span>, com o link <span class="rotulo-ui">Como obter o arquivo</span>.
+      <span class="rotulo-ui">Partir de um arquivo</span>, com o link <span class="rotulo-ui">Como obter o arquivo</span>. Desde a 255
+      a mesma porta aceita <strong>dois tipos</strong>, e o GPS reconhece qual recebeu: o arquivo de configuração desta seção (<code>.json</code>) e o
+      <a href="#exportar-edital">Edital exportado de outra instalação</a> (<code>.gps</code>).
       Nenhuma etapa nova: compor do zero é seguir no formulário. O cartão aparece nas mesmas condições
       do reaproveitamento — quem elabora (<code>edital:elaborar</code>), Edital em elaboração, Processo
       que aceita mudanças e rascunho vazio pela mesma definição (<code>rascunho_vazio</code>). Fora
       delas, as rotas da importação respondem 404, como as demais da composição.
     </p>
     <p>
-      A tela <span class="rotulo-ui">Partir de um arquivo de configuração</span> diz o que o arquivo traz,
-      o limite (<strong>1 MiB</strong>, e <strong>32 níveis</strong> de aninhamento, medidos antes de
+      A tela <span class="rotulo-ui">Partir de um arquivo</span> diz o que cada tipo é e
+      o limite de cada um (no de configuração, <strong>1 MiB</strong>, e <strong>32 níveis</strong> de aninhamento, medidos antes de
       interpretar) e que <em>“Nada é gravado até você confirmar”</em>; o botão é
       <span class="rotulo-ui">Conferir o arquivo</span>. O arquivo <strong>não é guardado</strong>: a
       trilha fica com o resumo criptográfico dele, o nome, a versão do formato e o produtor declarado.
@@ -5278,7 +5282,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
 
     <h3 id="importar-fora">O que fica de fora, e o que não foi validado</h3>
     <ul>
-      <li><strong>Fora do escopo:</strong> a Classificação inteira (marcos, corte, sorteio, desempate, reversão, convocação), comissões, agenda e anexos — chegam como pendências, para compor nas etapas; importar para Edital publicado ou por Retificação; substituir ou mesclar rascunho preenchido; exportação; leitura de PDF ou OCR no GPS; integração com provedor de IA; e carga de Edital histórico, que continua recusada.</li>
+      <li><strong>Fora do escopo:</strong> a Classificação inteira (marcos, corte, sorteio, desempate, reversão, convocação), comissões, agenda e anexos — chegam como pendências, para compor nas etapas; importar para Edital publicado ou por Retificação; substituir ou mesclar rascunho preenchido; leitura de PDF ou OCR no GPS; integração com provedor de IA; e carga de Edital histórico, que continua recusada.</li>
       <li><strong>Limites do domínio, registrados e não resolvidos:</strong> os achados <strong>A-1 a A-6</strong>, em <code>doc/achados-importacao-estruturada-2026-12-10.md</code> — o Evento sem hora declarada, a condição de documento na inscrição, a data obrigatória da norma, os critérios mutuamente exclusivos no barema, a reserva por ordem de chamada e a informação não declarada sem representação. São decisão do responsável pelo produto; a importação os contorna pelas decisões e pelos não importados, e nenhum virou funcionalidade.</li>
       <li><strong>SC-2968, a sessão cronometrada com a equipe, não aconteceu.</strong> Sem ela, a redução de esforço frente a compor à mão continua estimada; os números da prova de conceito são de interações do agente, e não de tempo humano. O roteiro é o Roteiro 7 do <code>quickstart.md</code> da spec.</li>
       <li><strong>SC-2967, a pessoa não técnica, não foi validada.</strong> Ninguém da equipe seguiu a orientação até a conferência de um arquivo; a página e o pacote foram conferidos só pelo agente. A <em>skill</em> final também não foi rodada contra um modelo de linguagem real depois da prova de conceito.</li>
@@ -5291,6 +5295,71 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       <dt>Leitura e tradução</dt><dd><code>editais/importacao/leitura.py</code> · <code>traducao.py</code> · <code>pacote.py</code> · <code>recursos/</code> (esquema, núcleo, exemplos)</dd>
       <dt>Limites</dt><dd><code>EDITAL_IMPORTACAO_LIMITE_BYTES</code>, <code>EDITAL_IMPORTACAO_PROFUNDIDADE</code> e <code>EDITAL_IMPORTACAO_VALIDADE_S</code> em <code>config/settings/base.py</code></dd>
       <dt>Especificação</dt><dd><code>specs/183-importacao-de-configuracao/</code> (<code>spec.md</code>, <code>ui.md</code>, <code>evidencias.md</code>) · <code>doc/auditoria-importacao-estruturada-2026-12-10.md</code> · <code>doc/poc-importacao-estruturada-2026-12-10.md</code></dd>
+    </dl></div></details>
+  </section>
+
+  <!-- ============================================================ EXPORTAR E IMPORTAR ENTRE INSTALAÇÕES -->
+  <section id="exportar-edital">
+    <h2>Levar um Edital de uma instalação a outra <span class="selo selo-parc">Parcial</span></h2>
+    <p class="miudo">Spec 255, mergeada em 30/12/2026 (#812). Sem migration, tabela, papel nem permissão nova. Parcial porque nenhuma pessoa da equipe fez o percurso ainda (SC-8906).</p>
+    <p>
+      A comissão ensaiava o certame em homologação e refazia tudo à mão em produção. Nada garantia que o publicado era o ensaiado, e a parte que mais se ajusta num
+      ensaio — corte, reversão de vaga, efeito de cada Etapa — é a que erra em silêncio. Agora a configuração sai num arquivo e entra no rascunho de outro Edital.
+    </p>
+    <ol class="fluxo">
+      <li class="etapa">Edital publicado ou encerrado<small>na instalação de origem</small></li>
+      <li class="ato">Exportar a configuração<small>baixar o .gps</small></li>
+      <li class="etapa">Partir de um arquivo<small>rascunho vazio, no destino</small></li>
+      <li class="etapa">Conferência do arquivo<small>nada é gravado</small></li>
+      <li class="ato">Importar para o rascunho<small>com as datas do arquivo ou reprogramadas</small></li>
+    </ol>
+
+    <h3 id="exportar-o-arquivo">Exportar</h3>
+    <p>
+      <span class="rotulo-ui">Exportar a configuração</span> fica na página do Edital publicado ou encerrado, entre as consultas, para quem elabora
+      (<code>edital:elaborar</code>). Em rascunho, revisão, homologado ou cancelado, a rota responde como inexistente. Exportar não muda o Edital; a trilha guarda quem
+      exportou e quando, e <strong>o GPS não guarda o arquivo</strong>. A tela não pede escolha, e separa três coisas:
+    </p>
+    <div class="rolagem"><table>
+      <thead><tr><th>O que a tela diz</th><th>O que é</th></tr></thead>
+      <tbody>
+        <tr><td><span class="rotulo-ui">O que o arquivo contém</span></td><td>A configuração <strong>que vigora hoje</strong>, com as Retificações em vigor: Perfis e quadro de vagas, Cronograma, Etapas, Classificação, documentos, texto e anexos. A Retificação que só passa a valer depois não vai, e a tela a nomeia com a data</td></tr>
+        <tr><td><span class="rotulo-ui">O que está no arquivo e não será aplicado no outro Edital</span></td><td>Número, título e descrição; o contato; a extração do sorteio; e a situação dos Eventos</td></tr>
+        <tr><td><span class="rotulo-ui">O que não está no arquivo</span></td><td>Nada de candidatos, nada da equipe, o cadastro da instalação e o que se configura depois de publicar</td></tr>
+      </tbody>
+    </table></div>
+    <p>Os textos e os anexos vão como foram publicados: se um deles cita o nome de uma pessoa, o nome vai junto, e a tela avisa.</p>
+
+    <h3 id="importar-o-exportado">Conferir e importar</h3>
+    <p>
+      A conferência abre dizendo se o arquivo está pronto, se pode entrar com pontos a resolver depois, se falta escolher a fonte do sorteio ou se não pode ser importado. Abaixo:
+    </p>
+    <ul>
+      <li><strong><span class="rotulo-ui">Em que esta instalação é diferente da de origem</span></strong>, só no que alcança o Edital: renúncia à vaga, avisos por e-mail, resultado da convocação por e-mail, verificação por vídeo, captação, comunicados e suspensão das inscrições. Cada linha diz o que a diferença pede. Nenhuma configuração da instalação muda.</li>
+      <li><strong>A fonte do sorteio.</strong> Se a do arquivo não existe aqui — o caso de quem ensaiou com a fonte de demonstração —, a pessoa escolhe a deste certame, e só então importa. É a única coisa gravada diferente do arquivo.</li>
+      <li><strong><span class="rotulo-ui">Não vem no arquivo, e se faz aqui</span></strong>: a agenda de uma Etapa, a orientação da convocação, o texto para depois da vaga e a formalização que existiam na origem, só pelo nome da Etapa ou do Perfil.</li>
+      <li><strong><span class="rotulo-ui">O que ainda faltará compor</span></strong>, com o que impede a submissão, e as datas: manter as do arquivo ou <a href="#reprogramar-cronograma">reprogramar o Cronograma</a>.</li>
+    </ul>
+    <p>
+      A importação só entra em rascunho vazio, grava tudo ou nada e nunca submete nem publica. O cabeçalho, a autoridade e o contato são os do destino, mesmo que o arquivo venha de outra unidade.
+      Arquivo alterado depois de exportado, que não é do GPS, que passa de <strong>32 MiB</strong> ou que veio de uma <strong>versão mais nova</strong> é recusado, com o motivo e o que fazer. Conferir a integridade
+      não diz quem montou o arquivo: a origem aparece como <em>declarada</em>.
+    </p>
+
+    <h3 id="mudou-desde-a-importacao">Depois de importar</h3>
+    <ul>
+      <li><strong>Em toda etapa da composição</strong>, uma faixa diz de que Edital o rascunho partiu, o que rever ali e em que as instalações diferem.</li>
+      <li><strong>Na Revisão</strong>, <span class="rotulo-ui">O que mudou desde a importação</span> mostra, parte por parte, o que está como entrou e quantos itens mudaram. Informa, e não impede a submissão.</li>
+      <li><strong>Publicado o Edital</strong>, a página dele traz <span class="rotulo-ui">Do Edital de origem, a refazer aqui</span>. É um lembrete: não vira pendência em Minhas atividades.</li>
+    </ul>
+    <div class="aviso aviso-lacuna"><span class="titulo">O que fica de fora</span>
+      <p>Exportar rascunho; levar agenda, equipe, orientações e textos feitos depois de publicar; guardar o arquivo como modelo da biblioteca; assinatura que prove a procedência; e dizer o valor de antes e o de agora de cada item. <strong>Atualize a produção antes</strong> de importar o que uma homologação mais nova exportou.</p>
+    </div>
+    <details class="evidencia"><summary>Onde isso mora no código</summary><div class="evidencia-corpo"><dl>
+      <dt>Exportar e importar</dt><dd><code>editais/application/exportacao.py</code> · <code>editais/exportacao/</code> (o arquivo, as instalações, o retrato)</dd>
+      <dt>Telas</dt><dd><code>interface/edital_exportado.py</code> · <code>exportar_edital.html</code>, <code>importar.html</code>, <code>_conferencia_do_exportado.html</code></dd>
+      <dt>A cópia</dt><dd><code>copiar_conteudo</code>, a rotina do reaproveitamento e dos modelos, em <code>editais/application/reaproveitamento.py</code></dd>
+      <dt>Especificação</dt><dd><code>specs/255-exportacao-e-importacao-de-editais/</code> · <code>doc/estudo-exportacao-importacao-de-editais-2026-12-30.md</code></dd>
     </dl></div></details>
   </section>
 
@@ -5444,7 +5513,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
 
     <h3 id="modelos-fora">O que fica de fora, e o que não foi validado</h3>
     <ul>
-      <li><strong>Fora do escopo:</strong> um papel institucional próprio de curador; conteúdo próprio do modelo e editor de modelo; exportação e portabilidade entre instituições; o deslocamento do cronograma por data de referência, que a 201 fez para o <a href="#modelos-do-gps">modelo do GPS</a> ao aplicar, e que o modelo da instituição e o reaproveitamento têm desde a 244, já no rascunho, por <a href="#reprogramar-cronograma">Reprogramar o Cronograma</a>; marca de conferência dos itens a revisar; aprovação, avaliação ou recomendação oficial de modelo; herança, sincronização ou aviso aos derivados; e aplicar modelo a Edital publicado ou por Retificação.</li>
+      <li><strong>Fora do escopo:</strong> um papel institucional próprio de curador; conteúdo próprio do modelo e editor de modelo; guardar na biblioteca um Edital exportado (o <a href="#exportar-edital">arquivo da 255</a> começa um Edital, e não vira modelo); o deslocamento do cronograma por data de referência, que a 201 fez para o <a href="#modelos-do-gps">modelo do GPS</a> ao aplicar, e que o modelo da instituição e o reaproveitamento têm desde a 244, já no rascunho, por <a href="#reprogramar-cronograma">Reprogramar o Cronograma</a>; marca de conferência dos itens a revisar; aprovação, avaliação ou recomendação oficial de modelo; herança, sincronização ou aviso aos derivados; e aplicar modelo a Edital publicado ou por Retificação.</li>
       <li><strong>SC-3130, a validação com a equipe, não aconteceu.</strong> Que um elaborador que não conhece o modelo escolha e aplique o adequado a um problema descrito em até cinco minutos é critério de validação humana, ainda pendente.</li>
       <li><strong>Usar só a partir da composição.</strong> A biblioteca é de descoberta: o detalhe aberto dela diz como usar, e o botão de aplicar só aparece com um Edital vazio de destino.</li>
     </ul>
@@ -6523,7 +6592,8 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       respostas prontas (070), o piloto do assistente que conversa com um modelo de linguagem (071) e
       um protótipo de como isso apareceria ao candidato. Desde a 074, o painel do protótipo abre também
       na própria página pública da seleção — fora de produção, e desde a 170 por ato do Administrador
-      institucional, Edital a Edital. O selo é <em>Parcial</em> porque o ator a quem tudo isso se destina
+      institucional, Edital a Edital. Desde 30/12, o <a href="#servico-de-ia">serviço de IA do Ifes</a> se configura pela tela (252), e o
+      administrador <a href="#experimentar-assistente">conversa com o assistente sem abri-lo a ninguém</a> (253). O selo é <em>Parcial</em> porque o ator a quem tudo isso se destina
       — o candidato — não tem, em produção, canal para chegar a elas.
     </p>
     <div class="aviso aviso-chave">
@@ -6581,8 +6651,8 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
 
     <h3 id="habilitar-assistente">Quem liga o assistente: o ato do Administrador institucional (170)</h3>
     <p>
-      Desde a 170, ligar o assistente é <strong>ato na interface</strong>, e não variável de ambiente. O
-      ambiente guarda só a configuração técnica — serviço, endereço, modelo, tokenizer e credencial —; quem
+      Desde a 170, ligar o assistente é <strong>ato na interface</strong>, e não variável de ambiente. O serviço
+      também se configura ali, <a href="#servico-de-ia">desde a 252</a>; as variáveis do ambiente ficaram só para o desenvolvimento. Quem
       decide é o Administrador institucional, na página <span class="rotulo-ui">Assistente do Edital</span>
       (<code>/gestao/administracao-do-assistente</code>, no grupo <em>Unidade</em>, ao lado de
       <em>Unidades</em>), com <strong>motivo obrigatório</strong>, e só pela entrada institucional: a sessão
@@ -6591,11 +6661,12 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
     <table>
       <thead><tr><th>Seção da página</th><th>O que mostra ou faz</th></tr></thead>
       <tbody>
-        <tr><td><span class="rotulo-ui">Configuração do serviço</span></td><td>Diz <em>“Configuração completa”</em> ou o que falta, em palavras (serviço, endereço, modelo, tokenizer, credencial presente ou ausente). <strong>Não chama o modelo</strong>: completa não é disponível, e a conexão continua sendo verificada pelo comando da 073.</td></tr>
-        <tr><td><span class="rotulo-ui">Piloto da gestão</span></td><td><span class="rotulo-ui">Habilitar o piloto</span> / <span class="rotulo-ui">Desabilitar o piloto</span>, uma vez por implantação. Habilitar exige a configuração completa.</td></tr>
-        <tr><td><span class="rotulo-ui">Página pública dos Editais</span></td><td>A tabela dos Editais com página pública, cada um com <em>Habilitado desde…</em> ou <em>Não habilitado</em> e a ação <span class="rotulo-ui">Habilitar</span> / <span class="rotulo-ui">Desabilitar</span>. A linha <em>Assistente na página pública: aberto desde…</em> aparece também na página do Edital e no Centro de Controle.</td></tr>
-        <tr><td><span class="rotulo-ui">Requisitos da abertura em produção</span></td><td>Os doze requisitos, <code>RA-1</code> a <code>RA-12</code>: cinco institucionais, dois por Edital e cinco de software, estes por entrega futura. São texto da recusa e da documentação, e não dado cadastrado.</td></tr>
-        <tr><td><span class="rotulo-ui">Histórico</span></td><td>Cada <em>Habilitação</em> e <em>Desabilitação</em>, com quando, onde, quem e o motivo. <em>“Sem ato, o assistente está desabilitado.”</em></td></tr>
+        <tr><td>A situação, no alto</td><td>O que está acontecendo e o próximo passo: falta conectar, pronto e desabilitado, atendendo, sem resposta, chave recusada ou parado porque o modelo mudou.</td></tr>
+        <tr><td><span class="rotulo-ui">Serviço de IA</span> (252)</td><td>Endereço, modelo, quem cadastrou a chave, a última conferência e o que ela não comprovou. Abrir a página <strong>não chama o serviço</strong>.</td></tr>
+        <tr><td><span class="rotulo-ui">Quem pode usar</span></td><td><span class="rotulo-ui">Habilitar para a equipe</span> / <span class="rotulo-ui">Desabilitar para a equipe</span>, uma vez por implantação, e a situação da página dos candidatos. Habilitar exige um serviço configurado.</td></tr>
+        <tr><td><span class="rotulo-ui">Editais com página pública</span></td><td>A tabela dos Editais com página pública, cada um com <em>Habilitado desde…</em> ou <em>Não habilitado</em> e a ação <span class="rotulo-ui">Habilitar</span> / <span class="rotulo-ui">Desabilitar</span>. A linha <em>Assistente na página pública: aberto desde…</em> aparece também na página do Edital e no Centro de Controle.</td></tr>
+        <tr><td><span class="rotulo-ui">O que falta para abrir aos candidatos em produção</span></td><td>Os doze requisitos, <code>RA-1</code> a <code>RA-12</code>: cinco institucionais, dois por Edital e cinco de software. Um está cumprido, o <code>RA-10</code>. São texto da recusa e da documentação, e não dado cadastrado.</td></tr>
+        <tr><td><span class="rotulo-ui">Histórico</span></td><td>Cada habilitação, desabilitação e, desde a 252, mudança do serviço, com quando, onde, quem e o motivo. <em>“Sem ato, o assistente está desabilitado.”</em></td></tr>
       </tbody>
     </table>
     <p>
@@ -6608,6 +6679,39 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       que a abriria é recusado, com os doze requisitos nomeados.
       <code>ASSISTENTE_PILOTO</code> virou atalho de demonstração e a produção recusa subir com ele.
     </p>
+
+    <h3 id="servico-de-ia">O serviço de IA do Ifes, configurado pela tela (252) <span class="selo selo-parc">Parcial</span></h3>
+    <p class="miudo">Mergeada em 30/12/2026 (#807, #808 e #809), com a migration <code>ia/0001</code>. Parcial porque <strong>só foi provada contra um serviço simulado</strong>: o percurso com o serviço do Ifes é o próximo passo, pelo roteiro da spec.</p>
+    <p>
+      O Ifes serve modelos abertos nas próprias máquinas, por um LiteLLM. O Administrador institucional liga o GPS a ele na página <span class="rotulo-ui">Assistente do Edital</span>, sem terminal e sem reiniciar nada. São três passos:
+    </p>
+    <ol class="linha-tempo">
+      <li><span class="passo">1</span><span class="titulo">Conexão</span><p>O endereço e a chave que a equipe do serviço forneceu, testados antes de guardar. O endereço precisa ser <code>https</code> e terminar em <code>ifes.edu.br</code>, ou estar autorizado pela implantação.</p></li>
+      <li><span class="passo">2</span><span class="titulo">Modelo</span><p>A escolha entre os modelos de conversa que a chave alcança.</p></li>
+      <li><span class="passo">3</span><span class="titulo">Conferência</span><p>Seis itens, com texto fictício: formato da resposta, leitura de um Edital inteiro, contagem do texto, mesmo modelo, processamento no Ifes e tempo. Cada um termina em aprovado, reprovado ou <em>não comprovado</em>. Reprovado, a página traz o recado pronto para a equipe do serviço.</p></li>
+    </ol>
+    <ul>
+      <li><strong>O que está em uso só muda com a confirmação</strong>, com motivo. Conferência reprovada ou abandonada não altera nada.</li>
+      <li><strong>A chave não volta à tela.</strong> Fica cifrada no banco, com uma chave de cifra que a implantação cria num arquivo à parte. Não aparece em página, log nem trilha, vale só para o endereço em que foi cadastrada e é apagada quando substituída. Perdido o arquivo, basta cadastrá-la de novo.</li>
+      <li><strong>Se o modelo mudar no servidor, o assistente para.</strong> A resposta de uma instalação que a conferência não viu é descartada, e nenhuma pergunta nova sai até alguém conferir de novo. Chave recusada ou serviço fora do ar não suspendem: ele volta sozinho.</li>
+      <li><strong>Nada mais do GPS depende disso.</strong> As perguntas sugeridas continuam respondendo, porque não usam o modelo.</li>
+      <li><strong>Aprovado não quer dizer que responde bem.</strong> A página diz também o que o GPS não consegue verificar: a versão exata do modelo e o que o serviço faz com as perguntas.</li>
+    </ul>
+    <p>
+      A permissão é <code>ia:administrar</code>, do Administrador institucional, só pela entrada institucional. O <a href="#diagnostico-do-ambiente">diagnóstico do ambiente</a> confere, na verificação contínua, se o serviço responde e aceita a chave, sem usar o modelo. Os registros de conferência se apagam em 90 dias.
+    </p>
+
+    <h3 id="experimentar-assistente">Experimentar o assistente, sem habilitar ninguém (253) <span class="selo selo-parc">Parcial</span></h3>
+    <p class="miudo">Mergeada em 30/12/2026 (#811), com a migration <code>duvidas/0004</code>. O primeiro teste com o serviço do Ifes ainda não aconteceu.</p>
+    <p>
+      Em <span class="rotulo-ui">Experimentar</span>, o administrador escolhe um Edital publicado, na versão vigente ou numa anterior, e um modelo já conferido, e conversa. À esquerda está <span class="rotulo-ui">O que o candidato veria</span>, pelo mesmo motor e o mesmo painel da página da seleção. À direita, <span class="rotulo-ui">Só a administração vê</span>: a situação da resposta, os motivos e os trechos do Edital.
+    </p>
+    <ul>
+      <li><strong>Seria mostrada não quer dizer certa.</strong> Ela passou em verificações automáticas e ainda pode estar errada; a página diz o que comparar. A barrada mostra o que o modelo escreveu e por que o candidato não veria.</li>
+      <li><strong><span class="rotulo-ui">Repetir a pergunta</span></strong> leva a mesma pergunta a outro modelo, com o mesmo Edital e o mesmo começo de conversa, numa conversa nova. O modelo em uso não muda.</li>
+      <li><strong>Cabe ou não cabe, antes de perguntar.</strong> O GPS não corta o Edital para caber no modelo. <span class="rotulo-ui">Ver quais Editais cabem em cada modelo</span> compara todos, sem chamar o modelo.</li>
+      <li><strong>As conversas são só de quem as começou</strong>, e se apagam 30 dias depois. A de outro administrador, a do piloto e a de visitante respondem como inexistentes.</li>
+    </ul>
 
     <h3>De onde vem a resposta</h3>
     <p>
@@ -6638,11 +6742,14 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       gravada em lugar nenhum, e nada agenda a exclusão. Antes do prazo, o comando recusa.
     </p>
 
-    <h3>O que o piloto pede de fora do repositório</h3>
+    <h3>O que o piloto pede de fora do repositório, no desenvolvimento</h3>
+    <p>
+      O serviço <a href="#servico-de-ia">configurado pela tela</a> não pede nada disto: o tokenizer dos modelos conhecidos vem com o sistema. A lista vale para quem usa as variáveis <code>ASSISTENTE_*</code>, só fora de produção. Num banco já configurado pela tela, elas não têm efeito.
+    </p>
     <ul>
-      <li>O grupo opcional de dependências <code>assistente</code> (<code>uv sync --extra dev --extra assistente</code>), que traz a biblioteca <code>tokenizers</code>. A imagem de contêiner instala só o grupo de desenvolvimento, e a release do guia de implantação só as dependências base: o passo 1 do §10.4 manda acrescentar <code>--extra assistente</code>, e o script de construção não foi alterado (decisão pendente, em <code>doc/achado-release-sem-o-grupo-do-assistente.md</code>).</li>
+      <li>O grupo opcional de dependências <code>assistente</code> (<code>uv sync --extra dev --extra assistente</code>), que traz a biblioteca <code>tokenizers</code>. Desde a 252, a imagem de contêiner e toda release o levam; só o ambiente nativo de desenvolvimento precisa pedi-lo.</li>
       <li>O <code>tokenizer.json</code> do modelo, num caminho fora do repositório apontado por <code>ASSISTENTE_TOKENIZER</code>. Faltando ele ou a biblioteca, toda pergunta termina em <em>“O piloto não está pronto: falta o tokenizer do modelo.”</em>, sem chamada ao serviço.</li>
-      <li>O serviço de inferência — um Ollama local ou, só em desenvolvimento, o OpenRouter, com a credencial em <code>ASSISTENTE_CREDENCIAL</code>, lida do ambiente e nunca do <code>.env</code>. A configuração de produção recusa subir com qualquer serviço declarado que não seja o Ollama, com tempo-limite acima de 110 segundos e com a chave <code>ASSISTENTE_PILOTO</code> ligada. No OpenRouter, a única barreira de gasto é o limite da própria chave.</li>
+      <li>O serviço de inferência — um Ollama local ou, só em desenvolvimento, o OpenRouter, com a credencial em <code>ASSISTENTE_CREDENCIAL</code>, lida do ambiente e nunca do <code>.env</code>. A configuração de produção recusa subir com <strong>qualquer</strong> <code>ASSISTENTE_SERVICO</code> (252) e com a chave <code>ASSISTENTE_PILOTO</code> ligada. No OpenRouter, a única barreira de gasto é o limite da própria chave.</li>
     </ul>
     <p>
       Dois comandos sustentam a avaliação: <code>manage.py verificar_servico_de_inferencia</code> confere
@@ -6655,10 +6762,11 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
     <h3>O que está em aberto</h3>
     <ul>
       <li><strong>A revisão das respostas prontas com o setor de seleção</strong> (T046 da 070): a conferência documental foi feita em 12/10; a manifestação do setor, não.</li>
+      <li><strong>O primeiro teste com o serviço de IA do Ifes</strong> (SC-8606 da 252 e SC-8706 da 253), do usuário, pelos roteiros das duas specs, sem terminal.</li>
       <li><strong>O piloto no serviço local</strong> (T058 a T060 da 071): a verificação, a rodada completa com revisão humana e as medições de GPU esperam acesso à máquina; até lá, o que houve foi um ensaio no OpenRouter, em 14/10.</li>
       <li><strong>A sessão acompanhada com o setor</strong> (T065 da 071).</li>
       <li><strong>A pergunta livre pela página da seleção, com o modelo real</strong> (T013 da 074): é do responsável pelo produto, porque sai para o OpenRouter e custa. As sugestões foram percorridas no navegador.</li>
-      <li><strong>Os doze requisitos para abrir ao público</strong> (<code>RA-1</code> a <code>RA-12</code>, da 170), que a recusa de produção nomeia e nenhum cadastro cumpre ainda: o relatório final do piloto com os critérios de aceite, a revisão da fonte de consulta com o setor de seleção, a manifestação do encarregado de dados sobre o texto livre e a retenção, o texto da natureza não oficial das respostas, a medição da carga pública, a cláusula de exclusividade do canal de dúvidas no Edital, a revisão das fontes de cada Edital, o limite por visitante e a proteção contra uso automatizado, o texto definitivo das falhas e do painel, a correção do documento ligado, a emenda do canal de dúvidas e a retenção própria dos registros da página pública. O teto de conversas por sessão escapa a quem descarta o cookie.</li>
+      <li><strong>Os doze requisitos para abrir ao público</strong> (<code>RA-1</code> a <code>RA-12</code>, da 170), que a recusa de produção nomeia; um está cumprido, o <code>RA-10</code>, e o registro dos demais pela tela é de uma entrega futura: o relatório final do piloto com os critérios de aceite, a revisão da fonte de consulta com o setor de seleção, a manifestação do encarregado de dados sobre o texto livre e a retenção, o texto da natureza não oficial das respostas, a medição da carga pública, a cláusula de exclusividade do canal de dúvidas no Edital, a revisão das fontes de cada Edital, o limite por visitante e a proteção contra uso automatizado, o texto definitivo das falhas e do painel, a correção do documento ligado, a emenda do canal de dúvidas e a retenção própria dos registros da página pública. O teto de conversas por sessão escapa a quem descarta o cookie.</li>
       <li>A validação interna acusa, como ponto para revisão, quando o documento do alto da página pública não contém uma Retificação publicada depois dele. A própria página já diz o que falta nele.</li>
     </ul>
 
@@ -6670,7 +6778,9 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       <dt>Registros e exclusão</dt><dd><code>duvidas/models.py</code> (<code>TrocaDoPiloto</code>) · <code>duvidas/management/commands/</code></dd>
       <dt>Configuração</dt><dd><code>config/settings/base.py</code> (<code>ASSISTENTE_*</code>) · <code>config/settings/production.py</code> · <code>backend/pyproject.toml</code> (grupo <code>assistente</code>)</dd>
       <dt>A habilitação (170)</dt><dd><code>interface/habilitacao_do_assistente.py</code> · <code>duvidas/application/habilitacao.py</code> · <code>duvidas/domain/habilitacao.py</code> (<code>REQUISITOS_DA_ABERTURA</code>) · <code>duvidas/models.py</code> (<code>HabilitacaoDoAssistente</code>)</dd>
-      <dt>Especificações</dt><dd><code>specs/070-fonte-de-consulta-do-edital/</code> · <code>specs/071-piloto-assistente-do-edital/</code> (o quickstart tem o roteiro inteiro) · <code>specs/074-assistente-na-pagina-do-edital-local/</code> · <code>specs/170-habilitacao-do-assistente/</code></dd>
+      <dt>O serviço de IA (252)</dt><dd><code>processo_seletivo/ia/</code> · <code>interface/servico_de_ia.py</code> · <code>diagnostico/sondas/ia.py</code></dd>
+      <dt>Experimentar (253)</dt><dd><code>duvidas/application/experimentar.py</code> · <code>interface/experimentar.py</code> · <code>_corpo_do_painel.html</code>, comum à página da seleção</dd>
+      <dt>Especificações</dt><dd><code>specs/252-servico-de-ia-institucional/</code> · <code>specs/253-experimentar-o-assistente/</code> · <code>specs/070-fonte-de-consulta-do-edital/</code> · <code>specs/071-piloto-assistente-do-edital/</code> (o quickstart tem o roteiro inteiro) · <code>specs/074-assistente-na-pagina-do-edital-local/</code> · <code>specs/170-habilitacao-do-assistente/</code></dd>
     </dl></div></details>
   </section>
 
@@ -16339,7 +16449,7 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
         <tr><td><span class="rotulo-ui">Acessos da unidade</span> (107)</td><td>Unidade</td><td>Administrador de acessos da unidade (<code>acesso:consultar</code>)</td></tr>
         <tr><td><span class="rotulo-ui">Administração de acessos</span> (107)</td><td>Unidade</td><td>Administrador institucional, atuando em <em>Administração institucional</em></td></tr>
         <tr><td><span class="rotulo-ui">Unidades</span> (110)</td><td>Unidade</td><td>Administrador institucional (<code>unidade:administrar</code>), idem</td></tr>
-        <tr><td><span class="rotulo-ui">Assistente do Edital</span> (170)</td><td>Unidade</td><td>Administrador institucional (<code>assistente:habilitar</code>), idem</td></tr>
+        <tr><td><span class="rotulo-ui">Assistente do Edital</span> (170, 252 e 253)</td><td>Unidade</td><td>Administrador institucional (<code>assistente:habilitar</code>; o serviço e o Experimentar, <code>ia:administrar</code>), idem</td></tr>
         <tr><td><span class="rotulo-ui">Diagnóstico do ambiente</span> (224)</td><td>Unidade</td><td>Administrador institucional (<code>ambiente:diagnosticar</code>), idem</td></tr>
         <tr><td><span class="rotulo-ui">Arquivo de configuração</span> (183)</td><td>Ajuda</td><td>Toda identidade</td></tr>
         <tr><td><span class="rotulo-ui">Novidades</span> (168), com o selo das não vistas</td><td>Ajuda</td><td>Toda identidade</td></tr>
@@ -16413,16 +16523,16 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
       <tbody>
         <tr><td><strong>Integrante da unidade</strong></td><td>nenhuma</td><td>—</td><td>O Administrador de acessos. Quem só atua em comissão <strong>não precisa mais dele</strong> (249): serve a quem deve ver os Processos publicados da unidade sem integrar comissão</td></tr>
         <tr><td><strong>Administrador de acessos da unidade</strong></td><td><code>acesso:gerir</code>, <code>acesso:consultar</code></td><td>Os doze papéis de operação e o Integrante, na unidade dele; e designa para a formalização (117)</td><td>O Administrador institucional</td></tr>
-        <tr><td><strong>Administrador institucional</strong></td><td><code>acesso:administrar</code>, <code>unidade:administrar</code> (110), <code>assistente:habilitar</code> (170), <code>modelo:curar</code> (188), <code>ambiente:diagnosticar</code> (224)</td><td>O Administrador de acessos de cada unidade; suspende e reativa pessoas; cadastra unidades; habilita o assistente do Edital; cura a biblioteca de Modelos de Edital; vê o <a href="#diagnostico-do-ambiente">diagnóstico do ambiente</a> — e continua sem permissão sobre Processo, Edital ou resultado</td><td>Ninguém pela tela: é designado por ato, e entra pelos comandos <code>conceder_</code>, <code>retirar_</code> e <code>substituir_administracao_institucional</code></td></tr>
+        <tr><td><strong>Administrador institucional</strong></td><td><code>acesso:administrar</code>, <code>unidade:administrar</code> (110), <code>assistente:habilitar</code> (170), <code>modelo:curar</code> (188), <code>ambiente:diagnosticar</code> (224), <code>ia:administrar</code> (252)</td><td>O Administrador de acessos de cada unidade; suspende e reativa pessoas; cadastra unidades; configura o serviço de IA e habilita o assistente do Edital; cura a biblioteca de Modelos de Edital; vê o <a href="#diagnostico-do-ambiente">diagnóstico do ambiente</a> — e continua sem permissão sobre Processo, Edital ou resultado</td><td>Ninguém pela tela: é designado por ato, e entra pelos comandos <code>conceder_</code>, <code>retirar_</code> e <code>substituir_administracao_institucional</code></td></tr>
       </tbody>
     </table></div>
     <ol class="linha-tempo">
       <li><span class="passo">1</span><span class="titulo"><span class="rotulo-ui">Acessos da unidade</span> e <span class="rotulo-ui">Administração de acessos</span></span>
-        <p>A mesma tela nos dois níveis: quem tem acesso agora, com <em>Pessoa</em>, <em>Papel</em>, <em>Desde</em> e <em>Concedido por</em>, um <span class="rotulo-ui">Revogar</span> por linha e o <em>Histórico</em>. No nível institucional, também <span class="rotulo-ui">Suspender ou reativar pessoas</span>.</p></li>
-      <li><span class="passo">2</span><span class="titulo"><span class="rotulo-ui">Conceder acesso</span></span>
-        <p>Busca por <em>“Nome ou e-mail da pessoa”</em> entre quem já entrou pelo provedor, escolha do papel e <span class="rotulo-ui">Conferir</span>.</p></li>
-      <li><span class="passo">3</span><span class="titulo"><em>“Confira antes de conceder”</em></span>
-        <p>Motivo obrigatório e <span class="rotulo-ui">Confirmar a concessão</span>. O acesso vale na próxima ação da pessoa; a revogação, com <em>“Confira antes de revogar”</em>, também.</p></li>
+        <p>Na unidade, <strong>uma linha por pessoa</strong>, com todos os papéis dela e <span class="rotulo-ui">Alterar</span>; <span class="rotulo-ui">Ver por papel</span> inverte a leitura e mostra também os papéis que ninguém tem (254). Abaixo, quem entra pela comissão, quem está suspenso e o <em>Histórico</em>. No nível institucional, a lista continua por vínculo, com <span class="rotulo-ui">Revogar</span> e <span class="rotulo-ui">Suspender ou reativar pessoas</span>.</p></li>
+      <li><span class="passo">2</span><span class="titulo"><span class="rotulo-ui">Conceder ou alterar acesso</span></span>
+        <p>Busca por <em>“Nome ou e-mail da pessoa”</em> entre quem já entrou pelo provedor, e <span class="rotulo-ui">Escolher</span>. Abre a <a href="#papeis-da-pessoa">página dos papéis dela</a>. No nível institucional, que concede um papel só, a tela é a de antes.</p></li>
+      <li><span class="passo">3</span><span class="titulo"><em>“Confira antes de gravar”</em></span>
+        <p>O que muda, um motivo só e a confirmação. Vale na próxima ação da pessoa, mesmo com a sessão aberta.</p></li>
     </ol>
     <p>
       <strong>Ninguém concede nem revoga o próprio acesso</strong>: <em>“Peça a outra pessoa com a mesma
@@ -16431,6 +16541,16 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
       novo. Concessões e revogações aparecem na <a href="#trilha-da-unidade">Trilha da unidade</a>; a
       suspensão institucional, que é da pessoa e não da unidade, não; a <a href="#suspensao-na-unidade">suspensão numa unidade</a> (249), sim.
     </p>
+    <h3 id="papeis-da-pessoa">Todos os papéis de uma pessoa, numa operação (254) <span class="selo selo-impl">Implementado</span></h3>
+    <p>
+      Dar três papéis à mesma pessoa pedia três buscas, três motivos e três conferências. Desde 30/12 (#813), a página <span class="rotulo-ui">Papéis de</span> <em>fulano</em> mostra todos em caixas, agrupados pelo tipo de trabalho, cada um com o que permite. <strong>Marcar concede, desmarcar retira</strong>, e na unidade não há outro caminho para revogar.
+    </p>
+    <ul>
+      <li><strong>A conferência</strong> diz o que a pessoa <span class="rotulo-ui">Passa a ter</span>, <span class="rotulo-ui">Deixa de ter</span> e <span class="rotulo-ui">Continua com</span>, inclusive pelas comissões.</li>
+      <li><strong>Ou tudo é gravado, ou nada.</strong> Cada papel mantém o seu registro e o seu evento na trilha. Se outra pessoa mudou o acesso enquanto a página estava aberta, o envio é recusado e recomeça do que vale agora.</li>
+      <li><strong>Elaborar, homologar e publicar podem ficar com a mesma pessoa</strong>, e a conferência lembra que, no mesmo Edital, quem o enviou e homologou não o publica.</li>
+      <li>Quem está suspenso na unidade não ganha papel, mas pode perder. Nenhuma permissão mudou.</li>
+    </ul>
     <h3 id="acesso-pela-comissao">Integrar a comissão basta para entrar (249) <span class="selo selo-impl">Implementado</span></h3>
     <p>
       Quem era designado ainda precisava que outra pessoa lhe desse um papel na unidade; sem ele, lia <em>“Sem acesso vigente”</em>. Desde 30/12 a designação basta, enquanto dura e só para o que ela alcança.
@@ -16448,6 +16568,7 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
       <span class="rotulo-ui">Reverter a suspensão</span> devolve só o que ainda está vigente. Ninguém suspende a si mesmo, e quem administra os acessos da unidade só é suspenso pelo nível institucional.
     </p>
     <details class="evidencia"><summary>Onde isso mora no código</summary><div class="evidencia-corpo"><dl>
+      <dt>Os papéis de uma vez (254)</dt><dd><code>interface/acessos.py</code> (<code>papeis_da_pessoa</code>) · <code>specs/254-concessao-multipla/</code></dd>
       <dt>Por que a pessoa entra</dt><dd><code>seguranca/application/acessos.py</code> (<code>acesso_da_pessoa</code>)</dd>
       <dt>O recorte aos Processos dela</dt><dd><code>publicacoes/application/leitura_do_nao_publicado.py</code></dd>
       <dt>A suspensão</dt><dd><code>seguranca/application/suspensao_na_unidade.py</code> · duas tabelas append-only (<code>seguranca/0004</code>)</dd>
@@ -17338,7 +17459,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
     <h3 id="diagnostico-do-ambiente">O diagnóstico do ambiente: o que o GPS consegue provar sobre o lugar onde roda (222 e 224) <span class="selo selo-parc">Parcial</span></h3>
     <p class="miudo">Specs 222 (o núcleo) e 224 (a página), mergeadas em 25/12/2026 (#737), com três migrations. Da <a href="https://github.com/vitofranzosi/processo_seletivo/blob/main/doc/auditoria-prontidao-para-producao-2026-12-24.md">auditoria de prontidão para produção</a>, de 24/12, que mostrou o GPS respondendo <em>pronto</em> com o correio e o diretório institucional fora do ar.</p>
     <p>
-      São <strong>vinte e sete verificações (a última, da 238, confere se toda unidade ativa tem canal de atendimento), todas só de leitura para o certame</strong>: nenhuma cria, altera ou exclui dado de Edital, e
+      São <strong>vinte e oito verificações (as últimas, da 238 e da 252, conferem se toda unidade ativa tem canal de atendimento e se o <a href="#servico-de-ia">serviço de IA</a> responde), todas só de leitura para o certame</strong>: nenhuma cria, altera ou exclui dado de Edital, e
       nenhuma escreve a candidato. Elas viram um <strong>veredito</strong> e a situação de <strong>oito capacidades</strong> do GPS, da
       inscrição à recuperação de dados.
     </p>
@@ -17356,7 +17477,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
     <p>
       As críticas são o banco e a estrutura dele, a <a href="#auditoria">proteção dos registros imutáveis</a>, a gravação e o espaço dos arquivos, os
       documentos guardados (por amostra), a composição de PDF, o correio, o diretório institucional, o despacho dos avisos, a própria
-      verificação contínua, o backup, a restauração e o certificado. <strong>O que não rodou nunca aparece como verde.</strong>
+      verificação contínua, o backup, a restauração e o certificado. <strong>O que não rodou nunca aparece como verde.</strong> O serviço de IA nunca é crítico: fora do ar, é ressalva; sem ninguém usando o assistente, não se aplica.
     </p>
 
     <h4 id="pagina-do-diagnostico">A página, do Administrador institucional</h4>
@@ -17441,7 +17562,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
       <ul>
         <li><strong>Autenticação institucional real não existe — a gestão está pronta para ela.</strong> Desde 31/10 (106, 107, 110) há pessoa, acesso por unidade concedido pela tela, sessão com prazos e um provedor de homologação; o adaptador do provedor do Ifes não foi escrito, e fora da suíte a gestão só identifica pelo seletor de demonstração — a própria tela o diz —; sem ele e sem provedor, <code>/gestao/identificar</code> responde <code>503</code> (<em>“Autenticação institucional não configurada”</em>); desde a 075, a sessão aberta pela demonstração deixa de valer quando o seletor é desligado, e não volta se ele for religado; a API aceita um token de desenvolvimento. A autenticação respondida em 28/08 foi o LDAP do Ifes, adiada para incremento próprio, que não existe. A configuração de produção recusa subir com o seletor, com o provedor de identidade de demonstração do portal, com a fonte de demonstração do sorteio, com o assistente na página pública (074), com um provedor de teste ou sem os prazos da sessão, e exige uma classe de autenticação que o repositório ainda não tem. É a condicionante que separa o piloto da operação institucional.</li>
         <li><strong>Não há política de retenção nem de descarte.</strong> Nenhum código apaga ou expira documento do candidato, e não há decisão escrita sobre quanto tempo eles ficam, nem sobre a gestão ver rascunhos. É decisão de implantação e de LGPD, junto com o código de acesso por e-mail como fator único — e, desde a 066, com a base legal do uso do e-mail para aviso e a retenção da lista de destinatários, que são precondição para ligar os avisos em produção.</li>
-        <li><strong>O caminho de produção está escrito, e não está no ar.</strong> Desde 30/09, <code>doc/implantacao-em-producao-ubuntu.md</code> descreve a VM, o gunicorn atrás de nginx, o backup e a restauração, ensaiados em parte; desde 25/12 os scripts e as unidades do systemd são versionados em <code>implantacao/</code> (222), sem ensaio num servidor. A release leva esta documentação e o gunicorn travado no <em>lock</em>; a conferência antes de subir lista todas as faltas de configuração de uma vez; com os avisos ligados, <code>DJANGO_ALLOWED_HOSTS</code> precisa trazer um nome público, que não seja IP, curinga nem nome interno, porque o primeiro deles é o endereço nos links do <a href="#lembrete-da-convocacao">lembrete e do comprovante</a> (213); e <code>manage.py inventariar_arquivos</code> lista arquivo sem registro e registro sem arquivo, sem apagar nada. O arquivo do nginx continua só no manual, com um limite de requisições ainda não medido. Desde 15/10, o §10.4 ensina a configurar e comprovar o correio e o Ollama só com comandos que a release já traz (073); a sessão com uma pessoa da TI em homologação não foi feita. A própria peça declara dois bloqueadores: a autenticação e a política de retenção.</li>
+        <li><strong>O caminho de produção está escrito, e não está no ar.</strong> Desde 30/09, <code>doc/implantacao-em-producao-ubuntu.md</code> descreve a VM, o gunicorn atrás de nginx, o backup e a restauração, ensaiados em parte; desde 25/12 os scripts e as unidades do systemd são versionados em <code>implantacao/</code> (222), sem ensaio num servidor. A release leva esta documentação e o gunicorn travado no <em>lock</em>; a conferência antes de subir lista todas as faltas de configuração de uma vez; com os avisos ligados, <code>DJANGO_ALLOWED_HOSTS</code> precisa trazer um nome público, que não seja IP, curinga nem nome interno, porque o primeiro deles é o endereço nos links do <a href="#lembrete-da-convocacao">lembrete e do comprovante</a> (213); e <code>manage.py inventariar_arquivos</code> lista arquivo sem registro e registro sem arquivo, sem apagar nada. O arquivo do nginx continua só no manual, com um limite de requisições ainda não medido. Desde 15/10, o §10.4 ensina a configurar e comprovar o correio e o Ollama só com comandos que a release já traz (073) — desde a 252 a parte do Ollama vale só para uma máquina de avaliação, porque o <a href="#servico-de-ia">serviço de IA de produção</a> se configura pela tela; a sessão com uma pessoa da TI em homologação não foi feita. A própria peça declara dois bloqueadores: a autenticação e a política de retenção.</li>
         <li><strong>Identificadores internos aparecem para quem julga.</strong> A tela do recurso exibe UUIDs crus na proveniência. Não é vazamento de dado pessoal, mas é vocabulário de arquitetura na cara do usuário.</li>
       </ul>
     </div>
@@ -17530,6 +17651,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
 <tr data-marca="impl"><td><a href="#modelos-do-gps">Modelos do GPS: partir de um modelo que vem com o sistema</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Seis modelos em toda instalação, sem Edital publicado nenhum, com as datas calculadas a partir da abertura das inscrições (201). Sem validação com a equipe (SC-4209).</td></tr>
 <tr data-marca="impl"><td><a href="#reprogramar-cronograma">Reprogramar todas as datas do Cronograma de uma vez</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Só no rascunho, com prévia editável e trilha (244). Não muda o texto do Edital nem conhece feriados. Sem teste com a equipe (SC-7956).</td></tr>
 <tr data-marca="impl"><td><a href="#importar-configuracao">Partir de um arquivo de configuração</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Conferência sem gravar, decisões humanas e painel “Da importação” (183). Sem validação com a equipe (SC-2967, SC-2968).</td></tr>
+<tr data-marca="parc"><td><a href="#exportar-edital">Levar a configuração de um Edital publicado a outra instalação</a></td><td><span class="selo selo-parc">Parcial</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>255: arquivo <code>.gps</code> com os anexos, conferência com as diferenças entre as instalações e o que mudou desde a importação. Falta a sessão com a equipe (SC-8906).</td></tr>
 <tr data-marca="impl"><td><a href="#composicao">Seções de texto de catálogo fixo</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>22 seções desde a spec 054, sem redação padrão; a vazia não sai. Quem elabora não acrescenta seção.</td></tr>
 <tr data-marca="impl"><td><a href="#contato-do-edital">Contato do Edital, no documento e nas respostas aos e-mails</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>E-mail obrigatório no Edital novo, telefone e horário opcionais; muda por Retificação (238). Falta conferir a resposta numa caixa de e-mail real.</td></tr>
 <tr data-marca="impl"><td><a href="#publicacao">Fecho do ato: local, data e autoridade</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>O local vem da Unidade, e a autoridade, do registro da unidade (060).</td></tr>
@@ -17676,6 +17798,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
 <tr data-marca="parc"><td><a href="#entrar-institucional">Entrada pela conta institucional, com acesso por unidade</a></td><td><span class="selo selo-parc">Parcial</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Pronta, com contrato fixo de provedor; só o simulado dos testes e o de homologação existem. Revogação vale na ação seguinte; sessão de 8 h e 30 min sem uso (106, 107).</td></tr>
 <tr data-marca="impl"><td><a href="#leitura-do-nao-publicado">Fechar o Edital e a Retificação ainda não publicados a quem não os prepara</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Permissão própria, em quatro papéis; a comissão e o Auditor só sabem que o Edital existe (112).</td></tr>
 <tr data-marca="impl"><td><a href="#gestao-de-acessos">Conceder, revogar e suspender acesso pela tela</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Com busca de pessoa, conferência e motivo; ninguém concede a si mesmo; jornadas provadas num navegador (107).</td></tr>
+<tr data-marca="impl"><td><a href="#papeis-da-pessoa">Conceder e retirar vários papéis de uma pessoa numa operação</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>254: caixas por papel, uma conferência e um motivo; a lista por pessoa ou por papel. Só na unidade. Falta ver alguém que administra acessos usando.</td></tr>
 <tr data-marca="impl"><td><a href="#cadastro-de-unidades">Cadastrar, editar, desativar e reativar unidades</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Com prévia do cabeçalho e trilha antes→depois; o JSON só semeia banco vazio (110). Canal de atendimento obrigatório na unidade ativa (238).</td></tr>
 <tr data-marca="impl"><td><a href="#cadastro-de-unidades">A unidade de cada ato nas telas e nas mensagens</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Gestão pela unidade do ator; portal pela implantação; aviso pela unidade do Edital (109).</td></tr>
 <tr data-marca="impl"><td><a href="#trilha-da-unidade">Trilha da unidade, só leitura, para o Auditor</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Unidade, autoridades, modelos, avisos e acessos; sem dado de candidato (108).</td></tr>
@@ -17704,6 +17827,8 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
 <tr data-marca="impl"><td><a href="#jornada">Vitrine e página da seleção com a oferta por Perfil, o resultado e o prazo de recurso</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>072; o percurso com pessoas (SC-605) e o texto de finalidade de nome e CPF (FR-1627) aguardam validação humana.</td></tr>
 <tr data-marca="impl"><td><a href="#assistente-do-edital">Respostas prontas sobre o Edital publicado, para validação interna</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>070, só na gestão; a revisão com o setor (T046) está aberta.</td></tr>
 <tr data-marca="parc"><td><a href="#assistente-do-edital">Assistente do Edital com modelo de linguagem (piloto)</a></td><td><span class="selo selo-parc">Parcial</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>071: papel próprio, chave desligada por padrão, resposta conferida antes de aparecer, registros excluídos 90 dias depois do relatório final. Nada aberto ao candidato; no desenvolvimento local, a 074 abre o painel na página da seleção.</td></tr>
+<tr data-marca="parc"><td><a href="#servico-de-ia">Serviço de IA do Ifes configurado e conferido pela tela</a></td><td><span class="selo selo-parc">Parcial</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>252: chave cifrada, seis itens de conferência e suspensão se o modelo mudar no servidor. Provado só contra um serviço simulado.</td></tr>
+<tr data-marca="parc"><td><a href="#experimentar-assistente">Experimentar o assistente sem habilitar ninguém</a></td><td><span class="selo selo-parc">Parcial</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>253: o mesmo painel do candidato, com a análise de cada resposta ao lado; conversas privadas, por 30 dias. Falta o primeiro teste com o serviço do Ifes.</td></tr>
 <tr data-marca="impl"><td><a href="#assistente-do-edital">Painel do assistente na página da seleção, só no desenvolvimento local</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>074: chave <code>ASSISTENTE_NA_PAGINA_DO_EDITAL</code>, desligada por padrão e recusada pela produção; nenhum candidato real o vê. A pergunta livre com o modelo real (T013) é do responsável pelo produto.</td></tr>
 <tr data-marca="impl"><td><a href="#resultados">Avisar por e-mail os candidatos de um resultado publicado</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Por gesto, nunca pelo ato; ligado por padrão desde 15/11, a LGPD recomendada (066).</td></tr>
 <tr data-marca="impl"><td><a href="#cronograma">Prazos de recurso conferidos lado a lado com o Cronograma</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Aviso da Revisão; não prova correspondência (067).</td></tr>
@@ -17812,7 +17937,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
     <details class="pergunta"><summary>E se o candidato perdeu o e-mail da conta?</summary><div><p>Se enviou inscrição, a equipe registra o pedido de recuperação, outra pessoa aprova, e o candidato entra com o e-mail novo, o código e o CPF. <a href="#recuperacao-de-acesso">Mais</a></p></div></details>
     <details class="pergunta"><summary>Como entro na gestão?</summary><div><p>Pelo portal, <span class="rotulo-ui">Área de gestão</span> › <span class="rotulo-ui">Acessar ambiente de demonstração</span> › a identidade, com o seletor de identidade ligado. Onde houver provedor institucional, <span class="rotulo-ui">Entrar com a conta institucional</span>, e os papéis vêm dos acessos que a unidade concedeu. Sem nenhum dos dois, a página de acesso responde <code>503</code>. <a href="#entrar-e-navegar">Mais</a></p></div></details>
     <details class="pergunta"><summary>Por que não vejo a Visão Geral na barra?</summary><div><p>Porque a barra só mostra o que a autorização abriria: Visão Geral e Autoridades da unidade são do Gestor; Modelos de aviso, do Publicador e do Gestor. <a href="#barra-da-gestao">Mais</a></p></div></details>
-    <details class="pergunta"><summary>Como a TI configura e comprova o correio e o Ollama?</summary><div><p>Pelo §10.4 de <code>doc/implantacao-em-producao-ubuntu.md</code> (073), em nove passos, cada um dizendo o que prova: ler a configuração não contata ninguém; o teste de conexão do correio e as leituras do Ollama não enviam nem inferem; o envio de teste e a verificação do serviço de inferência são a ação real. Uma tabela lista, para cada erro, as causas possíveis e como separá-las. Nada disso tem tela. <a href="#maturidade">Maturidade</a></p></div></details>
+    <details class="pergunta"><summary>Como a TI configura e comprova o correio e o Ollama?</summary><div><p>Pelo §10.4 de <code>doc/implantacao-em-producao-ubuntu.md</code> (073), em nove passos, cada um dizendo o que prova: ler a configuração não contata ninguém; o teste de conexão do correio e as leituras do Ollama não enviam nem inferem; o envio de teste e a verificação do serviço de inferência são a ação real. Uma tabela lista, para cada erro, as causas possíveis e como separá-las. Nada disso tem tela, com uma exceção: o <a href="#servico-de-ia">serviço de IA do Ifes</a>, o único de produção desde a 252, se configura na página Assistente do Edital; o Ollama ficou para avaliação, fora de produção. <a href="#maturidade">Maturidade</a></p></div></details>
     <details class="pergunta"><summary>Como a comissão é montada?</summary><div><p>O Gestor cria a comissão do Processo e designa presidente e membros (só essas duas funções). A partir daí, a presidência gere a comissão, aloca e distribui. <a href="#comissao">Mais</a></p></div></details>
     <details class="pergunta"><summary>O que o candidato acompanha?</summary><div><p>A própria situação — rótulo, por quê, o que fazer —, a posição em cada lista, a situação em cada Etapa com o motivo, o prazo de recurso, os recursos, o comprovante, a convocação e o requerimento pedido nela. <a href="#quem-ve-o-que">Quem vê o quê</a></p></div></details>
     <details class="pergunta"><summary>Quem pode publicar um resultado?</summary><div><p>Quem tem a permissão de publicar (papel Publicador). Quem emitiu a ordem não ganha, por isso, o poder de publicá-la. <a href="#pg-permissoes">Matriz de permissões</a></p></div></details>
@@ -18779,7 +18904,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
             <td><strong>Implantação</strong></td>
             <td class="centro"><span class="selo selo-lacun">Lacuna</span></td>
             <td><code>wsgi</code>/<code>asgi</code> sobem com a configuração de produção, que recusa subir mal configurada</td>
-            <td>Não há imagem de produção (a única diz “Não é imagem de produção”) nem servidor de aplicação entre as dependências. O caminho está escrito em <code>doc/implantacao-em-producao-ubuntu.md</code> e não está no ar. Configurar, verificar e testar o correio e o Ollama está no §10.4 do guia (073, 15/10), sem comando novo e com duas correções: a produção recusa o envio por SMTP sem servidor, e a verificação do serviço de inferência diz “serviço desconhecido”. Falta a sessão com uma pessoa da TI em homologação e o teste contra o serviço local; a release do guia não instala a biblioteca do tokenizer</td>
+            <td>Não há imagem de produção (a única diz “Não é imagem de produção”) nem servidor de aplicação entre as dependências. O caminho está escrito em <code>doc/implantacao-em-producao-ubuntu.md</code> e não está no ar. Configurar, verificar e testar o correio e o Ollama está no §10.4 do guia (073, 15/10), sem comando novo e com duas correções: a produção recusa o envio por SMTP sem servidor, e a verificação do serviço de inferência diz “serviço desconhecido”. Desde a 252, a release leva a biblioteca do tokenizer, e o serviço de IA de produção se configura pela tela. Falta a sessão com uma pessoa da TI em homologação e o teste contra o serviço do Ifes</td>
           </tr>
           <tr>
             <td><strong><a href="#publicacao">Documento como ato oficial</a></strong></td>
@@ -19104,7 +19229,8 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
         <tr><td>Edital NN/AAAA</td><td><code>/gestao/editais/&lt;id&gt;/</code></td><td>publicado, quem é da unidade; antes, quem o lê ou sabe dele (<a href="#leitura-do-nao-publicado">112</a>). Os destinos mudam com o papel</td></tr>
         <tr><td>Assistente de composição (9 passos: Identificação, Perfis de Vaga, Cronograma, Etapas de Avaliação, Classificação, Inscrição, Anexos, Conteúdo, Revisão)</td><td><code>/gestao/editais/&lt;id&gt;/compor/&lt;passo&gt;</code></td><td>Elaborador; em leitura, quem lê o Edital antes da publicação (<a href="#leitura-do-nao-publicado">112</a>)</td></tr>
         <tr><td>Partir de um Edital anterior</td><td><code>/gestao/editais/&lt;id&gt;/reaproveitar</code></td><td>Elaborador, com o rascunho vazio</td></tr>
-        <tr><td>Partir de um arquivo de configuração · Conferir a importação · Marcar como conferido</td><td><code>/gestao/editais/&lt;id&gt;/importar</code> · <code>…/importar/confirmar</code> · <code>…/importacao/conferir-item</code></td><td>Elaborador (<code>edital:elaborar</code>); importar só com o rascunho vazio</td></tr>
+        <tr><td>Exportar a configuração · Importar o Edital exportado (255) <span class="selo selo-impl">nova</span></td><td><code>/gestao/editais/&lt;id&gt;/exportar</code> · <code>…/importar/exportado</code></td><td>Elaborador (<code>edital:elaborar</code>); exportar, só publicado ou encerrado; importar, só com o rascunho vazio</td></tr>
+        <tr><td>Partir de um arquivo · Conferir a importação · Marcar como conferido</td><td><code>/gestao/editais/&lt;id&gt;/importar</code> · <code>…/importar/confirmar</code> · <code>…/importacao/conferir-item</code></td><td>Elaborador (<code>edital:elaborar</code>); importar só com o rascunho vazio</td></tr>
         <tr><td>Reprogramar o Cronograma (244)</td><td><code>/gestao/editais/&lt;id&gt;/reprogramar-cronograma</code></td><td>Elaborador (<code>edital:elaborar</code>), com o Edital em elaboração e Eventos no Cronograma</td></tr>
         <tr><td>Biblioteca de Modelos de Edital · detalhe · disponibilizar · editar · atualizar a versão-base · descontinuar · reativar (188)</td><td><code>/gestao/modelos-de-edital</code> · <code>…/&lt;id&gt;</code> · <code>…/disponibilizar</code> · <code>…/&lt;id&gt;/editar</code> · <code>…/atualizar-versao</code> · <code>…/descontinuar</code> · <code>…/reativar</code></td><td>quem elabora ou cura; a curadoria só com <code>modelo:curar</code></td></tr>
         <tr><td>Usar o modelo no Edital</td><td><code>/gestao/modelos-de-edital/&lt;id&gt;/aplicar</code></td><td>Elaborador, com o rascunho vazio (ou a confirmação da substituição)</td></tr>
@@ -19135,10 +19261,11 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
         <tr><td>Entrar com a conta institucional · retorno do provedor <span class="selo selo-impl">nova</span></td><td><code>/gestao/entrar/institucional</code> · <code>…/retorno</code></td><td>qualquer pessoa, onde há provedor configurado</td></tr>
         <tr><td>Trocar a unidade em que se atua (só POST) <span class="selo selo-impl">nova</span></td><td><code>/gestao/unidade-ativa</code></td><td>quem entrou pela conta institucional e atua em mais de uma</td></tr>
         <tr><td>Sem acesso vigente <span class="selo selo-impl">nova</span></td><td><code>/gestao/sem-acesso</code></td><td>quem entrou pela conta institucional sem acesso vigente na unidade</td></tr>
-        <tr><td>Acessos da unidade · conceder · revogar <span class="selo selo-impl">nova</span></td><td><code>/gestao/acessos</code> · <code>…/conceder</code> · <code>…/vinculos/&lt;id&gt;/revogar</code> · <code>…/pessoas/&lt;id&gt;</code> e <code>/suspender</code>, <code>/reverter</code> (249)</td><td>Administrador de acessos da unidade; a demonstração não alcança</td></tr>
+        <tr><td>Acessos da unidade · conceder ou alterar · os papéis de uma pessoa <span class="selo selo-impl">nova</span></td><td><code>/gestao/acessos</code> · <code>…/conceder</code> · <code>…/pessoas/&lt;id&gt;/papeis</code> (254) · <code>…/pessoas/&lt;id&gt;</code> e <code>/suspender</code>, <code>/reverter</code> (249)</td><td>Administrador de acessos da unidade; a demonstração não alcança</td></tr>
         <tr><td>Administração de acessos · conceder · revogar · pessoas · suspender · reativar <span class="selo selo-impl">nova</span></td><td><code>/gestao/administracao-de-acessos</code> e sub-rotas</td><td>Administrador institucional, atuando em <em>Administração institucional</em></td></tr>
         <tr><td>Unidades · cadastrar · ficha · editar · desativar · reativar <span class="selo selo-impl">nova</span></td><td><code>/gestao/administracao-de-unidades</code> e sub-rotas</td><td>Administrador institucional (<code>unidade:administrar</code>)</td></tr>
         <tr><td>Assistente do Edital · habilitar e desabilitar o piloto · habilitar e desabilitar a página pública de um Edital <span class="selo selo-impl">nova</span></td><td><code>/gestao/administracao-do-assistente</code> · <code>…/piloto/&lt;habilitar|desabilitar&gt;</code> · <code>…/editais/&lt;id&gt;/&lt;habilitar|desabilitar&gt;</code></td><td>Administrador institucional (<code>assistente:habilitar</code>), só pela entrada institucional</td></tr>
+        <tr><td>Serviço de IA: conexão, modelo, conferência, chave e limites (252) · Experimentar e Editais e modelos (253) <span class="selo selo-impl">nova</span></td><td><code>…/administracao-do-assistente/servico/…</code> · <code>…/administracao-do-assistente/experimentar</code> · <code>…/experimentar/compatibilidade</code> · <code>…/experimentar/&lt;id&gt;</code></td><td>Administrador institucional (<code>ia:administrar</code>), só pela entrada institucional; a conversa de outra pessoa, 404</td></tr>
         <tr><td>Diagnóstico do ambiente · verificar · mensagem de teste · recebimento <span class="selo selo-impl">nova</span></td><td><code>/gestao/administracao-do-ambiente</code> e sub-rotas</td><td>Administrador institucional (<code>ambiente:diagnosticar</code>), só pela entrada institucional</td></tr>
         <tr><td>Apoio ao atendimento · pessoa · e-mail sem conta · equipe · código de referência · reenviar a confirmação <span class="selo selo-impl">nova</span></td><td><code>/gestao/apoio-ao-atendimento/</code> e sub-rotas</td><td>Gestor e Apoio ao atendimento (<code>apoio:consultar</code>); o reenvio, só o Gestor</td></tr>
         <tr><td>Recuperar o acesso de uma pessoa <span class="selo selo-impl">nova</span></td><td><code>/gestao/apoio-ao-atendimento/pessoas/&lt;id&gt;/recuperar</code></td><td>Gestor e Apoio registram e encerram; só o Gestor aprova, e nunca o próprio pedido; os dois abrem o requerimento anexado, em <code>…/recuperar/&lt;pedido&gt;/requerimento</code></td></tr>
@@ -19365,7 +19492,6 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
         <tr><td><strong>Inscrição depois de uma Retificação que dá Modalidade única ao Perfil</strong></td><td>O rascunho assume a única Modalidade e a lista exigida é gravada contra ela, o que sugere que os documentos da cota passam a ser pedidos. <strong>Não verificado por percurso nem por teste</strong></td><td><code>inscricoes/application/rascunho.py</code>; <code>submissao.py</code></td></tr>
         <tr><td><strong>O que o encerramento do Processo impede</strong> (C-7)</td><td>A 130 faz o <span class="rotulo-ui">Encerrar Processo</span> advertir as providências em aberto; <em>impedir</em> segue registro fora de spec</td><td><code>specs/113-*/spec.md</code></td></tr>
         <tr><td><strong>A heurística de canal do assistente</strong> erra em quatro de quinze Editais reais, e responde <em>“Fontes divergentes”</em> em 9 dos 14 que têm canal</td><td>O assistente é só piloto e local; a emenda de R-011 também espera o setor</td><td><code>duvidas/domain/canal.py</code></td></tr>
-        <tr><td><strong>A release do guia não instala o grupo <code>assistente</code></strong> (o tokenizer)</td><td>Só morde se ligarem o piloto numa máquina construída pelo guia; a correção é decisão do usuário entre três opções</td><td><code>doc/achado-release-sem-o-grupo-do-assistente.md</code></td></tr>
       </tbody>
     </table></div>
 
@@ -19664,6 +19790,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
       <table>
         <thead><tr><th>Data</th><th>Base</th><th>O que mudou</th></tr></thead>
         <tbody>
+          <tr><td>30/12/2026</td><td>O serviço de IA (252, #807 a #809), Experimentar (253, #811), vários papéis numa operação (254, #813) e o Edital exportado (255, #812)</td><td><a href="#exportar-edital">Levar um Edital de uma instalação a outra</a>, <a href="#papeis-da-pessoa">todos os papéis de uma pessoa</a>, <a href="#servico-de-ia">o serviço de IA do Ifes</a> e <a href="#experimentar-assistente">experimentar o assistente</a>, seções novas. Também a página do assistente, os acessos, o diagnóstico, o catálogo de capacidades e as rotas. Registro em <code>CHANGELOG-2026-12-30-ia-papeis-e-edital-exportado.md</code>.</td></tr>
           <tr><td>30/12/2026</td><td>A equipe (248 a 250, #796, #799 e #802), a confirmação de vagas em lote (251, #803), o nome social (243, #804) e o Requerimento pedido duas vezes (#801)</td><td><a href="#equipe-do-processo">A Equipe do Processo</a>, <a href="#acesso-pela-comissao">integrar a comissão basta para entrar</a>, <a href="#confirmar-vagas-em-lote">confirmar vagas em lote</a> e <a href="#nome-social">o nome social</a>, seções novas. Comissão e Alocação por Etapa deixaram de ser telas, e o texto acompanha. Também o quadro do atendimento, a planilha de matrícula, as rotas e o catálogo. Registro em <code>CHANGELOG-2026-12-30-equipe-e-nome-social.md</code>.</td></tr>
           <tr><td>30/12/2026</td><td>A situação da pessoa no Apoio ao atendimento (247, #792 e #795)</td><td><a href="#apoio-situacao-da-pessoa">O cartão da inscrição</a>, <a href="#apoio-o-que-dizer">o que se pode dizer, e a quem</a>, e <a href="#apoio-historia">a história da pessoa</a>, seções novas. Também a procura, os dados pessoais, o catálogo de capacidades, o glossário e as perguntas frequentes. Registro em <code>CHANGELOG-2026-12-30-situacao-no-apoio.md</code>.</td></tr>
           <tr><td>30/12/2026</td><td>O Requerimento de Matrícula em etapas (246, #789) e alinhado à norma (242, #783), o portal (#791) e o Apoio ao atendimento (#790)</td><td><a href="#requerimento-em-etapas">O Requerimento em etapas</a> e <a href="#responsavel-legal">quem tem menos de 18 anos</a>, seções novas. Também o que se coleta, a planilha de matrícula, a cor da situação do candidato, a inscrição sem efeito, o cancelamento com as inscrições suspensas e o resumo do Apoio. Saiu a lacuna do aceite antes do Requerimento, resolvida pela 211. Registro em <code>CHANGELOG-2026-12-30-requerimento-em-etapas.md</code>.</td></tr>

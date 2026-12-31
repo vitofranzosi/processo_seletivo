@@ -38,7 +38,9 @@ def consultas_da_confirmacao(escala):
 # 51 desde a U1 (auditoria de 17/12/2026, C14): a confirmação repete o que o Centro mostra em
 # aberto, e por isso lê o andamento da `127` e a composição do Centro — as mesmas 24 consultas da
 # página do Edital, uma vez por tela, e iguais com 38 e com 362 inscrições.
-ORCAMENTO = 51
+# 55 desde a `256` (FR-16001 a FR-16003): os prazos da análise das inscrições e da Etapa de
+# resultado próprio, as reavaliações do Edital e se há Resultado corrigido em recurso — uma cada.
+ORCAMENTO = 55
 
 
 @pytest.mark.parametrize("escala", [1, 10])

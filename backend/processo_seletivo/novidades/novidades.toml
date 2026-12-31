@@ -15,6 +15,86 @@
 # ---- dezembro de 2026 ----------------------------------------------------------------------------
 
 [[nota]]
+id = "exportar-e-importar-editais"
+data = 2026-12-30
+categoria = "novidade"
+relevancia = "transformadora"
+titulo = "Ensaiou o Edital em outro GPS? Leve tudo pronto num arquivo"
+resumo = """
+Você baixa a configuração de um Edital publicado e começa outro com ela, sem redigitar vagas, datas, etapas, textos nem
+anexos. Antes de gravar, o GPS mostra o que entra, o que você precisa rever e em que os dois ambientes são diferentes.
+"""
+exemplo = """
+Você ensaiou a seleção inteira no ambiente de testes. Clica em “Exportar a configuração”, abre o Edital novo no ambiente
+oficial e escolhe “Partir de um arquivo”. Na revisão, o GPS lista o que você mudou desde então: só as datas.
+"""
+onde = "Na página do Edital publicado, “Exportar a configuração”. No Edital novo, “Partir de um arquivo”."
+documentacao = "exportar-edital"
+para_capacidade = "edital:elaborar"
+prs = [812]
+specs = ["255"]
+
+[[nota]]
+id = "varios-papeis-de-uma-vez"
+data = 2026-12-30
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "Dê todos os papéis de uma pessoa de uma vez só"
+resumo = """
+Você abre a pessoa, marca o que ela faz na unidade, desmarca o que deixou de fazer e confirma tudo com um motivo só. A
+lista de acessos agora tem uma linha por pessoa, e também mostra quem tem cada papel.
+"""
+exemplo = """
+O João vai elaborar, homologar e julgar recursos. Antes eram três buscas, três motivos e três conferências. Agora você
+marca as três caixas, informa a portaria e confirma.
+"""
+destino = "interface:acessos"
+documentacao = "papeis-da-pessoa"
+para_capacidade = "acesso:gerir"
+prs = [813]
+specs = ["254"]
+
+[[nota]]
+id = "servico-de-ia-pela-tela"
+data = 2026-12-30
+categoria = "novidade"
+relevancia = "relevante"
+titulo = "Conecte o assistente à IA do Ifes pela própria tela"
+resumo = """
+Você informa o endereço e a chave, escolhe o modelo, e o GPS confere se ele atende antes de usá-lo. Se o modelo mudar no
+servidor, o assistente para e avisa, em vez de responder com algo que ninguém conferiu.
+"""
+exemplo = """
+A equipe do serviço de IA manda uma chave nova. Você abre “Assistente do Edital”, clica em “Substituir a chave” e cola a
+nova. Ela vale na pergunta seguinte, sem pedir nada a quem cuida do servidor.
+"""
+destino = "interface:administracao-do-assistente"
+documentacao = "servico-de-ia"
+para_capacidade = "ia:administrar"
+prs = [807, 808, 809]
+specs = ["252"]
+
+[[nota]]
+id = "experimentar-o-assistente"
+data = 2026-12-30
+categoria = "novidade"
+relevancia = "relevante"
+titulo = "Converse com o assistente antes de abri-lo a alguém"
+resumo = """
+Você pergunta sobre um Edital publicado como um candidato perguntaria, e ninguém mais vê. Ao lado de cada resposta, o GPS
+diz se ela seria mostrada ou barrada, por quê e em que trechos do Edital ela se apoia.
+"""
+exemplo = """
+Você pergunta “posso me inscrever em dois cursos?”. A resposta seria mostrada, e os trechos do Edital estão ao lado para
+você comparar. Na dúvida, repete a mesma pergunta em outro modelo.
+"""
+destino = "interface:administracao-do-assistente"
+documentacao = "experimentar-assistente"
+para_capacidade = "ia:administrar"
+prs = [811]
+specs = ["253"]
+
+[[nota]]
 id = "equipe-do-processo"
 data = 2026-12-30
 categoria = "novidade"

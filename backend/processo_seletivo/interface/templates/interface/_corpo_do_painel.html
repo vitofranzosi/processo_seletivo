@@ -49,6 +49,7 @@ envia.
         <p class="pd-falha">{{ m.falha }}</p>
         {% endif %}
       </div>
+      {% if rotas.esclareceu and m.respondida %}{% include "interface/_esclareceu.html" %}{% endif %}
       {% if experimento %}<p class="pd-origem"><a href="?troca={{ m.ordem }}#analise"{% if m.ordem == em_analise %} aria-current="true"{% endif %}>{% if m.ordem == em_analise %}Em análise{% else %}Analisar esta resposta{% endif %}</a></p>{% endif %}
     </section>
     {% endfor %}
