@@ -804,6 +804,16 @@ def papeis_da_pessoa(request, identificador):
             for membro in comissoes_que_abrem(escopo, subject=pessoa.username)
             if processo is None or membro.processo_id == processo.pk
         ],
+        # Tirar o papel da unidade não tira os que valem só num Processo, e a conferência o diz.
+        "em_processos": (
+            0
+            if processo
+            else acessos.nos_processos()
+            .filter(pessoa=pessoa, escopo=escopo)
+            .values("processo")
+            .distinct()
+            .count()
+        ),
         "erro": erro,
     }
     if alteracao is None:

@@ -17,7 +17,7 @@
 | FR-16310 | `U::test_quem_administra_uma_unidade_nao_ve_nem_altera_a_outra`, `U::test_quem_nao_administra_acessos_nao_chega_a_escolha` |
 | FR-16311 | `U::test_administrar_o_acesso_nao_abre_o_edital` |
 | FR-16312 | `U::test_com_muitos_processos_a_escolha_e_por_busca_e_pagina` |
-| FR-16313 | `U::test_conceder_num_processo_pela_tela` |
+| FR-16313 | `U::test_conceder_num_processo_pela_tela`, `U::test_tirar_da_unidade_avisa_o_que_fica_nos_processos` |
 | FR-16314 | `U::test_trocar_de_unidade_em_outra_aba_nao_grava_na_errada` |
 | FR-16315 | `A::test_a_equipe_mostra_os_papeis_ao_lado_da_comissao` |
 | SC-9300 | `A::test_nenhum_comando_alcanca_outro_processo` |

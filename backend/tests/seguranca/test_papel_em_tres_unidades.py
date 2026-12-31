@@ -331,6 +331,22 @@ def test_conceder_num_processo_pela_tela(client, provedor, ifes):
     assert "Papéis só em um Processo" in dele and "Seleção 31 de serra" in dele
 
 
+def test_tirar_da_unidade_avisa_o_que_fica_nos_processos(ifes, ana):
+    """O administrador que tira o último papel da unidade não pode ler que nada resta."""
+    for edital in (ifes.cefor_a, ifes.cefor_b):
+        no_processo(ana, edital.processo, "elaborador")
+    conferencia = _alterar(
+        _administrar("cefor"),
+        ana,
+        unidade="cefor",
+        papeis=(),
+        tinha=("elaborador", "publicador"),
+        acao="conferir",
+    ).content.decode()
+
+    assert "papel só em 2 Processos" in conferencia and "Nada além disso" not in conferencia
+
+
 def test_quem_administra_uma_unidade_nao_ve_nem_altera_a_outra(client, ifes, ana):
     admin = _administrar("cefor")
     de_serra = ifes.serra_b.processo

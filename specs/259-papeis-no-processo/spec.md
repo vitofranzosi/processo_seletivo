@@ -72,7 +72,7 @@ A unidade tem 120 Processos em andamento. Dora encontra o certo pelo código ou 
 - **FR-16310**: A administração de acessos da unidade MUST conceder e revogar nos dois alcances, pelas mesmas regras: ninguém concede a si, e todo ato tem motivo e trilha. Ela MUST NOT ver nem alterar o acesso de outra unidade.
 - **FR-16311**: Para isso, ela MUST ver o código e o título dos Processos em andamento da unidade, e nada mais deles.
 - **FR-16312**: A tela MUST ter duas opções fixas, "Toda a unidade" e "Processo seletivo específico", e a segunda MUST escolher o Processo por busca, uma página por vez.
-- **FR-16313**: Toda página que concede, e a conferência, MUST dizer a unidade e onde o papel vale.
+- **FR-16313**: Toda página que concede, e a conferência, MUST dizer a unidade e onde o papel vale. Ao mudar a unidade, a conferência MUST dizer em quantos Processos a pessoa continua com papel.
 - **FR-16314**: O envio de uma página aberta em outra unidade MUST ser recusado, também na suspensão.
 - **FR-16315**: A Equipe do Processo MUST mostrar os papéis separados da comissão, com a origem de cada um, sem permitir alterá-los a quem só organiza a comissão.
 

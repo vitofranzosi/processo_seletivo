@@ -215,6 +215,10 @@ revogado, e quem pergunta "essa pessoa atua?" usa `que_valem()`, que tira a susp
 institucional; e o seletor de demonstração não tem vínculo nem suspensão, de modo que acesso só se verifica pela entrada institucional
 (`tests/homologacao`).
 
+**Um papel vale na unidade ou num Processo só (259), e `vigentes()` só responde pela unidade.** O do Processo sai de `acessos.nos_processos()`, e os dois juntos, de `em_vigor()`. Três
+armadilhas: comando novo de um papel de `PAPEIS_NO_PROCESSO` diz o objeto a `require_permission` (`edital_id=…`), ou quem só tem o papel no Processo é recusado, e a suíte reprova; página que mostra
+vários Editais pergunta por `ator.no(edital.processo_id)`, porque `ator.can` responde pelo Processo da rota; e formulário da gestão de acessos leva o campo `unidade`, sem o qual o envio é recusado.
+
 **Comissão e Alocação por Etapa são uma página só, a Equipe do Processo (250).** A rota continua se chamando `interface:comissao`, no
 endereço `/processos/<id>/equipe`. Quatro armadilhas: a página **não decide**, reúne comandos numa transação (`comissoes/application/equipe.py`,
 `avaliacoes/application/substituicao.py`), e avaliação só muda de pessoa pela distribuição, que é quem confere impedimento, exposição e agenda;
