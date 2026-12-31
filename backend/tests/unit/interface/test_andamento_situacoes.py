@@ -241,10 +241,17 @@ def test_a_relacao_espera_o_fim_das_inscricoes():
     assert relacao(inscricoes_em_curso="As inscrições ficam abertas").situacao == a.AGUARDA
 
 
-def test_a_relacao_que_condenaria_o_sorteio_e_impedida():
+def test_a_relacao_que_condenaria_o_sorteio_pede_atencao_e_nao_se_diz_impedida():
+    """O congelamento é aceito (102, FR-2659): *Atenção*, e fora das ações de quem conduz."""
     situacao = relacao(congelar_inviavel={"dia": AGORA.date()})
-    assert situacao.situacao == a.IMPEDIDO
+    assert (situacao.rotulo, situacao.sinal, situacao.classe) == ("Atenção", "!", "atencao")
+    assert situacao.situacao == a.IMPEDIDO and situacao.situacao not in a.A_PRATICAR
     assert situacao.quem_resolve == a.RETIFICA
+
+
+def test_o_que_o_sistema_recusa_continua_impedido():
+    recusada = semente(recusa={"causa": "cadeia", "detalhe": "Esgotou."})
+    assert (recusada.rotulo, recusada.sinal, recusada.classe) == ("Impedido", "⊘", "impedido")
 
 
 def test_a_relacao_congelada_e_feita_e_a_condenada_e_obsoleta():
@@ -943,3 +950,52 @@ def test_com_vencida_a_decidir_a_vaga_nao_e_dita_vazia():
     # E é a providência nova que o impede: sem ela, a leitura segue para a situação da vaga.
     with pytest.raises(AttributeError):
         leitor._vaga_sem_quem_a_ocupe({"id": "p"}, "m", None, {"faltando": 1, "individuais": 0})
+
+
+# ---------------------------------------------------------------------------------------------
+# O Perfil sem inscrição (127, FR-4102)
+# ---------------------------------------------------------------------------------------------
+
+
+def _perfil_vazio(estado, *celulas):
+    from types import SimpleNamespace
+
+    leitor = object.__new__(a._Leitor)
+    leitor.periodo = SimpleNamespace(estado=estado)
+    pontos = [SimpleNamespace(celulas={str(i): celula for i, celula in enumerate(celulas)})]
+    leitor._sem_ato_no_perfil_vazio(pontos)
+    return [celula.situacao for celula in pontos[0].celulas.values()]
+
+
+@pytest.mark.parametrize("estado", ["encerrado", "nao-designado"])
+def test_encerradas_as_inscricoes_nada_se_aplica_ao_perfil_vazio(estado):
+    antes = [celula(x) for x in (a.PENDENTE, a.DEPOIS, a.AGUARDA, a.IMPEDIDO, a.FEITO)]
+    assert _perfil_vazio(estado, *antes) == [a.NAO_SE_APLICA] * 4 + [a.FEITO], (
+        "o que já foi praticado continua dito como feito"
+    )
+
+
+def test_o_que_ja_se_praticou_no_perfil_vazio_nao_some():
+    """A ordem vazia que ficou para trás, e o preliminar publicado dela, continuam ditos: "não se
+    aplica" esconderia um ato que está no ar (code review de 31/12/2026)."""
+    antes = [
+        celula(a.OBSOLETO, nota="emitida"),
+        celula(a.PENDENTE, divulgado=a.PRELIMINAR),
+        celula(a.AGUARDA, divulgado=a.PRELIMINAR),
+        celula(a.DEPOIS, vigente_para_tras=True),
+        celula(a.PENDENTE, divulgado=a.NADA),
+    ]
+    assert _perfil_vazio("encerrado", *antes) == [
+        a.FEITO,
+        a.FEITO,
+        a.AGUARDA,
+        a.DEPOIS,
+        a.NAO_SE_APLICA,
+    ]
+
+
+@pytest.mark.parametrize("estado", ["futuro", "aberto", "suspenso"])
+def test_enquanto_pode_receber_inscricao_o_ato_so_nao_e_a_vez(estado):
+    """Dizer "não se aplica" no primeiro dia de inscrições seria falso: alguém ainda pode vir."""
+    antes = [celula(x) for x in (a.PENDENTE, a.DEPOIS, a.AGUARDA, a.FEITO)]
+    assert _perfil_vazio(estado, *antes) == [a.DEPOIS, a.DEPOIS, a.AGUARDA, a.FEITO]

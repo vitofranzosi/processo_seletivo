@@ -75,7 +75,7 @@ A fase **consultada** é a que a pessoa abriu para ler, e não uma fase do Edita
           <li><span aria-hidden="true">✓</span> Concluída — todos os atos feitos, em todas as listas.</li>
           <li><span aria-hidden="true">◐</span> Em curso — começou, ou tem algo em aberto.</li>
           <li><span aria-hidden="true">○</span> Ainda não começou — depende de fases anteriores. Não é pendência.</li>
-          <li><span aria-hidden="true">—</span> Não se aplica — este Edital não tem a fase.</li>
+          <li><span aria-hidden="true">—</span> Não se aplica — este Edital não tem a fase, ou ninguém se inscreveu no que ela alcança.</li>
         </ul>
       </div>
       <div>
@@ -85,6 +85,7 @@ A fase **consultada** é a que a pessoa abriu para ler, e não uma fase do Edita
           <li><span class="cc-marca outro">1 de outro papel</span> ação disponível, mas de outra pessoa.</li>
           <li><span class="cc-marca espera"><span aria-hidden="true">◷</span> até uma data</span> nada a fazer até um prazo correr ou alguém responder.</li>
           <li><span class="cc-marca impedida"><span aria-hidden="true">⊘</span> impedida</span> o ato não pode ser feito; o detalhe diz por quê e quem resolve.</li>
+          <li><span class="cc-marca espera"><span aria-hidden="true">!</span> atenção</span> o ato pode ser feito, e daria errado agora; o detalhe diz por quê e quem resolve.</li>
           <li><span class="cc-marca nada">nada a fazer agora</span> a fase está em curso, e o que falta depende de outra.</li>
         </ul>
       </div>
@@ -177,8 +178,8 @@ A fase **consultada** é a que a pessoa abriu para ler, e não uma fase do Edita
   {% else %}<details class="cc-recolhido"><summary>Esperando um prazo, uma resposta ou uma correção · {{ centro.quantas_esperam }}</summary>{% endif %}
   <ul class="cc-providencias">
     {% for item in centro.impedidas %}
-    <li class="cc-providencia impedida">
-      <p class="cc-rotulo-pequeno"><span class="situacao-do-andamento s-impedido"><span aria-hidden="true">⊘</span> Impedida</span> {{ item.fase }}</p>
+    <li class="cc-providencia {% if item.p.advertencia %}aguardando{% else %}impedida{% endif %}">
+      <p class="cc-rotulo-pequeno">{% if item.p.advertencia %}<span class="situacao-do-andamento s-atencao"><span aria-hidden="true">!</span> Atenção</span>{% else %}<span class="situacao-do-andamento s-impedido"><span aria-hidden="true">⊘</span> Impedida</span>{% endif %} {{ item.fase }}</p>
       <p class="cc-ato">{{ item.titulo }}</p>
       <p class="cc-onde-da-acao">{{ item.p.onde_por_extenso }}</p>
       {% if item.p.razao %}<p><strong>Por quê:</strong> {{ item.p.razao }}.</p>{% endif %}
@@ -286,7 +287,7 @@ A fase **consultada** é a que a pessoa abriu para ler, e não uma fase do Edita
         <tr><th scope="row">{{ lst.rotulo }}</th>
           {% for cn in lst.celulas %}
           <td data-situacao="{{ cn.celula.situacao }}">
-            <span class="situacao-do-andamento s-{{ cn.celula.situacao }}"><span aria-hidden="true">{{ cn.celula.sinal }}</span> {{ cn.celula.rotulo }}</span>
+            <span class="situacao-do-andamento s-{{ cn.celula.classe }}"><span aria-hidden="true">{{ cn.celula.sinal }}</span> {{ cn.celula.rotulo }}</span>
             {% if cn.celula.situacao != 'feito' and cn.ato %}<span class="cc-celula-ato">{% if cn.celula.url %}<a href="{{ cn.celula.url }}">{{ cn.ato }}</a>{% else %}{{ cn.ato }}{% endif %}</span>{% elif cn.celula.situacao == 'feito' and cn.celula.url %}<span class="cc-celula-ato"><a href="{{ cn.celula.url }}">ver o ato</a></span>{% endif %}
             {% if cn.celula.nota %}<span class="nota-da-celula">{{ cn.celula.nota }}</span>{% endif %}
             {% if cn.celula.razao and cn.celula.situacao != 'feito' %}<span class="cc-razao">{{ cn.celula.razao|capfirst }}{% if cn.celula.ate %} (até {{ cn.celula.ate|date:"d/m/Y" }}){% endif %}.</span>{% endif %}
@@ -341,7 +342,7 @@ A fase **consultada** é a que a pessoa abriu para ler, e não uma fase do Edita
       <table class="matriz-do-andamento">
         <caption>{{ perfil.nome }} — todos os pontos da jornada</caption>
         <thead><tr><th scope="col">Lista</th>{% for ponto in perfil.andamento.pontos %}<th scope="col">{{ ponto.titulo }}</th>{% endfor %}</tr></thead>
-        <tbody>{% for rotulo, celulas in perfil.andamento.linhas %}<tr><th scope="row">{{ rotulo }}</th>{% for cel in celulas %}<td data-situacao="{{ cel.situacao }}">{% if cel %}<span class="situacao-do-andamento s-{{ cel.situacao }}"><span aria-hidden="true">{{ cel.sinal }}</span> {{ cel.rotulo }}</span>{% if cel.nota %}<span class="nota-da-celula">{{ cel.nota }}</span>{% endif %}{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody>
+        <tbody>{% for rotulo, celulas in perfil.andamento.linhas %}<tr><th scope="row">{{ rotulo }}</th>{% for cel in celulas %}<td data-situacao="{{ cel.situacao }}">{% if cel %}<span class="situacao-do-andamento s-{{ cel.classe }}"><span aria-hidden="true">{{ cel.sinal }}</span> {{ cel.rotulo }}</span>{% if cel.nota %}<span class="nota-da-celula">{{ cel.nota }}</span>{% endif %}{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody>
       </table>
       </div>
     </details>

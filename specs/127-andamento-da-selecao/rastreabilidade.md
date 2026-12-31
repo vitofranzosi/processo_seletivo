@@ -60,7 +60,7 @@ Arquivos de teste, abreviados:
 | FR-4092 | uma linha a mais abaixo do sucesso; a sucessão da `126` intocada | o diff das transições (uma linha por template); a suíte com a `126` mesclada |
 | FR-4100 | `detalhe.html` (`_andamento_da_selecao.html` no lugar do cartão) | `sel::test_o_andamento_toma_o_lugar_do_cartao_classificacao`, `sel::test_quem_nao_via_o_cartao_classificacao_nao_ve_o_andamento` |
 | FR-4101 | `resumo_do_perfil`, `linha_das_inscricoes` | `sel::test_o_andamento_toma_o_lugar_do_cartao_classificacao`, `comp::test_o_resumo_conta_feitos_sobre_os_que_se_aplicam`, `comp::test_a_linha_das_inscricoes` |
-| FR-4102 | `p.perfil-sem-inscricao` | `sel::test_o_perfil_sem_inscricao_e_uma_linha_so` |
+| FR-4102 | `p.perfil-sem-inscricao` | `sel::test_o_perfil_sem_inscricao_e_uma_linha_so`, `sit::test_encerradas_as_inscricoes_nada_se_aplica_ao_perfil_vazio`, `tests/interface/test_centro_do_edital.py::test_o_perfil_sem_inscricao_diz_o_mesmo_no_mapa_e_na_tabela` |
 | FR-4103 | `sequencia_do_perfil` | `sel::test_s1_a_matriz_comeca_pela_relacao_…`, `sel::test_p1_a_matriz_comeca_pelas_etapas_…`, `sel::test_p2_a_etapa_governada_…`, `comp` |
 | FR-4104 | `PerfilNoAndamento.grupos` (`th scope="colgroup"`) | `sel::test_s1_…` (`Sem efeito no GPS`), `sel::test_p2_…` (`Etapa governada pela faixa`) |
 | FR-4105 | `td[data-situacao]`, link só com `url` | `sel::test_quem_so_publica_nao_ve_o_perfil_sem_ordem`; `coer` (as URLs vêm do mesmo `Alcance`) |
@@ -111,7 +111,7 @@ Arquivos de teste, abreviados:
 | Perfil sem inscrito | `ed::test_o_perfil_sem_inscricao_nao_e_providencia` |
 | Lista não constituída | `sit::test_a_relacao_sem_ninguem_nao_se_aplica`, `sit::test_o_sorteio_em_cada_situacao` |
 | Dependência futura | `sit::test_a_semente_em_cada_situacao` (extração futura), `sit::test_a_etapa_governada_sem_corte_e_depois`, `sit::test_a_ordem_espera_as_etapas_que_le` |
-| Operação bloqueada | `sit::test_a_relacao_que_condenaria_o_sorteio_e_impedida`, `sit::test_a_etapa_com_regra_insuficiente_*`, `sit::test_a_convocacao_sem_forma_declarada_e_impedida` |
+| Operação bloqueada | `sit::test_a_relacao_que_condenaria_o_sorteio_pede_atencao_e_nao_se_diz_impedida`, `sit::test_a_etapa_com_regra_insuficiente_*`, `sit::test_a_convocacao_sem_forma_declarada_e_impedida` |
 | Concurso indisponível | `situacao_da_semente` não lê falha de acesso (nada gravado); `sit::test_a_semente_em_cada_situacao` |
 | Ato obsoleto | `sit::test_o_sorteio_em_cada_situacao`, `sit::test_a_ordem_em_cada_situacao`, `sit::test_o_definitivo_e_feito_e_o_defasado_e_obsoleto` |
 | Retificação | frases da `104` mantidas (D-017); `test_acoes_disponiveis.py` (suíte) |

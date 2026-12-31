@@ -289,6 +289,11 @@ class ItemDeProvidencia:
         return self.titulo[:1].lower() + self.titulo[1:]
 
 
+def _impedida(item):
+    """O sistema recusa o ato. O que ele aceita, e daria errado, pede atenção: não conta aqui."""
+    return item.p.situacao == a.IMPEDIDO and not item.p.advertencia
+
+
 @dataclass
 class Macrofase:
     chave: str
@@ -346,7 +351,11 @@ class Macrofase:
 
     @property
     def impedidas(self):
-        return [i for i in self.providencias if i.p.situacao == a.IMPEDIDO]
+        return [i for i in self.providencias if _impedida(i)]
+
+    @property
+    def com_atencao(self):
+        return [i for i in self.providencias if i.p.advertencia]
 
     @property
     def espera_ate(self):
@@ -1176,7 +1185,8 @@ def onde_estamos(fases, itens):
     suas = sum(fase.quantas_suas for fase in fases)
     de_outros = sum(fase.quantas_de_outros for fase in fases)
     aguardando = [i for i in itens if i.p.situacao == a.AGUARDA]
-    impedidas = sum(1 for i in itens if i.p.situacao == a.IMPEDIDO)
+    impedidas = sum(1 for i in itens if _impedida(i))
+    com_atencao = sum(1 for i in itens if i.p.advertencia)
     partes = []
     if suas:
         partes.append(_n(suas, "ação é sua", "ações são suas"))
@@ -1188,6 +1198,8 @@ def onde_estamos(fases, itens):
         partes.append(_n(len(aguardando), "aguarda", "aguardam") + f" prazo ou resposta{ate}")
     if impedidas:
         partes.append(_n(impedidas, "está impedida", "estão impedidas"))
+    if com_atencao:
+        partes.append(_n(com_atencao, "pede atenção", "pedem atenção"))
     detalhe = _lista_de(partes) + "." if partes else ""
     return frase, detalhe[:1].upper() + detalhe[1:]
 

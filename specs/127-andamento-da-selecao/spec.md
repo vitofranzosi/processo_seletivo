@@ -322,7 +322,10 @@ Cada caso é requisito, e tem teste (rastreabilidade).
   governada antes do corte é *Depois*; a ordem por pontuação antes das Etapas enumeradas é *Depois*.
 - **Operação bloqueada**: congelar hoje condenaria o sorteio, a cadeia de substituição foi consumida,
   a regra da Etapa é insuficiente, a forma de convocação não foi declarada — *Impedido*, com a frase
-  da tela do ato e quem resolve (quase sempre quem elabora Retificações).
+  da tela do ato e quem resolve (quase sempre quem elabora Retificações). *Revisão de 31/12/2026, por
+  decisão do usuário*: o congelamento que condenaria o sorteio é aceito pelo sistema (a FR-2659 da
+  `102`), e por isso a tela diz *Atenção*. *Impedido* fica para o que o sistema recusa. A situação não
+  muda: o ato continua fora das ações de quem conduz, com a razão e quem resolve.
 - **Concurso indisponível**: a falha de acesso à fonte não muda a situação (nada foi gravado); a
   semente continua *Pendente*.
 - **Ato obsoleto**: ordem, corte, apuração ou publicação que o sistema sabe estar para trás é
@@ -524,6 +527,9 @@ Cada caso é requisito, e tem teste (rastreabilidade).
   enviadas) e uma linha por Perfil, recolhida por padrão, com o nome, a forma ("por pontuação", "por
   sorteio") e um resumo em palavras.
 - **FR-4102**: O Perfil sem inscrição MUST ser uma linha só, *Não se aplica*, com a razão.
+  *Revisão de 31/12/2026*: vale também para as células por lista, que o Centro mostra. Encerradas as
+  inscrições, o que não foi feito não se aplica, e o que já se praticou continua dito como feito; enquanto
+  o período pode receber, o ato só não é a vez.
 - **FR-4103**: Aberta, a linha do Perfil MUST mostrar uma matriz com uma linha por lista e uma coluna
   por ponto da jornada, na sequência da `jornada()` da `094` (com o reposicionamento da D-011), sem
   colunas fixas: cada Etapa ocupa todas as listas do Perfil; o marco por sorteio abre a ordem em

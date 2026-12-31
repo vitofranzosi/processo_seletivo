@@ -69,6 +69,8 @@ ROTULOS = {
     DEPOIS: "Depois",
     NAO_SE_APLICA: "Não se aplica",
 }
+#: O que se pode praticar e daria errado agora (`Celula.advertencia`).
+ATENCAO, SINAL_DA_ATENCAO = "Atenção", "!"
 SINAIS = {
     FEITO: "✓",
     OBSOLETO: "↺",
@@ -244,6 +246,10 @@ class Celula:
     #: A espera é recomendação, e não impedimento: o domínio aceita o ato, e a tela diz por que
     #: esperar (133, FR-4542). Só apresentação — nenhum comando a lê.
     recomendacao: bool = False
+    #: O domínio **aceita** o ato, e praticá-lo agora daria errado: a tela diz *Atenção*, e não
+    #: *Impedido*, que fica para o que o sistema recusa (127, revisão de 31/12/2026). A situação não
+    #: muda: o ato continua fora das ações de quem conduz, com quem resolve. Só apresentação.
+    advertencia: bool = False
     #: Na ordem por pontuação: nenhuma inscrição concorre por esta lista, pelo critério da tela da
     #: ordenação (135, FR-4670). Nunca muda a situação (FR-4676) — muda o que a providência diz.
     lista_vazia: bool = False
@@ -256,11 +262,16 @@ class Celula:
 
     @property
     def rotulo(self):
-        return ROTULOS[self.situacao]
+        return ATENCAO if self.advertencia else ROTULOS[self.situacao]
 
     @property
     def sinal(self):
-        return SINAIS[self.situacao]
+        return SINAL_DA_ATENCAO if self.advertencia else SINAIS[self.situacao]
+
+    @property
+    def classe(self):
+        """A classe da folha: a cor acompanha a palavra, e nunca é a única pista."""
+        return "atencao" if self.advertencia else self.situacao
 
     @property
     def em_aberto(self):
@@ -1085,6 +1096,8 @@ def situacao_da_relacao(f):
             ),
             url=url,
             quem_resolve=RETIFICA,
+            # O congelamento é aceito (102, FR-2659): é aviso, e não recusa.
+            advertencia=True,
         )
     return _c(
         PENDENTE,
@@ -3137,12 +3150,44 @@ class _Leitor:
             # **O Perfil sem inscrição é uma linha só** (FR-4102): nada dele é providência, e o que
             # já existe (a ordem vazia emitida) continua dito como feito.
             self.providencias = [p for p in self.providencias if p.perfil_id != pid]
+            self._sem_ato_no_perfil_vazio(pontos)
         # **Só as do Perfil** (item 3 do code review do B2): as das Etapas são do Edital inteiro e
         # entrariam na linha de cada Perfil que as vê; o andamento delas está em "Etapas X de Y".
         no_perfil.providencias = [p for p in self.providencias if p.perfil_id == pid]
         no_perfil.resumo = resumo_do_perfil(no_perfil)
         no_perfil.matricula_fora = matricula_fora(no_perfil)
         return no_perfil
+
+    def _sem_ato_no_perfil_vazio(self, pontos):
+        """As células do Perfil sem inscrição, na mesma leitura das providências dele (FR-4102).
+
+        As providências já saíam, e as células ficavam: o mapa do Centro dizia "nada a fazer agora"
+        e a tabela por lista, "ação: Classificar a lista" (auditoria de 31/12/2026). Encerrado o
+        período, o que não foi feito não se aplica. Enquanto ele pode receber, o ato só não é a vez.
+        A **lista** vazia de um Perfil com inscrição é outro caso, e continua pedindo o ato (135).
+        """
+        from processo_seletivo.inscricoes.domain.periodo import ABERTO, FUTURO, SUSPENSO
+
+        pode_receber = self.periodo.estado in (ABERTO, FUTURO, SUSPENSO)
+        for ponto in pontos:
+            for chave, celula in ponto.celulas.items():
+                no_ar = celula.divulgado in (PRELIMINAR, DEFINITIVO)
+                if celula.situacao == OBSOLETO or (celula.situacao == PENDENTE and no_ar):
+                    # **O que já existe continua dito como feito** (FR-4102): a ordem vazia emitida,
+                    # ou o preliminar publicado dela, com a nota e o link.
+                    ponto.celulas[chave] = replace(
+                        celula, situacao=FEITO, razao="", ate=None, origem=""
+                    )
+                elif no_ar or celula.vigente_para_tras:
+                    continue
+                elif pode_receber and celula.situacao in A_PRATICAR:
+                    ponto.celulas[chave] = _c(
+                        DEPOIS, natureza=celula.natureza, razao="ninguém se inscreveu neste Perfil"
+                    )
+                elif not pode_receber and celula.situacao != FEITO:
+                    ponto.celulas[chave] = _c(
+                        NAO_SE_APLICA, natureza=celula.natureza, nota="nenhuma inscrição enviada"
+                    )
 
     def _marco(self, no_perfil, marco, etapas_do_perfil, listas, expectativa):
         from processo_seletivo.classificacao.domain import faixa
