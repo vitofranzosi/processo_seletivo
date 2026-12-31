@@ -2942,11 +2942,10 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
         (<em>“Lido em dd/mm/aaaa, HHhMM.”</em>).</p>
     </div>
 
-    <h3 id="pagina-do-processo">Os blocos da página do Processo (147) <span class="selo selo-impl">Implementado</span></h3>
+    <h3 id="pagina-do-processo">Os blocos da página do Processo (147, 261) <span class="selo selo-impl">Implementado</span></h3>
     <p>No topo, <em>GPS › Processos Seletivos › código do Processo</em>
-    (<code>/gestao/processos/&lt;id&gt;/</code>). A página foi reorganizada pelo acompanhamento: o topo diz quem é o Processo, em que
-    situação ele está e onde está o conjunto dos Editais; o que a pessoa pode fazer vem logo abaixo, lido do que ela
-    pode fazer nos Editais dele. Nenhuma regra de negócio e nenhuma persistência novas, e nenhum número é calculado no
+    (<code>/gestao/processos/&lt;id&gt;/</code>). A página diz quem é o Processo e, logo abaixo, o próximo passo. Desde 31/12 (<strong>261</strong>), <strong>o que ainda não se aplica não aparece</strong>: antes da primeira publicação não há
+    inscrições zeradas, atenção vazia nem marcos vazios. Num Processo recém-criado sem Elaborador, a página foi de 201 para 68 palavras. Nenhuma regra de negócio e nenhuma persistência novas, e nenhum número é calculado no
     template. O andamento de cada Edital (fase, mapa, providências) continua na página dele. Desde a <a href="#leitura-do-nao-publicado">112</a>, a página lista e conta só os Editais que a
     pessoa pode conhecer, e, sem nenhum e sem vínculo com a comissão, responde como se o Processo não existisse. Os blocos, na ordem:</p>
     <div class="rolagem">
@@ -2954,18 +2953,28 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
         <thead><tr><th>Bloco</th><th>O que mostra</th><th>Quem vê</th></tr></thead>
         <tbody>
           <tr><td>Cabeçalho</td><td>Título, código, situação; a faixa <span class="rotulo-ui">Supervisão</span>, <span class="rotulo-ui">Equipe</span> e <span class="rotulo-ui">Auditoria da comissão</span></td><td>Os dois primeiros, a gestão (permissão de gerir a comissão ou presidência); o último, o Auditor. Quem não alcança nenhum não vê a faixa</td></tr>
-          <tr><td><span class="rotulo-ui">Onde estamos</span></td><td>Uma frase e o detalhe, só com contagens que a página tem: quantos Editais há em cada situação, em quantos há inscrições abertas e quantos têm condição de atenção. O Processo não tem fase, e por isso a frase não finge uma. Cancelado e encerrado têm frase própria</td><td>Todos</td></tr>
-          <tr><td><span class="rotulo-ui">Situação administrativa</span></td><td>O ciclo do Processo, com uma marca em cada passo (✓ ● ○ ✕); aviso próprio se cancelado</td><td>Todos</td></tr>
-          <tr><td><span class="rotulo-ui">Inscrições no Processo</span></td><td><em>“N recebidas · N em preenchimento · N nas últimas 24 horas”</em>, com <em>“Leitura de dd/mm/aaaa, HHhMM”</em>. É o pulso agregado, descrito abaixo</td><td>Todos</td></tr>
-          <tr><td><span class="rotulo-ui">O que fazer agora</span></td><td>As ações da pessoa <strong>nos Editais deste Processo</strong>, lidas da faixa de <a href="#acoes-disponiveis">ações disponíveis</a> (104) recortada ao Processo, com <span class="rotulo-ui">Mostrar as outras N</span> e a frase de cobertura. Antes delas, <span class="rotulo-ui">Elaborar o Edital N/AAAA</span> para quem elabora, ou <em>“Aguardando quem elabora…”</em> para quem gere e não elabora. Sem trabalho: <em>“Nenhuma ação sua no nível do Processo.”</em> e uma frase pela situação do Processo. <strong>Os atos do Processo já não ficam aqui</strong>: foram para a Administração, no fim da página. <strong>A exceção, desde 18/12 (#637)</strong>: com todos os Editais encerrados ou cancelados, quem pode encerrar lê <em>“Todos os Editais deste Processo estão encerrados ou cancelados: o Processo pode ser encerrado.”</em> e o botão <span class="rotulo-ui">Encerrar o Processo</span> — decisão do usuário de 17/12, porque aí encerrar deixa de ser excepcional e passa a ser o próximo passo. A frase de cobertura termina no link de Minhas atividades, e não mais no meio</td><td>Conforme o papel</td></tr>
-          <tr><td><span class="rotulo-ui">Precisa de atenção (N em N Editais)</span></td><td>Os sinais da <a href="#supervisao">Supervisão</a> (<a href="#painel-atencao">oito espécies</a>) agrupados <strong>por Edital</strong>, num bloco recolhido</td><td>Por espécie de sinal; oculto para quem não alcança nenhuma</td></tr>
-          <tr><td><span class="rotulo-ui">Próximos marcos</span></td><td>Uma lista só, de <strong>todos os Editais</strong>, por data, cada marco com <em>“· Edital N/AAAA”</em>. Mostra seis e oferece <span class="rotulo-ui">Ver os outros N</span></td><td>Todos</td></tr>
+          <tr><td>A linha das inscrições</td><td>Só depois da primeira publicação: <em>“Inscrições abertas em N Editais · N recebidas, N nas últimas 24 horas · Leitura de dd/mm/aaaa, HHhMM”</em>. É o pulso agregado, descrito abaixo. Até 31/12, o topo tinha também <em>Onde estamos</em> e <em>Situação administrativa</em>, que repetiam o selo e o título dos Editais</td><td>Todos</td></tr>
+          <tr><td><span class="rotulo-ui">O que fazer agora</span></td><td>As ações da pessoa <strong>nos Editais deste Processo</strong>, lidas da faixa de <a href="#acoes-disponiveis">ações disponíveis</a> (104) recortada ao Processo, com <span class="rotulo-ui">Mostrar as outras N</span> e a frase de cobertura. Antes delas, <span class="rotulo-ui">Elaborar o Edital N/AAAA</span> para quem elabora, e a <a href="#proximo-passo-do-processo">orientação de quem conduz</a>. Sem trabalho: <em>“Nenhum ato seu no Processo: o trabalho está em cada Edital, na lista abaixo.”</em> <strong>Os atos do Processo já não ficam aqui</strong>: foram para a Administração, no fim da página. <strong>A exceção, desde 18/12 (#637)</strong>: com todos os Editais encerrados ou cancelados, quem pode encerrar lê <em>“Todos os Editais deste Processo estão encerrados ou cancelados: o Processo pode ser encerrado.”</em> e o botão <span class="rotulo-ui">Encerrar o Processo</span> — decisão do usuário de 17/12, porque aí encerrar deixa de ser excepcional e passa a ser o próximo passo. Publicado um Edital, uma linha diz que os demais atos ficam em cada Edital e em Minhas atividades</td><td>Conforme o papel</td></tr>
+          <tr><td><span class="rotulo-ui">Precisa de atenção (N em N Editais)</span></td><td>Os sinais da <a href="#supervisao">Supervisão</a> (<a href="#painel-atencao">oito espécies</a>) agrupados <strong>por Edital</strong>, num bloco recolhido. Sem nenhum, o Processo ativo diz a ausência numa linha, em <em>O que fazer agora</em>, e não num cartão vazio</td><td>Por espécie de sinal; quem não alcança nenhuma não vê nem a linha</td></tr>
+          <tr><td><span class="rotulo-ui">Próximos marcos</span></td><td>Uma lista só, de <strong>todos os Editais</strong>, por data, cada marco com <em>“· Edital N/AAAA”</em>. Mostra seis e oferece <span class="rotulo-ui">Ver os outros N</span>. Fica ao lado do trabalho, e some quando não há marco por vir</td><td>Todos</td></tr>
           <tr><td><span class="rotulo-ui">Editais (N: situações)</span></td><td>Uma <strong>lista</strong> agrupada por situação — <em>Publicados</em>, <em>Em preparo</em>, <em>Encerrados e cancelados</em> (este grupo recolhido enquanto o Processo está em curso) — com uma linha por Edital: número, título (o único link), situação, a marca de <a href="#retificacao-em-curso">Retificação em curso</a>, as inscrições (<em>“Inscrições abertas até dd/mm/aaaa · N recebidas”</em>, <em>“Inscrições encerradas · N recebidas”</em>, <em>“Inscrições a partir de …”</em>, <em>“Sem período de inscrições”</em>, <em>“Período cancelado”</em>), o próximo marco e as marcas <em>“N de atenção”</em> e <em>“N sua(s)”</em>. <span class="rotulo-ui">Novo Edital</span></td><td>O botão, quem cria Edital, e só com o Processo não encerrado nem cancelado</td></tr>
           <tr><td><span class="rotulo-ui">Submissões por dia</span></td><td>A série diária e a tabela <span class="rotulo-ui">Valores da série</span>, <strong>só dos Editais com inscrições abertas</strong>; o período encerrado vive na Supervisão</td><td>Todos</td></tr>
-          <tr><td><span class="rotulo-ui">Administração do Processo</span></td><td>No fim. Os atos comuns (ativar, com a ajuda <em>“Publicar o primeiro Edital deste Processo já o ativa…”</em>) e, <strong>recolhidos</strong> em <span class="rotulo-ui">Encerrar ou cancelar o Processo</span>, os irreversíveis, com a marca <em>“irreversível”</em>. O que está impedido aparece desabilitado, e a frase nomeia os Editais pendentes, com link: <em>“N Editais precisam ser encerrados ou cancelados antes: …”</em></td><td>Conforme o papel</td></tr>
+          <tr><td><span class="rotulo-ui">Administração do Processo</span></td><td>No fim, <strong>um grupo recolhido só</strong>: ativar, com a ajuda <em>“Publicar o primeiro Edital deste Processo já o ativa…”</em>, e os irreversíveis, com a marca <em>“irreversível”</em>. O que está impedido aparece desabilitado, e a frase nomeia os Editais pendentes, com link: <em>“N Editais precisam ser encerrados ou cancelados antes: …”</em></td><td>Conforme o papel</td></tr>
         </tbody>
       </table>
     </div>
+
+    <h4 id="proximo-passo-do-processo">O próximo passo, para quem conduz (260, 261) <span class="selo selo-impl">Implementado</span></h4>
+    <p>
+      Até a publicação, a página diz em uma frase de quem é a vez, em cada uma das três etapas: elaborar, homologar e publicar. Antes, com o Edital já enviado, ela mandava <em>“compor e publicar o Edital”</em> e calava que ninguém podia homologar.
+    </p>
+    <ul>
+      <li><strong>Com quem faça:</strong> <em>“O Edital 62/2026 já pode ser elaborado. Quem elabora: Ana Paula da Silva.”</em> Vários Editais na mesma etapa pedem uma frase só, porque o papel vale no Processo inteiro.</li>
+      <li><strong>Sem ninguém:</strong> <em>“Falta definir quem vai elaborar o Edital 62/2026”</em>, com um traço âmbar e a quem pedir o acesso. Quem conduz e também administra os acessos lê <span class="rotulo-ui">Conceder acesso neste Processo</span>.</li>
+      <li><strong>O que falta depois</strong> vem em meia frase, para pedir tudo de uma vez: <em>“Para publicar, faltam também Homologador e Publicador.”</em></li>
+      <li><strong>Quem enviou e homologou o Edital não é dito como quem o publica.</strong> Se for a única pessoa com o papel, a página diz que falta outra, e por quê.</li>
+    </ul>
+    <p class="miudo">Só orienta: nada disso impede ato. Vale na entrada institucional; no ambiente de demonstração não há vínculo, e a página continua dizendo <em>“Aguardando quem elabora”</em>.</p>
 
     <h3>O pulso: indicadores</h3>
     <div class="rolagem">
@@ -4070,7 +4079,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
         <p>
           O botão <span class="rotulo-ui">Novo Edital</span>, na página do Processo,
           exige <code>edital:criar</code>. O sistema leva à página do Edital, e não à composição:
-          quem cria (o Gestor) não é, em geral, quem elabora. A página diz “Aguardando quem elabora”.
+          quem cria (o Gestor) não é, em geral, quem elabora. A página do Processo diz <a href="#proximo-passo-do-processo">quem elabora, ou que falta definir</a>.
         </p>
       </li>
       <li>
@@ -8289,12 +8298,13 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
           <tr><td><span class="rotulo-ui">Alterar a presidência</span></td><td>Quem preside continua como membro, ou preside junto. Ninguém sai da equipe</td></tr>
           <tr><td><span class="rotulo-ui">Reaproveitar equipe</span></td><td>De outro Processo da unidade, revista pessoa por pessoa. Não vêm avaliações, papéis, conferência de documentos nem formalização</td></tr>
           <tr><td><span class="rotulo-ui">Responsabilidades</span></td><td>A mesma equipe, vista pelo que cada um responde: no Processo, no Edital, em cada Etapa e na unidade. É ali que se designa quem confere os documentos da convocação</td></tr>
+          <tr><td><span class="rotulo-ui">Papéis no Processo</span></td><td>Quem elabora, homologa, publica e julga recursos ali, se é <em>só neste Processo</em> ou <em>pela unidade</em>, e <strong>quando cada papel faz falta</strong> (259, 260). O que falta agora vem em vermelho, e muda com o Edital: enviado, é quem homologa; homologado, quem publica. Só leitura: quem dá o papel é a <a href="#papel-num-processo">administração de acessos</a></td></tr>
         </tbody>
       </table>
     </div>
     <p>
       <strong>O que falta</strong> aparece no alto, cada item com a ação que o resolve: Processo sem presidência, Etapa com menos gente do que o Edital pede, avaliação parada, pessoa sem conta ou suspensa. Só conta quem pode de fato
-      trabalhar. O Centro e <a href="#minhas-atividades">Minhas atividades</a> pedem <em>“Designar avaliadores”</em> quando uma Etapa não tem ninguém.
+      trabalhar. A página não diz mais que a equipe está <em>pronta</em>: ela não conferia os papéis, e hoje o alto diz também quais faltam para publicar. O Centro e <a href="#minhas-atividades">Minhas atividades</a> pedem <em>“Designar avaliadores”</em> quando uma Etapa não tem ninguém.
     </p>
 
     <h4 id="avaliacoes-paradas">Quem sai não deixa avaliação esquecida (248) <span class="selo selo-impl">Implementado</span></h4>
@@ -8452,7 +8462,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
     <h4>Por que uma linha é sua: as bases</h4>
     <p>
       Cada linha diz, em texto, por que é da pessoa. A base <strong>atribuída</strong> é só dela; a <strong>disponível ao papel</strong>
-      vale para todo portador do papel na unidade — três homologadores veem a mesma Retificação. Uma base só conta se a tela do ato a
+      vale para todo portador do papel, na unidade ou <a href="#papel-num-processo">naquele Processo</a> — três homologadores veem a mesma Retificação. Uma base só conta se a tela do ato a
       aceitaria agora, e o ato que a segregação de funções recusaria não vira linha.
     </p>
     <div class="rolagem">
@@ -8489,7 +8499,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
           <tr><td><span class="rotulo-ui">Impedidas</span> <small>· cada uma diz quem resolve</small></td><td>A célula <em>Impedido</em> do ato que a pessoa praticaria e, para quem conduz, todas as dos Editais que conduz, com quem resolve e a saída: <span class="rotulo-ui">Retificar</span>, quando o Centro a oferece, ou <span class="rotulo-ui">Abrir o Edital</span>. A participação impedida diz que quem resolve é quem conduz</td></tr>
           <tr><td><span class="rotulo-ui">Aguardando prazo</span> <small>· nada a fazer até a data</small></td><td>Recolhido, menos quando nada requer ação. As esperas dos Editais que a pessoa conduz e as atividades dela que só abrem numa data, com a origem da data e sem link de ato. O impedido não fica aqui: até a 196, ele aparecia sob <em>“Ninguém precisa agir até a data”</em></td></tr>
           <tr><td><span class="rotulo-ui">Aguardando outros responsáveis</span> <small>· o que você conduz e está com outro papel</small></td><td>Desde a 200, só para quem conduz: o que está nas mãos de outra pessoa nos Editais que conduz, com quem e, quando o GPS sabe, o nome. Sem botão de ato: <span class="rotulo-ui">Ver no Centro</span>. <a href="#aguardando-outros-responsaveis">Ver abaixo</a></td></tr>
-          <tr><td>A nota de cobertura</td><td><em>“Aqui estão os atos que dependem de você — pela presidência, pelas alocações, pela designação ou pelo seu papel na unidade. As ações que você decide fazer, sem que o certame as exija, ficam no Centro de Controle de cada Edital.”</em>, e o recolhido <span class="rotulo-ui">Onde encontro as outras operações?</span>. Sem linha: <em>“Nada depende de você agora.”</em>; a ressalva <em>“no que esta página cobre”</em> só para quem exporta matrículas</td></tr>
+          <tr><td>A nota de cobertura</td><td><em>“Aqui estão os atos que dependem de você — pela presidência, pelas alocações, pela designação ou pelo seu papel. As ações que você decide fazer, sem que o certame as exija, ficam em «Precisa fazer outra coisa?», no Centro de Controle de cada Edital.”</em>, e o recolhido <span class="rotulo-ui">Onde encontro as outras operações?</span>. Sem linha: <em>“Nada depende de você agora.”</em>; a ressalva <em>“no que esta página cobre”</em> só para quem exporta matrículas</td></tr>
           <tr><td><span class="rotulo-ui">Suas Etapas de avaliação</span> · <span class="rotulo-ui">Comissões que você integra</span></td><td>Como na 160: os cartões das Etapas com avaliação pendente, as concluídas recolhidas, e as comissões recolhidas, com os caminhos da presidência</td></tr>
         </tbody>
       </table>
@@ -16308,8 +16318,8 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
       receber um papel. Na <strong>escolha de identidade do ambiente de demonstração</strong>, que só
       existe fora de produção, cada responsabilidade entra com aquele papel e só ele, e a entrada de
       comissão não concede papel nenhum. Na <strong>entrada institucional</strong> (106, 107), os papéis
-      vêm dos <strong>acessos</strong> que a pessoa tem na unidade em que atua, concedidos pela tela e
-      recalculados a cada ação; o diretório só autentica, não diz o papel (ver
+      vêm dos <strong>acessos</strong> que a pessoa tem na unidade em que atua, na unidade inteira ou
+      <a href="#papel-num-processo">num Processo só</a> (259), concedidos pela tela e recalculados a cada ação; o diretório só autentica, não diz o papel (ver
       <a href="#entrar-e-navegar">Entrar na gestão</a>). <span class="selo selo-lacun">Lacuna</span>: o
       provedor do Ifes não foi integrado.
     </p>
@@ -16357,7 +16367,7 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
       <table>
         <thead><tr><th>Quem</th><th>Edital que nunca foi publicado</th><th>Retificação em curso</th></tr></thead>
         <tbody>
-          <tr><td>Elaborador, Homologador, Publicador e Gestor</td><td>Leem tudo: a composição, a prévia, os anexos e as pendências</td><td>Leem</td></tr>
+          <tr><td>Elaborador, Homologador, Publicador e Gestor</td><td>Leem tudo: a composição, a prévia, os anexos e as pendências. Com o papel <a href="#papel-num-processo">só num Processo</a>, só nele</td><td>Leem</td></tr>
           <tr><td>Presidência e membros da comissão</td><td>Sabem que o do Processo deles existe: o número, o título e a situação, numa página reduzida, com as ações de comissão de quem a gere</td><td>Não veem</td></tr>
           <tr><td>Auditor</td><td>O mesmo, em toda a unidade, e a trilha</td><td>Só na trilha do Edital</td></tr>
           <tr><td>Os demais papéis e quem só tem vínculo com a unidade</td><td>Não sabem que existe, nem pelo endereço, nem pela busca</td><td>Não veem</td></tr>
@@ -16587,7 +16597,8 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
     <h2>Quem concede acesso, e como <span class="selo selo-impl">Implementado</span></h2>
     <p class="lead">
       Na entrada institucional, ninguém tem papel por ser quem é: tem <strong>acesso</strong> — um vínculo
-      pessoa × unidade × papel, que se concede e se revoga com motivo, e que nunca se apaga (107). Desde a
+      pessoa × unidade × papel, que se concede e se revoga com motivo, e que nunca se apaga (107). Quatro papéis podem valer
+      <a href="#papel-num-processo">num Processo só</a> (259). Desde a
       <a href="#acesso-pela-comissao">249</a>, integrar uma comissão também basta para entrar. O
       seletor de demonstração não muda e não alcança estas telas: <em>“A gestão de acessos é da entrada
       institucional; a demonstração não a alcança.”</em>
@@ -16596,15 +16607,15 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
       <thead><tr><th>Papel de acesso</th><th>Capacidades</th><th>Concede</th><th>Quem o concede</th></tr></thead>
       <tbody>
         <tr><td><strong>Integrante da unidade</strong></td><td>nenhuma</td><td>—</td><td>O Administrador de acessos. Quem só atua em comissão <strong>não precisa mais dele</strong> (249): serve a quem deve ver os Processos publicados da unidade sem integrar comissão</td></tr>
-        <tr><td><strong>Administrador de acessos da unidade</strong></td><td><code>acesso:gerir</code>, <code>acesso:consultar</code></td><td>Os doze papéis de operação e o Integrante, na unidade dele; e designa para a formalização (117)</td><td>O Administrador institucional</td></tr>
+        <tr><td><strong>Administrador de acessos da unidade</strong></td><td><code>acesso:gerir</code>, <code>acesso:consultar</code></td><td>Os doze papéis de operação e o Integrante, na unidade dele, e quatro deles também num Processo só (259); e designa para a formalização (117)</td><td>O Administrador institucional</td></tr>
         <tr><td><strong>Administrador institucional</strong></td><td><code>acesso:administrar</code>, <code>unidade:administrar</code> (110), <code>assistente:habilitar</code> (170), <code>modelo:curar</code> (188), <code>ambiente:diagnosticar</code> (224), <code>ia:administrar</code> (252)</td><td>O Administrador de acessos de cada unidade; suspende e reativa pessoas; cadastra unidades; configura o serviço de IA e habilita o assistente do Edital; cura a biblioteca de Modelos de Edital; vê o <a href="#diagnostico-do-ambiente">diagnóstico do ambiente</a> — e continua sem permissão sobre Processo, Edital ou resultado</td><td>Ninguém pela tela: é designado por ato, e entra pelos comandos <code>conceder_</code>, <code>retirar_</code> e <code>substituir_administracao_institucional</code></td></tr>
       </tbody>
     </table></div>
     <ol class="linha-tempo">
       <li><span class="passo">1</span><span class="titulo"><span class="rotulo-ui">Acessos da unidade</span> e <span class="rotulo-ui">Administração de acessos</span></span>
-        <p>Na unidade, <strong>uma linha por pessoa</strong>, com todos os papéis dela e <span class="rotulo-ui">Alterar</span>; <span class="rotulo-ui">Ver por papel</span> inverte a leitura e mostra também os papéis que ninguém tem (254). Abaixo, quem entra pela comissão, quem está suspenso e o <em>Histórico</em>. No nível institucional, a lista continua por vínculo, com <span class="rotulo-ui">Revogar</span> e <span class="rotulo-ui">Suspender ou reativar pessoas</span>.</p></li>
+        <p>Na unidade, <strong>uma linha por pessoa</strong>, com todos os papéis dela e <span class="rotulo-ui">Alterar</span>; <span class="rotulo-ui">Ver por papel</span> inverte a leitura e mostra também os papéis que ninguém tem (254). <span class="rotulo-ui">Processo seletivo específico</span> lista os Processos em andamento e quem tem papel só em cada um (259). Abaixo, quem entra pela comissão, quem está suspenso e o <em>Histórico</em>. No nível institucional, a lista continua por vínculo, com <span class="rotulo-ui">Revogar</span> e <span class="rotulo-ui">Suspender ou reativar pessoas</span>.</p></li>
       <li><span class="passo">2</span><span class="titulo"><span class="rotulo-ui">Conceder ou alterar acesso</span></span>
-        <p>Busca por <em>“Nome ou e-mail da pessoa”</em> entre quem já entrou pelo provedor, e <span class="rotulo-ui">Escolher</span>. Abre a <a href="#papeis-da-pessoa">página dos papéis dela</a>. No nível institucional, que concede um papel só, a tela é a de antes.</p></li>
+        <p>Quem, onde e o quê, <a href="#conceder-numa-pagina">numa página só</a> (260). A busca, por nome ou e-mail, alcança quem já entrou pelo provedor. No nível institucional, que concede um papel só, a tela é a de antes.</p></li>
       <li><span class="passo">3</span><span class="titulo"><em>“Confira antes de gravar”</em></span>
         <p>O que muda, um motivo só e a confirmação. Vale na próxima ação da pessoa, mesmo com a sessão aberta.</p></li>
     </ol>
@@ -16617,7 +16628,7 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
     </p>
     <h3 id="papeis-da-pessoa">Todos os papéis de uma pessoa, numa operação (254) <span class="selo selo-impl">Implementado</span></h3>
     <p>
-      Dar três papéis à mesma pessoa pedia três buscas, três motivos e três conferências. Desde 30/12 (#813), a página <span class="rotulo-ui">Papéis de</span> <em>fulano</em> mostra todos em caixas, agrupados pelo tipo de trabalho, cada um com o que permite. <strong>Marcar concede, desmarcar retira</strong>, e na unidade não há outro caminho para revogar.
+      Dar três papéis à mesma pessoa pedia três buscas, três motivos e três conferências. Desde 30/12 (#813), a página mostra todos os papéis da pessoa em caixas, agrupados pelo tipo de trabalho, cada um com o que permite. <strong>Marcar concede, desmarcar retira</strong>, e na unidade não há outro caminho para revogar.
     </p>
     <ul>
       <li><strong>A conferência</strong> diz o que a pessoa <span class="rotulo-ui">Passa a ter</span>, <span class="rotulo-ui">Deixa de ter</span> e <span class="rotulo-ui">Continua com</span>, inclusive pelas comissões.</li>
@@ -16625,6 +16636,38 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
       <li><strong>Elaborar, homologar e publicar podem ficar com a mesma pessoa</strong>, e a conferência lembra que, no mesmo Edital, quem o enviou e homologou não o publica.</li>
       <li>Quem está suspenso na unidade não ganha papel, mas pode perder. Nenhuma permissão mudou.</li>
     </ul>
+    <h3 id="papel-num-processo">Um papel na unidade ou num Processo só (259) <span class="selo selo-impl">Implementado</span></h3>
+    <p>
+      Um papel valia em todos os Processos da unidade: para alguém elaborar um Edital, a unidade dava o poder sobre todos. Desde 31/12, <strong>Elaborador, Homologador, Publicador e Julgador de recursos</strong> podem valer na unidade inteira ou num Processo
+      só, com o mesmo nome e as mesmas permissões.
+    </p>
+    <div class="rolagem"><table>
+      <thead><tr><th></th><th>Em toda a unidade</th><th>Num Processo só</th></tr></thead>
+      <tbody>
+        <tr><td>Alcança</td><td>Todos os Processos, os atuais e os futuros</td><td>Todos os Editais daquele Processo, os atuais e os futuros. Os outros respondem como inexistentes</td></tr>
+        <tr><td>Termina</td><td>Quando alguém retira</td><td>Quando alguém retira, ou com o fim do Processo, sem ninguém precisar lembrar</td></tr>
+        <tr><td>Quem dá e tira</td><td colspan="2">O Administrador de acessos da unidade, com motivo e trilha; nunca a si mesmo. Quem preside a comissão não concede papel</td></tr>
+      </tbody>
+    </table></div>
+    <ul>
+      <li><strong>Os dois alcances somam</strong>, e retirar um não toca o outro. Quem já tem o papel na unidade não o recebe no Processo, porque não acrescentaria nada.</li>
+      <li><strong>Basta para entrar.</strong> Quem só tem papel num Processo entra na unidade sem comissão e sem outro papel, e encontra o trabalho em <a href="#minhas-atividades">Minhas atividades</a>.</li>
+      <li><strong>Quem administra os acessos vê dos Processos só o código e o título</strong>, ainda que o Edital não tenha sido publicado.</li>
+      <li><strong>A mesma pessoa em várias unidades</strong> tem em cada uma só o que lhe cabe. O envio de uma página aberta noutra unidade é recusado.</li>
+      <li>A suspensão na unidade para os dois alcances. As regras de segregação e de impedimento comparam a pessoa, e não mudaram.</li>
+    </ul>
+    <p class="miudo">Mergeada em 31/12/2026 (#821, #822 e #823), com a migration <code>seguranca/0005</code>. Dar o mesmo papel em dez Processos são dez operações: quem precisa disso costuma precisar do papel na unidade.</p>
+    <h3 id="conceder-numa-pagina">Dar acesso numa página: quem, onde e o quê (260) <span class="selo selo-impl">Implementado</span></h3>
+    <p>
+      Dar três papéis num Processo recém-criado passava por oito páginas, e hoje passa por três. <span class="rotulo-ui">Conceder ou alterar acesso</span> pergunta <em>“Quem recebe o acesso?”</em>, <em>“Onde pode atuar?”</em> e <em>“O que pode fazer?”</em>, na mesma página, e termina na conferência de sempre.
+    </p>
+    <ul>
+      <li><strong>Os papéis só aparecem com as duas primeiras respostas</strong>, porque a caixa marcada é o que a pessoa já tem <em>naquele lugar</em>. Trocar a pessoa ou o lugar lê tudo de novo, e nenhuma marca passa de uma escolha para outra.</li>
+      <li><strong>Nada vem escolhido</strong> em <em>Onde</em>: a unidade inteira, por omissão, daria poder demais. Os cinco Processos mais novos já aparecem; os outros se acham pelo código ou pelo título.</li>
+      <li><strong>Partindo do Processo ou da Equipe</strong>, o lugar já vem respondido, e falta só a pessoa.</li>
+      <li>Se a sessão expira ou o acesso de quem concede é retirado no meio, a página leva à entrada ou diz o motivo.</li>
+    </ul>
+    <p class="miudo">Mergeada em 31/12/2026 (#825). Sem migration, papel nem permissão nova. Falta ver alguém que administra acessos usando.</p>
     <h3 id="acesso-pela-comissao">Integrar a comissão basta para entrar (249) <span class="selo selo-impl">Implementado</span></h3>
     <p>
       Quem era designado ainda precisava que outra pessoa lhe desse um papel na unidade; sem ele, lia <em>“Sem acesso vigente”</em>. Desde 30/12 a designação basta, enquanto dura e só para o que ela alcança.
@@ -16643,6 +16686,8 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
     </p>
     <details class="evidencia"><summary>Onde isso mora no código</summary><div class="evidencia-corpo"><dl>
       <dt>Os papéis de uma vez (254)</dt><dd><code>interface/acessos.py</code> (<code>papeis_da_pessoa</code>) · <code>specs/254-concessao-multipla/</code></dd>
+      <dt>O papel num Processo (259)</dt><dd><code>seguranca/application/acessos.py</code> (<code>nos_processos</code>, <code>em_vigor</code>) · <code>seguranca/application/objeto.py</code> · <code>specs/259-papeis-no-processo/</code></dd>
+      <dt>Dar acesso numa página (260)</dt><dd><code>interface/acessos.py</code> · <code>conceder.js</code> · <code>specs/260-conceder-numa-pagina/</code> · auditoria em <code>doc/auditoria-governanca-de-acessos-2026-12-30/</code></dd>
       <dt>Por que a pessoa entra</dt><dd><code>seguranca/application/acessos.py</code> (<code>acesso_da_pessoa</code>)</dd>
       <dt>O recorte aos Processos dela</dt><dd><code>publicacoes/application/leitura_do_nao_publicado.py</code></dd>
       <dt>A suspensão</dt><dd><code>seguranca/application/suspensao_na_unidade.py</code> · duas tabelas append-only (<code>seguranca/0004</code>)</dd>
@@ -16695,7 +16740,7 @@ enviado              estado TERMINAL de leitura (conferido antes de “disponív
       <strong>A+T</strong> = com alocação, atribuição e inscrição participante; <strong>T</strong> =
       titularidade. “403” e “404” dizem o que a tela responde. Elaborador e Homologador ficam fora
       das colunas: compor, submeter e homologar são só deles, e os dois leem o que não foi publicado. O Participante do piloto do assistente
-      também: a única coisa que o papel permite é o <a href="#assistente-do-edital">piloto</a>. E a
+      também: a única coisa que o papel permite é o <a href="#assistente-do-edital">piloto</a>. O papel dado <a href="#papel-num-processo">só num Processo</a> (259) pode o mesmo, só nos Editais dele. E a
       Comunicação, que só gera o <a href="#kit-de-divulgacao">Kit de divulgação</a>, e os três papéis de
       acesso, que só concedem acesso (<a href="#gestao-de-acessos">ver</a>).
     </p>
@@ -17874,7 +17919,8 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
 <tr data-marca="parc"><td><a href="#entrar-institucional">Entrada pela conta institucional, com acesso por unidade</a></td><td><span class="selo selo-parc">Parcial</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Pronta, com contrato fixo de provedor; só o simulado dos testes e o de homologação existem. Revogação vale na ação seguinte; sessão de 8 h e 30 min sem uso (106, 107).</td></tr>
 <tr data-marca="impl"><td><a href="#leitura-do-nao-publicado">Fechar o Edital e a Retificação ainda não publicados a quem não os prepara</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Permissão própria, em quatro papéis; a comissão e o Auditor só sabem que o Edital existe (112).</td></tr>
 <tr data-marca="impl"><td><a href="#gestao-de-acessos">Conceder, revogar e suspender acesso pela tela</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Com busca de pessoa, conferência e motivo; ninguém concede a si mesmo; jornadas provadas num navegador (107).</td></tr>
-<tr data-marca="impl"><td><a href="#papeis-da-pessoa">Conceder e retirar vários papéis de uma pessoa numa operação</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>254: caixas por papel, uma conferência e um motivo; a lista por pessoa ou por papel. Só na unidade. Falta ver alguém que administra acessos usando.</td></tr>
+<tr data-marca="impl"><td><a href="#papeis-da-pessoa">Conceder e retirar vários papéis de uma pessoa numa operação</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>254: caixas por papel, uma conferência e um motivo; a lista por pessoa ou por papel. Falta ver alguém que administra acessos usando.</td></tr>
+<tr data-marca="impl"><td><a href="#papel-num-processo">Papel na unidade inteira ou num Processo só</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>259: Elaborador, Homologador, Publicador e Julgador de recursos; termina com o Processo. Quem concede é a administração de acessos. 260: quem, onde e o quê numa página.</td></tr>
 <tr data-marca="impl"><td><a href="#cadastro-de-unidades">Cadastrar, editar, desativar e reativar unidades</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Com prévia do cabeçalho e trilha antes→depois; o JSON só semeia banco vazio (110). Canal de atendimento obrigatório na unidade ativa (238).</td></tr>
 <tr data-marca="impl"><td><a href="#cadastro-de-unidades">A unidade de cada ato nas telas e nas mensagens</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Gestão pela unidade do ator; portal pela implantação; aviso pela unidade do Edital (109).</td></tr>
 <tr data-marca="impl"><td><a href="#trilha-da-unidade">Trilha da unidade, só leitura, para o Auditor</a></td><td><span class="selo selo-impl">Implementado</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td class="centro"><span class="m m-sim">✓</span></td><td>Unidade, autoridades, modelos, avisos e acessos; sem dado de candidato (108).</td></tr>
@@ -18016,6 +18062,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
     <details class="pergunta"><summary>Por que não vejo a Visão Geral na barra?</summary><div><p>Porque a barra só mostra o que a autorização abriria: Visão Geral e Autoridades da unidade são do Gestor; Modelos de aviso, do Publicador e do Gestor. <a href="#barra-da-gestao">Mais</a></p></div></details>
     <details class="pergunta"><summary>Como a TI configura e comprova o correio e o Ollama?</summary><div><p>Pelo §10.4 de <code>doc/implantacao-em-producao-ubuntu.md</code> (073), em nove passos, cada um dizendo o que prova: ler a configuração não contata ninguém; o teste de conexão do correio e as leituras do Ollama não enviam nem inferem; o envio de teste e a verificação do serviço de inferência são a ação real. Uma tabela lista, para cada erro, as causas possíveis e como separá-las. Nada disso tem tela, com uma exceção: o <a href="#servico-de-ia">serviço de IA do Ifes</a>, o único de produção desde a 252, se configura na página Assistente do Edital; o Ollama ficou para avaliação, fora de produção. <a href="#maturidade">Maturidade</a></p></div></details>
     <details class="pergunta"><summary>Como a comissão é montada?</summary><div><p>O Gestor cria a comissão do Processo e designa presidente e membros (só essas duas funções). A partir daí, a presidência gere a comissão, aloca e distribui. <a href="#comissao">Mais</a></p></div></details>
+    <details class="pergunta"><summary>Como dou a alguém o trabalho de um Processo só?</summary><div><p>Em <span class="rotulo-ui">Acessos da unidade</span> › <span class="rotulo-ui">Conceder ou alterar acesso</span>: escolha a pessoa, <span class="rotulo-ui">Em um Processo Seletivo específico</span> e os papéis. Vale nos Editais dele e termina com ele. Para avaliar inscrições não é preciso papel: basta incluir a pessoa na <a href="#equipe-do-processo">Equipe</a>. <a href="#papel-num-processo">Mais</a></p></div></details>
     <details class="pergunta"><summary>O que o candidato acompanha?</summary><div><p>A própria situação — rótulo, por quê, o que fazer —, a posição em cada lista, a situação em cada Etapa com o motivo, o prazo de recurso, os recursos, o comprovante, a convocação e o requerimento pedido nela. <a href="#quem-ve-o-que">Quem vê o quê</a></p></div></details>
     <details class="pergunta"><summary>Quem pode publicar um resultado?</summary><div><p>Quem tem a permissão de publicar (papel Publicador). Quem emitiu a ordem não ganha, por isso, o poder de publicá-la. <a href="#pg-permissoes">Matriz de permissões</a></p></div></details>
     <details class="pergunta"><summary>Somos duas ou três pessoas. Dá para acumular papéis?</summary><div><p>Sim, com dois cuidados: a mesma pessoa não pode submeter, homologar <em>e</em> publicar o mesmo Edital; e quem julga recursos não pode ter avaliado, consolidado, ordenado ou publicado o que se contesta. Escolha primeiro quem vai julgar. <a href="#pg-permissoes">Mais</a></p></div></details>
@@ -18479,7 +18526,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
   <dd class="rel"><a href="#g-supervisao">Supervisão</a> · <a href="#g-visao-institucional">Visão institucional</a></dd>
   <dd class="mais"><a href="#painel">Saiba mais →</a></dd>
   <dt id="g-papel" data-letra="P">Papel</dt>
-  <dd class="def">Um conjunto de permissões do sistema — são oito: Elaborador, Homologador, Publicador, Gestor, Julgador de recursos, Auditor, Exportador de matrículas e Participante do piloto do assistente. Diferente de vínculo de comissão.</dd>
+  <dd class="def">Um conjunto de permissões do sistema — são doze de operação: Elaborador, Homologador, Publicador, Gestor, Julgador de recursos, Auditor, Exportador de matrículas, Participante do piloto do assistente, Comunicação, Formalização, Captação e Apoio ao atendimento. Os quatro que levam o Edital e os recursos podem valer num Processo só. Diferente de vínculo de comissão.</dd>
   <dd class="ex">O Publicador divulga resultados; não os emite.</dd>
   <dd class="rel"><a href="#g-presidencia">Presidência</a></dd>
   <dd class="mais"><a href="#papeis">Saiba mais →</a></dd>
@@ -18763,7 +18810,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
   <dd class="rel"><a href="#g-publicacao">Publicação</a> · <a href="#g-retificacao">Retificação</a></dd>
   <dd class="mais"><a href="#estrutura">Saiba mais →</a></dd>
   <dt id="g-vinculo-de-acesso" data-letra="V">Vínculo de acesso</dt>
-  <dd class="def">Pessoa × unidade × papel: o que dá papel a quem entra pela conta institucional. Concedido e revogado com motivo, por quem tem a permissão — nunca a si mesmo —, e nunca apagado; vale a partir da próxima ação da pessoa.</dd>
+  <dd class="def">Pessoa × unidade × papel, na unidade inteira ou num Processo só: o que dá papel a quem entra pela conta institucional. Concedido e revogado com motivo, por quem tem a permissão — nunca a si mesmo —, e nunca apagado; vale a partir da próxima ação da pessoa.</dd>
   <dd class="ex">Revogado o Publicador de alguém, o botão Publicar some na ação seguinte dele.</dd>
   <dd class="rel"><a href="#g-papel">Papel</a> · <a href="#g-administrador-institucional">Administrador institucional</a></dd>
   <dd class="mais"><a href="#gestao-de-acessos">Saiba mais →</a></dd>
@@ -19339,7 +19386,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
         <tr><td>Entrar com a conta institucional · retorno do provedor <span class="selo selo-impl">nova</span></td><td><code>/gestao/entrar/institucional</code> · <code>…/retorno</code></td><td>qualquer pessoa, onde há provedor configurado</td></tr>
         <tr><td>Trocar a unidade em que se atua (só POST) <span class="selo selo-impl">nova</span></td><td><code>/gestao/unidade-ativa</code></td><td>quem entrou pela conta institucional e atua em mais de uma</td></tr>
         <tr><td>Sem acesso vigente <span class="selo selo-impl">nova</span></td><td><code>/gestao/sem-acesso</code></td><td>quem entrou pela conta institucional sem acesso vigente na unidade</td></tr>
-        <tr><td>Acessos da unidade · conceder ou alterar · os papéis de uma pessoa <span class="selo selo-impl">nova</span></td><td><code>/gestao/acessos</code> · <code>…/conceder</code> · <code>…/pessoas/&lt;id&gt;/papeis</code> (254) · <code>…/pessoas/&lt;id&gt;</code> e <code>/suspender</code>, <code>/reverter</code> (249)</td><td>Administrador de acessos da unidade; a demonstração não alcança</td></tr>
+        <tr><td>Acessos da unidade · conceder ou alterar · os papéis de uma pessoa <span class="selo selo-impl">nova</span></td><td><code>/gestao/acessos</code> · <code>…/conceder</code> (260) · <code>…/pessoas/&lt;id&gt;/papeis</code> (254), e com <code>?processo=&lt;id&gt;</code> num Processo só (259) · <code>…/pessoas/&lt;id&gt;</code> e <code>/suspender</code>, <code>/reverter</code> (249)</td><td>Administrador de acessos da unidade; a demonstração não alcança</td></tr>
         <tr><td>Administração de acessos · conceder · revogar · pessoas · suspender · reativar <span class="selo selo-impl">nova</span></td><td><code>/gestao/administracao-de-acessos</code> e sub-rotas</td><td>Administrador institucional, atuando em <em>Administração institucional</em></td></tr>
         <tr><td>Unidades · cadastrar · ficha · editar · desativar · reativar <span class="selo selo-impl">nova</span></td><td><code>/gestao/administracao-de-unidades</code> e sub-rotas</td><td>Administrador institucional (<code>unidade:administrar</code>)</td></tr>
         <tr><td>Assistente do Edital · habilitar e desabilitar o piloto · habilitar e desabilitar a página pública de um Edital <span class="selo selo-impl">nova</span></td><td><code>/gestao/administracao-do-assistente</code> · <code>…/piloto/&lt;habilitar|desabilitar&gt;</code> · <code>…/editais/&lt;id&gt;/&lt;habilitar|desabilitar&gt;</code></td><td>Administrador institucional (<code>assistente:habilitar</code>), só pela entrada institucional</td></tr>
@@ -19868,6 +19915,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
       <table>
         <thead><tr><th>Data</th><th>Base</th><th>O que mudou</th></tr></thead>
         <tbody>
+          <tr><td>31/12/2026</td><td>O papel num Processo só (259, #821 a #823), dar acesso numa página (260, #825) e a página do Processo (261, #826)</td><td><a href="#papel-num-processo">Um papel na unidade ou num Processo só</a>, <a href="#conceder-numa-pagina">dar acesso numa página</a> e <a href="#proximo-passo-do-processo">o próximo passo do Processo</a>, seções novas. Também os blocos da página do Processo, a Equipe, quem lê o que não foi publicado, o catálogo de capacidades, o glossário, as perguntas frequentes e as rotas. Registro em <code>CHANGELOG-2026-12-31-acessos-e-pagina-do-processo.md</code>.</td></tr>
           <tr><td>31/12/2026</td><td>O encerramento com recurso (256, #814), a avaliação das respostas (257, #816 e #817) e as dúvidas dos visitantes (258, #819 e #820)</td><td><a href="#encerrar-processo-impede">O Processo não encerra devendo a quem recorreu</a>, <a href="#resposta-esclareceu">o candidato diz se a resposta esclareceu</a> e <a href="#duvidas-dos-visitantes">dúvidas dos visitantes</a>, seções novas. Também o encerramento do Edital, os dados pessoais, o catálogo de capacidades e as rotas. Registro em <code>CHANGELOG-2026-12-31-encerramento-e-duvidas.md</code>.</td></tr>
           <tr><td>30/12/2026</td><td>O serviço de IA (252, #807 a #809), Experimentar (253, #811), vários papéis numa operação (254, #813) e o Edital exportado (255, #812)</td><td><a href="#exportar-edital">Levar um Edital de uma instalação a outra</a>, <a href="#papeis-da-pessoa">todos os papéis de uma pessoa</a>, <a href="#servico-de-ia">o serviço de IA do Ifes</a> e <a href="#experimentar-assistente">experimentar o assistente</a>, seções novas. Também a página do assistente, os acessos, o diagnóstico, o catálogo de capacidades e as rotas. Registro em <code>CHANGELOG-2026-12-30-ia-papeis-e-edital-exportado.md</code>.</td></tr>
           <tr><td>30/12/2026</td><td>A equipe (248 a 250, #796, #799 e #802), a confirmação de vagas em lote (251, #803), o nome social (243, #804) e o Requerimento pedido duas vezes (#801)</td><td><a href="#equipe-do-processo">A Equipe do Processo</a>, <a href="#acesso-pela-comissao">integrar a comissão basta para entrar</a>, <a href="#confirmar-vagas-em-lote">confirmar vagas em lote</a> e <a href="#nome-social">o nome social</a>, seções novas. Comissão e Alocação por Etapa deixaram de ser telas, e o texto acompanha. Também o quadro do atendimento, a planilha de matrícula, as rotas e o catálogo. Registro em <code>CHANGELOG-2026-12-30-equipe-e-nome-social.md</code>.</td></tr>

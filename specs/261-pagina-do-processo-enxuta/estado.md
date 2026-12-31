@@ -1,6 +1,6 @@
 # Estado da 261
 
-**Implementada em 31/12/2026; nenhuma migration e nenhuma permissão nova.** A página do Processo diz o próximo passo em uma frase, até a publicação, e esconde o que ainda não se aplica.
+**Implementada e mergeada em 31/12/2026 (#826); nenhuma migration e nenhuma permissão nova.** A página do Processo diz o próximo passo em uma frase, até a publicação, e esconde o que ainda não se aplica.
 
 Medido no sistema a 1366 pixels, com 17 combinações de Processo e pessoa:
 
@@ -17,4 +17,4 @@ Medido no sistema a 1366 pixels, com 17 combinações de Processo e pessoa:
 
 Telas em [capturas/](capturas/), com nomes fictícios.
 
-Falta: Novidades e Visão do Sistema, depois do merge; e o uso por quem conduz Processos.
+Novidades e Visão do Sistema atualizadas em 31/12/2026. Falta o uso por quem conduz Processos.

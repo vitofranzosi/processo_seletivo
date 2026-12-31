@@ -15,6 +15,65 @@
 # ---- dezembro de 2026 ----------------------------------------------------------------------------
 
 [[nota]]
+id = "pagina-do-processo-enxuta"
+data = 2026-12-31
+categoria = "melhoria"
+relevancia = "transformadora"
+titulo = "Abra o Processo e saiba na hora qual é o próximo passo"
+resumo = """
+A página do Processo ficou bem mais curta. Você lê em uma frase o que falta agora, quem pode fazer e a quem pedir. O que
+ainda não se aplica, como inscrições antes da publicação, só aparece quando for a hora.
+"""
+exemplo = """
+Você acabou de criar o Processo e lê: “Falta definir quem vai elaborar o Edital 62/2026”. Logo abaixo está o nome de quem
+libera o acesso. Um pedido, e a seleção anda.
+"""
+onde = "Na página de cada Processo Seletivo."
+documentacao = "pagina-do-processo"
+prs = [826]
+specs = ["261"]
+
+[[nota]]
+id = "conceder-numa-pagina"
+data = 2026-12-31
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "Dê um acesso respondendo a três perguntas"
+resumo = """
+Quem recebe, onde pode atuar e o que pode fazer: tudo na mesma página, sem ir e voltar. Os Processos mais novos já
+aparecem para escolher, e você vê o que a pessoa já tem antes de marcar.
+"""
+exemplo = """
+Chegou o pedido para a Ana elaborar, homologar e julgar recursos num Processo criado hoje. Ele é o primeiro da lista.
+Você escolhe a Ana, escolhe o Processo, marca as três caixas e confere.
+"""
+destino = "interface:acessos"
+documentacao = "conceder-numa-pagina"
+para_capacidade = "acesso:gerir"
+prs = [825]
+specs = ["260"]
+
+[[nota]]
+id = "papel-num-processo-so"
+data = 2026-12-31
+categoria = "novidade"
+relevancia = "transformadora"
+titulo = "Dê acesso a um Processo só, sem abrir a unidade inteira"
+resumo = """
+Agora você escolhe onde a pessoa atua: na unidade toda ou só num Processo Seletivo. Ela elabora, homologa, publica ou
+julga recursos apenas ali, não vê os outros, e o acesso termina sozinho com o Processo.
+"""
+exemplo = """
+Um professor de outro setor vai elaborar só o Edital de tutores. Você dá a ele o papel de Elaborador naquele Processo.
+Quando a seleção se encerra, ninguém precisa lembrar de tirar o acesso.
+"""
+destino = "interface:acessos"
+documentacao = "papel-num-processo"
+para_capacidade = "acesso:gerir"
+prs = [821, 822, 823]
+specs = ["259"]
+
+[[nota]]
 id = "encerramento-espera-o-recurso"
 data = 2026-12-30
 categoria = "melhoria"
