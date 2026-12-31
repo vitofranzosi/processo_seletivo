@@ -56,8 +56,18 @@ DA_216 = [
             "_prontas_para_confirmacao",
             "confirmar_vagas",
             "_linhas_a_confirmar",
+            # A `263` repartiu `convocacao.html`: a situação, as ações e cada formulário.
+            "_agora_na_convocacao",
+            "_aviso_de_pendencia_na_convocacao",
+            "_outra_coisa_na_convocacao",
+            "_convocar_titulares",
+            "_convocacoes_pendentes",
+            "_fila_da_convocacao",
+            "_regularizar_na_convocacao",
+            "_numeros_da_convocacao",
         )
     ),
+    RAIZ / "interface/agora_na_convocacao.py",
     RAIZ / "interface/quadro_da_convocacao.py",
     RAIZ / "interface/views_confirmar_vagas.py",
     RAIZ / "convocacao/application/confirmar_vagas.py",
@@ -215,7 +225,10 @@ def test_a_tela_da_019_nao_calcula_o_numero_que_exibe():
     é o que a apuração gravou; qualquer `add`, `sub` ou contagem própria sobre essas quantidades
     produziria um número que ato nenhum sustenta.
     """
-    corpo = visivel(TEMPLATES / "convocacao.html")
+    corpo = "".join(
+        visivel(TEMPLATES / f"{nome}.html")
+        for nome in ("convocacao", "_numeros_da_convocacao", "_agora_na_convocacao")
+    )
 
     for filtro in ("|add:", "|sub:", "|divisibleby", "widthratio"):
         assert filtro not in corpo, f"{filtro} sobre número de ocupação faria a 019 contar vaga"

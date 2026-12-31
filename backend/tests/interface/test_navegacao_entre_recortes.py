@@ -142,7 +142,7 @@ def test_a_tela_da_convocacao_tambem_oferece_os_outros_recortes(client, seletor_
 
     pagina = abrir(client, edital, rota="interface:convocacao").content.decode()
 
-    assert "Recorte: <strong>Ampla concorrência (linha geral do quadro)</strong>" in pagina
+    assert '<span aria-current="true">Ampla concorrência (linha geral do quadro)</span>' in pagina
     caminhos = caminhos_oferecidos(pagina)
     assert len(caminhos) == 2
     assert all("/convocacao?lista=" in caminho for caminho in caminhos), (
@@ -150,7 +150,8 @@ def test_a_tela_da_convocacao_tambem_oferece_os_outros_recortes(client, seletor_
     )
     reservado = abrir(client, edital, lista=MODALIDADE_PPI, rota="interface:convocacao")
     assert (
-        "Recorte: <strong>Pretos, pardos e indígenas (PPI)</strong>" in reservado.content.decode()
+        '<span aria-current="true">Pretos, pardos e indígenas (PPI)</span>'
+        in reservado.content.decode()
     )
 
 
@@ -269,7 +270,7 @@ def test_a_convocacao_le_a_modalidade_apontada_como_ampla_como_a_ampla(
         client, edital, lista=MODALIDADE_AMPLA_DECLARADA, rota="interface:convocacao"
     ).content.decode()
 
-    assert "Recorte: <strong>Ampla concorrência (linha geral do quadro)</strong>" in pagina
+    assert '<span aria-current="true">Ampla concorrência (linha geral do quadro)</span>' in pagina
 
 
 def test_recorte_que_nem_identidade_e_continua_respondendo_404(client, seletor_ligado, cenario):

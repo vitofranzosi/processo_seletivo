@@ -466,6 +466,8 @@ QUEM_CARREGA = {
         "centro_do_edital.html",
         "processo_detalhe.html",
         "sorteio.html",
+        # A convocação de uma lista (263): a situação, as ações e as outras operações, como lá.
+        "convocacao.html",
     },
     "interface/telas/lista.css": {"lista.html", "processo_detalhe.html"},
     "interface/telas/processo.css": {"processo_detalhe.html"},

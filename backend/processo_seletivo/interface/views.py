@@ -216,6 +216,7 @@ from processo_seletivo.inscricoes.application.suspensao import suspensao_aberta
 from processo_seletivo.interface import (
     acoes,
     agenda_na_distribuicao,
+    agora_na_convocacao,
     alcance_da_desistencia,
     andamento,
     atividades,
@@ -10576,6 +10577,16 @@ def convocacao(request, edital_id, marco_id):
     nao_avisadas = quadro_da_convocacao.filtrar(contexto["leitura"]["linhas"], sem_aviso)
     # Quem confere a ampla e passa à reservada continua no mesmo grupo e passo (216, FR-12150).
     base = reverse("interface:convocacao", args=[edital.id, marco_id])
+    agora = _agora_na_convocacao(
+        contexto,
+        ator,
+        edital,
+        perfil_id,
+        marco_id,
+        lista_id,
+        nao_avisadas=nao_avisadas,
+        sem_aviso=sem_aviso,
+    )
     mesma_vista = quadro_da_convocacao.Consulta(grupo=consulta.grupo, passos=consulta.passos)
     for recorte in contexto["recortes"]:
         recorte["href"] = quadro_da_convocacao.endereco(base, recorte["lista_id"], mesma_vista)
@@ -10585,6 +10596,8 @@ def convocacao(request, edital_id, marco_id):
             "interface/convocacao.html",
             {
                 **contexto,
+                "agora": agora,
+                **_secoes_sob_demanda(request, contexto, agora, base, lista_id),
                 "url_dos_avisos_que_nao_sairam": (
                     _destino_da_relacao(edital.id, marco_id, lista_id, sem_aviso, nao_avisadas)
                     if nao_avisadas
@@ -10603,6 +10616,128 @@ def convocacao(request, edital_id, marco_id):
             },
         )
     )
+
+
+def _agora_na_convocacao(
+    contexto, ator, edital, perfil_id, marco_id, lista_id, *, nao_avisadas, sem_aviso
+):
+    """A situação da lista e as ações de quem abriu (263), da mesma leitura que a tela já fez."""
+    from processo_seletivo.convocacao.application import fluxo
+    from processo_seletivo.convocacao.application.selectors import vagas_a_preencher
+    from processo_seletivo.convocacao.domain import nomes as nomes_da_convocacao
+
+    leitura, apuracao = contexto["leitura"], contexto["leitura"]["apuracao"]
+    da_lista = f"?lista={lista_id}" if lista_id else ""
+    do_marco = [edital.id, marco_id]
+    # Só quem ainda pode responder: é a contagem que o Centro cobra (214, FR-11844).
+    sem_aviso_no_prazo = [
+        x
+        for x in nao_avisadas
+        if x["estado"] == nomes_da_convocacao.CONVOCADO_PRAZO_EM_CURSO
+        and not x.get("renuncia")
+        and not atendimento_da_convocacao.nada_mais_se_espera(x)
+    ]
+    uma_a_uma = quadro_da_convocacao.filtrar(leitura["linhas"], quadro_da_convocacao.A_DECIDIR)
+
+    def destino(consulta, pessoas):
+        return _destino_da_relacao(*do_marco, lista_id, consulta, pessoas) if pessoas else ""
+
+    pendencias = contexto["pendencias_a_avisar"] or {}
+    avisa = bool(pendencias.get("habilitado") and pendencias.get("alcancadas"))
+    # De quem já tem desfecho, ou renunciou, não se espera correção: não há aviso a explicar.
+    encerradas = {avisos_pendencias.COM_DESFECHO, avisos_pendencias.RENUNCIOU}
+    ainda_pendentes = bool(pendencias.get("alcancadas")) or any(
+        exclusao["motivo"] not in encerradas for exclusao in pendencias.get("exclusoes", ())
+    )
+    nao_iniciadas = [
+        x["convocacao"].id
+        for x in leitura["linhas"]
+        if x["estado"] == nomes_da_convocacao.CONVOCADO_PRAZO_NAO_INICIADO
+    ]
+    return agora_na_convocacao.ler(
+        leitura=leitura,
+        perguntas=contexto["perguntas"],
+        titulares=contexto["titulares_do_indice"],
+        sem_inscrito=contexto["sem_inscrito"],
+        pode_emitir=contexto["pode_emitir"],
+        confere=contexto["confere"],
+        pode_retificar=contexto["pode_retificar"],
+        fatos=agora_na_convocacao.Fatos(
+            vagas=vagas_a_preencher(apuracao) if apuracao is not None else 0,
+            nao_preenchidas=apuracao.nao_preenchidas if apuracao is not None else 0,
+            sem_chamada=contexto["vagas_sem_chamada"],
+            a_comunicar=(
+                len(contexto["pendentes"]["linhas"])
+                if contexto["pode_emitir"]
+                else len(nao_iniciadas) - len(fluxo._com_emissao_indeterminada(nao_iniciadas))
+                if nao_iniciadas
+                else 0
+            ),
+            a_avisar=pendencias["alcancadas"] if avisa else 0,
+            aviso_a_explicar=not avisa and ainda_pendentes,
+            a_decidir=(
+                len(uma_a_uma),
+                destino(quadro_da_convocacao.A_DECIDIR, uma_a_uma),
+                any(
+                    x["estado"] != nomes_da_convocacao.CONVOCADO_VENCIMENTO_DECORRIDO
+                    for x in uma_a_uma
+                ),
+            ),
+            avisos_que_nao_sairam=(len(sem_aviso_no_prazo), destino(sem_aviso, sem_aviso_no_prazo)),
+            espera=lambda: conducao_da_convocacao.espera_da_convocacao(
+                edital, ator, perfil_id, marco_id, lista_id
+            ),
+            continuacao_admitida=contexto["continuacao_admitida"],
+            com_quadro=not contexto["sem_quadro_publicado"],
+            vaga_sem_concorrente=(
+                conducao_da_convocacao.vaga_sem_concorrente(edital, perfil_id, marco_id, lista_id)
+                if contexto["sem_inscrito"] and contexto["marco_intermediario"] is None
+                else None
+            ),
+            enderecos={
+                "ocupacao": reverse("interface:ocupacao", args=do_marco),
+                "confirmar": reverse("interface:confirmar-vagas-em-lote", args=do_marco) + da_lista,
+                "nao_atendimento": reverse("interface:nao-atendimento-dos-vencidos", args=do_marco)
+                + da_lista,
+                "retificar": (
+                    reverse("interface:retificar", args=[edital.id])
+                    if edital.status == edital.Status.PUBLICADO
+                    else ""
+                ),
+            },
+        ),
+    )
+
+
+def _secoes_sob_demanda(request, contexto, agora, base, lista_id):
+    """O que aparece recolhido, e o que o servidor já abre (263, FR-16705, FR-16709).
+
+    `?abrir=` acompanha o fragmento nos links: abrir o `details` pelo fragmento depende do navegador
+    (a decisão da `200` para "Quem faz o quê").
+    """
+    leitura, pedida = contexto["leitura"], request.GET.get("abrir")
+
+    def endereco(secao):
+        parametros = {**({"lista": lista_id} if lista_id else {}), "abrir": secao}
+        return f"{base}?{urlencode(parametros)}#{secao}"
+
+    convoca_aqui = contexto["marco_intermediario"] is None
+    return {
+        "mostra_fila": (
+            convoca_aqui and not contexto["sem_inscrito"] and leitura["apuracao"] is not None
+        ),
+        "mostra_regularizar": convoca_aqui and bool(leitura["regularizaveis"]),
+        # Quem segura a vez por outra lista do curso (223, UX-3802): o aviso está na fila.
+        "fila_aberta": (
+            pedida == "fila"
+            or agora_na_convocacao.FILA in agora.secoes
+            or bool(leitura["fila"] and leitura["fila"][0].get("noutra_lista"))
+        ),
+        "regularizar_aberto": pedida == "regularizar",
+        "numeros_abertos": pedida == "numeros",
+        "url_da_fila": endereco("fila"),
+        "url_de_regularizar": endereco("regularizar"),
+    }
 
 
 def _quadro_do_atendimento(
@@ -10873,15 +11008,16 @@ def _contexto_da_conducao(request, ator, edital, marco_id, lista_id, perfil_id, 
     # **O índice responde perguntas, e não prioriza** (143, D-002): a ordem é fixa, e o próximo do
     # andamento continua aparecendo depois de cada ato.
     contexto_do_recorte = conducao_da_convocacao.contexto_do_recorte(edital, marco_id, lista_id)
+    # **Para todos os que leem** (revisão do #453): quem não convoca lê que há titulares esperando,
+    # por outro papel. A prévia é leitura, da mesma fotografia do recorte.
+    titulares_do_indice = (
+        None
+        if sem_inscrito or intermediario is not None
+        else previas.get("titulares") or fluxo.previa_dos_titulares(**recorte)
+    )
     perguntas = conducao_da_convocacao.indice(
         leitura=leitura,
-        # **Para todos os que leem** (revisão do #453): quem não convoca lê que há titulares
-        # esperando, por outro papel. A prévia é leitura, da mesma fotografia do recorte.
-        titulares=(
-            None
-            if sem_inscrito or intermediario is not None
-            else previas.get("titulares") or fluxo.previa_dos_titulares(**recorte)
-        ),
+        titulares=titulares_do_indice,
         pode_convocar=pode_convocar,
         pode_emitir=pode_emitir,
         confere=confere,
@@ -10942,6 +11078,7 @@ def _contexto_da_conducao(request, ator, edital, marco_id, lista_id, perfil_id, 
         "contexto_do_recorte": contexto_do_recorte,
         "continuacao_admitida": contexto_do_recorte["continuacao_admitida"],
         "perguntas": perguntas,
+        "titulares_do_indice": titulares_do_indice,
         "sem_providencia": conducao_da_convocacao.sem_providencia(perguntas),
         # **Sem vaga a ocupar, a frase é essa**, e não a da faixa esgotada, que soava como
         # problema com as vagas cheias (problema novo N-04 da reavaliação de 12/11/2026).

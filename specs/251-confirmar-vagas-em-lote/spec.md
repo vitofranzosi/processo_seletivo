@@ -93,6 +93,7 @@ Enquanto Gustavo lê a página, Joana revê um documento e o devolve. Ele confir
 
 ## Diretrizes de experiência
 
+- *Revista pela `263` em 31/12/2026:* UX-4400. A ação do grupo se chama *Conferir confirmações*.
 - **UX-4400**: O grupo se chama *Prontas para confirmação*; a ação dele, *Registrar desfechos em lote*; a página, *Confirmar vagas em lote*; o botão final, *Confirmar N vagas*.
 - **UX-4401**: Entre as prontas não há filtros: ninguém ali deve nada.
 

@@ -507,7 +507,7 @@ def test_a_conferencia_vem_antes_de_todo_desfecho():
     resumo, providencias = convocacao(vencidos=14, individuais=1, decidir=3, conferir=82)
     assert [c.ato for c in providencias] == [
         "Conferir os documentos de 82 convocações",
-        "Registrar em lote o desfecho de 3 convocações prontas",
+        "Confirmar 3 vagas",
         "Decidir 1 convocação vencida",
         "Registrar o não atendimento de 14 convocações vencidas sem nenhum envio",
     ]
@@ -541,9 +541,9 @@ def test_a_forma_por_publicacao_registra_a_publicacao():
 
 def test_nova_chamada_e_faixa_seguinte_sao_condicionais():
     _, fila = convocacao(faltando=1, fila=3)
-    assert fila[0].ato == "Chamar a próxima da fila" and fila[0].condicional
+    assert fila[0].ato == a.PROXIMA_DA_FILA and fila[0].condicional
     _, faixa = convocacao(faltando=1, fila=0, esgotou=True, corte_vigente=True, com_quadro=True)
-    assert faixa[0].ato == "Pedir a faixa seguinte" and faixa[0].natureza == a.APURACAO
+    assert faixa[0].ato == a.PROXIMA_FAIXA and faixa[0].natureza == a.APURACAO
     _, sem_corte = convocacao(
         faltando=1, fila=0, esgotou=True, corte_vigente=False, com_quadro=True
     )

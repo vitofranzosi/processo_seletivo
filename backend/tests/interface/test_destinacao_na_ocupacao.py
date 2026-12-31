@@ -242,8 +242,8 @@ class TestOutrasTelas:
             reverse("interface:convocacao", args=[disponivel["edital"].id, MARCO]) + f"?lista={PPI}"
         ).content.decode()
 
-        assert "não há mais quem chamar na fila" in corpo
-        assert "A destinação à ampla concorrência é ato da ocupação" in corpo
+        assert "Nenhum candidato a convocar" in corpo
+        assert f"{DESTINAR}</p>" in corpo and "Abrir ocupação" in corpo
 
     def test_a_declaracao_pedida_assim_mesmo_e_recusada(self, client, seletor_ligado, disponivel):
         """FR-6327: o pedido que a tela não oferece volta à ocupação com a razão dita."""
@@ -311,7 +311,7 @@ class TestOEditalSilente:
         assert "abrir a Retificação deste Edital" in pagina
         assert DESTINAR not in pagina, "FR-6320: sem reversão declarada, nada vai à ampla"
         # Só a seção da PPP: a faixa de outra lista depende de quem o sorteio pôs onde.
-        assert "Pedir a faixa seguinte" not in secao_da_ppi(pagina)
+        assert "Solicitar a próxima faixa de classificação" not in secao_da_ppi(pagina)
 
     def test_quem_nao_retifica_ve_o_caminho_nomeado(
         self, client, seletor_ligado, silente, prazo_encerrado
@@ -354,7 +354,7 @@ class TestOEditalSilente:
         ).content.decode()
 
         assert SILENTE in corpo
-        assert "A declaração de vaga não preenchida é ato da ocupação" in corpo
+        assert f"{DECLARAR}</p>" in corpo and "Abrir ocupação" in corpo
 
     def test_sem_o_definitivo_o_impedimento_e_dito(
         self,

@@ -59,7 +59,7 @@ def test_a_comissao_escreve_e_a_pessoa_le(
         live_server.url + reverse("interface:convocacao", args=[cenario.edital.id, MARCO])
     )
     ver(comissao, "1-convocacao")
-    comissao.get_by_role("link", name="Escrever o próximo passo").click()
+    comissao.get_by_role("link", name="Escrever o que fazer depois da vaga confirmada").click()
     ver(comissao, "2-escrever")
     comissao.get_by_label("O que a pessoa precisa fazer, ou esperar").fill(PASSO)
     comissao.get_by_role("button", name="Publicar o texto").click()

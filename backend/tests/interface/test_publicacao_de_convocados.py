@@ -345,7 +345,7 @@ def test_por_mensagem_a_tela_e_o_centro_levam_a_publicacao(
     recorte = client.get(reverse("interface:convocacao", args=[edital.id, MARCO])).content.decode()
     centro = client.get(reverse("interface:detalhe", args=[edital.id])).content.decode()
 
-    assert "Na página pública da seleção" in recorte
+    assert "Publicar a relação na página pública" in recorte
     assert "1 convocação comunicada ainda não está" in recorte
     assert f'href="{publicacao}?' in recorte
     assert f'href="{publicacao}"' in centro, "o Centro de Controle leva à publicação"

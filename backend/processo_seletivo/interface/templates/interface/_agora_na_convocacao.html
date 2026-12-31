@@ -1,0 +1,38 @@
+{% load interface_extras %}{% comment %}
+"O que fazer agora" nesta lista (263, FR-16704 a FR-16707): as ações de quem está vendo, na ordem fixa
+do índice da `143`, que não é prioridade (FR-5003). Quem não tem ato lê com quem ele está, ou por que
+não há. A ação cujo formulário é desta tela leva à seção dele, logo abaixo.
+{% endcomment %}
+<section class="cartao cc-agora" aria-labelledby="neste-recorte">
+  <h2 id="neste-recorte">O que fazer agora</h2>
+  {% if agora.acoes %}
+  <ul class="cc-providencias">
+    {% for acao in agora.acoes %}
+    {% if acao.imediata %}{% include "interface/_aviso_de_pendencia_na_convocacao.html" with unica=agora.acao_unica %}{% else %}
+    <li class="cc-providencia sua cc-linha-de-acao">
+      <div class="cc-texto-da-acao">
+        <p class="cc-ato">{{ acao.titulo }}</p>
+        {% if acao.sub %}<p class="cc-onde-da-acao">{{ acao.sub }}</p>{% endif %}
+      </div>
+      <a class="{% if agora.acao_unica %}botao{% else %}acao{% endif %}" href="{% if acao.secao %}#{{ acao.secao }}{% else %}{{ acao.url }}{% endif %}" aria-label="{{ acao.verbo }}: {{ acao.titulo }}">{{ acao.verbo }}</a>
+    </li>
+    {% endif %}
+    {% endfor %}
+  </ul>
+  {% elif agora.com_outros %}
+  <p class="cc-nenhuma-sua"><strong>Nada depende de você nesta lista agora.</strong></p>
+  {% elif agora.porque %}
+  <p class="cc-nenhuma-sua"><strong>Nenhuma ação possível nesta lista agora.</strong></p>
+  {% elif sem_inscrito %}
+  <p class="cc-nenhuma-sua"><strong>Nenhuma ação nesta lista.</strong></p>
+  {% elif leitura.ocupacao.estado == "NOT_APPRAISED" %}
+  <p class="cc-nenhuma-sua"><strong>A convocação começa depois da apuração das vagas.</strong> A tela da ocupação diz se ela já pode ser emitida.</p>
+  <p class="acoes"><a class="acao" href="{% url 'interface:ocupacao' edital.id marco_id %}">Abrir ocupação</a></p>
+  {% else %}
+  <p class="cc-nenhuma-sua"><strong>Nenhuma ação pendente nesta lista.</strong></p>
+  {% endif %}
+  {% if agora.porque %}<p class="cc-razao"{% if titulares_do_indice.impedimento %} id="titulares"{% endif %}>{{ agora.porque }}{% if agora.porque_url %} <a href="{{ agora.porque_url }}">Ver quem</a>{% endif %}{% if titulares_do_indice.impedimento.codigo == "forma_de_comunicacao_nao_declarada" and pode_retificar %} <a href="{% url 'interface:retificar' edital.id %}">Abrir a Retificação deste Edital</a>.{% endif %}</p>{% endif %}
+  {% if leitura.ocupacao.estado == "NO_VACANCY_TABLE" and not sem_inscrito %}<p class="cc-razao">A quantidade de vagas é declarada por Retificação do Perfil, acrescentando a linha desta lista ao quadro{% if pode_retificar %} — <a href="{% url 'interface:retificar' edital.id %}">abrir a Retificação deste Edital</a>{% else %}: quem elabora Retificações é quem pode declará-la{% endif %}.</p>{% endif %}
+  {% for quem, atos in agora.com_outros %}<p class="cc-onde-da-acao">Com {{ quem }}: {{ atos|join:"; " }}.</p>{% endfor %}
+  {% if agora.aviso_a_explicar %}<p class="cc-onde-da-acao" id="avisar-pendencias">{% if not pendencias_a_avisar.habilitado %}Aviso de documento pendente: <span class="nenhuma">envio de avisos desabilitado nesta instalação</span>.{% else %}Ninguém com documento pendente pode ser avisado agora.{% for item in pendencias_a_avisar.exclusoes %}{% if forloop.first %} Ficam de fora:{% endif %} {{ item.motivo }}, {{ item.quantas }}{% if not forloop.last %};{% else %}.{% endif %}{% endfor %}{% endif %}</p>{% endif %}
+</section>

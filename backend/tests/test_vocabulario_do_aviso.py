@@ -27,6 +27,8 @@ DA_066 = [
     TEMPLATES / "modelo_de_aviso.html",
     # O aviso da convocação publicada, no cartão da pessoa e depois do ato (214).
     TEMPLATES / "_aviso_da_convocacao.html",
+    # O aviso de pendência em "O que fazer agora" (263).
+    TEMPLATES / "_aviso_de_pendencia_na_convocacao.html",
     TEMPLATES / "_avisos_criados.html",
     RAIZ / "avisos/domain/nomes.py",
     RAIZ / "avisos/domain/mensagem.py",

@@ -91,6 +91,22 @@ def forma_de_atender(forma):
 
 
 @register.filter
+def especie_da_convocacao(especie):
+    """O rótulo da espécie nas telas da gestão (263, UX-5201): "Para vaga disponível".
+
+    É a palavra do fundamento que o candidato lê ("Convocação para vaga disponível"). O rótulo do
+    modelo, "Para vaga que vagou", continua onde outros o leem: o portal e o Apoio, que mostra o que
+    o portal mostra.
+    """
+    from processo_seletivo.convocacao.domain import nomes
+    from processo_seletivo.convocacao.models import Convocacao
+
+    if especie == nomes.SUPLENCIA:
+        return "Para vaga disponível"
+    return dict(Convocacao._meta.get_field("especie").choices).get(especie, especie)
+
+
+@register.filter
 def nao_chegaram(resposta):
     """*"chegaram: Certidão, Histórico e o Requerimento de Matrícula"* (211, FR-11512, UX-3100).
 

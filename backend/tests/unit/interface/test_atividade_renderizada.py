@@ -83,11 +83,11 @@ def test_a_pendente_com_prazo_diz_ate_e_a_sem_data_o_diz():
 
 def test_se_preciso_tem_sinal_vazado_e_botao_secundario():
     """UX-1504."""
-    g = grupo("Chamar a próxima da fila", natureza=a.CONVOCACAO, condicional=True)
+    g = grupo("Convocar a próxima pessoa da fila", natureza=a.CONVOCACAO, condicional=True)
     html = linha_html(g, at.SE_PRECISO)
     assert 'class="atividade condicional"' in html
     assert "○ Se preciso" in texto(html)
-    assert 'class="botao secundario" href="/gestao/destino">Chamar</a>' in html
+    assert 'class="botao secundario" href="/gestao/destino">Convocar</a>' in html
 
 
 def test_a_impedida_diz_quem_resolve_e_so_tem_botao_quando_a_pessoa_resolve():

@@ -141,8 +141,8 @@ def tres_recortes(request):
     "O-07",
     tela="ocupacao",
     papel="quem emite",
-    prova="Pedir a faixa seguinte com este déficit",
-    acao_principal="Pedir a faixa seguinte com este déficit",
+    prova="Solicitar a próxima faixa de classificação com este déficit",
+    acao_principal="Solicitar a próxima faixa de classificação com este déficit",
 )
 def com_faixa_seguinte(request):
     gestor = request.getfixturevalue("gestor")

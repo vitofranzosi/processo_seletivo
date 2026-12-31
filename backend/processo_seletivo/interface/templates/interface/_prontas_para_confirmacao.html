@@ -5,7 +5,7 @@ botão abre a página e não grava nada. Sem filtros nem matriz: ninguém aqui d
 {% if not quadro.linhas %}<p class="nota">Ninguém pronto para confirmação agora.</p>
 {% else %}
 <p><strong>{{ quadro.total }} {{ quadro.total|plural:"pessoa já teve,pessoas já tiveram" }} tudo conferido.</strong> Falta registrar o aceite, que confirma {{ quadro.total|plural:"a vaga dela,a vaga de cada uma" }}.</p>
-{% if pode_emitir %}<p class="acoes"><a class="botao" href="{% url 'interface:confirmar-vagas-em-lote' edital.id marco_id %}{% if lista_id %}?lista={{ lista_id }}{% endif %}">Registrar desfechos em lote</a> <span class="ajuda">Abre a conferência. Nada é gravado neste clique. Para outro resultado, abra a pessoa.</span></p>
+{% if pode_emitir %}<p class="acoes"><a class="acao" href="{% url 'interface:confirmar-vagas-em-lote' edital.id marco_id %}{% if lista_id %}?lista={{ lista_id }}{% endif %}">Conferir confirmações</a> <span class="ajuda">Abre a conferência. Nada é gravado neste clique. Para outro resultado, abra a pessoa.</span></p>
 {% else %}<p class="nota">O registro do desfecho é ato de quem conduz a convocação.</p>{% endif %}
 <div class="moldura-do-quadro"><table class="relacao sem-envio">
   <caption class="oculto">Prontas para confirmação</caption>

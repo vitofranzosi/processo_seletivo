@@ -487,8 +487,9 @@ class TestAsRecusas:
         assert "um desfecho de convocação mudou quem ocupa vaga neste recorte depois dela" in pagina
         ocupacao = reverse("interface:ocupacao", args=[edital.id, MARCO])
         tela = client.get(reverse("interface:convocacao", args=[edital.id, MARCO]))
-        for corpo in (pagina, tela.content.decode()):
-            assert f'href="{ocupacao}">Emitir a apuração seguinte' in corpo
+        assert f'href="{ocupacao}">Emitir a apuração seguinte' in pagina
+        [acao] = [x for x in tela.context["agora"].acoes if x.chave == "obsoleta"]
+        assert (acao.titulo, acao.url) == ("Definir quem ocupa cada vaga", ocupacao)
 
     def test_motivo_vazio_volta_ao_cartao_com_o_vencimento(self, client, cenario, gestor):
         edital, _, _ = cenario

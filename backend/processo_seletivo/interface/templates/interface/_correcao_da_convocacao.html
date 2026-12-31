@@ -56,7 +56,7 @@ O que este parcial decide, e por quê:
     <dl class="dados-da-inscricao">
       <dt>Pessoa</dt><dd>{{ linha.inscricao.protocolo }} — {{ linha.inscricao.nome }}, chamada nº {{ convocacao.chamada }}</dd>
       <dt>Vencimento atual</dt><dd>{% if convocacao.vencimento %}{{ convocacao.vencimento|date:"d/m/Y H:i" }} — {% else %}Não informado — {% endif %}{% if linha.estado == "CONVOCADO_VENCIMENTO_DECORRIDO" %}já decorrido, sem desfecho{% elif linha.estado == "CONVOCADO_PRAZO_NAO_INICIADO" %}{{ linha.canal.nao_iniciado_na_correcao }}{% else %}prazo em curso{% endif %}</dd>
-      <dt>Espécie</dt><dd>{{ previa.especiePorExtenso }} <span class="ajuda">(da posição na fila{% if previa.especieDifere %}; a convocação corrigida era {{ convocacao.get_especie_display|lower }}, e a posição mudou desde então{% endif %})</span></dd>
+      <dt>Espécie</dt><dd>{{ previa.especie|especie_da_convocacao }} <span class="ajuda">(da posição na fila{% if previa.especieDifere %}; a convocação corrigida era {{ convocacao.especie|especie_da_convocacao|lower }}, e a posição mudou desde então{% endif %})</span></dd>
       <dt>O candidato lerá este fundamento</dt><dd>{{ previa.fundamento }} <span class="ajuda">(derivado{% if previa.fundamentoDifere %}; cita a apuração e o Edital vigentes hoje, e não os da convocação corrigida{% endif %})</span></dd>
       <dt>Comunicação</dt><dd>{{ previa.fraseDaComunicacao }} <span class="ajuda">(da forma que o Perfil publicado declara)</span></dd>
       {% if linha.previsao_do_aviso %}<dt>E-mail</dt><dd>{% include "interface/_quem_sera_avisado.html" with previsao=linha.previsao_do_aviso %} O aviso diz que esta convocação foi corrigida, e não o motivo. Ele sai com a publicação da correção.</dd>{% endif %}

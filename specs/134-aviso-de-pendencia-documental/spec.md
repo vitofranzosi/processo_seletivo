@@ -336,6 +336,7 @@ concorrência"*, e não o nome do laudo, nem o motivo, nem o nome da pessoa.
 
 ### Requisitos de experiência
 
+- *Revista pela `263` em 31/12/2026:* UX-311. O gesto fica em "O que fazer agora", com as mesmas ressalvas.
 - **UX-311**: A seção do gesto fica na tela de condução, abaixo das chamadas publicadas, e diz, antes
   do botão, que o aviso **não** muda o prazo e **não** é a convocação.
 - **UX-312**: A resposta do gesto nomeia o ato praticado (*"N avisos de pendência registrados para
