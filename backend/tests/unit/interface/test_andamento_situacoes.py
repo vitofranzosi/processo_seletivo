@@ -284,6 +284,24 @@ def test_a_semente_em_cada_situacao():
     assert semente().situacao == a.PENDENTE
 
 
+def test_a_semente_espera_as_relacoes_que_ja_se_podem_congelar():
+    """Congelar vem primeiro (142, FR-4910): a relação congelada depois dos números não sorteia."""
+    espera = semente(a_congelar=lambda: (2, 1))
+    assert espera.situacao == a.DEPOIS
+    assert espera.razao == "falta congelar a relação de 2 listas"
+    assert semente(a_congelar=lambda: (0, 1)).razao == (
+        "falta congelar a relação de 1 lista de outra vaga com a mesma extração"
+    )
+    assert semente(a_congelar=lambda: (0, 0)).situacao == a.PENDENTE
+    # O que já aconteceu, a data por vir e o impedimento continuam dizendo o que diziam.
+    assert semente(a_congelar=lambda: (1, 0), observada=True).situacao == a.FEITO
+    assert (
+        semente(a_congelar=lambda: (1, 0), ocorre_em=AGORA + timedelta(days=2)).situacao
+        == a.AGUARDA
+    )
+    assert semente(a_congelar=lambda: (1, 0), recusa={"detalhe": "Esgotou."}).situacao == a.IMPEDIDO
+
+
 def sorteio(relacao_, semente_, ordem=None, anulavel=True):
     return a.situacao_do_sorteio(
         {

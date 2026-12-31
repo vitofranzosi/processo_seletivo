@@ -8,6 +8,9 @@ from processo_seletivo.sorteios.models import ParticipanteHabilitado, RelacaoDeH
 from tests.fixtures.edital import corte_que_nao_governa
 
 MARCO = "00000000-0000-4000-8000-000000000821"
+#: A segunda vaga do certame de duas, e o marco dela.
+PERFIL_DA_SEGUNDA = "00000000-0000-4000-8000-000000000841"
+MARCO_DA_SEGUNDA = "00000000-0000-4000-8000-000000000842"
 LINHA_GERAL_DO_SORTEIO = "00000000-0000-0000-0000-0000000007f1"
 LINHA_PPI_DO_SORTEIO = "00000000-0000-0000-0000-0000000007f2"
 LINHA_PCD_DO_SORTEIO = "00000000-0000-0000-0000-0000000007f3"
@@ -201,6 +204,37 @@ def certame_com_cotas(
         "cotista_ppi": inscricoes[0] if inscricoes else None,
         "cotista_pcd": inscricoes[1] if len(inscricoes) > 1 else None,
     }
+
+
+def certame_de_duas_vagas(
+    gestor, api_client, manager_headers, process_payload, *, quantos=4, metodo=None
+):
+    """O 35/2026 em miniatura: duas vagas, cada uma com o seu sorteio, e a mesma extração."""
+    import copy
+
+    from processo_seletivo.comissoes.domain.funcoes import Funcao
+    from tests.fixtures.comissao import constituir, inscrever, rascunho_com_etapas
+    from tests.fixtures.edital import PROFILE_ID
+    from tests.fixtures.publicacao import publish_original
+
+    rascunho = rascunho_com_etapas()
+    primeira = next(p for p in rascunho["profiles"] if str(p["id"]) == PROFILE_ID)
+    segunda = {**copy.deepcopy(primeira), "id": PERFIL_DA_SEGUNDA, "code": "P2", "name": "Vaga B"}
+    rascunho["profiles"] = [primeira, segunda]
+    vagas = {PROFILE_ID: MARCO, PERFIL_DA_SEGUNDA: MARCO_DA_SEGUNDA}
+    for perfil, marco in vagas.items():
+        marco_com_metodo(
+            rascunho,
+            perfil_id=perfil,
+            etapa_id=rascunho["stages"][1]["id"],
+            metodo=metodo,
+            marco_id=marco,
+        )
+    edital = publish_original(api_client, manager_headers, process_payload, draft=rascunho)
+    constituir(gestor, edital.processo, [("maria", Funcao.PRESIDENTE)], prefixo="vagas-264")
+    for n, perfil in enumerate(vagas):
+        inscrever(edital, quantos, primeiro=601 + n * 100, perfil=perfil)
+    return {"edital": edital, "processo": edital.processo, "perfil": PROFILE_ID, "marco": MARCO}
 
 
 def presidente(subject="maria"):
