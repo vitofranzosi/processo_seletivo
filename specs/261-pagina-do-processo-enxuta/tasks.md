@@ -5,4 +5,4 @@
 - [x] T003 A administração num grupo (FR-16504)
 - [x] T004 Os testes das regras revistas
 - [x] T005 Os sete cenários no sistema, em 1366 e em 390 pixels (SC-9500 a SC-9502)
-- [ ] T006 Novidades e Visão do Sistema, depois do merge
+- [x] T006 Novidades e Visão do Sistema, depois do merge
