@@ -20,6 +20,11 @@ from processo_seletivo.editais.domain.recortes import rotulo_do_recorte
 from processo_seletivo.inscricoes.models import Inscricao
 from processo_seletivo.ocupacao.domain import nomes
 from processo_seletivo.ocupacao.models import MovimentoDeVaga
+from processo_seletivo.recursos.models import (
+    DecisaoRecurso,
+    JuizoDeAdmissibilidade,
+    Recurso,
+)
 from processo_seletivo.resultados.models import ResultadoEtapa
 
 
@@ -41,6 +46,34 @@ def cessoes_antes_da_hora():
 
 
 def _da_apuracao(apuracao):
+    motivos = [_de_quem_avancava(apuracao), _dos_recursos(apuracao)]
+    return "; ".join(motivo for motivo in motivos if motivo)
+
+
+def _dos_recursos(apuracao):
+    """Quem da lista tinha recurso sem decisão no dia. A decisão que veio depois não o desfaz."""
+    quando = apuracao.emitida_em
+    quantas = (
+        Recurso.objects.filter(
+            inscricao__edital=apuracao.edital,
+            inscricao__profile_id=apuracao.perfil_id,
+            inscricao__modality_id=apuracao.lista_id,
+            interposto_em__lte=quando,
+        )
+        .exclude(pk__in=DecisaoRecurso.objects.filter(decidido_em__lte=quando).values("recurso_id"))
+        .exclude(
+            pk__in=JuizoDeAdmissibilidade.objects.filter(
+                admitido=False, decidido_em__lte=quando
+            ).values("recurso_id")
+        )
+        .values("inscricao_id")
+        .distinct()
+        .count()
+    )
+    return f"{quantas} com recurso sem resposta" if quantas else ""
+
+
+def _de_quem_avancava(apuracao):
     if apuracao.corte_id is None:
         classificadas = apuracao.ato.posicoes.filter(posicao__isnull=False).count()
         return (
@@ -122,6 +155,11 @@ class Command(BaseCommand):
             for ato, quantas in vazias:
                 self._linha(ato, ato.emitido_em, f"{quantas} inscrição(ões) sem eliminação na data")
             self.stdout.write(f"Total: {len(vazias)}.")
+            self.stdout.write(
+                "Não procura: classificação ou sorteio desatualizado no dia, quem ainda esperava "
+                "avaliação antes de classificar, e reavaliação determinada. Total zero não prova "
+                "que nada houve."
+            )
 
     def _linha(self, ato, quando, *partes):
         conteudo = ato.versao.content

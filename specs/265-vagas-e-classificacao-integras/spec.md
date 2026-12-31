@@ -18,7 +18,7 @@ Dois atos que não se desfazem eram aceitos cedo demais, e um empate derrubava a
 
 ## O que o usuário decidiu
 
-- Não transferir vaga reservada enquanto houver pendência que possa alterar legitimamente quem a ocupa, **sem proibir em geral** a ocupação antes da Etapa seguinte, e sem resolver a D-015 da `155`.
+- Não transferir vaga reservada enquanto houver pendência que possa alterar legitimamente quem a ocupa, **sem proibir em geral** a ocupação antes da Etapa seguinte, e sem resolver a decisão em aberto da `155` sobre quando há saldo reversível.
 - A opção B da P-1 da `128`: impedir a declaração de que ninguém concorreu enquanto alguém ainda espera; preservar a classificação parcial, a lista sem inscrito e a de quem já foi eliminado, dizendo a razão certa de cada uma.
 - Tratar o empate como pendência explícita, com orientação.
 - Registros anteriores: só diagnóstico, sem alterar nada.
@@ -51,21 +51,24 @@ Helena preside a comissão. As listas estão classificadas, e ela abre "Definir 
 
 - **Reversão por esgotamento, ou nenhuma.** A ocupação não move vaga ao ser definida, e não espera ninguém: defini-la cedo se corrige com outra.
 - **Corte que não alimenta Etapa.** Definido até onde se chama, não há resultado posterior a esperar.
-- **Quem ficou fora do corte, ou a vaga que se abre por desistência.** É a D-015 da `155`, em aberto. Nada muda.
+- **Quem ficou fora do corte, ou a vaga que se abre por desistência.** É a decisão em aberto da `155` sobre o saldo. Nada muda.
 - **Quem já ocupa pela ampla.** Não disputa a vaga reservada, e não a segura.
-- **Lista de sorteio.** Quem concorre é a relação congelada: a pontuação das Etapas não conta.
+- **Lista de sorteio.** Quem concorre é a relação congelada, e a pontuação das Etapas não conta. Onde há Etapa de habilitação, quem ainda pode ser habilitado, ou já foi e não está no sorteio, segura a vaga; e o sorteio que ficou para trás também.
+- **Empate na ampla sem ninguém da lista reservada.** Qualquer desempate deixa a reservada como está: ela segue, com quem ocupa a ampla com certeza já descontado.
+- **Convocação já feita, com o empate por resolver.** Corrigi-la continua possível.
+- **Duas listas que cedem no mesmo lote.** A vaga que a primeira cede pode levar alguém da segunda à ampla. O que a segunda cederia muda, e ela é recusada para conferir de novo.
 - **Marco publicado sem regra de corte.** O GPS não sabe quem ocupa. Com gente classificada, a vaga não passa. O Edital novo de sorteio não se publica mais assim (FR-752 da `046`).
 - **O corte da ampla saiu, e o da lista reservada não.** Quem a ampla deixou de fora ainda espera: a faixa da própria lista pode alcançá-lo.
 - **Sucessora emitida pelo desfecho de uma convocação.** Continua sem mover vaga e sem recusar.
 
 ## Requirements *(mandatory)*
 
-- **FR-16900**: A definição de quem ocupa as vagas de uma lista reservada MUST ser recusada quando cederia vaga pelo saldo e, naquela lista, houver: inscrição que ainda pode entrar na classificação; classificação desatualizada; gente classificada sem a definição de até onde se chama, ou com ela desatualizada; pessoa chamada à Etapa seguinte sem resultado nela; ou recurso, ou reavaliação, sem resposta. A recusa MUST dizer quantas pessoas e o que fazer.
-- **FR-16901**: Sem cessão a fazer, ou sem pendência, a definição MUST continuar como era. A condição MUST NOT usar a faixa como critério de quem ainda pode ocupar a vaga que sobra: isso é a D-015 da `155`.
+- **FR-16900**: A definição de quem ocupa as vagas de uma lista reservada MUST ser recusada quando cederia vaga pelo saldo e, naquela lista, houver: inscrição que ainda pode entrar na classificação; classificação desatualizada; gente classificada sem a definição de até onde se chama, ou com ela desatualizada; pessoa chamada à Etapa seguinte sem resultado nela; ou recurso, ou reavaliação, sem resposta, contra resultado de qualquer Etapa. A recusa MUST dizer quantas pessoas e o que fazer.
+- **FR-16901**: Sem cessão a fazer, ou sem pendência, a definição MUST continuar como era. A condição MUST NOT usar a faixa como critério de quem ainda pode ocupar a vaga que sobra: isso é a decisão em aberto da `155`.
 - **FR-16902**: A conferência em lote, a tela da ocupação, o Centro e Minhas atividades MUST perguntar à mesma conta que grava, e MUST NOT oferecer o que ela recusa. Onde ela cederia vaga, a conferência e a tela MUST dizer quantas passam, e que isso não se desfaz, antes do botão.
-- **FR-16903**: A classificação vazia MUST ser recusada enquanto alguma inscrição da lista ainda puder chegar a ela: sem resultado numa Etapa anterior, e não eliminada, ou à espera da definição de quem avança num marco anterior.
+- **FR-16903**: A classificação vazia MUST ser recusada enquanto alguma inscrição da lista ainda puder chegar a ela: sem resultado numa Etapa anterior, e não eliminada, ou à espera da definição de quem avança num marco anterior, ou com reavaliação determinada e não cumprida.
 - **FR-16904**: A classificação parcial, a da lista sem inscrito e a da lista em que todos já saíram MUST continuar possíveis. A tela, a conferência e o Centro MUST dizer qual das duas últimas é.
-- **FR-16905**: O empate que atravessa a última vaga MUST ser recusado pelo nome, também quando está na ampla e se define a reservada, e MUST NOT interromper leitura nenhuma.
+- **FR-16905**: O empate que atravessa a última vaga MUST ser recusado pelo nome, também quando está na ampla, alcança alguém da reservada e se define a reservada, e MUST NOT interromper leitura nenhuma.
 - **FR-16906**: Com esse empate, nenhuma convocação nova MUST sair daquelas listas. O Centro, a ocupação e a convocação MUST mostrar quantas pessoas empataram, em que lugar, e como se resolve. O que já foi convocado segue.
 - **FR-16907**: Um comando de leitura MUST listar as cessões pelo saldo e as classificações vazias gravadas com gente por decidir na data do ato, sem alterar nada e sem nome, CPF ou protocolo.
 
@@ -85,9 +88,10 @@ Helena preside a comissão. As listas estão classificadas, e ela abre "Definir 
 
 ## Decisões que ficam com o usuário
 
-1. **A D-015 da `155`** continua em aberto.
+1. **Quando há saldo reversível**, da `155`, continua em aberto.
 2. **O prazo de recurso em curso e o resultado ainda provisório** (FR-6306 da `155`) não seguram a vaga nesta entrega. Só o recurso já interposto segura. Aplicá-los à reversão pelo saldo pararia também a convocação de quem já está habilitado na lista, porque a ocupação inteira esperaria.
-3. **Os registros anteriores** que o comando encontrar: nenhum ato desfaz a cessão pelo saldo, e o que fazer com cada um é decisão da instituição.
+3. **O recurso só interposto e a lista vazia.** Com todas as pessoas eliminadas e um recurso ainda sem decisão, a lista sai vazia, como antes. A reavaliação já determinada segura.
+4. **Os registros anteriores** que o comando encontrar: nenhum ato desfaz a cessão pelo saldo, e o que fazer com cada um é decisão da instituição.
 
 ## Operação e ajuda *(mandatory)*
 

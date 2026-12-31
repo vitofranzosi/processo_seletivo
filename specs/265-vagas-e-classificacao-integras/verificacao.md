@@ -14,7 +14,15 @@ Edital fictício de 120 inscrições, quatro listas e 40 vagas, pela tela, com o
 
 ## Testes
 
-`tests/integration/ocupacao/test_atos_antes_da_hora.py`: 18 casos. No código anterior, 13 falham, e passam os 5 que guardam os fluxos preservados: a vaga ocupada, o Edital sem Etapa seguinte, a reversão que não é pelo saldo, a lista de eliminados e a classificação parcial.
+`tests/integration/ocupacao/test_atos_antes_da_hora.py`. Da primeira versão, com 18 casos, 13 falham no código anterior, e passam os 5 que guardam os fluxos preservados: a vaga ocupada, o Edital sem Etapa seguinte, a reversão que não é pelo saldo, a lista de eliminados e a classificação parcial. A revisão acrescentou os demais.
+
+## Revisão independente
+
+Uma passada, com testes descartáveis, achou nove problemas comprovados na primeira versão, todos corrigidos e com teste: o recurso contra Etapa que o marco não lê (a verificação depois da classificação) não segurava a vaga; o sorteio desatualizado e o habilitado por recurso fora dele, também não; a reavaliação determinada não segurava a lista vazia; corrigir uma convocação já feita passou a ser recusado com o empate; o empate da ampla dava respostas erradas na reservada, e a travava sem razão; o lote cedia duas vagas anunciando uma; e o inventário não via o recurso pendente.
+
+## O Centro, antes e depois
+
+Nos 34 Editais de treinamento, nenhuma célula do andamento mudou de situação ou de razão.
 
 **Testes que fixavam o comportamento antigo**, e mudaram com a regra:
 

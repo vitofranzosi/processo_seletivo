@@ -441,20 +441,17 @@ def contexto_do_recorte(*, edital, perfil_id, marco_id, lista_id=None, at=None):
     # **O empate na última vaga é resposta, e não erro** (265). Ele surge depois de uma lista já
     # apurada, quando a Etapa habilita os empatados, e a exceção subia crua: o Centro do Edital
     # inteiro caía, e a convocação respondia `500`. A leitura segue, e `empate` diz o que impede.
-    empate = ""
-    try:
-        concomitantes = (
-            ocupacao_selectors.ocupantes_da_ampla(
-                edital=edital,
-                perfil_id=perfil_id,
-                marco_id=marco_id,
-                versao=versao,
-            )
-            if lista_id is not None
-            else set()
+    concomitantes, empate = (
+        ocupacao_selectors.quem_ocupa_a_ampla(
+            disputam=ordem,
+            edital=edital,
+            perfil_id=perfil_id,
+            marco_id=marco_id,
+            versao=versao,
         )
-    except calculo.EmpateNaFronteiraDoAlvo as erro:
-        concomitantes, empate = set(), calculo.frase_do_empate(erro, na_ampla=True)
+        if lista_id is not None
+        else (set(), "")
+    )
     alcancados = fila.alcancados(
         progrediram_em_ordem=ordem,
         habilitadas=habilitadas,

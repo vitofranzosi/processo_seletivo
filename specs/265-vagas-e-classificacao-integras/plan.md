@@ -11,22 +11,8 @@
 
 ## Decisões
 
-### D-001 — Recusar a ocupação, e não apurar sem ceder
-
-Apurar sem ceder gravaria uma ocupação que, pela regra do Edital, ainda deve mover vaga, e nada avisaria que falta outra. A recusa é o que a `225` já faz na verificação.
-
-### D-002 — A pergunta é das pessoas da lista, e não da Etapa
-
-Esperar a Etapa inteira pararia a lista por causa de gente de outro Perfil ou de outra lista. Só conta quem a vaga reservada ainda pode alcançar.
-
-### D-003 — Quem ficou fora da faixa não segura a vaga
-
-É a D-015 da `155`. Contá-los escolheria as opções A; não os contar mantém o que o GPS faz hoje. A escolha continua com o usuário.
-
-### D-004 — O empate não muda quem a convocação já chamou
-
-A leitura segue com a ampla sem ocupantes conhecidos, e só o que é novo é recusado. Esconder a página inteira por causa de uma lista era o defeito.
+Estão em [research.md](research.md).
 
 ## Custo
 
-Sem tabela, migration, permissão, rota ou script novo. O Centro faz a conta da ocupação só nas listas em que a ofereceria. Os orçamentos de consulta da suíte passam sem alteração.
+Sem tabela, migration, permissão, rota ou script novo. O Centro só faz a conta da ocupação onde a resposta pode mudar: na lista reservada que cederia vaga, e no marco com empate sem solução. Medido nos 34 Editais de treinamento: até uma consulta a mais em 32 deles, e 895 contra 839 no de 24 vagas e 96 listas.

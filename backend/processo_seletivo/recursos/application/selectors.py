@@ -580,12 +580,21 @@ def recursos_pendentes_da_etapa(*, edital, etapa_id):
     return [peca for peca in pecas if peca not in decididos and peca not in inadmitidos]
 
 
-def inscricoes_dos_recursos_pendentes_da_etapa(edital, etapa_id):
-    """De quem são os recursos de `recursos_pendentes_da_etapa` (265)."""
-    pecas = recursos_pendentes_da_etapa(edital=edital, etapa_id=etapa_id)
-    if not pecas:
-        return []
-    return list(Recurso.objects.filter(pk__in=pecas).values_list("inscricao_id", flat=True))
+def inscricoes_sem_resposta(edital):
+    """De quem são os recursos ainda sem decisão, e as reavaliações ainda não cumpridas (265).
+
+    **De qualquer Etapa e de qualquer resultado do Edital**: a conta das vagas tira a pessoa por
+    resultado de qualquer uma, e o recurso contra a banca que verifica depois da classificação é o
+    caso típico. A régua de pendência é a de `recursos_pendentes_do_marco`: inadmitido está
+    resolvido.
+    """
+    pendentes = (
+        Recurso.objects.filter(inscricao__edital=edital)
+        .exclude(pk__in=DecisaoRecurso.objects.values("recurso_id"))
+        .exclude(pk__in=JuizoDeAdmissibilidade.objects.filter(admitido=False).values("recurso_id"))
+        .values_list("inscricao_id", flat=True)
+    )
+    return set(pendentes) | {inscricao for inscricao, _ in reavaliacoes_pendentes(edital)}
 
 
 def reavaliacoes_pendentes_do_marco(*, edital, marco):

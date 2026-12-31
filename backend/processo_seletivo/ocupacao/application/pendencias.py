@@ -12,11 +12,15 @@ cessão é a de antes. A lista sem inscrito, ou em que todos já foram decididos
 from processo_seletivo.classificacao.application.corte import estado_do_corte, regra_do_marco
 from processo_seletivo.classificacao.application.selectors import ORIGEM_SORTEIO, estado_do_marco
 from processo_seletivo.classificacao.domain.universo import por_identidade
-from processo_seletivo.classificacao.domain.universo_classificavel import HABILITADA
+from processo_seletivo.inscricoes.models import Inscricao
 from processo_seletivo.ocupacao.domain import nomes
 from processo_seletivo.ocupacao.domain.apuracao import chave_da_inscricao
 from processo_seletivo.resultados.application import espera as quem_espera
-from processo_seletivo.resultados.application.prontidao import esperam_na_lista
+from processo_seletivo.resultados.application.prontidao import (
+    esperam_na_lista,
+    etapas_que_formam_a_ordem,
+    participacao_detalhada,
+)
 from processo_seletivo.resultados.models import ResultadoEtapa
 from processo_seletivo.shared.api.problems import DomainError
 
@@ -74,7 +78,7 @@ def da_cessao(
         _da_classificacao(edital, conteudo, perfil_id, marco, marco_id, lista_id, ato)
         or _de_quem_avanca(edital, conteudo, perfil_id, marco_id, lista_id, ato, corte)
         or _da_etapa_alimentada(edital, conteudo, lista_id, corte, progrediram, ocupantes_da_ampla)
-        or _dos_recursos(edital, perfil_id, marco, marco_id, lista_id, corte)
+        or _dos_recursos(edital, perfil_id, lista_id)
     )
     return (nomes.CESSAO_COM_PENDENCIA, achado) if achado else None
 
@@ -82,16 +86,23 @@ def da_cessao(
 def _da_classificacao(edital, conteudo, perfil_id, marco, marco_id, lista_id, ato):
     """Quem a ordem ainda não traz, ou traz sem posição por falta de resultado."""
     sorteada = (ato.universo or {}).get("origem") == ORIGEM_SORTEIO
-    # **No sorteio, só a verificação, que já foi perguntada**: a relação congelada é quem concorre,
-    # e a pontuação das Etapas não decide lugar nenhum.
-    if not sorteada:
+    if sorteada:
+        fora = _fora_do_sorteio(edital, conteudo, perfil_id, marco, lista_id, ato)
+        if fora:
+            quem = _quantas(fora, "desta lista não está", "desta lista não estão")
+            return (
+                f"{quem} no sorteio, e ainda {'pode' if fora == 1 else 'podem'} concorrer. "
+                f"{CONSEQUENCIA} Registre o resultado que falta, ou a ausência. Se alguém for "
+                "habilitado, congele a relação nova e sorteie de novo."
+            )
+    else:
         espera = quem_espera.antes_da_ordem(
             edital=edital, conteudo=conteudo, perfil_id=perfil_id, marco=marco, lista_id=lista_id
         )
         if espera.inscricoes:
             return (
-                f"{quem_espera.por_extenso(espera)}. {CONSEQUENCIA} Registre primeiro o que falta, "
-                "ou a ausência."
+                f"{quem_espera.por_extenso(espera)}. {CONSEQUENCIA} "
+                f"{quem_espera.o_que_fazer(espera)}"
             )
         sem_nota = _sem_resultado_numa_enumerada(edital, marco, ato)
         if sem_nota:
@@ -100,13 +111,46 @@ def _da_classificacao(edital, conteudo, perfil_id, marco, marco_id, lista_id, at
                 f"{quem} sem posição, à espera de resultado. {CONSEQUENCIA} Registre o resultado "
                 "que falta, ou a ausência, e refaça a classificação."
             )
-    estado = estado_do_marco(edital=edital, marco_id=marco_id, lista_id=lista_id)
-    if estado["obsoleto"] and estado["recomputavel"]:
-        return (
-            f"A classificação desta lista está desatualizada. {CONSEQUENCIA} Refaça a "
-            "classificação e, depois dela, até onde se chama."
+    if estado_do_marco(edital=edital, marco_id=marco_id, lista_id=lista_id)["obsoleto"]:
+        # **No sorteio também** (revisão de 31/12/2026): a relação sucedida deixa a ordem para trás,
+        # e a vaga passava com o cotista habilitado por recurso ainda fora do sorteio.
+        o_que, refazer = (
+            ("O sorteio desta lista está desatualizado", "Sorteie de novo, com a relação nova,")
+            if sorteada
+            else ("A classificação desta lista está desatualizada", "Refaça a classificação")
         )
+        return f"{o_que}. {CONSEQUENCIA} {refazer} e, depois, defina até onde se chama."
     return None
+
+
+def _fora_do_sorteio(edital, conteudo, perfil_id, marco, lista_id, ato):
+    """Quantas da lista ainda podem ser habilitadas ao sorteio, ou já foram, e não estão nele.
+
+    Só no marco que tem Etapa de habilitação: nos outros, a relação congelada é toda inscrição da
+    lista. Quem a relação já sorteou, foi eliminado ou saiu da reserva não conta.
+    """
+    etapas = etapas_que_formam_a_ordem(marco)
+    if not etapas:
+        return 0
+    esperam = set()
+    for etapa in etapas:
+        participantes, _, aguardando, _, _, _ = participacao_detalhada(
+            edital=edital, etapa_id=etapa, conteudo=conteudo, exigir_periodo=False
+        )
+        esperam |= participantes | aguardando
+    sairam = ResultadoEtapa.vigentes.filter(
+        edital=edital,
+        consequencia__in=(
+            ResultadoEtapa.Consequencia.ELIMINADA,
+            ResultadoEtapa.Consequencia.RETIRADA_DA_RESERVA,
+        ),
+    ).values("inscricao_id")
+    return (
+        Inscricao.objects.filter(pk__in=esperam, profile_id=perfil_id, modality_id=lista_id)
+        .exclude(pk__in=ato.posicoes.values("inscricao_id"))
+        .exclude(pk__in=sairam)
+        .count()
+    )
 
 
 def _sem_resultado_numa_enumerada(edital, marco, ato):
@@ -117,7 +161,7 @@ def _sem_resultado_numa_enumerada(edital, marco, ato):
     """
     sem_posicao = set(
         ato.posicoes.filter(posicao__isnull=True)
-        .filter(consequencia__in=("", HABILITADA))
+        .filter(consequencia__in=("", ResultadoEtapa.Consequencia.HABILITADA))
         .values_list("inscricao_id", flat=True)
     )
     enumeradas = {str(etapa) for etapa in marco.get("stages") or []}
@@ -151,7 +195,8 @@ def _de_quem_avanca(edital, conteudo, perfil_id, marco_id, lista_id, ato, corte)
         # não saber não é a vaga ter sobrado.
         return (
             f"Nesta lista {quem}, e o Edital não declara até onde se chama: o GPS não tem como "
-            f"dizer quem ocupa as vagas. {CONSEQUENCIA}"
+            f"dizer quem ocupa as vagas. {CONSEQUENCIA} Quem elabora Retificações pode declarar a "
+            "regra."
         )
     estado = estado_do_corte(
         edital=edital, perfil_id=perfil_id, marco_id=marco_id, lista_id=lista_id
@@ -195,42 +240,17 @@ def _da_etapa_alimentada(edital, conteudo, lista_id, corte, progrediram, ocupant
     )
 
 
-def _dos_recursos(edital, perfil_id, marco, marco_id, lista_id, corte):
+def _dos_recursos(edital, perfil_id, lista_id):
     """O recurso já interposto por alguém desta lista, e a reavaliação ainda não cumprida.
 
     **O que ainda pode ser interposto não entra aqui.** Esperar o prazo e o resultado definitivo é a
     FR-6306 da `155`, que nos dois gatilhos vale para o ato de destinação; aplicá-la à apuração por
     saldo pararia a lista inteira, e é decisão do usuário.
     """
-    from processo_seletivo.divulgacao.models import PublicacaoResultado
-    from processo_seletivo.inscricoes.models import Inscricao
-    from processo_seletivo.recursos.application import selectors as recursos
+    from processo_seletivo.recursos.application.selectors import inscricoes_sem_resposta
 
-    etapas = {str(etapa) for etapa in marco.get("stages") or []}
-    if corte is not None and corte.etapa_governada_id:
-        etapas.add(str(corte.etapa_governada_id))
-    disputam = {
-        inscricao
-        for (inscricao, etapa) in recursos.reavaliacoes_pendentes(edital)
-        if str(etapa) in etapas
-    }
-    for etapa in sorted(etapas):
-        disputam |= set(recursos.inscricoes_dos_recursos_pendentes_da_etapa(edital, etapa))
-    disputam |= {
-        peca.inscricao_id
-        for peca in recursos.recursos_pendentes_do_marco(
-            edital=edital,
-            marco_id=marco_id,
-            marco=marco,
-            publicacoes_do_marco=PublicacaoResultado.objects.filter(
-                edital=edital, marco_id=marco_id
-            ).values_list("id", flat=True),
-        )
-    }
-    if not disputam:
-        return None
     da_lista = Inscricao.objects.filter(
-        pk__in=disputam, profile_id=perfil_id, modality_id=lista_id
+        pk__in=inscricoes_sem_resposta(edital), profile_id=perfil_id, modality_id=lista_id
     ).count()
     if not da_lista:
         return None

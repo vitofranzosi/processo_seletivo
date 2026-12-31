@@ -11,26 +11,28 @@ import pytest
 from django.urls import reverse
 
 from processo_seletivo.classificacao.models import AtoDeOrdenacao
-from processo_seletivo.convocacao.application.selectors import contexto_do_recorte
+from processo_seletivo.convocacao.application.selectors import leitura_do_recorte
 from processo_seletivo.interface import andamento, conducao_do_marco
 from processo_seletivo.ocupacao.application.emissao import emitir_apuracao
 from processo_seletivo.ocupacao.domain import nomes
 from processo_seletivo.ocupacao.models import ApuracaoDeOcupacao, MovimentoDeVaga
-from processo_seletivo.recursos.models import Recurso
+from processo_seletivo.recursos.models import DecisaoRecurso, Recurso
 from processo_seletivo.resultados.application import espera
 from processo_seletivo.resultados.models import ResultadoEtapa
 from processo_seletivo.shared.api.problems import DomainError
 from tests.conftest import ator_institucional
 from tests.fixtures.convocacao import convocar
 from tests.fixtures.edital import PROFILE_ID
-from tests.fixtures.recursos import admitir, deferir_corrigindo, interpor
+from tests.fixtures.recursos import admitir, decidir, deferir_corrigindo, interpor, superar
 from tests.integration.resultados.test_espera_pela_verificacao import (  # noqa: F401
     ETAPAS,
     FAVORAVEL,
     MARCO,
+    PCD,
     PPI,
     _de_decisao,
     _de_nota,
+    _verificacao,
     montar,
 )
 
@@ -153,31 +155,128 @@ def test_a_lista_em_que_todos_foram_eliminados_cede_a_vaga(montar):
     assert c.apurar(PPI).efetivas == 0
 
 
+def _recorre(c, inscricao, letra, protocolo="REC-2026-TESTE001"):
+    versao = c.edital.versoes_consolidadas.latest("materialized_at")
+    resultado = ResultadoEtapa.vigentes.get(inscricao=inscricao, etapa_id=ETAPAS[letra])
+    return resultado, interpor(
+        inscricao=inscricao, versao=versao, resultado=resultado, protocolo=protocolo
+    )
+
+
+def _tem_recurso(recusa):
+    return "1 inscrição desta lista tem recurso ou reavaliação sem resposta" in recusa.detail
+
+
 def test_o_recurso_sem_resposta_segura_a_vaga_e_o_de_outra_lista_nao(montar):
     c = montar([_de_nota("P", 1), _de_nota("G", 2)])
     c.ordenar(None, PPI)
     c.cortar(None, PPI)
     c.avaliar("G", {**dict.fromkeys(c.ampla, "10"), c.ppi[0]: "10", c.ppi[1]: "20"})
-    versao = c.edital.versoes_consolidadas.latest("materialized_at")
 
-    def recorre(inscricao, protocolo):
-        resultado = ResultadoEtapa.vigentes.get(inscricao=inscricao, etapa_id=ETAPAS["G"])
-        return interpor(
-            inscricao=inscricao, versao=versao, resultado=resultado, protocolo=protocolo
-        )
-
-    recorre(c.ampla[0], "REC-2026-AMPLA001")
+    _recorre(c, c.ampla[0], "G", "REC-2026-AMPLA001")
     assert _conferencia_da_ocupacao(c)[PPI]["situacao"] == conducao_do_marco.PRATICAR
 
-    da_ppi = recorre(c.ppi[0], "REC-2026-PPI00001")
-    assert "1 inscrição desta lista tem recurso ou reavaliação sem resposta" in (
-        _recusa(lambda: c.apurar(PPI)).detail
-    )
+    _, da_ppi = _recorre(c, c.ppi[0], "G", "REC-2026-PPI00001")
+    assert _tem_recurso(_recusa(lambda: c.apurar(PPI)))
 
     # Inadmitido é resposta.
     admitir(da_ppi, admitido=False, motivo="Intempestivo.")
     assert Recurso.objects.count() == 2
     assert c.apurar(PPI).efetivas == 0
+
+
+@pytest.mark.parametrize("reavaliar", [False, True], ids=["recurso", "reavaliacao-determinada"])
+def test_o_recurso_contra_a_banca_que_verifica_depois_segura_a_vaga(montar, reavaliar):
+    """A Etapa que o marco não lê nem o corte alimenta também tira a pessoa da vaga: é a
+    heteroidentificação depois da classificação, e o recurso mais comum de cotista."""
+    c = montar([_de_nota("P", 1), _de_nota("G", 2), _verificacao(3)])
+    c.ordenar(None, PPI)
+    c.cortar(None, PPI)
+    c.avaliar("G", {**dict.fromkeys(c.ampla, "90"), c.ppi[0]: "90", c.ppi[1]: "10"})
+    c.avaliar("V", {c.ppi[0]: DESFAVORAVEL})
+    resultado, recurso = _recorre(c, c.ppi[0], "V")
+    if reavaliar:
+        admitir(recurso)
+        decidir(
+            recurso, especie=DecisaoRecurso.Especie.REAVALIACAO_DETERMINADA, protegido=resultado
+        )
+
+    assert _tem_recurso(_recusa(lambda: c.apurar(PPI)))
+    assert not MovimentoDeVaga.objects.exists()
+
+
+def test_o_habilitado_por_recurso_fora_do_sorteio_segura_a_vaga(montar):
+    """O cotista ganhou o recurso: antes da relação nova, e antes do sorteio novo, a vaga é dele
+    também."""
+    from processo_seletivo.sorteios.application.relacao import publicar_relacao
+
+    c = montar(
+        [_de_nota("P", 1), _de_nota("X", 2), _de_nota("G", 3)],
+        le="X",
+        alimenta="G",
+        sorteia_quem_passou_em="X",
+        alvo=5,
+    )
+    c.avaliar("X", {**dict.fromkeys([*c.ampla, *c.ppi[:2]], "90"), c.ppi[2]: "10"})
+    c.sortear(None, PPI)
+    c.cortar(None, PPI)
+    c.avaliar("G", {**dict.fromkeys(c.ampla, "90"), c.ppi[0]: "10", c.ppi[1]: "10"})
+    assert _conferencia_da_ocupacao(c)[PPI]["situacao"] == conducao_do_marco.PRATICAR
+
+    versao = c.edital.versoes_consolidadas.latest("materialized_at")
+    resultado, recurso = _recorre(c, c.ppi[2], "X")
+    admitir(recurso)
+    decisao = decidir(
+        recurso,
+        protegido=resultado,
+        consequencia="HABILITADA",
+        forma="PONTUADA",
+        pontuacao="88.0000",
+        versao=versao,
+    )
+    superar(resultado, decisao, pontuacao="88.0000")
+    assert "1 inscrição desta lista não está no sorteio, e ainda pode concorrer" in (
+        _recusa(lambda: c.apurar(PPI)).detail
+    )
+
+    c._ato(publicar_relacao, **c._recorte(PPI), motivo="Recurso deferido")
+    assert "não está no sorteio" in _recusa(lambda: c.apurar(PPI)).detail
+    assert not MovimentoDeVaga.objects.exists()
+
+
+def test_a_vaga_que_uma_lista_cede_no_lote_nao_faz_a_outra_ceder_sem_aviso(montar):
+    """A PCD cede, a ampla ganha uma vaga, a cotista PPI passa a ocupar por lá, e a PPI cederia a
+    dela: ninguém leu isso na conferência, e a segunda lista é recusada para conferir de novo."""
+    c = montar(
+        [_de_nota("P", 1), _de_nota("G", 2)],
+        notas=("95", "70", "90", "65", "64"),
+        pcd=(4,),
+        alvo=3,
+    )
+    c.ordenar(None, PPI, PCD)
+    c.cortar(None, PPI, PCD)
+    c.avaliar(
+        "G",
+        {**dict.fromkeys([*c.ampla, c.ppi[0]], "90"), c.ppi[1]: "10", c.ppi[2]: "10"},
+    )
+    edital, _, perfil, marco = _partes(c)
+    itens = _conferencia_da_ocupacao(c)
+    que_cedem = [lista for lista, item in itens.items() if "ampla" in (item["resumo"] or "")]
+
+    desfecho = conducao_do_marco.praticar(
+        ator=c.gestor,
+        edital=edital,
+        perfil=perfil,
+        marco=marco,
+        operacao="apurar",
+        itens=[(lista, item["rotulo"], item["assinatura"]) for lista, item in itens.items()],
+        chave="265-gesto-0001",
+    )
+
+    assert que_cedem == [PCD]
+    assert [str(m.origem_lista_id) for m in MovimentoDeVaga.objects.all()] == [PCD]
+    recusados = [item for item in desfecho if not item["feito"]]
+    assert len(recusados) == 1 and "mudou" in recusados[0]["razao"]
 
 
 def test_a_classificacao_desatualizada_segura_a_vaga(montar):
@@ -265,11 +364,26 @@ def test_a_lista_de_eliminados_sai_vazia_e_diz_por_que(montar):
     celula = c.celula(andamento.ORDEM, PPI)
     assert celula.situacao == andamento.PENDENTE
     assert celula.nota == (
-        "as 3 pessoas inscritas nesta lista foram eliminadas antes desta classificação"
+        "lista em que ninguém concorre: as 3 pessoas inscritas nesta lista foram eliminadas antes "
+        "desta classificação"
     )
 
     c.ordenar(PPI)
     assert not AtoDeOrdenacao.objects.get(lista_id=PPI).posicoes.exists()
+
+
+def test_a_reavaliacao_determinada_tambem_segura_a_lista_vazia(montar):
+    c = _com_etapa_no_meio(montar)
+    c.avaliar("X", {**dict.fromkeys(c.ampla, FAVORAVEL), **dict.fromkeys(c.ppi, DESFAVORAVEL)})
+    c.avaliar("G", dict.fromkeys(c.ampla, "90"))
+    resultado, recurso = _recorre(c, c.ppi[0], "X")
+    admitir(recurso)
+    decidir(recurso, especie=DecisaoRecurso.Especie.REAVALIACAO_DETERMINADA, protegido=resultado)
+
+    recusa = _recusa(lambda: c.ordenar(PPI))
+
+    assert recusa.detail.startswith("1 inscrição desta lista ainda espera resultado na Etapa X")
+    assert not AtoDeOrdenacao.objects.filter(lista_id=PPI).exists()
 
 
 def test_a_tela_da_lista_diz_quem_falta_e_nao_oferece_classificar(
@@ -316,6 +430,7 @@ def test_o_corte_da_ampla_nao_responde_pela_lista_reservada(montar):
     assert espera.por_extenso(lida) == (
         "3 inscrições desta lista ainda esperam a definição de quem avança"
     )
+    assert espera.o_que_fazer(lida) == "Defina primeiro até onde se chama no marco anterior."
     c.cortar(PPI)
     assert esperam() == espera.NINGUEM
 
@@ -325,18 +440,18 @@ def test_o_corte_da_ampla_nao_responde_pela_lista_reservada(montar):
 
 @pytest.fixture
 def empatadas(montar):
-    """Uma vaga na ampla e duas pessoas com a mesma nota. As listas foram apuradas antes de a Etapa
-    habilitar alguém, e o empate só passou a decidir depois."""
+    """Uma vaga na ampla, e uma pessoa sem reserva empatada com uma cotista. As listas foram
+    apuradas antes de a Etapa habilitar alguém, e o empate só passou a decidir depois."""
     c = montar(
         [_de_nota("P", 1), _de_nota("G", 2)],
-        notas=("90", "90", "85", "80", "75"),
+        notas=("90", "80", "90", "75", "70"),
         reversao="ON_EXHAUSTION",
     )
     c.ordenar(None, PPI)
     c.cortar(None, PPI)
     c.apurar(None)
     c.apurar(PPI)
-    c.avaliar("G", dict.fromkeys([*c.ampla, *c.ppi[:2]], "90"))
+    c.avaliar("G", dict.fromkeys([c.ampla[0], c.ppi[0], c.ppi[1]], "90"))
     return c
 
 
@@ -355,7 +470,7 @@ def test_o_empate_na_ultima_vaga_nao_apaga_a_orientacao_do_edital(empatadas):
         assert "A comissão precisa resolver o empate" in celula.razao
 
 
-def test_com_o_empate_nenhuma_chamada_sai_e_a_recusa_tem_nome(empatadas):
+def test_com_o_empate_nenhuma_chamada_nova_sai_e_a_recusa_tem_nome(empatadas):
     c = empatadas
     for lista, pessoa in ((None, c.ampla[0]), (PPI, c.ppi[0])):
         recusa = _recusa(
@@ -367,13 +482,11 @@ def test_com_o_empate_nenhuma_chamada_sai_e_a_recusa_tem_nome(empatadas):
         # Apurar de novo é recusado pelo mesmo motivo, também na reservada, que respondia `500`.
         apurada = _recusa(
             lambda lista=lista: c._ato(
-                emitir_apuracao,
-                **c._recorte(lista),
-                motivo="Etapa concluída",
+                emitir_apuracao, **c._recorte(lista), motivo="Etapa concluída"
             )
         )
         assert apurada.code == nomes.EMPATE_NA_FRONTEIRA_DO_ALVO
-        assert contexto_do_recorte(edital=c.edital, **c._recorte(lista))["empate"]
+        assert leitura_do_recorte(edital=c.edital, **c._recorte(lista))["empate"]
 
 
 def test_as_telas_continuam_abrindo_com_o_empate(empatadas, client, seletor_ligado):
@@ -391,6 +504,55 @@ def test_as_telas_continuam_abrindo_com_o_empate(empatadas, client, seletor_liga
             resposta = client.get(reverse(rota, args=[c.edital.id, MARCO]) + lista)
             assert resposta.status_code == 200
             assert "2 pessoas estão empatadas no 1º lugar" in resposta.content.decode()
+
+
+@pytest.fixture
+def empate_sem_cotista(montar):
+    """Duas vagas na ampla: a cotista em primeiro é titular certa, e o empate é de duas pessoas sem
+    reserva pela segunda. A outra cotista ocupa a vaga reservada e já foi chamada."""
+    c = montar(
+        [_de_nota("P", 1), _de_nota("G", 2)],
+        notas=("90", "90", "95", "85", "75"),
+        vagas_da_ampla=2,
+        alvo=3,
+        reversao="ON_EXHAUSTION",
+    )
+    c.ordenar(None, PPI)
+    c.cortar(None, PPI)
+    c.avaliar("G", dict.fromkeys(c.ppi, "90"))
+    c.apurar(None)
+    c.apurar(PPI)
+    convocar(c.edital, c.gestor, c.ppi[0], idempotency_key="265-primeira")
+    convocar(c.edital, c.gestor, c.ppi[1], lista_id=PPI, idempotency_key="265-reservada")
+    c.avaliar("G", dict.fromkeys(c.ampla, "90"))
+    return c
+
+
+def test_o_empate_de_quem_nao_concorre_pela_reserva_nao_trava_a_reserva(empate_sem_cotista):
+    c = empate_sem_cotista
+    _, reservada, seguinte = c.ppi
+
+    lida = leitura_do_recorte(edital=c.edital, **c._recorte(PPI))
+
+    # A leitura é a de antes do empate: quem ocupa a ampla com certeza não volta à fila da reserva,
+    # quem ocupa a reserva continua ocupando, e ninguém fica "a mais".
+    assert lida["empate"] == ""
+    assert lida["ocupando"] == {str(reservada.id)}
+    assert lida["aMais"] == 0
+    assert [pessoa["id"] for pessoa in lida["fila"]] == [seguinte.id]
+    assert c.celula(andamento.CONVOCACAO, PPI).situacao != andamento.IMPEDIDO
+    # E a ocupação dela se define de novo, com o empate da ampla ainda por resolver.
+    refeita = c._ato(emitir_apuracao, **c._recorte(PPI), motivo="Etapa concluída")
+    assert (refeita["efetivas"], refeita["ocupadas"]) == (1, 1)
+
+
+def test_a_chamada_ja_feita_se_corrige_com_o_empate_por_resolver(empate_sem_cotista):
+    c = empate_sem_cotista
+    assert leitura_do_recorte(edital=c.edital, **c._recorte(None))["empate"]
+
+    assert convocar(
+        c.edital, c.gestor, c.ppi[0], idempotency_key="265-corrigida", motivo="Prazo errado"
+    )
 
 
 # --- O inventário dos registros anteriores ------------------------------------------------------
@@ -425,6 +587,24 @@ def test_o_inventario_lista_o_que_ja_foi_gravado_e_nao_altera_nada(
     assert (MovimentoDeVaga.objects.count(), ApuracaoDeOcupacao.objects.count()) == (
         antes_do_inventario
     )
+    assert "Não procura" in saida
     # Nem nome, nem protocolo: a saída fica no registro do servidor.
     for inscricao in c.inscricoes:
         assert inscricao.nome not in saida and inscricao.protocolo not in saida
+
+
+def test_o_inventario_ve_o_recurso_que_estava_sem_resposta(montar, monkeypatch):
+    from processo_seletivo.ocupacao.application import pendencias
+    from processo_seletivo.ocupacao.management.commands import inventariar_atos_antes_da_hora
+
+    c = montar([_de_nota("P", 1), _de_nota("G", 2)])
+    c.ordenar(None, PPI)
+    c.cortar(None, PPI)
+    c.avaliar("G", {**dict.fromkeys(c.ampla, "90"), c.ppi[0]: "10", c.ppi[1]: "20"})
+    _recorre(c, c.ppi[0], "G")
+    with monkeypatch.context() as antes:
+        antes.setattr(pendencias, "recusar_cessao", lambda **_: None)
+        c.apurar(PPI)
+
+    [(_, por_que)] = inventariar_atos_antes_da_hora.cessoes_antes_da_hora()
+    assert por_que == "1 com recurso sem resposta"

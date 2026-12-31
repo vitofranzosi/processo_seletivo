@@ -82,7 +82,9 @@ def test_a_ordem_da_ppp_em_que_ninguem_concorre_diz_isso_para_qualquer_papel(cen
         assert ordem.lista_vazia and ordem.grupo == grupo, quem
         assert ordem.ato == a.ATO_DA_ORDEM_VAZIA, quem
         _, _, celula = _ordem_da_ppp(andamento)
-        assert celula.situacao == a.PENDENTE and celula.nota == a.NOTA_DA_LISTA_VAZIA, quem
+        assert celula.situacao == a.PENDENTE, quem
+        # A frase da `135`, e desde a `265` o motivo: sem inscrito não é todos eliminados.
+        assert celula.nota == f"{a.NOTA_DA_LISTA_VAZIA}: ninguém se inscreveu nesta lista", quem
     # A ordem da ampla, já emitida, não é providência e não ganha nota nenhuma.
 
 
@@ -119,7 +121,8 @@ def test_c08_a_pagina_do_edital_diz_que_ninguem_concorre_no_nivel_1_e_na_matriz(
     pagina = client.get(reverse("interface:pagina-anterior", args=[m.edital.id])).content.decode()
     # O nome do ato (U2); a lista vazia é dita pela nota da célula, logo abaixo.
     assert "Classificar a lista" in pagina
-    assert '<span class="nota-da-celula">lista em que ninguém concorre</span>' in pagina
+    nota = "lista em que ninguém concorre: ninguém se inscreveu nesta lista"
+    assert f'<span class="nota-da-celula">{nota}</span>' in pagina
     assert "sem inscritos" not in pagina
 
 

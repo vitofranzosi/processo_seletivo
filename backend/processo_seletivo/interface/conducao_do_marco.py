@@ -700,6 +700,14 @@ def assinatura_da_apuracao(edital, perfil_id, marco_id, lista_id):
     apuracao = apuracao_vigente(
         edital=edital, perfil_id=perfil_id, marco_id=marco_id, lista_id=lista_id
     )
+    # **E o que ela moveria** (265): uma lista do mesmo gesto cede vaga à ampla, quem é da reservada
+    # passa a ocupar por lá, e a lista seguinte cederia a dela sem ninguém ter lido isso.
+    try:
+        cede = conferir_apuracao(
+            edital=edital, perfil_id=perfil_id, marco_id=marco_id, lista_id=lista_id
+        ).cede
+    except DomainError as recusa:
+        cede = recusa.code
     return canonical_sha256(
         {
             "recorte": str(lista_id) if lista_id else None,
@@ -707,6 +715,7 @@ def assinatura_da_apuracao(edital, perfil_id, marco_id, lista_id):
             "geracao": [str(item.id) for item in geracao],
             "apuracao": str(apuracao.id) if apuracao is not None else None,
             "versao": str(effective_version(edital_id=edital.id).id),
+            "cede": cede,
         }
     )
 

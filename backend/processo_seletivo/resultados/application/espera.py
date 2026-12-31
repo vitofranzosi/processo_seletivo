@@ -15,6 +15,7 @@ from uuid import UUID
 
 from processo_seletivo.editais.domain import alcance as alcance_da_etapa
 from processo_seletivo.inscricoes.models import Inscricao
+from processo_seletivo.recursos.application.selectors import reavaliacoes_pendentes
 from processo_seletivo.resultados.application import prontidao
 from processo_seletivo.resultados.domain.progressao import etapas_anteriores
 from processo_seletivo.resultados.domain.regra import impedimento_da_regra
@@ -66,12 +67,9 @@ def antes_da_ordem(*, edital, conteudo, perfil_id, marco, lista_id):
         por_decidir -= aqui
         if not por_decidir:
             break
-    if not esperam:
-        return NINGUEM
-    esperam = _sem_quem_ja_saiu(esperam, lista_id)
-    if not esperam:
-        return NINGUEM
-    return _o_que_falta(edital, conteudo, vigentes, esperam, modalidades)
+    esperam = _sem_quem_ja_saiu(esperam, lista_id) if esperam else {}
+    lida = _o_que_falta(edital, conteudo, vigentes, esperam, modalidades) if esperam else NINGUEM
+    return _com_as_reavaliacoes(edital, lida, vigentes, enumeradas[0], modalidades)
 
 
 def _fora_sem_o_corte_da_lista(edital, conteudo, perfil_id, etapa, fora, modalidades):
@@ -95,17 +93,29 @@ def _fora_sem_o_corte_da_lista(edital, conteudo, perfil_id, etapa, fora, modalid
 def _a_lista_corta(edital, conteudo, perfil_id, etapa_id, lista_id):
     """Se algum marco que alimenta a Etapa admite corte nesta lista: sem quantidade, não há."""
     from processo_seletivo.classificacao.application.corte import linha_do_quadro
-    from processo_seletivo.classificacao.domain.faixa import ALVO_FIXO
 
     marcos = set(prontidao.marcos_que_governam(edital, etapa_id, conteudo=conteudo))
+    linha = linha_do_quadro(conteudo, perfil_id=perfil_id, lista_id=lista_id)
     return any(
-        (marco.get("cutRule") or {}).get("targetKind") == ALVO_FIXO
-        or linha_do_quadro(conteudo, perfil_id=perfil_id, lista_id=lista_id) is not None
+        _alcanca_alguem(marco.get("cutRule") or {}, linha)
         for perfil in conteudo.get("profiles") or []
         if str(perfil.get("id")) == str(perfil_id)
         for marco in perfil.get("classificationMilestones") or []
         if str(marco.get("id")) in marcos
     )
+
+
+def _alcanca_alguem(regra, linha):
+    """Se a regra chama alguém nesta lista: a linha ausente, ou de zero vaga sem suplente, não."""
+    from processo_seletivo.classificacao.domain.faixa import ALVO_FIXO
+
+    if regra.get("targetKind") == ALVO_FIXO:
+        alvo = regra.get("targetCount") or 0
+    elif linha is None:
+        return False
+    else:
+        alvo = linha.get("immediateVacancies") or 0
+    return alvo + (regra.get("surplusCount") or 0) > 0
 
 
 def _sem_quem_ja_saiu(esperam, lista_id):
@@ -118,6 +128,27 @@ def _sem_quem_ja_saiu(esperam, lista_id):
         ).values_list("inscricao_id", flat=True)
     )
     return {i: etapa for i, etapa in esperam.items() if i not in sairam}
+
+
+def _com_as_reavaliacoes(edital, lida, vigentes, ultima, modalidades):
+    """Mais quem consta eliminado e tem reavaliação determinada: a avaliação dele está pendente."""
+    ate = ultima.get("order") or 0
+    refazer = {
+        (inscricao, etapa)
+        for inscricao, etapa in reavaliacoes_pendentes(edital)
+        if inscricao in modalidades and (vigentes.get(etapa) or {}).get("order", ate + 1) <= ate
+    }
+    if not refazer:
+        return lida
+    etapas = {etapa: (vigentes[etapa].get("order") or 0) for _, etapa in refazer}
+    novas = [
+        (str(etapa), vigentes[etapa].get("name") or "") for etapa in sorted(etapas, key=etapas.get)
+    ]
+    return Espera(
+        lida.inscricoes | {inscricao for inscricao, _ in refazer},
+        tuple(dict.fromkeys([*lida.etapas, *novas])),
+        lida.corte,
+    )
 
 
 def _o_que_falta(edital, conteudo, vigentes, esperam, modalidades):
@@ -170,4 +201,14 @@ def por_extenso(espera, *, onde="desta lista"):
     return f"{quem} {' ou '.join(faltas)}" if faltas else f"{quem} avaliação"
 
 
-__all__ = ["NINGUEM", "Espera", "antes_da_ordem", "por_extenso"]
+def o_que_fazer(espera):
+    """O ato que desfaz a espera: o resultado, ou a definição de quem avança."""
+    atos = []
+    if espera.etapas:
+        atos.append("Registre primeiro o resultado que falta, ou a ausência.")
+    if espera.corte:
+        atos.append("Defina primeiro até onde se chama no marco anterior.")
+    return " ".join(atos)
+
+
+__all__ = ["NINGUEM", "Espera", "antes_da_ordem", "o_que_fazer", "por_extenso"]

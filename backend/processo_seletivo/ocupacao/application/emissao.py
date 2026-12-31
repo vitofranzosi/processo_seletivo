@@ -137,6 +137,17 @@ def conferir_apuracao(*, edital, perfil_id, marco_id, lista_id=None, at=None):
     Lida pela conferência do gesto, pela tela da ocupação e pelo andamento: a mesma função do
     comando, para que nenhum ofereça o que ele recusa. `cede` é quantas vagas passariam à ampla.
     """
+    from processo_seletivo.coincidencias.application.divergencias import OCUPACAO
+    from processo_seletivo.coincidencias.application.participacao import aferir_e_exigir
+
+    aferir_e_exigir(
+        edital=edital,
+        instante=at or timezone.now(),
+        operacao="apurar a ocupação",
+        perfil_ids=[perfil_id],
+        cadeia=OCUPACAO,
+        corrige_cadeia=True,
+    )
     return _calcular(
         edital=edital,
         perfil=perfil_id,
@@ -266,23 +277,21 @@ def _calcular(*, edital, perfil, marco, lista, motivo, now, movimento_admitido=T
         if lista is not None
         else []
     )
-    try:
-        ocupantes_da_ampla = (
-            selectors.ocupantes_da_ampla(
-                edital=edital,
-                perfil_id=perfil,
-                marco_id=marco,
-                versao=versao,
-                acrescimos=acrescimos_da_ampla,
-                efeitos=efeitos_da_ampla,
-            )
-            if lista is not None
-            else set()
+    ocupantes_da_ampla = set()
+    if lista is not None:
+        ocupantes_da_ampla, empate = selectors.quem_ocupa_a_ampla(
+            disputam=progrediram,
+            edital=edital,
+            perfil_id=perfil,
+            marco_id=marco,
+            versao=versao,
+            acrescimos=acrescimos_da_ampla,
+            efeitos=efeitos_da_ampla,
         )
-    except calculo.EmpateNaFronteiraDoAlvo as erro:
-        # **O empate é na ampla, e trava também a reservada** (265): sem saber quem ocupa por lá,
-        # não se sabe quem disputa a vaga daqui. A exceção subia crua, e a tela respondia `500`.
-        raise DomainError(erro.codigo, calculo.frase_do_empate(erro, na_ampla=True), 409) from erro
+        if empate:
+            # **O empate é na ampla, e trava a reservada de quem está nele** (265). A exceção subia
+            # crua, e a tela respondia `500`.
+            raise DomainError(nomes.EMPATE_NA_FRONTEIRA_DO_ALVO, empate, 409)
     # Aqui, e não no topo: `destinacao` importa este módulo, e a seta é dela para cá.
     from processo_seletivo.ocupacao.application import destinacao
 

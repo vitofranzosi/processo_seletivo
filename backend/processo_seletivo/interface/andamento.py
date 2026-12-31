@@ -3455,7 +3455,9 @@ class _Leitor:
                     else 0,
                 }
             )
-            if derivadas[APURACAO].situacao in (PENDENTE, OBSOLETO):
+            if derivadas[APURACAO].situacao in (PENDENTE, OBSOLETO) and (
+                (lista and self._cede_pelo_saldo(perfil)) or self._ha_empate(marco)
+            ):
                 derivadas[APURACAO] = self._apuracao_que_o_comando_aceita(
                     perfil, marco, lista, derivadas[APURACAO]
                 )
@@ -3492,6 +3494,40 @@ class _Leitor:
                 )
 
     # --- a apuração que o comando recusaria (265) --------------------------------------------
+
+    def _cede_pelo_saldo(self, perfil):
+        """Se a ocupação de uma lista reservada deste Perfil move vaga: a regra publicada, ou a que
+        a comissão transcreveu. Perguntado uma vez por Perfil."""
+        from processo_seletivo.ocupacao.application.sequencia import reversao_transcrita
+        from processo_seletivo.ocupacao.domain import reversao
+        from processo_seletivo.ocupacao.domain.nomes import REVERSAO_POR_SALDO
+
+        if not hasattr(self, "_cedem_pelo_saldo"):
+            self._cedem_pelo_saldo = {}
+        chave = str(perfil.get("id"))
+        if chave not in self._cedem_pelo_saldo:
+            especie = reversao.declarada(perfil) or reversao_transcrita(
+                edital=self.edital, perfil_id=perfil.get("id")
+            )
+            self._cedem_pelo_saldo[chave] = especie == REVERSAO_POR_SALDO
+        return self._cedem_pelo_saldo[chave]
+
+    def _ha_empate(self, marco):
+        """Se alguma classificação vigente do marco tem empate sem solução — uma consulta por
+        Edital: sem empate e sem cessão, a emissão não recusaria o que a célula já oferece."""
+        from processo_seletivo.classificacao.models import PosicaoNaOrdem
+
+        if not hasattr(self, "_com_empate"):
+            self._com_empate = {
+                str(m)
+                for m in PosicaoNaOrdem.objects.filter(
+                    ato__edital=self.edital, ato__sucessores__isnull=True, empate_residual=True
+                )
+                .order_by()
+                .values_list("ato__marco_id", flat=True)
+                .distinct()
+            }
+        return str(marco.get("id")) in self._com_empate
 
     def _apuracao_que_o_comando_aceita(self, perfil, marco, lista, celula):
         """A célula como está, ou a recusa que a emissão daria agora.
@@ -3582,7 +3618,7 @@ class _Leitor:
             return {}
         if vazia.motivo == lista_vazia.ESPERAM:
             return {"espera": espera.por_extenso(vazia.espera)}
-        return {"nota_da_vazia": lista_vazia.por_extenso(vazia)}
+        return {"nota_da_vazia": f"{NOTA_DA_LISTA_VAZIA}: {lista_vazia.por_extenso(vazia)}"}
 
     # --- o sorteio -------------------------------------------------------------------------
 
@@ -4065,6 +4101,8 @@ class _Leitor:
         sem_chamada = max((fatos.get("faltando") or 0) - (fatos.get("em_aberto") or 0), 0)
         ofereceria = (
             sem_chamada
+            # Com a última vaga em empate, nada é oferecido, e não se sabe quem ocupa a ampla (265).
+            and not leitura["empate"]
             and not fatos.get("titulares")
             and not fatos.get("fila")
             and not fatos.get("vaga")

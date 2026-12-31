@@ -74,9 +74,11 @@ class EmpateNaFronteiraDoAlvo(Exception):
 
     codigo = nomes.EMPATE_NA_FRONTEIRA_DO_ALVO
 
-    def __init__(self, posicao, quantas):
+    def __init__(self, posicao, quantas, empatados=()):
         self.posicao = posicao
         self.quantas = quantas
+        # Quem o empate deixa em dúvida: os demais titulares continuam certos (265).
+        self.empatados = frozenset(empatados)
         super().__init__(
             f"empate residual na posição {posicao}, com {quantas} participantes, "
             "atravessando a fronteira do alvo"
@@ -223,7 +225,7 @@ def _recusar_empate_na_fronteira(*, titulares, elegiveis, empates_residuais, hab
         if not competindo & decisivas:
             continue
         if competindo & dentro and competindo - dentro:
-            raise EmpateNaFronteiraDoAlvo(posicao, len(competindo))
+            raise EmpateNaFronteiraDoAlvo(posicao, len(competindo), competindo)
 
 
 def ocupantes(*, titulares, habilitadas=None, efeitos_lidos=(), sairam=()):

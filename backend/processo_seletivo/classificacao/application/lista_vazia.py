@@ -79,7 +79,8 @@ def recusar(proposta):
 def frase_da_espera(vazia):
     return (
         f"{quem_espera.por_extenso(vazia.espera)}. Classificar agora registraria que ninguém "
-        "concorre por esta lista, e esse registro não se desfaz."
+        "concorre por esta lista, e esse registro não se desfaz. "
+        f"{quem_espera.o_que_fazer(vazia.espera)}"
     )
 
 

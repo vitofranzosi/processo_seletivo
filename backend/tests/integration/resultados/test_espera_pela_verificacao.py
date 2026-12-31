@@ -40,6 +40,7 @@ pytestmark = [pytest.mark.integration, pytest.mark.django_db(transaction=True)]
 
 MARCO = "00000000-0000-4000-8000-000000000461"
 PPI = "00000000-0000-4000-8000-000000001631"
+PCD = "00000000-0000-4000-8000-000000001632"
 #: Prova, Verificação, a Etapa do meio e a que o corte alimenta.
 ETAPAS = {
     letra: f"00000000-0000-4000-8000-0000000030{numero:02d}" for numero, letra in enumerate("PVXG")
@@ -93,6 +94,8 @@ class Certame:
         sorteia_quem_passou_em=None,
         reversao="ON_BALANCE",
         notas=("95", "90", "85", "80", "75"),
+        vagas_da_ampla=1,
+        pcd=(),
     ):
         self.gestor, api_client, manager_headers, process_payload = fixtures
         self.passos = 0
@@ -103,10 +106,19 @@ class Certame:
             {"id": PPI, "code": "PPI", "name": "Pretos, pardos e indígenas", "vacancies": 0}
         ]
         perfil["vacancyTable"] = [
-            {"id": f"{PPI[:-4]}9001", "modalityId": None, "immediateVacancies": 1},
+            {"id": f"{PPI[:-4]}9001", "modalityId": None, "immediateVacancies": vagas_da_ampla},
             {"id": f"{PPI[:-4]}9002", "modalityId": PPI, "immediateVacancies": vagas_da_ppi},
         ]
-        perfil["immediateVacancies"] = 1 + vagas_da_ppi
+        perfil["immediateVacancies"] = vagas_da_ampla + vagas_da_ppi
+        if pcd:
+            # A segunda reserva, com uma vaga: `pcd` são as posições de quem concorre por ela.
+            perfil["competitionModalities"].append(
+                {"id": PCD, "code": "PCD", "name": "Pessoas com deficiência", "vacancies": 0}
+            )
+            perfil["vacancyTable"].append(
+                {"id": f"{PPI[:-4]}9003", "modalityId": PCD, "immediateVacancies": 1}
+            )
+            perfil["immediateVacancies"] += 1
         perfil["vacancyReversion"] = {"kind": reversao}
         perfil["classificationMilestones"] = [
             {
@@ -143,7 +155,9 @@ class Certame:
         for etapa in etapas:
             alocar_em(self.gestor, self.processo, self.membros["joao"], self.edital, etapa["id"])
         self.decisorias = {e["id"] for e in etapas if e.get("forma") == "DECISORIA"}
-        self.inscricoes = inscrever(self.edital, 5, modalidades=dict.fromkeys((2, 3, 4), PPI))
+        self.inscricoes = inscrever(
+            self.edital, 5, modalidades={**dict.fromkeys((2, 3, 4), PPI), **dict.fromkeys(pcd, PCD)}
+        )
         self.ampla, self.ppi = self.inscricoes[:2], self.inscricoes[2:]
         self.avaliar("P", dict(zip(self.inscricoes, notas, strict=True)))
 

@@ -417,7 +417,8 @@ valem com `incluir_no_prazo`; e, na suíte, semear mais convocadas do que vagas 
 **A vaga reservada e a lista vazia esperam quem falta (265).** A ocupação que cederia vaga pelo saldo é recusada enquanto alguém da lista puder ocupá-la
 (`ocupacao/application/pendencias.py`), e a classificação sem ninguém, enquanto alguém puder chegar a ela (`classificacao/application/lista_vazia.py`). Quatro armadilhas:
 quem oferece a ocupação pergunta antes a `emissao.conferir_apuracao`, que é a conta do comando sem gravar; quem ficou fora da faixa **não** segura a vaga, porque isso é a
-D-015 da `155`, em aberto; `contexto_do_recorte` devolve o empate da última vaga em `empate`, e não em exceção; e, na suíte, o cenário por saldo precisa de corte e de
+D-015 da `155`, em aberto; `contexto_do_recorte` devolve o empate da última vaga em `empate`, e não em exceção, e quem
+pergunta pela ampla a partir de uma reservada usa `quem_ocupa_a_ampla`, e não `ocupantes_da_ampla`, que estoura; e, na suíte, o cenário por saldo precisa de corte e de
 resultado de todos os chamados, ou a apuração é recusada. `manage.py inventariar_atos_antes_da_hora` lista, sem gravar, o que ficou de antes.
 
 **Ninguém é chamado por duas listas do mesmo curso (223).** Quem tem convocação em aberto ou aceite por uma lista do Perfil não recebe

@@ -341,9 +341,10 @@ def verificar_chamada(
             409,
         )
 
-    recusar_o_empate(contexto)
-
     anterior = _em_aberto_da_pessoa(contexto, inscricao)
+    if anterior is None:
+        # Só a chamada nova: corrigir a que já foi feita não escolhe ninguém (265).
+        recusar_o_empate(contexto)
     texto_do_motivo = (motivo or "").strip()
     if correcao is not None:
         # **Depois da repetição, e não antes** (`R-002` da `120`): o segundo clique do mesmo
