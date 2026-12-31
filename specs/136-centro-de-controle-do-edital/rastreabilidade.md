@@ -39,7 +39,7 @@ oitenta e nove e o UX trezentos e vinte e nove) fica livre.
 | FR-4718 — "Onde estamos" nomeia as fases | T004, T008 | `cc::test_onde_estamos_nomeia_as_fases_e_diz_de_quem_e`, `cc::test_nada_em_aberto_diz_o_que_esta_em_curso`, `cc::test_selecao_concluida_por_fixture` |
 | FR-4719 — de quem é | T004 | `cc::test_onde_estamos_nomeia_as_fases_e_diz_de_quem_e`, `cn::test_c12` |
 | FR-4720 — três estados | T008 | `ce::test_o_centro_abre_e_volta_ao_detalhe_e_o_detalhe_leva_a_ele` |
-| FR-4721 — o papel em palavras | T004 | `cc::test_o_papel_em_palavras` |
+| FR-4721 — o papel em palavras | T004 | `cc::test_o_papel_em_palavras`, `ce::test_a_frase_do_papel_e_a_lista_de_outros_papeis_nao_se_contradizem` |
 | FR-4722 — as três regras do destaque | T004 | `cc::test_c06_destaca_fixar_os_participantes_e_diz_o_que_espera_por_ela`, `cc::test_uma_acao_so_e_destacada_por_ser_a_unica`, `cc::test_duas_acoes_independentes_nao_tem_destaque`, `cc::test_o_destaque_e_sempre_uma_providencia_sua` |
 | FR-4723 — "Por que esta" | T011 | `cn::test_c06`, `cn::test_c08` |
 | FR-4724 — sem destaque, o GPS não escolhe | T011 | `cc::test_duas_acoes_independentes_nao_tem_destaque`, `cn::test_c12` |
