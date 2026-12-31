@@ -104,6 +104,38 @@ def test_do_processo_recem_criado_ao_papel_concedido(jornada, processo, largura)
     assert pagina.evaluate("window.__violacoes") == []
 
 
+def test_a_escolha_seguinte_espera_a_que_esta_a_caminho(jornada, processo):
+    """Numa rede lenta, clicar no lugar antes de a pessoa voltar perdia a pessoa."""
+    vincular(pessoa("bia", **BIA), "cefor", catalogo.ADMINISTRADOR_DE_ACESSOS)
+    pessoa("ana", nome="Ana Paula da Silva", email="ana.silva@exemplo.test")
+    pagina = jornada.pessoa()
+    jornada.entrar(pagina, "bia", **BIA)
+    pagina.goto(f"{jornada.servidor.url}/gestao/acessos/conceder")
+    pagina.get_by_label("Nome ou e-mail da pessoa").press_sequentially("ana", delay=20)
+    escolher = pagina.get_by_role("link", name="Escolher Ana Paula da Silva")
+    expect(escolher).to_be_visible()
+    # A resposta da primeira escolha fica presa até o caso soltar; as seguintes seguem.
+    pedidas = []
+
+    def segurar_a_primeira(rota):
+        pedidas.append(rota)
+        if len(pedidas) > 1:
+            rota.continue_()
+
+    pagina.route("**/acessos/conceder?*", segurar_a_primeira)
+    escolher.click()
+    expect(pagina.locator("#conceder")).to_have_class("htmx-request")
+    na_unidade = pagina.get_by_role("link", name="Em toda a unidade")
+    # Pelo teclado, que não respeita o CSS: a escolha não sai enquanto a outra está a caminho.
+    na_unidade.press("Enter")
+    pagina.wait_for_timeout(300)
+    assert len(pedidas) == 1
+    pedidas[0].continue_()
+    na_unidade.click()
+    expect(pagina.get_by_role("heading", name="O que pode fazer?")).to_be_visible()
+    expect(pagina.locator(".pessoa-encontrada")).to_contain_text("Ana Paula da Silva")
+
+
 def test_voltar_no_navegador_pede_a_pagina_de_novo(jornada, processo):
     vincular(pessoa("bia", **BIA), "cefor", catalogo.ADMINISTRADOR_DE_ACESSOS)
     pessoa("ana", nome="Ana Paula da Silva", email="ana.silva@exemplo.test")
