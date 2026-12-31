@@ -1,80 +1,74 @@
 /* Os resumos SHA-256 do manifesto não tinham onde quebrar, e a 375 px a página tinha 643 px (077,
-   `FR-1743`). Quebram por caractere, sem hífen: copiar continua dando o valor inteiro. Os do método
-   já quebravam, por regra própria. */
-.imutavel code{overflow-wrap:anywhere}
+   `FR-1743`). Quebram por caractere, sem hífen: copiar continua dando o valor inteiro. */
+.sucesso code,.fatos-do-sorteio code{overflow-wrap:anywhere}
 
-/* A jornada do sorteio (142). Os passos de relance, no alto: um cartão por passo, lado a lado onde
-   cabem e um sob o outro no estreito. Sem barra de progresso — um passo de várias listas pode estar
-   feito numa e pendente noutra. A situação é palavra e sinal (UX-350); a cor só acompanha, pelas
-   classes do andamento (`andamento.css`), as mesmas do Centro. */
-.contexto-do-sorteio strong{color:var(--texto);font-weight:600}
-.passos-do-sorteio{margin:1.25rem 0 2rem}
-.passos-do-sorteio>h2{margin:0 0 .35rem}
-.passos-do-sorteio>.meta{margin:0 0 .75rem}
-.passos{list-style:none;margin:0;padding:0;display:grid;gap:.6rem;
-  grid-template-columns:repeat(auto-fit,minmax(13.5rem,1fr))}
-.passo{background:var(--branco);border:1px solid var(--borda);border-radius:6px;padding:.7rem .85rem;
+/* Em que pé o sorteio está (264): a primeira coisa da tela, em uma frase. */
+.situacao-do-sorteio{background:var(--cinza-fundo);border-radius:6px;padding:.75rem 1rem;
+  margin:1rem 0 .75rem}
+.situacao-do-sorteio p{margin:0}
+
+/* Os quatro passos em uma linha (142; 264): número, nome e contagem. A palavra e o sinal dizem a
+   situação (UX-350); a cor só acompanha. */
+.passos-em-linha{list-style:none;display:flex;flex-wrap:wrap;gap:.35rem 1.1rem;margin:0 0 1rem;
+  padding:0;font-size:.875rem}
+.passo{display:flex;flex-wrap:wrap;align-items:center;gap:.15rem .4rem;color:var(--texto-fraco);
   min-width:0}
-/* A tarefa de agora: borda mais forte e a marca escrita — nunca só a cor (FR-4910). */
-.passo-agora{border:2px solid var(--verde);background:var(--verde-claro)}
-.passo-nome{margin:0;font-weight:600;line-height:1.3}
-.passo-nome a{color:var(--texto);text-decoration:none}
-.passo-nome a:hover{text-decoration:underline}
-.passo-numero{display:inline-flex;align-items:center;justify-content:center;width:1.5rem;height:1.5rem;
-  margin-right:.3rem;border-radius:50%;background:var(--cinza-fundo);color:var(--texto);
-  font-size:.8125rem;font-weight:700;vertical-align:.1em}
+.passo-numero{display:inline-flex;align-items:center;justify-content:center;width:1.5rem;
+  height:1.5rem;border-radius:50%;background:var(--cinza-fundo);color:var(--texto);
+  font-size:.8125rem;font-weight:700}
+.passo-agora{color:var(--texto)}
+.passo-agora .passo-nome{font-weight:600}
 .passo-agora .passo-numero{background:var(--verde);color:var(--branco)}
-.marca-agora{display:inline-block;margin-left:.25rem;padding:0 .45rem;border-radius:999px;
-  background:var(--verde);color:var(--branco);font-size:.75rem;font-weight:700;vertical-align:.1em}
-.passo-termo{margin:.15rem 0 0;color:var(--texto-fraco);font-size:.8125rem}
-.passo-situacao{margin:.4rem 0 0;font-size:.875rem}
-.passo-contagem{color:var(--texto-fraco)}
-.passo-listas-do-marco{margin:.25rem 0 0;color:var(--texto-fraco);font-size:.8125rem}
-.passo-listas{list-style:none;margin:.3rem 0 0;padding:0;font-size:.8125rem}
-.passo-listas li{margin:.1rem 0;overflow-wrap:anywhere}
-.passo-listas .situacao-do-andamento{white-space:normal}
 
-/* As seções, uma por passo. O número repete o do cartão, e o nome no GPS fica ao lado, menor: o
-   vocabulário do domínio continua à vista, sem ser a primeira coisa a saber (FR-4900). */
-.passo-do-sorteio{margin:2rem 0;padding-top:1.25rem;border-top:1px solid var(--borda)}
-.passo-do-sorteio>h2{margin:0 0 .35rem}
-.passo-do-sorteio>h2 .passo-numero{width:1.75rem;height:1.75rem;font-size:.9375rem}
-.termo-do-gps{display:inline-block;font-size:.8125rem;font-weight:400;color:var(--texto-fraco)}
-.o-que-se-faz{margin:0 0 .5rem;}
-/* O que o passo pede, alcança, desencadeia e se volta atrás (FR-4901): curto, em duas colunas
-   onde cabe, e uma sob a outra no estreito. */
-.contexto-do-passo{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:.15rem .9rem;
-  margin:0;}
-.contexto-do-passo dt{font-weight:600;color:var(--texto-fraco)}
-.contexto-do-passo dd{margin:0}
-.sobre-o-passo,.o-que-e-cada-coisa{margin:0 0 .75rem;font-size:.875rem}
-.sobre-o-passo>summary,.o-que-e-cada-coisa>summary{cursor:pointer;color:var(--verde-texto);
-  font-weight:600}
-.sobre-o-passo[open]>summary{margin-bottom:.35rem}
-.o-que-e-cada-coisa dl{margin:.35rem 0 0}
-.o-que-e-cada-coisa dt{font-weight:600}
-.o-que-e-cada-coisa dd{margin:0 0 .35rem}
-.situacao-da-lista{margin:0 0 .6rem}
+/* A ação da vez, e a extração ao lado: a ação é a coluna larga. */
+.grade-do-sorteio{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:1rem;
+  align-items:start;margin:0 0 1.5rem}
+.grade-do-sorteio>.cartao{margin:0;min-width:0}
+.lista-da-vez{border-top:1px solid var(--borda);padding:.9rem 0;min-width:0}
+.lista-da-vez h3{margin:0 0 .4rem;font-size:1rem}
+.lista-da-vez.em-linha{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5rem 1rem;
+  align-items:center}
+.lista-da-vez.em-linha h3{margin:0}
+.lista-da-vez form{margin:0}
+.alcance{font-weight:400;color:var(--texto-fraco)}
+.numeros-da-extracao{overflow-wrap:anywhere;font-weight:600}
+/* A conferência inteira antes do botão, com rolagem própria: com centenas de pessoas, o botão ficava
+   a milhares de pixels da pergunta. */
+.lista-da-vez .participantes-do-sorteio{position:relative;max-height:15rem;overflow:auto;
+  border:1px solid var(--borda);border-radius:4px;margin:0 0 .75rem}
+.lista-da-vez .participantes-do-sorteio table{margin:0}
+.lista-da-vez .participantes-do-sorteio thead th{position:sticky;top:0;background:var(--branco)}
 
-/* A conferência antes de fixar (FR-4908): no cartão, antes da tabela e do botão. Moldura de aviso
-   leve, porque o ato não volta atrás. */
-.conferencia-do-ato{background:var(--amarelo-fundo);border-left:4px solid var(--amarelo);
-  padding:.6rem 1rem;margin:0 0 .75rem;}
-.conferencia-do-ato p{margin:0}
-.conferencia-do-ato ul{margin:.35rem 0 0;padding-left:1.2rem}
-.participantes-fixados,.ordem-sorteada,.metodo-do-sorteio{margin:.5rem 0}
-.participantes-fixados>summary,.ordem-sorteada>summary,.metodo-do-sorteio>summary{cursor:pointer;
-  color:var(--verde-texto);font-weight:600}
-.participantes-fixados[open]>summary,.ordem-sorteada[open]>summary,
-.metodo-do-sorteio[open]>summary{margin-bottom:.4rem}
-/* O resumo do método a 375 px: 64 caracteres sem espaço. Já quebrava pela regra comum; a borda
-   da área recolhida não pode reabrir a rolagem que o estudo mediu (M-21). */
-.metodo-do-sorteio{max-width:100%;min-width:0}
+/* Os fatos, em duas colunas onde cabem: a extração e o cartão da lista. */
+.fatos-do-sorteio{display:grid;grid-template-columns:5.5rem minmax(0,1fr);gap:.35rem 1rem;margin:0}
+.fatos-do-sorteio dt{font-size:.875rem;font-weight:600;color:var(--texto-fraco)}
+.fatos-do-sorteio dd{margin:0;overflow-wrap:anywhere}
+.fatos-do-sorteio dd p{margin:0}
+.extracao-do-sorteio .acoes{margin:.75rem 0 0}
+.lista-do-sorteio{border:1px solid var(--borda);border-radius:6px;padding:.9rem 1rem;
+  margin:0 0 .75rem;background:var(--branco);min-width:0}
+.lista-do-sorteio>h3{margin:0 0 .5rem}
+.lista-do-sorteio form{margin:.5rem 0 0}
 
-/* A execução e o resultado, lista a lista: o mesmo bloco do cartão da lista, para que a mesma
-   lista se reconheça nos três passos. */
-.execucao,.resultado-da-lista{border:1px solid var(--borda);border-radius:4px;padding:1rem;
-  margin:1rem 0;background:var(--branco);min-width:0}
-.execucao h3,.resultado-da-lista h3{margin:0 0 .5rem}
-.situacao-da-divulgacao{margin:0 0 .5rem;}
-.sem-ordem{margin:.5rem 0}
+/* O que se consulta e o que corrige um ato, a um clique e no mesmo peso: nenhum é a ação da vez. */
+.consultas-da-lista{display:flex;flex-wrap:wrap;gap:.35rem 1.5rem;margin:.6rem 0 0;font-size:.875rem}
+.consultas-da-lista>details{min-width:0;margin:0}
+.consultas-da-lista>details[open]{flex-basis:100%
+}
+.consultas-da-lista summary,.sobre-o-passo>summary,.metodo-do-sorteio>summary,
+.entenda-os-passos>summary{cursor:pointer;color:var(--verde-texto);font-weight:600}
+.consultas-da-lista details[open]>summary,.sobre-o-passo[open]>summary,
+.metodo-do-sorteio[open]>summary,.entenda-os-passos[open]>summary{margin-bottom:.4rem}
+.sobre-o-passo{margin:.75rem 0 0;font-size:.875rem}
+.metodo-do-sorteio,.entenda-os-passos{margin:.75rem 0;max-width:100%;min-width:0}
+.entenda-os-passos dt{font-weight:600}
+.entenda-os-passos dd{margin:0 0 .5rem}
+.termo-do-gps{font-size:.8125rem;font-weight:400;color:var(--texto-fraco)}
+
+@media(max-width:900px){.grade-do-sorteio{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:600px){
+  .fatos-do-sorteio,.lista-da-vez.em-linha{grid-template-columns:minmax(0,1fr)}
+  .fatos-do-sorteio{gap:.1rem}
+  .fatos-do-sorteio dd{margin-bottom:.4rem}
+}

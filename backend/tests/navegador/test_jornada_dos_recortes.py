@@ -49,7 +49,7 @@ def test_a_jornada_dos_tres_recortes_sem_cobranca_da_lista_excedente(tela, certa
     # A presidência confere o sorteio: três recortes, e o registro antigo à parte, explicado.
     presidencia = tela.gestao("maria")
     presidencia.goto(base + reverse("interface:sorteio", args=[edital.id, marco]))
-    recortes = presidencia.locator("section[aria-labelledby='titulo-recortes'] h3")
+    recortes = presidencia.locator(".lista-do-sorteio h3")
     expect(recortes).to_have_count(3)
     historico = presidencia.locator("section[aria-labelledby='titulo-historico-excedente']")
     expect(historico).to_contain_text("dava lista própria à Modalidade apontada como a ampla")

@@ -365,7 +365,9 @@ def test_a_resposta_tem_a_forma_do_inventario(rota):
     for nome in modelos:
         texto = _texto_do_modelo(nome)
         if forma == MARCO:
-            assert PARCIAL_DO_MARCO in texto, f"{rota}: {nome} sem o bloco do marco"
+            # A tela do sorteio é o próprio próximo passo (264): a situação e a ação da vez.
+            proximo = "_sorteio_agora_acoes" if nome.endswith("sorteio.html") else PARCIAL_DO_MARCO
+            assert proximo in texto, f"{rota}: {nome} sem o bloco do marco"
         elif forma == BLOCO:
             assert PARCIAL_DO_EDITAL in texto, f"{rota}: {nome} sem o Em seguida"
         elif forma == BASTAO:

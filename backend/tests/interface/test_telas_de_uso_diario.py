@@ -180,7 +180,7 @@ def test_fora_das_telas_de_uso_diario_o_cabecalho_e_o_da_076(client, seletor_lig
 # comum (`FR-1760` a `FR-1762` da 078, provados em `test_telas_de_quem_elabora.py`). Fica aqui a do
 # sorteio, que é da tela.
 CORRECOES = {
-    "sorteio.html": ".imutavel code{overflow-wrap:anywhere}",
+    "sorteio.html": ".sucesso code,.fatos-do-sorteio code{overflow-wrap:anywhere}",
 }
 
 

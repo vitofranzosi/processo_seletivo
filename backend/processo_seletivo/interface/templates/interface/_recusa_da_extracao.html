@@ -1,0 +1,17 @@
+{% comment %} Por que não há extração da vez (035, FR-516 a FR-518): a declaração que não pôde ser lida, ou a fonte indisponível tantas vezes quanto a regra encadeia. São duas causas, e pedem coisas opostas. {% endcomment %}
+{% if recusa_da_ocorrencia.causa == "declaracao" %}
+  {% comment %} **Primeiro qual campo e o que ele precisa conter, e só então que corrigir exige Retificação** (035, FR-516, FR-517): a fonte nunca esteve indisponível. {% endcomment %}
+  <p class="erro">A extração declarada no Edital — <strong>{{ recusa_da_ocorrencia.referencia }}</strong> —
+    não pôde ser lida pela regra de substituição publicada. O campo <strong>{{ recusa_da_ocorrencia.campo }}</strong>
+    precisa terminar no número da extração, como
+    <code>5900</code> ou <code>Concurso 5900</code>: é do número final que a regra deriva a
+    substituta quando a fonte não publica.</p>
+  <p class="meta">A fonte não foi consultada, e não há o que esperar dela. Corrigir a declaração
+    exige Retificação, porque o método é conteúdo publicado deste Edital{% if pode_retificar %} —
+    <a href="{% url 'interface:retificar' edital.id %}">elabore a Retificação deste Edital</a>{% else %}:
+    quem elabora Retificações é quem pode alterá-lo{% endif %}.</p>
+{% else %}
+  <p class="erro">A extração declarada e todas as substitutas previstas pela regra publicada estão
+    indisponíveis. Prosseguir exige Retificação que declare outro método: o sistema não escolhe
+    fonte por conta própria, e continuar tentando seria escolher.</p>
+{% endif %}

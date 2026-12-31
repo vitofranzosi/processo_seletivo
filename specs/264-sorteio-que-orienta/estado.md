@@ -1,0 +1,25 @@
+# Estado da 264
+
+**Implementada em 31/12/2026; nenhuma migration, permissão, rota ou script novo.** A tela do sorteio começa pelo que falta, traz o formulário da vez logo abaixo e conta a história de cada lista num cartão só.
+
+Medido no sistema, antes e depois, em pixels:
+
+| Cenário | Palavras | Altura a 1280 | Altura a 390 |
+|---|---|---|---|
+| Congelar as relações | 1.042 → 408 | 5.280 → 1.632 | 8.414 → 2.299 |
+| À espera da extração | 603 → 216 | 2.769 → 1.137 | 4.163 → 2.042 |
+| Pronto para sortear | 793 → 255 | 3.239 → 1.297 | 4.973 → 2.338 |
+| Tudo sorteado | 779 → 309 | 3.982 → 1.524 | 5.901 → 2.725 |
+| Extração trocada por Retificação | 1.095 → 362 | 4.080 → 1.831 | 6.750 → 2.968 |
+| Anular e sortear de novo | 871 → 399 | 4.080 → 1.751 | 6.212 → 3.124 |
+| Inscrições abertas | 524 → 146 | 2.318 → 902 | 3.709 → 1.524 |
+
+- **Nada se perdeu.** O sorteio do C06 foi conduzido do começo ao fim, com três identidades em cada estado, nas duas versões: os mesmos formulários com os mesmos campos, os mesmos links e os mesmos resumos criptográficos.
+- **O primeiro botão está na primeira tela** a 1280 por 900 em todos os estados com ação. Antes, ficava entre 1.536 e 2.713 pixels do topo.
+- **As telas concordam.** Em cada estado do percurso, a ação da tela é a providência do Centro, que é a de Minhas atividades.
+- **Na transmissão.** Numa janela de 1280 por 720, os números da extração e os botões de sortear cabem na primeira tela. Depois do ato, a mensagem traz a semente e o manifesto, com o caminho da ordem.
+- **Desempenho.** As mesmas consultas de antes nos estados medidos (73, 81 e 119). Enquanto a semente não é obtida, há leituras a mais por vaga que usa a mesma extração.
+
+Telas em [capturas/](capturas/), com dados fictícios. Os estados com três listas e 40 inscritos, com duas vagas e com o resultado divulgado foram montados pelas fixtures da suíte.
+
+Falta: Novidades e Visão do Sistema, depois do merge; e o uso pela equipe do Cefor.

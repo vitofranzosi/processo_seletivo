@@ -1,0 +1,36 @@
+{% load interface_extras %}{% comment %}
+A extração, ao lado da ação (264): a fonte, o concurso e os números **à vista antes do ato**, que é o
+que a transmissão mostra (021). O instante e a regra ficam na seção da regra, no fim da tela.
+{% endcomment %}
+<section class="cartao extracao-do-sorteio" aria-labelledby="titulo-extracao">
+  <h2 id="titulo-extracao">{% if agora.acao != "obter" %}<span id="titulo-ocorrencia">A extração</span>{% else %}A extração{% endif %}</h2>
+  <dl class="fatos-do-sorteio">
+    <dt>Fonte</dt><dd>{{ metodo.source }}</dd>
+    <dt>Extração</dt><dd>{{ ocorrencia.referencia|default:proxima_referencia|default:metodo.occurrence }}</dd>
+    {% if not ocorrencia %}{% if ocorre_em and proxima_referencia == metodo.occurrence %}<dt>Prevista</dt><dd>{{ ocorre_em|date:"d/m/Y" }}</dd>{% endif %}
+    <dt>Números</dt><dd>Ainda não obtidos.</dd>
+    {% else %}{% if agora.acao != "sortear" %}<dt>Números</dt><dd><code>{{ ocorrencia.material_bruto }}</code></dd>{% endif %}
+    <dt>Obtidos</dt><dd>{{ ocorrencia.observada_em|date:"d/m/Y" }} às {{ ocorrencia.observada_em|date:"H:i" }}, por {% nome_de_pessoa ocorrencia.observada_por %}</dd>{% endif %}
+  </dl>
+  {% if recusa_da_ocorrencia and agora.acao %}{% include "interface/_recusa_da_extracao.html" %}{% endif %}
+  {% if semente.situacao == "impedido" and not recusa_da_ocorrencia %}<p class="erro">{{ semente.razao|capfirst }}.</p>{% endif %}
+  {% comment %} **As ocorrências descartadas ficam visíveis**, e é o controle da R-006 da `021`: sem elas, alguém poderia observar até a semente agradar. {% endcomment %}
+  {% if ocorrencias_descartadas %}
+  <div class="descartadas">
+    <h3>Extrações indisponíveis, e a substituição que a regra determinou</h3>
+    <ul>
+      {% for descartada in ocorrencias_descartadas %}
+      <li><strong>{{ descartada.referencia }}</strong> — {{ descartada.evidencia }}
+        {% if descartada.motivo %}<span class="erro">{{ descartada.motivo }}</span>{% endif %}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+  {% if agora.admite_observar and agora.acao != "obter" %}
+  {% comment %} **Continua disponível, sem bloqueio nem confirmação** (142, FR-4909), e a pedido: fora da vez, o botão ao lado de "nada a fazer" dizia o contrário da tela (264, FR-16805). {% endcomment %}
+  <details class="sobre-o-passo"><summary>Consultar a fonte agora</summary>
+    <p>{{ semente.razao|capfirst|default:"Ainda não é a vez deste passo" }}.</p>
+    {% include "interface/_formulario_da_semente.html" with principal=False %}</details>
+  {% endif %}
+  <p class="acoes"><a href="#regra-do-sorteio">Como os números viram a ordem</a></p>
+</section>

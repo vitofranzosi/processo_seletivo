@@ -249,12 +249,12 @@ Eles não anexaram comprovante: a autodeclaração é pedida na convocação, de
 **Seu desafio:**
 
 1. Como `treino.presidencia`, abra o Edital `SIM06/2026`; em **O que fazer agora**, siga a
-   providência do sorteio até a tela **Sorteio — Sorteio público**.
-2. Leia o método declarado no Edital. Em **Recortes deste marco** há duas listas: **Todos os
-   inscritos** (a ampla concorrência, que inclui os cotistas) e **Pessoas pretas, pardas e
-   indígenas (PPP)**.
-3. Congele as duas, uma de cada vez, em **Publicar e congelar a relação**. **Congele as duas antes
-   de observar a ocorrência**: uma relação congelada depois de conhecida a semente é recusada.
+   providência do sorteio até a tela **Sorteio público**.
+2. Abra **Regra do sorteio, declarada no Edital**, no fim da tela. No alto, em **Congelar a
+   relação**, há duas listas: **Ampla concorrência**, com todos os inscritos, inclusive os cotistas,
+   e **Pessoas pretas, pardas e indígenas (PPP)**.
+3. Confira os participantes e congele as duas, uma de cada vez. **Congele as duas antes de obter a
+   semente**: o sorteio de uma relação congelada depois dos números é recusado.
 
 **Resultado esperado:** duas relações congeladas — 10 participantes na ampla concorrência e 3 na
 cota —, cada uma com a sua lista pública.
@@ -271,15 +271,15 @@ cota —, cada uma com a sua lista pública.
 **Seu desafio:**
 
 1. Como `treino.presidencia`, abra o Edital `SIM07/2026`. Em **O que fazer agora** aparece
-   **SUA — Observar a extração**; siga até a tela **Sorteio — Sorteio público**.
+   **SUA — Observar a extração**; siga até a tela **Sorteio público**.
 2. Confira o método (a fonte é a **Fonte de demonstração**) e as duas relações congeladas. Repare
    que os três cotistas aparecem nas duas, com um número diferente em cada uma.
-3. Clique em **Observar a ocorrência … na fonte** — no Cefor, a primeira rodada do C07 usa o
+3. Clique em **Obter a semente pública … na fonte** — no Cefor, a primeira rodada do C07 usa o
    concurso 807001106; cada rodada e cada unidade têm o seu. A ocorrência é **uma só** para as duas
    listas.
 4. Clique em **Realizar o sorteio** na ampla concorrência e, depois, no da cota PPP.
-5. Leia o quadro **Sorteio realizado** de cada lista: a semente é a mesma, e os manifestos são
-   diferentes. Abra **Verificar no canal público**.
+5. Em **As listas**, abra o **Registro para conferência** de cada uma: a semente é a mesma, e os
+   manifestos são diferentes. Abra **Verificar no canal público**.
 
 **Resultado esperado:** dois sorteios realizados — a ordem dos 10 participantes da ampla e a dos 3
 da cota —, com manifesto e página de verificação cada um. A comprovação da cota fica para a

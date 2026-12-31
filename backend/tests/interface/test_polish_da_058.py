@@ -304,7 +304,7 @@ MOTIVO_EM_AREA = re.compile(
         ("ordenacao.html", "Motivo da sucessão"),
         ("corte.html", "Motivo da sucessão"),
         ("ocupacao.html", "Motivo da nova apuração"),
-        ("sorteio.html", "Motivo da sucessão"),
+        ("_formulario_da_relacao.html", "Motivo da sucessão"),
     ],
 )
 def test_o_motivo_de_sucessao_tem_o_mesmo_controle_nas_quatro_telas(pagina, rotulo):
@@ -318,10 +318,8 @@ def test_o_motivo_de_sucessao_tem_o_mesmo_controle_nas_quatro_telas(pagina, rotu
 
 def test_o_motivo_da_anulacao_fica_como_esta():
     """FR-1083, D-008: a anulação não sucede ato, e não é o motivo de que a reavaliação fala."""
-    fonte = (GESTAO / "sorteio.html").read_text()
-    assert re.search(
-        r'<input type="text" id="anulacao-\{\{ forloop.counter \}\}" name="motivo"', fonte
-    )
+    fonte = (GESTAO / "_formulario_da_anulacao.html").read_text()
+    assert re.search(r'<input type="text" id="anulacao-\{\{ n \}\}" name="motivo"', fonte)
 
 
 def test_a_moldura_da_conducao_e_focavel_e_nomeada():

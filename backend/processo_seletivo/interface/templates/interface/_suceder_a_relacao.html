@@ -1,6 +1,6 @@
 {% comment %}
-O passo de suceder, numa redação só (102, FR-2661). **Com as inscrições em curso não há formulário
-abaixo**: congelar é recusado até o fim delas, e mandar a um formulário que não existe foi o que a
-revisão de 28/12 encontrou.
+O passo de suceder, numa redação só (102, FR-2661). **Com as inscrições em curso não há formulário**:
+congelar é recusado até o fim delas, e mandar a um formulário que não existe foi o que a revisão de
+28/12 encontrou. Com uma Retificação por vir, o formulário fica no cartão da lista (264).
 {% endcomment %}
-{% if inscricoes_em_curso %}Depois do fim das inscrições, publique a relação nova, sucedendo esta.{% else %}Publique a relação nova, sucedendo esta, no formulário logo abaixo.{% endif %}
+{% if inscricoes_em_curso %}Depois do fim das inscrições, publique a relação nova, sucedendo a atual.{% elif d.falta_retificar %}Publique a relação nova, sucedendo a atual, em "Corrigir a relação", no cartão da lista.{% else %}Publique a relação nova, sucedendo a atual.{% endif %}

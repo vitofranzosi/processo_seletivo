@@ -2122,6 +2122,12 @@ class Ponto:
         return self.celulas.get(_chave(lista_id))
 
 
+def _a_congelar(relacoes):
+    """As relações que quem conduz já pode congelar ou refazer. A que espera uma Etapa ou uma
+    Retificação não segura ninguém."""
+    return [c for c in relacoes.values() if c.situacao in A_PRATICAR and not c.quem_resolve]
+
+
 def por_sorteio(marco):
     return marco.get("orderProduction") == "POR_SORTEIO" or bool(marco.get("drawMethod"))
 
@@ -2352,6 +2358,9 @@ class Andamento:
     #: faz o quê" lista cada Etapa, ainda sem trabalho, e conta a Mesa pelos participantes que o
     #: panorama já devolveu — reler o conteúdo ou o panorama custaria consultas por Etapa.
     etapas: list = field(default_factory=list)
+    #: `{marco: {"vagas", "a_congelar"}}`: quantas vagas usam a extração daquele marco, e quais
+    #: ainda têm relação a congelar enquanto ela não é obtida (264, FR-16808).
+    extracoes: dict = field(default_factory=dict)
 
     # A apresentação do nível 1 mora em `providencias.py`; estas propriedades só a expõem.
     @property
@@ -2588,6 +2597,8 @@ class _Leitor:
         #: `{marco: (a leitura da relação, {lista: Celula})}`: a semente de um marco pergunta pela
         #: relação dos que usam a mesma extração, e cada um se lê uma vez.
         self._relacoes = {}
+        #: `{marco: {"vagas", "a_congelar"}}`: o que a extração de cada marco alcança (264).
+        self.extracoes = {}
 
     def _ler_participacao(self, ler):
         """`ler()`, ou `None` quando a porta da participação a recusa (182, sobre 127 e 138).
@@ -2698,6 +2709,7 @@ class _Leitor:
             alcance=self.alcance,
             formalizacao=formalizacao,
             etapas=self._etapas_do_edital(),
+            extracoes=self.extracoes,
             inscricoes={
                 "estado": self.periodo.estado,
                 "fim": self.periodo.fim,
@@ -3262,7 +3274,7 @@ class _Leitor:
             return
         por_lista = {_chave(linha["lista_id"]): linha["celulas"] for linha in indicador["linhas"]}
         sorteado = por_sorteio(marco)
-        sorteio_lido = self._sorteio(perfil, marco, expectativa) if sorteado else None
+        sorteio_lido = self._sorteio(perfil, marco) if sorteado else None
         governada_id = faixa.etapa_governada(marco.get("cutRule"))
         # **Sem a espera pela verificação** (225, FR-12768): ela segura a apuração da lista que
         # cederia a vaga, e não quem já foi analisado, apurado e chamado.
@@ -3445,16 +3457,28 @@ class _Leitor:
         base = reverse("interface:sorteio", args=[self.edital.id, marco_id])
         return com_ancora(f"{base}?lista={lista}" if lista else base, ancora(lista))
 
-    def _relacoes_do_sorteio(self, perfil, marco, expectativa):
-        """`(a leitura do marco, {lista: Celula} da relação)`, lida uma vez por marco."""
+    def _relacoes_do_sorteio(self, perfil, marco):
+        """`(a leitura do marco, {lista: Celula} da relação)`, lida uma vez por marco.
+
+        A recusa também se guarda: a mesma vaga é perguntada por todas as que usam a extração dela.
+        """
+        from processo_seletivo.shared.api.problems import DomainError
         from processo_seletivo.sorteios.application import previa
 
         marco_id = str(marco.get("id"))
-        if marco_id in self._relacoes:
-            return self._relacoes[marco_id]
-        lido = previa.recortes_do_marco(
-            edital=self.edital, perfil_id=perfil.get("id"), marco_id=marco_id, at=self.agora
-        )
+        guardada = self._relacoes.get(marco_id)
+        if isinstance(guardada, DomainError):
+            raise guardada
+        if guardada is not None:
+            return guardada
+        expectativa = expectativa_das_etapas(self.conteudo, [perfil])
+        try:
+            lido = previa.recortes_do_marco(
+                edital=self.edital, perfil_id=perfil.get("id"), marco_id=marco_id, at=self.agora
+            )
+        except DomainError as recusa:
+            self._relacoes[marco_id] = recusa
+            raise
         metodo = lido.get("metodo") or {}
         habilitacao_id = str(metodo.get("qualifyingStageId") or "")
         habilitacao = (
@@ -3482,47 +3506,44 @@ class _Leitor:
         self._relacoes[marco_id] = lido, relacoes
         return lido, relacoes
 
-    def _relacoes_a_congelar(self, perfil, marco, relacoes):
-        """`(deste marco, dos outros)`: as relações que quem conduz já pode congelar ou refazer.
+    def _da_mesma_extracao(self, marco):
+        """`[(Perfil, marco)]` dos **outros** marcos do Edital que declaram a mesma extração.
 
-        **A mesma extração semeia todo marco que a declara**, e observá-la por uma vaga condena a
-        relação de outra que ainda não foi congelada, quando a fonte publica a hora. Por isso os
-        outros marcos deste Edital com a mesma fonte e o mesmo concurso contam. A que espera uma
-        Etapa ou uma Retificação não segura ninguém.
+        A mesma extração semeia todos eles, e observá-la por uma vaga condena a relação de outra que
+        ainda não foi congelada, quando a fonte publica a hora.
         """
-        from processo_seletivo.shared.api.problems import DomainError
-
-        def quantas(celulas):
-            return sum(
-                1 for c in celulas.values() if c.situacao in A_PRATICAR and not c.quem_resolve
-            )
 
         def extracao(outro):
             metodo = outro.get("drawMethod") or {}
             return metodo.get("source"), str(metodo.get("occurrence") or "")
 
-        noutra = 0
-        for outro_perfil in self.conteudo.get("profiles") or []:
-            for outro in outro_perfil.get("classificationMilestones") or []:
-                if (
-                    outro.get("id") == marco.get("id")
-                    or not por_sorteio(outro)
-                    or extracao(outro) != extracao(marco)
-                ):
-                    continue
-                try:
-                    _, celulas = self._relacoes_do_sorteio(
-                        outro_perfil,
-                        outro,
-                        expectativa_das_etapas(self.conteudo, [outro_perfil]),
-                    )
-                except DomainError:
-                    # A recusa é do outro marco, e a célula dele a diz.
-                    continue
-                noutra += quantas(celulas)
-        return quantas(relacoes), noutra
+        return [
+            (perfil, outro)
+            for perfil in self.conteudo.get("profiles") or []
+            for outro in perfil.get("classificationMilestones") or []
+            if outro.get("id") != marco.get("id")
+            and por_sorteio(outro)
+            and extracao(outro) == extracao(marco)
+        ]
 
-    def _sorteio(self, perfil, marco, expectativa):
+    def _vagas_a_congelar(self, marco):
+        """`[(nome da vaga, endereço, quantas listas)]` das outras vagas da mesma extração com
+        relação que quem conduz já pode congelar ou refazer."""
+        from processo_seletivo.shared.api.problems import DomainError
+
+        vagas = []
+        for perfil, outro in self._da_mesma_extracao(marco):
+            try:
+                _, celulas = self._relacoes_do_sorteio(perfil, outro)
+            except DomainError:
+                # A recusa é do outro marco, e a célula dele a diz.
+                continue
+            pendentes = _a_congelar(celulas)
+            if pendentes:
+                vagas.append((perfil.get("name") or "", pendentes[0].url, len(pendentes)))
+        return vagas
+
+    def _sorteio(self, perfil, marco):
         from processo_seletivo.shared.api.problems import DomainError
 
         marco_id = str(marco.get("id"))
@@ -3537,7 +3558,7 @@ class _Leitor:
             return com_ancora(base, ancora) if self.alcance.consulta else ""
 
         try:
-            lido, relacoes = self._relacoes_do_sorteio(perfil, marco, expectativa)
+            lido, relacoes = self._relacoes_do_sorteio(perfil, marco)
         except DomainError as recusa:
             # A leitura dos recortes recusou: a tela diz por quê no alto dos recortes.
             impedida = _c(
@@ -3557,7 +3578,10 @@ class _Leitor:
         semente = situacao_da_semente(
             {
                 "alguma_congelada": any(r["congelada"] for r in lido["recortes"]),
-                "a_congelar": lambda: self._relacoes_a_congelar(perfil, marco, relacoes),
+                "a_congelar": lambda: (
+                    len(_a_congelar(relacoes)),
+                    sum(quantas for *_, quantas in self._vagas_a_congelar(marco)),
+                ),
                 "observada": _ocorrencia_valida(lido.get("ocorrencia")),
                 "sem_instante": lido.get("ocorrencia") is not None
                 and not _ocorrencia_valida(lido.get("ocorrencia")),
@@ -3569,6 +3593,20 @@ class _Leitor:
                 "url": da_tela("titulo-ocorrencia"),
             }
         )
+        espera = semente.situacao in (AGUARDA, DEPOIS) and semente.ato
+        self.extracoes[marco_id] = {
+            "vagas": len(
+                {
+                    str(perfil.get("id")),
+                    *(str(p.get("id")) for p, _ in self._da_mesma_extracao(marco)),
+                }
+            ),
+            # Quais são custa ler a relação de cada uma: só enquanto a semente espera, que é quando
+            # ainda há tempo de congelar.
+            "a_congelar": (
+                [(nome, url) for nome, url, _ in self._vagas_a_congelar(marco)] if espera else []
+            ),
+        }
         anulavel = {
             _chave(r["lista_id"] or None): bool(
                 r.get("relacoes_sucessoras")
