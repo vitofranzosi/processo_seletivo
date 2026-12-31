@@ -211,6 +211,7 @@ def publicar_resultado(
                 campo="natureza",
             )
 
+        _recusar_prazo_novo_depois_do_fim(processo, ato)
         projecao = compor(ato)
         esperada = assinatura_da_previa(ato=ato, publicacao_anterior=anterior, projecao=projecao)
         if (confirmacao_da_previa or "") != esperada:
@@ -352,6 +353,26 @@ def _recusar_declaracao(*, natureza, texto):
     # Fora da definitiva ela nunca teve função, e sempre foi descartada: o preliminar não afirma
     # que o prazo acabou.
     return ""
+
+
+def _recusar_prazo_novo_depois_do_fim(processo, ato):
+    """Com o Processo em estado final, não se abre prazo de recurso que ninguém poderia cumprir.
+
+    Divulgar o que já foi divulgado, mudando só a natureza, não abre prazo, e continua aceito; e o
+    marco que não admite recurso também (256, FR-16005).
+    """
+    from processo_seletivo.processos.domain.finalizacao import (
+        PROCESSO_FINAL,
+        recusa_do_processo_em_estado_final,
+    )
+    from processo_seletivo.recursos.domain.janela import janela_do_ato
+
+    if processo.status not in PROCESSO_FINAL:
+        return
+    if PublicacaoResultado.objects.filter(ato=ato).exists():
+        return
+    if janela_do_ato(ato, ato.marco_id) is not None:
+        raise recusa_do_processo_em_estado_final()
 
 
 def _causas_da_retificacao(ato, anterior):

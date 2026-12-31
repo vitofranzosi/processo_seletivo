@@ -66,8 +66,10 @@ def consultas(processo):
 # vigente e o conteúdo que ela cita, lidos de novo por recorte divulgado; nove consultas por Edital.
 #
 # 148 e 145 desde a `212`: o relatório não lê mais os sucessores do desfecho à parte.
-ORCAMENTO_DE_UM = 148
-POR_EDITAL = 145
+#
+# 153 e 150 desde a `256`: as quatro da confirmação do Edital e a dos atos por divulgar, por Edital.
+ORCAMENTO_DE_UM = 153
+POR_EDITAL = 150
 
 
 @pytest.mark.parametrize("escala", [1, 10])
