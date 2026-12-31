@@ -11,6 +11,7 @@ from processo_seletivo.interface import (
     documentacao,
     duvidas,
     duvidas_dos_visitantes,
+    edital_exportado,
     entrada_institucional,
     experimentar,
     guia_do_gps,
@@ -126,11 +127,11 @@ urlpatterns = [
         name="acessos-pessoa-reverter",
     ),
     path("acessos/conceder", acessos.conceder, {"nivel": "unidade"}, name="acessos-conceder"),
+    # Todos os papéis de uma pessoa na unidade, de uma vez: marcar concede, desmarcar revoga (254).
     path(
-        "acessos/vinculos/<uuid:vinculo_id>/revogar",
-        acessos.revogar,
-        {"nivel": "unidade"},
-        name="acessos-revogar",
+        "acessos/pessoas/<str:identificador>/papeis",
+        acessos.papeis_da_pessoa,
+        name="acessos-pessoa-papeis",
     ),
     path(
         "administracao-de-acessos",
@@ -453,6 +454,16 @@ urlpatterns = [
     # Partir de um arquivo de configuração (183): escolher e conferir, confirmar, e marcar um item
     # da importação como conferido. Fora do POST da etapa pela razão do reaproveitamento.
     path("editais/<uuid:edital_id>/importar", importacao.importar, name="importar"),
+    # O Edital exportado de outra instalação (255): a mesma porta de entrada, que reconhece o tipo
+    # do arquivo; a confirmação tem endereço próprio porque recebe o arquivo de novo (D-004).
+    path(
+        "editais/<uuid:edital_id>/importar/exportado",
+        edital_exportado.confirmar,
+        name="importar-exportado",
+    ),
+    # Exportar a configuração do Edital publicado ou encerrado (255): a página e, por POST, o
+    # arquivo. Fora da porta do não publicado: só existe para Edital já publicado.
+    path("editais/<uuid:edital_id>/exportar", edital_exportado.exportar, name="exportar-edital"),
     path(
         "editais/<uuid:edital_id>/importar/confirmar",
         importacao.importar_confirmar,

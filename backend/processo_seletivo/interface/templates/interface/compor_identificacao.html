@@ -39,8 +39,8 @@ condição não mudam.
       <a class="botao" href="{% url 'interface:reaproveitar' edital.id %}">Partir de um Edital anterior</a></li>
     {% endif %}
     {% if pode_importar %}
-    <li><strong>Partir de um arquivo de configuração</strong> — importe o que um arquivo traz do
-      edital em PDF; você confere antes de gravar.
+    <li><strong>Partir de um arquivo</strong> — o arquivo de um Edital exportado de outra instalação
+      do GPS, ou o arquivo de configuração feito a partir do edital em PDF; você confere antes de gravar.
       <a class="botao" href="{% url 'interface:importar' edital.id %}">Partir de um arquivo</a>
       <a class="acao" href="{% url 'interface:arquivo-de-configuracao' %}">Como obter o arquivo</a></li>
     {% endif %}

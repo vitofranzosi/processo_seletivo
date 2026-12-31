@@ -39,7 +39,10 @@ TETO_DA_PONTUACAO = 90
 #: 240 para o medido com ~20% de folga. O sorteio e a pontuação mediram 44 e 56, dentro dos tetos.
 #: **Em 26/12/2026 mede 185, no teto**: 17 das consultas são a apuração vigente lida de novo no
 #: mesmo recorte, e o achado A-2 diz onde se evita. Estourou? Comece por ela, e não pelo número.
-TETO_DA_CONVOCACAO = 185
+#: **A `255` acrescenta 1, fixa**: o registro da importação, lido da trilha, para o lembrete do que
+#: o Edital de origem tinha configurado depois de publicar (FR-15951). Uma consulta por página, que
+#: não cresce com nada — e, como o teto estava no medido, ele sobe com ela.
+TETO_DA_CONVOCACAO = 186
 
 
 def consultas_do_detalhe(client, edital):

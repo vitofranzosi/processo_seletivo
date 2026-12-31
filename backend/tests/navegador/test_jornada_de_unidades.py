@@ -73,14 +73,15 @@ def test_de_unidade_inexistente_a_processo_criado(jornada):
     # Ações — o Bruno entra e concede o Gestor à Carla.
     jornada.entrar(bruno, "bruno", **BRUNO)
     bruno.get_by_role("link", name="Acessos da unidade").click()
-    bruno.get_by_role("link", name="Conceder acesso").click()
+    bruno.get_by_role("link", name="Conceder ou alterar acesso").click()
     bruno.get_by_label("Nome ou e-mail da pessoa").fill("carla")
     bruno.get_by_role("button", name="Buscar").click()
-    bruno.get_by_label("Papel").select_option(label="Gestor")
-    bruno.get_by_role("button", name="Conferir a concessão a Carla Gestora").click()
+    bruno.get_by_role("link", name="Escolher Carla Gestora").click()
+    bruno.get_by_label("Gestor", exact=True).check()
+    bruno.get_by_role("button", name="Conferir alterações").click()
     bruno.get_by_label("Motivo").fill("Memorando 1/2026")
-    bruno.get_by_role("button", name="Confirmar a concessão").click()
-    expect(bruno.get_by_text("Acesso concedido")).to_be_visible()
+    bruno.get_by_role("button", name="Confirmar a alteração").click()
+    expect(bruno.get_by_text("Papéis alterados")).to_be_visible()
 
     # Ações — a Carla cria o primeiro Processo do Campus Serra.
     jornada.entrar(carla, "carla", **CARLA)

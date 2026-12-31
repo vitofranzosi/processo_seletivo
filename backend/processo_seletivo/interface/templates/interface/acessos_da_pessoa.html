@@ -29,6 +29,7 @@
 </section>
 
 {% if pode_agir %}
+<p><a class="botao" href="{% url 'interface:acessos-pessoa-papeis' pessoa.username %}">Alterar os papéis</a></p>
 <form method="post" action="{% if suspensao %}{% url 'interface:acessos-pessoa-reverter' pessoa.username %}{% else %}{% url 'interface:acessos-pessoa-suspender' pessoa.username %}{% endif %}">
   {% csrf_token %}
   <input type="hidden" name="acao" value="conferir">

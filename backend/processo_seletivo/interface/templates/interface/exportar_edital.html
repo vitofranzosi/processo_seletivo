@@ -1,0 +1,87 @@
+{% extends "interface/base.html" %}{% load interface_extras estaticos %}
+{% block titulo %}Exportar a configuração — Edital {{ edital.number }}/{{ edital.year }}{% endblock %}
+{% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/telas/importacao.css' %}">{% endblock %}
+{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} {% include "interface/_ate_o_edital_na_trilha.html" %} <a href="{{ voltar }}">Edital {{ edital.number }}/{{ edital.year }}</a> › <span aria-current="page">Exportar a configuração</span></nav>{% endblock %}
+{% block conteudo %}
+<h1>Exportar a configuração</h1>
+<p class="sub">Edital {{ edital.number }}/{{ edital.year }} — {{ edital.title }}</p>
+
+{% comment %}
+A tela de exportar (255, UX-4701). **Não pede escolha nenhuma**: a versão que vale é uma só, a que
+vigora agora. Diz três coisas separadas (FR-15903), porque o arquivo é fiel ao que foi publicado
+(D-002): o que ele contém, o que está nele e não será aplicado no destino, e o que não está nele.
+Baixar é POST, porque grava o registro da exportação (D-010), e a página continua aqui.
+{% endcomment %}
+{% if erro %}<p class="erro" role="alert"><strong>Este Edital não pode ser exportado.</strong> {{ erro }}</p>{% endif %}
+
+<section class="cartao" aria-labelledby="o-que-e-titulo">
+  <h2 id="o-que-e-titulo">O que é o arquivo</h2>
+  <p>O arquivo leva <strong>a configuração que vale hoje</strong> neste Edital, para começar um Edital novo em outra
+    instalação do GPS — a de produção, por exemplo. Lá ele entra como rascunho, e quem importa confere tudo antes de
+    submeter. <strong>Ele não leva nada do que aconteceu nesta seleção.</strong></p>
+  <dl class="ficha-do-arquivo">
+    <div><dt>Edital</dt><dd>{{ edital.number }}/{{ edital.year }} — {{ edital.title }}</dd></div>
+    <div><dt>Situação</dt><dd>{{ situacao }}{% if retificacoes %}, com {{ retificacoes|contagem:"Retificação em vigor,Retificações em vigor" }}{% endif %}</dd></div>
+    <div><dt>Versão exportada</dt><dd>A que vigora hoje, desde {{ previa.versao.valid_from|date:"d/m/Y" }}{% if retificacoes %}: o que as Retificações em vigor mudaram vai no arquivo{% endif %}</dd></div>
+  </dl>
+  {% for instante in previa.retificacoes_futuras %}
+  <p class="aviso" role="status"><strong>Há uma Retificação publicada que só passa a valer em {{ instante|date:"d/m/Y" }}.</strong>
+    Ela não vai neste arquivo. Para levá-la, exporte a partir dessa data.</p>
+  {% endfor %}
+</section>
+
+<section aria-labelledby="contem-titulo">
+  <h2 id="contem-titulo">O que o arquivo contém</h2>
+  <p class="resumo-da-importacao">
+    {{ previa.resumo.perfis|contagem:"Perfil,Perfis" }} · {{ previa.resumo.vagas|contagem:"vaga imediata,vagas imediatas" }}
+    · {{ previa.resumo.modalidades|contagem:"Modalidade,Modalidades" }}
+    · {{ previa.resumo.eventos|contagem:"Evento,Eventos" }} · {{ previa.resumo.etapas|contagem:"Etapa,Etapas" }}
+    {% if previa.resumo.criterios %}· {{ previa.resumo.criterios|contagem:"critério do barema,critérios do barema" }}{% endif %}
+    {% if previa.resumo.marcos %}· a Classificação de cada Perfil{% endif %}
+    · {{ previa.resumo.documentos|contagem:"documento,documentos" }} · {{ previa.resumo.secoes|contagem:"seção de texto,seções de texto" }}
+    · {{ previa.resumo.anexos|contagem:"anexo,anexos" }}{% if previa.anexos %} ({{ anexos_em_mb }}){% endif %}
+  </p>
+  <p>O conteúdo vai <strong>como foi publicado</strong>: os Perfis e o quadro de vagas, o Cronograma, as Etapas, a
+    Classificação, os documentos exigidos, o texto das seções e os anexos, com os arquivos.</p>
+  <p class="ajuda">Os textos e os anexos vão como estão publicados, com tudo o que neles houver. Se um texto ou um anexo
+    cita o nome de uma pessoa, o nome vai junto.</p>
+</section>
+
+<section aria-labelledby="nao-aplica-titulo">
+  <h2 id="nao-aplica-titulo">O que está no arquivo e não será aplicado no outro Edital</h2>
+  <ul class="lista-da-importacao">
+    <li>O número, o título e a descrição deste Edital. O outro Edital fica com os dele.</li>
+    <li>O contato deste Edital. O outro fica com o dele.</li>
+    <li>A extração do sorteio. Ela é de cada certame, e se declara de novo lá.</li>
+    <li>A situação dos Eventos. Lá, todos entram como planejados.</li>
+  </ul>
+</section>
+
+<section aria-labelledby="nao-esta-titulo">
+  <h2 id="nao-esta-titulo">O que não está no arquivo</h2>
+  <ul class="lista-da-importacao">
+    <li><strong>Nada de candidatos:</strong> inscrições, documentos enviados, avaliações, resultados, sorteios realizados, recursos, convocações, matrículas e avisos.</li>
+    <li><strong>Nada da equipe:</strong> a comissão, a alocação por Etapa, quem atuou e a trilha.</li>
+    <li><strong>O que é desta instalação:</strong> a unidade e o cabeçalho, a autoridade que assinou e os modelos de aviso.</li>
+    <li><strong>O que se configura depois de publicar:</strong> a agenda das Etapas, as orientações da convocação e a formalização. O arquivo só avisa quais delas existiam aqui, para quem importar lembrar de refazê-las.</li>
+  </ul>
+</section>
+
+<form method="post" action="{% url 'interface:exportar-edital' edital.id %}">
+  {% csrf_token %}
+  <p class="acoes">{% if not previa.recusa %}<button type="submit" class="botao">Baixar o arquivo</button>{% endif %}
+    <a class="acao" href="{{ voltar }}">Voltar ao Edital</a></p>
+</form>
+<p class="ajuda">Baixar grava um registro na trilha deste Edital: quem exportou e quando. O GPS não guarda o arquivo.{% if ultima %}
+  A última exportação foi em {{ ultima.occurred_at|date:"d/m/Y H:i" }}, por {% nome_de_pessoa ultima.actor_subject %}.{% endif %}</p>
+
+<section class="cartao" aria-labelledby="usar-titulo">
+  <h2 id="usar-titulo">Como usar na outra instalação</h2>
+  <ol class="passos-da-orientacao">
+    <li>Na outra instalação, o Gestor cria o Processo e o Edital, com o número e o título de lá.</li>
+    <li>Na primeira etapa da composição, em “Como começar este Edital”, escolha <strong>Partir de um arquivo</strong> e envie o arquivo baixado.</li>
+    <li>O GPS mostra o que entra, o que difere entre as duas instalações e o que pede revisão. Nada é gravado antes de você confirmar, e nada é publicado pela importação.</li>
+  </ol>
+  <p class="ajuda">Se esta instalação for atualizada antes da outra, atualize a outra antes de importar: uma versão mais antiga do GPS não lê o arquivo de uma mais nova.</p>
+</section>
+{% endblock %}

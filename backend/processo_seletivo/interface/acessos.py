@@ -1,15 +1,14 @@
 """As telas de gestão de acessos: a da unidade e a institucional (107).
 
-**Um par de views, dois níveis** (`D-002`). A unidade concede os papéis operacionais na unidade
-ativa de quem opera; o institucional concede o Administrador de acessos de uma unidade escolhida. A
-jornada é a mesma — buscar a pessoa, conferir, confirmar com motivo —, e duas cópias divergiriam na
-primeira correção.
+**Dois níveis** (`D-002`). O institucional concede e revoga um papel só, o Administrador de acessos,
+numa unidade escolhida. A unidade define, de uma vez, os papéis que uma pessoa tem ali (254): marcar
+é conceder, desmarcar é revogar. A lista e a busca são comuns aos dois.
 
 **As telas pedem capacidade, e não papel** (`D-001`): quem concede na unidade é proposta da `106`, e
 se o usuário decidir que o Gestor concede, muda o catálogo e nenhuma linha daqui.
 
 **Nada grava antes da confirmação, e a confirmação não confia na primeira etapa** (`D-003`). O
-envio `conferir` só lê; o `confirmar` chama `conceder` ou `revogar` da `106`, que reconferem tudo
+envio `conferir` só lê; o `confirmar` chama os comandos de `seguranca`, que reconferem tudo
 sob a trava e gravam o ato e a trilha na mesma transação. A unidade do nível da unidade nunca vem
 do formulário (`FR-3109`).
 
@@ -46,14 +45,26 @@ from processo_seletivo.shared.api.problems import DomainError
 # já têm a frase da tela de entrada (075); os dois daqui são os do catálogo de acesso.
 ALCANCE_DOS_PAPEIS_DE_ACESSO = {
     INTEGRANTE: (
-        "Atua na unidade só no que a comissão lhe atribuir, sem permissão sistêmica. É este "
-        "vínculo que deixa a comissão alcançá-la."
+        "Entra na unidade sem permissão nenhuma. Quem integra uma comissão já entra por ela, e "
+        "não precisa deste papel."
     ),
     ADMINISTRADOR_DE_ACESSOS: (
         "Concede e revoga os papéis operacionais da unidade, e consulta quem atua nela. Não conduz "
         "Processo nem Edital, e não concede papel de acesso."
     ),
 }
+
+# Os papéis que a unidade concede, pela natureza do trabalho (254, FR-15802). A suíte cobra que cada
+# papel concedível esteja em um grupo, e em um só.
+GRUPOS_DE_PAPEIS = (
+    ("Edital e publicação", ("elaborador", "homologador", "publicador")),
+    ("Recursos", ("julgador",)),
+    ("Condução dos Processos", ("gestor",)),
+    ("Depois da convocação", ("formalizacao", "exportador")),
+    ("Atendimento, captação e divulgação", ("apoio", "captacao", "comunicacao")),
+    ("Consulta e outros", ("auditor", "participante-piloto-assistente", INTEGRANTE)),
+)
+CADEIA_DO_EDITAL = {"elaborador", "homologador", "publicador"}
 
 
 @dataclass(frozen=True)
@@ -68,7 +79,6 @@ class Nivel:
     base_conceder: str
     rota: str
     rota_conceder: str
-    rota_revogar: str
 
     @property
     def institucional(self):
@@ -101,7 +111,6 @@ UNIDADE = Nivel(
     base_conceder="conceder e revogar os acessos da unidade",
     rota="interface:acessos",
     rota_conceder="interface:acessos-conceder",
-    rota_revogar="interface:acessos-revogar",
 )
 INSTITUCIONAL = Nivel(
     chave="institucional",
@@ -112,7 +121,6 @@ INSTITUCIONAL = Nivel(
     base_conceder="administrar os acessos das unidades",
     rota="interface:administracao-de-acessos",
     rota_conceder="interface:administracao-de-acessos-conceder",
-    rota_revogar="interface:administracao-de-acessos-revogar",
 )
 NIVEIS = {UNIDADE.chave: UNIDADE, INSTITUCIONAL.chave: INSTITUCIONAL}
 
@@ -203,7 +211,14 @@ def lista(request, nivel):
         for linha in grupo["vinculos"]:
             linha["quem_concedeu"] = autores.get(linha["vinculo"].concedido_por, "")
     catalogo = acessos.catalogo()
-    da_unidade = {} if nivel.institucional else _alem_dos_papeis(ator)
+    da_unidade = {}
+    if not nivel.institucional:
+        linhas = grupos[0]["vinculos"]
+        da_unidade = {
+            **_alem_dos_papeis(ator),
+            "pessoas": _por_pessoa(linhas, ator, pode_conceder),
+            "por_papel": _por_papel(linhas) if request.GET.get("ver") == "papel" else None,
+        }
     return render(
         request,
         "interface/acessos.html",
@@ -302,6 +317,38 @@ def _alem_dos_papeis(ator):
     }
 
 
+def _por_pessoa(linhas, ator, pode_conceder):
+    """Uma linha por pessoa, com todos os papéis dela (254, FR-15800)."""
+    pessoas = {}
+    for linha in linhas:
+        pessoa = linha["vinculo"].pessoa
+        dela = pessoas.setdefault(
+            pessoa.username,
+            {
+                "identificador": pessoa.username,
+                "nome": linha["pessoa"],
+                "email": linha["email"],
+                "suspensa": linha["suspensa"],
+                "papeis": [],
+                "alteravel": pode_conceder and pessoa.username != ator.subject,
+            },
+        )
+        dela["papeis"].append(linha["papel"])
+    return sorted(pessoas.values(), key=lambda p: (p["nome"].casefold(), p["identificador"]))
+
+
+def _por_papel(linhas):
+    """A mesma leitura ao contrário: quem tem cada papel, e os papéis sem ninguém (FR-15800)."""
+    quem = {}
+    for linha in linhas:
+        quem.setdefault(linha["papel"], []).append(linha)
+    nomes = [papel["nome"] for papel in UNIDADE.papeis()]
+    return [
+        {"papel": nome, "linhas": sorted(quem.get(nome, []), key=lambda i: i["pessoa"].casefold())}
+        for nome in [*nomes, *(nome for nome in quem if nome not in nomes)]
+    ]
+
+
 def _linha(nivel, vinculo, ator, pode_conceder):
     """Um vínculo vigente na tela, e se o ator pode revogá-lo daqui (`FR-3111`).
 
@@ -329,13 +376,13 @@ def _linha(nivel, vinculo, ator, pode_conceder):
 
 @require_http_methods(["GET", "POST"])
 def conceder(request, nivel):
-    """Buscar, conferir e confirmar uma concessão (`FR-3108` a `FR-3119`)."""
+    """Buscar a pessoa; no institucional, também conferir e confirmar (`FR-3108` a `FR-3119`)."""
     nivel = NIVEIS[nivel]
     ator = _ator_do_nivel(request, nivel, nivel.conceder, nivel.base_conceder)
     if ator is None:
         return identidade.pedir_identificacao(request)
     acao = request.POST.get("acao", "") if request.method == "POST" else ""
-    if acao in ("conferir", "confirmar"):
+    if nivel.institucional and acao in ("conferir", "confirmar"):
         return _concessao(request, nivel, ator, acao)
     termo = request.POST.get("termo", "") if acao == "buscar" else ""
     pessoas, ha_mais = acessos.buscar_pessoas(
@@ -372,9 +419,8 @@ def _concessao(request, nivel, ator, acao):
         raise DomainError(
             acessos.PAPEL_INEXISTENTE, "Escolha um dos papéis que esta tela concede.", 422
         )
-    # A unidade do nível da unidade é a ativa, e nunca o formulário (`FR-3109`); a do institucional
-    # é a escolhida, e a concessão a confere contra as unidades registradas e ativas.
-    escopo = request.POST.get("unidade", "") if nivel.institucional else ator.institution_scope
+    # A unidade é a escolhida, e a concessão a confere contra as registradas e ativas.
+    escopo = request.POST.get("unidade", "")
     contexto = _contexto_da_confirmacao(nivel, "conceder", pessoa, escopo, papel)
     erro, status, codigo = "", 200, ""
     try:
@@ -410,16 +456,15 @@ def revogar(request, nivel, vinculo_id):
     ator = _ator_do_nivel(request, nivel, nivel.conceder, nivel.base_conceder)
     if ator is None:
         return identidade.pedir_identificacao(request)
-    # O vínculo se procura **no escopo do nível**, na própria consulta (`FR-487` da `033`): o de
-    # outra unidade, ou o de outro papel no institucional, é indistinguível de inexistente.
+    # O vínculo se procura **pelo papel do nível**, na própria consulta (`FR-487` da `033`): o de
+    # outro papel é indistinguível de inexistente.
     from processo_seletivo.seguranca.models import Vinculo
 
-    encontrados = Vinculo.objects.select_related("pessoa").filter(pk=vinculo_id)
-    if nivel.institucional:
-        encontrados = encontrados.filter(papel=ADMINISTRADOR_DE_ACESSOS)
-    else:
-        encontrados = encontrados.filter(escopo=ator.institution_scope)
-    vinculo = encontrados.first()
+    vinculo = (
+        Vinculo.objects.select_related("pessoa")
+        .filter(pk=vinculo_id, papel=ADMINISTRADOR_DE_ACESSOS)
+        .first()
+    )
     if vinculo is None:
         raise Http404
     acao = request.POST.get("acao", "")
@@ -467,8 +512,7 @@ def _contexto_da_confirmacao(nivel, ato, pessoa, escopo, papel, *, vinculo=None)
         consequencias = [
             f"{nome} perde o papel {nome_do_papel} em {unidade} na próxima ação que fizer na "
             "gestão, mesmo com a sessão aberta.",
-            "A presidência ou a participação em comissão não devolvem o acesso: sem papel vigente "
-            "na unidade, a pessoa não age nela por caminho nenhum.",
+            "Os outros papéis dela na unidade e as comissões que integra continuam valendo.",
             "A revogação fica registrada ao lado da concessão, que não se apaga. Para devolver o "
             "acesso, concede-se de novo.",
         ]
@@ -482,11 +526,90 @@ def _contexto_da_confirmacao(nivel, ato, pessoa, escopo, papel, *, vinculo=None)
         "consequencias": consequencias,
         "vinculo": vinculo,
         "acao_do_formulario": (
-            reverse(nivel.rota_revogar, args=[vinculo.pk])
+            reverse("interface:administracao-de-acessos-revogar", args=[vinculo.pk])
             if vinculo is not None
             else reverse(nivel.rota_conceder)
         ),
     }
+
+
+# --- Os papéis de uma pessoa na unidade, numa operação (254) -------------------------------------
+
+
+@require_http_methods(["GET", "POST"])
+def papeis_da_pessoa(request, identificador):
+    """Marcar o que a pessoa passa a ter, conferir e gravar de uma vez (FR-15801 a FR-15806)."""
+    ator = _ator_do_nivel(request, UNIDADE, GERIR, UNIDADE.base_conceder)
+    if ator is None:
+        return identidade.pedir_identificacao(request)
+    pessoa = _pessoa_da_rota(identificador)
+    if pessoa is None:
+        raise Http404
+    if request.method == "GET" and pessoa.username == ator.subject:
+        # Ninguém altera o próprio acesso: a página dela só mostra. O envio, o comando recusa.
+        return redirect("interface:acessos-pessoa", identificador)
+    escopo = ator.institution_scope
+    marcados = tinha = {v.papel for v in acessos.papeis_na_unidade(pessoa, escopo)}
+    if request.method == "POST":
+        marcados, tinha = set(request.POST.getlist("papel")), set(request.POST.getlist("tinha"))
+        if not marcados | tinha <= {papel["chave"] for papel in UNIDADE.papeis()}:
+            raise DomainError(
+                acessos.PAPEL_INEXISTENTE, "Escolha entre os papéis que esta tela concede.", 422
+            )
+    # `corrigir` volta ao formulário com as marcas; só os outros dois perguntam ao domínio.
+    acao = request.POST.get("acao", "")
+    alteracao, erro, status = None, "", 200
+    pedido = {"pessoa": pessoa, "escopo": escopo, "papeis": marcados, "tinha": tinha}
+    try:
+        if acao in ("conferir", "confirmar"):
+            alteracao = acessos.conferir_alteracao(ator, **pedido)
+        if acao == "confirmar":
+            acessos.alterar_papeis(
+                ator,
+                **pedido,
+                motivo=request.POST.get("motivo", ""),
+                now=timezone.now(),
+                correlation_id=getattr(request, "correlation_id", ""),
+            )
+            return redirect(f"{reverse(UNIDADE.rota)}?feito=alterado")
+    except DomainError as recusa:
+        erro, status = recusa.detail, recusa.status
+        if recusa.code != acessos.MOTIVO_OBRIGATORIO:
+            alteracao = None
+        if recusa.code == acessos.ACESSO_MUDOU:
+            # Recomeça do que vale agora: manter as marcas proporia retirar um papel que quem opera
+            # nunca viu.
+            marcados = tinha = {v.papel for v in acessos.papeis_na_unidade(pessoa, escopo)}
+    contexto = {
+        "nivel": UNIDADE,
+        "nome_da_unidade": _nome_da_unidade(escopo),
+        "pessoa": pessoa,
+        "nome": acessos.nome_legivel(pessoa),
+        "marcados": sorted(marcados),
+        "tinha": sorted(tinha),
+        "comissoes": comissoes_que_abrem(escopo, subject=pessoa.username),
+        "erro": erro,
+    }
+    if alteracao is None:
+        contexto["grupos"] = [(titulo, _papeis(chaves)) for titulo, chaves in GRUPOS_DE_PAPEIS]
+        return render(request, "interface/acessos_papeis.html", contexto, status=status)
+    novos, retirados = alteracao
+    contexto.update(
+        novos=_papeis(novos),
+        retirados=_papeis(vinculo.papel for vinculo in retirados),
+        continua=_papeis(sorted(marcados & tinha)),
+        total=len(novos) + len(retirados),
+        fecha_a_cadeia=CADEIA_DO_EDITAL <= marcados,
+        motivo=request.POST.get("motivo", ""),
+    )
+    return render(request, "interface/acessos_papeis_conferir.html", contexto, status=status)
+
+
+def _papeis(chaves):
+    catalogo = acessos.catalogo()
+    return [
+        {"chave": chave, "nome": catalogo[chave][0], "alcance": alcance(chave)} for chave in chaves
+    ]
 
 
 @require_http_methods(["GET"])
