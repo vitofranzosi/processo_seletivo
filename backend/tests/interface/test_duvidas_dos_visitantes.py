@@ -269,6 +269,20 @@ def test_todas_traz_o_universo_inclusive_o_que_esclareceu_e_o_que_falhou(client,
     assert "O assistente pode não ter encontrado o que está no Edital" not in corpo
 
 
+def test_a_versao_anterior_se_diz_da_resposta_e_nao_da_falha(client, edital):
+    antiga = {"versao": uuid.uuid4()}
+    falha = {"estado": INDISPONIVEL, "tipo": "", "trechos": None, "fontes_citadas": None}
+    _troca(edital, "Respondida antes", ha=timedelta(hours=1), **antiga)
+    _troca(edital, "Falhou antes", ha=timedelta(hours=2), **antiga, **falha)
+    _gestor(client)
+
+    corpo = _abrir(client, edital, "?mostrar=todas")
+
+    aviso = "Respondida sobre uma versão anterior deste Edital."
+    assert aviso in corpo[corpo.index("Respondida antes") : corpo.index("Falhou antes")]
+    assert aviso not in corpo[corpo.index("Falhou antes") :]
+
+
 def test_pergunta_vazia_ou_longa_demais_nao_quebra_a_lista(client, edital, settings):
     settings.ASSISTENTE_PERGUNTA_MAXIMA = 20
     recusada = {"estado": "PERGUNTA_RECUSADA", "tipo": "", "trechos": None, "fontes_citadas": None}

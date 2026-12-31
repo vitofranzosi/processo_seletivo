@@ -43,7 +43,7 @@ O que os visitantes perguntaram ao assistente (258). O resumo, a lista e as tabe
       <summary><span class="pergunta-feita">{{ p.pergunta }}</span> <span class="meta">{{ p.quando|date:"d/m/Y, H:i" }}</span>
         <span class="marcas-da-duvida"><span class="situacao {% if p.nao_encontrada %}s-EM_REVISAO{% else %}s-EM_ELABORACAO{% endif %}">{{ p.tipo }}</span>{% if p.esclareceu is False %} <span class="situacao nao-esclareceu">Não esclareceu</span>{% elif p.esclareceu %} <span class="situacao esclareceu">Esclareceu</span>{% endif %}</span></summary>
       <div class="duvida-aberta">
-        {% if p.anterior %}<p class="aviso">Respondida sobre uma versão anterior deste Edital.</p>{% endif %}
+        {% if p.anterior and p.respondida %}<p class="aviso">Respondida sobre uma versão anterior deste Edital.</p>{% endif %}
         {% if not p.respondida %}
         <h3>O que o visitante leu, no lugar da resposta</h3>
         <p>{{ p.falha }}</p>

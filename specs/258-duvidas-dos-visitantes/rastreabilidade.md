@@ -21,7 +21,7 @@ Caminhos relativos a `backend/tests/`. `retencao` é `integration/duvidas/test_r
 | FR-16214 | `gestao::test_o_resumo_e_a_tabela_fecham_entre_si` |
 | FR-16215 | `gestao::test_a_lista_traz_cada_pergunta_uma_vez_e_os_filtros_a_repartem`, `gestao::test_resposta_barrada_nao_mostra_o_texto_que_ninguem_leu` |
 | FR-16216 | `gestao::test_a_lista_traz_cada_pergunta_uma_vez_e_os_filtros_a_repartem` |
-| FR-16217 | `gestao::test_a_resposta_com_trecho_que_nao_esclareceu_abre_com_a_resposta_e_a_fonte`; a versão anterior vem da mesma leitura do painel |
+| FR-16217 | `gestao::test_a_resposta_com_trecho_que_nao_esclareceu_abre_com_a_resposta_e_a_fonte`, `gestao::test_a_versao_anterior_se_diz_da_resposta_e_nao_da_falha` |
 | FR-16218 | `gestao::test_pagina_de_vinte_em_vinte_e_o_filtro_continua` |
 | FR-16219 | `gestao::test_o_resumo_e_a_tabela_fecham_entre_si` |
 | FR-16220 | `retencao::test_a_parte_conta_uma_vez_por_resposta_e_so_o_que_e_do_edital` |
