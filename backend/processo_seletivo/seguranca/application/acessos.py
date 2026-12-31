@@ -16,17 +16,14 @@ from dataclasses import dataclass
 from django.contrib.auth import get_user_model
 from django.db import IntegrityError, connection, transaction
 from django.db.models import (
-    Case,
     CharField,
     Count,
     Exists,
     F,
-    IntegerField,
     OuterRef,
     Q,
     UUIDField,
     Value,
-    When,
 )
 from django.db.models.functions import Cast, Lower
 
@@ -743,9 +740,9 @@ def processos_da_unidade(ator, busca=""):
             )
         )
         .only("id", "institutional_code", "title", "status", "institution_scope")
-        # Primeiro onde alguém já tem papel, que é o que se confere; em cada parte, os mais novos.
-        .annotate(vazio=Case(When(pessoas=0, then=1), default=0, output_field=IntegerField()))
-        .order_by("vazio", "-created_at", "id")
+        # Os mais novos primeiro (260): é o recém-criado que espera a equipe. Antes vinha quem já
+        # tinha alguém, e entre 61 Processos o novo caía na 39ª posição.
+        .order_by("-created_at", "id")
     )
 
 

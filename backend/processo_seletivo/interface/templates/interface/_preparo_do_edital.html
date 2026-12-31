@@ -1,0 +1,17 @@
+{% comment %}
+O próximo passo do Edital por elaborar, para quem conduz (260, FR-16405): quem já pode, ou a quem
+pedir; o que falta depois, sem tom de alerta; e o caminho para a tabela inteira. Nada disto impede ato.
+{% endcomment %}
+<div class="preparo-do-edital">
+  {% if preparo.elaboram %}
+  {% if not elaboravel %}<p class="proximo-passo"><strong>O Edital <a href="{% url 'interface:detalhe' preparo.edital.id %}">{{ preparo.edital.number }}/{{ preparo.edital.year }}</a> já pode ser elaborado.</strong> Quem pode: {{ preparo.elaboram }}.</p>{% endif %}
+  {% else %}
+  <p class="proximo-passo"><strong class="falta-agora">Ninguém pode elaborar o Edital <a href="{% url 'interface:detalhe' preparo.edital.id %}">{{ preparo.edital.number }}/{{ preparo.edital.year }}</a> ainda.</strong></p>
+  {% endif %}
+  {% if preparo.depois %}<p>Para publicar, {% if preparo.elaboram %}ainda {% endif %}será preciso {{ preparo.depois }}.</p>{% endif %}
+  {% if preparo.sozinha %}<p>Para publicar, será preciso outra pessoa: só {{ preparo.sozinha }} elabora, homologa e publica, e quem enviou e homologou o Edital não o publica.</p>{% endif %}
+  {% if preparo.falta_alguem and not pode_conceder %}<p>{% if preparo.administram %}Peça o acesso a {{ preparo.administram|join:", " }}.{% else %}A unidade não tem quem conceda acessos. Peça à administração institucional.{% endif %}</p>{% endif %}
+  {% if sem_presidencia and not constituir_comissao %}<p class="ajuda">A comissão ainda não tem quem presida. Só fará falta para avaliar as inscrições.</p>{% endif %}
+  <p class="preparo-acoes">{% if preparo.falta_alguem and pode_conceder %}<a class="botao{% if elaboravel %} secundario{% endif %}" href="{% url 'interface:acessos-conceder' %}?processo={{ processo.id }}">Conceder acesso neste Processo</a>{% endif %}
+    {% if pode_gerir_comissao %}<a class="acao" href="{% url 'interface:comissao' processo.id %}">Ver equipe e responsabilidades</a>{% endif %}</p>
+</div>

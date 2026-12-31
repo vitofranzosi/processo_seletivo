@@ -16,6 +16,10 @@ do formulário (`FR-3109`).
 Processo, que vem do endereço (`?processo=`). Por isso ele não passa pela porta do não publicado
 (112), e o que se mostra dele aqui é só o código e o título.
 
+**Quem, onde e o quê, numa página** (260). As duas primeiras respostas moram no endereço, e cada
+escolha pede a página de novo: os papéis marcados são sempre os que a pessoa tem naquele lugar, e
+nenhuma marca atravessa a troca de pessoa ou de alcance.
+
 **Só a sessão institucional chega aqui** (`FR-3127`). A demonstração não tem as capacidades de
 acesso — o seletor desenha só os papéis do `PAPEIS` —, e a conferência de origem é a segunda
 barreira, para o dia em que alguém as acrescentar ao mapa.
@@ -26,7 +30,7 @@ from urllib.parse import urlencode
 from uuid import UUID
 
 from django.core.paginator import Paginator
-from django.http import Http404
+from django.http import Http404, HttpResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -199,13 +203,30 @@ def _exigir_a_mesma_unidade(request, ator):
     só confere: a unidade do ato continua sendo a da sessão (`FR-3109`).
     """
     if request.POST.get("unidade") != ator.institution_scope:
-        raise DomainError(
-            "unidade_trocada",
-            "Esta página foi aberta em outra unidade, e agora você está em "
-            f"{_nome_da_unidade(ator.institution_scope)}. Nada foi gravado. Recomece por Acessos "
-            "da unidade.",
-            409,
-        )
+        _recusar_outra_unidade(ator)
+
+
+def _recusar_outra_unidade(ator):
+    raise DomainError(
+        "unidade_trocada",
+        "Esta página foi aberta em outra unidade, e agora você está em "
+        f"{_nome_da_unidade(ator.institution_scope)}. Nada foi gravado. Recomece por Acessos "
+        "da unidade.",
+        409,
+    )
+
+
+def _escolha_de_outra_unidade(request, ator):
+    """A mesma conferência nas escolhas de quem e onde, que são endereços (260, FR-16404).
+
+    Sem ela, trocar a unidade em outra aba faria as escolhas seguirem na outra, sob o nome da
+    primeira. O htmx não mostra resposta de recusa: ele abre a página inteira, que recusa.
+    """
+    if request.GET.get("unidade", ator.institution_scope) == ator.institution_scope:
+        return None
+    if request.headers.get("HX-Request") == "true":
+        return HttpResponse(headers={"HX-Redirect": request.get_full_path()})
+    return _recusar_outra_unidade(ator)
 
 
 def _endereco(rota, *args, **parametros):
@@ -308,20 +329,24 @@ def lista(request, nivel):
 
 
 POR_PAGINA = 20
+#: Quantos Processos a página de conceder oferece por vez (260): os mais novos, ou os da busca.
+SUGERIDOS = 5
+
+
+def _busca_de_processo(request):
+    return (request.GET.get("q") or "").replace("\x00", "").strip()[:100]
 
 
 def _escolher_o_processo(request, ator):
-    """A busca do Processo em que o papel vale, por código ou título (259).
+    """Os Processos em andamento, para consultar quem tem papel em cada um (259).
 
-    Uma unidade tem dezenas deles em andamento: uma página por vez, primeiro os que já têm alguém.
-    Com `pessoa`, a escolha leva direto aos papéis dela ali.
+    Uma unidade tem dezenas deles: busca por código ou título, e uma página por vez.
     """
-    busca = (request.GET.get("q") or "").replace("\x00", "").strip()[:100]
-    pessoa = _pessoa_da_rota(request.GET.get("pessoa", ""))
+    busca = _busca_de_processo(request)
     pagina = Paginator(acessos.processos_da_unidade(ator, busca), POR_PAGINA).get_page(
         request.GET.get("pagina")
     )
-    da_busca = {"em": "processo", "q": busca, "pessoa": pessoa.username if pessoa else ""}
+    da_busca = {"em": "processo", "q": busca}
     return render(
         request,
         "interface/acessos_processos.html",
@@ -329,19 +354,11 @@ def _escolher_o_processo(request, ator):
             "nivel": UNIDADE,
             "nome_da_unidade": _nome_da_unidade(ator.institution_scope),
             "busca": busca,
-            "pessoa": pessoa,
-            "nome": acessos.nome_legivel(pessoa) if pessoa else "",
             "pagina": pagina,
             "processos": [
                 {
                     "processo": processo,
-                    "endereco": (
-                        _endereco(
-                            "interface:acessos-pessoa-papeis", pessoa.username, processo=processo.pk
-                        )
-                        if pessoa
-                        else _endereco(UNIDADE.rota, processo=processo.pk)
-                    ),
+                    "endereco": _endereco(UNIDADE.rota, processo=processo.pk),
                 }
                 for processo in pagina
             ],
@@ -564,7 +581,11 @@ def _linha(nivel, vinculo, ator, pode_conceder):
 
 @require_http_methods(["GET", "POST"])
 def conceder(request, nivel):
-    """Buscar a pessoa; no institucional, também conferir e confirmar (`FR-3108` a `FR-3119`)."""
+    """Dizer a quem, e na unidade também onde; no institucional, conferir e confirmar.
+
+    `FR-3108` a `FR-3119`. Na unidade, com a pessoa e o alcance escolhidos, a página é a dos papéis
+    dela ali (260).
+    """
     nivel = NIVEIS[nivel]
     ator = _ator_do_nivel(request, nivel, nivel.conceder, nivel.base_conceder)
     if ator is None:
@@ -572,7 +593,8 @@ def conceder(request, nivel):
     acao = request.POST.get("acao", "") if request.method == "POST" else ""
     if nivel.institucional and acao in ("conferir", "confirmar"):
         return _concessao(request, nivel, ator, acao)
-    processo = None if nivel.institucional else _processo_do_endereco(request, ator)
+    if not nivel.institucional:
+        return _a_quem_e_onde(request, ator, acao)
     termo = request.POST.get("termo", "") if acao == "buscar" else ""
     pessoas, ha_mais = acessos.buscar_pessoas(
         ator, termo, permissao=nivel.conceder, escopo=nivel.escopo_do_ator(ator)
@@ -583,22 +605,115 @@ def conceder(request, nivel):
         "interface/acessos_conceder.html",
         {
             "nivel": nivel,
-            "processo": processo,
-            "nome_da_unidade": _nome_da_unidade(ator.institution_scope, unidades),
-            "termo": termo.strip(),
-            "buscou": acao == "buscar",
-            "curto": acao == "buscar" and len(termo.strip()) < acessos.PISO_DA_BUSCA,
-            "piso": acessos.PISO_DA_BUSCA,
-            "teto": acessos.TETO_DA_BUSCA,
-            "pessoas": [
-                {"identificador": p.username, "nome": acessos.nome_legivel(p), "email": p.email}
-                for p in pessoas
-            ],
-            "ha_mais": ha_mais,
+            **_achadas(acao, termo, pessoas, ha_mais),
             "papeis": nivel.papeis(),
-            "unidades": [u for u in unidades.values() if u.ativa] if nivel.institucional else [],
+            "unidades": [u for u in unidades.values() if u.ativa],
         },
     )
+
+
+def _achadas(acao, termo, pessoas, ha_mais):
+    """O resultado da busca de pessoas, comum aos dois níveis."""
+    return {
+        "termo": termo.strip(),
+        "buscou": acao == "buscar",
+        "curto": acao == "buscar" and len(termo.strip()) < acessos.PISO_DA_BUSCA,
+        "piso": acessos.PISO_DA_BUSCA,
+        "teto": acessos.TETO_DA_BUSCA,
+        "pessoas": [
+            {"identificador": p.username, "nome": acessos.nome_legivel(p), "email": p.email}
+            for p in pessoas
+        ],
+        "ha_mais": ha_mais,
+    }
+
+
+def _a_quem_e_onde(request, ator, acao):
+    """As duas primeiras perguntas da concessão na unidade: a quem, e onde (260, FR-16400).
+
+    O que já foi respondido está no endereço, e o que falta é o que a página pede. Respondidas as
+    duas, vai aos papéis. A busca da pessoa é `POST`, para o nome não ficar no endereço (`FR-3113`).
+    """
+    if recusa := _escolha_de_outra_unidade(request, ator):
+        return recusa
+    processo = _processo_do_endereco(request, ator)
+    pessoa = _pessoa_da_rota(request.GET.get("pessoa", ""))
+    em = "processo" if processo else request.GET.get("em", "")
+    if pessoa and (processo or em == "unidade"):
+        return redirect(
+            _endereco(
+                "interface:acessos-pessoa-papeis",
+                pessoa.username,
+                processo=processo and processo.pk,
+            )
+        )
+    termo = request.POST.get("termo", "") if acao == "buscar" else ""
+    pessoas, ha_mais = acessos.buscar_pessoas(
+        ator, termo, permissao=GERIR, escopo=ator.institution_scope
+    )
+    achadas = _achadas(acao, termo, pessoas, ha_mais)
+    for achada in achadas["pessoas"]:
+        achada["endereco"] = _escolha(
+            ator.institution_scope,
+            pessoa=achada["identificador"],
+            em=em if not processo else "",
+            processo=processo and processo.pk,
+        )
+    sugestoes = {}
+    if em == "processo" and not processo:
+        busca = _busca_de_processo(request)
+        consulta = acessos.processos_da_unidade(ator, busca)
+        sugestoes = {
+            "busca": busca,
+            # Só os que a página mostra saem do banco (FR-16403).
+            "sugeridos": [
+                {
+                    "processo": sugerido,
+                    "endereco": _escolha(
+                        ator.institution_scope,
+                        pessoa=pessoa and pessoa.username,
+                        processo=sugerido.pk,
+                    ),
+                }
+                for sugerido in consulta[:SUGERIDOS]
+            ],
+            "quantos": consulta.count(),
+        }
+    return render(
+        request,
+        "interface/acessos_papeis.html",
+        {
+            **_quem_e_onde(ator.institution_scope, pessoa, processo, em),
+            **achadas,
+            **sugestoes,
+            # A troca pelo htmx leva o foco ao que falta responder; a página aberta, não.
+            "trocou": request.headers.get("HX-Request") == "true",
+        },
+    )
+
+
+def _quem_e_onde(escopo, pessoa, processo, em):
+    """O que as duas primeiras seções mostram, com as escolhas feitas ou por fazer."""
+    chave = processo and processo.pk
+    return {
+        "nivel": UNIDADE,
+        "codigo_da_unidade": escopo,
+        "nome_da_unidade": _nome_da_unidade(escopo),
+        "pessoa": pessoa,
+        "nome": acessos.nome_legivel(pessoa) if pessoa else "",
+        "processo": processo,
+        "em": em,
+        "onde_escolhido": bool(processo) or em == "unidade",
+        "voltar": _endereco(UNIDADE.rota, processo=chave),
+        # Trocar uma resposta conserva a outra, e só ela: os papéis são lidos de novo (FR-16402).
+        "outra_pessoa": _escolha(escopo, processo=chave, em="" if processo else em),
+        "outro_lugar": _escolha(escopo, pessoa=pessoa and pessoa.username),
+    }
+
+
+def _escolha(escopo, **respostas):
+    """O endereço da página com estas respostas, dizendo em que unidade ela foi aberta."""
+    return _endereco(UNIDADE.rota_conceder, **respostas, unidade=escopo)
 
 
 def _concessao(request, nivel, ator, acao):
@@ -787,15 +902,10 @@ def papeis_da_pessoa(request, identificador):
             marcados = tinha = {v.papel for v in acessos.papeis_de(pessoa, escopo, processo)}
     na_unidade = acessos.papeis_de(pessoa, escopo) if processo else []
     contexto = {
-        "nivel": UNIDADE,
-        "codigo_da_unidade": escopo,
-        "processo": processo,
+        **_quem_e_onde(escopo, pessoa, processo, "processo" if processo else "unidade"),
+        "trocou": request.headers.get("HX-Request") == "true",
         "ja_pode": {v.papel for v in na_unidade},
         "pela_unidade": _papeis(v.papel for v in na_unidade),
-        "voltar": _endereco(UNIDADE.rota, processo=processo and processo.pk),
-        "nome_da_unidade": _nome_da_unidade(escopo),
-        "pessoa": pessoa,
-        "nome": acessos.nome_legivel(pessoa),
         "marcados": sorted(marcados),
         "tinha": sorted(tinha),
         # Num Processo só, as comissões dos outros não dizem nada ao que se decide aqui.

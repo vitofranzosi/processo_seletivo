@@ -611,14 +611,16 @@ def test_a_unica_presidencia_nao_sai_sem_passar_o_cargo(client, p1):
 # --- a prontidão -----------------------------------------------------------------------------
 
 
-def test_a_equipe_pronta_diz_isso(client, gestor, p1):
+def test_sem_pendencia_a_equipe_mostra_so_os_numeros(client, gestor, p1):
     joao = p1["membros"]["joao"]
     for etapa_id in etapas_vigentes(p1["edital"]):
         if str(etapa_id) != str(p1["etapa"]):
             alocar_em(gestor, p1["processo"], joao, p1["edital"], etapa_id, chave=f"e-{etapa_id}")
     identificar(client, "maria", [])
     pagina = client.get(url(p1["processo"]))
-    assert pagina.context["pendencias"] == [] and "equipe pronta" in texto(pagina)
+    assert pagina.context["pendencias"] == [] and "2 pessoas · 3 Etapas" in texto(pagina)
+    # "Pronta" dizia mais do que se conferia: ninguém ali olhava os papéis (260, FR-16407).
+    assert "pronta" not in texto(pagina)
 
 
 def test_o_suspenso_nao_conta_como_apto_e_o_trabalho_dele_aparece(client, p1):

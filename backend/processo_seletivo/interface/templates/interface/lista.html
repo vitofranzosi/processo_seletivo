@@ -172,7 +172,7 @@ A aba aberta é a página atual para o leitor de tela e tem um traço que não d
    a frase do recorte já diz que nenhum Processo atende (187, revisão de código). {% endcomment %}
 {% if not contagem.todos and not recorte.validade %}
 <div class="vazio">
-  <p>Nenhum Processo Seletivo no seu escopo institucional.</p>
+  <p>{% if conhece_todos %}Nenhum Processo Seletivo no seu escopo institucional.{% else %}Você ainda não possui Processos disponíveis para atuação nesta unidade.{% endif %}</p>
 </div>
 {% endif %}
 {% endfor %}

@@ -255,6 +255,7 @@ from processo_seletivo.interface import agenda as agenda_dos_editais
 from processo_seletivo.interface import aplicacao as aplicacao_ui
 from processo_seletivo.interface import aplicacao_na_retificacao as gesto_na_retificacao
 from processo_seletivo.interface import avisos as avisos_da_interface
+from processo_seletivo.interface import equipe as equipe_do_processo
 from processo_seletivo.interface import importacao as importacao_porta
 from processo_seletivo.interface import modelos_de_etapa as modelos_de_etapa_ui
 from processo_seletivo.interface import retificacao as retificacao_ui
@@ -325,6 +326,7 @@ from processo_seletivo.resultados.application import ocorrencia as ocorrencia_ap
 from processo_seletivo.resultados.application import prontidao as prontidao_013
 from processo_seletivo.resultados.application import selectors as resultado_selectors
 from processo_seletivo.resultados.domain import deliberacao as deliberacao_da_etapa
+from processo_seletivo.seguranca.acessos import GERIR as GERIR_ACESSOS
 from processo_seletivo.seguranca.application.authorization import (
     base_de_permissao,
     frase_do_aviso,
@@ -464,6 +466,8 @@ def lista(request):
                 else lista_de_processos.frase_do_recorte(pagina)
             ),
             "nome_da_unidade": unidade.nome if unidade else ator.institution_scope,
+            # Quem não sabe de todos não pode ler que a unidade não tem nenhum (260, FR-16409).
+            "conhece_todos": leitura_do_nao_publicado.conhece_todos(ator),
             # Visão Geral, Autoridades e Modelos de aviso saíram da lista para a barra (077,
             # `FR-1740`): a capacidade deles é decidida em `navegacao.py`, e só lá.
             "pode_criar": ator.can("processo:criar"),
@@ -6983,6 +6987,15 @@ def processo_detalhe(request, processo_id):
         if not ator.can("edital:elaborar") and (pode_criar_edital or gere_a_comissao)
         else None
     )
+    # Quem já pode elaborar e o que falta (260), para quem conduz. Na demonstração não há vínculo, e
+    # a leitura diria que ninguém pode: ali continua a frase de antes.
+    preparo = None
+    if (
+        primeiro_em_elaboracao
+        and (pode_criar_edital or gere_a_comissao)
+        and identidade.resolucao_institucional(request).pessoa is not None
+    ):
+        preparo = equipe_do_processo.preparo(processo, primeiro_em_elaboracao)
     return render(
         request,
         "interface/processo_detalhe.html",
@@ -7010,6 +7023,9 @@ def processo_detalhe(request, processo_id):
             ),
             "elaboravel": elaboravel,
             "aguardando_elaboracao": aguardando,
+            "preparo": preparo,
+            "sem_presidencia": preparo and not comissao_selectors.tem_presidente(processo),
+            "pode_conceder": ator.can(GERIR_ACESSOS),
             # A página inteira reagrupada por Edital (147): nenhum número calculado aqui.
             "pagina": pagina_do_processo.compor(
                 processo=processo,

@@ -77,6 +77,7 @@ def test_de_unidade_inexistente_a_processo_criado(jornada):
     bruno.get_by_label("Nome ou e-mail da pessoa").fill("carla")
     bruno.get_by_role("button", name="Buscar").click()
     bruno.get_by_role("link", name="Escolher Carla Gestora").click()
+    bruno.get_by_label("Em toda a unidade").check()
     bruno.get_by_label("Gestor", exact=True).check()
     bruno.get_by_role("button", name="Conferir alterações").click()
     bruno.get_by_label("Motivo").fill("Memorando 1/2026")

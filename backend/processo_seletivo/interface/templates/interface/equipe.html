@@ -10,7 +10,7 @@ aqui vem de `interface/equipe.py`, que não decide nada; os atos estão em `view
 <header class="equipe-topo">
   <h1>Equipe do Processo</h1>
   <p class="sub">{{ processo.title }} — <span class="codigo">{{ processo.institutional_code }}</span></p>
-  {% if membros %}<p class="equipe-numeros">{{ membros|length }} {{ membros|length|plural:"pessoa,pessoas" }} · {{ total_de_etapas }} {{ total_de_etapas|plural:"Etapa,Etapas" }}{% if aberto %} · {% if pendencias %}{{ pendencias|length }} {{ pendencias|length|plural:"pendência,pendências" }}{% else %}equipe pronta{% endif %}{% endif %}{% if sem_atribuicao %} · <a href="?sem=1{% if escolhido %}&amp;edital={{ escolhido.id }}{% endif %}">{{ sem_atribuicao }} sem atribuição definida</a>{% endif %}</p>{% endif %}
+  {% if membros %}<p class="equipe-numeros">{{ membros|length }} {{ membros|length|plural:"pessoa,pessoas" }} · {{ total_de_etapas }} {{ total_de_etapas|plural:"Etapa,Etapas" }}{% if pendencias %} · {{ pendencias|length }} {{ pendencias|length|plural:"pendência,pendências" }}{% endif %}{% if papeis_que_faltam %} · <a href="#papeis-titulo">sem {{ papeis_que_faltam|join:", " }}</a>{% endif %}{% if sem_atribuicao %} · <a href="?sem=1{% if escolhido %}&amp;edital={{ escolhido.id }}{% endif %}">{{ sem_atribuicao }} sem atribuição definida</a>{% endif %}</p>{% endif %}
   {% if membros and aberto %}
   <p class="equipe-acoes"><a class="botao" href="?painel=adicionar&amp;edital={{ escolhido.id }}#painel-da-equipe">Adicionar pessoas</a>
     <a class="botao secundario" href="?painel=reaproveitar&amp;edital={{ escolhido.id }}#painel-da-equipe">Reaproveitar equipe</a></p>

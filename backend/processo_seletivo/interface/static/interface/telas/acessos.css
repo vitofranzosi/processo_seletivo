@@ -17,7 +17,7 @@
 .busca-de-pessoa{max-width:38rem;margin-bottom:1.5rem}
 .resultado-da-busca ul{list-style:none;margin:0;padding:0}
 .resultado-da-busca li{padding:.75rem 0;border-bottom:1px solid var(--borda)}
-.resultado-da-busca form,.achada{display:flex;flex-wrap:wrap;align-items:flex-end;gap:.5rem 1rem;margin:0}
+.resultado-da-busca form{display:flex;flex-wrap:wrap;align-items:flex-end;gap:.5rem 1rem;margin:0}
 .resultado-da-busca .campo{margin:0}
 .pessoa-encontrada{flex:1 1 14rem;margin:0}
 .papeis-concediveis{margin:1.5rem 0}
@@ -54,3 +54,18 @@
 .alcance-do-papel a[aria-current]{background:var(--verde);color:var(--branco);font-weight:600}
 .onde-vale{margin:0 0 1.25rem;padding:.75rem 1rem;border-left:4px solid var(--verde);background:var(--verde-claro)}
 .historico-anterior summary{padding:.6rem 0;color:var(--verde-texto);cursor:pointer}
+
+/* Quem, onde e o quê, numa página (260): cada pergunta num quadro, e a respondida encolhe. */
+.pergunta{margin:0 0 1rem;padding:1rem 1.25rem;border:1px solid var(--borda);border-radius:var(--raio);background:var(--branco)}
+.pergunta h2{margin:0 0 .6rem}
+.pergunta .busca-de-pessoa,.pergunta .campo,.pergunta .onde-vale{margin-bottom:0}
+.pergunta .grupo-de-papeis:last-child{margin-bottom:0}
+.pergunta.por-vir{border-style:dashed;background:none;color:var(--texto-fraco)}
+.respondida{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:.3rem 1rem}
+.campo-e-botao{display:flex;gap:.5rem;align-items:center}
+.campo-e-botao input{flex:1 1 auto;min-width:0}
+.escolhas{max-width:46rem;list-style:none;margin:.6rem 0 0;padding:0;border:1px solid var(--borda);border-radius:var(--raio-p)}
+.escolhas li+li{border-top:1px solid var(--borda)}
+.escolhas a{display:block;padding:.6rem .8rem;color:var(--texto);text-decoration:none;overflow-wrap:anywhere}
+.escolhas a:hover,.escolhas a:focus-visible{background:var(--verde-claro)}
+.escolhas small{color:var(--texto-fraco)}

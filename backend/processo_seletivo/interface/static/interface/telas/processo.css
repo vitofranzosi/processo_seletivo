@@ -126,6 +126,21 @@
   margin: 0 0 .75rem;
 }
 
+/* O preparo do Edital por elaborar (260): só o que falta agora leva cor. */
+.preparo-do-edital p {
+  margin: 0 0 .5rem;
+}
+
+.falta-agora {
+  color: var(--vermelho);
+}
+
+.preparo-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
 .nada-no-processo {
   margin: 0 0 .5rem;
 }
