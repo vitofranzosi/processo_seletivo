@@ -96,6 +96,7 @@ def test_do_edital_a_resposta_que_nao_esclareceu(jornada, api_client):
     pagina = jornada.pessoa()
     jornada.entrar(pagina, "gil", **GIL)
     pagina.goto(jornada.servidor.url + reverse("interface:detalhe", args=[edital.id]))
+    pagina.locator(".cc-historico > summary").click()
     pagina.get_by_role("link", name="Dúvidas dos visitantes").click()
 
     expect(pagina.get_by_role("heading", name="Dúvidas dos visitantes")).to_be_visible()

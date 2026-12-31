@@ -102,7 +102,7 @@ A fase **consultada** é a que a pessoa abriu para ler, e não uma fase do Edita
   {% if not centro.tem_algo %}
   <p class="nada-em-aberto"><strong>Nada em aberto:</strong> {{ porque_nada }}.</p>
   {% elif not centro.tem_sua %}
-  {% if centro.a_resolver %}<p class="cc-nenhuma-sua"><strong>{% if centro.a_resolver|length == 1 %}Um impedimento deste Edital depende{% else %}{{ centro.a_resolver|length }} impedimentos deste Edital dependem{% endif %} de você.</strong> O caminho está em “Quem resolve”, abaixo.</p>
+  {% if centro.a_resolver %}<p class="cc-nenhuma-sua"><strong>{{ centro.o_que_resolver }}</strong> {% if centro.ha_caminho_para_resolver %}O caminho está em “Quem resolve”, abaixo.{% else %}O motivo está em “Por quê”, abaixo.{% endif %}</p>
   {% else %}<p class="cc-nenhuma-sua"><strong>Nada depende de você neste Edital agora.</strong> O que é seu em outros Editais está em <a href="{% url 'interface:minhas-etapas' %}">Minhas atividades</a>.</p>{% endif %}
   {% with proxima=centro.proxima_data %}{% if proxima %}<p class="cc-proxima-data">Próxima data: <strong>{{ proxima.0 }}</strong> — {{ proxima.1 }}.</p>{% endif %}{% endwith %}
   {% endif %}

@@ -804,6 +804,34 @@ def test_quem_resolve_o_impedimento_nao_le_que_nada_depende_dele():
     assert _com_esperas(impedida).a_resolver == []
     centro = _com_esperas(replace(impedida, pode_resolver=True))
     assert len(centro.a_resolver) == 1 and not centro.tem_sua
+    assert centro.o_que_resolver == "Um impedimento deste Edital depende de você."
+
+
+def test_o_que_o_sistema_aceita_pede_atencao_e_nao_e_dito_impedimento():
+    """A linha dizia "Atenção", e a frase acima dela, "impedimento" (revisão do #833)."""
+    impedida = replace(
+        _espera(a.ORIGEM_EXTRACAO, 6), situacao=a.IMPEDIDO, ate=None, pode_resolver=True
+    )
+    atencao = replace(impedida, chave=("atencao",), advertencia=True)
+    assert _com_esperas(atencao).o_que_resolver == (
+        "Um ponto de atenção deste Edital depende de você."
+    )
+    assert _com_esperas(impedida, atencao).o_que_resolver == (
+        "Um impedimento e um ponto de atenção deste Edital dependem de você."
+    )
+    duas = _com_esperas(impedida, replace(impedida, chave=("outra",)))
+    assert duas.o_que_resolver == "2 impedimentos deste Edital dependem de você."
+
+
+def test_a_pagina_so_promete_o_caminho_que_existe():
+    """O impedimento que outro ato da condução desfaz não tem link em "Quem resolve"."""
+    sem_link = replace(
+        _espera(a.ORIGEM_EXTRACAO, 6), situacao=a.IMPEDIDO, ate=None, pode_resolver=True
+    )
+    com_link = replace(sem_link, chave=("retificar",), url_da_saida="/retificar/")
+    assert _com_esperas(com_link).ha_caminho_para_resolver
+    assert not _com_esperas(sem_link).ha_caminho_para_resolver
+    assert not _com_esperas(sem_link, com_link).ha_caminho_para_resolver
 
 
 def test_sem_espera_datada_nao_ha_proxima_data():

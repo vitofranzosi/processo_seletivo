@@ -87,6 +87,7 @@ def test_habilitar_conversar_e_desabilitar(jornada, api_client, settings, reques
     # Passo 3 — quem tem o papel conversa pela gestão.
     jornada.entrar(paula, "paula", **PAULA)
     paula.goto(jornada.servidor.url + reverse("interface:detalhe", args=[edital_91.id]))
+    paula.locator(".cc-historico > summary").click()
     paula.get_by_role("link", name="Conversar com o assistente (piloto)").click()
     paula.get_by_label("Sua pergunta sobre este Edital").fill("Quantas vagas no polo?")
     paula.get_by_role("button", name="Perguntar").click()

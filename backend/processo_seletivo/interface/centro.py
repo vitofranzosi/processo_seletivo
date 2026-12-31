@@ -708,6 +708,27 @@ class Centro:
         return [i for i in self.impedidas if i.p.pode_resolver]
 
     @property
+    def o_que_resolver(self):
+        """ "Um impedimento deste Edital depende de você": e *Atenção* não é impedimento (#830)."""
+        itens = self.a_resolver
+        impedidas = sum(1 for i in itens if _impedida(i))
+        partes = [
+            f"{'um' if n == 1 else n} {um if n == 1 else varios}"
+            for n, um, varios in (
+                (impedidas, "impedimento", "impedimentos"),
+                (len(itens) - impedidas, "ponto de atenção", "pontos de atenção"),
+            )
+            if n
+        ]
+        frase = f"{_lista_de(partes)} deste Edital {'depende' if len(itens) == 1 else 'dependem'}"
+        return f"{frase[:1].upper()}{frase[1:]} de você."
+
+    @property
+    def ha_caminho_para_resolver(self):
+        """Só a saída que é uma tela tem link; a que é outro ato da condução se lê no motivo."""
+        return all(i.p.url_da_saida for i in self.a_resolver)
+
+    @property
     def quantas_esperam(self):
         return len(self.impedidas) + len(self.aguardando)
 
