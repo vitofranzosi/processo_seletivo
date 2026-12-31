@@ -1,0 +1,8 @@
+<form method="post" action="{{ rotas.esclareceu }}" data-esclareceu role="group" aria-labelledby="pd-pergunta-{{ m.troca }} troca-{{ m.ordem }}">
+  {% csrf_token %}<input type="hidden" name="troca" value="{{ m.troca }}">
+  <span id="pd-pergunta-{{ m.troca }}">Essa resposta esclareceu sua dúvida?</span>
+  <span class="pd-votos">
+    <button type="submit" class="pd-sugestao" name="esclareceu" value="sim"{% if m.esclareceu is not None %} aria-pressed="{{ m.esclareceu|yesno:'true,false' }}"{% endif %}>Sim</button>
+    <button type="submit" class="pd-sugestao" name="esclareceu" value="nao"{% if m.esclareceu is not None %} aria-pressed="{{ m.esclareceu|yesno:'false,true' }}"{% endif %}>Não</button>
+  </span>
+</form>

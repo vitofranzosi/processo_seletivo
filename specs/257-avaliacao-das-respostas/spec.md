@@ -47,7 +47,8 @@ reconstroem depois: de onde veio cada pergunta, e se a resposta esclareceu.
 
 - **Avaliar enquanto outra pergunta espera resposta**: as duas coisas acontecem, e uma não apaga a outra na tela.
 - **O assistente é encerrado no meio da conversa**: avaliar leva ao aviso de encerrado, como os outros envios.
-- **Valor ou número de resposta forjado**: nada se grava, e a página volta como estava.
+- **"Nova conversa" noutra aba**: avaliar a conversa antiga não marca a nova.
+- **Valor ou resposta forjados**: nada se grava, e a página volta como estava.
 - **Edital com mais de um contato, ou com contato que não é e-mail**: o Não mostra todos os contatos, como o rodapé do painel.
 
 ## Requirements
@@ -75,9 +76,9 @@ reconstroem depois: de onde veio cada pergunta, e se a resposta esclareceu.
 
 ### A experiência
 
-- **UX-4800**: A pergunta e os dois botões MUST caber numa linha a 375 px, abaixo da resposta.
+- **UX-4800**: A pergunta e os dois botões MUST caber numa linha a 375 px, abaixo da resposta. Com fonte mais larga ou ampliada, a pergunta MAY quebrar, e os dois botões MUST continuar juntos ao lado dela.
 - **UX-4801**: Respondida, a avaliação MUST dar lugar a uma frase curta; o Sim MUST NOT ocupar mais de uma linha a 375 px.
-- **UX-4802**: Com script, avaliar MUST NOT rolar a conversa, mostrar a espera do modelo nem apagar o que a pessoa digitou.
+- **UX-4802**: Com script, avaliar MUST NOT levar a conversa ao fim, mostrar a espera do modelo nem apagar o que a pessoa digitou.
 - **UX-4803**: Os botões MUST ter pelo menos 24 px de altura e distância para o toque, foco visível e o nome da resposta a que se referem para o leitor de tela.
 - **UX-4804**: Se o envio falhar, o painel MUST dizer que a avaliação não foi registrada, e MUST deixar tentar de novo.
 

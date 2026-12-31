@@ -21,10 +21,11 @@ página pública. Isso só é aceitável porque ela não abre em produção, e a
 **Decisão.** `esclareceu`, que aceita vazio. **Por quê.** É uma resposta por troca, e a última vale; não há histórico a guardar, nem instante, que seria um dado a
 mais sobre a pessoa sem uso nenhum.
 
-## D-005 — A troca é achada pela conversa da sessão
+## D-005 — A troca é achada pela conversa da sessão, e pelo identificador
 
-**Decisão.** A rota recebe a ordem da resposta, e a conversa vem da sessão. **Por quê.** É o que já impede forjar histórico (`071`): sem a sessão, não há como nomear a
-resposta de outra pessoa. A recusa é silenciosa, com a página de volta, porque só acontece com pedido forjado.
+**Decisão.** A conversa vem da sessão, e o pedido traz o identificador da troca, e não a ordem dela. **Por quê.** A sessão é o que já impede forjar histórico
+(`071`): sem ela, não há como marcar a resposta de outra pessoa. A ordem sozinha erraria com duas abas: "Nova conversa" numa delas troca a conversa da sessão, e a
+resposta 2 da outra aba marcaria a resposta 2 da conversa nova. A recusa é silenciosa sem script, com a página de volta; com script, o painel diz que não registrou.
 
 ## D-006 — "Alterar" abre os dois botões, sem desfazer
 

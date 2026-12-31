@@ -9,10 +9,10 @@
 
 ## Entrega 2 — A avaliação
 
-- [ ] T005 A coluna e o caso de uso
-- [ ] T006 A rota, com os casos de recusa
-- [ ] T007 O trecho do painel, a folha e o script
-- [ ] T008 Navegador, em tela larga e a 375 px
+- [X] T005 A coluna e o caso de uso
+- [X] T006 A rota, com os casos de recusa
+- [X] T007 O trecho do painel, a folha e o script
+- [X] T008 Navegador, em tela larga e a 375 px
 
 ## Do usuário
 

@@ -1,0 +1,15 @@
+{% comment %}
+Se a resposta esclareceu (257): só na página pública, que é quem dá a rota. Sem script, os botões
+enviam e a página volta. "Alterar" é um `<details>`: abre os mesmos botões e não desfaz o que foi dito.
+{% endcomment %}
+<div class="pd-esclareceu" id="pd-esclareceu-{{ m.troca }}" tabindex="-1">
+  {% if m.esclareceu is None %}
+  {% include "interface/_esclareceu_botoes.html" %}
+  {% else %}
+  {% if m.esclareceu %}<p role="status">Obrigado pela avaliação!</p>
+  {% elif not atendimento %}<p role="status">Para esclarecer sua dúvida, procure no Edital o contato da comissão.</p>
+  {% else %}<p role="status">Para esclarecer sua dúvida, entre em contato com a comissão{% if atendimento|length == 1 and "mailto:" in atendimento.0.1 %} pelo e-mail{% else %}:{% endif %} {% for texto, endereco in atendimento %}{% if endereco %}<a href="{{ endereco }}">{{ texto }}</a>{% else %}{{ texto }}{% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}.</p>
+  {% endif %}
+  <details><summary>Alterar<span class="pd-oculto"> a avaliação da resposta {{ m.ordem }}</span></summary>{% include "interface/_esclareceu_botoes.html" %}</details>
+  {% endif %}
+</div>

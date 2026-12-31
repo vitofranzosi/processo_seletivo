@@ -113,6 +113,9 @@ ESTADOS = (
     RESPOSTA_DA_SUGESTAO,
 )
 
+#: Os estados em que quem perguntou leu uma resposta, e não uma falha.
+ESTADOS_MOSTRADOS = (RESPONDIDA_E_CONFERIDA, RESPOSTA_DA_SUGESTAO)
+
 TELA, AVALIACAO = "TELA", "AVALIACAO"
 # A conversa de um administrador consigo mesmo (253): fora do piloto e fora da avaliação.
 EXPERIMENTO = "EXPERIMENTO"
