@@ -39,6 +39,7 @@ from django.views.decorators.http import require_http_methods
 
 from processo_seletivo.duvidas.application import habilitacao
 from processo_seletivo.duvidas.application.consultar import SemVersaoVigente, contexto
+from processo_seletivo.duvidas.domain.estruturas_do_piloto import PAGINA
 from processo_seletivo.duvidas.domain.habilitacao import PAGINA_PUBLICA
 from processo_seletivo.interface import painel_do_assistente as painel_
 from processo_seletivo.interface.assistente import chave_da_conversa
@@ -164,14 +165,22 @@ def encerrado(request, painel_mostrado):
 @_envio
 def perguntar(request, edital):
     return painel_.enviar_pergunta(
-        request, edital, _conversa_do_envio(request, edital.id), _destino(edital.id)
+        request,
+        edital,
+        _conversa_do_envio(request, edital.id),
+        _destino(edital.id),
+        origem=PAGINA,
     )
 
 
 @_envio
 def sugestao(request, edital):
     return painel_.enviar_sugestao(
-        request, edital, _conversa_do_envio(request, edital.id), _destino(edital.id)
+        request,
+        edital,
+        _conversa_do_envio(request, edital.id),
+        _destino(edital.id),
+        origem=PAGINA,
     )
 
 

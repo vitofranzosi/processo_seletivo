@@ -116,7 +116,12 @@ ESTADOS = (
 TELA, AVALIACAO = "TELA", "AVALIACAO"
 # A conversa de um administrador consigo mesmo (253): fora do piloto e fora da avaliação.
 EXPERIMENTO = "EXPERIMENTO"
-ORIGENS = (TELA, AVALIACAO, EXPERIMENTO)
+# A página pública da seleção (257): o que se conta como uso de candidato, e nada mais.
+PAGINA = "PAGINA"
+ORIGENS = (TELA, AVALIACAO, EXPERIMENTO, PAGINA)
+#: As que são evidência do piloto, e que a exclusão dele alcança. Nomeadas uma a uma: origem nova
+#: fica de fora até que alguém a inclua (257, FR-16103).
+ORIGENS_DO_PILOTO = (TELA, AVALIACAO)
 
 # ---- os motivos de recusa da conferência (contracts/saida-do-modelo.md §3) -------------------
 

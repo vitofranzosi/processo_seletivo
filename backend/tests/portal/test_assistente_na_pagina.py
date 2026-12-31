@@ -14,7 +14,11 @@ import pytest
 from django.test import Client
 from django.urls import reverse
 
-from processo_seletivo.duvidas.domain.estruturas_do_piloto import RESPOSTA_DA_SUGESTAO
+from processo_seletivo.duvidas.domain.estruturas_do_piloto import (
+    PAGINA,
+    RESPOSTA_DA_SUGESTAO,
+    TELA,
+)
 from processo_seletivo.duvidas.models import TrocaDoPiloto
 from tests.fixtures.corpus import publicar_do_corpus
 from tests.fixtures.inferencia import devolucao, saida
@@ -174,6 +178,31 @@ def test_a_conversa_do_prototipo_nao_aparece_na_pagina(client, edital_91, ligada
     # E o protótipo, com a chave ligada, continua com um painel só.
     prototipo = client.get(reverse("interface:assistente-prototipo", args=[edital_91.id]))
     assert prototipo.content.decode().count('id="pd-painel"') == 1
+
+
+def test_a_pagina_grava_com_a_origem_dela_e_a_gestao_com_a_do_piloto(
+    client, edital_91, ligada, seletor_ligado, porta_falsa, contador_falso
+):
+    """257, FR-16100 e FR-16101: livre ou sugerida, conta-se à parte o que é da página pública."""
+    contador_falso()
+    porta_falsa(_todos, _todos)
+    client.post(_envio(edital_91, "sugestao"), {"sugestao": "P-05", "perfil": "INF-BJN"})
+    client.post(_envio(edital_91, "perguntar"), {"pergunta": "Preciso enviar todos?"})
+    assert list(TrocaDoPiloto.objects.values_list("origem", flat=True)) == [PAGINA, PAGINA]
+
+    identificar(client, "pessoa", ["gestor", "participante-piloto-assistente"])
+    prototipo = "interface:assistente-prototipo"
+    client.post(
+        reverse(f"{prototipo}-sugestao", args=[edital_91.id]),
+        {"sugestao": "P-05", "perfil": "INF-BJN"},
+    )
+    client.post(
+        reverse(f"{prototipo}-perguntar", args=[edital_91.id]),
+        {"pergunta": "Preciso enviar todos?"},
+    )
+
+    assert TrocaDoPiloto.objects.filter(origem=PAGINA).count() == 2
+    assert TrocaDoPiloto.objects.filter(origem=TELA).count() == 2
 
 
 def test_edital_sem_pagina_publica_nao_chega_ao_modelo(client, ligada, porta_falsa):

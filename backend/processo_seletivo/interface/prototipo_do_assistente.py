@@ -33,6 +33,7 @@ from django.views.decorators.http import require_http_methods
 from processo_seletivo.duvidas.application import habilitacao
 from processo_seletivo.duvidas.application.consultar import SemVersaoVigente, contexto
 from processo_seletivo.duvidas.domain import habilitacao as nomes_da_habilitacao
+from processo_seletivo.duvidas.domain.estruturas_do_piloto import TELA
 from processo_seletivo.interface import painel_do_assistente as painel_
 from processo_seletivo.interface.assistente import _edital_do_piloto
 from processo_seletivo.portal import views as portal
@@ -86,7 +87,9 @@ def prototipo_perguntar(request, edital_id):
     edital, recusa = _edital_do_piloto(request, edital_id)
     if recusa is not None:
         return recusa
-    return painel_.enviar_pergunta(request, edital, _conversa(request, edital.id), _destino(edital))
+    return painel_.enviar_pergunta(
+        request, edital, _conversa(request, edital.id), _destino(edital), origem=TELA
+    )
 
 
 @require_http_methods(["POST"])
@@ -94,7 +97,9 @@ def prototipo_sugestao(request, edital_id):
     edital, recusa = _edital_do_piloto(request, edital_id)
     if recusa is not None:
         return recusa
-    return painel_.enviar_sugestao(request, edital, _conversa(request, edital.id), _destino(edital))
+    return painel_.enviar_sugestao(
+        request, edital, _conversa(request, edital.id), _destino(edital), origem=TELA
+    )
 
 
 @require_http_methods(["POST"])
