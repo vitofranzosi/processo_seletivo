@@ -48,11 +48,11 @@ FORA = (
     (
         "Os avisos por e-mail aos candidatos",
         "em «Precisa fazer outra coisa?», neste Centro, quando há o que avisar; o histórico, em "
-        "Administração e histórico",
+        "Documentos, consultas e histórico",
     ),
     (
         "O Requerimento de Matrícula",
-        "em Administração e histórico, neste Centro, para quem exporta",
+        "em Documentos, consultas e histórico, neste Centro, para quem exporta",
     ),
     ("O encerramento do Edital", "em «Precisa fazer outra coisa?», neste Centro"),
     (

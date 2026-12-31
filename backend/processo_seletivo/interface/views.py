@@ -4891,8 +4891,8 @@ def detalhe(request, edital_id):
 def pagina_anterior(request, edital_id):
     """O detalhe de antes, por um ciclo (138, FR-4873, D-004). A mesma porta da página do Edital.
 
-    Alcançada por um link só, no bloco "Administração e histórico" do Centro (FR-4874). Sai quando
-    a spec que a retirar disser — o ciclo é decisão do usuário.
+    Alcançada por um link só, no fim de "Documentos, consultas e histórico" do Centro (FR-4874). Sai
+    quando a spec que a retirar disser — o ciclo é decisão do usuário.
     """
     ator = identidade.ator_da_sessao(request)
     if ator is None:

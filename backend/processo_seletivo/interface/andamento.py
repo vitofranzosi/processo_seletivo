@@ -167,6 +167,20 @@ FRASES_DA_ORIGEM = {
     ORIGEM_IMPEDIMENTO_DA_VAGA: "o que mantém a vaga impedida",
     ORIGEM_PRAZO_DA_ANALISE: "prazo da análise",
 }
+#: **O que acontece na data** (262, FR-16604): a frase de "Próxima data", que diz o acontecimento, e
+#: nunca o ato que espera por ele. O fim do prazo de recurso não é a publicação do definitivo, que
+#: ainda depende dos recursos e de alguém publicar.
+ACONTECIMENTOS = {
+    ORIGEM_FIM_DAS_INSCRICOES: "fim das inscrições",
+    ORIGEM_PERIODO_DA_ETAPA: "fim do período da Etapa",
+    ORIGEM_PUBLICACAO_PROPRIA: "data prevista no Cronograma para a publicação",
+    ORIGEM_EXTRACAO: "extração declarada para o sorteio",
+    ORIGEM_PRAZO_RECURSAL: "fim do prazo de recurso",
+    ORIGEM_PRAZO_DO_CANDIDATO: "fim do prazo dos convocados",
+    ORIGEM_VALIDADE: "fim da validade do processo seletivo",
+    ORIGEM_IMPEDIMENTO_DA_VAGA: "fim do prazo que segura a vaga",
+    ORIGEM_PRAZO_DA_ANALISE: "fim do prazo da análise",
+}
 #: **Só duas origens vencem** (196, D-011, FR-9849): as datas que o Edital publicado vincula ao
 #: ato por estrutura — o Evento ligado à Etapa e os papéis da publicação própria. O `type` de um
 #: Evento é texto livre, e nenhuma outra data do Cronograma diz a que ato pertence; o prazo do

@@ -406,6 +406,8 @@ Centro, e quem está no Centro volta ao detalhe.
 
 **O detalhe da fase consultada (camada B)**
 
+- *Revistas pela `262` em 31/12/2026:* FR-4724, FR-4726, FR-4727, FR-4730, FR-4731, FR-4733, FR-4737,
+  FR-4740 e UX-317. Ver *Requisitos revistos* nela.
 - **FR-4730**: Uma fase de cada vez MUST ser a fase consultada, escolhida pela pessoa no mapa ou, sem
   escolha válida, pela regra fixa da US3, cenário 1.
 - **FR-4731**: O cartão da fase consultada MUST levar `aria-current` e um texto para leitor de tela

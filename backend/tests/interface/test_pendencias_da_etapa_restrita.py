@@ -173,9 +173,8 @@ def test_o_roteiro_diz_para_quem_a_etapa_restrita_vale(no_periodo, client, selet
     """Achado da demonstração de 15/11: a Etapa restrita aparecia como "vale para todas as listas".
     O roteiro da fase diz agora a quem ela se aplica, pelo nome da Modalidade (163)."""
     identificar(client, "maria", [])
-    corpo = client.get(
-        reverse("interface:centro-do-edital", args=[no_periodo["edital"].id]), follow=True
-    ).content.decode()
+    centro = reverse("interface:centro-do-edital", args=[no_periodo["edital"].id])
+    corpo = client.get(f"{centro}?fase=avaliacao", follow=True).content.decode()
     assert "só para quem se inscreveu em Pretos e pardos" in corpo
     # As Etapas sem alcance continuam valendo para todas as listas.
     assert "vale para todas as listas" in corpo

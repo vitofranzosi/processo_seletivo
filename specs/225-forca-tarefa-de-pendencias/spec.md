@@ -73,7 +73,7 @@ T061 da `208`; a T039 da `214`; e:
 
 ### Frente G — Telas da gestão
 
-- **FR-12760**: O Centro do Edital MUST abrir na fase da primeira ação de "O que fazer agora", e usar a coluna que hoje fica em branco.
+- **FR-12760**: O Centro do Edital MUST abrir na fase da primeira ação de "O que fazer agora", e usar a coluna que hoje fica em branco. *Revista pela FR-16602 da `262` em 31/12/2026:* sem escolha, nenhuma fase vem aberta, e a coluna é de "Precisa fazer outra coisa?".
 - **FR-12761**: A "Sequência de convocação" MUST abrir a tela da ocupação só quando já registrada; sem registro, vem depois das listas, com o caminho para transcrevê-la.
 - **FR-12762**: O filtro de concorrência MUST oferecer só as modalidades do Perfil escolhido.
 - **FR-12763**: O corte MUST ficar obsoleto quando alguém eliminado antes do marco é reabilitado depois dele, como a decisão 008 da `014` já diz.

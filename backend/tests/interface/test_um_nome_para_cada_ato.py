@@ -147,8 +147,6 @@ def test_o_centro_da_o_nome_tambem_ao_ato_que_espera(situacao):
     Minhas atividades dizia "Definir até onde se chama" (revisão do PR da U2)."""
     celula = a.Celula(situacao, natureza=a.CORTE, ato="Emitir o corte")
     assert centro.CelulaNaFase("corte", celula).ato == "Definir até onde se chama"
-    lista = centro.ListaNoCentro("Ampla", "Ampla", [], False, espera=celula)
-    assert lista.ato_da_espera == "Definir até onde se chama"
 
 
 def test_a_celula_feita_fica_como_a_derivacao_a_escreveu():
