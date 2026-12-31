@@ -10,7 +10,7 @@ from django.db.models import F
 from django.urls import reverse
 
 from processo_seletivo.interface.acoes import entrega_para
-from processo_seletivo.publicacoes.application.leitura_do_nao_publicado import le_o_conteudo
+from processo_seletivo.publicacoes.application.leitura_do_nao_publicado import LER
 from processo_seletivo.publicacoes.application.retificacoes import (
     publish_retification,
     transition_retification,
@@ -408,15 +408,20 @@ def em_curso_por_edital(edital_ids, ator):
     Processo, Minhas atividades e a tela de Retificar as leem.
     """
     por_edital = {}
-    if not le_o_conteudo(ator):
+    if not ator.em_algum(LER):
         return por_edital
+    em_curso = Retificacao.objects.filter(edital_id__in=list(edital_ids), status__in=EM_CURSO)
+    if not ator.na_unidade(LER):
+        # Quem a lê só em alguns Processos recebe só as deles (259).
+        em_curso = em_curso.filter(edital__processo__in=ator.processos_em_que(LER))
     for retificacao in (
-        Retificacao.objects.filter(edital_id__in=list(edital_ids), status__in=EM_CURSO)
-        .only(*_CAMPOS_DO_RESUMO)
-        .annotate(situacao_do_edital=F("edital__status"))
+        em_curso.only(*_CAMPOS_DO_RESUMO)
+        .annotate(situacao_do_edital=F("edital__status"), do_processo=F("edital__processo_id"))
         .order_by("created_at", "id")
     ):
-        por_edital.setdefault(retificacao.edital_id, []).append(resumo(retificacao, ator))
+        por_edital.setdefault(retificacao.edital_id, []).append(
+            resumo(retificacao, ator.no(retificacao.do_processo))
+        )
     return por_edital
 
 

@@ -1,0 +1,18 @@
+{% comment %}
+Quem elabora, homologa, publica e julga aqui (259). Só leitura: papel é da gestão de acessos, e quem
+organiza a comissão não o concede por isso.
+{% endcomment %}
+<section aria-labelledby="papeis-titulo" class="equipe-papeis">
+  <h2 id="papeis-titulo">Papéis no Processo</h2>
+  <p class="ajuda">Não dependem da comissão. {% if altera %}<a href="{{ altera }}">Conceder ou alterar</a>{% else %}Quem concede é a administração de acessos da unidade{% if administram %}: {{ administram|join:", " }}{% endif %}.{% endif %}</p>
+  <div class="tabela-rolavel">
+    <table>
+      <thead><tr><th scope="col">Papel</th><th scope="col">Só neste Processo</th><th scope="col">Pela unidade</th></tr></thead>
+      <tbody>
+        {% for linha in papeis %}<tr><th scope="row">{{ linha.papel }}</th>
+          <td>{{ linha.so_aqui|join:", "|default:"—" }}</td><td>{{ linha.pela_unidade|join:", "|default:"—" }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>

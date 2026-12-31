@@ -115,7 +115,7 @@ def atualizar_grupos(*, actor, edital_id, expected_revision, grupos, correlation
     A etapa Classificação chama este comando a cada gravação, e um registro por gravação encheria a
     trilha de atos que não aconteceram.
     """
-    require_permission(actor, "edital:elaborar")
+    require_permission(actor, "edital:elaborar", edital_id=edital_id)
     declarados = grupos_declarados(grupos)
     with command_context() as now:
         try:

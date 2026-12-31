@@ -417,6 +417,9 @@ QUEM_CARREGA = {
         # Os papéis de uma pessoa, de uma vez (254).
         "acessos_papeis.html",
         "acessos_papeis_conferir.html",
+        # A escolha do Processo e quem tem papel nele (259).
+        "acessos_processos.html",
+        "acessos_do_processo.html",
     },
     # A entrega documental à formalização (117): a lista, a página do Edital, a verificação, as
     # recusas da exportação e a definição na condução dividem a folha.

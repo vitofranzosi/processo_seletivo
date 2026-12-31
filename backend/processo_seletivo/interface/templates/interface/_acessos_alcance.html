@@ -1,0 +1,8 @@
+{% comment %}
+Os dois alcances de um papel (259): fixos, qualquer que seja o número de Processos. O segundo abre a
+busca, e nunca uma aba por Processo.
+{% endcomment %}
+<nav class="alcance-do-papel" aria-label="Onde o papel vale">
+  <a href="{% url 'interface:acessos' %}"{% if alcance == "unidade" %} aria-current="page"{% endif %}>Toda a unidade</a>
+  <a href="{% url 'interface:acessos' %}?em=processo"{% if alcance == "processo" %} aria-current="{% if processo %}true{% else %}page{% endif %}"{% endif %}>Processo seletivo específico</a>
+</nav>

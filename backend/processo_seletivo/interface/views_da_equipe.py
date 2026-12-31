@@ -35,6 +35,7 @@ from processo_seletivo.comissoes.models import (
 )
 from processo_seletivo.interface import equipe, forms, identidade
 from processo_seletivo.publicacoes.application.selectors import effective_version
+from processo_seletivo.seguranca.acessos import GERIR as GERIR_ACESSOS
 from processo_seletivo.seguranca.application.acessos import (
     PISO_DA_BUSCA,
     TETO_DA_BUSCA,
@@ -138,12 +139,28 @@ def _desenhar(request, processo, ator, *, erro="", painel=None):
                 else None
             ),
             "busca": (request.GET.get("q") or "").strip(),
+            **_papeis_no_processo(request, processo, ator),
             "p": painel,
             "erro": erro,
             "resultado": request.session.pop(RESULTADO, None),
             "chave_idempotencia": uuid4().hex,
         },
     )
+
+
+def _papeis_no_processo(request, processo, ator):
+    """O bloco dos papéis. A demonstração não tem vínculo, e diria que ninguém tem papel nenhum."""
+    if identidade.resolucao_institucional(request).pessoa is None:
+        return {}
+    return {
+        "papeis": equipe.papeis(processo),
+        "administram": acesso_da_comissao.quem_administra_os_acessos(processo.institution_scope),
+        "altera": (
+            f"{reverse('interface:acessos')}?processo={processo.pk}"
+            if ator.can(GERIR_ACESSOS)
+            else ""
+        ),
+    }
 
 
 def _com_o_edital(request, processo, painel):

@@ -46,3 +46,11 @@
 .papel-da-pessoa p{grid-column:2;margin:0;color:var(--texto-fraco);font-size:.9375rem}
 .ja-tem{color:var(--verde-texto);font-size:.8125rem;font-weight:400}
 .dados-do-ato ul{margin:0;padding-left:1.1rem}
+
+/* Os dois alcances de um papel (259): duas opções fixas, e o Processo se escolhe pela busca. */
+.alcance-do-papel{display:inline-flex;flex-wrap:wrap;margin:0 0 1.25rem;border:1px solid var(--verde);
+  border-radius:6px;overflow:hidden}
+.alcance-do-papel a{flex:1 1 auto;padding:.45rem .9rem;text-decoration:none;background:var(--branco)}
+.alcance-do-papel a[aria-current]{background:var(--verde);color:var(--branco);font-weight:600}
+.onde-vale{margin:0 0 1.25rem;padding:.75rem 1rem;border-left:4px solid var(--verde);background:var(--verde-claro)}
+.historico-anterior summary{padding:.6rem 0;color:var(--verde-texto);cursor:pointer}

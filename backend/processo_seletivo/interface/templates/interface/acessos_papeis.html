@@ -8,24 +8,27 @@ Todos os papéis de uma pessoa na unidade (254). O que ela já tem vem marcado; 
 tela mostrou, para o servidor recusar se outra pessoa mudou o acesso nesse meio-tempo.
 {% endcomment %}
 <h1>Papéis de {{ nome }}</h1>
-<p class="sub">{{ pessoa.email }} — {{ nome_da_unidade }}</p>
+<p class="sub">{{ pessoa.email }}</p>
+{% include "interface/_acessos_onde_vale.html" %}
 
 {% if erro %}<p class="erro" role="alert" tabindex="-1" autofocus><strong>Não foi possível continuar:</strong> {{ erro }}</p>{% endif %}
 
-<p>Marque o que a pessoa faz em todos os Processos da unidade. Desmarcar retira o papel.</p>
-{% if comissoes %}<p class="ajuda">Também integra {% for membro in comissoes %}a comissão do {{ membro.processo.institutional_code }}{% if not forloop.last %}, {% endif %}{% endfor %}. Isso não muda aqui.</p>{% endif %}
+<p>{% if processo %}Marque o que a pessoa faz nos Editais deste Processo, os atuais e os futuros.{% else %}Marque o que a pessoa faz em todos os Processos da unidade.{% endif %} Desmarcar retira o papel.</p>
+{% if pela_unidade %}<p class="ajuda">Na unidade inteira, já tem: {% for papel in pela_unidade %}{{ papel.nome }}{% if not forloop.last %}, {% endif %}{% endfor %}. Isso não muda aqui.</p>{% endif %}
+{% if comissoes %}<p class="ajuda">Também integra {% if comissoes|length > 3 %}{{ comissoes|length }} comissões{% else %}{% for membro in comissoes %}a comissão do {{ membro.processo.institutional_code }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}. Isso não muda aqui.</p>{% endif %}
 
 <form method="post">
   {% csrf_token %}
   <input type="hidden" name="acao" value="conferir">
+  <input type="hidden" name="unidade" value="{{ codigo_da_unidade }}">
   {% for chave in tinha %}<input type="hidden" name="tinha" value="{{ chave }}">{% endfor %}
   {% for titulo, papeis in grupos %}
   <fieldset class="grupo-de-papeis">
     <legend>{{ titulo }}</legend>
     {% for papel in papeis %}
     <div class="papel-da-pessoa">
-      <input type="checkbox" id="papel-{{ papel.chave }}" name="papel" value="{{ papel.chave }}"{% if papel.chave in marcados %} checked{% endif %} aria-describedby="alcance-{{ papel.chave }}">
-      <label for="papel-{{ papel.chave }}">{{ papel.nome }}{% if papel.chave in tinha %} <span class="ja-tem">já tem</span>{% endif %}</label>
+      <input type="checkbox" id="papel-{{ papel.chave }}" name="papel" value="{{ papel.chave }}"{% if papel.chave in marcados %} checked{% elif papel.chave in ja_pode %} disabled{% endif %} aria-describedby="alcance-{{ papel.chave }}">
+      <label for="papel-{{ papel.chave }}">{{ papel.nome }}{% if papel.chave in tinha %} <span class="ja-tem">já tem</span>{% elif papel.chave in ja_pode %} <span class="ja-tem">já pode, pela unidade</span>{% endif %}</label>
       <p id="alcance-{{ papel.chave }}">{{ papel.alcance }}</p>
     </div>
     {% endfor %}
@@ -33,7 +36,7 @@ tela mostrou, para o servidor recusar se outra pessoa mudou o acesso nesse meio-
   {% endfor %}
   <p class="salvar">
     <button type="submit" class="botao">Conferir alterações</button>
-    <a href="{% url nivel.rota %}" class="acao">Cancelar</a>
+    <a href="{{ voltar }}" class="acao">Cancelar</a>
   </p>
 </form>
 {% endblock %}

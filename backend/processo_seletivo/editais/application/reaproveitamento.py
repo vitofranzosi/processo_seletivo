@@ -414,7 +414,7 @@ def reaproveitar_edital(
     anexo criado sem o requisito que o usa é conteúdo órfão, e requisito sem o anexo é referência
     pendurada que só a publicação denuncia (FR-017).
     """
-    require_permission(actor, PERMISSAO)
+    require_permission(actor, PERMISSAO, edital_id=edital_id)
     with command_context() as now:
         try:
             edital = (

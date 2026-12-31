@@ -12,10 +12,12 @@
   <h2 id="dados-titulo">O que muda</h2>
   <dl class="dados-do-ato">
     <dt>Pessoa</dt><dd><strong>{{ nome }}</strong>{% if pessoa.email %} <span class="detalhe-da-pessoa">{{ pessoa.email }}</span>{% endif %}</dd>
-    <dt>Unidade</dt><dd>{{ nome_da_unidade }}, em todos os Processos</dd>
+    <dt>Unidade</dt><dd>{{ nome_da_unidade }}</dd>
+    <dt>Onde vale</dt><dd>{% if processo %}Só no Processo <strong>{{ processo.institutional_code }}</strong>, {{ processo.title }}{% else %}<strong>Toda a unidade</strong>, em todos os Processos{% endif %}</dd>
     {% if novos %}<dt>Passa a ter</dt><dd><ul>{% for papel in novos %}<li><strong>{{ papel.nome }}</strong>: {{ papel.alcance|inicial_minuscula }}</li>{% endfor %}</ul></dd>{% endif %}
     {% if retirados %}<dt>Deixa de ter</dt><dd><ul>{% for papel in retirados %}<li><strong>{{ papel.nome }}</strong>: {{ papel.alcance|inicial_minuscula }}</li>{% endfor %}</ul></dd>{% endif %}
-    <dt>Continua com</dt><dd>{% for papel in continua %}{{ papel.nome }}{% if not forloop.last %}, {% endif %}{% empty %}{% if not comissoes %}Nada além disso{% endif %}{% endfor %}{% for membro in comissoes %}{% if continua or not forloop.first %}, {% endif %}{{ membro.get_funcao_display|lower }} da comissão do {{ membro.processo.institutional_code }}{% endfor %}</dd>
+    {% if pela_unidade %}<dt>Pela unidade</dt><dd>{% for papel in pela_unidade %}{{ papel.nome }}{% if not forloop.last %}, {% endif %}{% endfor %}, sem mudança</dd>{% endif %}
+    <dt>Continua com</dt><dd>{% for papel in continua %}{{ papel.nome }}{% if not forloop.last %}, {% endif %}{% empty %}{% if not comissoes and not em_processos %}Nada além disso{% endif %}{% endfor %}{% if comissoes|length > 3 %}{% if continua %}, {% endif %}{{ comissoes|length }} comissões{% else %}{% for membro in comissoes %}{% if continua or not forloop.first %}, {% endif %}{{ membro.get_funcao_display|lower }} da comissão do {{ membro.processo.institutional_code }}{% endfor %}{% endif %}{% if em_processos %}{% if continua or comissoes %}, {% endif %}<strong>papel só em {{ em_processos }} {{ em_processos|plural:"Processo,Processos" }}</strong> (<a href="{% url 'interface:acessos-pessoa' pessoa.username %}#no-processo-titulo">ver</a>){% endif %}</dd>
   </dl>
 </section>
 
@@ -24,6 +26,7 @@
   <ul>
     <li>Vale na próxima ação de {{ nome }} na gestão, mesmo com a sessão aberta.</li>
     {% if retirados %}<li>O que já fez com o que deixa de ter continua valendo.</li>{% endif %}
+    {% if processo and novos %}<li>Termina com o fim do Processo, sem ninguém precisar retirar.</li>{% endif %}
     {% if fecha_a_cadeia %}<li>Pode elaborar, homologar e publicar. No mesmo Edital, quem o enviou e homologou não o publica: outra pessoa participa.</li>{% endif %}
     <li>{% if total > 1 %}As {{ total }} alterações são gravadas juntas: ou todas, ou nenhuma. {% endif %}O histórico guarda cada papel, com o seu nome, a data e o motivo.</li>
   </ul>
@@ -31,6 +34,7 @@
 
 <form method="post" class="confirmar">
   {% csrf_token %}
+  <input type="hidden" name="unidade" value="{{ codigo_da_unidade }}">
   {% for chave in marcados %}<input type="hidden" name="papel" value="{{ chave }}">{% endfor %}
   {% for chave in tinha %}<input type="hidden" name="tinha" value="{{ chave }}">{% endfor %}
   <p class="campo">
@@ -41,7 +45,7 @@
   <p class="salvar">
     <button type="submit" name="acao" value="confirmar" class="botao{% if retirados and not novos %} perigoso{% endif %}">{% if total > 1 %}Confirmar as {{ total }} alterações{% else %}Confirmar a alteração{% endif %}</button>
     <button type="submit" name="acao" value="corrigir" class="acao" formnovalidate>Voltar e corrigir</button>
-    <a href="{% url nivel.rota %}" class="acao">Cancelar</a>
+    <a href="{{ voltar }}" class="acao">Cancelar</a>
   </p>
 </form>
 {% endblock %}

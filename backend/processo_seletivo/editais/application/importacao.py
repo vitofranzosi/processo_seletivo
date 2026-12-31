@@ -152,7 +152,7 @@ def importar_configuracao(
     `provisorio` é só da conferência: completa as decisões em aberto com valores neutros, para o
     domínio dizer o que diria do resto. A importação definitiva com decisão pendente é recusada.
     """
-    require_permission(actor, PERMISSAO)
+    require_permission(actor, PERMISSAO, edital_id=edital_id)
     with command_context() as now:
         try:
             edital = (
@@ -379,7 +379,7 @@ def importacao_do_edital(edital) -> dict | None:
 
 def marcar_conferido(*, actor, edital_id, item: str, correlation_id: str = ""):
     """Registra que alguém conferiu um item da importação (FR-8550, D-010). Não se desfaz."""
-    require_permission(actor, PERMISSAO)
+    require_permission(actor, PERMISSAO, edital_id=edital_id)
     with command_context() as now:
         try:
             # Com trava: dois cliques concorrentes leriam "sem marca" e gravariam dois eventos

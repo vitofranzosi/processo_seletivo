@@ -113,7 +113,7 @@ def _concluir(edital, *, actor, now, expected_revision, operation, reason, corre
 
 def anexar(*, actor, edital_id, expected_revision, arquivo, rotulo="", correlation_id=""):
     """Cria o Anexo a partir do arquivo. **Não existe Anexo sem artefato** (FR-015a)."""
-    require_permission(actor, PERMISSAO)
+    require_permission(actor, PERMISSAO, edital_id=edital_id)
     with command_context() as now:
         edital = _edital_em_elaboracao(actor, edital_id, expected_revision)
         artefato = _guardar_artefato(arquivo, actor=actor, now=now)
@@ -142,7 +142,7 @@ def substituir(*, actor, edital_id, expected_revision, anexo_id, arquivo, correl
     histórico de nada, e guardá-lo encheria o acervo de bytes que ninguém alcança. O artefato já
     congelado é outra história — a trigger o defende, e `_descartar` nem tenta.
     """
-    require_permission(actor, PERMISSAO)
+    require_permission(actor, PERMISSAO, edital_id=edital_id)
     with command_context() as now:
         edital = _edital_em_elaboracao(actor, edital_id, expected_revision)
         anexo = _anexo_do_edital(edital, anexo_id)
@@ -164,7 +164,7 @@ def substituir(*, actor, edital_id, expected_revision, anexo_id, arquivo, correl
 
 def rotular(*, actor, edital_id, expected_revision, anexo_id, rotulo, correlation_id=""):
     """O rótulo é texto único, escrito inteiro pelo autor. O sistema não o interpreta (FR-005)."""
-    require_permission(actor, PERMISSAO)
+    require_permission(actor, PERMISSAO, edital_id=edital_id)
     with command_context() as now:
         edital = _edital_em_elaboracao(actor, edital_id, expected_revision)
         anexo = _anexo_do_edital(edital, anexo_id)
@@ -194,7 +194,7 @@ def reordenar(*, actor, edital_id, expected_revision, ordem, correlation_id=""):
     dá para deslocar para baixo — `order` é positivo, e o banco tem a checagem —, então a primeira
     passagem sobe todo mundo para fora do intervalo final, e a segunda desce cada um para o seu.
     """
-    require_permission(actor, PERMISSAO)
+    require_permission(actor, PERMISSAO, edital_id=edital_id)
     with command_context() as now:
         edital = _edital_em_elaboracao(actor, edital_id, expected_revision)
         anexos = {str(anexo.id): anexo for anexo in edital.anexos.all()}
@@ -230,7 +230,7 @@ def mover(*, actor, edital_id, expected_revision, anexo_id, direcao, correlation
     arrastar. Sem isto o comando de reordenação não tinha porta nenhuma, e a ordem ficava sendo a
     ordem de envio.
     """
-    require_permission(actor, PERMISSAO)
+    require_permission(actor, PERMISSAO, edital_id=edital_id)
     with command_context() as now:
         edital = _edital_em_elaboracao(actor, edital_id, expected_revision)
         anexos = list(edital.anexos.order_by("order", "id"))
@@ -270,7 +270,7 @@ def remover(*, actor, edital_id, expected_revision, anexo_id, correlation_id="")
     O requisito que apontava o Anexo **sobrevive**, sem modelo: é `SET_NULL` no banco, e é a forma
     da resposta que `EtapaAvaliacao.evento` já deu (FR-022).
     """
-    require_permission(actor, PERMISSAO)
+    require_permission(actor, PERMISSAO, edital_id=edital_id)
     with command_context() as now:
         edital = _edital_em_elaboracao(actor, edital_id, expected_revision)
         anexo = _anexo_do_edital(edital, anexo_id)

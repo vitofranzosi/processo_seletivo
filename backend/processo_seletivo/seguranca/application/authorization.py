@@ -21,6 +21,7 @@ chamadas — manda pedir o que não resolve, ou esconde a alternativa de quem el
 
 from dataclasses import dataclass
 
+from processo_seletivo.seguranca.application.objeto import processo_de
 from processo_seletivo.shared.api.problems import DomainError
 
 
@@ -120,8 +121,26 @@ def frase_do_aviso(bases, *, acao: str, que: str) -> str:
     return f"{acao} {_depende(bases)}. {_peca_a(bases, que=que)}."
 
 
-def require_permission(actor, permission: str, *, institution_scope: str | None = None) -> None:
-    if not actor or not actor.is_authenticated or not actor.can(permission):
+def _no_processo_do_objeto(actor, permission, objeto):
+    if not objeto or not actor.nos_processos:
+        return False
+    ((parametro, valor),) = objeto.items()
+    return actor.no(processo_de(parametro, valor)).can(permission)
+
+
+def require_permission(
+    actor, permission: str, *, institution_scope: str | None = None, **objeto
+) -> None:
+    """A permissão pela unidade, ou pelo papel no Processo **do objeto** que o comando altera (259).
+
+    `objeto` é um só, com o nome de `PROCESSO_DE`: `edital_id=…`. O comando que não o diz só aceita
+    o papel da unidade: esquecê-lo recusa, e não libera.
+    """
+    if (
+        not actor
+        or not actor.is_authenticated
+        or not (actor.na_unidade(permission) or _no_processo_do_objeto(actor, permission, objeto))
+    ):
         raise DomainError("forbidden", "A operação não é permitida.", 403)
     if institution_scope is not None and actor.institution_scope != institution_scope:
         raise DomainError("not_found", "Recurso não encontrado.", 404)

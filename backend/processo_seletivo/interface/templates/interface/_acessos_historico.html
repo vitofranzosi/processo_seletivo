@@ -1,0 +1,17 @@
+{% comment %}
+O histórico dos acessos: os mais recentes à vista, e os outros a um clique (259). Uma unidade com
+dezenas de Processos tem centenas de registros.
+{% endcomment %}
+<ol>
+  {% for evento in eventos %}{% if forloop.counter == 11 %}
+</ol>
+<details class="historico-anterior"><summary>Ver os outros {{ eventos|length|add:"-10" }}</summary>
+<ol>{% endif %}
+  <li>
+    <span class="quando">{{ evento.quando|date:"d/m/Y H:i" }}</span>
+    <span><strong>{{ evento.por }}</strong> {% if evento.tipo == "suspensao" %}suspendeu na unidade{% elif evento.tipo == "reversao" %}reverteu a suspensão de{% elif evento.tipo == "concessao" %}concedeu {{ evento.papel }} a{% else %}revogou {{ evento.papel }} de{% endif %}
+      <strong>{{ evento.pessoa }}</strong>{% if nivel.institucional %} em {{ evento.unidade }}{% elif evento.processo %}, só em <a href="{% url nivel.rota %}?processo={{ evento.processo.pk }}">{{ evento.processo.institutional_code }}</a>{% endif %}.</span>
+    <span class="motivo">Motivo: {{ evento.motivo }}</span>
+  </li>
+  {% endfor %}
+</ol>{% if eventos|length > 10 %}</details>{% endif %}

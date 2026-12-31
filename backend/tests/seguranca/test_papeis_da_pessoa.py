@@ -39,7 +39,13 @@ def admin(client, provedor):
 def _enviar(client, alvo, papeis, tinha=(), acao="confirmar", motivo="Portaria nº 123/2026"):
     return client.post(
         reverse("interface:acessos-pessoa-papeis", args=[alvo.username]),
-        {"acao": acao, "papel": list(papeis), "tinha": list(tinha), "motivo": motivo},
+        {
+            "acao": acao,
+            "unidade": "cefor",
+            "papel": list(papeis),
+            "tinha": list(tinha),
+            "motivo": motivo,
+        },
     )
 
 

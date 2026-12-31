@@ -49,7 +49,7 @@ def pode_ver_modelos_de_edital(ator):
     # A biblioteca institucional de Modelos de Edital (188, FR-9044): quem elabora, em qualquer
     # unidade, e quem cura, no escopo institucional. **Não é `pode_gerir_modelos`**, que é dos
     # modelos de aviso da unidade — os dois nomes se parecem, e as duas coisas não.
-    return ator.can("edital:elaborar") or ator.can("modelo:curar")
+    return ator.em_algum("edital:elaborar") or ator.can("modelo:curar")
 
 
 def pode_ver_trilha_da_unidade(ator):

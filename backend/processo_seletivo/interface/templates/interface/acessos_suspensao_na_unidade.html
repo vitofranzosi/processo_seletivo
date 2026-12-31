@@ -35,6 +35,7 @@
 <form method="post" action="{{ acao_do_formulario }}" class="confirmar">
   {% csrf_token %}
   <input type="hidden" name="acao" value="confirmar">
+  <input type="hidden" name="unidade" value="{{ codigo_da_unidade }}">
   <p class="campo">
     <label for="motivo">Motivo <span class="obrigatorio" aria-hidden="true">*</span></label>
     <textarea id="motivo" name="motivo" rows="3" required aria-required="true">{{ motivo }}</textarea>

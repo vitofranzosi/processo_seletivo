@@ -434,7 +434,7 @@ def pessoas_da_equipe(ator, termo):
     from processo_seletivo.seguranca.application import acessos
 
     achadas = {}
-    com_acesso = acessos.vigentes().filter(escopo=ator.institution_scope).values("pessoa_id")
+    com_acesso = acessos.em_vigor().filter(escopo=ator.institution_scope).values("pessoa_id")
     for pessoa in (
         get_user_model()
         .objects.filter(pk__in=com_acesso)

@@ -237,7 +237,7 @@ def replace_draft(
     contato=None,
     area="",
 ):
-    require_permission(actor, "edital:elaborar")
+    require_permission(actor, "edital:elaborar", edital_id=edital_id)
     stages = list(stages or [])
     sections = list(sections or [])
     document_requirements = list(document_requirements or [])

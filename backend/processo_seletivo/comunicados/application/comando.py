@@ -101,6 +101,7 @@ def permissoes(ator, processo):
     """As duas perguntas numa leitura: a presidência custa uma consulta, e só se for preciso."""
     if ator is None or ator.institution_scope != processo.institution_scope:
         return Permissoes(False, False)
+    ator = ator.no(processo.pk)
     elabora, publica = ator.can(nomes.ELABORAR), ator.can(nomes.PUBLICAR)
     if not (elabora and publica) and _preside(ator, processo):
         return Permissoes(True, True)
@@ -115,6 +116,7 @@ def base_do_comunicado(ator, processo, capacidade):
     """
     if ator is None or ator.institution_scope != processo.institution_scope:
         return None
+    ator = ator.no(processo.pk)
     pedidas = (nomes.ELABORAR, nomes.PUBLICAR) if capacidade == LER else (capacidade,)
     for pedida in pedidas:
         if ator.can(pedida):

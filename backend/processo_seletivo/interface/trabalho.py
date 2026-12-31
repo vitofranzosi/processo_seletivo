@@ -104,6 +104,8 @@ def _do_edital(editais, ator):
     em_fluxo = [edital for edital in editais if edital.status in ("EM_REVISAO", "HOMOLOGADO")]
     participantes = participantes_em_lote(em_fluxo) if em_fluxo else {}
     for edital in editais:
+        # Cada Edital com o que a pessoa pode no Processo dele (259).
+        ator = ator.no(edital.processo_id)
         detalhe = reverse("interface:detalhe", args=[edital.id])
         if edital.status == Edital.Status.EM_ELABORACAO and ator.can("edital:elaborar"):
             yield ObjetoDeTrabalho(
