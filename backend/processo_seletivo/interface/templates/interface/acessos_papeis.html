@@ -55,7 +55,7 @@ quadro, para sair com ele; a resposta sem o quadro, `conceder.js` abre por intei
     <h2 id="onde-titulo" tabindex="-1"{% if foco == "onde" %} autofocus{% endif %}>Onde pode atuar?</h2>
     {% comment %} Links, e não botões de opção: marcada antes de o htmx carregar, a opção não levaria a lugar nenhum. {% endcomment %}
     <ul class="escolhas">
-      <li><a href="{{ num_processo }}" hx-get="{{ num_processo }}"{% if em == "processo" %} aria-current="true"{% endif %}><strong>Num Processo Seletivo só</strong><span class="detalhe-da-pessoa">Vale nos Editais dele, os atuais e os futuros, e termina com ele.</span></a></li>
+      <li><a href="{{ num_processo }}" hx-get="{{ num_processo }}"{% if em == "processo" %} aria-current="true"{% endif %}><strong>Em um Processo Seletivo específico</strong><span class="detalhe-da-pessoa">Vale nos Editais dele, os atuais e os futuros, e termina com ele.</span></a></li>
       <li><a href="{{ na_unidade }}" hx-get="{{ na_unidade }}"><strong>Em toda a unidade</strong><span class="detalhe-da-pessoa">{{ nome_da_unidade }}: todos os Processos, os atuais e os futuros.</span></a></li>
     </ul>
     {% if em == "processo" %}

@@ -1,0 +1,20 @@
+# Estado da 261
+
+**Implementada em 31/12/2026; nenhuma migration e nenhuma permissão nova.** A página do Processo diz o próximo passo em uma frase, até a publicação, e esconde o que ainda não se aplica.
+
+Medido no sistema a 1366 pixels, com 17 combinações de Processo e pessoa:
+
+| Cenário | Palavras | Distância até os Editais |
+|---|---|---|
+| Sem Elaborador | 201 → 64 | 824 → 410 px |
+| Equipe permanente | 188 → 43 | 760 → 342 px |
+| Quem elabora | 108 → 25 | 536 → 314 px |
+| Aguardando homologação | 173 → 39 | 676 → 342 px |
+| Ativo, três Editais | 355 → 274 | 999 → 615 px |
+| Quatro Editais | 420 → 352 | 1.095 → 695 px |
+| Trinta e um Editais | 1.067 → 994 | 1.116 → 970 px |
+| Encerrado | 144 → 33 | 718 → 230 px |
+
+Telas em [capturas/](capturas/), com nomes fictícios.
+
+Falta: Novidades e Visão do Sistema, depois do merge; e o uso por quem conduz Processos.

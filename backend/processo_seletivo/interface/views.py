@@ -102,6 +102,7 @@ from processo_seletivo.classificacao.application.selectors import (
 from processo_seletivo.classificacao.domain import faixa
 from processo_seletivo.classificacao.domain.nomes import nomes_do_marco
 from processo_seletivo.comissoes.application import selectors as comissao_selectors
+from processo_seletivo.comissoes.application.acesso import quem_administra_os_acessos
 from processo_seletivo.comissoes.domain.autorizacao import (
     BASE_DA_PRESIDENCIA_DO_PROCESSO,
     BASE_DE_GESTAO_DA_COMISSAO,
@@ -6887,27 +6888,6 @@ def auditoria(request, edital_id):
     )
 
 
-ETAPAS_PROCESSO = [
-    ("EM_ELABORACAO", "Em elaboração"),
-    ("ATIVO", "Ativo"),
-    ("ENCERRADO", "Encerrado"),
-]
-
-
-def _trilha_processo(processo):
-    if processo.status == "CANCELADO":
-        return [{"chave": c, "rotulo": r, "estado": "fora"} for c, r in ETAPAS_PROCESSO]
-    atual = [c for c, _ in ETAPAS_PROCESSO].index(processo.status)
-    return [
-        {
-            "chave": chave,
-            "rotulo": rotulo,
-            "estado": "concluida" if i < atual else "atual" if i == atual else "futura",
-        }
-        for i, (chave, rotulo) in enumerate(ETAPAS_PROCESSO)
-    ]
-
-
 def _processo_do_ator(ator, processo_id):
     processo = (
         ProcessoSeletivo.objects.filter(pk=processo_id, institution_scope=ator.institution_scope)
@@ -6987,21 +6967,40 @@ def processo_detalhe(request, processo_id):
         if not ator.can("edital:elaborar") and (pode_criar_edital or gere_a_comissao)
         else None
     )
-    # Quem já pode elaborar e o que falta (260), para quem conduz. Na demonstração não há vínculo, e
-    # a leitura diria que ninguém pode: ali continua a frase de antes.
-    preparo = None
+    # A página inteira reagrupada por Edital (147): nenhum número calculado aqui.
+    pagina = pagina_do_processo.compor(
+        processo=processo,
+        ator=ator,
+        editais=editais,
+        pulso=pulso,
+        sinais=sinais,
+        atos=atos,
+        pendentes=pendentes,
+        elaboravel=elaboravel,
+    )
+    # Quem leva cada Edital até a publicação e o que falta (260, 261), para quem conduz. Na
+    # demonstração não há vínculo, e a leitura diria que ninguém pode: ali fica a frase de antes.
+    orientacoes = []
     if (
-        primeiro_em_elaboracao
+        processo.status not in PROCESSO_FINAL
         and (pode_criar_edital or gere_a_comissao)
         and identidade.resolucao_institucional(request).pessoa is not None
     ):
-        preparo = equipe_do_processo.preparo(processo, primeiro_em_elaboracao)
+        orientacoes = equipe_do_processo.orientacoes(
+            processo,
+            editais,
+            da_pessoa=[
+                objeto.edital.id
+                for linha in pagina.linhas
+                for objeto in linha.meus
+                if objeto.natureza == "edital"
+            ],
+        )
     return render(
         request,
         "interface/processo_detalhe.html",
         {
             "processo": processo,
-            "trilha": _trilha_processo(processo),
             # As mesmas chamadas da Supervisão — lidas, nunca recalculadas (038, FR-557).
             "pulso": pulso,
             "atencao_visivel": alguma,
@@ -7023,20 +7022,15 @@ def processo_detalhe(request, processo_id):
             ),
             "elaboravel": elaboravel,
             "aguardando_elaboracao": aguardando,
-            "preparo": preparo,
-            "sem_presidencia": preparo and not comissao_selectors.tem_presidente(processo),
-            "pode_conceder": ator.can(GERIR_ACESSOS),
-            # A página inteira reagrupada por Edital (147): nenhum número calculado aqui.
-            "pagina": pagina_do_processo.compor(
-                processo=processo,
-                ator=ator,
-                editais=editais,
-                pulso=pulso,
-                sinais=sinais,
-                atos=atos,
-                pendentes=pendentes,
-                elaboravel=elaboravel,
+            "orientacoes": orientacoes,
+            # A quem pedir, só quando há o que pedir agora.
+            "administram": (
+                quem_administra_os_acessos(processo.institution_scope)
+                if any(dita["falta"] for dita in orientacoes)
+                else []
             ),
+            "pode_conceder": ator.can(GERIR_ACESSOS),
+            "pagina": pagina,
         },
     )
 

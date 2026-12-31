@@ -199,13 +199,17 @@ def _agora(cliente, edital):
 def test_sem_ninguem_para_elaborar_a_pagina_diz_e_diz_a_quem_pedir(client, gabi, ifes):  # noqa: F811
     cartao = _agora(client, ifes.serra_a)
     texto = _texto(cartao)
-    assert "Ninguém pode elaborar o Edital" in texto
-    assert "Para publicar, será preciso Homologador e Publicador." in texto
-    assert "Peça o acesso a quem administra os acessos da unidade: Dora Acessos." in texto
+    assert "Falta definir quem vai elaborar o Edital 31/2027" in texto
+    assert (
+        "Peça o papel de Elaborador a quem administra os acessos da unidade: Dora Acessos. "
+        "Para publicar, faltam também Homologador e Publicador."
+    ) in texto
     assert "Conceder acesso neste Processo" not in texto and "Aguardando quem elabora" not in texto
-    assert "Ver equipe e responsabilidades" in texto
-    # Só o que falta agora leva cor.
-    assert cartao.count("falta-agora") == 1
+    assert "Ver quem tem cada papel" in texto
+    # A presidência, que só fará falta para avaliar, é da Equipe até a publicação (261, FR-16505).
+    assert "presid" not in texto
+    # Só o que falta agora leva o traço.
+    assert cartao.count('class="orientacao falta"') == 1
 
 
 def test_com_quem_elabore_a_pagina_nomeia_e_diz_o_que_falta_depois(client, gabi, ifes):  # noqa: F811
@@ -214,21 +218,23 @@ def test_com_quem_elabore_a_pagina_nomeia_e_diz_o_que_falta_depois(client, gabi,
         vincular(pessoa(nome.lower(), nome=nome), "serra", "elaborador")
     vincular(pessoa("hugo", nome="Hugo"), "serra", "homologador")
     texto = _texto(_agora(client, ifes.serra_a))
-    assert "já pode ser elaborado. Quem pode: Ana Lima, Bia, Caio e mais 2." in texto
-    assert "Para publicar, ainda será preciso Publicador." in texto
+    assert "O Edital 31/2027 já pode ser elaborado Quem elabora: Ana Lima, Bia, Caio e mais 2." in (
+        texto
+    )
+    assert "Para publicar, ainda falta Publicador." in texto and "orientacao falta" not in texto
     # No Processo ao lado, a Ana não aparece.
     assert "Ana Lima" not in _texto(_agora(client, ifes.serra_b))
 
     vincular(pessoa("pia", nome="Pia"), "serra", "publicador")
     texto = _texto(_agora(client, ifes.serra_a))
-    assert "Para publicar" not in texto and "Peça o acesso" not in texto
+    assert "Para publicar" not in texto and "Peça" not in texto
 
 
 def test_uma_pessoa_so_nos_tres_papeis_nao_leva_o_edital_a_publicacao(client, gabi, ifes):  # noqa: F811
     ana = pessoa("ana", nome="Ana Lima")
     no_processo(ana, ifes.serra_a.processo, "elaborador", "homologador", "publicador")
     texto = _texto(_agora(client, ifes.serra_a))
-    assert "será preciso outra pessoa: só Ana Lima elabora, homologa e publica" in texto
+    assert "Quem elabora: Ana Lima. Para publicar, será preciso outra pessoa" in texto
     vincular(pessoa("pia", nome="Pia"), "serra", "publicador")
     assert "outra pessoa" not in _texto(_agora(client, ifes.serra_a))
 
@@ -248,21 +254,112 @@ def test_a_suspensa_nao_conta_como_quem_pode(client, gabi, ifes):  # noqa: F811
     ana = pessoa("ana", nome="Ana Lima")
     no_processo(ana, ifes.serra_a.processo, "elaborador")
     type(ana).objects.filter(pk=ana.pk).update(is_active=False)
-    assert "Ninguém pode elaborar" in _texto(_agora(client, ifes.serra_a))
+    assert "Falta definir quem vai elaborar" in _texto(_agora(client, ifes.serra_a))
+
+
+@pytest.mark.parametrize(
+    ("situacao", "papel", "verbo", "espera", "faz"),
+    [
+        ("EM_REVISAO", "homologador", "homologar", "aguarda homologação", "homologa"),
+        ("HOMOLOGADO", "publicador", "publicar", "aguarda publicação", "publica"),
+    ],
+)
+def test_a_orientacao_acompanha_o_edital_ate_a_publicacao(
+    client,
+    gabi,
+    ifes,  # noqa: F811
+    situacao,
+    papel,
+    verbo,
+    espera,
+    faz,
+):
+    """261, FR-16505: enviado o Edital, a página dizia "compor e publicar", e calava a falta."""
+    Edital.objects.filter(pk=ifes.serra_a.pk).update(status=situacao)
+    texto = _texto(_agora(client, ifes.serra_a))
+    assert f"Falta definir quem vai {verbo} o Edital 31/2027" in texto
+    assert f"Peça o papel de {papel.capitalize()} a quem administra" in texto
+    # Quem já fez a sua parte sai da conta.
+    assert "Elaborador" not in texto
+
+    vincular(pessoa("hugo", nome="Hugo"), "serra", papel)
+    texto = _texto(_agora(client, ifes.serra_a))
+    assert f"O Edital 31/2027 {espera} Quem {faz}: Hugo." in texto and "Falta definir" not in texto
+
+
+def test_quem_enviou_e_homologou_nao_e_quem_publica(client, gabi, ifes, monkeypatch):  # noqa: F811
+    ana = pessoa("ana", nome="Ana Lima")
+    no_processo(ana, ifes.serra_a.processo, "homologador", "publicador")
+    Edital.objects.filter(pk=ifes.serra_a.pk).update(status="HOMOLOGADO")
+    monkeypatch.setattr(
+        equipe,
+        "participantes_em_lote",
+        lambda editais: {
+            e.id: {"elaborou": ana.username, "homologou": ana.username} for e in editais
+        },
+    )
+    texto = _texto(_agora(client, ifes.serra_a))
+    assert "Falta definir quem vai publicar" in texto
+    assert "Ana Lima enviou e homologou, e por isso não publica. Peça o papel de Publicador" in (
+        texto
+    )
+    vincular(pessoa("pia", nome="Pia"), "serra", "publicador")
+    texto = _texto(_agora(client, ifes.serra_a))
+    assert "Quem publica: Pia." in texto and "Falta definir" not in texto
+
+
+def _mais_um(processo, numero, situacao):
+    return Edital.objects.create(
+        processo=processo,
+        institution_scope=processo.institution_scope,
+        number=str(numero),
+        year=2027,
+        title="Outro",
+        status=situacao,
+        created_at=processo.created_at,
+        created_by="fixture",
+    )
+
+
+def test_varios_editais_na_mesma_etapa_pedem_uma_frase_so(client, gabi, ifes):  # noqa: F811
+    """O papel é do Processo: a frase do primeiro calava os outros. E a falta vem na frente."""
+    vincular(pessoa("ana", nome="Ana Lima"), "serra", "elaborador")
+    for numero in (901, 902):
+        _mais_um(ifes.serra_a.processo, numero, "EM_ELABORACAO")
+    _mais_um(ifes.serra_a.processo, 903, "EM_REVISAO")
+    cartao = _agora(client, ifes.serra_a)
+    texto = _texto(cartao)
+    assert cartao.count("orientacao-frase") == 2
+    assert "3 Editais já podem ser elaborados Quem elabora: Ana Lima." in texto
+    assert texto.index("quem vai homologar o Edital 903/2027") < texto.index("3 Editais")
+    # O que falta depois é dito uma vez, e sem repetir quem falta agora.
+    assert texto.count("Para publicar") == 1 and "falta também Publicador" in texto
+
+
+def test_quem_conduz_e_tem_o_ato_nao_le_a_propria_espera(client, gabi, ifes):  # noqa: F811
+    """O botão já é o próximo passo: ao lado dele, só o que ainda falta para publicar."""
+    vincular(gabi, "serra", "elaborador")
+    cartao = _agora(client, ifes.serra_a)
+    texto = _texto(cartao)
+    assert "Elaborar o Edital 31/2027" in texto and "orientacao-frase" not in cartao
+    assert "Para publicar, ainda faltam Homologador e Publicador." in texto
+    for papel in ("homologador", "publicador"):
+        vincular(pessoa(papel, nome=papel), "serra", papel)
+    assert 'class="orientacao' not in _agora(client, ifes.serra_a)
 
 
 def test_quem_nao_conduz_nao_le_o_preparo(ifes, provedor):  # noqa: F811
     cliente = Client()
     vincular(pessoa("pia", nome="Pia"), "serra", "publicador")
     entrar(cliente, "pia", nome="Pia")
-    assert "preparo-do-edital" not in _agora(cliente, ifes.serra_a)
+    assert 'class="orientacao' not in _agora(cliente, ifes.serra_a)
 
 
 def test_na_demonstracao_continua_a_frase_de_antes(client, seletor_ligado, ifes):  # noqa: F811
     """Ali não há vínculo, e "ninguém pode" seria falso."""
     identificar(client, "gustavo.gestor", ["gestor"])
     texto = _texto(_agora(client, ifes.cefor_a))
-    assert "Aguardando quem elabora" in texto and "Ninguém pode" not in texto
+    assert "Aguardando quem elabora" in texto and "Falta definir" not in texto
 
 
 # --- a Equipe e a lista --------------------------------------------------------------------------

@@ -517,10 +517,12 @@ def test_sem_nenhuma_condicao_o_processo_tambem_declara_a_ausencia_em_uma_linha(
     A mesma regra da Supervisão, e pela mesma razão: sumir não distinguiria *nada a sinalizar* de
     *a página não carregou*, e um cabeçalho por espécie diria dez vezes que não há nada.
     """
-    atencao = regiao(abrir_o_processo(client, processo_limpo), "atencao-titulo")
+    corpo = abrir_o_processo(client, processo_limpo)
 
-    assert "Nenhuma condição de atenção" in texto(atencao)
-    assert '<li class="sinal"' not in atencao
+    assert texto(regiao(corpo, "acoes-processo")).count("Nenhuma condição de atenção") == 1
+    # Uma linha, e não um cartão vazio (261, FR-16500).
+    assert 'id="atencao-titulo"' not in corpo
+    assert '<li class="sinal"' not in corpo
 
 
 # ---------------------------------------------------------------------------
@@ -540,8 +542,12 @@ def atencao_do_processo(corpo):
     Até ela, a Atenção era um bloco da região de condução, depois do pulso. Comparar a página
     inteira misturaria a Atenção com as contagens do pulso, que mudam a cada inscrição — e o teste
     do vazamento compararia a coisa errada. O título leva o total, que muda com o que a pessoa
-    alcança e só com isso; o trecho comparado é o corpo, depois do título.
+    alcança e só com isso; o trecho comparado é o corpo, depois do título. Sem condição, é a linha
+    da ausência, que desde a `261` fica em "O que fazer agora" e não num cartão vazio.
     """
+    if ausencia := re.search(r'<p class="sem-condicao">.*?</p>', corpo, re.S):
+        assert 'id="atencao-titulo"' not in corpo
+        return ausencia.group()
     trecho = regiao(corpo, "atencao-titulo")
     return trecho.split("</h2>", 1)[1]
 

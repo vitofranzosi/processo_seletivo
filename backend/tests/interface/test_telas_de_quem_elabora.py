@@ -214,14 +214,14 @@ def test_no_processo_o_que_fazer_vem_antes_dos_editais_e_do_pulso(client, seleto
 def test_no_processo_publicado_os_atos_vao_para_a_administracao_no_fim(
     client, seletor_ligado, publicado
 ):
-    """A ordem da `147` (UX-440), que substitui a `FR-1764`: o que fazer e a atenção, os Editais, a
+    """A ordem da `147`, mantida pela `261` (UX-5000): o que fazer e a atenção, os Editais, a
     administração. Os atos saem de "O que fazer agora" (FR-5306) e continuam os mesmos, na mesma
     ordem e com a marca de irreversível."""
     identificar(client, "marcia.gestora", ["gestor"])
     corpo = abrir_processo(client, publicado.processo)
 
-    assert antes(corpo, 'id="acoes-processo"', 'id="atencao-titulo"')
-    assert antes(corpo, 'id="atencao-titulo"', 'id="editais-titulo"')
+    assert antes(corpo, 'id="acoes-processo"', 'class="sem-condicao"')
+    assert antes(corpo, 'class="sem-condicao"', 'id="editais-titulo"')
     assert antes(corpo, 'id="editais-titulo"', 'id="administracao-titulo"')
     cartao = conteudo(corpo).split('id="acoes-processo"')[1].split("</section>")[0]
     assert "Encerrar Processo" not in cartao

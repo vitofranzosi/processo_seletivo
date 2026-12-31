@@ -110,7 +110,6 @@ def test_o_processo_ativo_nao_tem_ato_cheio_fora_do_grupo(client, seletor_ligado
     assert corpo.index(f'href="{destino}">{edital.number}/{edital.year}</a>') < corpo.index(
         "Encerrar Processo</span>"
     )
-    assert "impedidos enquanto houver Edital em andamento" in corpo
 
 
 @pytest.mark.django_db(transaction=True)
@@ -125,7 +124,7 @@ def test_sem_ato_o_cartao_diz_que_nao_ha(client, seletor_ligado, sem_publicacao)
 
     assert 'id="administracao-titulo"' not in corpo
     cartao = corpo.split('id="acoes-processo"', 1)[1].split("</section>", 1)[0]
-    assert "Nenhuma ação sua no nível do Processo." in cartao
+    assert "Nenhum ato seu no Processo: o trabalho está em cada Edital" in cartao
     assert "terminais" not in cartao
 
 

@@ -40,7 +40,7 @@ AINDA_NAO_PUBLICADO = frozenset({"EM_ELABORACAO", "EM_REVISAO", "HOMOLOGADO"})
 #: Quantos marcos a lista consolidada mostra antes de "Ver os outros" (FR-5319).
 MARCOS_MOSTRADOS = 6
 
-#: A situação no meio da frase, no singular e no plural (FR-5301).
+#: A situação no título dos Editais, no singular e no plural (147).
 FORMAS = {
     "EM_ELABORACAO": ("em elaboração", "em elaboração"),
     "EM_REVISAO": ("em revisão", "em revisão"),
@@ -96,7 +96,8 @@ class AtoDaAdministracao:
 
 @dataclass
 class Pagina:
-    onde: tuple
+    #: Se algum Edital já saiu: antes disso não há inscrição, marco nem condição a acompanhar.
+    houve_publicacao: bool
     situacoes: str
     linhas: list
     grupos: list
@@ -111,6 +112,13 @@ class Pagina:
     terminais: list
     #: Todos os Editais em situação final, o Processo ativo, e a pessoa pode encerrá-lo.
     encerravel: bool = False
+    #: Processo encerrado ou cancelado.
+    final: bool = False
+
+    @property
+    def terminou_sem_nada(self):
+        """Final, sem ato, condição nem marco: uma frase basta, e não um cartão para dizê-la."""
+        return self.final and not (self.faixa or self.com_sinal or self.marcos)
 
     @property
     def algum_impedido(self):
@@ -121,10 +129,6 @@ class Pagina:
         return bool(self.comuns or self.terminais)
 
 
-def _editais(n):
-    return "Nenhum Edital" if n == 0 else f"{n} Edital" if n == 1 else f"{n} Editais"
-
-
 def situacoes_por_extenso(contagem):
     """`16 em elaboração, 13 publicados, 1 encerrado` — na ordem administrativa."""
     return ", ".join(
@@ -132,31 +136,6 @@ def situacoes_por_extenso(contagem):
         for s in ORDEM_DA_SITUACAO
         if (n := contagem.get(s, 0))
     )
-
-
-def onde_estamos(processo, contagem, *, abertas, com_sinal):
-    """A frase do topo e o detalhe dela (FR-5301): contagens que a página já tem, e nada mais.
-
-    Não há fase do Processo para dizer — as situações administrativas são três, e o certame anda
-    em cada Edital. O que se diz é o conjunto: quantos Editais, em que situação, em quantos há
-    inscrições abertas e em quantos há condição de atenção que a pessoa alcança.
-    """
-    total = sum(contagem.values())
-    resumo = _editais(total) + (f": {situacoes_por_extenso(contagem)}." if total else ".")
-    if processo.status == "CANCELADO":
-        return (
-            "Processo cancelado.",
-            "Interrupção administrativa. Os Editais mantêm suas próprias situações, e todo o "
-            f"histórico permanece preservado. {resumo}",
-        )
-    if processo.status == "ENCERRADO":
-        return ("Processo encerrado.", resumo)
-    partes = []
-    if abertas:
-        partes.append(f"Inscrições abertas em {_editais(abertas)}.")
-    if com_sinal:
-        partes.append(f"{_editais(com_sinal)} com condição de atenção.")
-    return (resumo, " ".join(partes))
 
 
 def marcos_consolidados(pulso):
@@ -218,7 +197,8 @@ def compor(*, processo, ator, editais, pulso, sinais, atos, pendentes, elaborave
         if ato.irreversivel
     ]
     return Pagina(
-        onde=onde_estamos(processo, contagem, abertas=len(abertas), com_sinal=len(com_sinal)),
+        houve_publicacao=bool(contagem["PUBLICADO"] or contagem["ENCERRADO"])
+        or bool(pulso and any(item.submetidas or item.periodo for item in pulso.por_edital)),
         situacoes=situacoes_por_extenso(contagem),
         linhas=linhas,
         grupos=grupos,
@@ -232,6 +212,7 @@ def compor(*, processo, ator, editais, pulso, sinais, atos, pendentes, elaborave
         # não herda a ajuda da ativação, nem some da página (revisão do PR #466).
         comuns=[ato for ato in atos if not ato.irreversivel],
         terminais=terminais,
+        final=final,
         # **O fim do ciclo dito como próximo passo** (auditoria de 17/12/2026, C14). Com o único
         # Edital encerrado, a página dizia ao Gestor "Nenhuma ação sua no nível do Processo", e o
         # encerramento ficava recolhido no fim, entre os atos irreversíveis. A condição é a que o
