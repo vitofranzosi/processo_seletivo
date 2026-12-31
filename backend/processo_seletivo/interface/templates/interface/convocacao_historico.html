@@ -36,7 +36,7 @@ historia (FR-294).
   {% for item in serie %}
     <tr>
       <td>{{ item.inscricao.protocolo }} — {{ item.inscricao.nome }}</td>
-      <td>{{ item.convocacao.get_especie_display }}</td>
+      <td>{{ item.convocacao.especie|especie_da_convocacao }}</td>
       <td>{{ item.convocacao.criado_em|date:"d/m/Y H:i" }}</td>
       <td title="{{ item.convocacao.apuracao_id }}">{% if item.apuracaoEmitidaEm %}emitida em {{ item.apuracaoEmitidaEm|date:"d/m/Y H:i" }}{% else %}{{ item.convocacao.apuracao_id }}{% endif %}</td>
       <td title="{{ item.convocacao.ato_de_ordenacao_id }}">{% if item.ordemEmitidaEm %}emitida em {{ item.ordemEmitidaEm|date:"d/m/Y H:i" }}{% else %}{{ item.convocacao.ato_de_ordenacao_id }}{% endif %}</td>

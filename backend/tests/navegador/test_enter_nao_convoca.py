@@ -45,7 +45,7 @@ def test_o_enter_no_item_do_edital_nao_convoca_e_o_botao_convoca(
     )
     pagina = tela.gestao("carlos", ["gestor"])
     pagina.goto(tela.servidor.url + reverse("interface:convocacao", args=[edital.id, MARCO]))
-    pagina.locator("summary", has_text="Chamar uma pessoa da fila").click()
+    pagina.locator("#fila > summary").click()
     formulario = pagina.locator("form", has=pagina.locator("select[name=inscricao]")).first
     formulario.locator("select[name=inscricao]").select_option(index=0)
     formulario.locator("input[name=vencimento]").fill(

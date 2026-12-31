@@ -462,7 +462,12 @@ QUEM_CARREGA = {
     # A página do Processo (147) usa o topo, a grade e a administração do Centro — o mesmo desenho
     # nas duas páginas é requisito (UX-441) —, e a faixa de trabalho e a marca da Retificação da
     # Lista. A folha dela só acrescenta o que é do Processo.
-    "interface/telas/centro.css": {"centro_do_edital.html", "processo_detalhe.html"},
+    "interface/telas/centro.css": {
+        "centro_do_edital.html",
+        "processo_detalhe.html",
+        # A convocação de uma lista (263): a situação, as ações e as outras operações, como lá.
+        "convocacao.html",
+    },
     "interface/telas/lista.css": {"lista.html", "processo_detalhe.html"},
     "interface/telas/processo.css": {"processo_detalhe.html"},
     # A publicação das convocações no GPS (149): a prévia, a escolha dos recortes e o que já saiu.

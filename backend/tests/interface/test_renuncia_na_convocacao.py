@@ -96,7 +96,7 @@ class TestOCartao:
         assert not DesfechoDaConvocacao.objects.filter(renuncia=renuncia).exists()
 
     def test_o_indice_e_o_centro_do_edital_a_cobram(self, carlos, cenario, renuncia):
-        assert "com renúncia à vaga à espera de registro" in abrir(carlos, cenario)
+        assert "Registrar a renúncia à vaga" in abrir(carlos, cenario)
 
         centro = carlos.get(reverse("interface:detalhe", args=[cenario.edital.id])).content.decode()
         assert "Registrar a renúncia à vaga" in centro

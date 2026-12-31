@@ -1,0 +1,47 @@
+{% load interface_extras %}{% comment %}
+O gesto dos titulares (050, US1). **O alcance vem antes do botão** (UX-100): quem, em que ordem, e o
+primeiro que fica de fora e por quê (UX-102). O botão repete o número. Nenhum ato é praticado ao abrir.
+
+Com ele como única ação, `principal` o põe no lugar de "O que fazer agora" (263, FR-16704).
+{% endcomment %}
+<section aria-labelledby="titulares"{% if principal %} class="cartao"{% endif %}>
+  <h2 id="titulares">Convocar {{ titulares.pessoas|length|plural:"o titular,os titulares" }}{% if titulares.pessoas|length > 1 %} num ato só{% endif %}</h2>
+  <p><strong>{{ titulares.pessoas|length }} {{ titulares.pessoas|length|plural:"pessoa será convocada,pessoas serão convocadas" }}</strong>, na ordem da fila, <strong>para vaga inicial</strong>.</p>
+  <ol class="consequencias">
+    {% for pessoa in titulares.pessoas %}
+    <li>{{ pessoa.protocolo }} — {{ pessoa.nome }}{% if pessoa.razao_do_grupo %}<br><span class="ajuda">{{ pessoa.razao_do_grupo }}</span>{% endif %}</li>
+    {% endfor %}
+  </ol>
+  {% if titulares.parada %}
+  <p class="nota">Fica de fora {{ titulares.parada.protocolo }} — {{ titulares.parada.nome }}: {% if titulares.parada.motivo == "outra_lista" %}{{ titulares.parada.detalhe }}{% elif titulares.parada.motivo == "reabilitado" %}a decisão de recurso a pôs à frente, e ela não está entre as vagas da apuração. A convocação dela é individual.{% else %}é suplente, e a convocação dela é individual.{% endif %}</p>
+  {% endif %}
+  <form method="post" action="{% url 'interface:convocar-titulares' edital.id marco_id %}" class="confirmar">
+    {% csrf_token %}
+    <input type="hidden" name="lista" value="{{ lista_id|default_if_none:'' }}">
+    <input type="hidden" name="chave" value="{{ chave_idempotencia }}-titulares">
+    <input type="hidden" name="alcance" value="{{ titulares.assinatura }}">
+    {% comment %} A comunicação e o fundamento entram no cartão (polimento de 11/11): são parte do que se confere antes do botão, e soltos entre a lista e o formulário eram uma terceira largura. {% endcomment %}
+    <dl class="ficha-do-ato empilhada">
+      <dt>Comunicação</dt><dd>{% if titulares.forma == "PUBLICATION" %}Por publicação. Na conferência você diz onde, e o prazo corre dela{% else %}Por mensagem individual, enviada a cada pessoa no mesmo ato{% endif %} <span class="ajuda">(do Edital publicado)</span></dd>
+      <dt>O candidato lerá este fundamento</dt><dd>{{ titulares.fundamento }} <span class="ajuda">(derivado do Edital e dos atos desta lista)</span></dd>
+    </dl>
+    <p><strong>{{ titulares.pessoas|length|plural:"Esta convocação é irreversível,Estas convocações são irreversíveis" }}.</strong> Cada pessoa recebe a sua, com o seu nome como autor do ato. Corrigir exige uma nova convocação, com motivo, e a anterior permanece no histórico.</p>
+    {% include "interface/_vencimento_da_convocacao.html" with prefixo="titulares" eventos=titulares.eventos %}
+    <details class="cc-recolhido complemento-do-fundamento">
+      <summary>Acrescentar um complemento ao fundamento (opcional)</summary>
+    <p class="campo">
+      <label for="complemento-titulares">Complemento do fundamento <span class="opcional">(opcional)</span></label>
+      <textarea id="complemento-titulares" name="complemento" rows="2" aria-describedby="ajuda-complemento-titulares"></textarea>
+      <span class="ajuda" id="ajuda-complemento-titulares"><strong>Este texto será mostrado ao candidato.</strong> Entra depois do fundamento derivado, igual em todas as convocações deste ato.</span>
+    </p>
+    </details>
+    {% comment %}
+    **O botão abre a conferência, e não pratica** (140, FR-4800, FR-4816). A ajuda antiga dizia
+    "antes de confirmar, você o verá como o candidato", e a conferência só existia com complemento
+    digitado: no C10 da `134`, o clique sem complemento praticou e enviou três mensagens.
+    {% endcomment %}
+    {% comment %} "Conferir antes de convocar", e não "Conferir e convocar" (polimento de 11/11): o "e" lia-se como os dois atos num clique, e o clique só confere — o mesmo rótulo da emissão da ordem. {% endcomment %}
+    <p class="acoes"><button type="submit" class="botao">Conferir antes de convocar {{ titulares.pessoas|length|plural:"a,as" }} {{ titulares.pessoas|length }}</button></p>
+    <p class="ajuda">Abre a conferência: quem será convocado, o texto que cada pessoa lerá, o prazo e quem fica de fora. Nada é praticado nem enviado antes de você confirmar nela.</p>
+  </form>
+</section>

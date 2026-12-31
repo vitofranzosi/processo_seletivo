@@ -251,6 +251,7 @@ No celular, cada pessoa é um bloco curto: nome, quanto enviou, só o que falta 
   > **Emendado pela `251` (FR-15530, 30/12/2026):** o quadro ganha o grupo *prontas para confirmação*, o primeiro da ordem.
   > Nele está quem o registro do aceite em lote alcança, com o prazo correndo ou não; a pronta que ele não alcança fica em
   > *decidir uma a uma*. Vale para a FR-12100 e a FR-12101 também.
+- *Revista pela `263` (FR-16710) em 31/12/2026:* FR-12104. Os grupos vazios deixam de aparecer.
 - **FR-12104**: Os cinco grupos MUST estar sempre à vista, com a contagem e uma frase do que significam, inclusive os
   vazios. *Prazo em curso* MUST dizer também quantas pessoas dali têm trabalho da comissão.
 

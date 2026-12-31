@@ -265,6 +265,10 @@ class Coluna:
         return not self.chave
 
 
+#: Até este número, a relação se lê sem filtrar.
+POUCAS_PESSOAS = 20
+
+
 @dataclass
 class Quadro:
     consulta: Consulta
@@ -287,6 +291,22 @@ class Quadro:
     @property
     def vazio(self):
         return not sum(grupo["quantas"] for grupo in self.grupos)
+
+    @property
+    def grupos_a_mostrar(self):
+        """Os que têm gente, e o que a pessoa abriu; nenhum quando só há um, que o título já diz.
+
+        O grupo vazio não informa nada que a ausência dele não diga (263, FR-16710): a soma dos
+        mostrados é sempre a de pessoas convocadas.
+        """
+        com_gente = [g for g in self.grupos if g["quantas"] or g["aberto"]]
+        # Filtrado por passo, sem grupo no endereço, o cartão é a volta à relação inteira.
+        return com_gente if len(com_gente) > 1 or not self.consulta.grupo else []
+
+    @property
+    def filtros_abertos(self):
+        """Com poucas pessoas, a relação inteira cabe na vista, e o filtro espera ser pedido."""
+        return self.consulta.filtra or self.total > POUCAS_PESSOAS
 
     @property
     def filtravel(self):

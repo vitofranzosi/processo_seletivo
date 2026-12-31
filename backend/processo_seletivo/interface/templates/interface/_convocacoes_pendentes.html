@@ -1,0 +1,40 @@
+{% load interface_extras %}{% comment %}
+As convocações que ainda não foram comunicadas (050, US3): o prazo delas não corre. O botão age no
+clique, e por isso diz "agora" (263, UX-5202).
+{% endcomment %}
+<section aria-labelledby="pendentes"{% if principal %} class="cartao"{% endif %}>
+  <h2 id="pendentes">{{ leitura.canal.titulo_das_pendentes }}</h2>
+  <p><strong>{{ pendentes.linhas|length }} {{ pendentes.linhas|length|plural:"convocação está,convocações estão" }} {{ leitura.canal.sem_comunicacao_no_recorte }}</strong>, e o prazo {{ pendentes.linhas|length|plural:"dela,delas" }} não começou a correr{% if leitura.canal.publicacao %}. O candidato só vê a convocação depois do registro{% endif %}.</p>
+  <ol class="consequencias">
+    {% for linha in pendentes.linhas %}
+    <li>{{ linha.inscricao.protocolo }} — {{ linha.inscricao.nome }}{% if linha.comunicacoes %} · a emissão anterior falhou{% endif %}</li>
+    {% endfor %}
+  </ol>
+  <form method="post" action="{% url 'interface:emitir-pendentes' edital.id marco_id %}" class="confirmar">
+    {% csrf_token %}
+    <input type="hidden" name="lista" value="{{ lista_id|default_if_none:'' }}">
+    <input type="hidden" name="chave" value="{{ chave_idempotencia }}-pendentes">
+    <input type="hidden" name="alcance" value="{{ pendentes.assinatura }}">
+    {% if pendentes.porPublicacao %}
+    {% comment %}
+    **Publicar no GPS, e a publicação externa como alternativa nomeada** (149, FR-5731). O caminho
+    principal leva à publicação das convocações do Edital com este recorte escolhido, onde a prévia
+    mostra o que será público e o efeito; o registro de sempre continua aqui, para o Edital que manda
+    publicar em outro lugar.
+    {% endcomment %}
+    {% if not lugar_do_edital or lugar_do_edital.no_gps %}<p class="acoes"><a class="botao" href="{{ publicar_no_gps }}">Publicar no GPS</a> <span class="ajuda">A relação vai para a página pública da seleção, com documento oficial, quando o Edital admite o GPS como veículo. A prévia vem antes, e nada é publicado sem a sua confirmação.</span></p>{% endif %}
+    <p class="rotulo-da-alternativa"><strong>Publicada fora do GPS?</strong> Registre onde e quando.</p>
+    <p class="campo">
+      <label for="publicacao-pendentes">Onde e quando a lista foi publicada</label>
+      <input type="text" id="publicacao-pendentes" name="referencia_da_publicacao" required aria-describedby="ajuda-publicacao-pendentes">
+      <span class="ajuda" id="ajuda-publicacao-pendentes">O sistema não publica no site do certame. Publique a lista acima e diga onde e quando — por exemplo, “site do Cefor, 13/09/2026”. O prazo de todas corre a partir dela.{% if lugar_do_edital.endereco %} O Edital manda publicar em {{ lugar_do_edital.endereco }}.{% endif %}</span>
+    </p>
+    <p class="nota">{% include "interface/_quem_sera_avisado.html" with previsao=pendentes.avisos %}</p>
+    {% include "interface/_publicacao_no_gesto.html" with escolha=escolha_da_autoridade registro=True sufixo="pendentes" %}
+    <p class="acoes"><button type="submit" class="botao">Registrar agora a publicação {{ pendentes.linhas|length|plural:"da,das" }} {{ pendentes.linhas|length }} e divulgar no GPS</button></p>
+    {% else %}
+    {% include "interface/_publicacao_no_gesto.html" with escolha=escolha_da_autoridade sufixo="reenvio" %}
+    <p class="acoes"><button type="submit" class="botao">Enviar agora {{ pendentes.linhas|length }} {{ pendentes.linhas|length|plural:"mensagem de convocação,mensagens de convocação" }} e publicar a relação</button></p>
+    {% endif %}
+  </form>
+</section>

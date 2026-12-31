@@ -1,0 +1,107 @@
+{% load interface_extras %}{% comment %}
+A fila e a convocação individual (019; 050, US5). **Recolhida enquanto ela não é o que há a fazer**
+(263, FR-16705): o formulário vinha aberto com zero vaga a ocupar. Aberta pelo servidor quando a
+vaga pede a próxima pessoa, ou por `?abrir=fila` — o link leva o parâmetro, e não depende de o
+navegador abrir o `details` pelo fragmento (200, FR-10312).
+
+A fila tem o teto da faixa que a `014` alcançou. Esgotada, esta tela não oferece botão: a próxima
+faixa é ato da `014`, e um controle aqui prometeria o que ela não pode cumprir.
+{% endcomment %}
+  {% if leitura.esgotou %}
+  {% comment %}
+  **A faixa só existe onde houve corte** (126, FR-4025). Sem corte, "a faixa que o corte alcançou"
+  não descreve nada, e pedir a faixa seguinte seria recusado: a fila é a ordem inteira do recorte, e
+  é dela que não há mais ninguém a chamar.
+  {% endcomment %}
+  {% if leitura.corte and not continuacao_admitida %}
+  {% comment %}
+  **O Edital que não admite continuação não tem faixa seguinte** (014, D-011, FR-226): mandar à
+  ocupação pedi-la era mandar a uma recusa (achado 02 do estudo de 11/11/2026). A vaga fica a ocupar, e
+  o que fazer com ela é norma do Edital, e não gesto desta tela.
+  {% endcomment %}
+  <p class="aviso" role="status">Não há mais quem convocar dentro da faixa que o corte alcançou, e este Edital não publicou continuação além dela. A vaga que sobrar fica a ocupar; o que fazer com ela é o que o Edital disser.</p>
+  {% elif leitura.corte %}
+  <p class="aviso" role="status">Não há mais quem convocar dentro da faixa que o corte alcançou.</p>
+  <details class="explicacao-do-termo">
+    <summary>O que é o corte?</summary>
+    <p>O corte diz até que posição da ordem se chama: é a faixa. Esgotada a faixa com vaga a ocupar, só a próxima faixa, solicitada na tela da ocupação, alcança mais gente.</p>
+  </details>
+  {% elif leitura.apuracao %}
+  <p class="nota" role="status">Não há mais quem convocar na ordem desta lista.</p>
+  {% else %}
+  <p class="nota" role="status">Ainda não há fila nesta lista: ela nasce da ordem e da apuração da ocupação dela.</p>
+  {% endif %}
+  {% if leitura.alemDaFaixa %}<p class="nota">Quem foi reclassificado volta a esta fila depois de todos os que a ordem ainda pode trazer.</p>{% endif %}
+  {% if sem_quadro_publicado %}
+  {% comment %}
+  **A causa, quando ela é outra** (027, FR-332, UX-045). A frase acima é verdadeira e manda a pessoa
+  à Ocupação pedir a faixa seguinte — que responde "não há quantidade declarada a apurar". Dois
+  becos em sequência, e a causa em nenhum dos dois: o Edital publica vagas e não publica a linha do
+  quadro deste recorte. Dizê-lo aqui poupa a viagem, e nomeia o ato que resolve.
+  {% endcomment %}
+  <p class="nota">Este Edital não publica quadro de vagas para esta lista, de modo que não há
+    quantidade a apurar nem faixa a ampliar. A quantidade é declarada por Retificação do Perfil,
+    acrescentando a linha desta lista ao quadro{% if pode_retificar %} — <a href="{% url 'interface:retificar' edital.id %}">abrir
+    a Retificação deste Edital</a>{% else %}: quem elabora Retificações é quem pode declará-la{% endif %}.</p>
+  {% endif %}
+  {% else %}
+  {% if pode_emitir and not titulares.impedimento and not titulares.pessoas %}
+  <p class="nota">{% if titulares.parada.motivo == "outra_lista" %}Nenhum titular a convocar num ato só.{% else %}Nenhum titular espera convocação nesta lista.{% endif %}{% if titulares.parada and titulares.parada.motivo != "outra_lista" %} {{ titulares.parada.nome }}, {{ titulares.parada.protocolo }}, {% if titulares.parada.motivo == "reabilitado" %}foi posta à frente por decisão de recurso, e não está entre as vagas da apuração.{% else %}é suplente, e a próxima da fila.{% endif %}{% endif %}</p>
+  {% else %}
+  <p class="nota">A fila, na ordem de convocação. A convocação individual é para suplentes e para exceções à ordem.</p>
+  {% endif %}
+  {% comment %} Quem segura a vez e não pode ser chamado por aqui (223, UX-3802): o GPS não a pula. {% endcomment %}
+  {% with a_frente=leitura.fila.0 %}{% if a_frente.noutra_lista %}
+  <p class="aviso" role="status">{{ a_frente.noutra_lista.motivo }}{% if pode_convocar %}{% if not a_frente.noutra_lista.aceita %} Registre antes o desfecho daquela convocação.{% elif fila_chamavel %} Para chamar quem vem depois, escolha a pessoa no formulário abaixo, marque “Convocar à frente de quem ainda não foi chamado” e escreva o fundamento no complemento, sem citar outra pessoa: quem for chamado lê esse texto.{% endif %}{% if not fila_chamavel %} Não há outra pessoa a chamar nesta fila.{% endif %}{% endif %}</p>
+  {% endif %}{% endwith %}
+  <ol class="consequencias">
+    {% for inscricao in fila_rotulada|default:leitura.fila %}
+    <li>{{ inscricao.protocolo }} — {{ inscricao.nome }}{% if inscricao.especie == "VAGA_INICIAL" %} · para vaga inicial{% elif inscricao.especie == "SUPLENCIA" %} · para vaga disponível{% endif %}{% if inscricao.noutra_lista %} · <strong>{{ inscricao.noutra_lista.situacao }}</strong>{% elif forloop.first %} · <strong>próxima da fila</strong>{% endif %}</li>
+    {% endfor %}
+  </ol>
+  {% if leitura.alemDaFaixa %}<p class="nota">Quem foi reclassificado volta a esta fila depois de todos os que a ordem ainda pode trazer.</p>{% endif %}
+
+  {% if pode_convocar and fila_chamavel %}
+  <form method="post" action="{% url 'interface:convocar' edital.id marco_id %}" class="confirmar">
+    {% csrf_token %}
+    <input type="hidden" name="lista" value="{{ lista_id|default_if_none:'' }}">
+    <input type="hidden" name="chave" value="{{ chave_idempotencia }}-convocar">
+    <p><strong>Esta convocação é irreversível.</strong> Corrigir exige uma nova convocação, com motivo, e a anterior permanece no histórico. {{ canal_declarado.sai_no_ato }}</p>
+    {% comment %}
+    **A espécie não é perguntada** (050, FR-867): ela vem da posição da pessoa, e aparece ao lado do
+    nome. O fundamento também não é digitado: é derivado, e aparece por extenso antes do botão
+    (FR-870, UX-101). O que se informa é o vencimento, e um complemento opcional.
+    {% endcomment %}
+    <p class="campo">
+      <label for="inscricao">Inscrição a convocar</label>
+      <select id="inscricao" name="inscricao" required>
+        {% for inscricao in fila_chamavel %}
+        <option value="{{ inscricao.id }}">{{ inscricao.protocolo }} — {{ inscricao.nome }} · {% if inscricao.especie == "VAGA_INICIAL" %}para vaga inicial{% else %}para vaga disponível{% endif %}{% if forloop.first and not leitura.fila.0.noutra_lista %} (próxima da fila){% endif %}</option>
+        {% endfor %}
+      </select>
+      <span class="ajuda">Quem está entre as vagas da apuração é convocado para vaga inicial; os demais, para vaga disponível.</span>
+    </p>
+    {% comment %}
+    Só o fundamento das espécies que a fila tem (050, segunda rodada): o da vaga inicial, ao lado de
+    uma fila só de suplentes, era um parágrafo sobre uma chamada que ninguém ali pode receber.
+    {% endcomment %}
+    <dl class="ficha-do-ato empilhada">
+      {% if "VAGA_INICIAL" in especies_na_fila %}<dt>O candidato lerá este fundamento, para vaga inicial</dt><dd>{{ fundamentos.VAGA_INICIAL }}{% if convoca_por_grupo %} <span class="ajuda">E, no fim, a frase do grupo de prioridade da pessoa, que você lê na conferência.</span>{% endif %}</dd>{% endif %}
+      {% if "SUPLENCIA" in especies_na_fila %}<dt>O candidato lerá este fundamento, para vaga disponível</dt><dd>{{ fundamentos.SUPLENCIA }}{% if convoca_por_grupo %} <span class="ajuda">E, no fim, a frase do grupo de prioridade da pessoa, que você lê na conferência.</span>{% endif %}</dd>{% endif %}
+    </dl>
+    {% include "interface/_vencimento_da_convocacao.html" with prefixo="individual" eventos=titulares.eventos %}
+    <p class="campo">
+      <label for="complemento-individual">Complemento do fundamento <span class="opcional">(opcional)</span></label>
+      <textarea id="complemento-individual" name="complemento" rows="2" aria-describedby="ajuda-complemento-individual"></textarea>
+      <span class="ajuda" id="ajuda-complemento-individual"><strong>Este texto será mostrado ao candidato.</strong> Entra depois do fundamento derivado, e você o relê na conferência, antes de convocar.</span>
+    </p>
+    <p class="campo escolha">
+      <label><input type="checkbox" name="justifica_precedencia" value="1" aria-describedby="ajuda-precedencia"> Convocar à frente de quem ainda não foi chamado</label>
+    </p>
+    <span class="ajuda" id="ajuda-precedencia">Marque apenas se esta pessoa não é a próxima da fila e há fundamento para passá-la à frente. A exceção fica registrada na trilha.</span>
+    {% comment %} A chamada individual passa pela conferência do lote (152, FR-5810, FR-5822, UX-530): até a 152 este botão convocava e enviava a mensagem no primeiro clique. {% endcomment %}
+    <p class="acoes"><button type="submit" class="botao">Conferir antes de convocar</button></p>
+    <p class="ajuda">Abre a conferência: a pessoa, a espécie, o texto que ela lerá e o prazo. Nada é praticado nem enviado antes de você confirmar nela.</p>
+  </form>
+  {% endif %}
+  {% endif %}

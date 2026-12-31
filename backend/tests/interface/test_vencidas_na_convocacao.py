@@ -253,9 +253,7 @@ def test_o_cartao_diz_a_situacao_do_requerimento_nos_tres_estados(client, seleto
     for lido in (dela, pagina):
         assert "Requerimento de Matrícula (formulário do GPS) — enviado em" in lido
         assert "Pronta para o desfecho: os documentos obrigatórios estão conferidos, e o " in lido
-    assert "Registrar o desfecho de 1 convocação pronta" in [
-        c.ato for c in _celulas(edital, fx.gestor)
-    ]
+    assert "Confirmar 1 vaga" in [c.ato for c in _celulas(edital, fx.gestor)]
 
 
 def test_sem_requerimento_no_edital_nao_ha_linha_dele(client, seletor_ligado, dois):

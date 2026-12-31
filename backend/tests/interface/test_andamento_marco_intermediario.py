@@ -109,7 +109,7 @@ def test_depois_da_desistencia_a_proxima_da_fila_e_providencia(cenario):
     lido = _ler(m900.ate_a_desistencia_com_titular_pendente(cenario))
 
     atos = [c.ato for c in _suas(lido)]
-    assert "Chamar a próxima da fila" in atos, atos
+    assert "Convocar o próximo suplente" in atos, atos
     esperas = [c for c in _providencias(lido) if c.situacao == andamento.AGUARDA]
     assert any("Resposta de 1 convocação" in c.ato for c in esperas)
 
@@ -120,7 +120,9 @@ def test_com_chamada_aberta_para_a_vaga_que_vagou_nao_se_chama_outra(cenario):
     m900.convocar(cenario, cenario["inscricoes"][4], chave="vaga-que-vagou")
 
     atos = [c.ato for c in _suas(_ler(cenario))]
-    assert "Chamar a próxima da fila" not in atos, atos
+    assert not {"Convocar o próximo suplente", "Convocar a próxima pessoa da fila"} & set(atos), (
+        atos
+    )
 
 
 def test_a_tela_da_convocacao_e_o_cartao_apontam_a_mesma_proxima(client, cenario, seletor_ligado):
@@ -138,7 +140,7 @@ def test_a_tela_da_convocacao_e_o_cartao_apontam_a_mesma_proxima(client, cenario
     cartao = client.get(reverse("interface:detalhe", args=[edital.id])).content.decode()
 
     assert "próxima da fila" in tela
-    assert "Chamar a próxima da fila" in cartao
+    assert "Convocar o próximo suplente" in cartao
 
 
 def _suceder_a_ordem_da_ampla(cenario):

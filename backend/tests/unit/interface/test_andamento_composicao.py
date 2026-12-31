@@ -389,7 +389,7 @@ def _fila_esgotada(**extra):
 def test_com_continuacao_publicada_a_providencia_e_pedir_a_faixa_seguinte():
     _, providencias = a.situacoes_da_convocacao(_fila_esgotada(continuacao_admitida=True))
 
-    assert [p.ato for p in providencias] == ["Pedir a faixa seguinte"]
+    assert [p.ato for p in providencias] == [a.PROXIMA_FAIXA]
 
 
 def test_sem_continuacao_publicada_a_vaga_fica_a_ocupar_e_a_razao_diz_por_que():

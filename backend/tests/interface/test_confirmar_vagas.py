@@ -59,7 +59,8 @@ def test_as_cinco_do_relato_do_quadro_ao_portal(client, fx):
     quadro = ler(client.get(endereco(turma, "convocacao")))
     assert "Prontas para confirmação</h3>" in quadro
     assert "<strong>5 pessoas já tiveram tudo conferido.</strong>" in quadro
-    assert "Registrar desfechos em lote" in quadro and "Quem não enviou" not in quadro
+    assert "Conferir confirmações" in quadro and "Confirmar 5 vagas" in quadro
+    assert "Quem não enviou" not in quadro
 
     sessao = dict(client.session)
     pagina = ler(client.get(endereco(turma)))
@@ -202,7 +203,7 @@ def test_quem_so_le_ve_o_grupo_e_nao_o_ato(client, fx):
     turma = Turma(fx, 1, prefixo="auditoria-251").aprontar()
     identificar(client, "ana", ["auditor"])
 
-    assert "Registrar desfechos em lote" not in ler(client.get(endereco(turma, "convocacao")))
+    assert "Conferir confirmações" not in ler(client.get(endereco(turma, "convocacao")))
     assert client.get(endereco(turma)).status_code in (403, 404)
 
 
@@ -214,10 +215,10 @@ def test_a_atividade_o_indice_e_o_quadro_contam_as_mesmas(client, fx):
     tela = ler(client.get(endereco(turma, "convocacao")))
     centro = ler(client.get(reverse("interface:detalhe", args=[turma.edital.id])))
 
-    assert re.search(r"<strong>2</strong> prontas para confirmação", tela)
+    assert "Confirmar 2 vagas" in tela and "2 vagas prontas para confirmação." in tela
     assert re.search(r"<strong>2</strong> <span class=\"titulo-do-grupo\">Prontas para conf", tela)
     assert re.search(r"<strong>1</strong> <span class=\"titulo-do-grupo\">Prazo em curso", tela)
-    assert "Registrar em lote o desfecho de 2 convocações prontas" in centro
+    assert "Confirmar 2 vagas" in centro
     with mock.patch("django.utils.timezone.now", return_value=timezone.now() + timedelta(days=6)):
         depois = ler(client.get(endereco(turma, "convocacao")))
     assert re.search(r"<strong>2</strong> <span class=\"titulo-do-grupo\">Prontas para c", depois)
