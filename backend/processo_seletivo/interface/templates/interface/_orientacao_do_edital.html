@@ -8,7 +8,7 @@ só o que ainda falta para publicar.
   {% if not o.da_pessoa %}
   <p class="orientacao-frase">{% if o.falta %}Falta definir quem vai {{ o.verbo }} {% endif %}{% if o.edital %}{{ o.falta|yesno:"o,O" }} Edital <a href="{% url 'interface:detalhe' o.edital.id %}">{{ o.edital.number }}/{{ o.edital.year }}</a>{% else %}{{ o.editais|length }} Editais{% endif %}{% if not o.falta %} {{ o.frase }}{% endif %}</p>
   {% endif %}
-  <p>{% if o.falta %}{% if o.impedida %}{{ o.impedida }} enviou e homologou, e por isso não publica. {% endif %}{% if pode_conceder %}O papel é o de {{ o.papel }}.{% elif administram %}Peça o papel de {{ o.papel }} a quem administra os acessos da unidade: {{ administram|join:", " }}.{% else %}A unidade não tem quem conceda acessos. Peça à administração institucional.{% endif %}
+  <p>{% if o.falta %}{% if o.impedida %}{{ o.impedida }} enviou e homologou, e por isso não publica. {% endif %}O papel é o de {{ o.papel }}.{% if not pode_conceder %} {% if administram %}Peça o acesso a quem administra os acessos da unidade: {{ administram|join:", " }}.{% else %}A unidade não tem quem conceda acessos. Peça à administração institucional.{% endif %}{% endif %}
     {% elif not o.da_pessoa %}Quem {{ o.faz }}: {{ o.quem }}.{% endif %}
     {% if o.faltam %}Para publicar, {% if o.falta %}{{ o.faltam_varios|yesno:"faltam,falta" }} também{% else %}ainda {{ o.faltam_varios|yesno:"faltam,falta" }}{% endif %} {{ o.faltam }}.{% endif %}
     {% if o.sozinha %}Para publicar, será preciso outra pessoa: quem envia e homologa o Edital não o publica.{% endif %}</p>

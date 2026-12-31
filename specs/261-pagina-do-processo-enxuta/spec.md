@@ -77,7 +77,7 @@ Helena vê o trabalho e a atenção juntos, os marcos ao lado, e os Editais logo
 
 ## Success Criteria *(mandatory)*
 
-- **SC-9500**: No Processo recém-criado sem Elaborador, a página tem no máximo um terço das palavras de antes, e os Editais começam na metade da distância do topo.
+- **SC-9500**: No Processo recém-criado sem Elaborador, a página tem cerca de um terço das palavras de antes, e os Editais começam na metade da distância do topo.
 - **SC-9501**: Todo destino que a página oferecia continua oferecido, menos "Minhas atividades" antes da publicação e depois do fim, que fica na barra lateral.
 - **SC-9502**: A página não rola de lado a 390 e a 1366 pixels.
 

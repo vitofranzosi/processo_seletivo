@@ -101,7 +101,7 @@ da 104. O andamento de cada Edital — fase, mapa, providências — fica na pá
   {% comment %} Os sinais da Supervisão, lidos da mesma função (038, FR-557), agrupados por Edital
      (FR-5317). {% endcomment %}
   {% if sinais %}
-  <section class="cartao processo-atencao" aria-labelledby="atencao-titulo">
+  <section class="cartao" aria-labelledby="atencao-titulo">
     <h2 id="atencao-titulo">Precisa de atenção{% if p.total_de_sinais %} <span class="fraco-no-titulo">({{ p.total_de_sinais }} em {{ p.com_sinal|length }} {{ p.com_sinal|length|plural:"Edital,Editais" }})</span>{% endif %}</h2>
     <ul class="atencao-por-edital">
       {% for linha in p.com_sinal %}
@@ -120,7 +120,7 @@ da 104. O andamento de cada Edital — fase, mapa, providências — fica na pá
   {% comment %} Os marcos de todos os Editais numa lista só, por data, cada um com o Edital que o
      sustenta — não existe marco do Processo (a decisão da 022) (FR-5319). Sem marco, a seção não vem. {% endcomment %}
   {% if p.marcos %}
-  <section class="cartao processo-marcos" aria-labelledby="marcos-titulo">
+  <section class="cartao" aria-labelledby="marcos-titulo">
     <h2 id="marcos-titulo">Próximos marcos</h2>
     <ol class="marcos-do-processo">
       {% for marco in p.marcos %}{% include "interface/_marco_do_processo.html" %}{% endfor %}

@@ -201,7 +201,8 @@ def test_sem_ninguem_para_elaborar_a_pagina_diz_e_diz_a_quem_pedir(client, gabi,
     texto = _texto(cartao)
     assert "Falta definir quem vai elaborar o Edital 31/2027" in texto
     assert (
-        "Peça o papel de Elaborador a quem administra os acessos da unidade: Dora Acessos. "
+        "O papel é o de Elaborador. "
+        "Peça o acesso a quem administra os acessos da unidade: Dora Acessos. "
         "Para publicar, faltam também Homologador e Publicador."
     ) in texto
     assert "Conceder acesso neste Processo" not in texto and "Aguardando quem elabora" not in texto
@@ -278,7 +279,7 @@ def test_a_orientacao_acompanha_o_edital_ate_a_publicacao(
     Edital.objects.filter(pk=ifes.serra_a.pk).update(status=situacao)
     texto = _texto(_agora(client, ifes.serra_a))
     assert f"Falta definir quem vai {verbo} o Edital 31/2027" in texto
-    assert f"Peça o papel de {papel.capitalize()} a quem administra" in texto
+    assert f"O papel é o de {papel.capitalize()}. Peça o acesso a quem administra" in texto
     # Quem já fez a sua parte sai da conta.
     assert "Elaborador" not in texto
 
@@ -300,7 +301,7 @@ def test_quem_enviou_e_homologou_nao_e_quem_publica(client, gabi, ifes, monkeypa
     )
     texto = _texto(_agora(client, ifes.serra_a))
     assert "Falta definir quem vai publicar" in texto
-    assert "Ana Lima enviou e homologou, e por isso não publica. Peça o papel de Publicador" in (
+    assert "Ana Lima enviou e homologou, e por isso não publica. O papel é o de Publicador." in (
         texto
     )
     vincular(pessoa("pia", nome="Pia"), "serra", "publicador")
