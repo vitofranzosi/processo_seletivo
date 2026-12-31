@@ -34,6 +34,9 @@ Caminhos relativos a `backend/tests/`. `retencao` é `integration/duvidas/test_r
 | FR-16227 | `esclareceu::test_o_painel_orienta_sobre_dados_pessoais_e_diz_o_prazo_da_retencao` |
 | FR-16228 | `esclareceu::test_o_painel_orienta_sobre_dados_pessoais_e_diz_o_prazo_da_retencao` |
 | FR-16229 | `esclareceu::test_o_prototipo_da_gestao_nao_diz_o_prazo_da_pagina_publica` |
+| FR-16230 | `gestao::test_todas_traz_o_universo_inclusive_o_que_esclareceu_e_o_que_falhou`, `gestao::test_pergunta_vazia_ou_longa_demais_nao_quebra_a_lista` |
+| FR-16231 | `gestao::test_resposta_barrada_nao_mostra_o_texto_que_ninguem_leu`, `gestao::test_todas_traz_o_universo_inclusive_o_que_esclareceu_e_o_que_falhou` |
+| FR-16232 | `gestao::test_o_percentual_nao_arredonda_as_pontas`, `gestao::test_o_resumo_e_a_tabela_fecham_entre_si` |
 | SC-9200 | `retencao::test_os_numeros_sao_os_mesmos_depois_de_limpar_e_de_limpar_de_novo`, `retencao::test_duas_limpezas_ao_mesmo_tempo_somam_uma_vez` |
 | SC-9201 | `retencao::test_a_limpeza_que_cai_no_meio_nao_muda_nada` |
 | SC-9202 | `retencao::test_as_contagens_nao_levam_a_uma_pergunta` |
@@ -45,6 +48,6 @@ Caminhos relativos a `backend/tests/`. `retencao` é `integration/duvidas/test_r
 | UX-4901 | `nav::test_do_edital_a_resposta_que_nao_esclareceu` |
 | UX-4902 | `gestao::test_a_resposta_com_trecho_que_nao_esclareceu_abre_com_a_resposta_e_a_fonte` |
 | UX-4903 | `gestao::test_a_lista_traz_cada_pergunta_uma_vez_e_os_filtros_a_repartem` |
-| UX-4904 | `gestao::test_a_pagina_diz_os_dois_periodos_e_nao_afirma_que_falta_no_edital` |
+| UX-4904 | `gestao::test_o_resumo_e_a_tabela_fecham_entre_si` |
 | UX-4905 | o bloco "O que estes números não dizem", na captura 1 |
 | UX-4906 | a página não carrega script próprio |

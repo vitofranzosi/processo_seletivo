@@ -103,18 +103,19 @@ def test_a_lista_traz_cada_pergunta_uma_vez_e_os_filtros_a_repartem(client, edit
     _povoar(edital)
     _gestor(client)
 
-    todas = _abrir(client, edital)
-    assert _perguntas(todas) == ["Cabe recurso?", "Vale o Enem?", "Tem limite de idade?"]
-    assert re.findall(r'<span class="quantidade-do-filtro">(\d+)</span>', todas) == ["3", "2", "2"]
-    assert re.search(r'mostrar=todas#atencao-titulo" aria-current="page"', todas)
+    atencao = _abrir(client, edital)
+    assert _perguntas(atencao) == ["Cabe recurso?", "Vale o Enem?", "Tem limite de idade?"]
+    quantidades = re.findall(r'<span class="quantidade-do-filtro">(\d+)</span>', atencao)
+    assert quantidades == ["3", "2", "2", "6"]
+    assert re.search(r'mostrar=atencao#perguntas-titulo" aria-current="page"', atencao)
 
     nao_encontrada = _abrir(client, edital, "?mostrar=nao-encontrada")
     assert _perguntas(nao_encontrada) == ["Vale o Enem?", "Tem limite de idade?"]
     nao_esclareceu = _abrir(client, edital, "?mostrar=nao-esclareceu")
     assert _perguntas(nao_esclareceu) == ["Cabe recurso?", "Vale o Enem?"]
     # O padrão, com valor desconhecido e página que não existe (FR-16225).
-    assert _perguntas(_abrir(client, edital, "?mostrar=x&pagina=99")) == _perguntas(todas)
-    assert _perguntas(_abrir(client, edital, "?pagina=abc")) == _perguntas(todas)
+    assert _perguntas(_abrir(client, edital, "?mostrar=x&pagina=99")) == _perguntas(atencao)
+    assert _perguntas(_abrir(client, edital, "?pagina=abc")) == _perguntas(atencao)
 
 
 def test_a_resposta_com_trecho_que_nao_esclareceu_abre_com_a_resposta_e_a_fonte(client, edital):
@@ -135,13 +136,14 @@ def test_o_resumo_e_a_tabela_fecham_entre_si(client, edital):
 
     corpo = _abrir(client, edital)
 
-    resumo = corpo[corpo.index('<ul class="resumo"') : corpo.index("atencao-titulo")]
+    resumo = corpo[corpo.index('<ul class="resumo"') : corpo.index("perguntas-titulo")]
     for frase in (
         "<strong>6</strong> conversas",
         "<strong>6</strong> perguntas: 5 escritas e 1 sugerida",
         "<strong>5</strong> respostas mostradas",
         "<strong>1</strong> sem resposta",
-        "<strong>1 de 3</strong> avaliações dizem que esclareceu",
+        "<strong>33%</strong> das avaliações dizem que esclareceu: 1 de 3",
+        "<strong>60%</strong> das respostas foram avaliadas: 3 de 5",
     ):
         assert frase in resumo
     tabela = corpo[corpo.index("tipos-titulo") : corpo.index("partes-titulo")]
@@ -173,7 +175,7 @@ def test_com_as_perguntas_ja_fora_os_numeros_continuam_e_a_pagina_diz(client, ed
     assert _perguntas(corpo) == []
     assert "já passaram dos 90 dias e não estão mais disponíveis" in corpo
     assert "<strong>1</strong> conversa</li>" in corpo
-    assert "<strong>0 de 1</strong> avaliação diz que esclareceu" in corpo
+    assert "<strong>0%</strong> das avaliações dizem que esclareceu: 0 de 1" in corpo
     assert "Seção “Recursos”" in corpo
     assert 'aria-label="Filtrar as perguntas"' not in corpo
 
@@ -188,6 +190,7 @@ def test_os_outros_vazios_dizem_qual_e_a_razao(client, edital):
     nenhuma = _abrir(client, edital)
     assert "nenhuma resposta veio sem a informação" in nenhuma
     assert "ficaram sem resposta" not in nenhuma
+    assert _perguntas(_abrir(client, edital, "?mostrar=todas")) == ["Até quando?"]
     assert "<strong>Nenhuma</strong> avaliação dos visitantes" in nenhuma
 
     _troca(edital, "Vale o Enem?", tipo=NAO_INFORMA)
@@ -204,7 +207,7 @@ def test_com_o_servico_fora_do_ar_a_pagina_nao_diz_que_achou_tudo(client, edital
     corpo = _abrir(client, edital)
 
     assert "encontrou a informação" not in corpo
-    assert "As que ficaram sem resposta, por falha ou recusa, estão contadas abaixo." in corpo
+    assert 'As que ficaram sem resposta estão em "Todas as perguntas".' in corpo
     assert "Sem resposta, por falha ou recusa" in corpo
 
 
@@ -217,7 +220,7 @@ def test_a_pagina_diz_os_dois_periodos_e_nao_afirma_que_falta_no_edital(client, 
         "o período de utilização do assistente neste Edital." in corpo
     )
     assert "O assistente pode não ter encontrado o que está no Edital" in corpo
-    assert "O Edital não informa" not in corpo and "%" not in corpo[corpo.index("<h1") :]
+    assert "O Edital não informa" not in corpo
 
 
 def test_resposta_barrada_nao_mostra_o_texto_que_ninguem_leu(client, edital):
@@ -232,6 +235,65 @@ def test_resposta_barrada_nao_mostra_o_texto_que_ninguem_leu(client, edital):
     corpo = _abrir(client, edital)
     assert "inventado" not in corpo and "Pergunta barrada" not in corpo
     assert "<strong>1</strong> sem resposta" in corpo
+
+    # Em "Todas", a pergunta aparece com o que o candidato leu, e sem o que o GPS barrou.
+    todas = _abrir(client, edital, "?mostrar=todas")
+    assert _perguntas(todas) == ["Pergunta barrada"]
+    assert "Não foi possível confirmar uma resposta nas fontes deste Edital." in todas
+    assert "inventado" not in todas
+    assert "Informação não encontrada pelo assistente" not in todas
+
+
+def test_todas_traz_o_universo_inclusive_o_que_esclareceu_e_o_que_falhou(client, edital):
+    _povoar(edital)
+    _gestor(client)
+
+    corpo = _abrir(client, edital, "?mostrar=todas")
+
+    assert sorted(_perguntas(corpo)) == sorted(
+        [
+            "Tem limite de idade?",
+            "Vale o Enem?",
+            "Cabe recurso?",
+            "Até quando?",
+            "Quantas vagas?",
+            "Caiu?",
+        ]
+    )
+    esclarecida = corpo[corpo.index("Até quando?") : corpo.index("Cabe recurso?")]
+    assert "situacao esclareceu" in esclarecida and "Cabe, em dois dias." in esclarecida
+    caiu = corpo[corpo.index("Caiu?") :]
+    assert "Sem resposta" in caiu[: caiu.index("</summary>")]
+    assert "O assistente não conseguiu responder agora." in caiu
+    # O aviso de conferir o Edital é da lista do que merece atenção.
+    assert "O assistente pode não ter encontrado o que está no Edital" not in corpo
+
+
+def test_pergunta_vazia_ou_longa_demais_nao_quebra_a_lista(client, edital, settings):
+    settings.ASSISTENTE_PERGUNTA_MAXIMA = 20
+    recusada = {"estado": "PERGUNTA_RECUSADA", "tipo": "", "trechos": None, "fontes_citadas": None}
+    _troca(edital, "x" * 5000, ha=timedelta(hours=1), **recusada)
+    _troca(edital, "", ha=timedelta(hours=2), **recusada)
+    _gestor(client)
+
+    corpo = _abrir(client, edital, "?mostrar=todas")
+
+    assert _perguntas(corpo) == ["x" * 20 + "…", "(pergunta vazia)"]
+
+
+@pytest.mark.parametrize(
+    ("parte", "todo", "esperado"),
+    [
+        (0, 0, ""),
+        (0, 7, "0%"),
+        (7, 7, "100%"),
+        (1, 3, "33%"),
+        (999, 1000, "mais de 99%"),
+        (1, 1000, "menos de 1%"),
+    ],
+)
+def test_o_percentual_nao_arredonda_as_pontas(parte, todo, esperado):
+    assert uso.percentual(parte, todo) == esperado
 
 
 def test_o_texto_de_quem_perguntou_sai_escapado(client, edital):

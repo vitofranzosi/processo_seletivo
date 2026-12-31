@@ -18,31 +18,36 @@ O que os visitantes perguntaram ao assistente (258). O resumo, a lista e as tabe
   <li><strong>{{ numeros.perguntas|floatformat:"0g" }}</strong> {{ numeros.perguntas|pluralize:"pergunta,perguntas" }}: {{ numeros.escritas|floatformat:"0g" }} {{ numeros.escritas|pluralize:"escrita,escritas" }} e {{ numeros.sugeridas|floatformat:"0g" }} {{ numeros.sugeridas|pluralize:"sugerida,sugeridas" }}</li>
   <li><strong>{{ numeros.mostradas|floatformat:"0g" }}</strong> {{ numeros.mostradas|pluralize:"resposta mostrada,respostas mostradas" }}</li>
   <li><strong>{{ numeros.sem_resposta|floatformat:"0g" }}</strong> sem resposta</li>
-  {% if numeros.avaliadas %}<li><strong>{{ numeros.esclareceu|floatformat:"0g" }} de {{ numeros.avaliadas|floatformat:"0g" }}</strong> {{ numeros.avaliadas|pluralize:"avaliação diz,avaliações dizem" }} que esclareceu</li>{% else %}<li><strong>Nenhuma</strong> avaliação dos visitantes</li>{% endif %}
+  {% if numeros.avaliadas %}<li><strong>{{ numeros.percentual_que_esclareceu }}</strong> das avaliações dizem que esclareceu: {{ numeros.esclareceu|floatformat:"0g" }} de {{ numeros.avaliadas|floatformat:"0g" }}</li>
+  <li><strong>{{ numeros.percentual_avaliado }}</strong> das respostas foram avaliadas: {{ numeros.avaliadas|floatformat:"0g" }} de {{ numeros.mostradas|floatformat:"0g" }}</li>{% else %}<li><strong>Nenhuma</strong> avaliação dos visitantes</li>{% endif %}
 </ul>
 
-<section aria-labelledby="atencao-titulo">
-  <h2 id="atencao-titulo">Perguntas que merecem atenção</h2>
+<section aria-labelledby="perguntas-titulo">
+  <h2 id="perguntas-titulo">Perguntas</h2>
   <p class="meta">As perguntas ficam disponíveis para consulta por até {{ dias }} dias. Os indicadores incluem todo o período de utilização do assistente neste Edital.</p>
   {% if vazia == "ja-sairam" %}
   <div class="vazio"><p>As perguntas deste Edital já passaram dos {{ dias }} dias e não estão mais disponíveis. Os indicadores continuam.</p></div>
-  {% elif vazia == "nenhuma-merece" %}
-  <div class="vazio"><p>Nenhuma, entre as perguntas ainda disponíveis: nenhuma resposta veio sem a informação, e ninguém marcou que a resposta não esclareceu.{% if numeros.sem_resposta %} As que ficaram sem resposta, por falha ou recusa, estão contadas abaixo.{% endif %}</p></div>
   {% else %}
-  <p>Leia antes de publicar um comunicado ou uma Retificação. <strong>O assistente pode não ter encontrado o que está no Edital</strong>: confira o texto antes de concluir que falta.</p>
+  {% if not e_todas %}<p>Leia antes de publicar um comunicado ou uma Retificação. <strong>O assistente pode não ter encontrado o que está no Edital</strong>: confira o texto antes de concluir que falta.</p>{% endif %}
   <nav class="filtros-das-duvidas" aria-label="Filtrar as perguntas">
-    {% for item in filtros %}<a href="?mostrar={{ item.codigo }}#atencao-titulo"{% if item.codigo == filtro %} aria-current="page"{% endif %}>{{ item.rotulo }} <span class="quantidade-do-filtro">{{ item.quantidade|floatformat:"0g" }}</span></a>{% endfor %}
+    {% for item in filtros %}<a href="?mostrar={{ item.codigo }}#perguntas-titulo"{% if item.codigo == filtro %} aria-current="page"{% endif %}>{{ item.rotulo }} <span class="quantidade-do-filtro">{{ item.quantidade|floatformat:"0g" }}</span></a>{% endfor %}
   </nav>
-  {% if vazia == "filtro-vazio" %}
+  {% if vazia == "nenhuma-merece" %}
+  <div class="vazio"><p>Nenhuma merece atenção, entre as perguntas ainda disponíveis: nenhuma resposta veio sem a informação, e ninguém marcou que a resposta não esclareceu.{% if numeros.sem_resposta %} As que ficaram sem resposta estão em "Todas as perguntas".{% endif %}</p></div>
+  {% elif vazia == "filtro-vazio" %}
   <div class="vazio"><p>Nenhuma pergunta ainda disponível está neste filtro.</p></div>
   {% else %}
   <ul class="lista-de-duvidas">
     {% for p in perguntas %}
     <li><details>
       <summary><span class="pergunta-feita">{{ p.pergunta }}</span> <span class="meta">{{ p.quando|date:"d/m/Y, H:i" }}</span>
-        <span class="marcas-da-duvida"><span class="situacao {% if p.nao_encontrada %}s-EM_REVISAO{% else %}s-EM_ELABORACAO{% endif %}">{{ p.tipo }}</span>{% if p.nao_esclareceu %} <span class="situacao nao-esclareceu">Não esclareceu</span>{% endif %}</span></summary>
+        <span class="marcas-da-duvida"><span class="situacao {% if p.nao_encontrada %}s-EM_REVISAO{% else %}s-EM_ELABORACAO{% endif %}">{{ p.tipo }}</span>{% if p.esclareceu is False %} <span class="situacao nao-esclareceu">Não esclareceu</span>{% elif p.esclareceu %} <span class="situacao esclareceu">Esclareceu</span>{% endif %}</span></summary>
       <div class="duvida-aberta">
         {% if p.anterior %}<p class="aviso">Respondida sobre uma versão anterior deste Edital.</p>{% endif %}
+        {% if not p.respondida %}
+        <h3>O que o visitante leu, no lugar da resposta</h3>
+        <p>{{ p.falha }}</p>
+        {% else %}
         <h3>O que o assistente respondeu</h3>
         {% if p.nota %}<p><strong>{{ p.nota }}</strong></p>{% endif %}
         {% for bloco in p.blocos %}
@@ -54,6 +59,7 @@ O que os visitantes perguntaram ao assistente (258). O resumo, a lista e as tabe
         {% if p.fontes %}
         <ul class="trechos-apontados">{% for fonte in p.fontes %}<li><strong>{{ fonte.onde }}</strong><p class="texto-da-resposta">{% for texto, marcado in fonte.segmentos %}{% if marcado %}<mark>{{ texto }}</mark>{% else %}{{ texto }}{% endif %}{% endfor %}</p></li>{% endfor %}</ul>
         {% else %}<p>Nenhum.</p>{% endif %}
+        {% endif %}
       </div>
     </details></li>
     {% endfor %}
@@ -72,7 +78,7 @@ O que os visitantes perguntaram ao assistente (258). O resumo, a lista e as tabe
       {% endfor %}{% if numeros.sem_resposta %}<tr><th scope="row">Sem resposta, por falha ou recusa</th><td class="numero">{{ numeros.sem_resposta|floatformat:"0g" }}</td><td class="numero">—</td><td class="numero">—</td><td class="numero">—</td></tr>{% endif %}
     </tbody>
   </table></div>
-  <p class="meta">"Respondida com o Edital" quer dizer que o trecho apontado existe, e não que a resposta está certa. Avaliar é opcional: {{ numeros.avaliadas|floatformat:"0g" }} de {{ numeros.mostradas|floatformat:"0g" }} {{ numeros.mostradas|pluralize:"resposta foi avaliada,respostas foram avaliadas" }}.</p>
+  <p class="meta">"Respondida com o Edital" quer dizer que o trecho apontado existe, e não que a resposta está certa. Avaliar é opcional, e quem avaliou pode não representar quem perguntou.</p>
 </section>
 
 {% if partes %}

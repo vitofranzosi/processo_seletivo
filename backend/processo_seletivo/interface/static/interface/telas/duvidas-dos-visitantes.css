@@ -16,6 +16,7 @@
 .marcas-da-duvida{display:block;margin-top:.15rem}
 .marcas-da-duvida .situacao{white-space:normal}
 .nao-esclareceu{background:var(--vermelho-fundo);color:var(--vermelho)}
+.esclareceu{background:var(--verde-claro);color:var(--verde-escuro)}
 .duvida-aberta{padding:0 1rem .85rem;overflow-wrap:anywhere}
 .duvida-aberta h3{margin:.75rem 0 .25rem;font-size:.875rem}
 .duvida-aberta blockquote{margin:.4rem 0;padding:.3rem .75rem;border-left:3px solid var(--verde)}

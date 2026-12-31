@@ -166,6 +166,28 @@ class Numeros:
     def avaliadas(self):
         return self.esclareceu + self.nao_esclareceu
 
+    @property
+    def percentual_que_esclareceu(self):
+        """Entre quem avaliou, e não entre quem perguntou."""
+        return percentual(self.esclareceu, self.avaliadas)
+
+    @property
+    def percentual_avaliado(self):
+        return percentual(self.avaliadas, self.mostradas)
+
+
+def percentual(parte, todo) -> str:
+    """Em palavras, inteiro. **As pontas não se arredondam** (FR-16232): 999 de 1.000 não é 100%,
+    e 1 de 1.000 não é 0%. Vazio sem o todo."""
+    if not todo:
+        return ""
+    inteiro = round(100 * parte / todo)
+    if parte < todo and inteiro == 100:
+        return "mais de 99%"
+    if parte and not inteiro:
+        return "menos de 1%"
+    return f"{inteiro}%"
+
 
 def numeros(edital_id) -> Numeros:
     nomes = _tabelas()

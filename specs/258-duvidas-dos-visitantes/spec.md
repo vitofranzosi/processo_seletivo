@@ -9,7 +9,7 @@
 **Input**: a comissão quer saber, durante a seleção, o que os candidatos perguntam e não conseguem resolver. A instituição quer guardar os números por muito tempo, e o
 texto das perguntas por pouco.
 
-> Faixa: FR-16200 a FR-16229, SC-9200 a SC-9206, UX-4900 a UX-4906. Tetos medidos em todas as worktrees em 30/12/2026: 16114, 9104 e 4804.
+> Faixa: FR-16200 a FR-16232, SC-9200 a SC-9206, UX-4900 a UX-4906. Tetos medidos em todas as worktrees em 30/12/2026: 16114, 9104 e 4804.
 
 ## As decisões do usuário (30/12/2026)
 
@@ -17,7 +17,9 @@ texto das perguntas por pouco.
 2. **90 dias é a proposta ao encarregado de dados, e não prazo aprovado.**
 3. Lê quem gere a comissão daquele Processo (`pode_gerir_comissao`): o Gestor da unidade e a presidência ativa. O Administrador institucional, o publicador e quem só avalia não
    leem por serem isso. Nenhum papel e nenhuma permissão nova.
-4. A página fica disponível desde o primeiro Edital, com uma lista só e três filtros.
+4. A página fica disponível desde o primeiro Edital, com uma lista só e filtros simples.
+   *Complementado no mesmo dia:* são quatro, e o último traz **todas as perguntas** ainda guardadas, porque conhecer o universo delas era parte do pedido original. O resumo ganha dois
+   percentuais, sempre com os números absolutos.
 5. O candidato lê "Não encontrei essa informação no Edital.", e a orientação de não informar dados pessoais.
 
 ## Fora do escopo
@@ -38,7 +40,7 @@ texto das perguntas por pouco.
 ### US2 — Ver o que os visitantes não resolveram (P1)
 
 1. **Given** um Edital com perguntas, **When** a presidência abre a página, **Then** vê o resumo, as perguntas que merecem atenção, os tipos de resposta e as partes mais citadas.
-2. **Given** uma pergunta sem informação encontrada **e** com avaliação negativa, **Then** ela aparece uma vez em "Todas" e nos dois filtros.
+2. **Given** uma pergunta sem informação encontrada **e** com avaliação negativa, **Then** ela aparece uma vez em "Merecem atenção" e nos dois filtros.
 3. **Given** uma resposta com trecho citado que não esclareceu, **When** a abre, **Then** lê a resposta e os trechos.
 4. **Given** só contagens, sem pergunta guardada, **Then** a página diz que o texto já saiu e mostra os números.
 5. **Given** quem só avalia, publica ou administra a instituição, **Then** a página recusa e o Edital não oferece o link.
@@ -48,7 +50,7 @@ texto das perguntas por pouco.
 - **Edital sem nenhuma pergunta**: a página diz isso, sem tabelas de zeros.
 - **Perguntas guardadas, e nenhuma merece atenção**: diz que não há, e os números continuam.
 - **Assistente encerrado no Edital**: a página continua, com o que foi perguntado.
-- **Pergunta vazia, recusada ou com falha**: conta entre as sem resposta, e não vai para a lista.
+- **Pergunta vazia, recusada ou com falha**: conta entre as sem resposta, e só aparece em "Todas as perguntas". A recusada por tamanho aparece cortada.
 - **Resposta barrada pela conferência**: ninguém a leu, e o texto dela não aparece.
 - **Limite de tempo da rotina perdido por dias**: a próxima execução alcança tudo o que venceu.
 - **Avaliação no instante em que a pergunta sai**: ou entra na contagem, ou não é registrada.
@@ -74,18 +76,21 @@ texto das perguntas por pouco.
 
 - **FR-16212**: A página MUST abrir só a quem `pode_gerir_comissao` alcança, e o link MUST aparecer só a quem ela abre.
 - **FR-16213**: Os números MUST contar só a página pública.
-- **FR-16214**: O resumo MUST trazer conversas, perguntas escritas e sugeridas, respostas mostradas, as sem resposta, e quantas avaliações de quantas dizem que esclareceu.
-- **FR-16215**: A lista MUST trazer as respostas mostradas em que o assistente não encontrou a informação ou que receberam Não, cada uma uma vez, das mais recentes para as mais antigas.
-- **FR-16216**: Os filtros MUST ser três: todas, informação não encontrada e não esclareceu, cada um com a quantidade.
+- **FR-16214**: O resumo MUST trazer conversas, perguntas escritas e sugeridas, respostas mostradas, as sem resposta, quantas avaliações de quantas dizem que esclareceu, e quantas respostas mostradas foram avaliadas.
+- **FR-16215**: O filtro padrão, "Merecem atenção", MUST trazer as respostas mostradas em que o assistente não encontrou a informação ou que receberam Não, cada uma uma vez, das mais recentes para as mais antigas.
+- **FR-16216**: Os filtros MUST ser quatro: merecem atenção, informação não encontrada, não esclareceu e todas as perguntas, cada um com a quantidade.
 - **FR-16217**: Cada pergunta MUST abrir a resposta e os trechos apontados, e MUST dizer quando a resposta é sobre versão anterior do Edital.
 - **FR-16218**: A lista MUST ser paginada, e o filtro MUST sobreviver à página.
 - **FR-16219**: A tabela por tipo MUST trazer perguntas, esclareceu, não esclareceu e sem avaliação, e MUST fechar com o resumo.
 - **FR-16220**: As partes mais citadas MUST vir em ordem, no máximo dez.
 - **FR-16221**: A página MUST dizer que as perguntas ficam pelo prazo e que os indicadores abrangem todo o uso do assistente no Edital.
-- **FR-16222**: Os estados vazios MUST distinguir: ninguém perguntou; as perguntas já saíram; nenhuma merece atenção; o filtro não achou nenhuma.
+- **FR-16222**: Os estados vazios MUST distinguir: ninguém perguntou; as perguntas já saíram; nenhuma merece atenção; o filtro não achou nenhuma. Os filtros MUST continuar à mão enquanto houver pergunta guardada.
 - **FR-16223**: A página MUST NOT oferecer exportação nem gravar nada.
 - **FR-16224**: O tipo sem informação MUST se chamar "Informação não encontrada pelo assistente", com o aviso de conferir o Edital antes de concluir que falta.
 - **FR-16225**: Filtro ou página desconhecidos na consulta MUST cair no padrão, sem erro.
+- **FR-16230**: "Todas as perguntas" MUST trazer toda pergunta da página pública ainda guardada, inclusive as que esclareceram e as que ficaram sem resposta.
+- **FR-16231**: A pergunta sem resposta MUST mostrar o que o visitante leu no lugar dela, e MUST NOT mostrar o texto que o GPS barrou.
+- **FR-16232**: Os dois percentuais MUST ser calculados sobre as avaliações recebidas e sobre as respostas mostradas, sem arredondar para 0% ou 100% o que não é, e MUST NOT ser apresentados como atendimento evitado.
 
 ### As mensagens ao candidato
 
@@ -100,7 +105,7 @@ texto das perguntas por pouco.
 - **UX-4901**: A 375 px a página MUST NOT rolar de lado.
 - **UX-4902**: A pergunta MUST ser lida sem abrir, com o que a trouxe à lista escrito, e não só colorido.
 - **UX-4903**: O filtro em uso MUST ser dito ao leitor de tela.
-- **UX-4904**: Percentual MUST NOT aparecer sem a quantidade; a página usa "231 de 312".
+- **UX-4904**: Percentual MUST NOT aparecer sem a quantidade: "78% das avaliações dizem que esclareceu: 231 de 295".
 - **UX-4905**: A página MUST dizer o que os números não dizem: pessoas e e-mails evitados.
 - **UX-4906**: Tudo MUST funcionar sem script.
 
@@ -120,3 +125,5 @@ texto das perguntas por pouco.
 - **As cópias de segurança.** O manual de implantação propõe cerca de um ano de pontos de restauração, e eles levam o texto. "Até 90 dias" vale para o GPS, e não para as cópias.
 - **O registro no LiteLLM do Ifes**, que o GPS não consegue verificar (FR-15628 da `252`).
 - Os demais requisitos da `170`.
+- **A redução da demanda da equipe.** A página mede uso e utilidade percebida. O outro lado, as demandas de esclarecimento por 1.000 inscrições em edições comparáveis, se levanta fora do
+  GPS, com o setor. Sem ele, nenhum número daqui diz quanto a equipe foi desonerada.

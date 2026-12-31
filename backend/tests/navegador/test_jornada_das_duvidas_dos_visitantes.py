@@ -101,7 +101,8 @@ def test_do_edital_a_resposta_que_nao_esclareceu(jornada, api_client):
     expect(pagina.get_by_role("heading", name="Dúvidas dos visitantes")).to_be_visible()
     resumo = pagina.get_by_role("list", name="Resumo de todo o período")
     expect(resumo).to_contain_text("1.184 perguntas")
-    jornada.capturar(pagina, "todas")
+    expect(resumo).to_contain_text("das avaliações dizem que esclareceu: 231 de 295")
+    jornada.capturar(pagina, "merecem-atencao")
 
     filtros = pagina.get_by_role("navigation", name="Filtrar as perguntas")
     filtros.get_by_role("link", name="Não esclareceu").click()
@@ -118,6 +119,19 @@ def test_do_edital_a_resposta_que_nao_esclareceu(jornada, api_client):
     pagina.get_by_role("link", name="Próxima").click()
     expect(linhas).to_have_count(7)
     expect(filtros.locator("[aria-current=page]")).to_contain_text("Informação não encontrada")
+
+    # O universo das perguntas: a que esclareceu e a que falhou também se leem.
+    filtros.get_by_role("link", name="Todas as perguntas").click()
+    expect(linhas).to_have_count(20)
+    esclarecida = linhas.filter(has_text="Até quando mando os documentos?")
+    expect(esclarecida.get_by_text("Esclareceu", exact=True)).to_be_visible()
+    esclarecida.locator("summary").click()
+    expect(esclarecida.get_by_text("dispensada a autenticação")).to_be_visible()
+    jornada.capturar(pagina, "todas-as-perguntas")
+    pagina.get_by_role("link", name="Próxima").click()
+    falhou = linhas.filter(has_text="O serviço caiu?")
+    falhou.locator("summary").click()
+    expect(falhou.get_by_text("não conseguiu responder agora")).to_be_visible()
 
     # A 375 px, a página inteira, com uma pergunta aberta.
     pagina.set_viewport_size({"width": 375, "height": 812})

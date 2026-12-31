@@ -7,13 +7,15 @@ e não esclareceu, enquanto ainda dá tempo de um comunicado ou de uma Retifica�
 presidência deste Processo. O texto é livre, e de candidatos.
 
 **Dois períodos na mesma página** (FR-16221): os números abrangem todo o uso, e as perguntas ficam
-pelo prazo da retenção. Por isso a lista vazia tem quatro razões, e a página diz qual é (FR-16222).
+pelo prazo da retenção. Por isso a lista vazia tem mais de uma razão, e a página diz qual
+(FR-16222).
 
 **Só lê** (FR-16223): nem exporta, nem grava.
 """
 
 from __future__ import annotations
 
+from django.conf import settings
 from django.core.paginator import Paginator
 from django.db.models import Count, Q
 from django.http import Http404
@@ -66,13 +68,18 @@ NOME_DO_TIPO = {
 
 NAO_ENCONTRADA = Q(tipo=NAO_INFORMA)
 NAO_ESCLARECEU = Q(esclareceu=False)
-#: "Todas" é a união numa consulta só: a pergunta que cabe nos dois filtros aparece uma vez.
+MOSTRADAS = Q(estado__in=ESTADOS_MOSTRADOS)
+#: "Merecem atenção" é a união numa consulta só: a pergunta que cabe nos dois filtros aparece uma
+#: vez. "Todas" não filtra nada, e por isso traz também as que ficaram sem resposta (FR-16230).
+ATENCAO, TODAS = "atencao", "todas"
 FILTROS = {
-    "todas": ("Todas", NAO_ENCONTRADA | NAO_ESCLARECEU),
-    "nao-encontrada": ("Informação não encontrada", NAO_ENCONTRADA),
-    "nao-esclareceu": ("Não esclareceu", NAO_ESCLARECEU),
+    ATENCAO: ("Merecem atenção", MOSTRADAS & (NAO_ENCONTRADA | NAO_ESCLARECEU)),
+    "nao-encontrada": ("Informação não encontrada", MOSTRADAS & NAO_ENCONTRADA),
+    "nao-esclareceu": ("Não esclareceu", MOSTRADAS & NAO_ESCLARECEU),
+    TODAS: ("Todas as perguntas", Q()),
 }
-PADRAO = "todas"
+PADRAO = ATENCAO
+SEM_RESPOSTA = "Sem resposta"
 
 # Por que a lista está vazia (FR-16222).
 NINGUEM_PERGUNTOU, JA_SAIRAM = "ninguem-perguntou", "ja-sairam"
@@ -114,23 +121,31 @@ def _por_tipo(numeros):
 
 
 def _pergunta(troca, versao_vigente):
+    """A pergunta como a lista a mostra. Sem resposta, vai o que o candidato leu no lugar dela, e
+    nunca o que o GPS barrou, que ninguém leu."""
+    lida = painel_.mensagem(troca, versao_vigente=versao_vigente)
+    maxima = settings.ASSISTENTE_PERGUNTA_MAXIMA
+    pergunta = troca.pergunta.strip() or "(pergunta vazia)"
+    if len(pergunta) > maxima:  # a recusada por tamanho fica gravada inteira
+        pergunta = pergunta[:maxima].rstrip() + "…"
+    tipo = NOME_DO_TIPO.get(troca.tipo, "Outra") if lida["respondida"] else SEM_RESPOSTA
     return {
-        **painel_.mensagem(troca, versao_vigente=versao_vigente),
+        **lida,
+        "pergunta": pergunta,
         "quando": troca.criada_em,
-        "tipo": NOME_DO_TIPO.get(troca.tipo, "Outra"),
-        "nao_encontrada": troca.tipo == NAO_INFORMA,
-        "nao_esclareceu": troca.esclareceu is False,
+        "tipo": tipo,
+        "nao_encontrada": lida["respondida"] and troca.tipo == NAO_INFORMA,
     }
 
 
 def _vazia(numeros, contagens, filtro):
     if not numeros.perguntas:
         return NINGUEM_PERGUNTOU
-    if not contagens["guardadas"]:
+    if not contagens[TODAS]:
         return JA_SAIRAM
-    if not contagens["todas"]:
-        return NENHUMA_MERECE
-    return FILTRO_VAZIO if not contagens[filtro] else ""
+    if contagens[filtro]:
+        return ""
+    return NENHUMA_MERECE if filtro == ATENCAO else FILTRO_VAZIO
 
 
 @require_http_methods(["GET"])
@@ -152,17 +167,15 @@ def duvidas_dos_visitantes(request, edital_id):
         filtro = PADRAO
     numeros = uso.numeros(edital.pk)
     guardadas = TrocaDoPiloto.objects.filter(origem=PAGINA, edital=edital)
-    mostradas = Q(estado__in=ESTADOS_MOSTRADOS)
     contagens = guardadas.aggregate(
-        guardadas=Count("pk"),
         **{
-            chave.replace("-", "_"): Count("pk", filter=mostradas & regra)
+            chave.replace("-", "_"): Count("pk", filter=regra)
             for chave, (_, regra) in FILTROS.items()
-        },
+        }
     )
     contagens = {chave.replace("_", "-"): quantas for chave, quantas in contagens.items()}
     pagina = Paginator(
-        guardadas.filter(mostradas & FILTROS[filtro][1]).order_by("-criada_em", "-pk"), POR_PAGINA
+        guardadas.filter(FILTROS[filtro][1]).order_by("-criada_em", "-pk"), POR_PAGINA
     ).get_page(request.GET.get("pagina"))
     vigente = _versao_vigente(edital.pk)
     return marcar_como_privada(
@@ -177,6 +190,7 @@ def duvidas_dos_visitantes(request, edital_id):
                 "partes": uso.partes_mais_citadas(edital.pk),
                 "dias": retencao.PRAZO.days,
                 "filtro": filtro,
+                "e_todas": filtro == TODAS,
                 "filtros": [
                     {"codigo": codigo, "rotulo": rotulo, "quantidade": contagens[codigo]}
                     for codigo, (rotulo, _) in FILTROS.items()
