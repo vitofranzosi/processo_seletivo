@@ -3144,7 +3144,16 @@ class _Leitor:
         pode_receber = self.periodo.estado in (ABERTO, FUTURO, SUSPENSO)
         for ponto in pontos:
             for chave, celula in ponto.celulas.items():
-                if pode_receber and celula.situacao in A_PRATICAR:
+                no_ar = celula.divulgado in (PRELIMINAR, DEFINITIVO)
+                if celula.situacao == OBSOLETO or (celula.situacao == PENDENTE and no_ar):
+                    # **O que já existe continua dito como feito** (FR-4102): a ordem vazia emitida,
+                    # ou o preliminar publicado dela, com a nota e o link.
+                    ponto.celulas[chave] = replace(
+                        celula, situacao=FEITO, razao="", ate=None, origem=""
+                    )
+                elif no_ar or celula.vigente_para_tras:
+                    continue
+                elif pode_receber and celula.situacao in A_PRATICAR:
                     ponto.celulas[chave] = _c(
                         DEPOIS, natureza=celula.natureza, razao="ninguém se inscreveu neste Perfil"
                     )

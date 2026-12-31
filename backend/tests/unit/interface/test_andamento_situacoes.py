@@ -968,6 +968,25 @@ def test_encerradas_as_inscricoes_nada_se_aplica_ao_perfil_vazio(estado):
     )
 
 
+def test_o_que_ja_se_praticou_no_perfil_vazio_nao_some():
+    """A ordem vazia que ficou para trás, e o preliminar publicado dela, continuam ditos: "não se
+    aplica" esconderia um ato que está no ar (code review de 31/12/2026)."""
+    antes = [
+        celula(a.OBSOLETO, nota="emitida"),
+        celula(a.PENDENTE, divulgado=a.PRELIMINAR),
+        celula(a.AGUARDA, divulgado=a.PRELIMINAR),
+        celula(a.DEPOIS, vigente_para_tras=True),
+        celula(a.PENDENTE, divulgado=a.NADA),
+    ]
+    assert _perfil_vazio("encerrado", *antes) == [
+        a.FEITO,
+        a.FEITO,
+        a.AGUARDA,
+        a.DEPOIS,
+        a.NAO_SE_APLICA,
+    ]
+
+
 @pytest.mark.parametrize("estado", ["futuro", "aberto", "suspenso"])
 def test_enquanto_pode_receber_inscricao_o_ato_so_nao_e_a_vez(estado):
     """Dizer "não se aplica" no primeiro dia de inscrições seria falso: alguém ainda pode vir."""

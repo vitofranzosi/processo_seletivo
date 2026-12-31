@@ -525,7 +525,8 @@ Cada caso é requisito, e tem teste (rastreabilidade).
   sorteio") e um resumo em palavras.
 - **FR-4102**: O Perfil sem inscrição MUST ser uma linha só, *Não se aplica*, com a razão.
   *Revisão de 31/12/2026*: vale também para as células por lista, que o Centro mostra. Encerradas as
-  inscrições, o que não foi feito não se aplica; enquanto o período pode receber, o ato só não é a vez.
+  inscrições, o que não foi feito não se aplica, e o que já se praticou continua dito como feito; enquanto
+  o período pode receber, o ato só não é a vez.
 - **FR-4103**: Aberta, a linha do Perfil MUST mostrar uma matriz com uma linha por lista e uma coluna
   por ponto da jornada, na sequência da `jornada()` da `094` (com o reposicionamento da D-011), sem
   colunas fixas: cada Etapa ocupa todas as listas do Perfil; o marco por sorteio abre a ordem em
