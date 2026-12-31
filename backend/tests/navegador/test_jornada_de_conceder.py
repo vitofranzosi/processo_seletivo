@@ -77,14 +77,14 @@ def test_do_processo_recem_criado_ao_papel_concedido(jornada, processo, largura)
 
     # Trocar o lugar relê os papéis: a marca de agora não atravessa, e o Publicador vem marcado.
     pagina.get_by_role("link", name="Mudar onde vale").click()
-    pagina.get_by_label("Em toda a unidade").check()
+    pagina.get_by_role("link", name="Em toda a unidade").click()
     expect(pagina.locator(".onde-vale")).to_contain_text("Toda a unidade")
     expect(pagina.get_by_label("Elaborador")).not_to_be_checked()
     expect(pagina.get_by_label("Publicador")).to_be_checked()
 
     # Num Processo só, os mais novos aparecem sem digitar.
     pagina.get_by_role("link", name="Mudar onde vale").click()
-    pagina.get_by_label("Num Processo Seletivo só").check()
+    pagina.get_by_role("link", name="Num Processo Seletivo só").click()
     pagina.get_by_role("link", name="PS-2027-061 Tutores a distância").click()
     pagina.get_by_label("Elaborador").check()
     assert not rola_de_lado(pagina)
@@ -114,7 +114,7 @@ def test_voltar_no_navegador_pede_a_pagina_de_novo(jornada, processo):
     pagina.get_by_label("Nome ou e-mail da pessoa").press_sequentially("ana", delay=20)
     pagina.get_by_role("link", name="Escolher Ana Paula da Silva").click()
     expect(pagina.locator(".pessoa-encontrada")).to_contain_text("Ana Paula da Silva")
-    pagina.get_by_label("Em toda a unidade").check()
+    pagina.get_by_role("link", name="Em toda a unidade").click()
     expect(pagina.get_by_role("heading", name="O que pode fazer?")).to_be_visible()
 
     pagina.go_back()

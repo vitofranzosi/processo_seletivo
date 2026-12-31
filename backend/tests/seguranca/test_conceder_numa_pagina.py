@@ -56,9 +56,13 @@ def test_os_papeis_so_aparecem_depois_de_quem_e_onde(ifes, provedor, caio):  # n
         corpo = admin.get(CONCEDER, consulta).content.decode()
         assert 'name="papel"' not in corpo, consulta
         assert "Aparece depois de escolher quem e onde" in corpo
-    # Nenhum alcance vem marcado: "toda a unidade" por omissão daria poder demais.
+    # Nenhum alcance vem escolhido: "toda a unidade" por omissão daria poder demais. E são links,
+    # que levam à resposta também antes de o script carregar.
     aberta = admin.get(CONCEDER).content.decode()
-    assert aberta.count('type="radio"') == 2 and " checked" not in aberta
+    onde = aberta.split('aria-labelledby="onde-titulo"')[1].split("</section>")[0]
+    for em in ("processo", "unidade"):
+        assert f'href="{CONCEDER}?em={em}&amp;unidade=serra"' in onde
+    assert "aria-current" not in onde
     assert "Campus Serra" in aberta
 
     for consulta, destino in (
@@ -148,7 +152,6 @@ def test_trocar_a_unidade_em_outra_aba_para_as_escolhas(ifes, provedor, caio):  
     _ir_para(admin, "cefor")
     aberta = admin.get(CONCEDER).content.decode()
     assert f'hx-post="{CONCEDER}?unidade=cefor"' in aberta
-    assert 'name="unidade" value="cefor"' in aberta
 
     _ir_para(admin, "serra")
     for consulta in ({"em": "processo"}, {"pessoa": caio.username, "em": "unidade"}):
@@ -237,7 +240,7 @@ def test_quem_conduz_e_concede_parte_do_processo(client, gabi, ifes, caio):  # n
     assert f'href="{destino}"' in equipe.content.decode()
     # Unidade e Processo já respondidos: só falta a pessoa.
     corpo = client.get(destino).content.decode()
-    assert "Só no Processo" in corpo and 'type="radio"' not in corpo
+    assert "Só no Processo" in corpo and "Onde pode atuar?" not in corpo
 
 
 def test_a_suspensa_nao_conta_como_quem_pode(client, gabi, ifes):  # noqa: F811

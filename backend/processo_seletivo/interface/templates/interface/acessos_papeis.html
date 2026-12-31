@@ -52,20 +52,11 @@ de servidor, e voltar a pede de novo.
     {% include "interface/_acessos_onde_vale.html" %}
     {% else %}
     <h2 id="onde-titulo">Onde pode atuar?</h2>
-    <form method="get" action="{% url nivel.rota_conceder %}">
-      <input type="hidden" name="unidade" value="{{ codigo_da_unidade }}">{% if pessoa %}<input type="hidden" name="pessoa" value="{{ pessoa.username }}">{% endif %}
-      <div class="papel-da-pessoa">
-        <input type="radio" id="em-processo" name="em" value="processo"{% if em == "processo" %} checked{% endif %} aria-describedby="sobre-processo" hx-get="{% url nivel.rota_conceder %}" hx-trigger="change" hx-include="closest form">
-        <label for="em-processo">Num Processo Seletivo só</label>
-        <p id="sobre-processo">Vale nos Editais dele, os atuais e os futuros, e termina com ele.</p>
-      </div>
-      <div class="papel-da-pessoa">
-        <input type="radio" id="em-unidade" name="em" value="unidade" aria-describedby="sobre-unidade" hx-get="{% url nivel.rota_conceder %}" hx-trigger="change" hx-include="closest form">
-        <label for="em-unidade">Em toda a unidade</label>
-        <p id="sobre-unidade">{{ nome_da_unidade }}: todos os Processos, os atuais e os futuros.</p>
-      </div>
-      <noscript><button type="submit" class="acao">Continuar</button></noscript>
-    </form>
+    {% comment %} Links, e não botões de opção: marcada antes de o htmx carregar, a opção não levaria a lugar nenhum. {% endcomment %}
+    <ul class="escolhas">
+      <li><a href="{{ num_processo }}" hx-get="{{ num_processo }}"{% if em == "processo" %} aria-current="true"{% endif %}><strong>Num Processo Seletivo só</strong><span class="detalhe-da-pessoa">Vale nos Editais dele, os atuais e os futuros, e termina com ele.</span></a></li>
+      <li><a href="{{ na_unidade }}" hx-get="{{ na_unidade }}"><strong>Em toda a unidade</strong><span class="detalhe-da-pessoa">{{ nome_da_unidade }}: todos os Processos, os atuais e os futuros.</span></a></li>
+    </ul>
     {% if em == "processo" %}
     <form method="get" action="{% url nivel.rota_conceder %}" class="busca-de-pessoa" role="search">
       <input type="hidden" name="unidade" value="{{ codigo_da_unidade }}"><input type="hidden" name="em" value="processo">{% if pessoa %}<input type="hidden" name="pessoa" value="{{ pessoa.username }}">{% endif %}

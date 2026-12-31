@@ -142,7 +142,7 @@ def test_jornada_ldap_completa_da_concessao_ate_a_saida(navegador, live_server):
         administrador.get_by_label("Nome ou e-mail da pessoa").fill("nadia.ciclo")
         administrador.get_by_role("button", name="Buscar").click()
         administrador.get_by_role("link", name="Escolher Nádia LDAP").click()
-        administrador.get_by_label("Em toda a unidade").check()
+        administrador.get_by_role("link", name="Em toda a unidade").click()
         administrador.get_by_label("Elaborador").check()
         administrador.get_by_role("button", name="Conferir alterações").click()
         administrador.get_by_label("Motivo").fill("Teste guiado automatizado da 186")

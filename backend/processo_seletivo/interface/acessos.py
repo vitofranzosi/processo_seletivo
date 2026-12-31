@@ -708,6 +708,8 @@ def _quem_e_onde(escopo, pessoa, processo, em):
         # Trocar uma resposta conserva a outra, e só ela: os papéis são lidos de novo (FR-16402).
         "outra_pessoa": _escolha(escopo, processo=chave, em="" if processo else em),
         "outro_lugar": _escolha(escopo, pessoa=pessoa and pessoa.username),
+        "num_processo": _escolha(escopo, pessoa=pessoa and pessoa.username, em="processo"),
+        "na_unidade": _escolha(escopo, pessoa=pessoa and pessoa.username, em="unidade"),
     }
 
 

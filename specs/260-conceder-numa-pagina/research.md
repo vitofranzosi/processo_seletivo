@@ -23,3 +23,7 @@ O envio já conferia a unidade (decisão da `259`). As escolhas são leituras, e
 ## D-006 — O navegador não guarda a página
 
 O htmx guarda cópia das páginas para o botão de voltar. Esta tem nome e e-mail de servidor: `hx-history` falso, e voltar a pede de novo, inteira (`refreshOnHistoryMiss`): trocado só o corpo, a barra lateral perdia o botão de recolher.
+
+## D-007 — As duas opções de alcance são links
+
+Botões de opção que avisavam o htmx ao mudar ficavam sem saída se a pessoa marcasse antes de o script carregar: a opção já estava marcada, e marcar de novo não muda nada. A CI pegou o caso. Os links levam à resposta com ou sem script, como a escolha da pessoa e a do Processo.

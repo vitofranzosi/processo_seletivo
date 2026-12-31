@@ -68,4 +68,6 @@
 .escolhas li+li{border-top:1px solid var(--borda)}
 .escolhas a{display:block;padding:.6rem .8rem;color:var(--texto);text-decoration:none;overflow-wrap:anywhere}
 .escolhas a:hover,.escolhas a:focus-visible{background:var(--verde-claro)}
+.escolhas a[aria-current]{border-left:4px solid var(--verde);background:var(--verde-claro)}
+.escolhas + .busca-de-pessoa{margin-top:1rem}
 .escolhas small{color:var(--texto-fraco)}
