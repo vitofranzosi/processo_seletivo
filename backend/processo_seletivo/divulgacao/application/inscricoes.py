@@ -47,6 +47,10 @@ from processo_seletivo.editais.domain import grupos as grupos_de_prioridade
 from processo_seletivo.editais.domain.recortes import recortes_do_perfil
 from processo_seletivo.inscricoes.application.suspensao import suspensao_aberta
 from processo_seletivo.inscricoes.models import Inscricao
+from processo_seletivo.processos.domain.finalizacao import (
+    PROCESSO_FINAL,
+    recusa_do_processo_em_estado_final,
+)
 from processo_seletivo.processos.models import Edital, ProcessoSeletivo
 from processo_seletivo.publicacoes.application.contexto_do_ato import (
     colunas_da_unidade,
@@ -656,6 +660,9 @@ def publicar_inscricoes(
                 campo="motivo",
             )
         prazo_do_ato = _prazo(afericao, prazo, agora)
+        if prazo_do_ato["admite"] and processo.status in PROCESSO_FINAL:
+            # O prazo que se abrisse agora não teria quem o cumprisse (256, FR-16005).
+            raise recusa_do_processo_em_estado_final()
 
         if (confirmacao_da_previa or "") != afericao.assinatura:
             raise DomainError(

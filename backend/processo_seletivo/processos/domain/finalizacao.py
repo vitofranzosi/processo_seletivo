@@ -30,7 +30,7 @@ def _reject(detail):
     return DomainError("invalid_state", detail, 409)
 
 
-def ensure_processo_can_be_closed(processo, pendentes=()):
+def ensure_processo_can_be_closed(processo, pendentes=(), impedimentos=()):
     """O encerramento exige os Editais em estado final, como o cancelamento (RC-118).
 
     **Decidido pelo usuário em 28/09** (`doc/registro-pre-piloto-2026-09-28.md`, *O que foi
@@ -39,6 +39,10 @@ def ensure_processo_can_be_closed(processo, pendentes=()):
     Edital de um Processo encerrado continuava recebendo inscrição. A `047` dizia o encerramento
     como fato e deixou a pergunta pendente (`D-003`). A saída escolhida é a do cancelamento, e não
     fazer o recebimento ler o Processo: o desfecho de cada Edital continua sendo ato próprio.
+
+    **E o que os Editais encerrados devem a quem recorreu precisa estar cumprido** (256, FR-16000):
+    depois do fim do Processo, nenhum ato que cumpriria a decisão é aceito. As frases vêm prontas,
+    como no encerramento do Edital.
     """
     if processo.status in PROCESSO_FINAL:
         raise _reject("Processo em estado final não admite nova transição.")
@@ -50,6 +54,16 @@ def ensure_processo_can_be_closed(processo, pendentes=()):
             "Encerre ou cancele cada Edital antes de encerrar o Processo, porque encerrar o "
             "Processo não encerra os Editais dele, e um Edital publicado continuaria recebendo "
             "inscrição. Faltam: " + _numeros(pendentes),
+            409,
+        )
+    _recusar_por_impedimentos(impedimentos)
+
+
+def _recusar_por_impedimentos(impedimentos):
+    if impedimentos:
+        raise DomainError(
+            "pendencias_impeditivas",
+            "Antes de encerrar, resolva: " + "; ".join(impedimentos) + ".",
             409,
         )
 
@@ -85,12 +99,7 @@ def ensure_edital_can_be_closed(edital, impedimentos=()):
         raise _reject("Edital em estado final não admite nova transição.")
     if edital.status not in EDITAL_ENCERRAVEL:
         raise _reject("Somente Edital publicado pode ser encerrado.")
-    if impedimentos:
-        raise DomainError(
-            "pendencias_impeditivas",
-            "Antes de encerrar, resolva: " + "; ".join(impedimentos) + ".",
-            409,
-        )
+    _recusar_por_impedimentos(impedimentos)
 
 
 def ensure_edital_can_be_cancelled(edital):

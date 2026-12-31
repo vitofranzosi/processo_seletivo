@@ -7152,7 +7152,10 @@ def _situacao_do_ato_processo(contexto, processo, ator, ato):
         # Um instante só para todos os Editais (FR-4361), e o bloco se fecha aqui: o comando abre a
         # transação dele, com as travas, e dentro de um `REPEATABLE READ` leria o retrato do início.
         with relatorio_do_edital.leitura_consistente():
-            contexto["advertencia"] = encerramento.do_processo(processo, ator, agora=timezone.now())
+            advertencia = encerramento.do_processo(processo, ator, agora=timezone.now())
+        contexto["advertencia"] = advertencia
+        # O que se deve a quem recorreu esconde o Confirmar, como no Edital (256, FR-16000).
+        contexto["recusa_certa"] = bool(advertencia.impedimentos)
 
 
 @require_http_methods(["GET"])

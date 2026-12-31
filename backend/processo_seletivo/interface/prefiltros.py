@@ -117,8 +117,8 @@ def editais_do_documento(escopo):
     `104` na Lista, que não cresce com o número de Editais (a FR-2806 da `104`).
 
     **O Processo encerrado fica**, e só o cancelado sai: o recurso que espera decisão continua
-    julgável depois do encerramento, e o Edital encerrado continua retificável (A-09). Sem isto, a
-    página esconderia um ato que o domínio aceita — o defeito que a `196` existe para corrigir.
+    julgável depois do encerramento. Sem isto, a página esconderia um ato que o domínio aceita — o
+    defeito que a `196` existe para corrigir. O Edital encerrado não se retifica (A-09).
     """
     from processo_seletivo.processos.models import Edital
 
