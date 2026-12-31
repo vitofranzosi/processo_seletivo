@@ -96,7 +96,7 @@ def test_c04_a_ppp_com_inscritos_nao_menciona_lista_vazia(cenario):
         assert ordem.listas == ("Ampla concorrência", PPP)
         _, _, celula = _ordem_da_ppp(andamento)
         assert (celula.situacao, celula.nota, celula.lista_vazia) == (a.PENDENTE, "", False)
-        assert not any("ninguém concorreu" in item.ato for item in nivel.itens)
+        assert not any("ninguém concorre" in item.ato for item in nivel.itens)
 
 
 def test_c08_o_proximo_nesta_lista_diz_a_mesma_frase(cenario):

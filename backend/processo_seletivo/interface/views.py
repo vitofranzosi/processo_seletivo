@@ -63,7 +63,7 @@ from processo_seletivo.avaliacoes.domain.previsao import (
 from processo_seletivo.avisos.application import lembretes
 from processo_seletivo.avisos.application import pendencias as avisos_pendencias
 from processo_seletivo.classificacao.application import explicacao as explicacao_da_ordem
-from processo_seletivo.classificacao.application import ordem_sem_resultado
+from processo_seletivo.classificacao.application import lista_vazia, ordem_sem_resultado
 from processo_seletivo.classificacao.application.calculo import calcular_ordem
 from processo_seletivo.classificacao.application.corte import (
     calcular_corte,
@@ -9002,7 +9002,8 @@ def ordenacao(request, edital_id, marco_id):
         raise
     proposta = estado["proposta"] or {"posicoes": [], "sem_posicao": []}
     navegacao = _navegacao_do_recorte(edital, marco_id, rota="interface:ordenacao", atual=lista_id)
-    sem_resultado = _ordem_sem_resultado(edital, estado, pode_emitir)
+    vazia = lista_vazia.da_proposta(estado["proposta"]) if estado["proposta"] else None
+    sem_resultado = _ordem_sem_resultado(edital, estado, pode_emitir, vazia=vazia)
     erro = request.session.pop("erro_da_ordenacao", None)
     corte = _corte_do_marco(edital, marco_id, estado["marco"], lista_id=lista_id)
     return marcar_como_privada(
@@ -9020,11 +9021,12 @@ def ordenacao(request, edital_id, marco_id):
                 # esta distinção a tela do recorte vazio parece pendência, e a diferença entre as
                 # duas frases é quem tem trabalho a fazer. Só faz sentido no recorte reservado: a
                 # ampla vazia é um Edital sem inscrição nenhuma, que é outro assunto.
-                "recorte_sem_ninguem": bool(
-                    lista_id
-                    and estado["proposta"] is not None
-                    and not proposta["posicoes"]
-                    and not proposta["sem_posicao"]
+                # E só quando ninguém mais pode chegar (265): com gente à espera, a tela diz o que
+                # falta, e não que a lista é vazia.
+                "recorte_sem_ninguem": (
+                    lista_vazia.por_extenso(vazia)
+                    if lista_id and vazia is not None and vazia.motivo != lista_vazia.ESPERAM
+                    else ""
                 ),
                 # **A ordem única que já existe neste marco, quando este recorte não tem a sua**
                 # (`FR-504`, `T032`). O ato da ampla não é corrigido nem substituído: emitir a
@@ -9421,9 +9423,7 @@ def _conferir_a_ordenacao(request, edital, marco_id, lista_id, destino, chave, *
     # **A confirmação não abre para o que o comando recusaria** (128, FR-4215). Ela é o segundo
     # passo de um ato; aberta aqui, ofereceria "Emitir a ordem" sobre um recorte sem nenhum
     # Resultado, e o clique voltaria recusado.
-    impedimento = (
-        ordem_sem_resultado.impedimento(estado["proposta"]) if estado["proposta"] else None
-    )
+    impedimento = _ordem_sem_resultado(edital, estado, False)
     if impedimento is not None:
         request.session["erro_da_ordenacao"] = impedimento["frase"]
         return redirect(destino)
@@ -9509,7 +9509,7 @@ def _o_que_a_conferencia_antecipa(edital, proposta, lista_id, *, ato_vigente, re
     }
 
 
-def _ordem_sem_resultado(edital, estado, pode_emitir):
+def _ordem_sem_resultado(edital, estado, pode_emitir, *, vazia=None):
     """O impedimento da `128` para a tela da ordem, e o caminho até a distribuição (FR-4212).
 
     **Prever não é autorizar**, e não esconder: a ordem calculada continua na tela (FR-4214), e o
@@ -9520,7 +9520,12 @@ def _ordem_sem_resultado(edital, estado, pode_emitir):
         return None
     achado = ordem_sem_resultado.impedimento(estado["proposta"])
     if achado is None:
-        return None
+        # **A lista vazia com alguém ainda à espera é a mesma situação** (265): falta resultado, e o
+        # caminho é a Etapa que o deve.
+        vazia = vazia or lista_vazia.da_proposta(estado["proposta"])
+        if vazia is None or vazia.motivo != lista_vazia.ESPERAM:
+            return None
+        achado = {"frase": lista_vazia.frase_da_espera(vazia), "etapas": vazia.espera.etapas}
     return {
         **achado,
         "distribuicoes": (
@@ -9901,6 +9906,8 @@ def ocupacao(request, edital_id, marco_id):
         recorte["semInscrito"] = (
             str(recorte["listaId"]) if recorte.get("listaId") else None
         ) in sem_inscrito
+        if pode_emitir and recorte.get("temOrdem") and not recorte["semInscrito"]:
+            _com_o_que_a_apuracao_faria(edital, perfil_id, marco_id, recorte)
     return marcar_como_privada(
         render(
             request,
@@ -9970,6 +9977,26 @@ def ocupacao(request, edital_id, marco_id):
             },
         )
     )
+
+
+def _com_o_que_a_apuracao_faria(edital, perfil_id, marco_id, recorte):
+    """A recusa que o comando daria, ou quantas vagas ele passaria à ampla (265).
+
+    O botão desta tela grava no clique, e a vaga cedida não volta: o que ele faria é dito ao lado
+    dele, e o que ele recusaria toma o lugar dele.
+    """
+    from processo_seletivo.ocupacao.application.emissao import conferir_apuracao
+
+    if recorte["estado"] == "NO_VACANCY_TABLE":
+        return
+    try:
+        conta = conferir_apuracao(
+            edital=edital, perfil_id=perfil_id, marco_id=marco_id, lista_id=recorte["listaId"]
+        )
+    except DomainError as recusa:
+        recorte["impedimentoDaApuracao"] = recusa.detail
+    else:
+        recorte["cederia"] = conta.cede
 
 
 def _sequencia_do_perfil(edital, perfil_id, marco_id):

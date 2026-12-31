@@ -220,10 +220,12 @@ _DIVULGADO_POR_NATUREZA = {"PRELIMINAR": PRELIMINAR, "DEFINITIVA": DEFINITIVO}
 #: ninguém concorre (FR-4672 da `135`), e por isso a tela a mostra inteira, em vez de trocá-la pelo
 #: nome — `conceitos.ato_simples` deixa como está a frase que já começa pelo verbo do nome.
 NOTA_DA_LISTA_VAZIA = "lista em que ninguém concorre"
-ATO_DA_ORDEM_VAZIA = "Classificar a lista, declarando que ninguém concorreu nela"
-ATO_DAS_ORDENS_VAZIAS = "Classificar as listas, declarando que ninguém concorreu nelas"
-ATO_DA_SUCESSORA_VAZIA = "Classificar a lista de novo, declarando que ninguém concorreu nela"
-ATO_DAS_SUCESSORAS_VAZIAS = "Classificar as listas de novo, declarando que ninguém concorreu nelas"
+ATO_DA_ORDEM_VAZIA = "Classificar a lista, declarando que ninguém concorre por ela"
+ATO_DAS_ORDENS_VAZIAS = "Classificar as listas, declarando que ninguém concorre por elas"
+ATO_DA_SUCESSORA_VAZIA = "Classificar a lista de novo, declarando que ninguém concorre por ela"
+ATO_DAS_SUCESSORAS_VAZIAS = (
+    "Classificar as listas de novo, declarando que ninguém concorre por elas"
+)
 
 
 def divulgado_da_celula(celula):
@@ -1273,7 +1275,9 @@ def situacao_da_ordem(f):
     celula = f.get("celula") or {}
     estado, url = celula.get("estado"), celula.get("url") or ""
     vazia = bool(f.get("vazia"))
+    nota_da_vazia = f.get("nota_da_vazia") or NOTA_DA_LISTA_VAZIA
     faltam = f.get("faltam") or []
+    espera = f.get("espera") or ""
     if estado == "feito":
         return _c(FEITO, natureza=ORDEM, nota=celula.get("nota") or "", url=url)
     if estado == "obsoleto" and faltam:
@@ -1293,6 +1297,10 @@ def situacao_da_ordem(f):
             ),
             vigente_para_tras=True,
         )
+    if espera and estado in ("obsoleto", "falta"):
+        # **O comando recusa a lista vazia com alguém ainda à espera** (265), e a derivação não
+        # oferece o que ele recusa.
+        return _c(DEPOIS, natureza=ORDEM, razao=espera, vigente_para_tras=estado == "obsoleto")
     if estado == "obsoleto":
         return _c(
             OBSOLETO,
@@ -1301,7 +1309,7 @@ def situacao_da_ordem(f):
             responsavel=CONDUZ,
             razao="a regra ou o universo mudaram depois da emissão",
             url=url,
-            nota=NOTA_DA_LISTA_VAZIA if vazia else "",
+            nota=nota_da_vazia if vazia else "",
             lista_vazia=vazia,
         )
     if estado == "nao_se_aplica":
@@ -1321,7 +1329,7 @@ def situacao_da_ordem(f):
             ato=ATO_DA_ORDEM_VAZIA,
             responsavel=CONDUZ,
             url=url,
-            nota=NOTA_DA_LISTA_VAZIA,
+            nota=nota_da_vazia,
             lista_vazia=True,
         )
     return _c(PENDENTE, natureza=ORDEM, ato="Emitir a ordem", responsavel=CONDUZ, url=url)
@@ -1811,6 +1819,7 @@ def situacoes_da_convocacao(f):
     """
     from processo_seletivo.convocacao.domain import nomes
     from processo_seletivo.ocupacao.domain import destinacao as conta
+    from processo_seletivo.ocupacao.domain.nomes import EMPATE_NA_FRONTEIRA_DO_ALVO
 
     url = f.get("url") or ""
     apuracao = f.get("apuracao")
@@ -1856,6 +1865,21 @@ def situacoes_da_convocacao(f):
         )
         return celula, [celula]
     providencias = []
+    if impedimento.get("codigo") == EMPATE_NA_FRONTEIRA_DO_ALVO:
+        # **O que já foi chamado segue; só nenhuma chamada nova sai** (265): o empate é dito como
+        # impedimento, com quem o resolve, e não some com o resto da página.
+        providencias.append(
+            _c(
+                IMPEDIDO,
+                natureza=CONVOCACAO,
+                ato="Convocar",
+                responsavel=CONDUZ,
+                razao=_frase(impedimento.get("detalhe") or ""),
+                url=url,
+                quem_resolve=RETIFICA,
+            )
+        )
+        f = {**f, "titulares": 0, "fila": 0, "faltando": 0, "vaga": None}
     pendentes = f.get("pendentes") or 0
     if pendentes:
         texto = nome_na_convocacao(
@@ -3375,12 +3399,19 @@ class _Leitor:
                 # fazer, a ordem é *Depois* — a primeira e, desde a `141`, a sucessora —, e
                 # `situacao_da_ordem` nem olha a lista vazia.
                 estado = ordenar.get("estado")
-                vazia = False
+                vazia = None
                 if estado in ("obsoleto", "falta") and not faltam:
                     if vazias is None:
                         vazias = self._listas_vazias(perfil, marco)
-                    vazia = chave in vazias
-                ordem = situacao_da_ordem({"celula": ordenar, "faltam": faltam, "vazia": vazia})
+                    vazia = vazias.get(chave)
+                ordem = situacao_da_ordem(
+                    {
+                        "celula": ordenar,
+                        "faltam": faltam,
+                        "vazia": vazia is not None,
+                        **self._por_que_vazia(vazia),
+                    }
+                )
                 derivadas = {ORDEM: ordem}
             # **O resultado antes do corte** (133, FR-4541): a espera do corte lê a mesma aferição
             # da definitiva que a célula do resultado leu.
@@ -3424,6 +3455,10 @@ class _Leitor:
                     else 0,
                 }
             )
+            if derivadas[APURACAO].situacao in (PENDENTE, OBSOLETO):
+                derivadas[APURACAO] = self._apuracao_que_o_comando_aceita(
+                    perfil, marco, lista, derivadas[APURACAO]
+                )
             derivadas[RESULTADO] = resultado
             convocacao, da_convocacao = self._convocacao(
                 perfil,
@@ -3456,6 +3491,45 @@ class _Leitor:
                     lista=(lista, curtos.get(chave, rotulo)),
                 )
 
+    # --- a apuração que o comando recusaria (265) --------------------------------------------
+
+    def _apuracao_que_o_comando_aceita(self, perfil, marco, lista, celula):
+        """A célula como está, ou a recusa que a emissão daria agora.
+
+        **Perguntada ao comando, e só quando a apuração seria oferecida.** O empate que atravessa as
+        vagas é impedimento, com quem o resolve; a pendência de quem ainda pode ocupar a vaga
+        reservada é espera, e o que falta já é providência de alguém.
+        """
+        from processo_seletivo.ocupacao.application.emissao import conferir_apuracao
+        from processo_seletivo.ocupacao.domain import nomes
+        from processo_seletivo.shared.api.problems import DomainError
+
+        try:
+            conferir_apuracao(
+                edital=self.edital,
+                perfil_id=perfil.get("id"),
+                marco_id=marco.get("id"),
+                lista_id=lista,
+                at=self.agora,
+            )
+        except DomainError as recusa:
+            if recusa.code in (nomes.CESSAO_COM_PENDENCIA, nomes.CESSAO_ANTES_DA_VERIFICACAO):
+                return _c(
+                    DEPOIS,
+                    natureza=APURACAO,
+                    razao=_frase(recusa.detail),
+                    vigente_para_tras=celula.situacao == OBSOLETO,
+                )
+            return _c(
+                IMPEDIDO,
+                natureza=APURACAO,
+                ato=celula.ato,
+                razao=_frase(recusa.detail),
+                url=celula.url,
+                quem_resolve=RETIFICA if recusa.code == nomes.EMPATE_NA_FRONTEIRA_DO_ALVO else "",
+            )
+        return celula
+
     # --- o reingresso pendente (141) ---------------------------------------------------------
 
     def _reingresso_pendente(self, marco):
@@ -3478,10 +3552,17 @@ class _Leitor:
 
         O critério é o da tela da ordenação, numa função ao lado do cálculo dela (R-001).
         """
+        from processo_seletivo.classificacao.application import lista_vazia
         from processo_seletivo.classificacao.application.calculo import listas_sem_concorrente
 
         return {
-            _chave(lista)
+            _chave(lista): lista_vazia.ler(
+                edital=self.edital,
+                conteudo=self.conteudo,
+                perfil_id=perfil.get("id"),
+                marco=marco,
+                lista_id=lista,
+            )
             for lista in listas_sem_concorrente(
                 edital=self.edital,
                 conteudo=self.conteudo,
@@ -3489,6 +3570,19 @@ class _Leitor:
                 marco_id=marco.get("id"),
             )
         }
+
+    @staticmethod
+    def _por_que_vazia(vazia):
+        """O que a derivação diz da lista vazia: quem ela ainda espera, ou por que não tem ninguém
+        (265). Dizer "ninguém concorre" sem o motivo escondia a lista de gente eliminada."""
+        from processo_seletivo.classificacao.application import lista_vazia
+        from processo_seletivo.resultados.application import espera
+
+        if vazia is None:
+            return {}
+        if vazia.motivo == lista_vazia.ESPERAM:
+            return {"espera": espera.por_extenso(vazia.espera)}
+        return {"nota_da_vazia": lista_vazia.por_extenso(vazia)}
 
     # --- o sorteio -------------------------------------------------------------------------
 

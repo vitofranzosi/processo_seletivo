@@ -145,9 +145,6 @@ def _lado_oficial(edital, gestor, inscricoes, prefixo):
             )
         except DomainError as erro:
             quantidades = ("recusada", erro.code)
-        except apuracao.EmpateNaFronteiraDoAlvo:
-            # O achado da R-002 da 095: na reservada, a recusa da fronteira da ampla escapa crua.
-            quantidades = ("recusada", "crua")
         cedidas = _cedidas_ou_destinaveis(edital, lista)
         saida[lista] = {
             "ordem": ordem,
@@ -301,7 +298,7 @@ def test_ordem_faixa_ocupacao_e_reversao_coincidem(montar, gestor, especie, cedi
 
 
 def test_empate_na_ultima_vaga_da_ampla(montar, gestor):
-    """A ampla recusa, e as reservadas não apuram — no oficial, a recusa escapa crua (R-002)."""
+    """A ampla recusa, e as reservadas não apuram — com a mesma recusa, pelo nome (265)."""
     notas = ("95.0000", "90.0000", "85.0000", "85.0000", "75.0000", "70.0000", "65.0000", "62.0000")
     prefixo = "previa-095-empate"
     edital, pontuada, inscricoes = montar(prefixo, notas=notas)
@@ -309,7 +306,7 @@ def test_empate_na_ultima_vaga_da_ampla(montar, gestor):
     oficial = _lado_oficial(edital, gestor, inscricoes, prefixo)
 
     assert oficial[None]["quantidades"] == ("recusada", nomes.EMPATE_NA_FRONTEIRA_DO_ALVO)
-    assert oficial[MODALIDADE_PPI]["quantidades"] == ("recusada", "crua")
+    assert oficial[MODALIDADE_PPI]["quantidades"] == ("recusada", nomes.EMPATE_NA_FRONTEIRA_DO_ALVO)
     assert oficial["pela_ampla"] == "parou"
 
     da_previa = _lado_da_previa(edital, pontuada, inscricoes, None, notas)

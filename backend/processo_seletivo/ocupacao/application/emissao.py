@@ -9,7 +9,10 @@ tomou, e esta feature a herda.
 que a `013` consolidou, e conta. Quem escolhe é a `014`; quem convoca é a `019`.
 """
 
+from types import SimpleNamespace
 from uuid import uuid4
+
+from django.utils import timezone
 
 import processo_seletivo.classificacao.application.marco_intermediario as marco_intermediario
 from processo_seletivo.avaliacoes.application.trilha import auditar
@@ -19,7 +22,7 @@ from processo_seletivo.comissoes.application import comando_de_comissao
 from processo_seletivo.comissoes.application.comissao import identificador
 from processo_seletivo.ocupacao.application import efeitos as efeitos_de_ocupacao
 from processo_seletivo.ocupacao.application import movimento as movimento_de_vaga
-from processo_seletivo.ocupacao.application import selectors
+from processo_seletivo.ocupacao.application import pendencias, selectors
 from processo_seletivo.ocupacao.domain import acrescimo as conta_do_acrescimo
 from processo_seletivo.ocupacao.domain import apuracao as calculo
 from processo_seletivo.ocupacao.domain import nomes, reversao
@@ -128,16 +131,29 @@ def emitir_sucessora_por_efeito(
     return _declarado(apuracao)
 
 
-def _apurar(*, actor, edital, perfil, marco, lista, motivo, now, movimento_admitido=True):
-    """O cálculo e a gravação da apuração, dentro da transação de quem chama.
+def conferir_apuracao(*, edital, perfil_id, marco_id, lista_id=None, at=None):
+    """A conta que a emissão faria agora, **sem gravar** — ou a recusa que ela daria (265).
+
+    Lida pela conferência do gesto, pela tela da ocupação e pelo andamento: a mesma função do
+    comando, para que nenhum ofereça o que ele recusa. `cede` é quantas vagas passariam à ampla.
+    """
+    return _calcular(
+        edital=edital,
+        perfil=perfil_id,
+        marco=marco_id,
+        lista=lista_id,
+        motivo=None,
+        now=at or timezone.now(),
+    )
+
+
+def _calcular(*, edital, perfil, marco, lista, motivo, now, movimento_admitido=True):
+    """A conta da apuração e as recusas dela, sem gravar. `None` quando moveria vaga sem poder.
 
     **Uma conta só, para os dois caminhos** (050, `D-005`): a emissão pela tela da ocupação e a
     sucessora que o desfecho de convocação produz. Duas contas divergiriam na primeira regra nova —
-    e a pergunta "quantas vagas faltam" tem de continuar tendo uma resposta só.
-
-    Com `movimento_admitido=False`, a apuração que cederia vaga pela reversão **não é gravada**, e a
-    função devolve `(None, None)`. Mover quantidade entre recortes é ato que alguém pratica nesta
-    tela, e não efeito colateral de outro ato.
+    e a pergunta "quantas vagas faltam" tem de continuar tendo uma resposta só. `motivo` nulo é a
+    conferência, que não o pede.
     """
     # **As identidades num tipo só, na entrada** (revisão de 27/12/2026). O desfecho na ampla pede a
     # apuração das outras listas com o identificador do conteúdo publicado, que é texto; as
@@ -177,8 +193,7 @@ def _apurar(*, actor, edital, perfil, marco, lista, motivo, now, movimento_admit
     vigente = selectors.apuracao_vigente(
         edital=edital, perfil_id=perfil, marco_id=marco, lista_id=lista
     )
-    texto_do_motivo = (motivo or "").strip()
-    if vigente and not texto_do_motivo:
+    if vigente and motivo is not None and not motivo.strip():
         raise DomainError(
             "motivo_da_sucessao_obrigatorio",
             "Declare o motivo da sucessão da apuração vigente.",
@@ -251,18 +266,23 @@ def _apurar(*, actor, edital, perfil, marco, lista, motivo, now, movimento_admit
         if lista is not None
         else []
     )
-    ocupantes_da_ampla = (
-        selectors.ocupantes_da_ampla(
-            edital=edital,
-            perfil_id=perfil,
-            marco_id=marco,
-            versao=versao,
-            acrescimos=acrescimos_da_ampla,
-            efeitos=efeitos_da_ampla,
+    try:
+        ocupantes_da_ampla = (
+            selectors.ocupantes_da_ampla(
+                edital=edital,
+                perfil_id=perfil,
+                marco_id=marco,
+                versao=versao,
+                acrescimos=acrescimos_da_ampla,
+                efeitos=efeitos_da_ampla,
+            )
+            if lista is not None
+            else set()
         )
-        if lista is not None
-        else set()
-    )
+    except calculo.EmpateNaFronteiraDoAlvo as erro:
+        # **O empate é na ampla, e trava também a reservada** (265): sem saber quem ocupa por lá,
+        # não se sabe quem disputa a vaga daqui. A exceção subia crua, e a tela respondia `500`.
+        raise DomainError(erro.codigo, calculo.frase_do_empate(erro, na_ampla=True), 409) from erro
     # Aqui, e não no topo: `destinacao` importa este módulo, e a seta é dela para cá.
     from processo_seletivo.ocupacao.application import destinacao
 
@@ -298,13 +318,7 @@ def _apurar(*, actor, edital, perfil, marco, lista, motivo, now, movimento_admit
         # **Recusar é o desfecho, e não escolher** (019, `R-002`). A mensagem nomeia a posição
         # e o tamanho do empate porque o caminho de saída existe e é da `015`: julgar o
         # desempate. Sem os dois números, quem lê não sabe quantos julgar.
-        raise DomainError(
-            erro.codigo,
-            f"Um empate residual não julgado na posição {erro.posicao}, com {erro.quantas} "
-            "participantes, atravessa a fronteira das vagas deste recorte: não há como "
-            "determinar quem é titular sem o desempate julgado.",
-            409,
-        ) from erro
+        raise DomainError(erro.codigo, calculo.frase_do_empate(erro), 409) from erro
 
     # **O que passa das vagas é gravado, e não escondido pelo teto** (212, FR-11613). As ocupadas
     # param nas efetivas, que é o que a constraint admite; as pessoas a mais vão ao universo.
@@ -346,67 +360,115 @@ def _apurar(*, actor, edital, perfil, marco, lista, motivo, now, movimento_admit
     if cede and not movimento_admitido:
         # **Nada é gravado**: a apuração que moveria vaga não nasce por este caminho. Quem a pediu
         # sem movimento recebe `None`, e a emissão com o movimento continua sendo o ato da tela.
-        return None, None
+        return None
     if cede:
-        _recusar_cessao_antes_da_verificacao(
+        # **A cessão não tem volta** (225, FR-12768; 265): com alguém que ainda possa ocupar a
+        # vaga, ela não é vaga não preenchida.
+        pendencias.recusar_cessao(
             edital=edital,
-            perfil=perfil,
-            marco=marco,
-            lista=lista,
-            faixa=progrediram,
             conteudo=versao.content,
+            perfil_id=perfil,
+            marco_id=marco,
+            lista_id=lista,
+            ato=ato,
+            corte=corte,
+            progrediram=progrediram,
+            ocupantes_da_ampla=ocupantes_da_ampla,
         )
-    identidade_do_movimento = uuid4() if cede else None
-    if cede:
-        efetivas -= cede
     # **A conta que passaria das vagas é recusada pelo nome** (155, R-002), e não pela constraint:
     # uma inclusão posterior à declaração de não preenchida faria a sucessora estourar
     # `ck_apuracao_ocupadas_no_limite` com `IntegrityError` — que nenhum *savepoint* de quem chama
     # trata como recusa. Nada é rebaixado em silêncio.
-    conferir_limite(efetivas=efetivas, ocupadas=ocupadas, nao_preenchidas=nao_preenchidas)
+    conferir_limite(efetivas=efetivas - cede, ocupadas=ocupadas, nao_preenchidas=nao_preenchidas)
+    return SimpleNamespace(
+        ato=ato,
+        versao=versao,
+        linha=linha,
+        vigente=vigente,
+        corte=corte,
+        etapa=etapa,
+        efeitos=efeitos,
+        movimentos=movimentos,
+        acrescimos=acrescimos,
+        nao_preenchidas_lidas=nao_preenchidas_lidas,
+        nao_preenchidas=nao_preenchidas,
+        movimentos_da_ampla=movimentos_da_ampla,
+        acrescimos_da_ampla=acrescimos_da_ampla,
+        efeitos_da_ampla=efeitos_da_ampla,
+        cedidas_pelo_ato=cedidas_pelo_ato,
+        sairam=sairam,
+        publicadas=publicadas,
+        efetivas=efetivas,
+        ocupadas=ocupadas,
+        alem=alem,
+        especie_da_reversao=especie_da_reversao,
+        cede=cede,
+    )
 
+
+def _apurar(*, actor, edital, perfil, marco, lista, motivo, now, movimento_admitido=True):
+    """O cálculo e a gravação da apuração, dentro da transação de quem chama.
+
+    Com `movimento_admitido=False`, a apuração que cederia vaga pela reversão **não é gravada**, e a
+    função devolve `(None, None)`. Mover quantidade entre recortes é ato que alguém pratica nesta
+    tela, e não efeito colateral de outro ato.
+    """
+    conta = _calcular(
+        edital=edital,
+        perfil=perfil,
+        marco=marco,
+        lista=lista,
+        motivo=motivo or "",
+        now=now,
+        movimento_admitido=movimento_admitido,
+    )
+    if conta is None:
+        return None, None
+    perfil, marco = identificador(perfil), identificador(marco)
+    lista = identificador(lista) if lista else None
+    identidade_do_movimento = uuid4() if conta.cede else None
     apuracao = ApuracaoDeOcupacao(
         edital=edital,
         perfil_id=perfil,
         marco_id=marco,
         lista_id=lista,
-        ato=ato,
-        corte=corte,
-        versao=versao,
-        apuracao_anterior=vigente,
-        motivo_da_sucessao=texto_do_motivo,
-        publicadas=publicadas,
-        efetivas=efetivas,
-        ocupadas=ocupadas,
-        nao_preenchidas=nao_preenchidas,
-        linha_do_quadro_id=linha.get("id"),
+        ato=conta.ato,
+        corte=conta.corte,
+        versao=conta.versao,
+        apuracao_anterior=conta.vigente,
+        motivo_da_sucessao=(motivo or "").strip(),
+        publicadas=conta.publicadas,
+        efetivas=conta.efetivas - conta.cede,
+        ocupadas=conta.ocupadas,
+        nao_preenchidas=conta.nao_preenchidas,
+        linha_do_quadro_id=conta.linha.get("id"),
         universo={
-            "rowId": str(linha.get("id")) if linha.get("id") else None,
-            "immediateVacancies": publicadas,
-            "vacancyReversion": especie_da_reversao,
-            "governedStage": str(etapa) if etapa else None,
-            "orderId": str(ato.id),
-            "cutId": str(corte.id) if corte is not None else None,
+            "rowId": str(conta.linha.get("id")) if conta.linha.get("id") else None,
+            "immediateVacancies": conta.publicadas,
+            "vacancyReversion": conta.especie_da_reversao,
+            "governedStage": str(conta.etapa) if conta.etapa else None,
+            "orderId": str(conta.ato.id),
+            "cutId": str(conta.corte.id) if conta.corte is not None else None,
             # **Os ids, e não "os movimentos de hoje"**: reproduzir é reler estes
             # (`FR-244`). Sem o congelamento, uma apuração antiga relida devolveria o número
             # que o mundo virou depois, e não o que ela apurou.
-            "movimentosLidos": [str(m.id) for m in movimentos]
+            "movimentosLidos": [str(m.id) for m in conta.movimentos]
             + ([str(identidade_do_movimento)] if identidade_do_movimento else []),
-            "efeitosLidos": [str(e.id) for e in efeitos],
-            "acrescimosLidos": [str(a.id) for a in acrescimos],
+            "efeitosLidos": [str(e.id) for e in conta.efeitos],
+            "acrescimosLidos": [str(a.id) for a in conta.acrescimos],
             **(
                 {
-                    "cedidasPeloAto": cedidas_pelo_ato,
-                    "movimentosDaAmplaLidos": [str(m.id) for m in movimentos_da_ampla],
-                    "acrescimosDaAmplaLidos": [str(a.id) for a in acrescimos_da_ampla],
-                    "efeitosDaAmplaLidos": [str(e.id) for e in efeitos_da_ampla],
+                    "cedidasPeloAto": conta.cedidas_pelo_ato,
+                    "movimentosDaAmplaLidos": [str(m.id) for m in conta.movimentos_da_ampla],
+                    "acrescimosDaAmplaLidos": [str(a.id) for a in conta.acrescimos_da_ampla],
+                    "efeitosDaAmplaLidos": [str(e.id) for e in conta.efeitos_da_ampla],
                 }
                 if lista is not None
                 else {}
             ),
-            "naoPreenchidasLidas": [str(n.id) for n in nao_preenchidas_lidas],
-            **({"alemDasVagas": alem} if alem else {}),
-            **({"sairamDepoisDeEntrar": sorted(sairam)} if sairam else {}),
+            "naoPreenchidasLidas": [str(n.id) for n in conta.nao_preenchidas_lidas],
+            **({"alemDasVagas": conta.alem} if conta.alem else {}),
+            **({"sairamDepoisDeEntrar": sorted(conta.sairam)} if conta.sairam else {}),
         },
         emitida_por=str(getattr(actor, "subject", actor)),
         emitida_em=now,
@@ -416,50 +478,17 @@ def _apurar(*, actor, edital, perfil, marco, lista, motivo, now, movimento_admit
         movimento_de_vaga.gravar_reversao(
             identidade=identidade_do_movimento,
             apuracao=apuracao,
-            quantidade=cede,
+            quantidade=conta.cede,
             origem_lista_id=lista,
-            publicadas=publicadas,
-            especie=especie_da_reversao,
+            publicadas=conta.publicadas,
+            especie=conta.especie_da_reversao,
             registrado_por=str(getattr(actor, "subject", actor)),
             registrado_em=now,
         )
-        if cede
+        if conta.cede
         else None
     )
     return apuracao, movimento
-
-
-def _recusar_cessao_antes_da_verificacao(*, edital, perfil, marco, lista, faixa, conteudo):
-    """A vaga reservada não vai à ampla enquanto alguém da lista espera a verificação (FR-12768).
-
-    A cessão não tem volta, e quem a verificação ainda não ouviu não é vaga não preenchida: a conta
-    a veria vazia só porque a comissão ainda não chegou lá. Fora disso a reversão é a declarada.
-    """
-    from processo_seletivo.resultados.application.prontidao import esperam_na_lista
-
-    esperam = len(
-        esperam_na_lista(
-            edital=edital,
-            conteudo=conteudo,
-            perfil_id=perfil,
-            marco_id=marco,
-            lista_id=lista,
-            faixa=faixa,
-        )
-    )
-    if esperam:
-        quem = (
-            "1 inscrição desta lista ainda espera"
-            if esperam == 1
-            else f"{esperam} inscrições desta lista ainda esperam"
-        )
-        raise DomainError(
-            nomes.CESSAO_ANTES_DA_VERIFICACAO,
-            f"{quem} a verificação. Apurar agora passaria vaga reservada para a ampla "
-            "concorrência. Registre primeiro o resultado que falta, ou a ausência, na Etapa de "
-            "verificação ou antes dela.",
-            409,
-        )
 
 
 def conferir_limite(*, efetivas, ocupadas, nao_preenchidas):

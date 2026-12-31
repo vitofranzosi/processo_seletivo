@@ -92,6 +92,7 @@ class Certame:
         vagas_da_ppi=1,
         sorteia_quem_passou_em=None,
         reversao="ON_BALANCE",
+        notas=("95", "90", "85", "80", "75"),
     ):
         self.gestor, api_client, manager_headers, process_payload = fixtures
         self.passos = 0
@@ -144,7 +145,7 @@ class Certame:
         self.decisorias = {e["id"] for e in etapas if e.get("forma") == "DECISORIA"}
         self.inscricoes = inscrever(self.edital, 5, modalidades=dict.fromkeys((2, 3, 4), PPI))
         self.ampla, self.ppi = self.inscricoes[:2], self.inscricoes[2:]
-        self.avaliar("P", dict(zip(self.inscricoes, ("95", "90", "85", "80", "75"), strict=True)))
+        self.avaliar("P", dict(zip(self.inscricoes, notas, strict=True)))
 
     def _ato(self, comando, **campos):
         self.passos += 1
@@ -376,8 +377,12 @@ def test_quem_ja_foi_verificado_nao_conta_como_quem_espera(montar):
     c.avaliar("X", dict.fromkeys(c.ampla, FAVORAVEL))
     c.avaliar("G", dict.fromkeys(c.ampla, "90"))
 
-    # Cede como antes: a reversão declarada não muda fora da verificação.
-    assert c.apurar(PPI).efetivas == 0
+    # Quem falta é a Etapa que o corte alimenta, e a recusa a nomeia, e não a verificação (265).
+    with pytest.raises(DomainError) as recusa:
+        c.apurar(PPI)
+    assert recusa.value.code == "cessao_com_pendencia"
+    assert "verificação" not in recusa.value.detail
+    assert "na Etapa G" in recusa.value.detail
 
 
 def test_quem_ja_foi_eliminado_na_analise_nao_segura_a_vaga(montar, monkeypatch):
@@ -412,8 +417,8 @@ def test_a_ampla_segue_enquanto_a_reserva_espera(montar):
     assert c.celula(andamento.CONVOCACAO).situacao != andamento.DEPOIS
 
 
-def test_sem_verificacao_nada_muda(montar):
-    """Uma Etapa comum pela metade não segura a apuração, que continua como era."""
+def test_sem_verificacao_a_ampla_segue_e_so_a_reserva_espera(montar):
+    """Uma Etapa comum pela metade segura só a cessão da vaga reservada (265)."""
     c = montar([_de_nota("P", 1), _de_decisao("X", 2), _de_nota("G", 3)])
     c.ordenar(None, PPI)
     c.cortar(None, PPI)
@@ -422,7 +427,16 @@ def test_sem_verificacao_nada_muda(montar):
     c.avaliar("G", {c.ampla[0]: "90"})
 
     assert c.celula(andamento.APURACAO).situacao == andamento.PENDENTE
-    assert c.celula(andamento.APURACAO, PPI).situacao == andamento.PENDENTE
+    da_ppi = c.celula(andamento.APURACAO, PPI)
+    assert da_ppi.situacao == andamento.DEPOIS
+    assert da_ppi.razao.startswith("2 inscrições desta lista ainda esperam resultado na Etapa G")
+    with pytest.raises(DomainError) as recusa:
+        c.apurar(PPI)
+    assert recusa.value.code == "cessao_com_pendencia"
+
+    c.avaliar("X", {c.ppi[0]: "DESFAVORAVEL", c.ppi[1]: "DESFAVORAVEL"})
+    # Decididos os dois que a faixa alcançou, a vaga cede como antes: quem ficou fora da faixa é a
+    # D-015 da `155`, que continua em aberto.
     assert c.apurar(PPI).efetivas == 0
 
 

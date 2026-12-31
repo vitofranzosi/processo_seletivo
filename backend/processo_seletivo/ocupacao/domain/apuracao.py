@@ -142,6 +142,26 @@ def sequencia_por_pessoa(progrediram_em_ordem, *, ocupantes_da_ampla=()):
     return sequencia
 
 
+def frase_do_empate(erro, *, na_ampla=False):
+    """O empate que atravessa as vagas, com a saída que o Edital tem (019, R-002; 265).
+
+    Diz a posição e quantas pessoas, e a quem pedir: o GPS não escolhe entre empatados, e só um
+    critério publicado, ou uma nota corrigida, os separa.
+    """
+    onde = "da ampla concorrência" if na_ampla else "desta lista"
+    depois = (
+        " Sem saber quem ocupa a ampla, não se sabe quem ocupa a vaga reservada."
+        if na_ampla
+        else ""
+    )
+    return (
+        f"{erro.quantas} pessoas estão empatadas no {erro.posicao}º lugar, e não há vaga {onde} "
+        f"para todas. Nenhum critério do Edital as separa, e o GPS não escolhe.{depois} A comissão "
+        "precisa resolver o empate, por nota corrigida ou por critério declarado em Retificação, e "
+        "refazer a classificação."
+    )
+
+
 def titulares_iniciais(
     *,
     progrediram_em_ordem,

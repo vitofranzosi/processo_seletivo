@@ -341,6 +341,8 @@ def verificar_chamada(
             409,
         )
 
+    recusar_o_empate(contexto)
+
     anterior = _em_aberto_da_pessoa(contexto, inscricao)
     texto_do_motivo = (motivo or "").strip()
     if correcao is not None:
@@ -1087,6 +1089,7 @@ def convocar_em_sequencia(
             "de convocar.",
             409,
         )
+    recusar_o_empate(contexto)
     versao = effective_version(edital_id=edital.id, at=ctx.now)
     grupos = grupos_da_convocacao.do_recorte(
         edital=edital,
@@ -1178,6 +1181,12 @@ def _edital_do_processo(processo, edital_id):
         return Edital.objects.get(processo=processo, id=identificador(edital_id))
     except Edital.DoesNotExist as erro:
         raise DomainError("edital_nao_encontrado", "Edital não encontrado.", 404) from erro
+
+
+def recusar_o_empate(contexto):
+    """Convocar com a última vaga em empate escolheria entre os empatados (019, R-002; 265)."""
+    if contexto["empate"]:
+        raise DomainError(nomes_da_ocupacao.EMPATE_NA_FRONTEIRA_DO_ALVO, contexto["empate"], 409)
 
 
 __all__ = ["convocar", "verificar_chamada"]

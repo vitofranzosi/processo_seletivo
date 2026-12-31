@@ -580,6 +580,14 @@ def recursos_pendentes_da_etapa(*, edital, etapa_id):
     return [peca for peca in pecas if peca not in decididos and peca not in inadmitidos]
 
 
+def inscricoes_dos_recursos_pendentes_da_etapa(edital, etapa_id):
+    """De quem são os recursos de `recursos_pendentes_da_etapa` (265)."""
+    pecas = recursos_pendentes_da_etapa(edital=edital, etapa_id=etapa_id)
+    if not pecas:
+        return []
+    return list(Recurso.objects.filter(pk__in=pecas).values_list("inscricao_id", flat=True))
+
+
 def reavaliacoes_pendentes_do_marco(*, edital, marco):
     """As reavaliações determinadas e não cumpridas que alcançam Etapa deste marco (FR-082)."""
     etapas = _etapas_do_marco(marco)

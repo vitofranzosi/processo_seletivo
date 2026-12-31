@@ -6,6 +6,7 @@ from decimal import Decimal
 from processo_seletivo.avaliacoes.application.distribuicao import resultado_declarado
 from processo_seletivo.avaliacoes.application.trilha import auditar
 from processo_seletivo.classificacao.application import (
+    lista_vazia,
     ordem_antes_da_verificacao,
     ordem_sem_resultado,
 )
@@ -102,7 +103,7 @@ def emitir_ordem(
         # e sobre o cálculo que se grava, para que a sucessão e o gesto da condução passem pela
         # mesma recusa. Antes da assinatura, de propósito (D-005): a quem tem o formulário antigo
         # aberto, "a ordem mudou desde a sua leitura" convidaria a reler e tentar de novo, e o que
-        # falta é avaliar. O universo vazio passa: é a ordem em que ninguém concorreu.
+        # falta é avaliar. O universo vazio passa: é a ordem em que ninguém concorreu — e só ela.
         ordem_sem_resultado.recusar(proposta)
         ordem_antes_da_verificacao.recusar(
             edital=edital,
@@ -110,6 +111,9 @@ def emitir_ordem(
             perfil_id=perfil_id,
             marco_id=marco_id,
         )
+        # **Vazia com alguém ainda à espera, não** (P-1 da `128`, opção b; 265). Depois da
+        # verificação, que é a espera com o nome certo quando é ela que falta.
+        lista_vazia.recusar(proposta)
         recorte = proposta["lista_id"]
         vigente = AtoDeOrdenacao.objects.filter(
             edital=edital,

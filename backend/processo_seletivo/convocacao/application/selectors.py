@@ -423,7 +423,7 @@ def contexto_do_recorte(*, edital, perfil_id, marco_id, lista_id=None, at=None):
     **A apuração pode ser `None`, e isso não é zero.** Recorte sem apuração emitida não tem déficit
     conhecido, e chamar ali seria prometer o que ninguém apurou (`apuracao_ausente`).
     """
-    ordem, corte, _ = ocupacao_selectors.progrediram_em_ordem(
+    ordem, corte, empatados = ocupacao_selectors.progrediram_em_ordem(
         edital=edital, perfil_id=perfil_id, marco_id=marco_id, lista_id=lista_id
     )
     etapa = corte.etapa_governada_id if corte is not None else None
@@ -437,16 +437,24 @@ def contexto_do_recorte(*, edital, perfil_id, marco_id, lista_id=None, at=None):
     )
     # A concorrência concomitante, lida **pela `016`** e não por uma segunda conta: quem ocupa vaga
     # de ampla é titular dela, e essa definição tem um dono só (`FR-252`, `UX-035`).
-    concomitantes = (
-        ocupacao_selectors.ocupantes_da_ampla(
-            edital=edital,
-            perfil_id=perfil_id,
-            marco_id=marco_id,
-            versao=versao,
+    #
+    # **O empate na última vaga é resposta, e não erro** (265). Ele surge depois de uma lista já
+    # apurada, quando a Etapa habilita os empatados, e a exceção subia crua: o Centro do Edital
+    # inteiro caía, e a convocação respondia `500`. A leitura segue, e `empate` diz o que impede.
+    empate = ""
+    try:
+        concomitantes = (
+            ocupacao_selectors.ocupantes_da_ampla(
+                edital=edital,
+                perfil_id=perfil_id,
+                marco_id=marco_id,
+                versao=versao,
+            )
+            if lista_id is not None
+            else set()
         )
-        if lista_id is not None
-        else set()
-    )
+    except calculo.EmpateNaFronteiraDoAlvo as erro:
+        concomitantes, empate = set(), calculo.frase_do_empate(erro, na_ampla=True)
     alcancados = fila.alcancados(
         progrediram_em_ordem=ordem,
         habilitadas=habilitadas,
@@ -469,6 +477,17 @@ def contexto_do_recorte(*, edital, perfil_id, marco_id, lista_id=None, at=None):
         efetivas=apuracao.janela if apuracao else 0,
         ocupantes_da_ampla=concomitantes,
     )
+    try:
+        # A mesma janela, com o empate conferido: é a recusa que a apuração daria hoje.
+        calculo.titulares_iniciais(
+            progrediram_em_ordem=ordem,
+            efetivas=apuracao.janela if apuracao else 0,
+            ocupantes_da_ampla=concomitantes,
+            empates_residuais=empatados,
+            habilitadas=habilitadas,
+        )
+    except calculo.EmpateNaFronteiraDoAlvo as erro:
+        empate = empate or calculo.frase_do_empate(erro)
     # **Quem já está servido**, e não quantos: a contagem é da `016`, e a `UX-035` a varre.
     ocupando = calculo.ocupantes(
         titulares=titulares,
@@ -538,6 +557,8 @@ def contexto_do_recorte(*, edital, perfil_id, marco_id, lista_id=None, at=None):
     return {
         "apuracao": apuracao,
         "causasDeObsolescencia": [c["causa"] for c in causas],
+        # Quem está empatado na última vaga: nenhuma chamada sai enquanto não se resolve (265).
+        "empate": empate,
         "corte": corte,
         "alcancados": alcancados,
         "titulares": titulares,

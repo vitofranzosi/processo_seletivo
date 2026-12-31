@@ -33,6 +33,7 @@ from django.utils import timezone
 from processo_seletivo.auditoria.models import IdempotencyRecord
 from processo_seletivo.classificacao.application import explicacao as explicacao_da_ordem
 from processo_seletivo.classificacao.application import (
+    lista_vazia,
     marco_intermediario,
     ordem_antes_da_verificacao,
     ordem_sem_resultado,
@@ -74,7 +75,7 @@ from processo_seletivo.editais.domain import marcos
 from processo_seletivo.editais.domain.recortes import recortes_do_perfil
 from processo_seletivo.interface import mudanca_do_calculo, porque_da_ordem
 from processo_seletivo.interface.templatetags.interface_extras import contagem
-from processo_seletivo.ocupacao.application.emissao import emitir_apuracao
+from processo_seletivo.ocupacao.application.emissao import conferir_apuracao, emitir_apuracao
 from processo_seletivo.ocupacao.application.selectors import (
     apuracao_vigente,
     causas_de_obsolescencia,
@@ -304,7 +305,7 @@ def _celula_da_ordem(edital, marco, lista_id, ato, versao, do_sorteio, pode_clas
     # **Ninguém concorreu é nota, e não estado** (`D-003`): a ordem vazia está feita, e dizê-la
     # como pendência mandaria emitir de novo o que já existe.
     if not ato.posicoes.exists():
-        nota = "ninguém concorreu"
+        nota = "sem ninguém na lista"
     return {
         "estado": OBSOLETO if _ordem_obsoleta(edital, marco, lista_id, ato, versao) else FEITO,
         "nota": nota,
@@ -583,6 +584,7 @@ def _alcance_da_ordem(edital, conteudo, perfil, marco):
             ordem_antes_da_verificacao.recusar(
                 edital=edital, conteudo=conteudo, perfil_id=perfil["id"], marco_id=marco_id
             )
+            lista_vazia.recusar(proposta)
         except DomainError as recusa:
             itens.append(_item(lista_id, rotulo, IMPEDIDO, razao=recusa.detail))
             continue
@@ -595,7 +597,8 @@ def _alcance_da_ordem(edital, conteudo, perfil, marco):
                 rotulo,
                 PRATICAR,
                 resumo=(
-                    "ninguém concorreu — a ordem vazia é emitida e registra isso"
+                    f"{lista_vazia.por_extenso(lista_vazia.da_proposta(proposta))} — a ordem vazia "
+                    "é emitida e registra isso"
                     if vazio
                     else f"{com_posicao} com posição, {sem_posicao} sem posição"
                 ),
@@ -708,6 +711,14 @@ def assinatura_da_apuracao(edital, perfil_id, marco_id, lista_id):
     )
 
 
+def o_que_passa_a_ampla(quantas):
+    """O que a apuração por saldo move, dito antes do ato (265)."""
+    return (
+        f"{contagem(quantas, 'vaga passa,vagas passam')} para a "
+        "ampla concorrência, e isso não se desfaz"
+    )
+
+
 def _alcance_da_apuracao(edital, conteudo, perfil, marco):
     marco_id = str(marco["id"])
     # O gesto "Apurar" recusaria cada recorte (133, FR-4538): a conferência os mostra impedidos,
@@ -745,6 +756,15 @@ def _alcance_da_apuracao(edital, conteudo, perfil, marco):
                 )
             )
             continue
+        try:
+            conta = conferir_apuracao(
+                edital=edital, perfil_id=perfil["id"], marco_id=marco_id, lista_id=lista_id
+            )
+        except DomainError as recusa:
+            # **A recusa do comando, dita antes do clique** (265): a conferência prometia praticar
+            # em toda lista com ordem, e a cessão da vaga reservada só aparecia depois de feita.
+            itens.append(_item(lista_id, rotulo, IMPEDIDO, razao=recusa.detail))
+            continue
         publicadas = linha.get("immediateVacancies") or 0
         itens.append(
             _item(
@@ -752,7 +772,8 @@ def _alcance_da_apuracao(edital, conteudo, perfil, marco):
                 rotulo,
                 PRATICAR,
                 # Só a conferência do gesto lê o resumo (057, FR-1059); nada dele vai para o ato.
-                resumo=f"{contagem(publicadas, 'vaga publicada,vagas publicadas')} no quadro",
+                resumo=f"{contagem(publicadas, 'vaga publicada,vagas publicadas')} no quadro"
+                + (f"; {o_que_passa_a_ampla(conta.cede)}" if conta.cede else ""),
                 assinatura=assinatura_da_apuracao(edital, perfil["id"], marco_id, lista_id),
             )
         )
@@ -856,7 +877,7 @@ def _alcance_da_publicacao(edital, conteudo, perfil, marco, natureza, autoridade
         projecao = compor_divulgacao(ato)
         posicoes = len(projecao["posicoes"])
         partes = [
-            "ninguém concorreu — a lista vazia é divulgada"
+            "sem ninguém na lista — a lista vazia é divulgada"
             if not projecao["situacoes"]
             else contagem(posicoes, "posição divulgada,posições divulgadas")
         ]
