@@ -732,7 +732,7 @@ def submit_edital(*, actor, edital_id, expected_revision, idempotency_key, corre
 def homologate_edital(
     *, actor, edital_id, expected_revision, reason, idempotency_key, correlation_id
 ):
-    require_permission(actor, "edital:homologar")
+    require_permission(actor, "edital:homologar", edital_id=edital_id)
     with command_context() as now:
         idem = reserve(
             actor=actor,
@@ -793,7 +793,7 @@ def return_edital_to_drafting(
     transição acabou de incrementar; a única unicidade em jogo, `(edital, edital_revision)`,
     nunca colide por isso.
     """
-    require_permission(actor, "edital:homologar")
+    require_permission(actor, "edital:homologar", edital_id=edital_id)
     with command_context() as now:
         idem = reserve(
             actor=actor,
@@ -834,7 +834,7 @@ def return_edital_to_drafting(
 def revoke_homologation(
     *, actor, edital_id, expected_revision, reason, idempotency_key, correlation_id
 ):
-    require_permission(actor, "edital:homologar")
+    require_permission(actor, "edital:homologar", edital_id=edital_id)
     with command_context() as now:
         idem = reserve(
             actor=actor,
@@ -884,7 +884,7 @@ def revoke_homologation(
 def publish_edital(
     *, actor, edital_id, expected_revision, autoridade_id, reason, idempotency_key, correlation_id
 ):
-    require_permission(actor, "edital:publicar")
+    require_permission(actor, "edital:publicar", edital_id=edital_id)
     # O identificador, e não o dicionário de antes: nome, cargo e ato de nomeação saem do registro
     # de autoridades, e não de quem publica (060, FR-1125).
     payload = {"autoridade": str(autoridade_id or ""), "reason": reason}

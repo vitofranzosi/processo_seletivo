@@ -10,6 +10,7 @@ from django.apps import apps
 PROCESSO_DE = {
     "edital_id": ("processos.Edital", "processo_id"),
     "retificacao_id": ("publicacoes.Retificacao", "edital__processo_id"),
+    "aviso_id": ("avisos.Aviso", "edital__processo_id"),
 }
 
 

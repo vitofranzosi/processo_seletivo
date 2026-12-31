@@ -1660,7 +1660,7 @@ def _consultar_antes_da_retificacao(actor, retificacao_id, *, idempotency_key):
 def publish_retification(
     *, actor, retificacao_id, expected_revision, autoridade_id, idempotency_key, correlation_id
 ):
-    require_permission(actor, "retificacao:publicar")
+    require_permission(actor, "retificacao:publicar", retificacao_id=retificacao_id)
     # **Só a referência que esta Retificação introduz é conferida** (116, FR-3635, D-006): a que
     # corrige uma data de um Edital cujo concurso consolidado já foi realizado não é bloqueada por
     # ele, e não consulta a Caixa. O congelamento é que pega o concurso antigo (FR-3636).

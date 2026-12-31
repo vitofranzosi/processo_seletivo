@@ -24,8 +24,12 @@ def nao_encontrado():
 
 
 def exigir_quem_gere(actor):
-    """`aviso:enviar` por papel: a presidência não chega aqui, e a resposta é a de inexistente."""
-    if actor is None or not actor.can(nomes.PERMISSAO):
+    """`aviso:enviar` por papel: a presidência não chega aqui, e a resposta é a de inexistente.
+
+    Papel **da unidade** (259): o modelo serve a todos os Processos, e quem publica só num deles não
+    muda o texto dos outros.
+    """
+    if actor is None or not actor.na_unidade(nomes.PERMISSAO):
         raise nao_encontrado()
 
 

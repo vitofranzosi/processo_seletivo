@@ -1421,9 +1421,10 @@ def ler(ator, *, vinculos, atribuicoes, carga, agora=None):
         # FR-9806; 227, FR-12900).
         for edital in prefiltros.editais_sem_presidencia(escopo):
             incluir(edital, GESTAO)
-    if escopo and ator.can("resultado:publicar"):
+    if escopo and ator.em_algum("resultado:publicar"):
         for edital in prefiltros.resultados_a_publicar(escopo):
-            incluir(edital, PUBLICADOR)
+            if ator.no(edital.processo_id).can("resultado:publicar"):
+                incluir(edital, PUBLICADOR)
     if escopo and ator.can(GERIR):
         for edital in prefiltros.editais_com_definicao(escopo):
             incluir(edital, ACESSOS)
