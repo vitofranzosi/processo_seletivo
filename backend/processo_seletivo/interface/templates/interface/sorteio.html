@@ -114,12 +114,12 @@ feito numa e pendente noutra, e a tela diz as duas coisas.
     <li class="passo{% if passo.agora %} passo-agora{% endif %}">
       <p class="passo-nome"><a href="#{{ passo.ancora }}"><span class="passo-numero">{{ passo.numero }}</span> {{ passo.simples }}</a>{% if passo.agora %} <span class="marca-agora">Agora</span>{% endif %}</p>
       {% if passo.jargao %}<p class="passo-termo">no GPS: {{ passo.termo }}</p>{% endif %}
-      {% with s=passo.situacao %}{% if s %}<p class="passo-situacao"><span class="situacao-do-andamento s-{{ s.situacao }}"><span aria-hidden="true">{{ s.sinal }}</span> {{ s.rotulo }}</span>{% if passo.contagem %}<span class="passo-contagem">{{ passo.contagem }}</span>{% endif %}</p>{% endif %}{% endwith %}
+      {% with s=passo.situacao %}{% if s %}<p class="passo-situacao"><span class="situacao-do-andamento s-{{ s.classe }}"><span aria-hidden="true">{{ s.sinal }}</span> {{ s.rotulo }}</span>{% if passo.contagem %}<span class="passo-contagem">{{ passo.contagem }}</span>{% endif %}</p>{% endif %}{% endwith %}
       {% if passo.do_marco %}
       <p class="passo-listas-do-marco">Uma só, para {% if recortes|length == 1 %}a lista{% else %}as {{ recortes|length }} listas{% endif %} do marco.</p>
       {% elif passo.listas|length > 1 %}
       <ul class="passo-listas">
-        {% for rotulo, celula in passo.listas %}<li><span class="situacao-do-andamento s-{{ celula.situacao }}"><span aria-hidden="true">{{ celula.sinal }}</span> {{ celula.rotulo }}</span> {{ rotulo }}</li>{% endfor %}
+        {% for rotulo, celula in passo.listas %}<li><span class="situacao-do-andamento s-{{ celula.classe }}"><span aria-hidden="true">{{ celula.sinal }}</span> {{ celula.rotulo }}</span> {{ rotulo }}</li>{% endfor %}
       </ul>
       {% endif %}
     </li>
@@ -196,7 +196,7 @@ botão de simular, e não há o que simular antes da semente (FR-030, D-010).
   {% for recorte in recortes %}
   <article class="recorte" id="{{ recorte.lista_id|ancora_do_recorte }}">
     <h3>{{ recorte.nome }}</h3>
-    {% with c=recorte.celula_da_relacao %}{% if c %}<p class="situacao-da-lista"><span class="situacao-do-andamento s-{{ c.situacao }}"><span aria-hidden="true">{{ c.sinal }}</span> {{ c.rotulo }}</span>{% if c.situacao != "feito" and c.razao %} — {{ c.razao }}{% endif %}</p>{% endif %}{% endwith %}
+    {% with c=recorte.celula_da_relacao %}{% if c %}<p class="situacao-da-lista"><span class="situacao-do-andamento s-{{ c.classe }}"><span aria-hidden="true">{{ c.sinal }}</span> {{ c.rotulo }}</span>{% if c.situacao != "feito" and c.razao %} — {{ c.razao }}{% endif %}</p>{% endif %}{% endwith %}
     {% if recorte.congelada %}
     <p class="imutavel"><strong>Relação congelada em {{ recorte.relacao.publicada_em|date:"d/m/Y H:i" }}</strong>
       por {% nome_de_pessoa recorte.relacao.publicada_por %}, com {{ recorte.relacao.quantidade }} participante{{ recorte.relacao.quantidade|pluralize }}.
@@ -397,7 +397,7 @@ entre fixar e observar — a decisão do usuário de 10/11. O que acompanha a ta
 <section class="passo-do-sorteio" aria-labelledby="titulo-ocorrencia">
   <h2 id="titulo-ocorrencia"><span class="passo-numero">{{ passo.numero }}</span> {{ passo.simples }} <span class="termo-do-gps">no GPS: {{ passo.termo }}</span></h2>
   <p class="o-que-se-faz">{{ passo.curta }}</p>
-  {% with c=passo.celula %}{% if c %}<p class="situacao-da-lista"><span class="situacao-do-andamento s-{{ c.situacao }}"><span aria-hidden="true">{{ c.sinal }}</span> {{ c.rotulo }}</span>{% if c.situacao != "feito" and c.razao %} — {{ c.razao }}{% endif %}</p>{% endif %}{% endwith %}
+  {% with c=passo.celula %}{% if c %}<p class="situacao-da-lista"><span class="situacao-do-andamento s-{{ c.classe }}"><span aria-hidden="true">{{ c.sinal }}</span> {{ c.rotulo }}</span>{% if c.situacao != "feito" and c.razao %} — {{ c.razao }}{% endif %}</p>{% endif %}{% endwith %}
   <details class="sobre-o-passo"{% if passo.agora %} open{% endif %}>
     <summary>O que este passo pede, e o que vem depois</summary>
     <dl class="contexto-do-passo">
@@ -559,7 +559,7 @@ sorteio chega aqui, e não ao cartão da lista no passo 1. O botão aparece exat
   {% for recorte in recortes %}
   <div class="execucao" id="{{ recorte.lista_id|ancora_do_sorteio }}">
     <h3>{{ recorte.nome }}</h3>
-    {% with c=recorte.celula_do_sorteio %}{% if c %}<p class="situacao-da-lista"><span class="situacao-do-andamento s-{{ c.situacao }}"><span aria-hidden="true">{{ c.sinal }}</span> {{ c.rotulo }}</span>{% if c.situacao != "feito" and c.razao %} — {{ c.razao }}{% endif %}{% if recorte.diagnostico_da_relacao %} <a href="#{{ recorte.lista_id|ancora_do_recorte }}">Ver o que fazer, no cartão da lista</a>{% endif %}</p>{% endif %}{% endwith %}
+    {% with c=recorte.celula_do_sorteio %}{% if c %}<p class="situacao-da-lista"><span class="situacao-do-andamento s-{{ c.classe }}"><span aria-hidden="true">{{ c.sinal }}</span> {{ c.rotulo }}</span>{% if c.situacao != "feito" and c.razao %} — {{ c.razao }}{% endif %}{% if recorte.diagnostico_da_relacao %} <a href="#{{ recorte.lista_id|ancora_do_recorte }}">Ver o que fazer, no cartão da lista</a>{% endif %}</p>{% endif %}{% endwith %}
     {% if recorte.sorteio %}
     <p class="imutavel"><strong>Sorteio realizado em {{ recorte.sorteio.executado_em|date:"d/m/Y H:i:s" }}</strong>
       por {% nome_de_pessoa recorte.sorteio.executado_por %}. Semente <code>{{ recorte.sorteio.semente_normalizada }}</code>,

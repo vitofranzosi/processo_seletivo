@@ -69,6 +69,8 @@ ROTULOS = {
     DEPOIS: "Depois",
     NAO_SE_APLICA: "Não se aplica",
 }
+#: O que se pode praticar e daria errado agora (`Celula.advertencia`).
+ATENCAO, SINAL_DA_ATENCAO = "Atenção", "!"
 SINAIS = {
     FEITO: "✓",
     OBSOLETO: "↺",
@@ -230,6 +232,10 @@ class Celula:
     #: A espera é recomendação, e não impedimento: o domínio aceita o ato, e a tela diz por que
     #: esperar (133, FR-4542). Só apresentação — nenhum comando a lê.
     recomendacao: bool = False
+    #: O domínio **aceita** o ato, e praticá-lo agora daria errado: a tela diz *Atenção*, e não
+    #: *Impedido*, que fica para o que o sistema recusa (127, revisão de 31/12/2026). A situação não
+    #: muda: o ato continua fora das ações de quem conduz, com quem resolve. Só apresentação.
+    advertencia: bool = False
     #: Na ordem por pontuação: nenhuma inscrição concorre por esta lista, pelo critério da tela da
     #: ordenação (135, FR-4670). Nunca muda a situação (FR-4676) — muda o que a providência diz.
     lista_vazia: bool = False
@@ -242,11 +248,16 @@ class Celula:
 
     @property
     def rotulo(self):
-        return ROTULOS[self.situacao]
+        return ATENCAO if self.advertencia else ROTULOS[self.situacao]
 
     @property
     def sinal(self):
-        return SINAIS[self.situacao]
+        return SINAL_DA_ATENCAO if self.advertencia else SINAIS[self.situacao]
+
+    @property
+    def classe(self):
+        """A classe da folha: a cor acompanha a palavra, e nunca é a única pista."""
+        return "atencao" if self.advertencia else self.situacao
 
     @property
     def em_aberto(self):
@@ -1071,6 +1082,8 @@ def situacao_da_relacao(f):
             ),
             url=url,
             quem_resolve=RETIFICA,
+            # O congelamento é aceito (102, FR-2659): é aviso, e não recusa.
+            advertencia=True,
         )
     return _c(
         PENDENTE,

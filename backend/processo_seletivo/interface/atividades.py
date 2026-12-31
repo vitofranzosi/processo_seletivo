@@ -295,6 +295,10 @@ class Grupo:
         return self.providencia.situacao
 
     @property
+    def advertencia(self):
+        return self.providencia.advertencia
+
+    @property
     def rotulo(self):
         return self.providencia.rotulo
 
@@ -415,6 +419,19 @@ class Atividades:
         return len(self._linhas(self.impedidas))
 
     @property
+    def quantas_com_atencao(self):
+        """Das `impedidas`, as que o sistema aceitaria, e dariam errado agora (`advertencia`)."""
+        return sum(1 for li in self._linhas(self.impedidas) if li.providencia.advertencia)
+
+    @property
+    def titulo_das_impedidas(self):
+        if not self.quantas_com_atencao:
+            return "Impedidas"
+        if self.quantas_com_atencao == self.quantas_impedidas:
+            return "Pedem atenção"
+        return "Impedidas ou que pedem atenção"
+
+    @property
     def quantas_esperas(self):
         return len(self._linhas(self.aguardando_prazo))
 
@@ -510,6 +527,17 @@ class Resumo:
     impedidas: int
     aguardando: int
     com_outros: int = 0
+    com_atencao: int = 0
+
+    @property
+    def palavra_das_impedidas(self):
+        """O que vem depois do número, no plural certo, e sem chamar de impedido o que é aceito."""
+        varias = self.impedidas != 1
+        if not self.com_atencao:
+            return "impedidas" if varias else "impedida"
+        if self.com_atencao == self.impedidas:
+            return "pedem atenção" if varias else "pede atenção"
+        return "impedidas ou que pedem atenção"
 
 
 @dataclass
@@ -650,6 +678,7 @@ def filtrar(atividades, edital_id=None, *, papel=None, situacao=None, mostrar=No
         atividades.quantas_impedidas,
         atividades.quantas_esperas,
         atividades.quantas_com_outros,
+        atividades.quantas_com_atencao,
     )
     opcoes_de_edital = _opcoes_de_edital(atividades)
     opcoes_de_papel = _opcoes_de_papel(atividades)

@@ -121,6 +121,9 @@ def c21_a_presidencia_le_em_impedidas_quem_resolve(client, edital):
     assert CONGELAR in impedidas
     assert "resolve <strong>quem elabora retificações</strong>" in impedidas
     assert "o GPS não identifica quem resolve" not in impedidas
+    # O congelamento é aceito (102, FR-2659): aviso, e não impedimento.
+    assert "Pedem atenção" in impedidas and "</span> Atenção</span>" in impedidas
+    assert "Impedida" not in impedidas
 
 
 def c21_quem_nao_conduz_nao_ve_a_linha(client, edital):

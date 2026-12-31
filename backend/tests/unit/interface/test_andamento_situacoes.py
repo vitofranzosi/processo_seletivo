@@ -241,10 +241,17 @@ def test_a_relacao_espera_o_fim_das_inscricoes():
     assert relacao(inscricoes_em_curso="As inscrições ficam abertas").situacao == a.AGUARDA
 
 
-def test_a_relacao_que_condenaria_o_sorteio_e_impedida():
+def test_a_relacao_que_condenaria_o_sorteio_pede_atencao_e_nao_se_diz_impedida():
+    """O congelamento é aceito (102, FR-2659): *Atenção*, e fora das ações de quem conduz."""
     situacao = relacao(congelar_inviavel={"dia": AGORA.date()})
-    assert situacao.situacao == a.IMPEDIDO
+    assert (situacao.rotulo, situacao.sinal, situacao.classe) == ("Atenção", "!", "atencao")
+    assert situacao.situacao == a.IMPEDIDO and situacao.situacao not in a.A_PRATICAR
     assert situacao.quem_resolve == a.RETIFICA
+
+
+def test_o_que_o_sistema_recusa_continua_impedido():
+    recusada = semente(recusa={"causa": "cadeia", "detalhe": "Esgotou."})
+    assert (recusada.rotulo, recusada.sinal, recusada.classe) == ("Impedido", "⊘", "impedido")
 
 
 def test_a_relacao_congelada_e_feita_e_a_condenada_e_obsoleta():

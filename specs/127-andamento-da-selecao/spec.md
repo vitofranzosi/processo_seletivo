@@ -322,7 +322,10 @@ Cada caso é requisito, e tem teste (rastreabilidade).
   governada antes do corte é *Depois*; a ordem por pontuação antes das Etapas enumeradas é *Depois*.
 - **Operação bloqueada**: congelar hoje condenaria o sorteio, a cadeia de substituição foi consumida,
   a regra da Etapa é insuficiente, a forma de convocação não foi declarada — *Impedido*, com a frase
-  da tela do ato e quem resolve (quase sempre quem elabora Retificações).
+  da tela do ato e quem resolve (quase sempre quem elabora Retificações). *Revisão de 31/12/2026, por
+  decisão do usuário*: o congelamento que condenaria o sorteio é aceito pelo sistema (a FR-2659 da
+  `102`), e por isso a tela diz *Atenção*. *Impedido* fica para o que o sistema recusa. A situação não
+  muda: o ato continua fora das ações de quem conduz, com a razão e quem resolve.
 - **Concurso indisponível**: a falha de acesso à fonte não muda a situação (nada foi gravado); a
   semente continua *Pendente*.
 - **Ato obsoleto**: ordem, corte, apuração ou publicação que o sistema sabe estar para trás é
