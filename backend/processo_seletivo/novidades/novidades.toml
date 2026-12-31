@@ -15,6 +15,25 @@
 # ---- dezembro de 2026 ----------------------------------------------------------------------------
 
 [[nota]]
+id = "pagina-do-edital-que-orienta"
+data = 2026-12-31
+categoria = "melhoria"
+relevancia = "relevante"
+titulo = "Abra o Edital e vá direto ao que é seu"
+resumo = """
+A página do Edital publicado ficou bem mais curta. Cada tarefa sua aparece uma vez, com um botão que leva ao lugar certo.
+Se nada depende de você, ela diz isso e mostra a próxima data.
+"""
+exemplo = """
+Você preside a comissão e abre o Edital no celular, entre duas reuniões. O botão “Ir para as suas 6 ações” já está na
+primeira tela. Você toca, escolhe “Distribuir” e segue o trabalho.
+"""
+onde = "Na página do Edital publicado. Quem atuou, o assistente e a exportação ficam no fim dela, a um clique."
+documentacao = "centro-que-orienta"
+prs = [833]
+specs = ["262"]
+
+[[nota]]
 id = "pagina-do-processo-enxuta"
 data = 2026-12-31
 categoria = "melhoria"
@@ -107,7 +126,7 @@ exemplo = """
 Você ensaiou a seleção inteira no ambiente de testes. Clica em “Exportar a configuração”, abre o Edital novo no ambiente
 oficial e escolhe “Partir de um arquivo”. Na revisão, o GPS lista o que você mudou desde então: só as datas.
 """
-onde = "Na página do Edital publicado, “Exportar a configuração”. No Edital novo, “Partir de um arquivo”."
+onde = "No fim da página do Edital publicado, em “Quem atuou, contato do Edital…”. No Edital novo, “Partir de um arquivo”."
 documentacao = "exportar-edital"
 para_capacidade = "edital:elaborar"
 prs = [812]
@@ -3629,7 +3648,7 @@ exemplo = """
 Você pergunta se quem tem curso técnico pode se inscrever no Edital 06/2026. A resposta vem apoiada
 no texto do Edital; se citasse algo que não está lá, nem apareceria.
 """
-onde = "Na página do Edital publicado, em Conversar com o assistente (piloto)."
+onde = "No fim da página do Edital publicado, em “Quem atuou, contato do Edital…”."
 documentacao = "assistente-do-edital"
 para_capacidade = "assistente:piloto"
 prs = [278, 279]

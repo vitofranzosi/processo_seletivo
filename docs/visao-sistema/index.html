@@ -2486,6 +2486,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
           <tr><td>Pendente</td><td>●</td><td>Alguém pode praticar o ato agora</td></tr>
           <tr><td>Aguarda</td><td>◷</td><td>O ato espera o mundo — o fim das inscrições, a data da extração, o prazo de uma convocação —, com a razão e a data</td></tr>
           <tr><td>Impedido</td><td>⊘</td><td>A tela do ato o recusa; a célula diz a razão e quem resolve</td></tr>
+          <tr><td>Atenção</td><td>!</td><td>O sistema aceita o ato, e ele daria errado agora: é o caso de congelar a relação com a extração marcada para o mesmo dia. Até 31/12 (#830) a tela dizia <em>Impedido</em> ao lado de um botão ativo. O ato continua fora das ações de quem conduz, com a razão e quem resolve</td></tr>
           <tr><td>Depois</td><td>·</td><td>Falta um ponto anterior da lista</td></tr>
           <tr><td>Não se aplica</td><td>—</td><td>Por exemplo, a lista sem inscrito ou a Etapa sem participante; não aparece no nível 1</td></tr>
         </tbody>
@@ -2716,8 +2717,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
     <p>
       Retificar, informar os candidatos, ver as inscrições, suspender, encerrar: nenhum estado os exige, e por isso nem
       <em>“O que fazer agora”</em> nem Minhas atividades os mostram. Eles moravam em “Administração e histórico”, no fim da
-      página, com o nome do instrumento. O incremento B os põe na coluna da fase consultada, logo abaixo dela, num
-      cartão que <strong>reparte o conjunto de ações da 104</strong> em cinco intenções, na ordem: <em>Corrigir o Edital ou
+      página, com o nome do instrumento. O incremento B os pôs num cartão, que desde a <a href="#centro-que-orienta">262</a> fica ao lado das ações da pessoa, na primeira dobra. Ele <strong>reparte o conjunto de ações da 104</strong> em cinco intenções, na ordem: <em>Corrigir o Edital ou
       mudar uma data</em> (por Retificação), <em>Informar os candidatos</em> (comunicado e aviso, cada um com o canal),
       <em>Ver as inscrições recebidas (N)</em>, <em>Suspender</em> ou <em>Retomar as inscrições</em>, e por último, em peso
       fraco, <em>Encerrar ou cancelar o Edital</em>. Nenhuma regra de disponibilidade nova.
@@ -2752,7 +2752,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       <dt>Especificação</dt><dd><code>specs/198-continuidade-e-acoes-por-intencao/</code> · auditoria em <code>doc/auditoria-experiencia-operacional-2026-12-17.md</code></dd>
     </dl></div></details>
 
-    <h3 id="centro-de-controle">A página do Edital publicado: o Centro de Controle (136, 138) <span class="selo selo-impl">Implementado</span></h3>
+    <h3 id="centro-de-controle">A página do Edital publicado: o Centro de Controle (136, 138, 262) <span class="selo selo-impl">Implementado</span></h3>
     <p>
       O “Andamento da seleção” da <a href="#andamento-da-selecao">127</a> responde bem a quem já sabe onde olhar, mas
       estava dentro do detalhe do Edital, junto de tudo o mais. A 136 acrescentou, para cada Edital
@@ -2777,7 +2777,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
         mesmos parâmetros (<code>?fase=</code> escolhe a fase consultada).</li>
       <li><strong>A página anterior, por um ciclo</strong>: o detalhe de antes continua em
         <code>/gestao/editais/&lt;id&gt;/pagina-anterior/</code>, alcançado por um link só, no fim de
-        <span class="rotulo-ui">Administração e histórico</span>.</li>
+        <span class="rotulo-ui">Documentos, consultas e histórico</span>.</li>
     </ul>
     <p class="miudo">
       A 136 implantou o Centro numa rota própria, ao lado do detalhe, “em validação”. Em 10/11/2026 o usuário dispensou a
@@ -2797,20 +2797,20 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       <table>
         <thead><tr><th>Bloco</th><th>O que diz</th></tr></thead>
         <tbody>
-          <tr><td><span class="rotulo-ui">Onde estamos</span></td><td>Uma frase — <em>“Há algo em aberto em …”</em>, <em>“Nada em aberto agora. Em curso: …”</em> ou <em>“Seleção concluída. Nada em aberto.”</em> —, de quem são as ações (<em>“2 ações são suas”</em>, <em>“1 está com outro papel”</em>, <em>“aguardam prazo ou resposta (a primeira até dd/mm)”</em>) e três estados separados: <em>Situação administrativa</em>, <em>Inscrições</em> e <em>Seu papel aqui</em> (<em>“Você conduz a seleção”</em>, <em>“publica resultados”</em>, <em>“julga recursos”</em>, <em>“propõe Retificações”</em> ou <em>“acompanha este Edital sem ato a praticar nele”</em>). Desde a 187, com a regra de validade estruturada, uma quarta linha, <em>Validade</em>, logo abaixo da situação administrativa (<em>“Vigente até dd/mm/aaaa”</em>, <em>“Expirada em dd/mm/aaaa”</em>…), com <span class="rotulo-ui">Ver a validade</span> (<a href="#validade-telas">ver</a>).</td></tr>
-          <tr><td>O mapa das fases</td><td>Oito fases em três grupos — <em>Abertura</em> (Edital, Inscrições), <em>Seleção</em> (Avaliação, Classificação, Resultado e recursos, Vagas) e <em>Ocupação</em> (Convocação, Conclusão). Cada fase diz duas coisas em separado: o <strong>andamento</strong> (<em>Concluída</em>, <em>Em curso</em>, <em>Ainda não começou</em> ou <em>Não se aplica</em>) e o que ela <strong>oferece agora</strong> (<em>“N sua(s)”</em>, <em>“N de outro papel”</em>, <em>“◷ até dd/mm”</em> ou <em>“◷ aguarda”</em>, <em>“⊘ impedida”</em>, <em>“nada a fazer agora”</em>). Uma legenda recolhida, <span class="rotulo-ui">Como ler o mapa</span>, explica as duas leituras.</td></tr>
-          <tr><td><span class="rotulo-ui">O que fazer agora</span></td><td>Quando há critério, <em>“Sua próxima ação · ‹fase›”</em>, com <span class="rotulo-ui">Abrir a tela</span> e <em>“Por que esta:”</em>; senão, a frase de que o GPS não escolhe a ordem. Depois, <em>“Também sua”</em> (ou <em>“Suas ações”</em>), <em>“Esperando um prazo, uma resposta ou uma correção”</em>, <em>“Com outros papéis”</em> e a Retificação em curso. Ao lado, o detalhe da <strong>fase consultada</strong>: um roteiro em linguagem simples e, para quem vê a matriz, uma tabela por lista. <strong>Desde a 196 (18/12)</strong>, num Processo com presidência ativa a condução não é “sua” para o Gestor: ele a lê em <em>“Com outros papéis”</em>, com o link do ato, porque continua podendo praticá-lo. Onde ninguém preside, ela é dele (Q-MA-1). A mesma regra vale em <a href="#minhas-atividades">Minhas atividades</a>.</td></tr>
-          <tr><td><span class="rotulo-ui">Onde cada lista está</span></td><td>Só para quem conduz ou audita: uma linha por lista, uma coluna por fase e <em>“Agora nesta lista”</em> — <em>“Concluída”</em>, os atos a praticar ou <em>“Nada agora: depende de outra fase”</em>. <span class="rotulo-ui">Ver todos os pontos da jornada, por lista</span> leva à matriz da 127.</td></tr>
-          <tr><td><span class="rotulo-ui">Administração e histórico</span></td><td>Documentos publicados, ações e consultas do Edital, quem atuou, a validação do conteúdo e, recolhido, <span class="rotulo-ui">Encerrar ou cancelar o Edital</span>, com a frase de que são atos de fim de ciclo, irreversíveis, e de que a tela de cada um mostra antes o que ainda está em aberto.</td></tr>
+          <tr><td><span class="rotulo-ui">Onde estamos</span></td><td>Uma frase — <em>“Há algo em aberto em …”</em>, <em>“Nada em aberto agora. Em curso: …”</em> ou <em>“Seleção concluída. Nada em aberto.”</em> —, de quem são as ações (<em>“2 ações são suas”</em>, <em>“1 está com outro papel”</em>, <em>“aguardam prazo ou resposta (a primeira até dd/mm)”</em>) e três estados separados: <em>Situação administrativa</em>, <em>Inscrições</em> e <em>Seu papel aqui</em> (<em>“Você conduz a seleção”</em>, só a quem responde pela condução, <em>“acompanha a seleção e pode intervir na condução, que é da presidência”</em>, ao Gestor onde há presidência ativa (#827), <em>“publica resultados”</em>, <em>“julga recursos”</em>, <em>“propõe Retificações”</em> ou <em>“acompanha este Edital sem ato a praticar nele”</em>). Desde a 187, com a regra de validade estruturada, uma quarta linha, <em>Validade</em>, logo abaixo da situação administrativa (<em>“Vigente até dd/mm/aaaa”</em>, <em>“Expirada em dd/mm/aaaa”</em>…), com <span class="rotulo-ui">Ver a validade</span> (<a href="#validade-telas">ver</a>).</td></tr>
+          <tr><td>O mapa das fases</td><td>Oito fases em três grupos — <em>Abertura</em> (Edital, Inscrições), <em>Seleção</em> (Avaliação, Classificação, Resultado e recursos, Vagas) e <em>Ocupação</em> (Convocação, Conclusão). Cada fase diz duas coisas em separado: o <strong>andamento</strong> (<em>Concluída</em>, <em>Em curso</em>, <em>Ainda não começou</em> ou <em>Não se aplica</em>) e o que ela <strong>oferece agora</strong> (<em>“N sua(s)”</em>, <em>“N de outro papel”</em>, <em>“◷ até dd/mm”</em> ou <em>“◷ aguarda”</em>, <em>“⊘ impedida”</em>, <em>“! atenção”</em>, <em>“nada a fazer agora”</em>). Uma legenda recolhida, <span class="rotulo-ui">Como ler o mapa</span>, explica as duas leituras.</td></tr>
+          <tr><td><span class="rotulo-ui">O que fazer agora</span></td><td>Quando há critério, <em>“Sua próxima ação · ‹fase›”</em>, com <span class="rotulo-ui">Abrir a tela</span> e <em>“Por que esta:”</em>. As demais vêm em <em>“Suas ações · N”</em>, <strong>uma vez cada</strong>, agrupadas por fase, com o verbo do ato no botão (<a href="#centro-que-orienta">262</a>). Depois, <em>“Esperando um prazo, uma resposta ou uma correção”</em>, <em>“Com outras pessoas · N”</em>, recolhido, e a Retificação em curso. <strong>Desde a 196 (18/12)</strong>, num Processo com presidência ativa a condução não é “sua” para o Gestor: ele a lê em <em>“Com outras pessoas”</em>, com o link do ato, porque continua podendo praticá-lo. Onde ninguém preside, ela é dele (Q-MA-1). A mesma regra vale em <a href="#minhas-atividades">Minhas atividades</a>.</td></tr>
+          <tr><td><span class="rotulo-ui">Precisa fazer outra coisa?</span></td><td>Ao lado das ações, desde a 262: o que nenhum estado exige, <a href="#acoes-por-intencao">pela intenção</a>.</td></tr>
+          <tr><td>A fase consultada</td><td>Só aparece quando a pessoa escolhe uma, no mapa ou na tabela das listas: um roteiro em linguagem simples e, para quem vê a matriz, uma tabela por lista. Listas que dizem o mesmo, com o mesmo destino, são uma linha.</td></tr>
+          <tr><td><span class="rotulo-ui">Onde cada lista está</span></td><td>Só para quem conduz ou audita: uma linha por lista e uma coluna por fase. A célula diz o andamento e se há algo ali (<em>“ação”</em>, <em>“◷ aguarda até dd/mm”</em>, <em>“⊘ impedido”</em>, <em>“! atenção”</em>), e leva ao detalhe da fase, onde o ato está com o nome e o link. Com mais de três vagas, cada vaga é uma linha recolhida, com o que há nela no resumo. <span class="rotulo-ui">Ver todos os pontos da jornada, por lista</span> abre a matriz da 127.</td></tr>
+          <tr><td><span class="rotulo-ui">Documentos, consultas e histórico</span></td><td>À vista, os documentos publicados, com um link no topo da página, a validação do conteúdo e as ações e consultas do Edital. Num recolhido, <span class="rotulo-ui">Quem atuou, contato do Edital, assistente de dúvidas e exportação</span>. No fim, <span class="rotulo-ui">Interromper o Edital</span> mostra só o que não cabe agora, com o motivo: encerrar, cancelar e suspender ficam em <em>“Precisa fazer outra coisa?”</em>.</td></tr>
         </tbody>
       </table>
     </div>
     <p>
       <strong>Nenhuma fase é “a atual”.</strong> Várias podem estar <em>Em curso</em> ao mesmo tempo, porque listas
-      andam em ritmos diferentes. A <strong>fase consultada</strong> é a que o detalhe ao lado descreve: a do
-      <code>?fase=</code> do endereço, quando válida; senão a da ação em destaque; senão a da primeira ação que
-      <em>“O que fazer agora”</em> lista, para que as duas colunas falem da mesma coisa; senão a primeira com algo em aberto, a primeira em curso, a última concluída ou a
-      primeira. Ela é distinta no visual e no texto (<code>aria-current</code> e <em>“fase consultada:”</em> oculto).
+      andam em ritmos diferentes. A <strong>fase consultada</strong> é a que a pessoa escolheu, a do
+      <code>?fase=</code> do endereço. Desde a 262, <strong>sem escolha não há nenhuma</strong>: a página abria sozinha na fase da primeira ação, e repetia ao lado o que o cartão já dizia. Ela é distinta no visual e no texto (<code>aria-current</code> e <em>“fase consultada:”</em> oculto).
     </p>
     <p>
       <strong>Como o andamento de uma fase se decide.</strong> Numa lista: tudo <em>Feito</em> ou <em>Não se aplica</em>,
@@ -2823,11 +2823,13 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       <em>“Há pessoas aptas para formalização”</em> (218). Antes dizia <em>Ainda não começou</em> ao lado de uma ação da presidência.
     </p>
     <p>
+      <strong>A vaga em que ninguém se inscreveu</strong> (#831). Encerradas as inscrições, o que não foi feito nela <em>Não se aplica</em>, e ela não segura a <em>Conclusão</em>; o que já foi praticado continua dito como feito. Enquanto alguém ainda pode se inscrever, só não é a vez do ato. A tabela por lista pedia <em>“Classificar a lista”</em> ali. É diferente da lista vazia de uma vaga com inscrições, cuja classificação continua sendo pedida (<a href="#correcoes-do-andamento">135</a>).
+    </p>
+    <p>
       <strong>O destaque obedece a três regras.</strong> (1) Havendo uma só ação da pessoa, contadas as Retificações dela,
       é essa: <em>“É a única ação sua disponível agora.”</em> (2) Havendo várias, e sem Retificação sua, se exatamente
       uma não é paralela e destrava passos seguintes da mesma fase, é essa, com <em>“Esperam por ela: …”</em>. (3) Senão,
-      nenhum destaque: <em>“Você tem N ações disponíveis agora. Todas já podem ser feitas … e o GPS não escolhe a ordem
-      entre elas.”</em> Uma ação é <em>paralela</em> quando nenhum marco lê a Etapa — é o caso da avaliação num Perfil em
+      nenhum destaque: <em>“Todas já podem ser feitas, em qualquer ordem”</em>, e todos os botões têm o mesmo peso. Uma ação é <em>paralela</em> quando nenhum marco lê a Etapa — é o caso da avaliação num Perfil em
       que todos os marcos são por sorteio e nenhum declara Etapa de habilitação.
     </p>
     <p>
@@ -2836,6 +2838,27 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       <em>“Obter a semente pública”</em>, a <em>ordem</em> é <em>“Classificar a lista”</em>, o <em>corte</em> é
       <em>“Definir até onde se chama”</em> e a <em>apuração</em> é <em>“Definir quem ocupa cada vaga”</em>. O termo técnico segue ao lado, em <em>“no GPS: …”</em>, no Centro e na tela do próprio ato, menos na relação, em que o nome já é o termo.
     </p>
+    <h4 id="centro-que-orienta">Cada ação uma vez, e a fase só quando se pede (262) <span class="selo selo-impl">Implementado</span></h4>
+    <p>
+      A mesma ação aparecia no cartão, no detalhe da fase e na tabela das listas, e quem não tinha ato lia cerca de 500 palavras para saber disso. Desde 31/12, a página diz cada coisa uma vez. Nenhuma permissão, regra ou rota mudou.
+    </p>
+    <ul>
+      <li><strong>Ações iguais se juntam.</strong> Mesmo nome, mesma tela e mesmo prazo são uma linha, que diz quantas são e onde: <em>“2 ações: Prova objetiva e Análise de títulos”</em>. O mesmo ato em mais de três telas vira uma linha com <span class="rotulo-ui">Ver as N</span>, e cada lugar tem o seu link. <strong>Prazos diferentes nunca se juntam</strong>, e o número é o mesmo no topo, no mapa e no cartão.</li>
+      <li><strong>Quem não tem ato</strong> lê <em>“Nada depende de você neste Edital agora”</em> e a próxima data, pelo que acontece nela: <em>“05/01/2027 às 23:59 — fim do prazo de recurso”</em>. A página não diz o ato que virá depois, porque a data não o garante.</li>
+      <li><strong>Quem resolve um impedimento</strong> lê que ele depende dela, com o caso aberto.</li>
+      <li><strong>No celular</strong>, um botão na primeira tela, <span class="rotulo-ui">Ir para as suas N ações</span>, leva a elas.</li>
+      <li><strong>As explicações</strong> ficam num recolhido só, <span class="rotulo-ui">Entenda estes atos</span>.</li>
+    </ul>
+    <div class="rolagem"><table>
+      <thead><tr><th>Medido nos Editais de treinamento e num de 24 vagas</th><th>Palavras</th><th>Altura, 1280 px</th><th>Altura, 390 px</th></tr></thead>
+      <tbody>
+        <tr><td>Uma pessoa com vários papéis, 6 ações</td><td>990 → 531</td><td>3.630 → 2.389</td><td>7.192 → 4.590</td></tr>
+        <tr><td>Papel único, 2 ações</td><td>826 → 575</td><td>3.106 → 2.409</td><td>6.293 → 4.483</td></tr>
+        <tr><td>Sem ação</td><td>507 → 327</td><td>2.273 → 1.534</td><td>4.171 → 2.656</td></tr>
+        <tr><td>24 vagas, 96 listas, 45 ações</td><td>14.185 → 1.149</td><td>39.432 → 4.238</td><td>62.445 → 7.830</td></tr>
+      </tbody>
+    </table></div>
+    <p class="miudo">Falta o uso pela equipe do Cefor. No Edital de 24 vagas, a página faz 846 consultas ao banco e responde em cerca de 0,8 segundo. Já era assim antes da 262, e cresce com o número de vagas e listas.</p>
     <p class="miudo">
       O custo da página não cresce com o número de inscrições: um teste compara a contagem de consultas com 3 e com 30
       inscrições, e o teto é o do detalhe do Edital na mesma situação mais uma folga fixa de seis, pela segunda leitura
@@ -2844,8 +2867,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       nível 1.
     </p>
     <div class="aviso aviso-lacuna"><span class="titulo">O que o Centro deixa aberto</span>
-      <p>A conferência no navegador, a 1440 e a 375 pixels, foi feita na 136, antes da revisão do PR, e não foi refeita
-        depois dela nem depois da troca de rota da 138; ninguém ouviu a página com um leitor de tela. O texto da lista em
+      <p>A conferência no navegador, a 1440 e a 375 pixels, foi feita na 136, e a 262 conferiu a página nova nos cenários dela, a 1280 e a 390; ninguém ouviu a página com um leitor de tela. O texto da lista em
         que ninguém concorre, da <a href="#correcoes-do-andamento">135</a>, aparece no Centro só como <em>“no GPS: …”</em> e
         como nota, sem teste próprio nem conferência no navegador. A validação com operadores, que o estudo previa, foi
         dispensada pelo usuário em 10/11, e não aconteceu. <span class="selo selo-parc">Parcial</span></p>
@@ -2855,7 +2877,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       <dt>Os nomes e as frases</dt><dd><code>interface/conceitos.py</code> (as oito fases, as perguntas, os nomes simples dos passos e as frases do destaque)</dd>
       <dt>As telas</dt><dd><code>centro_do_edital.html</code> · <code>_marcas_da_fase.html</code> · <code>interface/telas/centro.css</code></dd>
       <dt>A derivação que ele lê</dt><dd><code>interface/andamento.py</code> e <code>interface/providencias.py</code>, a mesma da <a href="#andamento-da-selecao">127</a></dd>
-      <dt>Especificação</dt><dd><code>specs/136-centro-de-controle-do-edital/</code> · <code>specs/138-centro-como-pagina-do-edital/</code> · estudo em <code>doc/estudo-centro-de-controle-2026-11-09/</code></dd>
+      <dt>Especificação</dt><dd><code>specs/136-centro-de-controle-do-edital/</code> · <code>specs/138-centro-como-pagina-do-edital/</code> · <code>specs/262-centro-que-orienta/</code> · estudo em <code>doc/estudo-centro-de-controle-2026-11-09/</code></dd>
     </dl></div></details>
 
     <h3 id="quem-faz-o-que">Quem faz o quê neste Edital: quem responde por cada frente (161) <span class="selo selo-impl">Implementado</span></h3>
@@ -2864,8 +2886,8 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
       Para saber se a conferência tinha alguém, a presidência abria a alocação à conferência; para a avaliação, a Alocação
       por Etapa; para a formalização, a designação — e nenhuma dessas telas dizia se o trabalho estava em aberto agora. A
       161, segunda entrega do estudo de 12/11 (<code>doc/estudo-minhas-atividades-2026-11-12/</code>), junta as duas
-      leituras num bloco recolhido do Centro, <span class="rotulo-ui">Quem faz o quê neste Edital</span>, logo depois da
-      primeira dobra e antes de <a href="#centro-de-controle">Onde cada lista está</a>. <strong>Lê, e não grava nada; nomeia,
+      leituras num bloco recolhido do Centro, <span class="rotulo-ui">Quem faz o quê neste Edital</span>, logo depois das
+      ações e antes de <a href="#centro-de-controle">Onde cada lista está</a>. <strong>Lê, e não grava nada; nomeia,
       e não concede nada.</strong>
     </p>
     <p>
@@ -3708,7 +3730,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
           <tr><td>C08</td><td>Resultado preliminar e recursos (5 dias), versão 2</td><td>C16</td><td>Exportação à formalização</td></tr>
           <tr><td></td><td></td><td>C17</td><td>Designação para a formalização</td></tr>
           <tr><td>C18</td><td>Verificação da autodeclaração: Etapa restrita à cota de pretos e pardos, período em curso (7 dias)</td><td>C19</td><td>Verificação por vídeo: três na cota, cada um num ponto do vídeo (7 dias)</td></tr>
-          <tr><td>C20</td><td>Agendamento da Etapa: Entrevista com vinte pessoas e a agenda vazia (27 dias)</td><td>C21</td><td>Sorteio impedido pela data da extração, que uma Retificação antecipou para o dia do encerramento das inscrições: a presidência vê <em>Congelar a relação</em> em <em>Impedidas</em> de Minhas atividades (196, #645)</td></tr>
+          <tr><td>C20</td><td>Agendamento da Etapa: Entrevista com vinte pessoas e a agenda vazia (27 dias)</td><td>C21</td><td>Sorteio que pede atenção pela data da extração, que uma Retificação antecipou para o dia do encerramento das inscrições: a presidência vê <em>Congelar a relação</em> em <em>Pedem atenção</em>, em Minhas atividades (196, #645, #830)</td></tr>
           <tr><td>C22</td><td>Resultado da verificação da autodeclaração a publicar: o Publicador vê o preliminar em <em>Requerem sua ação</em> (196, #645)</td><td>C23</td><td>Resultado da verificação no prazo de recurso: o Publicador vê o definitivo em <em>Aguardando prazo</em>, <em>disponível em</em> o fim do prazo (196, #645)</td></tr>
           <tr><td>C24</td><td>Convocação com entrega pessoal: uma pessoa sem registro, uma com tudo recebido e uma com um documento a levar de novo (217, 30 dias)</td><td>C25</td><td>Convocação sem nada a fazer: três convocados que não enviam nem levam nada (217, 30 dias)</td></tr>
           <tr><td>C26</td><td>Requerimento de Matrícula, da convocação ao setor: uma pessoa já no setor, uma com documento a trocar e uma que nada enviou (225, 30 dias)</td><td></td><td></td></tr>
@@ -5326,7 +5348,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
 
     <h3 id="exportar-o-arquivo">Exportar</h3>
     <p>
-      <span class="rotulo-ui">Exportar a configuração</span> fica na página do Edital publicado ou encerrado, entre as consultas, para quem elabora
+      <span class="rotulo-ui">Exportar a configuração</span> fica no fim da página do Edital publicado ou encerrado, no recolhido <span class="rotulo-ui">Quem atuou, contato do Edital, assistente de dúvidas e exportação</span>, para quem elabora
       (<code>edital:elaborar</code>). Em rascunho, revisão, homologado ou cancelado, a rota responde como inexistente. Exportar não muda o Edital; a trilha guarda quem
       exportou e quando, e <strong>o GPS não guarda o arquivo</strong>. A tela não pede escolha, e separa três coisas:
     </p>
@@ -6769,7 +6791,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
     <h3 id="duvidas-dos-visitantes">Dúvidas dos visitantes: o que perguntaram, e por quanto tempo fica (258) <span class="selo selo-parc">Parcial</span></h3>
     <p class="miudo">Mergeada em 30/12/2026 (#819 e #820), com a migration <code>duvidas/0007</code>. Parcial pela mesma razão, e porque <strong>o prazo de 90 dias é uma proposta</strong> que ainda espera o encarregado de dados.</p>
     <p>
-      A página serve para agir enquanto a seleção corre: um comunicado ou uma Retificação ainda alcança quem não entendeu. Abre pelo link <span class="rotulo-ui">Dúvidas dos visitantes</span>, na linha <em>Assistente na página pública</em> da página do Edital e do Centro de Controle. Quem lê é quem gere a comissão daquele Processo: o Gestor da unidade e a presidência. Publicar, só avaliar ou administrar a instituição não dá acesso.
+      A página serve para agir enquanto a seleção corre: um comunicado ou uma Retificação ainda alcança quem não entendeu. Abre pelo link <span class="rotulo-ui">Dúvidas dos visitantes</span>, na linha <em>Assistente na página pública</em> da página do Edital, no recolhido do fim dela. Quem lê é quem gere a comissão daquele Processo: o Gestor da unidade e a presidência. Publicar, só avaliar ou administrar a instituição não dá acesso.
     </p>
     <div class="rolagem"><table>
       <thead><tr><th>Parte da página</th><th>O que traz</th></tr></thead>
@@ -8496,7 +8518,7 @@ Só os 60 são analisados. 5 dos 40 primeiros são indeferidos.
           <tr><td>Os filtros</td><td><span class="rotulo-ui">Edital</span>; <span class="rotulo-ui">papel</span>, só para quem tem mais de uma base, com quantas atividades cada uma tem; a situação, pelo resumo. Desde a 200, a opção do Edital diz também <em>“N com outros responsáveis”</em>, e a do papel que só tem linhas desse grupo, <em>“só com outros responsáveis”</em>. Todos por endereço, sem script e sem nada guardado; um valor inválido mostra tudo</td></tr>
           <tr><td><span class="rotulo-ui">Requerem sua ação</span> <small>· N em N Editais</small></td><td>O que a pessoa pode praticar agora, numa linha de cinco colunas — situação, ação e contexto, papel, quando e um botão com o verbo do ato —, que se rearranja pela largura da lista. A ordem: as <strong>vencidas</strong>; depois as com prazo, a mais próxima primeiro; depois as sem prazo, o <em>Obsoleto</em> antes do <em>Pendente</em>; e, em cada nível, o Edital mais antigo. <span class="rotulo-ui">Mostrar mais N</span> a partir de oito linhas</td></tr>
           <tr><td><span class="rotulo-ui">Se for preciso</span></td><td>Dentro do grupo anterior e fora da contagem: decisões que o estado permite e não exige, como pedir a faixa seguinte ou chamar a próxima da fila</td></tr>
-          <tr><td><span class="rotulo-ui">Impedidas</span> <small>· cada uma diz quem resolve</small></td><td>A célula <em>Impedido</em> do ato que a pessoa praticaria e, para quem conduz, todas as dos Editais que conduz, com quem resolve e a saída: <span class="rotulo-ui">Retificar</span>, quando o Centro a oferece, ou <span class="rotulo-ui">Abrir o Edital</span>. A participação impedida diz que quem resolve é quem conduz</td></tr>
+          <tr><td><span class="rotulo-ui">Impedidas</span> <small>· cada uma diz quem resolve</small></td><td>Desde 31/12 (#830), o título é <em>Pedem atenção</em> quando o sistema aceitaria todos esses atos, e <em>Impedidas ou que pedem atenção</em> quando há dos dois. A célula <em>Impedido</em> do ato que a pessoa praticaria e, para quem conduz, todas as dos Editais que conduz, com quem resolve e a saída: <span class="rotulo-ui">Retificar</span>, quando o Centro a oferece, ou <span class="rotulo-ui">Abrir o Edital</span>. A participação impedida diz que quem resolve é quem conduz</td></tr>
           <tr><td><span class="rotulo-ui">Aguardando prazo</span> <small>· nada a fazer até a data</small></td><td>Recolhido, menos quando nada requer ação. As esperas dos Editais que a pessoa conduz e as atividades dela que só abrem numa data, com a origem da data e sem link de ato. O impedido não fica aqui: até a 196, ele aparecia sob <em>“Ninguém precisa agir até a data”</em></td></tr>
           <tr><td><span class="rotulo-ui">Aguardando outros responsáveis</span> <small>· o que você conduz e está com outro papel</small></td><td>Desde a 200, só para quem conduz: o que está nas mãos de outra pessoa nos Editais que conduz, com quem e, quando o GPS sabe, o nome. Sem botão de ato: <span class="rotulo-ui">Ver no Centro</span>. <a href="#aguardando-outros-responsaveis">Ver abaixo</a></td></tr>
           <tr><td>A nota de cobertura</td><td><em>“Aqui estão os atos que dependem de você — pela presidência, pelas alocações, pela designação ou pelo seu papel. As ações que você decide fazer, sem que o certame as exija, ficam em «Precisa fazer outra coisa?», no Centro de Controle de cada Edital.”</em>, e o recolhido <span class="rotulo-ui">Onde encontro as outras operações?</span>. Sem linha: <em>“Nada depende de você agora.”</em>; a ressalva <em>“no que esta página cobre”</em> só para quem exporta matrículas</td></tr>
@@ -11628,8 +11650,7 @@ FILA        = chamáveis
       <li>o prazo de cada leva precisa estar no Cronograma. A leva que cai depois do período previsto pede Retificação.</li>
     </ul>
     <p class="miudo">A publicação de natureza posterior dispensa as anteriores, e os Editais que já avançaram sem publicar também recebem a
-      cobrança. No <a href="#centro-de-controle">Centro</a>, ela fica na fase Inscrições; para quem não tem ação própria no Edital, o
-      Centro passa a abrir nessa fase enquanto a publicação estiver devida.</p>
+      cobrança. No <a href="#centro-de-controle">Centro</a>, ela fica na fase Inscrições.</p>
     <ul>
       <li><strong>A ordem é fixa e não se regride</strong>: recebidas, preliminar, homologação. Há uma cadeia por Edital, e não por Perfil. Se o Edital tem mais de uma Etapa decisória eliminatória, a comissão escolhe qual, e a escolha fica na cadeia.</li>
       <li><strong>Quem pratica</strong>: o Publicador (<code>resultado:publicar</code>); a auditoria só lê. Sem a capacidade, 403; Edital de outro escopo, 404. A autoridade signatária é a da <a href="#cadastro-de-unidades">060</a>, escolhida no formulário e congelada com a unidade.</li>
@@ -14368,8 +14389,7 @@ Em paralelo, se o Edital pede:
         Recurso, avaliação, convocação, resultado, agenda, avisos, validade e formalização não mudam.</li>
       <li><strong>Quem faz:</strong> só o <strong>Gestor do Edital</strong>, por uma capacidade própria
         (<code>inscricoes:suspender</code>), que nenhum outro papel ganha, nem a presidência pelo vínculo. A porta é
-        o cartão <span class="rotulo-ui">Interromper o Edital</span> do Centro do Edital, ao lado de encerrar e
-        cancelar, com a marca de que a suspensão é reversível; com as inscrições suspensas,
+        o cartão <a href="#acoes-por-intencao">“Precisa fazer outra coisa?”</a> do Centro do Edital; com as inscrições suspensas,
         <span class="rotulo-ui">Retomar as inscrições</span> aparece também na linha <em>Inscrições</em> do Centro.</li>
       <li><strong>Uma página para escrever, conferir e publicar</strong>, no molde dos comunicados: o que a
         suspensão faz, <em>Quem será avisado</em> (o total primeiro: rascunhos e inscrições enviadas, e quem tem
@@ -19915,6 +19935,7 @@ detalhe              o alcance de um gesto em lote (nulo nos demais)</pre>
       <table>
         <thead><tr><th>Data</th><th>Base</th><th>O que mudou</th></tr></thead>
         <tbody>
+          <tr><td>31/12/2026</td><td>A página do Edital que orienta sem repetir (262, #833), a atenção no sorteio (#830), a vaga sem inscrição (#831) e o papel no Centro (#827)</td><td><a href="#centro-que-orienta">Cada ação uma vez, e a fase só quando se pede</a>, seção nova. Também os blocos do <a href="#centro-de-controle">Centro de Controle</a>, a fase consultada, a situação <em>Atenção</em>, <em>Impedidas</em> em Minhas atividades, e onde ficam a exportação, as dúvidas dos visitantes e a suspensão. Registro em <code>CHANGELOG-2026-12-31-pagina-do-edital.md</code>.</td></tr>
           <tr><td>31/12/2026</td><td>O papel num Processo só (259, #821 a #823), dar acesso numa página (260, #825) e a página do Processo (261, #826)</td><td><a href="#papel-num-processo">Um papel na unidade ou num Processo só</a>, <a href="#conceder-numa-pagina">dar acesso numa página</a> e <a href="#proximo-passo-do-processo">o próximo passo do Processo</a>, seções novas. Também os blocos da página do Processo, a Equipe, quem lê o que não foi publicado, o catálogo de capacidades, o glossário, as perguntas frequentes e as rotas. Registro em <code>CHANGELOG-2026-12-31-acessos-e-pagina-do-processo.md</code>.</td></tr>
           <tr><td>31/12/2026</td><td>O encerramento com recurso (256, #814), a avaliação das respostas (257, #816 e #817) e as dúvidas dos visitantes (258, #819 e #820)</td><td><a href="#encerrar-processo-impede">O Processo não encerra devendo a quem recorreu</a>, <a href="#resposta-esclareceu">o candidato diz se a resposta esclareceu</a> e <a href="#duvidas-dos-visitantes">dúvidas dos visitantes</a>, seções novas. Também o encerramento do Edital, os dados pessoais, o catálogo de capacidades e as rotas. Registro em <code>CHANGELOG-2026-12-31-encerramento-e-duvidas.md</code>.</td></tr>
           <tr><td>30/12/2026</td><td>O serviço de IA (252, #807 a #809), Experimentar (253, #811), vários papéis numa operação (254, #813) e o Edital exportado (255, #812)</td><td><a href="#exportar-edital">Levar um Edital de uma instalação a outra</a>, <a href="#papeis-da-pessoa">todos os papéis de uma pessoa</a>, <a href="#servico-de-ia">o serviço de IA do Ifes</a> e <a href="#experimentar-assistente">experimentar o assistente</a>, seções novas. Também a página do assistente, os acessos, o diagnóstico, o catálogo de capacidades e as rotas. Registro em <code>CHANGELOG-2026-12-30-ia-papeis-e-edital-exportado.md</code>.</td></tr>
