@@ -32,6 +32,7 @@ from uuid import UUID
 
 from processo_seletivo.editais.domain import (
     cadastro_de_reserva,
+    concurso_no_texto,
     grupos,
     marcos,
     nomes_do_sorteio,
@@ -2731,6 +2732,7 @@ def validate_for_publication(
     findings.extend(
         _extracao_inviavel(snapshot, ato=ato, agora=agora, marcos_sorteados=marcos_sorteados)
     )
+    findings.extend(_concurso_citado_no_texto(snapshot, ato=ato, marcos_sorteados=marcos_sorteados))
     findings.extend(_situacao_da_referencia(situacoes, ato=ato))
     findings.extend(_coerencia_dos_requisitos(snapshot))
     findings.extend(_periodo_de_inscricoes(snapshot))
@@ -3844,12 +3846,30 @@ def _extracao_inviavel(
         )
 
     findings = []
-    comum = snapshot.get("drawMethod")
-    governados_pelo_comum = []
+    for metodo, etapas, alvo, caminho in _metodos_com_sorteio_a_fazer(
+        snapshot, ato=ato, marcos_sorteados=marcos_sorteados
+    ):
+        if not bem_formado(metodo, etapas=etapas):
+            continue
+        encontrado = achado(metodo, alvo=alvo, caminho=caminho)
+        if encontrado is not None:
+            findings.append(encontrado)
+    return findings
+
+
+def _metodos_com_sorteio_a_fazer(snapshot: dict, *, ato: str, marcos_sorteados: frozenset):
+    """`(método, etapas, alvo, caminho)` de cada método que governa sorteio por fazer.
+
+    Primeiro os próprios, na ordem dos marcos, e no fim o comum, uma vez só, enquanto algum marco
+    que ele governa ainda sortear; nele, `etapas` é `None`. Na Retificação, o marco já sorteado em
+    todos os recortes sai: o método dele não governa mais ato nenhum (`102`, D-003).
+    """
+    sorteados = {str(m) for m in marcos_sorteados} if ato == ATO_DE_RETIFICACAO else set()
+    governa_o_comum = False
     for perfil in _perfis_bem_formados(snapshot):
         for marco in _marcos_bem_formados(perfil):
             identidade = marco.get("id")
-            if not identidade:
+            if not identidade or str(identidade) in sorteados:
                 continue
             metodo = marcos.metodo_que_governa(
                 snapshot, perfil_id=perfil.get("id"), marco_id=identidade
@@ -3858,27 +3878,73 @@ def _extracao_inviavel(
                 marco.get("orderProduction") or "", metodo_declarado=True
             ):
                 continue
-            if not na_publicacao and str(identidade) in {str(m) for m in marcos_sorteados}:
+            if not marco.get("drawMethod"):
+                governa_o_comum = True
                 continue
-            if marco.get("drawMethod"):
-                if not bem_formado(marco["drawMethod"], etapas=marco.get("stages") or []):
-                    continue
-                encontrado = achado(
-                    marco["drawMethod"],
-                    alvo=f"O sorteio próprio do marco {_marco_nomeado(marco)}",
-                    caminho=(
-                        f"/profiles/id={perfil.get('id', '')}"
-                        f"/classificationMilestones/id={identidade}/drawMethod"
-                    ),
-                )
-                if encontrado is not None:
-                    findings.append(encontrado)
-            else:
-                governados_pelo_comum.append(identidade)
-    if governados_pelo_comum and bem_formado(comum):
-        encontrado = achado(comum, alvo="O sorteio deste Edital", caminho="/drawMethod")
-        if encontrado is not None:
-            findings.append(encontrado)
+            yield (
+                marco["drawMethod"],
+                marco.get("stages") or [],
+                f"O sorteio próprio do marco {_marco_nomeado(marco)}",
+                f"/profiles/id={perfil.get('id', '')}"
+                f"/classificationMilestones/id={identidade}/drawMethod",
+            )
+    if governa_o_comum:
+        yield snapshot.get("drawMethod"), None, "O sorteio deste Edital", "/drawMethod"
+
+
+OUTRO_CONCURSO_NO_TEXTO = "draw_derivation_cites_another_occurrence"
+# Outro código na Retificação, pela razão de `EXTRACAO_INVIAVEL_NA_RETIFICACAO`.
+OUTRO_CONCURSO_NO_TEXTO_NA_RETIFICACAO = "draw_derivation_cites_another_occurrence_on_retification"
+
+
+def _concurso_citado_no_texto(
+    snapshot: dict, *, ato: str, marcos_sorteados: frozenset
+) -> list[ValidationFinding]:
+    """O texto da derivação cita um concurso que não é o declarado (`116`, FR-13630 a FR-13633).
+
+    **O número antigo atravessava o reaproveitamento dentro da prosa.** A cópia deixa o concurso
+    para trás (D-009) e traz a derivação, que é regra; quando ela dizia "concurso 5900: a extração
+    de sábado…", o Edital novo publicava o 7777 numa linha e o 5900 na seguinte. O sorteio usaria o
+    declarado, mas o documento oficial afirmaria os dois.
+
+    **Cala-se quando o texto cita também o declarado** — "a seguinte à do concurso 6114, isto é, o
+    concurso 6115" —, e quando não há concurso declarado: essa falta já tem frase própria.
+
+    **Impede na publicação e adverte na Retificação**: a Retificação é a saída de quem já publicou.
+    """
+    if ato not in (ATO_DE_PUBLICACAO, ATO_DE_RETIFICACAO):
+        return []
+    na_publicacao = ato == ATO_DE_PUBLICACAO
+    findings = []
+    for metodo, _, alvo, caminho in _metodos_com_sorteio_a_fazer(
+        snapshot, ato=ato, marcos_sorteados=marcos_sorteados
+    ):
+        if not isinstance(metodo, dict) or not isinstance(metodo.get("derivation"), str):
+            continue
+        declarado = str(metodo.get("occurrence") or "")
+        citado = concurso_no_texto.outro_concurso(metodo["derivation"], declarado)
+        if citado is None:
+            continue
+        findings.append(
+            ValidationFinding(
+                severity=Severity.BLOCKING_ERROR if na_publicacao else Severity.WARNING,
+                code=(
+                    OUTRO_CONCURSO_NO_TEXTO
+                    if na_publicacao
+                    else OUTRO_CONCURSO_NO_TEXTO_NA_RETIFICACAO
+                ),
+                message=(
+                    f"{alvo}: o texto de «{nomes_do_sorteio.nome('derivation')}» cita o concurso "
+                    f"{citado}, e o declarado é o {declarado}. O documento diria os dois. "
+                    + (
+                        f"Escreva no texto o {declarado}, ou tire o número, na etapa Classificação."
+                        if na_publicacao
+                        else "Esta Retificação pode corrigir o texto."
+                    )
+                ),
+                path=f"{caminho}/derivation",
+            )
+        )
     return findings
 
 

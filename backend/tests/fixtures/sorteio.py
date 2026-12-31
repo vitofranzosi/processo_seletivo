@@ -26,7 +26,9 @@ METODO = {
     # O instante publicado da ocorrência, **no passado** para que os cenários possam observá-la.
     # É ele que separa "a fonte ainda não publicou" de "a fonte não publicará" (FR-077).
     "occurrenceAt": "2020-01-01T20:00:00-03:00",
-    "derivation": "concurso 5900: a extração de sábado imediatamente anterior à data publicada",
+    # Sem o número: muitos cenários trocam só o `occurrence`, e o texto que cita outro concurso não
+    # publica (116, FR-13630).
+    "derivation": "a extração de sábado imediatamente anterior à data publicada",
     "normalization": {
         "rule": "DIGITOS_EM_SEQUENCIA",
         "text": "os cinco números sorteados, na ordem dos prêmios, separados por espaço",
