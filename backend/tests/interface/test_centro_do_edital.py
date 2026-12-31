@@ -50,7 +50,8 @@ def test_a_pagina_do_edital_publicado_e_o_centro_e_leva_a_pagina_anterior(client
     # FR-4720: três estados separados, cada um com rótulo.
     for rotulo in ("Situação administrativa", "Inscrições", "Seu papel aqui"):
         assert f"<dt>{rotulo}</dt>" in texto
-    assert "Você conduz a seleção." in texto
+    # Aqui `maria` preside: a condução é dela, e o Gestor pode intervir (196, Q-MA-1).
+    assert "Você acompanha a seleção e pode intervir na condução, que é da presidência." in texto
     # FR-4740: a administração depois da operação.
     administracao = texto.split('id="administracao"', 1)[1]
     for titulo in ("Documentos publicados", "Ações e consultas do Edital", "Quem atuou"):
@@ -60,6 +61,23 @@ def test_a_pagina_do_edital_publicado_e_o_centro_e_leva_a_pagina_anterior(client
     detalhe = client.get(anterior).content.decode()
     assert "Abrir o Centro de Controle" not in detalhe
     assert f'href="{reverse("interface:detalhe", args=[edital.id])}"' in detalhe
+
+
+def test_a_frase_do_papel_e_a_lista_de_outros_papeis_nao_se_contradizem(client, s1):
+    """196, Q-MA-1: quem lê "Você conduz" não lê o ato de quem conduz como de outro papel.
+
+    O Gestor lia as duas coisas na mesma página, porque a frase perguntava pela porta e a lista,
+    pela responsabilidade.
+    """
+    paginas = {}
+    for subject, papeis in (("carlos", ["gestor"]), ("maria", [])):
+        identificar(client, subject, papeis)
+        paginas[subject] = centro(client, s1["edital"]).content.decode()
+
+    assert "Você conduz a seleção." not in paginas["carlos"]
+    assert "<strong>Quem conduz a seleção:</strong>" in paginas["carlos"]
+    assert "Você conduz a seleção." in paginas["maria"]
+    assert "<strong>Quem conduz a seleção:</strong>" not in paginas["maria"]
 
 
 def test_o_mapa_tem_oito_fases_e_uma_so_consultada(client, s1):

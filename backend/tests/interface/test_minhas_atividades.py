@@ -538,6 +538,8 @@ def test_sem_atribuicao_a_avaliacao_e_uma_linha(client, base):
     avaliacao = html.split('id="avaliacao-titulo"', 1)[1].split("</section>", 1)[0]
     assert "· nenhuma</span>" in avaliacao
     assert "Presidir não atribui avaliação" in avaliacao
+    # A tela Alocação por Etapa deixou de existir (250): o caminho é a Equipe do Processo.
+    assert "Equipe do\n  Processo" in avaliacao and "Alocação" not in avaliacao
     assert 'class="vazio"' not in avaliacao
 
 

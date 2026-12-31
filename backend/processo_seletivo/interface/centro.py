@@ -953,13 +953,19 @@ def onde_estamos(fases, itens):
 
 
 def papel(alcance):
-    """O papel da pessoa no Edital, em palavras, a partir do alcance da `127` (FR-4721)."""
+    """O papel da pessoa no Edital, em palavras, a partir do alcance da `127` (FR-4721).
+
+    **Conduzir é responder pela condução, e não poder intervir nela** (196, Q-MA-1): com presidência
+    ativa, a condução é dela, e o Gestor entra em qualquer comissão da unidade. A frase lia a porta,
+    e dizia "Você conduz a seleção" ao Gestor na mesma página que lhe mostrava os atos de "quem
+    conduz a seleção" como de outro papel.
+    """
     if alcance is None:
         return ""
     partes = []
-    if alcance.conduz:
+    if alcance.responde:
         partes.append("conduz a seleção")
-    elif alcance.consulta:
+    elif alcance.conduz or alcance.consulta:
         partes.append("acompanha a seleção")
     if alcance.publica:
         partes.append("publica resultados")
@@ -967,6 +973,8 @@ def papel(alcance):
         partes.append("julga recursos")
     if alcance.retifica:
         partes.append("propõe Retificações")
+    if alcance.conduz and not alcance.responde and alcance.ativo:
+        partes.append("pode intervir na condução, que é da presidência")
     if not partes:
         return "Você acompanha este Edital sem ato a praticar nele."
     texto = "Você " + _lista_de(partes)

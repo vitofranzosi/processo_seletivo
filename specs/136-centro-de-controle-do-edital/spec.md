@@ -378,7 +378,9 @@ Centro, e quem está no Centro volta ao detalhe.
   Edital (com a do Processo), as inscrições, e o papel da pessoa no Edital.
 - **FR-4721**: O papel da pessoa MUST ser dito a partir do alcance da `127` (conduz, acompanha,
   publica resultados, julga recursos, propõe Retificações), e dizer que nenhum ato é seu quando o
-  Processo está encerrado.
+  Processo está encerrado. *Revisão de 31/12/2026*: conduz quem responde pela condução, como a
+  `Q-MA-1` da `196` decidiu para as duas telas. O Gestor, onde há presidência ativa, acompanha e pode
+  intervir, e a frase diz isso; antes, ela contradizia a lista "Com outros papéis" da mesma página.
 
 **O que fazer agora (camada B)**
 

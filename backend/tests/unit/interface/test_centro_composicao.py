@@ -608,6 +608,31 @@ def test_nada_em_aberto_diz_o_que_esta_em_curso():
     ("campos", "esperado"),
     [
         ({"conduz": True, "consulta": True}, "Você conduz a seleção."),
+        # O Gestor onde há presidência ativa (196, Q-MA-1): a condução é dela, e ele pode intervir.
+        (
+            {"conduz": True, "consulta": True, "responde_pela_conducao": False},
+            "Você acompanha a seleção e pode intervir na condução, que é da presidência.",
+        ),
+        (
+            {
+                "conduz": True,
+                "consulta": True,
+                "responde_pela_conducao": False,
+                "publica": True,
+                "julga": True,
+            },
+            "Você acompanha a seleção, publica resultados, julga recursos e pode intervir na "
+            "condução, que é da presidência.",
+        ),
+        (
+            {
+                "conduz": True,
+                "consulta": True,
+                "responde_pela_conducao": False,
+                "ativo": False,
+            },
+            "Você acompanha a seleção — mas o Processo está encerrado, e nenhum ato é seu.",
+        ),
         ({"consulta": True, "publica": True}, "Você acompanha a seleção e publica resultados."),
         ({}, "Você acompanha este Edital sem ato a praticar nele."),
         (
