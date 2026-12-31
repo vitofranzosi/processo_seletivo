@@ -64,6 +64,8 @@ def test_us3_concessao_e_revogacao_pela_tela_valem_na_acao_seguinte(jornada):
     administrador.get_by_role("button", name="Buscar").click()
     jornada.capturar(administrador, "busca")
     administrador.get_by_role("link", name="Escolher Beatriz Prado").click()
+    expect(administrador.get_by_role("link", name="Trocar a pessoa")).to_be_visible()
+    administrador.get_by_role("link", name="Em toda a unidade").click()
     administrador.get_by_label("Elaborador").check()
     administrador.get_by_label("Julgador de recursos").check()
     jornada.capturar(administrador, "papeis")

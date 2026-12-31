@@ -34,6 +34,7 @@ from processo_seletivo.comissoes.models import (
     MembroComissao,
 )
 from processo_seletivo.interface import equipe, forms, identidade
+from processo_seletivo.processos.domain.finalizacao import PROCESSO_FINAL
 from processo_seletivo.publicacoes.application.selectors import effective_version
 from processo_seletivo.seguranca.acessos import GERIR as GERIR_ACESSOS
 from processo_seletivo.seguranca.application.acessos import (
@@ -152,12 +153,14 @@ def _papeis_no_processo(request, processo, ator):
     """O bloco dos papéis. A demonstração não tem vínculo, e diria que ninguém tem papel nenhum."""
     if identidade.resolucao_institucional(request).pessoa is None:
         return {}
+    papeis = equipe.papeis(processo)
     return {
-        "papeis": equipe.papeis(processo),
+        "papeis": papeis,
+        "papeis_que_faltam": [linha["papel"] for linha in papeis if linha["falta"]],
         "administram": acesso_da_comissao.quem_administra_os_acessos(processo.institution_scope),
         "altera": (
-            f"{reverse('interface:acessos')}?processo={processo.pk}"
-            if ator.can(GERIR_ACESSOS)
+            f"{reverse('interface:acessos-conceder')}?processo={processo.pk}"
+            if ator.can(GERIR_ACESSOS) and processo.status not in PROCESSO_FINAL
             else ""
         ),
     }

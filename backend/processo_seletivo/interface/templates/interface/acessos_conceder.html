@@ -4,15 +4,15 @@
 {% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} <a href="{% url nivel.rota %}">{{ navegacao.secao_atual }}</a> › <span aria-current="page">Conceder</span></nav>{% endblock %}
 {% block conteudo %}
 {% comment %}
-Buscar a pessoa; no institucional, escolher também a unidade (107, `FR-3108`, `FR-3112` a `FR-3115`).
+Nível institucional: buscar a pessoa e escolher a unidade (107, `FR-3108`, `FR-3112` a `FR-3115`). Na
+unidade, a página é `acessos_papeis.html` (260).
 
 A busca é `POST`, para que nome e e-mail não fiquem no endereço nem nos registros do servidor. Termo
 curto não lista ninguém, e o resultado para em dez: é o que impede esta tela de virar a listagem dos
-servidores. Na unidade, a escolha leva aos papéis da pessoa (254). Nada é gravado aqui.
+servidores. Nada é gravado aqui.
 {% endcomment %}
-<h1>{% if nivel.institucional %}Conceder acesso{% else %}Conceder ou alterar acesso{% endif %}</h1>
-<p class="sub">{% if nivel.institucional %}Administrador de acessos de uma unidade{% else %}{{ nome_da_unidade }}{% endif %}</p>
-{% if not nivel.institucional %}{% include "interface/_acessos_onde_vale.html" %}{% endif %}
+<h1>Conceder acesso</h1>
+<p class="sub">Administrador de acessos de uma unidade</p>
 
 <form method="post" class="busca-de-pessoa" role="search">
   {% csrf_token %}
@@ -40,12 +40,6 @@ servidores. Na unidade, a escolha leva aos papéis da pessoa (254). Nada é grav
   <ul>
     {% for pessoa in pessoas %}
     <li>
-      {% if not nivel.institucional %}
-      <div class="achada">
-        <p class="pessoa-encontrada"><strong>{{ pessoa.nome }}</strong>{% if pessoa.email %}<span class="detalhe-da-pessoa">{{ pessoa.email }}</span>{% endif %}</p>
-        <a class="acao" href="{% url 'interface:acessos-pessoa-papeis' pessoa.identificador %}{% if processo %}?processo={{ processo.pk }}{% endif %}" aria-label="Escolher {{ pessoa.nome }}{% if pessoa.email %}, {{ pessoa.email }}{% endif %}">Escolher</a>
-      </div>
-      {% else %}
       <form method="post">
         {% csrf_token %}
         <input type="hidden" name="acao" value="conferir">
@@ -60,7 +54,6 @@ servidores. Na unidade, a escolha leva aos papéis da pessoa (254). Nada é grav
         <input type="hidden" name="papel" value="{{ papeis.0.chave }}">
         <button type="submit" class="acao" aria-label="Conferir a concessão a {{ pessoa.nome }}">Conferir</button>
       </form>
-      {% endif %}
     </li>
     {% endfor %}
   </ul>
@@ -68,12 +61,12 @@ servidores. Na unidade, a escolha leva aos papéis da pessoa (254). Nada é grav
 </section>
 {% endif %}
 
-{% if nivel.institucional %}<details class="papeis-concediveis">
+<details class="papeis-concediveis">
   <summary>O que o papel permite</summary>
   <dl>
     {% for papel in papeis %}<dt>{{ papel.nome }}</dt><dd>{{ papel.alcance }}</dd>{% endfor %}
   </dl>
-</details>{% endif %}
+</details>
 
-<p><a class="acao" href="{% url nivel.rota %}{% if processo %}?processo={{ processo.pk }}{% endif %}">Voltar</a></p>
+<p><a class="acao" href="{% url nivel.rota %}">Voltar</a></p>
 {% endblock %}

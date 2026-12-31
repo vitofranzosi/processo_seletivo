@@ -485,7 +485,7 @@ def _muitos(quantos, *, a_partir=0):
 
 
 def test_com_muitos_processos_a_escolha_e_por_busca_e_pagina(provedor):
-    """Duas opções fixas, vinte Processos por vez, e primeiro os que já têm alguém."""
+    """Duas opções fixas, vinte Processos por vez, do mais novo para o mais antigo (260)."""
     processos = _muitos(120)
     ProcessoSeletivo.objects.filter(institutional_code="PS-2028-119").update(status="ENCERRADO")
     no_processo(pessoa("caio", nome="Caio Reis"), processos[3], "elaborador")
@@ -493,7 +493,7 @@ def test_com_muitos_processos_a_escolha_e_por_busca_e_pagina(provedor):
 
     corpo = admin.get(reverse(ACESSOS), {"em": "processo"}).content.decode()
     linhas = re.findall(r"<strong>(PS-2028-\d+)</strong>", corpo)
-    assert len(linhas) == 20 and linhas[0] == "PS-2028-003"
+    assert len(linhas) == 20 and linhas[0] == "PS-2028-118"
     assert "Mostrando 1 a 20 de 119" in corpo and "PS-2028-119" not in corpo
     # Nenhuma página ganha uma aba por Processo.
     toda = admin.get(reverse(ACESSOS)).content.decode()

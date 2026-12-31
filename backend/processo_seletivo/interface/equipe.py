@@ -22,6 +22,7 @@ from processo_seletivo.comissoes.models import AlocacaoAConferencia, Funcao, Mem
 from processo_seletivo.inscricoes.models import Inscricao
 from processo_seletivo.interface import responsaveis
 from processo_seletivo.processos.domain.finalizacao import PROCESSO_FINAL
+from processo_seletivo.processos.models import Edital
 from processo_seletivo.seguranca.application import acessos
 
 PESSOAS, RESPONSABILIDADES = "pessoas", "responsabilidades"
@@ -163,10 +164,39 @@ def ler(processo, ator, *, edital_id="", busca="", so_sem_atribuicao=False, demo
 PAPEIS_DO_EDITAL = ("elaborador", "homologador", "publicador", "julgador")
 
 
+#: Os três sem os quais o Edital não sai. O julgador só faz falta se houver recurso.
+PARA_PUBLICAR = PAPEIS_DO_EDITAL[:3]
+AGORA = "Agora"
+#: De quem é a vez no Edital que ainda vai à publicação. O que vem depois dela, na ordem acima, só
+#: fará falta depois; o que veio antes já foi feito.
+DE_QUEM_E_A_VEZ = {
+    Edital.Status.EM_ELABORACAO: "elaborador",
+    Edital.Status.EM_REVISAO: "homologador",
+    Edital.Status.HOMOLOGADO: "publicador",
+}
+#: Quando cada papel faz falta sem Edital nenhum à espera dele.
+SEM_EDITAL_A_ESPERA = {
+    "elaborador": "Para retificar o Edital",
+    "homologador": "Para retificar o Edital",
+    "publicador": "Para divulgar resultados",
+    "julgador": "Se houver recurso",
+}
+
+
 def papeis(processo):
-    """Quem tem cada papel do Edital neste Processo, e se ele vale na unidade ou só aqui (259)."""
+    """Quem tem cada papel do Edital neste Processo, de onde vem e quando faz falta (259, 260).
+
+    Diferença entre faltar agora e faltar depois: sem quem elabore, o Edital em elaboração não anda,
+    e sem quem homologue, o enviado; sem quem julgue, nada para até haver recurso (FR-16406). Nada
+    aqui impede ato nenhum.
+    """
     catalogo = acessos.catalogo()
-    quem = {papel: {"so_aqui": [], "pela_unidade": []} for papel in PAPEIS_DO_EDITAL}
+    quando = dict(SEM_EDITAL_A_ESPERA)
+    situacoes = processo.editais.values_list("status", flat=True)
+    vezes = {DE_QUEM_E_A_VEZ[s] for s in situacoes if s in DE_QUEM_E_A_VEZ}
+    ainda = PARA_PUBLICAR[min(map(PARA_PUBLICAR.index, vezes)) :] if vezes else ()
+    quando |= dict.fromkeys(ainda, "Para publicar o Edital") | dict.fromkeys(vezes, AGORA)
+    quem = {papel: {} for papel in PAPEIS_DO_EDITAL}
     for vinculo in (
         acessos.que_valem(acessos.em_vigor())
         .filter(Q(processo__isnull=True) | Q(processo=processo))
@@ -174,9 +204,52 @@ def papeis(processo):
         .select_related("pessoa")
         .order_by("pessoa__first_name", "pessoa__username")
     ):
-        onde = "so_aqui" if vinculo.processo_id else "pela_unidade"
-        quem[vinculo.papel][onde].append(acessos.nome_legivel(vinculo.pessoa))
-    return [{"papel": catalogo[papel][0], **quem[papel]} for papel in PAPEIS_DO_EDITAL]
+        # Uma vez só quem tem o papel nos dois alcances: o da unidade já inclui este Processo.
+        dela = quem[vinculo.papel].setdefault(
+            vinculo.pessoa_id, {"nome": acessos.nome_legivel(vinculo.pessoa), "so_aqui": True}
+        )
+        dela["so_aqui"] = dela["so_aqui"] and vinculo.processo_id is not None
+    return [
+        {
+            "chave": papel,
+            "papel": catalogo[papel][0],
+            "pessoas": list(quem[papel].values()),
+            "ids": set(quem[papel]),
+            "quando": quando[papel],
+            "falta": papel in ainda and not quem[papel],
+            # Só a falta que para o trabalho agora leva cor.
+            "falta_agora": quando[papel] == AGORA and not quem[papel],
+        }
+        for papel in PAPEIS_DO_EDITAL
+    ]
+
+
+def _em_frase(nomes):
+    return nomes[0] if len(nomes) == 1 else f"{', '.join(nomes[:-1])} e {nomes[-1]}"
+
+
+def preparo(processo, edital):
+    """O que a página do Processo diz do Edital por elaborar: quem já pode e o que falta (260).
+
+    Só o próximo passo e o seguinte (FR-16405); a tabela inteira fica na Equipe.
+    """
+    linhas = papeis(processo)
+    por_papel = {linha["chave"]: linha for linha in linhas}
+    elaboram = [p["nome"] for p in por_papel["elaborador"]["pessoas"]]
+    mostrados = elaboram[:3] + ([f"mais {len(elaboram) - 3}"] if len(elaboram) > 3 else [])
+    depois = [por_papel[p]["papel"] for p in PARA_PUBLICAR[1:] if por_papel[p]["falta"]]
+    # Quem enviou e homologou não publica: com uma pessoa só nos três papéis, o Edital não sai.
+    todas = set().union(*(por_papel[p]["ids"] for p in PARA_PUBLICAR))
+    sozinha = len(todas) == 1 and not any(por_papel[p]["falta"] for p in PARA_PUBLICAR)
+    return {
+        "edital": edital,
+        "elaboram": _em_frase(mostrados) if mostrados else "",
+        "quantos": len(elaboram),
+        "depois": _em_frase(depois) if depois else "",
+        "sozinha": elaboram[0] if sozinha else "",
+        "falta_alguem": not elaboram or bool(depois) or sozinha,
+        "administram": acesso.quem_administra_os_acessos(processo.institution_scope),
+    }
 
 
 def _conferencias(publicados):

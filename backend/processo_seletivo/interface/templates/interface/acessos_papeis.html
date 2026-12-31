@@ -1,42 +1,117 @@
-{% extends "interface/base.html" %}{% load estaticos %}
-{% block titulo %}Papéis de {{ nome }} — {{ nivel.titulo }}{% endblock %}
+{% extends "interface/base.html" %}{% load interface_extras estaticos static %}
+{% block titulo %}{% if pessoa and onde_escolhido %}Papéis de {{ nome }}{% else %}Conceder ou alterar acesso{% endif %} — {{ nivel.titulo }}{% endblock %}
 {% block estilo_da_pagina %}<link rel="stylesheet" href="{% estatico 'interface/telas/acessos.css' %}">{% endblock %}
-{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} <a href="{% url nivel.rota %}">{{ navegacao.secao_atual }}</a> › <span aria-current="page">Papéis de {{ nome }}</span></nav>{% endblock %}
+{% block caminho_do_contexto %}<nav aria-label="Trilha de navegação" class="caminho-da-secao">{% include "interface/_produto_na_trilha.html" %} <a href="{% url nivel.rota %}">{{ navegacao.secao_atual }}</a> › <span aria-current="page">Conceder ou alterar acesso</span></nav>{% endblock %}
 {% block conteudo %}
 {% comment %}
-Todos os papéis de uma pessoa na unidade (254). O que ela já tem vem marcado; `tinha` leva o que a
-tela mostrou, para o servidor recusar se outra pessoa mudou o acesso nesse meio-tempo.
+Quem, onde e o quê, numa página (260). Cada escolha é um endereço, e a página volta do servidor: os
+papéis só aparecem com as duas primeiras respostas, porque a caixa marcada é o que a pessoa já tem
+**naquele lugar**, e desmarcar retira. `tinha` leva o que a tela mostrou, para o servidor recusar se
+outra pessoa mudou o acesso nesse meio-tempo (254). Com o htmx troca-se só `#conceder`; sem script,
+a página inteira. `hx-history` falso: a página não fica guardada no navegador, porque tem nome e e-mail
+de servidor, e voltar a pede de novo. Com uma escolha a caminho, as outras esperam (`hx-indicator` e
+`hx-sync`): o link ainda na tela não sabe dela, e a resposta dele a desfaria. A recusa fica dentro do
+quadro, para sair com ele; a resposta sem o quadro, `conceder.js` abre por inteiro.
 {% endcomment %}
-<h1>Papéis de {{ nome }}</h1>
-<p class="sub">{{ pessoa.email }}</p>
-{% include "interface/_acessos_onde_vale.html" %}
+<h1>Conceder ou alterar acesso</h1>
+<p class="sub">{{ nome_da_unidade }}</p>
 
-{% if erro %}<p class="erro" role="alert" tabindex="-1" autofocus><strong>Não foi possível continuar:</strong> {{ erro }}</p>{% endif %}
-
-<p>{% if processo %}Marque o que a pessoa faz nos Editais deste Processo, os atuais e os futuros.{% else %}Marque o que a pessoa faz em todos os Processos da unidade.{% endif %} Desmarcar retira o papel.</p>
-{% if pela_unidade %}<p class="ajuda">Na unidade inteira, já tem: {% for papel in pela_unidade %}{{ papel.nome }}{% if not forloop.last %}, {% endif %}{% endfor %}. Isso não muda aqui.</p>{% endif %}
-{% if comissoes %}<p class="ajuda">Também integra {% if comissoes|length > 3 %}{{ comissoes|length }} comissões{% else %}{% for membro in comissoes %}a comissão do {{ membro.processo.institutional_code }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}. Isso não muda aqui.</p>{% endif %}
-
-<form method="post">
-  {% csrf_token %}
-  <input type="hidden" name="acao" value="conferir">
-  <input type="hidden" name="unidade" value="{{ codigo_da_unidade }}">
-  {% for chave in tinha %}<input type="hidden" name="tinha" value="{{ chave }}">{% endfor %}
-  {% for titulo, papeis in grupos %}
-  <fieldset class="grupo-de-papeis">
-    <legend>{{ titulo }}</legend>
-    {% for papel in papeis %}
-    <div class="papel-da-pessoa">
-      <input type="checkbox" id="papel-{{ papel.chave }}" name="papel" value="{{ papel.chave }}"{% if papel.chave in marcados %} checked{% elif papel.chave in ja_pode %} disabled{% endif %} aria-describedby="alcance-{{ papel.chave }}">
-      <label for="papel-{{ papel.chave }}">{{ papel.nome }}{% if papel.chave in tinha %} <span class="ja-tem">já tem</span>{% elif papel.chave in ja_pode %} <span class="ja-tem">já pode, pela unidade</span>{% endif %}</label>
-      <p id="alcance-{{ papel.chave }}">{{ papel.alcance }}</p>
+<div id="conceder" hx-target="#conceder" hx-select="#conceder" hx-swap="outerHTML" hx-push-url="true" hx-history="false" hx-indicator="#conceder" hx-sync="#conceder:drop">
+  {% if erro %}<p class="erro" role="alert" tabindex="-1" autofocus><strong>Não foi possível continuar:</strong> {{ erro }}</p>{% endif %}
+  <section class="pergunta" aria-labelledby="quem-titulo">
+    {% if pessoa %}
+    <div class="respondida"><h2 id="quem-titulo">Quem</h2><a class="acao" id="trocar-pessoa" href="{{ outra_pessoa }}" hx-get="{{ outra_pessoa }}">Trocar a pessoa</a></div>
+    <p class="pessoa-encontrada"><strong>{{ nome }}</strong>{% if pessoa.email %}<span class="detalhe-da-pessoa">{{ pessoa.email }}</span>{% endif %}</p>
+    {% else %}
+    <h2 id="quem-titulo">Quem recebe o acesso?</h2>
+    <form method="post" action="{{ outra_pessoa }}" class="busca-de-pessoa" role="search">
+      {% csrf_token %}
+      <input type="hidden" name="acao" value="buscar">
+      <p class="campo">
+        <label for="termo">Nome ou e-mail da pessoa</label>
+        <span class="campo-e-botao"><input id="termo" name="termo" type="search" value="{{ termo }}" minlength="{{ piso }}" required aria-required="true" aria-describedby="ajuda-termo" autocomplete="off"{% if foco == "termo" %} autofocus{% endif %}
+          hx-post="{{ outra_pessoa }}" hx-trigger="input changed delay:300ms" hx-target="#achadas" hx-select="#achadas" hx-push-url="false" hx-indicator="#achadas" hx-sync="this:replace">
+        <button type="submit" class="acao">Buscar</button></span>
+        <span class="ajuda" id="ajuda-termo">Ao menos {{ piso }} letras. Aparecem só pessoas que já
+          entraram com a conta institucional — quem nunca entrou precisa entrar uma vez antes.</span>
+      </p>
+    </form>
+    <div id="achadas" aria-live="polite">
+      {% if curto %}<p class="ajuda">Digite ao menos {{ piso }} letras do nome ou do e-mail.</p>
+      {% elif buscou and not pessoas %}<p class="aviso">Ninguém encontrado. Confira a grafia, ou peça à pessoa que entre uma vez com a conta institucional.</p>
+      {% elif pessoas %}
+      {% if ha_mais %}<p class="ajuda">Mais de {{ teto }} pessoas encontradas. Mostrando as {{ teto }} primeiras; refine a busca.</p>{% endif %}
+      <ul class="escolhas">{% for achada in pessoas %}<li><a href="{{ achada.endereco }}" hx-get="{{ achada.endereco }}" aria-label="Escolher {{ achada.nome }}{% if achada.email %}, {{ achada.email }}{% endif %}"><strong>{{ achada.nome }}</strong> <small>{{ achada.email }}</small></a></li>{% endfor %}</ul>
+      {% endif %}
     </div>
-    {% endfor %}
-  </fieldset>
-  {% endfor %}
-  <p class="salvar">
-    <button type="submit" class="botao">Conferir alterações</button>
-    <a href="{{ voltar }}" class="acao">Cancelar</a>
-  </p>
-</form>
+    {% endif %}
+  </section>
+
+  <section class="pergunta" aria-labelledby="onde-titulo">
+    {% if onde_escolhido %}
+    <div class="respondida"><h2 id="onde-titulo">Onde</h2><a class="acao" id="mudar-onde" href="{{ outro_lugar }}" hx-get="{{ outro_lugar }}">Mudar onde vale</a></div>
+    {% include "interface/_acessos_onde_vale.html" %}
+    {% else %}
+    <h2 id="onde-titulo" tabindex="-1"{% if foco == "onde" %} autofocus{% endif %}>Onde pode atuar?</h2>
+    {% comment %} Links, e não botões de opção: marcada antes de o htmx carregar, a opção não levaria a lugar nenhum. {% endcomment %}
+    <ul class="escolhas">
+      <li><a href="{{ num_processo }}" hx-get="{{ num_processo }}"{% if em == "processo" %} aria-current="true"{% endif %}><strong>Num Processo Seletivo só</strong><span class="detalhe-da-pessoa">Vale nos Editais dele, os atuais e os futuros, e termina com ele.</span></a></li>
+      <li><a href="{{ na_unidade }}" hx-get="{{ na_unidade }}"><strong>Em toda a unidade</strong><span class="detalhe-da-pessoa">{{ nome_da_unidade }}: todos os Processos, os atuais e os futuros.</span></a></li>
+    </ul>
+    {% if em == "processo" %}
+    <form method="get" action="{% url nivel.rota_conceder %}" class="busca-de-pessoa" role="search">
+      <input type="hidden" name="unidade" value="{{ codigo_da_unidade }}"><input type="hidden" name="em" value="processo">{% if pessoa %}<input type="hidden" name="pessoa" value="{{ pessoa.username }}">{% endif %}
+      <p class="campo">
+        <label for="q">Código ou título do Processo</label>
+        <span class="campo-e-botao"><input id="q" name="q" type="search" value="{{ busca }}" autocomplete="off"{% if foco == "q" %} autofocus{% endif %}
+          hx-get="{% url nivel.rota_conceder %}" hx-trigger="input changed delay:300ms" hx-include="closest form" hx-target="#sugeridos" hx-select="#sugeridos" hx-push-url="false" hx-indicator="#sugeridos" hx-sync="this:replace">
+        <button type="submit" class="acao">Buscar</button></span>
+      </p>
+    </form>
+    <div id="sugeridos" aria-live="polite">
+      {% if sugeridos %}
+      <ul class="escolhas">{% for linha in sugeridos %}<li><a href="{{ linha.endereco }}" hx-get="{{ linha.endereco }}"><strong>{{ linha.processo.institutional_code }}</strong> {{ linha.processo.title }}</a></li>{% endfor %}</ul>
+      <p class="ajuda">{% if quantos > sugeridos|length %}Os {{ sugeridos|length }} mais novos de {{ quantos }}. Escreva parte do código ou do título para achar outro.{% else %}Do mais novo para o mais antigo.{% endif %}</p>
+      {% else %}<p class="aviso">{% if busca %}Nenhum Processo em andamento com esse código ou título. Os encerrados e os cancelados não aparecem.{% else %}Nenhum Processo em andamento nesta unidade.{% endif %}</p>{% endif %}
+    </div>
+    {% endif %}
+    {% endif %}
+  </section>
+
+  {% if pessoa and onde_escolhido %}
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="acao" value="conferir">
+    <input type="hidden" name="unidade" value="{{ codigo_da_unidade }}">
+    {% for chave in tinha %}<input type="hidden" name="tinha" value="{{ chave }}">{% endfor %}
+    <section class="pergunta" aria-labelledby="oque-titulo">
+      <h2 id="oque-titulo" tabindex="-1"{% if foco == "oque" %} autofocus{% endif %}>O que pode fazer?</h2>
+      {% if tinha %}<p class="ajuda">Desmarcar retira o papel.</p>{% endif %}
+      {% if pela_unidade %}<p class="ajuda">Na unidade inteira, já tem: {% for papel in pela_unidade %}{{ papel.nome }}{% if not forloop.last %}, {% endif %}{% endfor %}. Isso não muda aqui.</p>{% endif %}
+      {% if comissoes %}<p class="ajuda">Também integra {% if comissoes|length > 3 %}{{ comissoes|length }} comissões{% else %}{% for membro in comissoes %}a comissão do {{ membro.processo.institutional_code }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}. Isso não muda aqui.</p>{% endif %}
+      {% for titulo, papeis in grupos %}
+      <fieldset class="grupo-de-papeis">
+        <legend>{{ titulo }}</legend>
+        {% for papel in papeis %}
+        <div class="papel-da-pessoa">
+          <input type="checkbox" id="papel-{{ papel.chave }}" name="papel" value="{{ papel.chave }}"{% if papel.chave in marcados %} checked{% elif papel.chave in ja_pode %} disabled{% endif %} aria-describedby="alcance-{{ papel.chave }}">
+          <label for="papel-{{ papel.chave }}">{{ papel.nome }}{% if papel.chave in tinha %} <span class="ja-tem">já tem</span>{% elif papel.chave in ja_pode %} <span class="ja-tem">já pode, pela unidade</span>{% endif %}</label>
+          <p id="alcance-{{ papel.chave }}">{{ papel.alcance }}</p>
+        </div>
+        {% endfor %}
+      </fieldset>
+      {% endfor %}
+    </section>
+    <p class="salvar">
+      <button type="submit" class="botao">Conferir alterações</button>
+      <a href="{{ voltar }}" class="acao">Cancelar</a>
+    </p>
+  </form>
+  {% else %}
+  <p class="pergunta por-vir">O que pode fazer? Aparece depois de escolher quem e onde.</p>
+  <p class="salvar"><a href="{{ voltar }}" class="acao">Cancelar</a></p>
+  {% endif %}
+</div>
+<script src="{% static 'interface/htmx.min.js' %}" defer></script>
+<script src="{% estatico 'interface/conceder.js' %}" defer></script>
 {% endblock %}

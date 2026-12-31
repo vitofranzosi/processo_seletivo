@@ -23,7 +23,7 @@
 
 <section aria-labelledby="no-processo-titulo" class="quem-atua">
   <h2 id="no-processo-titulo">Papéis só em um Processo</h2>
-  {% if pode_agir %}<p><a class="botao secundario" href="{% url nivel.rota %}?em=processo&amp;pessoa={{ pessoa.username }}">Dar papel em um Processo</a></p>{% endif %}
+  {% if pode_agir %}<p><a class="botao secundario" href="{% url nivel.rota_conceder %}?em=processo&amp;pessoa={{ pessoa.username }}">Dar papel em um Processo</a></p>{% endif %}
   {% if por_processo %}
   <div class="tabela-rolavel">
     <table>

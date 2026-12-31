@@ -222,7 +222,9 @@ def test_a_concessao_pela_tela_passa_pela_confirmacao_e_vale_na_requisicao_segui
 
     busca = client.post(CONCEDER, {"acao": "buscar", "termo": "beatriz"}).content.decode()
     assert "Beatriz Prado" in busca
-    assert f'href="{_papeis(bea)}"' in busca
+    assert f'href="{CONCEDER}?pessoa={bea.username}&amp;unidade=cefor"' in busca
+    escolhida = client.get(CONCEDER, {"pessoa": bea.username, "em": "unidade"})
+    assert escolhida["Location"] == _papeis(bea)
     conferencia = _conferir(client, bea)
     corpo = conferencia.content.decode()
     assert conferencia.status_code == 200
@@ -308,7 +310,7 @@ def test_a_busca_para_em_dez_e_avisa(client, admin_cefor):
         pessoa(f"servidor-{numero}", nome=f"Servidor {numero:02d}")
 
     corpo = client.post(CONCEDER, {"acao": "buscar", "termo": "servidor"}).content.decode()
-    assert corpo.count(">Escolher</a>") == 10
+    assert corpo.count('aria-label="Escolher ') == 10
     assert "Mais de 10 pessoas encontradas" in corpo
 
 
@@ -317,13 +319,13 @@ def test_a_busca_nao_mostra_o_ator_nem_inativo_nem_identificadores(client, admin
     get_user_model().objects.filter(pk=inativa.pk).update(is_active=False)
 
     resultado = client.post(CONCEDER, {"acao": "buscar", "termo": "beatriz"}).content.decode()
-    resultado = resultado.split('id="resultado-titulo"')[1]
+    resultado = resultado.split('id="achadas"')[1].split("</section>")[0]
     assert "Beatriz Prado" in resultado
     assert "beatriz.prado@ifes.edu.br" in resultado
     assert "Beatriz Inativa" not in resultado
-    # O identificador interno vai só no endereço dos papéis; o do provedor, em lugar nenhum.
+    # O identificador interno vai só no endereço da escolha; o do provedor, em lugar nenhum.
     assert re.findall(r"pessoa-[0-9a-f]{8}-", resultado) == re.findall(
-        r'href="/gestao/acessos/pessoas/(pessoa-[0-9a-f]{8}-)', resultado
+        r'(?:href|hx-get)="/gestao/acessos/conceder\?pessoa=(pessoa-[0-9a-f]{8}-)', resultado
     )
     assert '"bea"' not in resultado
     proprio = client.post(CONCEDER, {"acao": "buscar", "termo": "carlos"}).content.decode()

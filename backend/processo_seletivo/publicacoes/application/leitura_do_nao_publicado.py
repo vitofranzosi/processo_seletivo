@@ -41,7 +41,8 @@ def le_o_conteudo(ator):
     return ator is not None and ator.can(LER)
 
 
-def _conhece_todos(ator):
+def conhece_todos(ator):
+    """Quem sabe de todos os Processos da unidade, publicados ou não."""
     return ator.na_unidade(LER) or ator.na_unidade(AUDITAR)
 
 
@@ -89,7 +90,7 @@ def editais_conhecidos(ator, consulta):
 
     O escopo é de quem chama, como em toda consulta da gestão.
     """
-    if _conhece_todos(ator):
+    if conhece_todos(ator):
         return consulta
     if ator.so_pela_comissao:
         consulta = consulta.filter(_e_dela(ator, "processo"))
@@ -102,7 +103,7 @@ def processos_conhecidos(ator, consulta):
     O Processo sem Edital nenhum só aparece a quem tem o vínculo ou conhece todos: a existência dele
     já anuncia um Edital que ainda não há.
     """
-    if _conhece_todos(ator):
+    if conhece_todos(ator):
         return consulta
     if ator.so_pela_comissao:
         consulta = consulta.filter(_e_dela(ator, "pk"))
@@ -162,7 +163,7 @@ def alcance_da_retificacao(ator, retificacao_id):
 
 def conhece_o_processo(ator, processo_id):
     """Se o Processo aparece a esta pessoa (FR-3513). A quem conhece todos, sem consulta."""
-    if _conhece_todos(ator):
+    if conhece_todos(ator):
         return True
     return processos_conhecidos(
         ator,

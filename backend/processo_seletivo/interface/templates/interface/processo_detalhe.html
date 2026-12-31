@@ -66,9 +66,10 @@ da 104. O andamento de cada Edital — fase, mapa, providências — fica na pá
        excepcionais e vão para a Administração, no fim (FR-5306). {% endcomment %}
     {% if elaboravel %}
     <p class="proximo-passo"><a class="botao" href="{% url 'interface:compor' elaboravel.id %}">Elaborar o Edital {{ elaboravel.number }}/{{ elaboravel.year }}</a></p>
-    {% elif aguardando_elaboracao %}
+    {% elif aguardando_elaboracao and not preparo %}
     <p class="proximo-passo"><strong>Aguardando quem elabora</strong> para compor o Edital <a href="{% url 'interface:detalhe' aguardando_elaboracao.id %}">{{ aguardando_elaboracao.number }}/{{ aguardando_elaboracao.year }}</a>.</p>
     {% endif %}
+    {% if preparo %}{% include "interface/_preparo_do_edital.html" %}{% endif %}
     {% comment %} Todos os Editais em situação final: o próximo passo de quem pode encerrar é o
        Processo (auditoria de 17/12/2026, C14). A tela do ato diz, antes de confirmar, o que ainda
        corre nos Editais (130); aqui só se diz que o ato cabe.

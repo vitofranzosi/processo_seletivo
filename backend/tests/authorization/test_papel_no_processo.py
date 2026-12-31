@@ -267,8 +267,11 @@ def test_a_equipe_mostra_os_papeis_ao_lado_da_comissao(client, cenario, provedor
         reverse("interface:comissao", args=[cenario.alfa.processo_id])
     ).content.decode()
     linha = re.search(r'<th scope="row">Elaborador</th>.*?</tr>', corpo, re.S).group()
-    so_aqui, pela_unidade = re.findall(r"<td>(.*?)</td>", linha)
-    assert (so_aqui, pela_unidade) == ("Rui Melo", "Uma Sá")
+    quem_pode, quando = re.findall(r"<td>(.*?)</td>", linha)
+    assert quem_pode == (
+        "Rui Melo <small>só neste Processo</small><br>Uma Sá <small>pela unidade</small>"
+    )
+    assert quando == "Agora"
     assert "Dora Acessos" in corpo and "Conceder ou alterar" not in corpo
     # Noutro Processo, o Rui não aparece.
     outro = client.get(reverse("interface:comissao", args=[cenario.beta.processo_id]))
