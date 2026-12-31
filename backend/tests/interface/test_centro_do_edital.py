@@ -10,7 +10,7 @@ import pytest
 from django.urls import reverse
 
 from processo_seletivo.interface import conceitos as c
-from tests.fixtures.andamento import certame_s1
+from tests.fixtures.andamento import certame_p1, certame_s1
 from tests.fixtures.autoridades import registrar_unidade
 from tests.fixtures.edital import mudanca_de_vagas
 from tests.fixtures.publicacao import create_retification
@@ -240,3 +240,24 @@ def test_a_fase_por_lista_traz_o_roteiro_e_o_porque_recolhido(client, s1):
     assert '<ol class="cc-roteiro"' in detalhe
     assert "Congelar a relação" in detalhe and "no GPS: congelar a relação" not in detalhe
     assert detalhe.count("<summary>Entenda os passos desta fase</summary>") == 1
+
+
+def test_o_perfil_sem_inscricao_diz_o_mesmo_no_mapa_e_na_tabela(
+    client, gestor, api_client, manager_headers, process_payload, seletor_ligado
+):
+    """FR-4102 da `127`: nada a fazer, e nenhuma célula pede ato.
+
+    O mapa lia as providências, que já saíam do Perfil vazio, e a tabela lia as células, que
+    ficavam: "nada a fazer agora" ao lado de "ação: Classificar a lista" (auditoria de 31/12/2026).
+    """
+    vazio = certame_p1(
+        gestor, api_client, manager_headers, process_payload, quantos=0, distribuidas=0
+    )
+    identificar(client, "maria", [])
+    texto = centro(client, vazio["edital"], fase="classificacao").content.decode()
+
+    assert "Classificar a lista</" not in texto.split('id="listas-titulo"', 1)[1]
+    assert "acao-da-lista" not in texto
+    detalhe = texto.split('id="detalhe-da-fase"', 1)[1].split("</section>", 1)[0]
+    assert "há ação agora" not in detalhe
+    assert "Não se aplica" in detalhe
