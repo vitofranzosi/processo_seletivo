@@ -3123,12 +3123,35 @@ class _Leitor:
             # **O Perfil sem inscrição é uma linha só** (FR-4102): nada dele é providência, e o que
             # já existe (a ordem vazia emitida) continua dito como feito.
             self.providencias = [p for p in self.providencias if p.perfil_id != pid]
+            self._sem_ato_no_perfil_vazio(pontos)
         # **Só as do Perfil** (item 3 do code review do B2): as das Etapas são do Edital inteiro e
         # entrariam na linha de cada Perfil que as vê; o andamento delas está em "Etapas X de Y".
         no_perfil.providencias = [p for p in self.providencias if p.perfil_id == pid]
         no_perfil.resumo = resumo_do_perfil(no_perfil)
         no_perfil.matricula_fora = matricula_fora(no_perfil)
         return no_perfil
+
+    def _sem_ato_no_perfil_vazio(self, pontos):
+        """As células do Perfil sem inscrição, na mesma leitura das providências dele (FR-4102).
+
+        As providências já saíam, e as células ficavam: o mapa do Centro dizia "nada a fazer agora"
+        e a tabela por lista, "ação: Classificar a lista" (auditoria de 31/12/2026). Encerrado o
+        período, o que não foi feito não se aplica. Enquanto ele pode receber, o ato só não é a vez.
+        A **lista** vazia de um Perfil com inscrição é outro caso, e continua pedindo o ato (135).
+        """
+        from processo_seletivo.inscricoes.domain.periodo import ABERTO, FUTURO, SUSPENSO
+
+        pode_receber = self.periodo.estado in (ABERTO, FUTURO, SUSPENSO)
+        for ponto in pontos:
+            for chave, celula in ponto.celulas.items():
+                if pode_receber and celula.situacao in A_PRATICAR:
+                    ponto.celulas[chave] = _c(
+                        DEPOIS, natureza=celula.natureza, razao="ninguém se inscreveu neste Perfil"
+                    )
+                elif not pode_receber and celula.situacao != FEITO:
+                    ponto.celulas[chave] = _c(
+                        NAO_SE_APLICA, natureza=celula.natureza, nota="nenhuma inscrição enviada"
+                    )
 
     def _marco(self, no_perfil, marco, etapas_do_perfil, listas, expectativa):
         from processo_seletivo.classificacao.domain import faixa

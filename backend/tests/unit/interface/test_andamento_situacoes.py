@@ -943,3 +943,33 @@ def test_com_vencida_a_decidir_a_vaga_nao_e_dita_vazia():
     # E é a providência nova que o impede: sem ela, a leitura segue para a situação da vaga.
     with pytest.raises(AttributeError):
         leitor._vaga_sem_quem_a_ocupe({"id": "p"}, "m", None, {"faltando": 1, "individuais": 0})
+
+
+# ---------------------------------------------------------------------------------------------
+# O Perfil sem inscrição (127, FR-4102)
+# ---------------------------------------------------------------------------------------------
+
+
+def _perfil_vazio(estado, *celulas):
+    from types import SimpleNamespace
+
+    leitor = object.__new__(a._Leitor)
+    leitor.periodo = SimpleNamespace(estado=estado)
+    pontos = [SimpleNamespace(celulas={str(i): celula for i, celula in enumerate(celulas)})]
+    leitor._sem_ato_no_perfil_vazio(pontos)
+    return [celula.situacao for celula in pontos[0].celulas.values()]
+
+
+@pytest.mark.parametrize("estado", ["encerrado", "nao-designado"])
+def test_encerradas_as_inscricoes_nada_se_aplica_ao_perfil_vazio(estado):
+    antes = [celula(x) for x in (a.PENDENTE, a.DEPOIS, a.AGUARDA, a.IMPEDIDO, a.FEITO)]
+    assert _perfil_vazio(estado, *antes) == [a.NAO_SE_APLICA] * 4 + [a.FEITO], (
+        "o que já foi praticado continua dito como feito"
+    )
+
+
+@pytest.mark.parametrize("estado", ["futuro", "aberto", "suspenso"])
+def test_enquanto_pode_receber_inscricao_o_ato_so_nao_e_a_vez(estado):
+    """Dizer "não se aplica" no primeiro dia de inscrições seria falso: alguém ainda pode vir."""
+    antes = [celula(x) for x in (a.PENDENTE, a.DEPOIS, a.AGUARDA, a.FEITO)]
+    assert _perfil_vazio(estado, *antes) == [a.DEPOIS, a.DEPOIS, a.AGUARDA, a.FEITO]
