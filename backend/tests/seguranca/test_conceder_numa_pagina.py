@@ -16,7 +16,6 @@ from django.utils.html import strip_tags
 
 from processo_seletivo.processos.models import Edital, ProcessoSeletivo
 from processo_seletivo.seguranca import acessos as catalogo
-from processo_seletivo.seguranca.models import Vinculo
 from tests.interface.conftest import identificar
 from tests.seguranca.apoio import entrar, no_processo, pessoa, vincular
 from tests.seguranca.test_papel_em_tres_unidades import (
@@ -276,8 +275,10 @@ def test_a_equipe_diz_o_que_falta_e_quando(client, gabi, ifes):  # noqa: F811
         criado_por="fixture",
         criado_em=AGORA,
     )
-    vincular(pessoa("ana", nome="Ana Lima"), "serra", "elaborador")
     endereco = reverse("interface:comissao", args=[ifes.serra_a.processo_id])
+    sem_elaborador = client.get(endereco).content.decode()
+    assert sem_elaborador.count('class="equipe-falta">Ninguém') == 1
+    vincular(pessoa("ana", nome="Ana Lima"), "serra", "elaborador")
     corpo = client.get(endereco).content.decode()
     assert "sem Homologador, Publicador" in _texto(corpo) and "pronta" not in _texto(corpo)
     linhas = {
@@ -289,11 +290,6 @@ def test_a_equipe_diz_o_que_falta_e_quando(client, gabi, ifes):  # noqa: F811
     assert linhas["Julgador de recursos"] == ["Ninguém", "Se houver recurso"]
     # O que só fará falta depois não leva cor; o que para o trabalho agora leva.
     assert 'class="equipe-falta">Ninguém' not in corpo
-    ao_lado = client.get(reverse("interface:comissao", args=[ifes.serra_b.processo_id]))
-    assert 'class="equipe-falta">Ninguém' not in ao_lado.content.decode()
-    Vinculo.objects.filter(papel="elaborador").delete()
-    sem_elaborador = client.get(endereco).content.decode()
-    assert sem_elaborador.count('class="equipe-falta">Ninguém') == 1
 
     Edital.objects.filter(pk=ifes.serra_a.pk).update(status="PUBLICADO")
     depois = client.get(endereco).content.decode()

@@ -6,8 +6,10 @@
 {% comment %} O htmx, ao carregar, injeta um `<style>` com as regras do indicador de carregamento — que
    nenhuma tela usa —, e pode avaliar texto de atributo como código — que nenhuma tela escreve. A
    política de segurança de conteúdo recusaria os dois. Esta configuração os desliga sem script
-   embutido: o htmx a lê do `<meta>` ao iniciar (091, D-009). {% endcomment %}
-<meta name="htmx-config" content='{"includeIndicatorStyles":false,"allowEval":false}'>
+   embutido: o htmx a lê do `<meta>` ao iniciar (091, D-009). E, ao voltar para uma página que o
+   navegador não guardou, ela se recarrega inteira: trocado só o corpo, os scripts da moldura não
+   rodavam de novo, e a barra lateral perdia o botão de recolher (260). {% endcomment %}
+<meta name="htmx-config" content='{"includeIndicatorStyles":false,"allowEval":false,"refreshOnHistoryMiss":true}'>
 <title>{% block titulo %}Gestão de Processos Seletivos{% endblock %} — {{ identificacao_da_gestao.rotulo }}</title>
 {% comment %}
 A folha comum saiu deste modelo para `interface/gestao.css`, e os tokens para `shared/tokens.css` (089):

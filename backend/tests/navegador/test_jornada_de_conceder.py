@@ -120,6 +120,13 @@ def test_voltar_no_navegador_pede_a_pagina_de_novo(jornada, processo):
     pagina.go_back()
     expect(pagina.get_by_role("heading", name="Onde pode atuar?")).to_be_visible()
     expect(pagina.locator(".pessoa-encontrada")).to_contain_text("Ana Paula da Silva")
+    # A moldura continua viva: o botão da barra ainda responde.
+    antes = pagina.locator(".secoes-da-gestao").bounding_box()["width"]
+    pagina.get_by_role("button", name="Recolher a barra lateral").click()
+    pagina.wait_for_function(
+        "(l) => document.querySelector('.secoes-da-gestao').getBoundingClientRect().width < l",
+        arg=antes,
+    )
     # Nome e e-mail de servidor não ficam guardados no navegador.
     guardado = pagina.evaluate("JSON.stringify([{...localStorage}, {...sessionStorage}])")
     assert "ana.silva" not in guardado

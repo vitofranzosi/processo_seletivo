@@ -22,4 +22,4 @@ O envio já conferia a unidade (D-005 da `259`). As escolhas são leituras, e se
 
 ## D-006 — O navegador não guarda a página
 
-O htmx guarda cópia das páginas para o botão de voltar. Esta tem nome e e-mail de servidor: `hx-history` falso, e voltar a pede de novo.
+O htmx guarda cópia das páginas para o botão de voltar. Esta tem nome e e-mail de servidor: `hx-history` falso, e voltar a pede de novo, inteira (`refreshOnHistoryMiss`): trocado só o corpo, a barra lateral perdia o botão de recolher.
