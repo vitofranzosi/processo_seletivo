@@ -101,7 +101,7 @@ REQUISITOS_DA_ABERTURA = (
         INSTITUCIONAL,
         COM_A_INSTITUICAO,
         "Pendente",
-        "Inclui o que o serviço de IA registra e por quanto tempo se guarda cada conversa.",
+        "Inclui o que o serviço de IA e as cópias de segurança guardam, e quem lê as perguntas.",
     ),
     Requisito(
         "RA-4",
@@ -173,8 +173,8 @@ REQUISITOS_DA_ABERTURA = (
         "Retenção própria dos registros da página pública",
         DE_SOFTWARE,
         COM_O_GPS,
-        "Pendente",
-        "Depende do prazo que o encarregado de dados definir.",
+        "Parcial",
+        "O GPS já apaga as perguntas no prazo proposto, de 90 dias. Falta aprovar o prazo.",
     ),
 )
 PENDENTES_DA_ABERTURA = tuple(item for item in REQUISITOS_DA_ABERTURA if not item.cumprido)

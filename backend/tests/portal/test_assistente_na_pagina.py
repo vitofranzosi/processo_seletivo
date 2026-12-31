@@ -9,17 +9,23 @@ Prende o que a entrega promete e o que ela não pode abrir:
 """
 
 import re
+from datetime import date, timedelta
 
 import pytest
+from django.db import connection
 from django.test import Client
 from django.urls import reverse
+from django.utils import timezone
 
+from processo_seletivo.duvidas.application import uso
+from processo_seletivo.duvidas.domain import retencao
 from processo_seletivo.duvidas.domain.estruturas_do_piloto import (
     PAGINA,
     RESPOSTA_DA_SUGESTAO,
     TELA,
 )
 from processo_seletivo.duvidas.models import TrocaDoPiloto
+from processo_seletivo.shared.tempo import ZONA
 from tests.fixtures.corpus import publicar_do_corpus
 from tests.fixtures.inferencia import devolucao, saida
 from tests.fixtures.inferencia_corpus import fonte
@@ -226,6 +232,86 @@ def test_mostrar_a_pagina_nao_grava_conversa_na_sessao(client, edital_91, ligada
     client.post(_envio(edital_91, "sugestao"), {"sugestao": "P-05", "perfil": "INF-BJN"})
 
     assert str(edital_91.id) in client.session["assistente_do_edital"]
+
+
+def _comecou_ha(client, edital, dias):
+    """A conversa da sessão, e as trocas dela, como se tivessem começado há tantos dias."""
+    sessao = client.session
+    dia = timezone.now().astimezone(ZONA).date() - timedelta(days=dias)
+    sessao["assistente_do_edital_inicios"] = {str(edital.id): dia.isoformat()}
+    sessao.save()
+    TrocaDoPiloto.objects.update(criada_em=timezone.now() - timedelta(days=dias))
+
+
+def _da_sessao(client, edital):
+    return client.session["assistente_do_edital"][str(edital.id)]
+
+
+def test_a_conversa_termina_antes_de_as_perguntas_dela_sairem(client, edital_91, ligada):
+    """258, FR-16209: a mesma chave recomeçaria a ordem do 1, e se contaria duas vezes."""
+    envio = {"sugestao": "P-05", "perfil": "INF-BJN"}
+    client.post(_envio(edital_91, "sugestao"), envio)
+    primeira = _da_sessao(client, edital_91)
+    limite = retencao.VALIDADE_DA_CONVERSA.days
+
+    _comecou_ha(client, edital_91, limite - 1)
+    client.post(_envio(edital_91, "sugestao"), envio)
+    assert _da_sessao(client, edital_91) == primeira
+    assert list(TrocaDoPiloto.objects.values_list("ordem", flat=True)) == [1, 2]
+
+    _comecou_ha(client, edital_91, limite)
+    client.post(_envio(edital_91, "sugestao"), envio)
+    segunda = _da_sessao(client, edital_91)
+    assert segunda != primeira
+    assert TrocaDoPiloto.objects.get(conversa=segunda).ordem == 1
+    # E a nova continua sendo a mesma nos envios seguintes.
+    client.post(_envio(edital_91, "sugestao"), envio)
+    assert TrocaDoPiloto.objects.filter(conversa=segunda).count() == 2
+
+
+@pytest.mark.skipif(connection.vendor != "postgresql", reason="a soma é SQL do PostgreSQL")
+def test_o_envio_que_nao_grava_nao_mantem_viva_a_conversa_apagada(client, edital_91, ligada):
+    """A sugestão que pede a opção volta sem gravar; contada dali, a conversa sobreviveria à
+    limpeza e entraria duas vezes na conta."""
+    envio = {"sugestao": "P-05", "perfil": "INF-BJN"}
+    client.post(_envio(edital_91, "sugestao"), envio)
+    primeira = _da_sessao(client, edital_91)
+    _comecou_ha(client, edital_91, 80)
+    client.post(_envio(edital_91, "sugestao"), {"sugestao": "P-05"})  # "Para qual opção?"
+    assert TrocaDoPiloto.objects.count() == 1
+
+    inicio = client.session["assistente_do_edital_inicios"][str(edital_91.id)]
+    assert date.fromisoformat(inicio) == timezone.now().astimezone(ZONA).date() - timedelta(days=80)
+    _comecou_ha(client, edital_91, 95)
+    assert uso.apagar_vencidas() == 1
+    client.post(_envio(edital_91, "sugestao"), envio)
+
+    assert _da_sessao(client, edital_91) != primeira
+    assert uso.numeros(edital_91.pk).conversas == 2  # duas conversas, com duas chaves
+
+
+def test_nova_conversa_comeca_a_contar_dali(client, edital_91, ligada):
+    envio = {"sugestao": "P-05", "perfil": "INF-BJN"}
+    client.post(_envio(edital_91, "sugestao"), envio)
+    _comecou_ha(client, edital_91, 200)
+
+    client.post(_envio(edital_91, "nova"))
+    nova = _da_sessao(client, edital_91)
+    client.post(_envio(edital_91, "sugestao"), envio)
+
+    assert _da_sessao(client, edital_91) == nova
+
+
+@pytest.mark.parametrize("marca", ["", "ontem", None, 3])
+def test_marca_ilegivel_na_sessao_nao_quebra_o_envio(client, edital_91, ligada, marca):
+    envio = {"sugestao": "P-05", "perfil": "INF-BJN"}
+    client.post(_envio(edital_91, "sugestao"), envio)
+    sessao = client.session
+    sessao["assistente_do_edital_inicios"] = {str(edital_91.id): marca}
+    sessao.save()
+
+    assert client.post(_envio(edital_91, "sugestao"), envio).status_code == 302
+    assert TrocaDoPiloto.objects.values("conversa").distinct().count() == 1
 
 
 def test_nova_conversa_tem_teto_por_sessao_e_edital(client, edital_91, ligada, settings):

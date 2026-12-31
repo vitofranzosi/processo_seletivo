@@ -2826,6 +2826,12 @@ e a falha do primeiro impedia os outros dois. No comando, a falha de uma parte n
 outras; a saída diz qual falhou, e o comando sai com erro, para o alerta tocar. É o paliativo do gap
 I-5: sessões e desafios não têm outra rotina no projeto.
 
+Desde a `258`, ele também apaga as perguntas feitas ao assistente na página pública, 89 dias depois de
+cada uma, e guarda só as contagens. O prazo de 90 dias que se diz ao candidato é proposta ao encarregado
+de dados. **As cópias de segurança não entram nisso**: um dump ou um ponto de restauração guarda o texto
+pelo tempo dele, e uma restauração traz de volta o que já tinha saído, até a limpeza seguinte. Alinhe as
+duas retenções (B-2).
+
 **Os avisos aos candidatos** (`066`, §16.4): o despacho envia desde a primeira execução, porque
 `AVISOS_AOS_CANDIDATOS` vem ligada por padrão.
 

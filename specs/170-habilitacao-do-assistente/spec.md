@@ -518,7 +518,8 @@ Cada caso aqui é requisito, e aponta o requisito que o governa.
   MUST ser criada nesta entrega. Em produção, a página pública fechada (FR-7519) impede que conversa
   de visitante seja gravada.
   *Revisto em 30/12/2026 pela `257`:* continuam na mesma tabela e sem identidade, agora com origem
-  própria, e a exclusão do piloto (FR-7534) deixou de alcançá-las. Nada as exclui até o `RA-12`.
+  própria, e a exclusão do piloto (FR-7534) deixou de alcançá-las. Desde a `258`, elas têm retenção
+  própria, com o prazo à espera do encarregado (`RA-3`, `RA-12`).
 
 #### Documentação
 

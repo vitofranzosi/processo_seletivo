@@ -87,6 +87,12 @@ def _experimentos():
     return f"{apagar_vencidos()} experimentos do assistente"
 
 
+def _perguntas_dos_visitantes():
+    from processo_seletivo.duvidas.application.uso import apagar_vencidas
+
+    return f"{apagar_vencidas()} perguntas de visitantes"
+
+
 PARTES = (
     ("sessões", _sessoes),
     ("pedidos de código", _pedidos_de_codigo),
@@ -97,6 +103,7 @@ PARTES = (
     ("envios", _envios),
     ("conferências de IA", _conferencias_de_ia),
     ("experimentos", _experimentos),
+    ("perguntas de visitantes", _perguntas_dos_visitantes),
 )
 
 
