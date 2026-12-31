@@ -12,12 +12,14 @@
 
 ## Entrega 2 — A página e as mensagens
 
-- [ ] T008 A página: resumo, lista com filtros, tipos e partes
-- [ ] T009 O acesso e o link no Edital
-- [ ] T010 As duas frases do painel do candidato
-- [ ] T011 Navegador, em tela larga e a 375 px, com capturas
+- [X] T008 A página: resumo, lista com filtros, tipos e partes
+- [X] T009 O acesso e o link no Edital
+- [X] T010 As duas frases do painel do candidato
+- [X] T011 Navegador, em tela larga e a 375 px, com capturas
+- [X] T014 Todas as perguntas, e os dois percentuais
 
 ## Fora do código
 
 - [ ] T012 O encarregado: o prazo, quem lê e as cópias de segurança (`RA-3`)
 - [ ] T013 Quem administra o LiteLLM: o que ele registra
+- [ ] T015 O setor: as demandas de esclarecimento por 1.000 inscrições das edições anteriores, e quem as conta daqui em diante

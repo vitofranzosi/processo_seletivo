@@ -108,4 +108,5 @@ envia.
       {% endif %}
     </div>
     <p>As respostas podem conter erros; vale o texto do Edital.</p>
+    {% if guardada_por_dias %}<p>Não informe seu nome, CPF ou outros dados pessoais. Suas perguntas podem ser consultadas pela equipe responsável pela seleção e ficam armazenadas por até {{ guardada_por_dias }} dias.</p>{% endif %}
   </div>

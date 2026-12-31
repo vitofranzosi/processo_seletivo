@@ -1,0 +1,26 @@
+/* "Dúvidas dos visitantes" (258): os filtros e a lista. O resumo, as tabelas e as marcas são os comuns. */
+.filtros-das-duvidas{display:flex;flex-wrap:wrap;gap:.4rem;margin:.75rem 0}
+.filtros-das-duvidas a{display:inline-flex;align-items:center;gap:.35rem;padding:.3rem .75rem;
+  border:1px solid var(--borda);border-radius:999px;background:var(--branco);color:var(--texto);
+  text-decoration:none;font-size:.875rem}
+.filtros-das-duvidas a:hover{background:var(--fundo)}
+.filtros-das-duvidas a[aria-current="page"]{border-color:var(--verde);background:var(--verde-claro);
+  color:var(--verde-escuro);font-weight:600}
+.quantidade-do-filtro{font-variant-numeric:tabular-nums;color:inherit}
+
+.lista-de-duvidas{list-style:none;margin:0 0 .75rem;padding:0;background:var(--branco);
+  border:1px solid var(--borda);border-radius:6px}
+.lista-de-duvidas>li+li{border-top:1px solid var(--borda)}
+.lista-de-duvidas summary{cursor:pointer;padding:.65rem 1rem;line-height:1.6}
+.pergunta-feita{font-weight:600;overflow-wrap:anywhere}
+.marcas-da-duvida{display:block;margin-top:.15rem}
+.marcas-da-duvida .situacao{white-space:normal}
+.nao-esclareceu{background:var(--vermelho-fundo);color:var(--vermelho)}
+.esclareceu{background:var(--verde-claro);color:var(--verde-escuro)}
+.duvida-aberta{padding:0 1rem .85rem;overflow-wrap:anywhere}
+.duvida-aberta h3{margin:.75rem 0 .25rem;font-size:.875rem}
+.duvida-aberta blockquote{margin:.4rem 0;padding:.3rem .75rem;border-left:3px solid var(--verde)}
+.texto-da-resposta{margin:.15rem 0 .4rem;white-space:pre-line}
+.trechos-apontados{margin:0;padding-left:1.15rem}
+.trechos-apontados mark{background:var(--verde-claro);color:inherit}
+.limites-dos-numeros summary{cursor:pointer;font-weight:600}

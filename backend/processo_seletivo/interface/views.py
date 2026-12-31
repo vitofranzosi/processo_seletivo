@@ -230,6 +230,7 @@ from processo_seletivo.interface import (
     conferencia_do_texto,
     continuidade,
     demonstracao,
+    duvidas_dos_visitantes,
     encerramento,
     forms,
     identidade,
@@ -4741,10 +4742,14 @@ class LeituraDoEdital:
     suspensao_no_centro: object = None
 
 
-def _assistente_na_pagina_publica(edital):
+def _assistente_na_pagina_publica(edital, ator):
     if habilitacao_do_assistente.em_producao():
         return None
-    return {"ato": habilitacao_do_assistente.estado_do_edital(edital.id)}
+    return {
+        "ato": habilitacao_do_assistente.estado_do_edital(edital.id),
+        # O link para o que os visitantes perguntaram, só a quem a página abre (258, FR-16212).
+        "ve_as_duvidas": duvidas_dos_visitantes.pode_ver(ator, edital),
+    }
 
 
 def _leitura_do_edital(request, ator, edital):
@@ -4789,7 +4794,7 @@ def _leitura_do_edital(request, ator, edital):
         and ator.can(PERMISSAO_DO_PILOTO),
         # A página pública deste Edital aberta ao assistente, ou não (170, FR-7522): o que a página
         # pública, aberta a todos, já mostra. `None` em produção, onde ela não abre (FR-7519).
-        assistente_na_pagina_publica=_assistente_na_pagina_publica(edital),
+        assistente_na_pagina_publica=_assistente_na_pagina_publica(edital, ator),
         # **O aviso de conteúdo imutável cala quando a ação está oferecida** (037, `FR-541b`):
         # dizer "peça a alguém" ao lado do botão que a pessoa pode clicar ensina a desconfiar
         # da tela. A pergunta é a **mesma** que decidiu se `Retificar` entrou em `conjunto`, e

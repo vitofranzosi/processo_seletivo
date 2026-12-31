@@ -92,7 +92,8 @@ TEXTO_PARA_O_CANDIDATO = {
 
 #: A cobertura que a resposta declara, quando não é a resposta inteira (`070`, `FR-1421`).
 NOTA_DO_TIPO = {
-    NAO_INFORMA: "O Edital não traz esta informação.",
+    # Do assistente, e não do Edital: ele pode não ter achado o que está lá (258, FR-16226).
+    NAO_INFORMA: "Não encontrei essa informação no Edital.",
     DEPENDE_DA_LEITURA: "A resposta depende da leitura do texto do Edital, nas fontes abaixo.",
     FONTES_DIVERGENTES: "O Edital traz informações divergentes sobre isto. Confira as fontes.",
     DETALHE_EM_ANEXO: "O detalhe está num anexo do Edital.",
@@ -290,6 +291,11 @@ def _mensagem(troca, *, versao_vigente, mudanca=""):
         _fonte_do_piloto(fonte, excertos) for fonte in todas if not fonte.get("aviso_da_aplicacao")
     ]
     return mensagem
+
+
+def mensagem(troca, *, versao_vigente):
+    """A troca como o candidato a leu, para quem a lê na gestão (258)."""
+    return _mensagem(troca, versao_vigente=versao_vigente)
 
 
 def _marco_de_versao(atos):

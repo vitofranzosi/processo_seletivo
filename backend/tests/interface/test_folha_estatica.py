@@ -428,6 +428,8 @@ QUEM_CARREGA = {
         "formalizacao_recusa.html",
         "formalizacao_definicao.html",
     },
+    # O que os visitantes perguntaram ao assistente (258).
+    "interface/telas/duvidas-dos-visitantes.css": {"duvidas_dos_visitantes.html"},
     # O diagnóstico do ambiente (224): a página e a confirmação da mensagem de teste.
     "interface/telas/diagnostico-do-ambiente.css": {
         "diagnostico_do_ambiente.html",
