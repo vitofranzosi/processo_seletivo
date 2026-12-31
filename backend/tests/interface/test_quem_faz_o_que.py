@@ -99,7 +99,7 @@ def test_o_bloco_fica_depois_da_primeira_dobra_e_recolhido(client, p1):
     """FR-6900 (R-3 da revisão de 21/12): depois da grade, antes de "Onde cada lista está"."""
     texto = centro(client, p1["edital"]).content.decode()
     grade, bloco, listas = (
-        texto.index('class="cc-grade"'),
+        texto.index('class="cc-grade cc-grade-das-acoes'),
         texto.index('id="quem-faz-o-que"'),
         texto.index('id="listas-titulo"'),
     )

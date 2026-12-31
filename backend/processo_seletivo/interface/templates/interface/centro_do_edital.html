@@ -6,7 +6,7 @@
 {% comment %}
 O Centro de Controle do Edital (136). Uma página de leitura sobre o andamento da 127, em quatro
 camadas: onde estamos e o mapa; o que fazer agora e o detalhe da fase consultada; onde cada lista
-está; administração e histórico. A composição é de `centro.py`, e os textos, de `conceitos.py`.
+está; documentos, consultas e histórico. A composição é de `centro.py`, e os textos, de `conceitos.py`.
 Nenhum botão daqui pratica ato: todos levam à tela real, que autoriza e recusa.
 
 É a página do Edital quando há andamento (138, FR-4860): a rota do Edital a desenha, e o detalhe de
@@ -26,9 +26,11 @@ antes fica por um ciclo na página anterior, por um link só, no fim da administ
     <p class="cc-onde-frase"><span class="cc-onde-rotulo">Onde estamos</span> {{ centro.onde }}</p>
     {% if centro.onde_detalhe %}<p class="cc-onde-detalhe">{{ centro.onde_detalhe }}</p>{% endif %}
   </div>
+  {% comment %} O atalho para as ações (262, UX-5101): só onde o mapa empilha e as empurra para fora da primeira tela. Âncora, e não script. {% endcomment %}
+  {% if centro.quantas_suas %}<p class="cc-atalho"><a class="botao" href="#agora-titulo">Ir para {% if centro.quantas_suas == 1 %}a sua ação{% else %}as suas {{ centro.quantas_suas }} ações{% endif %} <span aria-hidden="true">↓</span></a></p>{% endif %}
   {% comment %} Três estados, e não um selo só (FR-4720): "Publicado" responde à situação administrativa e cala sobre a seleção. {% endcomment %}
   <dl class="cc-estados">
-    <div><dt>Situação administrativa</dt><dd><span class="situacao s-{{ edital.status }}">{{ edital.status|situacao }}</span> <span class="cc-fraco">Processo {{ edital.processo.status|situacao|lower }}</span></dd></div>
+    <div><dt>Situação administrativa</dt><dd><span class="situacao s-{{ edital.status }}">{{ edital.status|situacao }}</span> <span class="cc-fraco">Processo {{ edital.processo.status|situacao|lower }}</span>{% if documentos %} · <a href="#documentos-publicados">{{ documentos|length }} documento{{ documentos|length|pluralize }} publicado{{ documentos|length|pluralize }}</a>{% endif %}</dd></div>
     {% if linha_da_validade %}<div><dt>Validade</dt><dd>{{ linha_da_validade }} <a class="acao" href="{% url 'interface:validade-do-processo-seletivo' edital.id %}">Ver a validade</a></dd></div>{% endif %}
     <div><dt>Inscrições</dt><dd>{{ linha_das_inscricoes }}{% if suspensao_no_centro.retomar %} <a class="acao" href="{{ suspensao_no_centro.retomar }}">Retomar as inscrições</a>{% endif %}</dd></div>
     <div><dt>Seu papel aqui</dt><dd>{{ centro.papel }}</dd></div>
@@ -88,18 +90,21 @@ A fase **consultada** é a que a pessoa abriu para ler, e não uma fase do Edita
         </ul>
       </div>
     </div>
-    <p>Várias fases podem estar em curso ao mesmo tempo, porque cada lista anda no seu ritmo. A fase com o contorno destacado é a que você abriu para ler, e não uma fase do Edital.</p>
+    <p>Várias fases podem estar em curso ao mesmo tempo, porque cada lista anda no seu ritmo. Abra uma fase para ver os passos dela, lista a lista: o contorno destacado marca a que você abriu, e não uma fase do Edital.</p>
   </details>
 </nav>
 
-<div class="cc-grade">
+{% comment %} As ações à esquerda, e "Precisa fazer outra coisa?" ao lado, na primeira dobra (198, FR-10016). O detalhe da fase saiu da grade: só aparece quando a pessoa escolhe uma (262, FR-16602). {% endcomment %}
+<div class="cc-grade cc-grade-das-acoes{% if not intencoes %} uma-coluna{% endif %}">
 {# ===================== O que fazer agora (camada B) ===================== #}
 <section class="cartao cc-agora" aria-labelledby="agora-titulo">
-  <h2 id="agora-titulo">O que fazer agora</h2>
+  <h2 id="agora-titulo" tabindex="-1">O que fazer agora</h2>
   {% if not centro.tem_algo %}
   <p class="nada-em-aberto"><strong>Nada em aberto:</strong> {{ porque_nada }}.</p>
   {% elif not centro.tem_sua %}
-  <p class="cc-nenhuma-sua"><strong>Nenhuma ação é sua agora.</strong>{% if centro.de_outros %} As disponíveis estão com outros papéis, abaixo.{% endif %}</p>
+  {% if centro.a_resolver %}<p class="cc-nenhuma-sua"><strong>{{ centro.o_que_resolver }}</strong> {% if centro.ha_caminho_para_resolver %}O caminho está em “Quem resolve”, abaixo.{% else %}O motivo está em “Por quê”, abaixo.{% endif %}</p>
+  {% else %}<p class="cc-nenhuma-sua"><strong>Nada depende de você neste Edital agora.</strong> O que é seu em outros Editais está em <a href="{% url 'interface:minhas-etapas' %}">Minhas atividades</a>.</p>{% endif %}
+  {% with proxima=centro.proxima_data %}{% if proxima %}<p class="cc-proxima-data">Próxima data: <strong>{{ proxima.0 }}</strong> — {{ proxima.1 }}.</p>{% endif %}{% endwith %}
   {% endif %}
 
   {% if centro.destaque %}{% with item=centro.destaque.item %}
@@ -116,8 +121,9 @@ A fase **consultada** é a que a pessoa abriu para ler, e não uma fase do Edita
       <p><strong>Ao confirmar.</strong> {{ item.conceito.ao_confirmar }}</p>
     {% passo_a_passo %}</details>{% endif %}
   </article>
-  {% endwith %}{% elif centro.sem_destaque %}
-  <p class="cc-sem-destaque">{{ centro.sem_destaque }}</p>
+  {% endwith %}{% elif centro.sem_destaque or centro.retificacoes_suas %}
+  <h3 class="cc-subtitulo">{% if centro.quantas_suas == 1 %}Sua ação{% else %}Suas ações · {{ centro.quantas_suas }}{% endif %}</h3>
+  {% if centro.sem_destaque %}<p class="cc-sem-destaque">{{ centro.sem_destaque }}</p>{% endif %}
   {% endif %}
 
   {% comment %} A Retificação que espera a pessoa conta como ação dela (104, FR-2819), com o texto e o destino da faixa da Lista e do detalhe — o mesmo resumo da 103 —, para que os três não divirjam. {% endcomment %}
@@ -125,28 +131,51 @@ A fase **consultada** é a que a pessoa abriu para ler, e não uma fase do Edita
   <p class="bastao"><strong>Uma Retificação deste Edital aguarda você:</strong> <a href="{{ item.url }}">{{ item.ato_na_lista }}</a> ({{ item.rotulo_situacao }}).</p>
   {% endfor %}
 
-  {% if centro.demais_suas %}
-  <h3 class="cc-subtitulo">{% if centro.destaque %}Também sua{% else %}Suas ações{% endif %}</h3>
+  {% if centro.acoes %}
+  {% comment %} Uma linha por ato e destino, agrupadas por fase (262, FR-16600, FR-16601). O botão tem o verbo do ato e o mesmo peso em todas: o GPS não sabe qual vem antes, e a que ele sabe é o destaque. A explicação de cada ato vem uma vez, no fim. {% endcomment %}
+  {% if centro.destaque %}<h3 class="cc-subtitulo">Também {% if centro.demais_suas|length == 1 %}sua{% else %}suas · {{ centro.demais_suas|length }}{% endif %}</h3>{% endif %}
+  {% for nome_da_fase, linhas in centro.acoes %}
+  <h4 class="cc-rotulo-pequeno cc-fase-das-acoes">{{ nome_da_fase }}</h4>
   <ul class="cc-providencias">
-    {% for item in centro.demais_suas %}
+    {% for acao in linhas %}
+    {% if acao.linhas %}
+    {% comment %} O mesmo ato em muitas telas: os lugares sob demanda, cada um com o link dele (262, FR-16601). {% endcomment %}
     <li class="cc-providencia sua">
-      <p class="cc-rotulo-pequeno"><span class="marca-sua">Sua</span> {{ item.fase }}</p>
-      <p class="cc-ato">{% if item.p.url %}<a href="{{ item.p.url }}">{{ item.titulo }}</a>{% else %}{{ item.titulo }}{% endif %}</p>
-      <p class="cc-onde-da-acao">{{ item.p.onde_por_extenso }}{% if item.p.ate %} · até {{ item.p.ate|date:"d/m/Y" }}{% endif %}{% if item.no_gps %} · <span class="cc-no-gps">no GPS: {{ item.no_gps|inicial_minuscula }}</span>{% endif %}</p>
-      {% if item.p.nota %}<p class="cc-nota-da-acao">{{ item.p.nota|capfirst }}.</p>{% endif %}
-      {% if item.conceito %}<p class="cc-curta">{{ item.conceito.curta }}</p>{% endif %}
-      {% if item.paralela %}<p class="cc-paralela">{{ item.paralela }}</p>{% endif %}
-      {% if item.conceito %}<details class="cc-entenda"><summary>Entenda o ato</summary>
-        <p><strong>Por quê.</strong> {{ item.conceito.porque }}</p>
-        <p><strong>Ao confirmar.</strong> {{ item.conceito.ao_confirmar }}</p>
-      </details>{% endif %}
+      <p class="cc-ato">{{ acao.titulo }}</p>
+      {% if acao.primeira.no_gps %}<p class="cc-no-gps">no GPS: {{ acao.primeira.no_gps|inicial_minuscula }}</p>{% endif %}
+      {% if acao.primeira.p.ate %}<p><span class="cc-marca espera"><span aria-hidden="true">◷</span> até {{ acao.primeira.p.ate|date:"d/m/Y" }}</span></p>{% endif %}
+      {% if acao.primeira.paralela %}<p class="cc-paralela">{{ acao.primeira.paralela }}</p>{% endif %}
+      <details class="cc-recolhido"><summary>Ver as {{ acao.quantas }}</summary>
+        <ul class="cc-lista-simples">{% for linha in acao.linhas %}<li>{% if linha.primeira.p.url %}<a href="{{ linha.primeira.p.url }}">{{ linha.onde }}</a>{% else %}{{ linha.onde }}{% endif %}{% if linha.quantas > 1 %} <span class="cc-fraco">({{ linha.quantas }} ações)</span>{% endif %}</li>{% endfor %}</ul>
+      </details>
     </li>
+    {% else %}
+    <li class="cc-providencia sua cc-linha-de-acao">
+      <div class="cc-texto-da-acao">
+        <p class="cc-ato">{{ acao.titulo }}</p>
+        <p class="cc-onde-da-acao">{% if acao.quantas > 1 %}{{ acao.quantas }} ações: {% endif %}{{ acao.onde }}{% if acao.primeira.no_gps %} · <span class="cc-no-gps">no GPS: {{ acao.primeira.no_gps|inicial_minuscula }}</span>{% endif %}</p>
+        {% if acao.primeira.p.ate %}<p><span class="cc-marca espera"><span aria-hidden="true">◷</span> até {{ acao.primeira.p.ate|date:"d/m/Y" }}</span></p>{% endif %}
+        {% if acao.primeira.paralela %}<p class="cc-paralela">{{ acao.primeira.paralela }}</p>{% endif %}
+      </div>
+      {% if acao.primeira.p.url %}<a class="acao" href="{{ acao.primeira.p.url }}" aria-label="{{ acao.verbo }}: {{ acao.titulo }} — {{ acao.onde }}">{{ acao.verbo }}</a>{% endif %}
+    </li>
+    {% endif %}
     {% endfor %}
   </ul>
+  {% endfor %}
+  {% if centro.explicacoes %}
+  <details class="cc-entenda">{% if centro.explicacoes|length == 1 %}<summary>Entenda o ato</summary>{% else %}<summary>Entenda estes atos</summary>{% endif %}
+    <dl class="cc-passos-explicados">
+      {% for titulos, conceito in centro.explicacoes %}<dt>{{ titulos|join:" · " }}</dt><dd>{{ conceito.curta }} <strong>Por quê.</strong> {{ conceito.porque }} <strong>Ao confirmar.</strong> {{ conceito.ao_confirmar }}</dd>{% endfor %}
+    </dl>
+  </details>
+  {% endif %}
   {% endif %}
 
   {% if centro.impedidas or centro.aguardando %}
-  <h3 class="cc-subtitulo">Esperando um prazo, uma resposta ou uma correção</h3>
+  {% comment %} Quem não tem ato no Edital lê a próxima data, e abre a espera se quiser (262, FR-16605). O número fica no resumo. Quem resolve um impedimento o lê aberto. {% endcomment %}
+  {% if centro.tem_sua or centro.a_resolver %}<h3 class="cc-subtitulo">Esperando um prazo, uma resposta ou uma correção</h3>
+  {% else %}<details class="cc-recolhido"><summary>Esperando um prazo, uma resposta ou uma correção · {{ centro.quantas_esperam }}</summary>{% endif %}
   <ul class="cc-providencias">
     {% for item in centro.impedidas %}
     <li class="cc-providencia {% if item.p.advertencia %}aguardando{% else %}impedida{% endif %}">
@@ -166,15 +195,17 @@ A fase **consultada** é a que a pessoa abriu para ler, e não uma fase do Edita
     </li>
     {% endfor %}
   </ul>
+  {% if not centro.tem_sua and not centro.a_resolver %}</details>{% endif %}
   {% endif %}
 
   {% if centro.de_outros %}
-  <h3 class="cc-subtitulo">Com outros papéis</h3>
+  <details class="cc-recolhido"><summary>Com outras pessoas · {{ centro.de_outros|length }}{% if centro.quem_sao_os_outros %}: {{ centro.quem_sao_os_outros }}{% endif %}</summary>
   <ul class="cc-providencias compactas">
     {% for item in centro.de_outros %}
-    <li class="cc-providencia de-outro"><strong>{{ item.p.texto_do_papel }}:</strong> {{ item.titulo_no_meio_da_frase }} <span class="cc-onde-da-acao">— {{ item.p.onde_por_extenso }}</span> <span class="cc-fraco">({{ item.fase }})</span>{% if item.p.url %} {% comment %} O Gestor pode agir onde a condução é da presidência (196, Q-MA-1): o ato não é dele, e o caminho continua. {% endcomment %}<a href="{{ item.p.url }}">Abrir a tela do ato</a>{% endif %}</li>
+    <li class="cc-providencia de-outro"><strong>{{ item.p.texto_do_papel }}:</strong> {{ item.titulo_no_meio_da_frase }} <span class="cc-onde-da-acao">— {{ item.p.onde_por_extenso }}{% if item.no_gps %} · no GPS: {{ item.no_gps|inicial_minuscula }}{% endif %}</span> <span class="cc-fraco">({{ item.fase }})</span>{% if item.p.url %} {% comment %} O Gestor pode agir onde a condução é da presidência (196, Q-MA-1): o ato não é dele, e o caminho continua. {% endcomment %}<a href="{{ item.p.url }}">Abrir a tela do ato</a>{% endif %}</li>
     {% endfor %}
   </ul>
+  </details>
   {% endif %}
 
   {% comment %} A "Atenção" das Etapas declaradas que nenhum ato do GPS consome (127, FR-4087), como no detalhe. {% endcomment %}
@@ -185,9 +216,11 @@ A fase **consultada** é a que a pessoa abriu para ler, e não uma fase do Edita
   {% endfor %}
 </section>
 
-{% comment %} "Precisa fazer outra coisa?" (198) vem na coluna do detalhe, abaixo dele: na de "O que fazer agora" ela se alongava com a outra em branco (225, FR-12760). A ordem do HTML é a visual, no largo e no estreito. {% endcomment %}
-<div class="cc-coluna-da-fase">
-{# ===================== O detalhe da fase consultada (camada B) ===================== #}
+{% if intencoes %}{% include "interface/_por_intencao.html" %}{% endif %}
+</div>
+
+{# ===================== O detalhe da fase que a pessoa escolheu (camada B) ===================== #}
+{% if fase %}
 <section class="cartao cc-detalhe" id="detalhe-da-fase" aria-labelledby="detalhe-titulo">
   <p class="cc-rotulo-pequeno">Fase consultada</p>
   <h2 id="detalhe-titulo"><span class="cc-sinal" aria-hidden="true">{{ fase.sinal }}</span> {{ fase.nome }} <span class="cc-andamento-da-fase f-{{ fase.andamento }}">{{ fase.rotulo }}</span></h2>
@@ -230,8 +263,9 @@ A fase **consultada** é a que a pessoa abriu para ler, e não uma fase do Edita
   <p class="cc-fraco">Este Edital não tem esta fase.</p>
   {% else %}
   {% for fp in fase.perfis %}
-  <div class="cc-perfil-na-fase">
-    {% if fase.perfis|length > 1 %}<h3>{{ fp.perfil.nome }}</h3>{% endif %}
+  {% if fase.muitas_vagas %}<details class="cc-perfil-na-fase cc-perfil-recolhido"><summary><h3>{{ fp.perfil.nome }}</h3> {% include "interface/_marca_da_fase_na_lista.html" with fl=fp.agora %}</summary>
+  {% else %}<div class="cc-perfil-na-fase">
+    {% if fase.perfis|length > 1 %}<h3>{{ fp.perfil.nome }}</h3>{% endif %}{% endif %}
     <ol class="cc-roteiro" aria-label="Os passos desta fase, na ordem{% if fase.perfis|length > 1 %} — {{ fp.perfil.nome }}{% endif %}">
       {% for passo in fp.roteiro %}
       <li class="f-{{ passo.andamento }}{% if passo.tem_acao %} com-acao{% endif %}">
@@ -239,7 +273,7 @@ A fase **consultada** é a que a pessoa abriu para ler, e não uma fase do Edita
         <span class="cc-roteiro-texto">
           <span class="cc-roteiro-nome">{{ passo.simples }}</span>{% if passo.mostra_o_termo %} <span class="cc-no-gps">no GPS: {{ passo.termo }}</span>{% endif %}
           <span class="cc-roteiro-situacao"><span aria-hidden="true">{{ passo.sinal }}</span> {{ passo.rotulo }}{% if passo.andamento == 'nao_iniciada' and passo.razao %}: {{ passo.razao }}{% endif %}{% if passo.tem_acao %} · <strong>há ação agora</strong>{% endif %}{% if not passo.unico and passo.total > 1 %} · {{ passo.feitas }} de {{ passo.total }} listas{% elif passo.alcance %} · só para quem se inscreveu em {{ passo.alcance }}{% elif passo.unico and passo.total > 1 %} · vale para todas as listas{% endif %}</span>
-          <span class="cc-curta">{{ passo.curta }}</span>
+          {% ifchanged passo.curta %}<span class="cc-curta">{{ passo.curta }}</span>{% endifchanged %}
         </span>
       </li>
       {% endfor %}
@@ -249,7 +283,7 @@ A fase **consultada** é a que a pessoa abriu para ler, e não uma fase do Edita
       <caption>{{ fp.perfil.nome }} · {{ fp.perfil.forma }} · {{ fp.perfil.inscritos }} inscriç{{ fp.perfil.inscritos|pluralize:"ão,ões" }} — por lista</caption>
       <thead><tr><th scope="col">Lista</th>{% for nome in fp.passos %}<th scope="col">{{ nome }}</th>{% endfor %}</tr></thead>
       <tbody>
-        {% for lst in fp.listas %}
+        {% for lst in fp.linhas %}
         <tr><th scope="row">{{ lst.rotulo }}</th>
           {% for cn in lst.celulas %}
           <td data-situacao="{{ cn.celula.situacao }}">
@@ -269,13 +303,11 @@ A fase **consultada** é a que a pessoa abriu para ler, e não uma fase do Edita
         {% for passo in fp.roteiro %}<dt>{{ passo.simples }}</dt><dd><strong>Por quê.</strong> {{ passo.porque }} <strong>Ao confirmar.</strong> {{ passo.ao_confirmar }}</dd>{% endfor %}
       </dl>
     </details>
-  </div>
+  {% if fase.muitas_vagas %}</details>{% else %}</div>{% endif %}
   {% endfor %}
   {% endif %}
 </section>
-{% if intencoes %}{% include "interface/_por_intencao.html" %}{% endif %}
-</div>
-</div>
+{% endif %}
 
 {% comment %} Quem faz o quê (161): só para quem vê a matriz; para os demais, a variável nem é montada (FR-6901, FR-6924). {% endcomment %}
 {% if quem_faz_o_que %}{% include "interface/_quem_faz_o_que.html" %}{% endif %}
@@ -285,20 +317,21 @@ A fase **consultada** é a que a pessoa abriu para ler, e não uma fase do Edita
 {% if centro.ve_a_matriz and centro.perfis %}
 <section class="cartao cc-listas" aria-labelledby="listas-titulo">
   <h2 id="listas-titulo">Onde cada lista está</h2>
-  <p class="cc-fraco">Cada lista de concorrência anda no seu ritmo: uma pode estar convocando enquanto outra ainda espera a classificação.</p>
   {% for perfil in centro.perfis %}
-  <div class="cc-perfil">
+  {% comment %} Com muitas vagas, uma linha por vaga, recolhida, e o que há nela no resumo (262, FR-16607): era assim no "Andamento da seleção" da 127 (FR-4100). {% endcomment %}
+  {% if centro.muitas_vagas %}<details class="cc-perfil cc-perfil-recolhido"><summary>{% else %}<div class="cc-perfil">{% endif %}
     <h3>{{ perfil.nome }} <span class="cc-fraco">· {{ perfil.andamento.forma }} · {{ perfil.andamento.inscritos }} inscriç{{ perfil.andamento.inscritos|pluralize:"ão,ões" }}</span></h3>
+  {% if centro.muitas_vagas %}<span class="cc-resumo-da-vaga">{% for nome, fl in perfil.agora %}{{ nome }} {% include "interface/_marca_da_fase_na_lista.html" %}{% if not forloop.last %} · {% endif %}{% empty %}<span class="cc-fraco">nada agora</span>{% endfor %}</span></summary>{% endif %}
     <div class="moldura-do-andamento">
     <table class="cc-tabela-das-listas">
       <caption class="oculto">{{ perfil.nome }}: o andamento de cada fase em cada lista</caption>
-      <thead><tr><th scope="col">Lista</th>{% for chave, nome in perfil.fases %}<th scope="col">{{ nome }}</th>{% endfor %}<th scope="col">Agora nesta lista</th></tr></thead>
+      <thead><tr><th scope="col">Lista</th>{% for chave, nome in perfil.fases %}<th scope="col">{{ nome }}</th>{% endfor %}</tr></thead>
       <tbody>
       {% for lst in perfil.listas %}
       <tr>
         <th scope="row">{{ lst.curto }}</th>
-        {% for fl in lst.fases %}<td class="cc-celula-da-fase f-{{ fl.valor }}"><a href="?fase={{ fl.chave }}#detalhe-da-fase"><span aria-hidden="true">{{ fl.sinal }}</span> {{ fl.rotulo }}</a></td>{% endfor %}
-        <td class="cc-agora-da-lista">{% if lst.concluida %}Concluída{% elif lst.atos %}<ul class="cc-atos-da-lista">{% for nome, celula, titulo in lst.atos %}<li><span class="cc-marca acao-da-lista">ação</span> {{ titulo }} <span class="cc-fraco">({{ nome }})</span></li>{% endfor %}</ul>{% elif lst.espera %}<span class="cc-marca {% if lst.espera.situacao == 'impedido' %}impedida{% else %}espera{% endif %}">{% if lst.espera.situacao == 'impedido' %}<span aria-hidden="true">⊘</span> impedida{% else %}<span aria-hidden="true">◷</span> aguarda{% if lst.espera.ate %} até {{ lst.espera.ate|date:"d/m" }}{% endif %}{% endif %}</span> {{ lst.ato_da_espera|default:lst.espera.razao }}{% else %}<span class="cc-fraco">Nada agora: depende de outra fase</span>{% endif %}</td>
+        {% comment %} Aqui se acompanha: a marca diz que há algo na fase, e a célula leva ao detalhe dela, onde o ato está com o nome e o link (262, FR-16603). {% endcomment %}
+        {% for fl in lst.fases %}<td class="cc-celula-da-fase f-{{ fl.valor }}"><a href="?fase={{ fl.chave }}#detalhe-da-fase"><span aria-hidden="true">{{ fl.sinal }}</span> {{ fl.rotulo }} {% include "interface/_marca_da_fase_na_lista.html" %}</a></td>{% endfor %}
       </tr>
       {% endfor %}
       </tbody>
@@ -318,7 +351,7 @@ A fase **consultada** é a que a pessoa abriu para ler, e não uma fase do Edita
       {% for item in perfil.andamento.destinos %}{% for destino in item.destinos %}<a href="{{ destino.url }}">{{ destino.rotulo }}</a>{% if not forloop.last %} · {% endif %}{% endfor %}{% if not forloop.last %} · {% endif %}{% endfor %}</p>
     {% endif %}
     {% if perfil.matricula_fora %}<p class="cc-nota">Todas as convocações têm desfecho. A matrícula acontece fora do GPS.</p>{% endif %}
-  </div>
+  {% if centro.muitas_vagas %}</details>{% else %}</div>{% endif %}
   {% endfor %}
 </section>
 {% endif %}
@@ -338,54 +371,39 @@ pela mesma razão. Só os Perfis que a pessoa alcança, como lá.
 </section>
 {% endif %}
 
-{# ===================== Administração e histórico (camada D) ===================== #}
+{# ===================== Documentos, consultas e histórico (camada D) ===================== #}
 <section class="cc-administracao" id="administracao" aria-labelledby="administracao-titulo">
-  <h2 id="administracao-titulo">Administração e histórico</h2>
+  <h2 id="administracao-titulo">Documentos, consultas e histórico</h2>
   <div class="cc-administracao-grade">
     <div class="cartao">
-      <h3>Documentos publicados</h3>
+      <h3 id="documentos-publicados">Documentos publicados</h3>
       <ul class="cc-lista-simples">{% for d in documentos %}<li><a href="{{ d.url }}">{{ d.ato }} nº {{ d.ordem }}</a>{% if d.publicada_em %} <span class="cc-fraco">{{ d.publicada_em|date:"d/m/Y" }}</span>{% endif %}{% if d.retificacao_id %} · <a href="{% url 'interface:retificacao-detalhe' d.retificacao_id %}">o que mudou</a>{% endif %}</li>{% endfor %}</ul>
       {% if comunicados_no_centro %}{% include "interface/_comunicados_no_centro.html" with bloco=comunicados_no_centro %}{% endif %}
       {% if publicacao_das_convocacoes %}<p><a href="{% url 'interface:publicacao-de-convocados' edital.id %}">{% nome_da_pagina "convocados" %}</a> <span class="cc-fraco">— a relação de convocados na página pública</span></p>{% endif %}
       {% if retificacoes_em_curso %}<p>{{ retificacoes_em_curso|length }} {% if retificacoes_em_curso|length == 1 %}Retificação em curso{% else %}Retificações em curso{% endif %}.</p>{% elif le_retificacoes_em_curso %}<p class="cc-fraco">Nenhuma Retificação em curso.</p>{% endif %}
+      {% comment %} O aviso de conteúdo imutável, com a condução da 037 que cala para quem pode retificar (FR-541b). {% endcomment %}
+      {% if edital.status == 'PUBLICADO' %}<p class="imutavel em-uma-linha"><strong>Conteúdo imutável.</strong> Correções ocorrem por Retificação, com novo fluxo de aprovação.{% if conducao_do_imutavel %} {{ conducao_do_imutavel }}{% endif %}</p>{% endif %}
+      {% comment %} A validação é do conteúdo publicado: fica com ele (262). {% endcomment %}
+      <h3>Validação do conteúdo</h3>
+      {% if pendencias %}<p>{{ pendencias|length }} aviso{{ pendencias|length|pluralize:"s" }} sobre o conteúdo publicado.</p>
+      <details><summary>Ver os avisos</summary><ul class="cc-lista-simples">{% for item in pendencias %}<li>{% if item.severidade == 'erro' %}<strong>Impede:</strong> {% endif %}{{ item.mensagem }}</li>{% endfor %}</ul></details>
+      {% else %}<p class="cc-fraco">Nenhum aviso.</p>{% endif %}
     </div>
     <div class="cartao">
       {% comment %} A principal é o ato do Edital, e não uma consulta: vem primeiro, com o peso que o detalhe lhe dá (057, D-002; 127, FR-4088). {% endcomment %}
       <h3>Ações e consultas do Edital</h3>
-      {% if grupo.principal or grupo.secundarias %}
-      <ul class="lista-acoes em-linha">
-        {% if grupo.principal %}{% include "interface/_acao_do_edital.html" with acao=grupo.principal peso=peso_da_principal %}{% endif %}
-        {% for acao in grupo.secundarias %}{% include "interface/_acao_do_edital.html" with peso="secundario" %}{% endfor %}
-      </ul>
-      {% else %}<p class="cc-fraco">Nenhuma consulta disponível para seus papéis.</p>{% endif %}
+      {% if grupo.principal %}
+      <ul class="lista-acoes em-linha">{% include "interface/_acao_do_edital.html" with acao=grupo.principal peso=peso_da_principal %}</ul>
+      {% endif %}
+      {% comment %} As consultas são links, e não uma pilha de botões (262, FR-16606); a indisponível continua com o motivo ao lado (FR-024). {% endcomment %}
       <ul class="cc-lista-simples">
+        {% for acao in grupo.secundarias %}{% if acao.disponivel %}<li><a href="{{ acao.url }}">{{ acao.rotulo }}</a></li>{% else %}{% include "interface/_acao_do_edital.html" with peso="secundario" %}{% endif %}{% endfor %}
         {% if coincidencias_no_edital %}<li><a href="{% url 'interface:coincidencias-fila' edital.processo_id edital.id %}">Coincidências de CPF ({% if coincidencias_abertas %}{{ coincidencias_abertas }} em aberto{% else %}nenhum em aberto{% endif %})</a></li>{% endif %}
         {% comment %} Aviso e comunicado lado a lado, cada um com o canal (192, R2, UX-1211): é aqui que as duas palavras se encontram, e é aqui que a diferença precisa estar escrita. {% endcomment %}
         {% if pode_ver_avisos and "aviso" not in intencoes.links %}<li><a href="{% url 'interface:avisos-do-edital' edital.id %}">{% nome_da_pagina "avisos" %}</a> <span class="cc-fraco">— sobre um resultado ou chamada</span></li>{% endif %}
         {% if comunicados_no_centro.permissoes.alguma and "comunicado" not in intencoes.links %}<li><a href="{% url 'interface:comunicados' edital.id %}">{% nome_da_pagina "comunicados" %}</a> <span class="cc-fraco">— informação pública, para todos</span></li>{% endif %}
-        <li><a href="{% url 'interface:processo-detalhe' edital.processo_id %}">Comissão, alocação e supervisão do Processo</a></li>
-        {% comment %} Exportar a configuração (255, UX-4700): só para quem elabora, em Edital publicado ou encerrado. {% endcomment %}
-        {% if pode_exportar %}<li><a href="{% url 'interface:exportar-edital' edital.id %}">Exportar a configuração</a> <span class="cc-fraco">— para começar um Edital em outra instalação do GPS</span></li>{% endif %}
-        {% comment %} O que só o detalhe oferecia, nas mesmas condições (138, FR-4871): as respostas do assistente de dúvidas (070, FR-1413) e o piloto (071). {% endcomment %}
-        <li><a href="{% url 'interface:duvidas' edital.id %}">Ver as respostas do assistente de dúvidas (validação interna)</a></li>
-        {% if pode_conversar_com_o_assistente %}<li><a href="{% url 'interface:assistente' edital.id %}">Conversar com o assistente (piloto)</a></li>{% endif %}
+        <li><a href="{% url 'interface:processo-detalhe' edital.processo_id %}">Equipe e supervisão do Processo</a></li>
       </ul>
-      {% if assistente_na_pagina_publica %}{% include "interface/_assistente_na_pagina_publica.html" %}{% endif %}
-      {% comment %} O aviso de conteúdo imutável, com a condução da 037 que cala para quem pode retificar (FR-541b). {% endcomment %}
-      {% if edital.status == 'PUBLICADO' %}<p class="imutavel em-uma-linha"><strong>Conteúdo imutável.</strong> Correções ocorrem por Retificação, com novo fluxo de aprovação.{% if conducao_do_imutavel %} {{ conducao_do_imutavel }}{% endif %}</p>{% endif %}
-    </div>
-    <div class="cartao">
-      <h3>Quem atuou</h3>
-      <dl class="cc-quem">
-        {% comment %} As datas e a unidade no próprio cartão (138, FR-4872): o link para o detalhe levaria à própria página. {% endcomment %}
-        {% if participantes.elaborou %}<div><dt>Elaborou</dt><dd>{{ participantes.elaborou }} <span class="cc-fraco">{{ participantes.elaborou_em|date:"d/m/Y H:i" }}</span></dd></div>{% endif %}
-        {% if participantes.homologou %}<div><dt>Homologou</dt><dd>{{ participantes.homologou }} <span class="cc-fraco">{{ participantes.homologou_em|date:"d/m/Y H:i" }}</span></dd></div>{% endif %}
-        {% if participantes.publicou %}<div><dt>Publicou</dt><dd>{{ participantes.publicou }} <span class="cc-fraco">{{ participantes.publicou_em|date:"d/m/Y H:i" }}</span></dd></div>{% endif %}
-        {% if participantes.signatario %}<div><dt>Assina</dt><dd>{{ participantes.signatario }}</dd></div>
-        {% if participantes.unidade %}<div><dt>Unidade</dt><dd>{{ participantes.unidade }}</dd></div>{% endif %}{% endif %}
-      </dl>
-      <h3>Contato do Edital</h3>
-      {% include "interface/_contato_em_vigor.html" %}
     </div>
     {% if refazer_do_importado %}
     {% comment %} O que o Edital de origem tinha e se refaz aqui (255, FR-15951): lido do registro da importação, e só informa. {% endcomment %}
@@ -396,13 +414,38 @@ pela mesma razão. Só os Perfis que a pessoa alcança, como lá.
       <p class="cc-fraco">É um lembrete: nada aqui impede nem cobra.</p>
     </div>
     {% endif %}
-    <div class="cartao">
-      <h3>Validação do conteúdo</h3>
-      {% if pendencias %}<p>{{ pendencias|length }} aviso{{ pendencias|length|pluralize:"s" }} sobre o conteúdo publicado.</p>
-      <details><summary>Ver os avisos</summary><ul class="cc-lista-simples">{% for item in pendencias %}<li>{% if item.severidade == 'erro' %}<strong>Impede:</strong> {% endif %}{{ item.mensagem }}</li>{% endfor %}</ul></details>
-      {% else %}<p class="cc-fraco">Nenhum aviso.</p>{% endif %}
+  </div>
+  {% comment %} O que se consulta de vez em quando, num recolhido que diz o que há dentro (262, FR-16606). {% endcomment %}
+  <details class="cartao cc-recolhido cc-historico"><summary>Quem atuou, contato do Edital{% if pode_exportar %}, assistente de dúvidas e exportação{% else %} e assistente de dúvidas{% endif %}</summary>
+  <div class="cc-administracao-grade">
+    <div>
+      <h3>Quem atuou</h3>
+      <dl class="cc-quem">
+        {% comment %} As datas e a unidade no próprio cartão (138, FR-4872): o link para o detalhe levaria à própria página. {% endcomment %}
+        {% if participantes.elaborou %}<div><dt>Elaborou</dt><dd>{{ participantes.elaborou }} <span class="cc-fraco">{{ participantes.elaborou_em|date:"d/m/Y H:i" }}</span></dd></div>{% endif %}
+        {% if participantes.homologou %}<div><dt>Homologou</dt><dd>{{ participantes.homologou }} <span class="cc-fraco">{{ participantes.homologou_em|date:"d/m/Y H:i" }}</span></dd></div>{% endif %}
+        {% if participantes.publicou %}<div><dt>Publicou</dt><dd>{{ participantes.publicou }} <span class="cc-fraco">{{ participantes.publicou_em|date:"d/m/Y H:i" }}</span></dd></div>{% endif %}
+        {% if participantes.signatario %}<div><dt>Assina</dt><dd>{{ participantes.signatario }}</dd></div>
+        {% if participantes.unidade %}<div><dt>Unidade</dt><dd>{{ participantes.unidade }}</dd></div>{% endif %}{% endif %}
+      </dl>
+    </div>
+    <div>
+      <h3>Contato do Edital</h3>
+      {% include "interface/_contato_em_vigor.html" %}
+    </div>
+    <div>
+      <h3>Outras consultas</h3>
+      <ul class="cc-lista-simples">
+        {% comment %} Exportar a configuração (255, UX-4700): só para quem elabora, em Edital publicado ou encerrado. {% endcomment %}
+        {% if pode_exportar %}<li><a href="{% url 'interface:exportar-edital' edital.id %}">Exportar a configuração</a> <span class="cc-fraco">— para começar um Edital em outra instalação do GPS</span></li>{% endif %}
+        {% comment %} O que só o detalhe oferecia, nas mesmas condições (138, FR-4871): as respostas do assistente de dúvidas (070, FR-1413) e o piloto (071). {% endcomment %}
+        <li><a href="{% url 'interface:duvidas' edital.id %}">Ver as respostas do assistente de dúvidas (validação interna)</a></li>
+        {% if pode_conversar_com_o_assistente %}<li><a href="{% url 'interface:assistente' edital.id %}">Conversar com o assistente (piloto)</a></li>{% endif %}
+      </ul>
+      {% if assistente_na_pagina_publica %}{% include "interface/_assistente_na_pagina_publica.html" %}{% endif %}
     </div>
   </div>
+  </details>
   {% comment %} O histórico das suspensões e retomadas das inscrições (194, FR-9658): só quando houve alguma. {% endcomment %}
   {% if suspensao_no_centro.historico %}
   <section class="cartao" aria-labelledby="suspensoes-titulo">

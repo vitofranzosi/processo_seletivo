@@ -508,8 +508,9 @@ def test_com_reclassificado_e_classificados_a_espera_a_tela_manda_pedir_a_faixa(
     assert "Ir para a ocupação e pedir a faixa seguinte" in tela
     assert "Quem foi reclassificado volta a esta fila depois" in tela
     assert "próxima da fila</strong>" not in tela
-    assert "Pedir a faixa seguinte" in centro
-    assert "Chamar a próxima da fila" not in centro
+    # O ato é da presidência, e quem lê é o Gestor: vem entre os de outras pessoas, com o termo.
+    assert "pedir a faixa seguinte" in centro.lower()
+    assert "chamar a próxima da fila" not in centro.lower()
 
 
 def test_a_vaga_nova_ja_chamada_nao_pede_outra_faixa(
@@ -533,5 +534,5 @@ def test_a_vaga_nova_ja_chamada_nao_pede_outra_faixa(
     centro = client.get(reverse("interface:detalhe", args=[edital.id])).content.decode()
 
     assert "sem chamada em aberto" not in tela
-    assert "Pedir a faixa seguinte" not in centro
-    assert "Chamar a próxima da fila" not in centro
+    assert "pedir a faixa seguinte" not in centro.lower()
+    assert "chamar a próxima da fila" not in centro.lower()

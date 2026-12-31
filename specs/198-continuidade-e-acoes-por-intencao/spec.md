@@ -120,7 +120,7 @@ caso de chamada sem resultado vigente, verificando que o link permite chegar à 
 
 Duas propostas da revisão do PR do B foram levadas ao usuário, que respondeu, em 21/12/2026:
 *"Aceito as duas"*. A terceira questão da revisão — o cartão na primeira dobra a 1440 × 900
-(UX-1701 × R-011) — continua aberta, e o layout não muda até ela.
+(UX-1701 × R-011) — continua aberta, e o layout não muda até ela. *Fechada pela `262` em 31/12/2026:* o cartão fica ao lado das ações.
 
 - Q: "Aviso aos candidatos" aparece no cartão quando o Edital ainda não tem o que avisar? → A:
   **Não.** A linha sai de "Informar os candidatos" enquanto o Edital não tiver resultado publicado

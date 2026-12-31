@@ -1,10 +1,8 @@
 """A primeira dobra do cartão "Precisa fazer outra coisa?" (198, UX-1701), num navegador de verdade.
 
-**Preparado, e não decidido** (revisão do #661). A UX-1701 pede o cartão na primeira dobra a
-1440 × 900; o plano (R-011) o pôs abaixo de "O que fazer agora", na mesma coluna, "a confirmar na
-validação". No C13, como quem elabora, a primeira linha do cartão cai logo abaixo da dobra. O lugar
-é decisão do usuário: até ela, o caso fica marcado como falha esperada, **estrita** — o dia em que
-o layout mudar e a linha subir, a marca acusa, e sai junto com a decisão.
+A UX-1701 pede o cartão na primeira dobra a 1440 × 900. Até 31/12/2026 ele ficava abaixo de "O que
+fazer agora", e o caso era falha esperada, à espera da decisão do usuário (#661). A `262` o pôs ao
+lado das ações, e a marca saiu.
 """
 
 import pytest
@@ -37,10 +35,6 @@ def c13(settings, raiz_de_arquivos):
     return Edital.objects.get(processo=manifesto.processo)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="UX-1701 × R-011: o lugar do cartão na dobra espera a decisão do usuário (#661)",
-)
 def test_a_primeira_linha_do_cartao_na_primeira_dobra(navegador, live_server, c13):
     cliente = Client()
     identificar(cliente, k.ELABORACAO, ["elaborador"])

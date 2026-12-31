@@ -36,6 +36,7 @@ def tela(navegador, live_server, seletor_ligado, request):  # noqa: F811
 def baixar(tela, pagina, edital, destino):
     """Da página do Edital ao arquivo no disco, pelos cliques de quem elabora."""
     pagina.goto(tela.servidor.url + reverse("interface:detalhe", args=[edital.id]))
+    pagina.locator(".cc-historico > summary").click()
     pagina.get_by_role("link", name="Exportar a configuração").click()
     expect(pagina.get_by_role("heading", name="Exportar a configuração")).to_be_visible()
     tela.capturar(pagina, "exportar")

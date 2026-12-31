@@ -389,7 +389,7 @@ def test_o_centro_tambem_leva_o_publicador_puro_a_divulgacao(client, seletor_lig
     assert pagina.templates[0].name == "interface/centro_do_edital.html"
 
     agora = pagina.content.decode().split('id="agora-titulo"', 1)[1].split("</section>", 1)[0]
-    oferecidos = re.findall(r'<a (?:class="botao" )?href="([^"#]+)[^"]*"', agora)
+    oferecidos = re.findall(r'<a (?:class="[^"]*" )?href="([^"#]+)[^"]*"', agora)
     assert oferecidos, "o Centro não ofereceu caminho nenhum a quem publica"
     assert all(client.get(url).status_code == 200 for url in oferecidos)
 

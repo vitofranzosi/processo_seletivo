@@ -237,6 +237,21 @@
   align-items: start;
 }
 
+/* As ações, mais largas, e "Precisa fazer outra coisa?" ao lado (262). */
+.cc-grade-das-acoes {
+  grid-template-columns: minmax(0, 17fr) minmax(0, 10fr);
+}
+
+.cc-grade-das-acoes.uma-coluna {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* O atalho só aparece onde o mapa empilha: na tela larga, as ações estão na primeira. */
+.cc-atalho {
+  display: none;
+  margin: 0 0 .6rem;
+}
+
 .cc-rotulo-pequeno {
   margin: 0 0 .15rem;
   font-size: .75rem;
@@ -290,6 +305,39 @@
 .cc-providencia.sua {
   padding-left: .6rem;
   border-left: 4px solid var(--verde);
+}
+
+/* Uma ação da pessoa: o que é e onde, e o botão com o verbo. */
+.cc-linha-de-acao {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cc-texto-da-acao {
+  min-width: 0;
+}
+
+.cc-linha-de-acao .acao {
+  flex: none;
+  font-weight: 600;
+}
+
+.cc-fase-das-acoes {
+  margin-top: .8rem;
+}
+
+.cc-proxima-data {
+  margin: 0 0 .6rem;
+}
+
+.cc-recolhido {
+  margin-top: .5rem;
+}
+
+.cc-recolhido > summary {
+  cursor: pointer;
 }
 
 .cc-providencia.impedida {
@@ -535,6 +583,30 @@
   margin-top: 1rem;
 }
 
+/* Uma vaga por linha, com o que há nela no resumo: só com muitas vagas (262). */
+.cc-perfil-recolhido,
+.cc-perfil-recolhido + .cc-perfil-recolhido {
+  margin: 0;
+  padding: .4rem 0;
+  border-top: 0;
+  border-bottom: 1px solid var(--borda);
+}
+
+.cc-perfil-recolhido > summary {
+  cursor: pointer;
+}
+
+.cc-perfil-recolhido h3 {
+  display: inline;
+  font-size: 1rem;
+}
+
+.cc-resumo-da-vaga {
+  display: block;
+  padding-left: 1rem;
+  font-size: .9rem;
+}
+
 .cc-celula-da-fase a {
   color: var(--texto);
   text-decoration: none;
@@ -548,16 +620,6 @@
 
 .cc-celula-da-fase.f-concluida {
   background: var(--sucesso-fundo);
-}
-
-.cc-agora-da-lista {
-  min-width: 12rem;
-}
-
-.cc-atos-da-lista {
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
 .cc-matriz-completa,
@@ -576,6 +638,14 @@
   grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
   gap: 1rem;
   align-items: start;
+}
+
+.cc-historico {
+  margin-top: 1rem;
+}
+
+.cc-historico[open] > summary {
+  margin-bottom: .75rem;
 }
 
 .cc-lista-simples {
@@ -626,10 +696,15 @@
   .cc-grupos {
     grid-template-columns: 1fr;
   }
+
+  .cc-atalho {
+    display: block;
+  }
 }
 
 @media (max-width: 60rem) {
-  .cc-grade {
+  .cc-grade,
+  .cc-grade-das-acoes {
     grid-template-columns: minmax(0, 1fr);
   }
 }
@@ -651,27 +726,21 @@
   }
 }
 
-/* As duas colunas da grade: o que fazer agora, e a fase consultada. Encostadas no topo, para que
-   a coluna curta não estique até a altura da outra (o problema que a 057 achou em "Quem atuou"). */
-.cc-agora,
+/* As duas colunas da grade, encostadas no topo, para que a curta não estique até a altura da outra
+   (o problema que a 057 achou em "Quem atuou"). O estreito empilha na ordem do HTML. */
+.cc-agora {
+  min-width: 0;
+  margin: 0;
+}
+
+/* A margem do cartão da folha comum somava-se ao espaço da grade. */
+.cc-grade > .cartao {
+  margin: 0;
+}
+
+/* O detalhe da fase que a pessoa escolheu, em largura inteira, depois da grade (262). */
 .cc-detalhe {
-  min-width: 0;
-  margin: 0;
-}
-
-/* "Precisa fazer outra coisa?" (198; 225, FR-12760): abaixo do detalhe da fase, na mesma coluna, que
-   é a que sobrava em branco. A grade continua com duas, e o estreito empilha na ordem do HTML. */
-.cc-coluna-da-fase {
-  display: grid;
-  gap: 1rem;
-  min-width: 0;
-}
-
-/* A margem do cartão da folha comum somava-se ao espaço da grade, e os dois cartões da coluna
-   ficavam mais distantes entre si que das outras colunas. */
-.cc-grade > .cartao,
-.cc-coluna-da-fase > .cartao {
-  margin: 0;
+  margin-top: 1rem;
 }
 
 .cc-intencoes,

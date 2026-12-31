@@ -371,11 +371,8 @@ PORQUE_DESTRAVA_UMA = "É a que destrava os próximos passos. A outra ação sua
 PORQUE_DESTRAVA_UMA += "não segura nada."
 PORQUE_DESTRAVA_VARIAS = "É a que destrava os próximos passos. As outras correm em paralelo e não "
 PORQUE_DESTRAVA_VARIAS += "seguram nada."
-#: Sem destaque, com mais de uma ação sua (FR-4724). `{n}` é o número de ações.
-SEM_DESTAQUE = (
-    "Você tem {n} ações disponíveis agora. Todas já podem ser feitas — o que depende de outro ato "
-    "ainda não aparece aqui — e o GPS não escolhe a ordem entre elas."
-)
+#: Sem destaque, com mais de uma ação sua (FR-4724, revista pela 262). O número está no subtítulo.
+SEM_DESTAQUE = "Todas já podem ser feitas, em qualquer ordem."
 #: A Avaliação que o sorteio não lê (D-008).
 PARALELA = (
     "Paralela ao sorteio: congelar a relação, obter a semente e sortear não dependem desta Etapa."
