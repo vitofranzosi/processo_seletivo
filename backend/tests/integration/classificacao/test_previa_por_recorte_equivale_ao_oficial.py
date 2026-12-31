@@ -298,7 +298,11 @@ def test_ordem_faixa_ocupacao_e_reversao_coincidem(montar, gestor, especie, cedi
 
 
 def test_empate_na_ultima_vaga_da_ampla(montar, gestor):
-    """A ampla recusa, e as reservadas não apuram — com a mesma recusa, pelo nome (265)."""
+    """A ampla recusa, e a reservada só não apura quando alguém dela está no empate (265).
+
+    A PcD tem gente no empate; a PPI, não, e qualquer desempate a deixa como está. A prévia é mais
+    cautelosa que o ato: não dá número a nenhuma das duas, como a 095 decidiu.
+    """
     notas = ("95.0000", "90.0000", "85.0000", "85.0000", "75.0000", "70.0000", "65.0000", "62.0000")
     prefixo = "previa-095-empate"
     edital, pontuada, inscricoes = montar(prefixo, notas=notas)
@@ -306,7 +310,8 @@ def test_empate_na_ultima_vaga_da_ampla(montar, gestor):
     oficial = _lado_oficial(edital, gestor, inscricoes, prefixo)
 
     assert oficial[None]["quantidades"] == ("recusada", nomes.EMPATE_NA_FRONTEIRA_DO_ALVO)
-    assert oficial[MODALIDADE_PPI]["quantidades"] == ("recusada", nomes.EMPATE_NA_FRONTEIRA_DO_ALVO)
+    assert oficial[MODALIDADE_PCD]["quantidades"] == ("recusada", nomes.EMPATE_NA_FRONTEIRA_DO_ALVO)
+    assert oficial[MODALIDADE_PPI]["quantidades"][0] != "recusada"
     assert oficial["pela_ampla"] == "parou"
 
     da_previa = _lado_da_previa(edital, pontuada, inscricoes, None, notas)

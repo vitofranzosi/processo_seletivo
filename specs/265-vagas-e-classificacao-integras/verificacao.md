@@ -30,7 +30,11 @@ Nos 34 Editais de treinamento, nenhuma célula do andamento mudou de situação 
 
 - `test_espera_pela_verificacao.py`: dois casos em que a vaga cedia com gente à espera da Etapa seguinte.
 - `test_reversao.py` e `test_ocupacao.py`: o certame de sorteio cedia a vaga sem corte e com cotista classificado. Passou a ter corte, e o cotista ocupa pela ampla.
-- `test_previa_por_recorte_equivale_ao_oficial.py`: esperava a recusa "crua" do empate.
+- `test_previa_por_recorte_equivale_ao_oficial.py`: esperava a recusa "crua" do empate em toda reservada. Agora só a que tem gente no empate é recusada, e pelo nome.
+
+## A suíte
+
+Contra PostgreSQL, sobre o código final: 33.817 passam. Uma falha, de `test_experimentar.py`, que acontece igual na `main` nesta máquina.
 
 ## Registros anteriores
 

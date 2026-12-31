@@ -20,6 +20,8 @@ A leitura segue, e só a chamada nova é recusada. Esconder a página inteira po
 
 A primeira versão tratava a ampla como sem ocupantes conhecidos. A revisão mostrou o custo: a cotista que certamente ocupa a ampla voltava à fila da reserva, e um empate entre duas pessoas sem reserva travava a lista de cotas. Os titulares fora do empate continuam certos, e só a dúvida sobre alguém da lista a impede.
 
+A prévia do rascunho (`095`) continua mais cautelosa: no empate da ampla, não dá número a nenhuma reservada. Não informa nada errado, e refiná-la não faz parte dos três defeitos.
+
 ## D-006 — A assinatura do lote cobre as vagas que mudam de lista
 
 Uma lista do mesmo gesto altera o que a seguinte cederia. Sem isso, a conferência dizia uma vaga e o lote passava duas.
