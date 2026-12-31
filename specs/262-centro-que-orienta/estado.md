@@ -1,6 +1,6 @@
 # Estado da 262
 
-**Implementada em 31/12/2026; nenhuma migration, permissão, rota ou consulta nova.** A página do Edital lista cada ação uma vez, ao lado das outras operações, e só abre uma fase quando a pessoa a escolhe.
+**Implementada em 31/12/2026 e mergeada no mesmo dia (#833); nenhuma migration, permissão, rota ou consulta nova.** A página do Edital lista cada ação uma vez, ao lado das outras operações, e só abre uma fase quando a pessoa a escolhe.
 
 Medido no sistema, antes e depois:
 
@@ -19,4 +19,4 @@ Telas em [capturas/](capturas/), com dados fictícios. O Edital de 24 vagas foi 
 
 **Achado, não tratado aqui.** As 846 consultas do Edital grande já existiam, e vêm da derivação do andamento, que lê cada vaga e cada lista à parte. A página responde em cerca de 0,8 segundo; com mais vagas, cresce na mesma proporção.
 
-Falta: Novidades e Visão do Sistema, depois do merge; e o uso pela equipe do Cefor.
+Novidades e Visão do Sistema descrevem a 262 desde 31/12/2026. Falta o uso pela equipe do Cefor.

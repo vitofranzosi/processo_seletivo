@@ -8,4 +8,4 @@
 - [x] T006 O atalho no celular (UX-5101, SC-9601)
 - [x] T007 Os testes das regras revistas e das novas
 - [x] T008 Os cenários no sistema, em 1280 e em 390 pixels (SC-9600 a SC-9604)
-- [ ] T009 Novidades e Visão do Sistema, depois do merge
+- [x] T009 Novidades e Visão do Sistema, depois do merge
