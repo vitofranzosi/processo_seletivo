@@ -9,4 +9,4 @@
 - [x] T007 Os nomes dos atos nas quatro telas, e o texto dos formulários (UX-5201, UX-5203)
 - [x] T008 Os testes das regras revistas e dos cenários pedidos
 - [x] T009 As medidas no sistema, a 1280 e a 390 pixels (SC-9700 a SC-9704)
-- [ ] T010 Novidades e Visão do Sistema, depois do merge
+- [x] T010 Novidades e Visão do Sistema, depois do merge

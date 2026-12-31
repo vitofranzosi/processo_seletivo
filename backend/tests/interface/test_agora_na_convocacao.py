@@ -103,12 +103,23 @@ def no_centro(client, edital, lista=None):
     base = reverse("interface:convocacao", args=[edital.id, _marco(edital)])
     achadas = {}
     for perfil in andamento.perfis:
+        # O nome que o Centro dá à lista, que é o curto.
+        curtos = a._rotulos_curtos(perfil.perfil)
+        esta = next(
+            curtos.get(a._chave(alvo), rotulo)
+            for alvo, rotulo in perfil.listas
+            if (alvo or "") == (lista or "")
+        )
         for p in perfil.providencias:
             de_vaga = p.natureza == a.APURACAO and p.ato not in ("Apurar a ocupação",)
             da_tela = p.natureza in (a.CONVOCACAO, a.CONFERIR) and str(p.url).startswith(base)
             if p.situacao not in a.A_PRATICAR or not p.url or not (de_vaga or da_tela):
                 continue
             if da_tela and (f"lista={lista}" in p.url) != bool(lista):
+                continue
+            # O endereço da ocupação não diz a lista, e a ampla destes cenários ora tem suplente na
+            # fila, ora não, conforme o sorteio: sem isto, a ação dela contava como desta lista.
+            if de_vaga and esta not in p.listas:
                 continue
             achadas[next(chave for ato, chave in DO_CENTRO if p.ato.startswith(ato))] = p.nome
     return achadas

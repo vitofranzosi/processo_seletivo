@@ -25,4 +25,4 @@ Telas em [capturas/](capturas/), com dados fictícios. A desistência, a faixa e
 
 **Limites.** O portal e o Apoio continuam mostrando "para vaga que vagou", o rótulo do modelo: mudá-lo ali é outra decisão. "Termos desta tela" continua no alto, porque a definição vem antes do primeiro uso (FR-424 da `030`).
 
-Falta: Novidades e Visão do Sistema, depois do merge; e o uso pela equipe do Cefor.
+Mergeada em 31/12/2026 (#835), com Novidades e Visão do Sistema. Falta o uso pela equipe do Cefor.

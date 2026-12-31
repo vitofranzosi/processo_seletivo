@@ -9,4 +9,4 @@
 - [x] T007 O aviso por causa, e não por lista (FR-16809)
 - [x] T008 Os testes das regras revistas e dos cenários pedidos
 - [x] T009 As medidas no sistema, a 1280 e a 390 pixels, e a 1280 por 720
-- [ ] T010 Novidades e Visão do Sistema, depois do merge
+- [x] T010 Novidades e Visão do Sistema, depois do merge
