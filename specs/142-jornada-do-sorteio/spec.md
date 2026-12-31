@@ -208,6 +208,9 @@ formulário de ato; a frase de quem conduz.
 
 ### Functional Requirements
 
+> *Revistos pela `264` em 31/12/2026:* FR-4900, FR-4901, FR-4904, FR-4905, FR-4907, FR-4909, FR-4911,
+> FR-4912, FR-4914 e FR-4916. O que mudou em cada um está na tabela da spec dela.
+
 - **FR-4900**: A tela do sorteio MUST apresentar quatro passos, nesta ordem: "Fixar os
   participantes", "Obter a semente pública", "Realizar o sorteio" e "Consultar a ordem sorteada".
   Os três primeiros MUST usar o nome simples, o nome no GPS e a frase curta que o Centro já usa,

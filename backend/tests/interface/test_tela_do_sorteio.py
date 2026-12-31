@@ -34,9 +34,9 @@ def _abrir(client, certame):
 def test_a_tela_mostra_o_universo_o_metodo_e_o_estado_da_ocorrencia(certame, client):
     corpo = _abrir(client, certame)
 
-    assert "Sorteio declarado no Edital" in corpo
-    assert "Extração da fonte" in corpo
-    assert "ainda não foi observada" in corpo
+    assert "Regra do sorteio, declarada no Edital" in corpo
+    assert "A extração" in corpo
+    assert "Ainda não obtidos." in corpo
     # **O botão nomeia a referência**, e não a fonte genérica: quem observa precisa saber qual
     # extração vai buscar, e é a regra publicada — não a pessoa — que diz qual é (FR-015).
     assert f"Obter a semente pública: extração {METODO['occurrence']} na fonte" in corpo
@@ -57,8 +57,7 @@ def test_a_semente_fica_a_vista_antes_do_ato(certame, client):
 
     corpo = _abrir(client, certame)
 
-    assert "Material bruto observado" in corpo
-    assert "12345 67890 11223 44556 77889" in corpo
+    assert "<dt>Números</dt><dd><code>12345 67890 11223 44556 77889</code></dd>" in corpo
 
 
 def test_nao_ha_campo_de_semente_nem_botao_de_simular_ou_refazer(certame, client):
@@ -190,8 +189,8 @@ def test_a_anulacao_e_percorrivel_pela_tela(certame, client):
 
     corpo = _abrir(client, certame)
     assert "Faltam os insumos do sucessor" not in corpo
-    assert '<select id="relacao-nova-1" name="relacao_id"' in corpo
-    assert '<select id="ocorrencia-nova-1" name="ocorrencia_id"' in corpo
+    assert '<select id="relacao-nova-ampla" name="relacao_id"' in corpo
+    assert '<select id="ocorrencia-nova-ampla" name="ocorrencia_id"' in corpo
     assert "Anular e constituir o sucessor" in corpo
 
 

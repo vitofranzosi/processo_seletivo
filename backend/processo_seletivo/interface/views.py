@@ -11701,34 +11701,20 @@ def _marco_intermediario(edital, marco_id, rota):
     }
 
 
-#: O andamento que a tela ainda não leu — distinto de `None`, que é "lido, e não há" (a revisão do
-#: PR #452): sem ele, uma derivação que falhou era refeita, e o `andamento_indisponivel` ia duas
-#: vezes ao log.
-_NAO_LIDO = object()
-
-
-def _proximo_nesta_lista(
-    edital, ator, marco_id, lista_id, *, todas_as_listas=False, atual=_NAO_LIDO
-):
+def _proximo_nesta_lista(edital, ator, marco_id, lista_id, *, todas_as_listas=False):
     """O "Próximo nesta lista" da mensagem de sucesso de um ato (127, FR-4090 a FR-4092, D-015).
 
     **Um callable, e não o valor**: o template só o lê dentro do bloco de sucesso, uma vez, com
     `{% with %}`. Nas telas dos atos, abrir a tela não paga a derivação; quem acabou de praticar um
-    ato paga a do Perfil do marco, e não a do Edital inteiro. A tela do sorteio é a exceção: ela já
-    lê a derivação do Perfil para os passos (142), e a passa em `atual`.
+    ato paga a do Perfil do marco, e não a do Edital inteiro. A tela do sorteio não o usa: ela já
+    mostra a ação da vez no alto (264).
 
     **"Sua" é a regra do andamento** (`Andamento.e_sua`), a mesma do nível 1: a porta do papel, a
     mesa da `104` e a alocação à conferência. Refazê-la aqui era a segunda regra que diverge.
     """
 
     def ler():
-        # A tela do sorteio já leu o andamento do Perfil para os passos (142, D-001): a mesma
-        # leitura serve aqui, e a segunda derivação do mesmo pedido sai.
-        lido = (
-            andamento.do_edital(edital, ator, perfis=[_perfil_do_marco(edital, marco_id)])
-            if atual is _NAO_LIDO
-            else atual
-        )
+        lido = andamento.do_edital(edital, ator, perfis=[_perfil_do_marco(edital, marco_id)])
         if lido is None:
             return None
         return _o_proximo(lido, edital, marco_id, lista_id, todas_as_listas)
@@ -16486,7 +16472,7 @@ def sorteio(request, edital_id, marco_id):
     Um marco de sorteio com cotas tem três recortes, e cada um tem a sua relação, a sua ocorrência
     e o seu ato. Listá-los juntos é o que evita que alguém publique dois e esqueça o terceiro.
     """
-    from processo_seletivo.interface import jornada_do_sorteio
+    from processo_seletivo.interface import agora_no_sorteio, jornada_do_sorteio
     from processo_seletivo.sorteios.application.previa import recortes_do_marco
 
     ator, edital, pode_emitir = _edital_para_classificar(request, edital_id)
@@ -16511,10 +16497,26 @@ def sorteio(request, edital_id, marco_id):
         recorte["celula_do_sorteio"] = celulas.get(andamento.SORTEIO)
         # O que a tela pode afirmar da divulgação: o dado, e não a frase, decide (FR-4913) — e numa
         # célula *Obsoleta* ou *Depois* ele é do ato anterior, e a tela diz a razão.
-        recorte["divulgacao"] = jornada_do_sorteio.divulgacao(celulas.get(andamento.RESULTADO))
+        recorte["celula_do_resultado"] = celulas.get(andamento.RESULTADO)
+        recorte["divulgacao"] = jornada_do_sorteio.divulgacao(recorte["celula_do_resultado"])
         # A ordem que o ato gravou, só depois dele (D-006): não é prévia, e sem sorteio é vazia.
         recorte["ordem"] = jornada_do_sorteio.ordem_gravada(recorte["sorteio"])
     passos = jornada_do_sorteio.da_tela(pontos, recortes, conduz=pode_emitir)
+    semente = passos[1].celula
+    pode_publicar = ator.can("resultado:publicar")
+    agora_no_sorteio.preparar(
+        recortes,
+        metodo=estado["metodo"],
+        ocorrencia=estado["ocorrencia"],
+        inscricoes_em_curso=estado["inscricoes_em_curso"],
+        pode_emitir=pode_emitir,
+    )
+    agora = agora_no_sorteio.ler(
+        recortes, passos, estado, semente=semente, conduz=pode_emitir, pode_publicar=pode_publicar
+    )
+    # As outras vagas da mesma extração (264, FR-16808), da leitura que já se fez.
+    extracao = (atual.extracoes if atual is not None else {}).get(str(marco_id), {})
+    nome = estado["marco"].get("name") or ""
     return marcar_como_privada(
         render(
             request,
@@ -16539,6 +16541,23 @@ def sorteio(request, edital_id, marco_id):
                 # lugar dela —, é o que põe a semente à vista **antes** do ato, que é o que a
                 # transmissão precisa mostrar.
                 "ocorrencia": estado["ocorrencia"],
+                # Em que pé o sorteio está, e o que cabe a quem o abriu (264).
+                "agora": agora,
+                "semente": semente,
+                "vagas_da_extracao": extracao.get("vagas", 1),
+                "vagas_a_congelar": extracao.get("a_congelar", []),
+                # O nome do marco quase sempre já diz "Sorteio": a tela não o repete.
+                "titulo_da_tela": (
+                    nome if nome.lower().startswith("sorteio") else f"Sorteio — {nome}"
+                ),
+                # A lista que está inteira no lugar da ação não ganha cartão.
+                "listas_no_cartao": [
+                    r
+                    for r in recortes
+                    if agora.acao != agora_no_sorteio.CONGELAR
+                    or r["lista_id"] not in agora.listas
+                    or (r.get("corte") or {}).get("faixas")
+                ],
                 # **O que a fonte publica do instante da extração** (124, FR-3964): a Loteria
                 # Federal publica o dia, e o 00h00 que a tela mostrava é o limite que o sistema
                 # deduz — lido como hora da extração, ele afirmava o que a fonte nunca disse.
@@ -16575,18 +16594,8 @@ def sorteio(request, edital_id, marco_id):
                 "recortes": recortes,
                 # Os quatro passos (142, FR-4900), sempre; sem derivação, sem situação (FR-4918).
                 "passos": passos,
-                # Enquanto há lista a fixar, observar é ação secundária (D-004): a regra e o
-                # formulário são os de antes, e só a ênfase acompanha a tarefa de agora.
-                "fixar_por_fazer": bool(passos and passos[0].a_praticar),
-                # Com uma tarefa de agora, os atos posteriores da tela não a disputam (FR-4910).
-                "ha_tarefa_agora": any(passo.agora for passo in passos),
-                # E sortear também: com fixar como a tarefa de agora, o botão de sortear de outra
-                # lista é ação secundária (FR-4910; a revisão do PR #452). O formulário é o de
-                # antes.
-                "fixar_e_a_vez": passos[0].agora,
                 # **O que mudou na `122`**, dito na tela: a Modalidade apontada como a ampla não tem
                 # sorteio (FR-3895), e o que o sorteio fez nela antes fica à parte (FR-3903).
-                "modalidade_apontada": estado["modalidade_apontada"],
                 "frase_da_modalidade_apontada": (
                     FRASE_DA_MODALIDADE_APONTADA.format(nome=estado["modalidade_apontada"])
                     if estado["modalidade_apontada"]
@@ -16611,19 +16620,8 @@ def sorteio(request, edital_id, marco_id):
                 # 403 seria oferecer um beco. Com ela, o passo seguinte fica **na tela em que o
                 # sorteio terminou**, em vez de exigir que alguém reconstrua a navegação por cinco
                 # telas com a transmissão no ar.
-                "pode_publicar": ator.can("resultado:publicar"),
-                "resultado": (
-                    resultado_do_sorteio := request.session.pop("resultado_do_sorteio", None)
-                ),
-                "proximo_nesta_lista": _proximo_nesta_lista(
-                    edital,
-                    ator,
-                    marco_id,
-                    (resultado_do_sorteio or {}).get("listaId") or None,
-                    # A semente vale para o marco: o próximo passo é do marco (item 4 do review).
-                    todas_as_listas=(resultado_do_sorteio or {}).get("tipo") == "ocorrencia",
-                    atual=atual,
-                ),
+                "pode_publicar": pode_publicar,
+                "resultado": request.session.pop("resultado_do_sorteio", None),
                 "erro": request.session.pop("erro_do_sorteio", None),
                 # **A chave de idempotência nasce na leitura, e viaja no formulário** — como a tela
                 # da `015` já fazia. Sem ela, cada envio gerava chave nova: o duplo clique no botão

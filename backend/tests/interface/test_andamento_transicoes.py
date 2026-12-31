@@ -110,7 +110,7 @@ def test_depois_da_apuracao_o_proximo_aparece_na_ocupacao(
     assert "Convocar" in proximo, proximo
 
 
-def test_depois_de_congelar_o_proximo_aparece_no_sorteio(
+def test_depois_de_congelar_o_proximo_do_sorteio_e_a_propria_tela(
     client, gestor, api_client, manager_headers, process_payload, seletor_ligado
 ):
     from tests.fixtures.sorteio import certame_de_sorteio
@@ -125,7 +125,10 @@ def test_depois_de_congelar_o_proximo_aparece_no_sorteio(
     corpo = client.get(
         reverse("interface:sorteio", args=[certame["edital"].id, certame["marco"]])
     ).content.decode()
-    assert PROXIMO in corpo
+    # A situação e a ação da vez, logo abaixo da mensagem, são o próximo passo (264).
+    assert PROXIMO not in corpo
+    assert corpo.index("Relação publicada e congelada") < corpo.index('class="situacao-do-sorteio"')
+    assert '<p class="retorno-ao-centro">' in corpo
 
 
 def test_sem_nada_em_aberto_a_lista_diz_isso():

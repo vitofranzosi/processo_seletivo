@@ -67,7 +67,7 @@ def test_c06(client, cenario):
     edital = cenario("C06")
     identificar(client, k.PRESIDENCIA, [])
     marco_id, ppp = c06_fixar_os_participantes_chega_aos_recortes(client, edital)
-    c06_depois_de_congelar_a_ampla_a_ppp_e_link_e_o_bloco_volta_ao_centro(
+    c06_depois_de_congelar_a_ampla_a_ppp_e_a_vez_e_a_volta_e_ao_centro(
         client, edital, marco_id, ppp
     )
 
@@ -80,7 +80,7 @@ def c06_fixar_os_participantes_chega_aos_recortes(client, edital):
     assert url.endswith("#titulo-recortes"), url
     corpo = _chega_ao_alvo(client, url)
     assert 'id="recorte-ampla"' in corpo
-    assert len(re.findall(r'<article class="recorte" id="recorte-[^"]+">', corpo)) == 2
+    assert len(re.findall(r'<div class="lista-da-vez" id="recorte-[^"]+">', corpo)) == 2
 
     # Cada lista, na célula dela, leva ao seu recorte — e é a juntada que leva à seção.
     m = retomar(CenarioDeTreinamento.objects.get(codigo="C06"), autoridade=str(AUTORIDADE_DA_SUITE))
@@ -94,11 +94,11 @@ def c06_fixar_os_participantes_chega_aos_recortes(client, edital):
     return relacao.marco["id"], ppp
 
 
-def c06_depois_de_congelar_a_ampla_a_ppp_e_link_e_o_bloco_volta_ao_centro(
+def c06_depois_de_congelar_a_ampla_a_ppp_e_a_vez_e_a_volta_e_ao_centro(
     client, edital, marco_id, ppp
 ):
-    """FR-4768, FR-4769, SC-1492: o "Ainda neste marco" leva ao recorte da PPP, e o bloco termina
-    no Centro."""
+    """264: congelada a ampla, a PPP passa a ser a ação da vez, na própria tela, e a volta é ao
+    Centro (FR-4769, SC-1492)."""
     resposta = client.post(
         reverse("interface:publicar-relacao-do-sorteio", args=[edital.id, marco_id]),
         {"chave_idempotencia": "c06-139-ampla", "lista_id": ""},
@@ -107,11 +107,9 @@ def c06_depois_de_congelar_a_ampla_a_ppp_e_link_e_o_bloco_volta_ao_centro(
     corpo = resposta.content.decode()
     assert "Relação publicada e congelada" in corpo, corpo[:2000]
 
-    ainda = corpo.split('<p class="ainda-neste-marco">', 1)[1].split("</p>", 1)[0]
-    link = re.search(r'<a href="([^"]+)">[^<]*\(PPP\) — congelar a relação</a>', ainda)
-    assert link, ainda
-    assert link.group(1).endswith(f"#{a.ancora_do_recorte(ppp)}"), link.group(1)
-    assert f'id="{link.group(1).partition("#")[2]}"' in corpo
+    assert "Falta congelar a relação da lista Pessoas pretas, pardas e indígenas (PPP)." in corpo
+    assert f'<div class="lista-da-vez" id="{a.ancora_do_recorte(ppp)}">' in corpo
+    assert "<h1>Sorteio público</h1>" in corpo, "o marco já diz que é sorteio (UX-5302)"
 
     centro = reverse("interface:detalhe", args=[edital.id])
     assert f'{RETORNO}<a href="{centro}">Voltar ao Centro de Controle do Edital</a></p>' in corpo

@@ -1,0 +1,125 @@
+{% load interface_extras %}{% comment %}
+Uma lista, com a história dela num lugar só (264, FR-16804): a relação, o sorteio, o resultado e o
+corte. O que se consulta fica a um clique; o que corrige um ato, também, e sem o peso da ação da vez.
+{% endcomment %}
+{% with na_vez=recorte.lista_id %}
+<article class="recorte lista-do-sorteio"{% if agora.acao != "congelar" and agora.acao != "suceder" or na_vez not in agora.listas %} id="{{ recorte.lista_id|ancora_do_recorte }}"{% endif %}>
+  <h3>{{ recorte.nome }}{% if recorte.alcance %} <span class="alcance">· {{ recorte.alcance }}</span>{% endif %}</h3>
+  <dl class="fatos-do-sorteio"{% if agora.acao != "sortear" and agora.acao != "anular" or na_vez not in agora.listas %} id="{{ recorte.lista_id|ancora_do_sorteio }}"{% endif %}>
+    <dt>Relação</dt>
+    <dd>
+    {% if recorte.congelada %}
+      <p><strong>Congelada em {{ recorte.relacao.publicada_em|date:"d/m/Y H:i" }}</strong>, com {{ recorte.relacao.quantidade }} participante{{ recorte.relacao.quantidade|pluralize }}.
+        <a href="{% url 'portal:relacao-de-habilitados' recorte.relacao.id %}">Ver no canal público</a></p>
+      {% if recorte.projetados != recorte.relacao.quantidade %}
+      <p class="aviso">A projeção de agora traria {{ recorte.projetados }} participante{{ recorte.projetados|pluralize }},
+        e a relação congelada tem {{ recorte.relacao.quantidade }}. Um fato de origem mudou desde o
+        compromisso. A relação <strong>não</strong> se altera: corrigi-la é publicar outra, com motivo.</p>
+      {% endif %}
+    {% elif recorte.projetados %}
+      {% with c=recorte.celula_da_relacao %}<p>{% if c %}<span class="situacao-do-andamento s-{{ c.classe }}"><span aria-hidden="true">{{ c.sinal }}</span> {{ c.rotulo }}</span> — {% endif %}ainda não congelada: {{ recorte.projetados }} participante{{ recorte.projetados|pluralize }} hoje.{% if c.situacao == "depois" and c.razao %} {{ c.razao|capfirst }}.{% endif %}</p>{% endwith %}
+    {% else %}
+      {% comment %} **Sem candidato não se oferece o botão** (021, FR-009), e a lista que espera a Etapa de habilitação tem candidato: a razão é a da derivação. {% endcomment %}
+      <p>{% with c=recorte.celula_da_relacao %}{% if c %}<span class="situacao-do-andamento s-{{ c.classe }}"><span aria-hidden="true">{{ c.sinal }}</span> {{ c.rotulo }}</span> — {% endif %}{% if c and c.situacao != "nao_se_aplica" and c.razao %}{{ c.razao }}.{% else %}nenhuma inscrição submetida declarou esta lista de concorrência.{% endif %}{% endwith %}</p>
+    {% endif %}
+    </dd>
+    {% if recorte.sorteio %}
+    <dt>Sorteio</dt>
+    <dd><p><strong>Realizado em {{ recorte.sorteio.executado_em|date:"d/m/Y H:i:s" }}</strong>.
+      <a href="{% url 'portal:verificar-sorteio' recorte.sorteio.id %}">Verificar no canal público</a></p>
+      {% with c=recorte.celula_do_sorteio %}{% if c and c.situacao != "feito" %}<p><span class="situacao-do-andamento s-{{ c.classe }}"><span aria-hidden="true">{{ c.sinal }}</span> {{ c.rotulo }}</span> — {{ c.razao }}</p>{% endif %}{% endwith %}</dd>
+    {% with d=recorte.divulgacao %}{% if d %}
+    {% comment %} A divulgação é dita pelo dado da derivação (142, FR-4913): numa célula *Obsoleta* ou *Depois*, o que o público lê é do ato anterior, e a tela diz a razão. {% endcomment %}
+    <dt>Resultado</dt>
+    <dd><p>{% if d.tipo == "nada" %}Ainda não divulgado.{% elif d.tipo == "preliminar" %}Divulgado como <strong>resultado preliminar</strong>.{% elif d.tipo == "definitivo" %}Divulgado como <strong>resultado definitivo</strong>.{% elif d.tipo == "espera" %}<span class="situacao-do-andamento s-{{ d.celula.situacao }}"><span aria-hidden="true">{{ d.celula.sinal }}</span> {{ d.celula.rotulo }}</span>{% if d.celula.razao %} — {{ d.celula.razao }}{% endif %}{% endif %}{% if pode_publicar and agora.acao != "divulgar" or pode_publicar and na_vez not in agora.listas %}
+      <a href="{% url 'interface:previa-de-publicacao' edital.id marco.id recorte.sorteio.ato_id %}">Publicar a classificação deste sorteio</a>{% endif %}</p>
+      {% if d.tipo == "preliminar" and d.celula.razao and not agora.depois %}<p class="meta">{{ d.celula.razao|capfirst }}.</p>{% endif %}</dd>
+    {% elif pode_publicar %}<dt>Resultado</dt><dd><p><a href="{% url 'interface:previa-de-publicacao' edital.id marco.id recorte.sorteio.ato_id %}">Publicar a classificação deste sorteio</a></p></dd>{% endif %}{% endwith %}
+    {% elif recorte.congelada and not recorte.diagnostico_da_relacao %}
+    {% with c=recorte.celula_do_sorteio %}{% if c and c.situacao == "impedido" %}<dt>Sorteio</dt><dd><p><span class="situacao-do-andamento s-{{ c.classe }}"><span aria-hidden="true">{{ c.sinal }}</span> {{ c.rotulo }}</span> — {{ c.razao }}</p></dd>{% endif %}{% endwith %}
+    {% endif %}
+    {% if recorte.sorteio or recorte.corte.faixas or recorte.corte.obsoleto %}{% if recorte.corte %}
+    <dt>Corte</dt>
+    <dd>{% if recorte.corte.obsoleto %}<p class="erro" role="status"><strong>A faixa deste recorte está obsoleta.</strong>
+      {% for causa in recorte.corte.causas %}{{ causa.descricao }} {% endfor %}{% elif recorte.corte.faixas %}<p>Emitido, com {{ recorte.corte.faixas|length }} faixa{{ recorte.corte.faixas|length|pluralize:"s" }} na geração vigente.{% else %}<p>Ainda não emitido.{% endif %}
+      <a href="{% url 'interface:corte' edital.id marco.id %}{% if recorte.lista_id %}?lista={{ recorte.lista_id }}{% endif %}">Abrir o corte</a></p></dd>
+    {% endif %}{% endif %}
+  </dl>
+  {% if recorte.admite_sorteio and na_vez not in agora.listas %}
+  <p class="meta">Sorteia os {{ recorte.relacao.quantidade }} participantes a partir dos números <code>{{ ocorrencia.material_bruto }}</code>. <strong>A ordem fica gravada e não se refaz.</strong></p>
+  {% include "interface/_formulario_do_sorteio.html" with principal=False %}
+  {% endif %}
+  <div class="consultas-da-lista">
+  {% if recorte.participantes %}{% if agora.acao != "congelar" or na_vez not in agora.listas %}
+  <details><summary>{% if recorte.congelada %}Ver os {{ recorte.relacao.quantidade }} participantes fixados, com o número de cada um{% else %}Ver os participantes e o número de cada um{% endif %}</summary>
+    {% include "interface/_participantes_do_sorteio.html" %}</details>
+  {% endif %}{% endif %}
+  {% if recorte.ordem %}
+  <details id="{{ recorte.lista_id|ancora_da_ordem }}"{% if resultado.tipo == "sorteio" and resultado.listaId|default:"" == recorte.lista_id %} open{% endif %}>
+    <summary>Ver a ordem sorteada — {{ recorte.ordem|length }} posiç{{ recorte.ordem|length|pluralize:"ão,ões" }}</summary>
+    <div class="tabela-rolavel">
+      <table>
+        <caption class="oculto">Ordem sorteada da lista {{ recorte.nome }}</caption>
+        <thead><tr><th scope="col">Posição</th><th scope="col">Número na relação</th><th scope="col">Candidato</th><th scope="col">Protocolo</th></tr></thead>
+        <tbody>
+          {% for linha in recorte.ordem %}
+          <tr><td>{% if linha.posicao %}{{ linha.posicao }}º{% else %}sem posição — {{ linha.motivo }}{% endif %}</td><td>{{ linha.numero|default:"—" }}</td><td>{{ linha.nome }}</td><td>{{ linha.protocolo }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </details>
+  {% endif %}
+  {% if recorte.congelada %}
+  <details><summary>Registro para conferência</summary>
+    <dl class="fatos-do-sorteio">
+      <dt>Relação</dt><dd>Congelada por {% nome_de_pessoa recorte.relacao.publicada_por %}. Resumo <code>{{ recorte.relacao.resumo }}</code></dd>
+      {% if recorte.sorteio %}<dt>Sorteio</dt><dd>Realizado por {% nome_de_pessoa recorte.sorteio.executado_por %}. Semente <code>{{ recorte.sorteio.semente_normalizada }}</code>, manifesto <code>{{ recorte.sorteio.manifesto_hash }}</code></dd>{% endif %}
+    </dl></details>
+  {% endif %}
+  {% if recorte.admite_relacao and na_vez not in agora.listas or recorte.admite_relacao and agora.acao != "congelar" and agora.acao != "suceder" %}
+  {% if recorte.congelada %}
+  <details><summary>Corrigir a relação (exige motivo)</summary>
+    <p>Publica outra relação, que sucede esta. A atual continua no registro.</p>
+    {% if congelar_agora_inviavel and not recorte.diagnostico_da_relacao %}
+    {% include "interface/_congelamento_inviavel.html" with para_a_sucessao=True %}
+    {% endif %}
+    {% include "interface/_formulario_da_relacao.html" with principal=False %}</details>
+  {% else %}
+  <details><summary>Congelar agora, mesmo assim</summary>
+    <p>{% if recorte.celula_da_relacao.razao %}{{ recorte.celula_da_relacao.razao|capfirst }}. {% endif %}<strong>A relação congelada não muda mais.</strong></p>
+    {% include "interface/_formulario_da_relacao.html" with principal=False %}</details>
+  {% endif %}
+  {% endif %}
+  {% if pode_emitir and inscricoes_em_curso and recorte.congelada %}
+  <details><summary>Corrigir a relação (exige motivo)</summary><p>{{ inscricoes_em_curso.detail }}</p></details>
+  {% endif %}
+  {% comment %} O aviso da sucessão, para quem lê e pode pedir a Retificação (126, FR-4032). {% endcomment %}
+  {% if congelar_agora_inviavel and not pode_emitir and recorte.congelada and not recorte.sorteio and not recorte.diagnostico_da_relacao %}
+  <details><summary>Se esta relação precisar de correção</summary>{% include "interface/_congelamento_inviavel.html" with para_a_sucessao=True %}</details>
+  {% endif %}
+  {% if pode_emitir and recorte.sorteio %}{% if agora.acao != "anular" or na_vez not in agora.listas %}
+  {% comment %} **Anular não é refazer**, e a tela diz isso antes de oferecer o botão. Faltando um insumo, diz qual passo falta, em ordem, em vez de recusar no envio (021, FR-052 a FR-054). {% endcomment %}
+  <details><summary>Anular este sorteio</summary>
+    <p>Anular não desfaz e não repete: constitui um sorteio <strong>novo</strong>, ligado a este,
+      a partir de uma relação nova e de uma extração nova. Este ato continua consultável e
+      verificável como registro do que foi feito.</p>
+    <ol class="passos-da-anulacao">
+      <li>Retificar o Edital para declarar a extração nova — a anulação não a escolhe.</li>
+      <li>Publicar a relação nova, em <strong>Corrigir a relação</strong>, neste cartão, com o motivo da sucessão.</li>
+      <li>Obter a semente pública da extração que a Retificação declarou.</li>
+      <li>Anular, escolhendo os dois abaixo.</li>
+    </ol>
+    {% if recorte.admite_anulacao %}
+    {% include "interface/_formulario_da_anulacao.html" %}
+    {% else %}
+    <p class="aviso">Faltam os insumos do sucessor:
+      {% if not recorte.relacoes_sucessoras %}<strong>a relação nova</strong>, que se publica em
+      "Corrigir a relação", neste cartão{% endif %}{% if not recorte.relacoes_sucessoras and not recorte.ocorrencias_disponiveis %} e {% endif %}{% if not recorte.ocorrencias_disponiveis %}<strong>a extração nova</strong>, que se observa depois de a Retificação declará-la{% endif %}.
+      Enquanto eles não existirem, não há sucessor a constituir — e não há como anular sem
+      sucessor.</p>
+    {% endif %}</details>
+  {% endif %}{% endif %}
+  </div>
+</article>
+{% endwith %}

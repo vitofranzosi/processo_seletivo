@@ -24,7 +24,7 @@ VERMELHO_SEMPRE = {
     "ocupacao_nao_preenchida.html": "desfaz a destinação da vaga ou a declaração de não preenchida",
     "ocorrencia.html": "elimina a inscrição da Etapa",
     "reaproveitar_confirmar.html": "descarta o conteúdo do rascunho",
-    "sorteio.html": "anula o sorteio",
+    "_formulario_da_anulacao.html": "anula o sorteio",
 }
 
 AVANCAM = [

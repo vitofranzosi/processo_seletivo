@@ -1,0 +1,94 @@
+{% load interface_extras %}{% comment %}
+O lugar principal da tela do sorteio (264, FR-16803): o formulário da vez, com a consequência dita uma
+vez, antes do botão. Os outros formulários continuam no cartão da lista; nenhum some.
+{% endcomment %}
+<section class="cartao cc-agora" aria-labelledby="titulo-agora">
+{% if agora.acao == "congelar" %}
+  <h2 id="titulo-agora"><span id="titulo-recortes">Congelar a relação</span></h2>
+  <p>Publica quem participa de cada lista, e com que número. <strong>Depois de congelada, a relação não muda</strong>: corrigir é publicar outra, com motivo.</p>
+  {% for recorte in recortes %}{% if recorte.lista_id in agora.listas %}
+  <div class="lista-da-vez" id="{{ recorte.lista_id|ancora_do_recorte }}">
+    <h3>{{ recorte.nome }}{% if recorte.alcance %} <span class="alcance">· {{ recorte.alcance }}</span>{% endif %}</h3>
+    {% comment %} A tabela inteira, antes do botão: é a lista e a numeração que o ato grava (142, FR-4908). {% endcomment %}
+    {% include "interface/_participantes_do_sorteio.html" %}
+    {% include "interface/_formulario_da_relacao.html" with principal=True %}
+  </div>
+  {% endif %}{% endfor %}
+{% elif agora.acao == "suceder" %}
+  <h2 id="titulo-agora"><span id="titulo-recortes">Publicar a relação nova</span></h2>
+  {% include "interface/_relacao_presa.html" with diagnosticos=agora.diagnosticos %}
+  {% for recorte in recortes %}{% if recorte.lista_id in agora.listas %}
+  <div class="lista-da-vez" id="{{ recorte.lista_id|ancora_do_recorte }}">
+    <h3>{{ recorte.nome }} <span class="alcance">· {% if recorte.alcance %}{{ recorte.alcance }}: {% endif %}{{ recorte.projetados }} participante{{ recorte.projetados|pluralize }}</span></h3>
+    {% include "interface/_formulario_da_relacao.html" with principal=True %}
+  </div>
+  {% endif %}{% endfor %}
+{% elif agora.acao == "obter" %}
+  <h2 id="titulo-agora"><span id="titulo-ocorrencia">Obter a semente pública</span></h2>
+  <p>Registra os números que a fonte publicou na extração <strong>{{ proxima_referencia }}</strong>. {% if vagas_da_extracao > 1 %}Valem para as {{ vagas_da_extracao }} vagas deste Edital que usam a mesma extração{% elif recortes|length > 1 %}Valem para todas as listas{% else %}É deles que sai a ordem{% endif %}, e ninguém os escolhe nem os digita.</p>
+  {% include "interface/_formulario_da_semente.html" with principal=True %}
+{% elif agora.acao == "sortear" %}
+  <h2 id="titulo-agora"><span id="titulo-execucao">Realizar o sorteio</span></h2>
+  <p>Números da extração {{ ocorrencia.referencia }}: <code class="numeros-da-extracao">{{ ocorrencia.material_bruto }}</code></p>
+  <p>O sorteio aplica esses números à relação congelada. <strong>A ordem fica gravada e não se refaz.</strong></p>
+  {% for recorte in recortes %}{% if recorte.lista_id in agora.listas %}
+  <div class="lista-da-vez em-linha" id="{{ recorte.lista_id|ancora_do_sorteio }}">
+    <h3>{{ recorte.nome }} <span class="alcance">· {% if recorte.alcance %}{{ recorte.alcance }}: {% endif %}{{ recorte.relacao.quantidade }} participante{{ recorte.relacao.quantidade|pluralize }}</span></h3>
+    {% include "interface/_formulario_do_sorteio.html" with principal=True %}
+  </div>
+  {% endif %}{% endfor %}
+{% elif agora.acao == "anular" %}
+  <h2 id="titulo-agora"><span id="titulo-execucao">Anular e sortear de novo</span></h2>
+  <p>A relação nova e a extração nova já existem. <strong>O sorteio anulado continua consultável</strong>, e o novo fica ligado a ele.</p>
+  {% for recorte in recortes %}{% if recorte.lista_id in agora.listas %}
+  <div class="lista-da-vez" id="{{ recorte.lista_id|ancora_do_sorteio }}">
+    <h3>{{ recorte.nome }}{% if recorte.alcance %} <span class="alcance">· {{ recorte.alcance }}</span>{% endif %}</h3>
+    {% include "interface/_formulario_da_anulacao.html" %}
+  </div>
+  {% endif %}{% endfor %}
+{% elif agora.acao == "divulgar" %}
+  <h2 id="titulo-agora"><span id="titulo-resultado">Divulgar o resultado</span></h2>
+  {% for recorte in recortes %}{% if recorte.lista_id in agora.listas %}
+  <div class="lista-da-vez em-linha">
+    <h3>{{ recorte.nome }}{% if recorte.alcance %} <span class="alcance">· {{ recorte.alcance }}</span>{% endif %}</h3>
+    <a class="botao" href="{% url 'interface:previa-de-publicacao' edital.id marco.id recorte.sorteio.ato_id %}" aria-label="{{ recorte.celula_do_resultado.ato }}: {{ recorte.nome }}">{{ recorte.celula_do_resultado.ato }}</a>
+  </div>
+  {% endif %}{% endfor %}
+{% else %}
+  <h2 id="titulo-agora">O que fazer agora</h2>
+  {% if not metodo %}
+  {% comment %} A `026` decidiu que o método **não** pode passar a existir por Retificação (FR-313): quem precisa dele num Edital já publicado declara marco novo. Fora de qualquer área recolhida, porque impede tudo. {% endcomment %}
+  <p class="erro">Este marco não declara método de sorteio no Edital publicado, e a Retificação não
+    cria a declaração: um marco que não declarou método não sorteia, e fazê-lo sortear depois de
+    publicado mudaria a espécie da ordenação. Enquanto ele não for declarado, a relação não pode
+    ser congelada — congelar sob método indefinido seria escolher o método depois de conhecer o
+    universo.</p>
+  {% elif recusa_da_ocorrencia %}
+  {% include "interface/_recusa_da_extracao.html" %}
+  {% elif vagas_a_congelar and pode_emitir %}{% comment %} Há o que fazer, noutra vaga: logo abaixo. {% endcomment %}
+  {% elif not agora.diagnosticos and not agora.retificar_antes and not agora.falta_outra_extracao %}
+  <p class="cc-nenhuma-sua"><strong>Nada depende de você neste sorteio agora.</strong></p>
+  {% endif %}
+  {% if agora.depois %}<p>{{ agora.depois }}</p>{% endif %}
+  {% if agora.falta_outra_extracao %}
+  <p>Anular exige uma extração nova, e quem a declara é o Edital.
+    {% if pode_retificar %}<a href="{% url 'interface:retificar' edital.id %}">Retifique o Edital</a>{% else %}Peça a quem elabora as Retificações deste Edital que o retifique{% endif %}. O sorteio atual continua valendo até ser anulado.</p>
+  {% endif %}
+{% endif %}
+{% comment %} **O que impede uma lista é dito mesmo quando outra tem ação** (102, FR-2659 a FR-2661): sem isto, a situação dizia que um sorteio seria recusado, e a tela calava por quê e qual é a saída. {% endcomment %}
+{% if agora.diagnosticos or agora.retificar_antes %}{% if agora.acao == "obter" or agora.acao == "sortear" %}
+  <p><strong>Sorteie antes as listas já congeladas.</strong> Trocar a extração do Edital prenderia a relação delas à antiga.</p>
+{% endif %}{% endif %}
+{% if agora.diagnosticos and agora.acao != "suceder" %}{% include "interface/_relacao_presa.html" with diagnosticos=agora.diagnosticos %}{% endif %}
+{% if agora.retificar_antes %}{% include "interface/_congelamento_inviavel.html" with para_a_sucessao=False %}{% endif %}
+{% if vagas_a_congelar %}
+  <p>A mesma extração vale para {{ vagas_a_congelar|length|plural:"outra vaga,outras vagas" }} ainda sem a relação congelada{% if pode_emitir %}. Congele antes de obter a semente{% endif %}:</p>
+  <ul>{% for nome, url in vagas_a_congelar %}<li>{% if url %}<a href="{{ url }}">{{ nome }}</a>{% else %}{{ nome }}{% endif %}</li>{% endfor %}</ul>
+{% endif %}
+  {% for espera in agora.com_outros %}<p>{{ espera }}</p>{% endfor %}
+  {% if conducao_para_emitir %}
+  {% comment %} **Quem lê e não pratica o ato sabe a quem pedir** (045, FR-740), a um clique (264): a linha acima já diz com quem está. {% endcomment %}
+  <details class="sobre-o-passo"><summary>Quem pode conduzir este sorteio</summary>
+    <p>{{ conducao_para_emitir }} A presidência não é papel: ela vem da composição da comissão.</p></details>
+  {% endif %}
+</section>

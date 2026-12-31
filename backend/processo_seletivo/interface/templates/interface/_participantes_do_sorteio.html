@@ -1,0 +1,11 @@
+<div class="tabela-rolavel participantes-do-sorteio" tabindex="0" role="region" aria-label="Participantes: {{ recorte.nome }}">
+  <table>
+    <caption class="oculto">{% if recorte.congelada %}Relação congelada — os {{ recorte.relacao.quantidade }} participantes publicados, com o número de cada um.{% else %}Participantes projetados: {{ recorte.nome }}{% endif %}</caption>
+    <thead><tr><th scope="col">Número</th><th scope="col">Candidato</th><th scope="col">Protocolo</th></tr></thead>
+    <tbody>
+      {% for participante in recorte.participantes %}
+      <tr><td>{{ participante.numero }}</td><td>{{ participante.nome }}</td><td>{{ participante.protocolo }}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

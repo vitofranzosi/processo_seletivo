@@ -465,6 +465,7 @@ QUEM_CARREGA = {
     "interface/telas/centro.css": {
         "centro_do_edital.html",
         "processo_detalhe.html",
+        "sorteio.html",
         # A convocação de uma lista (263): a situação, as ações e as outras operações, como lá.
         "convocacao.html",
     },

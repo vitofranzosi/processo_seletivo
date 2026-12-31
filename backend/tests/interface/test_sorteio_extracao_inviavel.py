@@ -32,9 +32,9 @@ from tests.interface.conftest import identificar
 pytestmark = [pytest.mark.django_db(transaction=True), pytest.mark.integration]
 
 AVISO = "o sorteio seria recusado."
-DIAGNOSTICO = "Esta relação não pode ser sorteada com a extração do Edital."
+DIAGNOSTICO = "não pode ser sorteada com a extração do Edital.</strong>"
 RETIFICADO = (
-    "A extração já foi trocada por Retificação, mas esta relação continua presa à extração antiga."
+    "A extração foi trocada por Retificação, e a relação congelada continua presa à antiga."
 )
 # O botão de fixar desde a `142` ("Fixar os N participantes desta lista").
 BOTAO = "Congelar a relação desta lista, com "
@@ -151,7 +151,7 @@ def test_com_as_inscricoes_correndo_ate_o_dia_da_extracao_o_aviso_ja_aparece(
 
     corpo = _abrir(client, certame)
 
-    assert "Ainda não é possível publicar a relação." in corpo
+    assert "As inscrições terminam em" in corpo
     assert f"A extração do Edital é cedo demais: {AVISO}" in corpo
     assert "Antes do fim das inscrições," in corpo
     dia_seguinte_ao_fim = (fim.date() + timedelta(days=1)).strftime("%d/%m/%Y")
@@ -177,10 +177,8 @@ def test_a_sucessao_de_uma_relacao_que_sorteia_tambem_e_avisada(
     assert DIAGNOSTICO not in corpo, "a relação congelada continua sorteando"
     assert "Não congele a relação hoje" not in corpo, "não há relação a congelar pela primeira vez"
     assert "Vale também para publicar relação nova" not in corpo
-    bloco = corpo[corpo.index('<details class="sucessao">') :]
-    assert bloco.startswith(
-        '<details class="sucessao"> <summary>Suceder esta relação (exige motivo)</summary>'
-    ), "recolhido: a relação vigente sorteia"
+    recolhido = "<details><summary>Corrigir a relação (exige motivo)</summary>"
+    bloco = corpo[corpo.index(recolhido) :]
     assert "A relação nova seria congelada hoje, e o sorteio dela seria recusado." in bloco
     assert f"a partir de <strong>{_amanha()}</strong>" in bloco
     assert bloco.index("seria recusado") < bloco.index(
@@ -226,7 +224,7 @@ def test_a_lista_sem_inscrito_nao_faz_o_aviso_aparecer(
 
     corpo = _abrir(client, certame)
 
-    recortes = corpo[corpo.index('id="titulo-recortes"') :]
+    recortes = corpo[corpo.index('class="grade-do-sorteio"') :]
     assert "Não congele a relação hoje" not in recortes
     assert recortes.count("A relação nova seria congelada hoje") == 2, "uma por relação congelada"
     assert LISTA_PCD not in [
@@ -309,7 +307,7 @@ def test_a_relacao_congelada_no_dia_da_extracao_recebe_o_diagnostico_e_a_saida(
     assert f"por uma a partir de <strong>{_amanha()}</strong>" in corpo
     passos = [
         "trocando a extração por uma",
-        "<li> Publique a relação nova, sucedendo esta",
+        "<li> Publique a relação nova, sucedendo a atual",
         "<li>Observe a nova extração e realize o sorteio.",
     ]
     assert all(passo in corpo for passo in passos)
@@ -317,7 +315,7 @@ def test_a_relacao_congelada_no_dia_da_extracao_recebe_o_diagnostico_e_a_saida(
         corpo.index(passo) for passo in passos
     ), "a ordem é a da saída: retificar, suceder, observar"
     assert "Publicar a relação nova sem retificar antes não resolve." in corpo
-    assert AVISO not in corpo, "não há recorte por congelar, e o aviso de antes não se repete"
+    assert "Não congele" not in corpo, "não há o que congelar, e o aviso de antes não se repete"
 
 
 def test_depois_de_retificado_o_metodo_falta_suceder_a_relacao(
@@ -330,7 +328,7 @@ def test_depois_de_retificado_o_metodo_falta_suceder_a_relacao(
     corpo = _abrir(client, certame)
 
     assert RETIFICADO in corpo
-    assert "<li> Publique a relação nova, sucedendo esta" in corpo
+    assert "Publique a relação nova, sucedendo a atual." in corpo
     assert "também é cedo demais" not in corpo, "a extração nova, amanhã, serve"
 
 
@@ -378,7 +376,7 @@ def test_sem_estilo_nem_script_embutido(
     assert "onclick=" not in corpo
 
 
-def test_quem_so_le_continua_vendo_o_aviso_da_sucessao_no_topo(
+def test_quem_so_le_continua_vendo_o_aviso_da_sucessao_no_cartao(
     gestor, api_client, manager_headers, process_payload, seletor_ligado, client
 ):
     """Revisão da 126: sem bloco de sucessão, o aviso não teria onde aparecer para quem retifica."""
@@ -394,9 +392,9 @@ def test_quem_so_le_continua_vendo_o_aviso_da_sucessao_no_topo(
     corpo = " ".join(resposta.content.decode().split())
 
     assert resposta.status_code == 200
-    assert '<details class="sucessao"' not in corpo, "quem só lê não sucede"
-    assert f"Não congele a relação hoje: {AVISO}" in corpo
-    assert "Vale também para publicar relação nova, sucedendo a atual" in corpo
+    assert "Corrigir a relação" not in corpo, "quem só lê não sucede"
+    assert "Se esta relação precisar de correção" in corpo
+    assert "A relação nova seria congelada hoje, e o sorteio dela seria recusado." in corpo
 
 
 # --- a extração trocada depois do congelamento, em qualquer fonte (FR-2661, revisão de 28/12) ----
@@ -457,13 +455,12 @@ def test_com_o_concurso_trocado_depois_de_congelar_a_tela_manda_suceder(
     corpo = _abrir(client, certame)
 
     assert RETIFICADO in corpo
-    assert f"com a extração 6113 de {fonte}, e o Edital declara agora a 6128 de {fonte}." in corpo
-    suceder = corpo.index("<li> Publique a relação nova, sucedendo esta")
-    assert suceder < corpo.index("<li>Só depois observe a nova extração e realize o sorteio.")
+    assert f"Vale agora a 6128 de {fonte}, e não mais a 6113." in corpo
+    suceder = corpo.index("Publique a relação nova, sucedendo a atual.")
+    assert suceder < corpo.index("Só depois observe a nova extração e realize o sorteio.")
     assert "já foram obtidos" not in corpo
-    assert "falta publicar a relação nova" in corpo
     assert "outra Retificação" not in corpo, "a extração nova serve: ninguém precisa retificar"
-    assert '<details class="sucessao" open>' in corpo
+    assert 'class="botao">Publicar relação nova, sucedendo a atual' in corpo, "é a ação da vez"
 
 
 def test_com_os_numeros_novos_ja_obtidos_a_saida_comeca_por_retificar_de_novo(
@@ -481,14 +478,13 @@ def test_com_os_numeros_novos_ja_obtidos_a_saida_comeca_por_retificar_de_novo(
     assert "Os números da extração 6128 já foram obtidos, em " in corpo
     passos = [
         "que o retifique de novo, trocando a extração por uma que ainda não aconteceu.",
-        "<li> Publique a relação nova, sucedendo esta",
+        "<li> Publique a relação nova, sucedendo a atual",
         "<li>Só depois observe a nova extração e realize o sorteio.",
     ]
     assert [corpo.index(p) for p in passos] == sorted(corpo.index(p) for p in passos)
     assert "Publicar a relação nova sem retificar antes não resolve." in corpo
-    execucao = corpo[corpo.index('id="titulo-execucao"') :]
-    assert "a relação congelada está presa à extração antiga, e o sorteio seria" in execucao
-    assert "Ver o que fazer, no cartão da lista" in execucao
+    # Com uma Retificação por vir, a sucessão não é a ação da vez, e continua no cartão da lista.
+    assert 'class="acao">Publicar relação nova, sucedendo a atual' in corpo
 
 
 def test_na_fonte_que_publica_so_a_data_a_nova_retificacao_diz_o_dia(
@@ -598,7 +594,7 @@ def test_observada_depois_do_congelamento_a_extracao_vale_mais_que_a_data_previs
 
     corpo = _abrir(client, certame)
     assert RETIFICADO not in corpo
-    assert "de novo" not in corpo[corpo.index('id="titulo-recortes"') :]
+    assert "de novo" not in corpo[corpo.index('class="grade-do-sorteio"') :]
 
 
 def test_com_as_inscricoes_reabertas_a_tela_nao_manda_a_um_formulario_que_nao_existe(
@@ -613,9 +609,8 @@ def test_com_as_inscricoes_reabertas_a_tela_nao_manda_a_um_formulario_que_nao_ex
     corpo = _abrir(client, certame)
 
     assert RETIFICADO in corpo
-    assert "<li> Depois do fim das inscrições, publique a relação nova" in corpo
-    assert "no formulário logo abaixo" not in corpo
-    assert "a relação nova só pode ser publicada depois do fim das inscrições" in corpo
+    assert "Depois do fim das inscrições, publique a relação nova" in corpo
+    assert "Publicar relação nova, sucedendo a atual</button>" not in corpo
 
     class DeHoje:
         def observar(self, *, fonte, referencia):
@@ -680,7 +675,7 @@ def test_na_anulacao_a_saida_e_voltar_a_extracao_da_relacao_nova(
     assert "<strong>Não publique outra relação:</strong>" in corpo
     assert "voltar a declarar a extração 6128 de Fonte de demonstração" in corpo
     assert "<li> Publique a relação nova" not in corpo
-    assert '<details class="sucessao" open>' not in corpo
+    assert 'class="botao">Publicar relação nova' not in corpo
 
     _observar(certame, "6200")
     with pytest.raises(DomainError) as recusa:

@@ -420,7 +420,8 @@ def test_a_relacao_publicada_nomeia_o_recorte_e_a_sucessao_vem_recolhida(
     assert re.search(
         r"Relação publicada e congelada — <strong>[^<]*PPI[^<]*</strong>", " ".join(pagina.split())
     )
-    assert _blocos_de_sucessao(pagina) == [(False, "Suceder esta relação (exige motivo)")]
+    # A correção da relação vem recolhida no cartão da lista (264), e nunca aberta por si.
+    assert pagina.count("<details><summary>Corrigir a relação (exige motivo)</summary>") == 1
 
 
 def test_a_marca_da_faixa_seguinte_nao_sobra_para_o_corte_seguinte(client, ordem_emitida):

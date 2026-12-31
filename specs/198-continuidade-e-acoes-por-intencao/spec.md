@@ -355,6 +355,7 @@ presidência sem o papel, a linha está em texto, com o papel (`Q-OP-1`).
   as três primeiras na ordem do Centro, com "e mais N no Centro" quando houver mais.
 - **FR-10004**: Sem nada em aberto, a resposta MUST dizer que nada mais está em aberto neste Edital (ou
   nesta frente), e MUST NOT inventar passo.
+- *Revista pela `264` em 31/12/2026: na tela do sorteio, a situação e a ação da vez fazem o papel do "Próximo nesta lista".*
 - **FR-10005**: A resposta MUST terminar em "Voltar ao Centro de Controle do Edital" e, quando a tela
   do ato pertence a uma lista (os recursos do Edital, as Retificações, as publicações das inscrições),
   em "Voltar a ‹a lista›". A volta MUST NOT depender de onde a pessoa veio: nada se guarda sobre a

@@ -50,15 +50,6 @@ FEITO, PENDENTE, NSA = C(a.FEITO), C(a.PENDENTE), C(a.NAO_SE_APLICA)
 DEPOIS = C(a.DEPOIS, razao="falta a semente")
 
 
-def _com_sorteio(*listas):
-    """Os recortes da tela, com o sorteio gravado nas listas dadas (o passo 4 lê o fato)."""
-    chaves = {"ampla": "", "ppi": PPI, "pcd": PCD}
-    return [
-        {**r, "sorteio": object() if r["lista_id"] in {chaves[n] for n in listas} else None}
-        for r in RECORTES
-    ]
-
-
 def _nada_fixado():
     return _pontos(
         {"ampla": PENDENTE, "ppi": PENDENTE, "pcd": NSA},
@@ -68,40 +59,30 @@ def _nada_fixado():
 
 
 def test_os_quatro_passos_na_ordem_com_os_nomes_do_centro():
-    """FR-4900: os três primeiros leem `conceitos.py`, e não uma cópia."""
+    """FR-4900; 264, FR-16802: os quatro leem `conceitos.py`, e não uma cópia."""
     passos = j.da_tela(_nada_fixado(), RECORTES, conduz=True)
 
     assert [p.numero for p in passos] == [1, 2, 3, 4]
-    assert [p.simples for p in passos[:3]] == [
-        conceitos.CONCEITOS[a.RELACAO]["simples"],
-        conceitos.CONCEITOS[a.SEMENTE]["simples"],
-        conceitos.CONCEITOS[a.SORTEIO]["simples"],
-    ]
-    assert passos[3].simples == "Consultar a ordem sorteada"
-    assert [p.ancora for p in passos] == [
-        "titulo-recortes",
-        "titulo-ocorrencia",
-        "titulo-execucao",
-        "titulo-resultado",
+    assert [p.simples for p in passos] == [
+        conceitos.CONCEITOS[chave]["simples"]
+        for chave in (a.RELACAO, a.SEMENTE, a.SORTEIO, a.RESULTADO)
     ]
     # O nome no GPS só aparece onde é jargão (FR-4729 da `136`), e não na relação, cujo nome é o
     # próprio termo desde a U2.
-    assert [p.jargao for p in passos] == [False, True, False, False]
+    assert [p.jargao for p in passos][:3] == [False, True, False]
 
 
-def test_cada_passo_diz_o_que_pede_alcanca_desencadeia_e_se_volta_atras():
+def test_cada_passo_diz_o_que_e_por_que_existe_e_se_volta_atras():
     """FR-4901."""
     for passo in j.da_tela(_nada_fixado(), RECORTES, conduz=True):
         assert passo.curta and passo.porque
-        assert passo.precisa and passo.afeta and passo.depois and passo.irreversivel
+        assert passo.irreversivel
 
 
 def test_os_textos_da_tela_nao_usam_os_termos_que_ela_define():
     """Texto que chega por variável escapa da varredura de vocabulário (a razão de
     `conceitos.py`)."""
-    textos = [*j.CONCEITO_DA_ORDEM.values()]
-    textos += [frase for contexto in j.CONTEXTO.values() for frase in contexto.values()]
-    for texto in textos:
+    for texto in j.IRREVERSIVEL.values():
         for termo in ("recorte", "faixa", "geração"):
             assert termo not in texto.lower(), (termo, texto)
 
@@ -111,7 +92,7 @@ def test_nada_fixado_o_primeiro_passo_e_a_tarefa_de_agora():
     fixar, semente, sorteio, ordem = j.da_tela(_nada_fixado(), RECORTES, conduz=True)
 
     assert fixar.agora and not semente.agora and not sorteio.agora and not ordem.agora
-    assert fixar.contagem == "0 de 2 listas fixadas"
+    assert fixar.contagem == "0 de 2"
     assert fixar.situacao.situacao == a.PENDENTE
     assert semente.situacao.situacao == a.DEPOIS
     assert [(rotulo, c.situacao) for rotulo, c in fixar.listas] == [
@@ -131,7 +112,7 @@ def test_uma_lista_fixada_e_outra_nao_o_passo_conta_as_duas_e_a_semente_nao_trav
     )
     fixar, semente, *_ = j.da_tela(pontos, RECORTES, conduz=True)
 
-    assert fixar.contagem == "1 de 2 listas fixadas"
+    assert fixar.contagem == "1 de 2"
     assert fixar.agora and fixar.situacao.situacao == a.PENDENTE
     assert semente.situacao.situacao == a.PENDENTE and not semente.agora
     assert fixar.a_praticar
@@ -155,23 +136,23 @@ def test_todas_fixadas_a_semente_e_a_vez():
     )
     fixar, semente, *_ = j.da_tela(pontos, RECORTES, conduz=True)
 
-    assert fixar.situacao.situacao == a.FEITO and fixar.contagem == "2 de 2 listas fixadas"
+    assert fixar.situacao.situacao == a.FEITO and fixar.contagem == "2 de 2"
     assert semente.agora
 
 
-def test_uma_sorteada_e_outra_nao_o_sorteio_e_a_vez_e_a_ordem_existe_numa():
+def test_uma_sorteada_e_outra_nao_o_sorteio_e_a_vez():
     """US3 (FR-4905): a lista concluída ao lado da pendente."""
     pontos = _pontos(
         {"ampla": FEITO, "ppi": FEITO, "pcd": NSA},
         FEITO,
         {"ampla": FEITO, "ppi": PENDENTE, "pcd": NSA},
+        {"ampla": PENDENTE, "ppi": DEPOIS, "pcd": NSA},
     )
-    _, _, sorteio, ordem = j.da_tela(pontos, _com_sorteio("ampla"), conduz=True)
+    _, _, sorteio, divulgar = j.da_tela(pontos, RECORTES, conduz=True)
 
-    assert sorteio.agora and sorteio.contagem == "1 de 2 listas sorteadas"
-    assert ordem.contagem == "1 de 2 listas com ordem gravada"
-    assert [c.situacao for _, c in ordem.listas] == [a.FEITO, a.DEPOIS, a.NAO_SE_APLICA]
-    assert not ordem.agora, "consultar é leitura, e nunca a tarefa de agora"
+    assert sorteio.agora and sorteio.contagem == "1 de 2"
+    assert divulgar.contagem == "0 de 2" and divulgar.situacao.situacao == a.PENDENTE
+    assert not divulgar.agora, "divulgar é de quem publica resultado"
 
 
 def test_o_sinal_do_passo_e_o_da_lista_mais_urgente():
@@ -200,10 +181,7 @@ def test_sem_derivacao_os_passos_existem_sem_situacao():
     passos = j.da_tela({}, RECORTES, conduz=True)
 
     assert [p.simples for p in passos][0] == conceitos.CONCEITOS[a.RELACAO]["simples"]
-    assert all(
-        p.situacao is None and not p.agora and p.contagem in ("", "nenhuma lista com participantes")
-        for p in passos
-    )
+    assert all(p.situacao is None and not p.agora and p.contagem == "" for p in passos)
 
 
 def test_os_pontos_do_marco_sao_os_do_perfil_que_o_tem():
@@ -233,40 +211,6 @@ def test_a_execucao_tem_ancora_propria_e_a_tela_le_a_mesma_funcao():
 # --- regressões da revisão do PR #452 ----------------------------------------------------------
 
 
-def test_a_ordem_gravada_e_dita_pelo_fato_e_nao_pela_celula_do_sorteio():
-    """Achado 3 (FR-4902): no passo 2 da anulação a célula do sorteio fica *Impedida* — a relação
-    foi sucedida, e anular pede ocorrência nova —, e a ordem continua gravada logo abaixo. O passo 4
-    dizia "Depois" e "0 de 1"; agora diz o fato."""
-    impedido = C(a.IMPEDIDO, razao="a relação que originou o sorteio foi sucedida")
-    pontos = _pontos(
-        {"ampla": FEITO, "ppi": NSA, "pcd": NSA},
-        FEITO,
-        {"ampla": impedido, "ppi": NSA, "pcd": NSA},
-    )
-    ordem = j.da_tela(pontos, _com_sorteio("ampla"), conduz=True)[3]
-
-    assert ordem.contagem == "1 de 1 lista com ordem gravada"
-    assert [c.situacao for _, c in ordem.listas] == [a.FEITO, a.NAO_SE_APLICA, a.NAO_SE_APLICA]
-    # E sem sorteio gravado, a mesma célula impedida não inventa ordem.
-    sem = j.da_tela(pontos, _com_sorteio(), conduz=True)[3]
-    assert sem.contagem == "0 de 1 lista com ordem gravada"
-
-
-def test_o_depois_de_fixar_acompanha_a_situacao_da_semente():
-    """Achado 6: com a semente do marco já obtida, o passo seguinte a fixar é sortear."""
-    sem_semente = j.da_tela(_nada_fixado(), RECORTES, conduz=True)[0]
-    assert sem_semente.depois.startswith("Obter a semente pública")
-
-    pontos = _pontos(
-        {"ampla": FEITO, "ppi": PENDENTE, "pcd": NSA},
-        FEITO,
-        {"ampla": PENDENTE, "ppi": DEPOIS, "pcd": NSA},
-    )
-    com_semente = j.da_tela(pontos, RECORTES, conduz=True)[0]
-    assert com_semente.depois == j.DEPOIS_DE_FIXAR_COM_A_SEMENTE
-    assert "semente pública do marco já foi obtida" in com_semente.depois
-
-
 def test_a_divulgacao_so_e_afirmada_quando_a_celula_e_do_ato_vigente():
     """Achado 2 (FR-4913): numa célula *Obsoleta* ou *Depois*, `divulgado` é do ato anterior — a
     tela diz a razão da derivação, e não "divulgada"."""
@@ -289,3 +233,30 @@ def test_a_ordem_tem_ancora_propria_lida_pela_tela_da_mesma_funcao():
     assert a.ancora_da_ordem(PPI) == f"ordem-{PPI}"
     for lista in (None, "", PPI):
         assert ancora_da_ordem(lista) == a.ancora_da_ordem(lista)
+
+
+def _divulgar(ampla, ppi):
+    pontos = _pontos(
+        {"ampla": FEITO, "ppi": FEITO, "pcd": NSA},
+        FEITO,
+        {"ampla": FEITO, "ppi": FEITO, "pcd": NSA},
+        {"ampla": ampla, "ppi": ppi, "pcd": NSA},
+    )
+    passo = j.da_tela(pontos, RECORTES, conduz=True)[3]
+    return passo.nome, passo.visto.situacao, passo.contagem
+
+
+def test_o_preliminar_divulgado_nao_aparece_como_nada_divulgado():
+    """264: a célula só é *Feita* com o definitivo, e o passo dizia "Divulgar o resultado, 0 de 3"
+    ao lado de "o resultado preliminar está divulgado"."""
+    preliminar = C(a.AGUARDA, divulgado=a.PRELIMINAR)
+    definitivo = C(a.FEITO, divulgado=a.DEFINITIVO)
+    nada = C(a.PENDENTE, divulgado=a.NADA)
+    assert _divulgar(preliminar, preliminar) == ("Resultado preliminar divulgado", a.FEITO, "")
+    assert _divulgar(definitivo, definitivo) == ("Resultado definitivo divulgado", a.FEITO, "")
+    assert _divulgar(preliminar, definitivo) == ("Resultado divulgado", a.FEITO, "")
+    assert _divulgar(preliminar, nada) == ("Divulgar o resultado", a.PENDENTE, "1 de 2")
+    assert _divulgar(nada, nada) == ("Divulgar o resultado", a.PENDENTE, "0 de 2")
+    # O que o público lê é de um ato anterior: não conta como divulgado.
+    superado = C(a.OBSOLETO, divulgado=a.PRELIMINAR)
+    assert _divulgar(preliminar, superado) == ("Divulgar o resultado", a.OBSOLETO, "1 de 2")

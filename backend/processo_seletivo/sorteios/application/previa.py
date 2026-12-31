@@ -64,15 +64,16 @@ def recortes_do_marco(*, edital, perfil_id, marco_id, at=None):
     retiradas = retiradas_antes(edital, metodo, versao.content) if habilitadas is not None else None
     ocorrencia_da_vez, proxima_referencia, descartadas, recusa = _ocorrencia_declarada(metodo)
     # **Os recortes precisam ser distinguíveis na tela** (021, D-006). O primeiro é o recorte sem
-    # lista — todos os inscritos do Perfil —, e os demais são as modalidades declaradas, com o
-    # código que o Edital publica.
+    # lista — todos os inscritos do Perfil —, com o nome que as outras telas lhe dão (264), e a tela
+    # escreve ao lado quem ele alcança: é o que o separa de uma Modalidade homônima. Os demais são
+    # as modalidades declaradas, com o código que o Edital publica.
     #
     # **E são os da derivação única** (122, FR-3893). A lista daqui dava recorte próprio à
     # Modalidade que o Perfil aponta como a ampla, e dela nascia uma relação, um sorteio e um ato
     # que a ocupação não consome — o quarto "divulgar o resultado" da página do Edital. O que o
     # sorteio já produziu nesse recorte não some: vai para `registros_excedentes`, que a tela
     # mostra à parte, só para consulta (FR-3903).
-    listas = [(None, "Todos os inscritos do recorte de vaga (sem lista de concorrência)")] + [
+    listas = [(None, "Ampla concorrência")] + [
         (lista, _rotulo_da_modalidade(perfil, lista))
         for lista, _ in recortes_do_perfil(versao.content, perfil_id=perfil_id)
         if lista is not None
@@ -166,10 +167,6 @@ def recortes_do_marco(*, edital, perfil_id, marco_id, at=None):
         "congelar_agora_inviavel": (
             {
                 **congelar_agora_inviavel,
-                "inclui_sucessao": any(
-                    recorte["congelada"] and recorte["diagnostico_da_relacao"] is None
-                    for recorte in recortes
-                ),
                 # **Há relação a congelar pela primeira vez** (126, FR-4031). Sem ela, o aviso vale
                 # só para a sucessão, e a tela o mostra dentro do bloco dela — e não como primeira
                 # frase dos recortes, onde lia como a próxima ação. A lista sem inscrito não conta:

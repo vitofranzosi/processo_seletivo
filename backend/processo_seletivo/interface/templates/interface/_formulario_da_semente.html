@@ -1,0 +1,10 @@
+{% load interface_extras %}{% comment %}
+Observar a extração (021). A referência da vez é **derivada** da regra publicada, e não escolhida: o
+botão diz qual é, e não há campo para trocá-la (FR-015, FR-017). A chave viaja no formulário para que
+o duplo clique seja repetição, e não uma recusa em vermelho.
+{% endcomment %}
+<form method="post" action="{% url 'interface:observar-ocorrencia-do-sorteio' edital.id marco.id %}">
+  {% csrf_token %}
+  <input type="hidden" name="chave_idempotencia" value="{{ chave_idempotencia }}-ocorrencia">
+  <button type="submit" class="{% if principal %}botao{% else %}acao{% endif %}">{% nome_do_ato "semente" %}: extração {{ proxima_referencia }} na fonte</button>
+</form>

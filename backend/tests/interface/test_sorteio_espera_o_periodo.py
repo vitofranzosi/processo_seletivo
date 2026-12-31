@@ -34,8 +34,8 @@ def test_com_o_periodo_correndo_a_tela_diz_por_que_e_nao_oferece_o_botao(
 
     corpo = _abrir(client, certame)
 
-    assert "Ainda não é possível publicar a relação." in corpo
-    assert "deixaria fora do sorteio quem se inscrever depois" in corpo
+    assert "As inscrições terminam em" in corpo
+    assert "A relação só se congela depois, para ninguém ficar de fora." in corpo
     assert BOTAO_DE_FIXAR not in corpo
     assert (
         reverse(
