@@ -1,0 +1,16 @@
+/* Só do protótipo: iria para telas/processo.css. */
+.resumo-do-processo{margin:0 0 1rem}
+.resumo-do-processo .leitura{color:var(--texto-fraco);font-size:.875rem}
+.processo-grade{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:1rem;align-items:start;margin-bottom:1.25rem}
+.processo-grade.uma-coluna{grid-template-columns:minmax(0,1fr)}
+.processo-coluna{display:grid;gap:1rem;min-width:0}
+.processo-grade .cartao{margin:0;min-width:0}
+.orientacao p{margin:0 0 .35rem}
+.orientacao .orientacao-frase{font-size:1.125rem;font-weight:600}
+.orientacao .orientacao-acao{display:flex;flex-wrap:wrap;gap:.5rem;margin:.75rem 0 0}
+.orientacao.falta{padding-left:.9rem;border-left:4px solid var(--amarelo)}
+.orientacao+.orientacao{margin-top:1rem}
+.cc-agora>:last-child,.cc-agora .orientacao:last-child>:last-child{margin-bottom:0}
+.cc-administracao summary h2{display:inline;margin:0;font-size:1rem}
+.cc-administracao .ativar-o-processo{margin-top:1rem}
+@media (max-width:60rem){.processo-grade{grid-template-columns:minmax(0,1fr)}}

@@ -1,0 +1,108 @@
+/* Só o que o protótipo acrescenta às folhas reais da gestão. Tudo com o prefixo pt-. */
+.pt-faixa{display:flex;flex-wrap:wrap;gap:.4rem 1rem;align-items:center;margin:0 0 1.25rem;padding:.5rem .75rem;
+  border:1px dashed var(--amarelo);border-radius:var(--raio-p);background:var(--amarelo-fundo);font-size:.875rem}
+.pt-faixa strong{color:var(--amarelo)}
+.pt-faixa label{display:inline-flex;gap:.35rem;align-items:center;font-weight:400}
+.pt-faixa .equipe-segmentos a{padding:.25rem .65rem;font-size:.875rem;cursor:pointer}
+
+.pt-linha-de-pessoa td{vertical-align:top}
+.pt-papeis{display:flex;flex-wrap:wrap;gap:.3rem;margin:0;padding:0;list-style:none}
+.pt-marca{display:inline-block;padding:.1rem .55rem;border:1px solid var(--linha-forte);border-radius:var(--raio-pilula);
+  background:var(--branco);font-size:.8125rem;white-space:nowrap}
+.pt-marca.responsavel{border-color:var(--verde);background:var(--verde-claro);color:var(--verde-escuro);font-weight:600}
+.pt-marca.processo{border-color:var(--azul);background:var(--azul-fundo);color:var(--azul)}
+.pt-marca.entra{border-color:var(--verde);background:var(--verde-claro);color:var(--verde-escuro)}
+.pt-marca.sai{border-color:var(--vermelho);background:var(--vermelho-fundo);color:var(--vermelho)}
+
+.pt-grupo{min-width:0;margin:0 0 1rem;padding:.2rem 1rem .4rem;border:1px solid var(--borda);border-radius:var(--raio-p);
+  background:var(--branco)}
+.pt-grupo legend{padding:0 .4rem;font-weight:600}
+.pt-papel{display:grid;grid-template-columns:1.4rem minmax(0,1fr) auto;gap:.1rem .6rem;align-items:start;padding:.6rem 0;
+  border-top:1px solid var(--linha)}
+.pt-grupo .pt-papel:first-of-type{border-top:0}
+.pt-papel input{width:1.15rem;height:1.15rem;margin:.2rem 0 0}
+.pt-papel label{font-weight:600;margin:0}
+.pt-papel .pt-desc{grid-column:2/4;margin:0;color:var(--texto-fraco);font-size:.9375rem}
+.pt-papel .pt-nota{grid-column:2/4;margin:.15rem 0 0;font-size:.875rem}
+.pt-papel.fora label,.pt-papel.fora .pt-desc{color:var(--texto-fraco)}
+
+.pt-onde{display:grid;gap:.5rem;margin:0 0 1rem;padding:.75rem 1rem;border:1px solid var(--borda);border-radius:var(--raio-p);
+  background:var(--branco)}
+.pt-onde legend{padding:0 .4rem;font-weight:600}
+.pt-onde label{display:flex;gap:.5rem;align-items:flex-start;font-weight:400;margin:0}
+.pt-onde input[type=radio]{width:1.1rem;height:1.1rem;margin-top:.2rem}
+.pt-onde select{max-width:32rem}
+
+.pt-resumo{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;margin:0 -0.25rem;
+  padding:.75rem .25rem;border-top:1px solid var(--borda);background:var(--fundo)}
+.pt-resumo p{flex:1 1 18rem;margin:0}
+.pt-duas{display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:0 2rem}
+.pt-lista-simples{margin:.25rem 0 0;padding-left:1.2rem}
+.pt-lista-simples li{margin-bottom:.3rem}
+.pt-matriz th,.pt-matriz td{text-align:left}
+.pt-matriz td{font-size:.9375rem}
+.pt-vazio{color:var(--texto-fraco)}
+
+.pt-resp dl>div{display:grid;grid-template-columns:minmax(10rem,17rem) minmax(0,1fr) auto;gap:.25rem 1rem;align-items:start;
+  padding:.7rem 1rem;border-bottom:1px solid var(--borda)}
+.pt-resp dd p{margin:0 0 .25rem}
+.pt-resp .pt-tambem{color:var(--texto-fraco);font-size:.875rem}
+.pt-resp button.pt-ligacao,.pt-ligacao{padding:0;border:0;background:none;color:var(--verde-texto);font:inherit;font-size:.875rem;
+  text-decoration:underline;cursor:pointer}
+.pt-painel{margin:0 0 1.25rem;padding:1rem 1.25rem;border:1px solid var(--verde);border-radius:var(--raio);background:var(--branco)}
+.pt-painel h2{margin-top:0}
+.pt-atividades{display:grid;grid-template-columns:repeat(auto-fit,minmax(19rem,1fr));gap:1rem}
+.pt-cartao{padding:.9rem 1rem;border:1px solid var(--borda);border-radius:var(--raio-p);background:var(--branco)}
+.pt-cartao h3{margin:0 0 .5rem;font-size:1rem}
+.pt-cartao p{margin:.2rem 0}
+@media (max-width:40rem){.pt-resp dl>div{grid-template-columns:minmax(0,1fr)}.pt-papel{grid-template-columns:1.4rem minmax(0,1fr)}}
+
+/* 2ª rodada: a tabela da equipe com a comissão e as responsabilidades em colunas. */
+.pt-uni{display:inline-block;margin-left:.3rem;padding:0 .35rem;border:1px solid var(--linha-forte);border-radius:var(--raio-pilula);
+  background:var(--branco);color:var(--tinta-3);font-size:.6875rem;font-weight:400;line-height:1.5;white-space:nowrap}
+.pt-matriz2 .pt-com{padding:.3rem .5rem;border-left:1px solid var(--linha)}
+.pt-matriz2 .pt-com select{min-width:8.5rem;height:var(--controle-p);padding:0 .4rem;font-size:.875rem}
+.pt-matriz2 .pt-com.mudou{box-shadow:inset 0 0 0 2px var(--amarelo)}
+.pt-matriz2 .pt-col-resp{background:var(--verde-50)}
+.pt-matriz2 .marca label{gap:.1rem}
+.pt-matriz2 .pt-grupo-da-unidade td{padding:.6rem .75rem;background:var(--fundo-p);text-align:left}
+.pt-matriz2 tbody th a{font-weight:600}
+.pt-barra{position:sticky;bottom:0;margin:0;padding:.75rem 0;background:var(--fundo);border-top:1px solid var(--borda)}
+.pt-conf{grid-template-columns:minmax(9rem,15rem) minmax(0,1fr)}
+.pt-passos{display:flex;flex-wrap:wrap;gap:.4rem 1.5rem;margin:0 0 1.25rem;padding:0;list-style:none;counter-reset:passo}
+.pt-passos li{counter-increment:passo;color:var(--texto-fraco)}
+.pt-passos li::before{content:counter(passo);display:inline-grid;place-items:center;width:1.5rem;height:1.5rem;margin-right:.4rem;
+  border:1px solid var(--linha-forte);border-radius:50%;font-size:.8125rem}
+.pt-passos li[aria-current]{color:var(--texto);font-weight:600}
+.pt-passos li[aria-current]::before{border-color:var(--verde);background:var(--verde);color:var(--branco)}
+.pt-passos li.feito::before{content:"✓";border-color:var(--verde);color:var(--verde-escuro)}
+.pt-form{max-width:44rem}
+.pt-jornada{margin:0;padding-left:1.2rem}
+.pt-jornada li{margin-bottom:.35rem}
+@media (max-width:40rem){.pt-matriz2 .pt-com{order:2;flex:1 1 100%;border:0;padding:.3rem 0}.pt-conf{grid-template-columns:minmax(0,1fr)}}
+.pt-matriz2 .pt-grupo-da-unidade td{white-space:normal;position:sticky;left:0}
+.pt-grupo-da-unidade .pt-tambem{display:block;max-width:44rem}
+
+/* 7ª rodada: quem, onde e o quê, numa página. */
+.pq{margin:0 0 1rem;padding:1rem 1.25rem;border:1px solid var(--borda);border-radius:var(--raio);background:var(--branco)}
+.pq h2{margin:0 0 .6rem;font-size:1.125rem}
+.pq.espera{background:none;border-style:dashed}.pq.espera h2{margin:0;color:var(--texto-fraco);font-weight:400}
+.pq .campo{max-width:38rem;margin:0}
+.pq-dito{display:flex;flex-wrap:wrap;gap:.3rem 1rem;align-items:baseline;justify-content:space-between;margin:0}
+.pq-opcao{display:grid;grid-template-columns:1.5rem minmax(0,1fr);gap:0 .5rem;padding:.5rem 0}
+.pq-opcao input{width:1.15rem;height:1.15rem;margin:.2rem 0 0;accent-color:var(--verde)}
+.pq-opcao label{margin:0;font-weight:600}.pq-opcao p{grid-column:2;margin:0;color:var(--texto-fraco);font-size:.9375rem}
+.pq-dentro{margin:.25rem 0 0 2rem}
+.pq-lista{max-width:46rem;margin:.6rem 0 0;padding:0;list-style:none;border:1px solid var(--borda);border-radius:var(--raio-p)}
+.pq-lista li+li{border-top:1px solid var(--borda)}
+.pq-lista button{display:flex;flex-wrap:wrap;gap:0 .75rem;align-items:baseline;width:100%;padding:.6rem .8rem;border:0;background:none;
+  color:var(--texto);font:inherit;text-align:left;cursor:pointer}
+.pq-lista button:hover,.pq-lista button:focus-visible{background:var(--verde-claro)}
+.pq-lista small,.pq-origem{color:var(--texto-fraco);font-size:.875rem}
+.pq-lista .situacao{margin-left:auto}
+.pq-ninguem{color:var(--vermelho);font-weight:600}
+.pq-frase{margin:0 0 .75rem;font-size:1.125rem}
+.pq-agora{margin:0 0 .75rem}
+@media (max-width:40rem){.pq-quem thead{display:none}.pq-quem tr{display:block;padding:.6rem 0;border-bottom:1px solid var(--borda)}
+  .pq-quem th,.pq-quem td{display:block;padding:.1rem 0;border:0}.pq-lista .situacao{margin-left:0}}
+.pt-faixa select{max-width:100%}.pt-faixa .equipe-segmentos{flex-wrap:wrap;max-width:100%}.pt-faixa label{flex-wrap:wrap;max-width:100%}
