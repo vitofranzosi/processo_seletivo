@@ -309,7 +309,7 @@ A fase **consultada** é a que a pessoa abriu para ler, e não uma fase do Edita
       <table class="matriz-do-andamento">
         <caption>{{ perfil.nome }} — todos os pontos da jornada</caption>
         <thead><tr><th scope="col">Lista</th>{% for ponto in perfil.andamento.pontos %}<th scope="col">{{ ponto.titulo }}</th>{% endfor %}</tr></thead>
-        <tbody>{% for rotulo, celulas in perfil.andamento.linhas %}<tr><th scope="row">{{ rotulo }}</th>{% for cel in celulas %}<td data-situacao="{{ cel.situacao }}">{% if cel %}<span class="situacao-do-andamento s-{{ cel.situacao }}"><span aria-hidden="true">{{ cel.sinal }}</span> {{ cel.rotulo }}</span>{% if cel.nota %}<span class="nota-da-celula">{{ cel.nota }}</span>{% endif %}{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody>
+        <tbody>{% for rotulo, celulas in perfil.andamento.linhas %}<tr><th scope="row">{{ rotulo }}</th>{% for cel in celulas %}<td data-situacao="{{ cel.situacao }}">{% if cel %}<span class="situacao-do-andamento s-{{ cel.classe }}"><span aria-hidden="true">{{ cel.sinal }}</span> {{ cel.rotulo }}</span>{% if cel.nota %}<span class="nota-da-celula">{{ cel.nota }}</span>{% endif %}{% endif %}</td>{% endfor %}</tr>{% endfor %}</tbody>
       </table>
       </div>
     </details>
