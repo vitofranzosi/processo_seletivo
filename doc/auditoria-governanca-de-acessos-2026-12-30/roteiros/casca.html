@@ -1,0 +1,285 @@
+<!DOCTYPE html><html lang="pt-BR"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<meta name="htmx-config" content="{&quot;includeIndicatorStyles&quot;:false,&quot;allowEval&quot;:false}">
+<title>Acessos da unidade — Cefor/Ifes</title>
+
+<link rel="icon" href="/static/shared/marca/favicon.ico?v=f4a5e27240ba" sizes="48x48">
+<link rel="icon" href="/static/shared/marca/gps-simbolo.svg?v=05bee1d3be3f" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/static/shared/marca/apple-touch-icon.png?v=e42065795396">
+<link rel="stylesheet" href="/static/shared/tokens.css?v=4ec4338d9fbc">
+<link rel="stylesheet" href="/static/interface/gestao/base.css?v=1d03949b554d">
+<link rel="stylesheet" href="/static/interface/gestao/moldura.css?v=d47064c79734">
+<link rel="stylesheet" href="/static/interface/gestao/impressao.css?v=e428d2f85646">
+<link rel="stylesheet" href="/static/interface/gestao/componentes.css?v=1a900814c5b8">
+<link rel="stylesheet" href="/static/interface/gestao/formularios.css?v=3ca1c07d10ae">
+<link rel="stylesheet" href="/static/interface/gestao/tabelas.css?v=4b337bfff617">
+<link rel="stylesheet" href="/static/interface/gestao/telas.css?v=8a2f05443696">
+
+<link rel="stylesheet" href="/static/interface/telas/acessos.css?v=5177f436a8d3">
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
+<div class="shell" data-barra="expandida">
+
+<script src="/static/interface/shell.js"></script>
+<svg class="simbolos" width="0" height="0" aria-hidden="true" focusable="false">
+  <symbol id="i-pasta" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></symbol>
+  <symbol id="i-prancheta" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"></rect><path d="M9 4V3h6v1M9 12.5l2 2 4-4"></path></symbol>
+  <symbol id="i-pacote" viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"></path><path d="M4 7.5l8 4.5 8-4.5M12 12v9"></path></symbol>
+  <symbol id="i-televisao" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"></rect><path d="M8 21h8M12 17v4M7.5 13.5l3-3 2.5 2 3.5-4"></path></symbol>
+  <symbol id="i-grafico" viewBox="0 0 24 24"><path d="M3 20h18M7 16v-5M12 16V6M17 16v-8"></path></symbol>
+  <symbol id="i-calendario" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M3 10h18M8 3v4M16 3v4M7.5 14h2M11 14h2M14.5 14h2M7.5 17.5h2M11 17.5h2"></path></symbol>
+  <symbol id="i-predio" viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"></path></symbol>
+  <symbol id="i-apoio" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"></path><path d="M8 9h8M8 12h5"></path></symbol>
+  <symbol id="i-envelope" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 7l9 6 9-6"></path></symbol>
+  <symbol id="i-novidades" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"></path></symbol>
+  <symbol id="i-guia" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"></circle><path d="M15.5 8.5l-2 5-5 2 2-5z"></path></symbol>
+  <symbol id="i-livro" viewBox="0 0 24 24"><path d="M12 6.5C10.5 5 8 4.5 4 4.5v13c4 0 6.5.5 8 2 1.5-1.5 4-2 8-2v-13c-4 0-6.5.5-8 2zM12 6.5v13"></path></symbol>
+  <symbol id="i-documento" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5M9 13h6M9 17h6"></path></symbol>
+  <symbol id="i-modelos" viewBox="0 0 24 24"><rect x="8" y="3" width="12" height="15" rx="2"></rect><path d="M16 21H6a2 2 0 0 1-2-2V7M11 8h6M11 12h6"></path></symbol>
+  <symbol id="i-chave" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"></circle><path d="M11 12l9-9M16 7l3 3M14 9l2 2"></path></symbol>
+  <symbol id="i-escudo" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"></path><path d="M9 12l2 2 4-4"></path></symbol>
+  <symbol id="i-trilha" viewBox="0 0 24 24"><path d="M4 6h9M4 12h6M4 18h9"></path><circle cx="17" cy="14" r="4"></circle><path d="M17 12v2l1.5 1"></path></symbol>
+  <symbol id="i-sair" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"></path></symbol>
+  <symbol id="i-painel" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M9 4v16"></path></symbol>
+</svg>
+<div class="barra-lateral">
+  <div class="marca-da-barra">
+    
+    <a class="marca" href="/gestao/"><img class="logo-do-gps" src="/static/shared/marca/gps.svg?v=e2f4ef92d1b2" alt="" width="103" height="28"><img class="simbolo-do-gps" src="/static/shared/marca/gps-simbolo.svg?v=05bee1d3be3f" alt="" width="29" height="29"><span class="nome-do-produto"><span class="oculto">GPS · Gestão de Processos Seletivos</span> Cefor/Ifes</span></a>
+  </div>
+  <button type="button" class="abrir-secoes" popovertarget="secoes-da-gestao">Seções</button>
+  <div class="secoes-da-gestao" id="secoes-da-gestao" popover="">
+    <button type="button" class="fechar-secoes" popovertarget="secoes-da-gestao" popovertargetaction="hide">Fechar</button>
+    
+    <nav aria-label="Seções da gestão">
+      
+      <p class="grupo-de-secoes" id="grupo-de-secoes-1">Trabalho</p>
+      <ul aria-labelledby="grupo-de-secoes-1">
+        <li><a href="/gestao/"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-pasta"></use></svg><span class="rotulo-da-secao">Processos Seletivos</span></a></li>
+        <li><a href="/gestao/minhas-etapas"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-prancheta"></use></svg><span class="rotulo-da-secao">Minhas atividades</span></a></li>
+        <li><a href="/gestao/agenda"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-calendario"></use></svg><span class="rotulo-da-secao">Agenda</span></a></li>
+        
+      </ul>
+      
+      <p class="grupo-de-secoes" id="grupo-de-secoes-2">Unidade</p>
+      <ul aria-labelledby="grupo-de-secoes-2">
+        <li><a href="/gestao/acessos" aria-current="page"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-chave"></use></svg><span class="rotulo-da-secao">Acessos da unidade</span></a></li>
+        
+      </ul>
+      
+      <p class="grupo-de-secoes" id="grupo-de-secoes-3">Ajuda</p>
+      <ul aria-labelledby="grupo-de-secoes-3">
+        <li><a href="/gestao/arquivo-de-configuracao/"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-documento"></use></svg><span class="rotulo-da-secao">Arquivo de configuração</span></a></li>
+        <li><a href="/gestao/novidades"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-novidades"></use></svg><span class="rotulo-da-secao">Novidades</span><span class="contagem-de-novidades"><span aria-hidden="true">9+</span><span class="oculto">, 215 não vistas</span></span></a></li>
+        <li><a href="/gestao/documentacao/"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-livro"></use></svg><span class="rotulo-da-secao">Documentação do Sistema</span></a></li>
+        
+      </ul>
+      
+    </nav>
+    <div class="pessoa-identificada">
+      
+      <span class="iniciais" aria-hidden="true" title="Dora Almeida">DA</span>
+      <span class="nome-da-pessoa"><strong>Dora Almeida</strong><span>Administrador de acessos da unidade</span></span>
+      <form method="post" action="/gestao/sair">
+        
+        <button type="submit" class="acao"><svg class="icone-da-secao" aria-hidden="true"><use href="#i-sair"></use></svg><span class="rotulo-da-secao">Sair</span></button>
+      </form>
+    </div>
+    
+    
+    <div class="unidade-ativa">
+      
+      <p>Atuando em <strong>Centro de Referência em Formação e em Educação a Distância</strong></p>
+      
+    </div>
+    
+    
+    <button type="button" class="alternar-barra" data-alternar-barra=""><svg class="icone-da-secao" aria-hidden="true"><use href="#i-painel"></use></svg><span class="rotulo-da-secao" data-rotulo="">Recolher a barra lateral</span></button>
+  </div>
+</div>
+<div class="area-de-trabalho">
+<header class="cabecalho-de-contexto">
+  
+  
+  <nav aria-label="Trilha de navegação" class="caminho-da-secao"><abbr title="Gestão de Processos Seletivos">GPS</abbr> › <span aria-current="page">Acessos da unidade</span></nav>
+  <a href="/gestao/identificar">Trocar identidade</a>
+</header>
+
+<!-- tabindex="-1": sem ele o link de salto move a rolagem mas não o foco, que fica no
+     BODY — e a próxima tabulação volta ao cabeçalho, que é exatamente o que o link
+     existe para pular (WCAG 2.4.1). Verificador automatizado não pega: ele só
+     confere que o link e o alvo existem. -->
+<main id="conteudo" tabindex="-1">
+
+
+<h1>Acessos da unidade</h1>
+<p class="sub">Centro de Referência em Formação e em Educação a Distância</p>
+
+
+
+
+<p class="acoes-de-acesso"><a class="botao" href="/gestao/acessos/conceder">Conceder acesso</a> <a class="botao secundario" href="/gestao/acessos/formalizacao">Editais da formalização</a></p>
+
+
+<section aria-labelledby="quem-atua-1" class="quem-atua">
+  <h2 id="quem-atua-1">Quem tem papel na unidade</h2>
+  
+  <div class="tabela-rolavel">
+    <table>
+      <thead><tr><th scope="col">Pessoa</th><th scope="col">Papel</th><th scope="col">Desde</th>
+        <th scope="col">Concedido por</th><th scope="col"><span class="oculto">Ações</span></th></tr></thead>
+      <tbody>
+        
+        <tr>
+          <td><strong><a href="/gestao/acessos/pessoas/pessoa-1a895a8b-f34c-4dbb-b961-ea94faa1835b">Helena Prado</a></strong><span class="detalhe-da-pessoa">helena.prado@exemplo.test</span></td>
+          <td>Gestor</td>
+          <td>30/12/2026</td>
+          <td>implantacao.demo</td>
+          <td>
+            <form method="post" action="/gestao/acessos/vinculos/b21c7168-8ae1-4009-903f-44b7f1af249f/revogar">
+              
+              <input type="hidden" name="acao" value="conferir">
+              <button type="submit" class="acao" aria-label="Revogar Gestor de Helena Prado">Revogar</button>
+            </form></td>
+        </tr>
+        
+        <tr>
+          <td><strong><a href="/gestao/acessos/pessoas/pessoa-3a05b4b9-f25d-4c3e-b701-3050bdb1c6a3">João da Silva</a></strong><span class="detalhe-da-pessoa">joao.silva@exemplo.test</span></td>
+          <td>Elaborador</td>
+          <td>30/12/2026</td>
+          <td>Dora Almeida</td>
+          <td>
+            <form method="post" action="/gestao/acessos/vinculos/73dfa522-d2c3-4105-84cc-b410b9ae394f/revogar">
+              
+              <input type="hidden" name="acao" value="conferir">
+              <button type="submit" class="acao" aria-label="Revogar Elaborador de João da Silva">Revogar</button>
+            </form></td>
+        </tr>
+        
+        <tr>
+          <td><strong><a href="/gestao/acessos/pessoas/pessoa-3a05b4b9-f25d-4c3e-b701-3050bdb1c6a3">João da Silva</a></strong><span class="detalhe-da-pessoa">joao.silva@exemplo.test</span></td>
+          <td>Homologador</td>
+          <td>30/12/2026</td>
+          <td>Dora Almeida</td>
+          <td>
+            <form method="post" action="/gestao/acessos/vinculos/0e73589c-f6ff-43e9-8ec2-b83ff860c279/revogar">
+              
+              <input type="hidden" name="acao" value="conferir">
+              <button type="submit" class="acao" aria-label="Revogar Homologador de João da Silva">Revogar</button>
+            </form></td>
+        </tr>
+        
+        <tr>
+          <td><strong><a href="/gestao/acessos/pessoas/pessoa-3a05b4b9-f25d-4c3e-b701-3050bdb1c6a3">João da Silva</a></strong><span class="detalhe-da-pessoa">joao.silva@exemplo.test</span></td>
+          <td>Julgador de recursos</td>
+          <td>30/12/2026</td>
+          <td>Dora Almeida</td>
+          <td>
+            <form method="post" action="/gestao/acessos/vinculos/a96e55f2-71b9-409d-b46d-0f4f66c71ca2/revogar">
+              
+              <input type="hidden" name="acao" value="conferir">
+              <button type="submit" class="acao" aria-label="Revogar Julgador de recursos de João da Silva">Revogar</button>
+            </form></td>
+        </tr>
+        
+        <tr>
+          <td><strong><a href="/gestao/acessos/pessoas/pessoa-79b1970a-53b0-41e7-aa69-bc48168bd1b1">Dora Almeida</a></strong><span class="detalhe-da-pessoa">dora.almeida@exemplo.test</span></td>
+          <td>Administrador de acessos da unidade</td>
+          <td>30/12/2026</td>
+          <td>implantacao.demo</td>
+          <td></td>
+        </tr>
+        
+        <tr>
+          <td><strong><a href="/gestao/acessos/pessoas/pessoa-a0f00bcb-2d90-45b2-98d6-6b3c17a5e9ec">Paulo Nery</a></strong><span class="detalhe-da-pessoa">paulo.nery@exemplo.test</span></td>
+          <td>Publicador</td>
+          <td>30/12/2026</td>
+          <td>implantacao.demo</td>
+          <td>
+            <form method="post" action="/gestao/acessos/vinculos/44841ecb-6ca5-4f7d-a552-a9c1718e0480/revogar">
+              
+              <input type="hidden" name="acao" value="conferir">
+              <button type="submit" class="acao" aria-label="Revogar Publicador de Paulo Nery">Revogar</button>
+            </form></td>
+        </tr>
+        
+      </tbody>
+    </table>
+  </div>
+  
+</section>
+
+
+
+
+<section aria-labelledby="pela-comissao" class="quem-atua">
+  <h2 id="pela-comissao">Quem entra pela comissão</h2>
+  <p class="ajuda">Ninguém integra comissão de Processo em andamento.</p>
+</section>
+
+
+
+
+<section aria-labelledby="historico-titulo" class="historico-de-acessos">
+  <h2 id="historico-titulo">Histórico</h2>
+  
+  <ol>
+    
+    <li>
+      <span class="quando">30/12/2026 16:15</span>
+      <span><strong>Dora Almeida</strong> concedeu Julgador de recursos a
+        <strong>João da Silva</strong>.</span>
+      <span class="motivo">Motivo: Portaria nº 123/2026</span>
+    </li>
+    
+    <li>
+      <span class="quando">30/12/2026 16:15</span>
+      <span><strong>Dora Almeida</strong> concedeu Homologador a
+        <strong>João da Silva</strong>.</span>
+      <span class="motivo">Motivo: Portaria nº 123/2026</span>
+    </li>
+    
+    <li>
+      <span class="quando">30/12/2026 16:15</span>
+      <span><strong>Dora Almeida</strong> concedeu Elaborador a
+        <strong>João da Silva</strong>.</span>
+      <span class="motivo">Motivo: Portaria nº 123/2026</span>
+    </li>
+    
+    <li>
+      <span class="quando">30/12/2026 16:15</span>
+      <span><strong>implantacao.demo</strong> concedeu Publicador a
+        <strong>Paulo Nery</strong>.</span>
+      <span class="motivo">Motivo: Ambiente de simulação da auditoria.</span>
+    </li>
+    
+    <li>
+      <span class="quando">30/12/2026 16:15</span>
+      <span><strong>implantacao.demo</strong> concedeu Gestor a
+        <strong>Helena Prado</strong>.</span>
+      <span class="motivo">Motivo: Ambiente de simulação da auditoria.</span>
+    </li>
+    
+    <li>
+      <span class="quando">30/12/2026 16:15</span>
+      <span><strong>implantacao.demo</strong> concedeu Administrador de acessos da unidade a
+        <strong>Dora Almeida</strong>.</span>
+      <span class="motivo">Motivo: Ambiente de simulação da auditoria.</span>
+    </li>
+    
+  </ol>
+  
+</section>
+
+</main>
+
+</div>
+</div>
+
+
+
+</body></html>
