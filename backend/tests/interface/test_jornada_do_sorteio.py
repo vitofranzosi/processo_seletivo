@@ -10,10 +10,12 @@ só lê.
 import re
 
 import pytest
+from django.db import connection
 from django.urls import reverse
 
 from processo_seletivo.interface import andamento as a
 from processo_seletivo.sorteios.application.ocorrencia import observar_ocorrencia
+from processo_seletivo.sorteios.application.relacao import publicar_relacao
 from processo_seletivo.sorteios.infrastructure.fontes.loteria_federal import FonteDeTeste
 from tests.fixtures.sorteio import (
     LISTA_PCD,
@@ -260,6 +262,37 @@ def test_a_semente_espera_a_outra_vaga_que_usa_a_mesma_extracao(
     assert "Obter a semente pública" in _proximo(resposta)
     suas = [p.ato for p in a.do_edital(certame["edital"], presidente()).nivel_1.itens if p.sua]
     assert suas.count("Observar a extração") == 1, "a semente é uma só para as duas vagas"
+
+
+@pytest.mark.parametrize("mais", [0, 6])
+def test_a_tela_nao_custa_mais_consultas_por_vaga_da_mesma_extracao(
+    client, gestor, api_client, manager_headers, process_payload, seletor_ligado, mais
+):
+    """Com 50 vagas, a tela fazia 700 consultas para ouvir que nenhuma faltava congelar."""
+    certame = certame_de_duas_vagas(
+        gestor, api_client, manager_headers, process_payload, quantos=1, mais=mais
+    )
+    for n, (perfil, marco) in enumerate(certame["vagas"].items()):
+        publicar_relacao(
+            actor=presidente(),
+            processo_id=certame["processo"].id,
+            edital_id=certame["edital"].id,
+            perfil_id=perfil,
+            marco_id=marco,
+            lista_id=None,
+            idempotency_key=f"custo-{n}",
+            correlation_id="teste",
+        )
+    _abrir(client, certame)
+    consultas = []
+
+    def contar(executar, sql, params, many, contexto):
+        consultas.append(sql)
+        return executar(sql, params, many, contexto)
+
+    with connection.execute_wrapper(contar):
+        _abrir(client, certame)
+    assert len(consultas) < 90, len(consultas)
 
 
 def test_sorteada_a_ultima_lista_o_proximo_e_do_sorteio_e_nao_da_etapa_paralela(certame, client):

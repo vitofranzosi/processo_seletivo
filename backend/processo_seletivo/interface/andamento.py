@@ -2588,6 +2588,9 @@ class _Leitor:
         #: `{marco: (a leitura da relação, {lista: Celula})}`: a semente de um marco pergunta pela
         #: relação dos que usam a mesma extração, e cada um se lê uma vez.
         self._relacoes = {}
+        #: O que `_pode_faltar_congelar` compara, lido uma vez para o Edital, e só se perguntado.
+        self._congeladas = None
+        self._com_inscricao = None
 
     def _ler_participacao(self, ler):
         """`ler()`, ou `None` quando a porta da participação a recusa (182, sobre 127 e 138).
@@ -3482,6 +3485,46 @@ class _Leitor:
         self._relacoes[marco_id] = lido, relacoes
         return lido, relacoes
 
+    def _pode_faltar_congelar(self, perfil, marco):
+        """Se vale ler a relação deste marco: `False` só quando ela certamente está em dia.
+
+        Ler cada vaga custa mais de dez consultas, e a tela do sorteio lia todas as que usam a
+        mesma extração: com 50, 700 consultas a cada abertura, para ouvir que nenhuma faltava. Duas
+        consultas para o Edital respondem o caso comum. Na dúvida — lista com inscrito e sem
+        relação, ou relação de outro método —, quem decide continua sendo a leitura da relação.
+        """
+        from processo_seletivo.editais.domain.recortes import recortes_do_perfil
+        from processo_seletivo.inscricoes.models import Inscricao
+        from processo_seletivo.sorteios.domain.metodo import resumo_do_metodo
+        from processo_seletivo.sorteios.models import RelacaoDeHabilitados
+
+        if self._congeladas is None:
+            self._congeladas = {
+                (str(marco_id), _chave(lista)): resumo
+                for marco_id, lista, resumo in RelacaoDeHabilitados.objects.filter(
+                    edital=self.edital, sucessoras__isnull=True
+                ).values_list("marco_id", "lista_id", "metodo_hash")
+            }
+            self._com_inscricao = {
+                (str(perfil_id), _chave(lista))
+                for perfil_id, lista in Inscricao.objects.filter(
+                    edital=self.edital, status=Inscricao.Status.SUBMETIDA
+                )
+                .values_list("profile_id", "modality_id")
+                .distinct()
+            }
+        pid, metodo = str(perfil.get("id")), resumo_do_metodo(marco.get("drawMethod") or {})
+        for lista, _ in recortes_do_perfil(self.conteudo, perfil_id=perfil.get("id")):
+            congelada = self._congeladas.get((str(marco.get("id")), _chave(lista)))
+            if congelada is None:
+                if lista is None and any(p == pid for p, _ in self._com_inscricao):
+                    return True
+                if lista is not None and (pid, _chave(lista)) in self._com_inscricao:
+                    return True
+            elif congelada != metodo:
+                return True
+        return False
+
     def _relacoes_a_congelar(self, perfil, marco, relacoes):
         """`(deste marco, dos outros)`: as relações que quem conduz já pode congelar ou refazer.
 
@@ -3508,6 +3551,8 @@ class _Leitor:
                     outro.get("id") == marco.get("id")
                     or not por_sorteio(outro)
                     or extracao(outro) != extracao(marco)
+                    or str(outro.get("id")) not in self._relacoes
+                    and not self._pode_faltar_congelar(outro_perfil, outro)
                 ):
                     continue
                 try:

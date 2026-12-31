@@ -207,10 +207,14 @@ def certame_com_cotas(
 
 
 def certame_de_duas_vagas(
-    gestor, api_client, manager_headers, process_payload, *, quantos=4, metodo=None
+    gestor, api_client, manager_headers, process_payload, *, quantos=4, metodo=None, mais=0
 ):
-    """O 35/2026 em miniatura: duas vagas, cada uma com o seu sorteio, e a mesma extração."""
+    """O 35/2026 em miniatura: duas vagas, cada uma com o seu sorteio, e a mesma extração.
+
+    `mais` acrescenta vagas iguais, para medir o que a tela custa conforme o Edital cresce.
+    """
     import copy
+    import uuid
 
     from processo_seletivo.comissoes.domain.funcoes import Funcao
     from tests.fixtures.comissao import constituir, inscrever, rascunho_com_etapas
@@ -220,8 +224,15 @@ def certame_de_duas_vagas(
     rascunho = rascunho_com_etapas()
     primeira = next(p for p in rascunho["profiles"] if str(p["id"]) == PROFILE_ID)
     segunda = {**copy.deepcopy(primeira), "id": PERFIL_DA_SEGUNDA, "code": "P2", "name": "Vaga B"}
-    rascunho["profiles"] = [primeira, segunda]
     vagas = {PROFILE_ID: MARCO, PERFIL_DA_SEGUNDA: MARCO_DA_SEGUNDA}
+    outras = []
+    for n in range(3, 3 + mais):
+        identidade = str(uuid.uuid5(uuid.NAMESPACE_OID, f"vaga-{n}"))
+        outras.append(
+            {**copy.deepcopy(primeira), "id": identidade, "code": f"P{n}", "name": f"Vaga {n}"}
+        )
+        vagas[identidade] = str(uuid.uuid5(uuid.NAMESPACE_OID, f"marco-{n}"))
+    rascunho["profiles"] = [primeira, segunda, *outras]
     for perfil, marco in vagas.items():
         marco_com_metodo(
             rascunho,
@@ -234,7 +245,13 @@ def certame_de_duas_vagas(
     constituir(gestor, edital.processo, [("maria", Funcao.PRESIDENTE)], prefixo="vagas-264")
     for n, perfil in enumerate(vagas):
         inscrever(edital, quantos, primeiro=601 + n * 100, perfil=perfil)
-    return {"edital": edital, "processo": edital.processo, "perfil": PROFILE_ID, "marco": MARCO}
+    return {
+        "edital": edital,
+        "processo": edital.processo,
+        "perfil": PROFILE_ID,
+        "marco": MARCO,
+        "vagas": vagas,
+    }
 
 
 def presidente(subject="maria"):
