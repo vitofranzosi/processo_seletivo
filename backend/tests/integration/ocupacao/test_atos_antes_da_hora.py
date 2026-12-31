@@ -28,6 +28,7 @@ from tests.integration.resultados.test_espera_pela_verificacao import (  # noqa:
     ETAPAS,
     FAVORAVEL,
     MARCO,
+    MARCO_SEGUINTE,
     PCD,
     PPI,
     _de_decisao,
@@ -536,6 +537,75 @@ def test_o_recurso_contra_a_publicacao_alcanca_as_etapas_do_marco(montar):
     assert "ainda espera a decisão do recurso" in _recusa(lambda: c.ordenar(PPI)).detail
 
 
+def _ordenar_o_seguinte(c, lista):
+    from processo_seletivo.classificacao.application.calculo import calcular_ordem
+    from processo_seletivo.classificacao.application.emissao import (
+        assinatura_da_proposta,
+        emitir_ordem,
+    )
+
+    recorte = {"perfil_id": PROFILE_ID, "marco_id": MARCO_SEGUINTE, "lista_id": lista}
+    proposta = calcular_ordem(edital=c.edital, **recorte)
+    c._ato(emitir_ordem, **recorte, confirmacao_do_calculo=assinatura_da_proposta(proposta))
+    return AtoDeOrdenacao.objects.get(marco_id=MARCO_SEGUINTE, lista_id=lista)
+
+
+def _eliminadas_antes_do_corte(montar):
+    """As três da lista reprovadas na Prova; o corte da Prova manda à Etapa que o marco seguinte
+    lê."""
+    c = montar(
+        [_de_nota("P", 1), _de_nota("G", 2)],
+        notas=("95", "90", "10", "20", "30"),
+        segundo_le="G",
+    )
+    c.ordenar(None, PPI)
+    c.cortar(None, PPI)
+    c.avaliar("G", dict.fromkeys(c.ampla, "90"))
+    return c
+
+
+def test_o_recurso_deferido_segura_ate_o_corte_anterior_ser_refeito(montar):
+    """Deferido o recurso, a lista ficava livre com o corte de antes, que não leu quem voltou."""
+    c = _eliminadas_antes_do_corte(montar)
+    resultado, recurso = _recorre(c, c.ppi[0], "P")
+    assert "a decisão do recurso" in _recusa(lambda: _ordenar_o_seguinte(c, PPI)).detail
+
+    admitir(recurso)
+    decisao = decidir(
+        recurso,
+        protegido=resultado,
+        consequencia="HABILITADA",
+        forma="PONTUADA",
+        pontuacao="88.0000",
+        versao=c.edital.versoes_consolidadas.latest("materialized_at"),
+    )
+    superar(resultado, decisao, pontuacao="88.0000")
+
+    assert "ainda espera a definição de quem avança" in (
+        _recusa(lambda: _ordenar_o_seguinte(c, PPI)).detail
+    )
+
+
+def test_sem_recurso_a_lista_do_marco_seguinte_sai_vazia_como_antes(montar):
+    c = _eliminadas_antes_do_corte(montar)
+    assert not _ordenar_o_seguinte(c, PPI).posicoes.exists()
+
+
+@pytest.mark.parametrize(("letra", "segura"), [("X", False), ("P", True)])
+def test_quem_ficou_alem_do_corte_so_segura_pela_nota_que_o_corte_leu(montar, letra, segura):
+    c = montar([_de_nota("P", 1), _de_nota("X", 2), _de_nota("G", 3)], alvo=1, segundo_le="G")
+    c.ordenar(None, PPI)
+    c.cortar(None, PPI)
+    c.avaliar("X", {**dict.fromkeys(c.inscricoes, "70"), c.ppi[0]: "10"})
+    c.avaliar("G", {c.ampla[0]: "90"})
+    _recorre(c, c.ppi[1], letra)
+
+    if segura:
+        assert "a decisão do recurso" in _recusa(lambda: _ordenar_o_seguinte(c, PPI)).detail
+    else:
+        assert not _ordenar_o_seguinte(c, PPI).posicoes.exists()
+
+
 def test_a_tela_da_lista_diz_quem_falta_e_nao_oferece_classificar(
     montar,
     client,
@@ -843,3 +913,21 @@ def test_o_inventario_ve_a_lista_vazia_com_recurso_sem_resposta(montar, monkeypa
 
     [(_, por_que)] = inventariar_atos_antes_da_hora.classificacoes_vazias_antes_da_hora()
     assert por_que == "1 com recurso sem resposta"
+
+
+def test_o_inventario_ve_quem_ja_tinha_ganhado_o_recurso(montar, monkeypatch):
+    """Eliminada um dia e reabilitada antes do ato: esperava a Etapa seguinte, e não estava fora."""
+    from processo_seletivo.classificacao.application import lista_vazia
+    from processo_seletivo.ocupacao.management.commands import inventariar_atos_antes_da_hora
+
+    c = _com_etapa_no_meio(montar, notas=("95", "90", "10", "20", "30"))
+    c.avaliar("X", dict.fromkeys(c.ampla, FAVORAVEL))
+    c.avaliar("G", dict.fromkeys(c.ampla, "90"))
+    resultado, recurso = _recorre(c, c.ppi[0], "P")
+    _julgar_pelo_comando(recurso, resultado, "CORRECAO_FIXADA", pontuacao="88.0000")
+    with monkeypatch.context() as antes:
+        antes.setattr(lista_vazia, "recusar", lambda _: None)
+        c.ordenar(PPI)
+
+    achados = inventariar_atos_antes_da_hora.classificacoes_vazias_antes_da_hora()
+    assert [por_que for _, por_que in achados] == ["1 inscrição(ões) sem eliminação na data"]

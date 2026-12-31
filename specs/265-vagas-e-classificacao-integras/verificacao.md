@@ -24,6 +24,8 @@ A segunda passada, só sobre as correções, achou mais quatro, também corrigid
 
 Depois das duas passadas, o usuário mandou o recurso sem decisão segurar também a lista vazia. Os testes cobrem a operação individual, o lote, a conferência e o Centro; o recurso inadmitido, o indeferido, o deferido, o de outra lista, o que não alcança a Etapa que eliminou, e o interposto contra a publicação.
 
+Uma terceira passada, só sobre esse complemento, achou que o recurso **deferido** soltava a lista cedo demais: o corte anterior ainda não tinha lido a pessoa que voltou, a lista saía vazia e a vaga passava à ampla. Corrigido e com teste, junto de um recurso que segurava sem poder mudar a lista e de uma omissão do inventário.
+
 ## O Centro, antes e depois
 
 Nos 34 Editais de treinamento, nenhuma célula do andamento mudou de situação ou de razão.

@@ -123,9 +123,19 @@ def classificacoes_vazias_antes_da_hora():
         if ato.lista_id is not None:
             inscritas = inscritas.filter(modality_id=ato.lista_id)
             saida.append(ResultadoEtapa.Consequencia.RETIRADA_DA_RESERVA)
-        sairam = ResultadoEtapa.objects.filter(
-            edital=ato.edital, consequencia__in=saida, consolidado_em__lte=ato.emitido_em
-        ).values("inscricao_id")
+        # **A eliminação que valia no dia**: a que um recurso já tinha desfeito não conta.
+        ate_o_ato = ResultadoEtapa.objects.filter(
+            edital=ato.edital, consolidado_em__lte=ato.emitido_em
+        )
+        sairam = (
+            ate_o_ato.filter(consequencia__in=saida)
+            .exclude(
+                pk__in=ate_o_ato.filter(resultado_anterior__isnull=False).values(
+                    "resultado_anterior_id"
+                )
+            )
+            .values("inscricao_id")
+        )
         quantas = inscritas.exclude(pk__in=sairam).count()
         por_que = [
             f"{quantas} inscrição(ões) sem eliminação na data" if quantas else "",

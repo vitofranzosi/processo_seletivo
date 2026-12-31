@@ -40,6 +40,7 @@ pytestmark = [pytest.mark.integration, pytest.mark.django_db(transaction=True)]
 
 MARCO = "00000000-0000-4000-8000-000000000461"
 PPI = "00000000-0000-4000-8000-000000001631"
+MARCO_SEGUINTE = "00000000-0000-4000-8000-000000000462"
 PCD = "00000000-0000-4000-8000-000000001632"
 #: Prova, Verificação, a Etapa do meio e a que o corte alimenta.
 ETAPAS = {
@@ -96,6 +97,7 @@ class Certame:
         notas=("95", "90", "85", "80", "75"),
         vagas_da_ampla=1,
         pcd=(),
+        segundo_le=None,
     ):
         self.gestor, api_client, manager_headers, process_payload = fixtures
         self.passos = 0
@@ -142,6 +144,19 @@ class Certame:
                 "appealWindow": dict(NAO_CABE_RECURSO),
             }
         ]
+        if segundo_le:
+            # O marco seguinte, que lê o que o corte do primeiro mandou avaliar.
+            primeiro = perfil["classificationMilestones"][0]
+            perfil["classificationMilestones"].append(
+                {
+                    **primeiro,
+                    "id": MARCO_SEGUINTE,
+                    "code": "SEGUNDO",
+                    "name": "Resultado final",
+                    "stages": [ETAPAS[letra] for letra in segundo_le],
+                    "cutRule": {**primeiro["cutRule"], "governedStage": "NONE"},
+                }
+            )
         if sorteia_quem_passou_em:
             metodo = {**METODO, "qualifyingStageId": ETAPAS[sorteia_quem_passou_em]}
             perfil["classificationMilestones"][0].update(

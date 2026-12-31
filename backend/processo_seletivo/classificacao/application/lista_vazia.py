@@ -42,7 +42,12 @@ def ler(*, edital, conteudo, perfil_id, marco, lista_id):
     )
     if not espera.inscricoes:
         espera = quem_espera.do_recurso(
-            edital=edital, conteudo=conteudo, marco=marco, lista_id=lista_id, inscricoes=ids
+            edital=edital,
+            conteudo=conteudo,
+            perfil_id=perfil_id,
+            marco=marco,
+            lista_id=lista_id,
+            inscricoes=ids,
         )
     if espera.inscricoes:
         return Vazia(ESPERAM, inscritas, espera)

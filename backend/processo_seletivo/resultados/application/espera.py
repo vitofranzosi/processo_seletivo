@@ -76,12 +76,12 @@ def antes_da_ordem(*, edital, conteudo, perfil_id, marco, lista_id):
     return _com_as_reavaliacoes(edital, lida, vigentes, enumeradas[0], modalidades)
 
 
-def do_recurso(*, edital, conteudo, marco, lista_id, inscricoes):
+def do_recurso(*, edital, conteudo, perfil_id, marco, lista_id, inscricoes):
     """Quem está fora da lista e pode voltar a ela por um recurso ainda sem decisão.
 
     **Só o recurso que muda a composição.** Quem foi eliminado volta se o recurso alcança toda Etapa
     que o tirou: eliminado em duas e contestando uma, continua fora. Quem só ficou além do corte
-    volta por qualquer nota que o corte tenha lido. A disputa de uma Etapa posterior à
+    volta pela nota que a classificação daquele corte leu. A disputa de uma Etapa posterior à
     classificação, ou de quem não é desta lista, não segura nada. O julgamento não depende da
     classificação, e por isso a espera sempre termina.
     """
@@ -102,8 +102,28 @@ def do_recurso(*, edital, conteudo, marco, lista_id, inscricoes):
     ).values_list("inscricao_id", "etapa_id"):
         if ordem.get(str(etapa), ate + 1) <= ate:
             tiraram.setdefault(inscricao, set()).add(str(etapa))
-    voltam = frozenset(i for i, etapas in disputas.items() if tiraram.get(i, set()) <= etapas)
+    do_corte = _lidas_pelos_cortes_anteriores(conteudo, perfil_id, marco)
+    voltam = frozenset(
+        i
+        for i, etapas in disputas.items()
+        if (tiraram[i] <= etapas if i in tiraram else etapas & do_corte)
+    )
     return Espera(voltam, (), False, recurso=True) if voltam else NINGUEM
+
+
+def _lidas_pelos_cortes_anteriores(conteudo, perfil_id, marco):
+    """As Etapas cuja nota decide quem os outros marcos do Perfil mandam a uma Etapa seguinte."""
+    from processo_seletivo.classificacao.domain.desempate import etapas_que_a_ordem_le
+    from processo_seletivo.classificacao.domain.faixa import etapa_governada
+
+    return {
+        etapa
+        for perfil in conteudo.get("profiles") or []
+        if str(perfil.get("id")) == str(perfil_id)
+        for outro in perfil.get("classificationMilestones") or []
+        if str(outro.get("id")) != str(marco.get("id")) and etapa_governada(outro.get("cutRule"))
+        for etapa in etapas_que_a_ordem_le(outro)
+    }
 
 
 def _fora_sem_o_corte_da_lista(edital, conteudo, perfil_id, etapa, fora, modalidades):
@@ -111,11 +131,21 @@ def _fora_sem_o_corte_da_lista(edital, conteudo, perfil_id, etapa, fora, modalid
     listas = {modalidades[i] for i in fora if modalidades[i] is not None}
     if not listas:
         return set()
-    com_corte = set(
-        prontidao.faixas_que_governam(edital, etapa["id"], conteudo=conteudo)
-        .filter(perfil_id=perfil_id, lista_id__in=listas)
-        .values_list("lista_id", flat=True)
-    )
+    # **O corte desatualizado também não responde**: quem ganhou o recurso voltou à lista, e a faixa
+    # de antes ainda não o leu. Sem isto, a lista saía vazia assim que o recurso era deferido.
+    from processo_seletivo.classificacao.application.corte import estado_do_corte
+
+    com_corte = {
+        lista
+        for marco, lista in set(
+            prontidao.faixas_que_governam(edital, etapa["id"], conteudo=conteudo)
+            .filter(perfil_id=perfil_id, lista_id__in=listas)
+            .values_list("marco_id", "lista_id")
+        )
+        if not estado_do_corte(edital=edital, perfil_id=perfil_id, marco_id=marco, lista_id=lista)[
+            "obsoleto"
+        ]
+    }
     a_definir = {
         lista
         for lista in listas - com_corte

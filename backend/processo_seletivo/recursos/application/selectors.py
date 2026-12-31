@@ -603,10 +603,13 @@ def inscricoes_sem_resposta(edital):
 
 def etapas_em_disputa(edital):
     """`{inscrição: Etapas}` que os recursos ainda sem decisão podem corrigir (265)."""
-    disputas = {}
-    for peca in _sem_decisao(edital).select_related(
-        "resultado_atacado", "publicacao_atacada", "versao"
-    ):
+    disputas, versoes = {}, {}
+    for peca in _sem_decisao(edital).select_related("resultado_atacado", "publicacao_atacada"):
+        if peca.publicacao_atacada_id is not None:
+            # A versão é o Edital inteiro: lida uma vez, e só no recurso que precisa dela.
+            if peca.versao_id not in versoes:
+                versoes[peca.versao_id] = peca.versao
+            peca.versao = versoes[peca.versao_id]
         etapas = {str(etapa) for etapa in etapas_alcancaveis(peca)}
         disputas.setdefault(peca.inscricao_id, set()).update(etapas)
     return disputas
